@@ -10,46 +10,40 @@
 #include "game/gl_shad.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/dobj.h"
 #include "sysdolphin/baselib/initialize.h"
 #include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/lobj.h"
+#include "sysdolphin/baselib/mobj.h"
 #include "sysdolphin/baselib/mtx.h"
 #include "sysdolphin/baselib/shadow.h"
 #include "math.h"
-
-typedef struct F2A8 { s32 *unk0; void *camera; u8 pad8[0x18]; u8 intensity; u8 pad21[3]; struct F2AC *unk24; } F2A8;
-typedef struct F2AC { u8 pad[8]; u16 unk8; u8 padA[6]; u8 unk10, unk11, unk12; } F2AC;
 
 static inline f32 fabs_bits(f32 v) {
     *(u32 *)&v &= 0x7FFFFFFF;
     return v;
 }
 
-typedef struct LNode { struct LNode *prev; struct LNode *next; struct LObj *obj; } LNode;
-typedef struct LObj { int unk0; u32 flags; } LObj;
-typedef struct LOwner { char pad[0x14]; u32 flags; LNode *list; } LOwner;
+HSD_Shadow *shadowCreate();
 void shadowRender();
 
 /* shadow.h accessors */
-static inline void HSD_ShadowSetIntensity(F2A8 *shadow, u8 intensity) {
-    if (shadow == NULL) {
-        __assert("shadow.h", 0x63, "shadow");
-    }
+static inline void HSD_ShadowSetIntensity(HSD_Shadow *shadow, u8 intensity) {
+    HSD_ASSERT("shadow.h", 0x63, shadow);
     shadow->intensity = intensity;
 }
 
-static inline F2AC *HSD_ShadowGetUserData(F2A8 *shadow) {
-    if (shadow == NULL) {
-        __assert("shadow.h", 0x7F, "shadow");
-    }
-    return shadow->unk24;
+static inline HSD_LObj *HSD_ShadowGetUserData(HSD_Shadow *shadow) {
+    HSD_ASSERT("shadow.h", 0x7F, shadow);
+    return shadow->user_data;
 }
 
-static inline u32 getLightType(F2AC *light) {
-    return light->unk8 & 3;
+static inline u32 getLightType(HSD_LObj *light) {
+    return light->flags & 3;
 }
 
-static inline s32 getLuminance(F2AC *light) {
-    f32 t = 0.114f * (f32)light->unk12 + (0.299f * (f32)light->unk10 + 0.587f * (f32)light->unk11);
+static inline int getLuminance(HSD_LObj *light) {
+    f32 t = 0.114f * (f32)light->color.b + (0.299f * (f32)light->color.r + 0.587f * (f32)light->color.g);
     s32 v = (s32)t;
     if ((s32)t > 0xFF) {
         v = 0xFF;
@@ -59,9 +53,9 @@ static inline s32 getLuminance(F2AC *light) {
 
 void modelAddShadow(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg0 != NULL) {
-        ((s32 *)(arg0 + 0x110))[arg2] = shadowCreate(arg1, arg3);
-        HSD_ShadowAddObject(((s32 *)(arg0 + 0x110))[arg2], *(s32 *)(arg0 + 0x30));
-        HSD_ShadowSetActive(((s32 *)(arg0 + 0x110))[arg2], 1);
+        ((HSD_Shadow **)(arg0 + 0x110))[arg2] = shadowCreate(arg1, arg3);
+        HSD_ShadowAddObject(((HSD_Shadow **)(arg0 + 0x110))[arg2], *(HSD_JObj **)(arg0 + 0x30));
+        HSD_ShadowSetActive(((HSD_Shadow **)(arg0 + 0x110))[arg2], 1);
     }
 }
 
@@ -74,18 +68,18 @@ void modelUpdateShadows(u8 *arg0, s32 arg1) {
         }
         for (i = 0; i < 2; i++) {
             if (*(u32 *)(arg0 + 0x110 + i * 4) != 0) {
-                shadowRender(*(u32 *)(arg0 + 0x110 + i * 4), *(s32 *)(*(u8 **)(arg0 + 0x38) + 0x2C4), *(s32 *)(arg0 + 0x118 + i * 4), arg1);
+                shadowRender(*(HSD_Shadow **)(arg0 + 0x110 + i * 4), *(HSD_JObj **)(*(u8 **)(arg0 + 0x38) + 0x2C4), *(s32 *)(arg0 + 0x118 + i * 4), arg1);
             }
         }
     }
 }
 
-ZSub *lightGetNth(s32 arg0) {
+HSD_LObj *lightGetNth(s32 arg0) {
     s32 i;
     s32 cnt = -1;
-    ZSub *s;
+    HSD_LObj *s;
     HSD_GObj *n;
-    ZSub *next;
+    HSD_LObj *next;
     for (i = 0; i <= HSD_GObjLibInitData.p_link_max; i++) {
         for (n = gobjPLinkHeads[i & 0xFF]; n != 0; n = n->next) {
             if (n->classifier == 0x6000) {
@@ -112,156 +106,150 @@ void modelSetShadowActive(u8 *arg0, s32 arg1) {
     if (arg0 != NULL) {
         for (i = 0; i < 2; i++) {
             if (*(u32 *)(arg0 + 0x110 + i * 4) != 0) {
-                HSD_ShadowSetActive(*(u32 *)(arg0 + 0x110 + i * 4), arg1);
+                HSD_ShadowSetActive(*(HSD_Shadow **)(arg0 + 0x110 + i * 4), arg1);
             }
         }
     }
 }
 
-int shadowCreate(arg0)
-u8 *arg0;
-{
-    u8 *p = HSD_ShadowAlloc();
-    if (p == NULL) {
-        __assert("shadow.h", 0x73, "shadow");
-    }
-    *(u8 **)(p + 0x24) = arg0;
-    switch (*(u16 *)(arg0 + 8) & 3) {
-    case 1:
-        HSD_CObjSetProjectionType(*(void **)(p + 4), 3);
-        break;
-    case 2:
-    case 3:
-        HSD_CObjSetProjectionType(*(void **)(p + 4), 2);
-        break;
-    default:
-        __assert("gl_shad.c", 0x12D, "0");
-        break;
-    }
-    HSD_ShadowSetSize(p, 0x200, 0x200);
-    HSD_CObjSetNear(*(void **)(p + 4), 0.1f);
-    HSD_CObjSetFar(*(void **)(p + 4), 1000.0f);
-    return (int)p;
+static inline void HSD_ShadowSetUserData(HSD_Shadow *shadow, void *user_data) {
+    HSD_ASSERT("shadow.h", 0x73, shadow);
+    shadow->user_data = user_data;
 }
 
-void shadowSetFrustum(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
-    extern void HSD_CObjSetFov(s32);
-    s32 obj;
-    f32 var_f2;
-    f32 var_f31;
-    f32 var_f30;
-    f32 var_f29;
-
-    if (arg0 == NULL) {
-        __assert("gl_shad.c", 0x13D, "shadow");
-    }
-    obj = ((s32 *)arg0)[1];
-    var_f31 = HSD_CObjGetEyeDistance((u32 *) obj);
-    if (!(var_f31 > 0.0f)) {
-        var_f31 = 0.01f;
-    }
-    if (!(var_f31 > 0.0f)) {
-        __assert("gl_shad.c", 0x14E, "distance > 0.0F");
-    }
-    switch (HSD_CObjGetProjectionType((void *) obj)) {
+HSD_Shadow *shadowCreate(lobj)
+HSD_LObj *lobj;
+{
+    HSD_Shadow *shadow = HSD_ShadowAlloc();
+    HSD_ShadowSetUserData(shadow, lobj);
+    switch (lobj->flags & 3) {
     case 1:
-        if (fabs_bits(farg0) > fabs_bits(farg1)) {
-            var_f2 = fabs_bits(farg0);
-        } else {
-            var_f2 = fabs_bits(farg1);
-        }
-        if (fabs_bits(farg2) > fabs_bits(farg3)) {
-            var_f30 = fabs_bits(farg2);
-        } else {
-            var_f30 = fabs_bits(farg3);
-        }
-        HSD_CObjSetAspect((void *) obj, var_f30 / var_f2);
-        atan2(var_f30, var_f31);
-        HSD_CObjSetFov(obj);
-        return;
-    case 3:
-        HSD_CObjSetOrtho((void *) obj, farg0, farg1, farg2, farg3);
-        return;
+        HSD_CObjSetProjectionType(shadow->camera, PROJ_ORTHO);
+        break;
     case 2:
-        var_f29 = HSD_CObjGetNear((void *) obj) / var_f31;
-        if (!(var_f29 > 0.0f)) {
-            __assert("gl_shad.c", 0x16B, "scale > 0.0F");
+    case 3:
+        HSD_CObjSetProjectionType(shadow->camera, PROJ_FRUSTUM);
+        break;
+    default:
+        HSD_ASSERT("gl_shad.c", 0x12D, 0);
+        break;
+    }
+    HSD_ShadowSetSize(shadow, 0x200, 0x200);
+    HSD_CObjSetNear(shadow->camera, 0.1f);
+    HSD_CObjSetFar(shadow->camera, 1000.0f);
+    return shadow;
+}
+
+void shadowSetFrustum(HSD_Shadow *shadow, f32 top, f32 bottom, f32 left, f32 right) {
+    HSD_CObj *cobj;
+    f32 height;
+    f32 distance;
+    f32 width;
+    f32 scale;
+
+    HSD_ASSERT("gl_shad.c", 0x13D, shadow);
+    cobj = shadow->camera;
+    distance = HSD_CObjGetEyeDistance(cobj);
+    if (!(distance > 0.0f)) {
+        distance = 0.01f;
+    }
+    HSD_ASSERT("gl_shad.c", 0x14E, distance > 0.0F);
+    switch (HSD_CObjGetProjectionType(cobj)) {
+    case PROJ_PERSPECTIVE:
+        if (fabs_bits(top) > fabs_bits(bottom)) {
+            height = fabs_bits(top);
+        } else {
+            height = fabs_bits(bottom);
         }
-        HSD_CObjSetFrustum((void *) obj, var_f29 * farg0, var_f29 * farg1, var_f29 * farg2, var_f29 * farg3);
+        if (fabs_bits(left) > fabs_bits(right)) {
+            width = fabs_bits(left);
+        } else {
+            width = fabs_bits(right);
+        }
+        HSD_CObjSetAspect(cobj, width / height);
+        HSD_CObjSetFov(cobj, atan2(width, distance));
+        return;
+    case PROJ_ORTHO:
+        HSD_CObjSetOrtho(cobj, top, bottom, left, right);
+        return;
+    case PROJ_FRUSTUM:
+        scale = HSD_CObjGetNear(cobj) / distance;
+        HSD_ASSERT("gl_shad.c", 0x16B, scale > 0.0F);
+        HSD_CObjSetFrustum(cobj, scale * top, scale * bottom, scale * left, scale * right);
         return;
     default:
-        __assert("gl_shad.c", 0x173, "0");
+        HSD_ASSERT("gl_shad.c", 0x173, 0);
         return;
     }
 }
 
-void shadowRender(arg0, arg1, arg2)
-F2A8 *arg0;
-u32 arg1;
-s32 arg2;
+void shadowRender(shadow, jobj, intensity)
+HSD_Shadow *shadow;
+HSD_JObj *jobj;
+s32 intensity;
 {
-    Vec sp8C;
-    char sp38[0x54];
-    Vec sp2C;
-    Vec sp20;
-    F2AC *p;
+    Vec interest;
+    HSD_ViewingRect rect;
+    Vec eye;
+    Vec up;
+    HSD_LObj *lobj;
     s32 v;
 
-    p = HSD_ShadowGetUserData(arg0);
-    if (!(p->unk8 & 0x20)) {
-        if (arg1 == 0) {
-            arg1 = arg0->unk0[1];
+    lobj = HSD_ShadowGetUserData(shadow);
+    if (!(lobj->flags & 0x20)) {
+        if (jobj == NULL) {
+            jobj = shadow->objects->data;
         }
-        HSD_MtxGetTranslate((MtxPtr) (arg1 + 0x44), &sp8C);
-        HSD_CObjSetInterest(arg0->camera, (s32) &sp8C);
-        HSD_CObjGetEyePosition(arg0->camera, (s32) &sp2C);
-        shadowSetupCamera((s32 *) arg0, p, 100.0f);
-        HSD_CObjGetUpVector(arg0->camera, &sp20);
-        HSD_ViewingRectInit((S801587CC *) sp38, (S801587CC *) &sp2C, (s32) &sp8C, &sp20, getLightType(p) == 1 ? 0 : 1);
-        shadowSetFrustum(arg0, 15.0f, -12.0f, -10.0f, 10.0f);
-        if (arg2 < 0) {
-            v = getLuminance(p);
-            HSD_ShadowSetIntensity(arg0, 0xFF - v);
+        HSD_MtxGetTranslate(jobj->mtx, &interest);
+        HSD_CObjSetInterest(shadow->camera, &interest);
+        HSD_CObjGetEyePosition(shadow->camera, &eye);
+        shadowSetupCamera(shadow, lobj, 100.0f);
+        HSD_CObjGetUpVector(shadow->camera, &up);
+        HSD_ViewingRectInit(&rect, &eye, &interest, &up, getLightType(lobj) == 1 ? 0 : 1);
+        shadowSetFrustum(shadow, 15.0f, -12.0f, -10.0f, 10.0f);
+        if (intensity < 0) {
+            v = getLuminance(lobj);
+            HSD_ShadowSetIntensity(shadow, 0xFF - v);
         } else {
-            HSD_ShadowSetIntensity(arg0, arg2);
+            HSD_ShadowSetIntensity(shadow, intensity);
         }
         HSD_StartRender(3);
-        HSD_ShadowInit(arg0);
-        HSD_ShadowStartRender((S8015818C *) arg0);
-        HSD_ShadowEndRender(arg0);
+        HSD_ShadowInit(shadow);
+        HSD_ShadowStartRender(shadow);
+        HSD_ShadowEndRender(shadow);
         hsdEndRender();
     }
 }
 
-void jobjEnableShadow(LOwner *arg0) {
-    LNode *n;
+void jobjEnableShadow(HSD_JObj *jobj) {
+    HSD_DObj *n;
     int ok;
-    if (arg0->flags & 0x4020) {
+    if (jobj->flags & 0x4020) {
         ok = 0;
     } else {
         ok = 1;
     }
     if (ok) {
-        for (n = arg0->list; n != 0; n = n->next) {
-            if (n->obj != 0) {
-                n->obj->flags |= 0x04000000;
+        for (n = jobj->u.dobj; n != 0; n = n->next) {
+            if (n->mobj != 0) {
+                n->mobj->rendermode |= 0x04000000;
             }
         }
     }
 }
 
-void jobjDisableShadow(LOwner *arg0) {
-    LNode *n;
+void jobjDisableShadow(HSD_JObj *jobj) {
+    HSD_DObj *n;
     int ok;
-    if (arg0->flags & 0x4020) {
+    if (jobj->flags & 0x4020) {
         ok = 0;
     } else {
         ok = 1;
     }
     if (ok) {
-        for (n = arg0->list; n != 0; n = n->next) {
-            if (n->obj != 0) {
-                n->obj->flags &= ~0x04000000;
+        for (n = jobj->u.dobj; n != 0; n = n->next) {
+            if (n->mobj != 0) {
+                n->mobj->rendermode &= ~0x04000000;
             }
         }
     }

@@ -89,8 +89,8 @@ void dbgReportStats(s32 arg0) {
 
 void sysReset(void) {
     padRumbleStopAll();
-    HSD_VISetUserPreRetraceCallback(0);
-    HSD_VISetUserPostRetraceCallback(0);
+    HSD_VISetUserPreRetraceCallback(NULL);
+    HSD_VISetUserPostRetraceCallback(NULL);
     HSD_VISetBlack(1);
     frameDraw();
     frameWait();
@@ -108,8 +108,8 @@ void sysCheckReset(void) {
         bgmStop();
         if (fileReqGetCount() == 0 && OSGetResetSwitchState() == 0) {
             padRumbleStopAll();
-            HSD_VISetUserPreRetraceCallback(0);
-            HSD_VISetUserPostRetraceCallback(0);
+            HSD_VISetUserPreRetraceCallback(NULL);
+            HSD_VISetUserPostRetraceCallback(NULL);
             HSD_VISetBlack(1);
             frameDraw();
             frameWait();

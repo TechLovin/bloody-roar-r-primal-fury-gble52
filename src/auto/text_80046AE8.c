@@ -582,8 +582,7 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
 }
 
 void stageUpdateWalls(u8 *o, s32 arg1) {
-    extern s32 camGetCObj(); /* used differently here than in its header */
-    extern s32 stageCamCObj;
+    extern HSD_CObj *stageCamCObj;
     ArO *ar = (ArO *)o;
     f32 pos[3];
     f32 a, b;
@@ -724,7 +723,7 @@ void fn_80048058(s32 unused0, s32 unused1) {
 
 s32 stageCheckBehindFlag(Fn48764Ctx *arg0, s32 arg1) {
     extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    extern char *stageCamCObj;
+    extern HSD_CObj *stageCamCObj;
     f32 buf[16];
     s32 var_r31;
     char *p;
@@ -735,7 +734,7 @@ s32 stageCheckBehindFlag(Fn48764Ctx *arg0, s32 arg1) {
     }
     eobj_setup_matrix((HSD_JObj *)arg0->ents[arg1].obj);
     p = arg0->ents[arg1].obj + 0x44;
-    PSMTXConcat(stageCamCObj + 0x54, p, &buf[3]);
+    PSMTXConcat(stageCamCObj->view_mtx, p, &buf[3]);
     if (buf[14] >= 0.0f) {
         var_r31 = 1;
     }
@@ -749,7 +748,7 @@ s32 stageCheckBehindFlag(Fn48764Ctx *arg0, s32 arg1) {
 
 s32 stageCheckBehind(Fn48764Ctx *arg0, s32 arg1) {
     extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    extern char *stageCamCObj;
+    extern HSD_CObj *stageCamCObj;
     f32 buf[16];
     s32 var_r30;
     HSD_JObj *o;
@@ -765,7 +764,7 @@ s32 stageCheckBehind(Fn48764Ctx *arg0, s32 arg1) {
         }
     }
     p = arg0->ents[arg1].obj + 0x44;
-    PSMTXConcat(stageCamCObj + 0x54, p, &buf[3]);
+    PSMTXConcat(stageCamCObj->view_mtx, p, &buf[3]);
     if (buf[14] >= 0.0f) {
         var_r30 = 1;
     }
@@ -823,7 +822,7 @@ static inline s32 angle_diff(s32 a, s32 b) {
 
 s32 stageCheckAngleFlag(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    extern char *stageCamCObj;
+    extern HSD_CObj *stageCamCObj;
     f32 m[3][4];
     f32 pos[3];
     f32 cam[3];
@@ -837,7 +836,7 @@ s32 stageCheckAngleFlag(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     }
     eobj_setup_matrix((HSD_JObj *)arg0->ents[arg1].obj);
     mtx = getObjMtx(arg0->ents[arg1].obj);
-    PSMTXConcat(stageCamCObj + 0x54, mtx, m);
+    PSMTXConcat(stageCamCObj->view_mtx, mtx, m);
     if (m[2][3] >= 0.0f) {
         var_r30 = 1;
     }
@@ -864,7 +863,7 @@ s32 stageCheckAngleFlag(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
 
 s32 stageCheckAngle(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    extern char *stageCamCObj;
+    extern HSD_CObj *stageCamCObj;
     f32 m[3][4];
     f32 pos[3];
     f32 cam[3];
@@ -878,7 +877,7 @@ s32 stageCheckAngle(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     }
     eobj_setup_matrix((HSD_JObj *)arg0->ents[arg1].obj);
     mtx = getObjMtx(arg0->ents[arg1].obj);
-    PSMTXConcat(stageCamCObj + 0x54, mtx, m);
+    PSMTXConcat(stageCamCObj->view_mtx, mtx, m);
     if (m[2][3] >= 0.0f) {
         var_r30 = 1;
     }
@@ -928,7 +927,7 @@ s32 stageCheckDir(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 s32 stageCheckWall(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    extern char *stageCamCObj;
+    extern HSD_CObj *stageCamCObj;
     f32 m[3][4];
     f32 limit;
     f32 pos[3];
@@ -946,7 +945,7 @@ s32 stageCheckWall(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     eobj_setup_matrix((HSD_JObj *)arg0->ents[arg1].obj);
     mtx = getObjMtx(arg0->ents[arg1].obj);
-    PSMTXConcat(stageCamCObj + 0x54, mtx, m);
+    PSMTXConcat(stageCamCObj->view_mtx, mtx, m);
     if (m[2][3] >= 0.0f) {
         var_r30 = 1;
     }

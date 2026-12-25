@@ -2,6 +2,7 @@
 #define GAME_OCHI_PUT_H
 
 #include "common.h"
+#include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/jobj.h"
 

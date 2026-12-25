@@ -2,33 +2,55 @@
 #define SYSDOLPHIN_BASELIB_SHADOW_H
 
 #include "common.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/list.h"
+#include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/tobj.h"
+#include "dolphin/mtx.h"
 
-typedef struct S8015818C_Rect { u32 img_ptr; u16 w; u16 h; } S8015818C_Rect;
-typedef struct S8015818C_Inner { u8 pad[0x58]; S8015818C_Rect *imagedesc; } S8015818C_Inner;
-typedef struct S8015818C_Node { struct S8015818C_Node *next; u32 data; } S8015818C_Node;
-typedef struct S8015818C { S8015818C_Node *list; u32 camera; S8015818C_Inner *texture; u8 pad[0x14]; u8 intensity; } S8015818C;
-typedef struct V3 { f32 x, y, z; } V3;
-typedef struct S801587CC {
-    s32 a, b, c;
-    V3 v0C;
-    V3 v18;
-    V3 v24;
-    V3 v30;
-    f32 f3C, f40, f44, f48, f4C;
-    s32 f50;
-} S801587CC;
+/* A shadow texture: the objects drawn into it, seen from the light. */
+typedef struct HSD_Shadow {
+    /* 0x00 */ HSD_SList *objects; /* the joints that cast it */
+    /* 0x04 */ HSD_CObj *camera;
+    /* 0x08 */ HSD_TObj *texture;
+    /* 0x0C */ f32 scaleS;
+    /* 0x10 */ f32 scaleT;
+    /* 0x14 */ f32 transS;
+    /* 0x18 */ f32 transT;
+    /* 0x1C */ s32 active;
+    /* 0x20 */ u8 intensity;
+    /* 0x24 */ void *user_data;
+} HSD_Shadow;
+
+typedef struct HSD_ViewingRect {
+    /* 0x00 */ Vec position;
+    /* 0x0C */ Vec up;
+    /* 0x18 */ Vec right;
+    /* 0x24 */ Vec look_vec;
+    /* 0x30 */ Vec look;
+    /* 0x3C */ f32 distance;
+    /* 0x40 */ f32 top;
+    /* 0x44 */ f32 bottom;
+    /* 0x48 */ f32 left;
+    /* 0x4C */ f32 right_max;
+    /* 0x50 */ s32 perspective;
+} HSD_ViewingRect;
 
 HSD_ObjAllocData *HSD_ShadowGetAllocData(void);
 void HSD_ShadowInitAllocData(void);
-void *HSD_ShadowAlloc(void);
-void HSD_ShadowInit(void *arg0);
-void HSD_ShadowSetSize(void *arg0, u16 w, u16 h);
-u32 HSD_ShadowStartRender(S8015818C *arg0);
-void HSD_ShadowEndRender(void *arg0);
-void shadowSetupCamera(s32 *arg0, void *arg1, f32 farg0);
-void HSD_ShadowDeleteObject(void **arg0, void *arg1);
-void makeMatrix(u8 *arg0);
-void HSD_ViewingRectInit(S801587CC *arg0, S801587CC *arg1, s32 arg2, void *arg3, s32 arg4);
+HSD_Shadow *HSD_ShadowAlloc(void);
+void HSD_ShadowRemove(HSD_Shadow *shadow);
+void HSD_ShadowInit(HSD_Shadow *shadow);
+void HSD_ShadowSetSize(HSD_Shadow *shadow, u16 width, u16 height);
+void HSD_ShadowStartRender(HSD_Shadow *shadow);
+void HSD_ShadowEndRender(HSD_Shadow *shadow);
+void shadowSetupCamera(HSD_Shadow *shadow, HSD_LObj *lobj, f32 distance);
+void HSD_ShadowSetActive(HSD_Shadow *shadow, s32 active);
+void HSD_ShadowAddObject(HSD_Shadow *shadow, HSD_JObj *jobj);
+void HSD_ShadowDeleteObject(HSD_Shadow *shadow, HSD_JObj *jobj);
+void makeMatrix(HSD_Shadow *shadow);
+void HSD_ViewingRectInit(HSD_ViewingRect *rect, Vec *position, Vec *interest, Vec *up, s32 perspective);
 
 #endif

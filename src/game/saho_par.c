@@ -317,14 +317,14 @@ void fxExit(void) {
 }
 
 void fxCamCreate(void) {
-    extern char fxCamDesc[];
+    extern HSD_CObjDesc fxCamDesc;
     extern s32 *fxCam;
     HSD_GObj *a;
     s32 *b;
-    s32 n;
+    HSD_CObj *n;
     a = GObj_Create(0xA06E, 0xA, 0);
-    n = (s32) HSD_CObjLoadDesc((void **) fxCamDesc);
-    gobjSetObj(a, gobjKindCObj, (void *) n);
+    n = HSD_CObjLoadDesc(&fxCamDesc);
+    gobjSetObj(a, gobjKindCObj, n);
     GObj_SetupGXLinkMax(a, fxCamGXProc, 0xE);
     a->gxlink_prios = 0x100000000000;
     b = (s32 *) heapAlloc((Blk **) mainHeap, 8);
@@ -335,12 +335,12 @@ void fxCamCreate(void) {
 }
 
 void fxCamGXProc(HSD_GObj *gobj, u32 unused1) {
-    s32 temp_r31;
+    HSD_CObj *temp_r31;
     s32 pad[2];
 
-    temp_r31 = (s32) gobj->hsd_obj;
+    temp_r31 = gobj->hsd_obj;
     HSD_StateInvalidate(-1);
-    if (HSD_CObjSetCurrent((char *) temp_r31) != 0) {
+    if (HSD_CObjSetCurrent(temp_r31) != 0) {
         gobjRunGXLinks(gobj, 7);
         HSD_CObjEndCurrent();
     }

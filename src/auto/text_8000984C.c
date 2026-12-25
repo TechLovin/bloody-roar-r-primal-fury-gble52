@@ -880,10 +880,9 @@ s32 pauseUpdate(void *arg) {
 }
 
 void sysInitHSD(void) {
-    extern char GXNtsc480IntDf[];
     extern void GXInit(void *, s32);
     u8 sp[4];
-    char *p = GXNtsc480IntDf;
+    GXRenderModeObj *p = &GXNtsc480IntDf;
     HSD_SetInitParameter(0, 0x40000);
     HSD_SetInitParameter(1, 2);
     HSD_SetInitParameter(2, 2);

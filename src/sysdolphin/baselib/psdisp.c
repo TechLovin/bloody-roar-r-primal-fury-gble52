@@ -1242,7 +1242,7 @@ void psDispParticles(int arg0, unsigned int arg1) {
                 psBlendMode = -1;
                 GXSetZCompLoc(0);
 
-                HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), viewMtx);
+                HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) viewMtx);
                 PSMTXInverse(viewMtx, viewInv);
                 GXGetProjectionv(projection);
                 if (0.0f == projection[0]) {

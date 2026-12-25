@@ -2,6 +2,7 @@
 #define AUTO_TEXT_80042844_H
 
 #include "common.h"
+#include "sysdolphin/baselib/cobj.h"
 
 typedef struct { f32 x, y, z; } Vec_E1D48;
 typedef Vec_E1D48 CamVec;
@@ -61,12 +62,12 @@ void fightCamSetMode(void *arg0, s32 arg1);
 void fightCamRun(s32 *p, s32 arg1);
 void fightCamApply(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 farg0);
 void fightCamApplyZoom(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 farg0);
-void fightCamApplyAll(char *p, char *q);
+void fightCamApplyAll(char *p, HSD_CObj *cobj);
 void fightCamPrint(u8 *arg0, s32 unused1);
 void fightCamShake(s32 arg0, s32 arg1);
 void fightCamGetTargetMtx(f32 *out, CamTarget *a, s32 ia, s32 ib, s32 flag);
-s32 mirrorCamInit(void);
-s32 camGetCObj(void);
+HSD_CObj *mirrorCamInit(void);
+HSD_CObj *camGetCObj(); /* no parameter list: callers pass an argument it ignores */
 s32 camGetAngleY(s32 unused);
 f32 stageGetFighterDepth(); /* no parameter list: callers pass different arguments */
 

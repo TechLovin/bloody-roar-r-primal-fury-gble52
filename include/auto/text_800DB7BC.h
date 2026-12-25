@@ -2,6 +2,7 @@
 #define AUTO_TEXT_800DB7BC_H
 
 #include "common.h"
+#include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
 
 typedef struct E0 {
@@ -20,9 +21,9 @@ typedef struct E7BC {
 } E7BC;
 
 E7BC *fxTrailCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void fxTrailSetupGX(s32 arg0, s32 *arg1);
+void fxTrailSetupGX(HSD_CObj *cobj, s32 *arg1);
 void fxTrailGXProc(HSD_GObj *gobj, u32 pass);
-void fxTrailDrawTip(char *arg0, char *arg1, f32 farg0, f32 farg1);
+void fxTrailDrawTip(HSD_CObj *cobj, char *arg1, f32 farg0, f32 farg1);
 void fxTrailFree(void *data);
 void *fxTrailMultiCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void fxTrailMultiAddPoint(char *arg0);
@@ -46,7 +47,7 @@ void fxTrailParticleAddParticle(void *arg0);
 void *fxFlareCreate(int arg0, int arg1, int arg2);
 s32 fxFlareTask(u8 *obj, u32 arg1);
 void fxFlareGXProc(HSD_GObj *gobj, u32 pass);
-f32 fxFlareGetVisible(char *arg0, f32 *arg1, char *arg2);
+f32 fxFlareGetVisible(char *arg0, f32 *arg1, HSD_CObj *cobj);
 void fxFlareSetupGX(void);
 void fxFlareDrawPart(s16 *arg0, f32 *arg1);
 void fxFlareDrawPartRot(s16 *arg0, f32 *arg1, s32 arg2);

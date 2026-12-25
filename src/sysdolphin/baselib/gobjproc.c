@@ -5,11 +5,9 @@
 #include "sysdolphin/baselib/gobjproc.h"
 #include "sysdolphin/baselib/objalloc.h"
 
-#define HSD_ASSERT(line, cond) ((cond) ? ((void)0) : __assert("gobjproc.c", line, #cond))
-
 static inline HSD_GObjProc *GObjProcAlloc(void) {
     HSD_GObjProc *gproc = HSD_ObjAlloc(&gobjProcAllocData);
-    HSD_ASSERT(0x1F, gproc);
+    HSD_ASSERT("gobjproc.c", 0x1F, gproc);
     return gproc;
 }
 

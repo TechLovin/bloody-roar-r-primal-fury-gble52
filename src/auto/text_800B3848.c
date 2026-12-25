@@ -5,6 +5,7 @@
 #include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80016DE4.h"
+#include "auto/text_80042844.h"
 #include "auto/text_800B083C.h"
 #include "auto/text_800B3848.h"
 #include "game/ochi_put.h"
@@ -126,8 +127,6 @@ static inline f32 limitCmdRot(f32 a, BoneCmd *cmd) {
 typedef struct Chan80 { s32 a; s32 b; char pad[0x78]; } Chan80;
 
 void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
-    extern void *camGetCObj(s32); /* used differently here than in its header */
-    extern void HSD_CObjGetEyePosition(void *, void *); /* used differently here than in its header */
     s16 *ids;
     f32 ang[4];
     f32 dir[4];
@@ -204,7 +203,7 @@ void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) 
                     Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
                 } else {
                     mtxGetTrans((void *)jobjGetMtx(q->jobj), v);
-                    HSD_CObjGetEyePosition(camGetCObj(0), w);
+                    HSD_CObjGetEyePosition(camGetCObj(0), (Vec *) w);
                     Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
                 }
                 vecNormalize(v, v, 0x79);
@@ -426,7 +425,7 @@ void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) 
                         Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
                     } else {
                         mtxGetTrans((void *)jobjGetMtx(q->jobj), v);
-                        HSD_CObjGetEyePosition(camGetCObj(0), w);
+                        HSD_CObjGetEyePosition(camGetCObj(0), (Vec *) w);
                         Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
                     }
                     vecNormalize(v, v, 0x78);

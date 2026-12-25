@@ -1437,10 +1437,9 @@ void modelShowOtherDObjs(void *arg0, s32 idx, s32 mode) {
 }
 
 s32 camCreate(s32 arg0, s32 unused1) {
-    extern void HSD_CObjSetAspect(f32);
     s32 pad[2];
     s32 *temp_r3_2;
-    s32 temp_r31;
+    HSD_CObj *cobj;
     void *temp_r3;
 
     temp_r3 = *(void **)((char *)arg0 + 0x1C);
@@ -1451,17 +1450,16 @@ s32 camCreate(s32 arg0, s32 unused1) {
     if (temp_r3_2 == NULL) {
         return 0;
     }
-    temp_r31 = (s32) HSD_CObjLoadDesc((void **) *temp_r3_2);
-    HSD_CObjSetAspect(1.27f);
-    psSetCamera(temp_r31);
-    return temp_r31;
+    cobj = HSD_CObjLoadDesc((HSD_CObjDesc *) *temp_r3_2);
+    HSD_CObjSetAspect(cobj, 1.27f);
+    psSetCamera(cobj);
+    return (s32) cobj;
 }
 
 s32 camLoad(s32 arg0, s32 arg1) {
-    extern void HSD_CObjSetAspect(f32);
     s32 pad[2];
     s32 *temp_r3_2;
-    s32 temp_r31;
+    HSD_CObj *cobj;
     void *temp_r3;
 
     temp_r3 = assetLoad(arg0, arg1 | 1);
@@ -1472,10 +1470,10 @@ s32 camLoad(s32 arg0, s32 arg1) {
     if (temp_r3_2 == NULL) {
         return 0;
     }
-    temp_r31 = (s32) HSD_CObjLoadDesc((void **) *temp_r3_2);
-    HSD_CObjSetAspect(1.27f);
-    psSetCamera(temp_r31);
-    return temp_r31;
+    cobj = HSD_CObjLoadDesc((HSD_CObjDesc *) *temp_r3_2);
+    HSD_CObjSetAspect(cobj, 1.27f);
+    psSetCamera(cobj);
+    return (s32) cobj;
 }
 
 s32 fn_80013258(u32 unused0) {

@@ -230,7 +230,6 @@ static inline void waitMovieFile(char *name) {
 
 /* Plays a movie; returns 1 if the player skipped it. */
 s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
-    extern u8 HSD_VIData[];
     extern void sndStreamFree();
     extern s32 discErrorCheck();
     s32 flip;
@@ -252,9 +251,9 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
     movie = &movieInfos[arg0];
     waitMovieFile(movie->name);
     HSD_VISetBlack(0);
-    HSD_VISetUserPostRetraceCallback((s32) movieRetraceCallback);
+    HSD_VISetUserPostRetraceCallback((HSD_VIRetraceCallback) movieRetraceCallback);
     for (i = 0; i < 2; i++) {
-        fb[i] = *(s32 *)(HSD_VIData + i * 0x60 + 0x58);
+        fb[i] = (s32) HSD_VIData.xfb[i].buffer;
     }
     hvqmInit();
     started = 0;
@@ -381,7 +380,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
 stop:
     stopMovieAudio();
 end:
-    HSD_VISetUserPostRetraceCallback((s32) padRetraceCallback);
+    HSD_VISetUserPostRetraceCallback((HSD_VIRetraceCallback) padRetraceCallback);
     VIWaitForRetrace();
     frameWait();
     movieFlags |= 0x200;
@@ -519,7 +518,7 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
         if (movieFrameBuffers[1] == 0) {
             movieFrameBuffers[1] = heapAlloc((Blk **) mainHeap, movieWidth * movieHeight + (movieWidth / 2) * (movieHeight / 2) * 2);
         }
-        HSD_VISetUserPostRetraceCallback((s32) movieRetraceCallback);
+        HSD_VISetUserPostRetraceCallback((HSD_VIRetraceCallback) movieRetraceCallback);
         VISetBlack(0);
         p->c20 = 0;
         p->c24 = 0;
@@ -642,7 +641,7 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
         OSRestoreInterrupts((u32)gf);
         bgmSetVolume(-1);
         seSetVolume(-1);
-        HSD_VISetUserPostRetraceCallback((s32) padRetraceCallback);
+        HSD_VISetUserPostRetraceCallback((HSD_VIRetraceCallback) padRetraceCallback);
         if (movieFrameBuffers[0] != 0) {
             heapFree((Blk **) mainHeap, (Blk *) movieFrameBuffers[0]);
             movieFrameBuffers[0] = 0;

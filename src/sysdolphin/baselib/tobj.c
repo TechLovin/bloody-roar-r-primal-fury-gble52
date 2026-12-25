@@ -26,12 +26,7 @@ extern HSD_ClassInfo *tobjDefaultClass;
 
 HSD_TObjInfo hsdTObj = { { { { TObjInfoInit } } } };
 
-typedef struct HSD_CObj {
-    u8 pad0[0x54];
-    f32 view_mtx[3][4];
-} HSD_CObj;
-
-static inline void *HSD_CObjGetViewingMtxPtrDirect(HSD_CObj *cobj) {
+static inline MtxPtr HSD_CObjGetViewingMtxPtrDirect(HSD_CObj *cobj) {
     return cobj->view_mtx;
 }
 
@@ -310,8 +305,8 @@ void TObjSetupMtx(HSD_TObj *tobj) {
             Vec ldir;
             Vec half;
             f32 mtx[3][4];
-            void *vmtx;
-            HSD_CObj *cobj = (HSD_CObj *)HSD_CObjGetCurrent();
+            MtxPtr vmtx;
+            HSD_CObj *cobj = HSD_CObjGetCurrent();
             if (cobj == NULL) {
                 __assert(&lbl_801FF048, 0x2B3, &lbl_801FF058);
             }
@@ -343,7 +338,7 @@ void TObjSetupMtx(HSD_TObj *tobj) {
     }
     case 3: {
         f32 mtx[3][4];
-        PSMTXConcat(tobj->mtx, HSD_CObjGetInvViewingMtxPtrDirect((void *) HSD_CObjGetCurrent()), mtx);
+        PSMTXConcat(tobj->mtx, HSD_CObjGetInvViewingMtxPtrDirect(HSD_CObjGetCurrent()), mtx);
         GXLoadTexMtxImm(mtx, tobj->mtxid, 0);
         break;
     }

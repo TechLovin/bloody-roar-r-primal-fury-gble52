@@ -689,7 +689,7 @@ void fxBoltSetupGX(s32 arg0) {
     GXSetAlphaUpdate(0);
     PSMTXIdentity((f32 (*)[4]) sp14);
     GXLoadTexMtxImm((f32 (*)[4]) sp14, 0x1E, 1);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp14);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
     GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -700,7 +700,7 @@ extern void fxBoltDraw();
 void fxBoltGXProc(HSD_GObj *gobj, u32 pass) {
     f32 v[3];
     u8 *p = gobj->user_data;
-    u8 *g = (u8 *)HSD_CObjGetCurrent();
+    HSD_CObj *cobj = HSD_CObjGetCurrent();
     if (pass == 2) {
         f32 *a, *b;
         u8 *n;
@@ -713,8 +713,8 @@ void fxBoltGXProc(HSD_GObj *gobj, u32 pass) {
         GXSetVtxAttrFmt(0, 9, 1, 3, 4);
         GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
-        b = (f32 *)(*(u8 **)(g + 0x28) + 0xc);
-        a = (f32 *)(*(u8 **)(g + 0x24) + 0xc);
+        b = (f32 *) &cobj->interest->pos;
+        a = (f32 *) &cobj->eyepos->pos;
         v[0] = a[0] - b[0];
         v[1] = a[1] - b[1];
         v[2] = a[2] - b[2];
@@ -1201,7 +1201,7 @@ void fxSparkSetupGX(void) {
     GXSetAlphaUpdate(0);
     PSMTXIdentity((f32 (*)[4]) sp14);
     GXLoadTexMtxImm((f32 (*)[4]) sp14, 0x1E, 1);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp14);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
     GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -1213,10 +1213,10 @@ void fxSparkGXProc(HSD_GObj *gobj, u32 pass) {
     extern void fxSparkDraw();
     f32 v[3];
     u8 *p;
-    u8 *g;
+    HSD_CObj *cobj;
     u8 *q;
     if (pass == 2) {
-        g = (u8 *)HSD_CObjGetCurrent();
+        cobj = HSD_CObjGetCurrent();
         q = *(u8 **)((p = ((u8 *) gobj->user_data)) + 0x18);
         if (!(*(u32 *)(q + 0x128) & 2) && ((*(u32 *)p & 0x20000) || *(u32 *)(p + 0x20) == *(u32 *)(q + 0x108))) {
             f32 *a, *b;
@@ -1232,8 +1232,8 @@ void fxSparkGXProc(HSD_GObj *gobj, u32 pass) {
             GXSetVtxAttrFmt(0, 9, 1, 3, 4);
             GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
             GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
-            b = (f32 *)(*(u8 **)(g + 0x28) + 0xc);
-            a = (f32 *)(*(u8 **)(g + 0x24) + 0xc);
+            b = (f32 *) &cobj->interest->pos;
+            a = (f32 *) &cobj->eyepos->pos;
             v[0] = a[0] - b[0];
             v[1] = a[1] - b[1];
             v[2] = a[2] - b[2];

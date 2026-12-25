@@ -39,7 +39,7 @@ extern s16 psGeneratorPeak;
 extern u16 psGeneratorCount;
 extern void (*lbl_80200068)(void *, Mtx);
 extern void (*psStartCallback)(void *);
-extern HSD_Obj *psCamera;
+extern HSD_CObj *psCamera;
 extern HSD_SList *psDelayedList;
 extern void *lbl_80200078;
 extern void *psGeneratorFree;
@@ -327,9 +327,9 @@ f32 psEmitParticles(void *arg)
         if (psCamera == NULL) {
             __assert(lbl_801A83A0, 0x204, lbl_801A83AC);
         }
-        eye.x = ((psCObj *)psCamera)->eyepos->x - gp->pos.x;
-        eye.y = ((psCObj *)psCamera)->eyepos->y - gp->pos.y;
-        eye.z = ((psCObj *)psCamera)->eyepos->z - gp->pos.z;
+        eye.x = psCamera->eyepos->pos.x - gp->pos.x;
+        eye.y = psCamera->eyepos->pos.y - gp->pos.y;
+        eye.z = psCamera->eyepos->pos.z - gp->pos.z;
         PSVECNormalize(&eye, &eye);
         HSD_CObjGetUpVector(psCamera, &up);
         PSVECNormalize(&up, &up);
@@ -930,7 +930,7 @@ static inline void ref_INC(void *o) {
     }
 }
 
-static inline void HSD_CObjUnref(void *cobj) {
+static inline void HSD_CObjUnref(HSD_CObj *cobj) {
     if (cobj != NULL) {
         if (ref_DEC(cobj)) {
             hsdDelete(cobj);
@@ -938,9 +938,7 @@ static inline void HSD_CObjUnref(void *cobj) {
     }
 }
 
-void psSetCamera(int argi) {
-    HSD_Obj *cobj = (HSD_Obj *)argi;
-
+void psSetCamera(HSD_CObj *cobj) {
     if (psCamera != NULL) {
         HSD_CObjUnref(psCamera);
     }

@@ -21,8 +21,7 @@
 #include "string.h"
 
 extern s32 taskReplyCount;
-extern u8 HSD_VIData[];
-extern void **dbgScreenCObj;
+extern HSD_CObj *dbgScreenCObj;
 
 typedef struct Fn7BB0Node { struct Fn7BB0Node *next; s32 unk4; u32 size; s32 used; } Fn7BB0Node;
 typedef struct Pool { void **head; void **first; s32 count; s32 size; } Pool;
@@ -46,13 +45,13 @@ void frameLoopBegin(void) {
     void padFlush();
     padFlush(0);
     HSD_VISetBlack(0);
-    HSD_VISetUserPostRetraceCallback((s32) padRetraceCallback);
+    HSD_VISetUserPostRetraceCallback((HSD_VIRetraceCallback) padRetraceCallback);
     hsdRandSeedPtr = (u32 *) &frameRandSeed;
 }
 
 void frameLoopEnd(void) {
     HSD_VISetBlack(1);
-    HSD_VISetUserPostRetraceCallback(0);
+    HSD_VISetUserPostRetraceCallback(NULL);
 }
 
 s32 frameWait(void) {
@@ -81,7 +80,7 @@ void frameRender(void) {
     fn_80007624(0, t, (u8 *)&sysWork);
     if (fn_80150484() != 0) {
         hsdRandSeedPtr = (u32 *) &renderRandSeed;
-        if (*(u16 *)(HSD_VIData + 8) <= 0x108 || HSD_VIData[0x19] == 0) {
+        if (HSD_VIData.current.vi.rmode.xfbHeight <= 0x108 || HSD_VIData.current.vi.rmode.aa == 0) {
             HSD_StartRender(0);
             frameDrawScene(0);
             hsdEndRender();
@@ -111,7 +110,7 @@ void framePresent(void) {
         HSD_PerfSetCPUTime();
     }
     if (fn_80150484() != 0) {
-        if (*(u16 *)(HSD_VIData + 8) <= 0x108 || HSD_VIData[0x19] == 0) {
+        if (HSD_VIData.current.vi.rmode.xfbHeight <= 0x108 || HSD_VIData.current.vi.rmode.aa == 0) {
             viDrawDoneSingle();
             viCopyEFB(0);
             viWaitDrawDone();
@@ -133,7 +132,7 @@ void frameDraw(void) {
     fn_80007624(0);
     if (fn_80150484() != 0) {
         hsdRandSeedPtr = (u32 *) &renderRandSeed;
-        if (*(u16 *)(HSD_VIData + 8) <= 0x108 || HSD_VIData[0x19] == 0) {
+        if (HSD_VIData.current.vi.rmode.xfbHeight <= 0x108 || HSD_VIData.current.vi.rmode.aa == 0) {
             HSD_StartRender(0);
             frameDrawScene(0);
             hsdEndRender();
@@ -165,35 +164,35 @@ void frameDraw(void) {
     drawFrameReset();
 }
 
-static inline f32 *setVec3(f32 *v, f32 x, f32 y, f32 z) {
-    v[0] = x;
-    v[1] = y;
-    v[2] = z;
+static inline Vec *setVec3(Vec *v, f32 x, f32 y, f32 z) {
+    v->x = x;
+    v->y = y;
+    v->z = z;
     return v;
 }
 
 static inline void createScreenCObj(void) {
-    u8 scissor[8];
-    u8 viewport[16];
-    f32 v[3];
-    f32 *p;
-    s32 o;
+    HSD_RectU16 scissor;
+    HSD_RectF32 viewport;
+    Vec v;
+    Vec *p;
+    HSD_CObj *o;
 
-    o = (s32) HSD_CObjAlloc();
-    HSD_CObjSetFlags((void *) o, 0);
-    HSD_CObjSetProjectionType((void *) o, 3);
-    HSD_CObjGetViewportf((void *) o, (Q4_80144F78 *) viewport);
-    HSD_CObjGetScissor((void *) o, (Q2_80144F40 *) scissor);
-    HSD_CObjSetViewportfx4((void *) o, 0.0f, 640.0f, 0.0f, 480.0f);
-    HSD_CObjSetScissorx4((void *) o, 0, 0x280, 0, 0x1E0);
-    p = setVec3(v, 0.0f, 0.0f, 5000.0f);
-    HSD_CObjSetEyePosition((void *) o, (s32) p);
-    HSD_CObjSetInterest((void *) o, (s32) setVec3(p, 0.0f, 0.0f, 0.0f));
-    HSD_CObjSetRoll((void *) o, 0.0f);
-    HSD_CObjSetNear((void *) o, 1.0f);
-    HSD_CObjSetFar((void *) o, 10000.0f);
-    HSD_CObjSetOrtho((void *) o, 0.0f, 480.0f, 0.0f, 640.0f);
-    dbgScreenCObj = (void **)o;
+    o = HSD_CObjAlloc();
+    HSD_CObjSetFlags(o, 0);
+    HSD_CObjSetProjectionType(o, 3);
+    HSD_CObjGetViewportf(o, &viewport);
+    HSD_CObjGetScissor(o, &scissor);
+    HSD_CObjSetViewportfx4(o, 0.0f, 640.0f, 0.0f, 480.0f);
+    HSD_CObjSetScissorx4(o, 0, 0x280, 0, 0x1E0);
+    p = setVec3(&v, 0.0f, 0.0f, 5000.0f);
+    HSD_CObjSetEyePosition(o, p);
+    HSD_CObjSetInterest(o, setVec3(p, 0.0f, 0.0f, 0.0f));
+    HSD_CObjSetRoll(o, 0.0f);
+    HSD_CObjSetNear(o, 1.0f);
+    HSD_CObjSetFar(o, 10000.0f);
+    HSD_CObjSetOrtho(o, 0.0f, 480.0f, 0.0f, 640.0f);
+    dbgScreenCObj = o;
 }
 
 void frameInit(void) {
@@ -206,7 +205,7 @@ void frameInit(void) {
 }
 
 void frameExit(void) {
-    void **temp_r31;
+    HSD_CObj *temp_r31;
     s32 var_r0;
     u16 temp_r4;
     void *temp_r4_2;
@@ -228,9 +227,9 @@ void frameExit(void) {
         }
         if ((var_r0 != 0) && (temp_r31 != NULL)) {
             temp_r4_2 = M2C_FIELD(temp_r31, void **, 0);
-            M2C_FIELD(temp_r4_2, M2C_UNK (**)(void **, void *), 0x30)(temp_r31, temp_r4_2);
+            M2C_FIELD(temp_r4_2, M2C_UNK (**)(void *, void *), 0x30)(temp_r31, temp_r4_2);
             temp_r4_3 = M2C_FIELD(temp_r31, void **, 0);
-            M2C_FIELD(temp_r4_3, M2C_UNK (**)(void **, void *), 0x34)(temp_r31, temp_r4_3);
+            M2C_FIELD(temp_r4_3, M2C_UNK (**)(void *, void *), 0x34)(temp_r31, temp_r4_3);
         }
     }
 }
@@ -263,18 +262,18 @@ void frameDrawDebug(s32 arg0) {
     }
     if (!(var_r31 & 1)) {
         HSD_CObjSetOrtho(dbgScreenCObj, -445.0f, 35.0f, -20.0f, 620.0f);
-        HSD_CObjSetCurrent((char *) dbgScreenCObj);
+        HSD_CObjSetCurrent(dbgScreenCObj);
         perfUpdateMax();
         perfGraphDraw();
     }
     if (!(var_r31 & 2)) {
         HSD_CObjSetOrtho(dbgScreenCObj, 0.0f, 480.0f, 0.0f, 640.0f);
-        HSD_CObjSetCurrent((char *) dbgScreenCObj);
+        HSD_CObjSetCurrent(dbgScreenCObj);
         heapDrawMap(mainHeap, 0x14, 0x1C6);
     }
     if (!(var_r31 & 4)) {
         HSD_CObjSetOrtho(dbgScreenCObj, 0.0f, 480.0f, 0.0f, 640.0f);
-        HSD_CObjSetCurrent((char *) dbgScreenCObj);
+        HSD_CObjSetCurrent(dbgScreenCObj);
         dbgTextDraw();
         HSD_CObjEndCurrent();
     }
@@ -495,7 +494,7 @@ void heapDrawMap(char *arg0, s32 arg1, s32 arg2) {
     base = *(char **)(arg0 + 4);
     HSD_ClearVtxDesc();
     GXSetCurrentMtx(0);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp14);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
     GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
     HSD_SetupRenderMode(0x68000002);
     GXSetVtxAttrFmt(0, 9, 0, 4, 0);

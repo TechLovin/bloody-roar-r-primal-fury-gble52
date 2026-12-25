@@ -11,6 +11,7 @@
 #include "auto/text_800B083C.h"
 #include "auto/text_800BBB4C.h"
 #include "game/d_put.h"
+#include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/dobj.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/gobjobject.h"
@@ -1484,13 +1485,13 @@ void objListClear(void) {
     }
 }
 
-s32 objListLoadCObj(char *arg0, s32 arg1, s32 arg2) {
-    s32 r;
-    *(s32 *)(arg0 + 0x18) = arg1;
-    *(s32 *)(arg0 + 0x1c) = arg2;
-    r = HSD_CObjLoadDesc(arg0);
+HSD_CObj *objListLoadCObj(HSD_CObjDesc *desc, HSD_WObjDesc *eye, HSD_WObjDesc *interest) {
+    HSD_CObj *r;
+    desc->eye_desc = eye;
+    desc->interest_desc = interest;
+    r = HSD_CObjLoadDesc(desc);
     if (objListCounts < 0x80) {
-        objLists[objListCounts] = r;
+        objLists[objListCounts] = (s32) r;
         objListCounts++;
     }
     return r;

@@ -94,7 +94,6 @@ typedef struct {
 
 #define va_start_(ap, fmt) __builtin_va_info(&ap)
 
-extern u8 HSD_VIData[];
 typedef struct A4C328 { u8 p0[2]; u8 state; u8 locked; u8 cursorKind; u8 f5; u8 itemCount; u8 cursor; u8 p8[8]; void *arg; u8 p14[8]; s32 step; s32 f20; s32 f24; s32 f28; } A4C328;
 typedef struct B4C328 { u8 p0[0x20]; s32 repeat; s32 held; s32 pressed; u8 p2C[0xC]; s32 err; s32 f3C; } B4C328;
 
@@ -360,7 +359,7 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
     case 1:
         if (!(padAll.held & 0xF) && menuAdjustValue(&menu->resolution, 0, 8, 1)) {
             *(s32 *)videoConfig = menu->resolution;
-            HSD_VISetConfigure((void *) ((s32)renderModes[menu->resolution]));
+            HSD_VISetConfigure(renderModes[menu->resolution]);
         }
         break;
     case 0x101:
@@ -377,7 +376,7 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
     case 3:
         if (!(padAll.held & 0xF) && menuAdjustValue(&menu->gamma, 0, 2, 1)) {
             *(s32 *)(videoConfig + 8) = menu->gamma;
-            *(s32 *)(HSD_VIData + 0x44) = menu->gamma;
+            HSD_VIData.current.vi.gamma = menu->gamma;
         }
         break;
     case 0x103:

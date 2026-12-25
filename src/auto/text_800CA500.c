@@ -9,6 +9,7 @@
 #include "auto/text_80017E34.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_800315DC.h"
+#include "auto/text_80042844.h"
 #include "auto/text_800C5380.h"
 #include "auto/text_800CA500.h"
 #include "auto/text_800DB7BC.h"
@@ -92,8 +93,6 @@ static inline void fx_pool_free(s32 **head, void *entry) {
     *head = n;
 }
 
-/* the part of HSD_CObj used by the camera dump in fxOpDebug */
-typedef struct FxCObj { u8 pad00[0x54]; f32 view_mtx[3][4]; } FxCObj;
 
 typedef u32 *(*FxOp)(FxOwner *, FxScript *, u32 *);
 
@@ -918,9 +917,8 @@ u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
 
 u32 *fxOpDebug(void *a, void *ctx, u32 *p) {
     extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
-    extern void *camGetCObj();
     extern char lbl_801FEE98;
-    FxCObj *cobj;
+    HSD_CObj *cobj;
     s32 *o1;
     u32 *o2;
     u32 *o3;
@@ -2496,7 +2494,6 @@ static inline void d4_mtx_add_col(f32 (*m)[4], s32 col, D4Vec *v) {
 
 u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
     extern s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2); /* used differently here than in its header */
-    extern s32 camGetCObj(); /* used differently here than in its header */
     extern u32 HSD_Rand(); /* used differently here than in its header */
     s32 *a;
     f32 *b;
@@ -2917,9 +2914,9 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
     }
     case 32: {
         s32 i, end, n;
-        u8 *cam;
+        HSD_CObj *cam;
         q = fxGetOperand(ctx, &a, p);
-        cam = (u8 *)camGetCObj(0);
+        cam = camGetCObj(0);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -2927,7 +2924,7 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
         } else {
             end = i + 1;
         }
-        PSMTXTranspose((f32 (*)[4]) (cam + 0x54), view);
+        PSMTXTranspose(cam->view_mtx, view);
         for (; i < end; i++) {
             d4_mtx_copy_col(obj->slots[i]->model->joints[q[0]].mtx, 0, view, 0);
             d4_mtx_copy_col(obj->slots[i]->model->joints[q[0]].mtx, 1, view, 1);
@@ -3179,9 +3176,9 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
     case 39: {
         s32 joint;
         s32 i, end, n;
-        u8 *cam;
+        HSD_CObj *cam;
         q = fxGetOperand(ctx, &a, p);
-        cam = (u8 *)camGetCObj(0);
+        cam = camGetCObj(0);
         joint = q[0];
         i = n = *a;
         if (n < 0) {
@@ -3190,7 +3187,7 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
         } else {
             end = i + 1;
         }
-        PSMTXTranspose((f32 (*)[4]) (cam + 0x54), inv);
+        PSMTXTranspose(cam->view_mtx, inv);
         switch ((s32)q[1]) {
         case 0:
             for (; i < end; i++) {
@@ -4709,8 +4706,6 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
     return arg2;
 }
 
-typedef struct D8Eye { u8 pad0[0xC]; D4Vec pos; } D8Eye;
-typedef struct D8Camera { u8 pad0[0x24]; D8Eye *eye; D8Eye *interest; u8 pad2C[0x28]; f32 mtx[3][4]; } D8Camera;
 typedef struct D8Trail {
     u8 pad0[0x38];
     D4Vec pos; u8 pad44[8];
@@ -4749,43 +4744,42 @@ static f32 boltUnk18[8] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f };
 static f32 boltUnk1C[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
 u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
-    extern s32 camGetCObj(); /* used differently here than in its header */
     extern D8Trail *fxTrailCreate(void *, u8 *, s32, s32, s32);
     extern D8Bolt *fxBoltCreate(s32, s32 *, s32, u8 *, u32);
     s32 *a;
     s32 *b;
-    D8Camera *cam;
+    HSD_CObj *cam;
     u32 kind;
 
     switch (kind = (u8)(*arg2 >> 16)) {
     case 0:
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
-        cam = (D8Camera *)camGetCObj(0);
+        cam = camGetCObj(0);
         switch (*b) {
         case 0:
-            PSMTXCopy(cam->mtx, *(void **)a);
+            PSMTXCopy(cam->view_mtx, *(void **)a);
             break;
         case 1:
-            PSMTXTranspose(cam->mtx, *(void **)a);
+            PSMTXTranspose(cam->view_mtx, *(void **)a);
             break;
         case 2:
-            *a = (s32)cam->mtx;
+            *a = (s32)cam->view_mtx;
             break;
         }
         break;
     case 1:
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
-        cam = (D8Camera *)camGetCObj(0);
+        cam = camGetCObj(0);
         switch (*b) {
         case 0:
-            d4_vec_copy((D4Vec *)a, &cam->eye->pos);
+            d4_vec_copy((D4Vec *)a, (D4Vec *) &cam->eyepos->pos);
             break;
         case 1:
-            d4_vec_copy((D4Vec *)a, &cam->interest->pos);
+            d4_vec_copy((D4Vec *)a, (D4Vec *) &cam->interest->pos);
             break;
         case 2: {
             D4Vec dir;
-            d8_vec_sub(&cam->eye->pos, &cam->interest->pos, &dir);
+            d8_vec_sub((D4Vec *) &cam->eyepos->pos, (D4Vec *) &cam->interest->pos, &dir);
             d8_vec_normalize(&dir, (D4Vec *)a);
             break;
         }

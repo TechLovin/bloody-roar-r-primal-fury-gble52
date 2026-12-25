@@ -225,7 +225,7 @@ void viewDrawJoint(void *arg0) {
     sp8[0] = 0;
     HSD_StateInitDirect(0, 2);
     HSD_StateSetLineWidth(6, 5);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp14);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
     GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
     GXBegin(0xA8, 0, 2);
     z = p->mtx[2][3];
@@ -233,7 +233,7 @@ void viewDrawJoint(void *arg0) {
     x = p->mtx[0][3];
     PV_80091CEC(x, y, z, 0x40, 0x40, 0x40, 0xFF)
     PV_80091CEC(x, 0.0f, z, 0x40, 0x40, 0x40, 0xFF)
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp14);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
     if (p != NULL) {
         if (eobj_check4(p)) {
             HSD_JObjSetupMatrixSub(p);
@@ -254,7 +254,7 @@ void viewDrawCross(f32 *p, u8 r, u8 g, u8 b, u8 a) {
     f32 d = 1.0f;
     u8 sp30[0x30];
     HSD_StateInitDirect(0, 2);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp30);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp30);
     GXLoadPosMtxImm((f32 (*)[4]) sp30, 0);
     HSD_StateSetLineWidth(6, 5);
     GXBegin(0xA8, 0, 6);
@@ -280,7 +280,7 @@ void viewDrawCross(f32 *p, u8 r, u8 g, u8 b, u8 a) {
 void viewDrawAxes(void) {
     u8 sp8[0x30];
     HSD_StateInitDirect(0, 2);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp8);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp8);
     GXLoadPosMtxImm((f32 (*)[4]) sp8, 0);
     HSD_StateSetLineWidth(6, 5);
     GXBegin(0xA8, 0, 6);
@@ -298,7 +298,7 @@ void viewDrawGrid(void) {
     s32 i;
     HSD_StateInitDirect(0, 2);
     HSD_StateSetZMode(1, 3, 1);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp8);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp8);
     GXLoadPosMtxImm((f32 (*)[4]) sp8, 0);
     HSD_StateSetLineWidth(6, 5);
     GXBegin(0xA8, 0, 0xA4);
@@ -393,7 +393,7 @@ void viewCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
     }
 }
 
-void viewCamApply(s32 arg0, f32 *arg1) {
+void viewCamApply(HSD_CObj *arg0, f32 *arg1) {
     f32 t;
     f32 *dp;
     f32 b[3];
@@ -401,7 +401,7 @@ void viewCamApply(s32 arg0, f32 *arg1) {
     f32 d[3];
 
     dp = d;
-    HSD_CObjGetEyePosition((void *) arg0, (s32) a);
+    HSD_CObjGetEyePosition(arg0, (Vec *) a);
     dp[0] = arg1[2] - a[0];
     dp[1] = arg1[3] - a[1];
     dp[2] = arg1[4] - a[2];
@@ -409,8 +409,8 @@ void viewCamApply(s32 arg0, f32 *arg1) {
     a[0] += dp[0];
     a[1] += dp[1];
     a[2] += dp[2];
-    HSD_CObjSetEyePosition((void *) arg0, (s32) a);
-    HSD_CObjGetInterest((void *) arg0, (s32) b);
+    HSD_CObjSetEyePosition(arg0, (Vec *) a);
+    HSD_CObjGetInterest(arg0, (Vec *) b);
     dp[0] = arg1[5] - b[0];
     dp[1] = arg1[6] - b[1];
     dp[2] = arg1[7] - b[2];
@@ -418,11 +418,11 @@ void viewCamApply(s32 arg0, f32 *arg1) {
     b[0] += dp[0];
     b[1] += dp[1];
     b[2] += dp[2];
-    HSD_CObjSetInterest((void *) arg0, (s32) b);
-    t = HSD_CObjGetRoll((u32 *) arg0);
-    HSD_CObjSetRoll((void *) arg0, arg1[8] * (arg1[10] - t) + t);
-    t = HSD_CObjGetFov((void *) arg0);
-    HSD_CObjSetFov((void *) arg0, arg1[8] * (arg1[9] - t) + t);
+    HSD_CObjSetInterest(arg0, (Vec *) b);
+    t = HSD_CObjGetRoll(arg0);
+    HSD_CObjSetRoll(arg0, arg1[8] * (arg1[10] - t) + t);
+    t = HSD_CObjGetFov(arg0);
+    HSD_CObjSetFov(arg0, arg1[8] * (arg1[9] - t) + t);
 }
 
 typedef struct DebugCam {
@@ -512,18 +512,18 @@ static inline void debugCam_roll(DebugCam *cam, f32 amount) {
 }
 
 /* Heading as a binary angle (0x10000 = full turn). */
-static inline s32 debugCam_getHeading(s32 cobj) {
-    f32 *mtx = HSD_CObjGetInvViewingMtxPtr((void *) cobj);
-    return -mathAtan2(mtx[8], mtx[10]);
+static inline s32 debugCam_getHeading(HSD_CObj *cobj) {
+    MtxPtr mtx = HSD_CObjGetInvViewingMtxPtr(cobj);
+    return -mathAtan2(mtx[2][0], mtx[2][2]);
 }
 
 void viewCamUpdate(HSD_GObj *gobj) {
     DebugCam *cam;
-    s32 cobj;
+    HSD_CObj *cobj;
 #define STICK_X (padStates[0].subStickX)
 #define STICK_Y (padStates[0].subStickY)
     cam = gobj->user_data;
-    cobj = (s32) gobj->hsd_obj;
+    cobj = gobj->hsd_obj;
     if (viewPad != -1 && viewPad >= -1 && viewPad < 4) {
         if (padStates[0].pressed & 1) cam->mode--;
         if (padStates[0].pressed & 2) cam->mode++;
@@ -582,19 +582,19 @@ void viewCamUpdate(HSD_GObj *gobj) {
         f32 angY;
         f32 angX;
         f32 heading;
-        HSD_CObjGetEyeVector((u32 *) cobj, &eyeVec);
+        HSD_CObjGetEyeVector(cobj, &eyeVec);
         angY = 57.295780181884766f * acosf(PSVECDotProduct((Vec *) &eyeVec, (Vec *) &axisY)) - 90.0f;
         PSVECCrossProduct((Vec *) &axisY, (Vec *) &eyeVec, (Vec *) &v);
         PSVECNormalize((Vec *) &v, (Vec *) &v);
         angX = acosf(PSVECDotProduct((Vec *) &v, (Vec *) &axisX));
-        HSD_CObjGetEyePosition((void *) cobj, (s32) &v.x);
+        HSD_CObjGetEyePosition(cobj, &v);
         dbgPrintf("Eye");
         dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", v.x, v.y, v.z);
-        HSD_CObjGetInterest((void *) cobj, (s32) &v.x);
+        HSD_CObjGetInterest(cobj, &v);
         dbgPrintf("Int");
         dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", v.x, v.y, v.z);
-        fov = HSD_CObjGetFov((void *) cobj);
-        roll = HSD_CObjGetRoll((u32 *) cobj);
+        fov = HSD_CObjGetFov(cobj);
+        roll = HSD_CObjGetRoll(cobj);
         dbgPrintf("fov%4.2f roll%4.2f\n", fov, 57.295780181884766f * roll);
         heading = 0.0054931640625f * debugCam_getHeading(cobj);
         dbgPrintf("Ang(Y%4.2f,X%4.2f)\n", angY, heading);
@@ -605,45 +605,45 @@ void viewCamFreeData(void *data) {
     heapFree((Blk **) mainHeap, (Blk *) data);
 }
 
-static inline void setupCameraGObj(HSD_GObj *obj, u8 kind, s32 cobj) {
-    gobjSetObj(obj, kind, (void *) cobj);
+static inline void setupCameraGObj(HSD_GObj *obj, u8 kind, HSD_CObj *cobj) {
+    gobjSetObj(obj, kind, cobj);
     GObj_SetupGXLinkMax(obj, camGXProc, 0xA);
     obj->gxlink_prios = 0x40100401;
 }
 
-static inline s32 createDebugCObj(void) {
-    u8 scissor[8];
-    u8 viewport[16];
-    f32 v[3];
-    f32 *p;
-    s32 cobj;
+static inline HSD_CObj *createDebugCObj(void) {
+    HSD_RectU16 scissor;
+    HSD_RectF32 viewport;
+    Vec v;
+    Vec *p;
+    HSD_CObj *cobj;
 
-    cobj = (s32) HSD_CObjAlloc();
-    HSD_CObjSetFlags((void *) cobj, 0);
-    HSD_CObjSetProjectionType((void *) cobj, 1);
-    HSD_CObjGetViewportf((void *) cobj, (Q4_80144F78 *) viewport);
-    HSD_CObjGetScissor((void *) cobj, (Q2_80144F40 *) scissor);
-    HSD_CObjSetViewportfx4((void *) cobj, 0.0f, 640.0f, 0.0f, 480.0f);
-    HSD_CObjSetScissorx4((void *) cobj, 0, 0x280, 0, 0x1E0);
-    p = v;
-    p[0] = 0.0f;
-    p[1] = 10.0f;
-    p[2] = 40.0f;
-    HSD_CObjSetEyePosition((void *) cobj, (s32) p);
-    p[0] = 0.0f;
-    p[1] = 10.0f;
-    p[2] = 0.0f;
-    HSD_CObjSetInterest((void *) cobj, (s32) p);
-    HSD_CObjSetRoll((void *) cobj, 0.0f);
-    HSD_CObjSetNear((void *) cobj, 0.1f);
-    HSD_CObjSetFar((void *) cobj, 32768.0f);
-    HSD_CObjSetOrtho((void *) cobj, 0.0f, 480.0f, 0.0f, 640.0f);
-    HSD_CObjSetPerspective((void *) cobj, 25.0f, 1.27f);
+    cobj = HSD_CObjAlloc();
+    HSD_CObjSetFlags(cobj, 0);
+    HSD_CObjSetProjectionType(cobj, 1);
+    HSD_CObjGetViewportf(cobj, &viewport);
+    HSD_CObjGetScissor(cobj, &scissor);
+    HSD_CObjSetViewportfx4(cobj, 0.0f, 640.0f, 0.0f, 480.0f);
+    HSD_CObjSetScissorx4(cobj, 0, 0x280, 0, 0x1E0);
+    p = &v;
+    p->x = 0.0f;
+    p->y = 10.0f;
+    p->z = 40.0f;
+    HSD_CObjSetEyePosition(cobj, p);
+    p->x = 0.0f;
+    p->y = 10.0f;
+    p->z = 0.0f;
+    HSD_CObjSetInterest(cobj, p);
+    HSD_CObjSetRoll(cobj, 0.0f);
+    HSD_CObjSetNear(cobj, 0.1f);
+    HSD_CObjSetFar(cobj, 32768.0f);
+    HSD_CObjSetOrtho(cobj, 0.0f, 480.0f, 0.0f, 640.0f);
+    HSD_CObjSetPerspective(cobj, 25.0f, 1.27f);
     return cobj;
 }
 
 void viewCamCreate(void) {
-    s32 cobj;
+    HSD_CObj *cobj;
     DebugCam *cam;
     HSD_GObj *obj;
 
@@ -655,10 +655,10 @@ void viewCamCreate(void) {
     GObj_InitUserData(obj, 0, viewCamFreeData, cam);
     cam->unk0 = 0;
     cam->mode = 0;
-    HSD_CObjGetEyePosition((void *) cobj, (s32) &cam->eye.x);
-    HSD_CObjGetInterest((void *) cobj, (s32) &cam->interest.x);
-    cam->fov = HSD_CObjGetFov((void *) cobj);
-    cam->roll = HSD_CObjGetRoll((u32 *) cobj);
+    HSD_CObjGetEyePosition(cobj, (Vec *) &cam->eye.x);
+    HSD_CObjGetInterest(cobj, (Vec *) &cam->interest.x);
+    cam->fov = HSD_CObjGetFov(cobj);
+    cam->roll = HSD_CObjGetRoll(cobj);
     cam->speed = 0.1f;
 }
 
@@ -1532,7 +1532,7 @@ void viewMenuDraw(HSD_GObj *gobj, u32 pass) {
     if (pass == 0) {
         p = gobj->user_data;
         if (viewPad != -1 && viewPad >= -1 && viewPad < 4) {
-            HSD_CObjGetInterest((void *) (*(s32 *)((u8 *)gobjFind(0) + 0x28)), (s32) sp);
+            HSD_CObjGetInterest(gobjFind(0)->hsd_obj, (Vec *) sp);
             viewDrawCross(sp, 0x80, 0x80, 0x80, 0x80);
             if (*(void **)(p + 0xAC) != NULL) {
                 viewDrawJoint(*(void **)(p + 0xAC));

@@ -2,6 +2,8 @@
 #define GAME_EFT_MAIN_H
 
 #include "common.h"
+#include "dolphin/mtx.h"
+#include "sysdolphin/baselib/cobj.h"
 
 typedef struct S9E4C {
     s32 count;
@@ -37,10 +39,10 @@ void fxPoolFree(void);
 void fn_800C9E48(void *unused0);
 void fxTexInitObj(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3);
 void fxTexLoad(S9E4C *arg0, s32 arg1, s32 arg2, s32 arg3);
-void fxProject(char *a, char *b, f32 *c);
-s32 fxMakeProjection(char *p, s32 arg1);
+void fxProject(char *a, HSD_CObj *cobj, f32 *c);
+s32 fxMakeProjection(HSD_CObj *cobj, Mtx44Ptr mtx);
 void fxPackProjection(f32 *d, f32 *s, s32 n);
-void fxPackViewport(void *arg0, void *arg1);
-s32 fxTestDepth(char *p, f32 *c, u32 arg2);
+void fxPackViewport(f32 *vp, HSD_CObj *cobj);
+s32 fxTestDepth(HSD_CObj *cobj, f32 *c, u32 arg2);
 
 #endif

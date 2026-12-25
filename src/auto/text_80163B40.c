@@ -132,7 +132,7 @@ void perfGraphSetup(u8 arg0, f32 farg0, f32 farg1) {
     perfLineWidth = arg0;
     HSD_ClearVtxDesc();
     GXSetCurrentMtx(0);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (s32)sp14);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
     GXLoadPosMtxImm((f32 (*)[4]) ((s32)sp14), 0);
     HSD_StateSetLineWidth(perfLineWidth, 5);
     HSD_StateSetPointSize((perfLineWidth & 0x7F) << 1, 5);

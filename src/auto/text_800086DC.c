@@ -266,7 +266,7 @@ void dbgSetupGX(void) {
 
     HSD_ClearVtxDesc();
     GXSetCurrentMtx(0);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp8);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp8);
     GXLoadPosMtxImm((f32 (*)[4]) sp8, 0);
     HSD_StateSetLineWidth(dbgText.lineWidth, 5);
     HSD_StateSetPointSize(dbgText.lineWidth, 5);

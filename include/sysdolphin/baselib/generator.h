@@ -2,6 +2,7 @@
 #define SYSDOLPHIN_GENERATOR_H
 
 #include "common.h"
+#include "sysdolphin/baselib/cobj.h"
 #include "dolphin/mtx.h"
 #include "sysdolphin/baselib/particle.h"
 
@@ -119,17 +120,7 @@ typedef struct HSD_Generator {
     } aux;
 } HSD_Generator;
 
-/* The parts of the camera and joint objects the particle code reads. */
-typedef struct psWObj {
-    u8 pad0[0xC];
-    f32 x, y, z;
-} psWObj;
-
-typedef struct psCObj {
-    u8 pad0[0x24];
-    psWObj *eyepos;
-} psCObj;
-
+/* The parts of the joint objects the particle code reads. */
 typedef struct psJObj {
     u8 pad0[0x44];
     f32 mtx[3][4];
@@ -149,6 +140,6 @@ void psKillAllGenerators(void);
 f32 psEmitParticles(void *arg);
 void *psStartGeneratorJObj(s32 a, s32 b, s32 c, HSD_JObj *jobj);
 void *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, HSD_JObj *jobj);
-void psSetCamera(int argi);
+void psSetCamera(HSD_CObj *cobj);
 
 #endif

@@ -2,7 +2,19 @@
 #define AUTO_TEXT_8008B190_H
 
 #include "common.h"
+#include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
+
+/* Same layout as the debug camera in game/ochi_put.c. */
+typedef struct DebugCam {
+    s32 unk0;
+    s16 mode;
+    Vec eye;
+    Vec interest;
+    f32 speed;
+    f32 fov;
+    f32 roll;
+} DebugCam;
 
 void versusTestInit(void);
 void versusTestExit(void);
@@ -10,12 +22,12 @@ void versusTestCreate(void);
 s32 versusTestTask(s32 *arg0, u32 arg1);
 void fn_8008B5EC(void);
 void versusTestCamCreate(void);
-s32 versusTestCamLoad(void);
+HSD_CObj *versusTestCamLoad(void);
 void versusTestCamUpdate(HSD_GObj *gobj);
-void versusTestCamDolly(s32 arg0, s32 arg1, f32 farg0, f32 farg1);
-void versusTestCamGetDir(s32 arg0, s32 arg1);
-f32 versusTestCamGetDist(s32 arg0);
-void versusTestCamApply(s32 o, f32 *p);
+void versusTestCamDolly(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy);
+void versusTestCamGetDir(DebugCam *cam, Vec *dir);
+f32 versusTestCamGetDist(DebugCam *cam);
+void versusTestCamApply(HSD_CObj *o, f32 *p);
 void *versusTestCamFree(void);
 void versusTestCamFreeData(void *data);
 void versusTestGridCreate(void);

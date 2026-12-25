@@ -10,6 +10,7 @@
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/mtx.h"
 #include "sysdolphin/baselib/object.h"
+#include "sysdolphin/baselib/video.h"
 #include "sysdolphin/baselib/wobj.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
@@ -17,194 +18,101 @@
 #include "dolphin/vi.h"
 #include "math.h"
 
-extern char hsdCObj[];
-extern char lbl_801A61F0[];
-extern char lbl_801A6200[];
-extern f32 lbl_80201B28;
-extern f32 lbl_80201B2C;
-extern f32 lbl_80201B30;
-extern s32 cobjCurrent;
-extern s32 lbl_801FF0F8;
-extern s32 lbl_801FF100;
-extern u16 HSD_VIData[];
+extern HSD_ClassInfo *cobjDefaultClass;
+extern HSD_CObj *cobjCurrent;
 
+void CObjInfoInit(void);
 
-void CObjUpdateFunc(void *obj, u32 cmd, f32 *val) {
-    f32 v[3];
-    void *o = obj;
-    f32 *p = val;
-    if (o != NULL) {
-        switch (cmd) {
+HSD_CObjInfo hsdCObj = { { { CObjInfoInit } } };
+
+void CObjUpdateFunc(void *obj, s32 type, f32 *val) {
+    HSD_CObj *cobj = obj;
+    Vec v;
+
+    if (cobj != NULL) {
+        switch (type) {
         case 1:
-            HSD_CObjGetEyePosition(o, (s32)v);
-            v[0] = *p;
-            HSD_CObjSetEyePosition(o, (s32)v);
+            HSD_CObjGetEyePosition(cobj, &v);
+            v.x = *val;
+            HSD_CObjSetEyePosition(cobj, &v);
             break;
         case 2:
-            HSD_CObjGetEyePosition(o, (s32)v);
-            v[1] = *p;
-            HSD_CObjSetEyePosition(o, (s32)v);
+            HSD_CObjGetEyePosition(cobj, &v);
+            v.y = *val;
+            HSD_CObjSetEyePosition(cobj, &v);
             break;
         case 3:
-            HSD_CObjGetEyePosition(o, (s32)v);
-            v[2] = *p;
-            HSD_CObjSetEyePosition(o, (s32)v);
+            HSD_CObjGetEyePosition(cobj, &v);
+            v.z = *val;
+            HSD_CObjSetEyePosition(cobj, &v);
             break;
         case 5:
-            HSD_CObjGetInterest(o, (s32)v);
-            v[0] = *p;
-            HSD_CObjSetInterest(o, (s32)v);
+            HSD_CObjGetInterest(cobj, &v);
+            v.x = *val;
+            HSD_CObjSetInterest(cobj, &v);
             break;
-        case 6:
-            HSD_CObjGetInterest(o, (s32)v);
-            v[0] = *p;
-            HSD_CObjSetInterest(o, (s32)v);
+        case 6: /* sets x again: a mistake in the original */
+            HSD_CObjGetInterest(cobj, &v);
+            v.x = *val;
+            HSD_CObjSetInterest(cobj, &v);
             break;
         case 7:
-            HSD_CObjGetInterest(o, (s32)v);
-            v[0] = *p;
-            HSD_CObjSetInterest(o, (s32)v);
+            HSD_CObjGetInterest(cobj, &v);
+            v.x = *val;
+            HSD_CObjSetInterest(cobj, &v);
             break;
         case 9:
-            HSD_CObjSetRoll(o, *p);
+            HSD_CObjSetRoll(cobj, *val);
             break;
         case 10:
-            HSD_CObjSetFov(o, *p);
+            HSD_CObjSetFov(cobj, *val);
             break;
         case 11:
-            HSD_CObjSetNear(o, *p);
+            HSD_CObjSetNear(cobj, *val);
             break;
         case 12:
-            HSD_CObjSetFar(o, *p);
+            HSD_CObjSetFar(cobj, *val);
             break;
         }
     }
 }
 
-typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; s32 t0, t1; } P8;
-typedef struct S4516C { char pad0[8]; u32 flags; f32 viewLeft, viewRight, viewTop, viewBottom; s32 scissor, f20; void *eyepos, *interest; f32 upX, upY, upZ, near, far, f40, f44, f48, f4C; u8 projection_type; } S4516C;
-typedef struct V3_4516C { f32 x, y, z; } V3_4516C;
-static inline void setposB_4516C(S4516C *o, V3_4516C *p, char *base) {
-    if (o != NULL) {
-        if (o->flags & 1) {
-            if (o->upX != p->x || o->upY != p->y || o->upZ != p->z) {
-                o->flags |= 0xC0000000;
-            }
-            *(V3_4516C *)&o->upX = *p;
-        } else {
-            extern f32 cobjAtan2(f32, f32);
-            f32 t3[3];
-            f32 t1[3];
-            f32 mtx[3][4];
-            HSD_CObjGetEyeVector((u32 *) o, t1);
-            C_MTXLookAt(mtx, (Vec *) (base + 0xB8), (Vec *) (base + 0xC4), (Vec *) t1);
-            PSMTXMultVecSR(mtx, (Vec *) p, (Vec *) t3);
-            HSD_CObjSetRoll(o, cobjAtan2(-t3[0], t3[1]));
-        }
-    }
-}
+s32 makeProjectionMtx(HSD_CObj *cobj, Mtx44 mtx) {
+    s32 type;
 
-static inline void setp1_4516C(S4516C *o, f32 a, f32 b) {
-    if (o != NULL) {
-        o->projection_type = 1;
-        o->f40 = a;
-        o->f44 = b;
-    }
-}
-
-static inline void setp4_4516C(S4516C *o, int m, f32 a, f32 b, f32 c, f32 e) {
-    if (o != NULL) {
-        o->projection_type = m;
-        o->f40 = a;
-        o->f44 = b;
-        o->f48 = c;
-        o->f4C = e;
-    }
-}
-
-static inline void setf38_4516C(S4516C *o, f32 v) { if (o != NULL) o->near = v; }
-
-static inline void setf3C_4516C(S4516C *o, f32 v) { if (o != NULL) o->far = v; }
-
-typedef struct D4516C { char pad0[4]; u16 flags, projection_type; s16 viewLeft, viewRight, viewTop, viewBottom; s32 scissor, f14; void *eye_desc, *interest_desc; f32 roll; f32 *vector; f32 near, far, f30, f34, f38, f3C; } D4516C;
-static inline void setflags_4516C(S4516C *o, u32 v) {
-    if (o != NULL) {
-        o->flags = (o->flags & 0xC0000000) | v;
-    }
-}
-
-static inline f64 fabs_80143A90(f64 x) {
-    return __fabs(x);
-}
-
-static inline f32 sqrt_80143A90(f32 d) {
-    volatile f32 y;
-    if (d > 0.0f) {
-        f64 r = __frsqrte(d);
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
-        y = (f32) ((f64) d * r);
-        return y;
-    }
-    return d;
-}
-
-typedef struct RcObj8014567C {
-    void **vt;
-    u16 cnt;
-} RcObj8014567C;
-typedef struct { s32 a, b, c; } V144324;
-typedef struct { u32 pad0[2]; u32 flags; } F144210;
-static inline s32 chk144210(F144210 *o) {
-    s32 t = 0;
-    if (o != NULL && (o->flags & 2)) {
-        t = 1;
-    }
-    return t;
-}
-static inline s32 wobjIsDirty(F144210 *wobj) {
-    return wobj != NULL && (wobj->flags & 2);
-}
-
-#pragma push
-s32 makeProjectionMtx(char *p, s32 arg1) {
-    s32 r;
-    switch (*(u8 *)(p + 0x50)) {
-    case 1:
-        r = 0;
-        C_MTXPerspective((f32 (*)[4]) arg1, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+    switch (cobj->projection_type) {
+    case PROJ_PERSPECTIVE:
+        type = GX_PERSPECTIVE;
+        C_MTXPerspective(mtx, cobj->projection_param.perspective.fov, cobj->projection_param.perspective.aspect, cobj->near, cobj->far);
         break;
-    case 2:
-        r = 0;
-        C_MTXFrustum((f32 (*)[4]) arg1, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+    case PROJ_FRUSTUM:
+        type = GX_PERSPECTIVE;
+        C_MTXFrustum(mtx, cobj->projection_param.frustum.top, cobj->projection_param.frustum.bottom, cobj->projection_param.frustum.left, cobj->projection_param.frustum.right, cobj->near, cobj->far);
         break;
-    case 3:
-        r = 1;
-        C_MTXOrtho((f32 (*)[4]) arg1, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+    case PROJ_ORTHO:
+        type = GX_ORTHOGRAPHIC;
+        C_MTXOrtho(mtx, cobj->projection_param.ortho.top, cobj->projection_param.ortho.bottom, cobj->projection_param.ortho.left, cobj->projection_param.ortho.right, cobj->near, cobj->far);
         break;
     }
-    return r;
+    return type;
 }
 
-#pragma pop
-#pragma push
-s32 setupNormalCamera(char *p) {
-    extern s32 __cvt_fp2unsigned(f32);
-    u8 *g = (u8 *) HSD_VIData;
-    f32 mtx[4][4];
+s32 setupNormalCamera(HSD_CObj *cobj) {
+    GXRenderModeObj *rmode = &HSD_VIData.current.vi.rmode;
+    Mtx44 mtx;
     f32 sx, sy, top, left, w;
-    sx = (f32) * (u16 *)(g + 4) / (f32) * (u16 *)(g + 0xE);
-    sy = (f32) * (u16 *)(g + 6) / (f32) * (u16 *)(g + 0x10);
+
+    sx = (f32) rmode->fbWidth / (f32) rmode->viWidth;
+    sy = (f32) rmode->efbHeight / (f32) rmode->viHeight;
     {
         f32 h, right, bottom;
-        left = *(f32 *)(p + 0xC) * sx;
-        top = *(f32 *)(p + 0x14) * sy;
-        right = *(f32 *)(p + 0x10) * sx;
-        bottom = *(f32 *)(p + 0x18) * sy;
+        left = cobj->viewport.left * sx;
+        top = cobj->viewport.top * sy;
+        right = cobj->viewport.right * sx;
+        bottom = cobj->viewport.bottom * sy;
         w = right - left;
         h = bottom - top;
-        if (g[0x18] != 0) {
+        if (rmode->field_rendering != 0) {
             GXSetViewportJitter(left, top, w, h, 0.0f, 1.0f, VIGetNextField());
         } else {
             GXSetViewport(left, top, w, h, 0.0f, 1.0f);
@@ -212,1119 +120,716 @@ s32 setupNormalCamera(char *p) {
     }
     {
         f32 h, right, bottom;
-        left = (f32) * (u16 *)(p + 0x1C) * sx;
-        top = (f32) * (u16 *)(p + 0x20) * sy;
-        right = (f32) * (u16 *)(p + 0x1E) * sx;
-        bottom = (f32) * (u16 *)(p + 0x22) * sy;
+        left = (f32) cobj->scissor.left * sx;
+        top = (f32) cobj->scissor.top * sy;
+        right = (f32) cobj->scissor.right * sx;
+        bottom = (f32) cobj->scissor.bottom * sy;
         w = right - left;
         h = bottom - top;
-        GXSetScissor(__cvt_fp2unsigned(left), __cvt_fp2unsigned(top), __cvt_fp2unsigned(w), __cvt_fp2unsigned(h));
+        GXSetScissor(left, top, w, h);
     }
-    GXSetProjection(mtx, makeProjectionMtx(p, (s32)mtx));
+    GXSetProjection(mtx, makeProjectionMtx(cobj, mtx));
     return 1;
 }
 
-#pragma dont_inline on
-#pragma opt_common_subs on
-s32 setupTopHalfCamera(char *p) {
-    extern s32 __cvt_fp2unsigned(f32);
-    char sp[0x40];
-    s32 mode;
+/* the part of the picture in the first pass of an antialiased frame */
+s32 setupTopHalfCamera(HSD_CObj *cobj) {
+    Mtx44 mtx;
+    s32 type;
     f32 top, left, w, right, bottom, h, t, scale;
-    u16 *g = HSD_VIData;
-    if (*(f32 *)(p + 0x14) >= (f32)g[3]) {
+    GXRenderModeObj *rmode = &HSD_VIData.current.vi.rmode;
+
+    if (cobj->viewport.top >= (f32) rmode->efbHeight) {
         return 0;
     }
-    left = *(f32 *)(p + 0xC);
-    right = *(f32 *)(p + 0x10);
-    top = *(f32 *)(p + 0x14);
-    bottom = (*(f32 *)(p + 0x18) < (f32)g[3]) ? *(f32 *)(p + 0x18) : (f32)g[3];
+    left = cobj->viewport.left;
+    right = cobj->viewport.right;
+    top = cobj->viewport.top;
+    bottom = (cobj->viewport.bottom < (f32) rmode->efbHeight) ? cobj->viewport.bottom : (f32) rmode->efbHeight;
     w = right - left;
     h = bottom - top;
-    GXSetScissor(__cvt_fp2unsigned(left), __cvt_fp2unsigned(top), __cvt_fp2unsigned(w), __cvt_fp2unsigned(h));
-    top = *(f32 *)(p + 0x14);
-    left = *(f32 *)(p + 0xC);
-    right = *(f32 *)(p + 0x10);
-    bottom = (*(f32 *)(p + 0x18) < (f32)g[3]) ? *(f32 *)(p + 0x18) : (f32)g[3];
+    GXSetScissor(left, top, w, h);
+    top = cobj->viewport.top;
+    left = cobj->viewport.left;
+    right = cobj->viewport.right;
+    bottom = (cobj->viewport.bottom < (f32) rmode->efbHeight) ? cobj->viewport.bottom : (f32) rmode->efbHeight;
     w = right - left;
     h = bottom - top;
-    t = h / (*(f32 *)(p + 0x18) - top);
+    t = h / (cobj->viewport.bottom - top);
     GXSetViewport(left, top, w, h, 0.0f, 1.0f);
-    switch (*(u8 *)(p + 0x50)) {
-    case 1:
-        mode = 0;
-        top = *(f32 *)(p + 0x38) * tanf(0.01745329238474369 * (0.5 * *(f32 *)(p + 0x40)));
-        right = *(f32 *)(p + 0x44);
+    switch (cobj->projection_type) {
+    case PROJ_PERSPECTIVE:
+        type = GX_PERSPECTIVE;
+        top = cobj->near * tanf(0.01745329238474369 * (0.5 * cobj->projection_param.perspective.fov));
+        right = cobj->projection_param.perspective.aspect;
         scale = 1.0f - 2.0f * t;
         bottom = top * scale;
         right = top * right;
-        C_MTXFrustum((f32 (*)[4]) sp, top, bottom, -right, right, *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+        C_MTXFrustum(mtx, top, bottom, -right, right, cobj->near, cobj->far);
         break;
-    case 2:
-        mode = 0;
-        top = *(f32 *)(p + 0x40);
-        C_MTXFrustum((f32 (*)[4]) sp, top, top - t * (top - *(f32 *)(p + 0x44)), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+    case PROJ_FRUSTUM:
+        type = GX_PERSPECTIVE;
+        top = cobj->projection_param.frustum.top;
+        C_MTXFrustum(mtx, top, top - t * (top - cobj->projection_param.frustum.bottom), cobj->projection_param.frustum.left, cobj->projection_param.frustum.right, cobj->near, cobj->far);
         break;
-    case 3:
-        mode = 1;
-        top = *(f32 *)(p + 0x40);
-        C_MTXOrtho((f32 (*)[4]) sp, top, top - t * (top - *(f32 *)(p + 0x44)), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
-        break;
-    }
-    GXSetProjection((f32 (*)[4]) sp, mode);
-    return 1;
-}
-s32 setupBottomHalfCamera(char *p) {
-    extern s32 __cvt_fp2unsigned(f32);
-    char sp[0x40];
-    s32 mode;
-    f32 top, left, w, right, bottom, h, t, scale;
-    u16 *g = HSD_VIData;
-    u32 start = g[3] - 8;
-    if (*(f32 *)(p + 0x18) < (f32)start) {
-        return 0;
-    }
-    left = *(u16 *)(p + 0x1C);
-    right = *(u16 *)(p + 0x1E);
-    top = ((*(u16 *)(p + 0x20) > start) ? *(u16 *)(p + 0x20) : start) - start;
-    bottom = *(u16 *)(p + 0x22) - start;
-    w = right - left;
-    h = bottom - top;
-    GXSetScissor(__cvt_fp2unsigned(left), __cvt_fp2unsigned(top), __cvt_fp2unsigned(w), __cvt_fp2unsigned(h));
-    left = *(f32 *)(p + 0xC);
-    right = *(f32 *)(p + 0x10);
-    top = ((*(f32 *)(p + 0x14) > (f32)start) ? *(f32 *)(p + 0x14) : (f32)start) - (f32)start;
-    bottom = *(f32 *)(p + 0x18) - (f32)start;
-    w = right - left;
-    h = bottom - top;
-    t = h / (*(f32 *)(p + 0x18) - *(f32 *)(p + 0x14));
-    GXSetViewport(left, top, w, h, 0.0f, 1.0f);
-    switch (*(u8 *)(p + 0x50)) {
-    case 1:
-        mode = 0;
-        top = *(f32 *)(p + 0x38) * tanf(0.01745329238474369 * (0.5 * *(f32 *)(p + 0x40)));
-        right = *(f32 *)(p + 0x44);
-        scale = -1.0f + 2.0f * t;
-        bottom = top * scale;
-        right = top * right;
-        C_MTXFrustum((f32 (*)[4]) sp, bottom, -top, -right, right, *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
-        break;
-    case 2:
-        mode = 0;
-        bottom = *(f32 *)(p + 0x44);
-        C_MTXFrustum((f32 (*)[4]) sp, t * (*(f32 *)(p + 0x40) - bottom) + bottom, bottom, *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
-        break;
-    case 3:
-        mode = 1;
-        bottom = *(f32 *)(p + 0x44);
-        C_MTXOrtho((f32 (*)[4]) sp, t * (*(f32 *)(p + 0x40) - bottom) + bottom, bottom, *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+    case PROJ_ORTHO:
+        type = GX_ORTHOGRAPHIC;
+        top = cobj->projection_param.ortho.top;
+        C_MTXOrtho(mtx, top, top - t * (top - cobj->projection_param.ortho.bottom), cobj->projection_param.ortho.left, cobj->projection_param.ortho.right, cobj->near, cobj->far);
         break;
     }
-    GXSetProjection((f32 (*)[4]) sp, mode);
-    return 1;
-}
-
-#pragma pop
-static inline void wobjClearFlags(F144210 *wobj, u32 flags) {
-    wobj->flags &= ~flags;
-}
-
-void HSD_CObjSetupViewingMtx(void *arg0) {
-    f32 a[3];
-    f32 b[3];
-    f32 c[3];
-    if (!(*(u32 *)((char *)arg0 + 8) & 2) && HSD_CObjMtxIsDirty(arg0) != 0) {
-        HSD_CObjGetEyePosition(arg0, (s32)a);
-        HSD_CObjGetUpVector(arg0, b);
-        HSD_CObjGetInterest(arg0, (s32)c);
-        C_MTXLookAt((f32 (*)[4]) ((char *)arg0 + 0x54), (Vec *) a, (Vec *) b, (Vec *) c);
-        wobjClearFlags(*(F144210 **)((char *)arg0 + 0x24), 2);
-        wobjClearFlags(*(F144210 **)((char *)arg0 + 0x28), 2);
-        HSD_CObjClearFlags(arg0, 0x40000000);
-        HSD_CObjSetFlags(arg0, 0x80000000);
-    }
-}
-
-static inline s32 setupOffscreenCamera(char *p) {
-    extern f32 lbl_80201B34;
-    f32 mtx[4][4];
-    s32 type;
-    GXSetViewport(*(f32 *)(p + 0xC), *(f32 *)(p + 0x14), *(f32 *)(p + 0x10) - *(f32 *)(p + 0xC), *(f32 *)(p + 0x18) - *(f32 *)(p + 0x14), lbl_80201B30, lbl_80201B34);
-    GXSetScissor(*(u16 *)(p + 0x1C), *(u16 *)(p + 0x20), *(u16 *)(p + 0x1E) - *(u16 *)(p + 0x1C), *(u16 *)(p + 0x22) - *(u16 *)(p + 0x20));
-    type = makeProjectionMtx(p, (s32)mtx);
     GXSetProjection(mtx, type);
     return 1;
 }
 
-#pragma push
-#pragma dont_inline off
-s32 HSD_CObjSetCurrent(char *p) {
-    extern char lbl_801A61D0[];
-    s32 r;
-    s32 t;
-    if (p == NULL) {
+/* the part in the second pass, which starts eight lines before the end of the first */
+s32 setupBottomHalfCamera(HSD_CObj *cobj) {
+    Mtx44 mtx;
+    s32 type;
+    f32 top, left, w, right, bottom, h, t, scale;
+    GXRenderModeObj *rmode = &HSD_VIData.current.vi.rmode;
+    u32 start = rmode->efbHeight - 8;
+
+    if (cobj->viewport.bottom < (f32) start) {
         return 0;
     }
-    t = HSD_GetCurrentRenderPass();
+    left = cobj->scissor.left;
+    right = cobj->scissor.right;
+    top = ((cobj->scissor.top > start) ? cobj->scissor.top : start) - start;
+    bottom = cobj->scissor.bottom - start;
+    w = right - left;
+    h = bottom - top;
+    GXSetScissor(left, top, w, h);
+    left = cobj->viewport.left;
+    right = cobj->viewport.right;
+    top = ((cobj->viewport.top > (f32) start) ? cobj->viewport.top : (f32) start) - (f32) start;
+    bottom = cobj->viewport.bottom - (f32) start;
+    w = right - left;
+    h = bottom - top;
+    t = h / (cobj->viewport.bottom - cobj->viewport.top);
+    GXSetViewport(left, top, w, h, 0.0f, 1.0f);
+    switch (cobj->projection_type) {
+    case PROJ_PERSPECTIVE:
+        type = GX_PERSPECTIVE;
+        top = cobj->near * tanf(0.01745329238474369 * (0.5 * cobj->projection_param.perspective.fov));
+        right = cobj->projection_param.perspective.aspect;
+        scale = -1.0f + 2.0f * t;
+        bottom = top * scale;
+        right = top * right;
+        C_MTXFrustum(mtx, bottom, -top, -right, right, cobj->near, cobj->far);
+        break;
+    case PROJ_FRUSTUM:
+        type = GX_PERSPECTIVE;
+        bottom = cobj->projection_param.frustum.bottom;
+        C_MTXFrustum(mtx, t * (cobj->projection_param.frustum.top - bottom) + bottom, bottom, cobj->projection_param.frustum.left, cobj->projection_param.frustum.right, cobj->near, cobj->far);
+        break;
+    case PROJ_ORTHO:
+        type = GX_ORTHOGRAPHIC;
+        bottom = cobj->projection_param.ortho.bottom;
+        C_MTXOrtho(mtx, t * (cobj->projection_param.ortho.top - bottom) + bottom, bottom, cobj->projection_param.ortho.left, cobj->projection_param.ortho.right, cobj->near, cobj->far);
+        break;
+    }
+    GXSetProjection(mtx, type);
+    return 1;
+}
+
+static inline void wobjClearDirty(HSD_WObj *wobj) {
+    wobj->flags &= ~2;
+}
+
+static inline BOOL wobjIsDirty(HSD_WObj *wobj) {
+    return wobj != NULL && (wobj->flags & 2);
+}
+
+/* its own copy is not in the game */
+static inline u32 HSD_CObjGetFlags(HSD_CObj *cobj) {
+    return cobj->flags;
+}
+
+void HSD_CObjSetupViewingMtx(HSD_CObj *cobj) {
+    Vec eye;
+    Vec up;
+    Vec interest;
+
+    if (!(cobj->flags & COBJ_ROOT) && HSD_CObjMtxIsDirty(cobj) != 0) {
+        HSD_CObjGetEyePosition(cobj, &eye);
+        HSD_CObjGetUpVector(cobj, &up);
+        HSD_CObjGetInterest(cobj, &interest);
+        C_MTXLookAt(cobj->view_mtx, &eye, &up, &interest);
+        wobjClearDirty(cobj->eyepos);
+        wobjClearDirty(cobj->interest);
+        HSD_CObjClearFlags(cobj, COBJ_MTX_DIRTY);
+        HSD_CObjSetFlags(cobj, COBJ_INVMTX_DIRTY);
+    }
+}
+
+static inline s32 setupOffscreenCamera(HSD_CObj *cobj) {
+    Mtx44 mtx;
+    s32 type;
+
+    GXSetViewport(cobj->viewport.left, cobj->viewport.top, cobj->viewport.right - cobj->viewport.left, cobj->viewport.bottom - cobj->viewport.top, 0.0f, 1.0f);
+    GXSetScissor(cobj->scissor.left, cobj->scissor.top, cobj->scissor.right - cobj->scissor.left, cobj->scissor.bottom - cobj->scissor.top);
+    type = makeProjectionMtx(cobj, mtx);
+    GXSetProjection(mtx, type);
+    return 1;
+}
+
+s32 HSD_CObjSetCurrent(HSD_CObj *cobj) {
+    s32 r;
+    s32 pass;
+
+    if (cobj == NULL) {
+        return 0;
+    }
+    pass = HSD_GetCurrentRenderPass();
     _HSD_ZListClear();
-    cobjCurrent = (s32) p;
-    switch (t) {
+    cobjCurrent = cobj;
+    switch (pass) {
     case 3:
-        r = setupOffscreenCamera(p);
+        r = setupOffscreenCamera(cobj);
         break;
     case 0:
-        r = setupNormalCamera(p);
+        r = setupNormalCamera(cobj);
         break;
     case 1:
-        r = setupTopHalfCamera(p);
+        r = setupTopHalfCamera(cobj);
         break;
     case 2:
-        r = setupBottomHalfCamera(p);
+        r = setupBottomHalfCamera(cobj);
         break;
     default:
-        HSD_Panic(&lbl_801FF0F8, 0x274, lbl_801A61D0);
+        HSD_Panic("cobj.c", 0x274, "unkown type of render pass.\n");
         return 0;
     }
     if (r == 0) {
         return 0;
     }
-    HSD_CObjSetupViewingMtx(p);
+    HSD_CObjSetupViewingMtx(cobj);
     return 1;
 }
 
-#pragma pop
-s32 HSD_CObjEndCurrent(void) {
+void HSD_CObjEndCurrent(void) {
     _HSD_ZListSort();
     _HSD_ZListDisp();
 }
 
-s32 HSD_CObjGetInterestWObj(void *arg0) {
-    if (arg0 == NULL) {
-        __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
-    }
-    return M2C_FIELD(arg0, s32 *, 0x28);
+HSD_WObj *HSD_CObjGetInterestWObj(HSD_CObj *cobj) {
+    HSD_ASSERT("cobj.c", 0x299, cobj);
+    return cobj->interest;
 }
 
-#pragma push
-#pragma dont_inline off
-void HSD_CObjGetInterest(void *arg0, s32 arg1) {
-    s32 pad[2];
-    if (arg0 == NULL) {
-        __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
-    }
-    if (arg0 == NULL) {
-        __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
-    }
-    HSD_WObjGetPosition(*(void **)((char *)arg0 + 0x28), (Vec *) arg1);
+/* its own copy is not in the game */
+static inline HSD_WObj *HSD_CObjGetEyePositionWObj(HSD_CObj *cobj) {
+    HSD_ASSERT("cobj.c", 0x2B1, cobj);
+    return cobj->eyepos;
 }
 
-#pragma pop
-void HSD_CObjSetInterest(void *arg0, s32 arg1) {
-    s32 pad[2];
-    if (arg0 == NULL) {
-        __assert(&lbl_801FF0F8, 0x2D5, &lbl_801FF100);
-    }
-    if (arg0 == NULL) {
-        __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
-    }
-    HSD_WObjSetPosition(*(void **)((char *)arg0 + 0x28), (Vec *) arg1);
+void HSD_CObjGetInterest(HSD_CObj *cobj, Vec *interest) {
+    HSD_ASSERT("cobj.c", 0x2C9, cobj);
+    HSD_WObjGetPosition(HSD_CObjGetInterestWObj(cobj), interest);
 }
 
-#pragma push
-#pragma dont_inline off
-void HSD_CObjGetEyePosition(void *arg0, s32 arg1) {
-    s32 pad[2];
-    if (arg0 == NULL) {
-        __assert(&lbl_801FF0F8, 0x2E1, &lbl_801FF100);
-    }
-    if (arg0 == NULL) {
-        __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
-    }
-    HSD_WObjGetPosition(*(void **)((char *)arg0 + 0x24), (Vec *) arg1);
+void HSD_CObjSetInterest(HSD_CObj *cobj, Vec *interest) {
+    HSD_ASSERT("cobj.c", 0x2D5, cobj);
+    HSD_WObjSetPosition(HSD_CObjGetInterestWObj(cobj), interest);
 }
 
-#pragma pop
-void HSD_CObjSetEyePosition(void *arg0, s32 arg1) {
-    s32 pad[2];
-    if (arg0 == NULL) {
-        __assert(&lbl_801FF0F8, 0x2ED, &lbl_801FF100);
-    }
-    if (arg0 == NULL) {
-        __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
-    }
-    HSD_WObjSetPosition(*(void **)((char *)arg0 + 0x24), (Vec *) arg1);
+void HSD_CObjGetEyePosition(HSD_CObj *cobj, Vec *position) {
+    HSD_ASSERT("cobj.c", 0x2E1, cobj);
+    HSD_WObjGetPosition(HSD_CObjGetEyePositionWObj(cobj), position);
 }
 
-void HSD_CObjGetEyeVector(u32 *arg0, void *arg1) {
-    u32 sp24[3];
-    u32 sp18[3];
-    u32 sp0C[2];
-
-    if (arg0 != NULL) {
-        if (arg0[9] == 0U) {
-            __assert(&lbl_801FF0F8, 0x302, lbl_801A61F0);
-        }
-        if (arg0[10] == 0U) {
-            __assert(&lbl_801FF0F8, 0x303, lbl_801A6200);
-        }
-        if (arg0 == NULL) {
-            __assert(&lbl_801FF0F8, 0x2E1, &lbl_801FF100);
-        }
-        if (arg0 == NULL) {
-            __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
-        }
-        HSD_WObjGetPosition((HSD_WObj *) arg0[9], (Vec *) sp24);
-        if (arg0 == NULL) {
-            __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
-        }
-        if (arg0 == NULL) {
-            __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
-        }
-        HSD_WObjGetPosition((HSD_WObj *) arg0[10], (Vec *) sp18);
-        PSVECSubtract((Vec *) sp18, (Vec *) sp24, arg1);
-        PSVECNormalize(arg1, arg1);
-    }
+void HSD_CObjSetEyePosition(HSD_CObj *cobj, Vec *position) {
+    HSD_ASSERT("cobj.c", 0x2ED, cobj);
+    HSD_WObjSetPosition(HSD_CObjGetEyePositionWObj(cobj), position);
 }
 
-f32 HSD_CObjGetEyeDistance(u32 *arg0) {
-    u32 sp2C[3];
-    u32 sp20[3];
-    u32 sp14[3];
-    u32 sp8[2];
+void HSD_CObjGetEyeVector(HSD_CObj *cobj, Vec *eye) {
+    Vec position;
+    Vec interest;
 
-    if (arg0 == NULL) {
-        return lbl_80201B30;
-    }
-    if (arg0[9] == 0U) {
-        __assert(&lbl_801FF0F8, 0x319, lbl_801A61F0);
-    }
-    if (arg0[10] == 0U) {
-        __assert(&lbl_801FF0F8, 0x31A, lbl_801A6200);
-    }
-    if (arg0 == NULL) {
-        __assert(&lbl_801FF0F8, 0x2E1, &lbl_801FF100);
-    }
-    if (arg0 == NULL) {
-        __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
-    }
-    HSD_WObjGetPosition((HSD_WObj *) arg0[9], (Vec *) sp2C);
-    if (arg0 == NULL) {
-        __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
-    }
-    if (arg0 == NULL) {
-        __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
-    }
-    HSD_WObjGetPosition((HSD_WObj *) arg0[10], (Vec *) sp20);
-    PSVECSubtract((Vec *) sp20, (Vec *) sp2C, (Vec *) sp14);
-    return PSVECMag((Vec *) sp14);
-}
-
-static inline u32 cobjGetEyeWObj(u32 *cobj) {
-    if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
-    return cobj[9];
-}
-
-static inline u32 cobjGetInterestWObj(u32 *cobj) {
-    if (cobj == NULL) __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
-    return cobj[10];
-}
-
-static inline void cobjGetEyePos(u32 *cobj, f32 *pos) {
-    u32 wobj;
-    if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2E1, &lbl_801FF100);
-    wobj = cobjGetEyeWObj(cobj);
-    HSD_WObjGetPosition((HSD_WObj *) wobj, (Vec *) pos);
-}
-
-static inline void cobjGetInterestPos(u32 *cobj, f32 *pos) {
-    u32 wobj;
-    if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
-    wobj = cobjGetInterestWObj(cobj);
-    HSD_WObjGetPosition((HSD_WObj *) wobj, (Vec *) pos);
-}
-
-static inline f32 cobjGetRollValue(u32 *cobj) {
-    return *(f32 *)(cobj + 11);
-}
-
-static inline void cobjCalcEyeVector(u32 *cobj, f32 *eye) {
-    f32 pos[3];
-    f32 interest[3];
     if (cobj != NULL) {
-        if (cobj[9] == 0U) __assert(&lbl_801FF0F8, 0x302, lbl_801A61F0);
-        if (cobj[10] == 0U) __assert(&lbl_801FF0F8, 0x303, lbl_801A6200);
-        if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2E1, &lbl_801FF100);
-        if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
-        HSD_WObjGetPosition((HSD_WObj *) cobj[9], (Vec *) pos);
-        if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
-        if (cobj == NULL) __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
-        HSD_WObjGetPosition((HSD_WObj *) cobj[10], (Vec *) interest);
-        PSVECSubtract((Vec *) interest, (Vec *) pos, (Vec *) eye);
-        PSVECNormalize((Vec *) eye, (Vec *) eye);
+        HSD_ASSERT("cobj.c", 0x302, cobj->eyepos);
+        HSD_ASSERT("cobj.c", 0x303, cobj->interest);
+        HSD_CObjGetEyePosition(cobj, &position);
+        HSD_CObjGetInterest(cobj, &interest);
+        PSVECSubtract(&interest, &position, eye);
+        PSVECNormalize(eye, eye);
     }
 }
 
-static inline void cobjRollToUpVector(u32 *cobj, void *up, f32 roll, char *base) {
-    f32 pos[3];
-    f32 interest[3];
-    f32 eye[3];
-    f32 v[3];
-    f32 rotated[3];
-    f32 mtx[12];
-    f64 absY;
-    if (cobj != NULL) {
-        if (cobj[9] == 0U) __assert(&lbl_801FF0F8, 0x302, base + 0x98);
-        if (cobj[10] == 0U) __assert(&lbl_801FF0F8, 0x303, base + 0xa8);
-        if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2E1, &lbl_801FF100);
-        if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
-        HSD_WObjGetPosition((HSD_WObj *) cobj[9], (Vec *) pos);
-        if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
-        if (cobj == NULL) __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
-        HSD_WObjGetPosition((HSD_WObj *) cobj[10], (Vec *) interest);
-        PSVECSubtract((Vec *) interest, (Vec *) pos, (Vec *) eye);
-        PSVECNormalize((Vec *) eye, (Vec *) eye);
+f32 HSD_CObjGetEyeDistance(HSD_CObj *cobj) {
+    Vec position;
+    Vec interest;
+    Vec look;
+
+    if (cobj == NULL) {
+        return 0.0f;
     }
-    absY = __fabs(eye[1]);
-    if (1.0 - absY < 0.0001) {
-        v[0] = sqrt_80143A90(eye[1] * eye[1] + eye[2] * eye[2]);
-        v[1] = eye[1] * (-eye[0] / v[0]);
-        v[2] = eye[2] * (-eye[0] / v[0]);
+    HSD_ASSERT("cobj.c", 0x319, cobj->eyepos);
+    HSD_ASSERT("cobj.c", 0x31A, cobj->interest);
+    HSD_CObjGetEyePosition(cobj, &position);
+    HSD_CObjGetInterest(cobj, &interest);
+    PSVECSubtract(&interest, &position, &look);
+    return PSVECMag(&look);
+}
+
+void roll2upvec(HSD_CObj *cobj, Vec *up, f32 roll) {
+    Vec eye;
+    Vec v;
+    Vec rotated;
+    Mtx mtx;
+
+    HSD_CObjGetEyeVector(cobj, &eye);
+    if (1.0 - fabsf(eye.y) < 0.0001) {
+        v.x = sqrtf(eye.y * eye.y + eye.z * eye.z);
+        v.y = eye.y * (-eye.x / v.x);
+        v.z = eye.z * (-eye.x / v.x);
     } else {
-        v[1] = sqrt_80143A90(eye[0] * eye[0] + eye[2] * eye[2]);
-        v[0] = eye[0] * (-eye[1] / v[1]);
-        v[2] = eye[2] * (-eye[1] / v[1]);
+        v.y = sqrtf(eye.x * eye.x + eye.z * eye.z);
+        v.x = eye.x * (-eye.y / v.y);
+        v.z = eye.z * (-eye.y / v.y);
     }
-    PSMTXRotAxisRad((f32 (*)[4]) mtx, (Vec *) eye, -roll);
-    PSMTXMultVecSR((f32 (*)[4]) mtx, (Vec *) v, (Vec *) rotated);
-    PSVECNormalize((Vec *) rotated, up);
+    PSMTXRotAxisRad(mtx, &eye, -roll);
+    PSMTXMultVecSR(mtx, &v, &rotated);
+    PSVECNormalize(&rotated, up);
 }
 
-void roll2upvec(void *self, void *outp, f32 ang) {
-    u32 *arg0 = self;
-    f32 *out = outp;
-    f32 v[3];
-    f32 r[3];
-    f32 w[3];
-    f32 q[12];
-    f32 b[3];
-    f32 a[3];
-    if (arg0 != NULL) {
-        if (arg0[9] == 0U) __assert(&lbl_801FF0F8, 0x302, lbl_801A61F0);
-        if (arg0[10] == 0U) __assert(&lbl_801FF0F8, 0x303, lbl_801A6200);
-        if (arg0 == NULL) __assert(&lbl_801FF0F8, 0x2E1, &lbl_801FF100);
-        if (arg0 == NULL) __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
-        HSD_WObjGetPosition((HSD_WObj *) arg0[9], (Vec *) a);
-        if (arg0 == NULL) __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
-        if (arg0 == NULL) __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
-        HSD_WObjGetPosition((HSD_WObj *) arg0[10], (Vec *) b);
-        PSVECSubtract((Vec *) b, (Vec *) a, (Vec *) v);
-        PSVECNormalize((Vec *) v, (Vec *) v);
-    }
-    if (1.0 - fabs_80143A90(v[1]) < 0.0001) {
-        r[0] = sqrt_80143A90(v[1] * v[1] + v[2] * v[2]);
-        r[1] = v[1] * (-v[0] / r[0]);
-        r[2] = v[2] * (-v[0] / r[0]);
-    } else {
-        r[1] = sqrt_80143A90(v[0] * v[0] + v[2] * v[2]);
-        r[0] = v[0] * (-v[1] / r[1]);
-        r[2] = v[2] * (-v[1] / r[1]);
-    }
-    PSMTXRotAxisRad((f32 (*)[4]) q, (Vec *) v, -ang);
-    PSMTXMultVecSR((f32 (*)[4]) q, (Vec *) r, (Vec *) w);
-    PSVECNormalize((Vec *) w, (Vec *) out);
+static inline f32 upvec2roll(HSD_CObj *cobj, Vec *up) {
+    static Vec origin = { 0.0f, 0.0f, 0.0f };
+    static Vec y_axis = { 0.0f, 1.0f, 0.0f };
+    Vec v;
+    Vec eye;
+    Mtx mtx;
+
+    HSD_CObjGetEyeVector(cobj, &eye);
+    C_MTXLookAt(mtx, &origin, &y_axis, &eye);
+    PSMTXMultVecSR(mtx, up, &v);
+    return cobjAtan2(-v.x, v.y);
 }
 
-#pragma push
-#pragma dont_inline off
-void HSD_CObjGetUpVector(void *self, void *outp) {
-    u32 *cobj = self;
-    f32 mtx[12];
-    f32 rotated[3];
-    f32 v[3];
-    f32 eye[3];
-    f32 roll;
+void HSD_CObjGetUpVector(HSD_CObj *cobj, Vec *up) {
     if (cobj != NULL) {
-        if (cobj[2] & 1) {
-            *(V144324 *)outp = *(V144324 *)(cobj + 11);
+        if (cobj->flags & COBJ_UPVEC) {
+            *up = cobj->u.up;
             return;
         }
-        roll = cobjGetRollValue(cobj);
-        cobjCalcEyeVector(cobj, eye);
-        if (1.0 - fabs_80143A90(eye[1]) < 0.0001) {
-            v[0] = sqrt_80143A90(eye[1] * eye[1] + eye[2] * eye[2]);
-            v[1] = eye[1] * (-eye[0] / v[0]);
-            v[2] = eye[2] * (-eye[0] / v[0]);
-        } else {
-            v[1] = sqrt_80143A90(eye[0] * eye[0] + eye[2] * eye[2]);
-            v[0] = eye[0] * (-eye[1] / v[1]);
-            v[2] = eye[2] * (-eye[1] / v[1]);
-        }
-        PSMTXRotAxisRad((f32 (*)[4]) mtx, (Vec *) eye, -roll);
-        PSMTXMultVecSR((f32 (*)[4]) mtx, (Vec *) v, (Vec *) rotated);
-        PSVECNormalize((Vec *) rotated, outp);
+        roll2upvec(cobj, up, cobj->u.roll);
     }
 }
 
-#pragma pop
-void HSD_CObjSetUpVector(u32 *arg0, void *arg1_) {
-    typedef struct V144000 { f32 x, y, z; } V144000;
-    typedef struct S144000 { char pad[0x2c]; V144000 pos; } S144000;
-    V144000 *arg1 = arg1_;
-    S144000 *s = (S144000 *)arg0;
-    extern f32 cobjAtan2(f32, f32);
-    char *base = hsdCObj;
-    f32 pad1[8];
-    f32 sp48[3];
-    f32 sp3C[3];
-    f32 sp30[3];
-    f32 sp24[3];
-    f32 sp18[3];
-    f32 pad0[2];
-    if (arg0 != NULL) {
-        if (arg0[2] & 1) {
-            if (s->pos.x != arg1->x || s->pos.y != arg1->y || s->pos.z != arg1->z) {
-                HSD_CObjSetMtxDirty(arg0);
+void HSD_CObjSetUpVector(HSD_CObj *cobj, Vec *up) {
+    if (cobj != NULL) {
+        if (cobj->flags & COBJ_UPVEC) {
+            if (cobj->u.up.x != up->x || cobj->u.up.y != up->y || cobj->u.up.z != up->z) {
+                HSD_CObjSetMtxDirty(cobj);
             }
-            s->pos = *arg1;
+            cobj->u.up = *up;
             return;
         }
-        if (arg0 != NULL) {
-            if (arg0[9] == 0U) {
-                __assert(&lbl_801FF0F8, 0x302, base + 0x98);
-            }
-            if (arg0[10] == 0U) {
-                __assert(&lbl_801FF0F8, 0x303, base + 0xa8);
-            }
-            if (arg0 == NULL) {
-                __assert(&lbl_801FF0F8, 0x2E1, &lbl_801FF100);
-            }
-            if (arg0 == NULL) {
-                __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
-            }
-            HSD_WObjGetPosition((HSD_WObj *) arg0[9], (Vec *) sp18);
-            if (arg0 == NULL) {
-                __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
-            }
-            if (arg0 == NULL) {
-                __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
-            }
-            HSD_WObjGetPosition((HSD_WObj *) arg0[10], (Vec *) sp24);
-            PSVECSubtract((Vec *) sp24, (Vec *) sp18, (Vec *) sp3C);
-            PSVECNormalize((Vec *) sp3C, (Vec *) sp3C);
-        }
-        C_MTXLookAt((f32 (*)[4]) sp48, (Vec *) (base + 0xb8), (Vec *) (base + 0xc4), (Vec *) sp3C);
-        PSMTXMultVecSR((f32 (*)[4]) sp48, (Vec *) arg1, (Vec *) sp30);
-        HSD_CObjSetRoll(arg0, cobjAtan2(-sp30[0], sp30[1]));
+        HSD_CObjSetRoll(cobj, upvec2roll(cobj, up));
     }
 }
 
-f32 cobjAtan2(f32 x, f32 y) {
-    if (0.0f == y) {
-        if (x >= 0.0f) {
+f32 cobjAtan2(f32 y, f32 x) {
+    if (0.0f == x) {
+        if (y >= 0.0f) {
             return 1.5707964f;
         }
         return -1.5707964f;
     }
-    return atan2(x, y);
+    return atan2(y, x);
 }
 
-static inline void cobjGetUpVector(u32 *cobj, V144324 *up) {
-    if (cobj != NULL) {
-        if (cobj[2] & 1) {
-            *up = *(V144324 *)(cobj + 11);
-        } else {
-            roll2upvec(cobj, up, *(f32 *)(cobj + 11));
+void HSD_CObjSetMtxDirty(HSD_CObj *cobj) {
+    cobj->flags |= COBJ_MTX_DIRTY | COBJ_INVMTX_DIRTY;
+}
+
+s32 HSD_CObjMtxIsDirty(HSD_CObj *cobj) {
+    return (HSD_CObjGetFlags(cobj) & COBJ_MTX_DIRTY) || wobjIsDirty(cobj->eyepos) || wobjIsDirty(cobj->interest);
+}
+
+void HSD_CObjGetViewingMtx(HSD_CObj *cobj, Mtx mtx) {
+    PSMTXCopy(HSD_CObjGetViewingMtxPtr(cobj), mtx);
+}
+
+MtxPtr HSD_CObjGetInvViewingMtxPtrDirect(HSD_CObj *cobj) {
+    if (cobj->flags & COBJ_INVMTX_DIRTY) {
+        if (cobj->inv_view_mtx == NULL) {
+            cobj->inv_view_mtx = HSD_MtxAlloc();
         }
+        PSMTXInverse(cobj->view_mtx, cobj->inv_view_mtx);
+        HSD_CObjClearFlags(cobj, COBJ_INVMTX_DIRTY);
     }
+    return cobj->inv_view_mtx;
 }
 
-static inline f32 upvec2roll(u32 *cobj, void *up, char *base) {
-    f32 pos[3];
-    f32 interest[3];
-    f32 v[3];
-    f32 eye[3];
-    f32 mtx[3][4];
-    if (cobj != NULL) {
-        if (cobj[9] == 0U) __assert(&lbl_801FF0F8, 0x302, base + 0x98);
-        if (cobj[10] == 0U) __assert(&lbl_801FF0F8, 0x303, base + 0xa8);
-        cobjGetEyePos(cobj, pos);
-        cobjGetInterestPos(cobj, interest);
-        PSVECSubtract((Vec *) interest, (Vec *) pos, (Vec *) eye);
-        PSVECNormalize((Vec *) eye, (Vec *) eye);
-    }
-    C_MTXLookAt(mtx, (Vec *) (base + 0xb8), (Vec *) (base + 0xc4), (Vec *) eye);
-    PSMTXMultVecSR(mtx, up, (Vec *) v);
-    return cobjAtan2(-v[0], v[1]);
+MtxPtr HSD_CObjGetViewingMtxPtr(HSD_CObj *cobj) {
+    HSD_CObjSetupViewingMtx(cobj);
+    return cobj->view_mtx;
 }
 
-void HSD_CObjSetMtxDirty(void *arg0) {
-    *(u32 *)((char *)arg0 + 8) |= 0xC0000000;
+MtxPtr HSD_CObjGetInvViewingMtxPtr(HSD_CObj *cobj) {
+    HSD_CObjSetupViewingMtx(cobj);
+    return HSD_CObjGetInvViewingMtxPtrDirect(cobj);
 }
 
-#pragma push
-#pragma dont_inline off
-s32 HSD_CObjMtxIsDirty(void *arg0) {
-    return (*(u32 *)((char *)arg0 + 8) & 0x40000000) ||
-           wobjIsDirty(*(F144210 **)((char *)arg0 + 0x24)) ||
-           wobjIsDirty(*(F144210 **)((char *)arg0 + 0x28));
-}
+f32 HSD_CObjGetRoll(HSD_CObj *cobj) {
+    Vec up;
 
-#pragma pop
-static inline s32 chk801444D8(void *arg0) {
-    s32 ok;
-    s32 ret;
-    ret = 1;
-    ok = ret;
-    if (!(*(u32 *)((char *)arg0 + 8) & 0x40000000)) {
-        if (chk144210(*(F144210 **)((char *)arg0 + 0x24)) == 0) {
-            ok = 0;
-        }
-    }
-    if (ok == 0) {
-        if (chk144210(*(F144210 **)((char *)arg0 + 0x28)) == 0) {
-            ret = 0;
-        }
-    }
-    return ret;
-}
-
-void HSD_CObjGetViewingMtx(s32 arg0, s32 arg1) {
-    PSMTXCopy((f32 (*)[4]) ((s32)HSD_CObjGetViewingMtxPtr((void *)arg0)), (f32 (*)[4]) arg1);
-}
-
-void *HSD_CObjGetInvViewingMtxPtrDirect(void *arg0) {
-    char *p = arg0;
-    if (*(u32 *)(p + 8) & 0x80000000) {
-        if (*(void **)(p + 0x88) == NULL) {
-            *(void **)(p + 0x88) = HSD_MtxAlloc();
-        }
-        PSMTXInverse((f32 (*)[4]) (p + 0x54), *(void **)(p + 0x88));
-        HSD_CObjClearFlags(p, 0x80000000);
-    }
-    return *(void **)(p + 0x88);
-}
-
-void *HSD_CObjGetViewingMtxPtr(void *arg0) {
-    char *p = arg0;
-    V144324 sp4C;
-    V144324 sp40;
-    V144324 sp34;
-    s32 pad[7];
-    if (!(*(u32 *)(p + 8) & 2) && chk801444D8(p) != 0) {
-        if (p == NULL) { __assert(&lbl_801FF0F8, 0x2E1, &lbl_801FF100); }
-        if (p == NULL) { __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100); }
-        HSD_WObjGetPosition(*(void **)(p + 0x24), (Vec *) &sp34);
-        if (p != NULL) {
-            if (*(u32 *)(p + 8) & 1) {
-                sp40 = *(V144324 *)(p + 0x2C);
-            } else {
-                roll2upvec(p, &sp40, *(f32 *)(p + 0x2C));
-            }
-        }
-        if (p == NULL) { __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100); }
-        if (p == NULL) { __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100); }
-        HSD_WObjGetPosition(*(void **)(p + 0x28), (Vec *) &sp4C);
-        C_MTXLookAt((f32 (*)[4]) (p + 0x54), (Vec *) &sp34, (Vec *) &sp40, (Vec *) &sp4C);
-        *(u32 *)(*(char **)(p + 0x24) + 8) &= ~2;
-        *(u32 *)(*(char **)(p + 0x28) + 8) &= ~2;
-        HSD_CObjClearFlags(p, 0x40000000);
-        HSD_CObjSetFlags(p, 0x80000000);
-    }
-    return p + 0x54;
-}
-
-void *HSD_CObjGetInvViewingMtxPtr(void *arg0) {
-    char *p = arg0;
-    V144324 sp4C;
-    V144324 sp40;
-    V144324 sp34;
-    s32 pad[7];
-    if (!(*(u32 *)(p + 8) & 2) && chk801444D8(p) != 0) {
-        if (p == NULL) { __assert(&lbl_801FF0F8, 0x2E1, &lbl_801FF100); }
-        if (p == NULL) { __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100); }
-        HSD_WObjGetPosition(*(void **)(p + 0x24), (Vec *) &sp34);
-        if (p != NULL) {
-            if (*(u32 *)(p + 8) & 1) {
-                sp40 = *(V144324 *)(p + 0x2C);
-            } else {
-                roll2upvec(p, &sp40, *(f32 *)(p + 0x2C));
-            }
-        }
-        if (p == NULL) { __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100); }
-        if (p == NULL) { __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100); }
-        HSD_WObjGetPosition(*(void **)(p + 0x28), (Vec *) &sp4C);
-        C_MTXLookAt((f32 (*)[4]) (p + 0x54), (Vec *) &sp34, (Vec *) &sp40, (Vec *) &sp4C);
-        *(u32 *)(*(char **)(p + 0x24) + 8) &= ~2;
-        *(u32 *)(*(char **)(p + 0x28) + 8) &= ~2;
-        HSD_CObjClearFlags(p, 0x40000000);
-        HSD_CObjSetFlags(p, 0x80000000);
-    }
-    return HSD_CObjGetInvViewingMtxPtrDirect(arg0);
-}
-
-f32 HSD_CObjGetRoll(u32 *arg0) {
-    char *base = hsdCObj;
-    V144324 up;
-    if (arg0 == NULL) {
+    if (cobj == NULL) {
         return 0.0f;
     }
-    if (arg0[2] & 1) {
-        cobjGetUpVector(arg0, &up);
-        return upvec2roll(arg0, &up, base);
+    if (cobj->flags & COBJ_UPVEC) {
+        HSD_CObjGetUpVector(cobj, &up);
+        return upvec2roll(cobj, &up);
     }
-    return *(f32 *)(arg0 + 11);
+    return cobj->u.roll;
 }
 
-typedef struct CObjUp { f32 x, y, z; } CObjUp;
-typedef struct CObjUpView { char pad0[8]; u32 flags; char padC[0x20]; CObjUp up; } CObjUpView;
+void HSD_CObjSetRoll(HSD_CObj *cobj, f32 roll) {
+    Vec up;
 
-static inline f32 cobjViewUpToRoll(f32 *v) {
-    f32 roll = cobjAtan2(-v[0], v[1]);
-    return roll;
-}
-
-static inline f32 cobjUpVectorToRoll(void *cobj, CObjUp *up, char *base) {
-    extern f32 cobjAtan2(f32, f32);
-    f32 v[3];
-    f32 eye[3];
-    f32 mtx[12];
-    HSD_CObjGetEyeVector(cobj, eye);
-    C_MTXLookAt((f32 (*)[4]) mtx, (Vec *) (base + 0xb8), (Vec *) (base + 0xc4), (Vec *) eye);
-    PSMTXMultVecSR((f32 (*)[4]) mtx, (Vec *) up, (Vec *) v);
-    return cobjViewUpToRoll(v);
-}
-
-static inline void cobjSetUpVector(CObjUpView *cobj, CObjUp *up, char *base) {
     if (cobj != NULL) {
-        if (cobj->flags & 1) {
-            if (cobj->up.x != up->x || cobj->up.y != up->y || cobj->up.z != up->z) {
-                cobj->flags |= 0xC0000000;
-            }
-            cobj->up = *up;
+        if (cobj->flags & COBJ_UPVEC) {
+            roll2upvec(cobj, &up, roll);
+            HSD_CObjSetUpVector(cobj, &up);
         } else {
-            HSD_CObjSetRoll(cobj, cobjUpVectorToRoll(cobj, up, base));
+            if (cobj->u.roll != roll) {
+                HSD_CObjSetMtxDirty(cobj);
+            }
+            cobj->u.roll = roll;
         }
     }
 }
 
-void HSD_CObjSetRoll(void *self, f32 roll) {
-    CObjUpView *cobj = self;
-    char *base = hsdCObj;
-    CObjUp up;
+f32 HSD_CObjGetFov(HSD_CObj *cobj) {
+    if (cobj == NULL || cobj->projection_type != PROJ_PERSPECTIVE) {
+        return 0.0f;
+    }
+    return cobj->projection_param.perspective.fov;
+}
+
+void HSD_CObjSetFov(HSD_CObj *cobj, f32 fov) {
+    if (cobj == NULL || cobj->projection_type != PROJ_PERSPECTIVE) {
+        return;
+    }
+    cobj->projection_param.perspective.fov = fov;
+}
+
+void HSD_CObjSetAspect(HSD_CObj *cobj, f32 aspect) {
+    if (cobj == NULL || cobj->projection_type != PROJ_PERSPECTIVE) {
+        return;
+    }
+    cobj->projection_param.perspective.aspect = aspect;
+}
+
+f32 HSD_CObjGetTop(HSD_CObj *cobj) {
+    if (cobj == NULL) {
+        return 0.0f;
+    }
+    switch (cobj->projection_type) {
+    case PROJ_PERSPECTIVE:
+        return cobj->near * tanf(0.5f * (0.017453292f * cobj->projection_param.perspective.fov));
+    case PROJ_FRUSTUM:
+        return cobj->projection_param.frustum.top;
+    case PROJ_ORTHO:
+        return cobj->projection_param.ortho.top;
+    default:
+        return 0.0f;
+    }
+}
+
+f32 HSD_CObjGetBottom(HSD_CObj *cobj) {
+    if (cobj == NULL) {
+        return 0.0f;
+    }
+    switch (cobj->projection_type) {
+    case PROJ_PERSPECTIVE:
+        return -cobj->near * tanf(0.5f * (0.017453292f * cobj->projection_param.perspective.fov));
+    case PROJ_FRUSTUM:
+        return cobj->projection_param.frustum.bottom;
+    case PROJ_ORTHO:
+        return cobj->projection_param.ortho.bottom;
+    default:
+        return 0.0f;
+    }
+}
+
+f32 HSD_CObjGetLeft(HSD_CObj *cobj) {
+    if (cobj == NULL) {
+        return 0.0f;
+    }
+    switch (cobj->projection_type) {
+    case PROJ_PERSPECTIVE:
+        return cobj->projection_param.perspective.aspect * (-cobj->near * tanf(0.5f * (0.017453292f * cobj->projection_param.perspective.fov)));
+    case PROJ_FRUSTUM:
+        return cobj->projection_param.frustum.left;
+    case PROJ_ORTHO:
+        return cobj->projection_param.ortho.left;
+    default:
+        return 0.0f;
+    }
+}
+
+f32 HSD_CObjGetRight(HSD_CObj *cobj) {
+    if (cobj == NULL) {
+        return 0.0f;
+    }
+    switch (cobj->projection_type) {
+    case PROJ_PERSPECTIVE:
+        return cobj->projection_param.perspective.aspect * (cobj->near * tanf(0.5f * (0.017453292f * cobj->projection_param.perspective.fov)));
+    case PROJ_FRUSTUM:
+        return cobj->projection_param.frustum.right;
+    case PROJ_ORTHO:
+        return cobj->projection_param.ortho.right;
+    default:
+        return 0.0f;
+    }
+}
+
+f32 HSD_CObjGetNear(HSD_CObj *cobj) {
+    if (cobj == NULL) {
+        return 0.0f;
+    }
+    return cobj->near;
+}
+
+void HSD_CObjSetNear(HSD_CObj *cobj, f32 near) {
     if (cobj != NULL) {
-        if (cobj->flags & 1) {
-            cobjRollToUpVector(self, &up, roll, base);
-            cobjSetUpVector(cobj, &up, base);
-        } else {
-            if (cobj->up.x != roll) {
-                cobj->flags |= 0xC0000000;
-            }
-            cobj->up.x = roll;
-        }
+        cobj->near = near;
     }
 }
 
-f32 HSD_CObjGetFov(void *arg0) {
-    if (arg0 == NULL || *(u8 *)((char *)arg0 + 0x50) != 1) {
-        return lbl_80201B30;
+f32 HSD_CObjGetFar(HSD_CObj *cobj) {
+    if (cobj == NULL) {
+        return 0.0f;
     }
-    return *(f32 *)((char *)arg0 + 0x40);
+    return cobj->far;
 }
 
-void HSD_CObjSetFov(void *arg0, f32 farg0) {
-    if (arg0 == NULL || *(u8 *)((char *)arg0 + 0x50) != 1) {
-        return;
-    }
-    *(f32 *)((char *)arg0 + 0x40) = farg0;
-}
-
-void HSD_CObjSetAspect(void *arg0, f32 farg0) {
-    if (arg0 == NULL || *(u8 *)((char *)arg0 + 0x50) != 1) {
-        return;
-    }
-    *(f32 *)((char *)arg0 + 0x44) = farg0;
-}
-
-f32 HSD_CObjGetTop(void *arg0) {
-    char *p = arg0;
-    if (p == NULL) {
-        return lbl_80201B30;
-    }
-    switch (*(u8 *)(p + 0x50)) {
-    case 1:
-        return *(f32 *)(p + 0x38) * tanf(lbl_80201B28 * (lbl_80201B2C * *(f32 *)(p + 0x40)));
-    case 2:
-        return *(f32 *)(p + 0x40);
-    case 3:
-        return *(f32 *)(p + 0x40);
-    default:
-        return lbl_80201B30;
+void HSD_CObjSetFar(HSD_CObj *cobj, f32 far) {
+    if (cobj != NULL) {
+        cobj->far = far;
     }
 }
 
-f32 HSD_CObjGetBottom(void *arg0) {
-    char *p = arg0;
-    if (p == NULL) {
-        return lbl_80201B30;
-    }
-    switch (*(u8 *)(p + 0x50)) {
-    case 1:
-        return -*(f32 *)(p + 0x38) * tanf(lbl_80201B28 * (lbl_80201B2C * *(f32 *)(p + 0x40)));
-    case 2:
-        return *(f32 *)(p + 0x44);
-    case 3:
-        return *(f32 *)(p + 0x44);
-    default:
-        return lbl_80201B30;
+void HSD_CObjGetScissor(HSD_CObj *cobj, HSD_RectU16 *scissor) {
+    if (cobj != NULL) {
+        *scissor = cobj->scissor;
     }
 }
 
-f32 HSD_CObjGetLeft(void *arg0) {
-    char *p = arg0;
-    if (p == NULL) {
-        return lbl_80201B30;
-    }
-    switch (*(u8 *)(p + 0x50)) {
-    case 1:
-        return *(f32 *)(p + 0x44) * (-*(f32 *)(p + 0x38) * tanf(lbl_80201B28 * (lbl_80201B2C * *(f32 *)(p + 0x40))));
-    case 2:
-        return *(f32 *)(p + 0x48);
-    case 3:
-        return *(f32 *)(p + 0x48);
-    default:
-        return lbl_80201B30;
+void HSD_CObjSetScissor(HSD_CObj *cobj, HSD_RectU16 *scissor) {
+    if (cobj != NULL) {
+        cobj->scissor = *scissor;
     }
 }
 
-f32 HSD_CObjGetRight(void *arg0) {
-    char *p = arg0;
-    if (p == NULL) {
-        return lbl_80201B30;
-    }
-    switch (*(u8 *)(p + 0x50)) {
-    case 1:
-        return *(f32 *)(p + 0x44) * (*(f32 *)(p + 0x38) * tanf(lbl_80201B28 * (lbl_80201B2C * *(f32 *)(p + 0x40))));
-    case 2:
-        return *(f32 *)(p + 0x4C);
-    case 3:
-        return *(f32 *)(p + 0x4C);
-    default:
-        return lbl_80201B30;
+void HSD_CObjSetScissorx4(HSD_CObj *cobj, u16 left, u16 right, u16 top, u16 bottom) {
+    if (cobj != NULL) {
+        cobj->scissor.left = left;
+        cobj->scissor.right = right;
+        cobj->scissor.top = top;
+        cobj->scissor.bottom = bottom;
     }
 }
 
-f32 HSD_CObjGetNear(void *arg0) {
-    if (arg0 == NULL) {
-        return lbl_80201B30;
-    }
-    return M2C_FIELD(arg0, f32 *, 0x38);
-}
-
-void HSD_CObjSetNear(void *arg0, f32 farg0) {
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, f32 *, 0x38) = farg0;
+void HSD_CObjGetViewportf(HSD_CObj *cobj, HSD_RectF32 *viewport) {
+    if (cobj != NULL) {
+        *viewport = cobj->viewport;
     }
 }
 
-f32 HSD_CObjGetFar(void *arg0) {
-    if (arg0 == NULL) {
-        return lbl_80201B30;
-    }
-    return M2C_FIELD(arg0, f32 *, 0x3C);
-}
-
-void HSD_CObjSetFar(void *arg0, f32 farg0) {
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, f32 *, 0x3C) = farg0;
+void HSD_CObjSetViewport(HSD_CObj *cobj, HSD_RectS16 *viewport) {
+    if (cobj != NULL) {
+        cobj->viewport.left = viewport->left;
+        cobj->viewport.right = viewport->right;
+        cobj->viewport.top = viewport->top;
+        cobj->viewport.bottom = viewport->bottom;
     }
 }
 
-void HSD_CObjGetScissor(void *arg0, Q2_80144F40 *arg1) {
-    if (arg0 != NULL) {
-        *arg1 = *(Q2_80144F40 *)((char *)arg0 + 0x1C);
+void HSD_CObjSetViewportfx4(HSD_CObj *cobj, f32 left, f32 right, f32 top, f32 bottom) {
+    if (cobj != NULL) {
+        cobj->viewport.left = left;
+        cobj->viewport.right = right;
+        cobj->viewport.top = top;
+        cobj->viewport.bottom = bottom;
     }
 }
 
-void HSD_CObjSetScissor(void *arg0, Q2_80144F40 *arg1) {
-    if (arg0 != NULL) {
-        *(Q2_80144F40 *)((char *)arg0 + 0x1C) = *arg1;
+s32 HSD_CObjGetProjectionType(HSD_CObj *cobj) {
+    if (cobj == NULL) {
+        return PROJ_PERSPECTIVE;
+    }
+    return cobj->projection_type;
+}
+
+void HSD_CObjSetProjectionType(HSD_CObj *cobj, s32 proj_type) {
+    if (cobj != NULL) {
+        cobj->projection_type = proj_type;
     }
 }
 
-void HSD_CObjSetScissorx4(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, s16 *, 0x1C) = arg1;
-        M2C_FIELD(arg0, s16 *, 0x1E) = arg2;
-        M2C_FIELD(arg0, s16 *, 0x20) = arg3;
-        M2C_FIELD(arg0, s16 *, 0x22) = arg4;
+void HSD_CObjSetPerspective(HSD_CObj *cobj, f32 fov, f32 aspect) {
+    if (cobj != NULL) {
+        cobj->projection_type = PROJ_PERSPECTIVE;
+        cobj->projection_param.perspective.fov = fov;
+        cobj->projection_param.perspective.aspect = aspect;
     }
 }
 
-void HSD_CObjGetViewportf(void *arg0, Q4_80144F78 *arg1) {
-    if (arg0 != NULL) {
-        *arg1 = *(Q4_80144F78 *)((char *)arg0 + 0xC);
+void HSD_CObjSetFrustum(HSD_CObj *cobj, f32 top, f32 bottom, f32 left, f32 right) {
+    if (cobj != NULL) {
+        cobj->projection_type = PROJ_FRUSTUM;
+        cobj->projection_param.frustum.top = top;
+        cobj->projection_param.frustum.bottom = bottom;
+        cobj->projection_param.frustum.left = left;
+        cobj->projection_param.frustum.right = right;
     }
 }
 
-void HSD_CObjSetViewport(void *arg0, void *arg1) {
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, f32 *, 0xC) = (f32) M2C_FIELD(arg1, s16 *, 0);
-        M2C_FIELD(arg0, f32 *, 0x10) = (f32) M2C_FIELD(arg1, s16 *, 2);
-        M2C_FIELD(arg0, f32 *, 0x14) = (f32) M2C_FIELD(arg1, s16 *, 4);
-        M2C_FIELD(arg0, f32 *, 0x18) = (f32) M2C_FIELD(arg1, s16 *, 6);
+void HSD_CObjSetOrtho(HSD_CObj *cobj, f32 top, f32 bottom, f32 left, f32 right) {
+    if (cobj != NULL) {
+        cobj->projection_type = PROJ_ORTHO;
+        cobj->projection_param.ortho.top = top;
+        cobj->projection_param.ortho.bottom = bottom;
+        cobj->projection_param.ortho.left = left;
+        cobj->projection_param.ortho.right = right;
     }
 }
 
-void HSD_CObjSetViewportfx4(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, f32 *, 0xC) = farg0;
-        M2C_FIELD(arg0, f32 *, 0x10) = farg1;
-        M2C_FIELD(arg0, f32 *, 0x14) = farg2;
-        M2C_FIELD(arg0, f32 *, 0x18) = farg3;
+void HSD_CObjSetFlags(HSD_CObj *cobj, u32 flags) {
+    if (cobj != NULL) {
+        cobj->flags |= flags;
     }
 }
 
-s32 HSD_CObjGetProjectionType(void *arg0) {
-    if (arg0 == NULL) {
-        return 1U;
-    }
-    return M2C_FIELD(arg0, u8 *, 0x50);
-}
-
-void HSD_CObjSetProjectionType(void *arg0, s8 arg1) {
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, s8 *, 0x50) = arg1;
+void HSD_CObjClearFlags(HSD_CObj *cobj, u32 flags) {
+    if (cobj != NULL) {
+        cobj->flags &= ~flags;
     }
 }
 
-void HSD_CObjSetPerspective(void *arg0, f32 farg0, f32 farg1) {
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, s8 *, 0x50) = 1;
-        M2C_FIELD(arg0, f32 *, 0x40) = farg0;
-        M2C_FIELD(arg0, f32 *, 0x44) = farg1;
-    }
-}
-
-void HSD_CObjSetFrustum(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, s8 *, 0x50) = 2;
-        M2C_FIELD(arg0, f32 *, 0x40) = farg0;
-        M2C_FIELD(arg0, f32 *, 0x44) = farg1;
-        M2C_FIELD(arg0, f32 *, 0x48) = farg2;
-        M2C_FIELD(arg0, f32 *, 0x4C) = farg3;
-    }
-}
-
-void HSD_CObjSetOrtho(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, s8 *, 0x50) = 3;
-        M2C_FIELD(arg0, f32 *, 0x40) = farg0;
-        M2C_FIELD(arg0, f32 *, 0x44) = farg1;
-        M2C_FIELD(arg0, f32 *, 0x48) = farg2;
-        M2C_FIELD(arg0, f32 *, 0x4C) = farg3;
-    }
-}
-
-#pragma push
-#pragma dont_inline off
-void HSD_CObjSetFlags(void *arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, s32 *, 8) |= arg1;
-    }
-}
-
-#pragma pop
-#pragma push
-#pragma dont_inline off
-void HSD_CObjClearFlags(void *arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, s32 *, 8) &= ~arg1;
-    }
-}
-
-#pragma pop
-s32 HSD_CObjGetCurrent(void) {
+HSD_CObj *HSD_CObjGetCurrent(void) {
     return cobjCurrent;
 }
 
-void *HSD_CObjAlloc(void) {
-    extern char *cobjDefaultClass;
-    void *var_r31;
-
-    var_r31 = (void *) hsdNew(cobjDefaultClass ? cobjDefaultClass : hsdCObj);
-    if (var_r31 == NULL) {
-        __assert(&lbl_801FF0F8, 0x739, &lbl_801FF100);
+/* not in the game, but its assert string is; GUESS: the line number */
+void HSD_CObjSetDefaultClass(HSD_CObjInfo *info) {
+    if (info != NULL) {
+        HSD_ASSERT("cobj.c", 0x72C, hsdIsDescendantOf(info, &hsdCObj));
     }
-    return var_r31;
+    cobjDefaultClass = HSD_CLASS_INFO(info);
 }
 
-s32 CObjLoad(S4516C *o, D4516C *d) {
-    typedef struct P8 { s32 a, b; } P8;
-    extern M2C_UNK lbl_801FF108;
-    char *base = hsdCObj;
-    f32 up[3];
-    o->flags = d->flags;
-    setflags_4516C(o, d->flags);
-    if (o != NULL) {
-        o->viewLeft = d->viewLeft;
-        o->viewRight = d->viewRight;
-        o->viewTop = d->viewTop;
-        o->viewBottom = d->viewBottom;
+HSD_CObj *HSD_CObjAlloc(void) {
+    HSD_CObj *cobj = hsdNew(cobjDefaultClass ? cobjDefaultClass : HSD_CLASS_INFO(&hsdCObj));
+    HSD_ASSERT("cobj.c", 0x739, cobj);
+    return cobj;
+}
+
+static inline void cobjSetFlagsAll(HSD_CObj *cobj, u32 flags) {
+    if (cobj != NULL) {
+        cobj->flags = (cobj->flags & (COBJ_MTX_DIRTY | COBJ_INVMTX_DIRTY)) | flags;
     }
-    if (o != NULL) {
-        *(P8 *)&o->scissor = *(P8 *)&d->scissor;
-    }
-    HSD_WObjInit(o->eyepos, d->eye_desc);
-    HSD_WObjInit(o->interest, d->interest_desc);
-    setf38_4516C(o, d->near);
-    setf3C_4516C(o, d->far);
-    if (d->flags & 1) {
-        if (d->vector != NULL) {
-            setposB_4516C(o, (V3_4516C *)d->vector, base);
+}
+
+s32 CObjLoad(HSD_CObj *cobj, HSD_CObjDesc *desc) {
+    static Vec default_up = { 0.0f, 1.0f, 0.0f };
+
+    cobj->flags = desc->flags;
+    cobjSetFlagsAll(cobj, desc->flags);
+    HSD_CObjSetViewport(cobj, &desc->viewport);
+    HSD_CObjSetScissor(cobj, &desc->scissor);
+    HSD_WObjInit(cobj->eyepos, desc->eye_desc);
+    HSD_WObjInit(cobj->interest, desc->interest_desc);
+    HSD_CObjSetNear(cobj, desc->near);
+    HSD_CObjSetFar(cobj, desc->far);
+    if (desc->flags & COBJ_UPVEC) {
+        if (desc->vector != NULL) {
+            HSD_CObjSetUpVector(cobj, desc->vector);
         } else {
-            setposB_4516C(o, (V3_4516C *)(base + 0xF4), base);
+            HSD_CObjSetUpVector(cobj, &default_up);
         }
     } else {
-        f32 t = d->roll;
-        if (o != NULL) {
-            u32 fl = o->flags;
-            if (fl & 1) {
-                roll2upvec(o, up, t);
-                HSD_CObjSetUpVector((u32 *) o, up);
-            } else {
-                if (o->upX != t) {
-                    o->flags = fl | 0xC0000000;
-                }
-                o->upX = t;
-            }
-        }
+        HSD_CObjSetRoll(cobj, desc->roll);
     }
-    switch (d->projection_type) {
-    case 1:
-        setp1_4516C(o, d->f30, d->f34);
+    switch (desc->projection_type) {
+    case PROJ_PERSPECTIVE:
+        HSD_CObjSetPerspective(cobj, desc->projection_param.perspective.fov, desc->projection_param.perspective.aspect);
         break;
-    case 3:
-        setp4_4516C(o, 3, d->f30, d->f34, d->f38, d->f3C);
+    case PROJ_ORTHO:
+        HSD_CObjSetOrtho(cobj, desc->projection_param.ortho.top, desc->projection_param.ortho.bottom, desc->projection_param.ortho.left, desc->projection_param.ortho.right);
         break;
-    case 2:
-        setp4_4516C(o, 2, d->f30, d->f34, d->f38, d->f3C);
+    case PROJ_FRUSTUM:
+        HSD_CObjSetFrustum(cobj, desc->projection_param.frustum.top, desc->projection_param.frustum.bottom, desc->projection_param.frustum.left, desc->projection_param.frustum.right);
         break;
     default:
-        __assert(&lbl_801FF0F8, 0x767, &lbl_801FF108);
+        HSD_ASSERT("cobj.c", 0x767, 0);
         break;
     }
     return 0;
 }
 
-void **HSD_CObjLoadDesc(void **arg0) {
-    extern char *cobjDefaultClass;
-    void **var_r31;
+HSD_CObj *HSD_CObjLoadDesc(HSD_CObjDesc *desc) {
+    HSD_CObj *cobj;
     HSD_ClassInfo *info;
-    s32 pad[2];
 
-    if (arg0 != NULL) {
-        if (*arg0 == NULL || (info = hsdSearchClassInfo(*arg0)) == NULL) {
-            var_r31 = (void **) hsdNew(cobjDefaultClass ? cobjDefaultClass : hsdCObj);
-            if (var_r31 == NULL) {
-                __assert(&lbl_801FF0F8, 0x739, &lbl_801FF100);
-            }
+    if (desc != NULL) {
+        if (desc->class_name == NULL || (info = hsdSearchClassInfo(desc->class_name)) == NULL) {
+            cobj = HSD_CObjAlloc();
         } else {
-            var_r31 = hsdNew(info);
-            if (var_r31 == NULL) {
-                __assert(&lbl_801FF0F8, 0x78E, &lbl_801FF100);
-            }
+            cobj = hsdNew(info);
+            HSD_ASSERT("cobj.c", 0x78E, cobj);
         }
-        ((void (*)(void *, void *))((void **)*var_r31)[0x3C / 4])(var_r31, arg0);
-        return var_r31;
+        HSD_COBJ_METHOD(cobj)->load(cobj, desc);
+        return cobj;
     }
     return NULL;
 }
 
-s32 CObjInit(void *arg0) {
-    s32 r;
+s32 CObjInit(void *self) {
+    HSD_CObj *cobj = self;
+    s32 r = HSD_PARENT_INFO(&hsdCObj)->init(self);
 
-    r = HSD_PARENT_INFO(hsdCObj)->init(arg0);
     if (r < 0) {
         return r;
     }
-    if (arg0 != NULL) {
-        *(u32 *)((u8 *)arg0 + 8) |= 0xC0000000;
-    }
-    *(s32 *)((u8 *)arg0 + 0x24) = (s32) HSD_WObjAlloc();
-    *(s32 *)((u8 *)arg0 + 0x28) = (s32) HSD_WObjAlloc();
+    HSD_CObjSetFlags(cobj, COBJ_MTX_DIRTY | COBJ_INVMTX_DIRTY);
+    cobj->eyepos = HSD_WObjAlloc();
+    cobj->interest = HSD_WObjAlloc();
     return 0;
 }
 
-void CObjRelease(void *arg0) {
-    RcObj8014567C *o;
-    u16 *cp;
-    u16 v;
-    s32 r;
-    s32 pad[2];
-    HSD_AObjRemove(*(void **)((u8 *)arg0 + 0x84));
-    if (arg0 == NULL) {
-        __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
+void CObjRelease(void *self) {
+    HSD_CObj *cobj = self;
+
+    HSD_AObjRemove(cobj->aobj);
+    HSD_WObjUnref(HSD_CObjGetEyePositionWObj(cobj));
+    HSD_WObjUnref(HSD_CObjGetInterestWObj(cobj));
+    if (cobj->inv_view_mtx != NULL) {
+        HSD_MtxFree(cobj->inv_view_mtx);
     }
-    if ((o = *(RcObj8014567C **)((u8 *)arg0 + 0x24)) != NULL) {
-        v = o->cnt;
-        r = ((u16)0xFFFF == v);
-        cp = &o->cnt;
-        switch (r) {
-        case 0:
-            *cp = v - 1;
-            r = (v == 0);
-            break;
-        default:
-            break;
-        }
-        if (r != 0 && o != NULL) {
-            (*(void (**)(void *))((u8 *)o->vt + 0x30))(o);
-            (*(void (**)(void *))((u8 *)o->vt + 0x34))(o);
-        }
-    }
-    if (arg0 == NULL) {
-        __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
-    }
-    if ((o = *(RcObj8014567C **)((u8 *)arg0 + 0x28)) != NULL) {
-        v = o->cnt;
-        r = ((u16)0xFFFF == v);
-        cp = &o->cnt;
-        switch (r) {
-        case 0:
-            *cp = v - 1;
-            r = (v == 0);
-            break;
-        default:
-            break;
-        }
-        if (r != 0 && o != NULL) {
-            (*(void (**)(void *))((u8 *)o->vt + 0x30))(o);
-            (*(void (**)(void *))((u8 *)o->vt + 0x34))(o);
-        }
-    }
-    if (*(void **)((u8 *)arg0 + 0x88) != NULL) {
-        HSD_MtxFree(*(MtxPtr *)((u8 *)arg0 + 0x88));
-    }
-    HSD_PARENT_INFO(hsdCObj)->release(arg0);
+    HSD_PARENT_INFO(&hsdCObj)->release(self);
 }
 
-void CObjAmnesia(void *self) {
-    extern u32 cobjDefaultClass;
-    if ((u32)self == cobjDefaultClass) {
-        cobjDefaultClass = 0;
+void CObjAmnesia(HSD_ClassInfo *info) {
+    if (info == cobjDefaultClass) {
+        cobjDefaultClass = NULL;
     }
-    if ((u32)self == (u32)hsdCObj) {
-        cobjCurrent = 0;
+    if (info == HSD_CLASS_INFO(&hsdCObj)) {
+        cobjCurrent = NULL;
     }
-    HSD_PARENT_INFO(hsdCObj)->amnesia(self);
+    HSD_PARENT_INFO(&hsdCObj)->amnesia(info);
 }
 
 void CObjInfoInit(void) {
-    void CObjLoad(void);
-    hsdInitClassInfo(hsdCObj, &hsdObj, hsdCObj + 0x100, hsdCObj + 0x118, 0x44, 0x8C);
-    *(void **)(hsdCObj + 0x2C) = CObjInit;
-    *(void **)(hsdCObj + 0x30) = CObjRelease;
-    *(void **)(hsdCObj + 0x38) = CObjAmnesia;
-    *(void **)(hsdCObj + 0x3C) = CObjLoad;
-    *(void **)(hsdCObj + 0x40) = CObjUpdateFunc;
+    hsdInitClassInfo(&hsdCObj, &hsdObj, "sysdolphin_base_library", "hsd_cobj", sizeof(HSD_CObjInfo), sizeof(HSD_CObj));
+    HSD_CLASS_INFO(&hsdCObj)->init = CObjInit;
+    HSD_CLASS_INFO(&hsdCObj)->release = CObjRelease;
+    HSD_CLASS_INFO(&hsdCObj)->amnesia = CObjAmnesia;
+    hsdCObj.load = CObjLoad;
+    hsdCObj.update = CObjUpdateFunc;
 }

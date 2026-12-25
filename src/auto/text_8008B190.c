@@ -84,21 +84,6 @@ static inline void vecScale_8008C154(f32 *v, f32 s) {
 /* Sine table lookups, angle in degrees. */
 #define SIN_DEG(deg) (sinTable[(((s32)(182.04445f * (deg)) + 2) >> 2) & 0x3FFF])
 
-typedef struct DebugCamVec {
-    f32 x, y, z;
-} DebugCamVec;
-
-/* Same layout as the debug camera in game/ochi_put.c. */
-typedef struct DebugCam {
-    s32 unk0;
-    s16 mode;
-    DebugCamVec eye;
-    DebugCamVec interest;
-    f32 speed;
-    f32 fov;
-    f32 roll;
-} DebugCam;
-
 /* Field of view in radians. */
 static inline f32 debugCam_getFovRad(DebugCam *cam) {
     return 0.01745329238474369f * cam->fov;
@@ -265,59 +250,59 @@ void fn_8008B5EC(void) {
 
 void versusTestCamCreate(void) {
     HSD_GObj *n = GObj_Create(0, 0, 0x80);
-    s32 o = versusTestCamLoad();
+    HSD_CObj *o = versusTestCamLoad();
     f32 *p;
-    gobjSetObj(n, gobjKindCObj, (void *) o);
+    gobjSetObj(n, gobjKindCObj, o);
     GObj_SetupGXLinkMax(n, camGXProc, 0xA);
     n->gxlink_prios = 0x40100001;
     HSD_GObj_SetupProc(n, versusTestCamUpdate, 0);
     p = (f32 *) heapAlloc((Blk **) mainHeap, 0x2C);
     memset(p, 0, 0x2C);
-    HSD_CObjGetInterest((void *) o, (s32) (p + 5));
-    HSD_CObjGetEyePosition((void *) o, (s32) (p + 2));
-    p[9] = HSD_CObjGetFov((void *) o);
-    p[10] = HSD_CObjGetRoll((u32 *) o);
+    HSD_CObjGetInterest(o, (Vec *) (p + 5));
+    HSD_CObjGetEyePosition(o, (Vec *) (p + 2));
+    p[9] = HSD_CObjGetFov(o);
+    p[10] = HSD_CObjGetRoll(o);
     p[8] = 0.1f;
     GObj_InitUserData(n, 0, versusTestCamFreeData, p);
 }
 
-s32 versusTestCamLoad(void) {
-    u8 sp24[12];
-    u8 sp14[16];
-    f32 v[3];
-    f32 *p;
-    s32 o;
+HSD_CObj *versusTestCamLoad(void) {
+    HSD_RectU16 scissor;
+    HSD_RectF32 viewport;
+    Vec v;
+    Vec *p;
+    HSD_CObj *o;
 
-    o = (s32) HSD_CObjAlloc();
-    HSD_CObjSetFlags((void *) o, 0);
-    HSD_CObjSetProjectionType((void *) o, 1);
-    HSD_CObjGetViewportf((void *) o, (Q4_80144F78 *) sp14);
-    HSD_CObjGetScissor((void *) o, (Q2_80144F40 *) sp24);
-    HSD_CObjSetViewportfx4((void *) o, 0.0f, 640.0f, 0.0f, 480.0f);
-    HSD_CObjSetScissorx4((void *) o, 0, 0x280, 0, 0x1E0);
-    p = v;
-    p[0] = 0.0f;
-    p[1] = 10.0f;
-    p[2] = 150.0f;
-    HSD_CObjSetEyePosition((void *) o, (s32) p);
-    p[0] = 0.0f;
-    p[1] = 10.0f;
-    p[2] = 0.0f;
-    HSD_CObjSetInterest((void *) o, (s32) p);
-    HSD_CObjSetRoll((void *) o, 0.0f);
-    HSD_CObjSetNear((void *) o, 0.1f);
-    HSD_CObjSetFar((void *) o, 32768.0f);
-    HSD_CObjSetOrtho((void *) o, 0.0f, 480.0f, 0.0f, 640.0f);
-    HSD_CObjSetPerspective((void *) o, 10.0f, 1.27f);
+    o = HSD_CObjAlloc();
+    HSD_CObjSetFlags(o, 0);
+    HSD_CObjSetProjectionType(o, 1);
+    HSD_CObjGetViewportf(o, &viewport);
+    HSD_CObjGetScissor(o, &scissor);
+    HSD_CObjSetViewportfx4(o, 0.0f, 640.0f, 0.0f, 480.0f);
+    HSD_CObjSetScissorx4(o, 0, 0x280, 0, 0x1E0);
+    p = &v;
+    p->x = 0.0f;
+    p->y = 10.0f;
+    p->z = 150.0f;
+    HSD_CObjSetEyePosition(o, p);
+    p->x = 0.0f;
+    p->y = 10.0f;
+    p->z = 0.0f;
+    HSD_CObjSetInterest(o, p);
+    HSD_CObjSetRoll(o, 0.0f);
+    HSD_CObjSetNear(o, 0.1f);
+    HSD_CObjSetFar(o, 32768.0f);
+    HSD_CObjSetOrtho(o, 0.0f, 480.0f, 0.0f, 640.0f);
+    HSD_CObjSetPerspective(o, 10.0f, 1.27f);
     return o;
 }
 
 void versusTestCamUpdate(HSD_GObj *gobj) {
-    extern void versusTestCamOrbit(int, void *, f32, f32);
-    extern void versusTestCamTrack(int, void *, f32, f32);
+    extern void versusTestCamOrbit(HSD_CObj *, void *, f32, f32);
+    extern void versusTestCamTrack(HSD_CObj *, void *, f32, f32);
     extern u8 lbl_801FE9A0;
     DebugCam *cam = gobj->user_data;
-    int a = (int) gobj->hsd_obj;
+    HSD_CObj *a = gobj->hsd_obj;
     u8 *s = lbl_80188450;
     s16 v;
     int x;
@@ -339,7 +324,7 @@ void versusTestCamUpdate(HSD_GObj *gobj) {
         versusTestCamTrack(a, cam, padStates[0].subStickX, padStates[0].subStickY);
         break;
     case 2:
-        versusTestCamDolly(a, (s32) cam, padStates[0].subStickX, padStates[0].subStickY);
+        versusTestCamDolly(a, cam, padStates[0].subStickX, padStates[0].subStickY);
         break;
     case 3:
         if (0.0f != padStates[0].subStickX || 0.0f != padStates[0].subStickY) {
@@ -364,18 +349,18 @@ void versusTestCamUpdate(HSD_GObj *gobj) {
     }
 }
 
-void versusTestCamOrbit(s32 arg0, DebugCam *cam, f32 dx, f32 dy) {
-    extern DebugCamVec versusTestCamUp;
-    DebugCamVec dir;
-    DebugCamVec axis;
-    DebugCamVec up = versusTestCamUp;
+void versusTestCamOrbit(HSD_CObj *arg0, DebugCam *cam, f32 dx, f32 dy) {
+    extern Vec versusTestCamUp;
+    Vec dir;
+    Vec axis;
+    Vec up = versusTestCamUp;
     f32 mtx[3][4];
     f32 angle;
     f32 delta;
 
     if (0.0f != dx || 0.0f != dy) {
-        versusTestCamGetDir((s32) cam, (s32) &dir);
-        angle = 57.29578f * acosf(PSVECDotProduct((Vec *) &dir, (Vec *) &up));
+        versusTestCamGetDir(cam, &dir);
+        angle = 57.29578f * acosf(PSVECDotProduct(&dir, &up));
         delta = 4.0f * dy;
         if (angle + delta > 179.0f) {
             delta = 179.0f - angle;
@@ -383,48 +368,48 @@ void versusTestCamOrbit(s32 arg0, DebugCam *cam, f32 dx, f32 dy) {
         if (angle + delta < 1.0f) {
             delta = 1.0f - angle;
         }
-        PSVECCrossProduct((Vec *) &up, (Vec *) &dir, (Vec *) &axis);
-        PSVECNormalize((Vec *) &axis, (Vec *) &axis);
-        PSMTXRotAxisRad(mtx, (Vec *) &axis, 0.01745329238474369f * delta);
-        PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
-        delta = versusTestCamGetDist((s32) cam);
-        PSMTXRotAxisRad(mtx, (Vec *) &up, 0.01745329238474369f * (4.0f * dx));
-        PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
-        PSVECScale((Vec *) &dir, (Vec *) &dir, delta);
-        PSVECSubtract((Vec *) &cam->interest, (Vec *) &dir, (Vec *) &cam->eye);
+        PSVECCrossProduct(&up, &dir, &axis);
+        PSVECNormalize(&axis, &axis);
+        PSMTXRotAxisRad(mtx, &axis, 0.01745329238474369f * delta);
+        PSMTXMultVec(mtx, &dir, &dir);
+        delta = versusTestCamGetDist(cam);
+        PSMTXRotAxisRad(mtx, &up, 0.01745329238474369f * (4.0f * dx));
+        PSMTXMultVec(mtx, &dir, &dir);
+        PSVECScale(&dir, &dir, delta);
+        PSVECSubtract(&cam->interest, &dir, &cam->eye);
     }
 }
 
-void versusTestCamTrack(s32 arg0, DebugCam *cam, f32 dx, f32 dy) {
-    void versusTestCamGetRight(DebugCam *, DebugCamVec *);
-    void versusTestCamGetUp(DebugCam *, DebugCamVec *);
-    DebugCamVec right;
-    DebugCamVec up;
+void versusTestCamTrack(HSD_CObj *arg0, DebugCam *cam, f32 dx, f32 dy) {
+    void versusTestCamGetRight(DebugCam *, Vec *);
+    void versusTestCamGetUp(DebugCam *, Vec *);
+    Vec right;
+    Vec up;
     f32 dist;
     f32 scale;
 
     if (0.0f != dx || 0.0f != dy) {
         versusTestCamGetRight(cam, &right);
         versusTestCamGetUp(cam, &up);
-        dist = versusTestCamGetDist((s32) cam);
+        dist = versusTestCamGetDist(cam);
         scale = 0.03f * (2.0f * (dist * tanf(debugCam_getFovRad(cam) / 2.0f)));
-        PSVECScale((Vec *) &right, (Vec *) &right, scale * -dx);
-        PSVECScale((Vec *) &up, (Vec *) &up, scale * dy);
-        PSVECAdd((Vec *) &cam->interest, (Vec *) &right, (Vec *) &cam->interest);
-        PSVECAdd((Vec *) &cam->interest, (Vec *) &up, (Vec *) &cam->interest);
-        PSVECAdd((Vec *) &cam->eye, (Vec *) &right, (Vec *) &cam->eye);
-        PSVECAdd((Vec *) &cam->eye, (Vec *) &up, (Vec *) &cam->eye);
+        PSVECScale(&right, &right, scale * -dx);
+        PSVECScale(&up, &up, scale * dy);
+        PSVECAdd(&cam->interest, &right, &cam->interest);
+        PSVECAdd(&cam->interest, &up, &cam->interest);
+        PSVECAdd(&cam->eye, &right, &cam->eye);
+        PSVECAdd(&cam->eye, &up, &cam->eye);
     }
 }
 
-void versusTestCamDolly(s32 arg0, s32 arg1, f32 farg0, f32 farg1) {
-    char sp18[12];
-    if (0.0f != farg1) {
+void versusTestCamDolly(HSD_CObj *cobj, DebugCam *cam, f32 dx, f32 dy) {
+    Vec dir;
+    if (0.0f != dy) {
         f32 len;
-        versusTestCamGetDir(arg1, (s32) sp18);
-        len = versusTestCamGetDist(arg1);
-        PSVECScale((Vec *) sp18, (Vec *) sp18, len * (1.0f - (0.1f * farg1)));
-        PSVECSubtract((Vec *) (arg1 + 0x14), (Vec *) sp18, (Vec *) (arg1 + 8));
+        versusTestCamGetDir(cam, &dir);
+        len = versusTestCamGetDist(cam);
+        PSVECScale(&dir, &dir, len * (1.0f - (0.1f * dy)));
+        PSVECSubtract(&cam->interest, &dir, &cam->eye);
     }
 }
 
@@ -434,7 +419,7 @@ void versusTestCamGetUp(DebugCam *cam, void *arg1) {
     f32 q[3];
     f32 m[12];
 
-    versusTestCamGetDir((s32) cam, (s32) a);
+    versusTestCamGetDir(cam, (Vec *) a);
     if (1.0 - fabsf_8008BD1C(a[1]) < 0.0001) {
         b[0] = sqrt_8008BD1C(a[1] * a[1] + a[2] * a[2]);
         b[1] = a[1] * (-a[0] / b[0]);
@@ -453,24 +438,24 @@ void versusTestCamGetRight(DebugCam *cam, void *arg1) {
     f32 up[3];
     f32 dir[3];
 
-    versusTestCamGetDir((s32) cam, (s32) dir);
+    versusTestCamGetDir(cam, (Vec *) dir);
     versusTestCamGetUp(cam, up);
     PSVECCrossProduct((Vec *) up, (Vec *) dir, arg1);
     PSVECNormalize(arg1, arg1);
 }
 
-void versusTestCamGetDir(s32 arg0, s32 arg1) {
-    PSVECSubtract((Vec *) (arg0 + 0x14), (Vec *) (arg0 + 8), (Vec *) arg1);
-    PSVECNormalize((Vec *) arg1, (Vec *) arg1);
+void versusTestCamGetDir(DebugCam *cam, Vec *dir) {
+    PSVECSubtract(&cam->interest, &cam->eye, dir);
+    PSVECNormalize(dir, dir);
 }
 
-f32 versusTestCamGetDist(s32 arg0) {
-    char spC[8];
-    PSVECSubtract((Vec *) (arg0 + 0x14), (Vec *) (arg0 + 8), (Vec *) spC);
-    PSVECMag((Vec *) spC);
+f32 versusTestCamGetDist(DebugCam *cam) {
+    Vec d;
+    PSVECSubtract(&cam->interest, &cam->eye, &d);
+    return PSVECMag(&d);
 }
 
-void versusTestCamApply(s32 o, f32 *p) {
+void versusTestCamApply(HSD_CObj *o, f32 *p) {
     f32 v;
     f32 *dp;
     f32 b[3];
@@ -478,7 +463,7 @@ void versusTestCamApply(s32 o, f32 *p) {
     f32 d[3];
 
     dp = d;
-    HSD_CObjGetEyePosition((void *) o, (s32) a);
+    HSD_CObjGetEyePosition(o, (Vec *) a);
     dp[0] = p[2] - a[0];
     dp[1] = p[3] - a[1];
     dp[2] = p[4] - a[2];
@@ -486,8 +471,8 @@ void versusTestCamApply(s32 o, f32 *p) {
     a[0] += dp[0];
     a[1] += dp[1];
     a[2] += dp[2];
-    HSD_CObjSetEyePosition((void *) o, (s32) a);
-    HSD_CObjGetInterest((void *) o, (s32) b);
+    HSD_CObjSetEyePosition(o, (Vec *) a);
+    HSD_CObjGetInterest(o, (Vec *) b);
     dp[0] = p[5] - b[0];
     dp[1] = p[6] - b[1];
     dp[2] = p[7] - b[2];
@@ -495,11 +480,11 @@ void versusTestCamApply(s32 o, f32 *p) {
     b[0] += dp[0];
     b[1] += dp[1];
     b[2] += dp[2];
-    HSD_CObjSetInterest((void *) o, (s32) b);
-    v = HSD_CObjGetRoll((u32 *) o);
-    HSD_CObjSetRoll((void *) o, p[8] * (p[10] - v) + v);
-    v = HSD_CObjGetFov((void *) o);
-    HSD_CObjSetFov((void *) o, p[8] * (p[9] - v) + v);
+    HSD_CObjSetInterest(o, (Vec *) b);
+    v = HSD_CObjGetRoll(o);
+    HSD_CObjSetRoll(o, p[8] * (p[10] - v) + v);
+    v = HSD_CObjGetFov(o);
+    HSD_CObjSetFov(o, p[8] * (p[9] - v) + v);
 }
 
 void *versusTestCamFree(void) {
@@ -532,7 +517,7 @@ void versusTestGridDraw(HSD_GObj *unused0, u32 unused1) {
     f32 lim, nlim, x;
     if (versusTestGridFrame > 10) {
         HSD_StateInitDirect(0, 2);
-        HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp14);
+        HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
         GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
         HSD_StateSetLineWidth(0xC, 5);
         GXBegin(0xA8, 0, 6);
@@ -544,7 +529,7 @@ void versusTestGridDraw(HSD_GObj *unused0, u32 unused1) {
         PV_80091CEC(lbl_80200DB4, lbl_80200DB4, lbl_80200E24, 0, 0, 0xFF, 0xFF)
         HSD_StateInitDirect(0, 2);
         HSD_StateSetZMode(1, 3, 1);
-        HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp14);
+        HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
         GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
         HSD_StateSetLineWidth(6, 5);
         GXBegin(0xA8, 0, 0x54);

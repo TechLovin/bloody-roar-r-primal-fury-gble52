@@ -13,9 +13,8 @@
 #define DegToRad(a) ((a) * DEG_TO_RAD)
 #define RadToDeg(a) ((a) * RAD_TO_DEG)
 
-#define HSD_ASSERT(line, cond) ((cond) ? (void) 0 : __assert("bytecode.c", line, #cond))
 /* Operators with two operands need both on the stack. */
-#define HSD_ASSERT2(line) HSD_ASSERT(line, stack); HSD_ASSERT(line, stack->next)
+#define HSD_ASSERT2(line) HSD_ASSERT("bytecode.c", line, stack); HSD_ASSERT("bytecode.c", line, stack->next)
 /* The stack holds raw words: the bits of a float, to store in one. */
 #define FLOAT_BITS(x) (*(s32 *) &(x))
 
@@ -73,7 +72,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             if (--nb_operand == 0) {
                 switch (opcode) {
                 case 0x02:
-                    HSD_ASSERT(0x119, operand < nb_args);
+                    HSD_ASSERT("bytecode.c", 0x119, operand < nb_args);
                     stack = (ByteCodeStack *) (HSD_SListAllocAndPrepend((HSD_SList *) stack, (void *) (((s32 *)args)[operand])));
                     break;
                 case 0x05: {
@@ -96,7 +95,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
                     }
                     break;
                 case 0x03:
-                    HSD_ASSERT(0x133, stack);
+                    HSD_ASSERT("bytecode.c", 0x133, stack);
                     if (stack->data.d != 0) {
                         bytecode += operand;
                     }
@@ -122,7 +121,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
         case 0x00:
             break;
         case 0x01:
-            HSD_ASSERT(0x153, stack);
+            HSD_ASSERT("bytecode.c", 0x153, stack);
             top = stack->data.f;
             while (stack != NULL) {
                 stack = (ByteCodeStack *) HSD_SListRemove((HSD_SList *) stack);
@@ -145,98 +144,98 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             operand = 0;
             break;
         case 0x07:
-            HSD_ASSERT(0x178, stack);
+            HSD_ASSERT("bytecode.c", 0x178, stack);
             stack->data.d = stack->data.f;
             break;
         case 0x08:
-            HSD_ASSERT(0x17D, stack);
+            HSD_ASSERT("bytecode.c", 0x17D, stack);
             val = stack->data.d;
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x09:
-            HSD_ASSERT(0x183, stack);
+            HSD_ASSERT("bytecode.c", 0x183, stack);
             val = -stack->data.f;
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x0A:
-            HSD_ASSERT(0x189, stack);
+            HSD_ASSERT("bytecode.c", 0x189, stack);
             stack->data.d = -stack->data.d;
             break;
         case 0x0B:
-            HSD_ASSERT(0x18F, stack);
+            HSD_ASSERT("bytecode.c", 0x18F, stack);
             stack->data.d = HSD_Randi(2);
             break;
         case 0x0C:
-            HSD_ASSERT(0x195, stack);
+            HSD_ASSERT("bytecode.c", 0x195, stack);
             val = HSD_Randf();
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x0D:
-            HSD_ASSERT(0x19B, stack);
+            HSD_ASSERT("bytecode.c", 0x19B, stack);
             arg = DegToRad(stack->data.f);
             val = sin(arg);
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x0E:
-            HSD_ASSERT(0x1A1, stack);
+            HSD_ASSERT("bytecode.c", 0x1A1, stack);
             arg = DegToRad(stack->data.f);
             val = cos(arg);
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x0F:
-            HSD_ASSERT(0x1A7, stack);
+            HSD_ASSERT("bytecode.c", 0x1A7, stack);
             arg = DegToRad(stack->data.f);
             val = tanf(arg);
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x10:
-            HSD_ASSERT(0x1AD, stack);
+            HSD_ASSERT("bytecode.c", 0x1AD, stack);
             arg = stack->data.f;
             val = RadToDeg(asinf(arg));
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x11:
-            HSD_ASSERT(0x1B3, stack);
+            HSD_ASSERT("bytecode.c", 0x1B3, stack);
             arg = stack->data.f;
             val = RadToDeg(acosf(arg));
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x12:
-            HSD_ASSERT(0x1B9, stack);
+            HSD_ASSERT("bytecode.c", 0x1B9, stack);
             arg = stack->data.f;
             val = RadToDeg(atan(arg));
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x13:
-            HSD_ASSERT(0x1BF, stack);
+            HSD_ASSERT("bytecode.c", 0x1BF, stack);
             val = logf(stack->data.f);
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x14:
-            HSD_ASSERT(0x1C5, stack);
+            HSD_ASSERT("bytecode.c", 0x1C5, stack);
             val = expf(stack->data.f);
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x15:
-            HSD_ASSERT(0x1CB, stack);
+            HSD_ASSERT("bytecode.c", 0x1CB, stack);
             if (stack->data.f < 0.0f) {
                 val = -stack->data.f;
                 stack->data.d = FLOAT_BITS(val);
             }
             break;
         case 0x28:
-            HSD_ASSERT(0x1D3, stack);
+            HSD_ASSERT("bytecode.c", 0x1D3, stack);
             if (stack->data.d < 0) {
                 stack->data.d = -stack->data.d;
             }
             break;
         case 0x16:
-            HSD_ASSERT(0x1DA, stack);
+            HSD_ASSERT("bytecode.c", 0x1DA, stack);
             val = sqrtf(stack->data.f);
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x31:
-            HSD_ASSERT(0x1E0, stack);
+            HSD_ASSERT("bytecode.c", 0x1E0, stack);
             stack->data.d = !stack->data.d;
             break;
         case 0x17:

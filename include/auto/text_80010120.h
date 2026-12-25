@@ -2,6 +2,7 @@
 #define AUTO_TEXT_80010120_H
 
 #include "common.h"
+#include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/jobj.h"
 

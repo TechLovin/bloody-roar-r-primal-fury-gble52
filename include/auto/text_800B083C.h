@@ -2,6 +2,7 @@
 #define AUTO_TEXT_800B083C_H
 
 #include "common.h"
+#include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/lobj.h"
 
@@ -108,7 +109,7 @@ u32 inputMapMirror(BufState *s, char *arg1, s32 arg2);
 void testCamGXProc(HSD_GObj *gobj, u32 unused1);
 void testLightGXProc(HSD_GObj *gobj, u32 pass);
 void objListClear(void);
-s32 objListLoadCObj(char *arg0, s32 arg1, s32 arg2);
+HSD_CObj *objListLoadCObj(HSD_CObjDesc *desc, HSD_WObjDesc *eye, HSD_WObjDesc *interest);
 HSD_LObj *objListLoadLObj(HSD_LObjDesc *desc);
 void lightDescSet(HSD_LObjDesc *desc, HSD_LObjDesc *next, HSD_WObjDesc *position, HSD_LightAttn *attn);
 s32 objListLoadJObj(HSD_Joint *joint);

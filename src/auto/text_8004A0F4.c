@@ -3,6 +3,7 @@
 #include "auto/text_8000709C.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80013358.h"
+#include "auto/text_80042844.h"
 #include "auto/text_8004A0F4.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
@@ -143,16 +144,15 @@ static void set_slot_color(LightSlot *slot) {
 }
 
 void fightLightUpdate(LightSet *set, s32 arg1) {
-    extern s32 camGetCObj(); /* used differently here than in its header */
     f32 pos[3];
     s32 i;
-    s32 cobj;
+    HSD_CObj *cobj;
 
     cobj = camGetCObj(0);
     for (i = 0; i < 4; i++) {
         if (set->slots[i].flags & 1) {
             if (set->slots[i].flags & 0x40) {
-                void *mtx = HSD_CObjGetInvViewingMtxPtr((void *) cobj);
+                void *mtx = HSD_CObjGetInvViewingMtxPtr(cobj);
                 pos[0] = 0.1 * set->slots[i].pos[0];
                 pos[1] = 0.1 * set->slots[i].pos[1];
                 pos[2] = 0.1 * set->slots[i].pos[2];

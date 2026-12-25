@@ -4,6 +4,7 @@
 #include "auto/text_8000709C.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80013358.h"
+#include "auto/text_80042844.h"
 #include "auto/text_800C5380.h"
 #include "auto/text_800DB7BC.h"
 #include "game/d_put.h"
@@ -23,7 +24,6 @@
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 
 typedef struct { u8 r, g, b, a; } Col800DD07C;
-typedef struct { f32 x, y, z; } Vec_E1D48;
 
 static inline void Trail_VecSub(Vec_E1D48 *a, Vec_E1D48 *b, Vec_E1D48 *o) {
     o->x = a->x - b->x;
@@ -459,8 +459,6 @@ s32 fxTrailTask(DB918Obj *arg0, u32 arg1) {
 }
 
 void fxTrailAddPoint(Trail800D *a) {
-    extern s32 camGetCObj(); /* used differently here than in its header */
-    extern s32 fxTestDepth(char *p, f32 *c, u32 arg2); /* used differently here than in its header */
     s32 i, idx;
     s32 id = 0;
     void *mtx;
@@ -477,7 +475,7 @@ void fxTrailAddPoint(Trail800D *a) {
     idx = a->head;
     PSMTXMultVec(mtx, (Vec *) a->pos, (Vec *) pos);
     if (a->flags & 0x40000) {
-        id = fxTestDepth((char *)camGetCObj(0), pos, 0x3E8);
+        id = fxTestDepth(camGetCObj(0), pos, 0x3E8);
     }
     for (i = 0; i < a->steps; i++) {
         u = one - t;
@@ -502,7 +500,7 @@ void fxTrailAddPoint(Trail800D *a) {
     a->id = id;
 }
 
-void fxTrailSetupGX(s32 arg0, s32 *arg1) {
+void fxTrailSetupGX(HSD_CObj *cobj, s32 *arg1) {
     extern s32 lbl_801FEEA0;
     s32 sp14[12];
     s32 temp_r3;
@@ -535,7 +533,7 @@ void fxTrailSetupGX(s32 arg0, s32 *arg1) {
     GXSetZCompLoc(1);
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    HSD_CObjGetViewingMtx(arg0, sp14);
+    HSD_CObjGetViewingMtx(cobj, (MtxPtr) sp14);
     GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -543,11 +541,10 @@ void fxTrailSetupGX(s32 arg0, s32 *arg1) {
 }
 
 void fxTrailGXProc(HSD_GObj *gobj, u32 pass) {
-    M2C_UNK fxTrailDraw(s32, void *);
-    M2C_UNK fxTrailDrawSingle(s32, void *);
-    s32 HSD_CObjGetCurrent();
+    M2C_UNK fxTrailDraw(HSD_CObj *, void *);
+    M2C_UNK fxTrailDrawSingle(HSD_CObj *, void *);
     s32 *p;
-    s32 r30;
+    HSD_CObj *r30;
     p = gobj->user_data;
     r30 = HSD_CObjGetCurrent();
     if (pass == 2 && p[1] != 0 && *(s16 *)((char *)p + 0x56) >= 1) {
@@ -572,7 +569,7 @@ void fxTrailGXProc(HSD_GObj *gobj, u32 pass) {
     }
 }
 
-void fxTrailDraw(char *arg0, TrailStrip *strip) {
+void fxTrailDraw(HSD_CObj *cobj, TrailStrip *strip) {
     Vec_E1D48 up;
     Vec_E1D48 side;
     Vec_E1D48 prevRight;
@@ -596,7 +593,7 @@ void fxTrailDraw(char *arg0, TrailStrip *strip) {
         up.y = 1.0f;
         up.z = 0.0f;
     } else {
-        Trail_VecSub((Vec_E1D48 *)(*(char **)(arg0 + 0x24) + 0xC), (Vec_E1D48 *)(*(char **)(arg0 + 0x28) + 0xC), &prevRight);
+        Trail_VecSub((Vec_E1D48 *)&cobj->eyepos->pos, (Vec_E1D48 *)&cobj->interest->pos, &prevRight);
         Trail_VecNormalize(&prevRight, pup);
     }
     if (strip->count == strip->max) {
@@ -655,11 +652,11 @@ void fxTrailDraw(char *arg0, TrailStrip *strip) {
         trail_strip_vtx((V3 *)&left, &strip->tipColor, tipAlpha[1]);
     }
     if (strip->breaks[strip->head] == 0) {
-        fxTrailDrawTip(arg0, (char *)strip, alpha[1], tipAlpha[1]);
+        fxTrailDrawTip(cobj, (char *)strip, alpha[1], tipAlpha[1]);
     }
 }
 
-void fxTrailDrawSingle(char *arg0, TrailStrip *strip) {
+void fxTrailDrawSingle(HSD_CObj *cobj, TrailStrip *strip) {
     f32 up[3];
     f32 side[3];
     f32 right[3];
@@ -675,7 +672,7 @@ void fxTrailDrawSingle(char *arg0, TrailStrip *strip) {
         up[1] = 1.0f;
         up[2] = 0.0f;
     } else {
-        Trail_VecSub((Vec_E1D48 *)(*(char **)(arg0 + 0x24) + 0xC), (Vec_E1D48 *)(*(char **)(arg0 + 0x28) + 0xC), (Vec_E1D48 *)&right);
+        Trail_VecSub((Vec_E1D48 *)&cobj->eyepos->pos, (Vec_E1D48 *)&cobj->interest->pos, (Vec_E1D48 *)&right);
         Trail_VecNormalize((Vec_E1D48 *)&right, (Vec_E1D48 *)&up);
     }
     if (strip->count == strip->max) {
@@ -717,11 +714,11 @@ void fxTrailDrawSingle(char *arg0, TrailStrip *strip) {
     GXPosition3f32(left[0], left[1], left[2]);
     GXColor4u8(strip->color.r, strip->color.g, strip->color.b, alpha);
     if (strip->breaks[strip->head] == 0) {
-        fxTrailDrawTip(arg0, (char *)strip, alpha, alpha);
+        fxTrailDrawTip(cobj, (char *)strip, alpha, alpha);
     }
 }
 
-void fxTrailDrawTip(char *arg0, char *arg1, f32 farg0, f32 farg1) {
+void fxTrailDrawTip(HSD_CObj *cobj, char *arg1, f32 farg0, f32 farg1) {
     Col800DD07C colA;
     Col800DD07C colB;
     f32 m[3][4];
@@ -750,7 +747,7 @@ void fxTrailDrawTip(char *arg0, char *arg1, f32 farg0, f32 farg1) {
         up.y = 1.0f;
         up.z = 0.0f;
     } else {
-        Trail_VecSub((Vec_E1D48 *)(*(char **)(arg0 + 0x24) + 0xC), (Vec_E1D48 *)(*(char **)(arg0 + 0x28) + 0xC), &v);
+        Trail_VecSub((Vec_E1D48 *)&cobj->eyepos->pos, (Vec_E1D48 *)&cobj->interest->pos, &v);
         Trail_VecNormalize(&v, pup);
     }
     n = (*(s16 *)(arg1 + 0x5A) + 2) * 2;
@@ -995,7 +992,6 @@ void fxTrailMultiAddPoint(char *arg0) {
 }
 
 void fxTrailMultiSetupGX(s32 *arg0) {
-    M2C_UNK HSD_CObjGetCurrent();
     extern s32 lbl_801FEEA4;
     s32 sp10[12];
     s32 temp_r3;
@@ -1051,7 +1047,7 @@ void fxTrailMultiSetupGX(s32 *arg0) {
     GXSetZCompLoc(1);
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp10);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp10);
     GXLoadPosMtxImm((f32 (*)[4]) sp10, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -1143,7 +1139,6 @@ static inline void Trail_Project(const V3_DE148 *p, f32 mtx[3][4], f32 *pm, f32 
     GXProject(p->x, p->y, p->z, mtx, pm, vp, sx, sy, sz);
 }
 void fxTrailMultiDrawScreen(O_DE148 *o) {
-    extern void *HSD_CObjGetCurrent(void);
     V3_DE148 p0;
     V3_DE148 p1;
     f32 view[3][4];
@@ -1455,7 +1450,6 @@ void fxTrailClawAddPoint(TrailObj *o) {
 void fxTrailClawSetupGX(s32 arg0, F9A4_Ctx *ctx) {
     extern s32 lbl_801FEEA8;
     extern s32 lbl_801FEEAC;
-    extern s32 HSD_CObjGetCurrent();
     s32 *arg1 = (s32 *)ctx;
     s32 sp18[12];
     u32 temp_r3;
@@ -1500,7 +1494,7 @@ void fxTrailClawSetupGX(s32 arg0, F9A4_Ctx *ctx) {
     GXSetAlphaUpdate(0);
     PSMTXIdentity((f32 (*)[4]) sp18);
     GXLoadTexMtxImm((f32 (*)[4]) sp18, 0x1E, 1);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp18);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp18);
     GXLoadPosMtxImm((f32 (*)[4]) sp18, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -1765,7 +1759,6 @@ void fxTrailGlowAddPoint(Spline800E *a, Trail800E *b) {
 void fxTrailGlowSetupGX(s32 arg0) {
     extern s32 lbl_801FEEB0;
     extern s32 lbl_801FEEB4;
-    extern s32 HSD_CObjGetCurrent();
     s32 sp14[12];
     u32 temp_r3;
 
@@ -1798,7 +1791,7 @@ void fxTrailGlowSetupGX(s32 arg0) {
     GXSetAlphaUpdate(0);
     PSMTXIdentity((f32 (*)[4]) sp14);
     GXLoadTexMtxImm((f32 (*)[4]) sp14, 0x1E, 1);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp14);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
     GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -1806,11 +1799,10 @@ void fxTrailGlowSetupGX(s32 arg0) {
 }
 
 void fxTrailGlowGXProc(HSD_GObj *gobj, u32 pass) {
-    s32 HSD_CObjGetCurrent();
     void fxTrailGlowDraw(void *, s16 *, f32 *);
     f32 v[3];
     u8 *p = gobj->user_data;
-    u8 *g = (u8 *)HSD_CObjGetCurrent();
+    HSD_CObj *cobj = HSD_CObjGetCurrent();
     if (pass == 2 && *(s32 *)(p + 4) >= 2) {
         f32 *a, *b;
         u8 *n;
@@ -1825,8 +1817,8 @@ void fxTrailGlowGXProc(HSD_GObj *gobj, u32 pass) {
         GXSetVtxAttrFmt(0, 9, 1, 4, 0);
         GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
-        b = (f32 *)(*(u8 **)(g + 0x28) + 0xc);
-        a = (f32 *)(*(u8 **)(g + 0x24) + 0xc);
+        b = (f32 *) &cobj->interest->pos;
+        a = (f32 *) &cobj->eyepos->pos;
         v[0] = a[0] - b[0];
         v[1] = a[1] - b[1];
         v[2] = a[2] - b[2];
@@ -2157,7 +2149,6 @@ void fxTrailBoltAddPoint(E0F10 *a, Trail800E *b) {
 void fxTrailBoltSetupGX(s32 *arg0) {
     extern s32 lbl_801FEEB8;
     extern s32 lbl_801FEEBC;
-    extern s32 HSD_CObjGetCurrent();
     s32 sp14[12];
     u32 temp_r3;
     u32 temp_r4;
@@ -2193,7 +2184,7 @@ void fxTrailBoltSetupGX(s32 *arg0) {
     GXSetAlphaUpdate(0);
     PSMTXIdentity((f32 (*)[4]) sp14);
     GXLoadTexMtxImm((f32 (*)[4]) sp14, 0x1E, 1);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp14);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp14);
     GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -2201,10 +2192,9 @@ void fxTrailBoltSetupGX(s32 *arg0) {
 }
 
 void fxTrailBoltGXProc(HSD_GObj *gobj, u32 pass) {
-    s32 HSD_CObjGetCurrent();
     void fxTrailBoltDraw(void *, void *, void *);
     f32 v[3];
-    u8 *g = (u8 *)HSD_CObjGetCurrent();
+    HSD_CObj *cobj = HSD_CObjGetCurrent();
     E10D8Obj *p = HSD_GObjGetUserData(gobj);
 
     if (pass == 2) {
@@ -2222,8 +2212,8 @@ void fxTrailBoltGXProc(HSD_GObj *gobj, u32 pass) {
         GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
         fxTexLoad((S9E4C *) (*(s32 *)(*(u8 **)((u8 *)p + 0x14) + 4)), *(s32 *)((u8 *)p + 0x18), 0, 0);
-        b = (f32 *)(*(u8 **)(g + 0x28) + 0xc);
-        a = (f32 *)(*(u8 **)(g + 0x24) + 0xc);
+        b = (f32 *) &cobj->interest->pos;
+        a = (f32 *) &cobj->eyepos->pos;
         v[0] = a[0] - b[0];
         v[1] = a[1] - b[1];
         v[2] = a[2] - b[2];
@@ -2604,8 +2594,6 @@ s32 fxFlareTask(u8 *obj, u32 arg1) {
 }
 
 void fxFlareGXProc(HSD_GObj *gobj, u32 pass) {
-    extern s32 camGetCObj(); /* used differently here than in its header */
-    typedef struct B { u8 p0[0xC]; f32 x0, x1, y0, y1; u8 p1[8]; u8 *a; u8 *b; } B;
     typedef struct O { u8 p[0x10]; u8 tex[0x20]; s16 w; s16 h; f32 f34; Col800DD07C c38; } O;
     typedef struct N { O *obj; void *u; struct N *next; } N;
     typedef struct E {
@@ -2625,7 +2613,7 @@ void fxFlareGXProc(HSD_GObj *gobj, u32 pass) {
     Col800DD07C color;
     E *e = gobj->user_data;
     E *e2 = e;
-    B *b;
+    HSD_CObj *cobj;
     f32 cx, cy, len, d, ax, ay, v28, v27, f31;
     f32 dx, dy;
     O *o;
@@ -2646,38 +2634,38 @@ void fxFlareGXProc(HSD_GObj *gobj, u32 pass) {
             p[1] = m[1][3];
             p[2] = m[2][3];
         }
-        b = (B *)camGetCObj(0);
-        fxProject((char *)&e2->px, (char *)b, p);
-        if (e->px < b->x0 || e->px > b->x1) {
+        cobj = camGetCObj(0);
+        fxProject((char *)&e2->px, cobj, p);
+        if (e->px < cobj->viewport.left || e->px > cobj->viewport.right) {
             return;
         }
-        if (e->py < b->y0 || e->py > b->y1) {
+        if (e->py < cobj->viewport.top || e->py > cobj->viewport.bottom) {
             return;
         }
-        Trail_VecSub((Vec_E1D48 *)(b->a + 0xC), (Vec_E1D48 *)(b->b + 0xC), (Vec_E1D48 *)&center);
-        Trail_VecSub((Vec_E1D48 *)(b->a + 0xC), (Vec_E1D48 *)&p, (Vec_E1D48 *)&point);
+        Trail_VecSub((Vec_E1D48 *)&cobj->eyepos->pos, (Vec_E1D48 *)&cobj->interest->pos, (Vec_E1D48 *)&center);
+        Trail_VecSub((Vec_E1D48 *)&cobj->eyepos->pos, (Vec_E1D48 *)&p, (Vec_E1D48 *)&point);
         Trail_VecNormalize((Vec_E1D48 *)&center, (Vec_E1D48 *)&center);
         Trail_VecNormalize((Vec_E1D48 *)&point, (Vec_E1D48 *)&point);
         if (Trail_VecDot((Vec_E1D48 *)&center, (Vec_E1D48 *)&point) < 0.0f) {
             return;
         }
-        f31 = fxFlareGetVisible((char *) e2, (f32 *) &p, (char *) b);
+        f31 = fxFlareGetVisible((char *) e2, (f32 *) &p, cobj);
         if (f31 <= 0.0f) {
             return;
         }
-        cx = (b->x0 + b->x1) / 2.0f;
-        cy = (b->y0 + b->y1) / 2.0f;
+        cx = (cobj->viewport.left + cobj->viewport.right) / 2.0f;
+        cy = (cobj->viewport.top + cobj->viewport.bottom) / 2.0f;
         ax = __abs((s32)(e2->px - cx));
         ay = __abs((s32)(e2->py - cy));
         if (0.75f * ax > ay) {
-            d = cx - (30.0f + b->x0);
+            d = cx - (30.0f + cobj->viewport.left);
             len = ax;
         } else {
-            d = cy - (30.0f + b->y0);
+            d = cy - (30.0f + cobj->viewport.top);
             len = ay;
         }
-        if (e->px < 30.0f + b->x0 || e->px > b->x1 - 30.0f ||
-            e->py < 30.0f + b->y0 || e->py > b->y1 - 30.0f) {
+        if (e->px < 30.0f + cobj->viewport.left || e->px > cobj->viewport.right - 30.0f ||
+            e->py < 30.0f + cobj->viewport.top || e->py > cobj->viewport.bottom - 30.0f) {
             v28 = 1.0f - (len - d) / 30.0f;
         } else {
             v28 = len / d;
@@ -2723,7 +2711,7 @@ void fxFlareGXProc(HSD_GObj *gobj, u32 pass) {
     }
 }
 
-f32 fxFlareGetVisible(char *arg0, f32 *arg1, char *arg2) {
+f32 fxFlareGetVisible(char *arg0, f32 *arg1, HSD_CObj *cobj) {
     f32 m[3][4];
     f32 v[3];
     f32 res = 1.0f;
@@ -2736,14 +2724,14 @@ f32 fxFlareGetVisible(char *arg0, f32 *arg1, char *arg2) {
     s32 ang;
     u32 z;
 
-    HSD_CObjGetViewingMtx(arg2, m);
+    HSD_CObjGetViewingMtx(cobj, m);
     v[0] = v[2] = 0.0f;
     v[1] = *(f32 *)(arg0 + 0x3C);
     PSMTXMultVecSR(m, (Vec *) v, (Vec *) v);
     v[0] += arg1[0];
     v[1] += arg1[1];
     v[2] += arg1[2];
-    fxProject((char *)v, arg2, v);
+    fxProject((char *)v, cobj, v);
     v[0] -= *(f32 *)(arg0 + 0x30);
     v[1] -= *(f32 *)(arg0 + 0x34);
     v[2] = 0.0f;
@@ -2759,7 +2747,7 @@ f32 fxFlareGetVisible(char *arg0, f32 *arg1, char *arg2) {
         ang = i * 0x4000 + 0x2000;
         px = x + (s16)(r * sinTable[(((ang + 2) >> 2) + 0x1000) & 0x3FFF]);
         py = y + (s16)(r * sinTable[((ang + 2) >> 2) & 0x3FFF]);
-        if (px < *(f32 *)(arg2 + 0xC) || px > *(f32 *)(arg2 + 0x10) || py < *(f32 *)(arg2 + 0x14) || py > *(f32 *)(arg2 + 0x18)) {
+        if (px < cobj->viewport.left || px > cobj->viewport.right || py < cobj->viewport.top || py > cobj->viewport.bottom) {
             res -= 0.075f;
         } else {
             GXPeekZ(px, py, &z);
@@ -2774,7 +2762,7 @@ f32 fxFlareGetVisible(char *arg0, f32 *arg1, char *arg2) {
         ang = i * 0x2000;
         px = x + (s16)(len * sinTable[(((ang + 2) >> 2) + 0x1000) & 0x3FFF]);
         py = y + (s16)(len * sinTable[((ang + 2) >> 2) & 0x3FFF]);
-        if (px < *(f32 *)(arg2 + 0xC) || px > *(f32 *)(arg2 + 0x10) || py < *(f32 *)(arg2 + 0x14) || py > *(f32 *)(arg2 + 0x18)) {
+        if (px < cobj->viewport.left || px > cobj->viewport.right || py < cobj->viewport.top || py > cobj->viewport.bottom) {
             res -= 0.075f;
         } else {
             GXPeekZ(px, py, &z);
@@ -2811,7 +2799,7 @@ void fxFlareSetupGX(void) {
     GXSetAlphaUpdate(0);
     PSMTXIdentity((f32 (*)[4]) sp10);
     GXLoadTexMtxImm((f32 (*)[4]) sp10, 0x1E, 1);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp10);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp10);
     GXLoadPosMtxImm((f32 (*)[4]) sp10, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
@@ -2820,7 +2808,7 @@ void fxFlareSetupGX(void) {
 
 
 void fxFlareDrawPart(s16 *arg0, f32 *arg1) {
-    u8 *cobj = (u8 *)HSD_CObjGetCurrent();
+    HSD_CObj *cobj = HSD_CObjGetCurrent();
     s16 h = arg0[0x32 / 2] / 2;
 
     GXBegin(0x98, 0, 4);
@@ -2835,7 +2823,7 @@ void fxFlareDrawPart(s16 *arg0, f32 *arg1) {
 }
 
 void fxFlareDrawPartRot(s16 *arg0, f32 *arg1, s32 arg2) {
-    u8 *cobj = (u8 *)HSD_CObjGetCurrent();
+    HSD_CObj *cobj = HSD_CObjGetCurrent();
     s16 size = arg0[0x32 / 2];
     f32 r = size / 2.0f;
     s16 dx;
@@ -2921,7 +2909,6 @@ void fxSpriteSetupGX(s32 arg0) {
 }
 
 void fxSpriteGXProc(HSD_GObj *gobj, u32 pass) {
-    extern s32 HSD_CObjGetCurrent();
     Sprite800E *sprite = gobj->user_data;
     V3 pos;
     Vec_E1D48 right;
@@ -2931,7 +2918,7 @@ void fxSpriteGXProc(HSD_GObj *gobj, u32 pass) {
     Vec_E1D48 *pright = &right;
     Vec_E1D48 *pup = &up;
     f32 size;
-    s32 cobj;
+    HSD_CObj *cobj;
 
     cobj = HSD_CObjGetCurrent();
     if (pass == 2) {

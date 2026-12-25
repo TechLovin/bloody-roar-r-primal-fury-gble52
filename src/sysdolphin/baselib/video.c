@@ -4,51 +4,15 @@
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/video.h"
 #include "dolphin/gx.h"
+#include "dolphin/os.h"
 #include "dolphin/vi.h"
-
-extern u8 lbl_801F9AA0[];
 
 extern s32 viPerfCount;
 extern s32 viPerfRenew;
 
 
-typedef struct { u8 pad[0x5C]; s32 state; } Ent5C;
-typedef struct { u8 pad[0x1400]; Ent5C ent[3]; u8 pad2[0x1578 - 0x1400 - 3 * 0x60]; s32 f1578; u8 f157C[0x60]; } G5C;
-
-#include "dolphin/gx/GXStruct.h"
-
-typedef struct _HSD_VIStatusAll {
-    HSD_VIStatus vi;
-    u8 chg_flag;
-} HSD_VIStatusAll;
-
-typedef struct _HSD_VIInfo {
-    HSD_VIStatusAll current;
-    struct {
-        void *buffer;
-        s32 status;
-        HSD_VIStatusAll vi_all;
-    } xfb[3];
-    struct {
-        s32 status;
-        HSD_VIStatusAll vi_all;
-    } efb;
-    s32 nb_xfb;
-    void (*pre_cb)(s32);
-    void (*post_cb)(s32);
-    struct {
-        s32 waiting;
-        s32 arg;
-        void (*cb)(s32);
-    } drawdone;
-    struct {
-        s32 frame_period;
-        s32 frame_renew;
-    } perf;
-} HSD_VIInfo;
-
-static u8 garbage[0x1400];    /* lbl_801F9AA0 */
-static HSD_VIInfo HSD_VIData;
+static u8 garbage[0x1400]; /* the lines of the antialiased bottom half that are drawn twice */
+HSD_VIInfo HSD_VIData;
 
 static inline s32 HSD_VISearchXFBByStatus(HSD_VIInfo *info, s32 status) {
     s32 i;
@@ -64,62 +28,52 @@ static inline s32 HSD_VIGetXFBIndex(HSD_VIInfo *info, s32 status) {
 
 static inline void HSD_VISetXFBConfigure(s32 idx) {
     HSD_VIInfo *info = (HSD_VIInfo *)((u8 *)&HSD_VIData + idx * sizeof(HSD_VIData.xfb[0]));
-    VISetNextFrameBuffer((void *) ((s32)info->xfb[0].buffer));
+    VISetNextFrameBuffer(info->xfb[0].buffer);
     if (HSD_VIData.xfb[idx].vi_all.chg_flag) {
         VIConfigure(&info->xfb[0].vi_all.vi.rmode);
         VISetBlack(info->xfb[0].vi_all.vi.black);
     }
 }
 
-static inline s32 find5CE(Ent5C *e, s32 st) {
-    s32 i;
-    for (i = 0; i < 3; i++) {
-        if (e[i].state == st) return i;
-    }
-    return -1;
-}
+HSD_VIRetraceCallback HSD_VISetUserPreRetraceCallback(HSD_VIRetraceCallback cb) {
+    HSD_VIRetraceCallback old = HSD_VIData.pre_cb;
+    BOOL intr = OSDisableInterrupts();
 
-s32 HSD_VISetUserPreRetraceCallback(s32 arg0) {
-    s32 old;
-    s32 en;
-    old = *(s32 *)(((u8 *)&HSD_VIData) + 0x1D8);
-    en = OSDisableInterrupts();
-    *(s32 *)(((u8 *)&HSD_VIData) + 0x1D8) = arg0;
-    OSRestoreInterrupts(en);
+    HSD_VIData.pre_cb = cb;
+    OSRestoreInterrupts(intr);
     return old;
 }
 
-s32 HSD_VISetUserPostRetraceCallback(s32 arg0) {
-    s32 old;
-    s32 en;
-    old = *(s32 *)(((u8 *)&HSD_VIData) + 0x1DC);
-    en = OSDisableInterrupts();
-    *(s32 *)(((u8 *)&HSD_VIData) + 0x1DC) = arg0;
-    OSRestoreInterrupts(en);
+HSD_VIRetraceCallback HSD_VISetUserPostRetraceCallback(HSD_VIRetraceCallback cb) {
+    HSD_VIRetraceCallback old = HSD_VIData.post_cb;
+    BOOL intr = OSDisableInterrupts();
+
+    HSD_VIData.post_cb = cb;
+    OSRestoreInterrupts(intr);
     return old;
 }
 
-void HSD_VIPreRetraceCB(void *arg0) {
+void HSD_VIPreRetraceCB(u32 retrace_count) {
     s32 idx;
     s32 flush = 0;
     s32 renew = 0;
 
-    idx = HSD_VISearchXFBByStatus(&HSD_VIData, 6);
+    idx = HSD_VISearchXFBByStatus(&HSD_VIData, HSD_VI_XFB_NEXT);
     if (idx != -1) {
         HSD_VISetXFBConfigure(idx);
         flush = 1;
         renew = 1;
-    } else if (HSD_VIData.nb_xfb == 1 && HSD_VIData.efb.status == 1) {
-        idx = HSD_VISearchXFBByStatus(&HSD_VIData, 7);
+    } else if (HSD_VIData.nb_xfb == 1 && HSD_VIData.efb.status == HSD_VI_EFB_DRAWDONE) {
+        idx = HSD_VISearchXFBByStatus(&HSD_VIData, HSD_VI_XFB_DISPLAY);
         if (idx == -1) {
-            idx = HSD_VISearchXFBByStatus(&HSD_VIData, 2);
+            idx = HSD_VISearchXFBByStatus(&HSD_VIData, HSD_VI_XFB_FREE);
             if (idx == -1) {
                 __assert("video.c", 0xFC, "idx != -1");
             }
-            VISetNextFrameBuffer((void *) ((s32)HSD_VIData.xfb[idx].buffer));
+            VISetNextFrameBuffer(HSD_VIData.xfb[idx].buffer);
             flush = 1;
         }
-        HSD_VIData.xfb[idx].status = 8;
+        HSD_VIData.xfb[idx].status = HSD_VI_XFB_COPYEFB;
         if (HSD_VIData.efb.vi_all.chg_flag) {
             VIConfigure(&HSD_VIData.efb.vi_all.vi.rmode);
             VISetBlack(HSD_VIData.efb.vi_all.vi.black);
@@ -139,126 +93,123 @@ void HSD_VIPreRetraceCB(void *arg0) {
         viPerfCount = 0;
     }
     if (HSD_VIData.pre_cb != NULL) {
-        HSD_VIData.pre_cb((s32)arg0);
+        HSD_VIData.pre_cb(retrace_count);
     }
 }
 
-void HSD_VIPostRetraceCB(s32 arg0) {
-    u8 *p = lbl_801F9AA0;
-    G5C *g = (G5C *)p;
-    Ent5C *e = g->ent;
-    s32 a, b;
-    s32 r;
-    u8 *q;
-    s32 arg = arg0;
-    r = find5CE(e, 6);
-    if (r != -1) {
-        a = find5CE(e, 7);
-        if (a != -1) {
-            g->ent[a].state = 2;
+static inline void HSD_VISetXFBStatus(s32 idx, s32 status) {
+    s32 *p = &HSD_VIData.xfb[idx].status;
+    *p = status;
+}
+
+#pragma push
+/* needs the parameter copied after HSD_VIData's address is taken: r30 and r31
+   swap without it */
+#pragma opt_dead_assignments off
+void HSD_VIPostRetraceCB(u32 retrace_count) {
+    s32 next;
+    s32 display;
+    s32 done;
+    s32 copy;
+
+    next = HSD_VISearchXFBByStatus(&HSD_VIData, HSD_VI_XFB_NEXT);
+    if (next != -1) {
+        display = HSD_VISearchXFBByStatus(&HSD_VIData, HSD_VI_XFB_DISPLAY);
+        if (display != -1) {
+            HSD_VISetXFBStatus(display, HSD_VI_XFB_FREE);
         }
-        g->ent[r].state = 7;
-        b = find5CE(e, 5);
-        if (b != -1) {
-            g->ent[b].state = 6;
+        HSD_VISetXFBStatus(next, HSD_VI_XFB_DISPLAY);
+        done = HSD_VISearchXFBByStatus(&HSD_VIData, HSD_VI_XFB_DRAWDONE);
+        if (done != -1) {
+            HSD_VISetXFBStatus(done, HSD_VI_XFB_NEXT);
         }
     } else {
-        a = find5CE(e, 8);
-        if (a != -1) {
-            q = p + a * 0x60;
-            HSD_VICopyEFB2XFBPtr(p + 0x157C, *(s32 *)(q + 0x1458), 0);
-            *(s32 *)(q + 0x145C) = 7;
-            g->f1578 = 0;
+        copy = HSD_VISearchXFBByStatus(&HSD_VIData, HSD_VI_XFB_COPYEFB);
+        if (copy != -1) {
+            HSD_VICopyEFB2XFBPtr(&HSD_VIData.efb.vi_all.vi, HSD_VIData.xfb[copy].buffer, 0);
+            HSD_VISetXFBStatus(copy, HSD_VI_XFB_DISPLAY);
+            HSD_VIData.efb.status = HSD_VI_EFB_FREE;
         }
     }
-    if (*(void (**)(s32))(p + 0x15DC) != NULL) {
-        (*(void (**)(s32))(p + 0x15DC))(arg);
+    if (HSD_VIData.post_cb != NULL) {
+        HSD_VIData.post_cb(retrace_count);
     }
 }
+#pragma pop
 
 void HSD_VIGXDrawDoneCB(void) {
-    *(s32 *)(lbl_801F9AA0 + 0x15E0) = 0;
-    if (*(void (**)(s32))(lbl_801F9AA0 + 0x15E8) != NULL) {
-        (*(void (**)(s32))(lbl_801F9AA0 + 0x15E8))(*(s32 *)(lbl_801F9AA0 + 0x15E4));
+    HSD_VIData.drawdone.waiting = 0;
+    if (HSD_VIData.drawdone.cb != NULL) {
+        HSD_VIData.drawdone.cb(HSD_VIData.drawdone.arg);
     }
 }
-
 
 #pragma push
 #pragma dont_inline on
 s32 HSD_VIGetDrawDoneWaitingFlag(void) {
-    return *(s32 *)(((u8 *)&HSD_VIData) + 0x1E0);
+    return HSD_VIData.drawdone.waiting;
 }
 #pragma pop
 
-static inline s32 searchXFBByStatus(Ent5C *xfb, s32 status) {
-    return find5CE(xfb, status);
-}
-
 s32 HSD_VIGetXFBDrawEnable(void) {
-    G5C *g = (G5C *)lbl_801F9AA0;
-    Ent5C *e;
     s32 idx = -1;
-    s32 en;
-    if (*(s32 *)(lbl_801F9AA0 + 0x15D4) >= 2) {
-        en = OSDisableInterrupts();
-        e = g->ent;
-        idx = searchXFBByStatus(e, 3);
+    BOOL intr;
+
+    if (HSD_VIData.nb_xfb >= 2) {
+        intr = OSDisableInterrupts();
+        idx = HSD_VIGetXFBIndex(&HSD_VIData, HSD_VI_XFB_DRAWING);
         if (idx == -1) {
-            idx = searchXFBByStatus(e, 2);
+            idx = HSD_VIGetXFBIndex(&HSD_VIData, HSD_VI_XFB_FREE);
             if (idx != -1) {
-                g->ent[idx].state = 3;
+                HSD_VIData.xfb[idx].status = HSD_VI_XFB_DRAWING;
             }
         }
-        OSRestoreInterrupts(en);
+        OSRestoreInterrupts(intr);
     }
     return idx;
 }
 
-
 #pragma push
 #pragma dont_inline on
-void HSD_VICopyEFB2XFBPtr(void *arg, s32 b, s32 mode) {
-    extern void GXSetCopyClear(s32 *, s32); /* used differently here than in its header */
-    u8 *a = arg;
-    s32 sp14;
-    u16 t;
-    u32 v;
-    GXSetCopyFilter(a[0x19], (const u8 (*)[2]) (a + 0x1A), a[0x40], a + 0x32);
-    GXSetDispCopyGamma(*(s32 *)(a + 0x44));
-    HSD_StateSetColorUpdate(a[0x50]);
-    HSD_StateSetAlphaUpdate(a[0x51]);
-    HSD_StateSetZMode(a[0x52], 3, 1);
-    sp14 = *(s32 *)(a + 0x48);
-    GXSetCopyClear(&sp14, *(s32 *)(a + 0x4C));
-    switch (mode) {
+void HSD_VICopyEFB2XFBPtr(HSD_VIStatus *vi, void *buffer, s32 rpass) {
+    GXRenderModeObj *rmode = &vi->rmode;
+    u32 n_xfb_lines;
+    u16 lines;
+
+    GXSetCopyFilter(rmode->aa, rmode->sample_pattern, vi->vf, rmode->vfilter);
+    GXSetDispCopyGamma(vi->gamma);
+    HSD_StateSetColorUpdate(vi->update_clr);
+    HSD_StateSetAlphaUpdate(vi->update_alpha);
+    HSD_StateSetZMode(vi->update_z, 3, 1);
+    GXSetCopyClear(vi->clear_clr, vi->clear_z);
+    switch (rpass) {
     case 0:
         GXSetCopyClamp(3);
-        GXSetDispCopySrc(0, 0, *(u16 *)(a + 4), *(u16 *)(a + 6));
-        v = GXSetDispCopyYScale((f32)*(u16 *)(a + 8) / (f32)*(u16 *)(a + 6));
-        GXSetDispCopyDst(*(u16 *)(a + 4), v);
-        GXCopyDisp((void *) b, 1);
+        GXSetDispCopySrc(0, 0, rmode->fbWidth, rmode->efbHeight);
+        n_xfb_lines = GXSetDispCopyYScale((f32) rmode->xfbHeight / (f32) rmode->efbHeight);
+        GXSetDispCopyDst(rmode->fbWidth, n_xfb_lines);
+        GXCopyDisp(buffer, 1);
         break;
     case 1:
-        GXSetDispCopySrc(0, 0, *(u16 *)(a + 4), *(u16 *)(a + 6) - 4);
-        v = GXSetDispCopyYScale(1.0f);
-        GXSetDispCopyDst(*(u16 *)(a + 4), v);
+        GXSetDispCopySrc(0, 0, rmode->fbWidth, rmode->efbHeight - 4);
+        n_xfb_lines = GXSetDispCopyYScale(1.0f);
+        GXSetDispCopyDst(rmode->fbWidth, n_xfb_lines);
         GXSetCopyClamp(1);
-        GXSetDispCopySrc(0, 0, *(u16 *)(a + 4), *(u16 *)(a + 6) - 4);
-        GXCopyDisp((void *) b, 1);
+        GXSetDispCopySrc(0, 0, rmode->fbWidth, rmode->efbHeight - 4);
+        GXCopyDisp(buffer, 1);
         GXPixModeSync();
         return;
     case 2:
-        GXSetDispCopySrc(0, 0, *(u16 *)(a + 4), *(u16 *)(a + 6) - 4);
-        v = GXSetDispCopyYScale(1.0f);
-        GXSetDispCopyDst(*(u16 *)(a + 4), v);
+        GXSetDispCopySrc(0, 0, rmode->fbWidth, rmode->efbHeight - 4);
+        n_xfb_lines = GXSetDispCopyYScale(1.0f);
+        GXSetDispCopyDst(rmode->fbWidth, n_xfb_lines);
         GXSetCopyClamp(2);
-        t = *(u16 *)(a + 6) - 4;
-        GXSetDispCopySrc(0, 4, *(u16 *)(a + 4), t);
-        GXCopyDisp((void *) (b + (((*(u16 *)(a + 4) + 0xF) & 0xFFF0) * t * 2)), 1);
-        GXSetDispCopySrc(0, 0, *(u16 *)(a + 4), 4);
+        lines = rmode->efbHeight - 4;
+        GXSetDispCopySrc(0, 4, rmode->fbWidth, lines);
+        GXCopyDisp((u8 *) buffer + VIPadFrameBufferWidth(rmode->fbWidth) * lines * 2, 1);
+        GXSetDispCopySrc(0, 0, rmode->fbWidth, 4);
         GXSetCopyClamp(3);
-        GXCopyDisp((void *) ((s32)lbl_801F9AA0), 1);
+        GXCopyDisp(garbage, 1);
         break;
     default:
         HSD_Panic("video.c", 0x209, "unexpected type of render pass.\n");
@@ -270,29 +221,23 @@ void HSD_VICopyEFB2XFBPtr(void *arg, s32 b, s32 mode) {
 
 #pragma push
 #pragma dont_inline on
-void viCopyEFB(s32 arg0) {
-    u8 *p = lbl_801F9AA0;
-    s32 id;
-    s32 sp[4];
-    s32 n = *(s32 *)(p + 0x15D4);
-    if (n >= 2) {
-        u8 *e;
-        id = -1;
-        if (n >= 2) {
-            goto mid;
-            do {
+void viCopyEFB(s32 rpass) {
+    s32 idx;
+    s32 pad[4];
+
+    if (HSD_VIData.nb_xfb >= 2) {
+        idx = -1;
+        if (HSD_VIData.nb_xfb >= 2) {
+            while ((idx = HSD_VIGetXFBDrawEnable()) == -1) {
                 VIWaitForRetrace();
-mid:
-                id = HSD_VIGetXFBDrawEnable();
-            } while (id == -1);
+            }
         }
-        e = p + id * 0x60;
-        HSD_VICopyEFB2XFBPtr(p + 0x1400, *(s32 *)(e + 0x1458), arg0);
+        HSD_VICopyEFB2XFBPtr(&HSD_VIData.current.vi, HSD_VIData.xfb[idx].buffer, rpass);
         while (HSD_VIGetDrawDoneWaitingFlag() != 0) {
             GXWaitDrawDone();
         }
-        *(s32 *)(p + 0x15E0) = 1;
-        *(s32 *)(p + 0x15E4) = id;
+        HSD_VIData.drawdone.waiting = 1;
+        HSD_VIData.drawdone.arg = idx;
         GXDrawDone();
     }
 }
@@ -302,10 +247,10 @@ static inline void HSD_VIDrawDoneXFB(s32 idx) {
     s32 intr = OSDisableInterrupts();
     HSD_VIInfo *info = (HSD_VIInfo *)((u8 *)&HSD_VIData + idx * sizeof(HSD_VIData.xfb[0]));
     s32 *status = &info->xfb[0].status;
-    if (*status != 3) {
+    if (*status != HSD_VI_XFB_DRAWING) {
         __assert("video.c", 0x250, "_p->xfb[idx].status == HSD_VI_XFB_DRAWING");
     }
-    *status = 4;
+    *status = HSD_VI_XFB_WAITDONE;
     info->xfb[0].vi_all = HSD_VIData.current;
     HSD_VIData.current.chg_flag = 0;
     OSRestoreInterrupts(intr);
@@ -315,10 +260,10 @@ static inline void HSD_VIWaitDoneXFB(s32 idx) {
     s32 intr = OSDisableInterrupts();
     HSD_VIInfo *info = (HSD_VIInfo *)((u8 *)&HSD_VIData + idx * sizeof(HSD_VIData.xfb[0]));
     s32 *status = &info->xfb[0].status;
-    if (*status != 4) {
+    if (*status != HSD_VI_XFB_WAITDONE) {
         __assert("video.c", 0x2D4, "_p->xfb[idx].status == HSD_VI_XFB_WAITDONE");
     }
-    *status = (HSD_VISearchXFBByStatus(&HSD_VIData, 6) != -1) ? 5 : 6;
+    *status = (HSD_VISearchXFBByStatus(&HSD_VIData, HSD_VI_XFB_NEXT) != -1) ? HSD_VI_XFB_DRAWDONE : HSD_VI_XFB_NEXT;
     OSRestoreInterrupts(intr);
 }
 
@@ -328,7 +273,7 @@ void viWaitDrawDone(void) {
 
     if (HSD_VIData.nb_xfb >= 2) {
         intr = OSDisableInterrupts();
-        idx = HSD_VISearchXFBByStatus(&HSD_VIData, 3);
+        idx = HSD_VISearchXFBByStatus(&HSD_VIData, HSD_VI_XFB_DRAWING);
         if (idx == -1) {
             __assert("video.c", 0x2FD, "idx != -1");
         }
@@ -340,51 +285,50 @@ void viWaitDrawDone(void) {
 
 s32 fn_80150484(void) {
     s32 r;
-    s32 en;
+    BOOL intr;
     s32 pad[2];
-    en = OSDisableInterrupts();
-    if (*(s32 *)(((u8 *)&HSD_VIData) + 0x178) == 0) {
+
+    intr = OSDisableInterrupts();
+    if (HSD_VIData.efb.status == HSD_VI_EFB_FREE) {
         r = 1;
     } else {
         r = 0;
     }
-    OSRestoreInterrupts(en);
+    OSRestoreInterrupts(intr);
     return r;
 }
 
 #pragma push
 #pragma dont_inline off
 void viDrawDoneSingle(void) {
-    typedef struct { s32 w[22]; } S58;
-    u8 *p = lbl_801F9AA0;
-    s32 en;
+    BOOL intr;
     s32 pad[2];
-    if (*(s32 *)(p + 0x15D4) > 1) {
+
+    if (HSD_VIData.nb_xfb > 1) {
         return;
     }
     while (HSD_VIGetDrawDoneWaitingFlag() != 0) {
         GXWaitDrawDone();
     }
-    *(s32 *)(p + 0x15E0) = 1;
-    *(s32 *)(p + 0x15E4) = -1;
+    HSD_VIData.drawdone.waiting = 1;
+    HSD_VIData.drawdone.arg = -1;
     GXDrawDone();
-    en = OSDisableInterrupts();
-    *(S58 *)(p + 0x157C) = *(S58 *)(p + 0x1400);
-    p[0x1454] = 0;
-    *(s32 *)(p + 0x1578) = 1;
-    OSRestoreInterrupts(en);
+    intr = OSDisableInterrupts();
+    HSD_VIData.efb.vi_all = HSD_VIData.current;
+    HSD_VIData.current.chg_flag = 0;
+    HSD_VIData.efb.status = HSD_VI_EFB_DRAWDONE;
+    OSRestoreInterrupts(intr);
 }
 #pragma pop
 
-void HSD_VISetConfigure(void *arg0) {
-    typedef struct { s32 w[15]; } S3C;
-    *(S3C *)((u8 *)&HSD_VIData) = *(S3C *)arg0;
-    ((u8 *)&HSD_VIData)[0x54] = 1;
+void HSD_VISetConfigure(GXRenderModeObj *rmode) {
+    HSD_VIData.current.vi.rmode = *rmode;
+    HSD_VIData.current.chg_flag = 1;
 }
 
-void HSD_VISetBlack(s32 arg0) {
-    *(s32 *)(((u8 *)&HSD_VIData) + 0x3C) = arg0;
-    ((u8 *)&HSD_VIData)[0x54] = 1;
+void HSD_VISetBlack(s32 black) {
+    HSD_VIData.current.vi.black = black;
+    HSD_VIData.current.chg_flag = 1;
 }
 
 void HSD_VIInit(HSD_VIStatus *vi, void *xfb0, void *xfb1, void *xfb2) {
@@ -401,28 +345,28 @@ void HSD_VIInit(HSD_VIStatus *vi, void *xfb0, void *xfb1, void *xfb2) {
     for (i = 0, nb_xfb = 0; i < 3; i++) {
         HSD_VIData.xfb[i].vi_all = HSD_VIData.current;
         if (HSD_VIData.xfb[i].buffer != NULL) {
-            HSD_VIData.xfb[i].status = 2;
+            HSD_VIData.xfb[i].status = HSD_VI_XFB_FREE;
             nb_xfb++;
         } else {
-            HSD_VIData.xfb[i].status = 0;
+            HSD_VIData.xfb[i].status = HSD_VI_XFB_NONE;
         }
     }
     HSD_VIData.nb_xfb = nb_xfb;
-    HSD_VIData.efb.status = 0;
+    HSD_VIData.efb.status = HSD_VI_EFB_FREE;
     HSD_VIData.efb.vi_all = HSD_VIData.current;
-    VISetPreRetraceCallback((void *)HSD_VIPreRetraceCB);
-    VISetPostRetraceCallback((void *)HSD_VIPostRetraceCB);
+    VISetPreRetraceCallback(HSD_VIPreRetraceCB);
+    VISetPostRetraceCallback(HSD_VIPostRetraceCB);
     HSD_VIData.pre_cb = NULL;
     HSD_VIData.post_cb = NULL;
     HSD_VIData.drawdone.waiting = 0;
     HSD_VIData.drawdone.arg = 0;
-    GXSetDrawDoneCallback((void *)HSD_VIGXDrawDoneCB);
+    GXSetDrawDoneCallback(HSD_VIGXDrawDoneCB);
     HSD_VIData.drawdone.cb = NULL;
     HSD_VIData.perf.frame_period = (VIGetTvFormat() == 0) ? 60 : 50;
     HSD_VIData.perf.frame_renew = 0;
     VIConfigure(&HSD_VIData.current.vi.rmode);
     VISetBlack(HSD_VIData.current.vi.black);
     VIFlush();
-    idx = HSD_VIGetXFBIndex(&HSD_VIData, 2);
-    HSD_VICopyEFB2XFBPtr(&HSD_VIData.current.vi, (s32)HSD_VIData.xfb[idx].buffer, 0);
+    idx = HSD_VIGetXFBIndex(&HSD_VIData, HSD_VI_XFB_FREE);
+    HSD_VICopyEFB2XFBPtr(&HSD_VIData.current.vi, HSD_VIData.xfb[idx].buffer, 0);
 }

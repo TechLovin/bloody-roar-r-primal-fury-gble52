@@ -15,6 +15,7 @@
 #include "sysdolphin/baselib/tobj.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
+#include "string.h"
 
 extern HSD_ObjAllocData shadowAllocData;
 
@@ -24,7 +25,7 @@ HSD_ObjAllocData *HSD_ShadowGetAllocData(void) {
 }
 
 void HSD_ShadowInitAllocData(void) {
-    HSD_ObjAllocInit(&shadowAllocData, 0x28, 4);
+    HSD_ObjAllocInit(&shadowAllocData, sizeof(HSD_Shadow), 4);
 }
 
 static inline HSD_TObj *shadowTObjAlloc(void) {
@@ -37,137 +38,109 @@ static inline HSD_TObj *shadowTObjAlloc(void) {
     return tobj;
 }
 
-void *HSD_ShadowAlloc(void) {
-    char *p = HSD_ObjAlloc(&shadowAllocData);
-    memset(p, 0, 0x28);
-    *(void **)(p + 4) = HSD_CObjAlloc();
-    *(void **)(p + 8) = shadowTObjAlloc();
-    *(f32 *)(p + 0xC) = 0.5f;
-    *(f32 *)(p + 0x10) = -0.5f;
-    *(f32 *)(p + 0x14) = 0.5f;
-    *(f32 *)(p + 0x18) = 0.5f;
-    *(u8 *)(p + 0x20) = 0;
-    *(int *)(*(char **)(*(char **)(p + 8) + 0x58) + 8) = 0;
-    *(s16 *)(*(char **)(*(char **)(p + 8) + 0x58) + 4) = 0x100;
-    *(s16 *)(*(char **)(*(char **)(p + 8) + 0x58) + 6) = 0x100;
-    HSD_CObjSetViewportfx4(*(void **)(p + 4), 0.0f, 256.0f, 0.0f, 256.0f);
-    HSD_CObjSetScissorx4(*(void **)(p + 4), 0, 0x100, 0, 0x100);
-    return p;
+HSD_Shadow *HSD_ShadowAlloc(void) {
+    HSD_Shadow *shadow = HSD_ObjAlloc(&shadowAllocData);
+    memset(shadow, 0, sizeof(HSD_Shadow));
+    shadow->camera = HSD_CObjAlloc();
+    shadow->texture = shadowTObjAlloc();
+    shadow->scaleS = 0.5f;
+    shadow->scaleT = -0.5f;
+    shadow->transS = 0.5f;
+    shadow->transT = 0.5f;
+    shadow->intensity = 0;
+    shadow->texture->imagedesc->format = GX_TF_I4;
+    shadow->texture->imagedesc->width = 256;
+    shadow->texture->imagedesc->height = 256;
+    HSD_CObjSetViewportfx4(shadow->camera, 0.0f, 256.0f, 0.0f, 256.0f);
+    HSD_CObjSetScissorx4(shadow->camera, 0, 256, 0, 256);
+    return shadow;
 }
 
-void HSD_ShadowRemove(void *arg0) {
-    u8 *self = arg0;
-    u32 *q;
-    void **o;
-    if (self != NULL) {
-        if ((o = *(void ***)(self + 4)) != NULL) {
-            int v;
-            u16 c = ((u16 *)o)[2];
-            v = (u16)0xFFFF == c;
-            switch (v) {
-            case 0:
-                ((u16 *)o)[2] = c - 1;
-                v = c == 0;
-                break;
-            default:
-                break;
-            }
-            if (v != 0 && o != NULL) {
-                (*(void (**)(void *))((u8 *)*o + 0x30))(o);
-                (*(void (**)(void *))((u8 *)*o + 0x34))(o);
-            }
+static inline void HSD_CObjUnref(HSD_CObj *cobj) {
+    if (cobj != NULL) {
+        if (ref_DEC(cobj)) {
+            hsdDelete(cobj);
         }
-        HSD_ShadowDeleteObject((void **) self, 0);
-        if (*(s32 *)(self + 0x1C) != 0) {
-            HSD_MObjDeleteShadowTexture(*(void **)(self + 8));
-        }
-        q = *(u32 **)(*(u8 **)(self + 8) + 0x58);
-        if (*q != 0) {
-            HSD_Free((void *) *q);
-        }
-        o = *(void ***)(self + 8);
-        HSD_ImageDescFree(((HSD_TObj *) o)->imagedesc);
-        HSD_TObjFree((HSD_TObj *) o);
-        HSD_ObjFree(&shadowAllocData, self);
     }
 }
 
-void HSD_ShadowInit(void *arg0) {
-    u8 *t;
-    if (arg0 == NULL) {
-        __assert("shadow.c", 0xF5, "shadow");
-    }
-    t = *(u8 **)(*(u8 **)((u8 *)arg0 + 8) + 0x58);
-    GXSetTexCopySrc(0, 0, *(u16 *)(t + 4), *(u16 *)(t + 6));
-    GXSetTexCopyDst(*(u16 *)(t + 4), *(u16 *)(t + 6), 0x20, 0);
+static inline void shadowTObjRemove(HSD_TObj *tobj) {
+    HSD_ImageDescFree(tobj->imagedesc);
+    HSD_TObjFree(tobj);
 }
 
-void HSD_ShadowSetSize(void *arg0, u16 w, u16 h) {
-    S8015818C *shadow = arg0;
-    S8015818C_Rect *t;
-    s32 size;
-    if (shadow == NULL) {
-        __assert("shadow.c", 0x115, "shadow");
-    }
-    if (w == 0) {
-        __assert("shadow.c", 0x116, "width > 0");
-    }
-    if (h == 0) {
-        __assert("shadow.c", 0x117, "height > 0");
-    }
-    t = shadow->texture->imagedesc;
-    if (t->img_ptr == 0 || t->w != w || t->h != h) {
-        if (t->img_ptr != 0) {
-            HSD_Free((void *)t->img_ptr);
+void HSD_ShadowRemove(HSD_Shadow *shadow) {
+    if (shadow != NULL) {
+        HSD_CObjUnref(shadow->camera);
+        HSD_ShadowDeleteObject(shadow, NULL);
+        if (shadow->active) {
+            HSD_MObjDeleteShadowTexture(shadow->texture);
         }
-        size = GXGetTexBufferSize(w, h, 0, 0, 0);
-        if (size == 0) {
-            __assert("shadow.c", 0x122, "size > 0");
+        if (shadow->texture->imagedesc->img_ptr != NULL) {
+            HSD_Free(shadow->texture->imagedesc->img_ptr);
         }
-        t->img_ptr = HSD_MemAlloc(size);
-        t->w = w;
-        t->h = h;
-        HSD_CObjSetViewportfx4((void *)shadow->camera, 0.0f, (f32)w, 0.0f, (f32)h);
-        HSD_CObjSetScissorx4((void *)shadow->camera, 0, w, 0, h);
+        shadowTObjRemove(shadow->texture);
+        HSD_ObjFree(&shadowAllocData, shadow);
     }
 }
 
-void drawBackgroundRect(void *arg0) {
-    extern char lbl_801A6CF0[];
+void HSD_ShadowInit(HSD_Shadow *shadow) {
+    HSD_ImageDesc *idesc;
+    HSD_ASSERT("shadow.c", 0xF5, shadow);
+    idesc = shadow->texture->imagedesc;
+    GXSetTexCopySrc(0, 0, idesc->width, idesc->height);
+    GXSetTexCopyDst(idesc->width, idesc->height, GX_CTF_R4, GX_FALSE);
+}
+
+void HSD_ShadowSetSize(HSD_Shadow *shadow, u16 width, u16 height) {
+    HSD_ImageDesc *idesc;
+    u32 size;
+    HSD_ASSERT("shadow.c", 0x115, shadow);
+    HSD_ASSERT("shadow.c", 0x116, width > 0);
+    HSD_ASSERT("shadow.c", 0x117, height > 0);
+    idesc = shadow->texture->imagedesc;
+    if (idesc->img_ptr == NULL || idesc->width != width || idesc->height != height) {
+        if (idesc->img_ptr != NULL) {
+            HSD_Free(idesc->img_ptr);
+        }
+        size = GXGetTexBufferSize(width, height, GX_TF_I4, GX_FALSE, 0);
+        HSD_ASSERT("shadow.c", 0x122, size > 0);
+        idesc->img_ptr = (void *) HSD_MemAlloc(size);
+        idesc->width = width;
+        idesc->height = height;
+        HSD_CObjSetViewportfx4(shadow->camera, 0.0f, width, 0.0f, height);
+        HSD_CObjSetScissorx4(shadow->camera, 0, width, 0, height);
+    }
+}
+
+void drawBackgroundRect(HSD_Shadow *shadow) {
+    extern Mtx lbl_801A6CF0; /* identity */
     struct S7120 { s32 a; s32 b; s32 c; s32 d; };
     extern struct S7120 perfStat;
-    void *obj = *(void **)((u8 *)arg0 + 4);
-    f32 a, b, c, d, e;
-    GXLoadPosMtxImm((f32 (*)[4]) ((s32)lbl_801A6CF0), 0);
+    HSD_CObj *cobj = shadow->camera;
+    f32 top, bottom, left, right, z;
+    GXLoadPosMtxImm(lbl_801A6CF0, GX_PNMTX0);
     perfStat.d++;
     GXSetCurrentMtx(0);
     HSD_ClearVtxDesc();
     GXSetVtxDesc(9, 1);
     GXSetVtxAttrFmt(0, 9, 1, 4, 0);
     HSD_StateSetCullMode(2);
-    a = HSD_CObjGetTop(obj);
-    b = HSD_CObjGetBottom(obj);
-    c = HSD_CObjGetLeft(obj);
-    d = HSD_CObjGetRight(obj);
-    e = HSD_CObjGetNear(obj);
-    a *= 1.2f;
-    b *= 1.2f;
-    c *= 1.2f;
-    d *= 1.2f;
-    e *= -1.1f;
+    top = HSD_CObjGetTop(cobj);
+    bottom = HSD_CObjGetBottom(cobj);
+    left = HSD_CObjGetLeft(cobj);
+    right = HSD_CObjGetRight(cobj);
+    z = HSD_CObjGetNear(cobj);
+    top *= 1.2f;
+    bottom *= 1.2f;
+    left *= 1.2f;
+    right *= 1.2f;
+    z *= -1.1f;
     GXBegin(0x80, 0, 4);
-    *(volatile f32 *)0xCC008000 = c;
-    *(volatile f32 *)0xCC008000 = a;
-    *(volatile f32 *)0xCC008000 = e;
-    *(volatile f32 *)0xCC008000 = d;
-    *(volatile f32 *)0xCC008000 = a;
-    *(volatile f32 *)0xCC008000 = e;
-    *(volatile f32 *)0xCC008000 = d;
-    *(volatile f32 *)0xCC008000 = b;
-    *(volatile f32 *)0xCC008000 = e;
-    *(volatile f32 *)0xCC008000 = c;
-    *(volatile f32 *)0xCC008000 = b;
-    *(volatile f32 *)0xCC008000 = e;
+    GXPosition3f32(left, top, z);
+    GXPosition3f32(right, top, z);
+    GXPosition3f32(right, bottom, z);
+    GXPosition3f32(left, bottom, z);
 }
 
 static HSD_Chan shadow_chan = {
@@ -183,26 +156,18 @@ static HSD_TevDesc shadow_tev = {
 
 static HSD_PEDesc shadow_pe = { 9, 0, 0, 0, 0, 4, 5, 15, 7, 7, 0, 7 };
 
-u32 HSD_ShadowStartRender(S8015818C *arg0) {
-    S8015818C_Rect *t;
-    S8015818C_Node *n;
-    u32 ret;
-    if (arg0 == NULL) {
-        __assert("shadow.c", 0x167, "shadow");
-    }
-    if (arg0->camera == 0) {
-        __assert("shadow.c", 0x168, "shadow->camera");
-    }
-    if (arg0->texture == 0) {
-        __assert("shadow.c", 0x169, "shadow->texture");
-    }
-    if (arg0->texture->imagedesc == 0) {
-        __assert("shadow.c", 0x16A, "shadow->texture->imagedesc");
-    }
-    ret = arg0->camera;
-    t = arg0->texture->imagedesc;
-    if (arg0->list != 0) {
-        HSD_CObjSetCurrent((char *) ret);
+void HSD_ShadowStartRender(HSD_Shadow *shadow) {
+    HSD_CObj *cobj;
+    HSD_ImageDesc *idesc;
+    HSD_SList *list;
+    HSD_ASSERT("shadow.c", 0x167, shadow);
+    HSD_ASSERT("shadow.c", 0x168, shadow->camera);
+    HSD_ASSERT("shadow.c", 0x169, shadow->texture);
+    HSD_ASSERT("shadow.c", 0x16A, shadow->texture->imagedesc);
+    cobj = shadow->camera;
+    idesc = shadow->texture->imagedesc;
+    if (shadow->objects != NULL) {
+        HSD_CObjSetCurrent(cobj);
         HSD_StateInitTev();
         HSD_SetupTevStageAll(&shadow_tev);
         HSD_StateSetNumTexGens();
@@ -211,169 +176,158 @@ u32 HSD_ShadowStartRender(S8015818C *arg0) {
         shadow_chan.mat_color.g = 0xFF;
         shadow_chan.mat_color.b = 0xFF;
         HSD_SetupChannelAll(&shadow_chan);
-        GXSetScissor(0, 0, t->w, t->h);
-        drawBackgroundRect(arg0);
-        shadow_chan.mat_color.r = arg0->intensity;
-        shadow_chan.mat_color.g = arg0->intensity;
-        shadow_chan.mat_color.b = arg0->intensity;
+        GXSetScissor(0, 0, idesc->width, idesc->height);
+        drawBackgroundRect(shadow);
+        shadow_chan.mat_color.r = shadow->intensity;
+        shadow_chan.mat_color.g = shadow->intensity;
+        shadow_chan.mat_color.b = shadow->intensity;
         HSD_SetupChannelAll(&shadow_chan);
-        GXSetScissor(2, 2, t->w - 4, t->h - 4);
-        n = arg0->list;
-        while (n != NULL) {
-            HSD_JObjDispAll((HSD_JObj *) n->data, 0, 5, 0x4000000);
-            n = n->next;
+        GXSetScissor(2, 2, idesc->width - 4, idesc->height - 4);
+        for (list = shadow->objects; list != NULL; list = list->next) {
+            HSD_JObjDispAll(list->data, NULL, 5, 0x4000000);
         }
-        ret = HSD_CObjEndCurrent();
+        HSD_CObjEndCurrent();
     }
-    return ret;
 }
 
-void HSD_ShadowEndRender(void *arg0) {
-    u32 *p;
-    if (arg0 == NULL) {
-        __assert("shadow.c", 0x1F5, "shadow");
+void HSD_ShadowEndRender(HSD_Shadow *shadow) {
+    HSD_ImageDesc *idesc;
+    HSD_ASSERT("shadow.c", 0x1F5, shadow);
+    idesc = shadow->texture->imagedesc;
+    if (idesc->img_ptr == NULL) {
+        HSD_ShadowSetSize(shadow, idesc->width, idesc->height);
     }
-    p = *(u32 **)(*(u8 **)((u8 *)arg0 + 8) + 0x58);
-    if (p[0] == 0) {
-        HSD_ShadowSetSize(arg0, ((u16 *)p)[2], ((u16 *)p)[3]);
-    }
-    GXCopyTex((void *) p[0], 1);
+    GXCopyTex(idesc->img_ptr, GX_TRUE);
     GXPixModeSync();
     GXInvalidateTexAll();
-    makeMatrix(arg0);
+    makeMatrix(shadow);
 }
 
-void shadowSetupCamera(s32 *arg0, void *arg1, f32 farg0) {
-    Vec sp2C;
-    Vec sp20;
-    Vec sp14;
+void shadowSetupCamera(HSD_Shadow *shadow, HSD_LObj *lobj, f32 distance) {
+    Vec eye;
+    Vec interest;
+    Vec dir;
 
-    if (arg0 == NULL) {
-        __assert("shadow.c", 0x219, "shadow");
-    }
-    if (arg1 == NULL) {
-        __assert("shadow.c", 0x21A, "lobj");
-    }
-    switch (M2C_FIELD(arg1, u16 *, 8) & 3) {
+    HSD_ASSERT("shadow.c", 0x219, shadow);
+    HSD_ASSERT("shadow.c", 0x21A, lobj);
+    switch (lobj->flags & 3) {
     case 1:
-        if (!(farg0 > 0.0f)) {
-            __assert("shadow.c", 0x21E, "distance > 0.0F");
-        }
-        HSD_CObjGetInterest((void *) arg0[1], (s32) &sp20);
-        HSD_LObjGetPosition(arg1, &sp14);
-        PSVECScale(&sp14, &sp14, farg0 / PSVECMag(&sp14));
-        PSVECAdd(&sp20, &sp14, &sp2C);
-        HSD_CObjSetEyePosition((void *) arg0[1], (s32) &sp2C);
+        HSD_ASSERT("shadow.c", 0x21E, distance > 0.0F);
+        HSD_CObjGetInterest(shadow->camera, &interest);
+        HSD_LObjGetPosition(lobj, &dir);
+        PSVECScale(&dir, &dir, distance / PSVECMag(&dir));
+        PSVECAdd(&interest, &dir, &eye);
+        HSD_CObjSetEyePosition(shadow->camera, &eye);
         break;
     case 2:
     case 3:
-        HSD_LObjGetPosition(arg1, &sp2C);
-        HSD_CObjSetEyePosition((void *) arg0[1], (s32) &sp2C);
+        HSD_LObjGetPosition(lobj, &eye);
+        HSD_CObjSetEyePosition(shadow->camera, &eye);
         break;
     default:
-        __assert("shadow.c", 0x22E, "0");
+        HSD_ASSERT("shadow.c", 0x22E, 0);
         break;
     }
 }
 
-void HSD_ShadowSetActive(char *obj, s32 val) {
-    if (obj == NULL) {
-        __assert("shadow.c", 0x244, "shadow");
-    }
-    if ((*(s32 *)(obj + 0x1c) != 0 && val != 0) || (*(s32 *)(obj + 0x1c) == 0 && val == 0)) {
+void HSD_ShadowSetActive(HSD_Shadow *shadow, s32 active) {
+    HSD_ASSERT("shadow.c", 0x244, shadow);
+    if ((shadow->active && active) || (!shadow->active && !active)) {
         return;
     }
-    *(s32 *)(obj + 0x1c) = val;
-    if (val != 0) {
-        u32 *r = *(u32 **)(*(char **)(obj + 8) + 0x58);
-        if (r[0] == 0) {
-            HSD_ShadowSetSize(obj, ((u16 *)r)[2], ((u16 *)r)[3]);
+    shadow->active = active;
+    if (active) {
+        HSD_ImageDesc *idesc = shadow->texture->imagedesc;
+        if (idesc->img_ptr == NULL) {
+            HSD_ShadowSetSize(shadow, idesc->width, idesc->height);
         }
-        HSD_MObjAddShadowTexture(*(void **)(obj + 8));
+        HSD_MObjAddShadowTexture(shadow->texture);
     } else {
-        HSD_MObjDeleteShadowTexture(*(void **)(obj + 8));
+        HSD_MObjDeleteShadowTexture(shadow->texture);
     }
 }
 
-void HSD_ShadowAddObject(void **head, void *item) {
-    void **p;
-    if (head == NULL || item == NULL) {
+/* object.h inline */
+static inline void ref_INC(void *o) {
+    if (o != NULL) {
+        HSD_OBJ(o)->ref_count++;
+        HSD_ASSERT("object.h", 0x5D, HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF);
+    }
+}
+
+void HSD_ShadowAddObject(HSD_Shadow *shadow, HSD_JObj *jobj) {
+    HSD_SList *list;
+    if (shadow == NULL || jobj == NULL) {
         return;
     }
-    for (p = *head; p != NULL; p = (void **)*p) {
-        if (p[1] == item) {
+    for (list = shadow->objects; list != NULL; list = list->next) {
+        if (list->data == jobj) {
             return;
         }
     }
-    *head = HSD_SListAllocAndPrepend(*head, item);
-    if (item != NULL) {
-        u16 *cnt = (u16 *)((char *)item + 4);
-        *cnt = *cnt + 1;
-        if (*cnt == 0xFFFF) {
-            __assert("object.h", 0x5d, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
-        }
-    }
+    shadow->objects = HSD_SListAllocAndPrepend(shadow->objects, jobj);
+    ref_INC(jobj);
 }
 
-void HSD_ShadowDeleteObject(void **arg0, void *arg1) {
-    if (arg0 != 0) {
-        if (arg1 != 0) {
-            while (*arg0 != 0) {
-                if (((void **)*arg0)[1] == arg1) {
-                    HSD_JObjUnref(arg1);
-                    *arg0 = (void *)HSD_SListRemove(*arg0);
+void HSD_ShadowDeleteObject(HSD_Shadow *shadow, HSD_JObj *jobj) {
+    HSD_SList **list;
+    if (shadow != NULL) {
+        if (jobj != NULL) {
+            list = &shadow->objects;
+            while (*list != NULL) {
+                if ((*list)->data == jobj) {
+                    HSD_JObjUnref(jobj);
+                    *list = HSD_SListRemove(*list);
                     return;
                 }
-                arg0 = (void **)*arg0;
+                list = &(*list)->next;
             }
         } else {
-            while (*arg0 != 0) {
-                HSD_JObjUnref(((void **)*arg0)[1]);
-                *arg0 = (void *)HSD_SListRemove(*arg0);
+            while (shadow->objects != NULL) {
+                HSD_JObjUnref(shadow->objects->data);
+                shadow->objects = HSD_SListRemove(shadow->objects);
             }
         }
     }
 }
 
-void makeMatrix(u8 *arg0) {
-    f32 mtx[12];
+void makeMatrix(HSD_Shadow *shadow) {
+    Mtx mtx;
+    HSD_CObj *cobj = shadow->camera;
     f32 pad[1];
-    u8 *p = *(u8 **)(arg0 + 4);
     pad[0] = 0;
-    switch (HSD_CObjGetProjectionType(p)) {
-    case 1:
-        p = *(u8 **)(arg0 + 4);
-        C_MTXLightPerspective((f32 (*)[4]) mtx, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10), *(f32 *)(arg0 + 0x14), *(f32 *)(arg0 + 0x18));
+    switch (HSD_CObjGetProjectionType(cobj)) {
+    case PROJ_PERSPECTIVE:
+        cobj = shadow->camera;
+        C_MTXLightPerspective(mtx, cobj->projection_param.perspective.fov, cobj->projection_param.perspective.aspect, shadow->scaleS, shadow->scaleT, shadow->transS, shadow->transT);
         break;
-    case 2:
-        p = *(u8 **)(arg0 + 4);
-        C_MTXLightFrustum((f32 (*)[4]) mtx, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10), *(f32 *)(arg0 + 0x14), *(f32 *)(arg0 + 0x18));
+    case PROJ_FRUSTUM:
+        cobj = shadow->camera;
+        C_MTXLightFrustum(mtx, cobj->projection_param.frustum.top, cobj->projection_param.frustum.bottom, cobj->projection_param.frustum.left, cobj->projection_param.frustum.right, cobj->near, shadow->scaleS, shadow->scaleT, shadow->transS, shadow->transT);
         break;
-    case 3:
-        p = *(u8 **)(arg0 + 4);
-        C_MTXLightOrtho((void *)mtx, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10), *(f32 *)(arg0 + 0x14), *(f32 *)(arg0 + 0x18));
+    case PROJ_ORTHO:
+        cobj = shadow->camera;
+        C_MTXLightOrtho(mtx, cobj->projection_param.ortho.top, cobj->projection_param.ortho.bottom, cobj->projection_param.ortho.left, cobj->projection_param.ortho.right, shadow->scaleS, shadow->scaleT, shadow->transS, shadow->transT);
         break;
     default:
-        __assert("shadow.c", 0x2BA, "0");
+        HSD_ASSERT("shadow.c", 0x2BA, 0);
         break;
     }
-    PSMTXConcat((f32 (*)[4]) mtx, (f32 (*)[4]) (*(u8 **)(arg0 + 4) + 0x54), (f32 (*)[4]) (*(u8 **)(arg0 + 8) + 0x74));
+    PSMTXConcat(mtx, shadow->camera->view_mtx, shadow->texture->mtx);
 }
 
-void HSD_ViewingRectInit(S801587CC *arg0, S801587CC *arg1, s32 arg2, void *arg3, s32 arg4) {
-    V3 sp1C;
+void HSD_ViewingRectInit(HSD_ViewingRect *rect, Vec *position, Vec *interest, Vec *up, s32 perspective) {
+    Vec dir;
 
-    if (arg0 == NULL) {
-        __assert("shadow.c", 0x31B, "rect");
-    }
-    *(V3 *)arg0 = *(V3 *)arg1;
-    PSVECSubtract((Vec *) arg2, (Vec *) arg1, (Vec *) &arg0->v24);
-    PSVECNormalize((Vec *) &arg0->v24, (Vec *) &arg0->v30);
-    PSVECNormalize(arg3, (Vec *) &sp1C);
-    PSVECCrossProduct((Vec *) &arg0->v30, (Vec *) &sp1C, (Vec *) &arg0->v18);
-    PSVECCrossProduct((Vec *) &arg0->v18, (Vec *) &arg0->v30, (Vec *) &arg0->v0C);
-    arg0->f3C = PSVECMag((Vec *) &arg0->v24);
-    arg0->f40 = arg0->f4C = -3.4028235e38f;
-    arg0->f44 = arg0->f48 = 3.4028235e38f;
-    arg0->f50 = arg4;
+    HSD_ASSERT("shadow.c", 0x31B, rect);
+    rect->position = *position;
+    PSVECSubtract(interest, position, &rect->look_vec);
+    PSVECNormalize(&rect->look_vec, &rect->look);
+    PSVECNormalize(up, &dir);
+    PSVECCrossProduct(&rect->look, &dir, &rect->right);
+    PSVECCrossProduct(&rect->right, &rect->look, &rect->up);
+    rect->distance = PSVECMag(&rect->look_vec);
+    rect->top = rect->right_max = -3.4028235e38f;
+    rect->bottom = rect->left = 3.4028235e38f;
+    rect->perspective = perspective;
 }

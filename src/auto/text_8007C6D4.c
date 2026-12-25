@@ -556,7 +556,6 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
 
 u32 *scrOpFightCam(void *a0, char *a1, u32 *p) {
     extern s32 fightCamInit();
-    extern s32 camGetCObj();
     s32 *a;
     s32 *b;
     f32 v1[4];
@@ -591,7 +590,7 @@ u32 *scrOpFightCam(void *a0, char *a1, u32 *p) {
         break;
     case 5:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fightCamApplyAll((char *) *a, (char *) *b);
+        fightCamApplyAll((char *) *a, (HSD_CObj *) *b);
         break;
     case 6:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -741,7 +740,7 @@ u32 *scrOpFightCam(void *a0, char *a1, u32 *p) {
     }
     case 19:
         p = scrGetOperand(a0, a1, &a, p);
-        r = camGetCObj(*a);
+        r = (s32) camGetCObj(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;

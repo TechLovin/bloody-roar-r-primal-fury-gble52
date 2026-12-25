@@ -17,6 +17,7 @@
 #include "sysdolphin/baselib/gobjproc.h"
 #include "sysdolphin/baselib/gobjuserdata.h"
 #include "sysdolphin/baselib/state.h"
+#include "sysdolphin/baselib/video.h"
 #include "dolphin/dtk.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
@@ -35,7 +36,6 @@ extern u16 fontGlyphTable[];
 extern u32 texTevChanged;
 extern u8 *romFontData;
 extern u8 *romFontTexels;
-extern u8 HSD_VIData[];
 
 typedef struct { u32 count; void *ent[1]; } SprGroup;
 typedef struct { u8 pad0[0xC]; s32 w; s32 h; } SprFrame;
@@ -1456,7 +1456,7 @@ void spriteCurClear(void) {
     spriteCur = 0;
 }
 
-void spriteDraw(void *arg0, u32 arg1) {
+void spriteDraw(void *arg0, HSD_CObj *cobj) {
     extern IdTable800A lbl_801AEEC0;
     SprObj *obj = (SprObj *)arg0;
     IdTable800A *t = &lbl_801AEEC0;
@@ -1469,7 +1469,7 @@ void spriteDraw(void *arg0, u32 arg1) {
     f32 u0, v0, u1, v1, u2, v2, u3, v3;
     f32 z;
 
-    if (obj == NULL || arg1 == 0 || obj->unk6 != 0) {
+    if (obj == NULL || cobj == NULL || obj->unk6 != 0) {
         return;
     }
     grp = (SprGroup *)IdTable800A_find(t, obj->id);
@@ -1519,9 +1519,9 @@ void spriteDraw(void *arg0, u32 arg1) {
             PSMTXScale(sp24, obj->scale, obj->scale, obj->scale);
             PSMTXConcat(sp54, sp24, sp54);
         }
-        HSD_CObjGetViewingMtx(arg1, sp24);
+        HSD_CObjGetViewingMtx(cobj, sp24);
         if (obj->flags & 0x4000) {
-            z = HSD_CObjGetFar((void *) arg1);
+            z = HSD_CObjGetFar(cobj);
             z -= 128.0f;
             mtxSetTrans(sp54, obj->x, obj->y, -z + obj->z);
         } else {
@@ -2509,11 +2509,11 @@ static inline void spriteSetTexArgs(Ent800A5C *e, u8 a, u8 b, u8 c) {
     }
 }
 
-void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2);
-void textDrawString(S800B0598 *ctx, u8 *str, s32 cobj);
+void textDrawRomString(S800B0598 *ctx, u8 *s, HSD_CObj *cobj);
+void textDrawString(S800B0598 *ctx, u8 *str, HSD_CObj *cobj);
 
 /* run one command of a text object's buffer, returns the next one */
-u8 *textRunCommand(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
+u8 *textRunCommand(SndO68D8 *ctx, u8 *str, u8 base, HSD_CObj *cobj) {
     u8 *p;
 
     if ((ctx->flags & 0x30) && !(textRomFlags & 0x30)) {
@@ -2721,7 +2721,7 @@ u8 *textRunCommand(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         spriteSetSize(spr, readBytesBE(str + 11, 2), readBytesBE(str + 13, 2));
         spriteSetTexArgs(spr, str[15], str[16], str[17]);
         setVtxDescList((s32 *)spriteVtxDesc);
-        spriteDraw(spr, (u32)HSD_CObjGetCurrent());
+        spriteDraw(spr, HSD_CObjGetCurrent());
         setVtxDescList(ctx->unk24);
         textSetFont(ctx->font);
         str += 18;
@@ -2745,7 +2745,7 @@ u8 *textRunCommand(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
     return str;
 }
 
-void textDrawString(S800B0598 *ctx, u8 *str, s32 cobj) {
+void textDrawString(S800B0598 *ctx, u8 *str, HSD_CObj *cobj) {
     extern S800B0598 *textCur;
     f32 m[3][4];
     f32 size[2];
@@ -2908,7 +2908,7 @@ static inline void drawTextObj(SndO68D8 *text) {
         textSetFont(text->font);
         drawSetRenderMode(0x16, -1);
         while (*str != 0) {
-            str = textRunCommand(text, str, 0, (int)HSD_CObjGetCurrent());
+            str = textRunCommand(text, str, 0, HSD_CObjGetCurrent());
         }
     }
 }
@@ -2926,7 +2926,7 @@ void drawSpritesAndText(HSD_GObj *gobj, u32 pass) {
         GXSetCurrentMtx(0);
         for (i = 0; i < 8; i++) {
             for (spr = (SprObj *)lbl_801AEEC0[i + 3]; spr != NULL; spr = *(SprObj **)spr) {
-                spriteDraw(spr, (u32)HSD_CObjGetCurrent());
+                spriteDraw(spr, HSD_CObjGetCurrent());
             }
             if (i == 2) {
                 if (!(obj->flags & 4)) {
@@ -3008,22 +3008,21 @@ void drawCamSetPos(HSD_GObj *gobj, s32 arg1, s16 arg2, s16 arg3) {
 }
 
 void drawCamSetViewport(HSD_GObj *gobj, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
-    extern void HSD_CObjSetScissor(s32, s16 *);
     s16 v[4];
     s32 pad[2];
-    s32 p = (s32) gobj->hsd_obj;
+    HSD_CObj *p = gobj->hsd_obj;
     v[0] = arg1;
     v[1] = arg2;
     v[2] = arg3;
     v[3] = arg4;
-    HSD_CObjSetViewport((void *) p, v);
-    HSD_CObjSetScissor(p, v);
+    HSD_CObjSetViewport(p, (HSD_RectS16 *) v);
+    HSD_CObjSetScissor(p, (HSD_RectU16 *) v);
 }
 
 /* size of the embedded frame buffer relative to the screen */
 static inline void getEfbScale(f32 *sx, f32 *sy) {
-    *sx = (f32)*(u16 *)(HSD_VIData + 4) / (f32)*(u16 *)(HSD_VIData + 0xE);
-    *sy = (f32)*(u16 *)(HSD_VIData + 6) / (f32)*(u16 *)(HSD_VIData + 0x10);
+    *sx = (f32)HSD_VIData.current.vi.rmode.fbWidth / (f32)HSD_VIData.current.vi.rmode.viWidth;
+    *sy = (f32)HSD_VIData.current.vi.rmode.efbHeight / (f32)HSD_VIData.current.vi.rmode.viHeight;
 }
 
 /* screen edges to a scaled position and size */
@@ -3043,7 +3042,7 @@ void drawSetViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     f32 sx, sy;
     getEfbScale(&sx, &sy);
     scaleRect(sx, sy, arg0, arg1, arg2, arg3, &x, &y, &w, &h);
-    if (HSD_VIData[0x18] != 0) {
+    if (HSD_VIData.current.vi.rmode.field_rendering != 0) {
         GXSetViewportJitter(x, y, w, h, 0.0f, 1.0f, VIGetNextField());
     } else {
         GXSetViewport(x, y, w, h, 0.0f, 1.0f);
@@ -3063,8 +3062,8 @@ void drawSetScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
         GXSetScissor(drawSavedScissorX, drawSavedScissorY, drawSavedScissorW, drawSavedScissorH);
         return;
     }
-    sx = (f32)*(u16 *)(HSD_VIData + 4) / (f32)*(u16 *)(HSD_VIData + 0xE);
-    sy = (f32)*(u16 *)(HSD_VIData + 6) / (f32)*(u16 *)(HSD_VIData + 0x10);
+    sx = (f32)HSD_VIData.current.vi.rmode.fbWidth / (f32)HSD_VIData.current.vi.rmode.viWidth;
+    sy = (f32)HSD_VIData.current.vi.rmode.efbHeight / (f32)HSD_VIData.current.vi.rmode.viHeight;
     x = (f32)arg0 * sx;
     w = (f32)arg1 * sx;
     y = (f32)arg2 * sy;
@@ -3098,8 +3097,8 @@ HSD_GObj *drawCamCreate(s32 arg0) {
     s32 c[16] = {0, 3, 0x280, 0x1E0, 0x280, 0x1E0, 0, 0, 0, 0, 0x3DCCCCCD, 0x47000000, 0, 0x43F00000, 0, 0x44200000};
     DrawCam *p;
     HSD_GObj *h = GObj_Create(0x4000, 0, 0);
-    s32 r = objListLoadCObj((char *)c, (s32)a, (s32)b);
-    gobjSetObj(h, gobjKindCObj, (void *) r);
+    HSD_CObj *r = objListLoadCObj((HSD_CObjDesc *) c, (HSD_WObjDesc *) a, (HSD_WObjDesc *) b);
+    gobjSetObj(h, gobjKindCObj, r);
     p = (DrawCam *)heapAlloc(mainHeap, sizeof(DrawCam));
     p->flags = 0;
     p->no = arg0;
@@ -3188,45 +3187,45 @@ void spriteListBeginCentered(s16 arg0) {
     }
 }
 
-static inline s32 makeProjectionMtx(u8 *p, void *mtx) {
+static inline s32 makeProjectionMtx(HSD_CObj *cobj, Mtx44Ptr mtx) {
     s32 r;
-    switch (*(u8 *)(p + 0x50)) {
+    switch (cobj->projection_type) {
     case 1:
         r = 0;
-        C_MTXPerspective(mtx, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+        C_MTXPerspective(mtx, cobj->projection_param.perspective.fov, cobj->projection_param.perspective.aspect, cobj->near, cobj->far);
         break;
     case 2:
         r = 0;
-        C_MTXFrustum(mtx, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+        C_MTXFrustum(mtx, cobj->projection_param.frustum.top, cobj->projection_param.frustum.bottom, cobj->projection_param.frustum.left, cobj->projection_param.frustum.right, cobj->near, cobj->far);
         break;
     case 3:
         r = 1;
-        C_MTXOrtho(mtx, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+        C_MTXOrtho(mtx, cobj->projection_param.ortho.top, cobj->projection_param.ortho.bottom, cobj->projection_param.ortho.left, cobj->projection_param.ortho.right, cobj->near, cobj->far);
         break;
     }
     return r;
 }
 
-s32 camSetupScaled(u8 *arg0) {
+s32 camSetupScaled(HSD_CObj *cobj) {
     extern s32 __cvt_fp2unsigned(f32);
-    u8 *g = HSD_VIData;
+    GXRenderModeObj *rmode = &HSD_VIData.current.vi.rmode;
     f32 mtx[4][4];
     f32 sx, sy, top, left, w, right;
 
-    if (arg0 == NULL) {
+    if (cobj == NULL) {
         return 0;
     }
-    sx = (f32) * (u16 *)(g + 4) / (f32) * (u16 *)(g + 0xE);
-    sy = (f32) * (u16 *)(g + 6) / (f32) * (u16 *)(g + 0x10);
+    sx = (f32) rmode->fbWidth / (f32) rmode->viWidth;
+    sy = (f32) rmode->efbHeight / (f32) rmode->viHeight;
     {
         f32 h, bottom;
-        left = *(f32 *)(arg0 + 0xC) * sx;
-        top = *(f32 *)(arg0 + 0x14) * sy;
-        right = *(f32 *)(arg0 + 0x10) * sx;
-        bottom = *(f32 *)(arg0 + 0x18) * sy;
+        left = cobj->viewport.left * sx;
+        top = cobj->viewport.top * sy;
+        right = cobj->viewport.right * sx;
+        bottom = cobj->viewport.bottom * sy;
         w = right - left;
         h = bottom - top;
-        if (g[0x18] != 0) {
+        if (rmode->field_rendering != 0) {
             GXSetViewportJitter(left, top, w, h, 0.0f, 1.0f, VIGetNextField());
         } else {
             GXSetViewport(left, top, w, h, 0.0f, 1.0f);
@@ -3234,33 +3233,32 @@ s32 camSetupScaled(u8 *arg0) {
     }
     {
         f32 h, bottom;
-        left = (f32) * (u16 *)(arg0 + 0x1C) * sx;
-        top = (f32) * (u16 *)(arg0 + 0x20) * sy;
-        right = (f32) * (u16 *)(arg0 + 0x1E) * sx;
-        bottom = (f32) * (u16 *)(arg0 + 0x22) * sy;
+        left = (f32) cobj->scissor.left * sx;
+        top = (f32) cobj->scissor.top * sy;
+        right = (f32) cobj->scissor.right * sx;
+        bottom = (f32) cobj->scissor.bottom * sy;
         w = right - left;
         h = bottom - top;
         GXSetScissor(__cvt_fp2unsigned(left), __cvt_fp2unsigned(top), __cvt_fp2unsigned(w), __cvt_fp2unsigned(h));
     }
-    GXSetProjection(mtx, makeProjectionMtx(arg0, mtx));
-    HSD_CObjSetupViewingMtx(arg0);
+    GXSetProjection(mtx, makeProjectionMtx(cobj, mtx));
+    HSD_CObjSetupViewingMtx(cobj);
     return 1;
 }
 
 void spriteListGXProc(HSD_GObj *gobj, u32 pass) {
     typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
     typedef struct Sub { s32 x0; s32 key; } Sub;
-    typedef struct Obj { char pad[0x28]; s32 v28; Sub *sub; } Obj;
     typedef struct Cmd { s32 id; s32 flags; s32 key; s32 arg; } Cmd;
-    typedef struct Blk { char pad[0x1C4]; Obj *objs[4]; Ent ents[1]; } Blk;
-    extern s32 spriteListCObj;
+    typedef struct Blk { char pad[0x1C4]; HSD_GObj *objs[4]; Ent ents[1]; } Blk;
+    extern HSD_CObj *spriteListCObj;
     Blk *b = (Blk *) &lbl_80196940;
     Ent *e;
-    s32 temp_r26;
-    Obj **var_r29;
+    HSD_CObj *temp_r26;
+    HSD_GObj **var_r29;
     s32 i;
     Cmd *c;
-    Obj *o;
+    HSD_GObj *o;
     Sub *s;
     u8 pad[0x18];
 
@@ -3271,12 +3269,12 @@ void spriteListGXProc(HSD_GObj *gobj, u32 pass) {
         for (; i < 4; i++, var_r29++) {
             o = *var_r29;
             if (o != NULL) {
-                s = o->sub;
+                s = o->user_data;
                 if (c->id == -1 || s->key == c->id) {
                 fogOff();
                 spriteListCObj = HSD_CObjGetCurrent();
-                temp_r26 = (*var_r29)->v28;
-                camSetupScaled((u8 *) temp_r26);
+                temp_r26 = (*var_r29)->hsd_obj;
+                camSetupScaled(temp_r26);
                 if (b->ents != NULL) {
                     GXSetCullMode(0);
                     GXClearVtxDesc();
@@ -3304,7 +3302,7 @@ void spriteListGXProc(HSD_GObj *gobj, u32 pass) {
                     texTevChanged &= ~0x40;
                 }
                 fogOn();
-                camSetupScaled((u8 *) spriteListCObj);
+                camSetupScaled(spriteListCObj);
                 }
             }
         }
@@ -4201,11 +4199,10 @@ void primGXProc(HSD_GObj *gobj, u32 pass) {
         setVtxDescList((s32 *)(base + 0x294));
         GXSetCurrentMtx(0);
         if (effUsesSecondList()) {
-            p = HSD_CObjGetViewingMtxPtr(*(s32 *)(base + 0x1c0));
+            p = HSD_CObjGetViewingMtxPtr(*(HSD_CObj **)(base + 0x1c0));
             node = list->head1;
         } else {
-            HSD_CObjGetCurrent();
-            p = HSD_CObjGetViewingMtxPtr();
+            p = HSD_CObjGetViewingMtxPtr(HSD_CObjGetCurrent());
             node = list->head0;
         }
         prev = 0;
@@ -4301,13 +4298,13 @@ void primInit(u32 arg0) {
 }
 
 void primRender(HSD_GObj *gobj) {
-    typedef struct { char pad[0x1B4]; HSD_GObj *a; s32 b; s32 c; u32 d; } BlkEC;
+    typedef struct { char pad[0x1B4]; HSD_GObj *a; s32 b; s32 c; HSD_CObj *d; } BlkEC;
     extern s32 *primCur;
     BlkEC *p = (BlkEC *) &lbl_80196940;
-    u32 *pd;
+    HSD_CObj **pd;
     s32 i;
     unsigned long long m;
-    u32 t;
+    HSD_CObj *t;
     if (p->a != 0) {
         pd = &p->d;
         m = gobj->gxlink_prios;
@@ -4317,9 +4314,9 @@ void primRender(HSD_GObj *gobj) {
                 if (f != 0) {
                     if (i == p->c && *pd != 0) {
                         t = HSD_CObjGetCurrent();
-                        camSetupScaled((u8 *) *pd);
+                        camSetupScaled(*pd);
                         primGXProc(p->a, 2);
-                        camSetupScaled((u8 *) t);
+                        camSetupScaled(t);
                     }
                 } else if (i == p->b) {
                     primGXProc(p->a, 2);
@@ -4698,7 +4695,7 @@ static inline f32 textGetWidthRatio(S800B0598 *ctx) {
     return (f32)ctx->width / (f32)*(u16 *)(romFontData + 0xC);
 }
 
-void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2) {
+void textDrawRomString(S800B0598 *ctx, u8 *s, HSD_CObj *cobj) {
     extern s32 romFontSlot;
     extern S8Vec2 lbl_801FECEC[4];
     u8 first;
@@ -4718,7 +4715,7 @@ void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2) {
 
     if (romFontData != NULL) {
         GXSetCurrentMtx(0);
-        HSD_CObjGetViewingMtx(arg2, m);
+        HSD_CObjGetViewingMtx(cobj, m);
         first = 1;
         ratio = textGetWidthRatio(ctx);
         while ((ch = *s) != 0) {

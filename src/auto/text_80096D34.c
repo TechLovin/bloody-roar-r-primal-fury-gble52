@@ -37,6 +37,7 @@
 #include "sysdolphin/baselib/pobj.h"
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/tev.h"
+#include "sysdolphin/baselib/video.h"
 #include "sysdolphin/baselib/wobj.h"
 #include "dolphin/card.h"
 #include "dolphin/dtk.h"
@@ -64,7 +65,6 @@ extern f32 testCamWindowY;
 extern s16 testCamCount;
 extern s16 testCamSel;
 extern s32 testFrameCount;
-extern u8 HSD_VIData[];
 extern u8 lbl_801ADDE8[];
 
 extern f32 lbl_80200FB8;
@@ -82,7 +82,7 @@ typedef struct { Fn97778A a; Fn97778A b; Fn97778C c; } Fn97778Tbl;
 static inline s16 Camera_GetFlagID(u32 flags) {
     return (flags & 0xFFFF00) >> 8;
 }
-typedef struct { s16 mode; s16 pad2; s16 no; u16 flags; f32 pitch; f32 yaw; f32 dist; u8 pad14[0xC]; s32 cobj; } Fn96F38A;
+typedef struct { s16 mode; s16 pad2; s16 no; u16 flags; f32 pitch; f32 yaw; f32 dist; u8 pad14[0xC]; HSD_CObj *cobj; } Fn96F38A;
 typedef struct { s16 a; u8 b; u8 c; s16 d; s16 e; } P97E40;
 typedef struct Node98 { u32 pad0; struct Node98 *next; } Node98;
 typedef struct Out98 { u16 a, b, c, d; f32 f; u32 u0, u1; u32 count; Node98 **arr; } Out98;
@@ -224,16 +224,10 @@ void testCamSelect(HSD_GObj *unused0) {
 }
 
 void testCamApply(HSD_GObj *gobj) {
-    M2C_UNK HSD_WObjSetPositionX(s32, f32);
-    M2C_UNK HSD_WObjSetPositionY(s32, f32);
-    M2C_UNK HSD_WObjSetPositionZ(s32, f32);
-    f32 HSD_WObjGetPositionX(s32);
-    f32 HSD_WObjGetPositionY(s32);
-    f32 HSD_WObjGetPositionZ(s32);
     extern f32 lbl_80200FB0;
     void *temp_r31;
-    s32 temp_r30;
-    s32 temp_r29;
+    HSD_CObj *temp_r30;
+    HSD_WObj *temp_r29;
     s32 var_r31;
     f32 v[3];
     M2C_UNK sp34[12];
@@ -243,8 +237,8 @@ void testCamApply(HSD_GObj *gobj) {
     f32 pad[7];
 
     temp_r31 = gobj->user_data;
-    temp_r30 = (s32) gobj->hsd_obj;
-    temp_r29 = HSD_CObjGetInterestWObj(M2C_FIELD(temp_r31, s32 *, 0x20));
+    temp_r30 = gobj->hsd_obj;
+    temp_r29 = HSD_CObjGetInterestWObj(M2C_FIELD(temp_r31, HSD_CObj **, 0x20));
     v[1] = lbl_80200FA8;
     v[0] = lbl_80200FA8;
     v[2] = M2C_FIELD(temp_r31, f32 *, 0x10);
@@ -277,7 +271,7 @@ void testCamApply(HSD_GObj *gobj) {
         v[1] += HSD_WObjGetPositionY(temp_r29);
         v[2] += HSD_WObjGetPositionZ(temp_r29);
     }
-    HSD_CObjSetEyePosition((void *) temp_r30, (s32) v);
+    HSD_CObjSetEyePosition(temp_r30, (Vec *) v);
 }
 
 /* Removes the +-0.1 dead zone of an analog axis and rescales the rest to -1..1. */
@@ -289,15 +283,9 @@ static inline f32 Pad_ApplyDeadZone(f32 v) {
 }
 
 void testCamInput(HSD_GObj *gobj, s32 arg1) {
-    extern void HSD_WObjGetPositionX();
-    extern void HSD_WObjGetPositionY();
-    extern void HSD_WObjGetPositionZ();
-    extern void HSD_WObjSetPositionX(s32);
-    extern void HSD_WObjSetPositionY(s32);
-    extern void HSD_WObjSetPositionZ(s32);
     typedef struct { f32 x, y; } Stick;
     Fn96F38A *a = gobj->user_data;
-    s32 b = (s32) gobj->hsd_obj;
+    HSD_CObj *b = gobj->hsd_obj;
     Stick stick;
     Stick trigger;
     f32 v[3];
@@ -309,9 +297,9 @@ void testCamInput(HSD_GObj *gobj, s32 arg1) {
         a->flags |= 1;
     }
     if (a->flags & 2) {
-        HSD_CObjGetInterestWObj(a->cobj); HSD_WObjGetPositionX(); HSD_WObjSetPositionX(*(s32 *)(b + 0x28));
-        HSD_CObjGetInterestWObj(a->cobj); HSD_WObjGetPositionY(); HSD_WObjSetPositionY(*(s32 *)(b + 0x28));
-        HSD_CObjGetInterestWObj(a->cobj); HSD_WObjGetPositionZ(); HSD_WObjSetPositionZ(*(s32 *)(b + 0x28));
+        HSD_WObjSetPositionX(b->interest, HSD_WObjGetPositionX(HSD_CObjGetInterestWObj(a->cobj)));
+        HSD_WObjSetPositionY(b->interest, HSD_WObjGetPositionY(HSD_CObjGetInterestWObj(a->cobj)));
+        HSD_WObjSetPositionZ(b->interest, HSD_WObjGetPositionZ(HSD_CObjGetInterestWObj(a->cobj)));
     }
     if (padAll.held & 0x10) {
         a->mode = 1;
@@ -348,9 +336,9 @@ void testCamInput(HSD_GObj *gobj, s32 arg1) {
         PSMTXMultVecSR((f32 (*)[4]) tmp, (Vec *) v, (Vec *) v);
         PSMTXRotRad((f32 (*)[4]) tmp, 0x79, a->yaw);
         PSMTXMultVecSR((f32 (*)[4]) tmp, (Vec *) v, (Vec *) v);
-        wobjAddPositionX(*(HSD_WObj **)(b + 0x28), v[0]);
-        wobjAddPositionY(*(HSD_WObj **)(b + 0x28), v[1]);
-        wobjAddPositionZ(*(HSD_WObj **)(b + 0x28), v[2]);
+        wobjAddPositionX(b->interest, v[0]);
+        wobjAddPositionY(b->interest, v[1]);
+        wobjAddPositionZ(b->interest, v[2]);
         break;
     }
 }
@@ -375,7 +363,7 @@ void testCamProcBounce(HSD_GObj *gobj) {
     extern s16 testViewY;
     extern s16 testViewXBack;
     extern s16 testViewYBack;
-    s32 h = (s32) gobj->hsd_obj;
+    HSD_CObj *h = gobj->hsd_obj;
     s16 viewport[4] = { 0, 320, 0, 240 };
     u16 scissor[4] = { 0, 320, 0, 240 };
     s16 x, y;
@@ -416,8 +404,8 @@ void testCamProcBounce(HSD_GObj *gobj) {
     scissor[1] += x >> 4;
     scissor[2] += y >> 4;
     scissor[3] += y >> 4;
-    HSD_CObjSetViewport((void *) h, viewport);
-    HSD_CObjSetScissor((void *) h, (Q2_80144F40 *) scissor);
+    HSD_CObjSetViewport(h, (HSD_RectS16 *) viewport);
+    HSD_CObjSetScissor(h, (HSD_RectU16 *) scissor);
     testCamInput(gobj, 0);
     testCamApply(gobj);
 }
@@ -457,7 +445,7 @@ static inline void Pad_MoveScreenOffset(s32 port) {
 }
 
 void testCamProcWindow(HSD_GObj *gobj) {
-    s32 h = (s32) gobj->hsd_obj;
+    HSD_CObj *h = gobj->hsd_obj;
     s16 viewport[4] = { 0, 320, 0, 240 };
     u16 scissor[4] = { 0, 320, 0, 240 };
 
@@ -470,8 +458,8 @@ void testCamProcWindow(HSD_GObj *gobj) {
     scissor[1] += (s32)testCamWindowX;
     scissor[2] += (s32)testCamWindowY;
     scissor[3] += (s32)testCamWindowY;
-    HSD_CObjSetViewport((void *) h, viewport);
-    HSD_CObjSetScissor((void *) h, (Q2_80144F40 *) scissor);
+    HSD_CObjSetViewport(h, (HSD_RectS16 *) viewport);
+    HSD_CObjSetScissor(h, (HSD_RectU16 *) scissor);
     testCamInput(gobj, 0);
     testCamApply(gobj);
 }
@@ -499,14 +487,14 @@ void *testCamCreate(u64 arg0, u32 arg2) {
     Fn97778C c = lbl_80179DA8.c;
     HSD_GObj *h;
     u8 *e;
-    s32 r30;
+    HSD_CObj *r30;
     h = GObj_Create(0, 0, 0x80);
-    r30 = objListLoadCObj((char *)&c, (s32)&a, (s32)&b);
-    gobjSetObj(h, gobjKindCObj, (void *) r30);
+    r30 = objListLoadCObj((HSD_CObjDesc *) &c, (HSD_WObjDesc *) &a, (HSD_WObjDesc *) &b);
+    gobjSetObj(h, gobjKindCObj, r30);
     if (lbl_801FF6A4 != 0) {
         e = testCamCallback(5, h, lbl_801FF6A4);
     } else {
-        e = testCamCallback(5, h, r30);
+        e = testCamCallback(5, h, (s32) r30);
     }
     if (arg2 & 0x80000000) {
         *(s16 *)(e + 4) = Camera_GetFlagID(arg2);
@@ -529,37 +517,37 @@ void *testCamCreate(u64 arg0, u32 arg2) {
     case 0x10: {
         s16 scissor[4] = { 0, 320, 0, 240 };
         s16 viewport[4] = { 0, 320, 0, 240 };
-        HSD_CObjSetScissor((void *) r30, (Q2_80144F40 *) scissor);
-        HSD_CObjSetViewport((void *) r30, viewport);
+        HSD_CObjSetScissor(r30, (HSD_RectU16 *) scissor);
+        HSD_CObjSetViewport(r30, (HSD_RectS16 *) viewport);
         HSD_GObj_SetupProc(h, testCamProcLeft, 0);
         break;
     }
     case 0x11: {
         s16 viewport[4] = { 320, 640, 0, 240 };
         s16 scissor[4] = { 320, 640, 0, 240 };
-        HSD_CObjSetScissor((void *) r30, (Q2_80144F40 *) scissor);
-        HSD_CObjSetViewport((void *) r30, viewport);
+        HSD_CObjSetScissor(r30, (HSD_RectU16 *) scissor);
+        HSD_CObjSetViewport(r30, (HSD_RectS16 *) viewport);
         HSD_GObj_SetupProc(h, testCamProcRight, 0);
         break;
     }
     case 0x12: {
         s16 viewport[4] = { 0, 320, 240, 480 };
         s16 scissor[4] = { 0, 320, 240, 480 };
-        HSD_CObjSetScissor((void *) r30, (Q2_80144F40 *) scissor);
-        HSD_CObjSetViewport((void *) r30, viewport);
+        HSD_CObjSetScissor(r30, (HSD_RectU16 *) scissor);
+        HSD_CObjSetViewport(r30, (HSD_RectS16 *) viewport);
         HSD_GObj_SetupProc(h, testCamProcOther, 0);
         break;
     }
     case 0x13: {
         s16 viewport[4] = { 320, 640, 240, 480 };
         s16 scissor[4] = { 320, 640, 240, 480 };
-        HSD_CObjSetScissor((void *) r30, (Q2_80144F40 *) scissor);
-        HSD_CObjSetViewport((void *) r30, viewport);
+        HSD_CObjSetScissor(r30, (HSD_RectU16 *) scissor);
+        HSD_CObjSetViewport(r30, (HSD_RectS16 *) viewport);
         HSD_GObj_SetupProc(h, testCamProcLeft, 0);
         break;
     }
     case 0x80:
-        lbl_801FF6A4 = r30;
+        lbl_801FF6A4 = (u32) r30;
     case 0x81:
         HSD_GObj_SetupProc(h, testCamProcPause, 0);
         break;
@@ -570,7 +558,7 @@ void *testCamCreate(u64 arg0, u32 arg2) {
         HSD_GObj_SetupProc(h, testCamProcWindow, 0);
         break;
     case 0:
-        lbl_801FF6A4 = r30;
+        lbl_801FF6A4 = (u32) r30;
     default:
         HSD_GObj_SetupProc(h, testCamProcLeft, 0);
         break;
@@ -1166,10 +1154,10 @@ s32 testTextTask(s32 *arg0, u32 arg1) {
         primFlagsAnd(-2);
         if (padAll.held & 0x10) {
             if (padAll.pressed & 4) {
-                HSD_VIData[0x50] = 0;
+                HSD_VIData.current.vi.update_clr = 0;
             }
             if (padAll.pressed & 8) {
-                HSD_VIData[0x50] = 1;
+                HSD_VIData.current.vi.update_clr = 1;
             }
         }
         break;
@@ -3126,7 +3114,7 @@ void testDrawCross(f32 *p, u32 c0, u32 c1, f32 d) {
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(0xB, 1);
     GXSetCurrentMtx(0);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp30);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (MtxPtr) sp30);
     GXLoadPosMtxImm(sp30, 0);
     HSD_StateSetLineWidth(6, 5);
     GXBegin(0xA8, 0, 6);
@@ -3140,11 +3128,11 @@ void testDrawCross(f32 *p, u32 c0, u32 c1, f32 d) {
 
 void testDrawInterest(HSD_GObj *gobj, u32 pass) {
     Vec pos;
-    u32 temp_r3;
-    void *p;
+    HSD_CObj *temp_r3;
+    HSD_WObj *p;
 
     temp_r3 = HSD_CObjGetCurrent();
-    if ((pass == 0U) && (temp_r3 != 0U) && ((p = (void *) HSD_CObjGetInterestWObj()) != 0)) {
+    if ((pass == 0U) && (temp_r3 != NULL) && ((p = HSD_CObjGetInterestWObj(temp_r3)) != NULL)) {
         HSD_WObjGetPosition(p, &pos);
         testDrawCross(&pos.x, -0x80, 0xFF000080, lbl_80201080);
     }
@@ -3476,7 +3464,7 @@ void testNormalInit(void) {
 }
 
 s32 testGame(void) {
-    extern s32 lbl_80201108;
+    extern GXColor lbl_80201108;
     s32 pad[4];
     s32 *state = &sysWork.result;
     switch (*state) {
@@ -3539,7 +3527,7 @@ s32 testGame(void) {
     }
     case -1: {
         s32 i;
-        *(s32 *)(HSD_VIData + 0x48) = lbl_80201108;
+        HSD_VIData.current.vi.clear_clr = lbl_80201108;
         taskSendAll(1);
         taskRunAll();
         frameLoopEnd();
@@ -4634,7 +4622,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
 #pragma pop
 
 s32 testFaceEdit(void) {
-    extern s32 lbl_8020111C;
+    extern GXColor lbl_8020111C;
     s32 pad[4];
     u8 *g = (u8 *)&sysWork;
     s32 *st = (s32 *)(g + 0x4C);
@@ -4697,7 +4685,7 @@ s32 testFaceEdit(void) {
         }
         break;
     case -1:
-        *(s32 *)(HSD_VIData + 0x48) = lbl_8020111C;
+        HSD_VIData.current.vi.clear_clr = lbl_8020111C;
         taskSendAll(1);
         taskRunAll();
         frameLoopEnd();
@@ -4831,7 +4819,7 @@ s32 seqEditTask(s32 *arg0, u32 arg1) {
 }
 
 s32 testSeqEdit(void) {
-    extern s32 lbl_80201120;
+    extern GXColor lbl_80201120;
     s32 pad[4];
     u8 *g = (u8 *)&sysWork;
     s32 *st = (s32 *)(g + 0x4C);
@@ -4894,8 +4882,8 @@ s32 testSeqEdit(void) {
         }
         break;
     case -1:
-        *(s32 *)(HSD_VIData + 0x48) = lbl_80201120;
-        editClear(HSD_VIData);
+        HSD_VIData.current.vi.clear_clr = lbl_80201120;
+        editClear(&HSD_VIData);
         taskSendAll(1);
         taskRunAll();
         frameLoopEnd();

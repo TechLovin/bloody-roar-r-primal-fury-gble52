@@ -140,6 +140,7 @@ address	symbol	old_symbol	evidence
 0x801F99D0	lobjActive	lbl_801F99D0	active lights, for HSD_LObjGetActiveByID and ByIndex
 0x801F99F8	fobjAllocData	lbl_801F99F8	returned by HSD_FObjGetAllocData
 0x801F9A38	zlistAllocData	lbl_801F9A38	pool set up by HSD_ZListInitAllocData
+0x801F9AA0	garbage	lbl_801F9AA0	takes the lines of the antialiased bottom half that are drawn twice; name as in Melee, video.c defines it
 0x801FAEA0	HSD_VIData	lbl_801FAEA0	state of the video library; name as in Melee, video.c defines it
 0x801FB098	HSD_PadLibData	lbl_801FB098	settings and queue of the pad library; name as in Melee
 0x801FB0CC	HSD_PadMasterStatus	lbl_801FB0CC	pad states HSD_PadRenewMasterStatus makes; name as in Melee

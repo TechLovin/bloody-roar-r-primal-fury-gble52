@@ -15,7 +15,7 @@ extern char lbl_801FF2C0;
 
 static inline void FogSetParams(HSD_Fog *fog) {
     extern char lbl_801A6FF4[];
-    void *cobj = (void *) HSD_CObjGetCurrent();
+    void *cobj = HSD_CObjGetCurrent();
 
     if (cobj == NULL) {
         HSD_Panic(&lbl_801FF2C0, 0x4F, lbl_801A6FF4);

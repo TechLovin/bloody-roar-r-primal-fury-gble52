@@ -104,32 +104,32 @@ void fxTexLoad(S9E4C *arg0, s32 arg1, s32 arg2, s32 arg3) {
     GXLoadTexObj((GXTexObj *) sp20, arg3);
 }
 
-void fxProject(char *a, char *b, f32 *c) {
+void fxProject(char *a, HSD_CObj *cobj, f32 *c) {
     extern void GXProject(void *, void *, void *, void *, void *, void *, f32, f32, f32); /* used differently here than in its header */
     char sp94[0x30];
     char sp54[0x40];
     char sp34[0x20];
     char sp14[0x20];
-    HSD_CObjGetViewingMtx(b, sp94);
-    fxPackProjection((f32 *)sp34, (f32 *)sp54, fxMakeProjection(b, (s32)sp54));
-    fxPackViewport(sp14, b);
+    HSD_CObjGetViewingMtx(cobj, (MtxPtr) sp94);
+    fxPackProjection((f32 *)sp34, (f32 *)sp54, fxMakeProjection(cobj, (Mtx44Ptr) sp54));
+    fxPackViewport((f32 *) sp14, cobj);
     GXProject(sp94, sp34, sp14, a, a + 4, a + 8, c[0], c[1], c[2]);
 }
 
-s32 fxMakeProjection(char *p, s32 arg1) {
+s32 fxMakeProjection(HSD_CObj *cobj, Mtx44Ptr mtx) {
     s32 r;
-    switch (*(u8 *)(p + 0x50)) {
+    switch (cobj->projection_type) {
     case 1:
         r = 0;
-        C_MTXPerspective((f32 (*)[4]) arg1, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+        C_MTXPerspective(mtx, cobj->projection_param.perspective.fov, cobj->projection_param.perspective.aspect, cobj->near, cobj->far);
         break;
     case 2:
         r = 0;
-        C_MTXFrustum((f32 (*)[4]) arg1, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+        C_MTXFrustum(mtx, cobj->projection_param.frustum.top, cobj->projection_param.frustum.bottom, cobj->projection_param.frustum.left, cobj->projection_param.frustum.right, cobj->near, cobj->far);
         break;
     case 3:
         r = 1;
-        C_MTXOrtho((f32 (*)[4]) arg1, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+        C_MTXOrtho(mtx, cobj->projection_param.ortho.top, cobj->projection_param.ortho.bottom, cobj->projection_param.ortho.left, cobj->projection_param.ortho.right, cobj->near, cobj->far);
         break;
     }
     return r;
@@ -158,16 +158,16 @@ void fxPackProjection(f32 *d, f32 *s, s32 n) {
     }
 }
 
-void fxPackViewport(void *arg0, void *arg1) {
-    M2C_FIELD(arg0, f32 *, 0) = (f32) M2C_FIELD(arg1, f32 *, 0xC);
-    M2C_FIELD(arg0, f32 *, 4) = (f32) M2C_FIELD(arg1, f32 *, 0x14);
-    M2C_FIELD(arg0, f32 *, 8) = (f32) M2C_FIELD(arg1, f32 *, 0x10);
-    M2C_FIELD(arg0, f32 *, 0xC) = (f32) M2C_FIELD(arg1, f32 *, 0x18);
-    M2C_FIELD(arg0, f32 *, 0x10) = 0.0f;
-    M2C_FIELD(arg0, f32 *, 0x14) = 1.0f;
+void fxPackViewport(f32 *vp, HSD_CObj *cobj) {
+    vp[0] = cobj->viewport.left;
+    vp[1] = cobj->viewport.top;
+    vp[2] = cobj->viewport.right;
+    vp[3] = cobj->viewport.bottom;
+    vp[4] = 0.0f;
+    vp[5] = 1.0f;
 }
 
-s32 fxTestDepth(char *p, f32 *c, u32 arg2) {
+s32 fxTestDepth(HSD_CObj *cobj, f32 *c, u32 arg2) {
     extern void GXPeekZ(u32, u32, u32 *); /* used differently here than in its header */
     extern void GXProject(void *, void *, void *, void *, void *, void *, f32, f32, f32); /* used differently here than in its header */
     char spB8[0x20];
@@ -179,33 +179,33 @@ s32 fxTestDepth(char *p, f32 *c, u32 arg2) {
     s32 n;
     f32 t;
     s32 a, b, m;
-    HSD_CObjGetViewingMtx((s32)p, sp68);
-    switch (*(u8 *)(p + 0x50)) {
+    HSD_CObjGetViewingMtx(cobj, (MtxPtr) sp68);
+    switch (cobj->projection_type) {
     case 1:
         n = 0;
-        C_MTXPerspective((f32 (*)[4]) ((s32)sp28), *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+        C_MTXPerspective((Mtx44Ptr) sp28, cobj->projection_param.perspective.fov, cobj->projection_param.perspective.aspect, cobj->near, cobj->far);
         break;
     case 2:
         n = 0;
-        C_MTXFrustum((f32 (*)[4]) ((s32)sp28), *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+        C_MTXFrustum((Mtx44Ptr) sp28, cobj->projection_param.frustum.top, cobj->projection_param.frustum.bottom, cobj->projection_param.frustum.left, cobj->projection_param.frustum.right, cobj->near, cobj->far);
         break;
     case 3:
         n = 1;
-        C_MTXOrtho((f32 (*)[4]) ((s32)sp28), *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+        C_MTXOrtho((Mtx44Ptr) sp28, cobj->projection_param.ortho.top, cobj->projection_param.ortho.bottom, cobj->projection_param.ortho.left, cobj->projection_param.ortho.right, cobj->near, cobj->far);
         break;
     }
     fxPackProjection((f32 *)spB8, (f32 *)sp28, n);
-    sp98[0] = *(f32 *)(p + 0xC);
-    sp98[1] = *(f32 *)(p + 0x14);
-    sp98[2] = *(f32 *)(p + 0x10);
-    sp98[3] = *(f32 *)(p + 0x18);
+    sp98[0] = cobj->viewport.left;
+    sp98[1] = cobj->viewport.top;
+    sp98[2] = cobj->viewport.right;
+    sp98[3] = cobj->viewport.bottom;
     sp98[4] = 0.0f;
     sp98[5] = 1.0f;
     GXProject(sp68, spB8, sp98, &o[0], &o[1], &o[2], c[0], c[1], c[2]);
-    if (o[0] < *(f32 *)(p + 0xC) || o[0] > *(f32 *)(p + 0x10)) {
+    if (o[0] < cobj->viewport.left || o[0] > cobj->viewport.right) {
         return 1;
     }
-    if (o[1] < *(f32 *)(p + 0x14) || o[1] > *(f32 *)(p + 0x18)) {
+    if (o[1] < cobj->viewport.top || o[1] > cobj->viewport.bottom) {
         return 1;
     }
     GXPeekZ((s32)o[0], (s32)o[1], &sp18[1]);

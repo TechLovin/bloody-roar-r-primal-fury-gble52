@@ -4,6 +4,7 @@
 #include "game/gl_tex.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/shadow.h"
 #include "sysdolphin/baselib/state.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
@@ -191,7 +192,7 @@ void modelRemoveShadows(u8 *arg0) {
     if (arg0 != NULL) {
         for (i = 0; i < 2; i++) {
             if (*(u32 *)(arg0 + 0x110 + i * 4) != 0) {
-                HSD_ShadowRemove(*(u32 *)(arg0 + 0x110 + i * 4));
+                HSD_ShadowRemove(*(HSD_Shadow **)(arg0 + 0x110 + i * 4));
             }
         }
     }

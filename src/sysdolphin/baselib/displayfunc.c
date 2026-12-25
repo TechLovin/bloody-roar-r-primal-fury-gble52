@@ -324,7 +324,7 @@ void HSD_JObjDispDObj(HSD_JObj *jobj, MtxPtr vmtx, u32 flags, u32 rendermode) {
     if (!(jobj->flags & 0x10) && (trsp = jobj->flags & (flags << 18))) {
         HSD_JObjSetupMatrix(jobj);
         if (vmtx == NULL) {
-            vmtx = (MtxPtr) ((char *) HSD_CObjGetCurrent() + 0x54);
+            vmtx = HSD_CObjGetCurrent()->view_mtx;
         }
         HSD_JOBJ_METHOD(jobj)->make_pmtx(jobj, vmtx, pmtx);
         if (trsp & 0x40000) {
@@ -420,7 +420,7 @@ void _HSD_ZListSort(void) {
 
 void _HSD_ZListDisp(void) {
     s32 pad[2];
-    MtxPtr vmtx = (MtxPtr) ((char *) HSD_CObjGetCurrent() + 0x54);
+    MtxPtr vmtx = HSD_CObjGetCurrent()->view_mtx;
     HSD_ZList *te;
     HSD_ZList *xlu;
     for (te = zlistTexEdgeTop; te != NULL; te = te->next_texedge) {

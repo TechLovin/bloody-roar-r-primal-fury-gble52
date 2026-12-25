@@ -29,7 +29,6 @@ extern s32 hsdInvalidateFlags;
 extern s32 hsdRenderPass;
 extern s32 lbl_801F9A68[];
 extern s32 lbl_801F9A74[];
-extern u8 HSD_VIData[];
 
 extern s32 *tbl;
 typedef struct Ent { u8 st; u8 b; u8 p[2]; void *ptr; } Ent;
@@ -49,7 +48,6 @@ extern void *__va_arg(va_list, int);
 
 #define va_end(ap) ((void)0)
 
-typedef struct { u8 p0[8]; u16 xfbHeight; u8 pA[6]; u16 viHeight; u8 p12[6]; u8 field_rendering; u8 aa; } St801FAEA0;
 typedef struct HSD_MemReport {
     u32 total;
     u32 system;
@@ -60,32 +58,23 @@ typedef struct HSD_MemReport {
 static u32 FrameBuffer[3];     /* lbl_801F9A68 */
 static HSD_MemReport MemReport; /* lbl_801F9A74 */
 void HSD_InitComponent(void) {
-    struct Base { s32 w[15]; };
-    struct Cfg {
-        struct Base base;
-        s32 a;
-        u8 b;
-        s32 c;
-        struct Color { u8 r, g, b, a; } d;
-        s32 e;
-        u8 f, g, h;
-    } cfg;
+    HSD_VIStatus vi;
     s32 pad;
-    static const struct Color black = { 0, 0, 0, 0 };
-    extern struct Base *lbl_801FF1A4;
+    static const GXColor black = { 0, 0, 0, 0 };
+    extern GXRenderModeObj *lbl_801FF1A4;
     s32 *p = lbl_801F9A68;
 
     HSD_OSInit();
-    cfg.base = *lbl_801FF1A4;
-    cfg.a = 1;
-    cfg.b = 1;
-    cfg.c = 0;
-    cfg.d = black;
-    cfg.e = 0xFFFFFF;
-    cfg.f = 1;
-    cfg.g = 1;
-    cfg.h = 1;
-    HSD_VIInit((HSD_VIStatus *) &cfg, (void *) p[0], (void *) p[1], (void *) p[2]);
+    vi.rmode = *lbl_801FF1A4;
+    vi.black = 1;
+    vi.vf = 1;
+    vi.gamma = 0;
+    vi.clear_clr = black;
+    vi.clear_z = 0xFFFFFF;
+    vi.update_clr = 1;
+    vi.update_alpha = 1;
+    vi.update_z = 1;
+    HSD_VIInit(&vi, (void *) p[0], (void *) p[1], (void *) p[2]);
     HSD_GXInit();
     HSD_DVDInit();
     HSD_IDSetup();
@@ -216,14 +205,14 @@ s32 HSD_GetCurrentRenderPass(void) {
 extern s32 hsdPixelFormat;
 extern s32 hsdZFormat;
 void HSD_StartRender(s32 arg0) {
-    St801FAEA0 *s = (St801FAEA0 *)HSD_VIData;
+    GXRenderModeObj *rmode = &HSD_VIData.current.vi.rmode;
     hsdRenderPass = arg0;
-    if (s->aa != 0) {
+    if (rmode->aa != 0) {
         GXSetPixelFmt(2, hsdZFormat);
     } else {
         GXSetPixelFmt(hsdPixelFormat, 0);
     }
-    GXSetFieldMode(s->field_rendering, s->xfbHeight < s->viHeight);
+    GXSetFieldMode(rmode->field_rendering, rmode->xfbHeight < rmode->viHeight);
     if (hsdInvalidateFlags != 0) {
         if (hsdInvalidateFlags & 1) {
             GXInvalidateVtxCache();

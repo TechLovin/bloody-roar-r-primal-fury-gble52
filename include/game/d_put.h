@@ -2,6 +2,7 @@
 #define GAME_D_PUT_H
 
 #include "common.h"
+#include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
 
 typedef struct EffSprite { void *next; u16 flags; u8 active; u8 hi; f32 pos[3]; f32 size[2]; s32 color; f32 *uv; u16 h24; u16 tex; s32 w28; f32 scale; } EffSprite;
@@ -52,7 +53,7 @@ void spriteCurSetRotZ(f32 farg0);
 void spriteCurSetRot(s32 arg0, f32 farg0);
 void spriteCurSetUV(f32 *arg0);
 void spriteCurClear(void);
-void spriteDraw(void *arg0, u32 arg1);
+void spriteDraw(void *arg0, HSD_CObj *cobj);
 void textInit(void);
 void textExit(void);
 void textReset(void);
@@ -107,7 +108,7 @@ void spriteListFree(void *data);
 u8 *spriteListAdd(u32 arg0);
 void spriteListBegin(s16 arg0);
 void spriteListBeginCentered(s16 arg0);
-s32 camSetupScaled(u8 *arg0);
+s32 camSetupScaled(HSD_CObj *cobj);
 void spriteListGXProc(HSD_GObj *gobj, u32 pass);
 void spriteListCreate(s32 arg0, s32 arg1, u32 arg2, s32 arg3);
 void spriteListEnd(void);

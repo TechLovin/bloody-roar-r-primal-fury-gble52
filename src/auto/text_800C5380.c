@@ -612,22 +612,6 @@ typedef struct HSD_JObjDesc {
     void *robjdesc;
 } HSD_JObjDesc;
 
-typedef struct HSD_CObjDesc {
-    char *class_name;
-    u16 flags;
-    u16 projection_type;
-    u16 viewport[4];
-    u16 scissor[4];
-    HSD_WObjDesc *eye;
-    HSD_WObjDesc *interest;
-    f32 roll;
-    f32 *up;
-    f32 near;
-    f32 far;
-    f32 fov;
-    f32 aspect;
-} HSD_CObjDesc;
-
 extern HSD_JObjDesc lbl_80199228;
 extern HSD_JObjDesc lbl_80199268;
 extern HSD_JObjDesc lbl_801992A8;
@@ -734,7 +718,7 @@ HSD_JObjDesc lbl_80199748 = {
 
 HSD_WObjDesc lbl_80199788 = {NULL, {0, 0, 0}, NULL};
 HSD_WObjDesc lbl_8019979C = {NULL, {0, 0, 0}, NULL};
-HSD_CObjDesc fxViewCamDesc = {
+HSD_CObjPerspectiveDesc fxViewCamDesc = {
     NULL, 0, 1, {0, 640, 0, 480}, {0, 640, 0, 480}, &lbl_80199788, &lbl_8019979C, 0, NULL,
     0.1f, 32768.0f, 30.0f, 1.33f,
 };
@@ -746,10 +730,10 @@ void fxViewCamCreate(void) {
     f32 v[3];
     HSD_GObj *o;
     char *p;
-    int r;
+    HSD_CObj *r;
     o = GObj_Create(0xC, 0xB, 0);
-    r = (int) (HSD_CObjLoadDesc((void **) ((s32)&fxViewCamDesc)));
-    gobjSetObj(o, gobjKindCObj, (void *) r);
+    r = HSD_CObjLoadDesc((HSD_CObjDesc *) &fxViewCamDesc);
+    gobjSetObj(o, gobjKindCObj, r);
     GObj_SetupGXLinkMax(o, fxViewCamGXProc, 0);
     p = (char *)heapAlloc((Blk **) mainHeap, 0x2C);
     memset(p, 0, 0x2C);
@@ -764,8 +748,8 @@ void fxViewCamCreate(void) {
     v[2] = cos(lbl_80201308 * *(f32 *)(p + 8)) * sin(lbl_80201308 * *(f32 *)(p + 0xC));
     PSVECScale((Vec *) v, (Vec *) v, *(f32 *)(p + 0x10));
     PSVECAdd((Vec *) (p + 0x20), (Vec *) v, (Vec *) (p + 0x14));
-    HSD_CObjSetEyePosition((void *) r, (s32) (p + 0x14));
-    HSD_CObjSetInterest((void *) r, (s32) (p + 0x20));
+    HSD_CObjSetEyePosition(r, (Vec *) (p + 0x14));
+    HSD_CObjSetInterest(r, (Vec *) (p + 0x20));
     GObj_SetupGXLink(GObj_Create(0xC, 0xB, 0), fxViewDrawTarget, 0xC, 0);
     psSetCamera(r);
 }
@@ -791,7 +775,7 @@ void fxViewCamUpdate(HSD_GObj *gobj) {
     f32 v[3];
     f32 pad[5];
     f32 speed;
-    s32 cobj = (s32) gobj->hsd_obj;
+    HSD_CObj *cobj = gobj->hsd_obj;
     DebugCam *cam = HSD_GObjGetUserData(gobj);
     speed = lbl_80201318;
     if (PAD0.held & 0x100) {
@@ -849,18 +833,18 @@ void fxViewCamUpdate(HSD_GObj *gobj) {
         PSVECScale((Vec *) v, (Vec *) v, cam->dist);
         PSVECAdd((Vec *) cam->interest, (Vec *) v, (Vec *) cam->eye);
     }
-    HSD_CObjSetEyePosition((void *) cobj, (s32) cam->eye);
-    HSD_CObjSetInterest((void *) cobj, (s32) cam->interest);
+    HSD_CObjSetEyePosition(cobj, (Vec *) cam->eye);
+    HSD_CObjSetInterest(cobj, (Vec *) cam->interest);
     dbgMoveTo(0x14, 0x24);
 }
 
 void fxViewCamGXProc(HSD_GObj *gobj, u32 unused1) {
-    s32 temp_r31;
+    HSD_CObj *temp_r31;
     s32 pad[2];
 
-    temp_r31 = (s32) gobj->hsd_obj;
+    temp_r31 = gobj->hsd_obj;
     HSD_StateInvalidate(-1);
-    if (HSD_CObjSetCurrent((char *) temp_r31) != 0) {
+    if (HSD_CObjSetCurrent(temp_r31) != 0) {
         gobjRunGXLinks(gobj, 7);
         HSD_CObjEndCurrent();
         parDraw(gobj);
@@ -870,14 +854,14 @@ void fxViewCamGXProc(HSD_GObj *gobj, u32 unused1) {
 extern GXColor lbl_801FEE30;
 extern f32 lbl_80201370;
 
-static inline f32 *cobj_get_interest(s32 cobj) {
-    return *(f32 **)(cobj + 0x28);
+static inline HSD_WObj *cobj_get_interest(HSD_CObj *cobj) {
+    return cobj->interest;
 }
 
 void fxViewDrawTarget(HSD_GObj *unused0, u32 unused1) {
     Mtx m;
-    s32 obj = HSD_CObjGetCurrent();
-    f32 *p;
+    HSD_CObj *obj = HSD_CObjGetCurrent();
+    HSD_WObj *p;
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 1, 1, 2, 2);
@@ -900,26 +884,26 @@ void fxViewDrawTarget(HSD_GObj *unused0, u32 unused1) {
     GXSetLineWidth(0xC, 0);
     GXBegin(0xA8, 0, 6);
     p = cobj_get_interest(obj);
-    GXPosition3f32(p[3] - lbl_80201370, p[4], p[5]);
+    GXPosition3f32(p->pos.x - lbl_80201370, p->pos.y, p->pos.z);
     GXColor4u8(255, 0, 0, 32);
-    GXPosition3f32(p[3] + lbl_80201370, p[4], p[5]);
+    GXPosition3f32(p->pos.x + lbl_80201370, p->pos.y, p->pos.z);
     GXColor4u8(255, 0, 0, 255);
-    GXPosition3f32(p[3], p[4] - lbl_80201370, p[5]);
+    GXPosition3f32(p->pos.x, p->pos.y - lbl_80201370, p->pos.z);
     GXColor4u8(0, 255, 0, 32);
-    GXPosition3f32(p[3], p[4] + lbl_80201370, p[5]);
+    GXPosition3f32(p->pos.x, p->pos.y + lbl_80201370, p->pos.z);
     GXColor4u8(0, 255, 0, 255);
-    GXPosition3f32(p[3], p[4], p[5] - lbl_80201370);
+    GXPosition3f32(p->pos.x, p->pos.y, p->pos.z - lbl_80201370);
     GXColor4u8(0, 0, 255, 32);
-    GXPosition3f32(p[3], p[4], p[5] + lbl_80201370);
+    GXPosition3f32(p->pos.x, p->pos.y, p->pos.z + lbl_80201370);
     GXColor4u8(0, 0, 255, 255);
     GXSetPointSize(0xC, 0);
     GXBegin(0xB8, 0, 3);
     p = cobj_get_interest(obj);
-    GXPosition3f32(p[3] + lbl_80201370, p[4], p[5]);
+    GXPosition3f32(p->pos.x + lbl_80201370, p->pos.y, p->pos.z);
     GXColor4u8(255, 160, 160, 255);
-    GXPosition3f32(p[3], p[4] + lbl_80201370, p[5]);
+    GXPosition3f32(p->pos.x, p->pos.y + lbl_80201370, p->pos.z);
     GXColor4u8(160, 255, 160, 255);
-    GXPosition3f32(p[3], p[4], p[5] + lbl_80201370);
+    GXPosition3f32(p->pos.x, p->pos.y, p->pos.z + lbl_80201370);
     GXColor4u8(160, 160, 255, 255);
     HSD_StateInvalidate(-1);
 }

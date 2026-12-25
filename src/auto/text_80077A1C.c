@@ -637,11 +637,11 @@ u32 *scrOpParticle(void *arg0, u8 *arg1, u32 *arg2) {
         break;
     case 4:
         if (arg2[1] != 0) {
-            o = (void *) heapAlloc((Blk **) mainHeap, 0x8C);
-            memcpy(o, (const void *) HSD_CObjGetCurrent(), 0x8C);
-            memset(o, 0, 8);
-            *(s32 *)((u8 *)o + 0x84) = 0;
-            psSetCamera((int) o);
+            o = (void *) heapAlloc((Blk **) mainHeap, sizeof(HSD_CObj));
+            memcpy(o, HSD_CObjGetCurrent(), sizeof(HSD_CObj));
+            memset(o, 0, sizeof(HSD_Obj));
+            ((HSD_CObj *) o)->aobj = NULL;
+            psSetCamera(o);
         } else {
             psSetCamera(0);
         }

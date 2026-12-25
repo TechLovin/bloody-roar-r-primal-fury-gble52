@@ -1492,40 +1492,40 @@ s32 selectDrawHelp(s32 *arg0) {
 }
 
 void selectCamCreate(void) {
-    f32 v[3];
-    u8 sp18[16];
-    u8 sp10[8];
-    s32 o;
-    f32 *p;
+    Vec v;
+    HSD_RectF32 viewport;
+    HSD_RectU16 scissor;
+    HSD_CObj *o;
+    Vec *p;
     HSD_GObj *q;
     s32 pad[2];
 
     q = GObj_Create(0, 0, 0x80);
-    o = (s32) HSD_CObjAlloc();
-    HSD_CObjSetFlags((void *) o, 0);
-    HSD_CObjSetProjectionType((void *) o, 1);
-    HSD_CObjGetViewportf((void *) o, (Q4_80144F78 *) sp18);
-    HSD_CObjGetScissor((void *) o, (Q2_80144F40 *) sp10);
-    HSD_CObjSetViewportfx4((void *) o, 0.0f, 640.0f, 0.0f, 480.0f);
-    HSD_CObjSetScissorx4((void *) o, 0, 0x280, 0, 0x1E0);
-    p = v;
-    p[0] = 0.0f;
-    p[1] = 10.0f;
-    p[2] = 40.0f;
-    HSD_CObjSetEyePosition((void *) o, (s32) p);
-    p[0] = 0.0f;
-    p[1] = 10.0f;
-    p[2] = 35.0f;
-    HSD_CObjSetInterest((void *) o, (s32) p);
-    HSD_CObjSetRoll((void *) o, 0.0f);
-    HSD_CObjSetNear((void *) o, 0.1f);
-    HSD_CObjSetFar((void *) o, 32768.0f);
-    HSD_CObjSetOrtho((void *) o, 0.0f, 480.0f, 0.0f, 640.0f);
-    HSD_CObjSetPerspective((void *) o, 25.0f, 1.27f);
+    o = HSD_CObjAlloc();
+    HSD_CObjSetFlags(o, 0);
+    HSD_CObjSetProjectionType(o, 1);
+    HSD_CObjGetViewportf(o, &viewport);
+    HSD_CObjGetScissor(o, &scissor);
+    HSD_CObjSetViewportfx4(o, 0.0f, 640.0f, 0.0f, 480.0f);
+    HSD_CObjSetScissorx4(o, 0, 0x280, 0, 0x1E0);
+    p = &v;
+    p->x = 0.0f;
+    p->y = 10.0f;
+    p->z = 40.0f;
+    HSD_CObjSetEyePosition(o, p);
+    p->x = 0.0f;
+    p->y = 10.0f;
+    p->z = 35.0f;
+    HSD_CObjSetInterest(o, p);
+    HSD_CObjSetRoll(o, 0.0f);
+    HSD_CObjSetNear(o, 0.1f);
+    HSD_CObjSetFar(o, 32768.0f);
+    HSD_CObjSetOrtho(o, 0.0f, 480.0f, 0.0f, 640.0f);
+    HSD_CObjSetPerspective(o, 25.0f, 1.27f);
     {
-        s32 oo = o;
+        HSD_CObj *oo = o;
         u8 b = gobjKindCObj;
-        gobjSetObj(q, b, (void *) oo);
+        gobjSetObj(q, b, oo);
     }
     GObj_SetupGXLinkMax(q, camGXProc, 0xA);
     q->gxlink_prios = 0x40100401;

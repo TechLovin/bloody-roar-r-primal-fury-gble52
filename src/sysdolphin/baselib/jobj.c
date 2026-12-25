@@ -580,7 +580,7 @@ void HSD_JObjAnimAll(HSD_JObj *jobj) {
 }
 
 void HSD_JObjDispAll(HSD_JObj *jobj, MtxPtr vmtx, u32 flags, u32 rendermode) {
-    void *cobj;
+    HSD_CObj *cobj;
     Mtx mtx;
     s32 pad[2];
 
@@ -591,12 +591,12 @@ void HSD_JObjDispAll(HSD_JObj *jobj, MtxPtr vmtx, u32 flags, u32 rendermode) {
                 HSD_JObjSetupMatrix(jobj->child);
                 PSMTXInverse(jobj->child->mtx, mtx);
                 PSMTXConcat(jobj->mtx, mtx, mtx);
-                cobj = (void *) HSD_CObjGetCurrent();
+                cobj = HSD_CObjGetCurrent();
                 if (cobj == NULL) {
                     __assert(&lbl_801FF158, 0x350, &lbl_801FF164);
                 }
                 {
-                    MtxPtr view_mtx = (MtxPtr) ((char *) cobj + 0x54);
+                    MtxPtr view_mtx = cobj->view_mtx;
                     PSMTXConcat(view_mtx, mtx, mtx);
                 }
                 HSD_JObjDispAll(jobj->child, mtx, flags, rendermode);
