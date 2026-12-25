@@ -911,7 +911,7 @@ short optConvertButton(int a, short b) {
 
 /* Option menu values: [0] settings, [0x16] four 9-entry button configs; then the saved copy. */
 s16 menuWork[0x3A];
-s16 lbl_801AC724[0x3A];
+s16 menuSavedWork[0x3A];
 s16 lbl_801AC798[10];
 /* Option menu rows, top to bottom: text alpha, height, text y, bar y, bar alpha. */
 s32 menuTextAlpha[11];
@@ -1338,15 +1338,15 @@ s32 menuIsChanged(void) {
     s16 *p;
     s16 *q;
     s32 i;
-    if (lbl_801AC724[0] != menuWork[0]) return 1;
-    if (lbl_801AC724[1] != menuWork[1]) return 1;
-    if (lbl_801AC724[2] != menuWork[2]) return 1;
-    if (lbl_801AC724[3] != menuWork[3]) return 1;
-    if (lbl_801AC724[4] != menuWork[4]) return 1;
-    if (lbl_801AC724[10] != menuWork[10]) return 1;
-    if (lbl_801AC724[9] != menuWork[9]) return 1;
+    if (menuSavedWork[0] != menuWork[0]) return 1;
+    if (menuSavedWork[1] != menuWork[1]) return 1;
+    if (menuSavedWork[2] != menuWork[2]) return 1;
+    if (menuSavedWork[3] != menuWork[3]) return 1;
+    if (menuSavedWork[4] != menuWork[4]) return 1;
+    if (menuSavedWork[10] != menuWork[10]) return 1;
+    if (menuSavedWork[9] != menuWork[9]) return 1;
     p = menuWork + 0x16;
-    q = lbl_801AC724 + 0x16;
+    q = menuSavedWork + 0x16;
     for (i = 0; i < 4; i++) {
         if (q[0] != p[0]) return 1;
         if (q[1] != p[1]) return 1;
@@ -1360,7 +1360,7 @@ s32 menuIsChanged(void) {
         p += 9;
         q += 9;
     }
-    if (lbl_801AC724[0x14] != menuWork[0x14]) return 1;
+    if (menuSavedWork[0x14] != menuWork[0x14]) return 1;
     return 0;
 }
 
@@ -3552,7 +3552,7 @@ static inline void closeMenu(SelA *menu) {
 }
 
 static inline void saveButtonConfig(s32 player) {
-    memcpy(&lbl_801AC724[0x16 + player * 9], &menuWork[0x16 + player * 9], 0x12);
+    memcpy(&menuSavedWork[0x16 + player * 9], &menuWork[0x16 + player * 9], 0x12);
 }
 
 /* Read the current options into the menu tables and keep a copy to detect changes. */
@@ -3562,7 +3562,7 @@ static inline void loadOptions(void) {
     menuLoadPage(3);
     menuLoadPage(4);
     menuLoadPage(5);
-    memcpy(lbl_801AC724, menuWork, 0x2C);
+    memcpy(menuSavedWork, menuWork, 0x2C);
     saveButtonConfig(0);
     saveButtonConfig(1);
     saveButtonConfig(2);

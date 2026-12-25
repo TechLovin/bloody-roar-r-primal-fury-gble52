@@ -1364,7 +1364,7 @@ void fxViewModelMenu(u8 *arg0) {
     extern u8 lbl_801C62E0[];
     extern u8 lbl_80198EC0[];
     extern s32 lbl_801FEE68;
-    extern s32 lbl_801FF818;
+    extern s32 fxTestParam;
     extern char lbl_801FEE6C;
     extern char lbl_801FEE70;
     extern char lbl_801FEE78;
@@ -1379,12 +1379,12 @@ void fxViewModelMenu(u8 *arg0) {
     f32 *p1;
     f32 *p2;
     if (flags & 8) {
-        lbl_801FF818 -= 1;
+        fxTestParam -= 1;
     }
     if (flags & 4) {
-        lbl_801FF818 += 1;
+        fxTestParam += 1;
     }
-    switch (lbl_801FF818) {
+    switch (fxTestParam) {
     case 1:
         var = &b->f98;
         break;
@@ -1395,7 +1395,7 @@ void fxViewModelMenu(u8 *arg0) {
         var = &b->fA0;
         break;
     }
-    switch (lbl_801FF818) {
+    switch (fxTestParam) {
     case 0:
         if (flags & 1) {
             lbl_801FEE68 -= 1;
@@ -1432,7 +1432,7 @@ void fxViewModelMenu(u8 *arg0) {
     dbgPrintf(s + 0xA38, *p2);
     dbgPrintf(&lbl_801FEE6C);
     dbgPrintf(s + 0xA48);
-    dbgMoveTo(0x14, (lbl_801FF818 + 6) * 0xC);
+    dbgMoveTo(0x14, (fxTestParam + 6) * 0xC);
     dbgPrintf(&lbl_801FEE78);
     if (*pad & 0x100) {
         f64 k;

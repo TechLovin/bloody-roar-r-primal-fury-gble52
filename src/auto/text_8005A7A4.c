@@ -17,7 +17,7 @@ void optionsApply(u8 *arg0);
 void saveDataInitHeader(void *arg0);
 void optionsInit(Fn8005AB14Obj *arg0);
 extern char btlHitWork[];
-extern s32 lbl_801FF580;
+extern s32 attractMovieToggle;
 extern s32 moviePlay(s32, s32, s32);
 extern s32 testRun(s32);
 s32 bootRun(s32 arg0);
@@ -123,8 +123,8 @@ void main(void) {
             *state = 2;
             break;
         case 2:
-            lbl_801FF580 ^= 1;
-            if (lbl_801FF580 != 0) {
+            attractMovieToggle ^= 1;
+            if (attractMovieToggle != 0) {
                 if (moviePlay(0x12, 2, 0) > 0) {
                     *state = 3;
                     break;

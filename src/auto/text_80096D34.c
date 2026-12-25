@@ -461,7 +461,7 @@ void testCamProcOther(void *arg0) {
 }
 
 void testCamProcBounce(void *arg0) {
-    extern s16 lbl_801FEB92, lbl_801FEB94, lbl_801FF69E, lbl_801FF6A0;
+    extern s16 testViewX, testViewY, testViewXBack, testViewYBack;
     extern void HSD_CObjSetScissor(s32, s16 *);
     extern void HSD_CObjSetViewport(s32, s16 *);
     s32 h = *(s32 *)((u8 *)arg0 + 0x28);
@@ -469,34 +469,34 @@ void testCamProcBounce(void *arg0) {
     u16 scissor[4] = { 0, 320, 0, 240 };
     s16 x, y;
 
-    if (lbl_801FF69E != 0) {
-        lbl_801FEB92 -= 0x18;
-        if (lbl_801FEB92 <= 0) {
-            lbl_801FEB92 = 0;
-            lbl_801FF69E = 0;
+    if (testViewXBack != 0) {
+        testViewX -= 0x18;
+        if (testViewX <= 0) {
+            testViewX = 0;
+            testViewXBack = 0;
         }
     } else {
-        lbl_801FEB92 += 0x18;
-        if (lbl_801FEB92 >= 0x1400) {
-            lbl_801FEB92 -= lbl_801FEB92 - 0x1400;
-            lbl_801FF69E = 1;
+        testViewX += 0x18;
+        if (testViewX >= 0x1400) {
+            testViewX -= testViewX - 0x1400;
+            testViewXBack = 1;
         }
     }
-    if (lbl_801FF6A0 != 0) {
-        lbl_801FEB94 -= 0x18;
-        if (lbl_801FEB94 <= 0) {
-            lbl_801FEB94 = 0;
-            lbl_801FF6A0 = 0;
+    if (testViewYBack != 0) {
+        testViewY -= 0x18;
+        if (testViewY <= 0) {
+            testViewY = 0;
+            testViewYBack = 0;
         }
     } else {
-        lbl_801FEB94 += 0x18;
-        if (lbl_801FEB94 >= 0xF00) {
-            lbl_801FEB94 -= lbl_801FEB94 - 0xF00;
-            lbl_801FF6A0 = 1;
+        testViewY += 0x18;
+        if (testViewY >= 0xF00) {
+            testViewY -= testViewY - 0xF00;
+            testViewYBack = 1;
         }
     }
-    x = lbl_801FEB92;
-    y = lbl_801FEB94;
+    x = testViewX;
+    y = testViewY;
     viewport[0] += x >> 4;
     viewport[1] += x >> 4;
     viewport[2] += y >> 4;
@@ -1389,7 +1389,7 @@ static inline JObj99AF8 *getJointObj(Joint99AF8 *joints, s32 index) {
     return joints[index].jobj;
 }
 
-/* fields of the screen effect settings (lbl_801FF6E4): alpha in bits 8-15, mode in bits 4-7 */
+/* fields of the screen effect settings (testScreenFx): alpha in bits 8-15, mode in bits 4-7 */
 static inline u8 getEffectAlpha(s32 settings) {
     return (settings >> 8) & 0xFF;
 }
@@ -1433,7 +1433,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
     extern u8 lbl_801FEBD9, lbl_801FEBDA;
     extern s32 testBoneFrame;
     extern u32 testBoneFlags;
-    extern s32 lbl_801FF6E4;
+    extern s32 testScreenFx;
 
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -1608,7 +1608,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                 dbgPrintf(lbl_80195B84, arg0->unk4, arg0->joint);
                 dbgSetPos(0, 0, 1);
             } else {
-                if (lbl_801FF6E4 & 0x40000) {
+                if (testScreenFx & 0x40000) {
                     s32 degrees;
                     Strip98E58 strip = lbl_8017A0AC;
                     f32 rot[4];
@@ -1642,23 +1642,23 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                     primFlagsAnd(-2);
                 }
                 if (padAll[10] & 0x800) {
-                    lbl_801FF6E4 ^= 0x10000;
-                    if (lbl_801FF6E4 & 0x10000) {
-                        lbl_801FF6E4 ^= 0x40000;
+                    testScreenFx ^= 0x10000;
+                    if (testScreenFx & 0x10000) {
+                        testScreenFx ^= 0x40000;
                     }
                 }
-                if (lbl_801FF6E4 & 0x10000) {
+                if (testScreenFx & 0x10000) {
                     s32 blend;
                     s32 mode;
                     dbgSetPos(0x10, 0xF0, 0);
                     dbgMoveTo(0x10, 0x168);
-                    dbgPrintf(lbl_80195B90, getEffectAlpha(lbl_801FF6E4), lbl_801FF6E4);
+                    dbgPrintf(lbl_80195B90, getEffectAlpha(testScreenFx), testScreenFx);
                     dbgSetPos(0, 0, 1);
                     spriteBegin(0, 3);
-                    blend = lbl_801FF6E4 & 0xF;
+                    blend = testScreenFx & 0xF;
                     switch (blend) {
                     default:
-                        lbl_801FF6E4 &= ~0xF;
+                        testScreenFx &= ~0xF;
                     case 0:
                         spriteCurFlagsOr(6);
                         break;
@@ -1680,27 +1680,27 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                     }
                     if (padAll[9] & 0x100) {
                         if (padAll[10] & 4) {
-                            lbl_801FF6E4 += 1;
+                            testScreenFx += 1;
                         } else if (padAll[10] & 8) {
-                            lbl_801FF6E4 += 0x10;
+                            testScreenFx += 0x10;
                         }
-                        if ((lbl_801FF6E4 & 0xF0) > 0x80) {
-                            lbl_801FF6E4 &= ~0xF0;
+                        if ((testScreenFx & 0xF0) > 0x80) {
+                            testScreenFx &= ~0xF0;
                         }
                     } else {
-                        u8 alpha = getEffectAlpha(lbl_801FF6E4);
-                        lbl_801FF6E4 &= ~0xFF00;
+                        u8 alpha = getEffectAlpha(testScreenFx);
+                        testScreenFx &= ~0xFF00;
                         if (padAll[10] & 4) {
                             alpha += 0x10;
                         } else if (padAll[10] & 8) {
                             alpha -= 0x10;
                         }
-                        lbl_801FF6E4 |= alpha << 8;
+                        testScreenFx |= alpha << 8;
                     }
                     spriteCurSetPos(0, 0);
                     spriteCurSetSize(0x280, 0x1E0);
-                    spriteCurSetAlpha(getEffectAlpha(lbl_801FF6E4));
-                    mode = getEffectMode(lbl_801FF6E4);
+                    spriteCurSetAlpha(getEffectAlpha(testScreenFx));
+                    mode = getEffectMode(testScreenFx);
                     switch (mode) {
                     case 0:
                         spriteCurSetTexFlags(0x10);
@@ -4535,7 +4535,7 @@ void faceEditUpdate(void *arg0) {
         JointPose *cur;
     } PoseEditor;
     extern char lbl_80189460[];
-    extern f32 lbl_801FF6F4;
+    extern f32 testSavedRotY;
     extern s32 padAdjustWrapV(s32 *, s32, s32);
     extern s32 padAdjustWrapH(s32 *, s32, s32);
     extern s32 padSetFlagOnPress(u32 *, u32, u32);
@@ -4718,10 +4718,10 @@ void faceEditUpdate(void *arg0) {
                                 }
                                 if (m->flags & 0x2000) {
                                     if (sysWork.rot[0] >= 0.1f) {
-                                        if (lbl_801FF6F4 < 0.0f) {
-                                            sysWork.rot[1] = 180.0f + lbl_801FF6F4;
+                                        if (testSavedRotY < 0.0f) {
+                                            sysWork.rot[1] = 180.0f + testSavedRotY;
                                         } else {
-                                            sysWork.rot[1] = lbl_801FF6F4 - 180.0f;
+                                            sysWork.rot[1] = testSavedRotY - 180.0f;
                                         }
                                         m->flags &= ~0x2000;
                                     }
@@ -4731,7 +4731,7 @@ void faceEditUpdate(void *arg0) {
                                     sysWork.rot[0] -= 10.0f * m->boneValue;
                                 }
                                 if (sysWork.rot[0] < 0.0f) {
-                                    lbl_801FF6F4 = sysWork.rot[1];
+                                    testSavedRotY = sysWork.rot[1];
                                     m->flags |= 0x3000;
                                     sysWork.rot[0] = 0.0f;
                                 }

@@ -1009,14 +1009,14 @@ void viewModelUpdate(F92E04 *self) {
 
 void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
     extern char lbl_801FEB14, lbl_801FEB18, lbl_801FEB1C, lbl_80188F84[];
-    extern s32 lbl_801AD410[3];
+    extern s32 viewModelGrid[3];
     extern s32 modelAddAnim(void *, s32, s32);
     extern f32 HSD_Randf(void);
     char *strchr(const char *, int);
     V3_92294 pos;
     char name[0x100];
     s32 i, end;
-    s32 *grid = lbl_801AD410;
+    s32 *grid = viewModelGrid;
     if (arg1 < 0) {
         i = 0;
         end = 1000;
@@ -1099,14 +1099,14 @@ void viewLoad(void) {
     extern void viewModelLoad(void *, s32, s32);
     extern void viewLightCreate(void *, s32, s32);
     extern s16 dbgOptions[];
-    extern s32 lbl_801AD410[];
+    extern s32 viewModelGrid[];
     extern u8 lbl_801FEB24;
     extern s32 viewPad;
     u8 sp8[0x100];
 
-    lbl_801AD410[0] = 0;
-    lbl_801AD410[1] = 0;
-    lbl_801AD410[2] = 0;
+    viewModelGrid[0] = 0;
+    viewModelGrid[1] = 0;
+    viewModelGrid[2] = 0;
     switch (viewPad) {
     case 0:
         assetMakePath(sp8, dbgOptions[0x56 / 2], dbgOptions[0x58 / 2], dbgOptions[0x5C / 2], dbgOptions[0x5A / 2], &lbl_801FEB24);

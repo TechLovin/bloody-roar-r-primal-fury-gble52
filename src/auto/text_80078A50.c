@@ -509,12 +509,12 @@ typedef struct PrimVec {
 } PrimVec;
 
 extern char mainHeap[];
-extern u32 lbl_801FF5C0;
-extern u32 lbl_801FF5C4;
+extern u32 scrPrimTex;
+extern u32 scrPrimTexFlags;
 extern PrimVec *scrPrimPos;
 extern u32 *scrPrimColors;
 extern u8 scrPrimCount;
-extern u8 lbl_801FF5D1;
+extern u8 scrPrimWidth;
 extern f32 scrPrimSize[2];
 extern f32 scrPrimAngle;
 extern f32 scrPrimRadius;
@@ -597,11 +597,11 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
         break;
     case 3:
         p = scrGetOperand(a0, a1, &a, p);
-        lbl_801FF5C0 = *a;
+        scrPrimTex = *a;
         break;
     case 4:
         p = scrGetOperand(a0, a1, &a, p);
-        lbl_801FF5C4 = *a;
+        scrPrimTexFlags = *a;
         break;
     case 5:
         p = scrGetOperand(a0, a1, &a, p);
@@ -643,7 +643,7 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
         break;
     case 12:
         p = scrGetOperand(a0, a1, &a, p);
-        lbl_801FF5D1 = *a;
+        scrPrimWidth = *a;
         break;
     case 13:
         p = scrGetOperand(a0, a1, &a, p);
@@ -681,31 +681,31 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
         lbl_801FF5E6 = *a;
         break;
     case 21:
-        *(u32 *)(a1 + 0x4C) = primAddLine(&scrPrimPos[0], &scrPrimPos[1], scrPrimColors[0], scrPrimColors[1], lbl_801FF5D1, scrPrimFlags);
+        *(u32 *)(a1 + 0x4C) = primAddLine(&scrPrimPos[0], &scrPrimPos[1], scrPrimColors[0], scrPrimColors[1], scrPrimWidth, scrPrimFlags);
         p++;
         break;
     case 22:
-        *(u32 *)(a1 + 0x4C) = primAddLineStrip(scrPrimPos, scrPrimColors, scrPrimCount, lbl_801FF5D1, scrPrimFlags);
+        *(u32 *)(a1 + 0x4C) = primAddLineStrip(scrPrimPos, scrPrimColors, scrPrimCount, scrPrimWidth, scrPrimFlags);
         p++;
         break;
     case 23:
-        *(u32 *)(a1 + 0x4C) = primAddSprite(lbl_801FF5E6, scrPrimPos, scrPrimSize, scrPrimColors[0], lbl_801FF5C0, lbl_801FF5C4, scrPrimUV, scrPrimAngle, scrPrimFlags);
+        *(u32 *)(a1 + 0x4C) = primAddSprite(lbl_801FF5E6, scrPrimPos, scrPrimSize, scrPrimColors[0], scrPrimTex, scrPrimTexFlags, scrPrimUV, scrPrimAngle, scrPrimFlags);
         p++;
         break;
     case 24:
-        *(u32 *)(a1 + 0x4C) = primAddTriStrip(scrPrimPos, scrPrimColors, scrPrimUV, NULL, NULL, scrPrimCount, lbl_801FF5C0, lbl_801FF5C4, scrPrimFlags);
+        *(u32 *)(a1 + 0x4C) = primAddTriStrip(scrPrimPos, scrPrimColors, scrPrimUV, NULL, NULL, scrPrimCount, scrPrimTex, scrPrimTexFlags, scrPrimFlags);
         p++;
         break;
     case 25:
-        *(u32 *)(a1 + 0x4C) = primAddTriFan(scrPrimPos, scrPrimColors, scrPrimUV, NULL, NULL, scrPrimCount, lbl_801FF5C0, lbl_801FF5C4, scrPrimFlags);
+        *(u32 *)(a1 + 0x4C) = primAddTriFan(scrPrimPos, scrPrimColors, scrPrimUV, NULL, NULL, scrPrimCount, scrPrimTex, scrPrimTexFlags, scrPrimFlags);
         p++;
         break;
     case 26:
-        *(u32 *)(a1 + 0x4C) = primAddCircle(scrPrimPos, scrPrimColors[0], scrPrimRadius, scrPrimCount, lbl_801FF5D1, scrPrimFlags);
+        *(u32 *)(a1 + 0x4C) = primAddCircle(scrPrimPos, scrPrimColors[0], scrPrimRadius, scrPrimCount, scrPrimWidth, scrPrimFlags);
         p++;
         break;
     case 27:
-        *(u32 *)(a1 + 0x4C) = primAddDisc(scrPrimPos, scrPrimColors, scrPrimUV, scrPrimRadius, scrPrimAngle, scrPrimCount, lbl_801FF5C0, lbl_801FF5C4, scrPrimFlags);
+        *(u32 *)(a1 + 0x4C) = primAddDisc(scrPrimPos, scrPrimColors, scrPrimUV, scrPrimRadius, scrPrimAngle, scrPrimCount, scrPrimTex, scrPrimTexFlags, scrPrimFlags);
         p++;
         break;
     case 28:
@@ -731,15 +731,15 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
             scrPrimPos = (PrimVec *)&d[1];
             size = scrPrimCount * 3;
             scrPrimColors = d + size + 1;
-            lbl_801FF5D1 = *(d + size + scrPrimCount + 1);
+            scrPrimWidth = *(d + size + scrPrimCount + 1);
             scrPrimFlags = *(d + size + scrPrimCount + 2);
-            *(u32 *)(a1 + 0x4C) = primAddLineStrip(scrPrimPos, scrPrimColors, scrPrimCount, lbl_801FF5D1, scrPrimFlags);
+            *(u32 *)(a1 + 0x4C) = primAddLineStrip(scrPrimPos, scrPrimColors, scrPrimCount, scrPrimWidth, scrPrimFlags);
             scrPrimPos = NULL;
             scrPrimColors = NULL;
             break;
         case 3:
-            lbl_801FF5C0 = d[0];
-            lbl_801FF5C4 = d[1];
+            scrPrimTex = d[0];
+            scrPrimTexFlags = d[1];
             scrPrimPos = (PrimVec *)&d[2];
             scrPrimColors = &d[5];
             memcpy(scrPrimSize, &d[6], sizeof(scrPrimSize));
@@ -747,13 +747,13 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
             scrPrimAngle = *(f32 *)&d[16];
             lbl_801FF5E6 = d[17];
             scrPrimFlags = d[18];
-            *(u32 *)(a1 + 0x4C) = primAddSprite(lbl_801FF5E6, scrPrimPos, scrPrimSize, scrPrimColors[0], lbl_801FF5C0, lbl_801FF5C4, scrPrimUV, scrPrimAngle, scrPrimFlags);
+            *(u32 *)(a1 + 0x4C) = primAddSprite(lbl_801FF5E6, scrPrimPos, scrPrimSize, scrPrimColors[0], scrPrimTex, scrPrimTexFlags, scrPrimUV, scrPrimAngle, scrPrimFlags);
             scrPrimPos = NULL;
             scrPrimColors = NULL;
             break;
         case 4:
-            lbl_801FF5C0 = d[0];
-            lbl_801FF5C4 = d[1];
+            scrPrimTex = d[0];
+            scrPrimTexFlags = d[1];
             scrPrimCount = d[2];
             scrPrimPos = (PrimVec *)&d[3];
             size = scrPrimCount * 3;
@@ -761,13 +761,13 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
             scrPrimColors = d + 3;
             memcpy(scrPrimUV, d + scrPrimCount + 3, sizeof(scrPrimUV));
             scrPrimFlags = *(d + scrPrimCount + 11);
-            *(u32 *)(a1 + 0x4C) = primAddTriStrip(scrPrimPos, scrPrimColors, scrPrimUV, NULL, NULL, scrPrimCount, lbl_801FF5C0, lbl_801FF5C4, scrPrimFlags);
+            *(u32 *)(a1 + 0x4C) = primAddTriStrip(scrPrimPos, scrPrimColors, scrPrimUV, NULL, NULL, scrPrimCount, scrPrimTex, scrPrimTexFlags, scrPrimFlags);
             scrPrimPos = NULL;
             scrPrimColors = NULL;
             break;
         case 5:
-            lbl_801FF5C0 = d[0];
-            lbl_801FF5C4 = d[1];
+            scrPrimTex = d[0];
+            scrPrimTexFlags = d[1];
             scrPrimCount = d[2];
             scrPrimPos = (PrimVec *)&d[3];
             size = scrPrimCount * 3;
@@ -775,7 +775,7 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
             scrPrimColors = d + 3;
             memcpy(scrPrimUV, d + scrPrimCount + 3, sizeof(scrPrimUV));
             scrPrimFlags = *(d + scrPrimCount + 11);
-            *(u32 *)(a1 + 0x4C) = primAddTriFan(scrPrimPos, scrPrimColors, scrPrimUV, NULL, NULL, scrPrimCount, lbl_801FF5C0, lbl_801FF5C4, scrPrimFlags);
+            *(u32 *)(a1 + 0x4C) = primAddTriFan(scrPrimPos, scrPrimColors, scrPrimUV, NULL, NULL, scrPrimCount, scrPrimTex, scrPrimTexFlags, scrPrimFlags);
             scrPrimPos = NULL;
             scrPrimColors = NULL;
             break;
@@ -783,8 +783,8 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
             *(u32 *)(a1 + 0x4C) = primAddCircle((PrimVec *)&d[0], d[3], *(f32 *)&d[4], d[5], d[6], d[7]);
             break;
         case 7:
-            lbl_801FF5C0 = d[0];
-            lbl_801FF5C4 = d[1];
+            scrPrimTex = d[0];
+            scrPrimTexFlags = d[1];
             scrPrimCount = d[2];
             scrPrimFlags = d[3];
             scrPrimPos = (PrimVec *)&d[4];
@@ -793,7 +793,7 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
             memcpy(scrPrimUV, &d[7], sizeof(scrPrimUV[0]));
             scrPrimRadius = *(f32 *)&d[9];
             scrPrimAngle = *(f32 *)&d[10];
-            *(u32 *)(a1 + 0x4C) = primAddDisc(scrPrimPos, scrPrimColors, scrPrimUV, scrPrimRadius, scrPrimAngle, scrPrimCount, lbl_801FF5C0, lbl_801FF5C4, scrPrimFlags);
+            *(u32 *)(a1 + 0x4C) = primAddDisc(scrPrimPos, scrPrimColors, scrPrimUV, scrPrimRadius, scrPrimAngle, scrPrimCount, scrPrimTex, scrPrimTexFlags, scrPrimFlags);
             break;
         }
         p++;

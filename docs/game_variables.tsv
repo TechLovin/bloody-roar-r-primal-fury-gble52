@@ -80,9 +80,21 @@ address	symbol	old_symbol	evidence
 0x801ABFF8	replayCtrl	lbl_801ABFF8	recording and playback state, behind the matches
 0x801AC030	dbgSelectChrs	lbl_801AC030	character of each player in the debug select screen
 0x801AC040	dbgSelectColors	lbl_801AC040	colour of each player in the debug select screen
+0x801AC050	dbgSelectMembers	lbl_801AC050	characters of the four teams, kept for the next debug selection
+0x801AC0E0	dbgSelectMemberColors	lbl_801AC0E0	costumes of the four teams, kept for the next debug selection
 0x801AC170	selectChrs	lbl_801AC170	character of each player in the select screen
 0x801AC180	selectColors	lbl_801AC180	colour of each player in the select screen
+0x801AC190	selectMembers	lbl_801AC190	characters of the four teams, kept for the next selection
+0x801AC220	selectMemberColors	lbl_801AC220	costumes of the four teams, kept for the next selection
+0x801AC2B0	selectModelChrs	lbl_801AC2B0	the character whose model was last given to the loader, per player
+0x801AC2C0	selectRandomChrs	lbl_801AC2C0	the character chosen by the random icon, 0 without it; put back at the next selection
+0x801AC2D0	selectRingPosOne	lbl_801AC2D0	places of the icons on the ring with one ring on screen
+0x801AC3B4	selectRingPosTwo	lbl_801AC3B4	places of the icons on the ring with two rings on screen
+0x801AC498	selectRingOutOne	lbl_801AC498	wider ring the icons of selectRingPosOne move to when they leave
+0x801AC57C	selectRingOutTwo	lbl_801AC57C	wider ring the icons of selectRingPosTwo move to when they leave
+0x801AC660	selectRingColors	lbl_801AC660	colour by place on the ring, darkest opposite the chosen icon
 0x801AC6B0	menuWork	lbl_801AC6B0	values, sprites and loaded files of the menus
+0x801AC724	menuSavedWork	lbl_801AC724	copy of menuWork made by loadOptions; menuIsChanged compares the two
 0x801AC7AC	menuTextAlpha	lbl_801AC7AC	text brightness of each row
 0x801AC85C	menuBarAlpha	lbl_801AC85C	bar brightness of each row
 0x801AC888	scrPrimUV	lbl_801AC888	texture coordinates for the primAdd functions
@@ -91,6 +103,7 @@ address	symbol	old_symbol	evidence
 0x801ACD20	seGroupBase	lbl_801ACD20	first effect id of each effect group
 0x801ACE50	sndAramBlocks	lbl_801ACE50	block list given to ARInit
 0x801AD2A0	bgmTrackInfo	lbl_801AD2A0	DTK track given to DTKQueueTrack
+0x801AD410	viewModelGrid	lbl_801AD410	next grid place of a model in viewModelLoad
 0x801AD420	mtState	lbl_801AD420	the 624 words of the Mersenne Twister
 0x801ADE0C	testCamAllocData	lbl_801ADE0C	object pool of testCamFreeData
 0x801ADE38	testMtxAllocData	lbl_801ADE38	object pool of testMtxFreeData
@@ -107,9 +120,17 @@ address	symbol	old_symbol	evidence
 0x801C62B8	mcFileInfos	lbl_801C62B8	CARDFileInfo of each slot
 0x801C6390	movieReadBuffer	lbl_801C6390	0x4000 bytes for fileReqLoadSize
 0x801CA390	hvqmDecodeOSThread	lbl_801CA390	OSThread of hvqmDecodeThread
+0x801CA6A0	hvqmDecodeStack	lbl_801CA6A0	stack given to OSCreateThread for the decode thread
+0x801CC6A0	hvqmDecodeQueue	lbl_801CC6A0	message queue of the decode thread, emptied before it starts
+0x801CC6C0	hvqmDecodeMsgs	lbl_801CC6C0	messages of hvqmDecodeQueue (OSInitMessageQueue)
 0x801CC700	hvqmDecodeWakeQueue	lbl_801CC700	message queue hvqmDecodeWake sends to
+0x801CC720	hvqmDecodeWakeMsgs	lbl_801CC720	messages of hvqmDecodeWakeQueue (OSInitMessageQueue)
 0x801CC760	hvqmReadOSThread	lbl_801CC760	OSThread of hvqmReadThread, with its queues and mutex behind it
+0x801CCA70	hvqmReadStack	lbl_801CCA70	stack given to OSCreateThread for the read thread
 0x801CDA70	hvqmReadDoneQueue	lbl_801CDA70	message queue hvqmReadDone sends to
+0x801CDA90	hvqmReadDoneMsgs	lbl_801CDA90	messages of hvqmReadDoneQueue
+0x801CDAD0	hvqmReadMutex	lbl_801CDAD0	mutex locked around the list of read buffers
+0x801CDAE8	hvqmReadName	lbl_801CDAE8	name of the open movie file
 0x801D1120	mccChannels	lbl_801D1120	state of the MCC channels
 0x801D1340	fioPacket	lbl_801D1340	the 0x2000 bytes sent and received
 0x801F9918	renderAllocData	lbl_801F9918	pools set up by HSD_RenderInitAllocData
@@ -194,6 +215,8 @@ address	symbol	old_symbol	evidence
 0x801FEA3C	versusTestPlate2H	lbl_801FEA3C	"size" in versusTestEditPlate2
 0x801FEB88	mtLeft	lbl_801FEB88	words left before reloadMT
 0x801FEB90	testCamSel	lbl_801FEB90	selected test camera
+0x801FEB92	testViewX	lbl_801FEB92	testCamProcBounce: viewport position, 4 fraction bits
+0x801FEB94	testViewY	lbl_801FEB94	testCamProcBounce: viewport position, 4 fraction bits
 0x801FEB98	testCamWindowX	lbl_801FEB98	centre of testCamProcWindow, moved with the stick
 0x801FEB9C	testCamWindowY	lbl_801FEB9C	centre of testCamProcWindow, moved with the stick
 0x801FEBA0	testPrimX	lbl_801FEBA0	sprite x of testPrimTask, moved with the stick
@@ -231,8 +254,10 @@ address	symbol	old_symbol	evidence
 0x801FF46C	sinTable	lbl_801FF46C	filled by mathInitTables with 16384 steps of sin; cosine is read 0x1000 further
 0x801FF470	dbgScreenCObj	lbl_801FF470	camera created by createScreenCObj, used by frameDrawDebug
 0x801FF478	taskReplyCount	lbl_801FF478	reset by the taskSend functions, raised by taskReply
-0x801FF488	dbgSavedX	lbl_801FF488	dbgDrawString keeps the text x here while it draws
-0x801FF48C	dbgSavedY	lbl_801FF48C	dbgDrawString keeps the text y here while it draws
+0x801FF480	dbgSavedX	lbl_801FF480	"#s" in a debug string saves the cursor's x here, "#l" loads it
+0x801FF484	dbgSavedY	lbl_801FF484	"#s" in a debug string saves the cursor's y here, "#l" loads it
+0x801FF488	dbgSavedMarginX	lbl_801FF488	"#s" in a debug string saves the x a new line starts at, "#l" loads it
+0x801FF48C	dbgSavedOffsetY	lbl_801FF48C	"#s" in a debug string saves the offset added to every y, "#l" loads it
 0x801FF490	padConfigCur	lbl_801FF490	the configuration last given to padSetConfig
 0x801FF494	padConfigDefault	lbl_801FF494	set by padSetDefaultConfig; used when padSetConfig gets none
 0x801FF498	randState	lbl_801FF498	state of randGet and randSeed
@@ -260,6 +285,10 @@ address	symbol	old_symbol	evidence
 0x801FF510	chrAutoGuardCount	lbl_801FF510	reset by chrDecideAction, raised by chrCanAutoGuard
 0x801FF518	chrNextAction	lbl_801FF518	action number the chrChoose functions decide on
 0x801FF51C	chrNextCommand	lbl_801FF51C	command from chrTakeCommand while an action is chosen
+0x801FF520	cmdDirHeld	lbl_801FF520	direction bits (0xF) of padHeld, kept for the command check
+0x801FF524	cmdRecent	lbl_801FF524	button bits (0x2F0) of padRecent, kept for the command check
+0x801FF528	cmdDirRepeat	lbl_801FF528	direction bits (0xF) of padRepeat, kept for the command check
+0x801FF52C	cmdPressed	lbl_801FF52C	button bits (0x2F0) of padPressed, kept for the command check
 0x801FF530	nameEntryCur	lbl_801FF530	the name entry the letter functions work on
 0x801FF538	rankingCount	lbl_801FF538	number of ranking entries: 10
 0x801FF53C	rankingFirst	lbl_801FF53C	first entry of the ranking being searched
@@ -273,14 +302,21 @@ address	symbol	old_symbol	evidence
 0x801FF564	trainingLastItem	lbl_801FF564	last selected training menu item
 0x801FF570	selectHiddenTimers	lbl_801FF570	one countdown for each player in selectAnimHidden
 0x801FF578	howToTexture	lbl_801FF578	texture of the how-to-play screen
+0x801FF580	attractMovieToggle	lbl_801FF580	flipped each time; chooses between movies 0x12 and 0x13
 0x801FF588	moviePlayerSel	lbl_801FF588	selected movie of the movie player
 0x801FF58C	titleMenuCount	lbl_801FF58C	number of rows in the title menu
 0x801FF590	moviePlayerWait	lbl_801FF590	countdown before the selected movie starts
 0x801FF598	rankViewPage	lbl_801FF598	page given to rankViewStart
 0x801FF5A0	scrAttackPower	lbl_801FF5A0	attack power of each character, set by the script
+0x801FF5B0	scrVar0	lbl_801FF5B0	variable 0 of the script operations 22 (store) and 23 (load)
+0x801FF5B4	scrVar1	lbl_801FF5B4	variable 1 of the script operations 22 (store) and 23 (load)
+0x801FF5B8	scrVar2	lbl_801FF5B8	variable 2 of the script operations 22 (store) and 23 (load)
+0x801FF5C0	scrPrimTex	lbl_801FF5C0	texture argument of primAddSprite and primAddTriStrip
+0x801FF5C4	scrPrimTexFlags	lbl_801FF5C4	texture flags argument of primAddSprite and primAddTriStrip
 0x801FF5C8	scrPrimPos	lbl_801FF5C8	corner positions for the primAdd functions
 0x801FF5CC	scrPrimColors	lbl_801FF5CC	corner colours for the primAdd functions
 0x801FF5D0	scrPrimCount	lbl_801FF5D0	corner count for the primAdd functions
+0x801FF5D1	scrPrimWidth	lbl_801FF5D1	line width argument of primAddLine, primAddLineStrip and primAddCircle
 0x801FF5D4	scrPrimSize	lbl_801FF5D4	size argument of primAddSprite
 0x801FF5DC	scrPrimAngle	lbl_801FF5DC	angle argument of primAddSprite
 0x801FF5E0	scrPrimRadius	lbl_801FF5E0	radius argument of primAddCircle and primAddDisc
@@ -292,11 +328,13 @@ address	symbol	old_symbol	evidence
 0x801FF610	sndRequestCount	lbl_801FF610	number of queued sound requests
 0x801FF614	sndFlags	lbl_801FF614	set by sndFlagsSet, sndFlagsOr and sndFlagsClear
 0x801FF620	bgmTrack	lbl_801FF620	track number given to bgmPlay
+0x801FF624	bgmRepeat	lbl_801FF624	0: DTKSetRepeatMode(0), else DTKSetRepeatMode(2)
 0x801FF630	sndBankCount	lbl_801FF630	raised by sndBankLoad, lowered by sndBankUnload
 0x801FF634	sndReverbLevel	lbl_801FF634	value given to sndFXStartPara for controller 0x5B, the reverb send
 0x801FF638	sndChorusLevel	lbl_801FF638	value given to sndFXStartPara for controller 0x5D, the chorus send
 0x801FF63C	sndGroupList	lbl_801FF63C	list of loaded sound groups
 0x801FF640	sndGroupCount	lbl_801FF640	raised by sndLoadGroup, lowered by sndPopGroup calls
+0x801FF648	sndBankGroup	lbl_801FF648	set by sndBankGetName; group number sndLoadGroup gets
 0x801FF680	viewPad	lbl_801FF680	pad that controls the viewer
 0x801FF684	viewPObjCount	lbl_801FF684	counter of viewCountPObj and viewFindPObj
 0x801FF688	viewPObjWanted	lbl_801FF688	number viewFindPObj looks for
@@ -304,6 +342,8 @@ address	symbol	old_symbol	evidence
 0x801FF690	mtNext	lbl_801FF690	next word of mtState
 0x801FF698	testFrameCount	lbl_801FF698	frame counter of the test modes
 0x801FF69C	testCamCount	lbl_801FF69C	number of test cameras, from testCamAddCount
+0x801FF69E	testViewXBack	lbl_801FF69E	testCamProcBounce: the viewport moves left while it is set
+0x801FF6A0	testViewYBack	lbl_801FF6A0	testCamProcBounce: the viewport moves up while it is set
 0x801FF6A8	testGridVtxUncached	lbl_801FF6A8	uncached address of testGridVtx
 0x801FF6AC	testCubeDList	lbl_801FF6AC	display list of the test cube
 0x801FF6B0	testCubeDListSize	lbl_801FF6B0	its size from GXEndDisplayList
@@ -317,10 +357,13 @@ address	symbol	old_symbol	evidence
 0x801FF6D4	testTextFrame	lbl_801FF6D4	frame counter of testTextTask
 0x801FF6DC	testBoneFrame	lbl_801FF6DC	frame counter of testBoneTask
 0x801FF6E0	testBoneFlags	lbl_801FF6E0	switches of testBoneTask
+0x801FF6E4	testScreenFx	lbl_801FF6E4	screen effect settings of the viewer: alpha in bits 8-15, mode in bits 4-7
 0x801FF6E8	testCardStats	lbl_801FF6E8	file list of testCardTask
 0x801FF6EC	testCardBuffer	lbl_801FF6EC	file buffer of testCardTask
 0x801FF6F0	testRunMode	lbl_801FF6F0	mode number that testRun switches on
+0x801FF6F4	testSavedRotY	lbl_801FF6F4	y rotation kept when the x rotation passes 0, turned by 180 degrees on the way back
 0x801FF6F8	seqEditIndex	lbl_801FF6F8	entry chosen in seqEditTask
+0x801FF700	texTevChanged	lbl_801FF700	0x20 swap tables, 0x40 indirect stages; texLoad resets what is set
 0x801FF704	spriteCur	lbl_801FF704	the sprite the spriteCurSet functions change
 0x801FF708	spriteListCur	lbl_801FF708	the sprite list being filled
 0x801FF70C	primCur	lbl_801FF70C	the primitive list being filled
@@ -332,6 +375,7 @@ address	symbol	old_symbol	evidence
 0x801FF724	romFontGlyphSize	lbl_801FF724	bytes of one glyph
 0x801FF728	textRomTexture	lbl_801FF728	texture set last by textRomSetTexture
 0x801FF72C	texRipplePhase	lbl_801FF72C	moves by -0.06 a frame; argument of texMakeRipple
+0x801FF730	texRippleBack	lbl_801FF730	direction in which the ripple strength moves between its two limits
 0x801FF734	drawScreenTex565	lbl_801FF734	screen copy with texture format 4, RGB565
 0x801FF738	drawScreenTexI4	lbl_801FF738	screen copy with texture format 0, I4
 0x801FF73C	drawSavedScissorX	lbl_801FF73C	GXGetScissor result, restored by drawSetScissor
@@ -343,6 +387,7 @@ address	symbol	old_symbol	evidence
 0x801FF758	jobjCountJoints	lbl_801FF758	joint count of jobjCountTree
 0x801FF75C	jobjCountDObjs	lbl_801FF75C	DObj count of jobjCountTree
 0x801FF760	jobjCountMObjs	lbl_801FF760	MObj count of jobjCountTree
+0x801FF764	jobjFindDepth	lbl_801FF764	counted up and down around the children in jobjFindNth; jobjCountGet(3)
 0x801FF768	jobjFindNthResult	lbl_801FF768	joint found by jobjFindNth
 0x801FF76C	fadeCur	lbl_801FF76C	the fade the fade functions change
 0x801FF770	objListCounts	lbl_801FF770	number of objects in each row of objLists
@@ -357,8 +402,10 @@ address	symbol	old_symbol	evidence
 0x801FF79C	hostExiChannel	lbl_801FF79C	channel given to MCCInit and FIOInit
 0x801FF7A0	hostEventCount	lbl_801FF7A0	number of events in hostEvents
 0x801FF7A4	hostEventPos	lbl_801FF7A4	first event in hostEvents
+0x801FF7A8	hostEventRepeats	lbl_801FF7A8	counts event 5 when the newest queued event is already a 5
 0x801FF7AC	hostConnected	lbl_801FF7AC	hostLoadFile and hostSaveFile need it
 0x801FF7B0	hostFioPending	lbl_801FF7B0	hostUpdate calls FIOInit while it is set
+0x801FF7B8	hostReinit	lbl_801FF7B8	when set, event 1 closes and restarts the host connection
 0x801FF7BC	hostDirTail	lbl_801FF7BC	last node of the list hostReadDir builds
 0x801FF7C0	dvdDirTail	lbl_801FF7C0	last node of the list dvdReadDir builds
 0x801FF7C8	mcSlotState	lbl_801FF7C8	bits for each slot: 1 card present (mcIsAbsent), 2 mounted (mcIsUnmounted)
@@ -374,6 +421,7 @@ address	symbol	old_symbol	evidence
 0x801FF80C	mcSaveBuffer	lbl_801FF80C	sector buffer of mcStepSave
 0x801FF810	mcSaveAllBuffer	lbl_801FF810	three-sector buffer of mcStepSaveAll
 0x801FF814	mcCreateBuffer	lbl_801FF814	three-sector buffer of mcStepCreate
+0x801FF818	fxTestParam	lbl_801FF818	the value the effect test changes: 0 number, 1 to 3 the three floats
 0x801FF820	fxViewControlPool	lbl_801FF820	pool of fxViewAddControl
 0x801FF828	parActive	lbl_801FF828	parDraw draws only while it is set
 0x801FF82C	parTaskWork	lbl_801FF82C	work area of parTask
@@ -409,14 +457,17 @@ address	symbol	old_symbol	evidence
 0x801FF8A0	hvqmAudioFilledQueue	lbl_801FF8A0	blocks filled by hvqmAudioFill, taken by hvqmAudioCopyLeft and Right
 0x801FF8A4	hvqmAudioPlayingQueue	lbl_801FF8A4	blocks started by hvqmAudioStartBlocks, ended by hvqmAudioFreeBlock
 0x801FF8A8	hvqmAudioReadyQueue	lbl_801FF8A8	copied blocks that hvqmAudioStartBlocks takes
+0x801FF8AC	hvqmAudioHalfQueue	lbl_801FF8AC	blocks of which one channel is copied; after the other one they go to the ready queue
 0x801FF8B0	hvqmVolumeLeft	lbl_801FF8B0	8.8 volume from hvqmSetVolume
 0x801FF8B2	hvqmVolumeRight	lbl_801FF8B2	8.8 volume from hvqmSetVolume
+0x801FF8B4	hvqmStartDelay	lbl_801FF8B4	hvqmCheckFrame shows no new picture until it has counted to 3
 0x801FF8B8	hvqmWork	lbl_801FF8B8	the player's memory from hvqmOpen
 0x801FF8C0	hvqmReadBuffer	lbl_801FF8C0	memory for the read blocks
 0x801FF8C4	hvqmReadBlockSize	lbl_801FF8C4	size of a read block, from hvqmReadStart
 0x801FF8C8	hvqmReadBlockCount	lbl_801FF8C8	number of read blocks, from hvqmReadStart
 0x801FF8CC	hvqmReadStatus	lbl_801FF8CC	returned by hvqmReadGetStatus
 0x801FF8D0	hvqmReadBlocks	lbl_801FF8D0	table of the read blocks
+0x801FF8D4	hvqmReadNext	lbl_801FF8D4	file position of the next hvqmRead; moved by the size read
 0x801FF8D8	hvqmReadPos	lbl_801FF8D8	file position the player has reached
 0x801FF8DC	hvqmReadLength	lbl_801FF8DC	file length from DVDFileInfo
 0x801FF8E0	hvqmReadFile	lbl_801FF8E0	DVDFileInfo given to DVDReadAsyncPrio
@@ -466,6 +517,8 @@ address	symbol	old_symbol	evidence
 0x801FFEA0	stateNumTevStages	lbl_801FFEA0	returned by HSD_StateGetNumTevStages
 0x801FFEA4	stateNumTexGens	lbl_801FFEA4	last value of HSD_StateSetNumTexGens
 0x801FFEA8	stateNumChans	lbl_801FFEA8	last value of HSD_StateSetNumChans
+0x801FFEAC	tevAmbReload	lbl_801FFEAC	while set, the ambient colour is loaded without comparing it to the last one
+0x801FFEB4	tevMatReload	lbl_801FFEB4	while set, the material colour is loaded without comparing it to the last one
 0x801FFEC0	mobjDefaultClass	lbl_801FFEC0	class HSD_MObjAlloc uses instead of hsdMObj
 0x801FFEC4	mobjCurrent	lbl_801FFEC4	set by HSD_MObjSetCurrent
 0x801FFEC8	mobjToonTObj	lbl_801FFEC8	texture used by materials with the toon flag 0x1000
@@ -511,6 +564,8 @@ address	symbol	old_symbol	evidence
 0x801FFF74	hsdInitDone	lbl_801FFF74	set by HSD_InitComponent
 0x801FFF78	hsdInitWarned	lbl_801FFF78	HSD_SetInitParameter reports a late call once
 0x801FFF7C	hsdInvalidateFlags	lbl_801FFF7C	set by hsdInvalidateCache, used by HSD_StartRender
+0x801FFF80	viPerfCount	lbl_801FFF80	retraces counted up to perf.frame_period
+0x801FFF84	viPerfRenew	lbl_801FFF84	new frames counted in the period, copied to perf.frame_renew
 0x801FFF88	objAllocList	lbl_801FFF88	list of the pools HSD_ObjAllocInit made
 0x801FFF90	robjExpArgs	lbl_801FFF90	argument buffer of expEvaluate
 0x801FFF94	robjExpArgsMax	lbl_801FFF94	its size

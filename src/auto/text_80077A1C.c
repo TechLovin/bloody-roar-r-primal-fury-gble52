@@ -285,9 +285,9 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     extern s32 taskSendAllMax(s32, s32);
     extern void fightCamShake(s32, s32);
     extern void fn_800470B0(s32, s32);
-    extern s32 lbl_801FF5B0;
-    extern s32 lbl_801FF5B4;
-    extern s32 lbl_801FF5B8;
+    extern s32 scrVar0;
+    extern s32 scrVar1;
+    extern s32 scrVar2;
     s32 *p58;
     s32 *p54;
     s32 r;
@@ -540,13 +540,13 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         slot = *p54;
         switch (slot) {
         case 0:
-            lbl_801FF5B0 = *p58;
+            scrVar0 = *p58;
             break;
         case 1:
-            lbl_801FF5B4 = *p58;
+            scrVar1 = *p58;
             break;
         case 2:
-            lbl_801FF5B8 = *p58;
+            scrVar2 = *p58;
             break;
         }
         break;
@@ -557,13 +557,13 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         slot = *p54;
         switch (slot) {
         case 0:
-            *p58 = lbl_801FF5B0;
+            *p58 = scrVar0;
             break;
         case 1:
-            *p58 = lbl_801FF5B4;
+            *p58 = scrVar1;
             break;
         case 2:
-            *p58 = lbl_801FF5B8;
+            *p58 = scrVar2;
             break;
         }
         break;

@@ -2158,8 +2158,8 @@ static inline s32 SelectFindChara(Fn50F90Obj *obj, s32 id) {
 
 static s32 dbgSelectChrs[4];
 static s32 dbgSelectColors[4];
-static s32 lbl_801AC050[4][9];
-static s32 lbl_801AC0E0[4][9];
+static s32 dbgSelectMembers[4][9];
+static s32 dbgSelectMemberColors[4][9];
 
 s32 dbgSelectInit(Fn50F90Obj *obj) {
     extern s32 dbgSelectStage;
@@ -2173,8 +2173,8 @@ s32 dbgSelectInit(Fn50F90Obj *obj) {
             dbgSelectChrs[i] = 0;
             dbgSelectColors[i] = 1;
             for (j = 0; j < 9; j++) {
-                lbl_801AC050[i][j] = 0;
-                lbl_801AC0E0[i][j] = 1;
+                dbgSelectMembers[i][j] = 0;
+                dbgSelectMemberColors[i][j] = 1;
             }
         }
         dbgSelectStage = 0;
@@ -2182,7 +2182,7 @@ s32 dbgSelectInit(Fn50F90Obj *obj) {
         dbgSelectColors[0] = 0;
         dbgSelectChrs[1] = 0xB;
         for (j = 0; j < 9; j++) {
-            lbl_801AC0E0[0][j] = 0;
+            dbgSelectMemberColors[0][j] = 0;
         }
     }
     obj->workFlags = 0;
@@ -2215,8 +2215,8 @@ s32 dbgSelectInit(Fn50F90Obj *obj) {
             }
             if (gameWork.mode == 8) {
                 obj->flags[i] = 0x10;
-                obj->cursor[i] = SelectFindChara(obj, lbl_801AC050[i][0]);
-                obj->color[i] = lbl_801AC0E0[i][0];
+                obj->cursor[i] = SelectFindChara(obj, dbgSelectMembers[i][0]);
+                obj->color[i] = dbgSelectMemberColors[i][0];
             }
         } else {
             obj->flags[i] = 2;
@@ -2376,7 +2376,7 @@ s32 dbgSelectDecide(Fn50F90Obj *obj, s32 idx, s32 color) {
         id = obj->chars[obj->cursor[idx]] & 0xFF;
     }
     if (obj->flags[idx] & 0x10) {
-        lbl_801AC050[idx][obj->memberCount[idx]] = id;
+        dbgSelectMembers[idx][obj->memberCount[idx]] = id;
         chr = obj->chars[obj->cursor[idx]] & 0xFF;
         obj->members[idx][obj->memberCount[idx]] = chr;
         obj->memberColors[idx][obj->memberCount[idx]] = color;
@@ -2390,8 +2390,8 @@ s32 dbgSelectDecide(Fn50F90Obj *obj, s32 idx, s32 color) {
             }
             obj->decided[idx] = 1;
         } else {
-            obj->cursor[idx] = SelectFindCursor(obj, lbl_801AC050[idx][obj->memberCount[idx]]);
-            obj->color[idx] = lbl_801AC0E0[idx][obj->memberCount[idx]];
+            obj->cursor[idx] = SelectFindCursor(obj, dbgSelectMembers[idx][obj->memberCount[idx]]);
+            obj->color[idx] = dbgSelectMemberColors[idx][obj->memberCount[idx]];
             obj->busyCount++;
         }
         return 1;

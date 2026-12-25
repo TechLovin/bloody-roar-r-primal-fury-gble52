@@ -71,7 +71,7 @@ void hostPushEvent(s32 arg0) {
     extern s32 hostEvents[];
     extern s32 hostEventCount;
     extern s32 hostEventPos;
-    extern s32 lbl_801FF7A8;
+    extern s32 hostEventRepeats;
     s32 n = hostEventCount;
     if (n <= 0x100) {
         if (arg0 == 5 && n != 0) {
@@ -79,7 +79,7 @@ void hostPushEvent(s32 arg0) {
             idx += hostEventPos;
             idx--;
             if (hostEvents[idx % 256] == 5) {
-                lbl_801FF7A8++;
+                hostEventRepeats++;
                 return;
             }
         }
@@ -111,7 +111,7 @@ s32 hostOpen(s32 arg0) {
     extern s32 hostExiChannel;
     extern s32 hostEventCount;
     extern s32 hostEventPos;
-    extern s32 lbl_801FF7A8;
+    extern s32 hostEventRepeats;
     extern s32 hostConnected;
     extern s32 hostFioPending;
     extern s32 lbl_801FF7B4;
@@ -130,7 +130,7 @@ s32 hostOpen(s32 arg0) {
     hostExiChannel = var_r3;
     lbl_801FF7B4 = 1;
     hostConnected = 0;
-    lbl_801FF7A8 = 0;
+    hostEventRepeats = 0;
     hostEventCount = 0;
     hostEventPos = 0;
     if (MCCInit(hostExiChannel, 0, &hostPushEvent) == 0) {
@@ -168,10 +168,10 @@ s32 hostUpdate(void) {
     extern s32 hostExiChannel;
     extern s32 hostEventCount;
     extern s32 hostEventPos;
-    extern s32 lbl_801FF7A8;
+    extern s32 hostEventRepeats;
     extern s32 hostConnected;
     extern s32 hostFioPending;
-    extern s32 lbl_801FF7B8;
+    extern s32 hostReinit;
     s32 cmd;
     s32 pos;
     while (hostEventCount != 0) {
@@ -183,11 +183,11 @@ s32 hostUpdate(void) {
         case 2:
             if (hostFioPending != 0 && FIOInit(hostExiChannel, 1, 10) != 0) {
                 hostConnected = 1;
-                lbl_801FF7B8 = 0;
+                hostReinit = 0;
             }
             break;
         case 1:
-            if (lbl_801FF7B8 != 0) {
+            if (hostReinit != 0) {
                 hostConnected = 0;
                 hostEventCount = 0;
                 hostEventPos = 0;
@@ -200,21 +200,21 @@ s32 hostUpdate(void) {
                 }
                 hostFioPending = 1;
             } else {
-                lbl_801FF7B8 = 1;
+                hostReinit = 1;
             }
             break;
         case 3:
-            lbl_801FF7B8 = 1;
+            hostReinit = 1;
             break;
         case 4:
-            lbl_801FF7B8 = 1;
+            hostReinit = 1;
             break;
         case 5:
-            lbl_801FF7A8 = 0;
-            lbl_801FF7B8 = 1;
+            hostEventRepeats = 0;
+            hostReinit = 1;
             break;
         case 0:
-            lbl_801FF7B8 = 1;
+            hostReinit = 1;
             break;
         }
     }

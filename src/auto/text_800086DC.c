@@ -22,7 +22,7 @@ typedef struct Ent8D70 { s32 a, b, c, d, e; f32 x, y; char buf[0x80]; } Ent8D70;
 extern int heapAlloc();
 extern void vsprintf(void *, const char *, void *);
 typedef struct EN8EC4 { struct EN8EC4 *next; int kind; int charWidth; int charHeight; int color; } EN8EC4;
-extern f32 lbl_801FF480, lbl_801FF484, dbgSavedX, dbgSavedY;
+extern f32 dbgSavedX, dbgSavedY, dbgSavedMarginX, dbgSavedOffsetY;
 extern int dbgTextColors[];
 
 static inline int hexnib(u8 c) {
@@ -357,16 +357,16 @@ s32 dbgDrawString(char *str, GXColor col, Ent8D70 *e) {
             i++;
             switch (str[i]) {
             case 'l':
-                o->k = lbl_801FF480;
-                o->l = lbl_801FF484;
-                o->g = dbgSavedX;
-                o->h = dbgSavedY;
+                o->k = dbgSavedX;
+                o->l = dbgSavedY;
+                o->g = dbgSavedMarginX;
+                o->h = dbgSavedOffsetY;
                 break;
             case 's':
-                lbl_801FF480 = o->k;
-                lbl_801FF484 = o->l;
-                dbgSavedX = o->g;
-                dbgSavedY = o->h;
+                dbgSavedX = o->k;
+                dbgSavedY = o->l;
+                dbgSavedMarginX = o->g;
+                dbgSavedOffsetY = o->h;
                 break;
             default:
                 *(int *)&col = dbgTextColors[str[i] & 7];

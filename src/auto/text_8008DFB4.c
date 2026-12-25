@@ -336,32 +336,32 @@ s32 sndBankReset(void) {
 s32 sndBankGetName(void *arg0, s32 arg1, s32 arg2) {
     extern void assetMakePath(void *, s32, s32, s32, s32, void *);
     extern char sndRequests[];
-    extern s32 lbl_801FF648;
+    extern s32 sndBankGroup;
     extern char lbl_801FEA60;
     char *p = sndRequests;
     s32 i4 = arg2 * 4;
     s32 off = 0;
-    lbl_801FF648 = -1;
+    sndBankGroup = -1;
     *(s32 *)(p + 0x430 + i4) = arg1;
     switch (arg2) {
     case 0:
         switch (arg1) {
         case 0:
-            lbl_801FF648 = 0;
+            sndBankGroup = 0;
             off = 0;
             assetMakePath(arg0, 0, 0, 0x1e, 0, &lbl_801FEA60);
             break;
         }
         break;
     case 5:
-        lbl_801FF648 = 1;
+        sndBankGroup = 1;
         off = 0x10;
         assetMakePath(arg0, 4, 0, 0x1e, 1, &lbl_801FEA60);
         break;
     case 1:
         switch (arg1) {
         case 0:
-            lbl_801FF648 = 2;
+            sndBankGroup = 2;
             off = 0xc0;
             assetMakePath(arg0, 4, 0, 0x1e, 0, &lbl_801FEA60);
             break;
@@ -370,18 +370,18 @@ s32 sndBankGetName(void *arg0, s32 arg1, s32 arg2) {
     case 4: {
         s32 x;
         switch (arg1) {
-        case 1: lbl_801FF648 = 0x14; off = 0x980; x = 1; break;
-        case 2: lbl_801FF648 = 0x15; off = 0x9a0; x = 2; break;
-        case 3: lbl_801FF648 = 0x16; off = 0x9c0; x = 3; break;
-        case 4: lbl_801FF648 = 0x17; off = 0x9e0; x = 4; break;
-        case 5: lbl_801FF648 = 0x18; off = 0xa00; x = 5; break;
-        case 6: lbl_801FF648 = 0x19; off = 0xa20; x = 6; break;
-        case 7: lbl_801FF648 = 0x1a; off = 0xa40; x = 7; break;
-        case 8: lbl_801FF648 = 0x1b; off = 0xa60; x = 8; break;
-        case 9: lbl_801FF648 = 0x1c; off = 0xa80; x = 9; break;
-        case 10: lbl_801FF648 = 0x1c; off = 0xa80; x = 10; break;
+        case 1: sndBankGroup = 0x14; off = 0x980; x = 1; break;
+        case 2: sndBankGroup = 0x15; off = 0x9a0; x = 2; break;
+        case 3: sndBankGroup = 0x16; off = 0x9c0; x = 3; break;
+        case 4: sndBankGroup = 0x17; off = 0x9e0; x = 4; break;
+        case 5: sndBankGroup = 0x18; off = 0xa00; x = 5; break;
+        case 6: sndBankGroup = 0x19; off = 0xa20; x = 6; break;
+        case 7: sndBankGroup = 0x1a; off = 0xa40; x = 7; break;
+        case 8: sndBankGroup = 0x1b; off = 0xa60; x = 8; break;
+        case 9: sndBankGroup = 0x1c; off = 0xa80; x = 9; break;
+        case 10: sndBankGroup = 0x1c; off = 0xa80; x = 10; break;
         case 0:
-        default: lbl_801FF648 = 0x1c; off = 0xa80; x = 9; break;
+        default: sndBankGroup = 0x1c; off = 0xa80; x = 9; break;
         }
         assetMakePath(arg0, 2, x, 0x1e, 0, &lbl_801FEA60);
         break;
@@ -390,25 +390,25 @@ s32 sndBankGetName(void *arg0, s32 arg1, s32 arg2) {
     case 3: {
         s32 x;
         switch (arg1) {
-        case 11: lbl_801FF648 = 3; off = 0x100; x = 0xb; break;
-        case 16: lbl_801FF648 = 4; off = 0x180; x = 0x10; break;
-        case 17: lbl_801FF648 = 5; off = 0x200; x = 0x11; break;
-        case 13: lbl_801FF648 = 6; off = 0x280; x = 0xd; break;
-        case 8: lbl_801FF648 = 7; off = 0x300; x = 8; break;
-        case 14: lbl_801FF648 = 8; off = 0x380; x = 0xe; break;
-        case 10: lbl_801FF648 = 9; off = 0x400; x = 0xa; break;
-        case 12: lbl_801FF648 = 10; off = 0x480; x = 0xc; break;
-        case 3: lbl_801FF648 = 11; off = 0x500; x = 3; break;
-        case 1: lbl_801FF648 = 12; off = 0x580; x = 1; break;
-        case 2: lbl_801FF648 = 13; off = 0x600; x = 2; break;
-        case 6: lbl_801FF648 = 14; off = 0x680; x = 6; break;
-        case 7: lbl_801FF648 = 15; off = 0x700; x = 7; break;
-        case 4: lbl_801FF648 = 16; off = 0x780; x = 4; break;
-        case 9: lbl_801FF648 = 17; off = 0x800; x = 9; break;
-        case 15: lbl_801FF648 = 18; off = 0x880; x = 0xf; break;
-        case 5: lbl_801FF648 = 19; off = 0x900; x = 5; break;
+        case 11: sndBankGroup = 3; off = 0x100; x = 0xb; break;
+        case 16: sndBankGroup = 4; off = 0x180; x = 0x10; break;
+        case 17: sndBankGroup = 5; off = 0x200; x = 0x11; break;
+        case 13: sndBankGroup = 6; off = 0x280; x = 0xd; break;
+        case 8: sndBankGroup = 7; off = 0x300; x = 8; break;
+        case 14: sndBankGroup = 8; off = 0x380; x = 0xe; break;
+        case 10: sndBankGroup = 9; off = 0x400; x = 0xa; break;
+        case 12: sndBankGroup = 10; off = 0x480; x = 0xc; break;
+        case 3: sndBankGroup = 11; off = 0x500; x = 3; break;
+        case 1: sndBankGroup = 12; off = 0x580; x = 1; break;
+        case 2: sndBankGroup = 13; off = 0x600; x = 2; break;
+        case 6: sndBankGroup = 14; off = 0x680; x = 6; break;
+        case 7: sndBankGroup = 15; off = 0x700; x = 7; break;
+        case 4: sndBankGroup = 16; off = 0x780; x = 4; break;
+        case 9: sndBankGroup = 17; off = 0x800; x = 9; break;
+        case 15: sndBankGroup = 18; off = 0x880; x = 0xf; break;
+        case 5: sndBankGroup = 19; off = 0x900; x = 5; break;
         case 0:
-        default: lbl_801FF648 = 7; off = 0x300; x = 0x11; break;
+        default: sndBankGroup = 7; off = 0x300; x = 0x11; break;
         }
         assetMakePath(arg0, 1, x, 0x1e, 0, &lbl_801FEA60);
         break;
@@ -418,7 +418,7 @@ s32 sndBankGetName(void *arg0, s32 arg1, s32 arg2) {
         off += 0x40;
     }
     ((s32 *)(p + 0x418))[arg2] = off;
-    (p + 0x448)[lbl_801FF648] = 1;
+    (p + 0x448)[sndBankGroup] = 1;
     return 1;
 }
 
@@ -426,7 +426,7 @@ s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2) {
     s32 sndLoadGroup(void *, u16);
     s32 sndBankGetName(void *, s32, s32, s32);
     extern s32 sndBankCount;
-    extern s32 lbl_801FF648;
+    extern s32 sndBankGroup;
     char sp14[0x100];
     s32 temp_r3;
 
@@ -437,7 +437,7 @@ s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2) {
     if (temp_r3 == 0) {
         return -1;
     }
-    if (sndLoadGroup(&sp14, (u16) lbl_801FF648) == 0) {
+    if (sndLoadGroup(&sp14, (u16) sndBankGroup) == 0) {
         return 0;
     }
     sndBankCount += 1;
@@ -484,7 +484,7 @@ s32 bgmPlay(u32 arg0) {
     extern char lbl_801FEAAC[4], lbl_801FEAB0[4], lbl_801FEAB4[4], lbl_801FEAB8[4], lbl_801FEABC[4], lbl_801FEAC0[4];
     extern char lbl_801886EC[];
     extern Unk911F8 bgmTrackInfo[];
-    extern s32 lbl_801FF618, lbl_801FF61C, bgmTrack, lbl_801FF624;
+    extern s32 lbl_801FF618, lbl_801FF61C, bgmTrack, bgmRepeat;
     extern s32 sprintf(char *s, const char *fmt, ...);
     char buf[0xFC];
     char pad[4];
@@ -498,39 +498,39 @@ s32 bgmPlay(u32 arg0) {
         return 0;
     }
     bgmTrack = arg0;
-    lbl_801FF624 = 0;
+    bgmRepeat = 0;
     lbl_801FF618 = 0;
     lbl_801FF61C = 0;
     switch (arg0) {
-    case 0: lbl_801FF624 = 0; name = lbl_801FEA64; break;
-    case 1: lbl_801FF624 = 1; name = lbl_801FEA68; break;
-    case 2: lbl_801FF624 = 1; name = lbl_801FEA6C; break;
-    case 3: lbl_801FF624 = 1; name = lbl_801FEA70; break;
-    case 4: lbl_801FF624 = 1; name = lbl_801FEA74; break;
-    case 5: lbl_801FF624 = 1; name = lbl_801FEA78; break;
-    case 6: lbl_801FF624 = 1; name = lbl_801FEA7C; break;
-    case 7: lbl_801FF624 = 1; name = lbl_801FEA80; break;
-    case 8: lbl_801FF624 = 1; name = lbl_801FEA84; break;
-    case 9: lbl_801FF624 = 1; name = lbl_801FEA88; break;
-    case 10: lbl_801FF624 = 1; name = lbl_801FEA8C; break;
-    case 11: lbl_801FF624 = 1; name = lbl_801FEA90; break;
-    case 12: lbl_801FF624 = 0; name = lbl_801FEA94; break;
-    case 13: lbl_801FF624 = 0; name = lbl_801FEA98; break;
-    case 14: lbl_801FF624 = 1; name = lbl_801FEA9C; break;
-    case 15: lbl_801FF624 = 0; name = lbl_801FEAA0; break;
-    case 16: lbl_801FF624 = 0; name = lbl_801FEAA4; break;
-    case 17: lbl_801FF624 = 0; name = lbl_801FEAA8; break;
-    case 18: lbl_801FF624 = 0; name = lbl_801FEAAC; break;
-    case 19: lbl_801FF624 = 0; name = lbl_801FEAB0; break;
-    case 20: lbl_801FF624 = 0; name = lbl_801FEAB4; break;
-    case 21: lbl_801FF624 = 1; name = lbl_801FEAB8; break;
-    case 22: lbl_801FF624 = 0; name = lbl_801FEABC; break;
-    case 23: name = lbl_801FEAC0; lbl_801FF624 = 0; break;
+    case 0: bgmRepeat = 0; name = lbl_801FEA64; break;
+    case 1: bgmRepeat = 1; name = lbl_801FEA68; break;
+    case 2: bgmRepeat = 1; name = lbl_801FEA6C; break;
+    case 3: bgmRepeat = 1; name = lbl_801FEA70; break;
+    case 4: bgmRepeat = 1; name = lbl_801FEA74; break;
+    case 5: bgmRepeat = 1; name = lbl_801FEA78; break;
+    case 6: bgmRepeat = 1; name = lbl_801FEA7C; break;
+    case 7: bgmRepeat = 1; name = lbl_801FEA80; break;
+    case 8: bgmRepeat = 1; name = lbl_801FEA84; break;
+    case 9: bgmRepeat = 1; name = lbl_801FEA88; break;
+    case 10: bgmRepeat = 1; name = lbl_801FEA8C; break;
+    case 11: bgmRepeat = 1; name = lbl_801FEA90; break;
+    case 12: bgmRepeat = 0; name = lbl_801FEA94; break;
+    case 13: bgmRepeat = 0; name = lbl_801FEA98; break;
+    case 14: bgmRepeat = 1; name = lbl_801FEA9C; break;
+    case 15: bgmRepeat = 0; name = lbl_801FEAA0; break;
+    case 16: bgmRepeat = 0; name = lbl_801FEAA4; break;
+    case 17: bgmRepeat = 0; name = lbl_801FEAA8; break;
+    case 18: bgmRepeat = 0; name = lbl_801FEAAC; break;
+    case 19: bgmRepeat = 0; name = lbl_801FEAB0; break;
+    case 20: bgmRepeat = 0; name = lbl_801FEAB4; break;
+    case 21: bgmRepeat = 1; name = lbl_801FEAB8; break;
+    case 22: bgmRepeat = 0; name = lbl_801FEABC; break;
+    case 23: name = lbl_801FEAC0; bgmRepeat = 0; break;
     }
     if (name != NULL) {
         sprintf(buf, lbl_801886EC, name);
         DTKQueueTrack((s32)buf, bgmTrackInfo, 0, 0);
-        if (lbl_801FF624 == 0) {
+        if (bgmRepeat == 0) {
             DTKSetRepeatMode(0);
         } else {
             DTKSetRepeatMode(2);

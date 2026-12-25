@@ -2,8 +2,8 @@
 #include "common.h"
 
 extern s32 lbl_801A5AF0[];
-extern s32 lbl_801FFEAC[2];
-extern s32 lbl_801FFEB4[2];
+extern s32 tevAmbReload[2];
+extern s32 tevMatReload[2];
 extern void __assert(void *, int, void *);
 extern void __assert(void *, int, void *);
 typedef struct { s32 a; s32 b; } Pair8;
@@ -116,8 +116,8 @@ static inline void copyColorRGB(GXColor *dst, GXColor *src) {
 }
 
 void HSD_SetupChannel(void *arg) {
-    extern s32 lbl_801FFEAC[2];
-    extern s32 lbl_801FFEB4[2];
+    extern s32 tevAmbReload[2];
+    extern s32 tevMatReload[2];
     HSD_Chan *ch = arg;
     s32 chan;
     s32 no;
@@ -131,8 +131,8 @@ void HSD_SetupChannel(void *arg) {
     no = chan & 3;
     idx = chan & 1;
     if (ch->enable != 0 && ch->amb_src == 0) {
-        if (lbl_801FFEAC[idx] != 0) {
-            lbl_801FFEAC[idx] = 0;
+        if (tevAmbReload[idx] != 0) {
+            tevAmbReload[idx] = 0;
             GXSetChanAmbColor(idx + 4, ch->amb_color);
             prev_ch[idx].amb_color = ch->amb_color;
         } else {
@@ -151,8 +151,8 @@ void HSD_SetupChannel(void *arg) {
     }
 amb_done:
     if (ch->mat_src == 0) {
-        if (lbl_801FFEB4[idx] != 0) {
-            lbl_801FFEB4[idx] = 0;
+        if (tevMatReload[idx] != 0) {
+            tevMatReload[idx] = 0;
             GXSetChanMatColor(idx + 4, ch->mat_color);
             prev_ch[idx].mat_color = ch->mat_color;
         } else {
@@ -443,13 +443,13 @@ void _HSD_StateInvalidateColorChannel(void) {
         { NULL, 3, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 2, NULL },
     };
     extern s32 stateNumChans;
-    extern s32 lbl_801FFEAC[2];
-    extern s32 lbl_801FFEB4[2];
+    extern s32 tevAmbReload[2];
+    extern s32 tevMatReload[2];
     memcpy(prev_ch, invalid_ch, sizeof(prev_ch));
-    lbl_801FFEAC[0] = 1;
-    lbl_801FFEAC[1] = 1;
-    lbl_801FFEB4[0] = 1;
-    lbl_801FFEB4[1] = 1;
+    tevAmbReload[0] = 1;
+    tevAmbReload[1] = 1;
+    tevMatReload[0] = 1;
+    tevMatReload[1] = 1;
     stateNumChans = -1;
 }
 

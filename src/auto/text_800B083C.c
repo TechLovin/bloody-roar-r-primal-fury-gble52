@@ -412,12 +412,12 @@ void jobjCountReset(void) {
     extern s32 jobjCountJoints;
     extern s32 jobjCountDObjs;
     extern s32 jobjCountMObjs;
-    extern s32 lbl_801FF764;
+    extern s32 jobjFindDepth;
     extern s32 jobjFindNthResult;
     jobjCountMObjs = 0;
     jobjCountDObjs = 0;
     jobjCountJoints = 0;
-    lbl_801FF764 = 0;
+    jobjFindDepth = 0;
     jobjFindNthResult = 0;
 }
 
@@ -425,7 +425,7 @@ s32 jobjCountGet(s32 arg0) {
     extern s32 jobjCountJoints;
     extern s32 jobjCountDObjs;
     extern s32 jobjCountMObjs;
-    extern s32 lbl_801FF764;
+    extern s32 jobjFindDepth;
     switch (arg0) {
     default:
         return jobjCountJoints;
@@ -434,19 +434,19 @@ s32 jobjCountGet(s32 arg0) {
     case 2:
         return jobjCountMObjs;
     case 3:
-        return lbl_801FF764;
+        return jobjFindDepth;
     }
 }
 
 extern s32 jobjCountJoints;
 extern s32 jobjCountDObjs;
 extern s32 jobjCountMObjs;
-extern s32 lbl_801FF764;
+extern s32 jobjFindDepth;
 extern void *jobjFindNthResult;
 extern s32 *gobjPLinkHeads;
 void *jobjFindNth(Node800B *arg0, u32 arg1, s32 arg2) {
     extern s32 jobjCountJoints;
-    extern s32 lbl_801FF764;
+    extern s32 jobjFindDepth;
     extern void *jobjFindNthResult;
     if (arg0 == NULL || jobjFindNthResult != NULL) {
         return jobjFindNthResult;
@@ -457,12 +457,12 @@ void *jobjFindNth(Node800B *arg0, u32 arg1, s32 arg2) {
     }
     jobjCountJoints += 1;
     if ((arg0 = (arg0 == NULL) ? NULL : arg0->child) != NULL) {
-        lbl_801FF764 += 1;
+        jobjFindDepth += 1;
         while (arg0 != NULL) {
             jobjFindNth(arg0, arg1, arg2);
             arg0 = (arg0 == NULL) ? NULL : arg0->next;
         }
-        lbl_801FF764 -= 1;
+        jobjFindDepth -= 1;
     }
     return jobjFindNthResult;
 }
@@ -544,7 +544,7 @@ void jobjCountTree(N12B8 *arg0, s32 arg1) {
     typedef struct { u8 d[0x100]; } Blk;
     extern Blk lbl_8017A208;
     extern s32 jobjCountJoints;
-    extern s32 lbl_801FF764;
+    extern s32 jobjFindDepth;
 
     if (arg0 == NULL) return;
     jobjCountJoints += 1;
@@ -576,11 +576,11 @@ void jobjCountTree(N12B8 *arg0, s32 arg1) {
         break;
     }
     if ((arg0 = HSD_JObjGetChild(arg0)) != NULL) {
-        lbl_801FF764 += 1;
+        jobjFindDepth += 1;
         for (; arg0 != NULL; arg0 = HSD_JObjGetNext(arg0)) {
             jobjCountTree(arg0, arg1);
         }
-        lbl_801FF764 -= 1;
+        jobjFindDepth -= 1;
     }
 }
 

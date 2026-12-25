@@ -25,11 +25,11 @@ static inline u8 *findBuffer(u16 state) {
 
 /* Read thread, its stack and its two message queues with their buffers. */
 static u8 hvqmDecodeOSThread[0x310];
-static u8 lbl_801CA6A0[0x2000];
-static char lbl_801CC6A0[0x20];
-static void *lbl_801CC6C0[0x10];
+static u8 hvqmDecodeStack[0x2000];
+static char hvqmDecodeQueue[0x20];
+static void *hvqmDecodeMsgs[0x10];
 static char hvqmDecodeWakeQueue[0x20];
-static void *lbl_801CC720[0x10];
+static void *hvqmDecodeWakeMsgs[0x10];
 s32 hvqmRead(u8 *arg0, s32 arg1);
 void HVQM4DecodeIpic(void *, s32 *, s32);
 void HVQM4DecodePpic(void *, s32 *, s32, s32);
@@ -65,7 +65,7 @@ typedef struct FnObj800E9E00 {
     u8 pad130[0x138 - 0x130]; s64 startTime; s64 time; s64 lastTime;
     u8 pad150[0x162 - 0x150]; u16 flags; u16 state;
 } FnObj800E9E00;
-extern s32 lbl_801FF8B4;
+extern s32 hvqmStartDelay;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern f32 lbl_80201578;
 extern f32 lbl_8020157C;
@@ -394,7 +394,7 @@ void hvqmDecodeWake(void) {
 
 s32 hvqmDecodeStop() {
     extern char mainHeap[];
-    extern char lbl_801CC6A0[];
+    extern char hvqmDecodeQueue[];
     extern char hvqmDecodeWakeQueue[];
     extern u8 *hvqmWork;
     void OSCancelThread();
@@ -406,7 +406,7 @@ s32 hvqmDecodeStop() {
     }
     OSCancelThread();
     heapFree(mainHeap, *(s32 *)(hvqmWork + 0xF0));
-    while (OSReceiveMessage(lbl_801CC6A0, &sp, 0) != 0) {}
+    while (OSReceiveMessage(hvqmDecodeQueue, &sp, 0) != 0) {}
     while (OSReceiveMessage(hvqmDecodeWakeQueue, &sp, 0) != 0) {}
     return 1;
 }
@@ -498,11 +498,11 @@ u8 *hvqmDecodeStart(u8 *p, u32 n) {
     *(u16 *)(p + 0x15E) = 0;
     *(u16 *)(p + 0x160) = 0;
     HVQM4SetBuffer(p + 0xA0, *(u32 *)(p + 0xF8) + ROUND_UP_32(*(u32 *)(p + 0x130) * 0x10), *(u32 *)(p + 0xF8));
-    while (OSReceiveMessage(lbl_801CC6A0, sp10, 0) != 0) {
+    while (OSReceiveMessage(hvqmDecodeQueue, sp10, 0) != 0) {
     }
     while (OSReceiveMessage(hvqmDecodeWakeQueue, sp10, 0) != 0) {
     }
-    if (OSCreateThread(hvqmDecodeOSThread, hvqmDecodeThread, 0, lbl_801CA6A0 + 0x2000, 0x2000, 0x18, 1) == 0) {
+    if (OSCreateThread(hvqmDecodeOSThread, hvqmDecodeThread, 0, hvqmDecodeStack + 0x2000, 0x2000, 0x18, 1) == 0) {
         return NULL;
     }
     OSResumeThread(hvqmDecodeOSThread);
@@ -511,8 +511,8 @@ u8 *hvqmDecodeStart(u8 *p, u32 n) {
 
 void hvqmDecodeInit(void) {
     void OSInitMessageQueue(void *, void *, int);
-    OSInitMessageQueue(lbl_801CC6A0, lbl_801CC6C0, 0x10);
-    OSInitMessageQueue(hvqmDecodeWakeQueue, lbl_801CC720, 0x10);
+    OSInitMessageQueue(hvqmDecodeQueue, hvqmDecodeMsgs, 0x10);
+    OSInitMessageQueue(hvqmDecodeWakeQueue, hvqmDecodeWakeMsgs, 0x10);
 }
 
 s32 hvqmAudioCheck(RingBuf *arg0, u32 arg1) {
@@ -559,16 +559,16 @@ s32 hvqmCheckFrame(FnObj800E9E00* obj, u32 arg1) {
     if (obj->state & 1) {
         for (i = 0; i < count; i++) {
             if ((u32)obj->frames[i].state == 0) {
-                lbl_801FF8B4 = 0;
+                hvqmStartDelay = 0;
                 return 0;
             }
         }
         obj->state &= ~1;
         obj->startTime = obj->time;
-        lbl_801FF8B4++;
+        hvqmStartDelay++;
     }
-    if (lbl_801FF8B4 < 3) {
-        lbl_801FF8B4++;
+    if (hvqmStartDelay < 3) {
+        hvqmStartDelay++;
         return 1;
     }
     if (arg1 >= obj->frameCount) {
@@ -692,7 +692,7 @@ s32 hvqmShowFrame(Obj800EA *o, s32 arg1, u32 arg2) {
 void hvqmAudioCopyLeft(s16 *arg0, u32 arg1) {
     extern void **hvqmAudioFilledQueue;
     extern void **hvqmAudioReadyQueue;
-    extern void **lbl_801FF8AC;
+    extern void **hvqmAudioHalfQueue;
     extern u32 hvqmWork;
     s32 intr;
     s16 *dst;
@@ -702,10 +702,10 @@ void hvqmAudioCopyLeft(s16 *arg0, u32 arg1) {
     s16 *src;
     intr = OSDisableInterrupts();
     if (hvqmWork != 0) {
-        if (lbl_801FF8AC != NULL) {
+        if (hvqmAudioHalfQueue != NULL) {
             dst = arg0;
             for (i = 0; i < 4; i++) {
-                if ((node = q_pop(&lbl_801FF8AC)) != NULL) {
+                if ((node = q_pop(&hvqmAudioHalfQueue)) != NULL) {
                     src = (s16 *)(node + 3);
                     for (j = 0; j < arg1; j += 4) {
                         *dst++ = src[1];
@@ -723,7 +723,7 @@ void hvqmAudioCopyLeft(s16 *arg0, u32 arg1) {
                         *dst++ = src[1];
                         src += 2;
                     }
-                    q_push(&lbl_801FF8AC, node);
+                    q_push(&hvqmAudioHalfQueue, node);
                 }
             }
         }
@@ -734,7 +734,7 @@ void hvqmAudioCopyLeft(s16 *arg0, u32 arg1) {
 void hvqmAudioCopyRight(s16 *arg0, u32 arg1) {
     extern void **hvqmAudioFilledQueue;
     extern void **hvqmAudioReadyQueue;
-    extern void **lbl_801FF8AC;
+    extern void **hvqmAudioHalfQueue;
     extern u32 hvqmWork;
     s32 intr;
     s16 *dst;
@@ -744,10 +744,10 @@ void hvqmAudioCopyRight(s16 *arg0, u32 arg1) {
     s16 *src;
     intr = OSDisableInterrupts();
     if (hvqmWork != 0) {
-        if (lbl_801FF8AC != NULL) {
+        if (hvqmAudioHalfQueue != NULL) {
             dst = arg0;
             for (i = 0; i < 4; i++) {
-                if ((node = q_pop(&lbl_801FF8AC)) != NULL) {
+                if ((node = q_pop(&hvqmAudioHalfQueue)) != NULL) {
                     src = (s16 *)(node + 3);
                     for (j = 0; j < arg1; j += 4) {
                         *dst++ = *src;
@@ -765,7 +765,7 @@ void hvqmAudioCopyRight(s16 *arg0, u32 arg1) {
                         *dst++ = *src;
                         src += 2;
                     }
-                    q_push(&lbl_801FF8AC, node);
+                    q_push(&hvqmAudioHalfQueue, node);
                 }
             }
         }
@@ -986,7 +986,7 @@ void *hvqmOpen(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     extern s32 hvqmAudioFilledQueue;
     extern s32 hvqmAudioPlayingQueue;
     extern s32 hvqmAudioReadyQueue;
-    extern s32 lbl_801FF8AC;
+    extern s32 hvqmAudioHalfQueue;
     extern u8 *hvqmWork;
     u8 *p;
     void **node;
@@ -1009,7 +1009,7 @@ void *hvqmOpen(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     hvqmAudioFilledQueue = 0;
     hvqmAudioPlayingQueue = 0;
     hvqmAudioReadyQueue = 0;
-    lbl_801FF8AC = 0;
+    hvqmAudioHalfQueue = 0;
     do {
         q_push(&hvqmAudioFreeQueue, node);
         i++;

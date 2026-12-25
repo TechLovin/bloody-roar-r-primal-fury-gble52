@@ -9,8 +9,8 @@ extern void VIConfigure(void *);
 extern void VISetBlack(s32);
 extern void VIFlush(void);
 extern void VISetNextFrameBuffer(s32);
-extern s32 lbl_801FFF80;
-extern s32 lbl_801FFF84;
+extern s32 viPerfCount;
+extern s32 viPerfRenew;
 
 static inline s32 fa58_find(u8 *e, s32 v) {
     s32 i;
@@ -164,12 +164,12 @@ void HSD_VIPreRetraceCB(void *arg0) {
         VIFlush();
     }
     if (renew) {
-        lbl_801FFF84++;
+        viPerfRenew++;
     }
-    if (++lbl_801FFF80 >= HSD_VIData.perf.frame_period) {
-        HSD_VIData.perf.frame_renew = lbl_801FFF84;
-        lbl_801FFF84 = 0;
-        lbl_801FFF80 = 0;
+    if (++viPerfCount >= HSD_VIData.perf.frame_period) {
+        HSD_VIData.perf.frame_renew = viPerfRenew;
+        viPerfRenew = 0;
+        viPerfCount = 0;
     }
     if (HSD_VIData.pre_cb != NULL) {
         HSD_VIData.pre_cb((s32)arg0);

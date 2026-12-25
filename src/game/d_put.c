@@ -755,7 +755,7 @@ void texSetTevYuv(void) {
     void GXSetTevSwapModeTable(int, int, int, int, int);
     void GXSetTevOrder(int, int, int, int);
     void GXSetNumTevStages(int);
-    extern s32 lbl_801FF700;
+    extern s32 texTevChanged;
 
     GXSetTexCoordGen_(0, 1, 4, 0x3C);
     GXSetTexCoordGen_(1, 1, 4, 0x3C);
@@ -807,7 +807,7 @@ void texSetTevYuv(void) {
     GXSetTevSwapModeTable(0, 0, 1, 2, 3);
     GXSetTevSwapModeTable(1, 0, 3, 3, 3);
     GXSetTevSwapModeTable(2, 0, 0, 3, 0);
-    lbl_801FF700 |= 0x20;
+    texTevChanged |= 0x20;
 }
 
 extern u8 texRippleData[];
@@ -851,9 +851,9 @@ void texSetIndirect(s32 arg0) {
     extern char lbl_801AEEC0[];
     extern char lbl_80196940[];
     extern u8 sysWork[];
-    extern s32 lbl_801FF700;
+    extern s32 texTevChanged;
     extern f32 texRipplePhase;
-    extern u32 lbl_801FF730;
+    extern u32 texRippleBack;
     extern f32 lbl_80201178, lbl_8020117C;
     extern void texMakeRipple(s32, f32, f32, f32, f32);
     extern void GXSetIndTexMtx(s32, f32 (*)[3], s8);
@@ -904,21 +904,21 @@ void texSetIndirect(s32 arg0) {
     GXLoadTexMtxImm(m, 0x1E, 0);
     texRipplePhase -= 0.06f;
     if ((*(u32 *)(sysWork + 0x34) >> 2) & 1) {
-        if (lbl_801FF730 & 1) {
+        if (texRippleBack & 1) {
             *p = *p + *(f32 *)(b + 0x390);
             if (lbl_8020114C != *(f32 *)(b + 0x38C) && *p > *(f32 *)(b + 0x38C)) {
                 *p = *(f32 *)(b + 0x38C);
-                lbl_801FF730 &= ~1;
+                texRippleBack &= ~1;
             }
         } else {
             *p = *p - *(f32 *)(b + 0x390);
             if (lbl_8020114C != *(f32 *)(b + 0x388) && *p < *(f32 *)(b + 0x388)) {
                 *p = *(f32 *)(b + 0x388);
-                lbl_801FF730 |= 1;
+                texRippleBack |= 1;
             }
         }
     }
-    lbl_801FF700 |= 0x40;
+    texTevChanged |= 0x40;
 }
 
 void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
@@ -947,7 +947,7 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
     extern void __assert(void *, s32, void *);
     extern s16 lbl_80196D00[8];
     extern u8 lbl_801FECE0, lbl_801FECE8;
-    extern u32 lbl_801FF700;
+    extern u32 texTevChanged;
     extern f32 lbl_8020114C;
     u8 sp64[0xC];
     u8 sp44[0x20];
@@ -957,14 +957,14 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
     s32 f1, f2, i;
     s32 w;
     u16 b, c;
-    if (lbl_801FF700 & 0x20) {
+    if (texTevChanged & 0x20) {
         GXSetTevSwapModeTable(0, 0, 1, 2, 3);
         GXSetTevSwapMode(0, 0, 0);
-        lbl_801FF700 &= ~0x20;
+        texTevChanged &= ~0x20;
     }
-    if (lbl_801FF700 & 0x40) {
+    if (texTevChanged & 0x40) {
         GXSetTevDirect(0);
-        lbl_801FF700 &= ~0x40;
+        texTevChanged &= ~0x40;
     }
     if (p0 != NULL) {
         if (p0[0] <= arg2) {
@@ -1167,19 +1167,19 @@ void *drawScreenCopy(s32 arg0) {
 }
 
 void texSetTevMode(s32 arg0) {
-    extern u32 lbl_801FF700;
+    extern u32 texTevChanged;
     extern void GXSetTevColorIn(s32, s32, s32, s32, s32);
     extern void GXSetTevColorOp(s32, s32, s32, s32, s32, s32);
     extern void GXSetTevAlphaIn(s32, s32, s32, s32, s32);
     extern void GXSetTevAlphaOp(s32, s32, s32, s32, s32, s32);
     extern void GXSetTevOp(s32, s32);
     u32 v;
-    if ((lbl_801FF700 & 0x10) && (lbl_801FF700 & 0xF) == (arg0 & 0xF)) {
+    if ((texTevChanged & 0x10) && (texTevChanged & 0xF) == (arg0 & 0xF)) {
         return;
     }
     v = arg0 & 0xF;
-    lbl_801FF700 = (lbl_801FF700 & ~0xF);
-    lbl_801FF700 |= v | 0x10;
+    texTevChanged = (texTevChanged & ~0xF);
+    texTevChanged |= v | 0x10;
     switch (v) {
     default:
         GXSetTevColorIn(0, 0xF, 8, 0xA, 0xF);
@@ -1228,7 +1228,7 @@ void drawSetRenderMode(u32 arg, s32 arg1) {
     M2C_UNK GXSetAlphaUpdate(M2C_UNK);
     M2C_UNK GXSetZMode(M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK GXSetZCompLoc(M2C_UNK);
-    extern s32 lbl_801FF700;
+    extern s32 texTevChanged;
     static const T4_800A lbl_80201180 = { 0x80, 0x80, 0x80, 0x40 };
     static const T4_800A lbl_80201184 = { 0xFF, 0xFF, 0xFF, 0xFF };
     u8 arg0;
@@ -1290,10 +1290,10 @@ void drawSetRenderMode(u32 arg, s32 arg1) {
     }
     switch (arg1) {
     case 1:
-        lbl_801FF700 |= 0x80;
+        texTevChanged |= 0x80;
         return;
     case -1:
-        lbl_801FF700 &= 0xFFFFFF7F;
+        texTevChanged &= 0xFFFFFF7F;
         /* fallthrough */
     case 0:
         return;
@@ -1659,7 +1659,7 @@ void spriteCurClear(void) {
 
 void spriteDraw(void *arg0, u32 arg1) {
     extern IdTable800A lbl_801AEEC0;
-    extern u32 lbl_801FF700;
+    extern u32 texTevChanged;
     extern void drawSetRenderMode(u8, s32);
     extern void mtxSetTrans(void *, f32, f32, f32);
     extern void mtxCopyTrans(void *, void *);
@@ -1704,7 +1704,7 @@ void spriteDraw(void *arg0, u32 arg1) {
         texLoad((u32)grp, obj->texFlags, x, obj->image, obj->palette);
         if ((u8)obj->flags != 0) {
             drawSetRenderMode((u8)obj->flags, -1);
-        } else if (!(lbl_801FF700 & 0x80)) {
+        } else if (!(texTevChanged & 0x80)) {
             drawSetRenderMode(0x16, 1);
         }
         PSMTXIdentity(sp24);
@@ -3173,7 +3173,7 @@ static inline void drawTextObj(SndO68D8 *text) {
 void drawSpritesAndText(char *arg0, unsigned int arg1) {
     extern u8 lbl_80196940[];
     extern s32 lbl_801AEEC0[];
-    extern u32 lbl_801FF700;
+    extern u32 texTevChanged;
     u8 *base = lbl_80196940;
     SndO68D8 *obj;
     SprObj *spr;
@@ -3204,15 +3204,15 @@ void drawSpritesAndText(char *arg0, unsigned int arg1) {
             drawScreenCopy(9);
         }
         HSD_StateInvalidate(-1);
-        lbl_801FF700 &= ~0x90;
-        if (lbl_801FF700 & 0x20) {
+        texTevChanged &= ~0x90;
+        if (texTevChanged & 0x20) {
             GXSetTevSwapModeTable(0, 0, 1, 2, 3);
             GXSetTevSwapMode(0, 0, 0);
-            lbl_801FF700 &= ~0x20;
+            texTevChanged &= ~0x20;
         }
-        if (lbl_801FF700 & 0x40) {
+        if (texTevChanged & 0x40) {
             GXSetTevDirect(0);
-            lbl_801FF700 &= ~0x40;
+            texTevChanged &= ~0x40;
         }
     }
 }
@@ -3564,7 +3564,7 @@ void spriteListGXProc(void *arg0, u32 arg1) {
     extern void HSD_StateInvalidate(s32);
     extern int HSD_CObjGetCurrent();
     extern Blk lbl_80196940;
-    extern s32 lbl_801FF700;
+    extern s32 texTevChanged;
     extern s32 spriteListCObj;
     Blk *b = &lbl_80196940;
     Ent *e;
@@ -3605,15 +3605,15 @@ void spriteListGXProc(void *arg0, u32 arg1) {
                 GXSetCurrentMtx(0);
                 spriteDraw(c->arg, temp_r26);
                 HSD_StateInvalidate(-1);
-                lbl_801FF700 &= ~0x90;
-                if (lbl_801FF700 & 0x20) {
+                texTevChanged &= ~0x90;
+                if (texTevChanged & 0x20) {
                     GXSetTevSwapModeTable(0, 0, 1, 2, 3);
                     GXSetTevSwapMode(0, 0, 0);
-                    lbl_801FF700 &= ~0x20;
+                    texTevChanged &= ~0x20;
                 }
-                if (lbl_801FF700 & 0x40) {
+                if (texTevChanged & 0x40) {
                     GXSetTevDirect(0);
-                    lbl_801FF700 &= ~0x40;
+                    texTevChanged &= ~0x40;
                 }
                 fogOn();
                 camSetupScaled(spriteListCObj);
@@ -4543,7 +4543,7 @@ static inline void effDrawLine(u8 *node, void *mtx, u8 prev) {
 
 void primGXProc(u8 *arg0, u32 arg1) {
     extern u8 lbl_80196940[];
-    extern u32 lbl_801FF700;
+    extern u32 texTevChanged;
     void GXSetCurrentMtx(s32);
     void *HSD_CObjGetViewingMtxPtr();
     void *HSD_CObjGetCurrent();
@@ -4583,7 +4583,7 @@ void primGXProc(u8 *arg0, u32 arg1) {
             if (node->active != 0) {
                 if ((u8)node->flags != 0) {
                     drawSetRenderMode((u8)node->flags, -1);
-                } else if (!(lbl_801FF700 & 0x80)) {
+                } else if (!(texTevChanged & 0x80)) {
                     drawSetRenderMode(0x14, 1);
                 }
                 type = node->active;
@@ -4630,15 +4630,15 @@ void primGXProc(u8 *arg0, u32 arg1) {
             prev = node->active;
         }
         HSD_StateInvalidate(-1);
-        lbl_801FF700 &= ~0x90;
-        if (lbl_801FF700 & 0x20) {
+        texTevChanged &= ~0x90;
+        if (texTevChanged & 0x20) {
             GXSetTevSwapModeTable(0, 0, 1, 2, 3);
             GXSetTevSwapMode(0, 0, 0);
-            lbl_801FF700 &= ~0x20;
+            texTevChanged &= ~0x20;
         }
-        if (lbl_801FF700 & 0x40) {
+        if (texTevChanged & 0x40) {
             GXSetTevDirect(0);
-            lbl_801FF700 &= ~0x40;
+            texTevChanged &= ~0x40;
         }
     }
 }
