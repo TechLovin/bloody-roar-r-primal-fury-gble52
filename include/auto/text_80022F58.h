@@ -113,10 +113,10 @@ typedef struct GSt {
     s32 playerMax;
     s32 winsNeeded;
     s32 teamSize;
-    s32 f60;
-    s32 f64;
-    s32 f68;
-    s32 f6C;
+    s32 roundTime;
+    s32 sound;
+    s32 walls;
+    s32 blood;
     s32 round;
     s32 cpuMembers[9];
     s32 startStage;
@@ -130,7 +130,7 @@ typedef struct GSt {
     s32 f680;
     s32 f684;
     u32 f688;
-    s32 debugOn;
+    s32 cheatsOn;
     s32 f690;
     s32 loadedStage;
     s32 loadedChrs[4];
@@ -141,7 +141,7 @@ extern GSt gameWork;
 extern St80026 editWork;
 
 void gameInit(s32 arg0);
-void gameApplyOptions(u8 *arg0);
+void gameApplyOptions(struct Options *options);
 void gameApplyDebugMenu(u8 *arg0);
 void gameClear(s32 arg0);
 void gameStart(s32 arg0);

@@ -812,8 +812,8 @@ s32 roundInit(u8 *arg, s32 b) {
     if (*st == 2 || *st == 9 || (u32)(*st - 5) <= 2) {
         cpuUpdateLevel(0, a[6]);
     }
-    p68c = &gameWork.debugOn;
-    if (*p68c != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x200)) {
+    p68c = &gameWork.cheatsOn;
+    if (*p68c != 0 && (optionData.cheats & 0x200)) {
         gameWork.cpuLevel = 0xFF;
     }
     m = a[0] & 0x400000;
@@ -857,7 +857,7 @@ s32 roundInit(u8 *arg, s32 b) {
     if (s1) {
         fn_8003B7E0(&gameWork.players[1], 0);
     }
-    switch (gameWork.f60) {
+    switch (gameWork.roundTime) {
     case 0: a[4] = 0x4B0; break;
     case 1: a[4] = 0x960; break;
     case 2: a[4] = 0xE10; break;
@@ -869,13 +869,13 @@ s32 roundInit(u8 *arg, s32 b) {
     if (*st == 5) {
         a[4] = 0xE10;
     }
-    if (*p68c != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x2000)) {
+    if (*p68c != 0 && (optionData.cheats & 0x2000)) {
         a[4] = -1;
     }
     if (*st != 4) {
         a[7] = gameWork.cpuLevel;
     }
-    a[8] = gameWork.f68;
+    a[8] = gameWork.walls;
     if (*st == 6) {
         a[4] = 0xE10;
     }
@@ -898,7 +898,7 @@ void fightInit(u8 *arg0, s32 arg1) {
     roundInit(arg0, arg1);
     *(s32 *)(arg0 + 0x2C) = 0;
     *(s32 *)(arg0 + 0x30) = 0;
-    *(s32 *)(arg0 + 0x28) = gameWork.f6C;
+    *(s32 *)(arg0 + 0x28) = gameWork.blood;
     fightLightCreate(arg0, arg1);
 }
 

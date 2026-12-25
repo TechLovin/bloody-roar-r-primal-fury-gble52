@@ -53,7 +53,7 @@ void main(void) {
     assetInit(200);
     modelListInit();
     colListInit(btlHitWork, 8);
-    optionsInit((void *)optionData);
+    optionsInit(&optionData);
     saveDataInitHeader(dbgOptions);
     dbgInitViewerMenu(0);
     dbgInitGameMenu(4, 0x11, 0xB);
@@ -162,79 +162,79 @@ void main(void) {
     exit(0);
 }
 
-void optionsInit(Fn8005AB14Obj *arg0) {
-    arg0->unk0 = 0;
-    arg0->unk1 = 0;
-    arg0->unk2 = 0;
-    arg0->unk3 = 0;
-    arg0->unk4 = 3;
-    arg0->stereo = 1;
-    arg0->unk8 = 0x64;
-    arg0->seVolume = 0x64;
-    arg0->bgmVolume = 0x64;
-    arg0->unkE = 1;
-    arg0->unk10 = 1;
-    arg0->unk12 = 1;
-    arg0->unk14 = 1;
-    arg0->unk16 = 1;
-    arg0->unk18 = 1;
-    arg0->unk1A = 1;
-    arg0->unk1C = 0;
-    arg0->moviesSeen = 0;
-    arg0->unlockedChrs = 0;
-    arg0->unlocks2 = 0;
-    arg0->unk2C = 0;
-    arg0->life = 3;
-    arg0->winsNeeded = 2;
-    arg0->unk34 = 3;
-    arg0->roundTime = 2;
-    arg0->unk38 = 3;
-    arg0->unk3A = 1;
-    arg0->unk3C = 0x80;
-    arg0->chrFlags0 = 1;
-    arg0->chrFlags1 = 1;
-    arg0->chrFlags2 = 1;
-    arg0->chrFlags3 = 1;
-    arg0->unk46 = 1;
-    arg0->rumble0 = 0;
-    arg0->rumble1 = 0;
-    arg0->rumble2 = 0;
-    arg0->rumble3 = 0;
-    arg0->unk50 = 0;
-    arg0->unk52 = 0;
-    arg0->debugFlags = 0;
-    arg0->unk58 = 0;
-    arg0->unk5A = 0;
+void optionsInit(Options *options) {
+    options->initials[0] = 0;
+    options->initials[1] = 0;
+    options->initials[2] = 0;
+    options->unk3 = 0;
+    options->comStrength = 3;
+    options->stereo = 1;
+    options->masterVolume = 0x64;
+    options->seVolume = 0x64;
+    options->bgmVolume = 0x64;
+    options->unkE = 1;
+    options->unk10 = 1;
+    options->unk12 = 1;
+    options->unk14 = 1;
+    options->unk16 = 1;
+    options->pauseOn = 1;
+    options->unk1A = 1;
+    options->autoSave = 0;
+    options->moviesSeen = 0;
+    options->unlockedChrs = 0;
+    options->unlockedCheats = 0;
+    options->unlockedModes = 0;
+    options->life = 3;
+    options->winsNeeded = 2;
+    options->teamSize = 3;
+    options->roundTime = 2;
+    options->sound = 3;
+    options->walls = 1;
+    options->blood = 0x80;
+    options->chrFlags[0] = 1;
+    options->chrFlags[1] = 1;
+    options->chrFlags[2] = 1;
+    options->chrFlags[3] = 1;
+    options->unk46 = 1;
+    options->rumble[0] = 0;
+    options->rumble[1] = 0;
+    options->rumble[2] = 0;
+    options->rumble[3] = 0;
+    options->unk50 = 0;
+    options->unk52 = 0;
+    options->cheats = 0;
+    options->nextUnlock = 0;
+    options->unk5A = 0;
     inputResetConfig(0);
     rankingInit(0);
-    arg0->stereo = (s16)OSGetSoundMode();
-    switch (arg0->stereo) {
+    options->stereo = (s16)OSGetSoundMode();
+    switch (options->stereo) {
     case 0:
-        arg0->stereo = 0;
+        options->stereo = 0;
         break;
     case 1:
-        arg0->stereo = 1;
+        options->stereo = 1;
         break;
     }
-    sndSetStereo(arg0->stereo);
+    sndSetStereo(options->stereo);
 }
 
-void optionsApply(u8 *arg0) {
-    gameApplyOptions(arg0);
-    padRumbleSet(0, *(s16 *)(arg0 + 0x48));
-    padRumbleSet(1, *(s16 *)(arg0 + 0x4A));
-    bgmSetVolume(*(s16 *)(arg0 + 0xC));
-    seSetVolume(*(s16 *)(arg0 + 0xA));
-    *(s16 *)(arg0 + 6) = OSGetSoundMode();
-    switch (*(s16 *)(arg0 + 6)) {
+void optionsApply(Options *options) {
+    gameApplyOptions(options);
+    padRumbleSet(0, options->rumble[0]);
+    padRumbleSet(1, options->rumble[1]);
+    bgmSetVolume(options->bgmVolume);
+    seSetVolume(options->seVolume);
+    options->stereo = OSGetSoundMode();
+    switch (options->stereo) {
     case 0:
-        *(s16 *)(arg0 + 6) = 0;
+        options->stereo = 0;
         break;
     case 1:
-        *(s16 *)(arg0 + 6) = 1;
+        options->stereo = 1;
         break;
     }
-    sndSetStereo(*(s16 *)(arg0 + 6));
+    sndSetStereo(options->stereo);
 }
 
 void saveDataInitHeader(void *arg0) {

@@ -111,8 +111,7 @@ s32 padConfigHide();
 extern u8 lbl_80181170[];
 extern u8 lbl_8018508C[];
 
-typedef struct Unlocks12C { u8 pad0[0x24]; u32 unlockedChrs; } Unlocks12C;
-#define UNLOCKS (((Unlocks12C *)optionData)->unlockedChrs)
+#define UNLOCKS (optionData.unlockedChrs)
 /* slot 5 is never listed; 4, 7, 9 and 14 only once their bit is set */
 #define SLOT_HIDDEN(i, f) (((i) == 4 && !((f) & 8)) || (i) == 5 || ((i) == 7 && !((f) & 4)) || ((i) == 9 && !((f) & 1)) || ((i) == 14 && !((f) & 2)))
 
@@ -357,8 +356,6 @@ s32 titleUpdateStart(u8 *p, s32 arg1) {
 }
 
 s32 titleUpdateMenu(s32 *p, s32 arg) {
-    typedef struct H12C { u8 pad[0x28]; u32 unlocks2; u32 f2C; } H12C;
-#define H ((H12C *)optionData)
     s32 ret = 5;
     if (p[0x28] != 0) {
         p[0x28]--;
@@ -392,9 +389,9 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
                     p[0x27] = 10;
                 }
                 v = p[0x27];
-            } while ((v == 7 && !(H->f2C & 2)) ||
-                     (v == 8 && !(H->f2C & 1)) ||
-                     (v == 9 && H->unlocks2 == 0));
+            } while ((v == 7 && !(optionData.unlockedModes & 2)) ||
+                     (v == 8 && !(optionData.unlockedModes & 1)) ||
+                     (v == 9 && optionData.unlockedCheats == 0));
             titleMoveMenu((u8 *) p, arg);
         } else if (padAll.repeat & 0x20004) {
             s32 v;
@@ -405,9 +402,9 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
                     p[0x27] = 0;
                 }
                 v = p[0x27];
-            } while ((v == 7 && !(H->f2C & 2)) ||
-                     (v == 8 && !(H->f2C & 1)) ||
-                     (v == 9 && H->unlocks2 == 0));
+            } while ((v == 7 && !(optionData.unlockedModes & 2)) ||
+                     (v == 8 && !(optionData.unlockedModes & 1)) ||
+                     (v == 9 && optionData.unlockedCheats == 0));
             titleMoveMenu((u8 *) p, arg);
         }
     } else {
@@ -709,7 +706,7 @@ const PageRange page9Ranges[10] = {
 
 /* bit 0: stages 3, 17 and 18 are unlocked */
 static inline u32 getStageUnlocks(void) {
-    return ((u32 *)optionData)[0x2C / 4];
+    return optionData.unlockedModes;
 }
 
 /* add to a menu value, wrapping around at both ends of its range */
@@ -798,13 +795,13 @@ s32 menuLoadPage(u32 arg0) {
     s32 i;
     switch (arg0) {
     case 1:
-        rt[0] = optionData[2];
-        rt[1] = optionData[0x18];
-        rt[2] = optionData[0x19];
-        rt[3] = (optionData[0x1A] == 3) ? 0 : 1;
-        rt[4] = optionData[0x1B];
-        rt[5] = optionData[0x1D];
-        rt[6] = (optionData[0x1E] == 0x80) ? 1 : 0;
+        rt[0] = optionData.comStrength;
+        rt[1] = optionData.life;
+        rt[2] = optionData.winsNeeded;
+        rt[3] = (optionData.teamSize == 3) ? 0 : 1;
+        rt[4] = optionData.roundTime;
+        rt[5] = optionData.walls;
+        rt[6] = (optionData.blood == 0x80) ? 1 : 0;
         break;
     case 2:
         rows = ((PadCfg *)rt)->rows;
@@ -817,13 +814,13 @@ s32 menuLoadPage(u32 arg0) {
             rows[i].v[5] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][5]);
             rows[i].v[6] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][6]);
             rows[i].v[7] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][7]);
-            rows[i].v[8] = optionData[0x24 + i];
+            rows[i].v[8] = optionData.rumble[i];
         }
         break;
     case 3:
-        rt[8] = optionData[3];
-        rt[10] = optionData[6];
-        rt[9] = optionData[5];
+        rt[8] = optionData.stereo;
+        rt[10] = optionData.bgmVolume;
+        rt[9] = optionData.seVolume;
         rt[11] = 0;
         rt[12] = 0;
         rt[13] = 0;
@@ -837,7 +834,7 @@ s32 menuLoadPage(u32 arg0) {
         menuWork[0x13] = 1;
         p = &menuWork[0x15];
         menuWork[0x15] = 0xd;
-        f = *(u32 *)&optionData[0x12];
+        f = optionData.unlockedChrs;
         if (f & 1) *p += 1;
         if (f & 2) *p += 1;
         if (f & 4) *p += 1;
@@ -845,14 +842,14 @@ s32 menuLoadPage(u32 arg0) {
         if (f & 0x10) *p += 1;
         break;
     case 5:
-        rt[0x14] = optionData[0xE];
+        rt[0x14] = optionData.autoSave;
         break;
     case 8:
         moviePlayerSel = 0;
         break;
     case 9:
         rt[0x74] = 3;
-        f = *(u32 *)((u8 *)optionData + 0x28);
+        f = optionData.unlockedCheats;
         if (f & 7) rt[0x74]++;
         if (f & 0x38) rt[0x74]++;
         if (f & 0xC0) rt[0x74]++;
@@ -861,8 +858,8 @@ s32 menuLoadPage(u32 arg0) {
         if (f & 0x3800) rt[0x74]++;
         if (f & 0x200) rt[0x74]++;
         if (f & 0x400) rt[0x74]++;
-        rt[0x75] = g->debugOn;
-        f = *(u32 *)((u8 *)optionData + 0x54);
+        rt[0x75] = g->cheatsOn;
+        f = optionData.cheats;
         if (f & 1) rt[0x76] = 1;
         else if (f & 2) rt[0x76] = 2;
         else if (f & 4) rt[0x76] = 3;
@@ -895,13 +892,13 @@ s32 menuStorePage(s32 arg0) {
     s32 i;
     switch (arg0) {
     case 1:
-        optionData[2] = rt[0];
-        optionData[0x18] = rt[1];
-        optionData[0x19] = rt[2];
-        optionData[0x1A] = (rt[3] == 0) ? 3 : 5;
-        optionData[0x1B] = rt[4];
-        optionData[0x1D] = rt[5];
-        optionData[0x1E] = (rt[6] == 1) ? 0x80 : 0;
+        optionData.comStrength = rt[0];
+        optionData.life = rt[1];
+        optionData.winsNeeded = rt[2];
+        optionData.teamSize = (rt[3] == 0) ? 3 : 5;
+        optionData.roundTime = rt[4];
+        optionData.walls = rt[5];
+        optionData.blood = (rt[6] == 1) ? 0x80 : 0;
         break;
     case 2:
         for (i = 0; i < 4; i++) {
@@ -913,20 +910,20 @@ s32 menuStorePage(s32 arg0) {
             ((PadSave *)&saveData)->maps[i].v[5] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[5]);
             ((PadSave *)&saveData)->maps[i].v[6] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[6]);
             ((PadSave *)&saveData)->maps[i].v[7] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[7]);
-            optionData[0x24 + i] = ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[8];
+            optionData.rumble[i] = ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[8];
         }
         break;
     case 3:
-        optionData[3] = rt[8];
-        optionData[5] = rt[9];
-        optionData[6] = rt[10];
+        optionData.stereo = rt[8];
+        optionData.seVolume = rt[9];
+        optionData.bgmVolume = rt[10];
         break;
     case 5:
-        optionData[0xE] = rt[0x14];
+        optionData.autoSave = rt[0x14];
         break;
     case 9:
-        gameWork.debugOn = rt[0x75];
-        f = (u32 *)((u8 *)optionData + 0x54);
+        gameWork.cheatsOn = rt[0x75];
+        f = &optionData.cheats;
         *f &= ~7;
         switch (rt[0x76]) {
         case 0: break;
@@ -1711,19 +1708,19 @@ s32 menuUpdateArrows(u8 *arg0, u8 *arg1, s32 c, s32 i) {
         switch (sel) {
         /* locked rows are not shown: move up a line for each one */
         case 8:
-            if (!(((u32 *)optionData)[0x28 / 4] & 0x3800)) sel--;
+            if (!(optionData.unlockedCheats & 0x3800)) sel--;
         case 7:
-            if (!(((u32 *)optionData)[0x28 / 4] & 0x400)) sel--;
+            if (!(optionData.unlockedCheats & 0x400)) sel--;
         case 6:
-            if (!(((u32 *)optionData)[0x28 / 4] & 0x200)) sel--;
+            if (!(optionData.unlockedCheats & 0x200)) sel--;
         case 5:
-            if (!(((u32 *)optionData)[0x28 / 4] & 0x100)) sel--;
+            if (!(optionData.unlockedCheats & 0x100)) sel--;
         case 4:
-            if (!(((u32 *)optionData)[0x28 / 4] & 0xC0)) sel--;
+            if (!(optionData.unlockedCheats & 0xC0)) sel--;
         case 3:
-            if (!(((u32 *)optionData)[0x28 / 4] & 0x38)) sel--;
+            if (!(optionData.unlockedCheats & 0x38)) sel--;
         case 2:
-            if (!(((u32 *)optionData)[0x28 / 4] & 7)) sel--;
+            if (!(optionData.unlockedCheats & 7)) sel--;
         case 1:
             ARROWS_ON_ROW(arg0, 0, c, (0x138 / lbl_801AC798[0]) * sel + 0x30, 0);
             break;
@@ -1742,8 +1739,6 @@ s32 menuUpdateArrows(u8 *arg0, u8 *arg1, s32 c, s32 i) {
 }
 
 s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
-    typedef struct UnlockFlags { u8 pad0[0x24]; u32 unlockedChrs; u32 unlocks2; u32 f2C; } UnlockFlags;
-#define UNLOCK_FLAGS ((UnlockFlags *)optionData)
 #define LOCKED(v, n, flags, bit) ((v) == (n) && !((flags) & (bit)))
 #define VALUE(n) (menuWork[n])
 #define EXTRA(n) (lbl_801AC798[n])
@@ -1801,7 +1796,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
         case 8: STEP_PAD_ROW(6, page2); break;
         case 10:
             STEP_PAD_ROW(8, page2);
-            if ((optionData[0x24 + player] = PAD_VALUE(8)) == 1) {
+            if ((optionData.rumble[player] = PAD_VALUE(8)) == 1) {
                 padRumblePlay(player, 0, 60);
             }
             if (PAD_VALUE(8) == 0) {
@@ -1836,7 +1831,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
             seSetVolume(VALUE(9));
             break;
         case 4:
-            flags = UNLOCK_FLAGS->unlockedChrs;
+            flags = optionData.unlockedChrs;
             flags2 = getStageUnlocks();
             STEP_ROW_WHILE(VALUE(11), page3,
                 LOCKED(VALUE(11), 13, flags, 8) || LOCKED(VALUE(11), 12, flags, 4) ||
@@ -1845,7 +1840,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
             items->items[15]->text = text->page3[5][VALUE(11)];
             break;
         case 6:
-            flags = UNLOCK_FLAGS->unlockedChrs;
+            flags = optionData.unlockedChrs;
             STEP_ROW_WHILE(VALUE(12), page3,
                 LOCKED(VALUE(12), 12, flags, 2) || LOCKED(VALUE(12), 11, flags, 8) ||
                 LOCKED(VALUE(12), 10, flags, 4) || LOCKED(VALUE(12), 16, flags, 8) ||
@@ -1859,7 +1854,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
             s16 last = voiceRanges[VALUE(12)].end;
             s16 first = voiceRanges[VALUE(12)].start;
 
-            flags = UNLOCK_FLAGS->unlockedChrs;
+            flags = optionData.unlockedChrs;
             do {
                 stepValue(&VALUE(13), delta, first, last);
             } while (VALUE(12) == 2 &&
@@ -1890,7 +1885,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
             statsShowPage(a, (s32) arg2);
             break;
         case 2:
-            flags = UNLOCK_FLAGS->unlockedChrs;
+            flags = optionData.unlockedChrs;
             STEP_ROW_WHILE(VALUE(0x13), page4, VALUE(0x13) == 0 || SLOT_HIDDEN(VALUE(0x13), flags));
             if (VALUE(0x12) == 4) {
                 statsShowVersus(a, VALUE(0x13), arg2);
@@ -1936,19 +1931,19 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
             cheatsSetColors(a, EXTRA(1));
             break;
         case 2:
-            flags = UNLOCK_FLAGS->unlocks2;
+            flags = optionData.unlockedCheats;
             STEP_ROW_WHILE(EXTRA(2), page9,
                 LOCKED(EXTRA(2), 1, flags, 1) || LOCKED(EXTRA(2), 2, flags, 2) ||
                 LOCKED(EXTRA(2), 3, flags, 4));
             break;
         case 3:
-            flags = UNLOCK_FLAGS->unlocks2;
+            flags = optionData.unlockedCheats;
             STEP_ROW_WHILE(EXTRA(3), page9,
                 LOCKED(EXTRA(3), 1, flags, 8) || LOCKED(EXTRA(3), 2, flags, 0x10) ||
                 LOCKED(EXTRA(3), 3, flags, 0x20));
             break;
         case 4:
-            flags = UNLOCK_FLAGS->unlocks2;
+            flags = optionData.unlockedCheats;
             STEP_ROW_WHILE(EXTRA(4), page9,
                 LOCKED(EXTRA(4), 1, flags, 0x40) || LOCKED(EXTRA(4), 2, flags, 0x80));
             break;
@@ -1956,7 +1951,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
         case 6: STEP_ROW(EXTRA(6), page9); break;
         case 7: STEP_ROW(EXTRA(7), page9); break;
         case 8:
-            flags = UNLOCK_FLAGS->unlocks2;
+            flags = optionData.unlockedCheats;
             STEP_ROW_WHILE(EXTRA(8), page9,
                 LOCKED(EXTRA(8), 1, flags, 0x800) || LOCKED(EXTRA(8), 2, flags, 0x1000) ||
                 LOCKED(EXTRA(8), 3, flags, 0x2000));
@@ -1975,7 +1970,6 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
 #undef EXTRA
 #undef VALUE
 #undef LOCKED
-#undef UNLOCK_FLAGS
 }
 
 s32 menuHighlightItem(SelMenuA *a, SelMenuB *b, void *c) {
@@ -2125,7 +2119,7 @@ s32 optionsUpdateMain(u8 *arg0, void *arg1) {
             optionsSwitchCard(arg0, 1);
             break;
         case 6:
-            if (*(s16 *)((u8 *)optionData + 0x1c) != 0) {
+            if (optionData.autoSave != 0) {
                 if (menuIsChanged() != 0) {
                     menuStorePage(5);
                     saveData.dirty = 1;
@@ -3612,14 +3606,14 @@ s32 titleInitRing(void) {
     BAR_Y(10) = 320 << 16;
     titleMenuCount = 11;
 
-    unlocks = *(MenuRowUnlocks *)((u8 *)optionData + 0x2C);
+    unlocks = *(MenuRowUnlocks *)&optionData.unlockedModes;
     if (!(unlocks.bits & 1)) {
         removeMenuRow();
     }
     if (!(unlocks.bits & 2)) {
         removeMenuRow();
     }
-    if (*(u32 *)((u8 *)optionData + 0x28) == 0) {
+    if (optionData.unlockedCheats == 0) {
         removeMenuRow();
     }
     return 0;
@@ -3654,9 +3648,9 @@ int titleOpenMenu(u8 *arg0, s32 arg1) {
     for (i = 0, n = 0; i < 11; i++) {
         v = *(s32 *)(arg0 + 0x9C) + i;
         if (v > 10) v -= 11;
-        if (v == 7 && !(((u32 *)optionData)[0x2C / 4] & 2)) continue;
-        if (v == 8 && !(((u32 *)optionData)[0x2C / 4] & 1)) continue;
-        if (v == 9 && ((u32 *)optionData)[0x28 / 4] == 0) continue;
+        if (v == 7 && !(optionData.unlockedModes & 2)) continue;
+        if (v == 8 && !(optionData.unlockedModes & 1)) continue;
+        if (v == 9 && optionData.unlockedCheats == 0) continue;
         a = ((MenuSprites *)arg0)->unk0[v];
         a->x = 0;
         a->y = ((s32 *)(s + 0x154))[n];
@@ -3708,9 +3702,9 @@ s32 titleReopenMenu(u8 *arg0, s32 arg1) {
     for (i = 0, n = 0; i < 11; i++) {
         v = *(s32 *)(arg0 + 0x9C) + i;
         if (v > 10) v -= 11;
-        if (v == 7 && !(((u32 *)optionData)[0x2C / 4] & 2)) continue;
-        if (v == 8 && !(((u32 *)optionData)[0x2C / 4] & 1)) continue;
-        if (v == 9 && ((u32 *)optionData)[0x28 / 4] == 0) continue;
+        if (v == 7 && !(optionData.unlockedModes & 2)) continue;
+        if (v == 8 && !(optionData.unlockedModes & 1)) continue;
+        if (v == 9 && optionData.unlockedCheats == 0) continue;
         a = ((MenuSprites *)arg0)->unk0[v];
         a->x = 0;
         a->y = ((s32 *)(s + 0x154))[n];
@@ -3759,9 +3753,9 @@ s32 titleMoveMenu(u8 *arg0, s32 unused1) {
     for (i = 0, n = 0; i < 11; i++) {
         v = *(s32 *)(arg0 + 0x9C) + i;
         if (v > 10) v -= 11;
-        if (v == 7 && !(((u32 *)optionData)[0x2C / 4] & 2)) continue;
-        if (v == 8 && !(((u32 *)optionData)[0x2C / 4] & 1)) continue;
-        if (v == 9 && ((u32 *)optionData)[0x28 / 4] == 0) continue;
+        if (v == 7 && !(optionData.unlockedModes & 2)) continue;
+        if (v == 8 && !(optionData.unlockedModes & 1)) continue;
+        if (v == 9 && optionData.unlockedCheats == 0) continue;
         a = ((Menu8006811C *)arg0)->unk0[v];
         a->destX = 0;
         a->destY = ((s32 *)(s + 0x154))[n];
@@ -3843,9 +3837,9 @@ s32 titleCloseOptions(void *a0, s32 arg1) {
         for (i = 0, n = 0; i < 11; i++) {
             v = *(s32 *)(arg0 + 0x9C) + i;
             if (v > 10) v -= 11;
-            if (v == 7 && !(((u32 *)optionData)[0x2C / 4] & 2)) continue;
-            if (v == 8 && !(((u32 *)optionData)[0x2C / 4] & 1)) continue;
-            if (v == 9 && ((u32 *)optionData)[0x28 / 4] == 0) continue;
+            if (v == 7 && !(optionData.unlockedModes & 2)) continue;
+            if (v == 8 && !(optionData.unlockedModes & 1)) continue;
+            if (v == 9 && optionData.unlockedCheats == 0) continue;
             a = ((Menu80068578 *)arg0)->unk0[v];
             a->x = 0;
             a->y = ((s32 *)(s + 0x154))[n];
@@ -4433,9 +4427,9 @@ s32 moviePlayerClose(u8 *arg0, void *arg1) {
     for (i = 0, n = 0; i < 11; i++) {
         v = *(s32 *)(arg0 + 0x9C) + i;
         if (v > 10) v -= 11;
-        if (v == 7 && !(((u32 *)optionData)[0x2C / 4] & 2)) continue;
-        if (v == 8 && !(((u32 *)optionData)[0x2C / 4] & 1)) continue;
-        if (v == 9 && ((u32 *)optionData)[0x28 / 4] == 0) continue;
+        if (v == 7 && !(optionData.unlockedModes & 2)) continue;
+        if (v == 8 && !(optionData.unlockedModes & 1)) continue;
+        if (v == 9 && optionData.unlockedCheats == 0) continue;
         a = ((Menu80068578 *)arg0)->unk0[v];
         a->destColor = (a->destColor & 0xFFFFFF00) + menuTextAlpha[n];
         a->colorTime = 0x14;
@@ -4489,23 +4483,23 @@ s32 moviePlayerIsUnlocked(u32 id) {
     switch (id) {
     case 0: return 1;
     case 1: return 1;
-    case 2: return *(u32 *)((u8 *)optionData + 0x20) & 0x2;
-    case 3: return *(u32 *)((u8 *)optionData + 0x20) & 0x4;
-    case 4: return *(u32 *)((u8 *)optionData + 0x20) & 0x8;
-    case 5: return *(u32 *)((u8 *)optionData + 0x20) & 0x10;
+    case 2: return optionData.moviesSeen & 0x2;
+    case 3: return optionData.moviesSeen & 0x4;
+    case 4: return optionData.moviesSeen & 0x8;
+    case 5: return optionData.moviesSeen & 0x10;
     case 6: return 0;
-    case 7: return *(u32 *)((u8 *)optionData + 0x20) & 0x40;
-    case 8: return *(u32 *)((u8 *)optionData + 0x20) & 0x80;
-    case 9: return *(u32 *)((u8 *)optionData + 0x20) & 0x100;
+    case 7: return optionData.moviesSeen & 0x40;
+    case 8: return optionData.moviesSeen & 0x80;
+    case 9: return optionData.moviesSeen & 0x100;
     case 10: return 0;
-    case 11: return *(u32 *)((u8 *)optionData + 0x20) & 0x400;
-    case 12: return *(u32 *)((u8 *)optionData + 0x20) & 0x1000;
-    case 13: return *(u32 *)((u8 *)optionData + 0x20) & 0x800;
-    case 14: return *(u32 *)((u8 *)optionData + 0x20) & 0x2000;
+    case 11: return optionData.moviesSeen & 0x400;
+    case 12: return optionData.moviesSeen & 0x1000;
+    case 13: return optionData.moviesSeen & 0x800;
+    case 14: return optionData.moviesSeen & 0x2000;
     case 15: return 0;
-    case 16: return *(u32 *)((u8 *)optionData + 0x20) & 0x4000;
-    case 17: return *(u32 *)((u8 *)optionData + 0x20) & 0x10000;
-    case 18: return *(u32 *)((u8 *)optionData + 0x20) & 0x20000;
+    case 16: return optionData.moviesSeen & 0x4000;
+    case 17: return optionData.moviesSeen & 0x10000;
+    case 18: return optionData.moviesSeen & 0x20000;
     case 19: return 1;
     default: return 0;
     }
@@ -4648,13 +4642,13 @@ s32 cheatsShow(u8 *arg0, s32 arg1) {
         it->animFlags |= 0x02000000;
         it->flags &= 0xFFFEFFFF;
         for (i = n = 1; i < 10; i++) {
-            if (i == 2 && !(((u32 *)optionData)[0x28 / 4] & 7)) continue;
-            if (i == 3 && !(((u32 *)optionData)[0x28 / 4] & 0x38)) continue;
-            if (i == 4 && !(((u32 *)optionData)[0x28 / 4] & 0xC0)) continue;
-            if (i == 5 && !(((u32 *)optionData)[0x28 / 4] & 0x100)) continue;
-            if (i == 6 && !(((u32 *)optionData)[0x28 / 4] & 0x200)) continue;
-            if (i == 8 && !(((u32 *)optionData)[0x28 / 4] & 0x3800)) continue;
-            if (i == 7 && !(((u32 *)optionData)[0x28 / 4] & 0x400)) continue;
+            if (i == 2 && !(optionData.unlockedCheats & 7)) continue;
+            if (i == 3 && !(optionData.unlockedCheats & 0x38)) continue;
+            if (i == 4 && !(optionData.unlockedCheats & 0xC0)) continue;
+            if (i == 5 && !(optionData.unlockedCheats & 0x100)) continue;
+            if (i == 6 && !(optionData.unlockedCheats & 0x200)) continue;
+            if (i == 8 && !(optionData.unlockedCheats & 0x3800)) continue;
+            if (i == 7 && !(optionData.unlockedCheats & 0x400)) continue;
             it = m->items[i];
             it->w = 0x12;
             it->h = 0x12;
@@ -4732,9 +4726,9 @@ s32 cheatsClose(u8 *arg0, void *arg1) {
     for (i = 0, n = 0; i < 11; i++) {
         v = *(s32 *)(arg0 + 0x9C) + i;
         if (v > 10) v -= 11;
-        if (v == 7 && !(((u32 *)optionData)[0x2C / 4] & 2)) continue;
-        if (v == 8 && !(((u32 *)optionData)[0x2C / 4] & 1)) continue;
-        if (v == 9 && ((u32 *)optionData)[0x28 / 4] == 0) continue;
+        if (v == 7 && !(optionData.unlockedModes & 2)) continue;
+        if (v == 8 && !(optionData.unlockedModes & 1)) continue;
+        if (v == 9 && optionData.unlockedCheats == 0) continue;
         a = ((Menu80068578 *)arg0)->unk0[v];
         a->destColor = (a->destColor & 0xFFFFFF00) + menuTextAlpha[n];
         a->colorTime = 0x14;
@@ -4796,26 +4790,26 @@ s32 cheatsSetColors(u8 *arg0, s32 arg1) {
             if (i == m->sel134) {
                 it->color = 0xFF8020FF;
             }
-            if (i == 2 && !(((u32 *)optionData)[0x28 / 4] & 7)) it->color = 0;
-            if (i == 3 && !(((u32 *)optionData)[0x28 / 4] & 0x38)) it->color = 0;
-            if (i == 4 && !(((u32 *)optionData)[0x28 / 4] & 0xC0)) it->color = 0;
-            if (i == 5 && !(((u32 *)optionData)[0x28 / 4] & 0x100)) it->color = 0;
-            if (i == 6 && !(((u32 *)optionData)[0x28 / 4] & 0x200)) it->color = 0;
-            if (i == 8 && !(((u32 *)optionData)[0x28 / 4] & 0x3800)) it->color = 0;
-            if (i == 7 && !(((u32 *)optionData)[0x28 / 4] & 0x400)) it->color = 0;
+            if (i == 2 && !(optionData.unlockedCheats & 7)) it->color = 0;
+            if (i == 3 && !(optionData.unlockedCheats & 0x38)) it->color = 0;
+            if (i == 4 && !(optionData.unlockedCheats & 0xC0)) it->color = 0;
+            if (i == 5 && !(optionData.unlockedCheats & 0x100)) it->color = 0;
+            if (i == 6 && !(optionData.unlockedCheats & 0x200)) it->color = 0;
+            if (i == 8 && !(optionData.unlockedCheats & 0x3800)) it->color = 0;
+            if (i == 7 && !(optionData.unlockedCheats & 0x400)) it->color = 0;
         }
         break;
     case 0:
         for (i = 2; i < 9; i++) {
             it = m->items[i];
             it->color = 0x202020FF;
-            if (i == 2 && !(((u32 *)optionData)[0x28 / 4] & 7)) it->color = 0;
-            if (i == 3 && !(((u32 *)optionData)[0x28 / 4] & 0x38)) it->color = 0;
-            if (i == 4 && !(((u32 *)optionData)[0x28 / 4] & 0xC0)) it->color = 0;
-            if (i == 5 && !(((u32 *)optionData)[0x28 / 4] & 0x100)) it->color = 0;
-            if (i == 6 && !(((u32 *)optionData)[0x28 / 4] & 0x200)) it->color = 0;
-            if (i == 8 && !(((u32 *)optionData)[0x28 / 4] & 0x3800)) it->color = 0;
-            if (i == 7 && !(((u32 *)optionData)[0x28 / 4] & 0x400)) it->color = 0;
+            if (i == 2 && !(optionData.unlockedCheats & 7)) it->color = 0;
+            if (i == 3 && !(optionData.unlockedCheats & 0x38)) it->color = 0;
+            if (i == 4 && !(optionData.unlockedCheats & 0xC0)) it->color = 0;
+            if (i == 5 && !(optionData.unlockedCheats & 0x100)) it->color = 0;
+            if (i == 6 && !(optionData.unlockedCheats & 0x200)) it->color = 0;
+            if (i == 8 && !(optionData.unlockedCheats & 0x3800)) it->color = 0;
+            if (i == 7 && !(optionData.unlockedCheats & 0x400)) it->color = 0;
         }
         break;
     }
@@ -4847,13 +4841,13 @@ s32 cheatsUpdate(u8 *arg0, void *arg1) {
                 }
                 s = *(s32 *)(p + 0x134);
             } while ((s != 1 && s != 9 && b[0xEA / 2] == 0)
-                  || (s == 2 && !(((u32 *)optionData)[0x28 / 4] & 7))
-                  || (s == 3 && !(((u32 *)optionData)[0x28 / 4] & 0x38))
-                  || (s == 4 && !(((u32 *)optionData)[0x28 / 4] & 0xC0))
-                  || (s == 5 && !(((u32 *)optionData)[0x28 / 4] & 0x100))
-                  || (s == 6 && !(((u32 *)optionData)[0x28 / 4] & 0x200))
-                  || (s == 7 && !(((u32 *)optionData)[0x28 / 4] & 0x400))
-                  || (s == 8 && !(((u32 *)optionData)[0x28 / 4] & 0x3800)));
+                  || (s == 2 && !(optionData.unlockedCheats & 7))
+                  || (s == 3 && !(optionData.unlockedCheats & 0x38))
+                  || (s == 4 && !(optionData.unlockedCheats & 0xC0))
+                  || (s == 5 && !(optionData.unlockedCheats & 0x100))
+                  || (s == 6 && !(optionData.unlockedCheats & 0x200))
+                  || (s == 7 && !(optionData.unlockedCheats & 0x400))
+                  || (s == 8 && !(optionData.unlockedCheats & 0x3800)));
             menuHighlightItem((SelMenuA *)arg0, 0, arg1);
             menuUpdateArrows(arg0, 0, 2, 0);
             menuSetLabels(arg0, 0, 1, 0);
@@ -4866,13 +4860,13 @@ s32 cheatsUpdate(u8 *arg0, void *arg1) {
                 }
                 s = *(s32 *)(p + 0x134);
             } while ((s != 1 && s != 9 && b[0xEA / 2] == 0)
-                  || (s == 2 && !(((u32 *)optionData)[0x28 / 4] & 7))
-                  || (s == 3 && !(((u32 *)optionData)[0x28 / 4] & 0x38))
-                  || (s == 4 && !(((u32 *)optionData)[0x28 / 4] & 0xC0))
-                  || (s == 5 && !(((u32 *)optionData)[0x28 / 4] & 0x100))
-                  || (s == 6 && !(((u32 *)optionData)[0x28 / 4] & 0x200))
-                  || (s == 7 && !(((u32 *)optionData)[0x28 / 4] & 0x400))
-                  || (s == 8 && !(((u32 *)optionData)[0x28 / 4] & 0x3800)));
+                  || (s == 2 && !(optionData.unlockedCheats & 7))
+                  || (s == 3 && !(optionData.unlockedCheats & 0x38))
+                  || (s == 4 && !(optionData.unlockedCheats & 0xC0))
+                  || (s == 5 && !(optionData.unlockedCheats & 0x100))
+                  || (s == 6 && !(optionData.unlockedCheats & 0x200))
+                  || (s == 7 && !(optionData.unlockedCheats & 0x400))
+                  || (s == 8 && !(optionData.unlockedCheats & 0x3800)));
             menuHighlightItem((SelMenuA *)arg0, 0, arg1);
             menuUpdateArrows(arg0, 0, 2, 0);
             menuSetLabels(arg0, 0, 1, 0);

@@ -70,8 +70,8 @@ void F_SetMode(s32 arg0);
 
 static inline void setCountry(s32 country) {
     sysWork.country = country;
-    optionsInit((Fn8005AB14Obj *) optionData);
-    optionsApply((u8 *) optionData);
+    optionsInit(&optionData);
+    optionsApply(&optionData);
 }
 
 static inline void setLanguage(s32 language) {
@@ -424,17 +424,17 @@ s32 demoTask(s32 *p, u32 arg1) {
         s1 = b.v[(u32)((u16)HSD_Rand() * 12) >> 16];
         s2 = b.v[(u32)((u16)HSD_Rand() * 12) >> 16];
         t = ((u16)HSD_Rand() << 6) / 0x10000;
-        if (t == 1 && (*(u32 *)((u8 *)optionData + 0x24) & 4)) s1 = 7;
-        if (t == 2 && (*(u32 *)((u8 *)optionData + 0x24) & 8)) s1 = 4;
-        if (t == 3 && (*(u32 *)((u8 *)optionData + 0x24) & 1)) s1 = 9;
-        if (t == 4 && (*(u32 *)((u8 *)optionData + 0x24) & 2)) s1 = 0xF;
-        if (t == 5 && (*(u32 *)((u8 *)optionData + 0x24) & 0x10)) s1 = 5;
+        if (t == 1 && (optionData.unlockedChrs & 4)) s1 = 7;
+        if (t == 2 && (optionData.unlockedChrs & 8)) s1 = 4;
+        if (t == 3 && (optionData.unlockedChrs & 1)) s1 = 9;
+        if (t == 4 && (optionData.unlockedChrs & 2)) s1 = 0xF;
+        if (t == 5 && (optionData.unlockedChrs & 0x10)) s1 = 5;
         t = ((u16)HSD_Rand() << 6) / 0x10000;
-        if (t == 6 && (*(u32 *)((u8 *)optionData + 0x24) & 4)) s2 = 7;
-        if (t == 7 && (*(u32 *)((u8 *)optionData + 0x24) & 8)) s2 = 4;
-        if (t == 8 && (*(u32 *)((u8 *)optionData + 0x24) & 1)) s2 = 9;
-        if (t == 9 && (*(u32 *)((u8 *)optionData + 0x24) & 2)) s2 = 0xF;
-        if (t == 10 && (*(u32 *)((u8 *)optionData + 0x24) & 0x10)) s2 = 5;
+        if (t == 6 && (optionData.unlockedChrs & 4)) s2 = 7;
+        if (t == 7 && (optionData.unlockedChrs & 8)) s2 = 4;
+        if (t == 8 && (optionData.unlockedChrs & 1)) s2 = 9;
+        if (t == 9 && (optionData.unlockedChrs & 2)) s2 = 0xF;
+        if (t == 10 && (optionData.unlockedChrs & 0x10)) s2 = 5;
         while (s1 == s2) {
             s2 = b.v[(u32)((u16)HSD_Rand() * 12) >> 16];
         }
@@ -605,7 +605,7 @@ s32 gameRun(s32 arg0) {
     }
     taskRunAll();
     unlockRun(0);
-    if (optionData[0xE] != 0) {
+    if (optionData.autoSave != 0) {
         mcRunSave(1);
     }
     frameLoopEnd();

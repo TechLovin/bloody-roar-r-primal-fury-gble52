@@ -3435,7 +3435,7 @@ s32 testGame(void) {
     case 0: {
         s32 t;
         drawInit(0x100, 0);
-        optionData[0x1B] = 4;
+        optionData.roundTime = 4;
         dbgRunGameMenu(0);
         dbgRunGameMenu(1);
         dbgRunPadMenu(0);
@@ -3446,7 +3446,7 @@ s32 testGame(void) {
         chrCreate(1, dbgOptions[0x28], dbgOptions[0x1C], dbgOptions[0x20], dbgOptions[7], dbgOptions[0x24], 0);
         chrCreate(2, dbgOptions[0x29], dbgOptions[0x1D], dbgOptions[0x21], dbgOptions[8], dbgOptions[0x25], 0);
         chrCreate(3, dbgOptions[0x2A], dbgOptions[0x1E], dbgOptions[0x22], dbgOptions[9], dbgOptions[0x26], 0);
-        gameApplyOptions((u8 *)optionData);
+        gameApplyOptions(&optionData);
         gameApplyDebugMenu((u8 *)dbgOptions);
         fn_800C9A68();
         testGameInit();
@@ -4596,7 +4596,7 @@ s32 testFaceEdit(void) {
     switch (*st) {
     case 0:
         drawInit(0x100, 0);
-        optionData[0x1B] = 4;
+        optionData.roundTime = 4;
         dbgRunGameMenu(0);
         dbgRunGameMenu(1);
         dbgRunPadMenu(0);
@@ -4605,7 +4605,7 @@ s32 testFaceEdit(void) {
         fightCreate(0);
         chrCreate(0, 0, dbgOptions[0x1B], dbgOptions[0x1F], dbgOptions[6], dbgOptions[0x23], 1);
         chrCreate(1, 0, dbgOptions[0x1C], dbgOptions[0x20], dbgOptions[7], dbgOptions[0x24], 1);
-        gameApplyOptions((u8 *) optionData);
+        gameApplyOptions(&optionData);
         gameApplyDebugMenu((u8 *) dbgOptions);
         fn_800C9A68();
         testFaceEditInit();
@@ -4792,7 +4792,7 @@ s32 testSeqEdit(void) {
 
     switch (*st) {
     case 0:
-        optionData[0x1B] = 4;
+        optionData.roundTime = 4;
         dbgRunGameMenu(0);
         dbgRunGameMenu(1);
         dbgRunPadMenu(0);
@@ -4802,7 +4802,7 @@ s32 testSeqEdit(void) {
         fightCreate(0);
         chrCreate(0, 0, dbgOptions[0x1B], dbgOptions[0x1F], dbgOptions[6], dbgOptions[0x23], 0);
         chrCreate(1, 0, dbgOptions[0x1C], dbgOptions[0x20], dbgOptions[7], dbgOptions[0x24], 0);
-        gameApplyOptions((u8 *) optionData);
+        gameApplyOptions(&optionData);
         gameApplyDebugMenu((u8 *) dbgOptions);
         fn_800C9A68();
         testSeqEditInit();

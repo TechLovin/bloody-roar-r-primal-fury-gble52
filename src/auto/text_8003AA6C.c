@@ -359,13 +359,13 @@ void playerInitSelection(Player *p, s32 unused) {
     p->stateTime = 0;
     p->totalTime = 0;
     p->chrFlags &= 0xF;
-    if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 1)) {
+    if (gameWork.cheatsOn != 0 && (optionData.cheats & 1)) {
         p->chrFlags |= 0x10;
     }
-    if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 2)) {
+    if (gameWork.cheatsOn != 0 && (optionData.cheats & 2)) {
         p->chrFlags |= 0x20;
     }
-    if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 4)) {
+    if (gameWork.cheatsOn != 0 && (optionData.cheats & 4)) {
         p->chrFlags |= 0x40;
     }
 }

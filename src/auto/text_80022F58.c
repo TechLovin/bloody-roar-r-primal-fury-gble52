@@ -36,9 +36,9 @@ void gameInit(s32 arg0) {
     }
 }
 
-void gameSetLife(s16 *arg0, s32 arg1, s32 arg2) {
+void gameSetLife(Options *options, s32 arg1, s32 arg2) {
     GSt *g = &gameWork;
-    switch (arg0[0x30 / 2]) {
+    switch (options->life) {
     case 0: arg2 = 0x7D; break;
     case 1: arg2 = 0x73; break;
     case 2: arg2 = 0x69; break;
@@ -56,20 +56,20 @@ void gameSetLife(s16 *arg0, s32 arg1, s32 arg2) {
 }
 
 extern void gameSetLife();
-void gameApplyOptions(u8 *arg0) {
-    gameWork.f60 = *(s16 *)(arg0 + 0x36);
-    gameWork.winsNeeded = *(s16 *)(arg0 + 0x32);
-    gameWork.teamSize = *(s16 *)(arg0 + 0x34);
-    gameWork.f64 = *(s16 *)(arg0 + 0x38);
-    gameWork.f68 = *(s16 *)(arg0 + 0x3A);
-    gameWork.f6C = *(s16 *)(arg0 + 0x3C);
-    gameWork.players[0].chrFlags = *(s16 *)(arg0 + 0x3E);
-    gameWork.players[1].chrFlags = *(s16 *)(arg0 + 0x40);
-    gameWork.players[2].chrFlags = *(s16 *)(arg0 + 0x42);
-    gameWork.players[3].chrFlags = *(s16 *)(arg0 + 0x44);
-    gameSetLife(arg0);
+void gameApplyOptions(Options *options) {
+    gameWork.roundTime = options->roundTime;
+    gameWork.winsNeeded = options->winsNeeded;
+    gameWork.teamSize = options->teamSize;
+    gameWork.sound = options->sound;
+    gameWork.walls = options->walls;
+    gameWork.blood = options->blood;
+    gameWork.players[0].chrFlags = options->chrFlags[0];
+    gameWork.players[1].chrFlags = options->chrFlags[1];
+    gameWork.players[2].chrFlags = options->chrFlags[2];
+    gameWork.players[3].chrFlags = options->chrFlags[3];
+    gameSetLife(options);
     sndFlagsClear(0x24);
-    switch (*(s16 *)(arg0 + 0x38)) {
+    switch (options->sound) {
     case 0:
         sndFlagsOr(0x24);
         break;
@@ -148,7 +148,7 @@ void gameClear(s32 arg0) {
     g->f680 = 0;
     g->f684 = 0;
     g->f688 = 0;
-    g->debugOn = 0;
+    g->cheatsOn = 0;
 }
 
 void gameStart(s32 arg0) {
@@ -189,7 +189,7 @@ void gameStart(s32 arg0) {
     gameWork.chrs[1] = 0;
     g->chrs[2] = 0;
     g->chrs[3] = 0;
-    gameSetLife(optionData);
+    gameSetLife(&optionData);
     g->round = 0;
     g->players[0].loseCount = 0;
     g->players[0].keptDamage = 0;
@@ -210,19 +210,19 @@ void gameStart(s32 arg0) {
     opponentsSetCurrent(arg0);
     cpuInitLevel(0);
     g->f678 = 0;
-    q = &g->debugOn;
+    q = &g->cheatsOn;
     g->f67C = 0;
     g->f680 = 0;
     g->f684 = 0;
     g->f688 = 0;
     g->cpuChrFlags &= 0xF;
-    if (*q != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 1)) {
+    if (*q != 0 && (optionData.cheats & 1)) {
         g->cpuChrFlags |= 0x10;
     }
-    if (*q != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 2)) {
+    if (*q != 0 && (optionData.cheats & 2)) {
         g->cpuChrFlags |= 0x20;
     }
-    if (*q != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 4)) {
+    if (*q != 0 && (optionData.cheats & 4)) {
         g->cpuChrFlags |= 0x40;
     }
 }
@@ -497,12 +497,12 @@ s32 gameStartNameEntry(s32 arg0) {
         nameEntryCreate(sel, arg0);
     } else if (arg0 == 0) {
         r2 = rankingFind(sel, 1);
-        if (*(s8 *)optionData == 0) {
+        if (optionData.initials[0] == 0) {
             if (r2 >= 0) {
                 rankingInsert(r2, sel, (u8 *) &lbl_801FDE90, 1);
             }
         } else if (r2 >= 0) {
-            rankingInsert(r2, sel, (u8 *) optionData, 1);
+            rankingInsert(r2, sel, (u8 *)optionData.initials, 1);
         }
     }
     return r;
@@ -511,30 +511,30 @@ s32 gameStartNameEntry(s32 arg0) {
 s32 gameSaveRanking(Player *player, u8 *name) {
     s32 r;
     s32 pad[2];
-    ((u8 *)optionData)[0] = name[0];
-    ((u8 *)optionData)[1] = name[1];
-    ((u8 *)optionData)[2] = name[2];
+    optionData.initials[0] = name[0];
+    optionData.initials[1] = name[1];
+    optionData.initials[2] = name[2];
     switch (gameWork.mode) {
     case 2:
         r = rankingFind(player, 0);
         if (r >= 0) {
-            rankingInsert(r, player, (u8 *) optionData, 0);
+            rankingInsert(r, player, (u8 *)optionData.initials, 0);
         }
         r = rankingFind(player, 1);
         if (r >= 0) {
-            rankingInsert(r, player, (u8 *) optionData, 1);
+            rankingInsert(r, player, (u8 *)optionData.initials, 1);
         }
         break;
     case 5:
         r = rankingFind(player, 2);
         if (r >= 0) {
-            rankingInsert(r, player, (u8 *) optionData, 2);
+            rankingInsert(r, player, (u8 *)optionData.initials, 2);
         }
         break;
     case 6:
         r = rankingFind(player, 3);
         if (r >= 0) {
-            rankingInsert(r, player, (u8 *) optionData, 3);
+            rankingInsert(r, player, (u8 *)optionData.initials, 3);
         }
         break;
     case 0: case 1:
@@ -636,7 +636,7 @@ s32 gameStartEndingMovie(s32 arg0) {
     fadeSetFlags(1);
     g->f684 = 2;
     v = 1;
-    if (*(u32 *)((u8 *)optionData + 0x20) != 0) {
+    if (optionData.moviesSeen != 0) {
         if (sel->index == 0) {
             v = 0x10;
         } else {
@@ -670,7 +670,7 @@ s32 gameStartChrMovie(s32 unused) {
     }
     gameSetMoviePhase();
     fadeSetFlags(1);
-    if ((*(u32 *)((u8 *)optionData + 0x20) & (1 << sel->chr)) == 0) {
+    if ((optionData.moviesSeen & (1 << sel->chr)) == 0) {
         v = 1;
     } else if (sel->index == 0) {
         v = 0x10;
@@ -1190,7 +1190,7 @@ void gameUpdatePlayers(s32 unused0) {
 
 
 static inline void ResetRound(void) {
-    gameSetLife(optionData);
+    gameSetLife(&optionData);
     gameWork.round = 0;
     gameWork.players[0].loseCount = 0;
     gameWork.players[0].keptDamage = 0;

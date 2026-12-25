@@ -2,6 +2,7 @@
 #define AUTO_TEXT_8001E430_H
 
 #include "common.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_8003B800.h"
 
 typedef struct WinEntry {
@@ -13,7 +14,7 @@ typedef struct WinWork {
     u8 key[0x20];
     s32 dirty;
     s16 option[0x36];
-    s16 rule[0x2E];
+    Options options;             /* copy of optionData */
     u8 padEC[0x54C - 0xEC];
     WinEntry entries[18];
     u8 pad8D0[0x20];

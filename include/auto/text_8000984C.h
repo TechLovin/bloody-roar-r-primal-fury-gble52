@@ -79,7 +79,46 @@ typedef struct DbgMenu {
     PadInput *pad; /* NULL: padAll */
 } DbgMenu;
 
-extern s16 optionData[46];
+/* The options, and what has been unlocked. The names follow the texts of the option, cheat and
+   debug menus. saveData.options is a copy. */
+typedef struct Options {
+    /* 0x00 */ s8 initials[3];    /* the last name entered in the ranking */
+    /* 0x03 */ s8 unk3;
+    /* 0x04 */ s16 comStrength;
+    /* 0x06 */ s16 stereo;
+    /* 0x08 */ s16 masterVolume;
+    /* 0x0A */ s16 seVolume;
+    /* 0x0C */ s16 bgmVolume;
+    /* 0x0E */ s16 unkE;
+    /* 0x10 */ s16 unk10;
+    /* 0x12 */ s16 unk12;
+    /* 0x14 */ s16 unk14;
+    /* 0x16 */ s16 unk16;
+    /* 0x18 */ s16 pauseOn;
+    /* 0x1A */ s16 unk1A;
+    /* 0x1C */ s16 autoSave;
+    /* 0x20 */ u32 moviesSeen;     /* bit n: the movie of character n */
+    /* 0x24 */ u32 unlockedChrs;   /* 1: character 9, 2: 14, 4: 7, 8: 4, 0x10: 5 */
+    /* 0x28 */ u32 unlockedCheats; /* same bits as cheats */
+    /* 0x2C */ u32 unlockedModes;  /* 1: movie player, 2: COM battle */
+    /* 0x30 */ s16 life;           /* "PLAYER STRENGTH" */
+    /* 0x32 */ s16 winsNeeded;
+    /* 0x34 */ s16 teamSize;
+    /* 0x36 */ s16 roundTime;      /* 0-4: 20, 40, 60, 90 seconds, no limit */
+    /* 0x38 */ s16 sound;          /* 0: none, 1: effects, 2: music, 3: both */
+    /* 0x3A */ s16 walls;          /* 7: they do not break */
+    /* 0x3C */ s16 blood;          /* 0: none, 0x80 from the option menu */
+    /* 0x3E */ s16 chrFlags[4];
+    /* 0x46 */ s16 unk46;
+    /* 0x48 */ s16 rumble[4];
+    /* 0x50 */ s16 unk50;
+    /* 0x52 */ s16 unk52;
+    /* 0x54 */ u32 cheats;         /* count only while gameWork.cheatsOn is set */
+    /* 0x58 */ s16 nextUnlock;     /* what the next "You've unlocked" message gives, -1: all given */
+    /* 0x5A */ s16 unk5A;
+} Options;                         /* size: 0x5C */
+
+extern Options optionData;
 extern s16 dbgOptions[56];
 extern s16 pauseState[12];
 

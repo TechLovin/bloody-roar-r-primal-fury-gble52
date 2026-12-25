@@ -1037,10 +1037,10 @@ s32 chrStartHyper(Chr *arg0, int arg1) {
     if (arg0->chrState & 0x10) {
         return 0;
     }
-    if (gameWork.debugOn != 0 && (*(s32 *)((u8 *)optionData + 0x54) & 0x800)) {
+    if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x800)) {
         return 0;
     }
-    if (gameWork.debugOn != 0 && (*(s32 *)((u8 *)optionData + 0x54) & 0x1000)) {
+    if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x1000)) {
         return 0;
     }
     q = arg0->enemy;

@@ -18,8 +18,6 @@ typedef struct { u8 pad[0x1C]; s32 state; s32 f20; s32 f24; } Fn37358Obj;
 
 #define A_(o) (dbgOptions[(o) / 2])
 
-#define B_(o) (optionData[(o) / 2])
-
 typedef struct { u8 pad[0x18]; s32 tbl[18]; } Fn36D40Str;
 typedef struct { s32 w[7]; s32 a; s32 b; s32 tail[3]; } S384B0;
 typedef struct { s32 w[7]; s32 a; s32 b; s32 tail[11]; } S38A74;
@@ -218,21 +216,21 @@ s32 dbgGameMenu(Fn37358Obj *arg0, u32 arg1) {
         O_(0x56) = (A_(0x12) >> 4) & 7;
         O_(0x58) = A_(0x32);
         O_(0x5A) = A_(0x34);
-        O_(0x5C) = B_(0x36);
-        O_(0x5E) = B_(0x32);
-        O_(0x60) = B_(0x38);
-        O_(0x62) = B_(0x3A);
-        O_(0x64) = B_(0x3C);
+        O_(0x5C) = optionData.roundTime;
+        O_(0x5E) = optionData.winsNeeded;
+        O_(0x60) = optionData.sound;
+        O_(0x62) = optionData.walls;
+        O_(0x64) = optionData.blood;
         O_(0x66) = A_(0x60);
         O_(0x68) = A_(0x62);
         O_(0x6A) = A_(0x64);
         O_(0x6C) = A_(0x66);
         O_(0x6E) = A_(0x68);
-        O_(0x70) = B_(0x34);
-        O_(0x72) = B_(0x48);
+        O_(0x70) = optionData.teamSize;
+        O_(0x72) = optionData.rumble[0];
         O_(0x74) = (s16)M2C_FIELD(&gameWork, s32 *, 0x40);
         O_(0x76) = A_(0x0);
-        B_(0x18) = 1;
+        optionData.pauseOn = 1;
         arg0->state = arg0->state + 1;
         break;
     case 1:
@@ -271,20 +269,20 @@ s32 dbgGameMenu(Fn37358Obj *arg0, u32 arg1) {
             A_(0x12) = O_(0x54) | (O_(0x56) << 4);
             A_(0x32) = O_(0x58);
             A_(0x34) = O_(0x5A);
-            B_(0x36) = O_(0x5C);
-            B_(0x32) = O_(0x5E);
-            B_(0x38) = O_(0x60);
-            B_(0x3A) = O_(0x62);
-            B_(0x3C) = O_(0x64);
+            optionData.roundTime = O_(0x5C);
+            optionData.winsNeeded = O_(0x5E);
+            optionData.sound = O_(0x60);
+            optionData.walls = O_(0x62);
+            optionData.blood = O_(0x64);
             A_(0x60) = O_(0x66);
             A_(0x62) = O_(0x68);
             A_(0x64) = O_(0x6A);
             A_(0x66) = O_(0x6C);
             A_(0x68) = O_(0x6E);
-            B_(0x34) = O_(0x70);
-            B_(0x48) = O_(0x72);
+            optionData.teamSize = O_(0x70);
+            optionData.rumble[0] = O_(0x72);
             M2C_FIELD(&gameWork, s32 *, 0x40) = O_(0x74);
-            gameApplyOptions((u8 *)optionData);
+            gameApplyOptions(&optionData);
             gameApplyDebugMenu((u8 *)dbgOptions);
         }
         arg0->state = arg0->state + 1;

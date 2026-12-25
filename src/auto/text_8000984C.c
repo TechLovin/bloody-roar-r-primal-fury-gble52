@@ -444,7 +444,7 @@ void padRumbleStopAll(void) {
 void padRumblePlay(s32 a, s32 b, s32 unused2) {
     extern void HSD_PadRumbleAdd(); /* used differently here than in its header */
     s32 u;
-    if (optionData[a + 0x24] != 0) {
+    if (optionData.rumble[a] != 0) {
         switch (b) {
         case 0:
             HSD_PadRumbleAdd((u8)a, 0, u, 0, &lbl_801FD868);
@@ -830,7 +830,7 @@ s32 pauseUpdate(PadInput *pad) {
         }
         return *p;
     }
-    if (optionData[0xC] == 0) {
+    if (optionData.pauseOn == 0) {
         return *p;
     }
     if (*(s32 (**)(u32, void *))&pauseState[4] != NULL) {

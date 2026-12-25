@@ -590,7 +590,7 @@ void fxGetGlobal(s32 c, s32 *out) {
     case 0x1E: *out = (s32)padStates; break;
     case 0x1F: *out = (s32)&padAll; break;
     case 0x20: *out = (s32)videoConfig; break;
-    case 0x21: *out = (s32)optionData; break;
+    case 0x21: *out = (s32)&optionData; break;
     case 0x22: *out = (s32)dbgOptions; break;
     case 0x23: *out = (s32)pauseState; break;
     case 0x24: *out = (s32)&gameWork; break;

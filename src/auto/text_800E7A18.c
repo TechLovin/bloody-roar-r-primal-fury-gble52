@@ -78,7 +78,7 @@ void movieAudioInit(void) {
     movieBufferRight = (s32) heapAlloc((Blk **) mainHeap, 0x9600);
     memset((void *) movieBufferLeft, 0, 0x9600);
     memset((void *) movieBufferRight, 0, 0x9600);
-    if (optionData[3] != 0) { v1 = 0; v2 = 0x7F; } else { v1 = 0x40; v2 = 0x40; }
+    if (optionData.stereo != 0) { v1 = 0; v2 = 0x7F; } else { v1 = 0x40; v2 = 0x40; }
     movieStreamLeft = sndStreamAllocEx(0xFF, (void *) movieBufferLeft, 0x4B00, 0xBB80, 0, v1, 0, 0, 0, 0, 0x20000, movieAudioStreamLeft, 0, 0);
     movieStreamRight = sndStreamAllocEx(0xFF, (void *) movieBufferRight, 0x4B00, 0xBB80, 0, v2, 0, 0, 0, 0, 0x20000, movieAudioStreamRight, 1, 0);
     for (i = 0; i < 8; i++) VIWaitForRetrace();
@@ -270,7 +270,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
     fn_800EAD6C();
     hvqmResume();
     {
-        f32 t = (((f32)movieVolume / 100.0f) * (f32)optionData[6]) / 100.0f;
+        f32 t = (((f32)movieVolume / 100.0f) * (f32)optionData.bgmVolume) / 100.0f;
         hvqmSetVolume(t, t);
     }
     movieFlags = 0;
@@ -525,7 +525,7 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
         movieAudioInit();
         hvqmResume();
         {
-            f32 t = (((f32)movieVolume / 100.0f) * (f32)optionData[6]) / 100.0f;
+            f32 t = (((f32)movieVolume / 100.0f) * (f32)optionData.bgmVolume) / 100.0f;
             hvqmSetVolume(t, t);
         }
         p->h = base[p->idx].frameMax;

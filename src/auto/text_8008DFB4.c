@@ -261,7 +261,7 @@ void sndReverbSetMode(s32 arg0, s32 arg1, s32 arg2) {
 
 int bgmSetVolume(int v) {
     if (v < 0) {
-        v = optionData[6];
+        v = optionData.bgmVolume;
     }
     v = (((v * 0x64) / 100) * 0x78) / 100;
     DTKSetVolume((u8)v, (u8)v);
@@ -269,7 +269,7 @@ int bgmSetVolume(int v) {
 
 int seSetVolume(int v) {
     if (v < 0) {
-        v = optionData[5];
+        v = optionData.seVolume;
     }
     v = (((v * 0x64) / 100) * 0x7A) / 100;
     audioSetVolume((u8)v, 0);

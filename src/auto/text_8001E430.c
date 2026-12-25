@@ -51,12 +51,12 @@ void chrSetForm(Chr *self, s32 arg1) {
         }
     }
     if (!(self->moveSetFlags & 0x810001)) {
-        if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x1000) && gameWork.phase != 6) {
+        if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x1000) && gameWork.phase != 6) {
             self->beast = 0x3BFF;
             self->formFlags = 4;
             self->form = 0x11;
         }
-        if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x2000) && gameWork.phase != 6) {
+        if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x2000) && gameWork.phase != 6) {
             self->beast = 0x3BFF;
             self->formFlags = 8;
             self->form = 0x11;
@@ -93,10 +93,10 @@ void chrSetForm(Chr *self, s32 arg1) {
     self->motionRate = form->motionRate;
     self->attackScale = form->attackScale;
     self->damageScale = form->damageScale;
-    if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x80)) {
+    if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x80)) {
         self->motionRate = (s32)(1.5 * form->motionRate);
     }
-    if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x40) && self->motionRate > 1) {
+    if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x40) && self->motionRate > 1) {
         self->motionRate = (s32)(0.75 * form->motionRate);
     }
     if (!(self->form & 0xF)) {
@@ -144,7 +144,7 @@ void chrEndBeast(Chr *p, s32 a, s32 b) {
     } else {
         p->effectFlags &= 0xFFFF7FFF;
         f20 = p->form;
-        if ((f20 & 0xF0) && ((a & 0x10) || ((gameWork.debugOn == 0 || !(*(u32 *)((u8 *)optionData + 0x54) & 0x1000) || (p->moveSetFlags & 0x810001)) && (((s32)f20 / 16 != 3) || ((p->moveSetFlags & 0x810001) && !(p->actionFlags & 0x80000000)))))) {
+        if ((f20 & 0xF0) && ((a & 0x10) || ((gameWork.cheatsOn == 0 || !(optionData.cheats & 0x1000) || (p->moveSetFlags & 0x810001)) && (((s32)f20 / 16 != 3) || ((p->moveSetFlags & 0x810001) && !(p->actionFlags & 0x80000000)))))) {
             if (!(a & 2) && (f20 & 0xF)) {
                 if (b == 0) {
                     sndRequest(0x300, 0x12A, 0x7F00, 0);
@@ -207,8 +207,8 @@ s32 chrCanAutoGuard(Chr *arg0) {
 }
 
 void chrUpdateGuardFlags(Chr *arg0) {
-    if (gameWork.debugOn != 0) {
-        if (*(u32 *)((u8 *)optionData + 0x54) & 0x100) return;
+    if (gameWork.cheatsOn != 0) {
+        if (optionData.cheats & 0x100) return;
     }
     if (!(arg0->padHeld & 0x400)) return;
     if (arg0->moveSetFlags & 0x01000000) return;
@@ -399,7 +399,7 @@ s32 chrChooseDamage(Chr *arg0, s32 arg1) {
         } else {
             if ((arg0->form & 0xF0)
                 && ((arg0->chrState & 0x4000) || gaugeExists(arg0) == 0 || (s32)arg0->form / 16 == 3)
-                && (gameWork.debugOn == 0 || !(*(u32 *)((u8 *)optionData + 0x54) & 0x3000))) {
+                && (gameWork.cheatsOn == 0 || !(optionData.cheats & 0x3000))) {
                 chrEndBeast(arg0, 0x10, 0);
             }
             arg0->oldAction = -1;
@@ -1630,7 +1630,7 @@ void recordEndGame(Player *p, s32 arg1) {
             *(s32 *)(s + 0x90C) += p->creditCount;
             *(s32 *)(s + 0x908) += p->playTime;
             *(s32 *)(s + 0x20) = 1;
-            *(u32 *)((char *)optionData + 0x20) |= 1 << p->chr;
+            optionData.moviesSeen |= 1 << p->chr;
             gameWork.f688 |= 1;
             if (p->chr == 5) {
                 gameWork.f688 |= 0x20;
@@ -1788,24 +1788,23 @@ void recordAddUse(Player *p, s32 b) {
     for (i = 1; i < 18; i++) {
         sum += g->entries[i].count;
     }
-#define FL (*(u32 *)((u8 *)optionData + 0x24))
-    if (!(FL & 4)) {
+    if (!(optionData.unlockedChrs & 4)) {
         if (sum > 0x32) {
             gameWork.f688 |= 2;
             gameWork.f688 |= 0x40;
         }
-    } else if (!(FL & 8) && (FL & 4)) {
+    } else if (!(optionData.unlockedChrs & 8) && (optionData.unlockedChrs & 4)) {
         if (sum > 0x64) {
             gameWork.f688 |= 4;
             gameWork.f688 |= 0x40;
         }
-    } else if (!(FL & 1) && (FL & 8)) {
+    } else if (!(optionData.unlockedChrs & 1) && (optionData.unlockedChrs & 8)) {
         if (sum > 0x96) {
             gameWork.f688 |= 8;
             gameWork.f688 |= 0x40;
         }
-    } else if (!(FL & 2)) {
-        if ((FL & 1) && sum > 0xC8) {
+    } else if (!(optionData.unlockedChrs & 2)) {
+        if ((optionData.unlockedChrs & 1) && sum > 0xC8) {
             gameWork.f688 |= 0x10;
             gameWork.f688 |= 0x40;
         }
@@ -1826,7 +1825,7 @@ void recordAddTime(s32 arg0) {
 }
 
 void *saveDataCollect(void) {
-    memcpy(saveData.rule, optionData, sizeof(saveData.rule));
+    memcpy(&saveData.options, &optionData, sizeof(saveData.options));
     memcpy(saveData.option, dbgOptions, sizeof(saveData.option));
     return &saveData;
 }
@@ -1847,11 +1846,11 @@ void saveDataApply(void *arg0) {
     int i;
 
     memcpy(&saveData, arg0, sizeof(saveData));
-    memcpy(optionData, saveData.rule, sizeof(saveData.rule));
+    memcpy(&optionData, &saveData.options, sizeof(saveData.options));
     memcpy(dbgOptions, saveData.option, sizeof(saveData.option));
     i = 0;
     saveData.dirty = i;
-    optionsApply((u8 *)optionData);
+    optionsApply(&optionData);
     saveDataInitHeader(dbgOptions);
     dbgOptions[0] = i;
     i = countKeyBytes(i);

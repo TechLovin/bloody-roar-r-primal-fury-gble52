@@ -109,9 +109,9 @@ s32 sndMenuUpdate(u8 *arg0, u32 arg1) {
         *(s16 *)(arg0 + 0x34) = 0;
         *(s16 *)(arg0 + 0x36) = 0;
         *(s16 *)(arg0 + 0x38) = 0;
-        *(s16 *)(arg0 + 0x3A) = optionData[4];
-        *(s16 *)(arg0 + 0x3C) = optionData[6];
-        *(s16 *)(arg0 + 0x3E) = optionData[5];
+        *(s16 *)(arg0 + 0x3A) = optionData.masterVolume;
+        *(s16 *)(arg0 + 0x3C) = optionData.bgmVolume;
+        *(s16 *)(arg0 + 0x3E) = optionData.seVolume;
         *(s16 *)(arg0 + 0x44) = 0;
         *(s16 *)(arg0 + 0x46) = 0;
         *(s16 *)(arg0 + 0x42) = movieVolume;
@@ -131,9 +131,9 @@ s32 sndMenuUpdate(u8 *arg0, u32 arg1) {
             (*(s16 *)(arg0 + 0x46))--;
             sndBankUnload();
         }
-        optionData[4] = *(s16 *)(arg0 + 0x3A);
-        optionData[6] = *(s16 *)(arg0 + 0x3C);
-        optionData[5] = *(s16 *)(arg0 + 0x3E);
+        optionData.masterVolume = *(s16 *)(arg0 + 0x3A);
+        optionData.bgmVolume = *(s16 *)(arg0 + 0x3C);
+        optionData.seVolume = *(s16 *)(arg0 + 0x3E);
         *(s32 *)(arg0 + 0x1C) = -1;
         sysWork.menuResult = *(s32 *)(arg0 + 0x20);
         sysWork.result = -1;

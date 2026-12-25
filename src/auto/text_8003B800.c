@@ -429,12 +429,12 @@ void playerLose(Player *p, s32 arg1) {
         switch (g->mode) {
         case 2:
             r = rankingFind(p, 1);
-            if (*(s8 *)optionData == 0) {
+            if (optionData.initials[0] == 0) {
                 if (r >= 0) {
                     rankingInsert(r, p, (u8 *) &lbl_801FE108, 1);
                 }
             } else if (r >= 0) {
-                rankingInsert(r, p, (u8 *) optionData, 1);
+                rankingInsert(r, p, (u8 *)optionData.initials, 1);
             }
             /* fallthrough */
         case 6:
@@ -523,7 +523,7 @@ void playerUpdate(Player *p, s32 unused1) {
             if (!(padStates[idx].pressed & 0x1100)) {
                 return;
             }
-            gameApplyOptions((u8 *)optionData);
+            gameApplyOptions(&optionData);
         } else {
             if (!(padStates[idx].pressed & 0x1000)) {
                 return;

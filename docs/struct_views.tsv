@@ -97,11 +97,7 @@ nameEntry	F164Ctx	src/auto/text_8002E124.c	0
 nameEntry	ResultCtx	src/auto/text_8002E124.c	0
 obj2d	Obj2d	include/auto/text_800885B4.h	0
 opponent	Opponent	include/auto/text_80022F58.h	0
-optionData	PadSys	src/auto/text_8003DD68.c	0
-options	Fn8005AB14Obj	include/auto/text_8005A7A4.h	0
-options	H12C	src/auto/text_8005C244.c	0
-options	UnlockFlags	src/auto/text_8005C244.c	0
-options	Unlocks12C	src/auto/text_8005C244.c	0
+options	Options	include/auto/text_8000984C.h	0
 pack	E88	src/auto/text_8000DDBC.c	0
 packEntry	E20	src/auto/text_8000DDBC.c	0
 packEntry	E5AC	src/auto/text_8000DDBC.c	0

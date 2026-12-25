@@ -871,6 +871,10 @@ gameWork	50	cpuLevel	f50	cpuUpdateLevel keeps it between 0 and 255, near the opp
 gameWork	54	playerMax	f54	gameClear sets 4; every loop over the players ends at it
 gameWork	58	winsNeeded	f58	rounds to win, from the options; in the team modes also the team size
 gameWork	5C	teamSize	f5C	opponentsInitTeam: number of members it chooses
+gameWork	60	roundTime	f60	copied from optionData.roundTime
+gameWork	64	sound	f64	copied from optionData.sound
+gameWork	68	walls	f68	copied from optionData.walls
+gameWork	6C	blood	f6C	copied from optionData.blood
 gameWork	70	round	f70	counted for each round of a fight
 gameWork	74	cpuMembers	f74	opponentsInitTeam: characters of the computer's team
 gameWork	98	startStage	f98	gameNextState keeps the stage of the first fight here
@@ -878,7 +882,7 @@ gameWork	A0	opponent	fA0	opponentsSetCurrent: entry of the current opponent
 gameWork	A4	players	-	four players, 0x170 bytes each
 gameWork	664	fight	f664	work of the running fight or select screen
 gameWork	668	chrs	chrA/chrB	the fighters, by index
-gameWork	68C	debugOn	f68C	enables the debug flags in optionData + 0x54; set by the title screen
+gameWork	68C	cheatsOn	debugOn/f68C	"CHEATS" page of the option menu: optionData.cheats counts only while it is set
 gameWork	694	loadedStage	f694	gamePreload: stage loaded last
 gameWork	698	loadedChrs	f698	gamePreload: characters loaded last
 gameWork	6A8	loadedColors	f6A8	gamePreload: costumes loaded last
@@ -1157,25 +1161,29 @@ opponent	0	flags	a/w0	opponentsInit*: 1 the first, 2 the last but one, 4 the las
 opponent	4	stage	f4	opponentsForPlayer and opponentsInit*: stages 8, 9 and 10 for the last ones
 opponent	6	chr	f6	opponentsInit*: character number
 opponent	8	level	f8	opponentsInit*: strength of the computer, copied to cpuLevel
-optionData	28	unlocks2	f28	bits tested for what is unlocked
+options	0	initials	unk0/unk1/unk2	gameSaveRanking stores the name entered here
+options	4	comStrength	unk4	option menu row COM STRENGTH
 options	6	stereo	unk6	from OSGetSoundMode; sndSetStereo takes it
+options	8	masterVolume	unk8	sound menu row MST VOL
 options	A	seVolume	unkA	value of the menu row that calls seSetVolume
 options	C	bgmVolume	unkC	value of the menu row that calls bgmSetVolume
+options	18	pauseOn	unk18	the pause check returns at once when it is 0
+options	1C	autoSave	unk1C	mcRunSave is called when it is not 0
 options	20	moviesSeen	unk20	bit of the movie number, set after a movie
 options	24	unlockedChrs	f24/unk24	bits tested for the hidden characters
-options	28	unlocks2	f28/unk28	bits tested for what is unlocked
-options	30	life	unk30	gameSetLife turns 0 to 7 into the fighters' life
+options	28	unlockedCheats	unlocks2/f28/unk28	set where the text says You've unlocked a CHEAT
+options	2C	unlockedModes	f2C/unk2C	set where the text says You've unlocked the MOVIE PLAYER or COM BATTLE mode
+options	30	life	unk30	gameSetLife turns 0 to 7 into the fighters' life; option menu row PLAYER STRENGTH
 options	32	winsNeeded	unk32	gameApplyOptions copies it to gameWork.winsNeeded
+options	34	teamSize	unk34	option menu row TEAM MEMBERS
 options	36	roundTime	unk36	gameApplyOptions copies it to gameWork + 0x60; roundInit turns 0 to 4 into 1200, 2400, 3600, 5400 frames and no limit
-options	3E	chrFlags0	unk3E	gameApplyOptions copies it to player 1's chrFlags
-options	40	chrFlags1	unk40	gameApplyOptions copies it to player 2's chrFlags
-options	42	chrFlags2	unk42	gameApplyOptions copies it to player 3's chrFlags
-options	44	chrFlags3	unk44	gameApplyOptions copies it to player 4's chrFlags
-options	48	rumble0	unk48	nonzero lets controller 1 rumble
-options	4A	rumble1	unk4A	nonzero lets controller 2 rumble
-options	4C	rumble2	unk4C	nonzero lets controller 3 rumble
-options	4E	rumble3	unk4E	nonzero lets controller 4 rumble
-options	54	debugFlags	unk54	tested together with gameWork.debugOn
+options	38	sound	unk38	debug menu row SOUND: 0 none, 1 effects, 2 music, 3 both
+options	3A	walls	unk3A	debug menu row WALL
+options	3C	blood	unk3C	debug menu row BLOOD
+options	3E	chrFlags	chrFlags0/unk3E	gameApplyOptions copies it to the players' chrFlags
+options	48	rumble	rumble0/unk48	per controller: nonzero lets it rumble
+options	54	cheats	debugFlags/unk54	switches of the option menu's cheat page
+options	58	nextUnlock	unk58	number of the next You've unlocked message
 pack	0	flags	f0	cleared by the table setup
 pack	4	archive	f4	header of the pack file, freed with the pack
 packEntry	14	offset	f14	position in the pack file, given to F_LoadSize

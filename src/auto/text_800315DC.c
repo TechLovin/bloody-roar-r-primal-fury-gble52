@@ -582,7 +582,7 @@ s32 hitApply(Chr *a, Chr *b, s32 scale, u32 hit, f32 *hitPos) {
         attack |= 0x80000;
         launch = 1;
     }
-    if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x400)) {
+    if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x400)) {
         attack |= 0x200020;
     }
     if ((hit & 0xF) == 4) {
@@ -1894,10 +1894,10 @@ void lifeReset(u8 *p, s32 mode) {
         *(u32 *)(p + 0x124) |= 0x200000;
         break;
     }
-    if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x800)) {
+    if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x800)) {
         *(s32 *)(p + 0x260) = -2;
     }
-    if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x3000)) {
+    if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x3000)) {
         *(s32 *)(p + 0x260) = 0x3BFF;
     }
 }

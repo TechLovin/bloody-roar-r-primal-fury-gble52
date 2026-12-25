@@ -50,7 +50,6 @@ static inline void cp8003F018r(void *dst, void *src, u32 n) {
 #define RP(p, o) (*(u8 **)((u8 *)(p) + (o)))
 
 typedef struct { u8 pad0[0x10]; void *model0; void *model1; void *model2; void *model3; void *model4; void *model5; u8 pad1[0x84]; f32 animFrame; } FnObjB;
-typedef struct PadSys { u8 pad0[0x28]; u32 unlocks2; } PadSys;
 static s16 sTbl_8017F0A0[7] = { 1, 2, 3, 4, 5, 6, 7 };
 static s16 sTbl_8017F0B0[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
 static s16 sTbl_8017F0C0[12] = { 17, 13, 16, 11, 10, 12, 3, 6, 1, 2, 8, 14 };
@@ -112,7 +111,7 @@ s32 rankingFind(Player *player, s32 arg1) {
     s32 end;
     s32 i;
     E *e;
-    if (gameWork.debugOn != 0 && *(u32 *)((u8 *)optionData + 0x54) != 0) {
+    if (gameWork.cheatsOn != 0 && optionData.cheats != 0) {
         return -1;
     }
     switch (arg1) {
@@ -978,22 +977,22 @@ void opponentsForPlayer(Player *a, s32 arg1) {
     GSt *g = &gameWork;
     PadInput *pad;
     s32 i;
-    if (g->mode != 4 && g->mode != 7 && g->debugOn != 0) {
-        if (((PadSys *)optionData)->unlocks2 & 1) {
+    if (g->mode != 4 && g->mode != 7 && g->cheatsOn != 0) {
+        if (optionData.unlockedCheats & 1) {
             pad = padStates;
             if (pad[a->index].held & 0x40) {
                 a->chrFlags &= 0xF;
                 a->chrFlags |= 0x10;
             }
         }
-        if (((PadSys *)optionData)->unlocks2 & 2) {
+        if (optionData.unlockedCheats & 2) {
             pad = padStates;
             if (pad[a->index].held & 0x20) {
                 a->chrFlags &= 0xF;
                 a->chrFlags |= 0x20;
             }
         }
-        if (((PadSys *)optionData)->unlocks2 & 4) {
+        if (optionData.unlockedCheats & 4) {
             pad = padStates;
             if ((pad[a->index].held & 0x40) && (pad[a->index].held & 0x20)) {
                 a->chrFlags &= 0xF;
@@ -1125,7 +1124,7 @@ void opponentsForPlayer(Player *a, s32 arg1) {
 
 void opponentsInitArcade(Player *a) {
     GSt *g = &gameWork;
-    s16 sel = optionData[2];
+    s16 sel = optionData.comStrength;
     s32 i;
     if (g->opponentCount == 0) {
         g->opponentCount = 2;
@@ -1238,7 +1237,7 @@ void opponentsInitTeam(Player *p, s32 unused1) {
 
 void opponentsInitTeamBattle(Player *a, s32 arg1) {
     GSt *g = &gameWork;
-    s16 sel = optionData[2];
+    s16 sel = optionData.comStrength;
     s32 i;
     if (g->opponentCount == 0) {
         g->opponentCount = 2;
@@ -1267,7 +1266,7 @@ void opponentsInitTeamBattle(Player *a, s32 arg1) {
 
 void opponentsInitOther(Player *a) {
     GSt *g = &gameWork;
-    s16 sel = optionData[2];
+    s16 sel = optionData.comStrength;
     s32 i;
     if (g->opponentCount == 0) {
         g->opponentCount = 2;
@@ -1364,7 +1363,7 @@ int opponentsNext(s32 arg0) {
         return 0;
     }
     if (g->mode == 2) {
-        if (c->opponentIndex == 3 && c->straightWins >= 4 && c->creditCount == 1 && (*(u32 *)((u8 *)optionData + 0x24) & 8)) {
+        if (c->opponentIndex == 3 && c->straightWins >= 4 && c->creditCount == 1 && (optionData.unlockedChrs & 8)) {
             c->opponents[c->opponentIndex + 1].chr = 9;
             c->opponents[c->opponentIndex + 1].level += 0x10;
         }

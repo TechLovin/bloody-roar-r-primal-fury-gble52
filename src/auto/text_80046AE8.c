@@ -155,13 +155,13 @@ void stageSetWalls(u8 *obj, s32 mode) {
         set80046D0C(v, *(f32 *)(obj + 0x88), 1000.0f, *(f32 *)(obj + 0xA8));
         stageFindGround(v, (f32 *) (obj + 0x68), 0);
         *(u32 *)obj &= ~3;
-        if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 8)) {
+        if (gameWork.cheatsOn != 0 && (optionData.cheats & 8)) {
             mode = 3;
         }
-        if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x10)) {
+        if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x10)) {
             mode = 0;
         }
-        if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x20)) {
+        if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x20)) {
             mode = 2;
         }
         switch (mode) {

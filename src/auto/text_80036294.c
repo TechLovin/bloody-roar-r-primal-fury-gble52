@@ -16,7 +16,7 @@ void gaugeAdd(Chr *arg0, s32 arg1) {
     s32 n;
     s32 m;
     cur = arg0->beast;
-    if (cur >= 0 && (gameWork.debugOn == 0 || !(*(u32 *)((u8 *)optionData + 0x54) & 0x3000))) {
+    if (cur >= 0 && (gameWork.cheatsOn == 0 || !(optionData.cheats & 0x3000))) {
         if (arg0->form / 16 == 3) {
             v = (s32)((f32)cur + (f32)arg1);
         } else {
@@ -65,7 +65,7 @@ void gaugeAdd(Chr *arg0, s32 arg1) {
 /* gaugeAdd's counterpart for negative amounts: no scaling, stops at -1 */
 static inline void drainGauge(Chr *arg0, s32 arg1) {
     s32 cur = arg0->beast;
-    if (cur >= 0 && (gameWork.debugOn == 0 || !(*(u32 *)((u8 *)optionData + 0x54) & 0x3000))) {
+    if (cur >= 0 && (gameWork.cheatsOn == 0 || !(optionData.cheats & 0x3000))) {
         s32 v = (s32)((f32)cur + (f32)arg1);
         if ((s32)((f32)cur + (f32)arg1) < 0) {
             v = -1;
@@ -116,7 +116,7 @@ s32 lifeUpdate(Chr *arg0, s32 arg1) {
                         arg0->beast = -2;
                     }
                 }
-                if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x2000)) {
+                if (gameWork.cheatsOn != 0 && (optionData.cheats & 0x2000)) {
                     arg0->beast = arg0->beast + 0x15;
                 }
             }
@@ -136,11 +136,11 @@ s32 lifeUpdate(Chr *arg0, s32 arg1) {
                 }
             }
             if (arg0->pendingDamage != 0) {
-                s32 *debugOn = &gameWork.debugOn;
-                if (*debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x80)) {
+                s32 *cheatsOn = &gameWork.cheatsOn;
+                if (*cheatsOn != 0 && (optionData.cheats & 0x80)) {
                     arg0->pendingDamage = (s32)(0.75f * (f32)arg0->pendingDamage);
                 }
-                if (*debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x40)) {
+                if (*cheatsOn != 0 && (optionData.cheats & 0x40)) {
                     arg0->pendingDamage = (s32)(1.5f * (f32)arg0->pendingDamage);
                 }
             }

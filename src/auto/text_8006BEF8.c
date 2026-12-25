@@ -63,7 +63,7 @@ s32 unlockRun(s32 unused0) {
     if (in == 0) {
         return 0;
     }
-    fl = (u32 *)((u8 *)optionData + 0x24);
+    fl = &optionData.unlockedChrs;
     f = *fl;
     if (!(f & 4)) {
         if (in & 2) {
@@ -92,28 +92,28 @@ s32 unlockRun(s32 unused0) {
         }
     }
     if (in & 1) {
-        s16 *cp = (s16 *)((u8 *)optionData + 0x58);
+        s16 *cp = &optionData.nextUnlock;
         s32 next;
         b = next = *cp;
         if (next >= 0) {
             (*cp)++;
             switch (b) {
-            case 0: *(u32 *)((u8 *)optionData + 0x2c) |= 1; break;
-            case 1: *(u32 *)((u8 *)optionData + 0x2c) |= 2; break;
-            case 2: *(u32 *)((u8 *)optionData + 0x28) |= 2; break;
-            case 3: *(u32 *)((u8 *)optionData + 0x28) |= 1; break;
-            case 4: *(u32 *)((u8 *)optionData + 0x28) |= 4; break;
-            case 5: *(u32 *)((u8 *)optionData + 0x28) |= 8; break;
-            case 6: *(u32 *)((u8 *)optionData + 0x28) |= 0x20; break;
-            case 7: *(u32 *)((u8 *)optionData + 0x28) |= 0x10; break;
-            case 8: *(u32 *)((u8 *)optionData + 0x28) |= 0x40; break;
-            case 9: *(u32 *)((u8 *)optionData + 0x28) |= 0x80; break;
-            case 10: *(u32 *)((u8 *)optionData + 0x28) |= 0x100; break;
-            case 11: *(u32 *)((u8 *)optionData + 0x28) |= 0x200; break;
-            case 12: *(u32 *)((u8 *)optionData + 0x28) |= 0x400; break;
-            case 13: *(u32 *)((u8 *)optionData + 0x28) |= 0x800; break;
-            case 14: *(u32 *)((u8 *)optionData + 0x28) |= 0x1000; break;
-            case 15: *(u32 *)((u8 *)optionData + 0x28) |= 0x2000; break;
+            case 0: optionData.unlockedModes |= 1; break;
+            case 1: optionData.unlockedModes |= 2; break;
+            case 2: optionData.unlockedCheats |= 2; break;
+            case 3: optionData.unlockedCheats |= 1; break;
+            case 4: optionData.unlockedCheats |= 4; break;
+            case 5: optionData.unlockedCheats |= 8; break;
+            case 6: optionData.unlockedCheats |= 0x20; break;
+            case 7: optionData.unlockedCheats |= 0x10; break;
+            case 8: optionData.unlockedCheats |= 0x40; break;
+            case 9: optionData.unlockedCheats |= 0x80; break;
+            case 10: optionData.unlockedCheats |= 0x100; break;
+            case 11: optionData.unlockedCheats |= 0x200; break;
+            case 12: optionData.unlockedCheats |= 0x400; break;
+            case 13: optionData.unlockedCheats |= 0x800; break;
+            case 14: optionData.unlockedCheats |= 0x1000; break;
+            case 15: optionData.unlockedCheats |= 0x2000; break;
             default:
                 *cp = -1;
                 b = -1;
@@ -392,7 +392,7 @@ s32 scrGetGlobal(s32 c, s32 *out, s32 r5) {
     case 0x32: *out = (s32)padStates; break;
     case 0x33: *out = (s32)&padAll; break;
     case 0x34: *out = (s32)videoConfig; break;
-    case 0x39: *out = (s32)optionData; break;
+    case 0x39: *out = (s32)&optionData; break;
     case 0x3A: *out = (s32)dbgOptions; break;
     case 0x3B: *out = (s32)pauseState; break;
     case 0x3C: *out = (s32)&gameWork; break;

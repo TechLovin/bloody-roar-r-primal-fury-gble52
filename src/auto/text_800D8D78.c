@@ -72,7 +72,7 @@ u8 *fxSendPosDir(u8 *unused, u8 *a, u8 *b) {
     taskSendList(0x10, 0x800, 1);
     if (((EffFlags *)dbgOptions)->flags & 0x10) {
         s32 st;
-        if (optionData[0x1E] != 0 && ((st = *(s32 *)(a + 0x7F4)) == 0xC || st == 2)) {
+        if (optionData.blood != 0 && ((st = *(s32 *)(a + 0x7F4)) == 0xC || st == 2)) {
             o = psStartGenerator(0, 0, 2);
             dirY = &dir[1];
             dirZ = &dir[2];
@@ -717,7 +717,7 @@ u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
         }
         return p;
     }
-    if (optionData[0x1E] == 0) {
+    if (optionData.blood == 0) {
         switch (t) {
         case 0: p += 4; break;
         case 1: p += 0x10; break;
@@ -820,7 +820,7 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
         vecFromPolar(&sysWork.workVec[1].x, -(*(s32 *)(b + 0x280) + 0x8000),
                     -((((*(s32 *)(b + 0x190) + *(s32 *)(b + 0x19C)) + *(s32 *)(b + 0x278)) << 16 >> 16) - 0x4000));
         v = *(s32 *)(b + 0x27C);
-        if (optionData[0x1E] != 0) {
+        if (optionData.blood != 0) {
             s32 w = *(s32 *)(b + 0x7F4);
             if (w == 0xC || w == 2) flag = 1;
         }
@@ -830,7 +830,7 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
         vecFromPolarX(sp, -(*(s32 *)(p + 0xC) * 16 - 0x8000), r + 0x4000);
         PSMTXMultVecSR(mat, (Vec *) sp, (Vec *) &sysWork.workVec[1]);
         v = *(s32 *)(p + 0x14);
-        if (optionData[0x1E] != 0 && *(u32 *)(p + 0x18) == 1) flag = 1;
+        if (optionData.blood != 0 && *(u32 *)(p + 0x18) == 1) flag = 1;
         break;
     }
     case 2: {
@@ -838,7 +838,7 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
         vecFromPolarX(sp, -(*(s32 *)(p + 0xC) * 16 - 0x8000), r + 0x4000);
         PSMTXMultVecSR(mat, (Vec *) sp, (Vec *) &sysWork.workVec[1]);
         v = *(s32 *)(p + 0x14);
-        if (optionData[0x1E] != 0 && *(u32 *)(p + 0x18) == 1) flag = 1;
+        if (optionData.blood != 0 && *(u32 *)(p + 0x18) == 1) flag = 1;
         break;
     }
     }

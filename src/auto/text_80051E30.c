@@ -1041,11 +1041,11 @@ s32 selectSetOptions(SelectWork *work, SelectView *view, s32 arg2) {
         p->destColor = color;
         p->colorTime = 0x28;
         p->animFlags |= 4;
-        p->text = ((char **)(b + 0x320))[gameWork.f60];
+        p->text = ((char **)(b + 0x320))[gameWork.roundTime];
         break;
     case 3:
         p = view->label[3];
-        p->text = ((char **)(b + 0x320))[gameWork.f60];
+        p->text = ((char **)(b + 0x320))[gameWork.roundTime];
         break;
     case 14:
         if (selectOptionShown(view, 4)) {
@@ -1134,12 +1134,12 @@ s32 selectChangeOption(SelectWork *work, SelectView *view, s32 arg2) {
         break;
     case 3:
         sndRequest(0x300, 8, 0x7F00, 0);
-        gameWork.f60 += arg2;
-        if (gameWork.f60 < 0) {
-            gameWork.f60 = 4;
+        gameWork.roundTime += arg2;
+        if (gameWork.roundTime < 0) {
+            gameWork.roundTime = 4;
         }
-        if (gameWork.f60 >= 5) {
-            gameWork.f60 = 0;
+        if (gameWork.roundTime >= 5) {
+            gameWork.roundTime = 0;
         }
         selectSetOptions(work, view, 3);
         break;
@@ -1562,7 +1562,7 @@ void selectInitIcons(SelectWork *work) {
         u32 v = *p;
         s32 id = v & 0xFF;
         if (id == 4) {
-            if (((u32 *)optionData)[9] & 8) {
+            if (optionData.unlockedChrs & 8) {
                 *p = v & ~0x1000;
                 n++;
                 work->stages[9] &= ~0x1000;
@@ -1571,7 +1571,7 @@ void selectInitIcons(SelectWork *work) {
                 work->stages[9] |= 0x1000;
             }
         } else if (id == 7) {
-            if (((u32 *)optionData)[9] & 4) {
+            if (optionData.unlockedChrs & 4) {
                 *p = v & ~0x1000;
                 n++;
                 work->stages[8] &= ~0x1000;
@@ -1580,7 +1580,7 @@ void selectInitIcons(SelectWork *work) {
                 work->stages[8] |= 0x1000;
             }
         } else if (id == 15) {
-            if (((u32 *)optionData)[9] & 2) {
+            if (optionData.unlockedChrs & 2) {
                 *p = v & ~0x1000;
                 n++;
                 work->stages[10] &= ~0x1000;
@@ -1589,7 +1589,7 @@ void selectInitIcons(SelectWork *work) {
                 work->stages[10] |= 0x1000;
             }
         } else if (id == 9) {
-            if (((u32 *)optionData)[9] & 1) {
+            if (optionData.unlockedChrs & 1) {
                 *p = v & ~0x1000;
                 n++;
             } else {
@@ -3097,8 +3097,7 @@ const u8 lbl_80200B20[5] = { 0x15, 0x16, 0x17, 0x18, 0x19 };
 s32 selectAnimHidden(SelectWork *unused0, SelectView *view) {
     s32 mask[2] = { 0x4000000, 0x8000000 };
     s32 i;
-    u32 *pad;
-    pad = (u32 *)optionData;
+    Options *options = &optionData;
     for (i = 0; i < 2; i++) {
         if (view->flags & mask[i]) {
             switch (view->hiddenState[i]) {
@@ -3117,11 +3116,11 @@ s32 selectAnimHidden(SelectWork *unused0, SelectView *view) {
                         view->hiddenIcon[i] += 1;
                         if (view->hiddenIcon[i] >= 4) view->hiddenIcon[i] = 0;
                         switch (view->hiddenIcon[i]) {
-                        case 0: if (pad[9] & 4) continue; break;
-                        case 1: if (pad[9] & 8) continue; break;
-                        case 2: if (pad[9] & 1) continue; break;
-                        case 3: if (pad[9] & 2) continue; break;
-                        case 4: if (pad[9] & 0x10) continue; break;
+                        case 0: if (options->unlockedChrs & 4) continue; break;
+                        case 1: if (options->unlockedChrs & 8) continue; break;
+                        case 2: if (options->unlockedChrs & 1) continue; break;
+                        case 3: if (options->unlockedChrs & 2) continue; break;
+                        case 4: if (options->unlockedChrs & 0x10) continue; break;
                         }
                         break;
                     } while (1);
