@@ -793,12 +793,22 @@ dolphin/card/CARDStat.c:
 
 dolphin/hio/hio.c:
 	.text       start:0x801125C4 end:0x801132A4
+	.sdata      start:0x801FEFA0 end:0x801FEFA8
+	.sbss       start:0x801FFBF0 end:0x801FFC00
 
 dolphin/mcc/mcc.c:
 	.text       start:0x801132A4 end:0x80115734
+	.data       start:0x801A1520 end:0x801A1560
+	.bss        start:0x801D1120 end:0x801D1340
+	.sdata      start:0x801FEFA8 end:0x801FEFB0
+	.sbss       start:0x801FFC00 end:0x801FFC20
 
 dolphin/mcc/fio.c:
 	.text       start:0x80115734 end:0x80116B30
+	.data       start:0x801A1560 end:0x801A1770
+	.bss        start:0x801D1340 end:0x801D3340
+	.sdata      start:0x801FEFB0 end:0x801FEFB8
+	.sbss       start:0x801FFC20 end:0x801FFC50
 
 dolphin/gx/GXInit.c:
 	.text       start:0x80116B30 end:0x80117C1C

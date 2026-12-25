@@ -30,6 +30,10 @@ fade	LblObjB	include/auto/text_800B083C.h	0
 fightCam	Camera430E8	include/auto/text_80042844.h	0
 fightCam	Fn4463C	src/auto/text_80042844.c	0
 fileCache	Unk801AA3A8	src/auto/text_8000C1BC.c	0
+fioCommandHeader	FIOCommandHeader	src/dolphin/mcc/fio.c	0
+fioFindData	FIOFindData	include/dolphin/mcc/fio.h	0
+fioPacketHeader	FIOPacketHeader	src/dolphin/mcc/fio.c	0
+fioStat	FIOStat	include/dolphin/mcc/fio.h	0
 fxBolt	D8Bolt	src/auto/text_800CA500.c	0
 fxBolt	E4388	include/auto/text_800E4388.h	0
 fxBolt	EffObj	src/auto/text_800D8D78.c	0
@@ -65,6 +69,8 @@ hudView	S8002BD0C	src/auto/text_8002BAB4.c	0
 jointViewer	JointViewer	src/auto/text_800C5380.c	0
 listNode	PNode	src/auto/text_8000D294.c	0
 listNode	PNode	src/auto/text_8000EBC4.c	0
+mccChannel	MCCChannel	src/dolphin/mcc/mcc.c	0
+mccChannelInfo	MCCChannelInfo	include/dolphin/mcc/mcc.h	0
 menuPage	SelA	src/auto/text_8005C244.c	0
 menuTable	Lbl80178CE8	src/auto/text_8005C244.c	0
 motBank	MotBank	include/auto/text_80013F24.h	0

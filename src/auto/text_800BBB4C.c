@@ -39,7 +39,6 @@ static inline s32 hostCheck_a(void) {
 }
 
 static inline s32 hostCheck_b(s32 v) {
-    extern void hostPushEvent(s32);
     if (v != 0) {
         if (v != 1) {
             hostPushEvent(1);
@@ -64,7 +63,7 @@ typedef struct BcNode {
     char name[1];
 } BcNode;
 typedef struct FNode { struct FNode *next; void *data; } FNode;
-s32 hostEnumCallback(s32 arg0) {
+BOOL hostEnumCallback(s32 arg0) {
     hostDevice = arg0;
     return 0;
 }
@@ -98,8 +97,6 @@ void hostCheck(s32 unused0) {
 }
 
 s32 hostOpen(s32 arg0) {
-    extern s32 MCCInit(s32, s32, void *);
-    extern s32 hostPushEvent(s32);
     extern s32 lbl_801FF7B4;
     s32 var_r3;
     s32 pad[2];
@@ -107,7 +104,7 @@ s32 hostOpen(s32 arg0) {
     var_r3 = arg0;
     if (var_r3 < 0) {
         hostDevice = -1;
-        MCCEnumDevices((u32) &hostEnumCallback);
+        MCCEnumDevices(hostEnumCallback);
         var_r3 = hostDevice;
         if (var_r3 < 0) {
             var_r3 = 0;
@@ -119,7 +116,7 @@ s32 hostOpen(s32 arg0) {
     hostEventRepeats = 0;
     hostEventCount = 0;
     hostEventPos = 0;
-    if (MCCInit(hostExiChannel, 0, &hostPushEvent) == 0) {
+    if (MCCInit(hostExiChannel, 0, hostPushEvent) == 0) {
         MCCGetLastError();
         return 0;
     }
@@ -139,7 +136,6 @@ void hostExit(void) {
 }
 
 s32 hostUpdate(void) {
-    s32 MCCInit(s32, M2C_UNK, void (*)(s32));
     extern s32 hostReinit;
     s32 cmd;
     s32 pos;
@@ -191,11 +187,11 @@ s32 hostUpdate(void) {
 }
 
 s32 hostLoadFile(char *arg0, void **arg1, u32 *arg2) {
-    extern void hostPushEvent(s32);
+    extern void hostPushEvent(s32); /* keeps MWCC from inlining it */
     s32 start;
     s32 fd;
     u32 size;
-    struct { u8 pad[0x1C]; u32 f1c; u32 f20; } info;
+    FIOStat info;
     s32 bad;
     *arg1 = (void *)(start = 0);
     if (hostConnected == 0) {
@@ -225,10 +221,10 @@ s32 hostLoadFile(char *arg0, void **arg1, u32 *arg2) {
     if (FIOFstat(fd, &info) == 0) {
         return -4;
     }
-    if (info.f1c != 0) {
+    if (info.sizeHigh != 0) {
         return -5;
     }
-    size = info.f20;
+    size = info.size;
     *arg1 = (void *) (heapAlloc((Blk **) mainHeap, (size + 0x1FFF) & ~0x1FFF));
     if (*arg1 == 0) {
         FIOFclose(fd);
@@ -248,9 +244,9 @@ s32 hostLoadFile(char *arg0, void **arg1, u32 *arg2) {
     return 0;
 }
 
-s32 hostSaveFile(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
+s32 hostSaveFile(u8 *arg0, void *arg1, u32 arg2, s32 arg3) {
+    extern void hostPushEvent(s32); /* keeps MWCC from inlining it */
     extern s32 hostFile;
-    extern void hostPushEvent(s32);
     u32 sp18;
     u32 i;
     s32 v, r;
@@ -426,13 +422,12 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
 }
 
 BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
-    typedef struct { u32 flags; char pad4[0x20]; char name[0x100]; } Ent;
     extern char lbl_801FED80;
-    extern Ent *hostDirEntries;
+    extern FIOFindData *hostDirEntries;
     extern BcNode *hostDirTail;
     char path[0x80];
     BcNode *node = NULL;
-    Ent *ents;
+    FIOFindData *ents;
     s32 n = 0;
     char *dot;
     s32 i;
@@ -443,13 +438,13 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
     if (arg2 == 0) {
         hostDirTail = NULL;
         if (hostDirEntries == NULL) {
-            hostDirEntries = (Ent *) heapAlloc((Blk **) mainHeap, 0x12400);
+            hostDirEntries = (FIOFindData *) heapAlloc((Blk **) mainHeap, 0x100 * sizeof(FIOFindData));
         }
     }
     strcpy(path, arg0);
     strcat(path, &lbl_801FED80);
     if (FIOFindFirst(path, &hostDirEntries[n]) == 1) {
-        if (arg1 != NULL && !(hostDirEntries->flags & 1)) {
+        if (arg1 != NULL && !(hostDirEntries->stat.flags & 1)) {
             dot = strrchr(hostDirEntries[n].name, '.');
             if (dot != NULL && strcmp(dot + 1, arg1) == 0) {
                 n++;
@@ -458,7 +453,7 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
             n++;
         }
         while (FIOFindNext(&hostDirEntries[n]) == 1) {
-            if (arg1 != NULL && !(hostDirEntries[n].flags & 1)) {
+            if (arg1 != NULL && !(hostDirEntries[n].stat.flags & 1)) {
                 dot = strrchr(hostDirEntries[n].name, '.');
                 if (dot != NULL && strcmp(dot + 1, arg1) == 0) {
                     n++;
@@ -471,7 +466,7 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
             }
         }
         node = (BcNode *) heapAlloc((Blk **) mainHeap, 0x80);
-        ents = (Ent *) (heapAlloc((Blk **) mainHeap, n * sizeof(Ent)));
+        ents = (FIOFindData *) (heapAlloc((Blk **) mainHeap, n * sizeof(FIOFindData)));
         if (ents != NULL && node != NULL) {
             node->next = NULL;
             node->entries = (char *)ents;
@@ -485,7 +480,7 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
                 hostDirTail = node;
             }
             for (i = 0; i < n; i++) {
-                if ((ents->flags & 1) && strcmp(ents->name, (const char *) &lbl_801FED74) != 0
+                if ((ents->stat.flags & 1) && strcmp(ents->name, (const char *) &lbl_801FED74) != 0
                     && strcmp(ents->name, (const char *) &lbl_801FED78) != 0) {
                     BcNode *child;
                     strcpy(path, arg0);

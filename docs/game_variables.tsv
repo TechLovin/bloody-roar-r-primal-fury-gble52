@@ -32,6 +32,8 @@ address	symbol	old_symbol	evidence
 0x8019C438	movieInfos	lbl_8019C438	table of movies returned by movieGetInfo
 0x8019F420	HankakuToCode	lbl_8019F420	single-byte table of GetFontCode; name as in the SDK's OSFont.c
 0x8019F5A0	Zenkaku2Code	lbl_8019F5A0	double-byte table of GetFontCode; name as in the SDK's OSFont.c
+0x801A1520	mccTargetCode	lbl_801A1520	the text itself; written when the console starts first
+0x801A1540	mccHostCode	lbl_801A1540	the text itself; expected when the PC has started first
 0x801A53A0	hsdDObj	lbl_801A53A0	class info of HSD_DObj; name as in Melee
 0x801A54C0	hsdTObj	lbl_801A54C0	class info of HSD_TObj; name as in Melee
 0x801A5AB0	stateInvalidateTable	lbl_801A5AB0	mask and function pairs of HSD_StateInvalidate
@@ -132,6 +134,10 @@ address	symbol	old_symbol	evidence
 0x801CDAD0	hvqmReadMutex	lbl_801CDAD0	mutex locked around the list of read buffers
 0x801CDAE8	hvqmReadName	lbl_801CDAE8	name of the open movie file
 0x801D1120	mccChannels	lbl_801D1120	state of the MCC channels
+0x801D12A0	mccStreamHeader	lbl_801D12A0	first 0x20 bytes of a stream; [0] is the number of blocks
+0x801D12C0	mccInitFlags	lbl_801D12C0	buffer for adapter address 0x680; MCCInit sets its first byte
+0x801D12E0	mccInitCode	lbl_801D12E0	buffer for the INITCODE texts
+0x801D1300	mccChannelInfoBuf	lbl_801D1300	LoadChannelInfo reads it from the adapter, FlushChannelInfo writes it
 0x801D1340	fioPacket	lbl_801D1340	the 0x2000 bytes sent and received
 0x801F9918	renderAllocData	lbl_801F9918	pools set up by HSD_RenderInitAllocData
 0x801F9944	tevRegAllocData	lbl_801F9944	returned by HSD_TevRegGetAllocData
@@ -230,6 +236,9 @@ address	symbol	old_symbol	evidence
 0x801FEEE4	movieFrameBuffers	lbl_801FEEE4	the two YUV pictures moviePlayTask decodes to
 0x801FEFA0	hioChannel	lbl_801FEFA0	EXI channel from HIOInit, -1 for none
 0x801FEFA8	mccChannelInfoDirty	lbl_801FEFA8	set by SetChannelInfoDirty
+0x801FEFB0	fioStreamBlocks	lbl_801FEFB0	block length given to MCCStreamOpen
+0x801FEFB1	fioChannelBlocks	lbl_801FEFB1	block length of the channel, limits FIOFwriteAsync
+0x801FEFB4	fioPacketReady	lbl_801FEFB4	set when the PC notifies a packet, cleared before sending one
 0x801FF180	zlistBottom	lbl_801FF180	end of the list at zlistTop
 0x801FF184	zlistTexEdgeBottom	lbl_801FF184	end of the list at zlistTexEdgeTop
 0x801FF188	zlistXluBottom	lbl_801FF188	end of the list at zlistXluTop
@@ -481,10 +490,20 @@ address	symbol	old_symbol	evidence
 0x801FFBF8	hioTxCallback	lbl_801FFBF8	called by TxHandler, set by HIOWriteAsync
 0x801FFBFC	hioRxCallback	lbl_801FFBFC	called by RxHandler, set by HIOReadAsync
 0x801FFC00	mccSystemCallback	lbl_801FFC00	callback given to MCCInit
+0x801FFC04	mccHostReplied	lbl_801FFC04	WaitForReply waits until it is 1
 0x801FFC08	mccLastError	lbl_801FFC08	error code of the last MCC call
 0x801FFC0C	mccInitialized	lbl_801FFC0C	returned by IsInitialized
+0x801FFC10	mccHostReady	lbl_801FFC10	set by the PC's event 2, cleared by its event 1
+0x801FFC14	mccPingSent	lbl_801FFC14	event 4, the reply to event 3, is ignored unless it is set
+0x801FFC18	mccAsyncStatus	lbl_801FFC18	channel, direction and state of the asynchronous transfer
+0x801FFC20	fioStreamChannel	lbl_801FFC20	channel given to MCCStreamOpen
 0x801FFC24	fioChannel	lbl_801FFC24	MCC channel given to FIOInit
+0x801FFC28	fioQueryReplied	lbl_801FFC28	FIOQuery waits until it is 1
+0x801FFC2C	fioPacketBusy	lbl_801FFC2C	set while a packet is sent, cleared by fioPacketReceiveDone
+0x801FFC30	fioLastEvent	lbl_801FFC30	last read or write event of the channel
 0x801FFC34	fioLastError	lbl_801FFC34	error code of the last FIO call
+0x801FFC38	fioAsyncIsRead	lbl_801FFC38	FIOCheckAsyncDone reads the result of a read if it is set
+0x801FFC3C	fioAsyncState	lbl_801FFC3C	1 when FIOFwriteAsync starts, 2 when the PC has answered
 0x801FFC40	fioAsyncBuffer	lbl_801FFC40	buffer FIOCheckAsyncDone gives to the result functions
 0x801FFC44	fioAsyncSize	lbl_801FFC44	size FIOCheckAsyncDone gives to the result functions
 0x801FFC48	fioSerial	lbl_801FFC48	raised for each packet and compared with the reply

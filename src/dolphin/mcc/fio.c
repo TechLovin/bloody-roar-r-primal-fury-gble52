@@ -1,303 +1,244 @@
 /* dolphin/mcc/fio.c: 0x80115734-0x80116B30. Dolphin SDK; file and function names from the SDK source in doldecomp/melee, whose compiled code matches (docs/library_functions.tsv). */
-#include "common.h"
-extern void *memset(void *, int, u32);
-extern void SetChannelInfoDirty(s32);
-extern s32 NotifyCompulsorily(s32, s32, s32);
-extern s32 HIOWrite(s32, void *, s32);
-extern void DCFlushRange(void *, u32);
-extern s32 EXIDeselect(s32);
-extern s32 EXILock(s32, u32, u32);
-extern s32 EXIUnlock(s32);
-extern u32 __OSUnmaskInterrupts(u32);
-typedef struct OSCtx { u32 gpr[32]; u32 cr, lr, ctr, xer; double fpr[32]; u32 fpscr_pad, fpscr; u32 srr0, srr1; u16 mode, state; u32 gqr[8]; } OSCtx;
+#include <dolphin/mcc/fio.h>
+#include <dolphin/mcc/mcc.h>
+#include <dolphin/os.h>
+#include <stdio.h>
+#include <string.h>
+
+/* the value of MCCNotify: one of these, and FIO_PROTOCOL for the query and its reply */
+#define FIO_NOTIFY_QUERY 0x100000
+#define FIO_NOTIFY_QUERY_REPLY 0x200000
+#define FIO_NOTIFY_PACKET 0xF00000
+
+#define FIO_PROTOCOL 0x120 /* the version, as it seems */
+
+#define FIO_CMD_OPEN 0
+#define FIO_CMD_CLOSE 2
+#define FIO_CMD_READ 4
+#define FIO_CMD_WRITE 6
+#define FIO_CMD_STAT 0xC
+#define FIO_CMD_FIND_FIRST 0x10
+#define FIO_CMD_FIND_NEXT 0x12
+#define FIO_REPLY(cmd) ((cmd) + 1)
+
+#define FIO_HEADER_SIZE 0x18
+
+typedef struct FIOPacketHeader {
+    /* 0x0 */ u32 length;
+    /* 0x4 */ u16 result;
+    /* 0x6 */ u16 protocol;
+} FIOPacketHeader; /* size: 0x8 */
+
+typedef struct FIOCommandHeader {
+    /* 0x0 */ u32 code; /* FIO_CMD_* */
+    /* 0x4 */ u32 serial;
+} FIOCommandHeader; /* size: 0x8 */
+
+/* a header, a command and its arguments; the reply's arguments begin with an error code */
+static u32 fioPacket[MCC_BLOCK_SIZE / 4];
+
+static u8 fioStreamBlocks = 1;
+static u8 fioChannelBlocks = 1;
+static volatile BOOL fioPacketReady = TRUE; /* the PC has answered */
+
+static s32 fioStreamChannel;
+static s32 fioChannel;
+static BOOL fioQueryReplied;
+static volatile BOOL fioPacketBusy;
+static volatile u32 fioLastEvent; /* MCC_EVENT_READ or MCC_EVENT_WRITE */
+static u8 fioLastError;
+static BOOL fioAsyncIsRead;
+static s32 fioAsyncState; /* 0: none, 1: started, 2: the PC has answered */
+static void *fioAsyncBuffer;
+static s32 fioAsyncSize;
+static u32 fioSerial;
+
+s32 fioPacketRead(s32 file, void *data, s32 size, BOOL async);
+s32 fioPacketWrite(s32 file, void *data, s32 size, BOOL async);
+s32 fioPacketResultRead(void *data, u32 size);
+s32 fioPacketResultWrite(void *data, u32 size);
+void *fioPacketMakeHeader(u32 code, s32 size, BOOL swap);
+BOOL fioPacketSendPacket(u8 blocks, char *next);
+void *fioPacketReceiveResult(u32 code, BOOL done);
+void fioPacketReceiveDone(void);
+
 static inline u16 fioSwap16(s32 n) {
     return ((n & 0xFF) << 8) | ((n & 0xFF00) >> 8);
 }
+
 static inline u32 fioSwap32(u32 n) {
     return fioSwap16(n >> 16) | (fioSwap16(n) << 16);
 }
-typedef struct FIOPacketHeader {
-    u32 length;
-    u16 result;
-    u16 protocol;
-} FIOPacketHeader;
-typedef struct FIOCommandHeader {
-    u32 code;
-    u32 serial;
-} FIOCommandHeader;
-typedef struct Slot801D1120 {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 pad3;
-    s32 pad4;
-    s32 pad8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-} Slot801D1120;
-extern Slot801D1120 mccChannels[];
-extern s32 MCCClose();
-extern s32 MCCOpen(s32, s32, void *);
-void callbackEventStream(s32, u32);
-extern u8 mccLastError;
-extern s32 mccInitialized;
-extern u16 lbl_801FFC18;
-s32 LoadChannelInfo(void *);
-s32 FlushChannelInfo(u32 *);
-u8 SearchFreeBlocks(s32, s8 *);
-s32 NotifyCompulsorily(s32, s32, s32);
-void OSReport(const char *, ...);
-u32 __OSGetDIConfig(void);
-extern void OSClearContext(OSCtx *);
-extern void OSSetCurrentContext(void *);
-extern u32 OSGetTick(void);
-void DCInvalidateRange(void *addr, u32 nBytes);
-void OSSetCurrentContext(void *ctx);
-void OSClearContext(OSCtx *ctx);
-void OSReport(const char *msg, ...);
-void* __OSSetInterruptHandler(s16 type, void* handler);
-u32 __OSUnmaskInterrupts(u32 mask);
-s32 EXIImm(s32 chan, s32 addr, s32 len, s32 type, s32 cb);
-extern s32 EXIImm(s32, s32, s32, s32, s32);
-extern s32 EXISync(s32);
-s32 EXIDma(s32 chan, u32 addr, s32 len, s32 type, u32 cb);
-extern u32 __OSGetDIConfig(void);
-s32 EXISync(s32 chan);
-extern s32 EXIGetID(s32, s32, s32 *);
-u32 EXISetExiCallback(s32 chan, u32 val);
-extern s32 EXIGetID(s32, s32, s32 *);
-s32 EXIProbeEx(s32 chan);
-s32 EXIAttach(s32 chan, s32 cb);
-s32 EXIDetach(s32 chan);
-s32 EXISelect(s32 chan, u32 dev, s32 freq);
-s32 EXIDeselect(s32 chan);
-s32 EXILock(s32 chan, u32 dev, u32 cb);
-s32 EXIUnlock(s32 chan);
-s32 EXIGetID(s32 chan, s32 dev, s32 *id);
-void cb(s32 arg0, s32 arg1);
-extern void cb(s32, s32);
-extern void* __OSSetInterruptHandler(s16, void*);
-extern s32 strlen(char *);
-extern volatile u32 __PIRegs[] : 0xCC003000;
-#pragma push
-#pragma auto_inline on
-#pragma inline_depth(2)
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma auto_inline on
-#pragma inline_depth(2)
-#pragma dont_inline on
-#pragma pop
-extern s32 MCCOpen(s32, s32, void *);
-extern void *memset(void *, int, unsigned long);
-#pragma push
-#pragma auto_inline on
-#pragma inline_depth(2)
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma auto_inline on
-#pragma inline_depth(2)
-#pragma dont_inline on
-#pragma pop
-extern s32 HIOEnumDevices();
-extern s32 LoadChannelInfo(void *);
-extern s32 NotifyCompulsorily(s32, s32, s32);
-extern s32 MCCGetConnectionStatus(s32, s32 *);
-extern s32 mccInitialized;
-s32 MCCCheckAsyncDone(void);
-#pragma push
-#pragma auto_inline on
-#pragma inline_depth(2)
-#pragma dont_inline on
-#pragma pop
-#pragma push
-#pragma auto_inline on
-#pragma inline_depth(2)
-#pragma dont_inline off
-#pragma pop
-#pragma push
-#pragma auto_inline on
-#pragma inline_depth(2)
-#pragma dont_inline on
-#pragma pop
-void fioMccChannelEvent(s32 arg0, s32 arg1, u32 arg2) {
-    extern s32 lbl_801FEFB4;
-    extern s32 fioChannel;
-    extern s32 lbl_801FFC28;
-    extern s32 lbl_801FFC30;
-    extern s32 lbl_801FFC3C;
-    switch (arg1) {
-    case 1:
-        fioChannel = arg0;
+
+void fioMccChannelEvent(s32 chID, u32 event, u32 value) {
+    switch (event) {
+    case MCC_EVENT_CONNECT:
+        fioChannel = chID;
         break;
-    case 2:
+    case MCC_EVENT_DISCONNECT:
         fioChannel = 0;
         break;
-    case 0x100:
-        switch (arg2 & 0xF00000) {
-        case 0x200000:
-            if ((arg2 & 0xFFFF) == 0x120) {
-                lbl_801FFC28 = 1;
+    case MCC_EVENT_USER:
+        switch (value & 0xF00000) {
+        case FIO_NOTIFY_QUERY_REPLY:
+            if ((value & 0xFFFF) == FIO_PROTOCOL) {
+                fioQueryReplied = TRUE;
             }
             break;
-        case 0xF00000:
-            lbl_801FEFB4 = 1;
-            if (lbl_801FFC3C != 0) {
-                lbl_801FFC3C = 2;
+        case FIO_NOTIFY_PACKET:
+            fioPacketReady = TRUE;
+            if (fioAsyncState != 0) {
+                fioAsyncState = 2;
             }
             break;
         }
         break;
-    case 0x10:
-        lbl_801FFC30 = 0x10;
+    case MCC_EVENT_READ:
+        fioLastEvent = MCC_EVENT_READ;
         break;
-    case 0x20:
-        lbl_801FFC30 = 0x20;
+    case MCC_EVENT_WRITE:
+        fioLastEvent = MCC_EVENT_WRITE;
         break;
     }
 }
-s32 FIOInit(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 MCCInit(s32, s32, s32);
-    extern void fioMccChannelEvent(void);
-    extern u8 lbl_801FEFB0;
-    extern u8 lbl_801FEFB1;
-    extern volatile s32 lbl_801FEFB4;
-    extern s32 lbl_801FFC20;
-    extern s32 fioChannel;
-    extern s32 lbl_801FFC28;
-    extern volatile s32 lbl_801FFC2C;
-    extern u8 fioLastError;
-    extern s32 lbl_801FFC38;
-    extern s32 lbl_801FFC3C;
-    extern s32 fioAsyncBuffer;
-    if (MCCInit(arg0, 0xA, 0) == 0) {
-        fioLastError = 0x87;
-    } else if (MCCOpen(arg1, arg2, fioMccChannelEvent) == 0) {
-        fioLastError = 0x87;
+
+BOOL FIOInit(u32 exiChannel, s32 chID, u8 blockLength) {
+    if (MCCInit(exiChannel, 10, NULL) == 0) {
+        fioLastError = FIO_ERROR_MCC;
+    } else if (MCCOpen(chID, blockLength, fioMccChannelEvent) == 0) {
+        fioLastError = FIO_ERROR_MCC;
     } else {
-        fioChannel = arg1;
-        lbl_801FFC20 = arg1;
-        lbl_801FEFB1 = arg2;
-        lbl_801FEFB0 = arg2;
-        lbl_801FFC28 = 0;
-        lbl_801FEFB4 = 1;
-        lbl_801FFC2C = 0;
-        fioLastError = 0;
-        lbl_801FFC3C = 0;
-        fioAsyncBuffer = 0;
-        lbl_801FFC38 = 0;
-        return 1;
+        fioChannel = chID;
+        fioStreamChannel = chID;
+        fioChannelBlocks = blockLength;
+        fioStreamBlocks = blockLength;
+        fioQueryReplied = FALSE;
+        fioPacketReady = TRUE;
+        fioPacketBusy = FALSE;
+        fioLastError = FIO_ERROR_NONE;
+        fioAsyncState = 0;
+        fioAsyncBuffer = NULL;
+        fioAsyncIsRead = FALSE;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
+
 void FIOExit(void) {
-    extern u8 lbl_801FEFB0;
-    extern u8 lbl_801FEFB1;
-    extern volatile s32 lbl_801FEFB4;
-    extern s32 lbl_801FFC20;
-    extern s32 fioChannel;
-    extern s32 lbl_801FFC28;
-    extern volatile s32 lbl_801FFC2C;
-    extern u8 fioLastError;
-    extern s32 lbl_801FFC38;
-    extern s32 lbl_801FFC3C;
-    extern s32 fioAsyncBuffer;
     if (MCCClose(fioChannel) == 0) {
-        fioLastError = 0x87;
+        fioLastError = FIO_ERROR_MCC;
         return;
     }
     fioChannel = 0;
-    lbl_801FEFB4 = 1;
-    lbl_801FFC20 = 0;
-    lbl_801FEFB1 = 1;
-    lbl_801FEFB0 = 1;
-    lbl_801FFC28 = 0;
-    lbl_801FFC2C = 0;
-    fioLastError = 0;
-    lbl_801FFC3C = 0;
-    fioAsyncBuffer = 0;
-    lbl_801FFC38 = 0;
+    fioPacketReady = TRUE;
+    fioStreamChannel = 0;
+    fioChannelBlocks = 1;
+    fioStreamBlocks = 1;
+    fioQueryReplied = FALSE;
+    fioPacketBusy = FALSE;
+    fioLastError = FIO_ERROR_NONE;
+    fioAsyncState = 0;
+    fioAsyncBuffer = NULL;
+    fioAsyncIsRead = FALSE;
 }
-extern u32 __OSBusClock : 0x800000F8;
-static inline s32 fioWaitQueryReply(u32 sec) {
-    extern char lbl_801A1560[];
-    extern s32 lbl_801FFC28;
+
+static inline BOOL fioWaitQueryReply(u32 sec) {
     u32 start = OSGetTick();
     u32 elapsed;
-    while (lbl_801FFC28 != 1) {
+
+    while (fioQueryReplied != TRUE) {
         elapsed = OSGetTick() - start;
-        if (((elapsed & 0x80000000) ? (0x80000000 - start) + OSGetTick() : elapsed) / (__OSBusClock / 4) >= sec) {
-            OSReport(lbl_801A1560);
-            return 0;
+        if (((elapsed & 0x80000000) ? (0x80000000 - start) + OSGetTick() : elapsed) / OS_TIMER_CLOCK >= sec) {
+            OSReport("Error:Time is over.\n");
+            return FALSE;
         }
     }
-    return 1;
+    return TRUE;
 }
-static inline s32 fioWaitPacketReady(u32 sec) {
-    extern char lbl_801A1560[];
-    extern s32 lbl_801FEFB4;
+
+static inline BOOL fioWaitPacketReady(u32 sec) {
     u32 start = OSGetTick();
     u32 elapsed;
-    while (lbl_801FEFB4 != 1) {
+
+    while (fioPacketReady != TRUE) {
         elapsed = OSGetTick() - start;
-        if (((elapsed & 0x80000000) ? (0x80000000 - start) + OSGetTick() : elapsed) / (__OSBusClock / 4) >= sec) {
-            OSReport(lbl_801A1560);
-            return 0;
+        if (((elapsed & 0x80000000) ? (0x80000000 - start) + OSGetTick() : elapsed) / OS_TIMER_CLOCK >= sec) {
+            OSReport("Error:Time is over.\n");
+            return FALSE;
         }
     }
-    return 1;
+    return TRUE;
 }
-s32 FIOQuery(void) {
-    extern s32 MCCNotify(s32, s32);
-    extern s32 fioChannel;
-    extern s32 lbl_801FFC28;
-    extern u8 fioLastError;
+
+BOOL FIOQuery(void) {
     u32 start;
 
     if (fioChannel != 0) {
-        lbl_801FFC28 = 0;
-        if (MCCNotify(fioChannel, 0x100120) == 0) {
-            fioLastError = 0x87;
+        fioQueryReplied = FALSE;
+        if (MCCNotify(fioChannel, FIO_NOTIFY_QUERY | FIO_PROTOCOL) == 0) {
+            fioLastError = FIO_ERROR_MCC;
         } else if (fioWaitQueryReply(10) == 0) {
-            fioLastError = 0x88;
+            fioLastError = FIO_ERROR_TIMEOUT;
         } else {
-            fioLastError = 0;
-            return 1;
+            fioLastError = FIO_ERROR_NONE;
+            return TRUE;
         }
     }
     start = OSGetTick();
-    while ((OSGetTick() - start) / (__OSBusClock / 4) < 5) {
+    while ((OSGetTick() - start) / OS_TIMER_CLOCK < 5) {
     }
-    return 0;
+    return FALSE;
 }
-s32 FIOFopen(char *arg0, u32 arg1) {
-    extern u8 fioLastError;
-    extern s32 lbl_801FFC3C;
-    extern s32 fioPacketSendPacket();
-    extern u32 *fioPacketMakeHeader(s32, s32, s32);
-    extern u32 *fioPacketReceiveResult(s32, s32);
+
+/* GUESS: the linker dropped this function, but its strings are in the original. */
+void fioPrintChannels(void) {
+    MCCChannelInfo info;
+    char *lock;
+    char *connect;
+    s32 i;
+
+    for (i = 0; i < MCC_MAX_CHANNELS; i++) {
+        MCCGetChannelInfo(i, &info);
+        lock = info.isLocked ? "LOCKED" : "UNLOCKED";
+        switch (info.connect) {
+        case 0:
+            connect = "DISCONNECT";
+            break;
+        case MCC_CONNECT_HOST:
+            connect = "HOST_OPEN";
+            break;
+        case MCC_CONNECT_TARGET:
+            connect = "TARGET_OPEN";
+            break;
+        case MCC_CONNECT_BOTH:
+            connect = "CONNECTED";
+            break;
+        }
+        OSReport("%2d: FirstBlock:%02d,BlockLength:%02d,Connect:%s,Lock:%s.\n", i, info.firstBlock, info.blockLength, connect, lock);
+    }
+}
+
+s32 FIOFopen(const char *path, u32 mode) {
     u32 *p;
     u32 *buf;
-    if (arg0 == 0) {
-        fioLastError = 0xB0;
-    } else if (arg1 & ~0xE03) {
-        fioLastError = 0xB0;
-    } else if (lbl_801FFC3C != 0) {
-        fioLastError = 0xA1;
+
+    if (path == NULL) {
+        fioLastError = FIO_ERROR_ARGUMENT;
+    } else if (mode & ~0xE03) {
+        fioLastError = FIO_ERROR_ARGUMENT;
+    } else if (fioAsyncState != 0) {
+        fioLastError = FIO_ERROR_ASYNC_BUSY;
     } else {
-        buf = fioPacketMakeHeader(0, strlen(arg0) + 5, 0);
-        *buf = arg1;
-        memcpy(buf + 1, arg0, strlen(arg0) + 1);
-        if (fioPacketSendPacket(1, 0) != 0) {
-            p = fioPacketReceiveResult(1, 1);
-            if (p != 0) {
+        buf = fioPacketMakeHeader(FIO_CMD_OPEN, strlen(path) + 5, FALSE);
+        *buf = mode;
+        memcpy(buf + 1, path, strlen(path) + 1);
+        if (fioPacketSendPacket(1, NULL) != 0) {
+            p = fioPacketReceiveResult(FIO_REPLY(FIO_CMD_OPEN), TRUE);
+            if (p != NULL) {
                 if (*p != 0) {
                     fioLastError = *p;
                 } else {
-                    fioLastError = 0;
+                    fioLastError = FIO_ERROR_NONE;
                     return p[1];
                 }
             }
@@ -305,281 +246,248 @@ s32 FIOFopen(char *arg0, u32 arg1) {
     }
     return -1;
 }
-s32 FIOFclose(s32 arg0) {
-    extern u8 fioLastError;
-    extern s32 lbl_801FFC3C;
-    extern s32 fioPacketSendPacket();
-    extern s32 *fioPacketMakeHeader(s32, s32, s32);
-    extern u32 *fioPacketReceiveResult(s32, s32);
-    u32* p;
-    if (arg0 == 0) {
-        fioLastError = 0xB0;
-    } else if (arg0 == -1) {
-        fioLastError = 0xB0;
-    } else if (lbl_801FFC3C != 0) {
-        fioLastError = 0xA1;
+
+BOOL FIOFclose(s32 file) {
+    u32 *p;
+
+    if (file == 0) {
+        fioLastError = FIO_ERROR_ARGUMENT;
+    } else if (file == -1) {
+        fioLastError = FIO_ERROR_ARGUMENT;
+    } else if (fioAsyncState != 0) {
+        fioLastError = FIO_ERROR_ASYNC_BUSY;
     } else {
-        *fioPacketMakeHeader(2, 4, 0) = arg0;
-        if (fioPacketSendPacket(1, 0) != 0) {
-            p = fioPacketReceiveResult(3, 1);
-            if (p != 0) {
+        *(s32 *)fioPacketMakeHeader(FIO_CMD_CLOSE, 4, FALSE) = file;
+        if (fioPacketSendPacket(1, NULL) != 0) {
+            p = fioPacketReceiveResult(FIO_REPLY(FIO_CMD_CLOSE), TRUE);
+            if (p != NULL) {
                 fioLastError = *p;
-                return 1;
+                return TRUE;
             }
         }
     }
-    return 0;
+    return FALSE;
 }
+
 static inline s32 fioGetAsyncState(void) {
-    extern s32 lbl_801FFC3C;
-    return lbl_801FFC3C;
+    return fioAsyncState;
 }
-s32 FIOFread(s32 arg0, void *arg1, u32 arg2) {
-    extern u8 fioLastError;
-    extern s32 fioPacketRead(s32, void *, s32, s32);
-    char *dest = arg1;
-    volatile s32 remain = arg2;
+
+s32 FIOFread(s32 file, void *data, u32 size) {
+    char *dest = data;
+    volatile s32 remain = size;
     s32 r;
 
-    if (arg0 == 0) {
-        fioLastError = 0xB0;
-    } else if (arg0 == -1) {
-        fioLastError = 0xB0;
+    if (file == 0) {
+        fioLastError = FIO_ERROR_ARGUMENT;
+    } else if (file == -1) {
+        fioLastError = FIO_ERROR_ARGUMENT;
     } else if (dest == NULL) {
-        fioLastError = 0xB0;
-    } else if (arg2 == 0) {
+        fioLastError = FIO_ERROR_ARGUMENT;
+    } else if (size == 0) {
         return 0;
     } else if (fioGetAsyncState() != 0) {
-        fioLastError = 0xA1;
+        fioLastError = FIO_ERROR_ASYNC_BUSY;
     } else {
-        r = fioPacketRead(arg0, dest, remain, 0);
+        r = fioPacketRead(file, dest, remain, FALSE);
         remain -= r;
         if (r < 0) {
-            fioLastError = 0x84;
+            fioLastError = FIO_ERROR_READ;
             return -1;
         }
-        fioLastError = 0;
-        return arg2 - remain;
+        fioLastError = FIO_ERROR_NONE;
+        return size - remain;
     }
     return -1;
 }
-s32 FIOFwrite(s32 arg0, u32 arg1, u32 arg2) {
-    extern u8 fioLastError;
-    extern s32 fioPacketWrite();
-    volatile u32 sp18;
+
+s32 FIOFwrite(s32 file, void *data, u32 size) {
+    volatile u32 remain;
     s32 r;
 
-    sp18 = arg2;
-    if (arg0 == 0) {
-        fioLastError = 0xB0;
-    } else if (arg0 == -1) {
-        fioLastError = 0xB0;
-    } else if (arg1 == 0) {
-        fioLastError = 0xB0;
-    } else if (arg2 == 0) {
+    remain = size;
+    if (file == 0) {
+        fioLastError = FIO_ERROR_ARGUMENT;
+    } else if (file == -1) {
+        fioLastError = FIO_ERROR_ARGUMENT;
+    } else if (data == NULL) {
+        fioLastError = FIO_ERROR_ARGUMENT;
+    } else if (size == 0) {
         return 0;
     } else if (fioGetAsyncState() != 0) {
-        fioLastError = 0xA1;
+        fioLastError = FIO_ERROR_ASYNC_BUSY;
     } else {
-        r = fioPacketWrite(arg0, arg1, sp18, 0);
-        sp18 -= r;
+        r = fioPacketWrite(file, data, remain, FALSE);
+        remain -= r;
         if (r < 0) {
-            fioLastError = 0x83;
+            fioLastError = FIO_ERROR_WRITE;
             return -1;
         }
-        fioLastError = 0;
-        return arg2 - sp18;
+        fioLastError = FIO_ERROR_NONE;
+        return size - remain;
     }
     return -1;
 }
-s32 FIOFstat(s32 arg0, void *arg1) {
-    extern u8 fioLastError;
-    extern s32 lbl_801FFC3C;
-    extern s32 fioPacketSendPacket();
-    extern s32 *fioPacketMakeHeader(s32, s32, s32);
-    extern u32 *fioPacketReceiveResult(s32, s32);
-    extern void *memcpy(void *, const void *, u32);
+
+BOOL FIOFstat(s32 file, FIOStat *stat) {
     u32 *p;
 
-    if (arg0 == 0) {
-        fioLastError = 0xB0;
+    if (file == 0) {
+        fioLastError = FIO_ERROR_ARGUMENT;
         goto end;
     }
-    if (arg0 == -1) {
-        fioLastError = 0xB0;
+    if (file == -1) {
+        fioLastError = FIO_ERROR_ARGUMENT;
         goto end;
     }
-    if (arg1 == 0) {
-        fioLastError = 0xB0;
+    if (stat == NULL) {
+        fioLastError = FIO_ERROR_ARGUMENT;
         goto end;
     }
-    if (lbl_801FFC3C != 0) {
-        fioLastError = 0xA1;
+    if (fioAsyncState != 0) {
+        fioLastError = FIO_ERROR_ASYNC_BUSY;
         goto end;
     }
-    *fioPacketMakeHeader(0xC, 4, 0) = arg0;
-    if (fioPacketSendPacket(1, 0) != 0) {
-        p = fioPacketReceiveResult(0xD, 1);
-        if (p != 0) {
-            if (arg1 != 0) {
-                memcpy(arg1, p + 1, 0x24);
+    *(s32 *)fioPacketMakeHeader(FIO_CMD_STAT, 4, FALSE) = file;
+    if (fioPacketSendPacket(1, NULL) != 0) {
+        p = fioPacketReceiveResult(FIO_REPLY(FIO_CMD_STAT), TRUE);
+        if (p != NULL) {
+            if (stat != NULL) {
+                memcpy(stat, p + 1, sizeof(FIOStat));
             }
             if (*p != 0) {
                 fioLastError = *p;
                 goto end;
             }
-            fioLastError = 0;
-            return 1;
+            fioLastError = FIO_ERROR_NONE;
+            return TRUE;
         }
     }
 end:
-    return 0;
+    return FALSE;
 }
-s32 FIOFindFirst(char *arg0, void *arg1) {
-    extern u8 fioLastError;
-    extern s32 lbl_801FFC3C;
-    extern s32 fioPacketSendPacket();
-    extern char *fioPacketMakeHeader(s32, s32, s32);
-    extern u32 *fioPacketReceiveResult(s32, s32);
-    extern int strlen(const char *);
-    extern void *memcpy(void *, const void *, u32);
-    extern char *strcpy(char *, const char *);
+
+BOOL FIOFindFirst(const char *path, FIOFindData *data) {
     u32 *r;
-    if (arg0 == NULL) {
-        fioLastError = 0xB0;
-    } else if (arg1 == NULL) {
-        fioLastError = 0xB0;
-    } else if (lbl_801FFC3C != 0) {
-        fioLastError = 0xA1;
+
+    if (path == NULL) {
+        fioLastError = FIO_ERROR_ARGUMENT;
+    } else if (data == NULL) {
+        fioLastError = FIO_ERROR_ARGUMENT;
+    } else if (fioAsyncState != 0) {
+        fioLastError = FIO_ERROR_ASYNC_BUSY;
     } else {
-        strcpy(fioPacketMakeHeader(0x10, strlen(arg0) + 1, 0), arg0);
-        if (fioPacketSendPacket(1, 0) != 0) {
-            r = fioPacketReceiveResult(0x11, 1);
+        strcpy(fioPacketMakeHeader(FIO_CMD_FIND_FIRST, strlen(path) + 1, FALSE), path);
+        if (fioPacketSendPacket(1, NULL) != 0) {
+            r = fioPacketReceiveResult(FIO_REPLY(FIO_CMD_FIND_FIRST), TRUE);
             if (r != NULL) {
-                if (arg1 != NULL) {
-                    memcpy(arg1, r + 1, 0x124);
+                if (data != NULL) {
+                    memcpy(data, r + 1, sizeof(FIOFindData));
                 }
                 if (r[0] != 0) {
                     fioLastError = r[0];
                 } else {
-                    fioLastError = 0;
-                    return 1;
+                    fioLastError = FIO_ERROR_NONE;
+                    return TRUE;
                 }
             }
         }
     }
-    return 0;
+    return FALSE;
 }
-s32 FIOFindNext(void *arg0) {
-    extern u8 fioLastError;
-    extern s32 lbl_801FFC3C;
-    extern s32 fioPacketSendPacket();
-    extern s32 *fioPacketMakeHeader();
-    extern u32 *fioPacketReceiveResult();
-    extern void *memcpy(void *, const void *, u32);
+
+BOOL FIOFindNext(FIOFindData *data) {
     u32 *r;
-    if (arg0 == 0) {
-        fioLastError = 0xB0;
-    } else if (lbl_801FFC3C != 0) {
-        fioLastError = 0xA1;
+
+    if (data == NULL) {
+        fioLastError = FIO_ERROR_ARGUMENT;
+    } else if (fioAsyncState != 0) {
+        fioLastError = FIO_ERROR_ASYNC_BUSY;
     } else {
-        s32 *p = fioPacketMakeHeader(0x12, 4, 0);
+        s32 *p = fioPacketMakeHeader(FIO_CMD_FIND_NEXT, 4, FALSE);
         *p = 0;
-        if (fioPacketSendPacket(1, 0) != 0) {
-            r = fioPacketReceiveResult(0x13, 1);
-            if (r != 0) {
-                if (arg0 != 0) {
-                    memcpy(arg0, r + 1, 0x124);
+        if (fioPacketSendPacket(1, NULL) != 0) {
+            r = fioPacketReceiveResult(FIO_REPLY(FIO_CMD_FIND_NEXT), TRUE);
+            if (r != NULL) {
+                if (data != NULL) {
+                    memcpy(data, r + 1, sizeof(FIOFindData));
                 }
                 if (*r != 0) {
                     fioLastError = *r;
                 } else {
-                    fioLastError = 0;
-                    return 1;
+                    fioLastError = FIO_ERROR_NONE;
+                    return TRUE;
                 }
             }
         }
     }
-    return 0;
+    return FALSE;
 }
-s32 FIOGetAsyncBufferSize(void) {
-    extern u8 lbl_801FEFB1;
-    extern s32 fioChannel;
-    if ((s32) fioChannel == 0) {
+
+u32 FIOGetAsyncBufferSize(void) {
+    if (fioChannel == 0) {
         return 0;
     }
-    return (lbl_801FEFB1 << 0xD) - 0x18;
+    return fioChannelBlocks * MCC_BLOCK_SIZE - FIO_HEADER_SIZE;
 }
-s32 FIOFwriteAsync(s32 arg0, u32 arg1, u32 arg2) {
-    extern u8 fioLastError;
-    extern s32 fioChannel;
-    extern u8 lbl_801FEFB1;
-    extern s32 lbl_801FFC38;
-    extern s32 lbl_801FFC3C;
-    extern s32 fioAsyncBuffer;
-    extern s32 fioPacketWrite();
-    if (arg0 == 0) {
-        fioLastError = 0xB0;
-    } else if (arg0 == -1) {
-        fioLastError = 0xB0;
-    } else if (arg1 == 0) {
-        fioLastError = 0xB0;
-    } else if (arg2 != 0) {
+
+BOOL FIOFwriteAsync(s32 file, void *data, u32 size) {
+    if (file == 0) {
+        fioLastError = FIO_ERROR_ARGUMENT;
+    } else if (file == -1) {
+        fioLastError = FIO_ERROR_ARGUMENT;
+    } else if (data == NULL) {
+        fioLastError = FIO_ERROR_ARGUMENT;
+    } else if (size != 0) {
         u32 lim;
         if (fioChannel == 0) {
             lim = 0;
         } else {
-            lim = (lbl_801FEFB1 << 13) - 0x18;
+            lim = fioChannelBlocks * MCC_BLOCK_SIZE - FIO_HEADER_SIZE;
         }
-        if (arg2 > lim) {
-            fioLastError = 0xA0;
-        } else if (lbl_801FFC3C != 0) {
-            fioLastError = 0xA1;
+        if (size > lim) {
+            fioLastError = FIO_ERROR_ASYNC_SIZE;
+        } else if (fioAsyncState != 0) {
+            fioLastError = FIO_ERROR_ASYNC_BUSY;
         } else {
-            fioAsyncBuffer = arg1;
-            lbl_801FFC3C = 1;
-            lbl_801FFC38 = 0;
-            if (fioPacketWrite(arg0, arg1, arg2, 1) >= 0) {
-                return 1;
+            fioAsyncBuffer = data;
+            fioAsyncState = 1;
+            fioAsyncIsRead = FALSE;
+            if (fioPacketWrite(file, data, size, TRUE) >= 0) {
+                return TRUE;
             }
         }
     }
-    return 0;
+    return FALSE;
 }
-s32 FIOCheckAsyncDone(s32 *arg0) {
-    s32 fioPacketResultRead(s32, s32);
-    s32 fioPacketResultWrite(s32, s32);
-    extern s32 lbl_801FFC38;
-    extern s32 lbl_801FFC3C;
-    extern s32 fioAsyncBuffer;
-    extern s32 fioAsyncSize;
-    if ((s32) lbl_801FFC3C != 0) {
-        if ((s32) lbl_801FFC38 != 0) {
-            if (arg0 != NULL) {
-                *arg0 = fioPacketResultRead(fioAsyncBuffer, fioAsyncSize);
+
+BOOL FIOCheckAsyncDone(s32 *result) {
+    if (fioAsyncState != 0) {
+        if (fioAsyncIsRead) {
+            if (result != NULL) {
+                *result = fioPacketResultRead(fioAsyncBuffer, fioAsyncSize);
             }
-        } else if (arg0 != NULL) {
-            *arg0 = fioPacketResultWrite(fioAsyncBuffer, fioAsyncSize);
+        } else if (result != NULL) {
+            *result = fioPacketResultWrite(fioAsyncBuffer, fioAsyncSize);
         }
-        lbl_801FFC3C = 0;
-        return 1;
+        fioAsyncState = 0;
+        return TRUE;
     }
-    return 0;
+    return FALSE;
 }
-char *fioPacketMakeHeader(s32 arg0, s32 arg1, s32 arg2) {
-    extern char fioPacket[];
-    extern s32 fioSerial;
+
+void *fioPacketMakeHeader(u32 code, s32 size, BOOL swap) {
     FIOPacketHeader *packet = (FIOPacketHeader *)fioPacket;
     FIOCommandHeader *command = (FIOCommandHeader *)(packet + 1);
     char *data = (char *)(command + 1);
 
     fioSerial++;
-    command->code = arg0;
+    command->code = code;
     command->serial = fioSerial;
-    packet->length = arg1 + 0x10;
+    packet->length = size + 0x10;
     packet->result = 0;
-    packet->protocol = 0x120;
-    if (arg2 != 0) {
+    packet->protocol = FIO_PROTOCOL;
+    if (swap) {
         command->code = fioSwap32(command->code);
         command->serial = fioSwap32(command->serial);
         packet->length = fioSwap32(packet->length);
@@ -587,303 +495,245 @@ char *fioPacketMakeHeader(s32 arg0, s32 arg1, s32 arg2) {
     }
     return data;
 }
-s32 fioPacketSendPacket(u8 arg0, char* arg1) {
-    extern char lbl_801A1560[];
-    extern char fioPacket[];
-    extern volatile s32 lbl_801FEFB4;
-    extern s32 fioChannel;
-    extern volatile s32 lbl_801FFC2C;
-    extern u8 fioLastError;
-    extern s32 MCCWrite();
-    extern s32 MCCSetChannelEventMask();
-    extern void OSReport(const char*, ...);
-    extern void* memcpy(void*, const void*, unsigned long);
-    char* str = lbl_801A1560;
-    s32 temp;
+
+BOOL fioPacketSendPacket(u8 blocks, char *next) {
+    s32 mask;
     u8 i;
 
-    temp = MCCSetChannelEventMask(fioChannel, 0xA0);
-    while (lbl_801FFC2C != 0) {}
-    while (lbl_801FEFB4 == 0) {}
-    lbl_801FEFB4 = 0;
-    lbl_801FFC2C = 1;
-    for (i = 0; i < arg0; i++) {
-        if (MCCWrite(fioChannel, (u8)i << 13, fioPacket, 0x2000, 0) == 0) {
-            fioLastError = 0x83;
-            MCCSetChannelEventMask(fioChannel, temp);
-            OSReport(str + 0x90, str + 0xA4);
-            return 0;
+    mask = MCCSetChannelEventMask(fioChannel, MCC_EVENT_WRITE | MCC_EVENT_WRITE_DONE);
+    while (fioPacketBusy) {
+    }
+    while (!fioPacketReady) {
+    }
+    fioPacketReady = FALSE;
+    fioPacketBusy = TRUE;
+    for (i = 0; i < blocks; i++) {
+        if (MCCWrite(fioChannel, (u8)i * MCC_BLOCK_SIZE /* needs the cast: a second counter without it */, fioPacket, sizeof(fioPacket), MCC_SYNC) == 0) {
+            fioLastError = FIO_ERROR_WRITE;
+            MCCSetChannelEventMask(fioChannel, mask);
+            OSReport("[fio] Error: %s\n", "fioPacketSendPacket.MCCWrite.NG");
+            return FALSE;
         }
-        if (arg0 > 1) {
-            memcpy(fioPacket, arg1, 0x2000);
-            arg1 += 0x2000;
+        if (blocks > 1) {
+            memcpy(fioPacket, next, sizeof(fioPacket));
+            next += sizeof(fioPacket);
         }
     }
-    MCCSetChannelEventMask(fioChannel, temp);
-    if (MCCNotify(fioChannel, 0xF00000) == 0) {
-        fioLastError = 0x87;
-        OSReport(str + 0x90, str + 0xC4);
-        return 0;
+    MCCSetChannelEventMask(fioChannel, mask);
+    if (MCCNotify(fioChannel, FIO_NOTIFY_PACKET) == 0) {
+        fioLastError = FIO_ERROR_MCC;
+        OSReport("[fio] Error: %s\n", "fioPacketSendPacket.MCCNotify.NG");
+        return FALSE;
     }
-    fioLastError = 0;
-    return 1;
+    fioLastError = FIO_ERROR_NONE;
+    return TRUE;
 }
-extern s32 MCCRead(s32, s32, void *, s32, s32);
-void fioPacketReceiveDone(void);
-#pragma push
-#pragma auto_inline on
-#pragma inline_depth(2)
-#pragma dont_inline off
-void *fioPacketReceiveResult(u32 arg0, s32 arg1) {
-    extern char fioPacket[];
-    extern s32 fioChannel;
-    extern u8 fioLastError;
-    extern s32 fioSerial;
-    extern s32 MCCSetChannelEventMask();
+
+void *fioPacketReceiveResult(u32 code, BOOL done) {
     s32 mask;
     FIOPacketHeader *packet;
     FIOCommandHeader *command;
     char *data;
 
     if (fioWaitPacketReady(10) == 0) {
-        fioLastError = 0x88;
+        fioLastError = FIO_ERROR_TIMEOUT;
     } else {
-        mask = MCCSetChannelEventMask(fioChannel, 0x50);
-        if (MCCRead(fioChannel, 0, fioPacket, 0x2000, 0) == 0) {
-            fioLastError = 0x84;
+        mask = MCCSetChannelEventMask(fioChannel, MCC_EVENT_READ | MCC_EVENT_READ_DONE);
+        if (MCCRead(fioChannel, 0, fioPacket, sizeof(fioPacket), MCC_SYNC) == 0) {
+            fioLastError = FIO_ERROR_READ;
             MCCSetChannelEventMask(fioChannel, mask);
         } else {
             packet = (FIOPacketHeader *)fioPacket;
             command = (FIOCommandHeader *)(packet + 1);
             data = (char *)(command + 1);
             MCCSetChannelEventMask(fioChannel, mask);
-            if (command->code != arg0) {
-                fioLastError = 0x81;
+            if (command->code != code) {
+                fioLastError = FIO_ERROR_REPLY;
             } else if (command->serial != fioSerial) {
-                fioLastError = 0x82;
+                fioLastError = FIO_ERROR_SERIAL;
             } else {
-                if (arg1 != 0) {
+                if (done) {
                     fioPacketReceiveDone();
                 }
-                fioLastError = 0;
+                fioLastError = FIO_ERROR_NONE;
                 return data;
             }
         }
     }
     fioPacketReceiveDone();
-    return 0;
+    return NULL;
 }
-#pragma pop
+
 void fioPacketReceiveDone(void) {
-    extern s32 lbl_801FFC2C;
-    lbl_801FFC2C = 0;
+    fioPacketBusy = FALSE;
 }
-s32 fioPacketRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 fioPacketSendPacket();
-    extern s32 fioPacketResultRead(s32, s32);
-    extern s32 lbl_801FFC30;
-    extern s32 fioAsyncSize;
-    s32 *data;
 
-    data = (s32 *)fioPacketMakeHeader(4, 8, 0);
-    data[0] = arg0;
-    data[1] = arg2;
-    lbl_801FFC30 = 0;
-    if (fioPacketSendPacket(1, 0) != 0) {
-        if (arg3 == 0) {
-            return fioPacketResultRead(arg1, arg2);
+s32 fioPacketRead(s32 file, void *data, s32 size, BOOL async) {
+    s32 *args;
+
+    args = fioPacketMakeHeader(FIO_CMD_READ, 8, FALSE);
+    args[0] = file;
+    args[1] = size;
+    fioLastEvent = 0;
+    if (fioPacketSendPacket(1, NULL) != 0) {
+        if (!async) {
+            return fioPacketResultRead(data, size);
         }
-        fioAsyncSize = arg2;
+        fioAsyncSize = size;
         return 0;
     }
     return -1;
 }
-s32 fioPacketWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 fioPacketSendPacket();
-    extern s32 fioPacketResultWrite(s32, s32);
-    extern s32 lbl_801FFC30;
-    extern s32 fioAsyncSize;
-    s32 *data;
 
-    data = (s32 *)fioPacketMakeHeader(6, 0xC, 0);
-    data[0] = arg0;
-    data[1] = arg2;
-    if (fioPacketSendPacket(1, 0) != 0) {
-        lbl_801FFC30 = 0;
-        if (arg3 == 0) {
-            return fioPacketResultWrite(arg1, arg2);
+s32 fioPacketWrite(s32 file, void *data, s32 size, BOOL async) {
+    s32 *args;
+
+    args = fioPacketMakeHeader(FIO_CMD_WRITE, 0xC, FALSE);
+    args[0] = file;
+    args[1] = size;
+    if (fioPacketSendPacket(1, NULL) != 0) {
+        fioLastEvent = 0;
+        if (!async) {
+            return fioPacketResultWrite(data, size);
         }
-        fioAsyncSize = arg2;
+        fioAsyncSize = size;
         return 0;
     }
     return -1;
 }
-s32 fioPacketResultRead(s32 arg0, u32 arg1) {
-    extern char lbl_801A1560[];
-    extern u8 lbl_801FEFB0;
-    extern s32 lbl_801FFC20;
-    extern s32 fioChannel;
-    extern s32 lbl_801FFC2C;
-    extern volatile u32 lbl_801FFC30;
-    extern u8 fioLastError;
-    extern void fioMccChannelEvent(void);
-    extern s32 MCCRead(s32, s32, s32, s32, s32);
-    extern s32 MCCSetChannelEventMask(s32, s32);
-    extern s32 MCCClose(s32);
-    extern void MCCGetConnectionStatus(s32, s32 *);
-    extern s32 MCCStreamOpen(s32, u8);
-    extern u32 MCCStreamRead(s32, s32);
-    extern u8 MCCGetLastError(void);
-    extern void sprintf(char *, char *, ...);
-    extern s32 MCCStreamClose(s32);
-    extern s32 MCCOpen(s32, u8, void *);
-    extern u32 *fioPacketReceiveResult(s32, s32);
-    extern void OSReport(char *, ...);
-    s32 sp118;
-    char sp14[0x104];
-    s32 sp10;
+
+s32 fioPacketResultRead(void *data, u32 size) {
+    s32 connect;
+    char message[0x104];
+    s32 connect2;
     s32 ok = 1;
-    s32 q = lbl_801FFC20;
-    u8 b = lbl_801FEFB0;
-    u32 blk = b << 13;
-    u32 n = arg1 / blk;
-    s32 rem = ((arg1 - n * blk) + 0x1F) & ~0x1F;
-    char *strs = lbl_801A1560;
-    s32 p = arg0;
+    s32 chID = fioStreamChannel;
+    u8 blockLength = fioStreamBlocks;
+    u32 blk = blockLength * MCC_BLOCK_SIZE;
+    u32 n = size / blk;
+    s32 rem = ((size - n * blk) + 0x1F) & ~0x1F;
+    u8 *p = data;
     s32 t;
     u32 *r;
     u8 e;
 
     if (rem != 0) {
-        while (lbl_801FFC30 != 0x20) {
+        while (fioLastEvent != MCC_EVENT_WRITE) {
         }
-        MCCRead(q, 0, p, rem, 0);
+        MCCRead(chID, 0, p, rem, MCC_SYNC);
         p += rem;
     }
     if (n != 0) {
-        t = MCCSetChannelEventMask(q, 0);
-        MCCSetChannelEventMask(q, t);
-        if (MCCClose(q) == 0) {
-            OSReport(strs + 0x90, strs + 0xE8);
+        t = MCCSetChannelEventMask(chID, 0);
+        MCCSetChannelEventMask(chID, t);
+        if (MCCClose(chID) == 0) {
+            OSReport("[fio] Error: %s\n", "fioPacketResultRead.MCCClose.NG");
             ok = 0;
         } else {
             do {
-                MCCGetConnectionStatus(q, &sp118);
-            } while (sp118 != 0);
-            if (MCCStreamOpen(q, b) == 0) {
-                OSReport(strs + 0x90, strs + 0x108);
+                MCCGetConnectionStatus(chID, &connect);
+            } while (connect != 0);
+            if (MCCStreamOpen(chID, blockLength) == 0) {
+                OSReport("[fio] Error: %s\n", "fioPacketResultRead.MCCStreamOpen.NG");
                 ok = 0;
             } else {
                 do {
-                    MCCGetConnectionStatus(q, &sp118);
-                } while (sp118 != 3);
-                if (n * b != MCCStreamRead(q, p)) {
+                    MCCGetConnectionStatus(chID, &connect);
+                } while (connect != MCC_CONNECT_BOTH);
+                if (n * blockLength != MCCStreamRead(chID, p)) {
                     e = MCCGetLastError();
-                    sprintf(sp14, strs + 0x130, e);
-                    OSReport(strs + 0x90, sp14);
+                    sprintf(message, "fioPacketResultRead.MCCStreamRead.NG(Err:%d)", e);
+                    OSReport("[fio] Error: %s\n", message);
                     ok = 0;
                 }
-                if (MCCStreamClose(q) == 0) {
-                    OSReport(strs + 0x160);
+                if (MCCStreamClose(chID) == 0) {
+                    OSReport("MCCStream:MCCStreamClose.NG\n");
                     ok = 0;
                 } else {
                     do {
-                        MCCGetConnectionStatus(q, &sp10);
-                    } while (sp10 != 0);
-                    if (MCCOpen(q, b, fioMccChannelEvent) == 0) {
-                        OSReport(strs + 0x180);
+                        MCCGetConnectionStatus(chID, &connect2);
+                    } while (connect2 != 0);
+                    if (MCCOpen(chID, blockLength, fioMccChannelEvent) == 0) {
+                        OSReport("MCCStream:MCCOpen.NG\n");
                         ok = 0;
                     } else {
                         do {
-                            MCCGetConnectionStatus(q, &sp10);
-                        } while (sp10 != 3);
+                            MCCGetConnectionStatus(chID, &connect2);
+                        } while (connect2 != MCC_CONNECT_BOTH);
                     }
                 }
             }
         }
         MCCSetChannelEventMask(fioChannel, t);
     }
-    r = fioPacketReceiveResult(5, 0);
-    if (r == 0) {
+    r = fioPacketReceiveResult(FIO_REPLY(FIO_CMD_READ), FALSE);
+    if (r == NULL) {
         ok = 0;
     } else {
         if (*r != 0) {
             fioLastError = *r;
             ok = 0;
         } else {
-            fioLastError = 0;
+            fioLastError = FIO_ERROR_NONE;
         }
     }
-    lbl_801FFC2C = 0;
+    fioPacketBusy = FALSE;
     if (ok == 1) {
-        return arg1;
+        return size;
     }
     return -1;
 }
-#pragma push
-#pragma auto_inline on
-#pragma inline_depth(2)
-#pragma dont_inline on
-s32 fioPacketResultWrite(s32 arg0, s32 arg1) {
-    extern char lbl_801A1560[];
-    extern u8 lbl_801FEFB0;
-    extern s32 lbl_801FFC20;
-    extern s32 fioChannel;
-    extern u8 fioLastError;
-    extern s32 MCCStreamWrite(s32, s32, u32);
-    extern s32 MCCGetConnectionStatus(s32, s32 *);
-    extern s32 MCCSetChannelEventMask();
-    extern u32 *fioPacketReceiveResult(s32, s32);
-    s32 sp18;
-    s32 sp14;
-    s32 sp10;
+
+s32 fioPacketResultWrite(void *data, u32 size) {
+    s32 connect;
+    s32 pad;
+    s32 connect2;
     u32 *p;
-    char *str = lbl_801A1560;
-    s32 a = lbl_801FFC20;
-    s32 b = lbl_801FEFB0;
-    u32 blocks = (u32)(arg1 + 0x1FFF) >> 13;
+    s32 chID = fioStreamChannel;
+    s32 blockLength = fioStreamBlocks;
+    u32 blocks = (size + MCC_BLOCK_SIZE - 1) / MCC_BLOCK_SIZE;
     s32 t;
-    t = MCCSetChannelEventMask(a, 0);
-    MCCSetChannelEventMask(a, t);
-    if (MCCClose(a) == 0) {
-        OSReport(str + 0x90, str + 0x198);
+
+    t = MCCSetChannelEventMask(chID, 0);
+    MCCSetChannelEventMask(chID, t);
+    if (MCCClose(chID) == 0) {
+        OSReport("[fio] Error: %s\n", "fioPacketResultWrite.MCCClose.NG");
     } else {
         while (1) {
-            MCCGetConnectionStatus(a, &sp18);
-            if (sp18 != 0) continue;
-            if (MCCStreamOpen(a, b) != 0) break;
-            OSReport(str + 0x90, str + 0x1BC);
+            MCCGetConnectionStatus(chID, &connect);
+            if (connect != 0) continue;
+            if (MCCStreamOpen(chID, blockLength) != 0) break;
+            OSReport("[fio] Error: %s\n", "fioPacketResultWrite.MCCStreamOpen.NG");
         }
         do {
-            MCCGetConnectionStatus(a, &sp18);
-        } while (sp18 != 3);
-        if (MCCStreamWrite(a, arg0, blocks) == 0) {
-            OSReport(str + 0x90, str + 0x1E4);
+            MCCGetConnectionStatus(chID, &connect);
+        } while (connect != MCC_CONNECT_BOTH);
+        if (MCCStreamWrite(chID, data, blocks) == 0) {
+            OSReport("[fio] Error: %s\n", "fioPacketResultWrite.MCCStreamWrite.NG");
         }
         do {
-            MCCGetConnectionStatus(a, &sp10);
-        } while (sp10 == 3);
-        if (MCCStreamClose(a) == 0) {
-            OSReport(str + 0x160);
+            MCCGetConnectionStatus(chID, &connect2);
+        } while (connect2 == MCC_CONNECT_BOTH);
+        if (MCCStreamClose(chID) == 0) {
+            OSReport("MCCStream:MCCStreamClose.NG\n");
         } else {
             do {
-                MCCGetConnectionStatus(a, &sp10);
-            } while (sp10 == 0);
-            if (MCCOpen(a, b, fioMccChannelEvent) == 0) {
-                OSReport(str + 0x180);
+                MCCGetConnectionStatus(chID, &connect2);
+            } while (connect2 == 0);
+            if (MCCOpen(chID, blockLength, fioMccChannelEvent) == 0) {
+                OSReport("MCCStream:MCCOpen.NG\n");
             }
         }
     }
     MCCSetChannelEventMask(fioChannel, t);
-    p = fioPacketReceiveResult(7, 1);
-    if (p != 0) {
+    p = fioPacketReceiveResult(FIO_REPLY(FIO_CMD_WRITE), TRUE);
+    if (p != NULL) {
         if (*p != 0) {
             fioLastError = *p;
         } else {
-            fioLastError = 0;
+            fioLastError = FIO_ERROR_NONE;
             return p[1];
         }
     }
     return -1;
 }
-#pragma pop

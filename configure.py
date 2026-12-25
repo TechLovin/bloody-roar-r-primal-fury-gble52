@@ -593,7 +593,7 @@ config.libs = [
             Object(Matching, "dolphin/os/OSMessage.c"),
             Object(Matching, "dolphin/dsp/dsp_debug.c"),
             Object(Matching, "dolphin/hio/hio.c"),
-            Object(NonMatching, "dolphin/mcc/mcc.c"),
+            Object(Matching, "dolphin/mcc/mcc.c"),
             Object(Matching, "dolphin/mcc/fio.c"),
             Object(Matching, "dolphin/gx/GXLight.c"),
             Object(Matching, "dolphin/gx/GXStubs.c"),

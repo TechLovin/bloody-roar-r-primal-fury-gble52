@@ -706,6 +706,10 @@ fileCache	8	entries	unk8	three words an entry: name, offset, size
 fileCache	C	nameBufSize	unkC	size of the buffer for the names
 fileCache	10	nameBuf	unk10	buffer for the names
 fileCache	14	nameEnd	unk14	end of the used part of nameBuf
+fioFindData	24	name	-	hostReadDir copies it as the file name
+fioStat	0	flags	-	hostReadDir takes entries with bit 0 for directories
+fioStat	1C	sizeHigh	f1c	hostLoadFile gives up if it is not 0
+fioStat	20	size	f20	hostLoadFile reads this many bytes
 fxBolt	0	flags	unk0	fxBoltCreate argument
 fxBolt	18	width	unk18	width of the main bolt in fxBoltDraw
 fxBolt	20	gobj	unk20	freed by fxBoltTask
@@ -983,6 +987,16 @@ hudView	138	totalDamageB	unk138	the counter of player 2 (hudCombo) from 0xFC on
 hudView	13C	showTimeB	unk13C	the counter of player 2 (hudCombo) from 0xFC on
 jointViewer	4	control	unk4	fxViewRemoveControl takes it
 listNode	4	prev	unk4	link to the node before
+mccChannel	0	info	unk0-pad3	copied from and to the adapter
+mccChannel	4	callback	pad4	third argument of MCCOpen, called with the events
+mccChannel	8	eventMask	pad8	set by MCCSetChannelEventMask; a set bit turns an event off
+mccChannel	C	ioDone	unkC	streams wait for it before the next block; set by events 0x10 and 0x20
+mccChannel	10	notified	unk10	streams wait for it before they begin; set by events 1, 2 and 0x100
+mccChannel	14	streaming	unk14	set by the first MCCStreamRead or MCCStreamWrite after MCCStreamOpen
+mccChannelInfo	0	firstBlock	unk0	printed as FirstBlock in a string of fio.c
+mccChannelInfo	1	blockLength	unk1	printed as BlockLength
+mccChannelInfo	2	connect	unk2	printed as Connect
+mccChannelInfo	3	isLocked	pad3	printed as Lock; MCCWrite refuses a locked channel
 menuPage	128	cmdFlash	f128	commands of a tested row
 menuPage	12C	cmdPress	f12C	commands of a pressed button
 menuPage	130	flags	f130	1 a voice bank is loading, 2 leaving the page

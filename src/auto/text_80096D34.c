@@ -2440,9 +2440,9 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                         m->result = 2;
                                         break;
                                     }
-                                    if (hostSaveFile((u8 *) testCardStats[m->sel].fileName, (s32) NULL, 0, 0) == 0) {
-                                        hostSaveFile(NULL, (s32) testCardBuffer, testCardStats[m->sel].length, 1);
-                                        hostSaveFile(NULL, (s32) NULL, 0, 4);
+                                    if (hostSaveFile((u8 *) testCardStats[m->sel].fileName, NULL, 0, 0) == 0) {
+                                        hostSaveFile(NULL, testCardBuffer, testCardStats[m->sel].length, 1);
+                                        hostSaveFile(NULL, NULL, 0, 4);
                                         m->result = 1;
                                     } else {
                                         m->result = 2;
@@ -4355,15 +4355,15 @@ void faceEditUpdate(void *arg0) {
                     case 16: sprintf(buf, s + 0xD0C4, chr->body, costume); break;
                     case 17: sprintf(buf, s + 0xD0E4, chr->body, costume); break;
                     }
-                    if (hostSaveFile((u8 *) buf, (s32) NULL, 0, 0) == 0) {
+                    if (hostSaveFile((u8 *) buf, NULL, 0, 0) == 0) {
                         out = (JointPose *)heapAlloc((Blk **) mainHeap, 0x2700);
                         for (j = 0; j < 16; j++) {
                             for (i = 0; i < 13; i++) {
                                 out[i + j * 13] = poses[i + j * 13];
                             }
                         }
-                        hostSaveFile(NULL, (s32) out, 0x2700, 1);
-                        hostSaveFile(NULL, (s32) NULL, 0, 4);
+                        hostSaveFile(NULL, out, 0x2700, 1);
+                        hostSaveFile(NULL, NULL, 0, 4);
                     }
                     switch (chr->type) {
                     case 0:
@@ -4386,7 +4386,7 @@ void faceEditUpdate(void *arg0) {
                     case 16: sprintf(buf, s + 0xD2A8, chr->body, costume); break;
                     case 17: sprintf(buf, s + 0xD2C4, chr->body, costume); break;
                     }
-                    if (hostSaveFile((u8 *) buf, (s32) NULL, 0, 0) == 0) {
+                    if (hostSaveFile((u8 *) buf, NULL, 0, 0) == 0) {
                         sprintf(buf, s + 0xD2E0, chr->body, costume);
                         for (j = 0; j < 16; j++) {
                             sprintf(line, s + 0xD2F4, j);
@@ -4400,8 +4400,8 @@ void faceEditUpdate(void *arg0) {
                                 strcat(buf, line);
                             }
                         }
-                        hostSaveFile(NULL, (s32) buf, strlen(buf), 1);
-                        hostSaveFile(NULL, (s32) NULL, 0, 4);
+                        hostSaveFile(NULL, buf, strlen(buf), 1);
+                        hostSaveFile(NULL, NULL, 0, 4);
                     }
                 }
                 if (buf != NULL) {
