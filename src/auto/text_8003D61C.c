@@ -22,8 +22,6 @@
 extern char btlHitWork[];
 
 typedef struct D8A4_List { u8 pad0[0x18]; } D8A4_List;
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
 void chrDebugPrint(void *arg0) {
     s32 *p = arg0;
     u32 v = 0;

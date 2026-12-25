@@ -1,5 +1,6 @@
 /* 0x8002BAB4-0x8002E124. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_8002BAB4.h"
 #include "auto/text_80036294.h"
@@ -67,18 +68,8 @@ typedef struct S8002BD0C {
     s32 unk1B4, unk1B8;
     u8 unk1BC[0x64];
 } S8002BD0C;
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
-extern u32 padAll[];
 s32 hudTaskTraining(S8002BD0C *p, u32 arg);
 /* One controller's input this frame. */
-typedef struct PadInput {
-    u8 pad0[0x24];
-    u32 held;
-    u32 pressed;
-    u8 pad2C[0x14];
-} PadInput;
-extern PadInput padStates[];
 void *hudCreate(s32 arg0, s32 arg1) {
     void *r;
     switch (arg0) {
@@ -312,7 +303,7 @@ s32 hudTaskTraining(S8002BD0C *p, u32 arg) {
         break;
     case 2:
         if (pauseState[0] == 0) {
-            if (padAll[10] & 0x100000) {
+            if (padAll.pressed & 0x100000) {
                 hudReset(p);
             }
             hudUpdateLife(p);

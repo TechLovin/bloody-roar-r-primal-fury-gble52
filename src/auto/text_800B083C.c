@@ -42,8 +42,6 @@ static inline f32 fabs_bits(f32 v) {
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct LblObj { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8 layer; s16 delay; u16 hold; LblEnt e[4]; } LblObj;
-extern u32 padAll[];
-extern u8 padStates[];
 void vecZero(f32 *v) {
     v[0] = v[1] = v[2] = 0.0f;
 }
@@ -526,7 +524,7 @@ void testMenuInit(s32 *p, void *arg1, s16 arg2, s16 arg3) {
 }
 
 s32 padAdjustWrapV(s32 *arg0, s32 arg1, s32 arg2) {
-    u32 flags = padAll[8];
+    u32 flags = padAll.repeat;
     if (flags & 8) {
         *arg0 -= arg1;
         if (arg2 != 0 && *arg0 < 0) {
@@ -545,7 +543,7 @@ s32 padAdjustWrapV(s32 *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 padAdjustClampH(s32 *arg0, s32 arg1, s32 arg2) {
-    u32 flags = padAll[8];
+    u32 flags = padAll.repeat;
     if (flags & 1) {
         *arg0 -= arg1;
         if (arg2 != 0 && *arg0 < 0) {
@@ -564,7 +562,7 @@ s32 padAdjustClampH(s32 *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 padAdjustWrapH(s32 *arg0, s32 arg1, s32 arg2) {
-    u32 flags = padAll[8];
+    u32 flags = padAll.repeat;
     if (flags & 1) {
         *arg0 -= arg1;
         if (arg2 != 0 && *arg0 < 0) {
@@ -583,7 +581,7 @@ s32 padAdjustWrapH(s32 *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 padAdjustClampHF(f32 *p, f32 a, f32 b) {
-    u32 f = padAll[8];
+    u32 f = padAll.repeat;
     if (f & 1) {
         *p -= a;
         if (b && *p < 0.0f) {
@@ -602,7 +600,7 @@ s32 padAdjustClampHF(f32 *p, f32 a, f32 b) {
 }
 
 s32 padSetFlagOnPress(u32 *p, u32 m, u32 v) {
-    if (padAll[10] & m) {
+    if (padAll.pressed & m) {
         *p |= v;
         return 1;
     }
@@ -610,7 +608,7 @@ s32 padSetFlagOnPress(u32 *p, u32 m, u32 v) {
 }
 
 s32 padClearFlagOnPress(u32 *p, u32 m, u32 v) {
-    if (padAll[10] & m) {
+    if (padAll.pressed & m) {
         *p &= ~v;
         return 1;
     }
@@ -618,7 +616,7 @@ s32 padClearFlagOnPress(u32 *p, u32 m, u32 v) {
 }
 
 s32 padToggleFlagOnPress(u32 *p, u32 m, u32 v) {
-    if (padAll[10] & m) {
+    if (padAll.pressed & m) {
         *p ^= v;
         return 1;
     }
@@ -919,7 +917,6 @@ extern char lbl_801FED44[4];
 extern char lbl_801FED48[4];
 extern char lbl_801FED4C[4];
 extern char lbl_801FED50[4];
-extern u8 sysWork[];
 
 s32 testTxgTask(TexTest *obj, u32 arg1) {
     extern u32 *texIdFind(u16);
@@ -973,7 +970,7 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
     case 1:
         tex = texIdFind(*no);
         dbgSetPos(0x10, 0x158, 0);
-        if (!(padAll[9] & 0x10)) {
+        if (!(padAll.held & 0x10)) {
             dbgPrintf(str + 0x660, *no, *idx, *pal, *lod);
             if (obj->flags & 1) {
                 dbgPrintf(lbl_801FED0C);
@@ -1091,11 +1088,11 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
             spriteCurSetUV(st);
             spriteCurSetScale(*rot);
             spriteCurClear();
-            if (!(padAll[9] & 0x10)) {
+            if (!(padAll.held & 0x10)) {
                 if (!(obj->flags & 4)) {
                     spriteBegin(0, 4);
                     spriteCurSetPos(uv->x + ofs->x, uv->y + ofs->y);
-                    if ((*(u32 *)(sysWork + 0x34) >> 4) & 1) {
+                    if ((sysWork.frame >> 4) & 1) {
                         spriteCurSetColor(0x60);
                     } else {
                         spriteCurSetColor(0xFFFFFF60);
@@ -1129,9 +1126,9 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
             }
         }
         dbgSetPos(0, 0, 1);
-        if (padAll[9] & 0x10) {
-            if (padAll[9] & 0x100) {
-                if (padAll[10] & 0x400) {
+        if (padAll.held & 0x10) {
+            if (padAll.held & 0x100) {
+                if (padAll.pressed & 0x400) {
                     *timer = 0xB4;
                     if (dvdSelectFile(name, (s32) lbl_801FED50, 0x10) != 0) {
                         file = txgLoad((s32) name, 0x800);
@@ -1143,7 +1140,7 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
                     } else {
                         *msg = 0x12;
                     }
-                } else if (padAll[10] & 0x200) {
+                } else if (padAll.pressed & 0x200) {
                     *timer = 0xB4;
                     if (hostSelectFile(name, (s32) lbl_801FED50, 0x10) != 0) {
                         file = txgLoad((s32) name, 0x800);
@@ -1157,39 +1154,39 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
                     }
                 }
             } else {
-                if (padAll[8] & 8) {
+                if (padAll.repeat & 8) {
                     ofs->y--;
-                } else if (padAll[8] & 4) {
+                } else if (padAll.repeat & 4) {
                     ofs->y++;
                 }
-                if (padAll[8] & 1) {
+                if (padAll.repeat & 1) {
                     ofs->x--;
-                } else if (padAll[8] & 2) {
+                } else if (padAll.repeat & 2) {
                     ofs->x++;
                 }
-                if (padAll[10] & 0x200) {
+                if (padAll.pressed & 0x200) {
                     obj->flags ^= 2;
                 }
-                if (padAll[10] & 0x400) {
+                if (padAll.pressed & 0x400) {
                     obj->flags ^= 4;
                 }
             }
-        } else if (padAll[9] & 0x800) {
-            if (padAll[9] & 0x100) {
-                if (padAll[8] & 8) {
+        } else if (padAll.held & 0x800) {
+            if (padAll.held & 0x100) {
+                if (padAll.repeat & 8) {
                     (*idx)--;
-                } else if (padAll[8] & 4) {
+                } else if (padAll.repeat & 4) {
                     (*idx)++;
                 }
-                if (padAll[8] & 1) {
+                if (padAll.repeat & 1) {
                     (*pal)--;
-                } else if (padAll[8] & 2) {
+                } else if (padAll.repeat & 2) {
                     (*pal)++;
                 }
-                if (padAll[8] & 0x200) {
+                if (padAll.repeat & 0x200) {
                     (*lod)--;
                 }
-                if (padAll[8] & 0x400) {
+                if (padAll.repeat & 0x400) {
                     (*lod)++;
                 }
                 if (*idx < 0) {
@@ -1202,57 +1199,57 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
                     *lod = 0;
                 }
             } else {
-                if (padAll[8] & 8) {
+                if (padAll.repeat & 8) {
                     size->y--;
-                } else if (padAll[8] & 4) {
+                } else if (padAll.repeat & 4) {
                     size->y++;
                 }
-                if (padAll[8] & 1) {
+                if (padAll.repeat & 1) {
                     size->x--;
-                } else if (padAll[8] & 2) {
+                } else if (padAll.repeat & 2) {
                     size->x++;
                 }
-                if (padAll[10] & 0x400) {
+                if (padAll.pressed & 0x400) {
                     obj->flags ^= 1;
                 }
-                if (padAll[10] & 0x200) {
+                if (padAll.pressed & 0x200) {
                     obj->flags ^= 8;
                 }
             }
-        } else if (padAll[9] & 0x100) {
-            if (padAll[8] & 8) {
+        } else if (padAll.held & 0x100) {
+            if (padAll.repeat & 8) {
                 pos->y -= 4;
-            } else if (padAll[8] & 4) {
+            } else if (padAll.repeat & 4) {
                 pos->y += 4;
             }
-            if (padAll[8] & 1) {
+            if (padAll.repeat & 1) {
                 pos->x -= 4;
-            } else if (padAll[8] & 2) {
+            } else if (padAll.repeat & 2) {
                 pos->x += 4;
             }
-            if (padAll[8] & 0x200) {
+            if (padAll.repeat & 0x200) {
                 *rot -= 0.01f;
             }
-            if (padAll[8] & 0x400) {
+            if (padAll.repeat & 0x400) {
                 *rot += 0.01f;
             }
         } else {
-            if (padAll[8] & 8) {
+            if (padAll.repeat & 8) {
                 uv->y--;
-            } else if (padAll[8] & 4) {
+            } else if (padAll.repeat & 4) {
                 uv->y++;
             }
-            if (padAll[8] & 1) {
+            if (padAll.repeat & 1) {
                 uv->x--;
-            } else if (padAll[8] & 2) {
+            } else if (padAll.repeat & 2) {
                 uv->x++;
             }
-            if (padAll[8] & 0x200) {
+            if (padAll.repeat & 0x200) {
                 do {
                     (*no)--;
                 } while (texIdFind(*no) == NULL);
             }
-            if (padAll[8] & 0x400) {
+            if (padAll.repeat & 0x400) {
                 do {
                     (*no)++;
                 } while (texIdFind(*no) == NULL);

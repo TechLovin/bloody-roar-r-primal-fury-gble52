@@ -1,22 +1,22 @@
 /* 0x8000E92C-0x8000EBC4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_8000E92C.h"
 #include "auto/text_800B083C.h"
 #include "game/d_put.h"
 #include "sysdolphin/baselib/video.h"
 #include "sysdolphin/baselib/gobjobject.h"
 
-extern u8 sysWork[];
 u32 discErrorCheck(s32 arg0) {
-    u32 *p = (u32 *)(sysWork + 0x1370);
+    u32 *p = &sysWork.flags;
     *p &= ~0xC1;
     switch (arg0) {
     case 2: *p |= 0x80; break;
-    case 5: *(s32 *)(sysWork + 0x136C) = 0; *p |= 1; break;
-    case 4: *(s32 *)(sysWork + 0x136C) = 1; *p |= 1; break;
-    case 6: *(s32 *)(sysWork + 0x136C) = 2; *p |= 1; break;
-    case 11: *(s32 *)(sysWork + 0x136C) = 3; *p |= 1; break;
-    case -1: *(s32 *)(sysWork + 0x136C) = 4; *p |= 3; break;
+    case 5: sysWork.unk136C = 0; *p |= 1; break;
+    case 4: sysWork.unk136C = 1; *p |= 1; break;
+    case 6: sysWork.unk136C = 2; *p |= 1; break;
+    case 11: sysWork.unk136C = 3; *p |= 1; break;
+    case -1: sysWork.unk136C = 4; *p |= 3; break;
     case 0: case 1: case 3: case 7: case 8: case 9: case 10: break;
     }
     return *p & 1;
@@ -45,7 +45,7 @@ void discErrorPrint(s32 arg0, s32 arg1) {
     textPutPos(0x10, 0x96);
     textPutColor(-1);
     textPutFlagsOr(0x13);
-    if (*(s32 *)(sysWork + 0x1364) == 0) {
+    if (sysWork.unk1364 == 0) {
         textPutSize(0x18, 0x18);
         p = base + arg0 * 0x18;
         textPutString((const char *) (*(s32 *)(p + 0x4D0)));

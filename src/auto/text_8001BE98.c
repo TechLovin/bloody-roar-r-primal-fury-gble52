@@ -1,5 +1,6 @@
 /* 0x8001BE98-0x8001E430. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8001BE98.h"
@@ -22,9 +23,6 @@ extern f32 lbl_80200390;
 
 typedef struct Slot8001C1B8 { char pad[0x34]; s32 a, b, c, d; } Slot8001C1B8;
 typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B8;
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
-extern u8 sysWork[];
 void chrDecideAction(void *arg0) {
     struct S { u8 pad[0x124]; u32 flags; u8 pad2[0x21C - 0x128]; s32 val; };
     struct S *s = arg0;
@@ -476,7 +474,7 @@ void chrMakeTrail(u8 *a, s32 b, s32 c) {
     if ((F5A4(u32, 0x12C) & 0x20000) && F5A4(s32, 0x21C) != 0x11F && !(F5A4(u32, 0x128) & 0x80)) {
         u32 t;
         chrJointEffect(a, b, 0, 0, 0);
-        t = *(u32 *)(sysWork + 0x34);
+        t = sysWork.frame;
         if (t == chrTrailLastType && a == chrTrailLastChr) return;
         chrTrailLastType = t;
         chrTrailLastChr = a;
@@ -772,11 +770,6 @@ typedef struct Chr8001D684 {
     s32 attackStun;
 } Chr8001D684;
 
-typedef struct Pad8001D684 {
-    u8 pad0[0x28];
-    u32 pressed;
-    u8 pad2C[0x14];
-} Pad8001D684;
 
 /* Number of the last frame when a stretch has n frames. */
 #define LAST_FRAME(n) ((n) - 1 < 0 ? 0 : (n) - 1)
@@ -921,7 +914,6 @@ static ComboHit8001D684 comboHits[2][11];
 static u32 comboFlags[2][11];
 
 void chrPrintCombo(void *arg0, s32 unused) {
-    extern Pad8001D684 padStates[];
     static s16 comboPage[2];
     static s16 comboMode[2];
     static ComboCount comboCount[2];

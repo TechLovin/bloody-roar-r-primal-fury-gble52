@@ -17,9 +17,7 @@ extern s32 mcTextures[];
 extern u16 mcEncodings[2];
 extern u16 mcMemSizes[2];
 extern u32 mcWorkAreas[2];
-extern u32 padAll[];
 extern u8 saveData[];
-extern u8 sysWork[];
 extern void *mcBuffer;
 
 typedef struct Ctx2FE4 { s32 state; s32 unk4; s16 sel; s16 pad; } Ctx2FE4;
@@ -1299,7 +1297,7 @@ int mcRunStartup(s32 arg0) {
         frameLoopBegin();
     }
     while (st != NULL) {
-        ((u32 *)sysWork)[0xF] = 0;
+        sysWork.padCount = 0;
         frameWait();
         fileUpdate(0);
         padUpdate();
@@ -1483,7 +1481,7 @@ int mcRunStartup(s32 arg0) {
                 heapFree((Blk **) mainHeap, (Blk *) st);
                 st = NULL;
             }
-            ((u32 *)sysWork)[0x4DC] &= ~4;
+            sysWork.flags &= ~4;
             break;
         }
         frameDraw();
@@ -1533,18 +1531,18 @@ s32 mcLoadTask(s32 *arg0, u32 arg1) {
         } else {
             mcDrawMessage(0, 3, 0);
         }
-        if (padAll[10] & 0x40001) {
+        if (padAll.pressed & 0x40001) {
             *(s16 *)(arg0 + 2) = 1;
-        } else if (padAll[10] & 0x80002) {
+        } else if (padAll.pressed & 0x80002) {
             *(s16 *)(arg0 + 2) = 0;
-        } else if (padAll[10] & 0x100) {
+        } else if (padAll.pressed & 0x100) {
             if (*(s16 *)(arg0 + 2) != 0) {
                 *(s16 *)(arg0 + 2) = 0x1E;
                 arg0[0]++;
             } else {
                 arg0[0] = 0xF0;
             }
-        } else if (padAll[10] & 0x200) {
+        } else if (padAll.pressed & 0x200) {
             if (*(s16 *)(arg0 + 2) != 0) {
                 *(s16 *)(arg0 + 2) = 0;
             } else {
@@ -1683,7 +1681,7 @@ s32 mcLoadTask(s32 *arg0, u32 arg1) {
         if (mcIsUnmounted(0) == 0) {
             mcUnmount(0);
         }
-        *(u32 *)(sysWork + 0x1370) &= ~4;
+        sysWork.flags &= ~4;
         mcFlags &= ~3;
         mcFlags |= 4;
         if (mcBuffer != 0) {
@@ -1728,7 +1726,7 @@ s32 mcRunSave(s32 arg0) {
     p = (s32 *) heapAlloc((Blk **) mainHeap, 0x38);
     *p = 0;
     while (p != NULL) {
-        ((u32 *)sysWork)[0xF] = 0;
+        sysWork.padCount = 0;
         frameWait();
         fileUpdate(0);
         padUpdate();
@@ -1856,13 +1854,13 @@ s32 mcRunSave(s32 arg0) {
                     *p = 0xC1;
                 } else {
                     if (*(s16 *)&p[2] != 0) mcDrawMessage(0, 2, 0); else mcDrawMessage(0, 3, 0);
-                    if (padAll[10] & 0x40001) {
+                    if (padAll.pressed & 0x40001) {
                         *(s16 *)&p[2] = 1;
-                    } else if (padAll[10] & 0x80002) {
+                    } else if (padAll.pressed & 0x80002) {
                         *(s16 *)&p[2] = 0;
-                    } else if (padAll[10] & 0x100) {
+                    } else if (padAll.pressed & 0x100) {
                         if (*(s16 *)&p[2] != 0) *p = 0x11; else *p = 0xF0;
-                    } else if (padAll[10] & 0x200) {
+                    } else if (padAll.pressed & 0x200) {
                         if (*(s16 *)&p[2] != 0) *(s16 *)&p[2] = 0; else *p = 0xF0;
                     }
                 }
@@ -1878,11 +1876,11 @@ s32 mcRunSave(s32 arg0) {
             } else {
                 mcDrawMessage(0, 0x21, 0);
                 if (*(s16 *)&p[2] != 0) mcDrawMessage(0, 2, 0); else mcDrawMessage(0, 3, 0);
-                if (padAll[10] & 0x40001) {
+                if (padAll.pressed & 0x40001) {
                     *(s16 *)&p[2] = 1;
-                } else if (padAll[10] & 0x80002) {
+                } else if (padAll.pressed & 0x80002) {
                     *(s16 *)&p[2] = 0;
-                } else if (padAll[10] & 0x100) {
+                } else if (padAll.pressed & 0x100) {
                     if (*(s16 *)&p[2] != 0) {
                         *p = 0x11;
                     } else {
@@ -1890,7 +1888,7 @@ s32 mcRunSave(s32 arg0) {
                         *(s16 *)&p[2] = 0xF0;
                         *p = 0xD0;
                     }
-                } else if (padAll[10] & 0x200) {
+                } else if (padAll.pressed & 0x200) {
                     if (*(s16 *)&p[2] != 0) {
                         *(s16 *)&p[2] = 0;
                     } else {
@@ -1950,7 +1948,7 @@ s32 mcRunSave(s32 arg0) {
             break;
         case 0xF0:
             if (mcIsUnmounted(0) == 0) mcUnmount(0);
-            ((u32 *)sysWork)[0x4DC] &= ~4;
+            sysWork.flags &= ~4;
             mcFlags.a &= ~2;
             mcFlags.a |= 4;
             if (mcBuffer != NULL) {
@@ -2116,14 +2114,14 @@ c4:
             } else {
                 if (arg0->unk8 != 0) mcDrawMessage(0, 2, 0);
                 else mcDrawMessage(0, 3, 0);
-                if (padAll[10] & 0x40001) {
+                if (padAll.pressed & 0x40001) {
                     arg0->unk8 = 1;
-                } else if (padAll[10] & 0x80002) {
+                } else if (padAll.pressed & 0x80002) {
                     arg0->unk8 = 0;
-                } else if (padAll[10] & 0x100) {
+                } else if (padAll.pressed & 0x100) {
                     if (arg0->unk8 != 0) arg0->state = 0x11;
                     else arg0->state = 0xF0;
-                } else if (padAll[10] & 0x200) {
+                } else if (padAll.pressed & 0x200) {
                     if (arg0->unk8 != 0) arg0->unk8 = 0;
                     else arg0->state = 0xF0;
                 }
@@ -2141,11 +2139,11 @@ c4:
             mcDrawMessage(0, 0x21, 0);
             if (arg0->unk8 != 0) mcDrawMessage(0, 2, 0);
             else mcDrawMessage(0, 3, 0);
-            if (padAll[10] & 0x40001) {
+            if (padAll.pressed & 0x40001) {
                 arg0->unk8 = 1;
-            } else if (padAll[10] & 0x80002) {
+            } else if (padAll.pressed & 0x80002) {
                 arg0->unk8 = 0;
-            } else if (padAll[10] & 0x100) {
+            } else if (padAll.pressed & 0x100) {
                 if (arg0->unk8 != 0) {
                     arg0->state = 0x11;
                 } else {
@@ -2153,7 +2151,7 @@ c4:
                     arg0->unk8 = 0xF0;
                     arg0->state = 0xD0;
                 }
-            } else if (padAll[10] & 0x200) {
+            } else if (padAll.pressed & 0x200) {
                 if (arg0->unk8 != 0) {
                     arg0->unk8 = 0;
                 } else {
@@ -2216,7 +2214,7 @@ c4:
         break;
     case 0xF0:
         if (mcIsUnmounted(0) == 0) mcUnmount(0);
-        *(u32 *)(sysWork + 0x1370) &= ~4;
+        sysWork.flags &= ~4;
         mcFlags.a &= ~3;
         mcFlags.a |= 4;
         if (mcBuffer != NULL) {
@@ -2333,7 +2331,7 @@ s32 mcStepLoad(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     s32 r;
     switch (arg1) {
     case 0:
-        *(u32 *)(sysWork + 0x1370) |= 4;
+        sysWork.flags |= 4;
         mcLoadBuffer = heapAlloc((Blk **) mainHeap, mcGetSectorSize(0));
         if ((u32)mcLoadBuffer != 0) {
             memset((void *)mcLoadBuffer, 0, mcGetSectorSize(0));
@@ -2435,7 +2433,7 @@ s32 mcStepSave(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     s32 r;
     switch (arg1) {
     case 0:
-        *(u32 *)(sysWork + 0x1370) |= 4;
+        sysWork.flags |= 4;
         mcSaveBuffer = heapAlloc((Blk **) mainHeap, mcGetSectorSize(0));
         if ((u32)mcSaveBuffer != 0) {
             memset((void *)mcSaveBuffer, 0, mcGetSectorSize(0));
@@ -2542,7 +2540,7 @@ s32 mcStepSaveAll(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     s32 r;
     switch (arg1) {
     case 0:
-        *(u32 *)(sysWork + 0x1370) |= 4;
+        sysWork.flags |= 4;
         mcDrawMessage(0, 0x1C, 8);
         mcDrawMessage(0, 0x15, 0);
         if (mcCheckRemoved(0) != 0) {
@@ -2552,7 +2550,7 @@ s32 mcStepSaveAll(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         mcSaveAllBuffer = heapAlloc((Blk **) mainHeap, mcGetSectorSize(0) * 3);
         if ((u32)mcSaveAllBuffer != 0) {
             memset((void *)mcSaveAllBuffer, 0, mcGetSectorSize(0) * 3);
-            if (*(s32 *)(sysWork + 0x1364) == 0) {
+            if (sysWork.unk1364 == 0) {
                 r = mcLoadIcons((u8 *)&cardHeaderExtreme);
                 *arg2 = mcBuildHeader(0, &cardHeaderExtreme, r, (void *) mcSaveAllBuffer, mcGetSectorSize(0) * 2);
                 releaseCardTextures();
@@ -2685,7 +2683,7 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     u32 btn;
     switch (arg1) {
     case 0:
-        *(u32 *)(sysWork + 0x1370) |= 4;
+        sysWork.flags |= 4;
         mcDrawMessage(0, 0xE, 8);
         if (mcCheckRemoved(0) != 0) {
             arg0->timer = 0;
@@ -2726,7 +2724,7 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         } else {
             mcDrawMessage(0, 3, 0);
         }
-        btn = padAll[10];
+        btn = padAll.pressed;
         if (btn & 0x40001) {
             arg0->timer = 1;
         } else if (btn & 0x80002) {
@@ -2920,7 +2918,7 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
 s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
     u32 p;
     s32 s;
-    *(u32 *)(sysWork + 0x1370) &= ~4;
+    sysWork.flags &= ~4;
     switch (arg1) {
     case 0:
         if (!mcProbeFailed(0)) {
@@ -2930,7 +2928,7 @@ s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
         mcDrawMessage(0, 0x10, 8);
         mcDrawMessage(0, 0x37, 0);
         mcDrawMessage(0, 0xC, 0);
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             ctx->state = 0xF0;
         }
         break;
@@ -2952,7 +2950,7 @@ s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
             } else {
                 mcDrawMessage(0, 0xB, 0);
             }
-            p = padAll[10];
+            p = padAll.pressed;
             if (p & 0x40001) {
                 ctx->sel = 1;
             } else if (p & 0x80002) {
@@ -2976,7 +2974,7 @@ s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
             } else {
                 mcDrawMessage(0, 4, 0);
             }
-            p = padAll[10];
+            p = padAll.pressed;
             if (p & 0x40001) {
                 ctx->sel = 0;
             } else if (p & 0x80002) {
@@ -2996,7 +2994,7 @@ s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
         case 0x47:
             mcDrawMessage(0, 0x36, 0);
             mcDrawMessage(0, 0xC, 0);
-            if (padAll[10] & 0x100) {
+            if (padAll.pressed & 0x100) {
                 ctx->state = 0xF0;
             }
             break;
@@ -3007,7 +3005,7 @@ s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
             } else {
                 mcDrawMessage(0, 9, 0);
             }
-            p = padAll[10];
+            p = padAll.pressed;
             if (p & 0x40001) {
                 ctx->sel = 1;
             } else if (p & 0x80002) {
@@ -3037,7 +3035,7 @@ s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
         } else {
             mcDrawMessage(0, 4, 0);
         }
-        p = padAll[10];
+        p = padAll.pressed;
         if (p & 0x40001) {
             ctx->sel = 0;
         } else if (p & 0x80002) {
@@ -3060,7 +3058,7 @@ s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
         mcDrawMessage(0, *cmd, 8);
         mcDrawMessage(0, 0x35, 0);
         mcDrawMessage(0, 0xD, 0);
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             mcDelete(0, (s32) &mcMessages);
             mcUnmount(0);
             ctx->state = 1;
@@ -3096,7 +3094,7 @@ s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
 }
 
 s32 mcStepLoadError(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
-    *(u32 *)(sysWork + 0x1370) &= 0xFFFFFFFB;
+    sysWork.flags &= 0xFFFFFFFB;
     switch (arg1) {
     case 0:
         if (mcProbeFailed(0) == 0) {
@@ -3124,7 +3122,7 @@ s32 mcStepLoadError(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
         mcDrawMessage(0, *arg2, 8);
         mcDrawMessage(0, 0x35, 0);
         mcDrawMessage(0, 0xD, 0);
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             mcDelete(0, (s32) &mcMessages);
             mcUnmount(0);
             arg0->f0 = 0xF0;
@@ -3163,7 +3161,7 @@ call:
 }
 
 s32 mcStepSaveError(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
-    *(u32 *)(sysWork + 0x1370) &= 0xFFFFFFFB;
+    sysWork.flags &= 0xFFFFFFFB;
     switch (arg1) {
     case 0:
         if (mcProbeFailed(0) == 0) {
@@ -3193,16 +3191,16 @@ s32 mcStepSaveError(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             } else {
                 mcDrawMessage(0, 9, 0);
             }
-            if (padAll[10] & 0x40001) {
+            if (padAll.pressed & 0x40001) {
                 arg0->f8 = 1;
-            } else if (padAll[10] & 0x80002) {
+            } else if (padAll.pressed & 0x80002) {
                 arg0->f8 = 0;
-            } else if (padAll[10] & 0x100) {
+            } else if (padAll.pressed & 0x100) {
                 if (arg0->f8 != 0) {
                     return -2;
                 }
                 arg0->f0 = 0xF0;
-            } else if (padAll[10] & 0x200) {
+            } else if (padAll.pressed & 0x200) {
                 if (arg0->f8 != 0) {
                     arg0->f8 = 0;
                 } else {
@@ -3229,16 +3227,16 @@ s32 mcStepSaveError(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             } else {
                 mcDrawMessage(0, 0xB, 0);
             }
-            if (padAll[10] & 0x40001) {
+            if (padAll.pressed & 0x40001) {
                 arg0->f8 = 1;
-            } else if (padAll[10] & 0x80002) {
+            } else if (padAll.pressed & 0x80002) {
                 arg0->f8 = 0;
-            } else if (padAll[10] & 0x100) {
+            } else if (padAll.pressed & 0x100) {
                 if (arg0->f8 != 0) {
                     return -2;
                 }
                 *arg2 = 0x40;
-            } else if (padAll[10] & 0x200) {
+            } else if (padAll.pressed & 0x200) {
                 if (arg0->f8 != 0) {
                     arg0->f8 = 0;
                 } else {
@@ -3264,7 +3262,7 @@ s32 mcStepSaveError(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
         mcDrawMessage(0, *arg2, 8);
         mcDrawMessage(0, 0x35, 0);
         mcDrawMessage(0, 0xD, 0);
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             mcDelete(0, (s32) &mcMessages);
             mcUnmount(0);
             arg0->f0 = 0xF0;
@@ -3277,7 +3275,7 @@ s32 mcStepSaveError(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
         }
         mcDrawMessage(0, *arg2, 8);
         mcDrawMessage(0, 0xC, 0);
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             arg0->f0 = 0xF0;
         }
         break;
@@ -3296,7 +3294,7 @@ s32 mcStepSaveError(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             break;
         }
         mcDrawMessage(0, 0xC, 0);
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             arg0->f0 = 0xF0;
         }
         break;
@@ -3605,7 +3603,7 @@ void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
     if (msg == 0) {
         return;
     }
-    if (*(s32 *)(sysWork + 0x1368) == 0) {
+    if (sysWork.unk1368 == 0) {
         flags = arg2 | 1;
         x = 0x10;
         y = 0xB4;

@@ -1,5 +1,6 @@
 /* 0x80046AE8-0x80048C78. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_80010120.h"
@@ -26,9 +27,6 @@ typedef struct MgrA { u8 pad[0x38]; EntA *ents; } MgrA;
 typedef struct OwnA { u32 flags; u8 pad[0x14]; MgrA *m18; u8 pad2[4]; MgrA *m20; } OwnA;
 typedef struct InA { u32 flags; u8 pad[4]; s16 maxDamage; s16 damage; s16 jointWhole; s16 jointCracked; s16 jointBroken; u8 pad2[0xa]; s16 jointIntact; s16 jointRubble; u8 pad3[0xc]; f32 shakeZ; } InA;
 typedef struct OutA { s32 pad; void *mtx; } OutA;
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
-extern u8 sysWork[];
 extern char lbl_801FE128;
 extern char lbl_801FE130;
 
@@ -53,7 +51,7 @@ static inline void eobj_setup_matrix(EObj *o) {
 static inline void *cam_pos_slot(u8 **pp) {
     u8 *p = *pp;
     if (p == NULL) {
-        return sysWork;
+        return (u8 *)&sysWork;
     }
     return p + 0x7C;
 }
@@ -246,14 +244,14 @@ void stageSetWalls(u8 *obj, s32 mode) {
 }
 
 void stageShake(s32 arg0) {
-    *(s32 *)(sysWork + 0x60) = 7;
-    *(s32 *)(sysWork + 0x64) = arg0;
+    sysWork.msgArg0 = 7;
+    sysWork.msgArg1 = arg0;
     taskSendAll(0x200);
 }
 
 void fn_800470B0(s32 arg0, s32 unused1) {
-    *(s32 *)(sysWork + 0x60) = 6;
-    *(s32 *)(sysWork + 0x64) = arg0;
+    sysWork.msgArg0 = 6;
+    sysWork.msgArg1 = arg0;
     taskSendAll(0x200);
 }
 
@@ -361,7 +359,7 @@ f32 stageGetGroundY(s32 unused) {
 f32 *stageGetCenterMtx(s32 unused0) {
     u8 *p = *(u8 **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x2C);
     if (p == NULL) {
-        return (f32 *) sysWork;
+        return (f32 *) &sysWork;
     }
     return (f32 *) (p + 0x7C);
 }
@@ -392,8 +390,8 @@ s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
     }
     p = &hit;
     p->flags = 8;
-    p->mtx = sysWork;
-    p->mtx2 = sysWork;
+    p->mtx = (u8 *)&sysWork;
+    p->mtx2 = (u8 *)&sysWork;
     copyVec800474AC((Vec474AC *)hit.top, (Vec474AC *)arg0);
     copyVec800474AC((Vec474AC *)hit.bottom, (Vec474AC *)arg0);
     hit.top[1] = -1000.0f;
@@ -404,12 +402,12 @@ s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
     if (colTestShapeList((s32 *)&hit, 2, 0, (LstHead *)(btlHitWork + 0x18)) != NULL) {
         if (colFindGround((char *)arg0, (Node17 *)(btlHitWork + 0x18), 1000.0f) > 0.0f) {
             r = 0;
-            *arg1 = *(f32 *)(*(char **)(sysWork + 0x864) + 0x14);
+            *arg1 = *(f32 *)(*(char **)((u8 *)&sysWork + 0x864) + 0x14);
         }
     } else if (colTestShapeList((s32 *)&hit, 4, 0, (LstHead *)(btlHitWork + 0x18)) != NULL) {
         if (colFindGround((char *)arg0, (Node17 *)(btlHitWork + 0x18), arg0[1]) > 0.0f) {
             r = 1;
-            *arg1 = *(f32 *)(*(char **)(sysWork + 0x864) + 0x14);
+            *arg1 = *(f32 *)(*(char **)((u8 *)&sysWork + 0x864) + 0x14);
         }
     }
     if (arg2 != 0) {

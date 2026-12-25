@@ -1,5 +1,7 @@
 /* 0x8007C6D4-0x800813F0. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_80010120.h"
@@ -24,8 +26,6 @@ typedef struct ArE8007C6D4 { u32 flags; s16 f4; s16 pad6; s16 f8; s16 fA; u8 pad
 typedef struct ArT8007C6D4 { u8 pad[0x3C]; f32 *p3C; } ArT8007C6D4;
 typedef struct ArO8007C6D4 { u32 flags; u8 pad4[0x3C]; s32 count; ArE8007C6D4 *ents; u8 pad48[4]; ArT8007C6D4 *t4C; } ArO8007C6D4;
 typedef struct { char pad[0xA8]; char *obj; char pad2[8]; } Fn48764Ent8007C6D4;
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
 s32 replayAlloc(void);
 
 typedef struct ScrJoint {
@@ -212,14 +212,7 @@ typedef struct ScrThread {
 #define SCR_SPEED(v) (0.1 * (100.0f * ((f32)(v) / 32768.0f)))
 #define TO_FIXED(v) ((s32)(10.0 * (1.0 / 0.1f) * (v)))
 
-typedef struct SysWork {
-    u8 pad0[0x60];
-    s32 msgArg0;
-    s32 msgArg1;
-    s32 msgArg2;
-} SysWork;
 
-extern SysWork sysWork;
 
 /* Colors of an effect: the first point, then the rest of the trail. */
 u32 scrDiscColors[18];

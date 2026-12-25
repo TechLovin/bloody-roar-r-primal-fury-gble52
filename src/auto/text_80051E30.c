@@ -31,7 +31,7 @@ extern s32 selectStage;
 
 #define G51F ((s32 *)&gameWork)
 
-#define D51F ((s32 *)sysWork)
+#define D51F ((s32 *)&sysWork)
 
 static s32 selectChrs[4];
 static s32 selectColors[4];
@@ -43,7 +43,6 @@ static s32 selectRandomChrs[4];
 typedef struct { u8 pad[0x18]; s32 *list; } Fn52580Obj;
 typedef struct A23CSlot { u8 pad0[0xE9]; u8 image; } A23CSlot;
 typedef struct A23CObj { u8 pad0[0xC4]; A23CSlot *s0[5]; A23CSlot *s1[1]; u8 pad_DC[0x6C]; u32 flags; } A23CObj;
-typedef struct Fn50F90Ent { u8 pad0[0x20]; u32 repeat; u32 held; u32 pressed; u8 pad2C[0x14]; } Fn50F90Ent;
 typedef struct Sub5A0A0 { char p0[8]; unsigned animFlags; char p1[0x18]; int posTime; int colorTime; char p2[0x20]; int x; int destX; int y; int destY; int color; int destColor; char p3[0x78]; int text; char p4[8]; unsigned char tex, image, palette; } Sub5A0A0;
 typedef struct B5A0A0 { char pad0[0xF0]; Sub5A0A0 *unkF0[2]; char pad1[0x140 - 0xF8]; Sub5A0A0 *unk140; char pad2[4]; unsigned flags; char pad3[0x164 - 0x14C]; int leftWait; } B5A0A0;
 typedef struct A5A0A0 { char pad[0x24]; int unk24; } A5A0A0;
@@ -90,22 +89,14 @@ typedef struct MenuSprites {
     }
 
 
-struct G801A8D78 { char pad[0x60]; int msgArg0; };
 extern u8 lbl_80178CB4[];
 typedef struct SelectLoader { s32 flags; s32 unk_4; s32 state; F5470Obj *source; F5470Par *parent; s32 chr[4]; s32 color[4]; s32 unk_34[4]; s32 step[4]; s32 unk_54[4]; s32 script[4]; } SelectLoader;
-typedef struct GStPlayer { u16 flags; u8 pad2[4]; s16 state; u8 pad8[2]; s16 chr; s16 color; u8 padE[0xE]; s32 chrFlags; u8 pad20[0x44]; s32 members[9]; s32 memberColors[9]; u8 padAC[0xC4]; } GStPlayer;
-typedef struct GStChar { u8 pad0[0x128]; u32 moveSetFlags; } GStChar;
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x1C]; s32 cpuChr; s32 cpuColor; u8 pad38[0x10]; s32 rematchCount; u8 pad4C[8]; s32 playerMax; s32 winsNeeded; u8 pad5C[0x48]; GStPlayer players[4]; s32 *fight; GStChar *chrs[4]; } GSt;
-extern GSt gameWork;
 typedef struct A53DAC { u8 pad0[0x18]; s32 *tbl; u8 pad1C[8]; s32 stage; u8 pad28[0xC]; s32 decider; s32 playerFlags[8]; s32 cursor[4]; s32 color[4]; s32 memberCount[4]; s32 members[4][9]; s32 memberColors[4][9]; } A53DAC;
 typedef struct P53DAC { s32 state; u32 flags; } P53DAC;
 typedef struct B53DAC { u8 pad0[0x138]; P53DAC *f138; P53DAC *f13C; u8 pad140[8]; u32 flags; u8 pad14C[8]; s32 leftPlayer; s32 rightPlayer; } B53DAC;
 extern s32 lbl_80178B48[];
 typedef struct E54 { u8 pad0[0x38]; u32 f38; u8 pad3C[0xc]; s32 f48; } E54;
 extern char lbl_80180AFC[];
-extern u32 padAll[];
-extern u8 sysWork[];
-extern Fn50F90Ent padStates[];
 char *selectCreate(s32 arg0) {
     char *b = lbl_80180428;
     s32 a;
@@ -149,11 +140,11 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
         void *r;
         selectCamCreate();
         selectLightCreate(0, 0, 0);
-        gameWork.fight = (s32 *)heapAlloc((Blk **) mainHeap, 0x148);
-        memset(gameWork.fight, 0, 0x148);
+        gameWork.fight = (FightWork *)heapAlloc((Blk **) mainHeap, sizeof(FightWork));
+        memset(gameWork.fight, 0, sizeof(FightWork));
         r = scrCreate((s32)lbl_80180530, 0xC, 0);
         if (r != 0) {
-            *(s32 **)(*(s32 *)((u8 *)r + 0x18) + 0x68) = gameWork.fight;
+            *(FightWork **)(*(s32 *)((u8 *)r + 0x18) + 0x68) = gameWork.fight;
         }
         for (i = 0; i < gameWork.playerMax; i++) {
             loader->chr[i] = -1;
@@ -225,8 +216,8 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
                     }
                     break;
                 case 1:
-                    gameWork.fight[0x34 / 4] = 0x17;
-                    gameWork.fight[0x38 / 4] = i;
+                    gameWork.fight->msg = 0x17;
+                    gameWork.fight->msgArg = i;
                     taskSendAll(0x100);
                     loader->step[i]++;
                     break;
@@ -1294,9 +1285,9 @@ static inline s32 checkAbort55BD0(s32 *a, u8 *b) {
     if (gameWork.mode == 2 && *(s32 *)(b + 0x150) != 0) {
         return 0;
     }
-    if (padAll[10] & 0x200) {
+    if (padAll.pressed & 0x200) {
         sndRequest(0x300, 5, 0x7F00, 0);
-        *(u32 *)(sysWork + 0x1370) |= 0x20;
+        sysWork.flags |= 0x20;
         a[0] |= 2;
         return -1;
     }
@@ -1399,17 +1390,17 @@ s32 selectUpdate(s32 *a, u8 *b, s32 c) {
             *(s32 *)(b + 0x164) -= 1;
         } else {
             for (n = 0; n < 2; n++) {
-                gameWork.fight[0xD] = 12;
-                gameWork.fight[0xE] = ((s32 *)(b + 0x154))[n];
-                gameWork.fight[0x11] = 0x10000000;
+                gameWork.fight->msg = 12;
+                gameWork.fight->msgArg = ((s32 *)(b + 0x154))[n];
+                gameWork.fight->unk44 = 0x10000000;
                 taskSendAll(0x100);
-                gameWork.fight[0xD] = 11;
-                gameWork.fight[0xE] = ((s32 *)(b + 0x154))[n];
-                gameWork.fight[0x11] = 0x20000000;
+                gameWork.fight->msg = 11;
+                gameWork.fight->msgArg = ((s32 *)(b + 0x154))[n];
+                gameWork.fight->unk44 = 0x20000000;
                 taskSendAll(0x100);
-                gameWork.fight[0xD] = 0x18;
-                gameWork.fight[0xE] = ((s32 *)(b + 0x154))[n];
-                gameWork.fight[0xF] = 0x26;
+                gameWork.fight->msg = 0x18;
+                gameWork.fight->msgArg = ((s32 *)(b + 0x154))[n];
+                gameWork.fight->unk3C = 0x26;
                 taskSendAll(0x100);
             }
             if (hasNextScene55BD0()) {
@@ -2230,7 +2221,7 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
             }
         }
     }
-    ((struct G801A8D78 *)sysWork)->msgArg0 = 0;
+    sysWork.msgArg0 = 0;
     taskSendAll(0x40000);
     return 0;
 }
@@ -2410,7 +2401,7 @@ s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
         par->previewWait1 = 0x32;
         par->rightMoveWait = 10;
     }
-    ((struct G801A8D78 *)sysWork)->msgArg0 = 1;
+    sysWork.msgArg0 = 1;
     taskSendAll(0x40000);
     return 0;
 }
@@ -2552,7 +2543,7 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
         icon->text = lbl_80180B9C[0];
         icon->posTime = 0x28;
         icon->animFlags |= 2;
-        ((struct G801A8D78 *)sysWork)->msgArg0 = 2;
+        sysWork.msgArg0 = 2;
         taskSendAll(0x40000);
     } else {
         sel = obj->cursor[par->unk154];
@@ -2693,7 +2684,7 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
         icon->text = lbl_80180B9C[1];
         icon->posTime = 0x28;
         icon->animFlags |= 2;
-        ((struct G801A8D78 *)sysWork)->msgArg0 = 3;
+        sysWork.msgArg0 = 3;
         taskSendAll(0x40000);
     }
     par->flags |= 1;
@@ -2787,7 +2778,7 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
             icon->flags &= ~0x10000;
             par->previewWait0 = par->leftWait = 10;
             par->flags |= 0x100;
-            ((struct G801A8D78 *)sysWork)->msgArg0 = 8;
+            sysWork.msgArg0 = 8;
             taskSendAll(0x40000);
         } else {
             sel = obj->cursor[par->unk154];
@@ -2872,13 +2863,13 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                 par->flags |= 0x1000000;
             } else {
                 if (selectModelChrs[slot] == (obj->tbl[obj->cursor[slot]] & 0xFF)) {
-                    gameWork.fight[0x34 / 4] = 0xB;
-                    gameWork.fight[0x38 / 4] = par->unk154;
-                    gameWork.fight[0x44 / 4] = 0x10000000;
+                    gameWork.fight->msg = 0xB;
+                    gameWork.fight->msgArg = par->unk154;
+                    gameWork.fight->unk44 = 0x10000000;
                     taskSendAll(0x100);
-                    gameWork.fight[0x34 / 4] = 0x18;
-                    gameWork.fight[0x38 / 4] = par->unk154;
-                    gameWork.fight[0x3C / 4] = 0x26;
+                    gameWork.fight->msg = 0x18;
+                    gameWork.fight->msgArg = par->unk154;
+                    gameWork.fight->unk3C = 0x26;
                     taskSendAll(0x100);
                 } else {
                     par->flags |= 0x400;
@@ -2890,7 +2881,7 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
             }
             par->leftWait = 0x1E;
             par->flags |= 0x4100;
-            ((struct G801A8D78 *)sysWork)->msgArg0 = 4;
+            sysWork.msgArg0 = 4;
             taskSendAll(0x40000);
         }
     } else if (slot == par->unk158) {
@@ -2977,7 +2968,7 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
             icon->flags &= ~0x10000;
             par->previewWait1 = par->rightWait = 10;
             par->flags |= 0x200;
-            ((struct G801A8D78 *)sysWork)->msgArg0 = 8;
+            sysWork.msgArg0 = 8;
             taskSendAll(0x40000);
         } else {
             sel = obj->cursor[par->unk158];
@@ -3064,13 +3055,13 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                 par->flags |= 0x2000000;
             } else {
                 if (selectModelChrs[slot] == (obj->tbl[obj->cursor[slot]] & 0xFF)) {
-                    gameWork.fight[0x34 / 4] = 0xB;
-                    gameWork.fight[0x38 / 4] = par->unk158;
-                    gameWork.fight[0x44 / 4] = 0x10000000;
+                    gameWork.fight->msg = 0xB;
+                    gameWork.fight->msgArg = par->unk158;
+                    gameWork.fight->unk44 = 0x10000000;
                     taskSendAll(0x100);
-                    gameWork.fight[0x34 / 4] = 0x18;
-                    gameWork.fight[0x38 / 4] = par->unk158;
-                    gameWork.fight[0x3C / 4] = 0x26;
+                    gameWork.fight->msg = 0x18;
+                    gameWork.fight->msgArg = par->unk158;
+                    gameWork.fight->unk3C = 0x26;
                     taskSendAll(0x100);
                 } else {
                     par->flags |= 0x800;
@@ -3082,7 +3073,7 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
             }
             par->rightWait = 0x1E;
             par->flags |= 0x8200;
-            ((struct G801A8D78 *)sysWork)->msgArg0 = 4;
+            sysWork.msgArg0 = 4;
             taskSendAll(0x40000);
         }
     }
@@ -3118,7 +3109,7 @@ s32 selectOpenOptions(F5470Obj *obj, B5A0A0 *par) {
         selectSetOptions(obj, par, i + 0xA);
     }
     par->leftWait = 0x28;
-    ((struct G801A8D78 *)sysWork)->msgArg0 = 5;
+    sysWork.msgArg0 = 5;
     taskSendAll(0x40000);
     return 0;
 }
@@ -3160,7 +3151,7 @@ s32 selectMoveOption(void *unused, MenuSprites *menu) {
         menu->arrow[1]->flags |= 0x10000;
     }
     menu->unk164 = 4;
-    *(s32 *)(sysWork + 0x60) = 0xA;
+    sysWork.msgArg0 = 0xA;
     taskSendAll(0x40000);
     return 0;
 }
@@ -3206,7 +3197,7 @@ int selectSlideStage(A5A0A0* arg0, B5A0A0* arg1, int arg2) {
     b->posTime = 0x14;
     b->animFlags |= 0x2000000;
     arg1->leftWait = 0x14;
-    ((struct G801A8D78*)sysWork)->msgArg0 = 6;
+    sysWork.msgArg0 = 6;
     taskSendAll(0x40000);
     return 0;
 }
@@ -3253,7 +3244,7 @@ s32 selectAnimRandom(F5470Obj *obj, A23CObj *par) {
             i++;
         }
     }
-    *(s32 *)(sysWork + 0x60) = 9;
+    sysWork.msgArg0 = 9;
     taskSendAll(0x40000);
     return 0;
 }
@@ -3318,7 +3309,7 @@ s32 selectAnimHidden(void *unused, char *arg) {
             }
         }
     }
-    *(s32 *)(sysWork + 0x60) = 0xC;
+    sysWork.msgArg0 = 0xC;
     taskSendAll(0x40000);
     return 0;
 }
@@ -3363,7 +3354,7 @@ s32 howToFree(s32 unused0, s32 unused1) {
 
 s32 fn_8005A768(void *arg0) {
     *(s32 *)((char *)arg0 + 0xC) = 0;
-    *(s32 *)(sysWork + 0x60) = 0;
+    sysWork.msgArg0 = 0;
     taskSendAll(0x20000);
     return 0;
 }

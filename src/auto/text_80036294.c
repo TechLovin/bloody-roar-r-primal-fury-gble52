@@ -1,5 +1,6 @@
 /* 0x80036294-0x80036D40. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_80036294.h"
@@ -8,9 +9,6 @@
 #include "auto/text_8000984C.h"
 #include "auto/text_800C5380.h"
 
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
-extern u8 sysWork[];
 void gaugeAdd(u8 *arg0, s32 arg1) {
     s32 cur;
     s32 v;
@@ -36,20 +34,20 @@ void gaugeAdd(u8 *arg0, s32 arg1) {
             }
             if (cur < 0x1E00 && v >= 0x1E00) {
                 sndRequest(0x300, 0x12C, 0x7F00, 0);
-                *(s32 *)(sysWork + 0x60) = 0;
-                *(u8 **)(sysWork + 0x860) = arg0;
-                *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
-                *(s32 *)(sysWork + 0x54) = 0;
-                *(s32 *)(sysWork + 0x58) = 0xF;
+                sysWork.msgArg0 = 0;
+                *(u8 **)((u8 *)&sysWork + 0x860) = arg0;
+                *(s32 *)((u8 *)&sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
+                sysWork.msgTarget = 0;
+                sysWork.msg = 0xF;
                 taskSendList(0x10, 0x800, 1);
             }
             if (*(s32 *)(arg0 + 0x260) < 0x3BFF && v >= 0x3BFF) {
                 sndRequest(0x300, 0x12C, 0x7F00, 0);
-                *(s32 *)(sysWork + 0x60) = 1;
-                *(u8 **)(sysWork + 0x860) = arg0;
-                *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
-                *(s32 *)(sysWork + 0x54) = 0;
-                *(s32 *)(sysWork + 0x58) = 0xF;
+                sysWork.msgArg0 = 1;
+                *(u8 **)((u8 *)&sysWork + 0x860) = arg0;
+                *(s32 *)((u8 *)&sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
+                sysWork.msgTarget = 0;
+                sysWork.msg = 0xF;
                 taskSendList(0x10, 0x800, 1);
             }
         }
@@ -110,7 +108,7 @@ s32 lifeUpdate(u8 *arg0, s32 arg1) {
                         *(s32 *)(arg0 + 0x260) = 0;
                     }
                 }
-            } else if (*(s32 *)(sysWork + 0x44) != 9 || !(*(u32 *)(arg0 + 0x11C) & 2)) {
+            } else if (sysWork.unk44 != 9 || !(*(u32 *)(arg0 + 0x11C) & 2)) {
                 if (!(*(u32 *)(arg0 + 0x120) & 0x1000000)) {
                     *(s32 *)(arg0 + 0x260) = *(s32 *)(arg0 + 0x260) - 0x15;
                     if (*(s32 *)(arg0 + 0x260) < 0) {

@@ -74,8 +74,6 @@ typedef struct { u8 pad[0xA0]; struct { u32 v, b, c; } ent[1]; } R_8004082C;
 typedef struct E40EF0 { s32 a; s16 b[4]; } E40EF0;
 typedef struct O40EF0 { u8 pad[0xac]; E40EF0 e[8]; } O40EF0;
 extern void opponentsInitTeamBattle();
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
 typedef struct S8003E6FCSrc {
     u8 pad0[0x20];
     u32 form;
@@ -96,7 +94,6 @@ typedef struct S8003E6FCSrc {
     u8 pad10C[0x3C];
     u32 hitSetA;
 } S8003E6FCSrc;
-typedef struct PadSt { u8 pad0[0x24]; u32 held; u8 pad28[0x18]; } PadSt;
 typedef struct GMode { u8 pad0[0x10]; s32 mode; u8 pad14[0x2C]; s32 opponentCount; u8 pad44[0x18]; s32 f5C; u8 pad60[0x14]; s32 f74[16]; u8 padB4[0x5D8]; s32 debugOn; } GMode;
 typedef struct StageTbl { s16 a[8]; s16 b[8]; s16 c[12]; s16 d[14]; s16 e[16]; s16 f[12]; s16 g[12]; s16 h[12]; s16 i[12]; } StageTbl;
 typedef struct PadSys { u8 pad0[0x28]; u32 unlocks2; } PadSys;
@@ -122,7 +119,6 @@ static s16 sTbl_8017F18C[8][16] = {
     { 4, 8, 10, 12, 14, 15, 15, 15, 15, 15, 15 },
 };
 
-extern u8 padStates[];
 void rankingInitTable(void *arg0, s32 arg1) {
     extern u32 lbl_801FE120;
     extern s32 rankingDefaults[];
@@ -1031,25 +1027,25 @@ s32 fn_8003FFD4(void) {
 
 void opponentsForPlayer(PlSt *a, s32 arg1) {
     GMode *g = (GMode *)&gameWork;
-    PadSt *pad;
+    PadInput *pad;
     s32 i;
     if (g->mode != 4 && g->mode != 7 && g->debugOn != 0) {
         if (((PadSys *)optionData)->unlocks2 & 1) {
-            pad = (PadSt *)padStates;
+            pad = padStates;
             if (pad[a->index].held & 0x40) {
                 a->chrFlags &= 0xF;
                 a->chrFlags |= 0x10;
             }
         }
         if (((PadSys *)optionData)->unlocks2 & 2) {
-            pad = (PadSt *)padStates;
+            pad = padStates;
             if (pad[a->index].held & 0x20) {
                 a->chrFlags &= 0xF;
                 a->chrFlags |= 0x20;
             }
         }
         if (((PadSys *)optionData)->unlocks2 & 4) {
-            pad = (PadSt *)padStates;
+            pad = padStates;
             if ((pad[a->index].held & 0x40) && (pad[a->index].held & 0x20)) {
                 a->chrFlags &= 0xF;
                 a->chrFlags |= 0x40;

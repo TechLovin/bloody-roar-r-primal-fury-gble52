@@ -36,9 +36,8 @@ extern u8 padConfig[];
 
 u8 padQueue[0x284];
 u8 padConfig[0x20];
-u32 padAll[0x10];
+PadInput padAll;
 typedef struct Blk32 { s32 w[8]; } Blk32;
-extern u32 padAll[];
 extern char lbl_801FD888;
 extern char lbl_801FD890;
 extern char lbl_801FD898;
@@ -47,7 +46,6 @@ extern char lbl_801FD868;
 extern char lbl_801FD870;
 extern char lbl_801FD878;
 extern char lbl_801FD880;
-extern u8 sysWork[];
 void dbgMenuDraw(ObjA3 *);
 void dbgMenuPrintCursor(ObjA3 *);
 void dbgMenuPrintBlank(ObjA3 *);
@@ -62,9 +60,9 @@ void padInit(void) {
 }
 
 void padRetraceCallback(s32 unused0) {
-    s32 v = *(s32 *)(sysWork + 0x30);
-    *(s32 *)(sysWork + 0x30) = v + 1;
-    HSD_PadRenewRawStatus(v, sysWork);
+    s32 v = sysWork.unk30;
+    sysWork.unk30 = v + 1;
+    HSD_PadRenewRawStatus(v, (u8 *)&sysWork);
 }
 
 extern u8 padQueue[];
@@ -301,30 +299,12 @@ typedef struct PadLib {
 } PadLib;
 
 /* the game's own state of one controller */
-typedef struct PadInput {
-    u32 flags;
-    f32 stickX;
-    f32 stickY;
-    f32 subStickX;
-    f32 subStickY;
-    f32 analogL;
-    f32 analogR;
-    u32 last;
-    u32 repeat;
-    u32 held;
-    u32 pressed;
-    u32 released;
-    s32 stickLen;
-    s32 unk34;
-    s32 err;
-    s32 resetTimer;
-} PadInput;
 
 PadInput padStates[4];
 
 /* the buttons of all controllers together */
-#define ALL_PADS ((PadInput *)padAll)
-#define SYS_FLAGS (*(u32 *)(sysWork + 0x1370))
+#define ALL_PADS (&padAll)
+#define SYS_FLAGS (sysWork.flags)
 
 extern u8 HSD_PadMasterStatus[];
 extern u8 HSD_PadCopyStatus[];
@@ -368,7 +348,7 @@ static inline void clearPad(PadInput *pad) {
 }
 
 void padUpdate(void) {
-    u8 *sys = sysWork;
+    u8 *sys = (u8 *)&sysWork;
     PadInput *pad;
     PadStatus *status;
     s32 i;
@@ -534,7 +514,7 @@ void dbgMenuDraw(ObjA3 *o) {
 
 void dbgMenuMove(ObjA3 *arg0) {
     u8 *o = (u8 *)arg0;
-    u32 *in = padAll;
+    u32 *in = (u32 *)&padAll;
     u32 *pad;
 
     if ((pad = *(u32 **)(o + 0x18)) != NULL) {
@@ -628,13 +608,13 @@ s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
     if (*arg0 > arg2) {
         *arg0 = arg2;
     }
-    if (padAll[9] & 0xFFF0FFF0) {
+    if (padAll.held & 0xFFF0FFF0) {
         return 0;
     }
     if (arg3 & 0xF0) {
-        var_r26 = padAll[9];
+        var_r26 = padAll.held;
     } else {
-        var_r26 = padAll[8];
+        var_r26 = padAll.repeat;
     }
     if (var_r26 & 0x80002) {
         if (arg3 & 0xF) {
@@ -672,16 +652,16 @@ s32 menuAdjustNumber(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
     if (*arg0 > arg2) {
         *arg0 = arg2;
     }
-    if (padAll[9] & 0xFF90FFF0) {
+    if (((u32 *)&padAll)[9] & 0xFF90FFF0) {
         return 0;
     }
-    if (padAll[9] & 0x40) {
+    if (((u32 *)&padAll)[9] & 0x40) {
         var_r30 = 0xA;
     }
-    if (padAll[9] & 0x20) {
+    if (((u32 *)&padAll)[9] & 0x20) {
         var_r30 = 0x64;
     }
-    if (padAll[8] & 0x80002) {
+    if (((u32 *)&padAll)[8] & 0x80002) {
         if (arg3 & 0xF) {
             sndRequest(0x300, 8, 0x7F00, 0);
         }
@@ -690,7 +670,7 @@ s32 menuAdjustNumber(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
             *arg0 = arg1;
         }
     }
-    if (padAll[8] & 0x40001) {
+    if (((u32 *)&padAll)[8] & 0x40001) {
         if (arg3 & 0xF) {
             sndRequest(0x300, 8, 0x7F00, 0);
         }
@@ -714,13 +694,13 @@ s32 menuAdjustValueDir(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
     if (*arg0 > arg2) {
         *arg0 = arg2;
     }
-    if (padAll[9] & 0xFFF3FFFC) {
+    if (((u32 *)&padAll)[9] & 0xFFF3FFFC) {
         return 0;
     }
     if (arg3 & 0xF0) {
-        var_r4 = padAll[9];
+        var_r4 = ((u32 *)&padAll)[9];
     } else {
-        var_r4 = padAll[8];
+        var_r4 = padAll.repeat;
     }
     if (var_r4 & 0x80002) {
         if (arg3 & 0xF) {
@@ -757,7 +737,7 @@ void dbgPrintOnOff(s32 unused, s32 a) {
 }
 
 void sysClearState(void) {
-    u8 *p = sysWork;
+    u8 *p = sysWork.padStatus;
     memset(p, 0, 0x1374);
     memset(p + 0x1374, 0, 0x40);
     PSMTXIdentity((f32 (*)[4]) p);

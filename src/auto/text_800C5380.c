@@ -41,7 +41,6 @@ extern f32 lbl_80201350;
 extern f32 lbl_80201354;
 extern f64 lbl_80201348;
 extern s32 **fxViewControlPool;
-extern u8 padStates[];
 
 
 static inline void fl_push(s32 **head, s32 *n) {
@@ -79,17 +78,6 @@ static inline f32 fabs_bits(f32 v) {
 }
 
 /* one controller's state (padStates) */
-typedef struct PadState {
-    s32 unk0;
-    f32 stickX, stickY;
-    f32 subX, subY;
-    f32 trigL, trigR;
-    s32 unk1C;
-    u32 repeat;
-    u32 held;
-    u32 pressed;
-    u8 pad2C[0x14];
-} PadState;
 
 /* free camera: angles in degrees, distance, eye and interest */
 typedef struct DebugCam {
@@ -101,7 +89,7 @@ typedef struct DebugCam {
     f32 interest[3];
 } DebugCam;
 
-#define PAD0 (((PadState *)padStates)[0])
+#define PAD0 (padStates[0])
 
 static inline void *gobj_get_user_data(u8 *gobj) {
     return *(void **)(gobj + 0x2C);
@@ -119,8 +107,6 @@ extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
     GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; \
     GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
 typedef struct { u8 pad0[0x98]; f32 f98; f32 f9C; f32 fA0; f32 fA4; f32 fA8; f32 fAC; } S7358B;
-extern u32 padAll[];
-extern u8 sysWork[];
 extern char lbl_801FD918;
 extern char lbl_801FD920;
 
@@ -169,14 +155,6 @@ typedef struct Obj75D4 {
 extern s32 gobjGetRenderPass(s32);
 extern s32 *gobjPLinkHeads;
 extern f32 lbl_80201300;
-typedef struct PadEntry {
-    u8 pad0[0x14];
-    f32 analogL;
-    f32 analogR;
-    u8 pad1C[4];
-    u32 repeat;
-    u8 pad24[0x1C];
-} PadEntry;
 
 typedef struct FileMenu {
     char names[24][24];
@@ -538,7 +516,7 @@ s32 fxViewRun() {
     frameInit(0);
     frameLoopBegin();
     fxViewInit();
-    g = sysWork;
+    g = sysWork.padStatus;
     res = (s32 *)(g + 0x4C);
     *res = 0;
     *(s32 *)(g + 0x50) = 0;
@@ -548,7 +526,7 @@ s32 fxViewRun() {
         neg = -1;
         while ((u32)*cnt != 0) {
             padUpdate();
-            if (pauseUpdate(padAll) < 0) {
+            if (pauseUpdate((u32 *)&padAll) < 0) {
                 taskSendAll(1);
                 *res = neg;
             }
@@ -560,7 +538,7 @@ s32 fxViewRun() {
         frameWait();
         *cnt = 0;
         padUpdate();
-        if (pauseUpdate(padAll) < 0) {
+        if (pauseUpdate((u32 *)&padAll) < 0) {
             taskSendAll(1);
             *res = -1;
         }
@@ -877,11 +855,11 @@ void fxViewCamUpdate(u8 *arg0) {
     if (PAD0.held & 0x200) {
         speed *= lbl_8020132C;
     }
-    if (PAD0.trigL > lbl_80201304) {
-        cam->dist += lbl_80201330 * speed * pow(PAD0.trigL, (f64)lbl_801FEE18);
+    if (PAD0.analogL > lbl_80201304) {
+        cam->dist += lbl_80201330 * speed * pow(PAD0.analogL, (f64)lbl_801FEE18);
     }
-    if (PAD0.trigR > lbl_80201304) {
-        cam->dist -= lbl_80201330 * speed * pow(PAD0.trigR, (f64)lbl_801FEE1C);
+    if (PAD0.analogR > lbl_80201304) {
+        cam->dist -= lbl_80201330 * speed * pow(PAD0.analogR, (f64)lbl_801FEE1C);
     }
     if (cam->dist > lbl_80201338) {
         cam->dist = lbl_80201340;
@@ -1123,11 +1101,11 @@ s32 fxViewFileUpdate(FileMenu *menu) {
     }
     dbgMoveTo(0x140, 0x30);
     dbgPrintfColor(0xFFFF00FF, "action: %s\n\n", lbl_80199854[menu->mode]);
-    if (((PadEntry *)padStates)->analogL > 0.0f) {
-        menu->y += 10.0 * pow(((PadEntry *)padStates)->analogL, lbl_801FEE3C);
+    if (padStates->analogL > 0.0f) {
+        menu->y += 10.0 * pow(padStates->analogL, lbl_801FEE3C);
     }
-    if (((PadEntry *)padStates)->analogR > 0.0f) {
-        menu->y -= 10.0 * pow(((PadEntry *)padStates)->analogR, lbl_801FEE40);
+    if (padStates->analogR > 0.0f) {
+        menu->y -= 10.0 * pow(padStates->analogR, lbl_801FEE40);
     }
     dbgMoveTo(0x1E, (s32)menu->y);
     memset(path, 0, 0x78);
@@ -1143,10 +1121,10 @@ s32 fxViewFileUpdate(FileMenu *menu) {
     color = menu->cursor == 0 ? 0xFF4040FF : -1;
     if (menu->depth != 0) {
         dbgPrintfColor(color, lbl_801FEE48);
-        if (menu->cursor == 0 && (((PadEntry *)padStates)->repeat & 0x100)) {
+        if (menu->cursor == 0 && (padStates->repeat & 0x100)) {
             menu->depth--;
         }
-        if (((PadEntry *)padStates)->repeat & 0x200) {
+        if (padStates->repeat & 0x200) {
             menu->depth--;
             menu->cursor = 0;
         }
@@ -1157,24 +1135,24 @@ s32 fxViewFileUpdate(FileMenu *menu) {
         color = n == menu->cursor ? 0xFF4040FF : -1;
         if (entry.isDir == 1) {
             dbgPrintfColor(color, lbl_801FEE58, entry.name);
-            if (n == menu->cursor && (((PadEntry *)padStates)->repeat & 0x100)) {
+            if (n == menu->cursor && (padStates->repeat & 0x100)) {
                 menu->cursor = 0;
                 menu->depth++;
                 strcpy(menu->names[menu->depth], entry.name);
             }
         } else {
             dbgPrintfColor(color, lbl_801FEE60, entry.name);
-            if (n == menu->cursor && (((PadEntry *)padStates)->repeat & 0x100)) {
+            if (n == menu->cursor && (padStates->repeat & 0x100)) {
                 menu->selected = 1;
                 str_join(menu->path, path, entry.name);
             }
         }
     }
     menu->count = n - 1;
-    if (((PadEntry *)padStates)->repeat & 8) {
+    if (padStates->repeat & 8) {
         menu->cursor--;
     }
-    if (((PadEntry *)padStates)->repeat & 4) {
+    if (padStates->repeat & 4) {
         menu->cursor++;
     }
     if (menu->cursor < 0) {
@@ -1183,10 +1161,10 @@ s32 fxViewFileUpdate(FileMenu *menu) {
     if (menu->cursor > menu->count) {
         menu->cursor = 0;
     }
-    if (((PadEntry *)padStates)->repeat & 1) {
+    if (padStates->repeat & 1) {
         menu->mode--;
     }
-    if (((PadEntry *)padStates)->repeat & 2) {
+    if (padStates->repeat & 2) {
         menu->mode++;
     }
     if (menu->mode < 0) {
@@ -1219,7 +1197,7 @@ void fxViewModelMenu(u8 *arg0) {
     extern char lbl_801FEE78;
     S7358B *b = (S7358B *)lbl_801C62E0;
     char *s = (char *)lbl_80198EC0;
-    u32 *pad = (u32 *)(padStates + 0x20);
+    u32 *pad = &padStates[0].repeat;
     u32 flags = *pad;
     f32 *var;
     f32 *p1;
@@ -1262,7 +1240,7 @@ void fxViewModelMenu(u8 *arg0) {
         if (*pad & 2) {
             *var += lbl_80201350;
         }
-        *var += *(f32 *)(padStates + 4);
+        *var += padStates[0].stickX;
         break;
     }
     dbgMoveTo(0x28, 0x24);
@@ -1355,11 +1333,11 @@ void fxViewModelUpdate(JointViewer *arg0) {
         *fl &= ~0x200;
         return;
     }
-    if (PAD0.trigL > 0.0f) {
-        arg0->y += 20.0 * pow(PAD0.trigL, lbl_801FEE7C);
+    if (PAD0.analogL > 0.0f) {
+        arg0->y += 20.0 * pow(PAD0.analogL, lbl_801FEE7C);
     }
-    if (PAD0.trigR > 0.0f) {
-        arg0->y -= 20.0 * pow(PAD0.trigR, lbl_801FEE80);
+    if (PAD0.analogR > 0.0f) {
+        arg0->y -= 20.0 * pow(PAD0.analogR, lbl_801FEE80);
     }
     if (*fl & 8) {
         arg0->cursor--;
@@ -1592,11 +1570,11 @@ void fxViewEditAObj(void *a, s32 arg1, s32 *arg2) {
     case 3:
     case 4:
     case 5:
-        *p += *(f32 *)(padStates + 4);
-        if (*(u32 *)(padStates + 0x20) & 2) {
+        *p += padStates[0].stickX;
+        if (padStates[0].repeat & 2) {
             *p += lbl_80201350;
         }
-        if (*(u32 *)(padStates + 0x20) & 1) {
+        if (padStates[0].repeat & 1) {
             *p -= lbl_80201350;
         }
         break;
@@ -1737,18 +1715,18 @@ void fxViewEditMaterial(u8 *arg0, s32 *arg1, s32 *arg2) {
         fxViewEditColor(arg0 + 8);
         break;
     case 4:
-        if (*(u32 *)(padStates + 0x20) & 2) {
+        if (padStates[0].repeat & 2) {
             *(f32 *)(arg0 + 0xC) += lbl_80201354;
         }
-        if (*(u32 *)(padStates + 0x20) & 1) {
+        if (padStates[0].repeat & 1) {
             *(f32 *)(arg0 + 0xC) -= lbl_80201354;
         }
         break;
     case 5:
-        if (*(u32 *)(padStates + 0x20) & 2) {
+        if (padStates[0].repeat & 2) {
             *(f32 *)(arg0 + 0x10) += lbl_80201350;
         }
-        if (*(u32 *)(padStates + 0x20) & 1) {
+        if (padStates[0].repeat & 1) {
             *(f32 *)(arg0 + 0x10) -= lbl_80201350;
         }
         break;
@@ -1772,38 +1750,38 @@ void fxViewEditColor(u8 *arg0) {
     extern f32 lbl_802013A0;
     f32 *p;
 
-    p = &((f32 *)padStates)[1];
-    if (((f32 *)padStates)[1] > lbl_8020139C) {
+    p = &padStates[0].stickX;
+    if (padStates[0].stickX > lbl_8020139C) {
         arg0[0]++;
     }
     if (*p < lbl_802013A0) {
         arg0[0]--;
     }
-    p = &((f32 *)padStates)[2];
-    if (((f32 *)padStates)[2] > lbl_8020139C) {
+    p = &padStates[0].stickY;
+    if (padStates[0].stickY > lbl_8020139C) {
         arg0[1]++;
     }
     if (*p < lbl_802013A0) {
         arg0[1]--;
     }
-    p = &((f32 *)padStates)[3];
-    if (((f32 *)padStates)[3] > lbl_8020139C) {
+    p = &padStates[0].subStickX;
+    if (padStates[0].subStickX > lbl_8020139C) {
         arg0[2]++;
     }
     if (*p < lbl_802013A0) {
         arg0[2]--;
     }
-    p = &((f32 *)padStates)[4];
-    if (((f32 *)padStates)[4] > lbl_8020139C) {
+    p = &padStates[0].subStickY;
+    if (padStates[0].subStickY > lbl_8020139C) {
         arg0[3]++;
     }
     if (*p < lbl_802013A0) {
         arg0[3]--;
     }
-    if (((s32 *)padStates)[8] & 2) {
+    if (padStates[0].repeat & 2) {
         *(s32 *)arg0 = -1;
     }
-    if (((s32 *)padStates)[8] & 1) {
+    if (padStates[0].repeat & 1) {
         *(s32 *)arg0 = 0;
     }
 }
@@ -1834,10 +1812,10 @@ void fxViewTxgMenu(char *arg0) {
     dbgPrintf(lbl_801FEE6C);
     dbgPrintf(lbl_801FEE6C);
     dbgPrintf(lbl_80199908);
-    if (*(u32 *)(padStates + 0x20) & 0x100) {
+    if (padStates[0].repeat & 0x100) {
         *(s32 *)(arg0 + 0x250) = 0;
         fxViewTxgCreate(arg0);
-    } else if (*(u32 *)(padStates + 0x20) & 0x200) {
+    } else if (padStates[0].repeat & 0x200) {
         *(s32 *)(arg0 + 0x250) = 0;
     }
 }
@@ -1872,9 +1850,9 @@ void fxViewParticleMenu(char *arg0) {
     dbgMoveTo(0x1E, 0x24);
     dbgPrintf("PARTICLE CONTROL:%s \n", arg0 + 0x258);
     dbgPrintf("   A:SET / B:BACK \n");
-    if (*(u32 *)(padStates + 0x20) & 0x200) {
+    if (padStates[0].repeat & 0x200) {
         *(s32 *)(arg0 + 0x250) = 0;
-    } else if (*(u32 *)(padStates + 0x20) & 0x100) {
+    } else if (padStates[0].repeat & 0x100) {
         *(s32 *)(arg0 + 0x250) = 0;
     }
 }
@@ -1921,7 +1899,7 @@ void fxViewParticleCreate(void) {
 
 void fxViewParticleUpdate(s32 *arg0) {
     s32 *p;
-    u32 *flags = (u32 *)(padStates + 0x20);
+    u32 *flags = &padStates[0].repeat;
     char *s = lbl_80198EC0;
 
     if (*flags & 8) {

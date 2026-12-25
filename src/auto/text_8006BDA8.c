@@ -1,5 +1,6 @@
 /* 0x8005C244-0x8006BEF8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
@@ -57,7 +58,6 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-struct G801A8D78 { char pad[0x60]; int unk60; };
 typedef struct O67554 { u8 pad0[4]; u32 unk4; u32 unk8; u8 padC[0xC]; s32 unk18; u8 pad1C[0x40]; u32 unk5C; u8 pad60[0x2C]; f32 unk8C; u8 pad90[0x60]; f32 unkF0; } O67554;
 typedef struct P67554 { u8 pad0[0x2C]; O67554 *objs[8]; O67554 *unk4C; O67554 *unk50; O67554 *unk54; O67554 *unk58; u8 pad5C[0x44]; s32 unkA0; } P67554;
 extern f32 lbl_80200B44;
@@ -98,24 +98,13 @@ typedef struct SelMenuB {
     s32 sel[2];
 } SelMenuB;
 typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Obj6C;
-typedef struct GStPlayer { u8 pad0[0x4C]; u16 f4C; u8 pad4E[0x170 - 0x4E]; } GStPlayer;
-typedef struct GStObj { u8 pad0[0x10]; s32 f10; } GStObj;
-typedef struct GSt {
-    s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax;
-    GStPlayer players[2]; /* start is a GUESS, stride 0x170 is not */
-    u8 pad338[0x668 - 0x338]; GStObj *chrs[2];
-} GSt;
-extern GSt gameWork;
 /* one entry per player */
-typedef struct PadInput { u8 pad0[0x20]; u32 f20; u32 f24; u32 f28; u8 pad2C[0xC]; s32 f38; u8 pad3C[4]; } PadInput;
-#define PLAYER_INPUT ((PadInput *)padStates)
+#define PLAYER_INPUT padStates
 /* two-player menu: same object as SelMenuB, one item list and cursor per player */
 typedef struct F68E90Pair { u32 a, b; } F68E90Pair;
 extern F68E90Pair lbl_80200B5C;
 extern u8 lbl_80181170[];
-extern u32 padAll[];
 extern u8 lbl_8018508C[];
-extern u8 sysWork[];
 
 typedef struct Unlocks12C { u8 pad0[0x24]; u32 unlockedChrs; } Unlocks12C;
 #define UNLOCKS (((Unlocks12C *)optionData)->unlockedChrs)
@@ -192,7 +181,6 @@ static inline s32 placeSlots(O65 **items, s32 first, Lbl80178CE8 *tbl) {
     return 0;
 }
 
-extern u8 padStates[];
 
 /* one line of a time ranking: rank, name, character, minutes, seconds, hundredths */
 static inline void formatRankTime(RecordText *text, char **line, char **rank, RankEntry *e) {
@@ -258,7 +246,7 @@ s32 fn_8006BEB4(s32 unused0, s32 unused1) {
 
 s32 rankViewStart(void *arg0, s32 arg1) {
     *(s32 *)((u8 *)arg0 + 0x88) = 0;
-    *(s32 *)(sysWork + 0x60) = 0;
+    sysWork.msgArg0 = 0;
     taskSendAll(0x10000);
     return 0;
 }

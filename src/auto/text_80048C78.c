@@ -20,7 +20,6 @@
 
 
 extern char btlHitWork[];
-extern u8 sysWork[];
 
 extern s32 shardTask();
 typedef struct {
@@ -278,7 +277,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
             work->state = 0xF0;
             return 1;
         }
-        if ((arg1 & 0x800) && ((ShardGame *)sysWork)->msg == 0x3E9) {
+        if ((arg1 & 0x800) && sysWork.msg == 0x3E9) {
             work->state = 0xF0;
             return 1;
         }
@@ -303,7 +302,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                 break;
             }
             hitWork = (ShardHitWork *)btlHitWork;
-            game = (ShardGame *)sysWork;
+            game = (ShardGame *)&sysWork;
             for (i = 1; i < work->num; i++) {
                 flags = 0;
                 part = &work->model->parts[i];
@@ -325,8 +324,8 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                         if (!isLandingHit(flags)) {
                             colSumPush((LstHead *)(btlHitWork + 0x18));
                             PSMTXInverse((f32 (*)[4]) (first + 0x44), mtx);
-                            normalizeVec(&dir, (ShardVec *)(sysWork + 0xF60));
-                            PSMTXMultVecSR(mtx, (Vec *) (sysWork + 0xF60), (Vec *) &push);
+                            normalizeVec(&dir, (ShardVec *)((u8 *)&sysWork + 0xF60));
+                            PSMTXMultVecSR(mtx, (Vec *) ((u8 *)&sysWork + 0xF60), (Vec *) &push);
                             PSMTXMultVecSR(mtx, (Vec *) &dir, (Vec *) &dir);
                             vecBounce(&work->vel[n].x, &dir.x, 0.2f);
                             part->pos.x += push.x;
@@ -580,7 +579,7 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
             work->state = 0xF0;
             return 1;
         }
-        if ((arg1 & 0x800) && ((ShardGame *)sysWork)->msg == 0x3E9) {
+        if ((arg1 & 0x800) && sysWork.msg == 0x3E9) {
             shardReset((void *)work, 0);
             modelUpdate((void *)work->model);
             work->state = 0xF0;
@@ -603,8 +602,8 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
                 break;
             }
             if (*(u32 *)work->owner & 0x10) {
-                ((ShardGame *)sysWork)->msgArg0 = 9;
-                ((ShardGame *)sysWork)->msgArgF0 = 1.5f;
+                sysWork.msgArg0 = 9;
+                sysWork.msgArgF0 = 1.5f;
                 taskSendAll(0x400);
             }
             active = 0;
@@ -625,7 +624,7 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
                                     active = 1;
                                 }
                                 colSumPush((LstHead *)(btlHitWork + 0x18));
-                                addVec(&part->pos, (ShardVec *)(sysWork + 0xF60));
+                                addVec(&part->pos, (ShardVec *)((u8 *)&sysWork + 0xF60));
                                 work->vel[n].y = 0.6f * -work->vel[n].y;
                                 work->rotX[n] = -work->rotX[n];
                                 work->rotZ[n] = -work->rotZ[n];
@@ -674,8 +673,8 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
         modelUpdate((void *)work->model);
         break;
     case 0xF0:
-        ((ShardGame *)sysWork)->msgArg0 = 9;
-        ((ShardGame *)sysWork)->msgArgF0 = 1.0f;
+        sysWork.msgArg0 = 9;
+        sysWork.msgArgF0 = 1.0f;
         taskSendAll(0x400);
         work->state = 0xF1;
     case 0xF1:

@@ -39,7 +39,6 @@ typedef struct ObjA38000709C {
     u8 padC[4];
     void *f10;
 } ObjA38000709C;
-extern u8 sysWork[];
 extern u8 frameRandSeed;
 extern u8 renderRandSeed;
 void frameLoopBegin(void) {
@@ -75,10 +74,10 @@ s32 frameWait(void) {
 }
 
 void frameRender(void) {
-    s32 t = *(s32 *)(sysWork + 0x38);
+    s32 t = sysWork.unk38;
     void fn_80007624();
-    *(s32 *)(sysWork + 0x38) = t + 1;
-    fn_80007624(0, t, sysWork);
+    sysWork.unk38 = t + 1;
+    fn_80007624(0, t, (u8 *)&sysWork);
     if (fn_80150484() != 0) {
         hsdRandSeedPtr = (u32 *) &renderRandSeed;
         if (*(u16 *)(HSD_VIData + 8) <= 0x108 || HSD_VIData[0x19] == 0) {
@@ -125,7 +124,7 @@ void framePresent(void) {
 
 void frameDraw(void) {
     void fn_80007624();
-    s32 *p = (s32 *)sysWork;
+    s32 *p = (s32 *)&sysWork;
     p[14]++;
     if (dbgOptions[0] != 0) {
         HSD_PerfSetCPUTime();
@@ -240,7 +239,7 @@ void fn_80007624() {
 }
 
 void frameDrawScene(s32 arg0) {
-    if (*(u32 *)((u8 *)sysWork + 0x1370) & 1) {
+    if (sysWork.flags & 1) {
         discErrorDraw();
     } else {
         gobjRunCameras();

@@ -25,17 +25,12 @@ extern s32 lbl_801FE110;
 
 typedef struct { u8 pad0[0x18]; s32 f18; } T18;
 typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 field18; } Unk8003C55C;
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
-extern u8 sysWork[];
 typedef struct EVt8003B800 { u8 pad[0x40]; void *f40; } EVt8003B800;
 typedef struct EObj8003B800 { EVt8003B800 *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj8003B800;
 typedef struct ESlot8003B800 { u32 flags; u8 pad4[0xA4]; EObj8003B800 *obj; void *link; } ESlot8003B800;
 typedef struct EOwner8003B800 { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot8003B800 *slots; } EOwner8003B800;
 
 struct EOwner8003B800;
-typedef struct PadInput8003B800 { u8 pad0[0x28]; u32 pressed; u8 pad2C[0x14]; } PadInput8003B800;
-extern PadInput8003B800 padStates[];
 typedef struct Game8003B800 { s32 flags; u8 pad4[8]; s32 phase; s32 mode; u8 pad14[0x90]; Player8003B800 players[4]; } Game8003B800;
 typedef struct F3A254Peer8003B800 { char pad[0x108]; F3A254Obj *unk108; } F3A254Peer8003B800;
 typedef struct F3A2548003B800 {
@@ -612,7 +607,7 @@ void playerUpdate(Player8003B800 *p) {
             break;
         case 13:
             gameEnd(0);
-            *(s32 *)(sysWork + 0x44) = 5;
+            sysWork.unk44 = 5;
             break;
         case 0:
         case 1:

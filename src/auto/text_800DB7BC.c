@@ -356,7 +356,6 @@ static inline void vadd3(f32 *r, f32 *a, f32 *b) {
     r[2] = a[2] + b[2];
 }
 
-extern u8 sysWork[];
 extern int abs(int);
 
 
@@ -430,9 +429,8 @@ static void Trail_SplinePoint(Vec_E1D48 *prev, Vec_E1D48 *cur, Vec_E1D48 *pos, V
 }
 
 s32 fxTrailTask(DB918Obj *arg0, u32 arg1) {
-    extern u8 sysWork[];
     extern void fxTrailAddPoint(void *);
-    #define G ((DB918Glob *)sysWork)
+    #define G ((DB918Glob *)&sysWork)
     if (arg1 != 0) {
         u32 f;
         if (arg1 & 1) {
@@ -915,12 +913,11 @@ void *fxTrailMultiCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
 }
 
 s32 fxTrailMultiTask(D67CObj *arg0, u32 arg1) {
-    extern u8 sysWork[];
     D67CElem *e;
     s32 i;
     s16 c;
     s16 m;
-    #define G ((DB918Glob *)sysWork)
+    #define G ((DB918Glob *)&sysWork)
     if (arg1 != 0) {
         if (arg1 & 1) {
             arg0->state = 0xF1;
@@ -1374,7 +1371,7 @@ s32 fxTrailClawTask(u8 *p, u32 flags) {
             o->state = 0xF1;
             return 1;
         }
-        if ((flags & 0x800) && FLD(sysWork, 0x58, s32) == 0x3E9) {
+        if ((flags & 0x800) && FLD((u8 *)&sysWork, 0x58, s32) == 0x3E9) {
             o->state = 0xF1;
             return 1;
         }
@@ -1709,7 +1706,6 @@ E0 *fxTrailGlowCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 s32 fxTrailGlowTask(E007CObj *arg0, u32 arg1) {
-    extern u8 sysWork[];
     extern void fxTrailGlowAddPoint(void *, s32);
     E007CNode *n;
 
@@ -1719,7 +1715,7 @@ s32 fxTrailGlowTask(E007CObj *arg0, u32 arg1) {
             return 1;
         }
         if (arg1 & 0x800) {
-            struct { char pad[0x54]; s32 f54; s32 f58; } *g = (void *)sysWork;
+            struct { char pad[0x54]; s32 f54; s32 f58; } *g = (void *)&sysWork;
             if (g->f58 == 0x3E9) {
                 arg0->state = 0xF1;
                 return 1;
@@ -2045,7 +2041,6 @@ u8 *fxTrailBoltCreate(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5
 }
 
 s32 fxTrailBoltTask(E10D8Obj *arg0, u32 arg1) {
-    extern u8 sysWork[];
     extern void fxTrailBoltAddPoint(void *, void *);
     E10D8Item *it;
     f32 *py;
@@ -2059,7 +2054,7 @@ s32 fxTrailBoltTask(E10D8Obj *arg0, u32 arg1) {
             return 1;
         }
         if (arg1 & 0x800) {
-            struct { char pad[0x54]; s32 f54; s32 f58; } *g = (void *)sysWork;
+            struct { char pad[0x54]; s32 f54; s32 f58; } *g = (void *)&sysWork;
             if (g->f58 == 0x3E9) {
                 arg0->state = 0xF1;
                 return 1;
@@ -2446,7 +2441,7 @@ s32 fxTrailParticleTask(E2434Obj *o, u32 arg1) {
             return 1;
         }
         if (arg1 & 0x800) {
-            E2434Glob *g = (E2434Glob *)sysWork;
+            E2434Glob *g = (E2434Glob *)&sysWork;
             if (g->msg == 0x3E9) {
                 o->state = 0xF1;
                 return 1;
@@ -2649,11 +2644,11 @@ s32 fxFlareTask(u8 *obj, u32 arg1) {
             *(s32 *)(obj + 4) = 0xF1;
             return 1;
         }
-        if ((*(u32 *)obj & 0x80) && (arg1 & 0x800) && *(s32 *)(sysWork + 0x54) == 0) {
-            if (*(s32 *)(sysWork + 0x58) == 0x3F3) {
+        if ((*(u32 *)obj & 0x80) && (arg1 & 0x800) && sysWork.msgTarget == 0) {
+            if (sysWork.msg == 0x3F3) {
                 *(u32 *)obj |= 0x10000;
             }
-            if (*(s32 *)(sysWork + 0x58) == 0x3F2) {
+            if (sysWork.msg == 0x3F2) {
                 *(u32 *)obj &= ~0x10000;
             }
         }

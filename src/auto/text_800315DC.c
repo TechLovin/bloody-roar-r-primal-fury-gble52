@@ -1,5 +1,6 @@
 /* 0x800315DC-0x80036294. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
@@ -77,12 +78,6 @@ typedef struct F7JObj { u8 pad0[0x44]; f32 mtx[12]; } F7JObj;
 typedef struct F7Joint { u8 pad0[0xA8]; F7JObj *jobj; u8 padAC[8]; } F7Joint;
 typedef struct { char pad[0x12C]; u32 attackFlags; } Unk31AF4A;
 typedef struct { char pad0[0x120]; u32 actionFlags; u32 stateFlags; char pad1[0x8]; u32 damageFlags; char pad2[0x138]; s32 attackEnd; s32 attackDelay; } Unk31AF4B;
-typedef struct GStStage { u8 pad0[0x48]; struct F7Set800315DC *sets[2]; } GStStage;
-typedef struct GStRoom { u8 pad0[0x2C]; GStStage *stage; } GStRoom;
-typedef struct GStPlayer { u8 pad0[0x2E]; s16 keptDamage; s16 keptForm; s16 keptBeast; u8 pad34[0x13C]; } GStPlayer;
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; u8 pad58[0x4C]; GStPlayer players[4]; GStRoom *room; u8 pad668[0x24]; s32 debugOn; } GSt;
-extern GSt gameWork;
-extern u8 sysWork[];
 
 static inline F7Ent800315DC *getHitEnt(u8 *obj, s32 i) {
     return &(*(F7Set800315DC **)(obj + 0x148))->ents[i];
@@ -340,7 +335,7 @@ s32 hitAddShape(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3) {
                 } else {
                     e->flags = 8;
                 }
-                e->ptr = sysWork;
+                e->ptr = (u8 *)&sysWork;
                 e->mtx2 = 0;
                 offset = e->offset;
                 offset[0] = arg3[0];
@@ -407,7 +402,7 @@ s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
                 if (idx2 >= 0) {
                     if (arg1 != 0) {
                         e->flags = 0x1004;
-                        e->ptr = sysWork;
+                        e->ptr = (u8 *)&sysWork;
                         e->mtx2 = 0;
                         offset = e->offset;
                         offset[0] = arg3[0];
@@ -427,7 +422,7 @@ s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
                         break;
                     } else {
                         e->flags = 0x20000008;
-                        e->ptr = sysWork;
+                        e->ptr = (u8 *)&sysWork;
                         e->mtx2 = idx2;
                         offset = e->offset;
                         offset[0] = arg3[0];
@@ -551,10 +546,10 @@ s32 hitTest(u8 *arg0, u8 *arg1, f32 *arg2) {
         }
         if (e->flags & 0x1000) {
             if (colTestShape((char *)set, i, 0x1000, 0, (LstHead *)(btlHitWork + 0x18))) {
-                ((HitTimer *)sysWork)->active = 1;
-                ((HitTimer *)sysWork)->time = *(s32 *)(arg0 + 0x81C) / 20;
-                ((HitTimer *)sysWork)->unk68 = 1;
-                if (((HitTimer *)sysWork)->time != 0) {
+                ((HitTimer *)&sysWork)->active = 1;
+                ((HitTimer *)&sysWork)->time = *(s32 *)(arg0 + 0x81C) / 20;
+                ((HitTimer *)&sysWork)->unk68 = 1;
+                if (((HitTimer *)&sysWork)->time != 0) {
                     taskSendAll(0x200);
                 }
             }
@@ -1153,7 +1148,7 @@ static inline f32 Btl_GetRootZ(u8 *p) {
 }
 
 static inline BtlHitInfo *Btl_GetHitInfo(void) {
-    return (BtlHitInfo *)sysWork;
+    return (BtlHitInfo *)&sysWork;
 }
 
 static inline LstHead *Btl_GetHits(void) {
@@ -1210,12 +1205,12 @@ static inline void *Btl_FindWorkHits(u8 *p, s32 part, s32 mask, BtlHitWork *work
 
 /* Sets the hit masks of both of the stage's hit sets. */
 static inline void Btl_SetStageHitMasks(s32 a, s32 b) {
-    GStRoom **room = &gameWork.room;
+    FightWork **fight = &gameWork.fight;
 
-    colSetChangeFlags((F7Set *) ((*room)->stage->sets[0]), a, 0x4000);
-    colSetChangeFlags((F7Set *) ((*room)->stage->sets[0]), b, 0x8000);
-    colSetChangeFlags((F7Set *) ((*room)->stage->sets[1]), a, 0x4000);
-    colSetChangeFlags((F7Set *) ((*room)->stage->sets[1]), b, 0x8000);
+    colSetChangeFlags((*fight)->stage->sets[0], a, 0x4000);
+    colSetChangeFlags((*fight)->stage->sets[0], b, 0x8000);
+    colSetChangeFlags((*fight)->stage->sets[1], a, 0x4000);
+    colSetChangeFlags((*fight)->stage->sets[1], b, 0x8000);
 }
 
 /* The part of a push distance that one of the two fighters takes. */
@@ -1543,7 +1538,7 @@ s32 wallPush(void *arg, f32 *v) {
     }
     if (Btl_FindHits(p, 4, 2) != NULL) {
         colSumPush((LstHead *)(btlHitWork + 0x18));
-        info = (BtlHitInfo *)sysWork;
+        info = (BtlHitInfo *)&sysWork;
         if (!(Btl_Abs(info->hitDir.x) < BTL_VEC_EPSILON) || !(Btl_Abs(info->hitDir.z) < BTL_VEC_EPSILON)) {
             *(u32 *)(p + 0x134) |= 2;
         }
@@ -1565,33 +1560,33 @@ s32 wallPush(void *arg, f32 *v) {
         if (*(u32 *)(p + 0x120) & 0x80008000) {
             if (*(u32 *)(p + 0x120) & 0x4000000) {
                 if ((*(u32 *)p & 0x10) && (*(u32 *)p & 0x4000)) {
-                    *(s32 *)(sysWork + 0x60) = 1;
-                    *(s32 *)(sysWork + 0x64) = 1000;
-                    *(s32 *)(sysWork + 0x68) = 3;
+                    sysWork.msgArg0 = 1;
+                    sysWork.msgArg1 = 1000;
+                    sysWork.msgArg2 = 3;
                     taskSendAll(0x200);
                 } else {
-                    *(s32 *)(sysWork + 0x60) = 1;
-                    *(s32 *)(sysWork + 0x64) = *(s32 *)(p + 0x81C) / 20;
-                    *(s32 *)(sysWork + 0x68) = 2;
-                    if (*(s32 *)(sysWork + 0x64) < 5) {
-                        *(s32 *)(sysWork + 0x64) = 5;
+                    sysWork.msgArg0 = 1;
+                    sysWork.msgArg1 = *(s32 *)(p + 0x81C) / 20;
+                    sysWork.msgArg2 = 2;
+                    if (sysWork.msgArg1 < 5) {
+                        sysWork.msgArg1 = 5;
                     }
                     taskSendAll(0x200);
                 }
             } else if (*(u32 *)(p + 0x120) & 0x800) {
                 len = PSVECMag((Vec *) (p + 0x1FC));
-                *(s32 *)(sysWork + 0x60) = 1;
-                *(s32 *)(sysWork + 0x64) = 0.01f * (*(s32 *)(p + 0x81C) * len);
-                *(s32 *)(sysWork + 0x68) = 1;
-                if (*(s32 *)(sysWork + 0x64) != 0) {
+                sysWork.msgArg0 = 1;
+                sysWork.msgArg1 = 0.01f * (*(s32 *)(p + 0x81C) * len);
+                sysWork.msgArg2 = 1;
+                if (sysWork.msgArg1 != 0) {
                     taskSendAll(0x200);
                 }
             } else {
                 len = PSVECMag((Vec *) (p + 0x1FC));
-                *(s32 *)(sysWork + 0x60) = 1;
-                *(s32 *)(sysWork + 0x64) = 0.01f * (*(s32 *)(p + 0x81C) * len);
-                *(s32 *)(sysWork + 0x68) = 0;
-                if (*(s32 *)(sysWork + 0x64) != 0) {
+                sysWork.msgArg0 = 1;
+                sysWork.msgArg1 = 0.01f * (*(s32 *)(p + 0x81C) * len);
+                sysWork.msgArg2 = 0;
+                if (sysWork.msgArg1 != 0) {
                     taskSendAll(0x200);
                 }
             }
@@ -1608,7 +1603,7 @@ s32 wallPush(void *arg, f32 *v) {
         last = 4;
     }
     for (; part < last; part++) {
-        info = (BtlHitInfo *)sysWork;
+        info = (BtlHitInfo *)&sysWork;
         hitDir = &info->hitDir;
         if (Btl_FindHits(p, part, 2) != NULL) {
             colSumPush((LstHead *)(btlHitWork + 0x18));
@@ -1686,7 +1681,7 @@ s32 wallPushRingOut(void *arg) {
     pushVec->z = 0.0f;
     work = (BtlHitWork *)btlHitWork;
     for (i = 0; i < 1; i++) {
-        info = (BtlHitInfo *)sysWork;
+        info = (BtlHitInfo *)&sysWork;
         hitDir = &info->hitDir;
         if (Btl_FindWorkHits(p, i, 4, work) == NULL) {
             continue;

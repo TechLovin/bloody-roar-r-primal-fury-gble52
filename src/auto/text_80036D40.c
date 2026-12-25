@@ -21,9 +21,6 @@ typedef struct { u8 pad[0x1C]; s32 state; s32 f20; s32 f24; } Fn37358Obj;
 #define B_(o) (optionData[(o) / 2])
 
 typedef struct { u8 pad[0x18]; s32 tbl[18]; } Fn36D40Str;
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
-extern u32 padAll[];
 typedef struct { s32 w[7]; s32 a; s32 b; s32 tail[3]; } S384B0;
 typedef struct { s32 w[7]; s32 a; s32 b; s32 tail[11]; } S38A74;
 typedef struct Obj38B48 {
@@ -33,8 +30,6 @@ typedef struct Obj38B48 {
     s32 f24;
     s16 repeatStart, repeatInterval, adcType, adcTh, adcAngle, stickType, stickShift, stickMax, stickMin, stickScale, h3C, h3E, h40, h42, lrShift, lrMax, lrMin, lrScale, crossDir;
 } Obj38B48;
-extern u8 sysWork[];
-extern u8 padStates[];
 extern char lbl_8017E538[];
 extern char lbl_801FE054;
 extern char lbl_801FE05C;
@@ -165,23 +160,23 @@ s32 dbgRunGameMenu(s32 arg0) {
     s.b = arg0;
     frameInit(0);
     frameLoopBegin();
-    *(s32 *)(sysWork + 0x4C) = 0;
-    *(s32 *)(sysWork + 0x50) = 0;
-    while (*(s32 *)(sysWork + 0x4C) >= 0) {
-        *(s32 *)(sysWork + 0x3C) = frameWait();
-        while (*(u32 *)(sysWork + 0x3C) != 0) {
+    sysWork.result = 0;
+    sysWork.unk50 = 0;
+    while (sysWork.result >= 0) {
+        sysWork.padCount = frameWait();
+        while (sysWork.padCount != 0) {
             padUpdate();
             dbgGameMenu(&s, 0);
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
-            *(u32 *)(sysWork + 0x3C) = *(u32 *)(sysWork + 0x3C) - 1;
+            sysWork.padCount = sysWork.padCount - 1;
         }
         frameDraw();
     }
     frameLoopEnd();
     frameExit();
-    return *(s32 *)(sysWork + 0x4C);
+    return sysWork.result;
 }
 
 s32 dbgGameMenu(Fn37358Obj *arg0, u32 arg1) {
@@ -246,7 +241,7 @@ s32 dbgGameMenu(Fn37358Obj *arg0, u32 arg1) {
         } else {
             dbgMenuRun(p);
         }
-        if (padAll[10] & 0x1000) {
+        if (padAll.pressed & 0x1000) {
             sndRequest(0x300, 6, 0x7F00, 0);
             arg0->state = 0xF0;
             arg0->f24 = 0;
@@ -295,8 +290,8 @@ s32 dbgGameMenu(Fn37358Obj *arg0, u32 arg1) {
         arg0->state = arg0->state + 1;
     case 0xF1:
         arg0->state = -1;
-        M2C_FIELD(sysWork, s32 *, 0x5C) = arg0->f24;
-        M2C_FIELD(sysWork, s32 *, 0x4C) = -1;
+        sysWork.unk5C = arg0->f24;
+        sysWork.result = -1;
         break;
     }
     return 0;
@@ -533,23 +528,23 @@ s32 dbgRunViewerMenu(s32 arg0) {
     s.b = arg0;
     frameInit(0);
     frameLoopBegin();
-    *(s32 *)(sysWork + 0x4C) = 0;
-    *(s32 *)(sysWork + 0x50) = 0;
-    while (*(s32 *)(sysWork + 0x4C) >= 0) {
-        *(s32 *)(sysWork + 0x3C) = frameWait();
-        while (*(u32 *)(sysWork + 0x3C) != 0) {
+    sysWork.result = 0;
+    sysWork.unk50 = 0;
+    while (sysWork.result >= 0) {
+        sysWork.padCount = frameWait();
+        while (sysWork.padCount != 0) {
             padUpdate();
             dbgViewerMenu((u8 *) &s, 0);
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
-            *(u32 *)(sysWork + 0x3C) = *(u32 *)(sysWork + 0x3C) - 1;
+            sysWork.padCount = sysWork.padCount - 1;
         }
         frameDraw();
     }
     frameLoopEnd();
     frameExit();
-    return *(s32 *)(sysWork + 0x4C);
+    return sysWork.result;
 }
 
 s32 dbgViewerMenu(u8 *arg0, u32 arg1) {
@@ -580,7 +575,7 @@ s32 dbgViewerMenu(u8 *arg0, u32 arg1) {
         break;
     case 1:
         dbgMenuRun(p);
-        if (padAll[10] & 0x1000) {
+        if (padAll.pressed & 0x1000) {
             sndRequest(0x300, 6, 0x7F00, 0);
             *(s32 *)(arg0 + 0x1C) = 0xF0;
             *(s32 *)(arg0 + 0x24) = 0;
@@ -597,8 +592,8 @@ s32 dbgViewerMenu(u8 *arg0, u32 arg1) {
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
     case 0xF1:
         *(s32 *)(arg0 + 0x1C) = -1;
-        *(s32 *)(sysWork + 0x5C) = *(s32 *)(arg0 + 0x24);
-        *(s32 *)(sysWork + 0x4C) = -1;
+        sysWork.unk5C = *(s32 *)(arg0 + 0x24);
+        sysWork.result = -1;
         break;
     }
     return 0;
@@ -718,23 +713,23 @@ s32 dbgRunPadMenu(s32 arg0) {
     s.b = arg0;
     frameInit(0);
     frameLoopBegin();
-    *(s32 *)(sysWork + 0x4C) = 0;
-    *(s32 *)(sysWork + 0x50) = 0;
-    while (*(s32 *)(sysWork + 0x4C) >= 0) {
-        *(s32 *)(sysWork + 0x3C) = frameWait();
-        while (*(u32 *)(sysWork + 0x3C) != 0) {
+    sysWork.result = 0;
+    sysWork.unk50 = 0;
+    while (sysWork.result >= 0) {
+        sysWork.padCount = frameWait();
+        while (sysWork.padCount != 0) {
             padUpdate();
             dbgPadMenu(&s, 0);
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
-            *(u32 *)(sysWork + 0x3C) = *(u32 *)(sysWork + 0x3C) - 1;
+            sysWork.padCount = sysWork.padCount - 1;
         }
         frameDraw();
     }
     frameLoopEnd();
     frameExit();
-    return *(s32 *)(sysWork + 0x4C);
+    return sysWork.result;
 }
 
 s32 dbgPadMenu(Obj38B48 *arg0, u32 arg1) {
@@ -771,7 +766,7 @@ s32 dbgPadMenu(Obj38B48 *arg0, u32 arg1) {
         break;
     case 1:
         dbgMenuRun(p);
-        if (padAll[10] & 0x1000) {
+        if (padAll.pressed & 0x1000) {
             sndRequest(0x300, 6, 0x7F00, 0);
             arg0->state = 0xF0;
             arg0->f24 = 0;
@@ -782,8 +777,8 @@ s32 dbgPadMenu(Obj38B48 *arg0, u32 arg1) {
         arg0->state += 1;
     case 0xF1:
         arg0->state = -1;
-        *(s32 *)(sysWork + 0x5C) = arg0->f24;
-        *(s32 *)(sysWork + 0x4C) = -1;
+        sysWork.unk5C = arg0->f24;
+        sysWork.result = -1;
         break;
     }
     return 0;

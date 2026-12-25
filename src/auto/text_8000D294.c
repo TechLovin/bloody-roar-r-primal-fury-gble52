@@ -116,7 +116,6 @@ typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
 extern E88 *packTable;
 extern E88 *packFound;
-extern u8 sysWork[];
 s32 poolCreate(s32 arg0, s32 arg1);
 extern char lbl_8017B8B8[];
 extern char lbl_801FD8B8;
@@ -130,7 +129,7 @@ s32 fileUpdate(void) {
     fileReqTask((u32 *) lbl_801AA414, 0);
     bgmCheckDiscError();
     movieCheckDiscError();
-    g = sysWork;
+    g = sysWork.padStatus;
     flags = (u32 *)(g + 0x1370);
     if (*(u32 *)(g + 0x1370) & 1) {
         discErrorBegin();

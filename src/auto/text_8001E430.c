@@ -1,5 +1,6 @@
 /* 0x8001E430-0x80022F58. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013F24.h"
@@ -41,9 +42,6 @@ typedef struct S1FCFC { u8 pad0[0x120]; u32 actionFlags; u32 stateFlags; u8 pad1
 
 #define Q30_(o) (*(u32 *)(q + (o)))
 
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
-typedef struct E64 { u8 pad[0x24]; s32 held; u8 pad2[0x18]; } E64;
 void chrSetForm(void *arg0, s32 arg1) {
     char *q;
     u8 *src;
@@ -2240,7 +2238,6 @@ void *cpuCreate(s32 *arg0, s32 unused1) {
 }
 
 s32 chrGetPadHeld(void *arg0, s32 arg1) {
-    extern E64 padStates[];
     void *temp_r4 = *(void **)((u8 *)arg0 + 0x3C);
     if (temp_r4 == NULL) {
         return padStates[*(s32 *)((u8 *)arg0 + 0x14)].held;

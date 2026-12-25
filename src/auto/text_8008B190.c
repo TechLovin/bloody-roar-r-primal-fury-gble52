@@ -1,5 +1,6 @@
 /* 0x8008B190-0x8008DFB4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_80010120.h"
@@ -68,9 +69,7 @@ extern f32 versusTestPlate2Z;
 extern f64 lbl_80200E10;
 extern f64 lbl_80200E18;
 extern s32 versusTestGridFrame;
-extern u32 padAll[];
 extern u8 lbl_80188450[];
-extern u8 padStates[];
 
 extern f32 lbl_80200DF4;
 extern f32 lbl_80200E50;
@@ -176,7 +175,7 @@ s32 versusTestTask(s32 *arg0, u32 arg1) {
         *arg0 = 2;
         break;
     case 2:
-        if (padAll[10] & 0x10) {
+        if (padAll.pressed & 0x10) {
             versusTestGridFrame = (versusTestGridFrame >= 10) ? 0 : versusTestGridFrame + 1;
         }
         switch (versusTestGridFrame) {
@@ -336,28 +335,28 @@ void versusTestCamUpdate(void *arg0) {
     u8 *s = lbl_80188450;
     s16 v;
     int x;
-    if (*(u32 *)(padStates + 0x28) & 1) {
+    if (padStates[0].pressed & 1) {
         v = cam->mode;
         x = (0 >= v) ? (0) : (v - 1);
         cam->mode = x;
     }
-    if (*(u32 *)(padStates + 0x28) & 2) {
+    if (padStates[0].pressed & 2) {
         v = cam->mode;
         if (3 <= v) x = 3; else x = v + 1;
         cam->mode = x;
     }
     switch (cam->mode) {
     case 0:
-        versusTestCamOrbit(a, cam, *(f32 *)(padStates + 0xC), *(f32 *)(padStates + 0x10));
+        versusTestCamOrbit(a, cam, padStates[0].subStickX, padStates[0].subStickY);
         break;
     case 1:
-        versusTestCamTrack(a, cam, *(f32 *)(padStates + 0xC), *(f32 *)(padStates + 0x10));
+        versusTestCamTrack(a, cam, padStates[0].subStickX, padStates[0].subStickY);
         break;
     case 2:
-        versusTestCamDolly(a, (s32) cam, *(f32 *)(padStates + 0xC), *(f32 *)(padStates + 0x10));
+        versusTestCamDolly(a, (s32) cam, padStates[0].subStickX, padStates[0].subStickY);
         break;
     case 3:
-        if (0.0f != *(f32 *)(padStates + 0xC) || 0.0f != *(f32 *)(padStates + 0x10)) {
+        if (0.0f != padStates[0].subStickX || 0.0f != padStates[0].subStickY) {
             cam->eye.x = 0.0f;
             cam->eye.y = 11.0f;
             cam->eye.z = 30.0f;
@@ -586,56 +585,56 @@ void *versusTestGridFree(void) {
 
 void versusTestEditChr1(void) {
     char *s = (char *)lbl_80188450;
-    if (padAll[9] & 0x40) {
-        if (padAll[10] & 0x80000) {
+    if (padAll.held & 0x40) {
+        if (padAll.pressed & 0x80000) {
             versusTestChr1RotX += 1.0f;
-        } else if (padAll[10] & 0x40000) {
+        } else if (padAll.pressed & 0x40000) {
             versusTestChr1RotX -= 1.0f;
         }
-        if (padAll[10] & 0x10000) {
+        if (padAll.pressed & 0x10000) {
             versusTestChr1RotY += 1.0f;
-        } else if (padAll[10] & 0x20000) {
+        } else if (padAll.pressed & 0x20000) {
             versusTestChr1RotY -= 1.0f;
         }
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             versusTestChr1RotZ += 1.0f;
-        } else if (padAll[10] & 0x200) {
+        } else if (padAll.pressed & 0x200) {
             versusTestChr1RotZ -= 1.0f;
         }
-        if (padAll[10] & 0x800) {
+        if (padAll.pressed & 0x800) {
             versusTestChr1Angle += 1.0f;
-        } else if (padAll[10] & 0x400) {
+        } else if (padAll.pressed & 0x400) {
             versusTestChr1Angle -= 1.0f;
         }
-    } else if (padAll[9] & 0x20) {
-        if (padAll[10] & 0x80000) {
+    } else if (padAll.held & 0x20) {
+        if (padAll.pressed & 0x80000) {
             versusTestChr1W += 1.0f;
-        } else if (padAll[10] & 0x40000) {
+        } else if (padAll.pressed & 0x40000) {
             versusTestChr1W -= 1.0f;
         }
-        if (padAll[10] & 0x10000) {
+        if (padAll.pressed & 0x10000) {
             versusTestChr1H += 1.0f;
-        } else if (padAll[10] & 0x20000) {
+        } else if (padAll.pressed & 0x20000) {
             versusTestChr1H -= 1.0f;
         }
     } else {
-        if (padAll[10] & 0x80000) {
+        if (padAll.pressed & 0x80000) {
             versusTestChr1X += 1.0f;
-        } else if (padAll[10] & 0x40000) {
+        } else if (padAll.pressed & 0x40000) {
             versusTestChr1X -= 1.0f;
         }
-        if (padAll[10] & 0x10000) {
+        if (padAll.pressed & 0x10000) {
             versusTestChr1Y += 1.0f;
-        } else if (padAll[10] & 0x20000) {
+        } else if (padAll.pressed & 0x20000) {
             versusTestChr1Y -= 1.0f;
         }
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             versusTestChr1Z += 1.0f;
-        } else if (padAll[10] & 0x200) {
+        } else if (padAll.pressed & 0x200) {
             versusTestChr1Z -= 1.0f;
         }
     }
-    if (padAll[10] & 0x1000) {
+    if (padAll.pressed & 0x1000) {
         versusTestChr1X = -4.0f;
         versusTestChr1Y = 10.0f;
         versusTestChr1Z = -1.0f;
@@ -654,56 +653,56 @@ void versusTestEditChr1(void) {
 
 void versusTestEditChr2(void) {
     char *s = (char *)lbl_80188450;
-    if (padAll[9] & 0x40) {
-        if (padAll[10] & 0x80000) {
+    if (padAll.held & 0x40) {
+        if (padAll.pressed & 0x80000) {
             versusTestChr2RotX += 1.0f;
-        } else if (padAll[10] & 0x40000) {
+        } else if (padAll.pressed & 0x40000) {
             versusTestChr2RotX -= 1.0f;
         }
-        if (padAll[10] & 0x10000) {
+        if (padAll.pressed & 0x10000) {
             versusTestChr2RotY += 1.0f;
-        } else if (padAll[10] & 0x20000) {
+        } else if (padAll.pressed & 0x20000) {
             versusTestChr2RotY -= 1.0f;
         }
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             versusTestChr2RotZ += 1.0f;
-        } else if (padAll[10] & 0x200) {
+        } else if (padAll.pressed & 0x200) {
             versusTestChr2RotZ -= 1.0f;
         }
-        if (padAll[10] & 0x800) {
+        if (padAll.pressed & 0x800) {
             versusTestChr2Angle += 1.0f;
-        } else if (padAll[10] & 0x400) {
+        } else if (padAll.pressed & 0x400) {
             versusTestChr2Angle -= 1.0f;
         }
-    } else if (padAll[9] & 0x20) {
-        if (padAll[10] & 0x80000) {
+    } else if (padAll.held & 0x20) {
+        if (padAll.pressed & 0x80000) {
             versusTestChr2W += 1.0f;
-        } else if (padAll[10] & 0x40000) {
+        } else if (padAll.pressed & 0x40000) {
             versusTestChr2W -= 1.0f;
         }
-        if (padAll[10] & 0x10000) {
+        if (padAll.pressed & 0x10000) {
             versusTestChr2H += 1.0f;
-        } else if (padAll[10] & 0x20000) {
+        } else if (padAll.pressed & 0x20000) {
             versusTestChr2H -= 1.0f;
         }
     } else {
-        if (padAll[10] & 0x80000) {
+        if (padAll.pressed & 0x80000) {
             versusTestChr2X += 1.0f;
-        } else if (padAll[10] & 0x40000) {
+        } else if (padAll.pressed & 0x40000) {
             versusTestChr2X -= 1.0f;
         }
-        if (padAll[10] & 0x10000) {
+        if (padAll.pressed & 0x10000) {
             versusTestChr2Y += 1.0f;
-        } else if (padAll[10] & 0x20000) {
+        } else if (padAll.pressed & 0x20000) {
             versusTestChr2Y -= 1.0f;
         }
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             versusTestChr2Z += 1.0f;
-        } else if (padAll[10] & 0x200) {
+        } else if (padAll.pressed & 0x200) {
             versusTestChr2Z -= 1.0f;
         }
     }
-    if (padAll[10] & 0x1000) {
+    if (padAll.pressed & 0x1000) {
         versusTestChr2X = -9.0f;
         versusTestChr2Y = 6.0f;
         versusTestChr2Z = -11.0f;
@@ -721,37 +720,37 @@ void versusTestEditChr2(void) {
 }
 
 void versusTestEditName1(void) {
-    if (!(padAll[9] & 0x40)) {
-        if (padAll[9] & 0x20) {
-            if (padAll[10] & 0x80000) {
+    if (!(padAll.held & 0x40)) {
+        if (padAll.held & 0x20) {
+            if (padAll.pressed & 0x80000) {
                 versusTestName1W += 0.1f;
-            } else if (padAll[10] & 0x40000) {
+            } else if (padAll.pressed & 0x40000) {
                 versusTestName1W -= 0.1f;
             }
-            if (padAll[10] & 0x10000) {
+            if (padAll.pressed & 0x10000) {
                 versusTestName1H += 0.1f;
-            } else if (padAll[10] & 0x20000) {
+            } else if (padAll.pressed & 0x20000) {
                 versusTestName1H -= 0.1f;
             }
         } else {
-            if (padAll[10] & 0x80000) {
+            if (padAll.pressed & 0x80000) {
                 versusTestName1X += 0.1f;
-            } else if (padAll[10] & 0x40000) {
+            } else if (padAll.pressed & 0x40000) {
                 versusTestName1X -= 0.1f;
             }
-            if (padAll[10] & 0x10000) {
+            if (padAll.pressed & 0x10000) {
                 versusTestName1Y += 0.1f;
-            } else if (padAll[10] & 0x20000) {
+            } else if (padAll.pressed & 0x20000) {
                 versusTestName1Y -= 0.1f;
             }
-            if (padAll[10] & 0x100) {
+            if (padAll.pressed & 0x100) {
                 versusTestName1Z += 0.1f;
-            } else if (padAll[10] & 0x200) {
+            } else if (padAll.pressed & 0x200) {
                 versusTestName1Z -= 0.1f;
             }
         }
     }
-    if (padAll[10] & 0x1000) {
+    if (padAll.pressed & 0x1000) {
         versusTestName1X = -5.0f;
         versusTestName1Y = 6.0f;
         versusTestName1Z = 9.0f;
@@ -763,37 +762,37 @@ void versusTestEditName1(void) {
 }
 
 void versusTestEditName2(void) {
-    if (!(padAll[9] & 0x40)) {
-        if (padAll[9] & 0x20) {
-            if (padAll[10] & 0x80000) {
+    if (!(padAll.held & 0x40)) {
+        if (padAll.held & 0x20) {
+            if (padAll.pressed & 0x80000) {
                 versusTestName2W += 0.1f;
-            } else if (padAll[10] & 0x40000) {
+            } else if (padAll.pressed & 0x40000) {
                 versusTestName2W -= 0.1f;
             }
-            if (padAll[10] & 0x10000) {
+            if (padAll.pressed & 0x10000) {
                 versusTestName2H += 0.1f;
-            } else if (padAll[10] & 0x20000) {
+            } else if (padAll.pressed & 0x20000) {
                 versusTestName2H -= 0.1f;
             }
         } else {
-            if (padAll[10] & 0x80000) {
+            if (padAll.pressed & 0x80000) {
                 versusTestName2X += 0.1f;
-            } else if (padAll[10] & 0x40000) {
+            } else if (padAll.pressed & 0x40000) {
                 versusTestName2X -= 0.1f;
             }
-            if (padAll[10] & 0x10000) {
+            if (padAll.pressed & 0x10000) {
                 versusTestName2Y += 0.1f;
-            } else if (padAll[10] & 0x20000) {
+            } else if (padAll.pressed & 0x20000) {
                 versusTestName2Y -= 0.1f;
             }
-            if (padAll[10] & 0x100) {
+            if (padAll.pressed & 0x100) {
                 versusTestName2Z += 0.1f;
-            } else if (padAll[10] & 0x200) {
+            } else if (padAll.pressed & 0x200) {
                 versusTestName2Z -= 0.1f;
             }
         }
     }
-    if (padAll[10] & 0x1000) {
+    if (padAll.pressed & 0x1000) {
         versusTestName2X = -3.0f;
         versusTestName2Y = 6.0f;
         versusTestName2Z = 9.0f;
@@ -805,37 +804,37 @@ void versusTestEditName2(void) {
 }
 
 void versusTestEditPlate1(void) {
-    if (!(padAll[9] & 0x40)) {
-        if (padAll[9] & 0x20) {
-            if (padAll[10] & 0x80000) {
+    if (!(padAll.held & 0x40)) {
+        if (padAll.held & 0x20) {
+            if (padAll.pressed & 0x80000) {
                 versusTestPlate1W += 0.1f;
-            } else if (padAll[10] & 0x40000) {
+            } else if (padAll.pressed & 0x40000) {
                 versusTestPlate1W -= 0.1f;
             }
-            if (padAll[10] & 0x10000) {
+            if (padAll.pressed & 0x10000) {
                 versusTestPlate1H += 0.1f;
-            } else if (padAll[10] & 0x20000) {
+            } else if (padAll.pressed & 0x20000) {
                 versusTestPlate1H -= 0.1f;
             }
         } else {
-            if (padAll[10] & 0x80000) {
+            if (padAll.pressed & 0x80000) {
                 versusTestPlate1X += 0.1f;
-            } else if (padAll[10] & 0x40000) {
+            } else if (padAll.pressed & 0x40000) {
                 versusTestPlate1X -= 0.1f;
             }
-            if (padAll[10] & 0x10000) {
+            if (padAll.pressed & 0x10000) {
                 versusTestPlate1Y += 0.1f;
-            } else if (padAll[10] & 0x20000) {
+            } else if (padAll.pressed & 0x20000) {
                 versusTestPlate1Y -= 0.1f;
             }
-            if (padAll[10] & 0x100) {
+            if (padAll.pressed & 0x100) {
                 versusTestPlate1Z += 0.1f;
-            } else if (padAll[10] & 0x200) {
+            } else if (padAll.pressed & 0x200) {
                 versusTestPlate1Z -= 0.1f;
             }
         }
     }
-    if (padAll[10] & 0x1000) {
+    if (padAll.pressed & 0x1000) {
         versusTestPlate1X = -5.0f;
         versusTestPlate1Y = 6.0f;
         versusTestPlate1Z = 9.0f;
@@ -847,37 +846,37 @@ void versusTestEditPlate1(void) {
 }
 
 void versusTestEditPlate2(void) {
-    if (!(padAll[9] & 0x40)) {
-        if (padAll[9] & 0x20) {
-            if (padAll[10] & 0x80000) {
+    if (!(padAll.held & 0x40)) {
+        if (padAll.held & 0x20) {
+            if (padAll.pressed & 0x80000) {
                 versusTestPlate2W += 0.1f;
-            } else if (padAll[10] & 0x40000) {
+            } else if (padAll.pressed & 0x40000) {
                 versusTestPlate2W -= 0.1f;
             }
-            if (padAll[10] & 0x10000) {
+            if (padAll.pressed & 0x10000) {
                 versusTestPlate2H += 0.1f;
-            } else if (padAll[10] & 0x20000) {
+            } else if (padAll.pressed & 0x20000) {
                 versusTestPlate2H -= 0.1f;
             }
         } else {
-            if (padAll[10] & 0x80000) {
+            if (padAll.pressed & 0x80000) {
                 versusTestPlate2X += 0.1f;
-            } else if (padAll[10] & 0x40000) {
+            } else if (padAll.pressed & 0x40000) {
                 versusTestPlate2X -= 0.1f;
             }
-            if (padAll[10] & 0x10000) {
+            if (padAll.pressed & 0x10000) {
                 versusTestPlate2Y += 0.1f;
-            } else if (padAll[10] & 0x20000) {
+            } else if (padAll.pressed & 0x20000) {
                 versusTestPlate2Y -= 0.1f;
             }
-            if (padAll[10] & 0x100) {
+            if (padAll.pressed & 0x100) {
                 versusTestPlate2Z += 0.1f;
-            } else if (padAll[10] & 0x200) {
+            } else if (padAll.pressed & 0x200) {
                 versusTestPlate2Z -= 0.1f;
             }
         }
     }
-    if (padAll[10] & 0x1000) {
+    if (padAll.pressed & 0x1000) {
         versusTestPlate2X = -3.0f;
         versusTestPlate2Y = 6.0f;
         versusTestPlate2Z = 9.0f;

@@ -11,15 +11,10 @@
 #include "auto/text_8008DFB4.h"
 #include "auto/text_800B083C.h"
 #include "sysdolphin/baselib/random.h"
-extern u8 padStates[];
 
 
 #define GS ((s32 *)&gameWork)
 
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
-extern u32 padAll[];
-extern u8 sysWork[];
 s32 fightCheckRound(s32 *arg0, s32 unused1) {
     s32 r = -1;
     switch (arg0[2]) {
@@ -117,7 +112,7 @@ void fightKoReplay(s32 *arg0, s32 unused1) {
             t = s[5];
             s[5] = t + 1;
             fxSendClear(0, t);
-            *(s32 *)(sysWork + 0x60) = 0x1A;
+            sysWork.msgArg0 = 0x1A;
             taskSendAll(0x1000);
         }
         break;
@@ -134,24 +129,24 @@ void fightKoReplay(s32 *arg0, s32 unused1) {
             arg0[13] = 0x12;
             arg0[14] = -1;
             taskSendAll(0x100);
-            *(s32 *)(sysWork + 0x60) = 0;
-            *(s32 *)(sysWork + 0x64) = 3;
+            sysWork.msgArg0 = 0;
+            sysWork.msgArg1 = 3;
             taskSendAll(0x400);
-            *(s32 *)(sysWork + 0x60) = 10;
-            *(s32 *)(sysWork + 0x64) = 0x800;
+            sysWork.msgArg0 = 10;
+            sysWork.msgArg1 = 0x800;
             taskSendAll(0x400);
-            *(s32 *)(sysWork + 0x60) = 4;
-            *(s32 *)(sysWork + 0x64) = 0x600;
+            sysWork.msgArg0 = 4;
+            sysWork.msgArg1 = 0x600;
             taskSendAll(0x400);
             if (arg0[0] & 0x200) {
-                *(s32 *)(sysWork + 0x64) = 0x8490;
+                sysWork.msgArg1 = 0x8490;
             } else {
-                *(s32 *)(sysWork + 0x64) = 0x8290;
+                sysWork.msgArg1 = 0x8290;
             }
-            *(s32 *)(sysWork + 0x60) = 3;
+            sysWork.msgArg0 = 3;
             taskSendAll(0x400);
-            *(s32 *)(sysWork + 0x60) = 8;
-            *(f32 *)(sysWork + 0x460) = 1.0f;
+            sysWork.msgArg0 = 8;
+            sysWork.msgArgF0 = 1.0f;
             taskSendAll(0x400);
             arg0[13] = 0x13;
             arg0[14] = -1;
@@ -191,21 +186,21 @@ void fightKoReplay(s32 *arg0, s32 unused1) {
             }
         }
         if (s[6] == 0) {
-            *(s32 *)(sysWork + 0x60) = 10;
-            *(s32 *)(sysWork + 0x64) = 0x800;
+            sysWork.msgArg0 = 10;
+            sysWork.msgArg1 = 0x800;
             taskSendAll(0x400);
-            *(s32 *)(sysWork + 0x60) = 4;
-            *(s32 *)(sysWork + 0x64) = 0x600;
+            sysWork.msgArg0 = 4;
+            sysWork.msgArg1 = 0x600;
             taskSendAll(0x400);
             if (arg0[0] & 0x200) {
-                *(s32 *)(sysWork + 0x64) = 0x8290;
+                sysWork.msgArg1 = 0x8290;
             } else {
-                *(s32 *)(sysWork + 0x64) = 0x8490;
+                sysWork.msgArg1 = 0x8490;
             }
-            *(s32 *)(sysWork + 0x60) = 3;
+            sysWork.msgArg0 = 3;
             taskSendAll(0x400);
-            *(s32 *)(sysWork + 0x60) = 8;
-            *(f32 *)(sysWork + 0x460) = 0.85f;
+            sysWork.msgArg0 = 8;
+            sysWork.msgArgF0 = 0.85f;
             taskSendAll(0x400);
             arg0[13] = 0x13;
             arg0[14] = -1;
@@ -267,18 +262,18 @@ void fightKoReplay(s32 *arg0, s32 unused1) {
             s[6] = t + 1;
             if (replayState(-1, t) == 4 || s[6] > 0x2D) {
 end:
-                *(s32 *)(sysWork + 0x60) = 0x1A;
+                sysWork.msgArg0 = 0x1A;
                 taskSendAll(0x1000);
                 fadeSetFlags(1);
                 replayEnd(0);
                 replayPause(0);
                 s[5] = 0;
                 pauseHold(0);
-                *(s32 *)(sysWork + 0x60) = 4;
-                *(s32 *)(sysWork + 0x64) = 0x610;
+                sysWork.msgArg0 = 4;
+                sysWork.msgArg1 = 0x610;
                 taskSendAll(0x400);
-                *(s32 *)(sysWork + 0x60) = 8;
-                *(f32 *)(sysWork + 0x460) = 1.0f;
+                sysWork.msgArg0 = 8;
+                sysWork.msgArgF0 = 1.0f;
                 taskSendAll(0x400);
             }
         }
@@ -307,25 +302,25 @@ s32 fightCheckRoundEnd(s32 *p, s32 arg1) {
         }
     }
     if (dbgOptions[0] != 0) {
-        if ((padAll[9] & 0x10) && (padAll[10] & 0x400000)) {
+        if ((padAll.held & 0x10) && (padAll.pressed & 0x400000)) {
             fadeFromTo(2, 0.0f, 0.0f, 0.0f);
             fadeFromTo(3, 1.05f, 1.05f, 0.0f);
             fadeFromTo(0, 128.0f, 128.0f, 0.0f);
             fadeFromTo(1, 255.0f, 255.0f, 0.0f);
             fadeStart(0, 0x38);
         }
-        if ((padAll[9] & 0x10) && (padAll[10] & 0x800000)) {
+        if ((padAll.held & 0x10) && (padAll.pressed & 0x800000)) {
             fadeFromTo(2, 0.0f, 5.0f, 10.0f);
             fadeFromTo(3, 1.02f, 1.02f, 0.0f);
             fadeFromTo(0, 160.0f, 160.0f, 0.0f);
             fadeFromTo(1, 255.0f, 255.0f, 0.0f);
             fadeStart(0, 0x38);
         }
-        if ((padAll[9] & 0x10) && (padAll[10] & 0x100000)) {
+        if ((padAll.held & 0x10) && (padAll.pressed & 0x100000)) {
             fadeFromTo(1, 0.0f, 0.0f, 0.0f);
             fadeStart(0, 0x200);
         }
-        if ((padAll[9] & 0x10) && (padAll[10] & 0x200000)) {
+        if ((padAll.held & 0x10) && (padAll.pressed & 0x200000)) {
             fadeSetFlags(1);
         }
     }
@@ -342,11 +337,11 @@ s32 fightCheckRoundEnd(s32 *p, s32 arg1) {
         return -1;
     }
     if (dbgOptions[0] > 2) {
-        if (*(s32 *)(padStates + 0x68) & 0x20) {
+        if (padStates[1].pressed & 0x20) {
             replayStart(2, 0);
             replayState(5);
         }
-        if (*(s32 *)(padStates + 0x68) & 0x40) {
+        if (padStates[1].pressed & 0x40) {
             replayStart(-1, 0);
             replayState(5);
         }

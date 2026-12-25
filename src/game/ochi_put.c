@@ -46,9 +46,7 @@ extern s32 viewModelGrid[3];
 extern s32 viewPObjCount;
 extern s32 viewPObjWanted;
 extern s32 viewPad;
-extern u32 padAll[];
 extern u8 lbl_801FEB24;
-extern u8 padStates[];
 extern void *viewPObjFound;
 
 
@@ -129,16 +127,6 @@ static inline void GXColor4u8_(u8 r, u8 g, u8 b, u8 a) {
     GXWGFifoF.u8 = a;
 }
 
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
-typedef struct SysWork {
-    u8 pad0[0x3C];
-    u32 padCount;
-    u8 pad40[0xC];
-    s32 result;
-    s32 unk50;
-    s32 msgTarget;
-} SysWork;
 extern char lbl_801FEAF8;
 extern char lbl_801FEB00;
 
@@ -536,13 +524,13 @@ static inline s32 debugCam_getHeading(s32 cobj) {
 void viewCamUpdate(s32 arg0) {
     DebugCam *cam;
     s32 cobj;
-#define STICK_X (*(f32 *)(padStates + 0xC))
-#define STICK_Y (*(f32 *)(padStates + 0x10))
+#define STICK_X (padStates[0].subStickX)
+#define STICK_Y (padStates[0].subStickY)
     cam = *(DebugCam **)(arg0 + 0x2C);
     cobj = *(s32 *)(arg0 + 0x28);
     if (viewPad != -1 && viewPad >= -1 && viewPad < 4) {
-        if (*(u32 *)(padStates + 0x28) & 1) cam->mode--;
-        if (*(u32 *)(padStates + 0x28) & 2) cam->mode++;
+        if (padStates[0].pressed & 1) cam->mode--;
+        if (padStates[0].pressed & 2) cam->mode++;
         if (cam->mode < 0) cam->mode = 6;
         if (cam->mode > 6) cam->mode = 0;
     }
@@ -551,7 +539,7 @@ void viewCamUpdate(s32 arg0) {
         break;
     case 1:
         viewCamOrbit((s32)cam, STICK_X, STICK_Y);
-        debugCam_dolly(cam, *(f32 *)(padStates + 0x18) - *(f32 *)(padStates + 0x14));
+        debugCam_dolly(cam, padStates[0].analogR - padStates[0].analogL);
         break;
     case 2:
         debugCam_track(cam, STICK_X, STICK_Y);
@@ -1068,17 +1056,17 @@ static inline void getSlotValue(ModelSlot *slot, s32 mode, f32 *value) {
 
 static inline void adjustModelSlot(Obj94B6C *menu, Model *model, f32 *value, f32 *step, s32 axis) {
     if (menu->bone >= 0) {
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             model->slots[menu->bone].flags ^= 5;
         }
-        if (padAll[10] & 0x200) {
+        if (padAll.pressed & 0x200) {
             model->slots[menu->bone].flags ^= 2;
         }
-        if (padAll[8] & 0x80000) {
+        if (padAll.repeat & 0x80000) {
             value[axis] += step[menu->axis];
             viewPartSet((f32 *)&model->slots[menu->bone], menu->axis, value);
         }
-        if (padAll[8] & 0x40000) {
+        if (padAll.repeat & 0x40000) {
             value[axis] -= step[menu->axis];
             viewPartSet((f32 *)&model->slots[menu->bone], menu->axis, value);
         }
@@ -1132,7 +1120,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         dbgPrintf("<MODEL MENU>\n");
         break;
     case 1:
-        if (!(padAll[9] & 0xF)) {
+        if (!(padAll.held & 0xF)) {
             if (menuAdjustValue(&menu->modelNo, 0, modelGetCount() - 1, 1) != 0) {
                 Model *next = (Model *)modelGetNth(menu->modelNo);
                 if (next->count <= 0) {
@@ -1157,17 +1145,17 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
             case 1:
             case 2:
             case 3:
-                if (padAll[8] & 0x800) {
+                if (padAll.repeat & 0x800) {
                     char name[0x100];
                     assetMakePath(name, 1, dbgOptions[0x1D], dbgOptions[0x21], 0, (char *) &lbl_801FEB24);
                     viewModelLoad(name, -1, 0);
                 }
-                if (padAll[8] & 0x400) {
+                if (padAll.repeat & 0x400) {
                     char name[0x100];
                     assetMakePath(name, 1, dbgOptions[0x1E], dbgOptions[0x22], 0, (char *) &lbl_801FEB24);
                     viewModelLoad(name, -1, 0);
                 }
-                if (padAll[8] & 0x200) {
+                if (padAll.repeat & 0x200) {
                     modelFreeTree(modelGetNth(0));
                 }
                 break;
@@ -1178,7 +1166,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         dbgPrintf("MODEL    %d/%d\n", menu->modelNo, modelGetCount());
         break;
     case 2:
-        if (!(padAll[9] & 0xF)) {
+        if (!(padAll.held & 0xF)) {
             if (menu->bone >= 0 && menuAdjustValue(&menu->bone, 0, (s32)(s16)(model->count - 1), 1) != 0) {
                 if (menu->bone >= 0) {
                     jobj = model->slots[menu->bone].obj;
@@ -1187,10 +1175,10 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
                     setCameraTargetJObj(jobj);
                 }
             }
-            if (padAll[10] & 0x100) {
+            if (padAll.pressed & 0x100) {
                 menu->fC4 ^= 1;
             }
-            if (padAll[10] & 0x800) {
+            if (padAll.pressed & 0x800) {
                 if (jobj != NULL) {
                     if (jobj->flags & 0x10) {
                         HSD_JObjClearFlagsAll((N14C1B8 *) jobj, 0x10);
@@ -1199,7 +1187,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
                     }
                 }
             }
-            if (padAll[10] & 0x400) {
+            if (padAll.pressed & 0x400) {
                 if (jobj != NULL) {
                     slot = &model->slots[menu->bone];
                     if (slot->dobj != NULL) {
@@ -1223,9 +1211,9 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         break;
     }
     case 3:
-        if (!(padAll[9] & 0xF)) {
+        if (!(padAll.held & 0xF)) {
             menuAdjustValue(&menu->axis, 0, 2, 1);
-            if (padAll[10] & 0x100) {
+            if (padAll.pressed & 0x100) {
                 model->slots[menu->bone].flags ^= 5;
             }
         }
@@ -1421,10 +1409,10 @@ void viewMenuUpdate(u8 *arg0) {
         case 0:
         case 1:
         case 2:
-            if (*(u32 *)(padStates + 0x28) & 8) {
+            if (padStates[0].pressed & 8) {
                 *(s16 *)(obj + 0xBC) = *(s16 *)(obj + 0xBC) - 1;
             }
-            if (*(u32 *)(padStates + 0x28) & 4) {
+            if (padStates[0].pressed & 4) {
                 *(s16 *)(obj + 0xBC) = *(s16 *)(obj + 0xBC) + 1;
             }
             if (*(s16 *)(obj + 0xBC) < 0) {
@@ -1465,7 +1453,7 @@ void viewMenuUpdate(u8 *arg0) {
                 sp24[2] = 0.0f;
                 sp24[1] = 0.0f;
                 sp24[0] = 0.0f;
-                in = padAll + 9;
+                in = &padAll.held;
                 if (*in & 0x10000) {
                     sp24[2] = -0.5f;
                     modelMove(p, sp24);
@@ -1617,7 +1605,7 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
     }
     key = arg1;
     if (!(arg1 & 0x100)) {
-        in = padAll + 10;
+        in = &padAll.pressed;
         if (in[0] & 0x100) {
             q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             f = *(u32 **)(q + 0x34);
@@ -1642,7 +1630,7 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         dbgPrintf("<MOTION MENU> (model%d)\n", *(s16 *)(arg0 + 0xbe));
         break;
     case 1:
-        if (!(padAll[9] & 0xF)) {
+        if (!(padAll.held & 0xF)) {
             menuAdjustValue((s16 *)(arg0 + 0xc6), 0, 0x999, 1);
         }
         break;
@@ -1650,7 +1638,7 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         dbgPrintf("MOT NO    %03x\n", *(s16 *)(arg0 + 0xc6));
         break;
     case 2:
-        if (!(padAll[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xc8), 0, 1, 1) != 0) {
+        if (!(padAll.held & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xc8), 0, 1, 1) != 0) {
             u8 *q2 = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             if (*(u32 **)(q2 + 0x34) != 0) {
                 u32 *f2 = *(u32 **)(q2 + 0x34);
@@ -1668,7 +1656,7 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         dbgPrintf("MOT LOOP  %3d\n", *(s16 *)(arg0 + 0xc8));
         break;
     case 3:
-        if (!(padAll[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xca), 0, 1, 1) != 0) {
+        if (!(padAll.held & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xca), 0, 1, 1) != 0) {
             q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             f = *(u32 **)(q + 0x34);
             if (f != 0) {
@@ -1687,7 +1675,7 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         dbgPrintf("MOT REV   %3d\n", *(s16 *)(arg0 + 0xca));
         break;
     case 4:
-        if (!(padAll[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xcc), 0, 1, 1) != 0) {
+        if (!(padAll.held & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xcc), 0, 1, 1) != 0) {
             q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             f = *(u32 **)(q + 0x34);
             if (f != 0) {
@@ -1706,7 +1694,7 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         dbgPrintf("MOT MOVE  %3d\n", *(s16 *)(arg0 + 0xcc));
         break;
     case 5:
-        if (!(padAll[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xce), 0, 1, 1) != 0) {
+        if (!(padAll.held & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xce), 0, 1, 1) != 0) {
             u8 *q2 = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             if (*(u32 **)(q2 + 0x34) != 0) {
                 u32 *f2 = *(u32 **)(q2 + 0x34);
@@ -1724,7 +1712,7 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         dbgPrintf("MOT DEBUG %3d\n", *(s16 *)(arg0 + 0xce));
         break;
     case 6:
-        if (!(padAll[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xd0), -0x3e7, 0x3e7, 1) != 0) {
+        if (!(padAll.held & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xd0), -0x3e7, 0x3e7, 1) != 0) {
             q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             if (*(u8 **)(q + 0x34) != 0) {
                 *(f32 *)(*(u8 **)(q + 0x34) + 0x10) = ((1.0f / 60.0f) * (f32)*(s16 *)(arg0 + 0xd0)) / 100.0f;
@@ -1793,7 +1781,7 @@ s32 viewMenuTexture(char *arg0, u16 arg1) {
         dbgPrintf("<TEXTURE MENU> (model%d)\n", *(s16 *)(arg0 + 0xBE));
         break;
     case 1:
-        if (!(padAll[9] & 0xF)) {
+        if (!(padAll.held & 0xF)) {
             menuAdjustValue((s16 *)(arg0 + 0xD2), 0, n - 1, 1);
             *(s32 *)(arg0 + 0xB4) = findJObj_800953E4(p, *(s16 *)(arg0 + 0xD2));
         }
@@ -1877,7 +1865,7 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
         dbgPrintf("<TXG MENU>\n");
         break;
     case 1:
-        if (!(padAll[9] & 0xF)) {
+        if (!(padAll.held & 0xF)) {
             menuAdjustValue((s16 *)(p + 0xEA), 0, n - 1, 1);
             *(s32 *)(p + 0xB8) = assetGetNth(8, 0, *(s16 *)(p + 0xEA))[0xE];
             *(s16 *)(p + 0xEC) = 0;
@@ -1889,7 +1877,7 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
         dbgPrintf("TXG   NO    %d/%d\n", *(s16 *)(p + 0xEA), n);
         break;
     case 2:
-        if (!(padAll[9] & 0xF)) {
+        if (!(padAll.held & 0xF)) {
             if (menuAdjustValue((s16 *)(p + 0xEC), 0, **(s32 **)(p + 0xB8) - 1, 1) != 0) {
                 *(s16 *)(p + 0xEE) = 0;
             }
@@ -1899,7 +1887,7 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
         dbgPrintf("GROUP NO    %d/%d\n", *(s16 *)(p + 0xEC), **(s32 **)(p + 0xB8));
         break;
     case 3:
-        if (!(padAll[9] & 0xF)) {
+        if (!(padAll.held & 0xF)) {
             menuAdjustValue((s16 *)(p + 0xEE), 0, *(*(s32 ***)(p + 0xB8))[*(s16 *)(p + 0xEC) + 1] - 1, 1);
         }
         break;
@@ -1907,7 +1895,7 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
         dbgPrintf("TEX   NO    %d/%d\n", *(s16 *)(p + 0xEE), *(*(s32 ***)(p + 0xB8))[*(s16 *)(p + 0xEC) + 1]);
         break;
     case 4:
-        if (!(padAll[9] & 0xF)) {
+        if (!(padAll.held & 0xF)) {
             menuAdjustValue((s16 *)(p + 0xF0), 0, 0x3E7, 1);
         }
         break;
@@ -1923,7 +1911,6 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
     return 0;
 }
 
-extern SysWork sysWork;
 s32 viewRun(s32 arg0) {
     extern void viewCamCreate(void);
     char path[0x100];
@@ -1959,7 +1946,7 @@ s32 viewRun(s32 arg0) {
         sysWork.padCount = HSD_PadGetRawQueueCount();
         while (sysWork.padCount != 0) {
             padUpdate();
-            if (pauseUpdate(padAll) < 0) {
+            if (pauseUpdate((u32 *)&padAll) < 0) {
                 taskSendAll(1);
                 sysWork.result = -1;
             }
@@ -1972,7 +1959,7 @@ s32 viewRun(s32 arg0) {
         fileUpdate(0);
         sysWork.padCount = 0;
         padUpdate();
-        if (pauseUpdate(padAll) < 0) {
+        if (pauseUpdate((u32 *)&padAll) < 0) {
             taskSendAll(1);
             sysWork.result = -1;
         }
@@ -2027,7 +2014,7 @@ s32 fightTestRun(u32 arg0) {
             sysWork.padCount = HSD_PadGetRawQueueCount();
             while (sysWork.padCount != 0) {
                 padUpdate();
-                if (pauseUpdate(padAll) < 0) {
+                if (pauseUpdate((u32 *)&padAll) < 0) {
                     taskSendAll(1);
                     sysWork.result = -1;
                 }
@@ -2041,7 +2028,7 @@ s32 fightTestRun(u32 arg0) {
             frameRender();
             sysWork.padCount = 0;
             padUpdate();
-            if (pauseUpdate(padAll) < 0) {
+            if (pauseUpdate((u32 *)&padAll) < 0) {
                 taskSendAll(1);
                 sysWork.result = -1;
             }
@@ -2058,7 +2045,7 @@ s32 fightTestRun(u32 arg0) {
             sysWork.padCount = HSD_PadGetRawQueueCount();
             while (sysWork.padCount != 0) {
                 padUpdate();
-                if (pauseUpdate(padAll) < 0) {
+                if (pauseUpdate((u32 *)&padAll) < 0) {
                     taskSendAll(1);
                     sysWork.result = -1;
                 }
@@ -2071,7 +2058,7 @@ s32 fightTestRun(u32 arg0) {
             fileUpdate(0);
             sysWork.padCount = 0;
             padUpdate();
-            if (pauseUpdate(padAll) < 0) {
+            if (pauseUpdate((u32 *)&padAll) < 0) {
                 taskSendAll(1);
                 sysWork.result = -1;
             }

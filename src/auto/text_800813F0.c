@@ -1,5 +1,6 @@
 /* 0x800813F0-0x800876F8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
@@ -27,16 +28,12 @@ typedef struct SeqTask { u8 p0[8]; s32 f8; u8 pC[0x40]; s32 f4C; s32 f50; s32 f5
 /* One branch of a random or level choice: weight in bits 8-15, target offset. */
 typedef struct SeqBranch { u32 weight; u32 ofs; } SeqBranch;
 typedef struct SeqBuf { u32 f0; void *f4; s32 f8; } SeqBuf;
-typedef struct GSt664 { u8 pad0[0x1C]; s32 difficulty; } GSt664;
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; u8 pad58[0x60C]; GSt664 *fight; } GSt;
-extern GSt gameWork;
 /* Debug menu state, set up by testMenuInit and drawn by its callback. */
 typedef struct DbgMenu {
     u8 p0[8]; s16 x; s16 y; s32 fC; u32 page; u32 flags; s32 value; s32 col; s32 row; u8 p24[0x60];
     f32 *range; u8 p88[0xC]; u8 *bytes; s16 *shorts; void *params; f32 *floats; void (*draw)(int);
 } DbgMenu;
 typedef struct S836 { u32 cpuFlags; u32 autoFlags; s16 state; u8 guardCount; u8 padB[9]; u32 keys; s16 keyTime; s16 frames; s16 waitTime; s16 waitHalf; s16 enemyAct; s16 rangeKind; u16 tableFlags; u8 pad26[0xA]; f32 *range; s16 *waitTable; u8 *reactTable; u8 *guardTable; u8 *hguardTable; u8 *ukemiTable; u8 *escapeTable; u8 *fescapeTable; u8 *leverTable; u8 *throwTable; u8 *ukemiAtkTable; SeqBuf keyRec; } S836;
-extern u32 padAll[];
 extern u32 cpuDebugFlags;
 s32 cpuDebugMenuRun();
 
@@ -1795,13 +1792,13 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
         cpuDebugMenuRun(arg0, arg1);
         cpuDebugFlags &= ~0x1010;
     } else {
-        if (o->index == 0 && (padAll[9] & 0x800) && (padAll[10] & 0x200)) {
+        if (o->index == 0 && (padAll.held & 0x800) && (padAll.pressed & 0x200)) {
             if (cpuDebugFlags & 2) {
                 cpuDebugFlags ^= 1;
             }
             cpuDebugFlags ^= 2;
         }
-        if (o->index != 0 && (padAll[9] & 0x800) && (padAll[10] & 0x400)) {
+        if (o->index != 0 && (padAll.held & 0x800) && (padAll.pressed & 0x400)) {
             if (cpuDebugFlags & 0x200) {
                 cpuDebugFlags ^= 0x100;
             }
@@ -2038,17 +2035,15 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
         dbgSetPos(0, 0, 1);
     }
     if (pauseState[0] != 0) {
-        if (o->index != 0 && !(cpuDebugFlags & 0x10) && (padAll[9] & 0x100) && (padAll[10] & 0x400)) {
+        if (o->index != 0 && !(cpuDebugFlags & 0x10) && (padAll.held & 0x100) && (padAll.pressed & 0x400)) {
             cpuDebugFlags ^= 0x1000;
         }
-        if (o->index == 0 && !(cpuDebugFlags & 0x1000) && (padAll[9] & 0x100) && (padAll[10] & 0x200)) {
+        if (o->index == 0 && !(cpuDebugFlags & 0x1000) && (padAll.held & 0x100) && (padAll.pressed & 0x200)) {
             cpuDebugFlags ^= 0x10;
         }
     }
 }
 
-typedef struct DbgWork { u8 p0[0x34]; u32 frame; } DbgWork;
-extern DbgWork sysWork;
 /* on for half of the time, to blink the entry under the cursor */
 #define DBG_BLINK (sysWork.frame & 8)
 
@@ -2494,11 +2489,11 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
                 m->bytes[m->col] = m->value;
                 padClearFlagOnPress(&m->flags, 0x200, 2);
             } else {
-                if (padAll[8] & 8) {
+                if (padAll.repeat & 8) {
                     if (m->col >= 8) {
                         m->col -= 8;
                     }
-                } else if (padAll[8] & 4) {
+                } else if (padAll.repeat & 4) {
                     if (m->col <= 7) {
                         m->col += 8;
                     }

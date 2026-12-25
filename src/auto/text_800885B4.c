@@ -1,5 +1,6 @@
 /* 0x800885B4-0x8008B190. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
@@ -16,20 +17,6 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-typedef struct Slot800897FC {
-    u8 pad0[0x34];
-    s32 msg;
-    s32 msgArg;
-    u8 pad3C[0xC];
-    f32 unk48[4];
-} Slot800897FC;
-typedef struct Glob800897FC {
-    u8 pad0[0x664];
-    Slot800897FC *slot;
-} Glob800897FC;
-extern Glob800897FC gameWork;
-extern u32 padAll[];
-extern u8 sysWork[];
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
@@ -63,9 +50,9 @@ s32 sndTestTask(s32 *arg0, u32 arg1) {
         }
         break;
     case 2:
-        if (*(u32 *)((u8 *)&padAll + 0x28) & 0x100) {
+        if (padAll.pressed & 0x100) {
             sndRequest(0x300, 0x225, 0x7F00, 0);
-        } else if (*(u32 *)((u8 *)&padAll + 0x28) & 0x200) {
+        } else if (padAll.pressed & 0x200) {
             arg0[0] = 0xF0;
         }
         break;
@@ -121,10 +108,10 @@ s32 messageTestUnlockTask(s32 *arg0, u32 arg1) {
         arg0[0] = 1;
         break;
     case 1:
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             arg0[2] = arg0[2] >= 0x28 ? 0 : arg0[2] + 1;
         }
-        if (padAll[10] & 0x200) {
+        if (padAll.pressed & 0x200) {
             arg0[2] = arg0[2] <= 0 ? 0x28 : arg0[2] - 1;
         }
         switch ((u32)arg0[2]) {
@@ -220,18 +207,18 @@ s32 messageTestCardTask(s32 *arg0, u32 arg1) {
         *arg0 = 1;
         break;
     case 1:
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             arg0[2] = (arg0[2] >= 0x7D) ? 0 : arg0[2] + 1;
         }
-        if (padAll[10] & 0x200) {
+        if (padAll.pressed & 0x200) {
             arg0[2] = (arg0[2] <= 0) ? 0x7D : arg0[2] - 1;
         }
         if ((arg0[2] & 1) == 0) {
-            saved = *(s32 *)(sysWork + 0x1368);
-            *(s32 *)(sysWork + 0x1368) = 0;
+            saved = sysWork.unk1368;
+            sysWork.unk1368 = 0;
         } else {
-            saved = *(s32 *)(sysWork + 0x1368);
-            *(s32 *)(sysWork + 0x1368) = 1;
+            saved = sysWork.unk1368;
+            sysWork.unk1368 = 1;
         }
         switch ((u32)arg0[2]) {
         case 0x0: case 0x1: mcDrawMessage(0, 0, 8); break;
@@ -297,7 +284,7 @@ s32 messageTestCardTask(s32 *arg0, u32 arg1) {
         case 0x7A: case 0x7B: mcDrawMessage(0, 0x46, 8); break;
         case 0x7C: case 0x7D: mcDrawMessage(0, 0x48, 8); break;
         }
-        *(s32 *)(sysWork + 0x1368) = saved;
+        sysWork.unk1368 = saved;
         break;
     case 0xF0:
         *arg0 = 0xF1;
@@ -478,9 +465,9 @@ static inline void setVec4_800897FC(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 }
 
 static inline void send_800897FC(Obj8008AF5C *arg0) {
-    gameWork.slot->msg = 0xE;
-    gameWork.slot->msgArg = arg0->number;
-    setVec4_800897FC(gameWork.slot->unk48, arg0->values[0], arg0->values[1], arg0->values[2], arg0->values[3]);
+    gameWork.fight->msg = 0xE;
+    gameWork.fight->msgArg = arg0->number;
+    setVec4_800897FC(gameWork.fight->unk48, arg0->values[0], arg0->values[1], arg0->values[2], arg0->values[3]);
     taskSendAll(0x100);
 }
 

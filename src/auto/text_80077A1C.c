@@ -236,7 +236,6 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
     return c;
 }
 
-extern u8 sysWork[];
 extern u32 *(*fxStartFuncs[])(void *, s32, u32 *);
 
 static inline u32 *scriptPtr(void *vm, u32 offset) {
@@ -280,7 +279,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     case 1: {
         u16 index;
         c = scrGetOperand(a, b, &p58, c);
-        *(s32 *)(sysWork + 0x868) = *p58;
+        *(s32 *)((u8 *)&sysWork + 0x868) = *p58;
         index = c[0];
         c = fxStartFuncs[index](a, 0, c + 1);
         break;
@@ -288,8 +287,8 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     case 2: {
         u16 index;
         c = scrGetTwoOperands(a, b, &p58, &p54, c);
-        *(s32 *)(sysWork + 0x868) = *p58;
-        *(s32 *)(sysWork + 0x86C) = *p54;
+        *(s32 *)((u8 *)&sysWork + 0x868) = *p58;
+        *(s32 *)((u8 *)&sysWork + 0x86C) = *p54;
         index = c[0];
         c = fxStartFuncs[index](a, 0, c + 1);
         break;
@@ -297,10 +296,10 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     case 3: {
         u16 index;
         c = scrGetTwoOperands(a, b, &p58, &p54, c);
-        *(s32 *)(sysWork + 0x868) = *p58;
-        *(s32 *)(sysWork + 0x86C) = *p54;
+        *(s32 *)((u8 *)&sysWork + 0x868) = *p58;
+        *(s32 *)((u8 *)&sysWork + 0x86C) = *p54;
         c = scrGetOperand(a, b, &p58, c);
-        *(s32 *)(sysWork + 0x870) = *p58;
+        *(s32 *)((u8 *)&sysWork + 0x870) = *p58;
         index = c[0];
         c = fxStartFuncs[index](a, 0, c + 1);
         break;
@@ -460,13 +459,13 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     case 17: {
         u8 *obj;
         c = scrGetOperand(a, b, &p58, c);
-        if (*(s32 *)(sysWork + 0x58) > 1000) {
+        if (sysWork.msg > 1000) {
             return scriptPtr(a, c[0]);
         }
-        if (*(u32 *)(sysWork + 0x54) != *p58) {
+        if (*(u32 *)((u8 *)&sysWork + 0x54) != *p58) {
             return scriptPtr(a, c[0]);
         }
-        obj = *(u8 **)(sysWork + 0x860);
+        obj = *(u8 **)((u8 *)&sysWork + 0x860);
         if (obj != NULL && (*(u32 *)(obj + 0x128) & 2)) {
             return scriptPtr(a, c[0]);
         }
@@ -557,11 +556,11 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         c = scrGetOperand(a, b, &p58, c);
         obj = *(u8 **)p58;
         if (obj != NULL) {
-            *(s32 *)(sysWork + 0x54) = *(s32 *)(obj + 0x14) + 1;
+            sysWork.msgTarget = *(s32 *)(obj + 0x14) + 1;
         } else {
-            *(s32 *)(sysWork + 0x54) = 0;
+            sysWork.msgTarget = 0;
         }
-        *(s32 *)(sysWork + 0x58) = c[0];
+        sysWork.msg = c[0];
         time = c[1];
         if (time <= 0) {
             taskSendAll(0x800);

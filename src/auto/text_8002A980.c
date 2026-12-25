@@ -1,5 +1,6 @@
 /* 0x8002A980-0x8002BAB4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_80013358.h"
 #include "auto/text_80017E34.h"
@@ -36,9 +37,6 @@ typedef struct F2B2E4Fx {
     char pad10A[0xA];
     s32 f114;
 } F2B2E4Fx;
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
-extern u8 sysWork[];
 
 static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
     dst[0] = *x;
@@ -56,15 +54,15 @@ void hitEffectGuard(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     f32 one;
     f32 two;
     if (!(*(u32 *)(*(u8 **)((u8 *)arg0 + 0x38) + 0x128) & 0x40)) {
-        *(f32 *)(sysWork + 0xF60) = arg1[0];
-        *(f32 *)(sysWork + 0xF64) = arg1[1];
-        *(f32 *)(sysWork + 0xF68) = arg1[2];
-        vecFromLatLong((f32 *)(sysWork + 0xF70), arg3 - 0x4000, arg2 + 0x4000);
-        *(f32 *)(sysWork + 0x460) = -60.0f;
+        sysWork.unkF60[0] = arg1[0];
+        sysWork.unkF60[1] = arg1[1];
+        sysWork.unkF60[2] = arg1[2];
+        vecFromLatLong(&sysWork.unkF70[0], arg3 - 0x4000, arg2 + 0x4000);
+        sysWork.msgArgF0 = -60.0f;
         zero = 0;
-        *(s32 *)(sysWork + 0x860) = zero;
-        *(s32 *)(sysWork + 0x54) = zero;
-        *(s32 *)(sysWork + 0x58) = 2;
+        *(s32 *)((u8 *)&sysWork + 0x860) = zero;
+        sysWork.msgTarget = zero;
+        sysWork.msg = 2;
         taskSendList(0x10, 0x800, 1);
         r30 = *(s32 *)((u8 *)&gameWork + 0x664);
         r29 = lightCreatePoint(0, 0);
@@ -100,24 +98,24 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 gobj;
     s32 lobj;
     if (!(*(u32 *)(*(u8 **)(arg0 + 0x38) + 0x128) & 0x40)) {
-        setVector((f32 *)(sysWork + 0xF60), arg1, y = &arg1[1], z = &arg1[2]);
-        dir = (f32 *)(sysWork + 0xF70);
+        setVector((f32 *)((u8 *)&sysWork + 0xF60), arg1, y = &arg1[1], z = &arg1[2]);
+        dir = &sysWork.unkF70[0];
         vecFromLatLong(dir, arg3 - 0x4000, arg2 + 0x4000);
         if (*(u32 *)(*(u8 **)(arg0 + 0x38) + 0x12C) & 0x20000) {
-            *(f32 *)(sysWork + 0x460) = -56.0f;
+            sysWork.msgArgF0 = -56.0f;
             v = 1.2f * (f32)arg4;
             v = v < 20.0f ? 20.0f : (v > 34.0f ? 34.0f : v);
-            *(s32 *)(sysWork + 0x60) = (s32)v;
-            *(s32 *)(sysWork + 0x860) = 0;
-            *(s32 *)(sysWork + 0x54) = 0;
-            *(s32 *)(sysWork + 0x58) = 5;
+            sysWork.msgArg0 = (s32)v;
+            *(s32 *)((u8 *)&sysWork + 0x860) = 0;
+            sysWork.msgTarget = 0;
+            sysWork.msg = 5;
             taskSendList(0x10, 0x800, 1);
         } else {
-            *(f32 *)(sysWork + 0x460) = -(1.5f * (f32)arg4 + 10.0f);
-            *(s32 *)(sysWork + 0x60) = arg4;
-            *(s32 *)(sysWork + 0x860) = 0;
-            *(s32 *)(sysWork + 0x54) = 0;
-            *(s32 *)(sysWork + 0x58) = 0;
+            sysWork.msgArgF0 = -(1.5f * (f32)arg4 + 10.0f);
+            sysWork.msgArg0 = arg4;
+            *(s32 *)((u8 *)&sysWork + 0x860) = 0;
+            sysWork.msgTarget = 0;
+            sysWork.msg = 0;
             taskSendList(0x10, 0x800, 1);
         }
         if (*(u32 *)((u8 *)dbgOptions + 4) & 0x10) {
@@ -125,7 +123,7 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
             if (optionData[0x1E] != 0 && (st == 0xC || st == 2 || st == 4)) {
                 t = psStartGenerator(0, 0, 2);
                 if (t != 0) {
-                    scale = (f32 *)(sysWork + 0x460);
+                    scale = &sysWork.msgArgF0;
                     dirY = &dir[1];
                     dirZ = &dir[2];
                     *(f32 *)(t + 8) = *scale / 2.0f;
@@ -149,7 +147,7 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
             } else {
                 t = psStartGenerator(0, 5, 0);
                 if (t != 0) {
-                    *(f32 *)(t + 8) = *(f32 *)(sysWork + 0x460);
+                    *(f32 *)(t + 8) = sysWork.msgArgF0;
                     *(f32 *)(t + 0x24) = arg1[0];
                     *(f32 *)(t + 0x28) = *y;
                     *(f32 *)(t + 0x2C) = *z;
@@ -190,14 +188,14 @@ void hitEffectSpark(void *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 unused4) {
     s32 gobj;
     s32 lobj;
     if (!(*(u32 *)(*(u8 **)(self + 0x38) + 0x128) & 0x40)) {
-        setVector((f32 *)(sysWork + 0xF60), pos, y = &pos[1], z = &pos[2]);
-        dir = (f32 *)(sysWork + 0xF70);
+        setVector((f32 *)((u8 *)&sysWork + 0xF60), pos, y = &pos[1], z = &pos[2]);
+        dir = &sysWork.unkF70[0];
         vecFromLatLong(dir, arg3 + 0x4000, arg2 + 0x4000);
-        *(s32 *)(sysWork + 0x860) = 0;
-        *(s32 *)(sysWork + 0x54) = 0;
-        *(s32 *)(sysWork + 0x58) = 1;
+        *(s32 *)((u8 *)&sysWork + 0x860) = 0;
+        sysWork.msgTarget = 0;
+        sysWork.msg = 1;
         if (*(u32 *)(*(u8 **)(self + 0x38) + 0x12C) & 0x20000) {
-            *(s32 *)(sysWork + 0x58) = 6;
+            sysWork.msg = 6;
         }
         taskSendList(0x10, 0x800, 1);
         if (*(u32 *)(self + 0x120) & 0x80000000) {
@@ -241,10 +239,10 @@ void chrJointEffect(u8 *arg0, s32 arg1) {
     s32 pad[4];
     switch (arg1) {
     case 3: case 6: case 10: case 14: case 17: case 20:
-        *(void **)(sysWork + 0x860) = 0;
-        *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1);
-        *(s32 *)(sysWork + 0x54) = 0;
-        *(s32 *)(sysWork + 0x58) = 3;
+        *(void **)((u8 *)&sysWork + 0x860) = 0;
+        *(s32 *)((u8 *)&sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1);
+        sysWork.msgTarget = 0;
+        sysWork.msg = 3;
         taskSendList(0x10, 0x800, 1);
         break;
     case 4: case 5: case 7: case 8: case 9: case 11: case 12: case 13:

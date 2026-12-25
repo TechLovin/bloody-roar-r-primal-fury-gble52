@@ -22,14 +22,13 @@ extern f32 lbl_80200708;
 extern f32 lbl_8020070C;
 extern f32 lbl_80200710;
 extern f32 lbl_80200750;
-extern u8 padStates[];
 
 extern f64 lbl_80200728;
 extern f64 lbl_80200730;
 
-#define CG(o) M2C_FIELD(padStates, f32 *, o)
+#define CG(o) M2C_FIELD((u8 *)padStates, f32 *, o)
 
-#define CGI(o) M2C_FIELD(padStates, u32 *, o)
+#define CGI(o) M2C_FIELD((u8 *)padStates, u32 *, o)
 
 
 static inline void fightCamGetTargetMtx_norm(Vec_E1D48 *v) {
@@ -62,7 +61,6 @@ typedef struct Fn4463C {
     s32 i48;
 } Fn4463C;
 extern f32 lbl_80200714;
-extern u8 sysWork[];
 void fightCamInit(s32 *p) {
     f32 *f = (f32 *)p;
     p[0] = 0;
@@ -1014,7 +1012,7 @@ void fightCamRun(s32 *p, s32 arg1) {
         }
     }
     if (dbgOptions[0] != 0) {
-        if (*(u32 *)(padStates + 0x68) & 0x10) {
+        if (padStates[1].pressed & 0x10) {
             p[0] ^= 0x20;
         }
         if (pauseState[0] == 0xF || (p[0] & 0x20)) {
@@ -1205,23 +1203,23 @@ void fightCamShake(s32 arg0, s32 arg1) {
     s32 v = arg0;
     f32 z;
     f32 *p;
-    M2C_FIELD(sysWork, s32 *, 0x60) = 2;
+    sysWork.msgArg0 = 2;
     if (arg1 < 0) {
-        M2C_FIELD(sysWork, s32 *, 0x64) = 2;
+        sysWork.msgArg1 = 2;
         if (v >= 0x320) {
             v = 0x320;
         }
         z = lbl_8020070C;
-        p = (f32 *)(sysWork + 0xF60);
+        p = &sysWork.unkF60[0];
         p[0] = z;
         p[1] = 0.1 * (f32) (v / 48);
         p[2] = z;
     } else {
-        M2C_FIELD(sysWork, s32 *, 0x64) = 1;
-        M2C_FIELD(sysWork, f32 *, 0xF60) = 0.1 * (f32) (arg0 / 3);
+        sysWork.msgArg1 = 1;
+        sysWork.unkF60[0] = 0.1 * (f32) (arg0 / 3);
         z = lbl_8020070C;
-        M2C_FIELD(sysWork, f32 *, 0xF64) = z;
-        M2C_FIELD(sysWork, f32 *, 0xF68) = z;
+        sysWork.unkF60[1] = z;
+        sysWork.unkF60[2] = z;
     }
     taskSendAll(0x400);
 }

@@ -26,7 +26,6 @@
 
 extern char btlHitWork[];
 extern s32 attractMovieToggle;
-extern u8 sysWork[];
 void main(void) {
     extern s32 fxViewRun(); /* used differently here than in its header */
     extern s32 menuTestRun(); /* used differently here than in its header */
@@ -74,7 +73,7 @@ void main(void) {
     moviePlay(0, 1, 0);
     gameInit(0);
     gameInit(1);
-    g = sysWork;
+    g = sysWork.padStatus;
     state = (s32 *)(g + 0x44);
     *state = 2;
     *(s32 *)(g + 0x5C) = 0;

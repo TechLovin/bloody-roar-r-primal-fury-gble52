@@ -1,5 +1,6 @@
 /* 0x80016DE4-0x80017E34. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_800B083C.h"
 #include "game/d_put.h"
@@ -26,7 +27,6 @@ typedef struct ColShape {
     f32 end[3];
     s32 pad3C;
 } ColShape;
-extern u8 sysWork[];
 
 /* debug report, compiled out in this build */
 #define COL_REPORT (void)
@@ -199,7 +199,7 @@ void colSetBindJoints(F7Set *a, F7Src *b) {
             s32 idx = f->id;
             r = NULL;
             if (idx < 0) {
-                r = sysWork;
+                r = (u8 *)&sysWork;
             } else {
                 char *t = b->recs[idx].p;
                 if (t != NULL) r = t + 0x44;
@@ -256,7 +256,7 @@ void colSetUnlink(G16 *a, O16 *b) {
 /* draw a box, in world space when it has no matrix */
 static inline void draw_box(void *mtx, f32 *min, f32 *max, u32 color, u32 flags) {
     if (mtx == NULL) {
-        dbgDrawBox(0, sysWork, min, max, color, flags);
+        dbgDrawBox(0, (u8 *)&sysWork, min, max, color, flags);
     } else {
         dbgDrawBox(0, mtx, min, max, color, flags);
     }
@@ -344,7 +344,7 @@ void colListDraw(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3) {
 
 f32 colFindDeepest(LstHead *arg0, void *arg1) {
     f32 best = -1.0f;
-    struct { u8 pad[0x860]; void *grp; void *slot; } *g = (void *)sysWork;
+    struct { u8 pad[0x860]; void *grp; void *slot; } *g = (void *)&sysWork;
     s32 i;
     char *a = *(char **)((char *)arg0 + 0xC);
     char *b;
@@ -369,7 +369,7 @@ f32 colFindDeepest(LstHead *arg0, void *arg1) {
 extern f32 lbl_802002D8;
 f32 colSumPush(LstHead *arg0) {
     f32 d[4];
-    struct { u8 pad[0x860]; Node17 *grp; Sub17 *slot; u8 pad868[0x6F8]; f32 sum[4]; } *g = (void *)sysWork;
+    struct { u8 pad[0x860]; Node17 *grp; Sub17 *slot; u8 pad868[0x6F8]; f32 sum[4]; } *g = (void *)&sysWork;
     f32 *x = &g->sum[0];
     f32 *y;
     f32 *z;
@@ -408,7 +408,7 @@ f32 colSumPush(LstHead *arg0) {
 
 extern void colProjectPointSide();
 f32 colProjectPoint(s32 arg0, Node17 *arg1) {
-    V4_17 *dst = (V4_17 *)(sysWork + 0xF60);
+    V4_17 *dst = (V4_17 *)((u8 *)&sysWork + 0xF60);
     V4_17 *src = (V4_17 *)&arg0;
     f32 ret;
     s32 i;
@@ -431,7 +431,7 @@ f32 colProjectPoint(s32 arg0, Node17 *arg1) {
 }
 
 f32 colFindNearest(s32 arg0, Node17 *arg1) {
-    u8 *g = sysWork;
+    u8 *g = (u8 *)&sysWork;
     Sub17 **ps = (Sub17 **)(g + 0x864);
     s32 *pi = (s32 *)(g + 0x60);
     f32 best = 100000.0f;
@@ -474,7 +474,7 @@ static inline void get_trans(f32 *v, f32 *m) {
 
 
 f32 colFindGround(char *arg0, Node17 *arg1, f32 lim) {
-    u8 *g = sysWork;
+    u8 *g = (u8 *)&sysWork;
     Sub17 **ps = (Sub17 **)(g + 0x864);
     s32 *pi = (s32 *)(g + 0x60);
     f32 best = 100000.0f;

@@ -1,10 +1,10 @@
 /* 0x800415EC-0x80041CD8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_800315DC.h"
 #include "auto/text_800415EC.h"
 
-extern u8 sysWork[];
 
 /* One step of a command: the input it wants and for how long. */
 typedef struct CmdStep {
@@ -22,10 +22,6 @@ typedef struct CmdStep {
 
 
 
-typedef struct CmdGame {
-    /* 0x0000 */ u8 pad0[0x1364];
-    /* 0x1364 */ s32 unk1364;
-} CmdGame;
 
 void spAtkUpdate(CmdPlayer *p, int arg1) {
     CmdStep *n;
@@ -43,7 +39,7 @@ void spAtkUpdate(CmdPlayer *p, int arg1) {
 
     for (i = 0; i < 48; i++, s++, e++) {
         if (e->flags == 0) break;
-        if ((e->flags & 0x100000) && ((CmdGame *)sysWork)->unk1364 == 0) continue;
+        if ((e->flags & 0x100000) && sysWork.unk1364 == 0) continue;
     retry:
         idx = s->step - 1;
         if (idx < 0) idx = 0;

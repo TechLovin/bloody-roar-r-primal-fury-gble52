@@ -26,7 +26,6 @@ extern s32 hostEventRepeats;
 extern s32 hostEvents[];
 extern s32 hostExiChannel;
 extern s32 hostFioPending;
-extern u32 padAll[];
 
 static inline s32 hostCheck_a(void) {
     if (hostConnected == 0) {
@@ -371,17 +370,17 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
             }
         }
         dbgSetPos(0, 0, 1);
-        if (padAll[8] & 8) {
+        if (padAll.repeat & 8) {
             node->sel--;
             if (node->sel < 0) node->sel = node->count - 1;
-        } else if (padAll[8] & 4) {
+        } else if (padAll.repeat & 4) {
             node->sel++;
             if (node->sel >= node->count) node->sel = 0;
-        } else if (padAll[8] & 1) {
+        } else if (padAll.repeat & 1) {
             y += 4;
-        } else if (padAll[8] & 2) {
+        } else if (padAll.repeat & 2) {
             y -= 4;
-        } else if (padAll[10] & 0x100) {
+        } else if (padAll.pressed & 0x100) {
             if (entries[node->sel].flags & 1) {
                 if (strcmp(entries[node->sel].name, (const char *) &lbl_801FED74) != 0) {
                     if (strcmp(entries[node->sel].name, (const char *) &lbl_801FED78) == 0) {
@@ -418,7 +417,7 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
                 }
                 return 1;
             }
-        } else if (padAll[10] & 0x200) {
+        } else if (padAll.pressed & 0x200) {
             if (node == hostDirRoot) return 0;
             goto up;
         }
@@ -576,17 +575,17 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
             }
         }
         dbgSetPos(0, 0, 1);
-        if (padAll[8] & 8) {
+        if (padAll.repeat & 8) {
             node->sel--;
             if (node->sel < 0) node->sel = node->count - 1;
-        } else if (padAll[8] & 4) {
+        } else if (padAll.repeat & 4) {
             node->sel++;
             if (node->sel >= node->count) node->sel = 0;
-        } else if (padAll[8] & 1) {
+        } else if (padAll.repeat & 1) {
             y += 4;
-        } else if (padAll[8] & 2) {
+        } else if (padAll.repeat & 2) {
             y -= 4;
-        } else if (padAll[10] & 0x100) {
+        } else if (padAll.pressed & 0x100) {
             if (entries[node->sel].type == 1) {
                 if (strcmp(entries[node->sel].name, lbl_801FED74) != 0) {
                     if (strcmp(entries[node->sel].name, lbl_801FED78) == 0) {
@@ -623,7 +622,7 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
                 }
                 return 1;
             }
-        } else if (padAll[10] & 0x200) {
+        } else if (padAll.pressed & 0x200) {
             if (node == dvdDirRoot) return 0;
             goto up;
         }

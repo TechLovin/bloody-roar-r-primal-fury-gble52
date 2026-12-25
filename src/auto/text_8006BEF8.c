@@ -1,5 +1,6 @@
 /* 0x8006BEF8-0x8006D608. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
@@ -45,13 +46,8 @@ typedef struct Fn6D1D8Obj {
 } Fn6D1D8Obj;
 typedef struct Obj6C { s32 size, threadCount, globalCount, localCount; void *threads; char *globals; char *locals; s32 asset; s32 code; } Obj6C;
 typedef struct Obj6D { s32 state; s32 arg; Obj6C ctx; } Obj6D;
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
-extern u32 padAll[];
 extern void scrInit(Obj6D *, s32, s32, s32);
 extern s32 scrTask();
-extern u8 sysWork[];
-extern u8 padStates[];
 extern u8 videoConfig[];
 s32 unlockRun(s32 unused0) {
     u8 *gp = (u8 *)&gameWork;
@@ -137,7 +133,7 @@ s32 unlockRun(s32 unused0) {
         packClose(ioff);
     }
     aramFileSetCacheFlags(0);
-    d = sysWork;
+    d = sysWork.padStatus;
     state = (s32 *)(d + 0x4c);
     *(s32 *)(d + 0x4c) = 0;
     *(s32 *)(d + 0x50) = 0;
@@ -167,7 +163,7 @@ s32 unlockRun(s32 unused0) {
                     fadeFromTo(1, 0.0f, 0.0f, 0.0f);
                     fadeStart(0, 4);
                 }
-                if ((fadeGetDone() & 1) && (padAll[10] & 0x100)) {
+                if ((fadeGetDone() & 1) && (padAll.pressed & 0x100)) {
                     sndRequest(0x300, 6, 0x7f00, 0);
                     *state = 2;
                     cnt = 0;
@@ -218,7 +214,7 @@ s32 unlockRun(s32 unused0) {
                     fadeFromTo(1, 0.0f, 0.0f, 0.0f);
                     fadeStart(0, 4);
                 }
-                if ((fadeGetDone() & 1) && (padAll[10] & 0x100)) {
+                if ((fadeGetDone() & 1) && (padAll.pressed & 0x100)) {
                     sndRequest(0x300, 6, 0x7f00, 0);
                     *state = 0xc;
                     cnt = 0;
@@ -393,9 +389,9 @@ void fn_8006CB50(void) {
 
 s32 scrGetGlobal(s32 c, s32 *out, s32 r5) {
     switch (c) {
-    case 0x30: *out = (s32)sysWork; break;
-    case 0x32: *out = (s32)padStates; break;
-    case 0x33: *out = (s32)padAll; break;
+    case 0x30: *out = (s32)(u8 *)&sysWork; break;
+    case 0x32: *out = (s32)(u8 *)padStates; break;
+    case 0x33: *out = (s32)(u32 *)&padAll; break;
     case 0x34: *out = (s32)videoConfig; break;
     case 0x39: *out = (s32)optionData; break;
     case 0x3A: *out = (s32)dbgOptions; break;

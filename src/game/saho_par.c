@@ -1,5 +1,6 @@
 /* 0x800C9390-0x800C9C24. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
 #include "game/eft_main.h"
 #include "game/saho_par.h"
@@ -26,15 +27,12 @@ typedef struct ParVec { f32 x, y, z; } ParVec;
 typedef struct FollowEnt { s32 time; f32 (*mtx)[4]; ParVec pos; } FollowEnt;
 typedef struct Obj88 { u8 pad[0x10]; u8 *m10; } Obj88;
 typedef struct Obj90 { u8 pad0[0x20]; u8 *m20; u8 pad24[6]; u16 m2A; u8 pad2C[0x14]; ParVec pos; u8 pad4C[0x3C]; Obj88 *m88; u8 pad8c[4]; PoolEnt *m90; } Obj90;
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
 extern f32 lbl_802013A8;
 typedef struct BndA { u8 p0[0x30]; f32 f30; u8 p34[0x10]; f32 f44; } BndA;
 typedef struct BndB { u8 p0[0x154]; f32 f154; } BndB;
 typedef struct BndD { u8 p0[0x28]; f32 *f28; } BndD;
 typedef struct BndC { u8 p0[0x20]; u8 *f20; u8 p24[0x64]; BndD *f88; u8 p8c[4]; f32 *f90; } BndC;
 typedef struct { int pad; int state; } St588;
-extern u8 sysWork[];
 void parInit(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 parActive;
     extern s32 *parTaskWork;
@@ -98,7 +96,7 @@ s32 parTask(St588 *arg0, u32 arg1) {
             arg0->state = 0xF0;
             return 1;
         }
-        if ((arg1 & 0x800) && *(s32 *)(sysWork + 0x58) == 0x3E9) {
+        if ((arg1 & 0x800) && sysWork.msg == 0x3E9) {
             parKillGame();
             return 1;
         }
@@ -284,12 +282,12 @@ s32 parSplash(f32 *arg0) {
     u16 HSD_Rand();
     if (arg0[0x44 / 4] < arg0[0x90 / 4]) {
         if ((s32) (HSD_Rand() * 0x64) / 65536 < 0x28) {
-            *(s32 *)(sysWork + 0x54) = 0;
-            *(s32 *)(sysWork + 0x58) = 0x17;
-            *(f32 *)(sysWork + 0x464) = 2.0f;
-            *(f32 *)(sysWork + 0xF60) = arg0[0x40 / 4];
-            *(f32 *)(sysWork + 0xF64) = arg0[0x44 / 4];
-            *(f32 *)(sysWork + 0xF68) = arg0[0x48 / 4];
+            sysWork.msgTarget = 0;
+            sysWork.msg = 0x17;
+            sysWork.msgArgF1 = 2.0f;
+            sysWork.unkF60[0] = arg0[0x40 / 4];
+            sysWork.unkF60[1] = arg0[0x44 / 4];
+            sysWork.unkF60[2] = arg0[0x48 / 4];
             taskSendList(0x10, 0x800, 1);
         }
         return -1;

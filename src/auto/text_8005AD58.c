@@ -40,11 +40,6 @@ typedef struct DebugMenu {
     s16 fileMode;
     s16 debug;
 } DebugMenu;
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
-extern u32 padAll[];
-extern u8 sysWork[];
-extern u8 padStates[][0x40];
 extern char lbl_801FE488;
 extern char lbl_801FE490;
 extern char lbl_801FE498;
@@ -71,23 +66,15 @@ extern char lbl_801FE53C;
 extern char lbl_801FE544;
 extern char lbl_801FE54C;
 void F_SetMode(s32 arg0);
-typedef struct SysWork {
-    u8 pad0[0x3C];
-    u32 padCount;
-    u8 pad40[0xC];
-    s32 result;
-    s32 unk50;
-    s32 msgTarget;
-} SysWork;
 
 static inline void setCountry(s32 country) {
-    *(s32 *)(sysWork + 0x1364) = country;
+    sysWork.unk1364 = country;
     optionsInit((Fn8005AB14Obj *) optionData);
     optionsApply((u8 *) optionData);
 }
 
 static inline void setLanguage(s32 language) {
-    *(s32 *)(sysWork + 0x1368) = language;
+    sysWork.unk1368 = language;
 }
 
 static inline void dispCalendarTime(void) {
@@ -107,7 +94,7 @@ s32 dbgStartMenuItem(u8 *arg0, u16 arg1) {
         break;
     case 1:
         menuAdjustValue(&menu->sysMode, 0, 10, 1);
-        *(s32 *)(sysWork + 0x44) = menu->sysMode;
+        sysWork.unk44 = menu->sysMode;
         break;
     case 0x101:
         dbgPrintf("SYS MODE  ");
@@ -210,7 +197,7 @@ s32 dbgStartMenuItem(u8 *arg0, u16 arg1) {
         dbgPrintf("TASK   : %d\n", taskGetCount());
         dbgPrintf("FCACHE : %d\n", fcacheGetCount());
         for (i = 0; i < 4; i++) {
-            dbgPrintPad((char *)padStates[i]);
+            dbgPrintPad((char *)&padStates[i]);
         }
         dispCalendarTime();
         break;
@@ -314,10 +301,10 @@ s32 bootLoadTask(s32 *w, u32 arg1) {
         }
         break;
     case 0xB:
-        if (*(s32 *)(sysWork + 0x54) != 0) {
+        if (sysWork.msgTarget != 0) {
             w[0] = 0xC;
     case 0xC:
-            if (w[2] > 0x78 && (padAll[10] & 0x1100)) {
+            if (w[2] > 0x78 && (padAll.pressed & 0x1100)) {
                 w[0] = 0xF0;
             }
             if (w[2] > 0x168) {
@@ -326,8 +313,8 @@ s32 bootLoadTask(s32 *w, u32 arg1) {
         }
         break;
     case 0xF0:
-        if (*(s32 *)(sysWork + 0x54) != 0) {
-            *(s32 *)(sysWork + 0x4C) = -1;
+        if (sysWork.msgTarget != 0) {
+            sysWork.result = -1;
             w[0] = 0xF1;
     case 0xF1:
             bgmStop();
@@ -368,29 +355,29 @@ s32 bootRun(s32 arg0) {
     case 1:
         break;
     case 0:
-        ((SysWork *)sysWork)->msgTarget = 0;
+        sysWork.msgTarget = 0;
         *taskCreate(5, bootLoadTask, 0x14) = 0;
-        ((SysWork *)sysWork)->msgTarget = 1;
+        sysWork.msgTarget = 1;
         break;
     }
     drawInit(0x100, 1);
     frameInit(0);
     frameLoopBegin();
-    ((SysWork *)sysWork)->result = 0;
-    ((SysWork *)sysWork)->unk50 = 0;
-    while (((SysWork *)sysWork)->result >= 0) {
-        ((SysWork *)sysWork)->padCount = HSD_PadGetRawQueueCount();
-        while (((SysWork *)sysWork)->padCount != 0) {
+    sysWork.result = 0;
+    sysWork.unk50 = 0;
+    while (sysWork.result >= 0) {
+        sysWork.padCount = HSD_PadGetRawQueueCount();
+        while (sysWork.padCount != 0) {
             padUpdate();
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
-            ((SysWork *)sysWork)->padCount--;
+            sysWork.padCount--;
         }
         frameWait();
         fileUpdate(0);
         frameRender();
-        ((SysWork *)sysWork)->padCount = 0;
+        sysWork.padCount = 0;
         padUpdate();
         taskRunLists(0, 5);
         HSD_GObj_RunProcs();
@@ -403,7 +390,7 @@ s32 bootRun(s32 arg0) {
     frameExit();
     drawExit();
     assetFreeByFlags(0xFF, 0x10000);
-    return ((SysWork *)sysWork)->result;
+    return sysWork.result;
 }
 
 extern u8 lbl_80178CC0[];
@@ -469,8 +456,8 @@ s32 demoTask(s32 *p, u32 arg1) {
         fadeGetDone();
         if (!(*(u32 *)&gameWork & 0x81)) {
             p[3]++;
-            if (p[3] > 0x1E && (padAll[10] & 0x1000)) {
-                *(s32 *)(sysWork + 0x44) = 3;
+            if (p[3] > 0x1E && (padAll.pressed & 0x1000)) {
+                sysWork.unk44 = 3;
                 fadeFromTo(0, 0.0f, 255.0f, 6.0f);
                 fadeFromTo(1, 0.0f, 0.0f, 0.0f);
                 fadeSetHold(0);
@@ -507,10 +494,10 @@ s32 demoTask(s32 *p, u32 arg1) {
         p[0] = 0xF1;
         break;
     case 0xF1:
-        if (*(s32 *)(sysWork + 0x44) != 3) {
-            *(s32 *)(sysWork + 0x44) = 1;
+        if (sysWork.unk44 != 3) {
+            sysWork.unk44 = 1;
         }
-        *(s32 *)(sysWork + 0x4C) = -1;
+        sysWork.result = -1;
         taskDelete(p);
         break;
     }
@@ -536,23 +523,23 @@ s32 titleRun(s32 arg0) {
         rankViewCreate(0);
         break;
     }
-    ((SysWork *)sysWork)->result = 0;
-    ((SysWork *)sysWork)->unk50 = 0;
-    while (((SysWork *)sysWork)->result >= 0) {
+    sysWork.result = 0;
+    sysWork.unk50 = 0;
+    while (sysWork.result >= 0) {
         if (movieGetState() == 0) {
-            ((SysWork *)sysWork)->padCount = HSD_PadGetRawQueueCount();
-            while (((SysWork *)sysWork)->padCount != 0) {
+            sysWork.padCount = HSD_PadGetRawQueueCount();
+            while (sysWork.padCount != 0) {
                 padUpdate();
                 taskRunLists(0, 5);
                 HSD_GObj_RunProcs();
                 taskRunLists(5, 0x19);
-                ((SysWork *)sysWork)->padCount--;
+                sysWork.padCount--;
             }
         }
         frameWait();
         fileUpdate(0);
         frameRender();
-        ((SysWork *)sysWork)->padCount = 0;
+        sysWork.padCount = 0;
         padUpdate();
         taskRunLists(0, 5);
         HSD_GObj_RunProcs();
@@ -568,7 +555,7 @@ s32 titleRun(s32 arg0) {
     drawExit();
     fn_800C9A6C();
     assetFreeByFlags(0xFF, 0x10000);
-    return ((SysWork *)sysWork)->result;
+    return sysWork.result;
 }
 
 s32 gameRun(s32 arg0) {
@@ -591,23 +578,23 @@ s32 gameRun(s32 arg0) {
     frameInit(0);
     frameLoopBegin();
     gameStartSelect(8, 1);
-    ((SysWork *)sysWork)->result = 0;
-    ((SysWork *)sysWork)->unk50 = 0;
-    while (((SysWork *)sysWork)->result >= 0) {
+    sysWork.result = 0;
+    sysWork.unk50 = 0;
+    while (sysWork.result >= 0) {
         if (movieGetState() == 0) {
-            ((SysWork *)sysWork)->padCount = HSD_PadGetRawQueueCount();
-            while (((SysWork *)sysWork)->padCount != 0) {
+            sysWork.padCount = HSD_PadGetRawQueueCount();
+            while (sysWork.padCount != 0) {
                 padUpdate();
                 taskRunLists(0, 5);
                 HSD_GObj_RunProcs();
                 taskRunLists(5, 0x19);
-                ((SysWork *)sysWork)->padCount--;
+                sysWork.padCount--;
             }
         }
         frameWait();
         fileUpdate(0);
         frameRender();
-        ((SysWork *)sysWork)->padCount = 0;
+        sysWork.padCount = 0;
         padUpdate();
         taskRunLists(0, 5);
         HSD_GObj_RunProcs();
@@ -626,5 +613,5 @@ s32 gameRun(s32 arg0) {
     drawExit();
     fn_800C9A6C();
     assetFreeByFlags(0xFF, 0x10000);
-    return ((SysWork *)sysWork)->result;
+    return sysWork.result;
 }

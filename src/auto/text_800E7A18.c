@@ -29,7 +29,6 @@ extern s32 movieStreamRight;
 extern u16 movieHeight;
 extern u16 movieWidth;
 extern u32 movieFrameBuffers[2];
-extern u8 padStates[];
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 s32 movieAudioStreamLeft(u16 *arg0, u32 arg1) {
@@ -175,32 +174,7 @@ MovieInfo movieInfos[60] = {
     { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawTexture, 0x10, 1, 2 },
 };
 
-typedef struct SysWork {
-    u8 pad0[0x3C];
-    s32 unk3C;
-    u8 pad40[0x136C - 0x40];
-    s32 unk136C;
-    u32 flags;
-} SysWork;
 
-typedef struct PadInput {
-    u32 flags;
-    f32 stickX;
-    f32 stickY;
-    f32 subStickX;
-    f32 subStickY;
-    f32 analogL;
-    f32 analogR;
-    u32 last;
-    u32 repeat;
-    u32 held;
-    u32 pressed;
-    u32 released;
-    s32 stickLen;
-    s32 unk34;
-    s32 err;
-    s32 resetTimer;
-} PadInput;
 
 static inline s32 currentBuffer(s32 *fb) {
     return fb[movieFlags];
@@ -259,8 +233,6 @@ static inline void waitMovieFile(char *name) {
 /* Plays a movie; returns 1 if the player skipped it. */
 s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
     extern u8 HSD_VIData[];
-    extern SysWork sysWork;
-    extern PadInput padAll[];
     extern void sndStreamFree();
     extern s32 discErrorCheck();
     s32 flip;
@@ -315,7 +287,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
             do {
                 HSD_VISetBlack(0);
                 VISetBlack(0);
-                sysWork.unk3C = 0;
+                sysWork.padCount = 0;
                 discErrorPrint(sysWork.unk136C, 0);
                 frameDraw();
                 frameWait();
@@ -365,7 +337,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
         VIWaitForRetrace();
         frameWait();
         updateMoviePause(&sysWork.flags);
-        sysWork.unk3C = 1;
+        sysWork.padCount = 1;
         padUpdate();
         taskRunLists(0, 5);
         HSD_GObj_RunProcs();
@@ -377,7 +349,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
         if (frame > 10) {
             switch (arg1) {
             case 0:
-                if (padAll[0].pressed & 0x100) {
+                if (padAll.pressed & 0x100) {
                     if (hvqmGetState() == 0) {
                         hvqmPause();
                     } else if (hvqmGetState() == 1) {
@@ -385,7 +357,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
                         started = 0;
                     }
                 }
-                if (padAll[0].pressed & 0x1000) {
+                if (padAll.pressed & 0x1000) {
                     sndRequest(0x300, 6, 0x7F00, 0);
                     hvqmClose();
                     skipped = 1;
@@ -395,7 +367,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
             case 1:
                 break;
             case 2: {
-                PadInput *pad = padAll;
+                PadInput *pad = &padAll;
                 if (pad->pressed & 0x1000) {
                     sndRequest(0x300, 6, 0x7F00, 0);
                     hvqmClose();
@@ -433,8 +405,6 @@ end:
     sysWork.flags &= ~4;
     return skipped;
 }
-extern u8 sysWork[];
-extern u32 padAll[];
 
 void *movieGetFrame(void) {
     return (void *) (movieFrameBuffers[(movieFlags ^ 1) & 1]);
@@ -504,8 +474,6 @@ s32 movieDrawTask(s32 *arg0, u32 arg1) {
 s32 moviePlayTask(void *arg0, s32 arg1) {
     typedef struct S { s32 state; u32 flags; s16 h; s16 pad; s32 pad2[3]; s32 idx; s32 pad3; s32 c20; s32 c24; } S;
     typedef struct E { s32 w[32]; } E;
-    extern u8 sysWork[];
-    extern u32 padAll[];
     extern s32 moviePlaying;
     extern s32 movieOldDMACallback;
     extern void sndStreamFree();
@@ -572,7 +540,7 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
         }
         p->state++;
     case 0xD:
-        gf = (u32 *)(sysWork + 0x1370);
+        gf = &sysWork.flags;
         *gf |= 4;
         if (*gf & 0x10) {
             if (hvqmGetState() == 0) {
@@ -613,26 +581,26 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
                 } else if (hvqmGetState() == 0 && p->c24 > 10 && !(p->c24 & 1)) {
                     hvqmPause();
                 }
-                if (padAll[10] & 0x200) {
+                if (padAll.pressed & 0x200) {
                     p->state = 0xF0;
                     return 0;
                 }
                 break;
             case 2:
-                if (padAll[10] & 0x1000) {
+                if (padAll.pressed & 0x1000) {
                     sndRequest(0x300, 6, 0x7F00, 0);
                     p->state = 0xF0;
                     return 0;
                 }
                 break;
             case 3:
-                if (padAll[10] & 0x800) {
+                if (padAll.pressed & 0x800) {
                     p->state = 0xF0;
                     return 0;
                 }
                 break;
             case 4: {
-                u32 *q = &padAll[10];
+                u32 *q = &padAll.pressed;
                 if (*q & 0x1000) {
                     if (hvqmGetState() == 1) {
                         hvqmResume();
@@ -647,13 +615,13 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
                 break;
             }
             case 16:
-                if (*(u32 *)(padStates + 0x28) & 0x1300) {
+                if (padStates[0].pressed & 0x1300) {
                     p->state = 0xF0;
                     return 0;
                 }
                 break;
             case 17:
-                if (*(u32 *)(padStates + 0x68) & 0x1300) {
+                if (padStates[1].pressed & 0x1300) {
                     p->state = 0xF0;
                     return 0;
                 }
@@ -689,7 +657,7 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
         p->state = 0xF1;
     case 0xF1:
         if (!(movieFlags & 0x200)) {
-            *(u32 *)(sysWork + 0x1370) &= ~4;
+            sysWork.flags &= ~4;
             movieFlags = 0x200;
         } else {
             movieFlags = 0;
@@ -726,7 +694,7 @@ s32 movieGetFlags(void) {
 
 void movieCheckDiscError(void) {
     s32 discErrorCheck();
-    if (movieGetState() != 0 && (hvqmReadGetStatus(), discErrorCheck() != 0) && (*(u32 *)(sysWork + 0x1370) & 0x10)) {
+    if (movieGetState() != 0 && (hvqmReadGetStatus(), discErrorCheck() != 0) && (sysWork.flags & 0x10)) {
         if (hvqmGetState() == 0) {
             hvqmPause();
             return;
@@ -784,20 +752,20 @@ s32 movieMenuRun() {
     drawInit(0x100, 0);
     frameInit(0);
     frameLoopBegin();
-    *(s32 *)(sysWork + 0x4C) = 0;
-    *(s32 *)(sysWork + 0x50) = 0;
-    while (*(s32 *)(sysWork + 0x4C) >= 0) {
-        *(s32 *)(sysWork + 0x3C) = HSD_PadGetRawQueueCount();
-        while (*(u32 *)(sysWork + 0x3C) != 0) {
+    sysWork.result = 0;
+    sysWork.unk50 = 0;
+    while (sysWork.result >= 0) {
+        sysWork.padCount = HSD_PadGetRawQueueCount();
+        while (sysWork.padCount != 0) {
             padUpdate();
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
-            *(s32 *)(sysWork + 0x3C) = *(s32 *)(sysWork + 0x3C) - 1;
+            sysWork.padCount = sysWork.padCount - 1;
         }
         frameWait();
         fileUpdate(0);
-        *(s32 *)(sysWork + 0x3C) = 0;
+        sysWork.padCount = 0;
         padUpdate();
         movieMenuUpdate((u8 *) &s, 0);
         taskRunLists(0, 5);
@@ -808,11 +776,10 @@ s32 movieMenuRun() {
     frameLoopEnd();
     frameExit();
     drawExit();
-    return *(s32 *)(sysWork + 0x4C);
+    return sysWork.result;
 }
 
 s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
-    extern u32 padAll[];
     extern void movieMenuProc(void);
     if (arg1 != 0) {
         return 0;
@@ -826,7 +793,7 @@ s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
         break;
     case 1:
-        if (padAll[10] & 0x1000) {
+        if (padAll.pressed & 0x1000) {
             sndRequest(0x300, 6, 0x7F00, 0);
             *(s32 *)(arg0 + 0x1C) = 0xF0;
             *(s32 *)(arg0 + 0x20) = 0;
@@ -835,8 +802,8 @@ s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
         break;
     case 0xF0:
         *(s32 *)(arg0 + 0x1C) = -1;
-        *(s32 *)(sysWork + 0x5C) = *(s32 *)(arg0 + 0x20);
-        *(s32 *)(sysWork + 0x4C) = -1;
+        sysWork.unk5C = *(s32 *)(arg0 + 0x20);
+        sysWork.result = -1;
         break;
     }
     return 0;
@@ -859,14 +826,14 @@ s32 movieMenuProc(Arg800E8F4C *arg0, u16 arg1) {
         break;
     case 1:
         menuAdjustValue(&arg0->id, 0, 0x63, 1);
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             moviePlay(arg0->id, 0, 1);
         }
-        if (padAll[10] & 0x400) {
+        if (padAll.pressed & 0x400) {
             sndRequest(0x203, arg0->id, 0, 0);
             sndRequest(0x200, arg0->id, 0, 0);
         }
-        if (padAll[10] & 0x800) {
+        if (padAll.pressed & 0x800) {
             bgmStop();
         }
         break;

@@ -30,9 +30,7 @@ extern char lbl_801FE284[8];
 extern char lbl_801FE2A4[8];
 extern s16 dbgSelectVoices[];
 extern s32 dbgSelectStage;
-extern u32 padAll[];
 extern u8 lbl_801801E8[];
-extern u8 sysWork[];
 extern u8 videoConfig[];
 
 
@@ -63,7 +61,6 @@ typedef struct BRPad {
     u8 pad2c[0xc];
     s32 err;
 } BRPad;
-typedef struct Fn50F90Ent { u8 pad0[0x20]; u32 repeat; u32 held; u32 pressed; u8 pad2C[0x14]; } Fn50F90Ent;
 typedef struct SelectSource {
     u8 pad_0[0x18];
     u32 *chars;
@@ -97,33 +94,6 @@ typedef struct {
 
 #define va_start_(ap, fmt) __builtin_va_info(&ap)
 
-typedef struct SelectWork { u32 flags; u8 pad4[0x30]; s32 msg; s32 msgArg; u8 pad3C[0x10C]; } SelectWork;
-typedef struct GStPlayer {
-    u16 flags;
-    u8 pad2[4];
-    s16 state;
-    u8 pad8[2];
-    s16 chr;
-    s16 color;
-    u8 padE[0x56];
-    s32 members[9];
-    s32 memberColors[9];
-    u8 padAC[0xC4];
-} GStPlayer;
-typedef struct GSt {
-    s32 pad0[4];
-    s32 mode;
-    u8 pad14[0x1C];
-    s32 cpuChr;
-    s32 cpuColor;
-    u8 pad38[0x1C];
-    s32 playerMax;
-    s32 winsNeeded;
-    u8 pad5C[0x48];
-    GStPlayer players[4];
-    SelectWork *fight;
-} GSt;
-extern GSt gameWork;
 extern u8 HSD_VIData[];
 typedef struct A4C328 { u8 p0[2]; u8 state; u8 locked; u8 cursorKind; u8 f5; u8 itemCount; u8 cursor; u8 p8[8]; void *arg; u8 p14[8]; s32 step; s32 f20; s32 f24; s32 f28; } A4C328;
 typedef struct B4C328 { u8 p0[0x20]; s32 repeat; s32 held; s32 pressed; u8 p2C[0xC]; s32 err; s32 f3C; } B4C328;
@@ -148,7 +118,6 @@ static inline u32 ObjAllocGetPeak_8004A748(ObjAllocData4A748 *data) {
     }
     return data->peak;
 }
-extern Fn50F90Ent padStates[];
 s32 pauseDebugInit(void) {
     extern void pauseDebugUpdate(void);
     char *p = (char *) heapAlloc((Blk **) mainHeap, 0x28);
@@ -263,7 +232,7 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
         a->step++;
     case 0xF1:
         a->step = -1;
-        *(s32 *)(sysWork + 0x5C) = a->f20;
+        sysWork.unk5C = a->f20;
         *(s32 *)(pauseState + 4) = 0;
         *(s32 *)(pauseState + 6) = 0;
         heapFree((Blk **) mainHeap, (Blk *) a);
@@ -317,7 +286,7 @@ s32 pauseScreenTask(u8 *arg0, u32 arg1) {
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
         break;
     case 1:
-        if (padAll[10] & 0x1000) {
+        if (padAll.pressed & 0x1000) {
             sndRequest(0x300, 6, 0x7F00, 0);
             *(s32 *)(arg0 + 0x1C) = 0xF0;
             *(s32 *)(arg0 + 0x20) = 0;
@@ -327,7 +296,7 @@ s32 pauseScreenTask(u8 *arg0, u32 arg1) {
     case 0xF0:
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
     case 0xF1: {
-        struct { u8 pad[0x54]; s32 a; s32 pad2; s32 b; } *g = (void *)sysWork;
+        struct { u8 pad[0x54]; s32 a; s32 pad2; s32 b; } *g = (void *)&sysWork;
         *(s32 *)(arg0 + 0x1C) = -1;
         g->b = *(s32 *)(arg0 + 0x20);
         g->a = g->a + 1;
@@ -389,7 +358,7 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
     case 0x1FF:
         break;
     case 1:
-        if (!(padAll[9] & 0xF) && menuAdjustValue(&menu->resolution, 0, 8, 1)) {
+        if (!(padAll.held & 0xF) && menuAdjustValue(&menu->resolution, 0, 8, 1)) {
             *(s32 *)videoConfig = menu->resolution;
             HSD_VISetConfigure((void *) ((s32)renderModes[menu->resolution]));
         }
@@ -398,7 +367,7 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
         dbgPrintf("RESOLUTION %s\n", renderModeNames[menu->resolution]);
         break;
     case 2:
-        if (!(padAll[9] & 0xF) && menuAdjustValue(&menu->buffer, 0, 2, 1)) {
+        if (!(padAll.held & 0xF) && menuAdjustValue(&menu->buffer, 0, 2, 1)) {
             *(s32 *)(videoConfig + 4) = menu->buffer;
         }
         break;
@@ -406,7 +375,7 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
         dbgPrintf("BUFFER     %s\n", bufferNames[menu->buffer]);
         break;
     case 3:
-        if (!(padAll[9] & 0xF) && menuAdjustValue(&menu->gamma, 0, 2, 1)) {
+        if (!(padAll.held & 0xF) && menuAdjustValue(&menu->gamma, 0, 2, 1)) {
             *(s32 *)(videoConfig + 8) = menu->gamma;
             *(s32 *)(HSD_VIData + 0x44) = menu->gamma;
         }
@@ -415,7 +384,7 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
         dbgPrintf("GAMMA      %s\n", gammaNames[menu->gamma]);
         break;
     case 4:
-        if (!(padAll[9] & 0xF) && menuAdjustValue(&menu->zList, 0, 1, 1)) {
+        if (!(padAll.held & 0xF) && menuAdjustValue(&menu->zList, 0, 1, 1)) {
             *(s32 *)(videoConfig + 0x34) = menu->zList;
         }
         break;
@@ -424,7 +393,7 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
         dbgPrintOnOff((s32)work, menu->zList);
         break;
     case 5:
-        if (!(padAll[9] & 0xF) && menuAdjustValue(&menu->zSort, 0, 1, 1)) {
+        if (!(padAll.held & 0xF) && menuAdjustValue(&menu->zSort, 0, 1, 1)) {
             *(s32 *)(videoConfig + 0x38) = menu->zSort;
         }
         break;
@@ -433,7 +402,7 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
         dbgPrintOnOff((s32)work, menu->zSort);
         break;
     case 6:
-        if (!(padAll[9] & 0xF)) {
+        if (!(padAll.held & 0xF)) {
             menuAdjustValue(&menu->snapshot, 0, 0xFF, 1);
         }
         break;
@@ -529,7 +498,7 @@ s32 pauseGameTask(u8 *arg0, u32 arg1) {
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
         break;
     case 1:
-        if (padAll[10] & 0x1000) {
+        if (padAll.pressed & 0x1000) {
             sndRequest(0x300, 6, 0x7F00, 0);
             *(s32 *)(arg0 + 0x1C) = 0xF0;
             *(s32 *)(arg0 + 0x20) = 0;
@@ -539,7 +508,7 @@ s32 pauseGameTask(u8 *arg0, u32 arg1) {
     case 0xF0:
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
     case 0xF1: {
-        struct { u8 pad[0x54]; s32 a; s32 pad2; s32 b; } *g = (void *)sysWork;
+        struct { u8 pad[0x54]; s32 a; s32 pad2; s32 b; } *g = (void *)&sysWork;
         *(s32 *)(arg0 + 0x1C) = -1;
         g->b = *(s32 *)(arg0 + 0x20);
         g->a = g->a + 1;
@@ -596,7 +565,7 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         dbgPrintf(s + 0x1b0);
         break;
     case 1:
-        if (!(padAll[9] & 0xf)) {
+        if (!(padAll.held & 0xf)) {
             menuAdjustValue(p + 0x1b, 0, 3, 1);
             pauseGameLoad(p);
         }
@@ -605,7 +574,7 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         dbgPrintf(s + 0x1c0, p[0x1b]);
         break;
     case 2:
-        if (!(padAll[9] & 0xf)) {
+        if (!(padAll.held & 0xf)) {
             menuAdjustValue(p + 0x1c, 0, 3, 1);
             pauseGameStore(p);
         }
@@ -620,7 +589,7 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 3:
-        if (!(padAll[9] & 0xf)) {
+        if (!(padAll.held & 0xf)) {
             menuAdjustValue(p + 0x1d, 0, 0xf, 1);
             pauseGameStore(p);
         }
@@ -647,7 +616,7 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 4:
-        if (!(padAll[9] & 0xf)) {
+        if (!(padAll.held & 0xf)) {
             menuAdjustValue(p + 0x1e, 0, 7, 1);
             pauseGameStore(p);
         }
@@ -666,7 +635,7 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 5:
-        if (!(padAll[9] & 0xf)) {
+        if (!(padAll.held & 0xf)) {
             menuAdjustValue(p + 0x12, 0, 3, 1);
             dbgOptions[0x17] = p[0x12];
         }
@@ -681,7 +650,7 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
         }
         break;
     case 6:
-        if (!(padAll[9] & 0xf)) {
+        if (!(padAll.held & 0xf)) {
             menuAdjustValue(p + 0x13, 0, 7, 1);
             dbgOptions[0x18] = p[0x13];
         }
@@ -797,7 +766,7 @@ s32 pausePadConfigTask(Fn8004BEF4Obj *arg0, u32 arg1) {
         }
         break;
     case 1:
-        if (*(s32 *)(sysWork + 0x5C) == 1) {
+        if (sysWork.unk5C == 1) {
             arg0->timer = 0x14;
             arg0->state = 0xF0;
         }
@@ -809,7 +778,7 @@ s32 pausePadConfigTask(Fn8004BEF4Obj *arg0, u32 arg1) {
         if (arg0->unkC != NULL) {
             arg0->unkC[2] = 0xF9;
         }
-        *(s32 *)(sysWork + 0x5C) = arg0->unk4;
+        sysWork.unk5C = arg0->unk4;
         taskDelete(arg0);
         break;
     }
@@ -876,7 +845,7 @@ s32 pauseQuitTask(Fn4C014 *p, u32 arg1) {
         break;
     case 0xF0:
         if (p->f4 == 0) {
-            *(u32 *)(sysWork + 0x1370) |= 0x20;
+            sysWork.flags |= 0x20;
         }
         if (p->f4 == 0) {
             sndRequest(0x300, 6, 0x7F00, 0);
@@ -889,7 +858,7 @@ s32 pauseQuitTask(Fn4C014 *p, u32 arg1) {
         if (p->f8 != NULL) {
             p->f8[2] = 0xF9;
         }
-        *(s32 *)(sysWork + 0x5C) = p->f4;
+        sysWork.unk5C = p->f4;
         taskDelete(p);
         break;
     }
@@ -951,7 +920,7 @@ s16 pauseMenuUpdate(A4C328 *a, B4C328 *b) {
             pauseState[2] = 0;
             if (a->state == 0xF9) {
                 a->state = 0;
-                if (a->cursor == 3 && *(s32 *)(sysWork + 0x5C) == 0) {
+                if (a->cursor == 3 && sysWork.unk5C == 0) {
                     fadeFromTo(0, 0.0f, 255.0f, 10.0f);
                     fadeFromTo(1, 0.0f, 0.0f, 0.0f);
                     fadeSetHold(0);
@@ -1025,7 +994,7 @@ decide:
         a->step++;
     case 0xF1:
         a->step = -1;
-        *(s32 *)(sysWork + 0x5C) = a->f24;
+        sysWork.unk5C = a->f24;
         *(s32 *)((char *)pauseState + 8) = 0;
         *(s32 *)((char *)pauseState + 0xC) = 0;
         heapFree((Blk **) mainHeap, (Blk *) a);
@@ -1178,14 +1147,14 @@ s16 trainingMenuUpdate(BRCtx *a0, BRPad *a1)
             if (a0->state == 0xF9) {
                 a0->state = 0;
                 if (a0->cursor == 0xD) {
-                    if (Q32(sysWork, 0x5C) == 1) {
+                    if (sysWork.unk5C == 1) {
                         pauseState[1] = 0;
                         pauseState[2] = 0;
                         pauseState[0] = 0xF;
                         a0->timer = 0;
                         a0->step = 3;
                     }
-                } else if (a0->cursor == 0xF && Q32(sysWork, 0x5C) == 0) {
+                } else if (a0->cursor == 0xF && sysWork.unk5C == 0) {
                     fadeFromTo(0, 0.0f, 255.0f, 10.0f);
                     fadeFromTo(1, 0.0f, 0.0f, 0.0f);
                     fadeSetHold(0);
@@ -1211,54 +1180,54 @@ decide:
                         pauseState[2] = 0;
                         pauseState[0] = 0xF;
                         gameWork.fight->flags &= ~0x01800000;
-                        Q32(sysWork, 0x60) = 0;
-                        Q32(sysWork, 0x64) = a0->action + 0x11;
-                        Q32(sysWork, 0x68) = 0;
+                        sysWork.msgArg0 = 0;
+                        sysWork.msgArg1 = a0->action + 0x11;
+                        sysWork.msgArg2 = 0;
                         if (a0->block != 0) {
                             if (a0->block == 2) {
-                                Q32(sysWork, 0x68) |= 1;
+                                sysWork.msgArg2 |= 1;
                             }
-                            Q32(sysWork, 0x68) |= 2;
+                            sysWork.msgArg2 |= 2;
                         }
                         if (a0->quickRecovery != 0) {
-                            Q32(sysWork, 0x68) |= 4;
+                            sysWork.msgArg2 |= 4;
                         }
                         if (a0->airRecovery != 0) {
                             if (a0->airRecovery & 8) {
-                                Q32(sysWork, 0x68) |= 0x400;
-                                Q32(sysWork, 0x68) |= ((a0->airRecovery & 7) + 1) << 7;
+                                sysWork.msgArg2 |= 0x400;
+                                sysWork.msgArg2 |= ((a0->airRecovery & 7) + 1) << 7;
                             } else {
-                                Q32(sysWork, 0x68) |= a0->airRecovery << 7;
+                                sysWork.msgArg2 |= a0->airRecovery << 7;
                             }
                         }
                         if (a0->counterHit != 0) {
                             if (a0->counterHit == 2) {
-                                Q32(sysWork, 0x68) |= 0x20;
+                                sysWork.msgArg2 |= 0x20;
                             }
-                            Q32(sysWork, 0x68) |= 0x10;
+                            sysWork.msgArg2 |= 0x10;
                         }
                         if (a0->beastorize != 0) {
                             if (a0->beastorize == 2) {
-                                Q32(sysWork, 0x68) |= 0x10000;
+                                sysWork.msgArg2 |= 0x10000;
                             }
-                            Q32(sysWork, 0x68) |= 8;
+                            sysWork.msgArg2 |= 8;
                         }
                         if (a0->evadeThrows != 0) {
-                            Q32(sysWork, 0x68) |= a0->evadeThrows << 11;
+                            sysWork.msgArg2 |= a0->evadeThrows << 11;
                         }
                         if (a0->risingAttack != 0) {
-                            Q32(sysWork, 0x68) |= 0x40;
+                            sysWork.msgArg2 |= 0x40;
                         }
                         if (a0->gaugeRecovery != 0) {
                             switch (a0->gaugeRecovery) {
                             case 1:
-                                Q32(sysWork, 0x68) |= 0x4000;
+                                sysWork.msgArg2 |= 0x4000;
                                 break;
                             case 2:
-                                Q32(sysWork, 0x68) |= 0x8000;
+                                sysWork.msgArg2 |= 0x8000;
                                 break;
                             case 3:
-                                Q32(sysWork, 0x68) |= 0xC000;
+                                sysWork.msgArg2 |= 0xC000;
                                 break;
                             }
                         }
@@ -1344,7 +1313,7 @@ decide:
     case 3:
         a0->timer++;
         if (a0->timer > 10) {
-            gameWork.pad0[0] &= ~0x20;
+            gameWork.flags &= ~0x20;
             a0->action = 0;
             a0->allDisplay = 1;
             a0->block = 0;
@@ -1371,7 +1340,7 @@ decide:
         a0->step++;
     case 0xF1:
         a0->step = -1;
-        Q32(sysWork, 0x5C) = a0->result;
+        sysWork.unk5C = a0->result;
         Q32(pauseState, 8) = 0;
         Q32(pauseState, 0xC) = 0;
         heapFree((Blk **) mainHeap, (Blk *) a0);
@@ -1387,7 +1356,7 @@ decide:
     if (selected && trainingArrowAnim < 0) {         \
         textPutX((x) - 18.0f);               \
         textPutSize(0x24, 0x12);                \
-        if (Q32(sysWork, 0x34) & 2) {      \
+        if (sysWork.frame & 2) {      \
             textPutColor(-1);                    \
         }                                       \
         textPutStringPtr((u32)&lbl_801FE2F0);        \
@@ -1407,7 +1376,7 @@ decide:
 #define DRAW_RIGHT_ARROW()                      \
     if (selected && trainingArrowAnim > 0) {         \
         textPutSize(0x24, 0x12);                \
-        if (Q32(sysWork, 0x34) & 2) {      \
+        if (sysWork.frame & 2) {      \
             textPutColor(-1);                    \
         }                                       \
         textPutStringPtr((u32)&lbl_801FE2F8);        \
@@ -1933,11 +1902,11 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
         void *r;
         viewCamCreate();
         viewLightCreate(0, 0, 0);
-        gameWork.fight = (SelectWork *)heapAlloc((Blk **) mainHeap, sizeof(SelectWork));
-        memset(gameWork.fight, 0, sizeof(SelectWork));
+        gameWork.fight = (FightWork *)heapAlloc((Blk **) mainHeap, sizeof(FightWork));
+        memset(gameWork.fight, 0, sizeof(FightWork));
         r = scrCreate((s32)lbl_8018031C, 0xC, 0);
         if (r != 0) {
-            *(SelectWork **)(*(s32 *)((u8 *)r + 0x18) + 0x68) = gameWork.fight;
+            *(FightWork **)(*(s32 *)((u8 *)r + 0x18) + 0x68) = gameWork.fight;
         }
         for (i = 0; i < gameWork.playerMax; i++) {
             loader->chr[i] = -1;
@@ -1952,7 +1921,7 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
     case 1:
     case 0xF0:
         loader->flags |= 0x20;
-        if (((s32 *)sysWork)[0x54 / 4] == 0 && ((s32 *)sysWork)[0x58 / 4] == 0) {
+        if (sysWork.msgTarget == 0 && sysWork.msg == 0) {
             loader->flags &= ~0x20;
             for (i = 0; i < gameWork.playerMax; i++) {
                 s32 status = loader->source->playerFlags[i];
@@ -2128,8 +2097,8 @@ s32 dbgSelectInit(Fn50F90Obj *obj) {
             }
         }
     }
-    ((s32 *)sysWork)[0x54 / 4] = 0;
-    ((s32 *)sysWork)[0x58 / 4] = 0;
+    sysWork.msgTarget = 0;
+    sysWork.msg = 0;
     obj->workFlags |= 0x10;
     return 0;
 }
@@ -2405,7 +2374,7 @@ static inline s32 checkCancel_800512BC(s32 *arg0) {
         return 0;
     }
     arg0[0] |= 1;
-    if (padAll[10] & 0x10) {
+    if (padAll.pressed & 0x10) {
         sndRequest(0x300, 5, 0x7F00, 0);
         arg0[0] |= 2;
         return -1;

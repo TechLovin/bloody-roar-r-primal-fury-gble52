@@ -81,7 +81,6 @@ typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
 extern E88 *packTable;
 extern E88 *packFound;
-extern u8 sysWork[];
 s32 poolCreate(s32 arg0, s32 arg1);
 extern char lbl_801FD8B8;
 void dbgReportStats(s32 arg0) {
@@ -143,7 +142,7 @@ loop_1:
 }
 
 void sysCheckReset(void) {
-    u32 flags = *(u32 *)(sysWork + 0x1370);
+    u32 flags = sysWork.flags;
     if ((flags & 0x10) && !(flags & 4)) {
         audioStopAllSounds();
         bgmStop();

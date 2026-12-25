@@ -15,8 +15,6 @@
 #include "auto/text_800E7A18.h"
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-extern u32 padAll[];
-extern u8 sysWork[];
 void bgmCheckDiscError(void) {
     if (DTKGetState() != 0U) {
         DTKGetCurrentTrack();
@@ -33,25 +31,25 @@ s32 sndMenuRun() {
     drawInit(0x100, 0);
     frameInit(0);
     frameLoopBegin();
-    *(s32 *)(sysWork + 0x4C) = 0;
-    *(s32 *)(sysWork + 0x50) = 0;
-    while (*(s32 *)(sysWork + 0x4C) >= 0) {
-        *(s32 *)(sysWork + 0x3C) = frameWait();
+    sysWork.result = 0;
+    sysWork.unk50 = 0;
+    while (sysWork.result >= 0) {
+        sysWork.padCount = frameWait();
         fileUpdate(0);
-        while (*(u32 *)(sysWork + 0x3C) != 0) {
+        while (sysWork.padCount != 0) {
             padUpdate();
             sndMenuUpdate((u8 *) &s, 0);
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
-            *(s32 *)(sysWork + 0x3C) = *(s32 *)(sysWork + 0x3C) - 1;
+            sysWork.padCount = sysWork.padCount - 1;
         }
         frameDraw();
     }
     frameLoopEnd();
     frameExit();
     drawExit();
-    return *(s32 *)(sysWork + 0x4C);
+    return sysWork.result;
 }
 
 /* The sound test's menu object; sndMenuUpdate runs it, sndMenuProc handles its items. */
@@ -123,7 +121,7 @@ s32 sndMenuUpdate(u8 *arg0, u32 arg1) {
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
         break;
     case 1:
-        if (padAll[10] & 0x1000) {
+        if (padAll.pressed & 0x1000) {
             sndRequest(0x300, 6, 0x7F00, 0);
             *(s32 *)(arg0 + 0x1C) = 0xF0;
             *(s32 *)(arg0 + 0x20) = 0;
@@ -140,8 +138,8 @@ s32 sndMenuUpdate(u8 *arg0, u32 arg1) {
         optionData[6] = *(s16 *)(arg0 + 0x3C);
         optionData[5] = *(s16 *)(arg0 + 0x3E);
         *(s32 *)(arg0 + 0x1C) = -1;
-        *(s32 *)(sysWork + 0x5C) = *(s32 *)(arg0 + 0x20);
-        *(s32 *)(sysWork + 0x4C) = -1;
+        sysWork.unk5C = *(s32 *)(arg0 + 0x20);
+        sysWork.result = -1;
         break;
     }
     return 0;
@@ -185,12 +183,12 @@ s32 sndMenuProc(SoundMenu *menu, u16 msg) {
         break;
     case 5:
         menuAdjustValue(&menu->bgm, 0, 0xFF, 1);
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             sndRequest(0x203, menu->bgm, 0, 0);
             sndRequest(0x200, menu->bgm, 0, 0);
             menu->bgmPaused = 0;
         }
-        if (padAll[10] & 0x200) {
+        if (padAll.pressed & 0x200) {
             bgmStop();
             menu->bgmPaused = 0;
         }
@@ -199,7 +197,7 @@ s32 sndMenuProc(SoundMenu *menu, u16 msg) {
         dbgPrintf("BGM  PLAY  %02X\n", menu->bgm);
         break;
     case 6:
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             switch (menu->bgmPaused) {
             case 0:
                 menu->bgmPaused = 1;
@@ -223,7 +221,7 @@ s32 sndMenuProc(SoundMenu *menu, u16 msg) {
         }
         break;
     case 7:
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             bgmFadeOut();
         }
         break;
@@ -232,7 +230,7 @@ s32 sndMenuProc(SoundMenu *menu, u16 msg) {
         break;
     case 8:
         menuAdjustValue(&menu->bank, 0, 30, 0);
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             while (menu->loadedBanks) {
                 menu->loadedBanks--;
                 sndBankUnload();
@@ -310,10 +308,10 @@ s32 sndMenuProc(SoundMenu *menu, u16 msg) {
         break;
     case 9:
         menuAdjustValue(&menu->sound, 0, 0xFF, 0);
-        if (padAll[8] & 0x100) {
+        if (padAll.repeat & 0x100) {
             sndRequest(0x308, menu->sound + (menu->group << 8), 0x7F00, 0);
         }
-        if (padAll[10] & 0x200) {
+        if (padAll.pressed & 0x200) {
             sndRequest(0x303, menu->sound + (menu->group << 8), 0x7F00, 0);
         }
         break;
@@ -322,13 +320,13 @@ s32 sndMenuProc(SoundMenu *menu, u16 msg) {
         break;
     case 10:
         menuAdjustValue(&menu->sound, 0, 0xFF, 0);
-        if (padAll[10] & 0x100) {
+        if (padAll.pressed & 0x100) {
             sndRequest(0x306, menu->sound + (menu->group << 8), 0x7F00, 0);
         }
-        if (padAll[11] & 0x100) {
+        if (padAll.released & 0x100) {
             sndRequest(0x307, menu->sound + (menu->group << 8), 0x7F00, 0);
         }
-        if (padAll[10] & 0x200) {
+        if (padAll.pressed & 0x200) {
             sndRequest(0x303, -1, 0x7F00, 0);
         }
         break;

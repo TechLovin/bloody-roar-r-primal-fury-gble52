@@ -1,5 +1,6 @@
 /* 0x800A3C58-0x800B083C. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_80013358.h"
 #include "auto/text_80017E34.h"
@@ -36,7 +37,6 @@ extern u32 texTevChanged;
 extern u8 *romFontData;
 extern u8 *romFontTexels;
 extern u8 HSD_VIData[];
-extern u8 sysWork[];
 
 typedef struct { u32 count; void *ent[1]; } SprGroup;
 typedef struct { u8 pad0[0xC]; s32 w; s32 h; } SprFrame;
@@ -786,7 +786,7 @@ void texSetIndirect(s32 arg0) {
     }
     GXLoadTexMtxImm(m, 0x1E, 0);
     texRipplePhase -= 0.06f;
-    if ((*(u32 *)(sysWork + 0x34) >> 2) & 1) {
+    if ((sysWork.frame >> 2) & 1) {
         if (texRippleBack & 1) {
             *p = *p + *(f32 *)(b + 0x390);
             if (lbl_8020114C != *(f32 *)(b + 0x38C) && *p > *(f32 *)(b + 0x38C)) {
@@ -1261,7 +1261,7 @@ void fn_800A5C18(void) {
 
 u8 *spriteAlloc(u32 arg0, u32 arg1) {
     Ent800A5C *e;
-    if (*(u32 *)(sysWork + 0x3C) != 0) {
+    if (sysWork.padCount != 0) {
         return NULL;
     }
     if (arg0 > 7) {
@@ -1759,7 +1759,7 @@ s32 readBytesBE(u8 *arg0, u8 arg1) {
 
 void textPutEnd(void) {
     extern SndBuf711 *textCur;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur = 0;
         }
@@ -1770,7 +1770,7 @@ void textPutStringPtr(u32 arg0) {
     extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x81;
             q = textCur->cur;
@@ -1779,7 +1779,7 @@ void textPutStringPtr(u32 arg0) {
                 arg0 >>= 8;
             }
             textCur->cur = q + 4;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -1793,11 +1793,11 @@ void textPutString(const char *arg0) {
     extern SndBuf711 *textCur;
     u8 *str;
 
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL && textCur->cur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL && textCur->cur != NULL) {
         str = SndBuf711_putString(&textCur, arg0);
         *textCur->cur++ = 0x81;
         SndBuf711_putWord(&textCur, (u32)str);
-        if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL && textCur->cur != NULL) {
+        if (sysWork.padCount == 0 && textCur != NULL && textCur->cur != NULL) {
             *textCur->cur = 0;
         }
     }
@@ -1810,7 +1810,7 @@ void textPutNumber(s32 arg0, s32 arg1) {
     s32 k;
     u32 w;
     u32 i;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL && textCur->cur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL && textCur->cur != NULL) {
         *textCur->cur++ = 0x82;
         t = arg0;
         n = 0;
@@ -1846,7 +1846,7 @@ void textPutNumber(s32 arg0, s32 arg1) {
             k++;
         }
         *textCur->cur++ = 0;
-        if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (sysWork.padCount == 0 && textCur != NULL) {
             if (textCur->cur != NULL) {
                 *textCur->cur = 0;
             }
@@ -1857,13 +1857,13 @@ void textPutNumber(s32 arg0, s32 arg1) {
 void textPutSizeDepth(u8 arg0, u8 arg1, s8 arg2) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x83;
             *textCur->cur++ = arg0;
             *textCur->cur++ = arg1;
             *textCur->cur++ = arg2;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -1876,12 +1876,12 @@ void textPutSizeDepth(u8 arg0, u8 arg1, s8 arg2) {
 void textPutSize(u8 arg0, u8 arg1) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x84;
             *textCur->cur++ = arg0;
             *textCur->cur++ = arg1;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -1894,11 +1894,11 @@ void textPutSize(u8 arg0, u8 arg1) {
 void textPutDepth(u8 arg0) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x85;
             *textCur->cur++ = arg0;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -1911,14 +1911,14 @@ void textPutDepth(u8 arg0) {
 void textPutFontDef(s8 arg0, u32 arg1, u32 arg2, u32 arg3) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x86;
             SndBuf711_putWord(&textCur, arg1);
             *(u32 *)textCur->cur = arg2;
             textCur->cur += 4;
             SndBuf711_putWord(&textCur, arg3);
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -1932,7 +1932,7 @@ void textPutColor(u32 arg0) {
     extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x87;
             q = textCur->cur;
@@ -1941,7 +1941,7 @@ void textPutColor(u32 arg0) {
                 arg0 >>= 8;
             }
             textCur->cur = q + 4;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -1954,13 +1954,13 @@ void textPutColor(u32 arg0) {
 void textPutRGB(u8 arg0, u8 arg1, u8 arg2) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x88;
             *textCur->cur++ = arg0;
             *textCur->cur++ = arg1;
             *textCur->cur++ = arg2;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -1973,11 +1973,11 @@ void textPutRGB(u8 arg0, u8 arg1, u8 arg2) {
 void textPutAlpha(u8 arg0) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x89;
             *textCur->cur++ = arg0;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -1990,11 +1990,11 @@ void textPutAlpha(u8 arg0) {
 void textPutFont(u8 arg0) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x8A;
             *textCur->cur++ = arg0;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2007,13 +2007,13 @@ void textPutFont(u8 arg0) {
 void textPutFontTex(u8 arg0, u8 arg1, u8 arg2) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x92;
             *textCur->cur++ = arg0;
             *textCur->cur++ = arg1;
             *textCur->cur++ = arg2;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2026,12 +2026,12 @@ void textPutFontTex(u8 arg0, u8 arg1, u8 arg2) {
 void textPutPos(s16 arg0, s16 arg1) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x8B;
             SndBuf711_put16be(&textCur, arg0);
             SndBuf711_put16be(&textCur, arg1);
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2046,7 +2046,7 @@ void textPutX(s16 arg0) {
     u8 *q;
     s32 i;
     u32 v;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x9E;
             v = arg0;
@@ -2056,7 +2056,7 @@ void textPutX(s16 arg0) {
                 v >>= 8;
             }
             textCur->cur = q + 2;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2069,11 +2069,11 @@ void textPutX(s16 arg0) {
 void textPutMoveX(s32 arg0) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x8C;
             *textCur->cur++ = arg0;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2086,11 +2086,11 @@ void textPutMoveX(s32 arg0) {
 void textPutMoveY(u8 arg0) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x8D;
             *textCur->cur++ = arg0;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2103,11 +2103,11 @@ void textPutMoveY(u8 arg0) {
 void textPutRenderMode(u8 arg0) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x8E;
             *textCur->cur++ = arg0;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2121,7 +2121,7 @@ void textPutFlags(u32 arg0) {
     extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x8F;
             q = textCur->cur;
@@ -2130,7 +2130,7 @@ void textPutFlags(u32 arg0) {
                 arg0 >>= 8;
             }
             textCur->cur = q + 4;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2144,7 +2144,7 @@ void textPutFlagsAnd(u32 arg0) {
     extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x90;
             q = textCur->cur;
@@ -2153,7 +2153,7 @@ void textPutFlagsAnd(u32 arg0) {
                 arg0 >>= 8;
             }
             textCur->cur = q + 4;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2167,7 +2167,7 @@ void textPutFlagsOr(u32 arg0) {
     extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x91;
             q = textCur->cur;
@@ -2176,7 +2176,7 @@ void textPutFlagsOr(u32 arg0) {
                 arg0 >>= 8;
             }
             textCur->cur = q + 4;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2189,14 +2189,14 @@ void textPutFlagsOr(u32 arg0) {
 void textPutCamViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x93;
             SndBuf711_put16be(&textCur, arg0);
             SndBuf711_put16be(&textCur, arg1);
             SndBuf711_put16be(&textCur, arg2);
             SndBuf711_put16be(&textCur, arg3);
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2209,13 +2209,13 @@ void textPutCamViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
 void textPutCamPos(u32 arg0, s16 arg1, s16 arg2) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x94;
             SndBuf711_put32(&textCur, arg0);
             SndBuf711_put16(&textCur, arg1);
             SndBuf711_put16(&textCur, arg2);
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2229,7 +2229,7 @@ void textPutCamFlags(u32 arg0, u32 arg1) {
     extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x95;
             q = textCur->cur;
@@ -2244,7 +2244,7 @@ void textPutCamFlags(u32 arg0, u32 arg1) {
                 arg1 >>= 8;
             }
             textCur->cur = q + 4;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2258,7 +2258,7 @@ void textPutCamFlagsOr(u32 arg0, u32 arg1) {
     extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x96;
             q = textCur->cur;
@@ -2273,7 +2273,7 @@ void textPutCamFlagsOr(u32 arg0, u32 arg1) {
                 arg1 >>= 8;
             }
             textCur->cur = q + 4;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2287,7 +2287,7 @@ void textPutCamFlagsAnd(u32 arg0, u32 arg1) {
     extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x97;
             q = textCur->cur;
@@ -2302,7 +2302,7 @@ void textPutCamFlagsAnd(u32 arg0, u32 arg1) {
                 arg1 >>= 8;
             }
             textCur->cur = q + 4;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2315,14 +2315,14 @@ void textPutCamFlagsAnd(u32 arg0, u32 arg1) {
 void textPutViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x98;
             SndBuf711_put16be(&textCur, arg0);
             SndBuf711_put16be(&textCur, arg1);
             SndBuf711_put16be(&textCur, arg2);
             SndBuf711_put16be(&textCur, arg3);
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2334,7 +2334,7 @@ void textPutViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
 
 void textPutScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern SndBuf711 *textCur;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x99;
             if (arg0 < 0) arg0 = 0;
@@ -2343,7 +2343,7 @@ void textPutScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
             SndBuf711_putHalf(&textCur, arg1);
             SndBuf711_putHalf(&textCur, arg2);
             SndBuf711_putHalf(&textCur, arg3);
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 if (textCur->cur != NULL) {
                     *textCur->cur = 0;
                 }
@@ -2354,13 +2354,13 @@ void textPutScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
 
 void textPutPushPos(s16 arg0, s16 arg1) {
     extern SndBuf711 *textCur;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x9A;
             SndBuf711_putHalf(&textCur, arg0);
             SndBuf711_putHalf(&textCur, arg1);
             textCur->cur += 0x14;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 if (textCur->cur != NULL) {
                     *textCur->cur = 0;
                 }
@@ -2372,10 +2372,10 @@ void textPutPushPos(s16 arg0, s16 arg1) {
 void textPutPopPos(void) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x9B;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2388,7 +2388,7 @@ void textPutPopPos(void) {
 void textPutSprite(u16 arg0, s16 arg1, s16 arg2, u32 arg3, s16 arg4, s16 arg5, u32 arg6) {
     extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+    if (sysWork.padCount == 0 && textCur != NULL) {
         if (textCur->cur != NULL) {
             *textCur->cur++ = 0x9C;
             SndBuf711_put16(&textCur, arg0);
@@ -2401,7 +2401,7 @@ void textPutSprite(u16 arg0, s16 arg1, s16 arg2, u32 arg3, s16 arg4, s16 arg5, u
             *textCur->cur++ = arg6 >> 16;
             *textCur->cur++ = arg6 >> 8;
             *textCur->cur++ = arg6;
-            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (sysWork.padCount == 0 && textCur != NULL) {
                 q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -3176,7 +3176,7 @@ void spriteListFree(s32 arg0) {
 u8 *spriteListAdd(u32 arg0) {
     extern Hdr800AA *spriteListCur;
     Ent800AA *e;
-    if (*(u32 *)(sysWork + 0x3C) != 0) {
+    if (sysWork.padCount != 0) {
         return NULL;
     }
     if (spriteListCur->tail != NULL) {
@@ -3451,7 +3451,7 @@ s32 primFlagsAnd(s32 arg0) {
 void *primAlloc(u8 type) {
     extern EffList *primCur;
     EffNode *p = NULL;
-    if (*(u32 *)(sysWork + 0x3C) != 0) {
+    if (sysWork.padCount != 0) {
         return NULL;
     }
     if (primCur != NULL) {

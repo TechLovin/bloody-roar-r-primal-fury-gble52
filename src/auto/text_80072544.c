@@ -1178,10 +1178,9 @@ typedef struct ColSet {
     ColShape *shapes;
 } ColSet;
 
-extern u8 sysWork[];
 
 static inline void *getIdentityMtx(void) {
-    return sysWork;
+    return (u8 *)&sysWork;
 }
 
 /* dst = matrix of the model's joint, the identity matrix for a negative number */

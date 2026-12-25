@@ -19,7 +19,6 @@
 extern f32 lbl_80201504;
 extern f32 lbl_80201508;
 extern s32 **fxSparkPool;
-extern u8 sysWork[];
 
 typedef struct FxSegA {
     u32 flags; u8 pad4[0x28]; f32 unk2C; u8 pad30[8]; f32 **nodes; f32 *unk3C; f32 *lens; s16 count; u8 pad46[4]; s16 unk4A; u8 pad4C[8]; f32 unk54; f32 unk58; f32 unk5C; f32 unk60;
@@ -402,7 +401,7 @@ s32 fxBoltTask(u8 *p, u32 flags) {
             return 1;
         }
         if (flags & 0x800) {
-            s32 *g = (s32 *)sysWork;
+            s32 *g = (s32 *)&sysWork;
             if (g[0x16] == 0x3E9) {
                 HSD_GObjFree(*(void **)(p + 0x20));
                 taskReply();
@@ -904,7 +903,7 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
             return 1;
         }
         if (arg1 & 0x800) {
-            E5B4C_G *g = (E5B4C_G *)sysWork;
+            E5B4C_G *g = (E5B4C_G *)&sysWork;
             if ((s32)g->msg == 0x3E9) {
                 this->state = 0xF1;
                 taskReply();

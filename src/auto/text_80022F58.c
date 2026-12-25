@@ -18,18 +18,9 @@
 #include "auto/text_80006680.h"
 
 typedef struct St80026 { s32 f0; s32 f4; s32 chrIndex; s32 flags; s32 attack; s32 action; s32 keyCount; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 wait; u8 *f524; } St80026;
-typedef struct GSt {
-    s32 flags; s32 f4; s32 f8; s32 phase; s32 mode; s32 f14; s32 playerCount; s32 f1C; s32 f20;
-    u8 pad24[0x44 - 0x24]; s32 stage; s32 rematchCount; u8 pad4C[0x54 - 0x4C]; s32 playerMax;
-    u8 pad58[0x98 - 0x58]; s32 startStage; s32 f9C; u8 padA0[0x684 - 0xA0]; s32 f684;
-      u8 pad688[0x6B8 - 0x688];
-} GSt;
 GSt gameWork;
 typedef struct { u8 pad0[0x64]; s32 x[9]; s32 y[9]; u8 pad1[0x16C - 0xAC]; s32 z; } P800239;
 typedef struct SelE { s16 pad0; s16 f2; s16 f4; s16 f6; s16 f8; s16 fA; } SelE;
-typedef struct PadState { u8 pad0[0x20]; u32 repeat; u32 held; u32 pressed; u32 released; u8 pad30[8]; s32 err; u8 pad3C[4]; } PadState;
-extern PadState padAll[];
-extern u8 sysWork[];
 void gameInit(s32 arg0) {
     s32 *h;
     switch (arg0) {
@@ -169,7 +160,7 @@ void gameStart(s32 arg0) {
     s32 *q;
     s32 i;
     pad[0] = 0;
-    if (*(s32 *)(sysWork + 0x44) == 9) {
+    if (sysWork.unk44 == 9) {
         u8 *a = (u8 *)dbgOptions;
         *(s32 *)(g + 0x50) = *(s16 *)(a + 0x34);
         *(s32 *)(g + 0xC0) = *(s16 *)(a + 0xC);
@@ -814,8 +805,8 @@ void gameEnd(s32 unused) {
         gameRemovePlayers(0); break;
     case 7: gameRemovePlayers(2); break;
     }
-    *(s32 *)(sysWork + 0x4C) = -1;
-    *(s32 *)(sysWork + 0x44) = 3;
+    sysWork.result = -1;
+    sysWork.unk44 = 3;
     g[0] = 0;
     g[3] = 0;
     g[8] = 0;
@@ -986,7 +977,6 @@ void gameCheckContinue(void) {
     }
 }
 
-extern u8 padStates[];
 s32 gameCountJoined(s32 arg0) {
     u8 *g = (u8 *)&gameWork;
     s16 *p = (s16 *)(g + 0xA4);
@@ -1030,7 +1020,7 @@ void gameSetWinner(u16 *arg0, s32 arg1) {
 
 s32 gameSkipPressed(s32 arg0) {
     u8 *g = (u8 *)&gameWork;
-    u8 *q = padStates;
+    u8 *q = (u8 *)padStates;
     u8 *e = g + 0xA4;
     s32 i;
     for (i = 0; i < *(s32 *)(g + 0x54); i++) {
@@ -1104,7 +1094,7 @@ s32 gameTask(s32 *arg0, u32 arg1) {
         gameClear(0);
         *arg0 += 1;
     case 1:
-        mode = (s32 *)(sysWork + 0x44);
+        mode = &sysWork.unk44;
         if (*mode == 7) {
             break;
         }
@@ -1158,7 +1148,7 @@ void gameUpdatePlayers(s32 unused0) {
     E24D94 *e;
 
     e = p = ((G24D94 *)&gameWork)->e;
-    if (*(s32 *)(sysWork + 0x44) == 9) {
+    if (sysWork.unk44 == 9) {
         return;
     }
     switch (gameWork.phase) {
@@ -1186,16 +1176,16 @@ void gameUpdatePlayers(s32 unused0) {
         if (!cnt) {
             break;
         }
-        padAll->held = padAll->pressed = padAll->repeat = padAll->released = 0;
-        padAll->err = 0;
+        padAll.held = padAll.pressed = padAll.repeat = padAll.released = 0;
+        padAll.err = 0;
         for (j = 0; j < gameWork.playerMax; j++) {
             if (e[j].state == 2 && e[j].stateTime > 10) {
-                padAll->held |= ((PadState *)padStates)[j].held;
-                padAll->pressed |= ((PadState *)padStates)[j].pressed;
-                padAll->repeat |= ((PadState *)padStates)[j].repeat;
-                padAll->released |= ((PadState *)padStates)[j].released;
-                if (((PadState *)padStates)[j].err < 0) {
-                    padAll->err = -1 - j;
+                padAll.held |= padStates[j].held;
+                padAll.pressed |= padStates[j].pressed;
+                padAll.repeat |= padStates[j].repeat;
+                padAll.released |= padStates[j].released;
+                if (padStates[j].err < 0) {
+                    padAll.err = -1 - j;
                 }
             }
         }
@@ -1265,7 +1255,7 @@ void gameUpdatePause(s32 unused0) {
         break;
     case 1: case 2: case 3: case 5: case 6: case 7:
         if (g[0] & 0x20) {
-            if (pauseUpdate(padAll) < 0) {
+            if (pauseUpdate((u32 *)&padAll) < 0) {
                 taskSendAll(1);
                 gameEnd(0);
             }

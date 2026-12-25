@@ -70,7 +70,6 @@ typedef struct { s32 flags; E4 *archive; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 offset; u32 packedSize; u32 size; } E5AC;
 extern E88 *packTable;
 extern E88 *packFound;
-extern u8 sysWork[];
 s32 poolCreate(s32 arg0, s32 arg1);
 extern char lbl_8017B8B8[];
 extern char lbl_801FD8B8;

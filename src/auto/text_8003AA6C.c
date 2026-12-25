@@ -1,5 +1,6 @@
 /* 0x8003AA6C-0x8003B800. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8001E430.h"
 #include "auto/text_800393D8.h"
@@ -10,8 +11,6 @@
 extern u8 saveData[];
 
 typedef struct { u8 pad[0x88]; u16 buf[16]; s16 head; s16 tail; s16 idle; } InputHist;
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
 typedef struct { u32 on[16]; u32 off[16]; u32 idle; u32 count; } InputTimer;
 
 static inline void InputHist_Init(u8 *p) {

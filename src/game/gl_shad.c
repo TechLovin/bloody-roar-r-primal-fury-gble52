@@ -29,7 +29,6 @@ typedef struct LNode { struct LNode *prev; struct LNode *next; struct LObj *obj;
 typedef struct LObj { int unk0; u32 flags; } LObj;
 typedef struct LOwner { char pad[0x14]; u32 flags; LNode *list; } LOwner;
 typedef struct ZNode { u16 id; u8 pad2[6]; struct ZNode *next; u8 padC[0x1C]; ZSub *sub; } ZNode;
-extern u8 sysWork[];
 void shadowRender();
 
 /* shadow.h accessors */
@@ -451,7 +450,7 @@ static inline f32 getJointY(char *obj, s32 idx) {
 }
 
 static inline void sendEvent(char *p, s32 arg) {
-    u8 *work = sysWork;
+    u8 *work = sysWork.padStatus;
     *(s32 *)(work + 0x60) = 12;
     *(s32 *)(work + 0x64) = arg;
     *(s32 *)(work + 0x68) = *(s32 *)(p + 4);

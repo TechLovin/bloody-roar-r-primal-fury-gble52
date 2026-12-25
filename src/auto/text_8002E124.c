@@ -19,7 +19,6 @@ extern f32 lbl_802004F4;
 extern f32 lbl_802004F8;
 extern s32 nameEntryCur;
 extern u8 lbl_801788C8[];
-extern u8 sysWork[];
 
 typedef struct UnkE {
     char pad0[0x8];
@@ -49,10 +48,7 @@ typedef struct UnkD {
 } UnkD;
 typedef struct F164Ctx { u8 pad0[0x10]; u8 *ents[0x17]; u8 pad6C[0xC4 - 0x6C]; u8 *pC4; u8 *pC8; u8 padCC[0xD8 - 0xCC]; s32 start; s32 firstSlot; u8 padE0[4]; s32 fE4; } F164Ctx;
 typedef struct TblEnt8C { u8 pad[0x30]; u8 a, b, c, d; } TblEnt8C;
-typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
-extern GSt gameWork;
 extern char lbl_8017E350[];
-extern u8 padStates[];
 void *nameEntryCreate(void *arg0, s32 arg1) {
     s32 t;
     u8 *p;
@@ -219,7 +215,7 @@ s32 nameEntryScroll(ResultCtx *arg0) {
             }
         }
         arg0->fE0 = 3;
-        *(s32 *)(sysWork + 0x60) = 4;
+        sysWork.msgArg0 = 4;
         taskSendAll(0x10000);
     } else if (arg0->flags & 2) {
         arg0->firstSlot++;
@@ -262,7 +258,7 @@ s32 nameEntryScroll(ResultCtx *arg0) {
             }
         }
         arg0->fE0 = 3;
-        *(s32 *)(sysWork + 0x60) = 5;
+        sysWork.msgArg0 = 5;
         taskSendAll(0x10000);
     }
     return 0;
@@ -295,16 +291,9 @@ s32 nameEntryPutLetter(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-typedef struct PadInput8002E64C {
-    u8 pad0[0x20];
-    u32 repeat;
-    u32 held;
-    u32 pressed;
-    u8 pad2C[0x14];
-} PadInput8002E64C;
 
 s32 nameEntryInput(u8 *arg0, s32 arg1) {
-    PadInput8002E64C *pad;
+    PadInput *pad;
     s32 idx;
     s32 res = 0;
     u32 flags = *(u32 *)(arg0 + 0xCC);
@@ -317,7 +306,7 @@ s32 nameEntryInput(u8 *arg0, s32 arg1) {
     }
     if (!(flags & 4)) {
         if (*(s32 *)(arg0 + 0xE4) == 0) {
-            pad = (PadInput8002E64C *)padStates;
+            pad = padStates;
             pad += idx;
             in = pad->repeat;
             if (in & 0x40001) {
@@ -347,7 +336,7 @@ s32 nameEntryInput(u8 *arg0, s32 arg1) {
             *(s32 *)(arg0 + 0xE4) = *(s32 *)(arg0 + 0xE4) - 1;
         }
     }
-    pad = (PadInput8002E64C *)padStates;
+    pad = padStates;
     pad += idx;
     in = pad->pressed;
     if (in & 0x100) {
@@ -691,7 +680,7 @@ s32 nameEntryInitSprites(EE2CCtx *arg0, s32 arg1) {
     }
     nameEntrySetSizes((UnkD *)arg0, arg1);
     arg0->fE0 = 0x64;
-    *(s32 *)(sysWork + 0x60) = 0;
+    sysWork.msgArg0 = 0;
     taskSendAll(0x10000);
     return 0;
 }
@@ -767,7 +756,7 @@ s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
         *(s32 *)(a + 8) |= 0x20;
     }
     arg0->fE4 = 6;
-    *(s32 *)(sysWork + 0x60) = 1;
+    sysWork.msgArg0 = 1;
     taskSendAll(0x10000);
     return 0;
 }
@@ -818,7 +807,7 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
         }
         arg0->name[arg0->position - 1] = tbl->pad0[idx];
         arg0->fE0 = 6;
-        *(s32 *)(sysWork + 0x60) = 2;
+        sysWork.msgArg0 = 2;
         taskSendAll(0x10000);
     } else {
         for (i = 0; i < 3; i++) {
@@ -838,7 +827,7 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
         e->animFlags |= 4;
         arg0->name[arg0->position] = 0x20;
         arg0->fE0 = 6;
-        *(s32 *)(sysWork + 0x60) = 3;
+        sysWork.msgArg0 = 3;
         taskSendAll(0x10000);
     }
     return 0;
@@ -878,14 +867,14 @@ s32 nameEntryFinish(u8 *o) {
         }
     }
     *(s32 *)(o + 0xE0) = 0x12;
-    *(s32 *)(sysWork + 0x60) = 6;
+    sysWork.msgArg0 = 6;
     taskSendAll(0x10000);
     return 0;
 }
 
 s32 nameEntryClose(u8 *arg0) {
     *(s32 *)(arg0 + 0xE0) = 0x32;
-    *(s32 *)(sysWork + 0x60) = 7;
+    sysWork.msgArg0 = 7;
     taskSendAll(0x10000);
     return 0;
 }
@@ -996,7 +985,7 @@ void fightCreate(s32 unused0) {
 }
 
 void fightSend(s32 arg0) {
-    *(s32 *)(sysWork + 0x60) = arg0;
+    sysWork.msgArg0 = arg0;
     taskSendAll(0x4000);
 }
 

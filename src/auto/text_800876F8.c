@@ -23,8 +23,6 @@
 #include "string.h"
 extern char lbl_80187508[];
 
-extern u32 padAll[];
-extern u8 sysWork[];
 s32 menuTestRun() {
     u8 *g;
     s32 *cnt;
@@ -37,7 +35,7 @@ s32 menuTestRun() {
     frameInit(0);
     frameLoopBegin();
     drawInit(0x100, 0);
-    g = sysWork;
+    g = sysWork.padStatus;
     res = (s32 *)(g + 0x4C);
     *res = 0;
     *(s32 *)(g + 0x50) = 0;
@@ -48,7 +46,7 @@ s32 menuTestRun() {
         neg = -1;
         while ((u32)*cnt != 0) {
             padUpdate();
-            if (pauseUpdate(padAll) < 0) {
+            if (pauseUpdate((u32 *)&padAll) < 0) {
                 taskSendAll(1);
                 *res = neg;
             }
@@ -60,7 +58,7 @@ s32 menuTestRun() {
         frameWait();
         *cnt = 0;
         padUpdate();
-        if (pauseUpdate(padAll) < 0) {
+        if (pauseUpdate((u32 *)&padAll) < 0) {
             taskSendAll(1);
             *res = -1;
         }
@@ -121,9 +119,9 @@ void menuTestOpen(u32 arg0) {
         sndTestCreate(0);
         break;
     case 9:
-        if (padAll[9] & 0x400) {
+        if (padAll.held & 0x400) {
             messageTestCreate(1);
-        } else if (padAll[9] & 0x800) {
+        } else if (padAll.held & 0x800) {
             messageTestCreate(0);
         } else {
             messageTestCreate(0);
