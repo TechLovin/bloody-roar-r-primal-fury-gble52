@@ -1,5 +1,6 @@
 /* 0x800C9C24-0x800CA500. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_800DB7BC.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "game/eft_main.h"
@@ -12,11 +13,11 @@ s32 poolCreate(s32 arg0, s32 arg1);
 void fxPoolInit(void) {
     s32 poolCreate(M2C_UNK, M2C_UNK);
     fxTaskPool = taskPoolCreate(0x3C, 0x70);
-    fxTrailTaskPool = taskPoolCreate(0x18, 0x78);
-    fxTrailMultiTaskPool = taskPoolCreate(0x10, 0x38);
-    fxTrailClawTaskPool = taskPoolCreate(0x10, 0x11C);
-    fxTrailGlowTaskPool = taskPoolCreate(0x10, 0x48);
-    fxTrailBoltTaskPool = taskPoolCreate(0x18, 0x58);
+    fxTrailTaskPool = taskPoolCreate(0x18, sizeof(FxTrail));
+    fxTrailMultiTaskPool = taskPoolCreate(0x10, sizeof(FxTrailMulti));
+    fxTrailClawTaskPool = taskPoolCreate(0x10, sizeof(FxTrailClaw));
+    fxTrailGlowTaskPool = taskPoolCreate(0x10, sizeof(FxTrailGlow));
+    fxTrailBoltTaskPool = taskPoolCreate(0x18, sizeof(FxTrailBolt));
     fxSparkTaskPool = taskPoolCreate(0x18, 0x70);
     fxBoltTaskPool = taskPoolCreate(0x28, 0x90);
     fxBoltEntryPool = poolCreate(0x320, 0x18);

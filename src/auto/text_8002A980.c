@@ -11,6 +11,7 @@
 #include "auto/text_800C5380.h"
 #include "auto/text_800DB7BC.h"
 #include "game/mc_main.h"
+#include "sysdolphin/baselib/generator.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/psappsrt.h"
 
@@ -23,23 +24,6 @@ typedef struct F2B2E4Tbl {
     F2B2E4V3 b;
     F2B2E4V3 c;
 } F2B2E4Tbl;
-typedef struct F2B2E4Fx {
-    u32 flags;
-    char pad04[0x18];
-    F2B2E4V3 p0;
-    f32 f28;
-    char pad2C[0x3C];
-    F2B2E4V3 p1;
-    f32 f74;
-    char pad78[0x3C];
-    F2B2E4V3 p2;
-    f32 fc0;
-    char padC4[0x42];
-    s16 s106;
-    s16 s108;
-    char pad10A[0xA];
-    s32 f114;
-} F2B2E4Fx;
 
 static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
     dst[0] = *x;
@@ -256,56 +240,57 @@ void fn_8002B078(Chr *unused0) {
 void chrTrailColored(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5) {
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019C1B0[];
-    u8 *r = (u8 *) (fxTrailCreate(arg0, modelGetMappedJointMtx(arg0->motion, arg0->model, arg1), 9, 8, 5));
+    FxTrailBolt *bolt;
+    FxTrail *r = (fxTrailCreate(arg0, (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, arg1), 9, 8, 5));
     if (r != NULL) {
         f32 *f;
-        r[0x4C] = 0x8C;
-        r[0x4D] = 0x50;
-        r[0x4E] = 0xFF;
-        r[0x4F] = 0x8C;
-        r[0x50] = 0x6E;
-        r[0x51] = 0x1E;
-        r[0x52] = 0xD7;
-        r[0x53] = 0;
+        r->color.r = 0x8C;
+        r->color.g = 0x50;
+        r->color.b = 0xFF;
+        r->color.a = 0x8C;
+        r->edgeColor.r = 0x6E;
+        r->edgeColor.g = 0x1E;
+        r->edgeColor.b = 0xD7;
+        r->edgeColor.a = 0;
         switch (arg1) {
         case 0xE:
         case 0xA:
             f = (f32 *)(lbl_8019BCA0 + arg0->type * 0x24 + 0xC);
-            *(f32 *)(r + 0x38) = f[0];
-            *(f32 *)(r + 0x3C) = f[1];
-            *(f32 *)(r + 0x40) = f[2];
+            r->pos.x = f[0];
+            r->pos.y = f[1];
+            r->pos.z = f[2];
             break;
         case 0x14:
         case 0x11:
             f = (f32 *)(lbl_8019C1B0 + arg0->type * 0x24 + 0xC);
-            *(f32 *)(r + 0x38) = f[0];
-            *(f32 *)(r + 0x3C) = f[1];
-            *(f32 *)(r + 0x40) = f[2];
+            r->pos.x = f[0];
+            r->pos.y = f[1];
+            r->pos.z = f[2];
             break;
         default:
             break;
         }
-        *(f32 *)(r + 0x68) = 2.0f;
-        *(f32 *)(r + 0x6C) = 0.0f;
-        *(s16 *)(r + 0x5C) = (s16)arg2;
-        *(s16 *)(r + 0x5E) = (s16)arg3;
-        *(s32 *)(r + 0x74) = arg4;
+        r->width = 2.0f;
+        r->taper = 0.0f;
+        r->delay = (s16)arg2;
+        r->life = (s16)arg3;
+        r->fadeTime = arg4;
     }
-    r = fxTrailBoltCreate(9, txgLoad((s32)lbl_8017E240, 0), arg0, 3, 0x10, 2);
-    if (r != NULL) {
+    bolt = fxTrailBoltCreate(9, txgLoad((s32)lbl_8017E240, 0), arg0, 3, 0x10, 2);
+    if (bolt != NULL) {
         u8 *p;
         f32 *g;
-        u8 *e;
-        u8 **n;
-        *(s32 *)(r + 0x18) = 0;
-        *(f32 *)(r + 0x1C) = 0.5f;
-        *(f32 *)(r + 0x20) = 0.0f;
-        *(s16 *)(r + 0x3C) = (s16)arg2;
-        *(s16 *)(r + 0x3E) = (s16)arg3;
-        *(s32 *)(r + 0x44) = arg4;
-        *(f32 *)(r + 0x4C) = 0.84f;
-        *(f32 *)(r + 0x50) = 1.8f;
-        *(f32 *)(r + 0x54) = 1.2f;
+        FxTrailItem *e;
+        FxTrailNode *n;
+        bolt->image = 0;
+        bolt->texStart = 0.5f;
+        bolt->unk20 = 0.0f;
+        bolt->delay = (s16)arg2;
+        bolt->life = (s16)arg3;
+        bolt->fadeTime = arg4;
+        bolt->width = 0.84f;
+        bolt->segLength = 1.8f;
+        bolt->jitter = 1.2f;
         switch (arg1) {
         case 0xE:
         case 0xA:
@@ -319,15 +304,15 @@ void chrTrailColored(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unus
             p = lbl_8019BCA0;
             break;
         }
-        n = *(u8 ***)(r + 0x10);
+        n = bolt->list.next;
         g = (f32 *)p;
-        while ((e = *n) != (u8 *)1) {
-            *(s32 *)(e + 0x10) = modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
-            *(f32 *)(e + 0x14) = g[0];
-            *(f32 *)(e + 0x18) = g[1];
-            *(f32 *)(e + 0x1C) = g[2];
+        while ((e = n->item) != (FxTrailItem *)1) {
+            e->mtx = (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
+            e->pos.x = g[0];
+            e->pos.y = g[1];
+            e->pos.z = g[2];
             g += 3;
-            n = *(u8 ***)((u8 *)n + 8);
+            n = n->next;
         }
     }
 }
@@ -337,65 +322,65 @@ void chrTrailClaw(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern F2B2E4Tbl lbl_8019BCA0[];
     extern F2B2E4Tbl lbl_8019BF28[];
     s32 h = txgLoad((s32) (fxTrailTexNames + arg0->type * 16), 0);
-    s32 x = modelGetMappedJointMtx((void *) (s32) arg0->motion, (Model *) (s32) arg0->model, arg1);
-    F2B2E4Fx *r;
+    MtxPtr x = (MtxPtr)modelGetMappedJointMtx((void *) (s32) arg0->motion, (Model *) (s32) arg0->model, arg1);
+    FxTrailClaw *r;
     F2B2E4V3 *s;
     f32 k;
     switch (arg1) {
     case 0xE:
     case 0xA:
-        r = (F2B2E4Fx *) fxTrailClawCreate(h, arg0, x, 3, 8, lbl_8019BACC[arg0->type][0]);
+        r = fxTrailClawCreate(h, arg0, x, 3, 8, lbl_8019BACC[arg0->type][0]);
         if (r == 0) return;
         s = &lbl_8019BCA0[arg0->type].a;
-        r->p0.x = s->x; r->p0.y = s->y; r->p0.z = s->z;
+        r->items[0].pos.x = s->x; r->items[0].pos.y = s->y; r->items[0].pos.z = s->z;
         s = &lbl_8019BCA0[arg0->type].b;
-        r->p1.x = s->x; r->p1.y = s->y; r->p1.z = s->z;
+        r->items[1].pos.x = s->x; r->items[1].pos.y = s->y; r->items[1].pos.z = s->z;
         s = &lbl_8019BCA0[arg0->type].c;
-        r->p2.x = s->x; r->p2.y = s->y; r->p2.z = s->z;
+        r->items[2].pos.x = s->x; r->items[2].pos.y = s->y; r->items[2].pos.z = s->z;
         break;
     case 0x2D:
     case 0x33:
-        r = (F2B2E4Fx *) fxTrailClawCreate(h, arg0, x, 3, 8, lbl_8019BACC[arg0->type][1]);
+        r = fxTrailClawCreate(h, arg0, x, 3, 8, lbl_8019BACC[arg0->type][1]);
         if (r == 0) return;
         s = &lbl_8019BF28[arg0->type].a;
-        r->p0.x = s->x; r->p0.y = s->y; r->p0.z = s->z;
+        r->items[0].pos.x = s->x; r->items[0].pos.y = s->y; r->items[0].pos.z = s->z;
         s = &lbl_8019BF28[arg0->type].b;
-        r->p1.x = s->x; r->p1.y = s->y; r->p1.z = s->z;
+        r->items[1].pos.x = s->x; r->items[1].pos.y = s->y; r->items[1].pos.z = s->z;
         s = &lbl_8019BF28[arg0->type].c;
-        r->p2.x = s->x; r->p2.y = s->y; r->p2.z = s->z;
+        r->items[2].pos.x = s->x; r->items[2].pos.y = s->y; r->items[2].pos.z = s->z;
         break;
     default:
         break;
     }
     k = 2.2f;
-    r->f28 = k;
-    r->f74 = 2.4f;
-    r->fc0 = k;
+    r->items[0].length = k;
+    r->items[1].length = 2.4f;
+    r->items[2].length = k;
     r->flags |= 0x11;
-    r->s106 = arg2;
-    r->s108 = arg3;
-    r->f114 = arg4;
+    r->delay = arg2;
+    r->life = arg3;
+    r->fadeTime = arg4;
 }
 
 void chrTrailBolt(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5) {
     extern u8 lbl_8019BB14[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019BF28[];
-    u8 *r = fxTrailBoltCreate(9, txgLoad((s32)lbl_8017E240, 0), arg0, 3, 0x10, 2);
+    FxTrailBolt *r = fxTrailBoltCreate(9, txgLoad((s32)lbl_8017E240, 0), arg0, 3, 0x10, 2);
     if (r != NULL) {
         u8 *p;
         f32 *f;
-        u8 *e;
-        u8 **n;
-        *(s32 *)(r + 0x18) = ((s16 *)lbl_8019BB14)[arg0->type];
-        *(f32 *)(r + 0x1C) = 0.5f;
-        *(f32 *)(r + 0x20) = 0.0f;
-        *(s16 *)(r + 0x3C) = (s16)arg2;
-        *(s16 *)(r + 0x3E) = (s16)arg3;
-        *(s32 *)(r + 0x44) = arg4;
-        *(f32 *)(r + 0x4C) = 0.64f;
-        *(f32 *)(r + 0x50) = 2.0f;
-        *(f32 *)(r + 0x54) = 1.2f;
+        FxTrailItem *e;
+        FxTrailNode *n;
+        r->image = ((s16 *)lbl_8019BB14)[arg0->type];
+        r->texStart = 0.5f;
+        r->unk20 = 0.0f;
+        r->delay = (s16)arg2;
+        r->life = (s16)arg3;
+        r->fadeTime = arg4;
+        r->width = 0.64f;
+        r->segLength = 2.0f;
+        r->jitter = 1.2f;
         switch (arg1) {
         case 0xE:
         case 0xA:
@@ -409,15 +394,15 @@ void chrTrailBolt(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5
             p = lbl_8019BCA0;
             break;
         }
-        n = *(u8 ***)(r + 0x10);
+        n = r->list.next;
         f = (f32 *)p;
-        while ((e = *n) != (u8 *)1) {
-            *(s32 *)(e + 0x10) = modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
-            *(f32 *)(e + 0x14) = f[0];
-            *(f32 *)(e + 0x18) = f[1];
-            *(f32 *)(e + 0x1C) = f[2];
+        while ((e = n->item) != (FxTrailItem *)1) {
+            e->mtx = (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
+            e->pos.x = f[0];
+            e->pos.y = f[1];
+            e->pos.z = f[2];
             f += 3;
-            n = *(u8 ***)((u8 *)n + 8);
+            n = n->next;
         }
     }
 }
@@ -425,48 +410,48 @@ void chrTrailBolt(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5
 void chrTrailPlain(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5) {
     extern u8 lbl_8019B120[];
     extern u8 lbl_8019BCA0[];
-    u8 *r = (u8 *) (fxTrailCreate(arg0, modelGetMappedJointMtx(arg0->motion, arg0->model, arg1), 9, 0xC, 6));
+    FxTrail *r = (fxTrailCreate(arg0, (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, arg1), 9, 0xC, 6));
     if (r != NULL) {
         u8 *p = lbl_8019B120 + arg0->type * 4;
         f32 *f;
-        r[0x4C] = p[0];
-        r[0x4D] = p[1];
-        r[0x4E] = p[2];
-        r[0x4F] = p[3];
+        r->color.r = p[0];
+        r->color.g = p[1];
+        r->color.b = p[2];
+        r->color.a = p[3];
         p = lbl_8019B120 + arg0->type * 4;
-        r[0x50] = p[0];
-        r[0x51] = p[1];
-        r[0x52] = p[2];
-        r[0x53] = p[3];
+        r->edgeColor.r = p[0];
+        r->edgeColor.g = p[1];
+        r->edgeColor.b = p[2];
+        r->edgeColor.a = p[3];
         f = (f32 *)(lbl_8019BCA0 + arg0->type * 0x24 + 0xC);
-        *(f32 *)(r + 0x38) = f[0];
-        *(f32 *)(r + 0x3C) = f[1];
-        *(f32 *)(r + 0x40) = f[2];
-        r[0x53] = 0;
-        *(f32 *)(r + 0x68) = 1.8f;
-        *(f32 *)(r + 0x6C) = 0.0f;
-        *(s16 *)(r + 0x5C) = (s16)arg2;
-        *(s16 *)(r + 0x5E) = (s16)arg3;
-        *(s32 *)(r + 0x74) = arg4;
+        r->pos.x = f[0];
+        r->pos.y = f[1];
+        r->pos.z = f[2];
+        r->edgeColor.a = 0;
+        r->width = 1.8f;
+        r->taper = 0.0f;
+        r->delay = (s16)arg2;
+        r->life = (s16)arg3;
+        r->fadeTime = arg4;
     }
 }
 
 void chrTrailGlow(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5) {
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019BF28[];
-    u8 *r = (u8 *) (fxTrailGlowCreate(arg0, txgLoad((s32)(fxTrailTexNames + arg0->type * 0x10), 0), 1, 0xC, 5));
+    FxTrailGlow *r = fxTrailGlowCreate(arg0, txgLoad((s32)(fxTrailTexNames + arg0->type * 0x10), 0), 1, 0xC, 5);
     if (r != NULL) {
-        s32 id;
+        MtxPtr mtx;
         u8 *p;
         f32 *f;
-        u8 *e;
-        u8 **n;
-        *(s16 *)(r + 0x30) = (s16)arg2;
-        *(s16 *)(r + 0x32) = (s16)arg3;
-        *(s32 *)(r + 0x38) = arg4;
-        *(f32 *)(r + 0x40) = 1.4f;
-        *(f32 *)(r + 0x44) = 0.6f;
-        id = modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
+        FxTrailItem *e;
+        FxTrailNode *n;
+        r->delay = (s16)arg2;
+        r->life = (s16)arg3;
+        r->fadeTime = arg4;
+        r->width = 1.4f;
+        r->taper = 0.6f;
+        mtx = (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
         switch (arg1) {
         case 0xE:
         case 0xA:
@@ -480,15 +465,15 @@ void chrTrailGlow(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5
             p = lbl_8019BCA0;
             break;
         }
-        n = *(u8 ***)(r + 0x10);
+        n = r->list.next;
         f = (f32 *)p;
-        while ((e = *n) != (u8 *)1) {
-            *(s32 *)(e + 0x10) = id;
-            *(f32 *)(e + 0x14) = f[0];
-            *(f32 *)(e + 0x18) = f[1];
-            *(f32 *)(e + 0x1C) = f[2];
+        while ((e = n->item) != (FxTrailItem *)1) {
+            e->mtx = mtx;
+            e->pos.x = f[0];
+            e->pos.y = f[1];
+            e->pos.z = f[2];
             f += 3;
-            n = *(u8 ***)((u8 *)n + 8);
+            n = n->next;
         }
     }
 }
@@ -498,10 +483,10 @@ void chrTrailParticle(Chr *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern u8 lbl_8019BBEC[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019BF28[];
-    u8 *psStartGenerator(s32, s32, s32);
+    HSD_Generator *psStartGenerator(s32, s32, s32);
     s32 pad[2];
     s16 *e;
-    u8 *r;
+    FxTrailParticle *r;
     u8 *p;
     if (arg0->formFlags & 8) {
         e = (s16 *)(lbl_8019BBEC + arg0->type * 10);
@@ -510,16 +495,16 @@ void chrTrailParticle(Chr *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     r = fxTrailParticleCreate(arg0, 0, e[1], e[2]);
     if (r != NULL) {
-        *(s32 *)(r + 0x14) = modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
+        r->mtx = (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
         if (e[0] == 0) {
-            *(s32 *)r = 0x10008;
+            r->flags = 0x10008;
         } else {
-            *(s32 *)r = 0x20008;
+            r->flags = 0x20008;
         }
-        *(s32 *)(r + 0x48) = 5;
-        *(s16 *)(r + 0x56) = arg2;
-        *(s16 *)(r + 0x58) = arg3;
-        *(f32 *)(r + 0x4C) = 1.4f;
+        r->steps = 5;
+        r->delay = arg2;
+        r->life = arg3;
+        r->spacing = 1.4f;
         switch (arg1) {
         case 0xE:
         case 0xA:
@@ -533,17 +518,17 @@ void chrTrailParticle(Chr *arg0, s32 arg1, s32 arg2, s32 arg3) {
             p = lbl_8019BCA0;
             break;
         }
-        *(f32 *)(r + 0x18) = *(f32 *)(p + 0xC);
-        *(f32 *)(r + 0x1C) = *(f32 *)(p + 0x10);
-        *(f32 *)(r + 0x20) = *(f32 *)(p + 0x14);
+        r->pos.x = *(f32 *)(p + 0xC);
+        r->pos.y = *(f32 *)(p + 0x10);
+        r->pos.z = *(f32 *)(p + 0x14);
         {
             s16 a = e[3];
             if (a != 0) {
-                u8 *q = psStartGenerator(0, a, e[4]);
-                *(u8 **)(r + 0x5C) = q;
+                HSD_Generator *q = psStartGenerator(0, a, e[4]);
+                r->gen = q;
                 if (q != NULL) {
-                    *(s32 *)(r + 0x60) = psAddGeneratorAppSRT_begin(*(u8 **)(r + 0x5C), 0);
-                    *(u32 *)r |= 0x40000;
+                    r->genSRT = (HSD_psAppSRT *)psAddGeneratorAppSRT_begin(r->gen, 0);
+                    r->flags |= 0x40000;
                 }
             }
         }

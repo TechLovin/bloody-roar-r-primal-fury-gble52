@@ -5,6 +5,7 @@
 #include "auto/text_8000984C.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_8003B800.h"
+#include "auto/text_8006BEF8.h"
 #include "auto/text_800C5380.h"
 #include "auto/text_800DB7BC.h"
 #include "auto/text_800E4388.h"
@@ -248,31 +249,31 @@ u8 *fxStartSpark(s32 unused, s32 *arg0, s32 *arg1) {
 }
 
 void *fxStartTrail(void *unused, Chr *arg0, u8 *arg1) {
-    u8 *r;
+    FxTrail *r;
     if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
         return arg1 + 0x38;
     }
-    r = (u8 *) (fxTrailCreate(arg0, modelGetMappedJointMtx(arg0->motion, arg0->model, *(s32 *)arg1), *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC)));
+    r = fxTrailCreate(arg0, (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, *(s32 *)arg1), *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC));
     if (r != NULL) {
         u32 v;
-        *(f32 *)(r + 0x38) = *(f32 *)(arg1 + 0x10);
-        *(f32 *)(r + 0x3C) = *(f32 *)(arg1 + 0x14);
-        *(f32 *)(r + 0x40) = *(f32 *)(arg1 + 0x18);
+        r->pos.x = *(f32 *)(arg1 + 0x10);
+        r->pos.y = *(f32 *)(arg1 + 0x14);
+        r->pos.z = *(f32 *)(arg1 + 0x18);
         v = *(u32 *)(arg1 + 0x1C);
-        r[0x4C] = v >> 24;
-        r[0x4D] = (v >> 16) & 0xFF;
-        r[0x4E] = (v >> 8) & 0xFF;
-        r[0x4F] = v & 0xFF;
+        r->color.r = v >> 24;
+        r->color.g = (v >> 16) & 0xFF;
+        r->color.b = (v >> 8) & 0xFF;
+        r->color.a = v & 0xFF;
         v = *(u32 *)(arg1 + 0x20);
-        r[0x50] = v >> 24;
-        r[0x51] = (v >> 16) & 0xFF;
-        r[0x52] = (v >> 8) & 0xFF;
-        r[0x53] = v & 0xFF;
-        *(f32 *)(r + 0x68) = *(f32 *)(arg1 + 0x24);
-        *(f32 *)(r + 0x6C) = *(f32 *)(arg1 + 0x28);
-        *(s16 *)(r + 0x5C) = *(s32 *)(arg1 + 0x2C);
-        *(s16 *)(r + 0x5E) = *(s32 *)(arg1 + 0x30);
-        *(s32 *)(r + 0x74) = *(s32 *)(arg1 + 0x34);
+        r->edgeColor.r = v >> 24;
+        r->edgeColor.g = (v >> 16) & 0xFF;
+        r->edgeColor.b = (v >> 8) & 0xFF;
+        r->edgeColor.a = v & 0xFF;
+        r->width = *(f32 *)(arg1 + 0x24);
+        r->taper = *(f32 *)(arg1 + 0x28);
+        r->delay = *(s32 *)(arg1 + 0x2C);
+        r->life = *(s32 *)(arg1 + 0x30);
+        r->fadeTime = *(s32 *)(arg1 + 0x34);
     }
     return arg1 + 0x38;
 }
@@ -331,51 +332,32 @@ typedef struct EffPartDef {
 typedef struct EffPartsDef {
     s32 flags;
     s32 count;
-    s32 unk8;
+    s32 center;
     s32 points;
     s32 steps;
-    f32 unk14;
+    f32 taper;
     s32 delay;
     s32 life;
     s32 fadeTime;
     s32 stopMsg;
     EffPartDef parts[1];
 } EffPartsDef;
-typedef struct EffPart {
-    u8 unk0[4];
-    s32 mtx;
-    f32 pos[3];
-    u8 unk14[0x1C];
-    u8 color[4];
-} EffPart;
-typedef struct EffParts {
-    u8 unk0[0x14];
-    EffPart *parts;
-    s16 count;
-    u8 unk1A[0xA];
-    s16 delay;
-    s16 life;
-    s32 stopMsg;
-    f32 unk2C;
-    u8 unk30[4];
-    s32 fadeTime;
-} EffParts;
 
-static inline void initEffPart(EffPart *part, EffPartDef *def) {
+static inline void initEffPart(FxTrailMultiItem *part, EffPartDef *def) {
     int j;
     for (j = 0; j < 3; j++) {
-        part->pos[j] = def->pos[j];
+        ((f32 *)&part->pos)[j] = def->pos[j];
     }
     for (j = 0; j < 4; j++) {
-        part->color[j] = def->color[j];
+        ((u8 *)&part->color)[j] = def->color[j];
     }
 }
 
-u8 *fxStartTrailMulti(u8 *arg0, u8 *arg1, s32 *arg2) {
+u8 *fxStartTrailMulti(Script *script, Chr *chr, s32 *arg2) {
     EffPartsDef *q;
-    EffPart *e;
+    FxTrailMultiItem *e;
     EffPartDef *s;
-    EffParts *r;
+    FxTrailMulti *r;
     int i;
 
     if (!(((EffFlags *)dbgOptions)->flags & 8)) {
@@ -391,55 +373,55 @@ u8 *fxStartTrailMulti(u8 *arg0, u8 *arg1, s32 *arg2) {
     }
     switch (*arg2++) {
     case 0:
-        q = (EffPartsDef *)(*(u8 **)(*(u8 **)(arg0 + 0x10) + 0x5C) + arg2[0]);
-        r = fxTrailMultiCreate(arg1, q->flags, q->count, q->unk8, q->points, q->steps);
+        q = (EffPartsDef *)(SCR_MAIN(script)->script.code + arg2[0]);
+        r = fxTrailMultiCreate(chr, q->flags, q->count, q->center, q->points, q->steps);
         if (r != NULL) {
-            r->unk2C = q->unk14;
+            r->taper = q->taper;
             r->delay = q->delay;
             r->life = q->life;
             r->fadeTime = q->fadeTime;
             r->stopMsg = q->stopMsg;
             for (i = 0, s = q->parts; i < r->count; i++) {
-                e = &r->parts[i];
-                e->mtx = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), q->parts[i].joint);
+                e = &r->items[i];
+                e->mtx = (MtxPtr)modelGetMappedJointMtx(chr->motion, chr->model, q->parts[i].joint);
                 initEffPart(e, &s[i]);
             }
         }
         arg2++;
         break;
     case 1:
-        if (**(u32 **)(arg1 + 0x10C) & 4) {
-            q = (EffPartsDef *)(*(u8 **)(*(u8 **)(arg0 + 0x10) + 0x5C) + arg2[1]);
+        if (*(u32 *)chr->motion & 4) {
+            q = (EffPartsDef *)(SCR_MAIN(script)->script.code + arg2[1]);
         } else {
-            q = (EffPartsDef *)(*(u8 **)(*(u8 **)(arg0 + 0x10) + 0x5C) + arg2[0]);
+            q = (EffPartsDef *)(SCR_MAIN(script)->script.code + arg2[0]);
         }
-        r = fxTrailMultiCreate(arg1, q->flags, q->count, q->unk8, q->points, q->steps);
+        r = fxTrailMultiCreate(chr, q->flags, q->count, q->center, q->points, q->steps);
         if (r != NULL) {
-            r->unk2C = q->unk14;
+            r->taper = q->taper;
             r->delay = q->delay;
             r->life = q->life;
             r->fadeTime = q->fadeTime;
             r->stopMsg = q->stopMsg;
             for (i = 0, s = q->parts; i < r->count; i++) {
-                e = &r->parts[i];
-                e->mtx = (s32) (*(Model **)(arg1 + 0x108))->joints[s[i].joint].jobj->mtx;
+                e = &r->items[i];
+                e->mtx = chr->model->joints[s[i].joint].jobj->mtx;
                 initEffPart(e, &s[i]);
             }
         }
         arg2 += 2;
         break;
     case 2:
-        q = (EffPartsDef *)(*(u8 **)(*(u8 **)(arg0 + 0x10) + 0x5C) + arg2[0]);
-        r = fxTrailMultiCreate(arg1, q->flags, q->count, q->unk8, q->points, q->steps);
+        q = (EffPartsDef *)(SCR_MAIN(script)->script.code + arg2[0]);
+        r = fxTrailMultiCreate(chr, q->flags, q->count, q->center, q->points, q->steps);
         if (r != NULL) {
-            r->unk2C = q->unk14;
+            r->taper = q->taper;
             r->delay = arg2[1];
             r->life = arg2[2];
             r->fadeTime = arg2[3];
             r->stopMsg = q->stopMsg;
             for (i = 0, s = q->parts; i < r->count; i++) {
-                e = &r->parts[i];
-                e->mtx = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), q->parts[i].joint);
+                e = &r->items[i];
+                e->mtx = (MtxPtr)modelGetMappedJointMtx(chr->motion, chr->model, q->parts[i].joint);
                 initEffPart(e, &s[i]);
             }
         }
@@ -638,15 +620,35 @@ s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
 }
 
 
+typedef struct TrailBoltItemDef {
+    s32 joint;
+    Vec pos;
+} TrailBoltItemDef;
+
+typedef struct TrailBoltDef {
+    s32 flags;
+    s32 count;
+    s32 points;
+    s32 steps;
+    s32 kind; /* row of the tables at 0x74, 0x94 and 0xB4 */
+    s32 delay;
+    s32 life;
+    s32 fadeTime;
+    f32 width;
+    f32 segLength;
+    f32 jitter;
+    TrailBoltItemDef items[1];
+} TrailBoltDef;
+
 #pragma push
 #pragma inline_depth(0)
-u8 *fxStartTrailBolt(u8 *arg0, Chr *arg1, s32 *arg2) {
-    u8 *n;
-    u8 *e;
-    u8 *r;
+u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *arg2) {
+    TrailBoltDef *e;
+    FxTrailItem *it;
+    FxTrailNode *n;
+    FxTrailBolt *r;
     u8 *tbl = (u8 *)fxStartFuncs;
     s32 i;
-    s32 j;
     s32 id;
     s32 pad[2];
 
@@ -663,35 +665,35 @@ u8 *fxStartTrailBolt(u8 *arg0, Chr *arg1, s32 *arg2) {
     }
     switch (*arg2) {
     case 0:
-        e = (u8 *)arg2 + 4;
+        e = (TrailBoltDef *)(arg2 + 1);
         arg2 += 0x10;
         break;
     case 1:
-        e = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x5C) + arg2[1];
+        e = (TrailBoltDef *)(SCR_MAIN(script)->script.code + arg2[1]);
         arg2 += 2;
         break;
     }
     id = txgLoad((s32)(tbl + 0xD4), 0);
-    r = fxTrailBoltCreate(*(s32 *)e, id, arg1, *(s32 *)(e + 4), *(s32 *)(e + 8), *(s32 *)(e + 0xC));
+    r = fxTrailBoltCreate(e->flags, id, chr, e->count, e->points, e->steps);
     if (r != NULL) {
-        u8 *t = tbl + *(s32 *)(e + 0x10) * 4;
-        u8 *base = e;
-        u8 *q = e + 0x2C;
-        *(s32 *)(r + 0x18) = (s32)*(f32 *)(t + 0x74);
-        *(f32 *)(r + 0x1C) = *(f32 *)(t + 0x94);
-        *(f32 *)(r + 0x20) = *(f32 *)(t + 0xB4);
-        *(s16 *)(r + 0x3C) = *(s32 *)(e + 0x14);
-        *(s16 *)(r + 0x3E) = *(s32 *)(e + 0x18);
-        *(s32 *)(r + 0x44) = *(s32 *)(e + 0x1C);
-        *(f32 *)(r + 0x4C) = *(f32 *)(e + 0x20);
-        *(f32 *)(r + 0x50) = *(f32 *)(e + 0x24);
-        *(f32 *)(r + 0x54) = *(f32 *)(e + 0x28);
-        n = *(u8 **)(r + 0x10);
-        for (i = 0, j = 0; (e = *(u8 **)n) != (u8 *)1; i++, j++, n = *(u8 **)(n + 8)) {
-            *(s32 *)(e + 0x10) = modelGetMappedJointMtx(arg1->motion, arg1->model, *(s32 *)(base + i * 16 + 0x2C));
-            *(f32 *)(e + 0x14) = *(f32 *)(q + j * 16 + 4);
-            *(f32 *)(e + 0x18) = *(f32 *)(q + j * 16 + 8);
-            *(f32 *)(e + 0x1C) = *(f32 *)(q + j * 16 + 0xC);
+        u8 *t = tbl + e->kind * 4;
+        TrailBoltDef *base = e;
+        TrailBoltItemDef *q = e->items;
+        r->image = (s32)*(f32 *)(t + 0x74);
+        r->texStart = *(f32 *)(t + 0x94);
+        r->unk20 = *(f32 *)(t + 0xB4);
+        r->delay = e->delay;
+        r->life = e->life;
+        r->fadeTime = e->fadeTime;
+        r->width = e->width;
+        r->segLength = e->segLength;
+        r->jitter = e->jitter;
+        n = r->list.next;
+        for (i = 0; (it = n->item) != (FxTrailItem *)1; i++, n = n->next) {
+            it->mtx = (MtxPtr)modelGetMappedJointMtx(chr->motion, chr->model, base->items[i].joint);
+            it->pos.x = q[i].pos.x;
+            it->pos.y = q[i].pos.y;
+            it->pos.z = q[i].pos.z;
         }
     }
     return (u8 *)arg2;
@@ -892,7 +894,7 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
 }
 
 void *fxStartTrailPart(void *unused, void *unused2, u8 *arg1) {
-    u8 *r;
+    FxTrail *r;
     u32 v;
     u32 w;
     s32 pad[2];
@@ -900,26 +902,26 @@ void *fxStartTrailPart(void *unused, void *unused2, u8 *arg1) {
     if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
         return arg1 + 0x38;
     }
-    r = (u8 *) (fxTrailCreate(NULL, (s32) base->joints[*(s32 *)arg1].jobj->mtx, *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC)));
+    r = fxTrailCreate(NULL, base->joints[*(s32 *)arg1].jobj->mtx, *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC));
     if (r != NULL) {
-        *(f32 *)(r + 0x38) = *(f32 *)(arg1 + 0x10);
-        *(f32 *)(r + 0x3C) = *(f32 *)(arg1 + 0x14);
-        *(f32 *)(r + 0x40) = *(f32 *)(arg1 + 0x18);
+        r->pos.x = *(f32 *)(arg1 + 0x10);
+        r->pos.y = *(f32 *)(arg1 + 0x14);
+        r->pos.z = *(f32 *)(arg1 + 0x18);
         v = *(u32 *)(arg1 + 0x1C);
-        r[0x4C] = v >> 24;
-        r[0x4D] = (v >> 16) & 0xFF;
-        r[0x4E] = (v >> 8) & 0xFF;
-        r[0x4F] = v & 0xFF;
+        r->color.r = v >> 24;
+        r->color.g = (v >> 16) & 0xFF;
+        r->color.b = (v >> 8) & 0xFF;
+        r->color.a = v & 0xFF;
         w = *(u32 *)(arg1 + 0x20);
-        r[0x50] = w >> 24;
-        r[0x51] = (w >> 16) & 0xFF;
-        r[0x52] = (w >> 8) & 0xFF;
-        r[0x53] = w & 0xFF;
-        *(f32 *)(r + 0x68) = *(f32 *)(arg1 + 0x24);
-        *(f32 *)(r + 0x6C) = *(f32 *)(arg1 + 0x28);
-        *(s16 *)(r + 0x5C) = *(s32 *)(arg1 + 0x2C);
-        *(s16 *)(r + 0x5E) = *(s32 *)(arg1 + 0x30);
-        *(s32 *)(r + 0x74) = *(s32 *)(arg1 + 0x34);
+        r->edgeColor.r = w >> 24;
+        r->edgeColor.g = (w >> 16) & 0xFF;
+        r->edgeColor.b = (w >> 8) & 0xFF;
+        r->edgeColor.a = w & 0xFF;
+        r->width = *(f32 *)(arg1 + 0x24);
+        r->taper = *(f32 *)(arg1 + 0x28);
+        r->delay = *(s32 *)(arg1 + 0x2C);
+        r->life = *(s32 *)(arg1 + 0x30);
+        r->fadeTime = *(s32 *)(arg1 + 0x34);
     }
     return arg1 + 0x38;
 }
@@ -1197,7 +1199,7 @@ s32 *fxSendJointFour(s32 a, u8 *arg1, s32 *arg2) {
 void *fxStartTrailParticle(void *unused, Chr *arg0, s32 *arg1) {
     s32 kind = arg1[0];
     s32 *p = arg1 + 1;
-    u8 *r;
+    FxTrailParticle *r;
 
     if ((*(u32 *)((u8 *)dbgOptions + 4) & 0x18) != 0x18) {
         switch (kind) {
@@ -1208,20 +1210,20 @@ void *fxStartTrailParticle(void *unused, Chr *arg0, s32 *arg1) {
     }
     r = fxTrailParticleCreate(arg0, 0, p[2], p[3]);
     if (r != NULL) {
-        *(s32 *)(r + 0x14) = modelGetMappedJointMtx(arg0->motion, arg0->model, p[0]);
+        r->mtx = (MtxPtr)modelGetMappedJointMtx(arg0->motion, arg0->model, p[0]);
         switch (p[1]) {
-        case 0: *(s32 *)r = 0x10008; break;
-        case 1: *(s32 *)r = 0x20008; break;
+        case 0: r->flags = 0x10008; break;
+        case 1: r->flags = 0x20008; break;
         }
-        *(s32 *)(r + 0x48) = 5;
-        *(s16 *)(r + 0x56) = p[4];
-        *(s16 *)(r + 0x58) = p[5];
-        *(s16 *)(r + 0x5A) = p[6];
-        *(f32 *)(r + 0x4C) = *(f32 *)&p[7];
+        r->steps = 5;
+        r->delay = p[4];
+        r->life = p[5];
+        r->stopMsg = p[6];
+        r->spacing = *(f32 *)&p[7];
         if ((u32)kind == 1) {
-            *(f32 *)(r + 0x18) = *(f32 *)&p[8];
-            *(f32 *)(r + 0x1C) = *(f32 *)&p[9];
-            *(f32 *)(r + 0x20) = *(f32 *)&p[10];
+            r->pos.x = *(f32 *)&p[8];
+            r->pos.y = *(f32 *)&p[9];
+            r->pos.z = *(f32 *)&p[10];
         }
     }
     switch (kind) {

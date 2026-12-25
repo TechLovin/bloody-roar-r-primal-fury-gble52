@@ -4668,13 +4668,6 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
     return arg2;
 }
 
-typedef struct D8Trail {
-    u8 pad0[0x38];
-    D4Vec pos; u8 pad44[8];
-    u8 color0[4]; u8 color1[4];
-    u8 pad54[0xC];
-    s32 *unk60; s32 pad64; f32 unk68; f32 unk6C; s32 pad70; s32 unk74;
-} D8Trail;
 typedef struct D8Bolt {
     u8 pad0[0x14];
     s32 unk14; f32 width; f32 unk1C; u8 pad20[0xC];
@@ -4706,7 +4699,6 @@ static f32 boltUnk18[8] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f };
 static f32 boltUnk1C[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
 u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
-    extern D8Trail *fxTrailCreate(Chr *, u8 *, s32, s32, s32);
     extern D8Bolt *fxBoltCreate(s32, s32 *, s32, u8 *, u32);
     s32 *a;
     s32 *b;
@@ -4751,7 +4743,7 @@ u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
     case 3: {
         s32 i, end;
         s32 n;
-        D8Trail *e;
+        FxTrail *e;
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = n = *a;
         if (n < 0) {
@@ -4761,22 +4753,22 @@ u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            e = fxTrailCreate(NULL, obj->slots[i]->model->joints[arg2[0]].jobj + 0x44, arg2[1], arg2[2], arg2[3]);
+            e = fxTrailCreate(NULL, (MtxPtr)(obj->slots[i]->model->joints[arg2[0]].jobj + 0x44), arg2[1], arg2[2], arg2[3]);
             if (e != NULL) {
                 u32 color = arg2[4];
-                e->color0[0] = (color >> 24) & 0xFF;
-                e->color0[1] = (color >> 16) & 0xFF;
-                e->color0[2] = (color >> 8) & 0xFF;
-                e->color0[3] = color & 0xFF;
+                e->color.r = (color >> 24) & 0xFF;
+                e->color.g = (color >> 16) & 0xFF;
+                e->color.b = (color >> 8) & 0xFF;
+                e->color.a = color & 0xFF;
                 color = arg2[5];
-                e->color1[0] = (color >> 24) & 0xFF;
-                e->color1[1] = (color >> 16) & 0xFF;
-                e->color1[2] = (color >> 8) & 0xFF;
-                e->color1[3] = color & 0xFF;
-                e->unk68 = ((f32 *)arg2)[6];
-                e->unk6C = ((f32 *)arg2)[7];
-                e->unk74 = arg2[8];
-                e->unk60 = b;
+                e->edgeColor.r = (color >> 24) & 0xFF;
+                e->edgeColor.g = (color >> 16) & 0xFF;
+                e->edgeColor.b = (color >> 8) & 0xFF;
+                e->edgeColor.a = color & 0xFF;
+                e->width = ((f32 *)arg2)[6];
+                e->taper = ((f32 *)arg2)[7];
+                e->fadeTime = arg2[8];
+                e->stop = b;
                 if (kind == 3) {
                     e->pos.x = ((f32 *)arg2)[9];
                     e->pos.y = ((f32 *)arg2)[10];
@@ -4784,7 +4776,7 @@ u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
                 }
             }
         }
-        *(D8Trail **)(arg1 + 0x5C) = e;
+        *(FxTrail **)(arg1 + 0x5C) = e;
         arg2 += 9;
         if (kind == 3) {
             arg2 += 3;

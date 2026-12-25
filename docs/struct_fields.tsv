@@ -750,21 +750,32 @@ fxTrail	C	ownerModel	fC/unkC	the effect ends when the owner's model is no longer
 fxTrail	10	gobj	f10/unk10	freed by fxTrailTask
 fxTrail	14	cur	f14	position of this frame, from the matrix and the offset
 fxTrail	20	prev	f20	position of the frame before
+fxTrail	2C	curHidden	id/f2C	result of fxTestDepth for cur
+fxTrail	30	prevHidden	id2/f30	curHidden of the frame before
 fxTrail	34	mtx	f34/unk34	matrix of the joint the trail starts at
 fxTrail	38	pos	f38	offset from the joint
 fxTrail	44	points	unk44	buffer of max positions, allocated by fxTrailCreate
-fxTrail	48	ids	unk48	one number per point, behind the positions in the same buffer
+fxTrail	48	hidden	ids/breaks/unk48	one result of fxTestDepth per point; the drawing code makes such points transparent
+fxTrail	4C	color	color0/f4C	color of the middle of the band
+fxTrail	50	edgeColor	tipColor/color1/f50	color of the outer points of the band
 fxTrail	54	max	unk54	number of points: fxTrailCreate multiplies its length and step arguments
+fxTrail	56	count	f56	fxTrailAddPoint counts it up to max
 fxTrail	58	head	f58/head	index of the newest point
 fxTrail	5A	steps	unk5A	points added per frame
 fxTrail	5C	delay	f5C	frames until the first point
 fxTrail	5E	life	f5E	frames left; then the trail fades
-fxTrail	60	stop	f60/unk60	the trail fades when the value here is not 0
-fxTrail	6C	taper	unk6C	the drawing code reads it with the width
+fxTrail	60	stop	f60/unk60	the trail fades when it points to a value other than 0
+fxTrail	64	stopFlag	f64	fxTrailCreate points stop to it
+fxTrail	68	width	unk68	the drawing code multiplies the side vector by it
+fxTrail	6C	taper	unk6C	width of the oldest point as a part of width: (1 - taper) * t + taper
 fxTrail	70	alpha	f70/unk70	life / fadeTime while fading
 fxTrail	74	fadeTime	f74/unk74	life is set to it when the trail starts to fade
 fxTrailBolt	0	flags	f0/unk0	fxTrailBoltCreate argument; bit 4 no owner
 fxTrailBolt	4	state	unk4	switch of fxTrailBoltTask
+fxTrailBolt	8	list	unk8	head of the list of trails
+fxTrailBolt	14	tex	unk14	fxTexLoad takes its first entry
+fxTrailBolt	18	image	unk18	second argument of fxTexLoad
+fxTrailBolt	1C	texStart	unk1C	texture coordinate each pair of pieces starts at
 fxTrailBolt	24	owner	f24/unk24	the character
 fxTrailBolt	28	targetNo	f28/unk28	compared with the target of a message
 fxTrailBolt	2C	ownerModel	f2C/unk2C	the effect ends when the owner's model is no longer this one
@@ -777,12 +788,19 @@ fxTrailBolt	3E	life	f3E	frames left; then the trails fade
 fxTrailBolt	40	stopMsg	f40	message that ends the effect
 fxTrailBolt	44	fadeTime	f44/unk44	life is set to it when the trails start to fade
 fxTrailBolt	48	alpha	f48/unk48	life / fadeTime while fading
+fxTrailBolt	4C	width	f4C	the drawing code multiplies the side vector by it
 fxTrailBolt	50	segLength	unk50	longest piece of the jagged line; each is half to all of it
 fxTrailBolt	54	jitter	unk54	farthest a point is moved to the side
 fxTrailClaw	4	state	unk4	switch of fxTrailClawTask
+fxTrailClaw	8	tex	s8/unk8	fxTexLoad takes its first entry
+fxTrailClaw	C	owner	fC	the character
 fxTrailClaw	10	ownerModel	u10	the effect ends when the owner's model is no longer this one
-fxTrailClaw	100	cnt	unk100	number of trails
+fxTrailClaw	14	gobj	id	freed by fxTrailClawTask
+fxTrailClaw	18	mtx	f18	matrix of the joint
+fxTrailClaw	1C	items	e/seg	up to three trails
+fxTrailClaw	100	count	cnt/unk100	number of trails
 fxTrailClaw	102	max	unk102	points times steps
+fxTrailClaw	104	steps	unk104	points added per frame
 fxTrailClaw	106	delay	s106/unk106	frames until the first point
 fxTrailClaw	108	life	s108/unk108	frames left; then the trails fade
 fxTrailClaw	10C	stop	p10c/unk10C	points to stopFlag unless the creator sets it; the trails fade when the value is not 0
@@ -791,6 +809,8 @@ fxTrailClaw	114	fadeTime	s114/unk114	life is set to it when the trails start to 
 fxTrailClaw	118	alpha	f118/unk118	life / fadeTime while fading
 fxTrailGlow	0	flags	f0/unk0	bit 4 no owner
 fxTrailGlow	4	state	unk4	switch of fxTrailGlowTask
+fxTrailGlow	8	list	unk8	head of the list of trails
+fxTrailGlow	14	tex	unk14	fxTexLoad takes its first entry
 fxTrailGlow	18	owner	f18/unk18	the character
 fxTrailGlow	1C	targetNo	f1C/unk1C	compared with the target of a message
 fxTrailGlow	20	ownerModel	f20/unk20	the effect ends when the owner's model is no longer this one
@@ -803,16 +823,14 @@ fxTrailGlow	32	life	f32	frames left; then the trails fade
 fxTrailGlow	34	stopMsg	f34	message that ends the effect
 fxTrailGlow	38	fadeTime	f38/unk38	life is set to it when the trails start to fade
 fxTrailGlow	3C	alpha	f3C/unk3C	life / fadeTime while fading
-fxTrailItem	0	self	unk0	node of the owner's list: points to the trail
+fxTrailGlow	40	width	f40	the drawing code multiplies the side vector by it
+fxTrailGlow	44	taper	f44	width of the oldest point as a part of width
+fxTrailItem	0	node	self/unk0	item, prev and next of the list; item points to the trail itself, and is 1 in the head
 fxTrailItem	C	effect	unkC	the effect the trail belongs to
 fxTrailItem	10	mtx	f10	matrix of the joint
 fxTrailItem	14	pos	f14	offset from the joint
-fxTrailItem	20	curX	f20	PSMTXMultVec writes this frame's position here
-fxTrailItem	24	curY	f24	PSMTXMultVec writes this frame's position here
-fxTrailItem	28	curZ	f28	PSMTXMultVec writes this frame's position here
-fxTrailItem	2C	prevX	f2C	the current position is copied here for the next frame
-fxTrailItem	30	prevY	f30	the current position is copied here for the next frame
-fxTrailItem	34	prevZ	f34	the current position is copied here for the next frame
+fxTrailItem	20	cur	curX/curY/curZ/f20	PSMTXMultVec writes this frame's position here
+fxTrailItem	2C	prev	prevX/prevY/prevZ/f2C	the current position is copied here for the next frame
 fxTrailItem	38	points	f38/unk38	ring buffer of positions
 fxTrailItem	3C	count	f3C	counted up with every point added, up to the maximum
 fxTrailItem	3E	head	f3E	index of the newest point
@@ -827,34 +845,60 @@ fxTrailMulti	1A	maxPoints	f1A/unk1A	points times steps
 fxTrailMulti	1C	pointCount	f1C	grows to maxPoints
 fxTrailMulti	1E	head	f1E/head	index of the newest point
 fxTrailMulti	20	steps	f20/unk20	points computed for a frame
+fxTrailMulti	22	center	unk22/sel	item whose points the others are drawn closer to with age
 fxTrailMulti	24	delay	f24/unk24	frames until the first point
 fxTrailMulti	26	life	f26/unk26	frames left; then the trails fade
 fxTrailMulti	28	stopMsg	f28/unk28	message that ends the effect
+fxTrailMulti	2C	taper	unk2C/t	how far the oldest points stay away from the center
 fxTrailMulti	30	alpha	f30/unk30	life / fadeTime while fading
 fxTrailMulti	34	fadeTime	f34/unk34	life is set to it when the trails start to fade
 fxTrailMultiDef	0	flags	unk0	passed to fxTrailMultiCreate
 fxTrailMultiDef	4	count	unk4	passed to fxTrailMultiCreate
+fxTrailMultiDef	8	center	unk8	passed to fxTrailMultiCreate
 fxTrailMultiDef	C	points	unkC	passed to fxTrailMultiCreate
 fxTrailMultiDef	10	steps	unk10	passed to fxTrailMultiCreate
+fxTrailMultiDef	14	taper	unk14	copied to the effect
 fxTrailMultiDef	18	delay	unk18	copied to the effect
 fxTrailMultiDef	1C	life	unk1C	copied to the effect
 fxTrailMultiDef	20	fadeTime	unk20	copied to the effect
 fxTrailMultiDef	24	stopMsg	unk24	copied to the effect
+fxTrailMultiItem	0	effect	owner	fxTrailMultiCreate stores the effect
 fxTrailMultiItem	4	mtx	f4	matrix of the joint
 fxTrailMultiItem	8	pos	f8	offset from the joint
 fxTrailMultiItem	14	cur	f14	position of this frame
 fxTrailMultiItem	20	prev	f20	position of the frame before
 fxTrailMultiItem	2C	points	unk2C	ring buffer of maxPoints positions
+fxTrailMultiItem	30	color	f30	the drawing code passes it to GXColor4u8
+fxTrailParticle	0	flags	unk0	0x10000 makes particles, else generators; 0x40000 moves gen
+fxTrailParticle	4	state	unk4	switch of fxTrailParticleTask
+fxTrailParticle	8	owner	ref	the character
 fxTrailParticle	C	targetNo	fC	compared with the target of a message
 fxTrailParticle	10	ownerModel	f10	the effect ends when the owner's model is no longer this one
 fxTrailParticle	14	mtx	f14	matrix of the joint
+fxTrailParticle	18	pos	a	offset from the joint
+fxTrailParticle	24	cur	x/b	position of this frame
+fxTrailParticle	30	prev	x0/c	position of the frame before
+fxTrailParticle	3C	last	x1/p	where the last particle was made
+fxTrailParticle	48	steps	n	steps of the curve computed for a frame
+fxTrailParticle	4C	spacing	step	distance between two particles
+fxTrailParticle	50	linkNo	-	first argument of psStartGenerator
+fxTrailParticle	52	bank	-	second argument of psStartGenerator
+fxTrailParticle	54	id	-	third argument of psStartGenerator
 fxTrailParticle	56	delay	f56	frames until the first particle
 fxTrailParticle	58	life	f58	frames left
 fxTrailParticle	5A	stopMsg	f5A	message that ends the effect
+fxTrailParticle	5C	gen	f5C	generator from psStartGenerator; its life is set to 1 at the end
+fxTrailParticle	60	genSRT	f60	from psAddGeneratorAppSRT_begin; follows the joint
+fxTrailPoints	0	pos	p0	offset from the joint
+fxTrailPoints	C	length	scale/f28	the tip is this far from pos, away from the joint
+fxTrailPoints	10	count	f10	points in the ring buffers
+fxTrailPoints	12	head	f12	index of the newest point
 fxTrailPoints	14	cur	a	position of this frame
 fxTrailPoints	20	tipCur	b	position of the tip of this frame
 fxTrailPoints	2C	prev	c	position of the frame before
 fxTrailPoints	38	tipPrev	d	position of the tip of the frame before
+fxTrailPoints	44	points	buf0	ring buffer of cur
+fxTrailPoints	48	tipPoints	buf1	ring buffer of the tips
 gameWork	0	flags	f0	same offset as in the other views
 gameWork	C	phase	fC	gameNextState switches on it: 3 fight, 4 select, 6 opening movie, 7 end
 gameWork	10	mode	f10	same offset as in the other views
