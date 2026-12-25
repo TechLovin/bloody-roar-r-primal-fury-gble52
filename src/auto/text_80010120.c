@@ -334,7 +334,7 @@ void modelFree(void *arg0) {
     modelHookJoints(arg0, 1);
     modelRemoveShadows(arg0);
     if (p[0x2C / 4] != 0) {
-        HSD_GObjFree(p[0x2C / 4]);
+        HSD_GObjFree((HSD_GObj *) (p[0x2C / 4]));
     } else {
         HSD_JObjRemoveAll((Obj8014BCDC *) ((s32)p[0x30 / 4]));
     }
@@ -358,7 +358,7 @@ void modelFreeTree(u32 arg0) {
                 modelHookJoints((EOwner *) node, 1);
                 modelRemoveShadows((u8 *) node);
                 if (node[0x2c / 4] != NULL) {
-                    HSD_GObjFree(node[0x2c / 4]);
+                    HSD_GObjFree((HSD_GObj *) (node[0x2c / 4]));
                 } else {
                     HSD_JObjRemoveAll(node[0x30 / 4]);
                 }
@@ -371,7 +371,7 @@ void modelFreeTree(u32 arg0) {
         modelHookJoints((EOwner *) a, 1);
         modelRemoveShadows((u8 *) a);
         if (a[0x2c / 4] != NULL) {
-            HSD_GObjFree(a[0x2c / 4]);
+            HSD_GObjFree((HSD_GObj *) (a[0x2c / 4]));
         } else {
             HSD_JObjRemoveAll(a[0x30 / 4]);
         }
@@ -1243,7 +1243,6 @@ void modelShiftJoints(char *arg0) {
 
 typedef struct { u32 flags; u8 pad[0xA4]; void *obj; u8 pad2[8]; } E14Ent;
 typedef struct { u32 flags; u8 pad[0x30]; s32 count; E14Ent *ents; } E14Grp;
-typedef struct { u8 pad[0x28]; u32 hsd_obj; } E14Obj;
 
 typedef struct ModelColor {
     u8 r, g, b, a;
@@ -1325,12 +1324,12 @@ static ModelPEDesc blend_noz_pe = { 0x19, 0, 0, 0, 1, 4, 5, 15, 3, 7, 0, 7 };
 static ModelPEDesc add_pe = { 0x39, 0, 0, 0, 1, 4, 1, 15, 3, 7, 0, 7 };
 static ModelPEDesc add_noz_pe = { 0x19, 0, 0, 0, 1, 4, 1, 15, 3, 7, 0, 7 };
 
-static inline u32 getJObj(E14Obj *gobj) {
-    return gobj->hsd_obj;
+static inline u32 getJObj(HSD_GObj *gobj) {
+    return (u32) gobj->hsd_obj;
 }
 
-void modelDrawFlat(void *arg0, u8 r, u8 g, u8 b, u8 a, s32 mode) {
-    E14Obj *gobj = arg0;
+void modelDrawFlat(HSD_GObj *gobj, u8 r, u8 g, u8 b, u8 a, s32 mode) {
+    u32 pad[2];
     u32 jobj;
 
     HSD_StateInitTev();
@@ -1375,12 +1374,12 @@ void modelDrawFlat(void *arg0, u8 r, u8 g, u8 b, u8 a, s32 mode) {
 
 extern s32 gobjGetRenderPass(s32);
 
-static inline void dispJObj(E14Obj *gobj, u32 pass) {
-    u32 jobj = gobj->hsd_obj;
+static inline void dispJObj(HSD_GObj *gobj, u32 pass) {
+    u32 jobj = (u32) gobj->hsd_obj;
     HSD_JObjDispAll((N14C1B8 *) jobj, 0, gobjGetRenderPass(pass), 0);
 }
 
-void modelDrawGroup(E14Grp *grp, E14Obj *gobj, u32 pass) {
+void modelDrawGroup(E14Grp *grp, HSD_GObj *gobj, u32 pass) {
     s32 i;
 
     if (grp->flags & 0x1000) {
@@ -1403,11 +1402,11 @@ void modelDrawGroup(E14Grp *grp, E14Obj *gobj, u32 pass) {
     }
 }
 
-void modelGXProc(void *arg0, u32 arg1) {
+void modelGXProc(HSD_GObj *gobj, u32 pass) {
     u32 *p;
     s32 v;
     s32 t;
-    if ((p = ((u32 **)arg0)[0x2C / 4]) != NULL) {
+    if ((p = gobj->user_data) != NULL) {
         if ((*p & 3) == 0) {
             if (*p & 0x80) {
                 fogOff();
@@ -1427,7 +1426,7 @@ void modelGXProc(void *arg0, u32 arg1) {
     } else {
 tail:
         if (*p & 0x2000) {
-            modelDrawGroup((void *)p, arg0, arg1);
+            modelDrawGroup((void *)p, gobj, pass);
             return;
         }
         if (*p & 0x800) {
@@ -1435,23 +1434,23 @@ tail:
             modelShowOtherDObjs(p, p[0x10C / 4], 1);
         }
         if (*p & 0x1000) {
-            if (arg1 == 2) {
-                modelDrawFlat(arg0, 0x80, 0x80, 0x80, 0x80, 0x120);
+            if (pass == 2) {
+                modelDrawFlat(gobj, 0x80, 0x80, 0x80, 0x80, 0x120);
             }
         } else {
-            u32 t = *(u32 *)((char *)arg0 + 0x28);
-            HSD_JObjDispAll((N14C1B8 *) t, 0, gobjGetRenderPass(arg1), 0);
+            u32 t = (u32) gobj->hsd_obj;
+            HSD_JObjDispAll((N14C1B8 *) t, 0, gobjGetRenderPass(pass), 0);
         }
     }
 }
 
-void modelFreeUserData(void) {
+void modelFreeUserData(void *unused0) {
 
 }
 
 extern void *modelShowExceptObj;
 extern s32 modelShowMode;
-void modelSetGObjData(void *arg0, void *arg1) {
+void modelSetGObjData(HSD_GObj *arg0, void *arg1) {
     GObj_InitUserData(arg0, 1, modelFreeUserData, arg1);
 }
 
@@ -1550,27 +1549,27 @@ s32 fn_80013258(u32 unused0) {
 
 s32 camFreeAll(void) {
     s32 n = 0;
-    u8 *p;
+    HSD_GObj *p;
     for (;;) {
-        p = (u8 *) gobjFind(0);
+        p = gobjFind(0);
         if (p == NULL) break;
         psSetCamera(0);
-        p[6] = 0xFF;
-        HSD_GObjFree((N163 *) p);
+        p->obj_kind = 0xFF;
+        HSD_GObjFree(p);
         n++;
     }
     return n;
 }
 
-void camGXProc(u8 *arg0) {
+void camGXProc(HSD_GObj *gobj, u32 unused1) {
     HSD_StateInvalidate(-1);
-    if (HSD_CObjSetCurrent((char *) (*(s32 *)(arg0 + 0x28))) != 0) {
-        gobjRunGXLinks((char *) arg0, 7);
+    if (HSD_CObjSetCurrent(gobj->hsd_obj) != 0) {
+        gobjRunGXLinks(gobj, 7);
         zlistSetMode(*(s32 *)(videoConfig + 0x34), *(s32 *)(videoConfig + 0x38));
         HSD_CObjEndCurrent();
-        fn_800C9E48(arg0);
-        parDraw((char *) arg0);
-        primRender((char *) arg0);
+        fn_800C9E48(gobj);
+        parDraw(gobj);
+        primRender(gobj);
         HSD_LObjDeleteCurrentAll(0);
         HSD_FogSet(0);
     }

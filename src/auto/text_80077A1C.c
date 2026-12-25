@@ -244,7 +244,7 @@ static inline u32 *scriptPtr(void *vm, u32 offset) {
 typedef struct Obj77E88 {
     u32 flags;
     u8 pad4[0x28];
-    void *gobj;
+    HSD_GObj *gobj;
     s32 id;
 } Obj77E88;
 
@@ -387,9 +387,9 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
             o = (Obj77E88 *) modelGetChild((s32 *) *p58, n);
             o->flags |= c[0];
             o->flags &= ~c[1];
-            o->gobj = (void *) GObj_Create(0x8000, 0x1E, 0);
+            o->gobj = GObj_Create(0x8000, 0x1E, 0);
             link = gobjKindJObj;
-            gobjSetObj(o->gobj, link, o->id);
+            gobjSetObj(o->gobj, link, (void *) o->id);
             modelSetGObjData(o->gobj, o);
             if (*p54 > 0) {
                 break;
@@ -416,9 +416,9 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
             }
             o->flags |= c[0];
             o->flags &= ~c[1];
-            o->gobj = (void *) GObj_Create(0x8000, 0x1E, 0);
+            o->gobj = GObj_Create(0x8000, 0x1E, 0);
             link = gobjKindJObj;
-            gobjSetObj(o->gobj, link, o->id);
+            gobjSetObj(o->gobj, link, (void *) o->id);
             modelSetGObjData(o->gobj, o);
             modelAddAnim(o, c[2], c[3]);
             if (*p54 > 0) {
@@ -450,7 +450,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         c = scrGetOperand(a, b, &p58, c);
         set = (ModelSet77E88 *)*p58;
         for (i = 0; i < set->count; i++) {
-            GObj_SetupGXLink((N164 *) (*(s32 *)(*(u8 **)(set->parts34[i] + 4) + 0x2C)), (s32) modelGXProc, c[0], c[1]);
+            GObj_SetupGXLink((HSD_GObj *) (*(s32 *)(*(u8 **)(set->parts34[i] + 4) + 0x2C)), modelGXProc, c[0], c[1]);
         }
         c += 2;
         break;

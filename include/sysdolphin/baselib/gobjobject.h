@@ -2,13 +2,11 @@
 #define SYSDOLPHIN_BASELIB_GOBJOBJECT_H
 
 #include "common.h"
-#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/gobj.h"
 
-extern u32 *gobjRemoveFuncs;
-
-N163 *gobjFindInLink(u16 id, u8 idx);
-N163 *gobjFind(u16 id);
-void gobjSetObj(u8 *arg0, u8 arg1, s32 arg2);
-void gobjFreeObj(u8 *arg0);
+HSD_GObj *gobjFindInLink(u16 classifier, u8 p_link);
+HSD_GObj *gobjFind(u16 classifier);
+void gobjSetObj(HSD_GObj *gobj, u8 kind, void *obj);
+void gobjFreeObj(HSD_GObj *gobj);
 
 #endif

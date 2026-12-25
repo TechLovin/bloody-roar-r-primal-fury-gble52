@@ -27,7 +27,7 @@ typedef struct FxSegB {
 typedef struct E5B4C_It { s16 a; s16 b; u8 p0[0x10]; f32 speed; f32 f18; s32 i1C; f32 *p20; f32 *p24; f32 *p28; f32 f2C; f32 f30; u8 p1[4]; s16 *p38; u8 p2[2]; s16 count; s16 head; } E5B4C_It;
 typedef struct E5B4C_Node { E5B4C_It *it; u8 p[4]; struct E5B4C_Node *next; } E5B4C_Node;
 typedef struct E5B4C_Obj0 { u8 p[0x108]; u32 v108; } E5B4C_Obj0;
-typedef struct E5B4C_Obj { u32 flags; s32 state; u8 p0[8]; E5B4C_Node *list; s32 gobj; E5B4C_Obj0 *o18; s32 targetNo; u32 ownerModel; u8 p1[0x1C]; f32 *buf; s16 n44; u8 p2[10]; f32 maxSpeed; u8 p3[0x10]; s16 interval; s16 timer; u32 u68; u32 u6c; } E5B4C_Obj;
+typedef struct E5B4C_Obj { u32 flags; s32 state; u8 p0[8]; E5B4C_Node *list; HSD_GObj *gobj; E5B4C_Obj0 *o18; s32 targetNo; u32 ownerModel; u8 p1[0x1C]; f32 *buf; s16 n44; u8 p2[10]; f32 maxSpeed; u8 p3[0x10]; s16 interval; s16 timer; u32 u68; u32 u6c; } E5B4C_Obj;
 typedef struct E5B4C_G { u8 p[0x54]; s32 msgTarget; u32 msg; } E5B4C_G;
 
 void *fxBoltAddBranch();
@@ -337,14 +337,14 @@ static inline void releaseBolt_E4C50(void **bolt) {
 }
 
 E4388 *fxBoltCreate(s32 arg0, s32 *arg1, s32 arg2, u32 arg3, u32 arg4) {
-    s32 h;
+    HSD_GObj *h;
     E4388 *p = (E4388 *)taskCreateFromPool(0x10, (s32)fxBoltTask, (AllocNode **)fxBoltTaskPool);
     if (p == NULL) {
         return NULL;
     }
     h = GObj_Create(0xA074, 0xA, 0);
-    GObj_SetupGXLink((N164 *) h, (s32) fxBoltGXProc, 0x14, 0xFF);
-    GObj_InitUserData((void *)h, 0x74, (void *)fxBoltFree, p);
+    GObj_SetupGXLink(h, fxBoltGXProc, 0x14, 0xFF);
+    GObj_InitUserData(h, 0x74, fxBoltFree, p);
     memset(p, 0, 0x90);
     p->unk4 = 1;
     p->unk8 = &p->unk4;
@@ -377,14 +377,14 @@ s32 fxBoltTask(u8 *p, u32 flags) {
     u32 k;
     if (flags != 0) {
         if (flags & 1) {
-            HSD_GObjFree(*(void **)(p + 0x20));
+            HSD_GObjFree((HSD_GObj *) (*(void **)(p + 0x20)));
             taskReply();
             return 1;
         }
         if (flags & 0x800) {
             s32 *g = (s32 *)&sysWork;
             if (g[0x16] == 0x3E9) {
-                HSD_GObjFree(*(void **)(p + 0x20));
+                HSD_GObjFree((HSD_GObj *) (*(void **)(p + 0x20)));
                 taskReply();
                 return 1;
             }
@@ -453,7 +453,7 @@ s32 fxBoltTask(u8 *p, u32 flags) {
         i++;
     }
     if (*(s16 *)(p + 0x84) == 0 && i == 0) {
-        HSD_GObjFree(*(void **)(p + 0x20));
+        HSD_GObjFree((HSD_GObj *) (*(void **)(p + 0x20)));
     }
     return 0;
 }
@@ -697,11 +697,11 @@ void fxBoltSetupGX(s32 arg0) {
 }
 
 extern void fxBoltDraw();
-void fxBoltGXProc(u8 *arg0, u32 arg1) {
+void fxBoltGXProc(HSD_GObj *gobj, u32 pass) {
     f32 v[3];
-    u8 *p = *(u8 **)(arg0 + 0x2c);
+    u8 *p = gobj->user_data;
     u8 *g = (u8 *)HSD_CObjGetCurrent();
-    if (arg1 == 2) {
+    if (pass == 2) {
         f32 *a, *b;
         u8 *n;
         fxTexLoad((S9E4C *) (*(s32 *)(*(u8 **)(p + 0x10) + 4)), *(s32 *)(p + 0x14), 0, 0);
@@ -805,13 +805,13 @@ void fxBoltDraw(Bolt *bolt, BoltVec *dir) {
     GXTexCoord2f32_E53D0(s0, 1.0f);
 }
 
-void fxBoltFree(void **arg0) {
+void fxBoltFree(void *data) {
     void **n;
     void **p;
-    for (p = (void **)arg0[3]; (n = (void **)p[0]) != (void **)1; p = (void **)p[2]) {
+    for (p = ((void ***) data)[3]; (n = (void **)p[0]) != (void **)1; p = (void **)p[2]) {
         releaseBolt_E4C50(n);
     }
-    taskDelete(arg0);
+    taskDelete(data);
 }
 
 extern s32 fxSparkTask(E5B4C_Obj *, u32);
@@ -821,14 +821,14 @@ E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     E59AC *p;
     s32 i;
     E59AC_Node *n;
-    s32 h;
+    HSD_GObj *h;
     p = (E59AC *)taskCreateFromPool(0x10, (s32)fxSparkTask, (AllocNode **)fxSparkTaskPool);
     if (p == NULL) {
         return NULL;
     }
     h = GObj_Create(0x8000, 0x1E, 0);
-    GObj_SetupGXLink((N164 *) h, (s32) fxSparkGXProc, 0x14, 0xFF);
-    GObj_InitUserData((void *)h, 0xA, (void *)fxSparkFree, p);
+    GObj_SetupGXLink(h, fxSparkGXProc, 0x14, 0xFF);
+    GObj_InitUserData(h, 0xA, fxSparkFree, p);
     memset(p, 0, 0x70);
     p->unk0 = 0;
     head = &p->unk8;
@@ -996,7 +996,7 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
         this->state = 0xF1;
         /* fallthrough */
     case 0xF1:
-        HSD_GObjFree((void *)this->gobj);
+        HSD_GObjFree(this->gobj);
         break;
     }
     return 0;
@@ -1208,16 +1208,16 @@ void fxSparkSetupGX(void) {
     fogOff();
 }
 
-void fxSparkGXProc(u8 *arg0, u32 arg1) {
+void fxSparkGXProc(HSD_GObj *gobj, u32 pass) {
     extern void fxSparkSetupGX(void *);
     extern void fxSparkDraw();
     f32 v[3];
     u8 *p;
     u8 *g;
     u8 *q;
-    if (arg1 == 2) {
+    if (pass == 2) {
         g = (u8 *)HSD_CObjGetCurrent();
-        q = *(u8 **)((p = *(u8 **)(arg0 + 0x2c)) + 0x18);
+        q = *(u8 **)((p = ((u8 *) gobj->user_data)) + 0x18);
         if (!(*(u32 *)(q + 0x128) & 2) && ((*(u32 *)p & 0x20000) || *(u32 *)(p + 0x20) == *(u32 *)(q + 0x108))) {
             f32 *a, *b;
             u8 *n;

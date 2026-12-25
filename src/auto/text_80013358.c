@@ -5,11 +5,12 @@
 #include "auto/text_80013358.h"
 #include "auto/text_80096D34.h"
 #include "sysdolphin/baselib/fog.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "dolphin/gx.h"
 
 extern s32 fogCurrent;
-extern u8 HSD_GObjLibInitData;
 
 static inline s32 cnt80013(u32 *p) {
     s32 n = 0;
@@ -19,7 +20,6 @@ static inline s32 cnt80013(u32 *p) {
 
 typedef struct { s32 a, b, c; } Vec12_13858;
 typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
-typedef struct ZNode { u16 id; u8 pad2[6]; struct ZNode *next; u8 padC[0x1C]; ZSub *sub; } ZNode;
 void *lightCreate(u8 *arg0, s32 arg1) {
     u8 *t;
     s32 **ent;
@@ -115,10 +115,10 @@ s32 fn_80013564(void) {
 
 s32 lightFreeAll(void) {
     s32 n = 0;
-    void *gobj;
+    HSD_GObj *gobj;
 
     while (1) {
-        gobj = (void *) gobjFind(0x6000);
+        gobj = gobjFind(0x6000);
         if (gobj == NULL) {
             break;
         }
@@ -128,31 +128,30 @@ s32 lightFreeAll(void) {
     return n;
 }
 
-void lightGXProc(void *arg0, u32 arg1) {
-    if (arg1 == 0) {
+void lightGXProc(HSD_GObj *gobj, u32 pass) {
+    if (pass == 0) {
         if (pauseState[0] == 0) {
-            HSD_LObjAnimAll(*(void **)((u8 *)arg0 + 0x28));
+            HSD_LObjAnimAll(gobj->hsd_obj);
         }
-        lobjAddCurrentAll(*(void **)((u8 *)arg0 + 0x28));
+        lobjAddCurrentAll(gobj->hsd_obj);
         HSD_CObjGetCurrent();
         HSD_LObjSetupInit();
     }
 }
 
-extern ZNode **gobjPLinkHeads;
 s32 lightShowAll(s32 unused) {
     s32 i;
-    ZNode *n;
+    HSD_GObj *n;
     ZSub *s;
     ZSub *next;
     u8 pad[8];
-    for (i = 0; i <= HSD_GObjLibInitData; i++) {
+    for (i = 0; i <= HSD_GObjLibInitData.p_link_max; i++) {
         for (n = gobjPLinkHeads[i & 0xFF]; n != 0; n = n->next) {
-            if (n->id == 0x6000) {
+            if (n->classifier == 0x6000) {
                 if (n == 0) {
                     break;
                 }
-                for (s = n->sub; s != 0; s = next) {
+                for (s = n->hsd_obj; s != 0; s = next) {
                     next = (s == 0) ? 0 : s->next;
                     if (s->flags & 3) {
                         HSD_LObjClearFlags(s, 0x20);
@@ -166,17 +165,17 @@ s32 lightShowAll(s32 unused) {
 
 s32 lightHideAll(s32 unused) {
     s32 i;
-    ZNode *n;
+    HSD_GObj *n;
     ZSub *s;
     ZSub *next;
     u8 pad[8];
-    for (i = 0; i <= HSD_GObjLibInitData; i++) {
+    for (i = 0; i <= HSD_GObjLibInitData.p_link_max; i++) {
         for (n = gobjPLinkHeads[i & 0xFF]; n != 0; n = n->next) {
-            if (n->id == 0x6000) {
+            if (n->classifier == 0x6000) {
                 if (n == 0) {
                     break;
                 }
-                for (s = n->sub; s != 0; s = next) {
+                for (s = n->hsd_obj; s != 0; s = next) {
                     next = (s == 0) ? 0 : s->next;
                     if (s->flags & 3) {
                         HSD_LObjSetFlags(s, 0x20);
@@ -305,10 +304,10 @@ s32 fn_80013AC4(void) {
 
 s32 fogFreeAll(void) {
     s32 n = 0;
-    void *gobj;
+    HSD_GObj *gobj;
 
     while (1) {
-        gobj = (void *) gobjFind(0x7000);
+        gobj = gobjFind(0x7000);
         if (gobj == NULL) {
             break;
         }
@@ -320,9 +319,9 @@ s32 fogFreeAll(void) {
     return n;
 }
 
-void fogGXProc(u8 *arg0) {
+void fogGXProc(HSD_GObj *gobj, u32 unused1) {
     s32 pad[2];
-    s32 v = *(s32 *)(arg0 + 0x28);
+    s32 v = (s32) gobj->hsd_obj;
     if (*(u32 *)((u8 *)dbgOptions + 4) & 0x100) {
         HSD_FogSet((HSD_Fog *) v);
         fogCurrent = v;

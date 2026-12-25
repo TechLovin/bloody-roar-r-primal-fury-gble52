@@ -2,6 +2,7 @@
 #define GAME_OCHI_PUT_H
 
 #include "common.h"
+#include "sysdolphin/baselib/gobj.h"
 
 typedef struct { f32 x, y, z; } V3_92294;
 typedef struct EVtOchiPut { u8 pad[0x40]; void *f40; } EVtOchiPut;
@@ -11,15 +12,15 @@ typedef struct EObjOchiPut { EVtOchiPut *vt; u8 pad4[0x10]; u32 flags; void *dob
 void viewDrawJoint(void *arg0);
 void viewDrawAxes(void);
 void viewDrawGrid(void);
-void viewCamUpdate(s32 arg0);
+void viewCamUpdate(HSD_GObj *gobj);
 void viewCamFree(void);
 void viewLightFree(void);
 void viewModelLoad(void *arg0, s32 arg1, s32 arg2);
 s32 viewMenuModel(void *arg0, u16 arg1);
 void jobjSetupDirtyMtx(EObjOchiPut *o);
-void viewMenuFree(s32 arg0);
-void viewMenuUpdate(u8 *arg0);
-void viewMenuDraw(u8 *arg0, u32 arg1);
+void viewMenuFree(void *data);
+void viewMenuUpdate(HSD_GObj *gobj);
+void viewMenuDraw(HSD_GObj *gobj, u32 pass);
 s32 viewMenuMotion(u8 *arg0, u16 arg1);
 s32 viewMenuTexture(char *arg0, u16 arg1);
 s32 viewMenuTxg(u8 *p, u16 cmd);

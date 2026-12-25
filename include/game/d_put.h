@@ -2,8 +2,17 @@
 #define GAME_D_PUT_H
 
 #include "common.h"
+#include "sysdolphin/baselib/gobj.h"
 
 typedef struct EffSprite { void *next; u16 flags; u8 active; u8 hi; f32 pos[3]; f32 size[2]; s32 color; f32 *uv; u16 h24; u16 tex; s32 w28; f32 scale; } EffSprite;
+
+/* User data of a text camera; the names are GUESSes. */
+typedef struct DrawCam {
+    s32 flags;
+    s32 no;
+    s16 x;
+    s16 y;
+} DrawCam;
 
 void drawInit(s32 arg0, s32 arg1);
 void drawFrameReset(void);
@@ -83,27 +92,27 @@ void textPutPushPos(s16 arg0, s16 arg1);
 void textPutPopPos(void);
 void textPutSprite(u16 arg0, s16 arg1, s16 arg2, u32 arg3, s16 arg4, s16 arg5, u32 arg6);
 f32 textMeasureString(char *str, s8 sx, s8 sy, u32 flags, u8 font, f32 *out);
-void drawSpritesAndText(char *arg0, unsigned int arg1);
+void drawSpritesAndText(HSD_GObj *gobj, u32 pass);
 void textCreate(s32 arg0);
-void drawCamSetFlags(void *arg0, s32 arg1, s32 arg2);
-void drawCamFlagsOr(void *arg0, s32 arg1, s32 arg2);
-void drawCamFlagsAnd(void *arg0, s32 arg1, s32 arg2);
-void drawCamSetPos(void *arg0, s32 arg1, s16 arg2, s16 arg3);
-void drawCamSetViewport(u8 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+void drawCamSetFlags(HSD_GObj *gobj, s32 arg1, s32 arg2);
+void drawCamFlagsOr(HSD_GObj *gobj, s32 arg1, s32 arg2);
+void drawCamFlagsAnd(HSD_GObj *gobj, s32 arg1, s32 arg2);
+void drawCamSetPos(HSD_GObj *gobj, s32 arg1, s16 arg2, s16 arg3);
+void drawCamSetViewport(HSD_GObj *gobj, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
 void drawSetViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
 void drawSetScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
-s32 drawCamCreate(s32 arg0);
+HSD_GObj *drawCamCreate(s32 arg0);
 void spriteListReset(void);
-void spriteListFree(s32 arg0);
+void spriteListFree(void *data);
 u8 *spriteListAdd(u32 arg0);
 void spriteListBegin(s16 arg0);
 void spriteListBeginCentered(s16 arg0);
 s32 camSetupScaled(u8 *arg0);
-void spriteListGXProc(void *arg0, u32 arg1);
+void spriteListGXProc(HSD_GObj *gobj, u32 pass);
 void spriteListCreate(s32 arg0, s32 arg1, u32 arg2, s32 arg3);
 void spriteListEnd(void);
 void primReset(void);
-void primFree(s32 arg0);
+void primFree(void *data);
 void primClear(void);
 s32 primFlagsOr(s32 arg0);
 s32 primFlagsAnd(s32 arg0);
@@ -118,9 +127,9 @@ void primAddDisc(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
 void primDrawLineStrip(u8 *arg0, s32 arg1, u8 arg2);
 void primDrawSprite(void *arg0, f32 *arg1, u8 prev);
 void primDrawCircle(u8 *arg0, void *arg1, u8 arg2);
-void primGXProc(u8 *arg0, u32 arg1);
+void primGXProc(HSD_GObj *gobj, u32 pass);
 void primInit(u32 arg0);
-void primRender(char *arg0);
+void primRender(HSD_GObj *gobj);
 void dbgDrawLine(s32 arg0, f32 *arg1, f32 *arg2, s32 arg3);
 void dbgDrawAxes(void *arg0, void *arg1, f32 farg0);
 void dbgDrawCross(void *unused, f32 *pos, s32 arg, f32 r);

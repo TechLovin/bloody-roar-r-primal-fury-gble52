@@ -2,6 +2,7 @@
 #define AUTO_TEXT_80010120_H
 
 #include "common.h"
+#include "sysdolphin/baselib/gobj.h"
 
 typedef struct ColList {
     u8 pad0[0x18];
@@ -40,9 +41,9 @@ void modelGetPos(void *arg0, f32 *arg1);
 void modelCopyPose(u8 *dst, u8 *src, s32 count);
 void jobjShiftPos(f32 *o);
 void modelShiftJoints(char *arg0);
-void modelGXProc(void *arg0, u32 arg1);
-void modelFreeUserData(void);
-void modelSetGObjData(void *arg0, void *arg1);
+void modelGXProc(HSD_GObj *gobj, u32 pass);
+void modelFreeUserData(void *unused0);
+void modelSetGObjData(HSD_GObj *arg0, void *arg1);
 void modelShowDObj(void *arg0, s32 idx, s32 mode);
 void jobjShowOtherDObjs(void);
 void modelShowOtherDObjs(void *arg0, s32 idx, s32 mode);
@@ -50,6 +51,6 @@ s32 camCreate(s32 arg0, s32 unused1);
 s32 camLoad(s32 arg0, s32 arg1);
 s32 fn_80013258(u32 unused0);
 s32 camFreeAll(); /* no parameter list: callers pass different arguments */
-void camGXProc(u8 *arg0);
+void camGXProc(HSD_GObj *gobj, u32 unused1);
 
 #endif

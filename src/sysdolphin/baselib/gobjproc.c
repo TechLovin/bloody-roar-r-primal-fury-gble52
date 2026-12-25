@@ -5,62 +5,42 @@
 #include "sysdolphin/baselib/gobjproc.h"
 #include "sysdolphin/baselib/objalloc.h"
 
-extern u8 HSD_GObjLibInitData;
-
-typedef struct Obj161F10 {
-    u8 pad[0xC];
-    u8 s_link;
-    u8 a : 1;
-    u8 b : 1;
-    u8 c : 2;
-    u8 rest : 4;
-    s32 gobj;
-    s32 on_invoke;
-} Obj161F10;
-
-typedef struct Fl161 { u8 a:1; u8 b:1; u8 c:1; u8 rest:5; } Fl161;
-
-
 #define HSD_ASSERT(line, cond) ((cond) ? ((void)0) : __assert("gobjproc.c", line, #cond))
 
-static inline Obj161F10 *GObjProcAlloc(void) {
-    Obj161F10 *gproc = HSD_ObjAlloc(gobjProcAllocData);
+static inline HSD_GObjProc *GObjProcAlloc(void) {
+    HSD_GObjProc *gproc = HSD_ObjAlloc(gobjProcAllocData);
     HSD_ASSERT(0x1F, gproc);
     return gproc;
 }
 
-extern Nd161 **gobjProcLinkTable;
-extern Nd161 *gobjProcNext;
-void HSD_GObjProc_QueueProc(Nd161 *n) {
-    extern Fl161 gobjRunState[];
-    extern Nd161 *gobjProcRunning;
-    Nd161 *q;
-    Ty161 *t;
-    u8 lvl = n->lvl;
-    Ty161 *type = n->type;
-    s32 idx = type->idx;
-    if (gobjProcLinkTable[idx + lvl * (HSD_GObjLibInitData + 1)] != NULL) {
-        for (t = type; t != NULL; t = t->parent) {
-            for (q = t->head; q != NULL; q = q->next0) {
-                if (q->lvl == lvl) {
-                    if (gobjProcLinkTable[idx + lvl * (HSD_GObjLibInitData + 1)] == q) {
-                        gobjProcLinkTable[idx + lvl * (HSD_GObjLibInitData + 1)] = n;
+void HSD_GObjProc_QueueProc(HSD_GObjProc *n) {
+    HSD_GObjProc *q;
+    HSD_GObj *t;
+    u8 lvl = n->s_link;
+    HSD_GObj *gobj = n->gobj;
+    s32 idx = gobj->p_link;
+    if (gobjProcLinkTable[idx + lvl * (HSD_GObjLibInitData.p_link_max + 1)] != NULL) {
+        for (t = gobj; t != NULL; t = t->prev) {
+            for (q = t->proc; q != NULL; q = q->child) {
+                if (q->s_link == lvl) {
+                    if (gobjProcLinkTable[idx + lvl * (HSD_GObjLibInitData.p_link_max + 1)] == q) {
+                        gobjProcLinkTable[idx + lvl * (HSD_GObjLibInitData.p_link_max + 1)] = n;
                     }
                     goto found;
                 }
             }
         }
     } else {
-        gobjProcLinkTable[idx + lvl * (HSD_GObjLibInitData + 1)] = n;
+        gobjProcLinkTable[idx + lvl * (HSD_GObjLibInitData.p_link_max + 1)] = n;
     }
     while (idx-- != 0) {
-        q = gobjProcLinkTable[idx + lvl * (HSD_GObjLibInitData + 1)];
+        q = gobjProcLinkTable[idx + lvl * (HSD_GObjLibInitData.p_link_max + 1)];
         if (q != NULL) {
             goto found;
         }
     }
-    n->next = (Nd161 *) gobjProcHeads[lvl];
-    gobjProcHeads[lvl] = (s32) n;
+    n->next = gobjProcHeads[lvl];
+    gobjProcHeads[lvl] = n;
     n->prev = NULL;
     goto done;
 found:
@@ -71,72 +51,69 @@ done:
     if (n->next != NULL) {
         n->next->prev = n;
     }
-    n->next0 = type->head;
-    type->head = n;
-    if (gobjRunState[0].a) {
+    n->child = gobj->proc;
+    gobj->proc = n;
+    if (gobjRunState.flushing) {
         if (n->prev == gobjProcRunning && n->next == gobjProcNext && lvl == gobjProcPriority) {
             gobjProcNext = n;
         }
     }
 }
 
-void HSD_GObjProc_UnqueueProc(Nd161 *n) {
-    extern u8 gobjRunState[];
-    s32 idx = n->type->idx;
-    u8 lvl = n->lvl;
-    if (((gobjRunState[0] >> 7) & 1) && n == gobjProcNext) {
+void HSD_GObjProc_UnqueueProc(HSD_GObjProc *n) {
+    s32 idx = n->gobj->p_link;
+    u8 lvl = n->s_link;
+    if (gobjRunState.flushing && n == gobjProcNext) {
         gobjProcNext = n->next;
     }
-    if (n == gobjProcLinkTable[idx + lvl * (HSD_GObjLibInitData + 1)]) {
-        Nd161 *p = n->prev;
-        if (p != NULL && p->type->idx == idx) {
-            gobjProcLinkTable[idx + lvl * (HSD_GObjLibInitData + 1)] = p;
+    if (n == gobjProcLinkTable[idx + lvl * (HSD_GObjLibInitData.p_link_max + 1)]) {
+        HSD_GObjProc *p = n->prev;
+        if (p != NULL && p->gobj->p_link == idx) {
+            gobjProcLinkTable[idx + lvl * (HSD_GObjLibInitData.p_link_max + 1)] = p;
         } else {
-            gobjProcLinkTable[idx + lvl * (HSD_GObjLibInitData + 1)] = NULL;
+            gobjProcLinkTable[idx + lvl * (HSD_GObjLibInitData.p_link_max + 1)] = NULL;
         }
     }
     if (n->prev != NULL) {
         n->prev->next = n->next;
     } else {
-        gobjProcHeads[lvl] = (s32) n->next;
+        gobjProcHeads[lvl] = n->next;
     }
     if (n->next != NULL) {
         n->next->prev = n->prev;
     }
 }
 
-void HSD_GObjProc_UnlinkProcFromGObj(Nd161 *n) {
-    Ty161 *t = n->type;
-    Nd161 *p;
+void HSD_GObjProc_UnlinkProcFromGObj(HSD_GObjProc *n) {
+    HSD_GObj *t = n->gobj;
+    HSD_GObjProc *p;
     HSD_GObjProc_UnqueueProc(n);
-    if (t->head == n) {
-        t->head = n->next0;
+    if (t->proc == n) {
+        t->proc = n->child;
     } else {
-        p = t->head;
-        while (p->next0 != n) p = p->next0;
-        p->next0 = n->next0;
+        p = t->proc;
+        while (p->child != n) p = p->child;
+        p->child = n->child;
     }
 }
 
-void *HSD_GObj_SetupProc(void *arg0, void *arg1, u8 pri) {
-    Obj161F10 *gproc = GObjProcAlloc();
-    if (pri > (&HSD_GObjLibInitData)[2]) {
+HSD_GObjProc *HSD_GObj_SetupProc(HSD_GObj *gobj, void (*on_invoke)(HSD_GObj *gobj), u8 pri) {
+    HSD_GObjProc *gproc = GObjProcAlloc();
+    if (pri > HSD_GObjLibInitData.gproc_pri_max) {
         __assert("gobjproc.c", 0xD8, "pri <= HSD_GObjLibInitData.gproc_pri_max");
     }
     gproc->s_link = pri;
-    gproc->a = gproc->b = 0;
-    gproc->c = 3;
-    gproc->gobj = (s32) arg0;
-    gproc->on_invoke = (s32) arg1;
-    HSD_GObjProc_QueueProc((Nd161 *)gproc);
+    gproc->flags_1 = gproc->flags_2 = 0;
+    gproc->stamp = 3;
+    gproc->gobj = gobj;
+    gproc->on_invoke = on_invoke;
+    HSD_GObjProc_QueueProc(gproc);
     return gproc;
 }
 
-extern Fl161 gobjRunState[];
-extern Nd161 *gobjProcRunning;
-void HSD_GObjProc_RemoveProc(Nd161 *n) {
-    if (!gobjRunState[0].a && n == gobjProcRunning) {
-        gobjRunState[0].c = 1;
+void HSD_GObjProc_RemoveProc(HSD_GObjProc *n) {
+    if (!gobjRunState.flushing && n == gobjProcRunning) {
+        gobjRunState.remove_proc = 1;
         return;
     }
     HSD_GObjProc_UnlinkProcFromGObj(n);
@@ -145,13 +122,13 @@ void HSD_GObjProc_RemoveProc(Nd161 *n) {
 
 #pragma push
 #pragma dont_inline on
-void HSD_GObjProc_RemoveAllProcs(Ty161 *t) {
-    Nd161 *p = t->head;
-    Nd161 *next;
+void HSD_GObjProc_RemoveAllProcs(HSD_GObj *t) {
+    HSD_GObjProc *p = t->proc;
+    HSD_GObjProc *next;
     for (; p != NULL; p = next) {
-        next = p->next0;
-        if (!gobjRunState[0].a && p == gobjProcRunning) {
-            gobjRunState[0].c = 1;
+        next = p->child;
+        if (!gobjRunState.flushing && p == gobjProcRunning) {
+            gobjRunState.remove_proc = 1;
         } else {
             HSD_GObjProc_UnlinkProcFromGObj(p);
             HSD_ObjFree(gobjProcAllocData, (s32)p);

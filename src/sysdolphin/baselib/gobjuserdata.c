@@ -5,24 +5,24 @@
 
 extern char lbl_801A7D40[];
 
-void GObj_InitUserData(u8 *arg0, u8 arg1, void *arg2, void *arg3) {
+void GObj_InitUserData(HSD_GObj *gobj, u8 kind, void (*remove_func)(void *data), void *user_data) {
     extern char lbl_801A7D50[];
-    if (arg0[7] != 0xFF) {
+    if (gobj->user_data_kind != 0xFF) {
         __assert(lbl_801A7D40, 0x28, lbl_801A7D50);
     }
-    arg0[7] = arg1;
-    *(s32 *)(arg0 + 0x2C) = (s32) arg3;
-    *(s32 *)(arg0 + 0x30) = (s32) arg2;
+    gobj->user_data_kind = kind;
+    gobj->user_data = user_data;
+    gobj->user_data_remove_func = remove_func;
 }
 
-void GObj_RemoveUserData(u8 *arg0) {
+void GObj_RemoveUserData(HSD_GObj *gobj) {
     extern char lbl_801A7D80[];
-    if (arg0[7] != 0xFF) {
-        if (*(void (**)(void *))(arg0 + 0x30) == NULL) {
+    if (gobj->user_data_kind != 0xFF) {
+        if (gobj->user_data_remove_func == NULL) {
             __assert(lbl_801A7D40, 0x63, lbl_801A7D80);
         }
-        (*(void (**)(void *))(arg0 + 0x30))(*(void **)(arg0 + 0x2C));
-        arg0[7] = 0xFF;
-        *(void **)(arg0 + 0x2C) = NULL;
+        gobj->user_data_remove_func(gobj->user_data);
+        gobj->user_data_kind = 0xFF;
+        gobj->user_data = NULL;
     }
 }

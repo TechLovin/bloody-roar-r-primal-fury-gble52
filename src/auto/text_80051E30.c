@@ -1497,10 +1497,10 @@ void selectCamCreate(void) {
     u8 sp10[8];
     s32 o;
     f32 *p;
-    s32 *q;
+    HSD_GObj *q;
     s32 pad[2];
 
-    q = (s32 *)GObj_Create(0, 0, 0x80);
+    q = GObj_Create(0, 0, 0x80);
     o = (s32) HSD_CObjAlloc();
     HSD_CObjSetFlags((void *) o, 0);
     HSD_CObjSetProjectionType((void *) o, 1);
@@ -1525,15 +1525,14 @@ void selectCamCreate(void) {
     {
         s32 oo = o;
         u8 b = gobjKindCObj;
-        gobjSetObj((u8 *) q, b, oo);
+        gobjSetObj(q, b, (void *) oo);
     }
-    GObj_SetupGXLinkMax((N8016 *) q, (s32) camGXProc, 0xA);
-    q[9] = 0x40100401;
-    q[8] = 0;
+    GObj_SetupGXLinkMax(q, camGXProc, 0xA);
+    q->gxlink_prios = 0x40100401;
 }
 
 void selectCamFree(void) {
-    void *gobj = (void *) gobjFind(0);
+    HSD_GObj *gobj = gobjFind(0);
     if (gobj != NULL) {
         HSD_GObjFree(gobj);
     }
@@ -1541,8 +1540,8 @@ void selectCamFree(void) {
 
 void selectLightCreate(void *arg0) {
     s32 pad[2];
-    s32 h2;
-    s32 h;
+    HSD_GObj *h2;
+    HSD_GObj *h;
     s32 i;
     s32 r;
     s32 s;
@@ -1551,14 +1550,14 @@ void selectLightCreate(void *arg0) {
             r = lightLoad(arg0, i, 0);
             if (r == 0) break;
             h = GObj_Create(0x6000, 10, 0x80);
-            gobjSetObj((u8 *) h, gobjKindLObj, r);
-            GObj_SetupGXLink((N164 *) h, (s32) lightGXProc, 0, 0x80);
+            gobjSetObj(h, gobjKindLObj, (void *) r);
+            GObj_SetupGXLink(h, lightGXProc, 0, 0x80);
         }
     } else {
         h2 = GObj_Create(0x6000, 10, 0x80);
         s = (s32) HSD_LObjLoadDesc((void **) lbl_80180AFC);
-        gobjSetObj((u8 *) h2, gobjKindLObj, s);
-        GObj_SetupGXLink((N164 *) h2, (s32) lightGXProc, 0, 0x80);
+        gobjSetObj(h2, gobjKindLObj, (void *) s);
+        GObj_SetupGXLink(h2, lightGXProc, 0, 0x80);
     }
 }
 

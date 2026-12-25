@@ -264,13 +264,12 @@ void fn_8008B5EC(void) {
 }
 
 void versusTestCamCreate(void) {
-    u8 *n = (u8 *) GObj_Create(0, 0, 0x80);
+    HSD_GObj *n = GObj_Create(0, 0, 0x80);
     s32 o = versusTestCamLoad();
     f32 *p;
-    gobjSetObj(n, gobjKindCObj, o);
-    GObj_SetupGXLinkMax((N8016 *) n, (s32) camGXProc, 0xA);
-    *(s32 *)(n + 0x24) = 0x40100001;
-    *(s32 *)(n + 0x20) = 0;
+    gobjSetObj(n, gobjKindCObj, (void *) o);
+    GObj_SetupGXLinkMax(n, camGXProc, 0xA);
+    n->gxlink_prios = 0x40100001;
     HSD_GObj_SetupProc(n, versusTestCamUpdate, 0);
     p = (f32 *) heapAlloc((Blk **) mainHeap, 0x2C);
     memset(p, 0, 0x2C);
@@ -313,12 +312,12 @@ s32 versusTestCamLoad(void) {
     return o;
 }
 
-void versusTestCamUpdate(void *arg0) {
+void versusTestCamUpdate(HSD_GObj *gobj) {
     extern void versusTestCamOrbit(int, void *, f32, f32);
     extern void versusTestCamTrack(int, void *, f32, f32);
     extern u8 lbl_801FE9A0;
-    DebugCam *cam = *(DebugCam **)((char *)arg0 + 0x2C);
-    int a = *(int *)((char *)arg0 + 0x28);
+    DebugCam *cam = gobj->user_data;
+    int a = (int) gobj->hsd_obj;
     u8 *s = lbl_80188450;
     s16 v;
     int x;
@@ -504,32 +503,31 @@ void versusTestCamApply(s32 o, f32 *p) {
 }
 
 void *versusTestCamFree(void) {
-    extern void **gobjPLinkHeads;
     while (*gobjPLinkHeads != 0) {
         HSD_GObjFree(*gobjPLinkHeads);
     }
     return *gobjPLinkHeads;
 }
 
-void versusTestCamFreeData(s32 arg0) {
-    heapFree((Blk **) mainHeap, (Blk *) arg0);
+void versusTestCamFreeData(void *data) {
+    heapFree((Blk **) mainHeap, (Blk *) data);
 }
 
 void versusTestGridCreate(void) {
-    s32 temp = GObj_Create(0xA000, 0x28, 0x80);
-    GObj_SetupGXLink((N164 *) temp, (s32) versusTestGridDraw, 0x1E, 0x80);
-    HSD_GObj_SetupProc((void *) temp, fn_8008C3C8, 0);
+    HSD_GObj *temp = GObj_Create(0xA000, 0x28, 0x80);
+    GObj_SetupGXLink(temp, versusTestGridDraw, 0x1E, 0x80);
+    HSD_GObj_SetupProc(temp, fn_8008C3C8, 0);
 }
 
-void fn_8008C3C8(void) {
+void fn_8008C3C8(HSD_GObj *unused0) {
 
 }
 
-void versusTestGridDraw(void) {
+void versusTestGridDraw(HSD_GObj *unused0, u32 unused1) {
     extern f32 lbl_80200E20;
     extern f32 lbl_80200E28;
     u8 sp14[0x30];
-    s32 pad[3];
+    s32 pad[1];
     s32 i;
     f32 lim, nlim, x;
     if (versusTestGridFrame > 10) {
@@ -563,11 +561,10 @@ void versusTestGridDraw(void) {
 }
 
 void *versusTestGridFree(void) {
-    extern struct { u8 pad[0xA0]; void *unkA0; } *gobjPLinkHeads;
-    while (gobjPLinkHeads->unkA0 != 0) {
-        HSD_GObjFree(gobjPLinkHeads->unkA0);
+    while (gobjPLinkHeads[0x28] != 0) {
+        HSD_GObjFree(gobjPLinkHeads[0x28]);
     }
-    return gobjPLinkHeads->unkA0;
+    return gobjPLinkHeads[0x28];
 }
 
 void versusTestEditChr1(void) {

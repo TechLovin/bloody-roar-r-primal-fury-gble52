@@ -28,7 +28,6 @@ static inline f32 fabs_bits(f32 v) {
 typedef struct LNode { struct LNode *prev; struct LNode *next; struct LObj *obj; } LNode;
 typedef struct LObj { int unk0; u32 flags; } LObj;
 typedef struct LOwner { char pad[0x14]; u32 flags; LNode *list; } LOwner;
-typedef struct ZNode { u16 id; u8 pad2[6]; struct ZNode *next; u8 padC[0x1C]; ZSub *sub; } ZNode;
 void shadowRender();
 
 /* shadow.h accessors */
@@ -83,20 +82,18 @@ void modelUpdateShadows(u8 *arg0, s32 arg1) {
 }
 
 ZSub *lightGetNth(s32 arg0) {
-    extern ZNode **gobjPLinkHeads;
-    extern u8 HSD_GObjLibInitData;
     s32 i;
     s32 cnt = -1;
     ZSub *s;
-    ZNode *n;
+    HSD_GObj *n;
     ZSub *next;
-    for (i = 0; i <= HSD_GObjLibInitData; i++) {
+    for (i = 0; i <= HSD_GObjLibInitData.p_link_max; i++) {
         for (n = gobjPLinkHeads[i & 0xFF]; n != 0; n = n->next) {
-            if (n->id == 0x6000) {
+            if (n->classifier == 0x6000) {
                 if (n == 0) {
                     break;
                 }
-                for (s = n->sub; s != 0; s = next) {
+                for (s = n->hsd_obj; s != 0; s = next) {
                     next = (s == 0) ? 0 : s->next;
                     if (s->flags & 3) {
                         cnt++;

@@ -44,26 +44,26 @@ u32 *scrOpHeap(void *a0, u8 *a1, u32 *p) {
     case 0:
         p = scrGetOperand(a0, a1, &a, p);
         r = heapAlloc((Blk **) mainHeap, *a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 1:
         p = scrGetOperand(a0, a1, &a, p);
         r = (s32) heapAllocEnd((Heap *) mainHeap, *a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 2:
         p = scrGetOperand(a0, a1, &a, p);
         r = heapAlloc((Blk **) mainHeap, heapGetLargestFree((Heap *) mainHeap));
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = (s32) heapRealloc(mainHeap, (void *) *a, *b);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 4:
         p = scrGetOperand(a0, a1, &a, p);
@@ -86,8 +86,8 @@ u32 *scrOpHeap(void *a0, u8 *a1, u32 *p) {
     case 7:
         p = scrGetOperand(a0, a1, &a, p);
         r = fn_80007D6C(mainHeap, (void *) *a, (s32) p);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         for (;; p++) {
             if ((*p & 0xFF000000) == 0 || (*p & 0xFF0000) == 0 || (*p & 0xFF00) == 0 || (*p & 0xFF) == 0) {
                 break;
@@ -98,8 +98,8 @@ u32 *scrOpHeap(void *a0, u8 *a1, u32 *p) {
     case 8:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = fn_80007D6C(mainHeap, (void *) *a, (s32) ((u32 *)*b));
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 9:
         heapReport((Heap *) mainHeap);
@@ -121,8 +121,8 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
     case 0:
         p = scrGetOperand(a0, a1, &a, p);
         r = F_Load((s32)p, *a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -135,8 +135,8 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = fn_8000BB90((s32)p, *a, *b);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -148,9 +148,9 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
         break;
     case 2:
         r = fileLoadAlloc((s32)p);
-        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
         p++;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -162,9 +162,9 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
         break;
     case 3:
         r = fileLoadAllocEnd((s32)p);
-        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
         p++;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -176,9 +176,9 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
         break;
     case 4:
         r = F_IsFile((s32)p);
-        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
         p++;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -191,34 +191,34 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
     case 5:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = F_Load(*b, *a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 6:
         q = *(s32 **)(a1 + 0x5C);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = fn_8000BB90(*q, *a, *b);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         *(s32 *)(a1 + 0x5C) += 4;
         break;
     case 7:
         p = scrGetOperand(a0, a1, &a, p);
         r = fileLoadAlloc(*a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 8:
         p = scrGetOperand(a0, a1, &a, p);
         r = fileLoadAllocEnd(*a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 9:
         p = scrGetOperand(a0, a1, &a, p);
         r = F_IsFile(*a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 10:
         q = *(s32 **)(a1 + 0x5C);
@@ -245,14 +245,14 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
     case 13:
         p = scrGetOperand(a0, a1, &a, p);
         r = aramFileSetCacheFlags(*a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 14:
         p = scrGetOperand(a0, a1, &a, p);
         r = packOpen((void *) ((s32)p), *a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -265,14 +265,14 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
     case 15:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = packOpen((void *) *a, *b);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 16:
         p = scrGetOperand(a0, a1, &a, p);
         r = packClose(*a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 17:
         q = *(s32 **)(a1 + 0x5C);
@@ -282,9 +282,9 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
         break;
     case 18:
         r = fileReqGetCount();
-        *(s32 *)(a1 + 0x4C) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
         p++;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 19:
         fileReqFreeAll();
@@ -293,8 +293,8 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
     case 20:
         p = scrGetOperand(a0, a1, &a, p);
         r = fileReqLoadAram((s32)p, *a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -307,15 +307,15 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
     case 21:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = fileReqLoadAram(*a, *b);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     }
     return p;
 }
 
-void *gobjGetGXProc(u8 *arg0) {
-    s32 t = arg0[6];
+GObj_RenderFunc gobjGetGXProc(HSD_GObj *gobj) {
+    s32 t = gobj->obj_kind;
     if (t == gobjKindCObj) {
         return camGXProc;
     }
@@ -338,22 +338,10 @@ static inline s32 getCommandArg(u32 *p) {
 
 
 u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
-    extern s32 GObj_Create(u16, u8, u8);
-    extern s32 gobjCreateFirst(u16, u8, u8);
-    extern s32 gobjCreateBefore(u16, s32);
-    extern s32 gobjCreateAfter(u16, s32);
-    extern s32 gobjGetGXProc(s32, s32);
-    extern void GObj_SetupGXLinkMax(s32, s32, u8);
-    extern void GObj_SetupGXLinkMaxSorted(s32, s32, u8);
-    extern void gobjSetupGXLinkMaxBefore(s32, s32, s32);
-    extern void gobjSetupGXLinkMaxAfter(s32, s32, s32);
-    extern void GObj_SetupGXLink(s32, s32, u8, u8);
-    extern void gobjSetupGXLinkFirst(s32, s32, u8, u8);
-    extern void gobjSetupGXLinkBefore(s32, s32, s32);
-    extern void gobjSetupGXLinkAfter(s32, s32, s32);
+    extern GObj_RenderFunc gobjGetGXProc(s32, s32);
     s32 *a;
     s32 *b;
-    s32 r;
+    HSD_GObj *r;
     s32 c;
     u32 w;
     switch ((*p >> 16) & 0xFF) {
@@ -361,135 +349,135 @@ u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
         p = scrGetOperand(a0, a1, &a, p);
         w = *p;
         r = GObj_Create(*a, (s16)(w >> 16), (s16)w);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         p++;
         break;
     case 1:
         p = scrGetOperand(a0, a1, &a, p);
         w = *p;
         r = gobjCreateFirst(*a, (s16)(w >> 16), (s16)w);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         p++;
         break;
     case 2:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = gobjCreateBefore(*a, *b);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        r = gobjCreateBefore(*a, (HSD_GObj *) *b);
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = gobjCreateAfter(*a, *b);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        r = gobjCreateAfter(*a, (HSD_GObj *) *b);
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 4:
         p = scrGetOperand(a0, a1, &a, p);
-        HSD_GObjFree((N163 *) *a);
+        HSD_GObjFree((HSD_GObj *) *a);
         break;
     case 5:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjSetObj((u8 *) *a, gobjKindCObj, *b);
+        gobjSetObj((HSD_GObj *) *a, gobjKindCObj, (void *) *b);
         break;
     case 6:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjSetObj((u8 *) *a, gobjKindFog, *b);
+        gobjSetObj((HSD_GObj *) *a, gobjKindFog, (void *) *b);
         break;
     case 7:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjSetObj((u8 *) *a, gobjKindJObj, *b);
+        gobjSetObj((HSD_GObj *) *a, gobjKindJObj, (void *) *b);
         break;
     case 8:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjSetObj((u8 *) *a, gobjKindLObj, *b);
+        gobjSetObj((HSD_GObj *) *a, gobjKindLObj, (void *) *b);
         break;
     case 9:
         p = scrGetOperand(a0, a1, &a, p);
         w = *p;
-        GObj_SetupGXLinkMax(*a, gobjGetGXProc(*a, (s16)(w >> 16)), (s16)w);
+        GObj_SetupGXLinkMax((HSD_GObj *) *a, gobjGetGXProc(*a, (s16)(w >> 16)), (s16)w);
         p++;
         break;
     case 10:
         p = scrGetOperand(a0, a1, &a, p);
         w = *p;
-        GObj_SetupGXLinkMaxSorted(*a, gobjGetGXProc(*a, (s16)(w >> 16)), (s16)w);
+        GObj_SetupGXLinkMaxSorted((HSD_GObj *) *a, gobjGetGXProc(*a, (s16)(w >> 16)), (s16)w);
         p++;
         break;
     case 11:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjSetupGXLinkMaxBefore(*a, gobjGetGXProc(*a, (s16)(*p >> 16)), *b);
+        gobjSetupGXLinkMaxBefore((HSD_GObj *) *a, gobjGetGXProc(*a, (s16)(*p >> 16)), (HSD_GObj *) *b);
         p++;
         break;
     case 12:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjSetupGXLinkMaxAfter(*a, gobjGetGXProc(*a, (s16)(*p >> 16)), *b);
+        gobjSetupGXLinkMaxAfter((HSD_GObj *) *a, gobjGetGXProc(*a, (s16)(*p >> 16)), (HSD_GObj *) *b);
         p++;
         break;
     case 13:
         c = getCommandArg(p);
         p = scrGetOperand(a0, a1, &a, p);
         w = *p;
-        GObj_SetupGXLink(*a, gobjGetGXProc(*a, c), (s16)(w >> 16), (s16)w);
+        GObj_SetupGXLink((HSD_GObj *) *a, gobjGetGXProc(*a, c), (s16)(w >> 16), (s16)w);
         p++;
         break;
     case 14:
         c = getCommandArg(p);
         p = scrGetOperand(a0, a1, &a, p);
         w = *p;
-        gobjSetupGXLinkFirst(*a, gobjGetGXProc(*a, c), (s16)(w >> 16), (s16)w);
+        gobjSetupGXLinkFirst((HSD_GObj *) *a, gobjGetGXProc(*a, c), (s16)(w >> 16), (s16)w);
         p++;
         break;
     case 15:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjSetupGXLinkBefore(*a, gobjGetGXProc(*a, (s16)(*p >> 16)), *b);
+        gobjSetupGXLinkBefore((HSD_GObj *) *a, gobjGetGXProc(*a, (s16)(*p >> 16)), (HSD_GObj *) *b);
         break;
     case 16:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjSetupGXLinkAfter(*a, gobjGetGXProc(*a, (s16)(*p >> 16)), *b);
+        gobjSetupGXLinkAfter((HSD_GObj *) *a, gobjGetGXProc(*a, (s16)(*p >> 16)), (HSD_GObj *) *b);
         break;
     case 17:
         c = getCommandArg(p);
         p = scrGetOperand(a0, a1, &a, p);
-        gobjMoveGXLinkMax((N8016 *) *a, c);
+        gobjMoveGXLinkMax((HSD_GObj *) *a, c);
         break;
     case 18:
         c = getCommandArg(p);
         p = scrGetOperand(a0, a1, &a, p);
-        gobjMoveGXLinkMaxFirst((N8016 *) *a, c);
+        gobjMoveGXLinkMaxFirst((HSD_GObj *) *a, c);
         break;
     case 19:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjMoveGXLinkMaxBefore((u8 *) *a, (u8 *) *b);
+        gobjMoveGXLinkMaxBefore((HSD_GObj *) *a, (HSD_GObj *) *b);
         break;
     case 20:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjMoveGXLinkMaxAfter((u8 *) *a, (u8 *) *b);
+        gobjMoveGXLinkMaxAfter((HSD_GObj *) *a, (HSD_GObj *) *b);
         break;
     case 21:
         p = scrGetOperand(a0, a1, &a, p);
         w = *p;
-        gobjMoveGXLink((N164 *) *a, (s16)(w >> 16), (s16)w);
+        gobjMoveGXLink((HSD_GObj *) *a, (s16)(w >> 16), (s16)w);
         p++;
         break;
     case 22:
         p = scrGetOperand(a0, a1, &a, p);
         w = *p;
-        gobjMoveGXLinkFirst((N8016 *) *a, (s16)(w >> 16), (s16)w);
+        gobjMoveGXLinkFirst((HSD_GObj *) *a, (s16)(w >> 16), (s16)w);
         p++;
         break;
     case 23:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjMoveGXLinkBefore((N8016 *) *a, (N8016 *) *b);
+        gobjMoveGXLinkBefore((HSD_GObj *) *a, (HSD_GObj *) *b);
         break;
     case 24:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjMoveGXLinkAfter((u8 *) *a, (u8 *) *b);
+        gobjMoveGXLinkAfter((HSD_GObj *) *a, (HSD_GObj *) *b);
         break;
     case 25:
         p = scrGetOperand(a0, a1, &a, p);
-        gobjRemoveGXLink((N8016 *) *a);
+        gobjRemoveGXLink((HSD_GObj *) *a);
         break;
     case 26:
         p = scrGetOperand(a0, a1, &a, p);
@@ -511,8 +499,8 @@ u32 *scrOpAsset(void *a0, u8 *a1, u32 *p) {
     case 0:
         p = scrGetOperand(a0, a1, &a, p);
         r = (s32)assetLoad((s32) p, *a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -525,8 +513,8 @@ u32 *scrOpAsset(void *a0, u8 *a1, u32 *p) {
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = (s32)assetLoad((s32) ((u32 *)*a), *b);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 2:
         assetFreeByFlags(0xFF, 0x10000);
@@ -535,8 +523,8 @@ u32 *scrOpAsset(void *a0, u8 *a1, u32 *p) {
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = assetFreeByName((s32) p, *a, *b);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -550,27 +538,27 @@ u32 *scrOpAsset(void *a0, u8 *a1, u32 *p) {
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         q = *(s32 **)(a1 + 0x5C);
         r = assetFreeByName((s32) ((u32 *)*a), *b, *q);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         *(s32 *)(a1 + 0x5C) += 4;
         break;
     case 5:
         p = scrGetOperand(a0, a1, &a, p);
         r = assetFree((u32 *) *a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 6:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = assetFreeByFlags(*a, *b);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 7:
         p = scrGetOperand(a0, a1, &a, p);
         r = assetSetDefaultFlags(*a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     }
     return p;
@@ -1463,8 +1451,8 @@ u32 *scrOpPause(void *a0, u8 *a1, u32 *p) {
     case 2:
         p = scrGetOperand(a0, a1, &a, p);
         r = pauseUpdate(*a, a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 3:
         p = scrGetOperand(a0, a1, &a, p);
@@ -1483,8 +1471,8 @@ u32 *scrOpPause(void *a0, u8 *a1, u32 *p) {
     case 11:
         p = scrGetOperand(a0, a1, &a, p);
         r = (s32) padSetConfig(*a, a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     }
     return p;
@@ -1516,26 +1504,26 @@ u32 *scrOpSnd(void *a0, u8 *a1, u32 *p) {
     case 7:
         p = scrGetOperand(a0, a1, &a, p);
         r = bgmRequestStage(*a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 8:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = sndBankLoad(*a, *b, 0);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 9:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = sndBankLoad(*a, *b + 2, 0);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 10:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = sndRequest(0x303, *a, 0x7f00, *b);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 11:
         p += 1;
@@ -1596,8 +1584,8 @@ u32 *scrOpTxg(void *arg0, u8 *arg1, u32 *arg2) {
     case 0:
         arg2 = scrGetOperand(arg0, arg1, &sp18, arg2);
         r = txgLoad((s32) arg2, *sp18 | 8);
-        *(s32 *)(arg1 + 0x4C) = r;
-        *(s32 *)(arg1 + 0x54) = r;
+        *(s32 *)(arg1 + 0x4C) = (s32) r;
+        *(s32 *)(arg1 + 0x54) = (s32) r;
         while (1) {
             u32 v = *arg2;
             if ((v & 0xFF000000) && (v & 0xFF0000) && (v & 0xFF00) && (v & 0xFF)) {
@@ -1611,8 +1599,8 @@ u32 *scrOpTxg(void *arg0, u8 *arg1, u32 *arg2) {
     case 1:
         arg2 = scrGetTwoOperands(arg0, arg1, &sp18, &sp14, arg2);
         r = txgLoad((s32) ((u32 *)*sp18), *sp14 | 8);
-        *(s32 *)(arg1 + 0x4C) = r;
-        *(s32 *)(arg1 + 0x54) = r;
+        *(s32 *)(arg1 + 0x4C) = (s32) r;
+        *(s32 *)(arg1 + 0x54) = (s32) r;
         break;
     }
     return arg2;
@@ -1813,8 +1801,8 @@ u32 *scrOpLight(void *a0, u8 *a1, u32 *p) {
     case 0:
         p = scrGetOperand(a0, a1, &a, p);
         r = (s32)fogLoad((s32)p, *a | 1);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         for (;;) {
             if (!(*p & 0xFF000000) || !(*p & 0xFF0000) || !(*p & 0xFF00) || !(*p & 0xFF)) {
                 break;
@@ -1826,27 +1814,27 @@ u32 *scrOpLight(void *a0, u8 *a1, u32 *p) {
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = (s32)fogLoad(*a, *b | 1);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 2:
         p = scrGetOperand(a0, a1, &a, p);
         r = *a;
         if ((u32)r == 0) {
             r = fogFreeAll();
-            *(s32 *)(a1 + 0x4C) = r;
-            *(s32 *)(a1 + 0x54) = r;
+            *(s32 *)(a1 + 0x4C) = (s32) r;
+            *(s32 *)(a1 + 0x54) = (s32) r;
         } else {
             r = fn_80013AC4(r);
-            *(s32 *)(a1 + 0x4C) = r;
-            *(s32 *)(a1 + 0x54) = r;
+            *(s32 *)(a1 + 0x4C) = (s32) r;
+            *(s32 *)(a1 + 0x54) = (s32) r;
         }
         break;
     case 20:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = lightLoad(p, *a, *b | 1);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         for (;;) {
             if (!(*p & 0xFF000000) || !(*p & 0xFF0000) || !(*p & 0xFF00) || !(*p & 0xFF)) {
                 break;
@@ -1859,8 +1847,8 @@ u32 *scrOpLight(void *a0, u8 *a1, u32 *p) {
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
         r = lightLoad((void *)*a, *b, *t | 1);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         *(s32 **)(a1 + 0x5C) += 1;
         break;
     case 22:
@@ -1868,12 +1856,12 @@ u32 *scrOpLight(void *a0, u8 *a1, u32 *p) {
         r = *a;
         if ((u32)r == 0) {
             r = lightFreeAll();
-            *(s32 *)(a1 + 0x4C) = r;
-            *(s32 *)(a1 + 0x54) = r;
+            *(s32 *)(a1 + 0x4C) = (s32) r;
+            *(s32 *)(a1 + 0x54) = (s32) r;
         } else {
             r = fn_80013564(r);
-            *(s32 *)(a1 + 0x4C) = r;
-            *(s32 *)(a1 + 0x54) = r;
+            *(s32 *)(a1 + 0x4C) = (s32) r;
+            *(s32 *)(a1 + 0x54) = (s32) r;
         }
         break;
     case 23:
@@ -1881,39 +1869,39 @@ u32 *scrOpLight(void *a0, u8 *a1, u32 *p) {
         w = *a;
         h = lightCreateAmbient(0, 0);
         r = (s32)fightLightSet(w, h, *b, 0);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 24:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         w = *a;
         h = (s32)lightCreateInfinite(0, 0);
         r = (s32)fightLightSet(w, h, *b, 0);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 25:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         w = *a;
         h = lightCreatePoint(0, 0);
         r = (s32)fightLightSet(w, h, *b, 0);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 26:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         w = *a;
         h = lightCreateSpot(0, 0);
         r = (s32)fightLightSet(w, h, *b, 0);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 27:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         w = *a;
         r = (s32)fightLightSet(w, 0, *b, 0);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 28:
         p = scrGetOperand(a0, a1, &a, p);
@@ -1940,8 +1928,8 @@ u32 *scrOpLight(void *a0, u8 *a1, u32 *p) {
     case 42:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = (s32)lightGetNth(*a, *b);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 43:
         p = scrGetOperand(a0, a1, &a, p);
@@ -1983,8 +1971,8 @@ u32 *scrOpCam(void *arg0, u8 *arg1, u32 *arg2) {
     case 0:
         arg2 = scrGetOperand(arg0, arg1, (void *)&sp18, arg2);
         r = camLoad((u32)arg2, *sp18 | 1);
-        *(s32 *)(arg1 + 0x4C) = r;
-        *(s32 *)(arg1 + 0x54) = r;
+        *(s32 *)(arg1 + 0x4C) = (s32) r;
+        *(s32 *)(arg1 + 0x54) = (s32) r;
         while (1) {
             u32 v = *arg2;
             if ((v & 0xFF000000) && (v & 0xFF0000) && (v & 0xFF00) && (v & 0xFF)) {
@@ -1998,19 +1986,19 @@ u32 *scrOpCam(void *arg0, u8 *arg1, u32 *arg2) {
     case 1:
         arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &sp18, (s32 **) &sp14, arg2);
         r = camLoad(*sp18, *sp14 | 1);
-        *(s32 *)(arg1 + 0x4C) = r;
-        *(s32 *)(arg1 + 0x54) = r;
+        *(s32 *)(arg1 + 0x4C) = (s32) r;
+        *(s32 *)(arg1 + 0x54) = (s32) r;
         break;
     case 2:
         arg2 = scrGetOperand(arg0, arg1, (void *)&sp18, arg2);
         if (*sp18 == 0) {
             r = camFreeAll(*sp18);
-            *(s32 *)(arg1 + 0x4C) = r;
-            *(s32 *)(arg1 + 0x54) = r;
+            *(s32 *)(arg1 + 0x4C) = (s32) r;
+            *(s32 *)(arg1 + 0x54) = (s32) r;
         } else {
             r = fn_80013258(*sp18);
-            *(s32 *)(arg1 + 0x4C) = r;
-            *(s32 *)(arg1 + 0x54) = r;
+            *(s32 *)(arg1 + 0x4C) = (s32) r;
+            *(s32 *)(arg1 + 0x54) = (s32) r;
         }
         break;
     }
@@ -2028,15 +2016,15 @@ u32 *scrOpAnim(void *a0, u8 *a1, u32 *p) {
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         q = *(s32 **)(a1 + 0x5C);
         r = modelAddAnim(*a, *b, *q);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         *(s32 *)(a1 + 0x5C) += 4;
         break;
     case 1:
         p = scrGetOperand(a0, a1, &a, p);
         r = modelCountAnims((void *) *a);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        *(s32 *)(a1 + 0x4C) = (s32) r;
+        *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 2:
         p = scrGetTwoOperands(a0, a1, &a, (s32 **) &c, p);

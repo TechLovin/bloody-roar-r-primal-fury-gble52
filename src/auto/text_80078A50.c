@@ -582,7 +582,7 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
     case 28:
         p = scrGetOperand(a0, a1, (s32 **) &a, p);
         t = a;
-        primFree((s32) t);
+        primFree((void *) t);
         break;
     case 29:
         primClear();

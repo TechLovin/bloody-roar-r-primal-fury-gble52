@@ -12,6 +12,8 @@
 #include "auto/text_800BBB4C.h"
 #include "game/d_put.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/perf.h"
@@ -19,7 +21,6 @@
 #include "dolphin/mtx.h"
 #include "string.h"
 
-extern s32 *gobjPLinkHeads;
 extern s32 jobjCountDObjs;
 extern s32 jobjCountJoints;
 extern s32 jobjCountMObjs;
@@ -292,19 +293,19 @@ s32 jobjGetMtx(s32 arg0) {
     return arg0 + 0x44;
 }
 
-void fn_800B1104(void) {
+void fn_800B1104(HSD_GObj *unused0) {
 
 }
 
-void gobjAnimAll(u8 *p) {
-    u8 t = p[6];
+void gobjAnimAll(HSD_GObj *gobj) {
+    u8 t = gobj->obj_kind;
     if (t == gobjKindJObj) {
-        void *q = *(void **)(p + 0x28);
+        void *q = gobj->hsd_obj;
         if (q != 0) {
             HSD_JObjAnimAll(q);
         }
     } else if (t == gobjKindLObj) {
-        void *q = *(void **)(p + 0x28);
+        void *q = gobj->hsd_obj;
         if (q != 0) {
             HSD_LObjAnimAll(q);
         }
@@ -462,19 +463,18 @@ void jobjCountTree(N12B8 *arg0, s32 arg1) {
 
 s32 gobjFreeList(u8 arg0) {
     s32 n = 0;
-    s32 v;
-    while ((v = gobjPLinkHeads[arg0]) != 0) {
+    HSD_GObj *v;
+    while ((s32) (v = gobjPLinkHeads[arg0]) != 0) {
         HSD_GObjFree(v);
         n++;
     }
     return n;
 }
 
-s32 gobjFreeByClass(s32 arg0) {
-    extern s32 gobjFind(s32);
+s32 gobjFreeByClass(u16 arg0) {
     s32 n = 0;
-    s32 gobj;
-    while ((gobj = gobjFind(arg0)) != 0) {
+    HSD_GObj *gobj;
+    while ((s32) (gobj = gobjFind(arg0)) != 0) {
         HSD_GObjFree(gobj);
         n++;
     }
@@ -1450,14 +1450,14 @@ u32 inputMapMirror(BufState *s, char *arg1, s32 arg2) {
     return ret;
 }
 
-void testCamGXProc(char *arg0) {
+void testCamGXProc(HSD_GObj *gobj, u32 unused1) {
     s32 pad[2];
-    if (!(*(u16 *)(*(char **)(arg0 + 0x2c) + 6) & 1)) {
+    if (!(*(u16 *)((char *) gobj->user_data + 6) & 1)) {
         HSD_StateInvalidate(-1);
-        if (HSD_CObjSetCurrent(*(s32 *)(arg0 + 0x28)) != 0) {
-            gobjRunGXLinks(arg0, 7);
+        if (HSD_CObjSetCurrent(gobj->hsd_obj) != 0) {
+            gobjRunGXLinks(gobj, 7);
             HSD_CObjEndCurrent();
-            primRender(arg0);
+            primRender(gobj);
             HSD_LObjDeleteCurrentAll(0);
             HSD_FogSet(0);
         }
@@ -1466,10 +1466,10 @@ void testCamGXProc(char *arg0) {
 
 extern u16 objListCounts;
 extern s32 objLists[];
-void testLightGXProc(char *arg0, u32 arg1) {
-    u16 *p = *(u16 **)(arg0 + 0x2c);
-    if (arg1 == 0 && !(*p & 1)) {
-        lobjAddCurrentAll(*(void **)(arg0 + 0x28));
+void testLightGXProc(HSD_GObj *gobj, u32 pass) {
+    u16 *p = gobj->user_data;
+    if (pass == 0 && !(*p & 1)) {
+        lobjAddCurrentAll(gobj->hsd_obj);
         HSD_CObjGetCurrent();
         HSD_LObjSetupInit();
     }

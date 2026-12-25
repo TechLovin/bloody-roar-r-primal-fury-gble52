@@ -159,7 +159,6 @@ static inline void eobj_setTranslate(EObjOchiPut *o, V3_92294 *translate) {
 typedef struct F92E04Sub { u32 flags; u8 pad4[0x3C]; } F92E04Sub;
 typedef struct F92E04B { u8 pad0[0x1C]; f32 f1C; u8 pad20[8]; f32 f28; u8 pad2C[4]; void *f30; F92E04Sub *f34; } F92E04B;
 typedef struct F92E04A { u8 pad0[0x14]; u32 flags; u8 pad18[8]; f32 rotY; u8 pad24[0x18]; f32 f3C; } F92E04A;
-typedef struct F92E04 { u8 pad0[0x28]; F92E04A *a; F92E04B *b; } F92E04;
 
 void viewDrawTexture(F915Obj *obj) {
     f32 vmtx[3][4];
@@ -519,13 +518,13 @@ static inline s32 debugCam_getHeading(s32 cobj) {
     return -mathAtan2(mtx[8], mtx[10]);
 }
 
-void viewCamUpdate(s32 arg0) {
+void viewCamUpdate(HSD_GObj *gobj) {
     DebugCam *cam;
     s32 cobj;
 #define STICK_X (padStates[0].subStickX)
 #define STICK_Y (padStates[0].subStickY)
-    cam = *(DebugCam **)(arg0 + 0x2C);
-    cobj = *(s32 *)(arg0 + 0x28);
+    cam = gobj->user_data;
+    cobj = (s32) gobj->hsd_obj;
     if (viewPad != -1 && viewPad >= -1 && viewPad < 4) {
         if (padStates[0].pressed & 1) cam->mode--;
         if (padStates[0].pressed & 2) cam->mode++;
@@ -603,15 +602,14 @@ void viewCamUpdate(s32 arg0) {
     }
 }
 
-void viewCamFreeData(s32 arg0) {
-    heapFree((Blk **) mainHeap, (Blk *) arg0);
+void viewCamFreeData(void *data) {
+    heapFree((Blk **) mainHeap, (Blk *) data);
 }
 
-static inline void setupCameraGObj(s32 obj, u8 kind, s32 cobj) {
-    gobjSetObj((u8 *) obj, kind, cobj);
-    GObj_SetupGXLinkMax((N8016 *) obj, (s32) camGXProc, 0xA);
-    *(u32 *)(obj + 0x24) = 0x40100401;
-    *(s32 *)(obj + 0x20) = 0;
+static inline void setupCameraGObj(HSD_GObj *obj, u8 kind, s32 cobj) {
+    gobjSetObj(obj, kind, (void *) cobj);
+    GObj_SetupGXLinkMax(obj, camGXProc, 0xA);
+    obj->gxlink_prios = 0x40100401;
 }
 
 static inline s32 createDebugCObj(void) {
@@ -646,17 +644,16 @@ static inline s32 createDebugCObj(void) {
 }
 
 void viewCamCreate(void) {
-    void HSD_GObj_SetupProc(s32, void *, s32);
     s32 cobj;
     DebugCam *cam;
-    s32 obj;
+    HSD_GObj *obj;
 
     obj = GObj_Create(0, 0, 0x80);
     cobj = createDebugCObj();
     setupCameraGObj(obj, gobjKindCObj, cobj);
     HSD_GObj_SetupProc(obj, viewCamUpdate, 0);
     cam = (DebugCam *) (heapAlloc((Blk **) mainHeap, sizeof(DebugCam)));
-    GObj_InitUserData((u8 *) obj, 0, viewCamFreeData, cam);
+    GObj_InitUserData(obj, 0, viewCamFreeData, cam);
     cam->unk0 = 0;
     cam->mode = 0;
     HSD_CObjGetEyePosition((void *) cobj, (s32) &cam->eye.x);
@@ -667,7 +664,7 @@ void viewCamCreate(void) {
 }
 
 void viewCamFree(void) {
-    void *gobj = (void *) gobjFind(0);
+    HSD_GObj *gobj = gobjFind(0);
     if (gobj != NULL) {
         HSD_GObjFree(gobj);
     }
@@ -697,8 +694,8 @@ HSD_LObjDesc viewAmbientDesc = { NULL, &viewLightDesc, 0, 0, { 255, 0, 0, 255 },
 
 void viewLightCreate(void *arg0) {
     s32 pad[2];
-    s32 h2;
-    s32 h;
+    HSD_GObj *h2;
+    HSD_GObj *h;
     s32 i;
     s32 r;
     s32 s;
@@ -707,14 +704,14 @@ void viewLightCreate(void *arg0) {
             r = lightLoad(arg0, i, 0);
             if (r == 0) break;
             h = GObj_Create(0x6000, 10, 0x80);
-            gobjSetObj((u8 *) h, gobjKindLObj, r);
-            GObj_SetupGXLink((N164 *) h, (s32) lightGXProc, 0, 0x80);
+            gobjSetObj(h, gobjKindLObj, (void *) r);
+            GObj_SetupGXLink(h, lightGXProc, 0, 0x80);
         }
     } else {
         h2 = GObj_Create(0x6000, 10, 0x80);
         s = (s32) HSD_LObjLoadDesc((void **) &viewAmbientDesc);
-        gobjSetObj((u8 *) h2, gobjKindLObj, s);
-        GObj_SetupGXLink((N164 *) h2, (s32) lightGXProc, 0, 0x80);
+        gobjSetObj(h2, gobjKindLObj, (void *) s);
+        GObj_SetupGXLink(h2, lightGXProc, 0, 0x80);
     }
 }
 
@@ -722,16 +719,16 @@ void viewLightFree(void) {
     lightFreeAll();
 }
 
-void viewModelFreeData(u8 *arg0) {
-    if (*(u32 *)(arg0 + 0x34) != 0) {
-        heapFree((Blk **) mainHeap, (Blk *) (*(u32 *)(arg0 + 0x34)));
+void viewModelFreeData(void *data) {
+    if (*(u32 *)((char *) data + 0x34) != 0) {
+        heapFree((Blk **) mainHeap, (Blk *) (*(u32 *)((char *) data + 0x34)));
     }
-    heapFree((Blk **) mainHeap, (Blk *) ((s32)arg0));
+    heapFree((Blk **) mainHeap, (Blk *) data);
 }
 
-void viewModelUpdate(F92E04 *self) {
-    F92E04A *a = self->a;
-    F92E04B *b = self->b;
+void viewModelUpdate(HSD_GObj *gobj) {
+    F92E04A *a = gobj->hsd_obj;
+    F92E04B *b = gobj->user_data;
     f32 f, x;
     s32 k[2];
     if (pauseState[0] == 0) {
@@ -802,7 +799,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
     for (; i < end; i++) {
         u32 *obj = modelCreate(arg0, i, 0x800);
         EObjOchiPut *p;
-        s32 r;
+        HSD_GObj *r;
         F92E04B *w;
         u32 *q;
         s32 *gy;
@@ -811,11 +808,11 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
         if (obj == NULL) break;
         p = *(EObjOchiPut **)((char *)obj + 0x30);
         obj[0] |= 0x20;
-        *(s32 *)((char *)obj + 0x2C) = GObj_Create(0x8000, 0x1E, 0x80);
-        r = *(s32 *)((char *)obj + 0x2C);
-        gobjSetObj((u8 *) r, gobjKindJObj, (s32)p);
-        GObj_SetupGXLink((N164 *) r, (s32) HSD_GObj_JObjCallback, 0x14, 0x80);
-        HSD_GObj_SetupProc((void *) r, (void *)viewModelUpdate, 0);
+        *(HSD_GObj **)((char *)obj + 0x2C) = GObj_Create(0x8000, 0x1E, 0x80);
+        r = *(HSD_GObj **)((char *)obj + 0x2C);
+        gobjSetObj(r, gobjKindJObj, p);
+        GObj_SetupGXLink(r, HSD_GObj_JObjCallback, 0x14, 0x80);
+        HSD_GObj_SetupProc(r, viewModelUpdate, 0);
         switch (arg2) {
         case 1:
             break;
@@ -827,7 +824,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
             break;
         }
         w = (F92E04B *)heapAlloc((Blk **) mainHeap, 0x38);
-        GObj_InitUserData((void *)r, 1, (void *)viewModelFreeData, w);
+        GObj_InitUserData(r, 1, viewModelFreeData, w);
         w->f30 = obj;
         w->f34 = NULL;
         w->f34 = (F92E04Sub *)motCreate((void *)obj, 4, 4);
@@ -988,13 +985,8 @@ static inline f32 (*eobj_getMtx(EObjOchiPut *o))[4] {
     return o->mtx;
 }
 
-/* Object attached to a GObj */
-static inline void *getGObjObject(void *gobj) {
-    return *(void **)((u8 *)gobj + 0x2C);
-}
-
 static inline void setCameraTargetJObj(EObjOchiPut *o) {
-    u8 *cam = getGObjObject((void *)gobjFind(0));
+    u8 *cam = HSD_GObjGetUserData(gobjFind(0));
     f32 (*mtx)[4] = eobj_getMtx(o);
     *(f32 *)(cam + 0x14) = mtx[0][3];
     *(f32 *)(cam + 0x18) = mtx[1][3];
@@ -1131,7 +1123,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
                     jobj = NULL;
                 }
                 if (jobj != NULL) {
-                    cam = getGObjObject((void *)gobjFind(0));
+                    cam = HSD_GObjGetUserData(gobjFind(0));
                     setCameraTarget(cam, eobj_getMtx(jobj));
                 }
             }
@@ -1384,14 +1376,14 @@ void viewFindPObj(EObjOchiPut *o) {
     }
 }
 
-void viewMenuFree(s32 arg0) {
-    heapFree((Blk **) mainHeap, (Blk *) arg0);
+void viewMenuFree(void *data) {
+    heapFree((Blk **) mainHeap, (Blk *) data);
 }
 
 #pragma push
 #pragma dont_inline on
 #pragma opt_propagation off
-void viewMenuUpdate(u8 *arg0) {
+void viewMenuUpdate(HSD_GObj *gobj) {
     f32 sp24[3];
     f32 sp18[3];
     f32 sp0c[3];
@@ -1400,7 +1392,7 @@ void viewMenuUpdate(u8 *arg0) {
     s32 n;
     u32 *in;
 
-    obj = *(u8 **)(arg0 + 0x2C);
+    obj = gobj->user_data;
     if (dbgOptions[0] != 0) {
         switch (viewPad) {
         case 0:
@@ -1484,9 +1476,9 @@ void viewMenuUpdate(u8 *arg0) {
         break;
     }
     if (*(u32 *)(obj + 0xAC) != 0 && *(s16 *)(obj + 0xC4) != 0) {
-        u8 *t = (u8 *)gobjFind(0);
+        HSD_GObj *t = gobjFind(0);
         struct EObjOchiPut *q = *(struct EObjOchiPut **)(obj + 0xAC);
-        u8 *r = *(u8 **)(t + 0x2C);
+        u8 *r = t->user_data;
         if (!q) {
             __assert(&lbl_801FEAF8, 0x476, &lbl_801FEB00);
         }
@@ -1499,12 +1491,11 @@ void viewMenuUpdate(u8 *arg0) {
 #pragma pop
 
 void viewMenuCreate(void) {
-    extern void HSD_GObj_SetupProc(void *, void *, s32);
-    void *h = (void *) GObj_Create(0x9000, 0x14, 0x80);
+    HSD_GObj *h = GObj_Create(0x9000, 0x14, 0x80);
     Obj94B6C *p;
 
     HSD_GObj_SetupProc(h, viewMenuUpdate, 0);
-    GObj_SetupGXLink(h, (s32) viewMenuDraw, 0x1E, 0x80);
+    GObj_SetupGXLink(h, viewMenuDraw, 0x1E, 0x80);
     p = (Obj94B6C *) heapAlloc((Blk **) mainHeap, 0xFC);
     GObj_InitUserData(h, 0, viewMenuFree, p);
     p->fA8 = 0;
@@ -1551,13 +1542,13 @@ void viewMenuCreate(void) {
     p->fF0 = 0;
 }
 
-void viewMenuDraw(u8 *arg0, u32 arg1) {
+void viewMenuDraw(HSD_GObj *gobj, u32 pass) {
     void viewDrawTexture(void *);
     u8 *p;
     f32 sp[3];
     s32 pad;
-    if (arg1 == 0) {
-        p = *(u8 **)(arg0 + 0x2C);
+    if (pass == 0) {
+        p = gobj->user_data;
         if (viewPad != -1 && viewPad >= -1 && viewPad < 4) {
             HSD_CObjGetInterest((void *) (*(s32 *)((u8 *)gobjFind(0) + 0x28)), (s32) sp);
             viewDrawCross(sp, 0x80, 0x80, 0x80, 0x80);
@@ -1911,7 +1902,7 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
 s32 viewRun(s32 arg0) {
     extern void viewCamCreate(void);
     char path[0x100];
-    void *gobj;
+    HSD_GObj *gobj;
 
     viewPad = arg0;
     viewSpeedTest(0);

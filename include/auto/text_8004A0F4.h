@@ -2,6 +2,7 @@
 #define AUTO_TEXT_8004A0F4_H
 
 #include "common.h"
+#include "sysdolphin/baselib/gobj.h"
 
 typedef struct LightSlot {
     /* 0x00 */ u32 flags;
@@ -12,7 +13,7 @@ typedef struct LightSlot {
     /* 0x10 */ f32 pos[3];
     /* 0x1C */ f32 to[3];
     /* 0x28 */ f32 from[3];
-    /* 0x34 */ s32 gobj;
+    /* 0x34 */ HSD_GObj *gobj;
     /* 0x38 */ s32 lobj;
 } LightSlot;
 typedef struct LightSet {

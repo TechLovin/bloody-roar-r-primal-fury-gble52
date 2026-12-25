@@ -894,10 +894,10 @@ void sysInitHSD(void) {
     HSD_GXSetFifoObj();
     HSD_InitComponent();
     zlistSetMode(0, 0);
-    gobjGetInitDefaults(sp);
+    gobjGetInitDefaults((HSD_GObjLibInitDataType *) sp);
     sp[0] = 0x3F;
     sp[2] = 3;
-    HSD_GObjInit((L163Cfg *) sp);
+    HSD_GObjInit((HSD_GObjLibInitDataType *) sp);
     HSD_ObjAllocAddFree(gobjAllocData, 0x226);
     HSD_ObjAllocAddFree(HSD_AObjGetAllocData(), 0x28A);
     HSD_ObjAllocAddFree(HSD_FObjGetAllocData(), 0xBB8);

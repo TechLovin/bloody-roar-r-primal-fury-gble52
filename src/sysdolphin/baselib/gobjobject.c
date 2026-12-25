@@ -4,53 +4,48 @@
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/gobjobject.h"
 
-extern N163 **gobjPLinkHeads;
-N163 *gobjFindInLink(u16 id, u8 idx) {
-    extern N163 **gobjPLinkHeads;
-    N163 *n = gobjPLinkHeads[idx];
-    while (n != 0) {
-        if (n->id == id) {
-            break;
-        }
-        n = n->next;
-    }
-    return n;
-}
-
-N163 *gobjFind(u16 id) {
-    extern N163 **gobjPLinkHeads;
-    extern u8 HSD_GObjLibInitData;
-    s32 i;
-    N163 *n;
-    for (i = 0; i <= (s32)HSD_GObjLibInitData; i++) {
-        n = gobjPLinkHeads[(u8)i];
-        while (n) {
-            if (n->id == id) {
-                return n;
-            }
-            n = n->next;
-        }
-    }
-    return n;
-}
-
 extern char lbl_801A7D08[];
 extern char lbl_801A7D18[];
-void gobjSetObj(u8 *arg0, u8 arg1, s32 arg2) {
-    extern char lbl_801A7D08[];
-    extern char lbl_801A7D18[];
-    if (arg0[6] != 0xFF) {
-        __assert(lbl_801A7D08, 0x2A, lbl_801A7D18);
+
+HSD_GObj *gobjFindInLink(u16 classifier, u8 p_link) {
+    HSD_GObj *gobj = gobjPLinkHeads[p_link];
+    while (gobj != NULL) {
+        if (gobj->classifier == classifier) {
+            break;
+        }
+        gobj = gobj->next;
     }
-    arg0[6] = arg1;
-    *(s32 *)(arg0 + 0x28) = arg2;
+    return gobj;
 }
 
-void gobjFreeObj(u8 *arg0) {
-    u8 idx = arg0[6];
-    if (idx != 0xFF) {
-        ((void (*)(void *))gobjRemoveFuncs[idx])(*(void **)(arg0 + 0x28));
-        arg0[6] = 0xFF;
-        *(void **)(arg0 + 0x28) = NULL;
+HSD_GObj *gobjFind(u16 classifier) {
+    s32 i;
+    HSD_GObj *gobj;
+    for (i = 0; i <= (s32)HSD_GObjLibInitData.p_link_max; i++) {
+        gobj = gobjPLinkHeads[(u8)i];
+        while (gobj != NULL) {
+            if (gobj->classifier == classifier) {
+                return gobj;
+            }
+            gobj = gobj->next;
+        }
+    }
+    return gobj;
+}
+
+void gobjSetObj(HSD_GObj *gobj, u8 kind, void *obj) {
+    if (gobj->obj_kind != 0xFF) {
+        __assert(lbl_801A7D08, 0x2A, lbl_801A7D18);
+    }
+    gobj->obj_kind = kind;
+    gobj->hsd_obj = obj;
+}
+
+void gobjFreeObj(HSD_GObj *gobj) {
+    u8 kind = gobj->obj_kind;
+    if (kind != 0xFF) {
+        gobjRemoveFuncs[kind](gobj->hsd_obj);
+        gobj->obj_kind = 0xFF;
+        gobj->hsd_obj = NULL;
     }
 }

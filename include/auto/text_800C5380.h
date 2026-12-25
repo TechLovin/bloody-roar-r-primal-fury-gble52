@@ -2,6 +2,7 @@
 #define AUTO_TEXT_800C5380_H
 
 #include "common.h"
+#include "sysdolphin/baselib/gobj.h"
 #include "auto/text_80016DE4.h"
 
 typedef struct EVt800C5380 { u8 pad[0x40]; void *f40; } EVt800C5380;
@@ -26,14 +27,15 @@ s32 fxViewRun(void);
 void fxViewInit(void);
 void fxViewFree(void);
 void fxViewCamCreate(void);
-void fxViewCamUpdate(u8 *arg0);
-void fxViewCamGXProc(void *arg0);
-void fxViewDrawTarget(void);
-void fxViewCamFree(s32 arg0);
+void fxViewCamUpdate(HSD_GObj *gobj);
+void fxViewControlUpdate(HSD_GObj *gobj);
+void fxViewCamGXProc(HSD_GObj *gobj, u32 unused1);
+void fxViewDrawTarget(HSD_GObj *unused0, u32 unused1);
+void fxViewCamFree(void *data);
 void fxViewLightCreate(void);
 void fxViewStageCreate(void);
 void fxViewGridCreate(void);
-void fxViewGridDraw(void);
+void fxViewGridDraw(HSD_GObj *unused0, u32 unused1);
 void fxViewToolsCreate(void);
 void fxViewFileCreate(void);
 void fxViewFileFree(s32 arg0);
@@ -44,20 +46,20 @@ void fxViewEditAObj(void *a, s32 arg1, s32 *arg2);
 void fxViewPrintTObj(void *a, s32 arg1, s32 *arg2);
 void fxViewEditMaterial(u8 *arg0, s32 *arg1, s32 *arg2);
 void fxViewEditColor(u8 *arg0);
-void fxViewModelDraw(void *arg0, s32 arg1);
+void fxViewModelDraw(HSD_GObj *gobj, u32 pass);
 void fxViewModelFree(s32 *arg0);
 void fxViewTxgMenu(char *arg0);
 void fn_800C89D4(void);
-void fn_800C89D8(void);
+void fn_800C89D8(HSD_GObj *unused0, u32 unused1);
 void fxViewTxgFree(s32 arg0);
 void fxViewParticleMenu(char *arg0);
 void fxViewLoadParticles(void);
 void fxViewParticleCreate(void);
 void fxViewParticleUpdate(s32 *arg0);
-void fxViewParticleDraw(void);
+void fxViewParticleDraw(HSD_GObj *unused0, u32 unused1);
 void fxViewParticleFree(s32 arg0);
 void fxViewControlInit(void);
-void fxViewControlFree(char *arg0);
+void fxViewControlFree(void *data);
 s32 fxViewAddControl(s32 arg0, void *arg1, void *arg2, void *arg3, void *arg4);
 void fxViewRemoveControl(char *arg0);
 

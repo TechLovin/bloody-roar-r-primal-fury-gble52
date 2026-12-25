@@ -9,119 +9,80 @@
 #include "sysdolphin/baselib/gobjuserdata.h"
 #include "sysdolphin/baselib/objalloc.h"
 
-typedef struct Fl161 { u8 a:1; u8 b:1; u8 c:1; u8 rest:5; } Fl161;
-typedef struct Fl388 {
-    u8 a:1;
-    u8 b:1;
-    u8 c:1;
-    u8 d:1;
-    u8 rest:4;
-    u8 pad1[3];
-    s32 gobj;
-    u8 p_link;
-    u8 p_prio;
-    u8 padA[2];
-    s32 ref;
-} Fl388;
-
-typedef struct GObjProc568 {
-    struct GObjProc568 *next0;
-    u8 pad4[9];
-    u8 flag0:1;
-    u8 flag1:1;
-    u8 slot:2;
-    u8 rest:4;
-} GObjProc568;
-
-static inline s32 GObj_PrevProcSlot(s32 slot) {
-    return (slot == 0) ? 2 : slot - 1;
+static inline s32 GObj_PrevProcStamp(s32 stamp) {
+    return (stamp == 0) ? 2 : stamp - 1;
 }
-typedef struct Q170 {
-    u16 id; u8 idx; u8 gx_link; u8 pri; u8 render_priority; u8 obj_kind; u8 user_data_kind;
-    struct Q170 *next; struct Q170 *prev;
-    s32 next_gx, prev_gx, proc, x1c, gxlink_prios, x24, hsd_obj, x2c, user_data_remove_func;
-} Q170;
-extern Fl161 gobjRunState[];
-void GObj_PReorder(N163 *n, N163 *p) {
-    extern N163 **gobjPLinkHeads;
-    u8 i = n->idx;
-    n->prev = p;
-    if (p != NULL) {
-        n->next = p->next;
-        p->next = n;
+
+void GObj_PReorder(HSD_GObj *gobj, HSD_GObj *prev) {
+    u8 i = gobj->p_link;
+    gobj->prev = prev;
+    if (prev != NULL) {
+        gobj->next = prev->next;
+        prev->next = gobj;
     } else {
-        n->next = gobjPLinkHeads[i];
-        gobjPLinkHeads[i] = n;
+        gobj->next = gobjPLinkHeads[i];
+        gobjPLinkHeads[i] = gobj;
     }
-    if (n->next != NULL) {
-        n->next->prev = n;
+    if (gobj->next != NULL) {
+        gobj->next->prev = gobj;
         return;
     }
-    gobjPLinkTails[i] = (s32) n;
+    gobjPLinkTails[i] = gobj;
 }
 
-static inline Q170 *GObj_Alloc(void) {
-    Q170 *n = HSD_ObjAlloc(gobjAllocData);
-    return n;
+static inline HSD_GObj *GObj_Alloc(void) {
+    HSD_GObj *gobj = HSD_ObjAlloc(gobjAllocData);
+    return gobj;
 }
 
-static inline void GObj_PLinkLast(Q170 *n) {
-    Q170 *p = (Q170 *) gobjPLinkTails[n->idx];
-    while (p != NULL && p->pri > n->pri) {
+static inline void GObj_PLinkLast(HSD_GObj *gobj) {
+    HSD_GObj *p = gobjPLinkTails[gobj->p_link];
+    while (p != NULL && p->p_priority > gobj->p_priority) {
         p = p->prev;
     }
-    GObj_PReorder((N163 *)n, (N163 *)p);
+    GObj_PReorder(gobj, p);
 }
 
-static inline void GObj_PLinkFirst(Q170 *n) {
-    extern Q170 **gobjPLinkHeads;
-    Q170 *p = gobjPLinkHeads[n->idx];
-    while (p != NULL && p->pri < n->pri) {
+static inline void GObj_PLinkFirst(HSD_GObj *gobj) {
+    HSD_GObj *p = gobjPLinkHeads[gobj->p_link];
+    while (p != NULL && p->p_priority < gobj->p_priority) {
         p = p->next;
     }
     if (p != NULL) {
         p = p->prev;
     } else {
-        p = (Q170 *) gobjPLinkTails[n->idx];
+        p = gobjPLinkTails[gobj->p_link];
     }
-    GObj_PReorder((N163 *)n, (N163 *)p);
+    GObj_PReorder(gobj, p);
 }
 
-Q170 *CreateGObj(where, id, idx, pri, ref)
-s32 where;
-u16 id;
-u8 idx;
-u8 pri;
-Q170 *ref;
-{
+HSD_GObj *CreateGObj(s32 where, u16 classifier, u8 p_link, u8 priority, HSD_GObj *ref) {
     extern char lbl_801A7C68[];
     extern char lbl_801A7C74[];
-    extern u8 HSD_GObjLibInitData;
-    Q170 *n;
-    Q170 *gobj;
-    if (idx > HSD_GObjLibInitData) {
+    HSD_GObj *n;
+    HSD_GObj *gobj;
+    if (p_link > HSD_GObjLibInitData.p_link_max) {
         __assert(lbl_801A7C68, 0xA8, lbl_801A7C74);
     }
     gobj = n = GObj_Alloc();
     if (gobj == NULL) {
         return NULL;
     }
-    n->id = id;
-    n->idx = idx;
+    n->classifier = classifier;
+    n->p_link = p_link;
     n->gx_link = 0xFF;
-    n->pri = pri;
+    n->p_priority = priority;
     n->render_priority = 0;
     n->obj_kind = 0xFF;
     n->user_data_kind = 0xFF;
-    n->prev_gx = 0;
-    n->next_gx = 0;
-    n->proc = 0;
-    n->x1c = 0;
-    n->x24 = 0;
+    n->prev_gx = NULL;
+    n->next_gx = NULL;
+    n->proc = NULL;
+    n->render_cb = NULL;
     n->gxlink_prios = 0;
-    n->hsd_obj = 0;
-    n->x2c = 0;
-    n->user_data_remove_func = 0;
+    n->hsd_obj = NULL;
+    n->user_data = NULL;
+    n->user_data_remove_func = NULL;
     switch (where) {
     case 0:
         GObj_PLinkLast(n);
@@ -130,128 +91,120 @@ Q170 *ref;
         GObj_PLinkFirst(n);
         break;
     case 2:
-        GObj_PReorder((N163 *)n, (N163 *)ref);
+        GObj_PReorder(n, ref);
         break;
     case 3:
-        GObj_PReorder((N163 *)n, (N163 *)ref->prev);
+        GObj_PReorder(n, ref->prev);
         break;
     }
     return n;
 }
 
-s32 GObj_Create(s32 arg0, s32 arg1, s32 arg2) {
-    CreateGObj(0, arg0, arg1, arg2, 0);
+HSD_GObj *GObj_Create(u16 classifier, u8 p_link, u8 priority) {
+    return CreateGObj(0, classifier, p_link, priority, NULL);
 }
 
-void gobjCreateFirst(s32 arg0, s32 arg1, s32 arg2) {
-    CreateGObj(1, arg0, arg1, arg2, 0);
+HSD_GObj *gobjCreateFirst(u16 classifier, u8 p_link, u8 priority) {
+    return CreateGObj(1, classifier, p_link, priority, NULL);
 }
 
-void gobjCreateAfter(s32 arg0, void *arg1) {
-    M2C_UNK CreateGObj(M2C_UNK, s32, u8, u8, void *);
-    CreateGObj(2, arg0, M2C_FIELD(arg1, u8 *, 2), M2C_FIELD(arg1, u8 *, 4), arg1);
+HSD_GObj *gobjCreateAfter(u16 classifier, HSD_GObj *ref) {
+    return CreateGObj(2, classifier, ref->p_link, ref->p_priority, ref);
 }
 
-void gobjCreateBefore(s32 arg0, void *arg1) {
-    CreateGObj(3, arg0, M2C_FIELD(arg1, u8 *, 2), M2C_FIELD(arg1, u8 *, 4), arg1);
+HSD_GObj *gobjCreateBefore(u16 classifier, HSD_GObj *ref) {
+    return CreateGObj(3, classifier, ref->p_link, ref->p_priority, ref);
 }
 
-void HSD_GObjFree(N163 *n) {
-    extern N163 *gobjProcCurrent;
-    extern N163 **gobjPLinkHeads;
-    if (!gobjRunState[0].a && n == gobjProcCurrent) {
-        gobjRunState[0].b = 1;
+void HSD_GObjFree(HSD_GObj *gobj) {
+    if (!gobjRunState.flushing && gobj == gobjProcCurrent) {
+        gobjRunState.free_gobj = 1;
         return;
     }
-    GObj_RemoveUserData((u8 *) n);
-    gobjFreeObj((u8 *) n);
-    HSD_GObjProc_RemoveAllProcs((Ty161 *)n);
-    if (n->pad != 0xFF) {
-        gobjRemoveGXLink((N8016 *) n);
+    GObj_RemoveUserData(gobj);
+    gobjFreeObj(gobj);
+    HSD_GObjProc_RemoveAllProcs(gobj);
+    if (gobj->gx_link != 0xFF) {
+        gobjRemoveGXLink(gobj);
     }
-    if (n->prev != NULL) {
-        n->prev->next = n->next;
+    if (gobj->prev != NULL) {
+        gobj->prev->next = gobj->next;
     } else {
-        gobjPLinkHeads[n->idx] = n->next;
+        gobjPLinkHeads[gobj->p_link] = gobj->next;
     }
-    if (n->next != NULL) {
-        n->next->prev = n->prev;
+    if (gobj->next != NULL) {
+        gobj->next->prev = gobj->prev;
     } else {
-        gobjPLinkTails[n->idx] = (s32) n->prev;
+        gobjPLinkTails[gobj->p_link] = gobj->prev;
     }
-    HSD_ObjFree(gobjAllocData, (s32)n);
+    HSD_ObjFree(gobjAllocData, (s32)gobj);
 }
 
-void gobjMovePLink(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
+void gobjMovePLink(s32 where, HSD_GObj *gobj, u8 p_link, u8 priority, HSD_GObj *ref) {
     extern char lbl_801A7C68[];
     extern char lbl_801A7C74[];
-    extern u8 HSD_GObjLibInitData;
-    extern Q568 *gobjProcCurrent;
-    extern Q568 **gobjPLinkHeads;
-#define FL ((Fl388 *)gobjRunState)
-    GObjProc568 *head;
-    GObjProc568 *p;
-    GObjProc568 *nx;
+    HSD_GObjProc *head;
+    HSD_GObjProc *p;
+    HSD_GObjProc *nx;
     s32 old;
     s32 new_;
 
-    if (idx > HSD_GObjLibInitData) {
+    if (p_link > HSD_GObjLibInitData.p_link_max) {
         __assert(lbl_801A7C68, 0x19F, lbl_801A7C74);
     }
-    if (!FL->a && n == gobjProcCurrent) {
-        FL->d = 1;
-        FL->gobj = arg0;
-        FL->p_link = idx;
-        FL->p_prio = pri;
-        FL->ref = (s32)ref;
+    if (!gobjRunState.flushing && gobj == gobjProcCurrent) {
+        gobjRunState.move_gobj = 1;
+        gobjRunState.where = where;
+        gobjRunState.p_link = p_link;
+        gobjRunState.p_prio = priority;
+        gobjRunState.ref = ref;
         return;
     }
-    p = (GObjProc568 *)n->list;
+    p = gobj->proc;
     head = NULL;
     while (p != NULL) {
-        HSD_GObjProc_UnqueueProc((Nd161 *) p);
-        nx = p->next0;
-        p->next0 = head;
+        HSD_GObjProc_UnqueueProc(p);
+        nx = p->child;
+        p->child = head;
         head = p;
         p = nx;
     }
-    n->list = NULL;
-    if (n->prev != NULL) {
-        n->prev->next = n->next;
+    gobj->proc = NULL;
+    if (gobj->prev != NULL) {
+        gobj->prev->next = gobj->next;
     } else {
-        gobjPLinkHeads[n->idx] = n->next;
+        gobjPLinkHeads[gobj->p_link] = gobj->next;
     }
-    if (n->next != NULL) {
-        n->next->prev = n->prev;
+    if (gobj->next != NULL) {
+        gobj->next->prev = gobj->prev;
     } else {
-        gobjPLinkTails[n->idx] = (s32) n->prev;
+        gobjPLinkTails[gobj->p_link] = gobj->prev;
     }
-    n->idx = idx;
-    n->pri = pri;
-    switch (arg0) {
+    gobj->p_link = p_link;
+    gobj->p_priority = priority;
+    switch (where) {
     case 0:
-        GObj_PLinkLast((Q170 *)n);
+        GObj_PLinkLast(gobj);
         break;
     case 1:
-        GObj_PLinkFirst((Q170 *)n);
+        GObj_PLinkFirst(gobj);
         break;
     case 2:
-        GObj_PReorder((N163 *)n, (N163 *)ref);
+        GObj_PReorder(gobj, ref);
         break;
     case 3:
-        GObj_PReorder((N163 *)n, (N163 *)ref->prev);
+        GObj_PReorder(gobj, ref->prev);
         break;
     }
-    new_ = GObj_PrevProcSlot(gobjProcStamp);
-    old = GObj_PrevProcSlot(new_);
+    new_ = GObj_PrevProcStamp(gobjProcStamp);
+    old = GObj_PrevProcStamp(new_);
     p = head;
     while (p != NULL) {
-        nx = p->next0;
-        HSD_GObjProc_QueueProc((Nd161 *) p);
-        if (p->slot == old) {
-            p->slot = new_;
+        nx = p->child;
+        HSD_GObjProc_QueueProc(p);
+        if (p->stamp == old) {
+            p->stamp = new_;
         }
         p = nx;
     }
-#undef FL
 }

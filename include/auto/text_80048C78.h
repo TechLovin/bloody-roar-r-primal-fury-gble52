@@ -2,6 +2,7 @@
 #define AUTO_TEXT_80048C78_H
 
 #include "common.h"
+#include "sysdolphin/baselib/gobj.h"
 
 typedef struct {
     f32 x, y, z;
@@ -20,7 +21,7 @@ typedef struct {
 typedef struct {
     u32 flags;
     u8 pad4[0x28];
-    u32 gobj;
+    HSD_GObj *gobj;
     void *root;
     s32 num;
     ShardPart *parts;

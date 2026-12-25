@@ -268,6 +268,9 @@ cflags_sound = ["-Cpp_exceptions on" if f == "-Cpp_exceptions off" else f for f 
 # SDK files built with only one level of inlining (SI, EXI)
 cflags_inline1 = ["-inline auto,level=1" if f == "-inline auto" else f for f in cflags_dolphin]
 
+# gobjgxlink.c was built without automatic inlining: its callers of GObj_GXReorder and gobjRemoveGXLink call them
+cflags_noinline = [f for f in cflags_base if f != "-inline auto"]
+
 # REL flags
 cflags_rel = [
     *cflags_base,
@@ -438,7 +441,7 @@ config.libs = [
             Object(Matching, "sysdolphin/baselib/audio.c"),
             Object(NonMatching, "sysdolphin/baselib/gobjproc.c"),
             Object(Matching, "sysdolphin/baselib/gobjplink.c"),
-            Object(Matching, "sysdolphin/baselib/gobjgxlink.c"),
+            Object(Matching, "sysdolphin/baselib/gobjgxlink.c", cflags=cflags_noinline),
             Object(Matching, "sysdolphin/baselib/gobjobject.c"),
             Object(Matching, "sysdolphin/baselib/gobjuserdata.c"),
             Object(Matching, "sysdolphin/baselib/gobj.c"),

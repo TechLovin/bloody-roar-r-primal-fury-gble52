@@ -53,7 +53,6 @@ static inline void fl_push(s32 **head, s32 *n) {
 typedef struct C91Item { u32 flags; u8 pad4[0x34]; void *arg; void (*func)(void *); } C91Item;
 typedef struct C91Node { C91Item *item; void *unk4; struct C91Node *next; } C91Node;
 typedef struct C91List { u8 pad0[0xC]; C91Node *head; s32 count; s32 cur; } C91List;
-typedef struct C91Arg { u8 pad0[0x2C]; C91List *list; } C91Arg;
 typedef struct C91Glob { u8 pad[0x20]; u32 repeat; u32 held; } C91Glob;
 extern char lbl_8019A830[];
 typedef struct V3C5500 { f32 x, y, z; } V3C5500;
@@ -84,10 +83,6 @@ typedef struct DebugCam {
 } DebugCam;
 
 #define PAD0 (padStates[0])
-
-static inline void *gobj_get_user_data(u8 *gobj) {
-    return *(void **)(gobj + 0x2C);
-}
 
 typedef union { u8 u8; u16 u16; u32 u32; s8 s8; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
@@ -120,13 +115,12 @@ typedef struct Sub75D4 {
 typedef struct Obj75D4 {
     u32 flags;
     u8 pad0[0x28];
-    s32 gobj;
+    HSD_GObj *gobj;
     s32 jobj;
     s32 count;
     Sub75D4 *arr;
 } Obj75D4;
 extern s32 gobjGetRenderPass(s32);
-extern s32 *gobjPLinkHeads;
 extern f32 lbl_80201300;
 
 typedef struct FileMenu {
@@ -535,27 +529,27 @@ void fxViewInit(void) {
 }
 
 void fxViewFree(void) {
-    u8 *p;
-    void *q;
+    HSD_GObj *p;
+    HSD_GObj *q;
     s32 pad[6];
-    while ((q = (void *)gobjPLinkHeads[0x28 / 4]) != 0) {
+    while ((q = gobjPLinkHeads[0xA]) != 0) {
         HSD_GObjFree(q);
     }
-    while ((p = (u8 *)gobjPLinkHeads[0x2C / 4]) != 0) {
+    while ((p = gobjPLinkHeads[0xB]) != 0) {
         psSetCamera(0);
-        p[6] = 0xFF;
-        HSD_GObjFree((N163 *) p);
+        p->obj_kind = 0xFF;
+        HSD_GObjFree(p);
     }
-    while ((q = (void *)gobjPLinkHeads[0x30 / 4]) != 0) {
+    while ((q = gobjPLinkHeads[0xC]) != 0) {
         HSD_GObjFree(q);
     }
-    while ((q = (void *)gobjPLinkHeads[0x34 / 4]) != 0) {
+    while ((q = gobjPLinkHeads[0xD]) != 0) {
         HSD_GObjFree(q);
     }
-    while ((q = (void *)gobjPLinkHeads[0x38 / 4]) != 0) {
+    while ((q = gobjPLinkHeads[0xE]) != 0) {
         HSD_GObjFree(q);
     }
-    while ((q = (void *)gobjPLinkHeads[0x40 / 4]) != 0) {
+    while ((q = gobjPLinkHeads[0x10]) != 0) {
         HSD_GObjFree(q);
     }
 }
@@ -767,19 +761,18 @@ extern f32 lbl_80201320;
 extern f32 lbl_80201324;
 void fxViewCamCreate(void) {
     f32 v[3];
-    char *o;
+    HSD_GObj *o;
     char *p;
     int r;
-    o = (char *)GObj_Create(0xC, 0xB, 0);
+    o = GObj_Create(0xC, 0xB, 0);
     r = (int) (HSD_CObjLoadDesc((void **) ((s32)&fxViewCamDesc)));
-    gobjSetObj((u8 *) ((s32)o), gobjKindCObj, r);
-    GObj_SetupGXLinkMax((N8016 *) o, (s32) fxViewCamGXProc, 0);
+    gobjSetObj(o, gobjKindCObj, (void *) r);
+    GObj_SetupGXLinkMax(o, fxViewCamGXProc, 0);
     p = (char *)heapAlloc((Blk **) mainHeap, 0x2C);
     memset(p, 0, 0x2C);
-    GObj_InitUserData((u8 *) o, 4, fxViewCamFree, p);
+    GObj_InitUserData(o, 4, fxViewCamFree, p);
     fxViewAddControl(1, &lbl_801FEE10, o, fxViewCamUpdate, 0);
-    *(int *)(o + 0x24) = 0x40107C00;
-    *(int *)(o + 0x20) = 0;
+    o->gxlink_prios = 0x40107C00;
     *(f32 *)(p + 8) = lbl_80201304;
     *(f32 *)(p + 0xC) = lbl_80201320;
     *(f32 *)(p + 0x10) = lbl_80201324;
@@ -790,11 +783,11 @@ void fxViewCamCreate(void) {
     PSVECAdd((Vec *) (p + 0x20), (Vec *) v, (Vec *) (p + 0x14));
     HSD_CObjSetEyePosition((void *) r, (s32) (p + 0x14));
     HSD_CObjSetInterest((void *) r, (s32) (p + 0x20));
-    GObj_SetupGXLink((N164 *) GObj_Create(0xC, 0xB, 0), (s32) fxViewDrawTarget, 0xC, 0);
+    GObj_SetupGXLink(GObj_Create(0xC, 0xB, 0), fxViewDrawTarget, 0xC, 0);
     psSetCamera(r);
 }
 
-void fxViewCamUpdate(u8 *arg0) {
+void fxViewCamUpdate(HSD_GObj *gobj) {
     extern s32 lbl_801FEE18;
     extern s32 lbl_801FEE1C;
     extern s32 lbl_801FEE20;
@@ -815,8 +808,8 @@ void fxViewCamUpdate(u8 *arg0) {
     f32 v[3];
     f32 pad[5];
     f32 speed;
-    s32 cobj = *(s32 *)(arg0 + 0x28);
-    DebugCam *cam = gobj_get_user_data(arg0);
+    s32 cobj = (s32) gobj->hsd_obj;
+    DebugCam *cam = HSD_GObjGetUserData(gobj);
     speed = lbl_80201318;
     if (PAD0.held & 0x100) {
         speed = lbl_80201328;
@@ -878,39 +871,35 @@ void fxViewCamUpdate(u8 *arg0) {
     dbgMoveTo(0x14, 0x24);
 }
 
-void fxViewCamGXProc(void *arg0) {
+void fxViewCamGXProc(HSD_GObj *gobj, u32 unused1) {
     s32 temp_r31;
     s32 pad[2];
 
-    temp_r31 = *(s32 *)((u8 *)arg0 + 0x28);
+    temp_r31 = (s32) gobj->hsd_obj;
     HSD_StateInvalidate(-1);
     if (HSD_CObjSetCurrent((char *) temp_r31) != 0) {
-        gobjRunGXLinks(arg0, 7);
+        gobjRunGXLinks(gobj, 7);
         HSD_CObjEndCurrent();
-        parDraw(arg0);
+        parDraw(gobj);
     }
 }
 
-extern s32 lbl_801FEE30;
+extern GXColor lbl_801FEE30;
 extern f32 lbl_80201370;
 
 static inline f32 *cobj_get_interest(s32 cobj) {
     return *(f32 **)(cobj + 0x28);
 }
 
-void fxViewDrawTarget(void) {
-    /* the unused stack space below the colours does not come out with GXColor by value */
-    extern void GXSetChanAmbColor(s32, s32 *);
-    s32 m[12];
-    s32 a[2];
+void fxViewDrawTarget(HSD_GObj *unused0, u32 unused1) {
+    Mtx m;
     s32 obj = HSD_CObjGetCurrent();
-    f32 *p, *q;
+    f32 *p;
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 1, 1, 2, 2);
     GXSetChanCtrl(2, 0, 0, 1, 1, 0, 2);
-    a[0] = lbl_801FEE30;
-    GXSetChanAmbColor(4, a);
+    GXSetChanAmbColor(4, lbl_801FEE30);
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
     GXSetTevOp(0, 4);
@@ -918,7 +907,7 @@ void fxViewDrawTarget(void) {
     GXSetZMode(0, 7, 0);
     GXSetBlendMode(1, 4, 6, 5);
     HSD_CObjGetViewingMtx(obj, m);
-    GXLoadPosMtxImm((f32 (*)[4]) m, 0);
+    GXLoadPosMtxImm(m, 0);
     GXSetCurrentMtx(0);
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
@@ -942,18 +931,18 @@ void fxViewDrawTarget(void) {
     GXColor4u8(0, 0, 255, 255);
     GXSetPointSize(0xC, 0);
     GXBegin(0xB8, 0, 3);
-    q = cobj_get_interest(obj);
-    GXPosition3f32(q[3] + lbl_80201370, q[4], q[5]);
+    p = cobj_get_interest(obj);
+    GXPosition3f32(p[3] + lbl_80201370, p[4], p[5]);
     GXColor4u8(255, 160, 160, 255);
-    GXPosition3f32(q[3], q[4] + lbl_80201370, q[5]);
+    GXPosition3f32(p[3], p[4] + lbl_80201370, p[5]);
     GXColor4u8(160, 255, 160, 255);
-    GXPosition3f32(q[3], q[4], q[5] + lbl_80201370);
+    GXPosition3f32(p[3], p[4], p[5] + lbl_80201370);
     GXColor4u8(160, 160, 255, 255);
     HSD_StateInvalidate(-1);
 }
 
-void fxViewCamFree(s32 arg0) {
-    heapFree((Blk **) mainHeap, (Blk *) arg0);
+void fxViewCamFree(void *data) {
+    heapFree((Blk **) mainHeap, (Blk *) data);
 }
 
 extern f32 lbl_801FEE34;
@@ -965,12 +954,12 @@ HSD_LObjDesc fxViewLightDesc = {
 HSD_LObjDesc fxViewAmbientDesc = {NULL, &fxViewLightDesc, 0, 0, {40, 40, 40, 255}, NULL, NULL, NULL};
 
 void fxViewLightCreate(void) {
-    void *a;
+    HSD_GObj *a;
     s32 n;
-    a = (void *) GObj_Create(0xD, 0xC, 0);
+    a = GObj_Create(0xD, 0xC, 0);
     n = (s32) HSD_LObjLoadDesc((void **) &fxViewAmbientDesc);
-    gobjSetObj(a, gobjKindLObj, n);
-    GObj_SetupGXLink(a, (s32) HSD_GObj_LObjCallback, 0xA, 0);
+    gobjSetObj(a, gobjKindLObj, (void *) n);
+    GObj_SetupGXLink(a, HSD_GObj_LObjCallback, 0xA, 0);
     HSD_LObjSetCurrentAll((void *) n);
 }
 
@@ -979,17 +968,15 @@ void fxViewStageCreate(void) {
 }
 
 void fxViewGridCreate(void) {
-    void *a = (void *) GObj_Create(0xE, 0xD, 0);
-    GObj_SetupGXLink(a, (s32) fxViewGridDraw, 0xB, 0);
+    HSD_GObj *a = GObj_Create(0xE, 0xD, 0);
+    GObj_SetupGXLink(a, fxViewGridDraw, 0xB, 0);
 }
 
-void fxViewGridDraw(void) {
+void fxViewGridDraw(HSD_GObj *unused0, u32 unused1) {
     f32 mtx[3][4];
     V3C5500 b, a;
     V3C5500 *pa = &a;
     V3C5500 *pb = &b;
-    s32 lines;
-    u8 grey;
     s32 i;
 
     GXSetZMode(1, 1, 1);
@@ -1011,17 +998,15 @@ void fxViewGridDraw(void) {
     pa->x = pb->x = -50.0f;
     pa->y = pb->y = 0.0f;
     pa->z = pb->z = -50.0f;
-    grey = 0x80;
-    lines = 21;
-    for (i = 0; i < lines; i++) {
+    for (i = 0; i < 21; i++) {
         GXPosition3s8(pb->x, pb->y, pb->z);
-        GXColor3u8(grey, grey, grey);
+        GXColor3u8(0x80, 0x80, 0x80);
         GXPosition3s8(100.0 + pb->x, pb->y, pb->z);
-        GXColor3u8(grey, grey, grey);
+        GXColor3u8(0x80, 0x80, 0x80);
         GXPosition3s8(a.x, pa->y, pa->z);
-        GXColor3u8(grey, grey, grey);
+        GXColor3u8(0x80, 0x80, 0x80);
         GXPosition3s8(a.x, pa->y, 100.0 + pa->z);
-        GXColor3u8(grey, grey, grey);
+        GXColor3u8(0x80, 0x80, 0x80);
         pb->z += 5.0;
         pa->x += 5.0;
     }
@@ -1259,8 +1244,8 @@ void fxViewModelCreate(s32 arg0, s32 arg1, f32 *arg2) {
         o->flags &= ~1;
         o->gobj = GObj_Create(0xE, 0xD, 0);
         c = gobjKindJObj;
-        gobjSetObj((u8 *) o->gobj, c, o->jobj);
-        GObj_SetupGXLink((N164 *) o->gobj, (s32) fxViewModelDraw, 0xB, 0);
+        gobjSetObj(o->gobj, c, (void *) o->jobj);
+        GObj_SetupGXLink(o->gobj, fxViewModelDraw, 0xB, 0);
         p = (s32 *)heapAlloc((Blk **) mainHeap, 0x38);
         memset(p, 0, 0x38);
         p[0] = (s32)o;
@@ -1754,14 +1739,14 @@ void fxViewEditColor(u8 *arg0) {
     }
 }
 
-void fxViewModelDraw(void *arg0, s32 arg1) {
+void fxViewModelDraw(HSD_GObj *gobj, u32 pass) {
     s32 gobjGetRenderPass(s32);
     s32 temp_r31;
 
     GXSetZMode(1, 1, 1);
     GXSetBlendMode(1, 4, 1, 0);
-    temp_r31 = M2C_FIELD(arg0, s32 *, 0x28);
-    HSD_JObjDispAll((N14C1B8 *) temp_r31, 0, gobjGetRenderPass(arg1), 0);
+    temp_r31 = (s32) gobj->hsd_obj;
+    HSD_JObjDispAll((N14C1B8 *) temp_r31, 0, gobjGetRenderPass(pass), 0);
     HSD_StateInvalidate(-1);
 }
 
@@ -1793,8 +1778,8 @@ int fxViewTxgCreate(char *arg0) {
         p = (s32 *)heapAlloc((Blk **) mainHeap, 0x2C);
         memset(p, 0, 0x2C);
         p[0] = r;
-        p[1] = GObj_Create(0xA, 0xE, 0);
-        GObj_SetupGXLink((N164 *) p[1], (s32) fn_800C89D8, 0xC, 0);
+        p[1] = (s32) GObj_Create(0xA, 0xE, 0);
+        GObj_SetupGXLink((HSD_GObj *) p[1], fn_800C89D8, 0xC, 0);
         p[2] = fxViewAddControl(2, arg0 + 0x258, p, fn_800C89D4, fxViewTxgFree);
     }
 }
@@ -1803,7 +1788,7 @@ void fn_800C89D4(void) {
 
 }
 
-void fn_800C89D8(void) {
+void fn_800C89D8(HSD_GObj *unused0, u32 unused1) {
 
 }
 
@@ -1855,8 +1840,8 @@ void fxViewLoadParticles(void) {
 void fxViewParticleCreate(void) {
     extern char lbl_8019A70C[];
     void *p;
-    s32 h = GObj_Create(0x13, 0x10, 0);
-    GObj_SetupGXLink((N164 *) h, (s32) fxViewParticleDraw, 0xD, 0);
+    HSD_GObj *h = GObj_Create(0x13, 0x10, 0);
+    GObj_SetupGXLink(h, fxViewParticleDraw, 0xD, 0);
     p = (void *) heapAlloc((Blk **) mainHeap, 0x18);
     memset(p, 0, 0x18);
     fxViewAddControl(0, lbl_8019A70C, p, fxViewParticleUpdate, fxViewParticleFree);
@@ -1922,7 +1907,7 @@ void fxViewParticleUpdate(s32 *arg0) {
     }
 }
 
-void fxViewParticleDraw(void) {
+void fxViewParticleDraw(HSD_GObj *unused0, u32 unused1) {
     psDispParticles(0xFFFF);
 }
 
@@ -1931,15 +1916,14 @@ void fxViewParticleFree(s32 arg0) {
 }
 
 void fxViewControlInit(void) {
-    extern char fxViewControlUpdate[];
     s32 poolCreate(s32, s32);
-    s32 h;
+    HSD_GObj *h;
     s32 *p;
     fxViewControlPool = (s32 **) poolCreate(0x20, 0x44);
     h = GObj_Create(0xB, 0xA, 0);
-    HSD_GObj_SetupProc((void *) h, fxViewControlUpdate, 0);
+    HSD_GObj_SetupProc(h, fxViewControlUpdate, 0);
     p = (s32 *) heapAlloc((Blk **) mainHeap, 0x18);
-    GObj_InitUserData((u8 *) h, 5, fxViewControlFree, p);
+    GObj_InitUserData(h, 5, fxViewControlFree, p);
     p[0] = 0x80;
     p[1] = 1;
     p[2] = (s32)(p + 1);
@@ -1948,8 +1932,8 @@ void fxViewControlInit(void) {
     p[4] = 0;
 }
 
-void fxViewControlFree(char *arg0) {
-    char *n = *(char **)(arg0 + 0xC);
+void fxViewControlFree(void *data) {
+    char *n = *(char **)((char *) data + 0xC);
     char *b;
     char *a;
     char *e;
@@ -1964,7 +1948,7 @@ void fxViewControlFree(char *arg0) {
         n = *(char **)(n + 8);
     }
     heapFree((Blk **) mainHeap, (Blk *) ((s32) fxViewControlPool));
-    heapFree((Blk **) mainHeap, (Blk *) ((s32)arg0));
+    heapFree((Blk **) mainHeap, (Blk *) data);
 }
 
 
@@ -1984,17 +1968,17 @@ s32 fxViewAddControl(s32 arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
     s32 *list;
     C91Node *n;
     s32 count;
-    char *gobj;
+    HSD_GObj *gobj;
     s32 *head;
     s32 pad[2];
     if ((u32)strlen(name) >= 0x20) {
         return 0;
     }
-    gobj = (char *) gobjFindInLink(0xB, 0xA);
+    gobj = gobjFindInLink(0xB, 0xA);
     if (gobj == NULL) {
         return 0;
     }
-    list = *(s32 **)(gobj + 0x2C);
+    list = gobj->user_data;
     head = *fxViewControlPool;
     if (head == NULL) {
         item = NULL;
@@ -2029,11 +2013,11 @@ static inline s32 removeItem(char *item) {
     char *a;
     char *b;
     s32 *list;
-    char *gobj = (char *) gobjFindInLink(0xB, 0xA);
+    HSD_GObj *gobj = gobjFindInLink(0xB, 0xA);
     if (gobj == NULL) {
-        return (s32)gobj;
+        return (s32) gobj;
     }
-    list = *(s32 **)(gobj + 0x2C);
+    list = gobj->user_data;
     a = *(char **)(item + 8);
     b = *(char **)(item + 0xC);
     *(char **)(a + 8) = b;
@@ -2050,37 +2034,36 @@ void fxViewRemoveControl(char *arg0) {
     removeItem(arg0);
 }
 
-void fxViewControlUpdate(C91List *l) {
+void fxViewControlUpdate(HSD_GObj *gobj) {
+    C91List *list = HSD_GObjGetUserData(gobj);
     C91Node *n;
     C91Item *it;
     s32 i;
-    s32 pad[2];
-    l = ((C91Arg *)l)->list;
-    if (l->count != 0) {
+    if (list->count != 0) {
         if (((C91Glob *)padStates)->held & 0x400) {
             if (((C91Glob *)padStates)->repeat & 8) {
                 i = 0;
-                for (n = l->head; (u32)n->item != 1; n = n->next) {
-                    if (n->item->flags & 1) l->cur = i;
+                for (n = list->head; (u32)n->item != 1; n = n->next) {
+                    if (n->item->flags & 1) list->cur = i;
                     i++;
                 }
             } else {
-                if (((C91Glob *)padStates)->repeat & 1) l->cur--;
-                if (((C91Glob *)padStates)->repeat & 2) l->cur++;
-                if (l->cur < 0) l->cur = l->count - 1;
-                if (l->cur >= l->count) l->cur = 0;
+                if (((C91Glob *)padStates)->repeat & 1) list->cur--;
+                if (((C91Glob *)padStates)->repeat & 2) list->cur++;
+                if (list->cur < 0) list->cur = list->count - 1;
+                if (list->cur >= list->count) list->cur = 0;
             }
         }
         i = 0;
-        for (n = l->head; (u32)n->item != 1; n = n->next) {
+        for (n = list->head; (u32)n->item != 1; n = n->next) {
             if (n->item->flags & 2) {
                 n->item->flags &= ~2;
-                l->cur = i;
+                list->cur = i;
             }
             i++;
         }
-        n = l->head;
-        for (i = 0; i < l->cur; i++) n = n->next;
+        n = list->head;
+        for (i = 0; i < list->cur; i++) n = n->next;
         it = n->item;
         dbgMoveTo(0x14, 0xC);
         dbgPrintf(lbl_8019A830, (char *)it + 0x10, (char *)it + 0x30);

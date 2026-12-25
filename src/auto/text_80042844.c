@@ -1379,21 +1379,20 @@ s32 mirrorCamInit(void) {
     return o;
 }
 
-static inline void camInitGObj(u8 *n, s32 id) {
-    gobjSetObj(n, gobjKindCObj, id);
-    GObj_SetupGXLinkMax((N8016 *) n, (s32) camGXProc, 0xA);
-    *(s32 *)(n + 0x24) = 0x40100401;
-    *(s32 *)(n + 0x20) = 0;
+static inline void camInitGObj(HSD_GObj *n, s32 id) {
+    gobjSetObj(n, gobjKindCObj, (void *) id);
+    GObj_SetupGXLinkMax(n, camGXProc, 0xA);
+    n->gxlink_prios = 0x40100401;
 }
 
-static inline u8 *camCreateGObj(s32 a, s32 b, s32 c) {
-    u8 *n = (u8 *) GObj_Create(a, b, c);
+static inline HSD_GObj *camCreateGObj(s32 a, s32 b, s32 c) {
+    HSD_GObj *n = GObj_Create(a, b, c);
     camInitGObj(n, mirrorCamInit());
     return n;
 }
 
-static inline u8 *camGetGObj(void) {
-    u8 *h = (u8 *) gobjFind(0);
+static inline HSD_GObj *camGetGObj(void) {
+    HSD_GObj *h = gobjFind(0);
     if (h == NULL) {
         h = camCreateGObj(0, 0, 0x80);
     }
@@ -1401,18 +1400,18 @@ static inline u8 *camGetGObj(void) {
 }
 
 s32 camGetCObj() {
-    f32 pad[4];
-    return *(s32 *)(camGetGObj() + 0x28);
+    f32 pad[2];
+    return (s32) camGetGObj()->hsd_obj;
 }
 
 s32 camGetAngleY(s32 unused) {
-    f32 pad[8];
-    u8 *h = (u8 *) gobjFind(0);
+    f32 pad[6];
+    HSD_GObj *h = gobjFind(0);
     u8 *t;
     if (h == NULL) {
         h = camCreateGObj(0, 0, 0x80);
     }
-    t = HSD_CObjGetInvViewingMtxPtr((void *) (*(s32 *)(h + 0x28)));
+    t = HSD_CObjGetInvViewingMtxPtr(h->hsd_obj);
     return -mathAtan2(*(f32 *)(t + 0x20), *(f32 *)(t + 0x28));
 }
 
@@ -1420,24 +1419,23 @@ f32 stageGetFighterDepth(void *arg0) {
     f32 a[3];
     f32 b[3];
     f32 pad[12];
-    char *r;
+    HSD_GObj *r;
     char *t30;
     char *o1;
     char *o2;
     int r1, r2;
     s32 id;
 
-    r = (char *) gobjFind(0);
+    r = gobjFind(0);
     if (r == 0) {
-        r = (char *) GObj_Create(0, 0, 0x80);
+        r = GObj_Create(0, 0, 0x80);
         id = mirrorCamInit();
-        gobjSetObj((u8 *) r, gobjKindCObj, id);
-        GObj_SetupGXLinkMax((N8016 *) r, (s32) camGXProc, 10);
-        *(int *)(r + 0x24) = 0x40100401;
-        *(int *)(r + 0x20) = 0;
+        gobjSetObj(r, gobjKindCObj, (void *) id);
+        GObj_SetupGXLinkMax(r, camGXProc, 10);
+        r->gxlink_prios = 0x40100401;
     }
     o1 = *(char **)((char *)arg0 + 0x84);
-    t30 = *(char **)(r + 0x28);
+    t30 = r->hsd_obj;
     o2 = *(char **)((char *)arg0 + 0x88);
     r1 = fightCamGetTargetPos(arg0, o1, a);
     r2 = fightCamGetTargetPos(arg0, o2, b);
@@ -1451,7 +1449,7 @@ f32 stageGetFighterDepth(void *arg0) {
         PSMTXMultVec((f32 (*)[4]) m, (Vec *) p, (Vec *) p);
         return a[2];
     }
-    r = t30 + 0x54;
+    r = (HSD_GObj *) (t30 + 0x54);
     PSMTXMultVec((f32 (*)[4]) r, (Vec *) a, (Vec *) a);
     PSMTXMultVec((f32 (*)[4]) r, (Vec *) b, (Vec *) b);
     if (*(u32 *)(o1 + 0x124) & 0x80000000) return b[2];

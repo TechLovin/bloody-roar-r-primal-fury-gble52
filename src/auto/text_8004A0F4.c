@@ -88,7 +88,7 @@ s32 lightUpdateBlend(arg0, slot) void *arg0; LightSlot *slot; {
                 slot->speed = 0.0f;
                 slot->flags |= 0x20;
                 slot->flags &= ~1;
-                HSD_GObjFree((N163 *) slot->gobj);
+                HSD_GObjFree(slot->gobj);
                 return -1;
             }
         }
@@ -104,7 +104,7 @@ s32 lightUpdateBlend(arg0, slot) void *arg0; LightSlot *slot; {
                 slot->speed = 0.0f;
                 slot->flags |= 0x20;
                 slot->flags &= ~1;
-                HSD_GObjFree((N163 *) slot->gobj);
+                HSD_GObjFree(slot->gobj);
                 return -1;
             }
         }
@@ -173,18 +173,18 @@ void fightLightUpdate(LightSet *set, s32 arg1) {
 
 void *fightLightSet(LightSet *set, u32 lobj, s32 i) {
     LightSlot *slot;
-    s32 gobj;
+    HSD_GObj *gobj;
 
     if (set->slots[i].flags & 1) {
-        HSD_GObjFree((N163 *) set->slots[i].gobj);
+        HSD_GObjFree(set->slots[i].gobj);
     }
     if (lobj == 0) {
         set->slots[i].flags = 0;
         return NULL;
     }
     gobj = GObj_Create(0x6000, 0xA, 0x80);
-    gobjSetObj((u8 *) gobj, gobjKindLObj, lobj);
-    GObj_SetupGXLink((N164 *) gobj, (s32) lightGXProc, 0, 0x80);
+    gobjSetObj(gobj, gobjKindLObj, (void *) lobj);
+    GObj_SetupGXLink(gobj, lightGXProc, 0, 0x80);
     set->slots[i].flags = 0;
     set->slots[i].x4 = 0;
     set->slots[i].x6 = 0;

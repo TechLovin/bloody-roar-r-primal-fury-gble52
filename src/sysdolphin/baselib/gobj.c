@@ -10,166 +10,117 @@
 #include "sysdolphin/baselib/memory.h"
 #include "sysdolphin/baselib/objalloc.h"
 
-typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; s32 t0, t1; } P8;
-typedef struct L163Pair { u32 a, b; } L163Pair;
-
-typedef struct Fl161 { u8 a:1; u8 b:1; u8 c:1; u8 rest:5; } Fl161;
-typedef struct Nd388 {
-    u8 pad0[4];
-    struct Nd388 *next;
-    u8 pad8[5];
-    u8 f0:1;
-    u8 f1:1;
-    u8 stamp:2;
-    u8 rest:4;
-    u8 padE[2];
-    s32 arg;
-    void (*fn)(s32);
-} Nd388;
-typedef struct Fl388 {
-    u8 a:1;
-    u8 b:1;
-    u8 c:1;
-    u8 d:1;
-    u8 rest:4;
-    u8 pad1[3];
-    s32 gobj;
-    u8 p_link;
-    u8 p_prio;
-    u8 padA[2];
-    s32 ref;
-} Fl388;
-
-typedef struct Node8016360C {
-    u8 pad0[0x10];
-    struct Node8016360C *next;
-    u8 pad14[8];
-    void (*cb)(struct Node8016360C *, s32);
-} Node8016360C;
-extern void *gobjDrawCurrent;
-typedef struct LNode { struct LNode *next; u8 val; } LNode;
-extern Fl161 gobjRunState[];
-extern Nd161 *gobjProcRunning;
-extern N163 **gobjPLinkHeads;
 void HSD_GObj_RunProcs(void) {
-    extern u8 HSD_GObjLibInitData;
-    extern s32 gobjProcCurrent;
-    extern Nd388 *gobjProcNext;
-#define FL ((Fl388 *)gobjRunState)
     s32 i;
-    Nd388 *n;
+    HSD_GObjProc *proc;
 
     gobjProcStamp++;
     if (gobjProcStamp > 2) {
         gobjProcStamp = 0;
     }
-    for (i = 0; i <= (s32)(&HSD_GObjLibInitData)[2]; i++) {
+    for (i = 0; i <= (s32)HSD_GObjLibInitData.gproc_pri_max; i++) {
         gobjProcPriority = i;
-        for (n = (Nd388 *) gobjProcHeads[i]; n != NULL; n = gobjProcNext) {
-            gobjProcNext = n->next;
-            if (n->stamp != gobjProcStamp) {
-                n->stamp = gobjProcStamp;
-                if (!n->f0 && !n->f1) {
-                    gobjProcCurrent = n->arg;
-                    gobjProcRunning = (Nd161 *)n;
-                    n->fn(n->arg);
-                    gobjProcNext = n->next;
-                    if (*(u32 *)FL != 0) {
-                        FL->a = 1;
-                        if (FL->b) {
-                            HSD_GObjFree((void *)n->arg);
+        for (proc = gobjProcHeads[i]; proc != NULL; proc = gobjProcNext) {
+            gobjProcNext = proc->next;
+            if (proc->stamp != gobjProcStamp) {
+                proc->stamp = gobjProcStamp;
+                if (!proc->flags_1 && !proc->flags_2) {
+                    gobjProcCurrent = proc->gobj;
+                    gobjProcRunning = proc;
+                    proc->on_invoke(proc->gobj);
+                    gobjProcNext = proc->next;
+                    if (*(u32 *)&gobjRunState != 0) {
+                        gobjRunState.flushing = 1;
+                        if (gobjRunState.free_gobj) {
+                            HSD_GObjFree(proc->gobj);
                         } else {
-                            if (FL->d) {
-                                gobjMovePLink(FL->gobj, (Q568 *) n->arg, FL->p_link, FL->p_prio, (Q568 *) FL->ref);
+                            if (gobjRunState.move_gobj) {
+                                gobjMovePLink(gobjRunState.where, proc->gobj, gobjRunState.p_link, gobjRunState.p_prio, gobjRunState.ref);
                             }
-                            if (FL->c) {
-                                HSD_GObjProc_RemoveProc((void *)n);
+                            if (gobjRunState.remove_proc) {
+                                HSD_GObjProc_RemoveProc(proc);
                             }
                         }
-                        *(u32 *)FL = 0;
+                        *(u32 *)&gobjRunState = 0;
                     }
-                    gobjProcCurrent = 0;
+                    gobjProcCurrent = NULL;
                     gobjProcRunning = NULL;
                 }
             }
         }
     }
-#undef FL
 }
 
 extern s32 gobjRenderPassTable[];
-s32 gobjGetRenderPass(s32 arg0) {
-    return gobjRenderPassTable[arg0];
+
+s32 gobjGetRenderPass(s32 pass) {
+    return gobjRenderPassTable[pass];
 }
 
-void gobjRunGXLinks(char *arg0, u32 arg1) {
-    void *old;
+void gobjRunGXLinks(HSD_GObj *camera, u32 passes) {
+    HSD_GObj *old;
     s32 off;
     s32 i;
     u64 bits;
-    Node8016360C *o;
+    HSD_GObj *gobj;
 
     i = 0;
-    while (arg1 != 0) {
-        if (arg1 & 1) {
-            bits = *(u64 *)(arg0 + 0x20);
+    while (passes != 0) {
+        if (passes & 1) {
+            bits = camera->gxlink_prios;
             off = 0;
             while (bits != 0) {
                 if (bits & 1) {
-                    o = *(Node8016360C **)(gobjGXLinkHeads + off);
-                    while (o != NULL) {
-                        if (o->cb != NULL) {
+                    /* needs the byte offset: gobjGXLinkHeads[n] gives other registers */
+                    gobj = *(HSD_GObj **)((u8 *)gobjGXLinkHeads + off);
+                    while (gobj != NULL) {
+                        if (gobj->render_cb != NULL) {
                             old = gobjDrawCurrent;
-                            gobjDrawCurrent = o;
-                            o->cb(o, i);
+                            gobjDrawCurrent = gobj;
+                            gobj->render_cb(gobj, i);
                             gobjDrawCurrent = old;
                         }
-                        o = o->next;
+                        gobj = gobj->next_gx;
                     }
                 }
                 off += 4;
                 bits >>= 1;
             }
         }
-        arg1 >>= 1;
+        passes >>= 1;
         i++;
     }
 }
 
 void gobjRunCameras(void) {
-    extern M2C_UNK HSD_GObjLibInitData;
-    extern Node8016360C *gobjCameraCurrent;
-    Node8016360C *temp_r31;
-    Node8016360C *var_r30;
-    Node8016360C **p;
+    HSD_GObj *old;
+    HSD_GObj *gobj;
 
-    p = (Node8016360C **) gobjGXLinkHeads + M2C_FIELD(&HSD_GObjLibInitData, u8 *, 1);
-    var_r30 = *++p;
-    for (; var_r30 != NULL; var_r30 = var_r30->next) {
-        if (var_r30->cb != NULL) {
-            temp_r31 = gobjCameraCurrent;
-            gobjCameraCurrent = var_r30;
-            var_r30->cb(var_r30, 0);
-            gobjCameraCurrent = temp_r31;
+    for (gobj = gobjGXLinkHeads[HSD_GObjLibInitData.gx_link_max + 1]; gobj != NULL; gobj = gobj->next_gx) {
+        if (gobj->render_cb != NULL) {
+            old = gobjCameraCurrent;
+            gobjCameraCurrent = gobj;
+            gobj->render_cb(gobj, 0);
+            gobjCameraCurrent = old;
         }
     }
 }
 
-void HSD_GObj_LObjCallback(void *arg0) {
-    lobjSetCurrentAll((void *) M2C_FIELD(arg0, s32 *, 0x28));
+void HSD_GObj_LObjCallback(HSD_GObj *gobj, u32 pass) {
+    lobjSetCurrentAll(gobj->hsd_obj);
     HSD_CObjGetCurrent();
     HSD_LObjSetupInit();
 }
 
-void HSD_GObj_JObjCallback(void *arg0, s32 arg1) {
-    s32 gobjGetRenderPass(s32);
-    s32 temp_r31;
+void HSD_GObj_JObjCallback(HSD_GObj *gobj, u32 pass) {
+    s32 gobjGetRenderPass(s32); /* keeps it from being inlined */
+    void *jobj;
 
-    temp_r31 = M2C_FIELD(arg0, s32 *, 0x28);
-    HSD_JObjDispAll((N14C1B8 *) temp_r31, 0, gobjGetRenderPass(arg1), 0);
+    jobj = gobj->hsd_obj;
+    HSD_JObjDispAll(jobj, 0, gobjGetRenderPass(pass), 0);
 }
 
-extern s32 lbl_801FF3D0;
+extern HSD_GObjLibInitDataType lbl_801FF3D0;
 void gobjUnrefCObj(void *arg0) {
     s32 var_r0;
     u16 temp_r4;
@@ -222,87 +173,82 @@ void gobjUnrefFog(void *arg0) {
     }
 }
 
-void gobjInitObjKinds(s32 arg0) {
-    u8 gobjAddObjTable(s32, char *);
-    extern char gobjLibRemoveTable[];
+u8 gobjAddObjTable(HSD_GObjLibInitDataType *data, HSD_GObjObjTable *table);
+
+void gobjInitObjKinds(HSD_GObjLibInitDataType *data) {
+    extern HSD_GObjObjTable gobjLibRemoveTable;
     u8 v;
 
-    v = gobjAddObjTable(arg0, gobjLibRemoveTable);
+    v = gobjAddObjTable(data, &gobjLibRemoveTable);
     gobjKindCObj = v++;
     gobjKindLObj = v++;
     gobjKindJObj = v++;
     gobjKindFog = v;
 }
 
-s32 gobjAddObjTable(char *arg0, LNode *arg1) {
-    LNode **p = (LNode **)(arg0 + 4);
-    s32 sum = 0;
+u8 gobjAddObjTable(HSD_GObjLibInitDataType *data, HSD_GObjObjTable *table) {
+    HSD_GObjObjTable **p = &data->obj_tables;
+    u8 sum = 0;
     while (*p != NULL) {
-        sum += (*p)->val;
-        p = (LNode **)*p;
+        sum += (*p)->count;
+        p = &(*p)->next;
     }
-    *p = arg1;
+    *p = table;
     (*p)->next = NULL;
     return sum;
 }
 
-void gobjGetInitDefaults(void *arg0) {
-    typedef struct { s32 a; s32 b; } P8;
-    *(P8 *)arg0 = *(P8 *)&lbl_801FF3D0;
+void gobjGetInitDefaults(HSD_GObjLibInitDataType *data) {
+    *data = lbl_801FF3D0;
 }
 
 #pragma push
 #pragma dont_inline on
-void HSD_GObjInit(L163Cfg *cfg) {
-    extern L163Pair HSD_GObjLibInitData;
-    extern s32 gobjCameraCurrent;
-    extern s32 gobjProcCurrent;
-    extern s32 *gobjGXLinkTails;
-    extern s32 *gobjProcLinkTable;
+void HSD_GObjInit(HSD_GObjLibInitDataType *data) {
     s32 i, n;
-    L163Node *p;
-    gobjInitObjKinds((s32)cfg);
-    HSD_GObjLibInitData = *(L163Pair *)cfg;
-    gobjPLinkHeads = (N163 **)HSD_MemAlloc((cfg->a + 1) * 4);
-    gobjPLinkTails = (s32 *)HSD_MemAlloc((cfg->a + 1) * 4);
-    for (i = 0; i < cfg->a + 1; i++) {
-        gobjPLinkHeads[i] = (N163 *)(gobjPLinkTails[i] = 0);
+    HSD_GObjObjTable *p;
+    gobjInitObjKinds(data);
+    HSD_GObjLibInitData = *data;
+    gobjPLinkHeads = (HSD_GObj **) HSD_MemAlloc((data->p_link_max + 1) * 4);
+    gobjPLinkTails = (HSD_GObj **) HSD_MemAlloc((data->p_link_max + 1) * 4);
+    for (i = 0; i < data->p_link_max + 1; i++) {
+        gobjPLinkHeads[i] = gobjPLinkTails[i] = NULL;
     }
-    gobjGXLinkHeads = (u8 *)HSD_MemAlloc((cfg->b + 2) * 4);
-    gobjGXLinkTails = (s32 *)HSD_MemAlloc((cfg->b + 2) * 4);
-    for (i = 0; i < cfg->b + 2; i++) {
-        ((s32 *)gobjGXLinkHeads)[i] = gobjGXLinkTails[i] = 0;
+    gobjGXLinkHeads = (HSD_GObj **) HSD_MemAlloc((data->gx_link_max + 2) * 4);
+    gobjGXLinkTails = (HSD_GObj **) HSD_MemAlloc((data->gx_link_max + 2) * 4);
+    for (i = 0; i < data->gx_link_max + 2; i++) {
+        gobjGXLinkHeads[i] = gobjGXLinkTails[i] = NULL;
     }
-    gobjProcHeads = (s32 *)HSD_MemAlloc((cfg->c + 1) * 4);
-    for (i = 0; i < cfg->c + 1; i++) {
-        gobjProcHeads[i] = 0;
+    gobjProcHeads = (HSD_GObjProc **) HSD_MemAlloc((data->gproc_pri_max + 1) * 4);
+    for (i = 0; i < data->gproc_pri_max + 1; i++) {
+        gobjProcHeads[i] = NULL;
     }
-    gobjProcLinkTable = (s32 *)HSD_MemAlloc((cfg->a + 1) * ((cfg->c + 1) * 4));
-    for (i = 0; i < (cfg->c + 1) * (cfg->a + 1); i++) {
-        gobjProcLinkTable[i] = 0;
+    gobjProcLinkTable = (HSD_GObjProc **) HSD_MemAlloc((data->p_link_max + 1) * ((data->gproc_pri_max + 1) * 4));
+    for (i = 0; i < (data->gproc_pri_max + 1) * (data->p_link_max + 1); i++) {
+        gobjProcLinkTable[i] = NULL;
     }
-    HSD_ObjAllocInit(gobjAllocData, 0x38, 4);
-    HSD_ObjAllocInit(gobjProcAllocData, 0x18, 4);
+    HSD_ObjAllocInit(gobjAllocData, sizeof(HSD_GObj), 4);
+    HSD_ObjAllocInit(gobjProcAllocData, sizeof(HSD_GObjProc), 4);
     n = 0;
-    for (p = cfg->list; p != NULL; p = p->next) {
-        n += p->cnt;
+    for (p = data->obj_tables; p != NULL; p = p->next) {
+        n += p->count;
     }
     if (n != 0) {
-        gobjRemoveFuncs = (u32 *)HSD_MemAlloc(n * 4);
+        gobjRemoveFuncs = (void (**)(void *)) HSD_MemAlloc(n * 4);
         n = 0;
-        for (p = cfg->list; p != NULL; p = p->next) {
-            for (i = 0; i < p->cnt; i++, n++) {
-                gobjRemoveFuncs[n] = p->vals[i];
+        for (p = data->obj_tables; p != NULL; p = p->next) {
+            for (i = 0; i < p->count; i++, n++) {
+                gobjRemoveFuncs[n] = p->funcs[i];
             }
         }
     } else {
-        gobjRemoveFuncs = 0;
+        gobjRemoveFuncs = NULL;
     }
     gobjProcStamp = 0;
-    gobjProcCurrent = 0;
-    gobjProcRunning = 0;
-    *(s32 *)gobjRunState = 0;
-    gobjCameraCurrent = 0;
-    gobjDrawCurrent = 0;
+    gobjProcCurrent = NULL;
+    gobjProcRunning = NULL;
+    *(u32 *)&gobjRunState = 0;
+    gobjCameraCurrent = NULL;
+    gobjDrawCurrent = NULL;
 }
 #pragma pop

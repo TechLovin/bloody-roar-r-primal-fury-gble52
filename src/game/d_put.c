@@ -97,7 +97,7 @@ u16 textCharMap[96] = {
     0x0254, 0x0255, 0x0256, 0x0357, 0x0258, 0x0259, 0x025A, 0x045B, 0x0C5C, 0x045D, 0x005E, 0x0C5F,
 };
 s32 lbl_80196AF4[4] = { 0, 0, 0, 0 };
-void *textCameras[4] = { 0, 0, 0, 0 };
+HSD_GObj *textCameras[4] = { 0, 0, 0, 0 };
 s32 spriteVtxDesc[4][6] = {
     { 9, 1, 0, 3, 0x05000000, 0 },
     { 0xB, 1, 1, 5, 0, 0 },
@@ -500,7 +500,7 @@ void drawInit(s32 arg0, s32 arg1) {
     extern void fadeTask(void);
     char *h = lbl_801AEEC0;
     char *b = lbl_80196940;
-    s32 *p;
+    HSD_GObj **p;
     s32 i;
     s32 t;
     objListClear();
@@ -515,21 +515,21 @@ void drawInit(s32 arg0, s32 arg1) {
     primReset();
     textInit();
     i = 0;
-    p = (s32 *)(b + 0x1C4);
+    p = (HSD_GObj **)(b + 0x1C4);
     do {
         *p = drawCamCreate(i + 1);
         switch (i) {
         case 1:
-            drawCamSetFlags((void *) *p, i + 1, 1);
-            drawCamSetPos((void *) *p, i + 1, 0x140, 0);
+            drawCamSetFlags(*p, i + 1, 1);
+            drawCamSetPos(*p, i + 1, 0x140, 0);
             break;
         case 2:
-            drawCamSetFlags((void *) *p, i + 1, 1);
-            drawCamSetPos((void *) *p, i + 1, 0, 0xF0);
+            drawCamSetFlags(*p, i + 1, 1);
+            drawCamSetPos(*p, i + 1, 0, 0xF0);
             break;
         case 3:
-            drawCamSetFlags((void *) *p, i + 1, 1);
-            drawCamSetPos((void *) *p, i + 1, 0x140, 0xF0);
+            drawCamSetFlags(*p, i + 1, 1);
+            drawCamSetPos(*p, i + 1, 0x140, 0xF0);
             break;
         }
         i++;
@@ -1691,14 +1691,14 @@ void textObjInit(SndO68D8 *arg0, s32 arg1) {
 #undef TEXT
 }
 
-void textObjFree(u32 *p) {
+void textObjFree(void *data) {
     extern void heapFree(void *, s32); /* used differently here than in its header */
     extern S800B0598 *textCur;
     textCur = NULL;
-    if (*p != 0) {
-        heapFree(mainHeap, *p);
+    if (*(u32 *) data != 0) {
+        heapFree(mainHeap, *(s32 *) data);
     }
-    heapFree(mainHeap, (s32)p);
+    heapFree(mainHeap, (s32) data);
 }
 
 s32 readBytesBE(u8 *arg0, u8 arg1) {
@@ -2621,13 +2621,13 @@ u8 *textRunCommand(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         s32 i;
         for (i = 0; i < 4; i++) {
             if (textCameras[i] != NULL) {
-                s16 *view = *(s16 **)((u8 *)textCameras[i] + 0x2C);
+                DrawCam *view = textCameras[i]->user_data;
                 s32 left = readBytesBE(str + 1, 2);
                 s32 right = readBytesBE(str + 3, 2);
                 s32 top = readBytesBE(str + 5, 2);
                 s32 bottom = readBytesBE(str + 7, 2);
-                drawCamSetViewport(textCameras[i], view[4] + (s16)left, view[4] + (s16)right, view[5] + (s16)top,
-                            view[5] + (s16)bottom);
+                drawCamSetViewport(textCameras[i], view->x + (s16)left, view->x + (s16)right, view->y + (s16)top,
+                            view->y + (s16)bottom);
             }
         }
         str += 9;
@@ -2894,8 +2894,8 @@ f32 textMeasureString(char *str, s8 sx, s8 sy, u32 flags, u8 font, f32 *out) {
 }
 
 /* user data of a text GObj */
-static inline SndO68D8 *getTextObj(char *gobj) {
-    return *(SndO68D8 **)(gobj + 0x2C);
+static inline SndO68D8 *getTextObj(HSD_GObj *gobj) {
+    return gobj->user_data;
 }
 
 /* run a text object's command buffer */
@@ -2913,15 +2913,15 @@ static inline void drawTextObj(SndO68D8 *text) {
     }
 }
 
-void drawSpritesAndText(char *arg0, unsigned int arg1) {
+void drawSpritesAndText(HSD_GObj *gobj, u32 pass) {
     extern s32 lbl_801AEEC0[];
     u8 *base = (u8 *) lbl_80196940;
     SndO68D8 *obj;
     SprObj *spr;
     u32 i;
 
-    if (arg1 == 2) {
-        obj = getTextObj(arg0);
+    if (pass == 2) {
+        obj = getTextObj(gobj);
         setVtxDescList((s32 *)(base + 0x1D4));
         GXSetCurrentMtx(0);
         for (i = 0; i < 8; i++) {
@@ -2935,7 +2935,7 @@ void drawSpritesAndText(char *arg0, unsigned int arg1) {
                     drawScreenCopy(9);
                 }
             } else if (i == 4) {
-                drawTextObj(getTextObj(arg0));
+                drawTextObj(getTextObj(gobj));
                 setVtxDescList((s32 *)(base + 0x1D4));
             }
         }
@@ -2962,60 +2962,56 @@ void textCreate(s32 arg0) {
     extern int heapAlloc(); /* used differently here than in its header */
     extern S800B0598 *textCur;
     extern void textObjInit(s32, s32);
-    extern void GObj_SetupGXLink(s32, void *, s32, s32);
-    s32 b, a;
+    s32 b;
+    HSD_GObj *a;
     if (textCur == 0) {
         a = GObj_Create(0xB000, 0x28, 0xFF);
         b = heapAlloc(mainHeap, 0x38);
         textObjInit(b, arg0);
-        GObj_InitUserData((u8 *) a, 0xE3, (void *)textObjFree, (void *) b);
-        GObj_SetupGXLink(a, (void *)drawSpritesAndText, 0x3C, 0xF7);
-        HSD_GObj_SetupProc((void *) a, (void *)fn_800B1104, 0);
+        GObj_InitUserData(a, 0xE3, textObjFree, (void *) b);
+        GObj_SetupGXLink(a, drawSpritesAndText, 0x3C, 0xF7);
+        HSD_GObj_SetupProc(a, fn_800B1104, 0);
     }
 }
 
-void drawCamSetFlags(void *arg0, s32 arg1, s32 arg2) {
-    void *temp_r3;
+void drawCamSetFlags(HSD_GObj *gobj, s32 arg1, s32 arg2) {
+    DrawCam *cam = gobj->user_data;
 
-    temp_r3 = M2C_FIELD(arg0, void **, 0x2C);
-    if ((s32) M2C_FIELD(temp_r3, s32 *, 4) == arg1) {
-        M2C_FIELD(temp_r3, s32 *, 0) = arg2;
+    if (cam->no == arg1) {
+        cam->flags = arg2;
     }
 }
 
-void drawCamFlagsOr(void *arg0, s32 arg1, s32 arg2) {
-    void *temp_r3;
+void drawCamFlagsOr(HSD_GObj *gobj, s32 arg1, s32 arg2) {
+    DrawCam *cam = gobj->user_data;
 
-    temp_r3 = M2C_FIELD(arg0, void **, 0x2C);
-    if ((s32) M2C_FIELD(temp_r3, s32 *, 4) == arg1) {
-        M2C_FIELD(temp_r3, s32 *, 0) = (s32) (M2C_FIELD(temp_r3, s32 *, 0) | arg2);
+    if (cam->no == arg1) {
+        cam->flags |= arg2;
     }
 }
 
-void drawCamFlagsAnd(void *arg0, s32 arg1, s32 arg2) {
-    void *temp_r3;
+void drawCamFlagsAnd(HSD_GObj *gobj, s32 arg1, s32 arg2) {
+    DrawCam *cam = gobj->user_data;
 
-    temp_r3 = M2C_FIELD(arg0, void **, 0x2C);
-    if ((s32) M2C_FIELD(temp_r3, s32 *, 4) == arg1) {
-        M2C_FIELD(temp_r3, s32 *, 0) = (s32) (M2C_FIELD(temp_r3, s32 *, 0) & arg2);
+    if (cam->no == arg1) {
+        cam->flags &= arg2;
     }
 }
 
-void drawCamSetPos(void *arg0, s32 arg1, s16 arg2, s16 arg3) {
-    void *temp_r3;
+void drawCamSetPos(HSD_GObj *gobj, s32 arg1, s16 arg2, s16 arg3) {
+    DrawCam *cam = gobj->user_data;
 
-    temp_r3 = M2C_FIELD(arg0, void **, 0x2C);
-    if ((s32) M2C_FIELD(temp_r3, s32 *, 4) == arg1) {
-        M2C_FIELD(temp_r3, s16 *, 8) = arg2;
-        M2C_FIELD(temp_r3, s16 *, 0xA) = arg3;
+    if (cam->no == arg1) {
+        cam->x = arg2;
+        cam->y = arg3;
     }
 }
 
-void drawCamSetViewport(u8 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+void drawCamSetViewport(HSD_GObj *gobj, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     extern void HSD_CObjSetScissor(s32, s16 *);
     s16 v[4];
     s32 pad[2];
-    s32 p = *(s32 *)(arg0 + 0x28);
+    s32 p = (s32) gobj->hsd_obj;
     v[0] = arg1;
     v[1] = arg2;
     v[2] = arg3;
@@ -3079,42 +3075,41 @@ void drawSetScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     GXSetScissor(__cvt_fp2unsigned(x), __cvt_fp2unsigned(y), __cvt_fp2unsigned(w2), __cvt_fp2unsigned(h2));
 }
 
-void drawCamFreeData(s32 arg0) {
+void drawCamFreeData(void *data) {
     void heapFree(void *, s32);
-    heapFree(mainHeap, arg0);
+    heapFree(mainHeap, (s32) data);
 }
 
-void drawCamRender(u8 *arg0) {
+void drawCamRender(HSD_GObj *gobj, u32 unused1) {
     s32 pad[2];
-    if (!(**(u32 **)(arg0 + 0x2c) & 1) && HSD_CObjSetCurrent((char *) (*(s32 *)(arg0 + 0x28))) != 0) {
-        gobjRunGXLinks((char *) arg0, 7);
+    if (!(*((u32 *) gobj->user_data) & 1) && HSD_CObjSetCurrent(gobj->hsd_obj) != 0) {
+        gobjRunGXLinks(gobj, 7);
         HSD_CObjEndCurrent();
         primFlagsOr(1);
-        primRender((char *) arg0);
+        primRender(gobj);
         primFlagsAnd(-2);
     }
 }
 
-s32 drawCamCreate(s32 arg0) {
+HSD_GObj *drawCamCreate(s32 arg0) {
     extern int heapAlloc(); /* used differently here than in its header */
     s32 a[5] = {0, 0, 0, 0x43000000, 0};
     s32 b[5] = {0, 0, 0, 0, 0};
     s32 c[16] = {0, 3, 0x280, 0x1E0, 0x280, 0x1E0, 0, 0, 0, 0, 0x3DCCCCCD, 0x47000000, 0, 0x43F00000, 0, 0x44200000};
-    s32 *p;
-    s32 *h = (s32 *)GObj_Create(0x4000, 0, 0);
+    DrawCam *p;
+    HSD_GObj *h = GObj_Create(0x4000, 0, 0);
     s32 r = objListLoadCObj((char *)c, (s32)a, (s32)b);
-    gobjSetObj((u8 *) ((s32)h), gobjKindCObj, r);
-    p = (s32 *)heapAlloc(mainHeap, 0xC);
-    p[0] = 0;
-    p[1] = arg0;
-    ((s16 *)p)[5] = 0;
-    ((s16 *)p)[4] = 0;
-    GObj_InitUserData((u8 *) h, 0xE0, drawCamFreeData, p);
+    gobjSetObj(h, gobjKindCObj, (void *) r);
+    p = (DrawCam *)heapAlloc(mainHeap, sizeof(DrawCam));
+    p->flags = 0;
+    p->no = arg0;
+    p->y = 0;
+    p->x = 0;
+    GObj_InitUserData(h, 0xE0, drawCamFreeData, p);
     GObj_SetupGXLinkMax(h, drawCamRender, 0x12);
-    h[9] = 0;
-    h[8] = 0x10000000;
+    h->gxlink_prios = 0x1000000000000000;
     HSD_GObj_SetupProc(h, fn_800B1104, 0);
-    return (s32)h;
+    return h;
 }
 
 typedef struct Hdr800AA { u8 pad[0xC]; u8 *head; u8 **tail; } Hdr800AA;
@@ -3126,11 +3121,11 @@ void spriteListReset(void) {
     spriteListCur = 0;
 }
 
-void spriteListFree(s32 arg0) {
+void spriteListFree(void *data) {
     extern s32 spriteListCur;
     extern void heapFree(void *, s32);
     spriteListCur = 0;
-    heapFree(mainHeap, arg0);
+    heapFree(mainHeap, (s32) data);
 }
 
 u8 *spriteListAdd(u32 arg0) {
@@ -3252,7 +3247,7 @@ s32 camSetupScaled(u8 *arg0) {
     return 1;
 }
 
-void spriteListGXProc(void *arg0, u32 arg1) {
+void spriteListGXProc(HSD_GObj *gobj, u32 pass) {
     typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
     typedef struct Sub { s32 x0; s32 key; } Sub;
     typedef struct Obj { char pad[0x28]; s32 v28; Sub *sub; } Obj;
@@ -3269,8 +3264,8 @@ void spriteListGXProc(void *arg0, u32 arg1) {
     Sub *s;
     u8 pad[0x18];
 
-    c = *(Cmd **)((u8 *)arg0 + 0x2c);
-    if (arg1 == (u32)c->key) {
+    c = gobj->user_data;
+    if (pass == (u32)c->key) {
         i = 0;
         var_r29 = b->objs;
         for (; i < 4; i++, var_r29++) {
@@ -3317,20 +3312,17 @@ void spriteListGXProc(void *arg0, u32 arg1) {
     }
 }
 
-void spriteListProc(void *arg0) {
-    extern void HSD_GObjFree(void *);
-    s32 *q = *(s32 **)((u8 *)arg0 + 0x2C);
+void spriteListProc(HSD_GObj *gobj) {
+    s32 *q = gobj->user_data;
     if (q[1] & 1) {
-        HSD_GObjFree(arg0);
+        HSD_GObjFree(gobj);
     }
 }
 
 void spriteListCreate(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
     extern int heapAlloc(); /* used differently here than in its header */
-    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
     extern u32 *spriteListCur;
-    extern void HSD_GObjFree();
-    s32 h;
+    HSD_GObj *h;
     u32 *p;
     if (spriteListCur == NULL && (h = GObj_Create(0xB000, 0x28, 0xFF)) != 0) {
         p = (u32 *)heapAlloc(mainHeap, 0x14);
@@ -3345,9 +3337,9 @@ void spriteListCreate(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
             p[4] = 0;
             p[3] = 0;
             spriteListCur = p;
-            GObj_InitUserData((u8 *) h, 0xE0, spriteListFree, p);
+            GObj_InitUserData(h, 0xE0, spriteListFree, p);
             GObj_SetupGXLink(h, spriteListGXProc, arg0, arg1);
-            HSD_GObj_SetupProc((void *) h, spriteListProc, 0);
+            HSD_GObj_SetupProc(h, spriteListProc, 0);
             return;
         }
         HSD_GObjFree(h);
@@ -3368,7 +3360,7 @@ void primReset(void) {
     *(s32 *)(lbl_80196940 + 0x1C0) = 0;
 }
 
-void primFree(s32 arg0) {
+void primFree(void *data) {
     extern s32 primCur;
     void heapFree(void *, s32);
     primCur = 0;
@@ -3376,7 +3368,7 @@ void primFree(s32 arg0) {
     *(s32 *)(lbl_80196940 + 0x1B8) = 0;
     *(s32 *)(lbl_80196940 + 0x1BC) = 0;
     *(s32 *)(lbl_80196940 + 0x1C0) = 0;
-    heapFree(mainHeap, arg0);
+    heapFree(mainHeap, (s32) data);
 }
 
 void primClear(void) {
@@ -4194,7 +4186,7 @@ static inline void effDrawLine(u8 *node, void *mtx, u8 prev) {
     GXTexCoord2f32_(0.0f, 0.0f);
 }
 
-void primGXProc(u8 *arg0, u32 arg1) {
+void primGXProc(HSD_GObj *gobj, u32 pass) {
     void primDrawTriStrip(void *, void *, u8);
     void primDrawTriFan(void *, void *, u8);
     void primDrawDisc(void *, void *, u8);
@@ -4204,8 +4196,8 @@ void primGXProc(u8 *arg0, u32 arg1) {
     void *p;
     u32 type;
     u8 *base = (u8 *) lbl_80196940;
-    if (arg1 == 2) {
-        list = *(EffList **)(arg0 + 0x2c);
+    if (pass == 2) {
+        list = gobj->user_data;
         setVtxDescList((s32 *)(base + 0x294));
         GXSetCurrentMtx(0);
         if (effUsesSecondList()) {
@@ -4283,10 +4275,9 @@ void primGXProc(u8 *arg0, u32 arg1) {
 
 void primInit(u32 arg0) {
     extern int heapAlloc(); /* used differently here than in its header */
-    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
     extern u32 primCur;
     char *b = lbl_80196940;
-    s32 h;
+    HSD_GObj *h;
     s32 *n;
     if (primCur == 0) {
         h = GObj_Create(0xB000, 0x28, 0xFF);
@@ -4297,20 +4288,20 @@ void primInit(u32 arg0) {
         n[4] = 0;
         n[3] = 0;
         primCur = (u32)n;
-        GObj_InitUserData((void *)h, 0xE2, (void *)primFree, n);
+        GObj_InitUserData(h, 0xE2, primFree, n);
         if (arg0 != 0) {
-            *(s32 *)(b + 0x1B4) = h;
+            *(HSD_GObj **)(b + 0x1B4) = h;
             *(s32 *)(b + 0x1B8) = 0x14;
             *(s32 *)(b + 0x1BC) = 0x3C;
         } else {
-            GObj_SetupGXLink(h, (void *)primGXProc, 0x14, 0xF7);
+            GObj_SetupGXLink(h, primGXProc, 0x14, 0xF7);
         }
-        HSD_GObj_SetupProc((void *) h, (void *)fn_800B1104, 0);
+        HSD_GObj_SetupProc(h, fn_800B1104, 0);
     }
 }
 
-void primRender(char *arg0) {
-    typedef struct { char pad[0x1B4]; u32 a; s32 b; s32 c; u32 d; } BlkEC;
+void primRender(HSD_GObj *gobj) {
+    typedef struct { char pad[0x1B4]; HSD_GObj *a; s32 b; s32 c; u32 d; } BlkEC;
     extern s32 *primCur;
     BlkEC *p = (BlkEC *) &lbl_80196940;
     u32 *pd;
@@ -4319,7 +4310,7 @@ void primRender(char *arg0) {
     u32 t;
     if (p->a != 0) {
         pd = &p->d;
-        m = *(unsigned long long *)(arg0 + 0x20);
+        m = gobj->gxlink_prios;
         for (i = 0; m != 0; i++, m >>= 1) {
             if ((m & 1) != 0) {
                 s32 f = primCur != 0 ? (*primCur & 1) : 0;
@@ -4327,11 +4318,11 @@ void primRender(char *arg0) {
                     if (i == p->c && *pd != 0) {
                         t = HSD_CObjGetCurrent();
                         camSetupScaled((u8 *) *pd);
-                        primGXProc((u8 *) p->a, 2);
+                        primGXProc(p->a, 2);
                         camSetupScaled((u8 *) t);
                     }
                 } else if (i == p->b) {
-                    primGXProc((u8 *) p->a, 2);
+                    primGXProc(p->a, 2);
                     p->d = HSD_CObjGetCurrent();
                 }
             }

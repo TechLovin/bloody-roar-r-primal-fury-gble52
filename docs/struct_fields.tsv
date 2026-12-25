@@ -71,16 +71,22 @@ HSD_FObj	20	p0	f20/p0	HSD_FObj: same offset as in the library as known from Mele
 HSD_FObj	24	p1	f24/p1	HSD_FObj: same offset as in the library as known from Melee; the other view of the file has the names
 HSD_FObj	28	d0	d0/f28	HSD_FObj: same offset as in the library as known from Melee; the other view of the file has the names
 HSD_FObj	2C	d1	d1/f2C	HSD_FObj: same offset as in the library as known from Melee; the other view of the file has the names
+HSD_GObj	0	classifier	id	HSD_GObj: same offset as in the library as known from Melee; gobjFind compares it
+HSD_GObj	2	p_link	b2	HSD_GObj: same offset as in the library as known from Melee; GObj_Create stores its arguments
 HSD_GObj	3	gx_link	b3	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
+HSD_GObj	4	p_priority	b4	HSD_GObj: same offset as in the library as known from Melee; GObj_Create stores its arguments
 HSD_GObj	5	render_priority	b5	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
 HSD_GObj	6	obj_kind	b6	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
 HSD_GObj	7	user_data_kind	b7	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
+HSD_GObj	8	next	next	HSD_GObj: same offset as in the library as known from Melee; linked by GObj_Create
+HSD_GObj	C	prev	prev	HSD_GObj: same offset as in the library as known from Melee; linked by GObj_Create
 HSD_GObj	10	next_gx	x10	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
 HSD_GObj	14	prev_gx	x14	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
 HSD_GObj	18	proc	x18	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
 HSD_GObj	1C	render_cb	x1C	HSD_GObj: same offset as in the library as known from Melee; GObj_SetupGXLink stores its arguments
 HSD_GObj	20	gxlink_prios	x20	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
 HSD_GObj	28	hsd_obj	f28/x28	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
+HSD_GObj	2C	user_data	x2C	HSD_GObj: same offset as in the library as known from Melee; GObj_InitUserData stores its arguments
 HSD_GObj	30	user_data_remove_func	x30	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
 HSD_GObjProc	C	s_link	unkC	HSD_GObjProc: same offset as in the library as known from Melee; HSD_GObjProc_Create stores its arguments
 HSD_GObjProc	10	gobj	x10	HSD_GObjProc: same offset as in the library as known from Melee; HSD_GObjProc_Create stores its arguments
@@ -781,10 +787,10 @@ gameWork	664	fight	f664	work of the running fight or select screen
 gameWork	668	chrA	unk668	first character
 gameWork	66C	chrB	unk66C	second character
 gameWork	68C	debugOn	f68C	enables the debug flags in optionData + 0x54; set by the title screen
-gobjDeferred	4	gobj	x4	the postponed call: same offset as in the library as known from Melee; arguments of gobjMovePLink
-gobjDeferred	8	p_link	x8	the postponed call: same offset as in the library as known from Melee; arguments of gobjMovePLink
-gobjDeferred	9	p_prio	x9	the postponed call: same offset as in the library as known from Melee; arguments of gobjMovePLink
-gobjDeferred	C	ref	xC	the postponed call: same offset as in the library as known from Melee; arguments of gobjMovePLink
+gobjRunState	4	where	x4	the postponed call: first argument of gobjMovePLink (GUESS)
+gobjRunState	8	p_link	x8	the postponed call: same offset as in the library as known from Melee; arguments of gobjMovePLink
+gobjRunState	9	p_prio	x9	the postponed call: same offset as in the library as known from Melee; arguments of gobjMovePLink
+gobjRunState	C	ref	xC	the postponed call: same offset as in the library as known from Melee; arguments of gobjMovePLink
 heapNode	8	size	unk8	the heap map divides it by the size of a character cell
 heapNode	C	used	unkC	0 for a free block in the heap map
 hitMark	0	state	unk0	switch of hitMarkTask
@@ -1277,3 +1283,7 @@ viewerMenu	B0	jobj	fB0	the joint shown at the last frame, 0 for none
 viewerMenu	BE	modelNo	fBE	printed as MODEL
 viewerMenu	C0	bone	fC0	index into the model's joints, -1 for the whole model
 viewerMenu	C2	axis	fC2	0 to 2, the value changed by the buttons
+textCamera	0	flags		drawCamSetFlags, drawCamFlagsOr (GUESS)
+textCamera	4	no		compared with the number asked for by drawCamSetFlags (GUESS)
+textCamera	8	x		drawCamSetPos (GUESS)
+textCamera	A	y		drawCamSetPos (GUESS)

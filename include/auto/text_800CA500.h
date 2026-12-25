@@ -2,6 +2,7 @@
 #define AUTO_TEXT_800CA500_H
 
 #include "common.h"
+#include "sysdolphin/baselib/gobj.h"
 
 typedef struct FxScript {
     s32 regs[16];
@@ -16,7 +17,7 @@ typedef struct FxScript {
     s32 wait;
     u32 *handler;
 } FxScript;
-typedef struct FxLink { u8 pad00[0x2C]; s32 gobj; } FxLink;
+typedef struct FxLink { u8 pad00[0x2C]; HSD_GObj *gobj; } FxLink;
 typedef struct FxModel { s32 flags; FxLink *link; s32 tree; s32 unkC; } FxModel;
 typedef struct FxList { s32 unk0; struct FxList *next; struct FxList *prev; } FxList;
 typedef struct FxOwner {

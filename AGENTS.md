@@ -178,6 +178,8 @@ Header conventions and what the cleanup taught:
 - A declaration left inside a function has a reason: the comment `used differently here than in its header`, or the function is defined earlier in the same file, where a local declaration keeps MWCC from inlining it. Remove one only if the object stays the same.
 - In C, MWCC accepts a function redeclared inside a block with another type, but not a variable.
 - `gameWork` (`GSt`), `sysWork` (`SysWork`), `padAll` and `padStates` (`PadInput`), `saveData` and `editWork` are structs in the headers of the files that define them. Add a field there, not a new local view. `sysWork.padStatus + N` instead of `(u8 *)&sysWork + N` marks the few functions that match only with an array as the base.
+- A game object is `HSD_GObj` (`gobj.h`): callbacks are `(HSD_GObj *gobj, u32 pass)` for drawing, `(HSD_GObj *gobj)` for procs and `(void *data)` for freeing user data, also when they ignore the arguments. Giving them their real parameters explained several `pad` locals: an unused parameter takes 4 bytes of frame.
+- `gobjgxlink.c` was built without automatic inlining (`cflags_noinline`); 17 other sysdolphin files need it on, the rest do not tell.
 - Pass `GXColor` by value and drop the copy local. Write `GX_TRUE`/`GX_FALSE` where the parameter is a `GXBool`: `x ? 1 : 0` compiles differently.
 - Calls without the arguments (`HSD_GObjFree();` after `gobjFind(...)`) were lost arguments: pass the result.
 - Including a header is nearly free: of 517 unused declarations, types and `static inline`s, removing one (in `text_800E7A18.c`) changed the object. An `OK` with `ninja -k 0` can hide a file that no longer compiles: look for `FAILED`.

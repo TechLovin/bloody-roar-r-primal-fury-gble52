@@ -64,7 +64,7 @@ typedef struct FxMobj { u8 pad0[8]; FxTobj *tobj; FxMaterial *mat; u8 *pe; FxAob
 typedef struct FxDobj { u32 unk0; struct FxDobj *next; FxMobj *mobj; } FxDobj;
 typedef struct FxJobj { u8 pad00[0x44]; f32 mtx[3][4]; u8 pad74[8]; FxAobj *aobj; } FxJobj;
 typedef struct FxPart { u32 unk0; u8 mtx04[0x40]; u8 pad44[0x30]; u8 mtx74[0x30]; u8 padA4[4]; FxJobj *jobj; u8 padAC[4]; FxDobj *dobj; } FxPart;
-typedef struct FxTree { u32 flags; u8 pad04[0x28]; u8 *gobj; u8 pad30[4]; s32 partCount; FxPart *parts; } FxTree;
+typedef struct FxTree { u32 flags; u8 pad04[0x28]; HSD_GObj *gobj; u8 pad30[4]; s32 partCount; FxPart *parts; } FxTree;
 /* material shared by several objects; remembers the materials it replaced (0xA4 bytes) */
 typedef struct FxSharedMat {
     FxMaterial mat;
@@ -312,8 +312,8 @@ void fxCopyMaterials(FxOwner *obj) {
     }
     for (i = 0; i < obj->modelCount; i++) {
         if (obj->models[i] != 0) {
-            if (((FxTree *)obj->models[i]->link)->gobj[3] != 0xFF) {
-                gobjRemoveGXLink();
+            if (((FxTree *)obj->models[i]->link)->gobj->gx_link != 0xFF) {
+                gobjRemoveGXLink(((FxTree *)obj->models[i]->link)->gobj);
             }
             ((FxTree *)obj->models[i]->link)->flags &= 0xFFFDFFFF;
             ((FxTree *)obj->models[i]->link)->flags |= 1;
@@ -711,7 +711,6 @@ u32 *fxGetTwoOperands(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
 u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
     extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
     extern u32 HSD_Rand();
-    extern void GObj_SetupGXLink(s32, void *, s32, s32);
     s32 *x;
     s32 *y;
     u32 *r;
@@ -898,7 +897,7 @@ u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
             end = model + 1;
         }
         for (; model < end; model++) {
-            GObj_SetupGXLink(a->models[model]->link->gobj, (void *)modelGXProc, link, prio);
+            GObj_SetupGXLink(a->models[model]->link->gobj, modelGXProc, link, prio);
         }
         p = r + 1;
         break;
@@ -1000,7 +999,6 @@ static inline void fx_set_reg(FxScript *script, u32 reg, void *src, u32 count) {
 }
 
 u32 *fxOpCreate(FxOwner *a, FxScript *b, u32 *p) {
-    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
     s32 *x;
     s32 *y;
     FxOwner *obj;
@@ -1014,7 +1012,7 @@ u32 *fxOpCreate(FxOwner *a, FxScript *b, u32 *p) {
             obj->target = a->target;
             obj->targetNo = a->targetNo;
             for (i = 0; i < obj->modelCount; i++) {
-                GObj_SetupGXLink(obj->models[i]->link->gobj, (void *)modelGXProc, 0x14, 0xF0);
+                GObj_SetupGXLink(obj->models[i]->link->gobj, modelGXProc, 0x14, 0xF0);
             }
         }
         b->cmp = b->value = (s32)obj;
@@ -4754,7 +4752,6 @@ u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
     extern s32 camGetCObj(); /* used differently here than in its header */
     extern D8Trail *fxTrailCreate(void *, u8 *, s32, s32, s32);
     extern D8Bolt *fxBoltCreate(s32, s32 *, s32, u8 *, u32);
-    extern void HSD_GObjFree(void *);
     s32 *a;
     s32 *b;
     D8Camera *cam;
@@ -4879,7 +4876,7 @@ u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
     }
     case 6:
         arg2 = fxGetOperand((s32 *)arg1, &a, arg2);
-        HSD_GObjFree(*(void **)a);
+        HSD_GObjFree((HSD_GObj *) (*(void **)a));
         break;
     case 7:
     case 8:

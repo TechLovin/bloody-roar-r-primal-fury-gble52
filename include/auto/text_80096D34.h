@@ -2,17 +2,18 @@
 #define AUTO_TEXT_80096D34_H
 
 #include "common.h"
+#include "sysdolphin/baselib/gobj.h"
 
-void testCamSelect(void);
-void testCamApply(void *arg0);
-void testCamInput(void *arg0, s32 arg1);
+void testCamSelect(HSD_GObj *unused0);
+void testCamApply(HSD_GObj *gobj);
+void testCamInput(HSD_GObj *gobj, s32 arg1);
 u16 testCamAddCount(s16 arg0);
-s32 testLightCreate(s32 arg0, u32 arg1);
+HSD_GObj *testLightCreate(u8 arg0, u32 arg1);
 s32 lightCountList(void *arg0);
-s32 testLightLoad(s32 arg0, s32 arg1, u32 arg2);
+s32 testLightLoad(u8 arg0, s32 arg1, u32 arg2);
 void testCubeCallback(s32 arg0);
 void testGridCallback(s32 arg0, s32 arg1);
-void testModelLoad(s32 arg0, s32 arg1, u32 arg2);
+void testModelLoad(u8 arg0, s32 arg1, u32 arg2);
 s32 testPrimTask(s32 *arg0, u32 arg1);
 s32 testTextTask(s32 *arg0, u32 arg1);
 s32 testFadeTask(s32 *p, u32 arg1);
@@ -22,15 +23,15 @@ s32 testMovieTask(s32 *arg0, u32 arg1);
 s32 testMenu(u32 *arg0);
 s32 testRun(s32 arg0);
 void testInitData(void);
-void testZListProc(void);
+void testZListProc(HSD_GObj *unused0);
 void testDrawCross(f32 *p, u32 c0, u32 c1, f32 d);
-void testDrawInterest(u32 arg0, u32 arg1);
-void testJointFreeData(s32 arg0);
-void testModelFreeData(u32 *arg0);
-void *testCamCallback(u8 arg0, u32 arg1, s32 arg2);
-void *testMtxCallback(u8 arg0, void *arg1);
-void *testJointCallback(u8 arg0, u8 *arg1);
-s32 testModelCallback(u8 arg0, u32 arg1);
+void testDrawInterest(HSD_GObj *gobj, u32 pass);
+void testJointFreeData(void *data);
+void testModelFreeData(void *data);
+void *testCamCallback(u8 arg0, HSD_GObj *arg1, s32 arg2);
+void *testMtxCallback(u8 arg0, HSD_GObj *arg1);
+void *testJointCallback(u8 arg0, HSD_GObj *arg1);
+s32 testModelCallback(u8 arg0, HSD_GObj *arg1);
 s32 testNormal(void);
 void testNormalInit(void);
 s32 testGame(void);

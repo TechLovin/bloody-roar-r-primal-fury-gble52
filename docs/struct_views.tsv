@@ -15,10 +15,6 @@ HSD_ClassInfo	Cls8015B08C	src/sysdolphin/baselib/class.c	0
 HSD_ClassInfo	F8015	include/sysdolphin/baselib/class.h	0
 HSD_FObj	HSD_FObj	include/sysdolphin/baselib/fobj.h	0
 HSD_FObj	Node145A40	include/sysdolphin/baselib/fobj.h	0
-HSD_GObj	E14Obj	src/auto/text_80010120.c	0
-HSD_GObj	N8016	include/sysdolphin/baselib/gobjgxlink.h	0
-HSD_GObj	Q170	src/sysdolphin/baselib/gobjplink.c	0
-HSD_GObjProc	Obj161F10	src/sysdolphin/baselib/gobjproc.c	0
 HSD_Generator	A2FC_O	src/sysdolphin/baselib/generator.c	0
 HSD_Generator	Par801657	src/sysdolphin/baselib/particle.c	0
 HSD_Generator	RcObj	include/sysdolphin/baselib/psappsrt.h	0
@@ -197,8 +193,6 @@ gameWork	G24D94	src/auto/text_80022F58.c	0
 gameWork	GMode	src/auto/text_8003DD68.c	0
 gameWork	GSt	include/auto/text_80022F58.h	0
 gameWork	Game8003B800	src/auto/text_8003B800.c	0
-gobjDeferred	Fl388	src/sysdolphin/baselib/gobj.c	0
-gobjDeferred	Fl388	src/sysdolphin/baselib/gobjplink.c	0
 heapNode	Fn7BB0Node	src/auto/text_8000709C.c	0
 hitMark	S9D098	src/auto/text_80096D34.c	0
 hitSet	F7NodeA	include/auto/text_80016DE4.h	0

@@ -51,9 +51,9 @@ void parInit(s32 arg0, s32 arg1, s32 arg2) {
     parTaskWork[1] = 0;
 }
 
-void parDraw(char *arg0) {
+void parDraw(HSD_GObj *gobj) {
     extern s32 parActive;
-    if (parActive != 0 && (*(unsigned long long *)(arg0 + 0x20) & 0x40000000ULL) != 0) {
+    if (parActive != 0 && (gobj->gxlink_prios & 0x40000000ULL) != 0) {
         psDispParticles(0xFFFF, 0);
         psDispParticles(0xFFFF, 1);
         psDispParticles(0xFFFF, 2);
@@ -311,7 +311,7 @@ void fxInit(void) {
 void fxExit(void) {
     M2C_UNK parExit();
     extern void *fxCam;
-    HSD_GObjFree((N163 *) M2C_FIELD(fxCam, s32 *, 4));
+    HSD_GObjFree((HSD_GObj *) (M2C_FIELD(fxCam, s32 *, 4)));
     parExit();
     fxPoolFree();
 }
@@ -319,34 +319,33 @@ void fxExit(void) {
 void fxCamCreate(void) {
     extern char fxCamDesc[];
     extern s32 *fxCam;
-    s32 *a;
+    HSD_GObj *a;
     s32 *b;
     s32 n;
-    a = (s32 *) GObj_Create(0xA06E, 0xA, 0);
+    a = GObj_Create(0xA06E, 0xA, 0);
     n = (s32) HSD_CObjLoadDesc((void **) fxCamDesc);
-    gobjSetObj((u8 *) a, gobjKindCObj, n);
-    GObj_SetupGXLinkMax((N8016 *) a, (s32) fxCamGXProc, 0xE);
-    a[9] = 0;
-    a[8] = 0x1000;
+    gobjSetObj(a, gobjKindCObj, (void *) n);
+    GObj_SetupGXLinkMax(a, fxCamGXProc, 0xE);
+    a->gxlink_prios = 0x100000000000;
     b = (s32 *) heapAlloc((Blk **) mainHeap, 8);
     memset(b, 0, 8);
     b[1] = (s32)a;
-    GObj_InitUserData((u8 *) a, 0x14, fxCamFree, b);
+    GObj_InitUserData(a, 0x14, fxCamFree, b);
     fxCam = b;
 }
 
-void fxCamGXProc(void *arg0) {
+void fxCamGXProc(HSD_GObj *gobj, u32 unused1) {
     s32 temp_r31;
     s32 pad[2];
 
-    temp_r31 = M2C_FIELD(arg0, s32 *, 0x28);
+    temp_r31 = (s32) gobj->hsd_obj;
     HSD_StateInvalidate(-1);
     if (HSD_CObjSetCurrent((char *) temp_r31) != 0) {
-        gobjRunGXLinks(arg0, 7);
+        gobjRunGXLinks(gobj, 7);
         HSD_CObjEndCurrent();
     }
 }
 
-void fxCamFree(s32 arg0) {
-    heapFree((Blk **) mainHeap, (Blk *) arg0);
+void fxCamFree(void *data) {
+    heapFree((Blk **) mainHeap, (Blk *) data);
 }

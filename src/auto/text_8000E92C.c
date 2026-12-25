@@ -23,7 +23,7 @@ u32 discErrorCheck(s32 arg0) {
 }
 
 void discErrorDraw(void) {
-    drawSpritesAndText((char *) gobjFind(0xB000), 2);
+    drawSpritesAndText(gobjFind(0xB000), 2);
 }
 
 void discErrorBegin(void) {

@@ -2,6 +2,7 @@
 #define AUTO_TEXT_800B083C_H
 
 #include "common.h"
+#include "sysdolphin/baselib/gobj.h"
 
 typedef struct N12B8 { u8 pad0[4]; struct N12B8 *next; struct N12B8 *f8; u8 padC[4]; struct N12B8 *child; } N12B8;
 typedef struct BufState { u32 flags; u32 *data; s32 count; u16 hi; u16 lo; s32 pos; s32 rem; } BufState;
@@ -62,14 +63,14 @@ f32 vecGetYawDeg(void *arg0);
 void vecDirToAngleDeg(f32 *arg0, f32 *arg1);
 void vecAngleToDirDeg(f32 *out, f32 *in);
 s32 jobjGetMtx(s32 arg0);
-void fn_800B1104(void);
-void gobjAnimAll(u8 *p);
+void fn_800B1104(HSD_GObj *unused0);
+void gobjAnimAll(HSD_GObj *gobj);
 void jobjCountReset(void);
 s32 jobjCountGet(s32 arg0);
 void *jobjFindNth(Node800B *arg0, u32 arg1, s32 arg2);
 void jobjCountTree(N12B8 *arg0, s32 arg1);
 s32 gobjFreeList(u8 arg0);
-s32 gobjFreeByClass(s32 arg0);
+s32 gobjFreeByClass(u16 arg0);
 void strcatFlagNames(s32 arg0, s32 *arg1, u32 arg2);
 void testMenuInit(s32 *p, void *arg1, s16 arg2, s16 arg3);
 s32 padAdjustWrapV(s32 *arg0, s32 arg1, s32 arg2);
@@ -104,8 +105,8 @@ s32 keyRecFinish(BufState *s);
 s32 keyRecGetPercent(void *arg0, s32 arg1);
 u32 keyRecRead(Seq800B *s);
 u32 inputMapMirror(BufState *s, char *arg1, s32 arg2);
-void testCamGXProc(char *arg0);
-void testLightGXProc(char *arg0, u32 arg1);
+void testCamGXProc(HSD_GObj *gobj, u32 unused1);
+void testLightGXProc(HSD_GObj *gobj, u32 pass);
 void objListClear(void);
 s32 objListLoadCObj(char *arg0, s32 arg1, s32 arg2);
 s32 objListLoadLObj(void *unused0);

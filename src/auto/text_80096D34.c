@@ -223,7 +223,7 @@ typedef struct CardMenu {
 typedef struct CalendarTime98 { s32 sec, min, hour, mday, mon, year, wday, yday, msec, usec; } CalendarTime98; /* OSCalendarTime */
 /* Byte view for the code below that still uses raw offsets. */
 typedef struct F9AA78 { u8 pad0[8]; s16 x; s16 y; u8 padC[4]; s32 cursor; u8 pad14[0x4C]; s32 flags; s32 player; s32 joint; s32 kind; u8 pad70[4]; f32 vec[4]; void *mtx; } F9AA78;
-void testCamSelect(void) {
+void testCamSelect(HSD_GObj *unused0) {
     if ((padAll.held & 0x10) && (padAll.pressed & 0x800)) {
         testCamSel += 1;
         if (testCamSel > testCamAddCount(0)) {
@@ -232,7 +232,7 @@ void testCamSelect(void) {
     }
 }
 
-void testCamApply(void *arg0) {
+void testCamApply(HSD_GObj *gobj) {
     M2C_UNK HSD_WObjSetPositionX(s32, f32);
     M2C_UNK HSD_WObjSetPositionY(s32, f32);
     M2C_UNK HSD_WObjSetPositionZ(s32, f32);
@@ -251,8 +251,8 @@ void testCamApply(void *arg0) {
     f32 sp28;
     f32 pad[7];
 
-    temp_r31 = M2C_FIELD(arg0, void **, 0x2C);
-    temp_r30 = M2C_FIELD(arg0, s32 *, 0x28);
+    temp_r31 = gobj->user_data;
+    temp_r30 = (s32) gobj->hsd_obj;
     temp_r29 = HSD_CObjGetInterestWObj(M2C_FIELD(temp_r31, s32 *, 0x20));
     v[1] = lbl_80200FA8;
     v[0] = lbl_80200FA8;
@@ -297,7 +297,7 @@ static inline f32 Pad_ApplyDeadZone(f32 v) {
     return (v - 0.1f * ((v > 0.0f) ? 1 : -1)) / 0.9f;
 }
 
-void testCamInput(void *arg0, s32 arg1) {
+void testCamInput(HSD_GObj *gobj, s32 arg1) {
     extern void HSD_WObjGetPositionX();
     extern void HSD_WObjGetPositionY();
     extern void HSD_WObjGetPositionZ();
@@ -305,8 +305,8 @@ void testCamInput(void *arg0, s32 arg1) {
     extern void HSD_WObjSetPositionY(s32);
     extern void HSD_WObjSetPositionZ(s32);
     typedef struct { f32 x, y; } Stick;
-    Fn96F38A *a = *(Fn96F38A **)((u8 *)arg0 + 0x2C);
-    s32 b = *(s32 *)((u8 *)arg0 + 0x28);
+    Fn96F38A *a = gobj->user_data;
+    s32 b = (s32) gobj->hsd_obj;
     Stick stick;
     Stick trigger;
     f32 v[3];
@@ -364,27 +364,27 @@ void testCamInput(void *arg0, s32 arg1) {
     }
 }
 
-void testCamProcLeft(void *arg0) {
-    testCamInput(arg0, 0);
-    testCamApply(arg0);
+void testCamProcLeft(HSD_GObj *gobj) {
+    testCamInput(gobj, 0);
+    testCamApply(gobj);
 }
 
-void testCamProcRight(void *arg0) {
-    testCamInput(arg0, 1);
-    testCamApply(arg0);
+void testCamProcRight(HSD_GObj *gobj) {
+    testCamInput(gobj, 1);
+    testCamApply(gobj);
 }
 
-void testCamProcOther(void *arg0) {
-    testCamInput(arg0, 2);
-    testCamApply(arg0);
+void testCamProcOther(HSD_GObj *gobj) {
+    testCamInput(gobj, 2);
+    testCamApply(gobj);
 }
 
-void testCamProcBounce(void *arg0) {
+void testCamProcBounce(HSD_GObj *gobj) {
     extern s16 testViewX;
     extern s16 testViewY;
     extern s16 testViewXBack;
     extern s16 testViewYBack;
-    s32 h = *(s32 *)((u8 *)arg0 + 0x28);
+    s32 h = (s32) gobj->hsd_obj;
     s16 viewport[4] = { 0, 320, 0, 240 };
     u16 scissor[4] = { 0, 320, 0, 240 };
     s16 x, y;
@@ -427,8 +427,8 @@ void testCamProcBounce(void *arg0) {
     scissor[3] += y >> 4;
     HSD_CObjSetViewport((void *) h, viewport);
     HSD_CObjSetScissor((void *) h, (Q2_80144F40 *) scissor);
-    testCamInput(arg0, 0);
-    testCamApply(arg0);
+    testCamInput(gobj, 0);
+    testCamApply(gobj);
 }
 
 #pragma push
@@ -465,8 +465,8 @@ static inline void Pad_MoveScreenOffset(s32 port) {
     }
 }
 
-void testCamProcWindow(void *arg0) {
-    s32 h = *(s32 *)((u8 *)arg0 + 0x28);
+void testCamProcWindow(HSD_GObj *gobj) {
+    s32 h = (s32) gobj->hsd_obj;
     s16 viewport[4] = { 0, 320, 0, 240 };
     u16 scissor[4] = { 0, 320, 0, 240 };
 
@@ -481,15 +481,15 @@ void testCamProcWindow(void *arg0) {
     scissor[3] += (s32)testCamWindowY;
     HSD_CObjSetViewport((void *) h, viewport);
     HSD_CObjSetScissor((void *) h, (Q2_80144F40 *) scissor);
-    testCamInput(arg0, 0);
-    testCamApply(arg0);
+    testCamInput(gobj, 0);
+    testCamApply(gobj);
 }
 #pragma pop
 
-void testCamProcPause(void *arg0) {
-    testCamInput(arg0, 0);
+void testCamProcPause(HSD_GObj *gobj) {
+    testCamInput(gobj, 0);
     if (pauseState[0] != 0) {
-        testCamApply(arg0);
+        testCamApply(gobj);
     }
 }
 
@@ -506,12 +506,12 @@ void *testCamCreate(u64 arg0, u32 arg2) {
     Fn97778A a = lbl_80179DA8.a;
     Fn97778A b = lbl_80179DA8.b;
     Fn97778C c = lbl_80179DA8.c;
-    s32 h;
+    HSD_GObj *h;
     u8 *e;
     s32 r30;
     h = GObj_Create(0, 0, 0x80);
     r30 = objListLoadCObj((char *)&c, (s32)&a, (s32)&b);
-    gobjSetObj((u8 *) h, gobjKindCObj, r30);
+    gobjSetObj(h, gobjKindCObj, (void *) r30);
     if (lbl_801FF6A4 != 0) {
         e = testCamCallback(5, h, lbl_801FF6A4);
     } else {
@@ -523,24 +523,24 @@ void *testCamCreate(u64 arg0, u32 arg2) {
         testCamCount++;
         *(s16 *)(e + 4) = testCamCount;
     }
-    GObj_SetupGXLinkMax((N8016 *) h, (s32) testCamGXProc, 10);
-    *(u64 *)(h + 0x20) = arg0;
+    GObj_SetupGXLinkMax(h, testCamGXProc, 10);
+    h->gxlink_prios = arg0;
     if (arg2 & 0x40000000) {
         *(u16 *)(e + 6) |= 2;
     }
     switch ((u8)arg2) {
     case 1:
-        HSD_GObj_SetupProc((void *) h, testCamProcRight, 0);
+        HSD_GObj_SetupProc(h, testCamProcRight, 0);
         break;
     case 2:
-        HSD_GObj_SetupProc((void *) h, testCamProcOther, 0);
+        HSD_GObj_SetupProc(h, testCamProcOther, 0);
         break;
     case 0x10: {
         s16 scissor[4] = { 0, 320, 0, 240 };
         s16 viewport[4] = { 0, 320, 0, 240 };
         HSD_CObjSetScissor((void *) r30, (Q2_80144F40 *) scissor);
         HSD_CObjSetViewport((void *) r30, viewport);
-        HSD_GObj_SetupProc((void *) h, testCamProcLeft, 0);
+        HSD_GObj_SetupProc(h, testCamProcLeft, 0);
         break;
     }
     case 0x11: {
@@ -548,7 +548,7 @@ void *testCamCreate(u64 arg0, u32 arg2) {
         s16 scissor[4] = { 320, 640, 0, 240 };
         HSD_CObjSetScissor((void *) r30, (Q2_80144F40 *) scissor);
         HSD_CObjSetViewport((void *) r30, viewport);
-        HSD_GObj_SetupProc((void *) h, testCamProcRight, 0);
+        HSD_GObj_SetupProc(h, testCamProcRight, 0);
         break;
     }
     case 0x12: {
@@ -556,7 +556,7 @@ void *testCamCreate(u64 arg0, u32 arg2) {
         s16 scissor[4] = { 0, 320, 240, 480 };
         HSD_CObjSetScissor((void *) r30, (Q2_80144F40 *) scissor);
         HSD_CObjSetViewport((void *) r30, viewport);
-        HSD_GObj_SetupProc((void *) h, testCamProcOther, 0);
+        HSD_GObj_SetupProc(h, testCamProcOther, 0);
         break;
     }
     case 0x13: {
@@ -564,36 +564,35 @@ void *testCamCreate(u64 arg0, u32 arg2) {
         s16 scissor[4] = { 320, 640, 240, 480 };
         HSD_CObjSetScissor((void *) r30, (Q2_80144F40 *) scissor);
         HSD_CObjSetViewport((void *) r30, viewport);
-        HSD_GObj_SetupProc((void *) h, testCamProcLeft, 0);
+        HSD_GObj_SetupProc(h, testCamProcLeft, 0);
         break;
     }
     case 0x80:
         lbl_801FF6A4 = r30;
     case 0x81:
-        HSD_GObj_SetupProc((void *) h, testCamProcPause, 0);
+        HSD_GObj_SetupProc(h, testCamProcPause, 0);
         break;
     case 0xF0:
-        HSD_GObj_SetupProc((void *) h, testCamProcBounce, 0);
+        HSD_GObj_SetupProc(h, testCamProcBounce, 0);
         break;
     case 0xF1:
-        HSD_GObj_SetupProc((void *) h, testCamProcWindow, 0);
+        HSD_GObj_SetupProc(h, testCamProcWindow, 0);
         break;
     case 0:
         lbl_801FF6A4 = r30;
     default:
-        HSD_GObj_SetupProc((void *) h, testCamProcLeft, 0);
+        HSD_GObj_SetupProc(h, testCamProcLeft, 0);
         break;
     }
-    testCamApply((void *)h);
+    testCamApply(h);
     return (void *)h;
 }
 
-void testLightFreeData(s32 arg0) {
-    heapFree((Blk **) mainHeap, (Blk *) arg0);
+void testLightFreeData(void *data) {
+    heapFree((Blk **) mainHeap, (Blk *) data);
 }
 
-s32 testLightCreate(s32 arg0, u32 arg1) {
-    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
+HSD_GObj *testLightCreate(u8 arg0, u32 arg1) {
     extern f32 lbl_80201068;
     extern u8 lbl_80179DA8[];
     extern void HSD_LObjSetColor(HSD_LObj *, GXColor);
@@ -601,7 +600,7 @@ s32 testLightCreate(s32 arg0, u32 arg1) {
     f32 sp60 = lbl_80201068;
     W97BB4b sp44 = *(W97BB4b *)(lbl_80179DA8 + 0x74);
     W97BB4b sp28 = *(W97BB4b *)(lbl_80179DA8 + 0x90);
-    s32 h;
+    HSD_GObj *h;
     HSD_LObj *lobj;
     P97E40 *pk;
 
@@ -609,13 +608,13 @@ s32 testLightCreate(s32 arg0, u32 arg1) {
     lightDescSet(&sp28, (s32)&sp44, 0, 0);
     lightDescSet(&sp44, 0, (s32)&sp64, (s32)&sp60);
     lobj = (HSD_LObj *) objListLoadLObj(&sp28);
-    gobjSetObj((u8 *) h, gobjKindLObj, (s32)lobj);
+    gobjSetObj(h, gobjKindLObj, lobj);
     pk = (P97E40 *)heapAlloc((Blk **) mainHeap, 8);
     pk->b = arg1 >> 16;
     pk->a = 0;
     pk->d = 0;
     pk->e = 0;
-    GObj_InitUserData((void *)h, 5, testLightFreeData, pk);
+    GObj_InitUserData(h, 5, testLightFreeData, pk);
     GObj_SetupGXLink(h, testLightGXProc, arg0, arg1 & 0xFF);
     HSD_LObjAddAnimAll(lobj, 0);
     HSD_LObjReqAnimAll(lobj, lbl_80200FA8);
@@ -639,7 +638,7 @@ s32 testLightCreate(s32 arg0, u32 arg1) {
         break;
     }
     }
-    HSD_GObj_SetupProc((void *)h, fn_800B1104, 0);
+    HSD_GObj_SetupProc(h, fn_800B1104, 0);
     return h;
 }
 
@@ -659,10 +658,9 @@ static inline u32 **getLightAnims(E97E40 *desc) {
     return anims;
 }
 
-s32 testLightLoad(s32 arg0, s32 arg1, u32 arg2) {
-    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
-    s32 w;
+s32 testLightLoad(u8 arg0, s32 arg1, u32 arg2) {
     E97E40 **p;
+    HSD_GObj *w;
     s32 obj;
     s32 i;
     u32 **anims;
@@ -676,24 +674,24 @@ s32 testLightLoad(s32 arg0, s32 arg1, u32 arg2) {
     if (h == NULL) {
         return 0;
     }
-    w = 0;
+    w = NULL; /* needs w as the counter: another variable gets another register */
     p = list = h->unk28->list;
     while (*p != NULL) {
         p++;
-        w++;
+        w = (HSD_GObj *) ((s32) w + 1);
     }
-    n = w;
+    n = (s32) w;
     for (i = 0; i < n; i++) {
         E97E40 *desc;
         w = GObj_Create(0x6000, 10, 0x80);
         obj = objListLoadLObj(list[i]->unk0);
-        gobjSetObj((u8 *) w, gobjKindLObj, obj);
+        gobjSetObj(w, gobjKindLObj, (void *) obj);
         pk = (P97E40 *)heapAlloc((Blk **) mainHeap, 8);
         pk->b = arg2 >> 16;
         pk->a = 0;
         pk->d = 0;
         pk->e = 0;
-        GObj_InitUserData((void *)w, 5, testLightFreeData, pk);
+        GObj_InitUserData(w, 5, testLightFreeData, pk);
         GObj_SetupGXLink(w, testLightGXProc, arg0, 0x80);
         desc = list[i];
         no = 1;
@@ -708,11 +706,11 @@ s32 testLightLoad(s32 arg0, s32 arg1, u32 arg2) {
                 HSD_LObjAddAnimAll((void *)obj, (s32)getLightAnims(desc)[no - 1]);
             }
             HSD_LObjReqAnimAll((void *)obj, lbl_80200FA8);
-            HSD_GObj_SetupProc((void *)w, gobjAnimAll, 0);
+            HSD_GObj_SetupProc(w, gobjAnimAll, 0);
         } else {
             HSD_LObjAddAnimAll((void *)obj, 0);
             HSD_LObjReqAnimAll((void *)obj, lbl_80200FA8);
-            HSD_GObj_SetupProc((void *)w, fn_800B1104, 0);
+            HSD_GObj_SetupProc(w, fn_800B1104, 0);
         }
     }
     return n;
@@ -853,8 +851,7 @@ static inline void mobj_addFlags(u32 mobj, u32 flags) {
     HSD_MObjCompileTev(mobj);
 }
 
-void testModelLoad(s32 arg0, s32 arg1, u32 arg2) {
-    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
+void testModelLoad(u8 arg0, s32 arg1, u32 arg2) {
     s32 sp20[2];
     s32 sp1C;
     u8 *list;
@@ -862,7 +859,7 @@ void testModelLoad(s32 arg0, s32 arg1, u32 arg2) {
     s32 *dobj;
     u32 mobj;
     s32 i;
-    s32 n29;
+    HSD_GObj *n29;
     s32 n28;
     u32 ***obj;
     u32 **arr;
@@ -875,7 +872,7 @@ void testModelLoad(s32 arg0, s32 arg1, u32 arg2) {
     for (i = 0; i < ptrListCount((u32 **)obj); i++) {
         n28 = objListLoadJObj(*arr[i]);
         n29 = GObj_Create(0x8000, 0x1E, 0x80);
-        gobjSetObj((u8 *) n29, gobjKindJObj, n28);
+        gobjSetObj(n29, gobjKindJObj, (void *) n28);
         if (arg2 == 0) {
             list = (u8 *)testModelCallback(5, n29);
             for (j = 0; j < list_getCount(list); j++) {
@@ -3116,8 +3113,7 @@ void testInitData(void) {
     objListClear();
 }
 
-void testZListProc(void) {
-    u32 pad[2];
+void testZListProc(HSD_GObj *unused0) {
     if (padAll.held & 0x800) {
         if (padAll.pressed & 1) {
             zlistSetMode(1, 1);
@@ -3152,36 +3148,36 @@ void testDrawCross(f32 *p, u32 c0, u32 c1, f32 d) {
     GXPosition3f32_(p[0], p[1], p[2] - d); GXColor1u32_(c1);
 }
 
-void testDrawInterest(u32 arg0, u32 arg1) {
+void testDrawInterest(HSD_GObj *gobj, u32 pass) {
     u32 sp10[4];
     u32 temp_r3;
     void *p;
 
     temp_r3 = HSD_CObjGetCurrent();
-    if ((arg1 == 0U) && (temp_r3 != 0U) && ((p = (void *) HSD_CObjGetInterestWObj()) != 0)) {
+    if ((pass == 0U) && (temp_r3 != 0U) && ((p = (void *) HSD_CObjGetInterestWObj()) != 0)) {
         HSD_WObjGetPosition(p, (V3_6744 *) sp10);
         testDrawCross((f32 *) sp10, -0x80, 0xFF000080, lbl_80201080);
     }
 }
 
-void testCamFreeData(s32 arg0) {
+void testCamFreeData(void *data) {
     extern char testCamAllocData[];
-    HSD_ObjFree(testCamAllocData, arg0);
+    HSD_ObjFree(testCamAllocData, (s32) data);
 }
 
-void testMtxFreeData(s32 arg0) {
+void testMtxFreeData(void *data) {
     extern char testMtxAllocData[];
-    HSD_ObjFree(testMtxAllocData, arg0);
+    HSD_ObjFree(testMtxAllocData, (s32) data);
 }
 
-void testJointFreeData(s32 arg0) {
+void testJointFreeData(void *data) {
     extern char testJointAllocData[];
-    HSD_ObjFree(testJointAllocData, arg0);
+    HSD_ObjFree(testJointAllocData, (s32) data);
 }
 
-void testModelFreeData(u32 *arg0) {
+void testModelFreeData(void *data) {
     extern u32 testModelAllocData[];
-    u32 *p = &arg0[0];
+    u32 *p = data;
     u32 v = *(u32 *)((u8 *)p + 0x18);
     if (v != 0U) {
         OSFreeToHeap(__OSCurrHeap, (void *) v);
@@ -3189,7 +3185,7 @@ void testModelFreeData(u32 *arg0) {
     HSD_ObjFree(testModelAllocData, (s32) p);
 }
 
-void *testCamCallback(u8 arg0, u32 arg1, s32 arg2) {
+void *testCamCallback(u8 arg0, HSD_GObj *arg1, s32 arg2) {
     extern f32 lbl_80200FAC;
     u8 *q = lbl_801ADDE8;
     u16 *var_r31;
@@ -3224,7 +3220,7 @@ void *testCamCallback(u8 arg0, u32 arg1, s32 arg2) {
             *(f32 *)(var_r31 + 8) = lbl_80200FAC;
             *(s32 *)(var_r31 + 16) = arg2;
             if (arg1 != 0) {
-                GObj_InitUserData((void *)arg1, 0, testCamFreeData, var_r31);
+                GObj_InitUserData(arg1, 0, testCamFreeData, var_r31);
             }
         }
         break;
@@ -3232,7 +3228,7 @@ void *testCamCallback(u8 arg0, u32 arg1, s32 arg2) {
     return var_r31;
 }
 
-void *testMtxCallback(u8 arg0, void *arg1) {
+void *testMtxCallback(u8 arg0, HSD_GObj *arg1) {
     u8 *q = lbl_801ADDE8;
     f32 *var_r31;
     f32 z;
@@ -3276,7 +3272,7 @@ void *testMtxCallback(u8 arg0, void *arg1) {
     return var_r31;
 }
 
-void *testJointCallback(u8 arg0, u8 *arg1) {
+void *testJointCallback(u8 arg0, HSD_GObj *arg1) {
     u8 *q = lbl_801ADDE8;
     u8 *var_r31;
     u16 *var_r30;
@@ -3294,7 +3290,7 @@ void *testJointCallback(u8 arg0, u8 *arg1) {
             var_r30[3] = 0;
             var_r30[2] = 0;
             if (arg1 != 0) {
-                var_r31 = *(u8 **)(arg1 + 0x28);
+                var_r31 = arg1->hsd_obj;
             }
             if (var_r31 != 0) {
                 jobjCountReset();
@@ -3314,7 +3310,7 @@ void *testJointCallback(u8 arg0, u8 *arg1) {
             var_r30[3] = 0;
             var_r30[2] = 0;
             if (arg1 != 0) {
-                var_r31 = *(u8 **)(arg1 + 0x28);
+                var_r31 = arg1->hsd_obj;
             }
             if (var_r31 != 0) {
                 jobjCountReset();
@@ -3333,8 +3329,8 @@ void *testJointCallback(u8 arg0, u8 *arg1) {
     return var_r30;
 }
 
-s32 testModelCallback(u8 arg0, u32 arg1) {
-    extern void testModelInitData(u32, s32);
+s32 testModelCallback(u8 arg0, HSD_GObj *arg1) {
+    extern void testModelInitData(HSD_GObj *, s32);
     u8 *q = lbl_801ADDE8;
     s32 var_r31;
     switch (arg0) {
@@ -3353,7 +3349,7 @@ s32 testModelCallback(u8 arg0, u32 arg1) {
         if (var_r31 != 0) {
             testModelInitData(arg1, var_r31);
             if (arg1 != 0U) {
-                GObj_InitUserData((void *)arg1, 3, testModelFreeData, (void *)var_r31);
+                GObj_InitUserData(arg1, 3, testModelFreeData, (void *) var_r31);
             }
         }
         break;
@@ -3445,16 +3441,15 @@ static inline s32 loadTexFile(char *name, s32 id) {
 }
 
 void testNormalInit(void) {
-    extern void GObj_SetupGXLink(void *, void *, s32, s32);
     char *b = lbl_80189460;
-    void *h;
+    HSD_GObj *h;
     s32 flags;
 
     testCubeCallback(0);
     testGridCallback(0, 0xFF0080);
-    h = (void *) GObj_Create(0x9000, 0x14, 0);
+    h = GObj_Create(0x9000, 0x14, 0);
     HSD_GObj_SetupProc(h, testZListProc, 0);
-    h = (void *) GObj_Create(0x9000, 0x14, 0x80);
+    h = GObj_Create(0x9000, 0x14, 0x80);
     HSD_GObj_SetupProc(h, testCamSelect, 0);
     testCamSel = 1;
     testCamCount = 0;
@@ -3470,7 +3465,7 @@ void testNormalInit(void) {
     testCamCreate(0x100001, 0xF0);
     flags = (testCamAddCount(0) << 8) & 0xFFFF00;
     testCamCreate(0x100001, flags | 0x80000000 | 0xF1);
-    h = (void *) GObj_Create(0x8000, 0x1E, 0x80);
+    h = GObj_Create(0x8000, 0x1E, 0x80);
     GObj_SetupGXLink(h, testDrawInterest, 0x14, 0xFF);
     HSD_GObj_SetupProc(h, fn_800B1104, 0);
     testLightCreate(0, 0x80);
@@ -3578,19 +3573,18 @@ s32 testGame(void) {
 }
 
 void testGameInit(void) {
-    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
     extern void testBoneMenuTask(void);
     extern void testBoneTask(void);
     s32 buf[6];
-    s32 h;
+    HSD_GObj *h;
     s32 *p;
     h = GObj_Create(0x9000, 0x14, 0);
-    HSD_GObj_SetupProc((void *) h, testZListProc, 0);
+    HSD_GObj_SetupProc(h, testZListProc, 0);
     h = GObj_Create(0x9000, 0x14, 0x80);
-    HSD_GObj_SetupProc((void *) h, testCamSelect, 0);
+    HSD_GObj_SetupProc(h, testCamSelect, 0);
     h = GObj_Create(0x8000, 0x1E, 0x80);
     GObj_SetupGXLink(h, testDrawInterest, 0x14, 0xFF);
-    HSD_GObj_SetupProc((void *) h, fn_800B1104, 0);
+    HSD_GObj_SetupProc(h, fn_800B1104, 0);
     p = taskCreate(0xF, testBoneTask, 0x28);
     *p = 0;
     p = taskCreate(0xF, testFadeTask, 0x38);
@@ -4735,17 +4729,16 @@ s32 testFaceEdit(void) {
 }
 
 void testFaceEditInit(void) {
-    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
     extern void testBoneMenuTask(void);
-    s32 h;
+    HSD_GObj *h;
     s32 *p;
     h = GObj_Create(0x9000, 0x14, 0);
-    HSD_GObj_SetupProc((void *) h, testZListProc, 0);
+    HSD_GObj_SetupProc(h, testZListProc, 0);
     h = GObj_Create(0x9000, 0x14, 0x80);
-    HSD_GObj_SetupProc((void *) h, testCamSelect, 0);
+    HSD_GObj_SetupProc(h, testCamSelect, 0);
     h = GObj_Create(0x8000, 0x1E, 0x80);
     GObj_SetupGXLink(h, testDrawInterest, 0x14, 0xFF);
-    HSD_GObj_SetupProc((void *) h, fn_800B1104, 0);
+    HSD_GObj_SetupProc(h, fn_800B1104, 0);
     p = taskCreate(0xF, faceEditTask, 0xA8);
     p[1] = 0;
     p[0] = 0;
@@ -4934,17 +4927,16 @@ s32 testSeqEdit(void) {
 }
 
 void testSeqEditInit(void) {
-    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
     extern void testBoneMenuTask(void);
-    s32 h;
+    HSD_GObj *h;
     s32 *p;
     h = GObj_Create(0x9000, 0x14, 0);
-    HSD_GObj_SetupProc((void *) h, testZListProc, 0);
+    HSD_GObj_SetupProc(h, testZListProc, 0);
     h = GObj_Create(0x9000, 0x14, 0x80);
-    HSD_GObj_SetupProc((void *) h, testCamSelect, 0);
+    HSD_GObj_SetupProc(h, testCamSelect, 0);
     h = GObj_Create(0x8000, 0x1E, 0x80);
     GObj_SetupGXLink(h, testDrawInterest, 0x14, 0xFF);
-    HSD_GObj_SetupProc((void *) h, fn_800B1104, 0);
+    HSD_GObj_SetupProc(h, fn_800B1104, 0);
     p = taskCreate(0xF, testBoneMenuTask, 0xA8);
     *p = 0;
     p = taskCreate(0xF, seqEditTask, 0x38);

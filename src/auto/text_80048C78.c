@@ -147,8 +147,8 @@ s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type) {
     if (model->gobj == 0) {
         model->gobj = GObj_Create(0x8000, 0x1E, 0x80);
         link = gobjKindJObj;
-        gobjSetObj((u8 *) model->gobj, link, (s32)model->root);
-        GObj_SetupGXLink((N164 *) model->gobj, (s32) modelGXProc, 0x14, 0x80);
+        gobjSetObj(model->gobj, link, model->root);
+        GObj_SetupGXLink(model->gobj, modelGXProc, 0x14, 0x80);
         modelSetGObjData((void *)model->gobj, model);
     }
     work->state = 0;

@@ -2,8 +2,9 @@
 #define SYSDOLPHIN_BASELIB_GOBJUSERDATA_H
 
 #include "common.h"
+#include "sysdolphin/baselib/gobj.h"
 
-void GObj_InitUserData(u8 *arg0, u8 arg1, void *arg2, void *arg3);
-void GObj_RemoveUserData(u8 *arg0);
+void GObj_InitUserData(HSD_GObj *gobj, u8 kind, void (*remove_func)(void *data), void *user_data);
+void GObj_RemoveUserData(HSD_GObj *gobj);
 
 #endif
