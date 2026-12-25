@@ -13,20 +13,8 @@ extern s32 fxModelPool;
 extern s32 fxScriptPool;
 extern s32 fxSparkPool;
 
-typedef struct S9E4C {
-    s32 count;
-    s32 type;
-    s32 tlutFormat;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    s32 items[1];
-} S9E4C;
-typedef struct S9E4C *A9E4C;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-void heapFree();
 s32 poolCreate(s32 arg0, s32 arg1);
-extern void heapFree(void *, s32);
 void fxPoolInit(void) {
     s32 poolCreate(M2C_UNK, M2C_UNK);
     fxTaskPool = taskPoolCreate(0x3C, 0x70);
@@ -49,24 +37,23 @@ void fxPoolInit(void) {
 }
 
 void fxPoolFree(void) {
-    M2C_UNK heapFree(void *, s32);
-    heapFree(mainHeap, fxTaskPool);
-    heapFree(mainHeap, fxTrailTaskPool);
-    heapFree(mainHeap, fxTrailMultiTaskPool);
-    heapFree(mainHeap, fxTrailClawTaskPool);
-    heapFree(mainHeap, fxTrailGlowTaskPool);
-    heapFree(mainHeap, fxTrailBoltTaskPool);
-    heapFree(mainHeap, fxSparkTaskPool);
-    heapFree(mainHeap, fxBoltTaskPool);
-    heapFree(mainHeap, fxBoltEntryPool);
-    heapFree(mainHeap, fxBoltPool);
-    heapFree(mainHeap, fxSparkPool);
-    heapFree(mainHeap, fxScriptPool);
-    heapFree(mainHeap, fxModelPool);
-    heapFree(mainHeap, fxOpModelPool);
-    heapFree(mainHeap, fxAnimPool);
-    heapFree(mainHeap, parFollowPool);
-    heapFree(mainHeap, fxHitPool);
+    heapFree((Blk **) mainHeap, (Blk *) fxTaskPool);
+    heapFree((Blk **) mainHeap, (Blk *) fxTrailTaskPool);
+    heapFree((Blk **) mainHeap, (Blk *) fxTrailMultiTaskPool);
+    heapFree((Blk **) mainHeap, (Blk *) fxTrailClawTaskPool);
+    heapFree((Blk **) mainHeap, (Blk *) fxTrailGlowTaskPool);
+    heapFree((Blk **) mainHeap, (Blk *) fxTrailBoltTaskPool);
+    heapFree((Blk **) mainHeap, (Blk *) fxSparkTaskPool);
+    heapFree((Blk **) mainHeap, (Blk *) fxBoltTaskPool);
+    heapFree((Blk **) mainHeap, (Blk *) fxBoltEntryPool);
+    heapFree((Blk **) mainHeap, (Blk *) fxBoltPool);
+    heapFree((Blk **) mainHeap, (Blk *) fxSparkPool);
+    heapFree((Blk **) mainHeap, (Blk *) fxScriptPool);
+    heapFree((Blk **) mainHeap, (Blk *) fxModelPool);
+    heapFree((Blk **) mainHeap, (Blk *) fxOpModelPool);
+    heapFree((Blk **) mainHeap, (Blk *) fxAnimPool);
+    heapFree((Blk **) mainHeap, (Blk *) parFollowPool);
+    heapFree((Blk **) mainHeap, (Blk *) fxHitPool);
 }
 
 void fn_800C9E48(void *unused0) {

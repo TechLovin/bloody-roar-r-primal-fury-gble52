@@ -59,15 +59,6 @@ typedef struct FBNode {
 typedef struct Obj14167C { void *vt; u16 cnt; u16 pad; u16 pad8; u16 prio; } Obj14167C;
 typedef struct S13F7BC { u32 flags; f32 end_frame; void *fobjdesc; void *obj_id; } S13F7BC;
 typedef struct D13F7BC { u32 flags; u8 pad4[0x10]; void *fobj; void *hsd_obj; } D13F7BC;
-void HSD_AObjRemove(void *);
-typedef struct Obj8013F8EC {
-    char pad[0x14];
-    void *unk14;
-    void *unk18;
-} Obj8013F8EC;
-void HSD_AObjRemove(void *);
-void HSD_AObjRemove(void *);
-void HSD_AObjRemove();
 void HSD_AObjInitAllocData(void) {
     HSD_ObjAllocInit(aobjAllocData, 0x1C, 4);
 }
@@ -169,7 +160,6 @@ static inline void HSD_AObjSetFlags(D13F7BC *aobj, u32 flags) {
 }
 
 static inline void HSD_AObjSetFObj(D13F7BC *aobj, void *fobj) {
-    extern void HSD_FObjRemoveAll(void *);
     if (aobj != NULL) {
         if (aobj->fobj != NULL) {
             HSD_FObjRemoveAll(aobj->fobj);
@@ -179,7 +169,6 @@ static inline void HSD_AObjSetFObj(D13F7BC *aobj, void *fobj) {
 }
 
 s32 HSD_AObjLoadDesc(s32 a0) {
-    extern void *HSD_FObjLoadDesc(void *);
     S13F7BC *arg0 = (S13F7BC *)a0;
     D13F7BC *d;
     void *r;
@@ -219,7 +208,6 @@ s32 HSD_AObjLoadDesc(s32 a0) {
 }
 
 void HSD_AObjRemove(Obj8013F8EC *arg0) {
-    void HSD_FObjRemoveAll(void *);
     if (arg0 != NULL) {
         if (arg0 != NULL) {
             if (arg0->unk14 != NULL) {

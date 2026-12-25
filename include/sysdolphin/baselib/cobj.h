@@ -3,6 +3,9 @@
 
 #include "common.h"
 
+typedef struct { s32 w[4]; } Q4_80144F78;
+typedef struct { s32 w[2]; } Q2_80144F40;
+
 void CObjUpdateFunc(void *obj, u32 cmd, f32 *val);
 s32 setupNormalCamera(char *p);
 s32 setupTopHalfCamera(char *p);
@@ -39,7 +42,10 @@ f32 HSD_CObjGetNear(void *arg0);
 void HSD_CObjSetNear(void *arg0, f32 farg0);
 f32 HSD_CObjGetFar(void *arg0);
 void HSD_CObjSetFar(void *arg0, f32 farg0);
+void HSD_CObjGetScissor(void *arg0, Q2_80144F40 *arg1);
+void HSD_CObjSetScissor(void *arg0, Q2_80144F40 *arg1);
 void HSD_CObjSetScissorx4(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+void HSD_CObjGetViewportf(void *arg0, Q4_80144F78 *arg1);
 void HSD_CObjSetViewport(void *arg0, void *arg1);
 void HSD_CObjSetViewportfx4(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3);
 s32 HSD_CObjGetProjectionType(void *arg0);

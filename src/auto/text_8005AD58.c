@@ -70,10 +70,7 @@ extern char lbl_801FE534;
 extern char lbl_801FE53C;
 extern char lbl_801FE544;
 extern char lbl_801FE54C;
-void optionsInit();
 void F_SetMode(s32 arg0);
-s32 heapCountFree(void *arg0);
-s32 heapCountUsed(s32 arg0);
 typedef struct SysWork {
     u8 pad0[0x3C];
     u32 padCount;
@@ -85,7 +82,7 @@ typedef struct SysWork {
 
 static inline void setCountry(s32 country) {
     *(s32 *)(sysWork + 0x1364) = country;
-    optionsInit(optionData);
+    optionsInit((Fn8005AB14Obj *) optionData);
     optionsApply((u8 *) optionData);
 }
 
@@ -209,7 +206,7 @@ s32 dbgStartMenuItem(u8 *arg0, u16 arg1) {
     case 0x1FF:
         dbgPrintf(&lbl_801FE530);
         dbgPrintMemory();
-        dbgPrintf("MEMORY : %d %d\n", heapCountUsed((s32)mainHeap), heapCountFree(mainHeap));
+        dbgPrintf("MEMORY : %d %d\n", heapCountUsed((Heap *) ((s32)mainHeap)), heapCountFree((Heap *) mainHeap));
         dbgPrintf("TASK   : %d\n", taskGetCount());
         dbgPrintf("FCACHE : %d\n", fcacheGetCount());
         for (i = 0; i < 4; i++) {

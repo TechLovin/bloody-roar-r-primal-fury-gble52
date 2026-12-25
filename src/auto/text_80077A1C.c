@@ -22,14 +22,13 @@
 #include "auto/text_8000984C.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "string.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-extern int heapAlloc();
-int heapAlloc();
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
@@ -123,8 +122,6 @@ static inline void vecSet(Vec77A1C *v, f32 x, f32 y, f32 z) {
 }
 
 u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
-    extern f32 (*modelGetMappedJointMtx(void *, void *, s32))[4];
-    extern void modelUpdate(void *);
     s32 *p54;
     s32 *p50;
 
@@ -165,24 +162,24 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
         c = scrGetTwoOperands(a, b, &p54, &p50, c);
         model = (Model77A1C *)*p54;
         v = &pos;
-        b->unk54 = b->unk4C = modelGetMappedJointMtx(model, model->unk3C, *p50);
+        b->unk54 = b->unk4C = (void *) modelGetMappedJointMtx(model, model->unk3C, *p50);
         mtx = b->unk4C;
         v->x = mtx[0][3];
         v->y = mtx[1][3];
         v->z = mtx[2][3];
-        mtx = modelGetMappedJointMtx(model, model->unk3C, 6);
+        mtx = (f32 (*)[4]) modelGetMappedJointMtx(model, model->unk3C, 6);
         v->x = mtx[0][3];
         v->y = mtx[1][3];
         v->z = mtx[2][3];
-        mtx = modelGetMappedJointMtx(model, model->unk3C, 3);
+        mtx = (f32 (*)[4]) modelGetMappedJointMtx(model, model->unk3C, 3);
         v->x = mtx[0][3];
         v->y = mtx[1][3];
         v->z = mtx[2][3];
-        mtx = modelGetMappedJointMtx(model, model->unk3C, 0);
+        mtx = (f32 (*)[4]) modelGetMappedJointMtx(model, model->unk3C, 0);
         v->x = mtx[0][3];
         v->y = mtx[1][3];
         v->z = mtx[2][3];
-        mtx = modelGetMappedJointMtx(model, model->unk3C, 0x11);
+        mtx = (f32 (*)[4]) modelGetMappedJointMtx(model, model->unk3C, 0x11);
         v->x = mtx[0][3];
         v->y = mtx[1][3];
         v->z = mtx[2][3];
@@ -216,7 +213,7 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
         w->z = mtx[2][3];
         vecAdd(&dir, &base);
         modelSetPos((u8 *) model, &dir.x);
-        modelUpdate(model);
+        modelUpdate((EOwner *) model);
         break;
     }
     case 6: {
@@ -263,8 +260,6 @@ typedef struct ModelSet77E88 {
 u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     extern u32 *fxStart(void *, s32, s32, s32, s32, u32 *);
     extern void chrTrailClaw(void *, s32, s32, s32, s32, s32);
-    extern s32 fxSetModel(void *, s32, u32);
-    extern void GObj_SetupGXLink(s32, void *, u8, u8);
     extern s32 scrVar0;
     extern s32 scrVar1;
     extern s32 scrVar2;
@@ -457,7 +452,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         c = scrGetOperand(a, b, &p58, c);
         set = (ModelSet77E88 *)*p58;
         for (i = 0; i < set->count; i++) {
-            GObj_SetupGXLink(*(s32 *)(*(u8 **)(set->parts34[i] + 4) + 0x2C), (void *)modelGXProc, c[0], c[1]);
+            GObj_SetupGXLink((N164 *) (*(s32 *)(*(u8 **)(set->parts34[i] + 4) + 0x2C)), (s32) modelGXProc, c[0], c[1]);
         }
         c += 2;
         break;
@@ -599,7 +594,6 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
 }
 
 u32 *scrOpParticle(void *arg0, u8 *arg1, u32 *arg2) {
-    void *heapAlloc(void *, s32);
     s32 *sp18;
     void **sp14;
     s32 r;
@@ -645,7 +639,7 @@ u32 *scrOpParticle(void *arg0, u8 *arg1, u32 *arg2) {
         break;
     case 4:
         if (arg2[1] != 0) {
-            o = heapAlloc(mainHeap, 0x8C);
+            o = (void *) heapAlloc((Blk **) mainHeap, 0x8C);
             memcpy(o, (const void *) HSD_CObjGetCurrent(), 0x8C);
             memset(o, 0, 8);
             *(s32 *)((u8 *)o + 0x84) = 0;

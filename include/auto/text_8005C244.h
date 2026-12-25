@@ -3,6 +3,42 @@
 
 #include "common.h"
 
+typedef struct SelB { u32 pad0; u32 flags; u32 pad8[2]; s32 cmdStart; s32 cmd; s32 wait; u8 pad1c[0x40]; u32 color; } SelB;
+typedef struct S69984Ent { u8 pad0[8]; u32 flags; u8 pad1[0x18]; s32 posTime; u8 pad2[0x30]; s32 destY; u8 pad3[0x10]; s32 h; } S69984Ent;
+typedef struct S69984Obj { S69984Ent *a[2][13]; S69984Ent *b[14]; S69984Ent *c[14]; } S69984Obj;
+typedef struct Item60 {
+    char pad0[4];
+    u32 flags;
+    u32 animFlags;
+    char pad0C[0x24 - 0xC];
+    s32 posTime;
+    char pad28[0x4C - 0x28];
+    s32 x;
+    s32 destX;
+    s32 y;
+    s32 destY;
+    s32 color;
+    char pad60[4];
+    s32 w;
+    char pad68[4];
+    s32 h;
+    char pad70[0xDC - 0x70];
+    s32 text;
+    char padE0[4];
+    s32 layer;
+} Item60;
+typedef struct SelMenu2P {
+    SelB *items[2][13];
+    u8 pad68[0xF8 - 0x68];
+    Item60 *cursor[2];
+    s32 f100; s32 f104; u32 flags; s32 page;
+    s32 sel[2];
+    u8 pad118[8];
+    s32 wait[2];
+    u8 pad128[8];
+    s32 lock[2];
+} SelMenu2P;
+
 extern s32 titleMenuCount;
 extern s32 titleSelection;
 
@@ -44,9 +80,11 @@ s32 optionsSwitchStats(void *arg0, s32 arg1);
 s32 optionsSwitchCard(void *arg0, s32 arg1);
 void *padConfigCreate(s32 arg0);
 s32 padConfigInit(u8 *arg0, s32 arg1);
+s32 padConfigUpdate(SelMenu2P *menu, void *arg1);
 s32 fn_80069380(s32 unused0, s32 unused1);
 s32 padConfigEnd(s32 unused0, s32 unused1);
 s32 padConfigShow(u8 *arg0, s32 unused1);
+s32 padConfigHide(S69984Obj *o);
 s32 moviePlayerOpen(); /* no parameter list: callers pass different arguments */
 s32 moviePlayerIsUnlocked(u32 id);
 s32 moviePlayerUpdate(u8 *arg0, void *arg1);

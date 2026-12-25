@@ -11,76 +11,11 @@
 #include "auto/text_8000984C.h"
 #include "string.h"
 
-void primAddSprite(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-typedef struct Obj8008AF5C {
-    s32 state;
-    s32 flags;
-    u32 animFlags; /* running interpolations, one bit each */
-    struct { u8 pad0[0x10]; struct { u8 pad0[0x5C]; s32 unk5C; } *unk10; } *script;
-    u8 pad10[4];
-    s32 *cmd; /* script position */
-    s32 wait;
-    s32 animDelay;
-    s32 loopCount;
-    s32 posTime;
-    s32 colorTime;
-    s32 rotXTime;
-    s32 rotYTime;
-    s32 rotZTime;
-    s32 scaleTime;
-    s32 sizeTime;
-    s32 uvTime;
-    s32 *handle;
-    s32 drawFlags;
-    s32 x;
-    s32 destX;
-    s32 y;
-    s32 destY;
-    s32 color;
-    s32 destColor;
-    s32 w;
-    s32 destW;
-    s32 h;
-    s32 destH;
-    s32 depth;
-    s32 destDepth;
-    f32 rotX;
-    f32 destRotX;
-    f32 rotY;
-    f32 destRotY;
-    f32 rotZ;
-    f32 destRotZ;
-    f32 uv[8];
-    f32 destUv[8];
-    s32 number;
-    s32 digits;
-    s32 text;
-    u16 texId;
-    u8 padE2[2];
-    s32 layer;
-    u8 tex;
-    u8 image;
-    u8 palette;
-    u8 texFlags;
-    s32 z;
-    f32 scale;
-    f32 destScale;
-    u16 primFlags;
-    u8 padFA[2];
-    f32 pos3d[3];
-    f32 destPos3d[3];
-    f32 size3d[2];
-    f32 destSize3d[2];
-    s32 primTex;
-    s32 primImage;
-    f32 values[4];
-    f32 destValues[4];
-} Obj8008AF5C;
 typedef struct Slot800897FC {
     u8 pad0[0x34];
     s32 msg;
@@ -463,7 +398,6 @@ s32 *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return NULL;
 }
 
-void obj2dUpdate();
 
 /* Debug report, compiled out in the release build: only the arguments are evaluated. */
 #define STATE_REPORT (void)
@@ -504,7 +438,7 @@ s32 obj2dTask(s32 *arg0, u32 arg1) {
             return 0;
         }
         if (pauseState[0] == 0 || (obj->flags & 0x100)) {
-            obj2dUpdate(arg0);
+            obj2dUpdate((Obj8008AF5C *) arg0);
         }
         if (obj->flags & 0x10) {
             if (!(*(u32 *)((u8 *)dbgOptions + 4) & 4)) {
@@ -1052,7 +986,6 @@ void obj2dUpdate(Obj8008AF5C *arg0) {
 void obj2dDraw(void *p) {
     Obj8008AF5C *arg0 = p;
     extern void spriteCurSetRot(f32, s32);
-    extern void primAddSprite(u16, void *, void *, s32, s32, s32, void *, u16, f32);
     switch (arg0->flags & 0x7F) {
     case 1:
         textPutPos(arg0->x >> 16, arg0->y >> 16);

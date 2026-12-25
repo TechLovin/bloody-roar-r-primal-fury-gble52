@@ -14,6 +14,7 @@
 #include "auto/text_80006680.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/random.h"
+#include "sysdolphin/baselib/class.h"
 extern char lbl_801FD8C0;
 extern s32 packCount;
 
@@ -69,21 +70,12 @@ typedef struct { s32 flags; E4 *archive; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 offset; u32 packedSize; u32 size; } E5AC;
 extern E88 *packTable;
 extern E88 *packFound;
-extern int heapAlloc();
 extern u8 sysWork[];
-void heapFree();
-int heapAlloc();
-void *heapAllocEnd(char *heap, s32 size);
-void heapReport(void *arg0);
-s32 heapCountFree(void *arg0);
-s32 heapCountUsed(s32 arg0);
 s32 poolCreate(s32 arg0, s32 arg1);
-extern void hsdDumpClassStat(int, int, int);
 extern char lbl_8017B8B8[];
 extern char lbl_801FD8B8;
 
 void packInit(s32 n) {
-    extern void *heapAlloc(void *, s32);
     s32 i;
     if (n == 0) {
         packMax = 0;
@@ -93,7 +85,7 @@ void packInit(s32 n) {
     }
     packMax = n;
     packCount = 0;
-    packTable = heapAlloc(mainHeap, packMax * sizeof(E88));
+    packTable = (E88 *) (heapAlloc((Blk **) mainHeap, packMax * sizeof(E88)));
     for (i = 0; i < packMax; i++) {
         packTable[i].flags = 0;
         packTable[i].archive = NULL;
@@ -204,19 +196,19 @@ s32 packOpen(void *arg0, s32 flags) {
     if ((s32)F_GetLength((int)arg0) == 0) {
         return 0;
     }
-    blk = (s32 *)heapAlloc(mainHeap, 0x20);
+    blk = (s32 *)heapAlloc((Blk **) mainHeap, 0x20);
     F_LoadSize((s32)buf, (s32)blk, 0, 0x20);
     size = (blk[1] * 0x20 + 0x2F) & ~0x1F;
-    heapFree(mainHeap, (s32)blk);
+    heapFree((Blk **) mainHeap, (Blk *) ((s32)blk));
     switch (flags & 0xF) {
     case 0:
         mem = (s32 *)osHeapAlloc(size);
         break;
     case 1:
-        mem = (s32 *)heapAlloc(mainHeap, size);
+        mem = (s32 *)heapAlloc((Blk **) mainHeap, size);
         break;
     case 4:
-        mem = (s32 *)heapAllocEnd(mainHeap, size);
+        mem = (s32 *)heapAllocEnd((Heap *) mainHeap, size);
         break;
     default:
         *(s32 *)1 = 0;
@@ -241,16 +233,16 @@ s32 packFree(s32 arg0) {
             osHeapRelease(packTable[arg0].archive);
             break;
         case 1:
-            heapFree(mainHeap, packTable[arg0].archive);
+            heapFree((Blk **) mainHeap, (Blk *) packTable[arg0].archive);
             break;
         case 2:
             osHeapRelease(packTable[arg0].archive);
             break;
         case 3:
-            heapFree(mainHeap, packTable[arg0].archive);
+            heapFree((Blk **) mainHeap, (Blk *) packTable[arg0].archive);
             break;
         case 4:
-            heapFree(mainHeap, packTable[arg0].archive);
+            heapFree((Blk **) mainHeap, (Blk *) packTable[arg0].archive);
             break;
         }
     }
@@ -356,8 +348,6 @@ u32 packGetLength(s32 unused0) {
 
 u32 packLoadFile(const char *name, void *dst) {
     extern s32 osHeapAlloc();
-    extern s32 heapAllocEnd();
-    extern void heapFree();
     E5AC *e = (E5AC *)packFindFile(name);
     s32 heap;
     s32 buf;
@@ -370,7 +360,7 @@ u32 packLoadFile(const char *name, void *dst) {
         buf = osHeapAlloc((e->packedSize + 0x3F) & ~0x1F);
         if (buf == 0) {
             heap = 1;
-            buf = heapAllocEnd(mainHeap, (e->packedSize + 0x3F) & ~0x1F);
+            buf = (s32) (heapAllocEnd((Heap *) mainHeap, (e->packedSize + 0x3F) & ~0x1F));
             if (buf == 0) {
                 *(s32 *)1 = 0;
             }
@@ -381,7 +371,7 @@ u32 packLoadFile(const char *name, void *dst) {
         if (heap == 0) {
             osHeapRelease((void *) buf);
         } else {
-            heapFree(mainHeap, buf);
+            heapFree((Blk **) mainHeap, (Blk *) buf);
         }
         return ((n + 0x1F) >> 5) << 5;
     }

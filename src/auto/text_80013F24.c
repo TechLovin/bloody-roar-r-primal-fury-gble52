@@ -4,29 +4,15 @@
 #include "auto/text_80013F24.h"
 #include "dolphin/mtx.h"
 #include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
 extern char lbl_801FD92C;
 extern f32 lbl_802002A0;
 
-typedef struct ArSub { s32 w0; s32 w4; f32 f8; void *pC; f32 f10[4]; void *fn20; s32 n24; void *p28; s32 pad2C; } ArSub;
-typedef struct ArEnt { u32 flags; u8 pad4[8]; void *pC; ArSub s[3]; } ArEnt;
-typedef struct ArNode { u32 flags; s16 idx; u8 pad6[0x1A]; } ArNode;
-typedef struct ArHdr { s16 pad0; s16 count; ArNode *nodes; } ArHdr;
-typedef struct ArObj {
-    u32 flags; ArEnt *ents; u8 *tbl; f32 time, timeStep, blendEnd, f18; ArHdr *hdr; s32 actNo;
-    s16 *map24; s16 *map28; s32 count;
-    f32 *mtx30; s32 *banks; s32 n38; u8 *model;
-} ArObj;
 
 #define AN_ZERO(p) do { (p)->w0 = 0; (p)->w4 = 0; (p)->f8 = z; (p)->pC = 0; (p)->fn20 = 0; (p)->n24 = 0; } while (0)
 
 #define AN_COPY(d, s) do { (d)->w0 = (s)->w0; (d)->f10[0] = (s)->f10[0]; (d)->f10[1] = (s)->f10[1]; (d)->f10[2] = (s)->f10[2]; (d)->f10[3] = (s)->f10[3]; } while (0)
 
-typedef struct Fn14010Elem {
-    s32 flags; void *joints; s32 unk8; f32 time; f32 timeStep; char pad14[8];
-    s32 data; s32 actNo; s32 map; s32 mirrorMap; s32 jointCount;
-    void *mtx; s32 *banks; s32 bankCount; void *model;
-} Fn14010Elem;
-typedef struct Fn14010Src { char pad0[0x24]; s16 *unk24; char pad28[0xC]; s32 unk34; s32 unk38; char pad3C[0x60]; s32 unk9C[1]; } Fn14010Src;
 
 static inline s32 secToIndex(f32 time) {
     s32 count;
@@ -109,37 +95,16 @@ static inline void V3Normalize_80015538(V3_8001295C *v) {
     }
 }
 
-typedef struct Node24 { s32 a; struct Node24 *b; struct Node24 *c; s32 d; s32 e; s32 f; } Node24;
 typedef struct { s32 hdr; u8 *ents; u8 *srcs; u8 pad[0x20]; s32 n; } EntList;
 extern f32 lbl_802002C4;
 extern f32 lbl_8017C1B4[];
 extern u32 lbl_8017C3EC[];
 extern char lbl_801FD9D4;
 extern char lbl_801FD9DC;
-typedef struct { char pad0[4]; s16 a; s16 count; char pad8[8]; f32 *vals; } AnimTbl;
-typedef struct { char pad0[4]; AnimTbl *tbl; } AnimInner;
-typedef struct { char pad0[0x1c]; AnimInner *inner; } AnimObj;
 typedef struct { u32 flags; char pad[0xc]; f32 v[4]; char pad2[8]; f32 *out; } BlendObj;
-typedef struct Obj80013F24 { u32 flags; f32 f[16]; } Obj80013F24;
-extern int heapAlloc();
-typedef struct Obj14 {
-    u32 flags;
-    u8 pad4[8];
-    f32 time;
-    u8 pad10[8];
-    f32 unk18;
-    u8 pad1C[0x18];
-    s32 *banks;
-    s32 bankCount;
-    u8 pad3C[4];
-} Obj14;
 extern f32 lbl_802002A4;
 s32 motBankCheck(Obj14 *, s32, s32);
 s32 motBankStart(Obj14 *, s32, s32, f32);
-void heapFree();
-int heapAlloc();
-extern void heapFree(void *, s32);
-extern void jointInit();
 f32 lbl_8017C1A8[3] = { 1.0f, 0.0f, 0.0f };
 f32 lbl_8017C1B4[16] = {
     0.0f, 0.0f, 0.0f, 0.0f,
@@ -163,7 +128,6 @@ void jointInit(Obj80013F24 *o) {
 }
 
 Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2) {
-    extern void *heapAlloc(void *, u32);
     extern void motClear(void *, s32);
     extern void motInitJointGroups(void *, s32);
     s32 size;
@@ -181,7 +145,7 @@ Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2) {
     off1 = arg1 * sizeof(Fn14010Elem);
     off2 = arg2 * sizeof(s32) + 0xF;
     off2 = (off1 + off2) & ~0xF;
-    r = heapAlloc(mainHeap, size + off2);
+    r = (Fn14010Elem *) (heapAlloc((Blk **) mainHeap, size + off2));
     p = r;
     q1 = (char *)r + off2;
     q2 = (s32 *)((char *)r + off1);
@@ -211,7 +175,7 @@ Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2) {
 
 void motFree(s32 arg0) {
     if (arg0 != 0) {
-        heapFree(mainHeap, arg0);
+        heapFree((Blk **) mainHeap, (Blk *) arg0);
     }
 }
 
@@ -452,7 +416,6 @@ s32 motBankCheck(Obj14 *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 motBankStart(Obj14 *arg0, s32 arg1, s32 arg2, f32 farg0) {
-    extern void motBeginBlend(void *, s32);
     typedef struct {
         u32 flags;
         u8 pad4[0x10];
@@ -485,7 +448,7 @@ s32 motBankStart(Obj14 *arg0, s32 arg1, s32 arg2, f32 farg0) {
         o->blendEnd = farg0;
     }
     if (!(o->flags & 0x80)) {
-        motBeginBlend(o, 0);
+        motBeginBlend((ArObj *) o, 0);
     }
     o->flags &= ~2;
     return motBindTracks(o);
@@ -775,7 +738,6 @@ static inline void scaleAboutV(f32 *v, f32 *y, f32 *z, f32 *center, f32 scale) {
 }
 
 s32 motUpdate(ArObj *o) {
-    extern void motBeginBlend(void *, s32);
     typedef struct { u32 flags; f32 trans[4]; f32 rot[4]; f32 scale[4]; } Xf;
     f32 *s = lbl_8017C1A8;
     f32 limit = 0.0f;

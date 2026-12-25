@@ -35,24 +35,6 @@ extern u32 pobjShapePositionsMax;
 extern u8 *pobjArrayDesc;
 extern u8 *pobjVtxDesc;
 
-typedef struct Node145A40 {
-    struct Node145A40 *next;
-    s32 f4;
-    s32 f8;
-    u8 pad[4];
-    u8 flags;
-    u8 f11;
-    u8 f12;
-    u8 pad2[3];
-    s16 f16;
-    s16 f18;
-    s16 f1A;
-    f32 f1C;
-    f32 f20;
-    f32 f24;
-    f32 f28;
-    f32 f2C;
-} Node145A40;
 typedef struct {
     u8 pad0[0x10];
     u8 flags;
@@ -69,27 +51,11 @@ typedef struct {
 } Fn145DDC;
 typedef struct CpySrc { struct CpySrc *child; s32 f4; f32 f8; u8 c, d, e, padF; s32 f10; } CpySrc;
 typedef struct CpyDst { struct CpyDst *child; s32 pad4; s32 f8; s32 fC; u8 f10; u8 pad11[2]; u8 f13, f14, f15; u8 pad16[2]; s16 f18; } CpyDst;
-typedef struct Obj8013F8EC {
-    char pad[0x14];
-    void *unk14;
-    void *unk18;
-} Obj8013F8EC;
-typedef struct N8014683C {
-    s32 unk0;
-    struct N8014683C *next;
-    s32 pad[4];
-    void *aobj;
-} N8014683C;
-typedef struct M8014683C {
-    struct M8014683C *next;
-    s32 aobjdesc;
-} M8014683C;
 extern f32 lbl_80201B78;
 #pragma push
 #pragma dont_inline on
 #pragma pop
 void HSD_PObjAddAnimAll(N8014683C *a, M8014683C *b) {
-    extern void HSD_AObjRemove(void *);
     N8014683C *p;
     M8014683C *q;
     if (a == NULL || b == NULL) {
@@ -345,14 +311,6 @@ void *HSD_PObjAlloc(void) {
     return var_r31;
 }
 
-typedef struct S146 {
-    u8 pad0[4];
-    struct S146 *next;
-    u8 pad8[4];
-    u16 flags;
-    u8 padE[6];
-    u32 res;
-} S146;
 void resolveEnvelope(O146 *arg0, E146 **arg1) {
     char *base = hsdPObj;
     N146 *n;
@@ -1377,7 +1335,6 @@ static inline void removeEnvelopeList(EnvelopeList *list) {
 }
 
 void PObjRelease(PObj *pobj) {
-    extern void HSD_AObjRemove(void *);
 
     if (pobj->aobj != NULL) {
         HSD_AObjRemove(pobj->aobj);

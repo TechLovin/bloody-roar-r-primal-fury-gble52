@@ -19,6 +19,7 @@
 #include "auto/text_80006680.h"
 #include "auto/text_8000984C.h"
 #include "string.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 
 typedef struct PoolEnt { s32 a; f32 *p; f32 x, y, z; } PoolEnt;
 typedef struct ParVec { f32 x, y, z; } ParVec;
@@ -32,19 +33,12 @@ typedef struct BndA { u8 p0[0x30]; f32 f30; u8 p34[0x10]; f32 f44; } BndA;
 typedef struct BndB { u8 p0[0x154]; f32 f154; } BndB;
 typedef struct BndD { u8 p0[0x28]; f32 *f28; } BndD;
 typedef struct BndC { u8 p0[0x20]; u8 *f20; u8 p24[0x64]; BndD *f88; u8 p8c[4]; f32 *f90; } BndC;
-extern int heapAlloc();
 typedef struct { int pad; int state; } St588;
 extern u8 sysWork[];
-void heapFree();
-int heapAlloc();
-extern void heapFree(void *, s32);
 void parInit(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 parActive;
     extern s32 *parTaskWork;
     extern char parCallbackTable[];
-    M2C_UNK psStartGeneratorJObjDelayed();
-    M2C_UNK psStartGeneratorJObj();
-    M2C_UNK psSetTargetJObj();
     M2C_UNK parTask();
     parActive = 1;
     psInit(arg0);
@@ -80,8 +74,8 @@ void parExit(void) {
 }
 
 extern void *psParticleLists[16];
-void psKillParticle();
 void parKillRange(u32 lo, u32 hi) {
+    extern void psKillParticle(); /* used differently here than in its header */
     void *next;
     void *n;
     s32 i;
@@ -129,8 +123,8 @@ s32 parTask(St588 *arg0, u32 arg1) {
 }
 
 extern void *psParticleLists[];
-extern void psKillParticle();
 void parKillGame(void) {
+    extern void psKillParticle(); /* used differently here than in its header */
     void *next;
     void *nextGen;
     int i;
@@ -321,7 +315,7 @@ void fxInit(void) {
 void fxExit(void) {
     M2C_UNK parExit();
     extern void *fxCam;
-    HSD_GObjFree(M2C_FIELD(fxCam, s32 *, 4));
+    HSD_GObjFree((N163 *) M2C_FIELD(fxCam, s32 *, 4));
     parExit();
     fxPoolFree();
 }
@@ -332,15 +326,13 @@ void fxCamCreate(void) {
     s32 *a;
     s32 *b;
     s32 n;
-    M2C_UNK GObj_SetupGXLinkMax(void *, void *, s32);
-    void *heapAlloc(void *, s32);
     a = (s32 *) GObj_Create(0xA06E, 0xA, 0);
     n = (s32) HSD_CObjLoadDesc((void **) fxCamDesc);
     gobjSetObj((u8 *) a, gobjKindCObj, n);
-    GObj_SetupGXLinkMax(a, fxCamGXProc, 0xE);
+    GObj_SetupGXLinkMax((N8016 *) a, (s32) fxCamGXProc, 0xE);
     a[9] = 0;
     a[8] = 0x1000;
-    b = heapAlloc(mainHeap, 8);
+    b = (s32 *) heapAlloc((Blk **) mainHeap, 8);
     memset(b, 0, 8);
     b[1] = (s32)a;
     GObj_InitUserData((u8 *) a, 0x14, fxCamFree, b);
@@ -360,6 +352,5 @@ void fxCamGXProc(void *arg0) {
 }
 
 void fxCamFree(s32 arg0) {
-    void heapFree(void *, s32);
-    heapFree(mainHeap, arg0);
+    heapFree((Blk **) mainHeap, (Blk *) arg0);
 }

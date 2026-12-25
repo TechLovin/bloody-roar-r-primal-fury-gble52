@@ -65,10 +65,6 @@ typedef struct BcNode {
 } BcNode;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct FNode { struct FNode *next; void *data; } FNode;
-extern int heapAlloc();
-void heapFree();
-int heapAlloc();
-extern void heapFree(void *, s32);
 s32 hostEnumCallback(s32 arg0) {
     hostDevice = arg0;
     return 0;
@@ -196,8 +192,6 @@ s32 hostUpdate(void) {
 }
 
 s32 hostLoadFile(char *arg0, void **arg1, u32 *arg2) {
-    extern void heapFree(void *, void *);
-    extern void *heapAlloc(void *, s32);
     extern void hostPushEvent(s32);
     s32 start;
     s32 fd;
@@ -236,14 +230,14 @@ s32 hostLoadFile(char *arg0, void **arg1, u32 *arg2) {
         return -5;
     }
     size = info.f20;
-    *arg1 = heapAlloc(mainHeap, (size + 0x1FFF) & ~0x1FFF);
+    *arg1 = (void *) (heapAlloc((Blk **) mainHeap, (size + 0x1FFF) & ~0x1FFF));
     if (*arg1 == 0) {
         FIOFclose(fd);
         return -2;
     }
     if (size != FIOFread(fd, *arg1, size)) {
         FIOFclose(fd);
-        heapFree(mainHeap, *arg1);
+        heapFree((Blk **) mainHeap, *arg1);
         *arg1 = 0;
         return -3;
     }
@@ -437,8 +431,6 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
     extern char lbl_801FED80;
     extern Ent *hostDirEntries;
     extern BcNode *hostDirTail;
-    extern void *heapAlloc(void *, s32);
-    extern void heapFree(void *, void *);
     char path[0x80];
     BcNode *node = NULL;
     Ent *ents;
@@ -452,7 +444,7 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
     if (arg2 == 0) {
         hostDirTail = NULL;
         if (hostDirEntries == NULL) {
-            hostDirEntries = heapAlloc(mainHeap, 0x12400);
+            hostDirEntries = (Ent *) heapAlloc((Blk **) mainHeap, 0x12400);
         }
     }
     strcpy(path, arg0);
@@ -479,8 +471,8 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
                 break;
             }
         }
-        node = heapAlloc(mainHeap, 0x80);
-        ents = heapAlloc(mainHeap, n * sizeof(Ent));
+        node = (BcNode *) heapAlloc((Blk **) mainHeap, 0x80);
+        ents = (Ent *) (heapAlloc((Blk **) mainHeap, n * sizeof(Ent)));
         if (ents != NULL && node != NULL) {
             node->next = NULL;
             node->entries = (char *)ents;
@@ -508,10 +500,10 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
             }
         } else {
             if (ents != NULL) {
-                heapFree(mainHeap, ents);
+                heapFree((Blk **) mainHeap, (Blk *) ents);
             }
             if (node != NULL) {
-                heapFree(mainHeap, node);
+                heapFree((Blk **) mainHeap, (Blk *) node);
             }
             node = NULL;
         }
@@ -524,20 +516,19 @@ void hostForgetDir(void) {
 }
 
 void hostFreeDir(FNode *arg0) {
-    extern void heapFree(void *, void *);
     extern u32 hostDirEntries;
     FNode *n;
     if (hostDirEntries != 0) {
-        heapFree(mainHeap, (void *)hostDirEntries);
+        heapFree((Blk **) mainHeap, (void *)hostDirEntries);
         hostDirEntries = 0;
     }
     while (arg0 != NULL) {
         n = arg0;
         arg0 = arg0->next;
         if (n->data != NULL) {
-            heapFree(mainHeap, n->data);
+            heapFree((Blk **) mainHeap, n->data);
         }
-        heapFree(mainHeap, n);
+        heapFree((Blk **) mainHeap, (Blk *) n);
     }
 }
 
@@ -646,8 +637,6 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
     typedef struct { s32 a; s32 b; char *name; } Dirent;
     extern Ent *dvdDirEntries;
     extern MenuNode *dvdDirTail;
-    extern void *heapAlloc(void *, s32);
-    extern void heapFree(void *, void *);
     char spA4[0xc];
     Dirent d;
     char sp18[0x80];
@@ -660,7 +649,7 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
     if (arg2 == 0) {
         dvdDirTail = NULL;
         if (dvdDirEntries == NULL) {
-            dvdDirEntries = heapAlloc(mainHeap, 0x2C00);
+            dvdDirEntries = (Ent *) heapAlloc((Blk **) mainHeap, 0x2C00);
         }
     }
     strcpy(sp18, arg0);
@@ -688,8 +677,8 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
             if (n >= 0x100) break;
         }
         if (n != 0) {
-            r30 = heapAlloc(mainHeap, 0x80);
-            ents = heapAlloc(mainHeap, n * 0x2c);
+            r30 = (MenuNode *) heapAlloc((Blk **) mainHeap, 0x80);
+            ents = (Ent *) heapAlloc((Blk **) mainHeap, n * 0x2c);
             if (ents != NULL && r30 != NULL) {
                 r30->next = NULL;
                 r30->entries = (u8 *)ents;
@@ -717,10 +706,10 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
                 }
             } else {
                 if (ents != NULL) {
-                    heapFree(mainHeap, ents);
+                    heapFree((Blk **) mainHeap, (Blk *) ents);
                 }
                 if (r30 != NULL) {
-                    heapFree(mainHeap, r30);
+                    heapFree((Blk **) mainHeap, (Blk *) r30);
                 }
                 r30 = NULL;
             }
@@ -734,54 +723,52 @@ void dvdForgetDir(void) {
 }
 
 void dvdFreeDir(FNode *arg0) {
-    extern void heapFree(void *, void *);
     extern u32 dvdDirEntries;
     FNode *n;
     if (dvdDirEntries != 0) {
-        heapFree(mainHeap, (void *)dvdDirEntries);
+        heapFree((Blk **) mainHeap, (void *)dvdDirEntries);
         dvdDirEntries = 0;
     }
     while (arg0 != NULL) {
         n = arg0;
         arg0 = arg0->next;
         if (n->data != NULL) {
-            heapFree(mainHeap, n->data);
+            heapFree((Blk **) mainHeap, n->data);
         }
-        heapFree(mainHeap, n);
+        heapFree((Blk **) mainHeap, (Blk *) n);
     }
 }
 
 void fileSelectFree(void) {
-    extern void heapFree(void *, void *);
     extern u32 dvdDirEntries;
     extern u32 hostDirEntries;
     FNode *a = (FNode *) dvdDirRoot;
     FNode *n;
     if (dvdDirEntries != 0) {
-        heapFree(mainHeap, (void *)dvdDirEntries);
+        heapFree((Blk **) mainHeap, (void *)dvdDirEntries);
         dvdDirEntries = 0;
     }
     while (a != NULL) {
         n = a;
         a = a->next;
         if (n->data != NULL) {
-            heapFree(mainHeap, n->data);
+            heapFree((Blk **) mainHeap, n->data);
         }
-        heapFree(mainHeap, n);
+        heapFree((Blk **) mainHeap, (Blk *) n);
     }
     dvdDirRoot = NULL;
     a = (FNode *) hostDirRoot;
     if (hostDirEntries != 0) {
-        heapFree(mainHeap, (void *)hostDirEntries);
+        heapFree((Blk **) mainHeap, (void *)hostDirEntries);
         hostDirEntries = 0;
     }
     while (a != NULL) {
         n = a;
         a = a->next;
         if (n->data != NULL) {
-            heapFree(mainHeap, n->data);
+            heapFree((Blk **) mainHeap, n->data);
         }
-        heapFree(mainHeap, n);
+        heapFree((Blk **) mainHeap, (Blk *) n);
     }
     hostDirRoot = NULL;
 }

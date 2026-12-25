@@ -9,6 +9,7 @@
 #include "dolphin/vi.h"
 #include "string.h"
 #include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
 
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
@@ -124,10 +125,6 @@ typedef struct RingOut {
     u32 frameNo;
     s32 bytesLeft;
 } RingOut;
-extern int heapAlloc();
-void heapFree();
-int heapAlloc();
-extern void heapFree(void *, s32);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
@@ -373,20 +370,18 @@ s32 hvqmDecodeStop() {
     extern char hvqmDecodeQueue[];
     extern char hvqmDecodeWakeQueue[];
     void OSCancelThread();
-    void heapFree(void *, s32);
     s32 sp, pad;
     if (hvqmWork == 0) {
         return 0;
     }
     OSCancelThread();
-    heapFree(mainHeap, *(s32 *)(hvqmWork + 0xF0));
+    heapFree((Blk **) mainHeap, (Blk *) (*(s32 *)(hvqmWork + 0xF0)));
     while (OSReceiveMessage((OSMessageQueue *) hvqmDecodeQueue, (OSMessage *) &sp, 0) != 0) {}
     while (OSReceiveMessage((OSMessageQueue *) hvqmDecodeWakeQueue, (OSMessage *) &sp, 0) != 0) {}
     return 1;
 }
 
 u8 *hvqmDecodeStart(u8 *p, u32 n) {
-    extern void *heapAlloc(void *, s32);
     extern void HVQM4SetBuffer(void *, s32, s32);
     u8 sp10[4];
     u32 c, total, d, size;
@@ -437,7 +432,7 @@ u8 *hvqmDecodeStart(u8 *p, u32 n) {
     total += size;
     total += ROUND_UP_32(*(u32 *)(p + 0x130) * 0x10);
     total += ROUND_UP_32(HVQM4BuffSize(p + 0xA0));
-    *(void **)(p + 0xF0) = heapAlloc(mainHeap, total);
+    *(void **)(p + 0xF0) = (void *) heapAlloc((Blk **) mainHeap, total);
     if (*(u32 *)(p + 0xF0) == 0) {
         return NULL;
     }
@@ -911,10 +906,9 @@ void hvqmSetVolume(f32 farg0, f32 farg1) {
 #pragma pop
 
 s32 hvqmClose(void) {
-    void heapFree(void *, void *);
     extern s32 hvqmDecodeStop(s32);
     if (hvqmWork != NULL && hvqmDecodeStop(*(s32 *)(hvqmWork + 0x168)) != 0 && hvqmReadStop(*(s32 *)(hvqmWork + 0x16C)) != 0) {
-        heapFree(mainHeap, hvqmWork);
+        heapFree((Blk **) mainHeap, (Blk *) hvqmWork);
         hvqmWork = NULL;
         return 1;
     }
@@ -922,8 +916,6 @@ s32 hvqmClose(void) {
 }
 
 void *hvqmOpen(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    extern void heapFree(void *, void *);
-    extern void *heapAlloc(void *, s32);
     extern void **hvqmAudioNodes;
     extern void **hvqmAudioFreeQueue;
     extern s32 hvqmAudioFilledQueue;
@@ -938,7 +930,7 @@ void *hvqmOpen(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     if (hvqmWork != NULL) {
         return NULL;
     }
-    hvqmWork = heapAlloc(mainHeap, 0x1FE0);
+    hvqmWork = (u8 *) heapAlloc((Blk **) mainHeap, 0x1FE0);
     p = hvqmWork;
     if (hvqmWork == NULL) {
         hvqmWork = NULL;
@@ -962,14 +954,14 @@ void *hvqmOpen(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     *(u16 *)(p + 0x164) = 0x2B;
     *(u32 *)(p + 0x16C) = (u32) hvqmReadStart(p, arg0, arg1, arg2);
     if (*(u32 *)(p + 0x16C) == 0) {
-        heapFree(mainHeap, p);
+        heapFree((Blk **) mainHeap, (Blk *) p);
         hvqmWork = NULL;
         return NULL;
     }
     *(u32 *)(p + 0x168) = (u32) hvqmDecodeStart(p, arg3);
     if (*(u32 *)(p + 0x168) == 0) {
         hvqmReadStop(*(u32 *)(p + 0x16C));
-        heapFree(mainHeap, p);
+        heapFree((Blk **) mainHeap, (Blk *) p);
         hvqmWork = NULL;
         return NULL;
     }

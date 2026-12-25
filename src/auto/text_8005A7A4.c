@@ -22,22 +22,11 @@
 #include "game/d_put.h"
 #include "game/ochi_put.h"
 #include "dolphin/os.h"
+#include "auto/text_80013F24.h"
 
-typedef struct Fn8005AB14Obj {
-    u8 unk0, unk1, unk2, unk3;
-    s16 unk4, stereo, unk8, seVolume, bgmVolume, unkE, unk10, unk12, unk14, unk16, unk18, unk1A, unk1C;
-    s32 moviesSeen, unlockedChrs, unlocks2, unk2C;
-    s16 life, winsNeeded, unk34, roundTime, unk38, unk3A, unk3C, chrFlags0, chrFlags1, chrFlags2, chrFlags3, unk46;
-    s16 rumble0, rumble1, rumble2, rumble3, unk50, unk52;
-    s32 debugFlags;
-    s16 unk58, unk5A;
-} Fn8005AB14Obj;
-typedef struct Node24 { s32 a; struct Node24 *b; struct Node24 *c; s32 d; s32 e; s32 f; } Node24;
-void optionsInit(Fn8005AB14Obj *arg0);
 extern char btlHitWork[];
 extern s32 attractMovieToggle;
 extern u8 sysWork[];
-void colListInit(Node24 *p, int n);
 void main(void) {
     extern s32 fxViewRun(); /* used differently here than in its header */
     extern s32 menuTestRun(); /* used differently here than in its header */

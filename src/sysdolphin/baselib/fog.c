@@ -9,33 +9,12 @@
 #include "dolphin/gx.h"
 #include "sysdolphin/baselib/object.h"
 #include "string.h"
+#include "sysdolphin/baselib/aobj.h"
 extern char lbl_801FF2C0;
 
-void HSD_AObjRemove(void *);
-typedef struct Obj8013F8EC {
-    char pad[0x14];
-    void *unk14;
-    void *unk18;
-} Obj8013F8EC;
-void HSD_AObjRemove(void *);
-void HSD_AObjRemove(void *);
-void HSD_AObjRemove();
-void HSD_AObjRemove(Obj8013F8EC *arg0);
 
-typedef struct HSD_Obj HSD_Obj;
 
-typedef struct HSD_ObjInfo {
-    /* 0x00 */ u8 pad0[0x14];
-    /* 0x14 */ struct HSD_ObjInfo *parent;
-    /* 0x18 */ u8 pad18[0x18];
-    /* 0x30 */ void (*release)(HSD_Obj *);
-    /* 0x34 */ void (*destroy)(HSD_Obj *);
-} HSD_ObjInfo;
 
-struct HSD_Obj {
-    /* 0x00 */ HSD_ObjInfo *class_info;
-    /* 0x04 */ u16 ref_count;
-};
 
 typedef struct HSD_FogAdj {
     /* 0x00 */ HSD_Obj object;
@@ -45,15 +24,6 @@ typedef struct HSD_FogAdj {
     /* 0x10 */ f32 mtx[4][4];
 } HSD_FogAdj;
 
-typedef struct HSD_Fog {
-    /* 0x00 */ HSD_Obj object;
-    /* 0x08 */ GXFogType type;
-    /* 0x0C */ HSD_Obj *fog_adj;
-    /* 0x10 */ f32 start;
-    /* 0x14 */ f32 end;
-    /* 0x18 */ GXColor color;
-    /* 0x1C */ Obj8013F8EC *aobj;
-} HSD_Fog;
 
 
 static inline void FogSetParams(HSD_Fog *fog) {

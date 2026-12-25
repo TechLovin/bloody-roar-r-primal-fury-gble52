@@ -3,7 +3,25 @@
 
 #include "common.h"
 
+typedef struct LightSlot {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ s16 x4;
+    /* 0x06 */ s16 x6;
+    /* 0x08 */ f32 blend;
+    /* 0x0C */ f32 speed;
+    /* 0x10 */ f32 pos[3];
+    /* 0x1C */ f32 to[3];
+    /* 0x28 */ f32 from[3];
+    /* 0x34 */ s32 gobj;
+    /* 0x38 */ s32 lobj;
+} LightSlot;
+typedef struct LightSet {
+    /* 0x00 */ u8 pad[0x58];
+    /* 0x58 */ LightSlot slots[4];
+} LightSet;
+
 void *fightLightCreate(u8 *arg0, s32 arg1);
 s32 fightLightTask(s32 *arg0, u32 arg1);
+void *fightLightSet(LightSet *set, u32 lobj, s32 i);
 
 #endif

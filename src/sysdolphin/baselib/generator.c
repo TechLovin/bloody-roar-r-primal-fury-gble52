@@ -11,6 +11,7 @@
 #include "sysdolphin/baselib/particle.h"
 #include "sysdolphin/baselib/psappsrt.h"
 #include "sysdolphin/baselib/random.h"
+#include "sysdolphin/baselib/psinterpret.h"
 extern char lbl_801A83FC[];
 extern char lbl_801A8408[];
 extern u16 psNextID;
@@ -34,7 +35,6 @@ static inline s32 flg2FC(A2FC_B *o) {
     return r;
 }
 
-typedef struct RefObj { u8 pad[4]; u16 refs; } RefObj;
 extern s16 psGeneratorPeak;
 extern u16 psGeneratorCount;
 extern void (*lbl_80200068)(void *, Mtx);
@@ -55,23 +55,7 @@ typedef struct PoolObj {
     s16 unkA0;
     u8 unkA2;
 } PoolObj;
-typedef struct RcObj RcObj;
 
-struct RcObj {
-    RcObj *next;
-    RcObj *unk4;
-    u8 pad8[0x2A];
-    u16 refs;
-    u8 pad34[0x20];
-    RcObj *unk54;
-    u8 pad58[0x34];
-    RcObj *unk8C;
-    u8 pad90[0xC];
-    void (*dtor)(RcObj *);
-};
-typedef struct VT58 { s32 pad0; void (*cb)(void *); } VT58;
-typedef struct Own { u8 pad0[0x50]; s32 cnt; u8 pad54[4]; VT58 *vt; } Own;
-typedef struct E2 { struct E2 *next; u32 flags; u8 pad8[0x11]; u8 id; u8 pad1a[2]; u16 x1c; u16 x1e; u8 pad20[0x68]; Own *own; void *x8c; } E2;
 typedef struct PoolNode {
     char pad0[4];
     struct PoolNode *unk4;
@@ -79,7 +63,6 @@ typedef struct PoolNode {
     int unkC;
 } PoolNode;
 
-void psKillGeneratorParticles(E2 *arg0);
 u16 psGetNewIDNum(void) {
     psNextID += 1;
     if ((u16) psNextID < 0x100U) {
@@ -127,7 +110,6 @@ void psFreeGenerators(void) {
     psSetCamera(0);
 }
 
-s32 psRemoveGeneratorSRT(struct RcObj *);
 void *psUnlinkGenerator(void *self, void *prev) {
     extern f32 lbl_80201F48;
     char *p = self;
@@ -311,9 +293,9 @@ f32 psEmitParticles(void *arg)
     if (gp->count < 1.0f) {
         return gp->count;
     }
-    dir.x = gp->vx;
-    dir.y = gp->vy;
-    dir.z = gp->vz;
+    dir.x = gp->vel.x;
+    dir.y = gp->vel.y;
+    dir.z = gp->vel.z;
     speed = sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
     PSMTXIdentity(mtx);
     if ((gp->type & 0x200) && (jobj = gp->jobj) != NULL) {
@@ -351,9 +333,9 @@ f32 psEmitParticles(void *arg)
         if (psCamera == NULL) {
             __assert(lbl_801A83A0, 0x204, lbl_801A83AC);
         }
-        eye.x = ((psCObj *)psCamera)->eyepos->x - gp->x;
-        eye.y = ((psCObj *)psCamera)->eyepos->y - gp->y;
-        eye.z = ((psCObj *)psCamera)->eyepos->z - gp->z;
+        eye.x = ((psCObj *)psCamera)->eyepos->x - gp->pos.x;
+        eye.y = ((psCObj *)psCamera)->eyepos->y - gp->pos.y;
+        eye.z = ((psCObj *)psCamera)->eyepos->z - gp->pos.z;
         PSVECNormalize(&eye, &eye);
         HSD_CObjGetUpVector(psCamera, &up);
         PSVECNormalize(&up, &up);
@@ -374,9 +356,9 @@ f32 psEmitParticles(void *arg)
         Mtx rot;
         f32 sx, cx, sy, cy;
         f32 pitch, yaw, h;
-        n.x = gp->vx;
-        n.y = gp->vy;
-        n.z = gp->vz;
+        n.x = gp->vel.x;
+        n.y = gp->vel.y;
+        n.z = gp->vel.z;
         PSVECNormalize(&n, &n);
         if (gen_fabsf(n.z) < 1.17549435e-38f) {
             if (n.y >= 0.0f) {
@@ -541,9 +523,9 @@ f32 psEmitParticles(void *arg)
                 vel.z *= t;
             }
             PSMTXMultVec(mtx, &pos, &pos);
-            pos.x += gp->x;
-            pos.y += gp->y;
-            pos.z += gp->z;
+            pos.x += gp->pos.x;
+            pos.y += gp->pos.y;
+            pos.z += gp->pos.z;
             PSMTXMultVec(mtx, &vel, &vel);
             psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, (s32) gp->cmdList, gp->life, 0, (s32) gp,
                         pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, gp->size, gp->grav, gp->fric);
@@ -554,9 +536,9 @@ f32 psEmitParticles(void *arg)
             pos.y = frac * gp->aux.line.y2;
             pos.z = frac * gp->aux.line.z2;
             PSMTXMultVec(mtx, &pos, &pos);
-            pos.x += gp->x;
-            pos.y += gp->y;
-            pos.z += gp->z;
+            pos.x += gp->pos.x;
+            pos.y += gp->pos.y;
+            pos.z += gp->pos.z;
             PSMTXMultVec(mtx, &dir, &vel);
             psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, (s32) gp->cmdList, gp->life, 0, (s32) gp,
                         pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, gp->size, gp->grav, gp->fric);
@@ -635,9 +617,9 @@ f32 psEmitParticles(void *arg)
             tmp.y = gp->aux.rect.mtx[0][1] * pos.x + gp->aux.rect.mtx[1][1] * pos.y + gp->aux.rect.mtx[2][1] * pos.z;
             tmp.z = gp->aux.rect.mtx[0][2] * pos.x + gp->aux.rect.mtx[1][2] * pos.y + gp->aux.rect.mtx[2][2] * pos.z;
             PSMTXMultVec(mtx, &tmp, &pos);
-            pos.x += gp->x;
-            pos.y += gp->y;
-            pos.z += gp->z;
+            pos.x += gp->pos.x;
+            pos.y += gp->pos.y;
+            pos.z += gp->pos.z;
             len = sqrtf(gp->aux.rect.mtx[2][0] * gp->aux.rect.mtx[2][0] + gp->aux.rect.mtx[2][1] * gp->aux.rect.mtx[2][1] + gp->aux.rect.mtx[2][2] * gp->aux.rect.mtx[2][2]);
             ratio = speed / len;
             vel.x = gp->aux.rect.mtx[2][0] * ratio;
@@ -676,9 +658,9 @@ f32 psEmitParticles(void *arg)
                 vel.y *= ratio;
                 vel.z *= ratio;
             }
-            pos.x = r * pos.x + gp->x;
-            pos.y = r * pos.y + gp->y;
-            pos.z = r * pos.z + gp->z;
+            pos.x = r * pos.x + gp->pos.x;
+            pos.y = r * pos.y + gp->pos.y;
+            pos.z = r * pos.z + gp->pos.z;
             psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, (s32) gp->cmdList, gp->life, 0, (s32) gp,
                         pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, gp->size, gp->grav, gp->fric);
             break;
@@ -723,14 +705,14 @@ void psRunGenerators(u32 mask) {
                     }
                     if ((gp->type & 0x100) && gp->appsrt != NULL) {
                         if (gp->appsrt->gp == gp) {
-                            gp->appsrt->x = ((psJObj *)gp->jobj)->mtx[0][3];
-                            gp->appsrt->y = ((psJObj *)gp->jobj)->mtx[1][3];
-                            gp->appsrt->z = ((psJObj *)gp->jobj)->mtx[2][3];
+                            gp->appsrt->translate.x = ((psJObj *)gp->jobj)->mtx[0][3];
+                            gp->appsrt->translate.y = ((psJObj *)gp->jobj)->mtx[1][3];
+                            gp->appsrt->translate.z = ((psJObj *)gp->jobj)->mtx[2][3];
                         }
                     } else {
-                        gp->x = ((psJObj *)gp->jobj)->mtx[0][3];
-                        gp->y = ((psJObj *)gp->jobj)->mtx[1][3];
-                        gp->z = ((psJObj *)gp->jobj)->mtx[2][3];
+                        gp->pos.x = ((psJObj *)gp->jobj)->mtx[0][3];
+                        gp->pos.y = ((psJObj *)gp->jobj)->mtx[1][3];
+                        gp->pos.z = ((psJObj *)gp->jobj)->mtx[2][3];
                     }
                 }
             }
@@ -799,10 +781,10 @@ void *psStartGenerator(s32 linkNo, s32 bank, s32 id) {
         gp->texGroup = psCmdBanks[bank][id]->texGroup;
         gp->life = psCmdBanks[bank][id]->life;
         gp->genLife = psCmdBanks[bank][id]->genLife;
-        gp->x = gp->y = gp->z = 0.0f;
-        gp->vx = psCmdBanks[bank][id]->vx;
-        gp->vy = psCmdBanks[bank][id]->vy;
-        gp->vz = psCmdBanks[bank][id]->vz;
+        gp->pos.x = gp->pos.y = gp->pos.z = 0.0f;
+        gp->vel.x = psCmdBanks[bank][id]->vx;
+        gp->vel.y = psCmdBanks[bank][id]->vy;
+        gp->vel.z = psCmdBanks[bank][id]->vz;
         gp->grav = psCmdBanks[bank][id]->grav;
         gp->fric = psCmdBanks[bank][id]->fric;
         gp->size = psCmdBanks[bank][id]->size;
@@ -877,25 +859,25 @@ void *psStartGenerator(s32 linkNo, s32 bank, s32 id) {
             }
             break;
         case 8:
-            gp->aux.sphere.speed = sqrtf(gp->vx * gp->vx + gp->vy * gp->vy + gp->vz * gp->vz);
-            len = sqrtf(gp->vx * gp->vx + gp->vz * gp->vz);
+            gp->aux.sphere.speed = sqrtf(gp->vel.x * gp->vel.x + gp->vel.y * gp->vel.y + gp->vel.z * gp->vel.z);
+            len = sqrtf(gp->vel.x * gp->vel.x + gp->vel.z * gp->vel.z);
             if (len < 1.17549435e-38f) {
-                if (gp->vy >= 0.0f) {
+                if (gp->vel.y >= 0.0f) {
                     gp->aux.sphere.latMid = 1.5707964f;
                 } else {
                     gp->aux.sphere.latMid = -1.5707964f;
                 }
             } else {
-                gp->aux.sphere.latMid = atan2(gp->vy, len);
+                gp->aux.sphere.latMid = atan2(gp->vel.y, len);
             }
-            if (gen_fabsf(gp->vx) < 1.17549435e-38f) {
-                if (gp->vz >= 0.0f) {
+            if (gen_fabsf(gp->vel.x) < 1.17549435e-38f) {
+                if (gp->vel.z >= 0.0f) {
                     gp->aux.sphere.lonMid = 1.5707964f;
                 } else {
                     gp->aux.sphere.lonMid = -1.5707964f;
                 }
             } else {
-                gp->aux.sphere.lonMid = atan2(gp->vz, gp->vx);
+                gp->aux.sphere.lonMid = atan2(gp->vel.z, gp->vel.x);
             }
             gp->aux.sphere.latRange = psCmdBanks[bank][id]->param1;
             if (gp->aux.sphere.latRange < 0.0f) {

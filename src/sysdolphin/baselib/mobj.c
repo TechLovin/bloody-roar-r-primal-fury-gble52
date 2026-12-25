@@ -15,17 +15,16 @@ extern char lbl_801FF098;
 extern char lbl_801FF0A0;
 extern s32 mobjToonTObj;
 
-typedef struct TexInfo { u32 unk0; u32 unk4; s32 unk8; u16 unkC; } TexInfo;
-typedef struct DrawInfo { u32 unk0; u16 unk4; u16 unk6; s32 unk8; u32 unkC; f32 unk10; f32 unk14; } DrawInfo;
-typedef struct MatInfo { s32 unk0; f32 unk4; u8 unk8; u8 unk9; s32 unkC; } MatInfo;
-typedef struct DrawNode { u8 pad0[8]; struct DrawNode *next; s32 unkC; u8 pad10[0x30]; s32 unk40; s32 unk44; u8 pad48[0xC]; s32 unk54; DrawInfo *unk58; TexInfo *unk5C; MatInfo *unk60; u8 pad64[8]; TexInfo **unk6C; u8 unk70; } DrawNode;
+typedef struct TexInfoMobj { u32 unk0; u32 unk4; s32 unk8; u16 unkC; } TexInfoMobj;
+typedef struct DrawInfoMobj { u32 unk0; u16 unk4; u16 unk6; s32 unk8; u32 unkC; f32 unk10; f32 unk14; } DrawInfoMobj;
+typedef struct MatInfoMobj { s32 unk0; f32 unk4; u8 unk8; u8 unk9; s32 unkC; } MatInfoMobj;
+typedef struct DrawNodeMobj { u8 pad0[8]; struct DrawNodeMobj *next; s32 unkC; u8 pad10[0x30]; s32 unk40; s32 unk44; u8 pad48[0xC]; s32 unk54; DrawInfoMobj *unk58; TexInfoMobj *unk5C; MatInfoMobj *unk60; u8 pad64[8]; TexInfoMobj **unk6C; u8 unk70; } DrawNodeMobj;
 typedef struct { u8 b[12]; f32 f; } FnE0C8A;
 typedef struct { u8 pad[0xC]; FnE0C8A *a; u8 *b; } FnE0C8Obj;
-typedef struct N8013A6DC { u8 pad0[8]; struct N8013A6DC *next; s32 fC; s32 f10; s32 f14; u8 pad18[0x4C - 0x18]; u32 f4C; u8 pad50[0xA4 - 0x50]; s32 fA4; } N8013A6DC;
+typedef struct N8013A6DCMobj { u8 pad0[8]; struct N8013A6DCMobj *next; s32 fC; s32 f10; s32 f14; u8 pad18[0x4C - 0x18]; u32 f4C; u8 pad50[0xA4 - 0x50]; s32 fA4; } N8013A6DCMobj;
 typedef struct N8013EFDC { u8 pad0[8]; struct N8013EFDC *next; u8 pad0C[0x58 - 0xC]; u32 imagedesc; } N8013EFDC;
 typedef struct { s32 ambient; s32 diffuse; s32 specular; f32 alpha; f32 shininess; } B8013EFDC;
 typedef struct { void **vt; u32 flags; N8013EFDC *list; B8013EFDC *blk; s32 pe; } O8013EFDC;
-void HSD_AObjRemove(void *);
 
 typedef struct N8013EE44 {
     char pad0[8];
@@ -43,27 +42,16 @@ typedef struct MObj8013EE44 {
     void *tevdesc;
     void *texp;
 } MObj8013EE44;
-s32 HSD_TObjAssignResources(void *);
-typedef struct List8013F2B8 {
-    char pad[8];
-    struct List8013F2B8 *next;
-} List8013F2B8;
-typedef struct Node8013A978 {
+typedef struct Node8013A978Mobj {
     char pad0[8];
-    struct Node8013A978 *next;
+    struct Node8013A978Mobj *next;
     s32 fC;
     char pad10[0x3C];
     u32 f4C;
     char pad50[0x54];
     s32 fA4;
-} Node8013A978;
-void HSD_AObjRemove(void *);
+} Node8013A978Mobj;
 
-void HSD_TObjSetupTextureCoordGen(N8013A6DC *p);
-void HSD_TObjSetupVolatileTev(Node8013A978 *node);
-s32 HSD_TObjAssignResources(void *arg0);
-void HSD_TObjSetup(DrawNode *node);
-void HSD_AObjRemove(void *);
 void HSD_MObjSetCurrent(s32 arg0) {
     extern s32 mobjCurrent;
     mobjCurrent = arg0;
@@ -76,15 +64,6 @@ s32 fn_8013DFC8(void *arg0) {
     return 0;
 }
 
-typedef struct Obj8013DFF8 {
-    s32 unk0;
-    s32 rendermode;
-    s32 tobj;
-    s32 mat;
-    s32 pe;
-    void *aobj;
-} Obj8013DFF8;
-void HSD_AObjRemove();
 void HSD_MObjSetFlags(void *arg0, s32 arg1) {
     if (arg0 != NULL) {
         M2C_FIELD(arg0, s32 *, 4) |= arg1;
@@ -172,7 +151,6 @@ void **HSD_MObjLoadDesc(void **arg0) {
 }
 
 s32 MObjMakeTExp(char *a, char *list, s32 *err) {
-    extern int HSD_TExpCnst(void *, int, int, s32 *);
     extern char lbl_801FF0A5;
     extern char lbl_801FF0A8;
     int sp2C, sp28, sp24, sp20;
@@ -206,19 +184,19 @@ s32 MObjMakeTExp(char *a, char *list, s32 *err) {
             HSD_TExpColorIn((s32 *) h, 7, 0, 7, 0, 7, 0, 8, 0);
             break;
         default:
-            v = HSD_TExpCnst(*(char **)(a + 0xC) + 4, 1, 0, err);
+            v = (int) (HSD_TExpCnst((u32) (*(char **)(a + 0xC) + 4), 1, 0, (N15B **) err));
             HSD_TExpColorOp((s32 *) h, 0, 0, 0, 1);
             HSD_TExpColorIn((s32 *) h, 7, 0, 7, 0, 7, 0, 1, v);
             break;
         }
         switch (kind) {
         case 0x4000:
-            v = HSD_TExpCnst(&lbl_801FF0A5, 6, 0, err);
+            v = (int) HSD_TExpCnst((u32) &lbl_801FF0A5, 6, 0, (N15B **) err);
             HSD_TExpAlphaOp((s32 *) h, 0, 0, 0, 1);
             HSD_TExpAlphaIn((s32 *) h, 7, 0, 7, 0, 7, 0, 6, v);
             break;
         default:
-            v = HSD_TExpCnst(*(char **)(a + 0xC) + 0xC, 6, 3, err);
+            v = (int) (HSD_TExpCnst((u32) (*(char **)(a + 0xC) + 0xC), 6, 3, (N15B **) err));
             HSD_TExpAlphaOp((s32 *) h, 0, 0, 0, 1);
             HSD_TExpAlphaIn((s32 *) h, 7, 0, 7, 0, 7, 0, 6, v);
             break;
@@ -226,7 +204,7 @@ s32 MObjMakeTExp(char *a, char *list, s32 *err) {
     } else {
         switch (mode) {
         case 1:
-            v = HSD_TExpCnst(*(char **)(a + 0xC) + 4, 1, 0, err);
+            v = (int) (HSD_TExpCnst((u32) (*(char **)(a + 0xC) + 4), 1, 0, (N15B **) err));
             HSD_TExpColorOp((s32 *) h, 0, 0, 0, 1);
             HSD_TExpColorIn((s32 *) h, 7, 0, 7, 0, 7, 0, 1, v);
             break;
@@ -236,7 +214,7 @@ s32 MObjMakeTExp(char *a, char *list, s32 *err) {
             HSD_TExpColorIn((s32 *) h, 7, 0, 7, 0, 7, 0, 1, obj != 0 ? -1 : -2);
             break;
         default:
-            v = HSD_TExpCnst(*(char **)(a + 0xC) + 4, 1, 0, err);
+            v = (int) (HSD_TExpCnst((u32) (*(char **)(a + 0xC) + 4), 1, 0, (N15B **) err));
             HSD_TExpOrder((s32 *) h, (s32) obj, 4);
             HSD_TExpColorOp((s32 *) h, 0, 0, 0, 1);
             HSD_TExpColorIn((s32 *) h, 1, obj != 0 ? -1 : -2, 7, 0, 7, 0, 1, v);
@@ -244,7 +222,7 @@ s32 MObjMakeTExp(char *a, char *list, s32 *err) {
         }
         switch (kind) {
         case 0x2000:
-            v = HSD_TExpCnst(*(char **)(a + 0xC) + 0xC, 6, 3, err);
+            v = (int) (HSD_TExpCnst((u32) (*(char **)(a + 0xC) + 0xC), 6, 3, (N15B **) err));
             HSD_TExpAlphaOp((s32 *) h, 0, 0, 0, 1);
             HSD_TExpAlphaIn((s32 *) h, 7, 0, 7, 0, 7, 0, 6, v);
             break;
@@ -254,7 +232,7 @@ s32 MObjMakeTExp(char *a, char *list, s32 *err) {
             HSD_TExpAlphaIn((s32 *) h, 7, 0, 7, 0, 7, 0, 5, -2);
             break;
         default:
-            v = HSD_TExpCnst(*(char **)(a + 0xC) + 0xC, 6, 3, err);
+            v = (int) (HSD_TExpCnst((u32) (*(char **)(a + 0xC) + 0xC), 6, 3, (N15B **) err));
             HSD_TExpOrder((s32 *) h, (s32) obj, 4);
             HSD_TExpAlphaOp((s32 *) h, 0, 0, 0, 1);
             HSD_TExpAlphaIn((s32 *) h, 7, 0, 5, -2, 6, v, 7, 0);
@@ -302,7 +280,7 @@ s32 MObjMakeTExp(char *a, char *list, s32 *err) {
         sp20 = h;
     }
     if (*(u32 *)(a + 4) & 8) {
-        v = HSD_TExpCnst(*(char **)(a + 0xC) + 8, 1, 0, err);
+        v = (int) (HSD_TExpCnst((u32) (*(char **)(a + 0xC) + 8), 1, 0, (N15B **) err));
         h = (int) HSD_TExpTev(err);
         HSD_TExpColorOp((s32 *) h, 0, 0, 0, 1);
         HSD_TExpColorIn((s32 *) h, 7, 0, 7, 0, 7, 0, 1, v);
@@ -366,7 +344,7 @@ void HSD_MObjCompileTev(MObj8013EE44 *mobj) {
             ((N8013EE44 *)mobjToonTObj)->next = head;
             head = (N8013EE44 *)mobjToonTObj;
         }
-        HSD_TObjAssignResources(head);
+        HSD_TObjAssignResources((N8013B9C0 *) head);
         texp = ((void *(*)(void *, void *, void *))mobj->vt[0x44 / 4])(mobj, head, &mobj->texp);
         HSD_TExpCompile(texp, &mobj->tevdesc, &mobj->texp);
         if (link != NULL) {
@@ -378,18 +356,15 @@ void HSD_MObjCompileTev(MObj8013EE44 *mobj) {
 void MObjSetupTev(void *arg0, s32 arg1, s32 arg2) {
     char *p = arg0;
     M2C_UNK HSD_TObjSetupVolatileTev(s32, s32);
-    M2C_UNK HSD_TExpSetupTev(u32, s32);
     extern char lbl_801A5E30[];
     if (*(u32 *)(p + 0x18) == 0U) {
         __assert(&lbl_801FF098, 0x306, lbl_801A5E30);
     }
-    HSD_TExpSetupTev(*(u32 *)(p + 0x18), *(s32 *)(p + 0x1C));
+    HSD_TExpSetupTev((void *) (*(u32 *)(p + 0x18)), (ClrNode *) (*(s32 *)(p + 0x1C)));
     HSD_TObjSetupVolatileTev(arg1, arg2);
 }
 
 void HSD_MObjSetup(O8013EFDC *self) {
-    extern void HSD_TObjSetup(N8013EFDC *);
-    extern void HSD_TObjSetupTextureCoordGen(N8013EFDC *);
     extern List8013F2B8 *mobjShadowTObjs;
     N8013EFDC *head;
     s32 v[4];
@@ -417,8 +392,8 @@ void HSD_MObjSetup(O8013EFDC *self) {
         ((N8013EFDC *)mobjToonTObj)->next = head;
         head = (N8013EFDC *)mobjToonTObj;
     }
-    HSD_TObjSetup(head);
-    HSD_TObjSetupTextureCoordGen(head);
+    HSD_TObjSetup((DrawNode *) head);
+    HSD_TObjSetupTextureCoordGen((N8013A6DC *) head);
     ((void (*)(O8013EFDC *, N8013EFDC *, u32))self->vt[0x48 / 4])(self, head, flags);
     HSD_SetupRenderModeWithCustomPE(flags, self->pe);
     if (tail != 0) {
@@ -427,7 +402,6 @@ void HSD_MObjSetup(O8013EFDC *self) {
 }
 
 void HSD_MObjUnset(void) {
-    M2C_UNK HSD_TObjSetup(M2C_UNK);
     HSD_TObjSetup(0);
 }
 

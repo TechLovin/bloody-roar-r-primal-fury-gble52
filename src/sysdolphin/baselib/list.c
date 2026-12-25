@@ -8,11 +8,6 @@ extern char lbl_801FF2E8;
 extern char lbl_801FF2F0;
 extern char slistAllocData[];
 
-typedef struct ListNode80164 {
-    struct ListNode80164 *next;
-    u32 *data;
-} ListNode80164;
-extern ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *, void *);
 void HSD_ListInitAllocData(void) {
     HSD_ObjAllocInit(slistAllocData, 8, 4);
     HSD_ObjAllocInit(dlistAllocData, 0xC, 4);

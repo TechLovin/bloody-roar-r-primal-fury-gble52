@@ -33,20 +33,7 @@ typedef struct Obj38B48 {
     s32 f24;
     s16 repeatStart, repeatInterval, adcType, adcTh, adcAngle, stickType, stickShift, stickMax, stickMin, stickScale, h3C, h3E, h40, h42, lrShift, lrMax, lrMin, lrScale, crossDir;
 } Obj38B48;
-typedef struct ObjA3 {
-    u8 pad0[2];
-    u8 f2;
-    u8 f3;
-    u8 f4;
-    u8 pad5;
-    u8 f6;
-    u8 f7;
-    void (*f8)(void *, s32);
-    u8 padC[4];
-    void *f10;
-} ObjA3;
 extern u8 sysWork[];
-void dbgMenuRun(ObjA3 *o);
 extern u8 padStates[];
 extern char lbl_8017E538[];
 extern char lbl_801FE054;

@@ -1,6 +1,7 @@
 /* 0x80166074-0x80169FBC. File name from an assert. */
 #include "common.h"
 #include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/generator.h"
 #include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/mtx.h"
 #include "sysdolphin/baselib/particle.h"
@@ -11,6 +12,7 @@ extern f32 lbl_80201EF4;
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 #include "math.h"
+#include "sysdolphin/baselib/psappsrt.h"
 
 extern f32 lbl_80201EF0;
 extern f32 lbl_80201EF8;
@@ -35,137 +37,10 @@ typedef struct HSD_JObj {
     Mtx mtx;
 } HSD_JObj;
 
-typedef struct HSD_psAppSRT {
-    struct HSD_psAppSRT *next;
-    struct HSD_Generator *gp;
-    Vec translate;
-    f32 rot[4];
-    Vec scale;
-    u8 status;
-    u8 frame;
-    u16 usedCount;
-    Mtx mtx;
-    Mtx mmtx;
-    f32 size_x;
-    f32 size_y;
-    u8 pad9C[6];
-    u8 billboard;
-} HSD_psAppSRT;
-
-struct HSD_Particle;
-
-typedef struct HSD_psUserFunc {
-    void (*create)(struct HSD_Particle *);
-    void (*destroy)(struct HSD_Particle *);
-    void (*setParam)(struct HSD_Particle *, u8, f32);
-} HSD_psUserFunc;
-
-typedef struct HSD_Generator {
-    struct HSD_Generator *next;
-    u32 kind;
-    f32 random;
-    f32 count;
-    HSD_JObj *jobj;
-    u16 genLife;
-    u16 type;
-    u8 bank;
-    u8 linkNo;
-    u8 texGroup;
-    u8 pad1B;
-    u16 idnum;
-    u16 life;
-    u8 *cmdList;
-    Vec pos;
-    Vec vel;
-    f32 grav;
-    f32 fric;
-    f32 size;
-    f32 radius;
-    f32 angle;
-    s32 numChild;
-    HSD_psAppSRT *appsrt;
-    HSD_psUserFunc *userfunc;
-    u8 pad5C[4];
-    f32 velZ; /* tornado: climb added every frame */
-} HSD_Generator;
-
-typedef struct HSD_Particle {
-    struct HSD_Particle *next;
-    u32 kind;
-    u8 bank;
-    u8 texGroup;
-    u8 poseNum;
-    u8 palNum;
-    u16 sizeCount;
-    u16 primColCount;
-    u16 envColCount;
-    GXColor primCol;
-    GXColor envCol;
-    u16 cmdWait;
-    u8 loopCount;
-    u8 linkNo;
-    u16 idnum;
-    u8 *cmdList;
-    u16 cmdPtr;
-    u16 cmdMarkPtr;
-    u16 cmdLoopPtr;
-    u16 life;
-    Vec vel;
-    f32 grav;
-    f32 fric;
-    Vec pos;
-    f32 size;
-    f32 rotate;
-    u16 aCmpCount;
-    u8 aCmpMode;
-    u8 aCmpParam1;
-    u8 aCmpParam2;
-    u8 pJObjOfs;
-    u16 matColCount;
-    u16 ambColCount;
-    u16 rotateCount;
-    f32 sizeTarget;
-    f32 rotateTarget;
-    u16 primColRemain;
-    u16 envColRemain;
-    GXColor primColTarget;
-    GXColor envColTarget;
-    u16 matColRemain;
-    u16 ambColRemain;
-    u16 aCmpRemain;
-    u8 aCmpParam1Target;
-    u8 aCmpParam2Target;
-    u8 matRGB;
-    u8 matA;
-    u8 ambRGB;
-    u8 ambA;
-    u8 matRGBTarget;
-    u8 matATarget;
-    u8 ambRGBTarget;
-    u8 ambATarget;
-    f32 trail;
-    HSD_Generator *gen;
-    HSD_psAppSRT *appsrt;
-    f32 *userdata;
-    s32 (*callback)(struct HSD_Particle *);
-} HSD_Particle;
-
-typedef struct HSD_psTexGroup {
-    u32 num;
-    s32 fmt;
-    s32 tlutfmt;
-    u32 width;
-    u32 height;
-    u32 palnum;
-    void *texTable[1];
-} HSD_psTexGroup;
 
 extern HSD_JObj *psPointJObjs[8];
 extern char lbl_801A838C[];
 extern char lbl_801FF420;
-typedef struct VT58 { s32 pad0; void (*cb)(void *); } VT58;
-typedef struct Own { u8 pad0[0x50]; s32 cnt; u8 pad54[4]; VT58 *vt; } Own;
-typedef struct E2 { struct E2 *next; u32 flags; u8 pad8[0x11]; u8 id; u8 pad1a[2]; u16 x1c; u16 x1e; u8 pad20[0x68]; Own *own; void *x8c; } E2;
 typedef struct PoolNode {
     char pad0[4];
     struct PoolNode *unk4;
@@ -178,8 +53,6 @@ static inline E2 *psNextParticle(E2 *pp) {
 }
 
 void psKillGeneratorParticles(E2 *arg0) {
-    extern void psRemoveParticleAppSRT(void *);
-    extern void psRemoveParticle(void *, void *);
     E2 *prev = NULL;
     E2 *cur;
     u16 key;
@@ -193,7 +66,7 @@ void psKillGeneratorParticles(E2 *arg0) {
                 cur->own->cnt--;
             }
             if (cur->x8c != NULL) {
-                psRemoveParticleAppSRT(cur);
+                psRemoveParticleAppSRT((RcObj *) cur);
             }
             if (cur->flags & 0x8000) {
                 u32 no = (cur->flags >> 12) & 7;
@@ -202,7 +75,7 @@ void psKillGeneratorParticles(E2 *arg0) {
                     psPointJObjs[no] = NULL;
                 }
             }
-            psRemoveParticle(cur, prev);
+            psRemoveParticle((HSD_ParticlePslist *) cur, (HSD_ParticlePslist *) prev);
             if (cur->own != NULL && cur->own->vt != NULL && cur->own->vt->cb != NULL) {
                 cur->own->vt->cb(cur);
             }
@@ -327,13 +200,7 @@ extern psFloatBuf psReadBuffer;
                     /* user callbacks */
 extern s32 *lbl_801FC678[64];               /* reference numbers of each bank */
 extern HSD_psTexGroup **psTexBanks[64];
-extern void *psStartParticleSub(void *, s32, s32, s32, s32);
 extern void *psStartGenerator(s32, s32, s32);
-extern void psSetPointJObj(s32, void *);
-extern s32 psAttachParticleAppSRT(void *, void *);
-extern s32 psAttachGeneratorAppSRT(void *, void *);
-extern s32 psRemoveParticleAppSRT(void *);
-extern void psRemoveParticle(void *, void *);
 
 static inline f32 HSD_ClampFloat(f32 value, f32 min, f32 max) {
     if (value < min) {
@@ -527,7 +394,7 @@ static inline void psLeaveJObj(HSD_Particle *pp) {
         pp->pos.z = pp->appsrt->mtx[2][3] +
                     (pp->appsrt->mtx[2][0] * pp->pos.x + pp->appsrt->mtx[2][1] * pp->pos.y +
                      pp->appsrt->mtx[2][2] * pp->pos.z);
-        psRemoveParticleAppSRT(pp);
+        psRemoveParticleAppSRT((RcObj *) pp);
     }
 }
 
@@ -582,7 +449,6 @@ static inline f32 absf(f32 x) {
     return x;
 }
 
-HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev);
 
 s32 applyForceJObj(void *arg0, void *arg1, f32 farg0, f32 farg1) {
     f32 dx, dy, dz, d, t;
@@ -796,14 +662,14 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     HSD_Particle *child;
                     s32 id = *list++ << 8;
                     id += *list++;
-                    child = psStartParticleSub(pp, pp->linkNo, pp->bank, id, 0);
+                    child = (HSD_Particle *) psStartParticleSub((void **) pp, pp->linkNo, pp->bank, id, 0);
                     if (child != NULL) {
                         child->idnum = pp->idnum;
                         child->gen = pp->gen;
                         if (pp->gen != NULL) {
                             pp->gen->numChild++;
                         }
-                        psAttachParticleAppSRT(child, pp->appsrt);
+                        psAttachParticleAppSRT((RcObj *) child, (RcObj *) pp->appsrt);
                         child->pos.x = pp->pos.x;
                         child->pos.y = pp->pos.y;
                         child->pos.z = pp->pos.z;
@@ -818,14 +684,14 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     if (lbl_801FC678[pp->bank] != NULL) {
                         id = lbl_801FC678[pp->bank][id];
                     }
-                    child = psStartParticleSub(pp, pp->linkNo, pp->bank, id, 0);
+                    child = (HSD_Particle *) psStartParticleSub((void **) pp, pp->linkNo, pp->bank, id, 0);
                     if (child != NULL) {
                         child->idnum = pp->idnum;
                         child->gen = pp->gen;
                         if (pp->gen != NULL) {
                             pp->gen->numChild++;
                         }
-                        psAttachParticleAppSRT(child, pp->appsrt);
+                        psAttachParticleAppSRT((RcObj *) child, (RcObj *) pp->appsrt);
                         child->pos.x = pp->pos.x;
                         child->pos.y = pp->pos.y;
                         child->pos.z = pp->pos.z;
@@ -844,7 +710,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                             psSetGeneratorJObj(gp, pp->gen->jobj);
                         }
                         if (pp->appsrt != NULL) {
-                            psAttachGeneratorAppSRT(gp, pp->appsrt);
+                            psAttachGeneratorAppSRT((RcObj *) gp, (RcObj *) pp->appsrt);
                         }
                         psSetGeneratorPos(gp, pp);
                     }
@@ -863,7 +729,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                             psSetGeneratorJObj(gp, pp->gen->jobj);
                         }
                         if (pp->appsrt != NULL) {
-                            psAttachGeneratorAppSRT(gp, pp->appsrt);
+                            psAttachGeneratorAppSRT((RcObj *) gp, (RcObj *) pp->appsrt);
                         }
                         gp->kind &= 0xF1FFFFFF;
                         gp->kind |= (flags & 7) << 25;
@@ -887,7 +753,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                             psSetGeneratorJObj(gp, pp->gen->jobj);
                         }
                         if (pp->appsrt != NULL) {
-                            psAttachGeneratorAppSRT(gp, pp->appsrt);
+                            psAttachGeneratorAppSRT((RcObj *) gp, (RcObj *) pp->appsrt);
                         }
                         gp->kind &= 0xF1FFFFFF;
                         gp->kind |= (flags & 7) << 25;
@@ -940,7 +806,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     if (lbl_801FC678[pp->bank] != NULL) {
                         id = lbl_801FC678[pp->bank][id];
                     }
-                    child = psStartParticleSub(pp, pp->linkNo, pp->bank, id, 0);
+                    child = (HSD_Particle *) psStartParticleSub((void **) pp, pp->linkNo, pp->bank, id, 0);
                     if (child != NULL) {
                         child->pos.x = pp->pos.x;
                         child->pos.y = pp->pos.y;
@@ -951,7 +817,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                             pp->gen->numChild++;
                         }
                         if (pp->appsrt != NULL) {
-                            psAttachParticleAppSRT(child, pp->appsrt);
+                            psAttachParticleAppSRT((RcObj *) child, (RcObj *) pp->appsrt);
                         }
                         psInterpretParticle(child, pp);
                     }
@@ -1009,7 +875,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                         pp->pos.z = pp->appsrt->mtx[2][3] +
                                     (pp->appsrt->mtx[2][0] * pp->pos.x + pp->appsrt->mtx[2][1] * pp->pos.y +
                                      pp->appsrt->mtx[2][2] * pp->pos.z);
-                        psRemoveParticleAppSRT(pp);
+                        psRemoveParticleAppSRT((RcObj *) pp);
                     }
                     break;
                 case 0xB3: /* alpha compare */
@@ -1062,7 +928,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     HSD_Particle *child;
                     s32 id = *list++ << 8;
                     id += *list++;
-                    child = psStartParticleSub(pp, pp->linkNo, pp->bank, id, 0);
+                    child = (HSD_Particle *) psStartParticleSub((void **) pp, pp->linkNo, pp->bank, id, 0);
                     if (child != NULL) {
                         child->pos.x = pp->pos.x;
                         child->pos.y = pp->pos.y;
@@ -1076,7 +942,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                             pp->gen->numChild++;
                         }
                         if (pp->appsrt != NULL) {
-                            psAttachParticleAppSRT(child, pp->appsrt);
+                            psAttachParticleAppSRT((RcObj *) child, (RcObj *) pp->appsrt);
                         }
                         psInterpretParticle(child, pp);
                     }
@@ -1089,7 +955,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     if (lbl_801FC678[pp->bank] != NULL) {
                         id = lbl_801FC678[pp->bank][id];
                     }
-                    child = psStartParticleSub(pp, pp->linkNo, pp->bank, id, 0);
+                    child = (HSD_Particle *) psStartParticleSub((void **) pp, pp->linkNo, pp->bank, id, 0);
                     if (child != NULL) {
                         child->pos.x = pp->pos.x;
                         child->pos.y = pp->pos.y;
@@ -1103,7 +969,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                             pp->gen->numChild++;
                         }
                         if (pp->appsrt != NULL) {
-                            psAttachParticleAppSRT(child, pp->appsrt);
+                            psAttachParticleAppSRT((RcObj *) child, (RcObj *) pp->appsrt);
                         }
                         psInterpretParticle(child, pp);
                     }
@@ -1495,12 +1361,12 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
             pp->gen->numChild--;
         }
         next = pp->next;
-        if (pp->appsrt != NULL && psRemoveParticleAppSRT(pp) == 0 && prev == NULL &&
+        if (pp->appsrt != NULL && psRemoveParticleAppSRT((RcObj *) pp) == 0 && prev == NULL &&
             (HSD_Particle *) psGetParticleList(pp->linkNo) != next) {
             next = (HSD_Particle *) psGetParticleList(pp->linkNo);
         }
         psClearPointJObj((u8 *) pp);
-        psRemoveParticle(pp, prev);
+        psRemoveParticle((HSD_ParticlePslist *) pp, (HSD_ParticlePslist *) prev);
         return next;
     }
 
@@ -1513,7 +1379,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
         f32 radius;
         f32 x, y, z;
 
-        pp->vel.z += gen->velZ;
+        pp->vel.z += gen->aux.tornado.velZ;
         radius = absf(gen->radius);
         radius += pp->vel.z * tanf(absf(gen->angle));
         radius *= pp->vel.y;
@@ -1543,7 +1409,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
         if (psPointJObjs[no] == NULL) {
             HSD_JObj *jobj = (HSD_JObj *) HSD_JObjAlloc();
             if (jobj != NULL) {
-                psSetPointJObj(no + 1, jobj);
+                psSetPointJObj(no + 1, (RefObj *) jobj);
                 HSD_JObjUnref(jobj);
             }
         }
@@ -1561,7 +1427,6 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
     return pp->next;
 }
 
-HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev);
 
 void psRunParticles(u32 arg0) {
     HSD_Particle *next;

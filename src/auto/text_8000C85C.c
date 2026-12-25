@@ -15,6 +15,7 @@
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/arq.h"
+#include "sysdolphin/baselib/class.h"
 extern char aramRequest[];
 extern s32 aramFileBase;
 extern u32 aramFileAreaSize;
@@ -91,16 +92,8 @@ typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
 extern E88 *packTable;
 extern E88 *packFound;
-extern int heapAlloc();
 extern u8 sysWork[];
-void heapFree();
-int heapAlloc();
-void *heapAllocEnd(char *heap, s32 size);
-void heapReport(void *arg0);
-s32 heapCountFree(void *arg0);
-s32 heapCountUsed(s32 arg0);
 s32 poolCreate(s32 arg0, s32 arg1);
-extern void hsdDumpClassStat(int, int, int);
 extern char lbl_8017B8B8[];
 extern char lbl_801FD8B8;
 
@@ -195,7 +188,6 @@ s32 aramFileFree(u32 *arg0) {
 }
 
 s32 aramFileLoad(s32 arg0, s32 arg1) {
-    extern void heapFree(void *, s32);
     s32 res;
     s32 blk;
     u32 r;
@@ -208,7 +200,7 @@ s32 aramFileLoad(s32 arg0, s32 arg1) {
         return 0;
     }
     res = aramFileAdd((const char *) arg0, (void *) blk, heapGetBlockSize(mainHeap, blk), arg1);
-    heapFree(mainHeap, blk);
+    heapFree((Blk **) mainHeap, (Blk *) blk);
     return res;
 }
 
@@ -467,8 +459,6 @@ static inline u32 **getEntries(char *files) {
 
 void aramFileCompact(void) {
     extern AramFiles aramFiles;
-    extern void *heapAlloc(void *, s32);
-    extern void heapFree(void *, void *);
     u32 min;
     u32 **p;
     u32 *best;
@@ -493,12 +483,12 @@ void aramFileCompact(void) {
         if (best[4] == *pos) {
             *pos += best[5];
         } else {
-            buf = heapAlloc(mainHeap, best[5]);
+            buf = (void *) heapAlloc((Blk **) mainHeap, best[5]);
             readAramReq(base + 0x1C, best[4], (s32)buf, best[5]);
             best[4] = *pos;
             writeAramReq(base + 0x1C, best[4], (s32)buf, best[5]);
             *pos += best[5];
-            heapFree(mainHeap, buf);
+            heapFree((Blk **) mainHeap, buf);
         }
     }
     for (p = getEntries(base); *p != (u32 *)1; p = (u32 **)p[2]) {

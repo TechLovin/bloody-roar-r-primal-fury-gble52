@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+typedef struct EffSprite { void *next; u16 flags; u8 active; u8 hi; f32 pos[3]; f32 size[2]; s32 color; f32 *uv; u16 h24; u16 tex; s32 w28; f32 scale; } EffSprite;
+
 void drawInit(s32 arg0, s32 arg1);
 void drawFrameReset(void);
 void drawExit(void);
@@ -109,6 +111,7 @@ void *primAlloc(u8 type);
 void primAppend(void *arg0);
 void primAddLine(f32 *p, f32 *q, s32 arg2, s32 arg3, s8 arg4, s32 arg5);
 u32 primAddLineStrip(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags);
+EffSprite *primAddSprite(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *arg6, u16 arg7, f32 scale);
 u32 primAddTriFan(void *verts, void *colors, void *uv, void *rot, void *scale, u16 count, u32 tex, s32 arg7, u16 flags);
 void primAddCircle(f32 *p, s32 arg1, s8 arg2, s8 arg3, s16 arg4, f32 a);
 void primAddDisc(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5, u16 flags, f32 f1, f32 f2);

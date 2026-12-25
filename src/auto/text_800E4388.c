@@ -15,6 +15,7 @@
 #include "auto/text_8000984C.h"
 #include "game/eft_main.h"
 #include "string.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 extern f32 lbl_80201504;
 extern f32 lbl_80201508;
 extern s32 **fxSparkPool;
@@ -92,52 +93,12 @@ typedef struct E5Owner {
     u8 pad4A[2];
     s16 *f4C;
 } E5Owner;
-typedef struct E59AC_Node { struct E59AC_Node *unk0; struct E59AC_Node *unk4; void *unk8; void *unkC; } E59AC_Node;
-typedef struct E59AC {
-    s32 unk0; s32 state; s32 unk8; E59AC_Node *unkC; E59AC_Node *unk10; s32 gobj; s32 *owner; s32 targetNo;
-    s32 pad20; s32 unk24; u8 pad28[0x1C]; s16 unk44; s16 unk46; s16 unk48; s16 unk4A; u8 pad4C[0x1C]; s32 unk68; u8 pad6C[4];
-} E59AC;
-typedef struct E4388 {
-    s32 flags;
-    s32 unk4;
-    void *unk8;
-    void *unkC;
-    s32 unk10;
-    u8 pad14[0xC];
-    s32 gobj;
-    s32 *owner;
-    s16 targetNo;
-    u8 pad2A[0x16];
-    s32 posMtx;
-    s32 dirMtx;
-    u8 pad48[0x30];
-    s32 spreadMin;
-    s32 spreadMax;
-    f32 bendAngle;
-    u8 pad84[8];
-    s16 perShot;
-    u8 pad8E[2];
-} E4388;
 
 #define W32_(v) (*(volatile f32 *)0xCC008000 = (v))
 
 #define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
 
-typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
-typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
-typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 unk8; s32 unkC; } AllocNode;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern int heapAlloc();
-void heapFree();
-int heapAlloc();
-s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
-extern void heapFree(void *, s32);
-s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
-void fxTexLoad(s32 a0, s32 arg1, s32 arg2, s32 arg3);
-extern E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern E4388 *fxBoltCreate(s32, s32 *, s32, u32, u32);
-extern void fxTexLoad(s32, s32, s32, s32);
 
 typedef struct BoltVec { f32 x, y, z; } BoltVec;
 typedef struct BoltPoint { struct BoltPoint *self; struct BoltPoint *prev; struct BoltPoint *next; BoltVec pos; } BoltPoint;
@@ -396,14 +357,13 @@ static inline void releaseBolt_E4C50(void **bolt) {
 
 E4388 *fxBoltCreate(s32 arg0, s32 *arg1, s32 arg2, u32 arg3, u32 arg4) {
     extern f32 lbl_80201500;
-    extern void GObj_SetupGXLink(s32, void *, s32, s32);
     s32 h;
     E4388 *p = (E4388 *)taskCreateFromPool(0x10, (s32)fxBoltTask, (AllocNode **)fxBoltTaskPool);
     if (p == NULL) {
         return NULL;
     }
     h = GObj_Create(0xA074, 0xA, 0);
-    GObj_SetupGXLink(h, (void *)fxBoltGXProc, 0x14, 0xFF);
+    GObj_SetupGXLink((N164 *) h, (s32) fxBoltGXProc, 0x14, 0xFF);
     GObj_InitUserData((void *)h, 0x74, (void *)fxBoltFree, p);
     memset(p, 0, 0x90);
     p->unk4 = 1;
@@ -764,7 +724,7 @@ void fxBoltGXProc(u8 *arg0, u32 arg1) {
     if (arg1 == 2) {
         f32 *a, *b;
         u8 *n;
-        fxTexLoad(*(s32 *)(*(u8 **)(p + 0x10) + 4), *(s32 *)(p + 0x14), 0, 0);
+        fxTexLoad((S9E4C *) (*(s32 *)(*(u8 **)(p + 0x10) + 4)), *(s32 *)(p + 0x14), 0, 0);
         fxBoltSetupGX(*(s32 *)p);
         GXClearVtxDesc();
         GXSetVtxDesc(9, 1);
@@ -891,7 +851,7 @@ E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         return NULL;
     }
     h = GObj_Create(0x8000, 0x1E, 0);
-    GObj_SetupGXLink(h, (void *)fxSparkGXProc, 0x14, 0xFF);
+    GObj_SetupGXLink((N164 *) h, (s32) fxSparkGXProc, 0x14, 0xFF);
     GObj_InitUserData((void *)h, 0xA, (void *)fxSparkFree, p);
     memset(p, 0, 0x70);
     p->unk0 = 0;
@@ -937,7 +897,6 @@ E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
     extern void fxSparkInitPath(void *);
     extern void fxSparkMove(void *, void *);
-    extern void HSD_GObjFree(void *);
     s32 i;
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -1073,8 +1032,6 @@ extern f32 lbl_8019B754[];
 extern f32 lbl_80201510;
 
 void fxSparkInitPath(E5Owner *arg0) {
-    extern s32 modelGetMappedJointMtx(s32, u32, s32);
-    extern void *heapAlloc(void *, s32);
     E5List *it;
     u32 v;
     u8 *p;
@@ -1085,7 +1042,7 @@ void fxSparkInitPath(E5Owner *arg0) {
     f32 scale;
 
     sz = arg0->f44 * sizeof(s32) + arg0->f44 * sizeof(f32) + arg0->f44 * sizeof(f32) + arg0->f48 * (arg0->f46 * sizeof(f32)) + arg0->f48 * (arg0->f46 * sizeof(f32)) + arg0->f48 * (arg0->f46 * sizeof(f32)) + arg0->f48 * (arg0->f46 * sizeof(s16));
-    p = (u8 *)heapAlloc(mainHeap, sz);
+    p = (u8 *)heapAlloc((Blk **) mainHeap, sz);
     memset(p, 0, sz);
     arg0->f34 = p;
     p = assignArray_E5F70((void **)&arg0->f38, p, arg0->f44, sizeof(s32));
@@ -1112,7 +1069,7 @@ void fxSparkInitPath(E5Owner *arg0) {
     sp = arg0->f4C;
     sp++;
     for (ofs = 0; *sp > 0; ofs += sizeof(f32)) {
-        *(s32 *)(arg0->f38 + ofs) = modelGetMappedJointMtx(h, v, *sp);
+        *(s32 *)(arg0->f38 + ofs) = modelGetMappedJointMtx((void *) h, (F7Src *) v, *sp);
         *(f32 *)(arg0->f3C + ofs) = scale * lbl_8019B754[*sp++];
     }
 }
@@ -1290,7 +1247,7 @@ void fxSparkGXProc(u8 *arg0, u32 arg1) {
             f32 *a, *b;
             u8 *n;
             s16 *h;
-            fxTexLoad(*(s32 *)(*(u8 **)(p + 0x24) + 4), *(s32 *)(p + 0x28), 0, 0);
+            fxTexLoad((S9E4C *) (*(s32 *)(*(u8 **)(p + 0x24) + 4)), *(s32 *)(p + 0x28), 0, 0);
             fxSparkSetupGX(p);
             GXSetVtxDesc(0xD, 1);
             GXClearVtxDesc();
@@ -1440,7 +1397,6 @@ void fxSparkDraw(FxSegB *seg, BoltVec *dir) {
 }
 
 void fxSparkFree(void *a) {
-    void heapFree(void *, s32);
     u8 *arg0 = a;
     s32 **node = *(s32 ***)(arg0 + 0x10);
     while (*node != (s32 *)1) {
@@ -1451,7 +1407,7 @@ void fxSparkFree(void *a) {
         node = (s32 **)node[2];
     }
     if (*(u32 *)(arg0 + 0x34) != 0) {
-        heapFree(mainHeap, *(u32 *)(arg0 + 0x34));
+        heapFree((Blk **) mainHeap, (Blk *) (*(u32 *)(arg0 + 0x34)));
     }
     taskDelete(arg0);
 }

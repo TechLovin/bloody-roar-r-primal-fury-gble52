@@ -16,20 +16,7 @@
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern u32 padAll[];
-typedef struct ObjA3 {
-    u8 pad0[2];
-    u8 f2;
-    u8 f3;
-    u8 f4;
-    u8 pad5;
-    u8 f6;
-    u8 f7;
-    void (*f8)(void *, s32);
-    u8 padC[4];
-    void *f10;
-} ObjA3;
 extern u8 sysWork[];
-void dbgMenuRun(ObjA3 *o);
 void bgmCheckDiscError(void) {
     if (DTKGetState() != 0U) {
         DTKGetCurrentTrack();

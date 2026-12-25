@@ -14,6 +14,7 @@
 #include "stdio.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000709C.h"
 extern char sndRequests[];
 extern s32 bgmTrack;
 extern s32 lbl_801FF618;
@@ -29,8 +30,6 @@ extern void **sndGroupList;
 typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
 s32 sndFXStartPara(s32, ...);
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-void heapFree();
-extern void heapFree(void *, s32);
 s32 sndLoadGroup(s32 arg0, s32 arg1) {
     extern char lbl_801FEA40[8];
     extern char lbl_801FEA48[8];
@@ -66,7 +65,7 @@ s32 sndLoadGroup(s32 arg0, s32 arg1) {
         return 0;
     }
     r27 = sndPushGroup(b, arg1, d, c, a);
-    heapFree(mainHeap, d);
+    heapFree((Blk **) mainHeap, (Blk *) d);
     node = (s32 *)HSD_AudioMalloc(0x10);
     node[1] = a;
     node[2] = b;

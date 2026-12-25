@@ -2,6 +2,13 @@
 #define AUTO_TEXT_800C5380_H
 
 #include "common.h"
+#include "auto/text_80016DE4.h"
+
+typedef struct EVt800C5380 { u8 pad[0x40]; void *f40; } EVt800C5380;
+typedef struct EObj800C5380 { EVt800C5380 *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj800C5380;
+typedef struct ESlot800C5380 { u32 flags; u8 pad4[0xA4]; EObj800C5380 *obj; void *link; } ESlot800C5380;
+typedef struct EOwner800C5380 { u32 flags; u8 pad4[0x2C]; void *jobj; s32 count; ESlot800C5380 *slots; } EOwner800C5380;
+struct EOwner800C5380;
 
 extern u32 parUserFuncs[];
 
@@ -12,6 +19,9 @@ void vec2Lerp(void *arg0, void *arg1, void *arg2, f32 farg0);
 void mtxFromYAxis(f32 *out, f32 *in);
 void mtxFromYDir(f32 *arg0, f32 *arg1);
 void mtxFromAxisDir(f32 *arg0, s32 arg1, f32 *arg2);
+s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
+s32 modelGetMappedPart(void *arg0, F7Src *arg1, s32 arg2);
+void modelSetupMtx(EOwner800C5380 *p);
 s32 fxViewRun(void);
 void fxViewInit(void);
 void fxViewFree(void);

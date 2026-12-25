@@ -6,6 +6,8 @@
 #include "sysdolphin/baselib/particle.h"
 #include "sysdolphin/baselib/pslist.h"
 #include "dolphin/os.h"
+#include "sysdolphin/baselib/psappsrt.h"
+#include "sysdolphin/baselib/psinterpret.h"
 
 extern s32 *tbl;
 typedef struct RelocEnt {
@@ -16,44 +18,6 @@ typedef struct RelocEnt {
     u16 unk16;
     u32 slots[1];
 } RelocEnt;
-typedef struct Obj801657 {
-    u8 pad0[4];
-    u32 kind;
-    u8 u8_;
-    u8 texGroup;
-    u8 poseNum;
-    u8 palNum;
-    s16 sizeCount;
-    s16 primColCount;
-    s16 envColCount;
-    u8 primColR, primColG, primColB, primColA, envColR, envColG, envColB, envColA;
-    u16 cmdWait;
-    u8 pad1C;
-    u8 linkNo;
-    u16 idnum;
-    u32 cmdList;
-    s16 cmdPtr;
-    s16 cmdMarkPtr;
-    s16 pad28;
-    s16 life;
-    f32 vx, vy, vz, grav, fric, x, y, z, size, rotate;
-    s16 u54;
-    u8 u56, u57, u58, u59;
-    s16 u5A, u5C, u5E;
-    u8 pad60[4];
-    f32 u64;
-    s16 u68, u6A;
-    u8 pad6C[8];
-    s16 u74, u76, u78;
-    u8 pad7A[2];
-    u8 u7C, u7D, u7E, u7F;
-    f32 u80x;
-    f32 u84;
-    void *gen;
-    s32 u8C;
-    s32 u90;
-    s32 u94;
-} Obj801657;
 typedef struct Par801657 {
     u8 pad[0x1C];
     u16 idnum;
@@ -62,10 +26,6 @@ typedef struct Par801657 {
     void *appsrt;
     void (**userfunc)(void *);
 } Par801657;
-typedef struct RefObj { u8 pad[4]; u16 refs; } RefObj;
-typedef struct VT58 { s32 pad0; void (*cb)(void *); } VT58;
-typedef struct Own { u8 pad0[0x50]; s32 cnt; u8 pad54[4]; VT58 *vt; } Own;
-typedef struct Emitter { struct Emitter *next; u8 pad4[0x19]; u8 id; u8 pad1e[0x6A]; Own *own; void *x8c; } Emitter;
 
 /* The particle banks: reference numbers, texture groups, form groups and command lists of each. */
 s32 *lbl_801FC678[64];
@@ -253,8 +213,6 @@ void psExit(void) {
 }
 
 Obj801657 *psGenerateParticle0(void **list, s32 linkNo, s32 bank, s32 a3, s32 a4, u32 a5, s32 a6, s32 a7, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, Par801657 *par, s32 flag) {
-    extern void psAttachParticleAppSRT(void *, void *);
-    extern void psInterpretParticle(void *, s32);
     Obj801657 *o = (Obj801657 *)psAllocParticle(list, linkNo);
     if (o == NULL) {
         return NULL;
@@ -266,7 +224,7 @@ Obj801657 *psGenerateParticle0(void **list, s32 linkNo, s32 bank, s32 a3, s32 a4
     }
     o->u8C = 0;
     if (par != NULL && par->appsrt != NULL) {
-        psAttachParticleAppSRT(o, par->appsrt);
+        psAttachParticleAppSRT((RcObj *) o, par->appsrt);
     }
     o->u8_ = bank;
     o->linkNo = linkNo;
@@ -331,7 +289,7 @@ Obj801657 *psGenerateParticle0(void **list, s32 linkNo, s32 bank, s32 a3, s32 a4
     }
     o->u94 = 0;
     if (flag != 0) {
-        psInterpretParticle(o, 0);
+        psInterpretParticle((HSD_Particle *) o, 0);
     }
     return o;
 }
@@ -375,8 +333,6 @@ Obj801657 *psStartParticle(s32 linkNo, s32 bank, s32 id) {
 }
 
 void psKillParticle(Emitter *arg0) {
-    extern void psRemoveParticleAppSRT(void *);
-    extern void psRemoveParticle(void *, void *);
     Emitter *prev = NULL;
     Emitter *cur;
     for (cur = (Emitter *) psGetParticleList(arg0->id); cur != NULL; prev = cur, cur = cur->next) {
@@ -385,10 +341,10 @@ void psKillParticle(Emitter *arg0) {
                 arg0->own->cnt--;
             }
             if (arg0->x8c != NULL) {
-                psRemoveParticleAppSRT(arg0);
+                psRemoveParticleAppSRT((RcObj *) arg0);
             }
             psClearPointJObj((u8 *) cur);
-            psRemoveParticle(cur, prev);
+            psRemoveParticle((HSD_ParticlePslist *) cur, (HSD_ParticlePslist *) prev);
             if (arg0->own != NULL && arg0->own->vt != NULL && arg0->own->vt->cb != NULL) {
                 arg0->own->vt->cb(arg0);
             }

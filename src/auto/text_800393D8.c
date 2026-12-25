@@ -54,14 +54,6 @@ void moveInit(u8 *arg0, s32 unused1) {
 typedef struct F3A254Tbl {
     char pad[0xC]; f32 c; char pad2[0x1C]; f32 x2c;
 } F3A254Tbl;
-typedef struct F3A254Sub { char pad[0x2C4]; char *unk2C4; } F3A254Sub;
-typedef struct F3A254Obj {
-    char pad0[0x38]; F3A254Sub *unk38; char pad3C[0x6C]; f32 a8; char padAC[0xC]; f32 b8; char padBC[0xC]; f32 c8;
-} F3A254Obj;
-typedef struct F3A254Peer { char pad[0x108]; F3A254Obj *model; } F3A254Peer;
-typedef struct F3A254 {
-    char pad0[0x38]; F3A254Peer *enemy; char pad3C[0xCC]; F3A254Obj *model; char pad10C[0x28]; s32 effectFlags;
-} F3A254;
 void moveApply(s32 arg0, s32 unused1) {
     modelMove(*(void **)(arg0 + 0x108), (f32 *)(arg0 + 0x1EC));
     modelRotate((char *) (*(s32 *)(arg0 + 0x108)), *(s32 *)(arg0 + 0x20C));

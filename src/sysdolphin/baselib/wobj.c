@@ -16,33 +16,6 @@ extern char lbl_801FF2A4;
 typedef struct F170C { u8 pad[0x18]; u32 f18; } F170C;
 typedef struct F170B { u8 pad[0x18]; F170C *f18; } F170B;
 typedef struct F170A { u8 pad0[8]; u32 flags; u8 padC[0xC]; F170B *aobj; } F170A;
-typedef struct N801546C0 {
-    struct N801546C0 *next;
-    int unk4;
-    void *unk8;
-    void *unkC;
-    int unk10;
-    int unk14;
-    void *unk18;
-} N801546C0;
-typedef struct HdTgt { char pad[0x18]; struct Nd *node; } HdTgt;
-typedef struct Hd { char pad0[8]; u32 flags; f32 val; char pad1[8]; HdTgt *tgt; } Hd;
-typedef struct { char pad[4]; char a[0xC]; s32 robjdesc; } Src80156308;
-typedef struct { char pad[0x1C]; u32 robj; } Dst80156308;
-typedef struct Nd { u8 pad0[8]; struct Nd *next; struct Nd *parent; struct Nd *child; u32 flags; s32 val; } Nd;
-void HSD_AObjRemove(void *);
-typedef struct Obj8013F8EC {
-    char pad[0x14];
-    void *unk14;
-    void *unk18;
-} Obj8013F8EC;
-void HSD_AObjRemove(void *);
-void HSD_AObjRemove(void *);
-void HSD_AObjRemove();
-void HSD_AObjRemove(Obj8013F8EC *arg0);
-extern void HSD_WObjGetPosition();
-void HSD_RObjAddAnimAll(N801546C0 *a, N801546C0 *b);
-typedef struct V3_6480 { s32 a, b, c; } V3_6480;
 void HSD_WObjReqAnim(void *arg0, f32 farg0) {
     if (arg0 != NULL) {
         HSD_AObjReqAnim(M2C_FIELD(arg0, void **, 0x18), farg0);
@@ -51,21 +24,16 @@ void HSD_WObjReqAnim(void *arg0, f32 farg0) {
 }
 
 void HSD_WObjAddAnim(u32 *arg0, s32 *arg1) {
-    void HSD_AObjRemove();
-    void HSD_RObjAddAnimAll(s32, s32);
     if (arg0 != NULL && arg1 != NULL) {
         if (arg0[6] != 0) {
-            HSD_AObjRemove(arg0[6]);
+            HSD_AObjRemove((Obj8013F8EC *) arg0[6]);
         }
         arg0[6] = HSD_AObjLoadDesc(arg1[0]);
-        HSD_RObjAddAnimAll(arg0[7], arg1[1]);
+        HSD_RObjAddAnimAll((N801546C0 *) arg0[7], (N801546C0 *) arg1[1]);
     }
 }
 
 void WObjUpdateFunc(F170A *arg0, s32 arg1, f32 *arg2) {
-    extern void HSD_WObjSetPositionX(void *, f32);
-    extern void HSD_WObjSetPositionY(void *, f32);
-    extern void HSD_WObjSetPositionZ(void *, f32);
     extern char lbl_801A6F14[];
     extern char lbl_801A6F20[];
     extern char lbl_801FF2A0;
@@ -98,13 +66,13 @@ void WObjUpdateFunc(F170A *arg0, s32 arg1, f32 *arg2) {
             self->flags |= 1;
             break;
         case 5:
-            HSD_WObjSetPositionX(self, *val);
+            HSD_WObjSetPositionX((Hd *) self, *val);
             break;
         case 6:
-            HSD_WObjSetPositionY(self, *val);
+            HSD_WObjSetPositionY((Hd *) self, *val);
             break;
         case 7:
-            HSD_WObjSetPositionZ(self, *val);
+            HSD_WObjSetPositionZ((Hd *) self, *val);
             break;
         }
     }
@@ -169,7 +137,6 @@ void HSD_WObjSetPosition(void *arg0, s32 arg1_) {
 
 extern char lbl_801FF2AC;
 extern char lbl_801FF2B4;
-typedef V3_6480 V3_6744;
 void HSD_WObjSetPositionX(Hd *h, f32 farg0) {
     Nd *o;
     if (h != NULL) {

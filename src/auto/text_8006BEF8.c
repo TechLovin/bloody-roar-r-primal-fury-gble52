@@ -50,11 +50,7 @@ extern GSt gameWork;
 extern u32 padAll[];
 extern void scrInit(Obj6D *, s32, s32, s32);
 extern s32 scrTask();
-extern int heapAlloc();
 extern u8 sysWork[];
-void heapFree();
-int heapAlloc();
-extern void heapFree(void *, s32);
 extern u8 padStates[];
 extern u8 videoConfig[];
 s32 unlockRun(s32 unused0) {
@@ -374,7 +370,7 @@ void scrAlloc(Obj6C *o, s32 a, s32 b, s32 c) {
     o->globalCount = b;
     o->localCount = c;
     o->size = o->globalCount + ((u32)(o->threadCount * 0x60) >> 2) + o->localCount * (o->threadCount - 1);
-    o->threads = (void *)heapAlloc(mainHeap, o->size << 2);
+    o->threads = (void *)heapAlloc((Blk **) mainHeap, o->size << 2);
     o->globals = (char *)o->threads + ((o->threadCount * 0x60) & ~3);
     o->locals = o->globals + o->globalCount * 4;
     memset(o->threads, 0, (o->threadCount * 0x60) & ~3);
@@ -578,7 +574,7 @@ s32 scrTask(O6D *p, s32 flags) {
         p->asset = NULL;
         p->f28 = 0;
         if (p->work != NULL) {
-            heapFree(mainHeap, (s32)p->work);
+            heapFree((Blk **) mainHeap, (Blk *) ((s32)p->work));
         }
         p->work = NULL;
         taskDelete(p);

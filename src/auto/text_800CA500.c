@@ -20,6 +20,7 @@
 #include "auto/text_8000984C.h"
 #include "game/eft_main.h"
 #include "string.h"
+#include "sysdolphin/baselib/generator.h"
 extern char btlHitWork[];
 extern s32 **fxModelPool;
 extern s32 **fxScriptPool;
@@ -64,34 +65,6 @@ static inline void push_free(s32 **head, s32 *n) {
 }
 
 /* state of one effect script; names are a GUESS from fxOpFlow */
-typedef struct FxScript {
-    s32 regs[16];
-    u32 *loopStart;
-    s32 loopCount;
-    s32 repeat;
-    u8 pad4C[4];
-    u32 *pc;
-    u8 pad54[4];
-    s32 cmp;
-    s32 value;
-    s32 wait;
-    u32 *handler;
-} FxScript;
-typedef struct FxLink { u8 pad00[0x2C]; s32 gobj; } FxLink;
-typedef struct FxModel { s32 flags; FxLink *link; s32 tree; s32 unkC; } FxModel;
-typedef struct FxList { s32 unk0; struct FxList *next; struct FxList *prev; } FxList;
-typedef struct FxOwner {
-    s32 flags;
-    s32 state;
-    s32 target;
-    s32 targetNo;
-    FxScript *scripts[8];
-    s32 scriptCount;
-    FxModel *models[8];
-    s32 modelCount;
-    FxList list58;
-    FxList list64;
-} FxOwner;
 /* model record of a joint tree, 0xB4 bytes; the tree has them at 0x38, count at 0x34 */
 typedef struct FxMaterial { u8 ambient[4]; u8 diffuse[4]; u8 specular[4]; f32 alpha; f32 shininess; } FxMaterial;
 typedef struct FxRgba { u8 r; u8 g; u8 b; u8 a; } FxRgba;
@@ -172,28 +145,17 @@ typedef struct FxTables { f32 mtx[4][4]; FxOp ops[18]; } FxTables;
 
 
 
-typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
-typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
-typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
-typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
-typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
-typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 unk8; s32 unkC; } AllocNode;
+typedef struct AllocNode800CA500 { struct AllocNode800CA500 *next; struct AllocNode800CA500 *prev; s32 unk8; s32 unkC; } AllocNode800CA500;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern u32 padAll[];
 extern u8 sysWork[];
-s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
-f32 colFindDeepest(LstHead *arg0, void *arg1);
-void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
 #undef memcpy
 
-s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
-extern void psStartParticle(s32, s32, s32);
 u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void *taskCreateFromPool(s32, void *, s32);
     extern char lbl_8019A940[];
@@ -1061,6 +1023,7 @@ static inline void fx_set_reg(FxScript *script, u32 reg, void *src, u32 count) {
 }
 
 u32 *fxOpCreate(FxOwner *a, FxScript *b, u32 *p) {
+    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
     s32 *x;
     s32 *y;
     FxOwner *obj;
@@ -1858,6 +1821,7 @@ static inline FxDobj *fx_part_first_dobj(FxPart *part) {
 }
 
 u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
+    extern s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2); /* used differently here than in its header */
     extern void modelUpdate(void *);
     extern void modelSetupMtx(void *);
     s32 *a;
@@ -2570,6 +2534,7 @@ static inline D4Dobj *d4_joint_get_dobj(D4Joint *joint, u32 index) {
 }
 
 u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
+    extern s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2); /* used differently here than in its header */
     extern s32 camGetCObj(); /* used differently here than in its header */
     extern u32 HSD_Rand(); /* used differently here than in its header */
     s32 *a;
@@ -4571,10 +4536,6 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
 
 u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
     extern s32 psStartGenerator();
-    extern s32 psStartGeneratorJObj();
-    extern s32 psStartGeneratorJObjDelayed();
-    extern void psSetPointJObj();
-    extern s32 psStartParticle();
     D4Obj *obj = (D4Obj *)arg0;
     u32 kind = (*p >> 16) & 0xFF;
     D7DE4Obj *o;
@@ -4601,11 +4562,11 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
         p = fxGetOperand((s32 *)ctx, (s32 **)&d, p);
         p = fxGetOperand((s32 *)ctx, (s32 **)&e, p);
         if (*p == 0) {
-            r = psStartGeneratorJObj(*a, *b, *d, *e);
+            r = (s32) psStartGeneratorJObj(*a, *b, *d, (RefObj *) *e);
             *(s32 *)(ctx + 0x5C) = r;
             *(s32 *)(ctx + 0x58) = r;
         } else {
-            r = psStartGeneratorJObjDelayed(*a, *b, *d, *e);
+            r = (s32) psStartGeneratorJObjDelayed(*a, *b, *d, (RefObj *) *e);
             *(s32 *)(ctx + 0x5C) = r;
             *(s32 *)(ctx + 0x58) = r;
         }
@@ -4643,7 +4604,7 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
         break;
     case 6:
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
-        psSetPointJObj(*b, *a);
+        psSetPointJObj(*b, (RefObj *) *a);
         break;
     case 7:
         psClearTargetJObjs();
@@ -4656,7 +4617,7 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
     case 9:
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         p = fxGetOperand((s32 *)ctx, (s32 **)&g, p);
-        r = psStartParticle(*a, *b, *g);
+        r = (s32) psStartParticle(*a, *b, *g);
         *(s32 *)(ctx + 0x5C) = r;
         *(s32 *)(ctx + 0x58) = r;
         break;
@@ -4667,6 +4628,7 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
 }
 
 u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
+    extern void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3); /* used differently here than in its header */
     extern f32 colFindDeepest();
     D8HitObj *obj = (D8HitObj *)arg0;
     s32 *a;

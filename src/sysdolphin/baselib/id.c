@@ -5,8 +5,6 @@
 #include "sysdolphin/baselib/objalloc.h"
 extern char idAllocData[];
 
-typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
-extern void HSD_IDInsertToTable(struct N155 **, unsigned, int);
 void *HSD_IDGetAllocData(void) {
     return idAllocData;
 }

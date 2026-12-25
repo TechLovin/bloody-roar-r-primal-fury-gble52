@@ -126,7 +126,6 @@ typedef struct EffFonts {
 static EffFonts sEffFonts;
 static EffHeap sEffHeap;
 
-typedef struct EffSprite { void *next; u16 flags; u8 active; u8 hi; f32 pos[3]; f32 size[2]; s32 color; f32 *uv; u16 h24; u16 tex; s32 w28; f32 scale; } EffSprite;
 
 typedef struct EffList { u32 flags; EffNode *head0; EffNode *tail0; EffNode *head1; EffNode *tail1; } EffList;
 typedef struct { s16 r, g, b, a; } T8_800A;
@@ -522,13 +521,7 @@ static inline u8 *SndBuf711_putString(SndBuf711 **pb, const char *str) {
 typedef SndBuf711 SndObj;
 typedef struct SndSub68D8 { u8 p0[2]; u8 b2; u8 p3; u8 b4; u8 b5; u8 p6; u8 b7; s32 w8; } SndSub68D8;
 typedef struct SndO68D8 { void *buf; s32 bufSize; s32 flags; f32 unkC; f32 unk10; f32 unk14; f32 unk18; s32 unk1C; SndSub68D8 *glyph; void *unk24; void *start; void *cur; u8 width; u8 height; u8 depth; u8 font; u8 unk34; u8 texIdx; u8 unk36; u8 palette; } SndO68D8;
-typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
-extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern int heapAlloc();
 typedef struct { f32 x, y, z; } Vec3_;
-void heapFree();
-int heapAlloc();
-extern void heapFree(void *, s32);
 void drawInit(s32 arg0, s32 arg1) {
     extern char lbl_801AEEC0[];
     extern s32 heapAlloc(void *, s32);
@@ -608,6 +601,7 @@ void drawFrameReset(void) {
 }
 
 void drawExit(void) {
+    extern void heapFree(void *, s32); /* used differently here than in its header */
     s32 *b = (s32 *) lbl_80196940;
     s32 i;
     if (sEffHeap.base != NULL) {
@@ -973,6 +967,7 @@ extern void *drawScreenTex565;
 extern void *drawScreenTexI4;
 /* Allocates a 640x480 texture buffer of the given format. */
 static inline void allocTexTo(void **tex, s32 format) {
+    extern int heapAlloc(); /* used differently here than in its header */
     s32 size = (s32)GXGetTexBufferSize(0x280, 0x1E0, format, 0, 0);
     *tex = (void *)heapAlloc(mainHeap, size);
 }
@@ -987,6 +982,7 @@ static inline void copyScreenTex(void **tex, s32 format) {
 }
 
 static inline void freeScreenTex(void **tex) {
+    extern void heapFree(void *, s32); /* used differently here than in its header */
     if (*tex != 0) {
         heapFree(mainHeap, (s32)*tex);
         *tex = 0;
@@ -1147,6 +1143,7 @@ void drawSetRenderMode(u32 arg, s32 arg1) {
 }
 
 void texIdTableInit(S800A58DC *p, u16 n) {
+    extern int heapAlloc(); /* used differently here than in its header */
     s32 pad[4];
     p->cap = n;
     p->count = 0;
@@ -1734,6 +1731,7 @@ void textObjInit(SndO68D8 *arg0, s32 arg1) {
 }
 
 void textObjFree(u32 *p) {
+    extern void heapFree(void *, s32); /* used differently here than in its header */
     extern S800B0598 *textCur;
     textCur = NULL;
     if (*p != 0) {
@@ -3000,6 +2998,7 @@ void drawSpritesAndText(char *arg0, unsigned int arg1) {
 }
 
 void textCreate(s32 arg0) {
+    extern int heapAlloc(); /* used differently here than in its header */
     extern S800B0598 *textCur;
     extern void textObjInit(s32, s32);
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
@@ -3136,6 +3135,7 @@ void drawCamRender(u8 *arg0) {
 }
 
 s32 drawCamCreate(s32 arg0) {
+    extern int heapAlloc(); /* used differently here than in its header */
     s32 a[5] = {0, 0, 0, 0x43000000, 0};
     s32 b[5] = {0, 0, 0, 0, 0};
     s32 c[16] = {0, 3, 0x280, 0x1E0, 0x280, 0x1E0, 0, 0, 0, 0, 0x3DCCCCCD, 0x47000000, 0, 0x43F00000, 0, 0x44200000};
@@ -3366,6 +3366,8 @@ void spriteListProc(void *arg0) {
 }
 
 void spriteListCreate(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
+    extern int heapAlloc(); /* used differently here than in its header */
+    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
     extern u32 *spriteListCur;
     extern void HSD_GObjFree();
     s32 h;
@@ -4322,6 +4324,8 @@ void primGXProc(u8 *arg0, u32 arg1) {
 }
 
 void primInit(u32 arg0) {
+    extern int heapAlloc(); /* used differently here than in its header */
+    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
     extern u32 primCur;
     char *b = lbl_80196940;
     s32 h;
@@ -4608,6 +4612,8 @@ void textRomSetFlags(s32 arg0) {
 }
 
 void romFontLoad(s32 arg0) {
+    extern int heapAlloc(); /* used differently here than in its header */
+    extern void heapFree(void *, s32); /* used differently here than in its header */
     extern s32 romFontTexelsSize;
     void *var_r30;
 

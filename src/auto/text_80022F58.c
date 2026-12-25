@@ -1068,11 +1068,11 @@ void gameSend(s32 arg0) {
     taskSendAll(2);
 }
 
-extern void playerUpdate();
 typedef struct { u16 flags; u8 pad2[0x4]; s16 state; u8 pad8[0x14 - 8]; s32 playTime; s32 stateTime; u8 pad1C[0x170 - 0x1C]; } E24D94;
 typedef struct { s32 flags, f4, f8, phase, mode, f14, playerCount, f1C, f20; u8 pad24[0x54 - 0x24]; s32 n; u8 pad58[0xA4 - 0x58]; E24D94 e[1]; } G24D94;
 
 s32 gameTask(s32 *arg0, u32 arg1) {
+    extern void playerUpdate(); /* used differently here than in its header */
     G24D94 *g = (G24D94 *)&gameWork;
     s32 *mode;
     s32 i;
@@ -1203,7 +1203,6 @@ void gameUpdatePlayers(s32 unused0) {
     }
 }
 
-s32 heapCountUsed(s32 arg0);
 
 static inline void ResetRound(void) {
     u8 *g = (u8 *)&gameWork;
@@ -1284,7 +1283,7 @@ void gameNextState(s32 unused) {
     GSt *g = &gameWork;
     s32 t = taskGetCount();
 
-    heapCountUsed((s32)mainHeap);
+    heapCountUsed((Heap *) ((s32)mainHeap));
     if (g->mode == 0) {
         gameEnd(0);
     } else if (t <= 3) {

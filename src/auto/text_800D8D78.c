@@ -11,40 +11,13 @@
 #include "dolphin/mtx.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_800E4388.h"
+#include "sysdolphin/baselib/generator.h"
 extern u8 sysWork[];
 
-typedef struct E59AC_Node { struct E59AC_Node *unk0; struct E59AC_Node *unk4; void *unk8; void *unkC; } E59AC_Node;
-typedef struct E59AC {
-    s32 unk0; s32 unk4; s32 unk8; E59AC_Node *unkC; E59AC_Node *unk10; s32 unk14; s32 *unk18; s32 unk1C;
-    s32 pad20; s32 unk24; u8 pad28[0x1C]; s16 unk44; s16 unk46; s16 unk48; s16 unk4A; u8 pad4C[0x1C]; s32 unk68; u8 pad6C[4];
-} E59AC;
-typedef struct E4388 {
-    s32 unk0;
-    s32 unk4;
-    void *unk8;
-    void *unkC;
-    s32 unk10;
-    u8 pad14[0xC];
-    s32 unk20;
-    s32 *unk24;
-    s16 unk28;
-    u8 pad2A[0x16];
-    s32 unk40;
-    s32 unk44;
-    u8 pad48[0x30];
-    s32 unk78;
-    s32 unk7C;
-    f32 unk80;
-    u8 pad84[8];
-    s16 unk8C;
-    u8 pad8E[2];
-} E4388;
 typedef struct { u8 pad[0xA8]; u8 *p; u8 pad2[8]; } E_DAA08;
 typedef struct { u8 pad[0x38]; E_DAA08 *e; } B_DAA08;
-typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
-typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
 extern void (*fxStartFuncs[])(s32, s32, s32);
 
 typedef struct EffVec {
@@ -144,7 +117,6 @@ s32 *fxSendValues(s32 a, u8 *arg1, s32 *arg2) {
 }
 
 s32 *fxSendJointValues(s32 a, u8 *arg1, s32 *arg2) {
-    extern s32 modelGetMappedJointMtx(void *, void *, s32);
     *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(sysWork + 0x60) = arg2[0];
     *(s32 *)(sysWork + 0x64) = arg2[1];
@@ -156,7 +128,6 @@ s32 *fxSendJointValues(s32 a, u8 *arg1, s32 *arg2) {
 }
 
 s32 *fxSendJointVec(s32 a, u8 *arg1, s32 *arg2) {
-    extern s32 modelGetMappedJointMtx(void *, void *, s32);
     *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(sysWork + 0x60) = arg2[0];
     *(s32 *)(sysWork + 0x64) = arg2[1];
@@ -169,7 +140,6 @@ s32 *fxSendJointVec(s32 a, u8 *arg1, s32 *arg2) {
 }
 
 s32 *fxSendJointNumber(s32 a, u8 *arg1, s32 *arg2) {
-    extern s32 modelGetMappedJointMtx(void *, void *, s32);
     *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(sysWork + 0x60) = arg2[1];
     *(f32 *)(sysWork + 0x460) = *(f32 *)&arg2[2];
@@ -210,7 +180,6 @@ u8 *fxSendJointAlpha(void *arg0, u8 *arg1, u8 *arg2) {
 }
 
 extern s16 *fxSparkPaths[];
-extern E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 u8 *fxStartSpark(s32 unused, s32 *arg0, s32 *arg1) {
     s32 kind = arg1[0];
     u8 *tb = (u8 *)fxStartFuncs;
@@ -289,13 +258,11 @@ u8 *fxStartSpark(s32 unused, s32 *arg0, s32 *arg1) {
 }
 
 void *fxStartTrail(void *unused, u8 *arg0, u8 *arg1) {
-    s32 modelGetMappedJointMtx(void *, void *, s32);
-    u8 *fxTrailCreate(u8 *, s32, s32, s32, s32);
     u8 *r;
     if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
         return arg1 + 0x38;
     }
-    r = fxTrailCreate(arg0, modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), *(s32 *)arg1), *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC));
+    r = (u8 *) (fxTrailCreate((s32 *) arg0, modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), *(s32 *)arg1), *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC)));
     if (r != NULL) {
         u32 v;
         *(f32 *)(r + 0x38) = *(f32 *)(arg1 + 0x10);
@@ -491,7 +458,6 @@ u8 *fxStartTrailMulti(u8 *arg0, u8 *arg1, s32 *arg2) {
     }
     return (u8 *)arg2;
 }
-extern E4388 *fxBoltCreate(s32, s32 *, s32, u32, u32);
 /* effect object as set up by fxStartBolts */
 typedef struct EffObj {
     u8 pad0[0x14];
@@ -744,7 +710,6 @@ u8 *fxStartTrailBolt(u8 *arg0, u8 *arg1, s32 *arg2) {
 
 u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
     extern u8 *psStartGenerator(s32, s32, s32);
-    extern u8 *psStartGeneratorJObj(s32, s32, s32, s32);
     s32 t = *(s32 *)arg2;
     u8 *c28 = *(u8 **)(sysWork + 0x868);
     u8 *c31 = *(u8 **)(sysWork + 0x86C);
@@ -812,7 +777,7 @@ u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
             v = idx;
         }
         e = *(u8 **)(*(u8 **)(c29 + 0x108) + 0x38) + v * 0xB4;
-        o = psStartGeneratorJObj(0, 0, 2, *(s32 *)(e + 0xA8));
+        o = psStartGeneratorJObj(0, 0, 2, (RefObj *) (*(s32 *)(e + 0xA8)));
         *(f32 *)(o + 0x24) = *(f32 *)(o + 0x28) = *(f32 *)(o + 0x2C) = 0.0f;
         vecFromPolarX((f32 *)(o + 0x30), -(*(s32 *)(p + 4) * 16 - 0x8000), *(s32 *)(p + 8) * 16 + 0x4000);
         *(f32 *)(o + 8) = -*(f32 *)(p + 0xC);
@@ -937,7 +902,6 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
 }
 
 void *fxStartTrailPart(void *unused, void *unused2, u8 *arg1) {
-    u8 *fxTrailCreate(u8 *, u8 *, s32, s32, s32);
     u8 *r;
     u32 v;
     u32 w;
@@ -946,7 +910,7 @@ void *fxStartTrailPart(void *unused, void *unused2, u8 *arg1) {
     if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
         return arg1 + 0x38;
     }
-    r = fxTrailCreate((u8 *)0, base->e[*(s32 *)arg1].p + 0x44, *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC));
+    r = (u8 *) (fxTrailCreate((s32 *) 0, (s32) (base->e[*(s32 *)arg1].p + 0x44), *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC)));
     if (r != NULL) {
         *(f32 *)(r + 0x38) = *(f32 *)(arg1 + 0x10);
         *(f32 *)(r + 0x3C) = *(f32 *)(arg1 + 0x14);
@@ -971,7 +935,6 @@ void *fxStartTrailPart(void *unused, void *unused2, u8 *arg1) {
 }
 
 s32 *fxSendEnemyJoint(s32 a, u8 *arg1, s32 *arg2) {
-    extern s32 modelGetMappedJointMtx(void *, void *, s32);
     u8 *p = *(u8 **)(arg1 + 0x38);
     *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(sysWork + 0x868) = modelGetMappedJointMtx(*(void **)(p + 0x10C), *(void **)(p + 0x108), arg2[1]);
@@ -1018,9 +981,7 @@ s32 *fxSendEnemyJoint(s32 a, u8 *arg1, s32 *arg2) {
     }
 
 u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
-    extern s32 modelGetMappedPart(void *, void *, s32);
     extern u8 *psStartGenerator(s32, s32, s32);
-    extern u8 *psStartGeneratorJObj(s32, s32, s32, s32);
     u8 *mtx;
     s32 n;
     u8 *appGen;
@@ -1047,7 +1008,7 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
     case 12:
     case 13:
         if (sub == 1) {
-            gen = psStartGeneratorJObj(0, p[2], p[3], modelGetMappedPart(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[0]));
+            gen = psStartGeneratorJObj(0, p[2], p[3], (RefObj *) (modelGetMappedPart(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[0])));
         } else {
             gen = psStartGenerator(0, p[2], p[3]);
             *(f32 *)(gen + 0x24) = *(f32 *)(mtx + 0xC);
@@ -1209,7 +1170,6 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
 }
 
 s32 *fxSendJointDir(s32 a, u8 *arg1, s32 *arg2) {
-    extern s32 modelGetMappedJointMtx(void *, void *, s32);
     s32 y;
     s32 r31;
     f32 sp[3];
@@ -1230,7 +1190,6 @@ s32 *fxSendJointDir(s32 a, u8 *arg1, s32 *arg2) {
 }
 
 s32 *fxSendJointFour(s32 a, u8 *arg1, s32 *arg2) {
-    extern s32 modelGetMappedJointMtx(void *, void *, s32);
     *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(sysWork + 0x60) = arg2[0];
     *(s32 *)(sysWork + 0x64) = arg2[1];
@@ -1283,7 +1242,6 @@ void *fxStartTrailParticle(void *unused, char *arg0, s32 *arg1) {
 }
 
 s32 *fxSendJointThreeVec(s32 a, u8 *arg1, s32 *arg2) {
-    extern s32 modelGetMappedJointMtx(void *, void *, s32);
     *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(sysWork + 0x60) = arg2[0];
     *(s32 *)(sysWork + 0x64) = arg2[1];
@@ -1300,7 +1258,6 @@ s32 *fxSendJointThreeVec(s32 a, u8 *arg1, s32 *arg2) {
 }
 
 s32 *fxSendJointDirThree(s32 a, u8 *arg1, s32 *arg2) {
-    extern s32 modelGetMappedJointMtx(void *, void *, s32);
     s32 y;
     s32 r31;
     f32 sp[3];
@@ -1350,7 +1307,6 @@ s32 *fxSendChildJoint(s32 a, s32 b, s32 *args) {
 }
 
 char *fxSendChildValues(s32 a0, s32 a1, char *arg2) {
-    extern char *modelGetMappedJointMtx(void *, void *, s32);
     char *p;
     char *r30;
     char *r29;
@@ -1360,7 +1316,7 @@ char *fxSendChildValues(s32 a0, s32 a1, char *arg2) {
     r29 = *(char **)(p + 0x86C);
     r28 = *(s32 *)(p + 0x870);
     r30 = *(char **)(p + 0x868);
-    t = modelGetMappedJointMtx(*(void **)(r29 + 0x10C), *(void **)(r29 + 0x108), r28);
+    t = (char *) (modelGetMappedJointMtx(*(void **)(r29 + 0x10C), *(void **)(r29 + 0x108), r28));
     *(char **)(p + 0x864) = t;
     *(s32 *)(p + 0x60) = r28;
     *(s32 *)(p + 0x64) = *(s32 *)(arg2 + 0);

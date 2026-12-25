@@ -38,10 +38,6 @@ typedef struct RelocB { u8 pad0[2]; u8 flag; u8 pad3[5]; u32 ptr; } RelocB;
 typedef struct RelocPair { RelocA *a; RelocB *b; } RelocPair;
 typedef struct RelocHdr2 { u32 magic; u32 count; RelocPair *table; } RelocHdr2;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-extern int heapAlloc();
-void heapFree();
-int heapAlloc();
-extern void heapFree(void *, s32);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
@@ -1281,8 +1277,6 @@ void mcFreeTextures(void) {
 int mcRunStartup(s32 arg0) {
     extern struct { u32 a; s32 b; } mcFlags;
     extern s32 mcStartupDone;
-    extern void heapFree(void *, void *);
-    extern void *heapAlloc(void *, s32);
     extern s32 mcIsAbsent(s32);
     extern s32 mcStepFormat(void *, s32, s32 *);
     extern s32 mcStepLoad(void *, s32, s32 *, void *);
@@ -1298,7 +1292,7 @@ int mcRunStartup(s32 arg0) {
         return 0;
     }
     mcStartupDone = 1;
-    st = (St *)heapAlloc(mainHeap, 0x38);
+    st = (St *)heapAlloc((Blk **) mainHeap, 0x38);
     st->state = 0;
     if (arg0 == 0) {
         frameInit(0);
@@ -1315,7 +1309,7 @@ int mcRunStartup(s32 arg0) {
             mcFlags.a = 0;
             mcFlags.b = 0;
             st->cnt = 0x1E;
-            mcBuffer = heapAlloc(mainHeap, 0x2000);
+            mcBuffer = (void *) heapAlloc((Blk **) mainHeap, 0x2000);
             memset(mcBuffer, 0xFF, 0x2000);
             if (mcBuffer == NULL) {
                 spC = 0x1A;
@@ -1482,11 +1476,11 @@ int mcRunStartup(s32 arg0) {
             st->state = 0xF1;
         case 0xF1:
             if (mcBuffer != NULL) {
-                heapFree(mainHeap, mcBuffer);
+                heapFree((Blk **) mainHeap, mcBuffer);
                 mcBuffer = NULL;
             }
             if (st != NULL) {
-                heapFree(mainHeap, st);
+                heapFree((Blk **) mainHeap, (Blk *) st);
                 st = NULL;
             }
             ((u32 *)sysWork)[0x4DC] &= ~4;
@@ -1503,8 +1497,6 @@ int mcRunStartup(s32 arg0) {
 
 s32 mcLoadTask(s32 *arg0, u32 arg1) {
     extern u32 mcFlags;
-    extern void *heapAlloc(void *, s32);
-    extern void heapFree(void *, void *);
     extern s32 mcIsAbsent(s32);
     extern s32 mcStepFormat(void *, s32, s32 *);
     extern s32 mcStepLoad(void *, s32, s32 *, void *);
@@ -1522,7 +1514,7 @@ s32 mcLoadTask(s32 *arg0, u32 arg1) {
             arg0[0] = 0xF1;
             break;
         }
-        mcBuffer = heapAlloc(mainHeap, 0x2000);
+        mcBuffer = (void *) heapAlloc((Blk **) mainHeap, 0x2000);
         if (mcBuffer == 0) {
             arg0[0] = 0xF1;
             break;
@@ -1695,7 +1687,7 @@ s32 mcLoadTask(s32 *arg0, u32 arg1) {
         mcFlags &= ~3;
         mcFlags |= 4;
         if (mcBuffer != 0) {
-            heapFree(mainHeap, mcBuffer);
+            heapFree((Blk **) mainHeap, mcBuffer);
             mcBuffer = 0;
         }
         arg0[0] = 0xF1;
@@ -1714,8 +1706,6 @@ void mcStartLoad(s32 arg0) {
 
 s32 mcRunSave(s32 arg0) {
     extern struct { u32 a; s32 b; } mcFlags;
-    extern void heapFree(void *, void *);
-    extern void *heapAlloc(void *, s32);
     extern s32 mcIsAbsent(s32);
     extern s32 mcStepFormat(S800C16C0 *, u32, s32 *);
     extern s32 mcStepSave(SaveCtx *, s32, s32 *, u8 *);
@@ -1731,11 +1721,11 @@ s32 mcRunSave(s32 arg0) {
     if ((mcFlags.a & 2) || (arg0 != 0 && *(s32 *)(saveData + 0x20) == 0)) {
         return 0;
     }
-    mcBuffer = heapAlloc(mainHeap, 0x2000);
+    mcBuffer = (void *) heapAlloc((Blk **) mainHeap, 0x2000);
     if (mcBuffer == NULL) {
         return 0;
     }
-    p = heapAlloc(mainHeap, 0x38);
+    p = (s32 *) heapAlloc((Blk **) mainHeap, 0x38);
     *p = 0;
     while (p != NULL) {
         ((u32 *)sysWork)[0xF] = 0;
@@ -1964,13 +1954,13 @@ s32 mcRunSave(s32 arg0) {
             mcFlags.a &= ~2;
             mcFlags.a |= 4;
             if (mcBuffer != NULL) {
-                heapFree(mainHeap, mcBuffer);
+                heapFree((Blk **) mainHeap, mcBuffer);
                 mcBuffer = NULL;
             }
             *p = 0xF1;
         case 0xF1:
             if (p != NULL) {
-                heapFree(mainHeap, p);
+                heapFree((Blk **) mainHeap, (Blk *) p);
                 p = NULL;
             }
             break;
@@ -1983,8 +1973,6 @@ s32 mcRunSave(s32 arg0) {
 s32 mcSaveTask(void *p, u32 arg1) {
     struct S { s32 state; s32 unk4; s16 unk8; u8 pad[0xE]; s32 unk18; u8 pad2[4]; s32 unk20; s32 unk24; };
     struct Q { u8 pad[0x24]; u32 u24; u8 pad2[0x10]; u32 u38; };
-    extern void heapFree(void *, void *);
-    extern void *heapAlloc(void *, s32);
     extern s32 mcIsAbsent(s32);
     extern s32 mcStepFormat(void *, s32, s32);
     extern s32 mcStepSave(void *, s32, s32, void *);
@@ -2008,7 +1996,7 @@ s32 mcSaveTask(void *p, u32 arg1) {
         if ((mcFlags.a & 2) || (arg0->unk4 != 0 && *(s32 *)(saveData + 0x20) == 0)) {
             arg0->state = 0xF1;
         } else {
-            mcBuffer = heapAlloc(mainHeap, 0x2000);
+            mcBuffer = (void *) heapAlloc((Blk **) mainHeap, 0x2000);
             if (mcBuffer == NULL) {
                 arg0->state = 0xF1;
             } else {
@@ -2232,7 +2220,7 @@ c4:
         mcFlags.a &= ~3;
         mcFlags.a |= 4;
         if (mcBuffer != NULL) {
-            heapFree(mainHeap, mcBuffer);
+            heapFree((Blk **) mainHeap, mcBuffer);
             mcBuffer = NULL;
         }
         arg0->state = 0xF1;
@@ -2346,7 +2334,7 @@ s32 mcStepLoad(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     switch (arg1) {
     case 0:
         *(u32 *)(sysWork + 0x1370) |= 4;
-        mcLoadBuffer = heapAlloc(mainHeap, mcGetSectorSize(0));
+        mcLoadBuffer = heapAlloc((Blk **) mainHeap, mcGetSectorSize(0));
         if ((u32)mcLoadBuffer != 0) {
             memset((void *)mcLoadBuffer, 0, mcGetSectorSize(0));
             arg0->timer = 0x1E;
@@ -2369,7 +2357,7 @@ s32 mcStepLoad(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     case 2:
 c2:
         if (mcCheckRemoved(0) != 0) {
-            heapFree(mainHeap, mcLoadBuffer);
+            heapFree((Blk **) mainHeap, (Blk *) mcLoadBuffer);
             arg0->timer = 0;
             return 1;
         }
@@ -2377,7 +2365,7 @@ c2:
         mcDrawMessage(0, 0x15, 0);
         *arg2 = mcReadStart(0, mcLoadBuffer, 1, 2);
         if (mcGetError(0) != 0) {
-            heapFree(mainHeap, mcLoadBuffer);
+            heapFree((Blk **) mainHeap, (Blk *) mcLoadBuffer);
             mcClose(0);
             mcUnmount(0);
             arg0->timer = 0x78;
@@ -2387,7 +2375,7 @@ c2:
         arg0->state++;
     case 3:
         if (mcCheckRemoved(0) != 0) {
-            heapFree(mainHeap, mcLoadBuffer);
+            heapFree((Blk **) mainHeap, (Blk *) mcLoadBuffer);
             arg0->timer = 0;
             return 1;
         }
@@ -2398,13 +2386,13 @@ c2:
         if (r != 0) {
             if (*arg2 == 0x16) {
                 if (--arg0->count > 0) break;
-                heapFree(mainHeap, mcLoadBuffer);
+                heapFree((Blk **) mainHeap, (Blk *) mcLoadBuffer);
                 mcClose(0);
                 mcUnmount(0);
                 arg0->timer = 0x78;
                 return 0x10;
             }
-            heapFree(mainHeap, mcLoadBuffer);
+            heapFree((Blk **) mainHeap, (Blk *) mcLoadBuffer);
             mcClose(0);
             mcUnmount(0);
             arg0->timer = 0x78;
@@ -2414,7 +2402,7 @@ c2:
         DCStoreRange(arg3, mcGetSectorSize(0));
         b = mcChecksum(arg3, mcGetSectorSize(0) - 4);
         a = *(u32 *)(arg3 + 0x1FFC);
-        heapFree(mainHeap, mcLoadBuffer);
+        heapFree((Blk **) mainHeap, (Blk *) mcLoadBuffer);
         if (b != a) {
             *arg2 = 0x3F;
             arg0->timer = 0x78;
@@ -2448,7 +2436,7 @@ s32 mcStepSave(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     switch (arg1) {
     case 0:
         *(u32 *)(sysWork + 0x1370) |= 4;
-        mcSaveBuffer = heapAlloc(mainHeap, mcGetSectorSize(0));
+        mcSaveBuffer = heapAlloc((Blk **) mainHeap, mcGetSectorSize(0));
         if ((u32)mcSaveBuffer != 0) {
             memset((void *)mcSaveBuffer, 0, mcGetSectorSize(0));
             saveDataCollect();
@@ -2481,7 +2469,7 @@ s32 mcStepSave(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     case 2:
 c2:
         if (mcCheckRemoved(0) != 0) {
-            heapFree(mainHeap, mcSaveBuffer);
+            heapFree((Blk **) mainHeap, (Blk *) mcSaveBuffer);
             arg0->timer = 0;
             return 1;
         }
@@ -2489,7 +2477,7 @@ c2:
         mcDrawMessage(0, 0x15, 0);
         *arg2 = mcWriteStart(0, mcSaveBuffer, 1, 2);
         if (mcGetError(0) != 0) {
-            heapFree(mainHeap, mcSaveBuffer);
+            heapFree((Blk **) mainHeap, (Blk *) mcSaveBuffer);
             mcClose(0);
             mcUnmount(0);
             arg0->timer = 0x78;
@@ -2499,7 +2487,7 @@ c2:
         arg0->state++;
     case 3:
         if (mcCheckRemoved(0) != 0) {
-            heapFree(mainHeap, mcSaveBuffer);
+            heapFree((Blk **) mainHeap, (Blk *) mcSaveBuffer);
             arg0->timer = 0;
             return 1;
         }
@@ -2510,19 +2498,19 @@ c2:
         if (r != 0) {
             if (*arg2 == 0x16) {
                 if (--arg0->count > 0) break;
-                heapFree(mainHeap, mcSaveBuffer);
+                heapFree((Blk **) mainHeap, (Blk *) mcSaveBuffer);
                 mcClose(0);
                 mcUnmount(0);
                 arg0->timer = 0x78;
                 return 0x10;
             }
-            heapFree(mainHeap, mcSaveBuffer);
+            heapFree((Blk **) mainHeap, (Blk *) mcSaveBuffer);
             mcClose(0);
             mcUnmount(0);
             arg0->timer = 0x78;
             return 0x10;
         }
-        heapFree(mainHeap, mcSaveBuffer);
+        heapFree((Blk **) mainHeap, (Blk *) mcSaveBuffer);
         mcReadStat(0);
         *(s32 *)((u8 *)&mcFlags + 4) = *(s32 *)((u8 *)mcGetStat(0) + 0x24);
         mcClose(0);
@@ -2561,7 +2549,7 @@ s32 mcStepSaveAll(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
             arg0->timer = 0;
             return 1;
         }
-        mcSaveAllBuffer = heapAlloc(mainHeap, mcGetSectorSize(0) * 3);
+        mcSaveAllBuffer = heapAlloc((Blk **) mainHeap, mcGetSectorSize(0) * 3);
         if ((u32)mcSaveAllBuffer != 0) {
             memset((void *)mcSaveAllBuffer, 0, mcGetSectorSize(0) * 3);
             if (*(s32 *)(sysWork + 0x1364) == 0) {
@@ -2574,7 +2562,7 @@ s32 mcStepSaveAll(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
                 releaseCardTextures();
             }
             if (*arg2 != 0) {
-                heapFree(mainHeap, mcSaveAllBuffer);
+                heapFree((Blk **) mainHeap, (Blk *) mcSaveAllBuffer);
                 mcClose(0);
                 mcUnmount(0);
                 *arg2 = 0x42;
@@ -2594,7 +2582,7 @@ s32 mcStepSaveAll(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         mcDrawMessage(0, 0x1C, 8);
         mcDrawMessage(0, 0x15, 0);
         if (mcCheckRemoved(0) != 0) {
-            heapFree(mainHeap, mcSaveAllBuffer);
+            heapFree((Blk **) mainHeap, (Blk *) mcSaveAllBuffer);
             arg0->timer = 0;
             return 1;
         }
@@ -2608,7 +2596,7 @@ s32 mcStepSaveAll(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         DCStoreRange((void *)r, mcGetSectorSize(0));
         *arg2 = mcWriteStart(0, mcSaveAllBuffer, 3, 0);
         if (mcGetError(0) != 0) {
-            heapFree(mainHeap, mcSaveAllBuffer);
+            heapFree((Blk **) mainHeap, (Blk *) mcSaveAllBuffer);
             mcClose(0);
             mcUnmount(0);
             arg0->timer = 0x78;
@@ -2619,7 +2607,7 @@ s32 mcStepSaveAll(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         break;
     case 2:
         if (mcCheckRemoved(0) != 0) {
-            heapFree(mainHeap, mcSaveAllBuffer);
+            heapFree((Blk **) mainHeap, (Blk *) mcSaveAllBuffer);
             arg0->timer = 0;
             return 1;
         }
@@ -2630,19 +2618,19 @@ s32 mcStepSaveAll(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         if (r != 0) {
             if (*arg2 == 0x16) {
                 if (--arg0->count > 0) break;
-                heapFree(mainHeap, mcSaveAllBuffer);
+                heapFree((Blk **) mainHeap, (Blk *) mcSaveAllBuffer);
                 mcClose(0);
                 mcUnmount(0);
                 arg0->timer = 0x78;
                 return 0x10;
             }
-            heapFree(mainHeap, mcSaveAllBuffer);
+            heapFree((Blk **) mainHeap, (Blk *) mcSaveAllBuffer);
             mcClose(0);
             mcUnmount(0);
             arg0->timer = 0x78;
             return 0x10;
         }
-        heapFree(mainHeap, mcSaveAllBuffer);
+        heapFree((Blk **) mainHeap, (Blk *) mcSaveAllBuffer);
         arg0->state++;
         break;
     case 3:
@@ -2816,7 +2804,7 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
             arg0->timer = 0;
             return 1;
         }
-        mcCreateBuffer = heapAlloc(mainHeap, mcGetSectorSize(0) * 3);
+        mcCreateBuffer = heapAlloc((Blk **) mainHeap, mcGetSectorSize(0) * 3);
         if ((u32)mcCreateBuffer != 0) {
             memset((void *)mcCreateBuffer, 0, mcGetSectorSize(0) * 3);
             if (mcGetEncoding(0) == 1) {
@@ -2829,7 +2817,7 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
                 releaseCardTextures();
             }
             if (*arg2 != 0) {
-                heapFree(mainHeap, mcCreateBuffer);
+                heapFree((Blk **) mainHeap, (Blk *) mcCreateBuffer);
                 arg0->state += 7;
             } else {
                 arg0->state++;
@@ -2842,7 +2830,7 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         mcDrawMessage(0, 0x1C, 8);
         mcDrawMessage(0, 0x15, 0);
         if (mcCheckRemoved(0) != 0) {
-            heapFree(mainHeap, mcCreateBuffer);
+            heapFree((Blk **) mainHeap, (Blk *) mcCreateBuffer);
             arg0->timer = 0;
             return 1;
         }
@@ -2856,7 +2844,7 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         DCStoreRange((void *)r, mcGetSectorSize(0));
         *arg2 = mcWriteStart(0, mcCreateBuffer, 3, 0);
         if (mcGetError(0) != 0) {
-            heapFree(mainHeap, mcCreateBuffer);
+            heapFree((Blk **) mainHeap, (Blk *) mcCreateBuffer);
             arg0->state += 6;
         } else {
             arg0->count = 0x258;
@@ -2865,7 +2853,7 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         break;
     case 8:
         if (mcCheckRemoved(0) != 0) {
-            heapFree(mainHeap, mcCreateBuffer);
+            heapFree((Blk **) mainHeap, (Blk *) mcCreateBuffer);
             arg0->timer = 0;
             return 1;
         }
@@ -2876,14 +2864,14 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         if (r != 0) {
             if (*arg2 == 0x16) {
                 if (--arg0->count > 0) break;
-                heapFree(mainHeap, mcCreateBuffer);
+                heapFree((Blk **) mainHeap, (Blk *) mcCreateBuffer);
                 arg0->state += 5;
             } else {
-                heapFree(mainHeap, mcCreateBuffer);
+                heapFree((Blk **) mainHeap, (Blk *) mcCreateBuffer);
                 arg0->state += 5;
             }
         } else {
-            heapFree(mainHeap, mcCreateBuffer);
+            heapFree((Blk **) mainHeap, (Blk *) mcCreateBuffer);
             arg0->state++;
         }
         break;
@@ -4119,9 +4107,8 @@ s32 TEXGet(void *arg0, s32 arg1) {
 }
 
 void TEXReleasePalette(s32 *arg0, s32 arg1) {
-    void heapFree(void *, s32);
     if ((u32)*arg0 != 0) {
-        heapFree(mainHeap, *arg0);
+        heapFree((Blk **) mainHeap, (Blk *) *arg0);
         *arg0 = 0;
     }
 }

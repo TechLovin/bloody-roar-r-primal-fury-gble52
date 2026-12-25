@@ -5,43 +5,14 @@
 #include "game/d_put.h"
 #include "dolphin/mtx.h"
 #include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_80016DE4.h"
 extern f32 lbl_802002D0;
 
-typedef struct G16 {
-    struct G16 *self;
-    struct G16 *owner;
-    struct G16 *next;
-    s32 unkC;
-    f32 f10, f14, f18, f1C;
-    s32 unk20;
-    s32 pad24;
-    s32 unk28;
-    s32 unk2C;
-    s32 flags;
-    s32 count;
-    s32 pad38;
-    u8 *ents;
-} G16;
-typedef struct O16 {
-    s32 pad[2];
-    G16 *head;
-    s32 pad2[2];
-    s32 cnt;
-} O16;
-typedef struct L16 { s32 pad0; G16 *head; s32 pad8[3]; s32 cnt; } L16;
 typedef struct { f32 a, b, c, d; } V4_17;
 typedef struct { f32 x, y, z; } V3_17;
 
-typedef struct Sub17 { u32 flags; u8 pad[0xC]; f32 dir[3]; f32 depth; u8 pad2[0x20]; } Sub17;
-typedef struct Node17 { u8 pad[0xC]; struct Node17 *next; u8 pad2[0x24]; s32 count; u8 pad3[4]; Sub17 *items; } Node17;
 extern f32 lbl_802002D4;
-typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
-typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
-typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
-typedef struct F7NodeA { s32 unk0; struct F7NodeA *prev; struct F7NodeA *next; s32 unkC; f32 f10, f14, f18, f1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 flags; } F7NodeA;
-typedef struct F7ListA { s32 unk0; s32 unk4; F7NodeA *tail; s32 unkC; s32 unk10; s32 count; } F7ListA;
-typedef struct F7Ent { u32 flags; void *ptr; s32 id; s32 mtx2; char pad[0x30]; } F7Ent;
-typedef struct F7Set { char pad[0x34]; s32 count; char *tbl; F7Ent *ents; } F7Set;
 /* collision shape: same 0x40 bytes as F7Ent, seen by the debug drawing */
 typedef struct ColShape {
     u32 flags;
@@ -55,13 +26,7 @@ typedef struct ColShape {
     f32 end[3];
     s32 pad3C;
 } ColShape;
-typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
-typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
-extern int heapAlloc();
 extern u8 sysWork[];
-void heapFree();
-int heapAlloc();
-extern void heapFree(void *, s32);
 
 /* debug report, compiled out in this build */
 #define COL_REPORT (void)
@@ -153,10 +118,9 @@ static inline void init_node(G16 *p, G16 *h, s32 *cnt) {
 }
 
 G16 *colSetCreate(s32 arg0, O16 *arg1) {
-    extern void *heapAlloc(void *, s32);
     G16 *p;
     s32 i;
-    p = heapAlloc(mainHeap, (arg0 << 6) + 0x40);
+    p = (G16 *) (heapAlloc((Blk **) mainHeap, (arg0 << 6) + 0x40));
     if (p == NULL) return NULL;
     init_node(p, (G16 *)arg1, &arg1->cnt);
     p->count = arg0;
@@ -172,10 +136,9 @@ G16 *colSetCreate(s32 arg0, O16 *arg1) {
 }
 
 G16 *colSetCreateIn(s32 arg0, L16 *arg1) {
-    extern void *heapAlloc(void *, s32);
     G16 *p;
     s32 i;
-    p = heapAlloc(mainHeap, (arg0 << 6) + 0x40);
+    p = (G16 *) (heapAlloc((Blk **) mainHeap, (arg0 << 6) + 0x40));
     if (p == NULL) return NULL;
     p->unk20 = 0;
     p->unk28 = 0;
@@ -197,9 +160,8 @@ G16 *colSetCreateIn(s32 arg0, L16 *arg1) {
 }
 
 void colSetFree(G16 *arg0, O16 *arg1) {
-    void heapFree(void *, void *);
     unlink_node(arg0, &arg1->cnt);
-    heapFree(mainHeap, arg0);
+    heapFree((Blk **) mainHeap, (Blk *) arg0);
 }
 
 void colSetEnable(F7Set *set, s32 mode) {

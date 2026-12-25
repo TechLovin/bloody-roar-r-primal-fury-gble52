@@ -28,13 +28,6 @@ extern s32 stateZFunc;
 extern u8 stateZUpdate;
 extern u8 stateDstAlphaEnable;
 extern u8 stateDstAlpha;
-typedef struct {
-    s32 pad0; u32 flags; s32 stage, coord, map, color, clr_op, clr_a, clr_b, clr_c, clr_d, clr_scale, clr_bias;
-    u8 clr_clamp; u8 pad35[3];
-    s32 clr_out_reg, alpha_op, alpha_a, alpha_b, alpha_c, alpha_d, alpha_scale, alpha_bias;
-    u8 alpha_clamp; u8 pad59[3];
-    s32 alpha_out_reg, pad60, ras_swap, tex_swap, kcsel, kasel;
-} S_8013D7D8;
 typedef struct _HSD_Chan {
     struct _HSD_Chan *next;
     s32 chan;
@@ -49,13 +42,6 @@ typedef struct _HSD_Chan {
     s32 attn_fn;
     void *aobj;
 } HSD_Chan;
-typedef struct {
-    u8 pad0[8];
-    u16 flags;
-    u8 padA[6];
-    GXColor color;
-} HSD_LObj;
-void HSD_SetupTevStage(S_8013D7D8 *);
 void HSD_SetupChannelMode(s32 rendermode) {
     static HSD_Chan specular_chan = { NULL, 1, 1, { 0, 0, 0, 0 }, { 255, 255, 255, 255 }, 1, 0, 0, 0, 2, 0, NULL };
     static HSD_Chan diffuse_chan = { NULL, 0, 0, { 0, 0, 0, 0 }, { 255, 255, 255, 255 }, 1, 0, 0, 0, 2, 1, NULL };
@@ -65,8 +51,6 @@ void HSD_SetupChannelMode(s32 rendermode) {
     static HSD_Chan alpha_const_chan = { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 255 }, 0, 0, 1, 0, 0, 2, NULL };
     extern struct { GXColor ambient; GXColor diffuse; GXColor specular; f32 alpha; f32 shininess; } lbl_801F9900;
     extern GXColor lbl_801FF080;
-    extern HSD_LObj *HSD_LObjGetActiveByIndex(s32);
-    extern HSD_LObj *HSD_LObjGetActiveByID(s32);
     extern void HSD_LObjSetup(HSD_LObj *, GXColor, f32);
     HSD_LObj *lobj;
     u32 color;

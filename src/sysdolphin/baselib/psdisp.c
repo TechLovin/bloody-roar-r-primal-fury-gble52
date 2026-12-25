@@ -12,6 +12,8 @@
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
 #include "math.h"
+#include "sysdolphin/baselib/fog.h"
+#include "sysdolphin/baselib/pslist.h"
 
 void setVtxDesc(s32 arg0) {
     GXClearVtxDesc();
@@ -263,9 +265,6 @@ extern GXColor psTevColor1;  /* TEVREG1 */
 extern GXColor psTevColor2;  /* TEVREG2 */
 extern GXPosNrmMtx psCurrentMtx; /* current matrix */
 
-extern void particleSort(s32, HSD_Particle **, HSD_Particle **);
-extern void HSD_FogSet(void *);
-extern u8 *HSD_LObjGetActiveByID(s32);
 
 static Mtx viewMtx;
 static Mtx viewInv;
@@ -408,7 +407,7 @@ static inline void setupChanColor(HSD_Particle *p) {
             psMatColor = prim;
             GXSetChanMatColor(0, prim);
         }
-        lobj = HSD_LObjGetActiveByID(0x100);
+        lobj = (u8 *) HSD_LObjGetActiveByID(0x100);
         if (lobj != NULL) {
             HSD_MulColor((u8 *) &amb, lobj + 0x10, (u8 *) &amb);
         } else {
@@ -1189,7 +1188,7 @@ void psDispParticles(int arg0, unsigned int arg1) {
         if (!(arg0 & (1 << i))) {
             continue;
         }
-        particleSort(i, &head, &tail);
+        particleSort(i, (SortNode **) &head, (SortNode **) &tail);
         switch (arg1) {
         case 1:
             p = head;

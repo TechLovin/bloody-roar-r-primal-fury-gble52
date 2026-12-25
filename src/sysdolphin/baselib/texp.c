@@ -9,7 +9,6 @@
 #include "sysdolphin/baselib/texpdag.h"
 #include "dolphin/gx.h"
 
-typedef struct ClrNode { s32 type; struct ClrNode *next; void *data; u8 kind; u8 fmt; u8 idx; u8 chan; } ClrNode;
 extern f32 lbl_80201E20;
 extern f64 lbl_80201E28;
 #define CLAMP_U8(v) ((v) > 0xFF ? 0xFF : (v) < 0 ? 0 : (v))
@@ -40,14 +39,6 @@ typedef struct { u8 a; u8 pad; u8 b; u8 pad2; E98Ent *e; } E98Slot;
 typedef struct { u8 pad[0x21]; u8 v; u8 pad2[0x22]; E98Slot s[1]; } E98Obj;
 typedef struct { u8 pad[0x29C]; u32 t[4][4]; } E98T;
 typedef struct Pair5CA4C { u8 pad0[0xC]; struct { u8 a; u8 b; } e[8]; } Pair5CA4C;
-typedef struct {
-    s32 pad0; u32 f4; s32 f8, fC, f10, f14, f18, f1C, f20, f24, f28, f2C, f30;
-    u8 f34; u8 pad35[3];
-    s32 f38, f3C, f40, f44, f48, f4C, f50, f54;
-    u8 f58; u8 pad59[3];
-    s32 f5C, pad60, f64, f68, f6C, f70;
-} S_8013D7D8;
-void HSD_SetupTevStage(S_8013D7D8 *);
 extern s32 lbl_801A7A04[];
 extern s32 lbl_801FF370;
 extern s32 lbl_801FF378;
@@ -66,8 +57,6 @@ typedef struct S8015D458Dst {
     s32 next, flags, stage; s32 coord, map, color, clr_op, clr_a, clr_b, clr_c, clr_d, clr_scale, clr_bias; u8 clr_clamp; u8 pad35[3]; s32 clr_out_reg;
     s32 alpha_op, alpha_a, alpha_b, alpha_c, alpha_d, alpha_scale, alpha_bias; u8 alpha_clamp; u8 pad59[3]; s32 alpha_out_reg, mode, ras_swap, tex_swap, kcsel, kasel, tobj;
 } S8015D458Dst;
-void HSD_SetupTevStage(S_8013D7D8 *a);
-typedef struct N15B { s32 type; struct N15B *next; u32 key; u8 a; u8 b; u8 c; u8 d; u8 e; u8 f; } N15B;
 s32 HSD_TExpGetType(s32 *arg0) {
     if (arg0 == 0) {
         return 0;

@@ -26,17 +26,6 @@ typedef struct { u8 pad[0x1400]; Ent5C ent[3]; u8 pad2[0x1578 - 0x1400 - 3 * 0x6
 
 #include "dolphin/gx/GXStruct.h"
 
-typedef struct _HSD_VIStatus {
-    GXRenderModeObj rmode;
-    s32 black;
-    u8 vf;
-    s32 gamma;
-    GXColor clear_clr;
-    s32 clear_z;
-    u8 update_clr;
-    u8 update_alpha;
-    u8 update_z;
-} HSD_VIStatus;
 
 typedef struct _HSD_VIStatusAll {
     HSD_VIStatus vi;

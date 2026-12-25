@@ -9,6 +9,7 @@
 #include "auto/text_800B083C.h"
 #include "stdio.h"
 #include "string.h"
+#include "auto/text_800C5380.h"
 extern char lbl_8017D658[];
 extern char lbl_801FDEA8;
 extern char lbl_801FDEC0;
@@ -136,10 +137,6 @@ static inline u32 packHalves(s32 hi, s32 lo) {
 }
 
 /* command word: type in bits 8-15; second word: from/to frame */
-typedef struct FrameCmd {
-    u32 cmd;
-    u32 range;
-} FrameCmd;
 
 static inline s8 getFrameCmdType(FrameCmd *entry) {
     return entry->cmd >> 8;
@@ -1846,7 +1843,6 @@ void fxSendClear(void) {
 }
 
 void fxSendBeastEnd(u8 *arg0, s32 unused1) {
-    s32 modelGetMappedJointMtx(void *, void *, s32);
     *(void **)(sysWork + 0x860) = arg0;
     *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
     *(s32 *)(sysWork + 0x54) = 0;

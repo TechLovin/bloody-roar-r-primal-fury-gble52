@@ -11,6 +11,7 @@
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
 #include "sysdolphin/baselib/object.h"
+#include "sysdolphin/baselib/list.h"
 extern s32 lbl_801FF0D0;
 extern s32 lbl_801FF0E4;
 extern s32 lbl_801FF0EC;
@@ -19,25 +20,6 @@ extern s32 lobjMaskAlpha;
 extern s32 lobjMaskAttnFunc;
 extern s32 lobjMaskDiffuse;
 extern s32 lobjMaskSpecular;
-typedef struct HSD_LObj {
-    /* 0x00 */ void *vt;
-    /* 0x04 */ u32 ref_count;
-    /* 0x08 */ u16 flags;
-    /* 0x0A */ u16 priority;
-    /* 0x0C */ struct HSD_LObj *next;
-    /* 0x10 */ GXColor color;
-    /* 0x14 */ GXColor hw_color;
-    /* 0x18 */ void *position;
-    /* 0x1C */ void *interest;
-    /* 0x20 */ f32 attn[6];
-    /* 0x38 */ f32 shininess;
-    /* 0x3C */ f32 lvec[3];
-    /* 0x48 */ void *aobj;
-    /* 0x4C */ s32 id;
-    /* 0x50 */ u8 lightobj[0x40];
-    /* 0x90 */ s32 spec_id;
-    /* 0x94 */ u8 spec_lightobj[0x40];
-} HSD_LObj;
 typedef struct RcObj142200 { void **vt; u16 cnt; } RcObj142200;
 typedef struct Dst142200 {
     u8 pad0[8]; u16 flags; u16 pad0A; u8 pad0C[4]; s32 i10; u8 pad14[4];
@@ -48,21 +30,7 @@ typedef struct Src142200 {
 } Src142200;
 extern s32 *tbl;
 struct Vec12_80140DBC { s32 a, b, c; };
-typedef struct ListNode80164 {
-    struct ListNode80164 *next;
-    u32 *data;
-} ListNode80164;
-extern ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *, void *);
 extern M2C_UNK lbl_801FF0D8;
-typedef struct Obj141EDC Obj141EDC;
-struct Obj141EDC {
-    void **vtbl;
-    u16 cnt;
-    u16 pad;
-    s32 unk8;
-    Obj141EDC *next;
-};
-void HSD_LObjDeleteCurrent(Obj141EDC *);
 typedef struct LNode141D4C {
     struct LNode141D4C *next;
     struct { u8 pad[8]; u16 flags; } *data;
@@ -80,16 +48,6 @@ static inline u8 prio14167C(Obj14167C *p) {
     }
     return p->prio;
 }
-void HSD_AObjRemove(void *);
-typedef struct Obj8013F8EC {
-    char pad[0x14];
-    void *unk14;
-    void *unk18;
-} Obj8013F8EC;
-void HSD_AObjRemove(void *);
-void HSD_AObjRemove(void *);
-void HSD_AObjRemove();
-void HSD_AObjRemove(Obj8013F8EC *arg0);
 static HSD_LObj *lobjActive[9];
 
 #define HSD_OBJ_NOREF ((u16) -1)
@@ -617,8 +575,6 @@ void HSD_LObjAddCurrent(void *arg0) {
     extern LNode14167C *lobjCurrentList;
     extern u8 lbl_801A6074[];
     extern u8 lbl_801A6080[];
-    extern LNode14167C *HSD_SListAllocAndPrepend(LNode14167C *, void *);
-    extern void HSD_LObjDeleteCurrent(void *);
     LNode14167C **pp;
     LNode14167C *n;
     if (arg0 != 0) {
@@ -642,7 +598,7 @@ void HSD_LObjAddCurrent(void *arg0) {
             }
             pp = (LNode14167C **)*pp;
         }
-        *pp = HSD_SListAllocAndPrepend(*pp, arg0);
+        *pp = (LNode14167C *) HSD_SListAllocAndPrepend((ListNode80164 *) *pp, arg0);
     }
 }
 void lobjAddCurrentAll(void *arg0) {
@@ -693,7 +649,6 @@ void HSD_LObjDeleteCurrent(Obj141EDC *arg0) {
 void HSD_LObjDeleteCurrentAll(void *arg0) {
     extern LNode14167C *lobjCurrentList;
     extern LNode14167C *HSD_SListRemove(LNode14167C *);
-    extern void HSD_LObjDeleteCurrent(void *);
     int i;
     s32 r;
     register u16 v;
@@ -702,7 +657,7 @@ void HSD_LObjDeleteCurrentAll(void *arg0) {
     LNode14179C *p;
     if ((p = arg0) != 0) {
         for (; p != 0; p = p->next) {
-            HSD_LObjDeleteCurrent(p);
+            HSD_LObjDeleteCurrent((Obj141EDC *) p);
         }
     } else {
         for (i = 0; i < 9; i++) {
@@ -736,10 +691,9 @@ void HSD_LObjDeleteCurrentAll(void *arg0) {
 static inline void delete_current_all(HSD_LObj *lobj) {
     extern LNode14167C *lobjCurrentList;
     extern LNode14167C *HSD_SListRemove(LNode14167C *);
-    extern void HSD_LObjDeleteCurrent(void *);
     if (lobj != NULL) {
         for (; lobj != NULL; lobj = lobj->next) {
-            HSD_LObjDeleteCurrent(lobj);
+            HSD_LObjDeleteCurrent((Obj141EDC *) lobj);
         }
     } else {
         clear_active_lights(lobjActive);
@@ -804,12 +758,11 @@ s32 HSD_Index2LightID(u32 arg0) {
 }
 
 void HSD_LObjRemoveAll(HSD_LObj *lobj) {
-    void HSD_LObjDeleteCurrent(void *);
     HSD_LObj *next;
 
     while (lobj != NULL) {
         next = lobj->next;
-        HSD_LObjDeleteCurrent(lobj);
+        HSD_LObjDeleteCurrent((Obj141EDC *) lobj);
         HSD_LObjUnref(lobj);
         lobj = next;
     }
@@ -866,8 +819,8 @@ void HSD_LObjSetInterest(void *arg0, s32 arg1) {
     }
     HSD_WObjSetPosition(p->interest, arg1);
 }
-extern void HSD_WObjGetPosition();
 s32 HSD_LObjGetInterest(void *arg0, void *unused1) {
+    extern void HSD_WObjGetPosition(); /* used differently here than in its header */
     if (arg0 != NULL && *(void **)((char *)arg0 + 0x1C) != NULL) {
         HSD_WObjGetPosition(*(void **)((char *)arg0 + 0x1C));
         return 1;
@@ -1007,7 +960,6 @@ void *HSD_LObjLoadDesc(void **arg0) {
     return head;
 }
 void HSD_LObjAddAnimAll(char *a, char *b) {
-    void HSD_AObjRemove();
     char *p;
     char *q;
     if (a == NULL) {
@@ -1025,11 +977,10 @@ void HSD_LObjAddAnimAll(char *a, char *b) {
     }
 }
 void LObjRelease(void *arg0) {
-    extern M2C_UNK HSD_AObjRemove(s32);
     char *self = (char *)arg0;
     void **obj;
     s32 pad[2];
-    HSD_AObjRemove(*(s32 *)(self + 0x48));
+    HSD_AObjRemove((Obj8013F8EC *) (*(s32 *)(self + 0x48)));
     obj = self != NULL ? *(void ***)(self + 0x18) : NULL;
     if (obj != NULL) {
         int r;

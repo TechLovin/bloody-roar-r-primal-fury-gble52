@@ -17,20 +17,7 @@ typedef struct PoolObj {
     s16 idnum;
     u8 unkA2;
 } PoolObj;
-typedef struct RcObj RcObj;
 
-struct RcObj {
-    RcObj *next;
-    RcObj *unk4;
-    u8 pad8[0x2A];
-    u16 refs;
-    u8 pad34[0x20];
-    RcObj *appsrt;
-    u8 pad58[0x34];
-    RcObj *unk8C;
-    u8 pad90[0xC];
-    void (*dtor)(RcObj *);
-};
 typedef struct PoolNode {
     char pad0[4];
     struct PoolNode *unk4;
@@ -38,7 +25,6 @@ typedef struct PoolNode {
     int unkC;
 } PoolNode;
 
-s32 psRemoveGeneratorSRT(struct RcObj *);
 extern u16 psAppSRTPeak;
 extern u16 psAppSRTSize;
 s32 psInitAppSRT(s32 arg0, s32 arg1) {

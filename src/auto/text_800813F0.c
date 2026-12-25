@@ -10,6 +10,7 @@
 #include "auto/text_800813F0.h"
 #include "auto/text_800B083C.h"
 #include "auto/text_80006680.h"
+#include "auto/text_8001E430.h"
 
 typedef struct B87130_E { u32 cpuFlags; u32 autoFlags; u8 p8[3]; u8 escapeCount; u8 pC[8]; s32 keys; u8 p18[2]; s16 frames; } B87130_E;
 typedef struct B87130_O {
@@ -35,13 +36,10 @@ typedef struct DbgMenu {
     f32 *range; u8 p88[0xC]; u8 *bytes; s16 *shorts; void *params; f32 *floats; void (*draw)(int);
 } DbgMenu;
 typedef struct S836 { u32 cpuFlags; u32 autoFlags; s16 state; u8 guardCount; u8 padB[9]; u32 keys; s16 keyTime; s16 frames; s16 waitTime; s16 waitHalf; s16 enemyAct; s16 rangeKind; u16 tableFlags; u8 pad26[0xA]; f32 *range; s16 *waitTable; u8 *reactTable; u8 *guardTable; u8 *hguardTable; u8 *ukemiTable; u8 *escapeTable; u8 *fescapeTable; u8 *leverTable; u8 *throwTable; u8 *ukemiAtkTable; SeqBuf keyRec; } S836;
-typedef struct LcgObj { s32 pad0[4]; s32 seed; } LcgObj;
 extern u32 padAll[];
 extern u32 cpuDebugFlags;
 s32 cpuDebugMenuRun();
-s32 lcgNext(LcgObj *arg0);
 
-s32 cpuRandRange(LcgObj *arg0, s32 arg1, s32 arg2);
 void *cpuGetRate(S836 *a, s32 mode);
 void cpuDecide(B87130_A *ctx, SeqTask *task);
 /* start and end of a waiting time, one pair per CPU level */
@@ -49,12 +47,6 @@ typedef struct WaitRange { u16 min; u16 max; } WaitRange;
 /* tables of the CPU opponent, reached from the file's first .data object */
 typedef struct CpuTables { u8 p0[0x3C4]; u16 airKeys[8]; u16 wakeKeys[8]; s32 actFlags[25]; } CpuTables;
 void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2);
-extern void heapFree(void *, void *);
-extern void keyRecClear(SeqBuf *s);
-extern void keyRecAlloc(SeqBuf *s, s32 size, u32 flags, s32 alloc);
-extern s32 keyRecWrite(SeqBuf *s, u16 val);
-extern s32 keyRecFinish(SeqBuf *s);
-extern u32 keyRecRead(SeqBuf *s);
 
 /* Script words: opcode in bits 16-23, two byte operands below. */
 #define SEQ_OP(w) ((u8)((w) >> 16))
@@ -118,7 +110,6 @@ static inline s32 cpuGetInputBits(B87130_O *p) {
 
 /* Runs one word of a CPU opponent's script; returns the next one, or NULL to wait for the next frame. */
 u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
-    extern u32 inputMapMirror();
     u32 op = *p;
     S836 *e = (S836 *)ctx->f14;
     B87130_O *me = ctx->f10->o;
@@ -1024,7 +1015,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         break;
     case 0xE2:
         cpuInitTask(ctx, (char *)e);
-        keyRecClear(buf);
+        keyRecClear((BufState *) buf);
         p++;
         break;
     case 0xE3:
@@ -1034,7 +1025,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p = scrGetOperand(ctx, task, &val, p);
         break;
     case 0xE5: {
-        s32 bits = keyRecRead(buf) & 0xFFFF;
+        s32 bits = keyRecRead((Seq800B *) buf) & 0xFFFF;
         if (*p & 0xFF) {
             if (bits != 0xFFFF) {
                 e->keys |= bits;
@@ -1062,12 +1053,12 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p = scrGetOperand(ctx, task, &val, p);
         if (mode == 2) {
             if (buf->f4 != NULL) {
-                heapFree(mainHeap, buf->f4);
+                heapFree((Blk **) mainHeap, buf->f4);
                 buf->f4 = NULL;
                 buf->f8 = 0;
             }
         } else {
-            keyRecAlloc(buf, *val, 0, mode);
+            keyRecAlloc((BufState *) buf, *val, 0, mode);
         }
         break;
     }
@@ -1075,11 +1066,11 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         if ((u8)op == 2) {
             keyRecFlagsAnd((s32 *) buf, 0xEFFFFFFF);
         } else if ((u8)op != 0) {
-            keyRecFinish(buf);
+            keyRecFinish((BufState *) buf);
         } else if (SEQ_ARG(op) != 0) {
-            task->f54 = keyRecWrite(buf, you->padHeld);
+            task->f54 = keyRecWrite((RunBuf *) buf, you->padHeld);
         } else {
-            task->f54 = keyRecWrite(buf, me->padHeld);
+            task->f54 = keyRecWrite((RunBuf *) buf, me->padHeld);
         }
         p++;
         break;
@@ -1105,9 +1096,9 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         B87130_E *other = you->cpu;
         if (other != NULL) {
             if (SEQ_ARG(op) != 0) {
-                e->keys = inputMapMirror(me, me, e->keys);
+                e->keys = inputMapMirror((BufState *) me, (char *) me, e->keys);
             } else {
-                e->keys = inputMapMirror(you, me, other->keys);
+                e->keys = inputMapMirror((BufState *) you, (char *) me, other->keys);
             }
             if (*p & 0xFF) {
                 other->cpuFlags |= 0x40000;
@@ -2599,7 +2590,6 @@ s32 cpuDebugMenuRun(B87130_A *arg0) {
 }
 
 void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2) {
-    extern u32 inputMapMirror();
     extern u16 cpuKeyTable[];
     extern f64 lbl_80200D38;
     extern f64 lbl_80200D50;
@@ -2617,7 +2607,7 @@ void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2) {
         }
         if (!(p->actionFlags & 0xC0000000)) {
             if ((c->padHeld & 0x1A00) == 0x1A00) {
-                var |= inputMapMirror(c, p, c->cpu->keys) & 3;
+                var |= inputMapMirror((BufState *) c, (char *) p, c->cpu->keys) & 3;
             }
             if (p->actionFlags & 0x8000) {
                 if (!(p->actionFlags & 0x08000000) && (p->actionFlags & 0x30000) && (e->autoFlags & 0x40)) {

@@ -14,6 +14,7 @@
 #include "auto/text_80006680.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/random.h"
+#include "sysdolphin/baselib/class.h"
 
 typedef struct { u8 r, g, b, a; } Col8B380;
 
@@ -68,16 +69,8 @@ typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
 extern E88 *packTable;
 extern E88 *packFound;
-extern int heapAlloc();
 extern u8 sysWork[];
-void heapFree();
-int heapAlloc();
-void *heapAllocEnd(char *heap, s32 size);
-void heapReport(void *arg0);
-s32 heapCountFree(void *arg0);
-s32 heapCountUsed(s32 arg0);
 s32 poolCreate(s32 arg0, s32 arg1);
-extern void hsdDumpClassStat(int, int, int);
 extern char lbl_8017B8B8[];
 extern char lbl_801FD8B8;
 
@@ -98,7 +91,7 @@ void fcacheInit(s32 arg0, s32 arg1) {
     g->enabled = 1;
     g->count = 0;
     g->max = arg0 - 1;
-    *(tbl = &g->entries) = (s32 *)heapAlloc(mainHeap, arg0 * 0xC);
+    *(tbl = &g->entries) = (s32 *)heapAlloc((Blk **) mainHeap, arg0 * 0xC);
     for (i = 0; i < arg0; i++) {
         (*tbl)[i * 3] = 0;
         (*tbl)[i * 3 + 1] = 0;
@@ -107,7 +100,7 @@ void fcacheInit(s32 arg0, s32 arg1) {
     if (arg1 > 0) {
         s32 p;
         g->nameBufSize = arg1;
-        p = heapAlloc(mainHeap, arg1);
+        p = heapAlloc((Blk **) mainHeap, arg1);
         g->nameBuf = p;
         g->nameEnd = p;
     } else {

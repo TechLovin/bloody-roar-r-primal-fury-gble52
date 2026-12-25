@@ -3,6 +3,11 @@
 
 #include "common.h"
 
+typedef struct FrameCmd {
+    u32 cmd;
+    u32 range;
+} FrameCmd;
+
 s32 editAddKey(u32 arg0);
 void editCheckAction(void);
 void editWaitFrames(void);
@@ -12,6 +17,7 @@ void editLeave(s32 arg0);
 void editAtkTouch(u8 *arg0, s32 arg1, u32 *arg2);
 void editAtkTouchOfs(u8 *arg0, void *arg1, u32 *arg2);
 void editAtkTime(u8 *arg0, void *arg1, u32 *arg2);
+void editAtkPow(u8 *arg0, void *arg1, FrameCmd *cmd);
 void editSetCamRot(u8 *arg0, void *arg1, f32 *arg2);
 void editSetTarRot(u8 *arg0, void *arg1, f32 *arg2);
 void editMoveCam(u8 *arg0, void *arg1, u32 *arg2);

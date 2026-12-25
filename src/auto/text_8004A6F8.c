@@ -24,6 +24,7 @@
 #include "string.h"
 #include "auto/text_80006680.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/class.h"
 extern char lbl_8017F578[];
 extern char lbl_801FE284[8];
 extern char lbl_801FE2A4[8];
@@ -63,28 +64,6 @@ typedef struct BRPad {
     s32 err;
 } BRPad;
 typedef struct Fn50F90Ent { u8 pad0[0x20]; u32 repeat; u32 held; u32 pressed; u8 pad2C[0x14]; } Fn50F90Ent;
-typedef struct Fn50F90Obj {
-    u32 workFlags;
-    s32 unk4;
-    s32 state;
-    u8 padC[4];
-    s32 busyCount;
-    s32 *stages;
-    s32 *chars;
-    s32 stageCount;
-    s32 charCount;
-    s32 stage;
-    s32 unk28;
-    u8 pad2C[8];
-    s32 decider;
-    s32 flags[4];
-    s32 decided[4];
-    s32 cursor[4];
-    s32 color[4];
-    s32 memberCount[4];
-    s32 members[4][9];
-    s32 memberColors[4][9];
-} Fn50F90Obj;
 typedef struct SelectSource {
     u8 pad_0[0x18];
     u32 *chars;
@@ -145,27 +124,9 @@ typedef struct GSt {
     SelectWork *fight;
 } GSt;
 extern GSt gameWork;
-extern int heapAlloc();
-typedef struct ObjA3 {
-    u8 pad0[2];
-    u8 f2;
-    u8 f3;
-    u8 f4;
-    u8 pad5;
-    u8 f6;
-    u8 f7;
-    void (*f8)(void *, s32);
-    u8 padC[4];
-    void *f10;
-} ObjA3;
 extern u8 HSD_VIData[];
-void heapFree();
-int heapAlloc();
-void heapReport(void *arg0);
-void dbgMenuRun(ObjA3 *o);
 typedef struct A4C328 { u8 p0[2]; u8 state; u8 locked; u8 cursorKind; u8 f5; u8 itemCount; u8 cursor; u8 p8[8]; void *arg; u8 p14[8]; s32 step; s32 f20; s32 f24; s32 f28; } A4C328;
 typedef struct B4C328 { u8 p0[0x20]; s32 repeat; s32 held; s32 pressed; u8 p2C[0xC]; s32 err; s32 f3C; } B4C328;
-extern void hsdDumpClassStat(int, int, int);
 
 /* objalloc.h */
 typedef struct ObjAllocData4A748 { u32 flags; void *freehead; u32 used; u32 free; u32 peak; } ObjAllocData4A748;
@@ -187,12 +148,10 @@ static inline u32 ObjAllocGetPeak_8004A748(ObjAllocData4A748 *data) {
     }
     return data->peak;
 }
-extern void heapFree(void *, s32);
 extern Fn50F90Ent padStates[];
 s32 pauseDebugInit(void) {
-    extern void *heapAlloc(void *, s32);
     extern void pauseDebugUpdate(void);
-    char *p = heapAlloc(mainHeap, 0x28);
+    char *p = (char *) heapAlloc((Blk **) mainHeap, 0x28);
     *(void **)((char *)pauseState + 8) = pauseDebugUpdate;
     *(void **)((char *)pauseState + 0xC) = p;
     *(s32 *)(p + 0x1C) = 0;
@@ -200,8 +159,6 @@ s32 pauseDebugInit(void) {
 }
 
 s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
-    extern void dbgMenuRun(void *);
-    extern void heapFree(void *, void *);
     A4C328 *a = arg0;
     u32 t;
     switch (a->step) {
@@ -242,7 +199,7 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
             pauseState[2] = 0;
             if (a->state != 0xF8) {
                 if (!(b->held & 0x60)) {
-                    dbgMenuRun(a);
+                    dbgMenuRun((ObjA3 *) a);
                 }
                 t = b->pressed & 0x1000;
                 if (t != 0 && (b->held & 0x10)) {
@@ -271,7 +228,7 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
                         pauseGameOpen((s32) a);
                         break;
                     case 4:
-                        heapReport(mainHeap);
+                        heapReport((Heap *) mainHeap);
                         a->state = 0;
                         break;
                     case 5:
@@ -309,7 +266,7 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
         *(s32 *)(sysWork + 0x5C) = a->f20;
         *(s32 *)(pauseState + 4) = 0;
         *(s32 *)(pauseState + 6) = 0;
-        heapFree(mainHeap, a);
+        heapFree((Blk **) mainHeap, (Blk *) a);
         return -1;
     }
     return pauseState[0];
@@ -940,9 +897,8 @@ s32 pauseQuitTask(Fn4C014 *p, u32 arg1) {
 }
 
 s32 pauseMenuInit(void) {
-    extern void *heapAlloc(void *, s32);
     extern void pauseMenuUpdate(void);
-    char *p = heapAlloc(mainHeap, 0x2C);
+    char *p = (char *) heapAlloc((Blk **) mainHeap, 0x2C);
     *(void **)((char *)pauseState + 8) = pauseMenuUpdate;
     *(void **)((char *)pauseState + 0xC) = p;
     *(s32 *)(p + 0x1C) = 0;
@@ -952,7 +908,6 @@ s32 pauseMenuInit(void) {
 s16 pauseMenuUpdate(A4C328 *a, B4C328 *b) {
     extern void pausePadConfigTask(void);
     extern void pauseQuitTask(void);
-    extern void heapFree(void *, void *);
     ObjA3 *menu = (ObjA3 *)a;
 
     switch (a->step) {
@@ -1073,7 +1028,7 @@ decide:
         *(s32 *)(sysWork + 0x5C) = a->f24;
         *(s32 *)((char *)pauseState + 8) = 0;
         *(s32 *)((char *)pauseState + 0xC) = 0;
-        heapFree(mainHeap, a);
+        heapFree((Blk **) mainHeap, (Blk *) a);
         return -1;
     }
     return pauseState[0];
@@ -1144,9 +1099,8 @@ s32 pauseMenuItem(void *arg0, u16 arg1) {
 }
 
 s32 trainingMenuInit(void) {
-    extern void *heapAlloc(void *, s32);
     extern void trainingMenuUpdate(void);
-    char *p = heapAlloc(mainHeap, 0x44);
+    char *p = (char *) heapAlloc((Blk **) mainHeap, 0x44);
     *(void **)((char *)pauseState + 8) = trainingMenuUpdate;
     *(void **)((char *)pauseState + 0xC) = p;
     *(s32 *)(p + 0x1C) = 0;
@@ -1167,7 +1121,6 @@ s32 trainingMenuInit(void) {
 s16 trainingMenuUpdate(BRCtx *a0, BRPad *a1)
 {
     extern void trainingMenuItem(void);
-    extern void heapFree(void *, void *);
     ObjA3 *menu = (ObjA3 *)a0;
 
     switch (a0->step) {
@@ -1421,7 +1374,7 @@ decide:
         Q32(sysWork, 0x5C) = a0->result;
         Q32(pauseState, 8) = 0;
         Q32(pauseState, 0xC) = 0;
-        heapFree(mainHeap, a0);
+        heapFree((Blk **) mainHeap, (Blk *) a0);
         return -1;
     }
     return pauseState[0];
@@ -1980,7 +1933,7 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
         void *r;
         viewCamCreate();
         viewLightCreate(0, 0, 0);
-        gameWork.fight = (SelectWork *)heapAlloc(mainHeap, sizeof(SelectWork));
+        gameWork.fight = (SelectWork *)heapAlloc((Blk **) mainHeap, sizeof(SelectWork));
         memset(gameWork.fight, 0, sizeof(SelectWork));
         r = scrCreate((s32)lbl_8018031C, 0xC, 0);
         if (r != 0) {
@@ -2071,7 +2024,7 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
     case 0xF1:
         viewCamFree();
         viewLightFree();
-        heapFree(mainHeap, (s32)gameWork.fight);
+        heapFree((Blk **) mainHeap, (Blk *) ((s32)gameWork.fight));
         taskDelete(self);
         break;
     }

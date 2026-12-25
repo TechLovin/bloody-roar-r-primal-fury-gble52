@@ -49,16 +49,6 @@ typedef struct EA20Node {
     char n44[4];
 } EA20Node;
 extern char lbl_801A6A14[];
-typedef struct Obj58 { void **vt; struct Obj58 *next; u8 pad[0xC]; u32 flags; struct Obj58 *child; } Obj58;
-typedef struct N8014EF5C {
-    struct N8014EF5C *next;
-    u32 w;
-} N8014EF5C;
-typedef struct O8014EF5C {
-    u8 pad[0x14];
-    u32 flags;
-    N8014EF5C *list;
-} O8014EF5C;
 typedef struct N8014EEB0 {
     u8 pad0[0x30];
     s32 vmtx;
@@ -66,7 +56,6 @@ typedef struct N8014EEB0 {
     struct N8014EEB0 *next;
 } N8014EEB0;
 
-void HSD_JObjDispSub(Obj58 *, s32, s32, s32, u32);
 void HSD_ZListInitAllocData(void) {
     HSD_ObjAllocInit(zlistAllocData, 0x48, 4);
 }

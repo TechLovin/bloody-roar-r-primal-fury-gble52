@@ -18,6 +18,7 @@
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
 #include "sysdolphin/baselib/audio.h"
+#include "sysdolphin/baselib/video.h"
 extern s32 hsdAudioHeapSize;
 extern s32 hsdFifoSize;
 extern s32 hsdHeap;
@@ -72,7 +73,6 @@ void HSD_InitComponent(void) {
     s32 pad;
     static const struct Color black = { 0, 0, 0, 0 };
     extern struct Base *lbl_801FF1A4;
-    void HSD_VIInit(void *, s32, s32, s32);
     s32 *p = lbl_801F9A68;
 
     HSD_OSInit();
@@ -85,7 +85,7 @@ void HSD_InitComponent(void) {
     cfg.f = 1;
     cfg.g = 1;
     cfg.h = 1;
-    HSD_VIInit(&cfg, p[0], p[1], p[2]);
+    HSD_VIInit((HSD_VIStatus *) &cfg, (void *) p[0], (void *) p[1], (void *) p[2]);
     HSD_GXInit();
     HSD_DVDInit();
     HSD_IDSetup();

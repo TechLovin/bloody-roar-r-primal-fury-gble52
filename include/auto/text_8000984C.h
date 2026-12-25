@@ -3,6 +3,19 @@
 
 #include "common.h"
 
+typedef struct ObjA3 {
+    u8 pad0[2];
+    u8 state;
+    u8 locked;
+    u8 cursorKind;
+    u8 pad5;
+    u8 itemCount;
+    u8 cursor;
+    void (*drawItem)(void *, s32);
+    u8 padC[4];
+    void *arg;
+} ObjA3;
+
 extern s16 optionData[46];
 extern s16 dbgOptions[56];
 extern s16 pauseState[12];
@@ -19,6 +32,7 @@ void padRumbleSet(u8 arg0, s32 arg1);
 void padRumbleStopAll(void);
 void padRumblePlay(s32 a, s32 b, s32 unused2);
 void dbgMenuInit(void *arg0, void *arg1, s8 arg2);
+void dbgMenuRun(ObjA3 *o);
 s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 s32 menuAdjustNumber(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 s32 menuAdjustValueDir(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);

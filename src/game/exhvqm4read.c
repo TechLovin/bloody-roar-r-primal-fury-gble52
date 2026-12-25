@@ -6,6 +6,7 @@
 #include "string.h"
 #include "auto/text_80006680.h"
 #include "game/hvqm_player.h"
+#include "auto/text_8000709C.h"
 
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
@@ -260,7 +261,6 @@ s32 hvqmReadStop(void) {
 
 void *hvqmReadStart(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void heapFree(void *, u32);
-    extern void *heapAlloc(void *, s32);
     extern s32 DVDOpen(s32, s32);
     extern u32 hvqmReadBuffer;
     extern s32 hvqmReadBlockSize;
@@ -277,7 +277,7 @@ void *hvqmReadStart(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     size = ROUND_UP_32(arg2 * arg3);
     size += ROUND_UP_32(arg3 * 0x14);
     size += 0x40;
-    hvqmReadBuffer = (u32)heapAlloc(mainHeap, size);
+    hvqmReadBuffer = (u32)heapAlloc((Blk **) mainHeap, size);
     if (hvqmReadBuffer == 0) {
         return 0;
     }

@@ -10,26 +10,11 @@
 #include "dolphin/mtx.h"
 #include "auto/text_8000984C.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 
-typedef struct LightSlot {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ s16 x4;
-    /* 0x06 */ s16 x6;
-    /* 0x08 */ f32 blend;
-    /* 0x0C */ f32 speed;
-    /* 0x10 */ f32 pos[3];
-    /* 0x1C */ f32 to[3];
-    /* 0x28 */ f32 from[3];
-    /* 0x34 */ s32 gobj;
-    /* 0x38 */ s32 lobj;
-} LightSlot; /* size 0x3C */
+ /* size 0x3C */
 
-typedef struct LightSet {
-    /* 0x00 */ u8 pad[0x58];
-    /* 0x58 */ LightSlot slots[4];
-} LightSet;
 
-extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern void fightLightUpdate();
 void *fightLightCreate(u8 *arg0, s32 arg1) {
     extern void fightLightInit();
@@ -88,7 +73,6 @@ void fightLightInit(LightSet *set) {
 }
 
 s32 lightUpdateBlend(arg0, slot) void *arg0; LightSlot *slot; {
-    extern void HSD_GObjFree(s32);
     if (!(slot->flags & 1)) {
         return 0;
     }
@@ -104,7 +88,7 @@ s32 lightUpdateBlend(arg0, slot) void *arg0; LightSlot *slot; {
                 slot->speed = 0.0f;
                 slot->flags |= 0x20;
                 slot->flags &= ~1;
-                HSD_GObjFree(slot->gobj);
+                HSD_GObjFree((N163 *) slot->gobj);
                 return -1;
             }
         }
@@ -120,7 +104,7 @@ s32 lightUpdateBlend(arg0, slot) void *arg0; LightSlot *slot; {
                 slot->speed = 0.0f;
                 slot->flags |= 0x20;
                 slot->flags &= ~1;
-                HSD_GObjFree(slot->gobj);
+                HSD_GObjFree((N163 *) slot->gobj);
                 return -1;
             }
         }
@@ -144,7 +128,6 @@ static inline void lightVecLerp(LightVec *out, LightVec *a, LightVec *b, f32 u) 
 
 /* Sets a slot's light color, blended between from and to while it's fading. */
 static void set_slot_color(LightSlot *slot) {
-    extern void HSD_LObjSetColor(s32, LightColor);
     LightColor color;
     f32 rgb[3];
 
@@ -160,7 +143,7 @@ static void set_slot_color(LightSlot *slot) {
         color.b = 255.0f * slot->to[2];
         color.a = 0;
     }
-    HSD_LObjSetColor(slot->lobj, color);
+    HSD_LObjSetColor((void *) slot->lobj, *(GXColor *) &color);
 }
 
 void fightLightUpdate(LightSet *set, s32 arg1) {
@@ -189,12 +172,11 @@ void fightLightUpdate(LightSet *set, s32 arg1) {
 }
 
 void *fightLightSet(LightSet *set, u32 lobj, s32 i) {
-    extern void HSD_GObjFree(s32);
     LightSlot *slot;
     s32 gobj;
 
     if (set->slots[i].flags & 1) {
-        HSD_GObjFree(set->slots[i].gobj);
+        HSD_GObjFree((N163 *) set->slots[i].gobj);
     }
     if (lobj == 0) {
         set->slots[i].flags = 0;
@@ -202,7 +184,7 @@ void *fightLightSet(LightSet *set, u32 lobj, s32 i) {
     }
     gobj = GObj_Create(0x6000, 0xA, 0x80);
     gobjSetObj((u8 *) gobj, gobjKindLObj, lobj);
-    GObj_SetupGXLink(gobj, lightGXProc, 0, 0x80);
+    GObj_SetupGXLink((N164 *) gobj, (s32) lightGXProc, 0, 0x80);
     set->slots[i].flags = 0;
     set->slots[i].x4 = 0;
     set->slots[i].x6 = 0;

@@ -18,31 +18,11 @@ typedef struct SeqState {
     u8 *cur;
     u8 *start;
 } SeqState;
-extern void HSD_PadRumbleFree();
-typedef struct QNode {
-    struct QNode *next;
-    s32 id;
-    u8 pause;
-    u8 priority;
-    u8 status;
-    u16 loop_count;
-    u16 wait;
-    s32 frame;
-    s32 stack;
-    s32 listp;
-    s32 headp;
-} QNode;
 typedef struct QPool {
     u16 max;
     u16 pad;
     QNode *free;
 } QPool;
-typedef struct QList {
-    u32 pad0;
-    u16 count;
-    u16 pad6;
-    QNode *head;
-} QList;
 QList padRumbleLists[4];
 extern QList lbl_801A6CE0;
 typedef struct N151 {

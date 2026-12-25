@@ -6,12 +6,12 @@
 #include "auto/text_8008DFB4.h"
 #include "game/gl_shad.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_800C5380.h"
 
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u8 sysWork[];
 void gaugeAdd(u8 *arg0, s32 arg1) {
-    extern s32 modelGetMappedJointMtx(void *, void *, s32);
     s32 cur;
     s32 v;
     s32 n;

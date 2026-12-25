@@ -39,6 +39,7 @@
 #include "dolphin/os.h"
 #include "math.h"
 #include "string.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 extern char lbl_801FEB54[8];
 extern char lbl_801FEB78;
 extern s32 viewModelGrid[3];
@@ -50,7 +51,6 @@ extern u8 lbl_801FEB24;
 extern u8 padStates[];
 extern void *viewPObjFound;
 
-typedef struct { f32 x, y, z; } V3_92294;
 
 static inline void vecScale_80092294(f32 *v, f32 s) {
     v[0] *= s;
@@ -68,12 +68,6 @@ static u8 put_dlist[0x30] = { 0x80, 0x00, 0x04, 0x00, 0x00, 0x01, 0x01, 0x02, 0x
 extern char lbl_80188DE0[];
 extern TevColor915 lbl_801FEAF0;
 extern char lbl_801FEAF4;
-typedef struct Fn14010Elem {
-    s32 unk0; void *unk4; s32 unk8; f32 unkC; f32 unk10; char pad14[8];
-    s32 unk1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C;
-    void *unk30; s32 *unk34; s32 unk38; void *unk3C;
-} Fn14010Elem;
-typedef struct Fn14010Src { char pad0[0x24]; s16 *unk24; char pad28[0xC]; s32 unk34; s32 unk38; } Fn14010Src;
 typedef struct Obj94B6C {
     u8 pad0[5];
     u8 f5;
@@ -137,21 +131,6 @@ static inline void GXColor4u8_(u8 r, u8 g, u8 b, u8 a) {
 
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern void HSD_JObjWalkTree(void *, void *, int);
-extern int heapAlloc();
-typedef struct ObjA3 {
-    u8 pad0[2];
-    u8 f2;
-    u8 f3;
-    u8 f4;
-    u8 pad5;
-    u8 f6;
-    u8 f7;
-    void (*f8)(void *, s32);
-    u8 padC[4];
-    void *f10;
-} ObjA3;
 typedef struct SysWork {
     u8 pad0[0x3C];
     u32 padCount;
@@ -160,15 +139,10 @@ typedef struct SysWork {
     s32 unk50;
     s32 msgTarget;
 } SysWork;
-typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
-typedef struct Quat_93714 { f32 x, y, z, w; } Quat_93714;
-typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; Quat_93714 rotate; V3_92294 scale; V3_92294 translate; f32 mtx[3][4]; u8 pad74[0xC]; void *robj; void *id; } EObj;
-typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
-typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
 extern char lbl_801FEAF8;
 extern char lbl_801FEB00;
 
-static inline s32 eobj_check4(EObj *o) {
+static inline s32 eobj_check4(EObjOchiPut *o) {
     s32 r;
     if (o == NULL) {
         __assert(&lbl_801FEAF8, 0x232, &lbl_801FEB00);
@@ -180,7 +154,7 @@ static inline s32 eobj_check4(EObj *o) {
     return r;
 }
 
-static inline void eobj_setTranslate(EObj *o, V3_92294 *translate) {
+static inline void eobj_setTranslate(EObjOchiPut *o, V3_92294 *translate) {
     if (o == NULL) {
         __assert(&lbl_801FEAF8, 0x392, &lbl_801FEB00);
     }
@@ -198,36 +172,8 @@ typedef struct F92E04Sub { u32 flags; u8 pad4[0x3C]; } F92E04Sub;
 typedef struct F92E04B { u8 pad0[0x1C]; f32 f1C; u8 pad20[8]; f32 f28; u8 pad2C[4]; void *f30; F92E04Sub *f34; } F92E04B;
 typedef struct F92E04A { u8 pad0[0x14]; u32 flags; u8 pad18[8]; f32 rotY; u8 pad24[0x18]; f32 f3C; } F92E04A;
 typedef struct F92E04 { u8 pad0[0x28]; F92E04A *a; F92E04B *b; } F92E04;
-typedef struct Obj14 {
-    u32 flags;
-    u8 pad4[8];
-    f32 unkC;
-    u8 pad10[8];
-    f32 unk18;
-    u8 pad1C[0x18];
-    s32 *unk34;
-    s32 unk38;
-    u8 pad3C[4];
-} Obj14;
-void heapFree();
-int heapAlloc();
-void dbgMenuRun(ObjA3 *o);
-extern void heapFree(void *, s32);
 
-struct EOwner;
-void modelHookJoints(struct EOwner *, s32);
-void modelHookJoints(EOwner *, s32);
-void modelHookJoints(EOwner *p, s32 mode);
-void modelUpdate(EOwner *p);
 
-Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2);
-void motSetBank(Obj14 *arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 motStart(Obj14 *arg0, s32 arg1, f32 farg0);
-s32 motUpdate(u8 *o);
-void texPrintInfo(s32 *a, s16 b, s16 c, s16 d, s32 e);
-void texDrawPreview(u32 **arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void HSD_CObjGetViewportf(s32, void *);
-void HSD_CObjGetScissor(s32, void *);
 
 void viewDrawTexture(F915Obj *obj) {
     f32 vmtx[3][4];
@@ -289,7 +235,7 @@ void viewDrawTexture(F915Obj *obj) {
 void viewDrawJoint(void *arg0) {
     u8 sp14[0x30];
     s32 sp8[1];
-    EObj *p = arg0;
+    EObjOchiPut *p = arg0;
     f32 x, y, z;
 
     sp8[0] = 0;
@@ -672,14 +618,12 @@ void viewCamUpdate(s32 arg0) {
 }
 
 void viewCamFreeData(s32 arg0) {
-    void heapFree(void *, s32);
-    heapFree(mainHeap, arg0);
+    heapFree((Blk **) mainHeap, (Blk *) arg0);
 }
 
 static inline void setupCameraGObj(s32 obj, u8 kind, s32 cobj) {
-    void GObj_SetupGXLinkMax(s32, void *, s32);
     gobjSetObj((u8 *) obj, kind, cobj);
-    GObj_SetupGXLinkMax(obj, camGXProc, 0xA);
+    GObj_SetupGXLinkMax((N8016 *) obj, (s32) camGXProc, 0xA);
     *(u32 *)(obj + 0x24) = 0x40100401;
     *(s32 *)(obj + 0x20) = 0;
 }
@@ -694,8 +638,8 @@ static inline s32 createDebugCObj(void) {
     cobj = (s32) HSD_CObjAlloc();
     HSD_CObjSetFlags((void *) cobj, 0);
     HSD_CObjSetProjectionType((void *) cobj, 1);
-    HSD_CObjGetViewportf(cobj, viewport);
-    HSD_CObjGetScissor(cobj, scissor);
+    HSD_CObjGetViewportf((void *) cobj, (Q4_80144F78 *) viewport);
+    HSD_CObjGetScissor((void *) cobj, (Q2_80144F40 *) scissor);
     HSD_CObjSetViewportfx4((void *) cobj, 0.0f, 640.0f, 0.0f, 480.0f);
     HSD_CObjSetScissorx4((void *) cobj, 0, 0x280, 0, 0x1E0);
     p = v;
@@ -717,7 +661,6 @@ static inline s32 createDebugCObj(void) {
 
 void viewCamCreate(void) {
     void HSD_GObj_SetupProc(s32, void *, s32);
-    extern void *heapAlloc(void *, s32);
     s32 cobj;
     DebugCam *cam;
     s32 obj;
@@ -726,7 +669,7 @@ void viewCamCreate(void) {
     cobj = createDebugCObj();
     setupCameraGObj(obj, gobjKindCObj, cobj);
     HSD_GObj_SetupProc(obj, viewCamUpdate, 0);
-    cam = heapAlloc(mainHeap, sizeof(DebugCam));
+    cam = (DebugCam *) (heapAlloc((Blk **) mainHeap, sizeof(DebugCam)));
     GObj_InitUserData((u8 *) obj, 0, viewCamFreeData, cam);
     cam->unk0 = 0;
     cam->mode = 0;
@@ -738,8 +681,9 @@ void viewCamCreate(void) {
 }
 
 void viewCamFree(void) {
-    if (gobjFind(0) != 0U) {
-        HSD_GObjFree();
+    void *gobj = (void *) gobjFind(0);
+    if (gobj != NULL) {
+        HSD_GObjFree(gobj);
     }
 }
 
@@ -778,13 +722,13 @@ void viewLightCreate(void *arg0) {
             if (r == 0) break;
             h = GObj_Create(0x6000, 10, 0x80);
             gobjSetObj((u8 *) h, gobjKindLObj, r);
-            GObj_SetupGXLink(h, (void *)lightGXProc, 0, 0x80);
+            GObj_SetupGXLink((N164 *) h, (s32) lightGXProc, 0, 0x80);
         }
     } else {
         h2 = GObj_Create(0x6000, 10, 0x80);
         s = (s32) HSD_LObjLoadDesc((void **) &viewAmbientDesc);
         gobjSetObj((u8 *) h2, gobjKindLObj, s);
-        GObj_SetupGXLink(h2, (void *)lightGXProc, 0, 0x80);
+        GObj_SetupGXLink((N164 *) h2, (s32) lightGXProc, 0, 0x80);
     }
 }
 
@@ -794,9 +738,9 @@ void viewLightFree(void) {
 
 void viewModelFreeData(u8 *arg0) {
     if (*(u32 *)(arg0 + 0x34) != 0) {
-        heapFree(mainHeap, *(u32 *)(arg0 + 0x34));
+        heapFree((Blk **) mainHeap, (Blk *) (*(u32 *)(arg0 + 0x34)));
     }
-    heapFree(mainHeap, (s32)arg0);
+    heapFree((Blk **) mainHeap, (Blk *) ((s32)arg0));
 }
 
 void viewModelUpdate(F92E04 *self) {
@@ -812,7 +756,7 @@ void viewModelUpdate(F92E04 *self) {
         a->rotY = a->rotY + f;
         if (!(a->flags & 0x2000000)) {
             if (a != NULL) {
-                if (!eobj_check4((EObj *)a)) {
+                if (!eobj_check4((EObjOchiPut *)a)) {
                     HSD_JObjSetMtxDirtySub(a);
                 }
             }
@@ -833,16 +777,16 @@ void viewModelUpdate(F92E04 *self) {
         a->f3C = f;
         if (!(a->flags & 0x2000000)) {
             if (a != NULL) {
-                if (!eobj_check4((EObj *)a)) {
+                if (!eobj_check4((EObjOchiPut *)a)) {
                     HSD_JObjSetMtxDirtySub(a);
                 }
             }
         }
         if (b->f34 != NULL) {
-            motUpdate((u8 *)&b->f34[0]);
-            motUpdate((u8 *)&b->f34[1]);
-            motUpdate((u8 *)&b->f34[2]);
-            motUpdate((u8 *)&b->f34[3]);
+            motUpdate((ArObj *) &b->f34[0]);
+            motUpdate((ArObj *) &b->f34[1]);
+            motUpdate((ArObj *) &b->f34[2]);
+            motUpdate((ArObj *) &b->f34[3]);
         }
         modelUpdate((EOwner *)b->f30);
     }
@@ -872,7 +816,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
     }
     for (; i < end; i++) {
         u32 *obj = modelCreate(arg0, i, 0x800);
-        EObj *p;
+        EObjOchiPut *p;
         s32 r;
         F92E04B *w;
         u32 *q;
@@ -880,13 +824,13 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
         s32 *gz;
         s32 x;
         if (obj == NULL) break;
-        p = *(EObj **)((char *)obj + 0x30);
+        p = *(EObjOchiPut **)((char *)obj + 0x30);
         obj[0] |= 0x20;
         *(s32 *)((char *)obj + 0x2C) = GObj_Create(0x8000, 0x1E, 0x80);
         r = *(s32 *)((char *)obj + 0x2C);
         gobjSetObj((u8 *) r, gobjKindJObj, (s32)p);
-        GObj_SetupGXLink(r, (void *)HSD_GObj_JObjCallback, 0x14, 0x80);
-        HSD_GObj_SetupProc(r, (void *)viewModelUpdate, 0);
+        GObj_SetupGXLink((N164 *) r, (s32) HSD_GObj_JObjCallback, 0x14, 0x80);
+        HSD_GObj_SetupProc((void *) r, (void *)viewModelUpdate, 0);
         switch (arg2) {
         case 1:
             break;
@@ -897,7 +841,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
             }
             break;
         }
-        w = (F92E04B *)heapAlloc(mainHeap, 0x38);
+        w = (F92E04B *)heapAlloc((Blk **) mainHeap, 0x38);
         GObj_InitUserData((void *)r, 1, (void *)viewModelFreeData, w);
         w->f30 = obj;
         w->f34 = NULL;
@@ -1011,7 +955,7 @@ typedef struct ModelSlot {
     u8 pad44[0x30];
     f32 mtx[3][4];
     u8 padA4[4];
-    EObj *obj;
+    EObjOchiPut *obj;
     u8 *joint;
     u32 *dobj;
 } ModelSlot;
@@ -1022,37 +966,36 @@ typedef struct Model {
     ModelSlot *slots;
 } Model;
 
-void jobjSetupDirtyMtx(EObj *o);
 
-static inline void *eobj_getRObj(EObj *o) {
+static inline void *eobj_getRObj(EObjOchiPut *o) {
     if (o == NULL) {
         __assert(&lbl_801FEAF8, 0x193, &lbl_801FEB00);
     }
     return o->robj;
 }
 
-static inline void eobj_getRotation(EObj *o, Quat_93714 *rotate) {
+static inline void eobj_getRotation(EObjOchiPut *o, Quat_93714 *rotate) {
     if (o == NULL) {
         __assert(&lbl_801FEAF8, 0x2B9, &lbl_801FEB00);
     }
     *rotate = o->rotate;
 }
 
-static inline void eobj_getScale(EObj *o, V3_92294 *scale) {
+static inline void eobj_getScale(EObjOchiPut *o, V3_92294 *scale) {
     if (o == NULL) {
         __assert(&lbl_801FEAF8, 0x335, &lbl_801FEB00);
     }
     *scale = o->scale;
 }
 
-static inline void eobj_getTranslate(EObj *o, V3_92294 *translate) {
+static inline void eobj_getTranslate(EObjOchiPut *o, V3_92294 *translate) {
     if (o == NULL) {
         __assert(&lbl_801FEAF8, 0x3D1, &lbl_801FEB00);
     }
     *translate = o->translate;
 }
 
-static inline f32 (*eobj_getMtx(EObj *o))[4] {
+static inline f32 (*eobj_getMtx(EObjOchiPut *o))[4] {
     if (o == NULL) {
         __assert(&lbl_801FEAF8, 0x476, &lbl_801FEB00);
     }
@@ -1065,7 +1008,7 @@ static inline void *getGObjObject(void *gobj) {
     return *(void **)((u8 *)gobj + 0x2C);
 }
 
-static inline void setCameraTargetJObj(EObj *o) {
+static inline void setCameraTargetJObj(EObjOchiPut *o) {
     u8 *cam = getGObjObject((void *)gobjFind(0));
     f32 (*mtx)[4] = eobj_getMtx(o);
     *(f32 *)(cam + 0x14) = mtx[0][3];
@@ -1154,11 +1097,9 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
     extern char lbl_801FEB64;
     extern char lbl_801FEB6C;
     extern char lbl_801FEB70;
-    extern void HSD_JObjClearFlagsAll(EObj *, u32);
-    extern void HSD_JObjSetFlagsAll(EObj *, u32);
     Obj94B6C *menu = arg0;
     Model *model;
-    EObj *jobj;
+    EObjOchiPut *jobj;
     f32 value[4];
     f32 step[4] = { 0.1f, 0.05f, 1.0f, 0.01f };
     ModelSlot *slot;
@@ -1252,9 +1193,9 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
             if (padAll[10] & 0x800) {
                 if (jobj != NULL) {
                     if (jobj->flags & 0x10) {
-                        HSD_JObjClearFlagsAll(jobj, 0x10);
+                        HSD_JObjClearFlagsAll((N14C1B8 *) jobj, 0x10);
                     } else {
-                        HSD_JObjSetFlagsAll(jobj, 0x10);
+                        HSD_JObjSetFlagsAll((N14C1B8 *) jobj, 0x10);
                     }
                 }
             }
@@ -1324,12 +1265,12 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         break;
     case 0x1FF:
         menu->fAC = 0;
-        if ((EObj *)menu->jobj != NULL) {
+        if ((EObjOchiPut *)menu->jobj != NULL) {
             menu->jobj = 0;
         }
         dbgPrintf((const char *) &lbl_801FEB54);
         if (menu->bone >= 0) {
-            EObj *obj;
+            EObjOchiPut *obj;
             slot = &model->slots[menu->bone];
             obj = slot->obj;
             if (slot->obj != NULL) {
@@ -1392,7 +1333,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
     return 0;
 }
 
-void jobjSetupDirtyMtx(EObj *o) {
+void jobjSetupDirtyMtx(EObjOchiPut *o) {
     if (o == NULL || !eobj_check4(o)) {
         return;
     }
@@ -1405,7 +1346,7 @@ void jobjSetupDirtyMtx(EObj *o) {
 
 #define DR (*(char **)(DO + 0x5C))
 
-void viewCountPObj(EObj *o) {
+void viewCountPObj(EObjOchiPut *o) {
     typedef struct N3 { void *a; struct N3 *next; void *c; } N3;
     s32 ok;
     N3 *n;
@@ -1430,7 +1371,7 @@ void viewCountPObj(EObj *o) {
     }
 }
 
-void viewFindPObj(EObj *o) {
+void viewFindPObj(EObjOchiPut *o) {
     typedef struct N3 { void *a; struct N3 *next; void *c; } N3;
     s32 ok;
     N3 *n;
@@ -1459,8 +1400,7 @@ void viewFindPObj(EObj *o) {
 }
 
 void viewMenuFree(s32 arg0) {
-    void heapFree(void *, s32);
-    heapFree(mainHeap, arg0);
+    heapFree((Blk **) mainHeap, (Blk *) arg0);
 }
 
 #pragma push
@@ -1560,7 +1500,7 @@ void viewMenuUpdate(u8 *arg0) {
     }
     if (*(u32 *)(obj + 0xAC) != 0 && *(s16 *)(obj + 0xC4) != 0) {
         u8 *t = (u8 *)gobjFind(0);
-        struct EObj *q = *(struct EObj **)(obj + 0xAC);
+        struct EObjOchiPut *q = *(struct EObjOchiPut **)(obj + 0xAC);
         u8 *r = *(u8 **)(t + 0x2C);
         if (!q) {
             __assert(&lbl_801FEAF8, 0x476, &lbl_801FEB00);
@@ -1575,14 +1515,12 @@ void viewMenuUpdate(u8 *arg0) {
 
 void viewMenuCreate(void) {
     extern void HSD_GObj_SetupProc(void *, void *, s32);
-    extern void GObj_SetupGXLink(void *, void *, s32, s32);
-    extern void *heapAlloc(void *, s32);
     void *h = (void *) GObj_Create(0x9000, 0x14, 0x80);
     Obj94B6C *p;
 
     HSD_GObj_SetupProc(h, viewMenuUpdate, 0);
-    GObj_SetupGXLink(h, viewMenuDraw, 0x1E, 0x80);
-    p = heapAlloc(mainHeap, 0xFC);
+    GObj_SetupGXLink(h, (s32) viewMenuDraw, 0x1E, 0x80);
+    p = (Obj94B6C *) heapAlloc((Blk **) mainHeap, 0xFC);
     GObj_InitUserData(h, 0, viewMenuFree, p);
     p->fA8 = 0;
     p->fBC = 0;
@@ -1630,8 +1568,6 @@ void viewMenuCreate(void) {
 
 void viewMenuDraw(u8 *arg0, u32 arg1) {
     void viewDrawTexture(void *);
-    void texDrawPreview(void *, s32, s32, s32, s32);
-    void *gobjFind(s32);
     u8 *p;
     f32 sp[3];
     s32 pad;
@@ -1812,7 +1748,7 @@ static inline s32 countJObj_800953E4(char *obj) {
         return 0;
     }
     viewPObjCount = 0;
-    HSD_JObjWalkTree(jobj, viewCountPObj, 0);
+    HSD_JObjWalkTree(jobj, (void (*)(Nd *, s32, s32)) viewCountPObj, 0);
     return viewPObjCount;
 }
 
@@ -1824,7 +1760,7 @@ static inline s32 findJObj_800953E4(char *obj, s32 index) {
     viewPObjWanted = index;
     viewPObjCount = 0;
     viewPObjFound = 0;
-    HSD_JObjWalkTree(jobj, viewFindPObj, 0);
+    HSD_JObjWalkTree(jobj, (void (*)(Nd *, s32, s32)) viewFindPObj, 0);
     return (s32) viewPObjFound;
 }
 
@@ -1922,7 +1858,6 @@ s32 viewMenuTexture(char *arg0, u16 arg1) {
     }
     return 0;
 }
-extern void texPrintInfo(s32 *, s16, s16, s16, s32);
 s32 viewMenuTxg(u8 *p, u16 cmd) {
     s32 n;
     *(s32 *)(p + 0xB8) = 0;
@@ -1980,7 +1915,7 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
         dbgPrintf("TLUT  NO    %d\n", *(s16 *)(p + 0xF0));
         break;
     case 0x1FF:
-        texPrintInfo(*(s32 **)(p + 0xB8), *(s16 *)(p + 0xEC), *(s16 *)(p + 0xEE), *(s16 *)(p + 0xF0), 0);
+        texPrintInfo((GlTexTable *) (*(s32 **)(p + 0xB8)), *(s16 *)(p + 0xEC), *(s16 *)(p + 0xEE), *(s16 *)(p + 0xF0), 0);
         break;
     default:
         return 1;
@@ -1991,8 +1926,6 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
 extern SysWork sysWork;
 s32 viewRun(s32 arg0) {
     extern void viewCamCreate(void);
-    extern void HSD_GObjFree(void *);
-    extern void *gobjFind(s32);
     char path[0x100];
     void *gobj;
 

@@ -21,6 +21,8 @@
 #include "auto/text_8000984C.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "string.h"
+#include "auto/text_8003DD68.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 extern char lbl_80180428[];
 extern s32 lbl_80180CA8[];
 extern s32 selectOption;
@@ -41,8 +43,6 @@ static s32 selectRandomChrs[4];
 typedef struct { u8 pad[0x18]; s32 *list; } Fn52580Obj;
 typedef struct A23CSlot { u8 pad0[0xE9]; u8 image; } A23CSlot;
 typedef struct A23CObj { u8 pad0[0xC4]; A23CSlot *s0[5]; A23CSlot *s1[1]; u8 pad_DC[0x6C]; u32 flags; } A23CObj;
-typedef struct F5470Obj { u32 workFlags; s32 unk4; s32 state; u8 padC[4]; s32 busyCount; s32 *stages; u32 *chars; s32 stageCount; s32 charCount; s32 stage; s32 unk28; u8 pad2C[8]; s32 decider; s32 flags[4]; s32 decided[4]; s32 cursor[4]; s32 color[4]; s32 memberCount[4]; s32 members[4][9]; s32 memberColors[4][9]; } F5470Obj;
-typedef struct F5470Par { u8 pad0[0x148]; u32 flags; u8 pad14C[8]; s32 leftPlayer; s32 rightPlayer; s32 previewWait0; s32 previewWait1; s32 leftWait; s32 rightWait; s32 leftMoveWait; s32 rightMoveWait; } F5470Par;
 typedef struct Fn50F90Ent { u8 pad0[0x20]; u32 repeat; u32 held; u32 pressed; u8 pad2C[0x14]; } Fn50F90Ent;
 typedef struct Sub5A0A0 { char p0[8]; unsigned animFlags; char p1[0x18]; int posTime; int colorTime; char p2[0x20]; int x; int destX; int y; int destY; int color; int destColor; char p3[0x78]; int text; char p4[8]; unsigned char tex, image, palette; } Sub5A0A0;
 typedef struct B5A0A0 { char pad0[0xF0]; Sub5A0A0 *unkF0[2]; char pad1[0x140 - 0xF8]; Sub5A0A0 *unk140; char pad2[4]; unsigned flags; char pad3[0x164 - 0x14C]; int leftWait; } B5A0A0;
@@ -103,17 +103,9 @@ typedef struct B53DAC { u8 pad0[0x138]; P53DAC *f138; P53DAC *f13C; u8 pad140[8]
 extern s32 lbl_80178B48[];
 typedef struct E54 { u8 pad0[0x38]; u32 f38; u8 pad3C[0xc]; s32 f48; } E54;
 extern char lbl_80180AFC[];
-extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern u32 padAll[];
-extern int heapAlloc();
 extern u8 sysWork[];
-void heapFree();
-int heapAlloc();
-extern void heapFree(void *, s32);
 extern Fn50F90Ent padStates[];
-void opponentsForPlayer(void *arg, s32 arg1);
-void HSD_CObjGetViewportf(s32, void *);
-void HSD_CObjGetScissor(s32, void *);
 char *selectCreate(s32 arg0) {
     char *b = lbl_80180428;
     s32 a;
@@ -157,7 +149,7 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
         void *r;
         selectCamCreate();
         selectLightCreate(0, 0, 0);
-        gameWork.fight = (s32 *)heapAlloc(mainHeap, 0x148);
+        gameWork.fight = (s32 *)heapAlloc((Blk **) mainHeap, 0x148);
         memset(gameWork.fight, 0, 0x148);
         r = scrCreate((s32)lbl_80180530, 0xC, 0);
         if (r != 0) {
@@ -305,7 +297,7 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
     case 0xF1:
         selectCamFree();
         selectLightFree();
-        heapFree(mainHeap, (s32)gameWork.fight);
+        heapFree((Blk **) mainHeap, (Blk *) ((s32)gameWork.fight));
         taskDelete(loader);
         break;
     }
@@ -702,7 +694,7 @@ s32 selectDecide(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         obj->memberColors[slot][obj->memberCount[slot]] = color;
         obj->memberCount[slot]++;
         gameWork.players[slot].chr = v;
-        opponentsForPlayer(&gameWork.players[slot], 0);
+        opponentsForPlayer((PlSt *) &gameWork.players[slot], 0);
         if (obj->memberCount[slot] >= gameWork.winsNeeded) {
             if (obj->flags[slot] & 0x10) {
                 gameWork.players[slot].flags |= 0x40;
@@ -747,16 +739,16 @@ s32 selectDecide(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         if (obj->flags[slot] & 4) {
             gameWork.cpuChr = v;
             gameWork.cpuColor = color;
-            opponentsForPlayer(&gameWork.players[slot], 0);
+            opponentsForPlayer((PlSt *) &gameWork.players[slot], 0);
         } else if (obj->flags[slot] & 8) {
             gameWork.players[slot].chr = v;
             gameWork.players[slot].color = color;
-            opponentsForPlayer(&gameWork.players[slot], 0);
+            opponentsForPlayer((PlSt *) &gameWork.players[slot], 0);
         } else {
             gameWork.players[slot].flags |= 0x40;
             gameWork.players[slot].chr = v;
             gameWork.players[slot].color = color;
-            opponentsForPlayer(&gameWork.players[slot], 0);
+            opponentsForPlayer((PlSt *) &gameWork.players[slot], 0);
         }
     }
     return 1;
@@ -1512,7 +1504,6 @@ s32 selectDrawHelp(s32 *arg0) {
 }
 
 void selectCamCreate(void) {
-    extern void GObj_SetupGXLinkMax(void *, void *, s32);
     extern f32 lbl_802009E8;
     extern f32 lbl_802009EC;
     extern f32 lbl_802009F0;
@@ -1535,8 +1526,8 @@ void selectCamCreate(void) {
     o = (s32) HSD_CObjAlloc();
     HSD_CObjSetFlags((void *) o, 0);
     HSD_CObjSetProjectionType((void *) o, 1);
-    HSD_CObjGetViewportf(o, sp18);
-    HSD_CObjGetScissor(o, sp10);
+    HSD_CObjGetViewportf((void *) o, (Q4_80144F78 *) sp18);
+    HSD_CObjGetScissor((void *) o, (Q2_80144F40 *) sp10);
     HSD_CObjSetViewportfx4((void *) o, 0.0f, 640.0f, 0.0f, 480.0f);
     HSD_CObjSetScissorx4((void *) o, 0, 0x280, 0, 0x1E0);
     p = v;
@@ -1558,16 +1549,15 @@ void selectCamCreate(void) {
         u8 b = gobjKindCObj;
         gobjSetObj((u8 *) q, b, oo);
     }
-    GObj_SetupGXLinkMax(q, camGXProc, 0xA);
+    GObj_SetupGXLinkMax((N8016 *) q, (s32) camGXProc, 0xA);
     q[9] = 0x40100401;
     q[8] = 0;
 }
 
 void selectCamFree(void) {
-    M2C_UNK HSD_GObjFree();
-    u32 gobjFind(M2C_UNK);
-    if (gobjFind(0) != 0U) {
-        HSD_GObjFree();
+    void *gobj = (void *) gobjFind(0);
+    if (gobj != NULL) {
+        HSD_GObjFree(gobj);
     }
 }
 
@@ -1584,13 +1574,13 @@ void selectLightCreate(void *arg0) {
             if (r == 0) break;
             h = GObj_Create(0x6000, 10, 0x80);
             gobjSetObj((u8 *) h, gobjKindLObj, r);
-            GObj_SetupGXLink(h, (void *)lightGXProc, 0, 0x80);
+            GObj_SetupGXLink((N164 *) h, (s32) lightGXProc, 0, 0x80);
         }
     } else {
         h2 = GObj_Create(0x6000, 10, 0x80);
         s = (s32) HSD_LObjLoadDesc((void **) lbl_80180AFC);
         gobjSetObj((u8 *) h2, gobjKindLObj, s);
-        GObj_SetupGXLink(h2, (void *)lightGXProc, 0, 0x80);
+        GObj_SetupGXLink((N164 *) h2, (s32) lightGXProc, 0, 0x80);
     }
 }
 

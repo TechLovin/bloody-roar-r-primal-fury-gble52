@@ -8,6 +8,9 @@
 #include "sysdolphin/baselib/robj.h"
 #include "dolphin/dtk.h"
 #include "dolphin/mtx.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_80016DE4.h"
+#include "game/ochi_put.h"
 extern char btlHitWork[];
 extern char lbl_801FED58;
 extern char lbl_801FED60;
@@ -25,61 +28,12 @@ extern s32 boneOptions;
 extern u8 *boneChr;
 extern u8 sysWork[];
 
-typedef struct { u32 flags; s16 a; s16 b; f32 c; f32 d; } SrcEnt;
-typedef struct B8288Ent { u8 pad0[0xA8]; s32 jobj; u8 padAC[0xB4 - 0xAC]; } B8288Ent;
-typedef struct B6F9C_Obj { u8 pad0[4]; u32 flags; } B6F9C_Obj;
-typedef struct B6F9C_Node { u8 pad0[0xC]; struct B6F9C_Node *next; u8 pad10[0x70]; B6F9C_Obj *obj; } B6F9C_Node;
-typedef struct B6F9C_Ent { u8 pad0[0xA8]; B6F9C_Node *node; u8 padAC[8]; } B6F9C_Ent;
-typedef struct B6F9C_Ctx { u8 pad0[0x34]; s32 count; B6F9C_Ent *ents; } B6F9C_Ctx;
-typedef struct G16 {
-    struct G16 *self;
-    struct G16 *owner;
-    struct G16 *next;
-    s32 unkC;
-    f32 f10, f14, f18, f1C;
-    s32 unk20;
-    s32 pad24;
-    s32 unk28;
-    s32 unk2C;
-    s32 unk30;
-    s32 count;
-    s32 pad38;
-    u8 *ents;
-} G16;
-typedef struct O16 {
-    s32 pad[2];
-    G16 *head;
-    s32 pad2[2];
-    s32 cnt;
-} O16;
 
 static inline f32 fabs_bits(f32 v) {
     *(u32 *)&v &= 0x7FFFFFFF;
     return v;
 }
 
-typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
-typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
-typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
-typedef struct BoneSlot {
-    u32 mode;
-    u32 flags;
-    s32 commands;
-    s32 swing;
-    u32 target;
-    f32 pos[4];
-    f32 vel[4];
-    f32 rot[4];
-    f32 f44[3];
-    s32 parent;
-    f32 f54;
-    s16 f58;
-    s16 f5A;
-    s16 h5C[8];
-    f32 f6C[4];
-    s32 w7C[1];
-    u8 pad80[0x80 - 0x80];
-} BoneSlot;
 typedef struct Vec4F { f32 x, y, z, w; } Vec4F;
 typedef struct HitEnt {
     u32 type;
@@ -90,14 +44,6 @@ typedef struct HitEnt {
     Vec4F f20;
     Vec4F f30;
 } HitEnt;
-typedef struct BoneModel {
-    u8 pad0[0x34];
-    s32 count;
-    B8288Ent *ents;
-    u8 pad3C[0xC4];
-    BoneSlot *slots;
-    G16 *hits[2];
-} BoneModel;
 
 static inline void Vec4Set(Vec4F *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
@@ -186,18 +132,9 @@ static inline f32 limitCmdRot(f32 a, BoneCmd *cmd) {
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct Chan80 { s32 a; s32 b; char pad[0x78]; } Chan80;
-extern int heapAlloc();
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
-void heapFree();
-int heapAlloc();
-extern void heapFree(void *, s32);
 
-G16 *colSetCreate(s32 arg0, O16 *arg1);
-void colSetFree(u8 *arg0, u8 *arg1);
-f32 colSumPush(LstHead *arg0);
-void *colTestShape(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
-void jobjSetupDirtyMtx(EObj *o);
 
 /* vector from the bone to its target joint, or to the camera when it has none */
 static inline void boneLookVec(BoneEnt *q, BoneSlot *p, f32 *v, f32 *w) {
@@ -1614,7 +1551,7 @@ u32 boneFindParent(s32 a0, u8 *a1) {
         if (a0 == 0) {
             __assert(&lbl_801FED58, 0x476, &lbl_801FED60);
         }
-        jobjSetupDirtyMtx((struct EObj *)a0);
+        jobjSetupDirtyMtx((EObjOchiPut *) a0);
         if ((u32)a0 == 0) {
             v = 0;
         } else {
@@ -2001,8 +1938,6 @@ static inline void dirToAngle(f32 *out, f32 *in) {
 }
 
 void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
-    extern void *colTestShape(char *, s32, s32, s32, LstHead *);
-    extern f32 colSumPush(LstHead *);
     extern f32 lbl_802012B4;
     s16 *p;
     char *q;
@@ -2873,14 +2808,14 @@ void boneUpdate(char *arg0, char *arg1) {
     }
 }
 
-s32 boneCreateShapes(BoneModel *model, G16 **out, SrcEnt *src, u32 flags) {
+s32 boneCreateShapes(BoneModel *model, G16800B3848 **out, SrcEnt *src, u32 flags) {
     BoneSlot *slots = model->slots;
     s32 i;
     B8288Ent *ents = model->ents;
     BoneSlot *slot;
     s32 count;
     HitEnt *hits;
-    G16 *set;
+    G16800B3848 *set;
     s32 j;
     s32 mtx;
 
@@ -2897,7 +2832,7 @@ s32 boneCreateShapes(BoneModel *model, G16 **out, SrcEnt *src, u32 flags) {
             count++;
         }
         if (count != 0) {
-            set = colSetCreate(count, (O16 *)(btlHitWork + 0xA8));
+            set = (G16800B3848 *) (colSetCreate(count, (O16 *)(btlHitWork + 0xA8)));
             if (flags & 0x10000) {
                 set->unk2C |= 0x40000000;
             }
@@ -2998,7 +2933,7 @@ s32 boneCreateShapes(BoneModel *model, G16 **out, SrcEnt *src, u32 flags) {
 void boneAlloc(char *arg0) {
     if (*(u32 *)(arg0 + 0x100) == 0) {
         if (*(s32 *)(arg0 + 0x34) != 0) {
-            *(void **)(arg0 + 0x100) = (void *)heapAlloc(mainHeap, *(s32 *)(arg0 + 0x34) << 7);
+            *(void **)(arg0 + 0x100) = (void *)heapAlloc((Blk **) mainHeap, *(s32 *)(arg0 + 0x34) << 7);
             boneInitSlots(*(char **)(arg0 + 0x100), *(s32 *)(arg0 + 0x34), 0);
         } else {
             *(u32 *)(arg0 + 0x100) = 0;
@@ -3009,18 +2944,16 @@ void boneAlloc(char *arg0) {
 }
 
 void boneFree(u8 *arg0) {
-    extern void heapFree(void *, void *);
-    extern void colSetFree(void *, void *);
     if (*(void **)(arg0 + 0x100) != NULL) {
         if (*(void **)(arg0 + 0x104) != NULL) {
-            colSetFree(*(void **)(arg0 + 0x104), btlHitWork + 0xA8);
+            colSetFree(*(void **)(arg0 + 0x104), (O16 *) (btlHitWork + 0xA8));
             *(void **)(arg0 + 0x104) = NULL;
         }
         if (*(void **)(arg0 + 0x108) != NULL) {
-            colSetFree(*(void **)(arg0 + 0x108), btlHitWork + 0xA8);
+            colSetFree(*(void **)(arg0 + 0x108), (O16 *) (btlHitWork + 0xA8));
             *(void **)(arg0 + 0x108) = NULL;
         }
-        heapFree(mainHeap, *(void **)(arg0 + 0x100));
+        heapFree((Blk **) mainHeap, *(void **)(arg0 + 0x100));
         *(void **)(arg0 + 0x100) = NULL;
     }
 }

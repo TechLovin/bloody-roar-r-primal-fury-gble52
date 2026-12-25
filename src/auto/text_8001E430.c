@@ -19,6 +19,7 @@
 #include "sysdolphin/baselib/random.h"
 #include "auto/text_8000984C.h"
 #include "string.h"
+#include "auto/text_80016DE4.h"
 extern s32 chrNextAction;
 extern s32 chrNextCommand;
 extern s32 cmdDirHeld;
@@ -42,9 +43,7 @@ typedef struct S1FCFC { u8 pad0[0x120]; u32 actionFlags; u32 stateFlags; u8 pad1
 
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-typedef struct LcgObj { s32 pad0[4]; s32 seed; } LcgObj;
 typedef struct E64 { u8 pad[0x24]; s32 held; u8 pad2[0x18]; } E64;
-void colSetEnable(s32 a0, s32 arg1);
 void chrSetForm(void *arg0, s32 arg1) {
     char *q;
     u8 *src;
@@ -123,11 +122,11 @@ void chrSetForm(void *arg0, s32 arg1) {
         q = self + 0x74;
     }
     if ((a = *(char **)(self + 0x14C)) != 0) {
-        colSetEnable((s32)a, 0);
+        colSetEnable((F7Set *) ((s32)a), 0);
     }
     a = *(char **)(self + 0x150);
     if (a != 0) {
-        colSetEnable((s32)a, 0);
+        colSetEnable((F7Set *) ((s32)a), 0);
     }
     P30_(0x108) = Q30_(4);
     P30_(0x14C) = Q30_(0x14);
@@ -138,11 +137,11 @@ void chrSetForm(void *arg0, s32 arg1) {
     *(u32 *)(*(u8 **)(*(u8 **)(self + 0x30) + 0x18) + 0x20) = Q30_(0xC);
     a = *(char **)(self + 0x14C);
     if (a != 0) {
-        colSetEnable((s32)a, 1);
+        colSetEnable((F7Set *) ((s32)a), 1);
     }
     a = *(char **)(self + 0x150);
     if (a != 0) {
-        colSetEnable((s32)a, 1);
+        colSetEnable((F7Set *) ((s32)a), 1);
     }
     if (src != 0) {
         modelCopyPose((u8 *)P30_(0x108), src, 4);
@@ -373,10 +372,6 @@ s32 chrChooseThrow(u8 *p, s32 arg1) {
 }
 
 s32 chrChooseDamage(u8 *arg0, s32 arg1) {
-    extern void hitSpeedUki(u8 *, u8 *);
-    extern void hitSpeedKoro(u8 *, u8 *);
-    extern void hitSpeedButt(u8 *, u8 *);
-    extern void hitSpeedTata(u8 *, u8 *);
     u32 *w = (u32 *)arg0;
     if (!(w[0x124 / 4] & 0x4000000)) {
         return -2;
@@ -405,19 +400,19 @@ s32 chrChooseDamage(u8 *arg0, s32 arg1) {
         w[0x124 / 4] &= ~0x200000;
         if (w[0x130 / 4] & 0x800) {
             w[0x130 / 4] |= 0x80000;
-            hitSpeedUki((u8 *)w[0x38 / 4], arg0);
+            hitSpeedUki((Fighter *) ((u8 *)w[0x38 / 4]), (Fighter *) arg0);
         } else if (w[0x130 / 4] & 0x100) {
             w[0x130 / 4] |= 0x80000;
-            hitSpeedUki((u8 *)w[0x38 / 4], arg0);
+            hitSpeedUki((Fighter *) ((u8 *)w[0x38 / 4]), (Fighter *) arg0);
         } else if (w[0x130 / 4] & 0x2000) {
             w[0x130 / 4] |= 0x80000;
-            hitSpeedKoro((u8 *)w[0x38 / 4], arg0);
+            hitSpeedKoro((Fighter *) ((u8 *)w[0x38 / 4]), (Fighter *) arg0);
         } else if (w[0x130 / 4] & 0x400) {
             w[0x130 / 4] |= 0x80000;
-            hitSpeedButt((u8 *)w[0x38 / 4], arg0);
+            hitSpeedButt((Fighter *) ((u8 *)w[0x38 / 4]), (Fighter *) arg0);
         } else if (w[0x130 / 4] & 0x4000) {
             w[0x130 / 4] |= 0x80000;
-            hitSpeedTata((u8 *)w[0x38 / 4], arg0);
+            hitSpeedTata((Fighter *) ((u8 *)w[0x38 / 4]), (Fighter *) arg0);
         } else {
             if ((w[0x20 / 4] & 0xF0)
                 && ((w[0] & 0x4000) || gaugeExists(arg0) == 0 || (s32)w[0x20 / 4] / 16 == 3)

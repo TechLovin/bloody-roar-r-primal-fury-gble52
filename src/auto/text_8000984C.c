@@ -23,6 +23,7 @@
 #include "auto/text_80006680.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "string.h"
+#include "auto/text_8000709C.h"
 extern f32 lbl_802001D0;
 extern f64 lbl_802001D8;
 extern f64 lbl_802001E0;
@@ -38,18 +39,6 @@ u8 padConfig[0x20];
 u32 padAll[0x10];
 typedef struct Blk32 { s32 w[8]; } Blk32;
 extern u32 padAll[];
-typedef struct ObjA3 {
-    u8 pad0[2];
-    u8 state;
-    u8 locked;
-    u8 cursorKind;
-    u8 pad5;
-    u8 itemCount;
-    u8 cursor;
-    void (*drawItem)(void *, s32);
-    u8 padC[4];
-    void *arg;
-} ObjA3;
 extern char lbl_801FD888;
 extern char lbl_801FD890;
 extern char lbl_801FD898;
@@ -63,7 +52,6 @@ void dbgMenuDraw(ObjA3 *);
 void dbgMenuPrintCursor(ObjA3 *);
 void dbgMenuPrintBlank(ObjA3 *);
 void dbgMenuMove(ObjA3 *);
-void heapFree();
 void padInit(void) {
     HSD_PadInit(5, (s32) padQueue, 0xC, (s32) (padQueue + 0x104));
     rumbleSetMax(3);
@@ -843,10 +831,9 @@ void pauseInit(s32 arg0) {
 }
 
 void pauseExit(void) {
-    extern void heapFree(void *, u32);
     u32 *p = (u32 *)((char *)pauseState + 0xC);
     if (*p != 0) {
-        heapFree(mainHeap, *p);
+        heapFree((Blk **) mainHeap, (Blk *) *p);
     }
     *p = 0;
 }
@@ -920,7 +907,6 @@ void sysInitHSD(void) {
     extern char GXNtsc480IntDf[];
     extern struct { u8 pad[0x3C]; s32 f3c; } videoConfig;
     extern void GXInit(void *, s32);
-    extern void HSD_GObjInit(void *);
     u8 sp[4];
     char *p = GXNtsc480IntDf;
     HSD_SetInitParameter(0, 0x40000);
@@ -936,7 +922,7 @@ void sysInitHSD(void) {
     gobjGetInitDefaults(sp);
     sp[0] = 0x3F;
     sp[2] = 3;
-    HSD_GObjInit(sp);
+    HSD_GObjInit((L163Cfg *) sp);
     HSD_ObjAllocAddFree(gobjAllocData, 0x226);
     HSD_ObjAllocAddFree(HSD_AObjGetAllocData(), 0x28A);
     HSD_ObjAllocAddFree(HSD_FObjGetAllocData(), 0xBB8);

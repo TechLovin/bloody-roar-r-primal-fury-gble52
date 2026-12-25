@@ -3,6 +3,7 @@
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80013358.h"
 #include "auto/text_80096D34.h"
+#include "dolphin/gx.h"
 #include "sysdolphin/baselib/fog.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "auto/text_8000984C.h"
@@ -16,7 +17,6 @@ static inline s32 cnt80013(u32 *p) {
 }
 
 typedef struct { s32 a, b, c; } Vec12_13858;
-typedef struct { s32 w; } Word13858;
 typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
 typedef struct ZNode { u16 id; u8 pad2[6]; struct ZNode *next; u8 padC[0x1C]; ZSub *sub; } ZNode;
 void *lightCreate(u8 *arg0, s32 arg1) {
@@ -113,16 +113,18 @@ s32 fn_80013564(void) {
 }
 
 s32 lightFreeAll(void) {
-    s32 var_r31;
+    s32 n = 0;
+    void *gobj;
 
-    var_r31 = 0;
-loop_1:
-    if (gobjFind(0x6000) != 0U) {
-        HSD_GObjFree();
-        var_r31 += 1;
-        goto loop_1;
+    while (1) {
+        gobj = (void *) gobjFind(0x6000);
+        if (gobj == NULL) {
+            break;
+        }
+        HSD_GObjFree(gobj);
+        n++;
     }
-    return var_r31;
+    return n;
 }
 
 void lightGXProc(void *arg0, u32 arg1) {
@@ -186,71 +188,71 @@ s32 lightHideAll(s32 unused) {
 }
 
 s32 lightCreateAmbient(void) {
-    extern void HSD_LObjSetColor(s32, Word13858 *);
-    Word13858 sp14 = { 0xFFFFFFFF };
-    Word13858 sp10;
+    extern void HSD_LObjSetColor(void *, GXColor *); /* needs a pointer here: by value, the copy lands 8 bytes lower */
+    GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
+    GXColor copy;
     s32 pad[2];
     s32 r31;
 
     r31 = (s32) HSD_LObjAlloc();
     HSD_LObjSetFlags((void *) r31, 0);
-    HSD_LObjSetColor(r31, (sp10 = sp14, &sp10));
+    HSD_LObjSetColor((void *) r31, (copy = color, &copy));
     return r31;
 }
 
 void *lightCreateInfinite(void) {
-    typedef struct { s32 v; } W;
+    extern void HSD_LObjSetColor(void *, GXColor *); /* needs a pointer here: by value, the copy lands 8 bytes lower */
     typedef struct { s32 a, b, c; } W3;
     extern W3 lbl_80178880;
-    W sp20 = { 0xFFFFFFFF };
+    GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
     W3 sp14 = lbl_80178880;
-    W sp10;
-    W pad[2];
+    GXColor copy;
+    s32 pad[2];
     void *r = HSD_LObjAlloc();
     HSD_LObjSetFlags(r, 5);
-    HSD_LObjSetColor((s32) r, (Word13858 *) (sp10 = sp20, &sp10));
+    HSD_LObjSetColor((void *) r, (copy = color, &copy));
     HSD_LObjSetPosition(r, (s32) &sp14);
     return r;
 }
 
 s32 lightCreatePoint(s32 arg0, s32 arg1) {
-    extern void HSD_LObjSetColor(s32, Word13858 *);
+    extern void HSD_LObjSetColor(void *, GXColor *); /* needs a pointer here: by value, the copy lands 8 bytes lower */
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
     extern Vec12_13858 lbl_8017888C;
-    Word13858 sp20 = { 0xFFFFFFFF };
+    GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
     f32 f31 = 0.0f;
     f32 f30 = 100.0f;
     Vec12_13858 v = lbl_8017888C;
-    Word13858 sp10;
+    GXColor copy;
     s32 r31;
 
     r31 = (s32) HSD_LObjAlloc();
     HSD_LObjSetFlags((void *) r31, 6);
-    HSD_LObjSetColor(r31, (sp10 = sp20, &sp10));
+    HSD_LObjSetColor((void *) r31, (copy = color, &copy));
     HSD_LObjSetPosition((void *) r31, (s32) &v);
     HSD_LObjSetDistAttn(r31, 0, f30, f31);
     return r31;
 }
 
 s32 lightCreateSpot(void) {
-    extern void HSD_LObjSetColor(s32, Word13858 *);
+    extern void HSD_LObjSetColor(void *, GXColor *); /* needs a pointer here: by value, the copy lands 8 bytes lower */
     extern void HSD_LObjSetSpot(s32, s32, f32);
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
     extern Vec12_13858 lbl_80178898;
     extern Vec12_13858 lbl_801788A4;
-    Word13858 sp2c = { 0xFFFFFFFF };
+    GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
     f32 f31 = 90.0f;
     f32 f30 = 0.0f;
     Vec12_13858 v2 = lbl_80178898;
     f32 f29 = 100.0f;
     Vec12_13858 v1 = lbl_801788A4;
-    Word13858 sp10;
+    GXColor copy;
     s32 pad[2];
     s32 r31;
 
     r31 = (s32) HSD_LObjAlloc();
     HSD_LObjSetFlags((void *) r31, 7);
-    HSD_LObjSetColor(r31, (sp10 = sp2c, &sp10));
+    HSD_LObjSetColor((void *) r31, (copy = color, &copy));
     HSD_LObjSetPosition((void *) r31, (s32) &v2);
     HSD_LObjSetInterest((void *) r31, (s32) &v1);
     HSD_LObjSetDistAttn(r31, 0, f29, f30);
@@ -301,26 +303,27 @@ s32 fn_80013AC4(void) {
 }
 
 s32 fogFreeAll(void) {
-    s32 var_r31;
+    s32 n = 0;
+    void *gobj;
 
-    var_r31 = 0;
-loop_1:
-    if (gobjFind(0x7000) != 0U) {
-        HSD_GObjFree();
-        var_r31 += 1;
-        goto loop_1;
+    while (1) {
+        gobj = (void *) gobjFind(0x7000);
+        if (gobj == NULL) {
+            break;
+        }
+        HSD_GObjFree(gobj);
+        n++;
     }
     HSD_FogSet(0);
     fogCurrent = 0;
-    return var_r31;
+    return n;
 }
 
 void fogGXProc(u8 *arg0) {
-    extern void HSD_FogSet(s32);
     s32 pad[2];
     s32 v = *(s32 *)(arg0 + 0x28);
     if (*(u32 *)((u8 *)dbgOptions + 4) & 0x100) {
-        HSD_FogSet(v);
+        HSD_FogSet((HSD_Fog *) v);
         fogCurrent = v;
         return;
     }
@@ -329,16 +332,14 @@ void fogGXProc(u8 *arg0) {
 }
 
 void fogOn(void) {
-    extern void HSD_FogSet(s32);
     if (*(u32 *)((u8 *)dbgOptions + 4) & 0x100) {
-        HSD_FogSet(fogCurrent);
+        HSD_FogSet((HSD_Fog *) fogCurrent);
     } else {
         HSD_FogSet(0);
     }
 }
 
 void fogOff(void) {
-    M2C_UNK HSD_FogSet(M2C_UNK);
     HSD_FogSet(0);
 }
 

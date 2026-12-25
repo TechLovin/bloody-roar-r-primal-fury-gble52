@@ -21,7 +21,6 @@ typedef struct Node80139708 {
     Obj80139708 *obj;
     Obj80139708 *list;
 } Node80139708;
-void HSD_AObjRemove(void *);
 void HSD_DObjSetCurrent(s32 arg0) {
     extern s32 dobjCurrent;
     dobjCurrent = arg0;
@@ -40,8 +39,6 @@ void HSD_DObjClearFlags(void *arg0, s32 arg1) {
 }
 
 void HSD_DObjAddAnimAll(void *a, void *b, void *c) {
-    void HSD_PObjAddAnimAll(s32, s32);
-    void HSD_MObjAddAnim(s32, void *);
     void *p;
     void *q;
     void *r;
@@ -50,21 +47,20 @@ void HSD_DObjAddAnimAll(void *a, void *b, void *c) {
     }
     for (p = a, q = b, r = c; p != NULL; p = M2C_FIELD(p, void **, 4), q = (q != NULL) ? M2C_FIELD(q, void **, 0) : NULL, r = (r != NULL) ? M2C_FIELD(r, void **, 0) : NULL) {
         if (p != NULL) {
-            HSD_PObjAddAnimAll(M2C_FIELD(p, s32 *, 0xC), r != NULL ? M2C_FIELD(r, s32 *, 4) : 0);
-            HSD_MObjAddAnim(M2C_FIELD(p, s32 *, 8), q);
+            HSD_PObjAddAnimAll((N8014683C *) M2C_FIELD(p, s32 *, 0xC), (M8014683C *) (r != NULL ? M2C_FIELD(r, s32 *, 4) : 0));
+            HSD_MObjAddAnim((Obj8013DFF8 *) M2C_FIELD(p, s32 *, 8), q);
         }
     }
 }
 
 void HSD_DObjReqAnimAllByFlags(void *a, s32 arg1, f32 farg0) {
-    void HSD_PObjReqAnimAllByFlags(s32, s32, f32);
     void *p;
     if (a == NULL) {
         return;
     }
     for (p = a; p != NULL; p = M2C_FIELD(p, void **, 4)) {
         if (p != NULL) {
-            HSD_PObjReqAnimAllByFlags(M2C_FIELD(p, s32 *, 0xC), arg1, farg0);
+            HSD_PObjReqAnimAllByFlags((N8014683C *) M2C_FIELD(p, s32 *, 0xC), arg1, farg0);
             HSD_MObjReqAnimByFlags((void *) M2C_FIELD(p, s32 *, 8), arg1, farg0);
         }
     }
@@ -173,7 +169,6 @@ void *HSD_DObjAlloc(void) {
 }
 
 void HSD_DObjResolveRefsAll(void **arg0, void **arg1) {
-    extern void HSD_PObjResolveRefsAll();
     while (arg0 != NULL && arg1 != NULL) {
         if (arg0 != NULL && arg1 != NULL) {
             HSD_PObjResolveRefsAll(arg0[3], arg1[3]);
@@ -203,7 +198,6 @@ void dobjCountPolygons(void *arg0, s32 *arg1, s32 *arg2) {
 }
 
 extern u32 dobjDefaultClass;
-void HSD_AObjRemove(void *);
 void HSD_DObjDisp(void *arg, int a, int b, u32 c) {
     Node80139708 *self = arg;
     Obj80139708 *p;

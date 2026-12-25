@@ -122,8 +122,6 @@ static inline void scrSetMatLoop(ScrMat *mat, u8 mode) {
 
 
 u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
-    extern void boneCreateShapes(ScrModel *, s32 *, s32, u32);
-    extern void boneClearRObj(ScrModel *, s32, s32);
     s32 *a;
     s32 *b;
     s32 *c;
@@ -175,7 +173,7 @@ u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
         if (arg & 8) {
             flags |= 0x80000;
         }
-        boneCreateShapes(model, &model->unk104, scrGetData(vm, p[0]), flags | 0x4000);
+        boneCreateShapes((BoneModel *) model, (G16800B3848 **) &model->unk104, (SrcEnt *) scrGetData(vm, p[0]), flags | 0x4000);
         p += 1;
         break;
     case 9:
@@ -190,7 +188,7 @@ u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
         if (arg & 8) {
             flags |= 0x80000;
         }
-        boneCreateShapes(model, &model->unk108, scrGetData(vm, p[0]), flags | 0x4000);
+        boneCreateShapes((BoneModel *) model, (G16800B3848 **) &model->unk108, (SrcEnt *) scrGetData(vm, p[0]), flags | 0x4000);
         p += 1;
         break;
     case 10:
@@ -342,7 +340,7 @@ u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
         break;
     case 128:
         p = scrGetOperand(vm, thread, &a, p);
-        boneClearRObj((ScrModel *)*a, (s16)(p[0] >> 16), (u16)p[0]);
+        boneClearRObj((B6F9C_Ctx *) ((ScrModel *)*a), (s16)(p[0] >> 16), (u16)p[0]);
         p += 1;
         break;
     }

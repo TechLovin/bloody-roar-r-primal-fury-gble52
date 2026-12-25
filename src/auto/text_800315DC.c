@@ -17,6 +17,7 @@
 #include "game/gl_shad.h"
 #include "dolphin/mtx.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_80016DE4.h"
 extern char btlHitWork[];
 
 typedef struct HitTimer { u8 pad0[0x60]; s32 active; s32 time; s32 unk68; } HitTimer;
@@ -72,46 +73,22 @@ static inline void *getJointMtx(u8 *model, s32 idx) {
     return *(u8 **)(*(u8 **)(model + 0x38) + idx * 0xB4 + 0xA8) + 0x44;
 }
 
-typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
-typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
-typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
-typedef struct F7Ent {
-    u32 flags;
-    void *ptr;
-    s32 id;
-    s32 mtx2;
-    f32 offset[3]; /* relative to the joint */
-    f32 depth;
-    f32 prevPos[3];
-    f32 radius;
-    f32 pos[3];
-    f32 blend;
-} F7Ent;
-typedef struct F7Set { char pad[0x34]; s32 count; char *tbl; F7Ent *ents; } F7Set;
 typedef struct F7JObj { u8 pad0[0x44]; f32 mtx[12]; } F7JObj;
 typedef struct F7Joint { u8 pad0[0xA8]; F7JObj *jobj; u8 padAC[8]; } F7Joint;
 typedef struct { char pad[0x12C]; u32 attackFlags; } Unk31AF4A;
 typedef struct { char pad0[0x120]; u32 actionFlags; u32 stateFlags; char pad1[0x8]; u32 damageFlags; char pad2[0x138]; s32 attackEnd; s32 attackDelay; } Unk31AF4B;
-typedef struct GStStage { u8 pad0[0x48]; struct F7Set *sets[2]; } GStStage;
+typedef struct GStStage { u8 pad0[0x48]; struct F7Set800315DC *sets[2]; } GStStage;
 typedef struct GStRoom { u8 pad0[0x2C]; GStStage *stage; } GStRoom;
 typedef struct GStPlayer { u8 pad0[0x2E]; s16 keptDamage; s16 keptForm; s16 keptBeast; u8 pad34[0x13C]; } GStPlayer;
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; u8 pad58[0x4C]; GStPlayer players[4]; GStRoom *room; u8 pad668[0x24]; s32 debugOn; } GSt;
 extern GSt gameWork;
 extern u8 sysWork[];
-void colSetEnable(s32 a0, s32 arg1);
-void colSetChangeFlags(F7Set *a, s32 mode, s32 mask);
-void colSetDraw(LstEnt *p0, s32 arg1);
-void colListDraw(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3);
-f32 colFindDeepest(LstHead *arg0, void *arg1);
-f32 colSumPush(LstHead *arg0);
-void *colTestShape(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
-extern s32 hitHasJoint();
 
-static inline F7Ent *getHitEnt(u8 *obj, s32 i) {
-    return &(*(F7Set **)(obj + 0x148))->ents[i];
+static inline F7Ent800315DC *getHitEnt(u8 *obj, s32 i) {
+    return &(*(F7Set800315DC **)(obj + 0x148))->ents[i];
 }
 
-static inline f32 getHitBlend(F7Ent *e) {
+static inline f32 getHitBlend(F7Ent800315DC *e) {
     return e->blend;
 }
 
@@ -138,64 +115,6 @@ static inline f32 Btl_Cos(s32 angle) {
 }
 
 /* The fighter fields that resolving a hit reads and writes. */
-typedef struct Fighter {
-    /* 0x000 */ u8 pad0[0x20];
-    /* 0x020 */ u32 form;
-    /* 0x024 */ u8 pad24[0x4C];
-    /* 0x070 */ s32 damageScale0;
-    /* 0x074 */ u8 pad74[0xA8];
-    /* 0x11C */ u32 chrFlags;
-    /* 0x120 */ u32 actionFlags;
-    /* 0x124 */ u32 stateFlags;
-    /* 0x128 */ u32 moveSetFlags;
-    /* 0x12C */ u32 attackFlags;
-    /* 0x130 */ u32 damageFlags;
-    /* 0x134 */ u32 effectFlags;
-    /* 0x138 */ u8 pad138[4];
-    /* 0x13C */ s32 attackActive;
-    /* 0x140 */ s32 damageActive;
-    /* 0x144 */ s16 hitCount;
-    /* 0x146 */ s16 addedHits;
-    /* 0x148 */ F7Set *hitSet;
-    /* 0x14C */ u8 pad14C[0x44];
-    /* 0x190 */ s32 modelAngle;
-    /* 0x194 */ u8 pad194[8];
-    /* 0x19C */ s32 angleDiff;
-    /* 0x1A0 */ u8 pad1A0[4];
-    /* 0x1A4 */ f32 enemyDist;
-    /* 0x1A8 */ u8 pad1A8[0x14];
-    /* 0x1BC */ f32 speedY;
-    /* 0x1C0 */ f32 accelY;
-    /* 0x1C4 */ u8 pad1C4[4];
-    /* 0x1C8 */ f32 jumpSpeed;
-    /* 0x1CC */ u8 pad1CC[4];
-    /* 0x1D0 */ s32 damageDir;
-    /* 0x1D4 */ f32 damageSpeed;
-    /* 0x1D8 */ f32 damageBrake;
-    /* 0x1DC */ u8 pad1DC[0x78];
-    /* 0x254 */ s32 pendingDamage;
-    /* 0x258 */ u8 pad258[0xC];
-    /* 0x264 */ s32 pendingBeast;
-    /* 0x268 */ u8 pad268[0x10];
-    /* 0x278 */ s32 attackDir;
-    /* 0x27C */ s32 attackPower;
-    /* 0x280 */ s32 attackAngle;
-    /* 0x284 */ s32 attackStun;
-    /* 0x288 */ s32 comboDecay;
-    /* 0x28C */ u8 pad28C[8];
-    /* 0x294 */ s32 guardTime;
-    /* 0x298 */ s32 downTime;
-    /* 0x29C */ s32 damageTime;
-    /* 0x2A0 */ s32 ukemiTime;
-    /* 0x2A4 */ u8 pad2A4[0xCA];
-    /* 0x36E */ u16 padHeld;
-    /* 0x370 */ u8 pad370[0x4A8];
-    /* 0x818 */ u32 formFlags;
-    /* 0x81C */ s32 weight;
-    /* 0x820 */ u8 pad820[4];
-    /* 0x824 */ s32 attackScale;
-    /* 0x828 */ s32 damageScale;
-} Fighter;
 
 void hitSpeedUki(Fighter *a, Fighter *b) {
     s32 angle = __abs(a->attackAngle);
@@ -389,7 +308,7 @@ s32 hitAddShape(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3) {
     s32 idx;
 
     for (i = 0; i < 20; i++) {
-        F7Ent *e = &(*(F7Set **)(arg0 + 0x148))->ents[i];
+        F7Ent800315DC *e = &(*(F7Set800315DC **)(arg0 + 0x148))->ents[i];
         if (e->flags & 3) {
             u8 *model = getModel(arg0);
             f32 v[3];
@@ -446,7 +365,7 @@ s32 hitAddShape(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3) {
 }
 
 s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
-    F7Ent *e;
+    F7Ent800315DC *e;
     s32 i;
     u8 *model;
     s32 ret = -1;
@@ -462,7 +381,7 @@ s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
     f32 w[4];
 
     for (i = 0; i < 20; i++) {
-        e = &(*(F7Set **)(arg0 + 0x148))->ents[i];
+        e = &(*(F7Set800315DC **)(arg0 + 0x148))->ents[i];
         if (e->flags & 3) {
             model = *(u8 **)(arg0 + 0x108);
             if (**(u32 **)(arg0 + 0x10C) & 4) {
@@ -541,7 +460,7 @@ s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
 s32 hitHasJoint(Fighter *obj, s32 id) {
     s32 i;
     for (i = 0; i < 20; i++) {
-        F7Ent *e = &obj->hitSet->ents[i];
+        F7Ent800315DC *e = &obj->hitSet->ents[i];
         if ((e->flags & 3) == 0 && e->id == id) {
             return 1;
         }
@@ -550,7 +469,7 @@ s32 hitHasJoint(Fighter *obj, s32 id) {
 }
 
 void hitUpdatePositions(u8 *arg0, s32 arg1) {
-    F7Ent *e;
+    F7Ent800315DC *e;
     f32 *py;
     f32 *pz;
     s32 i;
@@ -568,7 +487,7 @@ void hitUpdatePositions(u8 *arg0, s32 arg1) {
         map = *(s16 **)(*(u8 **)(arg0 + 0x10C) + 0x24);
     }
     for (i = 0; i < 20; i++) {
-        e = &(*(F7Set **)(arg0 + 0x148))->ents[i];
+        e = &(*(F7Set800315DC **)(arg0 + 0x148))->ents[i];
         if (!(e->flags & 3)) {
             s32 id = e->id;
             if (id < map[0]) {
@@ -603,7 +522,7 @@ void hitGetCenter(u8 *arg0, f32 *arg1) {
     arg1[1] = 0.0f;
     arg1[2] = 0.0f;
     for (i = 0; i < *(s32 *)(arg0 + 0x34); i++) {
-        F7Ent *e = &((F7Set *)arg0)->ents[i];
+        F7Ent800315DC *e = &((F7Set800315DC *)arg0)->ents[i];
         if ((e->flags & 3) == 0 && *(f32 *)((u8 *)e + 0x1C) > 0.0f) {
             arg1[0] += ((f32 *)e->ptr)[3];
             arg1[1] += ((f32 *)e->ptr)[7];
@@ -617,7 +536,7 @@ void hitGetCenter(u8 *arg0, f32 *arg1) {
 s32 hitTest(u8 *arg0, u8 *arg1, f32 *arg2) {
     u32 ret = PLAYER_IS_INVINCIBLE(arg1);
     u32 m = *(u32 *)(arg0 + 0x12C) & 0x1000;
-    F7Set *set;
+    F7Set800315DC *set;
     s32 i;
     f32 center[3];
 
@@ -625,8 +544,8 @@ s32 hitTest(u8 *arg0, u8 *arg1, f32 *arg2) {
     if (ret != 0 && m == 0) {
         return 0;
     }
-    for (i = 0; i < (set = *(F7Set **)(arg0 + 0x148))->count; i++) {
-        F7Ent *e = &set->ents[i];
+    for (i = 0; i < (set = *(F7Set800315DC **)(arg0 + 0x148))->count; i++) {
+        F7Ent800315DC *e = &set->ents[i];
         if (e->flags & 3) {
             continue;
         }
@@ -1153,8 +1072,7 @@ s32 hitApplyOffset(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, f32 *arg4) {
 }
 
 void chrDisableAttack(void *arg0) {
-    M2C_UNK colSetEnable(s32, M2C_UNK);
-    colSetEnable(M2C_FIELD(arg0, s32 *, 0x148), 2);
+    colSetEnable((F7Set *) M2C_FIELD(arg0, s32 *, 0x148), 2);
 }
 
 
@@ -1294,10 +1212,10 @@ static inline void *Btl_FindWorkHits(u8 *p, s32 part, s32 mask, BtlHitWork *work
 static inline void Btl_SetStageHitMasks(s32 a, s32 b) {
     GStRoom **room = &gameWork.room;
 
-    colSetChangeFlags((*room)->stage->sets[0], a, 0x4000);
-    colSetChangeFlags((*room)->stage->sets[0], b, 0x8000);
-    colSetChangeFlags((*room)->stage->sets[1], a, 0x4000);
-    colSetChangeFlags((*room)->stage->sets[1], b, 0x8000);
+    colSetChangeFlags((F7Set *) ((*room)->stage->sets[0]), a, 0x4000);
+    colSetChangeFlags((F7Set *) ((*room)->stage->sets[0]), b, 0x8000);
+    colSetChangeFlags((F7Set *) ((*room)->stage->sets[1]), a, 0x4000);
+    colSetChangeFlags((F7Set *) ((*room)->stage->sets[1]), b, 0x8000);
 }
 
 /* The part of a push distance that one of the two fighters takes. */
@@ -1347,7 +1265,7 @@ void chrInitHit(void *arg0, s32 unused1) {
         M2C_FIELD(arg0, s32 *, 0x150) = 0;
     }
     M2C_FIELD(arg0, f32 *, 0x154) = stageGetGroundY(0);
-    colSetEnable(M2C_FIELD(arg0, s32 *, 0x148), 2);
+    colSetEnable((F7Set *) M2C_FIELD(arg0, s32 *, 0x148), 2);
 }
 
 void fn_80034204(void *arg0) {
@@ -1463,7 +1381,7 @@ s32 hitUpdate(void *arg0_, s32 arg1) {
 #pragma pop
 
 void chrEnableCollision(u8 *arg0, s32 arg1) {
-    colSetEnable(*(s32 *)(arg0 + 0x150), 1);
+    colSetEnable((F7Set *) (*(s32 *)(arg0 + 0x150)), 1);
     *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x150) + 0x3C) + 0x0) |= 1;
     *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x150) + 0x3C) + 0x40) |= 1;
     *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x150) + 0x3C) + 0x80) |= 1;

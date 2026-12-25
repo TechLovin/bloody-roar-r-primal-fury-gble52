@@ -118,16 +118,7 @@ static inline s32 chk8014D598(O8014D598 *o) {
     return t;
 }
 
-typedef struct Obj8014BCDC Obj8014BCDC;
 
-struct Obj8014BCDC {
-    void (**vt)(Obj8014BCDC *);
-    u16 rc;
-    u16 rc2;
-    Obj8014BCDC *next;
-    Obj8014BCDC *parent;
-};
-typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; u32 padC; struct N14C1B8 *child; u32 flags; } N14C1B8;
 
 static inline int chk14C1B8(N14C1B8 *o) {
     if (o == NULL) {
@@ -136,9 +127,6 @@ static inline int chk14C1B8(N14C1B8 *o) {
     return !(o->flags & 0x800000) && (o->flags & 0x40);
 }
 
-typedef struct V80149F90 { f32 x, y, z; } V80149F90;
-typedef struct B80149F90 { u8 pad0[0x14]; u32 flags; u8 pad18[0x2C]; u8 m44[0x30]; V80149F90 *m74; } B80149F90;
-typedef struct O80149F90 { u8 pad0[0xC]; B80149F90 *parent; u8 pad10[4]; u32 flags; u8 pad18[4]; u8 m1C[0x10]; V80149F90 m2C; u8 m38[0xC]; u8 m44[0x30]; V80149F90 *m74; u8 pad78[4]; struct { u8 pad[0x18]; B80149F90 *f18; } *m7C; } O80149F90;
 
 static inline int isActive80149F90(B80149F90 *o) {
     if (o == NULL) {
@@ -201,7 +189,6 @@ static inline void clr14C1B8(N14C1B8 *o, u32 fl) {
     }
 }
 
-void HSD_JObjClearFlagsAll(N14C1B8 *arg0, u32 arg1);
 
 static inline void clrChildren14C1B8(N14C1B8 *o, u32 fl) {
     N14C1B8 *child;
@@ -222,11 +209,6 @@ typedef struct BENode {
     struct BENode *child;
     u32 flags;
 } BENode;
-typedef struct LNode4D4 { struct LNode4D4 *next; u8 pad4[0xF]; u8 f13; } LNode4D4;
-typedef struct Hd4D4 { u8 pad0[0x14]; LNode4D4 *fobj; } Hd4D4;
-typedef struct Obj4D4 { u8 pad0[8]; struct Obj4D4 *next; struct Obj4D4 *parent; struct Obj4D4 *child; u32 flags; s32 dobj; u8 pad1c[0x7C - 0x1C]; Hd4D4 *aobj; s32 robj; } Obj4D4;
-typedef struct Src4D4 { struct Src4D4 *child; struct Src4D4 *next; s32 aobjdesc; s32 robj_anim; u32 flags; } Src4D4;
-typedef struct Arg4D4 { struct Arg4D4 *child; struct Arg4D4 *next; s32 matanim; } Arg4D4;
 typedef struct Node8014A2F8 {
     u8 pad0[8];
     struct Node8014A2F8 *next;
@@ -246,33 +228,12 @@ typedef struct Obj8014C584 {
     u32 flags;
     void *data;
 } Obj8014C584;
-typedef struct Obj8014A404 {
-    s32 unk0[1];
-    s32 unk4;
-    struct Obj8014A404 *next;
-    s32 unkC;
-    struct Obj8014A404 *child;
-    u32 flags;
-} Obj8014A404;
-typedef struct Obj58 { void **vt; struct Obj58 *next; u8 pad[0xC]; u32 flags; struct Obj58 *child; } Obj58;
 typedef struct R858 { char pad0[4]; u16 cnt; } R858;
 typedef struct O858 { char pad0[0x10]; R858 *res; u32 flags; s32 dobj; char pad1[0x64]; s32 robj; } O858;
 typedef struct E858 { char pad0[8]; u32 id; s32 next; s32 dobjdesc; char pad1[0x28]; s32 robjdesc; } E858;
-typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
 extern u8 lbl_801A68DC[];
-typedef struct Nd { u8 pad0[8]; struct Nd *next; struct Nd *parent; struct Nd *child; u32 flags; s32 val; } Nd;
-void HSD_AObjRemove(void *);
 
-typedef struct Obj8013F8EC {
-    char pad[0x14];
-    void *unk14;
-    void *unk18;
-} Obj8013F8EC;
 
-void HSD_AObjRemove(void *);
-void HSD_AObjRemove(void *);
-void HSD_AObjRemove();
-void HSD_AObjRemove(Obj8013F8EC *arg0);
 void HSD_JObjCheckDepend(void *arg0) {
     Nd *o = arg0;
     Nd *c;
@@ -461,7 +422,6 @@ void HSD_JObjMakeMatrix(O80149F90 *self) {
 }
 
 void HSD_JObjReqAnimByFlags(void *arg0, s32 arg1, f32 farg0) {
-    extern void HSD_RObjReqAnimAllByFlags(void **, u32, f32);
     char *p = arg0;
     int ok;
     if (p != NULL) {
@@ -476,14 +436,13 @@ void HSD_JObjReqAnimByFlags(void *arg0, s32 arg1, f32 farg0) {
         if (ok) {
             HSD_DObjReqAnimAllByFlags(*(void **)(p + 0x18), arg1, farg0);
         }
-        HSD_RObjReqAnimAllByFlags(*(void ***)(p + 0x80), arg1, farg0);
+        HSD_RObjReqAnimAllByFlags((N801546C0 *) (*(void ***)(p + 0x80)), arg1, farg0);
     }
 }
 
 #pragma push
 #pragma dont_inline on
 void HSD_JObjReqAnimAllByFlags(void *arg, s32 mode, f32 dt) {
-    extern void HSD_RObjReqAnimAllByFlags(void **, u32, f32);
     Node8014A2F8 *node = arg;
     Node8014A2F8 *b;
     Node8014A2F8 *a;
@@ -559,19 +518,15 @@ static inline BOOL union_type_dobj(Obj4D4 *jobj) {
     }
 }
 
-extern void HSD_JObjSetFlags(struct Nd *, u32);
-extern void HSD_JObjClearFlags(struct Nd *, u32);
 void HSD_JObjAddAnim(Obj4D4 *arg0, Src4D4 *arg1, Arg4D4 *arg2, Arg4D4 *arg3) {
-    void HSD_AObjRemove();
-    void HSD_RObjAddAnimAll(s32, s32);
     if (arg0 != NULL) {
         if (arg1 != NULL) {
             if (arg0->aobj != NULL) {
-                HSD_AObjRemove(arg0->aobj);
+                HSD_AObjRemove((Obj8013F8EC *) arg0->aobj);
             }
             arg0->aobj = (Hd4D4 *)HSD_AObjLoadDesc(arg1->aobjdesc);
             JObjSortAnim(arg0->aobj);
-            HSD_RObjAddAnimAll(arg0->robj, arg1->robj_anim);
+            HSD_RObjAddAnimAll((N801546C0 *) arg0->robj, (N801546C0 *) arg1->robj_anim);
             if (arg1->flags & 1) {
                 HSD_JObjSetFlags((struct Nd *)arg0, 8);
             } else {
@@ -645,8 +600,6 @@ typedef struct JObjUserCallback {
 } JObjUserCallback;
 
 extern M2C_UNK lbl_801FF160;
-extern void HSD_JObjSetFlagsAll(N14C1B8 *, u32);
-extern void HSD_JObjClearFlagsAll(N14C1B8 *, u32);
 
 static inline void HSD_JObjSetMtxDirty(HSD_JObj *jobj) {
     if (jobj != NULL && !chk14C1B8((N14C1B8 *)jobj)) {
@@ -899,7 +852,6 @@ void HSD_JObjAnimAll(void *arg0) {
 }
 
 void HSD_JObjDispAll(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3) {
-    extern void HSD_JObjDisp(void *, void *, s32, s32);
     extern s32 lbl_801FF164;
     f32 sp20[12];
     f32 sp8[2];
@@ -930,7 +882,7 @@ void HSD_JObjDispAll(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3) {
             }
         } else {
             if (arg0->flags & (arg2 << 18)) {
-                HSD_JObjDisp(arg0, arg1, arg2, arg3);
+                HSD_JObjDisp((O8014EF5C *) arg0, arg1, arg2, arg3);
             }
             if (arg0->flags & (arg2 << 28)) {
                 arg0 = arg0->child;
@@ -943,7 +895,6 @@ void HSD_JObjDispAll(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3) {
     }
 }
 
-extern void HSD_IDInsertToTable(struct N155 **, unsigned, int);
 s32 JObjLoad(Dst8014B558 *dst, Src8014B558 *src, s32 arg2) {
     N8014B558 *n;
     s32 t;
@@ -2002,7 +1953,6 @@ static inline void JObjReparent(HSD_JObj *jobj, HSD_JObj *parent) {
 #pragma push
 #pragma inline_depth(1)
 void JObjReleaseChild(void *arg0) {
-    extern void HSD_AObjRemove(void *);
     HSD_Obj *child;
     HSD_JObj *jobj = arg0;
     void *obj;
@@ -2050,8 +2000,6 @@ void JObjReleaseChild(void *arg0) {
 #pragma pop
 
 extern u32 jobjDefaultClass;
-void HSD_JObjMakeMatrix(O80149F90 *);
-void HSD_JObjDispSub(Obj58 *, s32, s32, s32, u32);
 s32 JObjLoad(Dst8014B558 *, Src8014B558 *, s32);
 void JObjRelease(void *self) {
     char *p = self;
@@ -2082,7 +2030,6 @@ void JObjAmnesia(void *self) {
 }
 
 void JObjInfoInit(void) {
-    void HSD_JObjMakeMatrix(O80149F90 *);
     s32 JObjLoad(Dst8014B558 *, Src8014B558 *, s32);
     hsdInitClassInfo(hsdJObj, hsdObj, hsdJObj + 0x39C, hsdJObj + 0x3B4, 0x54, 0x88);
     *(void **)(hsdJObj + 0x2C) = JObjInit;

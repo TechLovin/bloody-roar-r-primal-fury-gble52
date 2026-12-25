@@ -8,6 +8,7 @@
 #include "sysdolphin/baselib/state.h"
 #include "dolphin/gx.h"
 #include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
 
 typedef struct {
     char gpr;
@@ -22,7 +23,6 @@ typedef struct {
 typedef struct Obj8958 { int flags; int b; int count; int max; int entries; int next; f32 cursorX; f32 cursorY; f32 marginX; f32 offsetY; f32 charWidth; f32 charHeight; u8 lineWidth; u8 red; u8 green; u8 blue; u8 alpha; } Obj8958;
 Obj8958 dbgText;
 typedef struct Ent8D70 { s32 next, kind, x, y, color; f32 charWidth, charHeight; char text[0x80]; } Ent8D70;
-extern int heapAlloc();
 typedef struct EN8EC4 { struct EN8EC4 *next; int kind; int x; int y; int color; } EN8EC4;
 extern f32 dbgSavedX;
 extern f32 dbgSavedY;
@@ -45,8 +45,6 @@ static inline int hexnib(u8 c) {
 
 typedef struct { char pad[0x18]; f32 lh; } A2_9420;
 s32 dbgDrawString(char *str, GXColor col, Ent8D70 *e);
-void heapFree();
-int heapAlloc();
 
 static inline void resetText(void) {
     dbgText.next = dbgText.entries;
@@ -59,7 +57,7 @@ int dbgTextInit(int arg0, int arg1) {
     dbgText.flags = 0;
     dbgText.b = arg0;
     dbgText.max = arg1;
-    dbgText.entries = heapAlloc(mainHeap, arg1 * 0x9C);
+    dbgText.entries = heapAlloc((Blk **) mainHeap, arg1 * 0x9C);
     dbgText.marginX = 0.0f;
     dbgText.offsetY = 24.0f;
     dbgText.charWidth = 12.0f;
@@ -74,9 +72,8 @@ int dbgTextInit(int arg0, int arg1) {
 }
 
 void dbgTextExit(void) {
-    void heapFree(void *, u32);
     if ((u32) dbgText.entries != 0) {
-        heapFree(mainHeap, dbgText.entries);
+        heapFree((Blk **) mainHeap, (Blk *) dbgText.entries);
     }
     dbgText.entries = 0;
 }

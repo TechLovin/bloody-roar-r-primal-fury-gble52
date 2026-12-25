@@ -26,57 +26,6 @@ typedef struct BlobHdr {
     u32 f40;
 } BlobHdr;
 extern char lbl_801A73B0[];
-typedef struct RelocFile {
-    u32 size;
-    u32 n4;
-    u32 n8;
-    u32 nC;
-    u32 n10;
-    u32 pad14[3];
-    u32 data;
-    u32 *reloc_info;
-    u32 public_info;
-    u32 extern_info;
-    u32 symbols;
-    u32 pad34[2];
-    u32 flags;
-    u8 *base;
-} RelocFile;
-typedef struct PoolEnt { s32 id; s32 off; } PoolEnt;
-typedef struct PoolA {
-    u8 pad0[4];
-    u32 data_size;
-    u8 pad8[8];
-    u32 nb_extern;
-    u8 pad14[0xC];
-    s32 data;
-    u8 pad24[8];
-    PoolEnt *extern_info;
-    s32 symbols;
-} PoolA;
-typedef struct PoolB {
-    u8 pad0[0xC];
-    u32 nb_public;
-    u8 pad10[0x10];
-    s32 data;
-    u8 pad24[4];
-    PoolEnt *public_info;
-    u8 pad2C[4];
-    s32 symbols;
-} PoolB;
-typedef struct Pool9100 {
-    u8 pad0[0xC];
-    u32 nb_public;
-    u32 nb_extern;
-    u8 pad14[0xC];
-    s32 data;
-    u8 pad24[4];
-    PoolEnt *public_info;
-    PoolEnt *extern_info;
-    s32 symbols;
-    struct Pool9100 *next;
-    s32 name;
-} Pool9100;
 
 static inline s32 pool_name9100(Pool9100 *p, u32 i) {
     if (((s32)i < 0) || (p->nb_extern <= i)) {
@@ -294,7 +243,6 @@ void archiveLoadDefault(void) {
 
 static char archiveExternName[0x400];
 static char lbl_801FBA18[0x400];
-typedef Pool9100 *(*CreateArchiveFn)(char *, void *);
 void archiveLoadExterns(Pool9100 *arg0, Pool9100 *head, CreateArchiveFn create, void *ctx) {
     Pool9100 *n;
     char *c;
@@ -340,7 +288,6 @@ void archiveLoadExterns(Pool9100 *arg0, Pool9100 *head, CreateArchiveFn create, 
 }
 
 void archiveLinkExterns(Pool9100 *arg0, Pool9100 *arg1) {
-    void HSD_ArchiveLocateExtern(void *, s32, s32);
     s32 res;
     char *c;
     u32 i;
@@ -367,7 +314,7 @@ void archiveLinkExterns(Pool9100 *arg0, Pool9100 *arg1) {
                         } else {
                             res = cur->data;
                         }
-                        HSD_ArchiveLocateExtern(arg0, name, res);
+                        HSD_ArchiveLocateExtern((PoolA *) arg0, name, res);
                     }
                 }
             }

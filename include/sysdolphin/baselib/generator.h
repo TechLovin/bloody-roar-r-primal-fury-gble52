@@ -2,6 +2,8 @@
 #define SYSDOLPHIN_GENERATOR_H
 
 #include "common.h"
+#include "dolphin/mtx.h"
+#include "sysdolphin/baselib/particle.h"
 
 extern void *psGenerators;
 
@@ -19,10 +21,27 @@ typedef struct HSD_psTexGroup {
 typedef struct HSD_psAppSRT {
     struct HSD_psAppSRT *next;
     struct HSD_Generator *gp;
-    f32 x, y, z;
-    u8 pad14[0x8E];
+    Vec translate;
+    f32 rot[4];
+    Vec scale;
+    u8 status;
+    u8 frame;
+    u16 usedCount;
+    Mtx mtx;
+    Mtx mmtx;
+    f32 size_x;
+    f32 size_y;
+    u8 pad9C[6];
     u8 billboard;
 } HSD_psAppSRT;
+
+struct HSD_Particle;
+
+typedef struct HSD_psUserFunc {
+    void (*create)(struct HSD_Particle *);
+    void (*destroy)(struct HSD_Particle *);
+    void (*setParam)(struct HSD_Particle *, u8, f32);
+} HSD_psUserFunc;
 
 /* A generator as stored in a particle bank. */
 typedef struct HSD_psCmdList {
@@ -59,8 +78,8 @@ typedef struct HSD_Generator {
     u16 idnum;
     u16 life;
     u8 *cmdList;
-    f32 x, y, z;
-    f32 vx, vy, vz;
+    Vec pos;
+    Vec vel;
     f32 grav;
     f32 fric;
     f32 size;
@@ -68,7 +87,7 @@ typedef struct HSD_Generator {
     f32 angle;
     s32 numChild;
     HSD_psAppSRT *appsrt;
-    void *userfunc;
+    HSD_psUserFunc *userfunc;
     u8 pad5C[4];
     union {
         struct {
@@ -82,6 +101,9 @@ typedef struct HSD_Generator {
         struct {
             f32 speed;
         } disc;
+        struct {
+            f32 velZ; /* climb added every frame */
+        } tornado;
         struct {
             f32 x, y, z;
             f32 mtx[3][3];
@@ -125,6 +147,8 @@ void *psUnlinkGenerator(void *self, void *prev);
 void psKillGenerator(void *arg0);
 void psKillAllGenerators(void);
 f32 psEmitParticles(void *arg);
+void *psStartGeneratorJObj(s32 a, s32 b, s32 c, RefObj *obj);
+void *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, RefObj *obj);
 void psSetCamera(int argi);
 
 #endif

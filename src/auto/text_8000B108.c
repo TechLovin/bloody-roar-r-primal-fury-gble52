@@ -22,6 +22,7 @@
 #include "auto/text_80006680.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/random.h"
+#include "sysdolphin/baselib/class.h"
 extern char lbl_8017B8B8[];
 extern char lbl_8017BA50[];
 extern s16 fileAccessMode;
@@ -80,16 +81,8 @@ typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
 extern E88 *packTable;
 extern E88 *packFound;
-extern int heapAlloc();
 extern u8 sysWork[];
-void heapFree();
-int heapAlloc();
-void *heapAllocEnd(char *heap, s32 size);
-void heapReport(void *arg0);
-s32 heapCountFree(void *arg0);
-s32 heapCountUsed(s32 arg0);
 s32 poolCreate(s32 arg0, s32 arg1);
-extern void hsdDumpClassStat(int, int, int);
 extern char lbl_801FD8B8;
 void dbgReportStats(s32 arg0) {
     extern int OSCheckHeap(void);
@@ -122,15 +115,15 @@ void dbgReportStats(s32 arg0) {
         HSD_ObjDumpStat();
         dbgReportMemory();
         if (var_r30 > 2) {
-            heapReport(mainHeap);
+            heapReport((Heap *) mainHeap);
         }
         aramFileReport(0);
         packReport(0);
     }
     HSD_GetHeap();
     if (OSCheckHeap() > 0) {
-        heapCountUsed((s32)mainHeap);
-        heapCountFree(mainHeap);
+        heapCountUsed((Heap *) ((s32)mainHeap));
+        heapCountFree((Heap *) mainHeap);
     }
     taskGetCount();
 }
@@ -437,7 +430,6 @@ s32 fn_8000BB90(s32 unused0, s32 unused1, s32 unused2) {
 }
 
 s32 fileLoadAlloc(s32 arg0) {
-    extern s32 heapAlloc(void *, s32);
     s32 size;
     s32 buf;
 
@@ -445,7 +437,7 @@ s32 fileLoadAlloc(s32 arg0) {
     if (size == 0) {
         return 0;
     }
-    buf = heapAlloc(mainHeap, size);
+    buf = heapAlloc((Blk **) mainHeap, size);
     if (buf == 0) {
         return 0;
     }
@@ -454,7 +446,6 @@ s32 fileLoadAlloc(s32 arg0) {
 }
 
 s32 fileLoadAllocEnd(s32 arg0) {
-    extern s32 heapAllocEnd(void *, s32);
     s32 name = arg0;
     s32 size;
     s32 buf;
@@ -463,7 +454,7 @@ s32 fileLoadAllocEnd(s32 arg0) {
     if (size == 0) {
         return 0;
     }
-    buf = heapAllocEnd(mainHeap, size);
+    buf = (s32) heapAllocEnd((Heap *) mainHeap, size);
     if (buf == 0) {
         return 0;
     }

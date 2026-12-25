@@ -24,16 +24,10 @@ extern u8 HSD_VIData[];
 extern void **dbgScreenCObj;
 
 typedef struct Fn7BB0Node { struct Fn7BB0Node *next; s32 unk4; u32 size; s32 used; } Fn7BB0Node;
-typedef struct HeapBlk { struct HeapBlk *next; struct HeapBlk *prev; u32 size; s32 used; } HeapBlk;
-typedef struct Heap { HeapBlk *cur; HeapBlk list; } Heap;
-typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 func; s32 param; } AllocNode;
 typedef struct Pool { void **head; void **first; s32 count; s32 size; } Pool;
 typedef struct Node { struct Node *next; int unk4; u32 func; } Node;
-typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
-typedef struct Hdr { Blk *a; Blk *b; Blk *c; s32 d; s32 e; s32 f; } Hdr;
 extern AllocNode taskLists[30];
-extern int heapAlloc();
-typedef struct ObjA3 {
+typedef struct ObjA38000709C {
     u8 pad0[2];
     u8 f2;
     u8 f3;
@@ -44,7 +38,7 @@ typedef struct ObjA3 {
     void (*func)(void *, s32);
     u8 padC[4];
     void *f10;
-} ObjA3;
+} ObjA38000709C;
 extern u8 sysWork[];
 extern u8 frameRandSeed;
 extern u8 renderRandSeed;
@@ -179,8 +173,6 @@ static inline f32 *setVec3(f32 *v, f32 x, f32 y, f32 z) {
 }
 
 static inline void createScreenCObj(void) {
-    void HSD_CObjGetViewportf(s32, void *);
-    void HSD_CObjGetScissor(s32, void *);
     u8 scissor[8];
     u8 viewport[16];
     f32 v[3];
@@ -190,8 +182,8 @@ static inline void createScreenCObj(void) {
     o = (s32) HSD_CObjAlloc();
     HSD_CObjSetFlags((void *) o, 0);
     HSD_CObjSetProjectionType((void *) o, 3);
-    HSD_CObjGetViewportf(o, viewport);
-    HSD_CObjGetScissor(o, scissor);
+    HSD_CObjGetViewportf((void *) o, (Q4_80144F78 *) viewport);
+    HSD_CObjGetScissor((void *) o, (Q2_80144F40 *) scissor);
     HSD_CObjSetViewportfx4((void *) o, 0.0f, 640.0f, 0.0f, 480.0f);
     HSD_CObjSetScissorx4((void *) o, 0, 0x280, 0, 0x1E0);
     p = setVec3(v, 0.0f, 0.0f, 5000.0f);
@@ -399,15 +391,13 @@ void *heapAllocEnd(Heap *heap, s32 size) {
 }
 
 void *heapRealloc(void *arg0, void *arg1, int arg2) {
-    extern void heapFree(void *, void *);
-    extern void *heapAlloc(void *, u32);
     void *r;
     u32 sz = (arg2 + 0x1F) & ~0x1F;
     if (arg1 == 0) {
-        r = heapAlloc(arg0, sz);
+        r = (void *) heapAlloc(arg0, sz);
     } else {
         heapFree(arg0, arg1);
-        r = heapAlloc(arg0, sz);
+        r = (void *) heapAlloc(arg0, sz);
         if (arg1 != r) {
             memcpy(r, arg1, sz);
         }
@@ -556,7 +546,7 @@ s32 heapGetBlockSize(void *arg0, s32 arg1) {
 
 void poolInit(Pool *arg0, u32 arg1, s32 arg2);
 s32 poolCreate(s32 arg0, s32 arg1) {
-    Pool *r = (Pool *)heapAlloc(mainHeap, (((arg1 + 0x1F) & ~0x1F) + 4) * arg0 + 0x10);
+    Pool *r = (Pool *)heapAlloc((Blk **) mainHeap, (((arg1 + 0x1F) & ~0x1F) + 4) * arg0 + 0x10);
     poolInit(r, arg0, arg1);
     return (s32)r;
 }
@@ -582,7 +572,7 @@ void poolInit(Pool *arg0, u32 arg1, s32 arg2) {
 }
 
 s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2) {
-    AllocNode *n = (AllocNode *)heapAlloc(mainHeap, arg2 + 0x10);
+    AllocNode *n = (AllocNode *)heapAlloc((Blk **) mainHeap, arg2 + 0x10);
     AllocNode *next;
     AllocNode *head;
     if (n == NULL) {
@@ -600,7 +590,7 @@ s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2) {
 }
 
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2) {
-    AllocNode *n = (AllocNode *)heapAlloc(mainHeap, arg2 + 0x10);
+    AllocNode *n = (AllocNode *)heapAlloc((Blk **) mainHeap, arg2 + 0x10);
     AllocNode *tail;
     AllocNode *next;
     AllocNode *base;
@@ -690,8 +680,8 @@ void taskRunAll(void) {
     s32 pad[2];
     for (;;) {
         next = p->next;
-        if (((ObjA3 *)p)->func != NULL) {
-            ((ObjA3 *)p)->func((char *)p + 0x10, 0);
+        if (((ObjA38000709C *)p)->func != NULL) {
+            ((ObjA38000709C *)p)->func((char *)p + 0x10, 0);
         }
         if (next == (Node *)&taskLists) break;
         p = next;
@@ -707,8 +697,8 @@ void taskRunLists(s32 a, s32 b) {
         q = p;
         for (;;) {
             q = q->next;
-            if (((ObjA3 *)q)->func == NULL) break;
-            ((ObjA3 *)q)->func((char *)q + 0x10, 0);
+            if (((ObjA38000709C *)q)->func == NULL) break;
+            ((ObjA38000709C *)q)->func((char *)q + 0x10, 0);
         }
         p = (Node *)((char *)p + 0x10);
     }
@@ -734,9 +724,9 @@ s32 taskSendAll(s32 arg0) {
     for (;;) {
         void *o;
         next = p->next;
-        if (((ObjA3 *)p)->func != NULL) {
+        if (((ObjA38000709C *)p)->func != NULL) {
             o = (char *)p + 0x10;
-            r = ((s32 (*)(void *, s32))((ObjA3 *)p)->func)(o, arg0);
+            r = ((s32 (*)(void *, s32))((ObjA38000709C *)p)->func)(o, arg0);
         }
         if (next == (Node *)&taskLists) break;
         p = next;
@@ -755,9 +745,9 @@ s32 taskSendAllMax(s32 arg0, s32 arg1) {
     for (;;) {
         void *o;
         next = p->next;
-        if (((ObjA3 *)p)->func != NULL) {
+        if (((ObjA38000709C *)p)->func != NULL) {
             o = (char *)p + 0x10;
-            r = ((s32 (*)(void *, s32))((ObjA3 *)p)->func)(o, arg0);
+            r = ((s32 (*)(void *, s32))((ObjA38000709C *)p)->func)(o, arg0);
             if (arg1 != 0 && taskReplyCount >= arg1) break;
         }
         if (next == (Node *)&taskLists) break;
@@ -784,9 +774,9 @@ s32 taskSendList(s32 arg0, s32 arg1, s32 arg2) {
     for (;;) {
         void *o;
         p = p->next;
-        if (((ObjA3 *)p)->func == NULL) break;
+        if (((ObjA38000709C *)p)->func == NULL) break;
         o = (char *)p + 0x10;
-        r = ((s32 (*)(void *, s32))((ObjA3 *)p)->func)(o, arg1);
+        r = ((s32 (*)(void *, s32))((ObjA38000709C *)p)->func)(o, arg1);
         if (arg2 != 0 && taskReplyCount >= arg2) break;
     }
     return r;
@@ -795,7 +785,6 @@ s32 taskSendList(s32 arg0, s32 arg1, s32 arg2) {
 void taskDelete(arg0)
 void *arg0;
 {
-    extern void heapFree(void *, void *);
     char *p = (char *)arg0 - 0x10;
     void **owner;
     void **node;
@@ -811,7 +800,7 @@ void *arg0;
         *node = *owner;
         *owner = node;
     } else {
-        heapFree(mainHeap, p);
+        heapFree((Blk **) mainHeap, (Blk *) p);
     }
 }
 

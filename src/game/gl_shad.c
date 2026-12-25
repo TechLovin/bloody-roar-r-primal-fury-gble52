@@ -14,6 +14,7 @@
 #include "sysdolphin/baselib/mtx.h"
 #include "sysdolphin/baselib/shadow.h"
 #include "math.h"
+#include "sysdolphin/baselib/jobj.h"
 
 typedef struct F2A8 { s32 *unk0; void *camera; u8 pad8[0x18]; u8 intensity; u8 pad21[3]; struct F2AC *unk24; } F2A8;
 typedef struct F2AC { u8 pad[8]; u16 unk8; u8 padA[6]; u8 unk10, unk11, unk12; } F2AC;
@@ -27,9 +28,7 @@ static inline f32 fabs_bits(f32 v) {
 typedef struct LNode { struct LNode *prev; struct LNode *next; struct LObj *obj; } LNode;
 typedef struct LObj { int unk0; u32 flags; } LObj;
 typedef struct LOwner { char pad[0x14]; u32 flags; LNode *list; } LOwner;
-typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
 typedef struct ZNode { u16 id; u8 pad2[6]; struct ZNode *next; u8 padC[0x1C]; ZSub *sub; } ZNode;
-extern void HSD_JObjWalkTree(void *, void *, int);
 extern u8 sysWork[];
 void shadowRender();
 
@@ -206,8 +205,6 @@ F2A8 *arg0;
 u32 arg1;
 s32 arg2;
 {
-    extern void HSD_ViewingRectInit(void *, void *, void *, void *, s32);
-    extern void HSD_ShadowStartRender(void *);
     F2V sp8C;
     char sp38[0x54];
     F2V sp2C;
@@ -225,7 +222,7 @@ s32 arg2;
         HSD_CObjGetEyePosition(arg0->camera, (s32) &sp2C);
         shadowSetupCamera((s32 *) arg0, p, 100.0f);
         HSD_CObjGetUpVector(arg0->camera, &sp20);
-        HSD_ViewingRectInit(sp38, &sp2C, &sp8C, &sp20, getLightType(p) == 1 ? 0 : 1);
+        HSD_ViewingRectInit((S801587CC *) sp38, (S801587CC *) &sp2C, (s32) &sp8C, &sp20, getLightType(p) == 1 ? 0 : 1);
         shadowSetFrustum(arg0, 15.0f, -12.0f, -10.0f, 10.0f);
         if (arg2 < 0) {
             v = getLuminance(p);
@@ -235,7 +232,7 @@ s32 arg2;
         }
         HSD_StartRender(3);
         HSD_ShadowInit(arg0);
-        HSD_ShadowStartRender(arg0);
+        HSD_ShadowStartRender((S8015818C *) arg0);
         HSD_ShadowEndRender(arg0);
         hsdEndRender();
     }
@@ -277,27 +274,27 @@ void jobjDisableShadow(LOwner *arg0) {
 
 void modelEnableShadow(char *arg0) {
     if (arg0 != 0) {
-        HSD_JObjWalkTree(*(void **)(arg0 + 0x30), jobjEnableShadow, 0);
+        HSD_JObjWalkTree(*(void **)(arg0 + 0x30), (void (*)(Nd *, s32, s32)) jobjEnableShadow, 0);
     }
 }
 
 void modelDisableShadow(char *arg0) {
     if (arg0 != 0) {
-        HSD_JObjWalkTree(*(void **)(arg0 + 0x30), jobjDisableShadow, 0);
+        HSD_JObjWalkTree(*(void **)(arg0 + 0x30), (void (*)(Nd *, s32, s32)) jobjDisableShadow, 0);
     }
 }
 
 void modelEnableJointShadow(char *arg0, int arg1) {
     if (arg0 != 0) {
         char *p = *(char **)(arg0 + 0x38) + arg1 * 0xB4;
-        HSD_JObjWalkTree(*(void **)(p + 0xA8), jobjEnableShadow, 0);
+        HSD_JObjWalkTree(*(void **)(p + 0xA8), (void (*)(Nd *, s32, s32)) jobjEnableShadow, 0);
     }
 }
 
 void modelDisableJointShadow(char *arg0, int arg1) {
     if (arg0 != 0) {
         char *p = *(char **)(arg0 + 0x38) + arg1 * 0xB4;
-        HSD_JObjWalkTree(*(void **)(p + 0xA8), jobjDisableShadow, 0);
+        HSD_JObjWalkTree(*(void **)(p + 0xA8), (void (*)(Nd *, s32, s32)) jobjDisableShadow, 0);
     }
 }
 

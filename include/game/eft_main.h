@@ -3,6 +3,17 @@
 
 #include "common.h"
 
+typedef struct S9E4C {
+    s32 count;
+    s32 type;
+    s32 tlutFormat;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    s32 items[1];
+} S9E4C;
+typedef struct S9E4C *A9E4C;
+
 extern s32 parFollowPool;
 extern s32 fxOpModelPool;
 extern s32 fxBoltPool;
@@ -19,6 +30,8 @@ extern s32 fxTaskPool;
 void fxPoolInit(void);
 void fxPoolFree(void);
 void fn_800C9E48(void *unused0);
+void fxTexInitObj(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3);
+void fxTexLoad(S9E4C *arg0, s32 arg1, s32 arg2, s32 arg3);
 void fxProject(char *a, char *b, f32 *c);
 s32 fxMakeProjection(char *p, s32 arg1);
 void fxPackProjection(f32 *d, f32 *s, s32 n);

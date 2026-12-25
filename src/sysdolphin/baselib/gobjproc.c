@@ -16,13 +16,9 @@ typedef struct Obj161F10 {
     s32 gobj;
     s32 on_invoke;
 } Obj161F10;
-typedef struct Nd161 Nd161;
-typedef struct Ty161 Ty161;
 
-struct Ty161 { u8 pad0[2]; u8 idx; u8 pad3[9]; Ty161 *parent; u8 pad10[8]; Nd161 *head; };
 typedef struct Fl161 { u8 a:1; u8 b:1; u8 c:1; u8 rest:5; } Fl161;
 
-struct Nd161 { Nd161 *next0; Nd161 *next; Nd161 *prev; u8 lvl; u8 pad2[3]; Ty161 *type; };
 
 #define HSD_ASSERT(line, cond) ((cond) ? ((void)0) : __assert("gobjproc.c", line, #cond))
 

@@ -7,6 +7,7 @@
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
 #include "math.h"
+#include "auto/text_8000709C.h"
 extern s16 *atanTable;
 
 static inline f32 sqrt_80006BC8(f32 d) {
@@ -49,7 +50,6 @@ static inline void vec_reflect(Vec *vel, Vec *n, f32 dot) {
     vel->z += n->z * dot;
 }
 
-extern int heapAlloc();
 void sysInitOS(void) {
     OSInit();
     VIInit();
@@ -62,18 +62,16 @@ void mainReset(void) {
 
 void sysHeapInit(s32 arg0) {
     extern s32 sysHeapStart;
-    extern void heapInit(void *, s32, s32);
     sysHeapStart = (s32) OSAllocFromArenaLo(arg0, 4);
-    heapInit(mainHeap, sysHeapStart, arg0);
+    heapInit((Hdr *) mainHeap, (Blk *) sysHeapStart, arg0);
     OSGetArenaLo();
     OSGetArenaHi();
 }
 
 void mathInitTables(void) {
-    extern void *heapAlloc(void *, s32);
     int i;
-    sinTable = heapAlloc(mainHeap, 0x10000);
-    atanTable = heapAlloc(mainHeap, 0x1002);
+    sinTable = (f32 *) heapAlloc((Blk **) mainHeap, 0x10000);
+    atanTable = (s16 *) heapAlloc((Blk **) mainHeap, 0x1002);
     for (i = 0; i < 0x4000; i++) {
         sinTable[i] = sin(0.017453292f * (360.0f * (f32)i / 16384.0f));
     }

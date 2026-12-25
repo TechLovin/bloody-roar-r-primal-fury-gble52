@@ -10,6 +10,8 @@
 #include "string.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80016DE4.h"
 extern s32 rankingCount;
 extern s32 rankingFirst;
 extern u16 *replayBuffers[2];
@@ -71,7 +73,6 @@ typedef struct { u8 pad0[0x10]; void *model0; void *model1; void *model2; void *
 typedef struct { u8 pad[0xA0]; struct { u32 v, b, c; } ent[1]; } R_8004082C;
 typedef struct E40EF0 { s32 a; s16 b[4]; } E40EF0;
 typedef struct O40EF0 { u8 pad[0xac]; E40EF0 e[8]; } O40EF0;
-extern void opponentsInit();
 extern void opponentsInitTeamBattle();
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
@@ -96,8 +97,6 @@ typedef struct S8003E6FCSrc {
     u32 hitSetA;
 } S8003E6FCSrc;
 typedef struct PadSt { u8 pad0[0x24]; u32 held; u8 pad28[0x18]; } PadSt;
-typedef struct PlEnt { u32 flags; s16 stage; s16 chr; s16 f8; s16 fA; } PlEnt;
-typedef struct PlSt { u8 pad0[4]; s16 index; u8 pad6[4]; s16 chr; u8 padC[0x10]; u32 chrFlags; u8 pad20[0x8C]; PlEnt ent[16]; s32 f16C; } PlSt;
 typedef struct GMode { u8 pad0[0x10]; s32 mode; u8 pad14[0x2C]; s32 opponentCount; u8 pad44[0x18]; s32 f5C; u8 pad60[0x14]; s32 f74[16]; u8 padB4[0x5D8]; s32 debugOn; } GMode;
 typedef struct StageTbl { s16 a[8]; s16 b[8]; s16 c[12]; s16 d[14]; s16 e[16]; s16 f[12]; s16 g[12]; s16 h[12]; s16 i[12]; } StageTbl;
 typedef struct PadSys { u8 pad0[0x28]; u32 unlocks2; } PadSys;
@@ -122,19 +121,7 @@ static s16 sTbl_8017F18C[8][16] = {
     { 3, 6, 8, 9, 10, 11, 12, 14, 15, 15, 15 },
     { 4, 8, 10, 12, 14, 15, 15, 15, 15, 15, 15 },
 };
-extern int heapAlloc();
-typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
-typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
-typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
-typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
-void heapFree();
-int heapAlloc();
-void *heapAllocEnd(char *heap, s32 size);
-extern void heapFree(void *, s32);
 
-struct EOwner;
-void modelUpdateAll(EOwner *p);
-void colSetEnable(s32 a0, s32 arg1);
 extern u8 padStates[];
 void rankingInitTable(void *arg0, s32 arg1) {
     extern u32 lbl_801FE120;
@@ -359,15 +346,14 @@ void replayInit(s32 *arg0, s32 arg1) {
                 entry->scriptA[j].formData[2] = 0;
             }
         }
-        replayBuffers[0] = (u16 *) heapAlloc(mainHeap, 0xE10);
-        replayBuffers[1] = (u16 *) heapAlloc(mainHeap, 0xE10);
+        replayBuffers[0] = (u16 *) heapAlloc((Blk **) mainHeap, 0xE10);
+        replayBuffers[1] = (u16 *) heapAlloc((Blk **) mainHeap, 0xE10);
     }
 }
 
 void replayFree(s32 arg0) {
     extern E3E358Work replayData;
     extern s32 replayCtrl[];
-    extern void heapFree(void *, s32);
     E3E358Ctrl *ctrl = (E3E358Ctrl *)replayCtrl;
     s32 i;
     s32 j;
@@ -376,24 +362,24 @@ void replayFree(s32 arg0) {
     ctrl->unk0[0] = 0;
     for (i = 0; i < 5; i++) {
         E3E358Entry *entry = &replayData.entries[i];
-        if ((u32)entry->stageScript != 0) heapFree(mainHeap, entry->stageScript);
-        if ((u32)entry->walls != 0) heapFree(mainHeap, entry->walls);
-        if ((u32)entry->chunks != 0) heapFree(mainHeap, entry->chunks);
-        if ((u32)entry->stageHitSetA != 0) heapFree(mainHeap, entry->stageHitSetA);
-        if ((u32)entry->stageHitSetB != 0) heapFree(mainHeap, entry->stageHitSetB);
+        if ((u32)entry->stageScript != 0) heapFree((Blk **) mainHeap, (Blk *) entry->stageScript);
+        if ((u32)entry->walls != 0) heapFree((Blk **) mainHeap, (Blk *) entry->walls);
+        if ((u32)entry->chunks != 0) heapFree((Blk **) mainHeap, (Blk *) entry->chunks);
+        if ((u32)entry->stageHitSetA != 0) heapFree((Blk **) mainHeap, (Blk *) entry->stageHitSetA);
+        if ((u32)entry->stageHitSetB != 0) heapFree((Blk **) mainHeap, (Blk *) entry->stageHitSetB);
         for (j = 0; j < 2; j++) {
-            if ((u32)entry->scriptA[j].script != 0) heapFree(mainHeap, entry->scriptA[j].script);
-            if ((u32)entry->scriptA[j].hitSet != 0) heapFree(mainHeap, entry->scriptA[j].hitSet);
-            if ((u32)entry->scriptA[j].unk3C != 0) heapFree(mainHeap, entry->scriptA[j].unk3C);
-            if ((u32)entry->scriptA[j].unk40 != 0) heapFree(mainHeap, entry->scriptA[j].unk40);
+            if ((u32)entry->scriptA[j].script != 0) heapFree((Blk **) mainHeap, (Blk *) entry->scriptA[j].script);
+            if ((u32)entry->scriptA[j].hitSet != 0) heapFree((Blk **) mainHeap, (Blk *) entry->scriptA[j].hitSet);
+            if ((u32)entry->scriptA[j].unk3C != 0) heapFree((Blk **) mainHeap, (Blk *) entry->scriptA[j].unk3C);
+            if ((u32)entry->scriptA[j].unk40 != 0) heapFree((Blk **) mainHeap, (Blk *) entry->scriptA[j].unk40);
             for (k = 0; k < 3; k++) {
-                if ((u32)entry->scriptA[j].models[k] != 0) heapFree(mainHeap, entry->scriptA[j].models[k]);
-                if ((u32)entry->scriptA[j].formData[k] != 0) heapFree(mainHeap, entry->scriptA[j].formData[k]);
+                if ((u32)entry->scriptA[j].models[k] != 0) heapFree((Blk **) mainHeap, (Blk *) entry->scriptA[j].models[k]);
+                if ((u32)entry->scriptA[j].formData[k] != 0) heapFree((Blk **) mainHeap, (Blk *) entry->scriptA[j].formData[k]);
             }
         }
     }
-    heapFree(mainHeap, (s32) replayBuffers[0]);
-    heapFree(mainHeap, (s32) replayBuffers[1]);
+    heapFree((Blk **) mainHeap, (Blk *) ((s32) replayBuffers[0]));
+    heapFree((Blk **) mainHeap, (Blk *) ((s32) replayBuffers[1]));
 }
 
 s32 fn_8003E648(s32 arg0) {
@@ -518,8 +504,8 @@ s32 replayLoadState(s32 idx, s32 unused) {
     FnSub2C *c = ((FnD *)replayData)->unk440->unk2C;
     FnC *p = (FnC *)((char *)replayData + 0x410);
 
-    if (a->hitSetB) colSetEnable((s32)a->hitSetB, 0);
-    if (a->bodySet) colSetEnable((s32)a->bodySet, 0);
+    if (a->hitSetB) colSetEnable((F7Set *) ((s32)a->hitSetB), 0);
+    if (a->bodySet) colSetEnable((F7Set *) ((s32)a->bodySet), 0);
     CPR(e->scriptASize, e->scriptA, a->script->work);
     if ((a->form & 0xF) == 0) {
         CPR(e->model0ASize, e->model0A, a->model0);
@@ -553,10 +539,10 @@ s32 replayLoadState(s32 idx, s32 unused) {
         CPR(e->formData3ASize, e->formData3A, a->formData3);
     }
     CPR(e->hitSetASize, e->hitSetA, a->hitSetA);
-    if (a->hitSetB) colSetEnable((s32)a->hitSetB, 1);
-    if (a->bodySet) colSetEnable((s32)a->bodySet, 1);
-    if (b->hitSetB) colSetEnable((s32)b->hitSetB, 0);
-    if (b->bodySet) colSetEnable((s32)b->bodySet, 0);
+    if (a->hitSetB) colSetEnable((F7Set *) ((s32)a->hitSetB), 1);
+    if (a->bodySet) colSetEnable((F7Set *) ((s32)a->bodySet), 1);
+    if (b->hitSetB) colSetEnable((F7Set *) ((s32)b->hitSetB), 0);
+    if (b->bodySet) colSetEnable((F7Set *) ((s32)b->bodySet), 0);
     CPR(e->scriptBSize, e->scriptB, b->script->work);
     if ((b->form & 0xF) == 0) {
         CPR(e->model0BSize, e->model0B, b->model0);
@@ -590,8 +576,8 @@ s32 replayLoadState(s32 idx, s32 unused) {
         CPR(e->formData3BSize, e->formData3B, b->formData3);
     }
     CPR(e->hitSetBSize, e->hitSetB, b->hitSetA);
-    if (b->hitSetB) colSetEnable((s32)b->hitSetB, 1);
-    if (b->bodySet) colSetEnable((s32)b->bodySet, 1);
+    if (b->hitSetB) colSetEnable((F7Set *) ((s32)b->hitSetB), 1);
+    if (b->bodySet) colSetEnable((F7Set *) ((s32)b->bodySet), 1);
     if (c) {
         CPR(e->stageScriptSize, e->stageScript, c->script->work);
         CPR(e->wallsSize, e->walls, c->walls);
@@ -655,8 +641,8 @@ s32 replayLoadAll(s32 arg0, s32 arg1) {
     FnObj *a = ((FnA *)&gameWork)->chrA;
     FnSub2C *c = ((FnD *)replayData)->unk440->unk2C;
     FnC *p = (FnC *)((char *)replayData + 0x410);
-    if (a->hitSetB) colSetEnable((s32)a->hitSetB, 0);
-    if (a->bodySet) colSetEnable((s32)a->bodySet, 0);
+    if (a->hitSetB) colSetEnable((F7Set *) ((s32)a->hitSetB), 0);
+    if (a->bodySet) colSetEnable((F7Set *) ((s32)a->bodySet), 0);
     FN_CP(a->script->work, e->scriptA, e->scriptASize);
     FN_CP(a->model0, e->model0A, e->model0ASize);
     FN_CP(a->model1, e->model1A, e->model1ASize);
@@ -665,10 +651,10 @@ s32 replayLoadAll(s32 arg0, s32 arg1) {
     FN_CP(a->formData1, e->formData1A, e->formData1ASize);
     if (a->formData3 && a->formData3 != a->formData0) FN_CP(a->formData3, e->formData3A, e->formData3ASize);
     FN_CP(a->hitSetA, e->hitSetA, e->hitSetASize);
-    if (a->hitSetB) colSetEnable((s32)a->hitSetB, 1);
-    if (a->bodySet) colSetEnable((s32)a->bodySet, 1);
-    if (b->hitSetB) colSetEnable((s32)b->hitSetB, 0);
-    if (b->bodySet) colSetEnable((s32)b->bodySet, 0);
+    if (a->hitSetB) colSetEnable((F7Set *) ((s32)a->hitSetB), 1);
+    if (a->bodySet) colSetEnable((F7Set *) ((s32)a->bodySet), 1);
+    if (b->hitSetB) colSetEnable((F7Set *) ((s32)b->hitSetB), 0);
+    if (b->bodySet) colSetEnable((F7Set *) ((s32)b->bodySet), 0);
     FN_CP(b->script->work, e->scriptB, e->scriptBSize);
     FN_CP(b->model0, e->model0B, e->model0BSize);
     FN_CP(b->model1, e->model1B, e->model1BSize);
@@ -677,8 +663,8 @@ s32 replayLoadAll(s32 arg0, s32 arg1) {
     FN_CP(b->formData1, e->formData1B, e->formData1BSize);
     if (b->formData3 && b->formData3 != b->formData0) FN_CP(b->formData3, e->formData3B, e->formData3BSize);
     FN_CP(b->hitSetA, e->hitSetB, e->hitSetBSize);
-    if (b->hitSetB) colSetEnable((s32)b->hitSetB, 1);
-    if (b->bodySet) colSetEnable((s32)b->bodySet, 1);
+    if (b->hitSetB) colSetEnable((F7Set *) ((s32)b->hitSetB), 1);
+    if (b->bodySet) colSetEnable((F7Set *) ((s32)b->bodySet), 1);
     if (c) {
         FN_CP(c->script->work, e->stageScript, e->stageScriptSize);
         FN_CP(c->walls, e->walls, e->wallsSize);
@@ -707,88 +693,88 @@ s32 replayAlloc(void) {
         e->frame = -1;
         if (e->scriptA == NULL) {
             e->scriptASize = heapGetBlockSize(mainHeap, (s32)a->script->work);
-            e->scriptA = heapAllocEnd(mainHeap, e->scriptASize);
+            e->scriptA = heapAllocEnd((Heap *) mainHeap, e->scriptASize);
         }
         if (e->model0A == NULL) {
             e->model0ASize = heapGetBlockSize(mainHeap, (s32)a->model0);
-            e->model0A = heapAllocEnd(mainHeap, e->model0ASize);
+            e->model0A = heapAllocEnd((Heap *) mainHeap, e->model0ASize);
         }
         if (e->model1A == NULL) {
             e->model1ASize = heapGetBlockSize(mainHeap, (s32)a->model1);
-            e->model1A = heapAllocEnd(mainHeap, e->model1ASize);
+            e->model1A = heapAllocEnd((Heap *) mainHeap, e->model1ASize);
         }
         if (e->model3A == NULL && a->model3 != NULL && a->model3 != a->model0) {
             e->model3ASize = heapGetBlockSize(mainHeap, (s32)a->model3);
-            e->model3A = heapAllocEnd(mainHeap, e->model3ASize);
+            e->model3A = heapAllocEnd((Heap *) mainHeap, e->model3ASize);
         }
         if (e->formData0A == NULL) {
             e->formData0ASize = heapGetBlockSize(mainHeap, (s32)a->formData0);
-            e->formData0A = heapAllocEnd(mainHeap, e->formData0ASize);
+            e->formData0A = heapAllocEnd((Heap *) mainHeap, e->formData0ASize);
         }
         if (e->formData1A == NULL) {
             e->formData1ASize = heapGetBlockSize(mainHeap, (s32)a->formData1);
-            e->formData1A = heapAllocEnd(mainHeap, e->formData1ASize);
+            e->formData1A = heapAllocEnd((Heap *) mainHeap, e->formData1ASize);
         }
         if (e->formData3A == NULL && a->formData3 != NULL && a->formData3 != a->formData0) {
             e->formData3ASize = heapGetBlockSize(mainHeap, (s32)a->formData3);
-            e->formData3A = heapAllocEnd(mainHeap, e->formData3ASize);
+            e->formData3A = heapAllocEnd((Heap *) mainHeap, e->formData3ASize);
         }
         if (e->hitSetA == NULL) {
             e->hitSetASize = heapGetBlockSize(mainHeap, (s32)a->hitSetA);
-            e->hitSetA = heapAllocEnd(mainHeap, e->hitSetASize);
+            e->hitSetA = heapAllocEnd((Heap *) mainHeap, e->hitSetASize);
         }
         if (e->scriptB == NULL) {
             e->scriptBSize = heapGetBlockSize(mainHeap, (s32)b->script->work);
-            e->scriptB = heapAllocEnd(mainHeap, e->scriptBSize);
+            e->scriptB = heapAllocEnd((Heap *) mainHeap, e->scriptBSize);
         }
         if (e->model0B == NULL) {
             e->model0BSize = heapGetBlockSize(mainHeap, (s32)b->model0);
-            e->model0B = heapAllocEnd(mainHeap, e->model0BSize);
+            e->model0B = heapAllocEnd((Heap *) mainHeap, e->model0BSize);
         }
         if (e->model1B == NULL) {
             e->model1BSize = heapGetBlockSize(mainHeap, (s32)b->model1);
-            e->model1B = heapAllocEnd(mainHeap, e->model1BSize);
+            e->model1B = heapAllocEnd((Heap *) mainHeap, e->model1BSize);
         }
         if (e->model3B == NULL && b->model3 != NULL && b->model3 != b->model0) {
             e->model3BSize = heapGetBlockSize(mainHeap, (s32)b->model3);
-            e->model3B = heapAllocEnd(mainHeap, e->model3BSize);
+            e->model3B = heapAllocEnd((Heap *) mainHeap, e->model3BSize);
         }
         if (e->formData0B == NULL) {
             e->formData0BSize = heapGetBlockSize(mainHeap, (s32)b->formData0);
-            e->formData0B = heapAllocEnd(mainHeap, e->formData0BSize);
+            e->formData0B = heapAllocEnd((Heap *) mainHeap, e->formData0BSize);
         }
         if (e->formData1B == NULL) {
             e->formData1BSize = heapGetBlockSize(mainHeap, (s32)b->formData1);
-            e->formData1B = heapAllocEnd(mainHeap, e->formData1BSize);
+            e->formData1B = heapAllocEnd((Heap *) mainHeap, e->formData1BSize);
         }
         if (e->formData3B == NULL && b->formData3 != NULL && b->formData3 != b->formData0) {
             e->formData3BSize = heapGetBlockSize(mainHeap, (s32)b->formData3);
-            e->formData3B = heapAllocEnd(mainHeap, e->formData3BSize);
+            e->formData3B = heapAllocEnd((Heap *) mainHeap, e->formData3BSize);
         }
         if (e->hitSetB == NULL) {
             e->hitSetBSize = heapGetBlockSize(mainHeap, (s32)b->hitSetA);
-            e->hitSetB = heapAllocEnd(mainHeap, e->hitSetBSize);
+            e->hitSetB = heapAllocEnd((Heap *) mainHeap, e->hitSetBSize);
         }
         if (c != NULL) {
             if (e->stageScript == NULL) {
                 e->stageScriptSize = heapGetBlockSize(mainHeap, (s32)c->script->work);
-                e->stageScript = heapAllocEnd(mainHeap, e->stageScriptSize);
+                e->stageScript = heapAllocEnd((Heap *) mainHeap, e->stageScriptSize);
             }
             if (e->walls == NULL) {
                 e->wallsSize = c->wallCount * 0x10;
-                e->walls = heapAllocEnd(mainHeap, e->wallsSize);
+                e->walls = heapAllocEnd((Heap *) mainHeap, e->wallsSize);
             }
             if (e->chunks == NULL) {
                 e->chunksSize = c->chunkCount * 0x34;
-                e->chunks = heapAllocEnd(mainHeap, e->chunksSize);
+                e->chunks = heapAllocEnd((Heap *) mainHeap, e->chunksSize);
             }
             if (e->stageHitSetA == NULL) {
                 e->stageHitSetASize = heapGetBlockSize(mainHeap, (s32)c->hitSetA);
-                e->stageHitSetA = heapAllocEnd(mainHeap, e->stageHitSetASize);
+                e->stageHitSetA = heapAllocEnd((Heap *) mainHeap, e->stageHitSetASize);
             }
             if (e->stageHitSetB == NULL) {
                 e->stageHitSetBSize = heapGetBlockSize(mainHeap, (s32)c->hitSetB);
-                e->stageHitSetB = heapAllocEnd(mainHeap, e->stageHitSetBSize);
+                e->stageHitSetB = heapAllocEnd((Heap *) mainHeap, e->stageHitSetBSize);
             }
         }
     }

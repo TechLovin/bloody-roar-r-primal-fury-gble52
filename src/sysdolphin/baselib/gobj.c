@@ -7,16 +7,12 @@
 #include "sysdolphin/baselib/objalloc.h"
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/gobjproc.h"
+#include "sysdolphin/baselib/jobj.h"
 
 typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; s32 t0, t1; } P8;
-typedef struct L163Node { struct L163Node *next; u8 cnt; u8 pad[3]; u32 *vals; } L163Node;
 typedef struct L163Pair { u32 a, b; } L163Pair;
-typedef struct L163Cfg { u8 a; u8 b; u8 c; u8 d; L163Node *list; } L163Cfg;
-typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; u32 padC; struct N14C1B8 *child; u32 flags; } N14C1B8;
-typedef struct Nd161 Nd161;
-typedef struct Ty161 Ty161;
 
-struct Ty161 { u8 pad0[2]; u8 idx; u8 pad3[9]; Ty161 *parent; u8 pad10[8]; Nd161 *head; };
 typedef struct Fl161 { u8 a:1; u8 b:1; u8 c:1; u8 rest:5; } Fl161;
 typedef struct Nd388 {
     u8 pad0[4];
@@ -44,19 +40,6 @@ typedef struct Fl388 {
     s32 ref;
 } Fl388;
 
-struct Nd161 { Nd161 *next0; Nd161 *next; Nd161 *prev; u8 lvl; u8 pad2[3]; Ty161 *type; };
-typedef struct Q568 {
-    u16 id;
-    u8 idx;
-    u8 b3;
-    u8 pri;
-    u8 pad5[3];
-    struct Q568 *next;
-    struct Q568 *prev;
-    u8 pad10[8];
-    Nd161 *list;
-} Q568;
-typedef struct N163 { u16 id; u8 idx; u8 pad; struct N163 *next0; struct N163 *next; struct N163 *prev; } N163;
 typedef struct Node8016360C {
     u8 pad0[0x10];
     struct Node8016360C *next;
@@ -66,18 +49,13 @@ typedef struct Node8016360C {
 extern void *gobjDrawCurrent;
 extern u64 __shr2u(u64, s32);
 typedef struct LNode { struct LNode *next; u8 val; } LNode;
-void HSD_JObjDispAll(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3);
 extern Fl161 gobjRunState[];
 extern Nd161 *gobjProcRunning;
-void HSD_GObjProc_RemoveProc(Nd161 *n);
-void HSD_GObjFree(N163 *n);
-void gobjMovePLink(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref);
 extern N163 **gobjPLinkHeads;
 void HSD_GObj_RunProcs(void) {
     extern u8 HSD_GObjLibInitData;
     extern s32 gobjProcCurrent;
     extern Nd388 *gobjProcNext;
-    extern void gobjMovePLink(s32, s32, u8, u8, s32);
 #define FL ((Fl388 *)gobjRunState)
     s32 i;
     Nd388 *n;
@@ -103,7 +81,7 @@ void HSD_GObj_RunProcs(void) {
                             HSD_GObjFree((void *)n->arg);
                         } else {
                             if (FL->d) {
-                                gobjMovePLink(FL->gobj, n->arg, FL->p_link, FL->p_prio, FL->ref);
+                                gobjMovePLink(FL->gobj, (Q568 *) n->arg, FL->p_link, FL->p_prio, (Q568 *) FL->ref);
                             }
                             if (FL->c) {
                                 HSD_GObjProc_RemoveProc((void *)n);
@@ -185,12 +163,11 @@ void HSD_GObj_LObjCallback(void *arg0) {
 }
 
 void HSD_GObj_JObjCallback(void *arg0, s32 arg1) {
-    M2C_UNK HSD_JObjDispAll(s32, M2C_UNK, s32, M2C_UNK);
     s32 gobjGetRenderPass(s32);
     s32 temp_r31;
 
     temp_r31 = M2C_FIELD(arg0, s32 *, 0x28);
-    HSD_JObjDispAll(temp_r31, 0, gobjGetRenderPass(arg1), 0);
+    HSD_JObjDispAll((N14C1B8 *) temp_r31, 0, gobjGetRenderPass(arg1), 0);
 }
 
 extern s32 lbl_801FF3D0;

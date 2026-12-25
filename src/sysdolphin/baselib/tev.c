@@ -50,19 +50,6 @@ static inline s32 HSD_SetTevRegAll_map(s32 i) {
     return 1;
 }
 
-typedef struct {
-    s32 pad0; u32 flags; s32 stage, coord, map, color, clr_op, clr_a, clr_b, clr_c, clr_d, clr_scale, clr_bias;
-    u8 clr_clamp; u8 pad35[3];
-    s32 clr_out_reg, alpha_op, alpha_a, alpha_b, alpha_c, alpha_d, alpha_scale, alpha_bias;
-    u8 alpha_clamp; u8 pad59[3];
-    s32 alpha_out_reg, pad60, ras_swap, tex_swap, kcsel, kasel;
-} S_8013D7D8;
-void HSD_SetupTevStage(S_8013D7D8 *);
-typedef struct Node8013 {
-    struct Node8013 *next;
-    s32 chan;
-    s32 unk8;
-} Node8013;
 void HSD_RenderInitAllocData(void) {
     HSD_ObjAllocInit(renderAllocData, 0x1C, 4);
     HSD_ObjAllocInit(renderAllocData + 0x2C, 0x14, 4);

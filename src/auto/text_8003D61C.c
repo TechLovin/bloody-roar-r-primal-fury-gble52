@@ -17,17 +17,13 @@
 #include "auto/text_800B3848.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_80016DE4.h"
 extern char btlHitWork[];
 
-typedef struct D8A4_Sub { u8 pad0[0x28]; u32 unk28; } D8A4_Sub;
-typedef struct D8A4_Part { u32 model; u8 pad4[4]; void *formData; u8 *hitSetA; u8 *hitSetB; u8 *bodySet; u8 pad18[0x18]; } D8A4_Part;
-typedef struct D8A4_Work { u8 pad0[4]; s32 index; u8 pad8[0x24]; D8A4_Sub *unk2C; u8 pad30[0x18]; D8A4_Part parts[4]; u8 pad108[0x40]; u8 *hitSetA; } D8A4_Work;
 typedef struct D8A4_List { u8 pad0[0x18]; } D8A4_List;
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-void heapFree();
-extern void heapFree(void *, s32);
-void colSetFree(u8 *arg0, u8 *arg1);
 void chrDebugPrint(void *arg0) {
     s32 *p = arg0;
     u32 v = 0;
@@ -108,7 +104,6 @@ void chrDebugPrint(void *arg0) {
 }
 
 void chrFree(D8A4_Work *obj) {
-    void heapFree(void *, void *);
     int i;
     if (obj->parts[0].model == obj->parts[3].model) {
         obj->parts[3].model = 0;
@@ -123,21 +118,21 @@ void chrFree(D8A4_Work *obj) {
             modelFreeTree(obj->parts[i].model);
         }
         if (obj->parts[i].formData != 0) {
-            heapFree(mainHeap, obj->parts[i].formData);
+            heapFree((Blk **) mainHeap, obj->parts[i].formData);
         }
         if (obj->parts[i].hitSetA != 0) {
-            colSetFree(obj->parts[i].hitSetA, (u8 *)&((D8A4_List *)btlHitWork)[2]);
+            colSetFree((G16 *) obj->parts[i].hitSetA, (O16 *) ((u8 *)&((D8A4_List *)btlHitWork)[2]));
         }
         if (obj->parts[i].hitSetB != 0) {
-            colSetFree(obj->parts[i].hitSetB, (u8 *)&((D8A4_List *)btlHitWork)[2]);
+            colSetFree((G16 *) obj->parts[i].hitSetB, (O16 *) ((u8 *)&((D8A4_List *)btlHitWork)[2]));
         }
         if (obj->parts[i].bodySet != 0) {
-            colSetFree(obj->parts[i].bodySet, (u8 *)&((D8A4_List *)btlHitWork)[0]);
+            colSetFree((G16 *) obj->parts[i].bodySet, (O16 *) ((u8 *)&((D8A4_List *)btlHitWork)[0]));
         }
     }
     fn_80034204(obj);
     if (obj->hitSetA != 0) {
-        colSetFree(obj->hitSetA, (u8 *)&((D8A4_List *)btlHitWork)[2]);
+        colSetFree((G16 *) obj->hitSetA, (O16 *) ((u8 *)&((D8A4_List *)btlHitWork)[2]));
     }
     if (obj->unk2C != 0) {
         obj->unk2C->unk28 = 0;

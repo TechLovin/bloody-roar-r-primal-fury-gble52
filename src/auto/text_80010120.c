@@ -21,6 +21,10 @@
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/tev.h"
 #include "dolphin/mtx.h"
+#include "auto/text_8000709C.h"
+#include "sysdolphin/baselib/fog.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
 extern u8 videoConfig[];
 
 static inline void unlink_node(void **x) {
@@ -89,16 +93,12 @@ typedef struct { f32 x, y, z; } V3_8001295C;
 typedef struct { f32 x, y, z, w; } V4_8001295C;
 typedef struct { s16 count; s32 f4; void *f8; void *fC; } L440;
 extern L440 modelList;
-extern void HSD_JObjWalkTree(void *, void *, int);
 typedef struct Ent12 {
     char pad0[0xB0];
     void *obj;
 } Ent12;
-extern int heapAlloc();
 extern char lbl_801FD918;
 extern char lbl_801FD920;
-extern void HSD_JObjSetFlags(void *, int);
-extern void HSD_JObjClearFlags(void *, int);
 
 struct O10BAC;
 void jobjMakeMtx(struct O10BAC *);
@@ -141,10 +141,6 @@ extern s32 jobjFindDObjIndex;
 extern s32 jobjFindDObjWanted;
 extern void *jobjFindResult;
 extern void *jobjFindDObjResult;
-typedef struct EVt { u8 pad[0x40]; void *make_mtx; } EVt;
-typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
-typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; u8 padB0[4]; } ESlot;
-typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *jobj; s32 count; ESlot *slots; } EOwner;
 typedef struct ENode { struct ENode *prev; struct ENode *next; } ENode;
 
 static inline s32 eobj_check(EObj *o) {
@@ -165,9 +161,6 @@ static inline void eobj_set_mtx_dirty(EObj *o) {
     }
 }
 
-void heapFree();
-int heapAlloc();
-extern void heapFree(void *, s32);
 void modelListInit(void) {
     modelList.count = 0;
     modelList.f4 = 1;
@@ -271,8 +264,6 @@ static inline void append_node(void **head, void **x, void *data) {
     insert_node(head[1], x, data);
 }
 
-struct EOwner;
-void modelHookJoints(struct EOwner *, s32);
 void *modelCreate(void *arg0, s32 arg1, s32 arg2) {
     L440 *g = &modelList;
     s32 *owner;
@@ -304,7 +295,7 @@ void *modelCreate(void *arg0, s32 arg1, s32 arg2) {
     get_slot_tables(tables, arg1, &a, &b);
     read_slot_count(a, &v0, &sz);
     read_slot_count(b, &v1, &sz);
-    o = (s32 *)heapAlloc(mainHeap, sz * 0xB4 + 0x120);
+    o = (s32 *)heapAlloc((Blk **) mainHeap, sz * 0xB4 + 0x120);
     if (o == NULL) {
         return NULL;
     }
@@ -341,10 +332,7 @@ void *modelCreate(void *arg0, s32 arg1, s32 arg2) {
     return o;
 }
 
-void modelHookJoints(EOwner *, s32);
 void modelFree(void *arg0) {
-    extern void heapFree(void *, void *);
-    extern void HSD_JObjRemoveAll(s32);
     void **p = (void **)arg0;
     void **temp_r5;
     void **temp_r6;
@@ -353,21 +341,17 @@ void modelFree(void *arg0) {
     if (p[0x2C / 4] != 0) {
         HSD_GObjFree(p[0x2C / 4]);
     } else {
-        HSD_JObjRemoveAll((s32)p[0x30 / 4]);
+        HSD_JObjRemoveAll((Obj8014BCDC *) ((s32)p[0x30 / 4]));
     }
     modelList.count -= 1;
     temp_r6 = (void **)p[2];
     temp_r5 = (void **)p[3];
     temp_r6[2] = temp_r5;
     temp_r5[1] = temp_r6;
-    heapFree(mainHeap, arg0);
+    heapFree((Blk **) mainHeap, arg0);
 }
 
 void modelFreeTree(u32 arg0) {
-    extern void modelHookJoints(void *, int);
-    extern void HSD_GObjFree(void *);
-    extern void HSD_JObjRemoveAll(void *);
-    extern void heapFree(void *, void *);
     void **node;
     void **it;
     void **a;
@@ -376,7 +360,7 @@ void modelFreeTree(u32 arg0) {
         if (*(u32 *)a & 0x10000) {
             it = (void **)a[6];
             while ((node = (void **)*it) != (void **)1) {
-                modelHookJoints(node, 1);
+                modelHookJoints((EOwner *) node, 1);
                 modelRemoveShadows((u8 *) node);
                 if (node[0x2c / 4] != NULL) {
                     HSD_GObjFree(node[0x2c / 4]);
@@ -385,11 +369,11 @@ void modelFreeTree(u32 arg0) {
                 }
                 (*cnt)--;
                 unlink_node(node);
-                heapFree(mainHeap, node);
+                heapFree((Blk **) mainHeap, (Blk *) node);
                 it = (void **)it[2];
             }
         }
-        modelHookJoints(a, 1);
+        modelHookJoints((EOwner *) a, 1);
         modelRemoveShadows((u8 *) a);
         if (a[0x2c / 4] != NULL) {
             HSD_GObjFree(a[0x2c / 4]);
@@ -398,7 +382,7 @@ void modelFreeTree(u32 arg0) {
         }
         (*cnt)--;
         unlink_node(a);
-        heapFree(mainHeap, a);
+        heapFree((Blk **) mainHeap, (Blk *) a);
     }
 }
 
@@ -720,7 +704,7 @@ void jobjFindJoint(EObj *o) {
     ENode *first;
     s32 ok;
     s32 pad[2];
-    HSD_JObjClearFlags(o, 0x600000);
+    HSD_JObjClearFlags((Nd *) o, 0x600000);
     if (jobjFindWanted == jobjFindIndex) {
         jobjFindResult = o;
     }
@@ -745,8 +729,8 @@ void jobjFindJoint(EObj *o) {
     }
 }
 
-extern void jointInit();
 void modelInitJoints(void *a0, s32 unused) {
+    extern void jointInit(); /* used differently here than in its header */
     char *arg0 = a0;
     s32 i;
     for (i = 0; i < *(s32 *)(arg0 + 0x34); i++) {
@@ -762,7 +746,7 @@ void modelInitJoints(void *a0, s32 unused) {
             jobjFindDObjIndex = 0;
             jobjFindResult = 0;
             jobjFindDObjResult = 0;
-            HSD_JObjWalkTree(*(void **)(arg0 + 0x30), jobjFindJoint, 0);
+            HSD_JObjWalkTree(*(void **)(arg0 + 0x30), (void (*)(Nd *, s32, s32)) jobjFindJoint, 0);
             *(void **)(*(char **)(arg0 + 0x38) + i * 0xB4 + 0xA8) = jobjFindResult;
             *(void **)(*(char **)(arg0 + 0x38) + i * 0xB4 + 0xB0) = jobjFindDObjResult;
             if (jobjFindWanted >= 0) {
@@ -791,13 +775,13 @@ void modelHookJoints(EOwner *p, s32 mode) {
         if (o != NULL) {
             switch (mode) {
             case 0:
-                HSD_JObjSetFlags(o, 0x10000 - 0x8000);
+                HSD_JObjSetFlags((Nd *) o, 0x10000 - 0x8000);
                 s->link = o->id;
                 o->id = s;
                 o->vt->make_mtx = (void *)jobjMakeMtx;
                 break;
             case 1:
-                HSD_JObjClearFlags(o, 0x10000 - 0x8000);
+                HSD_JObjClearFlags((Nd *) o, 0x10000 - 0x8000);
                 o->id = s->link;
                 break;
             case 2:
@@ -853,7 +837,7 @@ void modelUpdate(EOwner *p) {
     ESlot *s;
     modelAnimate(p, 0);
     if (p->flags & 0x20) {
-        HSD_JObjWalkTree(p->jobj, jobjUpdateMtx, 0);
+        HSD_JObjWalkTree(p->jobj, (void (*)(Nd *, s32, s32)) jobjUpdateMtx, 0);
     } else if (p->flags & 0x10) {
         i = 0;
         off = 0;
@@ -907,7 +891,7 @@ static inline void eowner_copy_mtx(EOwner *p) {
 void modelUpdateAll(EOwner *p) {
     eowner_anim(p);
     eowner_set_mtx_dirty(p);
-    HSD_JObjWalkTree(p->jobj, jobjUpdateMtx, 0);
+    HSD_JObjWalkTree(p->jobj, (void (*)(Nd *, s32, s32)) jobjUpdateMtx, 0);
     eowner_copy_mtx(p);
 }
 
@@ -1256,7 +1240,7 @@ void modelShiftJoints(char *arg0) {
             t[11] = *(f32 *)(*(char **)(*(char **)(arg0 + 0x38) + 0xA8) + 0x70) - *(f32 *)(arg0 + 0x98);
             jobjFindIndex = -1;
             jobjFindResult = *(void **)(*(char **)(arg0 + 0x38) + 0xA8);
-            HSD_JObjWalkTree(*(void **)(arg0 + 0x30), jobjShiftPos, 0);
+            HSD_JObjWalkTree(*(void **)(arg0 + 0x30), (void (*)(Nd *, s32, s32)) jobjShiftPos, 0);
             PSMTXCopy((f32 (*)[4]) (*(char **)(*(char **)(arg0 + 0x38) + 0xA8) + 0x44), (f32 (*)[4]) (arg0 + 0x6C));
         }
     }
@@ -1351,14 +1335,11 @@ static inline u32 getJObj(E14Obj *gobj) {
 }
 
 void modelDrawFlat(void *arg0, u8 r, u8 g, u8 b, u8 a, s32 mode) {
-    extern void HSD_SetupTevStageAll(void *);
-    extern void HSD_SetupChannelAll(void *);
-    extern void HSD_JObjDispAll(u32, int, int, int);
     E14Obj *gobj = arg0;
     u32 jobj;
 
     HSD_StateInitTev();
-    HSD_SetupTevStageAll(&const_tev);
+    HSD_SetupTevStageAll((Node8013 *) &const_tev);
     HSD_StateSetNumTexGens();
     switch (mode & 0xF0) {
     case 0:
@@ -1381,7 +1362,7 @@ void modelDrawFlat(void *arg0, u8 r, u8 g, u8 b, u8 a, s32 mode) {
         const_chan.mat_color.g = g;
         const_chan.mat_color.b = b;
         const_chan.mat_color.a = a;
-        HSD_SetupChannelAll(&const_chan);
+        HSD_SetupChannelAll((Node8013 *) &const_chan);
         break;
     default:
     case 0x100:
@@ -1390,24 +1371,21 @@ void modelDrawFlat(void *arg0, u8 r, u8 g, u8 b, u8 a, s32 mode) {
         light_chan.mat_color.g = g;
         light_chan.mat_color.b = b;
         light_chan.mat_color.a = a;
-        HSD_SetupChannelAll(&light_chan);
+        HSD_SetupChannelAll((Node8013 *) &light_chan);
         break;
     }
     jobj = getJObj(gobj);
-    HSD_JObjDispAll(jobj, 0, 5, 0x4000000);
+    HSD_JObjDispAll((N14C1B8 *) jobj, 0, 5, 0x4000000);
 }
 
 extern s32 gobjGetRenderPass(s32);
-extern void HSD_JObjDispAll(u32, int, int, int);
 
 static inline void dispJObj(E14Obj *gobj, u32 pass) {
     u32 jobj = gobj->hsd_obj;
-    HSD_JObjDispAll(jobj, 0, gobjGetRenderPass(pass), 0);
+    HSD_JObjDispAll((N14C1B8 *) jobj, 0, gobjGetRenderPass(pass), 0);
 }
 
 void modelDrawGroup(E14Grp *grp, E14Obj *gobj, u32 pass) {
-    extern void HSD_JObjSetFlagsAll(void *, s32);
-    extern void HSD_JObjClearFlagsAll(void *, s32);
     s32 i;
 
     if (grp->flags & 0x1000) {
@@ -1468,7 +1446,7 @@ tail:
             }
         } else {
             u32 t = *(u32 *)((char *)arg0 + 0x28);
-            HSD_JObjDispAll(t, 0, gobjGetRenderPass(arg1), 0);
+            HSD_JObjDispAll((N14C1B8 *) t, 0, gobjGetRenderPass(arg1), 0);
         }
     }
 }
@@ -1527,7 +1505,7 @@ void modelShowOtherDObjs(void *arg0, s32 idx, s32 mode) {
     }
     modelShowExceptObj = (*(Ent12 **)((char *)arg0 + 0x38))[idx].obj;
     modelShowMode = mode;
-    HSD_JObjWalkTree(*(void **)((char *)arg0 + 0x30), jobjShowOtherDObjs, 0);
+    HSD_JObjWalkTree(*(void **)((char *)arg0 + 0x30), (void (*)(Nd *, s32, s32)) jobjShowOtherDObjs, 0);
 }
 
 s32 camCreate(s32 arg0, s32 unused1) {
@@ -1577,23 +1555,20 @@ s32 fn_80013258(u32 unused0) {
 }
 
 s32 camFreeAll(void) {
-    extern void *gobjFind(s32);
-    extern void HSD_GObjFree(void *);
     s32 n = 0;
     u8 *p;
     for (;;) {
-        p = gobjFind(0);
+        p = (u8 *) gobjFind(0);
         if (p == NULL) break;
         psSetCamera(0);
         p[6] = 0xFF;
-        HSD_GObjFree(p);
+        HSD_GObjFree((N163 *) p);
         n++;
     }
     return n;
 }
 
 void camGXProc(u8 *arg0) {
-    extern void HSD_FogSet(s32);
     HSD_StateInvalidate(-1);
     if (HSD_CObjSetCurrent((char *) (*(s32 *)(arg0 + 0x28))) != 0) {
         gobjRunGXLinks((char *) arg0, 7);

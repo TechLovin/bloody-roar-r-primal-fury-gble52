@@ -44,6 +44,8 @@
 #include "stdio.h"
 #include "string.h"
 #include "auto/text_80006680.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
+#include "sysdolphin/baselib/wobj.h"
 extern char lbl_80189460[];
 extern char lbl_801FEBF4;
 extern char lbl_801FEBFC;
@@ -226,16 +228,11 @@ typedef struct CardMenu {
 typedef struct CalendarTime98 { s32 sec, min, hour, mday, mon, year, wday, yday, msec, usec; } CalendarTime98; /* OSCalendarTime */
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern int heapAlloc();
 typedef struct { u8 pad0[0xF60]; f32 rot[4]; u8 padF70[0x404]; } DebugWork;
 extern DebugWork sysWork;
 /* Byte view for the code below that still uses raw offsets. */
 #define sysWork ((u8 *)&sysWork)
 typedef struct F9AA78 { u8 pad0[8]; s16 x; s16 y; u8 padC[4]; s32 cursor; u8 pad14[0x4C]; s32 flags; s32 player; s32 joint; s32 kind; u8 pad70[4]; f32 vec[4]; void *mtx; } F9AA78;
-void heapFree();
-int heapAlloc();
-extern void heapFree(void *, s32);
 extern u8 editWork[];
 void testCamSelect(void) {
     if ((padAll[9] & 0x10) && (padAll[10] & 0x800)) {
@@ -318,9 +315,6 @@ void testCamInput(void *arg0, s32 arg1) {
     extern void HSD_WObjSetPositionX(s32);
     extern void HSD_WObjSetPositionY(s32);
     extern void HSD_WObjSetPositionZ(s32);
-    extern void wobjAddPositionX(s32, f32);
-    extern void wobjAddPositionY(s32, f32);
-    extern void wobjAddPositionZ(s32, f32);
     typedef struct { f32 x, y; } Stick;
     Fn96F38A *a = *(Fn96F38A **)((u8 *)arg0 + 0x2C);
     s32 b = *(s32 *)((u8 *)arg0 + 0x28);
@@ -374,9 +368,9 @@ void testCamInput(void *arg0, s32 arg1) {
         PSMTXMultVecSR((f32 (*)[4]) tmp, (Vec *) v, (Vec *) v);
         PSMTXRotRad((f32 (*)[4]) tmp, 0x79, a->yaw);
         PSMTXMultVecSR((f32 (*)[4]) tmp, (Vec *) v, (Vec *) v);
-        wobjAddPositionX(*(s32 *)(b + 0x28), v[0]);
-        wobjAddPositionY(*(s32 *)(b + 0x28), v[1]);
-        wobjAddPositionZ(*(s32 *)(b + 0x28), v[2]);
+        wobjAddPositionX((Hd *) (*(s32 *)(b + 0x28)), v[0]);
+        wobjAddPositionY((Hd *) (*(s32 *)(b + 0x28)), v[1]);
+        wobjAddPositionZ((Hd *) (*(s32 *)(b + 0x28)), v[2]);
         break;
     }
 }
@@ -401,7 +395,6 @@ void testCamProcBounce(void *arg0) {
     extern s16 testViewY;
     extern s16 testViewXBack;
     extern s16 testViewYBack;
-    extern void HSD_CObjSetScissor(s32, s16 *);
     s32 h = *(s32 *)((u8 *)arg0 + 0x28);
     s16 viewport[4] = { 0, 320, 0, 240 };
     u16 scissor[4] = { 0, 320, 0, 240 };
@@ -444,7 +437,7 @@ void testCamProcBounce(void *arg0) {
     scissor[2] += y >> 4;
     scissor[3] += y >> 4;
     HSD_CObjSetViewport((void *) h, viewport);
-    HSD_CObjSetScissor(h, (s16 *)scissor);
+    HSD_CObjSetScissor((void *) h, (Q2_80144F40 *) scissor);
     testCamInput(arg0, 0);
     testCamApply(arg0);
 }
@@ -484,7 +477,6 @@ static inline void Pad_MoveScreenOffset(s32 port) {
 }
 
 void testCamProcWindow(void *arg0) {
-    extern void HSD_CObjSetScissor(s32, s16 *);
     s32 h = *(s32 *)((u8 *)arg0 + 0x28);
     s16 viewport[4] = { 0, 320, 0, 240 };
     u16 scissor[4] = { 0, 320, 0, 240 };
@@ -499,7 +491,7 @@ void testCamProcWindow(void *arg0) {
     scissor[2] += (s32)testCamWindowY;
     scissor[3] += (s32)testCamWindowY;
     HSD_CObjSetViewport((void *) h, viewport);
-    HSD_CObjSetScissor(h, (s16 *)scissor);
+    HSD_CObjSetScissor((void *) h, (Q2_80144F40 *) scissor);
     testCamInput(arg0, 0);
     testCamApply(arg0);
 }
@@ -522,8 +514,6 @@ u16 testCamAddCount(s16 arg0) {
 void *testCamCreate(u64 arg0, u32 arg2) {
     extern Fn97778Tbl lbl_80179DA8;
     extern u32 lbl_801FF6A4;
-    extern void HSD_CObjSetScissor(s32, s16 *);
-    extern void GObj_SetupGXLinkMax(s32, void *, s32);
     Fn97778A a = lbl_80179DA8.a;
     Fn97778A b = lbl_80179DA8.b;
     Fn97778C c = lbl_80179DA8.c;
@@ -544,7 +534,7 @@ void *testCamCreate(u64 arg0, u32 arg2) {
         testCamCount++;
         *(s16 *)(e + 4) = testCamCount;
     }
-    GObj_SetupGXLinkMax(h, testCamGXProc, 10);
+    GObj_SetupGXLinkMax((N8016 *) h, (s32) testCamGXProc, 10);
     *(u64 *)(h + 0x20) = arg0;
     if (arg2 & 0x40000000) {
         *(u16 *)(e + 6) |= 2;
@@ -559,7 +549,7 @@ void *testCamCreate(u64 arg0, u32 arg2) {
     case 0x10: {
         s16 scissor[4] = { 0, 320, 0, 240 };
         s16 viewport[4] = { 0, 320, 0, 240 };
-        HSD_CObjSetScissor(r30, scissor);
+        HSD_CObjSetScissor((void *) r30, (Q2_80144F40 *) scissor);
         HSD_CObjSetViewport((void *) r30, viewport);
         HSD_GObj_SetupProc((void *) h, testCamProcLeft, 0);
         break;
@@ -567,7 +557,7 @@ void *testCamCreate(u64 arg0, u32 arg2) {
     case 0x11: {
         s16 viewport[4] = { 320, 640, 0, 240 };
         s16 scissor[4] = { 320, 640, 0, 240 };
-        HSD_CObjSetScissor(r30, scissor);
+        HSD_CObjSetScissor((void *) r30, (Q2_80144F40 *) scissor);
         HSD_CObjSetViewport((void *) r30, viewport);
         HSD_GObj_SetupProc((void *) h, testCamProcRight, 0);
         break;
@@ -575,7 +565,7 @@ void *testCamCreate(u64 arg0, u32 arg2) {
     case 0x12: {
         s16 viewport[4] = { 0, 320, 240, 480 };
         s16 scissor[4] = { 0, 320, 240, 480 };
-        HSD_CObjSetScissor(r30, scissor);
+        HSD_CObjSetScissor((void *) r30, (Q2_80144F40 *) scissor);
         HSD_CObjSetViewport((void *) r30, viewport);
         HSD_GObj_SetupProc((void *) h, testCamProcOther, 0);
         break;
@@ -583,7 +573,7 @@ void *testCamCreate(u64 arg0, u32 arg2) {
     case 0x13: {
         s16 viewport[4] = { 320, 640, 240, 480 };
         s16 scissor[4] = { 320, 640, 240, 480 };
-        HSD_CObjSetScissor(r30, scissor);
+        HSD_CObjSetScissor((void *) r30, (Q2_80144F40 *) scissor);
         HSD_CObjSetViewport((void *) r30, viewport);
         HSD_GObj_SetupProc((void *) h, testCamProcLeft, 0);
         break;
@@ -610,11 +600,11 @@ void *testCamCreate(u64 arg0, u32 arg2) {
 }
 
 void testLightFreeData(s32 arg0) {
-    void heapFree(void *, s32);
-    heapFree(mainHeap, arg0);
+    heapFree((Blk **) mainHeap, (Blk *) arg0);
 }
 
 s32 testLightCreate(s32 arg0, u32 arg1) {
+    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
     extern f32 lbl_80201068;
     extern u8 lbl_80179DA8[];
     extern void HSD_LObjSetColor(HSD_LObj *, GXColor);
@@ -631,7 +621,7 @@ s32 testLightCreate(s32 arg0, u32 arg1) {
     lightDescSet(&sp44, 0, (s32)&sp64, (s32)&sp60);
     lobj = (HSD_LObj *) objListLoadLObj(&sp28);
     gobjSetObj((u8 *) h, gobjKindLObj, (s32)lobj);
-    pk = (P97E40 *)heapAlloc(mainHeap, 8);
+    pk = (P97E40 *)heapAlloc((Blk **) mainHeap, 8);
     pk->b = arg1 >> 16;
     pk->a = 0;
     pk->d = 0;
@@ -681,6 +671,7 @@ static inline u32 **getLightAnims(E97E40 *desc) {
 }
 
 s32 testLightLoad(s32 arg0, s32 arg1, u32 arg2) {
+    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
     s32 w;
     E97E40 **p;
     s32 obj;
@@ -708,7 +699,7 @@ s32 testLightLoad(s32 arg0, s32 arg1, u32 arg2) {
         w = GObj_Create(0x6000, 10, 0x80);
         obj = objListLoadLObj(list[i]->unk0);
         gobjSetObj((u8 *) w, gobjKindLObj, obj);
-        pk = (P97E40 *)heapAlloc(mainHeap, 8);
+        pk = (P97E40 *)heapAlloc((Blk **) mainHeap, 8);
         pk->b = arg2 >> 16;
         pk->a = 0;
         pk->d = 0;
@@ -874,6 +865,7 @@ static inline void mobj_addFlags(u32 mobj, u32 flags) {
 }
 
 void testModelLoad(s32 arg0, s32 arg1, u32 arg2) {
+    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
     s32 sp20[2];
     s32 sp1C;
     u8 *list;
@@ -913,8 +905,6 @@ void testModelLoad(s32 arg0, s32 arg1, u32 arg2) {
 }
 
 void testModelInitData(u8 *arg0, Out98 *arg1) {
-    extern void *jobjFindNth(u32, u32, s32);
-    extern void jobjCountTree(u32, s32);
     Node98 *p;
     u32 n;
     u32 jobj;
@@ -931,14 +921,14 @@ void testModelInitData(u8 *arg0, Out98 *arg1) {
     }
     if (jobj != 0) {
         jobjCountReset();
-        jobjCountTree(jobj, 0xFF);
+        jobjCountTree((N12B8 *) jobj, 0xFF);
         n = jobjCountGet(0);
         arg1->count = jobjCountGet(1);
         arg1->arr = OSAllocFromHeap(__OSCurrHeap, arg1->count * 4);
         DCInvalidateRange(arg1->arr, arg1->count * 4);
         for (cnt = i = 0; i < n; i++) {
             jobjCountReset();
-            for (p = (Node98 *) (HSD_JObjGetDObj(jobjFindNth(jobj, i, 0))); p != 0; p = Node98_GetNext(p)) {
+            for (p = (Node98 *) (HSD_JObjGetDObj(jobjFindNth((Node800B *) jobj, i, 0))); p != 0; p = Node98_GetNext(p)) {
                 if (cnt >= arg1->count) {
                     /* GUESS: a report that the list is full; without one, blt + b becomes a single bge */
                     MODEL_REPORT(i);
@@ -976,7 +966,6 @@ typedef struct {
 } PrimTable98E58;
 
 s32 testPrimTask(s32 *arg0, u32 arg1) {
-    extern void primAddSprite(u16, GridVtx *, f32 *, s32, u32, s32, void *, u16, f32);
     extern u8 lbl_80179DA8[];
     extern u32 testPrimFrame;
     extern f32 testPrimScroll;
@@ -1017,29 +1006,29 @@ s32 testPrimTask(s32 *arg0, u32 arg1) {
             GridVtx pos = t->spritePos;
             f32 size[2] = { 32.0f, 32.0f };
             SpriteUV98E58 uv = t->spriteUV;
-            primAddSprite(1, &pos, size, -0x40, 0x10000000, lbl_801FF6D0 << 8, NULL, 0x636, 0.0f);
+            primAddSprite(1, (f32 *) &pos, size, -0x40, 0x10000000, lbl_801FF6D0 << 8, NULL, 0x636, 0.0f);
             uv.st[0][1] += testPrimScroll;
             uv.st[1][1] += testPrimScroll;
             uv.st[2][1] += testPrimScroll;
             uv.st[3][1] += testPrimScroll;
-            primAddSprite(0x71, &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x10000, &uv, 0x236, 0.0f);
+            primAddSprite(0x71, (f32 *) &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x10000, (f32 *) &uv, 0x236, 0.0f);
             uv.st[0][0] += testPrimScroll;
             uv.st[1][0] += testPrimScroll;
             uv.st[2][0] += testPrimScroll;
             uv.st[3][0] += testPrimScroll;
             pos.x = 64.0f;
-            primAddSprite(0x31, &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x20000, &uv, 0x236, 0.0f);
+            primAddSprite(0x31, (f32 *) &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x20000, (f32 *) &uv, 0x236, 0.0f);
             pos.x = -64.0f;
-            primAddSprite(9, &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
+            primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
             pos.z += 64.0f;
-            primAddSprite(9, &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
+            primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
             pos.z += 64.0f;
-            primAddSprite(9, &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
+            primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
             pos.z += 64.0f;
-            primAddSprite(9, &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
+            primAddSprite(9, (f32 *) &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
             pos.z = 0.0f;
             pos.x = 128.0f;
-            primAddSprite(0x29, &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x50000, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
+            primAddSprite(0x29, (f32 *) &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x50000, NULL, 0x236, (f32)(testPrimFrame * 8 % 360));
         }
         if (pauseState[0] == 0) {
             testPrimScroll += 0.01f;
@@ -2403,7 +2392,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                 case 0:
                     if (mcGetFree(m->chan, (s32) &m->freeBytes, (s32) &m->freeFiles) != 0) {
                         if (testCardStats != NULL) {
-                            heapFree(mainHeap, (s32)testCardStats);
+                            heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardStats));
                             testCardStats = NULL;
                         }
                         m->flags &= ~3;
@@ -2411,7 +2400,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                     }
                     switch (m->step) {
                     case 0:
-                        testCardStats = (CardStat98 *)heapAlloc(mainHeap, 0x6C00);
+                        testCardStats = (CardStat98 *)heapAlloc((Blk **) mainHeap, 0x6C00);
                         if (testCardStats == NULL) {
                             m->flags &= ~1;
                             break;
@@ -2428,7 +2417,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                             }
                         }
                         if (m->count == 0) {
-                            heapFree(mainHeap, (s32)testCardStats);
+                            heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardStats));
                             testCardStats = NULL;
                             m->flags &= ~1;
                             break;
@@ -2444,7 +2433,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                         if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
                             m->step++;
                         } else if (padClearFlagOnPress(&m->flags, 0x200, 1) != 0) {
-                            heapFree(mainHeap, (s32)testCardStats);
+                            heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardStats));
                             testCardStats = NULL;
                         }
                         break;
@@ -2462,12 +2451,12 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                             if (m->result != 0) {
                                 if (m->op > 2 && m->result == 1) {
                                     if (padClearFlagOnPress(&m->flags, 0x300, 2) != 0) {
-                                        heapFree(mainHeap, (s32)testCardBuffer);
+                                        heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
                                         testCardBuffer = NULL;
                                         m->result = 0;
                                     } else if (m->op == 3) {
                                         if (testCardDrawBanner(0x80, 0xF0, (s32)testCardBuffer, (u8 *)&testCardStats[m->sel]) != 0) {
-                                            heapFree(mainHeap, (s32)testCardBuffer);
+                                            heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
                                             testCardBuffer = NULL;
                                             m->flags &= ~2;
                                             m->result = 0;
@@ -2492,7 +2481,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     }
                                     if (mcOpenMsg(m->chan, testCardStats[m->sel].fileName, (size + 0x1FFF) / 0x2000) != 0) {
                                         m->result = 2;
-                                        heapFree(mainHeap, (s32)testCardBuffer);
+                                        heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
                                         testCardBuffer = NULL;
                                         break;
                                     }
@@ -2501,7 +2490,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     } else {
                                         m->result = 1;
                                     }
-                                    heapFree(mainHeap, (s32)testCardBuffer);
+                                    heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
                                     testCardBuffer = NULL;
                                     mcClose(m->chan);
                                     break;
@@ -2510,14 +2499,14 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                         m->result = 2;
                                         break;
                                     }
-                                    testCardBuffer = (void *)heapAlloc(mainHeap, testCardStats[m->sel].length);
+                                    testCardBuffer = (void *)heapAlloc((Blk **) mainHeap, testCardStats[m->sel].length);
                                     if (testCardBuffer == NULL) {
                                         mcClose(m->chan);
                                         m->result = 2;
                                         break;
                                     }
                                     if (mcRead(m->chan, (s32) testCardBuffer, testCardStats[m->sel].length / 0x2000, 0, 2) != 0) {
-                                        heapFree(mainHeap, (s32)testCardBuffer);
+                                        heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
                                         testCardBuffer = NULL;
                                         mcClose(m->chan);
                                         m->result = 2;
@@ -2530,7 +2519,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     } else {
                                         m->result = 2;
                                     }
-                                    heapFree(mainHeap, (s32)testCardBuffer);
+                                    heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
                                     testCardBuffer = NULL;
                                     mcClose(m->chan);
                                     break;
@@ -2549,14 +2538,14 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                         mcGetError(m->chan);
                                         break;
                                     }
-                                    testCardBuffer = (void *)heapAlloc(mainHeap, testCardStats[m->sel].length);
+                                    testCardBuffer = (void *)heapAlloc((Blk **) mainHeap, testCardStats[m->sel].length);
                                     if (testCardBuffer == NULL) {
                                         mcClose(m->chan);
                                         m->result = 2;
                                         break;
                                     }
                                     if (mcRead(m->chan, (s32) testCardBuffer, testCardStats[m->sel].length / 0x2000, 0, 2) != 0) {
-                                        heapFree(mainHeap, (s32)testCardBuffer);
+                                        heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
                                         testCardBuffer = NULL;
                                         mcClose(m->chan);
                                         m->result = 2;
@@ -2602,7 +2591,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     m->result = 2;
                                     break;
                                 }
-                                testCardBuffer = (void *)heapAlloc(mainHeap, (m->blocks + 1) * mcGetSectorSize(m->chan));
+                                testCardBuffer = (void *)heapAlloc((Blk **) mainHeap, (m->blocks + 1) * mcGetSectorSize(m->chan));
                                 if (testCardBuffer == NULL) {
                                     mcClose(m->chan);
                                     mcDelete(m->chan, sNewFileName);
@@ -2614,7 +2603,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                 m->shortage = mcBuildHeader(m->chan, b + 0xCA88, n, testCardBuffer, (m->blocks + 1) * mcGetSectorSize(m->chan));
                                 mcFreeTextures();
                                 if (m->shortage != 0) {
-                                    heapFree(mainHeap, (s32)testCardBuffer);
+                                    heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
                                     testCardBuffer = NULL;
                                     mcClose(m->chan);
                                     mcDelete(m->chan, sNewFileName);
@@ -2623,7 +2612,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     break;
                                 }
                                 if (mcWrite(m->chan, (s32) testCardBuffer, m->blocks + 1, 0, 2) != 0) {
-                                    heapFree(mainHeap, (s32)testCardBuffer);
+                                    heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
                                     testCardBuffer = NULL;
                                     mcClose(m->chan);
                                     mcDelete(m->chan, sNewFileName);
@@ -2638,7 +2627,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                                     mcClose(m->chan);
                                     m->result = 1;
                                 }
-                                heapFree(mainHeap, (s32)testCardBuffer);
+                                heapFree((Blk **) mainHeap, (Blk *) ((s32)testCardBuffer));
                                 testCardBuffer = NULL;
                             }
                         } else {
@@ -3046,8 +3035,8 @@ s32 testRun(s32 arg0) {
 
     /* Byte swap speed test. Nothing uses the results: the reports were probably compiled out. */
     (void)SwapWordBytes(order);
-    a = (u8 *)heapAlloc(mainHeap, 0x64000);
-    b = (u8 *)heapAlloc(mainHeap, 0x64000);
+    a = (u8 *)heapAlloc((Blk **) mainHeap, 0x64000);
+    b = (u8 *)heapAlloc((Blk **) mainHeap, 0x64000);
     if (b != 0 && a != 0) {
         src = a;
         start = OSGetTick();
@@ -3085,10 +3074,10 @@ s32 testRun(s32 arg0) {
         time = end - start;
     }
     if (a != 0) {
-        heapFree(mainHeap, (s32)a);
+        heapFree((Blk **) mainHeap, (Blk *) ((s32)a));
     }
     if (b != 0) {
-        heapFree(mainHeap, (s32)b);
+        heapFree((Blk **) mainHeap, (Blk *) ((s32)b));
     }
     sprintf(name, lbl_80196120);
     for (i = 0; i < 64; i++) {
@@ -3175,14 +3164,13 @@ void testDrawCross(f32 *p, u32 c0, u32 c1, f32 d) {
 }
 
 void testDrawInterest(u32 arg0, u32 arg1) {
-    void HSD_WObjGetPosition(void *, void *);
     u32 sp10[4];
     u32 temp_r3;
     void *p;
 
     temp_r3 = HSD_CObjGetCurrent();
     if ((arg1 == 0U) && (temp_r3 != 0U) && ((p = (void *) HSD_CObjGetInterestWObj()) != 0)) {
-        HSD_WObjGetPosition(p, sp10);
+        HSD_WObjGetPosition(p, (V3_6744 *) sp10);
         testDrawCross((f32 *) sp10, -0x80, 0xFF000080, lbl_80201080);
     }
 }
@@ -3300,7 +3288,6 @@ void *testMtxCallback(u8 arg0, void *arg1) {
 }
 
 void *testJointCallback(u8 arg0, u8 *arg1) {
-    extern void jobjCountTree(u8 *, s32);
     u8 *q = lbl_801ADDE8;
     u8 *var_r31;
     u16 *var_r30;
@@ -3322,7 +3309,7 @@ void *testJointCallback(u8 arg0, u8 *arg1) {
             }
             if (var_r31 != 0) {
                 jobjCountReset();
-                jobjCountTree(var_r31, 0xFF);
+                jobjCountTree((N12B8 *) var_r31, 0xFF);
                 var_r30[4] = (s16)jobjCountGet(0);
                 *(u8 **)(var_r30 + 6) = var_r31;
             } else {
@@ -3342,7 +3329,7 @@ void *testJointCallback(u8 arg0, u8 *arg1) {
             }
             if (var_r31 != 0) {
                 jobjCountReset();
-                jobjCountTree(var_r31, 0xFF);
+                jobjCountTree((N12B8 *) var_r31, 0xFF);
                 var_r30[4] = (s16)jobjCountGet(0);
                 *(u8 **)(var_r30 + 6) = var_r31;
             } else {
@@ -3602,6 +3589,7 @@ s32 testGame(void) {
 }
 
 void testGameInit(void) {
+    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
     extern void testBoneMenuTask(void);
     extern void testBoneTask(void);
     s32 buf[6];
@@ -3623,7 +3611,6 @@ void testGameInit(void) {
 }
 
 s32 testTxgViewer(void) {
-    extern void testTxgTask(void);
     s32 *st = (s32 *)(sysWork + 0x4C);
     u32 *cnt;
     s32 i;
@@ -4393,7 +4380,7 @@ void faceEditUpdate(void *arg0) {
                             poses[i + j * 13] = file[i + j * 13];
                         }
                     }
-                    heapFree(mainHeap, (s32)file);
+                    heapFree((Blk **) mainHeap, (Blk *) ((s32)file));
                 }
             } else {
                 m->flags &= ~1;
@@ -4421,8 +4408,8 @@ void faceEditUpdate(void *arg0) {
                 } else {
                     costume = 0;
                 }
-                buf = (char *)heapAlloc(mainHeap, 0xA000);
-                line = (char *)heapAlloc(mainHeap, 0x100);
+                buf = (char *)heapAlloc((Blk **) mainHeap, 0xA000);
+                line = (char *)heapAlloc((Blk **) mainHeap, 0x100);
                 if (buf != NULL && line != NULL) {
                     switch (*(s32 *)(chr + 0x18)) {
                     case 0:
@@ -4446,7 +4433,7 @@ void faceEditUpdate(void *arg0) {
                     case 17: sprintf(buf, s + 0xD0E4, *(s32 *)(chr + 0x1C), costume); break;
                     }
                     if (hostSaveFile((u8 *) buf, (s32) NULL, 0, 0) == 0) {
-                        out = (JointPose *)heapAlloc(mainHeap, 0x2700);
+                        out = (JointPose *)heapAlloc((Blk **) mainHeap, 0x2700);
                         for (j = 0; j < 16; j++) {
                             for (i = 0; i < 13; i++) {
                                 out[i + j * 13] = poses[i + j * 13];
@@ -4495,10 +4482,10 @@ void faceEditUpdate(void *arg0) {
                     }
                 }
                 if (buf != NULL) {
-                    heapFree(mainHeap, (s32)buf);
+                    heapFree((Blk **) mainHeap, (Blk *) ((s32)buf));
                 }
                 if (line != NULL) {
-                    heapFree(mainHeap, (s32)line);
+                    heapFree((Blk **) mainHeap, (Blk *) ((s32)line));
                 }
             } else {
                 m->flags &= ~1;
@@ -4566,7 +4553,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
     switch (m->state) {
     case 0:
         if ((initObj = *(u8 **)(*(u8 **)((u8 *)&gameWork + 0x668) + 0x108)) != NULL) {
-            m->cur = (JointPose *)heapAlloc(mainHeap, 0x270);
+            m->cur = (JointPose *)heapAlloc((Blk **) mainHeap, 0x270);
             m->moveTo = 0xF;
             m->motTime = lbl_80200FA8;
             m->motFrame = lbl_802010E4;
@@ -4630,7 +4617,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
                     data = *(u8 **)(obj + 0x100);
                     m->poses = *(JointPose **)(data + 0x90);
                     if (m->poses == NULL) {
-                        m->poses = (JointPose *)heapAlloc(mainHeap, 0x2700);
+                        m->poses = (JointPose *)heapAlloc((Blk **) mainHeap, 0x2700);
                         for (frame = 0; frame < 16; frame++) {
                             for (joint = 0; joint < 13; joint++) {
                                 poseFromJoint(&m->poses[frame * 13 + joint], *(u8 **)(obj + 0x38) + (joint + 0x5A) * 0xB4);
@@ -4664,10 +4651,10 @@ s32 faceEditTask(void *arg0, u32 arg1) {
         m->state = 0xF1;
     case 0xF1:
         if ((m->unk70 & 0x100) && m->poses != NULL) {
-            heapFree(mainHeap, (s32)m->poses);
+            heapFree((Blk **) mainHeap, (Blk *) ((s32)m->poses));
         }
         if (m->cur != NULL) {
-            heapFree(mainHeap, (s32)m->cur);
+            heapFree((Blk **) mainHeap, (Blk *) ((s32)m->cur));
         }
         taskDelete(arg0);
         break;
@@ -4762,6 +4749,7 @@ s32 testFaceEdit(void) {
 }
 
 void testFaceEditInit(void) {
+    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
     extern void testBoneMenuTask(void);
     s32 h;
     s32 *p;
@@ -4960,6 +4948,7 @@ s32 testSeqEdit(void) {
 }
 
 void testSeqEditInit(void) {
+    extern void GObj_SetupGXLink(s32, void *, s32, s32); /* used differently here than in its header */
     extern void testBoneMenuTask(void);
     s32 h;
     s32 *p;

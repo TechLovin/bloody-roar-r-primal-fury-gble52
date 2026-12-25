@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+typedef struct LcgObj { s32 pad0[4]; s32 seed; } LcgObj;
+
 void chrSetForm(void *arg0, s32 arg1);
 void chrEndBeast(u8 *p, s32 a, s32 b);
 s32 chrCanAutoGuard(u8 *arg0);
@@ -25,5 +27,7 @@ void cmdDebugPrint(u8 *arg0, s32 unused);
 void *cpuCreate(s32 *arg0, s32 unused1);
 s32 chrGetPadHeld(void *arg0, s32 arg1);
 void fn_80022EEC(void *arg0, s32 unused);
+s32 lcgNext(LcgObj *arg0);
+s32 cpuRandRange(LcgObj *arg0, s32 arg1, s32 arg2);
 
 #endif

@@ -20,14 +20,8 @@ extern f32 lbl_80200390;
 
 #define F5A4(t, o) (*(t *)(a + (o)))
 
-typedef struct Own8001C { u8 pad0[0x120]; u32 actionFlags; u8 pad124[0x10]; u32 effectFlags; } Own8001C;
-typedef struct Chr8001C { u8 pad0[4]; s32 index; u8 pad8[0x30]; Own8001C *enemy; u8 pad3C[4]; struct { u8 pad[0x18]; u32 f18; u32 f1C; } *voices; u8 pad44[0xC8]; u32 *motion; u8 pad110[0x24]; u32 effectFlags; u8 pad138[4]; s32 attackActive; u8 pad140[0x12C]; s32 attackEnd; s32 attackDelay; s32 attackAfter; s32 attackDir; u8 pad27C[4]; s32 attackAngle; u8 pad284[0x590]; s32 attackVoiceTime; } Chr8001C;
-typedef struct Ent8001BF44 {
-    u32 chrState; u8 pad4[0x1C]; s32 form; u8 pad24[0xFC]; u32 actionFlags; u32 stateFlags; u32 moveSetFlags; u8 pad12C[8]; u32 effectFlags; u8 pad138[4]; s32 attackActive; s32 damageActive; u8 pad144[0x70]; f32 moveSpeed; f32 moveAccel; u8 pad1BC[0x60]; s32 action; s32 oldAction; u8 pad224[4]; s32 pendingAction; u8 pad22C[4]; s32 attack; u8 pad234[4]; s32 actionTime; u8 pad23C[0x2C]; s32 attackTime; s32 attackEnd; s32 attackDelay; s32 attackAfter; u8 pad278[0x14]; s32 reversalDelay; s32 reversalTime;
-} Ent8001BF44;
 typedef struct Slot8001C1B8 { char pad[0x34]; s32 a, b, c, d; } Slot8001C1B8;
 typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B8;
-typedef struct Obj8001C104 { char pad[0x110]; f32 a, b, c; char pad2[8]; u32 flags; } Obj8001C104;
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u8 sysWork[];
@@ -154,27 +148,7 @@ void chrSetReversalTime(void *arg0, s32 arg1) {
 }
 
 
-typedef struct Anim8001BE98 {
-    u8 pad0[0xC];
-    f32 time;
-    u8 pad10[0xC];
-    struct Anim8001BE98 *end;
-} Anim8001BE98;
 
-typedef struct Chr8001C294 {
-    u8 pad0[0x38];
-    struct Chr8001C294 *enemy;
-    u8 pad3C[0xD0];
-    Anim8001BE98 *motion;
-    f32 rateFrom;
-    f32 rateTo;
-    f32 rateScale;
-    u8 pad11C[8];
-    u32 stateFlags;
-    u8 pad128[0x164];
-    s32 reversalDelay;
-    s32 reversalTime;
-} Chr8001C294;
 
 /* Seconds to the nearest frame. */
 #define SEC_TO_FRAME(t) ((60.0f * (t) > 0.0f) ? (s32)(60.0f * (t) + 0.5f) : (s32)(60.0f * (t) - 0.5f))
@@ -429,9 +403,8 @@ void chrClearTrail(void *arg0) {
 
 extern u32 chrTrailLastType;
 extern void *chrTrailLastChr;
-extern void chrTrailClaw();
-extern s32 hitHasJoint();
 void chrMakeTrail(u8 *a, s32 b, s32 c) {
+    extern void chrTrailClaw(); /* used differently here than in its header */
     s32 x, y, z;
     if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) return;
     if (F5A4(s32, 0x7F8) < 0) x = F5A4(s32, 0x270) / F5A4(s32, 0x218) - 4;
@@ -497,7 +470,7 @@ void chrMakeTrail(u8 *a, s32 b, s32 c) {
     }
     if (F5A4(u32, 0x818) & 0x40000) F5A4(u32, 0x12C) |= 0x20000;
     if (F5A4(u32, 0x818) & 0x400000) {
-        if (hitHasJoint(a, 16) || hitHasJoint(a, 17) || hitHasJoint(a, 19) || hitHasJoint(a, 20))
+        if (hitHasJoint((Fighter *) a, 16) || hitHasJoint((Fighter *) a, 17) || hitHasJoint((Fighter *) a, 19) || hitHasJoint((Fighter *) a, 20))
             F5A4(u32, 0x12C) |= 0x20000;
     }
     if ((F5A4(u32, 0x12C) & 0x20000) && F5A4(s32, 0x21C) != 0x11F && !(F5A4(u32, 0x128) & 0x80)) {

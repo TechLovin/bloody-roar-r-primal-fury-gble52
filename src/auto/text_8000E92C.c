@@ -4,6 +4,7 @@
 #include "auto/text_800B083C.h"
 #include "game/d_put.h"
 #include "sysdolphin/baselib/video.h"
+#include "sysdolphin/baselib/gobjobject.h"
 
 extern u8 sysWork[];
 u32 discErrorCheck(s32 arg0) {
@@ -22,7 +23,6 @@ u32 discErrorCheck(s32 arg0) {
 }
 
 void discErrorDraw(void) {
-    M2C_UNK gobjFind(M2C_UNK);
     drawSpritesAndText((char *) gobjFind(0xB000), 2);
 }
 

@@ -17,41 +17,7 @@
 #include "dolphin/mtx.h"
 extern char shadowAllocData[];
 
-typedef struct S8015818C_Rect { u32 img_ptr; u16 w; u16 h; } S8015818C_Rect;
-typedef struct S8015818C_Inner { u8 pad[0x58]; S8015818C_Rect *imagedesc; } S8015818C_Inner;
-typedef struct S8015818C_Node { struct S8015818C_Node *next; u32 data; } S8015818C_Node;
-typedef struct S8015818C { S8015818C_Node *list; u32 camera; S8015818C_Inner *texture; u8 pad[0x14]; u8 intensity; } S8015818C;
-typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; u32 padC; struct N14C1B8 *child; u32 flags; } N14C1B8;
-typedef struct V3 { f32 x, y, z; } V3;
-typedef struct S801587CC {
-    s32 a, b, c;
-    V3 v0C;
-    V3 v18;
-    V3 v24;
-    V3 v30;
-    f32 f3C, f40, f44, f48, f4C;
-    s32 f50;
-} S801587CC;
-typedef struct ListNode80164 {
-    struct ListNode80164 *next;
-    u32 *data;
-} ListNode80164;
-extern ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *, void *);
-typedef struct List8013F2B8 {
-    char pad[8];
-    struct List8013F2B8 *next;
-} List8013F2B8;
-typedef struct Node8013 {
-    struct Node8013 *next;
-    s32 unk4;
-    s32 unk8;
-} Node8013;
-void HSD_SetupChannelAll(Node8013 *arg0);
-void HSD_SetupTevStageAll(Node8013 *arg0);
-void HSD_MObjDeleteShadowTexture(List8013F2B8 *arg0);
-void HSD_JObjDispAll(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3);
 
-ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *arg0, void *arg1);
 void *HSD_ShadowGetAllocData(void) {
     return shadowAllocData;
 }
@@ -89,7 +55,6 @@ void *HSD_ShadowAlloc(void) {
 }
 
 void HSD_ShadowRemove(void *arg0) {
-    extern void HSD_MObjDeleteShadowTexture(void *);
     u8 *self = arg0;
     u32 *q;
     void **o;
@@ -276,9 +241,6 @@ static ShadowTevDesc shadow_tev = {
 static ShadowPEDesc shadow_pe = { 9, 0, 0, 0, 0, 4, 5, 15, 7, 7, 0, 7 };
 
 u32 HSD_ShadowStartRender(S8015818C *arg0) {
-    extern void HSD_SetupTevStageAll(void *);
-    extern void HSD_SetupChannelAll(void *);
-    extern void HSD_JObjDispAll(u32, int, int, int);
     S8015818C_Rect *t;
     S8015818C_Node *n;
     u32 ret;
@@ -299,23 +261,23 @@ u32 HSD_ShadowStartRender(S8015818C *arg0) {
     if (arg0->list != 0) {
         HSD_CObjSetCurrent((char *) ret);
         HSD_StateInitTev();
-        HSD_SetupTevStageAll(&shadow_tev);
+        HSD_SetupTevStageAll((Node8013 *) &shadow_tev);
         HSD_StateSetNumTexGens();
         HSD_SetupPEMode(0, (s32) &shadow_pe);
         shadow_chan.mat_color.r = 0xFF;
         shadow_chan.mat_color.g = 0xFF;
         shadow_chan.mat_color.b = 0xFF;
-        HSD_SetupChannelAll(&shadow_chan);
+        HSD_SetupChannelAll((Node8013 *) &shadow_chan);
         GXSetScissor(0, 0, t->w, t->h);
         drawBackgroundRect(arg0);
         shadow_chan.mat_color.r = arg0->intensity;
         shadow_chan.mat_color.g = arg0->intensity;
         shadow_chan.mat_color.b = arg0->intensity;
-        HSD_SetupChannelAll(&shadow_chan);
+        HSD_SetupChannelAll((Node8013 *) &shadow_chan);
         GXSetScissor(2, 2, t->w - 4, t->h - 4);
         n = arg0->list;
         while (n != NULL) {
-            HSD_JObjDispAll(n->data, 0, 5, 0x4000000);
+            HSD_JObjDispAll((N14C1B8 *) n->data, 0, 5, 0x4000000);
             n = n->next;
         }
         ret = HSD_CObjEndCurrent();

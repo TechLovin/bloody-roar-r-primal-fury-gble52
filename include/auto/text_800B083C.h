@@ -3,6 +3,42 @@
 
 #include "common.h"
 
+typedef struct N12B8 { u8 pad0[4]; struct N12B8 *next; struct N12B8 *f8; u8 padC[4]; struct N12B8 *child; } N12B8;
+typedef struct BufState { u32 flags; u32 *data; s32 count; u16 hi; u16 lo; s32 pos; s32 rem; } BufState;
+typedef struct LblEnt { f32 v0, v1, v2, v3; } LblEnt;
+typedef struct LblObjB { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8 layer; u16 delay; u16 hold; LblEnt e[4]; } LblObjB;
+typedef struct Node800B { u8 pad0[8]; struct Node800B *next; u8 padC[4]; struct Node800B *child; } Node800B;
+typedef struct Seq800B { u32 flags; u32 *data; s32 count; u16 wait; u16 val; s32 last; s32 idx; } Seq800B;
+typedef struct RunBuf {
+    u32 flags;
+    u32 *data;
+    s32 size;
+    u16 count;
+    u16 value;
+    s32 pos;
+    s32 total;
+} RunBuf;
+typedef struct Vec2S {
+    s16 x;
+    s16 y;
+} Vec2S;
+typedef struct TexTest {
+    s32 state;
+    u32 flags;
+    u16 no;
+    s16 idx;
+    s16 pal;
+    s16 lod;
+    s16 timer;
+    s16 msg;
+    u8 pad14[4];
+    Vec2S pos;
+    Vec2S uv;
+    Vec2S size;
+    Vec2S ofs;
+    f32 rot;
+} TexTest;
+
 void vecZero(f32 *v);
 void vec4Zero(f32 *v);
 void vec4SetUnitX(f32 *v);
@@ -30,6 +66,8 @@ void fn_800B1104(void);
 void gobjAnimAll(u8 *p);
 void jobjCountReset(void);
 s32 jobjCountGet(s32 arg0);
+void *jobjFindNth(Node800B *arg0, u32 arg1, s32 arg2);
+void jobjCountTree(N12B8 *arg0, s32 arg1);
 s32 gobjFreeList(u8 arg0);
 s32 gobjFreeByClass(s32 arg0);
 void strcatFlagNames(s32 arg0, s32 *arg1, u32 arg2);
@@ -54,10 +92,18 @@ s32 fadeFlagsTest(u16 arg0);
 u8 fadeGetDone(void);
 u16 fadeGetHold(void);
 void fadeRun(void);
+s32 fadeTask(LblObjB *obj, u32 arg1);
 void testCamSetTarget(void *arg0, void *arg1);
 void testCamControl(s32 arg0, s32 arg1);
+s32 testTxgTask(TexTest *obj, u32 arg1);
+void keyRecClear(BufState *s);
+void keyRecAlloc(BufState *s, s32 size, u32 flags, s32 alloc);
 void keyRecFlagsAnd(s32 *arg0, s32 arg1);
+s32 keyRecWrite(RunBuf *buf, u16 val);
+s32 keyRecFinish(BufState *s);
 s32 keyRecGetPercent(void *arg0, s32 arg1);
+u32 keyRecRead(Seq800B *s);
+u32 inputMapMirror(BufState *s, char *arg1, s32 arg2);
 void testCamGXProc(char *arg0);
 void testLightGXProc(char *arg0, u32 arg1);
 void objListClear(void);

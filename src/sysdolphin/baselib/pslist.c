@@ -101,23 +101,16 @@ void **psAllocParticle(void **arg0, s32 arg1) {
     return n;
 }
 
-typedef struct HSD_Particle {
-    struct HSD_Particle *next;
-    u32 kind;
-    u8 pad8[0x15];
-    u8 linkNo;
-} HSD_Particle;
-typedef struct SortNode { struct SortNode *next; u32 flags; } SortNode;
 typedef struct SortBucket { SortNode *head; SortNode **tail; } SortBucket;
 typedef struct SortLists {
     s32 dirty[16];
     SortNode *tail[16];
     SortNode *head[16];
 } SortLists;
-void psRemoveParticle(HSD_Particle *pp, HSD_Particle *parent) {
+void psRemoveParticle(HSD_ParticlePslist *pp, HSD_ParticlePslist *parent) {
     psListChanged[pp->linkNo] = 1;
     if (parent == NULL) {
-        if ((HSD_Particle *)psParticleLists[pp->linkNo] != pp) {
+        if ((HSD_ParticlePslist *)psParticleLists[pp->linkNo] != pp) {
             __assert("pslist.c", 0x8A, "activeParticle[pp->linkNo] == pp");
         }
         psParticleLists[pp->linkNo] = (s32)pp->next;

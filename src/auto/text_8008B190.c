@@ -18,6 +18,7 @@
 #include "auto/text_80006680.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "string.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 extern char lbl_801885FC[];
 extern char lbl_8018863C[];
 extern f32 lbl_80200DB0;
@@ -74,26 +75,18 @@ extern u8 padStates[];
 extern f32 lbl_80200DF4;
 extern f32 lbl_80200E50;
 extern f32 lbl_80200E54;
-void primAddSprite(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
 #define PV_80091CEC(x, y, z, r, g, b, a) \
     GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; \
     GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
-extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern f32 lbl_80200E48;
 extern f32 lbl_80200E4C;
 extern f32 lbl_80200DE0;
 extern f32 lbl_80200E38;
 extern f32 lbl_80200E3C;
 extern f32 lbl_80200E40;
-extern int heapAlloc();
-void heapFree();
-int heapAlloc();
-extern void heapFree(void *, s32);
-void HSD_CObjGetViewportf(s32, void *);
-void HSD_CObjGetScissor(s32, void *);
 
 static inline void vecScale_8008C154(f32 *v, f32 s) {
     v[0] *= s;
@@ -285,17 +278,15 @@ void fn_8008B5EC(void) {
 }
 
 void versusTestCamCreate(void) {
-    void GObj_SetupGXLinkMax(void *, void *, s32);
-    void *heapAlloc(void *, s32);
     u8 *n = (u8 *) GObj_Create(0, 0, 0x80);
     s32 o = versusTestCamLoad();
     f32 *p;
     gobjSetObj(n, gobjKindCObj, o);
-    GObj_SetupGXLinkMax(n, camGXProc, 0xA);
+    GObj_SetupGXLinkMax((N8016 *) n, (s32) camGXProc, 0xA);
     *(s32 *)(n + 0x24) = 0x40100001;
     *(s32 *)(n + 0x20) = 0;
     HSD_GObj_SetupProc(n, versusTestCamUpdate, 0);
-    p = heapAlloc(mainHeap, 0x2C);
+    p = (f32 *) heapAlloc((Blk **) mainHeap, 0x2C);
     memset(p, 0, 0x2C);
     HSD_CObjGetInterest((void *) o, (s32) (p + 5));
     HSD_CObjGetEyePosition((void *) o, (s32) (p + 2));
@@ -315,8 +306,8 @@ s32 versusTestCamLoad(void) {
     o = (s32) HSD_CObjAlloc();
     HSD_CObjSetFlags((void *) o, 0);
     HSD_CObjSetProjectionType((void *) o, 1);
-    HSD_CObjGetViewportf(o, sp14);
-    HSD_CObjGetScissor(o, sp24);
+    HSD_CObjGetViewportf((void *) o, (Q4_80144F78 *) sp14);
+    HSD_CObjGetScissor((void *) o, (Q2_80144F40 *) sp24);
     HSD_CObjSetViewportfx4((void *) o, 0.0f, 640.0f, 0.0f, 480.0f);
     HSD_CObjSetScissorx4((void *) o, 0, 0x280, 0, 0x1E0);
     p = v;
@@ -529,20 +520,18 @@ void versusTestCamApply(s32 o, f32 *p) {
 void *versusTestCamFree(void) {
     extern void **gobjPLinkHeads;
     while (*gobjPLinkHeads != 0) {
-        HSD_GObjFree();
+        HSD_GObjFree(*gobjPLinkHeads);
     }
     return *gobjPLinkHeads;
 }
 
 void versusTestCamFreeData(s32 arg0) {
-    void heapFree(void *, s32);
-    heapFree(mainHeap, arg0);
+    heapFree((Blk **) mainHeap, (Blk *) arg0);
 }
 
 void versusTestGridCreate(void) {
-    void GObj_SetupGXLink(s32, void *, s32, s32);
     s32 temp = GObj_Create(0xA000, 0x28, 0x80);
-    GObj_SetupGXLink(temp, versusTestGridDraw, 0x1E, 0x80);
+    GObj_SetupGXLink((N164 *) temp, (s32) versusTestGridDraw, 0x1E, 0x80);
     HSD_GObj_SetupProc((void *) temp, fn_8008C3C8, 0);
 }
 
@@ -590,7 +579,7 @@ void versusTestGridDraw(void) {
 void *versusTestGridFree(void) {
     extern struct { u8 pad[0xA0]; void *unkA0; } *gobjPLinkHeads;
     while (gobjPLinkHeads->unkA0 != 0) {
-        HSD_GObjFree();
+        HSD_GObjFree(gobjPLinkHeads->unkA0);
     }
     return gobjPLinkHeads->unkA0;
 }
@@ -981,7 +970,6 @@ void versusTestDrawChrMirror(s32 arg0) {
 }
 
 void versusTestDrawName(s32 arg0) {
-    extern void primAddSprite(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
     f32 b[2];
     f32 a[3];
     if (arg0 != 0) {
@@ -1001,7 +989,6 @@ void versusTestDrawName(s32 arg0) {
 }
 
 void versusTestDrawNameMirror(s32 arg0) {
-    extern void primAddSprite(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
     f32 b[2];
     f32 a[3];
     if (arg0 != 0) {
@@ -1021,7 +1008,6 @@ void versusTestDrawNameMirror(s32 arg0) {
 }
 
 void versusTestDrawPlate(s32 arg0) {
-    extern void primAddSprite(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
     f32 b[2];
     f32 a[3];
     if (arg0 != 0) {
@@ -1041,7 +1027,6 @@ void versusTestDrawPlate(s32 arg0) {
 }
 
 void versusTestDrawPlateMirror(s32 arg0) {
-    extern void primAddSprite(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
     f32 b[2];
     f32 a[3];
     if (arg0 != 0) {

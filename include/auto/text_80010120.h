@@ -3,6 +3,12 @@
 
 #include "common.h"
 
+typedef struct EVt { u8 pad[0x40]; void *make_mtx; } EVt;
+typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
+typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; u8 padB0[4]; } ESlot;
+typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *jobj; s32 count; ESlot *slots; } EOwner;
+struct EOwner;
+
 void modelListInit(void);
 s32 modelGetCount(void);
 u32 modelGetNth(s32 arg0);
@@ -15,6 +21,9 @@ s32 modelAddChildren(); /* no parameter list: callers pass different arguments *
 s32 *modelGetChild(s32 *arg0, s32 arg1);
 void jointMakeMtx(void *a0, void *a1, void *a2);
 void modelInitJoints(void *a0, s32 unused);
+void modelHookJoints(EOwner *p, s32 mode);
+void modelUpdate(EOwner *p);
+void modelUpdateAll(EOwner *p);
 void modelUpdateRootMtx(void *a0, s32 arg1);
 void modelSetAngle(char *o, int angle);
 void modelRotate(char *o, int angle);

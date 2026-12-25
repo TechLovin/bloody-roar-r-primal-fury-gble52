@@ -26,7 +26,6 @@ extern s32 jobjFindDepth;
 extern u8 saveData[];
 extern void *jobjFindNthResult;
 
-typedef struct N12B8 { u8 pad0[4]; struct N12B8 *next; struct N12B8 *f8; u8 padC[4]; struct N12B8 *child; } N12B8;
 
 static inline f32 absBits(f32 x) {
     *(u32 *)&x &= 0x7FFFFFFF;
@@ -41,28 +40,10 @@ static inline f32 fabs_bits(f32 v) {
     return v;
 }
 
-typedef struct BufState { u32 flags; u32 *data; s32 count; u16 hi; u16 lo; s32 pos; s32 rem; } BufState;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-typedef struct LblEnt { f32 v0, v1, v2, v3; } LblEnt;
 typedef struct LblObj { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8 layer; s16 delay; u16 hold; LblEnt e[4]; } LblObj;
-typedef struct LblObjB { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8 layer; u16 delay; u16 hold; LblEnt e[4]; } LblObjB;
-typedef struct Node800B { u8 pad0[8]; struct Node800B *next; u8 padC[4]; struct Node800B *child; } Node800B;
-typedef struct Seq800B { u32 flags; u32 *data; s32 count; u16 wait; u16 val; s32 last; s32 idx; } Seq800B;
-typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 extern u32 padAll[];
-extern int heapAlloc();
-int heapAlloc();
 extern u8 padStates[];
-void fightCamPan(s32 arg0, f32 farg0, f32 farg1);
-typedef struct RunBuf {
-    u32 flags;
-    u32 *data;
-    s32 size;
-    u16 count;
-    u16 value;
-    s32 pos;
-    s32 total;
-} RunBuf;
 void vecZero(f32 *v) {
     v[0] = v[1] = v[2] = 0.0f;
 }
@@ -498,11 +479,11 @@ s32 gobjFreeList(u8 arg0) {
 }
 
 s32 gobjFreeByClass(s32 arg0) {
-    extern void HSD_GObjFree();
     extern s32 gobjFind(s32);
     s32 n = 0;
-    while (gobjFind(arg0) != 0) {
-        HSD_GObjFree();
+    s32 gobj;
+    while ((gobj = gobjFind(arg0)) != 0) {
+        HSD_GObjFree(gobj);
         n++;
     }
     return n;
@@ -914,28 +895,8 @@ void testCamControl(s32 arg0, s32 arg1) {
 #undef B
 }
 
-typedef struct Vec2S {
-    s16 x;
-    s16 y;
-} Vec2S;
 
 /* Texture viewer (debug menu) */
-typedef struct TexTest {
-    s32 state;
-    u32 flags;
-    u16 no;
-    s16 idx;
-    s16 pal;
-    s16 lod;
-    s16 timer;
-    s16 msg;
-    u8 pad14[4];
-    Vec2S pos;
-    Vec2S uv;
-    Vec2S size;
-    Vec2S ofs;
-    f32 rot;
-} TexTest;
 
 typedef struct TexInfo {
     u32 unk0;
@@ -1319,6 +1280,7 @@ void keyRecClear(BufState *s) {
 }
 
 void keyRecAlloc(BufState *s, s32 size, u32 flags, s32 alloc) {
+    extern int heapAlloc(); /* used differently here than in its header */
     if (alloc != 0) {
         s->data = (u32 *)heapAlloc(mainHeap, size + 4);
         s->count = size / 4;

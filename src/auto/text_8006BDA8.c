@@ -34,7 +34,6 @@ typedef struct B65 { u8 pad0[0x28]; O65 *a28[23]; u8 pad84[8]; O65 *a8C[18]; O65
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 
-typedef struct SelB { u32 pad0; u32 f4; u32 pad8[2]; s32 f10; s32 f14; s32 f18; u8 pad1c[0x40]; u32 f5C; } SelB;
 typedef struct SelA {
     u8 pad0[0x38]; SelB *f38; SelB *f3C; u8 pad40[4]; SelB *f44; SelB *f48; SelB *f4C;
     u8 pad50[0xD8]; s32 f128; s32 f12C; u32 f130; s32 f134; s32 f138; s32 f13C; s32 f140; s32 f144;
@@ -44,32 +43,9 @@ typedef struct SelA {
 
 #define RT ((s32 *)menuWork)
 
-typedef struct S69984Ent { u8 pad0[8]; u32 flags; u8 pad1[0x18]; s32 unk24; u8 pad2[0x30]; s32 unk58; u8 pad3[0x10]; s32 unk6C; } S69984Ent;
-typedef struct S69984Obj { S69984Ent *a[2][13]; S69984Ent *b[14]; S69984Ent *c[14]; } S69984Obj;
 
 #define S69984_SETUP(e) do { (e)->unk58 = ((e)->unk6C * 4 + 0x1e0) << 16; (e)->unk24 = 20; (e)->flags |= 0x2000000; } while (0)
 
-typedef struct Item60 {
-    char pad0[4];
-    u32 f4;
-    u32 f8;
-    char pad0C[0x24 - 0xC];
-    s32 f24;
-    char pad28[0x4C - 0x28];
-    s32 f4C;
-    s32 f50;
-    s32 f54;
-    s32 f58;
-    s32 f5C;
-    char pad60[4];
-    s32 f64;
-    char pad68[4];
-    s32 f6C;
-    char pad70[0xDC - 0x70];
-    s32 fDC;
-    char padE0[4];
-    s32 fE4;
-} Item60;
 typedef struct Menu69DF4 {
     char pad0[0x28];
     Item60 *items[23];
@@ -134,20 +110,8 @@ extern GSt gameWork;
 typedef struct PadInput { u8 pad0[0x20]; u32 f20; u32 f24; u32 f28; u8 pad2C[0xC]; s32 f38; u8 pad3C[4]; } PadInput;
 #define PLAYER_INPUT ((PadInput *)padStates)
 /* two-player menu: same object as SelMenuB, one item list and cursor per player */
-typedef struct SelMenu2P {
-    SelB *items[2][13];
-    u8 pad68[0xF8 - 0x68];
-    Item60 *cursor[2];
-    s32 f100; s32 f104; u32 flags; s32 page;
-    s32 sel[2];
-    u8 pad118[8];
-    s32 wait[2];
-    u8 pad128[8];
-    s32 lock[2];
-} SelMenu2P;
 typedef struct F68E90Pair { u32 a, b; } F68E90Pair;
 extern F68E90Pair lbl_80200B5C;
-s32 padConfigHide();
 extern u8 lbl_80181170[];
 extern u32 padAll[];
 extern u8 lbl_8018508C[];

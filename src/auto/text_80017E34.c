@@ -41,18 +41,6 @@ typedef struct ColObj {
     u8 pad3C[4];
 } ColObj;
 typedef struct ColList { u8 pad0[0x34]; s32 count; u8 pad38[4]; ColObj *objs; } ColList;
-typedef struct RelocEntry {
-    u32 count;
-    u32 type;
-    u8 pad_08[0xC];
-    u16 extra;
-    u16 flags;
-    u32 data[1];
-} RelocEntry;
-typedef struct RelocTable {
-    u32 count;
-    RelocEntry *entries[1];
-} RelocTable;
 typedef struct V3 { f32 x, y, z; } V3;
 extern void colProjectPointSide();
 s32 colTestSet(void *list_, s32 arg1, s32 *a2) {

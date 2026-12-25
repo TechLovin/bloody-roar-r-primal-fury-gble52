@@ -5,24 +5,6 @@
 #include "sysdolphin/baselib/fobj.h"
 #include "sysdolphin/baselib/objalloc.h"
 #include "sysdolphin/baselib/spline.h"
-typedef struct Node145A40 {
-    struct Node145A40 *next;
-    s32 ad;
-    s32 ad_head;
-    u8 pad[4];
-    u8 flags;
-    u8 op;
-    u8 op_intrp;
-    u8 pad2[3];
-    s16 nb_pack;
-    s16 startframe;
-    s16 fterm;
-    f32 time;
-    f32 p0;
-    f32 p1;
-    f32 d0;
-    f32 d1;
-} Node145A40;
 typedef struct {
     u8 pad0[0x10];
     u8 flags;
@@ -37,15 +19,6 @@ typedef struct {
     f32 d;
     f32 e;
 } Fn145DDC;
-void HSD_AObjRemove(void *);
-typedef struct Obj8013F8EC {
-    char pad[0x14];
-    void *unk14;
-    void *unk18;
-} Obj8013F8EC;
-void HSD_AObjRemove(void *);
-void HSD_AObjRemove(void *);
-void HSD_AObjRemove();
 typedef struct N8014683C {
     s32 unk0;
     struct N8014683C *next;
@@ -56,42 +29,12 @@ typedef struct M8014683C {
     struct M8014683C *next;
     s32 unk4;
 } M8014683C;
-void HSD_AObjRemove(Obj8013F8EC *arg0);
 void *HSD_FObjGetAllocData(void) {
     return fobjAllocData;
 }
 void HSD_FObjInitAllocData(void) {
     HSD_ObjAllocInit(fobjAllocData, 0x30, 4);
 }
-typedef struct HSD_FObj {
-    struct HSD_FObj *next;
-    u8 *ad;
-    u8 *ad_head;
-    u32 length;
-    u8 flags;
-    u8 op;
-    u8 op_intrp;
-    u8 obj_type;
-    u8 frac_value;
-    u8 frac_slope;
-    u16 nb_pack;
-    s16 startframe;
-    u16 fterm;
-    f32 time;
-    f32 p0;
-    f32 p1;
-    f32 d0;
-    f32 d1;
-} HSD_FObj;
-typedef struct HSD_FObjDesc {
-    struct HSD_FObjDesc *next;
-    u32 length;
-    f32 startframe;
-    u8 obj_type;
-    u8 frac_value;
-    u8 frac_slope;
-    u8 *ad;
-} HSD_FObjDesc;
 void HSD_FObjFree(HSD_FObj *fobj);
 void HSD_FObjRemove(HSD_FObj *fobj) {
     if (fobj != NULL) {

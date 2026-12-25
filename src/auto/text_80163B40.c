@@ -38,8 +38,6 @@ static inline void DrawGlyphLine163(u8 a, u8 b, u8 *col, f32 px, f32 py) {
     GXColor4u8_163(col[0], col[1], col[2], col[3]);
 }
 
-typedef struct { u8 r, g, b, a; } Col801643D8;
-typedef struct { f32 t; u8 c[4]; } Key801643D8;
 void DrawRectangle(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
     f32 x2, y2;
     u8 r0, r4, r5, r6;

@@ -12,6 +12,7 @@
 #include "sysdolphin/baselib/util.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
+#include "game/ochi_put.h"
 extern char lbl_801A6D68[];
 extern char lbl_801FF258;
 extern char robjAllocData[];
@@ -56,11 +57,7 @@ static inline int Node154_isType2(Node154 *n) {
 typedef void (*Cb801551AC)(s32, s32, void *);
 typedef struct V154BD4 { f32 x, y, z; } V154BD4;
 typedef struct O154BD4 { char pad[0x50]; f32 x; char pad2[0xC]; f32 y; char pad3[0xC]; f32 z; V154BD4 *p; } O154BD4;
-typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; u32 padC; struct N14C1B8 *child; u32 flags; } N14C1B8;
 typedef struct N7BC { struct N7BC *next; u32 flags; N14C1B8 *obj; } N7BC;
-typedef struct V80149F90 { f32 x, y, z; } V80149F90;
-typedef struct B80149F90 { u8 pad0[0x14]; u32 flags; u8 pad18[0x2C]; u8 m44[0x30]; V80149F90 *m74; } B80149F90;
-typedef struct O80149F90 { u8 pad0[0xC]; B80149F90 *parent; u8 pad10[4]; u32 flags; u8 pad18[4]; u8 m1C[0x10]; V80149F90 m2C; u8 m38[0xC]; u8 m44[0x30]; V80149F90 *m74; u8 pad78[4]; struct { u8 pad[0x18]; B80149F90 *f18; } *m7C; } O80149F90;
 
 static inline int n7bcIsType(N7BC *n) {
     if ((n->flags & 0x70000000) == 0x10000000) {
@@ -101,15 +98,6 @@ static inline u32 n7bcId(N7BC *n) {
 }
 
 typedef struct N801553 { struct N801553 *next; u32 flags; void *u; } N801553;
-typedef struct N801546C0 {
-    struct N801546C0 *next;
-    int flags;
-    void *u;
-    void *unkC;
-    int unk10;
-    int unk14;
-    void *aobj;
-} N801546C0;
 
 static inline f32 sqrt_154(f32 d) {
     volatile f32 y;
@@ -144,19 +132,7 @@ typedef struct E155 { int a; unsigned id; } E155;
 typedef struct S552 { struct S552 *next; u32 flags; R155 *res; O155 *c; } S552;
 typedef struct T552 { struct T552 *next; int a; struct { int a; E155 *id; } *res; } T552;
 extern void HSD_RvalueResolveRefsAll(O155 *o, E155 *e);
-void HSD_AObjRemove(void *);
-typedef struct Obj8013F8EC {
-    char pad[0x14];
-    void *unk14;
-    void *unk18;
-} Obj8013F8EC;
-void HSD_AObjRemove(void *);
-void HSD_AObjRemove(void *);
-void HSD_AObjRemove();
-void HSD_AObjRemove(Obj8013F8EC *arg0);
 
-void HSD_JObjMakeMatrix(O80149F90 *self);
-void HSD_JObjMakeMatrix(O80149F90 *);
 void HSD_RObjInitAllocData(void) {
     HSD_ObjAllocInit(robjAllocData, 0x1C, 4);
     HSD_ObjAllocInit(rvalueAllocData, 0xC, 4);
@@ -256,7 +232,6 @@ void HSD_RObjReqAnimAll(void *arg0, f32 farg0) {
 }
 
 void HSD_RObjAddAnimAll(N801546C0 *a, N801546C0 *b) {
-    extern void HSD_AObjRemove(void *);
     N801546C0 *p;
     N801546C0 *q;
     if (a == NULL || b == NULL) {
@@ -361,14 +336,13 @@ void resolveCnsDirUp(void *arg0, s32 arg1, Cb801551AC arg2) {
 }
 
 typedef struct RObjJObj { u8 pad0[0x44]; f32 mtx[3][4]; } RObjJObj;
-extern void jobjSetupDirtyMtx(u8 *);
 
 /* jobj.h inline: world matrix of a joint, brought up to date first */
 static inline f32 (*robj_getJObjMtx(RObjJObj *jobj))[4] {
     if (jobj == NULL) {
         __assert(&lbl_801FF260, 0x476, &lbl_801FF268);
     }
-    jobjSetupDirtyMtx((u8 *)jobj);
+    jobjSetupDirtyMtx((EObjOchiPut *) jobj);
     return jobj->mtx;
 }
 
@@ -434,7 +408,6 @@ void robjUpdateRot(void *robj, s32 obj, Cb801551AC cb) {
 }
 
 void resolveLimits(void *arg0, s32 arg1, Cb801551AC arg2) {
-    extern void HSD_JObjMakeMatrix(void *);
     u8 *dst = (u8 *)arg1;
     int changed = 0;
     Node154 *list = (Node154 *)arg0;
@@ -498,7 +471,7 @@ void resolveLimits(void *arg0, s32 arg1, Cb801551AC arg2) {
         }
     }
     if (changed) {
-        HSD_JObjMakeMatrix(dst);
+        HSD_JObjMakeMatrix((O80149F90 *) dst);
     }
 }
 
@@ -636,7 +609,6 @@ u32 HSD_RObjLoadDesc(s32 a0) {
 }
 
 void HSD_RObjRemoveAll(u32 arg0) {
-    extern void HSD_AObjRemove(void *);
     N801546C0 *next;
     N801546C0 *p;
     for (p = (N801546C0 *)arg0; p != NULL; p = next) {

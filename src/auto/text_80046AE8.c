@@ -14,35 +14,21 @@
 #include "dolphin/mtx.h"
 #include "math.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_80016DE4.h"
 extern char btlHitWork[];
 extern f32 stageFighterDepth;
 extern s32 stageCamAngle;
 
-typedef struct ArE { u32 flags; s16 group; s16 pad6; s16 maxDamage; s16 damage; u8 padC[0xA]; s16 f16; s16 f18; u8 pad1A[6]; s16 breakTime; u8 pad22[2]; f32 shakeX, shakeY, shakeZ; u32 pad30; } ArE;
-typedef struct ArT { u8 pad[0x3C]; f32 *shapes; } ArT;
-typedef struct ArO { u32 flags; u8 pad4[0x3C]; s32 count; ArE *ents; u8 pad48[4]; ArT *hitSetB; } ArO;
-extern s32 shardCreate(void *, void *, s32);
 /* debug report, compiled out: the arguments are still evaluated */
 #define STAGE_REPORT (void)
-typedef struct Ent48BA8 { u32 flags; s32 unk4; s32 unk8; s32 unkC; } Ent48BA8;
-typedef struct Obj48BA8 { u8 pad[0x38]; s32 count38; Ent48BA8 *ents3C; s32 count40; ArE *ents44; } Obj48BA8;
-typedef struct Sub17 { u32 flags; u8 pad[0x18]; f32 depth; u8 pad2[0x20]; } Sub17;
-typedef struct Node17 { u8 pad[0xC]; struct Node17 *next; u8 pad2[0x24]; s32 count; u8 pad3[4]; Sub17 *items; } Node17;
-typedef struct { u32 flags; char pad4[0xA4]; char *obj; char padAC[8]; } Fn48764Ent;
-typedef struct { char pad[0x38]; Fn48764Ent *ents; } Fn48764Ctx;
 typedef struct EntA { u32 flags; f32 pos[3]; u8 pad2[0x98]; void *obj; u8 pad3[8]; } EntA;
 typedef struct MgrA { u8 pad[0x38]; EntA *ents; } MgrA;
 typedef struct OwnA { u32 flags; u8 pad[0x14]; MgrA *m18; u8 pad2[4]; MgrA *m20; } OwnA;
 typedef struct InA { u32 flags; u8 pad[4]; s16 maxDamage; s16 damage; s16 jointWhole; s16 jointCracked; s16 jointBroken; u8 pad2[0xa]; s16 jointIntact; s16 jointRubble; u8 pad3[0xc]; f32 shakeZ; } InA;
 typedef struct OutA { s32 pad; void *mtx; } OutA;
-typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
-typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
-typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u8 sysWork[];
-typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
-typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
 extern char lbl_801FE128;
 extern char lbl_801FE130;
 
@@ -72,10 +58,6 @@ static inline void *cam_pos_slot(u8 **pp) {
     return p + 0x7C;
 }
 
-void colSetFree(u8 *arg0, u8 *arg1);
-void colSetEnable(s32 a0, s32 arg1);
-f32 colFindGround(char *arg0, Node17 *arg1, f32 lim);
-void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
 void stageInit(s32 *p, s32 unused1) {
     s32 pad[4];
     p[0] = 0;
@@ -112,7 +94,6 @@ void stageInit(s32 *p, s32 unused1) {
 }
 
 void stageFree(u32 *p) {
-    extern void colSetFree(u8 *, u8 *);
     int i;
     if (p[4] != 0) { modelFreeTree(p[4]); }
     p[4] = 0;
@@ -130,11 +111,11 @@ void stageFree(u32 *p) {
         modelFreeTree(p[10 + i]);
         p[10 + i] = 0;
     }
-    if (p[18] != 0) { colSetFree((u8 *)p[18], (u8 *)btlHitWork + 0x18); }
+    if (p[18] != 0) { colSetFree((G16 *) p[18], (O16 *) ((u8 *)btlHitWork + 0x18)); }
     p[18] = 0;
-    if (p[19] != 0) { colSetFree((u8 *)p[19], (u8 *)btlHitWork + 0x18); }
+    if (p[19] != 0) { colSetFree((G16 *) p[19], (O16 *) ((u8 *)btlHitWork + 0x18)); }
     p[19] = 0;
-    if (p[20] != 0) { colSetFree((u8 *)p[20], (u8 *)btlHitWork + 0x18); }
+    if (p[20] != 0) { colSetFree((G16 *) p[20], (O16 *) ((u8 *)btlHitWork + 0x18)); }
     p[20] = 0;
 }
 
@@ -198,7 +179,7 @@ void stageSetWalls(u8 *obj, s32 mode) {
             *(u32 *)obj |= 0x83;
             break;
         case 6:
-            colSetEnable(*(s32 *)(obj + 0x48), 0);
+            colSetEnable((F7Set *) (*(s32 *)(obj + 0x48)), 0);
             for (i = 0; i < *(s32 *)(*(u8 **)(obj + 0x48) + 0x34); i++) {
                 *(u32 *)(*(u8 **)(*(u8 **)(obj + 0x48) + 0x3C) + i * 0x40) |= 3;
             }
@@ -575,7 +556,7 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
                         e->shakeY = 0.0f;
                         e->shakeZ = 0.0f;
                         if (e->f16 >= 0) {
-                            shardCreate(o, e, mode);
+                            shardCreate((ShardOwner *) o, (ShardParam *) e, mode);
                         }
                         if (e->flags & 0x200) {
                             for (j = 0; j < o->count; j++) {
@@ -594,7 +575,7 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
                     e->shakeY = 0.0f;
                     e->shakeZ = 0.0f;
                     if (e->f16 >= 0) {
-                        shardCreate(o, e, mode);
+                        shardCreate((ShardOwner *) o, (ShardParam *) e, mode);
                     }
                 }
             }
@@ -770,8 +751,6 @@ s32 stageCheckBehindFlag(Fn48764Ctx *arg0, s32 arg1) {
 
 s32 stageCheckBehind(Fn48764Ctx *arg0, s32 arg1) {
     extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    extern void HSD_JObjSetFlagsAll(void *, s32);
-    extern void HSD_JObjClearFlagsAll(void *, s32);
     extern char *stageCamCObj;
     f32 buf[16];
     s32 var_r30;
@@ -793,9 +772,9 @@ s32 stageCheckBehind(Fn48764Ctx *arg0, s32 arg1) {
         var_r30 = 1;
     }
     if (var_r30 != 0) {
-        HSD_JObjSetFlagsAll(arg0->ents[arg1].obj, 0x10);
+        HSD_JObjSetFlagsAll((N14C1B8 *) arg0->ents[arg1].obj, 0x10);
     } else {
-        HSD_JObjClearFlagsAll(arg0->ents[arg1].obj, 0x10);
+        HSD_JObjClearFlagsAll((N14C1B8 *) arg0->ents[arg1].obj, 0x10);
     }
     return var_r30;
 }
@@ -887,8 +866,6 @@ s32 stageCheckAngleFlag(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
 
 s32 stageCheckAngle(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    extern void HSD_JObjSetFlagsAll(void *, s32);
-    extern void HSD_JObjClearFlagsAll(void *, s32);
     extern char *stageCamCObj;
     f32 m[3][4];
     f32 pos[3];
@@ -921,16 +898,14 @@ s32 stageCheckAngle(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
         }
     }
     if (var_r30 != 0) {
-        HSD_JObjSetFlagsAll(arg0->ents[arg1].obj, 0x10);
+        HSD_JObjSetFlagsAll((N14C1B8 *) arg0->ents[arg1].obj, 0x10);
     } else {
-        HSD_JObjClearFlagsAll(arg0->ents[arg1].obj, 0x10);
+        HSD_JObjClearFlagsAll((N14C1B8 *) arg0->ents[arg1].obj, 0x10);
     }
     return var_r30;
 }
 
 s32 stageCheckDir(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern void HSD_JObjSetFlagsAll(void *, s32);
-    extern void HSD_JObjClearFlagsAll(void *, s32);
     s32 var_r30 = 0;
     EObj *o;
 
@@ -946,17 +921,15 @@ s32 stageCheckDir(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
         var_r30 = 1;
     }
     if (var_r30 != 0) {
-        HSD_JObjSetFlagsAll(arg0->ents[arg1].obj, 0x10);
+        HSD_JObjSetFlagsAll((N14C1B8 *) arg0->ents[arg1].obj, 0x10);
     } else {
-        HSD_JObjClearFlagsAll(arg0->ents[arg1].obj, 0x10);
+        HSD_JObjClearFlagsAll((N14C1B8 *) arg0->ents[arg1].obj, 0x10);
     }
     return var_r30;
 }
 
 s32 stageCheckWall(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    extern void HSD_JObjSetFlagsAll(void *, s32);
-    extern void HSD_JObjClearFlagsAll(void *, s32);
     extern char *stageCamCObj;
     f32 m[3][4];
     f32 limit;
@@ -1007,12 +980,12 @@ s32 stageCheckWall(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
     }
     if (var_r30 != 0 || var_r29 != 0) {
-        HSD_JObjSetFlagsAll(arg0->ents[arg1].obj, 0x10);
+        HSD_JObjSetFlagsAll((N14C1B8 *) arg0->ents[arg1].obj, 0x10);
         if (!(arg3 & 1)) {
             arg0->ents[arg1].flags |= 0x10000;
         }
     } else {
-        HSD_JObjClearFlagsAll(arg0->ents[arg1].obj, 0x10);
+        HSD_JObjClearFlagsAll((N14C1B8 *) arg0->ents[arg1].obj, 0x10);
         if (!(arg3 & 1)) {
             arg0->ents[arg1].flags |= 0x20000;
         }

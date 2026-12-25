@@ -16,6 +16,7 @@
 #include "math.h"
 #include "auto/text_8000984C.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 extern char jumptable_8017F3D0[];
 extern f32 lbl_80200708;
 extern f32 lbl_8020070C;
@@ -30,7 +31,6 @@ extern f64 lbl_80200730;
 
 #define CGI(o) M2C_FIELD(padStates, u32 *, o)
 
-typedef struct { f32 x, y, z; } Vec_E1D48;
 
 static inline void fightCamGetTargetMtx_norm(Vec_E1D48 *v) {
     f32 l = PSVECMag((Vec *) v);
@@ -217,27 +217,6 @@ void fightCamDolly(s32 arg0, f32 farg0, f32 farg1) {
     }
 }
 
-typedef Vec_E1D48 CamVec;
-typedef struct Camera430E8 {
-    u32 flags;
-    u8 pad4[0x2C];
-    f32 unk30;
-    f32 distScale;
-    f32 eyeHeightScale;
-    f32 atHeightScale;
-    s32 roll;
-    s32 unk44;
-    s32 angle;
-    s32 angleSpeed;
-    u8 pad50[0x34];
-    char *target1;
-    char *target2;
-    u8 pad8C[8];
-    s32 fov;
-    CamVec side;
-    CamVec eye;
-    CamVec at;
-} Camera430E8;
 typedef struct CamPad {
     u8 pad0[0xC];
     f32 stickX; f32 stickY;
@@ -496,12 +475,11 @@ void fightCamInterp(f32 *out, f32 *a, f32 *b, s32 t0, s32 t1, s32 mode, s32 t)
 }
 
 void fightCamUpdateScript(char *p, s32 unused1) {
-    extern void fightCamGetTargetMtx(void *, s32, s32, s32, s32);
     extern f32 lbl_80200754;
     if (W43(0x50) & 0x100) {
-        fightCamGetTargetMtx(p + 0x164, W43(0x24), W43(0x1c), W43(0x20), 1);
+        fightCamGetTargetMtx((f32 *) (p + 0x164), (CamTarget *) W43(0x24), W43(0x1c), W43(0x20), 1);
     } else {
-        fightCamGetTargetMtx(p + 0x164, W43(0x24), W43(0x1c), W43(0x20), 0);
+        fightCamGetTargetMtx((f32 *) (p + 0x164), (CamTarget *) W43(0x24), W43(0x1c), W43(0x20), 0);
     }
     if (W43(0x50) & 1) {
         if (W43(0x50) & 0x800) {
@@ -1248,28 +1226,6 @@ void fightCamShake(s32 arg0, s32 arg1) {
     taskSendAll(0x400);
 }
 
-typedef struct CamJObj {
-    u8 pad0[0x44];
-    f32 mtx[12];
-} CamJObj;
-typedef struct CamJoint {
-    u8 pad0[0xA8];
-    CamJObj *jobj;
-    u8 padAC[8];
-} CamJoint;
-typedef struct CamModel {
-    u8 pad0[0x24];
-    s16 *count;
-    u8 pad28[0x10];
-    CamJoint *joints;
-} CamModel;
-typedef struct CamTarget {
-    u8 pad0[0x38];
-    struct CamTarget *other;
-    u8 pad3C[0xCC];
-    CamModel *model;
-    u32 *flags;
-} CamTarget;
 
 /* Joint index, or -1 when the model doesn't have that joint. */
 static inline s32 camCheckJoint(CamModel *model, s32 idx) {
@@ -1422,8 +1378,6 @@ extern f32 lbl_80200848;
 extern f32 lbl_8020084C;
 extern f32 lbl_80200850;
 extern f32 lbl_80200854;
-void HSD_CObjGetViewportf(s32, void *);
-void HSD_CObjGetScissor(s32, void *);
 s32 mirrorCamInit(void) {
     u8 sp24[12];
     u8 sp14[16];
@@ -1434,8 +1388,8 @@ s32 mirrorCamInit(void) {
     o = (s32) HSD_CObjAlloc();
     HSD_CObjSetFlags((void *) o, 0);
     HSD_CObjSetProjectionType((void *) o, 1);
-    HSD_CObjGetViewportf(o, sp14);
-    HSD_CObjGetScissor(o, sp24);
+    HSD_CObjGetViewportf((void *) o, (Q4_80144F78 *) sp14);
+    HSD_CObjGetScissor((void *) o, (Q2_80144F40 *) sp24);
     HSD_CObjSetViewportfx4((void *) o, 0.0f, 640.0f, 0.0f, 480.0f);
     HSD_CObjSetScissorx4((void *) o, 0, 0x280, 0, 0x1E0);
     p = v;
@@ -1456,9 +1410,8 @@ s32 mirrorCamInit(void) {
 }
 
 static inline void camInitGObj(u8 *n, s32 id) {
-    void GObj_SetupGXLinkMax(void *, void *, s32);
     gobjSetObj(n, gobjKindCObj, id);
-    GObj_SetupGXLinkMax(n, camGXProc, 0xA);
+    GObj_SetupGXLinkMax((N8016 *) n, (s32) camGXProc, 0xA);
     *(s32 *)(n + 0x24) = 0x40100401;
     *(s32 *)(n + 0x20) = 0;
 }
@@ -1470,8 +1423,7 @@ static inline u8 *camCreateGObj(s32 a, s32 b, s32 c) {
 }
 
 static inline u8 *camGetGObj(void) {
-    void *gobjFind(s32);
-    u8 *h = gobjFind(0);
+    u8 *h = (u8 *) gobjFind(0);
     if (h == NULL) {
         h = camCreateGObj(0, 0, 0x80);
     }
@@ -1484,9 +1436,8 @@ s32 camGetCObj() {
 }
 
 s32 camGetAngleY(s32 unused) {
-    void *gobjFind(s32);
     f32 pad[8];
-    u8 *h = gobjFind(0);
+    u8 *h = (u8 *) gobjFind(0);
     u8 *t;
     if (h == NULL) {
         h = camCreateGObj(0, 0, 0x80);
@@ -1496,8 +1447,6 @@ s32 camGetAngleY(s32 unused) {
 }
 
 f32 stageGetFighterDepth(void *arg0) {
-    extern void GObj_SetupGXLinkMax(void *, void *, s32);
-    extern void *gobjFind(s32);
     f32 a[3];
     f32 b[3];
     f32 pad[12];
@@ -1508,12 +1457,12 @@ f32 stageGetFighterDepth(void *arg0) {
     int r1, r2;
     s32 id;
 
-    r = gobjFind(0);
+    r = (char *) gobjFind(0);
     if (r == 0) {
         r = (char *) GObj_Create(0, 0, 0x80);
         id = mirrorCamInit();
         gobjSetObj((u8 *) r, gobjKindCObj, id);
-        GObj_SetupGXLinkMax(r, camGXProc, 10);
+        GObj_SetupGXLinkMax((N8016 *) r, (s32) camGXProc, 10);
         *(int *)(r + 0x24) = 0x40100401;
         *(int *)(r + 0x20) = 0;
     }

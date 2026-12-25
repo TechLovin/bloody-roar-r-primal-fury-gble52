@@ -3,6 +3,9 @@
 
 #include "common.h"
 
+typedef struct PlEnt { u32 flags; s16 stage; s16 chr; s16 f8; s16 fA; } PlEnt;
+typedef struct PlSt { u8 pad0[4]; s16 index; u8 pad6[4]; s16 chr; u8 padC[0x10]; u32 chrFlags; u8 pad20[0x8C]; PlEnt ent[16]; s32 f16C; } PlSt;
+
 void rankingInitTable(void *arg0, s32 arg1);
 void rankingInit(s32 arg0);
 s32 rankingFind(); /* no parameter list: callers pass different arguments */
@@ -31,11 +34,13 @@ s32 replayState(); /* no parameter list: callers pass different arguments */
 s32 fn_8003FFA8(s32 arg0);
 void *replayGetWork(void);
 s32 fn_8003FFD4(); /* no parameter list: callers pass different arguments */
+void opponentsForPlayer(PlSt *a, s32 arg1);
 void opponentsInitArcade(void *arg);
 void opponentsInitSurvival(void *arg, s32 unused1);
 void opponentsInitTimeAttack(void *arg);
 void opponentsInitOther(void *arg);
 void randShuffle(); /* no parameter list: callers pass different arguments */
+void opponentsInit(PlSt *arg0, s32 arg1);
 void opponentsSetCurrent(s32 arg0);
 int opponentsNext(s32 arg0);
 void cpuInitLevel(s32 unused0);

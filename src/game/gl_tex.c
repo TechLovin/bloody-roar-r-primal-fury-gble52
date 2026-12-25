@@ -10,21 +10,7 @@
 #include "dolphin/os.h"
 
 
-typedef struct GlTexImage {
-    u32 num;
-    u32 fmt;
-    u32 tlut_fmt;
-    u32 width;
-    u32 height;
-    u16 palnum;
-    u16 palflag;
-    void *data[1];
-} GlTexImage;
 
-typedef struct GlTexTable {
-    u32 num;
-    GlTexImage *image[1];
-} GlTexTable;
 
 typedef struct GlTexColor {
     u8 r, g, b, a;

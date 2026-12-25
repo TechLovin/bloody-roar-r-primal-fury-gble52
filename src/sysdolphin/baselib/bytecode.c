@@ -28,7 +28,6 @@ typedef struct ByteCodeStack {
     ByteCodeValue data;
 } ByteCodeStack;
 
-extern ByteCodeStack *HSD_SListAllocAndPrepend(ByteCodeStack *, s32);
 
 static inline f32 atan2f(f32 y, f32 x) {
     if (x == 0.0f) {
@@ -74,7 +73,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
                 switch (opcode) {
                 case 0x02:
                     HSD_ASSERT(0x119, operand < nb_args);
-                    stack = HSD_SListAllocAndPrepend(stack, ((s32 *)args)[operand]);
+                    stack = (ByteCodeStack *) (HSD_SListAllocAndPrepend((ListNode80164 *) stack, (void *) (((s32 *)args)[operand])));
                     break;
                 case 0x05: {
                     u32 n;
@@ -92,7 +91,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
                         OSReport("specified stack doesn't exist (%d).\n", operand);
                         HSD_Panic("bytecode.c", 0x12B, "");
                     } else {
-                        stack = HSD_SListAllocAndPrepend(stack, list->data.d);
+                        stack = (ByteCodeStack *) HSD_SListAllocAndPrepend((ListNode80164 *) stack, (void *) list->data.d);
                     }
                     break;
                 case 0x03:
@@ -106,7 +105,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
                     bytecode += operand;
                     break;
                 case 0x06:
-                    stack = HSD_SListAllocAndPrepend(stack, operand);
+                    stack = (ByteCodeStack *) HSD_SListAllocAndPrepend((ListNode80164 *) stack, (void *) operand);
                     break;
                 case 0xFF:
                     HSD_Panic("bytecode.c", 0x143, "not yet implemented.\n");

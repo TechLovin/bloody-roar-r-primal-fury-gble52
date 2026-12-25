@@ -19,35 +19,28 @@
 #include "stdio.h"
 #include "auto/text_8000984C.h"
 #include "string.h"
+#include "auto/text_80010120.h"
+#include "auto/text_800415EC.h"
 extern s32 lbl_801FE110;
 
 typedef struct { u8 pad0[0x18]; s32 f18; } T18;
-extern void opponentsInit();
 typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 field18; } Unk8003C55C;
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u8 sysWork[];
-typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
-typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
-typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
-typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
+typedef struct EVt8003B800 { u8 pad[0x40]; void *f40; } EVt8003B800;
+typedef struct EObj8003B800 { EVt8003B800 *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj8003B800;
+typedef struct ESlot8003B800 { u32 flags; u8 pad4[0xA4]; EObj8003B800 *obj; void *link; } ESlot8003B800;
+typedef struct EOwner8003B800 { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot8003B800 *slots; } EOwner8003B800;
 
-struct EOwner;
-void modelUpdate(EOwner *p);
+struct EOwner8003B800;
 typedef struct PadInput8003B800 { u8 pad0[0x28]; u32 pressed; u8 pad2C[0x14]; } PadInput8003B800;
 extern PadInput8003B800 padStates[];
-typedef struct Player8003B800 { u16 flags; s16 f2; s16 index; s16 state; s32 f8; s32 color; s32 f10; s32 playTime; s32 stateTime; u8 pad1C[0x154]; } Player8003B800;
 typedef struct Game8003B800 { s32 flags; u8 pad4[8]; s32 phase; s32 mode; u8 pad14[0x90]; Player8003B800 players[4]; } Game8003B800;
-extern void playerUpdate();
-typedef struct F3A254Sub { char pad[0x2C4]; char *unk2C4; } F3A254Sub;
-typedef struct F3A254Obj {
-    char pad0[0x38]; F3A254Sub *unk38; char pad3C[0x6C]; f32 a8; char padAC[0xC]; f32 b8; char padBC[0xC]; f32 c8;
-} F3A254Obj;
-typedef struct F3A254Peer { char pad[0x108]; F3A254Obj *unk108; } F3A254Peer;
-typedef struct F3A254 {
-    char pad0[0x38]; F3A254Peer *unk38; char pad3C[0xCC]; F3A254Obj *unk108; char pad10C[0x28]; s32 unk134;
-} F3A254;
-void moveSnapToEnemy(F3A254 *arg0);
+typedef struct F3A254Peer8003B800 { char pad[0x108]; F3A254Obj *unk108; } F3A254Peer8003B800;
+typedef struct F3A2548003B800 {
+    char pad0[0x38]; F3A254Peer8003B800 *unk38; char pad3C[0xCC]; F3A254Obj *unk108; char pad10C[0x28]; s32 unk134;
+} F3A2548003B800;
 void playerStartGame(void *arg0, int arg1) {
     char *p = arg0;
     *(s32 *)(p + 0x14) = 0;
@@ -865,7 +858,6 @@ void chrInitRound(u8 *p, s32 arg1) {
     *(u32 *)p |= 4;
 }
 
-extern void spAtkUpdate(void *, int);
 void chrUpdateInput(u8 *arg0) {
     u32 *p;
     int i;
@@ -881,7 +873,7 @@ void chrUpdateInput(u8 *arg0) {
     inputUpdateHistory(arg0, 0);
     chrUpdateInputTimers(arg0, 0);
     cmdUpdate(arg0, 0);
-    spAtkUpdate(arg0, 0);
+    spAtkUpdate((CmdPlayer *) arg0, 0);
     chrCheckGround(arg0, 0);
     *(u32 *)arg0 &= ~0x200;
 }

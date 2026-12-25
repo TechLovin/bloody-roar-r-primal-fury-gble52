@@ -17,6 +17,7 @@
 #include "auto/text_80006680.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/random.h"
+#include "sysdolphin/baselib/class.h"
 
 typedef struct { u8 r, g, b, a; } Col8B380;
 
@@ -115,16 +116,8 @@ typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
 extern E88 *packTable;
 extern E88 *packFound;
-extern int heapAlloc();
 extern u8 sysWork[];
-void heapFree();
-int heapAlloc();
-void *heapAllocEnd(char *heap, s32 size);
-void heapReport(void *arg0);
-s32 heapCountFree(void *arg0);
-s32 heapCountUsed(s32 arg0);
 s32 poolCreate(s32 arg0, s32 arg1);
-extern void hsdDumpClassStat(int, int, int);
 extern char lbl_8017B8B8[];
 extern char lbl_801FD8B8;
 
@@ -163,10 +156,7 @@ s32 fileUpdate(void) {
 
 s32 fileReqTask(u32 *arg0, u32 arg1) {
     s32 discErrorCheck();
-    s32 heapAlloc(void *, u32);
-    s32 heapAllocEnd(void *, u32);
     s32 osHeapAlloc(u32);
-    void heapFree(void *, u32);
     u32 *r31;
     u32 *r4;
     s32 cnt;
@@ -248,10 +238,10 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
                         r31[7] = (r31[23] + 0x1F) & ~0x1F;
                     }
                     if (r31[0] & 0x22) {
-                        r31[4] = heapAlloc(mainHeap, r31[7]);
+                        r31[4] = heapAlloc((Blk **) mainHeap, r31[7]);
                     }
                     if (r31[0] & 4) {
-                        r31[4] = heapAllocEnd(mainHeap, r31[7]);
+                        r31[4] = (u32) heapAllocEnd((Heap *) mainHeap, r31[7]);
                     }
                     if (r31[0] & 8) {
                         r31[4] = osHeapAlloc(r31[7]);
@@ -278,7 +268,7 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
                     aramFileAdd((const char *) &r31[25], (void *) r31[4], r31[7], r31[9]);
                 }
                 if (r31[0] & 0x20) {
-                    heapFree(mainHeap, r31[4]);
+                    heapFree((Blk **) mainHeap, (Blk *) r31[4]);
                     r31[4] = 0;
                 }
                 r31[0] |= 0x100;
