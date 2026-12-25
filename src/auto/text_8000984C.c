@@ -20,15 +20,15 @@ extern u32 padAll[];
 extern char mainHeap[];
 typedef struct ObjA3 {
     u8 pad0[2];
-    u8 f2;
-    u8 f3;
-    u8 f4;
+    u8 state;
+    u8 locked;
+    u8 cursorKind;
     u8 pad5;
-    u8 f6;
-    u8 f7;
-    void (*f8)(void *, s32);
+    u8 itemCount;
+    u8 cursor;
+    void (*drawItem)(void *, s32);
     u8 padC[4];
-    void *f10;
+    void *arg;
 } ObjA3;
 extern s32 dbgPrintf(const char *, ...);
 extern char lbl_801FD888;
@@ -529,13 +529,13 @@ void dbgMenuInit(void *arg0, s32 arg1, s8 arg2) {
 }
 
 void dbgMenuRun(ObjA3 *o) {
-    switch (o->f2) {
+    switch (o->state) {
     case 0:
-        o->f2 = o->f2 + 1;
+        o->state = o->state + 1;
     case 1:
-        if (o->f3 == 0) {
+        if (o->locked == 0) {
             dbgMenuMove(o);
-            o->f8(o->f10, o->f7);
+            o->drawItem(o->arg, o->cursor);
         }
         dbgMenuDraw(o);
         break;
@@ -547,16 +547,16 @@ void dbgMenuRun(ObjA3 *o) {
 
 void dbgMenuDraw(ObjA3 *o) {
     s32 i;
-    o->f8(o->f10, 0x100);
-    for (i = 1; i <= o->f6; i++) {
-        if (i == o->f7) {
+    o->drawItem(o->arg, 0x100);
+    for (i = 1; i <= o->itemCount; i++) {
+        if (i == o->cursor) {
             dbgMenuPrintCursor(o);
         } else {
             dbgMenuPrintBlank(o);
         }
-        o->f8(o->f10, i + 0x100);
+        o->drawItem(o->arg, i + 0x100);
     }
-    o->f8(o->f10, 0x1FF);
+    o->drawItem(o->arg, 0x1FF);
 }
 
 void dbgMenuMove(ObjA3 *arg0) {
@@ -629,7 +629,7 @@ void dbgMenuMove(ObjA3 *arg0) {
 }
 
 void dbgMenuPrintCursor(ObjA3 *o) {
-    switch (o->f4) {
+    switch (o->cursorKind) {
     case 0:
         dbgPrintf(&lbl_801FD888);
         break;
@@ -637,7 +637,7 @@ void dbgMenuPrintCursor(ObjA3 *o) {
 }
 
 void dbgMenuPrintBlank(ObjA3 *o) {
-    switch (o->f4) {
+    switch (o->cursorKind) {
     case 0:
         dbgPrintf(&lbl_801FD88C);
         break;

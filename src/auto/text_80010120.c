@@ -70,7 +70,7 @@ typedef struct { f32 x, y, z; } V3_8001295C;
 typedef struct { f32 x, y, z, w; } V4_8001295C;
 extern f32 *sinTable;
 extern void *assetLoad(s32, s32);
-typedef struct { s16 f0; s32 f4; void *f8; void *fC; } L440;
+typedef struct { s16 count; s32 f4; void *f8; void *fC; } L440;
 extern L440 modelList;
 extern void HSD_JObjWalkTree(void *, void *, int);
 typedef struct Ent12 {
@@ -128,10 +128,10 @@ extern s32 jobjFindIndex, jobjFindWanted, jobjFindDObjIndex, jobjFindDObjWanted;
 extern void *jobjFindResult;
 extern void *jobjFindDObjResult;
 extern void PSMTXCopy(void *, void *);
-typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
-typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
+typedef struct EVt { u8 pad[0x40]; void *make_mtx; } EVt;
+typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; u8 padB0[4]; } ESlot;
-typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
+typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *jobj; s32 count; ESlot *slots; } EOwner;
 typedef struct ENode { struct ENode *prev; struct ENode *next; } ENode;
 
 static inline s32 eobj_check(EObj *o) {
@@ -140,7 +140,7 @@ static inline s32 eobj_check(EObj *o) {
         __assert(&lbl_801FD918, 0x232, &lbl_801FD920);
     }
     r = 0;
-    if (!(o->f14 & 0x800000) && (o->f14 & 0x40)) {
+    if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
         r = 1;
     }
     return r;
@@ -161,14 +161,14 @@ int heapAlloc();
 extern void heapFree(void *, s32);
 void *assetLoad(s32 arg0, s32 flags);
 void modelListInit(void) {
-    modelList.f0 = 0;
+    modelList.count = 0;
     modelList.f4 = 1;
     modelList.f8 = &modelList.f4;
     modelList.fC = &modelList.f4;
 }
 
 s32 modelGetCount(void) {
-    return modelList.f0;
+    return modelList.count;
 }
 
 u32 modelGetNth(s32 arg0) {
@@ -178,7 +178,7 @@ u32 modelGetNth(s32 arg0) {
     if (arg0 < 0) {
         return 0;
     }
-    if (arg0 >= modelList.f0) {
+    if (arg0 >= modelList.count) {
         return 0;
     }
     n = modelList.fC;
@@ -302,7 +302,7 @@ void *modelCreate(void *arg0, s32 arg1, s32 arg2) {
     if (o == NULL) {
         return NULL;
     }
-    g->f0 += 1;
+    g->count += 1;
     append_node((void **)&g->f4, (void **)(o + 1), o);
     init_list((void **)(o + 4));
     o[9] = (s32)a;
@@ -351,7 +351,7 @@ void modelFree(void *arg0) {
     } else {
         HSD_JObjRemoveAll((s32)p[0x30 / 4]);
     }
-    modelList.f0 -= 1;
+    modelList.count -= 1;
     temp_r6 = (void **)p[2];
     temp_r5 = (void **)p[3];
     temp_r6[2] = temp_r5;
@@ -368,7 +368,7 @@ void modelFreeTree(u32 arg0) {
     void **node;
     void **it;
     void **a;
-    s16 *cnt = &modelList.f0;
+    s16 *cnt = &modelList.count;
     if ((a = (void **)arg0) != NULL) {
         if (*(u32 *)a & 0x10000) {
             it = (void **)a[6];
@@ -731,7 +731,7 @@ void jobjFindJoint(EObj *o) {
         jobjFindResult = o;
     }
     jobjFindIndex++;
-    if (o->f14 & 0x4020) {
+    if (o->flags & 0x4020) {
         ok = 0;
     } else {
         ok = 1;
@@ -800,7 +800,7 @@ void modelHookJoints(EOwner *p, s32 mode) {
                 HSD_JObjSetFlags(o, 0x10000 - 0x8000);
                 s->link = o->f84;
                 o->f84 = s;
-                o->vt->f40 = (void *)jobjMakeMtx;
+                o->vt->make_mtx = (void *)jobjMakeMtx;
                 break;
             case 1:
                 HSD_JObjClearFlags(o, 0x10000 - 0x8000);
@@ -838,9 +838,9 @@ void modelAnimate(EOwner *p, s32 arg1) {
         off += 0xB4;
     }
     if (p->flags & 0x40) {
-        HSD_JObjAnimAll(p->f30);
+        HSD_JObjAnimAll(p->jobj);
     } else {
-        jobjCheckDependAll(p->f30);
+        jobjCheckDependAll(p->jobj);
     }
 }
 
@@ -859,7 +859,7 @@ void modelUpdate(EOwner *p) {
     ESlot *s;
     modelAnimate(p, 0);
     if (p->flags & 0x20) {
-        HSD_JObjWalkTree(p->f30, jobjUpdateMtx, 0);
+        HSD_JObjWalkTree(p->jobj, jobjUpdateMtx, 0);
     } else if (p->flags & 0x10) {
         i = 0;
         off = 0;
@@ -885,9 +885,9 @@ void modelUpdate(EOwner *p) {
 
 static inline void eowner_anim(EOwner *p) {
     if (p->flags & 0x40) {
-        HSD_JObjAnimAll(p->f30);
+        HSD_JObjAnimAll(p->jobj);
     } else {
-        jobjCheckDependAll(p->f30);
+        jobjCheckDependAll(p->jobj);
     }
 }
 
@@ -913,7 +913,7 @@ static inline void eowner_copy_mtx(EOwner *p) {
 void modelUpdateAll(EOwner *p) {
     eowner_anim(p);
     eowner_set_mtx_dirty(p);
-    HSD_JObjWalkTree(p->f30, jobjUpdateMtx, 0);
+    HSD_JObjWalkTree(p->jobj, jobjUpdateMtx, 0);
     eowner_copy_mtx(p);
 }
 
@@ -1264,7 +1264,7 @@ void modelShiftJoints(char *arg0) {
 
 typedef struct { u32 flags; u8 pad[0xA4]; void *obj; u8 pad2[8]; } E14Ent;
 typedef struct { u32 flags; u8 pad[0x30]; s32 count; E14Ent *ents; } E14Grp;
-typedef struct { u8 pad[0x28]; u32 f28; } E14Obj;
+typedef struct { u8 pad[0x28]; u32 hsd_obj; } E14Obj;
 
 typedef struct ModelColor {
     u8 r, g, b, a;
@@ -1347,7 +1347,7 @@ static ModelPEDesc add_pe = { 0x39, 0, 0, 0, 1, 4, 1, 15, 3, 7, 0, 7 };
 static ModelPEDesc add_noz_pe = { 0x19, 0, 0, 0, 1, 4, 1, 15, 3, 7, 0, 7 };
 
 static inline u32 getJObj(E14Obj *gobj) {
-    return gobj->f28;
+    return gobj->hsd_obj;
 }
 
 void modelDrawFlat(void *arg0, u8 r, u8 g, u8 b, u8 a, s32 mode) {
@@ -1404,7 +1404,7 @@ extern s32 gobjGetRenderPass(s32);
 extern void HSD_JObjDispAll(u32, int, int, int);
 
 static inline void dispJObj(E14Obj *gobj, u32 pass) {
-    u32 jobj = gobj->f28;
+    u32 jobj = gobj->hsd_obj;
     HSD_JObjDispAll(jobj, 0, gobjGetRenderPass(pass), 0);
 }
 

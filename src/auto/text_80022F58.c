@@ -2,7 +2,7 @@
 #include "common.h"
 
 void playerLeave(void *arg0, s32 arg1);
-typedef struct St80026 { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 f520; u8 *f524; } St80026;
+typedef struct St80026 { s32 f0; s32 f4; s32 chrIndex; s32 flags; s32 attack; s32 action; s32 keyCount; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 wait; u8 *f524; } St80026;
 s32 taskSendAll(s32 n);
 typedef struct GSt {
     s32 flags; s32 f4; s32 f8; s32 phase; s32 mode; s32 f14; s32 playerCount; s32 f1C; s32 f20;
@@ -1117,7 +1117,7 @@ extern void gameUpdatePause();
 void playerDraw(void *arg0, int arg1);
 extern void playerUpdate();
 typedef struct { u16 flags; u8 pad2[0x4]; s16 state; u8 pad8[0x14 - 8]; s32 playTime; s32 stateTime; u8 pad1C[0x170 - 0x1C]; } E24D94;
-typedef struct { s32 f0, f4, f8, fC, f10, f14, f18, f1C, f20; u8 pad24[0x54 - 0x24]; s32 n; u8 pad58[0xA4 - 0x58]; E24D94 e[1]; } G24D94;
+typedef struct { s32 flags, f4, f8, fC, mode, f14, playerCount, f1C, f20; u8 pad24[0x54 - 0x24]; s32 n; u8 pad58[0xA4 - 0x58]; E24D94 e[1]; } G24D94;
 
 s32 gameTask(s32 *arg0, u32 arg1) {
     G24D94 *g = (G24D94 *)&gameWork;
@@ -1137,7 +1137,7 @@ s32 gameTask(s32 *arg0, u32 arg1) {
             } else if (st == 2) {
                 return 1;
             } else if (st == 3) {
-                g->f0 |= 0x40;
+                g->flags |= 0x40;
                 return 1;
             } else if (st == 4) {
                 gameEnd(0);
@@ -1167,13 +1167,13 @@ s32 gameTask(s32 *arg0, u32 arg1) {
             }
             p++;
         }
-        g->f18 = n;
+        g->playerCount = n;
         gameUpdatePlayers(0);
         if (*mode == 9) {
             break;
         }
         gameUpdatePause(0);
-        if (g->f10 != 0 && g->f14 != 7) {
+        if (g->mode != 0 && g->f14 != 7) {
             for (i = 0; i < g->n; i++) {
                 playerDraw(&g->e[i], 0);
             }
@@ -1485,17 +1485,17 @@ void editClear(void) {
     int i;
     s->f0 = 0;
     s->f4 = 0;
-    s->f8 = -1;
-    s->fC = 0;
-    s->f10 = -1;
-    s->f14 = -1;
-    s->f18 = 0;
+    s->chrIndex = -1;
+    s->flags = 0;
+    s->attack = -1;
+    s->action = -1;
+    s->keyCount = 0;
     s->f1C = 0;
     for (i = 0; i < 256; i++) {
         s->w[0][i] = 0;
         s->b[0][i] = 0;
     }
-    s->f520 = 0;
+    s->wait = 0;
     s->f524 = NULL;
 }
 
@@ -1505,17 +1505,17 @@ void editOpen(u8 *arg0, s32 arg1) {
     int i;
     s->f0 = 0;
     s->f4 = 0;
-    s->f8 = arg1;
-    s->fC = 0;
-    s->f10 = -1;
-    s->f14 = -1;
-    s->f18 = 0;
+    s->chrIndex = arg1;
+    s->flags = 0;
+    s->attack = -1;
+    s->action = -1;
+    s->keyCount = 0;
     s->f1C = 0;
     for (i = 0; i < 256; i++) {
         s->w[0][i] = 0;
         s->b[0][i] = 0;
     }
-    s->f520 = 0;
+    s->wait = 0;
     s->f524 = arg0;
     if (s->f524 != NULL) {
         *s->f524 = 0;
@@ -1526,20 +1526,20 @@ void editSelect(s32 arg0) {
     extern St80026 editWork;
     St80026 *s = &editWork;
     int i;
-    if (!(s->fC & 8) && (s->fC & 1) && s->f10 >= 0) {
-        s->fC |= 8;
+    if (!(s->flags & 8) && (s->flags & 1) && s->attack >= 0) {
+        s->flags |= 8;
         return;
     }
-    s->fC = 1;
-    s->f10 = arg0;
-    s->f14 = -1;
-    s->f18 = 0;
+    s->flags = 1;
+    s->attack = arg0;
+    s->action = -1;
+    s->keyCount = 0;
     s->f1C = 0;
     for (i = 0; i < 256; i++) {
         s->w[0][i] = 0;
         s->b[0][i] = 0;
     }
-    s->f520 = 0;
+    s->wait = 0;
     if (s->f524 != NULL) {
         *s->f524 = 0;
     }

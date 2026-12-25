@@ -38,13 +38,13 @@ typedef struct {
 
 typedef struct { u8 pad[0x34]; u32 length; u8 pad2[4]; } FileInfoTmp;
 typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    s32 *unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
+    s16 enabled;
+    s16 count;
+    s16 max;
+    s32 *entries;
+    s32 nameBufSize;
+    s32 nameBuf;
+    s32 nameEnd;
 } Unk801AA3A8;
 Unk801AA3A8 fileCache;
 extern s32 osHeapBlockCount;
@@ -108,18 +108,18 @@ void fcacheInit(s32 arg0, s32 arg1) {
     s32 **tbl;
     if (arg0 == 0) {
         lbl_801FF4A8 = 0;
-        g->unk0 = 0;
-        g->unk2 = 0;
-        g->unk8 = 0;
-        g->unkC = 0;
-        g->unk10 = 0;
-        g->unk14 = 0;
+        g->enabled = 0;
+        g->count = 0;
+        g->entries = 0;
+        g->nameBufSize = 0;
+        g->nameBuf = 0;
+        g->nameEnd = 0;
         return;
     }
-    g->unk0 = 1;
-    g->unk2 = 0;
-    g->unk4 = arg0 - 1;
-    *(tbl = &g->unk8) = (s32 *)heapAlloc(mainHeap, arg0 * 0xC);
+    g->enabled = 1;
+    g->count = 0;
+    g->max = arg0 - 1;
+    *(tbl = &g->entries) = (s32 *)heapAlloc(mainHeap, arg0 * 0xC);
     for (i = 0; i < arg0; i++) {
         (*tbl)[i * 3] = 0;
         (*tbl)[i * 3 + 1] = 0;
@@ -127,28 +127,28 @@ void fcacheInit(s32 arg0, s32 arg1) {
     }
     if (arg1 > 0) {
         s32 p;
-        g->unkC = arg1;
+        g->nameBufSize = arg1;
         p = heapAlloc(mainHeap, arg1);
-        g->unk10 = p;
-        g->unk14 = p;
+        g->nameBuf = p;
+        g->nameEnd = p;
     } else {
-        g->unkC = 0;
-        g->unk10 = 0;
-        g->unk14 = 0;
+        g->nameBufSize = 0;
+        g->nameBuf = 0;
+        g->nameEnd = 0;
     }
 }
 
 void fcacheClear(void) {
     s32 i;
-    if (fileCache.unk0 != 0) {
-        fileCache.unk0 = 1;
-        fileCache.unk2 = 0;
-        for (i = 0; i < fileCache.unk4; i++) {
-            fileCache.unk8[i * 3] = 0;
-            fileCache.unk8[i * 3 + 1] = 0;
-            fileCache.unk8[i * 3 + 2] = 0;
+    if (fileCache.enabled != 0) {
+        fileCache.enabled = 1;
+        fileCache.count = 0;
+        for (i = 0; i < fileCache.max; i++) {
+            fileCache.entries[i * 3] = 0;
+            fileCache.entries[i * 3 + 1] = 0;
+            fileCache.entries[i * 3 + 2] = 0;
         }
-        fileCache.unk14 = fileCache.unk10;
+        fileCache.nameEnd = fileCache.nameBuf;
     }
 }
 
@@ -156,66 +156,66 @@ s32 fcacheAdd(s32 arg0) {
     s32 i;
     s32 len;
     s32 end;
-    for (i = 0; i < fileCache.unk2; i++) {
-        if (strcmp(fileCache.unk8[i * 3], arg0) == 0) {
-            if ((u32)fileCache.unk8[i * 3 + 2] != 0) {
+    for (i = 0; i < fileCache.count; i++) {
+        if (strcmp(fileCache.entries[i * 3], arg0) == 0) {
+            if ((u32)fileCache.entries[i * 3 + 2] != 0) {
                 return i;
             }
             return -1;
         }
     }
-    if (i == fileCache.unk4) {
+    if (i == fileCache.max) {
         fcacheClear();
         return -2;
     }
     switch (fileGetMode()) {
     case 0:
-        fileCache.unk8[i * 3 + 2] = dvdFileGetLength(arg0);
-        if ((u32)fileCache.unk8[i * 3 + 2] == 0) {
+        fileCache.entries[i * 3 + 2] = dvdFileGetLength(arg0);
+        if ((u32)fileCache.entries[i * 3 + 2] == 0) {
             return -1;
         }
-        fileCache.unk8[i * 3 + 4] = fileCache.unk8[i * 3 + 1] + (((u32)fileCache.unk8[i * 3 + 2] + 0x7FF) & 0xFFFFF800);
+        fileCache.entries[i * 3 + 4] = fileCache.entries[i * 3 + 1] + (((u32)fileCache.entries[i * 3 + 2] + 0x7FF) & 0xFFFFF800);
         break;
     case 1:
         break;
     case 2:
         return -1;
     }
-    fileCache.unk2++;
-    if ((u32)fileCache.unk10 == 0) {
-        fileCache.unk8[i * 3] = arg0;
+    fileCache.count++;
+    if ((u32)fileCache.nameBuf == 0) {
+        fileCache.entries[i * 3] = arg0;
     } else {
-        fileCache.unk8[i * 3] = fileCache.unk14;
-        strcpy((void *)fileCache.unk14, (u32 *)arg0);
+        fileCache.entries[i * 3] = fileCache.nameEnd;
+        strcpy((void *)fileCache.nameEnd, (u32 *)arg0);
         len = strlen((char *)arg0) + 1;
-        end = fileCache.unk14 + len;
-        if ((u32)(end - fileCache.unk10) >= (u32)fileCache.unkC) {
+        end = fileCache.nameEnd + len;
+        if ((u32)(end - fileCache.nameBuf) >= (u32)fileCache.nameBufSize) {
             fcacheClear();
             return -2;
         }
-        fileCache.unk14 = end;
+        fileCache.nameEnd = end;
     }
-    if ((u32)fileCache.unk8[i * 3 + 2] != 0) {
+    if ((u32)fileCache.entries[i * 3 + 2] != 0) {
         return i;
     }
     return -1;
 }
 
 s16 fcacheGetCount(void) {
-    if (fileCache.unk0 == 0) {
+    if (fileCache.enabled == 0) {
         return -2;
     }
-    return fileCache.unk2;
+    return fileCache.count;
 }
 
 s32 fcacheFind(s32 arg0) {
     s32 i;
-    if (fileCache.unk0 == 0) {
+    if (fileCache.enabled == 0) {
         return -2;
     }
-    for (i = 0; i < fileCache.unk2; i++) {
-        if (strcmp(fileCache.unk8[i * 3], arg0) == 0) {
-            if ((u32)fileCache.unk8[i * 3 + 2] != 0) {
+    for (i = 0; i < fileCache.count; i++) {
+        if (strcmp(fileCache.entries[i * 3], arg0) == 0) {
+            if ((u32)fileCache.entries[i * 3 + 2] != 0) {
                 return i;
             }
             return -1;
@@ -228,7 +228,7 @@ s32 fcacheFind(s32 arg0) {
 }
 
 u32 fcacheGetLength(s32 arg0) {
-    return (fileCache.unk8[arg0 * 3 + 2] + 0x7FF) & 0xFFFFF800;
+    return (fileCache.entries[arg0 * 3 + 2] + 0x7FF) & 0xFFFFF800;
 }
 
 void fileMode1Init(void) {

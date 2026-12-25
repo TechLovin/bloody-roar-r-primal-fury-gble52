@@ -62,7 +62,7 @@ typedef struct {
     u32 flags;
     u8 *mtx;
     u8 pad8[0x14];
-    f32 unk1C;
+    f32 depth;
     f32 x, y, z, w;
     u8 pad30[0x10];
 } ShardEntry;
@@ -104,7 +104,7 @@ typedef struct {
 typedef struct {
     s32 state;
     s32 unk4;
-    s32 unk8;
+    s32 flags;
     s32 num;
     s32 timer;
     s32 frame;
@@ -112,8 +112,8 @@ typedef struct {
     ShardModel *model;
     s32 unk20;
     u8 node[0x30];
-    s32 unk54;
-    s32 unk58;
+    s32 hitFlags;
+    s32 hitCount;
     s32 unk5C;
     ShardEntry *entries;
     ShardEntry entryBuf[32];
@@ -231,7 +231,7 @@ s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type) {
     work->timer = 0x258;
     work->owner = (char *)owner;
     work->model = model;
-    work->unk8 = param->flags;
+    work->flags = param->flags;
     work->unk20 = (s32)param;
     src = owner->model;
     if (param->flags & 0x10) {
@@ -242,8 +242,8 @@ s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type) {
     work->num = work->model->num;
     colSetLink((F7NodeA *)work->node, (F7ListA *)(btlHitWork + 0x18));
     colSetUnlink((F7NodeA *)work->node, (F7ListA *)(btlHitWork + 0x18));
-    work->unk54 = 0x2004;
-    work->unk58 = 0x20;
+    work->hitFlags = 0x2004;
+    work->hitCount = 0x20;
     work->entries = work->entryBuf;
     colSetEnable((s32)work->node, 2);
     getMtxPos((f32 *)(src->parts[partNo].bone + 0x44), (ShardVec *)&base);
@@ -402,7 +402,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                         for (hit = hitWork->hits; hit != NULL; hit = hit->next) {
                             entry = hit->entries;
                             for (k = 0; k < hit->num; k++, entry++) {
-                                if ((entry->flags & 3) == 0 && 0.0f != entry->unk1C) {
+                                if ((entry->flags & 3) == 0 && 0.0f != entry->depth) {
                                     flags |= entry->flags & 0xF000;
                                 }
                             }
@@ -533,26 +533,26 @@ typedef struct {
 typedef struct {
     s32 unk0;
     s32 unk4;
-    s32 unk8;
+    s32 flags;
     s32 num;
-    s32 unk10;
-    s32 unk14;
-    char *unk18;
+    s32 timer;
+    s32 frame;
+    char *owner;
     s32 *model;
     s32 unk20;
     u8 node[0x30];
-    s32 unk54;
-    s32 unk58;
+    s32 hitFlags;
+    s32 hitCount;
     s32 unk5C;
     Entry498EC *entries;
     Entry498EC entryBuf[32];
     s32 unk864;
-    s32 unk868[32];
-    f32 unk8E8[32];
-    f32 unk968[32];
-    f32 unk9E8[32];
+    s32 bounces[32];
+    f32 gravity[32];
+    f32 rotX[32];
+    f32 rotZ[32];
     Vec498EC unkA68[32];
-    Vec498EC unkBE8[32];
+    Vec498EC vel[32];
 } Fx498EC;
 static inline f32 absf(f32 x) {
     f32 result = __fabsf(x);
@@ -578,16 +578,16 @@ s32 stageBreakCreate(char *arg0, s32 *arg1, f32 *arg2) {
     n = 0;
     work->unk0 = 0;
     work->unk4 = 1;
-    work->unk14 = 0;
-    work->unk10 = 0x1E0;
-    work->unk18 = arg0;
+    work->frame = 0;
+    work->timer = 0x1E0;
+    work->owner = arg0;
     work->model = arg1;
     *arg1 |= 0x20;
     work->num = *(s32 *)((char *)work->model + 0x34);
     colSetLink((F7NodeA *)work->node, (F7ListA *)(btlHitWork + 0x18));
     colSetUnlink((F7NodeA *)work->node, (F7ListA *)(btlHitWork + 0x18));
-    work->unk54 = 0x2004;
-    work->unk58 = 0x20;
+    work->hitFlags = 0x2004;
+    work->hitCount = 0x20;
     work->entries = work->entryBuf;
     colSetEnable((s32)work->node, 2);
     shardReset((void *)work, 0);
@@ -601,7 +601,7 @@ s32 stageBreakCreate(char *arg0, s32 *arg1, f32 *arg2) {
             f32 len;
 
             part->flags |= 4;
-            work->unk868[n] = 0;
+            work->bounces[n] = 0;
             entry = &work->entries[n];
             entry->flags = 4;
             entry->flags |= 0x800;
@@ -623,27 +623,27 @@ s32 stageBreakCreate(char *arg0, s32 *arg1, f32 *arg2) {
             v.x *= 0.01f;
             v.y *= 0.01f;
             v.z *= 0.01f;
-            work->unkBE8[n].x = v.x;
-            work->unkBE8[n].y = v.y;
-            work->unkBE8[n].z = v.z;
+            work->vel[n].x = v.x;
+            work->vel[n].y = v.y;
+            work->vel[n].z = v.z;
             if (len > 40.0) {
                 len = 40.0f;
             }
-            work->unkBE8[n].y = 0.0125 * len;
-            work->unk8E8[n] = -0.1f;
+            work->vel[n].y = 0.0125 * len;
+            work->gravity[n] = -0.1f;
             part->pos.x = 0.0f;
             part->pos.y = 0.0f;
             part->pos.z = 0.0f;
             part->rot.x = 0.0f;
             part->rot.y = 0.0f;
             part->rot.z = 0.0f;
-            work->unk968[n] = 0.1f + (1.9f * (f32)(s32)HSD_Rand()) / 65536.0f;
-            work->unk9E8[n] = 0.1f + (1.9f * (f32)(s32)HSD_Rand()) / 65536.0f;
+            work->rotX[n] = 0.1f + (1.9f * (f32)(s32)HSD_Rand()) / 65536.0f;
+            work->rotZ[n] = 0.1f + (1.9f * (f32)(s32)HSD_Rand()) / 65536.0f;
             if (HSD_Rand() & 1) {
-                work->unk968[n] = -work->unk968[n];
+                work->rotX[n] = -work->rotX[n];
             }
             if (HSD_Rand() & 1) {
-                work->unk9E8[n] = -work->unk9E8[n];
+                work->rotZ[n] = -work->rotZ[n];
             }
             part->flags |= 0x1C0;
             n++;

@@ -48,7 +48,7 @@ s32 taskSendAll(s32 n);
 typedef struct Fn4463C {
     u32 flags;
     char pad04[0x34];
-    f32 f38;
+    f32 eyeHeightScale;
     char pad3C[0xC];
     s32 i48;
 } Fn4463C;
@@ -272,9 +272,9 @@ typedef struct Camera430E8 {
     u32 flags;
     u8 pad4[0x2C];
     f32 unk30;
-    f32 unk34;
-    f32 unk38;
-    f32 unk3C;
+    f32 distScale;
+    f32 eyeHeightScale;
+    f32 atHeightScale;
     s32 roll;
     s32 unk44;
     s32 angle;
@@ -750,18 +750,18 @@ s32 fightCamCheckTargets(Fn4463C *a, char *b, char *c) {
     }
     if (((*(u32 *)(b + 0x120) & 0x40000000) && (*(u32 *)(c + 0x120) & 0x100000)) ||
         ((*(u32 *)(c + 0x120) & 0x40000000) && (*(u32 *)(b + 0x120) & 0x100000))) {
-        if (!(a->flags & 0x600) && lbl_80200708 == a->f38 && a->i48 == 0 && !(a->flags & 0x100)) {
+        if (!(a->flags & 0x600) && lbl_80200708 == a->eyeHeightScale && a->i48 == 0 && !(a->flags & 0x100)) {
             a->flags |= 0x110;
             if ((*(u32 *)(b + 0x124) & 0x40000) || (*(u32 *)(c + 0x124) & 0x40000)) {
                 if ((HSD_Rand() >> 8) & 1) {
-                    a->f38 = 0.8f;
+                    a->eyeHeightScale = 0.8f;
                 } else {
-                    a->f38 = 1.25f;
+                    a->eyeHeightScale = 1.25f;
                 }
             } else if ((HSD_Rand() >> 8) & 1) {
-                a->f38 = 0.5f;
+                a->eyeHeightScale = 0.5f;
             } else {
-                a->f38 = 2.0f;
+                a->eyeHeightScale = 2.0f;
             }
             a->i48 = 0x1555;
             if ((HSD_Rand() >> 8) & 1) {
@@ -775,7 +775,7 @@ s32 fightCamCheckTargets(Fn4463C *a, char *b, char *c) {
         if (a->flags & 0x100) {
             a->flags &= 0xFFFFFEFF;
             fightCamReset(a, 0);
-            a->f38 = lbl_80200708;
+            a->eyeHeightScale = lbl_80200708;
             a->i48 = 0;
         }
     }
@@ -1000,7 +1000,7 @@ void fightCamUpdate(Camera430E8 *cam) {
     len *= k;
     len *= cam->unk30;
     if (cam->flags & 0x600) {
-        len *= cam->unk34;
+        len *= cam->distScale;
     }
     camVecScale((CamVec *)dir, (CamVec *)dir, len);
     camVecAdd(&cam->eye, (CamVec *)dir, (CamVec *)mid);
@@ -1022,9 +1022,9 @@ void fightCamUpdate(Camera430E8 *cam) {
         height = 2.0 * (height - 5.0);
         cam->eye.y += height;
     }
-    eyeY = cam->unk38 * (cam->eye.y - base) + base;
+    eyeY = cam->eyeHeightScale * (cam->eye.y - base) + base;
     cam->eye.y = eyeY;
-    cam->at.y = cam->unk3C * (cam->at.y - base) + base;
+    cam->at.y = cam->atHeightScale * (cam->at.y - base) + base;
 }
 
 void fightCamReset(Camera430E8 *cam, s32 arg1) {

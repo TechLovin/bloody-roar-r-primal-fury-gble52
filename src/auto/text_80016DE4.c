@@ -15,7 +15,7 @@ typedef struct G16 {
     s32 pad24;
     s32 unk28;
     s32 unk2C;
-    s32 unk30;
+    s32 flags;
     s32 count;
     s32 pad38;
     u8 *ents;
@@ -31,16 +31,16 @@ extern f32 PSVECDistance(f32 *, f32 *);
 typedef struct { f32 a, b, c, d; } V4_17;
 typedef struct { f32 x, y, z; } V3_17;
 
-typedef struct Sub17 { u32 flags; u8 pad[0xC]; f32 dir[3]; f32 f1C; u8 pad2[0x20]; } Sub17;
+typedef struct Sub17 { u32 flags; u8 pad[0xC]; f32 dir[3]; f32 depth; u8 pad2[0x20]; } Sub17;
 typedef struct Node17 { u8 pad[0xC]; struct Node17 *next; u8 pad2[0x24]; s32 count; u8 pad3[4]; Sub17 *items; } Node17;
 extern f32 lbl_802002D4;
 extern s32 colTestSet(void *, s32, s32 *);
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
-typedef struct F7NodeA { s32 unk0; struct F7NodeA *prev; struct F7NodeA *next; s32 unkC; f32 f10, f14, f18, f1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; } F7NodeA;
+typedef struct F7NodeA { s32 unk0; struct F7NodeA *prev; struct F7NodeA *next; s32 unkC; f32 f10, f14, f18, f1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 flags; } F7NodeA;
 typedef struct F7ListA { s32 unk0; s32 unk4; F7NodeA *tail; s32 unkC; s32 unk10; s32 count; } F7ListA;
-typedef struct F7Ent { u32 flags; void *ptr; s32 id; s32 unkC; char pad[0x30]; } F7Ent;
+typedef struct F7Ent { u32 flags; void *ptr; s32 id; s32 mtx2; char pad[0x30]; } F7Ent;
 typedef struct F7Set { char pad[0x34]; s32 count; char *tbl; F7Ent *ents; } F7Set;
 /* collision shape: same 0x40 bytes as F7Ent, seen by the debug drawing */
 typedef struct ColShape {
@@ -49,7 +49,7 @@ typedef struct ColShape {
     s32 id;
     void *mtx2;
     f32 pos[3];
-    f32 f1C;
+    f32 depth;
     f32 start[3];
     f32 radius;
     f32 end[3];
@@ -150,7 +150,7 @@ static inline void init_node(G16 *p, G16 *h, s32 *cnt) {
     p->unkC = 0;
     clear_v4((V4_17 *)&p->f10);
     p->unk2C = 0;
-    p->unk30 = 0;
+    p->flags = 0;
 }
 
 G16 *colSetCreate(s32 arg0, O16 *arg1) {
@@ -167,7 +167,7 @@ G16 *colSetCreate(s32 arg0, O16 *arg1) {
         ((F7Ent *)p->ents)[i].flags = 3;
         ((F7Ent *)p->ents)[i].ptr = NULL;
         ((F7Ent *)p->ents)[i].id = 0;
-        ((F7Ent *)p->ents)[i].unkC = 0;
+        ((F7Ent *)p->ents)[i].mtx2 = 0;
         clear_v4((V4_17 *)((F7Ent *)p->ents)[i].pad);
     }
     return p;
@@ -186,14 +186,14 @@ G16 *colSetCreateIn(s32 arg0, L16 *arg1) {
     p->unkC = 0;
     clear_v4((V4_17 *)&p->f10);
     p->unk2C = 0;
-    p->unk30 = 0;
+    p->flags = 0;
     p->count = arg0;
     p->ents = (u8 *)p + 0x40;
     for (i = 0; i < p->count; i++) {
         ((F7Ent *)p->ents)[i].flags = 3;
         ((F7Ent *)p->ents)[i].ptr = NULL;
         ((F7Ent *)p->ents)[i].id = 0;
-        ((F7Ent *)p->ents)[i].unkC = 0;
+        ((F7Ent *)p->ents)[i].mtx2 = 0;
         clear_v4((V4_17 *)((F7Ent *)p->ents)[i].pad);
     }
     return p;
@@ -247,7 +247,7 @@ void colSetBindJoints(F7Set *a, F7Src *b) {
                 if (t != NULL) r = t + 0x44;
             }
             f->ptr = r;
-            a->ents[i].unkC = 0;
+            a->ents[i].mtx2 = 0;
             if (r == NULL) e->flags |= 2;
         } else {
             e->flags |= 2;
@@ -288,7 +288,7 @@ void colSetLink(F7NodeA *a, F7ListA *b) {
     a->f18 = z;
     a->f1C = z;
     a->unk2C = 0;
-    a->unk30 = 0;
+    a->flags = 0;
 }
 
 extern f32 lbl_802002D0;
@@ -439,7 +439,7 @@ f32 colSumPush(LstHead *arg0) {
         s = n->items;
         for (i = 0; i < n->count; i++, s++) {
             if ((s->flags & 3) == 0) {
-                v = s->f1C;
+                v = s->depth;
                 if (v > 0.0f) {
                     normalize_v3((V3_17 *)d, (V3_17 *)s->dir);
                     scale_v3((V3_17 *)d, (V3_17 *)d, v);
@@ -468,7 +468,7 @@ f32 colProjectPoint(s32 arg0, Node17 *arg1) {
         s = n->items;
         for (i = 0; i < n->count; i++, s++) {
             if ((s->flags & 3) == 0) {
-                ret = s->f1C;
+                ret = s->depth;
                 if (0.0f != ret) {
                     if (s->flags & 0x10) colProjectPointSide(s, arg0, dst);
                     else if (s->flags & 0x20) fn_8001A3A4(s, arg0, dst);
@@ -495,7 +495,7 @@ f32 colFindNearest(s32 arg0, Node17 *arg1) {
     for (; n != 0; n = n->next) {
         s = n->items;
         for (i = 0; i < n->count; i++, s++) {
-            if ((s->flags & 3) == 0 && 0.0f != s->f1C) {
+            if ((s->flags & 3) == 0 && 0.0f != s->depth) {
                 if (s->flags & 0xF0) {
                     d = PSVECDistance((f32 *)&arg0, (f32 *)((u8 *)s + 0x10));
                 } else {
@@ -540,7 +540,7 @@ f32 colFindGround(char *arg0, Node17 *arg1, f32 lim) {
     for (; n != 0; n = n->next) {
         s = (ColShape *)n->items;
         for (i = 0; i < n->count; i++, s++) {
-            if ((s->flags & 3) == 0 && 0.0f != s->f1C) {
+            if ((s->flags & 3) == 0 && 0.0f != s->depth) {
                 ok = 0;
                 if ((s->flags & 0x10) && (s->flags & 0x8000000)) {
                     ok = 1;

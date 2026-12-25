@@ -31,7 +31,7 @@ typedef struct UnkD {
     UnkE* e;
     UnkE* f;
 } UnkD;
-typedef struct F164Ctx { u8 pad0[0x10]; u8 *ents[0x17]; u8 pad6C[0xC4 - 0x6C]; u8 *pC4; u8 *pC8; u8 padCC[0xD8 - 0xCC]; s32 fD8; s32 fDC; u8 padE0[4]; s32 fE4; } F164Ctx;
+typedef struct F164Ctx { u8 pad0[0x10]; u8 *ents[0x17]; u8 pad6C[0xC4 - 0x6C]; u8 *pC4; u8 *pC8; u8 padCC[0xD8 - 0xCC]; s32 start; s32 firstSlot; u8 padE0[4]; s32 fE4; } F164Ctx;
 typedef struct TblEnt8C { u8 pad[0x30]; u8 a, b, c, d; } TblEnt8C;
 s32 taskSendAll(s32 n);
 s32 sndRequest(s32, s32, s32, s32);
@@ -148,14 +148,14 @@ typedef struct ResultCtx {
     ResultEnt *i;
     ResultEnt *j[3];
     u8 pad84[0xCC - 0x84];
-    u32 fCC;
+    u32 flags;
     u8 padD0[8];
     s32 start;
-    s32 fDC;
+    s32 firstSlot;
     s32 fE0;
     u8 padE4[0x10];
-    s32 fF4;
-    s32 fF8;
+    s32 rank;
+    s32 position;
     u8 fFC[4];
 } ResultCtx;
 typedef struct ResultCol {
@@ -192,21 +192,21 @@ s32 nameEntryScroll(ResultCtx *arg0) {
     s32 idx;
     s32 i;
 
-    if (arg0->fCC & 1) {
-        arg0->fDC--;
+    if (arg0->flags & 1) {
+        arg0->firstSlot--;
         arg0->start--;
-        if (arg0->fDC < 0) {
-            arg0->fDC = 0x16;
+        if (arg0->firstSlot < 0) {
+            arg0->firstSlot = 0x16;
         }
         if (arg0->start < 0) {
             arg0->start = 0x2C;
         }
         if (arg0->start == 0x1C) {
-            arg0->fCC &= ~1;
-            arg0->fCC |= 4;
+            arg0->flags &= ~1;
+            arg0->flags |= 4;
         }
         for (i = 0; i < 0x17; i++) {
-            idx = arg0->fDC + i;
+            idx = arg0->firstSlot + i;
             if (idx > 0x16) {
                 idx -= 0x17;
             }
@@ -235,21 +235,21 @@ s32 nameEntryScroll(ResultCtx *arg0) {
         arg0->fE0 = 3;
         *(s32 *)(sysWork + 0x60) = 4;
         taskSendAll(0x10000);
-    } else if (arg0->fCC & 2) {
-        arg0->fDC++;
+    } else if (arg0->flags & 2) {
+        arg0->firstSlot++;
         arg0->start++;
-        if (arg0->fDC > 0x16) {
-            arg0->fDC = 0;
+        if (arg0->firstSlot > 0x16) {
+            arg0->firstSlot = 0;
         }
         if (arg0->start > 0x2C) {
             arg0->start = 0;
         }
         if (arg0->start == 0x1C) {
-            arg0->fCC &= ~2;
-            arg0->fCC |= 4;
+            arg0->flags &= ~2;
+            arg0->flags |= 4;
         }
         for (i = 0; i < 0x17; i++) {
-            idx = arg0->fDC + i;
+            idx = arg0->firstSlot + i;
             if (idx > 0x16) {
                 idx -= 0x17;
             }
@@ -617,12 +617,12 @@ typedef struct EE2CCtx {
     EE2CEnt *j[3];
     u8 pad84[0xD8 - 0x84];
     s32 start;
-    s32 fDC;
+    s32 firstSlot;
     s32 fE0;
     u8 padE4[0x10];
-    s32 fF4;
-    s32 fF8;
-    u8 fFC[4];
+    s32 rank;
+    s32 position;
+    u8 name[4];
 } EE2CCtx;
 typedef ResultCol EE2CCol;
 typedef struct EE2CTbl {
@@ -663,7 +663,7 @@ s32 nameEntryInitSprites(EE2CCtx *arg0, s32 arg1) {
     e = arg0->a;
     e->text = (s32)lbl_8017E39C[arg1];
     e = arg0->b;
-    e->text = (s32)lbl_8017E3E8[arg0->fF4];
+    e->text = (s32)lbl_8017E3E8[arg0->rank];
     e = arg0->c;
     e->text = (s32)lbl_8017E3D8[arg1];
     e = arg0->d;
@@ -701,7 +701,7 @@ s32 nameEntryInitSprites(EE2CCtx *arg0, s32 arg1) {
     e = arg0->i;
     setTextPosX(e, e->w * 2);
     for (k = 0; k < 3; k++) {
-        if (k == arg0->fF8) {
+        if (k == arg0->position) {
             w = -1;
         } else {
             w = -0xE0;
@@ -735,7 +735,7 @@ s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
 
     for (i = 0; i < 0x17; i++) {
         s32 v;
-        idx = arg0->fDC + i;
+        idx = arg0->firstSlot + i;
         if (idx > 0x16) {
             idx -= 0x17;
         }
@@ -750,7 +750,7 @@ s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
         *(s32 *)(e + 0x24) = 6;
         *(s32 *)(e + 8) |= 0x16;
         if (i == 0x16 && arg1 == 0) {
-            d8 = arg0->fD8;
+            d8 = arg0->start;
             idx = d8 + 0x16;
             if (idx > 0x2C) {
                 idx = d8 - 0x17;
@@ -766,7 +766,7 @@ s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
                 *(s32 *)(e + 4) &= 0xFFFEFFFF;
             }
         } else if (i == 0 && arg1 == 1) {
-            t = lbl_801788C8 + arg0->fD8 * 4;
+            t = lbl_801788C8 + arg0->start * 4;
             *(s16 *)(e + 0xE0) = t[0x30];
             e[0xE8] = t[0x31];
             e[0xE9] = t[0x32];
@@ -810,7 +810,7 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
 
     if (arg1 != 0) {
         for (i = 0; i < 3; i++) {
-            if (i == arg0->fF8) {
+            if (i == arg0->position) {
                 w = -1;
             } else {
                 w = -0xE0;
@@ -826,7 +826,7 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
         } else {
             idx = v;
         }
-        e = (&arg0->g)[arg0->fF8 - 1];
+        e = (&arg0->g)[arg0->position - 1];
         e->texId = tbl->col[idx].r;
         e->tex = tbl->col[idx].g;
         e->image = tbl->col[idx].b;
@@ -843,13 +843,13 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
         } else {
             e->flags &= ~0x10000;
         }
-        arg0->fFC[arg0->fF8 - 1] = tbl->pad0[idx];
+        arg0->name[arg0->position - 1] = tbl->pad0[idx];
         arg0->fE0 = 6;
         *(s32 *)(sysWork + 0x60) = 2;
         taskSendAll(0x10000);
     } else {
         for (i = 0; i < 3; i++) {
-            if (i == arg0->fF8) {
+            if (i == arg0->position) {
                 w = -1;
             } else {
                 w = -0xE0;
@@ -859,11 +859,11 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
             e->colorTime = 0x12;
             e->animFlags |= 4;
         }
-        e = (&arg0->g)[arg0->fF8];
+        e = (&arg0->g)[arg0->position];
         e->destColor = -0x100;
         e->colorTime = 0x12;
         e->animFlags |= 4;
-        arg0->fFC[arg0->fF8] = 0x20;
+        arg0->name[arg0->position] = 0x20;
         arg0->fE0 = 6;
         *(s32 *)(sysWork + 0x60) = 3;
         taskSendAll(0x10000);

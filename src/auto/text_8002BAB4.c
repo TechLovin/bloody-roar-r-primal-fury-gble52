@@ -5,8 +5,8 @@
 
 typedef struct HudIcon { u8 pad0[4]; u32 flags; u8 pad8[8]; s32 cmdStart; s32 cmd; s32 wait; u8 pad1C[0x40]; s32 color; u8 pad60[0x89]; u8 image; } HudIcon;
 typedef struct HudCtr {
-    HudIcon *a; HudIcon *b; HudIcon *c; s32 unkC; s32 unk10; s32 unk14; s32 unk18; s32 unk1C;
-    s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40;
+    HudIcon *a; HudIcon *b; HudIcon *c; s32 cmdHide; s32 cmdUnits; s32 cmdTens; s32 cmdLabel; s32 unk1C;
+    s32 tens; s32 maxHits; s32 hits; s32 damage; s32 unk30; s32 comboDamage; s32 maxComboDamage; s32 totalDamage; s32 showTime;
 } HudCtr;
 typedef struct HudSrc { u8 pad0[0x20]; s32 form; u8 pad24[0xfc]; u32 actionFlags; u32 stateFlags; u8 pad128[0x1c]; s16 hitCount; s16 addedHits; u8 pad148[0xf8]; s32 damage; s32 fixedDamage; u8 pad248[8]; s32 maxLife; s32 pendingDamage; u8 pad258[8]; s32 beast; } HudSrc;
 typedef struct HudBar {
@@ -18,8 +18,8 @@ typedef struct HudBar {
 typedef struct HudGauge { HudBar *a; HudBar *b; HudBar *c; s32 damage; } HudGauge;
 /* Beast gauge: the bar, its two icons and the animations they switch between. */
 typedef struct HudBeast {
-    HudBar *bar; HudBar *b; HudBar *c; s32 unkC; s32 unk10; s32 unk14; s32 unk18; s32 unk1C;
-    s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40;
+    HudBar *bar; HudBar *b; HudBar *c; s32 unkC; s32 cmdHalf; s32 cmdFull; s32 cmdBeast; s32 unk1C;
+    s32 unk20; s32 unk24; s32 cmdEmpty; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40;
 } HudBeast;
 typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; HudGauge g0; HudGauge g1; HudBeast beast0; HudBeast beast1; HudCtr c1; } HudSelf;
 
@@ -42,7 +42,7 @@ typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; HudGauge g
 
 #define BE_SC(n, d) ((f32)(n) * (100.0f / (f32)(d) / 100.0f))
 
-typedef struct { u8 pad[0x24]; s32 unk24; u8 pad2[4]; s32 unk2C; u8 pad3[4]; s32 unk34; s32 unk38; s32 unk3C; } trainingInfoDraw_Ent;
+typedef struct { u8 pad[0x24]; s32 maxHits; u8 pad2[4]; s32 damage; u8 pad3[4]; s32 comboDamage; s32 maxComboDamage; s32 totalDamage; } trainingInfoDraw_Ent;
 extern s32 lbl_8017E328[];
 extern void textPutPos(s16, s16);
 extern void textPutSizeDepth(u8, u8, u8);
@@ -53,8 +53,8 @@ extern void spriteCurSetColor(s32);
 typedef struct S8002BD0C {
     s32 state;
     s32 unk4;
-    void *unk8;
-    void *unkC;
+    void *chrA;
+    void *chrB;
     u8 pad10[0xC8];
     s32 unkD8, unkDC, unkE0, unkE4, unkE8, unkEC, unkF0, unkF4, unkF8;
     u8 padFC[0x20];
@@ -178,9 +178,9 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
 {
     s32 hp = B->hitCount + B->addedHits;
     if (A->pendingDamage > 0) {
-        p->unk2C = A->pendingDamage;
-        p->unk3C = p->unk3C + A->pendingDamage;
-        p->unk40 = 60;
+        p->damage = A->pendingDamage;
+        p->totalDamage = p->totalDamage + A->pendingDamage;
+        p->showTime = 60;
     }
     if (A->stateFlags & 0x20000000) {
         if (hp > 1) {
@@ -189,26 +189,26 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
             s32 v;
             s32 pad[2];
             if (hp > 99) v = 99; else v = hp;
-            if (p->unk28 != hp) {
+            if (p->hits != hp) {
                 i = p->b;
                 i->image = v % 10;
                 i->flags &= ~0x8000;
-                i->cmdStart = i->cmd = p->unk10;
+                i->cmdStart = i->cmd = p->cmdUnits;
                 i->wait = 0;
             }
             t = v / 10;
-            if (t != 0 && p->unk20 != t) {
+            if (t != 0 && p->tens != t) {
                 i = p->c;
                 i->image = t;
                 i->flags &= ~0x8000;
-                i->cmdStart = i->cmd = p->unk14;
+                i->cmdStart = i->cmd = p->cmdTens;
                 i->wait = 0;
-                p->unk20 = t;
+                p->tens = t;
             }
-            if ((hp == 2 && hp != p->unk28) || (hp - p->unk28 != 1 && hp != p->unk28)) {
+            if ((hp == 2 && hp != p->hits) || (hp - p->hits != 1 && hp != p->hits)) {
                 HudIcon *i = p->a;
                 i->flags &= ~0x8000;
-                i->cmdStart = i->cmd = p->unk18;
+                i->cmdStart = i->cmd = p->cmdLabel;
                 i->wait = 0;
                 self->flags |= flag;
             }
@@ -223,47 +223,47 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
                 self->flags |= flag;
             }
             {
-                s32 m = p->unk24;
+                s32 m = p->maxHits;
                 if (hp > m) m = hp;
-                p->unk24 = m;
+                p->maxHits = m;
             }
             if (A->pendingDamage > 0) {
-                p->unk34 += A->pendingDamage;
-                p->unk38 = (p->unk34 > p->unk38) ? p->unk34 : p->unk38;
+                p->comboDamage += A->pendingDamage;
+                p->maxComboDamage = (p->comboDamage > p->maxComboDamage) ? p->comboDamage : p->maxComboDamage;
             }
-            p->unk40 = 60;
+            p->showTime = 60;
         } else if (hp == 1) {
             if (A->pendingDamage > 0) {
-                p->unk34 = A->pendingDamage;
-                p->unk38 = (p->unk34 > p->unk38) ? p->unk34 : p->unk38;
+                p->comboDamage = A->pendingDamage;
+                p->maxComboDamage = (p->comboDamage > p->maxComboDamage) ? p->comboDamage : p->maxComboDamage;
             }
-            p->unk40 = 60;
+            p->showTime = 60;
         }
     }
     if ((self->flags & flag) && hp == 0) {
         HudIcon *i = p->b;
         i->flags &= ~0x8000;
-        i->cmdStart = i->cmd = p->unkC;
+        i->cmdStart = i->cmd = p->cmdHide;
         i->wait = 0;
-        if (p->unk20 != 0) {
+        if (p->tens != 0) {
             i = p->c;
             i->flags &= ~0x8000;
-            i->cmdStart = i->cmd = p->unkC;
+            i->cmdStart = i->cmd = p->cmdHide;
             i->wait = 0;
-            p->unk20 = 0;
+            p->tens = 0;
         }
         i = p->a;
         i->flags &= ~0x8000;
-        i->cmdStart = i->cmd = p->unkC;
+        i->cmdStart = i->cmd = p->cmdHide;
         i->wait = 0;
         self->flags &= ~flag;
-        p->unk40 = 60;
+        p->showTime = 60;
     }
-    p->unk28 = hp;
+    p->hits = hp;
     if (G51F[4] == 4) {
-        if (B->actionFlags & 0x40000000) p->unk40 = 60;
-        if (p->unk40 != 0) p->unk40--;
-        if (p->unk40 == 0) lifeDamage((char *)A, 0xC8);
+        if (B->actionFlags & 0x40000000) p->showTime = 60;
+        if (p->showTime != 0) p->showTime--;
+        if (p->showTime == 0) lifeDamage((char *)A, 0xC8);
     }
 }
 
@@ -295,8 +295,8 @@ static inline void hudReset(S8002BD0C *p) {
     p->unk124 = 0;
     p->unk120 = 0;
     p->unk11C = 0;
-    lifeDamage(p->unk8, 0xC8);
-    lifeDamage(p->unkC, 0xC8);
+    lifeDamage(p->chrA, 0xC8);
+    lifeDamage(p->chrB, 0xC8);
 }
 
 s32 hudTaskTraining(S8002BD0C *p, u32 arg) {
@@ -474,11 +474,11 @@ void hudUpdateBeast(void *arg) {
                 bar->w = x;
                 bar->x = (0x8F - (s32)x) << 16;
                 if (A->form == 0x31 && !(self->flags & 8)) {
-                    HUD_SET_ICON_ANIM(p->b, p->unk18);
+                    HUD_SET_ICON_ANIM(p->b, p->cmdBeast);
                     HUD_SET_ANIM(bar, p->unk1C);
                     self->flags |= 8;
                 } else if (A->form == 0x21 && !(self->flags & 4)) {
-                    HUD_SET_ICON_ANIM(p->b, p->unk18);
+                    HUD_SET_ICON_ANIM(p->b, p->cmdBeast);
                     HUD_SET_ICON_ANIM(p->c, p->unk24);
                     HUD_SET_ANIM(bar, p->unk40);
                     self->flags |= 4;
@@ -491,7 +491,7 @@ void hudUpdateBeast(void *arg) {
                     bar->w = x;
                     bar->x = (0x8F - (s32)x) << 16;
                     if (self->flags & 3) {
-                        HUD_SET_ICON_ANIM(p->b, p->unk28);
+                        HUD_SET_ICON_ANIM(p->b, p->cmdEmpty);
                         HUD_SET_ANIM(bar, p->unk34);
                         self->flags &= ~3;
                     }
@@ -503,21 +503,21 @@ void hudUpdateBeast(void *arg) {
                     bar->x = (0x8F - (s32)x) << 16;
                     if (!(self->flags & 1)) {
                         HudBar *o = p->b;
-                        HUD_SET_ANIM(o, p->unk10);
+                        HUD_SET_ANIM(o, p->cmdHalf);
                         CHK5(o);
                         HUD_SET_ICON_ANIM(p->c, p->unk1C);
                         HUD_SET_ANIM(bar, p->unk38);
                         self->flags |= 1;
                     }
                     if (self->flags & 2) {
-                        HUD_SET_ICON_ANIM(p->b, p->unk10);
+                        HUD_SET_ICON_ANIM(p->b, p->cmdHalf);
                         HUD_SET_ANIM(bar, p->unk38);
                         self->flags &= ~2;
                         self->flags |= 1;
                     }
                 } else if (!(self->flags & 2)) {
                     HudBar *o = p->b;
-                    HUD_SET_ANIM(o, p->unk14);
+                    HUD_SET_ANIM(o, p->cmdFull);
                     CHK5(o);
                     HUD_SET_ICON_ANIM(p->c, p->unk20);
                     HUD_SET_ANIM(bar, p->unk3C);
@@ -548,11 +548,11 @@ void hudUpdateBeast(void *arg) {
                 bar->w = x;
                 bar->x = (0x1F1 - (s32)x) << 16;
                 if (A->form == 0x31 && !(self->flags & 0x200)) {
-                    HUD_SET_ICON_ANIM(p->b, p->unk18);
+                    HUD_SET_ICON_ANIM(p->b, p->cmdBeast);
                     HUD_SET_ANIM(bar, p->unk1C);
                     self->flags |= 0x200;
                 } else if (A->form == 0x21 && !(self->flags & 0x100)) {
-                    HUD_SET_ICON_ANIM(p->b, p->unk18);
+                    HUD_SET_ICON_ANIM(p->b, p->cmdBeast);
                     HUD_SET_ICON_ANIM(p->c, p->unk24);
                     HUD_SET_ANIM(bar, p->unk40);
                     self->flags |= 0x100;
@@ -565,7 +565,7 @@ void hudUpdateBeast(void *arg) {
                     bar->w = x;
                     bar->x = (0x1F1 - (s32)x) << 16;
                     if (self->flags & 0xC0) {
-                        HUD_SET_ICON_ANIM(p->b, p->unk28);
+                        HUD_SET_ICON_ANIM(p->b, p->cmdEmpty);
                         HUD_SET_ANIM(bar, p->unk34);
                         self->flags &= ~0xC0;
                     }
@@ -577,21 +577,21 @@ void hudUpdateBeast(void *arg) {
                     bar->x = (0x1F1 - (s32)x) << 16;
                     if (!(self->flags & 0x40)) {
                         HudBar *o = p->b;
-                        HUD_SET_ANIM(o, p->unk10);
+                        HUD_SET_ANIM(o, p->cmdHalf);
                         CHK5(o);
                         HUD_SET_ICON_ANIM(p->c, p->unk1C);
                         HUD_SET_ANIM(bar, p->unk38);
                         self->flags |= 0x40;
                     }
                     if (self->flags & 0x80) {
-                        HUD_SET_ICON_ANIM(p->b, p->unk10);
+                        HUD_SET_ICON_ANIM(p->b, p->cmdHalf);
                         HUD_SET_ANIM(bar, p->unk38);
                         self->flags &= ~0x80;
                         self->flags |= 0x40;
                     }
                 } else if (!(self->flags & 0x80)) {
                     HudBar *o = p->b;
-                    HUD_SET_ANIM(o, p->unk14);
+                    HUD_SET_ANIM(o, p->cmdFull);
                     CHK5(o);
                     HUD_SET_ICON_ANIM(p->c, p->unk20);
                     HUD_SET_ANIM(bar, p->unk3C);
@@ -950,19 +950,19 @@ void trainingInfoDraw(u8 *arg0) {
     x = 0x30;
     for (i = 0; i < 2; i++) {
         beginText(x, 0x97, 0x10, 0x10);
-        textPutNumber(ents[i]->unk2C, 0x25);
-        damage = ents[i]->unk34;
+        textPutNumber(ents[i]->damage, 0x25);
+        damage = ents[i]->comboDamage;
         if (damage > 99999) damage = 99999;
         v = damage;
         beginText(x, 0xB7, 0x10, 0x10);
         textPutNumber(v, 0x25);
-        v = (ents[i]->unk38 > 99999) ? 99999 : ents[i]->unk38;
+        v = (ents[i]->maxComboDamage > 99999) ? 99999 : ents[i]->maxComboDamage;
         beginText(x, 0xD7, 0x10, 0x10);
         textPutNumber(v, 0x25);
-        v = (ents[i]->unk3C > 99999) ? 99999 : ents[i]->unk3C;
+        v = (ents[i]->totalDamage > 99999) ? 99999 : ents[i]->totalDamage;
         beginText(x, 0xF7, 0x10, 0x10);
         textPutNumber(v, 0x25);
-        hits = ents[i]->unk24;
+        hits = ents[i]->maxHits;
         if (hits > 99) hits = 99;
         v = hits;
         beginText(x, 0x117, 0x10, 0x10);

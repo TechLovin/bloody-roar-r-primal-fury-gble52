@@ -22,7 +22,7 @@ typedef struct Obj38B48 {
     s32 state;
     s32 pad20;
     s32 f24;
-    s16 h28, h2A, h2C, h2E, h30, h32, h34, h36, h38, h3A, h3C, h3E, h40, h42, h44, h46, h48, h4A, h4C;
+    s16 repeatStart, repeatInterval, adcType, adcTh, adcAngle, stickType, stickShift, stickMax, stickMin, stickScale, h3C, h3E, h40, h42, lrShift, lrMax, lrMin, lrScale, crossDir;
 } Obj38B48;
 typedef struct ObjA3 {
     u8 pad0[2];
@@ -804,26 +804,26 @@ s32 dbgPadMenu(Obj38B48 *arg0, u32 arg1) {
     case 0:
         arg0->f24 = 0;
         dbgMenuInit(p, (s32)dbgPadMenuItem, 0xF);
-        arg0->h28 = *(s32 *)(padConfig + 0);
-        arg0->h2A = *(s32 *)(padConfig + 4);
-        arg0->h2C = padConfig[8];
-        arg0->h2E = padConfig[9];
+        arg0->repeatStart = *(s32 *)(padConfig + 0);
+        arg0->repeatInterval = *(s32 *)(padConfig + 4);
+        arg0->adcType = padConfig[8];
+        arg0->adcTh = padConfig[9];
         f = 57.295776f * *(f32 *)(padConfig + 0xC);
-        arg0->h30 = (f > 0.0f) ? (s32)(f + 0.5f) : (s32)(f - 0.5f);
-        arg0->h32 = padConfig[0x10];
-        arg0->h34 = padConfig[0x11];
-        arg0->h36 = (s8)padConfig[0x12];
-        arg0->h38 = (s8)padConfig[0x13];
-        arg0->h3A = (s8)padConfig[0x14];
+        arg0->adcAngle = (f > 0.0f) ? (s32)(f + 0.5f) : (s32)(f - 0.5f);
+        arg0->stickType = padConfig[0x10];
+        arg0->stickShift = padConfig[0x11];
+        arg0->stickMax = (s8)padConfig[0x12];
+        arg0->stickMin = (s8)padConfig[0x13];
+        arg0->stickScale = (s8)padConfig[0x14];
         arg0->h3C = padConfig[0x15];
         arg0->h3E = padConfig[0x16];
         arg0->h40 = padConfig[0x17];
         arg0->h42 = padConfig[0x18];
-        arg0->h44 = padConfig[0x19];
-        arg0->h46 = padConfig[0x1A];
-        arg0->h48 = padConfig[0x1B];
-        arg0->h4A = padConfig[0x1C];
-        arg0->h4C = padConfig[0x1D];
+        arg0->lrShift = padConfig[0x19];
+        arg0->lrMax = padConfig[0x1A];
+        arg0->lrMin = padConfig[0x1B];
+        arg0->lrScale = padConfig[0x1C];
+        arg0->crossDir = padConfig[0x1D];
         arg0->state += 1;
         break;
     case 1:

@@ -8,9 +8,9 @@ typedef struct ArEnt { u32 flags; u8 pad4[8]; void *pC; ArSub s[3]; } ArEnt;
 typedef struct ArNode { u32 flags; s16 idx; u8 pad6[0x1A]; } ArNode;
 typedef struct ArHdr { s16 pad0; s16 count; ArNode *nodes; } ArHdr;
 typedef struct ArObj {
-    u32 flags; ArEnt *ents; u8 *tbl; f32 f0C, f10, f14, f18; ArHdr *hdr; s32 f20;
+    u32 flags; ArEnt *ents; u8 *tbl; f32 time, timeStep, blendEnd, f18; ArHdr *hdr; s32 actNo;
     s16 *map24; s16 *map28; s32 count;
-    f32 *mtx30; s32 *p34; s32 n38; u8 *p3C;
+    f32 *mtx30; s32 *banks; s32 n38; u8 *model;
 } ArObj;
 extern void motLerpKey(f32 *, void *, s32, f32);
 extern void fn_800160D0(void);
@@ -22,9 +22,9 @@ extern void fn_800160D0(void);
 extern void PSMTXConcat(void *, void *, void *);
 extern f32 PSVECMag(void *);
 typedef struct Fn14010Elem {
-    s32 unk0; void *unk4; s32 unk8; f32 unkC; f32 unk10; char pad14[8];
-    s32 unk1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C;
-    void *unk30; s32 *unk34; s32 unk38; void *unk3C;
+    s32 flags; void *joints; s32 unk8; f32 time; f32 timeStep; char pad14[8];
+    s32 data; s32 actNo; s32 map; s32 mirrorMap; s32 jointCount;
+    void *mtx; s32 *banks; s32 bankCount; void *model;
 } Fn14010Elem;
 typedef struct Fn14010Src { char pad0[0x24]; s16 *unk24; char pad28[0xC]; s32 unk34; s32 unk38; char pad3C[0x60]; s32 unk9C[1]; } Fn14010Src;
 extern f32 lbl_802002A0;
@@ -45,8 +45,8 @@ static inline s32 secToIndex(f32 time) {
 }
 
 typedef struct Rnd1695C_Arr { s32 pad0; s16 b4; s16 b6; s32 pad8; s32 padC; f32 *v10; } Rnd1695C_Arr;
-typedef struct Rnd1695C_In { s32 pad0; Rnd1695C_Arr *arr; f32 f8; f32 fC; } Rnd1695C_In;
-typedef struct Rnd1695C { s32 f0; s32 pad4; s32 pad8; f32 fC; f32 f10; s32 pad14; s32 pad18; Rnd1695C_In *f1C; s32 f20; } Rnd1695C;
+typedef struct Rnd1695C_In { s32 pad0; Rnd1695C_Arr *arr; f32 start; f32 end; } Rnd1695C_In;
+typedef struct Rnd1695C { s32 flags; s32 pad4; s32 pad8; f32 time; f32 timeStep; s32 pad14; s32 pad18; Rnd1695C_In *data; s32 actNo; } Rnd1695C;
 extern void PSMTXConcat(void *, void *, void *);
 typedef struct { s32 pad0; char *buf; char pad8[0x1c]; void *p24; void *p28; s32 cnt; } Fn14BF0;
 
@@ -131,12 +131,12 @@ extern void PSMTXIdentity(void *);
 typedef struct Obj14 {
     u32 flags;
     u8 pad4[8];
-    f32 unkC;
+    f32 time;
     u8 pad10[8];
     f32 unk18;
     u8 pad1C[0x18];
-    s32 *unk34;
-    s32 unk38;
+    s32 *banks;
+    s32 bankCount;
     u8 pad3C[4];
 } Obj14;
 extern f32 lbl_802002A4;
@@ -195,23 +195,23 @@ Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2) {
     q1 = (char *)r + off2;
     q2 = (s32 *)((char *)r + off1);
     for (i = 0; i < arg1; i++, p++) {
-        p->unk0 = 2;
-        p->unk4 = q1;
+        p->flags = 2;
+        p->joints = q1;
         p->unk8 = arg0->unk38;
-        p->unkC = 0.0f;
-        p->unk10 = 1.0f / 60.0f;
-        p->unk1C = 0;
-        p->unk20 = 0;
-        p->unk24 = 0;
-        p->unk28 = 0;
-        p->unk2C = v;
-        p->unk30 = arg0->unk9C;
-        p->unk34 = q2;
-        p->unk38 = arg2;
-        p->unk3C = arg0;
+        p->time = 0.0f;
+        p->timeStep = 1.0f / 60.0f;
+        p->data = 0;
+        p->actNo = 0;
+        p->map = 0;
+        p->mirrorMap = 0;
+        p->jointCount = v;
+        p->mtx = arg0->unk9C;
+        p->banks = q2;
+        p->bankCount = arg2;
+        p->model = arg0;
     }
     for (i = 0; i < arg2; i++) {
-        r->unk34[i] = 0;
+        r->banks[i] = 0;
     }
     motClear(r, 0);
     motInitJointGroups(r, 0);
@@ -226,17 +226,17 @@ void motFree(s32 arg0) {
 
 void motSetBank(Obj14 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 i;
-    if (arg2 < arg0->unk38) {
+    if (arg2 < arg0->bankCount) {
         for (i = 0; i < arg1; i++) {
-            arg0[i].unk34[arg2] = arg3;
+            arg0[i].banks[arg2] = arg3;
         }
     }
 }
 
 s32 motFindBank(Obj14 *arg0, s32 arg1) {
     s32 i;
-    for (i = 0; i < arg0->unk38; i++) {
-        if (motBankCheck(arg0, arg0->unk34[i], arg1) != 0) {
+    for (i = 0; i < arg0->bankCount; i++) {
+        if (motBankCheck(arg0, arg0->banks[i], arg1) != 0) {
             return i;
         }
     }
@@ -246,14 +246,14 @@ s32 motFindBank(Obj14 *arg0, s32 arg1) {
 s32 motStart(Obj14 *arg0, s32 arg1, f32 farg0) {
     s32 i;
     f32 z = lbl_802002A4;
-    arg0->unkC = z;
+    arg0->time = z;
     arg0->unk18 = z;
     if (arg0->flags & 0x200) {
         arg0->flags &= ~0x200;
         arg0->flags ^= 4;
     }
-    for (i = 0; i < arg0->unk38; i++) {
-        if (motBankStart(arg0, arg0->unk34[i], arg1, farg0) != 0) {
+    for (i = 0; i < arg0->bankCount; i++) {
+        if (motBankStart(arg0, arg0->banks[i], arg1, farg0) != 0) {
             return i;
         }
     }
@@ -274,8 +274,8 @@ s32 motApplyFlip(s32 *arg0) {
 
 s32 motFindBankOf(Obj14 *arg0, Obj14 *arg1, s32 arg2) {
     s32 i;
-    for (i = 0; i < arg1->unk38; i++) {
-        if (motBankCheck(arg0, arg1->unk34[i], arg2) != 0) {
+    for (i = 0; i < arg1->bankCount; i++) {
+        if (motBankCheck(arg0, arg1->banks[i], arg2) != 0) {
             return i;
         }
     }
@@ -285,14 +285,14 @@ s32 motFindBankOf(Obj14 *arg0, Obj14 *arg1, s32 arg2) {
 s32 motStartFrom(Obj14 *arg0, Obj14 *arg1, s32 arg2, f32 farg0) {
     s32 i;
     f32 z = lbl_802002A4;
-    arg0->unkC = z;
+    arg0->time = z;
     arg0->unk18 = z;
     if (arg0->flags & 0x200) {
         arg0->flags &= ~0x200;
         arg0->flags ^= 4;
     }
-    for (i = 0; i < arg1->unk38; i++) {
-        if (motBankStart(arg0, arg1->unk34[i], arg2, farg0) != 0) {
+    for (i = 0; i < arg1->bankCount; i++) {
+        if (motBankStart(arg0, arg1->banks[i], arg2, farg0) != 0) {
             return i;
         }
     }
@@ -309,12 +309,12 @@ s32 motCopyOne(ArObj *a, ArObj *b, s32 n) {
     u32 nf;
     int idx;
     a->flags = b->flags;
-    a->f0C = b->f0C;
+    a->time = b->time;
     a->f18 = b->f18;
-    a->f10 = b->f10;
-    a->f14 = b->f14;
+    a->timeStep = b->timeStep;
+    a->blendEnd = b->blendEnd;
     a->hdr = b->hdr;
-    a->f20 = b->f20;
+    a->actNo = b->actNo;
     if (a->hdr == 0) {
         return 0;
     }
@@ -470,10 +470,10 @@ s32 motBankStart(Obj14 *arg0, s32 arg1, s32 arg2, f32 farg0) {
     typedef struct {
         u32 flags;
         u8 pad4[0x10];
-        f32 unk14;
+        f32 blendEnd;
         u8 pad18[4];
-        u32 *unk1C;
-        s32 unk20;
+        u32 *data;
+        s32 actNo;
     } O;
     O *o = (O *)arg0;
     s16 a;
@@ -482,7 +482,7 @@ s32 motBankStart(Obj14 *arg0, s32 arg1, s32 arg2, f32 farg0) {
     if (p == 0) {
         return 0;
     }
-    o->unk1C = 0;
+    o->data = 0;
     a = p[2];
     if (arg2 < a || arg2 >= a + p[3]) {
         return 0;
@@ -491,12 +491,12 @@ s32 motBankStart(Obj14 *arg0, s32 arg1, s32 arg2, f32 farg0) {
     if (t == 0) {
         return 0;
     }
-    o->unk1C = t;
-    o->unk20 = arg2;
+    o->data = t;
+    o->actNo = arg2;
     if (0.0f == farg0) {
-        o->unk14 = *(f32 *)((u8 *)o->unk1C + 8);
+        o->blendEnd = *(f32 *)((u8 *)o->data + 8);
     } else {
-        o->unk14 = farg0;
+        o->blendEnd = farg0;
     }
     if (!(o->flags & 0x80)) {
         motBeginBlend(o, 0);
@@ -745,7 +745,7 @@ void motBeginBlend(ArObj *o, s32 unused) {
             V4Copy_800160D4((V4_80015F44 *)e->s[1].f10, (V4_80015F44 *)&lbl_8017C1B4[4]);
             V4Copy_800160D4((V4_80015F44 *)e->s[2].f10, (V4_80015F44 *)&lbl_8017C1B4[8]);
             resetXf(c);
-            concatMtx(o->mtx30, o->mtx30, (f32 *)(o->p3C + 0xcc));
+            concatMtx(o->mtx30, o->mtx30, (f32 *)(o->model + 0xcc));
             mtxOrthonormalize(o->mtx30);
             c->flags &= ~0x10;
         }
@@ -808,16 +808,16 @@ s32 motUpdate(ArObj *o) {
     if (fl & 1) {
         return 0;
     }
-    o->f0C += o->f10;
+    o->time += o->timeStep;
     if (o->flags & 2) {
         o->flags &= ~2;
         if (fl & 8) {
-            f32 t = o->f0C;
+            f32 t = o->time;
             f32 mx = *(f32 *)((u8 *)o->hdr + 0xC);
             if (t >= mx) {
-                o->f0C = t - mx;
+                o->time = t - mx;
             } else if (t <= limit) {
-                o->f0C = t + mx;
+                o->time = t + mx;
             }
             o->flags |= 0x40;
             motBeginBlend(o, 0);
@@ -826,10 +826,10 @@ s32 motUpdate(ArObj *o) {
         }
     }
     if (fl & 0x40) {
-        if (o->f0C >= o->f14) {
+        if (o->time >= o->blendEnd) {
             o->flags &= ~0x40;
         } else {
-            limit = o->f14;
+            limit = o->blendEnd;
         }
     }
     o->flags &= ~0x80;
@@ -842,7 +842,7 @@ s32 motUpdate(ArObj *o) {
         for (j = 0; j < 3; j++) {
             if (e->s[j].pC != 0) {
                 u32 tf = *(u32 *)e->s[j].pC;
-                motEvalTrack(&e->s[j], o->f0C, limit, o->f18);
+                motEvalTrack(&e->s[j], o->time, limit, o->f18);
                 if (fl & 4) {
                     if (tf & 1) {
                         if (e->flags & 0x100) {
@@ -893,14 +893,14 @@ s32 motUpdate(ArObj *o) {
                 }
                 c->flags |= 0x1C0;
             } else if (e->s[j].w0 & 2) {
-                motBlendToRest((BlendObj *)&e->s[j], j, o->f0C, limit, o->f18);
+                motBlendToRest((BlendObj *)&e->s[j], j, o->time, limit, o->f18);
                 c->flags |= 0x1C0;
             }
         }
     }
-    if (o->f0C + o->f10 >= *(f32 *)((u8 *)o->hdr + 0xC)) {
+    if (o->time + o->timeStep >= *(f32 *)((u8 *)o->hdr + 0xC)) {
         o->flags |= 2;
-    } else if (o->f0C + o->f10 <= 0.0f) {
+    } else if (o->time + o->timeStep <= 0.0f) {
         o->flags |= 2;
     }
     return 1;
@@ -1085,13 +1085,13 @@ void motDebugPrint(void *arg0) {
     Rnd1695C_Arr *r;
     f32 start, end;
 
-    if (((Rnd1695C *)arg0)->f1C != NULL) {
+    if (((Rnd1695C *)arg0)->data != NULL) {
         motPrintFlags((u32 *)arg0);
-        dbgPrintf(lbl_8017C3A4, ((Rnd1695C *)arg0)->f0, ((Rnd1695C *)arg0)->f20, ((Rnd1695C *)arg0)->fC, ((Rnd1695C *)arg0)->f10);
-        dbgPrintf(lbl_8017C3CC, secToIndex(((Rnd1695C *)arg0)->fC),
-                    secToIndex(start = (in = ((Rnd1695C *)arg0)->f1C)->f8), start,
-                    secToIndex(end = in->fC), end);
-        r = ((Rnd1695C *)arg0)->f1C->arr;
+        dbgPrintf(lbl_8017C3A4, ((Rnd1695C *)arg0)->flags, ((Rnd1695C *)arg0)->actNo, ((Rnd1695C *)arg0)->time, ((Rnd1695C *)arg0)->timeStep);
+        dbgPrintf(lbl_8017C3CC, secToIndex(((Rnd1695C *)arg0)->time),
+                    secToIndex(start = (in = ((Rnd1695C *)arg0)->data)->start), start,
+                    secToIndex(end = in->end), end);
+        r = ((Rnd1695C *)arg0)->data->arr;
         v = r->v10;
         if (r->b4 < 0) {
             for (i = 0; i < r->b6; i++) {

@@ -71,9 +71,9 @@ typedef struct F7Ent {
     u32 flags;
     void *ptr;
     s32 id;
-    s32 unkC;
+    s32 mtx2;
     f32 offset[3]; /* relative to the joint */
-    f32 unk1C;
+    f32 depth;
     f32 prevPos[3];
     f32 radius;
     f32 pos[3];
@@ -434,7 +434,7 @@ s32 hitAddShape(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3) {
                     e->flags = 8;
                 }
                 e->ptr = sysWork;
-                e->unkC = 0;
+                e->mtx2 = 0;
                 offset = e->offset;
                 offset[0] = arg3[0];
                 offset[1] = arg3[1];
@@ -501,7 +501,7 @@ s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
                     if (arg1 != 0) {
                         e->flags = 0x1004;
                         e->ptr = sysWork;
-                        e->unkC = 0;
+                        e->mtx2 = 0;
                         offset = e->offset;
                         offset[0] = arg3[0];
                         offset[1] = arg3[1];
@@ -521,7 +521,7 @@ s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
                     } else {
                         e->flags = 0x20000008;
                         e->ptr = sysWork;
-                        e->unkC = idx2;
+                        e->mtx2 = idx2;
                         offset = e->offset;
                         offset[0] = arg3[0];
                         offset[1] = arg3[1];
@@ -596,7 +596,7 @@ void hitUpdatePositions(u8 *arg0, s32 arg1) {
                 vec_copy(e->prevPos, e->pos);
                 vec_copy(v, e->offset);
                 if (e->flags & 0x20000000) {
-                    PSMTXMultVec(getJointMtx(model, e->unkC), v, w);
+                    PSMTXMultVec(getJointMtx(model, e->mtx2), v, w);
                     PSMTXMultVec(getJointMtx(model, idx), v, v);
                     vec_lerpXYZ(&e->pos[0], py, pz, w, v, getHitBlend(e));
                 } else {

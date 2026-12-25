@@ -52,7 +52,7 @@ extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 extern s32 packClose(s32);
 extern void *dbgInitMemGraph(void);
-typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
+typedef struct PNode { u32 *item; void *prev; struct PNode *next; } PNode;
 typedef struct FileReq {
     u32 flags;
     PNode node;
@@ -88,10 +88,10 @@ static inline void releaseFileReq(FileReq *item) {
         item->state = 0;
         item->name[0] = 0;
         item->unk10 = 0;
-        prev = item->node.unk4;
+        prev = item->node.prev;
         next = item->node.next;
         prev->next = next;
-        next->unk4 = prev;
+        next->prev = prev;
         pool = (u32 *)fileReqs.pool;
         *link = *pool;
         *pool = (u32)link;

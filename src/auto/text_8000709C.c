@@ -3,14 +3,14 @@
 
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
-typedef struct Fn7BB0Node { struct Fn7BB0Node *next; s32 unk4; u32 unk8; s32 unkC; } Fn7BB0Node;
+typedef struct Fn7BB0Node { struct Fn7BB0Node *next; s32 unk4; u32 size; s32 used; } Fn7BB0Node;
 void GXBegin(u32, u32, u16);
 typedef struct HeapBlk { struct HeapBlk *next; struct HeapBlk *prev; u32 size; s32 used; } HeapBlk;
 typedef struct Heap { HeapBlk *cur; HeapBlk list; } Heap;
-typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 unk8; s32 unkC; } AllocNode;
+typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 func; s32 param; } AllocNode;
 typedef struct Pool { void **head; void **first; s32 count; s32 size; } Pool;
 s32 taskSendAll(s32 n);
-typedef struct Node { struct Node *next; int unk4; u32 unk8; } Node;
+typedef struct Node { struct Node *next; int unk4; u32 func; } Node;
 typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 typedef struct Hdr { Blk *a; Blk *b; Blk *c; s32 d; s32 e; s32 f; } Hdr;
 extern void dbgTextExit(void);
@@ -30,7 +30,7 @@ typedef struct ObjA3 {
     u8 pad5;
     u8 f6;
     u8 f7;
-    void (*f8)(void *, s32);
+    void (*func)(void *, s32);
     u8 padC[4];
     void *f10;
 } ObjA3;
@@ -585,8 +585,8 @@ void heapDrawMap(char *arg0, s32 arg1, s32 arg2) {
     unit = total / 600;
     n = (Fn7BB0Node *)(arg0 + 4);
     do {
-        if (n->unkC == 0) {
-            u32 w = n->unk8 / unit;
+        if (n->used == 0) {
+            u32 w = n->size / unit;
             u32 x;
             GXBegin(0xA8, 0, 2);
             x = arg1 + ((u32)((char *)n - base) / unit);
@@ -663,8 +663,8 @@ s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2) {
     n->prev = head;
     next->prev = n;
     head->next = n;
-    n->unk8 = (s32)arg1;
-    n->unkC = 0;
+    n->func = (s32)arg1;
+    n->param = 0;
     return (s32 *)(n + 1);
 }
 
@@ -683,8 +683,8 @@ s32 *taskCreate(s32 arg0, void *arg1, s32 arg2) {
     n->prev = tail;
     next->prev = n;
     tail->next = n;
-    n->unk8 = (s32)arg1;
-    n->unkC = 0;
+    n->func = (s32)arg1;
+    n->param = 0;
     return (s32 *)(n + 1);
 }
 
@@ -715,9 +715,9 @@ s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2) {
     n->prev = tail;
     next->prev = n;
     tail->next = n;
-    n->unk8 = arg1;
-    n->unkC = 0;
-    n->unkC = (s32)arg2;
+    n->func = arg1;
+    n->param = 0;
+    n->param = (s32)arg2;
     return (s32 *)(n + 1);
 }
 
@@ -726,15 +726,15 @@ static inline void LinkNode(AllocNode *prev, AllocNode *n, AllocNode *next) {
     n->prev = prev;
     next->prev = n;
     prev->next = n;
-    n->unk8 = 0;
-    n->unkC = 0;
+    n->func = 0;
+    n->param = 0;
 }
 
 static inline void InitNode(AllocNode *n) {
     n->next = n;
     n->prev = n;
-    n->unk8 = 0;
-    n->unkC = 0;
+    n->func = 0;
+    n->param = 0;
 }
 
 static inline void InitNodeLists(void) {
@@ -760,8 +760,8 @@ void taskRunAll(void) {
     s32 pad[2];
     for (;;) {
         next = p->next;
-        if (((ObjA3 *)p)->f8 != NULL) {
-            ((ObjA3 *)p)->f8((char *)p + 0x10, 0);
+        if (((ObjA3 *)p)->func != NULL) {
+            ((ObjA3 *)p)->func((char *)p + 0x10, 0);
         }
         if (next == (Node *)&taskLists) break;
         p = next;
@@ -777,8 +777,8 @@ void taskRunLists(s32 a, s32 b) {
         q = p;
         for (;;) {
             q = q->next;
-            if (((ObjA3 *)q)->f8 == NULL) break;
-            ((ObjA3 *)q)->f8((char *)q + 0x10, 0);
+            if (((ObjA3 *)q)->func == NULL) break;
+            ((ObjA3 *)q)->func((char *)q + 0x10, 0);
         }
         p = (Node *)((char *)p + 0x10);
     }
@@ -806,9 +806,9 @@ s32 taskSendAll(s32 arg0) {
     for (;;) {
         void *o;
         next = p->next;
-        if (((ObjA3 *)p)->f8 != NULL) {
+        if (((ObjA3 *)p)->func != NULL) {
             o = (char *)p + 0x10;
-            r = ((s32 (*)(void *, s32))((ObjA3 *)p)->f8)(o, arg0);
+            r = ((s32 (*)(void *, s32))((ObjA3 *)p)->func)(o, arg0);
         }
         if (next == (Node *)&taskLists) break;
         p = next;
@@ -828,9 +828,9 @@ s32 taskSendAllMax(s32 arg0, s32 arg1) {
     for (;;) {
         void *o;
         next = p->next;
-        if (((ObjA3 *)p)->f8 != NULL) {
+        if (((ObjA3 *)p)->func != NULL) {
             o = (char *)p + 0x10;
-            r = ((s32 (*)(void *, s32))((ObjA3 *)p)->f8)(o, arg0);
+            r = ((s32 (*)(void *, s32))((ObjA3 *)p)->func)(o, arg0);
             if (arg1 != 0 && taskReplyCount >= arg1) break;
         }
         if (next == (Node *)&taskLists) break;
@@ -858,9 +858,9 @@ s32 taskSendList(s32 arg0, s32 arg1, s32 arg2) {
     for (;;) {
         void *o;
         p = p->next;
-        if (((ObjA3 *)p)->f8 == NULL) break;
+        if (((ObjA3 *)p)->func == NULL) break;
         o = (char *)p + 0x10;
-        r = ((s32 (*)(void *, s32))((ObjA3 *)p)->f8)(o, arg1);
+        r = ((s32 (*)(void *, s32))((ObjA3 *)p)->func)(o, arg1);
         if (arg2 != 0 && taskReplyCount >= arg2) break;
     }
     return r;
@@ -895,7 +895,7 @@ void *taskFind(u32 arg0) {
     for (;;) {
         p = p->next;
         if (p == (Node *)&taskLists) break;
-        if (p->unk8 == arg0) return (char *)p + 0x10;
+        if (p->func == arg0) return (char *)p + 0x10;
     }
     return NULL;
 }
@@ -906,7 +906,7 @@ int taskGetCount(void) {
     for (;;) {
         p = p->next;
         if (p == (Node *)&taskLists) break;
-        if (p->unk8 != 0) n++;
+        if (p->func != 0) n++;
     }
     return n;
 }
@@ -916,7 +916,7 @@ void taskReportList(Node *head) {
     int n = 0;
     for (;;) {
         p = p->next;
-        if (p->unk8 != 0) {
+        if (p->func != 0) {
             n++;
             continue;
         }

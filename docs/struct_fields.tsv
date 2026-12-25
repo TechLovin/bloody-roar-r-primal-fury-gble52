@@ -1,4 +1,14 @@
 object	offset	name	old_names	evidence
+asset	0	flags	unk0	the defaults of the list and the flags of assetLoad
+asset	C	prev	unkC	list link
+asset	10	next	unk10	list link
+asset	24	archive	unk24	the .dat file; assetFreeArchive frees it
+asset	28	sceneData	unk28	public symbol scene_data of the archive
+asset	2C	jcv	unk2C	the .jcv file, its offsets turned into pointers
+asset	30	motion	unk30	the .mot file
+asset	34	particles	unk34	the .ptl file
+assetList	4	count	unk4	assetFree counts it down
+assetList	8	pool	unk8	memory of the entries
 chr	0	chrState	f0/flags0	bits: 1 exists, 0x10 locked, 0x800 and 0x1000 start the pending action, 0x4000 keeps the form
 chr	4	index	f4/unk4	chrCreate stores the player number
 chr	10	control	f10/unk10	chrCreate; 0 reads the player's pad (chrGetPadHeld, inputUpdate), otherwise the computer plays
@@ -24,13 +34,14 @@ chr	11C	chrFlags	f11C/flags11C/unk11C	chrCreate argument from the player; bits 1
 chr	120	actionFlags	f120/flags120/unk120	printed as AF by chrPrintFlags: STAND, FORWARD, BACK, DASH, SIT ...
 chr	124	stateFlags	f124/flags124/unk124	printed as PF by chrPrintFlags: DEFOK, BGUARD, HIT, REVERSAL ...
 chr	128	moveSetFlags	f128/flags128/unk128	printed as NF by chrPrintFlags: KAMAE, DISP, TDMG, LEVERDIR ...
-chr	12C	attackFlags	f12C/flags12C/unk12C	printed as KF by chrPrintFlags: POW_W, LOW, MIDDLE, HIGH, PUNCH, KICK ...
+chr	12C	attackFlags	f12C	same offset as in the other views
 chr	130	damageFlags	f130/flags130/unk130	printed as DF by chrPrintFlags: DOWN, YORO, BUTT, UKI, KORO ...
 chr	134	effectFlags	f134/flags134/unk134	printed as EF by chrPrintFlags: KABE, ESCAPE, HOKAN, WARP ...
 chr	13C	attackActive	f13C/unk13C	printed as FLAG by chrPrintAttack: -1 when the attack is off
 chr	140	damageActive	f140/unk140	printed as DMG by chrPrintHit; -1 while getTime runs
 chr	144	hitCount	f144/unk144	first value of HIT in chrPrintHit; hitApply counts the hits of the running combo
 chr	146	addedHits	f146/unk146	second value of HIT in chrPrintHit; hudUpdate adds it to hitCount
+chr	148	hitSetA	f148/unk148	first of the two hit sets; the replay copies it
 chr	14C	hitSetB	unk14C	GUESS: second set for colSetEnable, beside hitSet
 chr	150	bodySet	unk150	bodyPushApart walks its shapes
 chr	154	groundY	unk154	printed as FLOOR by movePrintPos; stageGetGroundY
@@ -55,10 +66,10 @@ chr	1DC	turnDir	f1DC/unk1DC	printed as R(DIR by movePrintSpeed
 chr	1E8	turnTime	f1E8/unk1E8	printed as R(CNT by movePrintSpeed; moveUpdateTurn counts it down
 chr	20C	turnDelta	f20C	printed as ROLL by movePrintSpeed; moveApply passes it to modelRotate
 chr	218	rate	f218/unk218	printed as RATE by chrPrintAction; 0x100 is normal speed, every timer steps by it
-chr	21C	action	f21C/unk21C	printed as NO by chrPrintAction
+chr	21C	action	f21C	same offset as in the other views
 chr	220	oldAction	f220	printed as O by chrPrintAction; chrStartAction compares it with action
 chr	228	pendingAction	f228	chrStartAction takes it as the next action
-chr	230	attack	f230/unk230	printed as ATK by chrPrintAttack; chrStartAction: action number minus 0x90
+chr	230	attack	f230	copied to the editor by editBeginAction
 chr	238	actionTime	f238	printed as ACT by chrPrintTimers; counted by chrUpdateTimers
 chr	240	damage	f240/unk240	printed as TOTAL by lifePrint; the life bar shows maxLife minus it
 chr	244	fixedDamage	unk244	printed as REC by lifePrint; beasts recover down to it (lifeUpdate)
@@ -155,11 +166,38 @@ cpu	54	throwTable	f54	table THROW of cpuDebugMenuDraw, by difficulty
 cpu	58	ukemiAtkTable	f58	table UKEMIATK of cpuDebugMenuDraw, by difficulty
 cpu	5C	keyRec	f5C	cpuRunOp plays key recordings from it
 cpuDebugMenu	84	range	f84	cpuDebugMenuRun stores the range table
+dbgMenu	2	state	b2/f2	the menu function counts it up from 0 after its setup
+dbgMenu	3	locked	f3/p3	input is only read while it is 0
+dbgMenu	4	cursorKind	b4/f4	switch that draws the cursor; 0xFF draws none
+dbgMenu	6	itemCount	f6/p6	the drawing loop runs from 1 to it
+dbgMenu	7	cursor	b7/f7	number of the selected item
+dbgMenu	8	drawItem	f8	called with the argument and the item number
+dbgMenu	10	arg	f10/w10	first argument of drawItem
+dbgText	4	kind	unk4	switch of the drawing loop: text, colour, size and position entries
+dbgText	8	charWidth	unk8	compared with the current character width before it is set
+dbgText	C	charHeight	unkC	compared with the current character height before it is set
+dbgText	10	color	unk10	passed to dbgDrawString as the colour
+edit	8	chrIndex	f8	index into gameWork.chrs
+edit	C	flags	fC	bits: 1 on, 0x20 per attack, 0x40 action running
+edit	10	attack	f10	copy of the character's attack at editBeginAction
+edit	14	action	f14	copy of the character's action at editBeginAction
+edit	18	keyCount	f18	editAddKey counts the sorted keys
+edit	520	wait	f520	editWaitFrames counts it
 fight	1C	difficulty	f1C	printed as diffic by fightPrint
-gameWork	0	flags	f0	gameStartFight and gameNextState test and set bits
+fightCam	34	distScale	unk34	multiplies the distance
+fightCam	38	eyeHeightScale	f38/unk38	scales the height of the eye above the ground
+fightCam	3C	atHeightScale	unk3C	scales the height of the target above the ground
+fileCache	0	enabled	unk0	set when the cache has been set up
+fileCache	2	count	unk2	number of entries in use
+fileCache	4	max	unk4	highest entry number
+fileCache	8	entries	unk8	three words an entry: name, offset, size
+fileCache	C	nameBufSize	unkC	size of the buffer for the names
+fileCache	10	nameBuf	unk10	buffer for the names
+fileCache	14	nameEnd	unk14	end of the used part of nameBuf
+gameWork	0	flags	f0	same offset as in the other views
 gameWork	C	phase	fC	gameNextState switches on it: 3 fight, 4 select, 6 opening movie, 7 end
-gameWork	10	mode	f10	game mode, tested everywhere; see gameNextState
-gameWork	18	playerCount	f18	gameUpdatePlayers counts the players joined
+gameWork	10	mode	f10	same offset as in the other views
+gameWork	18	playerCount	f18	same offset as in the other views
 gameWork	30	cpuChr	f30	gameCreateFighters: character of the computer's fighter
 gameWork	34	cpuColor	f34	gameCreateFighters: costume of the computer's fighter
 gameWork	40	opponentCount	f40	opponentsInit*: number of opponents set up
@@ -169,9 +207,62 @@ gameWork	54	playerMax	f54	gameClear sets 4; every loop over the players ends at 
 gameWork	58	winsNeeded	f58	rounds to win, from the options; in the team modes also the team size
 gameWork	98	startStage	f98	gameNextState keeps the stage of the first fight here
 gameWork	664	fight	f664	work of the running fight or select screen
-gameWork	668	chrs	f668	chrCreate stores the character of each player
+gameWork	668	chrA	unk668	first character
+gameWork	66C	chrB	unk66C	second character
 gameWork	68C	debugOn	f68C	enables the debug flags in optionData + 0x54; set by the title screen
+gobj	28	hsd_obj	f28	same field as HSD_GObj in Melee's gobj.h
+heapNode	8	size	unk8	the heap map divides it by the size of a character cell
+heapNode	C	used	unkC	0 for a free block in the heap map
+hitSet	30	flags	unk30	cleared when created; bits of hitSetInit
+hitShape	4	mtx	p4/unk4	matrix of the joint the shape hangs on
+hitShape	C	mtx2	unkC	matrix of the second joint of a capsule
+hitShape	1C	depth	f1C/unk1C	how far the hit goes in; 0 without a hit
+hudBeast	10	cmdHalf	unk10	commands of the half full gauge
+hudBeast	14	cmdFull	unk14	commands of the full gauge
+hudBeast	18	cmdBeast	unk18	commands while in beast form
+hudBeast	28	cmdEmpty	unk28	commands of the empty gauge
+hudCombo	C	cmdHide	unkC	commands that hide the counter
+hudCombo	10	cmdUnits	unk10	commands of the units digit
+hudCombo	14	cmdTens	unk14	commands of the tens digit
+hudCombo	18	cmdLabel	unk18	commands of the word behind the number
+hudCombo	20	tens	unk20	tens digit shown
+hudCombo	24	maxHits	unk24	highest number of hits; shown by trainingInfoDraw
+hudCombo	28	hits	unk28	hits at the last update
+hudCombo	2C	damage	unk2C	damage of the last hit; shown by trainingInfoDraw
+hudCombo	34	comboDamage	unk34	sum of the hits of one combo
+hudCombo	38	maxComboDamage	unk38	highest comboDamage
+hudCombo	3C	totalDamage	unk3C	sum of all hits
+hudCombo	40	showTime	unk40	60 frames after the last hit
 hudLifeGauge	C	damage	unkC	hudUpdateLife: the character's damage the bar was last drawn for
+hudView	8	chrA	unk8	first character
+hudView	C	chrB	unkC	second character
+jobj	14	flags	f14	bits of HSD_JObjSetFlags; tested for 0x800000 and 0x40
+jobjInfo	40	make_mtx	f40	jobjMakeMtx replaces it; same slot as in Melee's HSD_JObjInfo
+listNode	4	prev	unk4	link to the node before
+model	30	jobj	f30	HSD_JObjAnimAll animates it
+modelList	0	count	f0	cleared by the list setup
+motion	0	flags	f0/unk0	2 when created
+motion	4	joints	unk4	tracks of each joint
+motion	C	time	f0C/fC/unkC	printed as the time; the animation functions advance it
+motion	10	timeStep	f10/unk10	1/60 when created; printed as fps
+motion	14	blendEnd	f14/unk14	end time taken from the start of the next motion
+motion	1C	data	f1C/unk1C	the motion being played
+motion	20	actNo	f20/unk20	printed as act_no
+motion	24	map	unk24	joint number in the motion for each joint
+motion	28	mirrorMap	unk28	like map, for the mirrored motion
+motion	2C	jointCount	unk2C	from the model
+motion	30	mtx	unk30	the model's root matrix
+motion	34	banks	p34/unk34	table of motion files, motionSetBank fills it
+motion	38	bankCount	unk38	size of banks
+motion	3C	model	p3C/unk3C	the model the motion moves
+motionData	8	start	f8	printed as the first frame
+motionData	C	end	fC	printed as the last frame
+nameEntry	CC	flags	fCC	bit 1 while the wheel turns
+nameEntry	D8	start	fD8	letter at the start of the wheel
+nameEntry	DC	firstSlot	fDC	sprite of the wheel that is at the first place
+nameEntry	F4	rank	fF4	index into the rank texts
+nameEntry	F8	position	fF8	letter of the name being entered
+nameEntry	FC	name	fFC	the name entered
 obj2d	0	state	f0/unk0	obj2dTask switches on it; 0xF0 deletes the task
 obj2d	4	flags	f4/flags4/unk4	obj2dTask: low 7 bits are the kind, 0x8000 stops the commands, 0x10000 hides the object
 obj2d	8	animFlags	f8/flags8/u8/unk8	obj2dUpdate: one bit for each running interpolation
@@ -242,11 +333,35 @@ obj2d	12C	values	unk12C	obj2dUpdate sends them to the tasks with the number
 obj2d	13C	destValues	unk13C	target of values
 opponent	4	stage	f4	opponentsForPlayer and opponentsInit*: stages 8, 9 and 10 for the last ones
 opponent	6	chr	f6	opponentsInit*: character number
+optionData	28	unlocks2	f28	bits tested for what is unlocked
+pack	0	flags	f0	cleared by the table setup
+pack	4	archive	f4	header of the pack file, freed with the pack
+packEntry	14	offset	f14	position in the pack file, given to F_LoadSize
+packEntry	18	packedSize	f18	bytes read; third argument of lzDecode
+packEntry	1C	size	f1c	last argument of lzDecode
+packHeader	4	count	f4	number of entries searched
+packHeader	8	entries	f8	table of the files in the pack
+padMenu	28	repeatStart	h28	item REPEAT_START, padConfig + 0
+padMenu	2A	repeatInterval	h2A	item REPEAT_INTERVAL, padConfig + 4
+padMenu	2C	adcType	h2C	item ADC_TYPE, padConfig + 8
+padMenu	2E	adcTh	h2E	item ADC_TH, padConfig + 9
+padMenu	30	adcAngle	h30	item ADC_ANGLE, padConfig + 0xC in degrees
+padMenu	32	stickType	h32	item STICK_TYPE, padConfig + 0x10
+padMenu	34	stickShift	h34	item STICK_SHIFT, padConfig + 0x11
+padMenu	36	stickMax	h36	item STICK_MAX, padConfig + 0x12
+padMenu	38	stickMin	h38	item STICK_MIN, padConfig + 0x13
+padMenu	3A	stickScale	h3A	item STICK_SCALE, padConfig + 0x14
+padMenu	44	lrShift	h44	item LR_SHIFT, padConfig + 0x19
+padMenu	46	lrMax	h46	item LR_MAX, padConfig + 0x1A
+padMenu	48	lrMin	h48	item LR_MIN, padConfig + 0x1B
+padMenu	4A	lrScale	h4A	item LR_SCALE, padConfig + 0x1C
+padMenu	4C	crossDir	h4C	item CROSS_DIR, padConfig + 0x1D
 padState	20	repeat	f20/unk0/unk20/w20	padUpdate copies the pad's repeat
 padState	24	held	f24/unk24/unk4/w24	padUpdate copies the pad's buttons
 padState	28	pressed	f28/unk28/unk8/w28	padUpdate copies the pad's trigger
 padState	2C	released	f2C	padUpdate copies the pad's release
 padState	38	err	f38/w38	padUpdate: getPadError, below 0 when the controller is missing
+pauseMenu	1C	step	f1C/w1c	switch of the menu task
 player	0	flags	f0/f4C/s0	bits: 1 exists, 2 joined, 4 winner, 0x40 character chosen
 player	4	index	f4	playerInit stores the player number
 player	6	state	f6/s6	playerUpdate switches on it: 0 absent, 1 joining, 2 playing, 3 continue
@@ -260,6 +375,56 @@ player	30	keptForm	unk30	lifeReset moves it to the character's form
 player	32	keptBeast	unk32	lifeReset moves it to the character's beast gauge
 player	64	members	f64	characters of the team, from dbgSelectDecide
 player	88	memberColors	f88	costumes of the team, from dbgSelectDecide
+replayChr	0	script	unk0	copy of the character's script memory
+replayChr	8	models	unk8	copies of three models
+replayChr	20	formData	unk20	copies of the data of three forms
+replayChr	38	hitSet	unk38	copy of the character's hit set
+replayCtrl	30	fight	unk30	the fight work the replay belongs to
+replayEntry	4	frame	f4/unk4	frame number of the snapshot
+replayEntry	6	fightTime	f6/unk6	copied back to the time of the fight
+replayEntry	8	scriptA	f8/unk8	copy of the first character's script memory
+replayEntry	C	scriptASize	fc/unkC	heap size of that block
+replayEntry	10	model0A	f10/unk10	copy of the first character's first model
+replayEntry	14	model1A	f14/unk14	copy of the first character's second model
+replayEntry	18	model3A	f18/unk18	copy of the first character's fourth model
+replayEntry	1C	model0ASize	f1c/unk1C	heap size of that block
+replayEntry	20	model1ASize	f20/unk20	heap size of that block
+replayEntry	24	model3ASize	f24/unk24	heap size of that block
+replayEntry	28	formData0A	f28/unk28	copy of the first character's data of the first form
+replayEntry	2C	formData1A	f2c/unk2C	copy of the first character's data of the second form
+replayEntry	30	formData3A	f30/unk30	copy of the first character's data of the fourth form
+replayEntry	34	formData0ASize	f34/unk34	heap size of that block
+replayEntry	38	formData1ASize	f38/unk38	heap size of that block
+replayEntry	3C	formData3ASize	f3c/unk3C	heap size of that block
+replayEntry	40	hitSetA	f40/unk40	copy of the first character's hit set
+replayEntry	4C	hitSetASize	f4c/unk4C	heap size of that block
+replayEntry	58	scriptB	f58/unk58	copy of the second character's script memory
+replayEntry	5C	scriptBSize	f5c/unk5C	heap size of that block
+replayEntry	60	model0B	f60/unk60	copy of the second character's first model
+replayEntry	64	model1B	f64/unk64	copy of the second character's second model
+replayEntry	68	model3B	f68/unk68	copy of the second character's fourth model
+replayEntry	6C	model0BSize	f6c/unk6C	heap size of that block
+replayEntry	70	model1BSize	f70/unk70	heap size of that block
+replayEntry	74	model3BSize	f74/unk74	heap size of that block
+replayEntry	78	formData0B	f78/unk78	copy of the second character's data of the first form
+replayEntry	7C	formData1B	f7c/unk7C	copy of the second character's data of the second form
+replayEntry	80	formData3B	f80/unk80	copy of the second character's data of the fourth form
+replayEntry	84	formData0BSize	f84/unk84	heap size of that block
+replayEntry	88	formData1BSize	f88/unk88	heap size of that block
+replayEntry	8C	formData3BSize	f8c/unk8C	heap size of that block
+replayEntry	90	hitSetB	f90/unk90	copy of the second character's hit set
+replayEntry	9C	hitSetBSize	f9c/unk9C	heap size of that block
+replayEntry	A8	stageScript	fa8/unkA8	copy of the stage's script memory
+replayEntry	AC	stageScriptSize	fac/unkAC	heap size of that block
+replayEntry	B0	walls	fb0/unkB0	copy of the wall line table, 0x10 bytes each
+replayEntry	B4	chunks	fb4/unkB4	copy of the breakable walls, 0x34 bytes each
+replayEntry	B8	wallsSize	fb8/unkB8	count times 0x10
+replayEntry	BC	chunksSize	fbc/unkBC	count times 0x34
+replayEntry	C0	stageHitSetA	fc0/unkC0	copy of the first hit set of the stage
+replayEntry	C4	stageHitSetB	fc4/unkC4	copy of the second hit set of the stage
+replayEntry	C8	stageHitSetASize	fc8/unkC8	heap size of that block
+replayEntry	CC	stageHitSetBSize	fcc/unkCC	heap size of that block
+scriptTask	18	work	f18/unk18	memory of the script, copied by the replay
 selectLoader	14	chr	unk_14	per player: character of the preview, passed to chrCreate
 selectLoader	24	color	unk_24	per player: costume of the preview, passed to chrCreate
 selectLoader	44	step	unk_44	per player: loading step, dbgSelectPreviewTask switches on it
@@ -289,3 +454,57 @@ selectWork	68	color	f68/unk68/unk_68	per player: costume, changed by button X
 selectWork	78	memberCount	f78/unk78	per player: team members chosen so far, compared with the team size
 selectWork	88	members	f88/unk88	per player: characters of the team members chosen
 selectWork	118	memberColors	f118/unk118	per player: costumes of the team members chosen
+shards	8	flags	unk8	from the parameters
+shards	10	timer	unk10	frames left
+shards	14	frame	unk14	frames since the start
+shards	18	owner	unk18	what broke
+shards	54	hitFlags	unk54	flags of the hit set at node
+shards	58	hitCount	unk58	number of shapes in the hit set at node
+shards	868	bounces	unk868	cleared at the start, counted on the ground
+shards	8E8	gravity	unk8E8	-0.1 at the start
+shards	968	rotX	unk968	random spin
+shards	9E8	rotZ	unk9E8	random spin
+shards	BE8	vel	unkBE8	start speed
+stageChunk	4	group	f4	chunks with the same number are damaged together
+stageChunk	8	maxDamage	f8/h8	the chunk breaks when damage reaches it
+stageChunk	A	damage	fA/hA	sum of the hits; -1 when broken
+stageChunk	C	jointWhole	hC	joint shown while undamaged
+stageChunk	E	jointCracked	hE	joint shown above half of maxDamage
+stageChunk	10	jointBroken	h10	joint shown when broken
+stageChunk	1C	jointIntact	h1C	second joint, hidden when broken
+stageChunk	1E	jointRubble	h1E	second joint, shown only when broken
+stageChunk	20	breakTime	f20	30 frames after breaking until the shape is switched off
+stageChunk	24	shakeX	f24	swings by -0.8 each time
+stageChunk	28	shakeY	f28	swings by -0.8 each time
+stageChunk	2C	shakeZ	f2C	a tenth of the damage; swings by -0.8 each time
+stageHitSet	3C	shapes	p3C	array of hit shapes, 0x40 bytes each
+stageWork	C	script	unkC	script of the stage, copied by the replay
+stageWork	10	model0	p10	updated by modelUpdateAll with the five after it
+stageWork	14	model1	p14	updated by modelUpdateAll
+stageWork	18	model2	p18	updated by modelUpdateAll
+stageWork	1C	model3	p1C	updated by modelUpdateAll
+stageWork	20	model4	p20	updated by modelUpdateAll
+stageWork	24	model5	p24	updated by modelUpdateAll
+stageWork	38	wallCount	unk38	0x10 bytes each
+stageWork	3C	walls	unk3C	wall line table
+stageWork	40	chunkCount	unk40	0x34 bytes each
+stageWork	44	chunks	unk44	breakable walls
+stageWork	48	hitSetA	unk48	first hit set
+stageWork	4C	hitSetB	t4C	second hit set
+stageWork	AC	animFrame	fAC	animation time of model0, from modelGetAnimFrame
+task	8	func	f8/unk8	taskFind compares it with the function asked for; taskRunAll calls it
+task	C	param	unkC	third argument of taskCreateFromPool
+trainingMenu	20	timer	w20	counts the closing frames; the step ends after 10
+trainingMenu	24	result	w24	stored in sysWork + 0x5C when the menu ends
+trainingMenu	28	pad	w28	index of the controller that opened the menu; negative with a controller error
+trainingMenu	2C	action	h2c	item ACTION of trainingMenuItem
+trainingMenu	2E	allDisplay	h2e	item ALL DISPLAY
+trainingMenu	30	block	h30	item BLOCK
+trainingMenu	32	inputDisplay	h32	item INPUT DISPLAY
+trainingMenu	34	quickRecovery	h34	item QUICK RECOVERY
+trainingMenu	36	airRecovery	h36	item AIR RECOVERY
+trainingMenu	38	counterHit	h38	item COUNTER HIT
+trainingMenu	3A	beastorize	h3a	item BEASTORIZE
+trainingMenu	3C	evadeThrows	h3c	item EVADE THROWS
+trainingMenu	3E	risingAttack	h3e	item RISING ATTACK
+trainingMenu	40	gaugeRecovery	h40	item GAUGE RECOVERY

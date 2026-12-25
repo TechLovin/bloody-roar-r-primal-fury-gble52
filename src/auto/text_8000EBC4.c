@@ -4,12 +4,12 @@
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
 extern void *assetLoad(s32, s32);
-typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
-typedef struct PHead { u32 unk0; s16 unk4; u32 *unk8; u32 unkC; PNode *unk10; PNode *unk14; } PHead;
+typedef struct PNode { u32 *item; void *prev; struct PNode *next; } PNode;
+typedef struct PHead { u32 unk0; s16 count; u32 *pool; u32 unkC; PNode *unk10; PNode *unk14; } PHead;
 typedef struct PLnk { u32 unk0; struct PLnk **unk4; } PLnk;
 typedef struct PRing { u32 unk0; u32 unk4; PLnk *unk8; } PRing;
 typedef struct PFree { struct PFree *next; } PFree;
-typedef struct PEnt { u32 unk0; u32 unk4; void *unk8; void *unkC; void *unk10; char name[0x10]; u32 unk24; u32 unk28; u32 unk2C; u32 unk30; u32 unk34; u32 unk38; u32 unk3C; } PEnt;
+typedef struct PEnt { u32 flags; u32 unk4; void *unk8; void *prev; void *next; char name[0x10]; u32 archive; u32 sceneData; u32 jcv; u32 motion; u32 particles; u32 unk38; u32 unk3C; } PEnt;
 extern PHead assetList;
 
 /* Debug reports are compiled out; their arguments are still evaluated. */
@@ -36,15 +36,15 @@ void assetInit(s32 arg0) {
     PHead *h = &assetList;
     if (arg0 == 0) {
         h->unk0 = 0;
-        h->unk4 = 0;
+        h->count = 0;
         *(s16 *)((u8 *)h + 6) = 0;
-        h->unk8 = 0;
+        h->pool = 0;
     } else {
         PNode *n;
         h->unk0 = 0;
-        h->unk4 = 0;
+        h->count = 0;
         *(s16 *)((u8 *)h + 6) = arg0;
-        h->unk8 = (u32 *)poolCreate(*(s16 *)((u8 *)h + 6), 0x40);
+        h->pool = (u32 *)poolCreate(*(s16 *)((u8 *)h + 6), 0x40);
         n = (PNode *)&h->unkC;
         n->item = (u32 *)1;
         h->unk10 = n;
@@ -57,15 +57,15 @@ s32 assetFreeByData(u32 arg0, u32 arg1) {
     PEnt *e;
     PNode *next;
     s32 i = 0;
-    if (assetList.unk8 == NULL) {
+    if (assetList.pool == NULL) {
         return 0;
     }
     n = assetList.unk14;
     while ((u32)n->item != 1) {
         next = n->next;
         e = (PEnt *)n->item;
-        if ((arg1 & 2) && e->unk30 == arg0) { assetFree((u32 *)e); i++; }
-        if ((arg1 & 4) && e->unk34 == arg0) { assetFree((u32 *)e); i++; }
+        if ((arg1 & 2) && e->motion == arg0) { assetFree((u32 *)e); i++; }
+        if ((arg1 & 4) && e->particles == arg0) { assetFree((u32 *)e); i++; }
         if ((arg1 & 8) && e->unk38 == arg0) { assetFree((u32 *)e); i++; }
         if ((arg1 & 0x10) && e->unk3C == arg0) { assetFree((u32 *)e); i++; }
         n = next;
@@ -79,7 +79,7 @@ s32 assetFreeByName(s32 arg0, u32 arg1, u32 arg2) {
     u32 *it;
     PNode *next;
     s32 i = 0;
-    if (assetList.unk8 == NULL) {
+    if (assetList.pool == NULL) {
         return 0;
     }
     n = assetList.unk14;
@@ -100,7 +100,7 @@ s32 assetFreeByFlags(u32 arg0, u32 arg1) {
     PNode *next;
     u32 v;
     s32 i = 0;
-    if (assetList.unk8 == NULL) {
+    if (assetList.pool == NULL) {
         return 0;
     }
     n = assetList.unk14;
@@ -130,45 +130,45 @@ u32 assetFree(u32 *arg0) {
     if (e == NULL) {
         return (u32)arg0;
     }
-    if (e->unk0 == 0U) {
+    if (e->flags == 0U) {
         return (u32)arg0;
     }
-    assetList.unk4--;
-    ret = (PNode *)e->unk10;
-    e->unk0 = 0;
+    assetList.count--;
+    ret = (PNode *)e->next;
+    e->flags = 0;
     e->unk4 = 0;
     e->name[0] = 0;
-    if (e->unk24 != 0U) {
-        assetFreeArchive((u8 *)e->unk24);
-        e->unk24 = 0;
+    if (e->archive != 0U) {
+        assetFreeArchive((u8 *)e->archive);
+        e->archive = 0;
     }
-    if (e->unk28 != 0U) {
-        e->unk28 = 0;
+    if (e->sceneData != 0U) {
+        e->sceneData = 0;
     }
-    if (e->unk2C != 0U) {
-        heapFree(mainHeap, (void *)e->unk2C);
-        e->unk2C = 0;
+    if (e->jcv != 0U) {
+        heapFree(mainHeap, (void *)e->jcv);
+        e->jcv = 0;
     }
-    if (e->unk30 != 0U) {
-        heapFree(mainHeap, (void *)e->unk30);
-        e->unk30 = 0;
+    if (e->motion != 0U) {
+        heapFree(mainHeap, (void *)e->motion);
+        e->motion = 0;
     }
-    if (e->unk34 != 0U) {
-        u32 *p = (u32 *)e->unk34;
+    if (e->particles != 0U) {
+        u32 *p = (u32 *)e->particles;
         if (p[0] != 0U) {
             heapFree(mainHeap, (void *)p[0]);
         }
-        if (((u32 *)e->unk34)[1] != 0U) {
-            heapFree(mainHeap, (void *)((u32 *)e->unk34)[1]);
+        if (((u32 *)e->particles)[1] != 0U) {
+            heapFree(mainHeap, (void *)((u32 *)e->particles)[1]);
         }
-        if (((u32 *)e->unk34)[2] != 0U) {
-            heapFree(mainHeap, (void *)((u32 *)e->unk34)[2]);
+        if (((u32 *)e->particles)[2] != 0U) {
+            heapFree(mainHeap, (void *)((u32 *)e->particles)[2]);
         }
-        if (((u32 *)e->unk34)[3] != 0U) {
-            heapFree(mainHeap, (void *)((u32 *)e->unk34)[3]);
+        if (((u32 *)e->particles)[3] != 0U) {
+            heapFree(mainHeap, (void *)((u32 *)e->particles)[3]);
         }
-        heapFree(mainHeap, (void *)e->unk34);
-        e->unk34 = 0;
+        heapFree(mainHeap, (void *)e->particles);
+        e->particles = 0;
     }
     if (e->unk38 != 0U) {
         heapFree(mainHeap, (void *)e->unk38);
@@ -178,12 +178,12 @@ u32 assetFree(u32 *arg0) {
         heapFree(mainHeap, (void *)e->unk3C);
         e->unk3C = 0;
     }
-    a = (PNode *)e->unkC;
-    b = (PNode *)e->unk10;
+    a = (PNode *)e->prev;
+    b = (PNode *)e->next;
     a->next = b;
-    b->unk4 = a;
+    b->prev = a;
     q = (u32 *)e - 1;
-    head = (u32 **)assetList.unk8;
+    head = (u32 **)assetList.pool;
     *q = (u32)*head;
     *head = q;
     return *(u32 *)ret;
@@ -201,13 +201,13 @@ PEnt *assetNew(const char *name) {
     PFree *f;
     PRing *r;
     u32 pad[2];
-    h->unk4++;
-    f = *(PFree **)h->unk8;
+    h->count++;
+    f = *(PFree **)h->pool;
     if (f == NULL) {
         e = NULL;
     } else {
         e = (PEnt *)((u32 *)f + 1);
-        *(PFree **)h->unk8 = f->next;
+        *(PFree **)h->pool = f->next;
     }
     if (e == NULL) {
         *(u32 *)1 = 0;
@@ -215,17 +215,17 @@ PEnt *assetNew(const char *name) {
     r = (PRing *)h->unk10;
     r->unk8->unk4 = (PLnk **)&e->unk8;
     e->unk8 = e;
-    e->unkC = r;
-    e->unk10 = r->unk8;
+    e->prev = r;
+    e->next = r->unk8;
     r->unk8 = (PLnk *)&e->unk8;
     assetCopyName(e->name, name);
-    e->unk0 = 0;
+    e->flags = 0;
     e->unk4 = 0;
-    e->unk24 = 0;
-    e->unk28 = 0;
-    e->unk2C = 0;
-    e->unk30 = 0;
-    e->unk34 = 0;
+    e->archive = 0;
+    e->sceneData = 0;
+    e->jcv = 0;
+    e->motion = 0;
+    e->particles = 0;
     e->unk3C = 0;
     e->unk38 = 0;
     return e;
@@ -236,7 +236,7 @@ u32 *assetGetNth(u32 arg0, u32 arg1, s32 arg2) {
     u32 *it;
     PNode *n;
     s32 i = 0;
-    if (assetList.unk8 == NULL) {
+    if (assetList.pool == NULL) {
         return NULL;
     }
     n = assetList.unk14;
@@ -256,7 +256,7 @@ u32 *assetGetNth(u32 arg0, u32 arg1, s32 arg2) {
 s32 assetGetCount(u32 arg0, u32 arg1) {
     PNode *n;
     s32 i = 0;
-    if (assetList.unk8 == NULL) {
+    if (assetList.pool == NULL) {
         return 0;
     }
     n = assetList.unk14;
@@ -408,22 +408,22 @@ void *assetLoad(s32 arg0, s32 flags) {
             return NULL;
         }
         ent = assetNew(path);
-        ent->unk24 = (u32)data;
-        ent->unk28 = (u32)scene;
-        ent->unk0 = flags;
-        ent->unk2C = 0;
+        ent->archive = (u32)data;
+        ent->sceneData = (u32)scene;
+        ent->flags = flags;
+        ent->jcv = 0;
         setExtension(path, (const char *)arg0, ".jcv");
         if (F_IsFile(path) == 0) {
             s32 i;
             s32 cnt = 0;
-            ent->unk2C = (u32)assetLoadFile(path, flags & 0x800);
-            for (i = 0; ((u32 *)ent->unk2C)[i] != 0; i++) {
-                ((u32 *)ent->unk2C)[i] += ent->unk2C;
+            ent->jcv = (u32)assetLoadFile(path, flags & 0x800);
+            for (i = 0; ((u32 *)ent->jcv)[i] != 0; i++) {
+                ((u32 *)ent->jcv)[i] += ent->jcv;
                 cnt++;
             }
             for (i = 0; i < cnt; i++) {
-                ((u32 **)ent->unk2C)[i][0] += ent->unk2C;
-                ((u32 **)ent->unk2C)[i][1] += ent->unk2C;
+                ((u32 **)ent->jcv)[i][0] += ent->jcv;
+                ((u32 **)ent->jcv)[i][1] += ent->jcv;
             }
         }
         GXInvalidateVtxCache();
@@ -436,8 +436,8 @@ void *assetLoad(s32 arg0, s32 flags) {
         }
         motRelocate(data);
         ent = assetNew(path);
-        ent->unk30 = (u32)data;
-        ent->unk0 = flags;
+        ent->motion = (u32)data;
+        ent->flags = flags;
     }
     if (flags & 4) {
         u32 *ptl = assetAlloc(0x10, flags & 0x800);
@@ -469,8 +469,8 @@ void *assetLoad(s32 arg0, s32 flags) {
         ptl[3] = (u32)assetLoadFile(path, flags & 0x800);
         setExtension(path, (const char *)arg0, ".ptl");
         ent = assetNew(path);
-        ent->unk34 = (u32)ptl;
-        ent->unk0 = flags;
+        ent->particles = (u32)ptl;
+        ent->flags = flags;
     }
     if (flags & 8) {
         data = assetLoadFile(path, flags & 0x800);
@@ -480,7 +480,7 @@ void *assetLoad(s32 arg0, s32 flags) {
         ent = assetNew(path);
         ent->unk38 = (u32)data;
         txgRelocate((void *)ent->unk38, 0);
-        ent->unk0 = flags;
+        ent->flags = flags;
     }
     if (flags & 0x10) {
         data = assetLoadFile(path, flags & 0x800);
@@ -489,7 +489,7 @@ void *assetLoad(s32 arg0, s32 flags) {
         }
         ent = assetNew(path);
         ent->unk3C = (u32)data;
-        ent->unk0 = flags;
+        ent->flags = flags;
     }
     return ent;
 }
@@ -527,17 +527,17 @@ void assetReport(s32 arg0) {
     PEnt *e;
     PNode *n = assetList.unk14;
     while ((u32)(e = (PEnt *)n->item) != 1) {
-        if (e->unk24 != 0) {
-            SCENE_REPORT(e->unk24);
+        if (e->archive != 0) {
+            SCENE_REPORT(e->archive);
         }
-        if (e->unk28 != 0) {
-            SCENE_REPORT(e->unk28);
+        if (e->sceneData != 0) {
+            SCENE_REPORT(e->sceneData);
         }
-        if (e->unk30 != 0) {
-            SCENE_REPORT(e->unk30);
+        if (e->motion != 0) {
+            SCENE_REPORT(e->motion);
         }
-        if (e->unk34 != 0) {
-            SCENE_REPORT(e->unk34);
+        if (e->particles != 0) {
+            SCENE_REPORT(e->particles);
         }
         if (e->unk3C != 0) {
             SCENE_REPORT(e->unk3C);
@@ -545,17 +545,17 @@ void assetReport(s32 arg0) {
         if (e->unk38 != 0) {
             SCENE_REPORT(e->unk38);
         }
-        if (arg0 != 0 && e->unk24 != 0) {
-            assetReportArchive((void *)e->unk24);
+        if (arg0 != 0 && e->archive != 0) {
+            assetReportArchive((void *)e->archive);
         }
-        if (arg0 != 0 && e->unk28 != 0) {
-            assetReportScene((u32 **)e->unk28);
+        if (arg0 != 0 && e->sceneData != 0) {
+            assetReportScene((u32 **)e->sceneData);
         }
-        if (arg0 != 0 && e->unk30 != 0) {
-            assetReportMot((void *)e->unk30);
+        if (arg0 != 0 && e->motion != 0) {
+            assetReportMot((void *)e->motion);
         }
-        if (arg0 != 0 && e->unk34 != 0) {
-            assetReportPtl((void *)e->unk34);
+        if (arg0 != 0 && e->particles != 0) {
+            assetReportPtl((void *)e->particles);
         }
         n = n->next;
     }

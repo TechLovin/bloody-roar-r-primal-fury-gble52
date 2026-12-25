@@ -21,7 +21,7 @@ Obj8958 dbgText;
 typedef struct Ent8D70 { s32 a, b, c, d, e; f32 x, y; char buf[0x80]; } Ent8D70;
 extern int heapAlloc();
 extern void vsprintf(void *, const char *, void *);
-typedef struct EN8EC4 { struct EN8EC4 *next; int unk4; int unk8; int unkC; int unk10; } EN8EC4;
+typedef struct EN8EC4 { struct EN8EC4 *next; int kind; int charWidth; int charHeight; int color; } EN8EC4;
 extern f32 lbl_801FF480, lbl_801FF484, dbgSavedX, dbgSavedY;
 extern int dbgTextColors[];
 
@@ -239,16 +239,16 @@ void dbgTextDraw(void) {
         p = (EN8EC4 *)dbgText.e;
         k = 10000.0f;
         for (; p != 0; p = p->next) {
-            switch (p->unk4) {
+            switch (p->kind) {
             case 0:
-                if (k != (f32)p->unk8) {
-                    dbgText.k = dbgText.g = (f32)p->unk8;
+                if (k != (f32)p->charWidth) {
+                    dbgText.k = dbgText.g = (f32)p->charWidth;
                 }
-                if (k != (f32)p->unkC) {
-                    dbgText.l = (f32)p->unkC;
+                if (k != (f32)p->charHeight) {
+                    dbgText.l = (f32)p->charHeight;
                 }
                 dbgSetupGX();
-                dbgDrawString((char *)p + 0x1C, *(GXColor *)&p->unk10, (Ent8D70 *)p);
+                dbgDrawString((char *)p + 0x1C, *(GXColor *)&p->color, (Ent8D70 *)p);
                 break;
             }
         }

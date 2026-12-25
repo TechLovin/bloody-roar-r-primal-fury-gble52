@@ -3,9 +3,9 @@
 
 extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
-typedef struct ArE { u32 flags; s16 f4; s16 pad6; s16 f8; s16 fA; u8 padC[0xA]; s16 f16; s16 f18; u8 pad1A[6]; s16 f20; u8 pad22[2]; f32 f24, f28, f2C; u32 pad30; } ArE;
-typedef struct ArT { u8 pad[0x3C]; f32 *p3C; } ArT;
-typedef struct ArO { u32 flags; u8 pad4[0x3C]; s32 count; ArE *ents; u8 pad48[4]; ArT *t4C; } ArO;
+typedef struct ArE { u32 flags; s16 group; s16 pad6; s16 maxDamage; s16 damage; u8 padC[0xA]; s16 f16; s16 f18; u8 pad1A[6]; s16 breakTime; u8 pad22[2]; f32 shakeX, shakeY, shakeZ; u32 pad30; } ArE;
+typedef struct ArT { u8 pad[0x3C]; f32 *shapes; } ArT;
+typedef struct ArO { u32 flags; u8 pad4[0x3C]; s32 count; ArE *ents; u8 pad48[4]; ArT *hitSetB; } ArO;
 extern s32 shardCreate(void *, void *, s32);
 extern void PSMTXConcat(void *, void *, void *);
 extern f32 PSVECMag(void *);
@@ -15,15 +15,15 @@ extern f32 PSVECMag(void *);
 #define STAGE_REPORT (void)
 typedef struct Ent48BA8 { u32 flags; s32 unk4; s32 unk8; s32 unkC; } Ent48BA8;
 typedef struct Obj48BA8 { u8 pad[0x38]; s32 count38; Ent48BA8 *ents3C; s32 count40; ArE *ents44; } Obj48BA8;
-typedef struct Sub17 { u32 flags; u8 pad[0x18]; f32 f1C; u8 pad2[0x20]; } Sub17;
+typedef struct Sub17 { u32 flags; u8 pad[0x18]; f32 depth; u8 pad2[0x20]; } Sub17;
 typedef struct Node17 { u8 pad[0xC]; struct Node17 *next; u8 pad2[0x24]; s32 count; u8 pad3[4]; Sub17 *items; } Node17;
 typedef struct { u32 flags; char pad4[0xA4]; char *obj; char padAC[8]; } Fn48764Ent;
 typedef struct { char pad[0x38]; Fn48764Ent *ents; } Fn48764Ctx;
 typedef struct EntA { u32 flags; f32 pos[3]; u8 pad2[0x98]; void *obj; u8 pad3[8]; } EntA;
 typedef struct MgrA { u8 pad[0x38]; EntA *ents; } MgrA;
 typedef struct OwnA { u32 flags; u8 pad[0x14]; MgrA *m18; u8 pad2[4]; MgrA *m20; } OwnA;
-typedef struct InA { u32 flags; u8 pad[4]; s16 h8; s16 hA; s16 hC; s16 hE; s16 h10; u8 pad2[0xa]; s16 h1C; s16 h1E; u8 pad3[0xc]; f32 f2C; } InA;
-typedef struct OutA { s32 pad; void *p4; } OutA;
+typedef struct InA { u32 flags; u8 pad[4]; s16 maxDamage; s16 damage; s16 jointWhole; s16 jointCracked; s16 jointBroken; u8 pad2[0xa]; s16 jointIntact; s16 jointRubble; u8 pad3[0xc]; f32 shakeZ; } InA;
+typedef struct OutA { s32 pad; void *mtx; } OutA;
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
@@ -39,7 +39,7 @@ extern void PSMTXIdentity(void *);
 extern void __assert(void *, int, void *);
 extern void HSD_JObjSetupMatrixSub(void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
-typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
+typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
 extern char lbl_801FE128, lbl_801FE130;
 
 static inline s32 eobj_check2(EObj *o) {
@@ -48,7 +48,7 @@ static inline s32 eobj_check2(EObj *o) {
         __assert(&lbl_801FE128, 0x232, &lbl_801FE130);
     }
     r = 0;
-    if (!(o->f14 & 0x800000) && (o->f14 & 0x40)) {
+    if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
         r = 1;
     }
     return r;
@@ -305,7 +305,7 @@ static inline void *getEntMtx(void *obj) {
 void stageShowWall(OwnA *o, InA *in, OutA *out, s32 unused_arg) {
     MgrA *m;
     s32 st = 0;
-    s32 idx = in->hC;
+    s32 idx = in->jointWhole;
     void *obj;
     u32 t = in->flags & 0x10;
     if (t == 0) {
@@ -314,49 +314,49 @@ void stageShowWall(OwnA *o, InA *in, OutA *out, s32 unused_arg) {
     if (t != 0) {
         m = o->m20;
     }
-    if (in->hA < 0) {
-        idx = in->h10;
+    if (in->damage < 0) {
+        idx = in->jointBroken;
         st = 2;
-    } else if (in->hA > in->h8 / 2) {
+    } else if (in->damage > in->maxDamage / 2) {
         st = 1;
-        idx = in->hE;
+        idx = in->jointCracked;
     }
-    if (in->hC >= 0) {
-        set80046D0C(m->ents[in->hC].pos, 0.0f, 0.0f, 0.0f);
-        m->ents[in->hC].flags |= 0x40;
-        m->ents[in->hC].flags &= ~6;
-        obj = m->ents[in->hC].obj;
-        m->ents[in->hC].flags &= ~0x30000;
+    if (in->jointWhole >= 0) {
+        set80046D0C(m->ents[in->jointWhole].pos, 0.0f, 0.0f, 0.0f);
+        m->ents[in->jointWhole].flags |= 0x40;
+        m->ents[in->jointWhole].flags &= ~6;
+        obj = m->ents[in->jointWhole].obj;
+        m->ents[in->jointWhole].flags &= ~0x30000;
         HSD_JObjSetFlagsAll(obj, 0x10);
-        if (idx != in->hC) {
-            out->p4 = getEntMtx(m->ents[in->hC].obj);
+        if (idx != in->jointWhole) {
+            out->mtx = getEntMtx(m->ents[in->jointWhole].obj);
         }
     }
-    if (in->hE >= 0) {
-        set80046D0C(m->ents[in->hE].pos, 0.0f, 0.0f, 0.0f);
-        m->ents[in->hE].flags |= 0x40;
-        m->ents[in->hE].flags &= ~6;
-        obj = m->ents[in->hE].obj;
-        m->ents[in->hE].flags &= ~0x30000;
+    if (in->jointCracked >= 0) {
+        set80046D0C(m->ents[in->jointCracked].pos, 0.0f, 0.0f, 0.0f);
+        m->ents[in->jointCracked].flags |= 0x40;
+        m->ents[in->jointCracked].flags &= ~6;
+        obj = m->ents[in->jointCracked].obj;
+        m->ents[in->jointCracked].flags &= ~0x30000;
         HSD_JObjSetFlagsAll(obj, 0x10);
-        if (idx != in->hE) {
-            out->p4 = getEntMtx(m->ents[in->hE].obj);
+        if (idx != in->jointCracked) {
+            out->mtx = getEntMtx(m->ents[in->jointCracked].obj);
         }
     }
-    if (in->h10 >= 0) {
-        obj = m->ents[in->h10].obj;
-        m->ents[in->h10].flags &= ~0x30000;
+    if (in->jointBroken >= 0) {
+        obj = m->ents[in->jointBroken].obj;
+        m->ents[in->jointBroken].flags &= ~0x30000;
         HSD_JObjSetFlagsAll(obj, 0x10);
     }
-    if (in->h1C >= 0) {
-        obj = m->ents[in->h1C].obj;
+    if (in->jointIntact >= 0) {
+        obj = m->ents[in->jointIntact].obj;
         HSD_JObjClearFlagsAll(obj, 0x10);
         if (((o->flags & 0x10) && !(in->flags & 0x10)) || st == 2) {
             HSD_JObjSetFlagsAll(obj, 0x10);
         }
     }
-    if (in->h1E >= 0) {
-        obj = m->ents[in->h1E].obj;
+    if (in->jointRubble >= 0) {
+        obj = m->ents[in->jointRubble].obj;
         HSD_JObjClearFlagsAll(obj, 0x10);
         if (st < 2) {
             HSD_JObjSetFlagsAll(obj, 0x10);
@@ -368,8 +368,8 @@ void stageShowWall(OwnA *o, InA *in, OutA *out, s32 unused_arg) {
         HSD_JObjClearFlagsAll(obj, 0x10);
         set80046D0C(m->ents[idx].pos, 0.0f, 0.0f, 0.0f);
         if (st != 2) {
-            if (in->f2C < 0.0f) {
-                m->ents[idx].pos[2] = 1.5 * in->f2C;
+            if (in->shakeZ < 0.0f) {
+                m->ents[idx].pos[2] = 1.5 * in->shakeZ;
             }
         }
         m->ents[idx].flags |= 0x40;
@@ -408,9 +408,9 @@ void *stageGetCenterMtx(void) {
 typedef struct Vec474AC { f32 x, y, z; } Vec474AC;
 typedef struct Hit474AC {
     u32 flags;
-    void *unk4;
+    void *mtx;
     s32 unk8;
-    void *unkC;
+    void *mtx2;
     s32 pad10[4];
     f32 top[4];
     f32 bottom[4];
@@ -432,8 +432,8 @@ s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
     }
     p = &hit;
     p->flags = 8;
-    p->unk4 = sysWork;
-    p->unkC = sysWork;
+    p->mtx = sysWork;
+    p->mtx2 = sysWork;
     copyVec800474AC((Vec474AC *)hit.top, (Vec474AC *)arg0);
     copyVec800474AC((Vec474AC *)hit.bottom, (Vec474AC *)arg0);
     hit.top[1] = -1000.0f;
@@ -458,7 +458,7 @@ s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
             Sub17 *s = n->items;
             s32 i;
             for (i = 0; i < n->count; i++, s++) {
-                if (!(s->flags & 3) && 0.0f != s->f1C) {
+                if (!(s->flags & 3) && 0.0f != s->depth) {
                     r |= s->flags & 0xC000F000;
                 }
             }
@@ -491,11 +491,11 @@ void stagePlayWallSound(void *arg0, s32 arg1) {
 
 void stageDamageWalls(ArO *o, s32 a, s32 mode) {
     s32 i;
-    if (o->t4C != NULL) {
+    if (o->hitSetB != NULL) {
         for (i = 0; i < o->count; i++) {
             ArE *e = &o->ents[i];
-            if (e->fA >= 0) {
-                if (0.0f != *(f32 *)((u8 *)o->t4C->p3C + i * 0x40 + 0x1C)) {
+            if (e->damage >= 0) {
+                if (0.0f != *(f32 *)((u8 *)o->hitSetB->shapes + i * 0x40 + 0x1C)) {
                     if (o->flags & 0x2000000) {
                         o->flags &= ~0x2000000;
                         stagePlayWallSound(e, 0);
@@ -503,11 +503,11 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
                     switch (mode) {
                     case 0:
                         if (!(e->flags & 1)) {
-                            if (!(e->flags & 8) && e->fA >= 0) {
+                            if (!(e->flags & 8) && e->damage >= 0) {
                                 if (a >= 0x14) {
-                                    s32 n = e->fA + a;
-                                    if (n < e->f8) {
-                                        if (n <= e->f8 / 2) {
+                                    s32 n = e->damage + a;
+                                    if (n < e->maxDamage) {
+                                        if (n <= e->maxDamage / 2) {
                                             stagePlayWallSound(e, 0);
                                         } else {
                                             stagePlayWallSound(e, 1);
@@ -515,14 +515,14 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
                                     }
                                 }
                                 if (!(o->flags & 0x2000)) {
-                                    e->fA += a;
+                                    e->damage += a;
                                 }
-                                if (e->fA >= e->f8) {
+                                if (e->damage >= e->maxDamage) {
                                     if (e->flags & 4) {
-                                        e->fA = -1;
-                                        e->f20 = 0x1E;
+                                        e->damage = -1;
+                                        e->breakTime = 0x1E;
                                     } else {
-                                        e->fA = e->f8 - 1;
+                                        e->damage = e->maxDamage - 1;
                                     }
                                 }
                             }
@@ -530,9 +530,9 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
                                 if (a > 0x64) {
                                     a = 0x64;
                                 }
-                                e->f24 = 0.0f;
-                                e->f28 = 0.0f;
-                                e->f2C = 0.1 * (f32)a;
+                                e->shakeX = 0.0f;
+                                e->shakeY = 0.0f;
+                                e->shakeZ = 0.1 * (f32)a;
                                 e->flags |= 1;
                             }
                         }
@@ -540,20 +540,20 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
                     case 1:
                         if (!(e->flags & 1)) {
                     case 2:
-                            if (!(e->flags & 8) && e->fA >= 0) {
+                            if (!(e->flags & 8) && e->damage >= 0) {
                                 stagePlayWallSound(e, 1);
                                 if (!(o->flags & 0x2000)) {
-                                    e->fA += a;
+                                    e->damage += a;
                                 }
                                 if (e->flags & 4) {
-                                    e->fA = -1;
-                                    e->f20 = 0x1E;
-                                } else if (e->fA >= e->f8) {
+                                    e->damage = -1;
+                                    e->breakTime = 0x1E;
+                                } else if (e->damage >= e->maxDamage) {
                                     if ((o->flags & 0x1000) || (o->flags & 1) || (e->flags & 0x40)) {
-                                        e->fA = e->f8 - 1;
+                                        e->damage = e->maxDamage - 1;
                                     } else {
-                                        e->fA = -1;
-                                        e->f20 = 0x1E;
+                                        e->damage = -1;
+                                        e->breakTime = 0x1E;
                                     }
                                 }
                             }
@@ -562,46 +562,46 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
                                 if (a > 0x64) {
                                     a = 0x64;
                                 }
-                                e->f24 = 0.0f;
-                                e->f28 = 0.0f;
-                                e->f2C = 0.1 * (f32)a;
+                                e->shakeX = 0.0f;
+                                e->shakeY = 0.0f;
+                                e->shakeZ = 0.1 * (f32)a;
                                 e->flags |= 1;
                             }
                         }
                         break;
                     case 3:
-                        if (!(e->flags & 8) && e->fA >= 0) {
+                        if (!(e->flags & 8) && e->damage >= 0) {
                             stagePlayWallSound(e, 1);
                             if (!(o->flags & 0x2000)) {
-                                e->fA += a;
+                                e->damage += a;
                             }
                             if (e->flags & 4) {
-                                e->fA = -1;
-                                e->f20 = 0x1E;
-                            } else if (e->fA >= e->f8) {
+                                e->damage = -1;
+                                e->breakTime = 0x1E;
+                            } else if (e->damage >= e->maxDamage) {
                                 if (o->flags & 0x1000) {
-                                    e->fA = e->f8 - 1;
+                                    e->damage = e->maxDamage - 1;
                                 } else {
-                                    e->fA = -1;
-                                    e->f20 = 0;
+                                    e->damage = -1;
+                                    e->breakTime = 0;
                                 }
                             }
                         }
                         break;
                     }
-                    if (e->fA < 0) {
+                    if (e->damage < 0) {
                         s32 j;
                         stagePlayWallSound(e, 2);
-                        e->f24 = 0.0f;
-                        e->f28 = 0.0f;
-                        e->f2C = 0.0f;
+                        e->shakeX = 0.0f;
+                        e->shakeY = 0.0f;
+                        e->shakeZ = 0.0f;
                         if (e->f16 >= 0) {
                             shardCreate(o, e, mode);
                         }
                         if (e->flags & 0x200) {
                             for (j = 0; j < o->count; j++) {
                                 ArE *f = &o->ents[j];
-                                if (e != f && e->f4 == f->f4 && !(f->flags & 8) && f->fA >= 0) {
+                                if (e != f && e->group == f->group && !(f->flags & 8) && f->damage >= 0) {
                                     f->flags |= 0x400;
                                 }
                             }
@@ -609,11 +609,11 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
                     }
                 }
                 if (e->flags & 0x400) {
-                    e->fA = -1;
-                    e->f20 = 0x1E;
-                    e->f24 = 0.0f;
-                    e->f28 = 0.0f;
-                    e->f2C = 0.0f;
+                    e->damage = -1;
+                    e->breakTime = 0x1E;
+                    e->shakeX = 0.0f;
+                    e->shakeY = 0.0f;
+                    e->shakeZ = 0.0f;
                     if (e->f16 >= 0) {
                         shardCreate(o, e, mode);
                     }
@@ -650,14 +650,14 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
             for (i = 0; i < ar->count; i++) {
                 ArE *e = &ar->ents[i];
                 if (e->flags & 1) {
-                    py = &e->f28;
-                    pz = &e->f2C;
-                    e->f24 *= -0.8f;
+                    py = &e->shakeY;
+                    pz = &e->shakeZ;
+                    e->shakeX *= -0.8f;
                     *py *= -0.8f;
                     *pz *= -0.8f;
-                    if (fabsf80047BEC(e->f24) < 0.1 * 0.1f && fabsf80047BEC(e->f28) < 0.1 * 0.1f && fabsf80047BEC(e->f2C) < 0.1 * 0.1f) {
+                    if (fabsf80047BEC(e->shakeX) < 0.1 * 0.1f && fabsf80047BEC(e->shakeY) < 0.1 * 0.1f && fabsf80047BEC(e->shakeZ) < 0.1 * 0.1f) {
                         e->flags &= ~1;
-                        e->f24 = 0.0f;
+                        e->shakeX = 0.0f;
                         *py = 0.0f;
                         *pz = 0.0f;
                     }
@@ -670,14 +670,14 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
     stageFighterDepth = stageGetFighterDepth(*(void **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x30), arg1);
     for (i = 0; i < ar->count; i++) {
         ArE *e = &ar->ents[i];
-        Sub17 *f = &((Sub17 *)ar->t4C->p3C)[i];
+        Sub17 *f = &((Sub17 *)ar->hitSetB->shapes)[i];
         f->flags &= ~1;
         stageShowWall((OwnA *)o, (InA *)e, (OutA *)f, 0);
-        if (e->fA < 0) {
-            if (e->f20 > 0) {
-                e->f20--;
+        if (e->damage < 0) {
+            if (e->breakTime > 0) {
+                e->breakTime--;
             }
-            if (e->f20 == 0) {
+            if (e->breakTime == 0) {
                 f->flags |= 1;
             }
         }
@@ -1053,6 +1053,6 @@ void stageCheckValues(Obj48BA8 *obj) {
         STAGE_REPORT(obj->ents3C[i].unk4);
     }
     for (i = 0; i < obj->count40; i++) {
-        STAGE_REPORT(obj->ents44[i].f8);
+        STAGE_REPORT(obj->ents44[i].maxDamage);
     }
 }

@@ -8,20 +8,20 @@ extern u32 HSD_Rand();
 
 typedef struct BRCtx {
     u8 pad0[2];
-    u8 b2;
+    u8 state;
     u8 pad3;
-    u8 b4;
+    u8 cursorKind;
     u8 b5;
     u8 pad6;
-    u8 b7;
+    u8 cursor;
     u8 pad8[8];
-    s32 w10;
+    s32 arg;
     u8 pad14[8];
-    s32 w1c;
-    s32 w20;
-    s32 w24;
-    s32 w28;
-    s16 h2c, h2e, h30, h32, h34, h36, h38, h3a, h3c, h3e, h40;
+    s32 step;
+    s32 timer;
+    s32 result;
+    s32 pad;
+    s16 action, allDisplay, block, inputDisplay, quickRecovery, airRecovery, counterHit, beastorize, evadeThrows, risingAttack, gaugeRecovery;
 } BRCtx;
 typedef struct BRPad {
     u8 pad0[0x20];
@@ -162,7 +162,7 @@ void dbgMenuInit(void *arg0, s32 arg1, s8 arg2);
 void dbgMenuRun(ObjA3 *o);
 s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 void dbgPrintOnOff(s32 unused, s32 a);
-typedef struct A4C328 { u8 p0[2]; u8 f2; u8 p3; u8 f4; u8 f5; u8 p6; u8 f7; u8 p8[8]; void *f10; u8 p14[8]; s32 f1C; s32 f20; s32 f24; s32 f28; } A4C328;
+typedef struct A4C328 { u8 p0[2]; u8 state; u8 locked; u8 cursorKind; u8 f5; u8 itemCount; u8 cursor; u8 p8[8]; void *arg; u8 p14[8]; s32 step; s32 f20; s32 f24; s32 f28; } A4C328;
 typedef struct B4C328 { u8 p0[0x20]; s32 repeat; s32 held; s32 pressed; u8 p2C[0xC]; s32 err; s32 f3C; } B4C328;
 extern void hsdDumpClassStat(int, int, int);
 extern void HSD_ObjDumpStat(void);
@@ -238,14 +238,14 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
     extern void heapFree(void *, void *);
     A4C328 *a = arg0;
     u32 t;
-    switch (a->f1C) {
+    switch (a->step) {
     case 0:
         a->f20 = 0;
         a->f24 = -1;
         dbgMenuInit(a, (void *)pauseDebugItem, 6);
         a->f5 = 1;
-        a->f10 = a;
-        a->f1C++;
+        a->arg = a;
+        a->step++;
         break;
     case 1:
         if (pauseState[1] == 0) {
@@ -253,8 +253,8 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
                 sndRequest(0x300, 2, 0x7F00, 0);
                 pauseState[1] = 0xF;
                 pauseState[2] = 0;
-                a->f7 = 1;
-                a->f2 = 0;
+                a->cursor = 1;
+                a->state = 0;
                 if (((B4C328 *)padStates)[1].pressed & 0x1000) {
                     a->f24 = 1;
                 }
@@ -274,15 +274,15 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
                 b->held = pads[a->f24].held;
             }
             pauseState[2] = 0;
-            if (a->f2 != 0xF8) {
+            if (a->state != 0xF8) {
                 if (!(b->held & 0x60)) {
                     dbgMenuRun(a);
                 }
                 t = b->pressed & 0x1000;
                 if (t != 0 && (b->held & 0x10)) {
                     sndRequest(0x300, 5, 0x7F00, 0);
-                    a->f1C = 0xF0;
-                } else if (a->f7 == 1) {
+                    a->step = 0xF0;
+                } else if (a->cursor == 1) {
                     if (t != 0) {
                         sndRequest(0x300, 4, 0x7F00, 0);
                         pauseState[1] = -4;
@@ -296,8 +296,8 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
                     }
                 } else if (t != 0) {
                     sndRequest(0x300, 6, 0x7F00, 0);
-                    a->f2 = 0xF8;
-                    switch (a->f7) {
+                    a->state = 0xF8;
+                    switch (a->cursor) {
                     case 2:
                         pauseScreenOpen(a);
                         break;
@@ -306,13 +306,13 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
                         break;
                     case 4:
                         heapReport(mainHeap);
-                        a->f2 = 0;
+                        a->state = 0;
                         break;
                     case 5:
                         taskReport();
                         assetReport(0);
                         modelReport(1);
-                        a->f2 = 0;
+                        a->state = 0;
                         break;
                     case 6:
                         hsdDumpClassStat(0, 1, 1);
@@ -320,10 +320,10 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
                         ObjAllocGetFreed_8004A748(&gobjProcAllocData);
                         ObjAllocGetPeak_8004A748(&gobjProcAllocData);
                         HSD_ObjDumpStat();
-                        a->f2 = 0;
+                        a->state = 0;
                         break;
                     default:
-                        a->f2 = 0;
+                        a->state = 0;
                         break;
                     }
                     pauseState[0] = pauseState[1] ^ pauseState[2];
@@ -337,9 +337,9 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
         }
         break;
     case 0xF0:
-        a->f1C++;
+        a->step++;
     case 0xF1:
-        a->f1C = -1;
+        a->step = -1;
         *(s32 *)(sysWork + 0x5C) = a->f20;
         *(s32 *)(pauseState + 4) = 0;
         *(s32 *)(pauseState + 6) = 0;
@@ -984,14 +984,14 @@ s16 pauseMenuUpdate(A4C328 *a, B4C328 *b) {
     extern void fadeStart(s32, s32);
     ObjA3 *menu = (ObjA3 *)a;
 
-    switch (a->f1C) {
+    switch (a->step) {
     case 0:
         a->f24 = 0;
         dbgMenuInit(menu, (s32)pauseMenuItem, 3);
-        a->f4 = 0xFF;
+        a->cursorKind = 0xFF;
         a->f5 = 0;
-        a->f10 = a;
-        a->f1C++;
+        a->arg = a;
+        a->step++;
         break;
     case 1:
         if (pauseState[1] == 0) {
@@ -1000,8 +1000,8 @@ s16 pauseMenuUpdate(A4C328 *a, B4C328 *b) {
                 padRumbleStopAll();
                 pauseState[1] = 0xF;
                 pauseState[2] = 0;
-                a->f7 = 1;
-                a->f2 = 0;
+                a->cursor = 1;
+                a->state = 0;
                 bgmSetVolume(0);
                 *(u8 **)((char *)pauseState + 0x10) = padSetConfig((u8 *)1);
                 if (((B4C328 *)padStates)[1].pressed & 0x1000) {
@@ -1023,27 +1023,27 @@ s16 pauseMenuUpdate(A4C328 *a, B4C328 *b) {
                 b->held = pads[a->f28].held;
             }
             pauseState[2] = 0;
-            if (a->f2 == 0xF9) {
-                a->f2 = 0;
-                if (a->f7 == 3 && *(s32 *)(sysWork + 0x5C) == 0) {
+            if (a->state == 0xF9) {
+                a->state = 0;
+                if (a->cursor == 3 && *(s32 *)(sysWork + 0x5C) == 0) {
                     fadeFromTo(0, 0.0f, 255.0f, 10.0f);
                     fadeFromTo(1, 0.0f, 0.0f, 0.0f);
                     fadeSetHold(0);
                     fadeStart(0, 0);
                     bgmSetVolume(-1);
                     a->f20 = 0;
-                    a->f1C++;
+                    a->step++;
                     break;
                 }
             }
-            if (a->f2 != 0xF8) {
+            if (a->state != 0xF8) {
                 if (!(b->held & 0x60)) {
                     dbgMenuRun(menu);
                 }
                 if ((b->pressed & 0x200) || (b->pressed & 0x1000)) {
                     goto decide;
                 }
-                if (a->f7 == 1) {
+                if (a->cursor == 1) {
                     if (b->pressed & 0x100) {
 decide:
                         sndRequest(0x300, 4, 0x7F00, 0);
@@ -1055,8 +1055,8 @@ decide:
                     }
                 } else if (b->pressed & 0x100) {
                     s32 *q;
-                    a->f2 = 0xF8;
-                    switch (a->f7) {
+                    a->state = 0xF8;
+                    switch (a->cursor) {
                     case 2:
                         sndRequest(0x300, 6, 0x7F00, 0);
                         q = taskCreate(10, pausePadConfigTask, 0x10);
@@ -1072,7 +1072,7 @@ decide:
                         q[2] = (s32)a;
                         break;
                     default:
-                        a->f2 = 0;
+                        a->state = 0;
                         break;
                     }
                     pauseState[0] = pauseState[1] ^ pauseState[2];
@@ -1092,13 +1092,13 @@ decide:
     case 2:
         a->f20++;
         if (a->f20 > 10) {
-            a->f1C = 0xF0;
+            a->step = 0xF0;
         }
         break;
     case 0xF0:
-        a->f1C++;
+        a->step++;
     case 0xF1:
-        a->f1C = -1;
+        a->step = -1;
         *(s32 *)(sysWork + 0x5C) = a->f24;
         *(s32 *)((char *)pauseState + 8) = 0;
         *(s32 *)((char *)pauseState + 0xC) = 0;
@@ -1212,25 +1212,25 @@ s16 trainingMenuUpdate(BRCtx *a0, BRPad *a1)
     extern void heapFree(void *, void *);
     ObjA3 *menu = (ObjA3 *)a0;
 
-    switch (a0->w1c) {
+    switch (a0->step) {
     case 0:
-        a0->w24 = 0;
+        a0->result = 0;
         dbgMenuInit(menu, (s32)trainingMenuItem, 0xF);
-        a0->b4 = 0xFF;
+        a0->cursorKind = 0xFF;
         a0->b5 = 0;
-        a0->w10 = (s32)a0;
-        a0->w1c++;
+        a0->arg = (s32)a0;
+        a0->step++;
         break;
     case 1:
-        if (a0->h2c == 0xB || a0->h2c == 0xC) {
+        if (a0->action == 0xB || a0->action == 0xC) {
             if (gameWork.fight->flags & 0x01000000) {
                 gameWork.fight->flags |= 0x800000;
-            } else if (a0->h32 != 0) {
+            } else if (a0->inputDisplay != 0) {
                 gameWork.fight->flags &= ~0x800000;
             } else {
                 gameWork.fight->flags |= 0x800000;
             }
-        } else if (a0->h32 != 0) {
+        } else if (a0->inputDisplay != 0) {
             gameWork.fight->flags &= ~0x800000;
         } else {
             gameWork.fight->flags |= 0x800000;
@@ -1241,58 +1241,58 @@ s16 trainingMenuUpdate(BRCtx *a0, BRPad *a1)
                 padRumbleStopAll();
                 pauseState[1] = 0xF;
                 pauseState[2] = 0;
-                a0->b7 = 1;
-                a0->b2 = 0;
+                a0->cursor = 1;
+                a0->state = 0;
                 bgmSetVolume(0);
                 *(u8 **)((char *)pauseState + 0x10) = padSetConfig((u8 *)1);
                 if (((B4C328 *)padStates)[1].pressed & 0x1000) {
-                    a0->w28 = 1;
+                    a0->pad = 1;
                 }
                 if (((B4C328 *)padStates)[0].pressed & 0x1000) {
-                    a0->w28 = 0;
+                    a0->pad = 0;
                 }
                 if (a1->err < 0) {
-                    a0->w28 = -1 - a1->err;
+                    a0->pad = -1 - a1->err;
                 }
             }
             pauseState[0] = pauseState[1] ^ pauseState[2];
         } else if (pauseState[1] > 0) {
-            if (a0->w28 >= 0) {
+            if (a0->pad >= 0) {
                 B4C328 *pads = (B4C328 *)padStates;
-                a1->pressed = pads[a0->w28].pressed;
-                a1->repeat = pads[a0->w28].repeat;
-                a1->held = pads[a0->w28].held;
+                a1->pressed = pads[a0->pad].pressed;
+                a1->repeat = pads[a0->pad].repeat;
+                a1->held = pads[a0->pad].held;
             }
             pauseState[2] = 0;
-            if (a0->b2 == 0xF9) {
-                a0->b2 = 0;
-                if (a0->b7 == 0xD) {
+            if (a0->state == 0xF9) {
+                a0->state = 0;
+                if (a0->cursor == 0xD) {
                     if (Q32(sysWork, 0x5C) == 1) {
                         pauseState[1] = 0;
                         pauseState[2] = 0;
                         pauseState[0] = 0xF;
-                        a0->w20 = 0;
-                        a0->w1c = 3;
+                        a0->timer = 0;
+                        a0->step = 3;
                     }
-                } else if (a0->b7 == 0xF && Q32(sysWork, 0x5C) == 0) {
+                } else if (a0->cursor == 0xF && Q32(sysWork, 0x5C) == 0) {
                     fadeFromTo(0, 0.0f, 255.0f, 10.0f);
                     fadeFromTo(1, 0.0f, 0.0f, 0.0f);
                     fadeSetHold(0);
                     fadeStart(0, 0);
                     bgmSetVolume(-1);
-                    a0->w20 = 0;
-                    a0->w1c++;
+                    a0->timer = 0;
+                    a0->step++;
                     break;
                 }
             }
-            if (a0->b2 != 0xF8) {
+            if (a0->state != 0xF8) {
                 if (!(a1->held & 0x60)) {
                     dbgMenuRun(menu);
                 }
                 if ((a1->pressed & 0x200) || (a1->pressed & 0x1000)) {
                     goto decide;
                 }
-                if (a0->b7 == 1) {
+                if (a0->cursor == 1) {
                     if (a1->pressed & 0x100) {
 decide:
                         sndRequest(0x300, 4, 0x7F00, 0);
@@ -1301,45 +1301,45 @@ decide:
                         pauseState[0] = 0xF;
                         gameWork.fight->flags &= ~0x01800000;
                         Q32(sysWork, 0x60) = 0;
-                        Q32(sysWork, 0x64) = a0->h2c + 0x11;
+                        Q32(sysWork, 0x64) = a0->action + 0x11;
                         Q32(sysWork, 0x68) = 0;
-                        if (a0->h30 != 0) {
-                            if (a0->h30 == 2) {
+                        if (a0->block != 0) {
+                            if (a0->block == 2) {
                                 Q32(sysWork, 0x68) |= 1;
                             }
                             Q32(sysWork, 0x68) |= 2;
                         }
-                        if (a0->h34 != 0) {
+                        if (a0->quickRecovery != 0) {
                             Q32(sysWork, 0x68) |= 4;
                         }
-                        if (a0->h36 != 0) {
-                            if (a0->h36 & 8) {
+                        if (a0->airRecovery != 0) {
+                            if (a0->airRecovery & 8) {
                                 Q32(sysWork, 0x68) |= 0x400;
-                                Q32(sysWork, 0x68) |= ((a0->h36 & 7) + 1) << 7;
+                                Q32(sysWork, 0x68) |= ((a0->airRecovery & 7) + 1) << 7;
                             } else {
-                                Q32(sysWork, 0x68) |= a0->h36 << 7;
+                                Q32(sysWork, 0x68) |= a0->airRecovery << 7;
                             }
                         }
-                        if (a0->h38 != 0) {
-                            if (a0->h38 == 2) {
+                        if (a0->counterHit != 0) {
+                            if (a0->counterHit == 2) {
                                 Q32(sysWork, 0x68) |= 0x20;
                             }
                             Q32(sysWork, 0x68) |= 0x10;
                         }
-                        if (a0->h3a != 0) {
-                            if (a0->h3a == 2) {
+                        if (a0->beastorize != 0) {
+                            if (a0->beastorize == 2) {
                                 Q32(sysWork, 0x68) |= 0x10000;
                             }
                             Q32(sysWork, 0x68) |= 8;
                         }
-                        if (a0->h3c != 0) {
-                            Q32(sysWork, 0x68) |= a0->h3c << 11;
+                        if (a0->evadeThrows != 0) {
+                            Q32(sysWork, 0x68) |= a0->evadeThrows << 11;
                         }
-                        if (a0->h3e != 0) {
+                        if (a0->risingAttack != 0) {
                             Q32(sysWork, 0x68) |= 0x40;
                         }
-                        if (a0->h40 != 0) {
-                            switch (a0->h40) {
+                        if (a0->gaugeRecovery != 0) {
+                            switch (a0->gaugeRecovery) {
                             case 1:
                                 Q32(sysWork, 0x68) |= 0x4000;
                                 break;
@@ -1351,7 +1351,7 @@ decide:
                                 break;
                             }
                         }
-                        if (a0->h2e != 0) {
+                        if (a0->allDisplay != 0) {
                             gameWork.fight->flags &= ~0x400000;
                         } else {
                             gameWork.fight->flags |= 0x400000;
@@ -1362,8 +1362,8 @@ decide:
                     }
                 } else if (a1->pressed & 0x100) {
                     s32 *n;
-                    a0->b2 = 0xF8;
-                    switch (a0->b7) {
+                    a0->state = 0xF8;
+                    switch (a0->cursor) {
                     case 13:
                         sndRequest(0x300, 6, 0x7F00, 0);
                         fadeFromTo(0, 0.0f, 255.0f, 10.0f);
@@ -1371,8 +1371,8 @@ decide:
                         fadeSetHold(0);
                         fadeStart(0, 0);
                         bgmSetVolume(-1);
-                        a0->w20 = 0;
-                        a0->w1c++;
+                        a0->timer = 0;
+                        a0->step++;
                         break;
                     case 14:
                         sndRequest(0x300, 6, 0x7F00, 0);
@@ -1389,7 +1389,7 @@ decide:
                         n[2] = (s32)a0;
                         break;
                     default:
-                        a0->b2 = 0;
+                        a0->state = 0;
                         break;
                     }
                     pauseState[0] = pauseState[1] ^ pauseState[2];
@@ -1407,44 +1407,44 @@ decide:
         }
         break;
     case 2:
-        a0->w20++;
-        if (a0->w20 > 10) {
-            if (a0->b7 == 0xD) {
-                a0->h2c = 0;
-                a0->h2e = 1;
-                a0->h30 = 0;
-                a0->h32 = 1;
-                a0->h34 = 0;
-                a0->h36 = 0;
-                a0->h38 = 0;
-                a0->h3a = 0;
-                a0->h3c = 0;
-                a0->h3e = 0;
-                a0->h40 = 0;
+        a0->timer++;
+        if (a0->timer > 10) {
+            if (a0->cursor == 0xD) {
+                a0->action = 0;
+                a0->allDisplay = 1;
+                a0->block = 0;
+                a0->inputDisplay = 1;
+                a0->quickRecovery = 0;
+                a0->airRecovery = 0;
+                a0->counterHit = 0;
+                a0->beastorize = 0;
+                a0->evadeThrows = 0;
+                a0->risingAttack = 0;
+                a0->gaugeRecovery = 0;
                 pauseState[1] = 0;
                 pauseState[0] = 0xF;
                 taskSendAll(1);
-                a0->w1c = 1;
+                a0->step = 1;
             } else {
-                a0->w1c = 0xF0;
+                a0->step = 0xF0;
             }
         }
         break;
     case 3:
-        a0->w20++;
-        if (a0->w20 > 10) {
+        a0->timer++;
+        if (a0->timer > 10) {
             gameWork.pad0[0] &= ~0x20;
-            a0->h2c = 0;
-            a0->h2e = 1;
-            a0->h30 = 0;
-            a0->h32 = 1;
-            a0->h34 = 0;
-            a0->h36 = 0;
-            a0->h38 = 0;
-            a0->h3a = 0;
-            a0->h3c = 0;
-            a0->h3e = 0;
-            a0->h40 = 0;
+            a0->action = 0;
+            a0->allDisplay = 1;
+            a0->block = 0;
+            a0->inputDisplay = 1;
+            a0->quickRecovery = 0;
+            a0->airRecovery = 0;
+            a0->counterHit = 0;
+            a0->beastorize = 0;
+            a0->evadeThrows = 0;
+            a0->risingAttack = 0;
+            a0->gaugeRecovery = 0;
             fadeFromTo(0, 0.0f, 255.0f, 10.0f);
             fadeFromTo(1, 0.0f, 0.0f, 0.0f);
             fadeSetHold(0);
@@ -1453,14 +1453,14 @@ decide:
             taskSendAll(1);
             pauseState[1] = 0;
             pauseState[0] = 0xF;
-            a0->w1c = 1;
+            a0->step = 1;
         }
         break;
     case 0xF0:
-        a0->w1c++;
+        a0->step++;
     case 0xF1:
-        a0->w1c = -1;
-        Q32(sysWork, 0x5C) = a0->w24;
+        a0->step = -1;
+        Q32(sysWork, 0x5C) = a0->result;
         Q32(pauseState, 8) = 0;
         Q32(pauseState, 0xC) = 0;
         heapFree(mainHeap, a0);
@@ -1575,7 +1575,7 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
     f32 x;
     u32 *onOff;
 
-    if (id == a->b7 + 0x100) {
+    if (id == a->cursor + 0x100) {
         color = 0xFF8020FF;
         altColor = 0x402008FF;
         selected = 1;
@@ -1585,14 +1585,14 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
         selected = 0;
     }
     if (selected) {
-        trainingMenuHelp(menu, a->h2c, 0);
+        trainingMenuHelp(menu, a->action, 0);
     }
     if (arg1 < 0x100 && trainingLastItem != arg1) {
-        if (a->h2c >= 6 && a->h2c <= 10) {
+        if (a->action >= 6 && a->action <= 10) {
             if (arg1 == 3) {
-                a->b7 = 10;
+                a->cursor = 10;
             } else if (arg1 == 9) {
-                a->b7 = 2;
+                a->cursor = 2;
             }
         }
         trainingLastItem = arg1;
@@ -1624,17 +1624,17 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
         DRAW_CENTERED();
         break;
     case 2:
-        dir = menuAdjustValueDir(&a->h2c, 0, 14, 1);
+        dir = menuAdjustValueDir(&a->action, 0, 14, 1);
         if (dir != 0) {
             s32 *stage;
             trainingArrowAnim = dir * 6;
             stage = &(*(StageWork **)((u8 *)&gameWork + 0x668))->stage;
             if (*stage != 0) {
-                *stage = a->h2c + 0x11;
+                *stage = a->action + 0x11;
             } else {
                 stage = &(*(StageWork **)((u8 *)&gameWork + 0x66C))->stage;
                 if (*stage != 0) {
-                    *stage = a->h2c + 0x11;
+                    *stage = a->action + 0x11;
                 }
             }
         }
@@ -1647,7 +1647,7 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
         DRAW_CENTERED();
         DRAW_LEFT_ARROW(x + len * 0x12);
         textPutX(18.0f + (x + len * 0x12));
-        switch (a->h2c) {
+        switch (a->action) {
         case 11:
             textPutSize(0xA, 0x12);
             textPutMoveX(-4);
@@ -1663,133 +1663,133 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
             textPutMoveX(-3);
             break;
         }
-        textPutStringPtr(base[a->h2c + 0x107]);
+        textPutStringPtr(base[a->action + 0x107]);
         textPutSize(0x12, 0x12);
         textPutX(9.0f + ((f32)(s16)x + size[0] - 18.0f));
         DRAW_RIGHT_ARROW();
         break;
     case 3:
-        ADJUST(a->h34, 1);
+        ADJUST(a->quickRecovery, 1);
         break;
     case 0x103:
         sprintf(buf, (char *)base + 0x5F8);
         strlen(buf);
         strcat(buf, arrows);
         textMeasureString(buf, 0x12, 0x12, 0, 0, size);
-        if (a->h2c >= 6 && a->h2c <= 10) {
+        if (a->action >= 6 && a->action <= 10) {
             color = altColor;
         }
         DRAW_LABEL(32.0f + trainingLabelWidth, 0x10);
         textPutSize(0x12, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         onOff = lbl_801FE2B4;
-        CENTER_VALUE(onOff[a->h34], 0x12);
-        textPutStringPtr(onOff[a->h34]);
+        CENTER_VALUE(onOff[a->quickRecovery], 0x12);
+        textPutStringPtr(onOff[a->quickRecovery]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
     case 4:
-        ADJUST(a->h36, 14);
+        ADJUST(a->airRecovery, 14);
         break;
     case 0x104:
         sprintf(buf, (char *)base + 0x608);
         strlen(buf);
-        if (a->h2c >= 6 && a->h2c <= 10) {
+        if (a->action >= 6 && a->action <= 10) {
             color = altColor;
         }
         DRAW_LABEL(32.0f + trainingLabelWidth, 0x10);
         textPutSize(0x12, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
-        if (a->h36 > 1) {
-            CENTER_VALUE(base[a->h36 + 0x14D], 0xC);
+        if (a->airRecovery > 1) {
+            CENTER_VALUE(base[a->airRecovery + 0x14D], 0xC);
             textPutSize(0xC, 0x12);
-            textPutStringPtr(base[a->h36 + 0x14D]);
+            textPutStringPtr(base[a->airRecovery + 0x14D]);
             textPutSize(0x12, 0x12);
         } else {
-            CENTER_VALUE(base[a->h36 + 0x14D], 0x12);
-            textPutStringPtr(base[a->h36 + 0x14D]);
+            CENTER_VALUE(base[a->airRecovery + 0x14D], 0x12);
+            textPutStringPtr(base[a->airRecovery + 0x14D]);
         }
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
     case 5:
-        ADJUST(a->h38, 2);
+        ADJUST(a->counterHit, 2);
         break;
     case 0x105:
         sprintf(buf, (char *)base + 0x618);
         strlen(buf);
-        if (a->h2c >= 6 && a->h2c <= 10) {
+        if (a->action >= 6 && a->action <= 10) {
             color = altColor;
         }
         DRAW_LABEL(32.0f + trainingLabelWidth, 0x10);
         textPutSize(0x12, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
-        CENTER_VALUE(base[a->h38 + 0x11C], 0x12);
-        textPutStringPtr(base[a->h38 + 0x11C]);
+        CENTER_VALUE(base[a->counterHit + 0x11C], 0x12);
+        textPutStringPtr(base[a->counterHit + 0x11C]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
     case 6:
-        ADJUST(a->h3a, 2);
+        ADJUST(a->beastorize, 2);
         break;
     case 0x106:
         sprintf(buf, (char *)base + 0x628);
         strlen(buf);
-        if (a->h2c >= 6 && a->h2c <= 10) {
+        if (a->action >= 6 && a->action <= 10) {
             color = altColor;
         }
         DRAW_LABEL(32.0f + trainingLabelWidth, 0x10);
         textPutSize(0x12, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
-        CENTER_VALUE(base[a->h3a + 0x16A], 0x12);
-        textPutStringPtr(base[a->h3a + 0x16A]);
+        CENTER_VALUE(base[a->beastorize + 0x16A], 0x12);
+        textPutStringPtr(base[a->beastorize + 0x16A]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
     case 7:
-        ADJUST(a->h3c, 5);
+        ADJUST(a->evadeThrows, 5);
         break;
     case 0x107:
         sprintf(buf, (char *)base + 0x634);
         strlen(buf);
-        if (a->h2c >= 6 && a->h2c <= 10) {
+        if (a->action >= 6 && a->action <= 10) {
             color = altColor;
         }
         DRAW_LABEL(32.0f + trainingLabelWidth, 0x10);
         textPutSize(0x12, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
-        if (a->h3c > 1) {
-            CENTER_VALUE(base[a->h3c + 0x15C], 0xC);
+        if (a->evadeThrows > 1) {
+            CENTER_VALUE(base[a->evadeThrows + 0x15C], 0xC);
             textPutSize(0xC, 0x12);
-            textPutStringPtr(base[a->h3c + 0x15C]);
+            textPutStringPtr(base[a->evadeThrows + 0x15C]);
             textPutSize(0x12, 0x12);
         } else {
-            CENTER_VALUE(base[a->h3c + 0x15C], 0x12);
-            textPutStringPtr(base[a->h3c + 0x15C]);
+            CENTER_VALUE(base[a->evadeThrows + 0x15C], 0x12);
+            textPutStringPtr(base[a->evadeThrows + 0x15C]);
         }
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
     case 8:
-        ADJUST(a->h3e, 1);
+        ADJUST(a->risingAttack, 1);
         break;
     case 0x108:
         sprintf(buf, (char *)base + 0x644);
         strlen(buf);
-        if (a->h2c >= 6 && a->h2c <= 10) {
+        if (a->action >= 6 && a->action <= 10) {
             color = altColor;
         }
         DRAW_LABEL(32.0f + trainingLabelWidth, 0x10);
         textPutSize(0x12, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         onOff = lbl_801FE2B4;
-        CENTER_VALUE(onOff[a->h3e], 0x12);
-        textPutStringPtr(onOff[a->h3e]);
+        CENTER_VALUE(onOff[a->risingAttack], 0x12);
+        textPutStringPtr(onOff[a->risingAttack]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
     case 9:
-        ADJUST(a->h40, 3);
+        ADJUST(a->gaugeRecovery, 3);
         break;
     case 0x109:
         sprintf(buf, (char *)base + 0x654);
@@ -1797,45 +1797,45 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
         strlen(buf);
         strcat(buf, arrows);
         textMeasureString(buf, 0x12, 0x12, 0, 0, size);
-        if (a->h2c >= 6 && a->h2c <= 10) {
+        if (a->action >= 6 && a->action <= 10) {
             color = altColor;
         }
         DRAW_LABEL(32.0f + trainingLabelWidth, 0x10);
         textPutSize(0x12, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
-        if (a->h40 == 3) {
-            CENTER_VALUE(base[a->h40 + 0x166], 0xC);
+        if (a->gaugeRecovery == 3) {
+            CENTER_VALUE(base[a->gaugeRecovery + 0x166], 0xC);
             textPutSize(0xC, 0x12);
-            textPutStringPtr(base[a->h40 + 0x166]);
+            textPutStringPtr(base[a->gaugeRecovery + 0x166]);
             textPutSize(0x12, 0x12);
         } else {
-            CENTER_VALUE(base[a->h40 + 0x166], 0x12);
-            textPutStringPtr(base[a->h40 + 0x166]);
+            CENTER_VALUE(base[a->gaugeRecovery + 0x166], 0x12);
+            textPutStringPtr(base[a->gaugeRecovery + 0x166]);
         }
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
     case 10:
-        ADJUST(a->h30, 2);
+        ADJUST(a->block, 2);
         break;
     case 0x10A:
         sprintf(buf, lbl_801FE300);
         DRAW_LABEL(trainingLabelWidth, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
-        if (a->h30 == 1) {
-            CENTER_VALUE(base[a->h30 + 0x119], 0xC);
+        if (a->block == 1) {
+            CENTER_VALUE(base[a->block + 0x119], 0xC);
             textPutSize(0xC, 0x12);
-            textPutStringPtr(base[a->h30 + 0x119]);
+            textPutStringPtr(base[a->block + 0x119]);
             textPutSize(0x12, 0x12);
         } else {
-            CENTER_VALUE(base[a->h30 + 0x119], 0x12);
-            textPutStringPtr(base[a->h30 + 0x119]);
+            CENTER_VALUE(base[a->block + 0x119], 0x12);
+            textPutStringPtr(base[a->block + 0x119]);
         }
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
     case 11:
-        ADJUST(a->h2e, 1);
+        ADJUST(a->allDisplay, 1);
         break;
     case 0x10B:
         sprintf(buf, (char *)base + 0x664);
@@ -1843,13 +1843,13 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
         DRAW_LABEL(trainingLabelWidth, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         onOff = lbl_801FE2B4;
-        CENTER_VALUE(onOff[a->h2e], 0x12);
-        textPutStringPtr(onOff[a->h2e]);
+        CENTER_VALUE(onOff[a->allDisplay], 0x12);
+        textPutStringPtr(onOff[a->allDisplay]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
     case 12:
-        ADJUST(a->h32, 1);
+        ADJUST(a->inputDisplay, 1);
         break;
     case 0x10C:
         sprintf(buf, (char *)base + 0x674);
@@ -1857,8 +1857,8 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
         DRAW_LABEL(trainingLabelWidth, 0x12);
         DRAW_LEFT_ARROW(trainingValueX);
         onOff = lbl_801FE2B4;
-        CENTER_VALUE(onOff[a->h32], 0x12);
-        textPutStringPtr(onOff[a->h32]);
+        CENTER_VALUE(onOff[a->inputDisplay], 0x12);
+        textPutStringPtr(onOff[a->inputDisplay]);
         MOVE_TO_RIGHT_ARROW();
         DRAW_RIGHT_ARROW();
         break;
