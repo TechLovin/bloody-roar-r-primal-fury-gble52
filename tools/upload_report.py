@@ -176,6 +176,8 @@ def main() -> int:
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
             "Content-Encoding": "gzip",
+            # The site refuses Python's default "Python-urllib" client name (HTTP 403, error 1010).
+            "User-Agent": "upload-report/1.0",
         },
     )
     try:
