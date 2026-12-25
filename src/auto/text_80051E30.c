@@ -66,7 +66,7 @@ typedef struct MenuSprites {
     }
 
 
-struct G801A8D78 { char pad[0x60]; int unk60; };
+struct G801A8D78 { char pad[0x60]; int msgArg0; };
 extern s32 lbl_80180CA8[];
 extern u8 lbl_80178CB4[];
 s32 taskSendAll(s32 n);
@@ -2301,7 +2301,7 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
             }
         }
     }
-    ((struct G801A8D78 *)sysWork)->unk60 = 0;
+    ((struct G801A8D78 *)sysWork)->msgArg0 = 0;
     taskSendAll(0x40000);
     return 0;
 }
@@ -2481,7 +2481,7 @@ s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
         par->unk160 = 0x32;
         par->rightMoveWait = 10;
     }
-    ((struct G801A8D78 *)sysWork)->unk60 = 1;
+    ((struct G801A8D78 *)sysWork)->msgArg0 = 1;
     taskSendAll(0x40000);
     return 0;
 }
@@ -2623,7 +2623,7 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
         icon->text = lbl_80180B9C[0];
         icon->posTime = 0x28;
         icon->animFlags |= 2;
-        ((struct G801A8D78 *)sysWork)->unk60 = 2;
+        ((struct G801A8D78 *)sysWork)->msgArg0 = 2;
         taskSendAll(0x40000);
     } else {
         sel = obj->cursor[par->unk154];
@@ -2764,7 +2764,7 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
         icon->text = lbl_80180B9C[1];
         icon->posTime = 0x28;
         icon->animFlags |= 2;
-        ((struct G801A8D78 *)sysWork)->unk60 = 3;
+        ((struct G801A8D78 *)sysWork)->msgArg0 = 3;
         taskSendAll(0x40000);
     }
     par->flags |= 1;
@@ -2858,7 +2858,7 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
             icon->flags &= ~0x10000;
             par->unk15C = par->leftWait = 10;
             par->flags |= 0x100;
-            ((struct G801A8D78 *)sysWork)->unk60 = 8;
+            ((struct G801A8D78 *)sysWork)->msgArg0 = 8;
             taskSendAll(0x40000);
         } else {
             sel = obj->cursor[par->unk154];
@@ -2961,7 +2961,7 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
             }
             par->leftWait = 0x1E;
             par->flags |= 0x4100;
-            ((struct G801A8D78 *)sysWork)->unk60 = 4;
+            ((struct G801A8D78 *)sysWork)->msgArg0 = 4;
             taskSendAll(0x40000);
         }
     } else if (slot == par->unk158) {
@@ -3048,7 +3048,7 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
             icon->flags &= ~0x10000;
             par->unk160 = par->rightWait = 10;
             par->flags |= 0x200;
-            ((struct G801A8D78 *)sysWork)->unk60 = 8;
+            ((struct G801A8D78 *)sysWork)->msgArg0 = 8;
             taskSendAll(0x40000);
         } else {
             sel = obj->cursor[par->unk158];
@@ -3153,7 +3153,7 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
             }
             par->rightWait = 0x1E;
             par->flags |= 0x8200;
-            ((struct G801A8D78 *)sysWork)->unk60 = 4;
+            ((struct G801A8D78 *)sysWork)->msgArg0 = 4;
             taskSendAll(0x40000);
         }
     }
@@ -3190,7 +3190,7 @@ s32 selectOpenOptions(F5470Obj *obj, B5A0A0 *par) {
         selectSetOptions(obj, par, i + 0xA);
     }
     par->leftWait = 0x28;
-    ((struct G801A8D78 *)sysWork)->unk60 = 5;
+    ((struct G801A8D78 *)sysWork)->msgArg0 = 5;
     taskSendAll(0x40000);
     return 0;
 }
@@ -3279,7 +3279,7 @@ int selectSlideStage(A5A0A0* arg0, B5A0A0* arg1, int arg2) {
     b->posTime = 0x14;
     b->animFlags |= 0x2000000;
     arg1->leftWait = 0x14;
-    ((struct G801A8D78*)sysWork)->unk60 = 6;
+    ((struct G801A8D78*)sysWork)->msgArg0 = 6;
     taskSendAll(0x40000);
     return 0;
 }

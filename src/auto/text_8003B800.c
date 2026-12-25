@@ -62,7 +62,7 @@ s32 gameCountPlayers(s32 arg0);
 s32 gameCountContinue(s32 unused);
 typedef struct PadInput8003B800 { u8 pad0[0x28]; u32 pressed; u8 pad2C[0x14]; } PadInput8003B800;
 extern PadInput8003B800 padStates[];
-typedef struct Player8003B800 { u16 flags; s16 f2; s16 index; s16 state; s32 f8; s32 fc; s32 f10; s32 playTime; s32 stateTime; u8 pad1C[0x154]; } Player8003B800;
+typedef struct Player8003B800 { u16 flags; s16 f2; s16 index; s16 state; s32 f8; s32 color; s32 f10; s32 playTime; s32 stateTime; u8 pad1C[0x154]; } Player8003B800;
 typedef struct Game8003B800 { s32 flags; u8 pad4[8]; s32 phase; s32 mode; u8 pad14[0x90]; Player8003B800 players[4]; } Game8003B800;
 s32 gameCountJoined(s32 arg0);
 void gameSetWinner(u16 *arg0, s32 arg1);

@@ -178,7 +178,7 @@ typedef struct MovieInfo {
     s32 unk6C;
     void (*unk70)(char *, u8 *, u8 *);
     s32 unk74;
-    s32 unk78;
+    s32 flip;
     s32 unk7C;
 } MovieInfo;
 
@@ -378,7 +378,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
         MOVIE_REPORT(movie->name);
         goto end;
     }
-    flip = movieInfos[(int)arg0].unk78;
+    flip = movieInfos[(int)arg0].flip;
     movieAudioInit();
     drops = 0;
     movieFrameBuffers[1] = 0;

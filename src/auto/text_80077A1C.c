@@ -52,14 +52,14 @@ typedef struct DObj77A1C {
 
 typedef struct Part77A1C {
     u32 flags;
-    Vec77A1C unk4;
+    Vec77A1C rot;
     f32 unk10;
-    Vec77A1C unk14;
+    Vec77A1C scale;
     u8 pad20[0x14];
-    Vec77A1C unk34;
+    Vec77A1C trans;
     u8 pad40[0x68];
     JObj77A1C *jobj;
-    s32 unkAC;
+    s32 joint;
     DObj77A1C *dobj;
 } Part77A1C;
 
@@ -219,13 +219,13 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
         c = scrGetOperand(a, b, &p54, c);
         model = ((Model77A1C *)*p54)->unk78;
         if (c[0] & 0x40) {
-            vecSet(&model->parts[c[1]].unk4, 0.0f, 0.0f, 0.0f);
+            vecSet(&model->parts[c[1]].rot, 0.0f, 0.0f, 0.0f);
         }
         if (c[0] & 0x80) {
-            vecSet(&model->parts[c[1]].unk14, 1.0f, 1.0f, 1.0f);
+            vecSet(&model->parts[c[1]].scale, 1.0f, 1.0f, 1.0f);
         }
         if (c[0] & 0x100) {
-            vecSet(&model->parts[c[1]].unk34, 0.0f, 0.0f, 0.0f);
+            vecSet(&model->parts[c[1]].trans, 0.0f, 0.0f, 0.0f);
         }
         c += 2;
         break;

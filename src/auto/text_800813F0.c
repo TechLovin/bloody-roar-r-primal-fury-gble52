@@ -12,7 +12,7 @@ typedef struct B87130_O {
 } B87130_O;
 typedef struct B87130_A { u8 p0[0x10]; struct { u8 p[0x38]; B87130_O *o; u8 p3C[0x20]; u32 f5C; u8 p60[0xB8]; u32 f118; } *f10; B87130_E *f14; } B87130_A;
 /* Script thread: f54 is the last condition result, f5C its return stack. */
-typedef struct SeqTask { u8 p0[8]; s32 f8; u8 pC[0x40]; s32 f4C; s32 f50; s32 f54; s32 f58; u32 **f5C; } SeqTask;
+typedef struct SeqTask { u8 p0[8]; s32 f8; u8 pC[0x40]; s32 f4C; s32 f50; s32 f54; s32 f58; u32 **sp; } SeqTask;
 /* One branch of a random or level choice: weight in bits 8-15, target offset. */
 typedef struct SeqBranch { u32 weight; u32 ofs; } SeqBranch;
 typedef struct SeqBuf { u32 f0; void *f4; s32 f8; } SeqBuf;
@@ -70,17 +70,17 @@ extern char mainHeap[];
 
 /* Saves a return address on the script stack. */
 static inline void seqPush(SeqTask *task, void *ret) {
-    task->f5C -= 1;
-    *task->f5C = ret;
+    task->sp -= 1;
+    *task->sp = ret;
 }
 
 /* Return address on top of the script stack. */
 static inline u32 *seqTop(SeqTask *task) {
-    return *task->f5C;
+    return *task->sp;
 }
 
 /* Goes back to the return address on top of the script stack. */
-#define SEQ_RETURN() p = seqTop(task); task->f5C += 1
+#define SEQ_RETURN() p = seqTop(task); task->sp += 1
 
 /* Address of script data at an offset. */
 static inline u32 *seqGetAddr(B87130_A *ctx, u32 ofs) {

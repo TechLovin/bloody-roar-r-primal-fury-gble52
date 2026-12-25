@@ -5,12 +5,12 @@
 extern u8 gobjKindJObj;
 extern f32 lbl_80200FA8, lbl_80200FB4, lbl_80200FB8, lbl_80200FBC;
 typedef struct {
-    s32 unk0, unk4, unk8, unkC, unk10, unk14;
+    s32 state, flags, timer, fadeSpeed, alpha, flashTime;
     u8 pad18[0x10];
-    u8 unk28[0xC];
-    f32 unk34;
-    u8 unk38[8];
-    f32 unk40;
+    u8 pos[0xC];
+    f32 radius;
+    u8 angle[8];
+    f32 shrinkSpeed;
 } S9D098;
 extern char HSD_GObj_JObjCallback[];
 typedef struct { s32 w[5]; } Fn97778A;
@@ -20,7 +20,7 @@ static inline s16 Camera_GetFlagID(u32 flags) {
     return (flags & 0xFFFF00) >> 8;
 }
 extern void *hitMarkCreate(s32, f32 *, f32 *, f32, f32, f32);
-typedef struct { s16 mode; s16 pad2; s16 s4; u16 flags; f32 f8; f32 fC; f32 f10; u8 pad14[0xC]; s32 i20; } Fn96F38A;
+typedef struct { s16 mode; s16 pad2; s16 no; u16 flags; f32 pitch; f32 yaw; f32 dist; u8 pad14[0xC]; s32 cobj; } Fn96F38A;
 extern void textPutPos(s16, s16);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
@@ -195,7 +195,7 @@ extern DebugWork sysWork;
 extern s16 optionData[];
 extern s16 pauseState[];
 extern void PSMTXIdentity(void *);
-typedef struct F9AA78 { u8 pad0[8]; s16 f8; s16 fA; u8 padC[4]; s32 f10; u8 pad14[0x4C]; s32 f60; s32 f64; s32 f68; s32 f6C; u8 pad70[4]; f32 f74[4]; void *f84; } F9AA78;
+typedef struct F9AA78 { u8 pad0[8]; s16 x; s16 y; u8 padC[4]; s32 cursor; u8 pad14[0x4C]; s32 flags; s32 player; s32 joint; s32 kind; u8 pad70[4]; f32 vec[4]; void *mtx; } F9AA78;
 extern s16 dbgOptions[];
 extern u8 HSD_VIData[];
 void frameLoopBegin(void);
@@ -391,15 +391,15 @@ void testCamInput(void *arg0, s32 arg1) {
     f32 v[3];
     f32 tmp[12];
 
-    if (a->s4 == testCamSel) {
+    if (a->no == testCamSel) {
         a->flags &= ~1;
     } else {
         a->flags |= 1;
     }
     if (a->flags & 2) {
-        HSD_CObjGetInterestWObj(a->i20); HSD_WObjGetPositionX(); HSD_WObjSetPositionX(*(s32 *)(b + 0x28));
-        HSD_CObjGetInterestWObj(a->i20); HSD_WObjGetPositionY(); HSD_WObjSetPositionY(*(s32 *)(b + 0x28));
-        HSD_CObjGetInterestWObj(a->i20); HSD_WObjGetPositionZ(); HSD_WObjSetPositionZ(*(s32 *)(b + 0x28));
+        HSD_CObjGetInterestWObj(a->cobj); HSD_WObjGetPositionX(); HSD_WObjSetPositionX(*(s32 *)(b + 0x28));
+        HSD_CObjGetInterestWObj(a->cobj); HSD_WObjGetPositionY(); HSD_WObjSetPositionY(*(s32 *)(b + 0x28));
+        HSD_CObjGetInterestWObj(a->cobj); HSD_WObjGetPositionZ(); HSD_WObjSetPositionZ(*(s32 *)(b + 0x28));
     }
     if (padAll[9] & 0x10) {
         a->mode = 1;
@@ -420,21 +420,21 @@ void testCamInput(void *arg0, s32 arg1) {
         case 1: stick.y *= -1.0f; break;
         case 2: stick.x *= -1.0f; break;
         }
-        a->fC += 0.05235987755982988 * stick.x;
-        a->f8 -= 0.05235987755982988 * stick.y;
-        if (a->f8 < -1.5533431f) a->f8 = -1.5533431f;
-        if (a->f8 > 1.5533431f) a->f8 = 1.5533431f;
-        a->f10 -= 0.025f * (a->f10 * (trigger.y - trigger.x));
-        if (a->f10 < 10.0f) a->f10 = 10.0f;
-        if (a->f10 > 10000.0f) a->f10 = 10000.0f;
+        a->yaw += 0.05235987755982988 * stick.x;
+        a->pitch -= 0.05235987755982988 * stick.y;
+        if (a->pitch < -1.5533431f) a->pitch = -1.5533431f;
+        if (a->pitch > 1.5533431f) a->pitch = 1.5533431f;
+        a->dist -= 0.025f * (a->dist * (trigger.y - trigger.x));
+        if (a->dist < 10.0f) a->dist = 10.0f;
+        if (a->dist > 10000.0f) a->dist = 10000.0f;
         break;
     case 1:
         v[0] = stick.x;
         v[1] = stick.y;
         v[2] = trigger.x - trigger.y;
-        PSMTXRotRad(tmp, 0x78, a->f8);
+        PSMTXRotRad(tmp, 0x78, a->pitch);
         PSMTXMultVecSR(tmp, v, v);
-        PSMTXRotRad(tmp, 0x79, a->fC);
+        PSMTXRotRad(tmp, 0x79, a->yaw);
         PSMTXMultVecSR(tmp, v, v);
         wobjAddPositionX(*(s32 *)(b + 0x28), v[0]);
         wobjAddPositionY(*(s32 *)(b + 0x28), v[1]);
@@ -1378,8 +1378,8 @@ typedef struct {
     u8 pad54[0x2C];
 } Bone99AF8;
 typedef struct { u8 pad0[0x34]; s32 count; Joint99AF8 *joints; u8 pad3C[0xC4]; Bone99AF8 *bones; } Model99AF8;
-typedef struct { u8 pad0[0x48]; Model99AF8 *unk48; u8 pad4C[0x2C]; Model99AF8 *unk78; u8 pad7C[0x8C]; Model99AF8 *unk108; } Player99AF8;
-typedef struct { s32 state; s32 unk4; u32 unk8; Player99AF8 *unkC; Player99AF8 *unk10; s32 joint; s32 unk18, unk1C, unk20, unk24; } Work99AF8;
+typedef struct { u8 pad0[0x48]; Model99AF8 *model0; u8 pad4C[0x2C]; Model99AF8 *model1; u8 pad7C[0x8C]; Model99AF8 *model; } Player99AF8;
+typedef struct { s32 state; s32 unk4; u32 unk8; Player99AF8 *chrA; Player99AF8 *chrB; s32 joint; s32 unk18, unk1C, unk20, unk24; } Work99AF8;
 
 static inline JObj99AF8 *JObj_GetChild(JObj99AF8 *jobj) {
     return jobj == NULL ? NULL : jobj->child;
@@ -1452,20 +1452,20 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
         arg0->joint = 5;
         arg0->state++;
     case 1:
-        if ((arg0->unkC = *(Player99AF8 **)((u8 *)&gameWork + 0x668)) == NULL) {
+        if ((arg0->chrA = *(Player99AF8 **)((u8 *)&gameWork + 0x668)) == NULL) {
             break;
         }
         arg0->unk8 = 2;
-        if (arg0->unkC->unk48 != NULL) {
-            if (arg0->unkC->unk48->count != 0) {
-                MODEL_REPORT("%d %x\n", arg0->unkC->unk48->count, arg0->unkC->unk48->joints);
+        if (arg0->chrA->model0 != NULL) {
+            if (arg0->chrA->model0->count != 0) {
+                MODEL_REPORT("%d %x\n", arg0->chrA->model0->count, arg0->chrA->model0->joints);
             }
         } else {
             arg0->unk8--;
         }
-        if (arg0->unkC->unk78 != NULL) {
-            if (arg0->unkC->unk78->count != 0) {
-                MODEL_REPORT("%d %x\n", arg0->unkC->unk78->count, arg0->unkC->unk78->joints);
+        if (arg0->chrA->model1 != NULL) {
+            if (arg0->chrA->model1->count != 0) {
+                MODEL_REPORT("%d %x\n", arg0->chrA->model1->count, arg0->chrA->model1->joints);
             }
         } else {
             arg0->unk8--;
@@ -1473,9 +1473,9 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
         if (arg0->unk8 < 2) {
             break;
         }
-        if ((arg0->unk10 = *(Player99AF8 **)((u8 *)&gameWork + 0x66C)) != NULL) {
-            Model99AF8 *model = arg0->unkC->unk48;
-            Model99AF8 *otherModel = arg0->unk10->unk48;
+        if ((arg0->chrB = *(Player99AF8 **)((u8 *)&gameWork + 0x66C)) != NULL) {
+            Model99AF8 *model = arg0->chrA->model0;
+            Model99AF8 *otherModel = arg0->chrB->model0;
             Bone99AF8 *bone = &model->bones[6];
             Joint99AF8 *joint = &otherModel->joints[6];
             bone->unk10 = joint->jobj;
@@ -1485,14 +1485,14 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
     case 2: {
         Model99AF8 *model;
         Joint99AF8 *joints;
-        if ((model = arg0->unkC->unk108) == NULL) {
+        if ((model = arg0->chrA->model) == NULL) {
             break;
         }
         if ((padAll[9] & 0x800) && (padAll[10] & 0x200)) {
             arg0->unk4 ^= 1;
         }
         if (pauseState[0] != 0 && arg0->unk4 != 0) {
-            boneUpdate(model, arg0->unkC);
+            boneUpdate(model, arg0->chrA);
         }
         if (model->count == 0) {
             break;
@@ -1569,8 +1569,8 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                                 primAddDisc(&pos.x, colors, size, 0x10, 0x10000000, 0, 0x616, 3.2f, angle);
                             }
                         }
-                        if (arg0->unk10->unk108 != NULL && arg0->unk10->unk108->count != 0) {
-                            Joint99AF8 *other = arg0->unk10->unk108->joints;
+                        if (arg0->chrB->model != NULL && arg0->chrB->model->count != 0) {
+                            Joint99AF8 *other = arg0->chrB->model->joints;
                             if (other != NULL && other[arg0->joint].jobj != NULL && (void *)jobjGetMtx(other[arg0->joint].jobj) != NULL) {
                                 colors[0] = lbl_801FEBD9 | 0xFFFF0000;
                                 angle = 0.0f;
@@ -1841,19 +1841,19 @@ extern f32 lbl_802010EC, lbl_802010F0, lbl_802010F4;
 void dbgDrawAxes(void *, void *, f32);
 void testBoneMenuDraw(F9AA78 *p) {
     s32 i;
-    s32 *pa = &p->f64;
-    s32 *pb = &p->f68;
-    s32 *pc = &p->f6C;
-    s32 *pf = &p->f60;
-    f32 *pq = p->f74;
+    s32 *pa = &p->player;
+    s32 *pb = &p->joint;
+    s32 *pc = &p->kind;
+    s32 *pf = &p->flags;
+    f32 *pq = p->vec;
     char *s = lbl_80189460;
-    dbgSetPos(p->f8, p->fA, 0);
+    dbgSetPos(p->x, p->y, 0);
     dbgSetCharSize(lbl_802010EC, lbl_802010F0);
     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
     dbgPrintf(s + 0xC76C);
     dbgPrintf(s + 0xC77C, *pf & 1);
     for (i = 0; i < 7; i++) {
-        if (i == p->f10) {
+        if (i == p->cursor) {
             dbgPrintf(&lbl_801FEBDC);
         } else {
             dbgPrintf(&lbl_801FEBE4);
@@ -1893,8 +1893,8 @@ void testBoneMenuDraw(F9AA78 *p) {
             break;
         }
     }
-    if (p->f84 != NULL) {
-        dbgDrawAxes(0, p->f84, lbl_802010F4);
+    if (p->mtx != NULL) {
+        dbgDrawAxes(0, p->mtx, lbl_802010F4);
     }
     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
     dbgSetCharSize(lbl_802010F0, lbl_802010F0);
@@ -1966,9 +1966,9 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s3
             }
         }
         if ((*model)->count != 0) {
-            padAdjustWrapV(&m->f10, 1, 7);
+            padAdjustWrapV(&m->cursor, 1, 7);
             if (e->jobj != NULL) {
-                m->f84 = (void *)jobjGetMtx(e->jobj);
+                m->mtx = (void *)jobjGetMtx(e->jobj);
             }
             switch (*kind) {
             case 0:
@@ -1995,10 +1995,10 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s3
                 break;
             }
             k = *kind;
-            switch (m->f10) {
+            switch (m->cursor) {
             case 0:
                 padAdjustWrapH(player, 1, 2);
-                m->f8 = *player * 0x140 + 0x10;
+                m->x = *player * 0x140 + 0x10;
                 break;
             case 1:
                 padAdjustWrapH(joint, 1, (*model)->count);
@@ -2012,10 +2012,10 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s3
             case 6:
                 switch (k) {
                 case 0:
-                    padAdjustClampHF(&m->f74[m->f10 - 3], lbl_80201080, lbl_80200FA8);
+                    padAdjustClampHF(&m->vec[m->cursor - 3], lbl_80201080, lbl_80200FA8);
                     break;
                 default:
-                    padAdjustClampHF(&m->f74[m->f10 - 3], lbl_80200FB8, lbl_80200FA8);
+                    padAdjustClampHF(&m->vec[m->cursor - 3], lbl_80200FB8, lbl_80200FA8);
                     break;
                 }
                 break;
@@ -2055,11 +2055,11 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s3
 s32 testBoneMenuTask(F9AA78 *m, u32 arg1) {
     extern void testMenuInit(void *, void *, s32, s32);
     Model9ACAC *model;
-    s32 *player = &m->f64;
-    s32 *joint = &m->f68;
-    s32 *kind = &m->f6C;
-    s32 *flags = &m->f60;
-    f32 *val = m->f74;
+    s32 *player = &m->player;
+    s32 *joint = &m->joint;
+    s32 *kind = &m->kind;
+    s32 *flags = &m->flags;
+    f32 *val = m->vec;
 
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -3002,72 +3002,72 @@ s32 hitMarkTask(S9D098 *arg0, u32 arg1) {
     s32 t;
     if (arg1 != 0) {
         if (arg1 & 1) {
-            arg0->unk0 = 0xF0;
+            arg0->state = 0xF0;
             return 1;
         }
         return 0;
     }
-    switch (arg0->unk0) {
+    switch (arg0->state) {
     case 0:
-        arg0->unk8 = 0x1C;
-        arg0->unkC = 0x89;
-        arg0->unk10 = 0xF00;
-        if (arg0->unk4 & 0x400) {
-            arg0->unk40 = arg0->unk34 / lbl_802010FC;
+        arg0->timer = 0x1C;
+        arg0->fadeSpeed = 0x89;
+        arg0->alpha = 0xF00;
+        if (arg0->flags & 0x400) {
+            arg0->shrinkSpeed = arg0->radius / lbl_802010FC;
         }
-        arg0->unk14 = 4;
-        arg0->unk0++;
+        arg0->flashTime = 4;
+        arg0->state++;
     case 1:
         flags = 0x600;
-        switch (arg0->unk4 & 0xF) {
+        switch (arg0->flags & 0xF) {
         case 0: flags |= 0x17; break;
         case 1: flags |= 0x27; break;
         case 2: flags |= 0x37; break;
         case 3: flags |= 0x47; break;
         case 4: flags |= 0x7; break;
         }
-        switch (arg0->unk4 & 0xF0) {
+        switch (arg0->flags & 0xF0) {
         case 0x00:
             buf[0] = -0x100;
-            for (i = 1; i < 0x22; i++) buf[i] = (arg0->unk10 >> 4) | 0xFFFFFF0F;
+            for (i = 1; i < 0x22; i++) buf[i] = (arg0->alpha >> 4) | 0xFFFFFF0F;
             break;
         case 0x10:
             buf[0] = 0;
-            for (i = 1; i < 0x22; i++) buf[i] = (arg0->unk10 >> 4) | 0xF;
+            for (i = 1; i < 0x22; i++) buf[i] = (arg0->alpha >> 4) | 0xF;
             break;
         case 0x20:
             buf[0] = -1;
-            for (i = 1; i < 0x22; i++) buf[i] = (arg0->unk10 >> 4) | 0xFFFFFF0F;
+            for (i = 1; i < 0x22; i++) buf[i] = (arg0->alpha >> 4) | 0xFFFFFF0F;
             break;
         case 0x30:
             buf[0] = 0xFF;
-            for (i = 1; i < 0x22; i++) buf[i] = (arg0->unk10 >> 4) | 0xF;
+            for (i = 1; i < 0x22; i++) buf[i] = (arg0->alpha >> 4) | 0xF;
             break;
         case 0x80:
             buf[0] = -0x100;
-            for (i = 1; i < 0x22; i++) buf[i] = ((arg0->unk10 >> 8) * 0x11111100) | 0xFF;
+            for (i = 1; i < 0x22; i++) buf[i] = ((arg0->alpha >> 8) * 0x11111100) | 0xFF;
             break;
         case 0x90:
             buf[0] = -1;
-            for (i = 1; i < 0x22; i++) buf[i] = ((arg0->unk10 >> 8) * 0x11111100) | 0xFF;
+            for (i = 1; i < 0x22; i++) buf[i] = ((arg0->alpha >> 8) * 0x11111100) | 0xFF;
             break;
         case 0xA0:
             buf[0] = -0x100;
-            for (i = 1; i < 0x22; i++) buf[i] = (arg0->unk10 >> 8) * 0x11111100;
+            for (i = 1; i < 0x22; i++) buf[i] = (arg0->alpha >> 8) * 0x11111100;
             break;
         case 0xB0:
             buf[0] = -1;
-            for (i = 1; i < 0x22; i++) buf[i] = (arg0->unk10 >> 8) * 0x11111100;
+            for (i = 1; i < 0x22; i++) buf[i] = (arg0->alpha >> 8) * 0x11111100;
             break;
         }
-        if (arg0->unk4 & 0x100) {
-            primAddDisc(arg0->unk28, buf, arg0->unk38, 0x20, 0x20000000, 0, arg0->unk34, lbl_80200FA8, flags);
-        } else if (arg0->unk4 & 0x200) {
-            primAddDisc(arg0->unk28, buf, arg0->unk38, 0x20, 0, 0, arg0->unk34, lbl_80200FA8, flags);
+        if (arg0->flags & 0x100) {
+            primAddDisc(arg0->pos, buf, arg0->angle, 0x20, 0x20000000, 0, arg0->radius, lbl_80200FA8, flags);
+        } else if (arg0->flags & 0x200) {
+            primAddDisc(arg0->pos, buf, arg0->angle, 0x20, 0, 0, arg0->radius, lbl_80200FA8, flags);
         } else {
-            primAddDisc(arg0->unk28, buf, arg0->unk38, 0x20, 0x10000000, 0, arg0->unk34, lbl_80200FA8, flags);
+            primAddDisc(arg0->pos, buf, arg0->angle, 0x20, 0x10000000, 0, arg0->radius, lbl_80200FA8, flags);
         }
-        if ((arg0->unk4 & 0x1000) && arg0->unk14 != 0) {
+        if ((arg0->flags & 0x1000) && arg0->flashTime != 0) {
             spriteBeginCentered(0, 0);
             spriteCurFlagsOr(0x46);
             spriteCurSetPos(0x140, 0xF0);
@@ -3076,19 +3076,19 @@ s32 hitMarkTask(S9D098 *arg0, u32 arg1) {
             spriteCurClear();
         }
         if (pauseState[0] == 0) {
-            if (arg0->unk14 != 0) {
-                arg0->unk14--;
+            if (arg0->flashTime != 0) {
+                arg0->flashTime--;
             }
-            arg0->unk10 -= arg0->unkC;
-            t = arg0->unk8 - 1;
-            arg0->unk8 = t;
+            arg0->alpha -= arg0->fadeSpeed;
+            t = arg0->timer - 1;
+            arg0->timer = t;
             if (t <= 0) {
-                arg0->unk0 = 0xF0;
-            } else if (arg0->unk8 < 0xE) {
-                if (arg0->unk4 & 0x400) {
-                    arg0->unk34 -= arg0->unk40;
+                arg0->state = 0xF0;
+            } else if (arg0->timer < 0xE) {
+                if (arg0->flags & 0x400) {
+                    arg0->radius -= arg0->shrinkSpeed;
                 } else {
-                    arg0->unk34 *= lbl_80201100;
+                    arg0->radius *= lbl_80201100;
                 }
             }
         } else {
@@ -3096,7 +3096,7 @@ s32 hitMarkTask(S9D098 *arg0, u32 arg1) {
         }
         break;
     case 0xF0:
-        arg0->unk0 = 0xF1;
+        arg0->state = 0xF1;
     case 0xF1:
         taskDelete(arg0);
         break;
@@ -4291,13 +4291,13 @@ void faceEditDraw(u8 *arg0) {
         s32 joint;
         u8 pad24[0x10];
         s32 unk34;
-        s32 unk38;
+        s32 loadNo;
         u8 pad3C[0x18];
-        s32 unk54;
+        s32 msgTime;
         u8 pad58[0xC];
-        s32 unk64;
+        s32 moveTo;
         u8 pad68[0xC];
-        f32 unk74, unk78, unk7C, unk80;
+        f32 motTime, motFrame, speed, boneValue;
     } Menu_800A0128;
     extern char lbl_80189460[];
     extern char lbl_801FEBF4, lbl_801FEBFC, lbl_801FEC18, lbl_801FEC54, lbl_801FEC60, lbl_801FEC68, lbl_801FEC70, lbl_801FEC78, lbl_801FEC80, lbl_801FEC88, lbl_801FEC90, lbl_801FEC98, lbl_801FECA0, lbl_801FECA4, lbl_801FECAC, lbl_801FECB4, lbl_801FECBC;
@@ -4319,18 +4319,18 @@ void faceEditDraw(u8 *arg0) {
         switch (m->mode) {
         case 0:
             if (m->flags & 0x200) {
-                dbgPrintf(s + 0xCD78, m->frame, m->unk64);
+                dbgPrintf(s + 0xCD78, m->frame, m->moveTo);
                 if (m->flags & 0x8000) {
-                    dbgPrintf(s + 0xCD8C, m->unk64, m->frame);
+                    dbgPrintf(s + 0xCD8C, m->moveTo, m->frame);
                 } else if (m->flags & 0x4000) {
                     dbgPrintf(s + 0xCD9C);
                 } else if (m->flags & 0x400) {
                     dbgPrintf(s + 0xCDA8);
                 } else if (m->flags & 0x1800) {
-                    dbgPrintf(s + 0xCDB4, m->unk74, m->unk78);
+                    dbgPrintf(s + 0xCDB4, m->motTime, m->motFrame);
                 } else {
-                    dbgPrintf(s + 0xCDC8, m->unk78);
-                    dbgPrintf(s + 0xCDD8, m->unk7C);
+                    dbgPrintf(s + 0xCDC8, m->motFrame);
+                    dbgPrintf(s + 0xCDD8, m->speed);
                 }
                 dbgPrintf(&lbl_801FEC18);
                 dbgPrintf(s + 0xCDE4);
@@ -4341,15 +4341,15 @@ void faceEditDraw(u8 *arg0) {
                 dbgPrintf(s + 0xCE44);
             } else {
                 if (m->kind == 0) {
-                    dbgPrintf(s + 0xCE5C, m->joint + 0x5A, lbl_80200FDC * m->unk80);
+                    dbgPrintf(s + 0xCE5C, m->joint + 0x5A, lbl_80200FDC * m->boneValue);
                 } else {
-                    dbgPrintf(s + 0xCE5C, m->joint + 0x5A, m->unk80);
+                    dbgPrintf(s + 0xCE5C, m->joint + 0x5A, m->boneValue);
                 }
                 e = *(u8 **)(o + 0x38) + (m->joint + 0x5A) * 0xB4;
-                if ((m->flags & 0x400) || m->unk54 != 0) {
+                if ((m->flags & 0x400) || m->msgTime != 0) {
                     dbgDrawAxes(0, (void *)jobjGetMtx(*(s32 *)(e + 0xA8)), lbl_802010F4);
-                    if (m->unk54 != 0) {
-                        m->unk54--;
+                    if (m->msgTime != 0) {
+                        m->msgTime--;
                     }
                 }
                 if (m->flags & 2) {
@@ -4417,7 +4417,7 @@ void faceEditDraw(u8 *arg0) {
             }
             break;
         case 1:
-            dbgPrintf(s + 0xCEC0, m->unk38);
+            dbgPrintf(s + 0xCEC0, m->loadNo);
             dbgPrintf(&lbl_801FEC88);
             if (m->flags & 2) {
                 if (m->unk34 != 0) {
@@ -4524,13 +4524,13 @@ void faceEditUpdate(void *arg0) {
         s32 joint;
         u8 pad24[0x10];
         s32 unk34;
-        s32 unk38;
+        s32 loadNo;
         u8 pad3C[0x18];
-        s32 unk54;
+        s32 msgTime;
         u8 pad58[0xC];
-        s32 unk64;
+        s32 moveTo;
         u8 pad68[0xC];
-        f32 unk74, unk78, unk7C, unk80;
+        f32 motTime, motFrame, speed, boneValue;
         JointPose *poses;
         JointPose *cur;
     } PoseEditor;
@@ -4568,7 +4568,7 @@ void faceEditUpdate(void *arg0) {
     switch (m->mode) {
     case 0:
         if (padToggleFlagOnPress(&m->flags, 0x40, 0x200) != 0) {
-            m->unk54 = 0;
+            m->msgTime = 0;
             m->flags &= ~0x3C00;
             if (!(m->flags & 0x200)) {
                 for (i = 0; i < 13; i++) {
@@ -4579,58 +4579,58 @@ void faceEditUpdate(void *arg0) {
         if (m->flags & 0x200) {
             if (!(padAll[9] & 0xC10) && !(m->flags & 0xC400)) {
                 if (padAdjustWrapH(&m->frame, 1, 0x10) != 0) {
-                    m->unk74 = 0.0f;
+                    m->motTime = 0.0f;
                 }
             }
             if (!(padAll[9] & 0x20)) {
                 if (padToggleFlagOnPress(&m->flags, 0x400, 0x1000) != 0) {
-                    m->unk74 = 0.0f;
+                    m->motTime = 0.0f;
                 }
             }
             if (m->flags & 0x8000) {
-                if (m->unk54 == 0 && poses != NULL) {
+                if (m->msgTime == 0 && poses != NULL) {
                     for (i = 0; i < 13; i++) {
-                        poseCopy(&tmp[i], &poses[i + m->unk64 * 13]);
+                        poseCopy(&tmp[i], &poses[i + m->moveTo * 13]);
                     }
                     for (i = 0; i < 13; i++) {
-                        poseCopy(&poses[i + m->unk64 * 13], &poses[i + m->frame * 13]);
+                        poseCopy(&poses[i + m->moveTo * 13], &poses[i + m->frame * 13]);
                     }
                     for (i = 0; i < 13; i++) {
                         poseCopy(&poses[i + m->frame * 13], &tmp[i]);
                     }
                 }
-                if (++m->unk54 > 20) {
+                if (++m->msgTime > 20) {
                     m->flags &= ~0x8000;
                 }
             } else if (m->flags & 0x4000) {
-                if (m->unk54 == 0) {
+                if (m->msgTime == 0) {
                     for (i = 0; i < 13; i++) {
                         poseFromJoint(&m->cur[i], *(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4);
                     }
                 }
-                if (++m->unk54 > 20) {
+                if (++m->msgTime > 20) {
                     m->flags &= ~0x4000;
                 }
             } else if (m->flags & 0x1C00) {
                 if (m->flags & 0x400) {
-                    if (m->unk54 == 0 && poses != NULL) {
+                    if (m->msgTime == 0 && poses != NULL) {
                         for (i = 0; i < 13; i++) {
                             poses[i + m->frame * 13] = m->cur[i];
                         }
                     }
-                    if (++m->unk54 > 20) {
+                    if (++m->msgTime > 20) {
                         m->flags &= ~0x400;
                     }
-                } else if (m->unk74 >= 0.0f) {
-                    if (boneCountUp(&m->unk74, m->unk78, m->unk7C) != 0) {
+                } else if (m->motTime >= 0.0f) {
+                    if (boneCountUp(&m->motTime, m->motFrame, m->speed) != 0) {
                         if (poses != NULL) {
                             for (i = 0; i < 13; i++) {
                                 poseToJoint(*(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4, &poses[i + m->frame * 13]);
                             }
                         }
-                        m->unk74 = -1.0f;
+                        m->motTime = -1.0f;
                     } else {
-                        left = m->unk78 - m->unk74;
+                        left = m->motFrame - m->motTime;
                         if (poses != NULL) {
                             for (i = 0; i < 13; i++) {
                                 poseBlendJoint(*(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4, &poses[i + m->frame * 13], left);
@@ -4642,52 +4642,52 @@ void faceEditUpdate(void *arg0) {
                     if (m->frame >= 16) {
                         m->frame = 0;
                     }
-                    m->unk74 = 0.0f;
+                    m->motTime = 0.0f;
                 } else {
                     m->flags &= ~0x800;
                 }
             } else if (padAll[9] & 0x20) {
                 if (padSetFlagOnPress(&m->flags, 0x800, 0x8000) != 0) {
-                    m->unk54 = 0;
+                    m->msgTime = 0;
                 }
                 if (padAll[10] & 0x100) {
-                    m->unk64 = m->frame;
+                    m->moveTo = m->frame;
                 }
             } else if (!(m->flags & 0x1000)) {
                 if (padSetFlagOnPress(&m->flags, 0x100, 0x800) != 0) {
-                    m->unk74 = 0.0f;
+                    m->motTime = 0.0f;
                 }
                 if (padAll[9] & 0x10) {
                     if (!(m->flags & 0x800)) {
                         if (padAll[8] & 1) {
-                            m->unk78 -= 1.0f;
-                            if (m->unk78 <= 1.0f) {
-                                m->unk78 = 1.0f;
+                            m->motFrame -= 1.0f;
+                            if (m->motFrame <= 1.0f) {
+                                m->motFrame = 1.0f;
                             }
                         } else if (padAll[8] & 2) {
-                            m->unk78 += 1.0f;
+                            m->motFrame += 1.0f;
                         }
                         if (padAll[8] & 8) {
-                            m->unk7C += 0.1f;
+                            m->speed += 0.1f;
                         } else if (padAll[8] & 4) {
-                            m->unk7C -= 0.1f;
-                            if (m->unk7C <= 0.1f) {
-                                m->unk7C = 0.1f;
+                            m->speed -= 0.1f;
+                            if (m->speed <= 0.1f) {
+                                m->speed = 0.1f;
                             }
                         }
                         if (padSetFlagOnPress(&m->flags, 0x800, 0x4000) != 0) {
-                            m->unk54 = 0;
+                            m->msgTime = 0;
                         }
                     }
                 } else if (padSetFlagOnPress(&m->flags, 0x800, 0x400) != 0) {
-                    m->unk54 = 0;
+                    m->msgTime = 0;
                 }
             }
             padClearFlagOnPress(&m->flags, 0x200, 1);
         } else {
             if (!(padAll[9] & 0xC10)) {
                 if (padAdjustWrapH(&m->joint, 1, 13) != 0) {
-                    m->unk54 = 20;
+                    m->msgTime = 20;
                 }
                 both = 0;
             } else if (m->flags & 0x800) {
@@ -4699,12 +4699,12 @@ void faceEditUpdate(void *arg0) {
                 u8 *e = *(u8 **)(obj + 0x38) + (m->joint + 0x5A) * 0xB4;
                 if (!(padAll[9] & 0xC10)) {
                     if (padAll[8] & 8) {
-                        m->unk80 += 0.01f;
+                        m->boneValue += 0.01f;
                     } else if (padAll[8] & 4) {
-                        m->unk80 -= 0.01f;
+                        m->boneValue -= 0.01f;
                     }
-                    if (m->unk80 < 0.01f) {
-                        m->unk80 = 0.01f;
+                    if (m->boneValue < 0.01f) {
+                        m->boneValue = 0.01f;
                     }
                 }
                 switch (m->kind) {
@@ -4714,7 +4714,7 @@ void faceEditUpdate(void *arg0) {
                         if (padAll[9] & 1) {
                             if (m->flags & 0x1000) {
                                 if (padAll[8] & 1) {
-                                    sysWork.rot[0] += 10.0f * m->unk80;
+                                    sysWork.rot[0] += 10.0f * m->boneValue;
                                 }
                                 if (m->flags & 0x2000) {
                                     if (sysWork.rot[0] >= 0.1f) {
@@ -4728,7 +4728,7 @@ void faceEditUpdate(void *arg0) {
                                 }
                             } else {
                                 if (padAll[8] & 1) {
-                                    sysWork.rot[0] -= 10.0f * m->unk80;
+                                    sysWork.rot[0] -= 10.0f * m->boneValue;
                                 }
                                 if (sysWork.rot[0] < 0.0f) {
                                     lbl_801FF6F4 = sysWork.rot[1];
@@ -4738,7 +4738,7 @@ void faceEditUpdate(void *arg0) {
                             }
                         } else {
                             if (padAll[8] & 2) {
-                                sysWork.rot[0] += 10.0f * m->unk80;
+                                sysWork.rot[0] += 10.0f * m->boneValue;
                             }
                             m->flags &= ~0x3000;
                         }
@@ -4748,9 +4748,9 @@ void faceEditUpdate(void *arg0) {
                     }
                     if (padAll[9] & 0x800) {
                         if (padAll[8] & 1) {
-                            sysWork.rot[1] -= 10.0f * m->unk80;
+                            sysWork.rot[1] -= 10.0f * m->boneValue;
                         } else if (padAll[8] & 2) {
-                            sysWork.rot[1] += 10.0f * m->unk80;
+                            sysWork.rot[1] += 10.0f * m->boneValue;
                         }
                         if (sysWork.rot[1] <= -180.0f) {
                             sysWork.rot[1] += 360.0f;
@@ -4761,9 +4761,9 @@ void faceEditUpdate(void *arg0) {
                     }
                     if (padAll[9] & 0x10) {
                         if (padAll[8] & 1) {
-                            sysWork.rot[3] -= 10.0f * m->unk80;
+                            sysWork.rot[3] -= 10.0f * m->boneValue;
                         } else if (padAll[8] & 2) {
-                            sysWork.rot[3] += 10.0f * m->unk80;
+                            sysWork.rot[3] += 10.0f * m->boneValue;
                         }
                         if (sysWork.rot[3] <= -180.0f) {
                             sysWork.rot[3] += 360.0f;
@@ -4777,46 +4777,46 @@ void faceEditUpdate(void *arg0) {
                 case 1:
                     if ((padAll[9] & 0x400) || both != 0) {
                         if (padAll[8] & 1) {
-                            *(f32 *)(e + 4) -= m->unk80;
+                            *(f32 *)(e + 4) -= m->boneValue;
                         } else if (padAll[8] & 2) {
-                            *(f32 *)(e + 4) += m->unk80;
+                            *(f32 *)(e + 4) += m->boneValue;
                         }
                     }
                     if ((padAll[9] & 0x800) || both != 0) {
                         if (padAll[8] & 1) {
-                            *(f32 *)(e + 8) -= m->unk80;
+                            *(f32 *)(e + 8) -= m->boneValue;
                         } else if (padAll[8] & 2) {
-                            *(f32 *)(e + 8) += m->unk80;
+                            *(f32 *)(e + 8) += m->boneValue;
                         }
                     }
                     if ((padAll[9] & 0x10) || both != 0) {
                         if (padAll[8] & 1) {
-                            *(f32 *)(e + 0xC) -= m->unk80;
+                            *(f32 *)(e + 0xC) -= m->boneValue;
                         } else if (padAll[8] & 2) {
-                            *(f32 *)(e + 0xC) += m->unk80;
+                            *(f32 *)(e + 0xC) += m->boneValue;
                         }
                     }
                     break;
                 case 2:
                     if ((padAll[9] & 0x400) || both != 0) {
                         if (padAll[8] & 1) {
-                            *(f32 *)(e + 0x14) -= m->unk80;
+                            *(f32 *)(e + 0x14) -= m->boneValue;
                         } else if (padAll[8] & 2) {
-                            *(f32 *)(e + 0x14) += m->unk80;
+                            *(f32 *)(e + 0x14) += m->boneValue;
                         }
                     }
                     if ((padAll[9] & 0x800) || both != 0) {
                         if (padAll[8] & 1) {
-                            *(f32 *)(e + 0x18) -= m->unk80;
+                            *(f32 *)(e + 0x18) -= m->boneValue;
                         } else if (padAll[8] & 2) {
-                            *(f32 *)(e + 0x18) += m->unk80;
+                            *(f32 *)(e + 0x18) += m->boneValue;
                         }
                     }
                     if ((padAll[9] & 0x10) || both != 0) {
                         if (padAll[8] & 1) {
-                            *(f32 *)(e + 0x1C) -= m->unk80;
+                            *(f32 *)(e + 0x1C) -= m->boneValue;
                         } else if (padAll[8] & 2) {
-                            *(f32 *)(e + 0x1C) += m->unk80;
+                            *(f32 *)(e + 0x1C) += m->boneValue;
                         }
                     }
                     break;
@@ -4878,9 +4878,9 @@ void faceEditUpdate(void *arg0) {
         } else {
             padAdjustWrapH(&m->unk34, 1, 2);
             if (*(s32 *)(chr + 0x20) != 0) {
-                m->unk38 = 10;
+                m->loadNo = 10;
             } else {
-                m->unk38 = 0;
+                m->loadNo = 0;
             }
             padToggleFlagOnPress(&m->flags, 0x100, 2);
             padClearFlagOnPress(&m->flags, 0x200, 1);
@@ -5026,14 +5026,14 @@ s32 faceEditTask(void *arg0, u32 arg1) {
         u32 flags;
         u8 pad18[0x1C];
         s32 unk34;
-        s32 unk38;
+        s32 loadNo;
         s32 unk3C;
         s32 unk40;
         u8 pad44[0x20];
-        s32 unk64;
+        s32 moveTo;
         u8 pad68[8];
         s32 unk70;
-        f32 unk74, unk78, unk7C, unk80;
+        f32 motTime, motFrame, speed, boneValue;
         JointPose *poses;
         JointPose *cur;
     } PoseEditor;
@@ -5058,11 +5058,11 @@ s32 faceEditTask(void *arg0, u32 arg1) {
     case 0:
         if ((initObj = *(u8 **)(*(u8 **)((u8 *)&gameWork + 0x668) + 0x108)) != NULL) {
             m->cur = (JointPose *)heapAlloc(mainHeap, 0x270);
-            m->unk64 = 0xF;
-            m->unk74 = lbl_80200FA8;
-            m->unk78 = lbl_802010E4;
-            m->unk7C = lbl_80201080;
-            m->unk80 = lbl_8020107C;
+            m->moveTo = 0xF;
+            m->motTime = lbl_80200FA8;
+            m->motFrame = lbl_802010E4;
+            m->speed = lbl_80201080;
+            m->boneValue = lbl_8020107C;
             for (i = 0; i < 13; i++) {
                 poseFromJoint(&m->cur[i], *(u8 **)(initObj + 0x38) + (i + 0x5A) * 0xB4);
             }
@@ -5099,7 +5099,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
                     if (padAdjustWrapV(&m->mode, 1, 4) != 0) {
                         m->unk40 = 0;
                         m->unk3C = 0;
-                        m->unk38 = 0;
+                        m->loadNo = 0;
                         m->unk34 = 0;
                         m->flags &= ~2;
                     }

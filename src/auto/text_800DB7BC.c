@@ -83,11 +83,11 @@ static inline void fxTrailDrawTip_norm(f32 *v, f32 *o) {
 
 typedef struct E10D8Item {
     char pad0[0x10];
-    s32 f10;
-    f32 f14[3];
+    s32 mtx;
+    f32 pos[3];
     f32 f20, f24, f28;
     f32 f2C, f30, f34;
-    f32 *f38;
+    f32 *points;
     s16 f3C;
     s16 f3E;
 } E10D8Item;
@@ -98,37 +98,37 @@ typedef struct E10D8Node {
 } E10D8Node;
 typedef struct E10D8Owner {
     char pad[0x108];
-    u32 f108;
+    u32 model;
     char pad2[0x120 - 0x10C];
-    u32 f120;
+    u32 actionFlags;
 } E10D8Owner;
 typedef struct E10D8Obj {
-    u32 f0;
+    u32 flags;
     s32 state;
     char pad8[8];
     E10D8Node *list;
     char pad14[0x10];
-    E10D8Owner *f24;
-    s32 f28;
-    u32 f2C;
-    s32 f30;
+    E10D8Owner *owner;
+    s32 targetNo;
+    u32 ownerModel;
+    s32 gobj;
     char pad34[8];
-    s16 f3C;
-    s16 f3E;
-    u32 f40;
-    s32 f44;
-    f32 f48;
+    s16 delay;
+    s16 life;
+    u32 stopMsg;
+    s32 fadeTime;
+    f32 alpha;
 } E10D8Obj;
 typedef struct DB918Obj {
-    u32 f0; s32 state; struct { char pad[0x108]; u32 f108; char pad2[0x14]; u32 f120; } *f8; u32 fC;
-    s32 f10; f32 f14[3]; f32 f20[3]; char pad2C[8]; s32 f34; char f38[0x20];
-    s16 f58; s16 pad5A; s16 f5C; s16 f5E; s32 *f60; char pad64[0xC]; f32 f70; s32 f74;
+    u32 flags; s32 state; struct { char pad[0x108]; u32 f108; char pad2[0x14]; u32 f120; } *owner; u32 ownerModel;
+    s32 gobj; f32 cur[3]; f32 prev[3]; char pad2C[8]; s32 mtx; char pos[0x20];
+    s16 head; s16 pad5A; s16 delay; s16 life; s32 *stop; char pad64[0xC]; f32 alpha; s32 fadeTime;
 } DB918Obj;
-typedef struct { char pad[0x54]; s32 f54; s32 f58; } DB918Glob;
-typedef struct D67CElem { char pad0[4]; s32 f4; f32 f8[3]; f32 f14[3]; f32 f20[3]; char pad2C[8]; } D67CElem;
+typedef struct { char pad[0x54]; s32 msgTarget; s32 msg; } DB918Glob;
+typedef struct D67CElem { char pad0[4]; s32 mtx; f32 pos[3]; f32 cur[3]; f32 prev[3]; char pad2C[8]; } D67CElem;
 typedef struct D67CObj {
-    u32 f0; s32 state; struct { char pad[0x14]; s32 f14; char pad18[0xF0]; u32 f108; char pad10C[0x14]; u32 f120; } *f8; u32 fC;
-    s32 f10; D67CElem *f14; s16 f18; s16 f1A; s16 f1C; s16 f1E; s16 f20; s16 pad22; s16 f24; s16 f26; u32 f28; char pad2C[4]; f32 f30; s32 f34;
+    u32 flags; s32 state; struct { char pad[0x14]; s32 f14; char pad18[0xF0]; u32 f108; char pad10C[0x14]; u32 f120; } *owner; u32 ownerModel;
+    s32 gobj; D67CElem *items; s16 count; s16 maxPoints; s16 pointCount; s16 head; s16 steps; s16 pad22; s16 delay; s16 life; u32 stopMsg; char pad2C[4]; f32 alpha; s32 fadeTime;
 } D67CObj;
 typedef struct E2718 {
     u32 flags;
@@ -141,25 +141,25 @@ typedef struct E2718 {
     u32 n;
     f32 step;
 } E2718;
-typedef struct E2434Ref { u8 pad0[0x108]; u32 f108; u8 pad10C[0x120-0x10C]; u32 f120; } E2434Ref;
+typedef struct E2434Ref { u8 pad0[0x108]; u32 model; u8 pad10C[0x120-0x10C]; u32 actionFlags; } E2434Ref;
 typedef struct E2434Out { u8 pad0[8]; f32 x; f32 y; f32 z; } E2434Out;
 typedef struct E2434Flag { u8 pad[0x14]; s16 f14; } E2434Flag;
-typedef struct E2434Glob { char pad[0x54]; s32 f54; s32 f58; } E2434Glob;
+typedef struct E2434Glob { char pad[0x54]; s32 msgTarget; s32 msg; } E2434Glob;
 typedef struct E2434Obj {
     u32 flags;
     s32 state;
     E2434Ref *ref;
-    s32 fC;
-    u32 f10;
-    void *f14;
+    s32 targetNo;
+    u32 ownerModel;
+    void *mtx;
     f32 pos[3];
     f32 x, y, z;
     f32 x0, y0, z0;
     f32 x1, y1, z1;
     u8 pad48[0xE];
-    s16 f56;
-    s16 f58;
-    s16 f5A;
+    s16 delay;
+    s16 life;
+    s16 stopMsg;
     E2434Flag *f5C;
     E2434Out *f60;
 } E2434Obj;
@@ -170,8 +170,8 @@ typedef struct E007CNode {
 } E007CNode;
 typedef struct E007CItem {
     char pad0[0x10];
-    s32 f10;
-    char f14[0xC];
+    s32 mtx;
+    char pos[0xC];
     f32 f20;
     f32 f24;
     f32 f28;
@@ -181,24 +181,24 @@ typedef struct E007CItem {
 } E007CItem;
 typedef struct E007CRef {
     char pad[0x108];
-    u32 f108;
+    u32 model;
 } E007CRef;
 typedef struct E007CObj {
-    u32 f0;
+    u32 flags;
     s32 state;
     char pad8[8];
     E007CNode *list;
     char pad14[4];
-    E007CRef *f18;
-    s32 f1C;
-    u32 f20;
-    s32 f24;
+    E007CRef *owner;
+    s32 targetNo;
+    u32 ownerModel;
+    s32 gobj;
     char pad28[8];
-    s16 f30;
-    s16 f32;
-    u32 f34;
-    s32 f38;
-    f32 f3C;
+    s16 delay;
+    s16 life;
+    u32 stopMsg;
+    s32 fadeTime;
+    f32 alpha;
 } E007CObj;
 typedef struct PoolNode {
     struct PoolNode *next;
@@ -245,42 +245,42 @@ static inline void Pool_AddNode(PoolHead *h, PoolNode *n) {
 }
 
 typedef struct E0 {
-    u32 unk0; s32 unk4; s32 unk8; struct E1 *unkC; struct E1 *unk10;
-    s32 unk14; s32 *unk18; s32 unk1C; s32 unk20; s32 unk24; void *unk28;
-    s16 unk2C; s16 unk2E; s32 pad30[2]; s32 unk38; f32 unk3C;
+    u32 flags; s32 state; s32 unk8; struct E1 *unkC; struct E1 *unk10;
+    s32 unk14; s32 *owner; s32 targetNo; s32 ownerModel; s32 gobj; void *items;
+    s16 max; s16 steps; s32 pad30[2]; s32 fadeTime; f32 alpha;
 } E0;
 typedef struct E1 {
-    struct E1 *unk0; void *unk4; struct E1 *unk8; E0 *unkC; s32 pad[10]; void *unk38;
+    struct E1 *self; void *unk4; struct E1 *unk8; E0 *effect; s32 pad[10]; void *points;
 } E1;
 typedef struct Fn800DD4D4Item {
     struct Fn800DD4D4Obj *owner;
     u8 pad4[0x28];
-    void *unk2C;
+    void *points;
     u8 pad30[4];
 } Fn800DD4D4Item;
 typedef struct Fn800DD4D4Obj {
     u32 flags;
-    s32 unk4;
+    s32 state;
     void *parent;
-    s32 unkC;
-    s32 unk10;
+    s32 ownerModel;
+    s32 gobj;
     u8 *items;
     s16 count;
-    s16 unk1A;
+    s16 maxPoints;
     u8 pad1C[4];
-    s16 unk20;
+    s16 steps;
     s16 unk22;
     u8 pad24[8];
     f32 unk2C;
-    f32 unk30;
-    s32 unk34;
+    f32 alpha;
+    s32 fadeTime;
 } Fn800DD4D4Obj;
 extern f32 lbl_80201478;
-typedef struct E0F10_Node { struct E0F10_Node *unk0; s32 unk4; struct E0F10_Node *unk8; struct E0F10 *unkC; u8 pad10[0x28]; struct E0F10_Node *unk38; u8 pad3C[4]; } E0F10_Node;
+typedef struct E0F10_Node { struct E0F10_Node *self; s32 unk4; struct E0F10_Node *unk8; struct E0F10 *effect; u8 pad10[0x28]; struct E0F10_Node *points; u8 pad3C[4]; } E0F10_Node;
 typedef struct E0F10 {
-    u32 unk0; s32 unk4; s32 unk8; s32 *unkC; E0F10_Node *unk10; s32 unk14; u8 pad18[0xC];
-    u8 *unk24; s32 unk28; s32 unk2C; s32 unk30; E0F10_Node *unk34; s16 unk38; s16 unk3A; u8 pad3C[8];
-    s32 unk44; f32 unk48; u8 pad4C[4]; f32 unk50; f32 unk54;
+    u32 flags; s32 state; s32 unk8; s32 *unkC; E0F10_Node *unk10; s32 unk14; u8 pad18[0xC];
+    u8 *owner; s32 targetNo; s32 ownerModel; s32 gobj; E0F10_Node *items; s16 max; s16 steps; u8 pad3C[8];
+    s32 fadeTime; f32 alpha; u8 pad4C[4]; f32 segLength; f32 jitter;
 } E0F10;
 extern f32 PSVECMag(void *);
 typedef struct S9E4C {
@@ -299,8 +299,8 @@ typedef struct F9A4_Seg {
     struct V3 *buf0; struct V3 *buf1;
 } F9A4_Seg;
 typedef struct F9A4_Ctx {
-    char pad0[4]; int unk4; F9A4_Obj8 *unk8; char padC[0x1c-0xc]; F9A4_Seg seg[3];
-    s16 unk100; s16 unk102; s16 unk104; s16 unk106; s32 unk108; void *unk10C; s32 unk110; s32 unk114; f32 unk118;
+    char pad0[4]; int state; F9A4_Obj8 *unk8; char padC[0x1c-0xc]; F9A4_Seg seg[3];
+    s16 cnt; s16 max; s16 unk104; s16 delay; s32 life; void *unk10C; s32 stopFlag; s32 fadeTime; f32 alpha;
 } F9A4_Ctx;
 typedef struct F9A4_Arg { char pad[0x2c]; F9A4_Ctx *unk2C; } F9A4_Arg;
 typedef union { u8 u8; u16 u16; s16 s16; u32 u32; f32 f32; } GXWGPipeF;
@@ -344,7 +344,7 @@ static inline void Trail_VecLerp(V3_DE148 *b, V3_DE148 *a, f32 t, V3_DE148 *o) {
 
 /* Index after idx in the segments' ring buffers. */
 static inline s32 trail_nextPoint(F9A4_Ctx *ctx, s32 idx) {
-    return (idx + 1) % ctx->unk102;
+    return (idx + 1) % ctx->max;
 }
 
 static inline void trail_strip_vtx(V3 *p, Col800DD07C *c, u8 alpha) {
@@ -533,18 +533,18 @@ s32 fxTrailTask(DB918Obj *arg0, u32 arg1) {
             return 1;
         }
         if (arg1 & 0x800) {
-            f = arg0->f0;
-            if (!(f & 0x100) && G->f58 == 0x3E9) {
+            f = arg0->flags;
+            if (!(f & 0x100) && G->msg == 0x3E9) {
                 arg0->state = 0xF1;
                 taskReply();
                 return 1;
             }
-            if ((f & 0x80) && (arg1 & 0x800) && G->f54 == 0) {
-                if (G->f58 == 0x3F3) {
-                    arg0->f0 |= 0x10000;
+            if ((f & 0x80) && (arg1 & 0x800) && G->msgTarget == 0) {
+                if (G->msg == 0x3F3) {
+                    arg0->flags |= 0x10000;
                 }
-                if (G->f58 == 0x3F2) {
-                    arg0->f0 &= ~0x10000;
+                if (G->msg == 0x3F2) {
+                    arg0->flags &= ~0x10000;
                 }
             }
         }
@@ -556,13 +556,13 @@ s32 fxTrailTask(DB918Obj *arg0, u32 arg1) {
         if (pauseState[0] != 0) {
             return 0;
         }
-        if (!(arg0->f0 & 4) && arg0->fC != arg0->f8->f108) {
+        if (!(arg0->flags & 4) && arg0->ownerModel != arg0->owner->f108) {
             arg0->state = 0xF0;
-            arg0->f5E = arg0->f74;
+            arg0->life = arg0->fadeTime;
         }
-        if ((arg0->f0 & 8) && !(arg0->f8->f120 & 0xC0000000)) {
+        if ((arg0->flags & 8) && !(arg0->owner->f120 & 0xC0000000)) {
             arg0->state = 0xF0;
-            arg0->f5E = arg0->f74;
+            arg0->life = arg0->fadeTime;
         }
         break;
     case 0xF0:
@@ -573,38 +573,38 @@ s32 fxTrailTask(DB918Obj *arg0, u32 arg1) {
     }
     switch (arg0->state) {
     case 0:
-        if (arg0->f58 == 0) {
-            PSMTXMultVec(arg0->f34, arg0->f38, arg0->f14);
-            PSMTXMultVec(arg0->f34, arg0->f38, arg0->f20);
-            arg0->f58++;
+        if (arg0->head == 0) {
+            PSMTXMultVec(arg0->mtx, arg0->pos, arg0->cur);
+            PSMTXMultVec(arg0->mtx, arg0->pos, arg0->prev);
+            arg0->head++;
         }
-        arg0->f20[0] = arg0->f14[0];
-        arg0->f20[1] = arg0->f14[1];
-        arg0->f20[2] = arg0->f14[2];
-        PSMTXMultVec(arg0->f34, arg0->f38, arg0->f14);
-        if (--arg0->f5C <= 0) {
-            arg0->f58 = 0;
+        arg0->prev[0] = arg0->cur[0];
+        arg0->prev[1] = arg0->cur[1];
+        arg0->prev[2] = arg0->cur[2];
+        PSMTXMultVec(arg0->mtx, arg0->pos, arg0->cur);
+        if (--arg0->delay <= 0) {
+            arg0->head = 0;
             arg0->state = 1;
         }
         break;
     case 1:
         fxTrailAddPoint(arg0);
-        if (arg0->f5E > -1) {
-            arg0->f5E--;
+        if (arg0->life > -1) {
+            arg0->life--;
         }
-        if (arg0->f5E == 0 || *arg0->f60 != 0) {
+        if (arg0->life == 0 || *arg0->stop != 0) {
             arg0->state = 0xF0;
-            arg0->f5E = arg0->f74;
+            arg0->life = arg0->fadeTime;
         }
         break;
     case 0xF0:
-        arg0->f70 = (f32)arg0->f5E / (f32)arg0->f74;
-        if (--arg0->f5E < 0) {
+        arg0->alpha = (f32)arg0->life / (f32)arg0->fadeTime;
+        if (--arg0->life < 0) {
             arg0->state = 0xF1;
         }
         break;
     case 0xF1:
-        HSD_GObjFree(arg0->f10);
+        HSD_GObjFree(arg0->gobj);
         break;
     }
     return 0;
@@ -987,26 +987,26 @@ void *fxTrailMultiCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
     GObj_InitUserData((void *)temp, 0x70, fxTrailMultiFree, obj);
     memset(obj, 0, 0x38);
     obj->flags = arg1;
-    obj->unk4 = 0;
+    obj->state = 0;
     obj->parent = arg0;
     if (arg0 != NULL) {
-        obj->unkC = *(s32 *)((u8 *)arg0 + 0x108);
+        obj->ownerModel = *(s32 *)((u8 *)arg0 + 0x108);
     }
-    obj->unk10 = temp;
+    obj->gobj = temp;
     obj->count = arg2;
-    obj->unk1A = arg4 * arg5;
-    obj->unk20 = arg5;
+    obj->maxPoints = arg4 * arg5;
+    obj->steps = arg5;
     obj->unk22 = arg3;
     zero = 1.0f;
     obj->unk2C = zero;
-    obj->unk30 = zero;
-    obj->unk34 = obj->unk1A;
+    obj->alpha = zero;
+    obj->fadeTime = obj->maxPoints;
     if (obj->parent == NULL) {
         obj->flags |= 4;
         obj->flags &= ~8;
     }
     off = arg2 * 0x34;
-    items = (u8 *)heapAlloc(mainHeap, off + obj->unk1A * (arg2 * 0xC));
+    items = (u8 *)heapAlloc(mainHeap, off + obj->maxPoints * (arg2 * 0xC));
     obj->items = items;
     p = items + off;
     for (i = 0, off = 0; i < arg2; i++) {
@@ -1014,8 +1014,8 @@ void *fxTrailMultiCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
         memset(item, 0, 0x34);
         item->owner = obj;
         off += 0x34;
-        step = obj->unk1A * 0xC;
-        item->unk2C = p;
+        step = obj->maxPoints * 0xC;
+        item->points = p;
         p += step;
     }
     return obj;
@@ -1039,12 +1039,12 @@ s32 fxTrailMultiTask(D67CObj *arg0, u32 arg1) {
             return 1;
         }
         if (arg1 & 0x800) {
-            if (G->f58 == 0x3E9) {
+            if (G->msg == 0x3E9) {
                 arg0->state = 0xF1;
                 taskReply();
                 return 1;
             }
-            if (G->f54 == arg0->f8->f14 + 1 && (u32)G->f58 == arg0->f28) {
+            if (G->msgTarget == arg0->owner->f14 + 1 && (u32)G->msg == arg0->stopMsg) {
                 arg0->state = 0xEF;
                 taskReply();
                 return 1;
@@ -1058,10 +1058,10 @@ s32 fxTrailMultiTask(D67CObj *arg0, u32 arg1) {
         if (pauseState[0] != 0) {
             return 0;
         }
-        if (!(arg0->f0 & 4) && arg0->fC != arg0->f8->f108) {
+        if (!(arg0->flags & 4) && arg0->ownerModel != arg0->owner->f108) {
             arg0->state = 0xEF;
         }
-        if ((arg0->f0 & 8) && !(arg0->f8->f120 & 0xC0000000)) {
+        if ((arg0->flags & 8) && !(arg0->owner->f120 & 0xC0000000)) {
             arg0->state = 0xEF;
         }
         break;
@@ -1073,65 +1073,65 @@ s32 fxTrailMultiTask(D67CObj *arg0, u32 arg1) {
     }
     switch (arg0->state) {
     case 0:
-        if (arg0->f1E == 0) {
-            for (i = 0; i < arg0->f18; i++) {
-                e = &arg0->f14[i];
-                PSMTXMultVec(e->f4, e->f8, e->f14);
-                PSMTXMultVec(e->f4, e->f8, e->f20);
+        if (arg0->head == 0) {
+            for (i = 0; i < arg0->count; i++) {
+                e = &arg0->items[i];
+                PSMTXMultVec(e->mtx, e->pos, e->cur);
+                PSMTXMultVec(e->mtx, e->pos, e->prev);
             }
-            arg0->f1E++;
+            arg0->head++;
         }
-        for (i = 0; i < arg0->f18; i++) {
-            e = &arg0->f14[i];
-            e->f20[0] = e->f14[0];
-            e->f20[1] = e->f14[1];
-            e->f20[2] = e->f14[2];
-            PSMTXMultVec(e->f4, e->f8, e->f14);
+        for (i = 0; i < arg0->count; i++) {
+            e = &arg0->items[i];
+            e->prev[0] = e->cur[0];
+            e->prev[1] = e->cur[1];
+            e->prev[2] = e->cur[2];
+            PSMTXMultVec(e->mtx, e->pos, e->cur);
         }
-        if (--arg0->f24 <= 0) {
-            arg0->f1E = 0;
+        if (--arg0->delay <= 0) {
+            arg0->head = 0;
             arg0->state = 1;
         }
         break;
     case 1:
-        for (i = 0; i < arg0->f18; i++) {
-            fxTrailMultiAddPoint(&arg0->f14[i]);
+        for (i = 0; i < arg0->count; i++) {
+            fxTrailMultiAddPoint(&arg0->items[i]);
         }
-        arg0->f1E = (arg0->f1E + arg0->f20) % arg0->f1A;
-        m = arg0->f1A;
-        c = arg0->f1C;
+        arg0->head = (arg0->head + arg0->steps) % arg0->maxPoints;
+        m = arg0->maxPoints;
+        c = arg0->pointCount;
         if (c < m) {
-            arg0->f1C = (c + arg0->f20 < m) ? (c + arg0->f20) : m;
+            arg0->pointCount = (c + arg0->steps < m) ? (c + arg0->steps) : m;
         }
-        if (arg0->f26 > -1) {
-            arg0->f26--;
+        if (arg0->life > -1) {
+            arg0->life--;
         }
-        if (arg0->f26 == 0) {
+        if (arg0->life == 0) {
             arg0->state = 0xEF;
         }
         break;
     case 0xEF:
         arg0->state = 0xF0;
-        arg0->f26 = arg0->f34;
-        arg0->f28 = 0;
+        arg0->life = arg0->fadeTime;
+        arg0->stopMsg = 0;
         /* fallthrough */
     case 0xF0:
-        for (i = 0; i < arg0->f18; i++) {
-            fxTrailMultiAddPoint(&arg0->f14[i]);
+        for (i = 0; i < arg0->count; i++) {
+            fxTrailMultiAddPoint(&arg0->items[i]);
         }
-        arg0->f1E = (arg0->f1E + arg0->f20) % arg0->f1A;
-        m = arg0->f1A;
-        c = arg0->f1C;
+        arg0->head = (arg0->head + arg0->steps) % arg0->maxPoints;
+        m = arg0->maxPoints;
+        c = arg0->pointCount;
         if (c < m) {
-            arg0->f1C = (c + arg0->f20 < m) ? (c + arg0->f20) : m;
+            arg0->pointCount = (c + arg0->steps < m) ? (c + arg0->steps) : m;
         }
-        arg0->f30 = (f32)arg0->f26 / (f32)arg0->f34;
-        if (--arg0->f26 < 0) {
+        arg0->alpha = (f32)arg0->life / (f32)arg0->fadeTime;
+        if (--arg0->life < 0) {
             arg0->state = 0xF1;
         }
         break;
     case 0xF1:
-        HSD_GObjFree(arg0->f10);
+        HSD_GObjFree(arg0->gobj);
         break;
     }
     return 0;
@@ -1436,19 +1436,19 @@ typedef struct TrailObj {
     s32 state;
     s32 s8;
     u8 *owner;
-    u32 u10;
+    u32 ownerModel;
     s32 id;
     f32 (*mtx)[4];
     TrailPoint e[3];
     s16 cnt;
     s16 max;
     s16 steps;
-    s16 s106;
-    s16 s108;
-    s32 *p10c;
-    s32 s110;
-    s32 s114;
-    f32 f118;
+    s16 delay;
+    s16 life;
+    s32 *stop;
+    s32 stopFlag;
+    s32 fadeTime;
+    f32 alpha;
 } TrailObj;
 
 static inline void *Trail_Alloc(s32 size) {
@@ -1488,14 +1488,14 @@ s32 *fxTrailClawCreate(s32 arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
     o->s8 = arg0;
     o->owner = (u8 *)arg1;
     if (arg1 != 0) {
-        o->u10 = FLD(arg1, 0x108, u32);
+        o->ownerModel = FLD(arg1, 0x108, u32);
     }
     o->cnt = arg3;
     o->max = arg4 * arg5;
     o->steps = arg5;
-    o->s114 = o->max;
-    o->f118 = 1.0f;
-    o->p10c = &o->s110;
+    o->fadeTime = o->max;
+    o->alpha = 1.0f;
+    o->stop = &o->stopFlag;
     o->mtx = (f32 (*)[4])arg2;
     if (o->owner == 0) {
         o->flags |= 4;
@@ -1538,9 +1538,9 @@ s32 fxTrailClawTask(u8 *p, u32 flags) {
     case 0:
     case 1:
         if (pauseState[0] != 0) return 0;
-        if (!(o->flags & 4) && o->u10 != FLD(o->owner, 0x108, u32)) {
+        if (!(o->flags & 4) && o->ownerModel != FLD(o->owner, 0x108, u32)) {
             o->state = 0xF0;
-            o->s108 = o->s114;
+            o->life = o->fadeTime;
         }
         break;
     case 0xF0:
@@ -1570,7 +1570,7 @@ s32 fxTrailClawTask(u8 *p, u32 flags) {
             Trail_VecCopy(&cur, (Vec_E1D48 *)&o->e[i].a);
             Trail_VecAdd(&dir, &cur, (Vec_E1D48 *)&o->e[i].b);
         }
-        if (--o->s106 <= 0) {
+        if (--o->delay <= 0) {
             o->e[0].head = 0;
             o->state = 1;
         }
@@ -1589,17 +1589,17 @@ s32 fxTrailClawTask(u8 *p, u32 flags) {
             Trail_VecCopy(&cur, (Vec_E1D48 *)&o->e[i].a);
             Trail_VecAdd(&dir, &cur, (Vec_E1D48 *)&o->e[i].b);
         }
-        if (o->s108 > -1) {
-            o->s108--;
+        if (o->life > -1) {
+            o->life--;
         }
-        if (o->s108 == 0 || *o->p10c != 0) {
+        if (o->life == 0 || *o->stop != 0) {
             o->state = 0xF0;
-            o->s108 = o->s114;
+            o->life = o->fadeTime;
         }
         break;
     case 0xF0:
-        o->f118 = (f32)o->s108 / (f32)o->s114;
-        if (--o->s108 < 0) {
+        o->alpha = (f32)o->life / (f32)o->fadeTime;
+        if (--o->life < 0) {
             o->state = 0xF1;
         }
         break;
@@ -1738,9 +1738,9 @@ void fxTrailClawGXProc(F9A4_Arg *arg0, u32 arg1) {
     F9A4_Ctx *ctx;
     F9A4_Ctx *p;
     ctx = p = arg0->unk2C;
-    if (arg1 == 2 && p->unk4 != 0) {
+    if (arg1 == 2 && p->state != 0) {
         s32 i;
-        s32 n = p->unk100;
+        s32 n = p->cnt;
         for (i = 0; i < n; i++, p = (F9A4_Ctx *)((char *)p + 0x4c)) {
             if (*(s16 *)((char *)p + 0x2c) < 2) return;
         }
@@ -1764,11 +1764,11 @@ void fxTrailClawDraw(F9A4_Ctx *ctx) {
     u8 c0, c1;
     s32 i, j, idx, next;
 
-    for (i = 0; i < ctx->unk100; i++) {
-        idx = ctx->seg[i].count == ctx->unk102 ? (ctx->seg[i].head + 1) % ctx->unk102 : 1;
+    for (i = 0; i < ctx->cnt; i++) {
+        idx = ctx->seg[i].count == ctx->max ? (ctx->seg[i].head + 1) % ctx->max : 1;
         for (j = 0; j < ctx->seg[i].count - 2; j++) {
-            u8 alpha0 = ctx->unk118 * (200.0f * ((f32)j / (f32)(ctx->seg[i].count - 2)));
-            u8 alpha1 = ctx->unk118 * (200.0f * ((f32)(j + 1) / (f32)(ctx->seg[i].count - 2)));
+            u8 alpha0 = ctx->alpha * (200.0f * ((f32)j / (f32)(ctx->seg[i].count - 2)));
+            u8 alpha1 = ctx->alpha * (200.0f * ((f32)(j + 1) / (f32)(ctx->seg[i].count - 2)));
 
             GXBegin(0x98, 0, 4);
             GXPosition3f32(ctx->seg[i].buf0[idx].x, ctx->seg[i].buf0[idx].y, ctx->seg[i].buf0[idx].z);
@@ -1789,7 +1789,7 @@ void fxTrailClawDraw(F9A4_Ctx *ctx) {
         }
     }
     GXSetTevOrder(0, 0, 0, 4);
-    for (i = 0; i < ctx->unk100; i++) {
+    for (i = 0; i < ctx->cnt; i++) {
         GXBegin(0x98, 0, 4);
         GXPosition3f32(ctx->seg[i].buf0[idx].x, ctx->seg[i].buf0[idx].y, ctx->seg[i].buf0[idx].z);
         GXColor4u8(0, 0, 0, c0);
@@ -1797,7 +1797,7 @@ void fxTrailClawDraw(F9A4_Ctx *ctx) {
         GXPosition3f32(ctx->seg[i].buf1[idx].x, ctx->seg[i].buf1[idx].y, ctx->seg[i].buf1[idx].z);
         GXColor4u8(0, 0, 0, 0);
         GXTexCoord2f32(1.0f, 0.0f);
-        next = (idx + 1) % ctx->unk102;
+        next = (idx + 1) % ctx->max;
         GXPosition3f32(ctx->seg[i].buf0[next].x, ctx->seg[i].buf0[next].y, ctx->seg[i].buf0[next].z);
         GXColor4u8(0, 0, 0, c1);
         GXTexCoord2f32(0.0f, 1.0f);
@@ -1844,37 +1844,37 @@ E0 *fxTrailGlowCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     p->unk8 = 1;
     p->unkC = (E1 *)&p->unk8;
     p->unk10 = (E1 *)&p->unk8;
-    p->unk0 = 9;
-    p->unk4 = 0;
+    p->flags = 9;
+    p->state = 0;
     p->unk14 = arg1;
-    p->unk18 = arg0;
+    p->owner = arg0;
     if (arg0 != NULL) {
-        p->unk1C = arg0[5] + 1;
-        p->unk20 = arg0[0x108 / 4];
+        p->targetNo = arg0[5] + 1;
+        p->ownerModel = arg0[0x108 / 4];
     }
-    p->unk24 = h;
-    p->unk28 = n;
-    p->unk2C = arg3 * arg4;
-    p->unk2E = arg4;
-    p->unk38 = p->unk2C;
-    p->unk3C = 1.0f;
-    if (p->unk18 == NULL) {
-        p->unk0 |= 4;
-        p->unk0 &= ~8;
+    p->gobj = h;
+    p->items = n;
+    p->max = arg3 * arg4;
+    p->steps = arg4;
+    p->fadeTime = p->max;
+    p->alpha = 1.0f;
+    if (p->owner == NULL) {
+        p->flags |= 4;
+        p->flags &= ~8;
     }
     for (i = 0; i < arg2; i++) {
         next = (E1 *)((char *)n + 0x40);
         memset(n, 0, 0x40);
         *(E1 **)((char *)p->unk10 + 4) = n;
-        n->unk0 = n;
+        n->self = n;
         n->unk4 = &p->unk8;
         n->unk8 = p->unk10;
         p->unk10 = n;
-        n->unkC = p;
+        n->effect = p;
         {
             E1 *prev = n;
-            n = (E1 *)((char *)next + p->unk2C * 0xC);
-            prev->unk38 = next;
+            n = (E1 *)((char *)next + p->max * 0xC);
+            prev->points = next;
         }
     }
     return p;
@@ -1900,7 +1900,7 @@ s32 fxTrailGlowTask(E007CObj *arg0, u32 arg1) {
                 arg0->state = 0xF1;
                 return 1;
             }
-            if (g->f54 == arg0->f1C && (u32)g->f58 == arg0->f34) {
+            if (g->f54 == arg0->targetNo && (u32)g->f58 == arg0->stopMsg) {
                 arg0->state = 0xF1;
                 taskReply();
                 return 1;
@@ -1916,7 +1916,7 @@ s32 fxTrailGlowTask(E007CObj *arg0, u32 arg1) {
         if (pauseState[0] != 0) {
             return 0;
         }
-        if (!(arg0->f0 & 4) && arg0->f20 != arg0->f18->f108) {
+        if (!(arg0->flags & 4) && arg0->ownerModel != arg0->owner->model) {
             arg0->state = 0xEF;
         }
         break;
@@ -1927,8 +1927,8 @@ s32 fxTrailGlowTask(E007CObj *arg0, u32 arg1) {
     case 0:
         for (n = arg0->list; (u32)n->f0 != 1; n = n->next) {
             E007CItem *it = (E007CItem *)n->f0;
-            PSMTXMultVec(it->f10, it->f14, (char *)it + 0x20);
-            PSMTXMultVec(it->f10, it->f14, (char *)it + 0x2C);
+            PSMTXMultVec(it->mtx, it->pos, (char *)it + 0x20);
+            PSMTXMultVec(it->mtx, it->pos, (char *)it + 0x2C);
         }
         arg0->state = 1;
     case 1:
@@ -1937,9 +1937,9 @@ s32 fxTrailGlowTask(E007CObj *arg0, u32 arg1) {
             it->f2C = it->f20;
             it->f30 = it->f24;
             it->f34 = it->f28;
-            PSMTXMultVec(it->f10, it->f14, (char *)it + 0x20);
+            PSMTXMultVec(it->mtx, it->pos, (char *)it + 0x20);
         }
-        if (--arg0->f30 <= 0) {
+        if (--arg0->delay <= 0) {
             arg0->state = 2;
         }
         break;
@@ -1947,22 +1947,22 @@ s32 fxTrailGlowTask(E007CObj *arg0, u32 arg1) {
         for (n = arg0->list; (u32)n->f0 != 1; n = n->next) {
             fxTrailGlowAddPoint(arg0, n->f0);
         }
-        if (arg0->f32 > -1) {
-            if (--arg0->f32 < 0) {
+        if (arg0->life > -1) {
+            if (--arg0->life < 0) {
                 arg0->state = 0xEF;
             }
         }
         break;
     case 0xEF:
         arg0->state = 0xF0;
-        arg0->f32 = arg0->f38;
+        arg0->life = arg0->fadeTime;
         break;
     case 0xF0:
-        arg0->f3C = (f32)arg0->f32 / (f32)arg0->f38;
-        if (--arg0->f32 < 0) {
+        arg0->alpha = (f32)arg0->life / (f32)arg0->fadeTime;
+        if (--arg0->life < 0) {
             arg0->state = 0xF1;
     case 0xF1:
-            HSD_GObjFree(arg0->f24);
+            HSD_GObjFree(arg0->gobj);
         }
         break;
     }
@@ -2201,37 +2201,37 @@ u8 *fxTrailBoltCreate(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5
     p->unk8 = 1;
     p->unkC = &p->unk8;
     p->unk10 = (E0F10_Node *)&p->unk8;
-    p->unk0 = arg0;
-    p->unk4 = 0;
+    p->flags = arg0;
+    p->state = 0;
     p->unk14 = arg1;
-    p->unk24 = arg2;
+    p->owner = arg2;
     if (arg2 != NULL) {
-        p->unk28 = *(s32 *)(arg2 + 0x14) + 1;
-        p->unk2C = *(s32 *)(arg2 + 0x108);
+        p->targetNo = *(s32 *)(arg2 + 0x14) + 1;
+        p->ownerModel = *(s32 *)(arg2 + 0x108);
     }
-    p->unk30 = h;
-    p->unk34 = n;
-    p->unk38 = arg4;
-    p->unk3A = arg5;
-    p->unk44 = p->unk38;
-    p->unk48 = 1.0f;
-    if (p->unk24 == NULL) {
-        p->unk0 |= 4;
-        p->unk0 &= ~8;
+    p->gobj = h;
+    p->items = n;
+    p->max = arg4;
+    p->steps = arg5;
+    p->fadeTime = p->max;
+    p->alpha = 1.0f;
+    if (p->owner == NULL) {
+        p->flags |= 4;
+        p->flags &= ~8;
     }
     for (i = 0; i < arg3; i++) {
         next = n + 1;
         memset(n, 0, 0x40);
         p->unk10->unk4 = (s32)n;
-        n->unk0 = n;
+        n->self = n;
         n->unk4 = (s32)&p->unk8;
         n->unk8 = p->unk10;
         p->unk10 = n;
-        n->unkC = p;
+        n->effect = p;
         {
             E0F10_Node *prev = n;
-            n = (E0F10_Node *)((u8 *)next + p->unk38 * 0xC);
-            prev->unk38 = next;
+            n = (E0F10_Node *)((u8 *)next + p->max * 0xC);
+            prev->points = next;
         }
     }
     return (u8 *)p;
@@ -2261,7 +2261,7 @@ s32 fxTrailBoltTask(E10D8Obj *arg0, u32 arg1) {
                 arg0->state = 0xF1;
                 return 1;
             }
-            if (g->f54 == arg0->f28 && (u32)g->f58 == arg0->f40) {
+            if (g->f54 == arg0->targetNo && (u32)g->f58 == arg0->stopMsg) {
                 taskReply();
                 arg0->state = 0xEF;
                 return 1;
@@ -2276,10 +2276,10 @@ s32 fxTrailBoltTask(E10D8Obj *arg0, u32 arg1) {
         if (pauseState[0] != 0) {
             return 0;
         }
-        if (!(arg0->f0 & 4) && arg0->f2C != arg0->f24->f108) {
+        if (!(arg0->flags & 4) && arg0->ownerModel != arg0->owner->model) {
             arg0->state = 0xEF;
         }
-        if ((arg0->f0 & 8) && !(arg0->f24->f120 & 0xC0000000)) {
+        if ((arg0->flags & 8) && !(arg0->owner->actionFlags & 0xC0000000)) {
             arg0->state = 0xEF;
         }
         break;
@@ -2294,7 +2294,7 @@ s32 fxTrailBoltTask(E10D8Obj *arg0, u32 arg1) {
     switch (arg0->state) {
     case 0:
         for (n0 = arg0->list; (u32)(it = n0->item) != 1; n0 = n0->next) {
-            PSMTXMultVec(it->f10, it->f14, &it->f20);
+            PSMTXMultVec(it->mtx, it->pos, &it->f20);
             it->f3C++;
             it->f3E++;
         }
@@ -2307,13 +2307,13 @@ s32 fxTrailBoltTask(E10D8Obj *arg0, u32 arg1) {
             it->f2C = it->f20;
             it->f30 = *py;
             it->f34 = *pz;
-            PSMTXMultVec(it->f10, it->f14, &it->f20);
-            dst = it->f38;
+            PSMTXMultVec(it->mtx, it->pos, &it->f20);
+            dst = it->points;
             dst[0] = it->f20;
             dst[1] = *py;
             dst[2] = *pz;
         }
-        if (--arg0->f3C > 0) {
+        if (--arg0->delay > 0) {
             break;
         }
         arg0->state = 2;
@@ -2325,10 +2325,10 @@ s32 fxTrailBoltTask(E10D8Obj *arg0, u32 arg1) {
             it2->f2C = it2->f20;
             it2->f30 = it2->f24;
             it2->f34 = it2->f28;
-            PSMTXMultVec(it2->f10, it2->f14, &it2->f20);
+            PSMTXMultVec(it2->mtx, it2->pos, &it2->f20);
         }
-        if (arg0->f3E > -1) {
-            if (--arg0->f3E <= 0) {
+        if (arg0->life > -1) {
+            if (--arg0->life <= 0) {
                 arg0->state = 0xEF;
             }
         }
@@ -2336,15 +2336,15 @@ s32 fxTrailBoltTask(E10D8Obj *arg0, u32 arg1) {
     }
     case 0xEF:
         arg0->state = 0xF0;
-        arg0->f3E = arg0->f44;
+        arg0->life = arg0->fadeTime;
     case 0xF0:
-        arg0->f48 = (f32)arg0->f3E / (f32)arg0->f44;
-        if (--arg0->f3E < 0) {
+        arg0->alpha = (f32)arg0->life / (f32)arg0->fadeTime;
+        if (--arg0->life < 0) {
             arg0->state = 0xF1;
         }
         break;
     case 0xF1:
-        HSD_GObjFree(arg0->f30);
+        HSD_GObjFree(arg0->gobj);
         break;
     }
     return 0;
@@ -2368,7 +2368,7 @@ void fxTrailBoltAddPoint(E0F10 *a, Trail800E *b) {
     f32 seg, step, t, len, r;
 
     mtx = b->obj;
-    step = 1.0f / a->unk3A;
+    step = 1.0f / a->steps;
     PSMTXMultVec(mtx, b->pos, pos);
     idx = b->head;
     t = 0.0f;
@@ -2376,12 +2376,12 @@ void fxTrailBoltAddPoint(E0F10 *a, Trail800E *b) {
         if (idx != 0) {
             Trail_VecCopy((Vec_E1D48 *)&b->buf[idx - 1], (Vec_E1D48 *)&last);
         } else {
-            Trail_VecCopy((Vec_E1D48 *)&b->buf[a->unk38 - 1], (Vec_E1D48 *)&last);
+            Trail_VecCopy((Vec_E1D48 *)&b->buf[a->max - 1], (Vec_E1D48 *)&last);
         }
     } else {
         Trail_VecCopy((Vec_E1D48 *)&b->buf[0], (Vec_E1D48 *)&last);
     }
-    for (i = 0; i < a->unk3A; i++) {
+    for (i = 0; i < a->steps; i++) {
         t += step;
         Trail_VecScale((Vec_E1D48 *)b->prev, (Vec_E1D48 *)&v, (1.0f - t) * (1.0f - t) / 2);
         Trail_VecScale((Vec_E1D48 *)b->cur, (Vec_E1D48 *)&d, (1.0f - t) * t + 0.5f);
@@ -2390,7 +2390,7 @@ void fxTrailBoltAddPoint(E0F10 *a, Trail800E *b) {
         Trail_VecAdd((Vec_E1D48 *)&d, (Vec_E1D48 *)&w, (Vec_E1D48 *)&v);
         Trail_VecSub((Vec_E1D48 *)&v, (Vec_E1D48 *)&last, (Vec_E1D48 *)&d);
         len = PSVECMag(d);
-        seg = a->unk50;
+        seg = a->segLength;
         r = seg / 2;
         seg = Trail_RandRange(seg, r);
         for (j = 0; len > seg; j++) {
@@ -2402,16 +2402,16 @@ void fxTrailBoltAddPoint(E0F10 *a, Trail800E *b) {
             PSMTXMultVecSR(m, d, d);
             Trail_VecNormalize((Vec_E1D48 *)&d, (Vec_E1D48 *)&d);
             Trail_VecScale((Vec_E1D48 *)&dir, (Vec_E1D48 *)&v, seg);
-            r = a->unk54;
+            r = a->jitter;
             Trail_VecScale((Vec_E1D48 *)&d, (Vec_E1D48 *)&d, -r + (r + r) * (s32)HSD_Rand() / 65536.0f);
             len -= seg;
             Trail_VecAdd((Vec_E1D48 *)&v, (Vec_E1D48 *)&d, (Vec_E1D48 *)&w);
             Trail_VecAdd((Vec_E1D48 *)&w, (Vec_E1D48 *)&last, (Vec_E1D48 *)&b->buf[idx]);
             Trail_VecCopy((Vec_E1D48 *)&b->buf[idx], (Vec_E1D48 *)&last);
-            seg = a->unk50;
+            seg = a->segLength;
             seg = seg / 2 + (seg - seg / 2) * (s32)HSD_Rand() / 65536.0f;
-            idx = (idx + 1) % a->unk38;
-            if (b->count < a->unk38) {
+            idx = (idx + 1) % a->max;
+            if (b->count < a->max) {
                 b->count++;
             }
         }
@@ -2665,11 +2665,11 @@ s32 fxTrailParticleTask(E2434Obj *o, u32 arg1) {
         }
         if (arg1 & 0x800) {
             E2434Glob *g = (E2434Glob *)sysWork;
-            if (g->f58 == 0x3E9) {
+            if (g->msg == 0x3E9) {
                 o->state = 0xF1;
                 return 1;
             }
-            if (g->f54 == o->fC && g->f58 == o->f5A) {
+            if (g->msgTarget == o->targetNo && g->msg == o->stopMsg) {
                 o->state = 0xF1;
                 taskReply();
                 return 1;
@@ -2681,12 +2681,12 @@ s32 fxTrailParticleTask(E2434Obj *o, u32 arg1) {
         if (pauseState[0] != 0) {
             return 0;
         }
-        if (!(o->flags & 4) && o->f10 != o->ref->f108) {
+        if (!(o->flags & 4) && o->ownerModel != o->ref->model) {
             o->state = 0xF1;
         }
         if (o->flags & 8) {
             E2434Ref *r = o->ref;
-            if (r != 0 && !(r->f120 & 0xC0000000)) {
+            if (r != 0 && !(r->actionFlags & 0xC0000000)) {
                 o->state = 0xF1;
             }
         }
@@ -2694,7 +2694,7 @@ s32 fxTrailParticleTask(E2434Obj *o, u32 arg1) {
     switch (o->state) {
     case 0: {
         f32 *py, *pz;
-        PSMTXMultVec(o->f14, o->pos, &o->x);
+        PSMTXMultVec(o->mtx, o->pos, &o->x);
         py = &o->y;
         pz = &o->z;
         o->x0 = o->x;
@@ -2722,14 +2722,14 @@ s32 fxTrailParticleTask(E2434Obj *o, u32 arg1) {
         o->x0 = o->x;
         o->y0 = *py;
         o->z0 = *pz;
-        PSMTXMultVec(o->f14, o->pos, &o->x);
+        PSMTXMultVec(o->mtx, o->pos, &o->x);
         if (o->flags & 0x40000) {
             f32 *d = &o->f60->x;
             d[0] = o->x;
             d[1] = *py;
             d[2] = *pz;
         }
-        if (--o->f56 > 0) {
+        if (--o->delay > 0) {
             break;
         }
         o->state = 2;
@@ -2742,8 +2742,8 @@ s32 fxTrailParticleTask(E2434Obj *o, u32 arg1) {
             d[1] = o->y;
             d[2] = o->z;
         }
-        if (o->f58 > -1) {
-            if (--o->f58 < 0) {
+        if (o->life > -1) {
+            if (--o->life < 0) {
                 o->state = 0xF1;
             }
         }

@@ -8,7 +8,7 @@ extern f32 PSVECMag(void *);
 extern void PSMTXConcat(void *, void *, void *);
 extern f32 PSVECMag(void *);
 extern void PSMTXConcat(void *, void *, void *);
-typedef struct B8288Ent { u8 pad0[0xA8]; s32 unkA8; u8 padAC[0xB4 - 0xAC]; } B8288Ent;
+typedef struct B8288Ent { u8 pad0[0xA8]; s32 jobj; u8 padAC[0xB4 - 0xAC]; } B8288Ent;
 extern f32 PSVECMag(void *);
 typedef struct B6F9C_Obj { u8 pad0[4]; u32 flags; } B6F9C_Obj;
 typedef struct B6F9C_Node { u8 pad0[0xC]; struct B6F9C_Node *next; u8 pad10[0x70]; B6F9C_Obj *obj; } B6F9C_Node;
@@ -180,7 +180,7 @@ extern void PSMTXIdentity(void *);
 extern void __assert(void *, int, void *);
 extern void PSMTXCopy(void *, void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
-typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
+typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
 s32 mathAtan2(f32 x, f32 y);
 extern f32 *sinTable;
 extern f32 *sinTable;
@@ -1957,15 +1957,15 @@ void boneAddSpread(u8 *arg0, B8288Ent *arg1, s32 arg2, f32 *arg3) {
     u8 *p = *(u8 **)(arg0 + 0xC);
 
     if (*(u32 *)p & 0x200) {
-        mtxGetTrans((void *)jobjGetMtx(arg1[(u8)*(s16 *)(p + 0x22)].unkA8), a);
-        mtxGetTrans((void *)jobjGetMtx(arg1[(*(s16 *)(p + 0x22) >> 8) & 0xFF].unkA8), b);
+        mtxGetTrans((void *)jobjGetMtx(arg1[(u8)*(s16 *)(p + 0x22)].jobj), a);
+        mtxGetTrans((void *)jobjGetMtx(arg1[(*(s16 *)(p + 0x22) >> 8) & 0xFF].jobj), b);
         a[0] = a[0] + b[0];
         a[1] = a[1] + b[1];
         a[2] = a[2] + b[2];
         a[0] = a[0] * lbl_80201204;
         a[1] = a[1] * lbl_80201204;
         a[2] = a[2] * lbl_80201204;
-        mtxGetTrans((void *)jobjGetMtx(arg1[arg2].unkA8), b);
+        mtxGetTrans((void *)jobjGetMtx(arg1[arg2].jobj), b);
         a[0] = b[0] - a[0];
         a[1] = b[1] - a[1];
         a[2] = b[2] - a[2];
@@ -1980,7 +1980,7 @@ void boneAddSpread(u8 *arg0, B8288Ent *arg1, s32 arg2, f32 *arg3) {
         f32 s;
         switch (*(s16 *)(p + 0x22)) {
         case 0:
-            mtxGetAxis((void *)jobjGetMtx(arg1->unkA8), 0x79, a);
+            mtxGetAxis((void *)jobjGetMtx(arg1->jobj), 0x79, a);
             s = *(f32 *)(arg0 + 0x6C);
             a[0] = a[0] * s;
             a[1] = a[1] * s;
@@ -2012,8 +2012,8 @@ void boneLimitToJoint(u8 *arg0, B8288Ent *arg1, s32 arg2) {
         i = *(s16 *)(p + 0x20);
         if (i >= 0) {
             f32 d, y;
-            mtxGetTrans((void *)jobjGetMtx(arg1[i].unkA8), v);
-            mtxGetTrans((void *)jobjGetMtx(arg1[arg2].unkA8), w);
+            mtxGetTrans((void *)jobjGetMtx(arg1[i].jobj), v);
+            mtxGetTrans((void *)jobjGetMtx(arg1[arg2].jobj), w);
             v[0] -= w[0];
             v[1] -= w[1];
             v[2] -= w[2];
@@ -2260,7 +2260,7 @@ typedef struct B8CBC_Bone {
     s16 target;
     u8 pad62[0x1E];
 } B8CBC_Bone;
-typedef struct B8CBC_Ent { u32 flags; f32 rot[3]; u8 pad10[0x14]; f32 pos[4]; u8 pad34[0x74]; s32 unkA8; u8 padAC[8]; } B8CBC_Ent;
+typedef struct B8CBC_Ent { u32 flags; f32 rot[3]; u8 pad10[0x14]; f32 pos[4]; u8 pad34[0x74]; s32 jobj; u8 padAC[8]; } B8CBC_Ent;
 static inline void angleToDir_B8CBC(f32 *out, s32 a, s32 b) {
     f32 *tbl = sinTable;
     f32 sa = tbl[a & 0x3FFF];
@@ -2629,7 +2629,7 @@ static inline void addWind(B8CBC_Bone *p, B8CBC_Ent *q) {
 /* build the bone's matrix from its direction */
 static inline void buildBoneMtx(B8CBC_Ent *q, f32 *dir) {
     f32 m[12];
-    void *mtx = (void *)jobjGetMtx(q->unkA8);
+    void *mtx = (void *)jobjGetMtx(q->jobj);
     axisToMtx(dir, m);
     PSMTXConcat(sysWork + 0xCC0, m, mtx);
 }
@@ -2747,7 +2747,7 @@ void boneSwing(u8 *arg0, B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx) {
                 p->state |= 0x80000000;
             }
         }
-        PSMTXCopy((void *)jobjGetMtx(q->unkA8), sysWork + 0xD20);
+        PSMTXCopy((void *)jobjGetMtx(q->jobj), sysWork + 0xD20);
         buildBoneMtx(q, p->pos);
         boneKeepAboveGround((u8 *)p, (u8 *)q, BONE_DIR);
         if (p->state & 0x40) {
@@ -2759,9 +2759,9 @@ void boneSwing(u8 *arg0, B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx) {
             V3_B8CBC_scale((V3_B8CBC *)v, 0.5f);
             V3_B8CBC_add((V3_B8CBC *)q->pos, (V3_B8CBC *)q->pos, (V3_B8CBC *)v);
         }
-        PSMTXCopy(sysWork + 0xD20, (void *)jobjGetMtx(q->unkA8));
+        PSMTXCopy(sysWork + 0xD20, (void *)jobjGetMtx(q->jobj));
     }
-    mtxGetTrans((void *)jobjGetMtx(q->unkA8), p->unk44);
+    mtxGetTrans((void *)jobjGetMtx(q->jobj), p->unk44);
 }
 
 void boneUpdatePart(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
@@ -2845,7 +2845,7 @@ void boneUpdatePart(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
                         }
                         vec4Zero(p->f24);
                         if (cfg->flags & 0x100) {
-                            ((EObj *)q->jobj)->f14 |= 0x3800000;
+                            ((EObj *)q->jobj)->flags |= 0x3800000;
                         }
                     }
                     mtxGetTrans((void *)jobjGetMtx(q->jobj), p->f44);
@@ -3021,7 +3021,7 @@ s32 boneCreateShapes(BoneModel *model, G16 **out, SrcEnt *src, u32 flags) {
                     *(u32 *)1 = 0;
                 }
                 hits[i].bone = src->a;
-                mtx = jobjGetMtx(ents[src->a].unkA8);
+                mtx = jobjGetMtx(ents[src->a].jobj);
                 hits[i].mtx = mtx;
                 switch (src->flags & 0xFF) {
                 default:
@@ -3032,7 +3032,7 @@ s32 boneCreateShapes(BoneModel *model, G16 **out, SrcEnt *src, u32 flags) {
                         mtxGetTrans((void *)mtx, &hits[i].f30);
                         hits[i].f30.w = 1.0f;
                     } else if (src->flags & 0x100) {
-                        hits[i].mtx2 = jobjGetMtx(ents[src->b].unkA8);
+                        hits[i].mtx2 = jobjGetMtx(ents[src->b].jobj);
                         Vec4Set(&hits[i].f30, 0.0f, 0.0f, 0.0f, 1.0f);
                     } else {
                         hits[i].mtx2 = hits[i].mtx;
@@ -3048,7 +3048,7 @@ s32 boneCreateShapes(BoneModel *model, G16 **out, SrcEnt *src, u32 flags) {
                         mtxGetTrans((void *)mtx, &hits[i].f30);
                         hits[i].f30.w = 1.0f;
                     } else if (src->flags & 0x100) {
-                        hits[i].mtx2 = jobjGetMtx(ents[src->b].unkA8);
+                        hits[i].mtx2 = jobjGetMtx(ents[src->b].jobj);
                         Vec4Set(&hits[i].f30, 0.1 * slots[src->b].f6C[3], 0.0f, 0.0f, 1.0f);
                         hits[i].f30.w = 1.0f;
                     } else {

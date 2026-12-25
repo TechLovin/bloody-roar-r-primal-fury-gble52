@@ -3,11 +3,11 @@
 
 typedef struct Fn8005AB14Obj {
     u8 unk0, unk1, unk2, unk3;
-    s16 unk4, unk6, unk8, unkA, unkC, unkE, unk10, unk12, unk14, unk16, unk18, unk1A, unk1C;
-    s32 unk20, unk24, unk28, unk2C;
+    s16 unk4, stereo, unk8, seVolume, bgmVolume, unkE, unk10, unk12, unk14, unk16, unk18, unk1A, unk1C;
+    s32 moviesSeen, unlockedChrs, unlocks2, unk2C;
     s16 unk30, unk32, unk34, unk36, unk38, unk3A, unk3C, unk3E, unk40, unk42, unk44, unk46;
-    s16 unk48, unk4A, unk4C, unk4E, unk50, unk52;
-    s32 unk54;
+    s16 rumble0, rumble1, rumble2, rumble3, unk50, unk52;
+    s32 debugFlags;
     s16 unk58, unk5A;
 } Fn8005AB14Obj;
 void sndSetStereo(s32 arg0);
@@ -205,10 +205,10 @@ void optionsInit(Fn8005AB14Obj *arg0) {
     arg0->unk2 = 0;
     arg0->unk3 = 0;
     arg0->unk4 = 3;
-    arg0->unk6 = 1;
+    arg0->stereo = 1;
     arg0->unk8 = 0x64;
-    arg0->unkA = 0x64;
-    arg0->unkC = 0x64;
+    arg0->seVolume = 0x64;
+    arg0->bgmVolume = 0x64;
     arg0->unkE = 1;
     arg0->unk10 = 1;
     arg0->unk12 = 1;
@@ -217,9 +217,9 @@ void optionsInit(Fn8005AB14Obj *arg0) {
     arg0->unk18 = 1;
     arg0->unk1A = 1;
     arg0->unk1C = 0;
-    arg0->unk20 = 0;
-    arg0->unk24 = 0;
-    arg0->unk28 = 0;
+    arg0->moviesSeen = 0;
+    arg0->unlockedChrs = 0;
+    arg0->unlocks2 = 0;
     arg0->unk2C = 0;
     arg0->unk30 = 3;
     arg0->unk32 = 2;
@@ -233,27 +233,27 @@ void optionsInit(Fn8005AB14Obj *arg0) {
     arg0->unk42 = 1;
     arg0->unk44 = 1;
     arg0->unk46 = 1;
-    arg0->unk48 = 0;
-    arg0->unk4A = 0;
-    arg0->unk4C = 0;
-    arg0->unk4E = 0;
+    arg0->rumble0 = 0;
+    arg0->rumble1 = 0;
+    arg0->rumble2 = 0;
+    arg0->rumble3 = 0;
     arg0->unk50 = 0;
     arg0->unk52 = 0;
-    arg0->unk54 = 0;
+    arg0->debugFlags = 0;
     arg0->unk58 = 0;
     arg0->unk5A = 0;
     inputResetConfig(0);
     rankingInit(0);
-    arg0->unk6 = (s16)OSGetSoundMode();
-    switch (arg0->unk6) {
+    arg0->stereo = (s16)OSGetSoundMode();
+    switch (arg0->stereo) {
     case 0:
-        arg0->unk6 = 0;
+        arg0->stereo = 0;
         break;
     case 1:
-        arg0->unk6 = 1;
+        arg0->stereo = 1;
         break;
     }
-    sndSetStereo(arg0->unk6);
+    sndSetStereo(arg0->stereo);
 }
 
 void sndSetStereo(s32 arg0);

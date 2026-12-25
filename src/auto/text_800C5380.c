@@ -22,11 +22,11 @@ extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
 extern f32 cos(f32);
 extern f32 sin(f32);
-typedef struct C91Item { u32 flags; u8 pad4[0x34]; void *unk38; void (*unk3C)(void *); } C91Item;
+typedef struct C91Item { u32 flags; u8 pad4[0x34]; void *arg; void (*func)(void *); } C91Item;
 typedef struct C91Node { C91Item *item; void *unk4; struct C91Node *next; } C91Node;
 typedef struct C91List { u8 pad0[0xC]; C91Node *head; s32 count; s32 cur; } C91List;
 typedef struct C91Arg { u8 pad0[0x2C]; C91List *list; } C91Arg;
-typedef struct C91Glob { u8 pad[0x20]; u32 unk20; u32 unk24; } C91Glob;
+typedef struct C91Glob { u8 pad[0x20]; u32 repeat; u32 held; } C91Glob;
 extern char lbl_8019A830[];
 typedef struct V3C5500 { f32 x, y, z; } V3C5500;
 
@@ -137,9 +137,9 @@ extern void HSD_JObjAnimAll(void *);
 extern void jobjCheckDependAll(void *);
 extern void PSMTXCopy(void *, void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
-typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
+typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
-typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
+typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *jobj; s32 count; ESlot *slots; } EOwner;
 
 static inline s32 eobj_check(EObj *o) {
     s32 r;
@@ -147,7 +147,7 @@ static inline s32 eobj_check(EObj *o) {
         __assert(&lbl_801FD918, 0x232, &lbl_801FD920);
     }
     r = 0;
-    if (!(o->f14 & 0x800000) && (o->f14 & 0x40)) {
+    if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
         r = 1;
     }
     return r;
@@ -161,7 +161,7 @@ static inline s32 eobj_check3(EObj *o) {
         __assert(&lbl_801FEE00, 0x232, &lbl_801FEE08);
     }
     r = 0;
-    if (!(o->f14 & 0x800000) && (o->f14 & 0x40)) {
+    if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
         r = 1;
     }
     return r;
@@ -204,8 +204,8 @@ typedef struct Sub75D4 {
 typedef struct Obj75D4 {
     u32 flags;
     u8 pad0[0x28];
-    s32 unk2C;
-    s32 unk30;
+    s32 gobj;
+    s32 jobj;
     s32 count;
     Sub75D4 *arr;
 } Obj75D4;
@@ -247,8 +247,8 @@ extern s32 *gobjPLinkHeads;
 extern f32 lbl_80201300;
 typedef struct PadEntry {
     u8 pad0[0x14];
-    f32 unk14;
-    f32 unk18;
+    f32 analogL;
+    f32 analogR;
     u8 pad1C[4];
     u32 repeat;
     u8 pad24[0x1C];
@@ -280,9 +280,9 @@ typedef struct JointSlot {
     f32 axis[4];
     f32 quat[4];
     u8 pad44[0x60];
-    s32 unkA4;
+    s32 model;
     u32 *obj;
-    s32 unkAC;
+    s32 joint;
     u32 *link;
 } JointSlot;
 
@@ -295,7 +295,7 @@ typedef struct JointModel {
 
 typedef struct JointViewer {
     JointModel *model;
-    s32 unk4;
+    s32 control;
     s32 cursor;
     s32 joint;
     s32 kind;
@@ -553,7 +553,7 @@ void modelSetupMtx(EOwner *p) {
     modelAnimJoints(p, 0);
     if (pauseState[0] == 0 || !(p->flags & 0x08000000)) {
         if (p->flags & 0x20) {
-            HSD_JObjWalkTree(p->f30, jobjSetupDirtyMtxWalk, 0);
+            HSD_JObjWalkTree(p->jobj, jobjSetupDirtyMtxWalk, 0);
         } else if (p->flags & 0x10) {
             i = 0;
             off = 0;
@@ -603,9 +603,9 @@ void modelAnimJoints(EOwner *p, s32 arg1) {
     }
     if (pauseState[0] == 0 || !(p->flags & 0x10000000)) {
         if (p->flags & 0x40) {
-            HSD_JObjAnimAll(p->f30);
+            HSD_JObjAnimAll(p->jobj);
         } else {
-            jobjCheckDependAll(p->f30);
+            jobjCheckDependAll(p->jobj);
         }
     }
 }
@@ -1269,11 +1269,11 @@ s32 fxViewFileUpdate(FileMenu *menu) {
     }
     dbgMoveTo(0x140, 0x30);
     dbgPrintfColor(0xFFFF00FF, "action: %s\n\n", lbl_80199854[menu->mode]);
-    if (((PadEntry *)padStates)->unk14 > 0.0f) {
-        menu->y += 10.0 * pow(((PadEntry *)padStates)->unk14, lbl_801FEE3C);
+    if (((PadEntry *)padStates)->analogL > 0.0f) {
+        menu->y += 10.0 * pow(((PadEntry *)padStates)->analogL, lbl_801FEE3C);
     }
-    if (((PadEntry *)padStates)->unk18 > 0.0f) {
-        menu->y -= 10.0 * pow(((PadEntry *)padStates)->unk18, lbl_801FEE40);
+    if (((PadEntry *)padStates)->analogR > 0.0f) {
+        menu->y -= 10.0 * pow(((PadEntry *)padStates)->analogR, lbl_801FEE40);
     }
     dbgMoveTo(0x1E, (s32)menu->y);
     memset(path, 0, 0x78);
@@ -1469,10 +1469,10 @@ void fxViewModelCreate(s32 arg0, s32 arg1, f32 *arg2) {
         o = (Obj75D4 *)modelGetChild(h, -1);
         o->flags |= 0x20000;
         o->flags &= ~1;
-        o->unk2C = GObj_Create(0xE, 0xD, 0);
+        o->gobj = GObj_Create(0xE, 0xD, 0);
         c = gobjKindJObj;
-        gobjSetObj(o->unk2C, c, o->unk30);
-        GObj_SetupGXLink(o->unk2C, fxViewModelDraw, 0xB, 0);
+        gobjSetObj(o->gobj, c, o->jobj);
+        GObj_SetupGXLink(o->gobj, fxViewModelDraw, 0xB, 0);
         p = (s32 *)heapAlloc(mainHeap, 0x38);
         memset(p, 0, 0x38);
         p[0] = (s32)o;
@@ -1516,7 +1516,7 @@ void fxViewModelUpdate(JointViewer *arg0) {
     s32 cursor;
 
     if (*fl & 0x200) {
-        fxViewRemoveControl(arg0->unk4);
+        fxViewRemoveControl(arg0->control);
         *fl &= ~0x200;
         return;
     }
@@ -1650,11 +1650,11 @@ void fxViewModelUpdate(JointViewer *arg0) {
     cnt = 6;
     dbgPrintf("-- TSR --\n");
     cnt++;
-    dbgPrintf("model  %x \n", e->unkA4);
+    dbgPrintf("model  %x \n", e->model);
     cnt++;
     dbgPrintf("jobj   %x \n", e->obj);
     cnt++;
-    dbgPrintf("joint  %x \n", e->unkAC);
+    dbgPrintf("joint  %x \n", e->joint);
     cnt++;
     dbgPrintf("dobj   %x \n", e->link);
     cnt++;
@@ -2325,16 +2325,16 @@ void fxViewControlUpdate(C91List *l) {
     s32 pad[2];
     l = ((C91Arg *)l)->list;
     if (l->count != 0) {
-        if (((C91Glob *)padStates)->unk24 & 0x400) {
-            if (((C91Glob *)padStates)->unk20 & 8) {
+        if (((C91Glob *)padStates)->held & 0x400) {
+            if (((C91Glob *)padStates)->repeat & 8) {
                 i = 0;
                 for (n = l->head; (u32)n->item != 1; n = n->next) {
                     if (n->item->flags & 1) l->cur = i;
                     i++;
                 }
             } else {
-                if (((C91Glob *)padStates)->unk20 & 1) l->cur--;
-                if (((C91Glob *)padStates)->unk20 & 2) l->cur++;
+                if (((C91Glob *)padStates)->repeat & 1) l->cur--;
+                if (((C91Glob *)padStates)->repeat & 2) l->cur++;
                 if (l->cur < 0) l->cur = l->count - 1;
                 if (l->cur >= l->count) l->cur = 0;
             }
@@ -2352,8 +2352,8 @@ void fxViewControlUpdate(C91List *l) {
         it = n->item;
         dbgMoveTo(0x14, 0xC);
         dbgPrintf(lbl_8019A830, (char *)it + 0x10, (char *)it + 0x30);
-        if (!(((C91Glob *)padStates)->unk24 & 0x400)) {
-            it->unk3C(it->unk38);
+        if (!(((C91Glob *)padStates)->held & 0x400)) {
+            it->func(it->arg);
         }
     }
 }

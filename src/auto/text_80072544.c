@@ -726,7 +726,7 @@ typedef struct ModelJoint {
     u8 pad0[0xA8];
     u8 *jobj;
     u8 padAC[4];
-    s32 unkB0;
+    s32 link;
 } ModelJoint;
 
 typedef struct Model {
@@ -815,7 +815,7 @@ static inline void opGetJointB0(ScriptTask *task, s32 *a, s32 *b) {
     s32 index = *b;
     MODEL_CHECK_JOINT(model, index);
     if (index >= 0) {
-        task->value = task->result = model->joints[index].unkB0;
+        task->value = task->result = model->joints[index].link;
     } else {
         task->value = task->result = 0;
     }
@@ -1309,7 +1309,7 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
         model = anim->model;
         MODEL_JOINT_INDEX(i, model, joint);
         if (i >= 0) {
-            r = anim->joints[i].unkB0;
+            r = anim->joints[i].link;
             task->result = r;
             task->value = r;
         } else {

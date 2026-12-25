@@ -135,7 +135,7 @@ typedef struct SysWork {
     u8 pad40[0xC];
     s32 result;
     s32 unk50;
-    s32 unk54;
+    s32 msgTarget;
 } SysWork;
 extern s16 optionData[];
 extern s16 pauseState[];
@@ -145,7 +145,7 @@ extern void HSD_JObjSetupMatrixSub(void *);
 extern void HSD_JObjSetMtxDirtySub(void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct Quat_93714 { f32 x, y, z, w; } Quat_93714;
-typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; Quat_93714 rotate; V3_92294 scale; V3_92294 translate; f32 mtx[3][4]; u8 pad74[0xC]; void *robj; void *f84; } EObj;
+typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; Quat_93714 rotate; V3_92294 scale; V3_92294 translate; f32 mtx[3][4]; u8 pad74[0xC]; void *robj; void *id; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
 typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
 extern char lbl_801FEAF8, lbl_801FEB00;
@@ -156,7 +156,7 @@ static inline s32 eobj_check4(EObj *o) {
         __assert(&lbl_801FEAF8, 0x232, &lbl_801FEB00);
     }
     r = 0;
-    if (!(o->f14 & 0x800000) && (o->f14 & 0x40)) {
+    if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
         r = 1;
     }
     return r;
@@ -167,7 +167,7 @@ static inline void eobj_setTranslate(EObj *o, V3_92294 *translate) {
         __assert(&lbl_801FEAF8, 0x392, &lbl_801FEB00);
     }
     o->translate = *translate;
-    if (!(o->f14 & 0x2000000)) {
+    if (!(o->flags & 0x2000000)) {
         if (o != NULL) {
             if (!eobj_check4(o)) {
                 HSD_JObjSetMtxDirtySub(o);
@@ -178,7 +178,7 @@ static inline void eobj_setTranslate(EObj *o, V3_92294 *translate) {
 
 typedef struct F92E04Sub { u32 flags; u8 pad4[0x3C]; } F92E04Sub;
 typedef struct F92E04B { u8 pad0[0x1C]; f32 f1C; u8 pad20[8]; f32 f28; u8 pad2C[4]; void *f30; F92E04Sub *f34; } F92E04B;
-typedef struct F92E04A { u8 pad0[0x14]; u32 f14; u8 pad18[8]; f32 f20; u8 pad24[0x18]; f32 f3C; } F92E04A;
+typedef struct F92E04A { u8 pad0[0x14]; u32 flags; u8 pad18[8]; f32 f20; u8 pad24[0x18]; f32 f3C; } F92E04A;
 typedef struct F92E04 { u8 pad0[0x28]; F92E04A *a; F92E04B *b; } F92E04;
 typedef struct Obj14 {
     u32 flags;
@@ -963,7 +963,7 @@ void viewModelUpdate(F92E04 *self) {
             __assert(&lbl_801FEAF8, 0x40F, &lbl_801FEB00);
         }
         a->f20 = a->f20 + f;
-        if (!(a->f14 & 0x2000000)) {
+        if (!(a->flags & 0x2000000)) {
             if (a != NULL) {
                 if (!eobj_check4((EObj *)a)) {
                     HSD_JObjSetMtxDirtySub(a);
@@ -984,7 +984,7 @@ void viewModelUpdate(F92E04 *self) {
             __assert(&lbl_801FEAF8, 0x3B1, &lbl_801FEB00);
         }
         a->f3C = f;
-        if (!(a->f14 & 0x2000000)) {
+        if (!(a->flags & 0x2000000)) {
             if (a != NULL) {
                 if (!eobj_check4((EObj *)a)) {
                     HSD_JObjSetMtxDirtySub(a);
@@ -1407,7 +1407,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
             }
             if (padAll[10] & 0x800) {
                 if (jobj != NULL) {
-                    if (jobj->f14 & 0x10) {
+                    if (jobj->flags & 0x10) {
                         HSD_JObjClearFlagsAll(jobj, 0x10);
                     } else {
                         HSD_JObjSetFlagsAll(jobj, 0x10);
@@ -1496,7 +1496,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
                 s32 angle;
                 u8 *joint = slot->joint;
                 dbgPrintf("JOBJ%x DOBJ%x ROBJ%x\n", obj, HSD_JObjGetDObj(obj), eobj_getRObj(obj));
-                dbgPrintf("ID%x FLAG%x\n", obj->f84, HSD_JObjGetFlags(obj));
+                dbgPrintf("ID%x FLAG%x\n", obj->id, HSD_JObjGetFlags(obj));
                 eobj_getTranslate(obj, &v);
                 dbgPrintf(&lbl_801FEB58);
                 printVec(&v.x);
@@ -1566,14 +1566,14 @@ void viewCountPObj(EObj *o) {
     typedef struct N3 { void *a; struct N3 *next; void *c; } N3;
     s32 ok;
     N3 *n;
-    if (o->f14 & 0x4020) {
+    if (o->flags & 0x4020) {
         ok = 0;
     } else {
         ok = 1;
     }
     if (ok != 0) {
-        if (o->f18 != NULL) {
-            for (n = o->f18; n != NULL; n = n->next) {
+        if (o->dobj != NULL) {
+            for (n = o->dobj; n != NULL; n = n->next) {
                 void **c = *(void ***)((u8 *)n + 8);
                 if (c != NULL && c[2] != NULL) {
                     u8 *q = c[2];
@@ -1594,14 +1594,14 @@ void viewFindPObj(EObj *o) {
     typedef struct N3 { void *a; struct N3 *next; void *c; } N3;
     s32 ok;
     N3 *n;
-    if (o->f14 & 0x4020) {
+    if (o->flags & 0x4020) {
         ok = 0;
     } else {
         ok = 1;
     }
     if (ok != 0) {
-        if (o->f18 != NULL) {
-            for (n = o->f18; n != NULL; n = n->next) {
+        if (o->dobj != NULL) {
+            for (n = o->dobj; n != NULL; n = n->next) {
                 void **c = *(void ***)((u8 *)n + 8);
                 if (c != NULL && c[2] != NULL) {
                     u8 *q = c[2];

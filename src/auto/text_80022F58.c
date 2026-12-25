@@ -1117,7 +1117,7 @@ extern void gameUpdatePause();
 void playerDraw(void *arg0, int arg1);
 extern void playerUpdate();
 typedef struct { u16 flags; u8 pad2[0x4]; s16 state; u8 pad8[0x14 - 8]; s32 playTime; s32 stateTime; u8 pad1C[0x170 - 0x1C]; } E24D94;
-typedef struct { s32 flags, f4, f8, fC, mode, f14, playerCount, f1C, f20; u8 pad24[0x54 - 0x24]; s32 n; u8 pad58[0xA4 - 0x58]; E24D94 e[1]; } G24D94;
+typedef struct { s32 flags, f4, f8, phase, mode, f14, playerCount, f1C, f20; u8 pad24[0x54 - 0x24]; s32 n; u8 pad58[0xA4 - 0x58]; E24D94 e[1]; } G24D94;
 
 s32 gameTask(s32 *arg0, u32 arg1) {
     G24D94 *g = (G24D94 *)&gameWork;

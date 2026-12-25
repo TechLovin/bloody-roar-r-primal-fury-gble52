@@ -2,31 +2,31 @@
 #include "common.h"
 
 typedef struct Fn6D1D8Slot {
-    s32 unk0;
+    s32 wait;
     u32 *unk4;
     u8 pad8[0x50];
-    u32 *unk58;
+    u32 *pc;
     u8 pad5C[4];
 } Fn6D1D8Slot;
 typedef struct Fn6D1D8Ctx {
     u8 pad0[4];
-    s32 unk4;
-    u32 unk8;
-    s32 unkC;
-    s32 unk10;
-    u32 *unk14;
+    s32 current;
+    u32 flags;
+    s32 event;
+    s32 eventMask;
+    u32 *handler;
     s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C;
+    s32 frame;
+    s32 timer0;
+    s32 timer1;
+    s32 timer2;
+    s32 speed;
 } Fn6D1D8Ctx;
 typedef struct Fn6D1D8Obj {
     u8 pad0[4];
-    s32 unk4;
+    s32 threadCount;
     u8 pad8[8];
-    Fn6D1D8Ctx *unk10;
+    Fn6D1D8Ctx *threads;
 } Fn6D1D8Obj;
 extern void textPutPos(s16, s16);
 extern void textPutColor(u32);
@@ -38,8 +38,8 @@ void spriteCurSetTex(s8 a, s8 b, s8 c);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
-typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; s32 f1C; s32 f20; } Obj6C;
-typedef struct Obj6D { s32 f0; s32 f4; Obj6C ctx; } Obj6D;
+typedef struct Obj6C { s32 size, threadCount, globalCount, localCount; void *threads; char *globals; char *locals; s32 asset; s32 code; } Obj6C;
+typedef struct Obj6D { s32 state; s32 arg; Obj6C ctx; } Obj6D;
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern s32 txgLoad(s32, s32);
@@ -323,8 +323,8 @@ void *scrCreateFrom(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (p == NULL) {
         return NULL;
     }
-    p->f0 = 0;
-    p->f4 = arg3;
+    p->state = 0;
+    p->arg = arg3;
     scrInit(p, arg0, 0, arg1);
     return p;
 }
@@ -335,8 +335,8 @@ void *scrCreateFromFirst(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (p == NULL) {
         return NULL;
     }
-    p->f0 = 0;
-    p->f4 = arg3;
+    p->state = 0;
+    p->arg = arg3;
     scrInit(p, arg0, 0, arg1);
     return p;
 }
@@ -347,8 +347,8 @@ void *scrCreate(s32 arg0, s32 arg1, s32 arg2) {
     if (p == NULL) {
         return NULL;
     }
-    p->f0 = 0;
-    p->f4 = arg2;
+    p->state = 0;
+    p->arg = arg2;
     q = assetLoad(arg0, 0x10);
     if (q == NULL) {
         taskDelete(p);
@@ -364,8 +364,8 @@ void *scrCreateFirst(s32 arg0, s32 arg1, s32 arg2) {
     if (p == NULL) {
         return NULL;
     }
-    p->f0 = 0;
-    p->f4 = arg2;
+    p->state = 0;
+    p->arg = arg2;
     q = assetLoad(arg0, 0x10);
     if (q == NULL) {
         taskDelete(p);
@@ -389,39 +389,39 @@ void scrInit(Obj6D *task, s32 arg1, s32 arg2, s32 arg3) {
     Obj6C *q = &task->ctx;
     Slot6C *r;
     int i;
-    q->f20 = arg1;
-    q->f1C = arg2;
+    q->code = arg1;
+    q->asset = arg2;
     scrAlloc(q, p[0], p[1], p[2]);
-    for (i = 1; i < q->f4; i++) {
-        ((Slot6C *)q->f10)[i].ctx.f20 = (s32)(q->f18 + q->fC * (q->f4 - i) * 4);
+    for (i = 1; i < q->threadCount; i++) {
+        ((Slot6C *)q->threads)[i].ctx.code = (s32)(q->locals + q->localCount * (q->threadCount - i) * 4);
     }
-    r = (Slot6C *)q->f10;
+    r = (Slot6C *)q->threads;
     for (i = 0; i < 0x17; i++) {
         ((s32 *)r)[i] = 0;
     }
     r->f34 = task;
-    r->ctx.f0 = q->f0;
-    r->ctx.f4 = q->f4;
-    r->ctx.f8 = q->f8;
-    r->ctx.fC = q->fC;
-    r->ctx.f10 = q->f10;
-    r->ctx.f14 = q->f14;
-    r->ctx.f18 = q->f18;
-    r->ctx.f1C = q->f1C;
-    r->ctx.f20 = q->f20;
+    r->ctx.size = q->size;
+    r->ctx.threadCount = q->threadCount;
+    r->ctx.globalCount = q->globalCount;
+    r->ctx.localCount = q->localCount;
+    r->ctx.threads = q->threads;
+    r->ctx.globals = q->globals;
+    r->ctx.locals = q->locals;
+    r->ctx.asset = q->asset;
+    r->ctx.code = q->code;
     r->f2C = 0x100;
-    ((Slot6C *)q->f10)[1].ctx.f1C = (s32)(p + 4);
+    ((Slot6C *)q->threads)[1].ctx.asset = (s32)(p + 4);
 }
 
 void scrAlloc(Obj6C *o, s32 a, s32 b, s32 c) {
-    o->f4 = a + 1;
-    o->f8 = b;
-    o->fC = c;
-    o->f0 = o->f8 + ((u32)(o->f4 * 0x60) >> 2) + o->fC * (o->f4 - 1);
-    o->f10 = (void *)heapAlloc(mainHeap, o->f0 << 2);
-    o->f14 = (char *)o->f10 + ((o->f4 * 0x60) & ~3);
-    o->f18 = o->f14 + o->f8 * 4;
-    memset(o->f10, 0, (o->f4 * 0x60) & ~3);
+    o->threadCount = a + 1;
+    o->globalCount = b;
+    o->localCount = c;
+    o->size = o->globalCount + ((u32)(o->threadCount * 0x60) >> 2) + o->localCount * (o->threadCount - 1);
+    o->threads = (void *)heapAlloc(mainHeap, o->size << 2);
+    o->globals = (char *)o->threads + ((o->threadCount * 0x60) & ~3);
+    o->locals = o->globals + o->globalCount * 4;
+    memset(o->threads, 0, (o->threadCount * 0x60) & ~3);
 }
 
 void scrDebugPrint(void *arg0, s32 arg1) {
@@ -589,20 +589,20 @@ u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4
 
 typedef struct O6D {
     s32 state;
-    s32 f4;
+    s32 arg;
     u8 pad8[0x10];
-    u32 *f18;
+    u32 *work;
     u8 pad1c[8];
-    u32 *f24;
+    u32 *asset;
     s32 f28;
 } O6D;
 s32 scrSendMessage(u8 *arg0, s32 a1, u32 *arg2);
 u32 *scrRunExit();
 s32 scrTask(O6D *p, s32 flags) {
     if (flags != 0) {
-        scrSendMessage((u8 *)p + 8, p->f4, (u32 *)flags);
+        scrSendMessage((u8 *)p + 8, p->arg, (u32 *)flags);
         if (flags & 1) {
-            if (!(p->f18[2] & 8)) {
+            if (!(p->work[2] & 8)) {
                 p->state = 0xF0;
             }
             return 1;
@@ -612,20 +612,20 @@ s32 scrTask(O6D *p, s32 flags) {
         }
         return 0;
     }
-    if (p->state != 0xF0 && scrRun((u8 *)p + 8, p->f4) == 0) {
+    if (p->state != 0xF0 && scrRun((u8 *)p + 8, p->arg) == 0) {
         p->state = 0xF0;
     }
     if (p->state == 0xF0) {
-        scrRunExit((u8 *)p + 8, (u32 *)p->f4);
-        if (p->f24 != NULL && !(*p->f24 & 0x30000)) {
-            assetFree(p->f24);
+        scrRunExit((u8 *)p + 8, (u32 *)p->arg);
+        if (p->asset != NULL && !(*p->asset & 0x30000)) {
+            assetFree(p->asset);
         }
-        p->f24 = NULL;
+        p->asset = NULL;
         p->f28 = 0;
-        if (p->f18 != NULL) {
-            heapFree(mainHeap, (s32)p->f18);
+        if (p->work != NULL) {
+            heapFree(mainHeap, (s32)p->work);
         }
-        p->f18 = NULL;
+        p->work = NULL;
         taskDelete(p);
     }
     return 0;
@@ -634,64 +634,64 @@ s32 scrTask(O6D *p, s32 flags) {
 typedef u32 *(*Fn6D1D8Handler)(Fn6D1D8Obj *, Fn6D1D8Slot *, u32 *);
 int scrRun(Fn6D1D8Obj *obj) {
     extern Fn6D1D8Handler scrHandlers[];
-    Fn6D1D8Ctx *ctx = obj->unk10;
+    Fn6D1D8Ctx *ctx = obj->threads;
     Fn6D1D8Handler *tbl = scrHandlers;
     Fn6D1D8Slot *slot;
     u32 *h;
     s32 i;
     s32 count = 0;
 
-    if (ctx->unk10 != 0) {
-        ctx->unkC = 0;
-        if (ctx->unk10 & 0x400) {
-            ctx->unk20--;
-            if (ctx->unk20 == 0) ctx->unkC = 0x400;
+    if (ctx->eventMask != 0) {
+        ctx->event = 0;
+        if (ctx->eventMask & 0x400) {
+            ctx->timer0--;
+            if (ctx->timer0 == 0) ctx->event = 0x400;
         }
-        if (ctx->unk10 & 0x800) {
-            ctx->unk24--;
-            if (ctx->unk24 == 0) ctx->unkC = 0x800;
+        if (ctx->eventMask & 0x800) {
+            ctx->timer1--;
+            if (ctx->timer1 == 0) ctx->event = 0x800;
         }
-        if (ctx->unk10 & 0x1000) {
-            ctx->unk28--;
-            if (ctx->unk28 == 0) ctx->unkC = 0x1000;
+        if (ctx->eventMask & 0x1000) {
+            ctx->timer2--;
+            if (ctx->timer2 == 0) ctx->event = 0x1000;
         }
-        obj->unk10->unk4 = -0xFFFF;
-        ctx = obj->unk10;
+        obj->threads->current = -0xFFFF;
+        ctx = obj->threads;
         slot = (Fn6D1D8Slot *)ctx + 1;
-        if (ctx->unkC != 0 && (h = ctx->unk14) != 0) {
+        if (ctx->event != 0 && (h = ctx->handler) != 0) {
             do {
                 h = tbl[*h >> 24](obj, slot, h);
             } while (h != 0);
-            obj->unk10->unkC = 0;
+            obj->threads->event = 0;
         }
     }
-    ctx = obj->unk10;
+    ctx = obj->threads;
     slot = (Fn6D1D8Slot *)ctx + 1;
     h = slot->unk4;
     if (h != 0) {
-        ctx->unk4 = -0x1FFFF;
+        ctx->current = -0x1FFFF;
         do {
             h = tbl[*h >> 24](obj, slot, h);
         } while (h != 0);
     }
-    for (i = 1; i < obj->unk4; i++) {
-        ctx = obj->unk10;
+    for (i = 1; i < obj->threadCount; i++) {
+        ctx = obj->threads;
         slot = (Fn6D1D8Slot *)ctx + i;
-        if ((ctx->unk8 & 1) && pauseState[0] != 0) {
+        if ((ctx->flags & 1) && pauseState[0] != 0) {
             count++;
         } else {
-            h = slot->unk58;
+            h = slot->pc;
             if (h != 0) {
                 count++;
-                if (slot->unk0 <= 0 || (slot->unk0 -= ctx->unk2C, slot->unk0 / 256 <= 0)) {
-                    obj->unk10->unk4 = i;
+                if (slot->wait <= 0 || (slot->wait -= ctx->speed, slot->wait / 256 <= 0)) {
+                    obj->threads->current = i;
                     while (TRUE) {
                         h = tbl[*h >> 24](obj, slot, h);
                         if (h == 0) {
-                            if (slot->unk58 == 0) count--;
+                            if (slot->pc == 0) count--;
                             break;
                         }
-                        slot->unk58 = h;
+                        slot->pc = h;
                     }
                 }
             }
@@ -699,14 +699,14 @@ int scrRun(Fn6D1D8Obj *obj) {
         if (i != 1) {
             h = slot->unk4;
             if (h != 0) {
-                obj->unk10->unk4 = i - 0x20000;
+                obj->threads->current = i - 0x20000;
                 do {
                     h = tbl[*h >> 24](obj, slot, h);
                 } while (h != 0);
             }
         }
     }
-    obj->unk10->unk1C++;
+    obj->threads->frame++;
     return count;
 }
 
@@ -748,17 +748,17 @@ s32 scrSendMessage(u8 *arg0, s32 a1, u32 *arg2) {
 }
 
 u32 *scrRunExit(Fn6D1D8Obj *obj) {
-    Fn6D1D8Ctx *ctx = obj->unk10;
+    Fn6D1D8Ctx *ctx = obj->threads;
     Fn6D1D8Slot *slot;
     u32 *h;
 
-    ctx->unkC = 0;
-    if (ctx->unk10 & 0x200) {
-        ctx->unkC = 0x200;
-        obj->unk10->unk4 = 0xFFFC0001;
-        ctx = obj->unk10;
+    ctx->event = 0;
+    if (ctx->eventMask & 0x200) {
+        ctx->event = 0x200;
+        obj->threads->current = 0xFFFC0001;
+        ctx = obj->threads;
         slot = (Fn6D1D8Slot *)ctx + 1;
-        if ((h = ctx->unk14) != NULL) {
+        if ((h = ctx->handler) != NULL) {
             h = runCommands(obj, slot, h);
         }
     }

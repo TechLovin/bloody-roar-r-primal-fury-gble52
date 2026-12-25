@@ -301,15 +301,15 @@ s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type) {
 
 typedef struct {
     u8 pad0[0x54];
-    s32 unk54;
-    s32 unk58;
+    s32 msgTarget;
+    s32 msg;
     s32 unk5C;
-    s32 unk60;
-    s32 unk64;
+    s32 msgArg0;
+    s32 msgArg1;
     u8 pad68[0x3F8];
-    f32 unk460;
+    f32 msgArgF0;
     u8 pad464[4];
-    f32 unk468;
+    f32 msgArgF2;
     u8 pad46C[0x3F8];
     u8 *unk864;
     u8 pad868[0x6F8];
@@ -363,7 +363,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
             work->state = 0xF0;
             return 1;
         }
-        if ((arg1 & 0x800) && ((ShardGame *)sysWork)->unk58 == 0x3E9) {
+        if ((arg1 & 0x800) && ((ShardGame *)sysWork)->msg == 0x3E9) {
             work->state = 0xF0;
             return 1;
         }
@@ -434,11 +434,11 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                             *(f32 *)(e + 0x2C) = *(f32 *)(bone + 0x70);
                             *(f32 *)(e + 8) = -6.0f;
                             psSetUserFunc((s32)e, parUserFuncs[1]);
-                            game->unk54 = 0;
-                            game->unk58 = 0x16;
+                            game->msgTarget = 0;
+                            game->msg = 0x16;
                             game->unk864 = bone + 0x44;
-                            game->unk64 = 3;
-                            game->unk468 = 1.4f;
+                            game->msgArg1 = 3;
+                            game->msgArgF2 = 1.4f;
                             taskSendList(0x10, 0x800, 1);
                             if (n == 1 || n == 4) {
                                 stageShake(5);
@@ -665,7 +665,7 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
             work->state = 0xF0;
             return 1;
         }
-        if ((arg1 & 0x800) && ((ShardGame *)sysWork)->unk58 == 0x3E9) {
+        if ((arg1 & 0x800) && ((ShardGame *)sysWork)->msg == 0x3E9) {
             shardReset((void *)work, 0);
             modelUpdate((void *)work->model);
             work->state = 0xF0;
@@ -688,8 +688,8 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
                 break;
             }
             if (*(u32 *)work->owner & 0x10) {
-                ((ShardGame *)sysWork)->unk60 = 9;
-                ((ShardGame *)sysWork)->unk460 = 1.5f;
+                ((ShardGame *)sysWork)->msgArg0 = 9;
+                ((ShardGame *)sysWork)->msgArgF0 = 1.5f;
                 taskSendAll(0x400);
             }
             active = 0;
@@ -759,8 +759,8 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
         modelUpdate((void *)work->model);
         break;
     case 0xF0:
-        ((ShardGame *)sysWork)->unk60 = 9;
-        ((ShardGame *)sysWork)->unk460 = 1.0f;
+        ((ShardGame *)sysWork)->msgArg0 = 9;
+        ((ShardGame *)sysWork)->msgArgF0 = 1.0f;
         taskSendAll(0x400);
         work->state = 0xF1;
     case 0xF1:

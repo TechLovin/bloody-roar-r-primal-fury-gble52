@@ -5,16 +5,16 @@ typedef struct FxSegA {
     u32 flags; u8 pad4[0x28]; f32 unk2C; u8 pad30[8]; f32 **nodes; f32 *unk3C; f32 *lens; s16 count; u8 pad46[4]; s16 unk4A; u8 pad4C[8]; f32 unk54; f32 unk58; f32 unk5C; f32 unk60;
 } FxSegA;
 typedef struct FxSegB {
-    s16 unk0; s16 unk2; u8 pad4[0xC]; FxSegA *unk10; f32 unk14; f32 unk18; u32 unk1C; f32 *unk20; f32 *unk24; f32 *unk28; f32 unk2C; f32 unk30; f32 unk34; s16 *unk38; s16 unk3C; s16 unk3E; s16 unk40;
+    s16 unk0; s16 unk2; u8 pad4[0xC]; FxSegA *owner; f32 speed; f32 unk18; u32 unk1C; f32 *unk20; f32 *unk24; f32 *unk28; f32 unk2C; f32 unk30; f32 unk34; s16 *unk38; s16 maxPoints; s16 count; s16 head;
 } FxSegB;
 extern f32 PSVECMag(void *);
 extern u32 HSD_Rand();
 
-typedef struct E5B4C_It { s16 a; s16 b; u8 p0[0x10]; f32 f14; f32 f18; s32 i1C; f32 *p20; f32 *p24; f32 *p28; f32 f2C; f32 f30; u8 p1[4]; s16 *p38; u8 p2[2]; s16 s3E; s16 s40; } E5B4C_It;
+typedef struct E5B4C_It { s16 a; s16 b; u8 p0[0x10]; f32 speed; f32 f18; s32 i1C; f32 *p20; f32 *p24; f32 *p28; f32 f2C; f32 f30; u8 p1[4]; s16 *p38; u8 p2[2]; s16 count; s16 head; } E5B4C_It;
 typedef struct E5B4C_Node { E5B4C_It *it; u8 p[4]; struct E5B4C_Node *next; } E5B4C_Node;
 typedef struct E5B4C_Obj0 { u8 p[0x108]; u32 v108; } E5B4C_Obj0;
-typedef struct E5B4C_Obj { u32 flags; s32 state; u8 p0[8]; E5B4C_Node *list; s32 i14; E5B4C_Obj0 *o18; s32 i1C; u32 u20; u8 p1[0x1C]; f32 *buf; s16 n44; u8 p2[10]; f32 f50; u8 p3[0x10]; s16 s64; s16 s66; u32 u68; u32 u6c; } E5B4C_Obj;
-typedef struct E5B4C_G { u8 p[0x54]; s32 i54; u32 u58; } E5B4C_G;
+typedef struct E5B4C_Obj { u32 flags; s32 state; u8 p0[8]; E5B4C_Node *list; s32 gobj; E5B4C_Obj0 *o18; s32 targetNo; u32 ownerModel; u8 p1[0x1C]; f32 *buf; s16 n44; u8 p2[10]; f32 maxSpeed; u8 p3[0x10]; s16 interval; s16 timer; u32 u68; u32 u6c; } E5B4C_Obj;
+typedef struct E5B4C_G { u8 p[0x54]; s32 msgTarget; u32 msg; } E5B4C_G;
 
 #define FIFO_S16 (*(volatile s16 *)0xCC008000)
 
@@ -35,7 +35,7 @@ typedef struct E5Node {
     s16 f0;
     s16 f2;
     u8 pad4[0xC];
-    void *f10;
+    void *owner;
     u8 pad14[0xC];
     f32 *f20;
     f32 *f24;
@@ -44,23 +44,23 @@ typedef struct E5Node {
     f32 f30;
     u8 pad34[4];
     void *f38;
-    s16 f3C;
-    s16 f3E;
+    s16 maxPoints;
+    s16 count;
 } E5Node;
 typedef struct E5List { E5Node *node; u8 pad[4]; struct E5List *next; } E5List;
 typedef struct E5Src {
     u8 pad[0x18];
     s32 f18;
     u8 pad1c[0x2C];
-    u32 f48;
+    u32 model0;
     u8 pad4c[0x2C];
-    u32 f78;
+    u32 model1;
     u8 pad7c[0x5C];
-    u32 fD8;
+    u32 model3;
     u8 padDC[0x30];
-    s32 f10C;
+    s32 motion;
     u8 pad110[0x708];
-    u32 f818;
+    u32 formFlags;
 } E5Src;
 typedef struct E5Owner {
     u8 pad[0x10];
@@ -68,7 +68,7 @@ typedef struct E5Owner {
     u8 pad14[4];
     E5Src *src;
     u8 pad1c[4];
-    u32 f20;
+    u32 ownerModel;
     u8 pad24[0x10];
     u8 *f34;
     u8 *f38;
@@ -82,29 +82,29 @@ typedef struct E5Owner {
 } E5Owner;
 typedef struct E59AC_Node { struct E59AC_Node *unk0; struct E59AC_Node *unk4; void *unk8; void *unkC; } E59AC_Node;
 typedef struct E59AC {
-    s32 unk0; s32 unk4; s32 unk8; E59AC_Node *unkC; E59AC_Node *unk10; s32 unk14; s32 *unk18; s32 unk1C;
+    s32 unk0; s32 state; s32 unk8; E59AC_Node *unkC; E59AC_Node *unk10; s32 gobj; s32 *owner; s32 targetNo;
     s32 pad20; s32 unk24; u8 pad28[0x1C]; s16 unk44; s16 unk46; s16 unk48; s16 unk4A; u8 pad4C[0x1C]; s32 unk68; u8 pad6C[4];
 } E59AC;
 extern f32 PSVECMag(void *);
 typedef struct E4388 {
-    s32 unk0;
+    s32 flags;
     s32 unk4;
     void *unk8;
     void *unkC;
     s32 unk10;
     u8 pad14[0xC];
-    s32 unk20;
-    s32 *unk24;
-    s16 unk28;
+    s32 gobj;
+    s32 *owner;
+    s16 targetNo;
     u8 pad2A[0x16];
-    s32 unk40;
-    s32 unk44;
+    s32 posMtx;
+    s32 dirMtx;
     u8 pad48[0x30];
-    s32 unk78;
-    s32 unk7C;
-    f32 unk80;
+    s32 spreadMin;
+    s32 spreadMax;
+    f32 bendAngle;
     u8 pad84[8];
-    s16 unk8C;
+    s16 perShot;
     u8 pad8E[2];
 } E4388;
 
@@ -298,15 +298,15 @@ static inline void walkNodes_E5F70(E5Owner *owner, E5List **it, u8 *buf) {
     for (; (n = (*it)->node) != (E5Node *)1; *it = (*it)->next) {
         n->f0 = 1;
         n->f2 = 0;
-        n->f10 = owner;
+        n->owner = owner;
         buf = assignNodeArray_E5F70(owner, (void **)&n->f20, buf, sizeof(f32));
         buf = assignNodeArray_E5F70(owner, (void **)&n->f24, buf, sizeof(f32));
         buf = assignNodeArray_E5F70(owner, (void **)&n->f28, buf, sizeof(f32));
         buf = assignNodeArray_E5F70(owner, (void **)&n->f38, buf, sizeof(s16));
         n->f24[0] = randRange_E4C50(180.0f, -180.0f);
         n->f30 = 1.0f;
-        n->f3C = owner->f48;
-        n->f3E = 1;
+        n->maxPoints = owner->f48;
+        n->count = 1;
     }
 }
 
@@ -439,23 +439,23 @@ E4388 *fxBoltCreate(s32 arg0, s32 *arg1, s32 arg2, u32 arg3, u32 arg4) {
     p->unk4 = 1;
     p->unk8 = &p->unk4;
     p->unkC = &p->unk4;
-    p->unk0 = arg0;
+    p->flags = arg0;
     p->unk10 = arg2;
-    p->unk20 = h;
-    p->unk24 = arg1;
+    p->gobj = h;
+    p->owner = arg1;
     if (arg1 != NULL) {
-        p->unk28 = arg1[5] + 1;
+        p->targetNo = arg1[5] + 1;
     }
     if (arg3 != 0) {
-        p->unk40 = arg3;
+        p->posMtx = arg3;
     }
     if (arg4 != 0) {
-        p->unk44 = arg4;
+        p->dirMtx = arg4;
     }
-    p->unk78 = 0;
-    p->unk7C = 0x8000;
-    p->unk80 = 65.0f;
-    p->unk8C = 1;
+    p->spreadMin = 0;
+    p->spreadMax = 0x8000;
+    p->bendAngle = 65.0f;
+    p->perShot = 1;
     return p;
 }
 
@@ -948,13 +948,13 @@ E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     memset(p, 0, 0x70);
     p->unk0 = 0;
     head = &p->unk8;
-    p->unk4 = 0;
+    p->state = 0;
     p->unk8 = 1;
     p->unkC = (E59AC_Node *)head;
     p->unk10 = (E59AC_Node *)head;
-    p->unk14 = h;
-    p->unk18 = arg0;
-    p->unk1C = arg0[5] + 1;
+    p->gobj = h;
+    p->owner = arg0;
+    p->targetNo = arg0[5] + 1;
     p->unk24 = arg1;
     p->unk44 = arg2;
     p->unk48 = arg4;
@@ -1003,12 +1003,12 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
         }
         if (arg1 & 0x800) {
             E5B4C_G *g = (E5B4C_G *)sysWork;
-            if ((s32)g->u58 == 0x3E9) {
+            if ((s32)g->msg == 0x3E9) {
                 this->state = 0xF1;
                 taskReply();
                 return 1;
             }
-            if (g->i54 == this->i1C && g->u58 == this->u6c) {
+            if (g->msgTarget == this->targetNo && g->msg == this->u6c) {
                 this->state = 2;
                 taskReply();
                 return 1;
@@ -1023,7 +1023,7 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
         if (pauseState[0] != 0) {
             return 0;
         }
-        if (!(this->flags & 4) && this->u20 != this->o18->v108) {
+        if (!(this->flags & 4) && this->ownerModel != this->o18->v108) {
             this->state = 0xF0;
         }
     }
@@ -1037,9 +1037,9 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
             if (this->flags & 0x10000) {
                 it->a = 0;
             }
-            max = this->f50;
+            max = this->maxSpeed;
             min = max / 2.0f;
-            it->f14 = min + ((max - min) * (f32)(s32)HSD_Rand()) / 65536.0f;
+            it->speed = min + ((max - min) * (f32)(s32)HSD_Rand()) / 65536.0f;
         }
         this->state = 1;
         break;
@@ -1049,25 +1049,25 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
         E5B4C_Node *n;
         memset(this->buf, 0, this->n44 * 4);
         if (this->flags & 0x10000) {
-            if (++this->s66 > this->s64) {
+            if (++this->timer > this->interval) {
                 /* Restart the first idle segment. */
                 E5B4C_It *idle;
                 E5B4C_Node *node;
                 for (node = this->list; (idle = node->it) != (E5B4C_It *)1; node = node->next) {
                     if (idle->a == 0) {
                         f32 max, min;
-                        this->s66 = 0;
+                        this->timer = 0;
                         idle->a = 1;
                         idle->b = 0;
-                        max = this->f50;
+                        max = this->maxSpeed;
                         min = max / 2.0f;
-                        idle->f14 = min + ((max - min) * (f32)(s32)HSD_Rand()) / 65536.0f;
+                        idle->speed = min + ((max - min) * (f32)(s32)HSD_Rand()) / 65536.0f;
                         idle->f18 = 0.0f;
                         idle->i1C = 0;
                         idle->f2C = 0.0f;
                         idle->f30 = 1.0f;
-                        idle->s3E = 1;
-                        idle->s40 = 0;
+                        idle->count = 1;
+                        idle->head = 0;
                         *idle->p38 = 0;
                         *idle->p20 = 0.0f;
                         *idle->p28 = 0.0f;
@@ -1118,7 +1118,7 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
         this->state = 0xF1;
         /* fallthrough */
     case 0xF1:
-        HSD_GObjFree((void *)this->i14);
+        HSD_GObjFree((void *)this->gobj);
         break;
     }
     return 0;
@@ -1150,22 +1150,22 @@ void fxSparkInitPath(E5Owner *arg0) {
     p = assignArray_E5F70((void **)&arg0->f40, p, arg0->f44, sizeof(f32));
     it = arg0->list;
     walkNodes_E5F70(arg0, &it, p);
-    if (arg0->src->f818 & 1) {
-        v = arg0->src->f48;
+    if (arg0->src->formFlags & 1) {
+        v = arg0->src->model0;
         scale = lbl_8019B4CC[arg0->src->f18];
-    } else if (arg0->src->f818 & 6) {
-        v = arg0->src->f78;
+    } else if (arg0->src->formFlags & 6) {
+        v = arg0->src->model1;
         scale = lbl_8019B514[arg0->src->f18];
     } else {
-        if (arg0->src->fD8 != 0) {
-            v = arg0->src->fD8;
+        if (arg0->src->model3 != 0) {
+            v = arg0->src->model3;
         } else {
-            v = arg0->src->f78;
+            v = arg0->src->model1;
         }
         scale = lbl_8019B514[arg0->src->f18];
     }
-    arg0->f20 = v;
-    h = arg0->src->f10C;
+    arg0->ownerModel = v;
+    h = arg0->src->motion;
     sp = arg0->f4C;
     sp++;
     for (ofs = 0; *sp > 0; ofs += sizeof(f32)) {
@@ -1186,9 +1186,9 @@ void fxSparkMove(FxSegA *a, FxSegB *b) {
         rest = segLength_E61FC(a, b->unk1C);
         rest = (rest > b->unk18) ? rest - b->unk18 : 0.0f;
         if (a->flags & 0x40000) {
-            step = b->unk14;
+            step = b->speed;
         } else {
-            max = b->unk14;
+            max = b->speed;
             min = max / 2.0f;
             step = min + ((max - min) * (f32)(s32)HSD_Rand()) / 65536.0f;
         }
@@ -1211,7 +1211,7 @@ void fxSparkMove(FxSegA *a, FxSegB *b) {
         }
 
         acc = total + b->unk2C;
-        idx = b->unk40;
+        idx = b->head;
         if (a->flags & 0x40000) {
             lim = a->unk58;
         } else {
@@ -1245,11 +1245,11 @@ void fxSparkMove(FxSegA *a, FxSegB *b) {
             }
 
             prev = idx;
-            if (b->unk3E < b->unk3C) {
-                b->unk3E++;
+            if (b->count < b->maxPoints) {
+                b->count++;
             }
-            b->unk40 = (b->unk40 + 1) % b->unk3C;
-            idx = b->unk40;
+            b->head = (b->head + 1) % b->maxPoints;
+            idx = b->head;
             b->unk38[idx] = n;
             seg = segLength_E61FC(a, n);
             if (seg < 0.01f) {
@@ -1386,7 +1386,7 @@ void fxSparkGXProc(u8 *arg0, u32 arg1) {
 void fxSparkDraw(FxSegB *seg, BoltVec *dir) {
     extern void PSMTXMultVecSR(void *, void *, void *);
     s32 next;
-    FxSegA *obj = seg->unk10;
+    FxSegA *obj = seg->owner;
     s32 cur;
     s32 i;
     s32 node;
@@ -1406,18 +1406,18 @@ void fxSparkDraw(FxSegB *seg, BoltVec *dir) {
     f32 width;
     u8 a;
 
-    if (seg->unk3E < 2) {
+    if (seg->count < 2) {
         return;
     }
-    if (seg->unk3E == seg->unk3C) {
-        cur = (seg->unk40 + 1) % seg->unk3C;
+    if (seg->count == seg->maxPoints) {
+        cur = (seg->head + 1) % seg->maxPoints;
     } else {
         cur = 0;
     }
     PSMTXIdentity(mtx);
     width = 2.0f * obj->unk54;
     alpha = 255.0f * obj->unk60 * seg->unk30;
-    half = (f32)(seg->unk3E - 1) / 2.0f;
+    half = (f32)(seg->count - 1) / 2.0f;
 
     node = seg->unk38[cur];
     mtxGetPos_E61FC(obj->nodes[node], (BoltVec *)&pos);
@@ -1435,10 +1435,10 @@ void fxSparkDraw(FxSegB *seg, BoltVec *dir) {
     vecScale_E4C50((BoltVec *)&axis, (BoltVec *)&left, seg->unk20[cur]);
     vecAdd_E4C50((BoltVec *)&left, (BoltVec *)&right, (BoltVec *)&prevPt);
     vecAdd_E4C50((BoltVec *)&prevPt, (BoltVec *)&pos, (BoltVec *)&curPt);
-    next = (cur + 1) % seg->unk3C;
+    next = (cur + 1) % seg->maxPoints;
 
-    GXBegin(0x98, 0, seg->unk3E * 2);
-    for (i = 0; i < seg->unk3E - 1; i++) {
+    GXBegin(0x98, 0, seg->count * 2);
+    for (i = 0; i < seg->count - 1; i++) {
         vecCopy_E4768((BoltVec *)&curPt, (BoltVec *)&prevPt);
         if (seg->unk38[cur] != seg->unk38[next]) {
             node = seg->unk38[next];
@@ -1459,7 +1459,7 @@ void fxSparkDraw(FxSegB *seg, BoltVec *dir) {
         vecAdd_E4C50((BoltVec *)&left, (BoltVec *)&right, (BoltVec *)&curPt);
         vecAdd_E4C50((BoltVec *)&curPt, (BoltVec *)&pos, (BoltVec *)&curPt);
         cur = next;
-        next = (cur + 1) % seg->unk3C;
+        next = (cur + 1) % seg->maxPoints;
         vecSub_E4768((BoltVec *)&curPt, (BoltVec *)&prevPt, (BoltVec *)&left);
         if (!(i & 1)) {
             f32 len = PSVECMag(left) / width;

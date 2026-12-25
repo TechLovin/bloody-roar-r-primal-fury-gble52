@@ -23,7 +23,7 @@ chr	70	damageScale0	unk70	chrSetForm copies the damageScale of the first form fr
 chr	78	model1	f78/p78/unk78	model of the second form
 chr	80	formData1	f80/unk80	freed with model1
 chr	A8	model2	pA8	model of the third form
-chr	D8	model3	fd8/pD8/unkD8	model of the fourth form
+chr	D8	model3	fD8/fd8/pD8/unkD8	model of the fourth form
 chr	E0	formData3	fe0/unkE0	freed with model3
 chr	108	model	f108/unk108	current model; moveApply and moveUpdatePos move it
 chr	10C	motion	f10C/unk10C	current motion: time, rate and end time
@@ -34,7 +34,7 @@ chr	11C	chrFlags	f11C/flags11C/unk11C	chrCreate argument from the player; bits 1
 chr	120	actionFlags	f120/flags120/unk120	printed as AF by chrPrintFlags: STAND, FORWARD, BACK, DASH, SIT ...
 chr	124	stateFlags	f124/flags124/unk124	printed as PF by chrPrintFlags: DEFOK, BGUARD, HIT, REVERSAL ...
 chr	128	moveSetFlags	f128/flags128/unk128	printed as NF by chrPrintFlags: KAMAE, DISP, TDMG, LEVERDIR ...
-chr	12C	attackFlags	f12C	same offset as in the other views
+chr	12C	attackFlags	f12C/flags12C	same offset as in the other views
 chr	130	damageFlags	f130/flags130/unk130	printed as DF by chrPrintFlags: DOWN, YORO, BUTT, UKI, KORO ...
 chr	134	effectFlags	f134/flags134/unk134	printed as EF by chrPrintFlags: KABE, ESCAPE, HOKAN, WARP ...
 chr	13C	attackActive	f13C/unk13C	printed as FLAG by chrPrintAttack: -1 when the attack is off
@@ -124,7 +124,7 @@ chr	808	voiceTime	unk808	chrUpdateTimers counts it down
 chr	80C	damageVoice	unk80C	chrSetAttackPower sets the enemy's, by the kind of attack
 chr	810	attackVoice	unk810	chrSetAttackPower chooses 0x110, 0x111 or 0x112 by the power
 chr	814	attackVoiceTime	f814/unk814	chrUpdateTimers requests attackVoice when it runs out
-chr	818	formFlags	flags818/unk818	chrSetForm and chrRequestForm: 1 human, 4 beast, 8 hyper; higher bits change the attacks
+chr	818	formFlags	f818/flags818/unk818	chrSetForm and chrRequestForm: 1 human, 4 beast, 8 hyper; higher bits change the attacks
 chr	81C	weight	unk81C	hitApply and hitSpeed*: divides the speed of a character that is hit
 chr	824	attackScale	unk824	hitApply: damage dealt, 256 is normal
 chr	828	damageScale	unk828	hitApply: damage taken, 256 is normal
@@ -183,6 +183,13 @@ edit	10	attack	f10	copy of the character's attack at editBeginAction
 edit	14	action	f14	copy of the character's action at editBeginAction
 edit	18	keyCount	f18	editAddKey counts the sorted keys
 edit	520	wait	f520	editWaitFrames counts it
+faceEdit	38	loadNo	unk38	printed as LOAD
+faceEdit	54	msgTime	unk54	frames the message about loading or saving is shown
+faceEdit	64	moveTo	unk64	printed as MOVE
+faceEdit	74	motTime	unk74	first number of MOT PLAY
+faceEdit	78	motFrame	unk78	printed as MOT FRAME
+faceEdit	7C	speed	unk7C	printed as SPEED
+faceEdit	80	boneValue	unk80	number after BONE
 fight	1C	difficulty	f1C	printed as diffic by fightPrint
 fightCam	34	distScale	unk34	multiplies the distance
 fightCam	38	eyeHeightScale	f38/unk38	scales the height of the eye above the ground
@@ -194,6 +201,131 @@ fileCache	8	entries	unk8	three words an entry: name, offset, size
 fileCache	C	nameBufSize	unkC	size of the buffer for the names
 fileCache	10	nameBuf	unk10	buffer for the names
 fileCache	14	nameEnd	unk14	end of the used part of nameBuf
+fxBolt	0	flags	unk0	fxBoltCreate argument
+fxBolt	18	width	unk18	width of the main bolt in fxBoltDraw
+fxBolt	20	gobj	unk20	freed by fxBoltTask
+fxBolt	24	owner	unk24	the character
+fxBolt	28	targetNo	unk28	compared with the target of a message
+fxBolt	2C	maxPoints	unk2C	copied to param.max of each bolt
+fxBolt	30	step	unk30	copied to param.step of each bolt
+fxBolt	38	length	unk38	copied to param.length: length of a piece
+fxBolt	3C	branchRate	unk3C	chance of a branch at each point
+fxBolt	40	posMtx	unk40	the bolt starts at its translation
+fxBolt	44	dirMtx	unk44	turns the direction
+fxBolt	78	spreadMin	unk78	smallest angle to the direction
+fxBolt	7C	spreadMax	unk7C	largest angle to the direction
+fxBolt	80	bendAngle	unk80	largest angle in degrees between two pieces
+fxBolt	84	shots	unk84	groups of bolts left
+fxBolt	86	interval	unk86	frames between two groups
+fxBolt	8A	fadeTime	unk8A	frames a finished bolt fades
+fxBolt	8C	perShot	unk8C	bolts started at a time
+fxSpark	4	state	unk4	switch of fxSparkTask
+fxSpark	14	gobj	i14/unk14	freed by fxSparkTask
+fxSpark	18	owner	unk18	the character
+fxSpark	1C	targetNo	i1C/unk1C	compared with the target of a message
+fxSpark	20	ownerModel	f20/u20	the effect ends when the owner's model is no longer this one
+fxSpark	50	maxSpeed	f50	each spark gets half to all of it
+fxSpark	64	interval	s64	frames between two restarts
+fxSpark	66	timer	s66	counts up to interval
+fxSparkItem	10	owner	f10/unk10	the effect
+fxSparkItem	14	speed	f14/unk14	random, half to all of maxSpeed
+fxSparkItem	3C	maxPoints	f3C/unk3C	size of the ring buffers
+fxSparkItem	3E	count	f3E/s3E/unk3E	points in use
+fxSparkItem	40	head	s40/unk40	index of the newest point
+fxTrail	0	flags	f0	fxTrailCreate argument; bit 4 no owner
+fxTrail	8	owner	f8	the character
+fxTrail	C	ownerModel	fC	the effect ends when the owner's model is no longer this one
+fxTrail	10	gobj	f10	freed by fxTrailTask
+fxTrail	14	cur	f14	position of this frame, from the matrix and the offset
+fxTrail	20	prev	f20	position of the frame before
+fxTrail	34	mtx	f34	matrix of the joint the trail starts at
+fxTrail	38	pos	f38	offset from the joint
+fxTrail	58	head	f58/head	index of the newest point
+fxTrail	5C	delay	f5C	frames until the first point
+fxTrail	5E	life	f5E	frames left; then the trail fades
+fxTrail	60	stop	f60	the trail fades when the value here is not 0
+fxTrail	70	alpha	f70	life / fadeTime while fading
+fxTrail	74	fadeTime	f74	life is set to it when the trail starts to fade
+fxTrailBolt	0	flags	f0/unk0	fxTrailBoltCreate argument; bit 4 no owner
+fxTrailBolt	4	state	unk4	switch of fxTrailBoltTask
+fxTrailBolt	24	owner	f24/unk24	the character
+fxTrailBolt	28	targetNo	f28/unk28	compared with the target of a message
+fxTrailBolt	2C	ownerModel	f2C/unk2C	the effect ends when the owner's model is no longer this one
+fxTrailBolt	30	gobj	f30/unk30	freed by fxTrailBoltTask
+fxTrailBolt	34	items	unk34	memory of the trails
+fxTrailBolt	38	max	unk38	points in a trail
+fxTrailBolt	3A	steps	unk3A	steps of the curve computed for a frame
+fxTrailBolt	3C	delay	f3C	frames until the first point
+fxTrailBolt	3E	life	f3E	frames left; then the trails fade
+fxTrailBolt	40	stopMsg	f40	message that ends the effect
+fxTrailBolt	44	fadeTime	f44/unk44	life is set to it when the trails start to fade
+fxTrailBolt	48	alpha	f48/unk48	life / fadeTime while fading
+fxTrailBolt	50	segLength	unk50	longest piece of the jagged line; each is half to all of it
+fxTrailBolt	54	jitter	unk54	farthest a point is moved to the side
+fxTrailClaw	4	state	unk4	switch of fxTrailClawTask
+fxTrailClaw	10	ownerModel	u10	the effect ends when the owner's model is no longer this one
+fxTrailClaw	100	cnt	unk100	number of trails
+fxTrailClaw	102	max	unk102	points times steps
+fxTrailClaw	106	delay	s106/unk106	frames until the first point
+fxTrailClaw	108	life	s108/unk108	frames left; then the trails fade
+fxTrailClaw	10C	stop	p10c	points to stopFlag unless the creator sets it; the trails fade when the value is not 0
+fxTrailClaw	110	stopFlag	s110/unk110	default target of stop
+fxTrailClaw	114	fadeTime	s114/unk114	life is set to it when the trails start to fade
+fxTrailClaw	118	alpha	f118/unk118	life / fadeTime while fading
+fxTrailGlow	0	flags	f0/unk0	bit 4 no owner
+fxTrailGlow	4	state	unk4	switch of fxTrailGlowTask
+fxTrailGlow	18	owner	f18/unk18	the character
+fxTrailGlow	1C	targetNo	f1C/unk1C	compared with the target of a message
+fxTrailGlow	20	ownerModel	f20/unk20	the effect ends when the owner's model is no longer this one
+fxTrailGlow	24	gobj	f24/unk24	freed by fxTrailGlowTask
+fxTrailGlow	28	items	unk28	memory of the trails
+fxTrailGlow	2C	max	unk2C	points times steps
+fxTrailGlow	2E	steps	unk2E	points computed for a frame
+fxTrailGlow	30	delay	f30	frames until the first point
+fxTrailGlow	32	life	f32	frames left; then the trails fade
+fxTrailGlow	34	stopMsg	f34	message that ends the effect
+fxTrailGlow	38	fadeTime	f38/unk38	life is set to it when the trails start to fade
+fxTrailGlow	3C	alpha	f3C/unk3C	life / fadeTime while fading
+fxTrailItem	0	self	unk0	node of the owner's list: points to the trail
+fxTrailItem	C	effect	unkC	the effect the trail belongs to
+fxTrailItem	10	mtx	f10	matrix of the joint
+fxTrailItem	14	pos	f14	offset from the joint
+fxTrailItem	38	points	f38/unk38	ring buffer of positions
+fxTrailMulti	0	flags	f0	fxTrailMultiCreate argument; bit 4 no owner
+fxTrailMulti	4	state	unk4	switch of fxTrailMultiTask
+fxTrailMulti	8	owner	f8	the character
+fxTrailMulti	C	ownerModel	fC/unkC	the effect ends when the owner's model is no longer this one
+fxTrailMulti	10	gobj	f10/unk10	freed by fxTrailMultiTask
+fxTrailMulti	14	items	f14	one trail each
+fxTrailMulti	18	count	f18	number of trails
+fxTrailMulti	1A	maxPoints	f1A/unk1A	points times steps
+fxTrailMulti	1C	pointCount	f1C	grows to maxPoints
+fxTrailMulti	1E	head	f1E	index of the newest point
+fxTrailMulti	20	steps	f20/unk20	points computed for a frame
+fxTrailMulti	24	delay	f24/unk24	frames until the first point
+fxTrailMulti	26	life	f26/unk26	frames left; then the trails fade
+fxTrailMulti	28	stopMsg	f28/unk28	message that ends the effect
+fxTrailMulti	30	alpha	f30/unk30	life / fadeTime while fading
+fxTrailMulti	34	fadeTime	f34/unk34	life is set to it when the trails start to fade
+fxTrailMultiDef	0	flags	unk0	passed to fxTrailMultiCreate
+fxTrailMultiDef	4	count	unk4	passed to fxTrailMultiCreate
+fxTrailMultiDef	C	points	unkC	passed to fxTrailMultiCreate
+fxTrailMultiDef	10	steps	unk10	passed to fxTrailMultiCreate
+fxTrailMultiDef	18	delay	unk18	copied to the effect
+fxTrailMultiDef	1C	life	unk1C	copied to the effect
+fxTrailMultiDef	20	fadeTime	unk20	copied to the effect
+fxTrailMultiDef	24	stopMsg	unk24	copied to the effect
+fxTrailMultiItem	4	mtx	f4	matrix of the joint
+fxTrailMultiItem	8	pos	f8	offset from the joint
+fxTrailMultiItem	14	cur	f14	position of this frame
+fxTrailMultiItem	20	prev	f20	position of the frame before
+fxTrailMultiItem	2C	points	unk2C	ring buffer of maxPoints positions
+fxTrailParticle	C	targetNo	fC	compared with the target of a message
+fxTrailParticle	10	ownerModel	f10	the effect ends when the owner's model is no longer this one
+fxTrailParticle	14	mtx	f14	matrix of the joint
+fxTrailParticle	56	delay	f56	frames until the first particle
+fxTrailParticle	58	life	f58	frames left
+fxTrailParticle	5A	stopMsg	f5A	message that ends the effect
 gameWork	0	flags	f0	same offset as in the other views
 gameWork	C	phase	fC	gameNextState switches on it: 3 fight, 4 select, 6 opening movie, 7 end
 gameWork	10	mode	f10	same offset as in the other views
@@ -213,6 +345,16 @@ gameWork	68C	debugOn	f68C	enables the debug flags in optionData + 0x54; set by t
 gobj	28	hsd_obj	f28	same field as HSD_GObj in Melee's gobj.h
 heapNode	8	size	unk8	the heap map divides it by the size of a character cell
 heapNode	C	used	unkC	0 for a free block in the heap map
+hitMark	0	state	unk0	switch of hitMarkTask
+hitMark	4	flags	unk4	bits: 0-3 blend, 4-7 colour, 0x400 linear shrinking, 0x1000 flash
+hitMark	8	timer	unk8	0x1C frames
+hitMark	C	fadeSpeed	unkC	taken from alpha each frame
+hitMark	10	alpha	unk10	colour of the rim times 16
+hitMark	14	flashTime	unk14	frames of the full-screen sprite
+hitMark	28	pos	unk28	first argument of primAddDisc
+hitMark	34	radius	unk34	shrinks each frame
+hitMark	38	angle	unk38	third argument of primAddDisc
+hitMark	40	shrinkSpeed	unk40	taken from radius each frame
 hitSet	30	flags	unk30	cleared when created; bits of hitSetInit
 hitShape	4	mtx	p4/unk4	matrix of the joint the shape hangs on
 hitShape	C	mtx2	unkC	matrix of the second joint of a capsule
@@ -237,9 +379,25 @@ hudLifeGauge	C	damage	unkC	hudUpdateLife: the character's damage the bar was las
 hudView	8	chrA	unk8	first character
 hudView	C	chrB	unkC	second character
 jobj	14	flags	f14	bits of HSD_JObjSetFlags; tested for 0x800000 and 0x40
+jobj	18	dobj	f18	same field as in Melee's HSD_JObj
+jobj	84	id	f84	printed as "ID%x"
 jobjInfo	40	make_mtx	f40	jobjMakeMtx replaces it; same slot as in Melee's HSD_JObjInfo
+jointViewer	4	control	unk4	fxViewRemoveControl takes it
 listNode	4	prev	unk4	link to the node before
-model	30	jobj	f30	HSD_JObjAnimAll animates it
+menuPage	128	cmdFlash	f128	commands of a tested row
+menuPage	12C	cmdPress	f12C	commands of a pressed button
+menuPage	130	flags	f130	1 a voice bank is loading, 2 leaving the page
+menuPage	134	cursor	f134	the chosen row
+menuPage	144	moveWait	f144	frames until the stick is read again
+model	2C	gobj	unk2C	GObj_Create result
+model	30	jobj	f30/unk30	HSD_JObjAnimAll animates it
+modelJoint	4	rot	unk4	set to 0 by the script; the bone effects turn the joint with it
+modelJoint	14	scale	unk14	set to 1 by the script
+modelJoint	34	trans	unk34	set to 0 by the script
+modelJoint	A4	model	unkA4	printed as "model %x"
+modelJoint	A8	jobj	unkA8	jobjGetMtx takes it
+modelJoint	AC	joint	unkAC	printed as "joint %x"
+modelJoint	B0	link	unkB0	the script returns it as the joint's object
 modelList	0	count	f0	cleared by the list setup
 motion	0	flags	f0/unk0	2 when created
 motion	4	joints	unk4	tracks of each joint
@@ -257,6 +415,35 @@ motion	38	bankCount	unk38	size of banks
 motion	3C	model	p3C/unk3C	the model the motion moves
 motionData	8	start	f8	printed as the first frame
 motionData	C	end	fC	printed as the last frame
+movieAudioPos	4	frameNo	unk4	picture number of the block
+movieAudioPos	8	bytesLeft	unk8	bytes until the next picture's sound starts, -1 if not in this block
+movieBlock	C	frameNo	unkC	picture number the sound belongs to
+movieFrame	0	buf	unk0	picture memory
+movieFrame	4	frameNo	unk4	picture number, base plus the number in the file
+movieFrame	8	state	unk8	0 free, 1 decoded, 2 shown
+movieFrame	C	loopNo	unkC	copy of the count of loops when it was decoded
+movieInfo	78	flip	unk78	the player reads it into flip
+moviePlayer	1C	frameCount	unk1C	the picture number starts again at 0 when it reaches it
+moviePlayer	24	usecPerFrame	unk24	the time in microseconds is divided by it to get the picture number
+moviePlayer	F0	frames	unkF0	ring of decoded pictures, hvqmDecodeStart fills it
+moviePlayer	F8	blocks	mF8	blocks of decoded sound, one entry each
+moviePlayer	FC	output	unkFC	callback that converts a picture, called by hvqmShowFrame
+moviePlayer	100	readBuf	m100	buffer a frame of the file is read into, sized for the largest frame
+moviePlayer	104	audioBuf	m104/unk104	start of the ring buffer for sound
+moviePlayer	108	audioWrite	m108/unk108	where the next sound is decoded to
+moviePlayer	10C	audioRead	m10C/unk10C	hvqmAudioFill copies from it
+moviePlayer	110	audioEnd	m110/unk110	end of the ring buffer for sound
+moviePlayer	118	frameNo	unk118	picture to be shown now
+moviePlayer	12C	frameMax	unk12C	number of entries of frames
+moviePlayer	130	blockMax	m130/unk130	number of entries of blocks
+moviePlayer	138	startTime	unk138	time the first picture was shown
+moviePlayer	140	time	unk140	OSGetTime of the last retrace
+moviePlayer	148	lastTime	unk148	OSGetTime of the retrace before
+moviePlayer	15C	loopCount	unk15C	counted when the movie starts again
+moviePlayer	15E	blockWrite	m15E/unk15E	next entry of blocks to be filled
+moviePlayer	160	blockRead	m160/unk160	entry of blocks that is played now
+moviePlayer	162	flags	unk162	set by hvqmOpen and hvqmDecodeStart; bit 8 the movie has sound
+moviePlayer	164	state	unk164	bits of hvqmGetState: 1 waiting for pictures, 2 paused, 0x18 ended
 nameEntry	CC	flags	fCC	bit 1 while the wheel turns
 nameEntry	D8	start	fD8	letter at the start of the wheel
 nameEntry	DC	firstSlot	fDC	sprite of the wheel that is at the first place
@@ -300,8 +487,8 @@ obj2d	84	rotY	unk84	spriteCurSetRot with 0x400, which spriteDraw rotates around 
 obj2d	88	destRotY	unk88	target of rotY
 obj2d	8C	rotZ	unk8C	spriteCurSetRot with 0x800, which spriteDraw rotates around z
 obj2d	90	destRotZ	unk90	target of rotZ
-obj2d	94	u0	unk94	first coordinate of spriteCurSetUV
-obj2d	AC	u3	unkAC	seventh value of spriteCurSetUV (u of the fourth corner)
+obj2d	94	u0	u0/unk94	first coordinate of spriteCurSetUV
+obj2d	AC	u3	u3/unkAC	seventh value of spriteCurSetUV (u of the fourth corner)
 obj2d	B4	destU0	fB4/unkB4	target of the texture coordinates, first corner
 obj2d	B8	destV0	fB8/unkB8	target of the texture coordinates, first corner
 obj2d	BC	destU1	fBC/unkBC	target of the texture coordinates, second corner
@@ -334,6 +521,17 @@ obj2d	13C	destValues	unk13C	target of values
 opponent	4	stage	f4	opponentsForPlayer and opponentsInit*: stages 8, 9 and 10 for the last ones
 opponent	6	chr	f6	opponentsInit*: character number
 optionData	28	unlocks2	f28	bits tested for what is unlocked
+options	6	stereo	unk6	from OSGetSoundMode; sndSetStereo takes it
+options	A	seVolume	unkA	value of the menu row that calls seSetVolume
+options	C	bgmVolume	unkC	value of the menu row that calls bgmSetVolume
+options	20	moviesSeen	unk20	bit of the movie number, set after a movie
+options	24	unlockedChrs	f24/unk24	bits tested for the hidden characters
+options	28	unlocks2	f28/unk28	bits tested for what is unlocked
+options	48	rumble0	unk48	nonzero lets controller 1 rumble
+options	4A	rumble1	unk4A	nonzero lets controller 2 rumble
+options	4C	rumble2	unk4C	nonzero lets controller 3 rumble
+options	4E	rumble3	unk4E	nonzero lets controller 4 rumble
+options	54	debugFlags	unk54	tested together with gameWork.debugOn
 pack	0	flags	f0	cleared by the table setup
 pack	4	archive	f4	header of the pack file, freed with the pack
 packEntry	14	offset	f14	position in the pack file, given to F_LoadSize
@@ -356,6 +554,8 @@ padMenu	46	lrMax	h46	item LR_MAX, padConfig + 0x1A
 padMenu	48	lrMin	h48	item LR_MIN, padConfig + 0x1B
 padMenu	4A	lrScale	h4A	item LR_SCALE, padConfig + 0x1C
 padMenu	4C	crossDir	h4C	item CROSS_DIR, padConfig + 0x1D
+padState	14	analogL	unk14	same offset as in the other views
+padState	18	analogR	unk18	same offset as in the other views
 padState	20	repeat	f20/unk0/unk20/w20	padUpdate copies the pad's repeat
 padState	24	held	f24/unk24/unk4/w24	padUpdate copies the pad's buttons
 padState	28	pressed	f28/unk28/unk8/w28	padUpdate copies the pad's trigger
@@ -366,7 +566,7 @@ player	0	flags	f0/f4C/s0	bits: 1 exists, 2 joined, 4 winner, 0x40 character chos
 player	4	index	f4	playerInit stores the player number
 player	6	state	f6/s6	playerUpdate switches on it: 0 absent, 1 joining, 2 playing, 3 continue
 player	A	chr	fA	gamePreload and chrCreateForPlayer take the character from it
-player	C	color	fC	costume, next to chr
+player	C	color	fC/fc	costume, next to chr
 player	14	playTime	f14	playerUpdate counts it during a fight
 player	18	stateTime	f18	playerUpdate counts it in every state
 player	1C	chrFlags	f1C	gameCreateFighters passes it to chrCreate, which stores it at 0x11C of the character
@@ -375,6 +575,8 @@ player	30	keptForm	unk30	lifeReset moves it to the character's form
 player	32	keptBeast	unk32	lifeReset moves it to the character's beast gauge
 player	64	members	f64	characters of the team, from dbgSelectDecide
 player	88	memberColors	f88	costumes of the team, from dbgSelectDecide
+primList	38	arg	unk38	passed to func
+primList	3C	func	unk3C	called when the list is drawn
 replayChr	0	script	unk0	copy of the character's script memory
 replayChr	8	models	unk8	copies of three models
 replayChr	20	formData	unk20	copies of the data of three forms
@@ -424,7 +626,31 @@ replayEntry	C0	stageHitSetA	fc0/unkC0	copy of the first hit set of the stage
 replayEntry	C4	stageHitSetB	fc4/unkC4	copy of the second hit set of the stage
 replayEntry	C8	stageHitSetASize	fc8/unkC8	heap size of that block
 replayEntry	CC	stageHitSetBSize	fcc/unkCC	heap size of that block
-scriptTask	18	work	f18/unk18	memory of the script, copied by the replay
+scriptCtx	0	size	f0	words allocated by scrAlloc
+scriptCtx	4	threadCount	f4/unk4	number of threads, 0x60 bytes each
+scriptCtx	8	globalCount	f8	words after the threads
+scriptCtx	C	localCount	fC	words for each thread
+scriptCtx	10	threads	f10/unk10	memory of all threads
+scriptCtx	14	globals	f14	after the threads
+scriptCtx	18	locals	f18	after the globals
+scriptCtx	1C	asset	f1C	third argument of scrInit, freed with assetFree by scrTask; in a thread's own copy it is the next command
+scriptCtx	20	code	f20	second argument of scrInit; in a thread's own copy it is its locals
+scriptMain	4	current	unk4	number of the running thread
+scriptMain	8	flags	unk8	bit 1 stops the script during a pause
+scriptMain	C	event	unkC	event given to the handler
+scriptMain	10	eventMask	unk10	events the script handles: 0x200 exit, 0x400, 0x800 and 0x1000 timers
+scriptMain	14	handler	unk14	code that runs for an event
+scriptMain	1C	frame	unk1C	scrRun counts it
+scriptMain	20	timer0	unk20	event 0x400 when it reaches 0
+scriptMain	24	timer1	unk24	event 0x800 when it reaches 0
+scriptMain	28	timer2	unk28	event 0x1000 when it reaches 0
+scriptMain	2C	speed	unk2C	taken from each thread's wait; 0x100 is one frame
+scriptTask	0	state	f0	0xF0 ends the task
+scriptTask	4	arg	f4	passed to scrRun and scrSendMessage
+scriptTask	18	work	f18/unk18	memory of all threads, freed with the task
+scriptTask	24	asset	f24	assetFree frees it at the end
+scriptThread	0	wait	unk0	frames times 256 until the thread goes on
+scriptThread	58	pc	unk58	next command
 selectLoader	14	chr	unk_14	per player: character of the preview, passed to chrCreate
 selectLoader	24	color	unk_24	per player: costume of the preview, passed to chrCreate
 selectLoader	44	step	unk_44	per player: loading step, dbgSelectPreviewTask switches on it
@@ -454,6 +680,7 @@ selectWork	68	color	f68/unk68/unk_68	per player: costume, changed by button X
 selectWork	78	memberCount	f78/unk78	per player: team members chosen so far, compared with the team size
 selectWork	88	members	f88/unk88	per player: characters of the team members chosen
 selectWork	118	memberColors	f118/unk118	per player: costumes of the team members chosen
+seqTask	5C	sp	f5C	seqPush counts it down and stores there
 shards	8	flags	unk8	from the parameters
 shards	10	timer	unk10	frames left
 shards	14	frame	unk14	frames since the start
@@ -492,8 +719,31 @@ stageWork	44	chunks	unk44	breakable walls
 stageWork	48	hitSetA	unk48	first hit set
 stageWork	4C	hitSetB	t4C	second hit set
 stageWork	AC	animFrame	fAC	animation time of model0, from modelGetAnimFrame
+sysWork	54	msgTarget	f54/i54/unk54	number of the player whose tasks a message is for, 0 for all; tasks compare it with their owner's
+sysWork	58	msg	f58/u58/unk58	message number; 0x3E9 ends all effects
+sysWork	60	msgArg0	unk60	first argument, fxSendValues stores it
+sysWork	64	msgArg1	unk64	second argument
+sysWork	68	msgArg2	unk68	third argument
+sysWork	460	msgArgF0	unk460	first argument as a float, fxSendValues stores it
+sysWork	468	msgArgF2	unk468	third argument as a float
 task	8	func	f8/unk8	taskFind compares it with the function asked for; taskRunAll calls it
 task	C	param	unkC	third argument of taskCreateFromPool
+testBone	8	x	f8	dbgSetPos argument
+testBone	A	y	fA	dbgSetPos argument
+testBone	10	cursor	f10	the chosen line, 1 to 7
+testBone	60	flags	f60	first line of the menu
+testBone	64	player	f64	second line of the menu
+testBone	68	joint	f68	third line of the menu
+testBone	6C	kind	f6C	fourth line of the menu
+testBone	74	vec	f74	three numbers changed by lines 3 and up
+testBone	84	mtx	f84	matrix of the chosen joint
+testBoneWork	C	chrA	unkC	gameWork.chrA
+testBoneWork	10	chrB	unk10	gameWork.chrB
+testCam	4	no	s4	input moves the camera when it equals testCamSel
+testCam	8	pitch	f8	changed by the stick, limited to 89 degrees
+testCam	C	yaw	fC	changed by the stick
+testCam	10	dist	f10	changed by the triggers, at least 10
+testCam	20	cobj	i20	camera object
 trainingMenu	20	timer	w20	counts the closing frames; the step ends after 10
 trainingMenu	24	result	w24	stored in sysWork + 0x5C when the menu ends
 trainingMenu	28	pad	w28	index of the controller that opened the menu; negative with a controller error

@@ -34,7 +34,7 @@ typedef struct ScrMat {
 
 typedef struct ScrJoint {
     u8 pad0[0xA8];
-    s32 unkA8;
+    s32 jobj;
     u8 padAC[8];
 } ScrJoint;
 
@@ -410,7 +410,7 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
             ScrMat *mats = self->model->mats;
             ScrJoint *joints = other->model->joints;
             if (mats != NULL && joints != NULL) {
-                mats[(u16)(p[1] >> 16)].unk10 = joints[(u16)p[1]].unkA8;
+                mats[(u16)(p[1] >> 16)].unk10 = joints[(u16)p[1]].jobj;
             }
         }
         p += 2;
@@ -517,7 +517,7 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
             base = self->groundY;
         }
         p = scrGetOperand(vm, thread, &a, p);
-        diff = *(f32 *)(jobjGetMtx(model->joints[3].unkA8) + 0x1C) - base;
+        diff = *(f32 *)(jobjGetMtx(model->joints[3].jobj) + 0x1C) - base;
         range = 0.1 * *(f32 *)a;
         if (diff - range > 0.0001f) {
             thread->result = 1;

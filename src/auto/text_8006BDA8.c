@@ -162,8 +162,8 @@ s32 rankViewStart(void *arg0, s32 arg1);
 extern u8 sysWork[];
 extern s16 optionData[];
 
-typedef struct Unlocks12C { u8 pad0[0x24]; u32 f24; } Unlocks12C;
-#define UNLOCKS (((Unlocks12C *)optionData)->f24)
+typedef struct Unlocks12C { u8 pad0[0x24]; u32 unlockedChrs; } Unlocks12C;
+#define UNLOCKS (((Unlocks12C *)optionData)->unlockedChrs)
 /* slot 5 is never listed; 4, 7, 9 and 14 only once their bit is set */
 #define SLOT_HIDDEN(i, f) (((i) == 4 && !((f) & 8)) || (i) == 5 || ((i) == 7 && !((f) & 4)) || ((i) == 9 && !((f) & 1)) || ((i) == 14 && !((f) & 2)))
 

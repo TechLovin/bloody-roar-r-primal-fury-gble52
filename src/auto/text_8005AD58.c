@@ -104,7 +104,7 @@ typedef struct SysWork {
     u8 pad40[0xC];
     s32 result;
     s32 unk50;
-    s32 unk54;
+    s32 msgTarget;
 } SysWork;
 
 static inline void setCountry(s32 country) {
@@ -415,9 +415,9 @@ s32 bootRun(s32 arg0) {
     case 1:
         break;
     case 0:
-        ((SysWork *)sysWork)->unk54 = 0;
+        ((SysWork *)sysWork)->msgTarget = 0;
         *taskCreate(5, bootLoadTask, 0x14) = 0;
-        ((SysWork *)sysWork)->unk54 = 1;
+        ((SysWork *)sysWork)->msgTarget = 1;
         break;
     }
     drawInit(0x100, 1);

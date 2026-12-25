@@ -199,7 +199,7 @@ typedef struct ScrChr {
     s32 leverTime;
     s32 throwTime;
     u8 pad2B4[0x790 - 0x2B4];
-    s16 unk790[0x22];
+    s16 comboPower[0x22];
     s16 comboCount;
     u8 pad7D6[0x7F4 - 0x7D6];
     s32 unk7F4;
@@ -248,9 +248,9 @@ typedef struct ScrThread {
 
 typedef struct SysWork {
     u8 pad0[0x60];
-    s32 unk60;
-    s32 unk64;
-    s32 unk68;
+    s32 msgArg0;
+    s32 msgArg1;
+    s32 msgArg2;
 } SysWork;
 
 extern SysWork sysWork;
@@ -619,9 +619,9 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
         p = scrGetTwoOperands(owner, thread, &obj, &arg, p);
         chr = *obj;
         chr->control = *arg;
-        sysWork.unk60 = 0;
-        sysWork.unk64 = chr->control;
-        sysWork.unk68 = 0;
+        sysWork.msgArg0 = 0;
+        sysWork.msgArg1 = chr->control;
+        sysWork.msgArg2 = 0;
         taskSendAll(0x8000);
         break;
     }
@@ -1778,7 +1778,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         }
         break;
     case 19:
-        chr->unk790[chr->comboCount] = scrGetArg(cmd);
+        chr->comboPower[chr->comboCount] = scrGetArg(cmd);
         p++;
         break;
     case 20: {
@@ -2067,11 +2067,11 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
                 if (!(chr->stateFlags & 0x80000)) {
                     *chr->effect->flags &= ~1;
                     if (colTestShape(chr->effect, 0, 0x1000, 0, btlHitWork + 0x18) != NULL) {
-                        sysWork.unk60 = 1;
-                        sysWork.unk64 = chr->weight / 50;
-                        sysWork.unk68 = 2;
-                        if (sysWork.unk64 < 5) {
-                            sysWork.unk64 = 5;
+                        sysWork.msgArg0 = 1;
+                        sysWork.msgArg1 = chr->weight / 50;
+                        sysWork.msgArg2 = 2;
+                        if (sysWork.msgArg1 < 5) {
+                            sysWork.msgArg1 = 5;
                         }
                         taskSendAll(0x200);
                     }
@@ -2108,12 +2108,12 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         switch (op) {
         case 0:
             if (hi == 0) {
-                sysWork.unk60 = 5;
-                sysWork.unk64 = -4;
+                sysWork.msgArg0 = 5;
+                sysWork.msgArg1 = -4;
                 taskSendAll(0x200);
             } else {
-                sysWork.unk60 = 5;
-                sysWork.unk64 = 8;
+                sysWork.msgArg0 = 5;
+                sysWork.msgArg1 = 8;
                 taskSendAll(0x200);
             }
             break;

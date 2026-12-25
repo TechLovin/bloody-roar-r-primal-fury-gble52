@@ -382,16 +382,16 @@ typedef struct EffPartDef {
     u8 color[4];
 } EffPartDef;
 typedef struct EffPartsDef {
-    s32 unk0;
-    s32 unk4;
+    s32 flags;
+    s32 count;
     s32 unk8;
-    s32 unkC;
-    s32 unk10;
+    s32 points;
+    s32 steps;
     f32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
+    s32 delay;
+    s32 life;
+    s32 fadeTime;
+    s32 stopMsg;
     EffPartDef parts[1];
 } EffPartsDef;
 typedef struct EffPart {
@@ -406,12 +406,12 @@ typedef struct EffParts {
     EffPart *parts;
     s16 count;
     u8 unk1A[0xA];
-    s16 unk24;
-    s16 unk26;
-    s32 unk28;
+    s16 delay;
+    s16 life;
+    s32 stopMsg;
     f32 unk2C;
     u8 unk30[4];
-    s32 unk34;
+    s32 fadeTime;
 } EffParts;
 
 static inline void initEffPart(EffPart *part, EffPartDef *def) {
@@ -445,13 +445,13 @@ u8 *fxStartTrailMulti(u8 *arg0, u8 *arg1, s32 *arg2) {
     switch (*arg2++) {
     case 0:
         q = (EffPartsDef *)(*(u8 **)(*(u8 **)(arg0 + 0x10) + 0x5C) + arg2[0]);
-        r = fxTrailMultiCreate(arg1, q->unk0, q->unk4, q->unk8, q->unkC, q->unk10);
+        r = fxTrailMultiCreate(arg1, q->flags, q->count, q->unk8, q->points, q->steps);
         if (r != NULL) {
             r->unk2C = q->unk14;
-            r->unk24 = q->unk18;
-            r->unk26 = q->unk1C;
-            r->unk34 = q->unk20;
-            r->unk28 = q->unk24;
+            r->delay = q->delay;
+            r->life = q->life;
+            r->fadeTime = q->fadeTime;
+            r->stopMsg = q->stopMsg;
             for (i = 0, s = q->parts; i < r->count; i++) {
                 e = &r->parts[i];
                 e->mtx = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), q->parts[i].joint);
@@ -466,13 +466,13 @@ u8 *fxStartTrailMulti(u8 *arg0, u8 *arg1, s32 *arg2) {
         } else {
             q = (EffPartsDef *)(*(u8 **)(*(u8 **)(arg0 + 0x10) + 0x5C) + arg2[0]);
         }
-        r = fxTrailMultiCreate(arg1, q->unk0, q->unk4, q->unk8, q->unkC, q->unk10);
+        r = fxTrailMultiCreate(arg1, q->flags, q->count, q->unk8, q->points, q->steps);
         if (r != NULL) {
             r->unk2C = q->unk14;
-            r->unk24 = q->unk18;
-            r->unk26 = q->unk1C;
-            r->unk34 = q->unk20;
-            r->unk28 = q->unk24;
+            r->delay = q->delay;
+            r->life = q->life;
+            r->fadeTime = q->fadeTime;
+            r->stopMsg = q->stopMsg;
             for (i = 0, s = q->parts; i < r->count; i++) {
                 e = &r->parts[i];
                 e->mtx = *(s32 *)(*(u8 **)(*(u8 **)(arg1 + 0x108) + 0x38) + s[i].joint * 0xB4 + 0xA8) + 0x44;
@@ -483,13 +483,13 @@ u8 *fxStartTrailMulti(u8 *arg0, u8 *arg1, s32 *arg2) {
         break;
     case 2:
         q = (EffPartsDef *)(*(u8 **)(*(u8 **)(arg0 + 0x10) + 0x5C) + arg2[0]);
-        r = fxTrailMultiCreate(arg1, q->unk0, q->unk4, q->unk8, q->unkC, q->unk10);
+        r = fxTrailMultiCreate(arg1, q->flags, q->count, q->unk8, q->points, q->steps);
         if (r != NULL) {
             r->unk2C = q->unk14;
-            r->unk24 = arg2[1];
-            r->unk26 = arg2[2];
-            r->unk34 = arg2[3];
-            r->unk28 = q->unk24;
+            r->delay = arg2[1];
+            r->life = arg2[2];
+            r->fadeTime = arg2[3];
+            r->stopMsg = q->stopMsg;
             for (i = 0, s = q->parts; i < r->count; i++) {
                 e = &r->parts[i];
                 e->mtx = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), q->parts[i].joint);
@@ -506,25 +506,25 @@ extern E4388 *fxBoltCreate(s32, s32 *, s32, u32, u32);
 typedef struct EffObj {
     u8 pad0[0x14];
     s32 unk14;
-    f32 unk18;
+    f32 width;
     f32 unk1C;
     u8 pad20[0xC];
-    s16 unk2C;
-    s32 unk30;
+    s16 maxPoints;
+    s32 step;
     f32 unk34;
-    f32 unk38;
-    f32 unk3C;
+    f32 length;
+    f32 branchRate;
     u8 pad40[0x20];
     f32 pos[3];
     f32 dir[3];
-    s32 unk78;
-    s32 unk7C;
-    f32 unk80;
-    s16 unk84;
-    s16 unk86;
+    s32 spreadMin;
+    s32 spreadMax;
+    f32 bendAngle;
+    s16 shots;
+    s16 interval;
     s16 unk88;
-    s16 unk8A;
-    s16 unk8C;
+    s16 fadeTime;
+    s16 perShot;
 } EffObj;
 
 /* Translation column of a 3x4 matrix. */
@@ -661,8 +661,8 @@ s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
             v[2] += s * sinTable[idx & 0x3FFF];
             vecCopy((EffVec *)v, (EffVec *)e->pos);
             vecFromPolar(e->dir, 182.04445f * ((f32 *)q)[2], 0x18000 - ang);
-            e->unk78 = 182.04445f * ((f32 *)p)[5];
-            e->unk7C = 182.04445f * ((f32 *)p)[6];
+            e->spreadMin = 182.04445f * ((f32 *)p)[5];
+            e->spreadMax = 182.04445f * ((f32 *)p)[6];
             q += 7;
             break;
         }
@@ -670,19 +670,19 @@ s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
         {
             u8 *t = tbl + q[0] * 4;
             e->unk14 = *(f32 *)(t + 0x74);
-            e->unk18 = *(f32 *)(t + 0x94);
+            e->width = *(f32 *)(t + 0x94);
             e->unk1C = *(f32 *)(t + 0xB4);
         }
-        e->unk84 = q[1];
-        e->unk8C = q[2];
-        e->unk2C = q[3];
-        e->unk30 = q[4];
-        e->unk86 = q[5];
-        e->unk8A = q[6];
+        e->shots = q[1];
+        e->perShot = q[2];
+        e->maxPoints = q[3];
+        e->step = q[4];
+        e->interval = q[5];
+        e->fadeTime = q[6];
         e->unk34 = ((f32 *)q)[7];
-        e->unk38 = ((f32 *)q)[8];
-        e->unk80 = ((f32 *)q)[9];
-        e->unk3C = ((f32 *)q)[10];
+        e->length = ((f32 *)q)[8];
+        e->bendAngle = ((f32 *)q)[9];
+        e->branchRate = ((f32 *)q)[10];
     }
     switch (kind) {
     case 0: p += 0x12; break;
