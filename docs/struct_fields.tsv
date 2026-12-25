@@ -1369,6 +1369,7 @@ shards	8E8	gravity	unk8E8	-0.1 at the start
 shards	968	rotX	unk968	random spin
 shards	9E8	rotZ	unk9E8	random spin
 shards	BE8	vel	unkBE8	start speed
+sprite	0	next	next	list of the layer or of the task's own list
 sprite	4	flags	a	spriteCurSetFlags stores it; 0x100 centred
 sprite	7	texFlags	c/unk7	spriteCurSetTexFlags stores it; texLoad takes it
 sprite	8	x	d8	spriteCurSetPos
@@ -1386,6 +1387,11 @@ sprite	20	scale	f20	spriteCurSetScale
 sprite	24	rx	f24	spriteCurSetRot with flag 0x200
 sprite	28	ry	f28	spriteCurSetRot with flag 0x400
 sprite	2C	rz	f2C	spriteCurSetRotZ
+spriteList	0	camNo	id	compared with DrawCam.no, -1 is drawn by all four cameras
+spriteList	4	flags	flags	spriteListGXProc sets bit 1 after drawing, spriteListProc then deletes the object
+spriteList	8	pass	key	compared with the pass argument of spriteListGXProc
+spriteList	C	head	arg/head	first sprite, spriteListAdd
+spriteList	10	tail	tail	last sprite, spriteListAdd
 stageChunk	4	group	f4	chunks with the same number are damaged together
 stageChunk	8	maxDamage	f8/h8	the chunk breaks when damage reaches it
 stageChunk	A	damage	fA/hA	sum of the hits; -1 when broken

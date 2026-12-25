@@ -7,6 +7,39 @@
 
 typedef struct EffSprite { void *next; u16 flags; u8 active; u8 hi; f32 pos[3]; f32 size[2]; s32 color; f32 *uv; u16 h24; u16 tex; s32 w28; f32 scale; } EffSprite;
 
+/* A sprite of the current frame, in a list per layer (spriteAlloc) or in a task's own list (spriteListAdd). */
+typedef struct Sprite {
+    /* 0x00 */ struct Sprite *next;
+    /* 0x04 */ u16 flags; /* low byte: render mode; 0x100 centred, 0xE00 rotated, 0x1000 has uv, 0x2000 uv is copied */
+    /* 0x06 */ u8 unk6; /* spriteDraw skips it if not 0 */
+    /* 0x07 */ u8 texFlags;
+    /* 0x08 */ s16 x;
+    /* 0x0A */ s16 y;
+    /* 0x0C */ s16 z;
+    /* 0x0E */ u16 id;
+    /* 0x10 */ s16 w;
+    /* 0x12 */ s16 h;
+    /* 0x14 */ u32 color;
+    /* 0x18 */ f32 *uv; /* s and t of the four corners */
+    /* 0x1C */ u8 unk1C;
+    /* 0x1D */ u8 idx;
+    /* 0x1E */ u8 image;
+    /* 0x1F */ u8 palette;
+    /* 0x20 */ f32 scale;
+    /* 0x24 */ f32 rx;
+    /* 0x28 */ f32 ry;
+    /* 0x2C */ f32 rz;
+} Sprite; /* 0x30 */
+
+/* User data of a sprite list: a task's own sprites, drawn with the text cameras. */
+typedef struct SpriteList {
+    /* 0x00 */ s32 camNo; /* DrawCam.no of the camera that draws it, -1 all */
+    /* 0x04 */ u32 flags; /* 1: drawn, spriteListProc deletes it */
+    /* 0x08 */ u32 pass;
+    /* 0x0C */ Sprite *head;
+    /* 0x10 */ Sprite *tail;
+} SpriteList;
+
 /* User data of a text camera; the names are GUESSes. */
 typedef struct DrawCam {
     s32 flags;
@@ -32,7 +65,7 @@ s32 texIdAdd(u32 arg0, u16 arg1);
 s32 texIdSet(s32 arg0, s32 arg1);
 s32 texIdFind(u16 arg0);
 void fn_800A5C18(void);
-u8 *spriteAlloc(u32 arg0, u32 arg1);
+Sprite *spriteAlloc(u32 arg0, u32 arg1);
 void spriteClearLayer(u32 arg0);
 void spriteClearLayers(void);
 void spriteBegin(u16 arg0, s32 arg1);
@@ -53,7 +86,7 @@ void spriteCurSetRotZ(f32 farg0);
 void spriteCurSetRot(s32 arg0, f32 farg0);
 void spriteCurSetUV(f32 *arg0);
 void spriteCurClear(void);
-void spriteDraw(void *arg0, HSD_CObj *cobj);
+void spriteDraw(Sprite *obj, HSD_CObj *cobj);
 void textInit(void);
 void textExit(void);
 void textReset(void);
@@ -105,7 +138,7 @@ void drawSetScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3);
 HSD_GObj *drawCamCreate(s32 arg0);
 void spriteListReset(void);
 void spriteListFree(void *data);
-u8 *spriteListAdd(u32 arg0);
+Sprite *spriteListAdd(u32 arg0);
 void spriteListBegin(s16 arg0);
 void spriteListBeginCentered(s16 arg0);
 s32 camSetupScaled(HSD_CObj *cobj);

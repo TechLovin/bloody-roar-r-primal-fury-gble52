@@ -144,10 +144,8 @@ selectWork	SelectSource	src/auto/text_8004A6F8.c	0
 seqTask	SeqTask	src/auto/text_800813F0.c	0
 shards	Fx498EC	src/auto/text_80048C78.c	0
 shards	ShardWork	src/auto/text_80048C78.c	0
-sprite	Ent800A5C	src/game/d_put.c	0
-sprite	Ent800AA	src/game/d_put.c	0
-sprite	SprObj	src/game/d_put.c	0
-sprite	Unk800A5	src/game/d_put.c	0
+sprite	Sprite	include/game/d_put.h	0
+spriteList	SpriteList	include/game/d_put.h	0
 stageChunk	ArE	include/auto/text_80046AE8.h	0
 stageChunk	InA	src/auto/text_80046AE8.c	0
 stageWork	ArO	include/auto/text_80046AE8.h	0

@@ -36,32 +36,11 @@ extern u16 fontGlyphTable[];
 extern u32 texTevChanged;
 extern u8 *romFontData;
 extern u8 *romFontTexels;
+extern Sprite *spriteCur;
+extern SpriteList *spriteListCur;
 
 typedef struct { u32 count; void *ent[1]; } SprGroup;
 typedef struct { u8 pad0[0xC]; s32 w; s32 h; } SprFrame;
-typedef struct { f32 u0, v0, u1, v1, u2, v2, u3, v3; } SprUV;
-typedef struct {
-    u8 pad0[4];
-    u16 flags;
-    u8 unk6;
-    u8 texFlags;
-    s16 x;
-    s16 y;
-    s16 z;
-    u16 id;
-    s16 w;
-    s16 h;
-    u32 color;
-    SprUV *uv;
-    u8 unk1C;
-    u8 idx;
-    u8 image;
-    u8 palette;
-    f32 scale;
-    f32 rx;
-    f32 ry;
-    f32 rz;
-} SprObj;
 
 typedef struct EffNode { struct EffNode *next; u16 flags; u8 active; u8 hi; f32 pos[3]; u32 *dataA; f32 *dataB; f32 f1C; f32 f20; u8 count; u16 tex; s32 w28; } EffNode;
 
@@ -237,8 +216,6 @@ static inline void Q800AB8D0_append(Obj800AB8D0 *o) {
     }
 }
 
-typedef struct Ent800A5C { void *next; s16 flags; u8 b; u8 texFlags; s16 x; s16 y; s16 z; s16 id; s16 w; s16 h; s32 color; s32 uv; u8 d1C; u8 idx; u8 image; u8 palette; f32 scale; f32 rx; f32 ry; f32 rz; } Ent800A5C;
-
 typedef union { s8 s8; u8 u8; u16 u16; s16 s16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
@@ -254,7 +231,6 @@ static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
 }
 
 
-typedef struct Unk800A5 { u8 pad0[4]; u16 flags; u8 pad6[0x17]; s8 idx; s8 image; s8 palette; } Unk800A5;
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct S800A58DC { u16 cap; s16 count; void *vals; void *ids; f32 unkC; f32 unk10; s32 unk14; s32 unk18; s32 unk1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40; s32 unk44; s32 unk48; } S800A58DC;
 typedef struct IdTable800A { u16 cap; u16 count; u32 *vals; u16 *ids; } IdTable800A;
@@ -414,7 +390,6 @@ static inline void effPutColor(u32 **colors, u16 flags) {
     }
 }
 
-typedef struct UnkObj800A6 { u8 pad[0x14]; u32 color; } UnkObj800A6;
 /* a text object: its state and the command buffer it is written to */
 typedef S800B0598 SndBuf711;
 
@@ -560,7 +535,6 @@ void drawInit(s32 arg0, s32 arg1) {
 void drawFrameReset(void) {
     extern s32 lbl_801AEEC0[];
     extern s32 lbl_80196AF4[];
-    extern s32 spriteListCur;
     lbl_801AEEC0[0x1A] = lbl_801AEEC0[0x19];
     lbl_801AEEC0[0x1B] = 0;
     lbl_801AEEC0[0x1C] = 0;
@@ -1220,8 +1194,8 @@ void fn_800A5C18(void) {
 
 }
 
-u8 *spriteAlloc(u32 arg0, u32 arg1) {
-    Ent800A5C *e;
+Sprite *spriteAlloc(u32 arg0, u32 arg1) {
+    Sprite *e;
     if (sysWork.padCount != 0) {
         return NULL;
     }
@@ -1229,15 +1203,15 @@ u8 *spriteAlloc(u32 arg0, u32 arg1) {
         arg0 = 7;
     }
     if (sEffQueue.tail[arg0] != NULL) {
-        ((Ent800A5C *)sEffQueue.tail[arg0])->next = e = frameHeapAlloc(0x30, 1);
+        ((Sprite *)sEffQueue.tail[arg0])->next = e = frameHeapAlloc(sizeof(Sprite), 1);
     } else {
-        sEffQueue.head[arg0] = e = frameHeapAlloc(0x30, 1);
+        sEffQueue.head[arg0] = e = frameHeapAlloc(sizeof(Sprite), 1);
     }
     if (e != NULL) {
         sEffQueue.tail[arg0] = e;
         e->next = NULL;
         e->flags = 0;
-        e->b = 0;
+        e->unk6 = 0;
         if (arg1 == 0) {
             e->texFlags = 0;
             e->z = 0;
@@ -1255,7 +1229,7 @@ u8 *spriteAlloc(u32 arg0, u32 arg1) {
             e->rz = e->ry = e->rx = lbl_8020114C;
         }
     }
-    return (u8 *)e;
+    return e;
 }
 
 void spriteClearLayer(u32 arg0) {
@@ -1285,30 +1259,27 @@ void spriteClearLayers(void) {
 }
 
 void spriteBegin(u16 arg0, s32 arg1) {
-    extern u8 *spriteCur;
     spriteCur = spriteAlloc(arg1, 0);
     if (spriteCur != NULL) {
-        *(u16 *)(spriteCur + 0xE) = arg0;
+        spriteCur->id = arg0;
     }
     if (spriteCur != NULL) {
-        *(s16 *)(spriteCur + 4) = 0;
+        spriteCur->flags = 0;
     }
 }
 
 void spriteBeginCentered(u16 arg0, s32 arg1) {
-    extern u8 *spriteCur;
     spriteCur = spriteAlloc(arg1, 0);
     if (spriteCur != NULL) {
-        *(s16 *)(spriteCur + 0xE) = arg0;
+        spriteCur->id = arg0;
     }
     if (spriteCur != NULL) {
-        *(s16 *)(spriteCur + 4) = 0x100;
+        spriteCur->flags = 0x100;
     }
 }
 
 void spriteCurSetTex(s8 a, s8 b, s8 c) {
-    extern Unk800A5 *spriteCur;
-    Unk800A5 *p = spriteCur;
+    Sprite *p = spriteCur;
     if (p != NULL) {
         p->idx = a;
         p->image = b;
@@ -1317,68 +1288,59 @@ void spriteCurSetTex(s8 a, s8 b, s8 c) {
 }
 
 void spriteCurSetFlags(s32 a) {
-    extern Unk800A5 *spriteCur;
     if (spriteCur != NULL) {
         spriteCur->flags = a;
     }
 }
 
 void spriteCurFlagsAnd(s32 a) {
-    extern Unk800A5 *spriteCur;
     if (spriteCur != NULL) {
         spriteCur->flags &= a;
     }
 }
 
 void spriteCurFlagsOr(s32 a) {
-    extern Unk800A5 *spriteCur;
     if (spriteCur != NULL) {
         spriteCur->flags |= a;
     }
 }
 
 void spriteCurSetTexFlags(s8 arg0) {
-    extern void *spriteCur;
     if (spriteCur != NULL) {
-        *(s8 *)((u8 *)spriteCur + 7) = arg0;
+        spriteCur->texFlags = arg0;
     }
 }
 
 void spriteCurSetPos(s16 arg0, s16 arg1) {
-    extern u8 *spriteCur;
-    u8 *p = spriteCur;
+    Sprite *p = spriteCur;
     if (p != NULL) {
-        *(s16 *)(p + 8) = arg0;
-        *(s16 *)(p + 0xA) = arg1;
+        p->x = arg0;
+        p->y = arg1;
     }
 }
 
 void spriteCurSetZ(s16 arg0) {
-    extern void *spriteCur;
     if (spriteCur != NULL) {
-        *(s16 *)((u8 *)spriteCur + 0xC) = arg0;
+        spriteCur->z = arg0;
     }
 }
 
 void spriteCurSetSize(s16 arg0, s16 arg1) {
-    extern u8 *spriteCur;
-    u8 *p = spriteCur;
+    Sprite *p = spriteCur;
     if (p != NULL) {
-        *(s16 *)(p + 0x10) = arg0;
-        *(s16 *)(p + 0x12) = arg1;
+        p->w = arg0;
+        p->h = arg1;
     }
 }
 
 void spriteCurSetColor(s32 arg0) {
-    extern void *spriteCur;
     if (spriteCur != NULL) {
-        *(s32 *)((u8 *)spriteCur + 0x14) = arg0;
+        spriteCur->color = arg0;
     }
 }
 
 void spriteCurSetRGB(u8 arg0, u8 arg1, u8 arg2) {
-    extern UnkObj800A6 *spriteCur;
-    UnkObj800A6 *o = spriteCur;
+    Sprite *o = spriteCur;
     if (o != NULL) {
         u32 c = o->color;
         o->color = (arg0 << 24) | (arg1 << 16) | (arg2 << 8) | (c & 0xFF);
@@ -1386,8 +1348,7 @@ void spriteCurSetRGB(u8 arg0, u8 arg1, u8 arg2) {
 }
 
 void spriteCurSetAlpha(u8 arg0) {
-    extern UnkObj800A6 *spriteCur;
-    UnkObj800A6 *o = spriteCur;
+    Sprite *o = spriteCur;
     if (o != NULL) {
         u32 c = o->color;
         o->color = (c & ~0xFF) | arg0;
@@ -1395,70 +1356,64 @@ void spriteCurSetAlpha(u8 arg0) {
 }
 
 void spriteCurSetScale(f32 farg0) {
-    extern void *spriteCur;
     if (spriteCur != NULL) {
-        *(f32 *)((u8 *)spriteCur + 0x20) = farg0;
+        spriteCur->scale = farg0;
     }
 }
 
 void spriteCurSetRotZ(f32 farg0) {
-    extern u8 *spriteCur;
     if (spriteCur != NULL) {
-        *(f32 *)(spriteCur + 0x2C) = farg0;
+        spriteCur->rz = farg0;
     }
     if (spriteCur != NULL) {
-        *(u16 *)(spriteCur + 4) |= 0x800;
+        spriteCur->flags |= 0x800;
     }
 }
 
 void spriteCurSetRot(s32 arg0, f32 farg0) {
-    extern u8 *spriteCur;
     if (spriteCur != NULL) {
-        *(u16 *)(spriteCur + 4) |= arg0;
+        spriteCur->flags |= arg0;
     }
     if ((arg0 & 0x200) && spriteCur != NULL) {
-        *(f32 *)(spriteCur + 0x24) = farg0;
+        spriteCur->rx = farg0;
     }
     if ((arg0 & 0x400) && spriteCur != NULL) {
-        *(f32 *)(spriteCur + 0x28) = farg0;
+        spriteCur->ry = farg0;
     }
     if ((arg0 & 0x800) && spriteCur != NULL) {
-        *(f32 *)(spriteCur + 0x2C) = farg0;
+        spriteCur->rz = farg0;
     }
 }
 
 void spriteCurSetUV(f32 *arg0) {
-    extern u8 *spriteCur;
     void *frameHeapAlloc(s32, s32);
-    u8 *p = spriteCur;
+    Sprite *p = spriteCur;
     f32 pad[2];
     if (p != NULL) {
-        if (*(u16 *)(p + 4) & 0x2000) {
-            *(f32 **)(p + 0x18) = frameHeapAlloc(0x20, 0);
-            if (*(f32 **)(p + 0x18) != NULL) {
-                (*(f32 **)(p + 0x18))[0] = arg0[0];
-                (*(f32 **)(p + 0x18))[1] = arg0[1];
-                (*(f32 **)(p + 0x18))[2] = arg0[2];
-                (*(f32 **)(p + 0x18))[3] = arg0[3];
-                (*(f32 **)(p + 0x18))[4] = arg0[4];
-                (*(f32 **)(p + 0x18))[5] = arg0[5];
-                (*(f32 **)(p + 0x18))[6] = arg0[6];
-                (*(f32 **)(p + 0x18))[7] = arg0[7];
+        if (p->flags & 0x2000) {
+            p->uv = frameHeapAlloc(0x20, 0);
+            if (p->uv != NULL) {
+                p->uv[0] = arg0[0];
+                p->uv[1] = arg0[1];
+                p->uv[2] = arg0[2];
+                p->uv[3] = arg0[3];
+                p->uv[4] = arg0[4];
+                p->uv[5] = arg0[5];
+                p->uv[6] = arg0[6];
+                p->uv[7] = arg0[7];
             }
         } else {
-            *(f32 **)(p + 0x18) = arg0;
+            p->uv = arg0;
         }
     }
 }
 
 void spriteCurClear(void) {
-    extern s32 spriteCur;
     spriteCur = 0;
 }
 
-void spriteDraw(void *arg0, HSD_CObj *cobj) {
+void spriteDraw(Sprite *obj, HSD_CObj *cobj) {
     extern IdTable800A lbl_801AEEC0;
-    SprObj *obj = (SprObj *)arg0;
     IdTable800A *t = &lbl_801AEEC0;
     f32 sp54[3][4];
     f32 sp24[3][4];
@@ -1540,10 +1495,10 @@ void spriteDraw(void *arg0, HSD_CObj *cobj) {
             x = 0;
         }
         if ((obj->flags & 0x1000) && obj->uv != NULL) {
-            u0 = obj->uv->u0; v0 = obj->uv->v0;
-            u1 = obj->uv->u1; v1 = obj->uv->v1;
-            u2 = obj->uv->u2; v2 = obj->uv->v2;
-            u3 = obj->uv->u3; v3 = obj->uv->v3;
+            u0 = obj->uv[0]; v0 = obj->uv[1];
+            u1 = obj->uv[2]; v1 = obj->uv[3];
+            u2 = obj->uv[4]; v2 = obj->uv[5];
+            u3 = obj->uv[6]; v3 = obj->uv[7];
         } else {
             u0 = 0.0f; v0 = 0.0f;
             u1 = 1.0f; v1 = 0.0f;
@@ -2458,9 +2413,9 @@ static inline void textSetTexArgs(u8 a, u8 b, u8 c) {
     }
 }
 
-static inline Ent800A5C *spriteInit(Ent800A5C *e) {
+static inline Sprite *spriteInit(Sprite *e) {
     e->next = NULL;
-    e->b = 0;
+    e->unk6 = 0;
     e->texFlags = 0;
     e->z = 0;
     e->uv = 0;
@@ -2469,39 +2424,39 @@ static inline Ent800A5C *spriteInit(Ent800A5C *e) {
     return e;
 }
 
-static inline void spriteSetId(Ent800A5C *e, u16 id) {
+static inline void spriteSetId(Sprite *e, u16 id) {
     if (e != NULL) {
         e->id = id;
     }
 }
 
-static inline void spriteSetFlags(Ent800A5C *e, u16 flags) {
+static inline void spriteSetFlags(Sprite *e, u16 flags) {
     if (e != NULL) {
         e->flags = flags;
     }
 }
 
-static inline void spriteSetPos(Ent800A5C *e, s16 x, s16 y) {
+static inline void spriteSetPos(Sprite *e, s16 x, s16 y) {
     if (e != NULL) {
         e->x = x;
         e->y = y;
     }
 }
 
-static inline void spriteSetColor(Ent800A5C *e, s32 color) {
+static inline void spriteSetColor(Sprite *e, s32 color) {
     if (e != NULL) {
         e->color = color;
     }
 }
 
-static inline void spriteSetSize(Ent800A5C *e, s16 w, s16 h) {
+static inline void spriteSetSize(Sprite *e, s16 w, s16 h) {
     if (e != NULL) {
         e->w = w;
         e->h = h;
     }
 }
 
-static inline void spriteSetTexArgs(Ent800A5C *e, u8 a, u8 b, u8 c) {
+static inline void spriteSetTexArgs(Sprite *e, u8 a, u8 b, u8 c) {
     if (e != NULL) {
         e->idx = a;
         e->image = b;
@@ -2710,9 +2665,9 @@ u8 *textRunCommand(SndO68D8 *ctx, u8 *str, u8 base, HSD_CObj *cobj) {
         str++;
         break;
     case 0x9C: {
-        Ent800A5C *spr;
-        p = frameHeapAlloc(sizeof(Ent800A5C), 1);
-        spr = (Ent800A5C *)p;
+        Sprite *spr;
+        p = frameHeapAlloc(sizeof(Sprite), 1);
+        spr = (Sprite *)p;
         spr = spriteInit(spr);
         spriteSetId(spr, readBytesBE(str + 1, 2));
         spriteSetFlags(spr, 0);
@@ -2917,7 +2872,7 @@ void drawSpritesAndText(HSD_GObj *gobj, u32 pass) {
     extern s32 lbl_801AEEC0[];
     u8 *base = (u8 *) lbl_80196940;
     SndO68D8 *obj;
-    SprObj *spr;
+    Sprite *spr;
     u32 i;
 
     if (pass == 2) {
@@ -2925,7 +2880,7 @@ void drawSpritesAndText(HSD_GObj *gobj, u32 pass) {
         setVtxDescList((s32 *)(base + 0x1D4));
         GXSetCurrentMtx(0);
         for (i = 0; i < 8; i++) {
-            for (spr = (SprObj *)lbl_801AEEC0[i + 3]; spr != NULL; spr = *(SprObj **)spr) {
+            for (spr = (Sprite *)lbl_801AEEC0[i + 3]; spr != NULL; spr = spr->next) {
                 spriteDraw(spr, HSD_CObjGetCurrent());
             }
             if (i == 2) {
@@ -3111,38 +3066,32 @@ HSD_GObj *drawCamCreate(s32 arg0) {
     return h;
 }
 
-typedef struct Hdr800AA { u8 pad[0xC]; u8 *head; u8 **tail; } Hdr800AA;
-typedef struct Ent800AA { u8 *next; s16 flags; u8 b; u8 texFlags; s16 x; s16 y; s16 z; s16 id; s16 w; s16 h; s32 color; s32 uv; u8 d1C; u8 idx; u8 image; u8 palette; f32 scale; f32 rx; f32 ry; f32 rz; } Ent800AA;
 void spriteListReset(void) {
-    extern s32 spriteCur;
-    extern s32 spriteListCur;
     spriteCur = 0;
     spriteListCur = 0;
 }
 
 void spriteListFree(void *data) {
-    extern s32 spriteListCur;
     extern void heapFree(void *, s32);
     spriteListCur = 0;
     heapFree(mainHeap, (s32) data);
 }
 
-u8 *spriteListAdd(u32 arg0) {
-    extern Hdr800AA *spriteListCur;
-    Ent800AA *e;
+Sprite *spriteListAdd(u32 arg0) {
+    Sprite *e;
     if (sysWork.padCount != 0) {
         return NULL;
     }
     if (spriteListCur->tail != NULL) {
-        *spriteListCur->tail = (u8 *)(e = frameHeapAlloc(sizeof(Ent800AA), 1));
+        spriteListCur->tail->next = e = frameHeapAlloc(sizeof(Sprite), 1);
     } else {
-        spriteListCur->head = (u8 *)(e = frameHeapAlloc(sizeof(Ent800AA), 1));
+        spriteListCur->head = e = frameHeapAlloc(sizeof(Sprite), 1);
     }
     if (e != NULL) {
-        spriteListCur->tail = (u8 **)e;
+        spriteListCur->tail = e;
         e->next = NULL;
         e->flags = 0;
-        e->b = 0;
+        e->unk6 = 0;
         if (arg0 == 0) {
             e->texFlags = 0;
             e->z = 0;
@@ -3162,28 +3111,26 @@ u8 *spriteListAdd(u32 arg0) {
             e->rz = 0.0f;
         }
     }
-    return (u8 *)e;
+    return e;
 }
 
 void spriteListBegin(s16 arg0) {
-    extern u8 *spriteCur;
     spriteCur = spriteListAdd(0);
     if (spriteCur != NULL) {
-        *(s16 *)(spriteCur + 0xE) = arg0;
+        spriteCur->id = arg0;
     }
     if (spriteCur != NULL) {
-        *(s16 *)(spriteCur + 4) = 0;
+        spriteCur->flags = 0;
     }
 }
 
 void spriteListBeginCentered(s16 arg0) {
-    extern u8 *spriteCur;
     spriteCur = spriteListAdd(0);
     if (spriteCur != NULL) {
-        *(s16 *)(spriteCur + 0xE) = arg0;
+        spriteCur->id = arg0;
     }
     if (spriteCur != NULL) {
-        *(s16 *)(spriteCur + 4) = 0x100;
+        spriteCur->flags = 0x100;
     }
 }
 
@@ -3248,8 +3195,6 @@ s32 camSetupScaled(HSD_CObj *cobj) {
 
 void spriteListGXProc(HSD_GObj *gobj, u32 pass) {
     typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
-    typedef struct Sub { s32 x0; s32 key; } Sub;
-    typedef struct Cmd { s32 id; s32 flags; s32 key; s32 arg; } Cmd;
     typedef struct Blk { char pad[0x1C4]; HSD_GObj *objs[4]; Ent ents[1]; } Blk;
     extern HSD_CObj *spriteListCObj;
     Blk *b = (Blk *) &lbl_80196940;
@@ -3257,20 +3202,20 @@ void spriteListGXProc(HSD_GObj *gobj, u32 pass) {
     HSD_CObj *temp_r26;
     HSD_GObj **var_r29;
     s32 i;
-    Cmd *c;
+    SpriteList *c;
     HSD_GObj *o;
-    Sub *s;
+    DrawCam *s;
     u8 pad[0x18];
 
     c = gobj->user_data;
-    if (pass == (u32)c->key) {
+    if (pass == c->pass) {
         i = 0;
         var_r29 = b->objs;
         for (; i < 4; i++, var_r29++) {
             o = *var_r29;
             if (o != NULL) {
                 s = o->user_data;
-                if (c->id == -1 || s->key == c->id) {
+                if (c->camNo == -1 || s->no == c->camNo) {
                 fogOff();
                 spriteListCObj = HSD_CObjGetCurrent();
                 temp_r26 = (*var_r29)->hsd_obj;
@@ -3289,7 +3234,7 @@ void spriteListGXProc(HSD_GObj *gobj, u32 pass) {
                     }
                 }
                 GXSetCurrentMtx(0);
-                spriteDraw((void *) c->arg, temp_r26);
+                spriteDraw(c->head, temp_r26);
                 HSD_StateInvalidate(-1);
                 texTevChanged &= ~0x90;
                 if (texTevChanged & 0x20) {
@@ -3311,29 +3256,28 @@ void spriteListGXProc(HSD_GObj *gobj, u32 pass) {
 }
 
 void spriteListProc(HSD_GObj *gobj) {
-    s32 *q = gobj->user_data;
-    if (q[1] & 1) {
+    SpriteList *q = gobj->user_data;
+    if (q->flags & 1) {
         HSD_GObjFree(gobj);
     }
 }
 
 void spriteListCreate(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
     extern int heapAlloc(); /* used differently here than in its header */
-    extern u32 *spriteListCur;
     HSD_GObj *h;
-    u32 *p;
+    SpriteList *p;
     if (spriteListCur == NULL && (h = GObj_Create(0xB000, 0x28, 0xFF)) != 0) {
-        p = (u32 *)heapAlloc(mainHeap, 0x14);
+        p = (SpriteList *)heapAlloc(mainHeap, sizeof(SpriteList));
         if (p != NULL) {
-            p[0] = arg3;
-            p[1] = 0;
+            p->camNo = arg3;
+            p->flags = 0;
             if (arg2 != 0U) {
-                p[2] = arg2;
+                p->pass = arg2;
             } else {
-                p[2] = 0;
+                p->pass = 0;
             }
-            p[4] = 0;
-            p[3] = 0;
+            p->tail = NULL;
+            p->head = NULL;
             spriteListCur = p;
             GObj_InitUserData(h, 0xE0, spriteListFree, p);
             GObj_SetupGXLink(h, spriteListGXProc, arg0, arg1);
@@ -3345,7 +3289,6 @@ void spriteListCreate(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
 }
 
 void spriteListEnd(void) {
-    extern s32 spriteListCur;
     spriteListCur = 0;
 }
 
@@ -3408,7 +3351,7 @@ void *primAlloc(u8 type) {
         switch (type) {
         case 1: p = frameHeapAlloc(0x28, 1); break;
         case 2: p = frameHeapAlloc(0x14, 1); break;
-        case 3: p = frameHeapAlloc(0x30, 1); break;
+        case 3: p = frameHeapAlloc(sizeof(Sprite), 1); break;
         case 4: p = frameHeapAlloc(0x24, 1); break;
         case 5: p = frameHeapAlloc(0x24, 1); break;
         case 6: p = frameHeapAlloc(0x20, 1); break;
