@@ -3,13 +3,11 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/video.h"
+#include "dolphin/gx.h"
+#include "dolphin/vi.h"
 
 extern u8 lbl_801FF228;
 extern u8 lbl_801A6BE0[];
-extern void VIConfigure(void *);
-extern void VISetBlack(s32);
-extern void VIFlush(void);
-extern void VISetNextFrameBuffer(s32);
 extern s32 viPerfCount;
 extern s32 viPerfRenew;
 
@@ -87,7 +85,7 @@ static inline s32 HSD_VIGetXFBIndex(HSD_VIInfo *info, s32 status) {
 
 static inline void HSD_VISetXFBConfigure(s32 idx) {
     HSD_VIInfo *info = (HSD_VIInfo *)((u8 *)&HSD_VIData + idx * sizeof(HSD_VIData.xfb[0]));
-    VISetNextFrameBuffer((s32)info->xfb[0].buffer);
+    VISetNextFrameBuffer((void *) ((s32)info->xfb[0].buffer));
     if (HSD_VIData.xfb[idx].vi_all.chg_flag) {
         VIConfigure(&info->xfb[0].vi_all.vi.rmode);
         VISetBlack(info->xfb[0].vi_all.vi.black);
@@ -139,7 +137,7 @@ void HSD_VIPreRetraceCB(void *arg0) {
             if (idx == -1) {
                 __assert("video.c", 0xFC, "idx != -1");
             }
-            VISetNextFrameBuffer((s32)HSD_VIData.xfb[idx].buffer);
+            VISetNextFrameBuffer((void *) ((s32)HSD_VIData.xfb[idx].buffer));
             flush = 1;
         }
         HSD_VIData.xfb[idx].status = 8;
@@ -208,9 +206,6 @@ void HSD_VIGXDrawDoneCB(void) {
 }
 
 extern u8 lbl_801F9AA0[];
-extern void VIWaitForRetrace(void);
-extern void GXWaitDrawDone(void);
-extern void GXDrawDone(void);
 
 #pragma push
 #pragma dont_inline on
@@ -243,25 +238,18 @@ s32 HSD_VIGetXFBDrawEnable(void) {
     return idx;
 }
 
-extern void GXSetDispCopySrc(s32, s32, u16, u16);
-extern void GXSetDispCopyDst(u16, u16);
-extern void GXSetCopyClamp(s32);
-extern s32 GXSetDispCopyYScale(f32);
-extern void GXSetCopyClear(s32 *, s32);
-extern void GXSetCopyFilter(u8, void *, u8, void *);
-extern void GXSetDispCopyGamma(s32);
-extern void GXCopyDisp(s32, s32);
 extern char lbl_801A6BEC[];
 extern f32 lbl_80201C48;
 
 #pragma push
 #pragma dont_inline on
 void HSD_VICopyEFB2XFBPtr(void *arg, s32 b, s32 mode) {
+    extern void GXSetCopyClear(s32 *, s32); /* used differently here than in its header */
     u8 *a = arg;
     s32 sp14;
     u16 t;
     u32 v;
-    GXSetCopyFilter(a[0x19], a + 0x1A, a[0x40], a + 0x32);
+    GXSetCopyFilter(a[0x19], (const u8 (*)[2]) (a + 0x1A), a[0x40], a + 0x32);
     GXSetDispCopyGamma(*(s32 *)(a + 0x44));
     HSD_StateSetColorUpdate(a[0x50]);
     HSD_StateSetAlphaUpdate(a[0x51]);
@@ -274,7 +262,7 @@ void HSD_VICopyEFB2XFBPtr(void *arg, s32 b, s32 mode) {
         GXSetDispCopySrc(0, 0, *(u16 *)(a + 4), *(u16 *)(a + 6));
         v = GXSetDispCopyYScale((f32)*(u16 *)(a + 8) / (f32)*(u16 *)(a + 6));
         GXSetDispCopyDst(*(u16 *)(a + 4), v);
-        GXCopyDisp(b, 1);
+        GXCopyDisp((void *) b, 1);
         break;
     case 1:
         GXSetDispCopySrc(0, 0, *(u16 *)(a + 4), *(u16 *)(a + 6) - 4);
@@ -282,7 +270,7 @@ void HSD_VICopyEFB2XFBPtr(void *arg, s32 b, s32 mode) {
         GXSetDispCopyDst(*(u16 *)(a + 4), v);
         GXSetCopyClamp(1);
         GXSetDispCopySrc(0, 0, *(u16 *)(a + 4), *(u16 *)(a + 6) - 4);
-        GXCopyDisp(b, 1);
+        GXCopyDisp((void *) b, 1);
         GXPixModeSync();
         return;
     case 2:
@@ -292,10 +280,10 @@ void HSD_VICopyEFB2XFBPtr(void *arg, s32 b, s32 mode) {
         GXSetCopyClamp(2);
         t = *(u16 *)(a + 6) - 4;
         GXSetDispCopySrc(0, 4, *(u16 *)(a + 4), t);
-        GXCopyDisp(b + (((*(u16 *)(a + 4) + 0xF) & 0xFFF0) * t * 2), 1);
+        GXCopyDisp((void *) (b + (((*(u16 *)(a + 4) + 0xF) & 0xFFF0) * t * 2)), 1);
         GXSetDispCopySrc(0, 0, *(u16 *)(a + 4), 4);
         GXSetCopyClamp(3);
-        GXCopyDisp((s32)lbl_801F9AA0, 1);
+        GXCopyDisp((void *) ((s32)lbl_801F9AA0), 1);
         break;
     default:
         HSD_Panic("video.c", 0x209, "unexpected type of render pass.\n");
@@ -424,15 +412,6 @@ void HSD_VISetBlack(s32 arg0) {
     ((u8 *)&HSD_VIData)[0x54] = 1;
 }
 
-extern void VIInit(void *);
-extern void VISetPreRetraceCallback(void *);
-extern void VISetPostRetraceCallback(void *);
-extern void GXSetDrawDoneCallback(void *);
-extern void VIConfigure(void *);
-extern void VISetBlack(s32);
-extern void VIFlush(void);
-extern u32 VIGetTvFormat(void);
-extern void VIInit();
 void HSD_VIInit(HSD_VIStatus *vi, void *xfb0, void *xfb1, void *xfb2) {
     s32 idx;
     s32 i;

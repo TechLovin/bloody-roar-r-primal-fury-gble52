@@ -12,24 +12,23 @@
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/random.h"
+#include "dolphin/mtx.h"
+#include "math.h"
 
 extern f32 lbl_8020070C;
 extern f64 lbl_80200728;
 extern f64 lbl_80200730;
-extern f32 PSVECMag(void *);
 
 #define CG(o) M2C_FIELD(padStates, f32 *, o)
 
 #define CGI(o) M2C_FIELD(padStates, u32 *, o)
 
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
 typedef struct { f32 x, y, z; } Vec_E1D48;
 extern f32 lbl_80200708;
 extern f32 lbl_8020070C;
 
 static inline void fightCamGetTargetMtx_norm(Vec_E1D48 *v) {
-    f32 l = PSVECMag(v);
+    f32 l = PSVECMag((Vec *) v);
     if (0.0f != l) {
         l = 1.0f / l;
         v->x *= l;
@@ -52,8 +51,6 @@ static inline void fightCamGetTargetMtx_cross(Vec_E1D48 *a, Vec_E1D48 *b, Vec_E1
 typedef struct { f32 x, y, z; } V3_455E8;
 extern f32 lbl_80200708;
 extern f32 lbl_8020070C;
-extern f32 PSVECMag(void *);
-extern f32 PSVECDistance(f32 *, f32 *);
 typedef struct Fn4463C {
     u32 flags;
     char pad04[0x34];
@@ -68,15 +65,11 @@ extern f32 lbl_80200714;
 extern f32 *sinTable;
 extern u8 sysWork[];
 extern s16 pauseState[];
-extern void PSMTXIdentity(void *);
 extern f32 *sinTable;
 extern f32 *sinTable;
 extern s16 dbgOptions[];
-void PSMTXIdentity(void *);
 extern s16 dbgOptions[];
 extern u8 padStates[];
-extern f32 PSVECMag(void *);
-extern f32 PSVECDistance(f32 *, f32 *);
 void fightCamInit(s32 *p) {
     f32 *f = (f32 *)p;
     p[0] = 0;
@@ -127,10 +120,6 @@ void fn_80042910(void) {
 
 }
 
-void PSVECSubtract(s32, void *, void *);
-void PSVECNormalize(void *, void *);
-f32 PSVECMag(void *);
-void PSVECScale(void *, void *, f32);
 void fightCamFindTargets(s32 arg0) {
     s32 *p;
     s32 i;
@@ -142,7 +131,6 @@ void fightCamFindTargets(s32 arg0) {
     }
 }
 
-extern f32 __fabsf(f32);
 
 static inline f32 fabsf_80042988(f32 x) {
     return __fabsf(x);
@@ -162,17 +150,13 @@ static inline f32 sqrt_80042988(f32 d) {
 }
 
 void fightCamGetUp(s32 arg0, void *arg1) {
-    void PSVECSubtract(s32, void *, void *);
-    void PSMTXRotAxisRad(void *, void *, f32);
-    void PSMTXMultVecSR(void *, void *, void *);
-    void PSVECNormalize(void *, void *);
     f32 a[3];
     f32 b[3];
     f32 q[3];
     f32 m[12];
 
-    PSVECSubtract(arg0 + 0xB0, (void *)(arg0 + 0xA4), a);
-    PSVECNormalize(a, a);
+    PSVECSubtract((Vec *) (arg0 + 0xB0), (void *)(arg0 + 0xA4), (Vec *) a);
+    PSVECNormalize((Vec *) a, (Vec *) a);
     if (1.0 - fabsf_80042988(a[1]) < 0.0001) {
         b[0] = sqrt_80042988(a[1] * a[1] + a[2] * a[2]);
         b[1] = a[1] * (-a[0] / b[0]);
@@ -182,23 +166,15 @@ void fightCamGetUp(s32 arg0, void *arg1) {
         b[0] = a[0] * (-a[1] / b[1]);
         b[2] = a[2] * (-a[1] / b[1]);
     }
-    PSMTXRotAxisRad(m, a, -*(s32 *)(arg0 + 0x40));
-    PSMTXMultVecSR(m, b, q);
-    PSVECNormalize(q, arg1);
+    PSMTXRotAxisRad((f32 (*)[4]) m, (Vec *) a, -*(s32 *)(arg0 + 0x40));
+    PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) b, (Vec *) q);
+    PSVECNormalize((Vec *) q, arg1);
 }
 
 void fightCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
     typedef struct { f32 x, y, z; } V3f;
     extern V3f fightCamUp;
     f32 acosf(f32);
-    void PSMTXRotAxisRad(void *, void *, f32);
-    void PSMTXMultVec(void *, void *, void *);
-    void PSVECSubtract(s32, void *, void *);
-    void PSVECScale(void *, void *, f32);
-    void PSVECNormalize(void *, void *);
-    f32 PSVECMag(void *);
-    f32 PSVECDotProduct(void *, void *);
-    void PSVECCrossProduct(void *, void *, void *);
     f32 mtx[3][4];
     V3f dir;
     V3f axis;
@@ -210,9 +186,9 @@ void fightCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
     f32 dist;
 
     if (0.0f != farg0 || 0.0f != farg1) {
-        PSVECSubtract(arg0 + 0xB0, (void *)(arg0 + 0xA4), &dir);
-        PSVECNormalize(&dir, &dir);
-        angle = 57.29578f * acosf(PSVECDotProduct(&dir, &up));
+        PSVECSubtract((Vec *) (arg0 + 0xB0), (void *)(arg0 + 0xA4), (Vec *) &dir);
+        PSVECNormalize((Vec *) &dir, (Vec *) &dir);
+        angle = 57.29578f * acosf(PSVECDotProduct((Vec *) &dir, (Vec *) &up));
         delta = 4.0f * farg1;
         if (angle + delta > 179.0f) {
             delta = 179.0f - angle;
@@ -220,17 +196,17 @@ void fightCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
         if (angle + delta < 1.0f) {
             delta = 1.0f - angle;
         }
-        PSVECCrossProduct(&up, &dir, &axis);
-        PSVECNormalize(&axis, &axis);
-        PSMTXRotAxisRad(mtx, &axis, 0.01745329238474369f * delta);
-        PSMTXMultVec(mtx, &dir, &dir);
-        PSVECSubtract(arg0 + 0xB0, (void *)(arg0 + 0xA4), &diff);
-        dist = PSVECMag(&diff);
+        PSVECCrossProduct((Vec *) &up, (Vec *) &dir, (Vec *) &axis);
+        PSVECNormalize((Vec *) &axis, (Vec *) &axis);
+        PSMTXRotAxisRad(mtx, (Vec *) &axis, 0.01745329238474369f * delta);
+        PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
+        PSVECSubtract((Vec *) (arg0 + 0xB0), (void *)(arg0 + 0xA4), (Vec *) &diff);
+        dist = PSVECMag((Vec *) &diff);
         delta = dist;
-        PSMTXRotAxisRad(mtx, &up, 0.01745329238474369f * (4.0f * farg0));
-        PSMTXMultVec(mtx, &dir, &dir);
-        PSVECScale(&dir, &dir, delta);
-        PSVECSubtract(arg0 + 0xB0, &dir, (void *)(arg0 + 0xA4));
+        PSMTXRotAxisRad(mtx, (Vec *) &up, 0.01745329238474369f * (4.0f * farg0));
+        PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
+        PSVECScale((Vec *) &dir, (Vec *) &dir, delta);
+        PSVECSubtract((Vec *) (arg0 + 0xB0), (Vec *) &dir, (void *)(arg0 + 0xA4));
     }
 }
 
@@ -238,21 +214,17 @@ void fightCamDolly(s32 arg0, f32 farg0, f32 farg1) {
     extern f32 lbl_80200708;
     extern f32 lbl_8020070C;
     extern f32 lbl_80200750;
-    void PSVECSubtract(s32, void *, void *);
-    void PSVECNormalize(void *, void *);
-    f32 PSVECMag(void *);
-    void PSVECScale(void *, void *, f32, f32);
     f32 sp24[3];
     f32 sp18[3];
     f32 pad;
     if (lbl_8020070C != farg1) {
         f32 len;
-        PSVECSubtract(arg0 + 0xB0, (void *)(arg0 + 0xA4), sp24);
-        PSVECNormalize(sp24, sp24);
-        PSVECSubtract(arg0 + 0xB0, (void *)(arg0 + 0xA4), sp18);
-        len = PSVECMag(sp18);
-        PSVECScale(sp24, sp24, len * (1.0f - (0.1f * farg1)), 0.1f);
-        PSVECSubtract(arg0 + 0xB0, sp24, (void *)(arg0 + 0xA4));
+        PSVECSubtract((Vec *) (arg0 + 0xB0), (void *)(arg0 + 0xA4), (Vec *) sp24);
+        PSVECNormalize((Vec *) sp24, (Vec *) sp24);
+        PSVECSubtract((Vec *) (arg0 + 0xB0), (void *)(arg0 + 0xA4), (Vec *) sp18);
+        len = PSVECMag((Vec *) sp18);
+        PSVECScale((Vec *) sp24, (Vec *) sp24, len * (1.0f - (0.1f * farg1)));
+        PSVECSubtract((Vec *) (arg0 + 0xB0), (Vec *) sp24, (void *)(arg0 + 0xA4));
     }
 }
 
@@ -289,24 +261,23 @@ typedef struct CamPad {
 #define CAM_PADS ((CamPad *)padStates)
 
 static inline void camGetDir(Camera430E8 *cam, CamVec *dir) {
-    PSVECSubtract((s32)&cam->at, &cam->eye, dir);
-    PSVECNormalize(dir, dir);
+    PSVECSubtract((Vec *) ((s32)&cam->at), (Vec *) &cam->eye, (Vec *) dir);
+    PSVECNormalize((Vec *) dir, (Vec *) dir);
 }
 
 static inline f32 camGetDistance(Camera430E8 *cam) {
     CamVec d;
-    PSVECSubtract((s32)&cam->at, &cam->eye, &d);
-    return PSVECMag(&d);
+    PSVECSubtract((Vec *) ((s32)&cam->at), (Vec *) &cam->eye, (Vec *) &d);
+    return PSVECMag((Vec *) &d);
 }
 
 static inline void camGetRight(Camera430E8 *cam, CamVec *right) {
-    void PSVECCrossProduct(void *, void *, void *);
     CamVec up;
     CamVec dir;
     camGetDir(cam, &dir);
     fightCamGetUp((s32)cam, &up);
-    PSVECCrossProduct(&up, &dir, right);
-    PSVECNormalize(right, right);
+    PSVECCrossProduct((Vec *) &up, (Vec *) &dir, (Vec *) right);
+    PSVECNormalize((Vec *) right, (Vec *) right);
 }
 
 /* Field of view in radians. */
@@ -337,8 +308,6 @@ static void camZoom(Camera430E8 *cam, f32 amount) {
 
 /* Move the eye and the point looked at sideways and up. */
 void fightCamPan(Camera430E8 *cam, f32 x, f32 y) {
-    void PSVECAdd(void *, void *, void *);
-    f32 tanf(f32);
     CamVec right;
     CamVec up;
     f32 dist;
@@ -348,12 +317,12 @@ void fightCamPan(Camera430E8 *cam, f32 x, f32 y) {
         fightCamGetUp((s32)cam, &up);
         dist = camGetDistance(cam);
         scale = 0.03f * (2.0f * (dist * tanf(0.017453292f * (0.0054931640625f * (f32)(cam->fov / 2)) / 2.0f)));
-        PSVECScale(&right, &right, scale * -x);
-        PSVECScale(&up, &up, scale * y);
-        PSVECAdd(&cam->at, &right, &cam->at);
-        PSVECAdd(&cam->at, &up, &cam->at);
-        PSVECAdd(&cam->eye, &right, &cam->eye);
-        PSVECAdd(&cam->eye, &up, &cam->eye);
+        PSVECScale((Vec *) &right, (Vec *) &right, scale * -x);
+        PSVECScale((Vec *) &up, (Vec *) &up, scale * y);
+        PSVECAdd((Vec *) &cam->at, (Vec *) &right, (Vec *) &cam->at);
+        PSVECAdd((Vec *) &cam->at, (Vec *) &up, (Vec *) &cam->at);
+        PSVECAdd((Vec *) &cam->eye, (Vec *) &right, (Vec *) &cam->eye);
+        PSVECAdd((Vec *) &cam->eye, (Vec *) &up, (Vec *) &cam->eye);
     }
 }
 
@@ -364,15 +333,13 @@ static inline void camDolly(Camera430E8 *cam, f32 amount) {
     if (0.0f != amount) {
         camGetDir(cam, &dir);
         dist = camGetDistance(cam);
-        PSVECScale(&dir, &dir, dist * (1.0f - 0.1f * amount));
-        PSVECSubtract((s32)&cam->at, &dir, &cam->eye);
+        PSVECScale((Vec *) &dir, (Vec *) &dir, dist * (1.0f - 0.1f * amount));
+        PSVECSubtract((Vec *) ((s32)&cam->at), (Vec *) &dir, (Vec *) &cam->eye);
     }
 }
 
 /* Move the eye and the point looked at sideways and up. */
 static inline void camPan(Camera430E8 *cam, f32 x, f32 y) {
-    void PSVECAdd(void *, void *, void *);
-    f32 tanf(f32);
     CamVec right;
     CamVec up;
     f32 dist;
@@ -382,12 +349,12 @@ static inline void camPan(Camera430E8 *cam, f32 x, f32 y) {
         fightCamGetUp((s32)cam, &up);
         dist = camGetDistance(cam);
         scale = 0.03f * (2.0f * (dist * tanf(camGetFovRad(cam) / 2.0f)));
-        PSVECScale(&right, &right, scale * -x);
-        PSVECScale(&up, &up, scale * y);
-        PSVECAdd(&cam->at, &right, &cam->at);
-        PSVECAdd(&cam->at, &up, &cam->at);
-        PSVECAdd(&cam->eye, &right, &cam->eye);
-        PSVECAdd(&cam->eye, &up, &cam->eye);
+        PSVECScale((Vec *) &right, (Vec *) &right, scale * -x);
+        PSVECScale((Vec *) &up, (Vec *) &up, scale * y);
+        PSVECAdd((Vec *) &cam->at, (Vec *) &right, (Vec *) &cam->at);
+        PSVECAdd((Vec *) &cam->at, (Vec *) &up, (Vec *) &cam->at);
+        PSVECAdd((Vec *) &cam->eye, (Vec *) &right, (Vec *) &cam->eye);
+        PSVECAdd((Vec *) &cam->eye, (Vec *) &up, (Vec *) &cam->eye);
     }
 }
 
@@ -541,7 +508,6 @@ void fightCamInterp(f32 *out, f32 *a, f32 *b, s32 t0, s32 t1, s32 mode, s32 t)
 
 void fightCamUpdateScript(char *p, s32 unused1) {
     extern void fightCamGetTargetMtx(void *, s32, s32, s32, s32);
-    extern void PSMTXMultVec(void *, void *, void *);
     extern f32 lbl_80200754;
     if (W43(0x50) & 0x100) {
         fightCamGetTargetMtx(p + 0x164, W43(0x24), W43(0x1c), W43(0x20), 1);
@@ -553,7 +519,7 @@ void fightCamUpdateScript(char *p, s32 unused1) {
             W43(0x50) &= ~0x800;
             vecFromAnglesScaled((f32 *)(p + 0x158), (s32)(lbl_80200754 * F43(0x12c)), (s32)(lbl_80200754 * F43(0x128)), F43(0x130));
             if (W43(0x50) & 8) {
-                PSMTXMultVec(p + 0x164, p + 0x158, p + 0xe0);
+                PSMTXMultVec((f32 (*)[4]) (p + 0x164), (Vec *) (p + 0x158), (Vec *) (p + 0xe0));
             } else {
                 F43(0xe0) = F43(0x170) + F43(0x158);
                 F43(0xe4) = F43(0x180) + F43(0x15c);
@@ -563,7 +529,7 @@ void fightCamUpdateScript(char *p, s32 unused1) {
         if (W43(0x50) & 4) {
             vecFromAnglesScaled((f32 *)(p + 0x158), (s32)(lbl_80200754 * F43(0x114)), (s32)(lbl_80200754 * F43(0x110)), F43(0x118));
             if (W43(0x50) & 8) {
-                PSMTXMultVec(p + 0x164, p + 0x158, p + 0xf8);
+                PSMTXMultVec((f32 (*)[4]) (p + 0x164), (Vec *) (p + 0x158), (Vec *) (p + 0xf8));
             } else {
                 F43(0xf8) = F43(0x170) + F43(0x158);
                 F43(0xfc) = F43(0x180) + F43(0x15c);
@@ -588,7 +554,7 @@ void fightCamUpdateScript(char *p, s32 unused1) {
             W43(0x50) &= ~0x1000;
             vecFromAnglesScaled((f32 *)(p + 0x158), (s32)(lbl_80200754 * F43(0x138)), (s32)(lbl_80200754 * F43(0x134)), F43(0x13c));
             if (W43(0x50) & 0x80) {
-                PSMTXMultVec(p + 0x164, p + 0x158, p + 0xec);
+                PSMTXMultVec((f32 (*)[4]) (p + 0x164), (Vec *) (p + 0x158), (Vec *) (p + 0xec));
             } else {
                 F43(0xec) = F43(0x170) + F43(0x158);
                 F43(0xf0) = F43(0x180) + F43(0x15c);
@@ -598,7 +564,7 @@ void fightCamUpdateScript(char *p, s32 unused1) {
         if (W43(0x50) & 0x40) {
             vecFromAnglesScaled((f32 *)(p + 0x158), (s32)(lbl_80200754 * F43(0x120)), (s32)(lbl_80200754 * F43(0x11c)), F43(0x124));
             if (W43(0x50) & 0x80) {
-                PSMTXMultVec(p + 0x164, p + 0x158, p + 0x104);
+                PSMTXMultVec((f32 (*)[4]) (p + 0x164), (Vec *) (p + 0x158), (Vec *) (p + 0x104));
             } else {
                 F43(0x104) = F43(0x170) + F43(0x158);
                 F43(0x108) = F43(0x180) + F43(0x15c);
@@ -645,8 +611,6 @@ typedef struct CamDebug {
 
 /* Print the direction and distance of a point seen from the camera's matrix. */
 static inline void camPrintDir(CamDebug *cam, CamVec *v, char *fmt) {
-    extern void PSMTXTranspose(void *, void *);
-    extern void PSMTXMultVecSR(void *, void *, void *);
     CamVec d;
     f32 inv[3][4];
     f32 len;
@@ -654,11 +618,11 @@ static inline void camPrintDir(CamDebug *cam, CamVec *v, char *fmt) {
     d.x = v->x - cam->mtx[0][3];
     d.y = v->y - cam->mtx[1][3];
     d.z = v->z - cam->mtx[2][3];
-    len = PSVECMag(&d);
+    len = PSVECMag((Vec *) &d);
     fightCamGetTargetMtx_norm(&d);
     if (cam->flags & 8) {
         PSMTXTranspose(cam->mtx, inv);
-        PSMTXMultVecSR(inv, &d, &d);
+        PSMTXMultVecSR(inv, (Vec *) &d, (Vec *) &d);
     }
     y = vecGetPitch(&d);
     x = vecGetYaw(&d);
@@ -840,13 +804,12 @@ static inline void camVecCross(CamVec *out, CamVec *a, CamVec *b) {
 
 /* Rotation about the y axis; a full turn is 0x10000. */
 static inline void camMtxRotY(f32 *mtx, s32 angle) {
-    void PSMTXRotTrig(void *, s32, f32, f32);
     s32 i = (angle + 2) >> 2;
-    PSMTXRotTrig(mtx, 'Y', sinTable[i & 0x3FFF], sinTable[(i + 0x1000) & 0x3FFF]);
+    PSMTXRotTrig((f32 (*)[4]) mtx, 'Y', sinTable[i & 0x3FFF], sinTable[(i + 0x1000) & 0x3FFF]);
 }
 
 static inline f32 camVecLength(CamVec *v) {
-    f32 len = PSVECMag(v);
+    f32 len = PSVECMag((Vec *) v);
     return len;
 }
 
@@ -859,7 +822,6 @@ static inline f32 camAbs(f32 x) {
 }
 
 void fightCamUpdate(Camera430E8 *cam) {
-    void PSMTXMultVec(void *, void *, void *);
     f64 eyeY;
     f32 a[3];
     f32 b[3];
@@ -959,7 +921,7 @@ void fightCamUpdate(Camera430E8 *cam) {
     }
     if (angle != 0) {
         camMtxRotY(mtx, angle);
-        PSMTXMultVec(mtx, dir, dir);
+        PSMTXMultVec((f32 (*)[4]) mtx, (Vec *) dir, (Vec *) dir);
     }
     if (pauseState[0] == 0 && cam->angleSpeed != 0) {
         cam->angle += cam->angleSpeed;
@@ -1199,7 +1161,7 @@ void fightCamApplyZoom(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f
     HSD_CObjSetInterest(arg0, (s32) &b);
     t = HSD_CObjGetRoll(arg0);
     HSD_CObjSetRoll(arg0, farg0 * (9.58738019107841e-05f * arg3 - t) + t);
-    dist = PSVECDistance((f32 *)arg1, (f32 *)arg2);
+    dist = PSVECDistance((Vec *) arg1, (Vec *) arg2);
     if (dist > 45.0) {
         arg4 = 0x471C;
     } else {
@@ -1352,7 +1314,7 @@ static inline CamJoint *camJointAt(CamJoint *joint, s32 idx) {
 }
 
 static inline void camVecNormalize(CamVec *v) {
-    f32 len = PSVECMag(v);
+    f32 len = PSVECMag((Vec *) v);
     if (0.0f != len) {
         camVecScale(v, v, 1.0f / len);
     }
@@ -1389,7 +1351,7 @@ void fightCamGetTargetMtx(f32 *out, CamTarget *a, s32 ia, s32 ib, s32 flag) {
     f32 z[3];
 
     if (ia < 0 && ib < 0) {
-        PSMTXIdentity(out);
+        PSMTXIdentity((f32 (*)[4]) out);
         out[7] = stageGetGroundY(0);
         return;
     }
@@ -1556,7 +1518,6 @@ s32 camGetAngleY(s32 unused) {
 }
 
 f32 stageGetFighterDepth(void *arg0) {
-    extern void PSMTXMultVec(void *, f32 *, f32 *);
     extern void GObj_SetupGXLinkMax(void *, void *, s32);
     extern void *gobjFind(s32);
     extern u8 gobjKindCObj;
@@ -1591,12 +1552,12 @@ f32 stageGetFighterDepth(void *arg0) {
         a[0] = z;
         a[1] = z;
         a[2] = z;
-        PSMTXMultVec(m, p, p);
+        PSMTXMultVec((f32 (*)[4]) m, (Vec *) p, (Vec *) p);
         return a[2];
     }
     r = t30 + 0x54;
-    PSMTXMultVec(r, a, a);
-    PSMTXMultVec(r, b, b);
+    PSMTXMultVec((f32 (*)[4]) r, (Vec *) a, (Vec *) a);
+    PSMTXMultVec((f32 (*)[4]) r, (Vec *) b, (Vec *) b);
     if (*(u32 *)(o1 + 0x124) & 0x80000000) return b[2];
     if (*(u32 *)(o2 + 0x124) & 0x80000000) return a[2];
     if (a[2] > b[2]) return a[2];

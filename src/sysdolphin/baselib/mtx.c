@@ -3,6 +3,7 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/mtx.h"
 #include "sysdolphin/baselib/objalloc.h"
+#include "dolphin/mtx.h"
 
 static inline f32 sqrt_80143A90(f32 d) {
     volatile f32 y;
@@ -41,16 +42,8 @@ static inline f32 asin_801531F0(f32 x) {
     return asinf(x);
 }
 
-extern void PSVECScale(void *, void *, f32);
-extern f32 PSVECDotProduct(void *, void *);
-extern void PSVECCrossProduct(void *, void *, void *);
-extern void PSMTXConcat(void *, void *, void *);
-extern void PSMTXScale(f32 m[3][4], f32 x, f32 y, f32 z);
 
-M2C_UNK PSMTXCopy(s32, s32);
-extern void PSMTXConcat(void *, void *, void *);
 void HSD_MtxInverseConcat(f32 *m, f32 *b, f32 *o) {
-    extern void PSMTXCopy(void *, void *);
     f32 tmp[12];
     f32 det;
     f32 m00, m01, m02, m03;
@@ -86,7 +79,7 @@ void HSD_MtxInverseConcat(f32 *m, f32 *b, f32 *o) {
             tmp[9] = m20 * b[1] + m21 * b[5] + m22 * b[9];
             tmp[10] = m20 * b[2] + m21 * b[6] + m22 * b[10];
             tmp[11] = m23 + (m20 * b[3] + m21 * b[7] + m22 * b[11]);
-            PSMTXCopy(tmp, o);
+            PSMTXCopy((f32 (*)[4]) tmp, (f32 (*)[4]) o);
         } else {
             o[0] = m00 * b[0] + m01 * b[4] + m02 * b[8];
             o[1] = m00 * b[1] + m01 * b[5] + m02 * b[9];
@@ -115,7 +108,7 @@ void HSD_MtxInverseTranspose(s32 arg0, void *arg1) {
         - m[2] * (m[8] * m[5]) - m[10] * (m[4] * m[1]) - m[6] * (m[0] * m[9]);
     if (0.0f != det) {
         if (m == o) {
-            PSMTXCopy(arg0, (s32)sp10);
+            PSMTXCopy((f32 (*)[4]) arg0, (f32 (*)[4]) ((s32)sp10));
             m = sp10;
         }
         inv = 1.0f / det;
@@ -165,12 +158,7 @@ void HSD_MtxGetTranslate(void *arg0, void *arg1) {
 }
 
 void HSD_MtxGetScale(f32 *arg0, f32 *arg1) {
-    extern void PSVECSubtract(void *, void *, void *);
     extern void PSVECScale(void *, void *);
-    extern void PSVECNormalize(void *, void *);
-    extern f32 PSVECMag(void *);
-    extern f32 PSVECDotProduct(void *, void *);
-    extern void PSVECCrossProduct(void *, void *, void *);
     f32 e[3];
     f32 a[3];
     f32 b[3];
@@ -180,29 +168,29 @@ void HSD_MtxGetScale(f32 *arg0, f32 *arg1) {
     a[0] = arg0[0];
     a[1] = arg0[4];
     a[2] = arg0[8];
-    arg1[0] = PSVECMag(a);
-    PSVECNormalize(a, a);
+    arg1[0] = PSVECMag((Vec *) a);
+    PSVECNormalize((Vec *) a, (Vec *) a);
     b[0] = arg0[1];
     b[1] = arg0[5];
     b[2] = arg0[9];
-    PSVECDotProduct(a, b);
+    PSVECDotProduct((Vec *) a, (Vec *) b);
     PSVECScale(a, d);
-    PSVECSubtract(b, d, b);
-    arg1[1] = PSVECMag(b);
-    PSVECNormalize(b, b);
+    PSVECSubtract((Vec *) b, (Vec *) d, (Vec *) b);
+    arg1[1] = PSVECMag((Vec *) b);
+    PSVECNormalize((Vec *) b, (Vec *) b);
     c[0] = arg0[2];
     c[1] = arg0[6];
     c[2] = arg0[10];
-    PSVECDotProduct(b, c);
+    PSVECDotProduct((Vec *) b, (Vec *) c);
     PSVECScale(b, d);
-    PSVECSubtract(c, d, c);
-    PSVECDotProduct(a, c);
+    PSVECSubtract((Vec *) c, (Vec *) d, (Vec *) c);
+    PSVECDotProduct((Vec *) a, (Vec *) c);
     PSVECScale(a, d);
-    PSVECSubtract(c, d, c);
-    arg1[2] = PSVECMag(c);
-    PSVECNormalize(c, c);
-    PSVECCrossProduct(b, c, d);
-    if (PSVECDotProduct(a, d) < 0.0) {
+    PSVECSubtract((Vec *) c, (Vec *) d, (Vec *) c);
+    arg1[2] = PSVECMag((Vec *) c);
+    PSVECNormalize((Vec *) c, (Vec *) c);
+    PSVECCrossProduct((Vec *) b, (Vec *) c, (Vec *) d);
+    if (PSVECDotProduct((Vec *) a, (Vec *) d) < 0.0) {
         arg1[0] *= -1.0;
         arg1[1] *= -1.0;
         arg1[2] *= -1.0;
@@ -270,24 +258,21 @@ void HSD_MtxSRT(f32 *m, f32 *s, f32 *rot, f32 *t, f32 *k) {
     m[11] = t[2];
 }
 
-extern void PSMTXTrans(f32 m[3][4], f32 x, f32 y, f32 z);
-extern void PSMTXScale(f32 m[3][4], f32 x, f32 y, f32 z);
-extern void PSMTXQuat(f32 m[3][4], void *q);
 void HSD_MtxSRTQuat(f32 *dst, f32 *scale, void *quat, f32 *trans, f32 *div) {
     f32 m[3][4];
     PSMTXScale((void *)dst, scale[0], scale[1], scale[2]);
     if (div != 0) {
         PSMTXScale(m, div[0], div[1], div[2]);
-        PSMTXConcat(m, dst, dst);
+        PSMTXConcat(m, (f32 (*)[4]) dst, (f32 (*)[4]) dst);
     }
     PSMTXQuat(m, quat);
-    PSMTXConcat(m, dst, dst);
+    PSMTXConcat(m, (f32 (*)[4]) dst, (f32 (*)[4]) dst);
     if (div != 0) {
         PSMTXScale(m, 1.0 / div[0], 1.0 / div[1], 1.0 / div[2]);
-        PSMTXConcat(m, dst, dst);
+        PSMTXConcat(m, (f32 (*)[4]) dst, (f32 (*)[4]) dst);
     }
     PSMTXTrans(m, trans[0], trans[1], trans[2]);
-    PSMTXConcat(m, dst, dst);
+    PSMTXConcat(m, (f32 (*)[4]) dst, (f32 (*)[4]) dst);
 }
 
 void HSD_MtxScaledAdd(f32 a[3][4], f32 b[3][4], f32 c[3][4], f32 t) {

@@ -2,8 +2,9 @@
 #include "common.h"
 #include "sysdolphin/baselib/audio.h"
 #include "sysdolphin/baselib/debug.h"
+#include "dolphin/ai.h"
+#include "dolphin/os.h"
 
-extern void OSReport(const char *, ...);
 typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
 extern Node161 *audioSounds;
 extern Node161 *audioFreeSounds;
@@ -13,8 +14,6 @@ extern s32 hsdAudioHeap;
 extern M2C_UNK lbl_801FF3B4;
 extern M2C_UNK lbl_801FF3BC;
 extern char lbl_801A7C18[];
-extern void *OSAllocFromHeap(int heap, u32 size);
-extern void OSFreeToHeap(int heap, void *ptr);
 
 void *HSD_AudioMalloc(u32 size) {
     void *p = OSAllocFromHeap(hsdAudioHeap, size);
@@ -42,7 +41,6 @@ extern void sndSetHooks(SND_HOOKS *hooks);
 extern u32 ARAlloc(u32 length);
 extern s32 sndInit(u8 voices, u8 music, u8 sfx, u8 studios, u32 flags, u32 aramSize);
 extern void sndVolume(u8 volume, u16 time, u8 volGroup);
-extern void AISetDSPSampleRate(u32 rate);
 extern s32 lbl_801FC0E0[0x80];
 
 void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize) {

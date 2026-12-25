@@ -12,6 +12,8 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/initialize.h"
 #include "sysdolphin/baselib/objalloc.h"
+#include "dolphin/dvd.h"
+#include "string.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
@@ -107,12 +109,10 @@ static inline void releaseFileReq(FileReq *item) {
 }
 
 typedef struct PHead2 { u32 a[3]; u32 unkC; u32 b[2]; PNode *unk18; } PHead2;
-extern void strcpy(void *, u32 *);
 typedef struct { char pad0[0x14]; u32 f14; char pad18[8]; } E20;
 typedef struct { s32 f0; s32 f4; E20 *f8; } E4;
 typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
-extern s32 strlen(const char *);
 extern s32 packMax;
 extern E88 *packTable;
 extern E88 *packFound;
@@ -170,11 +170,6 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
     extern char mainHeap[];
     extern FileReqList fileReqs;
     s32 discErrorCheck();
-    s32 DVDGetCommandBlockStatus(void *);
-    s32 DVDConvertPathToEntrynum(void *);
-    s32 DVDOpen(void *, void *);
-    s32 DVDClose(void *);
-    s32 DVDReadAsyncPrio(void *, u32, u32, u32, s32, s32);
     s32 heapAlloc(void *, u32);
     s32 heapAllocEnd(void *, u32);
     s32 osHeapAlloc(u32);
@@ -205,7 +200,7 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
     if (arg0[4] != 0) {
         r31[0] &= ~0x200;
         if (r31[8] != 0) {
-            DVDGetCommandBlockStatus(&r31[10]);
+            DVDGetCommandBlockStatus((DVDCommandBlock *) &r31[10]);
             if (discErrorCheck() != 0) {
                 r31[0] |= 0x200;
                 return 0;
@@ -220,7 +215,7 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
             return 0;
         }
         if (r31[0] & 0x40) {
-            if (DVDConvertPathToEntrynum(&r31[25]) < 0) {
+            if (DVDConvertPathToEntrynum((const char *) &r31[25]) < 0) {
                 r31[7] = 0;
             } else {
                 r31[7] = 1;
@@ -233,13 +228,13 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
             switch ((s32)r31[8]) {
             case 0:
             case 1:
-                if (DVDOpen(&r31[25], &r31[10]) == 1) {
+                if (DVDOpen((char *) &r31[25], (DVDFileInfo *) &r31[10]) == 1) {
                     r31[7] = (r31[23] + 0x1F) & ~0x1F;
                     r31[8] = r31[8] + 1;
                 }
                 return 0;
             case 2:
-                if (DVDClose(&r31[10]) == 1) {
+                if (DVDClose((DVDFileInfo *) &r31[10]) == 1) {
                     r31[0] |= 0x100;
                     arg0[4] = 0;
                 }
@@ -250,12 +245,12 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
             switch ((s32)r31[8]) {
             case 0:
             case 1:
-                if (DVDConvertPathToEntrynum(&r31[25]) < 0) {
+                if (DVDConvertPathToEntrynum((const char *) &r31[25]) < 0) {
                     r31[0] |= 0x100;
                     r31[4] = 0;
                     r31[7] = 0;
                     arg0[4] = 0;
-                } else if (DVDOpen(&r31[25], &r31[10]) == 1) {
+                } else if (DVDOpen((char *) &r31[25], (DVDFileInfo *) &r31[10]) == 1) {
                     if (r31[7] == 0) {
                         r31[7] = (r31[23] + 0x1F) & ~0x1F;
                     }
@@ -272,17 +267,17 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
                 }
                 break;
             case 2:
-                if (DVDReadAsyncPrio(&r31[10], r31[4], r31[7], r31[6], 0, 2) != 0) {
+                if (DVDReadAsyncPrio((DVDFileInfo *) &r31[10], (void *) r31[4], r31[7], r31[6], 0, 2) != 0) {
                     r31[8] = r31[8] + 1;
                 }
                 break;
             case 3:
-                if (DVDGetCommandBlockStatus(&r31[10]) == 0) {
+                if (DVDGetCommandBlockStatus((DVDCommandBlock *) &r31[10]) == 0) {
                     r31[8] = r31[8] + 1;
                 }
                 break;
             case 4:
-                if (DVDClose(&r31[10]) == 1) {
+                if (DVDClose((DVDFileInfo *) &r31[10]) == 1) {
                     r31[8] = r31[8] + 1;
                 }
             case 5:
@@ -553,7 +548,6 @@ void fileReqFreeAll(void) {
 
 void *fileReqNew(const char *arg1) {
     extern FileReqList fileReqs;
-    extern void strcpy(void *, const char *);
     char *p = (char *)&fileReqs;
     s32 *node;
     s32 *head;
@@ -593,7 +587,7 @@ s32 fileReqFind(char *name) {
             s = len + s;
             s -= 0x3F;
         }
-        if (strcmp((s32)(e + 0x64), s) == 0) {
+        if (strcmp((const char *) ((s32)(e + 0x64)), (const char *) s) == 0) {
             return (s32)e;
         }
     }

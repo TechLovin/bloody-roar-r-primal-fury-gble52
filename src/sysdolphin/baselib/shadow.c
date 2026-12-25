@@ -13,12 +13,9 @@
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/tev.h"
 #include "sysdolphin/baselib/tobj.h"
+#include "dolphin/gx.h"
+#include "dolphin/mtx.h"
 
-extern void GXBegin(int, int, int);
-extern void GXBegin(int, int, int);
-extern void PSVECScale(void *, void *, f32);
-extern void PSVECCrossProduct(void *, void *, void *);
-extern void PSMTXConcat(void *, void *, void *);
 typedef struct S8015818C_Rect { u32 img_ptr; u16 w; u16 h; } S8015818C_Rect;
 typedef struct S8015818C_Inner { u8 pad[0x58]; S8015818C_Rect *imagedesc; } S8015818C_Inner;
 typedef struct S8015818C_Node { struct S8015818C_Node *next; u32 data; } S8015818C_Node;
@@ -51,13 +48,7 @@ typedef struct Node8013 {
 void HSD_SetupChannelAll(Node8013 *arg0);
 void HSD_SetupTevStageAll(Node8013 *arg0);
 void HSD_MObjDeleteShadowTexture(List8013F2B8 *arg0);
-extern void GXSetVtxDesc(s32, s32);
-extern void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
-extern void GXLoadPosMtxImm(s32, s32);
-extern void GXSetCurrentMtx(s32);
 void HSD_JObjDispAll(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3);
-extern void PSMTXConcat(void *, void *, void *);
-extern void GXInvalidateTexAll(void);
 
 ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *arg0, void *arg1);
 void *HSD_ShadowGetAllocData(void) {
@@ -148,7 +139,6 @@ void HSD_ShadowInit(void *arg0) {
     GXSetTexCopyDst(*(u16 *)(t + 4), *(u16 *)(t + 6), 0x20, 0);
 }
 
-extern s32 GXGetTexBufferSize(u16, u16, s32, s32, s32);
 void HSD_ShadowSetSize(void *arg0, u16 w, u16 h) {
     S8015818C *shadow = arg0;
     S8015818C_Rect *t;
@@ -183,12 +173,9 @@ void drawBackgroundRect(void *arg0) {
     extern char lbl_801A6CF0[];
     struct S7120 { s32 a; s32 b; s32 c; s32 d; };
     extern struct S7120 perfStat;
-    extern void GXSetVtxDesc(s32, s32);
-    extern void GXSetVtxAttrFmt(s32, s32, s32, s32, s32);
-    extern void GXBegin(int, int, int);
     void *obj = *(void **)((u8 *)arg0 + 4);
     f32 a, b, c, d, e;
-    GXLoadPosMtxImm((s32)lbl_801A6CF0, 0);
+    GXLoadPosMtxImm((f32 (*)[4]) ((s32)lbl_801A6CF0), 0);
     perfStat.d++;
     GXSetCurrentMtx(0);
     HSD_ClearVtxDesc();
@@ -294,7 +281,6 @@ static ShadowPEDesc shadow_pe = { 9, 0, 0, 0, 0, 4, 5, 15, 7, 7, 0, 7 };
 u32 HSD_ShadowStartRender(S8015818C *arg0) {
     extern void HSD_SetupTevStageAll(void *);
     extern void HSD_SetupChannelAll(void *);
-    extern void GXSetScissor(int, int, int, int);
     extern void HSD_JObjDispAll(u32, int, int, int);
     S8015818C_Rect *t;
     S8015818C_Node *n;
@@ -341,9 +327,6 @@ u32 HSD_ShadowStartRender(S8015818C *arg0) {
 }
 
 void HSD_ShadowEndRender(void *arg0) {
-    extern void GXCopyTex(u32, int);
-    extern void GXPixModeSync();
-    extern void GXInvalidateTexAll();
     u32 *p;
     if (arg0 == NULL) {
         __assert("shadow.c", 0x1F5, "shadow");
@@ -352,16 +335,13 @@ void HSD_ShadowEndRender(void *arg0) {
     if (p[0] == 0) {
         HSD_ShadowSetSize(arg0, ((u16 *)p)[2], ((u16 *)p)[3]);
     }
-    GXCopyTex(p[0], 1);
+    GXCopyTex((void *) p[0], 1);
     GXPixModeSync();
     GXInvalidateTexAll();
     makeMatrix(arg0);
 }
 
 void shadowSetupCamera(s32 *arg0, void *arg1, f32 farg0) {
-    M2C_UNK PSVECAdd(void *, void *, void *);
-    M2C_UNK PSVECScale(void *, void *, f32);
-    f32 PSVECMag(void *);
     f32 sp2C[3];
     f32 sp20[3];
     f32 sp14[3];
@@ -379,8 +359,8 @@ void shadowSetupCamera(s32 *arg0, void *arg1, f32 farg0) {
         }
         HSD_CObjGetInterest((void *) arg0[1], (s32) sp20);
         HSD_LObjGetPosition(arg1, sp14);
-        PSVECScale(sp14, sp14, farg0 / PSVECMag(sp14));
-        PSVECAdd(sp20, sp14, sp2C);
+        PSVECScale((Vec *) sp14, (Vec *) sp14, farg0 / PSVECMag((Vec *) sp14));
+        PSVECAdd((Vec *) sp20, (Vec *) sp14, (Vec *) sp2C);
         HSD_CObjSetEyePosition((void *) arg0[1], (s32) sp2C);
         break;
     case 2:
@@ -453,9 +433,6 @@ void HSD_ShadowDeleteObject(void **arg0, void *arg1) {
     }
 }
 
-extern void C_MTXLightFrustum(f32 *m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 sx, f32 sy, f32 ox, f32 oy);
-extern void C_MTXLightPerspective(f32 *m, f32 fov, f32 aspect, f32 a, f32 b, f32 c, f32 d);
-extern void C_MTXLightOrtho(f32 m[4][4], f32 t, f32 b, f32 l, f32 r, f32 sS, f32 sT, f32 tS, f32 tT);
 void makeMatrix(u8 *arg0) {
     f32 mtx[12];
     f32 pad[1];
@@ -464,11 +441,11 @@ void makeMatrix(u8 *arg0) {
     switch (HSD_CObjGetProjectionType(p)) {
     case 1:
         p = *(u8 **)(arg0 + 4);
-        C_MTXLightPerspective(mtx, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10), *(f32 *)(arg0 + 0x14), *(f32 *)(arg0 + 0x18));
+        C_MTXLightPerspective((f32 (*)[4]) mtx, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10), *(f32 *)(arg0 + 0x14), *(f32 *)(arg0 + 0x18));
         break;
     case 2:
         p = *(u8 **)(arg0 + 4);
-        C_MTXLightFrustum(mtx, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10), *(f32 *)(arg0 + 0x14), *(f32 *)(arg0 + 0x18));
+        C_MTXLightFrustum((f32 (*)[4]) mtx, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10), *(f32 *)(arg0 + 0x14), *(f32 *)(arg0 + 0x18));
         break;
     case 3:
         p = *(u8 **)(arg0 + 4);
@@ -478,26 +455,22 @@ void makeMatrix(u8 *arg0) {
         __assert("shadow.c", 0x2BA, "0");
         break;
     }
-    PSMTXConcat(mtx, *(u8 **)(arg0 + 4) + 0x54, *(u8 **)(arg0 + 8) + 0x74);
+    PSMTXConcat((f32 (*)[4]) mtx, (f32 (*)[4]) (*(u8 **)(arg0 + 4) + 0x54), (f32 (*)[4]) (*(u8 **)(arg0 + 8) + 0x74));
 }
 
 void HSD_ViewingRectInit(S801587CC *arg0, S801587CC *arg1, s32 arg2, void *arg3, s32 arg4) {
     V3 sp1C;
-    void PSVECSubtract(s32, void *, void *);
-    void PSVECNormalize(void *, void *);
-    f32 PSVECMag(void *);
-    void PSVECCrossProduct(void *, void *, void *);
 
     if (arg0 == NULL) {
         __assert("shadow.c", 0x31B, "rect");
     }
     *(V3 *)arg0 = *(V3 *)arg1;
-    PSVECSubtract(arg2, arg1, &arg0->v24);
-    PSVECNormalize(&arg0->v24, &arg0->v30);
-    PSVECNormalize(arg3, &sp1C);
-    PSVECCrossProduct(&arg0->v30, &sp1C, &arg0->v18);
-    PSVECCrossProduct(&arg0->v18, &arg0->v30, &arg0->v0C);
-    arg0->f3C = PSVECMag(&arg0->v24);
+    PSVECSubtract((Vec *) arg2, (Vec *) arg1, (Vec *) &arg0->v24);
+    PSVECNormalize((Vec *) &arg0->v24, (Vec *) &arg0->v30);
+    PSVECNormalize(arg3, (Vec *) &sp1C);
+    PSVECCrossProduct((Vec *) &arg0->v30, (Vec *) &sp1C, (Vec *) &arg0->v18);
+    PSVECCrossProduct((Vec *) &arg0->v18, (Vec *) &arg0->v30, (Vec *) &arg0->v0C);
+    arg0->f3C = PSVECMag((Vec *) &arg0->v24);
     arg0->f40 = arg0->f4C = -3.4028235e38f;
     arg0->f44 = arg0->f48 = 3.4028235e38f;
     arg0->f50 = arg4;

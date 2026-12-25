@@ -13,9 +13,11 @@
 #include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/perf.h"
+#include "dolphin/dtk.h"
+#include "dolphin/mtx.h"
+#include "string.h"
 
 extern u8 gobjKindJObj;
-extern f32 PSVECMag(void *);
 typedef struct N12B8 { u8 pad0[4]; struct N12B8 *next; struct N12B8 *f8; u8 padC[4]; struct N12B8 *child; } N12B8;
 
 static inline f32 absBits(f32 x) {
@@ -23,13 +25,8 @@ static inline f32 absBits(f32 x) {
     return x;
 }
 
-extern f32 PSVECMag(void *);
-extern void PSMTXConcat(void *, void *, void *);
-extern f32 PSVECMag(void *);
 extern f32 lbl_802011BC;
-extern void PSMTXConcat(void *, void *, void *);
 typedef struct { u8 pad0[4]; f32 stickX, stickY, subStickX, subStickY, analogL, analogR; u8 pad1c[8]; u32 held; u8 pad28[0x2C]; f32 f54, f58; } Blk_801A8C74;
-extern f32 PSVECMag(void *);
 extern f32 lbl_802011B8;
 
 static inline f32 fabs_bits(f32 v) {
@@ -59,8 +56,6 @@ extern u8 saveData[];
 extern u8 saveData[];
 extern s16 dbgOptions[];
 extern u8 padStates[];
-extern f32 PSVECMag(void *);
-f32 PSVECMag(void *);
 void fightCamPan(s32 arg0, f32 farg0, f32 farg1);
 typedef struct RunBuf {
     u32 flags;
@@ -73,8 +68,6 @@ typedef struct RunBuf {
 } RunBuf;
 extern u8 gobjKindJObj;
 extern u8 gobjKindLObj;
-extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-extern void PSMTXMultVec(void *, f32 *, f32 *);
 void vecZero(f32 *v) {
     v[0] = v[1] = v[2] = 0.0f;
 }
@@ -193,8 +186,7 @@ void mtxCopyTrans(void *arg0, void *arg1) {
 
 void mtxSwapAxes(void *arg0, void *arg1) {
     extern char lbl_801973C0[];
-    void PSMTXConcat(void *, void *, void *);
-    PSMTXConcat(arg0, lbl_801973C0, arg1);
+    PSMTXConcat(arg0, (f32 (*)[4]) lbl_801973C0, arg1);
 }
 
 f32 truncDecimals(u32 arg0, f32 farg0) {
@@ -221,7 +213,7 @@ void mtxMultVec(f32 *out, void *a, f32 *v) {
         out[2] = 0.0f;
         return;
     }
-    PSMTXMultVec(a, v, out);
+    PSMTXMultVec(a, (Vec *) v, (Vec *) out);
 }
 
 static inline f32 fn_abs_f32(f32 a) {
@@ -241,7 +233,7 @@ void mtxMultVecSR(f32 *out, f32 *m, f32 *v) {
     t[1] = m[1]; t[5] = m[5]; t[9] = m[9];
     t[2] = m[2]; t[6] = m[6]; t[10] = m[10];
     t[11] = 0.0f; t[7] = 0.0f; t[3] = 0.0f;
-    PSMTXMultVec(t, v, out);
+    PSMTXMultVec((f32 (*)[4]) t, (Vec *) v, (Vec *) out);
 }
 
 s32 vecNormalize(f32 *arg0, f32 *arg1, u8 arg2) {
@@ -252,7 +244,7 @@ s32 vecNormalize(f32 *arg0, f32 *arg1, u8 arg2) {
     f32 len;
 
     if (fabs_bits(arg1[0]) + fabs_bits(*(y = &arg1[1])) + fabs_bits(*(z = &arg1[2]))) {
-        len = PSVECMag(arg1);
+        len = PSVECMag((Vec *) arg1);
         if (0.0f != len) {
             len = 1.0f / len;
             out[0] = *x * len;
@@ -549,7 +541,6 @@ s32 gobjFreeByClass(s32 arg0) {
 }
 
 void strcatFlagNames(s32 arg0, s32 *arg1, u32 arg2) {
-    extern void strcat(s32, void *);
     extern char lbl_801FED08;
     u8 i;
     u8 first = 0;
@@ -557,9 +548,9 @@ void strcatFlagNames(s32 arg0, s32 *arg1, u32 arg2) {
     for (i = 0; i < 0x20; i++) {
         if (arg2 & bit) {
             if (first) {
-                strcat(arg0, &lbl_801FED08);
+                strcat((char *) arg0, &lbl_801FED08);
             }
-            strcat(arg0, (void *)arg1[i]);
+            strcat((char *) arg0, (void *)arg1[i]);
             first = 1;
         }
         bit <<= 1;

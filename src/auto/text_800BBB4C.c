@@ -6,6 +6,9 @@
 #include "auto/text_800B083C.h"
 #include "auto/text_800BBB4C.h"
 #include "game/d_put.h"
+#include "dolphin/dtk.h"
+#include "dolphin/os.h"
+#include "string.h"
 
 static inline s32 hostCheck_a(void) {
     extern s32 hostConnected;
@@ -47,15 +50,11 @@ typedef struct BcNode {
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern u32 padAll[];
 typedef struct FNode { struct FNode *next; void *data; } FNode;
-extern void strcpy(void *, u32 *);
 extern char mainHeap[];
 extern int heapAlloc();
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
-extern u32 OSGetTick();
-extern void strcpy(void *, u32 *);
-extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern s32 hostEvents[];
 s32 hostEnumCallback(s32 arg0) {
     extern s32 hostDevice;
@@ -217,7 +216,6 @@ s32 hostUpdate(void) {
 s32 hostLoadFile(char *arg0, void **arg1, u32 *arg2) {
     extern s32 hostConnected;
     extern char mainHeap[];
-    extern u32 OSGetTick();
     extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, s32);
     extern void hostPushEvent(s32);
@@ -382,9 +380,6 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
     extern BcNode *hostReadDir(char *, s32, s32);
     extern void hostFreeDir(BcNode *);
     extern char *strrchr(char *, s32);
-    extern s32 strcmp(const char *, const char *);
-    extern void strcat(char *, const char *);
-    extern void strcpy(char *, const char *);
     typedef struct {
         u32 flags;
         char pad[0x20];
@@ -487,9 +482,6 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
     extern Ent *hostDirEntries;
     extern BcNode *hostDirTail;
     extern char *strrchr(void *, s32);
-    extern s32 strcmp(const char *, const char *);
-    extern void strcat(void *, const char *);
-    extern void strcpy(void *, const char *);
     extern s32 FIOFindFirst(void *, void *);
     extern s32 FIOFindNext(void *);
     extern void *heapAlloc(void *, s32);
@@ -602,7 +594,6 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
     extern MenuNode *dvdReadDir(const char *, s32, s32);
     extern void dvdFreeDir(MenuNode *);
     extern char *strrchr(char *, s32);
-    extern s32 strcmp(const char *, const char *);
     extern char lbl_80197A78[];
     extern char lbl_80197A88[];
     extern u32 padAll[];
@@ -666,7 +657,7 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
                     if (strcmp(entries[node->sel].name, lbl_801FED78) == 0) {
                         if (node != dvdDirRoot) {
                         up:
-                            strcpy(buf, (u32 *)node->path);
+                            strcpy(buf, (const char *) node->path);
                             c = strrchr(buf, 0x2f);
                             *c = 0;
                             c = strrchr(buf, 0x2f);
@@ -680,7 +671,7 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
                             }
                         }
                     } else {
-                        strcpy(buf, (u32 *)node->path);
+                        strcpy(buf, (const char *) node->path);
                         strcat(buf, entries[node->sel].name);
                         strcat(buf, lbl_801FED7C);
                         t = dvdDirRoot;
@@ -689,7 +680,7 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
                     }
                 }
             } else {
-                strcpy(out, (u32 *)node->path);
+                strcpy(out, (const char *) node->path);
                 strcat(out, entries[node->sel].name);
                 if (!(flags & 0x10)) {
                     dvdFreeDir(dvdDirRoot);
@@ -718,9 +709,6 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
     extern s32 DVDOpenDir(void *, void *);
     extern s32 DVDReadDir(void *, void *);
     extern char *strrchr(void *, s32);
-    extern s32 strcmp(const char *, const char *);
-    extern void strcat(void *, const char *);
-    extern void strcpy(void *, const char *);
     extern void *heapAlloc(void *, s32);
     extern void heapFree(void *, void *);
     char spA4[0xc];

@@ -1,19 +1,9 @@
 /* 0x8016FCF4-0x8017050C. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
 #include "sysdolphin/baselib/psdisptev.h"
+#include "dolphin/gx.h"
 
-void GXSetTevOp(s32, s32);
-void GXSetTevColorIn(s32, s32, s32, s32, s32);
-void GXSetTevAlphaIn(s32, s32, s32, s32, s32);
-void GXSetTevColorOp(s32, s32, s32, s32, u8, s32);
-void GXSetTevAlphaOp(s32, s32, s32, s32, u8, s32);
-void GXSetTevSwapMode(s32, s32, s32);
-void GXSetTevOrder(s32, s32, s32, s32);
 void psSetupTevCommon(void) {
-    M2C_UNK GXSetTevColorOp(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK GXSetTevAlphaOp(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK GXSetTevSwapMode(M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK GXSetTevOrder(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
     GXSetTevOrder(0, 0, 0, 4);
     GXSetTevColorOp(0, 0, 0, 0, 1, 0);
     GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
@@ -35,12 +25,6 @@ void psSetupTevInvalidState(void) {
 
 void psSetupTev(int *arg0) {
     extern s32 psTevState;
-    extern void GXSetNumTevStages(int);
-    extern void GXSetNumTexGens(int);
-    extern void GXSetTevOrder(int, int, int, int);
-    extern void GXSetTevColorIn(int, int, int, int, int);
-    extern void GXSetTevAlphaIn(int, int, int, int, int);
-    extern void GXSetTevOp(int, int);
     if ((arg0[1] & 0x80100480) != psTevState) {
     psTevState = arg0[1] & 0x80100480;
     switch (psTevState) {

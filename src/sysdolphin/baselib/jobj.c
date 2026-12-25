@@ -11,6 +11,8 @@
 #include "sysdolphin/baselib/mtx.h"
 #include "sysdolphin/baselib/robj.h"
 #include "sysdolphin/baselib/spline.h"
+#include "dolphin/mtx.h"
+#include "dolphin/os.h"
 
 typedef struct V3_8014D028 { f32 x, y, z; } V3_8014D028;
 
@@ -31,7 +33,6 @@ static inline u8 *findChild8014C83C(u8 *self, u32 kind) {
     return NULL;
 }
 
-extern void PSMTXRotAxisRad(void *, void *, void *);
 extern f32 acosf(f32);
 extern f32 lbl_80201C18;
 extern f32 lbl_80201C1C;
@@ -109,10 +110,6 @@ static inline s32 chk8014D598(O8014D598 *o) {
     return t;
 }
 
-extern void PSVECScale(void *, void *, f32);
-extern f32 PSVECDotProduct(void *, void *);
-extern void PSVECCrossProduct(void *, void *, void *);
-extern void PSMTXConcat(void *, void *, void *);
 typedef struct Obj8014BCDC Obj8014BCDC;
 
 struct Obj8014BCDC {
@@ -122,7 +119,6 @@ struct Obj8014BCDC {
     Obj8014BCDC *next;
     Obj8014BCDC *parent;
 };
-extern void OSReport(const char *, ...);
 extern M2C_UNK lbl_801FF148;
 extern M2C_UNK lbl_801FF150;
 typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; u32 padC; struct N14C1B8 *child; u32 flags; } N14C1B8;
@@ -276,7 +272,6 @@ void HSD_AObjRemove(void *);
 void HSD_AObjRemove(void *);
 void HSD_AObjRemove();
 void HSD_AObjRemove(Obj8013F8EC *arg0);
-extern void PSMTXInverse(void *, void *);
 void HSD_JObjCheckDepend(void *arg0) {
     Nd *o = arg0;
     Nd *c;
@@ -415,8 +410,6 @@ void HSD_JObjWalkTree(Nd *o, void (*cb)(Nd *, s32, s32), s32 arg) {
 }
 
 void HSD_JObjMakeMatrix(O80149F90 *self) {
-    extern void PSMTXConcat(void *, void *, void *);
-    extern void PSMTXMultVec(void *, void *, void *);
     B80149F90 *q;
     f32 sp[3];
     chk80149F90(self->parent);
@@ -456,11 +449,11 @@ void HSD_JObjMakeMatrix(O80149F90 *self) {
         HSD_MtxSRT((f32 *) self->m44, (f32 *) &self->m2C, (f32 *) self->m1C, (f32 *) self->m38, (f32 *) scale);
     }
     if (self->parent != NULL) {
-        PSMTXConcat(self->parent->m44, self->m44, self->m44);
+        PSMTXConcat((f32 (*)[4]) self->parent->m44, (f32 (*)[4]) self->m44, (f32 (*)[4]) self->m44);
     }
     if (self->m7C != NULL && (q = self->m7C->f18) != NULL) {
         chk80149F90(q);
-        PSMTXMultVec(q->m44, self->m38, sp);
+        PSMTXMultVec((f32 (*)[4]) q->m44, (Vec *) self->m38, (Vec *) sp);
         *(f32 *)((u8 *)self + 0x50) = sp[0];
         *(f32 *)((u8 *)self + 0x60) = sp[1];
         *(f32 *)((u8 *)self + 0x70) = sp[2];
@@ -652,7 +645,6 @@ typedef struct JObjUserCallback {
 } JObjUserCallback;
 
 extern M2C_UNK lbl_801FF160;
-extern void PSMTXCopy(void *, void *);
 extern void HSD_JObjSetFlagsAll(N14C1B8 *, u32);
 extern void HSD_JObjClearFlagsAll(N14C1B8 *, u32);
 
@@ -909,8 +901,6 @@ void HSD_JObjAnimAll(void *arg0) {
 }
 
 void HSD_JObjDispAll(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3) {
-    extern void PSMTXConcat(void *, void *, void *);
-    extern void PSMTXInverse(void *, void *);
     extern void HSD_JObjDisp(void *, void *, s32, s32);
     extern s32 lbl_801FF158;
     extern s32 lbl_801FF164;
@@ -929,15 +919,15 @@ void HSD_JObjDispAll(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3) {
                         HSD_JObjSetupMatrixSub(arg1);
                     }
                 }
-                PSMTXInverse((char *)arg0->child + 0x44, sp20);
-                PSMTXConcat((char *)arg0 + 0x44, sp20, sp20);
+                PSMTXInverse((f32 (*)[4]) ((char *)arg0->child + 0x44), (f32 (*)[4]) sp20);
+                PSMTXConcat((f32 (*)[4]) ((char *)arg0 + 0x44), (f32 (*)[4]) sp20, (f32 (*)[4]) sp20);
                 arg1 = (void *)HSD_CObjGetCurrent();
                 if (arg1 == NULL) {
                     __assert(&lbl_801FF158, 0x350, &lbl_801FF164);
                 }
                 {
                     void *d = (char *)arg1 + 0x54;
-                    PSMTXConcat(d, sp20, sp20);
+                    PSMTXConcat(d, (f32 (*)[4]) sp20, (f32 (*)[4]) sp20);
                 }
                 HSD_JObjDispAll(arg0->child, sp20, arg2, arg3);
             }
@@ -956,9 +946,7 @@ void HSD_JObjDispAll(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3) {
     }
 }
 
-extern void PSMTXIdentity(void *, s32);
 extern void HSD_IDInsertToTable(struct N155 **, unsigned, int);
-extern void PSMTXIdentity();
 s32 JObjLoad(Dst8014B558 *dst, Src8014B558 *src, s32 arg2) {
     N8014B558 *n;
     s32 t;
@@ -988,7 +976,7 @@ s32 JObjLoad(Dst8014B558 *dst, Src8014B558 *src, s32 arg2) {
     dst->rotZ = src->rotZ;
     *(V8014B558 *)&dst->scale = *(V8014B558 *)&src->scale;
     *(V8014B558 *)&dst->translate = *(V8014B558 *)&src->position;
-    PSMTXIdentity((u8 *)dst + 0x44);
+    PSMTXIdentity((f32 (*)[4]) ((u8 *)dst + 0x44));
     dst->scl = 0;
     if (src->mtx != NULL) {
         dst->envelopemtx = HSD_MtxAlloc();
@@ -1275,7 +1263,6 @@ void RecalcParentTrspBits(Nd *o) {
 
 void HSD_JObjAddChild(BENode *arg0, BENode *arg1) {
     extern char hsdJObj[];
-    extern void OSReport(const char *, ...);
     char *base = hsdJObj;
     BENode *n;
     if (arg0 == NULL || arg1 == NULL) {
@@ -1650,10 +1637,6 @@ static inline void ik_rsqrtf_to(f32 x, f32 *out) {
 }
 
 void resolveIKJoint1(IKJObj *jobj) {
-    extern void PSMTXMultVec(void *, void *, void *);
-    extern void PSVECAdd(void *, void *, void *);
-    extern void PSVECSubtract(void *, void *, void *);
-    extern void PSMTXRotAxisRad(void *, void *, f32);
     extern M2C_UNK lbl_801FF148;
     extern M2C_UNK lbl_801FF150;
     extern M2C_UNK lbl_801FF158;
@@ -1729,29 +1712,29 @@ void resolveIKJoint1(IKJObj *jobj) {
         HSD_MtxGetTranslate(jobj->parent->mtx, &pos);
     }
     HSD_RObjGetGlobalPosition(eff->robj, 1, &eff->position);
-    PSVECSubtract(&eff->position, &pos, &dir);
-    distSq = PSVECDotProduct(&dir, &dir);
+    PSVECSubtract((Vec *) &eff->position, (Vec *) &pos, (Vec *) &dir);
+    distSq = PSVECDotProduct((Vec *) &dir, (Vec *) &dir);
     if (distSq > 1e-8f) {
         axis = dir;
         if (HSD_RObjGetGlobalPosition(jobj->robj, 3, &up)) {
-            PSVECSubtract(&up, &pos, &up);
+            PSVECSubtract((Vec *) &up, (Vec *) &pos, (Vec *) &up);
             if (0.0f != rotate) {
-                PSMTXRotAxisRad(rot, &axis, rotate);
-                PSMTXMultVec(rot, &up, &up);
+                PSMTXRotAxisRad(rot, (Vec *) &axis, rotate);
+                PSMTXMultVec(rot, (Vec *) &up, (Vec *) &up);
             }
-            PSVECCrossProduct(&axis, &up, &side);
-            PSVECCrossProduct(&side, &axis, &up);
+            PSVECCrossProduct((Vec *) &axis, (Vec *) &up, (Vec *) &side);
+            PSVECCrossProduct((Vec *) &side, (Vec *) &axis, (Vec *) &up);
         } else {
             side.x = jobj->mtx[0][2];
             side.y = jobj->mtx[1][2];
             side.z = jobj->mtx[2][2];
-            PSVECCrossProduct(&side, &axis, &up);
-            PSVECCrossProduct(&axis, &up, &side);
+            PSVECCrossProduct((Vec *) &side, (Vec *) &axis, (Vec *) &up);
+            PSVECCrossProduct((Vec *) &axis, (Vec *) &up, (Vec *) &side);
         }
-        len = ik_rsqrtf(PSVECDotProduct(&side, &side));
-        PSVECScale(&side, &zAxis, len);
-        yLen = ik_rsqrtf(PSVECDotProduct(&up, &up));
-        PSVECScale(&up, &yAxis, yLen);
+        len = ik_rsqrtf(PSVECDotProduct((Vec *) &side, (Vec *) &side));
+        PSVECScale((Vec *) &side, (Vec *) &zAxis, len);
+        yLen = ik_rsqrtf(PSVECDotProduct((Vec *) &up, (Vec *) &up));
+        PSVECScale((Vec *) &up, (Vec *) &yAxis, yLen);
         sq0 = len0 * len0;
         sq1 = len1 * len1;
         ySq = 0.25f * (2.0f * (sq0 + sq1) - distSq - (sq0 - sq1) * (sq0 - sq1) / distSq);
@@ -1771,18 +1754,18 @@ void resolveIKJoint1(IKJObj *jobj) {
         len1 = -len1;
     }
     if (sq1 - ySq < distSq) {
-        PSVECScale(&dir, &xAxis, x);
+        PSVECScale((Vec *) &dir, (Vec *) &xAxis, x);
     } else {
-        PSVECScale(&dir, &xAxis, -x);
+        PSVECScale((Vec *) &dir, (Vec *) &xAxis, -x);
     }
-    PSVECScale(&yAxis, &up, len1);
-    PSVECAdd(&xAxis, &up, &xAxis);
-    xLen = ik_rsqrtf(PSVECDotProduct(&xAxis, &xAxis));
-    PSVECScale(&xAxis, &xAxis, xLen);
+    PSVECScale((Vec *) &yAxis, (Vec *) &up, len1);
+    PSVECAdd((Vec *) &xAxis, (Vec *) &up, (Vec *) &xAxis);
+    xLen = ik_rsqrtf(PSVECDotProduct((Vec *) &xAxis, (Vec *) &xAxis));
+    PSVECScale((Vec *) &xAxis, (Vec *) &xAxis, xLen);
     jobj->mtx[0][0] = xAxis.x * scale.x;
     jobj->mtx[1][0] = xAxis.y * scale.x;
     jobj->mtx[2][0] = xAxis.z * scale.x;
-    PSVECCrossProduct(&zAxis, &xAxis, &up);
+    PSVECCrossProduct((Vec *) &zAxis, (Vec *) &xAxis, (Vec *) &up);
     jobj->mtx[0][1] = up.x * scale.y;
     jobj->mtx[1][1] = up.y * scale.y;
     jobj->mtx[2][1] = up.z * scale.y;
@@ -1795,11 +1778,6 @@ void resolveIKJoint1(IKJObj *jobj) {
 }
 
 void resolveIKJoint2(void *arg0) {
-    extern void PSMTXMultVec(void *, void *, void *);
-    extern void PSVECAdd(void *, void *, void *);
-    extern void PSVECSubtract(void *, void *, void *);
-    extern void PSVECNormalize(void *, void *);
-    extern void PSMTXRotAxisRad(void *, void *, f32);
     IKJObj *jobj = arg0;
     V3_8014D028 scale;
     V3_8014D028 pos;
@@ -1827,8 +1805,8 @@ void resolveIKJoint2(void *arg0) {
     }
     mtx_get_column(jobj->parent->mtx, 3, &parentPos);
     mtx_get_column(jobj->parent->mtx, 0, &xAxis);
-    xLen = ik_rsqrtf(PSVECDotProduct(&xAxis, &xAxis));
-    PSVECScale(&xAxis, &xAxis, xLen);
+    xLen = ik_rsqrtf(PSVECDotProduct((Vec *) &xAxis, (Vec *) &xAxis));
+    PSVECScale((Vec *) &xAxis, (Vec *) &xAxis, xLen);
     parent = jobj->parent;
     if (parent->scl != NULL) {
         xScale = parent->scl->x;
@@ -1837,10 +1815,10 @@ void resolveIKJoint2(void *arg0) {
     if (robj == NULL) {
         __assert(&lbl_801FF158, 0x8DD, &lbl_801FF178);
     }
-    PSVECScale(&xAxis, &xAxis, robj->value * xScale);
-    PSVECAdd(&parentPos, &xAxis, &pos);
-    PSVECSubtract(&eff->position, &pos, &xAxis);
-    PSVECScale(&xAxis, &xAxis, ik_rsqrtf(PSVECDotProduct(&xAxis, &xAxis)));
+    PSVECScale((Vec *) &xAxis, (Vec *) &xAxis, robj->value * xScale);
+    PSVECAdd((Vec *) &parentPos, (Vec *) &xAxis, (Vec *) &pos);
+    PSVECSubtract((Vec *) &eff->position, (Vec *) &pos, (Vec *) &xAxis);
+    PSVECScale((Vec *) &xAxis, (Vec *) &xAxis, ik_rsqrtf(PSVECDotProduct((Vec *) &xAxis, (Vec *) &xAxis)));
     {
         IKRObj *lower = HSD_RObjGetByType(jobj->robj, 0x20000000, 5);
         IKRObj *upper = HSD_RObjGetByType(jobj->robj, 0x20000000, 6);
@@ -1854,8 +1832,8 @@ void resolveIKJoint2(void *arg0) {
             }
             flip = (robj->flags & 4) ? 1 : 0;
             mtx_get_column(jobj->parent->mtx, 0, &parentX);
-            PSVECNormalize(&parentX, &parentX);
-            angle = PSVECDotProduct(&parentX, &xAxis);
+            PSVECNormalize((Vec *) &parentX, (Vec *) &parentX);
+            angle = PSVECDotProduct((Vec *) &parentX, (Vec *) &xAxis);
             if (angle >= 1.0f) {
                 angle = 0.0f;
             } else if (angle <= -1.0f) {
@@ -1875,16 +1853,16 @@ void resolveIKJoint2(void *arg0) {
             }
             if (limited) {
                 mtx_get_column(jobj->parent->mtx, 2, &parentZ);
-                PSMTXRotAxisRad(rot, &parentZ, angle);
-                PSMTXMultVec(rot, &parentX, &xAxis);
+                PSMTXRotAxisRad(rot, (Vec *) &parentZ, angle);
+                PSMTXMultVec(rot, (Vec *) &parentX, (Vec *) &xAxis);
             }
         }
     }
     mtx_get_column(jobj->parent->mtx, 2, &zAxis);
-    PSVECCrossProduct(&zAxis, &xAxis, &yAxis);
-    yLen = ik_rsqrtf(PSVECDotProduct(&yAxis, &yAxis));
-    PSVECScale(&yAxis, &yAxis, yLen);
-    PSVECCrossProduct(&xAxis, &yAxis, &zAxis);
+    PSVECCrossProduct((Vec *) &zAxis, (Vec *) &xAxis, (Vec *) &yAxis);
+    yLen = ik_rsqrtf(PSVECDotProduct((Vec *) &yAxis, (Vec *) &yAxis));
+    PSVECScale((Vec *) &yAxis, (Vec *) &yAxis, yLen);
+    PSVECCrossProduct((Vec *) &xAxis, (Vec *) &yAxis, (Vec *) &zAxis);
     jobj->mtx[0][0] = xAxis.x * scale.x;
     jobj->mtx[1][0] = xAxis.y * scale.x;
     jobj->mtx[2][0] = xAxis.z * scale.x;
@@ -1931,12 +1909,12 @@ void HSD_JObjSetupMatrixSub(void *arg0) {
                     xAxis.x = parent->f44;
                     xAxis.y = parent->f54;
                     xAxis.z = parent->f64;
-                    PSVECScale(&xAxis, &xAxis, ik_rsqrtf(PSVECDotProduct(&xAxis, &xAxis)));
+                    PSVECScale((Vec *) &xAxis, (Vec *) &xAxis, ik_rsqrtf(PSVECDotProduct((Vec *) &xAxis, (Vec *) &xAxis)));
                     if (parent->scl != NULL) {
                         xScale = *parent->scl;
                     }
-                    PSVECScale(&xAxis, &xAxis, robj->value * xScale);
-                    PSVECAdd(&parentPos, &xAxis, &pos);
+                    PSVECScale((Vec *) &xAxis, (Vec *) &xAxis, robj->value * xScale);
+                    PSVECAdd((Vec *) &parentPos, (Vec *) &xAxis, (Vec *) &pos);
                     o->f50 = pos.x;
                     o->f60 = pos.y;
                     o->f70 = pos.z;

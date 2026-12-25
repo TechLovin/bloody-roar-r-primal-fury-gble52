@@ -1,6 +1,7 @@
 /* 0x80164C90-0x80165028. File name from function sizes that match Melee's sysdolphin. GUESS */
 #include "common.h"
 #include "auto/text_80164C90.h"
+#include "stdio.h"
 
 extern f32 perfLastStat[3];
 extern f32 perfCurCPU;
@@ -84,7 +85,6 @@ void *perfGetGraph(void) {
     extern StatColor lbl_801FF408;
     extern StatColor lbl_801FF40C;
     extern s32 perfPeakOn;
-    extern s32 sprintf(char *, char *, ...);
     s32 n = 0;
 
     if (lbl_801FF3F0 != 0) {

@@ -10,6 +10,8 @@
 #include "auto/text_8008FAB4.h"
 #include "game/d_put.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "dolphin/dtk.h"
+#include "dolphin/dvd.h"
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern u32 padAll[];
@@ -29,11 +31,6 @@ extern u8 sysWork[];
 extern s16 optionData[];
 void dbgMenuRun(ObjA3 *o);
 extern s16 optionData[];
-extern s32 DTKGetState(void);
-extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-extern s32 DTKGetState(void);
-extern s32 DTKGetCurrentTrack(void);
-extern s32 DVDGetDriveStatus(void);
 void bgmCheckDiscError(void) {
     if (DTKGetState() != 0U) {
         DTKGetCurrentTrack();

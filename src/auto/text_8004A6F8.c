@@ -20,6 +20,8 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/initialize.h"
 #include "sysdolphin/baselib/video.h"
+#include "stdio.h"
+#include "string.h"
 
 
 #define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))
@@ -133,10 +135,8 @@ typedef struct GSt {
 } GSt;
 extern GSt gameWork;
 extern u32 padAll[];
-extern s32 strlen(const char *);
 extern char mainHeap[];
 extern int heapAlloc();
-extern void vsprintf(void *, const char *, void *);
 typedef struct ObjA3 {
     u8 pad0[2];
     u8 f2;
@@ -157,7 +157,6 @@ void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 void heapReport(void *arg0);
-extern void vsprintf(void *, const char *, void *);
 void dbgMenuRun(ObjA3 *o);
 typedef struct A4C328 { u8 p0[2]; u8 state; u8 locked; u8 cursorKind; u8 f5; u8 itemCount; u8 cursor; u8 p8[8]; void *arg; u8 p14[8]; s32 step; s32 f20; s32 f24; s32 f28; } A4C328;
 typedef struct B4C328 { u8 p0[0x20]; s32 repeat; s32 held; s32 pressed; u8 p2C[0xC]; s32 err; s32 f3C; } B4C328;
@@ -187,7 +186,6 @@ extern void heapFree(void *, s32);
 extern s16 dbgOptions[];
 extern Fn50F90Ent padStates[];
 extern void *memset(void *, int, u32);
-s32 sprintf(char *s, const char *fmt, ...);
 s32 pauseDebugInit(void) {
     extern void *heapAlloc(void *, s32);
     extern void pauseDebugUpdate(void);
@@ -873,7 +871,6 @@ s32 pauseQuitTask(Fn4C014 *p, u32 arg1) {
     extern char lbl_801FE294;
     extern u8 sysWork[];
     extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
-    extern int strlen(const char *);
     char buf[0x50];
     s32 sp10[2];
     s32 len;
@@ -1093,7 +1090,6 @@ decide:
 
 s32 pauseMenuItem(void *arg0, u16 arg1) {
     M2C_UNK textPutSprite(M2C_UNK, s32, s32, M2C_UNK, s32, M2C_UNK, M2C_UNK);
-    s32 strlen(char *);
     extern char lbl_8017F854[];
     extern M2C_UNK lbl_8017F870[];
     extern M2C_UNK lbl_801FE284;
@@ -1529,8 +1525,6 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
     extern s32 trainingArrowAnim;
     extern u16 trainingLastItem;
     extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
-    extern char *strcpy(char *, const char *);
-    extern char *strcat(char *, const char *);
     char buf[0x100];
     f32 size[2];
     s32 id = arg1;
@@ -1864,7 +1858,6 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
 
 void trainingMenuHelp(u8 *arg0, s32 arg1, s32 arg2) {
     extern char lbl_8017F578[];
-    extern char *strcat(char *, const char *);
     extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
     char *str = lbl_8017F578;
     u32 color = 0xC0C0C0FF;

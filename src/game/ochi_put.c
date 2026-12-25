@@ -32,9 +32,15 @@
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/random.h"
 #include "sysdolphin/baselib/state.h"
+#include "dolphin/ai.h"
+#include "dolphin/dvd.h"
+#include "dolphin/gx.h"
+#include "dolphin/mtx.h"
+#include "dolphin/os.h"
+#include "math.h"
+#include "string.h"
 
 extern u8 gobjKindJObj;
-extern f32 PSVECMag(void *);
 typedef struct { f32 x, y, z; } V3_92294;
 
 static inline void vecScale_80092294(f32 *v, f32 s) {
@@ -43,9 +49,6 @@ static inline void vecScale_80092294(f32 *v, f32 s) {
     v[2] *= s;
 }
 
-extern f32 PSVECMag(void *);
-extern void PSMTXConcat(void *, void *, void *);
-extern f32 PSVECMag(void *);
 typedef struct F915A { s32 f0; u16 f4; u16 f6; s32 f8; } F915A;
 typedef struct F915B { s32 f0; s32 f4; s32 f8; u16 fC; } F915B;
 typedef struct F915Obj { char pad[0x58]; F915A *a; F915B *b; } F915Obj;
@@ -62,7 +65,6 @@ typedef struct Fn14010Elem {
     void *unk30; s32 *unk34; s32 unk38; void *unk3C;
 } Fn14010Elem;
 typedef struct Fn14010Src { char pad0[0x24]; s16 *unk24; char pad28[0xC]; s32 unk34; s32 unk38; } Fn14010Src;
-extern void PSMTXConcat(void *, void *, void *);
 typedef struct Obj94B6C {
     u8 pad0[5];
     u8 f5;
@@ -104,14 +106,12 @@ typedef struct Obj94B6C {
     s16 fEE;
     s16 fF0;
 } Obj94B6C;
-extern f32 PSVECMag(void *);
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
 #define PV_80091CEC(x, y, z, r, g, b, a) \
     GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; \
     GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
-void GXBegin(u32, u32, u16);
 
 static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
     GXWGFifoF.f32 = x;
@@ -126,14 +126,11 @@ static inline void GXColor4u8_(u8 r, u8 g, u8 b, u8 a) {
     GXWGFifoF.u8 = a;
 }
 
-int OSDisableInterrupts();
-int OSRestoreInterrupts();
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u8 gobjKindLObj;
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern u32 padAll[];
-extern void strcpy(void *, u32 *);
 extern void HSD_JObjWalkTree(void *, void *, int);
 extern char mainHeap[];
 extern int heapAlloc();
@@ -159,7 +156,6 @@ typedef struct SysWork {
 } SysWork;
 extern s16 optionData[];
 extern s16 pauseState[];
-extern void PSMTXIdentity(void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct Quat_93714 { f32 x, y, z, w; } Quat_93714;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; Quat_93714 rotate; V3_92294 scale; V3_92294 translate; f32 mtx[3][4]; u8 pad74[0xC]; void *robj; void *id; } EObj;
@@ -213,7 +209,6 @@ extern s16 dbgOptions[];
 void heapFree();
 int heapAlloc();
 void dbgMenuRun(ObjA3 *o);
-extern void DVDClose(void *, s32);
 extern void heapFree(void *, s32);
 
 struct EOwner;
@@ -221,7 +216,6 @@ void modelHookJoints(struct EOwner *, s32);
 void modelHookJoints(EOwner *, s32);
 void modelHookJoints(EOwner *p, s32 mode);
 void modelUpdate(EOwner *p);
-void PSMTXIdentity(void *);
 
 Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2);
 void motSetBank(Obj14 *arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -232,53 +226,13 @@ void texDrawPreview(u32 **arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern s16 optionData[];
 extern s16 dbgOptions[];
 extern u8 padStates[];
-extern f32 PSVECMag(void *);
-void PSVECSubtract(s32, void *, void *);
-void PSVECNormalize(void *, void *);
-f32 PSVECMag(void *);
-void PSVECScale(void *, void *, f32);
 void HSD_CObjGetViewportf(s32, void *);
 void HSD_CObjGetScissor(s32, void *);
 extern u8 gobjKindJObj;
 extern u8 gobjKindLObj;
 extern u8 gobjKindCObj;
-extern void strcpy(void *, u32 *);
-extern void DVDStopStreamAtEndAsync(void *, int);
-extern void DVDGetStreamPlayAddrAsync(void *, void *);
-extern void AIResetStreamSampleCount(void);
-extern void AISetStreamTrigger(s32);
-extern void AISetStreamPlayState(int);
-extern void AISetStreamVolLeft(u8);
-extern void AISetStreamVolRight(u8);
 
 void viewDrawTexture(F915Obj *obj) {
-    extern void PSMTXIdentity();
-    extern void GXSetVtxDesc();
-    extern void GXClearVtxDesc();
-    extern void GXSetVtxAttrFmt();
-    extern void GXSetArray();
-    extern void GXSetTexCoordGen2();
-    extern void GXSetNumTexGens();
-    extern void GXSetCullMode();
-    extern void GXInitTexObj();
-    extern void GXInitTexObjCI();
-    extern void GXLoadTexObj();
-    extern void GXInitTlutObj();
-    extern void GXLoadTlut();
-    extern void GXSetTevColorIn();
-    extern void GXSetTevAlphaIn();
-    extern void GXSetTevColorOp();
-    extern void GXSetTevAlphaOp();
-    extern void GXSetTevColor();
-    extern void GXSetTevOrder();
-    extern void GXSetNumTevStages();
-    extern void GXSetColorUpdate();
-    extern void GXSetZCompLoc();
-    extern void GXCallDisplayList();
-    extern void GXLoadPosMtxImm();
-    extern void GXSetCurrentMtx();
-    extern void GXLoadTexMtxImm();
-    extern void GXSetZMode();
     f32 vmtx[3][4];
     char tlut[12];
     char tex[0x20];
@@ -312,32 +266,30 @@ void viewDrawTexture(F915Obj *obj) {
     GXSetTevAlphaOp(0, 0, 0, 0, 0, 0);
     GXSetTevColorIn(0, 0xF, 2, 8, 0xF);
     GXSetTevAlphaIn(0, 7, 6, 4, 7);
-    GXSetTevColor(1, lbl_801FEAF0);
+    GXSetTevColor(1, *(GXColor *) &lbl_801FEAF0);
     GXSetZMode(1, 7, 0);
     PSMTXIdentity(tmtx);
     GXLoadTexMtxImm(tmtx, 0x1E, 1);
     GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
     switch (obj->a->f8) {
     case 8: case 9:
-        GXInitTlutObj(tlut, obj->b->f0, obj->b->f4, obj->b->fC);
-        GXLoadTlut(tlut, obj->b->f8);
-        GXInitTexObjCI(tex, obj->a->f0, obj->a->f4, obj->a->f6, obj->a->f8, 0, 0, 0, 0);
+        GXInitTlutObj((GXTlutObj *) tlut, (void *) obj->b->f0, obj->b->f4, obj->b->fC);
+        GXLoadTlut((GXTlutObj *) tlut, obj->b->f8);
+        GXInitTexObjCI((GXTexObj *) tex, (void *) obj->a->f0, obj->a->f4, obj->a->f6, obj->a->f8, 0, 0, 0, 0);
         break;
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        GXInitTexObj(tex, obj->a->f0, obj->a->f4, obj->a->f6, *(u32 *)&obj->a->f8, 0, 0, 0);
+        GXInitTexObj((GXTexObj *) tex, (void *) obj->a->f0, obj->a->f4, obj->a->f6, *(u32 *)&obj->a->f8, 0, 0, 0);
         break;
     default:
         __assert("ochi_put.c", 0x77, &lbl_801FEAF4);
         break;
     }
-    GXLoadTexObj(tex, 0);
+    GXLoadTexObj((GXTexObj *) tex, 0);
     GXCallDisplayList(put_dlist, 0x20);
     HSD_StateInvalidate(-1);
 }
 
 void viewDrawJoint(void *arg0) {
-    extern void PSMTXConcat(void *, void *, void *);
-    extern void GXLoadPosMtxImm(void *, s32);
     u8 sp14[0x30];
     s32 sp8[1];
     EObj *p = arg0;
@@ -347,7 +299,7 @@ void viewDrawJoint(void *arg0) {
     HSD_StateInitDirect(0, 2);
     HSD_StateSetLineWidth(6, 5);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp14);
-    GXLoadPosMtxImm(sp14, 0);
+    GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
     GXBegin(0xA8, 0, 2);
     z = *(f32 *)((char *)p + 0x70);
     y = *(f32 *)((char *)p + 0x60);
@@ -360,8 +312,8 @@ void viewDrawJoint(void *arg0) {
             HSD_JObjSetupMatrixSub(p);
         }
     }
-    PSMTXConcat(sp14, (char *)p + 0x44, sp14);
-    GXLoadPosMtxImm(sp14, 0);
+    PSMTXConcat((f32 (*)[4]) sp14, (f32 (*)[4]) ((char *)p + 0x44), (f32 (*)[4]) sp14);
+    GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
     GXBegin(0xA8, 0, 6);
     PV_80091CEC(0.0f, 0.0f, 0.0f, 0xFF, 0, 0, 0xFF)
     PV_80091CEC(5.0f, 0.0f, 0.0f, 0xFF, 0, 0, 0xFF)
@@ -376,7 +328,7 @@ void viewDrawCross(f32 *p, u8 r, u8 g, u8 b, u8 a) {
     u8 sp30[0x30];
     HSD_StateInitDirect(0, 2);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp30);
-    GXLoadPosMtxImm(sp30, 0);
+    GXLoadPosMtxImm((f32 (*)[4]) sp30, 0);
     HSD_StateSetLineWidth(6, 5);
     GXBegin(0xA8, 0, 6);
     GXPosition3f32_(p[0] + d, p[1], p[2]);
@@ -402,7 +354,7 @@ void viewDrawAxes(void) {
     u8 sp8[0x30];
     HSD_StateInitDirect(0, 2);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp8);
-    GXLoadPosMtxImm(sp8, 0);
+    GXLoadPosMtxImm((f32 (*)[4]) sp8, 0);
     HSD_StateSetLineWidth(6, 5);
     GXBegin(0xA8, 0, 6);
     PV_80091CEC(0.0f, 0.0f, 0.0f, 0xFF, 0, 0, 0xFF)
@@ -420,7 +372,7 @@ void viewDrawGrid(void) {
     HSD_StateInitDirect(0, 2);
     HSD_StateSetZMode(1, 3, 1);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp8);
-    GXLoadPosMtxImm(sp8, 0);
+    GXLoadPosMtxImm((f32 (*)[4]) sp8, 0);
     HSD_StateSetLineWidth(6, 5);
     GXBegin(0xA8, 0, 0xA4);
     for (i = -20; i < 21; i++) {
@@ -436,7 +388,6 @@ void viewDrawGrid(void) {
     }
 }
 
-extern f32 __fabsf(f32);
 
 static inline f32 fabsf_80091F30(f32 x) {
     return __fabsf(x);
@@ -456,17 +407,13 @@ static inline f32 sqrt_80091F30(f32 d) {
 }
 
 void viewCamGetUp(s32 arg0, void *arg1) {
-    void PSVECSubtract(s32, s32, void *);
-    void PSMTXRotAxisRad(void *, void *, f32);
-    void PSMTXMultVecSR(void *, void *, void *);
-    void PSVECNormalize(void *, void *);
     f32 a[3];
     f32 b[3];
     f32 q[3];
     f32 m[12];
 
-    PSVECSubtract(arg0 + 0x14, arg0 + 8, a);
-    PSVECNormalize(a, a);
+    PSVECSubtract((Vec *) (arg0 + 0x14), (Vec *) (arg0 + 8), (Vec *) a);
+    PSVECNormalize((Vec *) a, (Vec *) a);
     if (1.0 - fabsf_80091F30(a[1]) < 0.0001) {
         b[0] = sqrt_80091F30(a[1] * a[1] + a[2] * a[2]);
         b[1] = a[1] * (-a[0] / b[0]);
@@ -476,23 +423,15 @@ void viewCamGetUp(s32 arg0, void *arg1) {
         b[0] = a[0] * (-a[1] / b[1]);
         b[2] = a[2] * (-a[1] / b[1]);
     }
-    PSMTXRotAxisRad(m, a, -*(f32 *)(arg0 + 0x28));
-    PSMTXMultVecSR(m, b, q);
-    PSVECNormalize(q, arg1);
+    PSMTXRotAxisRad((f32 (*)[4]) m, (Vec *) a, -*(f32 *)(arg0 + 0x28));
+    PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) b, (Vec *) q);
+    PSVECNormalize((Vec *) q, arg1);
 }
 
 void viewCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
     typedef struct { f32 x, y, z; } V3f;
     extern V3f viewCamUp;
     f32 acosf(f32);
-    void PSMTXRotAxisRad(void *, void *, f32);
-    void PSMTXMultVec(void *, void *, void *);
-    void PSVECSubtract(s32, void *, void *);
-    void PSVECScale(void *, void *, f32);
-    void PSVECNormalize(void *, void *);
-    f32 PSVECMag(void *);
-    f32 PSVECDotProduct(void *, void *);
-    void PSVECCrossProduct(void *, void *, void *);
     f32 mtx[3][4];
     V3f dir;
     V3f axis;
@@ -504,9 +443,9 @@ void viewCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
     f32 dist;
 
     if (0.0f != farg0 || 0.0f != farg1) {
-        PSVECSubtract(arg0 + 0x14, (void *)(arg0 + 8), &dir);
-        PSVECNormalize(&dir, &dir);
-        angle = 57.29578f * acosf(PSVECDotProduct(&dir, &up));
+        PSVECSubtract((Vec *) (arg0 + 0x14), (void *)(arg0 + 8), (Vec *) &dir);
+        PSVECNormalize((Vec *) &dir, (Vec *) &dir);
+        angle = 57.29578f * acosf(PSVECDotProduct((Vec *) &dir, (Vec *) &up));
         delta = 4.0f * farg1;
         if (angle + delta > 179.0f) {
             delta = 179.0f - angle;
@@ -514,17 +453,17 @@ void viewCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
         if (angle + delta < 1.0f) {
             delta = 1.0f - angle;
         }
-        PSVECCrossProduct(&up, &dir, &axis);
-        PSVECNormalize(&axis, &axis);
-        PSMTXRotAxisRad(mtx, &axis, 0.01745329238474369f * delta);
-        PSMTXMultVec(mtx, &dir, &dir);
-        PSVECSubtract(arg0 + 0x14, (void *)(arg0 + 8), &diff);
-        dist = PSVECMag(&diff);
+        PSVECCrossProduct((Vec *) &up, (Vec *) &dir, (Vec *) &axis);
+        PSVECNormalize((Vec *) &axis, (Vec *) &axis);
+        PSMTXRotAxisRad(mtx, (Vec *) &axis, 0.01745329238474369f * delta);
+        PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
+        PSVECSubtract((Vec *) (arg0 + 0x14), (void *)(arg0 + 8), (Vec *) &diff);
+        dist = PSVECMag((Vec *) &diff);
         delta = dist;
-        PSMTXRotAxisRad(mtx, &up, 0.01745329238474369f * (4.0f * farg0));
-        PSMTXMultVec(mtx, &dir, &dir);
-        PSVECScale(&dir, &dir, delta);
-        PSVECSubtract(arg0 + 0x14, &dir, (void *)(arg0 + 8));
+        PSMTXRotAxisRad(mtx, (Vec *) &up, 0.01745329238474369f * (4.0f * farg0));
+        PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
+        PSVECScale((Vec *) &dir, (Vec *) &dir, delta);
+        PSVECSubtract((Vec *) (arg0 + 0x14), (Vec *) &dir, (void *)(arg0 + 8));
     }
 }
 
@@ -571,38 +510,34 @@ typedef struct DebugCam {
 } DebugCam;
 
 static inline f32 debugCam_getDistance(DebugCam *cam) {
-    void PSVECSubtract(void *, void *, void *);
     V3_92294 d;
-    PSVECSubtract(&cam->interest, &cam->eye, &d);
-    return PSVECMag(&d);
+    PSVECSubtract((Vec *) &cam->interest, (Vec *) &cam->eye, (Vec *) &d);
+    return PSVECMag((Vec *) &d);
 }
 
 static inline void debugCam_getDir(DebugCam *cam, V3_92294 *dir) {
-    void PSVECSubtract(void *, void *, void *);
-    PSVECSubtract(&cam->interest, &cam->eye, dir);
-    PSVECNormalize(dir, dir);
+    PSVECSubtract((Vec *) &cam->interest, (Vec *) &cam->eye, (Vec *) dir);
+    PSVECNormalize((Vec *) dir, (Vec *) dir);
 }
 
 static inline void debugCam_getRight(DebugCam *cam, V3_92294 *right) {
-    void PSVECCrossProduct(void *, void *, void *);
     V3_92294 up;
     V3_92294 dir;
     debugCam_getDir(cam, &dir);
     viewCamGetUp((s32)cam, &up);
-    PSVECCrossProduct(&up, &dir, right);
-    PSVECNormalize(right, right);
+    PSVECCrossProduct((Vec *) &up, (Vec *) &dir, (Vec *) right);
+    PSVECNormalize((Vec *) right, (Vec *) right);
 }
 
 /* Move the eye towards or away from the interest. */
 static void debugCam_dolly(DebugCam *cam, f32 amount) {
-    void PSVECSubtract(void *, void *, void *);
     V3_92294 dir;
     f32 dist;
     if (0.0f != amount) {
         debugCam_getDir(cam, &dir);
         dist = debugCam_getDistance(cam);
-        PSVECScale(&dir, &dir, dist * (1.0f - 0.1f * amount));
-        PSVECSubtract(&cam->interest, &dir, &cam->eye);
+        PSVECScale((Vec *) &dir, (Vec *) &dir, dist * (1.0f - 0.1f * amount));
+        PSVECSubtract((Vec *) &cam->interest, (Vec *) &dir, (Vec *) &cam->eye);
     }
 }
 
@@ -626,8 +561,6 @@ static inline f32 debugCam_getFovRad(DebugCam *cam) {
 
 /* Move the eye and the interest parallel to the screen. */
 static inline void debugCam_track(DebugCam *cam, f32 dx, f32 dy) {
-    void PSVECAdd(void *, void *, void *);
-    f32 tanf(f32);
     V3_92294 right;
     V3_92294 up;
     f32 dist;
@@ -637,12 +570,12 @@ static inline void debugCam_track(DebugCam *cam, f32 dx, f32 dy) {
         viewCamGetUp((s32)cam, &up);
         dist = debugCam_getDistance(cam);
         scale = 0.03f * (2.0f * (dist * tanf(debugCam_getFovRad(cam) / 2.0f)));
-        PSVECScale(&right, &right, scale * -dx);
-        PSVECScale(&up, &up, scale * dy);
-        PSVECAdd(&cam->interest, &right, &cam->interest);
-        PSVECAdd(&cam->interest, &up, &cam->interest);
-        PSVECAdd(&cam->eye, &right, &cam->eye);
-        PSVECAdd(&cam->eye, &up, &cam->eye);
+        PSVECScale((Vec *) &right, (Vec *) &right, scale * -dx);
+        PSVECScale((Vec *) &up, (Vec *) &up, scale * dy);
+        PSVECAdd((Vec *) &cam->interest, (Vec *) &right, (Vec *) &cam->interest);
+        PSVECAdd((Vec *) &cam->interest, (Vec *) &up, (Vec *) &cam->interest);
+        PSVECAdd((Vec *) &cam->eye, (Vec *) &right, (Vec *) &cam->eye);
+        PSVECAdd((Vec *) &cam->eye, (Vec *) &up, (Vec *) &cam->eye);
     }
 }
 
@@ -661,8 +594,6 @@ static inline s32 debugCam_getHeading(s32 cobj) {
 void viewCamUpdate(s32 arg0) {
     extern s32 viewPad;
     f32 acosf(f32);
-    f32 PSVECDotProduct(void *, void *);
-    void PSVECCrossProduct(void *, void *, void *);
     DebugCam *cam;
     s32 cobj;
 #define STICK_X (*(f32 *)(padStates + 0xC))
@@ -728,10 +659,10 @@ void viewCamUpdate(s32 arg0) {
         f32 angX;
         f32 heading;
         HSD_CObjGetEyeVector((u32 *) cobj, &eyeVec);
-        angY = 57.295780181884766f * acosf(PSVECDotProduct(&eyeVec, &axisY)) - 90.0f;
-        PSVECCrossProduct(&axisY, &eyeVec, &v);
-        PSVECNormalize(&v, &v);
-        angX = acosf(PSVECDotProduct(&v, &axisX));
+        angY = 57.295780181884766f * acosf(PSVECDotProduct((Vec *) &eyeVec, (Vec *) &axisY)) - 90.0f;
+        PSVECCrossProduct((Vec *) &axisY, (Vec *) &eyeVec, (Vec *) &v);
+        PSVECNormalize((Vec *) &v, (Vec *) &v);
+        angX = acosf(PSVECDotProduct((Vec *) &v, (Vec *) &axisX));
         HSD_CObjGetEyePosition((void *) cobj, (s32) &v.x);
         dbgPrintf("Eye");
         dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", v.x, v.y, v.z);
@@ -936,7 +867,6 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
     extern char lbl_801FEB1C;
     extern char lbl_80188F84[];
     extern s32 viewModelGrid[3];
-    char *strchr(const char *, int);
     V3_92294 pos;
     char name[0x100];
     s32 i, end;

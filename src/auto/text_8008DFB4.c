@@ -6,6 +6,12 @@
 #include "auto/text_8008DFB4.h"
 #include "sysdolphin/baselib/audio.h"
 #include "sysdolphin/baselib/jobj.h"
+#include "dolphin/ai.h"
+#include "dolphin/ar.h"
+#include "dolphin/arq.h"
+#include "dolphin/dtk.h"
+#include "dolphin/os.h"
+#include "stdio.h"
 
 typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
 extern s32 sndReverbLevel;
@@ -17,7 +23,6 @@ extern s16 optionData[];
 void heapFree();
 extern void heapFree(void *, s32);
 extern s16 optionData[];
-s32 sprintf(char *s, const char *fmt, ...);
 s32 sndLoadGroup(s32 arg0, s32 arg1) {
     extern char mainHeap[];
     extern char lbl_801FEA40[8];
@@ -110,11 +115,7 @@ void seSetModelSounds(s32 arg0) {
 }
 
 s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern void ARInit(void *, s32);
-    extern void ARQInit(void);
-    extern void AIInit(s32);
     extern s32 ARAlloc(s32);
-    extern void DTKInit(void);
     extern char sndAramBlocks[];
     extern u8 lbl_801ACD50[0x100];
     extern s32 sndFlags;
@@ -127,7 +128,7 @@ s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u32 i;
 
     if (arg3 == 0) {
-        ARInit(sndAramBlocks, 8);
+        ARInit((u32 *) sndAramBlocks, 8);
         ARQInit();
         AIInit(0);
         ARAlloc(0x500000);
@@ -171,7 +172,6 @@ extern void sndAuxCallbackPrepareDelay(void *);
 extern void sndAuxCallbackReverbHI(void);
 extern void sndAuxCallbackDelay(void);
 extern void sndSetAuxProcessingCallbacks(s32, void *, void *, s32, s32, void *, void *, s32, s32);
-extern void DTKSetVolume(u8, u8);
 void sndReverbInit(void) {
     extern s32 sndChorusLevel;
     char *p = sndRequests;
@@ -284,7 +284,6 @@ int seSetVolume(int v) {
 }
 
 void sndSetStereo(s32 arg0) {
-    M2C_UNK OSSetSoundMode(M2C_UNK);
     M2C_UNK sndOutputMode(M2C_UNK);
     switch (arg0) {                                 /* irregular */
     case 0:
@@ -428,11 +427,6 @@ extern s32 sndPopGroup(s32);
 extern s32 sndBankCount;
 extern void **sndGroupList;
 extern s32 sndGroupCount;
-extern void DTKFlushTracks(s32);
-extern void DTKSetRepeatMode(s32);
-extern s32 DTKSetState(s32);
-extern s32 DTKGetState(void);
-extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 s32 sndBankUnload(void) {
     extern s32 sndPopGroup(s32);
     extern s32 sndBankCount;
@@ -486,7 +480,6 @@ s32 bgmPlay(u32 arg0) {
     extern s32 lbl_801FF61C;
     extern s32 bgmTrack;
     extern s32 bgmRepeat;
-    extern s32 sprintf(char *s, const char *fmt, ...);
     char buf[0xFC];
     char pad[4];
     char *name = NULL;
@@ -530,7 +523,7 @@ s32 bgmPlay(u32 arg0) {
     }
     if (name != NULL) {
         sprintf(buf, lbl_801886EC, name);
-        DTKQueueTrack((s32)buf, bgmTrackInfo, 0, 0);
+        DTKQueueTrack((char *) ((s32)buf), (DTKTrack *) bgmTrackInfo, 0, 0);
         if (bgmRepeat == 0) {
             DTKSetRepeatMode(0);
         } else {
@@ -541,11 +534,7 @@ s32 bgmPlay(u32 arg0) {
     return 1;
 }
 
-extern void DTKFlushTracks(s32);
-extern s32 DTKSetState(s32);
 int bgmStop(void) {
-    u32 DTKGetState();
-    void DTKFlushTracks(s32);
     if (DTKGetState() == 0U) {
         return 1;
     }
@@ -557,7 +546,6 @@ int bgmStop(void) {
 }
 
 s32 bgmPause(void) {
-    M2C_UNK DTKSetState(M2C_UNK);
     DTKSetState(0);
     return 1;
 }
@@ -673,7 +661,6 @@ s32 seCommand(u32 op, s32 arg, s32 a, s32 b) {
     return 1;
 }
 
-extern s32 DTKGetState(void);
 s32 bgmRequestStage(u32 arg0) {
     s32 v;
     switch (arg0) {

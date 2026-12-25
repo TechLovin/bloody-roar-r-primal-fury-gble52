@@ -7,6 +7,7 @@
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/lobj.h"
+#include "dolphin/mtx.h"
 
 typedef struct LightSlot {
     /* 0x00 */ u32 flags;
@@ -164,7 +165,6 @@ static void set_slot_color(LightSlot *slot) {
 
 void fightLightUpdate(LightSet *set, s32 arg1) {
     extern s32 camGetCObj(); /* used differently here than in its header */
-    extern void PSMTXMultVec(void *, f32 *, f32 *);
     f32 pos[3];
     s32 i;
     s32 cobj;
@@ -177,7 +177,7 @@ void fightLightUpdate(LightSet *set, s32 arg1) {
                 pos[0] = 0.1 * set->slots[i].pos[0];
                 pos[1] = 0.1 * set->slots[i].pos[1];
                 pos[2] = 0.1 * set->slots[i].pos[2];
-                PSMTXMultVec(mtx, pos, pos);
+                PSMTXMultVec(mtx, (Vec *) pos, (Vec *) pos);
                 HSD_LObjSetPosition((void *)set->slots[i].lobj, (s32) pos);
             }
             lightUpdateBlend(set, &set->slots[i], arg1);

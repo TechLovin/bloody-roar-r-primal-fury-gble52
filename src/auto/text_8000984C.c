@@ -18,6 +18,8 @@
 #include "sysdolphin/baselib/robj.h"
 #include "sysdolphin/baselib/rumble.h"
 #include "sysdolphin/baselib/shadow.h"
+#include "dolphin/mtx.h"
+#include "dolphin/os.h"
 
 extern f32 lbl_802001D0;
 extern f64 lbl_802001D8;
@@ -27,7 +29,6 @@ u8 padQueue[0x284];
 u8 padConfig[0x20];
 u32 padAll[0x10];
 typedef struct Blk32 { s32 w[8]; } Blk32;
-void OSGetResetCode(void);
 extern u32 padAll[];
 extern char mainHeap[];
 typedef struct ObjA3 {
@@ -53,7 +54,6 @@ extern char lbl_801FD880;
 extern u8 sysWork[];
 extern s16 optionData[];
 extern s16 pauseState[];
-extern void PSMTXIdentity(void *);
 void dbgMenuDraw(ObjA3 *);
 void dbgMenuPrintCursor(ObjA3 *);
 void dbgMenuPrintBlank(ObjA3 *);
@@ -786,7 +786,7 @@ void sysClearState(void) {
     u8 *p = sysWork;
     memset(p, 0, 0x1374);
     memset(p + 0x1374, 0, 0x40);
-    PSMTXIdentity(p);
+    PSMTXIdentity((f32 (*)[4]) p);
     *(s32 *)(p + 0x1360) = 0;
     *(s32 *)(p + 0x1364) = 1;
     *(s32 *)(p + 0x1368) = 1;

@@ -1,6 +1,7 @@
 /* 0x80151BBC-0x801522FC. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
 #include "sysdolphin/baselib/rumble.h"
+#include "dolphin/pad.h"
 typedef struct { u8 b[0x34]; } S34_80151974;
 typedef struct { u8 b[0x44]; } S44_80151974;
 typedef struct SeqState {
@@ -60,7 +61,6 @@ extern u8 HSD_PadLibData[];
 extern u8 HSD_PadLibData[];
 extern S34_80151974 lbl_801A6CAC;
 extern S44_80151974 lbl_801A6C68;
-void PADInit(void);
 #pragma push
 #pragma dont_inline on
 void HSD_PadRumbleFree(QList *q, QNode *n) {
@@ -209,7 +209,6 @@ s32 HSD_PadRumbleInterpret1(SeqState *s, u8 *out) {
     return 0;
 }
 void HSD_PadRumbleInterpret(void) {
-    extern void PADControlMotor(s32, s32);
     extern s32 HSD_PadRumbleInterpret1(N151 *, u8 *);
     extern u8 HSD_PadLibData[];
     N151 **pool;

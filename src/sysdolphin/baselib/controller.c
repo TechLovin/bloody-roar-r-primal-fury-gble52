@@ -2,6 +2,7 @@
 #include "common.h"
 #include "sysdolphin/baselib/controller.h"
 #include "sysdolphin/baselib/rumble.h"
+#include "dolphin/pad.h"
 
 typedef struct PadEnt150 {
     u16 bits;
@@ -55,8 +56,6 @@ u8 HSD_PadGetRawQueueCount(void) {
     return v;
 }
 
-extern s32 PADRead(PadSet150 *);
-extern void PADReset(u32);
 extern s32 OSGetResetSwitchState(void);
 extern u32 lbl_8017B380[4];
 void HSD_PadRenewRawStatus(void) {
@@ -67,7 +66,7 @@ void HSD_PadRenewRawStatus(void) {
     u32 flags;
     int i;
     HSD_PadRumbleInterpret();
-    cur.extra = PADRead(&cur);
+    cur.extra = PADRead((PADStatus *) &cur);
     prev = (PadSet150 *)((u8 *)h->buf + h->tail * 0x34);
     if (h->filled == h->count) {
         switch (h->mode) {
@@ -498,7 +497,6 @@ typedef struct E151 {
 } E151;
 extern S34_80151974 lbl_801A6CAC;
 extern S44_80151974 lbl_801A6C68;
-void PADInit(void);
 typedef struct PadLib {
     S34_80151974 info;
     S44_80151974 master[4]; /* 0x34 */

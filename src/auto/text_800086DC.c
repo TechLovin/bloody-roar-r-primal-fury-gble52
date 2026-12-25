@@ -6,8 +6,8 @@
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/pobj.h"
 #include "sysdolphin/baselib/state.h"
+#include "dolphin/gx.h"
 
-void GXBegin(u32, u32, u16);
 typedef struct {
     char gpr;
     char fpr;
@@ -23,7 +23,6 @@ extern char mainHeap[];
 Obj8958 dbgText;
 typedef struct Ent8D70 { s32 next, kind, x, y, color; f32 charWidth, charHeight; char text[0x80]; } Ent8D70;
 extern int heapAlloc();
-extern void vsprintf(void *, const char *, void *);
 typedef struct EN8EC4 { struct EN8EC4 *next; int kind; int x; int y; int color; } EN8EC4;
 extern f32 dbgSavedX;
 extern f32 dbgSavedY;
@@ -121,6 +120,7 @@ void dbgSetCharSize(f32 a, f32 b) {
 #pragma push
 #pragma dont_inline on
 s32 dbgPrintf(const char *fmt, ...) {
+    extern void vsprintf(void *, const char *, void *); /* used differently here than in its header */
     Ent8D70 *e;
     VaList ap;
     if (dbgText.count >= dbgText.max - 1) {
@@ -151,6 +151,7 @@ s32 dbgPrintf(const char *fmt, ...) {
 #pragma pop
 
 s32 dbgPrintfColor(s32 arg0, const char *fmt, ...) {
+    extern void vsprintf(void *, const char *, void *); /* used differently here than in its header */
     VaList ap;
     Ent8D70 *e;
     if (dbgText.count >= dbgText.max - 1) {
@@ -177,6 +178,7 @@ s32 dbgPrintfColor(s32 arg0, const char *fmt, ...) {
 }
 
 s32 dbgPrintfSize(const char *fmt, f32 x, f32 y, ...) {
+    extern void vsprintf(void *, const char *, void *); /* used differently here than in its header */
     VaList ap;
     Ent8D70 *e;
     if (dbgText.count >= dbgText.max - 1) {
@@ -205,8 +207,8 @@ s32 dbgPrintfSize(const char *fmt, f32 x, f32 y, ...) {
     return 0;
 }
 
-extern void vsprintf(void *, const char *, void *);
 s32 dbgPrintfColorSize(s32 arg0, const char *fmt, f32 x, f32 y, ...) {
+    extern void vsprintf(void *, const char *, void *); /* used differently here than in its header */
     VaList ap;
     Ent8D70 *e;
     if (dbgText.count >= dbgText.max - 1) {
@@ -263,16 +265,12 @@ void dbgTextReset(void) {
 }
 
 void dbgSetupGX(void) {
-    M2C_UNK GXSetVtxDesc(M2C_UNK, M2C_UNK);
-    M2C_UNK GXSetVtxAttrFmt(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK GXLoadPosMtxImm(M2C_UNK *, M2C_UNK);
-    M2C_UNK GXSetCurrentMtx(M2C_UNK);
     M2C_UNK sp8[12];
 
     HSD_ClearVtxDesc();
     GXSetCurrentMtx(0);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp8);
-    GXLoadPosMtxImm(sp8, 0);
+    GXLoadPosMtxImm((f32 (*)[4]) sp8, 0);
     HSD_StateSetLineWidth(dbgText.lineWidth, 5);
     HSD_StateSetPointSize(dbgText.lineWidth, 5);
     HSD_SetupRenderMode(0x68000002);

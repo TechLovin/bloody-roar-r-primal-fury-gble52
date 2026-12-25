@@ -5,10 +5,8 @@
 #include "auto/text_80010120.h"
 #include "auto/text_800393D8.h"
 #include "auto/text_80046AE8.h"
+#include "dolphin/mtx.h"
 
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
 typedef struct Fn3999CTgt { char pad0[0x120]; s32 actionFlags; char pad124[0x4]; s32 moveSetFlags; } Fn3999CTgt;
 typedef struct Fn3999CInfo { char pad0[0x30]; f32 f30; } Fn3999CInfo;
 typedef struct Fn3999CMid { char pad0[0x38]; Fn3999CInfo *f38; } Fn3999CMid;
@@ -18,8 +16,6 @@ typedef struct Fn3999C {
     s32 angleDiff; char pad1A0[0xC]; s32 moveFlags; char pad1B0[0x2C]; s32 turnDir; char pad1E0[8];
     s32 turnTime; char pad1EC[0x20]; s32 turnDelta; char pad210[8]; s32 rate;
 } Fn3999C;
-extern f32 PSVECMag(void *);
-extern f32 PSVECDistance(f32 *, f32 *);
 extern f32 *sinTable;
 extern f32 *sinTable;
 extern f32 *sinTable;
@@ -82,7 +78,6 @@ void moveStoreDelta(void *arg0) {
     *(f32 *)((char *)arg0 + 0x204) = v[2] - *(f32 *)((char *)arg0 + 0x184);
 }
 
-extern f32 PSVECMag(void *);
 extern f64 lbl_80200678;
 typedef struct { f32 x, y, z; } V3_394;
 
@@ -160,7 +155,7 @@ void moveUpdatePos(char *arg0, s32 arg1) {
     *(s32 *)(arg0 + 0x18C) = moveAngleToDir(arg0, *(s32 *)(arg0 + 0x190));
     V3_394_sub((V3_394 *)d, (V3_394 *)(arg0 + 0x17C), (V3_394 *)v);
     *(s32 *)(arg0 + 0x194) = ((mathAtan2(d[0], -d[2]) - *(s32 *)(arg0 + 0x190)) << 16) >> 16;
-    *(f32 *)(arg0 + 0x198) = PSVECMag(d);
+    *(f32 *)(arg0 + 0x198) = PSVECMag((Vec *) d);
     p = *(char **)(*(char **)(arg0 + 0x108) + 0x38);
     a = jointGetPosY(*(char **)(p + 0x2C4));
     b = jointGetPosY(*(char **)(p + 0xEB8));
@@ -241,7 +236,7 @@ void moveUpdateTarget(void *self, int unused) {
     *(s32 *)(arg0 + 0x1A0) = mathAtan2(d[1], sqrtf_80039694(d[0] * d[0] + d[2] * d[2]));
     *(f32 *)(arg0 + 0x1A8) = *(f32 *)(arg0 + 0x180) - tgt[1];
     flattenPoints(mid0, mid1);
-    *(f32 *)(arg0 + 0x1A4) = PSVECDistance(mid1, mid0);
+    *(f32 *)(arg0 + 0x1A4) = PSVECDistance((Vec *) mid1, (Vec *) mid0);
 }
 
 /* Limits an angle to -lim..lim. */

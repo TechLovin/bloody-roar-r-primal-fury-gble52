@@ -17,17 +17,16 @@
 #include "auto/text_8008DFB4.h"
 #include "game/d_put.h"
 #include "sysdolphin/baselib/random.h"
+#include "dolphin/mtx.h"
 
 typedef struct ArE { u32 flags; s16 f4; s16 pad6; s16 f8; s16 fA; u8 padC[0xA]; s16 f16; s16 f18; u8 pad1A[6]; s16 f20; u8 pad22[2]; f32 f24, f28, f2C; u32 pad30; } ArE;
 typedef struct ArT { u8 pad[0x3C]; f32 *p3C; } ArT;
 typedef struct ArO { u32 flags; u8 pad4[0x3C]; s32 count; ArE *ents; u8 pad48[4]; ArT *t4C; } ArO;
-extern f32 PSVECDistance(f32 *, f32 *);
 typedef struct { char pad[0xA8]; char *obj; char pad2[8]; } Fn48764Ent;
 typedef struct { char pad[0x38]; Fn48764Ent *ents; } Fn48764Ctx;
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 s32 replayAlloc(void);
-extern f32 PSVECDistance(f32 *, f32 *);
 void fightCamGetTargetMtx(void *out, char *a, s32 ia, s32 ib, s32 flag);
 void stageDamageWalls(ArO *o, s32 a, s32 mode);
 s32 stageCheckBehindFlag(Fn48764Ctx *arg0, s32 arg1);
@@ -583,7 +582,6 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
 
 u32 *scrOpFightCam(void *a0, char *a1, u32 *p) {
     extern s32 fightCamInit();
-    extern void PSMTXMultVec(void *, void *, void *);
     extern void fightCamGetTargetMtx(void *, s32, s32, s32, s32);
     extern s32 camGetCObj();
     s32 *a;
@@ -631,7 +629,7 @@ u32 *scrOpFightCam(void *a0, char *a1, u32 *p) {
         e = (char *)*a;
         vecFromAnglesScaled((f32 *)(e + 0x158), (s32)(182.04445f * *(f32 *)(e + 0x114)), (s32)(182.04445f * *(f32 *)(e + 0x110)), *(f32 *)(e + 0x118));
         if (*(s32 *)(e + 0x50) & 8) {
-            PSMTXMultVec(e + 0x164, e + 0x158, e + 0x158);
+            PSMTXMultVec((f32 (*)[4]) (e + 0x164), (Vec *) (e + 0x158), (Vec *) (e + 0x158));
         } else {
             *(f32 *)(e + 0x158) = *(f32 *)(e + 0x170) + *(f32 *)(e + 0x158);
             *(f32 *)(e + 0x15c) = *(f32 *)(e + 0x180) + *(f32 *)(e + 0x15c);
@@ -643,7 +641,7 @@ u32 *scrOpFightCam(void *a0, char *a1, u32 *p) {
         e = (char *)*a;
         vecFromAnglesScaled((f32 *)(e + 0x158), (s32)(182.04445f * *(f32 *)(e + 0x120)), (s32)(182.04445f * *(f32 *)(e + 0x11c)), *(f32 *)(e + 0x124));
         if (*(s32 *)(e + 0x50) & 0x80) {
-            PSMTXMultVec(e + 0x164, e + 0x158, e + 0x158);
+            PSMTXMultVec((f32 (*)[4]) (e + 0x164), (Vec *) (e + 0x158), (Vec *) (e + 0x158));
         } else {
             *(f32 *)(e + 0x158) = *(f32 *)(e + 0x170) + *(f32 *)(e + 0x158);
             *(f32 *)(e + 0x15c) = *(f32 *)(e + 0x180) + *(f32 *)(e + 0x15c);
@@ -888,7 +886,7 @@ u32 *scrOpStage(void *a0, u8 *a1, u32 *p) {
         bestObj = 0;
         c = *(u8 **)((u8 *)&gameWork + 0x668);
         if (c != 0) {
-            d = PSVECDistance(w, (f32 *)(c + 0x17C));
+            d = PSVECDistance((Vec *) w, (Vec *) (c + 0x17C));
             if (best > d) {
                 best = d;
                 bestObj = c;
@@ -896,7 +894,7 @@ u32 *scrOpStage(void *a0, u8 *a1, u32 *p) {
         }
         c = *(u8 **)((u8 *)&gameWork + 0x66C);
         if (c != 0) {
-            d = PSVECDistance(w, (f32 *)(c + 0x17C));
+            d = PSVECDistance((Vec *) w, (Vec *) (c + 0x17C));
             if (best > d) {
                 best = d;
                 bestObj = c;
@@ -906,7 +904,7 @@ u32 *scrOpStage(void *a0, u8 *a1, u32 *p) {
             v[0] = *(f32 *)(n + 0xB0);
             v[1] = 0.0f;
             v[2] = *(f32 *)(n + 0xB8);
-            d = PSVECDistance(w, v);
+            d = PSVECDistance((Vec *) w, (Vec *) v);
             d += 30.0;
             if (best > d) {
                 best = d;

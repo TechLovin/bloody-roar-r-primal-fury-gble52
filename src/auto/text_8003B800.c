@@ -16,6 +16,7 @@
 #include "auto/text_8008DFB4.h"
 #include "game/d_put.h"
 #include "game/gl_shad.h"
+#include "stdio.h"
 
 typedef struct { u8 pad0[0x18]; s32 f18; } T18;
 extern void opponentsInit();
@@ -42,7 +43,6 @@ typedef struct Player8003B800 { u16 flags; s16 f2; s16 index; s16 state; s32 f8;
 typedef struct Game8003B800 { s32 flags; u8 pad4[8]; s32 phase; s32 mode; u8 pad14[0x90]; Player8003B800 players[4]; } Game8003B800;
 extern void playerUpdate();
 extern void *memset(void *, int, u32);
-s32 sprintf(char *s, const char *fmt, ...);
 typedef struct F3A254Sub { char pad[0x2C4]; char *unk2C4; } F3A254Sub;
 typedef struct F3A254Obj {
     char pad0[0x38]; F3A254Sub *unk38; char pad3C[0x6C]; f32 a8; char padAC[0xC]; f32 b8; char padBC[0xC]; f32 c8;

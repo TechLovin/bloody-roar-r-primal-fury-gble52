@@ -5,6 +5,8 @@
 #include "auto/text_80026218.h"
 #include "auto/text_8006BEF8.h"
 #include "sysdolphin/baselib/random.h"
+#include "dolphin/mtx.h"
+#include "stdio.h"
 
 
 /* one script task: registers, resume address and stack pointer */
@@ -27,18 +29,11 @@ typedef struct SeqCtx {
     s32 *stacks;
 } SeqCtx;
 
-extern void PSMTXConcat(void *, void *, void *);
-extern void PSMTXConcat(void *, void *, void *);
 extern f32 *sinTable;
-extern void PSMTXIdentity(void *);
-extern void PSMTXCopy(void *, void *);
 extern f32 *sinTable;
 extern f32 *sinTable;
 void *memset(void *, int, unsigned long);
-extern void PSMTXCopy(void *dst, void *src);
-void PSMTXIdentity(void *);
 extern void *memset(void *, int, u32);
-s32 sprintf(char *s, const char *fmt, ...);
 extern char lbl_801857C8[];
 u32 *scrOpSys(s32 *ctx, u8 *p2, u32 *p) {
     char buf[0x100];
@@ -506,7 +501,6 @@ u32 *scrOpStack(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpInt(void *a0, u8 *a1, u32 *p) {
-    extern int sprintf(char *, char *, ...);
     extern char lbl_8018599C[];
     s32 *a;
     s32 *b;
@@ -642,7 +636,6 @@ u32 *scrOpInt(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpChar(void *a0, u8 *a1, u32 *p) {
-    extern int sprintf(char *, char *, ...);
     extern char lbl_8018599C[];
     s8 *a;
     s8 *b;
@@ -790,7 +783,6 @@ u32 *scrOpChar(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpShort(void *arg0, u8 *arg1, u32 *arg2) {
-    extern int sprintf(char *, char *, ...);
     extern char lbl_8018599C[];
     s32 *a;
     s32 *b;
@@ -936,7 +928,6 @@ u32 *scrOpShort(void *arg0, u8 *arg1, u32 *arg2) {
 }
 
 u32 *scrOpInt64(void *arg0, u8 *arg1, u32 *arg2) {
-    extern int sprintf(char *, char *, ...);
     extern char lbl_8018599C[];
     s64 *a;
     s64 *b;
@@ -1065,7 +1056,6 @@ static inline f32 fsqrt_80200B8C(f32 x) {
 }
 
 u32 *scrOpFloat(void *a0, u8 *a1, u32 *p) {
-    extern int sprintf(char *, char *, ...);
     extern char lbl_801FE6A8;
     extern f32 *sinTable;
     f32 *a;
@@ -1434,11 +1424,6 @@ typedef struct SeqVec {
     f32 x, y, z;
 } SeqVec;
 
-extern f32 PSVECSquareMag(SeqVec *);
-extern f32 PSVECMag(SeqVec *);
-extern f32 PSVECSquareDistance(SeqVec *, SeqVec *);
-extern f32 PSVECDistance(SeqVec *, SeqVec *);
-extern void PSMTXMultVec(void *, SeqVec *, SeqVec *);
 
 /* a vector pushed on the stack one component at a time: z is on top */
 static inline void SeqVecUnstack(f32 *stack, SeqVec *out) {
@@ -1487,11 +1472,11 @@ static inline void SeqVecScale(SeqVec *in, SeqVec *out, f32 s) {
 }
 
 static inline f32 SeqVecSquareMag(SeqVec *v) {
-    return PSVECSquareMag(v);
+    return PSVECSquareMag((Vec *) v);
 }
 
 static inline f32 SeqVecMag(SeqVec *v) {
-    return PSVECMag(v);
+    return PSVECMag((Vec *) v);
 }
 
 static inline void SeqVecNormalize(SeqVec *out, SeqVec *in) {
@@ -1502,11 +1487,11 @@ static inline void SeqVecNormalize(SeqVec *out, SeqVec *in) {
 }
 
 static inline f32 SeqVecSquareDistance(SeqVec *a, SeqVec *b) {
-    return PSVECSquareDistance(a, b);
+    return PSVECSquareDistance((Vec *) a, (Vec *) b);
 }
 
 static inline f32 SeqVecDistance(SeqVec *a, SeqVec *b) {
-    return PSVECDistance(a, b);
+    return PSVECDistance((Vec *) a, (Vec *) b);
 }
 
 static inline void SeqVecCross(SeqVec *a, SeqVec *b, SeqVec *out) {
@@ -1529,12 +1514,9 @@ static inline void SeqVecLerp(SeqVec *b, SeqVec *a, SeqVec *out, f32 t) {
 }
 
 static inline void SeqMtxMultVec(SeqVec *out, void *m, SeqVec *in) {
-    PSMTXMultVec(m, in, out);
+    PSMTXMultVec(m, (Vec *) in, (Vec *) out);
 }
 
-extern void PSMTXTranspose(void *, void *);
-extern u32 PSMTXInverse(void *, void *);
-extern void PSMTXTrans(void *, f32, f32, f32);
 
 static inline void SeqMtxIdentity(void *m) {
     PSMTXIdentity(m);
@@ -1588,7 +1570,6 @@ static inline f32 SeqPopF(SeqTask *task) {
 }
 
 u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
-    extern int sprintf(char *, char *, ...);
     extern char lbl_801857C8[];
     char *data = lbl_801857C8;
     SeqVec *a;
@@ -1790,7 +1771,6 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
 }
 
 u32 *scrOpMtx(SeqCtx *ctx, SeqTask *task, u32 *p) {
-    extern int sprintf(char *, char *, ...);
     extern char lbl_801857C8[];
     char *data = lbl_801857C8;
     f32 (*a)[4];

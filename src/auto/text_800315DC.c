@@ -15,6 +15,7 @@
 #include "auto/text_800B083C.h"
 #include "game/d_put.h"
 #include "game/gl_shad.h"
+#include "dolphin/mtx.h"
 
 typedef struct HitTimer { u8 pad0[0x60]; s32 active; s32 time; s32 unk68; } HitTimer;
 
@@ -49,10 +50,6 @@ static inline void vec_lerpXYZ(f32 *x, f32 *y, f32 *z, f32 *from, f32 *to, f32 t
     *z = t * (to[2] - from[2]) + from[2];
 }
 
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
-extern void PSMTXConcat(void *, void *, void *);
-extern f32 PSVECMag(void *);
 typedef struct BtlObj { u8 pad0[0x38]; struct BtlObj *other; u8 pad3C[0xE4]; u32 actionFlags; u32 stateFlags; u8 pad128[4]; u32 attackFlags; s32 damageFlags; u8 pad134[0x10]; s16 hitCount; s16 addedHits; u8 pad148[0x134]; s32 attackPower; } BtlObj;
 
 static inline s32 hitAddShape2_idx(s16 *p, s32 i) {
@@ -73,8 +70,6 @@ static inline void *getJointMtx(u8 *model, s32 idx) {
     return *(u8 **)(*(u8 **)(model + 0x38) + idx * 0xB4 + 0xA8) + 0x44;
 }
 
-extern void PSMTXConcat(void *, void *, void *);
-extern f32 PSVECMag(void *);
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
@@ -134,7 +129,6 @@ static inline F7Joint *getJoint(u8 *model, s32 idx) {
     return &(*(F7Joint **)(model + 0x38))[idx];
 }
 
-extern void PSMTXMultVec(void *, f32 *, f32 *);
 
 static inline u8 *getModel(u8 *obj) {
     return *(u8 **)(obj + 0x108);
@@ -443,7 +437,7 @@ s32 hitAddShape(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3) {
                 v[1] = arg3[1];
                 v[2] = arg3[2];
                 pos = e->pos;
-                PSMTXMultVec(getJoint(model, idx)->jobj->mtx, v, pos);
+                PSMTXMultVec((f32 (*)[4]) (getJoint(model, idx)->jobj->mtx), (Vec *) v, (Vec *) pos);
                 e->prevPos[0] = pos[0];
                 e->prevPos[1] = pos[1];
                 e->prevPos[2] = pos[2];
@@ -510,7 +504,7 @@ s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
                         v[1] = arg3[1];
                         v[2] = arg3[2];
                         pos = e->pos;
-                        PSMTXMultVec(getJoint(model, idx)->jobj->mtx, v, pos);
+                        PSMTXMultVec((f32 (*)[4]) (getJoint(model, idx)->jobj->mtx), (Vec *) v, (Vec *) pos);
                         e->prevPos[0] = pos[0];
                         e->prevPos[1] = pos[1];
                         e->prevPos[2] = pos[2];
@@ -529,8 +523,8 @@ s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
                         v[0] = arg3[0];
                         v[1] = arg3[1];
                         v[2] = arg3[2];
-                        PSMTXMultVec(getJoint(model, idx2)->jobj->mtx, v, w);
-                        PSMTXMultVec(getJoint(model, idx)->jobj->mtx, v, v);
+                        PSMTXMultVec((f32 (*)[4]) (getJoint(model, idx2)->jobj->mtx), (Vec *) v, (Vec *) w);
+                        PSMTXMultVec((f32 (*)[4]) (getJoint(model, idx)->jobj->mtx), (Vec *) v, (Vec *) v);
                         e->pos[0] = farg0 * (v[0] - w[0]) + w[0];
                         e->pos[1] = farg0 * (v[1] - w[1]) + w[1];
                         e->pos[2] = farg0 * (v[2] - w[2]) + w[2];
@@ -562,7 +556,6 @@ s32 hitHasJoint(Fighter *obj, s32 id) {
 }
 
 void hitUpdatePositions(u8 *arg0, s32 arg1) {
-    extern void PSMTXMultVec(void *, f32 *, f32 *);
     F7Ent *e;
     f32 *py;
     f32 *pz;
@@ -596,11 +589,11 @@ void hitUpdatePositions(u8 *arg0, s32 arg1) {
                 vec_copy(e->prevPos, e->pos);
                 vec_copy(v, e->offset);
                 if (e->flags & 0x20000000) {
-                    PSMTXMultVec(getJointMtx(model, e->mtx2), v, w);
-                    PSMTXMultVec(getJointMtx(model, idx), v, v);
+                    PSMTXMultVec(getJointMtx(model, e->mtx2), (Vec *) v, (Vec *) w);
+                    PSMTXMultVec(getJointMtx(model, idx), (Vec *) v, (Vec *) v);
                     vec_lerpXYZ(&e->pos[0], py, pz, w, v, getHitBlend(e));
                 } else {
-                    PSMTXMultVec(getJointMtx(model, idx), v, e->pos);
+                    PSMTXMultVec(getJointMtx(model, idx), (Vec *) v, (Vec *) e->pos);
                 }
             }
         }
@@ -1268,7 +1261,7 @@ static inline void BtlVec_Set(BtlVec *v, f32 x, f32 y, f32 z) {
 }
 
 static inline f32 BtlVec_Length(BtlVec *v) {
-    return PSVECMag(v);
+    return PSVECMag((Vec *) v);
 }
 
 static inline f32 BtlVec_Dot(BtlVec *a, BtlVec *b) {
@@ -1276,7 +1269,7 @@ static inline f32 BtlVec_Dot(BtlVec *a, BtlVec *b) {
 }
 
 static inline void BtlVec_Normalize(BtlVec *v) {
-    f32 len = PSVECMag(v);
+    f32 len = PSVECMag((Vec *) v);
     if (0.0f != len) {
         BtlVec_Scale(v, v, 1.0f / len);
     }
@@ -1675,7 +1668,7 @@ s32 wallPush(void *arg, f32 *v) {
                     taskSendAll(0x200);
                 }
             } else if (*(u32 *)(p + 0x120) & 0x800) {
-                len = PSVECMag(p + 0x1FC);
+                len = PSVECMag((Vec *) (p + 0x1FC));
                 *(s32 *)(sysWork + 0x60) = 1;
                 *(s32 *)(sysWork + 0x64) = 0.01f * (*(s32 *)(p + 0x81C) * len);
                 *(s32 *)(sysWork + 0x68) = 1;
@@ -1683,7 +1676,7 @@ s32 wallPush(void *arg, f32 *v) {
                     taskSendAll(0x200);
                 }
             } else {
-                len = PSVECMag(p + 0x1FC);
+                len = PSVECMag((Vec *) (p + 0x1FC));
                 *(s32 *)(sysWork + 0x60) = 1;
                 *(s32 *)(sysWork + 0x64) = 0.01f * (*(s32 *)(p + 0x81C) * len);
                 *(s32 *)(sysWork + 0x68) = 0;
@@ -1710,7 +1703,7 @@ s32 wallPush(void *arg, f32 *v) {
             colSumPush((LstHead *)(btlHitWork + 0x18));
             info->hitDir.y = 0.0f;
             if (!(__fabs(hitDir->x) < BTL_VEC_EPSILON) || !(__fabs(info->hitDir.z) < BTL_VEC_EPSILON)) {
-                len = PSVECMag(hitDir);
+                len = PSVECMag((Vec *) hitDir);
                 if (best < len) {
                     best = len;
                     pushVec->x = hitDir->x;
@@ -1822,7 +1815,7 @@ s32 wallPushRingOut(void *arg) {
         }
         if (!(Btl_Abs(hitDir->x) < BTL_VEC_EPSILON) || !(Btl_Abs(info->hitDir.z) < BTL_VEC_EPSILON)) {
             info->hitDir.y = 0.0f;
-            len = PSVECMag(hitDir);
+            len = PSVECMag((Vec *) hitDir);
             if (best < len) {
                 best = len;
                 pushVec->x = hitDir->x;
@@ -1979,8 +1972,6 @@ void chrPrintHit(char *arg0, s32 unused) {
 }
 
 void chrDrawCollision(u8 *arg0) {
-    extern void PSMTXRotRad(void *, s32, f32);
-    extern void PSMTXConcat(void *, void *, void *);
     u8 sp70[0x30];
     u8 sp40[0x30];
     u8 sp10[0x30];
@@ -2013,9 +2004,9 @@ void chrDrawCollision(u8 *arg0) {
             dbgDrawTriangle(0, sp70, (void *)0xFF0000C8, 5.0f, 1.0f);
             a = (f32)(*(s32 *)(arg0 + 0x190) + *(s32 *)(arg0 + 0x278));
             a /= 182.04f;
-            PSMTXRotRad(sp40, 0x79, 0.017453292f * truncDecimals(2, -a));
-            PSMTXRotRad(sp10, 0x78, 0.017453292f * truncDecimals(2, (f32)(0x4000 - *(s32 *)(arg0 + 0x280)) / 182.04f));
-            PSMTXConcat(sp40, sp10, sp10);
+            PSMTXRotRad((f32 (*)[4]) sp40, 0x79, 0.017453292f * truncDecimals(2, -a));
+            PSMTXRotRad((f32 (*)[4]) sp10, 0x78, 0.017453292f * truncDecimals(2, (f32)(0x4000 - *(s32 *)(arg0 + 0x280)) / 182.04f));
+            PSMTXConcat((f32 (*)[4]) sp40, (f32 (*)[4]) sp10, (f32 (*)[4]) sp10);
             mtxCopyTrans(sp70, sp40);
             mtxCopyTrans(sp70, sp10);
             dbgDrawQuad(0, sp40, (void *)0xFF00C8, 6.0f, 0.01f);

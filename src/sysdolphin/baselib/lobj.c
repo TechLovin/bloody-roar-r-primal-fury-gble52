@@ -7,6 +7,9 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/wobj.h"
+#include "dolphin/gx.h"
+#include "dolphin/mtx.h"
+#include "dolphin/os.h"
 typedef struct HSD_LObj {
     /* 0x00 */ void *vt;
     /* 0x04 */ u32 ref_count;
@@ -36,7 +39,6 @@ typedef struct Src142200 {
 } Src142200;
 extern s32 *tbl;
 struct Vec12_80140DBC { s32 a, b, c; };
-extern void OSReport(const char *, ...);
 typedef struct ListNode80164 {
     struct ListNode80164 *next;
     u32 *data;
@@ -263,8 +265,6 @@ void HSD_LObjReqAnimAll(void *arg0, f32 farg0) {
     }
 }
 void HSD_LObjGetLightVector(void *arg0, void *arg1) {
-    extern void PSVECSubtract(void *, void *, void *);
-    extern void PSVECNormalize(void *, void *);
     struct V12 { s32 a, b, c; };
     extern struct V12 lbl_8017B2D0;
     extern struct V12 lbl_8017B2DC;
@@ -273,14 +273,13 @@ void HSD_LObjGetLightVector(void *arg0, void *arg1) {
     if (arg0 != NULL) {
         HSD_LObjGetPosition(arg0, &v1);
         HSD_LObjGetInterest(arg0, &v2);
-        PSVECSubtract(&v2, &v1, arg1);
+        PSVECSubtract((Vec *) &v2, (Vec *) &v1, arg1);
         PSVECNormalize(arg1, arg1);
     }
 }
 void HSD_LObjSetup(u8* self, u8* col, f32 val) {
     extern void GXInitLightAttn(void*, f32, f32, f32, f32, f32, f32);
     extern void GXInitLightColor(void*, s32*);
-    extern void GXLoadLightObjImm(void*, s32);
     s32 tmp;
     s32 pad;
     u16 fl = *(u16*)(self + 8);
@@ -296,7 +295,7 @@ void HSD_LObjSetup(u8* self, u8* col, f32 val) {
             *(u16*)(self + 8) |= 0x80;
         }
         if (*(u16*)(self + 8) & 0x80) {
-            GXLoadLightObjImm(self + 0x50, *(s32*)(self + 0x4c));
+            GXLoadLightObjImm((GXLightObj *) (self + 0x50), *(s32*)(self + 0x4c));
             *(u16*)(self + 8) &= ~0x80;
         }
     }
@@ -307,14 +306,12 @@ void HSD_LObjSetup(u8* self, u8* col, f32 val) {
             *(u16*)(self + 8) |= 0x100;
         }
         if (*(u16*)(self + 8) & 0x100) {
-            GXLoadLightObjImm(self + 0x94, *(s32*)(self + 0x90));
+            GXLoadLightObjImm((GXLightObj *) (self + 0x94), *(s32*)(self + 0x90));
             *(u16*)(self + 8) &= ~0x100;
         }
     }
 }
 void HSD_LObjSetupSpecularInit(s32 arg) {
-    extern void PSVECSubtract(void *, void *, void *);
-    extern void PSVECAdd(void *, void *, void *);
     extern void GXInitLightDir(void *, f32, f32, f32);
     f32 *pmtx = (f32 *)arg;
     s32 i;
@@ -328,7 +325,7 @@ void HSD_LObjSetupSpecularInit(s32 arg) {
     cdir[0] = pmtx[3];
     cdir[1] = pmtx[7];
     cdir[2] = pmtx[11];
-    PSVECNormalize(cdir, ncdir);
+    PSVECNormalize((Vec *) cdir, (Vec *) ncdir);
     num = HSD_LObjGetNbActive();
     for (i = 0; i < num; i++) {
         lobj = HSD_LObjGetActiveByIndex(i);
@@ -336,18 +333,18 @@ void HSD_LObjSetupSpecularInit(s32 arg) {
             switch (lobj->flags & 3) {
             case 2:
             case 3:
-                PSVECSubtract(cdir, lobj->lvec, ldir);
-                PSVECNormalize(ldir, ldir);
-                PSVECAdd(ldir, ncdir, half);
+                PSVECSubtract((Vec *) cdir, (Vec *) lobj->lvec, (Vec *) ldir);
+                PSVECNormalize((Vec *) ldir, (Vec *) ldir);
+                PSVECAdd((Vec *) ldir, (Vec *) ncdir, (Vec *) half);
                 break;
             case 1:
-                PSVECAdd(lobj->lvec, ncdir, half);
+                PSVECAdd((Vec *) lobj->lvec, (Vec *) ncdir, (Vec *) half);
                 break;
             default:
                 __assert(&lbl_801FF0D0, 0x26B, &lbl_801FF0D8);
                 break;
             }
-            PSVECNormalize(half, half);
+            PSVECNormalize((Vec *) half, (Vec *) half);
             GXInitLightDir(lobj->spec_lightobj, half[0], half[1], half[2]);
             lobj->flags |= 0x100;
         }
@@ -356,10 +353,6 @@ void HSD_LObjSetupSpecularInit(s32 arg) {
 void setup_spec_lightobj(u8 *self, void *arg1, s32 arg2) {
     extern void GXInitLightColor(void *, void *);
     extern void GXInitLightAttn(void *, f32, f32, f32, f32, f32, f32);
-    extern void PSMTXMultVec(void *, void *, void *);
-    extern void PSMTXMultVecSR(void *, void *, void *);
-    extern void PSVECSubtract(void *, void *, void *);
-    extern void PSVECNormalize(void *, void *);
     extern struct Vec12_80140DBC lbl_8017B2D0;
     extern struct Vec12_80140DBC lbl_8017B2DC;
     extern s32 lobjMaskSpecular;
@@ -375,7 +368,7 @@ void setup_spec_lightobj(u8 *self, void *arg1, s32 arg2) {
         case 2:
         case 3:
             HSD_LObjGetPosition(self, self + 0x3C);
-            PSMTXMultVec(arg1, self + 0x3C, self + 0x3C);
+            PSMTXMultVec(arg1, (Vec *) (self + 0x3C), (Vec *) (self + 0x3C));
             break;
         case 1: {
             struct Vec12_80140DBC v2;
@@ -385,11 +378,11 @@ void setup_spec_lightobj(u8 *self, void *arg1, s32 arg2) {
             if (self != 0) {
                 HSD_LObjGetPosition(self, &v1);
                 HSD_LObjGetInterest(self, &v2);
-                PSVECSubtract(&v2, &v1, self + 0x3C);
-                PSVECNormalize(self + 0x3C, self + 0x3C);
+                PSVECSubtract((Vec *) &v2, (Vec *) &v1, (Vec *) (self + 0x3C));
+                PSVECNormalize((Vec *) (self + 0x3C), (Vec *) (self + 0x3C));
             }
-            PSMTXMultVecSR(arg1, self + 0x3C, self + 0x3C);
-            PSVECNormalize(self + 0x3C, self + 0x3C);
+            PSMTXMultVecSR(arg1, (Vec *) (self + 0x3C), (Vec *) (self + 0x3C));
+            PSVECNormalize((Vec *) (self + 0x3C), (Vec *) (self + 0x3C));
             break;
         }
         default:
@@ -406,9 +399,7 @@ void setup_point_lightobj(u8 *arg0, void *arg1) {
     extern void GXInitLightAttn(void *, f32, f32, f32, f32, f32, f32);
     extern void GXInitLightSpot(void *, s32, f32);
     extern void GXInitLightDistAttn(void *, s32, f32, f32);
-    extern void GXInitLightPos(void *, f32, f32, f32);
     extern void GXInitLightColor(void *, s32 *);
-    extern void PSMTXMultVec(void *, f32 *, f32 *);
     f32 v[3];
     s32 sp10[1];
     s32 *p = sp10;
@@ -416,9 +407,9 @@ void setup_point_lightobj(u8 *arg0, void *arg1) {
     GXInitLightColor(arg0 + 0x50, p);
     *(s32 *)(arg0 + 0x14) = *(s32 *)(arg0 + 0x10);
     HSD_LObjGetPosition(arg0, v);
-    PSMTXMultVec(arg1, v, v);
-    GXInitLightPos(arg0 + 0x50, v[0], v[1], v[2]);
-    GXInitLightPos(arg0 + 0x94, v[0], v[1], v[2]);
+    PSMTXMultVec(arg1, (Vec *) v, (Vec *) v);
+    GXInitLightPos((GXLightObj *) (arg0 + 0x50), v[0], v[1], v[2]);
+    GXInitLightPos((GXLightObj *) (arg0 + 0x94), v[0], v[1], v[2]);
     if (*(u16 *)(arg0 + 8) & 0x40) {
         GXInitLightAttn(arg0 + 0x50, 1.0f, 0.0f, 0.0f, *(f32 *)(arg0 + 0x2C), *(f32 *)(arg0 + 0x30), *(f32 *)(arg0 + 0x34));
         return;
@@ -438,30 +429,25 @@ void setup_spot_lightobj(u8 *arg0, void *arg1) {
     extern void GXInitLightAttn(void *, f32, f32, f32, f32, f32, f32);
     extern void GXInitLightSpot(void *, s32, f32);
     extern void GXInitLightDistAttn(void *, s32, f32, f32);
-    extern void GXInitLightPos(void *, f32, f32, f32);
     extern void GXInitLightDir(void *, f32, f32, f32);
-    extern void PSMTXMultVec(void *, f32 *, f32 *);
-    extern void PSMTXMultVecSR(void *, f32 *, f32 *);
-    extern void PSVECSubtract(void *, void *, f32 *);
-    extern void PSVECNormalize(f32 *, f32 *);
     f32 v[3];
     f32 w[3];
     V3i sp1C;
     V3i sp10;
     HSD_LObjGetPosition(arg0, v);
-    PSMTXMultVec(arg1, v, v);
+    PSMTXMultVec(arg1, (Vec *) v, (Vec *) v);
     sp10 = lbl_8017B2D0;
     sp1C = lbl_8017B2DC;
     if (arg0 != NULL) {
         HSD_LObjGetPosition(arg0, &sp10);
         HSD_LObjGetInterest(arg0, &sp1C);
-        PSVECSubtract(&sp1C, &sp10, w);
-        PSVECNormalize(w, w);
+        PSVECSubtract((Vec *) &sp1C, (Vec *) &sp10, (Vec *) w);
+        PSVECNormalize((Vec *) w, (Vec *) w);
     }
-    PSMTXMultVecSR(arg1, w, w);
-    PSVECNormalize(w, w);
-    GXInitLightPos(arg0 + 0x50, v[0], v[1], v[2]);
-    GXInitLightPos(arg0 + 0x94, v[0], v[1], v[2]);
+    PSMTXMultVecSR(arg1, (Vec *) w, (Vec *) w);
+    PSVECNormalize((Vec *) w, (Vec *) w);
+    GXInitLightPos((GXLightObj *) (arg0 + 0x50), v[0], v[1], v[2]);
+    GXInitLightPos((GXLightObj *) (arg0 + 0x94), v[0], v[1], v[2]);
     GXInitLightDir(arg0 + 0x50, w[0], w[1], w[2]);
     if (*(u16 *)(arg0 + 8) & 0x40) {
         GXInitLightAttn(arg0 + 0x50, *(f32 *)(arg0 + 0x20), *(f32 *)(arg0 + 0x24), *(f32 *)(arg0 + 0x28), *(f32 *)(arg0 + 0x2C), *(f32 *)(arg0 + 0x30), *(f32 *)(arg0 + 0x34));
@@ -519,21 +505,19 @@ static inline void activate_light(HSD_LObj **active_lights, HSD_LObj *lobj) {
     lobj->id = HSD_Index2LightID(idx);
 }
 static inline void setup_infinite_lightobj(HSD_LObj *lobj, void *vmtx) {
-    extern void PSMTXMultVec(void *, f32 *, f32 *);
-    extern void GXInitLightPos(void *, f32, f32, f32);
     extern void GXInitLightAttn(void *, f32, f32, f32, f32, f32, f32);
     f32 v[3];
     HSD_LObjGetPosition(lobj, v);
     v[0] *= 1048576.0f;
     v[1] *= 1048576.0f;
     v[2] *= 1048576.0f;
-    PSMTXMultVec(vmtx, v, v);
+    PSMTXMultVec(vmtx, (Vec *) v, (Vec *) v);
     if (lobj->flags & 4) {
-        GXInitLightPos(lobj->lightobj, v[0], v[1], v[2]);
+        GXInitLightPos((GXLightObj *) lobj->lightobj, v[0], v[1], v[2]);
         GXInitLightAttn(lobj->lightobj, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
     }
     if (lobj->flags & 8) {
-        GXInitLightPos(lobj->spec_lightobj, v[0], v[1], v[2]);
+        GXInitLightPos((GXLightObj *) lobj->spec_lightobj, v[0], v[1], v[2]);
     }
 }
 static inline void setup_diffuse_lightobj(HSD_LObj *lobj) {
@@ -972,7 +956,6 @@ s32 LObjLoad(Dst142200 *self, Src142200 *src) {
     extern char lbl_801A6110[];
     extern M2C_UNK lbl_801FF0D0;
     extern M2C_UNK lbl_801FF0F0;
-    extern void OSReport(const char *, ...);
     f32 *s;
 
     HSD_LObjSetColor(self, src->color);

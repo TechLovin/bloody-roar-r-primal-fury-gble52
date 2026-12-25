@@ -10,13 +10,10 @@
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/psinterpret.h"
 #include "sysdolphin/baselib/random.h"
+#include "dolphin/mtx.h"
 
 extern u8 gobjKindJObj;
 
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
@@ -28,7 +25,6 @@ extern u8 sysWork[];
 extern s16 pauseState[];
 extern void HSD_JObjSetFlags(void *, int);
 extern void HSD_JObjClearFlags(void *, int);
-extern void PSMTXCopy(void *, void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
@@ -36,14 +32,11 @@ typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *s
 
 struct EOwner;
 void modelUpdate(EOwner *p);
-extern void PSMTXCopy(void *dst, void *src);
 void colSetEnable(s32 a0, s32 arg1);
 void colSetLink(F7NodeA *a, F7ListA *b);
 void colSetUnlink(F7NodeA *a, F7ListA *b);
 f32 colSumPush(LstHead *arg0);
 void *colTestShape(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
-extern f32 PSVECMag(void *);
-f32 PSVECMag(void *);
 extern s32 shardTask();
 typedef struct {
     f32 x, y, z;
@@ -151,7 +144,7 @@ static inline void addVec(ShardVec *dst, ShardVec *src) {
 }
 
 static inline f32 getVecLength(ShardVec *vec) {
-    return PSVECMag(vec);
+    return PSVECMag((Vec *) vec);
 }
 
 static inline f32 limitShardDist(f32 dist) {
@@ -237,7 +230,7 @@ s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type) {
     work->entries = work->entryBuf;
     colSetEnable((s32)work->node, 2);
     getMtxPos((f32 *)(src->parts[partNo].bone + 0x44), (ShardVec *)&base);
-    PSMTXCopy(src->parts[partNo].bone + 0x44, work->model->parts[0].mtx);
+    PSMTXCopy((f32 (*)[4]) (src->parts[partNo].bone + 0x44), work->model->parts[0].mtx);
     work->model->parts[0].flags |= 0x1E0;
     modelUpdate((void *)work->model);
     n = 0;
@@ -311,7 +304,7 @@ static inline u32 isLandingHit(u32 flags) {
 }
 
 static inline void normalizeVec(ShardVec *dst, ShardVec *src) {
-    f32 len = PSVECMag(src);
+    f32 len = PSVECMag((Vec *) src);
     if (0.0f != len) {
         f32 scale = 1.0f / len;
         dst->x = src->x * scale;
@@ -327,8 +320,6 @@ s32 shardTask(ShardWork *work, u32 arg1) {
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void *colTestShape(char *, s32, s32, s32, LstHead *);
     extern f32 colSumPush(LstHead *);
-    extern void PSMTXInverse(void *, void *);
-    extern void PSMTXMultVecSR(void *, ShardVec *, ShardVec *);
     extern void *psStartGenerator(s32, s32, s32);
     extern void modelUpdate(void *);
     s32 state;
@@ -393,10 +384,10 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                         }
                         if (!isLandingHit(flags)) {
                             colSumPush((LstHead *)(btlHitWork + 0x18));
-                            PSMTXInverse(first + 0x44, mtx);
+                            PSMTXInverse((f32 (*)[4]) (first + 0x44), mtx);
                             normalizeVec(&dir, (ShardVec *)(sysWork + 0xF60));
-                            PSMTXMultVecSR(mtx, (ShardVec *)(sysWork + 0xF60), &push);
-                            PSMTXMultVecSR(mtx, &dir, &dir);
+                            PSMTXMultVecSR(mtx, (Vec *) (sysWork + 0xF60), (Vec *) &push);
+                            PSMTXMultVecSR(mtx, (Vec *) &dir, (Vec *) &dir);
                             vecBounce(&work->vel[n].x, &dir.x, 0.2f);
                             part->pos.x += push.x;
                             part->pos.y += push.y;
@@ -603,7 +594,7 @@ s32 stageBreakCreate(char *arg0, s32 *arg1, f32 *arg2) {
             v.y -= arg2[1];
             v.z -= arg2[2];
             v.y = 0.0f;
-            len = PSVECMag((f32 *)&v);
+            len = PSVECMag((Vec *) &v);
             v.x *= 0.01f;
             v.y *= 0.01f;
             v.z *= 0.01f;

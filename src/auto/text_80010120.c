@@ -20,6 +20,7 @@
 #include "sysdolphin/baselib/mtx.h"
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/tev.h"
+#include "dolphin/mtx.h"
 
 static inline void unlink_node(void **x) {
     void **p = (void **)x[2];
@@ -28,7 +29,6 @@ static inline void unlink_node(void **x) {
     n[1] = p;
 }
 
-extern void PSMTXConcat(void *, void *, void *);
 
 #define modelUpdateRoot(o, s, m) do { \
     if (*(u32 *)(s) & 8) { \
@@ -43,7 +43,6 @@ extern void PSMTXConcat(void *, void *, void *);
     *(u32 *)(s) |= 0x1D0; \
 } while (0)
 
-extern void PSMTXConcat(void *, void *, void *);
 typedef struct F123F { u32 w; } F123F;
 typedef struct F123S { F123F fl; u8 pad[0xA0]; u8 *unkA4; u8 *unkA8; } F123S;
 
@@ -97,7 +96,6 @@ typedef struct Ent12 {
 } Ent12;
 extern char mainHeap[];
 extern int heapAlloc();
-extern void PSMTXIdentity(void *);
 extern char lbl_801FD918;
 extern char lbl_801FD920;
 extern void HSD_JObjSetFlags(void *, int);
@@ -144,7 +142,6 @@ extern s32 jobjFindDObjIndex;
 extern s32 jobjFindDObjWanted;
 extern void *jobjFindResult;
 extern void *jobjFindDObjResult;
-extern void PSMTXCopy(void *, void *);
 typedef struct EVt { u8 pad[0x40]; void *make_mtx; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; u8 padB0[4]; } ESlot;
@@ -332,10 +329,10 @@ void *modelCreate(void *arg0, s32 arg1, s32 arg2) {
     o[70] = -1;
     o[69] = 0;
     o[71] = -1;
-    PSMTXIdentity(o + 15);
-    PSMTXIdentity(o + 27);
-    PSMTXIdentity(o + 39);
-    PSMTXIdentity(o + 51);
+    PSMTXIdentity((f32 (*)[4]) (o + 15));
+    PSMTXIdentity((f32 (*)[4]) (o + 27));
+    PSMTXIdentity((f32 (*)[4]) (o + 39));
+    PSMTXIdentity((f32 (*)[4]) (o + 51));
     o[63] = 0;
     if (sz != 0) {
         o[14] = (s32)(o + 72);
@@ -589,7 +586,6 @@ void jointMakeMtx(void *a0, void *a1, void *a2) {
 
 void jobjMakeMtx(O10BAC *self) {
     extern void PSMTXConcat(void *, void *, void *);
-    extern void PSMTXMultVec(void *, void *, void *);
     S10BAC2 *s;
     void *dst;
     V10BAC *scale;
@@ -679,7 +675,7 @@ void jobjMakeMtx(O10BAC *self) {
             if (self->m7C != NULL && (target = self->m7C->f18) != NULL) {
                 V10BAC pos;
                 jobjSetupMatrix(target);
-                PSMTXMultVec(target->m44, &self->m38, &pos);
+                PSMTXMultVec((f32 (*)[4]) target->m44, (Vec *) &self->m38, (Vec *) &pos);
                 *(f32 *)((u8 *)self + 0x50) = pos.x;
                 *(f32 *)((u8 *)self + 0x60) = pos.y;
                 *(f32 *)((u8 *)self + 0x70) = pos.z;
@@ -716,7 +712,7 @@ void jobjMakeMtx(O10BAC *self) {
         if (self->m7C != NULL && (target = self->m7C->f18) != NULL) {
             V10BAC pos;
             jobjSetupMatrix(target);
-            PSMTXMultVec(target->m44, &self->m38, &pos);
+            PSMTXMultVec((f32 (*)[4]) target->m44, (Vec *) &self->m38, (Vec *) &pos);
             *(f32 *)((u8 *)self + 0x50) = pos.x;
             *(f32 *)((u8 *)self + 0x60) = pos.y;
             *(f32 *)((u8 *)self + 0x70) = pos.z;
@@ -779,7 +775,7 @@ void modelInitJoints(void *a0, s32 unused) {
                 if (1.0f == *(f32 *)(p + 0x20) && 1.0f == *(f32 *)(p + 0x24) && 1.0f == *(f32 *)(p + 0x28)
                     && 0.0f == *(f32 *)(p + 0x2C) && 0.0f == *(f32 *)(p + 0x30) && 0.0f == *(f32 *)(p + 0x34)
                     && 0.0f == *(f32 *)(p + 0x14) && 0.0f == *(f32 *)(p + 0x18) && 0.0f == *(f32 *)(p + 0x1C)) {
-                    PSMTXIdentity(*(char **)(arg0 + 0x38) + i * 0xB4 + 0x74);
+                    PSMTXIdentity((f32 (*)[4]) (*(char **)(arg0 + 0x38) + i * 0xB4 + 0x74));
                 } else {
                     *(u32 *)(*(char **)(arg0 + 0x38) + i * 0xB4) |= 0x20;
                     HSD_MtxSRT((f32 *) (*(char **)(arg0 + 0x38) + i * 0xB4 + 0x74), (f32 *) (p + 0x20), (f32 *) (p + 0x14), (f32 *) (p + 0x2C), 0);
@@ -793,7 +789,7 @@ void modelInitJoints(void *a0, s32 unused) {
 void modelHookJoints(EOwner *p, s32 mode) {
     u8 sp[0x30];
     s32 i;
-    PSMTXIdentity(sp);
+    PSMTXIdentity((f32 (*)[4]) sp);
     for (i = 0; i < p->count; i++) {
         ESlot *s = (ESlot *)((char *)p->slots + i * 0xB4);
         EObj *o = s->obj;
@@ -881,7 +877,7 @@ void modelUpdate(EOwner *p) {
     if (p->slots != NULL) {
         s = p->slots;
         if (*(void **)((char *)s + 0xA8) != NULL) {
-            PSMTXCopy(*(char **)((char *)s + 0xA8) + 0x44, (char *)p + 0x6C);
+            PSMTXCopy((f32 (*)[4]) (*(char **)((char *)s + 0xA8) + 0x44), (f32 (*)[4]) ((char *)p + 0x6C));
         }
     }
 }
@@ -909,7 +905,7 @@ static inline void eowner_set_mtx_dirty(EOwner *p) {
 
 static inline void eowner_copy_mtx(EOwner *p) {
     if (p->slots != NULL && p->slots->obj != NULL) {
-        PSMTXCopy((char *)p->slots->obj + 0x44, (char *)p + 0x6C);
+        PSMTXCopy((f32 (*)[4]) ((char *)p->slots->obj + 0x44), (f32 (*)[4]) ((char *)p + 0x6C));
     }
 }
 
@@ -921,6 +917,7 @@ void modelUpdateAll(EOwner *p) {
 }
 
 void modelUpdateRootMtx(void *a0, s32 arg1) {
+    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     T10BAC *owner = a0;
     S10BAC2 *s = owner->m38;
     O10BAC *obj = s->mA8;
@@ -967,6 +964,7 @@ static inline f32 tbl_cos(s32 angle) {
 }
 
 void modelSetAngle(char *o, int angle) {
+    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     f32 x, y, z;
     char *s = *(char **)(o + 0x38);
     char *m = *(char **)(s + 0xA8);
@@ -1025,6 +1023,7 @@ void modelSetAngle(char *o, int angle) {
 }
 
 static inline void owner_concat(void *a0) {
+    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     T10BAC *owner = a0;
     O10BAC *obj;
     S10BAC2 *s = owner->m38;
@@ -1042,6 +1041,7 @@ static inline void owner_concat(void *a0) {
 }
 
 static inline void owner_setup(void *a0) {
+    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     T10BAC *owner = a0;
     S10BAC2 *s = owner->m38;
     O10BAC *obj = s->mA8;
@@ -1061,6 +1061,7 @@ static inline void owner_setup(void *a0) {
 }
 
 static inline void mtx_concat_rot_y(void *mtx, f32 sn, f32 cs) {
+    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     f32 rot[3][4];
     rot[0][0] = cs;
     rot[0][1] = 0.0f;
@@ -1078,6 +1079,7 @@ static inline void mtx_concat_rot_y(void *mtx, f32 sn, f32 cs) {
 }
 
 static inline void mtx_concat_rot_x(void *mtx, f32 sn, f32 cs) {
+    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     f32 rot[3][4];
     rot[0][0] = 1.0f;
     rot[0][1] = 0.0f;
@@ -1095,6 +1097,7 @@ static inline void mtx_concat_rot_x(void *mtx, f32 sn, f32 cs) {
 }
 
 void modelRotate(char *o, int angle) {
+    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     f32 x, y, z;
     char *m = *(char **)(*(char **)(o + 0x38) + 0xA8);
 
@@ -1124,6 +1127,7 @@ void modelRotate(char *o, int angle) {
 }
 
 void modelSetPos(u8 *o, f32 *arg1) {
+    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     f32 v[3];
     if (*(u32 *)o & 0x400) {
         modelGetPos(o, v);
@@ -1141,6 +1145,7 @@ void modelSetPos(u8 *o, f32 *arg1) {
 }
 
 void modelMove(u8 *arg0, f32 *arg1) {
+    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     if (*(u32 *)arg0 & 0x400) {
         *(f32 *)(arg0 + 0xA8) += arg1[0];
         *(f32 *)(arg0 + 0xB8) += arg1[1];
@@ -1155,6 +1160,7 @@ void modelMove(u8 *arg0, f32 *arg1) {
 }
 
 s32 modelGetAngle(void *arg0) {
+    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     u8 *a = arg0;
     u8 *p = *(u8 **)(a + 0x38);
     u8 *q = *(u8 **)(p + 0xA8);
@@ -1175,6 +1181,7 @@ s32 modelGetAngle(void *arg0) {
 }
 
 void modelGetPos(void *arg0, f32 *arg1) {
+    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     u8 *a = arg0;
     u8 *p = *(u8 **)(a + 0x38);
     u8 *q = *(u8 **)(p + 0xA8);
@@ -1196,7 +1203,6 @@ void modelGetPos(void *arg0, f32 *arg1) {
     arg1[2] = *(f32 *)(q + 0x70);
 }
 
-extern void PSMTXCopy(void *dst, void *src);
 void modelCopyPose(u8 *dst, u8 *src, s32 count) {
     s32 pad[2];
     V3_8001295C *d, *s;
@@ -1205,14 +1211,14 @@ void modelCopyPose(u8 *dst, u8 *src, s32 count) {
     V4_8001295C *d4, *s4;
     s32 off;
     s32 i;
-    PSMTXCopy(src + 0x3C, dst + 0x3C);
-    PSMTXCopy(src + 0x9C, dst + 0x9C);
-    PSMTXCopy(src + 0xCC, dst + 0xCC);
+    PSMTXCopy((f32 (*)[4]) (src + 0x3C), (f32 (*)[4]) (dst + 0x3C));
+    PSMTXCopy((f32 (*)[4]) (src + 0x9C), (f32 (*)[4]) (dst + 0x9C));
+    PSMTXCopy((f32 (*)[4]) (src + 0xCC), (f32 (*)[4]) (dst + 0xCC));
     i = 0;
     off = 0;
     pad[0] = 0;
     for (; i < count; i++) {
-        PSMTXCopy(*(u8 **)(*(u8 **)(src + 0x38) + off + 0xA8) + 0x44, *(u8 **)(*(u8 **)(dst + 0x38) + off + 0xA8) + 0x44);
+        PSMTXCopy((f32 (*)[4]) (*(u8 **)(*(u8 **)(src + 0x38) + off + 0xA8) + 0x44), (f32 (*)[4]) (*(u8 **)(*(u8 **)(dst + 0x38) + off + 0xA8) + 0x44));
         s = (V3_8001295C *)(*(u8 **)(src + 0x38) + off + 4);
         d = (V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 4);
         d->x = s->x; d->y = s->y; d->z = s->z;
@@ -1256,7 +1262,7 @@ void modelShiftJoints(char *arg0) {
             jobjFindIndex = -1;
             jobjFindResult = *(void **)(*(char **)(arg0 + 0x38) + 0xA8);
             HSD_JObjWalkTree(*(void **)(arg0 + 0x30), jobjShiftPos, 0);
-            PSMTXCopy(*(char **)(*(char **)(arg0 + 0x38) + 0xA8) + 0x44, arg0 + 0x6C);
+            PSMTXCopy((f32 (*)[4]) (*(char **)(*(char **)(arg0 + 0x38) + 0xA8) + 0x44), (f32 (*)[4]) (arg0 + 0x6C));
         }
     }
 }

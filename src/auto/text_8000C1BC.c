@@ -10,6 +10,7 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/initialize.h"
 #include "sysdolphin/baselib/objalloc.h"
+#include "string.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
@@ -61,12 +62,10 @@ extern s32 osHeapBlockCount;
 extern s32 lbl_801FF4A8;
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct PHead2 { u32 a[3]; u32 unkC; u32 b[2]; PNode *unk18; } PHead2;
-extern void strcpy(void *, u32 *);
 typedef struct { char pad0[0x14]; u32 f14; char pad18[8]; } E20;
 typedef struct { s32 f0; s32 f4; E20 *f8; } E4;
 typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
-extern s32 strlen(const char *);
 extern s32 packMax;
 extern E88 *packTable;
 extern E88 *packFound;
@@ -142,7 +141,7 @@ s32 fcacheAdd(s32 arg0) {
     s32 len;
     s32 end;
     for (i = 0; i < fileCache.count; i++) {
-        if (strcmp(fileCache.entries[i * 3], arg0) == 0) {
+        if (strcmp((const char *) (fileCache.entries[i * 3]), (const char *) arg0) == 0) {
             if ((u32)fileCache.entries[i * 3 + 2] != 0) {
                 return i;
             }
@@ -171,7 +170,7 @@ s32 fcacheAdd(s32 arg0) {
         fileCache.entries[i * 3] = arg0;
     } else {
         fileCache.entries[i * 3] = fileCache.nameEnd;
-        strcpy((void *)fileCache.nameEnd, (u32 *)arg0);
+        strcpy((void *)fileCache.nameEnd, (const char *) arg0);
         len = strlen((char *)arg0) + 1;
         end = fileCache.nameEnd + len;
         if ((u32)(end - fileCache.nameBuf) >= (u32)fileCache.nameBufSize) {
@@ -199,7 +198,7 @@ s32 fcacheFind(s32 arg0) {
         return -2;
     }
     for (i = 0; i < fileCache.count; i++) {
-        if (strcmp(fileCache.entries[i * 3], arg0) == 0) {
+        if (strcmp((const char *) (fileCache.entries[i * 3]), (const char *) arg0) == 0) {
             if ((u32)fileCache.entries[i * 3 + 2] != 0) {
                 return i;
             }

@@ -3,8 +3,12 @@
 #include "auto/text_801710F0.h"
 #include "game/exhvqm4read.h"
 #include "game/hvqm_player.h"
+#include "dolphin/dtk.h"
+#include "dolphin/dvd.h"
+#include "dolphin/os.h"
+#include "dolphin/vi.h"
+#include "string.h"
 
-extern void DCStoreRange(void *, s32);
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
 
@@ -68,9 +72,6 @@ extern s32 hvqmStartDelay;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern f32 lbl_80201578;
 extern f32 lbl_8020157C;
-s64 OSGetTime();
-int OSDisableInterrupts();
-int OSRestoreInterrupts();
 
 static inline void *q_pop(void **head) {
     void **n;
@@ -126,13 +127,11 @@ typedef struct RingOut {
     u32 frameNo;
     s32 bytesLeft;
 } RingOut;
-extern void strcpy(void *, u32 *);
 extern char mainHeap[];
 extern int heapAlloc();
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
-extern void DVDClose(void *, s32);
 extern void heapFree(void *, s32);
 void *memcpy(void *, const void *, unsigned long);
 void *memcpy(void *, const void *, unsigned long);
@@ -142,9 +141,6 @@ extern void *memset(void *, int, u32);
 
 #undef memcpy
 
-extern void strcpy(void *, u32 *);
-extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-extern void OSPanic(char *, int, char *, ...);
 extern void *memset(void *, int, unsigned long);
 
 #pragma push
@@ -152,8 +148,6 @@ extern void *memset(void *, int, unsigned long);
 #pragma opt_strength_reduction on
 #pragma auto_inline on
 s32 hvqmGetFreeFrame(u8 *a, u8 *b, u32 n) {
-    extern int OSDisableInterrupts(void);
-    extern void OSRestoreInterrupts(int);
     Slot800E9174 **list = (Slot800E9174 **)b;
     s32 ret;
     u32 i;
@@ -411,8 +405,6 @@ u8 *hvqmDecodeStart(u8 *p, u32 n) {
     extern char mainHeap[];
     extern void *heapAlloc(void *, s32);
     extern s32 OSReceiveMessage(void *, void *, s32);
-    extern s32 OSCreateThread(void *, void *, s32, void *, s32, s32, s32);
-    extern void OSResumeThread(void *);
     extern void HVQM4SetBuffer(void *, s32, s32);
     extern void *memset(void *, int, u32);
     u8 sp10[4];
@@ -494,10 +486,10 @@ u8 *hvqmDecodeStart(u8 *p, u32 n) {
     }
     while (OSReceiveMessage(hvqmDecodeWakeQueue, sp10, 0) != 0) {
     }
-    if (OSCreateThread(hvqmDecodeOSThread, hvqmDecodeThread, 0, hvqmDecodeStack + 0x2000, 0x2000, 0x18, 1) == 0) {
+    if (OSCreateThread((OSThread *) hvqmDecodeOSThread, (void *(*)(void *)) hvqmDecodeThread, 0, hvqmDecodeStack + 0x2000, 0x2000, 0x18, 1) == 0) {
         return NULL;
     }
-    OSResumeThread(hvqmDecodeOSThread);
+    OSResumeThread((OSThread *) hvqmDecodeOSThread);
     return hvqmDecodeOSThread;
 }
 
@@ -808,7 +800,6 @@ void hvqmRetrace(void) {
 
 s32 hvqmUpdate(s32 arg0) {
     extern u8 *hvqmWork;
-    extern u32 VIGetNextField();
     extern void hvqmDecodeWake(void);
     Unk800EAA88 *p;
     s32 r;
@@ -1033,5 +1024,4 @@ void hvqmInit(void) {
     hvqmDecodeInit();
 }
 
-extern void DCStoreRange(void *, s32);
 

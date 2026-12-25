@@ -15,6 +15,10 @@
 #include "sysdolphin/baselib/initialize.h"
 #include "sysdolphin/baselib/objalloc.h"
 #include "sysdolphin/baselib/video.h"
+#include "dolphin/dvd.h"
+#include "dolphin/os.h"
+#include "stdlib.h"
+#include "string.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
@@ -66,12 +70,10 @@ extern s32 osHeapBlockCount;
 extern s32 lbl_801FF4A8;
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct PHead2 { u32 a[3]; u32 unkC; u32 b[2]; PNode *unk18; } PHead2;
-extern void strcpy(void *, u32 *);
 typedef struct { char pad0[0x14]; u32 f14; char pad18[8]; } E20;
 typedef struct { s32 f0; s32 f4; E20 *f8; } E4;
 typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
-extern s32 strlen(const char *);
 extern s32 packMax;
 extern E88 *packTable;
 extern E88 *packFound;
@@ -136,7 +138,6 @@ void dbgReportStats(s32 arg0) {
 }
 
 void sysReset(void) {
-    M2C_UNK OSResetSystem(M2C_UNK, M2C_UNK, M2C_UNK);
     padRumbleStopAll();
     HSD_VISetUserPreRetraceCallback(0);
     HSD_VISetUserPostRetraceCallback(0);
@@ -151,7 +152,6 @@ loop_1:
 }
 
 void sysCheckReset(void) {
-    M2C_UNK OSResetSystem(M2C_UNK, M2C_UNK, M2C_UNK);
     u32 flags = *(u32 *)(sysWork + 0x1370);
     if ((flags & 0x10) && !(flags & 4)) {
         audioStopAllSounds();
@@ -249,10 +249,7 @@ void *dbgInitMemGraph(void) {
 
 void dbgPrintMemory(void) {
     extern char lbl_8017B8B8[];
-    extern s32 __OSCurrHeap;
     extern u32 OSCheckHeap(void);
-    extern s32 OSAllocFromHeap(s32, s32);
-    extern void OSFreeToHeap(s32, s32);
     char *s = lbl_8017B8B8;
     u32 *p;
     u32 total;
@@ -286,9 +283,9 @@ void dbgPrintMemory(void) {
         dbgPrintf(s + 0x104, v, total);
         n = 1;
         for (;;) {
-            blk = OSAllocFromHeap(__OSCurrHeap, n << 17);
+            blk = (s32) OSAllocFromHeap(__OSCurrHeap, n << 17);
             if (blk == 0) break;
-            OSFreeToHeap(__OSCurrHeap, blk);
+            OSFreeToHeap(__OSCurrHeap, (void *) blk);
             n++;
         }
         dbgPrintf(s + 0x11C, n << 7, n << 17);
@@ -324,7 +321,6 @@ s32 randGet(void) {
     return ((u32) randState >> 0x10U) & 0x7FFF;
 }
 
-extern void srand(s32);
 extern s32 randState;
 void randSeed(s32 arg0) {
     s32 var_r31;
@@ -395,20 +391,17 @@ s32 F_Load(s32 arg0, s32 arg1) {
 }
 
 s32 dvdFileLoad(s32 arg0, s32 arg1) {
-    extern s32 DVDOpen(s32, void *);
-    extern void DVDClose(void *);
-    extern s32 DVDReadPrio(void *, s32, s32, s32, s32);
     extern char lbl_8017BA50[];
     u8 sp10[0x40];
     s32 temp_r31;
     s32 temp_r30;
     s32 name = arg0;
-    if (DVDOpen(name, sp10) == 0) {
+    if (DVDOpen((char *) name, (DVDFileInfo *) sp10) == 0) {
         dbgPanic(lbl_8017BA50, name);
     }
     temp_r31 = (*(s32 *)(sp10 + 0x34) + 0x1F) & ~0x1F;
-    temp_r30 = DVDReadPrio(sp10, arg1, temp_r31, 0, 2);
-    DVDClose(sp10);
+    temp_r30 = DVDReadPrio((DVDFileInfo *) sp10, (void *) arg1, temp_r31, 0, 2);
+    DVDClose((DVDFileInfo *) sp10);
     aramFileCache(arg0, arg1, temp_r30);
     return temp_r31;
 }
@@ -437,20 +430,17 @@ s32 F_LoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 #pragma pop
 
 s32 dvdFileLoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 DVDOpen(s32, void *);
-    extern void DVDClose(void *);
-    extern void DVDReadPrio(void *, s32, s32, s32, s32);
     extern char lbl_8017BA50[];
     u8 sp18[0x40];
     s32 temp_r31;
     s32 name = arg0;
 
-    if (DVDOpen(name, sp18) == 0) {
+    if (DVDOpen((char *) name, (DVDFileInfo *) sp18) == 0) {
         dbgPanic(lbl_8017BA50, name);
     }
     temp_r31 = (arg3 + 0x1F) & 0xFFFFFFE0;
-    DVDReadPrio(sp18, arg1, temp_r31, arg2, 2);
-    DVDClose(sp18);
+    DVDReadPrio((DVDFileInfo *) sp18, (void *) arg1, temp_r31, arg2, 2);
+    DVDClose((DVDFileInfo *) sp18);
     return temp_r31;
 }
 
@@ -597,22 +587,19 @@ s32 F_GetLength(s32 arg0) {
 }
 #pragma pop
 
-extern s32 DVDConvertPathToEntrynum();
-extern s32 DVDFastOpen(s32, void *);
-extern void DVDClose(void *, s32);
-extern void OSFreeToHeap(void *, void *);
 u32 dvdFileGetLength(s32 arg0) {
+    extern s32 DVDConvertPathToEntrynum(); /* used differently here than in its header */
     FileInfoTmp info;
     u32 size;
     s32 h = DVDConvertPathToEntrynum();
     if (h < 0) {
         return 0;
     }
-    if (DVDFastOpen(h, &info) == 0) {
+    if (DVDFastOpen(h, (DVDFileInfo *) &info) == 0) {
         return 0;
     }
     size = (info.length + 0x1F) & ~0x1F;
-    DVDClose(&info, info.length);
+    DVDClose((DVDFileInfo *) &info);
     return size;
 }
 
@@ -624,8 +611,7 @@ s32 osHeapGetCount(void) {
 #pragma push
 #pragma dont_inline on
 s32 osHeapAlloc(s32 arg0) {
-    extern s32 OSAllocFromHeap(void *, s32);
-    s32 r = OSAllocFromHeap(HSD_GetHeap(), arg0);
+    s32 r = (s32) (OSAllocFromHeap((OSHeapHandle) HSD_GetHeap(), arg0));
     osHeapBlockCount++;
     return r;
 }
@@ -635,7 +621,7 @@ s32 osHeapAlloc(s32 arg0) {
 #pragma dont_inline on
 void osHeapRelease(void *arg0) {
     osHeapBlockCount -= 1;
-    OSFreeToHeap(HSD_GetHeap(), arg0);
+    OSFreeToHeap((OSHeapHandle) HSD_GetHeap(), arg0);
 }
 #pragma pop
 

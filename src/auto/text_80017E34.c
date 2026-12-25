@@ -3,8 +3,8 @@
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_800B083C.h"
+#include "dolphin/mtx.h"
 
-extern f32 PSVECMag(void *);
 typedef struct Ctx2FE4 { s32 state; s32 unk4; s16 sel; s16 pad; } Ctx2FE4;
 
 #define C ((Ctx2FE4 *)ctx)
@@ -20,18 +20,14 @@ static inline void V3_98_add(V3_98 *r, V3_98 *a) { r->x += a->x; r->y += a->y; r
 static inline void V3_98_copy(V3_98 *r, V3_98 *a) { r->x = a->x; r->y = a->y; r->z = a->z; }
 
 
-extern void PSMTXMultVec(void *, f32 *, f32 *);
-static inline void V3_98_transform(V3_98 *r, void *mtx, V3_98 *a) { PSMTXMultVec(mtx, (f32 *)a, (f32 *)r); }
+static inline void V3_98_transform(V3_98 *r, void *mtx, V3_98 *a) { PSMTXMultVec(mtx, (Vec *) a, (Vec *) r); }
 
 static inline void Vec3_set(f32 *v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v[2] = z; }
 
 static inline void Vec4_set(f32 *v, f32 x, f32 y, f32 z, f32 w) { v[0] = x; v[1] = y; v[2] = z; v[3] = w; }
 
-extern f32 PSVECSquareMag(f32 *);
 
 
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
 typedef struct ColObj {
     u32 flags;
     void *mtx;
@@ -45,7 +41,6 @@ typedef struct ColObj {
     u8 pad3C[4];
 } ColObj;
 typedef struct ColList { u8 pad0[0x34]; s32 count; u8 pad38[4]; ColObj *objs; } ColList;
-extern f32 PSVECMag(void *);
 typedef struct RelocEntry {
     u32 count;
     u32 type;
@@ -128,8 +123,6 @@ s32 colTestSet(void *list_, s32 arg1, s32 *a2) {
 }
 
 s32 colSphereSphere(u8 *a, u8 *b, f32 *out) {
-    extern void PSMTXMultVec(void *, f32 *, f32 *);
-    extern f32 PSVECMag(void *);
     f32 va[4];
     f32 vb[4];
     f32 ra, rb;
@@ -144,7 +137,7 @@ s32 colSphereSphere(u8 *a, u8 *b, f32 *out) {
         va[0] = *(f32 *)(a + 0x20);
         va[1] = *(f32 *)(a + 0x24);
         va[2] = *(f32 *)(a + 0x28);
-        PSMTXMultVec(*(void **)(a + 4), va, va);
+        PSMTXMultVec(*(void **)(a + 4), (Vec *) va, (Vec *) va);
     }
     if (*(u32 *)b & 0x800) {
         u8 *p = *(u8 **)(b + 4);
@@ -155,7 +148,7 @@ s32 colSphereSphere(u8 *a, u8 *b, f32 *out) {
         vb[0] = *(f32 *)(b + 0x20);
         vb[1] = *(f32 *)(b + 0x24);
         vb[2] = *(f32 *)(b + 0x28);
-        PSMTXMultVec(*(void **)(b + 4), vb, vb);
+        PSMTXMultVec(*(void **)(b + 4), (Vec *) vb, (Vec *) vb);
     }
     if (!(*(u32 *)a & 0x10000)) {
         ra = *(f32 *)(a + 0x2C);
@@ -165,7 +158,7 @@ s32 colSphereSphere(u8 *a, u8 *b, f32 *out) {
         t[1] = 0.0f;
         t[2] = 0.0f;
         mtxMultVecSR(t, *(void **)(a + 4), t, x);
-        ra = PSVECMag(t);
+        ra = PSVECMag((Vec *) t);
     }
     if (!(*(u32 *)b & 0x10000)) {
         ra = ra + *(f32 *)(b + 0x2C);
@@ -175,22 +168,18 @@ s32 colSphereSphere(u8 *a, u8 *b, f32 *out) {
         u[1] = 0.0f;
         u[2] = 0.0f;
         mtxMultVecSR(u, *(void **)(b + 4), u, x);
-        ra = ra + PSVECMag(u);
+        ra = ra + PSVECMag((Vec *) u);
     }
     out[0] = va[0] - vb[0];
     out[1] = va[1] - vb[1];
     out[2] = va[2] - vb[2];
-    rb = PSVECMag(out);
+    rb = PSVECMag((Vec *) out);
     if (rb > ra) return 0;
     out[3] = ra - rb;
     return 1;
 }
 
 s32 colSphereBox(u8 *a, u8 *b, f32 *out) {
-    extern void PSMTXInverse(void *, f32 *);
-    extern void PSMTXMultVec(void *, f32 *, f32 *);
-    extern void PSMTXMultVecSR(void *, f32 *, f32 *);
-    extern f32 PSVECMag(void *);
     f32 p[4];
     f32 e[4];
     f32 c[4];
@@ -214,7 +203,7 @@ s32 colSphereBox(u8 *a, u8 *b, f32 *out) {
         w[2] = 0.0f;
         w[3] = 0.0f;
         mtxMultVecSR(w, *(void **)(a + 4), w, x);
-        r29 = PSVECMag(w);
+        r29 = PSVECMag((Vec *) w);
     }
     flags = *(u32 *)b;
     if (*(u32 *)a & 0x800) {
@@ -226,14 +215,14 @@ s32 colSphereBox(u8 *a, u8 *b, f32 *out) {
         p[0] = *(f32 *)(a + 0x20);
         p[1] = *(f32 *)(a + 0x24);
         p[2] = *(f32 *)(a + 0x28);
-        PSMTXMultVec(*(void **)(a + 4), p, p);
+        PSMTXMultVec(*(void **)(a + 4), (Vec *) p, (Vec *) p);
     }
     if (*(u8 **)(b + 4) != NULL) {
         p[0] -= *(f32 *)(*(u8 **)(b + 4) + 0xC);
         p[1] -= *(f32 *)(*(u8 **)(b + 4) + 0x1C);
         p[2] -= *(f32 *)(*(u8 **)(b + 4) + 0x2C);
-        PSMTXInverse(*(void **)(b + 4), m);
-        PSMTXMultVecSR(m, p, p);
+        PSMTXInverse(*(void **)(b + 4), (f32 (*)[4]) m);
+        PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) p, (Vec *) p);
     }
     if (*(u32 *)a & 0x400) {
         if ((flags & 0x100000) && p[1] < *(f32 *)(b + 0x24)) return 0;
@@ -307,7 +296,7 @@ ydone:
     c[2] = 0.0f;
 zdone:
     V3_98_sub((V3_98 *)e, (V3_98 *)c, (V3_98 *)e);
-    f = PSVECMag(e);
+    f = PSVECMag((Vec *) e);
     r30 = f;
     if (f >= r29) return 0;
 have:
@@ -315,7 +304,7 @@ have:
     if (cnt < 3) {
         f32 len, k;
         sel ^= (flags << 6) & 0x0FC00000;
-        len = PSVECMag(e);
+        len = PSVECMag((Vec *) e);
         if (0.0f != len) {
             k = 1.0f / len;
             p[0] = e[0] * k;
@@ -393,7 +382,7 @@ have:
     *(u32 *)b = *(u32 *)b & 0xF03FFFFF;
     *(u32 *)b = *(u32 *)b | sel;
     if (*(u8 **)(b + 4) != NULL) {
-        PSMTXMultVecSR(*(void **)(b + 4), p, out);
+        PSMTXMultVecSR(*(void **)(b + 4), (Vec *) p, (Vec *) out);
     } else {
         out[0] = p[0];
         out[1] = p[1];
@@ -404,10 +393,6 @@ have:
 }
 
 s32 colSphereBox2(u8 *a, u8 *b, f32 *out) {
-    extern void PSMTXInverse(void *, f32 *);
-    extern void PSMTXMultVec(void *, f32 *, f32 *);
-    extern void PSMTXMultVecSR(void *, f32 *, f32 *);
-    extern f32 PSVECMag(void *);
     f32 p[3];
     f32 m[12];
     f32 w[4];
@@ -425,7 +410,7 @@ s32 colSphereBox2(u8 *a, u8 *b, f32 *out) {
         w[2] = 0.0f;
         w[3] = 0.0f;
         mtxMultVecSR(w, *(void **)(a + 4), w, x);
-        r30 = PSVECMag(w);
+        r30 = PSVECMag((Vec *) w);
     }
     flags = *(u32 *)b;
     if (*(u32 *)a & 0x800) {
@@ -437,14 +422,14 @@ s32 colSphereBox2(u8 *a, u8 *b, f32 *out) {
         p[0] = *(f32 *)(a + 0x20);
         p[1] = *(f32 *)(a + 0x24);
         p[2] = *(f32 *)(a + 0x28);
-        PSMTXMultVec(*(void **)(a + 4), p, p);
+        PSMTXMultVec(*(void **)(a + 4), (Vec *) p, (Vec *) p);
     }
     if (*(u8 **)(b + 4) != NULL) {
         p[0] -= *(f32 *)(*(u8 **)(b + 4) + 0xC);
         p[1] -= *(f32 *)(*(u8 **)(b + 4) + 0x1C);
         p[2] -= *(f32 *)(*(u8 **)(b + 4) + 0x2C);
-        PSMTXInverse(*(void **)(b + 4), m);
-        PSMTXMultVecSR(m, p, p);
+        PSMTXInverse(*(void **)(b + 4), (f32 (*)[4]) m);
+        PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) p, (Vec *) p);
     }
     r31 = 3.4028235e38f;
     sel = 0;
@@ -523,7 +508,7 @@ s32 colSphereBox2(u8 *a, u8 *b, f32 *out) {
         break;
     }
     if (*(u8 **)(b + 4) != NULL) {
-        PSMTXMultVecSR(*(void **)(b + 4), p, out);
+        PSMTXMultVecSR(*(void **)(b + 4), (Vec *) p, (Vec *) out);
     } else {
         out[0] = p[0];
         out[1] = p[1];
@@ -534,7 +519,6 @@ s32 colSphereBox2(u8 *a, u8 *b, f32 *out) {
 }
 
 s32 colCapsuleSphere(u8 *a, u8 *b, f32 *out) {
-    extern f32 PSVECMag(void *);
     ColObj *ca = (ColObj *)a;
     ColObj *cb = (ColObj *)b;
     f32 pa[4];
@@ -552,14 +536,14 @@ s32 colCapsuleSphere(u8 *a, u8 *b, f32 *out) {
     } else {
         Vec4_set(t, ca->radius, 0.0f, 0.0f, 0.0f);
         mtxMultVecSR(t, ca->mtx, t);
-        r = PSVECMag(t);
+        r = PSVECMag((Vec *) t);
     }
     if (!(cb->flags & 0x10000)) {
         r += cb->radius;
     } else {
         Vec4_set(u, cb->radius, 0.0f, 0.0f, 0.0f);
         mtxMultVecSR(u, cb->mtx, u);
-        r += PSVECMag(u);
+        r += PSVECMag((Vec *) u);
     }
     V3_98_copy((V3_98 *)pa, (V3_98 *)&ca->pos);
     V3_98_copy((V3_98 *)d, (V3_98 *)&ca->end);
@@ -581,13 +565,13 @@ s32 colCapsuleSphere(u8 *a, u8 *b, f32 *out) {
         V3_98_transform((V3_98 *)pb, cb->mtx, (V3_98 *)pb);
     }
     V3_98_sub((V3_98 *)e, (V3_98 *)pb, (V3_98 *)d);
-    len = PSVECMag(e);
+    len = PSVECMag((Vec *) e);
     if (len <= r) {
         V3_98_scale_to((V3_98 *)out, (V3_98 *)e, -1.0f);
     } else {
         V3_98_sub((V3_98 *)d, (V3_98 *)d, (V3_98 *)pa);
         V3_98_sub((V3_98 *)e, (V3_98 *)pb, (V3_98 *)pa);
-        len = PSVECMag(e);
+        len = PSVECMag((Vec *) e);
         if (len <= r) {
             V3_98_scale_to((V3_98 *)out, (V3_98 *)e, -1.0f);
         } else {
@@ -596,14 +580,14 @@ s32 colCapsuleSphere(u8 *a, u8 *b, f32 *out) {
             }
             dir = (V3_98 *)d;
             dot = e[0] * dir->x + e[1] * dir->y + e[2] * dir->z;
-            len = PSVECSquareMag(d);
+            len = PSVECSquareMag((Vec *) d);
             if (!(0.0f < dot) || !(dot < len)) {
                 return 0;
             }
             V3_98_scale_to((V3_98 *)hit, dir, dot / len);
             V3_98_add((V3_98 *)hit, (V3_98 *)pa);
             V3_98_sub((V3_98 *)out, (V3_98 *)hit, (V3_98 *)pb);
-            len = PSVECMag(out);
+            len = PSVECMag((Vec *) out);
             if (len > r) {
                 return 0;
             }
@@ -614,8 +598,6 @@ s32 colCapsuleSphere(u8 *a, u8 *b, f32 *out) {
 }
 
 s32 colCapsuleBox(u8 *a, u8 *b, f32 *out) {
-    extern void PSMTXInverse(void *, f32 *);
-    extern void PSMTXMultVecSR(void *, f32 *, f32 *);
     ColObj *ca = (ColObj *)a;
     ColObj *cb = (ColObj *)b;
     f32 P[4];
@@ -644,9 +626,9 @@ s32 colCapsuleBox(u8 *a, u8 *b, f32 *out) {
         Q[0] -= ((f32 *)cb->mtx)[3];
         Q[1] -= ((f32 *)cb->mtx)[7];
         Q[2] -= ((f32 *)cb->mtx)[11];
-        PSMTXInverse(cb->mtx, m);
-        PSMTXMultVecSR(m, P, P);
-        PSMTXMultVecSR(m, Q, Q);
+        PSMTXInverse(cb->mtx, (f32 (*)[4]) m);
+        PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) P, (Vec *) P);
+        PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) Q, (Vec *) Q);
     }
     if (ca->radius) {
         if (P[0] <= cb->pos[0]) cnt[0]++;
@@ -760,7 +742,7 @@ s32 colCapsuleBox(u8 *a, u8 *b, f32 *out) {
         return 0;
     }
     if (cb->mtx != NULL) {
-        PSMTXMultVecSR(cb->mtx, out, out);
+        PSMTXMultVecSR(cb->mtx, (Vec *) out, (Vec *) out);
         out[0] += ((f32 *)cb->mtx)[3];
         out[1] += ((f32 *)cb->mtx)[7];
         out[2] += ((f32 *)cb->mtx)[11];
@@ -772,8 +754,6 @@ s32 colCapsuleBox(u8 *a, u8 *b, f32 *out) {
 }
 
 s32 colCapsuleBox2(u8 *a, u8 *b, f32 *out) {
-    extern void PSMTXInverse(void *, f32 *);
-    extern void PSMTXMultVecSR(void *, f32 *, f32 *);
     ColObj *ca = (ColObj *)a;
     ColObj *cb = (ColObj *)b;
     f32 P[4];
@@ -802,9 +782,9 @@ s32 colCapsuleBox2(u8 *a, u8 *b, f32 *out) {
         Q[0] -= ((f32 *)cb->mtx)[3];
         Q[1] -= ((f32 *)cb->mtx)[7];
         Q[2] -= ((f32 *)cb->mtx)[11];
-        PSMTXInverse(cb->mtx, m);
-        PSMTXMultVecSR(m, P, P);
-        PSMTXMultVecSR(m, Q, Q);
+        PSMTXInverse(cb->mtx, (f32 (*)[4]) m);
+        PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) P, (Vec *) P);
+        PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) Q, (Vec *) Q);
     }
     flags = cb->flags;
     if (flags & 0x100000) {
@@ -937,7 +917,7 @@ done:
         return 0;
     }
     if (cb->mtx != NULL) {
-        PSMTXMultVecSR(cb->mtx, out, out);
+        PSMTXMultVecSR(cb->mtx, (Vec *) out, (Vec *) out);
         out[0] += ((f32 *)cb->mtx)[3];
         out[1] += ((f32 *)cb->mtx)[7];
         out[2] += ((f32 *)cb->mtx)[11];
@@ -972,7 +952,7 @@ void colProjectPointSide(void *arg0, f32 *arg1, f32 *arg2) {
         break;
     }
     if (obj->mtx != 0) {
-        PSMTXMultVec(obj->mtx, arg2, arg2);
+        PSMTXMultVec(obj->mtx, (Vec *) arg2, (Vec *) arg2);
     }
 }
 

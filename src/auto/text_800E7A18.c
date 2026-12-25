@@ -15,10 +15,11 @@
 #include "sysdolphin/baselib/controller.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/video.h"
+#include "dolphin/dtk.h"
+#include "dolphin/os.h"
+#include "dolphin/vi.h"
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-int OSDisableInterrupts();
-int OSRestoreInterrupts();
 extern char mainHeap[];
 extern int heapAlloc();
 typedef struct ObjA3 {
@@ -43,7 +44,6 @@ extern void heapFree(void *, s32);
 extern s16 optionData[];
 extern u8 padStates[];
 extern void *memset(void *, int, u32);
-extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern s32 movieVolume;
 extern void *memset(void *, int, unsigned long);
 s32 movieAudioStreamLeft(u16 *arg0, u32 arg1) {
@@ -82,11 +82,10 @@ s32 movieAudioStreamRight(u16 *arg0, u32 arg1) {
     return 0;
 }
 
-extern void (*AIRegisterDMACallback(void *))();
-extern void VIWaitForRetrace(void);
 extern s32 sndStreamAllocEx(s32, void *, s32, s32, s32, u8, s32, s32, s32, s32, s32, void *, s32, s32);
 extern void sndStreamMixParameterEx(s32, s32, u8, s32, s32, s32);
 void movieAudioInit(void) {
+    extern void (*AIRegisterDMACallback(void *))(); /* used differently here than in its header */
     extern s32 movieStreamLeft;
     extern s32 movieStreamRight;
     extern void (*movieOldDMACallback)();
@@ -234,6 +233,7 @@ static inline s32 currentBuffer(s32 *fb) {
 
 /* Undoes movieAudioInit: frees the streams and their buffers, restores the DMA callback. */
 static inline void stopMovieAudio(void) {
+    extern void (*AIRegisterDMACallback(void *))(); /* used differently here than in its header */
     extern s32 movieStreamLeft;
     extern s32 movieStreamRight;
     extern s32 movieBufferLeft;
@@ -293,9 +293,6 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
     extern PadInput padAll[];
     extern s32 movieFrameBuffers[2];
     extern s32 movieFlags;
-    extern void VISetBlack();
-    extern void VISetNextFrameBuffer();
-    extern void VIFlush();
     extern void sndStreamFree();
     extern s32 discErrorCheck();
     s32 flip;
@@ -376,7 +373,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
     resume:
         switch (result) {
         case 1:
-            VISetNextFrameBuffer(currentBuffer(fb));
+            VISetNextFrameBuffer((void *) currentBuffer(fb));
             VIFlush();
             if (flip != 0) {
                 movieFlags ^= 1;
@@ -563,13 +560,10 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
     extern s32 movieOldDMACallback;
     extern u16 movieHeight;
     extern u16 movieWidth;
-    extern void VISetBlack();
     extern void sndStreamFree();
     extern void heapFree();
     extern void AIRegisterDMACallback(s32);
     extern s32 heapAlloc();
-    extern u32 OSDisableInterrupts(void);
-    extern void OSRestoreInterrupts(u32);
     S *p = (S *)arg0;
     E *base = (E *)movieInfos;
     E *e;

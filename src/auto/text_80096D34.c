@@ -36,6 +36,13 @@
 #include "sysdolphin/baselib/pobj.h"
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/tev.h"
+#include "dolphin/card.h"
+#include "dolphin/dtk.h"
+#include "dolphin/gx.h"
+#include "dolphin/mtx.h"
+#include "dolphin/os.h"
+#include "stdio.h"
+#include "string.h"
 
 extern u8 gobjKindJObj;
 extern f32 lbl_80200FA8;
@@ -141,7 +148,6 @@ static inline void GXColor1u32_(u32 c) {
     GXWGFifoF.u32 = c;
 }
 
-void GXBegin(u32, u32, u16);
 typedef struct { s32 w; } Word13858;
 
 /* head of HSD_LObj (sysdolphin/baselib/lobj.c) */
@@ -212,25 +218,19 @@ extern DebugWork sysWork;
 #define sysWork ((u8 *)&sysWork)
 extern s16 optionData[];
 extern s16 pauseState[];
-extern void PSMTXIdentity(void *);
 typedef struct F9AA78 { u8 pad0[8]; s16 x; s16 y; u8 padC[4]; s32 cursor; u8 pad14[0x4C]; s32 flags; s32 player; s32 joint; s32 kind; u8 pad70[4]; f32 vec[4]; void *mtx; } F9AA78;
 extern s16 dbgOptions[];
 extern u8 HSD_VIData[];
 void heapFree();
 int heapAlloc();
-extern void OSFreeToHeap(void *, void *);
 extern void heapFree(void *, s32);
-void PSMTXIdentity(void *);
 extern s16 optionData[];
 extern s16 dbgOptions[];
 extern u8 padStates[];
 extern u8 editWork[];
-s32 sprintf(char *s, const char *fmt, ...);
-extern u32 OSGetTick();
 extern u8 gobjKindJObj;
 extern u8 gobjKindLObj;
 extern u8 gobjKindCObj;
-extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 void testCamSelect(void) {
     extern s16 testCamSel;
     if ((padAll[9] & 0x10) && (padAll[10] & 0x800)) {
@@ -242,8 +242,6 @@ void testCamSelect(void) {
 }
 
 void testCamApply(void *arg0) {
-    M2C_UNK PSMTXRotRad(M2C_UNK *, M2C_UNK, f32);
-    M2C_UNK PSMTXMultVecSR(M2C_UNK *, f32 *, f32 *);
     M2C_UNK HSD_WObjSetPositionX(s32, f32);
     M2C_UNK HSD_WObjSetPositionY(s32, f32);
     M2C_UNK HSD_WObjSetPositionZ(s32, f32);
@@ -269,10 +267,10 @@ void testCamApply(void *arg0) {
     v[1] = lbl_80200FA8;
     v[0] = lbl_80200FA8;
     v[2] = M2C_FIELD(temp_r31, f32 *, 0x10);
-    PSMTXRotRad(sp34, 0x78, M2C_FIELD(temp_r31, f32 *, 8));
-    PSMTXMultVecSR(sp34, v, v);
-    PSMTXRotRad(sp34, 0x79, M2C_FIELD(temp_r31, f32 *, 0xC));
-    PSMTXMultVecSR(sp34, v, v);
+    PSMTXRotRad((f32 (*)[4]) sp34, 0x78, M2C_FIELD(temp_r31, f32 *, 8));
+    PSMTXMultVecSR((f32 (*)[4]) sp34, (Vec *) v, (Vec *) v);
+    PSMTXRotRad((f32 (*)[4]) sp34, 0x79, M2C_FIELD(temp_r31, f32 *, 0xC));
+    PSMTXMultVecSR((f32 (*)[4]) sp34, (Vec *) v, (Vec *) v);
     var_r31 = 0;
     sp30 = HSD_WObjGetPositionX(temp_r29);
     *(u32 *)&sp30 &= 0x7FFFFFFF;
@@ -318,8 +316,6 @@ void testCamInput(void *arg0, s32 arg1) {
     extern void HSD_WObjSetPositionX(s32);
     extern void HSD_WObjSetPositionY(s32);
     extern void HSD_WObjSetPositionZ(s32);
-    extern void PSMTXRotRad(void *, s32, f32);
-    extern void PSMTXMultVecSR(void *, void *, void *);
     extern void wobjAddPositionX(s32, f32);
     extern void wobjAddPositionY(s32, f32);
     extern void wobjAddPositionZ(s32, f32);
@@ -372,10 +368,10 @@ void testCamInput(void *arg0, s32 arg1) {
         v[0] = stick.x;
         v[1] = stick.y;
         v[2] = trigger.x - trigger.y;
-        PSMTXRotRad(tmp, 0x78, a->pitch);
-        PSMTXMultVecSR(tmp, v, v);
-        PSMTXRotRad(tmp, 0x79, a->yaw);
-        PSMTXMultVecSR(tmp, v, v);
+        PSMTXRotRad((f32 (*)[4]) tmp, 0x78, a->pitch);
+        PSMTXMultVecSR((f32 (*)[4]) tmp, (Vec *) v, (Vec *) v);
+        PSMTXRotRad((f32 (*)[4]) tmp, 0x79, a->yaw);
+        PSMTXMultVecSR((f32 (*)[4]) tmp, (Vec *) v, (Vec *) v);
         wobjAddPositionX(*(s32 *)(b + 0x28), v[0]);
         wobjAddPositionY(*(s32 *)(b + 0x28), v[1]);
         wobjAddPositionZ(*(s32 *)(b + 0x28), v[2]);
@@ -761,22 +757,14 @@ static inline void cubeSendIndices(s32 i) {
 }
 
 void testCubeCallback(s32 arg0) {
-    extern s32 __OSCurrHeap;
     extern s32 testCubeDList;
     extern u32 testCubeDListSize;
-    s32 OSAllocFromHeap(s32, s32);
-    void OSFreeToHeap(s32, s32);
-    void GXBeginDisplayList(s32, s32);
-    u32 GXEndDisplayList();
-    void GXCallDisplayList(s32, u32);
-    void DCFlushRange(void *, s32);
-    void DCInvalidateRange(void *, s32);
 
     switch (arg0) {
     case 0: case 1: case 2: case 4: case 5:
-        testCubeDList = OSAllocFromHeap(__OSCurrHeap, 0xA0);
+        testCubeDList = (s32) OSAllocFromHeap(__OSCurrHeap, 0xA0);
         DCInvalidateRange((void *)testCubeDList, 0xA0);
-        GXBeginDisplayList(testCubeDList, 0x80);
+        GXBeginDisplayList((void *) testCubeDList, 0x80);
         GXBegin(0x98, 0, 14);
         cubeSendIndices(0);
         testCubeDListSize = GXEndDisplayList();
@@ -785,10 +773,10 @@ void testCubeCallback(s32 arg0) {
         sCubePObjDesc.display = (void *)testCubeDList;
         break;
     case 6: case 7: case 8:
-        GXCallDisplayList(testCubeDList, testCubeDListSize);
+        GXCallDisplayList((void *) testCubeDList, testCubeDListSize);
         break;
     case 14: case 15:
-        OSFreeToHeap(__OSCurrHeap, testCubeDList);
+        OSFreeToHeap(__OSCurrHeap, (void *) testCubeDList);
         break;
     }
 }
@@ -819,19 +807,11 @@ static inline s32 gridGetUncached(GridVtx *vtx) {
 }
 
 void testGridCallback(s32 arg0, s32 arg1) {
-    extern s32 __OSCurrHeap;
     extern s32 testGridVtxUncached;
     extern s32 testGridDList;
     extern u32 testGridDListSize;
     extern u8 *testGridNormals;
     extern s32 *testGridColors;
-    s32 OSAllocFromHeap(s32, s32);
-    void OSFreeToHeap(s32, s32);
-    void GXBeginDisplayList(s32, s32);
-    u32 GXEndDisplayList();
-    void GXCallDisplayList(s32, u32);
-    void DCFlushRange(void *, s32);
-    void DCInvalidateRange(void *, s32);
     s32 j, i, k, n;
 
     switch (arg0) {
@@ -864,9 +844,9 @@ void testGridCallback(s32 arg0, s32 arg1) {
         DCFlushRange(testGridVtx, 0x1DE2C);
         DCFlushRange(testGridNormals, 0x778B);
         DCFlushRange(testGridColors, 0x9F64);
-        testGridDList = OSAllocFromHeap(__OSCurrHeap, 0x4EEA0);
+        testGridDList = (s32) OSAllocFromHeap(__OSCurrHeap, 0x4EEA0);
         DCInvalidateRange((void *)testGridDList, 0x4EEA0);
-        GXBeginDisplayList(testGridDList, 0x4EE80);
+        GXBeginDisplayList((void *) testGridDList, 0x4EE80);
         testGridSendLines();
         testGridDListSize = GXEndDisplayList();
         DCFlushRange((void *)testGridDList, 0x4EEA0);
@@ -874,13 +854,13 @@ void testGridCallback(s32 arg0, s32 arg1) {
         sGridPObjDesc.display = (void *)testGridDList;
         break;
     case 6: case 7: case 8:
-        GXCallDisplayList(testGridDList, testGridDListSize);
+        GXCallDisplayList((void *) testGridDList, testGridDListSize);
         break;
     case 14: case 15:
-        OSFreeToHeap(__OSCurrHeap, (s32)testGridVtx);
-        OSFreeToHeap(__OSCurrHeap, (s32)testGridNormals);
-        OSFreeToHeap(__OSCurrHeap, (s32)testGridColors);
-        OSFreeToHeap(__OSCurrHeap, testGridDList);
+        OSFreeToHeap(__OSCurrHeap, (void *) ((s32)testGridVtx));
+        OSFreeToHeap(__OSCurrHeap, (void *) ((s32)testGridNormals));
+        OSFreeToHeap(__OSCurrHeap, (void *) ((s32)testGridColors));
+        OSFreeToHeap(__OSCurrHeap, (void *) testGridDList);
         break;
     }
 }
@@ -944,9 +924,6 @@ void testModelLoad(s32 arg0, s32 arg1, u32 arg2) {
 void testModelInitData(u8 *arg0, Out98 *arg1) {
     extern void *jobjFindNth(u32, u32, s32);
     extern void jobjCountTree(u32, s32);
-    extern Node98 **OSAllocFromHeap(s32, s32);
-    extern void DCInvalidateRange(void *, s32);
-    extern s32 __OSCurrHeap;
     extern f32 lbl_80200FA8;
     Node98 *p;
     u32 n;
@@ -1010,7 +987,6 @@ typedef struct {
 
 s32 testPrimTask(s32 *arg0, u32 arg1) {
     extern void primAddSprite(u16, GridVtx *, f32 *, s32, u32, s32, void *, u16, f32);
-    extern void PSMTXRotRad(void *, s32, f32);
     extern char lbl_80189460[];
     extern u8 lbl_80179DA8[];
     extern u32 testPrimFrame;
@@ -1972,22 +1948,9 @@ s32 testBoneMenuTask(F9AA78 *m, u32 arg1) {
 }
 
 s32 testCardDrawBanner(s32 arg0, s32 arg1, s32 arg2, u8 *arg3) {
-    void PSMTXIdentity(void *);
-    void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
-    void GXSetNumTexGens(s32);
-    void GXBegin(s32, s32, s32);
-    void GXInitTexObj(void *, s32, s32, s32, s32, s32, s32, s32);
     void GXInitTexObjCI(void *, s32, s32, s32, s32, s32, s32, s32, s32);
     void GXInitTexObjLOD(void *, s32, s32, s32, s32, s32, f32, f32, f32);
-    void GXLoadTexObj(void *, s32);
-    void GXInitTlutObj(void *, s32, s32, s32);
-    void GXLoadTlut(void *, s32);
-    void GXInvalidateTexAll(void);
-    void GXSetTevOrder(s32, s32, s32, s32);
-    void GXSetNumTevStages(s32);
     void GXLoadPosMtxImm(void *, s32, f32, f32);
-    void GXSetCurrentMtx(s32);
-    void GXLoadTexMtxImm(void *, s32, s32);
     extern u8 testCardBannerVtx[];
     extern f32 lbl_80200FA8;
     extern f32 lbl_802010F8;
@@ -2002,20 +1965,20 @@ s32 testCardDrawBanner(s32 arg0, s32 arg1, s32 arg2, u8 *arg3) {
         return 1;
     }
     drawSetVtxDesc((s32 *) testCardBannerVtx);
-    PSMTXIdentity(sp4C);
+    PSMTXIdentity((f32 (*)[4]) sp4C);
     GXSetNumTexGens(1);
-    GXLoadTexMtxImm(sp4C, 0x1E, 1);
+    GXLoadTexMtxImm((f32 (*)[4]) sp4C, 0x1E, 1);
     GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
     GXInvalidateTexAll();
     temp_r31 = arg2 + *(s32 *)(arg3 + 0x3C);
     if ((arg3[0x2E] & 3) == 1) {
-        GXInitTlutObj(sp40, arg2 + *(s32 *)(arg3 + 0x40), 2, 0x100);
-        GXLoadTlut(sp40, 0);
+        GXInitTlutObj((GXTlutObj *) sp40, (void *) (arg2 + *(s32 *)(arg3 + 0x40)), 2, 0x100);
+        GXLoadTlut((GXTlutObj *) sp40, 0);
         GXInitTexObjCI(sp20, temp_r31, 0x60, 0x20, 9, 0, 0, 0, 0);
     } else {
-        GXInitTexObj(sp20, temp_r31, 0x60, 0x20, 5, 0, 0, 0);
+        GXInitTexObj((GXTexObj *) sp20, (void *) temp_r31, 0x60, 0x20, 5, 0, 0, 0);
     }
-    GXLoadTexObj(sp20, 0);
+    GXLoadTexObj((GXTexObj *) sp20, 0);
     GXInitTexObjLOD(sp20, 5, 1, 0, 0, 0, lbl_80200FA8, lbl_80200FA8, lbl_80200FA8);
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0, 0, 4);
@@ -2053,22 +2016,9 @@ s32 testCardDrawBanner(s32 arg0, s32 arg1, s32 arg2, u8 *arg3) {
 }
 
 s32 testCardDrawIcon(s32 arg0, s32 arg1, s32 arg2, s32 arg3, CardStat98 *stat) {
-    void PSMTXIdentity(void *);
-    void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
-    void GXSetNumTexGens(s32);
-    void GXBegin(s32, s32, s32);
-    void GXInitTexObj(void *, s32, s32, s32, s32, s32, s32, s32);
     void GXInitTexObjCI(void *, s32, s32, s32, s32, s32, s32, s32, s32);
     void GXInitTexObjLOD(void *, s32, s32, s32, s32, s32, f32, f32, f32);
-    void GXLoadTexObj(void *, s32);
-    void GXInitTlutObj(void *, s32, s32, s32);
-    void GXLoadTlut(void *, s32);
-    void GXInvalidateTexAll(void);
-    void GXSetTevOrder(s32, s32, s32, s32);
-    void GXSetNumTevStages(s32);
     void GXLoadPosMtxImm(void *, s32, f32, f32);
-    void GXSetCurrentMtx(s32);
-    void GXLoadTexMtxImm(void *, s32, s32);
     extern u8 testCardIconVtx[];
     extern f32 lbl_80200FA8;
     extern f32 lbl_802010F8;
@@ -2092,20 +2042,20 @@ s32 testCardDrawIcon(s32 arg0, s32 arg1, s32 arg2, s32 arg3, CardStat98 *stat) {
         return 1;
     }
     drawSetVtxDesc((s32 *) testCardIconVtx);
-    PSMTXIdentity(sp50);
+    PSMTXIdentity((f32 (*)[4]) sp50);
     GXSetNumTexGens(1);
-    GXLoadTexMtxImm(sp50, 0x1E, 1);
+    GXLoadTexMtxImm((f32 (*)[4]) sp50, 0x1E, 1);
     GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
     GXInvalidateTexAll();
     image = arg3 + stat->offsetIcon[arg2];
     if (((stat->iconFormat >> (arg2 * 2)) & 3) == 1) {
-        GXInitTlutObj(sp44, arg3 + stat->offsetIconTlut, 2, 0x100);
-        GXLoadTlut(sp44, 0);
+        GXInitTlutObj((GXTlutObj *) sp44, (void *) (arg3 + stat->offsetIconTlut), 2, 0x100);
+        GXLoadTlut((GXTlutObj *) sp44, 0);
         GXInitTexObjCI(sp24, image, 0x20, 0x20, 9, 0, 0, 0, 0);
     } else {
-        GXInitTexObj(sp24, image, 0x20, 0x20, 5, 0, 0, 0);
+        GXInitTexObj((GXTexObj *) sp24, (void *) image, 0x20, 0x20, 5, 0, 0, 0);
     }
-    GXLoadTexObj(sp24, 0);
+    GXLoadTexObj((GXTexObj *) sp24, 0);
     GXInitTexObjLOD(sp24, 5, 1, 0, 0, 0, lbl_80200FA8, lbl_80200FA8, lbl_80200FA8);
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0, 0, 4);
@@ -2144,7 +2094,6 @@ s32 testCardDrawIcon(s32 arg0, s32 arg1, s32 arg2, s32 arg3, CardStat98 *stat) {
 
 void testCardMenuDraw(void *arg0) {
     extern s32 mcIsAbsent(s32);
-    extern u16 OSGetFontEncode(void);
     extern char lbl_80189460[];
     extern char lbl_801FEC04[4];
     extern char lbl_801FEC0C[4];
@@ -2397,9 +2346,6 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
     extern void *testCardBuffer;
     extern s32 mcDelete(s32, char *);
     extern s32 mcWriteStat(s32);
-    extern s32 CARDGetStatus(s32, s32, CardStat98 *);
-    extern s64 OSGetTime(void);
-    extern void OSTicksToCalendarTime(s64, CalendarTime98 *);
     extern void *memset(void *, int, u32);
     s32 size;
     CalendarTime98 td;
@@ -2509,7 +2455,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
                         m->count = 0;
                         for (i = 0; i < 256; i++) {
                             do {
-                                n = CARDGetStatus(m->chan, i, &testCardStats[m->count]);
+                                n = CARDGetStatus(m->chan, i, (CARDStat *) &testCardStats[m->count]);
                             } while (n == -1);
                             if (n == 0) {
                                 m->count++;
@@ -2800,7 +2746,7 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
             } else {
                 CardMenu_SelectMode(m);
                 if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
-                    OSTicksToCalendarTime(OSGetTime(), &td);
+                    OSTicksToCalendarTime(OSGetTime(), (OSCalendarTime *) &td);
                     sprintf(sNewFileName, b + 0xCBF8, td.year, td.mon + 1, td.mday, td.hour, td.min, td.sec);
                     m->result = 0;
                     m->sel = 0;
@@ -3244,9 +3190,6 @@ void testZListProc(void) {
 }
 
 void testDrawCross(f32 *p, u32 c0, u32 c1, f32 d) {
-    void GXSetVtxAttrFmt(u32, u32, u32, u32, u32);
-    void GXSetVtxDesc(u32, u32);
-    void GXSetCurrentMtx(u32);
     void GXLoadPosMtxImm(void *, u32);
     f32 sp30[12];
 
@@ -3300,13 +3243,11 @@ void testJointFreeData(s32 arg0) {
 }
 
 void testModelFreeData(u32 *arg0) {
-    void OSFreeToHeap(s32, u32);
     extern u32 testModelAllocData[];
-    extern s32 __OSCurrHeap;
     u32 *p = &arg0[0];
     u32 v = *(u32 *)((u8 *)p + 0x18);
     if (v != 0U) {
-        OSFreeToHeap(__OSCurrHeap, v);
+        OSFreeToHeap(__OSCurrHeap, (void *) v);
     }
     HSD_ObjFree(testModelAllocData, (s32) p);
 }
@@ -4197,8 +4138,6 @@ void faceEditUpdate(void *arg0) {
     } PoseEditor;
     extern char lbl_80189460[];
     extern f32 testSavedRotY;
-    extern char *strcat(char *, const char *);
-    extern u32 strlen(const char *);
     PoseEditor *m = arg0;
     char *s = lbl_80189460;
     u8 *chr = *(u8 **)((u8 *)&gameWork + 0x668);

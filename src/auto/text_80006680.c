@@ -3,6 +3,9 @@
 #include "dolphin/mtx.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000B108.h"
+#include "dolphin/dvd.h"
+#include "dolphin/os.h"
+#include "dolphin/vi.h"
 
 static inline f32 sqrt_80006BC8(f32 d) {
     volatile f32 y;
@@ -50,9 +53,6 @@ extern f32 *sinTable;
 extern char mainHeap[];
 extern int heapAlloc();
 void sysInitOS(void) {
-    M2C_UNK OSInit();
-    M2C_UNK VIInit();
-    M2C_UNK DVDInit();
     OSInit();
     VIInit();
     DVDInit();
@@ -67,8 +67,6 @@ void sysHeapInit(s32 arg0) {
     extern s32 sysHeapStart;
     extern s32 OSAllocFromArenaLo(s32, s32);
     extern void heapInit(void *, s32, s32);
-    extern void OSGetArenaLo(void);
-    extern void OSGetArenaHi(void);
     sysHeapStart = OSAllocFromArenaLo(arg0, 4);
     heapInit(mainHeap, sysHeapStart, arg0);
     OSGetArenaLo();

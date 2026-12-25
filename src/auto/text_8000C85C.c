@@ -9,6 +9,8 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/initialize.h"
 #include "sysdolphin/baselib/objalloc.h"
+#include "dolphin/os.h"
+#include "string.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
@@ -78,12 +80,10 @@ typedef struct FileReqList {
     u32 unk24;
 } FileReqList;
 typedef struct PHead2 { u32 a[3]; u32 unkC; u32 b[2]; PNode *unk18; } PHead2;
-extern void strcpy(void *, u32 *);
 typedef struct { char pad0[0x14]; u32 f14; char pad18[8]; } E20;
 typedef struct { s32 f0; s32 f4; E20 *f8; } E4;
 typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
-extern s32 strlen(const char *);
 extern s32 packMax;
 extern E88 *packTable;
 extern E88 *packFound;
@@ -248,7 +248,6 @@ char aramRequest[0x20];
 static inline void writeAram(void *buf, u32 offset, u32 size) {
     extern u32 aramFileBase;
     extern volatile s32 aramFileBusy;
-    extern void DCFlushRange(void *, u32);
     extern void ARQPostRequest(char *, u32, u32, u32, u32, u32, u32, void (*)(void));
     void *src = buf;
     aramFileBusy = 1;
@@ -301,8 +300,6 @@ s32 aramFileAdd(const char *name, void *buf, s32 size, s32 flags) {
 
 void *aramFileNew(s32 arg0, const char *arg1) {
     extern AramFiles aramFiles;
-    extern void strcpy(void *, const char *);
-    extern s32 strlen(const char *);
     char *p = (char *)&aramFiles;
     s32 *node;
     s32 *head;
@@ -334,7 +331,7 @@ void *aramFileNew(s32 arg0, const char *arg1) {
         s = len + s;
         s -= 0xF;
     }
-    strcpy(node + 7, (const char *)s);
+    strcpy((char *) (node + 7), (const char *)s);
     node[4] = arg0;
     return node;
 }
@@ -346,7 +343,7 @@ static inline s32 compareEntryName(char *entryName, s32 name) {
         name = len + name;
         name -= 0xF;
     }
-    return strcmp((s32)entryName, name);
+    return strcmp((const char *) ((s32)entryName), (const char *) name);
 }
 
 char *aramFileFind(s32 name) {
@@ -380,7 +377,7 @@ static inline char *findEntry(char *name) {
             tail = len + tail;
             tail -= 0xF;
         }
-        if (strcmp((s32)entryName, tail) == 0) {
+        if (strcmp((const char *) ((s32)entryName), (const char *) tail) == 0) {
             return e;
         }
     }
@@ -422,10 +419,9 @@ static inline void readEntry(char *e, s32 dst) {
     extern char aramRequest[];
     extern s32 aramFileBase;
     extern volatile s32 aramFileBusy;
-    extern void DCInvalidateRange(s32, s32);
     extern void ARQPostRequest(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
     aramFileBusy = 1;
-    DCInvalidateRange(dst, size);
+    DCInvalidateRange((void *) dst, size);
     ARQPostRequest(aramRequest, 0, 1, 1, aramFileBase + offset, dst, size, aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
@@ -445,10 +441,9 @@ static inline void readAram(s32 offset, s32 dst, s32 size) {
     extern char aramRequest[];
     extern s32 aramFileBase;
     extern volatile s32 aramFileBusy;
-    extern void DCInvalidateRange(s32, s32);
     extern void ARQPostRequest(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
     aramFileBusy = 1;
-    DCInvalidateRange(dst, size);
+    DCInvalidateRange((void *) dst, size);
     ARQPostRequest(aramRequest, 0, 1, 1, aramFileBase + offset, dst, size, aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
@@ -467,10 +462,9 @@ s32 aramFileReadSize(s32 arg, s32 arg1, s32 arg2, s32 arg3) {
 static inline void writeAramReq(char *req, s32 offset, s32 src, s32 size) {
     extern s32 aramFileBase;
     extern volatile s32 aramFileBusy;
-    extern void DCFlushRange(s32, s32);
     extern void ARQPostRequest(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
     aramFileBusy = 1;
-    DCFlushRange(src, (size + 0x1F) & ~0x1F);
+    DCFlushRange((void *) src, (size + 0x1F) & ~0x1F);
     ARQPostRequest(req, 0, 0, 1, src, aramFileBase + offset, size, aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
@@ -480,10 +474,9 @@ static inline void writeAramReq(char *req, s32 offset, s32 src, s32 size) {
 static inline void readAramReq(char *req, s32 offset, s32 dst, s32 size) {
     extern s32 aramFileBase;
     extern volatile s32 aramFileBusy;
-    extern void DCInvalidateRange(s32, s32);
     extern void ARQPostRequest(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
     aramFileBusy = 1;
-    DCInvalidateRange(dst, size);
+    DCInvalidateRange((void *) dst, size);
     ARQPostRequest(req, 0, 1, 1, aramFileBase + offset, dst, size, aramFileTransferDone);
     while (aramFileBusy != 0) {
     }

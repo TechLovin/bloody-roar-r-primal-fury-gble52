@@ -2,6 +2,7 @@
 #include "common.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/perf.h"
+#include "dolphin/os.h"
 
 void HSD_PerfInitStat(void) {
     struct B90 { char b[0x90]; };
@@ -12,13 +13,11 @@ void HSD_PerfInitStat(void) {
 }
 
 void HSD_PerfSetStartTime(void) {
-    extern long long OSGetTime();
     extern long long perfStartTime;
     perfStartTime = OSGetTime();
 }
 
 void HSD_PerfSetCPUTime(void) {
-    extern long long OSGetTime();
     extern float __cvt_sll_flt(long long);
     extern char perfStat[];
     extern long long perfStartTime;
@@ -27,7 +26,6 @@ void HSD_PerfSetCPUTime(void) {
 }
 
 void HSD_PerfSetDrawTime(void) {
-    extern long long OSGetTime();
     extern float __cvt_sll_flt(long long);
     extern char perfStat[];
     extern long long perfStartTime;
@@ -36,7 +34,6 @@ void HSD_PerfSetDrawTime(void) {
 }
 
 void HSD_PerfSetTotalTime(void) {
-    extern long long OSGetTime();
     extern float __cvt_sll_flt(long long);
     extern char perfStat[];
     extern long long perfStartTime;

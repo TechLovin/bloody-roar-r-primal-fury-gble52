@@ -5,9 +5,10 @@
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/state.h"
+#include "dolphin/gx.h"
+#include "dolphin/mtx.h"
+#include "dolphin/os.h"
 
-extern void PSMTXIdentity(void *);
-void PSMTXIdentity(void *);
 
 typedef struct GlTexImage {
     u32 num;
@@ -133,34 +134,6 @@ void texPrintInfo(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
 }
 
 void texDrawPreview(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
-    extern void DCFlushRange();
-    extern void GXSetVtxDesc();
-    extern void GXClearVtxDesc();
-    extern void GXSetVtxAttrFmt();
-    extern void GXSetArray();
-    extern void GXInvalidateVtxCache();
-    extern void GXSetTexCoordGen2();
-    extern void GXSetNumTexGens();
-    extern void GXSetCullMode();
-    extern void GXInitTexObj(void *, void *, u16, u16, u32, u32, u32, u8);
-    extern void GXInitTexObjCI(void *, void *, u16, u16, u32, u32, u32, u8, u32);
-    extern void GXLoadTexObj();
-    extern void GXInitTlutObj(void *, void *, u32, u16);
-    extern void GXLoadTlut();
-    extern void GXSetTevColorIn();
-    extern void GXSetTevAlphaIn();
-    extern void GXSetTevColorOp();
-    extern void GXSetTevAlphaOp();
-    extern void GXSetTevColor(s32, GlTexColor);
-    extern void GXSetTevOrder();
-    extern void GXSetNumTevStages();
-    extern void GXSetColorUpdate();
-    extern void GXSetZMode();
-    extern void GXSetZCompLoc();
-    extern void GXCallDisplayList();
-    extern void GXLoadPosMtxImm();
-    extern void GXSetCurrentMtx();
-    extern void GXLoadTexMtxImm();
     f32 vmtx[3][4];
     char tlut[12];
     char tex[0x20];
@@ -198,7 +171,7 @@ void texDrawPreview(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     GXSetTevAlphaOp(0, 0, 0, 0, 0, 0);
     GXSetTevColorIn(0, 0xF, 2, 8, 0xF);
     GXSetTevAlphaIn(0, 7, 6, 4, 7);
-    GXSetTevColor(1, tex_color);
+    GXSetTevColor(1, *(GXColor *) &tex_color);
     GXSetZMode(1, 7, 0);
     PSMTXIdentity(tmtx);
     GXLoadTexMtxImm(tmtx, 0x1E, 1);
@@ -207,9 +180,9 @@ void texDrawPreview(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     case 8:
     case 9:
         palette = &image->data[image->num];
-        GXInitTlutObj(tlut, palette[pal], image->tlut_fmt, image->fmt == 8 ? 0x10 : 0x100);
-        GXLoadTlut(tlut, 0);
-        GXInitTexObjCI(tex, image->data[img], image->width, image->height, image->fmt, 0, 0, 0, 0);
+        GXInitTlutObj((GXTlutObj *) tlut, palette[pal], image->tlut_fmt, image->fmt == 8 ? 0x10 : 0x100);
+        GXLoadTlut((GXTlutObj *) tlut, 0);
+        GXInitTexObjCI((GXTexObj *) tex, image->data[img], image->width, image->height, image->fmt, 0, 0, 0, 0);
         break;
     case 0:
     case 1:
@@ -219,13 +192,13 @@ void texDrawPreview(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     case 5:
     case 6:
     case 14:
-        GXInitTexObj(tex, image->data[img], image->width, image->height, image->fmt, 0, 0, 0);
+        GXInitTexObj((GXTexObj *) tex, image->data[img], image->width, image->height, image->fmt, 0, 0, 0);
         break;
     default:
         __assert("gl_tex.c", 0x14A, "0");
         break;
     }
-    GXLoadTexObj(tex, 0);
+    GXLoadTexObj((GXTexObj *) tex, 0);
     GXCallDisplayList(tex_dlist, 0x20);
     HSD_StateInvalidate(-1);
 }

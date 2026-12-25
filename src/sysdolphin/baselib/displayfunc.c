@@ -11,11 +11,9 @@
 #include "sysdolphin/baselib/pobj.h"
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/tev.h"
+#include "dolphin/gx.h"
+#include "dolphin/mtx.h"
 
-extern void PSVECCrossProduct(void *, void *, void *);
-typedef struct Vec {
-    f32 x, y, z;
-} Vec;
 typedef struct EA20Obj EA20Obj;
 
 struct EA20Vt {
@@ -40,9 +38,6 @@ typedef struct EA20Node {
 } EA20Node;
 extern char lbl_801A6A04[];
 extern char lbl_801A6A14[];
-extern void PSMTXConcat(void *, void *, void *);
-extern void PSMTXRotRad(void *, s32, f32);
-extern void PSMTXScale(f32 m[3][4], f32 x, f32 y, f32 z);
 typedef struct Obj58 { void **vt; struct Obj58 *next; u8 pad[0xC]; u32 flags; struct Obj58 *child; } Obj58;
 typedef struct N8014EF5C {
     struct N8014EF5C *next;
@@ -60,11 +55,6 @@ typedef struct N8014EEB0 {
     struct N8014EEB0 *next;
 } N8014EEB0;
 
-M2C_UNK PSMTXCopy(s32, s32);
-extern void PSMTXInverse(void *, void *);
-extern void GXSetVtxDesc(s32, s32);
-extern void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
-extern void GXSetCurrentMtx(s32);
 extern char zlistAllocData[];
 void HSD_JObjDispSub(Obj58 *, s32, s32, s32, u32);
 void HSD_ZListInitAllocData(void) {
@@ -101,8 +91,6 @@ static inline f32 mtx_col_len(f32 *m, s32 col) {
 
 void mkVBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
     extern f32 lbl_801A69E0[];
-    extern f32 PSVECMag(void *);
-    extern void PSVECCrossProduct(void *, void *, void *);
     f32 sp48[3];
     f32 sp3C[3];
     f32 sp30[3];
@@ -117,13 +105,13 @@ void mkVBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
     a = mtx_col_len(arg1, 0);
     b = mtx_col_len(arg1, 2);
     if (*(u32 *)((u8 *)arg0 + 0x14) & 0x2000) {
-        PSVECCrossProduct(sp48, sp30, sp3C);
+        PSVECCrossProduct((Vec *) sp48, (Vec *) sp30, (Vec *) sp3C);
     } else {
-        PSVECCrossProduct(sp30, lbl_801A69E0, sp3C);
+        PSVECCrossProduct((Vec *) sp30, (Vec *) lbl_801A69E0, (Vec *) sp3C);
     }
-    PSVECCrossProduct(sp3C, sp30, sp24);
-    a /= PSVECMag(sp3C);
-    b /= PSVECMag(sp24);
+    PSVECCrossProduct((Vec *) sp3C, (Vec *) sp30, (Vec *) sp24);
+    a /= PSVECMag((Vec *) sp3C);
+    b /= PSVECMag((Vec *) sp24);
     arg2[0] = a * sp3C[0];
     arg2[4] = a * sp3C[1];
     arg2[8] = a * sp3C[2];
@@ -140,8 +128,6 @@ void mkVBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
 
 void mkHBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
     extern f32 lbl_801A69EC[];
-    extern f32 PSVECMag(void *);
-    extern void PSVECCrossProduct(void *, void *, void *);
     Vec pos;
     Vec ax;
     Vec ay;
@@ -162,7 +148,7 @@ void mkHBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
         up.z = pos.z * (-pos.y / up.y);
         PSVECCrossProduct(&ax, &up, &az);
     } else {
-        PSVECCrossProduct(&ax, lbl_801A69EC, &az);
+        PSVECCrossProduct(&ax, (Vec *) lbl_801A69EC, &az);
     }
     PSVECCrossProduct(&az, &ax, &ay);
     a /= PSVECMag(&ay);
@@ -183,8 +169,6 @@ void mkHBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
 
 void mkBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
     extern f32 lbl_801A69E0[];
-    extern f32 PSVECMag(void *);
-    extern void PSVECCrossProduct(void *, void *, void *);
     f32 *g = lbl_801A69E0;
     f32 sp3C[3];
     f32 sp30[3];
@@ -196,23 +180,23 @@ void mkBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
     sp30[0] = arg1[1];
     sp30[1] = arg1[5];
     sp30[2] = arg1[9];
-    c = PSVECMag(sp30);
+    c = PSVECMag((Vec *) sp30);
     sp24[0] = arg1[3];
     sp24[1] = arg1[7];
     sp24[2] = arg1[11];
     if (*(u32 *)((u8 *)arg0 + 0x14) & 0x2000) {
-        PSVECCrossProduct(sp24, sp30, sp3C);
-        PSVECCrossProduct(sp3C, sp24, sp30);
+        PSVECCrossProduct((Vec *) sp24, (Vec *) sp30, (Vec *) sp3C);
+        PSVECCrossProduct((Vec *) sp3C, (Vec *) sp24, (Vec *) sp30);
         p = sp24;
-        b /= -PSVECMag(p);
+        b /= -PSVECMag((Vec *) p);
     } else {
-        PSVECCrossProduct(sp30, g + 6, sp3C);
-        PSVECCrossProduct(g + 6, sp3C, sp30);
+        PSVECCrossProduct((Vec *) sp30, (Vec *) (g + 6), (Vec *) sp3C);
+        PSVECCrossProduct((Vec *) (g + 6), (Vec *) sp3C, (Vec *) sp30);
         p = g + 6;
-        b /= PSVECMag(p);
+        b /= PSVECMag((Vec *) p);
     }
-    a /= PSVECMag(sp3C);
-    c /= PSVECMag(sp30);
+    a /= PSVECMag((Vec *) sp3C);
+    c /= PSVECMag((Vec *) sp30);
     arg2[0] = a * sp3C[0];
     arg2[4] = a * sp3C[1];
     arg2[8] = a * sp3C[2];
@@ -233,7 +217,7 @@ void HSD_JObjMakePositionMtx(u8 *arg0, f32 *arg1, f32 *arg2) {
     f32 q[12];
     f32 b, a;
     if (*(u32 *)(arg0 + 0x14) & 0xE00) {
-        PSMTXConcat(arg1, (f32 *)(arg0 + 0x44), m);
+        PSMTXConcat((f32 (*)[4]) arg1, (f32 (*)[4]) (arg0 + 0x44), (f32 (*)[4]) m);
         switch (*(u32 *)(arg0 + 0x14) & 0xE00) {
         case 0x200:
             mkBillBoardMtx(arg0, m, arg2);
@@ -248,18 +232,18 @@ void HSD_JObjMakePositionMtx(u8 *arg0, f32 *arg1, f32 *arg2) {
             a = dispSqrtf(m[4] * m[4] + m[0] * m[0] + m[8] * m[8]);
             b = dispSqrtf(m[5] * m[5] + m[1] * m[1] + m[9] * m[9]);
             PSMTXScale(r, a, b, dispSqrtf(m[6] * m[6] + m[2] * m[2] + m[10] * m[10]));
-            PSMTXRotRad(q, 0x7A, *(f32 *)(arg0 + 0x24));
+            PSMTXRotRad((f32 (*)[4]) q, 0x7A, *(f32 *)(arg0 + 0x24));
             q[3] = m[3];
             q[7] = m[7];
             q[11] = m[11];
-            PSMTXConcat(q, r, arg2);
+            PSMTXConcat((f32 (*)[4]) q, r, (f32 (*)[4]) arg2);
             return;
         default:
             HSD_Panic(lbl_801A6A04, 0x142, lbl_801A6A14);
             return;
         }
     } else {
-        PSMTXConcat(arg1, (f32 *)(arg0 + 0x44), arg2);
+        PSMTXConcat((f32 (*)[4]) arg1, (f32 (*)[4]) (arg0 + 0x44), (f32 (*)[4]) arg2);
     }
 }
 
@@ -279,7 +263,6 @@ f32 dispSqrtf(f32 d) {
 extern char lbl_801A6A04[];
 extern u8 lbl_801FF18C;
 extern u8 lbl_801FF194;
-extern void PSMTXConcat(void *, void *, void *);
 
 static inline char *_HSD_mkEnvelopeModelNodeMtx_find(char *p) {
     if (p == 0) {
@@ -309,7 +292,7 @@ void *_HSD_mkEnvelopeModelNodeMtx(char *a, void *b) {
     } else if (*(unsigned *)(p + 0x14) & 2) {
         HSD_MtxInverseConcat((f32 *) (p + 0x44), (f32 *) (a + 0x44), b);
     } else {
-        PSMTXConcat(p + 0x44, *(void **)(p + 0x78), tmp);
+        PSMTXConcat((f32 (*)[4]) (p + 0x44), *(void **)(p + 0x78), (f32 (*)[4]) tmp);
         HSD_MtxInverseConcat((f32 *) tmp, (f32 *) (a + 0x44), b);
     }
     return b;
@@ -385,10 +368,10 @@ void HSD_JObjDispDObj(EA20Obj *o, char *p, int a, int arg) {
             s32 dst;
             memset((char *)n + 0x30, 0, 0x18);
             dst = (s32)n;
-            PSMTXCopy((s32)sp, dst);
+            PSMTXCopy((f32 (*)[4]) ((s32)sp), (f32 (*)[4]) dst);
             if (p != 0) {
                 n->vmtx = HSD_MtxAlloc();
-                PSMTXCopy((s32)p, (s32)n->vmtx);
+                PSMTXCopy((f32 (*)[4]) ((s32)p), (f32 (*)[4]) ((s32)n->vmtx));
             }
             n->jobj = o;
             n->rendermode = arg;

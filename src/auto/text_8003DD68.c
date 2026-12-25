@@ -7,6 +7,7 @@
 #include "auto/text_8003DD68.h"
 #include "auto/text_8008DFB4.h"
 #include "sysdolphin/baselib/random.h"
+#include "string.h"
 
 typedef struct E800410A0 { s16 w[6]; } E800410A0;
 typedef struct C800410A0 { u8 pad0[0x10]; s16 f10; u8 pad1[0x22]; s16 idx; u8 pad2[0x18]; s32 f50; u8 pad3[0x58]; E800410A0 e[1]; } C800410A0;
@@ -117,7 +118,6 @@ static s16 sTbl_8017F18C[8][16] = {
     { 3, 6, 8, 9, 10, 11, 12, 14, 15, 15, 15 },
     { 4, 8, 10, 12, 14, 15, 15, 15, 15, 15, 15 },
 };
-extern void strcpy(void *, u32 *);
 extern char mainHeap[];
 extern int heapAlloc();
 extern s16 optionData[];
@@ -163,7 +163,7 @@ void rankingInitTable(void *arg0, s32 arg1) {
             *(s16 *)&p[6] = rankingDefaults[idx + 0x50 / 4];
         }
         *((s16 *)&p[6] + 1) = 0;
-        strcpy(p, &lbl_801FE120);
+        strcpy((char *) p, (const char *) &lbl_801FE120);
     }
 }
 

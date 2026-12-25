@@ -19,6 +19,9 @@
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/tobj.h"
 #include "sysdolphin/baselib/util.h"
+#include "dolphin/gx.h"
+#include "dolphin/mtx.h"
+#include "dolphin/os.h"
 
 typedef struct Node145A40 {
     struct Node145A40 *next;
@@ -138,7 +141,6 @@ typedef struct {
 } Fn80147538Obj;
 typedef struct GXVtxEnt148 { s32 attr; s32 type; s32 unk8; s32 fmt; s32 unk10; s32 unk14; } GXVtxEnt148;
 typedef struct GXVtxDesc148 { u8 pad0[8]; GXVtxEnt148 *ents; u16 pad0C; u16 count; u8 *data; } GXVtxDesc148;
-extern void GXBegin(int, int, u16);
 typedef struct FnEnt {
     s32 type;
     s32 a;
@@ -166,8 +168,6 @@ typedef struct {
 typedef struct { u8 pad[0x14]; u32 *f14; } O91E0;
 extern u8 lbl_801FF130;
 extern u8 lbl_801FF138;
-extern void PSMTXConcat(void *, void *, void *);
-extern void OSReport(const char *, ...);
 typedef struct F980Obj {
     struct F980Vt { u8 pad0[0x40]; void (*setup_mtx)(struct F980Obj *, s32, s32, s32); } *vt;
     u8 pad4[4];
@@ -552,7 +552,6 @@ void pobjCountPolygons(s32 arg, s32* out0, s32* out1) {
 }
 
 void HSD_ClearVtxDesc(void) {
-    M2C_UNK GXClearVtxDesc();
     extern s32 pobjArrayDesc;
     extern s32 pobjVtxDesc;
     GXClearVtxDesc();
@@ -561,14 +560,13 @@ void HSD_ClearVtxDesc(void) {
 }
 
 void setupArrayDesc(u8 *arg0) {
-    extern void GXSetArray(s32, s32, u8);
     extern u8 *pobjArrayDesc;
     u8 *p;
     if (pobjArrayDesc != arg0) {
         p = arg0;
         while (*(s32 *)p != 0xFF) {
             if (*(s32 *)(p + 4) != 1) {
-                GXSetArray(*(s32 *)p, *(s32 *)(p + 0x14), (u8)*(u16 *)(p + 0x12));
+                GXSetArray(*(s32 *)p, (const void *) (*(s32 *)(p + 0x14)), (u8)*(u16 *)(p + 0x12));
             }
             p += 0x18;
         }
@@ -576,9 +574,6 @@ void setupArrayDesc(u8 *arg0) {
     }
 }
 
-extern void GXSetVtxDesc(s32, s32);
-extern void GXClearVtxDesc(void);
-extern void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
 void setupVtxDesc(u8 *arg0) {
     extern u8 *pobjVtxDesc;
     s32 *p;
@@ -597,11 +592,10 @@ void setupVtxDesc(u8 *arg0) {
 }
 
 void setupShapeAnimArrayDesc(s32 *p) {
-    extern void GXSetArray(s32, s32, u8);
     extern s32 pobjArrayDesc;
     while (p[0] != 0xFF) {
         if (p[1] != 1 && p[0] != 0x19 && (p[0] >= 0x19 || p[0] >= 0xB || p[0] < 9)) {
-            GXSetArray(p[0], p[5], (u8)*(u16 *)((u8 *)p + 0x12));
+            GXSetArray(p[0], (const void *) p[5], (u8)*(u16 *)((u8 *)p + 0x12));
         }
         p += 6;
     }
@@ -1067,10 +1061,6 @@ void HSD_PObjClearMtxMark(void *obj, u32 mark) {
     HSD_PObjSetMtxMark(1, obj, mark);
 }
 
-extern void GXLoadPosMtxImm(s32, s32);
-extern void GXLoadNrmMtxImm(void *, s32);
-extern void GXSetCurrentMtx(s32);
-extern void GXLoadTexMtxImm(void *, s32, s32);
 static inline BOOL HasTObjOfType(u32 type) {
     return _HSD_TObjGetCurrentByType(NULL, type) != NULL;
 }
@@ -1093,17 +1083,17 @@ void SetupRigidModelMtx(s32 arg0, s32 arg1, s32 arg2) {
     HSD_PObjGetMtxMark(0, &obj, &mark);
     if (obj != p || mark != 1) {
         GXSetCurrentMtx(0);
-        GXLoadPosMtxImm(arg2, 0);
+        GXLoadPosMtxImm((f32 (*)[4]) arg2, 0);
         perfStat[3]++;
         var_r30 = GetSetupFlags((O91E0b *)p);
         if (var_r30 & 1) {
             HSD_MtxInverseTranspose(arg2, sp20);
             if (p[5] & 0x80) {
-                GXLoadNrmMtxImm(sp20, 0);
+                GXLoadNrmMtxImm((f32 (*)[4]) sp20, 0);
                 perfStat[3]++;
             }
             if (var_r30 & 6) {
-                GXLoadTexMtxImm(sp20, 0x1E, 0);
+                GXLoadTexMtxImm((f32 (*)[4]) sp20, 0x1E, 0);
                 perfStat[3]++;
             }
         }
@@ -1147,33 +1137,33 @@ void SetupSharedVtxModelMtx(O91E0 *arg0, void *arg1, s32 arg2) {
         var_r30 |= GetSetupFlags((O91E0b *)p);
         if ((var_r30 | 1) != 0) {
             GXSetCurrentMtx(0);
-            GXLoadPosMtxImm(arg2, 0);
+            GXLoadPosMtxImm((f32 (*)[4]) arg2, 0);
             perfStat[3] = perfStat[3] + 1;
             if (var_r30 & 1) {
                 HSD_MtxInverseTranspose(arg2, sp84);
                 if (p[5] & 0x80) {
-                    GXLoadNrmMtxImm(sp84, 0);
+                    GXLoadNrmMtxImm((f32 (*)[4]) sp84, 0);
                     perfStat[3] = perfStat[3] + 1;
                 }
                 if (var_r30 & 6) {
-                    GXLoadTexMtxImm(sp84, 0x1E, 0);
+                    GXLoadTexMtxImm((f32 (*)[4]) sp84, 0x1E, 0);
                     perfStat[3] = perfStat[3] + 1;
                 }
             }
         }
         if ((var_r30 | 2) != 0) {
             HSD_JObjSetupMatrix((O91E0b *)arg0->f14);
-            PSMTXConcat(arg1, (char *)arg0->f14 + 0x44, sp24);
-            GXLoadPosMtxImm((s32)sp24, 3);
+            PSMTXConcat(arg1, (f32 (*)[4]) ((char *)arg0->f14 + 0x44), (f32 (*)[4]) sp24);
+            GXLoadPosMtxImm((f32 (*)[4]) ((s32)sp24), 3);
             perfStat[3] = perfStat[3] + 1;
             if (var_r30 & 1) {
                 HSD_MtxInverseTranspose((s32)sp24, sp54);
                 if (p[5] & 0x80) {
-                    GXLoadNrmMtxImm(sp54, 3);
+                    GXLoadNrmMtxImm((f32 (*)[4]) sp54, 3);
                     perfStat[3] = perfStat[3] + 1;
                 }
                 if (var_r30 & 6) {
-                    GXLoadTexMtxImm(sp54, 0x21, 0);
+                    GXLoadTexMtxImm((f32 (*)[4]) sp54, 0x21, 0);
                     perfStat[3] = perfStat[3] + 1;
                 }
             }
@@ -1225,7 +1215,7 @@ static inline void HSD_PerfCountMtxLoad(int count) {
 }
 
 static inline void LoadPosMtx(void *mtx, s32 id) {
-    GXLoadPosMtxImm((s32)mtx, id);
+    GXLoadPosMtxImm((f32 (*)[4]) ((s32)mtx), id);
     HSD_PerfCountMtxLoad(1);
 }
 
@@ -1340,7 +1330,6 @@ void PObjSetupMtx(void *arg0) {
     }
 }
 
-extern void GXCallDisplayList(s32, s32);
 extern char lbl_801A65CC[];
 #pragma push
 #pragma dont_inline on
@@ -1371,7 +1360,7 @@ void HSD_PObjDisp(F980Obj *obj, s32 a, s32 b, s32 c) {
     }
     setupArrayDesc(obj->verts);
     setupVtxDesc((u8 *)obj);
-    GXCallDisplayList(obj->display, obj->n_display << 5);
+    GXCallDisplayList((void *) obj->display, obj->n_display << 5);
 }
 
 #pragma pop

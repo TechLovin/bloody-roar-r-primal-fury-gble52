@@ -19,6 +19,7 @@
 #include "sysdolphin/baselib/controller.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/random.h"
+#include "dolphin/mtx.h"
 
 extern u32 padAll[];
 extern u8 sysWork[];
@@ -158,7 +159,6 @@ extern s16 pauseState[];
 extern f32 drawTestScroll;
 extern void primAddSprite(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
 extern void primAddTriStrip(void *, void *, void *, void *, void *, u16, u32, s32, u16);
-extern void PSMTXRotRad(f32 (*)[4], char, f32);
 s32 drawTestTask(s32 *arg0, u32 arg1) {
     extern void primAddDisc(f32 *, u32 *, f32 *, f32, f32, u8, u32, s32, u16); /* used differently here than in its header */
     extern char lbl_80187508[];

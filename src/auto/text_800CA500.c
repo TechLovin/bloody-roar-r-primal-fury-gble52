@@ -14,6 +14,9 @@
 #include "sysdolphin/baselib/particle.h"
 #include "sysdolphin/baselib/psappsrt.h"
 #include "sysdolphin/baselib/psinterpret.h"
+#include "dolphin/dtk.h"
+#include "dolphin/gx.h"
+#include "dolphin/mtx.h"
 
 static inline s32 *fl_pop(s32 **head) {
     s32 *n = *head;
@@ -32,7 +35,6 @@ static inline void fl_push(s32 **head, s32 *n) {
     *head = n;
 }
 
-extern f32 PSVECMag(void *);
 
 #define EI(o) (*(s32 *)((char *)e + (o)))
 
@@ -40,9 +42,6 @@ extern f32 PSVECMag(void *);
 
 #define EP(o) (*(void **)((char *)e + (o)))
 
-extern f32 PSVECMag(void *);
-extern void PSMTXConcat(void *, void *, void *);
-extern f32 PSVECMag(void *);
 typedef struct D7DE4Obj { u8 pad0[0x20]; u8 *f20; } D7DE4Obj;
 
 extern void *memcpy(void *, const void *, unsigned long);
@@ -52,8 +51,6 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-extern void PSMTXConcat(void *, void *, void *);
-extern f32 PSVECMag(void *);
 
 static inline void push_free(s32 **head, s32 *n) {
     *--n = (s32) *head;
@@ -153,7 +150,6 @@ static inline void fx_mtx_move_col(f32 (*dst)[4], s32 dstCol, f32 (*src)[4], s32
     dst[2][dstCol] = src[2][srcCol];
 }
 
-extern void PSMTXRotTrig(f32 (*m)[4], char axis, f32 sinA, f32 cosA);
 extern f32 lbl_80201404;
 
 /* sine table lookup, lbl_80201404 = 65536 / 360 */
@@ -187,15 +183,11 @@ extern f32 *sinTable;
 extern u8 sysWork[];
 extern s16 optionData[];
 extern s16 pauseState[];
-extern void PSMTXIdentity(void *);
-extern void PSMTXCopy(void *, void *);
 extern f32 *sinTable;
 extern f32 *sinTable;
 extern s16 dbgOptions[];
 void *memset(void *, int, unsigned long);
 s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
-extern void PSMTXCopy(void *dst, void *src);
-void PSMTXIdentity(void *);
 f32 colFindDeepest(LstHead *arg0, void *arg1);
 void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
 void *memcpy(void *, const void *, unsigned long);
@@ -204,22 +196,17 @@ extern s16 dbgOptions[];
 void *memcpy(void *, const void *, unsigned long);
 extern u8 padStates[];
 extern void *memset(void *, int, u32);
-extern f32 PSVECMag(void *);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
 #undef memcpy
 
-f32 PSVECMag(void *);
 extern u8 videoConfig[];
-extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-extern void PSMTXMultVec(void *, f32 *, f32 *);
 extern char btlHitWork[];
 s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
 extern void psStartParticle(s32, s32, s32);
 u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void *taskCreateFromPool(s32, void *, s32);
-    extern void PSMTXIdentity();
     extern void *memset(void *, int, u32);
     extern void *memcpy(void *, const void *, u32);
     extern char lbl_8019A940[];
@@ -269,7 +256,7 @@ u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
         obj->models[i]->unkC = 0;
         for (j = 0; j < trees[0]->partCount; j++) {
             memcpy(trees[i]->parts[j].mtx04, lbl_8019A940, 0x40);
-            PSMTXIdentity(trees[i]->parts[j].mtx74);
+            PSMTXIdentity((f32 (*)[4]) trees[i]->parts[j].mtx74);
         }
     }
     obj->flags = 0;
@@ -345,7 +332,6 @@ s32 fxSetModel(FxOwner *obj, s32 arg1, u32 arg2) {
     extern s32 **fxModelPool;
     extern s32 **fxScriptPool;
     extern void *memcpy(void *, const void *, u32);
-    extern void PSMTXIdentity();
     FxTree *tree;
     s32 i;
 
@@ -359,7 +345,7 @@ s32 fxSetModel(FxOwner *obj, s32 arg1, u32 arg2) {
         obj->models[arg2]->tree = arg1;
         for (i = 0; i < tree->partCount; i++) {
             memcpy(tree->parts[i].mtx04, lbl_8019A940, 0x40);
-            PSMTXIdentity(tree->parts[i].mtx74);
+            PSMTXIdentity((f32 (*)[4]) tree->parts[i].mtx74);
         }
         tree->flags &= 0x10001;
         tree->flags |= 0x20000;
@@ -1021,7 +1007,6 @@ u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
 
 u32 *fxOpDebug(void *a, void *ctx, u32 *p) {
     extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
-    extern void GXSetZMode();
     extern void *camGetCObj();
     extern char lbl_801FEE98;
     extern char lbl_8019AA88[];
@@ -1575,7 +1560,7 @@ static inline void fx_vec_scale(FxVec *in, FxVec *out, f32 s) {
 }
 
 static inline f32 fx_vec_length(FxVec *v) {
-    return PSVECMag(v);
+    return PSVECMag((Vec *) v);
 }
 
 static inline void fx_vec_normalize(FxVec *out, FxVec *in) {
@@ -1776,9 +1761,6 @@ u32 *fxOpVec(void *unused, void *ctx, u32 *p) {
 
 u32 *fxOpMtx(void *unused, void *ctx, u32 *p) {
     extern u32 *fxGetOperand();
-    extern void PSMTXMultVec();
-    extern void PSMTXMultVecSR();
-    extern void PSMTXTranspose();
     extern f32 lbl_802013D8;
     FxMtxArg *a;
     FxMtxArg *b;
@@ -1826,12 +1808,12 @@ u32 *fxOpMtx(void *unused, void *ctx, u32 *p) {
     case 7:
         p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
         p = fxGetOperand(ctx, (s32 **) &c7, p);
-        PSMTXMultVec(b->mtx, (f32 *) c7, (f32 *) a);
+        PSMTXMultVec(b->mtx, (Vec *) c7, (Vec *) a);
         break;
     case 8:
         p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
         p = fxGetOperand(ctx, (s32 **) &c8, p);
-        PSMTXMultVecSR(b->mtx, c8, a);
+        PSMTXMultVecSR(b->mtx, (Vec *) c8, (Vec *) a);
         break;
     case 9:
         p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
@@ -2496,7 +2478,7 @@ static inline void d4_vec_mul(D4Vec *in, D4Vec *out, f32 s) {
 }
 
 static inline void d4_vec_normalize(D4Vec *in, D4Vec *out) {
-    f32 len = PSVECMag(in);
+    f32 len = PSVECMag((Vec *) in);
     if (0.0f != len) {
         d4_vec_mul(in, out, 1.0f / len);
     }
@@ -2580,7 +2562,6 @@ static inline void d4_mtx_copy(f32 (*dst)[4], f32 (*src)[4]) {
 }
 
 static inline void d4_mtx_rot(f32 (*m)[4], char axis, int angle) {
-    extern void PSMTXRotTrig(f32 (*)[4], char, f32, f32);
     f32 sn = tbl_sin(angle);
     f32 cs = tbl_cos(angle);
     PSMTXRotTrig(m, axis, sn, cs);
@@ -2620,9 +2601,6 @@ static inline D4Dobj *d4_joint_get_dobj(D4Joint *joint, u32 index) {
 u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
     extern s32 camGetCObj(); /* used differently here than in its header */
     extern u32 HSD_Rand(); /* used differently here than in its header */
-    extern void PSMTXTrans(void *, f32, f32, f32);
-    extern void PSMTXTranspose();
-    extern void PSMTXRotTrig(f32 (*)[4], char, f32, f32);
     s32 *a;
     f32 *b;
     f32 pos[3];
@@ -3052,7 +3030,7 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
         } else {
             end = i + 1;
         }
-        PSMTXTranspose(cam + 0x54, view);
+        PSMTXTranspose((f32 (*)[4]) (cam + 0x54), view);
         for (; i < end; i++) {
             d4_mtx_copy_col(obj->slots[i]->model->joints[q[0]].mtx, 0, view, 0);
             d4_mtx_copy_col(obj->slots[i]->model->joints[q[0]].mtx, 1, view, 1);
@@ -3315,7 +3293,7 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
         } else {
             end = i + 1;
         }
-        PSMTXTranspose(cam + 0x54, inv);
+        PSMTXTranspose((f32 (*)[4]) (cam + 0x54), inv);
         switch ((s32)q[1]) {
         case 0:
             for (; i < end; i++) {
@@ -3647,7 +3625,6 @@ static inline void d4_slot_mark_used(D4Slot *slot) {
 
 u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
     extern u32 HSD_Rand(); /* used differently here than in its header */
-    extern void PSMTXMultVecSR(void *, FxVec *, FxVec *);
     s32 *a;
     s32 *b;
     u32 kind;
@@ -4277,7 +4254,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             d4_mtx_get_pos(e->target, out);
             out = &e->center;
             fx_vec_sub(out, &pos, &delta);
-            e->radius = PSVECMag(&delta);
+            e->radius = PSVECMag((Vec *) &delta);
             e->angle = mathAtan2(delta.x, delta.z);
             e->speed = lo + ((hi - lo) * (u16)HSD_Rand()) / 65536;
             if (lo == 0) {
@@ -4481,7 +4458,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             e->target = obj->slots[i]->model->joints[joint].mtx;
             vecFromPolarDeg((f32 *) dir, range[0] + ((range[1] - range[0]) * (f32)(s32)HSD_Rand()) / 65536.0f,
                         360.0 * (s32)HSD_Rand() / 65536.0);
-            PSMTXMultVecSR(mtx, (FxVec *)dir, (FxVec *)dir);
+            PSMTXMultVecSR(mtx, (Vec *) dir, (Vec *) dir);
             speed = *min + ((*max - *min) * (f32)(s32)HSD_Rand()) / 65536.0f;
             fx_vec_scale((FxVec *)dir, &e->vel, speed);
             if (0.0f == *min) {
@@ -4868,7 +4845,7 @@ static inline void d8_vec_scale(D4Vec *in, D4Vec *out, f32 s) {
 }
 
 static inline void d8_vec_normalize(D4Vec *in, D4Vec *out) {
-    f32 len = PSVECMag(in);
+    f32 len = PSVECMag((Vec *) in);
     if (0.0f != len) {
         d8_vec_scale(in, out, 1.0f / len);
     }
@@ -4880,7 +4857,6 @@ static f32 boltUnk1C[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
 u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
     extern s32 camGetCObj(); /* used differently here than in its header */
-    extern void PSMTXTranspose(void *, void *);
     extern D8Trail *fxTrailCreate(void *, u8 *, s32, s32, s32);
     extern D8Bolt *fxBoltCreate(s32, s32 *, s32, u8 *, u32);
     extern void HSD_GObjFree(void *);

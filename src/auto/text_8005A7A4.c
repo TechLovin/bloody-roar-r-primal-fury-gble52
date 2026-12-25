@@ -21,6 +21,7 @@
 #include "auto/text_800E7A18.h"
 #include "game/d_put.h"
 #include "game/ochi_put.h"
+#include "dolphin/os.h"
 
 typedef struct Fn8005AB14Obj {
     u8 unk0, unk1, unk2, unk3;
@@ -31,7 +32,6 @@ typedef struct Fn8005AB14Obj {
     s32 debugFlags;
     s16 unk58, unk5A;
 } Fn8005AB14Obj;
-s32 OSGetSoundMode(void);
 typedef struct Node24 { s32 a; struct Node24 *b; struct Node24 *c; s32 d; s32 e; s32 f; } Node24;
 void optionsInit(Fn8005AB14Obj *arg0);
 extern char btlHitWork[];
@@ -42,7 +42,6 @@ extern s16 dbgOptions[];
 void colListInit(Node24 *p, int n);
 extern s16 optionData[];
 extern s16 dbgOptions[];
-extern u32 OSGetTick();
 void main(void) {
     extern s32 fxViewRun(); /* used differently here than in its header */
     extern s32 menuTestRun(); /* used differently here than in its header */
@@ -238,7 +237,6 @@ void optionsInit(Fn8005AB14Obj *arg0) {
 }
 
 void optionsApply(u8 *arg0) {
-    s32 OSGetSoundMode(void);
     gameApplyOptions(arg0);
     padRumbleSet(0, *(s16 *)(arg0 + 0x48));
     padRumbleSet(1, *(s16 *)(arg0 + 0x4A));

@@ -11,17 +11,13 @@
 #include "game/gl_shad.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/jobj.h"
+#include "dolphin/mtx.h"
+#include "math.h"
 
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
 typedef struct ArE { u32 flags; s16 group; s16 pad6; s16 maxDamage; s16 damage; u8 padC[0xA]; s16 f16; s16 f18; u8 pad1A[6]; s16 breakTime; u8 pad22[2]; f32 shakeX, shakeY, shakeZ; u32 pad30; } ArE;
 typedef struct ArT { u8 pad[0x3C]; f32 *shapes; } ArT;
 typedef struct ArO { u32 flags; u8 pad4[0x3C]; s32 count; ArE *ents; u8 pad48[4]; ArT *hitSetB; } ArO;
 extern s32 shardCreate(void *, void *, s32);
-extern void PSMTXConcat(void *, void *, void *);
-extern f32 PSVECMag(void *);
-extern void PSMTXConcat(void *, void *, void *);
-extern f32 PSVECMag(void *);
 /* debug report, compiled out: the arguments are still evaluated */
 #define STAGE_REPORT (void)
 typedef struct Ent48BA8 { u32 flags; s32 unk4; s32 unk8; s32 unkC; } Ent48BA8;
@@ -44,7 +40,6 @@ extern GSt gameWork;
 extern u8 sysWork[];
 extern s16 optionData[];
 extern s16 pauseState[];
-extern void PSMTXIdentity(void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
 extern char lbl_801FE128;
@@ -76,14 +71,11 @@ static inline void *cam_pos_slot(u8 **pp) {
     return p + 0x7C;
 }
 
-void PSMTXIdentity(void *);
 void colSetFree(u8 *arg0, u8 *arg1);
 void colSetEnable(s32 a0, s32 arg1);
 f32 colFindGround(char *arg0, Node17 *arg1, f32 lim);
 void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
 extern s16 optionData[];
-extern f32 PSVECMag(void *);
-f32 PSVECMag(void *);
 void stageInit(s32 *p, s32 unused1) {
     s32 pad[4];
     p[0] = 0;
@@ -112,7 +104,7 @@ void stageInit(s32 *p, s32 unused1) {
     p[28] = -1;
     p[29] = -1;
     p[30] = -1;
-    PSMTXIdentity((u8 *)p + 0x7C);
+    PSMTXIdentity((f32 (*)[4]) ((u8 *)p + 0x7C));
     p[10] = 0;
     p[11] = 0;
     p[12] = 0;
@@ -147,7 +139,6 @@ void stageFree(u32 *p) {
     p[20] = 0;
 }
 
-extern f32 __fabsf(f32);
 static inline f32 fabsf80047BEC(f32 x) {
     return __fabsf(x);
 }
@@ -758,6 +749,7 @@ void fn_80048058(s32 unused0, s32 unused1) {
 }
 
 s32 stageCheckBehindFlag(Fn48764Ctx *arg0, s32 arg1) {
+    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     extern char *stageCamCObj;
     f32 buf[16];
     s32 var_r31;
@@ -782,6 +774,7 @@ s32 stageCheckBehindFlag(Fn48764Ctx *arg0, s32 arg1) {
 }
 
 s32 stageCheckBehind(Fn48764Ctx *arg0, s32 arg1) {
+    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void HSD_JObjClearFlagsAll(void *, s32);
     extern char *stageCamCObj;
@@ -813,7 +806,7 @@ s32 stageCheckBehind(Fn48764Ctx *arg0, s32 arg1) {
 }
 
 static inline void normalizeVec(Vec474AC *v) {
-    f32 len = PSVECMag(v);
+    f32 len = PSVECMag((Vec *) v);
     if (0.0f != len) {
         len = 1.0f / len;
         v->x *= len;
@@ -857,6 +850,7 @@ static inline s32 angle_diff(s32 a, s32 b) {
 }
 
 s32 stageCheckAngleFlag(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
+    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     extern char *stageCamCObj;
     extern s32 stageCamAngle;
     f32 m[3][4];
@@ -898,6 +892,7 @@ s32 stageCheckAngleFlag(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 stageCheckAngle(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
+    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void HSD_JObjClearFlagsAll(void *, s32);
     extern char *stageCamCObj;
@@ -967,6 +962,7 @@ s32 stageCheckDir(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 s32 stageCheckWall(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void HSD_JObjClearFlagsAll(void *, s32);
     extern char *stageCamCObj;

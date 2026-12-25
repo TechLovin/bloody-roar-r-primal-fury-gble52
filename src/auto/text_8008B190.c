@@ -12,6 +12,9 @@
 #include "sysdolphin/baselib/gobjproc.h"
 #include "sysdolphin/baselib/gobjuserdata.h"
 #include "sysdolphin/baselib/state.h"
+#include "dolphin/gx.h"
+#include "dolphin/mtx.h"
+#include "math.h"
 
 extern f32 lbl_80200DB4;
 extern f64 lbl_80200E10;
@@ -28,18 +31,13 @@ extern f32 lbl_80200E50;
 extern f32 lbl_80200E54;
 extern char lbl_8018863C[];
 extern char lbl_801885FC[];
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
 void primAddSprite(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
-extern f32 PSVECMag(void *);
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
 #define PV_80091CEC(x, y, z, r, g, b, a) \
     GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; \
     GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
-void GXBegin(u32, u32, u16);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern u32 padAll[];
 extern u8 lbl_80188450[];
@@ -82,11 +80,6 @@ int heapAlloc();
 extern void heapFree(void *, s32);
 extern u8 padStates[];
 extern void *memset(void *, int, u32);
-extern f32 PSVECMag(void *);
-void PSVECSubtract(s32, void *, void *);
-void PSVECNormalize(void *, void *);
-f32 PSVECMag(void *);
-void PSVECScale(void *, void *, f32);
 void HSD_CObjGetViewportf(s32, void *);
 void HSD_CObjGetScissor(s32, void *);
 extern u8 gobjKindCObj;
@@ -121,7 +114,6 @@ static inline f32 debugCam_getFovRad(DebugCam *cam) {
     return 0.01745329238474369f * cam->fov;
 }
 
-extern f32 __fabsf(f32);
 
 static inline f32 fabsf_8008BD1C(f32 x) {
     return __fabsf(x);
@@ -396,12 +388,6 @@ void versusTestCamUpdate(void *arg0) {
 
 void versusTestCamOrbit(s32 arg0, DebugCam *cam, f32 dx, f32 dy) {
     f32 acosf(f32);
-    void PSMTXRotAxisRad(void *, void *, f32);
-    void PSMTXMultVec(void *, void *, void *);
-    void PSVECSubtract(void *, void *, void *);
-    void PSVECNormalize(void *, void *);
-    f32 PSVECDotProduct(void *, void *);
-    void PSVECCrossProduct(void *, void *, void *);
     extern DebugCamVec versusTestCamUp;
     DebugCamVec dir;
     DebugCamVec axis;
@@ -412,7 +398,7 @@ void versusTestCamOrbit(s32 arg0, DebugCam *cam, f32 dx, f32 dy) {
 
     if (0.0f != dx || 0.0f != dy) {
         versusTestCamGetDir((s32) cam, (s32) &dir);
-        angle = 57.29578f * acosf(PSVECDotProduct(&dir, &up));
+        angle = 57.29578f * acosf(PSVECDotProduct((Vec *) &dir, (Vec *) &up));
         delta = 4.0f * dy;
         if (angle + delta > 179.0f) {
             delta = 179.0f - angle;
@@ -420,15 +406,15 @@ void versusTestCamOrbit(s32 arg0, DebugCam *cam, f32 dx, f32 dy) {
         if (angle + delta < 1.0f) {
             delta = 1.0f - angle;
         }
-        PSVECCrossProduct(&up, &dir, &axis);
-        PSVECNormalize(&axis, &axis);
-        PSMTXRotAxisRad(mtx, &axis, 0.01745329238474369f * delta);
-        PSMTXMultVec(mtx, &dir, &dir);
+        PSVECCrossProduct((Vec *) &up, (Vec *) &dir, (Vec *) &axis);
+        PSVECNormalize((Vec *) &axis, (Vec *) &axis);
+        PSMTXRotAxisRad(mtx, (Vec *) &axis, 0.01745329238474369f * delta);
+        PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
         delta = versusTestCamGetDist((s32) cam);
-        PSMTXRotAxisRad(mtx, &up, 0.01745329238474369f * (4.0f * dx));
-        PSMTXMultVec(mtx, &dir, &dir);
-        PSVECScale(&dir, &dir, delta);
-        PSVECSubtract(&cam->interest, &dir, &cam->eye);
+        PSMTXRotAxisRad(mtx, (Vec *) &up, 0.01745329238474369f * (4.0f * dx));
+        PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
+        PSVECScale((Vec *) &dir, (Vec *) &dir, delta);
+        PSVECSubtract((Vec *) &cam->interest, (Vec *) &dir, (Vec *) &cam->eye);
     }
 }
 
@@ -438,8 +424,6 @@ extern f64 lbl_80200E18;
 void versusTestCamTrack(s32 arg0, DebugCam *cam, f32 dx, f32 dy) {
     void versusTestCamGetRight(DebugCam *, DebugCamVec *);
     void versusTestCamGetUp(DebugCam *, DebugCamVec *);
-    f32 tanf(f32);
-    void PSVECAdd(void *, void *, void *);
     DebugCamVec right;
     DebugCamVec up;
     f32 dist;
@@ -450,12 +434,12 @@ void versusTestCamTrack(s32 arg0, DebugCam *cam, f32 dx, f32 dy) {
         versusTestCamGetUp(cam, &up);
         dist = versusTestCamGetDist((s32) cam);
         scale = 0.03f * (2.0f * (dist * tanf(debugCam_getFovRad(cam) / 2.0f)));
-        PSVECScale(&right, &right, scale * -dx);
-        PSVECScale(&up, &up, scale * dy);
-        PSVECAdd(&cam->interest, &right, &cam->interest);
-        PSVECAdd(&cam->interest, &up, &cam->interest);
-        PSVECAdd(&cam->eye, &right, &cam->eye);
-        PSVECAdd(&cam->eye, &up, &cam->eye);
+        PSVECScale((Vec *) &right, (Vec *) &right, scale * -dx);
+        PSVECScale((Vec *) &up, (Vec *) &up, scale * dy);
+        PSVECAdd((Vec *) &cam->interest, (Vec *) &right, (Vec *) &cam->interest);
+        PSVECAdd((Vec *) &cam->interest, (Vec *) &up, (Vec *) &cam->interest);
+        PSVECAdd((Vec *) &cam->eye, (Vec *) &right, (Vec *) &cam->eye);
+        PSVECAdd((Vec *) &cam->eye, (Vec *) &up, (Vec *) &cam->eye);
     }
 }
 
@@ -464,21 +448,16 @@ void versusTestCamDolly(s32 arg0, s32 arg1, f32 farg0, f32 farg1) {
     extern f32 lbl_80200DB4;
     extern f32 lbl_80200DE8;
     char sp18[12];
-    void PSVECSubtract(s32, void *, s32);
-    void PSVECScale(void *, void *, f32, f32);
     if (0.0f != farg1) {
         f32 len;
         versusTestCamGetDir(arg1, (s32) sp18);
         len = versusTestCamGetDist(arg1);
-        PSVECScale(sp18, sp18, len * (1.0f - (0.1f * farg1)), 0.1f);
-        PSVECSubtract(arg1 + 0x14, sp18, arg1 + 8);
+        PSVECScale((Vec *) sp18, (Vec *) sp18, len * (1.0f - (0.1f * farg1)));
+        PSVECSubtract((Vec *) (arg1 + 0x14), (Vec *) sp18, (Vec *) (arg1 + 8));
     }
 }
 
 void versusTestCamGetUp(DebugCam *cam, void *arg1) {
-    void PSMTXRotAxisRad(void *, void *, f32);
-    void PSMTXMultVecSR(void *, void *, void *);
-    void PSVECNormalize(void *, void *);
     f32 a[3];
     f32 b[3];
     f32 q[3];
@@ -494,36 +473,30 @@ void versusTestCamGetUp(DebugCam *cam, void *arg1) {
         b[0] = a[0] * (-a[1] / b[1]);
         b[2] = a[2] * (-a[1] / b[1]);
     }
-    PSMTXRotAxisRad(m, a, -cam->roll);
-    PSMTXMultVecSR(m, b, q);
-    PSVECNormalize(q, arg1);
+    PSMTXRotAxisRad((f32 (*)[4]) m, (Vec *) a, -cam->roll);
+    PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) b, (Vec *) q);
+    PSVECNormalize((Vec *) q, arg1);
 }
 
 void versusTestCamGetRight(DebugCam *cam, void *arg1) {
-    void PSVECNormalize(void *, void *);
-    void PSVECCrossProduct(void *, void *, void *);
     f32 up[3];
     f32 dir[3];
 
     versusTestCamGetDir((s32) cam, (s32) dir);
     versusTestCamGetUp(cam, up);
-    PSVECCrossProduct(up, dir, arg1);
+    PSVECCrossProduct((Vec *) up, (Vec *) dir, arg1);
     PSVECNormalize(arg1, arg1);
 }
 
 void versusTestCamGetDir(s32 arg0, s32 arg1) {
-    M2C_UNK PSVECSubtract(s32, s32, s32, s32);
-    M2C_UNK PSVECNormalize(s32, s32);
-    PSVECSubtract(arg0 + 0x14, arg0 + 8, arg1, arg0);
-    PSVECNormalize(arg1, arg1);
+    PSVECSubtract((Vec *) (arg0 + 0x14), (Vec *) (arg0 + 8), (Vec *) arg1);
+    PSVECNormalize((Vec *) arg1, (Vec *) arg1);
 }
 
 f32 versusTestCamGetDist(s32 arg0) {
-    void PSVECSubtract(s32, s32, void *);
-    void PSVECMag(void *);
     char spC[8];
-    PSVECSubtract(arg0 + 0x14, arg0 + 8, spC);
-    PSVECMag(spC);
+    PSVECSubtract((Vec *) (arg0 + 0x14), (Vec *) (arg0 + 8), (Vec *) spC);
+    PSVECMag((Vec *) spC);
 }
 
 void versusTestCamApply(s32 o, f32 *p) {
@@ -597,7 +570,7 @@ void versusTestGridDraw(void) {
     if (versusTestGridFrame > 10) {
         HSD_StateInitDirect(0, 2);
         HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp14);
-        GXLoadPosMtxImm(sp14, 0);
+        GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
         HSD_StateSetLineWidth(0xC, 5);
         GXBegin(0xA8, 0, 6);
         PV_80091CEC(lbl_80200E20, lbl_80200DB4, lbl_80200DB4, 0xFF, 0, 0, 0xFF)
@@ -609,7 +582,7 @@ void versusTestGridDraw(void) {
         HSD_StateInitDirect(0, 2);
         HSD_StateSetZMode(1, 3, 1);
         HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp14);
-        GXLoadPosMtxImm(sp14, 0);
+        GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
         HSD_StateSetLineWidth(6, 5);
         GXBegin(0xA8, 0, 0x54);
         lim = lbl_80200E28;

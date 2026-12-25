@@ -13,6 +13,7 @@
 #include "auto/text_8006BEF8.h"
 #include "auto/text_8008DFB4.h"
 #include "game/d_put.h"
+#include "stdio.h"
 
 typedef struct UnkE {
     char pad0[0x8];
@@ -44,7 +45,6 @@ typedef struct F164Ctx { u8 pad0[0x10]; u8 *ents[0x17]; u8 pad6C[0xC4 - 0x6C]; u
 typedef struct TblEnt8C { u8 pad[0x30]; u8 a, b, c, d; } TblEnt8C;
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-extern s32 strlen(const char *);
 extern u8 sysWork[];
 extern s16 optionData[];
 extern char lbl_8017E350[];
@@ -445,7 +445,6 @@ char *lbl_8017E3E8[10] = {
     " 1st", " 2nd", " 3rd", " 4th", " 5th", " 6th", " 7th", " 8th", " 9th", "10th",
 };
 
-s32 sprintf(char *s, const char *fmt, ...);
 
 /* splits a frame count (60 per second) into minutes, seconds and hundredths */
 static inline void frames_to_time(s32 frames, s32 *min, s32 *sec, s32 *centi) {
@@ -486,6 +485,7 @@ char *nameEntryFormatResult(void *arg0, s32 arg1) {
 extern char* lbl_8017E39C[];
 extern char* lbl_8017E3D8[];
 int nameEntrySetSizes(UnkD* p, int idx) {
+    extern s32 strlen(const char *); /* used differently here than in its header */
     UnkE* e;
     int n;
     int m;

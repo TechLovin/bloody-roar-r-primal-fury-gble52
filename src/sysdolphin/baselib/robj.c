@@ -10,15 +10,14 @@
 #include "sysdolphin/baselib/objalloc.h"
 #include "sysdolphin/baselib/robj.h"
 #include "sysdolphin/baselib/util.h"
+#include "dolphin/mtx.h"
+#include "dolphin/os.h"
 
 extern f64 lbl_80201D30;
 extern f32 lbl_80201D38;
 extern f32 lbl_80201D48;
 extern f32 lbl_80201D4C;
 extern f64 lbl_80201D50;
-extern void PSVECScale(void *, void *, f32);
-extern f32 PSVECDotProduct(void *, void *);
-extern void PSVECCrossProduct(void *, void *, void *);
 
 /* 1 / sqrt(x), guarded against x == 0 */
 static inline f32 robj_rsqrtf(f32 x) {
@@ -50,7 +49,6 @@ static inline int Node154_isType2(Node154 *n) {
 
 typedef void (*Cb801551AC)(s32, s32, void *);
 extern f32 lbl_80201D4C;
-extern void OSReport(const char *, ...);
 typedef struct V154BD4 { f32 x, y, z; } V154BD4;
 typedef struct O154BD4 { char pad[0x50]; f32 x; char pad2[0xC]; f32 y; char pad3[0xC]; f32 z; V154BD4 *p; } O154BD4;
 typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; u32 padC; struct N14C1B8 *child; u32 flags; } N14C1B8;
@@ -158,7 +156,6 @@ void HSD_AObjRemove(void *);
 void HSD_AObjRemove();
 void HSD_AObjRemove(Obj8013F8EC *arg0);
 
-M2C_UNK PSMTXCopy(s32, s32);
 void HSD_JObjMakeMatrix(O80149F90 *self);
 void HSD_JObjMakeMatrix(O80149F90 *);
 void HSD_RObjInitAllocData(void) {
@@ -317,12 +314,12 @@ void set_dirup_matrix(V154BD4 *dir, V154BD4 *up, V154BD4 *scale, s32 obj, Cb8015
     f32 dirLen;
     f32 rightLen;
 
-    PSVECCrossProduct(dir, up, &right);
-    dirLen = robj_rsqrtf(PSVECDotProduct(dir, dir));
-    PSVECScale(dir, dir, dirLen);
-    rightLen = robj_rsqrtf(PSVECDotProduct(&right, &right));
-    PSVECScale(&right, &right, rightLen);
-    PSVECCrossProduct(&right, dir, up);
+    PSVECCrossProduct((Vec *) dir, (Vec *) up, (Vec *) &right);
+    dirLen = robj_rsqrtf(PSVECDotProduct((Vec *) dir, (Vec *) dir));
+    PSVECScale((Vec *) dir, (Vec *) dir, dirLen);
+    rightLen = robj_rsqrtf(PSVECDotProduct((Vec *) &right, (Vec *) &right));
+    PSVECScale((Vec *) &right, (Vec *) &right, rightLen);
+    PSVECCrossProduct((Vec *) &right, (Vec *) dir, (Vec *) up);
     v.x = dir->x * scale->x;
     v.y = dir->y * scale->x;
     v.z = dir->z * scale->x;
@@ -342,7 +339,6 @@ extern V154BD4 lbl_8017B39C;
 extern V154BD4 lbl_8017B3A8;
 extern f32 lbl_80201D38;
 extern f32 lbl_80201D48;
-extern f32 PSVECDotProduct(void *, void *);
 void resolveCnsDirUp(void *arg0, s32 arg1, Cb801551AC arg2) {
     V154BD4 sp44 = lbl_8017B39C;
     V154BD4 sp38 = lbl_8017B3A8;
@@ -354,11 +350,11 @@ void resolveCnsDirUp(void *arg0, s32 arg1, Cb801551AC arg2) {
         sp20.x = ((O154BD4 *)arg1)->x;
         sp20.y = ((O154BD4 *)arg1)->y;
         sp20.z = ((O154BD4 *)arg1)->z;
-        PSVECSubtract(&sp2C, &sp20, &sp2C);
+        PSVECSubtract((Vec *) &sp2C, (Vec *) &sp20, (Vec *) &sp2C);
         if (HSD_RObjGetGlobalPosition(arg0, 3, &sp38) != 0) {
-            PSVECSubtract(&sp38, &sp20, &sp38);
+            PSVECSubtract((Vec *) &sp38, (Vec *) &sp20, (Vec *) &sp38);
         } else {
-            d = 1.0f - PSVECDotProduct(&sp2C, &sp38);
+            d = 1.0f - PSVECDotProduct((Vec *) &sp2C, (Vec *) &sp38);
             *(u32 *)&d &= 0x7FFFFFFF;
             if (d < 1e-10f) {
                 sp38.x = 0.0f;
@@ -417,8 +413,6 @@ void robjUpdateRot(void *robj, s32 obj, Cb801551AC cb) {
     extern char lbl_801FF258;
     extern char lbl_801FF270;
     extern s32 lbl_801A6D74[];
-    extern void PSMTXCopy(void *, void *);
-    extern f32 PSVECMag(void *);
     f32 mtx[3][4];
     N7BC *ref;
     V154BD4 v;
@@ -435,7 +429,7 @@ void robjUpdateRot(void *robj, s32 obj, Cb801551AC cb) {
             v.x = mtx[0][i];
             v.y = mtx[1][i];
             v.z = mtx[2][i];
-            len = PSVECMag(&v);
+            len = PSVECMag((Vec *) &v);
             if (len > 1e-10f) {
                 len = 1.0f / len;
             }

@@ -9,6 +9,8 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/initialize.h"
 #include "sysdolphin/baselib/objalloc.h"
+#include "dolphin/os.h"
+#include "string.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
@@ -59,12 +61,10 @@ extern Unk801AA3A8 fileCache;
 extern s32 osHeapBlockCount;
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct PHead2 { u32 a[3]; u32 unkC; u32 b[2]; PNode *unk18; } PHead2;
-extern void strcpy(void *, u32 *);
 typedef struct { char pad0[0x14]; u32 offset; char pad18[8]; } E20;
 typedef struct { s32 f0; s32 count; E20 *entries; } E4;
 typedef struct { s32 flags; E4 *archive; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 offset; u32 packedSize; u32 size; } E5AC;
-extern s32 strlen(const char *);
 extern s32 packMax;
 extern E88 *packTable;
 extern E88 *packFound;
@@ -109,8 +109,6 @@ void packInit(s32 n) {
 s32 packLoad(void *arg0, s32 flags) {
     extern s32 packCount;
     extern char lbl_801FD8C0;
-    extern char *strchr(const char *, int);
-    extern void strcat(void *, void *);
     char buf[0x100];
     char *dot;
     s32 *blk;
@@ -120,7 +118,7 @@ s32 packLoad(void *arg0, s32 flags) {
     s32 i;
     s32 s;
 
-    strcpy(buf, (u32 *)arg0);
+    strcpy(buf, (const char *) arg0);
     dot = strchr(buf, 0x2E);
     if (dot != 0 && *dot == 0x2E) {
         *dot = 0;
@@ -179,7 +177,7 @@ s32 packLoad(void *arg0, s32 flags) {
         s = len + s;
         s -= 0x7F;
     }
-    strcpy(dst, (u32 *)s);
+    strcpy(dst, (const char *) s);
     packCount += 1;
     return packCount;
 }
@@ -191,21 +189,19 @@ static inline void copyArchiveName(char *dst, s32 name) {
         name = len + name;
         name -= 0x7F;
     }
-    strcpy(dst, (u32 *)name);
+    strcpy(dst, (const char *) name);
 }
 
 s32 packOpen(void *arg0, s32 flags) {
     extern s32 packCount;
     extern char lbl_801FD8C0;
-    extern char *strchr(const char *, int);
-    extern void strcat(void *, void *);
     char buf[0x100];
     s32 *blk;
     s32 *mem;
     s32 size;
     char *dot;
 
-    strcpy(buf, (u32 *)arg0);
+    strcpy(buf, (const char *) arg0);
     dot = strchr(buf, 0x2E);
     if (dot != 0 && *dot == 0x2E) {
         *dot = 0;
@@ -326,7 +322,7 @@ static inline s32 compareEntryName(E20 *e, s32 name) {
         name = len + name;
         name -= 15;
     }
-    return strcmp((s32)e, name);
+    return strcmp((const char *) ((s32)e), (const char *) name);
 }
 
 u32 packFindFile(arg0)
@@ -373,7 +369,6 @@ u32 packLoadFile(const char *name, void *dst) {
     extern s32 osHeapAlloc();
     extern s32 heapAllocEnd();
     extern void heapFree();
-    extern void DCFlushRange(void *, u32);
     E5AC *e = (E5AC *)packFindFile(name);
     s32 heap;
     s32 buf;

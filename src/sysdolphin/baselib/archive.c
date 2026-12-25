@@ -2,6 +2,9 @@
 #include "common.h"
 #include "sysdolphin/baselib/archive.h"
 #include "sysdolphin/baselib/memory.h"
+#include "dolphin/dvd.h"
+#include "dolphin/os.h"
+#include "string.h"
 
 #define ROUND_UP_32(x) (((x) + 0x1F) & ~0x1F)
 
@@ -22,7 +25,6 @@ typedef struct BlobHdr {
     u32 f3C;
     u32 f40;
 } BlobHdr;
-extern void OSReport(const char *, ...);
 extern char lbl_801A73B0[];
 typedef struct RelocFile {
     u32 size;
@@ -76,7 +78,6 @@ typedef struct Pool9100 {
     struct Pool9100 *next;
     s32 name;
 } Pool9100;
-extern s32 strcmp(s32, s32);
 
 static inline s32 pool_name9100(Pool9100 *p, u32 i) {
     if (((s32)i < 0) || (p->nb_extern <= i)) {
@@ -88,7 +89,7 @@ static inline s32 pool_name9100(Pool9100 *p, u32 i) {
 static inline s32 pool_id9100(Pool9100 *p, s32 name) {
     u32 j;
     for (j = 0; j < p->nb_public; j++) {
-        if (strcmp(p->symbols + p->public_info[j].off, name) == 0) {
+        if (strcmp((const char *) (p->symbols + p->public_info[j].off), (const char *) name) == 0) {
             return p->data + p->public_info[j].id;
         }
     }
@@ -144,11 +145,10 @@ s32 HSD_ArchiveParse(RelocFile *f, u8 *data, u32 size) {
 }
 
 s32 HSD_ArchiveGetPublicAddress(PoolB *arg0, s32 arg1) {
-    s32 strcmp(s32, s32);
     u32 i;
 
     for (i = 0; i < arg0->nb_public; i++) {
-        if (strcmp(arg0->symbols + arg0->public_info[i].off, arg1) == 0) {
+        if (strcmp((const char *) (arg0->symbols + arg0->public_info[i].off), (const char *) arg1) == 0) {
             return arg0->data + arg0->public_info[i].id;
         }
     }
@@ -168,7 +168,7 @@ void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2) {
     int i;
 
     for (i = 0; i < arg0->nb_extern; i++) {
-        if (strcmp(arg1, arg0->symbols + arg0->extern_info[i].off) == 0) {
+        if (strcmp((const char *) arg1, (const char *) (arg0->symbols + arg0->extern_info[i].off)) == 0) {
             offset = arg0->extern_info[i].id;
             break;
         }
@@ -183,10 +183,8 @@ void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2) {
     }
 }
 
-extern s32 DVDOpen(const char *, void *);
-extern void DVDClose(void *);
-extern u32 DVDReadPrio(void *, void *, u32, u32, u32);
 void *archiveLoadFile(const char *name) {
+    extern u32 DVDReadPrio(void *, void *, u32, u32, u32); /* used differently here than in its header */
     u32 fi[15];
     char *lbl = lbl_801A73B0;
     RelocFile *h;
@@ -194,7 +192,7 @@ void *archiveLoadFile(const char *name) {
     u32 length;
 
     OSReport(lbl + 0x44, name);
-    if (!DVDOpen(name, fi)) {
+    if (!DVDOpen((char *) name, (DVDFileInfo *) fi)) {
         OSReport(lbl + 0x5C);
         return NULL;
     }
@@ -268,7 +266,7 @@ void *archiveLoadFile(const char *name) {
         }
     }
 fail:
-    DVDClose(fi);
+    DVDClose((DVDFileInfo *) fi);
     if (h != NULL) {
         archiveFree(h);
     }
@@ -297,8 +295,6 @@ void archiveLoadDefault(void) {
 
 static char archiveExternName[0x400];
 static char lbl_801FBA18[0x400];
-void strcpy();
-char *strchr(const char *, int);
 typedef Pool9100 *(*CreateArchiveFn)(char *, void *);
 void archiveLoadExterns(Pool9100 *arg0, Pool9100 *head, CreateArchiveFn create, void *ctx) {
     Pool9100 *n;
@@ -318,14 +314,14 @@ void archiveLoadExterns(Pool9100 *arg0, Pool9100 *head, CreateArchiveFn create, 
     for (i = 0; i < arg0->nb_extern; i++) {
         name = pool_name9100(arg0, i);
         if (name != 0) {
-            strcpy(archiveExternName, name);
+            strcpy(archiveExternName, (const char *) name);
             c = strchr(archiveExternName, ':');
             if (c != NULL) {
                 *c = 0;
             }
             prev = NULL;
             for (cur = head; cur != NULL; cur = cur->next) {
-                if (strcmp(cur->name, (s32)archiveExternName) == 0) {
+                if (strcmp((const char *) cur->name, (const char *) ((s32)archiveExternName)) == 0) {
                     break;
                 }
                 prev = cur;
@@ -346,7 +342,6 @@ void archiveLoadExterns(Pool9100 *arg0, Pool9100 *head, CreateArchiveFn create, 
 
 void archiveLinkExterns(Pool9100 *arg0, Pool9100 *arg1) {
     void HSD_ArchiveLocateExtern(void *, s32, s32);
-    extern void strcpy();
     s32 res;
     char *c;
     u32 i;
@@ -360,14 +355,14 @@ void archiveLinkExterns(Pool9100 *arg0, Pool9100 *arg1) {
         for (i = 0; i < arg0->nb_extern; i++) {
             name = pool_name9100(arg0, i);
             if (name != 0) {
-                strcpy(lbl_801FBA18, name);
+                strcpy(lbl_801FBA18, (const char *) name);
                 c = strchr(lbl_801FBA18, ':');
                 if (c != NULL) {
                     *c = 0;
                     c++;
                 }
                 for (cur = arg1; cur != NULL; cur = cur->next) {
-                    if (strcmp(cur->name, (s32)lbl_801FBA18) == 0) {
+                    if (strcmp((const char *) cur->name, (const char *) ((s32)lbl_801FBA18)) == 0) {
                         if (c != NULL) {
                             res = pool_id9100(cur, (s32)c);
                         } else {

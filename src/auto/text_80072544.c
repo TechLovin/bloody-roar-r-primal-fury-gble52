@@ -20,6 +20,7 @@
 #include "game/gl_shad.h"
 #include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjobject.h"
+#include "string.h"
 
 extern u8 gobjKindJObj;
 extern void *memcpy(void *, const void *, unsigned long);
@@ -32,7 +33,6 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 extern u8 gobjKindLObj;
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
-extern void strcpy(void *, u32 *);
 extern char mainHeap[];
 extern int heapAlloc();
 void *memset(void *, int, unsigned long);
@@ -1666,13 +1666,12 @@ u32 *scrOpSnd(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpDebugFile(void *arg0, void *arg1, u32 *arg2) {
-    void strcpy(void *, u32 *);
     extern u8 lbl_80185F9C[];
     u32 sp14[64];
     switch ((*arg2 >> 16) & 0xFF) {
     case 0:
         arg2++;
-        strcpy(sp14, arg2);
+        strcpy((char *) sp14, (const char *) arg2);
         {
             s32 *p = (s32 *)(*(u8 **)((u8 *)arg0 + 0x10) + 0x30);
             if (*p < 0) {

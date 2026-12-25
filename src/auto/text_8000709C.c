@@ -15,11 +15,11 @@
 #include "sysdolphin/baselib/pobj.h"
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/video.h"
+#include "dolphin/gx.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
 typedef struct Fn7BB0Node { struct Fn7BB0Node *next; s32 unk4; u32 size; s32 used; } Fn7BB0Node;
-void GXBegin(u32, u32, u16);
 typedef struct HeapBlk { struct HeapBlk *next; struct HeapBlk *prev; u32 size; s32 used; } HeapBlk;
 typedef struct Heap { HeapBlk *cur; HeapBlk list; } Heap;
 typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 func; s32 param; } AllocNode;
@@ -506,11 +506,6 @@ s32 heapCountUsed(Heap *heap) {
 }
 
 void heapDrawMap(char *arg0, s32 arg1, s32 arg2) {
-    void GXSetVtxDesc(s32, s32);
-    void GXSetVtxAttrFmt(s32, s32, s32, s32, s32);
-    void GXBegin(s32, s32, s32);
-    void GXLoadPosMtxImm(void *, s32);
-    void GXSetCurrentMtx(s32);
     char sp14[0x30];
     u32 unit;
     Fn7BB0Node *n;
@@ -521,7 +516,7 @@ void heapDrawMap(char *arg0, s32 arg1, s32 arg2) {
     HSD_ClearVtxDesc();
     GXSetCurrentMtx(0);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp14);
-    GXLoadPosMtxImm(sp14, 0);
+    GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
     HSD_SetupRenderMode(0x68000002);
     GXSetVtxAttrFmt(0, 9, 0, 4, 0);
     GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);

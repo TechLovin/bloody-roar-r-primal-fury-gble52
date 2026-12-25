@@ -7,6 +7,7 @@
 #include "sysdolphin/baselib/robj.h"
 #include "sysdolphin/baselib/spline.h"
 #include "sysdolphin/baselib/wobj.h"
+#include "dolphin/mtx.h"
 
 typedef struct F170C { u8 pad[0x18]; u32 f18; } F170C;
 typedef struct F170B { u8 pad[0x18]; F170C *f18; } F170B;
@@ -168,7 +169,6 @@ void HSD_WObjSetPosition(void *arg0, s32 arg1_) {
 extern char lbl_801FF2AC;
 extern char lbl_801FF2B4;
 typedef V3_6480 V3_6744;
-extern void PSMTXMultVec(void *, void *, void *);
 void HSD_WObjSetPositionX(Hd *h, f32 farg0) {
     Nd *o;
     if (h != NULL) {
@@ -186,7 +186,7 @@ void HSD_WObjSetPositionX(Hd *h, f32 farg0) {
                         HSD_JObjSetupMatrixSub(o);
                     }
                 }
-                PSMTXMultVec((char *)o + 0x44, &h->val, &h->val);
+                PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
             }
             h->flags &= ~1;
         }
@@ -212,7 +212,7 @@ void HSD_WObjSetPositionY(Hd *h, f32 farg0) {
                         HSD_JObjSetupMatrixSub(o);
                     }
                 }
-                PSMTXMultVec((char *)o + 0x44, &h->val, &h->val);
+                PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
             }
             h->flags &= ~1;
         }
@@ -238,7 +238,7 @@ void HSD_WObjSetPositionZ(Hd *h, f32 farg0) {
                         HSD_JObjSetupMatrixSub(o);
                     }
                 }
-                PSMTXMultVec((char *)o + 0x44, &h->val, &h->val);
+                PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
             }
             h->flags &= ~1;
         }
@@ -266,7 +266,7 @@ void HSD_WObjGetPosition(Hd *h, V3_6744 *out) {
                     HSD_JObjSetupMatrixSub(o);
                 }
             }
-            PSMTXMultVec((char *)o + 0x44, &h->val, &h->val);
+            PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
         }
         h->flags &= ~1;
     }
@@ -292,7 +292,7 @@ f32 HSD_WObjGetPositionX(Hd *h) {
                     HSD_JObjSetupMatrixSub(o);
                 }
             }
-            PSMTXMultVec((char *)o + 0x44, &h->val, &h->val);
+            PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
         }
         h->flags &= ~1;
     }
@@ -318,7 +318,7 @@ f32 HSD_WObjGetPositionY(Hd *h) {
                     HSD_JObjSetupMatrixSub(o);
                 }
             }
-            PSMTXMultVec((char *)o + 0x44, &h->val, &h->val);
+            PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
         }
         h->flags &= ~1;
     }
@@ -344,7 +344,7 @@ f32 HSD_WObjGetPositionZ(Hd *h) {
                     HSD_JObjSetupMatrixSub(o);
                 }
             }
-            PSMTXMultVec((char *)o + 0x44, &h->val, &h->val);
+            PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
         }
         h->flags &= ~1;
     }
@@ -368,7 +368,7 @@ void wobjAddPositionX(Hd *h, f32 farg0) {
                         HSD_JObjSetupMatrixSub(o);
                     }
                 }
-                PSMTXMultVec((char *)o + 0x44, &h->val, &h->val);
+                PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
             }
             h->flags &= ~1;
         }
@@ -393,7 +393,7 @@ void wobjAddPositionY(Hd *h, f32 farg0) {
                         HSD_JObjSetupMatrixSub(o);
                     }
                 }
-                PSMTXMultVec((char *)o + 0x44, &h->val, &h->val);
+                PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
             }
             h->flags &= ~1;
         }
@@ -418,7 +418,7 @@ void wobjAddPositionZ(Hd *h, f32 farg0) {
                         HSD_JObjSetupMatrixSub(o);
                     }
                 }
-                PSMTXMultVec((char *)o + 0x44, &h->val, &h->val);
+                PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
             }
             h->flags &= ~1;
         }

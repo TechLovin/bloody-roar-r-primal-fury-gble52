@@ -5,6 +5,7 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/list.h"
 #include "sysdolphin/baselib/random.h"
+#include "dolphin/os.h"
 
 #define DEG_TO_RAD (M_PI / 180)
 #define RAD_TO_DEG (180 / M_PI)
@@ -27,7 +28,6 @@ typedef struct ByteCodeStack {
     ByteCodeValue data;
 } ByteCodeStack;
 
-extern void OSReport(const char *, ...);
 extern ByteCodeStack *HSD_SListAllocAndPrepend(ByteCodeStack *, s32);
 extern f32 sin(f32);
 extern f32 cos(f32);

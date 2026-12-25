@@ -5,6 +5,7 @@
 #include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/particle.h"
 #include "sysdolphin/baselib/pslist.h"
+#include "dolphin/os.h"
 
 extern s32 *tbl;
 typedef struct RelocEnt {
@@ -67,7 +68,6 @@ extern u16 psParticleCount;
 typedef struct VT58 { s32 pad0; void (*cb)(void *); } VT58;
 typedef struct Own { u8 pad0[0x50]; s32 cnt; u8 pad54[4]; VT58 *vt; } Own;
 typedef struct Emitter { struct Emitter *next; u8 pad4[0x19]; u8 id; u8 pad1e[0x6A]; Own *own; void *x8c; } Emitter;
-extern void OSPanic(void *, int, void *, ...);
 
 /* The particle banks: reference numbers, texture groups, form groups and command lists of each. */
 s32 *lbl_801FC678[64];

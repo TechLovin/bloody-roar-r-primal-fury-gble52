@@ -11,8 +11,6 @@
 typedef struct ClrNode { s32 type; struct ClrNode *next; void *data; u8 kind; u8 fmt; u8 idx; u8 chan; } ClrNode;
 extern f32 lbl_80201E20;
 extern f64 lbl_80201E28;
-extern void GXSetTevColor(s32, GXColor);
-extern void GXSetTevKColor(s32, GXColor);
 #define CLAMP_U8(v) ((v) > 0xFF ? 0xFF : (v) < 0 ? 0 : (v))
 typedef struct Node8015 { int type; struct Node8015 *next; int c_ref; int c_dst; u8 c_scale; u8 pad[3]; int a_ref; } Node8015;
 
@@ -997,6 +995,8 @@ void TExp2TevDesc(void *src, void *dst, s32 *a2, s32 *a3) {
 }
 
 void HSD_TExpSetReg(ClrNode *clist) {
+    extern void GXSetTevColor(s32, GXColor); /* used differently here than in its header */
+    extern void GXSetTevKColor(s32, GXColor); /* used differently here than in its header */
     static s32 kcolor_id[4] = { 0, 1, 2, 3 };
     static s32 tevreg_id[3] = { 1, 2, 3 };
     GXColor out[8];

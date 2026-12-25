@@ -13,6 +13,7 @@
 #include "auto/text_800E7A18.h"
 #include "game/d_put.h"
 #include "game/mc_main.h"
+#include "stdio.h"
 
 typedef struct { u16 f[25]; } Rec64130;
 typedef struct O65 { u8 pad0[4]; u32 flags; u32 animFlags; u8 pad0C[0x18]; s32 posTime; s32 colorTime; u8 pad2C[0x10]; s32 sizeTime; s32 uvTime; u8 pad44[8]; s32 x; s32 destX; s32 y; s32 destY; s32 color; s32 destColor; s32 w; s32 destW; s32 h; s32 destH; u8 pad74[0x40]; f32 destU0; f32 destV0; f32 destU1; f32 destV1; f32 destU2; f32 destV2; f32 destU3; f32 destV3; u8 padD4[8]; char *text; u8 padE0[9]; u8 image; } O65;
@@ -277,7 +278,6 @@ extern s16 optionData[];
 extern s16 dbgOptions[];
 void *memcpy(void *, const void *, unsigned long);
 extern u8 padStates[];
-s32 sprintf(char *s, const char *fmt, ...);
 extern char *chrNames[];
 
 /* one line of the win count ranking: rank, name, character, wins */
@@ -2944,7 +2944,6 @@ s32 statsMoveMatrix(u8 *arg0, s32 arg1, void *unused2) {
 
 s32 statsShowOverall(u8 *arg0) {
     extern u8 saveData[];
-    extern int sprintf(char *, const char *, ...);
     CharRecord rec[18];
     int order[18];
     RecordText *text = (RecordText *)lbl_80181170;
@@ -3056,7 +3055,6 @@ s32 statsShowOverall(u8 *arg0) {
 
 s32 statsShowVersus(u8 *arg0, s32 arg1) {
     extern u8 saveData[];
-    extern int sprintf(char *, const char *, ...);
     CharRecord rec[18];
     RecordText *text = (RecordText *)lbl_80181170;
     B65 *b = (B65 *)(arg0 + 0xAC);

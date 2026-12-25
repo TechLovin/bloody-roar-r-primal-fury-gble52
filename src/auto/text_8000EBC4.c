@@ -3,6 +3,9 @@
 #include "auto/text_8000B108.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80013F24.h"
+#include "ctype.h"
+#include "dolphin/gx.h"
+#include "string.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
@@ -17,8 +20,6 @@ extern PHead assetList;
 /* Debug reports are compiled out; their arguments are still evaluated. */
 #define SCENE_REPORT (void)
 
-extern void strcpy(void *, u32 *);
-extern s32 strlen(const char *);
 extern char mainHeap[];
 extern int heapAlloc();
 void heapFree();
@@ -269,7 +270,7 @@ void assetCopyName(void *dst, const char *s) {
     if (len > 15) {
         s = &s[len - 15];
     }
-    strcpy(dst, (u32 *)s);
+    strcpy(dst, (const char *) s);
 }
 
 s32 assetCompareName(const char *entryName, const char *name) {
@@ -282,8 +283,6 @@ s32 assetCompareName(const char *entryName, const char *name) {
 }
 
 s32 assetGetType(u8 *name) {
-    s32 tolower(s32);
-    char *strchr(const char *, int);
     u8 *ext;
 
     ext = (u8 *)strchr((char *)name, 0x2E);
@@ -335,10 +334,8 @@ static inline PEnt *findEntry(const char *name) {
 
 
 static inline void setExtension(char *path, const char *name, char *newExt) {
-    extern char *strchr(const char *, int);
-    extern void strcat(void *, void *);
     char *ext;
-    strcpy(path, (u32 *)name);
+    strcpy(path, (const char *) name);
     ext = strchr(path, '.');
     if (ext != NULL && *ext == '.') {
         *ext = 0;
@@ -348,8 +345,6 @@ static inline void setExtension(char *path, const char *name, char *newExt) {
 
 u8 *assetLoad(s32 arg0, s32 flags) {
     extern void *HSD_ArchiveGetPublicAddress(void *, void *);
-    extern void GXInvalidateVtxCache(void);
-    extern void GXInvalidateTexAll(void);
     extern void txgRelocate(void *, s32);
     extern void heapFree(void *, void *);
     char path[0x100];
@@ -373,7 +368,7 @@ u8 *assetLoad(s32 arg0, s32 flags) {
         setExtension(path, (const char *)arg0, ".seq");
     }
     if ((flags & 0x1FU) == 0) {
-        strcpy(path, (u32 *)arg0);
+        strcpy(path, (const char *) arg0);
     }
     if (!(flags & 0x2000)) {
         ent = findEntry(path);

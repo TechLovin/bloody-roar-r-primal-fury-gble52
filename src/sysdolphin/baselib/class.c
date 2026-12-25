@@ -4,6 +4,7 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/hash.h"
 #include "sysdolphin/baselib/memory.h"
+#include "dolphin/os.h"
 
 typedef struct Cls8015B08C {
     void (*class_init)(void);
@@ -25,7 +26,6 @@ typedef struct PoolHdr {
 } PoolHdr;
 typedef struct S5AF0C { u8 pad[0x10]; s16 id; u8 pad2[0xE]; u32 cur; u32 max; } S5AF0C;
 extern s32 *tbl;
-extern void OSReport(const char *, ...);
 extern void *memcpy(void *, const void *, u32);
 typedef struct F8015 { void (**vt)(void); u32 flags; void *library_name; void *class_name; s16 obj_size; s16 info_size; struct F8015 *parent; struct F8015 *next; struct F8015 *child; int nb_exist; int nb_peak; } F8015;
 

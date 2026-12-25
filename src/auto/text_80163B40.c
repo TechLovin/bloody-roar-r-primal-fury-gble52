@@ -4,8 +4,8 @@
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/pobj.h"
 #include "sysdolphin/baselib/state.h"
+#include "dolphin/gx.h"
 
-extern void GXBegin(int, int, int);
 extern f32 perfGlyphW;
 extern f32 perfGlyphH;
 extern u8 perfFont[][13];
@@ -24,7 +24,6 @@ static inline void GXPosition2f32_163(f32 x, f32 y) {
     GXWGFifoF.f32 = y;
 }
 
-extern void GXBegin(int, int, int);
 
 /* glyph points are packed as x << 4 | y on a grid of 0.11 character cells */
 static inline f32 GlyphCoord163(int n) {
@@ -41,13 +40,7 @@ static inline void DrawGlyphLine163(u8 a, u8 b, u8 *col, f32 px, f32 py) {
 
 typedef struct { u8 r, g, b, a; } Col801643D8;
 typedef struct { f32 t; u8 c[4]; } Key801643D8;
-extern void GXSetVtxDesc(s32, s32);
-extern void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
-extern void GXLoadPosMtxImm(s32, s32);
-extern void GXSetCurrentMtx(s32);
-extern void GXBegin(int, int, int);
 void DrawRectangle(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
-    extern void GXBegin(int, int, int);
     f32 x2, y2;
     u8 r0, r4, r5, r6;
     GXBegin(0x80, 0, 4);
@@ -143,7 +136,7 @@ void perfGraphSetup(u8 arg0, f32 farg0, f32 farg1) {
     HSD_ClearVtxDesc();
     GXSetCurrentMtx(0);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (s32)sp14);
-    GXLoadPosMtxImm((s32)sp14, 0);
+    GXLoadPosMtxImm((f32 (*)[4]) ((s32)sp14), 0);
     HSD_StateSetLineWidth(perfLineWidth, 5);
     HSD_StateSetPointSize((perfLineWidth & 0x7F) << 1, 5);
     HSD_SetupRenderMode(0x68000002);

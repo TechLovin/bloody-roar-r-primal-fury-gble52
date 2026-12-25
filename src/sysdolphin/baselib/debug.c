@@ -1,8 +1,8 @@
 /* sysdolphin/baselib/debug.c: 0x8016155C-0x801616E4. HAL sysdolphin. File name as in Melee, where these three functions are in this order. */
 #include "common.h"
 #include "sysdolphin/baselib/debug.h"
+#include "dolphin/os.h"
 
-extern void OSReport(const char *, ...);
 extern char lbl_801FF3A8;
 extern char dbgContext[];
 extern void OSFillFPUContext(void *);
@@ -58,7 +58,6 @@ asm void dbgSaveContext(void) {
 #pragma dont_inline on
 #pragma peephole off
 void __assert(void *a, int b, void *c) {
-    extern void OSReport(const char *, ...);
     extern char lbl_801A7BE8[];
     OSReport(lbl_801A7BE8, c);
     HSD_Panic(a, b, &lbl_801FF3A8);
@@ -69,8 +68,6 @@ void __assert(void *a, int b, void *c) {
 #pragma dont_inline on
 #pragma peephole off
 void HSD_Panic(void *a, s32 b, void *c) {
-    extern void OSReport(const char *, ...);
-    extern void OSPanic(void *, s32, void *, ...);
     extern char lbl_801A7C00[];
     extern char dbgContext[];
     extern void (*dbgPanicCallback)(const char *, ...);

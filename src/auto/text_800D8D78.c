@@ -7,6 +7,8 @@
 #include "sysdolphin/baselib/psappsrt.h"
 #include "sysdolphin/baselib/psinterpret.h"
 #include "sysdolphin/baselib/random.h"
+#include "dolphin/dtk.h"
+#include "dolphin/mtx.h"
 
 typedef struct E59AC_Node { struct E59AC_Node *unk0; struct E59AC_Node *unk4; void *unk8; void *unkC; } E59AC_Node;
 typedef struct E59AC {
@@ -47,7 +49,6 @@ extern f32 *sinTable;
 extern s16 dbgOptions[];
 extern s16 optionData[];
 extern s16 dbgOptions[];
-extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
 extern void (*fxStartFuncs[])(s32, s32, s32);
 
@@ -204,7 +205,7 @@ u8 *fxSendJointAlpha(void *arg0, u8 *arg1, u8 *arg2) {
     case 4: {
         s32 r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *(s32 *)(arg2 + 0x18));
         vecFromPolarX(sp, -(*(s32 *)(arg2 + 0x1C) * 16 - 0x8000), *(s32 *)(arg2 + 0x20) * 16 + 0x4000);
-        PSMTXMultVecSR(r, sp, g + 0xF60);
+        PSMTXMultVecSR((f32 (*)[4]) r, (Vec *) sp, (Vec *) (g + 0xF60));
         arg2 += 0x24;
         break;
     }
@@ -798,7 +799,7 @@ u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
         *(f32 *)(o + 0x2C) = *(f32 *)(s + 0x2C);
         c29 = *(u8 **)(*(u8 **)(*(u8 **)(c29 + 0x108) + 0x38) + 0xA8) + 0x44;
         vecFromPolarX(sp20, -(*(s32 *)(p + 4) * 16 - 0x8000), *(s32 *)(p + 8) * 16 + 0x4000);
-        PSMTXMultVecSR(c29, sp20, o + 0x30);
+        PSMTXMultVecSR((f32 (*)[4]) c29, (Vec *) sp20, (Vec *) (o + 0x30));
         *(f32 *)(o + 8) = -(f32)*(u32 *)(p + 0xC);
         p += 0x10;
         *(f32 *)(o + 8) *= 1.8f;
@@ -881,7 +882,7 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
     case 1: {
         void *mat = *(u8 **)(*(u8 **)(*(u8 **)(b + 0x108) + 0x38) + 0xA8) + 0x44;
         vecFromPolarX(sp, -(*(s32 *)(p + 0xC) * 16 - 0x8000), r + 0x4000);
-        PSMTXMultVecSR(mat, sp, (f32 *)(sysWork + 0xF70));
+        PSMTXMultVecSR(mat, (Vec *) sp, (Vec *) (sysWork + 0xF70));
         v = *(s32 *)(p + 0x14);
         if (optionData[0x1E] != 0 && *(u32 *)(p + 0x18) == 1) flag = 1;
         break;
@@ -889,7 +890,7 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
     case 2: {
         void *mat = *(u8 **)(*(u8 **)(*(u8 **)(a + 0x108) + 0x38) + 0xA8) + 0x44;
         vecFromPolarX(sp, -(*(s32 *)(p + 0xC) * 16 - 0x8000), r + 0x4000);
-        PSMTXMultVecSR(mat, sp, (f32 *)(sysWork + 0xF70));
+        PSMTXMultVecSR(mat, (Vec *) sp, (Vec *) (sysWork + 0xF70));
         v = *(s32 *)(p + 0x14);
         if (optionData[0x1E] != 0 && *(u32 *)(p + 0x18) == 1) flag = 1;
         break;
@@ -1031,7 +1032,6 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
     extern s32 modelGetMappedPart(void *, void *, s32);
     extern u8 *psStartGenerator(s32, s32, s32);
     extern u8 *psStartGeneratorJObj(s32, s32, s32, s32);
-    extern void PSMTXMultVecSR(u8 *, f32 *, f32 *);
     extern u32 parUserFuncs[];
     u8 *mtx;
     s32 n;
@@ -1082,7 +1082,7 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
             f32 dir[3];
             u8 *m = (u8 *)modelGetMappedJointMtx(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[7]);
             vecFromPolarX(dir, -((s32)p[8] * 16 - 0x8000), (s32)p[9] * 16 + 0x4000);
-            PSMTXMultVecSR(m, dir, (f32 *)(gen + 0x30));
+            PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) dir, (Vec *) (gen + 0x30));
         }
         if (type >= 9) {
             if (type < 12) {
@@ -1222,7 +1222,6 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
 
 s32 *fxSendJointDir(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
-    extern void PSMTXMultVecSR(s32, f32 *, void *);
     s32 y;
     s32 r31;
     f32 sp[3];
@@ -1234,7 +1233,7 @@ s32 *fxSendJointDir(s32 a, u8 *arg1, s32 *arg2) {
         y = arg2[3] * 16;
     }
     vecFromPolarX(sp, -(arg2[2] * 16 - 0x8000), y + 0x4000);
-    PSMTXMultVecSR(r31, sp, sysWork + 0xF60);
+    PSMTXMultVecSR((f32 (*)[4]) r31, (Vec *) sp, (Vec *) (sysWork + 0xF60));
     *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(sysWork + 0x60) = arg2[0];
     *(f32 *)(sysWork + 0x460) = *(f32 *)&arg2[4];
@@ -1314,7 +1313,6 @@ s32 *fxSendJointThreeVec(s32 a, u8 *arg1, s32 *arg2) {
 
 s32 *fxSendJointDirThree(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
-    extern void PSMTXMultVecSR(s32, f32 *, void *);
     s32 y;
     s32 r31;
     f32 sp[3];
@@ -1326,7 +1324,7 @@ s32 *fxSendJointDirThree(s32 a, u8 *arg1, s32 *arg2) {
         y = arg2[3] * 16;
     }
     vecFromPolarX(sp, -(arg2[2] * 16 - 0x8000), y + 0x4000);
-    PSMTXMultVecSR(r31, sp, sysWork + 0xF60);
+    PSMTXMultVecSR((f32 (*)[4]) r31, (Vec *) sp, (Vec *) (sysWork + 0xF60));
     *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(sysWork + 0x60) = arg2[0];
     *(s32 *)(sysWork + 0x64) = arg2[4];

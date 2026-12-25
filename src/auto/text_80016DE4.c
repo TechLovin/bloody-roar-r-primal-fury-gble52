@@ -3,11 +3,8 @@
 #include "auto/text_80017E34.h"
 #include "auto/text_800B083C.h"
 #include "game/d_put.h"
+#include "dolphin/mtx.h"
 
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
 typedef struct G16 {
     struct G16 *self;
     struct G16 *owner;
@@ -30,7 +27,6 @@ typedef struct O16 {
     s32 cnt;
 } O16;
 typedef struct L16 { s32 pad0; G16 *head; s32 pad8[3]; s32 cnt; } L16;
-extern f32 PSVECDistance(f32 *, f32 *);
 typedef struct { f32 a, b, c, d; } V4_17;
 typedef struct { f32 x, y, z; } V3_17;
 
@@ -131,7 +127,7 @@ static inline void scale_v3(V3_17 *dst, V3_17 *src, f32 s) {
 }
 
 static inline void normalize_v3(V3_17 *dst, V3_17 *src) {
-    f32 len = PSVECMag(src);
+    f32 len = PSVECMag((Vec *) src);
     if (0.0f != len) {
         scale_v3(dst, src, 1.0f / len);
     }
@@ -298,7 +294,6 @@ void colSetUnlink(G16 *a, O16 *b) {
     unlink_node(a, &b->cnt);
 }
 
-extern void PSMTXMultVec(void *, f32 *, f32 *);
 
 /* draw a box, in world space when it has no matrix */
 static inline void draw_box(void *mtx, f32 *min, f32 *max, u32 color, u32 flags) {
@@ -322,7 +317,7 @@ void colSetDraw(LstEnt *p0, s32 arg1) {
                 clear_v3(pos);
             } else {
                 copy_v3(pos, e->start);
-                PSMTXMultVec(e->mtx, pos, pos);
+                PSMTXMultVec(e->mtx, (Vec *) pos, (Vec *) pos);
             }
             if (!(e->flags & 0x10000)) {
                 dbgDrawCircle(0, pos, color, e->radius);
@@ -330,7 +325,7 @@ void colSetDraw(LstEnt *p0, s32 arg1) {
                 f32 r[4];
                 set_x4(r, e->radius);
                 mtxMultVecSR(r, e->mtx, r);
-                dbgDrawCircle(0, pos, color, PSVECMag(r));
+                dbgDrawCircle(0, pos, color, PSVECMag((Vec *) r));
             }
         } else if (e->flags & 8) {
             f32 start[3];
@@ -338,13 +333,13 @@ void colSetDraw(LstEnt *p0, s32 arg1) {
             copy_v3(start, e->start);
             copy_v3(end, e->end);
             if (e->mtx != NULL) {
-                PSMTXMultVec(e->mtx, start, start);
+                PSMTXMultVec(e->mtx, (Vec *) start, (Vec *) start);
                 if (!(e->flags & 0x10000000)) {
                     if (e->mtx2 != NULL && !(e->flags & 0x20000000)) {
-                        PSMTXMultVec(e->mtx2, end, end);
+                        PSMTXMultVec(e->mtx2, (Vec *) end, (Vec *) end);
                     } else {
                         void *mtx = e->mtx;
-                        PSMTXMultVec(mtx, end, end);
+                        PSMTXMultVec(mtx, (Vec *) end, (Vec *) end);
                     }
                 }
             }
@@ -358,7 +353,7 @@ void colSetDraw(LstEnt *p0, s32 arg1) {
                     f32 len;
                     set_x4(r, e->radius);
                     mtxMultVecSR(r, e->mtx, r);
-                    len = PSVECMag(r);
+                    len = PSVECMag((Vec *) r);
                     dbgDrawCircle(0, start, color, len);
                     dbgDrawCircle(0, end, color, len);
                 }
@@ -494,11 +489,11 @@ f32 colFindNearest(s32 arg0, Node17 *arg1) {
         for (i = 0; i < n->count; i++, s++) {
             if ((s->flags & 3) == 0 && 0.0f != s->depth) {
                 if (s->flags & 0xF0) {
-                    d = PSVECDistance((f32 *)&arg0, (f32 *)((u8 *)s + 0x10));
+                    d = PSVECDistance((Vec *) &arg0, (Vec *) ((f32 *)((u8 *)s + 0x10)));
                 } else {
                     f32 *q = *(f32 **)((u8 *)s + 4);
                     set_v3(v, q[3], q[7], q[11]);
-                    d = PSVECDistance((f32 *)&arg0, v);
+                    d = PSVECDistance((Vec *) &arg0, (Vec *) v);
                 }
                 if (!(d > 10000.0) && best > d) {
                     *ps = s;

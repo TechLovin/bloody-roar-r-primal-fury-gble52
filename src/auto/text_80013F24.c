@@ -2,9 +2,8 @@
 #include "common.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_80013F24.h"
+#include "dolphin/mtx.h"
 
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
 typedef struct ArSub { s32 w0; s32 w4; f32 f8; void *pC; f32 f10[4]; void *fn20; s32 n24; void *p28; s32 pad2C; } ArSub;
 typedef struct ArEnt { u32 flags; u8 pad4[8]; void *pC; ArSub s[3]; } ArEnt;
 typedef struct ArNode { u32 flags; s16 idx; u8 pad6[0x1A]; } ArNode;
@@ -19,8 +18,6 @@ typedef struct ArObj {
 
 #define AN_COPY(d, s) do { (d)->w0 = (s)->w0; (d)->f10[0] = (s)->f10[0]; (d)->f10[1] = (s)->f10[1]; (d)->f10[2] = (s)->f10[2]; (d)->f10[3] = (s)->f10[3]; } while (0)
 
-extern void PSMTXConcat(void *, void *, void *);
-extern f32 PSVECMag(void *);
 typedef struct Fn14010Elem {
     s32 flags; void *joints; s32 unk8; f32 time; f32 timeStep; char pad14[8];
     s32 data; s32 actNo; s32 map; s32 mirrorMap; s32 jointCount;
@@ -47,7 +44,6 @@ static inline s32 secToIndex(f32 time) {
 typedef struct Rnd1695C_Arr { s32 pad0; s16 b4; s16 b6; s32 pad8; s32 padC; f32 *v10; } Rnd1695C_Arr;
 typedef struct Rnd1695C_In { s32 pad0; Rnd1695C_Arr *arr; f32 start; f32 end; } Rnd1695C_In;
 typedef struct Rnd1695C { s32 flags; s32 pad4; s32 pad8; f32 time; f32 timeStep; s32 pad14; s32 pad18; Rnd1695C_In *data; s32 actNo; } Rnd1695C;
-extern void PSMTXConcat(void *, void *, void *);
 typedef struct { s32 pad0; char *buf; char pad8[0x1c]; void *p24; void *p28; s32 cnt; } Fn14BF0;
 
 #define FN14BF0_W(o, v) (*(u32 *)(a->buf + (o)) = (v))
@@ -102,7 +98,7 @@ static inline void V3Cross_80015538(V3_8001295C *a, V3_8001295C *b, V3_8001295C 
 }
 
 static inline void V3Normalize_80015538(V3_8001295C *v) {
-    f32 len = PSVECMag(v);
+    f32 len = PSVECMag((Vec *) v);
     if (0.0f != len) {
         f32 s = 1.0f / len;
         v->x *= s;
@@ -111,7 +107,6 @@ static inline void V3Normalize_80015538(V3_8001295C *v) {
     }
 }
 
-extern f32 PSVECMag(void *);
 typedef struct Node24 { s32 a; struct Node24 *b; struct Node24 *c; s32 d; s32 e; s32 f; } Node24;
 extern f32 lbl_802002A0;
 typedef struct { s32 hdr; u8 *ents; u8 *srcs; u8 pad[0x20]; s32 n; } EntList;
@@ -128,7 +123,6 @@ typedef struct { u32 flags; char pad[0xc]; f32 v[4]; char pad2[8]; f32 *out; } B
 typedef struct Obj80013F24 { u32 flags; f32 f[16]; } Obj80013F24;
 extern char mainHeap[];
 extern int heapAlloc();
-extern void PSMTXIdentity(void *);
 typedef struct Obj14 {
     u32 flags;
     u8 pad4[8];
@@ -154,7 +148,6 @@ f32 lbl_8017C1B4[16] = {
     1.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f,
 };
-void PSMTXIdentity(void *);
 void jointInit(Obj80013F24 *o) {
     *(u32 *)o = 0;
     *(u32 *)((char *)o + 0xA8) = 0;
@@ -162,8 +155,8 @@ void jointInit(Obj80013F24 *o) {
     *(u32 *)((char *)o + 0xB0) = 0;
     *(u32 *)((char *)o + 0xA4) = 0;
     o->flags |= 0x1C0;
-    PSMTXIdentity((char *)o + 0x44);
-    PSMTXIdentity((char *)o + 0x74);
+    PSMTXIdentity((f32 (*)[4]) ((char *)o + 0x44));
+    PSMTXIdentity((f32 (*)[4]) ((char *)o + 0x74));
     V4Copy_800160D4((V4_80015F44 *)&o->f[0], (V4_80015F44 *)&lbl_8017C1B4[0]);
     V4Copy_800160D4((V4_80015F44 *)&o->f[4], (V4_80015F44 *)&lbl_8017C1B4[4]);
     V4Copy_800160D4((V4_80015F44 *)&o->f[8], (V4_80015F44 *)&lbl_8017C1B4[8]);
@@ -691,7 +684,7 @@ static inline void resetXf(Xf *c) {
 }
 
 static inline void concatMtx(f32 *out, f32 *a, f32 *b) {
-    PSMTXConcat(a, b, out);
+    PSMTXConcat((f32 (*)[4]) a, (f32 (*)[4]) b, (f32 (*)[4]) out);
 }
 
 void motBeginBlend(ArObj *o, s32 unused) {

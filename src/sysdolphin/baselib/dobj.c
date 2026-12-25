@@ -6,8 +6,8 @@
 #include "sysdolphin/baselib/dobj.h"
 #include "sysdolphin/baselib/mobj.h"
 #include "sysdolphin/baselib/pobj.h"
+#include "dolphin/os.h"
 
-extern void OSReport(const char *, ...);
 typedef struct Obj80139708 {
     void **vt;
     struct Obj80139708 *next;
@@ -102,7 +102,6 @@ static inline void DObjModifyFlags(DObj *dobj, u32 flags, u32 mask) {
 }
 
 s32 DObjLoad(u8 *arg0, u8 *arg1) {
-    extern void OSReport(const char *, ...);
     extern char lbl_801A53E8[];
     extern M2C_UNK lbl_801FF030;
     extern M2C_UNK lbl_801FF038;

@@ -7,6 +7,8 @@
 #include "auto/text_80036D40.h"
 #include "auto/text_8008DFB4.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "stdio.h"
+#include "string.h"
 
 typedef struct { u8 pad[0x1C]; s32 state; s32 f20; s32 f24; } Fn37358Obj;
 
@@ -50,7 +52,6 @@ void dbgMenuRun(ObjA3 *o);
 extern s16 optionData[];
 extern s16 dbgOptions[];
 extern u8 padStates[];
-s32 sprintf(char *s, const char *fmt, ...);
 extern char lbl_8017E538[];
 extern char lbl_801FE054;
 extern char lbl_801FE05C;
@@ -60,8 +61,6 @@ extern char lbl_801FE05C;
 #define lbl_801FE05C (&lbl_801FE05C)
 
 void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5) {
-    extern s32 sprintf(char *s, const char *fmt, ...);
-    extern void strcat(char *, char *);
     char *str = lbl_8017E538;
     switch (arg1) {
     case 0:

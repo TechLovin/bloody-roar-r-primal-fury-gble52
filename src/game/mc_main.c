@@ -7,9 +7,13 @@
 #include "auto/text_8001E430.h"
 #include "game/d_put.h"
 #include "game/mc_main.h"
+#include "dolphin/card.h"
+#include "dolphin/dtk.h"
+#include "dolphin/os.h"
+#include "stdio.h"
+#include "string.h"
 
 typedef struct Ctx2FE4 { s32 state; s32 unk4; s16 sel; s16 pad; } Ctx2FE4;
-extern void DCStoreRange(void *, s32);
 typedef struct SaveCtx { s32 state; s32 pad4; s16 timer; s16 padA; s32 padC[3]; s32 count; } SaveCtx;
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
@@ -49,7 +53,6 @@ extern void *memset(void *, int, u32);
 
 #undef memcpy
 
-extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 void mcDetachCallbackA(void) {
     extern s32 mcSlotState;
     extern s32 mcErrors;
@@ -77,7 +80,6 @@ void mcDetachCallbackB(void) {
 }
 
 void mcInit(s32 arg0) {
-    extern void CARDInit(void);
     extern s32 lbl_801FED90;
     extern char mcWorkBuffer[];
     extern s32 mcSlotState[2];
@@ -108,9 +110,8 @@ void mcInit(s32 arg0) {
     }
 }
 
-s32 CARDProbe(void);
-s32 CARDUnmount(s32);
 s32 mcProbe(s32 arg0) {
+    extern s32 CARDProbe(void); /* used differently here than in its header */
     extern s32 mcSlotState[2];
     extern s32 mcErrors[2];
     s32 r = CARDProbe();
@@ -125,6 +126,7 @@ s32 mcProbe(s32 arg0) {
 }
 
 s32 mcProbeUpdate(s32 arg0) {
+    extern s32 CARDProbe(void); /* used differently here than in its header */
     extern s32 mcSlotState[2];
     extern s32 mcErrors[2];
     s32 *temp_r31;
@@ -205,7 +207,6 @@ void *mcGetStat(s32 arg0) {
 }
 
 s32 mcMount(s32 arg0) {
-    extern s32 CARDGetResultCode(s32);
     extern s32 CARDMountAsync(s32, u32, s32, s32);
     extern s32 mcDetachCallbacks[2];
     extern s32 mcSlotState[2];
@@ -297,8 +298,6 @@ s32 mcQuerySize(s32 arg0, s32 arg1) {
     extern u16 mcMemSizes[2];
     extern u32 mcSectorSizes[2];
     extern s32 mcErrors[2];
-    extern s32 CARDGetMemSize(s32, u16 *);
-    extern s32 CARDGetSectorSize(s32, u32 *);
     s32 n = 0x7FFFFFFF;
     if (arg1 != 0) {
         do {
@@ -350,7 +349,6 @@ s32 mcQuerySize(s32 arg0, s32 arg1) {
 u16 mcQueryEncoding(s32 arg0) {
     extern u16 mcEncodings[2];
     extern s32 mcErrors[2];
-    extern s32 CARDGetEncoding(s32, u16 *);
     s32 n = 0x7FFFFFFF;
 
     do {
@@ -410,8 +408,6 @@ s32 mcUnmount(s32 arg0) {
 }
 
 s32 mcFormat(s32 arg0) {
-    extern s32 CARDFormatAsync(s32, s32);
-    extern s32 CARDGetResultCode(s32);
     extern s32 mcSlotState[2];
     extern s32 mcErrors[2];
     s32 t;
@@ -476,8 +472,6 @@ clear:
 }
 
 void mcCheck(s32 arg0) {
-    extern s32 CARDGetResultCode(s32);
-    extern s32 CARDCheckAsync(s32, s32);
     extern s32 mcSlotState[2];
     extern s32 mcErrors[2];
     s32 *temp_r30;
@@ -524,7 +518,6 @@ void mcCheck(s32 arg0) {
 }
 
 s32 mcOpen(s32 arg0, s32 arg1) {
-    extern s32 CARDOpen(s32, s32, void *);
     extern s32 mcFileInfos[][5];
     extern s32 mcSlotState[2];
     extern s32 mcFileNos[2];
@@ -535,7 +528,7 @@ s32 mcOpen(s32 arg0, s32 arg1) {
 
     do {
         retry -= 1;
-        result = CARDOpen(arg0, arg1, mcFileInfos[arg0]);
+        result = CARDOpen(arg0, (char *) arg1, (CARDFileInfo *) mcFileInfos[arg0]);
         switch (result) {
         case -4:
             mcErrors[arg0] = 0x10;
@@ -569,7 +562,6 @@ s32 mcOpen(s32 arg0, s32 arg1) {
 s32 mcCheckFree(s32 arg0, s32 arg1) {
     extern s32 mcSlotState[2];
     extern s32 mcErrors[2];
-    s32 CARDFreeBlocks(s32, u32 *, s32 *);
     u32 sp14;
     s32 sp10;
     s32 *temp_r31;
@@ -584,7 +576,7 @@ s32 mcCheckFree(s32 arg0, s32 arg1) {
     lim = arg1 << 13;
     do {
         var_r28 -= 1;
-        result = CARDFreeBlocks(arg0, &sp14, &sp10);
+        result = CARDFreeBlocks(arg0, (s32 *) &sp14, &sp10);
         switch (result) {
         case 0:
             var_r28 = 0;
@@ -615,8 +607,6 @@ s32 mcCheckFree(s32 arg0, s32 arg1) {
 }
 
 s32 mcCreate(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 CARDGetResultCode(s32);
-    extern s32 CARDCreateAsync(s32, s32, s32, void *, s32);
     extern u8 mcFileInfos[];
     extern s32 mcSlotState[2];
     extern s32 mcSectorSizes[2];
@@ -640,7 +630,7 @@ s32 mcCreate(s32 arg0, s32 arg1, s32 arg2) {
     var_r25 = 1;
     do {
         if (var_r25 != 0) {
-            var_r3 = CARDCreateAsync(arg0, arg1, arg2 * *temp_r29, temp_r30, 0);
+            var_r3 = CARDCreateAsync(arg0, (const char *) arg1, arg2 * *temp_r29, (CARDFileInfo *) temp_r30, 0);
         } else {
             var_r3 = CARDGetResultCode(arg0);
         }
@@ -678,7 +668,6 @@ s32 mcCreate(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 s32 mcClose(s32 arg0) {
-    extern s32 CARDClose(void *);
     extern s32 mcFileInfos[];
     extern s32 mcSlotState[2];
     extern s32 mcFileNos[2];
@@ -724,8 +713,6 @@ s32 mcClose(s32 arg0) {
 }
 
 void mcDelete(s32 arg0, s32 arg1) {
-    extern s32 CARDGetResultCode(s32);
-    extern s32 CARDDeleteAsync(s32, s32, s32);
     extern s32 mcErrors[2];
     s32 *temp_r30;
     s32 var_r29;
@@ -737,7 +724,7 @@ void mcDelete(s32 arg0, s32 arg1) {
     var_r29 = 1;
     do {
         if (var_r29 != 0) {
-            var_r3 = CARDDeleteAsync(arg0, arg1, 0);
+            var_r3 = CARDDeleteAsync(arg0, (char *) arg1, 0);
         } else {
             var_r3 = CARDGetResultCode(arg0);
         }
@@ -771,8 +758,6 @@ extern char mcFileInfos[];
 extern M2C_UNK mcSlotState;
 extern M2C_UNK mcSectorSizes;
 extern M2C_UNK mcErrors;
-s32 CARDGetResultCode(s32);
-s32 CARDFreeBlocks(s32, s32, s32);
 
 static inline void SetField2(u16 *f, s32 sh, s32 v) {
     *f = (*f & ~(3 << sh)) | (v << sh);
@@ -787,9 +772,7 @@ static inline void FillField2(u16 *f, s32 sh, s32 mask) {
     *f = bits;
 }
 
-s32 CARDSetStatusAsync(s32, s32, void *, s32);
 extern M2C_UNK mcFileNos;
-s32 CARDReadAsync(void *, s32, s32, s32, s32);
 s32 mcRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 temp_r30;
     char *ptr;
@@ -819,7 +802,7 @@ s32 mcRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         if ((temp_r30 != 0) || (var_r25 == 0)) {
             var_r3 = CARDGetResultCode(arg0);
         } else {
-            var_r3 = CARDReadAsync(ptr, arg1, temp_r22, temp_r23, 0);
+            var_r3 = CARDReadAsync((CARDFileInfo *) ptr, (void *) arg1, temp_r22, temp_r23, 0);
         }
         var_r24 -= 1;
         switch (var_r3) {
@@ -884,7 +867,7 @@ s32 mcWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         if ((temp_r30 != 0) || (var_r25 == 0)) {
             var_r3 = CARDGetResultCode(arg0);
         } else {
-            var_r3 = CARDWriteAsync(ptr, arg1, temp_r22, temp_r23, 0);
+            var_r3 = CARDWriteAsync((struct CARDFileInfo *) ptr, (void *) arg1, temp_r22, temp_r23, 0);
         }
         var_r24 -= 1;
         switch (var_r3) {
@@ -921,7 +904,6 @@ s32 mcWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 s32 mcReadStat(s32 arg0) {
-    extern s32 CARDGetStatus(s32, s32, void *);
     extern M2C_UNK mcSlotState;
     extern M2C_UNK mcFileNos;
     extern M2C_UNK mcErrors;
@@ -935,7 +917,7 @@ s32 mcReadStat(s32 arg0) {
     }
     do {
         var_r27 -= 1;
-        temp_r3 = CARDGetStatus(arg0, (&mcFileNos)[arg0], mcStats + arg0 * 0x6C);
+        temp_r3 = CARDGetStatus(arg0, (&mcFileNos)[arg0], (CARDStat *) (mcStats + arg0 * 0x6C));
         switch (temp_r3) {
         case 0:
             (&mcErrors)[arg0] = 0;
@@ -970,7 +952,7 @@ void mcWriteStat(s32 arg0) {
     temp_r28 = (s32 *)(&mcErrors + arg0);
     do {
         if (var_r27 != 0) {
-            var_r3 = CARDSetStatusAsync(arg0, *temp_r29, mcStats + arg0 * 0x6C, 0);
+            var_r3 = CARDSetStatusAsync(arg0, *temp_r29, (CARDStat *) (mcStats + arg0 * 0x6C), 0);
         } else {
             var_r3 = CARDGetResultCode(arg0);
         }
@@ -1106,7 +1088,7 @@ s32 mcGetFree(s32 arg0, s32 arg1, s32 arg2) {
     temp_r30 = (s32 *)(&mcSlotState + arg0);
     do {
         var_r29 -= 1;
-        switch (CARDFreeBlocks(arg0, arg1, arg2)) {
+        switch (CARDFreeBlocks(arg0, (s32 *) arg1, (s32 *) arg2)) {
         case 0:
             *temp_r31 = 0;
             var_r29 = 0;
@@ -2981,7 +2963,6 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
 }
 #pragma pop
 s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
-    extern void OSResetSystem(s32, s32, s32);
     u32 p;
     s32 s;
     *(u32 *)(sysWork + 0x1370) &= ~4;
@@ -3654,9 +3635,6 @@ s32 mcWritePoll(s32 a, s32 b, s32 c, s32 d) {
 
 void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
     extern u32 mcFlags;
-    extern int sprintf(char *, const char *, ...);
-    extern char *strcat(char *, const char *);
-    extern s32 CARDFreeBlocks(s32, s32 *, s32 *);
     char text[0x100];
     char text2[0x100];
     f32 extent[2];
@@ -4137,7 +4115,6 @@ void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
 
 extern char lbl_80198E6C[];
 extern char lbl_80198E78[];
-extern void OSPanic(char *, int, char *, ...);
 void UnpackTexPalette(RelocHdr2 *hdr) {
     u16 i;
     if (hdr->magic != 0x20AF30) {

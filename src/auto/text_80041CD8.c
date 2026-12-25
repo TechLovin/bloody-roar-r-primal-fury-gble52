@@ -5,6 +5,7 @@
 #include "auto/text_8003DD68.h"
 #include "auto/text_80041CD8.h"
 #include "auto/text_80046AE8.h"
+#include "dolphin/mtx.h"
 
 static inline int throwUpdate_chk3(u8 *s, u8 *t, u8 *o);
 
@@ -72,7 +73,6 @@ static inline void mtxGetPos(f32 (*mtx)[4], V3_39694 *pos) {
     pos->z = mtx[2][3];
 }
 
-extern f32 PSVECDistance(f32 *, f32 *);
 
 f32 throwGetDistance(char *arg0, char *arg1) {
     Chara41CD8 *self = (Chara41CD8 *)arg0;
@@ -86,8 +86,8 @@ f32 throwGetDistance(char *arg0, char *arg1) {
     mtxGetPos(modelGetJointMtx(other->model, 6), (V3_39694 *)b);
     mtxGetPos(modelGetJointMtx(other->model, 3), (V3_39694 *)c);
     c[1] = b[1] = a[1] = 0.0f;
-    d1 = PSVECDistance(a, b);
-    d2 = PSVECDistance(a, c);
+    d1 = PSVECDistance((Vec *) a, (Vec *) b);
+    d2 = PSVECDistance((Vec *) a, (Vec *) c);
     if (d1 > d2) {
         return d2;
     }
