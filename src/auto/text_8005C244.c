@@ -16,7 +16,7 @@ typedef struct RecordText {
     char winsFmt[0x1C]; char winFmt[0x1C]; /* plural and singular */
 } RecordText;
 typedef struct B65 { u8 pad0[0x28]; O65 *a28[23]; u8 pad84[8]; O65 *a8C[18]; O65 *aD4[18]; u8 pad11C[8]; O65 *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; O65 *a148[18][18]; } B65;
-extern s32 fn_800C045C(s32);
+extern s32 mcRunSave(s32);
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 
@@ -446,7 +446,7 @@ s32 fn_8005C45C(u8 *p, s32 arg1) {
     if (lbl_801A8C34[0x28 / 4] & 0x1000) {
         sndRequest(0x303, -1, 0x7F00, 0);
         sndRequest(0x300, 6, 0x7F00, 0);
-        fn_800BF774(1);
+        mcRunStartup(1);
         sndRequest(0x203, 0xA, 0, 0);
         sndRequest(0x200, 0xA, 0, 0);
         fn_80067C44(p, arg1);
@@ -629,7 +629,7 @@ s32 fn_80068AD4(void *, s32);
 s32 fn_80068BF0(void *, s32);
 s32 fn_80068CDC(void *, s32);
 s32 fn_8005D224(s32);
-s32 fn_800BF1E8(s32);
+s32 mcFlagsAnd(s32);
 s32 fn_80061890();
 s32 fn_80068914(void *, s32);
 s32 fn_8005EF58();
@@ -2290,14 +2290,14 @@ s32 fn_80061018(u8 *arg0, void *arg1) {
                 if (*(s32 *)((u8 *)lbl_801AA6A0 + 0x20) != 0) {
                     fn_8008F00C();
                     *(u32 *)(p + 0x130) |= 8;
-                    fn_800C045C(1);
+                    mcRunSave(1);
                     sndRequest(0x203, 10, 0, 0);
                     sndRequest(0x200, 10, 0, 0);
                 } else {
                     *(u32 *)(p + 0x130) &= ~8;
                 }
             } else {
-                fn_800BF1E8(-9);
+                mcFlagsAnd(-9);
             }
             ret = 0;
             break;
@@ -3516,9 +3516,9 @@ s32 fn_80066B70(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-s32 fn_800BF1FC(s32);
-void fn_800C0414(s32);
-void fn_800C1678(s32);
+s32 mcFlagsTest(s32);
+void mcStartLoad(s32);
+void mcStartSave(s32);
 
 /* Fade a menu item to a colour over the given number of frames. */
 static inline void fadeItemColor(O65 *item, s32 color, s32 frames) {
@@ -3571,13 +3571,13 @@ static inline void loadOptions(void) {
 
 s32 fn_80067020(u8 *arg0, void *arg1) {
     SelA *p = (SelA *)(arg0 + 0xac);
-    if (fn_800BF1FC(2) != 0) {
+    if (mcFlagsTest(2) != 0) {
         return 1;
     }
-    if (fn_800BF1FC(4) != 0) {
+    if (mcFlagsTest(4) != 0) {
         fn_8005CD64(5);
         fn_8005D61C(arg0, 0, 5, 0);
-        fn_800BF1E8(-5);
+        mcFlagsAnd(-5);
     }
     if (p->f130 & 2) {
         p->f13C = 0;
@@ -3629,12 +3629,12 @@ s32 fn_80067020(u8 *arg0, void *arg1) {
                 fn_8005D224(5);
                 *(s32 *)(lbl_801AA6A0 + 0x20) = 1;
             }
-            fn_800C1678(0);
+            mcStartSave(0);
             loadOptions();
             break;
         case 2:
             fn_8005D224(5);
-            fn_800C0414(0);
+            mcStartLoad(0);
             break;
         case 4:
             sndRequest(0x300, 6, 0x7F00, 0);

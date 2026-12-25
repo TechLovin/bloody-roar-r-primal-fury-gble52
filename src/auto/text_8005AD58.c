@@ -2,7 +2,7 @@
 #include "common.h"
 #include "dolphin/os.h"
 
-extern s32 fn_800C045C(s32);
+extern s32 mcRunSave(s32);
 extern u32 HSD_Rand();
 extern void textPutPos(s16, s16);
 extern void textPutColor(u32);
@@ -26,7 +26,7 @@ typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
 extern s32 fn_8001A3C4(s32, s32);
 extern s32 fn_8008E470();
-extern void fn_800BF6CC(s32, s32);
+extern void mcLoadTexture(s32, s32);
 extern u32 lbl_801A8C34[];
 extern s32 fn_8000E06C(void *, s32);
 extern s32 fn_8000E338(s32);
@@ -278,8 +278,8 @@ s32 fn_8005B34C(s32 *w, u32 arg1) {
         case 3:
             fn_8008E470(0, 0);
             fn_8001A3C4((s32)(b + 0x19C), 0x10800);
-            fn_800BF6CC((s32)(b + 0x1A8), 0);
-            fn_800BF6CC((s32)(b + 0x1B8), 1);
+            mcLoadTexture((s32)(b + 0x1A8), 0);
+            mcLoadTexture((s32)(b + 0x1B8), 1);
             fn_8000E338(-1);
             w[3] = 0;
             w[0]++;
@@ -668,7 +668,7 @@ s32 fn_8005C084(s32 arg0) {
     extern void taskSendAll(s32);
     extern void taskRunAll(void);
     extern void fn_8006BEF8(s32);
-    extern void fn_800C045C(s32);
+    extern void mcRunSave(s32);
     extern void frameLoopEnd(void);
     extern void frameExit(void);
     extern void fn_8000AD30(void);
@@ -721,7 +721,7 @@ s32 fn_8005C084(s32 arg0) {
     taskRunAll();
     fn_8006BEF8(0);
     if (lbl_801AA12C[0xE] != 0) {
-        fn_800C045C(1);
+        mcRunSave(1);
     }
     frameLoopEnd();
     frameExit();

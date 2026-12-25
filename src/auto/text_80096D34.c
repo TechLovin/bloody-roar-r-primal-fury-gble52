@@ -272,8 +272,8 @@ void textPutPos(s16, s16);
 void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void HSD_CObjSetEyePosition(s32, f32 *);
 extern u32 OSGetTick();
-void fn_800C0414(s32);
-void fn_800C1678(s32);
+void mcStartLoad(s32);
+void mcStartSave(s32);
 extern void *fn_8000F478(s32, s32);
 extern u8 lbl_80200009;
 extern u8 lbl_8020000A;
@@ -2272,11 +2272,11 @@ void fn_8009B6B0(void *arg0) {
     extern void dbgSetColor(s32, s32, s32, s32);
     extern void dbgPrintf(char *, ...);
     extern void dbgPrintfColor(u32, char *, ...);
-    extern s32 fn_800BDA5C(s32);
-    extern s32 fn_800BDB00(s32);
-    extern u16 fn_800BDB34(s32);
-    extern s32 fn_800BDB44(s32);
-    extern s32 fn_800BF208(s32);
+    extern s32 mcIsAbsent(s32);
+    extern s32 mcIsUnmounted(s32);
+    extern u16 mcGetMemSize(s32);
+    extern s32 mcGetSectorSize(s32);
+    extern s32 mcGetHeaderBlocks(s32);
     extern u16 OSGetFontEncode(void);
     extern char lbl_80189460[];
     extern char lbl_801FEC04[4], lbl_801FEC0C[4], lbl_801FEC14[4], lbl_801FEC18[4], lbl_801FEC1C[4];
@@ -2296,13 +2296,13 @@ void fn_8009B6B0(void *arg0) {
         dbgPrintf(b + 0xC8F4);
     }
     dbgPrintf(b + 0xC900, *(s32 *)(p + 0x24));
-    if (fn_800BDA5C(*(s32 *)(p + 0x24)) != 0) {
+    if (mcIsAbsent(*(s32 *)(p + 0x24)) != 0) {
         dbgPrintf(lbl_801FEC0C);
     } else {
         dbgPrintf(lbl_801FEC14);
     }
     dbgPrintf(b + 0xC914);
-    if (fn_800BDB00(*(s32 *)(p + 0x24)) != 0) {
+    if (mcIsUnmounted(*(s32 *)(p + 0x24)) != 0) {
         dbgPrintf(lbl_801FEC0C);
         return;
     }
@@ -2334,7 +2334,7 @@ void fn_8009B6B0(void *arg0) {
         dbgPrintfColor(0xFFFF00FF, lbl_801FEC1C);
         return;
     }
-    dbgPrintf(b + 0xC950, fn_800BDB34(*(s32 *)(p + 0x24)), fn_800BDB44(*(s32 *)(p + 0x24)));
+    dbgPrintf(b + 0xC950, mcGetMemSize(*(s32 *)(p + 0x24)), mcGetSectorSize(*(s32 *)(p + 0x24)));
     t = *(s32 *)(p + 0x14);
     if (t & 1) {
         switch (*(s32 *)(p + 0x10)) {
@@ -2426,7 +2426,7 @@ void fn_8009B6B0(void *arg0) {
             dbgPrintf(b + 0xCA38, *(s32 *)(p + 0x84));
             dbgPrintf(b + 0xC984, *(s32 *)(p + 0x64) / 8192, *(s32 *)(p + 0x64), *(s32 *)(p + 0x68));
             n = *(s32 *)(p + 0x6C);
-            dbgPrintf(b + 0xCA48, *(s32 *)(p + 0x70) + 1, n & 3, (n >> 4) & 0xF, fn_800BF208(n));
+            dbgPrintf(b + 0xCA48, *(s32 *)(p + 0x70) + 1, n & 3, (n >> 4) & 0xF, mcGetHeaderBlocks(n));
             if (*(u32 *)(p + 0x14) & 2) {
                 dbgPrintfColor(0xFF0000FF, lbl_801FEC44);
                 if (*(u32 *)(p + 0xC) == 1) {
@@ -2498,11 +2498,11 @@ void fn_8009B6B0(void *arg0) {
 static char sNewFileName[0x24];
 
 static inline void CardMenu_CloseChan(s32 chan) {
-    extern s32 fn_800BDB00(s32);
-    extern void fn_800BDFE8(s32);
+    extern s32 mcIsUnmounted(s32);
+    extern void mcUnmount(s32);
 
-    if (fn_800BDB00(chan) == 0) {
-        fn_800BDFE8(chan);
+    if (mcIsUnmounted(chan) == 0) {
+        mcUnmount(chan);
     }
 }
 
@@ -2532,30 +2532,30 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
     extern void fn_800B1A2C(void *);
     extern s32 fn_800BBF08(char *, void **, s32 *);
     extern s32 fn_800BC0C0(void *, void *, u32, s32);
-    extern void fn_800BD87C(s32);
-    extern s32 fn_800BDA80(s32);
-    extern s32 fn_800BDB00(s32);
-    extern void fn_800BDB24(s32);
-    extern u16 fn_800BDB34(s32);
-    extern u32 fn_800BDB44(s32);
-    extern u32 fn_800BDB54(s32);
-    extern void fn_800BDFE8(s32);
-    extern s32 fn_800BE6C8(s32);
-    extern s32 fn_800BE7BC(s32, char *);
-    extern s32 fn_800BE8A4(s32, void *, s32, s32, s32);
-    extern s32 fn_800BEA24(s32, void *, s32, s32, s32);
-    extern s32 fn_800BEBA4(s32);
-    extern s32 fn_800BECA4(s32);
-    extern s32 fn_800BF068(s32, char *, s32, void *, s32);
-    extern s32 fn_800BF110(s32, s32 *, s32 *);
-    extern s32 fn_800BF280(char *, s32);
-    extern void fn_800BF718(void);
-    extern void fn_800C3DD0(s32);
-    extern s32 fn_800C3E38(s32);
-    extern s32 fn_800C3F88(s32);
-    extern s32 fn_800C40A8(s32);
-    extern s32 fn_800C414C(s32, char *, s32);
-    extern s32 fn_800C420C(s32, char *, s32);
+    extern void mcInit(s32);
+    extern s32 mcCheckRemoved(s32);
+    extern s32 mcIsUnmounted(s32);
+    extern void mcGetError(s32);
+    extern u16 mcGetMemSize(s32);
+    extern u32 mcGetSectorSize(s32);
+    extern u32 mcGetEncoding(s32);
+    extern void mcUnmount(s32);
+    extern s32 mcClose(s32);
+    extern s32 mcDelete(s32, char *);
+    extern s32 mcRead(s32, void *, s32, s32, s32);
+    extern s32 mcWrite(s32, void *, s32, s32, s32);
+    extern s32 mcReadStat(s32);
+    extern s32 mcWriteStat(s32);
+    extern s32 mcBuildHeader(s32, char *, s32, void *, s32);
+    extern s32 mcGetFree(s32, s32 *, s32 *);
+    extern s32 mcLoadIconsType(char *, s32);
+    extern void mcFreeTextures(void);
+    extern void mcProbeFailed(s32);
+    extern s32 mcMountMsg(s32);
+    extern s32 mcFormatMsg(s32);
+    extern s32 mcCheckMsg(s32);
+    extern s32 mcOpenMsg(s32, char *, s32);
+    extern s32 mcCreateMsg(s32, char *, s32);
     extern s32 CARDGetStatus(s32, s32, CardStat98 *);
     extern s64 OSGetTime(void);
     extern void OSTicksToCalendarTime(s64, CalendarTime98 *);
@@ -2577,24 +2577,24 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
     switch (m->state) {
     case 0:
         fn_800B16DC(m, (void *)fn_8009B6B0, 0x10, 0x20);
-        fn_800BD87C(1);
+        mcInit(1);
         m->newName = sNewFileName;
-        fn_800C3DD0(m->chan);
+        mcProbeFailed(m->chan);
         m->state++;
         break;
     case 1:
-        if (fn_800BDA80(m->chan) != 0) {
+        if (mcCheckRemoved(m->chan) != 0) {
             fn_800B1894(&m->chan, 1, 2);
-            fn_800C3DD0(m->chan);
-        } else if (fn_800BDB00(m->chan) != 0) {
+            mcProbeFailed(m->chan);
+        } else if (mcIsUnmounted(m->chan) != 0) {
             if (fn_800B1894(&m->chan, 1, 2) == 0) {
-                n = fn_800C3E38(m->chan);
+                n = mcMountMsg(m->chan);
                 if (n == 0) {
-                    fn_800C40A8(m->chan);
+                    mcCheckMsg(m->chan);
                 } else if (n == 0x2F) {
                     m->mode = -1;
                 } else {
-                    fn_800BDFE8(m->chan);
+                    mcUnmount(m->chan);
                     m->mode = 0;
                 }
             }
@@ -2604,11 +2604,11 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
                     if (m->result != 0) {
                         if (--m->timer < 0) {
                             m->flags &= ~3;
-                            fn_800BDFE8(m->chan);
+                            mcUnmount(m->chan);
                             m->mode = 0;
                         }
                     } else if (--m->timer < 0) {
-                        if (fn_800C3F88(m->chan) != 0) {
+                        if (mcFormatMsg(m->chan) != 0) {
                             m->result = 2;
                         } else {
                             m->result = 1;
@@ -2640,15 +2640,15 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
                 }
             }
         } else {
-            if (fn_800BDB34(m->chan) == 0 || fn_800BDB44(m->chan) != 0x2000 || fn_800BDB54(m->chan) == 0xFFFF) {
-                fn_800C40A8(m->chan);
-                fn_800BDFE8(m->chan);
+            if (mcGetMemSize(m->chan) == 0 || mcGetSectorSize(m->chan) != 0x2000 || mcGetEncoding(m->chan) == 0xFFFF) {
+                mcCheckMsg(m->chan);
+                mcUnmount(m->chan);
                 break;
             }
             if (m->flags & 1) {
                 switch (m->mode) {
                 case 0:
-                    if (fn_800BF110(m->chan, &m->freeBytes, &m->freeFiles) != 0) {
+                    if (mcGetFree(m->chan, &m->freeBytes, &m->freeFiles) != 0) {
                         if (lbl_801FF6E8 != NULL) {
                             heapFree(lbl_801A8760, (s32)lbl_801FF6E8);
                             lbl_801FF6E8 = NULL;
@@ -2737,36 +2737,36 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
                                         m->result = 2;
                                         break;
                                     }
-                                    if (fn_800C414C(m->chan, lbl_801FF6E8[m->sel].fileName, (size + 0x1FFF) / 0x2000) != 0) {
+                                    if (mcOpenMsg(m->chan, lbl_801FF6E8[m->sel].fileName, (size + 0x1FFF) / 0x2000) != 0) {
                                         m->result = 2;
                                         heapFree(lbl_801A8760, (s32)lbl_801FF6EC);
                                         lbl_801FF6EC = NULL;
                                         break;
                                     }
-                                    if (fn_800BEA24(m->chan, lbl_801FF6EC, (size + 0x1FFF) / 0x2000, 0, 2) != 0) {
+                                    if (mcWrite(m->chan, lbl_801FF6EC, (size + 0x1FFF) / 0x2000, 0, 2) != 0) {
                                         m->result = 2;
                                     } else {
                                         m->result = 1;
                                     }
                                     heapFree(lbl_801A8760, (s32)lbl_801FF6EC);
                                     lbl_801FF6EC = NULL;
-                                    fn_800BE6C8(m->chan);
+                                    mcClose(m->chan);
                                     break;
                                 case 1:
-                                    if (fn_800C414C(m->chan, lbl_801FF6E8[m->sel].fileName, lbl_801FF6E8[m->sel].length / 0x2000) != 0) {
+                                    if (mcOpenMsg(m->chan, lbl_801FF6E8[m->sel].fileName, lbl_801FF6E8[m->sel].length / 0x2000) != 0) {
                                         m->result = 2;
                                         break;
                                     }
                                     lbl_801FF6EC = (void *)heapAlloc(lbl_801A8760, lbl_801FF6E8[m->sel].length);
                                     if (lbl_801FF6EC == NULL) {
-                                        fn_800BE6C8(m->chan);
+                                        mcClose(m->chan);
                                         m->result = 2;
                                         break;
                                     }
-                                    if (fn_800BE8A4(m->chan, lbl_801FF6EC, lbl_801FF6E8[m->sel].length / 0x2000, 0, 2) != 0) {
+                                    if (mcRead(m->chan, lbl_801FF6EC, lbl_801FF6E8[m->sel].length / 0x2000, 0, 2) != 0) {
                                         heapFree(lbl_801A8760, (s32)lbl_801FF6EC);
                                         lbl_801FF6EC = NULL;
-                                        fn_800BE6C8(m->chan);
+                                        mcClose(m->chan);
                                         m->result = 2;
                                         break;
                                     }
@@ -2779,37 +2779,37 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
                                     }
                                     heapFree(lbl_801A8760, (s32)lbl_801FF6EC);
                                     lbl_801FF6EC = NULL;
-                                    fn_800BE6C8(m->chan);
+                                    mcClose(m->chan);
                                     break;
                                 case 2:
-                                    if (fn_800BE7BC(m->chan, lbl_801FF6E8[m->sel].fileName) == 0) {
+                                    if (mcDelete(m->chan, lbl_801FF6E8[m->sel].fileName) == 0) {
                                         m->result = 1;
                                     } else {
                                         m->result = 2;
                                     }
-                                    fn_800C40A8(m->chan);
+                                    mcCheckMsg(m->chan);
                                     break;
                                 case 3:
                                 case 4:
-                                    if (fn_800C414C(m->chan, lbl_801FF6E8[m->sel].fileName, lbl_801FF6E8[m->sel].length / 0x2000) != 0) {
+                                    if (mcOpenMsg(m->chan, lbl_801FF6E8[m->sel].fileName, lbl_801FF6E8[m->sel].length / 0x2000) != 0) {
                                         m->result = 2;
-                                        fn_800BDB24(m->chan);
+                                        mcGetError(m->chan);
                                         break;
                                     }
                                     lbl_801FF6EC = (void *)heapAlloc(lbl_801A8760, lbl_801FF6E8[m->sel].length);
                                     if (lbl_801FF6EC == NULL) {
-                                        fn_800BE6C8(m->chan);
+                                        mcClose(m->chan);
                                         m->result = 2;
                                         break;
                                     }
-                                    if (fn_800BE8A4(m->chan, lbl_801FF6EC, lbl_801FF6E8[m->sel].length / 0x2000, 0, 2) != 0) {
+                                    if (mcRead(m->chan, lbl_801FF6EC, lbl_801FF6E8[m->sel].length / 0x2000, 0, 2) != 0) {
                                         heapFree(lbl_801A8760, (s32)lbl_801FF6EC);
                                         lbl_801FF6EC = NULL;
-                                        fn_800BE6C8(m->chan);
+                                        mcClose(m->chan);
                                         m->result = 2;
                                         break;
                                     }
-                                    fn_800BE6C8(m->chan);
+                                    mcClose(m->chan);
                                     m->result = 1;
                                     break;
                                 }
@@ -2831,7 +2831,7 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
                     }
                     break;
                 case 1:
-                    if (fn_800BF110(m->chan, &m->freeBytes, &m->freeFiles) == 0) {
+                    if (mcGetFree(m->chan, &m->freeBytes, &m->freeFiles) == 0) {
                         if (m->flags & 2) {
                             if (m->result != 0) {
                                 if (--m->timer < 0) {
@@ -2839,50 +2839,50 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
                                 }
                             } else if (--m->timer < 0) {
                                 m->timer = 60;
-                                if (fn_800C420C(m->chan, sNewFileName, m->blocks + 1) != 0) {
+                                if (mcCreateMsg(m->chan, sNewFileName, m->blocks + 1) != 0) {
                                     m->result = 2;
                                     break;
                                 }
-                                if (fn_800BEBA4(m->chan) != 0) {
-                                    fn_800BE6C8(m->chan);
-                                    fn_800BE7BC(m->chan, sNewFileName);
+                                if (mcReadStat(m->chan) != 0) {
+                                    mcClose(m->chan);
+                                    mcDelete(m->chan, sNewFileName);
                                     m->result = 2;
                                     break;
                                 }
-                                lbl_801FF6EC = (void *)heapAlloc(lbl_801A8760, (m->blocks + 1) * fn_800BDB44(m->chan));
+                                lbl_801FF6EC = (void *)heapAlloc(lbl_801A8760, (m->blocks + 1) * mcGetSectorSize(m->chan));
                                 if (lbl_801FF6EC == NULL) {
-                                    fn_800BE6C8(m->chan);
-                                    fn_800BE7BC(m->chan, sNewFileName);
+                                    mcClose(m->chan);
+                                    mcDelete(m->chan, sNewFileName);
                                     m->result = 2;
                                     break;
                                 }
-                                memset(lbl_801FF6EC, 0, (m->blocks + 1) * fn_800BDB44(m->chan));
-                                n = fn_800BF280(b + 0xCA88, m->count);
-                                m->shortage = fn_800BF068(m->chan, b + 0xCA88, n, lbl_801FF6EC, (m->blocks + 1) * fn_800BDB44(m->chan));
-                                fn_800BF718();
+                                memset(lbl_801FF6EC, 0, (m->blocks + 1) * mcGetSectorSize(m->chan));
+                                n = mcLoadIconsType(b + 0xCA88, m->count);
+                                m->shortage = mcBuildHeader(m->chan, b + 0xCA88, n, lbl_801FF6EC, (m->blocks + 1) * mcGetSectorSize(m->chan));
+                                mcFreeTextures();
                                 if (m->shortage != 0) {
                                     heapFree(lbl_801A8760, (s32)lbl_801FF6EC);
                                     lbl_801FF6EC = NULL;
-                                    fn_800BE6C8(m->chan);
-                                    fn_800BE7BC(m->chan, sNewFileName);
+                                    mcClose(m->chan);
+                                    mcDelete(m->chan, sNewFileName);
                                     m->shortage = (m->shortage + 0x1FFF) / 0x2000;
                                     m->result = 3;
                                     break;
                                 }
-                                if (fn_800BEA24(m->chan, lbl_801FF6EC, m->blocks + 1, 0, 2) != 0) {
+                                if (mcWrite(m->chan, lbl_801FF6EC, m->blocks + 1, 0, 2) != 0) {
                                     heapFree(lbl_801A8760, (s32)lbl_801FF6EC);
                                     lbl_801FF6EC = NULL;
-                                    fn_800BE6C8(m->chan);
-                                    fn_800BE7BC(m->chan, sNewFileName);
+                                    mcClose(m->chan);
+                                    mcDelete(m->chan, sNewFileName);
                                     m->result = 2;
                                     break;
                                 }
-                                if (fn_800BECA4(m->chan) != 0) {
-                                    fn_800BE6C8(m->chan);
-                                    fn_800BE7BC(m->chan, sNewFileName);
+                                if (mcWriteStat(m->chan) != 0) {
+                                    mcClose(m->chan);
+                                    mcDelete(m->chan, sNewFileName);
                                     m->result = 2;
                                 } else {
-                                    fn_800BE6C8(m->chan);
+                                    mcClose(m->chan);
                                     m->result = 1;
                                 }
                                 heapFree(lbl_801A8760, (s32)lbl_801FF6EC);
@@ -2935,7 +2935,7 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
                                 m->flags &= ~3;
                             }
                         } else if (--m->timer < 0) {
-                            if (fn_800C3F88(m->chan) != 0) {
+                            if (mcFormatMsg(m->chan) != 0) {
                                 m->result = 2;
                             } else {
                                 m->result = 1;
@@ -3748,8 +3748,8 @@ s32 fn_8009F320(void) {
     extern void fn_800B1598(u8);
     extern void fn_800B3764(void);
     extern void fn_800B37D8(void);
-    extern void fn_800C0414(s32);
-    extern void fn_800C1678(s32);
+    extern void mcStartLoad(s32);
+    extern void mcStartSave(s32);
     extern void fn_800C9A68(void);
     extern void fn_800C9A6C(void);
     extern void HSD_GObj_RunProcs(void);
@@ -3765,7 +3765,7 @@ s32 fn_8009F320(void) {
         lbl_801FF698 = 0;
         *(s32 *)(lbl_801A8D78 + 0x5C) = 0;
         fn_800A3C58(0x100, 0);
-        fn_800BF774(0);
+        mcRunStartup(0);
         fn_800C9A68();
         fn_8009F554();
         fn_8000AC94(1);
@@ -3788,9 +3788,9 @@ s32 fn_8009F320(void) {
         taskRunLists(5, 0x19);
         if (lbl_801A8C34[9] & 0x10) {
             if (lbl_801A8C34[10] & 0x200) {
-                fn_800C0414(0);
+                mcStartLoad(0);
             } else if (lbl_801A8C34[10] & 0x400) {
-                fn_800C1678(0);
+                mcStartSave(0);
             }
         }
         fn_800A5C18();

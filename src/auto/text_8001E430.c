@@ -1677,7 +1677,7 @@ typedef struct WinWork {
 
 WinWork lbl_801AA6A0;
 
-void fn_80021D60() {
+void saveDataClearDirty() {
     lbl_801AA6A0.dirty = 0;
 }
 
@@ -1908,7 +1908,7 @@ void fn_80022310(s32 arg0) {
     }
 }
 
-void *fn_80022344(void) {
+void *saveDataCollect(void) {
     memcpy(lbl_801AA6A0.rule, lbl_801AA12C, sizeof(lbl_801AA6A0.rule));
     memcpy(lbl_801AA6A0.option, lbl_801AA188, sizeof(lbl_801AA6A0.option));
     return &lbl_801AA6A0;
@@ -1926,7 +1926,7 @@ static inline int countKeyBytes(int i) {
     return i;
 }
 
-void fn_8002239C(void *arg0) {
+void saveDataApply(void *arg0) {
     int i;
 
     memcpy(&lbl_801AA6A0, arg0, sizeof(lbl_801AA6A0));

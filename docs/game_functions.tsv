@@ -58,6 +58,9 @@ address	symbol	old_symbol	evidence
 0x80009DF8	padUpdate	fn_80009DF8	renews the HSD pad status and fills held, pressed, released, repeat and sticks of both pads and their sum
 0x8000A720	menuAdjustValue	fn_8000A720	left/right on the pad steps *arg0 between arg1 and arg2 with wrap-around and a sound; returns 1 if it changed
 0x8000A864	menuAdjustNumber	fn_8000A864	as menuAdjustValue, with steps of 10 or 100 while a shoulder button is held
+0x80021D60	saveDataClearDirty	fn_80021D60	clears the unsaved-changes flag of the save data; called after each completed save
+0x80022344	saveDataCollect	fn_80022344	copies the current rules and options into the save data; called before each write
+0x8002239C	saveDataApply	fn_8002239C	copies a loaded file into the save data, rules and options; called after its checksum matched
 0x80022EF0	lcgNext	fn_80022EF0	seed * 0x41C64E6D + 0x3039, returns bits 16-30: the C library example rand() on a seed in the object
 0x8006CC18	scrGetOperand	fn_8006CC18	decodes one operand of an object script command (register, memory, global, literal) to a pointer, returns the next word
 0x8006CDC0	scrGetTwoOperands	fn_8006CDC0	the same for two operands, from bits 8-15 and then the next byte
@@ -158,7 +161,73 @@ address	symbol	old_symbol	evidence
 0x800B0598	textMeasureRomString	fn_800B0598	width and height of a string in the ROM font
 0x800B0AD8	mtxSetTrans	fn_800B0AD8	writes x, y, z in the translation column of a matrix
 0x800B0AE8	mtxCopyTrans	fn_800B0AE8	copies the translation column of a matrix to another
+0x800BD7EC	mcDetachCallbackA	fn_800BD7EC	detach callback that mcMount passes to CARDMountAsync for slot 0 (table 0x801FED88): clears the slot's state and stores error 0x16-0x18
+0x800BD82C	mcDetachCallbackB	fn_800BD82C	the same for slot 1
+0x800BD87C	mcInit	fn_800BD87C	calls CARDInit once and resets the state of both slots
+0x800BD940	mcProbe	fn_800BD940	calls CARDProbe and sets the slot's state to card present or not
+0x800BD9B0	mcProbeUpdate	fn_800BD9B0	as mcProbe, but keeps the other state bits, and unmounts a card that is gone
+0x800BDA5C	mcIsAbsent	fn_800BDA5C	returns 1 if the last probe found no card
+0x800BDA80	mcCheckRemoved	fn_800BDA80	returns 1 if there is no card, unmounting it if it was pulled out while mounted or with a file open
+0x800BDB00	mcIsUnmounted	fn_800BDB00	returns 1 unless the slot is mounted
+0x800BDB24	mcGetError	fn_800BDB24	returns the slot's last error, 0 if none
+0x800BDB34	mcGetMemSize	fn_800BDB34	returns the size stored by CARDGetMemSize
+0x800BDB44	mcGetSectorSize	fn_800BDB44	returns the size stored by CARDGetSectorSize
+0x800BDB54	mcGetEncoding	fn_800BDB54	returns the encoding stored by CARDGetEncoding
+0x800BDB64	mcGetStat	fn_800BDB64	returns the slot's CARDStat, 0x6C bytes, which CARDGetStatus fills
+0x800BDB78	mcMount	fn_800BDB78	runs CARDMountAsync to its end, then reads encoding and sizes
+0x800BDDAC	mcQuerySize	fn_800BDDAC	calls CARDGetMemSize (arg1 != 0) or CARDGetSectorSize and stores the result
+0x800BDF24	mcQueryEncoding	fn_800BDF24	calls CARDGetEncoding and stores the result
+0x800BDFE8	mcUnmount	fn_800BDFE8	closes an open file and calls CARDUnmount
+0x800BE0BC	mcFormat	fn_800BE0BC	runs CARDFormatAsync to its end, then reads the sizes
+0x800BE228	mcCheck	fn_800BE228	runs CARDCheckAsync to its end
+0x800BE328	mcOpen	fn_800BE328	calls CARDOpen and stores the file number
+0x800BE454	mcCheckFree	fn_800BE454	calls CARDFreeBlocks; error 0x11 if no file is free, 0x12 if fewer than arg1 blocks are
+0x800BE570	mcCreate	fn_800BE570	runs CARDCreateAsync to its end for a file of arg2 sectors
+0x800BE6C8	mcClose	fn_800BE6C8	calls CARDClose
+0x800BE7BC	mcDelete	fn_800BE7BC	runs CARDDeleteAsync to its end
+0x800BE8A4	mcRead	fn_800BE8A4	calls CARDReadAsync for arg2 sectors at sector arg3; bit 0 of arg4 only polls, bit 1 waits for the end
+0x800BEA24	mcWrite	fn_800BEA24	the same with CARDWriteAsync
+0x800BEBA4	mcReadStat	fn_800BEBA4	calls CARDGetStatus for the open file
+0x800BECA4	mcWriteStat	fn_800BECA4	runs CARDSetStatusAsync to its end for the open file
+0x800BEDA4	mcFillHeader	fn_800BEDA4	sets banner and icon formats in the CARDStat and copies title, comment, banner and icons to the file's start
+0x800BF068	mcBuildHeader	fn_800BF068	calls mcFillHeader if the header fits in arg4 bytes, else returns how many are missing
+0x800BF110	mcGetFree	fn_800BF110	calls CARDFreeBlocks for the free bytes and files
+0x800BF1E8	mcFlagsAnd	fn_800BF1E8	ands the memory card flags (0x801FED98) and returns them
+0x800BF1FC	mcFlagsTest	fn_800BF1FC	returns the memory card flags that are set in arg0
+0x800BF208	mcGetHeaderBlocks	fn_800BF208	number of 0x2000-byte blocks for a header with banner type and icon type from arg0
+0x800BF280	mcLoadIconsType	fn_800BF280	as mcLoadIcons, with banner and icon type from arg1; only the memory card debug menu calls it
+0x800BF5A8	mcLoadIcons	fn_800BF5A8	loads cmn/banner.tpl and cmn/icon.tpl and puts their addresses in the header, returns the icon speeds
+0x800BF6CC	mcLoadTexture	fn_800BF6CC	loads a .tpl file into slot arg1 of cardTextures, if it is empty
+0x800BF718	mcFreeTextures	fn_800BF718	frees slots 2 and 3 of cardTextures
+0x800BF774	mcRunStartup	fn_800BF774	loop that checks the card, loads the save data or offers to create it; ends when done
+0x800BFDD4	mcLoadTask	fn_800BFDD4	task that asks "load?", then checks the card and loads the save data
+0x800C0414	mcStartLoad	fn_800C0414	creates the task mcLoadTask
+0x800C045C	mcRunSave	fn_800C045C	loop that checks the card and saves; with arg0 != 0 only if there are unsaved changes
+0x800C0D64	mcSaveTask	fn_800C0D64	the same steps as mcRunSave, as a task
+0x800C1678	mcStartSave	fn_800C1678	creates the task mcSaveTask
+0x800C16C0	mcStepFormat	fn_800C16C0	states of formatting: "Formatting Memory Card", mcFormat, "Formatting completed"
+0x800C1904	mcStepLoad	fn_800C1904	states of loading: read a sector, compare the checksum, saveDataApply
+0x800C1CDC	mcStepSave	fn_800C1CDC	states of saving the data sector only
+0x800C2104	mcStepSaveAll	fn_800C2104	states of saving header and data, three sectors
+0x800C26F0	mcStepCreate	fn_800C26F0	states of creating the file: check free space, ask, mcCreate, write header and data
+0x800C2FE4	mcStepStartupError	fn_800C2FE4	states of the error screens of mcRunStartup
+0x800C3614	mcStepLoadError	fn_800C3614	states of the error screens of mcLoadTask
+0x800C3878	mcStepSaveError	fn_800C3878	states of the error screens of mcRunSave and mcSaveTask
+0x800C3D4C	mcChecksum	fn_800C3D4C	sum of the bytes; stored in the last word of the data sector
+0x800C3DD0	mcProbeFailed	fn_800C3DD0	calls mcProbe, returns 1 unless it found a card
+0x800C3E04	mcProbeUpdateFailed	fn_800C3E04	calls mcProbeUpdate, returns 1 unless it found a card
+0x800C3E38	mcMountMsg	fn_800C3E38	calls mcMount, returns 0 or the number of the message to show
+0x800C3F88	mcFormatMsg	fn_800C3F88	calls mcFormat, returns 0 or the number of the message to show
+0x800C40A8	mcCheckMsg	fn_800C40A8	calls mcCheck, returns 0 or the number of the message to show
+0x800C414C	mcOpenMsg	fn_800C414C	calls mcOpen, returns 0 or the number of the message to show; 0x23 if there is no file
+0x800C420C	mcCreateMsg	fn_800C420C	calls mcCreate, returns 0 or the number of the message to show
+0x800C42E0	mcReadStart	fn_800C42E0	calls mcRead to start reading
+0x800C4304	mcReadPoll	fn_800C4304	calls mcRead to poll, returns 0, 0x16 while busy, or the number of the message to show
+0x800C43B0	mcWriteStart	fn_800C43B0	calls mcWrite to start writing
+0x800C43D4	mcWritePoll	fn_800C43D4	calls mcWrite to poll, returns 0, 0x16 while busy, or the number of the message to show
 0x800C4480	mcDrawMessage	fn_800C4480	writes memory card message arg1 ("No Memory Card in ...", Japanese or English) as text commands
+0x800C5284	TEXGetPalette	fn_800C5284	SDK texPalette.c: same arguments and result as in GDL's source, loads the file and calls UnpackTexPalette, just before TEXGet
+0x800C52D8	TEXReleasePalette	fn_800C52D8	SDK texPalette.c: frees the palette and clears the pointer; the name is from memory of the SDK, not checked against its source
 0x800C5B7C	modelGetMappedJointMtx	fn_800C5B7C	maps a joint number through the model's table and returns the matrix (JObj + 0x44) of that joint
 0x800CBBE4	fxGetOperand	fn_800CBBE4	decodes one operand of an effect script command to a pointer, returns the next word
 0x800CBD24	fxGetTwoOperands	fn_800CBD24	the same for two operands

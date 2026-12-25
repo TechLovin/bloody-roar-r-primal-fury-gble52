@@ -15,7 +15,7 @@ typedef struct RecordText {
     char titleFmt[0x28]; char rowFmt[0x24]; char timeFmt[0x24];
 } RecordText;
 typedef struct B65 { u8 pad0[0x28]; O65 *a28[23]; u8 pad84[8]; O65 *a8C[18]; O65 *aD4[18]; u8 pad11C[8]; O65 *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; O65 *a148[18][18]; } B65;
-extern s32 fn_800C045C(s32);
+extern s32 mcRunSave(s32);
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 
