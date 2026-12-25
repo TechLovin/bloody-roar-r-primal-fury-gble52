@@ -40,7 +40,7 @@ void fn_8000EA50(s32 arg0, s32 arg1) {
     extern void textPutPos(s32, s32);
     extern void textPutFlagsAnd(s32);
     extern void textPutFlagsOr(s32);
-    extern void fn_800A83C0(s32, s32, s32, s32, s32, s32, s32);
+    extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
     extern void fn_800B1C18(s32);
     u8 *base = lbl_8017BAC8;
     u8 *p;
@@ -49,7 +49,7 @@ void fn_8000EA50(s32 arg0, s32 arg1) {
     case 1:
         break;
     case 0:
-        fn_800A83C0(0, 0, 0, 0xFF, 0x280, 0x1E0, 0);
+        textPutSprite(0, 0, 0, 0xFF, 0x280, 0x1E0, 0);
         break;
     }
     textPutPos(0x10, 0x96);

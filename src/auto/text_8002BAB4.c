@@ -45,10 +45,10 @@ typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; HudGauge g
 typedef struct { u8 pad[0x24]; s32 unk24; u8 pad2[4]; s32 unk2C; u8 pad3[4]; s32 unk34; s32 unk38; s32 unk3C; } fn_8002DE9C_Ent;
 extern s32 lbl_8017E328[];
 extern void textPutPos(s16, s16);
-extern void fn_800A711C(u8, u8, u8);
+extern void textPutSizeDepth(u8, u8, u8);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
-extern void fn_800A6CD8(s32, s32);
+extern void textPutNumber(s32, s32);
 extern void spriteCurSetColor(s32);
 typedef struct S8002BD0C {
     s32 state;
@@ -914,7 +914,7 @@ void fn_8002DCC0(void *arg0) {
 /* Position, size and color of the text printed next. */
 static inline void beginText(s32 x, s32 y, s32 width, s32 height) {
     textPutPos(x, y);
-    fn_800A711C(width, height, 0);
+    textPutSizeDepth(width, height, 0);
     textPutColor(-1);
 }
 
@@ -950,23 +950,23 @@ void fn_8002DE9C(u8 *arg0) {
     x = 0x30;
     for (i = 0; i < 2; i++) {
         beginText(x, 0x97, 0x10, 0x10);
-        fn_800A6CD8(ents[i]->unk2C, 0x25);
+        textPutNumber(ents[i]->unk2C, 0x25);
         damage = ents[i]->unk34;
         if (damage > 99999) damage = 99999;
         v = damage;
         beginText(x, 0xB7, 0x10, 0x10);
-        fn_800A6CD8(v, 0x25);
+        textPutNumber(v, 0x25);
         v = (ents[i]->unk38 > 99999) ? 99999 : ents[i]->unk38;
         beginText(x, 0xD7, 0x10, 0x10);
-        fn_800A6CD8(v, 0x25);
+        textPutNumber(v, 0x25);
         v = (ents[i]->unk3C > 99999) ? 99999 : ents[i]->unk3C;
         beginText(x, 0xF7, 0x10, 0x10);
-        fn_800A6CD8(v, 0x25);
+        textPutNumber(v, 0x25);
         hits = ents[i]->unk24;
         if (hits > 99) hits = 99;
         v = hits;
         beginText(x, 0x117, 0x10, 0x10);
-        fn_800A6CD8(v, 0x25);
+        textPutNumber(v, 0x25);
         x = 0x200;
     }
 }

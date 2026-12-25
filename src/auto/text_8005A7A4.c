@@ -32,7 +32,7 @@ s32 fn_80095E40(u32 arg0);
 s32 fn_8008E274(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 fn_8008F5B4(s32 arg0);
 void fn_800AFAA4(s32 arg0);
-void fn_800AFAB8(s32 arg0);
+void romFontLoad(s32 arg0);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 void fn_80006680(void);
@@ -96,7 +96,7 @@ void main(void) {
     fn_800371D8(4, 0x11, 0xB);
     fn_8003E358(0, 0);
     fn_8008F5B4(0x13);
-    fn_800AFAB8(0);
+    romFontLoad(0);
     fn_800AFAA4(0x100);
     p = lbl_801AA188;
     p[0] = 0;

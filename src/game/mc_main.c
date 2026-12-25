@@ -3801,14 +3801,14 @@ void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
     extern void spriteCurClear(void);
     extern void textPutString(const char *);
     extern void textPutSize(u8, u8);
-    extern void fn_800A7268(u8);
+    extern void textPutDepth(u8);
     extern void textPutColor(u32);
     extern void textPutPos(s16, s16);
-    extern void fn_800A77B4(s32);
-    extern void fn_800A7960(u8);
+    extern void textPutX(s32);
+    extern void textPutRenderMode(u8);
     extern void textPutFlagsAnd(u32);
     extern void textPutFlagsOr(u32);
-    extern f32 fn_800B0598(char *, u8, u8, u32, f32 *);
+    extern f32 textMeasureRomString(char *, u8, u8, u32, f32 *);
     char text[0x100];
     char text2[0x100];
     f32 extent[2];
@@ -4210,8 +4210,8 @@ void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
         }
         break;
     }
-    fn_800A7268(1);
-    fn_800A7960(0x14);
+    textPutDepth(1);
+    textPutRenderMode(0x14);
     if (flags & 8) {
         spriteBegin(0, 5);
         spriteCurSetPos(0, 0);
@@ -4239,7 +4239,7 @@ void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
         break;
     }
     textPutSize(size, size);
-    fn_800B0598(text, size, size, 1, extent);
+    textMeasureRomString(text, size, size, 1, extent);
     switch (msg) {
     case 0x2:
     case 0x4:
@@ -4249,10 +4249,10 @@ void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
         textPutFlagsOr(0x11);
         textPutColor(0xFF8020FF);
         textPutString("\n");
-        fn_800A77B4(320.0f - (12.0f + extent[0]) + ofs);
+        textPutX(320.0f - (12.0f + extent[0]) + ofs);
         textPutString(text);
         textPutColor(0x808080FF);
-        fn_800A77B4(ofs + 0x14C);
+        textPutX(ofs + 0x14C);
         textPutString(text2);
         break;
     case 0x3:
@@ -4263,10 +4263,10 @@ void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
         textPutFlagsOr(0x11);
         textPutColor(0x808080FF);
         textPutString("\n");
-        fn_800A77B4(320.0f - (12.0f + extent[0]) + ofs);
+        textPutX(320.0f - (12.0f + extent[0]) + ofs);
         textPutString(text);
         textPutColor(0xFF8020FF);
-        fn_800A77B4(ofs + 0x14C);
+        textPutX(ofs + 0x14C);
         textPutString(text2);
         break;
     case 0xC:
@@ -4283,8 +4283,8 @@ void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
         break;
     }
     textPutFlagsAnd(-0x14);
-    fn_800A7960(0x16);
-    fn_800A7268(0);
+    textPutRenderMode(0x16);
+    textPutDepth(0);
 }
 
 extern char lbl_80198E6C[];

@@ -3,10 +3,10 @@
 
 extern void *memcpy(void *, const void *, unsigned long);
 extern void textPutPos(s16, s16);
-extern void fn_800A711C(u8, u8, u8);
+extern void textPutSizeDepth(u8, u8, u8);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
-extern void fn_800A6CD8(s32, s32);
+extern void textPutNumber(s32, s32);
 extern void spriteCurSetColor(s32);
 extern void *memcpy(void *, const void *, u32);
 
@@ -39,7 +39,7 @@ void fn_80025060(void);
 s32 fn_80025064(void);
 void fn_80025E6C(void);
 extern void textPutPos(s16, s16);
-extern void fn_800A711C(u8, u8, u8);
+extern void textPutSizeDepth(u8, u8, u8);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
 extern s32 fn_8002F7E4(u8 *, s32);
@@ -98,33 +98,33 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern void textPutStringPtr(u32);
-    extern void fn_800A6CD8(s32, s32);
-    extern void fn_800A711C(s32, s32, s32);
+    extern void textPutNumber(s32, s32);
+    extern void textPutSizeDepth(s32, s32, s32);
     extern void textPutSize(s32, s32);
-    extern void fn_800A7268(s32);
-    extern void fn_800A72F0(s8, u32, u32, u32);
+    extern void textPutDepth(s32);
+    extern void textPutFontDef(s8, u32, u32, u32);
     extern void textPutColor(s32);
-    extern void fn_800A7480(s32, s32, s32);
-    extern void fn_800A7530(s32);
-    extern void fn_800A75B8(s32);
-    extern void fn_800A7640(s32, s32, s32);
+    extern void textPutRGB(s32, s32, s32);
+    extern void textPutAlpha(s32);
+    extern void textPutFont(s32);
+    extern void textPutFontTex(s32, s32, s32);
     extern void textPutPos(s32, s32);
-    extern void fn_800A7850(s32);
-    extern void fn_800A78D8(s32);
-    extern void fn_800A7960(s32);
-    extern void fn_800A79E8(s32);
+    extern void textPutMoveX(s32);
+    extern void textPutMoveY(s32);
+    extern void textPutRenderMode(s32);
+    extern void textPutFlags(s32);
     extern void textPutFlagsAnd(s32);
     extern void textPutFlagsOr(s32);
-    extern void fn_800A7BD4(s32, s32, s32, s32);
-    extern void fn_800A7CE0(s32, s16, s16);
-    extern void fn_800A7DD0(s32, s32);
-    extern void fn_800A7EA4(s32, s32);
-    extern void fn_800A7F78(s32, s32);
-    extern void fn_800A804C(s32, s32, s32, s32);
-    extern void fn_800A8158(s32, s32, s32, s32);
-    extern void fn_800A8278(s32, s32);
-    extern void fn_800A834C(void);
-    extern void fn_800A83C0(s32, s32, s32, s32, s32, s32, s32);
+    extern void textPutCamViewport(s32, s32, s32, s32);
+    extern void textPutCamPos(s32, s16, s16);
+    extern void textPutCamFlags(s32, s32);
+    extern void textPutCamFlagsOr(s32, s32);
+    extern void textPutCamFlagsAnd(s32, s32);
+    extern void textPutViewport(s32, s32, s32, s32);
+    extern void textPutScissor(s32, s32, s32, s32);
+    extern void textPutPushPos(s32, s32);
+    extern void textPutPopPos(void);
+    extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
     s32 *a;
     s32 *b;
     s32 *t;
@@ -143,12 +143,12 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_800A6CD8(*a, *b);
+        textPutNumber(*a, *b);
         break;
     case 2:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
-        fn_800A711C((u8)*a, (u8)*b, (s8)*t);
+        textPutSizeDepth((u8)*a, (u8)*b, (s8)*t);
         *(s32 **)(a1 + 0x5C) += 1;
         break;
     case 3:
@@ -157,7 +157,7 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
         break;
     case 4:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A7268((s8)*a);
+        textPutDepth((s8)*a);
         break;
     case 5: {
         s32 *dst;
@@ -166,7 +166,7 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
         t = *(s32 **)(a1 + 0x5C);
         dst = a;
         src = b;
-        fn_800A72F0(t[1], (u32)dst, t[0], (u32)src);
+        textPutFontDef(t[1], (u32)dst, t[0], (u32)src);
         *(s32 **)(a1 + 0x5C) += 2;
         break;
     }
@@ -177,21 +177,21 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
     case 7:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
-        fn_800A7480((u8)*a, (u8)*b, (u8)*t);
+        textPutRGB((u8)*a, (u8)*b, (u8)*t);
         *(s32 **)(a1 + 0x5C) += 1;
         break;
     case 8:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A7530((u8)*a);
+        textPutAlpha((u8)*a);
         break;
     case 9:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A75B8((u8)*a);
+        textPutFont((u8)*a);
         break;
     case 10:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
-        fn_800A7640((u8)*a, (u8)*b, (u8)*t);
+        textPutFontTex((u8)*a, (u8)*b, (u8)*t);
         *(s32 **)(a1 + 0x5C) += 1;
         break;
     case 11:
@@ -200,24 +200,24 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
         break;
     case 12:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A7850((s8)*a);
+        textPutMoveX((s8)*a);
         break;
     case 13:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A78D8((s8)*a);
+        textPutMoveY((s8)*a);
         break;
     case 14:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_800A7850((s8)*a);
-        fn_800A78D8((s8)*b);
+        textPutMoveX((s8)*a);
+        textPutMoveY((s8)*b);
         break;
     case 15:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A7960((u8)*a);
+        textPutRenderMode((u8)*a);
         break;
     case 16:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A79E8(*a);
+        textPutFlags(*a);
         break;
     case 17:
         p = scrGetOperand(a0, a1, &a, p);
@@ -234,51 +234,51 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
     case 20:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
-        fn_800A7BD4((s16)*a, (s16)*b, (s16)t[1], (s16)t[0]);
+        textPutCamViewport((s16)*a, (s16)*b, (s16)t[1], (s16)t[0]);
         *(s32 **)(a1 + 0x5C) += 2;
         break;
     case 21:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
-        fn_800A7CE0(*t, *a, *b);
+        textPutCamPos(*t, *a, *b);
         *(s32 **)(a1 + 0x5C) += 1;
         break;
     case 22:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_800A7DD0(*a, *b);
+        textPutCamFlags(*a, *b);
         break;
     case 23:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_800A7EA4(*a, *b);
+        textPutCamFlagsOr(*a, *b);
         break;
     case 24:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_800A7F78(*a, *b);
+        textPutCamFlagsAnd(*a, *b);
         break;
     case 25:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
-        fn_800A804C((s16)*a, (s16)*b, (s16)t[1], (s16)t[0]);
+        textPutViewport((s16)*a, (s16)*b, (s16)t[1], (s16)t[0]);
         *(s32 **)(a1 + 0x5C) += 2;
         break;
     case 26:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
-        fn_800A8158((s16)*a, (s16)*b, (s16)t[1], (s16)t[0]);
+        textPutScissor((s16)*a, (s16)*b, (s16)t[1], (s16)t[0]);
         *(s32 **)(a1 + 0x5C) += 2;
         break;
     case 27:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_800A8278((u16)*a, (u16)*b);
+        textPutPushPos((u16)*a, (u16)*b);
         break;
     case 28:
-        fn_800A834C();
+        textPutPopPos();
         p++;
         break;
     case 29:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
-        fn_800A83C0((u16)*a, (s16)*b, (s16)t[4], t[3], (s16)t[2], (s16)t[1], t[0]);
+        textPutSprite((u16)*a, (s16)*b, (s16)t[4], t[3], (s16)t[2], (s16)t[1], t[0]);
         *(s32 **)(a1 + 0x5C) += 5;
         break;
     case 30: {
@@ -287,16 +287,16 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
         q = *(s32 **)((u8 *)a0 + 0x10);
         q = (s32 *)(*(u8 **)((u8 *)q + 0x5C) + *p);
         if ((u32)*b != 0) {
-            fn_800A7850((s8)q[0]);
-            fn_800A78D8((s8)q[1]);
+            textPutMoveX((s8)q[0]);
+            textPutMoveY((s8)q[1]);
         } else {
             textPutPos((u16)q[0], (u16)q[1]);
         }
-        fn_800A711C((u8)q[2], (u8)q[3], (s8)q[4]);
+        textPutSizeDepth((u8)q[2], (u8)q[3], (s8)q[4]);
         textPutColor(q[5]);
         textPutFlagsOr(q[6]);
         if ((u32)*a != 0) {
-            fn_800A6CD8(q[7], q[8]);
+            textPutNumber(q[7], q[8]);
         } else {
             textPutStringPtr((u32)&q[7]);
         }

@@ -96,15 +96,52 @@ address	symbol	old_symbol	evidence
 0x800A6150	spriteCurSetUV	fn_800A6150	sets the four texture coordinates of the current sprite, copied if flag 0x2000 is set
 0x800A6218	spriteCurClear	fn_800A6218	sets the current sprite to NULL
 0x800A6224	spriteDraw	fn_800A6224	draws one sprite with camera arg1
+0x800A671C	textInit	fn_800A671C	clears the current text object; called by the drawing system's init
+0x800A6728	textExit	fn_800A6728	clears the current text object; called by drawExit
+0x800A6734	textReset	fn_800A6734	rewinds the text buffer and pen; called by drawFrameReset
+0x800A678C	textDefineFont	fn_800A678C	sets texture, cell size and glyph widths of font arg0 (of 2)
+0x800A67E8	textFlagsAnd	fn_800A67E8	ands the text flags; run by command 0x90
+0x800A684C	textFlagsOr	fn_800A684C	ors bits into the text flags; run by command 0x91
+0x800A6868	textSetFont	fn_800A6868	selects font arg0 and loads its texture; run by command 0x8A
+0x800A68D8	textObjInit	fn_800A68D8	makes a text object current, allocates its buffer of arg1 bytes and sets the defaults
+0x800A6A30	textObjFree	fn_800A6A30	frees a text object and its buffer; user data destructor of its GObj
 0x800A6A88	readBytesBE	fn_800A6A88	joins up to four bytes, high byte first; reads the arguments of the text commands
+0x800A6AD4	textPutEnd	fn_800A6AD4	writes the 0 that ends the command buffer
 0x800A6B0C	textPutStringPtr	fn_800A6B0C	text command 0x81 with the address of a string that stays with the caller
 0x800A6BB0	textPutString	fn_800A6BB0	copies the string into the text buffer, then command 0x81 with the address of the copy
-0x800A71CC	textPutSize	fn_800A71CC	text command 0x84; fn_800A857C runs textSetSize for it
-0x800A73DC	textPutColor	fn_800A73DC	text command 0x87; fn_800A857C runs textSetColor for it
-0x800A76F0	textPutPos	fn_800A76F0	text command 0x8B; fn_800A857C sets the pen position and line start from it
-0x800A7A8C	textPutFlagsAnd	fn_800A7A8C	text command 0x90; fn_800A857C ands the text flags with its argument
-0x800A7B30	textPutFlagsOr	fn_800A7B30	text command 0x91; fn_800A857C ors its argument into the text flags
+0x800A6CD8	textPutNumber	fn_800A6CD8	text command 0x82 with a number in decimal; arg1 holds the width and flags for zeros and overflow
+0x800A711C	textPutSizeDepth	fn_800A711C	text command 0x83: character width, height and depth
+0x800A71CC	textPutSize	fn_800A71CC	text command 0x84; textRunCommand runs textSetSize for it
+0x800A7268	textPutDepth	fn_800A7268	text command 0x85: depth
+0x800A72F0	textPutFontDef	fn_800A72F0	text command 0x86; textRunCommand calls textDefineFont for it
+0x800A73DC	textPutColor	fn_800A73DC	text command 0x87; textRunCommand runs textSetColor for it
+0x800A7480	textPutRGB	fn_800A7480	text command 0x88: color without alpha
+0x800A7530	textPutAlpha	fn_800A7530	text command 0x89: alpha
+0x800A75B8	textPutFont	fn_800A75B8	text command 0x8A; textRunCommand calls textSetFont for it
+0x800A7640	textPutFontTex	fn_800A7640	text command 0x92: texture, image and palette numbers of the font
+0x800A76F0	textPutPos	fn_800A76F0	text command 0x8B; textRunCommand sets the pen position and line start from it
+0x800A77B4	textPutX	fn_800A77B4	text command 0x9E: x of the pen
+0x800A7850	textPutMoveX	fn_800A7850	text command 0x8C: adds a signed byte to the pen's x
+0x800A78D8	textPutMoveY	fn_800A78D8	text command 0x8D: adds a signed byte to the pen's y
+0x800A7960	textPutRenderMode	fn_800A7960	text command 0x8E; textRunCommand calls drawSetRenderMode for it
+0x800A79E8	textPutFlags	fn_800A79E8	text command 0x8F: replaces the text flags
+0x800A7A8C	textPutFlagsAnd	fn_800A7A8C	text command 0x90; textRunCommand ands the text flags with its argument
+0x800A7B30	textPutFlagsOr	fn_800A7B30	text command 0x91; textRunCommand ors its argument into the text flags
+0x800A7BD4	textPutCamViewport	fn_800A7BD4	text command 0x93; textRunCommand calls drawCamSetViewport for the drawing cameras
+0x800A7CE0	textPutCamPos	fn_800A7CE0	text command 0x94; textRunCommand calls drawCamSetPos for camera id arg0
+0x800A7DD0	textPutCamFlags	fn_800A7DD0	text command 0x95; textRunCommand calls drawCamSetFlags for camera id arg0
+0x800A7EA4	textPutCamFlagsOr	fn_800A7EA4	text command 0x96; textRunCommand calls drawCamFlagsOr for camera id arg0
+0x800A7F78	textPutCamFlagsAnd	fn_800A7F78	text command 0x97; textRunCommand calls drawCamFlagsAnd for camera id arg0
+0x800A804C	textPutViewport	fn_800A804C	text command 0x98; textRunCommand calls drawSetViewport for it
+0x800A8158	textPutScissor	fn_800A8158	text command 0x99; textRunCommand calls drawSetScissor for it
+0x800A8278	textPutPushPos	fn_800A8278	text command 0x9A: saves the pen position in the buffer and sets a new one
+0x800A834C	textPutPopPos	fn_800A834C	text command 0x9B: restores the pen position saved by command 0x9A
+0x800A83C0	textPutSprite	fn_800A83C0	text command 0x9C; textRunCommand builds a sprite from its arguments and calls spriteDraw
+0x800A857C	textRunCommand	fn_800A857C	runs one command of a text buffer, returns the next one
+0x800A99E4	textDrawString	fn_800A99E4	draws a string with the game's texture fonts; command 0x81 without a ROM font
+0x800A9F00	textMeasureString	fn_800A9F00	width and height of a string in the game's texture fonts
 0x800AA1E4	drawSpritesAndText	fn_800AA1E4	GX callback of the text GObj: draws the eight sprite layers, with the text after layer 4
+0x800AA4D4	textCreate	fn_800AA4D4	creates the text object with a buffer of arg0 bytes, its GObj and draw callback, if there is none
 0x800AA594	drawCamSetFlags	fn_800AA594	sets the flags of a drawing camera if its id is arg1
 0x800AA5AC	drawCamFlagsOr	fn_800AA5AC	ors bits into the flags of a drawing camera if its id is arg1
 0x800AA5CC	drawCamFlagsAnd	fn_800AA5CC	ands the flags of a drawing camera if its id is arg1
@@ -115,6 +152,10 @@ address	symbol	old_symbol	evidence
 0x800AA97C	drawCamFreeData	fn_800AA97C	frees the user data of a drawing camera's GObj
 0x800AA9A8	drawCamRender	fn_800AA9A8	GX callback of a drawing camera; draws its GObjs unless flag 1 is set
 0x800AAA18	drawCamCreate	fn_800AAA18	creates a drawing camera with id arg0 (1 to 4)
+0x800AFAB8	romFontLoad	fn_800AFAB8	loads the console's ROM font with OSLoadFont (arg0 != 0) or OSInitFont
+0x800AFCE0	romFontFree	fn_800AFCE0	frees the ROM font, unless flag 0x100 keeps it
+0x800AFFC8	textDrawRomString	fn_800AFFC8	draws a string with the console's ROM font; command 0x81 with a ROM font
+0x800B0598	textMeasureRomString	fn_800B0598	width and height of a string in the ROM font
 0x800B0AD8	mtxSetTrans	fn_800B0AD8	writes x, y, z in the translation column of a matrix
 0x800B0AE8	mtxCopyTrans	fn_800B0AE8	copies the translation column of a matrix to another
 0x800C4480	mcDrawMessage	fn_800C4480	writes memory card message arg1 ("No Memory Card in ...", Japanese or English) as text commands

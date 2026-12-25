@@ -119,8 +119,8 @@ void spriteCurSetAlpha(u8 arg0);
 void spriteCurSetScale(f32 farg0);
 void spriteCurSetRotZ(f32 farg0);
 void spriteCurClear(void);
-void fn_800A67E8(u32 arg0);
-void fn_800A684C(u32 arg0);
+void textFlagsAnd(u32 arg0);
+void textFlagsOr(u32 arg0);
 extern void fn_800B1104(void);
 extern s32 fn_800B3660(char *, s32, s32);
 void fn_800AEC00(char *arg0);
@@ -763,7 +763,7 @@ void fn_800B1A68(s16 arg0, u16 arg1) {
         }
         lbl_801FF76C->unkA = 0;
         lbl_801FF76C->unkC = arg0;
-        fn_800A67E8(-5);
+        textFlagsAnd(-5);
     }
 }
 
@@ -904,7 +904,7 @@ s32 fn_800B1CEC(LblObjB *obj, u32 arg1) {
         if (obj->flags & 1) {
             if (obj->unk8 & 1) {
                 obj->unk8 &= ~1;
-                fn_800A67E8(-5);
+                textFlagsAnd(-5);
             }
             return 0;
         }
@@ -942,10 +942,10 @@ s32 fn_800B1CEC(LblObjB *obj, u32 arg1) {
         }
         if (obj->flags & 0x400) {
             obj->unk8 |= 1;
-            fn_800A684C(4);
+            textFlagsOr(4);
         } else {
             obj->unk8 &= ~1;
-            fn_800A67E8(-5);
+            textFlagsAnd(-5);
         }
         spriteBeginCentered(0, obj->unkB);
         if (obj->flags & 0x80) {

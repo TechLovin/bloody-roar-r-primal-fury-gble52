@@ -880,11 +880,11 @@ s32 fn_8004BEF4(Fn8004BEF4Obj *arg0, u32 arg1) {
 s32 fn_8004C014(Fn4C014 *p, u32 arg1) {
     extern char lbl_801FE27C, lbl_801FE284, lbl_801FE28C, lbl_801FE294;
     extern u8 lbl_801A8D78[];
-    extern f32 fn_800A9F00(char *, s32, s32, s32, s32, void *);
+    extern f32 textMeasureString(char *, s32, s32, s32, s32, void *);
     extern void textPutFlagsOr(s32);
     extern void textPutSize(s32, s32);
     extern void textPutFlagsAnd(s32);
-    extern void fn_800A83C0(s32, s32, s32, s32, s32, s32, s32);
+    extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
     extern int strlen(const char *);
     char buf[0x50];
     s32 sp10[2];
@@ -905,7 +905,7 @@ s32 fn_8004C014(Fn4C014 *p, u32 arg1) {
     case 1:
         sprintf(buf, &lbl_801FE27C);
         len = strlen(buf);
-        fn_800A83C0(0, (s32)(fn_800A9F00(buf, 0x12, 0x12, 0, 0, sp10) - 9.0f), 0x58, 0xA0, (len + 1) * 0x12, 0x3A, 0);
+        textPutSprite(0, (s32)(textMeasureString(buf, 0x12, 0x12, 0, 0, sp10) - 9.0f), 0x58, 0xA0, (len + 1) * 0x12, 0x3A, 0);
         textPutFlagsOr(2);
         textPutColor(-1);
         textPutSize(0x12, 0x12);
@@ -1114,8 +1114,8 @@ s32 fn_8004C7AC(void *arg0, u16 arg1) {
     M2C_UNK textPutColor(M2C_UNK);
     M2C_UNK textPutPos(s16, s16);
     M2C_UNK textPutFlagsAnd(M2C_UNK);
-    M2C_UNK fn_800A83C0(M2C_UNK, s32, s32, M2C_UNK, s32, M2C_UNK, M2C_UNK);
-    f32 fn_800A9F00(char *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *);
+    M2C_UNK textPutSprite(M2C_UNK, s32, s32, M2C_UNK, s32, M2C_UNK, M2C_UNK);
+    f32 textMeasureString(char *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *);
     s32 strlen(char *);
     extern char lbl_8017F854[];
     extern M2C_UNK lbl_8017F870[];
@@ -1149,7 +1149,7 @@ s32 fn_8004C7AC(void *arg0, u16 arg1) {
     case 0x100:
         sprintf(buf, lbl_8017F854);
         len = strlen(buf);
-        fn_800A83C0(0, (s32) (fn_800A9F00(buf, 0x12, 0x12, 0, 0, size) - 9.0f), y - 9, 0xA0, (len + 1) * 0x12, 0x5E, 0);
+        textPutSprite(0, (s32) (textMeasureString(buf, 0x12, 0x12, 0, 0, size) - 9.0f), y - 9, 0xA0, (len + 1) * 0x12, 0x5E, 0);
         textPutFlagsOr(2);
         textPutColor(-1);
         textPutStringPtr(&lbl_801FE29C);
@@ -1474,7 +1474,7 @@ decide:
 /* "<" arrow: drawn wider for a few frames after the value was decreased */
 #define DRAW_LEFT_ARROW(x)                      \
     if (selected && lbl_801FF560 < 0) {         \
-        fn_800A77B4((x) - 18.0f);               \
+        textPutX((x) - 18.0f);               \
         textPutSize(0x24, 0x12);                \
         if (Q32(lbl_801A8D78, 0x34) & 2) {      \
             textPutColor(-1);                    \
@@ -1484,7 +1484,7 @@ decide:
         textPutSize(0x12, 0x12);                \
         lbl_801FF560++;                         \
     } else {                                    \
-        fn_800A77B4(x);                         \
+        textPutX(x);                         \
         if (selected) {                         \
             textPutStringPtr((u32)&lbl_801FE2F0);    \
         } else {                                \
@@ -1511,17 +1511,17 @@ decide:
 
 /* moves to where the value text is centered between the arrows */
 #define CENTER_VALUE(str, w)                                            \
-    fn_800A9F00((char *)(str), (w), 0x12, 0, 0, size);                  \
-    fn_800A77B4((144.0f - size[0]) / 2.0f + (18.0f + lbl_801FF55C));
+    textMeasureString((char *)(str), (w), 0x12, 0, 0, size);                  \
+    textPutX((144.0f - size[0]) / 2.0f + (18.0f + lbl_801FF55C));
 
 #define MOVE_TO_RIGHT_ARROW()                                   \
-    fn_800A9F00(blank, 0x12, 0x12, 0, 0, size);                 \
-    fn_800A77B4((f32)(s16)lbl_801FF55C + size[0] - 18.0f);
+    textMeasureString(blank, 0x12, 0x12, 0, 0, size);                 \
+    textPutX((f32)(s16)lbl_801FF55C + size[0] - 18.0f);
 
 #define DRAW_LABEL(x, w)                        \
     textPutSize((w), 0x12);                     \
     textPutColor(color);                         \
-    fn_800A77B4(x);                             \
+    textPutX(x);                             \
     textPutString(buf);
 
 #define DRAW_CENTERED()                         \
@@ -1549,13 +1549,13 @@ s32 fn_8004D300(BRCtx *a, u16 arg1) {
     extern u16 lbl_801FF564;
     extern s32 fn_8000A9C4(s16 *, s16, s16, s32);
     extern void fn_8004F760(void *, s16, s32);
-    extern f32 fn_800A9F00(char *, s32, s32, s32, s32, f32 *);
-    extern void fn_800A83C0(s32, s32, s32, s32, s32, s32, s32);
-    extern void fn_800A8278(s32, s32);
-    extern void fn_800A834C(void);
-    extern void fn_800A78D8(s32);
-    extern void fn_800A7850(s32);
-    extern void fn_800A77B4(s32);
+    extern f32 textMeasureString(char *, s32, s32, s32, s32, f32 *);
+    extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
+    extern void textPutPushPos(s32, s32);
+    extern void textPutPopPos(void);
+    extern void textPutMoveY(s32);
+    extern void textPutMoveX(s32);
+    extern void textPutX(s32);
     extern char *strcpy(char *, const char *);
     extern char *strcat(char *, const char *);
     char buf[0x100];
@@ -1602,19 +1602,19 @@ s32 fn_8004D300(BRCtx *a, u16 arg1) {
     switch (id) {
     case 0x100:
         len = strlen(title);
-        fn_800A83C0(0, fn_800A9F00(title, 0x12, 0x12, 0, 0, size) - 9.0f, 0x1B, 0xA0, (len + 1) * 0x12, 0x136, 0);
+        textPutSprite(0, textMeasureString(title, 0x12, 0x12, 0, 0, size) - 9.0f, 0x1B, 0xA0, (len + 1) * 0x12, 0x136, 0);
         strcpy(buf, label);
         strcat(buf, blank);
-        lbl_801FF558 = fn_800A9F00(buf, 0x12, 0x12, 0, 0, size);
-        fn_800A9F00(label, 0x12, 0x12, 0, 0, size);
+        lbl_801FF558 = textMeasureString(buf, 0x12, 0x12, 0, 0, size);
+        textMeasureString(label, 0x12, 0x12, 0, 0, size);
         lbl_801FF55C = lbl_801FF558 + size[0];
         sprintf(buf, (char *)base + 0x5E8);
-        fn_800A8278(0, 0x24);
+        textPutPushPos(0, 0x24);
         textPutSize(0x12, 0x12);
         textPutFlagsOr(2);
         textPutColor(-1);
         textPutString(buf);
-        fn_800A78D8(4);
+        textPutMoveY(4);
         textPutFlagsAnd(-3);
         break;
     case 1:
@@ -1643,29 +1643,29 @@ s32 fn_8004D300(BRCtx *a, u16 arg1) {
         sprintf(buf, lbl_801FE2E8);
         len = strlen(buf);
         strcat(buf, arrows);
-        x = fn_800A9F00(buf, 0x12, 0x12, 0, 0, size);
+        x = textMeasureString(buf, 0x12, 0x12, 0, 0, size);
         DRAW_CENTERED();
         DRAW_LEFT_ARROW(x + len * 0x12);
-        fn_800A77B4(18.0f + (x + len * 0x12));
+        textPutX(18.0f + (x + len * 0x12));
         switch (a->h2c) {
         case 11:
             textPutSize(0xA, 0x12);
-            fn_800A7850(-4);
+            textPutMoveX(-4);
             break;
         case 12:
             textPutSize(0xA, 0x12);
-            fn_800A7850(-4);
+            textPutMoveX(-4);
             break;
         case 13:
             break;
         case 14:
             textPutSize(0xC, 0x12);
-            fn_800A7850(-3);
+            textPutMoveX(-3);
             break;
         }
         textPutStringPtr(base[a->h2c + 0x107]);
         textPutSize(0x12, 0x12);
-        fn_800A77B4(9.0f + ((f32)(s16)x + size[0] - 18.0f));
+        textPutX(9.0f + ((f32)(s16)x + size[0] - 18.0f));
         DRAW_RIGHT_ARROW();
         break;
     case 3:
@@ -1675,7 +1675,7 @@ s32 fn_8004D300(BRCtx *a, u16 arg1) {
         sprintf(buf, (char *)base + 0x5F8);
         strlen(buf);
         strcat(buf, arrows);
-        fn_800A9F00(buf, 0x12, 0x12, 0, 0, size);
+        textMeasureString(buf, 0x12, 0x12, 0, 0, size);
         if (a->h2c >= 6 && a->h2c <= 10) {
             color = altColor;
         }
@@ -1796,7 +1796,7 @@ s32 fn_8004D300(BRCtx *a, u16 arg1) {
         strlen(buf);
         strlen(buf);
         strcat(buf, arrows);
-        fn_800A9F00(buf, 0x12, 0x12, 0, 0, size);
+        textMeasureString(buf, 0x12, 0x12, 0, 0, size);
         if (a->h2c >= 6 && a->h2c <= 10) {
             color = altColor;
         }
@@ -1881,7 +1881,7 @@ s32 fn_8004D300(BRCtx *a, u16 arg1) {
         DRAW_CENTERED();
         break;
     case 0x1FF:
-        fn_800A834C();
+        textPutPopPos();
         break;
     default:
         return 1;
@@ -1892,9 +1892,9 @@ s32 fn_8004D300(BRCtx *a, u16 arg1) {
 void fn_8004F760(u8 *arg0, s32 arg1, s32 arg2) {
     extern char lbl_8017F578[];
     extern char *strcat(char *, const char *);
-    extern void fn_800A8278(s32, s32);
-    extern void fn_800A83C0(s32, s32, s32, s32, s32, s32, s32);
-    extern void fn_800A834C(void);
+    extern void textPutPushPos(s32, s32);
+    extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
+    extern void textPutPopPos(void);
     char *str = lbl_8017F578;
     u32 color = 0xC0C0C0FF;
     char buf[512];
@@ -2002,14 +2002,14 @@ void fn_8004F760(u8 *arg0, s32 arg1, s32 arg2) {
         strcat(buf, str + 0xBDC);
         break;
     }
-    fn_800A8278(0x20, 0x168);
+    textPutPushPos(0x20, 0x168);
     textPutSize(0x14, 0x14);
-    fn_800A83C0(0, 0, 0x15C, 0xA0, 0x280, 0x5C, 0);
+    textPutSprite(0, 0, 0x15C, 0xA0, 0x280, 0x5C, 0);
     textPutColor(color);
     textPutFlagsOr(0x13);
     textPutString(buf);
     textPutFlagsAnd(-0x14);
-    fn_800A834C();
+    textPutPopPos();
 }
 
 s32 fn_8004FA64(s32 *self, u32 ev) {

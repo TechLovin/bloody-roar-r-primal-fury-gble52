@@ -4,10 +4,10 @@
 void fn_800ABDBC(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
 extern void *memcpy(void *, const void *, unsigned long);
 extern void textPutPos(s16, s16);
-extern void fn_800A711C(u8, u8, u8);
+extern void textPutSizeDepth(u8, u8, u8);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
-extern void fn_800A6CD8(s32, s32);
+extern void textPutNumber(s32, s32);
 extern void spriteCurSetColor(s32);
 extern void *memcpy(void *, const void *, u32);
 
@@ -124,7 +124,7 @@ extern s16 lbl_801AA188[];
 void *memcpy(void *, const void *, unsigned long);
 extern void *memset(void *, int, u32);
 extern void textPutPos(s16, s16);
-extern void fn_800A711C(u8, u8, u8);
+extern void textPutSizeDepth(u8, u8, u8);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
 void textPutFlagsOr(u32);
@@ -1133,8 +1133,8 @@ void fn_8008AF5C(void *p) {
     extern void spriteCurSetUV(void *);
     extern void spriteCurClear(void);
     extern void textPutStringPtr(s32);
-    extern void fn_800A6CD8(s32, s32);
-    extern void fn_800A711C(u8, u8, s8);
+    extern void textPutNumber(s32, s32);
+    extern void textPutSizeDepth(u8, u8, s8);
     extern void textPutColor(s32);
     extern void textPutPos(s16, s16);
     extern void textPutFlagsAnd(s32);
@@ -1143,7 +1143,7 @@ void fn_8008AF5C(void *p) {
     switch (arg0->unk4 & 0x7F) {
     case 1:
         textPutPos(arg0->unk4C >> 16, arg0->unk54 >> 16);
-        fn_800A711C(arg0->unk64, arg0->unk6C, arg0->unk74);
+        textPutSizeDepth(arg0->unk64, arg0->unk6C, arg0->unk74);
         textPutColor(arg0->unk5C);
         textPutFlagsOr(arg0->unk48);
         textPutStringPtr(arg0->unkDC);
@@ -1151,10 +1151,10 @@ void fn_8008AF5C(void *p) {
         break;
     case 2:
         textPutPos(arg0->unk4C >> 16, arg0->unk54 >> 16);
-        fn_800A711C(arg0->unk64, arg0->unk6C, arg0->unk74);
+        textPutSizeDepth(arg0->unk64, arg0->unk6C, arg0->unk74);
         textPutColor(arg0->unk5C);
         textPutFlagsOr(arg0->unk48);
-        fn_800A6CD8(arg0->unkD4, arg0->unkD8);
+        textPutNumber(arg0->unkD4, arg0->unkD8);
         textPutFlagsAnd(~arg0->unk48);
         break;
     case 0x80:

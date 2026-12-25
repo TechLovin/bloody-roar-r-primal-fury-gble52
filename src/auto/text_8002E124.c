@@ -2,7 +2,7 @@
 #include "common.h"
 
 extern void textPutPos(s16, s16);
-extern void fn_800A711C(u8, u8, u8);
+extern void textPutSizeDepth(u8, u8, u8);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
 typedef struct UnkE {
@@ -423,33 +423,33 @@ s32 fn_8002E8A4(u8 *arg0, s32 arg1) {
 
 extern char lbl_801FDF08, lbl_801FDF10, lbl_801FDF14, lbl_801FDF1C, lbl_801FDF24;
 extern void textPutPos(s16, s16);
-extern void fn_800A711C(u8, u8, u8);
+extern void textPutSizeDepth(u8, u8, u8);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
 s32 fn_8002E95C(void) {
     s32 pad[2];
     textPutPos(0x60, 0x1AE);
-    fn_800A711C(0x10, 0x10, 0);
+    textPutSizeDepth(0x10, 0x10, 0);
     textPutColor(-0x7F01);
     textPutStringPtr((u32)&lbl_801FDF08);
     textPutPos(0xC8, 0x1AE);
-    fn_800A711C(0x10, 0x10, 0);
+    textPutSizeDepth(0x10, 0x10, 0);
     textPutColor(0x40FF40FF);
     textPutStringPtr((u32)&lbl_801FDF10);
     textPutPos(0xE0, 0x1B2);
-    fn_800A711C(0xC, 0xC, 0);
+    textPutSizeDepth(0xC, 0xC, 0);
     textPutColor(0x40FF40FF);
     textPutStringPtr((u32)&lbl_801FDF14);
     textPutPos(0x148, 0x1AE);
-    fn_800A711C(0x10, 0x10, 0);
+    textPutSizeDepth(0x10, 0x10, 0);
     textPutColor(-0x7F01);
     textPutStringPtr((u32)&lbl_801FDF1C);
     textPutPos(0x1C0, 0x1AE);
-    fn_800A711C(0x10, 0x10, 0);
+    textPutSizeDepth(0x10, 0x10, 0);
     textPutColor(0xFF4040FF);
     textPutStringPtr((u32)&lbl_801FDF24);
     textPutPos(0x1D8, 0x1B2);
-    fn_800A711C(0xC, 0xC, 0);
+    textPutSizeDepth(0xC, 0xC, 0);
     textPutColor(0xFF4040FF);
     textPutStringPtr((u32)&lbl_801FDF14);
     return 0;
