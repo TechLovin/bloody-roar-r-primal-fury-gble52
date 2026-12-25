@@ -39,8 +39,17 @@
 #include "dolphin/os.h"
 #include "math.h"
 #include "string.h"
+extern char lbl_801FEB54[8];
+extern char lbl_801FEB78;
+extern s32 viewModelGrid[3];
+extern s32 viewPObjCount;
+extern s32 viewPObjWanted;
+extern s32 viewPad;
+extern u32 padAll[];
+extern u8 lbl_801FEB24;
+extern u8 padStates[];
+extern void *viewPObjFound;
 
-extern u8 gobjKindJObj;
 typedef struct { f32 x, y, z; } V3_92294;
 
 static inline void vecScale_80092294(f32 *v, f32 s) {
@@ -128,11 +137,8 @@ static inline void GXColor4u8_(u8 r, u8 g, u8 b, u8 a) {
 
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-extern u8 gobjKindLObj;
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern u32 padAll[];
 extern void HSD_JObjWalkTree(void *, void *, int);
-extern char mainHeap[];
 extern int heapAlloc();
 typedef struct ObjA3 {
     u8 pad0[2];
@@ -154,8 +160,6 @@ typedef struct SysWork {
     s32 unk50;
     s32 msgTarget;
 } SysWork;
-extern s16 optionData[];
-extern s16 pauseState[];
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct Quat_93714 { f32 x, y, z, w; } Quat_93714;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; Quat_93714 rotate; V3_92294 scale; V3_92294 translate; f32 mtx[3][4]; u8 pad74[0xC]; void *robj; void *id; } EObj;
@@ -205,7 +209,6 @@ typedef struct Obj14 {
     s32 unk38;
     u8 pad3C[4];
 } Obj14;
-extern s16 dbgOptions[];
 void heapFree();
 int heapAlloc();
 void dbgMenuRun(ObjA3 *o);
@@ -223,14 +226,8 @@ s32 motStart(Obj14 *arg0, s32 arg1, f32 farg0);
 s32 motUpdate(u8 *o);
 void texPrintInfo(s32 *a, s16 b, s16 c, s16 d, s32 e);
 void texDrawPreview(u32 **arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern s16 optionData[];
-extern s16 dbgOptions[];
-extern u8 padStates[];
 void HSD_CObjGetViewportf(s32, void *);
 void HSD_CObjGetScissor(s32, void *);
-extern u8 gobjKindJObj;
-extern u8 gobjKindLObj;
-extern u8 gobjKindCObj;
 
 void viewDrawTexture(F915Obj *obj) {
     f32 vmtx[3][4];
@@ -592,7 +589,6 @@ static inline s32 debugCam_getHeading(s32 cobj) {
 }
 
 void viewCamUpdate(s32 arg0) {
-    extern s32 viewPad;
     f32 acosf(f32);
     DebugCam *cam;
     s32 cobj;
@@ -678,7 +674,6 @@ void viewCamUpdate(s32 arg0) {
 }
 
 void viewCamFreeData(s32 arg0) {
-    extern char mainHeap[];
     void heapFree(void *, s32);
     heapFree(mainHeap, arg0);
 }
@@ -866,7 +861,6 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
     extern char lbl_801FEB18;
     extern char lbl_801FEB1C;
     extern char lbl_80188F84[];
-    extern s32 viewModelGrid[3];
     V3_92294 pos;
     char name[0x100];
     s32 i, end;
@@ -950,10 +944,6 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
 
 void viewLoad(void) {
     extern void viewLightCreate(void *, s32, s32);
-    extern s16 dbgOptions[];
-    extern s32 viewModelGrid[];
-    extern u8 lbl_801FEB24;
-    extern s32 viewPad;
     u8 sp8[0x100];
 
     viewModelGrid[0] = 0;
@@ -1155,22 +1145,17 @@ static inline void adjustModelSlot(Obj94B6C *menu, Model *model, f32 *value, f32
 }
 
 s32 viewMenuModel(void *arg0, u16 arg1) {
-    extern s16 dbgOptions[];
-    extern s32 viewPad;
-    extern char lbl_801FEB24;
     extern char lbl_801FEB2C;
     extern char lbl_801FEB34;
     extern char lbl_801FEB3C;
     extern char lbl_801FEB44;
     extern char lbl_801FEB4C;
-    extern char lbl_801FEB54;
     extern char lbl_801FEB58;
     extern char lbl_801FEB5C;
     extern char lbl_801FEB60;
     extern char lbl_801FEB64;
     extern char lbl_801FEB6C;
     extern char lbl_801FEB70;
-    extern char lbl_801FEB78;
     extern void HSD_JObjClearFlagsAll(EObj *, u32);
     extern void HSD_JObjSetFlagsAll(EObj *, u32);
     Obj94B6C *menu = arg0;
@@ -1235,12 +1220,12 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
             case 3:
                 if (padAll[8] & 0x800) {
                     char name[0x100];
-                    assetMakePath(name, 1, dbgOptions[0x1D], dbgOptions[0x21], 0, &lbl_801FEB24);
+                    assetMakePath(name, 1, dbgOptions[0x1D], dbgOptions[0x21], 0, (char *) &lbl_801FEB24);
                     viewModelLoad(name, -1, 0);
                 }
                 if (padAll[8] & 0x400) {
                     char name[0x100];
-                    assetMakePath(name, 1, dbgOptions[0x1E], dbgOptions[0x22], 0, &lbl_801FEB24);
+                    assetMakePath(name, 1, dbgOptions[0x1E], dbgOptions[0x22], 0, (char *) &lbl_801FEB24);
                     viewModelLoad(name, -1, 0);
                 }
                 if (padAll[8] & 0x200) {
@@ -1344,7 +1329,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         if ((EObj *)menu->jobj != NULL) {
             menu->jobj = 0;
         }
-        dbgPrintf(&lbl_801FEB54);
+        dbgPrintf((const char *) &lbl_801FEB54);
         if (menu->bone >= 0) {
             EObj *obj;
             slot = &model->slots[menu->bone];
@@ -1423,7 +1408,6 @@ void jobjSetupDirtyMtx(EObj *o) {
 #define DR (*(char **)(DO + 0x5C))
 
 void viewCountPObj(EObj *o) {
-    extern s32 viewPObjCount;
     typedef struct N3 { void *a; struct N3 *next; void *c; } N3;
     s32 ok;
     N3 *n;
@@ -1449,9 +1433,6 @@ void viewCountPObj(EObj *o) {
 }
 
 void viewFindPObj(EObj *o) {
-    extern s32 viewPObjCount;
-    extern s32 viewPObjWanted;
-    extern void *viewPObjFound;
     typedef struct N3 { void *a; struct N3 *next; void *c; } N3;
     s32 ok;
     N3 *n;
@@ -1480,7 +1461,6 @@ void viewFindPObj(EObj *o) {
 }
 
 void viewMenuFree(s32 arg0) {
-    extern char mainHeap[];
     void heapFree(void *, s32);
     heapFree(mainHeap, arg0);
 }
@@ -1489,11 +1469,6 @@ void viewMenuFree(s32 arg0) {
 #pragma dont_inline on
 #pragma opt_propagation off
 void viewMenuUpdate(u8 *arg0) {
-    extern s16 dbgOptions[];
-    extern s32 viewPad;
-    extern u8 padStates[];
-    extern u32 padAll[];
-    extern char lbl_801FEB78;
     f32 sp24[3];
     f32 sp18[3];
     f32 sp0c[3];
@@ -1604,7 +1579,6 @@ void viewMenuCreate(void) {
     extern void HSD_GObj_SetupProc(void *, void *, s32);
     extern void GObj_SetupGXLink(void *, void *, s32, s32);
     extern void *heapAlloc(void *, s32);
-    extern s32 viewPad;
     void *h = (void *) GObj_Create(0x9000, 0x14, 0x80);
     Obj94B6C *p;
 
@@ -1657,7 +1631,6 @@ void viewMenuCreate(void) {
 }
 
 void viewMenuDraw(u8 *arg0, u32 arg1) {
-    extern s32 viewPad;
     void viewDrawTexture(void *);
     void texDrawPreview(void *, s32, s32, s32, s32);
     void *gobjFind(s32);
@@ -1836,7 +1809,6 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
 }
 
 static inline s32 countJObj_800953E4(char *obj) {
-    extern s32 viewPObjCount;
     void *jobj = *(void **)(obj + 0x30);
     if (jobj == 0) {
         return 0;
@@ -1847,9 +1819,6 @@ static inline s32 countJObj_800953E4(char *obj) {
 }
 
 static inline s32 findJObj_800953E4(char *obj, s32 index) {
-    extern s32 viewPObjCount;
-    extern s32 viewPObjWanted;
-    extern s32 viewPObjFound;
     void *jobj = *(void **)(obj + 0x30);
     if (jobj == 0) {
         return 0;
@@ -1858,12 +1827,10 @@ static inline s32 findJObj_800953E4(char *obj, s32 index) {
     viewPObjCount = 0;
     viewPObjFound = 0;
     HSD_JObjWalkTree(jobj, viewFindPObj, 0);
-    return viewPObjFound;
+    return (s32) viewPObjFound;
 }
 
 s32 viewMenuTexture(char *arg0, u16 arg1) {
-    extern u32 padAll[];
-    extern char lbl_801FEB54[8];
     extern char lbl_801FEB7C[8];
     typedef struct {
         void *class_info;
@@ -2023,9 +1990,8 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
     return 0;
 }
 
+extern SysWork sysWork;
 s32 viewRun(s32 arg0) {
-    extern s32 viewPad;
-    extern SysWork sysWork;
     extern void viewCamCreate(void);
     extern void HSD_GObjFree(void *);
     extern void *gobjFind(s32);
@@ -2105,8 +2071,6 @@ s32 viewRun(s32 arg0) {
 }
 
 s32 fightTestRun(u32 arg0) {
-    extern s32 viewPad;
-    extern SysWork sysWork;
 
     viewPad = -1;
     fn_800C9A68();

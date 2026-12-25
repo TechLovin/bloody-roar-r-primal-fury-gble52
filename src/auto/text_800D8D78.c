@@ -9,6 +9,9 @@
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/dtk.h"
 #include "dolphin/mtx.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000984C.h"
+extern u8 sysWork[];
 
 typedef struct E59AC_Node { struct E59AC_Node *unk0; struct E59AC_Node *unk4; void *unk8; void *unkC; } E59AC_Node;
 typedef struct E59AC {
@@ -41,14 +44,6 @@ typedef struct { u8 pad[0x38]; E_DAA08 *e; } B_DAA08;
 typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
 typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-extern f32 *sinTable;
-extern u8 sysWork[];
-extern s16 optionData[];
-extern f32 *sinTable;
-extern f32 *sinTable;
-extern s16 dbgOptions[];
-extern s16 optionData[];
-extern s16 dbgOptions[];
 s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
 extern void (*fxStartFuncs[])(s32, s32, s32);
 
@@ -294,7 +289,6 @@ u8 *fxStartSpark(s32 unused, s32 *arg0, s32 *arg1) {
 }
 
 void *fxStartTrail(void *unused, u8 *arg0, u8 *arg1) {
-    extern s16 dbgOptions[];
     s32 modelGetMappedJointMtx(void *, void *, s32);
     u8 *fxTrailCreate(u8 *, s32, s32, s32, s32);
     u8 *r;
@@ -749,9 +743,6 @@ u8 *fxStartTrailBolt(u8 *arg0, u8 *arg1, s32 *arg2) {
 #pragma pop
 
 u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
-    extern u8 sysWork[];
-    extern s16 optionData[];
-    extern s16 dbgOptions[];
     extern u8 *psStartGenerator(s32, s32, s32);
     extern u8 *psStartGeneratorJObj(s32, s32, s32, s32);
     s32 t = *(s32 *)arg2;
@@ -946,8 +937,6 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
 }
 
 void *fxStartTrailPart(void *unused, void *unused2, u8 *arg1) {
-    extern s16 dbgOptions[];
-    extern u8 sysWork[];
     u8 *fxTrailCreate(u8 *, u8 *, s32, s32, s32);
     u8 *r;
     u32 v;
@@ -1032,7 +1021,6 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
     extern s32 modelGetMappedPart(void *, void *, s32);
     extern u8 *psStartGenerator(s32, s32, s32);
     extern u8 *psStartGeneratorJObj(s32, s32, s32, s32);
-    extern u32 parUserFuncs[];
     u8 *mtx;
     s32 n;
     u8 *appGen;

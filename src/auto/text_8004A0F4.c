@@ -8,6 +8,8 @@
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "dolphin/mtx.h"
+#include "auto/text_8000984C.h"
+#include "sysdolphin/baselib/gobj.h"
 
 typedef struct LightSlot {
     /* 0x00 */ u32 flags;
@@ -27,9 +29,7 @@ typedef struct LightSet {
     /* 0x58 */ LightSlot slots[4];
 } LightSet;
 
-extern u8 gobjKindLObj;
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern s16 pauseState[];
 extern void fightLightUpdate();
 void *fightLightCreate(u8 *arg0, s32 arg1) {
     extern void fightLightInit();

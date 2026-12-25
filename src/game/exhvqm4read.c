@@ -4,6 +4,8 @@
 #include "dolphin/dvd.h"
 #include "dolphin/os.h"
 #include "string.h"
+#include "auto/text_80006680.h"
+#include "game/hvqm_player.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
@@ -16,9 +18,7 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 
 /* First read buffer in the given state. */
 static inline u8 *findBuffer(u16 state) {
-    extern u32 hvqmReadBlockCount;
-    extern u8 *hvqmReadBlocks;
-    u8 *e = hvqmReadBlocks;
+    u8 *e = (u8 *) hvqmReadBlocks;
     u32 i;
     for (i = 0; i < hvqmReadBlockCount; i++, e += 0x14) {
         if (*(u16 *)(e + 0x10) == state) return e;
@@ -46,16 +46,13 @@ void hvqmReadDone(s32 arg0) {
 
 s32 hvqmReadCopy(void *dst, s32 off, s32 size) {
     extern char hvqmReadOSThread[];
-    extern u8 *hvqmWork;
-    extern u32 hvqmReadBlockCount;
-    extern u8 *hvqmReadBlocks;
     void *memcpy(void *, const void *, u32);
     char *b = hvqmReadOSThread;
     u8 *base = hvqmWork;
     u8 *e;
     u32 i;
     OSLockMutex((OSMutex *) (b + 0x1370));
-    e = hvqmReadBlocks;
+    e = (u8 *) hvqmReadBlocks;
     for (i = 0; i < hvqmReadBlockCount; i++, e += 0x14) {
         if (*(u16 *)(e + 0x12) == *(u16 *)(base + 0x15A) && *(u16 *)(e + 0x10) == 2
             && *(s32 *)(e + 8) <= off && off < *(s32 *)(e + 0xC)) {
@@ -73,9 +70,6 @@ s32 hvqmReadCopy(void *dst, s32 off, s32 size) {
 
 s32 hvqmReadRelease(s32 arg0) {
     extern char hvqmReadOSThread[];
-    extern u8 *hvqmWork;
-    extern u32 hvqmReadBlockCount;
-    extern u8 *hvqmReadBlocks;
     extern s32 hvqmReadPos;
     void OSSendMessage(void *, s32, s32);
     char *b = hvqmReadOSThread;
@@ -83,7 +77,7 @@ s32 hvqmReadRelease(s32 arg0) {
     u8 *e;
     u32 i;
     OSLockMutex((OSMutex *) (b + 0x1370));
-    e = hvqmReadBlocks;
+    e = (u8 *) hvqmReadBlocks;
     for (i = 0; i < hvqmReadBlockCount; i++, e += 0x14) {
         if (*(u16 *)(e + 0x12) == *(u16 *)(base + 0x15A) && *(u16 *)(e + 0x10) == 2
             && *(s32 *)(e + 8) <= hvqmReadPos && hvqmReadPos < *(s32 *)(e + 0xC)
@@ -103,12 +97,9 @@ void hvqmReadThread(void) {
     extern char hvqmReadOSThread[];
     extern char lbl_8019E298[];
     extern char lbl_8019E2A8[];
-    extern u8 *hvqmWork;
     extern s32 hvqmReadBuffer;
     extern u32 hvqmReadBlockSize;
-    extern u32 hvqmReadBlockCount;
     extern s32 hvqmReadStatus;
-    extern u8 *hvqmReadBlocks;
     extern s32 hvqmReadNext;
     extern s32 hvqmReadLength;
     extern u8 *hvqmReadFile;
@@ -129,7 +120,7 @@ void hvqmReadThread(void) {
     hvqmReadNext = 0;
     *(u16 *)(p + 0x158) = 0;
     OSLockMutex((OSMutex *) (b + 0x1370));
-    e = hvqmReadBlocks;
+    e = (u8 *) hvqmReadBlocks;
     for (i = 0; i < hvqmReadBlockCount; i++) {
         *(s32 *)e = hvqmReadBuffer + hvqmReadBlockSize * i;
         *(s32 *)(e + 4) = hvqmReadBlockSize;
@@ -213,9 +204,6 @@ s32 hvqmReadGetStatus(void) {
 
 s32 hvqmRead(u8 *arg0, s32 arg1) {
     extern char hvqmReadOSThread[];
-    extern u8 *hvqmWork;
-    extern u32 hvqmReadBlockCount;
-    extern u8 *hvqmReadBlocks;
     extern s32 hvqmReadNext;
     extern s32 hvqmReadPos;
     extern s32 hvqmReadLength;
@@ -228,7 +216,7 @@ s32 hvqmRead(u8 *arg0, s32 arg1) {
     if (hvqmReadLength < hvqmReadNext + arg1) {
         hvqmReadNext = 0;
         OSLockMutex((OSMutex *) (b + 0x1370));
-        e = hvqmReadBlocks;
+        e = (u8 *) hvqmReadBlocks;
         for (i = 0; i < hvqmReadBlockCount; i++) {
             u16 a = *(u16 *)(e + 0x12);
             u16 c = *(u16 *)(p + 0x15A);
@@ -258,11 +246,8 @@ s32 hvqmRead(u8 *arg0, s32 arg1) {
 }
 
 s32 hvqmReadStop(void) {
-    extern char mainHeap[];
     extern char hvqmReadDoneQueue[];
-    extern u32 hvqmWork;
     extern s32 hvqmReadBuffer;
-    extern s32 hvqmReadBlocks;
     extern s32 hvqmReadFile;
     void OSCancelThread();
     void DVDClose(s32);
@@ -287,12 +272,9 @@ void *hvqmReadStart(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void *heapAlloc(void *, s32);
     extern s32 OSReceiveMessage(void *, void *, s32);
     extern s32 DVDOpen(s32, s32);
-    extern char mainHeap[];
     extern u32 hvqmReadBuffer;
     extern s32 hvqmReadBlockSize;
-    extern s32 hvqmReadBlockCount;
     extern s32 hvqmReadStatus;
-    extern s32 hvqmReadBlocks;
     extern s32 hvqmReadFile;
     s32 msg;
     s32 size;
@@ -338,7 +320,6 @@ void hvqmReadInit(void) {
     void OSInitMessageQueue(void *, void *, s32);
     extern char hvqmReadOSThread[];
     extern s32 hvqmReadBuffer;
-    extern s32 hvqmReadBlocks;
     extern s32 hvqmReadFile;
     hvqmReadBuffer = 0;
     hvqmReadBlocks = 0;

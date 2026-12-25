@@ -8,6 +8,11 @@
 #include "sysdolphin/baselib/tev.h"
 #include "sysdolphin/baselib/texp.h"
 #include "sysdolphin/baselib/tobj.h"
+extern char hsdClass[];
+extern char hsdMObj[];
+extern char lbl_801FF098;
+extern char lbl_801FF0A0;
+extern s32 mobjToonTObj;
 
 typedef struct TexInfo { u32 unk0; u32 unk4; s32 unk8; u16 unkC; } TexInfo;
 typedef struct DrawInfo { u32 unk0; u16 unk4; u16 unk6; s32 unk8; u32 unkC; f32 unk10; f32 unk14; } DrawInfo;
@@ -20,7 +25,6 @@ typedef struct N8013EFDC { u8 pad0[8]; struct N8013EFDC *next; u8 pad0C[0x58 - 0
 typedef struct { s32 ambient; s32 diffuse; s32 specular; f32 alpha; f32 shininess; } B8013EFDC;
 typedef struct { void **vt; u32 flags; N8013EFDC *list; B8013EFDC *blk; s32 pe; } O8013EFDC;
 extern void *memcpy(void *, const void *, u32);
-extern char hsdClass[];
 void HSD_AObjRemove(void *);
 
 typedef struct N8013EE44 {
@@ -53,7 +57,6 @@ typedef struct Node8013A978 {
     char pad50[0x54];
     s32 fA4;
 } Node8013A978;
-extern char hsdClass[];
 void HSD_AObjRemove(void *);
 
 void HSD_TObjSetupTextureCoordGen(N8013A6DC *p);
@@ -150,8 +153,6 @@ s32 MObjLoad(s32* arg0, s32* arg1) {
 
 void **HSD_MObjLoadDesc(void **arg0) {
     extern void HSD_MObjCompileTev(void *);
-    extern char lbl_801FF098;
-    extern char lbl_801FF0A0;
     void **var_r31;
 
     if (arg0 != NULL) {
@@ -172,7 +173,6 @@ void **HSD_MObjLoadDesc(void **arg0) {
 
 s32 MObjMakeTExp(char *a, char *list, s32 *err) {
     extern int HSD_TExpCnst(void *, int, int, s32 *);
-    extern char lbl_801FF098;
     extern char lbl_801FF0A5;
     extern char lbl_801FF0A8;
     int sp2C, sp28, sp24, sp20;
@@ -341,7 +341,6 @@ s32 MObjMakeTExp(char *a, char *list, s32 *err) {
 }
 
 void HSD_MObjCompileTev(MObj8013EE44 *mobj) {
-    extern s32 mobjToonTObj;
     extern N8013EE44 *mobjShadowTObjs;
     N8013EE44 **link = NULL;
     N8013EE44 *head;
@@ -381,7 +380,6 @@ void MObjSetupTev(void *arg0, s32 arg1, s32 arg2) {
     M2C_UNK HSD_TObjSetupVolatileTev(s32, s32);
     M2C_UNK HSD_TExpSetupTev(u32, s32);
     extern char lbl_801A5E30[];
-    extern M2C_UNK lbl_801FF098;
     if (*(u32 *)(p + 0x18) == 0U) {
         __assert(&lbl_801FF098, 0x306, lbl_801A5E30);
     }
@@ -392,7 +390,6 @@ void MObjSetupTev(void *arg0, s32 arg1, s32 arg2) {
 void HSD_MObjSetup(O8013EFDC *self) {
     extern void HSD_TObjSetup(N8013EFDC *);
     extern void HSD_TObjSetupTextureCoordGen(N8013EFDC *);
-    extern s32 mobjToonTObj;
     extern List8013F2B8 *mobjShadowTObjs;
     N8013EFDC *head;
     s32 v[4];
@@ -447,9 +444,6 @@ void HSD_MObjRemove(void **arg0) {
 }
 
 void *HSD_MObjAlloc(void) {
-    extern char hsdMObj[];
-    extern char lbl_801FF098;
-    extern char lbl_801FF0A0;
     extern char *mobjDefaultClass;
     void *r = (void *) hsdNew(mobjDefaultClass ? mobjDefaultClass : hsdMObj);
     if (r == NULL) {
@@ -459,7 +453,6 @@ void *HSD_MObjAlloc(void) {
 }
 
 void *HSD_MaterialAlloc(void) {
-    extern M2C_UNK lbl_801FF098;
     extern M2C_UNK lbl_801FF0B0;
     void *p = hsdAllocMemPiece(0x14);
     if (p == NULL) {
@@ -471,7 +464,6 @@ void *HSD_MaterialAlloc(void) {
 }
 
 void HSD_MObjAddShadowTexture(void *arg0) {
-    extern M2C_UNK lbl_801FF098;
     extern M2C_UNK lbl_801FF0B4;
     extern void *mobjShadowTObjs;
     void *p;
@@ -509,10 +501,7 @@ void HSD_MObjDeleteShadowTexture(List8013F2B8 *arg0) {
     }
 }
 
-extern char hsdMObj[];
-extern char hsdClass[];
 extern u32 mobjDefaultClass;
-extern s32 mobjToonTObj;
 extern List8013F2B8 *mobjShadowTObjs;
 void HSD_MObjSetup(O8013EFDC *);
 void MObjUpdateFunc(FnE0C8Obj *, u32, f32 *);
@@ -533,10 +522,7 @@ void MObjRelease(void *self) {
     (*(void (**)(void *))(*(char **)(hsdMObj + 0x14) + 0x30))(self);
 }
 
-extern char hsdMObj[];
-extern char hsdClass[];
 extern u32 mobjDefaultClass;
-extern s32 mobjToonTObj;
 extern List8013F2B8 *mobjShadowTObjs;
 void HSD_MObjSetup(O8013EFDC *);
 void MObjUpdateFunc(FnE0C8Obj *, u32, f32 *);

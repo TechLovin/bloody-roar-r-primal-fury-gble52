@@ -21,8 +21,9 @@
 #include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjobject.h"
 #include "string.h"
+#include "auto/text_80006680.h"
+#include "sysdolphin/baselib/gobj.h"
 
-extern u8 gobjKindJObj;
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
 
@@ -30,10 +31,8 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-extern u8 gobjKindLObj;
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
-extern char mainHeap[];
 extern int heapAlloc();
 void *memset(void *, int, unsigned long);
 void heapFree();
@@ -338,10 +337,6 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
 }
 
 void *gobjGetGXProc(u8 *arg0) {
-    extern u8 gobjKindFog;
-    extern u8 gobjKindJObj;
-    extern u8 gobjKindLObj;
-    extern u8 gobjKindCObj;
     s32 t = arg0[6];
     if (t == gobjKindCObj) {
         return camGXProc;
@@ -388,10 +383,6 @@ u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
     extern void gobjMoveGXLinkFirst(s32, u8, u8);
     extern void gobjMoveGXLinkBefore(s32, s32);
     extern void gobjRemoveGXLink(s32);
-    extern u8 gobjKindFog;
-    extern u8 gobjKindJObj;
-    extern u8 gobjKindLObj;
-    extern u8 gobjKindCObj;
     s32 *a;
     s32 *b;
     s32 r;

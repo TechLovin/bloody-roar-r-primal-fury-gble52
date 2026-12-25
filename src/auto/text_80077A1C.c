@@ -18,6 +18,9 @@
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/particle.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000984C.h"
+#include "sysdolphin/baselib/gobj.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
@@ -26,7 +29,6 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-extern char mainHeap[];
 extern int heapAlloc();
 void *memset(void *, int, unsigned long);
 int heapAlloc();
@@ -243,9 +245,7 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
 }
 
 extern u8 sysWork[];
-extern s16 dbgOptions[];
 extern u32 *(*fxStartFuncs[])(void *, s32, u32 *);
-extern u8 gobjKindJObj;
 
 static inline u32 *scriptPtr(void *vm, u32 offset) {
     return (u32 *)(*(s32 *)(*(u8 **)((u8 *)vm + 0x10) + 0x5C) + offset);

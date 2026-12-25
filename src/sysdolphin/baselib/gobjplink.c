@@ -5,6 +5,7 @@
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/gobjuserdata.h"
 #include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/gobj.h"
 
 typedef struct Nd161 Nd161;
 typedef struct Ty161 Ty161;
@@ -65,7 +66,6 @@ void HSD_GObjProc_UnqueueProc(Nd161 *n);
 extern Fl161 gobjRunState[];
 void HSD_GObjProc_RemoveAllProcs(Ty161 *t);
 void GObj_PReorder(N163 *n, N163 *p) {
-    extern N163 **gobjPLinkTails;
     extern N163 **gobjPLinkHeads;
     u8 i = n->idx;
     n->prev = p;
@@ -80,18 +80,16 @@ void GObj_PReorder(N163 *n, N163 *p) {
         n->next->prev = n;
         return;
     }
-    gobjPLinkTails[i] = n;
+    gobjPLinkTails[i] = (s32) n;
 }
 
 static inline Q170 *GObj_Alloc(void) {
-    extern u8 gobjAllocData[];
     Q170 *n = HSD_ObjAlloc(gobjAllocData);
     return n;
 }
 
 static inline void GObj_PLinkLast(Q170 *n) {
-    extern Q170 **gobjPLinkTails;
-    Q170 *p = gobjPLinkTails[n->idx];
+    Q170 *p = (Q170 *) gobjPLinkTails[n->idx];
     while (p != NULL && p->pri > n->pri) {
         p = p->prev;
     }
@@ -99,7 +97,6 @@ static inline void GObj_PLinkLast(Q170 *n) {
 }
 
 static inline void GObj_PLinkFirst(Q170 *n) {
-    extern Q170 **gobjPLinkTails;
     extern Q170 **gobjPLinkHeads;
     Q170 *p = gobjPLinkHeads[n->idx];
     while (p != NULL && p->pri < n->pri) {
@@ -108,7 +105,7 @@ static inline void GObj_PLinkFirst(Q170 *n) {
     if (p != NULL) {
         p = p->prev;
     } else {
-        p = gobjPLinkTails[n->idx];
+        p = (Q170 *) gobjPLinkTails[n->idx];
     }
     GObj_PReorder((N163 *)n, (N163 *)p);
 }
@@ -184,9 +181,7 @@ void gobjCreateBefore(s32 arg0, void *arg1) {
 
 void HSD_GObjFree(N163 *n) {
     extern N163 *gobjProcCurrent;
-    extern N163 **gobjPLinkTails;
     extern N163 **gobjPLinkHeads;
-    extern u8 gobjAllocData[];
     extern int gobjRemoveGXLink();
     if (!gobjRunState[0].a && n == gobjProcCurrent) {
         gobjRunState[0].b = 1;
@@ -206,7 +201,7 @@ void HSD_GObjFree(N163 *n) {
     if (n->next != NULL) {
         n->next->prev = n->prev;
     } else {
-        gobjPLinkTails[n->idx] = n->prev;
+        gobjPLinkTails[n->idx] = (s32) n->prev;
     }
     HSD_ObjFree(gobjAllocData, (s32)n);
 }
@@ -216,9 +211,7 @@ void gobjMovePLink(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
     extern char lbl_801A7C74[];
     extern u8 HSD_GObjLibInitData;
     extern Q568 *gobjProcCurrent;
-    extern Q568 **gobjPLinkTails;
     extern Q568 **gobjPLinkHeads;
-    extern s32 gobjProcStamp;
     extern void HSD_GObjProc_QueueProc(void *);
     extern void HSD_GObjProc_UnqueueProc(void *);
 #define FL ((Fl388 *)gobjRunState)
@@ -257,7 +250,7 @@ void gobjMovePLink(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
     if (n->next != NULL) {
         n->next->prev = n->prev;
     } else {
-        gobjPLinkTails[n->idx] = n->prev;
+        gobjPLinkTails[n->idx] = (s32) n->prev;
     }
     n->idx = idx;
     n->pri = pri;

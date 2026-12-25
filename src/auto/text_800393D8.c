@@ -6,6 +6,11 @@
 #include "auto/text_800393D8.h"
 #include "auto/text_80046AE8.h"
 #include "dolphin/mtx.h"
+#include "auto/text_8000984C.h"
+extern char lbl_8017EBA8[];
+extern f32 lbl_80200660;
+extern f32 lbl_80200680;
+extern u8 saveData[];
 
 typedef struct Fn3999CTgt { char pad0[0x120]; s32 actionFlags; char pad124[0x4]; s32 moveSetFlags; } Fn3999CTgt;
 typedef struct Fn3999CInfo { char pad0[0x30]; f32 f30; } Fn3999CInfo;
@@ -16,13 +21,6 @@ typedef struct Fn3999C {
     s32 angleDiff; char pad1A0[0xC]; s32 moveFlags; char pad1B0[0x2C]; s32 turnDir; char pad1E0[8];
     s32 turnTime; char pad1EC[0x20]; s32 turnDelta; char pad210[8]; s32 rate;
 } Fn3999C;
-extern f32 *sinTable;
-extern f32 *sinTable;
-extern f32 *sinTable;
-extern s16 dbgOptions[];
-extern u8 saveData[];
-extern u8 saveData[];
-extern s16 dbgOptions[];
 void moveInit(u8 *arg0, s32 unused1) {
     f32 z;
     *(s32 *)(arg0 + 0x1AC) = 0;
@@ -167,7 +165,6 @@ void moveUpdatePos(char *arg0, s32 arg1) {
     }
 }
 
-extern f32 lbl_80200680;
 s32 moveAngleToDir(void *arg0, s32 arg1) {
     return ((arg1 + (s32) (182.04445f * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30))) << 16) >> 16;
 }
@@ -246,7 +243,6 @@ static inline s32 clampAngle(s32 ang, s32 lim) {
 
 void moveUpdateTurn(void *arg0, s32 arg1) {
     Fn3999C *p = arg0;
-    extern f32 lbl_80200680;
     s32 ang;
     s32 out;
     s32 lim;
@@ -375,7 +371,6 @@ void moveUpdateJump(void *arg0) {
 }
 
 void moveCheckLanding(u8 *arg0, s32 arg1) {
-    extern f32 lbl_80200660;
     extern f64 lbl_80200688;
     extern f64 lbl_80200690;
     extern f32 lbl_802006B8;
@@ -444,7 +439,6 @@ void moveUpdateSpeed(void *arg0, s32 unused1) {
 }
 
 void moveSnapToEnemy(F3A254 *arg0) {
-    extern f32 lbl_80200660;
     f32 v[3];
     f32 w[4];
     f32 t[3];
@@ -470,7 +464,6 @@ void moveSnapToEnemy(F3A254 *arg0) {
     }
 }
 
-extern char lbl_8017EBA8[];
 /* Angle units to degrees: 360 / 65536. */
 #define ANGLE_TO_DEG 0.0054931640625f
 void movePrintPos(void *arg0, s32 unused) {
@@ -494,7 +487,6 @@ void movePrintSpeed(void *arg0, s32 unused) {
 }
 
 void movePrintMtx(u8 *arg0, s32 unused) {
-    extern char lbl_8017EBA8[];
     extern char lbl_801FE0E0;
     extern char lbl_801FE0E4;
     extern char lbl_801FE0EC;

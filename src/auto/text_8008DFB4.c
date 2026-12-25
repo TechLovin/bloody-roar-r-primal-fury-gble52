@@ -12,25 +12,30 @@
 #include "dolphin/dtk.h"
 #include "dolphin/os.h"
 #include "stdio.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000984C.h"
+extern char sndRequests[];
+extern s32 bgmTrack;
+extern s32 lbl_801FF618;
+extern s32 lbl_801FF61C;
+extern s32 sndBankCount;
+extern s32 sndBankGroup;
+extern s32 sndChorusLevel;
+extern s32 sndGroupCount;
+extern s32 sndRequestCount;
+extern s32 sndReverbLevel;
+extern void **sndGroupList;
 
 typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
-extern s32 sndReverbLevel;
 s32 sndFXStartPara(s32, ...);
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-extern s32 sndRequestCount;
-extern char mainHeap[];
-extern s16 optionData[];
 void heapFree();
 extern void heapFree(void *, s32);
-extern s16 optionData[];
 s32 sndLoadGroup(s32 arg0, s32 arg1) {
-    extern char mainHeap[];
     extern char lbl_801FEA40[8];
     extern char lbl_801FEA48[8];
     extern char lbl_801FEA50[8];
     extern char lbl_801FEA58[8];
-    extern s32 *sndGroupList;
-    extern s32 sndGroupCount;
     extern s32 lbl_801FF644;
     s32 a, b, c, d;
     s32 *node;
@@ -67,7 +72,7 @@ s32 sndLoadGroup(s32 arg0, s32 arg1) {
     node[2] = b;
     node[3] = c;
     node[0] = (s32)sndGroupList;
-    sndGroupList = node;
+    sndGroupList = (void **) node;
     return r27;
 }
 
@@ -119,12 +124,8 @@ s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern char sndAramBlocks[];
     extern u8 lbl_801ACD50[0x100];
     extern s32 sndFlags;
-    extern s32 lbl_801FF618;
-    extern s32 lbl_801FF61C;
-    extern s32 bgmTrack;
     extern s32 lbl_801FF628;
     extern s32 lbl_801FF62C;
-    extern s32 sndBankCount;
     u32 i;
 
     if (arg3 == 0) {
@@ -166,14 +167,12 @@ s32 sndLoadCommonBanks(s32 unused0, s32 unused1) {
     return 0;
 }
 
-extern char sndRequests[];
 extern void sndAuxCallbackPrepareReverbHI(void *);
 extern void sndAuxCallbackPrepareDelay(void *);
 extern void sndAuxCallbackReverbHI(void);
 extern void sndAuxCallbackDelay(void);
 extern void sndSetAuxProcessingCallbacks(s32, void *, void *, s32, s32, void *, void *, s32, s32);
 void sndReverbInit(void) {
-    extern s32 sndChorusLevel;
     char *p = sndRequests;
     sndReverbLevel = 0;
     sndChorusLevel = 0;
@@ -199,15 +198,12 @@ void sndReverbInit(void) {
 }
 
 void sndReverbOff(void) {
-    extern s32 sndReverbLevel;
-    extern s32 sndChorusLevel;
     sndReverbLevel = 0;
     sndChorusLevel = 0;
 }
 
 extern void sndAuxCallbackUpdateSettingsReverbHI(void *);
 void sndReverbSetMode(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 sndChorusLevel;
     char *p = sndRequests;
     f32 t;
     switch (arg0) {
@@ -315,8 +311,6 @@ s32 sndBankReset(void) {
 }
 
 s32 sndBankGetName(void *arg0, s32 arg1, s32 arg2) {
-    extern char sndRequests[];
-    extern s32 sndBankGroup;
     extern char lbl_801FEA60;
     char *p = sndRequests;
     s32 i4 = arg2 * 4;
@@ -404,8 +398,6 @@ s32 sndBankGetName(void *arg0, s32 arg1, s32 arg2) {
 
 s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2) {
     s32 sndBankGetName(void *, s32, s32, s32);
-    extern s32 sndBankCount;
-    extern s32 sndBankGroup;
     char sp14[0x100];
     s32 temp_r3;
 
@@ -424,14 +416,8 @@ s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 extern s32 sndPopGroup(s32);
-extern s32 sndBankCount;
-extern void **sndGroupList;
-extern s32 sndGroupCount;
 s32 sndBankUnload(void) {
     extern s32 sndPopGroup(s32);
-    extern s32 sndBankCount;
-    extern void **sndGroupList;
-    extern s32 sndGroupCount;
     void **p;
     s32 r;
     s32 pad[4];
@@ -476,9 +462,6 @@ s32 bgmPlay(u32 arg0) {
     extern char lbl_801FEAC0[4];
     extern char lbl_801886EC[];
     extern Unk911F8 bgmTrackInfo[];
-    extern s32 lbl_801FF618;
-    extern s32 lbl_801FF61C;
-    extern s32 bgmTrack;
     extern s32 bgmRepeat;
     char buf[0xFC];
     char pad[4];
@@ -556,8 +539,6 @@ s32 bgmResume(void) {
 }
 
 extern u32 seGroupBase[];
-extern s32 sndReverbLevel;
-extern s32 sndChorusLevel;
 s32 bgmFadeOut(void) {
     return 1;
 }
@@ -732,7 +713,6 @@ s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return 1;
 }
 
-extern s32 sndRequestCount;
 extern s32 sndFlags;
 void sndRequestClear(void) {
     s16 *p = (s16 *)sndRequests;

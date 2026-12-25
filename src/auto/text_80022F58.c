@@ -15,6 +15,7 @@
 #include "auto/text_8008DFB4.h"
 #include "auto/text_800B083C.h"
 #include "auto/text_800E7A18.h"
+#include "auto/text_80006680.h"
 
 typedef struct St80026 { s32 f0; s32 f4; s32 chrIndex; s32 flags; s32 attack; s32 action; s32 keyCount; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 wait; u8 *f524; } St80026;
 typedef struct GSt {
@@ -29,10 +30,6 @@ typedef struct SelE { s16 pad0; s16 f2; s16 f4; s16 f6; s16 f8; s16 fA; } SelE;
 typedef struct PadState { u8 pad0[0x20]; u32 repeat; u32 held; u32 pressed; u32 released; u8 pad30[8]; s32 err; u8 pad3C[4]; } PadState;
 extern PadState padAll[];
 extern u8 sysWork[];
-extern s16 optionData[];
-extern s16 dbgOptions[];
-extern s16 optionData[];
-extern s16 dbgOptions[];
 void gameInit(s32 arg0) {
     s32 *h;
     switch (arg0) {
@@ -167,7 +164,6 @@ void gameClear(s32 arg0) {
 }
 
 void gameStart(s32 arg0) {
-    extern s16 dbgOptions[];
     u8 *g = (u8 *)&gameWork;
     s32 pad[4];
     s32 *q;
@@ -1207,7 +1203,6 @@ void gameUpdatePlayers(s32 unused0) {
     }
 }
 
-extern char mainHeap[];
 s32 heapCountUsed(s32 arg0);
 
 static inline void ResetRound(void) {

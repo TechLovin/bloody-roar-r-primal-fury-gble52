@@ -4,10 +4,16 @@
 #include "sysdolphin/baselib/objalloc.h"
 #include "sysdolphin/baselib/tev.h"
 #include "dolphin/gx.h"
-
-extern s32 lbl_801A5AF0[];
+extern char renderAllocData[];
+extern s32 stateNumChans;
+extern s32 stateNumTevStages;
+extern s32 stateNumTexGens;
 extern s32 tevAmbReload[2];
 extern s32 tevMatReload[2];
+extern u8 lbl_801FF088;
+extern u8 lbl_801FF090;
+
+extern s32 lbl_801A5AF0[];
 typedef struct { s32 a; s32 b; } Pair8;
 typedef struct { s32 a; s32 b; s32 flag; } Ent12;
 typedef struct _HSD_Chan {
@@ -57,17 +63,13 @@ typedef struct Node8013 {
     s32 chan;
     s32 unk8;
 } Node8013;
-extern s32 stateNumTexGens;
-extern s32 stateNumTevStages;
 void HSD_RenderInitAllocData(void) {
-    extern char renderAllocData[];
     HSD_ObjAllocInit(renderAllocData, 0x1C, 4);
     HSD_ObjAllocInit(renderAllocData + 0x2C, 0x14, 4);
     HSD_ObjAllocInit(renderAllocData + 0x58, 0x30, 4);
 }
 
 void *HSD_RenderGetAllocData(void) {
-    extern char renderAllocData[];
     return renderAllocData;
 }
 
@@ -101,8 +103,6 @@ static inline void copyColorRGB(GXColor *dst, GXColor *src) {
 }
 
 void HSD_SetupChannel(void *arg) {
-    extern s32 tevAmbReload[2];
-    extern s32 tevMatReload[2];
     HSD_Chan *ch = arg;
     s32 chan;
     s32 no;
@@ -177,7 +177,6 @@ mat_done:
 }
 
 void HSD_StateSetNumChans(s32 arg0) {
-    extern s32 stateNumChans;
     if ((s32) stateNumChans != arg0) {
         GXSetNumChans((u8) arg0);
         stateNumChans = arg0;
@@ -185,7 +184,6 @@ void HSD_StateSetNumChans(s32 arg0) {
 }
 
 void HSD_SetupChannelAll(Node8013 *arg0) {
-    extern s32 stateNumChans;
     s32 max = 0;
     Node8013 *p = arg0;
     while (p != NULL) {
@@ -216,12 +214,10 @@ void HSD_StateSetNumTexGens(void) {
 }
 
 void HSD_StateInitTev(void) {
-    extern s32 stateNumTevStages;
     stateNumTevStages = 0;
 }
 
 s32 HSD_StateGetNumTevStages(void) {
-    extern s32 stateNumTevStages;
     return stateNumTevStages;
 }
 
@@ -274,8 +270,6 @@ void HSD_SetupTevStageAll(Node8013 *arg0) {
 #pragma pop
 
 s32 HSD_Channel2Num(s32 arg0) {
-    extern u8 lbl_801FF088;
-    extern u8 lbl_801FF090;
     switch (arg0) {
     case 0: return 1;
     case 1: return 2;
@@ -290,8 +284,6 @@ s32 HSD_Channel2Num(s32 arg0) {
 }
 
 s32 HSD_Index2TevStage(u32 arg0) {
-    extern u8 lbl_801FF088;
-    extern u8 lbl_801FF090;
     switch (arg0) {
     case 0: return 0;
     case 1: return 1;
@@ -315,8 +307,6 @@ s32 HSD_Index2TevStage(u32 arg0) {
 }
 
 s32 HSD_TevStage2Index(u32 arg0) {
-    extern u8 lbl_801FF088;
-    extern u8 lbl_801FF090;
     switch (arg0) {
     case 0: return 0;
     case 1: return 1;
@@ -340,8 +330,6 @@ s32 HSD_TevStage2Index(u32 arg0) {
 }
 
 s32 HSD_TevStage2Num(u32 arg0) {
-    extern u8 lbl_801FF088;
-    extern u8 lbl_801FF090;
     switch (arg0) {
     case 0: return 1;
     case 1: return 2;
@@ -375,8 +363,6 @@ void HSD_SetTevRegAll(void) {
 }
 
 s32 HSD_TexCoordID2Num(s32 arg0) {
-    extern u8 lbl_801FF088;
-    extern u8 lbl_801FF090;
     switch (arg0) {
     case 0: return 1;
     case 1: return 2;
@@ -414,9 +400,6 @@ void _HSD_StateInvalidateColorChannel(void) {
         { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 0, NULL },
         { NULL, 3, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 2, NULL },
     };
-    extern s32 stateNumChans;
-    extern s32 tevAmbReload[2];
-    extern s32 tevMatReload[2];
     memcpy(prev_ch, invalid_ch, sizeof(prev_ch));
     tevAmbReload[0] = 1;
     tevAmbReload[1] = 1;
@@ -426,7 +409,6 @@ void _HSD_StateInvalidateColorChannel(void) {
 }
 
 void _HSD_StateInvalidateTevStage(void) {
-    extern s32 stateNumTevStages;
     stateNumTevStages = 0;
 }
 
@@ -438,6 +420,5 @@ void _HSD_StateInvalidateTevRegister(void) {
 }
 
 void _HSD_StateInvalidateTexCoordGen(void) {
-    extern s32 stateNumTexGens;
     stateNumTexGens = 0;
 }

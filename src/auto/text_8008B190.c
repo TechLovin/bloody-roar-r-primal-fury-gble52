@@ -15,22 +15,64 @@
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 #include "math.h"
-
+#include "auto/text_80006680.h"
+#include "sysdolphin/baselib/gobj.h"
+extern char lbl_801885FC[];
+extern char lbl_8018863C[];
+extern f32 lbl_80200DB0;
 extern f32 lbl_80200DB4;
-extern f64 lbl_80200E10;
-extern f64 lbl_80200E18;
+extern f32 lbl_80200DC0;
+extern f32 lbl_80200DE8;
+extern f32 lbl_80200E24;
+extern f32 lbl_80200E44;
+extern f32 versusTestChr1Angle;
+extern f32 versusTestChr1H;
+extern f32 versusTestChr1RotX;
+extern f32 versusTestChr1RotY;
+extern f32 versusTestChr1RotZ;
+extern f32 versusTestChr1W;
+extern f32 versusTestChr1X;
+extern f32 versusTestChr1Y;
+extern f32 versusTestChr1Z;
+extern f32 versusTestChr2Angle;
+extern f32 versusTestChr2H;
+extern f32 versusTestChr2RotX;
+extern f32 versusTestChr2RotY;
+extern f32 versusTestChr2RotZ;
+extern f32 versusTestChr2W;
+extern f32 versusTestChr2X;
+extern f32 versusTestChr2Y;
+extern f32 versusTestChr2Z;
+extern f32 versusTestName1H;
+extern f32 versusTestName1W;
+extern f32 versusTestName1X;
+extern f32 versusTestName1Y;
+extern f32 versusTestName1Z;
+extern f32 versusTestName2H;
+extern f32 versusTestName2W;
+extern f32 versusTestName2X;
+extern f32 versusTestName2Y;
+extern f32 versusTestName2Z;
+extern f32 versusTestPlate1H;
+extern f32 versusTestPlate1W;
+extern f32 versusTestPlate1X;
+extern f32 versusTestPlate1Y;
+extern f32 versusTestPlate1Z;
+extern f32 versusTestPlate2H;
+extern f32 versusTestPlate2W;
 extern f32 versusTestPlate2X;
 extern f32 versusTestPlate2Y;
 extern f32 versusTestPlate2Z;
-extern f32 versusTestPlate2W;
-extern f32 versusTestPlate2H;
-extern f32 lbl_80200DB0;
+extern f64 lbl_80200E10;
+extern f64 lbl_80200E18;
+extern s32 versusTestGridFrame;
+extern u32 padAll[];
+extern u8 lbl_80188450[];
+extern u8 padStates[];
+
 extern f32 lbl_80200DF4;
-extern f32 lbl_80200E44;
 extern f32 lbl_80200E50;
 extern f32 lbl_80200E54;
-extern char lbl_8018863C[];
-extern char lbl_801885FC[];
 void primAddSprite(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
@@ -39,50 +81,20 @@ extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
     GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; \
     GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern u32 padAll[];
-extern u8 lbl_80188450[];
-extern f32 versusTestChr1X;
-extern f32 versusTestChr1Y;
-extern f32 versusTestChr1Z;
-extern f32 versusTestChr1W;
-extern f32 versusTestChr1H;
-extern f32 versusTestChr1RotX;
-extern f32 versusTestChr1RotY;
-extern f32 versusTestChr1RotZ;
-extern f32 versusTestChr1Angle;
-extern f32 versusTestChr2X;
-extern f32 versusTestChr2Y;
-extern f32 versusTestChr2Z;
-extern f32 versusTestChr2W;
-extern f32 versusTestChr2H;
-extern f32 versusTestChr2RotX;
-extern f32 versusTestChr2RotY;
-extern f32 versusTestChr2RotZ;
-extern f32 versusTestChr2Angle;
 extern f32 lbl_80200E48;
 extern f32 lbl_80200E4C;
-extern f32 lbl_80200DC0;
 extern f32 lbl_80200DE0;
-extern f32 lbl_80200DE8;
-extern f32 lbl_80200E24;
 extern f32 lbl_80200E38;
 extern f32 lbl_80200E3C;
 extern f32 lbl_80200E40;
-extern f32 lbl_80200E44;
-extern f32 *sinTable;
-extern char mainHeap[];
 extern int heapAlloc();
-extern f32 *sinTable;
-extern f32 *sinTable;
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
-extern u8 padStates[];
 extern void *memset(void *, int, u32);
 void HSD_CObjGetViewportf(s32, void *);
 void HSD_CObjGetScissor(s32, void *);
-extern u8 gobjKindCObj;
 
 static inline void vecScale_8008C154(f32 *v, f32 s) {
     v[0] *= s;
@@ -133,7 +145,6 @@ static inline f32 sqrt_8008BD1C(f32 d) {
 }
 
 void versusTestInit(void) {
-    extern u8 lbl_80188450[];
     texIdSet((s32)txgLoad((s32) lbl_80188450, 0x800), 0x6A);
     texIdSet((s32)txgLoad((s32) (lbl_80188450 + 0x10), 0x800), 0x6B);
     texIdSet((s32)txgLoad((s32) (lbl_80188450 + 0x20), 0x800), 0x69);
@@ -160,8 +171,6 @@ void versusTestCreate(void) {
 }
 
 s32 versusTestTask(s32 *arg0, u32 arg1) {
-    extern s32 versusTestGridFrame;
-    extern u8 lbl_80188450[];
     char *s = (char *)lbl_80188450;
 
     if (arg1 != 0) {
@@ -278,9 +287,6 @@ void fn_8008B5EC(void) {
 }
 
 void versusTestCamCreate(void) {
-    extern u8 gobjKindCObj;
-    extern f32 lbl_80200DB0;
-    extern char mainHeap[];
     void GObj_SetupGXLinkMax(void *, void *, s32);
     void *heapAlloc(void *, s32);
     u8 *n = (u8 *) GObj_Create(0, 0, 0x80);
@@ -335,8 +341,6 @@ s32 versusTestCamLoad(void) {
 void versusTestCamUpdate(void *arg0) {
     extern void versusTestCamOrbit(int, void *, f32, f32);
     extern void versusTestCamTrack(int, void *, f32, f32);
-    extern u8 lbl_80188450[];
-    extern u8 padStates[];
     extern u8 lbl_801FE9A0;
     DebugCam *cam = *(DebugCam **)((char *)arg0 + 0x2C);
     int a = *(int *)((char *)arg0 + 0x28);
@@ -418,9 +422,6 @@ void versusTestCamOrbit(s32 arg0, DebugCam *cam, f32 dx, f32 dy) {
     }
 }
 
-extern f32 lbl_80200DB4;
-extern f64 lbl_80200E10;
-extern f64 lbl_80200E18;
 void versusTestCamTrack(s32 arg0, DebugCam *cam, f32 dx, f32 dy) {
     void versusTestCamGetRight(DebugCam *, DebugCamVec *);
     void versusTestCamGetUp(DebugCam *, DebugCamVec *);
@@ -444,9 +445,6 @@ void versusTestCamTrack(s32 arg0, DebugCam *cam, f32 dx, f32 dy) {
 }
 
 void versusTestCamDolly(s32 arg0, s32 arg1, f32 farg0, f32 farg1) {
-    extern f32 lbl_80200DB0;
-    extern f32 lbl_80200DB4;
-    extern f32 lbl_80200DE8;
     char sp18[12];
     if (0.0f != farg1) {
         f32 len;
@@ -540,7 +538,6 @@ void *versusTestCamFree(void) {
 }
 
 void versusTestCamFreeData(s32 arg0) {
-    extern char mainHeap[];
     void heapFree(void *, s32);
     heapFree(mainHeap, arg0);
 }
@@ -557,11 +554,7 @@ void fn_8008C3C8(void) {
 }
 
 void versusTestGridDraw(void) {
-    extern s32 versusTestGridFrame;
-    extern f32 lbl_80200DB4;
-    extern f32 lbl_80200DC0;
     extern f32 lbl_80200E20;
-    extern f32 lbl_80200E24;
     extern f32 lbl_80200E28;
     u8 sp14[0x30];
     s32 pad[3];
@@ -742,14 +735,6 @@ void versusTestEditChr2(void) {
 }
 
 void versusTestEditName1(void) {
-    extern u32 padAll[];
-    extern char lbl_801885FC[];
-    extern char lbl_8018863C[];
-    extern f32 versusTestName1X;
-    extern f32 versusTestName1Y;
-    extern f32 versusTestName1Z;
-    extern f32 versusTestName1W;
-    extern f32 versusTestName1H;
     if (!(padAll[9] & 0x40)) {
         if (padAll[9] & 0x20) {
             if (padAll[10] & 0x80000) {
@@ -792,14 +777,6 @@ void versusTestEditName1(void) {
 }
 
 void versusTestEditName2(void) {
-    extern u32 padAll[];
-    extern char lbl_801885FC[];
-    extern char lbl_8018863C[];
-    extern f32 versusTestName2X;
-    extern f32 versusTestName2Y;
-    extern f32 versusTestName2Z;
-    extern f32 versusTestName2W;
-    extern f32 versusTestName2H;
     if (!(padAll[9] & 0x40)) {
         if (padAll[9] & 0x20) {
             if (padAll[10] & 0x80000) {
@@ -842,14 +819,6 @@ void versusTestEditName2(void) {
 }
 
 void versusTestEditPlate1(void) {
-    extern u32 padAll[];
-    extern char lbl_801885FC[];
-    extern char lbl_8018863C[];
-    extern f32 versusTestPlate1X;
-    extern f32 versusTestPlate1Y;
-    extern f32 versusTestPlate1Z;
-    extern f32 versusTestPlate1W;
-    extern f32 versusTestPlate1H;
     if (!(padAll[9] & 0x40)) {
         if (padAll[9] & 0x20) {
             if (padAll[10] & 0x80000) {
@@ -933,26 +902,6 @@ void versusTestEditPlate2(void) {
     dbgPrintf(lbl_801885FC, versusTestPlate2W, versusTestPlate2H);
 }
 
-extern f32 versusTestChr1X;
-extern f32 versusTestChr1Y;
-extern f32 versusTestChr1Z;
-extern f32 versusTestChr1W;
-extern f32 versusTestChr1H;
-extern f32 versusTestChr1RotX;
-extern f32 versusTestChr1RotY;
-extern f32 versusTestChr1RotZ;
-extern f32 versusTestChr1Angle;
-extern f32 versusTestChr2X;
-extern f32 versusTestChr2Y;
-extern f32 versusTestChr2Z;
-extern f32 versusTestChr2W;
-extern f32 versusTestChr2H;
-extern f32 versusTestChr2RotX;
-extern f32 versusTestChr2RotY;
-extern f32 versusTestChr2RotZ;
-extern f32 versusTestChr2Angle;
-extern f32 lbl_80200DB4;
-extern f32 lbl_80200DC0;
 extern f32 lbl_80200E58;
 extern f32 lbl_80200E5C;
 extern f32 lbl_80200E60;
@@ -1036,17 +985,6 @@ void versusTestDrawChrMirror(s32 arg0) {
 
 void versusTestDrawName(s32 arg0) {
     extern void primAddSprite(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
-    extern f32 versusTestName1X;
-    extern f32 versusTestName1Y;
-    extern f32 versusTestName1Z;
-    extern f32 versusTestName1W;
-    extern f32 versusTestName1H;
-    extern f32 versusTestName2X;
-    extern f32 versusTestName2Y;
-    extern f32 versusTestName2Z;
-    extern f32 versusTestName2W;
-    extern f32 versusTestName2H;
-    extern f32 lbl_80200DB4;
     f32 b[2];
     f32 a[3];
     if (arg0 != 0) {
@@ -1067,17 +1005,6 @@ void versusTestDrawName(s32 arg0) {
 
 void versusTestDrawNameMirror(s32 arg0) {
     extern void primAddSprite(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
-    extern f32 versusTestName1X;
-    extern f32 versusTestName1Y;
-    extern f32 versusTestName1Z;
-    extern f32 versusTestName1W;
-    extern f32 versusTestName1H;
-    extern f32 versusTestName2X;
-    extern f32 versusTestName2Y;
-    extern f32 versusTestName2Z;
-    extern f32 versusTestName2W;
-    extern f32 versusTestName2H;
-    extern f32 lbl_80200DB4;
     f32 b[2];
     f32 a[3];
     if (arg0 != 0) {
@@ -1098,17 +1025,6 @@ void versusTestDrawNameMirror(s32 arg0) {
 
 void versusTestDrawPlate(s32 arg0) {
     extern void primAddSprite(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
-    extern f32 versusTestPlate1X;
-    extern f32 versusTestPlate1Y;
-    extern f32 versusTestPlate1Z;
-    extern f32 versusTestPlate1W;
-    extern f32 versusTestPlate1H;
-    extern f32 versusTestPlate2X;
-    extern f32 versusTestPlate2Y;
-    extern f32 versusTestPlate2Z;
-    extern f32 versusTestPlate2W;
-    extern f32 versusTestPlate2H;
-    extern f32 lbl_80200DB4;
     f32 b[2];
     f32 a[3];
     if (arg0 != 0) {
@@ -1129,17 +1045,6 @@ void versusTestDrawPlate(s32 arg0) {
 
 void versusTestDrawPlateMirror(s32 arg0) {
     extern void primAddSprite(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
-    extern f32 versusTestPlate1X;
-    extern f32 versusTestPlate1Y;
-    extern f32 versusTestPlate1Z;
-    extern f32 versusTestPlate1W;
-    extern f32 versusTestPlate1H;
-    extern f32 versusTestPlate2X;
-    extern f32 versusTestPlate2Y;
-    extern f32 versusTestPlate2Z;
-    extern f32 versusTestPlate2W;
-    extern f32 versusTestPlate2H;
-    extern f32 lbl_80200DB4;
     f32 b[2];
     f32 a[3];
     if (arg0 != 0) {
@@ -1159,8 +1064,6 @@ void versusTestDrawPlateMirror(s32 arg0) {
 }
 
 void versusTestDrawStage(void) {
-    extern f32 lbl_80200DB4;
-    extern f32 lbl_80200DE8;
     spriteBeginCentered(0x6B, 7);
     spriteCurSetTex(1, 0, 0);
     spriteCurSetPos(0x140, 0xA0);
@@ -1189,8 +1092,6 @@ typedef struct Work80188450 {
 
 
 void versusTestDrawBack(s32 arg0) {
-    extern f32 lbl_80200DB4;
-    extern f32 lbl_80200DE8;
     extern f32 lbl_80200E68;
     Work80188450 *work = (Work80188450 *)lbl_80188450;
     s32 j;

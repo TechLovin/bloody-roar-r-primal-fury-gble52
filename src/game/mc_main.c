@@ -12,6 +12,15 @@
 #include "dolphin/os.h"
 #include "stdio.h"
 #include "string.h"
+#include "auto/text_80006680.h"
+extern s32 mcTextures[];
+extern u16 mcEncodings[2];
+extern u16 mcMemSizes[2];
+extern u32 mcWorkAreas[2];
+extern u32 padAll[];
+extern u8 saveData[];
+extern u8 sysWork[];
+extern void *mcBuffer;
 
 typedef struct Ctx2FE4 { s32 state; s32 unk4; s16 sel; s16 pad; } Ctx2FE4;
 typedef struct SaveCtx { s32 state; s32 pad4; s16 timer; s16 padA; s32 padC[3]; s32 count; } SaveCtx;
@@ -31,21 +40,12 @@ typedef struct RelocB { u8 pad0[2]; u8 flag; u8 pad3[5]; u32 ptr; } RelocB;
 typedef struct RelocPair { RelocA *a; RelocB *b; } RelocPair;
 typedef struct RelocHdr2 { u32 magic; u32 count; RelocPair *table; } RelocHdr2;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-extern u32 padAll[];
-extern f32 *sinTable;
-extern char mainHeap[];
 extern int heapAlloc();
-extern s32 mcTextures[];
-extern u8 sysWork[];
-extern f32 *sinTable;
-extern f32 *sinTable;
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
-extern u8 saveData[];
 void *memcpy(void *, const void *, unsigned long);
-extern u8 saveData[];
 void *memcpy(void *, const void *, unsigned long);
 extern void *memset(void *, int, u32);
 
@@ -83,10 +83,7 @@ void mcInit(s32 arg0) {
     extern s32 lbl_801FED90;
     extern char mcWorkBuffer[];
     extern s32 mcSlotState[2];
-    extern s16 mcMemSizes[2];
     extern s32 mcSectorSizes[2];
-    extern char *mcWorkAreas[2];
-    extern u16 mcEncodings[2];
     extern s32 mcFileNos[2];
     extern s32 lbl_801FF7F0[2];
     extern s32 mcErrors[2];
@@ -101,7 +98,7 @@ void mcInit(s32 arg0) {
         mcSectorSizes[i] = 0;
         mcMemSizes[i] = 0;
         mcSlotState[i] = 0;
-        mcWorkAreas[i] = p;
+        mcWorkAreas[i] = (u32) p;
         mcEncodings[i] = 0xFFFF;
         mcFileNos[i] = -1;
         lbl_801FF7F0[i] = 0;
@@ -188,7 +185,6 @@ s32 mcGetError(s32 arg0) {
 #pragma pop
 
 u16 mcGetMemSize(s32 arg0) {
-    extern M2C_UNK mcMemSizes;
     return *(u16 *)((char *)&mcMemSizes + (arg0 * 2));
 }
 
@@ -198,7 +194,6 @@ u32 mcGetSectorSize(s32 arg0) {
 }
 
 u32 mcGetEncoding(s32 arg0) {
-    extern M2C_UNK mcEncodings;
     return *(u16 *)((char *)&mcEncodings + (arg0 * 2));
 }
 
@@ -210,7 +205,6 @@ s32 mcMount(s32 arg0) {
     extern s32 CARDMountAsync(s32, u32, s32, s32);
     extern s32 mcDetachCallbacks[2];
     extern s32 mcSlotState[2];
-    extern u32 mcWorkAreas[2];
     extern s32 mcErrors[2];
     s32 var_r26;
     s32 var_r25;
@@ -295,7 +289,6 @@ zero:
 }
 
 s32 mcQuerySize(s32 arg0, s32 arg1) {
-    extern u16 mcMemSizes[2];
     extern u32 mcSectorSizes[2];
     extern s32 mcErrors[2];
     s32 n = 0x7FFFFFFF;
@@ -347,7 +340,6 @@ s32 mcQuerySize(s32 arg0, s32 arg1) {
 }
 
 u16 mcQueryEncoding(s32 arg0) {
-    extern u16 mcEncodings[2];
     extern s32 mcErrors[2];
     s32 n = 0x7FFFFFFF;
 
@@ -1275,7 +1267,6 @@ void mcLoadTexture(s32 arg0, s32 arg1) {
     }
 }
 
-extern s32 mcTextures[];
 static inline void releaseCardTexture(s32 id) {
     TEXReleasePalette(&cardTextures[id], id);
 }
@@ -1295,10 +1286,7 @@ void mcFreeTextures(void) {
 }
 
 int mcRunStartup(s32 arg0) {
-    extern char mainHeap[];
-    extern u8 sysWork[];
     extern struct { u32 a; s32 b; } mcFlags;
-    extern void *mcBuffer;
     extern s32 mcStartupDone;
     extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, s32);
@@ -1523,10 +1511,6 @@ int mcRunStartup(s32 arg0) {
 
 s32 mcLoadTask(s32 *arg0, u32 arg1) {
     extern u32 mcFlags;
-    extern void *mcBuffer;
-    extern char mainHeap[];
-    extern u32 padAll[];
-    extern u8 sysWork[];
     extern void *heapAlloc(void *, s32);
     extern void heapFree(void *, void *);
     extern s32 mcIsAbsent(s32);
@@ -1738,10 +1722,7 @@ void mcStartLoad(s32 arg0) {
 }
 
 s32 mcRunSave(s32 arg0) {
-    extern char mainHeap[];
-    extern u8 sysWork[];
     extern struct { u32 a; s32 b; } mcFlags;
-    extern s32 *mcBuffer;
     extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, s32);
     extern s32 mcIsAbsent(s32);
@@ -2019,12 +2000,7 @@ s32 mcSaveTask(void *p, u32 arg1) {
     extern s32 mcStepSaveAll(void *, s32, s32, void *);
     extern s32 mcStepCreate(void *, s32, s32, void *);
     extern s32 mcStepSaveError(void *, s32, s32);
-    extern char mainHeap[];
-    extern u32 padAll[];
-    extern u8 sysWork[];
-    extern u8 saveData[];
     extern struct { u32 a; s32 b; } mcFlags;
-    extern void *mcBuffer;
     s32 *r31;
     struct S *arg0;
     s32 *r29;
@@ -4152,7 +4128,6 @@ s32 TEXGet(void *arg0, s32 arg1) {
 }
 
 void TEXReleasePalette(s32 *arg0, s32 arg1) {
-    extern char mainHeap[];
     void heapFree(void *, s32);
     if ((u32)*arg0 != 0) {
         heapFree(mainHeap, *arg0);

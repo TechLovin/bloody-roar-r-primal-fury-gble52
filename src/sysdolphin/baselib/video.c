@@ -5,6 +5,7 @@
 #include "sysdolphin/baselib/video.h"
 #include "dolphin/gx.h"
 #include "dolphin/vi.h"
+extern u8 lbl_801F9AA0[];
 
 extern u8 lbl_801FF228;
 extern u8 lbl_801A6BE0[];
@@ -21,7 +22,6 @@ static inline s32 fa58_find(u8 *e, s32 v) {
 }
 
 typedef struct { u8 pad[0x5C]; s32 state; } Ent5C;
-extern u8 lbl_801F9AA0[];
 typedef struct { u8 pad[0x1400]; Ent5C ent[3]; u8 pad2[0x1578 - 0x1400 - 3 * 0x60]; s32 f1578; u8 f157C[0x60]; } G5C;
 
 #include "dolphin/gx/GXStruct.h"
@@ -198,14 +198,12 @@ void HSD_VIPostRetraceCB(s32 arg0) {
 }
 
 void HSD_VIGXDrawDoneCB(void) {
-    extern u8 lbl_801F9AA0[];
     *(s32 *)(lbl_801F9AA0 + 0x15E0) = 0;
     if (*(void (**)(s32))(lbl_801F9AA0 + 0x15E8) != NULL) {
         (*(void (**)(s32))(lbl_801F9AA0 + 0x15E8))(*(s32 *)(lbl_801F9AA0 + 0x15E4));
     }
 }
 
-extern u8 lbl_801F9AA0[];
 
 #pragma push
 #pragma dont_inline on

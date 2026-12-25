@@ -3,6 +3,17 @@
 
 #include "common.h"
 
+extern u8 gobjProcAllocData[44];
+extern u8 *gobjGXLinkHeads;
+extern s32 *gobjPLinkTails;
+extern s32 gobjProcPriority;
+extern s32 gobjProcStamp;
+extern s32 *gobjProcHeads;
+extern u8 gobjKindFog;
+extern u8 gobjKindJObj;
+extern u8 gobjKindLObj;
+extern u8 gobjKindCObj;
+
 void HSD_GObj_RunProcs(void);
 void gobjRunGXLinks(char *arg0, u32 arg1);
 void gobjRunCameras(void);

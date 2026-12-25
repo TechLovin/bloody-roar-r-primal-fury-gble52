@@ -17,6 +17,13 @@
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/lobj.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000984C.h"
+#include "sysdolphin/baselib/gobj.h"
+extern char lbl_80180428[];
+extern s32 lbl_80180CA8[];
+extern s32 selectOption;
+extern s32 selectStage;
 
 
 #define G51F ((s32 *)&gameWork)
@@ -83,7 +90,6 @@ typedef struct MenuSprites {
 
 
 struct G801A8D78 { char pad[0x60]; int msgArg0; };
-extern s32 lbl_80180CA8[];
 extern u8 lbl_80178CB4[];
 typedef struct SelectLoader { s32 flags; s32 unk_4; s32 state; F5470Obj *source; F5470Par *parent; s32 chr[4]; s32 color[4]; s32 unk_34[4]; s32 step[4]; s32 unk_54[4]; s32 script[4]; } SelectLoader;
 typedef struct GStPlayer { u16 flags; u8 pad2[4]; s16 state; u8 pad8[2]; s16 chr; s16 color; u8 padE[0xE]; s32 chrFlags; u8 pad20[0x44]; s32 members[9]; s32 memberColors[9]; u8 padAC[0xC4]; } GStPlayer;
@@ -95,29 +101,21 @@ typedef struct P53DAC { s32 state; u32 flags; } P53DAC;
 typedef struct B53DAC { u8 pad0[0x138]; P53DAC *f138; P53DAC *f13C; u8 pad140[8]; u32 flags; u8 pad14C[8]; s32 leftPlayer; s32 rightPlayer; } B53DAC;
 extern s32 lbl_80178B48[];
 typedef struct E54 { u8 pad0[0x38]; u32 f38; u8 pad3C[0xc]; s32 f48; } E54;
-extern u8 gobjKindLObj;
 extern char lbl_80180AFC[];
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern u32 padAll[];
-extern f32 *sinTable;
-extern char mainHeap[];
 extern int heapAlloc();
 extern u8 sysWork[];
-extern s16 optionData[];
-extern f32 *sinTable;
-extern f32 *sinTable;
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
-extern s16 optionData[];
 extern Fn50F90Ent padStates[];
 extern void *memset(void *, int, u32);
 void opponentsForPlayer(void *arg, s32 arg1);
 void HSD_CObjGetViewportf(s32, void *);
 void HSD_CObjGetScissor(s32, void *);
 char *selectCreate(s32 arg0) {
-    extern char lbl_80180428[];
     char *b = lbl_80180428;
     s32 a;
     char *r;
@@ -375,10 +373,8 @@ static inline int findStage(F5470Obj *obj, int stage) {
 }
 
 s32 selectInit(F5470Obj *obj, F5470Par *par, s32 arg2) {
-    extern s32 selectStage;
     extern s32 lbl_801FF568;
     extern s32 lbl_801FF56C;
-    extern s32 lbl_80180428[];
     extern u32 lbl_80180454[];
     int selectInitSprites();
     int i, j;
@@ -418,7 +414,7 @@ s32 selectInit(F5470Obj *obj, F5470Par *par, s32 arg2) {
     obj->workFlags = 0;
     obj->state = 0;
     obj->unk4 = 0;
-    obj->stages = lbl_80180428;
+    obj->stages = (s32 *) lbl_80180428;
     obj->chars = lbl_80180454;
     obj->stageCount = 11;
     obj->charCount = 19;
@@ -635,7 +631,6 @@ static inline s32 getCharaId(F5470Obj *obj, s32 idx) {
 
 s32 selectDecide(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     extern u16 HSD_Rand();
-    extern char lbl_80180428[];
     s32 idx, i, j, v;
     char *b = lbl_80180428;
     s32 sp[2] = { 0x10000, 0x20000 };
@@ -896,7 +891,6 @@ end:
 }
 
 s32 selectDecideStage(s32 *arg0) {
-    extern s32 selectStage;
     extern u16 HSD_Rand();
     u32 *tbl = (u32 *)arg0[5];
     s32 idx;
@@ -954,8 +948,6 @@ s32 selectOptionShown(void *arg0, s32 idx) {
 }
 
 s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
-    extern char lbl_80180428[];
-    extern s32 selectOption;
     extern s32 lbl_801FE420;
     extern s32 lbl_801FE424;
     extern s32 lbl_801FE45C;
@@ -1143,7 +1135,6 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
     return 0;
 }
 
-extern s32 selectOption;
 extern int selectSlideStage();
 typedef struct { u8 pad0[0x14]; u32 *tab; s32 pad18; s32 cnt; s32 pad20; s32 idx; } S55558;
 s32 selectChangeOption(S55558 *arg0, void *arg1, s32 arg2) {
@@ -1523,7 +1514,6 @@ s32 selectDrawHelp(s32 *arg0) {
 
 void selectCamCreate(void) {
     extern void GObj_SetupGXLinkMax(void *, void *, s32);
-    extern u8 gobjKindCObj;
     extern f32 lbl_802009E8;
     extern f32 lbl_802009EC;
     extern f32 lbl_802009F0;
@@ -1879,7 +1869,6 @@ static const u8 charNames[20] = {
 
 /* Sets up the character select sprites for the current mode. */
 s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
-    extern char lbl_80180428[];
     int i, j, n;
     int count;
     Vec5664C *ring;
@@ -3113,7 +3102,6 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
 
 s32 selectOpenOptions(F5470Obj *obj, B5A0A0 *par) {
     extern void selectSetOptions(void *, void *, s32);
-    extern s32 lbl_80180CA8[];
     extern s32 lbl_80180D34[];
     u8 *chars = (u8 *)lbl_80178B48;
     s32 unused0[2]; /* frame space only; selectSlideStage has the same two arrays */

@@ -2,9 +2,9 @@
 #include "common.h"
 #include "sysdolphin/baselib/debug.h"
 #include "dolphin/os.h"
+extern char dbgContext[];
 
 extern char lbl_801FF3A8;
-extern char dbgContext[];
 extern void OSFillFPUContext(void *);
 
 /* clang-format off */
@@ -69,7 +69,6 @@ void __assert(void *a, int b, void *c) {
 #pragma peephole off
 void HSD_Panic(void *a, s32 b, void *c) {
     extern char lbl_801A7C00[];
-    extern char dbgContext[];
     extern void (*dbgPanicCallback)(const char *, ...);
     if (dbgPanicCallback != NULL) {
         dbgSaveContext();

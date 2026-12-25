@@ -7,10 +7,10 @@
 #include "sysdolphin/baselib/psinterpret.h"
 #include "sysdolphin/baselib/pslist.h"
 #include "sysdolphin/baselib/random.h"
+extern f32 lbl_80201EF4;
 
 extern f32 atan2(f32, f32);
 extern f32 lbl_80201EF0;
-extern f32 lbl_80201EF4;
 extern f32 lbl_80201EF8;
 extern f32 lbl_80201EFC;
 extern f64 lbl_80201F00;
@@ -221,7 +221,6 @@ void psKillGeneratorParticles(E2 *arg0) {
 }
 
 void psSetCallbackTable(s32 arg0) {
-    extern s32 psCallbackTable;
     psCallbackTable = arg0;
 }
 
@@ -334,7 +333,7 @@ typedef union psFloatBuf {
 } psFloatBuf;
 
 extern psFloatBuf psReadBuffer;
-extern s32 psCallbackTable;                    /* user callbacks */
+                    /* user callbacks */
 extern s32 *lbl_801FC678[64];               /* reference numbers of each bank */
 extern HSD_psTexGroup **psTexBanks[64];
 
@@ -596,7 +595,6 @@ static inline f32 absf(f32 x) {
 
 HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev);
 
-extern f32 lbl_80201EF4;
 s32 applyForceJObj(void *arg0, void *arg1, f32 farg0, f32 farg1) {
     f32 dx, dy, dz, d, t;
     s32 flags;

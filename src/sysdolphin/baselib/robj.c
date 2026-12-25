@@ -12,11 +12,17 @@
 #include "sysdolphin/baselib/util.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
-
-extern f64 lbl_80201D30;
+extern char lbl_801A6D68[];
+extern char lbl_801FF258;
+extern char robjAllocData[];
+extern char rvalueAllocData[];
 extern f32 lbl_80201D38;
 extern f32 lbl_80201D48;
 extern f32 lbl_80201D4C;
+extern f64 lbl_80201D30;
+extern s32 lbl_801FF260;
+extern s32 lbl_801FF268;
+
 extern f64 lbl_80201D50;
 
 /* 1 / sqrt(x), guarded against x == 0 */
@@ -48,7 +54,6 @@ static inline int Node154_isType2(Node154 *n) {
 }
 
 typedef void (*Cb801551AC)(s32, s32, void *);
-extern f32 lbl_80201D4C;
 typedef struct V154BD4 { f32 x, y, z; } V154BD4;
 typedef struct O154BD4 { char pad[0x50]; f32 x; char pad2[0xC]; f32 y; char pad3[0xC]; f32 z; V154BD4 *p; } O154BD4;
 typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; u32 padC; struct N14C1B8 *child; u32 flags; } N14C1B8;
@@ -72,8 +77,6 @@ static inline int n7bcIsActive(N7BC *n) {
 }
 
 static inline int n7bcChk(N14C1B8 *o) {
-    extern M2C_UNK lbl_801FF260;
-    extern M2C_UNK lbl_801FF268;
     if (o == NULL) {
         __assert(&lbl_801FF260, 0x232, &lbl_801FF268);
     }
@@ -107,10 +110,6 @@ typedef struct N801546C0 {
     int unk14;
     void *aobj;
 } N801546C0;
-extern f32 lbl_80201D38;
-extern f64 lbl_80201D30;
-extern f32 lbl_80201D48;
-extern f32 lbl_80201D4C;
 
 static inline f32 sqrt_154(f32 d) {
     volatile f32 y;
@@ -159,19 +158,15 @@ void HSD_AObjRemove(Obj8013F8EC *arg0);
 void HSD_JObjMakeMatrix(O80149F90 *self);
 void HSD_JObjMakeMatrix(O80149F90 *);
 void HSD_RObjInitAllocData(void) {
-    extern char robjAllocData[];
-    extern char rvalueAllocData[];
     HSD_ObjAllocInit(robjAllocData, 0x1C, 4);
     HSD_ObjAllocInit(rvalueAllocData, 0xC, 4);
 }
 
 void *HSD_RObjGetAllocData(void) {
-    extern char robjAllocData[];
     return robjAllocData;
 }
 
 void *HSD_RvalueObjGetAllocData(void) {
-    extern char rvalueAllocData[];
     return rvalueAllocData;
 }
 
@@ -279,8 +274,6 @@ void HSD_RObjAddAnimAll(N801546C0 *a, N801546C0 *b) {
 
 s32 HSD_RObjGetGlobalPosition(void *arg0, s32 id, void *arg2) {
     extern V154BD4 lbl_8017B390[];
-    extern M2C_UNK lbl_801FF258;
-    extern char lbl_801A6D68[];
     V154BD4 v = lbl_8017B390[0];
     N7BC *p;
     s32 n = 0;
@@ -337,8 +330,6 @@ void set_dirup_matrix(V154BD4 *dir, V154BD4 *up, V154BD4 *scale, s32 obj, Cb8015
 
 extern V154BD4 lbl_8017B39C;
 extern V154BD4 lbl_8017B3A8;
-extern f32 lbl_80201D38;
-extern f32 lbl_80201D48;
 void resolveCnsDirUp(void *arg0, s32 arg1, Cb801551AC arg2) {
     V154BD4 sp44 = lbl_8017B39C;
     V154BD4 sp38 = lbl_8017B3A8;
@@ -374,8 +365,6 @@ extern void jobjSetupDirtyMtx(u8 *);
 
 /* jobj.h inline: world matrix of a joint, brought up to date first */
 static inline f32 (*robj_getJObjMtx(RObjJObj *jobj))[4] {
-    extern M2C_UNK lbl_801FF260;
-    extern M2C_UNK lbl_801FF268;
     if (jobj == NULL) {
         __assert(&lbl_801FF260, 0x476, &lbl_801FF268);
     }
@@ -410,7 +399,6 @@ static inline N7BC *robj_getByType(N7BC *list, u32 type, u32 id) {
 }
 
 void robjUpdateRot(void *robj, s32 obj, Cb801551AC cb) {
-    extern char lbl_801FF258;
     extern char lbl_801FF270;
     extern s32 lbl_801A6D74[];
     f32 mtx[3][4];
@@ -447,8 +435,6 @@ void robjUpdateRot(void *robj, s32 obj, Cb801551AC cb) {
 
 void resolveLimits(void *arg0, s32 arg1, Cb801551AC arg2) {
     extern void HSD_JObjMakeMatrix(void *);
-    extern char lbl_801FF258;
-    extern char lbl_801FF268;
     u8 *dst = (u8 *)arg1;
     int changed = 0;
     Node154 *list = (Node154 *)arg0;
@@ -524,8 +510,6 @@ void expEvaluate(void *, s32, s32, Cb801551AC);
 typedef struct N655 { struct N655 *next; u32 flags; u8 *obj; } N655;
 typedef struct H655 { f32 (*fn)(f32 *); N655 *head; u32 count; u8 flag; } H655;
 typedef struct O655 { u8 p0[0x14]; u32 flags; } O655;
-extern M2C_UNK lbl_801FF260;
-extern M2C_UNK lbl_801FF268;
 
 static inline void chk655(O655 *o) {
     s32 r;
@@ -577,8 +561,6 @@ void HSD_RObjUpdateAll(void *arg0, s32 arg1, Cb801551AC arg2) {
 }
 
 void HSD_RObjResolveRefsAll(u32 arg0, s32 arg1) {
-    extern M2C_UNK lbl_801FF258;
-    extern char lbl_801A6D68[];
     T552 *b = (T552 *)arg1;
     S552 *a = (S552 *)arg0;
     char *base = lbl_801A6D68;
@@ -611,7 +593,6 @@ void HSD_RObjResolveRefsAll(u32 arg0, s32 arg1) {
 
 extern f32 lbl_80201D58;
 u32 HSD_RObjLoadDesc(s32 a0) {
-    extern char lbl_801FF258;
     extern char lbl_801A6DF8[];
     N801553 *arg0 = (N801553 *)a0;
     N801553 *r;
@@ -676,8 +657,6 @@ void HSD_RObjRemoveAll(u32 arg0) {
 }
 
 void *HSD_RObjAlloc(void) {
-    extern char robjAllocData[];
-    extern char lbl_801FF258;
     extern char lbl_801FF274;
     void *p = (void *)HSD_ObjAlloc(robjAllocData);
     if (p == 0) {
@@ -687,9 +666,7 @@ void *HSD_RObjAlloc(void) {
     return p;
 }
 
-extern char robjAllocData[];
 void HSD_RObjFree(s32 arg0) {
-    extern char robjAllocData[];
     HSD_ObjFree(robjAllocData, arg0);
 }
 
@@ -697,7 +674,6 @@ void expEvaluate(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
     extern f32 *robjExpArgs;
     extern u32 robjExpArgsMax;
     extern char lbl_801A6E2C[];
-    extern M2C_UNK lbl_801FF258;
     extern M2C_UNK lbl_801FF278;
     H655 *h = arg0;
     f32 sp3C[3];
@@ -778,7 +754,6 @@ f32 dummy_func(void) {
 }
 
 void HSD_RvalueRemoveAll(void **arg0) {
-    extern char rvalueAllocData[];
     void **next;
     void **p = arg0;
     while (p != NULL) {
@@ -792,8 +767,6 @@ void HSD_RvalueRemoveAll(void **arg0) {
 }
 
 static inline void *HSD_RvalueAlloc(void) {
-    extern char rvalueAllocData[];
-    extern char lbl_801FF258;
     extern char lbl_801FF27C;
     void *n = HSD_ObjAlloc(rvalueAllocData);
     if (n == NULL) {
@@ -851,8 +824,6 @@ void bcexpLoadDesc(void *arg0, void *arg1) {
 }
 
 void HSD_RvalueResolveRefsAll(O155 *o, E155 *e) {
-    extern M2C_UNK lbl_801FF258;
-    extern char lbl_801A6D68[];
     char *base = lbl_801A6D68;
     u16 *p;
     s32 pad[2];

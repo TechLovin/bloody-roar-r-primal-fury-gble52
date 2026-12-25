@@ -11,8 +11,10 @@
 #include "sysdolphin/baselib/psinterpret.h"
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/mtx.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_800C5380.h"
+#include "sysdolphin/baselib/gobj.h"
 
-extern u8 gobjKindJObj;
 
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
@@ -22,7 +24,6 @@ typedef struct F7ListA { s32 unk0; s32 unk4; F7NodeA *tail; s32 unkC; s32 unk10;
 extern char btlHitWork[];
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern u8 sysWork[];
-extern s16 pauseState[];
 extern void HSD_JObjSetFlags(void *, int);
 extern void HSD_JObjClearFlags(void *, int);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
@@ -314,7 +315,6 @@ static inline void normalizeVec(ShardVec *dst, ShardVec *src) {
 }
 
 s32 shardTask(ShardWork *work, u32 arg1) {
-    extern u32 parUserFuncs[];
     extern void HSD_JObjClearFlags(void *, s32);
     extern void HSD_JObjSetFlags(void *, s32);
     extern void HSD_JObjSetFlagsAll(void *, s32);

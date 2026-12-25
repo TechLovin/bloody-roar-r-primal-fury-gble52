@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+extern char hsdLObj[68];
+
 void HSD_LObjSetFlags(void *arg0, s32 arg1);
 void HSD_LObjClearFlags(void *arg0, s32 arg1);
 s32 HSD_LObjGetLightMaskDiffuse(void);

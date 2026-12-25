@@ -10,6 +10,15 @@
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
+#include "sysdolphin/baselib/object.h"
+extern s32 lbl_801FF0D0;
+extern s32 lbl_801FF0E4;
+extern s32 lbl_801FF0EC;
+extern s32 lobjActiveCount;
+extern s32 lobjMaskAlpha;
+extern s32 lobjMaskAttnFunc;
+extern s32 lobjMaskDiffuse;
+extern s32 lobjMaskSpecular;
 typedef struct HSD_LObj {
     /* 0x00 */ void *vt;
     /* 0x04 */ u32 ref_count;
@@ -44,7 +53,6 @@ typedef struct ListNode80164 {
     u32 *data;
 } ListNode80164;
 extern ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *, void *);
-extern M2C_UNK lbl_801FF0D0;
 extern M2C_UNK lbl_801FF0D8;
 typedef struct Obj141EDC Obj141EDC;
 struct Obj141EDC {
@@ -67,7 +75,6 @@ typedef struct Obj14167C { void *vt; u16 cnt; u16 pad; u16 pad8; u16 prio; } Obj
 typedef struct LNode14167C { struct LNode14167C *next; struct { u8 pad[0xA]; u16 prio; } *data; } LNode14167C;
 static inline u8 prio14167C(Obj14167C *p) {
     extern u8 lbl_801FF0DC;
-    extern u8 lbl_801FF0E4;
     if (p == 0) {
         __assert(&lbl_801FF0DC, 0x164, &lbl_801FF0E4);
     }
@@ -137,23 +144,18 @@ void HSD_LObjClearFlags(void *arg0, s32 arg1) {
     }
 }
 s32 HSD_LObjGetLightMaskDiffuse(void) {
-    extern s32 lobjMaskDiffuse;
     return lobjMaskDiffuse;
 }
 s32 HSD_LObjGetLightMaskAttnFunc(void) {
-    extern s32 lobjMaskAttnFunc;
     return lobjMaskAttnFunc;
 }
 s32 HSD_LObjGetLightMaskAlpha(void) {
-    extern s32 lobjMaskAlpha;
     return lobjMaskAlpha;
 }
 s32 HSD_LObjGetLightMaskSpecular(void) {
-    extern s32 lobjMaskSpecular;
     return lobjMaskSpecular;
 }
 s32 HSD_LObjGetNbActive(void) {
-    extern s32 lobjActiveCount;
     return lobjActiveCount;
 }
 HSD_LObj *HSD_LObjGetActiveByID(s32 id) {
@@ -355,7 +357,6 @@ void setup_spec_lightobj(u8 *self, void *arg1, s32 arg2) {
     extern void GXInitLightAttn(void *, f32, f32, f32, f32, f32, f32);
     extern struct Vec12_80140DBC lbl_8017B2D0;
     extern struct Vec12_80140DBC lbl_8017B2DC;
-    extern s32 lobjMaskSpecular;
     s32 sp2C;
     *(s32 *)(self + 0x90) = arg2;
     if (arg2 != 0) {
@@ -491,7 +492,6 @@ static inline HSD_LObj *get_light_in_slot(HSD_LObj **slot, s32 i) {
     return NULL;
 }
 static inline void activate_light(HSD_LObj **active_lights, HSD_LObj *lobj) {
-    extern s32 lobjActiveCount;
     s32 idx;
     if (get_light_type(lobj) == 0) {
         idx = 8;
@@ -521,9 +521,6 @@ static inline void setup_infinite_lightobj(HSD_LObj *lobj, void *vmtx) {
     }
 }
 static inline void setup_diffuse_lightobj(HSD_LObj *lobj) {
-    extern s32 lobjMaskDiffuse;
-    extern s32 lobjMaskAttnFunc;
-    extern s32 lobjMaskAlpha;
     extern void GXInitLightColor(void *, GXColor);
     GXInitLightColor(lobj->lightobj, lobj->color);
     lobj->hw_color = lobj->color;
@@ -549,11 +546,6 @@ static inline void setup_diffuse_lightobj(HSD_LObj *lobj) {
 void HSD_LObjSetupInit(u8 *cobj) {
     typedef struct LightList { struct LightList *next; HSD_LObj *data; } LightList;
     extern LightList *lobjCurrentList;
-    extern s32 lobjActiveCount;
-    extern s32 lobjMaskDiffuse;
-    extern s32 lobjMaskSpecular;
-    extern s32 lobjMaskAttnFunc;
-    extern s32 lobjMaskAlpha;
     extern void HSD_LObjSetup(HSD_LObj *, GXColor, f32);
     void *vmtx = cobj + 0x54;
     int num = 0;
@@ -703,7 +695,6 @@ void HSD_LObjDeleteCurrent(Obj141EDC *arg0) {
 void HSD_LObjDeleteCurrentAll(void *arg0) {
     extern LNode14167C *lobjCurrentList;
     extern LNode14167C *HSD_SListRemove(LNode14167C *);
-    extern s32 lobjActiveCount;
     extern void HSD_LObjDeleteCurrent(void *);
     int i;
     s32 r;
@@ -747,7 +738,6 @@ void HSD_LObjDeleteCurrentAll(void *arg0) {
 static inline void delete_current_all(HSD_LObj *lobj) {
     extern LNode14167C *lobjCurrentList;
     extern LNode14167C *HSD_SListRemove(LNode14167C *);
-    extern s32 lobjActiveCount;
     extern void HSD_LObjDeleteCurrent(void *);
     if (lobj != NULL) {
         for (; lobj != NULL; lobj = lobj->next) {
@@ -845,8 +835,6 @@ void HSD_LObjSetDistAttn(void *arg0, f32 farg0, f32 farg1, s32 arg1) {
 void HSD_LObjSetPosition(void *arg0, s32 arg1) {
     struct S { char pad[0x18]; void *position; } *p = arg0;
     extern M2C_UNK lbl_801A60CC[];
-    extern M2C_UNK lbl_801FF0D0;
-    extern M2C_UNK lbl_801FF0E4;
     if (p == NULL) {
         __assert(&lbl_801FF0D0, 0x54E, &lbl_801FF0E4);
     }
@@ -869,8 +857,6 @@ s32 HSD_LObjGetPosition(void *arg0, void *unused1) {
 void HSD_LObjSetInterest(void *arg0, s32 arg1) {
     struct S { char pad[0x1C]; void *interest; } *p = arg0;
     extern M2C_UNK lbl_801A60DC[];
-    extern M2C_UNK lbl_801FF0D0;
-    extern M2C_UNK lbl_801FF0E4;
     if (p == NULL) {
         __assert(&lbl_801FF0D0, 0x572, &lbl_801FF0E4);
     }
@@ -891,9 +877,6 @@ s32 HSD_LObjGetInterest(void *arg0, void *unused1) {
     return 0;
 }
 void *HSD_LObjAlloc(void) {
-    extern char hsdLObj[];
-    extern M2C_UNK lbl_801FF0D0;
-    extern M2C_UNK lbl_801FF0EC;
     extern char *lobjDefaultClass;
     void *var_r31;
 
@@ -954,7 +937,6 @@ static inline void HSD_LObjSetInterestWObj(Dst142200 *lobj, void *wobj) {
 }
 s32 LObjLoad(Dst142200 *self, Src142200 *src) {
     extern char lbl_801A6110[];
-    extern M2C_UNK lbl_801FF0D0;
     extern M2C_UNK lbl_801FF0F0;
     f32 *s;
 
@@ -999,10 +981,7 @@ s32 LObjLoad(Dst142200 *self, Src142200 *src) {
     return 0;
 }
 void *HSD_LObjLoadDesc(void **arg0) {
-    extern char hsdLObj[];
     extern char *lobjDefaultClass;
-    extern M2C_UNK lbl_801FF0D0;
-    extern M2C_UNK lbl_801FF0EC;
     extern M2C_UNK lbl_801FF0F4;
     void *head;
     void **tail = &head;
@@ -1049,7 +1028,6 @@ void HSD_LObjAddAnimAll(char *a, char *b) {
 }
 void LObjRelease(void *arg0) {
     extern M2C_UNK HSD_AObjRemove(s32);
-    extern char hsdLObj[];
     char *self = (char *)arg0;
     void **obj;
     s32 pad[2];
@@ -1092,7 +1070,6 @@ void LObjRelease(void *arg0) {
     }
     (*(void (**)(void *))(*(char **)(hsdLObj + 0x14) + 0x30))(self);
 }
-extern char hsdLObj[];
 extern u32 lobjDefaultClass;
 extern u32 lobjCurrentList;
 void LObjAmnesia(void *self) {
@@ -1105,8 +1082,6 @@ void LObjAmnesia(void *self) {
     (*(void (**)(void *))(*(char **)(hsdLObj + 0x14) + 0x38))(self);
 }
 void LObjInfoInit(void) {
-    extern char hsdLObj[];
-    extern char hsdObj[];
     void LObjLoad(void *);
     hsdInitClassInfo(hsdLObj, hsdObj, hsdLObj + 0x13C, hsdLObj + 0x154, 0x44, 0xD4);
     *(void **)(hsdLObj + 0x30) = LObjRelease;

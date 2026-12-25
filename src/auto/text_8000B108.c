@@ -19,6 +19,14 @@
 #include "dolphin/os.h"
 #include "stdlib.h"
 #include "string.h"
+#include "auto/text_80006680.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/random.h"
+extern char lbl_8017B8B8[];
+extern char lbl_8017BA50[];
+extern s16 fileAccessMode;
+extern s32 lbl_801FF4A8;
+extern u32 randState;
 
 extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
@@ -66,22 +74,16 @@ typedef struct {
     s32 unk14;
 } Unk801AA3A8;
 extern Unk801AA3A8 fileCache;
-extern s32 osHeapBlockCount;
-extern s32 lbl_801FF4A8;
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct PHead2 { u32 a[3]; u32 unkC; u32 b[2]; PNode *unk18; } PHead2;
 typedef struct { char pad0[0x14]; u32 f14; char pad18[8]; } E20;
 typedef struct { s32 f0; s32 f4; E20 *f8; } E4;
 typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
-extern s32 packMax;
 extern E88 *packTable;
 extern E88 *packFound;
-extern char mainHeap[];
 extern int heapAlloc();
 extern u8 sysWork[];
-extern u8 *hsdRandSeedPtr;
-extern s16 dbgOptions[];
 void heapFree();
 int heapAlloc();
 void *heapAllocEnd(char *heap, s32 size);
@@ -90,8 +92,6 @@ s32 heapCountFree(void *arg0);
 s32 heapCountUsed(s32 arg0);
 s32 poolCreate(s32 arg0, s32 arg1);
 extern void hsdDumpClassStat(int, int, int);
-extern char lbl_8017B8B8[];
-extern char gobjAllocData[];
 extern char lbl_801FD8B8;
 void dbgReportStats(s32 arg0) {
     extern int OSCheckHeap(void);
@@ -179,7 +179,6 @@ void dbgPanic(void *fmt, ...) {
 }
 
 void *dbgInitMemGraph(void) {
-    extern s16 dbgOptions[];
     extern s32 dbgMemGraph[];
     extern s32 lbl_801FD8A8;
     extern s32 lbl_801FD8AC;
@@ -248,7 +247,6 @@ void *dbgInitMemGraph(void) {
 }
 
 void dbgPrintMemory(void) {
-    extern char lbl_8017B8B8[];
     extern u32 OSCheckHeap(void);
     char *s = lbl_8017B8B8;
     u32 *p;
@@ -316,12 +314,10 @@ void dbgReportMemory(void) {
 }
 
 s32 randGet(void) {
-    extern u32 randState;
     randState = (randState * 0x41C64E6D) + 0x3039;
     return ((u32) randState >> 0x10U) & 0x7FFF;
 }
 
-extern s32 randState;
 void randSeed(s32 arg0) {
     s32 var_r31;
 
@@ -344,7 +340,6 @@ void fileInit() {
 
 void F_SetMode(s32 arg0) {
     extern char lbl_8017BA18[];
-    extern s16 fileAccessMode;
     fileAccessMode = (s16)arg0;
     switch (fileAccessMode) {
     case 0:
@@ -361,14 +356,12 @@ void F_SetMode(s32 arg0) {
 }
 
 s32 fileGetMode(void) {
-    extern s16 fileAccessMode;
     return fileAccessMode;
 }
 
 s32 F_Load(s32 arg0, s32 arg1) {
     extern s32 dvdFileLoad(s32, s32);
     extern char lbl_8017BA34[];
-    extern s16 fileAccessMode;
     void *entry;
 
     entry = (void *) packLoadFile((const char *) arg0, (void *) arg1);
@@ -391,7 +384,6 @@ s32 F_Load(s32 arg0, s32 arg1) {
 }
 
 s32 dvdFileLoad(s32 arg0, s32 arg1) {
-    extern char lbl_8017BA50[];
     u8 sp10[0x40];
     s32 temp_r31;
     s32 temp_r30;
@@ -410,7 +402,6 @@ s32 dvdFileLoad(s32 arg0, s32 arg1) {
 #pragma dont_inline on
 s32 F_LoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern char lbl_8017BA68[];
-    extern s16 fileAccessMode;
     u32 temp_r3;
 
     temp_r3 = aramFileReadSize(arg0, arg1, arg2, arg3);
@@ -430,7 +421,6 @@ s32 F_LoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 #pragma pop
 
 s32 dvdFileLoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern char lbl_8017BA50[];
     u8 sp18[0x40];
     s32 temp_r31;
     s32 name = arg0;
@@ -450,7 +440,6 @@ s32 fn_8000BB90(s32 unused0, s32 unused1, s32 unused2) {
 
 s32 fileLoadAlloc(s32 arg0) {
     extern s32 heapAlloc(void *, s32);
-    extern char mainHeap[];
     s32 size;
     s32 buf;
 
@@ -468,7 +457,6 @@ s32 fileLoadAlloc(s32 arg0) {
 
 s32 fileLoadAllocEnd(s32 arg0) {
     extern s32 heapAllocEnd(void *, s32);
-    extern char mainHeap[];
     s32 name = arg0;
     s32 size;
     s32 buf;
@@ -516,7 +504,6 @@ s32 fileLoadAudioAlloc(s32 arg0) {
 
 s32 F_IsFile(s32 arg0) {
     extern char lbl_8017BA88[];
-    extern s16 fileAccessMode;
     s32 temp_r3;
 
     if (arg0 == 0) {
@@ -558,7 +545,6 @@ s32 dvdFileIsFile(s32 unused0) {
 #pragma dont_inline on
 s32 F_GetLength(s32 arg0) {
     extern char lbl_8017BAA4[];
-    extern s16 fileAccessMode;
     u32 r;
     s32 t = fcacheFind(arg0);
     if (t >= 0) {
@@ -604,7 +590,6 @@ u32 dvdFileGetLength(s32 arg0) {
 }
 
 s32 osHeapGetCount(void) {
-    extern s32 osHeapBlockCount;
     return osHeapBlockCount;
 }
 
@@ -625,7 +610,6 @@ void osHeapRelease(void *arg0) {
 }
 #pragma pop
 
-extern s32 lbl_801FF4A8;
 
 
 #pragma push

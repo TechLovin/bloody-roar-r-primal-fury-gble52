@@ -11,6 +11,9 @@
 #include "sysdolphin/baselib/initialize.h"
 #include "sysdolphin/baselib/objalloc.h"
 #include "string.h"
+#include "auto/text_80006680.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/random.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
@@ -58,7 +61,6 @@ typedef struct {
     s32 nameEnd;
 } Unk801AA3A8;
 Unk801AA3A8 fileCache;
-extern s32 osHeapBlockCount;
 extern s32 lbl_801FF4A8;
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct PHead2 { u32 a[3]; u32 unkC; u32 b[2]; PNode *unk18; } PHead2;
@@ -66,14 +68,10 @@ typedef struct { char pad0[0x14]; u32 f14; char pad18[8]; } E20;
 typedef struct { s32 f0; s32 f4; E20 *f8; } E4;
 typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
-extern s32 packMax;
 extern E88 *packTable;
 extern E88 *packFound;
-extern char mainHeap[];
 extern int heapAlloc();
 extern u8 sysWork[];
-extern u8 *hsdRandSeedPtr;
-extern s16 dbgOptions[];
 void heapFree();
 int heapAlloc();
 void *heapAllocEnd(char *heap, s32 size);
@@ -83,7 +81,6 @@ s32 heapCountUsed(s32 arg0);
 s32 poolCreate(s32 arg0, s32 arg1);
 extern void hsdDumpClassStat(int, int, int);
 extern char lbl_8017B8B8[];
-extern char gobjAllocData[];
 extern char lbl_801FD8B8;
 
 void fcacheInit(s32 arg0, s32 arg1) {

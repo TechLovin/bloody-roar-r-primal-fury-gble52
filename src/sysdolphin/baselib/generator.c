@@ -11,6 +11,9 @@
 #include "sysdolphin/baselib/particle.h"
 #include "sysdolphin/baselib/psappsrt.h"
 #include "sysdolphin/baselib/random.h"
+extern char lbl_801A83FC[];
+extern char lbl_801A8408[];
+extern u16 psNextID;
 
 extern f32 atan2(f32, f32);
 extern char lbl_801FF42C;
@@ -40,7 +43,6 @@ extern void (*psStartCallback)(void *);
 extern RefObj *psCamera;
 extern s32 psDelayedList;
 extern void *lbl_80200078;
-extern void *psGenerators;
 extern void *psGeneratorFree;
 typedef struct PoolObj {
     struct PoolObj *next;
@@ -81,7 +83,6 @@ typedef struct PoolNode {
 void psKillGeneratorParticles(E2 *arg0);
 extern f32 atan2(f32, f32);
 u16 psGetNewIDNum(void) {
-    extern u16 psNextID;
     psNextID += 1;
     if ((u16) psNextID < 0x100U) {
         psNextID = 0x100;
@@ -251,7 +252,6 @@ void psUpdateGeneratorJObj(A2FC_O *o) {
 }
 
 void *psAllocGenerator(void) {
-    extern u16 psNextID;
     void **n;
     void **q;
     if (psGeneratorFree == NULL) {
@@ -763,8 +763,6 @@ void psRunGenerators(u32 mask) {
 
 extern void *psStartGenerator();
 void *psStartGeneratorJObj(s32 a, s32 b, s32 c, RefObj *obj) {
-    extern char lbl_801A83FC[];
-    extern char lbl_801A8408[];
     u8 *r = (u8 *)psStartGenerator();
     if (r == NULL) {
         return NULL;
@@ -930,8 +928,6 @@ void *psStartGenerator(s32 linkNo, s32 bank, s32 id) {
 
 extern void *psStartGenerator();
 void *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, RefObj *obj) {
-    extern char lbl_801A83FC[];
-    extern char lbl_801A8408[];
     u8 *r = (u8 *)psStartGenerator();
     if (r == NULL) {
         return NULL;
@@ -977,8 +973,6 @@ static inline BOOL ref_DEC(void *o) {
 }
 
 static inline void ref_INC(void *o) {
-    extern char lbl_801A83FC[];
-    extern char lbl_801A8408[];
     if (o != NULL) {
         ((HSD_Obj *) o)->ref_count++;
         if (((HSD_Obj *) o)->ref_count == HSD_OBJ_NOREF) {

@@ -5,6 +5,9 @@
 #include "auto/text_80096D34.h"
 #include "sysdolphin/baselib/fog.h"
 #include "sysdolphin/baselib/lobj.h"
+#include "auto/text_8000984C.h"
+extern s32 fogCurrent;
+extern u8 HSD_GObjLibInitData;
 
 static inline s32 cnt80013(u32 *p) {
     s32 n = 0;
@@ -16,10 +19,7 @@ typedef struct { s32 a, b, c; } Vec12_13858;
 typedef struct { s32 w; } Word13858;
 typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
 typedef struct ZNode { u16 id; u8 pad2[6]; struct ZNode *next; u8 padC[0x1C]; ZSub *sub; } ZNode;
-extern s16 pauseState[];
-extern s16 dbgOptions[];
 void *lightCreate(u8 *arg0, s32 arg1) {
-    extern s16 dbgOptions[];
     u8 *t;
     s32 **ent;
     s32 *p;
@@ -136,9 +136,8 @@ void lightGXProc(void *arg0, u32 arg1) {
     }
 }
 
+extern ZNode **gobjPLinkHeads;
 s32 lightShowAll(s32 unused) {
-    extern ZNode **gobjPLinkHeads;
-    extern u8 HSD_GObjLibInitData;
     s32 i;
     ZNode *n;
     ZSub *s;
@@ -163,8 +162,6 @@ s32 lightShowAll(s32 unused) {
 }
 
 s32 lightHideAll(s32 unused) {
-    extern ZNode **gobjPLinkHeads;
-    extern u8 HSD_GObjLibInitData;
     s32 i;
     ZNode *n;
     ZSub *s;
@@ -262,7 +259,6 @@ s32 lightCreateSpot(void) {
 }
 
 s32 fogCreate(s32 arg0, s32 unused1) {
-    extern s32 fogCurrent;
     u8 *a = *(u8 **)(arg0 + 0x1c);
     s32 *b;
     u8 *r;
@@ -282,7 +278,6 @@ s32 fogCreate(s32 arg0, s32 unused1) {
 }
 
 void *fogLoad(s32 arg0, s32 arg1) {
-    extern s32 fogCurrent;
     u8 *a = assetLoad(arg0, arg1 | 1);
     s32 *b;
     u8 *r;
@@ -306,7 +301,6 @@ s32 fn_80013AC4(void) {
 }
 
 s32 fogFreeAll(void) {
-    extern s32 fogCurrent;
     s32 var_r31;
 
     var_r31 = 0;
@@ -322,8 +316,6 @@ loop_1:
 }
 
 void fogGXProc(u8 *arg0) {
-    extern s16 dbgOptions[];
-    extern s32 fogCurrent;
     extern void HSD_FogSet(s32);
     s32 pad[2];
     s32 v = *(s32 *)(arg0 + 0x28);
@@ -337,8 +329,6 @@ void fogGXProc(u8 *arg0) {
 }
 
 void fogOn(void) {
-    extern s16 dbgOptions[];
-    extern s32 fogCurrent;
     extern void HSD_FogSet(s32);
     if (*(u32 *)((u8 *)dbgOptions + 4) & 0x100) {
         HSD_FogSet(fogCurrent);

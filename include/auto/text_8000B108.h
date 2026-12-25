@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+extern s32 osHeapBlockCount;
+
 void dbgReportStats(s32 arg0);
 void sysReset(void);
 void sysCheckReset(void);

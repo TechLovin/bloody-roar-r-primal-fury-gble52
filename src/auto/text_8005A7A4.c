@@ -37,11 +37,7 @@ void optionsInit(Fn8005AB14Obj *arg0);
 extern char btlHitWork[];
 extern s32 attractMovieToggle;
 extern u8 sysWork[];
-extern s16 optionData[];
-extern s16 dbgOptions[];
 void colListInit(Node24 *p, int n);
-extern s16 optionData[];
-extern s16 dbgOptions[];
 void main(void) {
     extern s32 fxViewRun(); /* used differently here than in its header */
     extern s32 menuTestRun(); /* used differently here than in its header */

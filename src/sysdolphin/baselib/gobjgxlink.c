@@ -2,6 +2,9 @@
 #include "common.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/gobjgxlink.h"
+#include "sysdolphin/baselib/gobj.h"
+extern char lbl_801A7CA0[];
+extern char lbl_801A7CB0[];
 typedef struct N8016 {
     u8 pad0[3];
     u8 gx_link;
@@ -16,7 +19,6 @@ typedef struct N8016 {
 typedef struct N164 { u8 pad0[3]; u8 idx; u8 pad4; u8 prio; u8 pad6[0xE]; struct N164 *link; u32 pad18; s32 val; } N164;
 typedef struct N163 { u16 id; u8 idx; u8 pad; struct N163 *next0; struct N163 *next; struct N163 *prev; } N163;
 typedef struct N162 { u16 id; u8 pad; u8 idx; int a; int b; int c; struct N162 *next; struct N162 *prev; } N162;
-extern u8 *gobjGXLinkHeads;
 typedef struct N162C {
     u8 pad0[3];
     u8 b3;
@@ -60,8 +62,6 @@ static inline N8016 *GObj_FindGXLinkSorted(N8016 *arg0) {
 void GObj_SetupGXLink(N164 *n, s32 val, u8 idx, u8 prio) {
     extern struct { u8 a; u8 b; } HSD_GObjLibInitData;
     extern N164 **gobjGXLinkTails;
-    extern char lbl_801A7CA0[];
-    extern char lbl_801A7CB0[];
     N164 *p;
     s32 pad[2];
     if (idx > HSD_GObjLibInitData.b) {
@@ -78,8 +78,6 @@ void GObj_SetupGXLink(N164 *n, s32 val, u8 idx, u8 prio) {
 }
 void gobjSetupGXLinkFirst(N8016 *arg0, s32 arg1, u8 arg2, u8 arg3) {
     extern u8 HSD_GObjLibInitData;
-    extern char lbl_801A7CA0[];
-    extern char lbl_801A7CB0[];
     if (arg2 > (&HSD_GObjLibInitData)[1]) {
         __assert(lbl_801A7CA0, 0xCD, lbl_801A7CB0);
     }
@@ -146,7 +144,6 @@ void gobjSetupGXLinkMaxBefore(N8016 *arg0, s32 arg1, N8016 *arg2) {
 }
 void gobjRemoveGXLink(N8016 *arg0) {
     extern u8 *gobjGXLinkTails;
-    extern char lbl_801A7CA0[];
     extern char lbl_801A7CDC[];
     if (arg0->gx_link == 0xFF) {
         __assert(lbl_801A7CA0, 0x19F, lbl_801A7CDC);
@@ -176,8 +173,6 @@ static inline N8016 *GObj_FindGXLinkLast(N8016 *arg0) {
 void gobjMoveGXLink(N164 *n, u8 idx, u8 prio) {
     extern struct { u8 a; u8 b; } HSD_GObjLibInitData;
     extern N164 **gobjGXLinkTails;
-    extern char lbl_801A7CA0[];
-    extern char lbl_801A7CB0[];
     extern void gobjRemoveGXLink();
     N164 *p;
     s32 pad[2];
@@ -197,8 +192,6 @@ void gobjMoveGXLinkFirst(N8016 *arg0, u8 arg1, u8 arg2) {
     extern void gobjRemoveGXLink(void *);
     extern u8 HSD_GObjLibInitData;
     extern u8 *gobjGXLinkTails;
-    extern char lbl_801A7CA0[];
-    extern char lbl_801A7CB0[];
     N8016 *n;
     if (arg1 > (&HSD_GObjLibInitData)[1]) {
         __assert(lbl_801A7CA0, 0x217, lbl_801A7CB0);

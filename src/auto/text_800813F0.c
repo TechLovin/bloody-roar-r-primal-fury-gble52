@@ -9,6 +9,7 @@
 #include "auto/text_8006BEF8.h"
 #include "auto/text_800813F0.h"
 #include "auto/text_800B083C.h"
+#include "auto/text_80006680.h"
 
 typedef struct B87130_E { u32 cpuFlags; u32 autoFlags; u8 p8[3]; u8 escapeCount; u8 pC[8]; s32 keys; u8 p18[2]; s16 frames; } B87130_E;
 typedef struct B87130_O {
@@ -35,7 +36,6 @@ typedef struct DbgMenu {
 } DbgMenu;
 typedef struct S836 { u32 cpuFlags; u32 autoFlags; s16 state; u8 guardCount; u8 padB[9]; u32 keys; s16 keyTime; s16 frames; s16 waitTime; s16 waitHalf; s16 enemyAct; s16 rangeKind; u16 tableFlags; u8 pad26[0xA]; f32 *range; s16 *waitTable; u8 *reactTable; u8 *guardTable; u8 *hguardTable; u8 *ukemiTable; u8 *escapeTable; u8 *fescapeTable; u8 *leverTable; u8 *throwTable; u8 *ukemiAtkTable; SeqBuf keyRec; } S836;
 typedef struct LcgObj { s32 pad0[4]; s32 seed; } LcgObj;
-extern s16 pauseState[];
 extern u32 padAll[];
 extern u32 cpuDebugFlags;
 s32 cpuDebugMenuRun();
@@ -55,7 +55,6 @@ extern void keyRecAlloc(SeqBuf *s, s32 size, u32 flags, s32 alloc);
 extern s32 keyRecWrite(SeqBuf *s, u16 val);
 extern s32 keyRecFinish(SeqBuf *s);
 extern u32 keyRecRead(SeqBuf *s);
-extern char mainHeap[];
 
 /* Script words: opcode in bits 16-23, two byte operands below. */
 #define SEQ_OP(w) ((u8)((w) >> 16))

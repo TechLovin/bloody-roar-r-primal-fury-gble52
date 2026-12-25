@@ -7,6 +7,8 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/fog.h"
 #include "dolphin/gx.h"
+#include "sysdolphin/baselib/object.h"
+extern char lbl_801FF2C0;
 
 extern void *memcpy(void *, const void *, u32);
 void HSD_AObjRemove(void *);
@@ -56,7 +58,6 @@ typedef struct HSD_Fog {
 
 static inline void FogSetParams(HSD_Fog *fog) {
     extern char lbl_801A6FF4[];
-    extern char lbl_801FF2C0;
     void *cobj = (void *) HSD_CObjGetCurrent();
 
     if (cobj == NULL) {
@@ -133,7 +134,6 @@ void HSD_FogSet(HSD_Fog *fog) {
 
 void *HSD_FogLoadDesc(void *arg0) {
     extern char hsdFog[];
-    extern char lbl_801FF2C0;
     extern char lbl_801FF2C8;
     s32 pad[2];
     void *p = (void *) hsdNew(hsdFog);
@@ -175,7 +175,6 @@ void HSD_FogInit(void *a, void *b) {
 
 void *HSD_FogAdjLoadDesc(void *arg0) {
     extern u8 hsdFogAdj[];
-    extern char lbl_801FF2C0;
     extern char lbl_801FF2CC;
     s32 pad[2];
     void *p = (void *)hsdNew(hsdFogAdj);
@@ -301,7 +300,6 @@ void FogRelease(HSD_Obj *o) {
 
 void FogInfoInit(void) {
     extern char hsdFog[];
-    extern char hsdObj[];
     extern char lbl_801FF2D0[4];
     hsdInitClassInfo(hsdFog, hsdObj, hsdFog + 0xF4, lbl_801FF2D0, 0x40, 0x20);
     *(void **)(hsdFog + 0x30) = FogRelease;
@@ -310,6 +308,5 @@ void FogInfoInit(void) {
 
 void FogAdjInfoInit(void) {
     extern char hsdFog[];
-    extern char hsdObj[];
     hsdInitClassInfo(hsdFog + 0x40, hsdObj, hsdFog + 0xF4, hsdFog + 0x10C, 0x3C, 0x54);
 }

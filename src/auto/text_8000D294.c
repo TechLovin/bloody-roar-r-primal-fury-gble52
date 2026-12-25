@@ -14,6 +14,9 @@
 #include "sysdolphin/baselib/objalloc.h"
 #include "dolphin/dvd.h"
 #include "string.h"
+#include "auto/text_80006680.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/random.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
@@ -61,7 +64,6 @@ typedef struct {
     s32 unk14;
 } Unk801AA3A8;
 extern Unk801AA3A8 fileCache;
-extern s32 osHeapBlockCount;
 typedef struct PNode { u32 *item; void *prev; struct PNode *next; } PNode;
 typedef struct FileReq {
     u32 flags;
@@ -84,9 +86,9 @@ typedef struct FileReqList {
 } FileReqList;
 FileReqList fileReqs;
 
+extern FileReqList fileReqs;
 /* Unlinks a request from the list and returns its slot to the pool. */
 static inline void releaseFileReq(FileReq *item) {
-    extern FileReqList fileReqs;
     u32 *link;
     PNode *prev;
     PNode *next;
@@ -113,14 +115,10 @@ typedef struct { char pad0[0x14]; u32 f14; char pad18[8]; } E20;
 typedef struct { s32 f0; s32 f4; E20 *f8; } E4;
 typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
-extern s32 packMax;
 extern E88 *packTable;
 extern E88 *packFound;
-extern char mainHeap[];
 extern int heapAlloc();
 extern u8 sysWork[];
-extern u8 *hsdRandSeedPtr;
-extern s16 dbgOptions[];
 void heapFree();
 int heapAlloc();
 void *heapAllocEnd(char *heap, s32 size);
@@ -130,7 +128,6 @@ s32 heapCountUsed(s32 arg0);
 s32 poolCreate(s32 arg0, s32 arg1);
 extern void hsdDumpClassStat(int, int, int);
 extern char lbl_8017B8B8[];
-extern char gobjAllocData[];
 extern char lbl_801FD8B8;
 
 s32 fileUpdate(void) {
@@ -167,8 +164,6 @@ s32 fileUpdate(void) {
 }
 
 s32 fileReqTask(u32 *arg0, u32 arg1) {
-    extern char mainHeap[];
-    extern FileReqList fileReqs;
     s32 discErrorCheck();
     s32 heapAlloc(void *, u32);
     s32 heapAllocEnd(void *, u32);
@@ -298,7 +293,6 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
 }
 
 int fileReqGetCount() {
-    extern FileReqList fileReqs;
     PNode *n;
     s32 i = 0;
     if (fileReqs.pool == NULL) {
@@ -472,7 +466,6 @@ s32 fileReqLoadAram(s32 arg0, s32 arg1) {
 
 void fileReqInit(s32 arg0) {
     extern s32 poolCreate(s16, s32);
-    extern FileReqList fileReqs;
     char *p = (char *)&fileReqs;
     char *n;
     if (arg0 == 0) {
@@ -502,7 +495,6 @@ void fileReqInit(s32 arg0) {
 }
 
 s32 fileReqFree(u32 *arg0) {
-    extern FileReqList fileReqs;
     char *p = (char *)&fileReqs;
     u32 *prev;
     u32 *next;
@@ -547,7 +539,6 @@ void fileReqFreeAll(void) {
 }
 
 void *fileReqNew(const char *arg1) {
-    extern FileReqList fileReqs;
     char *p = (char *)&fileReqs;
     s32 *node;
     s32 *head;
@@ -575,7 +566,6 @@ void *fileReqNew(const char *arg1) {
 }
 
 s32 fileReqFind(char *name) {
-    extern FileReqList fileReqs;
     s32 s;
     char *e;
     char **p;

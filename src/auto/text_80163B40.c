@@ -5,9 +5,9 @@
 #include "sysdolphin/baselib/pobj.h"
 #include "sysdolphin/baselib/state.h"
 #include "dolphin/gx.h"
-
-extern f32 perfGlyphW;
 extern f32 perfGlyphH;
+extern f32 perfGlyphW;
+
 extern u8 perfFont[][13];
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
@@ -125,8 +125,6 @@ f32 DrawASCII(int ch, Col801643D8 col, f32 px, f32 py) {
     return perfGlyphW;
 }
 
-extern f32 perfGlyphW;
-extern f32 perfGlyphH;
 extern u8 perfLineWidth;
 void perfGraphSetup(u8 arg0, f32 farg0, f32 farg1) {
     s32 sp14[12];

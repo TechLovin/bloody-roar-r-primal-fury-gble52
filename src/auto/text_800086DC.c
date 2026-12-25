@@ -7,6 +7,7 @@
 #include "sysdolphin/baselib/pobj.h"
 #include "sysdolphin/baselib/state.h"
 #include "dolphin/gx.h"
+#include "auto/text_80006680.h"
 
 typedef struct {
     char gpr;
@@ -19,7 +20,6 @@ typedef struct {
 #define va_start_(ap, fmt) __builtin_va_info(&ap)
 
 typedef struct Obj8958 { int flags; int b; int count; int max; int entries; int next; f32 cursorX; f32 cursorY; f32 marginX; f32 offsetY; f32 charWidth; f32 charHeight; u8 lineWidth; u8 red; u8 green; u8 blue; u8 alpha; } Obj8958;
-extern char mainHeap[];
 Obj8958 dbgText;
 typedef struct Ent8D70 { s32 next, kind, x, y, color; f32 charWidth, charHeight; char text[0x80]; } Ent8D70;
 extern int heapAlloc();

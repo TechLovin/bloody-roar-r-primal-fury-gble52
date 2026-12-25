@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+extern void *psGenerators;
+
 typedef struct HSD_psTexGroup {
     u32 num;
     s32 fmt;

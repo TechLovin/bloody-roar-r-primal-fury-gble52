@@ -28,8 +28,19 @@
 #include "dolphin/mtx.h"
 #include "stdio.h"
 #include "string.h"
+#include "auto/text_80006680.h"
+extern char lbl_80198EC0[];
+extern char lbl_801FEE6C[4];
+extern char lbl_801FEE84[4];
+extern f32 lbl_80201304;
+extern f32 lbl_80201308;
+extern f32 lbl_80201318;
+extern f32 lbl_80201350;
+extern f32 lbl_80201354;
+extern f64 lbl_80201348;
+extern s32 **fxViewControlPool;
+extern u8 padStates[];
 
-extern u8 gobjKindJObj;
 
 static inline void fl_push(s32 **head, s32 *n) {
     *--n = (s32)*head;
@@ -110,15 +121,11 @@ extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
 typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 typedef struct { u8 pad0[0x98]; f32 f98; f32 f9C; f32 fA0; f32 fA4; f32 fA8; f32 fAC; } S7358B;
-extern u8 gobjKindLObj;
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern u32 padAll[];
-extern f32 *sinTable;
 extern void HSD_JObjWalkTree(void *, void *, int);
-extern char mainHeap[];
 extern int heapAlloc();
 extern u8 sysWork[];
-extern s16 pauseState[];
 extern char lbl_801FD918;
 extern char lbl_801FD920;
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
@@ -153,8 +160,6 @@ static inline s32 eobj_check3(EObj *o) {
     return r;
 }
 
-extern f32 *sinTable;
-extern f32 *sinTable;
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
@@ -177,11 +182,7 @@ typedef struct Obj75D4 {
 } Obj75D4;
 void modelUpdate(EOwner *p);
 extern s32 gobjGetRenderPass(s32);
-extern u8 padStates[];
 extern void *memset(void *, int, u32);
-extern u8 gobjKindJObj;
-extern u8 gobjKindLObj;
-extern u8 gobjKindCObj;
 extern s32 *gobjPLinkHeads;
 extern f32 lbl_80201300;
 typedef struct PadEntry {
@@ -277,7 +278,6 @@ void vecFromPolarX(f32 *out, s32 x, s32 y) {
 }
 
 void vec2Lerp(void *arg0, void *arg1, void *arg2, f32 farg0) {
-    extern f32 lbl_80201318;
     f32 temp_f3;
 
     temp_f3 = lbl_80201318 - farg0;
@@ -328,8 +328,6 @@ void mtxFromYAxis(f32 *out, f32 *in) {
 }
 
 void mtxFromYDir(f32 *arg0, f32 *arg1) {
-    extern f32 lbl_80201304;
-    extern f32 lbl_80201318;
     extern f32 lbl_8020131C;
     V3C5500 c, a, b;
     V3C5500 *pc = &c;
@@ -836,8 +834,6 @@ HSD_CObjDesc fxViewCamDesc = {
 extern char lbl_801FEE10;
 extern f32 cos(f32);
 extern f32 sin(f32);
-extern f32 lbl_80201304;
-extern f32 lbl_80201308;
 extern f32 lbl_80201320;
 extern f32 lbl_80201324;
 void fxViewCamCreate(void) {
@@ -876,17 +872,11 @@ void fxViewCamUpdate(u8 *arg0) {
     extern s32 lbl_801FEE24;
     extern s32 lbl_801FEE28;
     extern s32 lbl_801FEE2C;
-    extern f32 lbl_80201304;
-    extern f32 lbl_80201308;
-    extern f32 lbl_80201318;
     extern f32 lbl_80201328;
     extern f32 lbl_8020132C;
     extern f32 lbl_80201330;
     extern f64 lbl_80201338;
     extern f32 lbl_80201340;
-    extern f64 lbl_80201348;
-    extern f32 lbl_80201350;
-    extern f32 lbl_80201354;
     extern f64 lbl_80201358;
     extern f32 lbl_80201360;
     extern f32 lbl_80201364;
@@ -1036,7 +1026,6 @@ void fxViewDrawTarget(void) {
 }
 
 void fxViewCamFree(s32 arg0) {
-    extern char mainHeap[];
     void heapFree(void *, s32);
     heapFree(mainHeap, arg0);
 }
@@ -1050,7 +1039,6 @@ HSD_LObjDesc fxViewLightDesc = {
 HSD_LObjDesc fxViewAmbientDesc = {NULL, &fxViewLightDesc, 0, 0, {40, 40, 40, 255}, NULL, NULL, NULL};
 
 void fxViewLightCreate(void) {
-    extern u8 gobjKindLObj;
     void GObj_SetupGXLink(void *, void *, s32, s32);
     void *a;
     s32 n;
@@ -1123,7 +1111,6 @@ void fxViewToolsCreate(void) {
 }
 
 void fxViewFileCreate(void) {
-    extern char mainHeap[];
     extern char lbl_80199848[];
     extern char lbl_801FEE38;
     void *heapAlloc(void *, s32);
@@ -1240,7 +1227,6 @@ s32 fxViewFileUpdate(FileMenu *menu) {
 }
 
 void fxViewFileFree(s32 arg0) {
-    extern char mainHeap[];
     void heapFree(void *, s32);
     heapFree(mainHeap, arg0);
 }
@@ -1255,16 +1241,11 @@ char lbl_801998F8[] = "    Z  LCM(%f)\n";
 char lbl_80199908[] = " A:SET  B:BACK \n";
 
 void fxViewModelMenu(u8 *arg0) {
-    extern u8 padStates[];
     extern u8 lbl_801C62E0[];
-    extern u8 lbl_80198EC0[];
     extern s32 lbl_801FEE68;
     extern s32 fxTestParam;
-    extern char lbl_801FEE6C;
     extern char lbl_801FEE70;
     extern char lbl_801FEE78;
-    extern f64 lbl_80201348;
-    extern f32 lbl_80201350;
     S7358B *b = (S7358B *)lbl_801C62E0;
     char *s = (char *)lbl_80198EC0;
     u32 *pad = (u32 *)(padStates + 0x20);
@@ -1315,7 +1296,7 @@ void fxViewModelMenu(u8 *arg0) {
     }
     dbgMoveTo(0x28, 0x24);
     dbgPrintf(s + 0x9EC, arg0 + 0x258);
-    dbgPrintf(&lbl_801FEE6C);
+    dbgPrintf((const char *) &lbl_801FEE6C);
     dbgPrintf(s + 0xA00);
     dbgPrintf(&lbl_801FEE70, lbl_801FEE68);
     dbgPrintf(s + 0xA0C);
@@ -1324,7 +1305,7 @@ void fxViewModelMenu(u8 *arg0) {
     dbgPrintf(s + 0xA28, *p1);
     p2 = &b->fA0;
     dbgPrintf(s + 0xA38, *p2);
-    dbgPrintf(&lbl_801FEE6C);
+    dbgPrintf((const char *) &lbl_801FEE6C);
     dbgPrintf(s + 0xA48);
     dbgMoveTo(0x14, (fxTestParam + 6) * 0xC);
     dbgPrintf(&lbl_801FEE78);
@@ -1386,10 +1367,8 @@ void fxViewModelCreate(s32 arg0, s32 arg1, f32 *arg2) {
 char lbl_8019991C[4][12] = {"trans", "scale", "quaternion", "rotation"};
 
 void fxViewModelUpdate(JointViewer *arg0) {
-    extern char lbl_80198EC0[];
     extern s32 lbl_801FEE7C;
     extern s32 lbl_801FEE80;
-    extern char lbl_801FEE84[4];
     extern f64 pow(f64, f64);
     extern void modelUpdate(void *);
     char *s = lbl_80198EC0;
@@ -1620,9 +1599,6 @@ void fxViewPrintMObj(u32 *p, s32 arg1, s32 *arg2) {
 }
 
 void fxViewEditAObj(void *a, s32 arg1, s32 *arg2) {
-    extern f32 lbl_80201350;
-    extern u8 padStates[];
-    extern char lbl_80198EC0[];
     u8 *arg0 = a;
     char *s = lbl_80198EC0;
     f32 *p;
@@ -1673,7 +1649,6 @@ void fxViewEditAObj(void *a, s32 arg1, s32 *arg2) {
     *arg2 += 1;
 }
 
-extern char lbl_80198EC0[];
 /*
  * GUESS: the next three functions are not in the game. The linker dropped them as unused, but
  * their strings are still in .data between those of fxViewEditAObj and fxViewPrintTObj. Only the
@@ -1780,9 +1755,6 @@ void fxViewPrintTObj(void *a, s32 arg1, s32 *arg2) {
 }
 
 void fxViewEditMaterial(u8 *arg0, s32 *arg1, s32 *arg2) {
-    extern f32 lbl_80201350;
-    extern f32 lbl_80201354;
-    extern u8 padStates[];
     char *s = lbl_80198EC0;
     switch (*arg1 - *arg2) {
     case 1:
@@ -1882,7 +1854,6 @@ extern char lbl_8019A04C[];
 extern char lbl_8019A060[];
 extern char lbl_8019A078[];
 extern char lbl_80199908[];
-extern char lbl_801FEE6C[4];
 void fxViewModelFree(s32 *arg0) {
     modelFreeTree(*arg0);
     heapFree(mainHeap, (s32)arg0);
@@ -1925,7 +1896,6 @@ void fn_800C89D8(void) {
 }
 
 void fxViewTxgFree(s32 arg0) {
-    extern char mainHeap[];
     void heapFree(void *, s32);
     heapFree(mainHeap, arg0);
 }
@@ -1973,7 +1943,6 @@ void fxViewLoadParticles(void) {
 
 void fxViewParticleCreate(void) {
     extern char lbl_8019A70C[];
-    extern char mainHeap[];
     void *heapAlloc(void *, s32);
     void GObj_SetupGXLink(s32, void *, s32, s32);
     void *p;
@@ -1985,9 +1954,7 @@ void fxViewParticleCreate(void) {
 }
 
 extern void psStartParticle(s32, s32, s32);
-extern char lbl_801FEE84[4];
 void fxViewParticleUpdate(s32 *arg0) {
-    extern u8 padStates[];
     s32 *p;
     u32 *flags = (u32 *)(padStates + 0x20);
     char *s = lbl_80198EC0;
@@ -2052,20 +2019,17 @@ void fxViewParticleDraw(void) {
 }
 
 void fxViewParticleFree(s32 arg0) {
-    extern char mainHeap[];
     void heapFree(void *, s32);
     heapFree(mainHeap, arg0);
 }
 
 void fxViewControlInit(void) {
     extern char fxViewControlUpdate[];
-    extern char mainHeap[];
-    extern s32 fxViewControlPool;
     s32 poolCreate(s32, s32);
     void *heapAlloc(void *, s32);
     s32 h;
     s32 *p;
-    fxViewControlPool = poolCreate(0x20, 0x44);
+    fxViewControlPool = (s32 **) poolCreate(0x20, 0x44);
     h = GObj_Create(0xB, 0xA, 0);
     HSD_GObj_SetupProc((void *) h, fxViewControlUpdate, 0);
     p = heapAlloc(mainHeap, 0x18);
@@ -2079,8 +2043,6 @@ void fxViewControlInit(void) {
 }
 
 void fxViewControlFree(char *arg0) {
-    extern char mainHeap[];
-    extern s32 fxViewControlPool;
     char *n = *(char **)(arg0 + 0xC);
     char *b;
     char *a;
@@ -2095,7 +2057,7 @@ void fxViewControlFree(char *arg0) {
         }
         n = *(char **)(n + 8);
     }
-    heapFree(mainHeap, fxViewControlPool);
+    heapFree(mainHeap, (s32) fxViewControlPool);
     heapFree(mainHeap, (s32)arg0);
 }
 
@@ -2110,7 +2072,6 @@ static inline void linkItem(s32 *list, char *item) {
 }
 
 s32 fxViewAddControl(s32 arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
-    extern s32 **fxViewControlPool;
     extern char lbl_801FEE88;
     extern char *gobjFindInLink(s32, s32);
     char *name = arg1;
@@ -2159,7 +2120,6 @@ s32 fxViewAddControl(s32 arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
 }
 
 extern char *gobjFindInLink(s32, s32);
-extern s32 **fxViewControlPool;
 
 static inline s32 removeItem(char *item) {
     char *a;

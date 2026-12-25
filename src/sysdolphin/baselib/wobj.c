@@ -8,6 +8,10 @@
 #include "sysdolphin/baselib/spline.h"
 #include "sysdolphin/baselib/wobj.h"
 #include "dolphin/mtx.h"
+#include "sysdolphin/baselib/object.h"
+extern char hsdWObj[];
+extern char lbl_801FF298;
+extern char lbl_801FF2A4;
 
 typedef struct F170C { u8 pad[0x18]; u32 f18; } F170C;
 typedef struct F170B { u8 pad[0x18]; F170C *f18; } F170B;
@@ -64,7 +68,6 @@ void WObjUpdateFunc(F170A *arg0, s32 arg1, f32 *arg2) {
     extern void HSD_WObjSetPositionZ(void *, f32);
     extern char lbl_801A6F14[];
     extern char lbl_801A6F20[];
-    extern char lbl_801FF298;
     extern char lbl_801FF2A0;
     u8 sp14[0xC];
     F170C *temp;
@@ -137,8 +140,6 @@ void HSD_WObjInit(Dst80156308 *arg0, Src80156308 *arg1) {
 }
 
 void **HSD_WObjLoadDesc(void **arg0) {
-    extern char lbl_801FF298;
-    extern char lbl_801FF2A4;
     void **var_r31;
 
     if (arg0 != NULL) {
@@ -427,9 +428,6 @@ void wobjAddPositionZ(Hd *h, f32 farg0) {
 }
 
 s32 HSD_WObjAlloc(void) {
-    extern char hsdWObj[];
-    extern M2C_UNK lbl_801FF298;
-    extern M2C_UNK lbl_801FF2A4;
     extern char *wobjDefaultClass;
     void *var_r31;
 
@@ -441,13 +439,11 @@ s32 HSD_WObjAlloc(void) {
 }
 
 void WObjRelease(void *self) {
-    extern char hsdWObj[];
     HSD_RObjRemoveAll((u32) (*(void **)((char *)self + 0x1C)));
     HSD_AObjRemove(*(void **)((char *)self + 0x18));
     (*(void (**)(void *))(*(char **)(hsdWObj + 0x14) + 0x30))(self);
 }
 
-extern char hsdWObj[];
 extern u32 wobjDefaultClass;
 void WObjAmnesia(u32 self) {
     if (self == wobjDefaultClass) {
@@ -457,8 +453,6 @@ void WObjAmnesia(u32 self) {
 }
 
 void WObjInfoInit(void) {
-    extern char hsdWObj[];
-    extern char hsdObj[];
     void WObjLoad(void *);
     void WObjUpdateFunc(void *);
     hsdInitClassInfo(hsdWObj, hsdObj, hsdWObj + 0x84, hsdWObj + 0x9C, 0x44, 0x20);

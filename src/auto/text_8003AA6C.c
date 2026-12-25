@@ -6,16 +6,12 @@
 #include "auto/text_8003AA6C.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_80042844.h"
+#include "auto/text_8000984C.h"
+extern u8 saveData[];
 
 typedef struct { u8 pad[0x88]; u16 buf[16]; s16 head; s16 tail; s16 idle; } InputHist;
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-extern s16 optionData[];
-extern s16 dbgOptions[];
-extern u8 saveData[];
-extern u8 saveData[];
-extern s16 optionData[];
-extern s16 dbgOptions[];
 typedef struct { u32 on[16]; u32 off[16]; u32 idle; u32 count; } InputTimer;
 
 static inline void InputHist_Init(u8 *p) {

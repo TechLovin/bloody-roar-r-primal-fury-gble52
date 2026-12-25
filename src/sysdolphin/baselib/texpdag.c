@@ -3,8 +3,8 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/texp.h"
 #include "sysdolphin/baselib/texpdag.h"
-
 extern u8 lbl_801A7B30[];
+
 extern u8 lbl_801FF398[];
 typedef struct E8015 {
     u8 pad0[0x24];
@@ -283,7 +283,6 @@ void make_full_dependancy_mtx(s32 n, u32 *src, u32 *dst) {
     } while (changed != 0);
 }
 
-extern u8 lbl_801A7B30[];
 typedef struct TExpRes8015 {
     u8 pad0[0x14];
     struct { u8 color; u8 alpha; } reg[8];

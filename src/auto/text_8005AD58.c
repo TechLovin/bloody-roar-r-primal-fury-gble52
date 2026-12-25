@@ -27,9 +27,10 @@
 #include "sysdolphin/baselib/controller.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/random.h"
-
-extern u8 lbl_80180DC8[];
+#include "auto/text_80006680.h"
 extern char lbl_801FE530;
+extern u8 lbl_80180DC8[];
+
 typedef struct DebugMenu {
     u8 pad0[0x24];
     s16 sysMode;
@@ -43,11 +44,7 @@ typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt
 extern GSt gameWork;
 extern u32 padAll[];
 extern u8 sysWork[];
-extern s16 optionData[];
-extern s16 optionData[];
-extern char mainHeap[];
 extern u8 padStates[][0x40];
-extern s16 dbgOptions[];
 extern char lbl_801FE488;
 extern char lbl_801FE490;
 extern char lbl_801FE498;
@@ -226,8 +223,6 @@ s32 dbgStartMenuItem(u8 *arg0, u16 arg1) {
     return 0;
 }
 
-extern u8 lbl_80180DC8[];
-extern char lbl_801FE530;
 s32 bootLoadTask(s32 *w, u32 arg1) {
     u8 *b = lbl_80180DC8;
     if (arg1 != 0) {

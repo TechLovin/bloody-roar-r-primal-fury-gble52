@@ -14,6 +14,14 @@
 #include "game/d_put.h"
 #include "game/mc_main.h"
 #include "stdio.h"
+#include "auto/text_8004A6F8.h"
+extern s16 menuWork[];
+extern s16 moviePlayerSel;
+extern s32 menuBarAlpha[];
+extern s32 menuTextAlpha[];
+extern u8 padStates[];
+extern u8 saveData[];
+extern u8 sysWork[];
 
 typedef struct { u16 f[25]; } Rec64130;
 typedef struct O65 { u8 pad0[4]; u32 flags; u32 animFlags; u8 pad0C[0x18]; s32 posTime; s32 colorTime; u8 pad2C[0x10]; s32 sizeTime; s32 uvTime; u8 pad44[8]; s32 x; s32 destX; s32 y; s32 destY; s32 color; s32 destColor; s32 w; s32 destW; s32 h; s32 destH; u8 pad74[0x40]; f32 destU0; f32 destV0; f32 destU1; f32 destV1; f32 destU2; f32 destV2; f32 destU3; f32 destV3; u8 padD4[8]; char *text; u8 padE0[9]; u8 image; } O65;
@@ -155,12 +163,8 @@ typedef struct F68E90Pair { u32 a, b; } F68E90Pair;
 extern F68E90Pair lbl_80200B5C;
 s32 padConfigHide();
 extern u8 lbl_80181170[];
-extern s32 titleSelection;
 extern u32 padAll[];
 extern u8 lbl_8018508C[];
-extern s32 titleMenuCount;
-extern u8 sysWork[];
-extern s16 optionData[];
 
 typedef struct Unlocks12C { u8 pad0[0x24]; u32 unlockedChrs; } Unlocks12C;
 #define UNLOCKS (((Unlocks12C *)optionData)->unlockedChrs)
@@ -183,7 +187,6 @@ static inline void swapRecords(CharRecord *rec, int a, int b) {
 
 /* y position (16.16) of a table row, the rows spread over the screen's height */
 #define ROW_Y(row) ((0x119 / menuWork[0x15] * (row) + 0x87) << 16)
-extern s16 menuWork[];
 /* the same for a table that starts at top */
 static inline s32 rowY(int row, int top) {
     return (0x119 / menuWork[0x15] * row + top) << 16;
@@ -270,15 +273,8 @@ static inline void placeIcons(O65 **items, s32 *sel, Lbl80178CE8 *tbl) {
     }
 }
 
-extern s16 dbgOptions[];
-extern u8 saveData[];
 void *memcpy(void *, const void *, unsigned long);
-extern u8 saveData[];
-extern s16 optionData[];
-extern s16 dbgOptions[];
 void *memcpy(void *, const void *, unsigned long);
-extern u8 padStates[];
-extern char *chrNames[];
 
 /* one line of the win count ranking: rank, name, character, wins */
 static inline void formatRankWins(RecordText *text, char **line, char **rank, RankEntry *e) {
@@ -880,10 +876,6 @@ s32 menuBarAlpha[11];
 
 s32 menuLoadPage(u32 arg0) {
     typedef struct PadSave2D { u8 pad0[0x914]; s16 maps[4][8]; } PadSave2D;
-    extern s16 menuWork[];
-    extern s16 optionData[];
-    extern u8 saveData[];
-    extern s16 moviePlayerSel;
     s16 *rt = menuWork;
     s32 *g = (s32 *)&gameWork;
     PadRow *rows;
@@ -984,9 +976,6 @@ s32 menuLoadPage(u32 arg0) {
 }
 
 s32 menuStorePage(s32 arg0) {
-    extern s16 menuWork[];
-    extern s16 optionData[];
-    extern u8 saveData[];
     s16 *rt = menuWork;
     u32 *f;
     s32 i;
@@ -1072,7 +1061,6 @@ s32 menuStorePage(s32 arg0) {
 }
 
 s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
-    extern s16 moviePlayerSel;
     s16 *rt = menuWork;
     MenuValues *text = (MenuValues *)lbl_80181170;
     O65 **items;
@@ -1218,7 +1206,6 @@ typedef struct GameOptions {
     ButtonConfig config[4];
 } GameOptions;
 
-extern s16 menuWork[];
 
 static inline void resetButtonConfig(ButtonConfig *config) {
     config->button[1] = 0;
@@ -1846,7 +1833,6 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
 #define LOCKED(v, n, flags, bit) ((v) == (n) && !((flags) & (bit)))
 #define VALUE(n) (menuWork[n])
 #define EXTRA(n) (lbl_801AC798[n])
-    extern s16 moviePlayerSel;
     extern void padRumbleSet(s32, s32);
     extern s32 statsShowVersus(void *, s32, void *);
     MenuValues *text = (MenuValues *)lbl_80181170;
@@ -2943,7 +2929,6 @@ s32 statsMoveMatrix(u8 *arg0, s32 arg1, void *unused2) {
 }
 
 s32 statsShowOverall(u8 *arg0) {
-    extern u8 saveData[];
     CharRecord rec[18];
     int order[18];
     RecordText *text = (RecordText *)lbl_80181170;
@@ -3054,7 +3039,6 @@ s32 statsShowOverall(u8 *arg0) {
 }
 
 s32 statsShowVersus(u8 *arg0, s32 arg1) {
-    extern u8 saveData[];
     CharRecord rec[18];
     RecordText *text = (RecordText *)lbl_80181170;
     B65 *b = (B65 *)(arg0 + 0xAC);
@@ -4370,8 +4354,6 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
     extern s32 lbl_801850C4[];
     extern u32 lbl_80200B64;
     extern u32 lbl_80200B68;
-    extern u8 padStates[];
-    extern u8 sysWork[];
     Item60 *it;
     u8 *b = arg0;
     u8 *pl = arg0;
@@ -4601,8 +4583,6 @@ s32 moviePlayerOpen(void *arg0) {
 }
 
 s32 moviePlayerClose(u8 *arg0, void *arg1) {
-    extern s32 menuTextAlpha[];
-    extern s32 menuBarAlpha[];
     u8 *tbl = (u8 *)&lbl_80178CE8;
     Spr80068578 *a, *b;
     s32 i, n, v;
@@ -4694,7 +4674,6 @@ s32 moviePlayerIsUnlocked(u32 id) {
 
 s32 moviePlayerUpdate(u8 *arg0, void *arg1) {
     extern s32 moviePlayerWait;
-    extern s16 moviePlayerSel;
     extern const s16 moviePlayerIds[];
     u8 *p = arg0 + 0xac;
     u8 *q;
@@ -4903,8 +4882,6 @@ s32 cheatsOpen(void *arg0) {
 }
 
 s32 cheatsClose(u8 *arg0, void *arg1) {
-    extern s32 menuTextAlpha[];
-    extern s32 menuBarAlpha[];
     u8 *tbl = (u8 *)&lbl_80178CE8;
     Spr80068578 *a, *b;
     s32 i, n, v;

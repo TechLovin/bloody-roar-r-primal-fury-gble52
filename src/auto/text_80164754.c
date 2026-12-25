@@ -50,7 +50,6 @@ void perfGraphAddSorted(u32 arg0, s32 arg1) {
     }
 }
 
-extern ListNode80164 *perfGraphs;
 void perfGraphAdd(u32 arg0) {
     perfGraphAddSorted(arg0, 0x80);
 }

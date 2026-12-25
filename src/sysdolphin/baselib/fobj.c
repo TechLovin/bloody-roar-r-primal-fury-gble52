@@ -58,11 +58,9 @@ typedef struct M8014683C {
 } M8014683C;
 void HSD_AObjRemove(Obj8013F8EC *arg0);
 void *HSD_FObjGetAllocData(void) {
-    extern char fobjAllocData[];
     return fobjAllocData;
 }
 void HSD_FObjInitAllocData(void) {
-    extern char fobjAllocData[];
     HSD_ObjAllocInit(fobjAllocData, 0x30, 4);
 }
 typedef struct HSD_FObj {
@@ -452,13 +450,11 @@ HSD_FObj *HSD_FObjLoadDesc(HSD_FObjDesc *desc) {
     return NULL;
 }
 void *HSD_FObjAlloc(void) {
-    extern char fobjAllocData[];
     void *new = HSD_ObjAlloc(fobjAllocData);
     HSD_ASSERT(0x2F3, new);
     memset(new, 0, sizeof(HSD_FObj));
     return new;
 }
-extern char fobjAllocData[];
 void HSD_FObjFree(HSD_FObj *fobj) {
     HSD_ObjFree(fobjAllocData, (s32)fobj);
 }

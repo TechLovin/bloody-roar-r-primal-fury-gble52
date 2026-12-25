@@ -21,6 +21,7 @@
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/tev.h"
 #include "dolphin/mtx.h"
+extern u8 videoConfig[];
 
 static inline void unlink_node(void **x) {
     void **p = (void **)x[2];
@@ -86,7 +87,6 @@ typedef struct F123S { F123F fl; u8 pad[0xA0]; u8 *unkA4; u8 *unkA8; } F123S;
 
 typedef struct { f32 x, y, z; } V3_8001295C;
 typedef struct { f32 x, y, z, w; } V4_8001295C;
-extern f32 *sinTable;
 typedef struct { s16 count; s32 f4; void *f8; void *fC; } L440;
 extern L440 modelList;
 extern void HSD_JObjWalkTree(void *, void *, int);
@@ -94,7 +94,6 @@ typedef struct Ent12 {
     char pad0[0xB0];
     void *obj;
 } Ent12;
-extern char mainHeap[];
 extern int heapAlloc();
 extern char lbl_801FD918;
 extern char lbl_801FD920;
@@ -166,8 +165,6 @@ static inline void eobj_set_mtx_dirty(EObj *o) {
     }
 }
 
-extern f32 *sinTable;
-extern f32 *sinTable;
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
@@ -346,7 +343,6 @@ void *modelCreate(void *arg0, s32 arg1, s32 arg2) {
 
 void modelHookJoints(EOwner *, s32);
 void modelFree(void *arg0) {
-    extern char mainHeap[];
     extern void heapFree(void *, void *);
     extern void HSD_JObjRemoveAll(s32);
     void **p = (void **)arg0;
@@ -492,7 +488,6 @@ static inline f32 sqrtf_80010778(f32 x) {
 }
 
 void axisToMtxSRT(f32 *m, f32 *v, f32 *scale, f32 *pos, u32 unused) {
-    extern f32 *sinTable;
     extern void PSMTXConcat(void *, void *, void *);
     f32 rot[3][4];
     f32 inv, a, b, e, t, s, c;
@@ -1437,7 +1432,6 @@ void modelDrawGroup(E14Grp *grp, E14Obj *gobj, u32 pass) {
 
 extern s32 gobjGetRenderPass(s32);
 void modelGXProc(void *arg0, u32 arg1) {
-    extern u8 videoConfig[];
     u32 *p;
     s32 v;
     s32 t;
@@ -1600,7 +1594,6 @@ s32 camFreeAll(void) {
 
 void camGXProc(u8 *arg0) {
     extern void HSD_FogSet(s32);
-    extern u8 videoConfig[];
     HSD_StateInvalidate(-1);
     if (HSD_CObjSetCurrent((char *) (*(s32 *)(arg0 + 0x28))) != 0) {
         gobjRunGXLinks((char *) arg0, 7);

@@ -6,6 +6,7 @@
 #include "ctype.h"
 #include "dolphin/gx.h"
 #include "string.h"
+#include "auto/text_80006680.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
@@ -20,7 +21,6 @@ extern PHead assetList;
 /* Debug reports are compiled out; their arguments are still evaluated. */
 #define SCENE_REPORT (void)
 
-extern char mainHeap[];
 extern int heapAlloc();
 void heapFree();
 int heapAlloc();
@@ -114,7 +114,6 @@ s32 assetFreeByFlags(u32 arg0, u32 arg1) {
 }
 
 u32 assetFree(u32 *arg0) {
-    extern char mainHeap[];
     void heapFree(void *, void *);
     PEnt *e = (PEnt *)arg0;
     PNode *ret;
@@ -581,7 +580,6 @@ void assetReportPtl(void *particle) {
 void *assetAlloc(void *arg0, u32 arg1) {
     void heapAlloc(void *, void *);
     void heapAllocEnd(void *, void *);
-    extern char mainHeap[];
     if (arg1 == 0U) {
         heapAlloc(mainHeap, arg0);
     } else {
@@ -599,7 +597,6 @@ void *assetLoadFile(void *arg0, u32 arg1) {
 
 void assetFreeArchive(u8 *p) {
     void heapFree(void *, void *);
-    extern char mainHeap[];
     if (p != NULL) {
         if (!(*(u32 *)(p + 0x3c) & 1)) {
             if (*(u32 *)(p + 0x20) != 0U) heapFree(mainHeap, *(void **)(p + 0x20));

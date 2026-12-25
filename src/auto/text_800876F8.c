@@ -20,6 +20,7 @@
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/mtx.h"
+extern char lbl_80187508[];
 
 extern u32 padAll[];
 extern u8 sysWork[];
@@ -144,7 +145,6 @@ void menuTestClose(s32 arg0) {
 }
 
 void drawTestCreate(void) {
-    extern char lbl_80187508[];
     s32 *temp_r3;
 
     texIdSet(txgLoad((s32)lbl_80187508, 0x800), 0x69);
@@ -155,13 +155,11 @@ void drawTestCreate(void) {
     }
 }
 
-extern s16 pauseState[];
 extern f32 drawTestScroll;
 extern void primAddSprite(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
 extern void primAddTriStrip(void *, void *, void *, void *, void *, u16, u32, s32, u16);
 s32 drawTestTask(s32 *arg0, u32 arg1) {
     extern void primAddDisc(f32 *, u32 *, f32 *, f32, f32, u8, u32, s32, u16); /* used differently here than in its header */
-    extern char lbl_80187508[];
     char *str = lbl_80187508;
     if (arg1 != 0) {
         if (arg1 & 1) {

@@ -5,6 +5,8 @@
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/memory.h"
 #include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
 
 typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; s32 t0, t1; } P8;
 typedef struct L163Node { struct L163Node *next; u8 cnt; u8 pad[3]; u32 *vals; } L163Node;
@@ -62,12 +64,10 @@ typedef struct Node8016360C {
     void (*cb)(struct Node8016360C *, s32);
 } Node8016360C;
 extern void *gobjDrawCurrent;
-extern u8 *gobjGXLinkHeads;
 extern u64 __shr2u(u64, s32);
 typedef struct LNode { struct LNode *next; u8 val; } LNode;
 void HSD_JObjDispAll(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3);
 extern Fl161 gobjRunState[];
-extern u8 gobjProcAllocData[];
 extern Nd161 *gobjProcRunning;
 void HSD_GObjProc_RemoveProc(Nd161 *n);
 void HSD_GObjFree(N163 *n);
@@ -77,9 +77,6 @@ void HSD_GObj_RunProcs(void) {
     extern u8 HSD_GObjLibInitData;
     extern s32 gobjProcCurrent;
     extern Nd388 *gobjProcNext;
-    extern s32 gobjProcPriority;
-    extern s32 gobjProcStamp;
-    extern Nd388 **gobjProcHeads;
     extern void gobjMovePLink(s32, s32, u8, u8, s32);
 #define FL ((Fl388 *)gobjRunState)
     s32 i;
@@ -91,7 +88,7 @@ void HSD_GObj_RunProcs(void) {
     }
     for (i = 0; i <= (s32)(&HSD_GObjLibInitData)[2]; i++) {
         gobjProcPriority = i;
-        for (n = gobjProcHeads[i]; n != NULL; n = gobjProcNext) {
+        for (n = (Nd388 *) gobjProcHeads[i]; n != NULL; n = gobjProcNext) {
             gobjProcNext = n->next;
             if (n->stamp != gobjProcStamp) {
                 n->stamp = gobjProcStamp;
@@ -165,7 +162,6 @@ void gobjRunGXLinks(char *arg0, u32 arg1) {
 void gobjRunCameras(void) {
     extern M2C_UNK HSD_GObjLibInitData;
     extern Node8016360C *gobjCameraCurrent;
-    extern u8 *gobjGXLinkHeads;
     Node8016360C *temp_r31;
     Node8016360C *var_r30;
     Node8016360C **p;
@@ -254,10 +250,6 @@ void gobjUnrefFog(void *arg0) {
 void gobjInitObjKinds(s32 arg0) {
     u8 gobjAddObjTable(s32, char *);
     extern char gobjLibRemoveTable[];
-    extern u8 gobjKindFog;
-    extern u8 gobjKindJObj;
-    extern u8 gobjKindLObj;
-    extern u8 gobjKindCObj;
     u8 v;
 
     v = gobjAddObjTable(arg0, gobjLibRemoveTable);
@@ -288,16 +280,10 @@ void gobjGetInitDefaults(void *arg0) {
 #pragma dont_inline on
 void HSD_GObjInit(L163Cfg *cfg) {
     extern L163Pair HSD_GObjLibInitData;
-    extern u32 *gobjRemoveFuncs;
     extern s32 gobjCameraCurrent;
     extern s32 gobjProcCurrent;
-    extern s32 gobjProcStamp;
     extern s32 *gobjGXLinkTails;
-    extern s32 *gobjPLinkTails;
-    extern s32 *gobjProcHeads;
     extern s32 *gobjProcLinkTable;
-    extern u8 gobjAllocData[];
-    extern u8 gobjProcAllocData[];
     s32 i, n;
     L163Node *p;
     gobjInitObjKinds((s32)cfg);

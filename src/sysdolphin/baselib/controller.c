@@ -3,6 +3,7 @@
 #include "sysdolphin/baselib/controller.h"
 #include "sysdolphin/baselib/rumble.h"
 #include "dolphin/pad.h"
+extern u8 HSD_PadLibData[];
 
 typedef struct PadEnt150 {
     u16 bits;
@@ -45,7 +46,6 @@ typedef struct PadSlot {
     u8 pad40[2];
     u8 b42;
 } PadSlot;
-extern u8 HSD_PadLibData[];
 u8 HSD_PadGetRawQueueCount(void) {
     s32 en;
     u8 v;
@@ -219,7 +219,6 @@ static inline f32 sqrt_150(f32 d) {
 }
 
 void HSD_PadADConvertCheck1(s32 *arg0, s8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    extern u8 HSD_PadLibData[];
     extern f32 atan2(f32, f32);
     u8 *g = HSD_PadLibData;
     f32 len;

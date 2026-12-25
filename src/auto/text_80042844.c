@@ -14,8 +14,15 @@
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/mtx.h"
 #include "math.h"
-
+#include "auto/text_8000984C.h"
+#include "sysdolphin/baselib/gobj.h"
+extern char jumptable_8017F3D0[];
+extern f32 lbl_80200708;
 extern f32 lbl_8020070C;
+extern f32 lbl_80200710;
+extern f32 lbl_80200750;
+extern u8 padStates[];
+
 extern f64 lbl_80200728;
 extern f64 lbl_80200730;
 
@@ -24,8 +31,6 @@ extern f64 lbl_80200730;
 #define CGI(o) M2C_FIELD(padStates, u32 *, o)
 
 typedef struct { f32 x, y, z; } Vec_E1D48;
-extern f32 lbl_80200708;
-extern f32 lbl_8020070C;
 
 static inline void fightCamGetTargetMtx_norm(Vec_E1D48 *v) {
     f32 l = PSVECMag((Vec *) v);
@@ -49,8 +54,6 @@ static inline void fightCamGetTargetMtx_cross(Vec_E1D48 *a, Vec_E1D48 *b, Vec_E1
 #define W43(o) (*(s32 *)(p + (o)))
 
 typedef struct { f32 x, y, z; } V3_455E8;
-extern f32 lbl_80200708;
-extern f32 lbl_8020070C;
 typedef struct Fn4463C {
     u32 flags;
     char pad04[0x34];
@@ -58,18 +61,8 @@ typedef struct Fn4463C {
     char pad3C[0xC];
     s32 i48;
 } Fn4463C;
-extern f32 lbl_80200708;
-extern f32 lbl_8020070C;
-extern f32 lbl_80200710;
 extern f32 lbl_80200714;
-extern f32 *sinTable;
 extern u8 sysWork[];
-extern s16 pauseState[];
-extern f32 *sinTable;
-extern f32 *sinTable;
-extern s16 dbgOptions[];
-extern s16 dbgOptions[];
-extern u8 padStates[];
 void fightCamInit(s32 *p) {
     f32 *f = (f32 *)p;
     p[0] = 0;
@@ -211,9 +204,6 @@ void fightCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
 }
 
 void fightCamDolly(s32 arg0, f32 farg0, f32 farg1) {
-    extern f32 lbl_80200708;
-    extern f32 lbl_8020070C;
-    extern f32 lbl_80200750;
     f32 sp24[3];
     f32 sp18[3];
     f32 pad;
@@ -630,7 +620,6 @@ static inline void camPrintDir(CamDebug *cam, CamVec *v, char *fmt) {
 }
 
 void fightCamDebugDraw(CamDebug *cam, s32 arg1) {
-    extern char jumptable_8017F3D0[];
     char *s = jumptable_8017F3D0;
     f32 a[3];
     f32 b[3];
@@ -1017,7 +1006,6 @@ void fightCamReset(Camera430E8 *cam, s32 arg1) {
 }
 
 void fightCamSetMode(void *arg0, s32 arg1) {
-    extern f32 lbl_80200708;
     f32 z;
     M2C_FIELD(arg0, s32 *, 8) = 0;
     M2C_FIELD(arg0, s32 *, 4) = arg1;
@@ -1037,9 +1025,6 @@ void fightCamRun(s32 *p, s32 arg1) {
     extern void fightCamDebugDraw(void *, s32);
     extern void fightCamUpdate(void *, s32);
     extern void fightCamReset(void *, s32);
-    extern u8 padStates[];
-    extern s16 dbgOptions[];
-    extern s16 pauseState[];
     if (dbgOptions[0] >= 3) {
         switch (p[1]) {
         case 2:
@@ -1206,7 +1191,6 @@ void fightCamApplyAll(char *p, char *q) {
     }
 }
 
-extern char jumptable_8017F3D0[];
 extern f32 lbl_80200764;
 extern s32 camGetCObj();
 
@@ -1240,7 +1224,6 @@ void fightCamPrint(u8 *arg0, s32 unused1) {
 #pragma pop
 
 void fightCamShake(s32 arg0, s32 arg1) {
-    extern f32 lbl_8020070C;
     extern f64 lbl_80200838;
     s32 v = arg0;
     f32 z;
@@ -1435,9 +1418,6 @@ void fightCamGetTargetMtx(f32 *out, CamTarget *a, s32 ia, s32 ib, s32 flag) {
     }
 }
 
-extern f32 lbl_8020070C;
-extern f32 lbl_80200710;
-extern f32 lbl_80200750;
 extern f32 lbl_80200844;
 extern f32 lbl_80200848;
 extern f32 lbl_8020084C;
@@ -1477,7 +1457,6 @@ s32 mirrorCamInit(void) {
 }
 
 static inline void camInitGObj(u8 *n, s32 id) {
-    extern u8 gobjKindCObj;
     void GObj_SetupGXLinkMax(void *, void *, s32);
     gobjSetObj(n, gobjKindCObj, id);
     GObj_SetupGXLinkMax(n, camGXProc, 0xA);
@@ -1520,7 +1499,6 @@ s32 camGetAngleY(s32 unused) {
 f32 stageGetFighterDepth(void *arg0) {
     extern void GObj_SetupGXLinkMax(void *, void *, s32);
     extern void *gobjFind(s32);
-    extern u8 gobjKindCObj;
     f32 a[3];
     f32 b[3];
     f32 pad[12];

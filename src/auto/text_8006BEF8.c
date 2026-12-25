@@ -12,6 +12,8 @@
 #include "auto/text_8008DFB4.h"
 #include "auto/text_800B083C.h"
 #include "game/d_put.h"
+#include "auto/text_80006680.h"
+extern u8 scrHandlers[];
 
 typedef struct Fn6D1D8Slot {
     s32 wait;
@@ -47,18 +49,12 @@ extern GSt gameWork;
 extern u32 padAll[];
 extern void scrInit(Obj6D *, s32, s32, s32);
 extern s32 scrTask();
-extern char mainHeap[];
 extern int heapAlloc();
 extern u8 sysWork[];
-extern s16 optionData[];
-extern s16 pauseState[];
-extern s16 dbgOptions[];
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
-extern s16 optionData[];
-extern s16 dbgOptions[];
 extern u8 padStates[];
 extern void *memset(void *, int, u32);
 extern u8 videoConfig[];
@@ -593,9 +589,8 @@ s32 scrTask(O6D *p, s32 flags) {
 
 typedef u32 *(*Fn6D1D8Handler)(Fn6D1D8Obj *, Fn6D1D8Slot *, u32 *);
 int scrRun(Fn6D1D8Obj *obj) {
-    extern Fn6D1D8Handler scrHandlers[];
     Fn6D1D8Ctx *ctx = obj->threads;
-    Fn6D1D8Handler *tbl = scrHandlers;
+    Fn6D1D8Handler *tbl = (Fn6D1D8Handler *) scrHandlers;
     Fn6D1D8Slot *slot;
     u32 *h;
     s32 i;
@@ -671,7 +666,6 @@ int scrRun(Fn6D1D8Obj *obj) {
 }
 
 static inline u32 *runCommands(Fn6D1D8Obj *obj, Fn6D1D8Slot *slot, u32 *cmd) {
-    extern u8 scrHandlers[];
     do {
         cmd = (*(Fn6D1D8Handler *)(scrHandlers + ((*cmd >> 22) & 0x3FC)))(obj, slot, cmd);
     } while (cmd != NULL);
@@ -679,7 +673,6 @@ static inline u32 *runCommands(Fn6D1D8Obj *obj, Fn6D1D8Slot *slot, u32 *cmd) {
 }
 
 s32 scrSendMessage(u8 *arg0, s32 a1, u32 *arg2) {
-    extern u8 scrHandlers[];
     u8 *s = *(u8 **)(arg0 + 0x10);
     u8 *p;
     s32 saved;

@@ -20,17 +20,23 @@
 #include "sysdolphin/baselib/shadow.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
-
+#include "auto/text_80006680.h"
+#include "sysdolphin/baselib/gobjplink.h"
 extern f32 lbl_802001D0;
 extern f64 lbl_802001D8;
 extern f64 lbl_802001E0;
+extern u8 *padConfigCur;
+extern u8 *padConfigDefault;
+extern u8 HSD_PadLibData[];
 extern u8 lbl_8017B838[];
+extern u8 lbl_8017B858[];
+extern u8 padConfig[];
+
 u8 padQueue[0x284];
 u8 padConfig[0x20];
 u32 padAll[0x10];
 typedef struct Blk32 { s32 w[8]; } Blk32;
 extern u32 padAll[];
-extern char mainHeap[];
 typedef struct ObjA3 {
     u8 pad0[2];
     u8 state;
@@ -52,13 +58,10 @@ extern char lbl_801FD870;
 extern char lbl_801FD878;
 extern char lbl_801FD880;
 extern u8 sysWork[];
-extern s16 optionData[];
-extern s16 pauseState[];
 void dbgMenuDraw(ObjA3 *);
 void dbgMenuPrintCursor(ObjA3 *);
 void dbgMenuPrintBlank(ObjA3 *);
 void dbgMenuMove(ObjA3 *);
-extern s16 dbgOptions[];
 void *memset(void *, int, unsigned long);
 void heapFree();
 void padInit(void) {
@@ -76,13 +79,7 @@ void padRetraceCallback(s32 unused0) {
     HSD_PadRenewRawStatus(v, sysWork);
 }
 
-extern u8 lbl_8017B838[];
-extern u8 lbl_8017B858[];
-extern u8 padConfig[];
 extern u8 padQueue[];
-extern u8 HSD_PadLibData[];
-extern u8 *padConfigCur;
-extern u8 *padConfigDefault;
 void padSetDefaultConfig(u8 *arg0) {
     if (arg0 == (u8 *)1) {
         arg0 = lbl_8017B838;
@@ -97,11 +94,6 @@ void padSetDefaultConfig(u8 *arg0) {
     padSetConfig(arg0);
 }
 
-extern u8 lbl_8017B858[];
-extern u8 padConfig[];
-extern u8 HSD_PadLibData[];
-extern u8 *padConfigCur;
-extern u8 *padConfigDefault;
 u8 *padSetConfig(u8 *arg0) {
     u8 *prev = padConfigCur;
     if (arg0 == NULL) {
@@ -156,7 +148,6 @@ void padFlush() {
     HSD_PadFlushQueue(1);
 }
 
-extern f32 lbl_802001D0;
 void padClear(void) {
     s32 *p = (s32 *)padQueue;
     f32 f;
@@ -234,9 +225,6 @@ void padClear(void) {
     ((f32 *)p)[0x3B0 / 4] = f;
 }
 
-extern f32 lbl_802001D0;
-extern f64 lbl_802001D8;
-extern f64 lbl_802001E0;
 void padUpdateStickDir(u8 *arg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
     f32 atan2(f32, f32);
     f32 len, ang, t, diff;
@@ -830,7 +818,6 @@ void pauseHold(s32 arg0) {
 }
 
 void pauseInit(s32 arg0) {
-    extern s16 dbgOptions[];
     pauseState[0] = 0;
     pauseState[1] = 0;
     pauseState[2] = 0;
@@ -858,7 +845,6 @@ void pauseInit(s32 arg0) {
 }
 
 void pauseExit(void) {
-    extern char mainHeap[];
     extern void heapFree(void *, u32);
     u32 *p = (u32 *)((char *)pauseState + 0xC);
     if (*p != 0) {
@@ -934,7 +920,6 @@ s32 pauseUpdate(void *arg) {
 
 void sysInitHSD(void) {
     extern char GXNtsc480IntDf[];
-    extern char gobjAllocData[];
     extern struct { u8 pad[0x3C]; s32 f3c; } videoConfig;
     extern void GXInit(void *, s32);
     extern void HSD_GObjInit(void *);

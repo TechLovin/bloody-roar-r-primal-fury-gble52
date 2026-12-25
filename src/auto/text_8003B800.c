@@ -17,6 +17,8 @@
 #include "game/d_put.h"
 #include "game/gl_shad.h"
 #include "stdio.h"
+#include "auto/text_8000984C.h"
+extern s32 lbl_801FE110;
 
 typedef struct { u8 pad0[0x18]; s32 f18; } T18;
 extern void opponentsInit();
@@ -24,19 +26,14 @@ typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 fie
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u8 sysWork[];
-extern s16 optionData[];
-extern s16 pauseState[];
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
 typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
-extern s16 dbgOptions[];
 void *memset(void *, int, unsigned long);
 
 struct EOwner;
 void modelUpdate(EOwner *p);
-extern s16 optionData[];
-extern s16 dbgOptions[];
 typedef struct PadInput8003B800 { u8 pad0[0x28]; u32 pressed; u8 pad2C[0x14]; } PadInput8003B800;
 extern PadInput8003B800 padStates[];
 typedef struct Player8003B800 { u16 flags; s16 f2; s16 index; s16 state; s32 f8; s32 color; s32 f10; s32 playTime; s32 stateTime; u8 pad1C[0x154]; } Player8003B800;
@@ -744,7 +741,6 @@ void chrInitWork(s32 *p, s16 *q, s32 arg2, s32 unused3) {
 
 void *chrCreateForPlayer(s16 *arg0, s32 arg1) {
     extern void *memset(void *, int, u32);
-    extern s32 lbl_801FE110;
     u8 sp10[0x100];
     u8 *r31;
     u8 *r30;
@@ -780,7 +776,6 @@ void *chrCreateForPlayer(s16 *arg0, s32 arg1) {
 }
 
 void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    extern s32 lbl_801FE110;
     extern void *memset(void *, int, u32);
     u8 sp24[0x100];
     u8 *r24;

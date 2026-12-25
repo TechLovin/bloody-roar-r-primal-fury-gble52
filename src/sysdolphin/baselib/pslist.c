@@ -3,13 +3,12 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/memory.h"
 #include "sysdolphin/baselib/pslist.h"
+#include "sysdolphin/baselib/particle.h"
+extern void *psParticleFree;
 
 extern char lbl_801A84F0[];
 extern char lbl_801A8534[];
 extern s32 psParticleLists[];
-extern u16 psParticlePeak;
-extern u16 psParticleCount;
-extern void *psParticleFree;
 typedef struct PoolObj {
     struct PoolObj *next;
     s32 unk4;
@@ -32,7 +31,6 @@ typedef struct PoolNode {
 static u32 psListChanged[16];
 static u32 lbl_801FCD88[16];
 s32 psParticleLists[16];
-extern void *psParticleFree;
 s32 psInitParticleList(s32 n) {
     int i;
     s32 j;
@@ -56,7 +54,6 @@ s32 psInitParticleList(s32 n) {
 }
 
 extern u32 psListChanged[];
-extern void *psParticleFree;
 void psFreeParticleList(void) {
     PoolObj *p;
     PoolObj *next;

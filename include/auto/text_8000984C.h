@@ -3,6 +3,10 @@
 
 #include "common.h"
 
+extern s16 optionData[46];
+extern s16 dbgOptions[56];
+extern s16 pauseState[12];
+
 void padInit(void);
 void padRetraceCallback(s32 unused0);
 void padSetDefaultConfig(u8 *arg0);

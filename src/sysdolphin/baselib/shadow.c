@@ -15,6 +15,7 @@
 #include "sysdolphin/baselib/tobj.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
+extern char shadowAllocData[];
 
 typedef struct S8015818C_Rect { u32 img_ptr; u16 w; u16 h; } S8015818C_Rect;
 typedef struct S8015818C_Inner { u8 pad[0x58]; S8015818C_Rect *imagedesc; } S8015818C_Inner;
@@ -52,12 +53,10 @@ void HSD_JObjDispAll(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3);
 
 ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *arg0, void *arg1);
 void *HSD_ShadowGetAllocData(void) {
-    extern char shadowAllocData[];
     return shadowAllocData;
 }
 
 void HSD_ShadowInitAllocData(void) {
-    extern char shadowAllocData[];
     HSD_ObjAllocInit(shadowAllocData, 0x28, 4);
 }
 
@@ -72,7 +71,6 @@ static inline void *shadowTObjAlloc(void) {
 }
 
 void *HSD_ShadowAlloc(void) {
-    extern char shadowAllocData[];
     char *p = HSD_ObjAlloc(shadowAllocData);
     memset(p, 0, 0x28);
     *(void **)(p + 4) = HSD_CObjAlloc();
@@ -92,7 +90,6 @@ void *HSD_ShadowAlloc(void) {
 
 void HSD_ShadowRemove(void *arg0) {
     extern void HSD_MObjDeleteShadowTexture(void *);
-    extern char shadowAllocData[];
     u8 *self = arg0;
     u32 *q;
     void **o;

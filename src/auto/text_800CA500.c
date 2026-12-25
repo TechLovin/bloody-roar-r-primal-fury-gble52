@@ -17,6 +17,13 @@
 #include "dolphin/dtk.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
+#include "auto/text_8000984C.h"
+#include "game/eft_main.h"
+extern char btlHitWork[];
+extern s32 **fxModelPool;
+extern s32 **fxScriptPool;
+extern u8 padStates[];
+extern u8 videoConfig[];
 
 static inline s32 *fl_pop(s32 **head) {
     s32 *n = *head;
@@ -156,7 +163,6 @@ extern f32 lbl_80201404;
 #define FX_SIN(angle) (sinTable[(((angle) + 2) >> 2) & 0x3FFF])
 #define FX_COS(angle) (sinTable[((((angle) + 2) >> 2) + 0x1000) & 0x3FFF])
 
-extern f32 *sinTable;
 static inline void fx_mtx_rot(f32 deg, f32 (*m)[4], char axis) {
     s32 angle = lbl_80201404 * deg;
     PSMTXRotTrig(m, axis, FX_SIN(angle), FX_COS(angle));
@@ -174,35 +180,23 @@ typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
 typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 unk8; s32 unkC; } AllocNode;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-extern char btlHitWork[];
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern u32 padAll[];
-extern f32 *sinTable;
 extern u8 sysWork[];
-extern s16 optionData[];
-extern s16 pauseState[];
-extern f32 *sinTable;
-extern f32 *sinTable;
-extern s16 dbgOptions[];
 void *memset(void *, int, unsigned long);
 s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
 f32 colFindDeepest(LstHead *arg0, void *arg1);
 void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
 void *memcpy(void *, const void *, unsigned long);
-extern s16 optionData[];
-extern s16 dbgOptions[];
 void *memcpy(void *, const void *, unsigned long);
-extern u8 padStates[];
 extern void *memset(void *, int, u32);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
 #undef memcpy
 
-extern u8 videoConfig[];
-extern char btlHitWork[];
 s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
 extern void psStartParticle(s32, s32, s32);
 u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
@@ -210,9 +204,6 @@ u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void *memset(void *, int, u32);
     extern void *memcpy(void *, const void *, u32);
     extern char lbl_8019A940[];
-    extern s32 **fxModelPool;
-    extern s32 **fxScriptPool;
-    extern s32 fxTaskPool;
     FxTree *trees[8];
     FxOwner *obj;
     s32 i;
@@ -281,9 +272,6 @@ fail:
 }
 
 u8 *fxCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 **fxModelPool;
-    extern s32 **fxScriptPool;
-    extern s32 fxTaskPool;
     extern void *taskCreateFromPool(s32, void *, s32);
     extern void *memset(void *, s32, u32);
     s32 i;
@@ -329,8 +317,6 @@ fail:
 
 s32 fxSetModel(FxOwner *obj, s32 arg1, u32 arg2) {
     extern char lbl_8019A940[];
-    extern s32 **fxModelPool;
-    extern s32 **fxScriptPool;
     extern void *memcpy(void *, const void *, u32);
     FxTree *tree;
     s32 i;
@@ -404,8 +390,6 @@ void fxCopyMaterials(FxOwner *obj) {
 
 extern s32 **fxHitPool;
 extern s32 **fxAnimPool;
-extern s32 **fxModelPool;
-extern s32 **fxScriptPool;
 void fxFree(s32 *arg0) {
     s32 **p;
     s32 *m;
@@ -681,8 +665,6 @@ s32 fxTask(u8 *arg0, u32 arg1) {
 }
 
 void fxGetGlobal(s32 c, s32 *out) {
-    extern u8 padStates[];
-    extern u8 videoConfig[];
     switch (c) {
     case 0x1D: *out = (s32)sysWork; break;
     case 0x1E: *out = (s32)padStates; break;
@@ -797,7 +779,6 @@ u32 *fxGetTwoOperands(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
 
 u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
     extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
-    extern s16 pauseState[];
     extern u32 HSD_Rand();
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
     s32 *x;
@@ -1888,7 +1869,6 @@ static inline FxDobj *fx_part_first_dobj(FxPart *part) {
 u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
     extern void modelUpdate(void *);
     extern void modelSetupMtx(void *);
-    extern s32 **fxOpModelPool;
     s32 *a;
     s32 *b;
     u32 *q;
@@ -1958,7 +1938,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         break;
     }
     case 3: {
-        s32 **pool = fxOpModelPool;
+        s32 **pool = (s32 **) fxOpModelPool;
         s32 *head = *pool;
         FxSharedMat *shared;
         if (head == NULL) {
@@ -4604,7 +4584,6 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
     extern s32 psStartGeneratorJObjDelayed();
     extern void psSetPointJObj();
     extern s32 psStartParticle();
-    extern u32 parUserFuncs[];
     D4Obj *obj = (D4Obj *)arg0;
     u32 kind = (*p >> 16) & 0xFF;
     D7DE4Obj *o;

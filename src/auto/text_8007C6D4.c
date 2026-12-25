@@ -919,7 +919,6 @@ u32 *scrOpStage(void *a0, u8 *a1, u32 *p) {
     return p;
 }
 
-extern f32 *sinTable;
 extern u8 btlHitWork[];
 f32 motKeyToTime(void *, s32);
 s32 motTimeToKey(void *, f32);

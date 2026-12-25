@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+extern s32 chrAutoGuardCount;
+
 void chrDecideAction(); /* no parameter list: callers pass different arguments */
 void chrClearMotionRate(void *arg0, s32 unused1);
 void fn_8001C1B8(void *arg0, s32 arg1, s32 arg2);

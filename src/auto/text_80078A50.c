@@ -20,6 +20,7 @@
 #include "auto/text_8006BEF8.h"
 #include "auto/text_800885B4.h"
 #include "game/d_put.h"
+#include "auto/text_80006680.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
@@ -398,7 +399,6 @@ typedef struct PrimVec {
     f32 x, y, z;
 } PrimVec;
 
-extern char mainHeap[];
 extern u32 scrPrimTex;
 extern u32 scrPrimTexFlags;
 extern PrimVec *scrPrimPos;

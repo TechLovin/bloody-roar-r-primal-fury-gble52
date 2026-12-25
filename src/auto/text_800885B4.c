@@ -8,6 +8,7 @@
 #include "auto/text_8008DFB4.h"
 #include "game/d_put.h"
 #include "game/mc_main.h"
+#include "auto/text_8000984C.h"
 
 void primAddSprite(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
 extern void *memcpy(void *, const void *, unsigned long);
@@ -95,11 +96,8 @@ typedef struct Glob800897FC {
 extern Glob800897FC gameWork;
 extern u32 padAll[];
 extern u8 sysWork[];
-extern s16 pauseState[];
-extern s16 dbgOptions[];
 void *memset(void *, int, unsigned long);
 void *memcpy(void *, const void *, unsigned long);
-extern s16 dbgOptions[];
 void *memcpy(void *, const void *, unsigned long);
 extern void *memset(void *, int, u32);
 

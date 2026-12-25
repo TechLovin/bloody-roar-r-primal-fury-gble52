@@ -16,8 +16,16 @@
 #include "dolphin/dtk.h"
 #include "dolphin/mtx.h"
 #include "string.h"
+#include "sysdolphin/baselib/gobj.h"
+extern f32 lbl_802011B8;
+extern s32 *gobjPLinkHeads;
+extern s32 jobjCountDObjs;
+extern s32 jobjCountJoints;
+extern s32 jobjCountMObjs;
+extern s32 jobjFindDepth;
+extern u8 saveData[];
+extern void *jobjFindNthResult;
 
-extern u8 gobjKindJObj;
 typedef struct N12B8 { u8 pad0[4]; struct N12B8 *next; struct N12B8 *f8; u8 padC[4]; struct N12B8 *child; } N12B8;
 
 static inline f32 absBits(f32 x) {
@@ -27,7 +35,6 @@ static inline f32 absBits(f32 x) {
 
 extern f32 lbl_802011BC;
 typedef struct { u8 pad0[4]; f32 stickX, stickY, subStickX, subStickY, analogL, analogR; u8 pad1c[8]; u32 held; u8 pad28[0x2C]; f32 f54, f58; } Blk_801A8C74;
-extern f32 lbl_802011B8;
 
 static inline f32 fabs_bits(f32 v) {
     *(u32 *)&v &= 0x7FFFFFFF;
@@ -42,19 +49,9 @@ typedef struct LblObjB { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8
 typedef struct Node800B { u8 pad0[8]; struct Node800B *next; u8 padC[4]; struct Node800B *child; } Node800B;
 typedef struct Seq800B { u32 flags; u32 *data; s32 count; u16 wait; u16 val; s32 last; s32 idx; } Seq800B;
 typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
-extern u8 gobjKindLObj;
 extern u32 padAll[];
-extern f32 *sinTable;
-extern char mainHeap[];
 extern int heapAlloc();
-extern s16 pauseState[];
-extern f32 *sinTable;
-extern f32 *sinTable;
-extern s16 dbgOptions[];
 int heapAlloc();
-extern u8 saveData[];
-extern u8 saveData[];
-extern s16 dbgOptions[];
 extern u8 padStates[];
 void fightCamPan(s32 arg0, f32 farg0, f32 farg1);
 typedef struct RunBuf {
@@ -66,8 +63,6 @@ typedef struct RunBuf {
     s32 pos;
     s32 total;
 } RunBuf;
-extern u8 gobjKindJObj;
-extern u8 gobjKindLObj;
 void vecZero(f32 *v) {
     v[0] = v[1] = v[2] = 0.0f;
 }
@@ -299,7 +294,6 @@ void vecDirToAngleDeg(f32 *arg0, f32 *arg1) {
 }
 
 void vecAngleToDirDeg(f32 *out, f32 *in) {
-    extern f32 *sinTable;
     f32 *tbl = sinTable;
     f32 y;
     f32 pad[2];
@@ -330,8 +324,6 @@ void fn_800B1104(void) {
 }
 
 void gobjAnimAll(u8 *p) {
-    extern u8 gobjKindJObj;
-    extern u8 gobjKindLObj;
     u8 t = p[6];
     if (t == gobjKindJObj) {
         void *q = *(void **)(p + 0x28);
@@ -347,11 +339,6 @@ void gobjAnimAll(u8 *p) {
 }
 
 void jobjCountReset(void) {
-    extern s32 jobjCountJoints;
-    extern s32 jobjCountDObjs;
-    extern s32 jobjCountMObjs;
-    extern s32 jobjFindDepth;
-    extern s32 jobjFindNthResult;
     jobjCountMObjs = 0;
     jobjCountDObjs = 0;
     jobjCountJoints = 0;
@@ -360,10 +347,6 @@ void jobjCountReset(void) {
 }
 
 s32 jobjCountGet(s32 arg0) {
-    extern s32 jobjCountJoints;
-    extern s32 jobjCountDObjs;
-    extern s32 jobjCountMObjs;
-    extern s32 jobjFindDepth;
     switch (arg0) {
     default:
         return jobjCountJoints;
@@ -376,16 +359,7 @@ s32 jobjCountGet(s32 arg0) {
     }
 }
 
-extern s32 jobjCountJoints;
-extern s32 jobjCountDObjs;
-extern s32 jobjCountMObjs;
-extern s32 jobjFindDepth;
-extern void *jobjFindNthResult;
-extern s32 *gobjPLinkHeads;
 void *jobjFindNth(Node800B *arg0, u32 arg1, s32 arg2) {
-    extern s32 jobjCountJoints;
-    extern s32 jobjFindDepth;
-    extern void *jobjFindNthResult;
     if (arg0 == NULL || jobjFindNthResult != NULL) {
         return jobjFindNthResult;
     }
@@ -446,8 +420,6 @@ static inline void reportRefCount(void *o) {
 }
 
 static inline void countMObjs(N12B8 *jobj) {
-    extern s32 jobjCountDObjs;
-    extern s32 jobjCountMObjs;
     N12B8 *dobj;
 
     for (dobj = (N12B8 *) HSD_JObjGetDObj(jobj); dobj != NULL; dobj = HSD_DObjGetNext(dobj)) {
@@ -462,7 +434,6 @@ static inline void countMObjs(N12B8 *jobj) {
 }
 
 static inline void countDObjs(N12B8 *jobj) {
-    extern s32 jobjCountDObjs;
     N12B8 *dobj = (N12B8 *) HSD_JObjGetDObj(jobj);
 
     if (dobj != NULL) {
@@ -477,8 +448,6 @@ void jobjCountTree(N12B8 *arg0, s32 arg1) {
     extern s32 lbl_80197350[];
     typedef struct { u8 d[0x100]; } Blk;
     extern Blk lbl_8017A208;
-    extern s32 jobjCountJoints;
-    extern s32 jobjFindDepth;
 
     if (arg0 == NULL) return;
     jobjCountJoints += 1;
@@ -519,7 +488,6 @@ void jobjCountTree(N12B8 *arg0, s32 arg1) {
 }
 
 s32 gobjFreeList(u8 arg0) {
-    extern s32 *gobjPLinkHeads;
     s32 n = 0;
     s32 v;
     while ((v = gobjPLinkHeads[arg0]) != 0) {
@@ -558,7 +526,6 @@ void strcatFlagNames(s32 arg0, s32 *arg1, u32 arg2) {
 }
 
 void testMenuInit(s32 *p, void *arg1, s16 arg2, s16 arg3) {
-    extern f32 lbl_802011B8;
     f32 f;
     *(s16 *)((char *)p + 8) = arg2;
     *(s16 *)((char *)p + 0xA) = arg3;
@@ -1611,7 +1578,6 @@ s32 objListLoadJObj(s32 unused0) {
 
 u8 testFrameWait(void) {
     s32 HSD_PadGetRawQueueCount();
-    extern s16 dbgOptions[];
     u8 r;
 
     if (dbgOptions[0] != 0) {
@@ -1632,7 +1598,6 @@ u8 testFrameWait(void) {
 
 void testFrameStart(void) {
     s32 HSD_PadGetRawQueueCount();
-    extern s16 dbgOptions[];
 
     if (dbgOptions[0] != 0) {
         HSD_PerfSetTotalTime();

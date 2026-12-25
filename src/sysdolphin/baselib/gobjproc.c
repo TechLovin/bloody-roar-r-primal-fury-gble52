@@ -3,6 +3,8 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/gobjproc.h"
 #include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/gobj.h"
+extern u8 HSD_GObjLibInitData;
 
 typedef struct Obj161F10 {
     u8 pad[0xC];
@@ -25,20 +27,16 @@ struct Nd161 { Nd161 *next0; Nd161 *next; Nd161 *prev; u8 lvl; u8 pad2[3]; Ty161
 #define HSD_ASSERT(line, cond) ((cond) ? ((void)0) : __assert("gobjproc.c", line, #cond))
 
 static inline Obj161F10 *GObjProcAlloc(void) {
-    extern u8 gobjProcAllocData[];
     Obj161F10 *gproc = HSD_ObjAlloc(gobjProcAllocData);
     HSD_ASSERT(0x1F, gproc);
     return gproc;
 }
 
+extern Nd161 **gobjProcLinkTable;
+extern Nd161 *gobjProcNext;
 void HSD_GObjProc_QueueProc(Nd161 *n) {
     extern Fl161 gobjRunState[];
-    extern u8 HSD_GObjLibInitData;
-    extern Nd161 *gobjProcNext;
-    extern s32 gobjProcPriority;
     extern Nd161 *gobjProcRunning;
-    extern Nd161 **gobjProcHeads;
-    extern Nd161 **gobjProcLinkTable;
     Nd161 *q;
     Ty161 *t;
     u8 lvl = n->lvl;
@@ -64,8 +62,8 @@ void HSD_GObjProc_QueueProc(Nd161 *n) {
             goto found;
         }
     }
-    n->next = gobjProcHeads[lvl];
-    gobjProcHeads[lvl] = n;
+    n->next = (Nd161 *) gobjProcHeads[lvl];
+    gobjProcHeads[lvl] = (s32) n;
     n->prev = NULL;
     goto done;
 found:
@@ -87,10 +85,6 @@ done:
 
 void HSD_GObjProc_UnqueueProc(Nd161 *n) {
     extern u8 gobjRunState[];
-    extern u8 HSD_GObjLibInitData;
-    extern Nd161 *gobjProcNext;
-    extern Nd161 **gobjProcHeads;
-    extern Nd161 **gobjProcLinkTable;
     s32 idx = n->type->idx;
     u8 lvl = n->lvl;
     if (((gobjRunState[0] >> 7) & 1) && n == gobjProcNext) {
@@ -107,7 +101,7 @@ void HSD_GObjProc_UnqueueProc(Nd161 *n) {
     if (n->prev != NULL) {
         n->prev->next = n->next;
     } else {
-        gobjProcHeads[lvl] = n->next;
+        gobjProcHeads[lvl] = (s32) n->next;
     }
     if (n->next != NULL) {
         n->next->prev = n->prev;
@@ -128,7 +122,6 @@ void HSD_GObjProc_UnlinkProcFromGObj(Nd161 *n) {
 }
 
 void *HSD_GObj_SetupProc(void *arg0, void *arg1, u8 pri) {
-    extern u8 HSD_GObjLibInitData;
     Obj161F10 *gproc = GObjProcAlloc();
     if (pri > (&HSD_GObjLibInitData)[2]) {
         __assert("gobjproc.c", 0xD8, "pri <= HSD_GObjLibInitData.gproc_pri_max");
@@ -143,7 +136,6 @@ void *HSD_GObj_SetupProc(void *arg0, void *arg1, u8 pri) {
 }
 
 extern Fl161 gobjRunState[];
-extern u8 gobjProcAllocData[];
 extern Nd161 *gobjProcRunning;
 void HSD_GObjProc_RemoveProc(Nd161 *n) {
     if (!gobjRunState[0].a && n == gobjProcRunning) {

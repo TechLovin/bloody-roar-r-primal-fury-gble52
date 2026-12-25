@@ -4,6 +4,8 @@
 #include "auto/text_800B083C.h"
 #include "game/d_put.h"
 #include "dolphin/mtx.h"
+#include "auto/text_80006680.h"
+extern f32 lbl_802002D0;
 
 typedef struct G16 {
     struct G16 *self;
@@ -55,7 +57,6 @@ typedef struct ColShape {
 } ColShape;
 typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
 typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
-extern char mainHeap[];
 extern int heapAlloc();
 extern u8 sysWork[];
 void heapFree();
@@ -152,7 +153,6 @@ static inline void init_node(G16 *p, G16 *h, s32 *cnt) {
 }
 
 G16 *colSetCreate(s32 arg0, O16 *arg1) {
-    extern char mainHeap[];
     extern void *heapAlloc(void *, s32);
     G16 *p;
     s32 i;
@@ -172,7 +172,6 @@ G16 *colSetCreate(s32 arg0, O16 *arg1) {
 }
 
 G16 *colSetCreateIn(s32 arg0, L16 *arg1) {
-    extern char mainHeap[];
     extern void *heapAlloc(void *, s32);
     G16 *p;
     s32 i;
@@ -198,7 +197,6 @@ G16 *colSetCreateIn(s32 arg0, L16 *arg1) {
 }
 
 void colSetFree(G16 *arg0, O16 *arg1) {
-    extern char mainHeap[];
     void heapFree(void *, void *);
     unlink_node(arg0, &arg1->cnt);
     heapFree(mainHeap, arg0);
@@ -269,7 +267,6 @@ void colSetChangeFlags(F7Set *a, s32 mode, s32 mask) {
 }
 
 void colSetLink(F7NodeA *a, F7ListA *b) {
-    extern f32 lbl_802002D0;
     f32 z;
     a->unk20 = 0;
     a->unk28 = 0;
@@ -289,7 +286,6 @@ void colSetLink(F7NodeA *a, F7ListA *b) {
     a->flags = 0;
 }
 
-extern f32 lbl_802002D0;
 void colSetUnlink(G16 *a, O16 *b) {
     unlink_node(a, &b->cnt);
 }

@@ -15,6 +15,7 @@
 #include "dolphin/dtk.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
+#include "auto/text_8000984C.h"
 
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
@@ -372,13 +373,8 @@ static inline void vadd3(f32 *r, f32 *a, f32 *b) {
 }
 
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern f32 *sinTable;
-extern char mainHeap[];
 extern int heapAlloc();
 extern u8 sysWork[];
-extern s16 pauseState[];
-extern f32 *sinTable;
-extern f32 *sinTable;
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
@@ -407,7 +403,6 @@ static inline E7BC *E7BC_setBuffers(E7BC *p, s32 items) {
 
 E7BC *fxTrailCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void fxTrailTask(void);
-    extern s32 fxTrailTaskPool;
     extern f32 lbl_80201478;
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
     extern void *taskCreateFromPool(s32, void *, s32);
@@ -472,7 +467,6 @@ static void Trail_SplinePoint(Vec_E1D48 *prev, Vec_E1D48 *cur, Vec_E1D48 *pos, V
 
 s32 fxTrailTask(DB918Obj *arg0, u32 arg1) {
     extern u8 sysWork[];
-    extern s16 pauseState[];
     extern void fxTrailAddPoint(void *);
     extern void HSD_GObjFree(s32);
     #define G ((DB918Glob *)sysWork)
@@ -897,14 +891,12 @@ void fxTrailDrawTip(char *arg0, char *arg1, f32 farg0, f32 farg1) {
 }
 
 void fxTrailFree(char *arg0) {
-    extern char mainHeap[];
     extern void heapFree(void *, s32);
     heapFree(mainHeap, *(s32 *)(arg0 + 0x44));
     taskDelete(arg0);
 }
 
 extern s32 fxTrailMultiTask(D67CObj *, u32);
-extern AllocNode **fxTrailMultiTaskPool;
 void *fxTrailMultiCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 off;
     s32 temp;
@@ -917,7 +909,7 @@ void *fxTrailMultiCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
     s32 step;
     s32 pad[5];
 
-    obj = (Fn800DD4D4Obj *)taskCreateFromPool(0x10, (s32)fxTrailMultiTask, fxTrailMultiTaskPool);
+    obj = (Fn800DD4D4Obj *)taskCreateFromPool(0x10, (s32)fxTrailMultiTask, (AllocNode **) fxTrailMultiTaskPool);
     if (obj == NULL) {
         return NULL;
     }
@@ -962,7 +954,6 @@ void *fxTrailMultiCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
 
 s32 fxTrailMultiTask(D67CObj *arg0, u32 arg1) {
     extern u8 sysWork[];
-    extern s16 pauseState[];
     extern void HSD_GObjFree(s32);
     D67CElem *e;
     s32 i;
@@ -1314,7 +1305,6 @@ void fxTrailMultiDrawScreen(O_DE148 *o) {
 }
 
 void fxTrailMultiFree(char *arg0) {
-    extern char mainHeap[];
     extern void heapFree(void *, s32);
     heapFree(mainHeap, *(s32 *)(arg0 + 0x14));
     taskDelete(arg0);
@@ -1365,7 +1355,6 @@ static inline Vec_E1D48 *Trail_AllocBuffers(s32 count, s32 points, s32 steps) {
 #pragma scheduling on
 s32 *fxTrailClawCreate(s32 arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     extern void fxTrailClawGXProc();
-    extern s32 fxTrailClawTaskPool;
     Vec_E1D48 *buf;
     Vec_E1D48 *next;
     s32 id;
@@ -1707,8 +1696,6 @@ void fxTrailClawFree(char *arg0) {
 
 E0 *fxTrailGlowCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void fxTrailGlowTask(void);
-    extern char mainHeap[];
-    extern s32 fxTrailGlowTaskPool;
     extern f32 lbl_80201478;
     extern void *heapAlloc(void *, s32);
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
@@ -1769,7 +1756,6 @@ E0 *fxTrailGlowCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 s32 fxTrailGlowTask(E007CObj *arg0, u32 arg1) {
     extern u8 sysWork[];
-    extern s16 pauseState[];
     extern void fxTrailGlowAddPoint(void *, s32);
     extern void HSD_GObjFree(s32);
     E007CNode *n;
@@ -2052,7 +2038,6 @@ void fxTrailGlowFree(char *arg0) {
 
 u8 *fxTrailBoltCreate(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5) {
     extern void fxTrailBoltTask(void);
-    extern s32 fxTrailBoltTaskPool;
     E0F10_Node *n;
     s32 h;
     E0F10 *p;
@@ -2109,7 +2094,6 @@ u8 *fxTrailBoltCreate(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5
 
 s32 fxTrailBoltTask(E10D8Obj *arg0, u32 arg1) {
     extern u8 sysWork[];
-    extern s16 pauseState[];
     extern void fxTrailBoltAddPoint(void *, void *);
     extern void HSD_GObjFree(s32);
     E10D8Item *it;
@@ -3143,7 +3127,6 @@ void fxSpriteGXProc(void *arg0, u32 arg1) {
 }
 
 void fxSpriteFree(s32 arg0) {
-    extern char mainHeap[];
     void heapFree(void *, s32);
     heapFree(mainHeap, arg0);
 }

@@ -3,6 +3,19 @@
 
 #include "common.h"
 
+extern s32 parFollowPool;
+extern s32 fxOpModelPool;
+extern s32 fxBoltPool;
+extern s32 fxBoltEntryPool;
+extern s32 fxBoltTaskPool;
+extern s32 fxSparkTaskPool;
+extern s32 fxTrailBoltTaskPool;
+extern s32 fxTrailGlowTaskPool;
+extern s32 fxTrailClawTaskPool;
+extern s32 fxTrailMultiTaskPool;
+extern s32 fxTrailTaskPool;
+extern s32 fxTaskPool;
+
 void fxPoolInit(void);
 void fxPoolFree(void);
 void fn_800C9E48(void *unused0);

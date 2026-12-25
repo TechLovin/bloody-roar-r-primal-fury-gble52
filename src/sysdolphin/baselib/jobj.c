@@ -13,6 +13,18 @@
 #include "sysdolphin/baselib/spline.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
+#include "sysdolphin/baselib/object.h"
+extern char hsdJObj[];
+extern char lbl_801A67E8[];
+extern char lbl_801A681C[];
+extern f32 lbl_80201BD8;
+extern f32 lbl_80201BE8;
+extern s32 jobjCurrent;
+extern s32 jobjUserCallbacks;
+extern s32 lbl_801FF148;
+extern s32 lbl_801FF150;
+extern s32 lbl_801FF158;
+extern u8 lbl_801A665C[];
 
 typedef struct V3_8014D028 { f32 x, y, z; } V3_8014D028;
 
@@ -36,7 +48,6 @@ static inline u8 *findChild8014C83C(u8 *self, u32 kind) {
 extern f32 acosf(f32);
 extern f32 lbl_80201C18;
 extern f32 lbl_80201C1C;
-extern f32 lbl_80201BD8;
 extern u8 lbl_8017B300[];
 extern M2C_UNK lbl_801FF174;
 extern M2C_UNK lbl_801FF178;
@@ -75,8 +86,6 @@ typedef struct Dst8014B558 {
 } Dst8014B558;
 
 static inline void **make8014B558(u32 *p, void *owner) {
-    extern M2C_UNK lbl_801FF150;
-    extern M2C_UNK lbl_801FF158;
     void **obj;
     if (p == NULL) {
         return NULL;
@@ -96,8 +105,6 @@ static inline void **make8014B558(u32 *p, void *owner) {
 typedef struct { u8 p0[0x44]; f32 f44; u8 p48[8]; f32 f50; f32 f54; u8 p58[8]; f32 f60; f32 f64; u8 p68[8]; f32 f70; f32 *scl; u8 p78[8]; s32 robj; } O8014D598b;
 typedef struct { u8 p0[0x50]; void (*update)(s32, s32, void *); } V8014D598;
 typedef struct { V8014D598 *vt; u8 p4[8]; O8014D598b *parent; u8 p10[4]; u32 flags; u8 p18[0x38]; f32 f50; u8 p54[0xC]; f32 f60; u8 p64[0xC]; f32 f70; u8 p74[0xC]; u32 robj; } O8014D598;
-extern f32 lbl_80201BD8;
-extern f32 lbl_80201BE8;
 extern f64 lbl_80201BF0;
 extern f32 lbl_80201C04;
 extern f64 lbl_80201C08;
@@ -119,8 +126,6 @@ struct Obj8014BCDC {
     Obj8014BCDC *next;
     Obj8014BCDC *parent;
 };
-extern M2C_UNK lbl_801FF148;
-extern M2C_UNK lbl_801FF150;
 typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; u32 padC; struct N14C1B8 *child; u32 flags; } N14C1B8;
 
 static inline int chk14C1B8(N14C1B8 *o) {
@@ -216,7 +221,6 @@ typedef struct BENode {
     struct BENode *child;
     u32 flags;
 } BENode;
-extern u8 lbl_801A665C[];
 typedef struct LNode4D4 { struct LNode4D4 *next; u8 pad4[0xF]; u8 f13; } LNode4D4;
 typedef struct Hd4D4 { u8 pad0[0x14]; LNode4D4 *fobj; } Hd4D4;
 typedef struct Obj4D4 { u8 pad0[8]; struct Obj4D4 *next; struct Obj4D4 *parent; struct Obj4D4 *child; u32 flags; s32 dobj; u8 pad1c[0x7C - 0x1C]; Hd4D4 *aobj; s32 robj; } Obj4D4;
@@ -255,9 +259,6 @@ typedef struct O858 { char pad0[0x10]; R858 *res; u32 flags; s32 dobj; char pad1
 typedef struct E858 { char pad0[8]; u32 id; s32 next; s32 dobjdesc; char pad1[0x28]; s32 robjdesc; } E858;
 extern void *memcpy(void *, const void *, u32);
 typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
-extern M2C_UNK lbl_801FF148;
-extern M2C_UNK lbl_801FF150;
-extern M2C_UNK lbl_801FF158;
 extern u8 lbl_801A68DC[];
 typedef struct Nd { u8 pad0[8]; struct Nd *next; struct Nd *parent; struct Nd *child; u32 flags; s32 val; } Nd;
 void HSD_AObjRemove(void *);
@@ -374,7 +375,6 @@ void HSD_JObjWalkTree0(Nd *o, void (*cb)(Nd *, s32, s32), s32 arg) {
     }
 }
 
-extern u8 lbl_801A665C[];
 extern void HSD_JObjWalkTree0(Nd *, void (*)(Nd *, s32, s32), s32);
 void HSD_JObjWalkTree(Nd *o, void (*cb)(Nd *, s32, s32), s32 arg) {
     Nd *g;
@@ -690,12 +690,10 @@ JOBJ_SETTER(HSD_JObjSetTranslateX, translate.x, 0x3A2)
 JOBJ_SETTER(HSD_JObjSetTranslateY, translate.y, 0x3B1)
 JOBJ_SETTER(HSD_JObjSetTranslateZ, translate.z, 0x3C0)
 
+extern void (*jobjDPtclCallback)(s32, u32, u32, HSD_JObj *);
+extern void (*jobjPtclTargetCallback)(HSD_JObj *, s32);
+extern void (*jobjSoundCallback)(s32);
 void JObjUpdateFunc(void *obj, u32 type, HSD_ObjData *val) {
-    extern char hsdJObj[];
-    extern JObjUserCallback *jobjUserCallbacks;
-    extern void (*jobjDPtclCallback)(s32, u32, u32, HSD_JObj *);
-    extern void (*jobjSoundCallback)(s32);
-    extern void (*jobjPtclTargetCallback)(HSD_JObj *, s32);
     char *base = hsdJObj;
     HSD_JObj *jobj = obj;
 
@@ -786,7 +784,7 @@ void JObjUpdateFunc(void *obj, u32 type, HSD_ObjData *val) {
     case 28:
     case 29: {
         JObjUserCallback *cb;
-        for (cb = jobjUserCallbacks; cb != NULL; cb = cb->next) {
+        for (cb = (JObjUserCallback *) jobjUserCallbacks; cb != NULL; cb = cb->next) {
             cb->func(jobj, type, val->iv);
         }
         break;
@@ -802,7 +800,7 @@ void JObjUpdateFunc(void *obj, u32 type, HSD_ObjData *val) {
     case 38:
     case 39: {
         JObjUserCallback *cb;
-        for (cb = jobjUserCallbacks; cb != NULL; cb = cb->next) {
+        for (cb = (JObjUserCallback *) jobjUserCallbacks; cb != NULL; cb = cb->next) {
             cb->func(jobj, type, val->fv);
         }
         break;
@@ -902,7 +900,6 @@ void HSD_JObjAnimAll(void *arg0) {
 
 void HSD_JObjDispAll(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3) {
     extern void HSD_JObjDisp(void *, void *, s32, s32);
-    extern s32 lbl_801FF158;
     extern s32 lbl_801FF164;
     f32 sp20[12];
     f32 sp8[2];
@@ -989,8 +986,6 @@ s32 JObjLoad(Dst8014B558 *dst, Src8014B558 *src, s32 arg2) {
 
 void **HSD_JObjLoadJoint(void **arg0) {
     extern void HSD_JObjResolveRefsAll(void *, void *);
-    extern M2C_UNK lbl_801FF150;
-    extern M2C_UNK lbl_801FF158;
     void **var_r31;
 
     if (arg0 == NULL) {
@@ -1011,8 +1006,6 @@ void **HSD_JObjLoadJoint(void **arg0) {
 }
 
 void HSD_JObjResolveRefs(O858 *o, E858 *e) {
-    extern M2C_UNK lbl_801FF158;
-    extern char hsdJObj[];
     char *base = hsdJObj;
     u16 *p;
     s32 r;
@@ -1047,7 +1040,6 @@ void HSD_JObjResolveRefs(O858 *o, E858 *e) {
 }
 
 void HSD_JObjResolveRefsAll(A960 *o, B960 *e) {
-    extern char hsdJObj[];
     char *base = hsdJObj;
     u16 *p;
     s32 r;
@@ -1095,8 +1087,6 @@ void HSD_JObjResolveRefsAll(A960 *o, B960 *e) {
 }
 
 void HSD_JObjUnref(void *arg0) {
-    extern char lbl_801A67E8[];
-    extern char lbl_801A681C[];
     register u8 *o = arg0;
     u16 *r;
     u16 *c;
@@ -1176,8 +1166,6 @@ void HSD_JObjUnrefThis(void *arg0) {
 
 void HSD_JObjRemoveAll(Obj8014BCDC *p) {
     extern void *HSD_JObjGetPrev(void *);
-    extern char lbl_801A67E8[];
-    extern char lbl_801A681C[];
     Obj8014BCDC *next;
     u16 *c1;
     u16 *c2;
@@ -1262,7 +1250,6 @@ void RecalcParentTrspBits(Nd *o) {
 }
 
 void HSD_JObjAddChild(BENode *arg0, BENode *arg1) {
-    extern char hsdJObj[];
     char *base = hsdJObj;
     BENode *n;
     if (arg0 == NULL || arg1 == NULL) {
@@ -1328,9 +1315,6 @@ Nd *HSD_JObjGetPrev(Nd *o) {
     return NULL;
 }
 
-extern M2C_UNK lbl_801FF148;
-extern M2C_UNK lbl_801FF150;
-extern M2C_UNK lbl_801FF158;
 s32 HSD_JObjGetDObj(void *arg0) {
     if (arg0 == NULL || !chk8014C0CC(arg0)) {
         return 0;
@@ -1420,9 +1404,6 @@ void HSD_JObjClearFlagsAll(N14C1B8 *arg0, u32 arg1) {
 }
 
 s32 HSD_JObjAlloc(void) {
-    extern char hsdJObj[];
-    extern M2C_UNK lbl_801FF150;
-    extern M2C_UNK lbl_801FF158;
     extern char *jobjDefaultClass;
     void *var_r31;
 
@@ -1502,8 +1483,6 @@ static inline void hsdDelete(HSD_Obj *o) {
 }
 
 void HSD_JObjSetCurrent(void *arg0) {
-    extern HSD_Obj *jobjCurrent;
-    extern char hsdJObj[];
     char *base = hsdJObj;
     HSD_Obj *jobj = arg0;
     HSD_Obj *o;
@@ -1514,7 +1493,7 @@ void HSD_JObjSetCurrent(void *arg0) {
             __assert(base + 0x1E0, 0x5D, base + 0x1EC);
         }
     }
-    if ((o = jobjCurrent) != NULL) {
+    if ((o = (HSD_Obj *) jobjCurrent) != NULL) {
         if (ref_DEC(o)) {
             if (M2C_FIELD(o, u16 *, 6) - 1 < 0) {
                 hsdDelete(o);
@@ -1530,11 +1509,10 @@ void HSD_JObjSetCurrent(void *arg0) {
             }
         }
     }
-    jobjCurrent = jobj;
+    jobjCurrent = (s32) jobj;
 }
 
 s32 HSD_JObjGetCurrent(void) {
-    extern s32 jobjCurrent;
     return jobjCurrent;
 }
 
@@ -1637,9 +1615,6 @@ static inline void ik_rsqrtf_to(f32 x, f32 *out) {
 }
 
 void resolveIKJoint1(IKJObj *jobj) {
-    extern M2C_UNK lbl_801FF148;
-    extern M2C_UNK lbl_801FF150;
-    extern M2C_UNK lbl_801FF158;
     extern f32 lbl_80201C00;
     extern u8 lbl_8017B2E8[];
     extern u8 lbl_8017B2F4[];
@@ -1878,7 +1853,6 @@ void resolveIKJoint2(void *arg0) {
 }
 
 
-extern f32 lbl_80201BD8;
 void HSD_JObjSetupMatrixSub(void *arg0) {
     O8014D598 *o = arg0;
 
@@ -1975,23 +1949,18 @@ void HSD_JObjSetMtxDirtySub(void *arg0) {
 }
 
 void HSD_JObjSetDPtclCallback(s32 arg0) {
-    extern s32 jobjDPtclCallback;
-    jobjDPtclCallback = arg0;
+    jobjDPtclCallback = (void (*)(s32, u32, u32, HSD_JObj *)) arg0;
 }
 
 void jobjSetSoundCallback(s32 arg0) {
-    extern s32 jobjSoundCallback;
-    jobjSoundCallback = arg0;
+    jobjSoundCallback = (void (*)(s32)) arg0;
 }
 
 void jobjSetPtclTargetCallback(s32 arg0) {
-    extern s32 jobjPtclTargetCallback;
-    jobjPtclTargetCallback = arg0;
+    jobjPtclTargetCallback = (void (*)(HSD_JObj *, s32)) arg0;
 }
 
 s32 JObjInit(void *arg0) {
-    extern u8 hsdJObj[];
-    extern f32 lbl_80201BE8;
     f32 z;
     s32 r = (*(s32 (**)(void *))(*(u8 **)(hsdJObj + 0x14) + 0x2C))(arg0);
     if (r >= 0) {
@@ -2033,8 +2002,6 @@ static inline void JObjReparent(HSD_JObj *jobj, HSD_JObj *parent) {
 #pragma push
 #pragma inline_depth(1)
 void JObjReleaseChild(void *arg0) {
-    extern char lbl_801A67E8[];
-    extern char lbl_801A681C[];
     extern void HSD_AObjRemove(void *);
     HSD_Obj *child;
     HSD_JObj *jobj = arg0;
@@ -2082,15 +2049,12 @@ void JObjReleaseChild(void *arg0) {
 }
 #pragma pop
 
-extern char hsdJObj[];
 extern u32 jobjDefaultClass;
-extern s32 jobjUserCallbacks;
 void HSD_JObjMakeMatrix(O80149F90 *);
 void HSD_JObjDispSub(Obj58 *, s32, s32, s32, u32);
 s32 JObjLoad(Dst8014B558 *, Src8014B558 *, s32);
 void JObjRelease(void *self) {
     char *p = self;
-    extern char hsdJObj[];
     (*(void (**)(void *))(*(char **)p + 0x4C))(self);
     if (HSD_IDGetDataFromTable(0, *(void **)(p + 0x84), 0) == self) {
         void *h = *(void **)(p + 0x84);
@@ -2106,10 +2070,7 @@ void JObjRelease(void *self) {
 }
 
 void JObjAmnesia(void *self) {
-    extern char hsdJObj[];
     extern u32 jobjDefaultClass;
-    extern s32 jobjUserCallbacks;
-    extern s32 jobjCurrent;
     if ((u32)self == jobjDefaultClass) {
         jobjDefaultClass = 0;
     }
@@ -2121,8 +2082,6 @@ void JObjAmnesia(void *self) {
 }
 
 void JObjInfoInit(void) {
-    extern char hsdJObj[];
-    extern char hsdObj[];
     void HSD_JObjMakeMatrix(O80149F90 *);
     s32 JObjLoad(Dst8014B558 *, Src8014B558 *, s32);
     hsdInitClassInfo(hsdJObj, hsdObj, hsdJObj + 0x39C, hsdJObj + 0x3B4, 0x54, 0x88);

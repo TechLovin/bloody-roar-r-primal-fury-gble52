@@ -3,6 +3,9 @@
 
 #include "common.h"
 
+extern u32 hvqmReadBlockCount;
+extern s32 hvqmReadBlocks;
+
 void hvqmReadDone(s32 arg0);
 void hvqmReadThread(void);
 s32 hvqmReadGetStatus(void);

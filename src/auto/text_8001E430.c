@@ -17,6 +17,12 @@
 #include "auto/text_8006BEF8.h"
 #include "auto/text_8008DFB4.h"
 #include "sysdolphin/baselib/random.h"
+#include "auto/text_8000984C.h"
+extern s32 chrNextAction;
+extern s32 chrNextCommand;
+extern s32 cmdDirHeld;
+extern s32 cmdDirRepeat;
+extern s32 cmdRecent;
 
 
 #define F5A4(t, o) (*(t *)(a + (o)))
@@ -24,9 +30,6 @@
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
 typedef struct S1FCFC { u8 pad0[0x120]; u32 actionFlags; u32 stateFlags; u8 pad128[0xC]; u32 effectFlags; u8 pad138[0xE0]; s32 rate; u8 pad21C[0x7C]; s32 downTime; u8 pad29C[0xD2]; u16 padHeld; u16 padPressed; u16 pad372; u16 pad374; u16 padRecent; } S1FCFC;
-extern s32 chrNextAction;
-extern s32 chrNextCommand;
-extern s32 cmdDirHeld;
 
 #define PF(o, t) (*(t *)(p + (o)))
 
@@ -42,8 +45,6 @@ typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt
 extern GSt gameWork;
 typedef struct LcgObj { s32 pad0[4]; s32 seed; } LcgObj;
 typedef struct E64 { u8 pad[0x24]; s32 held; u8 pad2[0x18]; } E64;
-extern s16 optionData[];
-extern s16 dbgOptions[];
 void colSetEnable(s32 a0, s32 arg1);
 void chrSetForm(void *arg0, s32 arg1) {
     char *q;
@@ -191,8 +192,6 @@ void chrEndBeast(u8 *p, s32 a, s32 b) {
 }
 
 s32 chrCanAutoGuard(u8 *arg0) {
-    extern s16 dbgOptions[];
-    extern s32 chrAutoGuardCount;
     s32 r;
     u8 *p;
     s32 v;
@@ -226,7 +225,6 @@ s32 chrCanAutoGuard(u8 *arg0) {
 }
 
 void chrUpdateGuardFlags(u8 *arg0) {
-    extern s32 cmdDirHeld;
     if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0) {
         if (*(u32 *)((u8 *)optionData + 0x54) & 0x100) return;
     }
@@ -547,9 +545,6 @@ s32 chrChooseDamage(u8 *arg0, s32 arg1) {
 }
 
 s32 chrChooseGuardReaction(u8 *a, s32 arg1) {
-    extern s32 chrNextAction;
-    extern s32 cmdDirHeld;
-    extern s16 dbgOptions[];
     extern s32 chrChooseGuard(void *);
     u8 *t;
     s32 r;
@@ -859,8 +854,6 @@ s32 chrChooseJump(u8 *arg0, s32 arg1) {
 
 s32 chrChooseSlant(u8 *arg0) {
     extern s32 chrChooseGuard();
-    extern s32 cmdDirHeld;
-    extern s32 chrNextAction;
     s32 r;
     u32 f;
     f32 z;
@@ -891,8 +884,6 @@ s32 chrChooseSlant(u8 *arg0) {
 
 s32 chrChooseQuick(void *arg0, s32 arg1) {
     s32 chrChooseGuard();
-    extern s32 chrNextAction;
-    extern s32 cmdDirHeld;
     s32 temp_r3;
     s32 temp_r4;
 
@@ -937,9 +928,6 @@ s32 chrChooseQuick(void *arg0, s32 arg1) {
 
 s32 chrChooseNeutral(u8 *arg0, s32 arg1) {
     extern s32 chrChooseGuard();
-    extern s32 chrNextAction;
-    extern s32 cmdDirHeld;
-    extern s32 cmdDirRepeat;
     u8 *p = arg0;
     s32 r;
     *(u32 *)(p + 0x124) |= 0x10000000;
@@ -1072,7 +1060,6 @@ skip:
     return -2;
 }
 
-extern s32 cmdRecent;
 
 /* Leaves stance 3 when the fighter is free to act; TRUE if it did. */
 static inline s32 leaveStance3(u8 *p) {
@@ -1387,9 +1374,6 @@ standing:
     return -2;
 }
 
-extern s32 chrNextCommand;
-extern s32 cmdRecent;
-extern s32 cmdDirRepeat;
 extern s32 cmdPressed;
 
 static inline s32 checkPendingAttack(u8 *p) {

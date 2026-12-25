@@ -12,13 +12,14 @@
 #include "auto/text_8008DFB4.h"
 #include "game/gl_shad.h"
 #include "sysdolphin/baselib/random.h"
+#include "auto/text_8000984C.h"
+extern f32 lbl_80200380;
+extern f32 lbl_80200384;
+extern f32 lbl_80200390;
 
 
 #define F5A4(t, o) (*(t *)(a + (o)))
 
-extern f32 lbl_80200380;
-extern f32 lbl_80200384;
-extern f32 lbl_80200390;
 typedef struct Own8001C { u8 pad0[0x120]; u32 actionFlags; u8 pad124[0x10]; u32 effectFlags; } Own8001C;
 typedef struct Chr8001C { u8 pad0[4]; s32 index; u8 pad8[0x30]; Own8001C *enemy; u8 pad3C[4]; struct { u8 pad[0x18]; u32 f18; u32 f1C; } *voices; u8 pad44[0xC8]; u32 *motion; u8 pad110[0x24]; u32 effectFlags; u8 pad138[4]; s32 attackActive; u8 pad140[0x12C]; s32 attackEnd; s32 attackDelay; s32 attackAfter; s32 attackDir; u8 pad27C[4]; s32 attackAngle; u8 pad284[0x590]; s32 attackVoiceTime; } Chr8001C;
 typedef struct Ent8001BF44 {
@@ -30,12 +31,8 @@ typedef struct Obj8001C104 { char pad[0x110]; f32 a, b, c; char pad2[8]; u32 fla
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u8 sysWork[];
-extern s16 optionData[];
-extern s16 pauseState[];
-extern s16 dbgOptions[];
 void chrDecideAction(void *arg0) {
     struct S { u8 pad[0x124]; u32 flags; u8 pad2[0x21C - 0x128]; s32 val; };
-    extern s32 chrAutoGuardCount;
     struct S *s = arg0;
     s32 temp_r31;
     s32 temp_r3;
@@ -104,8 +101,6 @@ s32 chrStartAction(Ent8001BF44 *o) {
     return 0;
 }
 
-extern f32 lbl_80200380;
-extern f32 lbl_80200384;
 void chrClearMotionRate(void *arg0, s32 unused1) {
     f32 z = 0.0f;
     *(f32 *)((char *)arg0 + 0x110) = z;
@@ -158,10 +153,6 @@ void chrSetReversalTime(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x290) = (s32) (arg1 << 8);
 }
 
-extern f32 lbl_80200390;
-extern f32 lbl_80200380;
-extern f32 lbl_80200384;
-extern f32 lbl_80200390;
 
 typedef struct Anim8001BE98 {
     u8 pad0[0xC];

@@ -15,6 +15,12 @@
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
+#include "sysdolphin/baselib/object.h"
+extern char lbl_801FF064;
+extern s32 lbl_801FF048;
+extern s32 lbl_801FF060;
+extern u32 tobjCurrentList;
+extern u32 tobjDefaultClass;
 
 extern s32 *tbl;
 typedef struct Obj139AF4 {
@@ -44,8 +50,6 @@ typedef struct S9E0 { u8 pad0[0xC]; s32 id; u8 pad10[0x64 - 0x10]; s32 aobj; s32
 typedef struct N8013A6DC { u8 pad0[8]; struct N8013A6DC *next; s32 id; s32 src; s32 mtxid; u8 pad18[0x4C - 0x18]; u32 flags; u8 pad50[0xA4 - 0x50]; s32 coord; } N8013A6DC;
 typedef struct { s32 a; s32 b; } Pair8;
 extern void *memcpy(void *, const void *, u32);
-extern u32 tobjDefaultClass;
-extern u32 tobjCurrentList;
 void HSD_AObjRemove(void *);
 void TObjUpdateFunc(Obj139AF4 *, int, f32 *);
 typedef struct { u8 p0[4]; s32 next, id, src; f32 rotX, rotY, rotZ; s32 scale, f20, scaleZ, translate, f2C, transZ, wrap_s, wrap_t; u8 repeat_s, repeat_t; u8 p3E[2]; s32 flags; f32 blending; s32 magFilt, imagedesc, tlutdesc, lod, tevdesc; } Src80139EC4;
@@ -202,7 +206,6 @@ void HSD_TObjReqAnimAllByFlags(s32 a, s32 b, f32 farg0) {
 }
 
 void TObjUpdateFunc(Obj139AF4 *obj, int idx, f32 *val) {
-    extern char lbl_801FF048;
     if (obj == 0) return;
     switch (idx) {
     case 1: {
@@ -285,7 +288,6 @@ s32 TObjLoad(Dst80139EC4 *arg0, Src80139EC4 *arg1) {
 }
 
 void **HSD_TObjLoadDesc(void **arg0) {
-    extern char lbl_801FF048;
     extern char lbl_801FF050;
     void **var_r31;
     if (arg0 != NULL) {
@@ -341,7 +343,6 @@ u32 *_HSD_TObjGetCurrentByType(u32 *arg0, u32 arg1) {
 }
 
 s32 HSD_TexMapID2PTTexMtx(s32 arg0) {
-    extern M2C_UNK lbl_801FF048;
     switch (arg0) {
     case 0: return 0x40;
     case 1: return 0x43;
@@ -358,7 +359,6 @@ s32 HSD_TexMapID2PTTexMtx(s32 arg0) {
 
 void MakeTextureMtx(S8013A1FC *p) {
     extern char lbl_801A55B8[];
-    extern M2C_UNK lbl_801FF048;
     extern float lbl_80201AA4;
     extern float lbl_80201AA8;
     extern float lbl_80201AAC;
@@ -386,7 +386,6 @@ void MakeTextureMtx(S8013A1FC *p) {
 }
 
 void TObjSetupMtx(HSD_TObj *tobj) {
-    extern char lbl_801FF048;
     extern char lbl_801FF058;
     f32 *row;
     s32 i;
@@ -570,8 +569,6 @@ void HSD_TObjSetupVolatileTev(Node8013A978 *node) {
 
 void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5, int flag) {
     extern int HSD_TExpCnst(void *, int, int, int);
-    extern char lbl_801FF048;
-    extern char lbl_801FF060;
     TObjTev *tev = *(TObjTev **)(obj + 0xA8);
     int has80 = 0, has81 = 0, has82 = 0, has83 = 0, has84 = 0, has85 = 0, has86 = 0, has87 = 0, has88 = 0;
     int i, h, h2;
@@ -706,8 +703,6 @@ void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5, int flag)
 
 void TObjMakeTExp(char *obj, int a1, int mask, int *out1, int *out2, int a5) {
     extern int HSD_TExpCnst(void *, int, int, int);
-    extern char lbl_801FF048;
-    extern char lbl_801FF060;
     int h;
     int flag;
     int sp2C;
@@ -881,10 +876,6 @@ static inline s32 tlutcmp(TexInfo *a, TexInfo *b) {
 }
 
 void HSD_TObjSetup(DrawNode *node) {
-    extern char lbl_801FF048;
-    extern char lbl_801FF060;
-    extern char lbl_801FF064;
-    extern u32 tobjCurrentList;
     extern void TObjSetupMtx(void *);
     u32 tlutobj[3];
     u32 texobj[8];
@@ -952,8 +943,6 @@ void HSD_TObjSetup(DrawNode *node) {
 }
 
 s32 HSD_TGTex2Index(u32 arg0) {
-    extern M2C_UNK lbl_801FF048;
-    extern M2C_UNK lbl_801FF060;
     switch (arg0) {
     case 4: return 0;
     case 5: return 1;
@@ -969,8 +958,6 @@ s32 HSD_TGTex2Index(u32 arg0) {
 }
 
 s32 HSD_TexCoordID2TexGenSrc(u32 arg0) {
-    extern M2C_UNK lbl_801FF048;
-    extern M2C_UNK lbl_801FF060;
     switch (arg0) {
     case 0: return 12;
     case 1: return 13;
@@ -986,8 +973,6 @@ s32 HSD_TexCoordID2TexGenSrc(u32 arg0) {
 }
 
 s32 HSD_TexCoord2Index(u32 arg0) {
-    extern M2C_UNK lbl_801FF048;
-    extern M2C_UNK lbl_801FF060;
     switch (arg0) {
     case 0: return 0;
     case 1: return 1;
@@ -1003,8 +988,6 @@ s32 HSD_TexCoord2Index(u32 arg0) {
 }
 
 s32 HSD_Index2TexCoord(u32 arg0) {
-    extern M2C_UNK lbl_801FF048;
-    extern M2C_UNK lbl_801FF060;
     switch (arg0) {
     case 0: return 0;
     case 1: return 1;
@@ -1020,7 +1003,6 @@ s32 HSD_Index2TexCoord(u32 arg0) {
 }
 
 s32 HSD_TexMtx2Index(s32 arg0) {
-    extern M2C_UNK lbl_801FF048;
     extern char lbl_801A580C[];
     switch (arg0) {
     case 30: return 0;
@@ -1041,7 +1023,6 @@ s32 HSD_TexMtx2Index(s32 arg0) {
 }
 
 s32 HSD_Index2TexMtx(u32 arg0) {
-    extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF06C;
     extern char lbl_801A58AC[];
     switch (arg0) {
@@ -1063,8 +1044,6 @@ s32 HSD_Index2TexMtx(u32 arg0) {
 }
 
 s32 HSD_Index2TexMap(u32 arg0) {
-    extern M2C_UNK lbl_801FF048;
-    extern M2C_UNK lbl_801FF060;
     switch (arg0) {
     case 0: return 0;
     case 1: return 1;
@@ -1080,8 +1059,6 @@ s32 HSD_Index2TexMap(u32 arg0) {
 }
 
 s32 HSD_TexMap2Index(u32 arg0) {
-    extern M2C_UNK lbl_801FF048;
-    extern M2C_UNK lbl_801FF060;
     switch (arg0) {
     case 0: return 0;
     case 1: return 1;
@@ -1109,8 +1086,6 @@ void HSD_TObjRemoveAll(void *arg0) {
 }
 
 void *HSD_TObjAlloc(void) {
-    extern u32 tobjDefaultClass;
-    extern char lbl_801FF048;
     extern char lbl_801FF070;
     void *var_r31 = (void *) (hsdNew(tobjDefaultClass ? (char *)tobjDefaultClass : ((char *)&hsdTObj)));
     if (var_r31 == NULL) {
@@ -1130,8 +1105,6 @@ void HSD_TObjFree(void **arg0) {
 
 s32 HSD_TlutAlloc(void) {
     M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
-    extern M2C_UNK lbl_801FF048;
-    extern M2C_UNK lbl_801FF064;
     s32 temp_r3;
 
     temp_r3 = (s32) hsdAllocMemPiece(0x10);
@@ -1150,7 +1123,6 @@ void HSD_TlutRemove(u32 arg0) {
 
 s32 HSD_TObjTevAlloc(void) {
     M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
-    extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF074;
     s32 temp_r3;
 
@@ -1164,7 +1136,6 @@ s32 HSD_TObjTevAlloc(void) {
 
 s32 HSD_ImageDescAlloc(void) {
     M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
-    extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF078;
     s32 temp_r3;
 
@@ -1202,8 +1173,6 @@ void TObjRelease(void *self) {
     (*(void (**)(void *))(*(char **)(((char *)&hsdTObj) + 0x14) + 0x30))(self);
 }
 
-extern u32 tobjDefaultClass;
-extern u32 tobjCurrentList;
 void TObjAmnesia(void *self) {
     if ((u32)self == tobjDefaultClass) {
         tobjDefaultClass = 0;
@@ -1215,7 +1184,6 @@ void TObjAmnesia(void *self) {
 }
 
 void TObjInfoInit(void) {
-    extern char hsdObj[];
     hsdInitClassInfo(((char *)&hsdTObj), hsdObj, ((char *)&hsdTObj) + 0x4A8, ((char *)&hsdTObj) + 0x4C0, 0x4C, 0xAC);
     *(void **)(((char *)&hsdTObj) + 0x30) = TObjRelease;
     *(void **)(((char *)&hsdTObj) + 0x38) = TObjAmnesia;

@@ -5,6 +5,8 @@
 #include "sysdolphin/baselib/hash.h"
 #include "sysdolphin/baselib/memory.h"
 #include "dolphin/os.h"
+extern s32 classMemoryTableSize;
+extern void **classMemoryTable;
 
 typedef struct Cls8015B08C {
     void (*class_init)(void);
@@ -42,8 +44,6 @@ void ClassInfoInit(void *arg0) {
 }
 
 extern u8 lbl_801FF358;
-extern void **classMemoryTable;
-extern s32 classMemoryTableSize;
 extern char lbl_801A7728[];
 extern char lbl_801A765C[];
 extern char lbl_801A7694[];
@@ -253,8 +253,6 @@ void *_hsdClassAlloc(S5AF0C *arg0) {
     return piece;
 }
 
-extern void **classMemoryTable;
-extern s32 classMemoryTableSize;
 s32 _hsdClassInit(void) {
     return 0;
 }
@@ -278,8 +276,6 @@ void _hsdClassDestroy(void **arg0) {
     }
 }
 
-extern void **classMemoryTable;
-extern s32 classMemoryTableSize;
 extern s32 classInfoHash;
 void _hsdClassAmnesia(void *arg0) {
     *(s32 *)((char *)arg0 + 0x20) = 0;

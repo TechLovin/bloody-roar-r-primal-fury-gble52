@@ -6,25 +6,28 @@
 #include "sysdolphin/baselib/tev.h"
 #include "sysdolphin/baselib/util.h"
 #include "dolphin/gx.h"
-
-extern s32 stateBlendType;
-extern s32 stateBlendSrc;
+extern s32 stateAlphaComp0;
+extern s32 stateAlphaComp1;
+extern s32 stateAlphaOp;
 extern s32 stateBlendDst;
 extern s32 stateBlendOp;
+extern s32 stateBlendSrc;
+extern s32 stateBlendType;
+extern s32 stateCullMode;
+extern u8 stateAlphaRef0;
+extern u8 stateAlphaRef1;
+extern u8 stateAlphaUpdate;
+extern u8 stateColorUpdate;
+extern u8 stateDither;
+extern u8 stateLineWidth;
+extern u8 statePointSize;
+extern u8 stateZCompLoc;
+
 extern u8 stateZEnable;
 extern s32 stateZFunc;
 extern u8 stateZUpdate;
-extern s32 stateAlphaComp0;
-extern u8 stateAlphaRef0;
-extern s32 stateAlphaOp;
-extern s32 stateAlphaComp1;
-extern u8 stateAlphaRef1;
-extern u8 stateColorUpdate;
-extern u8 stateAlphaUpdate;
 extern u8 stateDstAlphaEnable;
 extern u8 stateDstAlpha;
-extern u8 stateZCompLoc;
-extern u8 stateDither;
 typedef struct {
     s32 pad0; u32 flags; s32 stage, coord, map, color, clr_op, clr_a, clr_b, clr_c, clr_d, clr_scale, clr_bias;
     u8 clr_clamp; u8 pad35[3];
@@ -237,7 +240,6 @@ void HSD_SetMaterialShininess(f32 farg0) {
 }
 
 void HSD_StateSetLineWidth(u8 arg0, s32 arg1) {
-    extern u8 stateLineWidth;
     extern s32 stateLineTexOffset;
     if (stateLineWidth != arg0 || stateLineTexOffset != arg1) {
         GXSetLineWidth(arg0, arg1);
@@ -247,7 +249,6 @@ void HSD_StateSetLineWidth(u8 arg0, s32 arg1) {
 }
 
 void HSD_StateSetCullMode(s32 arg0) {
-    extern s32 stateCullMode;
     if (stateCullMode != arg0) {
         GXSetCullMode(arg0);
         stateCullMode = arg0;
@@ -255,10 +256,6 @@ void HSD_StateSetCullMode(s32 arg0) {
 }
 
 void HSD_StateSetBlendMode(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 stateBlendType;
-    extern s32 stateBlendSrc;
-    extern s32 stateBlendDst;
-    extern s32 stateBlendOp;
     if (((s32) stateBlendType != arg0) || ((s32) stateBlendSrc != arg1) || ((s32) stateBlendDst != arg2) || ((s32) stateBlendOp != arg3)) {
         GXSetBlendMode(arg0, arg1, arg2, arg3);
         stateBlendType = arg0;
@@ -281,7 +278,6 @@ void HSD_StateSetZMode(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void HSD_StateSetPointSize(u8 arg0, s32 arg1) {
-    extern u8 statePointSize;
     extern s32 statePointTexOffset;
     if (statePointSize != arg0 || statePointTexOffset != arg1) {
         GXSetPointSize(arg0, arg1);
@@ -291,11 +287,6 @@ void HSD_StateSetPointSize(u8 arg0, s32 arg1) {
 }
 
 void HSD_StateSetAlphaCompare(s32 arg0, u8 arg1, s32 arg2, s32 arg3, u8 arg4) {
-    extern s32 stateAlphaComp0;
-    extern u8 stateAlphaRef0;
-    extern s32 stateAlphaOp;
-    extern s32 stateAlphaComp1;
-    extern u8 stateAlphaRef1;
     if (((s32) stateAlphaComp0 != arg0) || ((u8) stateAlphaRef0 != arg1) || ((s32) stateAlphaOp != arg2) || ((s32) stateAlphaComp1 != arg3) || ((u8) stateAlphaRef1 != arg4)) {
         GXSetAlphaCompare(arg0, arg1, arg2, arg3, arg4);
         stateAlphaComp0 = arg0;
@@ -307,7 +298,6 @@ void HSD_StateSetAlphaCompare(s32 arg0, u8 arg1, s32 arg2, s32 arg3, u8 arg4) {
 }
 
 void HSD_StateSetColorUpdate(s32 arg0) {
-    extern u8 stateColorUpdate;
     GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
 
     if (stateColorUpdate != enable) {
@@ -317,7 +307,6 @@ void HSD_StateSetColorUpdate(s32 arg0) {
 }
 
 void HSD_StateSetAlphaUpdate(s32 arg0) {
-    extern u8 stateAlphaUpdate;
     GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
 
     if (stateAlphaUpdate != enable) {
@@ -337,7 +326,6 @@ void HSD_StateSetDstAlpha(s32 arg0, u8 arg1) {
 }
 
 void HSD_StateSetZCompLoc(s32 arg0) {
-    extern u8 stateZCompLoc;
     GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
 
     if (stateZCompLoc != enable) {
@@ -347,7 +335,6 @@ void HSD_StateSetZCompLoc(s32 arg0) {
 }
 
 void HSD_StateSetDither(s32 arg0) {
-    extern u8 stateDither;
     GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
 
     if (stateDither != enable) {
@@ -357,9 +344,6 @@ void HSD_StateSetDither(s32 arg0) {
 }
 
 void _HSD_StateInvalidatePrimitive(void) {
-    extern s8 stateLineWidth;
-    extern s8 statePointSize;
-    extern s32 stateCullMode;
     stateLineWidth = 0;
     statePointSize = 0;
     stateCullMode = -1;

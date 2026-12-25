@@ -6,6 +6,8 @@
 #include "auto/text_800393D8.h"
 #include "auto/text_8003DD68.h"
 #include "game/d_put.h"
+#include "auto/text_8000984C.h"
+extern u8 saveData[];
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 
@@ -68,10 +70,7 @@ typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt
 extern GSt gameWork;
 extern u32 padAll[];
 s32 hudTaskTraining(S8002BD0C *p, u32 arg);
-extern s16 pauseState[];
 void *memset(void *, int, unsigned long);
-extern u8 saveData[];
-extern u8 saveData[];
 /* One controller's input this frame. */
 typedef struct PadInput {
     u8 pad0[0x24];

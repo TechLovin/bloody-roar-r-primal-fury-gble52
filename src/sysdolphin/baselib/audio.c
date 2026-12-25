@@ -4,13 +4,13 @@
 #include "sysdolphin/baselib/debug.h"
 #include "dolphin/ai.h"
 #include "dolphin/os.h"
+extern u8 audioVolume;
 
 typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
 extern Node161 *audioSounds;
 extern Node161 *audioFreeSounds;
 s32 sndFXKeyOff(s32);
 s32 sndFXCheck(s32);
-extern s32 hsdAudioHeap;
 extern M2C_UNK lbl_801FF3B4;
 extern M2C_UNK lbl_801FF3BC;
 extern char lbl_801A7C18[];
@@ -113,12 +113,10 @@ void audioStopAllSounds(void) {
 }
 
 void audioSetVolume(s8 arg0, s32 arg1) {
-    extern s8 audioVolume;
     audioVolume = arg0;
     audioApplyVolume(arg1);
 }
 
-extern u8 audioVolume;
 extern f32 audioVolumeScale;
 extern void sndMasterVolume(int, int, int, int);
 void audioApplyVolume(int arg) {

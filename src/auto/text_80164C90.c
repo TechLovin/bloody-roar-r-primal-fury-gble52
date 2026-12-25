@@ -2,6 +2,9 @@
 #include "common.h"
 #include "auto/text_80164C90.h"
 #include "stdio.h"
+extern s32 lbl_801FF3F0;
+extern s32 lbl_801FF3F4;
+extern s32 perfPeakOn;
 
 extern f32 perfLastStat[3];
 extern f32 perfCurCPU;
@@ -44,9 +47,6 @@ void perfUpdateMax(void) {
 }
 
 void perfSetGraph(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 lbl_801FF3F0;
-    extern s32 lbl_801FF3F4;
-    extern s32 perfPeakOn;
     lbl_801FF3F0 = arg0;
     lbl_801FF3F4 = arg1;
     if (((s32) perfPeakOn == 0) && (arg2 != 0)) {
@@ -76,15 +76,12 @@ StatNode perfGraphItems[6];
 void *perfGetGraph(void) {
     extern char lbl_801A8038[];
     extern char lbl_801A8090[];
-    extern s32 lbl_801FF3F0;
-    extern s32 lbl_801FF3F4;
     extern StatColor lbl_801FF3F8;
     extern StatColor lbl_801FF3FC;
     extern StatColor lbl_801FF400;
     extern StatColor lbl_801FF404;
     extern StatColor lbl_801FF408;
     extern StatColor lbl_801FF40C;
-    extern s32 perfPeakOn;
     s32 n = 0;
 
     if (lbl_801FF3F0 != 0) {

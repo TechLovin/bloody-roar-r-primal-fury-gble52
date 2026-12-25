@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+extern s32 packMax;
+
 void packInit(s32 n);
 s32 packLoad(void *arg0, s32 flags);
 s32 packOpen(void *arg0, s32 flags);

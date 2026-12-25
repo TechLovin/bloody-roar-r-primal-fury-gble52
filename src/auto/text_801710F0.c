@@ -1,6 +1,7 @@
 /* 0x801710F0-0x8017882C. Hudson HVQM4 video decoder (function names in docs/game_functions.tsv); file name unknown. */
 #include "common.h"
 #include "auto/text_801710F0.h"
+extern u32 hvqm4DivTable[];
 
 #define GX1(M1, M2, n, o) v[n] = p[o]; M1 |= 1 << p[o]; M2 |= 0x80000000 >> p[o];
 
@@ -31,7 +32,6 @@ typedef struct S8 { s32 x0, x1; P8 p[3]; } S8;
     outv += r_; \
     if (outv >= lim_) outv -= lim_ * 2; else if (outv < -lim_) outv += lim_ * 2; }
 
-extern u32 hvqm4DivTable[];
 
 #define NIB(o, off) { u32 t = (src[off] >> 4) & 0xF; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t; }
 
@@ -1361,7 +1361,6 @@ void motionCompStats11(s32* out, s32* avg, s32* range, u8* a, s32 stride) {
     *range = mx - mn;
 }
 
-extern void (*motionCompFuncs[4])(s32, s32, s32, s32);
 typedef struct PlaneA {
     u8 pad0[0x18];
     s32 offs[4];
@@ -1631,7 +1630,6 @@ void PrediAotBlock(DcCtx *ctx, u8 *dst, s32 src, s32 stride, s32 cnt, u8 *nest, 
 }
 #pragma pop
 
-extern u32 hvqm4DivTable[];
 
 s32 GetMCAotBasis(BasisCtx *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
     s32 n;

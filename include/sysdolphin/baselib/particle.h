@@ -3,6 +3,10 @@
 
 #include "common.h"
 
+extern s32 psCallbackTable;
+extern u16 psParticlePeak;
+extern u16 psParticleCount;
+
 void psInitDataBankLoad(s32 arg0, u16 *arg1, s32 *arg2, s32 *arg3, s32 *arg4);
 void psInitDataBankLocate(u8 *arg0, s32 *arg1, s32 *arg2);
 void psInitDataBank(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);

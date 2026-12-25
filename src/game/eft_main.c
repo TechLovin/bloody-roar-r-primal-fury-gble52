@@ -6,6 +6,12 @@
 #include "dolphin/dtk.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
+#include "auto/text_80006680.h"
+extern s32 fxAnimPool;
+extern s32 fxHitPool;
+extern s32 fxModelPool;
+extern s32 fxScriptPool;
+extern s32 fxSparkPool;
 
 typedef struct S9E4C {
     s32 count;
@@ -18,29 +24,11 @@ typedef struct S9E4C {
 } S9E4C;
 typedef struct S9E4C *A9E4C;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-extern char mainHeap[];
 void heapFree();
 s32 poolCreate(s32 arg0, s32 arg1);
 extern void heapFree(void *, s32);
 void fxPoolInit(void) {
     s32 poolCreate(M2C_UNK, M2C_UNK);
-    extern s32 fxHitPool;
-    extern s32 parFollowPool;
-    extern s32 fxAnimPool;
-    extern s32 fxOpModelPool;
-    extern s32 fxModelPool;
-    extern s32 fxScriptPool;
-    extern s32 fxSparkPool;
-    extern s32 fxBoltPool;
-    extern s32 fxBoltEntryPool;
-    extern s32 fxBoltTaskPool;
-    extern s32 fxSparkTaskPool;
-    extern s32 fxTrailBoltTaskPool;
-    extern s32 fxTrailGlowTaskPool;
-    extern s32 fxTrailClawTaskPool;
-    extern s32 fxTrailMultiTaskPool;
-    extern s32 fxTrailTaskPool;
-    extern s32 fxTaskPool;
     fxTaskPool = taskPoolCreate(0x3C, 0x70);
     fxTrailTaskPool = taskPoolCreate(0x18, 0x78);
     fxTrailMultiTaskPool = taskPoolCreate(0x10, 0x38);
@@ -62,24 +50,6 @@ void fxPoolInit(void) {
 
 void fxPoolFree(void) {
     M2C_UNK heapFree(void *, s32);
-    extern char mainHeap[];
-    extern s32 fxHitPool;
-    extern s32 parFollowPool;
-    extern s32 fxAnimPool;
-    extern s32 fxOpModelPool;
-    extern s32 fxModelPool;
-    extern s32 fxScriptPool;
-    extern s32 fxSparkPool;
-    extern s32 fxBoltPool;
-    extern s32 fxBoltEntryPool;
-    extern s32 fxBoltTaskPool;
-    extern s32 fxSparkTaskPool;
-    extern s32 fxTrailBoltTaskPool;
-    extern s32 fxTrailGlowTaskPool;
-    extern s32 fxTrailClawTaskPool;
-    extern s32 fxTrailMultiTaskPool;
-    extern s32 fxTrailTaskPool;
-    extern s32 fxTaskPool;
     heapFree(mainHeap, fxTaskPool);
     heapFree(mainHeap, fxTrailTaskPool);
     heapFree(mainHeap, fxTrailMultiTaskPool);

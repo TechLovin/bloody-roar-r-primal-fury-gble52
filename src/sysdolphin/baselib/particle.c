@@ -63,8 +63,6 @@ typedef struct Par801657 {
     void (**userfunc)(void *);
 } Par801657;
 typedef struct RefObj { u8 pad[4]; u16 refs; } RefObj;
-extern u16 psParticlePeak;
-extern u16 psParticleCount;
 typedef struct VT58 { s32 pad0; void (*cb)(void *); } VT58;
 typedef struct Own { u8 pad0[0x50]; s32 cnt; u8 pad54[4]; VT58 *vt; } Own;
 typedef struct Emitter { struct Emitter *next; u8 pad4[0x19]; u8 id; u8 pad1e[0x6A]; Own *own; void *x8c; } Emitter;
@@ -212,7 +210,6 @@ void psInitDataBank(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 void psInit(s32 n) {
-    extern s32 psCallbackTable;
     int i;
     int j;
 

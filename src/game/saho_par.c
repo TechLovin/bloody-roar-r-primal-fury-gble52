@@ -16,6 +16,8 @@
 #include "sysdolphin/baselib/psdisp.h"
 #include "sysdolphin/baselib/psinterpret.h"
 #include "sysdolphin/baselib/state.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000984C.h"
 
 typedef struct PoolEnt { s32 a; f32 *p; f32 x, y, z; } PoolEnt;
 typedef struct ParVec { f32 x, y, z; } ParVec;
@@ -29,17 +31,14 @@ typedef struct BndA { u8 p0[0x30]; f32 f30; u8 p34[0x10]; f32 f44; } BndA;
 typedef struct BndB { u8 p0[0x154]; f32 f154; } BndB;
 typedef struct BndD { u8 p0[0x28]; f32 *f28; } BndD;
 typedef struct BndC { u8 p0[0x20]; u8 *f20; u8 p24[0x64]; BndD *f88; u8 p8c[4]; f32 *f90; } BndC;
-extern char mainHeap[];
 extern int heapAlloc();
 typedef struct { int pad; int state; } St588;
 extern u8 sysWork[];
-extern s16 pauseState[];
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
 extern void *memset(void *, int, u32);
-extern u8 gobjKindCObj;
 void parInit(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 parActive;
     extern s32 *parTaskWork;
@@ -132,7 +131,6 @@ s32 parTask(St588 *arg0, u32 arg1) {
 }
 
 extern void *psParticleLists[];
-extern void *psGenerators;
 extern void psKillParticle();
 void parKillGame(void) {
     void *next;
@@ -165,8 +163,7 @@ void parTaskFree(s32 unused0) {
 }
 
 s32 parFollowInit(Obj90 *arg0) {
-    extern void **parFollowPool;
-    void **pool = parFollowPool;
+    void **pool = (void **) parFollowPool;
     void **head = (void **)*pool;
     PoolEnt *e;
     if (head == NULL) {
@@ -198,11 +195,10 @@ static inline void fl_push(s32 **head, s32 *n) {
 }
 
 s32 parFollowFree(Obj90 *arg0) {
-    extern s32 **parFollowPool;
     s32 *e = (s32 *)arg0->m90;
     s32 **head;
     if (e != NULL) {
-        head = parFollowPool;
+        head = (s32 **) parFollowPool;
         fl_push(head, e);
         arg0->m90 = NULL;
     }
@@ -334,9 +330,7 @@ void fxExit(void) {
 
 void fxCamCreate(void) {
     extern char fxCamDesc[];
-    extern char mainHeap[];
     extern s32 *fxCam;
-    extern u8 gobjKindCObj;
     s32 *a;
     s32 *b;
     s32 n;
@@ -369,7 +363,6 @@ void fxCamGXProc(void *arg0) {
 }
 
 void fxCamFree(s32 arg0) {
-    extern char mainHeap[];
     void heapFree(void *, s32);
     heapFree(mainHeap, arg0);
 }

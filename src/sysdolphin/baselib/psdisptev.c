@@ -2,6 +2,7 @@
 #include "common.h"
 #include "sysdolphin/baselib/psdisptev.h"
 #include "dolphin/gx.h"
+extern s32 psTevState;
 
 void psSetupTevCommon(void) {
     GXSetTevOrder(0, 0, 0, 4);
@@ -19,12 +20,10 @@ void psSetupTevCommon(void) {
 }
 
 void psSetupTevInvalidState(void) {
-    extern s32 psTevState;
     psTevState = -1;
 }
 
 void psSetupTev(int *arg0) {
-    extern s32 psTevState;
     if ((arg0[1] & 0x80100480) != psTevState) {
     psTevState = arg0[1] & 0x80100480;
     switch (psTevState) {

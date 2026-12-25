@@ -13,6 +13,10 @@
 #include "sysdolphin/baselib/jobj.h"
 #include "dolphin/mtx.h"
 #include "math.h"
+#include "auto/text_8000984C.h"
+extern char btlHitWork[];
+extern f32 stageFighterDepth;
+extern s32 stageCamAngle;
 
 typedef struct ArE { u32 flags; s16 group; s16 pad6; s16 maxDamage; s16 damage; u8 padC[0xA]; s16 f16; s16 f18; u8 pad1A[6]; s16 breakTime; u8 pad22[2]; f32 shakeX, shakeY, shakeZ; u32 pad30; } ArE;
 typedef struct ArT { u8 pad[0x3C]; f32 *shapes; } ArT;
@@ -34,12 +38,9 @@ typedef struct OutA { s32 pad; void *mtx; } OutA;
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
-extern char btlHitWork[];
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u8 sysWork[];
-extern s16 optionData[];
-extern s16 pauseState[];
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
 extern char lbl_801FE128;
@@ -75,7 +76,6 @@ void colSetFree(u8 *arg0, u8 *arg1);
 void colSetEnable(s32 a0, s32 arg1);
 f32 colFindGround(char *arg0, Node17 *arg1, f32 lim);
 void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
-extern s16 optionData[];
 void stageInit(s32 *p, s32 unused1) {
     s32 pad[4];
     p[0] = 0;
@@ -112,7 +112,6 @@ void stageInit(s32 *p, s32 unused1) {
 }
 
 void stageFree(u32 *p) {
-    extern char btlHitWork[];
     extern void colSetFree(u8 *, u8 *);
     int i;
     if (p[4] != 0) { modelFreeTree(p[4]); }
@@ -173,7 +172,6 @@ static inline void release80046D0C(char *p, Entry46D0C *e) {
 }
 
 void stageSetWalls(u8 *obj, s32 mode) {
-    extern s16 optionData[];
     s32 i;
     if (*(u32 *)(obj + 0x44) != 0) {
         f32 v[3];
@@ -405,7 +403,6 @@ static inline void copyVec800474AC(Vec474AC *dst, Vec474AC *src) {
 }
 
 s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
-    extern char btlHitWork[];
     Hit474AC hit;
     Hit474AC *p;
     s32 r = 0;
@@ -608,8 +605,6 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
 void stageUpdateWalls(u8 *o, s32 arg1) {
     extern s32 camGetCObj(); /* used differently here than in its header */
     extern s32 stageCamCObj;
-    extern s32 stageCamAngle;
-    extern f32 stageFighterDepth;
     ArO *ar = (ArO *)o;
     f32 pos[3];
     f32 a, b;
@@ -852,7 +847,6 @@ static inline s32 angle_diff(s32 a, s32 b) {
 s32 stageCheckAngleFlag(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
     extern char *stageCamCObj;
-    extern s32 stageCamAngle;
     f32 m[3][4];
     f32 pos[3];
     f32 cam[3];
@@ -896,7 +890,6 @@ s32 stageCheckAngle(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void HSD_JObjClearFlagsAll(void *, s32);
     extern char *stageCamCObj;
-    extern s32 stageCamAngle;
     f32 m[3][4];
     f32 pos[3];
     f32 cam[3];
@@ -938,7 +931,6 @@ s32 stageCheckAngle(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
 s32 stageCheckDir(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void HSD_JObjClearFlagsAll(void *, s32);
-    extern s32 stageCamAngle;
     s32 var_r30 = 0;
     EObj *o;
 
@@ -966,8 +958,6 @@ s32 stageCheckWall(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void HSD_JObjClearFlagsAll(void *, s32);
     extern char *stageCamCObj;
-    extern s32 stageCamAngle;
-    extern f32 stageFighterDepth;
     f32 m[3][4];
     f32 limit;
     f32 pos[3];

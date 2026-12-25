@@ -11,6 +11,7 @@
 #include "auto/text_8008DFB4.h"
 #include "auto/text_800B083C.h"
 #include "sysdolphin/baselib/random.h"
+extern u8 padStates[];
 
 
 #define GS ((s32 *)&gameWork)
@@ -19,9 +20,6 @@ typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt
 extern GSt gameWork;
 extern u32 padAll[];
 extern u8 sysWork[];
-extern s16 dbgOptions[];
-extern s16 dbgOptions[];
-extern u8 padStates[];
 s32 fightCheckRound(s32 *arg0, s32 unused1) {
     s32 r = -1;
     switch (arg0[2]) {
@@ -289,8 +287,6 @@ end:
 }
 
 s32 fightCheckRoundEnd(s32 *p, s32 arg1) {
-    extern s16 dbgOptions[];
-    extern u8 padStates[];
     s32 var_r29;
     s32 *g, *h, *r27, *r26;
     s32 t;

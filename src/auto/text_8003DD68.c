@@ -8,6 +8,12 @@
 #include "auto/text_8008DFB4.h"
 #include "sysdolphin/baselib/random.h"
 #include "string.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000984C.h"
+extern s32 rankingCount;
+extern s32 rankingFirst;
+extern u16 *replayBuffers[2];
+extern u8 saveData[];
 
 typedef struct E800410A0 { s16 w[6]; } E800410A0;
 typedef struct C800410A0 { u8 pad0[0x10]; s16 f10; u8 pad1[0x22]; s16 idx; u8 pad2[0x18]; s32 f50; u8 pad3[0x58]; E800410A0 e[1]; } C800410A0;
@@ -118,10 +124,7 @@ static s16 sTbl_8017F18C[8][16] = {
     { 3, 6, 8, 9, 10, 11, 12, 14, 15, 15, 15 },
     { 4, 8, 10, 12, 14, 15, 15, 15, 15, 15, 15 },
 };
-extern char mainHeap[];
 extern int heapAlloc();
-extern s16 optionData[];
-extern s16 pauseState[];
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
@@ -134,14 +137,10 @@ extern void heapFree(void *, s32);
 struct EOwner;
 void modelUpdateAll(EOwner *p);
 void colSetEnable(s32 a0, s32 arg1);
-extern u8 saveData[];
 void *memcpy(void *, const void *, unsigned long);
-extern u8 saveData[];
-extern s16 optionData[];
 void *memcpy(void *, const void *, unsigned long);
 extern u8 padStates[];
 void rankingInitTable(void *arg0, s32 arg1) {
-    extern s32 rankingCount;
     extern u32 lbl_801FE120;
     extern s32 rankingDefaults[];
     s32 *p = arg0;
@@ -168,8 +167,6 @@ void rankingInitTable(void *arg0, s32 arg1) {
 }
 
 void rankingInit(s32 arg0) {
-    extern s32 rankingCount;
-    extern s32 rankingFirst;
     rankingCount = 0xA;
     rankingFirst = 0;
     rankingInitTable(saveData + 0xEC, 0);
@@ -180,9 +177,6 @@ void rankingInit(s32 arg0) {
 
 s32 rankingFind(void *a0, s32 arg1) {
     typedef struct { s32 w[7]; } E;
-    extern u8 saveData[];
-    extern s32 rankingCount;
-    extern s32 rankingFirst;
     u8 *arg0 = a0;
     s32 end;
     s32 i;
@@ -230,9 +224,6 @@ s32 rankingFind(void *a0, s32 arg1) {
 
 void rankingInsert(s32 idx, u8 *a, u8 *b, s32 kind) {
     typedef struct { s32 w[7]; } Ent1C;
-    extern u8 saveData[];
-    extern s32 rankingCount;
-    extern s32 rankingFirst;
     GSt *g = &gameWork;
     Ent1C *base;
     Ent1C *e;
@@ -333,8 +324,6 @@ typedef struct {
 
 void replayInit(s32 *arg0, s32 arg1) {
     extern E3E358Work replayData;
-    extern char mainHeap[];
-    extern s32 *replayBuffers[2];
     s32 *task;
     E3E358Ctrl *ctrl;
     s32 i;
@@ -374,16 +363,14 @@ void replayInit(s32 *arg0, s32 arg1) {
                 entry->scriptA[j].formData[2] = 0;
             }
         }
-        replayBuffers[0] = (s32 *)heapAlloc(mainHeap, 0xE10);
-        replayBuffers[1] = (s32 *)heapAlloc(mainHeap, 0xE10);
+        replayBuffers[0] = (u16 *) heapAlloc(mainHeap, 0xE10);
+        replayBuffers[1] = (u16 *) heapAlloc(mainHeap, 0xE10);
     }
 }
 
 void replayFree(s32 arg0) {
-    extern char mainHeap[];
     extern E3E358Work replayData;
     extern s32 replayCtrl[];
-    extern s32 replayBuffers[2];
     extern void heapFree(void *, s32);
     E3E358Ctrl *ctrl = (E3E358Ctrl *)replayCtrl;
     s32 i;
@@ -409,8 +396,8 @@ void replayFree(s32 arg0) {
             }
         }
     }
-    heapFree(mainHeap, replayBuffers[0]);
-    heapFree(mainHeap, replayBuffers[1]);
+    heapFree(mainHeap, (s32) replayBuffers[0]);
+    heapFree(mainHeap, (s32) replayBuffers[1]);
 }
 
 s32 fn_8003E648(s32 arg0) {
@@ -854,7 +841,6 @@ void replayUpdate(s32 arg0) {
 
 u16 replayInput(s32 a, u16 v, s32 unused2) {
     extern s32 replayCtrl[];
-    extern u16 *replayBuffers[2];
     s32 *p = replayCtrl;
     u16 r;
     if (a >= 2) {
@@ -1442,7 +1428,6 @@ void opponentsSetCurrent(s32 arg0) {
 
 int opponentsNext(s32 arg0) {
     extern void opponentsInitTeam(C800410A0 *, s32);
-    extern s16 optionData[];
     u8 *g = (u8 *)&gameWork;
     C800410A0 *c;
     if (*(s16 *)(g + 0xAA) == 2) {

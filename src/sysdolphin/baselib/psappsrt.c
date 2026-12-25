@@ -2,9 +2,9 @@
 #include "common.h"
 #include "sysdolphin/baselib/memory.h"
 #include "sysdolphin/baselib/psappsrt.h"
-
 extern u16 psAppSRTCount;
 extern void *psAppSRTFree;
+
 typedef struct PoolObj {
     struct PoolObj *next;
     s32 gp;
@@ -108,8 +108,6 @@ s32 psAddGeneratorAppSRT_begin(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x54) = psAddGeneratorAppSRT(arg1, M2C_FIELD(arg0, u16 *, 0x1C));
 }
 
-extern u16 psAppSRTCount;
-extern void *psAppSRTFree;
 s32 psAttachParticleAppSRT(RcObj *arg0, RcObj *arg1) {
     if ((arg1 == NULL) || (arg0 == NULL) || (arg0->unk8C != NULL)) {
         return -1;

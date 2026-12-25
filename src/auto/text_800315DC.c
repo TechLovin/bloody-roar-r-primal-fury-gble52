@@ -16,6 +16,8 @@
 #include "game/d_put.h"
 #include "game/gl_shad.h"
 #include "dolphin/mtx.h"
+#include "auto/text_8000984C.h"
+extern char btlHitWork[];
 
 typedef struct HitTimer { u8 pad0[0x60]; s32 active; s32 time; s32 unk68; } HitTimer;
 
@@ -90,18 +92,12 @@ typedef struct F7JObj { u8 pad0[0x44]; f32 mtx[12]; } F7JObj;
 typedef struct F7Joint { u8 pad0[0xA8]; F7JObj *jobj; u8 padAC[8]; } F7Joint;
 typedef struct { char pad[0x12C]; u32 attackFlags; } Unk31AF4A;
 typedef struct { char pad0[0x120]; u32 actionFlags; u32 stateFlags; char pad1[0x8]; u32 damageFlags; char pad2[0x138]; s32 attackEnd; s32 attackDelay; } Unk31AF4B;
-extern char btlHitWork[];
 typedef struct GStStage { u8 pad0[0x48]; struct F7Set *sets[2]; } GStStage;
 typedef struct GStRoom { u8 pad0[0x2C]; GStStage *stage; } GStRoom;
 typedef struct GStPlayer { u8 pad0[0x2E]; s16 keptDamage; s16 keptForm; s16 keptBeast; u8 pad34[0x13C]; } GStPlayer;
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; u8 pad58[0x4C]; GStPlayer players[4]; GStRoom *room; u8 pad668[0x24]; s32 debugOn; } GSt;
 extern GSt gameWork;
-extern f32 *sinTable;
 extern u8 sysWork[];
-extern s16 optionData[];
-extern f32 *sinTable;
-extern f32 *sinTable;
-extern s16 dbgOptions[];
 void colSetEnable(s32 a0, s32 arg1);
 void colSetChangeFlags(F7Set *a, s32 mode, s32 mask);
 void colSetDraw(LstEnt *p0, s32 arg1);
@@ -110,8 +106,6 @@ f32 colFindDeepest(LstHead *arg0, void *arg1);
 f32 colSumPush(LstHead *arg0);
 void *colTestShape(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
 extern s32 hitHasJoint();
-extern s16 optionData[];
-extern s16 dbgOptions[];
 
 static inline F7Ent *getHitEnt(u8 *obj, s32 i) {
     return &(*(F7Set **)(obj + 0x148))->ents[i];
@@ -1478,7 +1472,6 @@ void chrEnableCollision(u8 *arg0, s32 arg1) {
 }
 
 f32 bodyFindOverlap(char *arg0, s32 unused1) {
-    extern char btlHitWork[];
     s32 i;
     s32 flags = 0;
     f32 max = 0.0f;

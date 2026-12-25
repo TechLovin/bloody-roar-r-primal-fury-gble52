@@ -4,6 +4,9 @@
 #include "sysdolphin/baselib/mtx.h"
 #include "sysdolphin/baselib/objalloc.h"
 #include "dolphin/mtx.h"
+extern char mtxAllocData[];
+extern char vecAllocData[];
+extern s32 lbl_801FF230;
 
 static inline f32 sqrt_80143A90(f32 d) {
     volatile f32 y;
@@ -295,8 +298,6 @@ void HSD_MtxScaledAdd(f32 a[3][4], f32 b[3][4], f32 c[3][4], f32 t) {
 }
 
 void *HSD_VecAlloc(void) {
-    extern char vecAllocData[];
-    extern M2C_UNK lbl_801FF230;
     extern M2C_UNK lbl_801FF238;
     void *p = HSD_ObjAlloc(vecAllocData);
     if (p == NULL) {
@@ -306,15 +307,12 @@ void *HSD_VecAlloc(void) {
 }
 
 void HSD_VecFree(s32 arg0) {
-    extern char vecAllocData[];
     if (arg0 != 0) {
         HSD_ObjFree(vecAllocData, arg0);
     }
 }
 
 void *HSD_MtxAlloc(void) {
-    extern char mtxAllocData[];
-    extern M2C_UNK lbl_801FF230;
     extern M2C_UNK lbl_801FF23C;
     void *p = HSD_ObjAlloc(mtxAllocData);
     if (p == NULL) {
@@ -324,28 +322,23 @@ void *HSD_MtxAlloc(void) {
 }
 
 void HSD_MtxFree(s32 arg0) {
-    extern char mtxAllocData[];
     if (arg0 != 0) {
         HSD_ObjFree(mtxAllocData, arg0);
     }
 }
 
 void *HSD_VecGetAllocData(void) {
-    extern char vecAllocData[];
     return vecAllocData;
 }
 
 void HSD_VecInitAllocData(void) {
-    extern char vecAllocData[];
     HSD_ObjAllocInit(vecAllocData, 0xC, 4);
 }
 
 void *HSD_MtxGetAllocData(void) {
-    extern char mtxAllocData[];
     return mtxAllocData;
 }
 
 void HSD_MtxInitAllocData(void) {
-    extern char mtxAllocData[];
     HSD_ObjAllocInit(mtxAllocData, 0x30, 4);
 }

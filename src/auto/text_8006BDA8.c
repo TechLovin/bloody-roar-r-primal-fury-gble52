@@ -12,6 +12,9 @@
 #include "game/d_put.h"
 #include "game/mc_main.h"
 #include "stdio.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8004A6F8.h"
+extern u8 saveData[];
 
 typedef struct { u16 f[25]; } Rec64130;
 typedef struct O65 { u8 pad0[4]; u32 flags; u32 animFlags; u8 pad0C[0x18]; s32 posTime; s32 colorTime; u8 pad2C[0x10]; s32 sizeTime; s32 uvTime; u8 pad44[8]; s32 x; s32 destX; s32 y; s32 destY; s32 color; s32 destColor; s32 w; s32 destW; s32 h; s32 destH; u8 pad74[0x40]; f32 destU0; f32 destV0; f32 destU1; f32 destV1; f32 destU2; f32 destV2; f32 destU3; f32 destV3; u8 padD4[8]; char *text; u8 padE0[9]; u8 image; } O65;
@@ -147,12 +150,9 @@ typedef struct F68E90Pair { u32 a, b; } F68E90Pair;
 extern F68E90Pair lbl_80200B5C;
 s32 padConfigHide();
 extern u8 lbl_80181170[];
-extern s32 titleSelection;
 extern u32 padAll[];
 extern u8 lbl_8018508C[];
-extern s32 titleMenuCount;
 extern u8 sysWork[];
-extern s16 optionData[];
 
 typedef struct Unlocks12C { u8 pad0[0x24]; u32 unlockedChrs; } Unlocks12C;
 #define UNLOCKS (((Unlocks12C *)optionData)->unlockedChrs)
@@ -229,15 +229,9 @@ static inline s32 placeSlots(O65 **items, s32 first, Lbl80178CE8 *tbl) {
     return 0;
 }
 
-extern s16 dbgOptions[];
-extern u8 saveData[];
 void *memcpy(void *, const void *, unsigned long);
-extern u8 saveData[];
-extern s16 optionData[];
-extern s16 dbgOptions[];
 void *memcpy(void *, const void *, unsigned long);
 extern u8 padStates[];
-extern char *chrNames[];
 
 /* one line of a time ranking: rank, name, character, minutes, seconds, hundredths */
 static inline void formatRankTime(RecordText *text, char **line, char **rank, RankEntry *e) {

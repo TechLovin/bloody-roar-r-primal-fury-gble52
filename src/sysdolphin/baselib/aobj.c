@@ -6,6 +6,10 @@
 #include "sysdolphin/baselib/id.h"
 #include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/objalloc.h"
+extern char aobjAllocData[];
+extern s32 aobjEndedCount;
+extern s32 aobjRunningCount;
+extern s32 lbl_801FF0C0;
 
 typedef struct N8013FD34 N8013FD34;
 
@@ -27,8 +31,6 @@ typedef struct AnimCtl {
     f32 speed;
     void *handle;
 } AnimCtl;
-extern s32 aobjEndedCount;
-extern s32 aobjRunningCount;
 typedef struct __va_list_struct {
     char gpr;
     char fpr;
@@ -67,26 +69,20 @@ void HSD_AObjRemove(void *);
 void HSD_AObjRemove(void *);
 void HSD_AObjRemove();
 void HSD_AObjInitAllocData(void) {
-    extern char aobjAllocData[];
     HSD_ObjAllocInit(aobjAllocData, 0x1C, 4);
 }
 
 void *HSD_AObjGetAllocData(void) {
-    extern char aobjAllocData[];
     return aobjAllocData;
 }
 
 void HSD_AObjInitEndCallBack(void) {
-    extern s32 aobjEndedCount;
-    extern s32 aobjRunningCount;
     aobjEndedCount = 0;
     aobjRunningCount = 0;
 }
 
 void HSD_AObjInvokeCallBacks(void) {
     extern void *aobjCallbacks;
-    extern s32 aobjEndedCount;
-    extern s32 aobjRunningCount;
     void *n;
     void (*f)(void);
     if (aobjEndedCount != 0 && aobjRunningCount == 0) {
@@ -242,8 +238,6 @@ void HSD_AObjRemove(Obj8013F8EC *arg0) {
 }
 
 void *HSD_AObjAlloc(void) {
-    extern char aobjAllocData[];
-    extern M2C_UNK lbl_801FF0C0;
     extern M2C_UNK lbl_801FF0C8;
     extern f32 lbl_80201AF4;
     void *p = HSD_ObjAlloc(aobjAllocData);
@@ -257,7 +251,6 @@ void *HSD_AObjAlloc(void) {
 }
 
 void HSD_AObjFree(s32 arg0) {
-    extern char aobjAllocData[];
     if (arg0 != 0) {
         HSD_ObjFree(aobjAllocData, arg0);
     }
@@ -283,7 +276,6 @@ void callbackForeachFunc(void *a, void *b, s32 c, s32 fn, s32 idx, s32 args) {
 }
 #pragma pop
 
-extern char lbl_801FF0C0;
 extern char lbl_801FF0CC;
 
 void TObjForeachAnim(FBNode *tobj, s32 mask, s32 func, s32 type, s32 arg) {

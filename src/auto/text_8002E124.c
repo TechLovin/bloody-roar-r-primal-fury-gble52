@@ -14,6 +14,12 @@
 #include "auto/text_8008DFB4.h"
 #include "game/d_put.h"
 #include "stdio.h"
+#include "auto/text_8000984C.h"
+extern f32 lbl_802004F4;
+extern f32 lbl_802004F8;
+extern s32 nameEntryCur;
+extern u8 lbl_801788C8[];
+extern u8 sysWork[];
 
 typedef struct UnkE {
     char pad0[0x8];
@@ -45,13 +51,9 @@ typedef struct F164Ctx { u8 pad0[0x10]; u8 *ents[0x17]; u8 pad6C[0xC4 - 0x6C]; u
 typedef struct TblEnt8C { u8 pad[0x30]; u8 a, b, c, d; } TblEnt8C;
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-extern u8 sysWork[];
-extern s16 optionData[];
 extern char lbl_8017E350[];
-extern s16 optionData[];
 extern u8 padStates[];
 void *nameEntryCreate(void *arg0, s32 arg1) {
-    extern s32 nameEntryCur;
     s32 t;
     u8 *p;
 
@@ -70,7 +72,6 @@ void *nameEntryCreate(void *arg0, s32 arg1) {
 
 s32 nameEntryInit(u8 *arg0, u8 *arg1) {
     extern void nameEntryInitSprites(void *, u8 *);
-    extern u8 *nameEntryCur;
     u8 *p = arg1;
     *(s32 *)(arg0 + 0xCC) = 0;
     *(s32 *)(arg0 + 0xD0) = 0;
@@ -267,12 +268,8 @@ s32 nameEntryScroll(ResultCtx *arg0) {
     return 0;
 }
 
-extern s32 nameEntryCur;
 extern s32 nameEntryMoveLetters(F164Ctx *, s32);
 extern s32 nameEntryScroll();
-extern u8 lbl_801788C8[];
-extern f32 lbl_802004F4;
-extern f32 lbl_802004F8;
 s32 nameEntryPutLetter(u8 *arg0, s32 arg1) {
     s32 t = *(s32 *)(arg0 + 0xD8);
     s32 w = t + 0x10;
@@ -700,8 +697,6 @@ s32 nameEntryInitSprites(EE2CCtx *arg0, s32 arg1) {
 }
 #pragma pop
 s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
-    extern u8 lbl_801788C8[];
-    extern u8 sysWork[];
     s32 *var_r6 = (s32 *)(lbl_801788C8 + 0xE4);
     f32 *var_r7 = (f32 *)(lbl_801788C8 + 0x140);
     u8 *e;
@@ -849,9 +844,6 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
     return 0;
 }
 
-extern u8 lbl_801788C8[];
-extern f32 lbl_802004F4;
-extern f32 lbl_802004F8;
 s32 nameEntryFinish(u8 *o) {
     s32 pad[2];
     u8 *tbl = lbl_801788C8;

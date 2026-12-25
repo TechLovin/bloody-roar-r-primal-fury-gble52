@@ -16,6 +16,11 @@
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/video.h"
 #include "dolphin/gx.h"
+#include "auto/text_80006680.h"
+#include "sysdolphin/baselib/random.h"
+extern s32 taskReplyCount;
+extern u8 HSD_VIData[];
+extern void **dbgScreenCObj;
 
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
@@ -27,9 +32,7 @@ typedef struct Pool { void **head; void **first; s32 count; s32 size; } Pool;
 typedef struct Node { struct Node *next; int unk4; u32 func; } Node;
 typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 typedef struct Hdr { Blk *a; Blk *b; Blk *c; s32 d; s32 e; s32 f; } Hdr;
-extern void **dbgScreenCObj;
 extern AllocNode taskLists[30];
-extern char mainHeap[];
 extern int heapAlloc();
 typedef struct ObjA3 {
     u8 pad0[2];
@@ -46,15 +49,12 @@ typedef struct ObjA3 {
 extern u8 sysWork[];
 extern u8 frameRandSeed;
 extern u8 renderRandSeed;
-extern u8 *hsdRandSeedPtr;
-extern s16 dbgOptions[];
-extern u8 HSD_VIData[];
 void frameLoopBegin(void) {
     void padFlush();
     padFlush(0);
     HSD_VISetBlack(0);
     HSD_VISetUserPostRetraceCallback((s32) padRetraceCallback);
-    hsdRandSeedPtr = &frameRandSeed;
+    hsdRandSeedPtr = (u32 *) &frameRandSeed;
 }
 
 void frameLoopEnd(void) {
@@ -64,7 +64,6 @@ void frameLoopEnd(void) {
 
 s32 frameWait(void) {
     s32 HSD_PadGetRawQueueCount();
-    extern s16 dbgOptions[];
     u8 r;
 
     if (dbgOptions[0] != 0) {
@@ -88,7 +87,7 @@ void frameRender(void) {
     *(s32 *)(sysWork + 0x38) = t + 1;
     fn_80007624(0, t, sysWork);
     if (fn_80150484() != 0) {
-        hsdRandSeedPtr = &renderRandSeed;
+        hsdRandSeedPtr = (u32 *) &renderRandSeed;
         if (*(u16 *)(HSD_VIData + 8) <= 0x108 || HSD_VIData[0x19] == 0) {
             HSD_StartRender(0);
             frameDrawScene(0);
@@ -109,14 +108,12 @@ void frameRender(void) {
             }
         }
         taskRunLists(0x19, 0x1E);
-        hsdRandSeedPtr = &frameRandSeed;
+        hsdRandSeedPtr = (u32 *) &frameRandSeed;
     }
     drawFrameReset();
 }
 
 void framePresent(void) {
-    extern s16 dbgOptions[];
-    extern u8 HSD_VIData[];
     if (dbgOptions[0] != 0) {
         HSD_PerfSetCPUTime();
     }
@@ -135,8 +132,6 @@ void framePresent(void) {
 
 void frameDraw(void) {
     void fn_80007624();
-    extern s16 dbgOptions[];
-    extern u8 HSD_VIData[];
     s32 *p = (s32 *)sysWork;
     p[14]++;
     if (dbgOptions[0] != 0) {
@@ -144,7 +139,7 @@ void frameDraw(void) {
     }
     fn_80007624(0);
     if (fn_80150484() != 0) {
-        hsdRandSeedPtr = &renderRandSeed;
+        hsdRandSeedPtr = (u32 *) &renderRandSeed;
         if (*(u16 *)(HSD_VIData + 8) <= 0x108 || HSD_VIData[0x19] == 0) {
             HSD_StartRender(0);
             frameDrawScene(0);
@@ -172,7 +167,7 @@ void frameDraw(void) {
             viCopyEFB(2);
             viWaitDrawDone();
         }
-        hsdRandSeedPtr = &frameRandSeed;
+        hsdRandSeedPtr = (u32 *) &frameRandSeed;
     }
     drawFrameReset();
 }
@@ -219,7 +214,6 @@ void frameInit(void) {
     dbgTextInit(0, 0x100);
 }
 
-extern void **dbgScreenCObj;
 void frameExit(void) {
     void **temp_r31;
     s32 var_r0;
@@ -264,7 +258,6 @@ void frameDrawScene(s32 arg0) {
 }
 
 void frameDrawDebug(s32 arg0) {
-    extern s16 dbgOptions[];
     s32 var_r31;
 
     var_r31 = arg0;
@@ -690,7 +683,6 @@ static inline void InitNodeLists(void) {
 }
 
 void taskInit(void) {
-    extern s32 taskReplyCount;
     taskReplyCount = 0;
     InitNodeLists();
 }
@@ -732,13 +724,11 @@ void taskRun(void *arg0) {
 }
 
 s32 taskReply(void) {
-    extern s32 taskReplyCount;
     taskReplyCount += 1;
     return taskReplyCount;
 }
 
 s32 taskSendAll(s32 arg0) {
-    extern s32 taskReplyCount;
     s32 r = -1;
     Node *next;
     Node *p = (Node *)&taskLists;
@@ -758,7 +748,6 @@ s32 taskSendAll(s32 arg0) {
 }
 
 s32 taskSendAllMax(s32 arg0, s32 arg1) {
-    extern s32 taskReplyCount;
     Node *p;
     Node *next;
     s32 r;
@@ -789,7 +778,6 @@ s32 taskSend(s32 arg0, s32 unused1) {
 }
 
 s32 taskSendList(s32 arg0, s32 arg1, s32 arg2) {
-    extern s32 taskReplyCount;
     Node *p;
     s32 r;
     s32 pad[2];
@@ -810,7 +798,6 @@ s32 taskSendList(s32 arg0, s32 arg1, s32 arg2) {
 void taskDelete(arg0)
 void *arg0;
 {
-    extern char mainHeap[];
     extern void heapFree(void *, void *);
     char *p = (char *)arg0 - 0x10;
     void **owner;

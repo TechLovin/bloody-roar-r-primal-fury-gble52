@@ -15,22 +15,20 @@
 #include "auto/text_800415EC.h"
 #include "auto/text_80042844.h"
 #include "auto/text_800B3848.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000984C.h"
+extern char btlHitWork[];
 
 typedef struct D8A4_Sub { u8 pad0[0x28]; u32 unk28; } D8A4_Sub;
 typedef struct D8A4_Part { u32 model; u8 pad4[4]; void *formData; u8 *hitSetA; u8 *hitSetB; u8 *bodySet; u8 pad18[0x18]; } D8A4_Part;
 typedef struct D8A4_Work { u8 pad0[4]; s32 index; u8 pad8[0x24]; D8A4_Sub *unk2C; u8 pad30[0x18]; D8A4_Part parts[4]; u8 pad108[0x40]; u8 *hitSetA; } D8A4_Work;
 typedef struct D8A4_List { u8 pad0[0x18]; } D8A4_List;
-extern char btlHitWork[];
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-extern char mainHeap[];
-extern s16 dbgOptions[];
 void heapFree();
 extern void heapFree(void *, s32);
 void colSetFree(u8 *arg0, u8 *arg1);
-extern s16 dbgOptions[];
 void chrDebugPrint(void *arg0) {
-    extern s16 dbgOptions[];
     s32 *p = arg0;
     u32 v = 0;
     if (p[1] == 0) {
@@ -110,7 +108,6 @@ void chrDebugPrint(void *arg0) {
 }
 
 void chrFree(D8A4_Work *obj) {
-    extern char btlHitWork[];
     void heapFree(void *, void *);
     int i;
     if (obj->parts[0].model == obj->parts[3].model) {

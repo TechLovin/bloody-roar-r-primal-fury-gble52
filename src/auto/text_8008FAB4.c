@@ -12,6 +12,7 @@
 #include "sysdolphin/baselib/gobj.h"
 #include "dolphin/dtk.h"
 #include "dolphin/dvd.h"
+#include "auto/text_800E7A18.h"
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern u32 padAll[];
@@ -28,9 +29,7 @@ typedef struct ObjA3 {
     void *f10;
 } ObjA3;
 extern u8 sysWork[];
-extern s16 optionData[];
 void dbgMenuRun(ObjA3 *o);
-extern s16 optionData[];
 void bgmCheckDiscError(void) {
     if (DTKGetState() != 0U) {
         DTKGetCurrentTrack();
@@ -103,7 +102,6 @@ static inline void loadBank(SoundMenu *menu, char *name, s32 bankNo, s32 kind) {
 }
 
 
-extern s32 movieVolume;
 
 static inline void setMovieVolume(s32 volume) {
     movieVolume = volume;

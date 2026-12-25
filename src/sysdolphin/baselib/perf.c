@@ -3,6 +3,8 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/perf.h"
 #include "dolphin/os.h"
+extern char perfStat[];
+extern long long perfStartTime;
 
 void HSD_PerfInitStat(void) {
     struct B90 { char b[0x90]; };
@@ -13,36 +15,28 @@ void HSD_PerfInitStat(void) {
 }
 
 void HSD_PerfSetStartTime(void) {
-    extern long long perfStartTime;
     perfStartTime = OSGetTime();
 }
 
 void HSD_PerfSetCPUTime(void) {
     extern float __cvt_sll_flt(long long);
-    extern char perfStat[];
-    extern long long perfStartTime;
     long long t = OSGetTime();
     *(float *)perfStat = __cvt_sll_flt(t - perfStartTime) / (float)((*(unsigned int *)0x800000F8 / 4) / 60);
 }
 
 void HSD_PerfSetDrawTime(void) {
     extern float __cvt_sll_flt(long long);
-    extern char perfStat[];
-    extern long long perfStartTime;
     long long t = OSGetTime();
     *(float *)(perfStat + 4) = __cvt_sll_flt(t - perfStartTime) / (float)((*(unsigned int *)0x800000F8 / 4) / 60);
 }
 
 void HSD_PerfSetTotalTime(void) {
     extern float __cvt_sll_flt(long long);
-    extern char perfStat[];
-    extern long long perfStartTime;
     long long t = OSGetTime();
     *(float *)(perfStat + 8) = __cvt_sll_flt(t - perfStartTime) / (float)((*(unsigned int *)0x800000F8 / 4) / 60);
 }
 
 void HSD_PerfCountEnvelopeBlending(int arg0) {
-    extern char perfStat[];
     extern char lbl_801FF2D8;
     extern char lbl_801FF2E0;
     if (arg0 >= 0x20) {

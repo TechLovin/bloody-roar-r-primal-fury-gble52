@@ -13,6 +13,18 @@
 #include "sysdolphin/baselib/tev.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
+extern char lbl_801A6A04[];
+extern char zlistAllocData[];
+extern f32 lbl_801A69E0[];
+extern s32 zlistEnabled;
+extern s32 zlistSortEnabled;
+extern s32 zlistTexEdgeCount;
+extern s32 zlistTexEdgeTop;
+extern s32 zlistXluCount;
+extern s32 zlistXluTop;
+extern void **zlistBottom;
+extern void **zlistTexEdgeBottom;
+extern void **zlistXluBottom;
 
 typedef struct EA20Obj EA20Obj;
 
@@ -36,7 +48,6 @@ typedef struct EA20Node {
     void *n40;
     char n44[4];
 } EA20Node;
-extern char lbl_801A6A04[];
 extern char lbl_801A6A14[];
 typedef struct Obj58 { void **vt; struct Obj58 *next; u8 pad[0xC]; u32 flags; struct Obj58 *child; } Obj58;
 typedef struct N8014EF5C {
@@ -55,7 +66,6 @@ typedef struct N8014EEB0 {
     struct N8014EEB0 *next;
 } N8014EEB0;
 
-extern char zlistAllocData[];
 void HSD_JObjDispSub(Obj58 *, s32, s32, s32, u32);
 void HSD_ZListInitAllocData(void) {
     HSD_ObjAllocInit(zlistAllocData, 0x48, 4);
@@ -90,7 +100,6 @@ static inline f32 mtx_col_len(f32 *m, s32 col) {
 }
 
 void mkVBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
-    extern f32 lbl_801A69E0[];
     f32 sp48[3];
     f32 sp3C[3];
     f32 sp30[3];
@@ -168,7 +177,6 @@ void mkHBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
 }
 
 void mkBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
-    extern f32 lbl_801A69E0[];
     f32 *g = lbl_801A69E0;
     f32 sp3C[3];
     f32 sp30[3];
@@ -260,7 +268,6 @@ f32 dispSqrtf(f32 d) {
     return d;
 }
 
-extern char lbl_801A6A04[];
 extern u8 lbl_801FF18C;
 extern u8 lbl_801FF194;
 
@@ -336,13 +343,6 @@ void HSD_JObjDispSub(Obj58 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
 }
 
 void HSD_JObjDispDObj(EA20Obj *o, char *p, int a, int arg) {
-    extern char zlistAllocData[];
-    extern s32 zlistEnabled;
-    extern s32 zlistTexEdgeCount;
-    extern s32 zlistXluCount;
-    extern void **zlistBottom;
-    extern void **zlistTexEdgeBottom;
-    extern void **zlistXluBottom;
     char sp[0x30];
     char tmp[0xc];
     unsigned f = o->flags;
@@ -435,11 +435,6 @@ s32 zlist_sort(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void _HSD_ZListSort(void) {
-    extern s32 zlistSortEnabled;
-    extern s32 zlistTexEdgeTop;
-    extern s32 zlistTexEdgeCount;
-    extern s32 zlistXluTop;
-    extern s32 zlistXluCount;
     if (zlistSortEnabled != 0) {
         zlistTexEdgeTop = zlist_sort(zlistTexEdgeTop, zlistTexEdgeCount, 0x3C);
         zlistXluTop = zlist_sort(zlistXluTop, zlistXluCount, 0x40);
@@ -447,8 +442,6 @@ void _HSD_ZListSort(void) {
 }
 
 void _HSD_ZListDisp(void) {
-    extern s32 zlistTexEdgeTop;
-    extern s32 zlistXluTop;
     s32 pad[2];
     u8 *base = (u8 *)HSD_CObjGetCurrent() + 0x54;
     u8 *p;
@@ -465,15 +458,7 @@ void _HSD_ZListDisp(void) {
 #pragma push
 #pragma dont_inline off
 void _HSD_ZListClear(void) {
-    extern char zlistAllocData[];
     extern N8014EEB0 *zlistTop;
-    extern void *zlistBottom;
-    extern void *zlistTexEdgeBottom;
-    extern void *zlistXluBottom;
-    extern s32 zlistTexEdgeTop;
-    extern s32 zlistTexEdgeCount;
-    extern s32 zlistXluTop;
-    extern s32 zlistXluCount;
     N8014EEB0 *n = zlistTop;
     N8014EEB0 *next;
     while (n != NULL) {
@@ -487,17 +472,15 @@ void _HSD_ZListClear(void) {
     zlistTop = NULL;
     zlistBottom = &zlistTop;
     zlistTexEdgeTop = 0;
-    zlistTexEdgeBottom = &zlistTexEdgeTop;
+    zlistTexEdgeBottom = (void **) &zlistTexEdgeTop;
     zlistTexEdgeCount = 0;
     zlistXluTop = 0;
-    zlistXluBottom = &zlistXluTop;
+    zlistXluBottom = (void **) &zlistXluTop;
     zlistXluCount = 0;
 }
 #pragma pop
 
 void zlistSetMode(s32 arg0, s32 arg1) {
-    extern s32 zlistEnabled;
-    extern s32 zlistSortEnabled;
     zlistEnabled = arg0;
     zlistSortEnabled = arg1;
 }
@@ -516,8 +499,8 @@ static inline BOOL HSD_JObjHasPtcl(O8014EF5C *o) {
     return FALSE;
 }
 
+extern void (*jobjSPtclCallback)(s32, s32, s32, void *);
 static inline void HSD_JObjDispPtcl(O8014EF5C *o) {
-    extern void (*jobjSPtclCallback)(s32, s32, s32, void *);
     N8014EF5C *n;
 
     if (jobjSPtclCallback != NULL) {
@@ -543,6 +526,5 @@ void HSD_JObjDisp(O8014EF5C *o, char *vmtx, int mask, int rendermode) {
 }
 
 void HSD_JObjSetSPtclCallback(s32 arg0) {
-    extern s32 jobjSPtclCallback;
-    jobjSPtclCallback = arg0;
+    jobjSPtclCallback = (void (*)(s32, s32, s32, void *)) arg0;
 }

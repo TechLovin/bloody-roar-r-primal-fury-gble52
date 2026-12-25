@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+extern u8 *hvqmWork;
+
 void hvqmDecodeVideo(u8 *arg0, u16 arg1, s32 arg2);
 void hvqmDecodeThread(void);
 u8 *hvqmDecodeStart(u8 *p, u32 n);

@@ -3,6 +3,9 @@
 #include "auto/text_800086DC.h"
 #include "auto/text_80013F24.h"
 #include "dolphin/mtx.h"
+#include "auto/text_80006680.h"
+extern char lbl_801FD92C;
+extern f32 lbl_802002A0;
 
 typedef struct ArSub { s32 w0; s32 w4; f32 f8; void *pC; f32 f10[4]; void *fn20; s32 n24; void *p28; s32 pad2C; } ArSub;
 typedef struct ArEnt { u32 flags; u8 pad4[8]; void *pC; ArSub s[3]; } ArEnt;
@@ -24,7 +27,6 @@ typedef struct Fn14010Elem {
     void *mtx; s32 *banks; s32 bankCount; void *model;
 } Fn14010Elem;
 typedef struct Fn14010Src { char pad0[0x24]; s16 *unk24; char pad28[0xC]; s32 unk34; s32 unk38; char pad3C[0x60]; s32 unk9C[1]; } Fn14010Src;
-extern f32 lbl_802002A0;
 
 static inline s32 secToIndex(f32 time) {
     s32 count;
@@ -108,20 +110,17 @@ static inline void V3Normalize_80015538(V3_8001295C *v) {
 }
 
 typedef struct Node24 { s32 a; struct Node24 *b; struct Node24 *c; s32 d; s32 e; s32 f; } Node24;
-extern f32 lbl_802002A0;
 typedef struct { s32 hdr; u8 *ents; u8 *srcs; u8 pad[0x20]; s32 n; } EntList;
 extern f32 lbl_802002C4;
 extern f32 lbl_8017C1B4[];
 extern u32 lbl_8017C3EC[];
 extern char lbl_801FD9D4;
 extern char lbl_801FD9DC;
-extern char lbl_801FD92C;
 typedef struct { char pad0[4]; s16 a; s16 count; char pad8[8]; f32 *vals; } AnimTbl;
 typedef struct { char pad0[4]; AnimTbl *tbl; } AnimInner;
 typedef struct { char pad0[0x1c]; AnimInner *inner; } AnimObj;
 typedef struct { u32 flags; char pad[0xc]; f32 v[4]; char pad2[8]; f32 *out; } BlendObj;
 typedef struct Obj80013F24 { u32 flags; f32 f[16]; } Obj80013F24;
-extern char mainHeap[];
 extern int heapAlloc();
 typedef struct Obj14 {
     u32 flags;
@@ -164,7 +163,6 @@ void jointInit(Obj80013F24 *o) {
 }
 
 Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2) {
-    extern char mainHeap[];
     extern void *heapAlloc(void *, u32);
     extern void motClear(void *, s32);
     extern void motInitJointGroups(void *, s32);
@@ -1060,7 +1058,6 @@ f32 motKeyToTime(AnimObj *obj, s32 idx) {
 extern char lbl_8017C3A4[];
 extern char lbl_8017C3CC[];
 extern char lbl_801FD928;
-extern char lbl_801FD92C;
 
 #pragma push
 #pragma opt_common_subs off

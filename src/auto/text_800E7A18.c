@@ -18,9 +18,19 @@
 #include "dolphin/dtk.h"
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
+#include "auto/text_80006680.h"
+extern char movieReadBuffer[];
+extern s32 movieBufferLeft;
+extern s32 movieBufferRight;
+extern s32 movieFlags;
+extern s32 movieStreamLeft;
+extern s32 movieStreamRight;
+extern u16 movieHeight;
+extern u16 movieWidth;
+extern u32 movieFrameBuffers[2];
+extern u8 padStates[];
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-extern char mainHeap[];
 extern int heapAlloc();
 typedef struct ObjA3 {
     u8 pad0[2];
@@ -34,20 +44,14 @@ typedef struct ObjA3 {
     u8 padC[4];
     void *f10;
 } ObjA3;
-extern s16 optionData[];
-extern s16 pauseState[];
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 void dbgMenuRun(ObjA3 *o);
 extern void heapFree(void *, s32);
-extern s16 optionData[];
-extern u8 padStates[];
 extern void *memset(void *, int, u32);
-extern s32 movieVolume;
 extern void *memset(void *, int, unsigned long);
 s32 movieAudioStreamLeft(u16 *arg0, u32 arg1) {
-    extern s32 movieStreamLeft;
     void *memset(void *, int, u32);
     void sndStreamARAMUpdate(s32, u32, int, int, int);
     u16 *buf;
@@ -65,7 +69,6 @@ s32 movieAudioStreamLeft(u16 *arg0, u32 arg1) {
 }
 
 s32 movieAudioStreamRight(u16 *arg0, u32 arg1) {
-    extern s32 movieStreamRight;
     void *memset(void *, int, u32);
     void sndStreamARAMUpdate(s32, u32, int, int, int);
     u16 *buf;
@@ -86,26 +89,20 @@ extern s32 sndStreamAllocEx(s32, void *, s32, s32, s32, u8, s32, s32, s32, s32, 
 extern void sndStreamMixParameterEx(s32, s32, u8, s32, s32, s32);
 void movieAudioInit(void) {
     extern void (*AIRegisterDMACallback(void *))(); /* used differently here than in its header */
-    extern s32 movieStreamLeft;
-    extern s32 movieStreamRight;
     extern void (*movieOldDMACallback)();
-    extern void *movieBufferLeft;
-    extern void *movieBufferRight;
-    extern char mainHeap[];
-    extern s16 optionData[];
     s32 ints;
     s32 v2, v1;
     s32 i;
     ints = OSDisableInterrupts();
     movieOldDMACallback = AIRegisterDMACallback(movieAudioDMACallback);
     OSRestoreInterrupts(ints);
-    movieBufferLeft = (void *)heapAlloc(mainHeap, 0x9600);
-    movieBufferRight = (void *)heapAlloc(mainHeap, 0x9600);
-    memset(movieBufferLeft, 0, 0x9600);
-    memset(movieBufferRight, 0, 0x9600);
+    movieBufferLeft = (s32) heapAlloc(mainHeap, 0x9600);
+    movieBufferRight = (s32) heapAlloc(mainHeap, 0x9600);
+    memset((void *) movieBufferLeft, 0, 0x9600);
+    memset((void *) movieBufferRight, 0, 0x9600);
     if (optionData[3] != 0) { v1 = 0; v2 = 0x7F; } else { v1 = 0x40; v2 = 0x40; }
-    movieStreamLeft = sndStreamAllocEx(0xFF, movieBufferLeft, 0x4B00, 0xBB80, 0, v1, 0, 0, 0, 0, 0x20000, movieAudioStreamLeft, 0, 0);
-    movieStreamRight = sndStreamAllocEx(0xFF, movieBufferRight, 0x4B00, 0xBB80, 0, v2, 0, 0, 0, 0, 0x20000, movieAudioStreamRight, 1, 0);
+    movieStreamLeft = sndStreamAllocEx(0xFF, (void *) movieBufferLeft, 0x4B00, 0xBB80, 0, v1, 0, 0, 0, 0, 0x20000, movieAudioStreamLeft, 0, 0);
+    movieStreamRight = sndStreamAllocEx(0xFF, (void *) movieBufferRight, 0x4B00, 0xBB80, 0, v2, 0, 0, 0, 0, 0x20000, movieAudioStreamRight, 1, 0);
     for (i = 0; i < 8; i++) VIWaitForRetrace();
     sndStreamMixParameterEx(movieStreamLeft, 0x7F, v1, 0, 0, 0);
     sndStreamMixParameterEx(movieStreamRight, 0x7F, v2, 0, 0, 0);
@@ -227,17 +224,12 @@ typedef struct PadInput {
 } PadInput;
 
 static inline s32 currentBuffer(s32 *fb) {
-    extern s32 movieFlags;
     return fb[movieFlags];
 }
 
 /* Undoes movieAudioInit: frees the streams and their buffers, restores the DMA callback. */
 static inline void stopMovieAudio(void) {
     extern void (*AIRegisterDMACallback(void *))(); /* used differently here than in its header */
-    extern s32 movieStreamLeft;
-    extern s32 movieStreamRight;
-    extern s32 movieBufferLeft;
-    extern s32 movieBufferRight;
     extern s32 movieOldDMACallback;
     extern void sndStreamFree();
     s32 ints;
@@ -269,7 +261,6 @@ static inline void updateMoviePause(u32 *flags) {
 
 /* Reads the start of the movie file, retrying every frame until the disc is ready. */
 static inline void waitMovieFile(char *name) {
-    extern char movieReadBuffer[];
 
     for (;;) {
         bgmStop();
@@ -291,8 +282,6 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
     extern u8 HSD_VIData[];
     extern SysWork sysWork;
     extern PadInput padAll[];
-    extern s32 movieFrameBuffers[2];
-    extern s32 movieFlags;
     extern void sndStreamFree();
     extern s32 discErrorCheck();
     s32 flip;
@@ -469,23 +458,19 @@ extern u8 sysWork[];
 extern u32 padAll[];
 
 void *movieGetFrame(void) {
-    extern void *movieFrameBuffers[2];
-    extern s32 movieFlags;
-    return movieFrameBuffers[(movieFlags ^ 1) & 1];
+    return (void *) (movieFrameBuffers[(movieFlags ^ 1) & 1]);
 }
 
 u16 movieGetWidth(void) {
-    extern u16 movieWidth;
     return movieWidth;
 }
 
 u16 movieGetHeight(void) {
-    extern u16 movieHeight;
     return movieHeight;
 }
 
+extern MovieInfo movieInfos[];
 void *movieGetInfo(s32 arg0) {
-    extern MovieInfo movieInfos[];
     if (arg0 < 0 || arg0 >= 0x3C) {
         return NULL;
     }
@@ -493,7 +478,6 @@ void *movieGetInfo(s32 arg0) {
 }
 
 s32 movieDrawTask(s32 *arg0, u32 arg1) {
-    extern s32 movieFlags;
     s32 r;
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -541,25 +525,10 @@ s32 movieDrawTask(s32 *arg0, u32 arg1) {
 s32 moviePlayTask(void *arg0, s32 arg1) {
     typedef struct S { s32 state; u32 flags; s16 h; s16 pad; s32 pad2[3]; s32 idx; s32 pad3; s32 c20; s32 c24; } S;
     typedef struct E { s32 w[32]; } E;
-    extern MovieInfo movieInfos[];
-    extern char movieReadBuffer[];
-    extern u32 movieFrameBuffers[2];
     extern u8 sysWork[];
     extern u32 padAll[];
-    extern u8 padStates[];
-    extern s16 pauseState[];
-    extern char mainHeap[];
-    extern s16 optionData[];
-    extern s32 movieVolume;
-    extern s32 movieFlags;
     extern s32 moviePlaying;
-    extern s32 movieStreamLeft;
-    extern s32 movieStreamRight;
-    extern s32 movieBufferLeft;
-    extern s32 movieBufferRight;
     extern s32 movieOldDMACallback;
-    extern u16 movieHeight;
-    extern u16 movieWidth;
     extern void sndStreamFree();
     extern void heapFree();
     extern void AIRegisterDMACallback(s32);
@@ -775,7 +744,6 @@ s32 movieGetState(void) {
 }
 
 s32 movieGetFlags(void) {
-    extern s32 movieFlags;
     return movieFlags;
 }
 

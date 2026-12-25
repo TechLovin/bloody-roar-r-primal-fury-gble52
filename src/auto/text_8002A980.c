@@ -8,6 +8,9 @@
 #include "game/mc_main.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/psappsrt.h"
+#include "auto/text_8000984C.h"
+extern char fxTrailTexNames[];
+extern u8 lbl_8017E240[];
 
 typedef struct F2B2E4V3 { f32 x, y, z; } F2B2E4V3;
 typedef struct F2B2E4Tbl {
@@ -42,11 +45,7 @@ typedef struct F2B2E4Obj {
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u8 sysWork[];
-extern s16 optionData[];
-extern s16 dbgOptions[];
 extern void chrTrailClaw();
-extern s16 optionData[];
-extern s16 dbgOptions[];
 
 static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
     dst[0] = *x;
@@ -267,7 +266,6 @@ void fn_8002B078(void *unused0) {
 }
 
 void chrTrailColored(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5) {
-    extern u8 lbl_8017E240[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019C1B0[];
     s32 modelGetMappedJointMtx(void *, void *, s32);
@@ -350,7 +348,6 @@ void chrTrailColored(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unuse
 
 void chrTrailClaw(F2B2E4Obj *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern s32 modelGetMappedJointMtx(s32, s32, s32);
-    extern char fxTrailTexNames[];
     extern s16 lbl_8019BACC[][2];
     extern F2B2E4Tbl lbl_8019BCA0[];
     extern F2B2E4Tbl lbl_8019BF28[];
@@ -396,7 +393,6 @@ void chrTrailClaw(F2B2E4Obj *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 void chrTrailBolt(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5) {
-    extern u8 lbl_8017E240[];
     extern u8 lbl_8019BB14[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019BF28[];
@@ -474,7 +470,6 @@ void chrTrailPlain(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5
 }
 
 void chrTrailGlow(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5) {
-    extern u8 fxTrailTexNames[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019BF28[];
     s32 modelGetMappedJointMtx(void *, void *, s32);

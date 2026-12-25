@@ -11,6 +11,13 @@
 #include "sysdolphin/baselib/objalloc.h"
 #include "dolphin/os.h"
 #include "string.h"
+#include "auto/text_80006680.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/random.h"
+extern char aramRequest[];
+extern s32 aramFileBase;
+extern u32 aramFileAreaSize;
+extern volatile s32 aramFileBusy;
 
 extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
@@ -58,7 +65,6 @@ typedef struct {
     s32 unk14;
 } Unk801AA3A8;
 extern Unk801AA3A8 fileCache;
-extern s32 osHeapBlockCount;
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct FileReq {
     u32 flags;
@@ -84,14 +90,10 @@ typedef struct { char pad0[0x14]; u32 f14; char pad18[8]; } E20;
 typedef struct { s32 f0; s32 f4; E20 *f8; } E4;
 typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
-extern s32 packMax;
 extern E88 *packTable;
 extern E88 *packFound;
-extern char mainHeap[];
 extern int heapAlloc();
 extern u8 sysWork[];
-extern u8 *hsdRandSeedPtr;
-extern s16 dbgOptions[];
 void heapFree();
 int heapAlloc();
 void *heapAllocEnd(char *heap, s32 size);
@@ -101,18 +103,14 @@ s32 heapCountUsed(s32 arg0);
 s32 poolCreate(s32 arg0, s32 arg1);
 extern void hsdDumpClassStat(int, int, int);
 extern char lbl_8017B8B8[];
-extern char gobjAllocData[];
 extern char lbl_801FD8B8;
 
 void aramFileSetArea(s32 arg0, s32 arg1) {
-    extern s32 aramFileBase;
-    extern s32 aramFileAreaSize;
     aramFileBase = arg0;
     aramFileAreaSize = arg1;
 }
 
 void aramFileTransferDone(void) {
-    extern s32 aramFileBusy;
     aramFileBusy = 0;
 }
 
@@ -246,8 +244,6 @@ char aramRequest[0x20];
 
 /* Copies size bytes from main memory to offset in the ARAM file area and waits for the transfer. */
 static inline void writeAram(void *buf, u32 offset, u32 size) {
-    extern u32 aramFileBase;
-    extern volatile s32 aramFileBusy;
     extern void ARQPostRequest(char *, u32, u32, u32, u32, u32, u32, void (*)(void));
     void *src = buf;
     aramFileBusy = 1;
@@ -272,7 +268,6 @@ static inline void advancePos(s32 size) {
 
 /* Appends size bytes to the ARAM file area and makes the entry for them. */
 static inline s32 addFile(const char *name, void *buf, s32 size, s32 flags) {
-    extern u32 aramFileAreaSize;
     s32 *entry;
     u32 offset;
 
@@ -416,9 +411,6 @@ static inline char *lookupEntry(char *name) {
 static inline void readEntry(char *e, s32 dst) {
     s32 size = *(s32 *)(e + 0x14);
     s32 offset = *(s32 *)(e + 0x10);
-    extern char aramRequest[];
-    extern s32 aramFileBase;
-    extern volatile s32 aramFileBusy;
     extern void ARQPostRequest(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
     aramFileBusy = 1;
     DCInvalidateRange((void *) dst, size);
@@ -438,9 +430,6 @@ u32 aramFileRead(char *name, s32 dst) {
 
 /* Copies size bytes at offset in the ARAM file area to main memory and waits for the transfer. */
 static inline void readAram(s32 offset, s32 dst, s32 size) {
-    extern char aramRequest[];
-    extern s32 aramFileBase;
-    extern volatile s32 aramFileBusy;
     extern void ARQPostRequest(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
     aramFileBusy = 1;
     DCInvalidateRange((void *) dst, size);
@@ -460,8 +449,6 @@ s32 aramFileReadSize(s32 arg, s32 arg1, s32 arg2, s32 arg3) {
 
 /* Copies size bytes from main memory to offset in the ARAM file area and waits for the transfer. */
 static inline void writeAramReq(char *req, s32 offset, s32 src, s32 size) {
-    extern s32 aramFileBase;
-    extern volatile s32 aramFileBusy;
     extern void ARQPostRequest(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
     aramFileBusy = 1;
     DCFlushRange((void *) src, (size + 0x1F) & ~0x1F);
@@ -472,8 +459,6 @@ static inline void writeAramReq(char *req, s32 offset, s32 src, s32 size) {
 
 /* readAram with the caller's ARQ request. */
 static inline void readAramReq(char *req, s32 offset, s32 dst, s32 size) {
-    extern s32 aramFileBase;
-    extern volatile s32 aramFileBusy;
     extern void ARQPostRequest(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
     aramFileBusy = 1;
     DCInvalidateRange((void *) dst, size);
@@ -488,8 +473,6 @@ static inline u32 **getEntries(char *files) {
 
 void aramFileCompact(void) {
     extern AramFiles aramFiles;
-    extern char mainHeap[];
-    extern u32 aramFileAreaSize;
     extern void *heapAlloc(void *, s32);
     extern void heapFree(void *, void *);
     u32 min;

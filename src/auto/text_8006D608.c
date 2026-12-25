@@ -7,6 +7,8 @@
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/mtx.h"
 #include "stdio.h"
+extern char lbl_801857C8[];
+extern char lbl_8018599C[];
 
 
 /* one script task: registers, resume address and stack pointer */
@@ -29,12 +31,8 @@ typedef struct SeqCtx {
     s32 *stacks;
 } SeqCtx;
 
-extern f32 *sinTable;
-extern f32 *sinTable;
-extern f32 *sinTable;
 void *memset(void *, int, unsigned long);
 extern void *memset(void *, int, u32);
-extern char lbl_801857C8[];
 u32 *scrOpSys(s32 *ctx, u8 *p2, u32 *p) {
     char buf[0x100];
     s32 off;
@@ -501,7 +499,6 @@ u32 *scrOpStack(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpInt(void *a0, u8 *a1, u32 *p) {
-    extern char lbl_8018599C[];
     s32 *a;
     s32 *b;
     switch ((*p >> 16) & 0xFF) {
@@ -636,7 +633,6 @@ u32 *scrOpInt(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpChar(void *a0, u8 *a1, u32 *p) {
-    extern char lbl_8018599C[];
     s8 *a;
     s8 *b;
     switch ((*p >> 16) & 0xFF) {
@@ -783,7 +779,6 @@ u32 *scrOpChar(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpShort(void *arg0, u8 *arg1, u32 *arg2) {
-    extern char lbl_8018599C[];
     s32 *a;
     s32 *b;
     char buf[0x100];
@@ -928,7 +923,6 @@ u32 *scrOpShort(void *arg0, u8 *arg1, u32 *arg2) {
 }
 
 u32 *scrOpInt64(void *arg0, u8 *arg1, u32 *arg2) {
-    extern char lbl_8018599C[];
     s64 *a;
     s64 *b;
     char buf[0x100];
@@ -1057,7 +1051,6 @@ static inline f32 fsqrt_80200B8C(f32 x) {
 
 u32 *scrOpFloat(void *a0, u8 *a1, u32 *p) {
     extern char lbl_801FE6A8;
-    extern f32 *sinTable;
     f32 *a;
     f32 *b;
     char buf[0x100];
@@ -1570,7 +1563,6 @@ static inline f32 SeqPopF(SeqTask *task) {
 }
 
 u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
-    extern char lbl_801857C8[];
     char *data = lbl_801857C8;
     SeqVec *a;
     SeqVec *b;
@@ -1771,7 +1763,6 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
 }
 
 u32 *scrOpMtx(SeqCtx *ctx, SeqTask *task, u32 *p) {
-    extern char lbl_801857C8[];
     char *data = lbl_801857C8;
     f32 (*a)[4];
     f32 (*b)[4];

@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+extern s32 movieVolume;
+
 void movieAudioInit(void);
 void movieAudioDMACallback(void);
 void movieRetraceCallback(s32 arg0);

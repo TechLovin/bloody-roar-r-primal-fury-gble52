@@ -7,6 +7,10 @@
 #include "sysdolphin/baselib/mobj.h"
 #include "sysdolphin/baselib/pobj.h"
 #include "dolphin/os.h"
+extern char hsdClass[];
+extern char hsdDObj[];
+extern s32 lbl_801FF030;
+extern s32 lbl_801FF03C;
 
 typedef struct Obj80139708 {
     void **vt;
@@ -17,8 +21,6 @@ typedef struct Node80139708 {
     Obj80139708 *obj;
     Obj80139708 *list;
 } Node80139708;
-extern char hsdDObj[];
-extern char hsdClass[];
 void HSD_AObjRemove(void *);
 void HSD_DObjSetCurrent(s32 arg0) {
     extern s32 dobjCurrent;
@@ -103,7 +105,6 @@ static inline void DObjModifyFlags(DObj *dobj, u32 flags, u32 mask) {
 
 s32 DObjLoad(u8 *arg0, u8 *arg1) {
     extern char lbl_801A53E8[];
-    extern M2C_UNK lbl_801FF030;
     extern M2C_UNK lbl_801FF038;
     DObj *dobj = (DObj *)arg0;
 
@@ -131,8 +132,6 @@ s32 DObjLoad(u8 *arg0, u8 *arg1) {
 }
 
 void **HSD_DObjLoadDesc(void **arg0) {
-    extern M2C_UNK lbl_801FF030;
-    extern M2C_UNK lbl_801FF03C;
     void **var_r31;
 
     if (arg0 == NULL) {
@@ -163,9 +162,6 @@ void HSD_DObjRemoveAll(void **arg0) {
 }
 
 void *HSD_DObjAlloc(void) {
-    extern char hsdDObj[];
-    extern M2C_UNK lbl_801FF030;
-    extern M2C_UNK lbl_801FF03C;
     extern char *dobjDefaultClass;
     void *var_r31;
 
@@ -206,8 +202,6 @@ void dobjCountPolygons(void *arg0, s32 *arg1, s32 *arg2) {
     }
 }
 
-extern char hsdDObj[];
-extern char hsdClass[];
 extern u32 dobjDefaultClass;
 void HSD_AObjRemove(void *);
 void HSD_DObjDisp(void *arg, int a, int b, u32 c) {
@@ -237,7 +231,6 @@ void DObjRelease(void *self) {
     (*(void (**)(void *))(*(char **)(hsdDObj + 0x14) + 0x30))(self);
 }
 
-extern char hsdDObj[];
 extern u32 dobjDefaultClass;
 void DObjAmnesia(u32 self) {
     if (self == dobjDefaultClass) {

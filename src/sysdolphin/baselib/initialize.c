@@ -17,6 +17,17 @@
 #include "dolphin/gx.h"
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
+#include "sysdolphin/baselib/audio.h"
+extern s32 hsdAudioHeapSize;
+extern s32 hsdFifoSize;
+extern s32 hsdHeap;
+extern s32 hsdHeapMaxNum;
+extern s32 hsdInitDone;
+extern s32 hsdInvalidateFlags;
+extern s32 hsdRenderPass;
+extern s32 lbl_801F9A68[];
+extern s32 lbl_801F9A74[];
+extern u8 HSD_VIData[];
 
 extern s32 *tbl;
 typedef struct Ent { u8 st; u8 b; u8 p[2]; void *ptr; } Ent;
@@ -60,9 +71,7 @@ void HSD_InitComponent(void) {
     } cfg;
     s32 pad;
     static const struct Color black = { 0, 0, 0, 0 };
-    extern s32 lbl_801F9A68[];
     extern struct Base *lbl_801FF1A4;
-    extern s32 hsdInitDone;
     void HSD_VIInit(void *, s32, s32, s32);
     s32 *p = lbl_801F9A68;
 
@@ -86,8 +95,6 @@ void HSD_InitComponent(void) {
 }
 
 void HSD_GXSetFifoObj(s32 arg0) {
-    extern s32 lbl_801F9A74[];
-    extern s32 hsdFifoSize;
     extern s32 hsdFifoObj;
     lbl_801F9A74[3] = hsdFifoSize;
     hsdFifoObj = arg0;
@@ -151,7 +158,6 @@ u32 HSD_AllocateFifo(s32 arg0) {
     return ret;
 }
 
-extern u8 HSD_VIData[];
 extern s32 lbl_801FF1BC;
 extern f32 lbl_80201C3C;
 extern f32 lbl_80201C40;
@@ -170,11 +176,6 @@ void HSD_GXInit(void) {
     HSD_StateInvalidate(-1);
 }
 
-extern St801F9A68 lbl_801F9A68;
-extern s32 hsdHeap;
-extern s32 hsdHeapMaxNum;
-extern s32 hsdAudioHeapSize;
-extern s32 hsdAudioHeap;
 extern s32 hsdHeapStart;
 extern s32 hsdHeapEnd;
 void HSD_OSInit(void) {
@@ -200,30 +201,23 @@ void HSD_OSInit(void) {
 }
 
 void *HSD_GetHeap(void) {
-    extern s32 hsdHeap;
     return (void *) hsdHeap;
 }
 
 void *hsdGetMemReport(void) {
-    extern char lbl_801F9A74[];
     return lbl_801F9A74;
 }
 
 #pragma push
 #pragma dont_inline off
 s32 HSD_GetCurrentRenderPass(void) {
-    extern s32 hsdRenderPass;
     return hsdRenderPass;
 }
 #pragma pop
 
-extern s32 hsdRenderPass;
 extern s32 hsdPixelFormat;
-extern s32 hsdInvalidateFlags;
 extern s32 hsdZFormat;
-extern u8 HSD_VIData[];
 void HSD_StartRender(s32 arg0) {
-    extern s32 hsdRenderPass;
     St801FAEA0 *s = (St801FAEA0 *)HSD_VIData;
     hsdRenderPass = arg0;
     if (s->aa != 0) {
@@ -246,7 +240,6 @@ void HSD_StartRender(s32 arg0) {
 #pragma push
 #pragma optimization_level 0
 void hsdEndRender(void) {
-    extern s32 hsdRenderPass;
     switch (hsdRenderPass) {
     case 3:
         break;
@@ -255,7 +248,6 @@ void hsdEndRender(void) {
 #pragma pop
 
 void hsdInvalidateCache(s32 arg0) {
-    extern s32 hsdInvalidateFlags;
     hsdInvalidateFlags |= arg0;
 }
 
@@ -300,14 +292,10 @@ void HSD_ObjDumpStat(void) {
 }
 
 s32 HSD_SetInitParameter(s32 kind, ...) {
-    extern s32 hsdInitDone;
     extern s32 hsdInitWarned;
     extern char lbl_801A6BA4[];
     extern s32 lbl_801FF1A4;
-    extern s32 hsdFifoSize;
     extern s32 lbl_801FF1B0;
-    extern s32 hsdHeapMaxNum;
-    extern s32 hsdAudioHeapSize;
     va_list args;
     s32 ret = 0;
     u32 v;

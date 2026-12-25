@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+extern s32 hsdAudioHeap;
+
 void *HSD_AudioMalloc(); /* no parameter list: callers pass different arguments */
 void HSD_AudioFree(void *ptr);
 void audioInit(u8 voices, u8 music, u8 sfx, u32 aramSize);

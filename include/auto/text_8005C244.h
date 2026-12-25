@@ -3,6 +3,9 @@
 
 #include "common.h"
 
+extern s32 titleMenuCount;
+extern s32 titleSelection;
+
 void *titleCreate(s32 arg0);
 s32 titleInit(u8 *arg0, s32 arg1);
 s32 titleUpdateLogo(u8 *arg0, s32 arg1);

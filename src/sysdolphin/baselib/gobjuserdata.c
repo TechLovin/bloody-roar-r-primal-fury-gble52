@@ -2,9 +2,9 @@
 #include "common.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/gobjuserdata.h"
+extern char lbl_801A7D40[];
 
 void GObj_InitUserData(u8 *arg0, u8 arg1, void *arg2, void *arg3) {
-    extern char lbl_801A7D40[];
     extern char lbl_801A7D50[];
     if (arg0[7] != 0xFF) {
         __assert(lbl_801A7D40, 0x28, lbl_801A7D50);
@@ -15,7 +15,6 @@ void GObj_InitUserData(u8 *arg0, u8 arg1, void *arg2, void *arg3) {
 }
 
 void GObj_RemoveUserData(u8 *arg0) {
-    extern char lbl_801A7D40[];
     extern char lbl_801A7D80[];
     if (arg0[7] != 0xFF) {
         if (*(void (**)(void *))(arg0 + 0x30) == NULL) {

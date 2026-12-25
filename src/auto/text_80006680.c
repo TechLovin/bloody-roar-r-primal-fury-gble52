@@ -6,6 +6,7 @@
 #include "dolphin/dvd.h"
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
+extern s16 *atanTable;
 
 static inline f32 sqrt_80006BC8(f32 d) {
     volatile f32 y;
@@ -20,7 +21,6 @@ static inline f32 sqrt_80006BC8(f32 d) {
     return d;
 }
 
-extern s16 *atanTable;
 
 static inline s32 atan_idx(f32 r) {
     f32 t = 2048.0f * r;
@@ -49,8 +49,6 @@ static inline void vec_reflect(Vec *vel, Vec *n, f32 dot) {
 }
 
 extern f32 sin(f32);
-extern f32 *sinTable;
-extern char mainHeap[];
 extern int heapAlloc();
 void sysInitOS(void) {
     OSInit();
@@ -63,7 +61,6 @@ void mainReset(void) {
 }
 
 void sysHeapInit(s32 arg0) {
-    extern char mainHeap[];
     extern s32 sysHeapStart;
     extern s32 OSAllocFromArenaLo(s32, s32);
     extern void heapInit(void *, s32, s32);
@@ -74,12 +71,9 @@ void sysHeapInit(s32 arg0) {
 }
 
 void mathInitTables(void) {
-    extern char mainHeap[];
     extern void *heapAlloc(void *, s32);
     extern f32 atan(f32);
     extern f32 sin(f32);
-    extern f32 *sinTable;
-    extern s16 *atanTable;
     int i;
     sinTable = heapAlloc(mainHeap, 0x10000);
     atanTable = heapAlloc(mainHeap, 0x1002);
@@ -147,7 +141,6 @@ void vecFromAngles(f32 *out, s32 x, s32 y) {
     out[2] = sinTable[a & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
 }
 
-extern f32 *sinTable;
 void vecFromAnglesScaled(f32 *out, s32 x, s32 y, f32 scale) {
     s32 a = (x + 2) >> 2;
     s32 b = (y + 2) >> 2;
@@ -214,7 +207,6 @@ void mathAxisToRot(f32 *arg0, f32 *arg1) {
     arg0[3] = arg1[3];
 }
 
-extern f32 *sinTable;
 void mathRotToAxis(f32 *out, f32 *in) {
     f32 *tbl = sinTable;
     s32 a = ((s32)(182.04445f * in[0]) + 2) >> 2;

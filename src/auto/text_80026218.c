@@ -9,6 +9,16 @@
 #include "auto/text_800B083C.h"
 #include "stdio.h"
 #include "string.h"
+extern char lbl_8017D658[];
+extern char lbl_801FDEA8;
+extern char lbl_801FDEC0;
+extern char lbl_801FDEC4;
+extern char lbl_801FDEC8;
+extern char lbl_801FDED0;
+extern char lbl_801FDED4;
+extern f32 lbl_80200420;
+extern f32 lbl_80200424;
+extern s32 editFoundIndex;
 
 typedef struct Ent80026 { u8 pad0[0x12C]; s32 attackFlags; u8 pad130[0xEC]; s32 action; u8 pad220[0x10]; s32 attack; } Ent80026;
 typedef struct St80026 { s32 f0; s32 f4; s32 chrIndex; s32 flags; s32 attack; s32 action; s32 keyCount; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 wait; u8 *f524; } St80026;
@@ -47,7 +57,6 @@ static inline s32 isCurrent80026(St80026 *s, u8 *arg0) {
 typedef struct EntryList80026 { s32 pad[6]; s32 n; s32 pad2; u32 a[1]; } EntryList80026;
 
 static inline s32 searchEntry80026(St80026 *s, u32 *arg0) {
-    extern s32 editFoundIndex;
     s32 i;
     if (editFoundIndex >= 0 && (s->flags & 2)) {
         s->flags |= 4;
@@ -99,7 +108,6 @@ static inline s32 stateIsPlayerSelected(EditState *s, u8 *p) {
 }
 
 static inline s32 stateFindEntry(EditState *s, u32 *arg0) {
-    extern s32 editFoundIndex;
     s32 i;
     if (editFoundIndex >= 0 && (s->flags & 2)) {
         s->flags |= 4;
@@ -266,7 +274,6 @@ void editBeginAction(void) {
 #pragma pop
 
 void editWaitFrames(void) {
-    extern St80026 editWork;
     St80026 *s = &editWork;
     while (s->wait < 0) {
         s->wait++;
@@ -277,7 +284,6 @@ void editWaitFrames(void) {
 }
 
 void editPrintText(s32 arg0) {
-    extern St80026 editWork;
     extern s32 lbl_801FDE98;
     St80026 *s = &editWork;
     if ((s->flags & 0x30) && s->f524 != NULL) {
@@ -305,8 +311,6 @@ void editPrintText(s32 arg0) {
 }
 
 void fn_80026594(void) {
-    extern St80026 editWork;
-    extern s32 editFoundIndex;
     St80026 *p = &editWork;
     if ((p->flags & 1) && p->attack >= 0) {
         editFoundIndex = -1;
@@ -320,7 +324,6 @@ void fn_80026594(void) {
 }
 
 void editLeave(s32 arg0) {
-    extern s32 editFoundIndex;
     EditState *s = &editState;
     u32 i;
 
@@ -369,7 +372,6 @@ static inline void editAppendText(char *buf) {
 }
 
 static inline s32 editFindEntry(u32 *entry) {
-    extern s32 editFoundIndex;
     EditState *s = &editState;
     s32 i;
     if (editFoundIndex >= 0 && (s->flags & 2)) {
@@ -501,13 +503,9 @@ void editAtkTouch(u8 *arg0, s32 arg1, u32 *arg2) {
 }
 
 void editAtkTouchOfs(u8 *arg0, void *arg1, u32 *arg2) {
-    extern char lbl_8017D658[];
-    extern char lbl_801FDEA8;
     extern char lbl_801FDEAC;
     extern char lbl_801FDEB0;
     extern char lbl_801FDEB8;
-    extern f32 lbl_80200420;
-    extern f32 lbl_80200424;
     char *f;
     EditState *s;
     s32 orig[5];
@@ -602,13 +600,6 @@ void editAtkTouchOfs(u8 *arg0, void *arg1, u32 *arg2) {
 }
 
 void editAtkTime(u8 *arg0, void *arg1, u32 *arg2) {
-    extern char lbl_8017D658[];
-    extern char lbl_801FDEA8;
-    extern char lbl_801FDEC0;
-    extern char lbl_801FDEC4;
-    extern char lbl_801FDEC8;
-    extern f32 lbl_80200420;
-    extern f32 lbl_80200424;
     char *f;
     EditState *s;
     char buf[0x80];
@@ -729,13 +720,6 @@ void editAtkTime(u8 *arg0, void *arg1, u32 *arg2) {
 }
 
 void editAtkPow(u8 *arg0, void *arg1, FrameCmd *cmd) {
-    extern char lbl_8017D658[];
-    extern char lbl_801FDEA8;
-    extern char lbl_801FDEC0;
-    extern char lbl_801FDEC4;
-    extern char lbl_801FDEC8;
-    extern f32 lbl_80200420;
-    extern f32 lbl_80200424;
     char *f;
     EditState *s;
     char buf[0x80];
@@ -927,12 +911,6 @@ void editAtkPow(u8 *arg0, void *arg1, FrameCmd *cmd) {
 }
 
 void editSetCamRot(u8 *arg0, void *arg1, f32 *arg2) {
-    extern char lbl_8017D658[];
-    extern char lbl_801FDEC4;
-    extern char lbl_801FDED0;
-    extern char lbl_801FDED4;
-    extern f32 lbl_80200420;
-    extern f32 lbl_80200424;
     char *f;
     EditState *s;
     s32 *tmp;
@@ -1034,12 +1012,6 @@ void editSetCamRot(u8 *arg0, void *arg1, f32 *arg2) {
 }
 
 void editSetTarRot(u8 *arg0, void *arg1, f32 *arg2) {
-    extern char lbl_8017D658[];
-    extern char lbl_801FDEC4;
-    extern char lbl_801FDED0;
-    extern char lbl_801FDED4;
-    extern f32 lbl_80200420;
-    extern f32 lbl_80200424;
     char *f;
     EditState *s;
     s32 *tmp;
@@ -1141,12 +1113,6 @@ void editSetTarRot(u8 *arg0, void *arg1, f32 *arg2) {
 }
 
 void editMoveCam(u8 *arg0, void *arg1, u32 *arg2) {
-    extern char lbl_8017D658[];
-    extern char lbl_801FDEA8;
-    extern char lbl_801FDEC4;
-    extern char lbl_801FDED4;
-    extern f32 lbl_80200420;
-    extern f32 lbl_80200424;
     char *f;
     EditState *s;
     s32 *tmp;
@@ -1250,12 +1216,6 @@ void editMoveCam(u8 *arg0, void *arg1, u32 *arg2) {
 }
 
 void editMoveTar(u8 *arg0, void *arg1, u32 *arg2) {
-    extern char lbl_8017D658[];
-    extern char lbl_801FDEA8;
-    extern char lbl_801FDEC4;
-    extern char lbl_801FDED4;
-    extern f32 lbl_80200420;
-    extern f32 lbl_80200424;
     char *f;
     EditState *s;
     s32 *tmp;
@@ -1359,12 +1319,6 @@ void editMoveTar(u8 *arg0, void *arg1, u32 *arg2) {
 }
 
 void editReversal(u8 *arg0, void *arg1, u32 *arg2) {
-    extern char lbl_8017D658[];
-    extern char lbl_801FDEA8;
-    extern char lbl_801FDEC4;
-    extern char lbl_801FDED4;
-    extern f32 lbl_80200420;
-    extern f32 lbl_80200424;
     char *f;
     EditState *s;
     s32 *tmp;
@@ -1468,7 +1422,6 @@ void editReversal(u8 *arg0, void *arg1, u32 *arg2) {
 }
 
 void editBra(u8 *arg0, void *arg1, u32 *arg2) {
-    extern char lbl_8017D658[];
     extern char lbl_801FDED8;
     extern char lbl_801FDEE0;
     u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
@@ -1565,7 +1518,6 @@ void editBra(u8 *arg0, void *arg1, u32 *arg2) {
 }
 
 void editSe(u8 *arg0, void *arg1, u32 *arg2) {
-    extern char lbl_8017D658[];
     char *f;
     EditState *s;
     char buf[0x80];
@@ -1670,14 +1622,11 @@ void editAttackFlags(u8 *arg0, void *arg1, u32 *arg2) {
 }
 
 void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
-    extern char lbl_8017D658[];
     extern char lbl_801FDEE8;
     extern char lbl_801FDEEC;
     extern char lbl_801FDEF0;
     extern char lbl_801FDEF8;
     extern char lbl_801FDEFC;
-    extern f32 lbl_80200420;
-    extern f32 lbl_80200424;
     char *f;
     EditState *s;
     s32 sel;

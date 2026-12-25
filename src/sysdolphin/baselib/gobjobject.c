@@ -2,6 +2,7 @@
 #include "common.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobj.h"
 
 typedef struct N8016 {
     u8 pad0[3];
@@ -17,7 +18,6 @@ typedef struct N8016 {
 typedef struct N164 { u8 pad0[3]; u8 idx; u8 pad4; u8 prio; u8 pad6[0xE]; struct N164 *link; u32 pad18; s32 val; } N164;
 typedef struct N163 { u16 id; u8 idx; u8 pad; struct N163 *next0; struct N163 *next; struct N163 *prev; } N163;
 typedef struct N162 { u16 id; u8 pad; u8 idx; int a; int b; int c; struct N162 *next; struct N162 *prev; } N162;
-extern u8 *gobjGXLinkHeads;
 typedef struct N162C {
     u8 pad0[3];
     u8 b3;
@@ -70,7 +70,6 @@ void gobjSetObj(u8 *arg0, u8 arg1, s32 arg2) {
 }
 
 void gobjFreeObj(u8 *arg0) {
-    extern void **gobjRemoveFuncs;
     u8 idx = arg0[6];
     if (idx != 0xFF) {
         ((void (*)(void *))gobjRemoveFuncs[idx])(*(void **)(arg0 + 0x28));

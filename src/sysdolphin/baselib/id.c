@@ -3,16 +3,15 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/id.h"
 #include "sysdolphin/baselib/objalloc.h"
+extern char idAllocData[];
 
 typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
 extern void HSD_IDInsertToTable(struct N155 **, unsigned, int);
 void *HSD_IDGetAllocData(void) {
-    extern char idAllocData[];
     return idAllocData;
 }
 
 void HSD_IDInitAllocData(void) {
-    extern char idAllocData[];
     HSD_ObjAllocInit(idAllocData, 0xC, 4);
 }
 
@@ -24,7 +23,6 @@ void HSD_IDSetup(void) {
 }
 
 static inline N155 *IDEntryAlloc(void) {
-    extern char idAllocData[];
     N155 *entry = (N155 *)HSD_ObjAlloc(idAllocData);
     if (entry == NULL) {
         __assert(&lbl_801FF288, 0x43, &lbl_801FF290);
@@ -61,7 +59,6 @@ void HSD_IDInsertToTable(N155 **tab, unsigned key, int val) {
 }
 
 void HSD_IDRemoveByIDFromTable(int tabi, void *keyp) {
-    extern char idAllocData[];
     N155 **tab = (N155 **)tabi;
     unsigned key = (unsigned)keyp;
     N155 **slot;

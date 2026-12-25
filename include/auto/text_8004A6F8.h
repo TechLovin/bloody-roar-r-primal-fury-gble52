@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+extern char *chrNames[];
+
 s32 pauseDebugInit(void);
 s32 pauseDebugItem(s32 arg0, u16 arg1);
 s32 pauseScreenOpen(s32 arg0);

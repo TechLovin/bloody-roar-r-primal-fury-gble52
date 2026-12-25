@@ -9,6 +9,8 @@
 #include "sysdolphin/baselib/gobj.h"
 #include "stdio.h"
 #include "string.h"
+extern char lbl_801FE06C;
+extern u8 padConfig[];
 
 typedef struct { u8 pad[0x1C]; s32 state; s32 f20; s32 f24; } Fn37358Obj;
 
@@ -44,13 +46,7 @@ typedef struct ObjA3 {
     void *f10;
 } ObjA3;
 extern u8 sysWork[];
-extern s16 optionData[];
-extern s16 dbgOptions[];
-extern u8 padConfig[];
-extern u8 padConfig[];
 void dbgMenuRun(ObjA3 *o);
-extern s16 optionData[];
-extern s16 dbgOptions[];
 extern u8 padStates[];
 extern char lbl_8017E538[];
 extern char lbl_801FE054;
@@ -319,7 +315,6 @@ s32 dbgGameMenu(Fn37358Obj *arg0, u32 arg1) {
     return 0;
 }
 
-extern char lbl_801FE06C;
 s32 dbgGameMenu0(void *arg0, u16 arg1) {
     char *s = lbl_8017E538;
     s32 *w = (s32 *)lbl_8017E538;
@@ -380,7 +375,6 @@ s32 dbgGameMenu0(void *arg0, u16 arg1) {
     return 0;
 }
 
-extern char lbl_801FE06C;
 extern char lbl_801FE070;
 extern char lbl_801FE078;
 extern char lbl_801FE080;
@@ -623,7 +617,6 @@ s32 dbgViewerMenu(u8 *arg0, u32 arg1) {
     return 0;
 }
 
-extern char lbl_801FE06C;
 extern char lbl_801FE0B0;
 extern char lbl_801FE0B8;
 extern char lbl_801FE0C0;
