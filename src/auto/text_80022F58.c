@@ -739,7 +739,7 @@ s32 gameStartChrMovie(s32 unused) {
 
 void gameStart(s32);
 void fightSend(s32);
-void fn_80051E30(s32);
+void selectCreate(s32);
 void gamePreloadFight(s32);
 void gameCreateFighters(s32);
 s32 gameSetMoviePhase(void) {
@@ -792,7 +792,7 @@ void gameStartSelect(s32 a, s32 b) {
         g[3] = 6;
         g[8] = 0;
         g[0x684 / 4] = 0;
-        fn_80051E30(b);
+        selectCreate(b);
         break;
     }
 }

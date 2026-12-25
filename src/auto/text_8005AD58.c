@@ -7,9 +7,9 @@ extern u32 HSD_Rand();
 extern void textPutPos(s16, s16);
 extern void textPutColor(u32);
 s32 taskSendAll(s32 n);
-s32 fn_8005B840(s32 arg0);
-s32 fn_8005BEE8(s32 arg0);
-s32 fn_8005C084(s32 arg0);
+s32 bootRun(s32 arg0);
+s32 titleRun(s32 arg0);
+s32 gameRun(s32 arg0);
 s32 movieGetState(void);
 extern u8 lbl_80180DC8[];
 extern char lbl_801FE530;
@@ -88,8 +88,8 @@ extern char lbl_801FE518, lbl_801FE520, lbl_801FE528, lbl_801FE534, lbl_801FE53C
 extern char lbl_801FE544, lbl_801FE54C;
 s32 dbgPrintf(const char *fmt, ...);
 s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
-void fn_8005AB14();
-void fn_8005AC58();
+void optionsInit();
+void optionsApply();
 void fcacheClear(void);
 void F_SetMode(s32 arg0);
 void dbgPrintMemory(void);
@@ -109,8 +109,8 @@ typedef struct SysWork {
 
 static inline void setCountry(s32 country) {
     *(s32 *)(lbl_801A8D78 + 0x1364) = country;
-    fn_8005AB14(lbl_801AA12C);
-    fn_8005AC58(lbl_801AA12C);
+    optionsInit(lbl_801AA12C);
+    optionsApply(lbl_801AA12C);
 }
 
 static inline void setLanguage(s32 language) {
@@ -124,7 +124,7 @@ static inline void dispCalendarTime(void) {
     dbgPrintf("%4d/%2d/%2d(%d) %2d:%2d:%2d %3d%3d\n", td.year, td.mon + 1, td.mday, td.wday, td.hour, td.min, td.sec, td.msec, td.usec);
 }
 
-s32 fn_8005AD58(u8 *arg0, u16 arg1) {
+s32 dbgStartMenuItem(u8 *arg0, u16 arg1) {
     DebugMenu *menu = (DebugMenu *)arg0;
     s32 i;
 
@@ -249,7 +249,7 @@ s32 fn_8005AD58(u8 *arg0, u16 arg1) {
 
 extern u8 lbl_80180DC8[];
 extern char lbl_801FE530;
-s32 fn_8005B34C(s32 *w, u32 arg1) {
+s32 bootLoadTask(s32 *w, u32 arg1) {
     u8 *b = lbl_80180DC8;
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -391,8 +391,8 @@ s32 fn_8005B34C(s32 *w, u32 arg1) {
     return 0;
 }
 
-s32 fn_8005B840(s32 arg0) {
-    extern void fn_8005B34C(void);
+s32 bootRun(s32 arg0) {
+    extern void bootLoadTask(void);
     extern void frameLoopBegin(void);
     extern void frameLoopEnd(void);
     extern void frameWait(void);
@@ -416,7 +416,7 @@ s32 fn_8005B840(s32 arg0) {
         break;
     case 0:
         ((SysWork *)lbl_801A8D78)->unk54 = 0;
-        *taskCreate(5, fn_8005B34C, 0x14) = 0;
+        *taskCreate(5, bootLoadTask, 0x14) = 0;
         ((SysWork *)lbl_801A8D78)->unk54 = 1;
         break;
     }
@@ -455,7 +455,7 @@ s32 fn_8005B840(s32 arg0) {
 
 extern u8 lbl_80178CC0[];
 extern u8 lbl_80178CD0[];
-s32 fn_8005B9A8(s32 *p, u32 arg1) {
+s32 demoTask(s32 *p, u32 arg1) {
     typedef struct { s16 v[7]; } A7;
     typedef struct { s16 v[12]; } B12;
     A7 a;
@@ -567,17 +567,17 @@ s32 fn_8005B9A8(s32 *p, u32 arg1) {
     return 0;
 }
 
-s32 fn_8005BEE8(s32 arg0) {
+s32 titleRun(s32 arg0) {
     extern void dbgReportStats(s32);
     extern void fn_800C9A68(void);
     extern void drawInit(s32, s32);
     extern void pauseInit(s32);
     extern void frameInit(s32);
     extern void frameLoopBegin(void);
-    extern void *fn_8005C244(s32);
-    extern void fn_8005B9A8(void);
+    extern void *titleCreate(s32);
+    extern void demoTask(void);
     extern s32 *taskCreate(s32, void *, s32);
-    extern void fn_8006BDA8(s32);
+    extern void rankViewCreate(s32);
     extern s32 movieGetState(void);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void padUpdate(void);
@@ -605,12 +605,12 @@ s32 fn_8005BEE8(s32 arg0) {
     frameLoopBegin();
     switch (arg0) {
     case 0:
-        fn_8005C244(0);
+        titleCreate(0);
         break;
     case 1:
-        p = taskCreate(5, fn_8005B9A8, 0x10);
+        p = taskCreate(5, demoTask, 0x10);
         *p = 0;
-        fn_8006BDA8(0);
+        rankViewCreate(0);
         break;
     }
     ((SysWork *)lbl_801A8D78)->result = 0;
@@ -648,7 +648,7 @@ s32 fn_8005BEE8(s32 arg0) {
     return ((SysWork *)lbl_801A8D78)->result;
 }
 
-s32 fn_8005C084(s32 arg0) {
+s32 gameRun(s32 arg0) {
     extern void frameInit(s32);
     extern void dbgReportStats(s32);
     extern void fn_800C9A68(void);
@@ -667,7 +667,7 @@ s32 fn_8005C084(s32 arg0) {
     extern void framePresent(void);
     extern void taskSendAll(s32);
     extern void taskRunAll(void);
-    extern void fn_8006BEF8(s32);
+    extern void unlockRun(s32);
     extern void mcRunSave(s32);
     extern void frameLoopEnd(void);
     extern void frameExit(void);
@@ -719,7 +719,7 @@ s32 fn_8005C084(s32 arg0) {
         taskSendAll(8);
     }
     taskRunAll();
-    fn_8006BEF8(0);
+    unlockRun(0);
     if (lbl_801AA12C[0xE] != 0) {
         mcRunSave(1);
     }

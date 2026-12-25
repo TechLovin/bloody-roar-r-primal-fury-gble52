@@ -42,7 +42,7 @@ extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 extern s32 packClose(s32);
 extern s32 texIdSet(s32, s32);
-void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
+void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
 extern s32 strlen(const char *);
 extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
@@ -57,7 +57,7 @@ s32 packClose(s32 arg0);
 s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 lbl_801AA12C[];
 extern s32 rankingFind(void *, s32);
-void *fn_8006C780(s32, s32, s32);
+void *scrCreate(s32, s32, s32);
 s32 gameSaveRanking(s32 arg0, u8 *arg1);
 extern void fightCreate(void);
 extern void fightCreate();
@@ -74,7 +74,7 @@ void *nameEntryCreate(void *arg0, s32 arg1) {
     texIdSet(txgLoad((s32)"game/0140.txg", 0x800), 0x6D);
     packClose(t);
     aramFileSetCacheFlags(0);
-    p = fn_8006C780((s32)"game/entry00", 5, 0);
+    p = scrCreate((s32)"game/entry00", 5, 0);
     if (p != NULL) {
         *(s32 *)(*(u8 **)(p + 0x18) + 0x68) = arg1;
     }
@@ -1024,10 +1024,10 @@ void fightInit(u8 *arg0, s32 arg1) {
 }
 
 void fightCreate(void) {
-    extern void *fn_8006C780(void *, s32, s32);
+    extern void *scrCreate(void *, s32, s32);
     extern char lbl_8017E454[];
     *(u32 *)&lbl_801AAFF8 |= 0x80;
-    taskRun(fn_8006C780(lbl_8017E454, 3, 0));
+    taskRun(scrCreate(lbl_8017E454, 3, 0));
 }
 
 void fightSend(s32 arg0) {

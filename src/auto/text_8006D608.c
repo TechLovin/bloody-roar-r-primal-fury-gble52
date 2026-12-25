@@ -27,7 +27,7 @@ extern void PSMTXConcat(void *, void *, void *);
 extern void PSMTXConcat(void *, void *, void *);
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 s32 taskSendAll(s32 n);
-void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
+void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
 extern f32 *lbl_801FF46C;
 extern void PSMTXIdentity(void *);
 extern void PSMTXCopy(void *, void *);
@@ -49,10 +49,10 @@ extern void *memset(void *, int, u32);
 s32 sprintf(char *s, const char *fmt, ...);
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
-void *fn_8006C658(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void *fn_8006C6EC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
-void *fn_8006C828(s32 arg0, s32 arg1, s32 arg2);
+void *scrCreateFrom(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void *scrCreateFromFirst(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
+void *scrCreateFirst(s32 arg0, s32 arg1, s32 arg2);
 void scrDebugPrint(void *arg0, s32 arg1);
 void fn_8006CB4C(void);
 void fn_8006CB50(void);
@@ -61,7 +61,7 @@ u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4
 extern char lbl_801857C8[];
 extern void fn_8006CB4C();
 extern void fn_8006CB50();
-u32 *fn_8006D608(s32 *ctx, u8 *p2, u32 *p) {
+u32 *scrOpSys(s32 *ctx, u8 *p2, u32 *p) {
     char buf[0x100];
     s32 off;
     s32 i;
@@ -146,7 +146,7 @@ static inline s32 SeqOffset(SeqCtx *ctx, s32 addr) {
     return addr - (s32)ctx->tasks->sp;
 }
 
-u32 *fn_8006D7D0(SeqCtx *ctx, SeqTask *task, u32 *p) {
+u32 *scrOpFlow(SeqCtx *ctx, SeqTask *task, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     s32 *a;
     s32 idx;
@@ -370,7 +370,7 @@ u32 *fn_8006D7D0(SeqCtx *ctx, SeqTask *task, u32 *p) {
     return p;
 }
 
-u32 *fn_8006E1B0(void *a0, u8 *a1, u32 *p) {
+u32 *scrOpTask(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern void taskSend(s32, s32);
@@ -381,21 +381,21 @@ u32 *fn_8006E1B0(void *a0, u8 *a1, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = (s32)fn_8006C6EC(*(s32 *)((u8 *)a0 + 0x20), *p, *a, *b);
+        r = (s32)scrCreateFromFirst(*(s32 *)((u8 *)a0 + 0x20), *p, *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         p++;
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = (s32)fn_8006C658(*(s32 *)((u8 *)a0 + 0x20), *p, *a, *b);
+        r = (s32)scrCreateFrom(*(s32 *)((u8 *)a0 + 0x20), *p, *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         p++;
         break;
     case 2:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = (s32)fn_8006C828((s32)p, *a, *b);
+        r = (s32)scrCreateFirst((s32)p, *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         for (;;) {
@@ -408,7 +408,7 @@ u32 *fn_8006E1B0(void *a0, u8 *a1, u32 *p) {
         break;
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = (s32)fn_8006C780((s32)p, *a, *b);
+        r = (s32)scrCreate((s32)p, *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         for (;;) {
@@ -422,7 +422,7 @@ u32 *fn_8006E1B0(void *a0, u8 *a1, u32 *p) {
     case 4:
         t = *(s32 **)(a1 + 0x5C);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = (s32)fn_8006C828(*a, *b, *t);
+        r = (s32)scrCreateFirst(*a, *b, *t);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         *(s32 **)(a1 + 0x5C) += 1;
@@ -430,7 +430,7 @@ u32 *fn_8006E1B0(void *a0, u8 *a1, u32 *p) {
     case 5:
         t = *(s32 **)(a1 + 0x5C);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = (s32)fn_8006C780(*a, *b, *t);
+        r = (s32)scrCreate(*a, *b, *t);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         *(s32 **)(a1 + 0x5C) += 1;
@@ -489,7 +489,7 @@ u32 *fn_8006E1B0(void *a0, u8 *a1, u32 *p) {
     return p;
 }
 
-u32 *fn_8006E5C0(void *a0, u8 *a1, u32 *p) {
+u32 *scrOpStack(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     s32 *a;
@@ -532,7 +532,7 @@ u32 *fn_8006E5C0(void *a0, u8 *a1, u32 *p) {
     return p;
 }
 
-u32 *fn_8006E71C(void *a0, u8 *a1, u32 *p) {
+u32 *scrOpInt(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern void editAttackFlags(void *, void *, u32 *);
@@ -673,7 +673,7 @@ u32 *fn_8006E71C(void *a0, u8 *a1, u32 *p) {
     return p;
 }
 
-u32 *fn_8006EDD4(void *a0, u8 *a1, u32 *p) {
+u32 *scrOpChar(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, void *, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, void *, void *, u32 *);
     extern void scrDebugPrint(void *, char *);
@@ -825,7 +825,7 @@ u32 *fn_8006EDD4(void *a0, u8 *a1, u32 *p) {
     return p;
 }
 
-u32 *fn_8006F51C(void *arg0, u8 *arg1, u32 *arg2) {
+u32 *scrOpShort(void *arg0, u8 *arg1, u32 *arg2) {
     extern int sprintf(char *, char *, ...);
     extern char lbl_8018599C[];
     u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
@@ -973,7 +973,7 @@ u32 *fn_8006F51C(void *arg0, u8 *arg1, u32 *arg2) {
     return arg2;
 }
 
-u32 *fn_8006FBD8(void *arg0, u8 *arg1, u32 *arg2) {
+u32 *scrOpInt64(void *arg0, u8 *arg1, u32 *arg2) {
     extern u32 *scrGetOperand(void *, void *, void *, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, void *, void *, u32 *);
     extern int sprintf(char *, char *, ...);
@@ -1105,7 +1105,7 @@ static inline f32 fsqrt_80200B8C(f32 x) {
     return x;
 }
 
-u32 *fn_800702D0(void *a0, u8 *a1, u32 *p) {
+u32 *scrOpFloat(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, void *, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, void *, void *, u32 *);
     extern int sprintf(char *, char *, ...);
@@ -1225,7 +1225,7 @@ u32 *fn_800702D0(void *a0, u8 *a1, u32 *p) {
     return p;
 }
 
-u32 *fn_80070894(SeqCtx *ctx, SeqTask *task, u32 *p) {
+u32 *scrOpPointer(SeqCtx *ctx, SeqTask *task, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern char lbl_801FE6B0;
@@ -1397,7 +1397,7 @@ u32 *fn_80070894(SeqCtx *ctx, SeqTask *task, u32 *p) {
     return p;
 }
 
-u32 *fn_800711C8(void *a0, u8 *a1, u32 *p) {
+u32 *scrOpIntVec(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern char lbl_80185BF4[];
@@ -1637,7 +1637,7 @@ static inline f32 SeqPopF(SeqTask *task) {
     return value;
 }
 
-u32 *fn_8007153C(SeqCtx *ctx, SeqTask *task, u32 *p) {
+u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, void *, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, void *, void *, u32 *);
     extern int sprintf(char *, char *, ...);
@@ -1843,7 +1843,7 @@ u32 *fn_8007153C(SeqCtx *ctx, SeqTask *task, u32 *p) {
     return p;
 }
 
-u32 *fn_80072070(SeqCtx *ctx, SeqTask *task, u32 *p) {
+u32 *scrOpMtx(SeqCtx *ctx, SeqTask *task, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, void *, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, void *, void *, u32 *);
     extern int sprintf(char *, char *, ...);

@@ -142,8 +142,8 @@ typedef struct SelMenu2P {
 } SelMenu2P;
 typedef struct F68E90Pair { u32 a, b; } F68E90Pair;
 extern F68E90Pair lbl_80200B5C;
-s32 fn_80069984();
-s32 fn_800693C0();
+s32 padConfigHide();
+s32 padConfigShow();
 extern s32 txgLoad(s32, s32);
 extern u8 lbl_80181170[];
 extern s32 lbl_801FE584;
@@ -152,13 +152,13 @@ extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 extern s32 packClose(s32);
 extern s32 texIdSet(s32, s32);
-s32 fn_80067554();
-extern s32 fn_80067ED0(u8 *, s32);
+s32 titleSkipLogo();
+extern s32 titleReopenMenu(u8 *, s32);
 extern u8 lbl_8018508C[];
 extern s32 lbl_801FF58C;
-s32 fn_80067514();
-void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
-s32 fn_8006BEBC(void *arg0, s32 arg1);
+s32 titleStartLogo();
+void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
+s32 rankViewStart(void *arg0, s32 arg1);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 
@@ -167,7 +167,7 @@ typedef struct Unlocks12C { u8 pad0[0x24]; u32 f24; } Unlocks12C;
 /* slot 5 is never listed; 4, 7, 9 and 14 only once their bit is set */
 #define SLOT_HIDDEN(i, f) (((i) == 4 && !((f) & 8)) || (i) == 5 || ((i) == 7 && !((f) & 4)) || ((i) == 9 && !((f) & 1)) || ((i) == 14 && !((f) & 2)))
 
-/* GUESS: inlined in fn_80063D64 */
+/* GUESS: inlined in statsMoveMatrix */
 static inline s32 prevVisibleSlot(s32 sel, u32 flags) {
     do {
         sel--;
@@ -207,7 +207,7 @@ static inline s32 wrapSlot(s32 sel) {
     return sel;
 }
 
-/* GUESS: inlined twice in fn_80063D64 */
+/* GUESS: inlined twice in statsMoveMatrix */
 static inline s32 placeSlots(O65 **items, s32 first, Lbl80178CE8 *tbl) {
     s32 sel;
     s32 k;
@@ -277,7 +277,7 @@ static inline void formatRankTime(RecordText *text, char **line, char **rank, Ra
 extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 
-void *fn_8006BDA8(s32 arg0) {
+void *rankViewCreate(s32 arg0) {
     s32 t;
     u8 *p;
 
@@ -286,14 +286,14 @@ void *fn_8006BDA8(s32 arg0) {
     texIdSet(txgLoad((s32)"game/0150.txg", 0x800), 0x6E);
     packClose(t);
     aramFileSetCacheFlags(0);
-    p = fn_8006C780((s32)"cmn/m_rank", 5, 0);
+    p = scrCreate((s32)"cmn/m_rank", 5, 0);
     if (p != NULL) {
         *(s32 *)(*(u8 **)(p + 0x18) + 0x68) = arg0;
     }
     return p;
 }
 
-s32 fn_8006BE44(void *arg0) {
+s32 rankViewInit(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x7C) = 0;
     M2C_FIELD(arg0, s32 *, 0x80) = 0;
     M2C_FIELD(arg0, s32 *, 0x84) = 0;
@@ -301,10 +301,10 @@ s32 fn_8006BE44(void *arg0) {
     return 0;
 }
 
-s32 fn_8006BE60(void *a) {
+s32 rankViewUpdate(void *a) {
     extern s32 lbl_801FF598;
     if (!(*(u32 *)&lbl_801AAFF8 & 0x81)) {
-        fn_8006BEBC(a, lbl_801FF598);
+        rankViewStart(a, lbl_801FF598);
         lbl_801FF598 += 1;
         return 0;
     }
@@ -319,7 +319,7 @@ s32 fn_8006BEB4(void) {
     return 0;
 }
 
-s32 fn_8006BEBC(void *arg0, s32 arg1) {
+s32 rankViewStart(void *arg0, s32 arg1) {
     *(s32 *)((u8 *)arg0 + 0x88) = 0;
     *(s32 *)(lbl_801A8D78 + 0x60) = 0;
     taskSendAll(0x10000);

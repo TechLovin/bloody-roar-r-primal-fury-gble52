@@ -13,16 +13,16 @@ typedef struct Fn8005AB14Obj {
 void sndSetStereo(s32 arg0);
 s32 OSGetSoundMode(void);
 typedef struct Node24 { s32 a; struct Node24 *b; struct Node24 *c; s32 d; s32 e; s32 f; } Node24;
-void fn_8005AC58(u8 *arg0);
-void fn_8005ACF0(void *arg0);
-void fn_8005AB14(Fn8005AB14Obj *arg0);
+void optionsApply(u8 *arg0);
+void saveDataInitHeader(void *arg0);
+void optionsInit(Fn8005AB14Obj *arg0);
 extern char lbl_801AA480[];
 extern s32 lbl_801FF580;
 extern s32 moviePlay(s32, s32, s32);
 extern s32 fn_8009E680(s32);
-s32 fn_8005B840(s32 arg0);
-s32 fn_8005BEE8(s32 arg0);
-s32 fn_8005C084(s32 arg0);
+s32 bootRun(s32 arg0);
+s32 titleRun(s32 arg0);
+s32 gameRun(s32 arg0);
 s32 fn_800C5ED8();
 s32 fn_800876F8();
 s32 sndMenuRun();
@@ -90,8 +90,8 @@ void main(void) {
     assetInit(200);
     modelListInit();
     colListInit((void *)lbl_801AA480, 8);
-    fn_8005AB14((void *)lbl_801AA12C);
-    fn_8005ACF0(lbl_801AA188);
+    optionsInit((void *)lbl_801AA12C);
+    saveDataInitHeader(lbl_801AA188);
     dbgInitViewerMenu(0);
     dbgInitGameMenu(4, 0x11, 0xB);
     replayInit(0, 0);
@@ -104,7 +104,7 @@ void main(void) {
     p[0x13] = 0;
     p[6] = 1;
     p[7] = 1;
-    fn_8005B840(0);
+    bootRun(0);
     moviePlay(0x17, 1, 0);
     moviePlay(0, 1, 0);
     gameInit(0);
@@ -138,14 +138,14 @@ void main(void) {
             *state = 3;
             break;
         case 3:
-            fn_8005BEE8(0);
+            titleRun(0);
             break;
         case 4:
-            fn_8005BEE8(1);
+            titleRun(1);
             break;
         case 5:
         case 6:
-            fn_8005C084(-1);
+            gameRun(-1);
             if (*(u32 *)(g + 0x1370) & 0x20) {
                 *state = 3;
             }
@@ -199,7 +199,7 @@ void main(void) {
     exit(0);
 }
 
-void fn_8005AB14(Fn8005AB14Obj *arg0) {
+void optionsInit(Fn8005AB14Obj *arg0) {
     arg0->unk0 = 0;
     arg0->unk1 = 0;
     arg0->unk2 = 0;
@@ -257,7 +257,7 @@ void fn_8005AB14(Fn8005AB14Obj *arg0) {
 }
 
 void sndSetStereo(s32 arg0);
-void fn_8005AC58(u8 *arg0) {
+void optionsApply(u8 *arg0) {
     s32 OSGetSoundMode(void);
     gameApplyOptions(arg0);
     padRumbleSet(0, *(s16 *)(arg0 + 0x48));
@@ -276,7 +276,7 @@ void fn_8005AC58(u8 *arg0) {
     sndSetStereo(*(s16 *)(arg0 + 6));
 }
 
-void fn_8005ACF0(void *arg0) {
+void saveDataInitHeader(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0) = 2;
     M2C_FIELD(arg0, s8 *, 2) = 9;
     M2C_FIELD(arg0, s8 *, 3) = 0;

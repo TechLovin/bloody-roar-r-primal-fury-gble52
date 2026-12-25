@@ -35,18 +35,18 @@ void assetReport(s32 arg0);
 void modelFreeAll(void);
 s32 txgLoad(s32 arg0, s32 arg1);
 extern void nameEntryCreate(void *, s32);
-void fn_80051E30(s32);
+void selectCreate(s32);
 extern s32 taskSendAll(s32);
 extern void *memset(void *, int, u32);
 void nameEntryCreate(void *arg0, s32 arg1);
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
-void fn_80051E30(s32 arg0);
+void selectCreate(s32 arg0);
 extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
-s32 fn_8005A654(void);
-void *fn_80068DC8(s32 arg0);
-void fn_8006BDA8(s32 arg0);
+s32 howToLoad(void);
+void *padConfigCreate(s32 arg0);
+void rankViewCreate(s32 arg0);
 extern s32 txgLoad(s32, s32);
 s32 fn_800876F8() {
     extern void assetReport(s32);
@@ -132,11 +132,11 @@ extern u8 lbl_801874A8[];
 extern u8 lbl_801AC8F0[];
 void fn_80087A28(void);
 void fn_8008B190(void);
-void fn_8006BDA8(s32);
-s32 fn_8005A654(void);
+void rankViewCreate(s32);
+s32 howToLoad(void);
 s32 fn_800885B4(void);
 s32 fn_80088750(s32);
-s32 fn_8005A654();
+s32 howToLoad();
 s32 fn_800885B4();
 void fn_80087888(u32 arg0) {
     u8 *b = lbl_801874A8;
@@ -152,16 +152,16 @@ void fn_80087888(u32 arg0) {
         fn_8008B190();
         break;
     case 3:
-        fn_80051E30(0);
+        selectCreate(0);
         break;
     case 4:
-        fn_8006BDA8(((u16)HSD_Rand() * 3) / 65536);
+        rankViewCreate(((u16)HSD_Rand() * 3) / 65536);
         break;
     case 5:
         nameEntryCreate(0, ((u16)HSD_Rand() * 4) / 65536);
         break;
     case 6:
-        fn_8005A654(0);
+        howToLoad(0);
         break;
     case 7:
         aramFileSetCacheFlags(0x2000);
@@ -170,7 +170,7 @@ void fn_80087888(u32 arg0) {
         texIdSet(txgLoad((s32)b + 0x24, 0x800), 0x68);
         packClose(h);
         aramFileSetCacheFlags(0);
-        fn_80068DC8(0);
+        padConfigCreate(0);
         break;
     case 8:
         fn_800885B4(0);

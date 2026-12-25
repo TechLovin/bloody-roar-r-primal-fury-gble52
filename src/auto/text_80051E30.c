@@ -101,7 +101,7 @@ extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 extern s32 packClose(s32);
 extern s32 texIdSet(s32, s32);
-void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
+void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
 extern f32 *lbl_801FF46C;
 extern char lbl_801A8760[];
 extern int heapAlloc();
@@ -150,7 +150,7 @@ void HSD_CObjSetNear(s32, f32);
 void HSD_CObjSetFar(s32, f32);
 void HSD_CObjSetOrtho(s32, f32, f32, f32, f32);
 void HSD_CObjSetPerspective(s32, f32, f32);
-char *fn_80051E30(s32 arg0) {
+char *selectCreate(s32 arg0) {
     extern char lbl_80180428[];
     char *b = lbl_80180428;
     s32 a;
@@ -166,18 +166,18 @@ char *fn_80051E30(s32 arg0) {
     texIdSet(txgLoad((s32)(b + 0xE8), 0x800), 0x69);
     packClose(a);
     aramFileSetCacheFlags(0);
-    r = fn_8006C780((s32)(b + 0xF8), 3, 0);
+    r = scrCreate((s32)(b + 0xF8), 3, 0);
     if (r != 0) {
         *(s32 *)(*(char **)(r + 0x18) + 0x68) = arg0;
     }
     return r;
 }
 
-s32 fn_80051F1C(SelectLoader *loader, u32 flag) {
-    extern void fn_80056358(void);
-    extern void fn_80056504(s32, s32, s32);
-    extern void fn_800564D4(void);
-    extern void fn_800565DC(void);
+s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
+    extern void selectCamCreate(void);
+    extern void selectLightCreate(s32, s32, s32);
+    extern void selectCamFree(void);
+    extern void selectLightFree(void);
     extern s32 lbl_80180530[];
     extern s32 lbl_801AC2B0[];
     F5470Par *parent = loader->parent;
@@ -196,11 +196,11 @@ s32 fn_80051F1C(SelectLoader *loader, u32 flag) {
         break;
     case 0: {
         void *r;
-        fn_80056358();
-        fn_80056504(0, 0, 0);
+        selectCamCreate();
+        selectLightCreate(0, 0, 0);
         lbl_801AAFF8.f664 = (s32 *)heapAlloc(lbl_801A8760, 0x148);
         memset(lbl_801AAFF8.f664, 0, 0x148);
-        r = fn_8006C780((s32)lbl_80180530, 0xC, 0);
+        r = scrCreate((s32)lbl_80180530, 0xC, 0);
         if (r != 0) {
             *(s32 **)(*(s32 *)((u8 *)r + 0x18) + 0x68) = lbl_801AAFF8.f664;
         }
@@ -344,8 +344,8 @@ s32 fn_80051F1C(SelectLoader *loader, u32 flag) {
     case 0xF0:
         if (!(loader->flags & 0x20)) loader->state = 0xF1;
     case 0xF1:
-        fn_800564D4();
-        fn_800565DC();
+        selectCamFree();
+        selectLightFree();
         heapFree(lbl_801A8760, (s32)lbl_801AAFF8.f664);
         taskDelete(loader);
         break;
@@ -353,7 +353,7 @@ s32 fn_80051F1C(SelectLoader *loader, u32 flag) {
     return 0;
 }
 
-int fn_80052580(Fn52580Obj *arg0, int arg1) {
+int selectFindSlot(Fn52580Obj *arg0, int arg1) {
     int i;
     if (arg1 == 5) {
         return 5;
@@ -376,7 +376,7 @@ const s16 lbl_802009D8[4] = { 0, 1, 0, 0 };
 s32 *taskCreate(s32, void *, s32);
 
 /* Slot of a character in the character list, or the first one that isn't locked.
-   Same search as fn_80052580, expanded in place. */
+   Same search as selectFindSlot, expanded in place. */
 static inline int findChara(F5470Obj *obj, int id) {
     int i;
     if (id == 5) {
@@ -413,15 +413,15 @@ static inline int findStage(F5470Obj *obj, int stage) {
     return 0;
 }
 
-s32 fn_800527C0(F5470Obj *obj, F5470Par *par, s32 arg2) {
+s32 selectInit(F5470Obj *obj, F5470Par *par, s32 arg2) {
     extern s32 lbl_801FE418;
     extern s32 lbl_801FF568;
     extern s32 lbl_801FF56C;
     extern s32 lbl_80180428[];
     extern u32 lbl_80180454[];
-    void fn_800565FC(char *);
-    void fn_8005664C(u8 *);
-    int fn_80056C90();
+    void selectClearWork(char *);
+    void selectInitIcons(u8 *);
+    int selectInitSprites();
     int i, j;
 
     if (lbl_801FE418 < 0) {
@@ -521,14 +521,14 @@ s32 fn_800527C0(F5470Obj *obj, F5470Par *par, s32 arg2) {
     D51F[0x58 / 4] = 0;
     obj->unk0 |= 0x10;
     if (obj->unk0 & 0x10) {
-        SelectLoader *loader = (SelectLoader *)taskCreate(5, fn_80051F1C, sizeof(SelectLoader));
+        SelectLoader *loader = (SelectLoader *)taskCreate(5, selectPreviewTask, sizeof(SelectLoader));
         loader->state = 0;
         loader->source = obj;
         loader->parent = par;
     }
-    fn_800565FC((char *)par);
-    fn_8005664C((u8 *)obj);
-    fn_80056C90(obj, par, arg2);
+    selectClearWork((char *)par);
+    selectInitIcons((u8 *)obj);
+    selectInitSprites(obj, par, arg2);
     if (lbl_801AAFF8.f10 == 2 && lbl_801AAFF8.f48 != 0) {
         obj->unk0 |= 0x40;
         obj->unk0 &= ~1;
@@ -579,7 +579,7 @@ s32 fn_80053D20(void) {
     }
 }
 
-void fn_80053DAC(A53DAC *a, B53DAC *b, s32 c) {
+void selectMarkSame(A53DAC *a, B53DAC *b, s32 c) {
     s32 r0 = a->tbl[a->f58[b->f154]];
     s32 r8 = a->tbl[a->f58[b->f158]];
     s32 r9 = a->f68[b->f154];
@@ -640,7 +640,7 @@ void fn_80053DAC(A53DAC *a, B53DAC *b, s32 c) {
     }
 }
 
-void fn_80054064(F5470Obj *obj) {
+void selectNextPlayer(F5470Obj *obj) {
     s32 i;
     s32 flags;
     for (i = 0; i < lbl_801AAFF8.f54; i++) {
@@ -677,7 +677,7 @@ static inline s32 getCharaId(F5470Obj *obj, s32 idx) {
     return obj->unk18[idx] & 0xFF;
 }
 
-s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
+s32 selectDecide(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     extern u16 HSD_Rand();
     extern char lbl_80180428[];
     s32 idx, i, j, v;
@@ -812,8 +812,8 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     return 1;
 }
 
-extern s32 fn_80057A80();
-extern s32 fn_80058DC4();
+extern s32 selectMoveLeft();
+extern s32 selectNextMember();
 /* Input words of one entry in the pad table. */
 static inline u32 padEntry_unk20(s32 i) {
     return lbl_801A8C74[i].unk20;
@@ -858,8 +858,8 @@ static inline void moveCursor(F5470Obj *obj, F5470Par *par, s32 idx, s32 port) {
                 obj->unk58[idx] = obj->unk20 - 1;
             }
         } while (obj->unk18[obj->unk58[idx]] & 0x1000);
-        fn_80057A80(obj, par, idx, prev);
-        fn_80053DAC((A53DAC *)obj, (B53DAC *)par, idx);
+        selectMoveLeft(obj, par, idx, prev);
+        selectMarkSame((A53DAC *)obj, (B53DAC *)par, idx);
     } else if (next & pad) {
         sndRequest(0x300, 0, 0x7F00, 0);
         do {
@@ -868,12 +868,12 @@ static inline void moveCursor(F5470Obj *obj, F5470Par *par, s32 idx, s32 port) {
                 obj->unk58[idx] = 0;
             }
         } while (obj->unk18[obj->unk58[idx]] & 0x1000);
-        fn_80057A80(obj, par, idx, next);
-        fn_80053DAC((A53DAC *)obj, (B53DAC *)par, idx);
+        selectMoveLeft(obj, par, idx, next);
+        selectMarkSame((A53DAC *)obj, (B53DAC *)par, idx);
     }
 }
 
-s32 fn_8005470C(F5470Obj *obj, F5470Par *par, s32 idx, s32 unused) {
+s32 selectPlayer(F5470Obj *obj, F5470Par *par, s32 idx, s32 unused) {
     s32 i = idx;
     if (obj->flags[idx] == 0) {
         return -1;
@@ -916,12 +916,12 @@ s32 fn_8005470C(F5470Obj *obj, F5470Par *par, s32 idx, s32 unused) {
         }
     }
     if (padEntry_unk28(i) & 0x100) {
-        if (fn_800540F4(obj, par, idx, obj->unk68[idx]) != 0) {
-            fn_80058DC4(obj, par, idx);
-            fn_80053DAC((A53DAC *)obj, (B53DAC *)par, idx);
+        if (selectDecide(obj, par, idx, obj->unk68[idx]) != 0) {
+            selectNextMember(obj, par, idx);
+            selectMarkSame((A53DAC *)obj, (B53DAC *)par, idx);
             return 1;
         }
-        fn_80053DAC((A53DAC *)obj, (B53DAC *)par, idx);
+        selectMarkSame((A53DAC *)obj, (B53DAC *)par, idx);
     }
     if (padEntry_unk28(i) & 0x800) {
         if (obj->unk68[idx] == 0) {
@@ -929,7 +929,7 @@ s32 fn_8005470C(F5470Obj *obj, F5470Par *par, s32 idx, s32 unused) {
         } else if (obj->unk68[idx] == 1) {
             obj->unk68[idx] = 0;
         }
-        fn_80053DAC((A53DAC *)obj, (B53DAC *)par, idx);
+        selectMarkSame((A53DAC *)obj, (B53DAC *)par, idx);
     }
 end:
     if (padEntry_unk24(i) & 0xF000F) {
@@ -939,7 +939,7 @@ end:
     return 0;
 }
 
-s32 fn_80054B08(s32 *arg0) {
+s32 selectDecideStage(s32 *arg0) {
     extern s32 lbl_801FE418;
     extern u16 HSD_Rand();
     u32 *tbl = (u32 *)arg0[5];
@@ -968,7 +968,7 @@ s32 fn_80054B08(s32 *arg0) {
     return 1;
 }
 
-s32 fn_80054C10(void *arg0, s32 idx) {
+s32 selectOptionShown(void *arg0, s32 idx) {
     s32 *p = lbl_80178B48;
     switch (lbl_801AAFF8.f10) {
     case 2:
@@ -997,7 +997,7 @@ s32 fn_80054C10(void *arg0, s32 idx) {
     }
 }
 
-s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
+s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
     extern char lbl_80180428[];
     extern s32 lbl_801FE41C;
     extern s32 lbl_801FE420;
@@ -1069,7 +1069,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         p->unk8 |= 4;
         break;
     case 11:
-        if (fn_80054C10(menu, 1)) {
+        if (selectOptionShown(menu, 1)) {
             color = 0x808080FF;
         } else {
             color = 0x202020FF;
@@ -1088,7 +1088,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         p->text = ((s32 *)(b + 0x294))[*(s32 *)((u8 *)arg0 + 0x24)];
         break;
     case 12:
-        if (fn_80054C10(menu, 2)) {
+        if (selectOptionShown(menu, 2)) {
             color = 0x808080FF;
             color1 = 0xFF4040FF;
             color2 = 0x4040FFFF;
@@ -1146,7 +1146,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         p->text = ((s32 *)(b + 0x3C4))[right];
         break;
     case 13:
-        if (fn_80054C10(menu, 3)) {
+        if (selectOptionShown(menu, 3)) {
             color = 0x808080FF;
         } else {
             color = 0x202020FF;
@@ -1165,7 +1165,7 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
         p->text = ((s32 *)(b + 0x320))[*(s32 *)((u8 *)&lbl_801AAFF8 + 0x60)];
         break;
     case 14:
-        if (fn_80054C10(menu, 4)) {
+        if (selectOptionShown(menu, 4)) {
             color = 0x808080FF;
         } else {
             color = 0x202020FF;
@@ -1188,9 +1188,9 @@ s32 fn_80054CF8(void *arg0, MenuSprites *menu, s32 arg2) {
 }
 
 extern s32 lbl_801FE41C;
-extern int fn_8005A0A0();
+extern int selectSlideStage();
 typedef struct { u8 pad0[0x14]; u32 *tab; s32 pad18; s32 cnt; s32 pad20; s32 idx; } S55558;
-s32 fn_80055558(S55558 *arg0, void *arg1, s32 arg2) {
+s32 selectChangeOption(S55558 *arg0, void *arg1, s32 arg2) {
     u8 *p;
     if (arg2 < 0) {
         p = *(u8 **)((u8 *)arg1 + 0x130);
@@ -1228,8 +1228,8 @@ s32 fn_80055558(S55558 *arg0, void *arg1, s32 arg2) {
                 arg0->idx = 0;
             }
         } while (arg0->tab[arg0->idx] & 0x1000);
-        fn_80054CF8(arg0, arg1, 1);
-        fn_8005A0A0(arg0, arg1, arg2);
+        selectSetOptions(arg0, arg1, 1);
+        selectSlideStage(arg0, arg1, arg2);
         break;
     case 2:
         sndRequest(0x300, 8, 0x7F00, 0);
@@ -1250,7 +1250,7 @@ s32 fn_80055558(S55558 *arg0, void *arg1, s32 arg2) {
         case 6: *(s16 *)((u8 *)&lbl_801AAFF8 + 0xd0) = 0x78; *(s16 *)((u8 *)&lbl_801AAFF8 + 0x240) = 0x50; break;
         case 7: *(s16 *)((u8 *)&lbl_801AAFF8 + 0xd0) = 0x82; *(s16 *)((u8 *)&lbl_801AAFF8 + 0x240) = 0x46; break;
         }
-        fn_80054CF8(arg0, arg1, 2);
+        selectSetOptions(arg0, arg1, 2);
         break;
     case 3:
         sndRequest(0x300, 8, 0x7F00, 0);
@@ -1261,7 +1261,7 @@ s32 fn_80055558(S55558 *arg0, void *arg1, s32 arg2) {
         if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x60) >= 5) {
             *(s32 *)((u8 *)&lbl_801AAFF8 + 0x60) = 0;
         }
-        fn_80054CF8(arg0, arg1, 3);
+        selectSetOptions(arg0, arg1, 3);
         break;
     case 4:
         sndRequest(0x300, 8, 0x7F00, 0);
@@ -1272,14 +1272,14 @@ s32 fn_80055558(S55558 *arg0, void *arg1, s32 arg2) {
         if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x58) >= 6) {
             *(s32 *)((u8 *)&lbl_801AAFF8 + 0x58) = 1;
         }
-        fn_80054CF8(arg0, arg1, 4);
+        selectSetOptions(arg0, arg1, 4);
         break;
     }
     return 0;
 }
 
-extern s32 fn_80059F38();
-s32 fn_80055908(u8 *arg0, u8 *arg1, s32 arg2) {
+extern s32 selectMoveOption();
+s32 selectUpdateOptions(u8 *arg0, u8 *arg1, s32 arg2) {
     u8 *tab = (u8 *)lbl_801A8C74 + 0x20;
     u32 a = *(u32 *)(tab + (*(s32 *)(arg0 + 0x34) << 6));
     u32 b;
@@ -1293,8 +1293,8 @@ s32 fn_80055908(u8 *arg0, u8 *arg1, s32 arg2) {
             if (*(s32 *)(arg1 + 0x14C) >= 5) {
                 *(s32 *)(arg1 + 0x14C) = 0;
             }
-        } while (fn_80054C10(arg1, *(s32 *)(arg1 + 0x14C)) == 0);
-        fn_80059F38(arg0, arg1, arg2);
+        } while (selectOptionShown(arg1, *(s32 *)(arg1 + 0x14C)) == 0);
+        selectMoveOption(arg0, arg1, arg2);
     } else if ((a & 0x20004) && !(a & 0xC0003)) {
         sndRequest(0x300, 7, 0x7F00, 0);
         do {
@@ -1305,29 +1305,29 @@ s32 fn_80055908(u8 *arg0, u8 *arg1, s32 arg2) {
             if (*(s32 *)(arg1 + 0x14C) >= 5) {
                 *(s32 *)(arg1 + 0x14C) = 0;
             }
-        } while (fn_80054C10(arg1, *(s32 *)(arg1 + 0x14C)) == 0);
-        fn_80059F38(arg0, arg1, arg2);
+        } while (selectOptionShown(arg1, *(s32 *)(arg1 + 0x14C)) == 0);
+        selectMoveOption(arg0, arg1, arg2);
     }
     b = *(u32 *)(tab + (*(s32 *)(arg0 + 0x34) << 6));
     if ((b & 0x80002) && !(b & 0x3000C)) {
-        if (fn_80055558((S55558 *)arg0, arg1, 1) != 0) {
+        if (selectChangeOption((S55558 *)arg0, arg1, 1) != 0) {
             return 1;
         }
         goto end;
     }
     if ((b & 0x40001) && !(b & 0x3000C)) {
-        if (fn_80055558((S55558 *)arg0, arg1, -1) != 0) {
+        if (selectChangeOption((S55558 *)arg0, arg1, -1) != 0) {
             return 1;
         }
         goto end;
     }
     if (*(u32 *)((u8 *)lbl_801A8C74 + (*(s32 *)(arg0 + 0x34) << 6) + 0x28) & 0x500) {
         if (*(u32 *)(arg1 + 0x148) & 1) {
-            if (fn_80054B08((s32 *)arg0) != 0) {
+            if (selectDecideStage((s32 *)arg0) != 0) {
                 sndRequest(0x300, 1, 0x7F00, 0);
                 *(s32 *)(arg1 + 0x14C) = 0;
-                fn_80059F38(arg0, arg1, arg2);
-                fn_80054CF8(arg0, (MenuSprites *)arg1, 0x14);
+                selectMoveOption(arg0, arg1, arg2);
+                selectSetOptions(arg0, (MenuSprites *)arg1, 0x14);
                 return 1;
             }
             sndRequest(0x300, 3, 0x7F00, 0);
@@ -1335,8 +1335,8 @@ s32 fn_80055908(u8 *arg0, u8 *arg1, s32 arg2) {
         }
         sndRequest(0x300, 1, 0x7F00, 0);
         *(s32 *)(arg1 + 0x14C) = 0;
-        fn_80059F38(arg0, arg1, arg2);
-        fn_80054CF8(arg0, (MenuSprites *)arg1, 0x14);
+        selectMoveOption(arg0, arg1, arg2);
+        selectSetOptions(arg0, (MenuSprites *)arg1, 0x14);
         return 1;
     }
 end:
@@ -1345,10 +1345,10 @@ end:
 
 extern s32 lbl_801AC170[];
 extern s32 lbl_801AC180[];
-s32 fn_80058130();
-s32 fn_8005A43C();
-s32 fn_80059DF4();
-s32 fn_8005A23C();
+s32 selectMoveRight();
+s32 selectAnimHidden();
+s32 selectOpenOptions();
+s32 selectAnimRandom();
 
 static inline s32 checkAbort55BD0(s32 *a, u8 *b) {
     if (a[0] & 0x20) {
@@ -1373,9 +1373,9 @@ static inline void updateEntries55BD0(s32 *a, u8 *b) {
         if ((*(u16 *)(s + 0xA4) & 1) && a[0xE + i] == 2 && *(s16 *)(s + 0xAA) == 2) {
             a[0xE + i] = 1;
             a[0x12 + i] = 0;
-            a[0x16 + i] = fn_80052580((void *)a, lbl_801AC170[i]);
+            a[0x16 + i] = selectFindSlot((void *)a, lbl_801AC170[i]);
             a[0x1A + i] = lbl_801AC180[i];
-            fn_80058130(a, b, i);
+            selectMoveRight(a, b, i);
         }
     }
 }
@@ -1409,7 +1409,7 @@ static inline s32 hasNextScene55BD0(void) {
     }
 }
 
-s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
+s32 selectUpdate(s32 *a, u8 *b, s32 c) {
     s32 j;
     s32 n;
     if (checkAbort55BD0(a, b) != 0) {
@@ -1421,22 +1421,22 @@ s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
         a[4] = 0;
         n = 0;
         for (j = 0; j < lbl_801AAFF8.f54; j++) {
-            if (fn_8005470C((void *)a, (void *)b, j, c) > 0) {
+            if (selectPlayer((void *)a, (void *)b, j, c) > 0) {
                 n++;
             }
         }
         if (n != 0) {
-            fn_80054064((void *)a);
+            selectNextPlayer((void *)a);
         }
         if (a[4] == 0) {
             *(u32 *)&lbl_801AAFF8 |= 1;
             a[2]++;
         }
         if (*(u32 *)(b + 0x148) & 0x30) {
-            fn_8005A23C(a, b, c);
+            selectAnimRandom(a, b, c);
         }
         if (*(u32 *)(b + 0x148) & 0xC000000) {
-            fn_8005A43C(a, b, c);
+            selectAnimHidden(a, b, c);
         }
         break;
     case 1:
@@ -1450,7 +1450,7 @@ s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
                 *(s32 *)(b + 0x164) = 30;
                 a[2] = 3;
             } else if (hasNextScene55BD0()) {
-                fn_80059DF4(a, b, c);
+                selectOpenOptions(a, b, c);
                 a[2] = 5;
             } else {
                 a[2] = 0xF0;
@@ -1476,7 +1476,7 @@ s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
                 taskSendAll(0x100);
             }
             if (hasNextScene55BD0()) {
-                fn_80059DF4(a, b, c);
+                selectOpenOptions(a, b, c);
                 a[2] = 5;
             } else {
                 a[2] = 0xF0;
@@ -1488,7 +1488,7 @@ s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
     case 5:
         if (*(s32 *)(b + 0x164) != 0) {
             *(s32 *)(b + 0x164) -= 1;
-        } else if (fn_80055908((u8 *)a, b, c) > 0) {
+        } else if (selectUpdateOptions((u8 *)a, b, c) > 0) {
             a[2]++;
         }
         break;
@@ -1505,7 +1505,7 @@ s32 fn_80055BD0(s32 *a, u8 *b, s32 c) {
     return 1;
 }
 
-s32 fn_80056110(s32 *arg0) {
+s32 selectDrawHelp(s32 *arg0) {
     s32 pad[2];
     switch (arg0[2]) {
     case 0:
@@ -1566,7 +1566,7 @@ s32 fn_80056110(s32 *arg0) {
     return 1;
 }
 
-void fn_80056358(void) {
+void selectCamCreate(void) {
     extern void *GObj_Create(s32, s32, s32);
     extern void GObj_SetupGXLinkMax(void *, void *, s32);
     extern void fn_801631CC(s32 *, u8, s32);
@@ -1622,7 +1622,7 @@ void fn_80056358(void) {
     q[8] = 0;
 }
 
-void fn_800564D4(void) {
+void selectCamFree(void) {
     M2C_UNK HSD_GObjFree();
     u32 fn_8016317C(M2C_UNK);
     if (fn_8016317C(0) != 0U) {
@@ -1630,7 +1630,7 @@ void fn_800564D4(void) {
     }
 }
 
-void fn_80056504(void *arg0) {
+void selectLightCreate(void *arg0) {
     s32 pad[2];
     s32 h2;
     s32 h;
@@ -1653,12 +1653,12 @@ void fn_80056504(void *arg0) {
     }
 }
 
-void fn_800565DC(void) {
+void selectLightFree(void) {
     M2C_UNK lightFreeAll();
     lightFreeAll();
 }
 
-void fn_800565FC(char *a) {
+void selectClearWork(char *a) {
     *(s32 *)(a + 0x148) = 0;
     *(s32 *)(a + 0x14c) = 0;
     *(s32 *)(a + 0x150) = ((s32 *)&lbl_801AAFF8)[0x12];
@@ -1698,7 +1698,7 @@ static inline f32 sinDeg(f32 deg) {
     return lbl_801FF46C[((angle + 2) >> 2) & 0x3FFF];
 }
 
-void fn_8005664C(u8 *arg0) {
+void selectInitIcons(u8 *arg0) {
     s32 half;
     s32 j;
     s32 k;
@@ -1927,7 +1927,7 @@ static const u8 charNames[20] = {
 };
 
 /* Sets up the character select sprites for the current mode. */
-s32 fn_80056C90(A53DAC *obj, Par57A80 *par) {
+s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
     extern char lbl_80180428[];
     int i, j, n;
     int count;
@@ -2265,7 +2265,7 @@ s32 fn_80056C90(A53DAC *obj, Par57A80 *par) {
         for (i = 0; i < 2; i++) {
             icon = par->unk138[i];
             icon->unk4C = cursorX[i];
-            fn_80053DAC(obj, (B53DAC *)par, par->slots[i]);
+            selectMarkSame(obj, (B53DAC *)par, par->slots[i]);
         }
     }
     {
@@ -2306,7 +2306,7 @@ s32 fn_80056C90(A53DAC *obj, Par57A80 *par) {
     return 0;
 }
 
-s32 fn_80057A80(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
+s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
     s32 i, n;
     Vec5664C *ring;
     u8 *chars = (u8 *)lbl_80178B48;
@@ -2488,7 +2488,7 @@ s32 fn_80057A80(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
 
 extern s32 lbl_80180B9C[];
 
-s32 fn_80058130(A53DAC *obj, Par57A80 *par, s32 slot) {
+s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
     Icon57A80 *icon;
     s32 i;
     u8 *chars = (u8 *)lbl_80178B48;
@@ -2775,7 +2775,7 @@ s32 fn_80058130(A53DAC *obj, Par57A80 *par, s32 slot) {
     return 0;
 }
 
-s32 fn_80058DC4(A53DAC *obj, Par57A80 *par, s32 slot) {
+s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
     Icon57A80 *icon;
     s32 i, n;
     Vec5664C *ring;
@@ -3160,12 +3160,12 @@ s32 fn_80058DC4(A53DAC *obj, Par57A80 *par, s32 slot) {
     return 0;
 }
 
-s32 fn_80059DF4(F5470Obj *obj, B5A0A0 *par) {
-    extern void fn_80054CF8(void *, void *, s32);
+s32 selectOpenOptions(F5470Obj *obj, B5A0A0 *par) {
+    extern void selectSetOptions(void *, void *, s32);
     extern s32 lbl_80180CA8[];
     extern s32 lbl_80180D34[];
     u8 *chars = (u8 *)lbl_80178B48;
-    s32 unused0[2]; /* frame space only; fn_8005A0A0 has the same two arrays */
+    s32 unused0[2]; /* frame space only; selectSlideStage has the same two arrays */
     s32 unused1[2];
     Sub5A0A0 *t;
     s32 i;
@@ -3187,7 +3187,7 @@ s32 fn_80059DF4(F5470Obj *obj, B5A0A0 *par) {
     par->unk140->unkDC = lbl_80180CA8[obj->unk24];
     ((MenuSprite **)par)[0x144 / 4]->text = lbl_80180D34[obj->unk34];
     for (i = 0; i < 5; i++) {
-        fn_80054CF8(obj, par, i + 0xA);
+        selectSetOptions(obj, par, i + 0xA);
     }
     par->unk164 = 0x28;
     ((struct G801A8D78 *)lbl_801A8D78)->unk60 = 5;
@@ -3195,8 +3195,8 @@ s32 fn_80059DF4(F5470Obj *obj, B5A0A0 *par) {
     return 0;
 }
 
-extern s32 fn_80054C10(void *, s32);
-s32 fn_80059F38(void *unused, MenuSprites *menu) {
+extern s32 selectOptionShown(void *, s32);
+s32 selectMoveOption(void *unused, MenuSprites *menu) {
     MenuSprite *p;
     s32 i;
     s32 row;
@@ -3204,7 +3204,7 @@ s32 fn_80059F38(void *unused, MenuSprites *menu) {
     s32 gap;
 
     for (i = 0; i < 5; i++) {
-        if (fn_80054C10(menu, i) != 0) {
+        if (selectOptionShown(menu, i) != 0) {
             u32 color = (i == menu->cursor) ? 0xFF8020FF : 0x808080FF;
             p = menu->label[i];
             p->color1 = color;
@@ -3238,7 +3238,7 @@ s32 fn_80059F38(void *unused, MenuSprites *menu) {
     return 0;
 }
 
-int fn_8005A0A0(A5A0A0* arg0, B5A0A0* arg1, int arg2) {
+int selectSlideStage(A5A0A0* arg0, B5A0A0* arg1, int arg2) {
     int sp1C[2] = { 1, 2 };
     int sp14[2] = { 0x140, -0x140 };
     Sub5A0A0* a;
@@ -3285,7 +3285,7 @@ int fn_8005A0A0(A5A0A0* arg0, B5A0A0* arg1, int arg2) {
 }
 
 extern u8 lbl_80178B5C[];
-s32 fn_8005A23C(F5470Obj *obj, A23CObj *par) {
+s32 selectAnimRandom(F5470Obj *obj, A23CObj *par) {
     extern u16 HSD_Rand();
 
     if (par->flags & 0x10) {
@@ -3333,7 +3333,7 @@ s32 fn_8005A23C(F5470Obj *obj, A23CObj *par) {
 
 extern s32 lbl_801FF570;
 const u8 lbl_80200B20[5] = { 0x15, 0x16, 0x17, 0x18, 0x19 };
-s32 fn_8005A43C(void *unused, char *arg) {
+s32 selectAnimHidden(void *unused, char *arg) {
     s32 mask[2] = { 0x4000000, 0x8000000 };
     s32 i;
     u32 *pad;
@@ -3396,7 +3396,7 @@ s32 fn_8005A43C(void *unused, char *arg) {
     return 0;
 }
 
-s32 fn_8005A654(void) {
+s32 howToLoad(void) {
     s32 h;
     s32 pad[2];
     if (lbl_801AAFF8.f10 != 1) {
@@ -3428,7 +3428,7 @@ s32 fn_8005A720(void) {
     return 0;
 }
 
-s32 fn_8005A728(void) {
+s32 howToFree(void) {
     if (lbl_801AAFF8.f10 != 1) {
         assetFreeByData(lbl_801FF578, 8);
     }

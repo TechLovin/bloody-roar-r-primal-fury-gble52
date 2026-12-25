@@ -28,13 +28,13 @@ void chrClearSpAtk(u8 *);
 
 void fn_8002B078();
 s32 sndRequest(s32, s32, s32, s32);
-void fn_8005AC58(u8 *arg0);
-void fn_8005ACF0(void *arg0);
+void optionsApply(u8 *arg0);
+void saveDataInitHeader(void *arg0);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
 typedef struct LcgObj { s32 pad0[4]; s32 seed; } LcgObj;
 typedef struct E64 { u8 pad[0x24]; s32 f24; u8 pad2[0x18]; } E64;
-void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
+void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
 extern s32 dbgPrintf(const char *, ...);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
@@ -1934,8 +1934,8 @@ void saveDataApply(void *arg0) {
     memcpy(lbl_801AA188, lbl_801AA6A0.option, sizeof(lbl_801AA6A0.option));
     i = 0;
     lbl_801AA6A0.dirty = i;
-    fn_8005AC58((u8 *)lbl_801AA12C);
-    fn_8005ACF0(lbl_801AA188);
+    optionsApply((u8 *)lbl_801AA12C);
+    saveDataInitHeader(lbl_801AA188);
     lbl_801AA188[0] = i;
     i = countKeyBytes(i);
     if (i == 16) {
@@ -2256,7 +2256,7 @@ void cmdDebugPrint(u8 *arg0, s32 unused) {
 
 void *cpuCreate(s32 *arg0) {
     extern void assetMakePath(void *, s32, s32, s32, s32, void *);
-    extern void *fn_8006C780(void *, s32, s32);
+    extern void *scrCreate(void *, s32, s32);
     extern u32 HSD_Rand();
     extern char lbl_801FDE88;
     f64 sp10[0x20];
@@ -2268,7 +2268,7 @@ void *cpuCreate(s32 *arg0) {
     if (!(arg0[0] & 4)) {
         arg0[0xF] = 0;
         assetMakePath(sp10, 1, arg0[6], 0, 0xA, &lbl_801FDE88);
-        p = fn_8006C780(sp10, 0xB, 0);
+        p = scrCreate(sp10, 0xB, 0);
         if (p == NULL) {
             return p;
         }

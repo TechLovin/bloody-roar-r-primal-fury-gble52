@@ -373,7 +373,7 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
     return p;
 }
 
-u32 *fn_800773BC(ScrVm *vm, ScrThread *thread, u32 *p) {
+u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
     extern f32 fn_800B0ED0(s32);
     extern u8 *jobjGetMtx(s32);
     extern void fadeStart(s16, s16);

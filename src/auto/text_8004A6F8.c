@@ -120,7 +120,7 @@ typedef struct GSt {
 } GSt;
 extern GSt lbl_801AAFF8;
 extern u32 lbl_801A8C34[];
-void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
+void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
 extern s32 strlen(const char *);
 extern char lbl_801A8760[];
 extern int heapAlloc();
@@ -216,25 +216,25 @@ void textPutFlagsAnd(u32);
 void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
-s32 fn_8004A6F8(void) {
+s32 pauseDebugInit(void) {
     extern void *heapAlloc(void *, s32);
-    extern void fn_8004A748(void);
+    extern void pauseDebugUpdate(void);
     char *p = heapAlloc(lbl_801A8760, 0x28);
-    *(void **)((char *)lbl_801AA1F8 + 8) = fn_8004A748;
+    *(void **)((char *)lbl_801AA1F8 + 8) = pauseDebugUpdate;
     *(void **)((char *)lbl_801AA1F8 + 0xC) = p;
     *(s32 *)(p + 0x1C) = 0;
     return 0;
 }
 
-s16 fn_8004A748(void *arg0, B4C328 *b) {
+s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
     extern char lbl_801A8760[];
     extern u8 lbl_801A8D78[];
     extern ObjAllocData4A748 lbl_801FC30C;
-    extern void fn_8004ABA0(void);
+    extern void pauseDebugItem(void);
     extern void dbgMenuInit(void *, void *, s32);
     extern void dbgMenuRun(void *);
-    extern void fn_8004ACA0(void *);
-    extern void fn_8004B300(void *);
+    extern void pauseScreenOpen(void *);
+    extern void pauseGameOpen(void *);
     extern void heapFree(void *, void *);
     A4C328 *a = arg0;
     u32 t;
@@ -242,7 +242,7 @@ s16 fn_8004A748(void *arg0, B4C328 *b) {
     case 0:
         a->f20 = 0;
         a->f24 = -1;
-        dbgMenuInit(a, (void *)fn_8004ABA0, 6);
+        dbgMenuInit(a, (void *)pauseDebugItem, 6);
         a->f5 = 1;
         a->f10 = a;
         a->f1C++;
@@ -299,10 +299,10 @@ s16 fn_8004A748(void *arg0, B4C328 *b) {
                     a->f2 = 0xF8;
                     switch (a->f7) {
                     case 2:
-                        fn_8004ACA0(a);
+                        pauseScreenOpen(a);
                         break;
                     case 3:
-                        fn_8004B300(a);
+                        pauseGameOpen(a);
                         break;
                     case 4:
                         heapReport(lbl_801A8760);
@@ -349,7 +349,7 @@ s16 fn_8004A748(void *arg0, B4C328 *b) {
     return lbl_801AA1F8[0];
 }
 
-s32 fn_8004ABA0(s32 arg0, u16 arg1) {
+s32 pauseDebugItem(s32 arg0, u16 arg1) {
     switch (arg1) {
     case 1: case 2: case 3: case 4: case 5: case 6:
     case 0x1FF:
@@ -367,16 +367,16 @@ s32 fn_8004ABA0(s32 arg0, u16 arg1) {
     return 0;
 }
 
-s32 fn_8004ACA0(s32 arg0) {
-    extern s32 fn_8004ACEC(u8 *, u32);
-    s32 *p = taskCreateFirst(0xA, fn_8004ACEC, 0x30);
+s32 pauseScreenOpen(s32 arg0) {
+    extern s32 pauseScreenTask(u8 *, u32);
+    s32 *p = taskCreateFirst(0xA, pauseScreenTask, 0x30);
     p[7] = 0;
     p[3] = arg0;
     return 0;
 }
 
-s32 fn_8004ACEC(u8 *arg0, u32 arg1) {
-    extern s32 fn_8004AE6C(s16 *, u16);
+s32 pauseScreenTask(u8 *arg0, u32 arg1) {
+    extern s32 pauseScreenItem(s16 *, u16);
     extern u8 lbl_801AA0EC[];
     u8 *t;
     if (arg1 != 0) {
@@ -385,7 +385,7 @@ s32 fn_8004ACEC(u8 *arg0, u32 arg1) {
     switch (*(s32 *)(arg0 + 0x1C)) {
     case 0:
         *(s32 *)(arg0 + 0x20) = 0;
-        dbgMenuInit(arg0, (s32)fn_8004AE6C, 6);
+        dbgMenuInit(arg0, (s32)pauseScreenItem, 6);
         arg0[5] = 1;
         *(void **)(arg0 + 0x10) = arg0;
         *(s16 *)(arg0 + 0x24) = *(s32 *)(lbl_801AA0EC + 0);
@@ -422,7 +422,7 @@ s32 fn_8004ACEC(u8 *arg0, u32 arg1) {
     return 0;
 }
 
-/* Work of the debug screen menu (fn_8004ACEC). */
+/* Work of the debug screen menu (pauseScreenTask). */
 typedef struct ScreenMenu {
     u8 pad0[0x24];
     s16 resolution;
@@ -436,7 +436,7 @@ typedef struct ScreenMenu {
 extern s32 menuAdjustValue(s16 *, s16, s16, s32);
 extern void dbgPrintOnOff(s32, s32);
 extern void HSD_VISetConfigure(s32);
-s32 fn_8004AE6C(void *arg0, u32 arg1) {
+s32 pauseScreenItem(void *arg0, u32 arg1) {
     extern u8 lbl_801AA0EC[];
     static GXRenderModeObj *renderModes[] = {
         &GXNtsc240Ds,
@@ -530,7 +530,7 @@ s32 fn_8004AE6C(void *arg0, u32 arg1) {
     return 0;
 }
 
-void fn_8004B188(s16 *arg0) {
+void pauseGameLoad(s16 *arg0) {
     switch (arg0[0x36 / 2]) {
     case 0:
         arg0[0x38 / 2] = lbl_801AA188[0x14 / 2];
@@ -555,7 +555,7 @@ void fn_8004B188(s16 *arg0) {
     }
 }
 
-void fn_8004B244(s16 *arg0) {
+void pauseGameStore(s16 *arg0) {
     switch (arg0[0x36 / 2]) {
     case 0:
         lbl_801AA188[0x14 / 2] = arg0[0x38 / 2];
@@ -580,16 +580,16 @@ void fn_8004B244(s16 *arg0) {
     }
 }
 
-s32 fn_8004B300(s32 arg0) {
-    extern void fn_8004B34C(void);
-    s32 *p = taskCreateFirst(0xA, fn_8004B34C, 0x40);
+s32 pauseGameOpen(s32 arg0) {
+    extern void pauseGameTask(void);
+    s32 *p = taskCreateFirst(0xA, pauseGameTask, 0x40);
     p[7] = 0;
     p[3] = arg0;
     return 0;
 }
 
-extern s32 fn_8004B588(s16 *, u16);
-s32 fn_8004B34C(u8 *arg0, u32 arg1) {
+extern s32 pauseGameItem(s16 *, u16);
+s32 pauseGameTask(u8 *arg0, u32 arg1) {
     u32 *flags;
     u8 *t;
     if (arg1 != 0) {
@@ -598,7 +598,7 @@ s32 fn_8004B34C(u8 *arg0, u32 arg1) {
     switch (*(s32 *)(arg0 + 0x1C)) {
     case 0:
         *(s32 *)(arg0 + 0x20) = 0;
-        dbgMenuInit(arg0, (s32)fn_8004B588, 0xD);
+        dbgMenuInit(arg0, (s32)pauseGameItem, 0xD);
         arg0[5] = 1;
         *(void **)(arg0 + 0x10) = arg0;
         *(s16 *)(arg0 + 0x24) = lbl_801AA188[0x17];
@@ -640,7 +640,7 @@ s32 fn_8004B34C(u8 *arg0, u32 arg1) {
     return 0;
 }
 
-s32 fn_8004B588(s16 *p, u16 arg1) {
+s32 pauseGameItem(s16 *p, u16 arg1) {
     extern char lbl_8017F578[];
     extern u32 lbl_801A8C34[];
     extern s16 lbl_801AA188[];
@@ -650,7 +650,7 @@ s32 fn_8004B588(s16 *p, u16 arg1) {
     extern char lbl_801FE244, lbl_801FE24C, lbl_801FE254, lbl_801FE25C, lbl_801FE264, lbl_801FE26C, lbl_801FE274;
     char *s = lbl_8017F578;
 #define FLG_ (*(u32 *)((u8 *)lbl_801AA188 + 4))
-    fn_8004B188(p);
+    pauseGameLoad(p);
     switch (arg1) {
     case 0x100:
         dbgPrintf(s + 0x1b0);
@@ -658,7 +658,7 @@ s32 fn_8004B588(s16 *p, u16 arg1) {
     case 1:
         if (!(lbl_801A8C34[9] & 0xf)) {
             menuAdjustValue(p + 0x1b, 0, 3, 1);
-            fn_8004B188(p);
+            pauseGameLoad(p);
         }
         break;
     case 0x101:
@@ -667,7 +667,7 @@ s32 fn_8004B588(s16 *p, u16 arg1) {
     case 2:
         if (!(lbl_801A8C34[9] & 0xf)) {
             menuAdjustValue(p + 0x1c, 0, 3, 1);
-            fn_8004B244(p);
+            pauseGameStore(p);
         }
         break;
     case 0x102:
@@ -682,7 +682,7 @@ s32 fn_8004B588(s16 *p, u16 arg1) {
     case 3:
         if (!(lbl_801A8C34[9] & 0xf)) {
             menuAdjustValue(p + 0x1d, 0, 0xf, 1);
-            fn_8004B244(p);
+            pauseGameStore(p);
         }
         break;
     case 0x103:
@@ -709,7 +709,7 @@ s32 fn_8004B588(s16 *p, u16 arg1) {
     case 4:
         if (!(lbl_801A8C34[9] & 0xf)) {
             menuAdjustValue(p + 0x1e, 0, 7, 1);
-            fn_8004B244(p);
+            pauseGameStore(p);
         }
         break;
     case 0x104:
@@ -839,8 +839,8 @@ typedef struct Fn4C014 {
     Fn4C014Pad *pad;
     s16 sel;
 } Fn4C014;
-void *fn_80068DC8(s32);
-s32 fn_8004BEF4(Fn8004BEF4Obj *arg0, u32 arg1) {
+void *padConfigCreate(s32);
+s32 pausePadConfigTask(Fn8004BEF4Obj *arg0, u32 arg1) {
     if (arg1 != 0) {
         return 0;
     }
@@ -850,7 +850,7 @@ s32 fn_8004BEF4(Fn8004BEF4Obj *arg0, u32 arg1) {
     }
     switch (arg0->state) {
     case 0:
-        fn_80068DC8(0);
+        padConfigCreate(0);
         arg0->unk4 = 0;
         arg0->state = 1;
         if (arg0->unkC != NULL) {
@@ -877,7 +877,7 @@ s32 fn_8004BEF4(Fn8004BEF4Obj *arg0, u32 arg1) {
     return 0;
 }
 
-s32 fn_8004C014(Fn4C014 *p, u32 arg1) {
+s32 pauseQuitTask(Fn4C014 *p, u32 arg1) {
     extern char lbl_801FE27C, lbl_801FE284, lbl_801FE28C, lbl_801FE294;
     extern u8 lbl_801A8D78[];
     extern f32 textMeasureString(char *, s32, s32, s32, s32, void *);
@@ -961,22 +961,22 @@ s32 fn_8004C014(Fn4C014 *p, u32 arg1) {
     return 0;
 }
 
-s32 fn_8004C2D8(void) {
+s32 pauseMenuInit(void) {
     extern void *heapAlloc(void *, s32);
-    extern void fn_8004C328(void);
+    extern void pauseMenuUpdate(void);
     char *p = heapAlloc(lbl_801A8760, 0x2C);
-    *(void **)((char *)lbl_801AA1F8 + 8) = fn_8004C328;
+    *(void **)((char *)lbl_801AA1F8 + 8) = pauseMenuUpdate;
     *(void **)((char *)lbl_801AA1F8 + 0xC) = p;
     *(s32 *)(p + 0x1C) = 0;
     return 0;
 }
 
-s16 fn_8004C328(A4C328 *a, B4C328 *b) {
+s16 pauseMenuUpdate(A4C328 *a, B4C328 *b) {
     extern u8 lbl_801A8D78[];
     extern char lbl_801A8760[];
-    extern void fn_8004C7AC(void);
-    extern void fn_8004BEF4(void);
-    extern void fn_8004C014(void);
+    extern void pauseMenuItem(void);
+    extern void pausePadConfigTask(void);
+    extern void pauseQuitTask(void);
     extern void heapFree(void *, void *);
     extern void bgmSetVolume(s32);
     extern void fadeFromTo(s32, f32, f32, f32);
@@ -987,7 +987,7 @@ s16 fn_8004C328(A4C328 *a, B4C328 *b) {
     switch (a->f1C) {
     case 0:
         a->f24 = 0;
-        dbgMenuInit(menu, (s32)fn_8004C7AC, 3);
+        dbgMenuInit(menu, (s32)pauseMenuItem, 3);
         a->f4 = 0xFF;
         a->f5 = 0;
         a->f10 = a;
@@ -1059,14 +1059,14 @@ decide:
                     switch (a->f7) {
                     case 2:
                         sndRequest(0x300, 6, 0x7F00, 0);
-                        q = taskCreate(10, fn_8004BEF4, 0x10);
+                        q = taskCreate(10, pausePadConfigTask, 0x10);
                         q[0] = 0;
                         q[2] = 0;
                         q[3] = (s32)a;
                         break;
                     case 3:
                         sndRequest(0x300, 6, 0x7F00, 0);
-                        q = taskCreate(10, fn_8004C014, 0x14);
+                        q = taskCreate(10, pauseQuitTask, 0x14);
                         q[0] = 0;
                         q[3] = (s32)b;
                         q[2] = (s32)a;
@@ -1108,7 +1108,7 @@ decide:
     return lbl_801AA1F8[0];
 }
 
-s32 fn_8004C7AC(void *arg0, u16 arg1) {
+s32 pauseMenuItem(void *arg0, u16 arg1) {
     M2C_UNK textPutStringPtr(M2C_UNK *);
     M2C_UNK textPutSize(M2C_UNK, M2C_UNK);
     M2C_UNK textPutColor(M2C_UNK);
@@ -1181,11 +1181,11 @@ s32 fn_8004C7AC(void *arg0, u16 arg1) {
     return 0;
 }
 
-s32 fn_8004C984(void) {
+s32 trainingMenuInit(void) {
     extern void *heapAlloc(void *, s32);
-    extern void fn_8004CA04(void);
+    extern void trainingMenuUpdate(void);
     char *p = heapAlloc(lbl_801A8760, 0x44);
-    *(void **)((char *)lbl_801AA1F8 + 8) = fn_8004CA04;
+    *(void **)((char *)lbl_801AA1F8 + 8) = trainingMenuUpdate;
     *(void **)((char *)lbl_801AA1F8 + 0xC) = p;
     *(s32 *)(p + 0x1C) = 0;
     *(s16 *)(p + 0x2C) = 0;
@@ -1202,11 +1202,11 @@ s32 fn_8004C984(void) {
     return 0;
 }
 
-s16 fn_8004CA04(BRCtx *a0, BRPad *a1)
+s16 trainingMenuUpdate(BRCtx *a0, BRPad *a1)
 {
     extern u8 lbl_801A8D78[];
     extern char lbl_801A8760[];
-    extern void fn_8004D300(void);
+    extern void trainingMenuItem(void);
     extern void bgmSetVolume(s32);
     extern void fadeSetHold(s32);
     extern void heapFree(void *, void *);
@@ -1215,7 +1215,7 @@ s16 fn_8004CA04(BRCtx *a0, BRPad *a1)
     switch (a0->w1c) {
     case 0:
         a0->w24 = 0;
-        dbgMenuInit(menu, (s32)fn_8004D300, 0xF);
+        dbgMenuInit(menu, (s32)trainingMenuItem, 0xF);
         a0->b4 = 0xFF;
         a0->b5 = 0;
         a0->w10 = (s32)a0;
@@ -1376,14 +1376,14 @@ decide:
                         break;
                     case 14:
                         sndRequest(0x300, 6, 0x7F00, 0);
-                        n = taskCreate(10, fn_8004BEF4, 0x10);
+                        n = taskCreate(10, pausePadConfigTask, 0x10);
                         n[0] = 0;
                         n[2] = 0;
                         n[3] = (s32)a0;
                         break;
                     case 15:
                         sndRequest(0x300, 6, 0x7F00, 0);
-                        n = taskCreate(10, fn_8004C014, 0x14);
+                        n = taskCreate(10, pauseQuitTask, 0x14);
                         n[0] = 0;
                         n[3] = (s32)a1;
                         n[2] = (s32)a0;
@@ -1469,7 +1469,7 @@ decide:
     return lbl_801AA1F8[0];
 }
 
-/* Drawing steps shared by the items of fn_8004D300's menu. */
+/* Drawing steps shared by the items of trainingMenuItem's menu. */
 
 /* "<" arrow: drawn wider for a few frames after the value was decreased */
 #define DRAW_LEFT_ARROW(x)                      \
@@ -1537,7 +1537,7 @@ decide:
         lbl_801FF560 = dir * 6;                 \
     }
 
-s32 fn_8004D300(BRCtx *a, u16 arg1) {
+s32 trainingMenuItem(BRCtx *a, u16 arg1) {
     typedef struct StageWork { u8 pad0[0x10]; s32 stage; } StageWork;
     extern s32 lbl_8017F578[];
     extern char lbl_801FE284[8], lbl_801FE2A4[8], lbl_801FE2E8[8], lbl_801FE300[8];
@@ -1548,7 +1548,7 @@ s32 fn_8004D300(BRCtx *a, u16 arg1) {
     extern s32 lbl_801FF560;
     extern u16 lbl_801FF564;
     extern s32 menuAdjustValueDir(s16 *, s16, s16, s32);
-    extern void fn_8004F760(void *, s16, s32);
+    extern void trainingMenuHelp(void *, s16, s32);
     extern f32 textMeasureString(char *, s32, s32, s32, s32, f32 *);
     extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
     extern void textPutPushPos(s32, s32);
@@ -1585,7 +1585,7 @@ s32 fn_8004D300(BRCtx *a, u16 arg1) {
         selected = 0;
     }
     if (selected) {
-        fn_8004F760(menu, a->h2c, 0);
+        trainingMenuHelp(menu, a->h2c, 0);
     }
     if (arg1 < 0x100 && lbl_801FF564 != arg1) {
         if (a->h2c >= 6 && a->h2c <= 10) {
@@ -1889,7 +1889,7 @@ s32 fn_8004D300(BRCtx *a, u16 arg1) {
     return 0;
 }
 
-void fn_8004F760(u8 *arg0, s32 arg1, s32 arg2) {
+void trainingMenuHelp(u8 *arg0, s32 arg1, s32 arg2) {
     extern char lbl_8017F578[];
     extern char *strcat(char *, const char *);
     extern void textPutPushPos(s32, s32);
@@ -2012,7 +2012,7 @@ void fn_8004F760(u8 *arg0, s32 arg1, s32 arg2) {
     textPutPopPos();
 }
 
-s32 fn_8004FA64(s32 *self, u32 ev) {
+s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
     extern void fn_80092A88();
     extern void fn_80092CBC();
     extern void fn_80092C8C();
@@ -2040,7 +2040,7 @@ s32 fn_8004FA64(s32 *self, u32 ev) {
         fn_80092CBC(0, 0, 0);
         lbl_801AAFF8.f664 = (SelectWork *)heapAlloc(lbl_801A8760, sizeof(SelectWork));
         memset(lbl_801AAFF8.f664, 0, sizeof(SelectWork));
-        r = fn_8006C780((s32)lbl_8018031C, 0xC, 0);
+        r = scrCreate((s32)lbl_8018031C, 0xC, 0);
         if (r != 0) {
             *(SelectWork **)(*(s32 *)((u8 *)r + 0x18) + 0x68) = lbl_801AAFF8.f664;
         }
@@ -2161,7 +2161,7 @@ static s32 lbl_801AC040[4];
 static s32 lbl_801AC050[4][9];
 static s32 lbl_801AC0E0[4][9];
 
-s32 fn_8004FEA4(Fn50F90Obj *obj) {
+s32 dbgSelectInit(Fn50F90Obj *obj) {
     extern s32 lbl_801FE3D0;
     extern u8 lbl_801801E8[];
     extern u8 lbl_80180214[];
@@ -2245,7 +2245,7 @@ s32 fn_8005082C(void) {
     return 0;
 }
 
-s32 fn_80050834(void) {
+s32 dbgSelectHasStage(void) {
     switch (lbl_801AAFF8.f10) {
     case 2:
     case 5:
@@ -2270,7 +2270,7 @@ s32 fn_80050834(void) {
 }
 
 extern s16 lbl_8018025C[];
-void fn_800508A0(Fn50F90Obj *obj) {
+void dbgSelectFixColors(Fn50F90Obj *obj) {
     s32 flags;
     s32 count;
     s32 i;
@@ -2332,7 +2332,7 @@ static inline s32 SelectFindCursor(Fn50F90Obj *obj, s32 id) {
     return 0;
 }
 
-s32 fn_80050A3C(Fn50F90Obj *obj, s32 idx, s32 color) {
+s32 dbgSelectDecide(Fn50F90Obj *obj, s32 idx, s32 color) {
     extern u16 HSD_Rand();
     extern s16 lbl_8018025C[];
     s32 id = -1;
@@ -2425,7 +2425,7 @@ s32 fn_80050A3C(Fn50F90Obj *obj, s32 idx, s32 color) {
     return 1;
 }
 
-s32 fn_80050F90(Fn50F90Obj *obj, s32 idx, s32 unused) {
+s32 dbgSelectPlayer(Fn50F90Obj *obj, s32 idx, s32 unused) {
     s32 i = idx;
     if ((s32)obj->flags[idx] == 0) {
         return -1;
@@ -2455,10 +2455,10 @@ s32 fn_80050F90(Fn50F90Obj *obj, s32 idx, s32 unused) {
     if (obj->unk58[idx] >= obj->unk20) {
         obj->unk58[idx] = 0;
     }
-    if ((lbl_801A8C74[i].unk28 & 0x100) && fn_80050A3C(obj, idx, 0) != 0) {
+    if ((lbl_801A8C74[i].unk28 & 0x100) && dbgSelectDecide(obj, idx, 0) != 0) {
         return 1;
     }
-    if ((lbl_801A8C74[i].unk28 & 0x200) && fn_80050A3C(obj, idx, 1) != 0) {
+    if ((lbl_801A8C74[i].unk28 & 0x200) && dbgSelectDecide(obj, idx, 1) != 0) {
         return 1;
     }
     if (lbl_801A8C74[i].unk24 & 0xF000F) {
@@ -2468,7 +2468,7 @@ s32 fn_80050F90(Fn50F90Obj *obj, s32 idx, s32 unused) {
     return 0;
 }
 
-s32 fn_80051174(s32 *arg0) {
+s32 dbgSelectDecideStage(s32 *arg0) {
     extern s32 lbl_801FE3D0;
     extern u16 HSD_Rand();
     s32 n;
@@ -2538,7 +2538,7 @@ static inline void SelectJoinPlayers(Fn50F90Obj *obj) {
 typedef struct PadEnt_800512BC { u32 unk0; u32 unk4; u32 unk8; u8 padC[0x34]; } PadEnt_800512BC;
 typedef struct PadTable_800512BC { u8 pad0[0x20]; PadEnt_800512BC pads[4]; } PadTable_800512BC;
 
-s32 fn_800512BC(Fn50F90Obj *obj, s32 arg1) {
+s32 dbgSelectUpdate(Fn50F90Obj *obj, s32 arg1) {
     PadEnt_800512BC *pads;
     s32 i;
     s32 cnt;
@@ -2552,16 +2552,16 @@ s32 fn_800512BC(Fn50F90Obj *obj, s32 arg1) {
         obj->unk10 = 0;
         cnt = 0;
         for (i = 0; i < lbl_801AAFF8.f54; i++) {
-            if (fn_80050F90(obj, i, arg1) > 0) {
+            if (dbgSelectPlayer(obj, i, arg1) > 0) {
                 cnt++;
             }
         }
         if (cnt != 0) {
-            fn_800508A0(obj);
+            dbgSelectFixColors(obj);
         }
         if (obj->unk10 == 0) {
             *(u32 *)&lbl_801AAFF8 |= 1;
-            if (fn_80050834()) {
+            if (dbgSelectHasStage()) {
                 obj->unk8++;
             } else {
                 obj->unk8 = 0xF0;
@@ -2584,7 +2584,7 @@ s32 fn_800512BC(Fn50F90Obj *obj, s32 arg1) {
         if (obj->unk24 >= obj->unk1C) {
             obj->unk24 = 0;
         }
-        if ((lbl_801A8C74[obj->unk34].unk28 & 0x300) && fn_80051174((s32 *)obj) != 0) {
+        if ((lbl_801A8C74[obj->unk34].unk28 & 0x300) && dbgSelectDecideStage((s32 *)obj) != 0) {
             done = 1;
         } else {
             done = 0;
@@ -2618,7 +2618,7 @@ void textPrintf(u32 a, u32 b, s32 c, s32 fmt, ...) {
 }
 
 extern char lbl_801FE3E4, lbl_801FE3EC, lbl_801FE3F0, lbl_801FE3F8, lbl_801FE3FC, lbl_801FE404, lbl_801FE40C;
-void fn_80051808(int *p, int n, s32 unused) {
+void dbgSelectDrawCursor(int *p, int n, s32 unused) {
     int *r;
     int *q = p + n;
     int i;
@@ -2665,7 +2665,7 @@ void fn_80051808(int *p, int n, s32 unused) {
 
 extern char lbl_801801E8[];
 extern char lbl_801FE3D4, lbl_801FE3D8, lbl_801FE3E0, lbl_801FE410;
-static inline void fn_80051A00_chars(int *p, s32 arg1, char *b) {
+static inline void dbgSelectDraw_chars(int *p, s32 arg1, char *b) {
     extern void textPutPos(s32, s32);
     int i;
     textPutPos(0x32, 0x64);
@@ -2682,11 +2682,11 @@ static inline void fn_80051A00_chars(int *p, s32 arg1, char *b) {
         }
     }
     for (i = 0; i < ((s32 *)&lbl_801AAFF8)[0x15]; i++) {
-        fn_80051808(p, i, arg1);
+        dbgSelectDrawCursor(p, i, arg1);
     }
 }
 
-static inline void fn_80051A00_stages(int *p, char *b) {
+static inline void dbgSelectDraw_stages(int *p, char *b) {
     extern void textPutPos(s32, s32);
     int j, i;
     textPutPos(0x190, 0x64);
@@ -2715,7 +2715,7 @@ static inline void fn_80051A00_stages(int *p, char *b) {
     }
 }
 
-s32 fn_80051A00(int *p, s32 arg1) {
+s32 dbgSelectDraw(int *p, s32 arg1) {
     extern void textPutPos(s32, s32);
     char *b = lbl_801801E8;
     if (p[0] & 1) {
@@ -2724,12 +2724,12 @@ s32 fn_80051A00(int *p, s32 arg1) {
     }
     switch (p[2]) {
     case 0:
-        fn_80051A00_chars(p, arg1, b);
+        dbgSelectDraw_chars(p, arg1, b);
         break;
     default:
-        fn_80051A00_chars(p, arg1, b);
-        if (fn_80050834()) {
-            fn_80051A00_stages(p, b);
+        dbgSelectDraw_chars(p, arg1, b);
+        if (dbgSelectHasStage()) {
+            dbgSelectDraw_stages(p, b);
         }
         break;
     }

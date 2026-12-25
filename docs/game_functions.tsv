@@ -709,12 +709,204 @@ address	symbol	old_symbol	evidence
 0x8004A230	fightLightInit	fn_8004A230	clears the four light slots
 0x8004A41C	fightLightUpdate	fn_8004A41C	moves the lights and fades their colours
 0x8004A618	fightLightSet	fn_8004A618	puts a light into a slot with its own GObj
+0x8004A6F8	pauseDebugInit	fn_8004A6F8	installs pauseDebugUpdate as the pause function; called by pauseInit
+0x8004A748	pauseDebugUpdate	fn_8004A748	runs the DEBUG PAUSE menu and opens its pages
+0x8004ABA0	pauseDebugItem	fn_8004ABA0	items of "DEBUG PAUSE": continue, screen, game, memory, task, gobj
+0x8004ACA0	pauseScreenOpen	fn_8004ACA0	creates the task of the SCREEN page
+0x8004ACEC	pauseScreenTask	fn_8004ACEC	runs the SCREEN page
+0x8004AE6C	pauseScreenItem	fn_8004AE6C	items of the SCREEN page: render mode and other video settings
+0x8004B188	pauseGameLoad	fn_8004B188	copies the chosen player's debug values into the GAME page
+0x8004B244	pauseGameStore	fn_8004B244	copies the GAME page's values back to the chosen player
+0x8004B300	pauseGameOpen	fn_8004B300	creates the task of the GAME page
+0x8004B34C	pauseGameTask	fn_8004B34C	runs the GAME page
+0x8004B588	pauseGameItem	fn_8004B588	items of the GAME page: model, pivot, hit shapes and the debug print page of a player
+0x8004BEF4	pausePadConfigTask	fn_8004BEF4	opens the controller configuration from the pause menu and waits for its end
+0x8004C014	pauseQuitTask	fn_8004C014	asks QUIT, YES or NO
+0x8004C2D8	pauseMenuInit	fn_8004C2D8	installs pauseMenuUpdate as the pause function; called by pauseInit
+0x8004C328	pauseMenuUpdate	fn_8004C328	runs the PAUSE menu
+0x8004C7AC	pauseMenuItem	fn_8004C7AC	items of "PAUSE": resume, controller configuration, quit
+0x8004C984	trainingMenuInit	fn_8004C984	installs trainingMenuUpdate as the pause function; called by pauseInit
+0x8004CA04	trainingMenuUpdate	fn_8004CA04	runs the TRAINING MENU and applies its settings to the fight
+0x8004D300	trainingMenuItem	fn_8004D300	items of "TRAINING MENU": action, block, recovery, counter hit, beastorize, gauge, displays
+0x8004F760	trainingMenuHelp	fn_8004F760	draws the help text of an item, such as "Dummy will stand still."
+0x8004FA64	dbgSelectPreviewTask	fn_8004FA64	loads game/player00 and shows the character under the cursor
+0x8004FEA4	dbgSelectInit	fn_8004FEA4	sets up the text-only character selection drawn by dbgSelectDraw
+0x80050834	dbgSelectHasStage	fn_80050834	tests whether the player also chooses the stage in this mode
+0x800508A0	dbgSelectFixColors	fn_800508A0	gives two players with the same character different colours
+0x80050A3C	dbgSelectDecide	fn_80050A3C	a player decides on a character, or on a random one
+0x80050F90	dbgSelectPlayer	fn_80050F90	moves a player's cursor and lets him decide
+0x80051174	dbgSelectDecideStage	fn_80051174	decides on the stage, or on a random one
+0x800512BC	dbgSelectUpdate	fn_800512BC	runs the steps of the text-only selection: characters, then stage
 0x8005172C	textPrintf	fn_8005172C	printf to the text buffer with a size and a colour
+0x80051808	dbgSelectDrawCursor	fn_80051808	prints the cursors "<%dP>" and "<CPU>" beside the characters
+0x80051A00	dbgSelectDraw	fn_80051A00	prints the character and stage lists and "Z BUTTON:QUIT"
+0x80051E30	selectCreate	fn_80051E30	loads the textures and starts the script game/select01, the character selection
+0x80051F1C	selectPreviewTask	fn_80051F1C	loads game/player00 and shows the character under the cursor
+0x80052580	selectFindSlot	fn_80052580	returns the place of a character in the selection
+0x800527C0	selectInit	fn_800527C0	sets up the selection from the last choices
+0x80053DAC	selectMarkSame	fn_80053DAC	marks characters that are already chosen, for the second colour (GUESS)
+0x80054064	selectNextPlayer	fn_80054064	goes on after a decision: from the player to the computer's character (GUESS)
+0x800540F4	selectDecide	fn_800540F4	a player decides on a character, or on a random one
+0x8005470C	selectPlayer	fn_8005470C	moves a player's cursor and lets him decide
+0x80054B08	selectDecideStage	fn_80054B08	decides on the stage, or on a random one
+0x80054C10	selectOptionShown	fn_80054C10	tests whether an option row is shown in this mode
+0x80054CF8	selectSetOptions	fn_80054CF8	sets the texts and colours of the option rows
+0x80055558	selectChangeOption	fn_80055558	changes the option at the cursor by one and moves its arrow
+0x80055908	selectUpdateOptions	fn_80055908	reads the pad for the stage and option rows
+0x80055BD0	selectUpdate	fn_80055BD0	runs the steps of the selection: characters, options, end
+0x80056110	selectDrawHelp	fn_80056110	draws the button help at the bottom
+0x80056358	selectCamCreate	fn_80056358	creates the selection's camera
+0x800564D4	selectCamFree	fn_800564D4	frees the selection's camera
+0x80056504	selectLightCreate	fn_80056504	creates the lights of the selection
+0x800565DC	selectLightFree	fn_800565DC	calls lightFreeAll
+0x800565FC	selectClearWork	fn_800565FC	clears the sprite work of the selection
+0x8005664C	selectInitIcons	fn_8005664C	locks hidden characters and computes the places of the icons on the ring
+0x80056C90	selectInitSprites	fn_80056C90	sets up the sprites of the selection by mode
+0x80057A80	selectMoveLeft	fn_80057A80	turns the left ring of icons to the chosen character
+0x80058130	selectMoveRight	fn_80058130	turns the right ring of icons to the chosen character
+0x80058DC4	selectNextMember	fn_80058DC4	turns the ring to the next team member's last choice
+0x80059DF4	selectOpenOptions	fn_80059DF4	shows the stage and option rows
+0x80059F38	selectMoveOption	fn_80059F38	moves the option cursor and its colours
+0x8005A0A0	selectSlideStage	fn_8005A0A0	moves the old stage name out and the new one in
+0x8005A23C	selectAnimRandom	fn_8005A23C	shows changing characters while the random slot is selected
+0x8005A43C	selectAnimHidden	fn_8005A43C	animates the slot of the hidden character on both sides (GUESS)
+0x8005A654	howToLoad	fn_8005A654	loads game/0150.txg, unless in title mode (GUESS)
+0x8005A728	howToFree	fn_8005A728	frees the texture of howToLoad (GUESS)
+0x8005AB14	optionsInit	fn_8005AB14	sets the options, button assignment, rankings and sound mode to their defaults
+0x8005AC58	optionsApply	fn_8005AC58	applies the options: game, rumble, volume and stereo
+0x8005ACF0	saveDataInitHeader	fn_8005ACF0	sets the version and the first values of the save data (GUESS)
+0x8005AD58	dbgStartMenuItem	fn_8005AD58	items of "START MENU": SYS MODE and the programmers' test modes
+0x8005B34C	bootLoadTask	fn_8005B34C	loads the common files at the start and shows the copyright text
+0x8005B840	bootRun	fn_8005B840	runs the main loop with bootLoadTask until it ends
+0x8005B9A8	demoTask	fn_8005B9A8	title mode: runs demo fights with random characters
+0x8005BEE8	titleRun	fn_8005BEE8	runs the title menu, or the demo and the rankings
+0x8005C084	gameRun	fn_8005C084	runs the game from the selection until it returns to the title, then unlocks and saves
+0x8005C244	titleCreate	fn_8005C244	loads the textures and starts the script cmn/m_title
+0x8005C2F4	titleInit	fn_8005C2F4	clears the title menu and starts the logo or the menu
+0x8005C3EC	titleUpdateLogo	fn_8005C3EC	waits for the title logo; start skips it
+0x8005C45C	titleUpdateStart	fn_8005C45C	waits for start: checks the memory card and opens the menu, or starts the demo
+0x8005C57C	titleUpdateMenu	fn_8005C57C	moves in the main menu and starts the chosen mode or page
+0x8005CB24	optionsUpdate	fn_8005CB24	calls the function of the options page being shown
 0x8005CC60	optConvertButton	fn_8005CC60	converts a controller button to its number in the button settings, or back
+0x8005CD64	menuLoadPage	fn_8005CD64	copies the values of an options page from the save data to the menu
+0x8005D224	menuStorePage	fn_8005D224	copies the values of an options page from the menu to the save data
+0x8005D61C	menuSetValues	fn_8005D61C	sets the value texts of a page
+0x8005DF9C	menuSetDefaults	fn_8005DF9C	sets a page to "DEFAULT SETTINGS"
+0x8005E130	menuIsChanged	fn_8005E130	compares the options with the copy from before the change
+0x8005E2F4	menuSetLabels	fn_8005E2F4	sets the label texts and colours of a page
+0x8005EAA8	menuSetArrows	fn_8005EAA8	places the arrows beside the selected value
+0x8005FA34	menuChangeValue	fn_8005FA34	changes the selected value by one within its limits, and applies volume and rumble at once
 0x80060B00	menuHighlightItem	fn_80060B00	colours the selected item orange and the others grey
+0x80060C48	optionsShowMain	fn_80060C48	moves the options' first page in or out
+0x80061018	optionsUpdateMain	fn_80061018	first page of the options: opens the others, saves when changed
+0x800613F8	optionsShowGame	fn_800613F8	moves the GAME SETTINGS page in or out
+0x80061890	optionsUpdateGame	fn_80061890	runs the GAME SETTINGS page
+0x80061C10	optionsShowAudio	fn_80061C10	moves the AUDIO SETTINGS page in or out
+0x800621B4	optionsLoadVoices	fn_800621B4	loads the sound bank for the chosen SFX TYPE
+0x80062E38	optionsUpdateAudio	fn_80062E38	runs the AUDIO SETTINGS page with music and sound tests
+0x8006342C	statsShowMatrix	fn_8006342C	fills the table of wins and losses between characters, "VS MODE MATRIX"
+0x80063D64	statsMoveMatrix	fn_80063D64	moves the matrix to another character
+0x80064130	statsShowOverall	fn_80064130	sorts the characters by use and fills "OVERALL STATISTICS"
+0x80064AA4	statsShowVersus	fn_80064AA4	fills "VS MODE STATISTICS" of one character
+0x80065130	statsShowPage	fn_80065130	fills the chosen page: rankings or one of the statistics
+0x80065BAC	optionsShowStats	fn_80065BAC	moves the STATISTICS page in or out
+0x8006685C	optionsUpdateStats	fn_8006685C	runs the STATISTICS page
+0x80066B70	optionsShowCard	fn_80066B70	moves the MEMORY CARD page in or out
+0x80067020	optionsUpdateCard	fn_80067020	runs the MEMORY CARD page: save, load and AUTO SAVE
+0x80067460	titleDrawHelp	fn_80067460	draws the button help at the bottom
+0x800674FC	titleEnd	fn_800674FC	sets the main loop's result to -1, which ends titleRun
+0x80067514	titleStartLogo	fn_80067514	starts the logo with a wait of 0x78 frames
+0x80067554	titleSkipLogo	fn_80067554	puts the logo's sprites at their final state
+0x80067748	titleInitRing	fn_80067748	sets the alpha and places of the rows of the main menu, without the locked ones
+0x80067C44	titleOpenMenu	fn_80067C44	shows the main menu after start
+0x80067E90	titleMenuWait	fn_80067E90	sends message 0xE and waits 0xC frames (GUESS)
+0x80067ED0	titleReopenMenu	fn_80067ED0	shows the main menu at once when coming back from a game
+0x8006811C	titleMoveMenu	fn_8006811C	turns the ring of the main menu by one row
+0x80068388	titleOpenOptions	fn_80068388	closes the main menu and opens the options
+0x80068578	titleCloseOptions	fn_80068578	closes the options and shows the main menu again
+0x800688D4	titleStartMode	fn_800688D4	closing animation of 0xF0 frames when a mode was chosen
+0x80068914	optionsSwitchGame	fn_80068914	goes to or from the GAME SETTINGS page
+0x80068A00	optionsSwitchPad	fn_80068A00	goes to or from the CONTROLLER CONFIGURATION page
+0x80068AD4	optionsSwitchAudio	fn_80068AD4	goes to or from the AUDIO SETTINGS page
+0x80068BF0	optionsSwitchStats	fn_80068BF0	goes to or from the STATISTICS page
+0x80068CDC	optionsSwitchCard	fn_80068CDC	goes to or from the MEMORY CARD page
+0x80068DC8	padConfigCreate	fn_80068DC8	starts the script cmn/m_pad, the controller configuration
+0x80068E2C	padConfigInit	fn_80068E2C	clears the cursors and shows the page
+0x80068E90	padConfigUpdate	fn_80068E90	runs the controller configuration for two players
+0x80069388	padConfigEnd	fn_80069388	stores the configuration and reports the end
+0x800693C0	padConfigShow	fn_800693C0	sets up the sprites of the controller configuration
+0x80069984	padConfigHide	fn_80069984	moves the page out
+0x80069DF4	moviePlayerShow	fn_80069DF4	moves the MOVIE PLAYER page in or out
+0x8006A1F8	moviePlayerOpen	fn_8006A1F8	opens MOVIE PLAYER from the main menu
+0x8006A378	moviePlayerClose	fn_8006A378	goes back from MOVIE PLAYER to the main menu
+0x8006A684	moviePlayerIsUnlocked	fn_8006A684	tests whether a movie may be played: opening and prologue always, endings by character
+0x8006A7F4	moviePlayerUpdate	fn_8006A7F4	runs the MOVIE PLAYER page and plays the chosen movie
+0x8006AC4C	cheatsShow	fn_8006AC4C	moves the CHEATS page in or out
+0x8006B220	cheatsOpen	fn_8006B220	opens CHEATS from the main menu
+0x8006B3A0	cheatsClose	fn_8006B3A0	goes back from CHEATS to the main menu
+0x8006B6AC	cheatsSetColors	fn_8006B6AC	sets the colours of the cheats and hides the locked ones
+0x8006B8DC	cheatsUpdate	fn_8006B8DC	runs the CHEATS page
+0x8006BDA8	rankViewCreate	fn_8006BDA8	starts the script cmn/m_rank, the rankings shown in the demo
+0x8006BE44	rankViewInit	fn_8006BE44	clears the ranking display
+0x8006BE60	rankViewUpdate	fn_8006BE60	starts the next ranking when the demo fight is over
+0x8006BEBC	rankViewStart	fn_8006BEBC	sends the message that shows a ranking
+0x8006BEF8	unlockRun	fn_8006BEF8	gives what the finished game unlocked and shows a picture and text for it
+0x8006C658	scrCreateFrom	fn_8006C658	creates a script task from code in memory
+0x8006C6EC	scrCreateFromFirst	fn_8006C6EC	like scrCreateFrom, at the front of the task list
+0x8006C780	scrCreate	fn_8006C780	loads a script file and creates its task
+0x8006C828	scrCreateFirst	fn_8006C828	like scrCreate, at the front of the task list
+0x8006C8D0	scrInit	fn_8006C8D0	sets up a script's context and its threads
+0x8006CA4C	scrAlloc	fn_8006CA4C	allocates threads, registers and stacks by the counts in the script's header
 0x8006CB08	scrDebugPrint	fn_8006CB08	prints a line if the script's debug flag is set
+0x8006CB54	scrGetGlobal	fn_8006CB54	returns the address of the game data that an operand names
 0x8006CC18	scrGetOperand	fn_8006CC18	decodes one operand of an object script command (register, memory, global, literal) to a pointer, returns the next word
 0x8006CDC0	scrGetTwoOperands	fn_8006CDC0	the same for two operands, from bits 8-15 and then the next byte
+0x8006D0BC	scrTask	fn_8006D0BC	the task of every script: runs threads or sends messages to them
+0x8006D1D8	scrRun	fn_8006D1D8	runs all threads of a script for one frame
+0x8006D474	scrSendMessage	fn_8006D474	runs a script's message handler
+0x8006D558	scrRunExit	fn_8006D558	runs a script's exit handler
+0x8006D608	scrOpSys	fn_8006D608	script commands: end, breakpoint ("sys_bp()"), print
+0x8006D7D0	scrOpFlow	fn_8006D7D0	script commands: waits, jumps, calls and threads
+0x8006E1B0	scrOpTask	fn_8006E1B0	script commands: create scripts, send and answer messages
+0x8006E5C0	scrOpStack	fn_8006E5C0	script commands: store, load, exchange and move data (GUESS)
+0x8006E71C	scrOpInt	fn_8006E71C	script commands for 32-bit integers
+0x8006EDD4	scrOpChar	fn_8006EDD4	script commands for 8-bit integers
+0x8006F51C	scrOpShort	fn_8006F51C	script commands for 16-bit integers
+0x8006FBD8	scrOpInt64	fn_8006FBD8	script commands for 64-bit integers
+0x800702D0	scrOpFloat	fn_800702D0	script commands for floats
+0x80070894	scrOpPointer	fn_80070894	script commands for unsigned words and pointers, printed as 0x%08x
+0x800711C8	scrOpIntVec	fn_800711C8	script commands for vectors of three integers
+0x8007153C	scrOpVec	fn_8007153C	script commands for vectors of three floats
+0x80072070	scrOpMtx	fn_80072070	script commands for 3 by 4 matrices
+0x80072544	scrOpHeap	fn_80072544	script commands: heap functions, memcpy, memset
+0x80072814	scrOpFile	fn_80072814	script commands: file, ARAM file and pack functions
+0x80072DE0	gobjGetGXProc	fn_80072DE0	returns the draw function for a GObj's object kind
+0x80072E4C	scrOpGObj	fn_80072E4C	script commands: GObj functions
+0x800734E4	scrOpAsset	fn_800734E4	script commands: asset functions
+0x8007372C	scrOpModel	fn_8007372C	script commands: model functions
+0x80073F58	scrOpMot	fn_80073F58	script commands: motion functions
+0x80074880	scrOpCol	fn_80074880	script commands: collision functions
+0x800757E0	scrOpPause	fn_800757E0	script commands: pause and pad functions
+0x80075920	scrOpSnd	fn_80075920	script commands: sound functions
+0x80075BA4	scrOpDebugFile	fn_80075BA4	script command that writes a file on the host; only "file create error" is left (GUESS)
+0x80075C84	scrOpTxg	fn_80075C84	script commands: txgLoad
+0x80075D74	scrOpDbg	fn_80075D74	script commands: debug text functions
+0x800762AC	scrOpLight	fn_800762AC	script commands: fog, light and shadow functions
+0x800768F8	scrOpCam	fn_800768F8	script commands: camera functions
+0x80076A38	scrOpAnim	fn_80076A38	script commands: model animation functions
+0x800773BC	scrOpFade	fn_800773BC	script commands: fade functions
+0x80077A1C	scrOpMtxJoint	fn_80077A1C	script commands: matrix columns and joint positions
+0x80077E88	scrOpEffect	fn_80077E88	script commands: effect functions
+0x80078884	scrOpParticle	fn_80078884	script commands: particle functions
+0x80078A50	scrOpText	fn_80078A50	script commands: text functions
+0x80079284	scrOpSprite	fn_80079284	script commands: sprite functions
+0x8007989C	scrOpPrim	fn_8007989C	script commands: primitive drawing functions
+0x8007A388	scrOpMenu2D	fn_8007A388	script commands of the two-dimensional objects and drawInit (GUESS)
+0x8007A804	scrOpGameMenu	fn_8007A804	script commands: menu, selection and fight display functions
+0x8007BDA4	scrOpGame	fn_8007BDA4	script commands: game manager functions
+0x8007C098	scrOpPlayer	fn_8007C098	script commands: player record functions
+0x8007C170	scrOpFight	fn_8007C170	script commands: fight functions
+0x8007C404	scrOpChr	fn_8007C404	script commands: character functions
 0x800836A8	cpuGetRate	fn_800836A8	chance of one kind of action from the table for the CPU level; compared with a random byte
 0x8008DFB4	sndLoadGroup	fn_8008DFB4	loads a group's .poo, .pro, .sdi and .sam files and calls sndPushGroup
 0x8008E0FC	seFreeFinished	fn_8008E0FC	returns the entries of sounds that have ended to the free list

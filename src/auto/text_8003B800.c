@@ -11,7 +11,7 @@ void playerLeave();
 s32 sndRequest(s32, s32, s32, s32);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
-void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
+void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA1F8[];
@@ -806,7 +806,7 @@ void *chrCreateForPlayer(s16 *arg0, s32 arg1) {
     extern void assetSetDefaultFlags(s32);
     extern void assetMakePath(void *, s32, s32, s32, s32, void *);
     extern void chrInitWork(void *, void *, void *, s32);
-    extern void *fn_8006C780(void *, s32, s32);
+    extern void *scrCreate(void *, s32, s32);
     extern void *memset(void *, int, u32);
     extern s32 lbl_801FE110;
     u8 sp10[0x100];
@@ -830,7 +830,7 @@ void *chrCreateForPlayer(s16 *arg0, s32 arg1) {
         assetSetDefaultFlags(0x20002000);
         break;
     }
-    r30 = fn_8006C780(sp10, 0xD, 0);
+    r30 = scrCreate(sp10, 0xD, 0);
     assetSetDefaultFlags(0);
     if (r30 == NULL) {
         return r30;
@@ -845,7 +845,7 @@ void *chrCreateForPlayer(s16 *arg0, s32 arg1) {
 
 void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     extern void assetMakePath(void *, s32, s32, s32, s32, void *);
-    extern void *fn_8006C780(void *, s32, s32);
+    extern void *scrCreate(void *, s32, s32);
     extern void chrInitWork(void *, s32, void *, s32);
     extern s32 lbl_801FE110;
     extern void *memset(void *, int, u32);
@@ -870,7 +870,7 @@ void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 
         assetSetDefaultFlags(0x20002000);
         break;
     }
-    r23 = fn_8006C780(sp24, 0xD, 0);
+    r23 = scrCreate(sp24, 0xD, 0);
     assetSetDefaultFlags(0);
     if (r23 == NULL) {
         return r23;

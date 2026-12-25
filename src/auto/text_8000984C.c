@@ -831,9 +831,9 @@ void pauseHold(s32 arg0) {
 }
 
 void pauseInit(s32 arg0) {
-    extern void fn_8004A6F8(void);
-    extern void fn_8004C2D8(void);
-    extern void fn_8004C984(void);
+    extern void pauseDebugInit(void);
+    extern void pauseMenuInit(void);
+    extern void trainingMenuInit(void);
     extern s16 lbl_801AA188[];
     lbl_801AA1F8[0] = 0;
     lbl_801AA1F8[1] = 0;
@@ -849,14 +849,14 @@ void pauseInit(s32 arg0) {
         break;
     case 1:
         if (lbl_801AA188[0] != 0) {
-            fn_8004A6F8();
+            pauseDebugInit();
         }
         break;
     case 2:
-        fn_8004C2D8();
+        pauseMenuInit();
         break;
     case 3:
-        fn_8004C984();
+        trainingMenuInit();
         break;
     }
 }

@@ -116,7 +116,7 @@ static inline void vecSet(Vec77A1C *v, f32 x, f32 y, f32 z) {
     v->z = z;
 }
 
-u32 *fn_80077A1C(void *a, State77A1C *b, u32 *c) {
+u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
     extern f32 (*modelGetMappedJointMtx(void *, void *, s32))[4];
     extern void modelSetPos(void *, f32 *);
     extern void modelUpdate(void *);
@@ -257,7 +257,7 @@ typedef struct ModelSet77E88 {
     s32 count;
 } ModelSet77E88;
 
-u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
+u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     extern u32 *fn_800D8B2C(void *, s32, s32, s32, s32, u32 *);
     extern void fn_8002B07C(void *, s32, s32, s32, s32, s32);
     extern void fn_8002B688(void *, s32, s32, s32, s32, s32);
@@ -618,7 +618,7 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
     return c;
 }
 
-u32 *fn_80078884(void *arg0, u8 *arg1, u32 *arg2) {
+u32 *scrOpParticle(void *arg0, u8 *arg1, u32 *arg2) {
     void *heapAlloc(void *, s32);
     u8 *assetLoad(u32 *, u32);
     u32 *scrGetOperand(void *, u8 *, s32 **, u32 *);

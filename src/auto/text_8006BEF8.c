@@ -48,9 +48,9 @@ extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 extern s32 packClose(s32);
 extern s32 texIdSet(s32, s32);
-void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
-extern void fn_8006C8D0(Obj6D *, s32, s32, s32);
-extern s32 fn_8006D0BC();
+void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
+extern void scrInit(Obj6D *, s32, s32, s32);
+extern s32 scrTask();
 extern void *assetLoad(s32, s32);
 extern u32 assetFree(u32 *);
 extern char lbl_801A8760[];
@@ -97,7 +97,7 @@ void textPutFlagsAnd(u32);
 extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 extern u8 lbl_801AA0EC[];
-s32 fn_8006BEF8(void)
+s32 unlockRun(void)
 {
     extern u8 fadeGetDone(void);
     extern void fadeSetHold(s32);
@@ -318,31 +318,31 @@ s32 fn_8006BEF8(void)
     return 1;
 }
 
-void *fn_8006C658(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Obj6D *p = (Obj6D *)taskCreate(arg2, fn_8006D0BC, 0x2C);
+void *scrCreateFrom(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    Obj6D *p = (Obj6D *)taskCreate(arg2, scrTask, 0x2C);
     if (p == NULL) {
         return NULL;
     }
     p->f0 = 0;
     p->f4 = arg3;
-    fn_8006C8D0(p, arg0, 0, arg1);
+    scrInit(p, arg0, 0, arg1);
     return p;
 }
 
 s32 *taskCreateFirst(s32, void *, s32);
-void *fn_8006C6EC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Obj6D *p = (Obj6D *)taskCreateFirst(arg2, fn_8006D0BC, 0x2C);
+void *scrCreateFromFirst(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    Obj6D *p = (Obj6D *)taskCreateFirst(arg2, scrTask, 0x2C);
     if (p == NULL) {
         return NULL;
     }
     p->f0 = 0;
     p->f4 = arg3;
-    fn_8006C8D0(p, arg0, 0, arg1);
+    scrInit(p, arg0, 0, arg1);
     return p;
 }
 
-void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2) {
-    Obj6D *p = (Obj6D *)taskCreate(arg1, fn_8006D0BC, 0x2C);
+void *scrCreate(s32 arg0, s32 arg1, s32 arg2) {
+    Obj6D *p = (Obj6D *)taskCreate(arg1, scrTask, 0x2C);
     char *q;
     if (p == NULL) {
         return NULL;
@@ -354,12 +354,12 @@ void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2) {
         taskDelete(p);
         return NULL;
     }
-    fn_8006C8D0(p, *(s32 *)(q + 0x3C), (s32)q, 0);
+    scrInit(p, *(s32 *)(q + 0x3C), (s32)q, 0);
     return p;
 }
 
-void *fn_8006C828(s32 arg0, s32 arg1, s32 arg2) {
-    Obj6D *p = (Obj6D *)taskCreateFirst(arg1, fn_8006D0BC, 0x2C);
+void *scrCreateFirst(s32 arg0, s32 arg1, s32 arg2) {
+    Obj6D *p = (Obj6D *)taskCreateFirst(arg1, scrTask, 0x2C);
     char *q;
     if (p == NULL) {
         return NULL;
@@ -371,7 +371,7 @@ void *fn_8006C828(s32 arg0, s32 arg1, s32 arg2) {
         taskDelete(p);
         return NULL;
     }
-    fn_8006C8D0(p, *(s32 *)(q + 0x3C), (s32)q, 0);
+    scrInit(p, *(s32 *)(q + 0x3C), (s32)q, 0);
     return p;
 }
 
@@ -383,15 +383,15 @@ typedef struct Slot6C {
     s32 f38;
     Obj6C ctx;
 } Slot6C;
-void fn_8006CA4C(Obj6C *o, s32 a, s32 b, s32 c);
-void fn_8006C8D0(Obj6D *task, s32 arg1, s32 arg2, s32 arg3) {
+void scrAlloc(Obj6C *o, s32 a, s32 b, s32 c);
+void scrInit(Obj6D *task, s32 arg1, s32 arg2, s32 arg3) {
     s32 *p = (s32 *)(arg1 + arg3);
     Obj6C *q = &task->ctx;
     Slot6C *r;
     int i;
     q->f20 = arg1;
     q->f1C = arg2;
-    fn_8006CA4C(q, p[0], p[1], p[2]);
+    scrAlloc(q, p[0], p[1], p[2]);
     for (i = 1; i < q->f4; i++) {
         ((Slot6C *)q->f10)[i].ctx.f20 = (s32)(q->f18 + q->fC * (q->f4 - i) * 4);
     }
@@ -413,7 +413,7 @@ void fn_8006C8D0(Obj6D *task, s32 arg1, s32 arg2, s32 arg3) {
     ((Slot6C *)q->f10)[1].ctx.f1C = (s32)(p + 4);
 }
 
-void fn_8006CA4C(Obj6C *o, s32 a, s32 b, s32 c) {
+void scrAlloc(Obj6C *o, s32 a, s32 b, s32 c) {
     o->f4 = a + 1;
     o->f8 = b;
     o->fC = c;
@@ -439,7 +439,7 @@ void fn_8006CB50(void) {
 
 }
 
-s32 fn_8006CB54(s32 c, s32 *out, s32 r5) {
+s32 scrGetGlobal(s32 c, s32 *out, s32 r5) {
     switch (c) {
     case 0x30: *out = (s32)lbl_801A8D78; break;
     case 0x32: *out = (s32)lbl_801A8C74; break;
@@ -464,7 +464,7 @@ u32 *scrGetOperand(void *arg0, void *arg1, s32 **arg2, u32 *arg3) {
         } else if (idx < 0x30) {
             *(s32 *)arg2 = (*(s32 **)((u8 *)arg0 + 0x10) + idx)[-24];
         } else {
-            fn_8006CB54(idx, (s32 *)arg2, (s32)(arg3 + 1));
+            scrGetGlobal(idx, (s32 *)arg2, (s32)(arg3 + 1));
         }
         *(s32 *)arg2 += arg3[1];
         arg3 += 2;
@@ -477,7 +477,7 @@ u32 *scrGetOperand(void *arg0, void *arg1, s32 **arg2, u32 *arg3) {
         } else if (idx < 0x30) {
             *(s32 *)arg2 = (*(s32 **)((u8 *)arg0 + 0x10) + idx)[-24];
         } else {
-            fn_8006CB54(idx, (s32 *)arg2, (s32)(arg3 + 1));
+            scrGetGlobal(idx, (s32 *)arg2, (s32)(arg3 + 1));
         }
         w = arg3[1];
         if ((s32)(w & 0xFFFF) < 0x18) {
@@ -495,7 +495,7 @@ u32 *scrGetOperand(void *arg0, void *arg1, s32 **arg2, u32 *arg3) {
         *(s32 *)arg2 = (s32)(*(s32 **)((u8 *)arg0 + 0x10) + (idx - 0x18));
         arg3 += 1;
     } else {
-        arg3 = (u32 *)(fn_8006CB54(idx, (s32 *)arg2, (s32)arg3) + 4);
+        arg3 = (u32 *)(scrGetGlobal(idx, (s32 *)arg2, (s32)arg3) + 4);
     }
     return arg3;
 }
@@ -511,7 +511,7 @@ u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4
         } else if (idx < 0x30) {
             *(s32 *)arg2 = (*(s32 **)((u8 *)arg0 + 0x10) + idx)[-24];
         } else {
-            fn_8006CB54(idx, (s32 *)arg2, (s32)(arg4 + 1));
+            scrGetGlobal(idx, (s32 *)arg2, (s32)(arg4 + 1));
         }
         *(s32 *)arg2 += arg4[1];
         arg4 += 2;
@@ -523,7 +523,7 @@ u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4
         } else if (idx < 0x30) {
             *(s32 *)arg2 = (*(s32 **)((u8 *)arg0 + 0x10) + idx)[-24];
         } else {
-            fn_8006CB54(idx, (s32 *)arg2, (s32)(arg4 + 1));
+            scrGetGlobal(idx, (s32 *)arg2, (s32)(arg4 + 1));
         }
         w = arg4[1];
         if ((s32)(w & 0xFFFF) < 0x18) {
@@ -542,7 +542,7 @@ u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4
         *(s32 *)arg2 = (s32)(*(s32 **)((u8 *)arg0 + 0x10) + (idx - 0x18));
         idx = arg4[0] & 0xFF;
     } else {
-        arg4 = (u32 *)fn_8006CB54(idx, (s32 *)arg2, (s32)arg4);
+        arg4 = (u32 *)scrGetGlobal(idx, (s32 *)arg2, (s32)arg4);
         idx = arg4[1] >> 24;
         arg4 += 1;
     }
@@ -553,7 +553,7 @@ u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4
         } else if (idx < 0x30) {
             *(s32 *)arg3 = (*(s32 **)((u8 *)arg0 + 0x10) + idx)[-24];
         } else {
-            fn_8006CB54(idx, (s32 *)arg3, (s32)(arg4 + 1));
+            scrGetGlobal(idx, (s32 *)arg3, (s32)(arg4 + 1));
         }
         *(s32 *)arg3 += arg4[1];
         arg4 += 2;
@@ -564,7 +564,7 @@ u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4
         } else if (idx < 0x30) {
             *(s32 *)arg3 = (*(s32 **)((u8 *)arg0 + 0x10) + idx)[-24];
         } else {
-            fn_8006CB54(idx, (s32 *)arg3, (s32)(arg4 + 1));
+            scrGetGlobal(idx, (s32 *)arg3, (s32)(arg4 + 1));
         }
         w = arg4[1];
         if ((s32)(w & 0xFFFF) < 0x18) {
@@ -582,7 +582,7 @@ u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4
         *(s32 *)arg3 = (s32)(*(s32 **)((u8 *)arg0 + 0x10) + (idx - 0x18));
         arg4 += 1;
     } else {
-        arg4 = (u32 *)(fn_8006CB54(idx, (s32 *)arg3, (s32)arg4) + 4);
+        arg4 = (u32 *)(scrGetGlobal(idx, (s32 *)arg3, (s32)arg4) + 4);
     }
     return arg4;
 }
@@ -596,11 +596,11 @@ typedef struct O6D {
     u32 *f24;
     s32 f28;
 } O6D;
-s32 fn_8006D474(u8 *arg0, s32 a1, u32 *arg2);
-u32 *fn_8006D558();
-s32 fn_8006D0BC(O6D *p, s32 flags) {
+s32 scrSendMessage(u8 *arg0, s32 a1, u32 *arg2);
+u32 *scrRunExit();
+s32 scrTask(O6D *p, s32 flags) {
     if (flags != 0) {
-        fn_8006D474((u8 *)p + 8, p->f4, (u32 *)flags);
+        scrSendMessage((u8 *)p + 8, p->f4, (u32 *)flags);
         if (flags & 1) {
             if (!(p->f18[2] & 8)) {
                 p->state = 0xF0;
@@ -612,11 +612,11 @@ s32 fn_8006D0BC(O6D *p, s32 flags) {
         }
         return 0;
     }
-    if (p->state != 0xF0 && fn_8006D1D8((u8 *)p + 8, p->f4) == 0) {
+    if (p->state != 0xF0 && scrRun((u8 *)p + 8, p->f4) == 0) {
         p->state = 0xF0;
     }
     if (p->state == 0xF0) {
-        fn_8006D558((u8 *)p + 8, (u32 *)p->f4);
+        scrRunExit((u8 *)p + 8, (u32 *)p->f4);
         if (p->f24 != NULL && !(*p->f24 & 0x30000)) {
             assetFree(p->f24);
         }
@@ -632,7 +632,7 @@ s32 fn_8006D0BC(O6D *p, s32 flags) {
 }
 
 typedef u32 *(*Fn6D1D8Handler)(Fn6D1D8Obj *, Fn6D1D8Slot *, u32 *);
-int fn_8006D1D8(Fn6D1D8Obj *obj) {
+int scrRun(Fn6D1D8Obj *obj) {
     extern Fn6D1D8Handler lbl_801856A8[];
     Fn6D1D8Ctx *ctx = obj->unk10;
     Fn6D1D8Handler *tbl = lbl_801856A8;
@@ -718,7 +718,7 @@ static inline u32 *runCommands(Fn6D1D8Obj *obj, Fn6D1D8Slot *slot, u32 *cmd) {
     return cmd;
 }
 
-s32 fn_8006D474(u8 *arg0, s32 a1, u32 *arg2) {
+s32 scrSendMessage(u8 *arg0, s32 a1, u32 *arg2) {
     extern u8 lbl_801856A8[];
     u8 *s = *(u8 **)(arg0 + 0x10);
     u8 *p;
@@ -747,7 +747,7 @@ s32 fn_8006D474(u8 *arg0, s32 a1, u32 *arg2) {
     return 0;
 }
 
-u32 *fn_8006D558(Fn6D1D8Obj *obj) {
+u32 *scrRunExit(Fn6D1D8Obj *obj) {
     Fn6D1D8Ctx *ctx = obj->unk10;
     Fn6D1D8Slot *slot;
     u32 *h;
