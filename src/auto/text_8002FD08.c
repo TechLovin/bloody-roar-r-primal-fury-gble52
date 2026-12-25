@@ -9,26 +9,26 @@ s32 taskSendAll(s32 n);
 s32 sndRequest(s32, s32, s32, s32);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
-void fn_80041014();
+void opponentsSetCurrent();
 extern u32 lbl_801A8C34[];
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA188[];
 s32 taskSendAll(s32 arg0);
-void fn_8000AC5C(s32 arg0);
-void fn_80021F70(s32 *a, s32 b);
-void fn_80022048(s32 *a, s32 b);
+void pauseHold(s32 arg0);
+void recordAddWin(s32 *a, s32 b);
+void recordAddLoss(s32 *a, s32 b);
 extern s16 lbl_801AA188[];
 extern void fadeSetFlags(s16);
 s32 fn_800248B4(void);
-void fn_80024AA0(void);
+void gameCheckContinue(void);
 extern u8 lbl_801A8C74[];
-void fn_80024BF0(u16 *arg0, s32 arg1);
+void gameSetWinner(u16 *arg0, s32 arg1);
 extern s32 taskSendAll(s32);
 void fn_8002A8E4(void);
 extern s32 fn_8003FFA8(s32);
 s32 fn_8002FD08(s32 *arg0) {
-    extern s32 fn_80030608(void *, s32);
-    extern void fn_8002FEE0(void *, s32);
+    extern s32 fightCheckRoundEnd(void *, s32);
+    extern void fightKoReplay(void *, s32);
     s32 r = -1;
     switch (arg0[2]) {
     case 0:
@@ -37,16 +37,16 @@ s32 fn_8002FD08(s32 *arg0) {
         break;
     case 3:
     case 4:
-        r = fn_80030608(arg0, 0);
+        r = fightCheckRoundEnd(arg0, 0);
         if (r >= 0) {
             return r;
         }
         break;
     case 5:
-        fn_8002FEE0(arg0, 0);
+        fightKoReplay(arg0, 0);
         break;
     case 6:
-        fn_80030608(arg0, 1);
+        fightCheckRoundEnd(arg0, 1);
         break;
     case 7:
     case 8:
@@ -101,23 +101,23 @@ void fn_8002FD90(u32 *arg0, u8 *arg1) {
     fn_8003FFA8(-1);
 }
 
-void fn_8002FEE0(s32 *arg0) {
+void fightKoReplay(s32 *arg0) {
     extern void fn_8002A8E4();
-    extern s32 fn_8003FF88();
-    extern void fn_8003FD24(s32, s32);
+    extern s32 replayState();
+    extern void replayStart(s32, s32);
     extern void fadeStart(s16, u16);
     extern void fadeFromTo(u32, f32, f32, f32);
-    extern void fn_8003FD04();
-    extern void fn_8003FE3C();
-    extern void fn_8003FF3C();
-    extern void *fn_8003FFC8();
+    extern void replayPause();
+    extern void replayRestart();
+    extern void replayEnd();
+    extern void *replayGetWork();
     extern void fadeSetHold(s16);
     s32 *s;
     u32 *p28;
     u32 *p29;
     p28 = *(u32 **)((u8 *)&lbl_801AAFF8 + 0x668);
     p29 = *(u32 **)((u8 *)&lbl_801AAFF8 + 0x66C);
-    s = (s32 *)fn_8003FFC8();
+    s = (s32 *)replayGetWork();
     switch ((u8)s[5]) {
     case 1:
         fadeFromTo(0, 255.0f, 0.0f, 5.0f);
@@ -126,7 +126,7 @@ void fn_8002FEE0(s32 *arg0) {
         fadeStart(0, 4);
         s[7] = s[3];
         s[6] = 0;
-        fn_8003FD04(0);
+        replayPause(0);
         s[5] = s[5] + 1;
         break;
     case 2:
@@ -177,7 +177,7 @@ void fn_8002FEE0(s32 *arg0) {
             arg0[13] = 0x13;
             arg0[14] = -1;
             taskSendAll(0x100);
-            fn_8003FD24(1, 0);
+            replayStart(1, 0);
         }
         if (s[6] == 1) {
             fadeSetFlags(1);
@@ -192,7 +192,7 @@ void fn_8002FEE0(s32 *arg0) {
         {
             s32 t = s[6];
             s[6] = t + 1;
-            if (fn_8003FF88(-1, t) == 4 || s[6] > 0x2D) {
+            if (replayState(-1, t) == 4 || s[6] > 0x2D) {
                 s32 u;
                 fadeSetFlags(1);
                 s[6] = 0;
@@ -231,7 +231,7 @@ void fn_8002FEE0(s32 *arg0) {
             arg0[13] = 0x13;
             arg0[14] = -1;
             taskSendAll(0x100);
-            fn_8003FE3C(1, 0);
+            replayRestart(1, 0);
         }
         s[6] = s[6] + 1;
         if (s[6] <= 0x2D) {
@@ -271,7 +271,7 @@ void fn_8002FEE0(s32 *arg0) {
                 s[6] = 0;
                 s[5] = s[5] + 1;
                 sndRequest(0x300, 0x128, 0x7F00, 0);
-                fn_8000AC5C(0x1E);
+                pauseHold(0x1E);
             }
         } else {
             goto end;
@@ -279,22 +279,22 @@ void fn_8002FEE0(s32 *arg0) {
         break;
     case 5:
         if (s[6] < 5) {
-            fn_8000AC5C(4);
+            pauseHold(4);
         } else {
-            fn_8000AC5C(2);
+            pauseHold(2);
         }
         {
             s32 t = s[6];
             s[6] = t + 1;
-            if (fn_8003FF88(-1, t) == 4 || s[6] > 0x2D) {
+            if (replayState(-1, t) == 4 || s[6] > 0x2D) {
 end:
                 *(s32 *)(lbl_801A8D78 + 0x60) = 0x1A;
                 taskSendAll(0x1000);
                 fadeSetFlags(1);
-                fn_8003FF3C(0);
-                fn_8003FD04(0);
+                replayEnd(0);
+                replayPause(0);
                 s[5] = 0;
-                fn_8000AC5C(0);
+                pauseHold(0);
                 *(s32 *)(lbl_801A8D78 + 0x60) = 4;
                 *(s32 *)(lbl_801A8D78 + 0x64) = 0x610;
                 taskSendAll(0x400);
@@ -307,11 +307,11 @@ end:
     }
 }
 
-extern void fn_8003FD24(s32, s32);
-extern s32 fn_8003FF88(s32);
+extern void replayStart(s32, s32);
+extern s32 replayState(s32);
 extern void fadeStart(s16, u16);
 extern void fadeFromTo(u32, f32, f32, f32);
-s32 fn_80030608(s32 *p, s32 arg1) {
+s32 fightCheckRoundEnd(s32 *p, s32 arg1) {
     extern s16 lbl_801AA188[];
     extern u8 lbl_801A8C74[];
     s32 var_r29;
@@ -370,12 +370,12 @@ s32 fn_80030608(s32 *p, s32 arg1) {
     }
     if (lbl_801AA188[0] > 2) {
         if (*(s32 *)(lbl_801A8C74 + 0x68) & 0x20) {
-            fn_8003FD24(2, 0);
-            fn_8003FF88(5);
+            replayStart(2, 0);
+            replayState(5);
         }
         if (*(s32 *)(lbl_801A8C74 + 0x68) & 0x40) {
-            fn_8003FD24(-1, 0);
-            fn_8003FF88(5);
+            replayStart(-1, 0);
+            replayState(5);
         }
     }
     st = GS[4];
@@ -394,7 +394,7 @@ s32 fn_80030608(s32 *p, s32 arg1) {
     if ((g[0x12C / 4] & 1) || (h[0x12C / 4] & 1)) {
         g[0x12C / 4] &= ~1;
         h[0x12C / 4] &= ~1;
-        fn_8003FF88(6);
+        replayState(6);
     }
     if (p[4] == 0) {
         t = g[0];
@@ -437,7 +437,7 @@ s32 fn_80030608(s32 *p, s32 arg1) {
     return var_r29;
 }
 
-s32 fn_80030AFC(u8 *arg0) {
+s32 fightJudge(u8 *arg0) {
     s32 HSD_Rand();
     s32 pad[2];
     u8 *p1 = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x668);
@@ -474,8 +474,8 @@ s32 fn_80030AFC(u8 *arg0) {
     return 0;
 }
 
-void fn_80030C34(s32 *arg0) {
-    M2C_UNK fn_80041418(M2C_UNK, M2C_UNK);
+void cpuAdjustLevel(s32 *arg0) {
+    M2C_UNK cpuAddLevel(M2C_UNK, M2C_UNK);
     s32 temp_r3;
     s32 var_r4;
 
@@ -490,37 +490,37 @@ void fn_80030C34(s32 *arg0) {
         }
         if (temp_r3 & 0x800) {
             if (var_r4 != 0) {
-                fn_80041418(0xA, 0);
+                cpuAddLevel(0xA, 0);
                 return;
             }
-            fn_80041418(-0xA, 0);
+            cpuAddLevel(-0xA, 0);
             return;
         }
         if (temp_r3 & 0x1000) {
             if (var_r4 != 0) {
-                fn_80041418(0xA, 0);
+                cpuAddLevel(0xA, 0);
                 return;
             }
-            fn_80041418(-0xA, 0);
+            cpuAddLevel(-0xA, 0);
             return;
         }
         if (temp_r3 & 0x2000) {
             if (var_r4 != 0) {
-                fn_80041418(0xF, 0);
+                cpuAddLevel(0xF, 0);
                 return;
             }
-            fn_80041418(-0xA, 0);
+            cpuAddLevel(-0xA, 0);
             return;
         }
         if (var_r4 != 0) {
-            fn_80041418(0xA, 0);
+            cpuAddLevel(0xA, 0);
             return;
         }
-        fn_80041418(-0xA, 0);
+        cpuAddLevel(-0xA, 0);
     }
 }
 
-void fn_80030D3C(u8 *arg0, u8 *arg1) {
+void fightKeepState(u8 *arg0, u8 *arg1) {
     u8 *g = (u8 *)&lbl_801AAFF8;
     s32 n;
     s16 *p;
@@ -554,8 +554,8 @@ void fn_80030D3C(u8 *arg0, u8 *arg1) {
     p[0x19] = *(s32 *)(arg1 + 0x260);
 }
 
-s32 fn_80030E54(u32 *arg0, s32 arg1) {
-    extern void fn_80030C34(u32 *, s32);
+s32 fightScoreRound(u32 *arg0, s32 arg1) {
+    extern void cpuAdjustLevel(u32 *, s32);
     s32 *a;
     s32 *b;
     u8 *g = (u8 *)&lbl_801AAFF8;
@@ -579,12 +579,12 @@ s32 fn_80030E54(u32 *arg0, s32 arg1) {
             *arg0 |= 0x1000;
         }
     }
-    fn_80030C34(arg0, arg1);
+    cpuAdjustLevel(arg0, arg1);
     return 0;
 }
 
-extern void fn_80024AA0();
-s32 fn_80030F18(u32 *arg0) {
+extern void gameCheckContinue();
+s32 fightCancelTime(u32 *arg0) {
     u8 *g = (u8 *)&lbl_801AAFF8;
     u8 *a = *(u8 **)(g + 0x668);
     u8 *b = *(u8 **)(g + 0x66C);
@@ -598,11 +598,11 @@ s32 fn_80030F18(u32 *arg0) {
         p[0x58 / 4] = p[0x58 / 4] - p[0x5C / 4];
         p[0x5C / 4] = 0;
     }
-    fn_80024AA0(0);
+    gameCheckContinue(0);
     return 0;
 }
 
-s32 fn_80030FA0(s32 *arg0) {
+s32 fightNextRound(s32 *arg0) {
     u8 *a = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x668);
     u8 *b = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x66C);
     if (arg0[6] >= 0) {
@@ -626,7 +626,7 @@ s32 fn_80030FA0(s32 *arg0) {
     return 0;
 }
 
-void fn_80031044(s32 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4) {
+void fightRecordWin(s32 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4) {
     s32 temp_r3;
 
     if (lbl_801AAFF8.f10 != 7) {
@@ -662,21 +662,21 @@ void fn_80031044(s32 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4) {
             s32 temp_r5 = *(s32 *)(arg1 + 0x48);
             *(s32 *)(arg1 + 0x48) = temp_r5 + 1;
         }
-        fn_80021F70((s32 *)arg1, arg4);
-        fn_80024BF0((u16 *)arg1, 1);
+        recordAddWin((s32 *)arg1, arg4);
+        gameSetWinner((u16 *)arg1, 1);
         if (!(*arg0 & 0x40000)) {
-            fn_800410A0(0);
+            opponentsNext(0);
             return;
         }
-        fn_80041014(0);
+        opponentsSetCurrent(0);
     }
 }
 
-void fn_80031208(s32 a, u8 *arg1, s32 b, s32 arg3) {
+void fightRecordLoss(s32 a, u8 *arg1, s32 b, s32 arg3) {
     extern s32 fn_800248B4();
-    extern void fn_8003C42C(u8 *, s32);
-    extern void fn_800410A0(s32);
-    extern void fn_80022048(u8 *, s32);
+    extern void playerLose(u8 *, s32);
+    extern void opponentsNext(s32);
+    extern void recordAddLoss(u8 *, s32);
     s32 *st = &lbl_801AAFF8.f10;
     if (*st != 7) {
         if (fn_800248B4() != 0) {
@@ -685,24 +685,24 @@ void fn_80031208(s32 a, u8 *arg1, s32 b, s32 arg3) {
         *(s32 *)(arg1 + 0x5C) = 0;
         if (arg3 == 0) {
             if (*st == 2) {
-                fn_8003C42C(arg1, 0);
+                playerLose(arg1, 0);
             }
             *(s32 *)(arg1 + 0x3C) = 0;
         } else if (*st == 2 || *st == 6 || *st == 9) {
             if (fn_800248B4() != 0) {
-                fn_800410A0(0);
+                opponentsNext(0);
             } else {
-                fn_8003C42C(arg1, 0);
+                playerLose(arg1, 0);
             }
         }
-        fn_80022048(arg1, arg3);
+        recordAddLoss(arg1, arg3);
     }
 }
 
-s32 fn_800312F8(u8 *arg0) {
-    extern void fn_80030D3C();
-    extern void fn_80031044();
-    extern void fn_80031208();
+s32 fightEnd(u8 *arg0) {
+    extern void fightKeepState();
+    extern void fightRecordWin();
+    extern void fightRecordLoss();
     s32 sp8[2];
     s32 flag;
     u8 *a = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x668);
@@ -712,10 +712,10 @@ s32 fn_800312F8(u8 *arg0) {
     s32 av, bv, t;
 
     if (*(u32 *)arg0 & 0x200) {
-        fn_80030D3C(arg0, a, 0);
+        fightKeepState(arg0, a, 0);
     }
     if (*(u32 *)arg0 & 0x400) {
-        fn_80030D3C(arg0, b, 0);
+        fightKeepState(arg0, b, 0);
     }
     if (*(u32 *)arg0 & 0x40000) {
         flag = 0;
@@ -739,10 +739,10 @@ s32 fn_800312F8(u8 *arg0) {
 first:
         *(u32 *)arg0 |= 0x4000;
         if (*(u32 *)arg0 & 0x20) {
-            fn_80031044(arg0, ea, a, b, flag);
+            fightRecordWin(arg0, ea, a, b, flag);
         }
         if (*(u32 *)arg0 & 0x40) {
-            fn_80031208(arg0, eb, b, flag);
+            fightRecordLoss(arg0, eb, b, flag);
         }
         *(s32 *)(arg0 + 8) = 9;
         return 1;
@@ -751,10 +751,10 @@ first:
 second:
         *(u32 *)arg0 |= 0x8000;
         if (*(u32 *)arg0 & 0x40) {
-            fn_80031044(arg0, eb, b, a, flag);
+            fightRecordWin(arg0, eb, b, a, flag);
         }
         if (*(u32 *)arg0 & 0x20) {
-            fn_80031208(arg0, ea, a, flag);
+            fightRecordLoss(arg0, ea, a, flag);
         }
         *(s32 *)(arg0 + 8) = 9;
         return 1;
@@ -764,9 +764,9 @@ end:
     return 0;
 }
 
-extern void fn_80024AA0(s32);
-extern void fn_8003C42C(s32, s32);
-s32 fn_800314B0(s32 *arg0, s32 arg1) {
+extern void gameCheckContinue(s32);
+extern void playerLose(s32, s32);
+s32 fightLoserLeaves(s32 *arg0, s32 arg1) {
     s32 pad[2];
     s32 r;
     s32 a, b;
@@ -779,13 +779,13 @@ s32 fn_800314B0(s32 *arg0, s32 arg1) {
     if (lbl_801AAFF8.f10 == 2 && fn_800248B4() != 0) {
         return 0;
     }
-    fn_80024AA0(0);
+    gameCheckContinue(0);
     if (!(*arg0 & 0x40000)) {
         switch (arg1) {
         case 0:
             if (*arg0 & 0x40) {
                 if (lbl_801AAFF8.f10 != 2 && lbl_801AAFF8.f10 != 6 && lbl_801AAFF8.f10 != 9) {
-                    fn_8003C42C(b, 0);
+                    playerLose(b, 0);
                 }
                 r = 1;
             }
@@ -793,7 +793,7 @@ s32 fn_800314B0(s32 *arg0, s32 arg1) {
         case 1:
             if (*arg0 & 0x20) {
                 if (lbl_801AAFF8.f10 != 2 && lbl_801AAFF8.f10 != 6 && lbl_801AAFF8.f10 != 9) {
-                    fn_8003C42C(a, 0);
+                    playerLose(a, 0);
                 }
                 r = 1;
             }

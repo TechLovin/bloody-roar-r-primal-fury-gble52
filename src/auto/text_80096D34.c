@@ -231,7 +231,7 @@ extern void OSFreeToHeap(void *, void *);
 extern void heapFree(void *, s32);
 s32 assetFreeByFlags(u32 arg0, u32 arg1);
 void *assetLoad(s32 arg0, s32 flags);
-s32 fn_800101EC(u32 **arg0);
+s32 ptrListCount(u32 **arg0);
 void modelFreeAll(void);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 extern void *HSD_JObjGetDObj(void);
@@ -239,33 +239,33 @@ void PSMTXIdentity(void *);
 s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
-void fn_8002306C(u8 *arg0);
-void fn_80023140(u8 *arg0);
+void gameApplyOptions(u8 *arg0);
+void gameApplyDebugMenu(u8 *arg0);
 extern void *movieStart(s32, s32);
-extern void fn_8002FBC8(void);
+extern void fightCreate(void);
 extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
-extern void fn_8002FBC8();
+extern void fightCreate();
 extern u8 lbl_801A8C74[];
-void fn_80025EE4(void);
-void fn_80025FD0(u8 *arg0, s32 arg1);
-void fn_800260CC(s32 arg0);
-void fn_800261E8(s32 arg0);
-void fn_80026200(s32 arg0);
-void fn_80026370(void);
-void fn_800264A8(s32 arg0);
+void editClear(void);
+void editOpen(u8 *arg0, s32 arg1);
+void editSelect(s32 arg0);
+void editClearFlags(s32 arg0);
+void editToggleFlags(s32 arg0);
+void editCheckAction(void);
+void editPrintText(s32 arg0);
 void fn_80026594(void);
-void fn_800265E4(s32 arg0);
+void editLeave(s32 arg0);
 extern s32 taskSendAll(s32);
 extern u8 lbl_801AB6B0[];
 extern void textPutPos(s16, s16);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
 s32 sprintf(char *s, const char *fmt, ...);
-void fn_8002FBC8(void);
+void fightCreate(void);
 extern void fadeStart(s16, u16);
 extern void fadeFromTo(u32, f32, f32, f32);
-s32 fn_80037284(s32 arg0);
-s32 fn_80038A74(s32 arg0);
+s32 dbgRunGameMenu(s32 arg0);
+s32 dbgRunPadMenu(s32 arg0);
 void textPutColor(u32);
 void textPutSize(u8, u8);
 void textPutPos(s16, s16);
@@ -994,7 +994,7 @@ void fn_80098BCC(s32 arg0, s32 arg1, u32 arg2) {
     if (t == 0) return;
     obj = *(u32 ****)(t + 0x28);
     arr = *obj;
-    for (i = 0; i < fn_800101EC((u32 **)obj); i++) {
+    for (i = 0; i < ptrListCount((u32 **)obj); i++) {
         n28 = fn_800B3714(*arr[i]);
         n29 = GObj_Create(0x8000, 0x1E, 0x80);
         fn_801631CC(n29, lbl_80200009, n28);
@@ -3901,7 +3901,7 @@ s32 fn_8009F81C(void) {
     extern u8 lbl_801FAEA0[];
     extern s32 lbl_801FF698;
     extern s32 lbl_80201108;
-    extern void fn_8002FBC8();
+    extern void fightCreate();
     extern void frameInit();
     extern void fn_800B37D8();
     extern void fn_800BBB48();
@@ -3918,18 +3918,18 @@ s32 fn_8009F81C(void) {
         s32 t;
         drawInit(0x100, 0);
         lbl_801AA12C[0x1B] = 4;
-        fn_80037284(0);
-        fn_80037284(1);
-        fn_80038A74(0);
+        dbgRunGameMenu(0);
+        dbgRunGameMenu(1);
+        dbgRunPadMenu(0);
         *state = 0;
         *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44) = lbl_801AA188[0x19];
-        fn_8002FBC8(0);
+        fightCreate(0);
         chrCreate(0, lbl_801AA188[0x27], lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[6], lbl_801AA188[0x23], 0);
         chrCreate(1, lbl_801AA188[0x28], lbl_801AA188[0x1C], lbl_801AA188[0x20], lbl_801AA188[7], lbl_801AA188[0x24], 0);
         chrCreate(2, lbl_801AA188[0x29], lbl_801AA188[0x1D], lbl_801AA188[0x21], lbl_801AA188[8], lbl_801AA188[0x25], 0);
         chrCreate(3, lbl_801AA188[0x2A], lbl_801AA188[0x1E], lbl_801AA188[0x22], lbl_801AA188[9], lbl_801AA188[0x26], 0);
-        fn_8002306C((u8 *)lbl_801AA12C);
-        fn_80023140((u8 *)lbl_801AA188);
+        gameApplyOptions((u8 *)lbl_801AA12C);
+        gameApplyDebugMenu((u8 *)lbl_801AA188);
         fn_800C9A68();
         fn_8009FAE4();
         lbl_801FF698 = 0;
@@ -5185,11 +5185,11 @@ s32 fn_800A31E8(void) {
     extern void sysCheckReset(void);
     extern void assetFreeByFlags(s32, s32);
     extern void modelFreeAll(void);
-    extern void fn_8002306C(void *);
-    extern void fn_80023140(void *);
-    extern void fn_8002FBC8(s32);
-    extern void fn_80037284(s32);
-    extern void fn_80038A74(s32);
+    extern void gameApplyOptions(void *);
+    extern void gameApplyDebugMenu(void *);
+    extern void fightCreate(s32);
+    extern void dbgRunGameMenu(s32);
+    extern void dbgRunPadMenu(s32);
     extern void chrCreate(s32, s32, s16, s16, s16, s16, s32);
     extern void fn_800A3484(void);
     extern void drawInit(s32, s32);
@@ -5216,16 +5216,16 @@ s32 fn_800A31E8(void) {
     case 0:
         drawInit(0x100, 0);
         lbl_801AA12C[0x1B] = 4;
-        fn_80037284(0);
-        fn_80037284(1);
-        fn_80038A74(0);
+        dbgRunGameMenu(0);
+        dbgRunGameMenu(1);
+        dbgRunPadMenu(0);
         *st = 0;
         *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44) = lbl_801AA188[0x19];
-        fn_8002FBC8(0);
+        fightCreate(0);
         chrCreate(0, 0, lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[6], lbl_801AA188[0x23], 1);
         chrCreate(1, 0, lbl_801AA188[0x1C], lbl_801AA188[0x20], lbl_801AA188[7], lbl_801AA188[0x24], 1);
-        fn_8002306C(lbl_801AA12C);
-        fn_80023140(lbl_801AA188);
+        gameApplyOptions(lbl_801AA12C);
+        gameApplyDebugMenu(lbl_801AA188);
         fn_800C9A68();
         fn_800A3484();
         lbl_801FF698 = 0;
@@ -5335,12 +5335,12 @@ s32 fn_800A3574(s32 *arg0, u32 arg1) {
     switch (*arg0) {
     case 0:
         if (g != 0) {
-            fn_80025FD0(lbl_801ADEBC, 0);
+            editOpen(lbl_801ADEBC, 0);
             *arg0 += 1;
         case 1:
             if (g != 0) {
-                fn_80026370();
-                fn_800265E4(1);
+                editCheckAction();
+                editLeave(1);
                 if (lbl_801AA1F8[0] != 0) {
                     if (!(s->fC & 2)) {
                         if ((lbl_801A8C34[9] & 0x900) == 0x900) {
@@ -5350,25 +5350,25 @@ s32 fn_800A3574(s32 *arg0, u32 arg1) {
                         } else if (lbl_801A8C34[9] & 0x800) {
                             if (s->fC & 0x81) {
                                 if (lbl_801A8C34[10] & 0x200) {
-                                    fn_80026200(0x10);
-                                    fn_800261E8(0x20);
+                                    editToggleFlags(0x10);
+                                    editClearFlags(0x20);
                                 } else if (lbl_801A8C34[10] & 0x400) {
-                                    fn_80026200(0x20);
-                                    fn_800261E8(0x10);
+                                    editToggleFlags(0x20);
+                                    editClearFlags(0x10);
                                 }
                             }
                         } else if (lbl_801A8C34[9] & 0x100) {
                             padAdjustWrapH(&lbl_801FF6F8, 1, 0x100);
                             if (lbl_801A8C34[10] & 0x200) {
-                                fn_800260CC(lbl_801FF6F8);
+                                editSelect(lbl_801FF6F8);
                             } else if (lbl_801A8C34[10] & 0x400) {
                                 lbl_801FF6F8 = *(s32 *)(g + 0x230);
-                                fn_800260CC(lbl_801FF6F8);
+                                editSelect(lbl_801FF6F8);
                             }
                         } else if (lbl_801A8C34[10] & 0x200) {
                             *s->f524 = 0;
                         } else if (lbl_801A8C34[10] & 0x400) {
-                            fn_80026200(0x80);
+                            editToggleFlags(0x80);
                         }
                     } else if ((s->fC & 0x80) && !(s->fC & 1) && (lbl_801A8C34[10] & 0x800)) {
                         s->fC = s->fC & ~0x40;
@@ -5396,7 +5396,7 @@ s32 fn_800A3574(s32 *arg0, u32 arg1) {
                 dbgPrintf(lbl_801FEC18);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 dbgPrintf(b + 0xD4B0, *(s32 *)(g + 0x230), *(s32 *)(g + 0x21C));
-                fn_800264A8(0);
+                editPrintText(0);
                 dbgMoveTo(0x10, 0x18);
             }
         }
@@ -5428,12 +5428,12 @@ s32 fn_800A38E0(void) {
     extern void sysCheckReset(void);
     extern void assetFreeByFlags(s32, s32);
     extern void modelFreeAll(void);
-    extern void fn_8002306C(void *);
-    extern void fn_80023140(void *);
-    extern void fn_80025EE4(void *);
-    extern void fn_8002FBC8(s32);
-    extern void fn_80037284(s32);
-    extern void fn_80038A74(s32);
+    extern void gameApplyOptions(void *);
+    extern void gameApplyDebugMenu(void *);
+    extern void editClear(void *);
+    extern void fightCreate(s32);
+    extern void dbgRunGameMenu(s32);
+    extern void dbgRunPadMenu(s32);
     extern void chrCreate(s32, s32, s16, s16, s16, s16, s32);
     extern void fn_800A3B80(void);
     extern void drawInit(s32, s32);
@@ -5459,17 +5459,17 @@ s32 fn_800A38E0(void) {
     switch (*st) {
     case 0:
         lbl_801AA12C[0x1B] = 4;
-        fn_80037284(0);
-        fn_80037284(1);
-        fn_80038A74(0);
+        dbgRunGameMenu(0);
+        dbgRunGameMenu(1);
+        dbgRunPadMenu(0);
         *st = 0;
         drawInit(0x100, 0);
         *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44) = lbl_801AA188[0x19];
-        fn_8002FBC8(0);
+        fightCreate(0);
         chrCreate(0, 0, lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[6], lbl_801AA188[0x23], 0);
         chrCreate(1, 0, lbl_801AA188[0x1C], lbl_801AA188[0x20], lbl_801AA188[7], lbl_801AA188[0x24], 0);
-        fn_8002306C(lbl_801AA12C);
-        fn_80023140(lbl_801AA188);
+        gameApplyOptions(lbl_801AA12C);
+        gameApplyDebugMenu(lbl_801AA188);
         fn_800C9A68();
         fn_800A3B80();
         lbl_801FF698 = 0;
@@ -5513,7 +5513,7 @@ s32 fn_800A38E0(void) {
         break;
     case -1:
         *(s32 *)(lbl_801FAEA0 + 0x48) = lbl_80201120;
-        fn_80025EE4(lbl_801FAEA0);
+        editClear(lbl_801FAEA0);
         taskSendAll(1);
         taskRunAll();
         frameLoopEnd();

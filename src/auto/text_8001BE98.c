@@ -5,16 +5,16 @@ extern u32 HSD_Rand();
 
 #define F5A4(t, o) (*(t *)(a + (o)))
 
-void fn_800415A8(void *);
+void chrClearThrow(void *);
 void cmdClear(s16 *);
-void fn_80041500(u8 *);
+void chrClearSpAtk(u8 *);
 extern f32 lbl_80200380;
 extern f32 lbl_80200384;
 extern f32 lbl_80200390;
 typedef struct Own8001C { u8 pad0[0x120]; u32 f120; u8 pad124[0x10]; u32 f134; } Own8001C;
 typedef struct Chr8001C { u8 pad0[4]; s32 f4; u8 pad8[0x30]; Own8001C *f38; u8 pad3C[4]; struct { u8 pad[0x18]; u32 f18; u32 f1C; } *f40; u8 pad44[0xC8]; u32 *f10C; u8 pad110[0x24]; u32 f134; u8 pad138[4]; s32 f13C; u8 pad140[0x12C]; s32 f26C; s32 f270; s32 f274; s32 f278; u8 pad27C[4]; s32 f280; u8 pad284[0x590]; s32 f814; } Chr8001C;
 void fn_8002B078();
-void fn_80034170(void *);
+void chrDisableAttack(void *);
 typedef struct Ent8001BF44 {
     u32 f0; u8 pad4[0x1C]; s32 f20; u8 pad24[0xFC]; u32 f120; u32 f124; u32 f128; u8 pad12C[8]; u32 f134; u8 pad138[4]; s32 f13C; s32 f140; u8 pad144[0x70]; f32 f1B4; f32 f1B8; u8 pad1BC[0x60]; s32 f21C; s32 f220; u8 pad224[4]; s32 f228; u8 pad22C[4]; s32 f230; u8 pad234[4]; s32 f238; u8 pad23C[0x2C]; s32 f268; s32 f26C; s32 f270; s32 f274; u8 pad278[0x14]; s32 f28C; s32 f290;
 } Ent8001BF44;
@@ -23,7 +23,7 @@ typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B
 s32 taskSendAll(s32 n);
 s32 sndRequest(s32, s32, s32, s32);
 typedef struct Obj8001C104 { char pad[0x110]; f32 a, b, c; char pad2[8]; u32 flags; } Obj8001C104;
-void fn_80036B58(char *, int);
+void gaugeSetMax(char *, int);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
 extern s32 dbgPrintf(const char *, ...);
@@ -33,22 +33,22 @@ extern s16 lbl_801AA1F8[];
 extern s16 lbl_801AA188[];
 s32 taskSendAll(s32 arg0);
 s32 dbgPrintf(const char *fmt, ...);
-void fn_8001B7A0(void *arg0, int arg1, int arg2);
+void chrRumble(void *arg0, int arg1, int arg2);
 void fn_8001C1B8(void *, s32, s32);
-void fn_8001BE98(void *arg0) {
+void chrDecideAction(void *arg0) {
     struct S { u8 pad[0x124]; u32 flags; u8 pad2[0x21C - 0x128]; s32 val; };
-    s32 fn_800211F4(void *, s32);
-    s32 fn_8003ABBC(void *, s32);
-    void fn_8003AC58(void *);
+    s32 chrChooseAction(void *, s32);
+    s32 inputCheckGuard(void *, s32);
+    void inputResetGuard(void *);
     extern s32 lbl_801FF510;
     struct S *s = arg0;
     s32 temp_r31;
     s32 temp_r3;
 
     lbl_801FF510 = 0;
-    temp_r31 = fn_800211F4(arg0, 0);
-    if (lbl_801FF510 == 0 && fn_8003ABBC(arg0, 0) != 0) {
-        fn_8003AC58(arg0);
+    temp_r31 = chrChooseAction(arg0, 0);
+    if (lbl_801FF510 == 0 && inputCheckGuard(arg0, 0) != 0) {
+        inputResetGuard(arg0);
     }
     temp_r3 = temp_r31 & 0x3FFF;
     if (temp_r31 >= 0 && s->val != temp_r3) {
@@ -61,8 +61,8 @@ void fn_8001BE98(void *arg0) {
     }
 }
 
-void fn_8001C0F0();
-s32 fn_8001BF44(Ent8001BF44 *o) {
+void chrClearMotionRate();
+s32 chrStartAction(Ent8001BF44 *o) {
     f32 z;
     if (o->f20 / 16 != 3 || !(o->f120 & 0x1000000)) {
         if (o->f0 & 0x800) {
@@ -91,13 +91,13 @@ s32 fn_8001BF44(Ent8001BF44 *o) {
         } else if (o->f21C >= 0x1000) {
             o->f128 |= 0x10000000;
         }
-        fn_8001C0F0(o, 0);
+        chrClearMotionRate(o, 0);
         z = 0.0f;
         o->f1B4 = z;
         o->f1B8 = z;
         o->f13C = -1;
         o->f274 = -1;
-        fn_80034170(o);
+        chrDisableAttack(o);
         o->f140 = 0;
         o->f270 = 0;
         o->f26C = 0;
@@ -112,14 +112,14 @@ s32 fn_8001BF44(Ent8001BF44 *o) {
 
 extern f32 lbl_80200380;
 extern f32 lbl_80200384;
-void fn_8001C0F0(void *arg0) {
+void chrClearMotionRate(void *arg0) {
     f32 z = 0.0f;
     *(f32 *)((char *)arg0 + 0x110) = z;
     *(f32 *)((char *)arg0 + 0x114) = z;
     *(f32 *)((char *)arg0 + 0x118) = z;
 }
 
-void fn_8001C104(Obj8001C104 *o, s32 arg1, f32 farg0, f32 farg1) {
+void chrSetMotionRate(Obj8001C104 *o, s32 arg1, f32 farg0, f32 farg1) {
     if (!(o->flags & 0x10)) {
         o->a = farg0;
         o->b = farg1;
@@ -127,7 +127,7 @@ void fn_8001C104(Obj8001C104 *o, s32 arg1, f32 farg0, f32 farg1) {
     }
 }
 
-void fn_8001C15C(Obj8001C104 *o, s32 arg1, f32 farg0, f32 farg1) {
+void chrSetMotionRateAdd(Obj8001C104 *o, s32 arg1, f32 farg0, f32 farg1) {
     if (!(o->flags & 0x10)) {
         o->a = farg0;
         o->b = farg1;
@@ -152,11 +152,11 @@ s32 fn_8001C210(Chr8001C *o) {
     return (*p)->a;
 }
 
-void fn_8001C268(void *arg0, s32 arg1) {
+void chrSetReversalDelay(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x28C) = (s32) (arg1 << 8);
 }
 
-void fn_8001C274(void *arg0, s32 arg1) {
+void chrSetReversalTime(void *arg0, s32 arg1) {
     if (arg1 < 0) {
         M2C_FIELD(arg0, s32 *, 0x290) = -1;
         return;
@@ -209,7 +209,7 @@ static inline s32 timeToFrame(f32 time) {
     return frame;
 }
 
-void fn_8001C294(Chr8001C294 *chr, s32 arg1) {
+void chrSyncMotionToEnemy(Chr8001C294 *chr, s32 arg1) {
     s32 length, frames;
     Chr8001C294 *enemy = chr->unk38;
     Anim8001BE98 *anim = chr->unk10C;
@@ -230,7 +230,7 @@ void fn_8001C294(Chr8001C294 *chr, s32 arg1) {
     }
 }
 
-void fn_8001C3E4(void *arg0, s32 arg1) {
+void chrSetRate(void *arg0, s32 arg1) {
     s32 temp_r5;
     s32 var_r6;
 
@@ -246,7 +246,7 @@ void fn_8001C3E4(void *arg0, s32 arg1) {
     M2C_FIELD(M2C_FIELD(M2C_FIELD(arg0, void **, 0x30), void **, 0x18), s32 *, 0x2C) = var_r6;
 }
 
-void fn_8001C42C(u8 *p) {
+void chrUpdateTimers(u8 *p) {
     s32 *w = (s32 *)p;
     f32 *f = (f32 *)p;
     u8 *q;
@@ -311,8 +311,8 @@ void fn_8001C42C(u8 *p) {
         if ((w[0xAB] = w[0xAB] - w[0x86]) <= 0) {
             w[0xAB] = 0;
         }
-        fn_80041500(p);
-        fn_800415A8(p);
+        chrClearSpAtk(p);
+        chrClearThrow(p);
     }
     if (w[0x205] > 0) {
         if ((w[0x205] = w[0x205] - w[0x86]) <= 0) {
@@ -342,7 +342,7 @@ void fn_8001C42C(u8 *p) {
     }
 }
 
-void fn_8001C7F0(u8 *p, s32 mode, s32 a, s32 b) {
+void chrSetAttackPower(u8 *p, s32 mode, s32 a, s32 b) {
     switch (mode) {
     case 0:
         *(s32 *)(p + 0x27C) = a;
@@ -396,7 +396,7 @@ void fn_8001C7F0(u8 *p, s32 mode, s32 a, s32 b) {
     }
 }
 
-void fn_8001C980(Chr8001C *o, s32 a, s32 b) {
+void chrSetAttackAngle(Chr8001C *o, s32 a, s32 b) {
     o->f280 = a;
     if (*o->f10C & 4) {
         o->f278 = (-b << 16) >> 16;
@@ -405,10 +405,10 @@ void fn_8001C980(Chr8001C *o, s32 a, s32 b) {
     }
 }
 
-void fn_8001C9B8(Chr8001C *o, s32 a, s32 b, s32 c) {
+void chrSetAttackTime(Chr8001C *o, s32 a, s32 b, s32 c) {
     Own8001C *p;
     o->f13C = -1;
-    fn_80034170(o);
+    chrDisableAttack(o);
     if (a == 0) {
         o->f274 = 0;
     } else {
@@ -435,7 +435,7 @@ void fn_8001C9B8(Chr8001C *o, s32 a, s32 b, s32 c) {
     o->f814 = o->f270;
 }
 
-void fn_8001CA9C(void *arg0) {
+void chrClearTrail(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x7F4) = -1;
     M2C_FIELD(arg0, s32 *, 0x7F8) = -1;
     M2C_FIELD(arg0, s32 *, 0x7FC) = -1;
@@ -450,9 +450,9 @@ extern void fn_8002B50C();
 extern void fn_8002B688();
 extern void fn_8002B90C();
 extern void fn_8002B7C0();
-extern s32 fn_800321F8();
-extern void fn_8002AFE4();
-void fn_8001CAB4(u8 *a, s32 b, s32 c) {
+extern s32 hitHasJoint();
+extern void chrJointEffect();
+void chrMakeTrail(u8 *a, s32 b, s32 c) {
     s32 x, y, z;
     if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) return;
     if (F5A4(s32, 0x7F8) < 0) x = F5A4(s32, 0x270) / F5A4(s32, 0x218) - 4;
@@ -518,12 +518,12 @@ void fn_8001CAB4(u8 *a, s32 b, s32 c) {
     }
     if (F5A4(u32, 0x818) & 0x40000) F5A4(u32, 0x12C) |= 0x20000;
     if (F5A4(u32, 0x818) & 0x400000) {
-        if (fn_800321F8(a, 16) || fn_800321F8(a, 17) || fn_800321F8(a, 19) || fn_800321F8(a, 20))
+        if (hitHasJoint(a, 16) || hitHasJoint(a, 17) || hitHasJoint(a, 19) || hitHasJoint(a, 20))
             F5A4(u32, 0x12C) |= 0x20000;
     }
     if ((F5A4(u32, 0x12C) & 0x20000) && F5A4(s32, 0x21C) != 0x11F && !(F5A4(u32, 0x128) & 0x80)) {
         u32 t;
-        fn_8002AFE4(a, b, 0, 0, 0);
+        chrJointEffect(a, b, 0, 0, 0);
         t = *(u32 *)(lbl_801A8D78 + 0x34);
         if (t == lbl_801FF4FC && a == lbl_801FF4F8) return;
         lbl_801FF4FC = t;
@@ -532,7 +532,7 @@ void fn_8001CAB4(u8 *a, s32 b, s32 c) {
     }
 }
 
-void fn_8001CEF0(void *arg0, s32 arg1, s32 arg2) {
+void chrPlayDamageVoice(void *arg0, s32 arg1, s32 arg2) {
     char *p = arg0;
     s32 v;
     s32 t;
@@ -605,7 +605,7 @@ s32 fn_8001D0BC(void *arg0) {
     return M2C_FIELD(M2C_FIELD(arg0, void **, 0x40), s32 *, 0x24);
 }
 
-void fn_8001D0FC(Chr8001C *o) {
+void chrPlayHyperVoice(Chr8001C *o) {
     s32 v;
     v = o->f40->f18;
     if ((v & 0xF00) == 0x200) {
@@ -621,7 +621,7 @@ void fn_8001D0FC(Chr8001C *o) {
     }
 }
 
-s32 fn_8001D1AC(u8 *p, s32 arg1) {
+s32 chrMapVoice(u8 *p, s32 arg1) {
     extern u32 HSD_Rand();
 
     if (!(*(s32 *)(p + 0x20) & 0xF)) {
@@ -660,18 +660,18 @@ s32 fn_8001D1AC(u8 *p, s32 arg1) {
     return arg1;
 }
 
-void fn_8001D284(char *arg0, s32 unused) {
+void chrPrintAction(char *arg0, s32 unused) {
     dbgPrintf("RATE%03x NO%03x (O%03x,N%03x,T%03x)\n", *(s32 *)(arg0 + 0x218), *(s32 *)(arg0 + 0x21C), *(s32 *)(arg0 + 0x220), *(s32 *)(arg0 + 0x224), *(s32 *)(arg0 + 0x22C));
 }
 
-void fn_8001D2C8(char *arg0, s32 unused) {
+void chrPrintAttack(char *arg0, s32 unused) {
     dbgPrintf("ATK(%03x,%03x) FLAG%d\n", *(s32 *)(arg0 + 0x230), *(s32 *)(arg0 + 0x234), *(s32 *)(arg0 + 0x13C));
     dbgPrintf("CNT%03x TIME%03x DELAY%03x END%03x\n", *(s32 *)(arg0 + 0x268), *(s32 *)(arg0 + 0x26C), *(s32 *)(arg0 + 0x270), *(s32 *)(arg0 + 0x274));
     dbgPrintf("DIR%03x POW%03x ANG%03x DMG%03x\n", *(s32 *)(arg0 + 0x278), *(s32 *)(arg0 + 0x27C), *(s32 *)(arg0 + 0x280), *(s32 *)(arg0 + 0x284));
     dbgPrintf("REV%03x,%03x\n", *(s32 *)(arg0 + 0x28C), *(s32 *)(arg0 + 0x290));
 }
 
-void fn_8001D364(char *arg0, s32 unused) {
+void chrPrintTimers(char *arg0, s32 unused) {
     dbgPrintf("GURD%03x DOWN%03x DMG%03x UKEMI%03x CAN%03x\n", *(s32 *)(arg0 + 0x294), *(s32 *)(arg0 + 0x298), *(s32 *)(arg0 + 0x29C), *(s32 *)(arg0 + 0x2A0), *(s32 *)(arg0 + 0x2A4));
     dbgPrintf("GET%03x LEV%03x THROW%03x ETC%03x ACT%03x\n", *(s32 *)(arg0 + 0x2A8), *(s32 *)(arg0 + 0x2AC), *(s32 *)(arg0 + 0x2B0), *(s32 *)(arg0 + 0x2B4), *(s32 *)(arg0 + 0x238));
 }
@@ -719,11 +719,11 @@ static char *efNames[64] = {
     "COMBO0", "COMBO1", "TESCAPE", "TIGER", "FLAG0", "FLAG1", "FLAG2", "FLAG3",
 };
 
-s32 fn_8001D3D4(s32 arg0) {
+s32 chrGetAttackFlagName(s32 arg0) {
     return (s32)kfNames[arg0];
 }
 
-void fn_8001D3EC(u8 *arg0, s32 arg1) {
+void chrPrintFlags(u8 *arg0, s32 arg1) {
     s32 i;
     u32 bits;
     switch (arg1) {
@@ -784,7 +784,7 @@ void fn_8001D3EC(u8 *arg0, s32 arg1) {
     }
 }
 
-/* One hit of the combo shown by fn_8001D684; times are in frames. */
+/* One hit of the combo shown by chrPrintCombo; times are in frames. */
 typedef struct ComboHit8001D684 {
     s16 start;
     s16 active;
@@ -969,7 +969,7 @@ static inline void printComboHit(ComboHit8001D684 *hit, s16 *page, int i, int *s
 static ComboHit8001D684 comboHits[2][11];
 static u32 comboFlags[2][11];
 
-void fn_8001D684(void *arg0, s32 unused) {
+void chrPrintCombo(void *arg0, s32 unused) {
     extern Pad8001D684 lbl_801A8C74[];
     static s16 comboPage[2];
     static s16 comboMode[2];
@@ -1074,7 +1074,7 @@ void fn_8001D684(void *arg0, s32 unused) {
     }
 }
 
-void fn_8001DFAC(void *arg0) {
+void chrUpdateLookTarget(void *arg0) {
     u8 *p = arg0;
     u8 *q;
     s32 v = 0;
@@ -1100,29 +1100,29 @@ void fn_8001DFAC(void *arg0) {
     }
 }
 
-s32 fn_8001E030(u8 *p) {
+s32 chrTakeCommand(u8 *p) {
     extern void cmdClear(void *);
-    extern void fn_80041500(void *);
+    extern void chrClearSpAtk(void *);
     s16 t;
     if (*(u32 *)(p + 0x500) & 0x100000) {
         *(u32 *)(p + 0x134) |= 0x100;
     }
     if ((*(u32 *)(p + 0x124) & 0x800) && (*(u32 *)(p + 0x500) & 0x10)) {
-        t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; fn_80041500(p); cmdClear(p); return t + 0x90;
+        t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; chrClearSpAtk(p); cmdClear(p); return t + 0x90;
     }
     if (*(u32 *)(p + 0x120) & 0x800) {
         if (*(u32 *)(p + 0x500) & 4) {
-            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; fn_80041500(p); cmdClear(p); return t + 0x90;
+            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; chrClearSpAtk(p); cmdClear(p); return t + 0x90;
         }
         if (*(u32 *)(p + 0x500) & 8) {
-            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; fn_80041500(p); cmdClear(p); return t + 0x90;
+            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; chrClearSpAtk(p); cmdClear(p); return t + 0x90;
         }
     } else if (*(u32 *)(p + 0x120) & 0x10) {
         if (*(u32 *)(p + 0x500) & 2) {
-            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; fn_80041500(p); cmdClear(p); return t + 0x90;
+            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; chrClearSpAtk(p); cmdClear(p); return t + 0x90;
         }
     } else if (*(u32 *)(p + 0x500) & 1) {
-        t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; fn_80041500(p); cmdClear(p); return t + 0x90;
+        t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; chrClearSpAtk(p); cmdClear(p); return t + 0x90;
     }
     *(u32 *)(p + 0x134) &= ~0x100;
     return -1;
@@ -1130,7 +1130,7 @@ s32 fn_8001E030(u8 *p) {
 
 #pragma push
 #pragma inline_depth(0)
-s32 fn_8001E194(void *arg0, int arg1) {
+s32 chrStartHyper(void *arg0, int arg1) {
     u8 *p = (u8 *)arg0;
     u8 *q;
     if (*(s32 *)p & 0x10) {
@@ -1168,22 +1168,22 @@ s32 fn_8001E194(void *arg0, int arg1) {
             return 0;
         }
     }
-    fn_8001B7A0(arg0, 0, 0x3C);
-    fn_80036B58((char *)arg0, 0);
+    chrRumble(arg0, 0, 0x3C);
+    gaugeSetMax((char *)arg0, 0);
     *(s32 *)(p + 0x818) = 8;
-    fn_8001D0FC((Chr8001C *)arg0);
+    chrPlayHyperVoice((Chr8001C *)arg0);
     return 1;
 }
 #pragma pop
 
-s32 fn_8001E194(void *, int);
-void fn_8001E30C(char *self, int arg) {
+s32 chrStartHyper(void *, int);
+void chrRequestForm(char *self, int arg) {
     u16 h;
     u32 f;
     switch (arg) {
     case -1:
         if (*(s32 *)(self + 0x260) == 0x3BFF) {
-            fn_8001E194(self, 1);
+            chrStartHyper(self, 1);
         } else {
             *(s32 *)(self + 0x818) = 4;
         }
@@ -1201,10 +1201,10 @@ void fn_8001E30C(char *self, int arg) {
         *(s32 *)(self + 0x818) = 8;
         break;
     case 4:
-        fn_8001B7A0(self, 0, 0x3C);
+        chrRumble(self, 0, 0x3C);
         h = *(u16 *)(self + 0x36E);
         if ((h & 0x200) && (h & 0x30) && !(*(u32 *)(self + 0x818) & 8)) {
-            fn_8001E194(self, 1);
+            chrStartHyper(self, 1);
         } else {
             *(s32 *)(self + 0x818) = 4;
         }
@@ -1213,7 +1213,7 @@ void fn_8001E30C(char *self, int arg) {
         if (!(f = *(u32 *)(self + 0x818) & 8)) {
             h = *(u16 *)(self + 0x376);
             if ((h & 0x200) && (h & 0x30) && !f) {
-                fn_8001E194(self, 1);
+                chrStartHyper(self, 1);
             }
         }
         break;

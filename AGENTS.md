@@ -134,7 +134,7 @@ To link a finished unit: `Matching` in `configure.py`, then `ninja` must print `
 - Named by asserts: `src/game/` `gl_tex.c`, `gl_shad.c`, `ochi_put.c`, `d_put.c`, `mc_main.c`, `saho_par.c`, `eft_main.c`, `exhvqm4read.c`. The rest are `src/auto/text_<start>.c`.
 - Each unit has its `.sdata2` range. `.data`, `.sdata`, `.rodata` and `.bss` are not divided yet; a unit that emits its own jump table or strings needs its range before it can link (`text_8000E92C.c` shows how).
 - `#pragma X reset` undoes only the last setting of X, not all of them. Settings leaked through the old file this way; removing them raised 91 functions.
-- `fn_80023E8C` is inlined into another unit (`text_8003D61C.c` has a copy, marked `GUESS`), so it probably came from a header.
+- `gameGetChr` is inlined into another unit (`text_8003D61C.c` has a copy, marked `GUESS`), so it probably came from a header.
 
 **S3 result, sysdolphin.** `text_801391C8.c` became 55 units (`docs/sysdolphin_files.tsv`): 39 named by asserts, 11 by functions identical to Melee's in the file of that name, `gobj.c` by a `GUESS`, 4 unnamed. Every function that is identical to exactly one Melee function sits in the file Melee has it in; this moved four boundaries (`cobj.c`, `pobj.c`, `rumble.c`, `gobjobject.c`), each within its allowed range. The names and the constant pools are independent and never contradict each other. Of the 54 starts, 26 are exact and the rest have 2 to 9 choices, except three with `content` evidence only, placed by what the code does: `0x8016155C` (`debug.c`), `0x801616E4` and `0x801710F0`.
 - 611 functions carry Melee's names. The `gobj*` files are the weakest part: some names there may be the Melee project's own. 80391xxx-style names were not used.

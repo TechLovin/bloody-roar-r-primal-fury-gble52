@@ -34,11 +34,11 @@ s32 assetFreeByFlags(u32 arg0, u32 arg1);
 void assetReport(s32 arg0);
 void modelFreeAll(void);
 s32 txgLoad(s32 arg0, s32 arg1);
-extern void fn_8002E124(void *, s32);
+extern void nameEntryCreate(void *, s32);
 void fn_80051E30(s32);
 extern s32 taskSendAll(s32);
 extern void *memset(void *, int, u32);
-void fn_8002E124(void *arg0, s32 arg1);
+void nameEntryCreate(void *arg0, s32 arg1);
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
 void fn_80051E30(s32 arg0);
@@ -158,7 +158,7 @@ void fn_80087888(u32 arg0) {
         fn_8006BDA8(((u16)HSD_Rand() * 3) / 65536);
         break;
     case 5:
-        fn_8002E124(0, ((u16)HSD_Rand() * 4) / 65536);
+        nameEntryCreate(0, ((u16)HSD_Rand() * 4) / 65536);
         break;
     case 6:
         fn_8005A654(0);

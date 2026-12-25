@@ -158,7 +158,7 @@ typedef struct FxTables { f32 mtx[4][4]; FxOp ops[18]; } FxTables;
 
 
 
-extern s32 fn_80017E34(void *, s32, s32 *);
+extern s32 colTestSet(void *, s32, s32 *);
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
@@ -191,24 +191,24 @@ s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 void taskDelete();
 void dbgMoveTo(s32 arg0, s32 arg1);
 s32 dbgPrintf(const char *fmt, ...);
-s32 *fn_80010700(s32 *arg0, s32 arg1);
+s32 *modelGetChild(s32 *arg0, s32 arg1);
 extern void PSMTXCopy(void *dst, void *src);
 void modelGXProc(void *arg0, u32 arg1);
 void PSMTXIdentity(void *);
-f32 fn_800176BC(LstHead *arg0, void *arg1);
-void *fn_80017D7C(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
-s32 fn_80017E34(void *list_, s32 arg1, s32 *a2);
+f32 colFindDeepest(LstHead *arg0, void *arg1);
+void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
+s32 colTestSet(void *list_, s32 arg1, s32 *a2);
 void *memcpy(void *, const void *, unsigned long);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 void *memcpy(void *, const void *, unsigned long);
 extern u8 lbl_801A8C74[];
 extern void *memset(void *, int, u32);
-void fn_800324E0(u8 *arg0, f32 *arg1);
+void hitGetCenter(u8 *arg0, f32 *arg1);
 void fn_800345F8(u8 *arg0, s32 arg1);
-void fn_800358AC(void *a_, s32 arg1);
+void wallUpdate(void *a_, s32 arg1);
 extern f32 PSVECMag(void *);
-extern void fn_800358AC(void *, s32);
+extern void wallUpdate(void *, s32);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
@@ -236,7 +236,7 @@ void fn_800C9510(u32 lo, u32 hi);
 u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void *taskCreateFromPool(s32, void *, s32);
     extern void taskDelete(void *);
-    extern FxTree *fn_80010700(s32, s32);
+    extern FxTree *modelGetChild(s32, s32);
     extern void PSMTXIdentity();
     extern void *memset(void *, int, u32);
     extern void *memcpy(void *, const void *, u32);
@@ -254,7 +254,7 @@ u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (arg2 > 8) return 0;
     if (arg3 > 8) return 0;
     for (i = 0; i < arg3; i++) {
-        if ((trees[i] = fn_80010700(arg0, -1)) == 0) {
+        if ((trees[i] = modelGetChild(arg0, -1)) == 0) {
             for (i--; i >= 0; i--) {
                 trees[i]->flags &= 0xFFFDFFFF;
                 trees[i]->flags |= 1;
@@ -365,7 +365,7 @@ s32 fn_800CAE94(FxOwner *obj, s32 arg1, u32 arg2) {
     extern char lbl_8019A940[];
     extern s32 **lbl_801FF844;
     extern s32 **lbl_801FF848;
-    extern FxTree *fn_80010700(s32, s32);
+    extern FxTree *modelGetChild(s32, s32);
     extern void *memcpy(void *, const void *, u32);
     extern void PSMTXIdentity();
     extern void taskDelete(void *);
@@ -375,7 +375,7 @@ s32 fn_800CAE94(FxOwner *obj, s32 arg1, u32 arg2) {
     if (arg2 >= obj->modelCount) {
         return 0;
     }
-    tree = fn_80010700(arg1, -1);
+    tree = modelGetChild(arg1, -1);
     if (tree != 0) {
         obj->models[arg2]->unk0 = 1;
         obj->models[arg2]->link = (FxLink *)tree;
@@ -1955,11 +1955,11 @@ static inline FxDobj *fx_part_first_dobj(FxPart *part) {
 
 u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
     extern void modelUpdate(void *);
-    extern void fn_80011974(void *, s32);
+    extern void modelUpdateRootMtx(void *, s32);
     extern void modelSetPos(void *, f32 *);
     extern void modelGetPos(void *, f32 *);
     extern void modelShiftJoints(void *);
-    extern void fn_80013E00(void *, f32);
+    extern void modelReqAnim(void *, f32);
     extern void fn_800C5C74(void *);
     extern s32 **lbl_801FF840;
     s32 *a;
@@ -2002,7 +2002,7 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
             break;
         case 1:
             for (; i < end; i++) {
-                fn_80011974(obj->models[i]->link, 0);
+                modelUpdateRootMtx(obj->models[i]->link, 0);
             }
             break;
         case 2:
@@ -2025,7 +2025,7 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            fn_80013E00(obj->models[i]->link, q[0]);
+            modelReqAnim(obj->models[i]->link, q[0]);
         }
         p = q + 1;
         break;
@@ -2204,7 +2204,7 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
             modelUpdate((void *)*a);
             break;
         case 1:
-            fn_80011974((void *)*a, 0);
+            modelUpdateRootMtx((void *)*a, 0);
             break;
         case 2:
             modelShiftJoints((void *)*a);
@@ -4778,7 +4778,7 @@ u32 *fn_800D7DE4(u8 *arg0, u8 *ctx, u32 *p) {
 }
 
 u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
-    extern f32 fn_800176BC();
+    extern f32 colFindDeepest();
     D8HitObj *obj = (D8HitObj *)arg0;
     s32 *a;
     s32 *b;
@@ -4827,8 +4827,8 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         if ((hit = obj->slots[*b]->hit) == NULL) {
             return r + 5;
         }
-        if (fn_80017D7C((s32 *)hit, r[1], r[2], (LstHead *)(lbl_801AA480 + r[3] * 0x18)) != NULL) {
-            f32 dist = fn_800176BC((LstHead *)(lbl_801AA480 + r[3] * 0x18));
+        if (colTestShapeList((s32 *)hit, r[1], r[2], (LstHead *)(lbl_801AA480 + r[3] * 0x18)) != NULL) {
+            f32 dist = colFindDeepest((LstHead *)(lbl_801AA480 + r[3] * 0x18));
             u8 *o = *(u8 **)(lbl_801A8D78 + 0x864);
             D4Vec dir;
             D4Vec pos;
@@ -4850,7 +4850,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
     case 2:
         r = fxGetOperand((s32 *)arg1, &a, arg2);
         fn_800345F8((u8 *)*a, r[0]);
-        fn_800358AC((void *)*a, r[0]);
+        wallUpdate((void *)*a, r[0]);
         arg2 = r + 1;
         break;
     case 3: {
@@ -4875,12 +4875,12 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         *(s32 *)(arg1 + 0x58) = 0;
         for (i = 0; i < def->unk148->count; i++) {
             face = &def->unk148->faces[i];
-            if (!(face->flags & 3) && fn_80017E34(atk->unk14C, (s32)def->unk148, (s32 *)face)) {
+            if (!(face->flags & 3) && colTestSet(atk->unk14C, (s32)def->unk148, (s32 *)face)) {
                 D4Vec mid;
                 D4Vec pos;
                 v = &mid;
                 d4_vec_middle(&face->min, &face->max, v);
-                fn_800324E0(atk->unk14C, (f32 *)&pos);
+                hitGetCenter(atk->unk14C, (f32 *)&pos);
                 w = &pos;
                 d4_vec_middle(w, v, (D4Vec *)a);
                 vecFromAngles((f32 *)b, -(def->other->unk1D0 + 0x4000), -(def->unk280 + 0x4000));

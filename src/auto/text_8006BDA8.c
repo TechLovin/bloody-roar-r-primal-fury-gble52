@@ -5,7 +5,7 @@ typedef struct { u16 f[25]; } Rec64130;
 typedef struct O65 { u8 pad0[4]; u32 f4; u32 f8; u8 pad0C[0x18]; s32 f24; s32 f28; u8 pad2C[0x10]; s32 f3C; s32 f40; u8 pad44[8]; s32 f4C; s32 f50; s32 f54; s32 f58; s32 f5C; s32 f60; s32 f64; s32 f68; s32 f6C; s32 f70; u8 pad74[0x40]; f32 fB4; f32 fB8; f32 fBC; f32 fC0; f32 fC4; f32 fC8; f32 fCC; f32 fD0; u8 padD4[8]; char *fDC; u8 padE0[9]; u8 fE9; } O65;
 /* per-character record: wins[n] counts the wins against character n */
 typedef struct CharRecord { u16 unk0[7]; u16 wins[18]; } CharRecord;
-/* one row of a ranking table (fn_8003E2E8) */
+/* one row of a ranking table (rankingGetEntry) */
 typedef struct RankEntry { char name[8]; s32 unk8; s32 time; s32 unk10; s32 unk14; s16 chr; s16 unk1A; } RankEntry;
 /* text at lbl_80181170: line buffers, then the character names */
 typedef struct RecordText {

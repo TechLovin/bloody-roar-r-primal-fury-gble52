@@ -62,7 +62,7 @@ void discErrorEnd(void);
 extern s16 lbl_801AA12C[];
 extern void *movieStart(s32, s32);
 extern u8 lbl_801A8C74[];
-void fn_80024D64(s32 arg0);
+void gameSend(s32 arg0);
 extern void *memset(void *, int, u32);
 extern s32 menuAdjustValue(s16 *, s16, s16, s32);
 int bgmSetVolume(int v);
@@ -615,7 +615,7 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
     extern void hvqmSetVolume(), hvqmPause(), hvqmClose(), hvqmInit(), fn_800EAD6C();
     extern void sndStreamFree(), heapFree(), bgmSetVolume(), seSetVolume();
     extern void AIRegisterDMACallback(s32);
-    extern void sndRequest(), fn_80024D64(), taskDelete();
+    extern void sndRequest(), gameSend(), taskDelete();
     extern s32 fileReqLoadSize(), hvqmUpdate(), hvqmGetState(), heapAlloc();
     extern void *hvqmOpen();
     extern u16 hvqmGetWidth(), hvqmGetHeight();
@@ -805,7 +805,7 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
         } else {
             lbl_801FF894 = 0;
             if (p->flags & 0x100) {
-                fn_80024D64(3);
+                gameSend(3);
             }
             taskDelete(p);
         }

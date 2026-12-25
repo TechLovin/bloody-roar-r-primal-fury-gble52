@@ -270,11 +270,11 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
     extern void fn_800C9C24(void);
     extern void fn_800C9D50(void);
     extern void *modelCreate(void *, s32, s32);
-    extern Obj77E88 *fn_80010700(s32, s32);
+    extern Obj77E88 *modelGetChild(s32, s32);
     extern void *GObj_Create(s32, s32, s32);
     extern void fn_801631CC(void *, u8, s32);
-    extern void fn_80012F8C(void *, void *);
-    extern void fn_80013C70(void *, s32, s32);
+    extern void modelSetGObjData(void *, void *);
+    extern void modelAddAnim(void *, s32, s32);
     extern s32 fn_800CA500(s32, void *, s32, s32, s32);
     extern s32 fn_800CAC80(void *, s32, s32, s32);
     extern s32 fn_800CAE94(void *, s32, u32);
@@ -283,7 +283,7 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
     extern s32 txgLoad(s32, s32);
     extern s32 taskSendAll(s32);
     extern s32 taskSendAllMax(s32, s32);
-    extern void fn_80045DDC(s32, s32);
+    extern void fightCamShake(s32, s32);
     extern void fn_800470B0(s32, s32);
     extern s32 lbl_801FF5B0;
     extern s32 lbl_801FF5B4;
@@ -408,16 +408,16 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
             n = *p54;
         }
         while (1) {
-            if (fn_80010700(*p58, n) == NULL) {
+            if (modelGetChild(*p58, n) == NULL) {
                 break;
             }
-            o = fn_80010700(*p58, n);
+            o = modelGetChild(*p58, n);
             o->flags |= c[0];
             o->flags &= ~c[1];
             o->gobj = GObj_Create(0x8000, 0x1E, 0);
             link = lbl_80200009;
             fn_801631CC(o->gobj, link, o->id);
-            fn_80012F8C(o->gobj, o);
+            modelSetGObjData(o->gobj, o);
             if (*p54 > 0) {
                 break;
             }
@@ -437,7 +437,7 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
             n = *p54;
         }
         while (1) {
-            o = fn_80010700(*p58, n);
+            o = modelGetChild(*p58, n);
             if (o == NULL) {
                 break;
             }
@@ -446,8 +446,8 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
             o->gobj = GObj_Create(0x8000, 0x1E, 0);
             link = lbl_80200009;
             fn_801631CC(o->gobj, link, o->id);
-            fn_80012F8C(o->gobj, o);
-            fn_80013C70(o, c[2], c[3]);
+            modelSetGObjData(o->gobj, o);
+            modelAddAnim(o, c[2], c[3]);
             if (*p54 > 0) {
                 break;
             }
@@ -602,7 +602,7 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
         kind = c[0];
         switch (kind) {
         case 0:
-            fn_80045DDC(*p58, -1);
+            fightCamShake(*p58, -1);
             fn_800470B0(*p58, -1);
             break;
         case 1:

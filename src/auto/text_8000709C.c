@@ -15,7 +15,7 @@ typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 typedef struct Hdr { Blk *a; Blk *b; Blk *c; s32 d; s32 e; s32 f; } Hdr;
 extern void dbgTextExit(void);
 extern void fn_80164820(void *);
-extern void *fn_8000B380(void);
+extern void *dbgInitMemGraph(void);
 extern void fn_80164D98(void);
 extern void **lbl_801FF470;
 extern AllocNode lbl_801A8778[30];
@@ -249,7 +249,7 @@ void frameInit(void) {
 
     createScreenCObj();
     fn_80164D64(2, 1, 0);
-    fn_801647FC(&fn_8000B380);
+    fn_801647FC(&dbgInitMemGraph);
     fn_801647FC(&fn_80164D98);
     dbgTextInit(0, 0x100);
 }
@@ -266,7 +266,7 @@ void frameExit(void) {
     void *temp_r4_3;
 
     dbgTextExit();
-    fn_80164820(&fn_8000B380);
+    fn_80164820(&dbgInitMemGraph);
     fn_80164820(&fn_80164D98);
     if ((temp_r31 = lbl_801FF470) != NULL) {
         temp_r4 = M2C_FIELD(temp_r31, u16 *, 4);
@@ -487,7 +487,7 @@ u32 heapGetLargestFree(Heap *heap) {
     return best;
 }
 
-void fn_80007A84(Heap *heap) {
+void heapReport(Heap *heap) {
     s32 freeCount = 0;
     s32 usedCount = 0;
     HeapBlk *blk = &heap->list;

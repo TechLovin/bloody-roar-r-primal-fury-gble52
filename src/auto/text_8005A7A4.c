@@ -35,7 +35,7 @@ void fn_800AFAA4(s32 arg0);
 void romFontLoad(s32 arg0);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
-void fn_80006680(void);
+void sysInitOS(void);
 void fn_800066A8(void);
 void sysHeapInit(s32 arg0);
 void mathInitTables(void);
@@ -55,25 +55,25 @@ void fileReqInit(s32 arg0);
 void packInit(s32 n);
 void assetInit(s32 arg0);
 void modelListInit(void);
-void fn_80016CD0(Node24 *p, int n);
+void colListInit(Node24 *p, int n);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
-void fn_80022F58(s32 arg0);
-void fn_8002306C(u8 *arg0);
-void fn_800371D8(s32 arg0, s32 arg1, s32 arg2);
-s32 fn_80037284(s32 arg0);
-void fn_80038488();
-s32 fn_800384B0(s32 arg0);
-void fn_8003A81C(s32 arg0);
-void fn_8003DE6C(s32 arg0);
-void fn_8003E358(s32 *arg0, s32 arg1);
+void gameInit(s32 arg0);
+void gameApplyOptions(u8 *arg0);
+void dbgInitGameMenu(s32 arg0, s32 arg1, s32 arg2);
+s32 dbgRunGameMenu(s32 arg0);
+void dbgInitViewerMenu();
+s32 dbgRunViewerMenu(s32 arg0);
+void inputResetConfig(s32 arg0);
+void rankingInit(s32 arg0);
+void replayInit(s32 *arg0, s32 arg1);
 extern u32 OSGetTick();
 void main(void) {
     s32 *state;
     u8 *g;
     s16 *p;
     s32 v;
-    fn_80006680();
+    sysInitOS();
     padInit();
     sysHeapInit(0xE00000);
     sysInitHSD();
@@ -89,12 +89,12 @@ void main(void) {
     sndSystemInit(1, 100, 100, 0);
     assetInit(200);
     modelListInit();
-    fn_80016CD0((void *)lbl_801AA480, 8);
+    colListInit((void *)lbl_801AA480, 8);
     fn_8005AB14((void *)lbl_801AA12C);
     fn_8005ACF0(lbl_801AA188);
-    fn_80038488(0);
-    fn_800371D8(4, 0x11, 0xB);
-    fn_8003E358(0, 0);
+    dbgInitViewerMenu(0);
+    dbgInitGameMenu(4, 0x11, 0xB);
+    replayInit(0, 0);
     sndFlagsSet(0x13);
     romFontLoad(0);
     fn_800AFAA4(0x100);
@@ -107,8 +107,8 @@ void main(void) {
     fn_8005B840(0);
     moviePlay(0x17, 1, 0);
     moviePlay(0, 1, 0);
-    fn_80022F58(0);
-    fn_80022F58(1);
+    gameInit(0);
+    gameInit(1);
     g = lbl_801A8D78;
     state = (s32 *)(g + 0x44);
     *state = 2;
@@ -116,7 +116,7 @@ void main(void) {
     while ((v = *state) != 10) {
         switch (v) {
         case 0:
-            fn_80022F58(1);
+            gameInit(1);
             *state = 1;
             break;
         case 1:
@@ -151,11 +151,11 @@ void main(void) {
             }
             break;
         case 9:
-            fn_80022F58(1);
+            gameInit(1);
             switch (*(u32 *)(g + 0x48)) {
             case 0:
-                fn_80037284(0);
-                fn_80037284(1);
+                dbgRunGameMenu(0);
+                dbgRunGameMenu(1);
                 fn_80095E40(0);
                 padSetConfig(0);
                 break;
@@ -169,20 +169,20 @@ void main(void) {
                 fn_800876F8(0);
                 break;
             case 6:
-                fn_800384B0(0);
+                dbgRunViewerMenu(0);
                 fn_80095BF8(0);
                 break;
             case 7:
-                fn_800384B0(1);
+                dbgRunViewerMenu(1);
                 fn_80095BF8(1);
                 break;
             case 8:
-                fn_800384B0(2);
+                dbgRunViewerMenu(2);
                 fn_80095BF8(3);
                 break;
             case 9:
-                fn_80037284(0);
-                fn_80037284(1);
+                dbgRunGameMenu(0);
+                dbgRunGameMenu(1);
                 fn_80095E40(0x10);
                 padSetConfig(0);
                 break;
@@ -242,8 +242,8 @@ void fn_8005AB14(Fn8005AB14Obj *arg0) {
     arg0->unk54 = 0;
     arg0->unk58 = 0;
     arg0->unk5A = 0;
-    fn_8003A81C(0);
-    fn_8003DE6C(0);
+    inputResetConfig(0);
+    rankingInit(0);
     arg0->unk6 = (s16)OSGetSoundMode();
     switch (arg0->unk6) {
     case 0:
@@ -259,7 +259,7 @@ void fn_8005AB14(Fn8005AB14Obj *arg0) {
 void sndSetStereo(s32 arg0);
 void fn_8005AC58(u8 *arg0) {
     s32 OSGetSoundMode(void);
-    fn_8002306C(arg0);
+    gameApplyOptions(arg0);
     padRumbleSet(0, *(s16 *)(arg0 + 0x48));
     padRumbleSet(1, *(s16 *)(arg0 + 0x4A));
     bgmSetVolume(*(s16 *)(arg0 + 0xC));

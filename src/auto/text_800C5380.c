@@ -212,14 +212,14 @@ typedef struct Obj75D4 {
 void *modelCreate(void *, s32, s32);
 extern void modelFreeTree(u32);
 extern s32 fn_800C8FB4(s32, void *, void *, void *, void *);
-s32 fn_8001066C(s32 *arg0, s32 arg1);
-s32 *fn_80010700(s32 *arg0, s32 arg1);
+s32 modelAddChildren(s32 *arg0, s32 arg1);
+s32 *modelGetChild(s32 *arg0, s32 arg1);
 void modelUpdate(EOwner *p);
 extern void PSMTXCopy(void *dst, void *src);
 extern s32 fn_80163504(s32);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
-s32 fn_80013C70(void *a0, s32 arg1);
-void fn_80013E00(void *arg0);
+s32 modelAddAnim(void *a0, s32 arg1);
+void modelReqAnim(void *arg0);
 s32 txgLoad(s32 arg0, s32 arg1);
 extern u8 lbl_801A8C74[];
 extern s32 taskSendAll(s32);
@@ -1451,8 +1451,8 @@ extern void fn_800C87AC(void *, s32);
 extern void fn_800C77A8();
 extern void fn_800C882C();
 void fn_800C75D4(s32 arg0, s32 arg1, f32 *arg2) {
-    extern s32 fn_8001066C(s32 *, s32, s32);
-    extern s32 fn_80013C70(void *, s32, s32);
+    extern s32 modelAddChildren(s32 *, s32, s32);
+    extern s32 modelAddAnim(void *, s32, s32);
     s32 *h;
     Obj75D4 *o;
     s32 i;
@@ -1462,11 +1462,11 @@ void fn_800C75D4(s32 arg0, s32 arg1, f32 *arg2) {
     u8 c;
     h = modelCreate((void *)(arg0 + 0x258), 0, 0);
     if (h == 0) return;
-    if (fn_8001066C(h, arg1, 0) == 0) {
+    if (modelAddChildren(h, arg1, 0) == 0) {
         modelFreeTree((u32)h);
     }
     for (i = 0; i < arg1; i++) {
-        o = (Obj75D4 *)fn_80010700(h, -1);
+        o = (Obj75D4 *)modelGetChild(h, -1);
         o->flags |= 0x20000;
         o->flags &= ~1;
         o->unk2C = GObj_Create(0xE, 0xD, 0);
@@ -1478,7 +1478,7 @@ void fn_800C75D4(s32 arg0, s32 arg1, f32 *arg2) {
         p[0] = (s32)o;
         p[1] = fn_800C8FB4(2, (void *)(arg0 + 0x258), p, fn_800C77A8, fn_800C882C);
         o->flags |= 0x40;
-        fn_80013C70(o, 0, 0);
+        modelAddAnim(o, 0, 0);
         if (o->count != 0) {
             o->arr->flags |= 0x1E4;
             o->arr->flags &= ~0xA;
@@ -1501,7 +1501,7 @@ void fn_800C77A8(JointViewer *arg0) {
     extern s32 lbl_801FEE80;
     extern char lbl_801FEE84[4];
     extern f64 pow(f64, f64);
-    extern void fn_80013E00(void *, f32);
+    extern void modelReqAnim(void *, f32);
     extern void fn_800C81D8(void *, void *, s32 *);
     extern void fn_800C8034(void *, void *, s32 *);
     extern void fn_800C9110(s32);
@@ -1624,7 +1624,7 @@ void fn_800C77A8(JointViewer *arg0) {
         }
     }
     if (*fl & 0x100) {
-        fn_80013E00(arg0->model, 0.0f);
+        modelReqAnim(arg0->model, 0.0f);
     }
     if (lbl_801AA1F8[0] != 0) {
         arg0->model->flags &= ~0x40;

@@ -819,7 +819,7 @@ s16 fn_8000ABE8(s32 a) {
     return *p;
 }
 
-void fn_8000AC5C(s32 arg0) {
+void pauseHold(s32 arg0) {
     s16 *p = &lbl_801AA1F8[1];
     s16 v = arg0;
     *p = 8;

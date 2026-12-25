@@ -5,7 +5,7 @@ extern s32 dbgPrintf(const char *, ...);
 extern void PSMTXIdentity(void *);
 extern void __assert(void *, int, void *);
 s32 dbgPrintf(const char *fmt, ...);
-void fn_8001AD14(u8 *);
+void modelRemoveShadows(u8 *);
 void PSMTXIdentity(void *);
 
 typedef struct GlTexImage {
@@ -33,7 +33,7 @@ static f32 tex_st[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.
 static u8 tex_dlist[0x30] = { 0x80, 0x00, 0x04, 0x00, 0x00, 0x01, 0x01, 0x02, 0x02, 0x03, 0x03 };
 static GlTexColor tex_color = { 0xFF, 0xFF, 0xFF, 0xFF };
 
-s32 fn_8001A544(u32 fmt, s32 w, s32 h) {
+s32 texGetSize(u32 fmt, s32 w, s32 h) {
     s32 size;
 
     switch (fmt) {
@@ -63,8 +63,8 @@ s32 fn_8001A544(u32 fmt, s32 w, s32 h) {
     return size;
 }
 
-void fn_8001A5DC(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
-    s32 size = fn_8001A544(table->image[no]->fmt, table->image[no]->width, table->image[no]->height);
+void texPrintInfo(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
+    s32 size = texGetSize(table->image[no]->fmt, table->image[no]->width, table->image[no]->height);
 
     dbgPrintf("tex %x numTexGroup %d\n", table, table->num);
     dbgPrintf("GroupNo %3d %x\n", no, table->image[no]);
@@ -131,7 +131,7 @@ void fn_8001A5DC(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     dbgPrintf("TlutNo  %3d %x\n", pal, table->image[no]->data[table->image[no]->num + pal]);
 }
 
-void fn_8001A908(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
+void texDrawPreview(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     extern void DCFlushRange();
     extern void GXSetVtxDesc();
     extern void GXClearVtxDesc();
@@ -232,7 +232,7 @@ void fn_8001A908(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     HSD_StateInvalidate(-1);
 }
 
-void fn_8001AD14(u8 *arg0) {
+void modelRemoveShadows(u8 *arg0) {
     s32 i;
     if (arg0 != NULL) {
         for (i = 0; i < 2; i++) {

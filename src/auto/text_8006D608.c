@@ -43,7 +43,7 @@ s32 taskSend(void *arg0);
 s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 extern void PSMTXCopy(void *dst, void *src);
 void PSMTXIdentity(void *);
-void fn_8002A064(u8 *arg0, void *arg1, u32 *arg2);
+void editAttackFlags(u8 *arg0, void *arg1, u32 *arg2);
 extern s32 taskSendAll(s32);
 extern void *memset(void *, int, u32);
 s32 sprintf(char *s, const char *fmt, ...);
@@ -535,7 +535,7 @@ u32 *fn_8006E5C0(void *a0, u8 *a1, u32 *p) {
 u32 *fn_8006E71C(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern void fn_8002A064(void *, void *, u32 *);
+    extern void editAttackFlags(void *, void *, u32 *);
     extern void scrDebugPrint(void *, char *);
     extern int sprintf(char *, char *, ...);
     extern u32 HSD_Rand(void);
@@ -557,7 +557,7 @@ u32 *fn_8006E71C(void *a0, u8 *a1, u32 *p) {
         *(f32 *)a = (f32)*b;
         break;
     case 2:
-        fn_8002A064(a0, a1, p);
+        editAttackFlags(a0, a1, p);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         *a = *b;
         *(s32 *)(a1 + 0x54) = *a;
@@ -567,7 +567,7 @@ u32 *fn_8006E71C(void *a0, u8 *a1, u32 *p) {
         *(s32 *)(a1 + 0x54) = *a & *b;
         break;
     case 4:
-        fn_8002A064(a0, a1, p);
+        editAttackFlags(a0, a1, p);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         *a &= ~*b;
         *(s32 *)(a1 + 0x54) = *a;
@@ -613,19 +613,19 @@ u32 *fn_8006E71C(void *a0, u8 *a1, u32 *p) {
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 13:
-        fn_8002A064(a0, a1, p);
+        editAttackFlags(a0, a1, p);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         *a &= *b;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 14:
-        fn_8002A064(a0, a1, p);
+        editAttackFlags(a0, a1, p);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         *a |= *b;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 15:
-        fn_8002A064(a0, a1, p);
+        editAttackFlags(a0, a1, p);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         *a ^= *b;
         *(s32 *)(a1 + 0x54) = *a;

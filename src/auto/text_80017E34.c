@@ -42,12 +42,12 @@ typedef struct ColObj {
     u8 pad3C[4];
 } ColObj;
 typedef struct ColList { u8 pad0[0x34]; s32 count; u8 pad38[4]; ColObj *objs; } ColList;
-s32 fn_80018120(u8 *, u8 *, f32 *);
-s32 fn_800182F0(u8 *, u8 *, f32 *);
-s32 fn_80018AB0(u8 *, u8 *, f32 *);
-s32 fn_80018E34(u8 *, u8 *, f32 *);
-s32 fn_80019234(u8 *, u8 *, f32 *);
-s32 fn_80019AC0(u8 *, u8 *, f32 *);
+s32 colSphereSphere(u8 *, u8 *, f32 *);
+s32 colSphereBox(u8 *, u8 *, f32 *);
+s32 colSphereBox2(u8 *, u8 *, f32 *);
+s32 colCapsuleSphere(u8 *, u8 *, f32 *);
+s32 colCapsuleBox(u8 *, u8 *, f32 *);
+s32 colCapsuleBox2(u8 *, u8 *, f32 *);
 extern f32 PSVECMag(void *);
 typedef struct RelocEntry {
     u32 count;
@@ -61,14 +61,14 @@ typedef struct RelocTable {
     u32 count;
     RelocEntry *entries[1];
 } RelocTable;
-extern s32 fn_80017E34(void *, s32, s32 *);
+extern s32 colTestSet(void *, s32, s32 *);
 typedef struct V3 { f32 x, y, z; } V3;
 extern s32 txgLoad(s32, s32);
 extern void *assetLoad(s32, s32);
 void *assetLoad(s32 arg0, s32 flags);
 extern void fn_8001A26C();
 extern void fn_8001A3A4();
-s32 fn_80017E34(void *list_, s32 arg1, s32 *a2) {
+s32 colTestSet(void *list_, s32 arg1, s32 *a2) {
     ColList *arg0 = (ColList *)list_;
     s32 count = 0;
     ColObj *p = arg0->objs;
@@ -84,18 +84,18 @@ s32 fn_80017E34(void *list_, s32 arg1, s32 *a2) {
             if ((ColObj *)a2 != p && !(fl & 3)) {
                 if (fl & 4) {
                     p->w = 0.0f;
-                    if (fn_80018120((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                    if (colSphereSphere((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
                 } else if (fl & 8) {
-                    if (fn_80018E34((u8 *)p, (u8 *)a2, p->vec) != 0) count++;
+                    if (colCapsuleSphere((u8 *)p, (u8 *)a2, p->vec) != 0) count++;
                     p->vec[0] *= -1.0f;
                     p->vec[1] *= -1.0f;
                     p->vec[2] *= -1.0f;
                 } else if (fl & 0x10) {
                     p->w = 0.0f;
-                    if (fn_800182F0((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                    if (colSphereBox((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
                 } else if (fl & 0x20) {
                     p->w = 0.0f;
-                    if (fn_80018AB0((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                    if (colSphereBox2((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
                 }
             }
         }
@@ -105,16 +105,16 @@ s32 fn_80017E34(void *list_, s32 arg1, s32 *a2) {
             if ((ColObj *)a2 != p && !(fl & 3)) {
                 if (fl & 4) {
                     p->w = 0.0f;
-                    if (fn_80018E34((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                    if (colCapsuleSphere((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
                 } else if (fl & 8) {
                     p->w = 0.0f;
-                    if (fn_80018E34((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                    if (colCapsuleSphere((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
                 } else if (fl & 0x10) {
                     p->w = 0.0f;
-                    if (fn_80019234((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                    if (colCapsuleBox((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
                 } else if (fl & 0x20) {
                     p->w = 0.0f;
-                    if (fn_80019AC0((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                    if (colCapsuleBox2((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
                 }
             }
         }
@@ -123,7 +123,7 @@ s32 fn_80017E34(void *list_, s32 arg1, s32 *a2) {
             fl = p->flags;
             if ((ColObj *)a2 != p && !(fl & 3) && (fl & 4)) {
                 p->w = 0.0f;
-                if (fn_800182F0((u8 *)a2, (u8 *)p, p->vec) != 0) {
+                if (colSphereBox((u8 *)a2, (u8 *)p, p->vec) != 0) {
                     count++;
                     p->vec[0] = -p->vec[0];
                     p->vec[1] = -p->vec[1];
@@ -135,7 +135,7 @@ s32 fn_80017E34(void *list_, s32 arg1, s32 *a2) {
     return count;
 }
 
-s32 fn_80018120(u8 *a, u8 *b, f32 *out) {
+s32 colSphereSphere(u8 *a, u8 *b, f32 *out) {
     extern void PSMTXMultVec(void *, f32 *, f32 *);
     extern f32 PSVECMag(void *);
     extern void mtxMultVecSR(f32 *, void *, f32 *, f32);
@@ -195,7 +195,7 @@ s32 fn_80018120(u8 *a, u8 *b, f32 *out) {
     return 1;
 }
 
-s32 fn_800182F0(u8 *a, u8 *b, f32 *out) {
+s32 colSphereBox(u8 *a, u8 *b, f32 *out) {
     extern void mtxMultVecSR(f32 *, void *, f32 *, f32);
     extern void PSMTXInverse(void *, f32 *);
     extern void PSMTXMultVec(void *, f32 *, f32 *);
@@ -413,7 +413,7 @@ have:
     return 1;
 }
 
-s32 fn_80018AB0(u8 *a, u8 *b, f32 *out) {
+s32 colSphereBox2(u8 *a, u8 *b, f32 *out) {
     extern void mtxMultVecSR(f32 *, void *, f32 *, f32);
     extern void PSMTXInverse(void *, f32 *);
     extern void PSMTXMultVec(void *, f32 *, f32 *);
@@ -544,7 +544,7 @@ s32 fn_80018AB0(u8 *a, u8 *b, f32 *out) {
     return 1;
 }
 
-s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
+s32 colCapsuleSphere(u8 *a, u8 *b, f32 *out) {
     extern void mtxMultVecSR(f32 *, void *, f32 *);
     extern f32 PSVECMag(void *);
     ColObj *ca = (ColObj *)a;
@@ -625,7 +625,7 @@ s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
     return 1;
 }
 
-s32 fn_80019234(u8 *a, u8 *b, f32 *out) {
+s32 colCapsuleBox(u8 *a, u8 *b, f32 *out) {
     extern void PSMTXInverse(void *, f32 *);
     extern void PSMTXMultVecSR(void *, f32 *, f32 *);
     ColObj *ca = (ColObj *)a;
@@ -783,7 +783,7 @@ s32 fn_80019234(u8 *a, u8 *b, f32 *out) {
     return 1;
 }
 
-s32 fn_80019AC0(u8 *a, u8 *b, f32 *out) {
+s32 colCapsuleBox2(u8 *a, u8 *b, f32 *out) {
     extern void PSMTXInverse(void *, f32 *);
     extern void PSMTXMultVecSR(void *, f32 *, f32 *);
     ColObj *ca = (ColObj *)a;

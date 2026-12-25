@@ -37,24 +37,24 @@ void taskDelete();
 void *taskFind(u32 arg0);
 
 struct EOwner;
-s32 *fn_80010700(s32 *arg0, s32 arg1);
+s32 *modelGetChild(s32 *arg0, s32 arg1);
 void modelUpdate(EOwner *p);
 extern void PSMTXCopy(void *dst, void *src);
 void modelGXProc(void *arg0, u32 arg1);
-void fn_80012F8C(void *arg0, void *arg1);
+void modelSetGObjData(void *arg0, void *arg1);
 void colSetEnable(s32 a0, s32 arg1);
-void fn_8001729C(F7NodeA *a, F7ListA *b);
+void colSetLink(F7NodeA *a, F7ListA *b);
 void colSetUnlink(F7NodeA *a, F7ListA *b);
-f32 fn_80017730(LstHead *arg0);
-void *fn_80017C74(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
+f32 colSumPush(LstHead *arg0);
+void *colTestShape(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
 extern s32 taskSendAll(s32);
 extern f32 PSVECMag(void *);
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
 f32 PSVECMag(void *);
-void fn_80047078(s32 arg0);
-void fn_80047678(void *arg0, s32 arg1);
-extern s32 fn_800492D4();
+void stageShake(s32 arg0);
+void stagePlayWallSound(void *arg0, s32 arg1);
+extern s32 shardTask();
 typedef struct {
     f32 x, y, z;
 } ShardVec;
@@ -189,7 +189,7 @@ static inline void initShardVel(ShardWork *work, s32 n, s32 type, f32 len) {
     }
 }
 
-s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
+s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type) {
     ShardVec v;
     f32 base[3];
     ShardPart *part;
@@ -207,12 +207,12 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
     if (owner->shardModels[param->modelNo] == NULL) {
         return 0;
     }
-    model = (ShardModel *)fn_80010700(owner->shardModels[param->modelNo], -1);
+    model = (ShardModel *)modelGetChild(owner->shardModels[param->modelNo], -1);
     if (model == NULL) {
         return 0;
     }
     owner->shardCount++;
-    work = (ShardWork *)taskCreate(6, fn_800492D4, 0xD68);
+    work = (ShardWork *)taskCreate(6, shardTask, 0xD68);
     if (work == NULL) {
         return 0;
     }
@@ -223,7 +223,7 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
         link = lbl_80200009;
         fn_801631CC(model->gobj, link, (s32)model->root);
         GObj_SetupGXLink(model->gobj, (void *)modelGXProc, 0x14, 0x80);
-        fn_80012F8C((void *)model->gobj, model);
+        modelSetGObjData((void *)model->gobj, model);
     }
     work->state = 0;
     work->unk4 = 0;
@@ -240,7 +240,7 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
     partNo = param->partNo;
     HSD_JObjClearFlagsAll(work->model->root, 0x10);
     work->num = work->model->num;
-    fn_8001729C((F7NodeA *)work->node, (F7ListA *)(lbl_801AA480 + 0x18));
+    colSetLink((F7NodeA *)work->node, (F7ListA *)(lbl_801AA480 + 0x18));
     colSetUnlink((F7NodeA *)work->node, (F7ListA *)(lbl_801AA480 + 0x18));
     work->unk54 = 0x2004;
     work->unk58 = 0x20;
@@ -330,18 +330,18 @@ static inline void normalizeVec(ShardVec *dst, ShardVec *src) {
     }
 }
 
-s32 fn_800492D4(ShardWork *work, u32 arg1) {
+s32 shardTask(ShardWork *work, u32 arg1) {
     extern u32 lbl_8019A858[];
     extern void HSD_JObjClearFlags(void *, s32);
     extern void HSD_JObjSetFlags(void *, s32);
     extern void HSD_JObjSetFlagsAll(void *, s32);
-    extern void *fn_80017C74(char *, s32, s32, s32, LstHead *);
-    extern f32 fn_80017730(LstHead *);
+    extern void *colTestShape(char *, s32, s32, s32, LstHead *);
+    extern f32 colSumPush(LstHead *);
     extern void PSMTXInverse(void *, void *);
     extern void PSMTXMultVecSR(void *, ShardVec *, ShardVec *);
     extern void vecBounce(f32 *, f32 *, f32);
-    extern void fn_80047678(s32, s32);
-    extern void fn_80047078(s32);
+    extern void stagePlayWallSound(s32, s32);
+    extern void stageShake(s32);
     extern void *fn_8016BC70(s32, s32, s32);
     extern void psSetUserFunc(s32, u32);
     extern void taskSendList(s32, s32, s32);
@@ -395,7 +395,7 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
                 bone = part->bone;
                 if (bone != NULL) {
                     HSD_JObjClearFlags(bone, 0x10);
-                    if (work->frame > 2 && fn_80017C74((char *)work->node, n, 4, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
+                    if (work->frame > 2 && colTestShape((char *)work->node, n, 4, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
                         ShardHit *hit;
                         ShardEntry *entry;
                         s32 k;
@@ -408,7 +408,7 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
                             }
                         }
                         if (!isLandingHit(flags)) {
-                            fn_80017730((LstHead *)(lbl_801AA480 + 0x18));
+                            colSumPush((LstHead *)(lbl_801AA480 + 0x18));
                             PSMTXInverse(first + 0x44, mtx);
                             normalizeVec(&dir, (ShardVec *)(lbl_801A8D78 + 0xF60));
                             PSMTXMultVecSR(mtx, (ShardVec *)(lbl_801A8D78 + 0xF60), &push);
@@ -419,7 +419,7 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
                             part->pos.z += push.z;
                             if (dir.y > 0.8f) {
                                 if ((n == 1 || n == 4) && work->bounces[n] < 4) {
-                                    fn_80047678(work->unk20, 3);
+                                    stagePlayWallSound(work->unk20, 3);
                                 }
                                 work->bounces[n]++;
                             }
@@ -441,7 +441,7 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
                             game->unk468 = 1.4f;
                             taskSendList(0x10, 0x800, 1);
                             if (n == 1 || n == 4) {
-                                fn_80047078(5);
+                                stageShake(5);
                             }
                         }
                     }
@@ -488,7 +488,7 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
     return 0;
 }
 
-s32 fn_80049834(ShardWork *work, s32 hide) {
+s32 shardReset(ShardWork *work, s32 hide) {
     s32 i;
     for (i = 1; i < work->num; i++) {
         ShardPart *part = &work->model->parts[i];
@@ -559,19 +559,19 @@ static inline f32 absf(f32 x) {
     return result;
 }
 
-extern s32 fn_80049C80();
-s32 fn_800498EC(char *arg0, s32 *arg1, f32 *arg2) {
+extern s32 stageBreakTask();
+s32 stageBreakCreate(char *arg0, s32 *arg1, f32 *arg2) {
     Fx498EC *work;
     s32 i;
     s32 n;
-    void *t = taskFind((u32)fn_80049C80);
+    void *t = taskFind((u32)stageBreakTask);
 
     if (t != NULL) {
         **(s32 **)((char *)t + 0x18) &= ~0x100;
         *(s32 *)((char *)t + 0x10) = 0x1E0;
         return -1;
     }
-    work = (Fx498EC *)taskCreate(6, (void *)fn_80049C80, 0xD68);
+    work = (Fx498EC *)taskCreate(6, (void *)stageBreakTask, 0xD68);
     if (work == NULL) {
         return 0;
     }
@@ -584,13 +584,13 @@ s32 fn_800498EC(char *arg0, s32 *arg1, f32 *arg2) {
     work->model = arg1;
     *arg1 |= 0x20;
     work->num = *(s32 *)((char *)work->model + 0x34);
-    fn_8001729C((F7NodeA *)work->node, (F7ListA *)(lbl_801AA480 + 0x18));
+    colSetLink((F7NodeA *)work->node, (F7ListA *)(lbl_801AA480 + 0x18));
     colSetUnlink((F7NodeA *)work->node, (F7ListA *)(lbl_801AA480 + 0x18));
     work->unk54 = 0x2004;
     work->unk58 = 0x20;
     work->entries = work->entryBuf;
     colSetEnable((s32)work->node, 2);
-    fn_80049834((void *)work, 0);
+    shardReset((void *)work, 0);
     modelUpdate((void *)work->model);
     for (i = 1; i < work->num; i++) {
         Part498EC *part = (Part498EC *)(*(char **)((char *)work->model + 0x38) + i * 0xB4);
@@ -653,7 +653,7 @@ s32 fn_800498EC(char *arg0, s32 *arg1, f32 *arg2) {
     return 0;
 }
 
-s32 fn_80049C80(ShardWork *work, u32 arg1) {
+s32 stageBreakTask(ShardWork *work, u32 arg1) {
     ShardPart *part;
     s32 active;
     s32 i;
@@ -666,7 +666,7 @@ s32 fn_80049C80(ShardWork *work, u32 arg1) {
             return 1;
         }
         if ((arg1 & 0x800) && ((ShardGame *)lbl_801A8D78)->unk58 == 0x3E9) {
-            fn_80049834((void *)work, 0);
+            shardReset((void *)work, 0);
             modelUpdate((void *)work->model);
             work->state = 0xF0;
             return 1;
@@ -681,7 +681,7 @@ s32 fn_80049C80(ShardWork *work, u32 arg1) {
         if (lbl_801AA1F8[0] == 0) {
             work->timer--;
             if (work->timer <= 0) {
-                fn_80049834((void *)work, 1);
+                shardReset((void *)work, 1);
                 modelUpdate((void *)work->model);
                 *(u32 *)work->owner |= 0x100;
                 work->state = 0xF0;
@@ -701,7 +701,7 @@ s32 fn_80049C80(ShardWork *work, u32 arg1) {
                     HSD_JObjClearFlags(bone, 0x10);
                     if (*(u32 *)work->owner & 0x10) {
                         if (work->frame > 30) {
-                            if (fn_80017C74((char *)work->node, n, 4, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
+                            if (colTestShape((char *)work->node, n, 4, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
                                 if (n == 0) {
                                     sndRequest(0x300, 0x403, 0x7F00, 0);
                                 }
@@ -709,7 +709,7 @@ s32 fn_80049C80(ShardWork *work, u32 arg1) {
                                 if (work->bounces[n] < 3) {
                                     active = 1;
                                 }
-                                fn_80017730((LstHead *)(lbl_801AA480 + 0x18));
+                                colSumPush((LstHead *)(lbl_801AA480 + 0x18));
                                 addVec(&part->pos, (ShardVec *)(lbl_801A8D78 + 0xF60));
                                 work->vel[n].y = 0.6f * -work->vel[n].y;
                                 work->rotX[n] = -work->rotX[n];
@@ -749,7 +749,7 @@ s32 fn_80049C80(ShardWork *work, u32 arg1) {
             }
             if (active == 0) {
                 *(u32 *)work->owner |= 0x100;
-                fn_80049834((void *)work, 1);
+                shardReset((void *)work, 1);
                 work->state = 0xF0;
             }
             if (*(u32 *)work->owner & 0x10) {

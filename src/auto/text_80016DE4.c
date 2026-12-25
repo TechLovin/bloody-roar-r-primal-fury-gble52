@@ -34,7 +34,7 @@ typedef struct { f32 x, y, z; } V3_17;
 typedef struct Sub17 { u32 flags; u8 pad[0xC]; f32 dir[3]; f32 f1C; u8 pad2[0x20]; } Sub17;
 typedef struct Node17 { u8 pad[0xC]; struct Node17 *next; u8 pad2[0x24]; s32 count; u8 pad3[4]; Sub17 *items; } Node17;
 extern f32 lbl_802002D4;
-extern s32 fn_80017E34(void *, s32, s32 *);
+extern s32 colTestSet(void *, s32, s32 *);
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
@@ -173,7 +173,7 @@ G16 *colSetCreate(s32 arg0, O16 *arg1) {
     return p;
 }
 
-G16 *fn_80016F08(s32 arg0, L16 *arg1) {
+G16 *colSetCreateIn(s32 arg0, L16 *arg1) {
     extern char lbl_801A8760[];
     extern void *heapAlloc(void *, s32);
     G16 *p;
@@ -270,7 +270,7 @@ void colSetChangeFlags(F7Set *a, s32 mode, s32 mask) {
     }
 }
 
-void fn_8001729C(F7NodeA *a, F7ListA *b) {
+void colSetLink(F7NodeA *a, F7ListA *b) {
     extern f32 lbl_802002D0;
     f32 z;
     a->unk20 = 0;
@@ -391,7 +391,7 @@ void colListDraw(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3) {
     }
 }
 
-f32 fn_800176BC(LstHead *arg0, void *arg1) {
+f32 colFindDeepest(LstHead *arg0, void *arg1) {
     f32 best = -1.0f;
     struct { u8 pad[0x860]; void *grp; void *slot; } *g = (void *)lbl_801A8D78;
     s32 i;
@@ -416,7 +416,7 @@ f32 fn_800176BC(LstHead *arg0, void *arg1) {
 }
 
 extern f32 lbl_802002D8;
-f32 fn_80017730(LstHead *arg0) {
+f32 colSumPush(LstHead *arg0) {
     f32 d[4];
     struct { u8 pad[0x860]; Node17 *grp; Sub17 *slot; u8 pad868[0x6F8]; f32 sum[4]; } *g = (void *)lbl_801A8D78;
     f32 *x = &g->sum[0];
@@ -457,7 +457,7 @@ f32 fn_80017730(LstHead *arg0) {
 
 extern void fn_8001A26C();
 extern void fn_8001A3A4();
-f32 fn_8001789C(s32 arg0, Node17 *arg1) {
+f32 colProjectPoint(s32 arg0, Node17 *arg1) {
     V4_17 *dst = (V4_17 *)(lbl_801A8D78 + 0xF60);
     V4_17 *src = (V4_17 *)&arg0;
     f32 ret;
@@ -480,7 +480,7 @@ f32 fn_8001789C(s32 arg0, Node17 *arg1) {
     return ret;
 }
 
-f32 fn_800179A8(s32 arg0, Node17 *arg1) {
+f32 colFindNearest(s32 arg0, Node17 *arg1) {
     u8 *g = lbl_801A8D78;
     Sub17 **ps = (Sub17 **)(g + 0x864);
     s32 *pi = (s32 *)(g + 0x60);
@@ -523,7 +523,7 @@ static inline void get_trans(f32 *v, f32 *m) {
 }
 
 
-f32 fn_80017AD4(char *arg0, Node17 *arg1, f32 lim) {
+f32 colFindGround(char *arg0, Node17 *arg1, f32 lim) {
     u8 *g = lbl_801A8D78;
     Sub17 **ps = (Sub17 **)(g + 0x864);
     s32 *pi = (s32 *)(g + 0x60);
@@ -567,7 +567,7 @@ f32 fn_80017AD4(char *arg0, Node17 *arg1, f32 lim) {
     return best;
 }
 
-void *fn_80017C74(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4) {
+void *colTestShape(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4) {
     s32 f;
     void *q;
     LstEnt *e;
@@ -592,7 +592,7 @@ void *fn_80017C74(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4) {
         if ((f & arg3) == 0 && (f & arg2) != 0) {
             if ((char *)e != arg0 || (*(u32 *)((char *)e + 0x2C) & 0x40000000)) {
                 e->chain = NULL;
-                if (fn_80017E34(q, (s32)arg0, (s32 *)rec)) {
+                if (colTestSet(q, (s32)arg0, (s32 *)rec)) {
                     e->chain = arg4->res;
                     arg4->res = e;
                     arg4->cnt++;
@@ -603,7 +603,7 @@ void *fn_80017C74(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4) {
     return arg4->res;
 }
 
-void *fn_80017D7C(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3) {
+void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3) {
     LstEnt *e;
     LstNode *p;
     void *q;
@@ -618,7 +618,7 @@ void *fn_80017D7C(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3) {
         f = e->flags;
         if ((f & arg2) == 0 && (f & arg1) != 0) {
             e->chain = NULL;
-            if (fn_80017E34(q, 0, arg0)) {
+            if (colTestSet(q, 0, arg0)) {
                 e->chain = arg3->res;
                 arg3->res = e;
                 arg3->cnt++;

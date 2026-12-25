@@ -55,21 +55,21 @@ static inline void cp8003F018r(void *dst, void *src, u32 n) {
 
 #define RP(p, o) (*(u8 **)((u8 *)(p) + (o)))
 
-void fn_800415A8(void *);
-void fn_800415C4(void *);
-void fn_80041500(u8 *);
+void chrClearThrow(void *);
+void chrClearJpAtk(void *);
+void chrClearSpAtk(u8 *);
 void seSetModelSounds(s32 arg0);
 typedef struct { u8 pad0[0x48]; void *p48; u8 pad1[0x2C]; void *p78; u8 pad2[0x2C]; void *pA8; u8 pad3[0x2C]; void *pD8; } FnObjA;
 typedef struct { u8 pad0[0x10]; void *p10; void *p14; void *p18; void *p1C; void *p20; void *p24; u8 pad1[0x84]; f32 fAC; } FnObjB;
 typedef struct { u8 pad[0xA0]; struct { u32 v, b, c; } ent[1]; } R_8004082C;
 typedef struct E40EF0 { s32 a; s16 b[4]; } E40EF0;
 typedef struct O40EF0 { u8 pad[0xac]; E40EF0 e[8]; } O40EF0;
-extern void fn_80040EF0();
-extern void fn_800406B0(void *);
-extern void fn_8004082C(void *);
-extern void fn_8004097C(void *);
-extern void fn_80040BC4();
-extern void fn_80040D18(void *);
+extern void opponentsInit();
+extern void opponentsInitArcade(void *);
+extern void opponentsInitSurvival(void *);
+extern void opponentsInitTimeAttack(void *);
+extern void opponentsInitTeamBattle();
+extern void opponentsInitOther(void *);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
 typedef struct S8003E6FCSrc {
@@ -98,7 +98,7 @@ typedef struct PlSt { u8 pad0[4]; s16 f4; u8 pad6[4]; s16 fA; u8 padC[0x10]; u32
 typedef struct GMode { u8 pad0[0x10]; s32 f10; u8 pad14[0x2C]; s32 f40; u8 pad44[0x18]; s32 f5C; u8 pad60[0x14]; s32 f74[16]; u8 padB4[0x5D8]; s32 f68C; } GMode;
 typedef struct StageTbl { s16 a[8]; s16 b[8]; s16 c[12]; s16 d[14]; s16 e[16]; s16 f[12]; s16 g[12]; s16 h[12]; s16 i[12]; } StageTbl;
 typedef struct PadSys { u8 pad0[0x28]; u32 f28; } PadSys;
-void fn_80041014();
+void opponentsSetCurrent();
 extern StageTbl lbl_8017F0A0;
 static s16 sTbl_8017F0A0[7] = { 1, 2, 3, 4, 5, 6, 7 };
 static s16 sTbl_8017F0B0[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
@@ -120,7 +120,7 @@ static s16 sTbl_8017F18C[8][16] = {
     { 3, 6, 8, 9, 10, 11, 12, 14, 15, 15, 15 },
     { 4, 8, 10, 12, 14, 15, 15, 15, 15, 15, 15 },
 };
-extern void fn_800239C4();
+extern void gameFixOpponent();
 extern void strcpy(void *, u32 *);
 extern char lbl_801A8760[];
 extern int heapAlloc();
@@ -143,32 +143,32 @@ extern void heapFree(void *, s32);
 
 struct EOwner;
 void modelUpdateAll(EOwner *p);
-s32 fn_80013EFC(void *arg0, f32 arg1);
+s32 modelReqAnimAt(void *arg0, f32 arg1);
 void colSetEnable(s32 a0, s32 arg1);
 extern u8 lbl_801AA6A0[];
 void *memcpy(void *, const void *, unsigned long);
 extern u8 lbl_801AA6A0[];
 extern s16 lbl_801AA12C[];
 void *memcpy(void *, const void *, unsigned long);
-extern void fn_800412E4();
+extern void cpuInitLevel();
 extern s32 fn_80024928();
-void fn_800239C4();
-extern s32 fn_8003DED8(void *, s32);
-extern void fn_8003E098();
+void gameFixOpponent();
+extern s32 rankingFind(void *, s32);
+extern void rankingInsert();
 s32 fn_80024858(void);
 s32 fn_80024928(void);
 extern u8 lbl_801A8C74[];
 extern s32 fn_8003FFA8(s32);
 extern s32 fn_8003E2E0(void *);
-extern void fn_80041340(s32, s32);
+extern void cpuUpdateLevel(s32, s32);
 s32 fn_8003FFA8(s32 arg0);
 s32 fn_8003FFD4(void);
 s32 fn_8003FFD4();
-extern void fn_8003FD24(s32, s32);
-extern s32 fn_8003FF88(s32);
-void fn_80041418(s32, s32);
-void fn_8003D3A4(void *p, s32 arg1);
-void fn_8003DD68(void *arg0, s32 arg1) {
+extern void replayStart(s32, s32);
+extern s32 replayState(s32);
+void cpuAddLevel(s32, s32);
+void chrUpdateModel(void *p, s32 arg1);
+void rankingInitTable(void *arg0, s32 arg1) {
     extern s32 lbl_801FF538;
     extern u32 lbl_801FE120;
     extern s32 lbl_80178A70[];
@@ -195,19 +195,19 @@ void fn_8003DD68(void *arg0, s32 arg1) {
     }
 }
 
-void fn_8003DE6C(s32 arg0) {
+void rankingInit(s32 arg0) {
     extern s32 lbl_801FF538;
     extern s32 lbl_801FF53C;
-    extern void fn_8003DD68(void *, s32);
+    extern void rankingInitTable(void *, s32);
     lbl_801FF538 = 0xA;
     lbl_801FF53C = 0;
-    fn_8003DD68(lbl_801AA6A0 + 0xEC, 0);
-    fn_8003DD68(lbl_801AA6A0 + 0x204, 1);
-    fn_8003DD68(lbl_801AA6A0 + 0x31C, 0);
-    fn_8003DD68(lbl_801AA6A0 + 0x434, 0);
+    rankingInitTable(lbl_801AA6A0 + 0xEC, 0);
+    rankingInitTable(lbl_801AA6A0 + 0x204, 1);
+    rankingInitTable(lbl_801AA6A0 + 0x31C, 0);
+    rankingInitTable(lbl_801AA6A0 + 0x434, 0);
 }
 
-s32 fn_8003DED8(void *a0, s32 arg1) {
+s32 rankingFind(void *a0, s32 arg1) {
     typedef struct { s32 w[7]; } E;
     extern u8 lbl_801AA6A0[];
     extern s32 lbl_801FF538;
@@ -257,7 +257,7 @@ s32 fn_8003DED8(void *a0, s32 arg1) {
     return -1;
 }
 
-void fn_8003E098(s32 idx, u8 *a, u8 *b, s32 kind) {
+void rankingInsert(s32 idx, u8 *a, u8 *b, s32 kind) {
     typedef struct { s32 w[7]; } Ent1C;
     extern u8 lbl_801AA6A0[];
     extern s32 lbl_801FF538;
@@ -297,7 +297,7 @@ s32 fn_8003E2E0(void *arg0) {
     return 0;
 }
 
-void *fn_8003E2E8(s32 arg0, s32 arg1) {
+void *rankingGetEntry(s32 arg0, s32 arg1) {
     u8 *p = (u8 *)arg1;
     switch (arg1) {
     case 0:
@@ -359,9 +359,9 @@ typedef struct {
 } E3E358Work;
 
 
-extern s32 fn_8003E650(s32 *, u32);
+extern s32 replayTask(s32 *, u32);
 
-void fn_8003E358(s32 *arg0, s32 arg1) {
+void replayInit(s32 *arg0, s32 arg1) {
     extern E3E358Work lbl_801ABBE8;
     extern char lbl_801A8760[];
     extern s32 *lbl_801FF540[2];
@@ -376,7 +376,7 @@ void fn_8003E358(s32 *arg0, s32 arg1) {
     lbl_801ABBE8.ctrl.unk30 = arg0;
     ctrl = &lbl_801ABBE8.ctrl;
     if (arg0 != 0) {
-        task = taskCreate(0x13, fn_8003E650, 8);
+        task = taskCreate(0x13, replayTask, 8);
         task[0] = 0;
         task[1] = arg1;
         ctrl->unk24[0] = arg0[5];
@@ -409,7 +409,7 @@ void fn_8003E358(s32 *arg0, s32 arg1) {
     }
 }
 
-void fn_8003E4A0(s32 arg0) {
+void replayFree(s32 arg0) {
     extern char lbl_801A8760[];
     extern E3E358Work lbl_801ABBE8;
     extern s32 lbl_801ABFF8[];
@@ -447,8 +447,8 @@ s32 fn_8003E648(s32 arg0) {
     return 0;
 }
 
-extern void fn_8003FA24(s32);
-s32 fn_8003E650(s32 *arg0, u32 arg1) {
+extern void replayUpdate(s32);
+s32 replayTask(s32 *arg0, u32 arg1) {
     if (arg1 != 0) {
         if (arg1 & 1) {
             arg0[0] = 0xF0;
@@ -461,7 +461,7 @@ s32 fn_8003E650(s32 *arg0, u32 arg1) {
         arg0[0]++;
     case 1:
         if (lbl_801AA1F8[0] == 0) {
-            fn_8003FA24(arg0[1]);
+            replayUpdate(arg0[1]);
         }
         break;
     case 0xF0:
@@ -473,7 +473,7 @@ s32 fn_8003E650(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-void fn_8003E6FC(s32 idx, s32 a, s32 unused, s32 b) {
+void replaySaveState(s32 idx, s32 a, s32 unused, s32 b) {
     extern u32 lbl_801ABBE8[];
     extern u8 lbl_801ABFF8[];
     u32 *e = (u32 *)((u8 *)lbl_801ABBE8 + idx * 0xD0);
@@ -527,25 +527,25 @@ void fn_8003E6FC(s32 idx, s32 a, s32 unused, s32 b) {
 
 #undef memcpy
 
-void fn_8003E984(FnObjA *a, FnObjA *b, FnObjB *c) {
+void replayUpdateModels(FnObjA *a, FnObjA *b, FnObjB *c) {
     seSetModelSounds(-1);
     if (a != NULL) {
         if (a->p48 != NULL) modelUpdateAll(a->p48);
         if (a->p78 != NULL) modelUpdateAll(a->p78);
         if (a->pA8 != NULL) modelUpdateAll(a->pA8);
         if (a->pD8 != NULL) modelUpdateAll(a->pD8);
-        fn_8003D3A4(a, 0);
+        chrUpdateModel(a, 0);
     }
     if (b != NULL) {
         if (b->p48 != NULL) modelUpdateAll(b->p48);
         if (b->p78 != NULL) modelUpdateAll(b->p78);
         if (b->pA8 != NULL) modelUpdateAll(b->pA8);
         if (b->pD8 != NULL) modelUpdateAll(b->pD8);
-        fn_8003D3A4(b, 0);
+        chrUpdateModel(b, 0);
     }
     if (c != NULL) {
         if (c->p10 != NULL) {
-            if (*(u32 *)c->p10 & 0x40) fn_80013EFC(c->p10, c->fAC);
+            if (*(u32 *)c->p10 & 0x40) modelReqAnimAt(c->p10, c->fAC);
             modelUpdateAll(c->p10);
         }
         if (c->p14 != NULL) modelUpdateAll(c->p14);
@@ -557,7 +557,7 @@ void fn_8003E984(FnObjA *a, FnObjA *b, FnObjB *c) {
     seSetModelSounds(0);
 }
 
-s32 fn_8003EAFC(s32 idx, s32 unused) {
+s32 replayLoadState(s32 idx, s32 unused) {
     extern FnEnt lbl_801ABBE8[];
     FnEnt *e = &lbl_801ABBE8[idx];
     FnEnt *tbl = lbl_801ABBE8;
@@ -647,12 +647,12 @@ s32 fn_8003EAFC(s32 idx, s32 unused) {
         CPR(e->unkC8, e->unkC0, c->unk48);
         CPR(e->unkCC, e->unkC4, c->unk4C);
     }
-    fn_8003E984((void *)a, (void *)b, (void *)c);
+    replayUpdateModels((void *)a, (void *)b, (void *)c);
     p->unk30->unk10 = e->unk6;
     return e->unk4;
 }
 
-void fn_8003F018(s32 idx, s32 a, s32 unused, s32 b) {
+void replaySaveAll(s32 idx, s32 a, s32 unused, s32 b) {
     extern S8003F018Dst lbl_801ABBE8[];
     extern u8 lbl_801ABFF8[];
     S8003F018Dst *e = &lbl_801ABBE8[idx];
@@ -696,7 +696,7 @@ void fn_8003F018(s32 idx, s32 a, s32 unused, s32 b) {
     }
 }
 
-s32 fn_8003F258(s32 arg0, s32 arg1) {
+s32 replayLoadAll(s32 arg0, s32 arg1) {
     extern s32 lbl_801ABBE8[];
     FnEnt *e = (FnEnt *)((char *)lbl_801ABBE8 + arg0 * 0xD0);
     FnObj *b = ((FnA *)&lbl_801AAFF8)->unk66C;
@@ -734,12 +734,12 @@ s32 fn_8003F258(s32 arg0, s32 arg1) {
         FN_CP(c->unk48, e->unkC0, e->unkC8);
         FN_CP(c->unk4C, e->unkC4, e->unkCC);
     }
-    fn_8003E984((void *)a, (void *)b, (void *)c);
+    replayUpdateModels((void *)a, (void *)b, (void *)c);
     p->unk30->unk10 = e->unk6;
     return e->unk4;
 }
 
-s32 fn_8003F524(void) {
+s32 replayAlloc(void) {
     extern FnEnt lbl_801ABBE8[];
     extern u8 lbl_801ABFF8[];
     FnEnt *tbl = lbl_801ABBE8;
@@ -843,8 +843,8 @@ s32 fn_8003F524(void) {
     return 0;
 }
 
-void fn_8003E6FC(s32, s32, s32, s32);
-void fn_8003FA24(s32 arg0) {
+void replaySaveState(s32, s32, s32, s32);
+void replayUpdate(s32 arg0) {
     extern s32 lbl_801ABFF8[];
     s32 *p = lbl_801ABFF8;
     switch (p[0]) {
@@ -852,7 +852,7 @@ void fn_8003FA24(s32 arg0) {
         break;
     case 1:
         if (p[4] == 0) {
-            fn_8003E6FC(p[1], p[3], 0, 0);
+            replaySaveState(p[1], p[3], 0, 0);
             p[4] = 0x14;
             p[1] = p[1] + 1;
             if (p[1] >= 3) {
@@ -872,7 +872,7 @@ void fn_8003FA24(s32 arg0) {
         p[3] = p[3] + 1;
         break;
     case 6:
-        fn_8003E6FC(p[1], p[3], 0, 1);
+        replaySaveState(p[1], p[3], 0, 1);
         p[4] = 0x168;
         p[1] = p[1] + 1;
         if (p[1] >= 3) {
@@ -884,7 +884,7 @@ void fn_8003FA24(s32 arg0) {
     }
 }
 
-u16 fn_8003FB54(s32 a, u16 v) {
+u16 replayInput(s32 a, u16 v) {
     extern s32 lbl_801ABFF8[];
     extern u16 *lbl_801FF540[2];
     s32 *p = lbl_801ABFF8;
@@ -930,10 +930,10 @@ u16 fn_8003FB54(s32 a, u16 v) {
     }
 }
 
-void fn_8003FC80(s32 arg0) {
+void replayPrepare(s32 arg0) {
     extern s32 lbl_801ABBE8[];
-    extern void fn_8003F018(s32, s32, s32, s32);
-    extern void fn_8003F524(s32, void *);
+    extern void replaySaveAll(s32, s32, s32, s32);
+    extern void replayAlloc(s32, void *);
     s32 *p = lbl_801ABBE8 + 0x104;
     s32 a, b;
     p[0] = 2;
@@ -944,36 +944,36 @@ void fn_8003FC80(s32 arg0) {
     p[5] = 0;
     p[6] = 0;
     p[7] = 0;
-    fn_8003F524(0, lbl_801ABBE8);
+    replayAlloc(0, lbl_801ABBE8);
     a = p[3];
-    fn_8003F018(3, a, 0, 0);
+    replaySaveAll(3, a, 0, 0);
 }
 
-void fn_8003FCF4(s32 arg0) {
+void replayRecord(s32 arg0) {
     extern s32 lbl_801ABFF8[];
     lbl_801ABFF8[0] = 1;
 }
 
-void fn_8003FD04(s32 arg0) {
+void replayPause(s32 arg0) {
     extern s32 lbl_801ABFF8[];
     lbl_801ABFF8[0] = 2;
 }
 
-void fn_8003FD14(s32 arg0) {
+void replayStop(s32 arg0) {
     extern s32 lbl_801ABFF8[];
     lbl_801ABFF8[0] = 0;
 }
 
-void fn_8003FD24(s32 arg0, s32 arg1) {
+void replayStart(s32 arg0, s32 arg1) {
     extern u8 lbl_801ABBE8[];
-    extern void fn_8003F018(s32, s32, s32, s32);
-    extern s32 fn_8003EAFC(s32, s32);
+    extern void replaySaveAll(s32, s32, s32, s32);
+    extern s32 replayLoadState(s32, s32);
     u8 *b = lbl_801ABBE8;
     s32 *g = (s32 *)(b + 0x410);
     g[0] = 3;
-    fn_8003F018(4, *(s32 *)(b + 0x41c), 0, 0);
+    replaySaveAll(4, *(s32 *)(b + 0x41c), 0, 0);
     if (arg0 < 0) {
-        g[3] = fn_8003EAFC(3, 0);
+        g[3] = replayLoadState(3, 0);
         if (g[3] < 0) {
             g[3] = 0x707;
         }
@@ -995,7 +995,7 @@ void fn_8003FD24(s32 arg0, s32 arg1) {
             p -= 0xD0;
             idx--;
         }
-        g[3] = fn_8003EAFC(idx, 0) + 1;
+        g[3] = replayLoadState(idx, 0) + 1;
         ((s32 *)g[12])[4]--;
         if (g[3] < 0) {
             g[3] = 0x707;
@@ -1004,8 +1004,8 @@ void fn_8003FD24(s32 arg0, s32 arg1) {
     padFlush(0);
 }
 
-extern s32 fn_8003F258(s32, s32);
-extern s32 fn_8003EAFC(s32, s32);
+extern s32 replayLoadAll(s32, s32);
+extern s32 replayLoadState(s32, s32);
 extern u32 HSD_Rand();
 extern s16 lbl_8017F0F4[16];
 void randShuffle();
@@ -1013,12 +1013,12 @@ void randShuffle();
 E3E358Entry lbl_801ABBE8[5];
 E3E358Ctrl lbl_801ABFF8;
 
-void fn_8003FE3C(s32 arg0, s32 arg1) {
+void replayRestart(s32 arg0, s32 arg1) {
     E3E358Entry *entries = lbl_801ABBE8;
     E3E358Ctrl *ctrl = &lbl_801ABFF8;
     ctrl->unk0[0] = 3;
     if (arg0 < 0) {
-        ctrl->unk0[3] = fn_8003EAFC(3, 0);
+        ctrl->unk0[3] = replayLoadState(3, 0);
         if (ctrl->unk0[3] < 0) {
             ctrl->unk0[3] = 0x707;
         }
@@ -1040,7 +1040,7 @@ void fn_8003FE3C(s32 arg0, s32 arg1) {
             entry--;
             idx--;
         }
-        ctrl->unk0[3] = fn_8003EAFC(idx, 0) + 1;
+        ctrl->unk0[3] = replayLoadState(idx, 0) + 1;
         ctrl->unk30[4]--;
         if (ctrl->unk0[3] < 0) {
             ctrl->unk0[3] = 0x707;
@@ -1053,14 +1053,14 @@ void fn_8003FF2C(s32 arg0) {
     lbl_801ABFF8.unk0[0] = 0;
 }
 
-void fn_8003FF3C(void) {
+void replayEnd(void) {
     s32 pad[2];
     lbl_801ABFF8.unk0[0] = 0;
-    lbl_801ABFF8.unk0[3] = fn_8003F258(4, 0);
+    lbl_801ABFF8.unk0[3] = replayLoadAll(4, 0);
     padFlush(0);
 }
 
-s32 fn_8003FF88(s32 arg0) {
+s32 replayState(s32 arg0) {
     s32 *p = (s32 *)&lbl_801ABFF8;
     if (arg0 < 0) {
         return p[0];
@@ -1078,7 +1078,7 @@ s32 fn_8003FFA8(s32 arg0) {
     return arg0;
 }
 
-void *fn_8003FFC8(void) {
+void *replayGetWork(void) {
     return &lbl_801ABFF8;
 }
 
@@ -1097,7 +1097,7 @@ s32 fn_8003FFD4(void) {
     return r;
 }
 
-void fn_80040014(PlSt *a, s32 arg1) {
+void opponentsForPlayer(PlSt *a, s32 arg1) {
     GMode *g = (GMode *)&lbl_801AAFF8;
     PadSt *pad;
     s32 i;
@@ -1242,11 +1242,11 @@ void fn_80040014(PlSt *a, s32 arg1) {
             a->ent[g->f40 - 1].f6 = 4;
             break;
         }
-        fn_80041014(arg1);
+        opponentsSetCurrent(arg1);
     }
 }
 
-void fn_800406B0(void *arg) {
+void opponentsInitArcade(void *arg) {
     PlSt *a = arg;
     GMode *g = (GMode *)&lbl_801AAFF8;
     s16 sel = lbl_801AA12C[2];
@@ -1277,7 +1277,7 @@ void fn_800406B0(void *arg) {
     a->ent[g->f40 - 1].flags |= 6;
 }
 
-void fn_8004082C(void *arg) {
+void opponentsInitSurvival(void *arg) {
     PlSt *a = arg;
     GMode *g = (GMode *)&lbl_801AAFF8;
     u32 num = 7;
@@ -1306,7 +1306,7 @@ void fn_8004082C(void *arg) {
     a->ent[g->f40 - 1].flags |= 2;
 }
 
-void fn_8004097C(void *arg) {
+void opponentsInitTimeAttack(void *arg) {
     PlSt *a = arg;
     GMode *g = (GMode *)&lbl_801AAFF8;
     s16 sel = 4;
@@ -1337,7 +1337,7 @@ void fn_8004097C(void *arg) {
 }
 
 void randShuffle();
-void fn_80040AD8(u8 *arg0) {
+void opponentsInitTeam(u8 *arg0) {
     s32 *g = (s32 *)&lbl_801AAFF8;
     u32 *w = (u32 *)(arg0 + 0xAC) + *(s16 *)(arg0 + 0x34) * 3;
     s32 i;
@@ -1364,8 +1364,8 @@ void fn_80040AD8(u8 *arg0) {
     }
 }
 
-void fn_80040AD8();
-void fn_80040BC4(PlSt *a, s32 arg1) {
+void opponentsInitTeam();
+void opponentsInitTeamBattle(PlSt *a, s32 arg1) {
     GMode *g = (GMode *)&lbl_801AAFF8;
     s16 sel = lbl_801AA12C[2];
     s32 i;
@@ -1391,10 +1391,10 @@ void fn_80040BC4(PlSt *a, s32 arg1) {
     }
     a->ent[0].flags |= 1;
     a->ent[g->f40 - 1].flags |= 6;
-    fn_80040AD8(a, arg1);
+    opponentsInitTeam(a, arg1);
 }
 
-void fn_80040D18(void *arg) {
+void opponentsInitOther(void *arg) {
     PlSt *a = arg;
     GMode *g = (GMode *)&lbl_801AAFF8;
     s16 sel = lbl_801AA12C[2];
@@ -1434,7 +1434,7 @@ void randShuffle(s16 *arg0, s32 arg1) {
     }
 }
 
-void fn_80040EF0(PlSt *arg0, s32 arg1) {
+void opponentsInit(PlSt *arg0, s32 arg1) {
     O40EF0 *p = (O40EF0 *)arg0;
     GSt *g = &lbl_801AAFF8;
     s32 i;
@@ -1450,16 +1450,16 @@ void fn_80040EF0(PlSt *arg0, s32 arg1) {
         p = (O40EF0 *)((u8 *)p + 0x60);
     }
     switch (g->f10) {
-    case 2: fn_800406B0(arg0); break;
-    case 5: fn_8004082C(arg0); break;
-    case 6: fn_8004097C(arg0); break;
-    case 9: fn_80040BC4(arg0, arg1); break;
+    case 2: opponentsInitArcade(arg0); break;
+    case 5: opponentsInitSurvival(arg0); break;
+    case 6: opponentsInitTimeAttack(arg0); break;
+    case 9: opponentsInitTeamBattle(arg0, arg1); break;
     case 0: case 1: case 3: case 4: case 7: case 8: case 10: case 11: case 12: case 13:
-    default: fn_80040D18(arg0); break;
+    default: opponentsInitOther(arg0); break;
     }
 }
 
-void fn_80041014(s32 arg0) {
+void opponentsSetCurrent(s32 arg0) {
     u8 *g = (u8 *)&lbl_801AAFF8;
     C800410A0 *p;
     s32 cur;
@@ -1474,14 +1474,14 @@ void fn_80041014(s32 arg0) {
     *(E800410A0 **)(g + 0xA0) = &p->e[cur];
     *(s32 *)(g + 0x44) = (*(E800410A0 **)(g + 0xA0))->w[2];
     *(s32 *)(g + 0x30) = (*(E800410A0 **)(g + 0xA0))->w[3];
-    fn_800239C4(arg0);
+    gameFixOpponent(arg0);
 }
 
-int fn_800410A0(s32 arg0) {
+int opponentsNext(s32 arg0) {
     extern s32 fn_80024858(void);
     extern s32 fn_80024928(void);
-    extern void fn_8004082C(C800410A0 *, s32);
-    extern void fn_80040AD8(C800410A0 *, s32);
+    extern void opponentsInitSurvival(C800410A0 *, s32);
+    extern void opponentsInitTeam(C800410A0 *, s32);
     extern s16 lbl_801AA12C[];
     u8 *g = (u8 *)&lbl_801AAFF8;
     C800410A0 *c;
@@ -1497,10 +1497,10 @@ int fn_800410A0(s32 arg0) {
             return 1;
         }
         if (fn_80024928() != 0) {
-            fn_8004082C(c, arg0);
+            opponentsInitSurvival(c, arg0);
         }
         c->idx += 1;
-        fn_80041014(arg0);
+        opponentsSetCurrent(arg0);
         return 0;
     }
     if (*(s32 *)(g + 0x10) == 2) {
@@ -1515,13 +1515,13 @@ int fn_800410A0(s32 arg0) {
     }
     c->idx += 1;
     if (*(s32 *)(g + 0x10) == 9) {
-        fn_80040AD8(c, arg0);
+        opponentsInitTeam(c, arg0);
     }
-    fn_80041014(arg0);
+    opponentsSetCurrent(arg0);
     return 0;
 }
 
-void fn_800412E4(void) {
+void cpuInitLevel(void) {
     s32 *g = (s32 *)&lbl_801AAFF8;
     if (g[4] == 5) {
         g[0x50 / 4] = g[0x48 / 4] * 12;
@@ -1536,7 +1536,7 @@ void fn_800412E4(void) {
     }
 }
 
-void fn_80041340(s32 arg0, s32 arg1) {
+void cpuUpdateLevel(s32 arg0, s32 arg1) {
     s32 *g = (s32 *)&lbl_801AAFF8;
     if (g[4] == 5) {
         g[0x14] = g[0x12] * 12;
@@ -1557,7 +1557,7 @@ void fn_80041340(s32 arg0, s32 arg1) {
     if (g[0x14] > 0xFF) g[0x14] = 0xFF;
 }
 
-void fn_80041418(s32 arg0, s32 arg1) {
+void cpuAddLevel(s32 arg0, s32 arg1) {
     s32 *g = (s32 *)&lbl_801AAFF8;
     s32 t = g[0x14] + arg0;
     if (t < 0) {
@@ -1583,7 +1583,7 @@ void fn_80041468(s16 *p) {
     }
 }
 
-void fn_80041500(u8 *a) {
+void chrClearSpAtk(u8 *a) {
     s16 *p = (s16 *)a;
     int i;
     *(s32 *)(a + 0x500) = 0;
@@ -1602,14 +1602,14 @@ void fn_80041500(u8 *a) {
     }
 }
 
-void fn_800415A8(void *arg0) {
+void chrClearThrow(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x7D8) = 0;
     M2C_FIELD(arg0, s16 *, 0x7DC) = -1;
     M2C_FIELD(arg0, s16 *, 0x7DE) = 0;
     M2C_FIELD(arg0, s16 *, 0x7E4) = -1;
 }
 
-void fn_800415C4(void *arg0) {
+void chrClearJpAtk(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x7E8) = 0;
     M2C_FIELD(arg0, s16 *, 0x7EC) = -1;
     M2C_FIELD(arg0, s16 *, 0x7EE) = 0;

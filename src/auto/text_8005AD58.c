@@ -57,15 +57,15 @@ s32 packClose(s32 arg0);
 s32 assetFreeByFlags(u32 arg0, u32 arg1);
 s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 lbl_801AA12C[];
-void fn_8002354C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
-extern void fn_8002FBC8(void);
+void gamePreload(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
+extern void fightCreate(void);
 extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
-extern void fn_8002FBC8();
-void fn_800245C0(s32 a, s32 b);
+extern void fightCreate();
+void gameStartSelect(s32 a, s32 b);
 extern s32 taskSendAll(s32);
 extern void textPutPos(s16, s16);
 extern void textPutColor(u32);
-void fn_8002FBC8(void);
+void fightCreate(void);
 extern void fadeStart(s16, u16);
 extern void fadeFromTo(u32, f32, f32, f32);
 void textPutFlagsOr(u32);
@@ -463,7 +463,7 @@ s32 fn_8005B9A8(s32 *p, u32 arg1) {
     s32 s0, s1, s2;
     s32 t;
     u8 *g;
-    extern void fn_8002FBC8();
+    extern void fightCreate();
     extern void fadeSetHold(s16);
     extern u8 fadeGetDone(void);
     if (arg1 != 0) {
@@ -500,8 +500,8 @@ s32 fn_8005B9A8(s32 *p, u32 arg1) {
         while (s1 == s2) {
             s2 = b.v[(u32)((u16)HSD_Rand() * 12) >> 16];
         }
-        fn_8002354C(s0, s1, 0, s2, 1, 2);
-        fn_8002FBC8(0);
+        gamePreload(s0, s1, 0, s2, 1, 2);
+        fightCreate(0);
         g = (u8 *)&lbl_801AAFF8;
         *(s32 *)(g + 0x44) = s0;
         chrCreate(0, 0x10, s1, 0, 0, 0x4B, 0);
@@ -655,7 +655,7 @@ s32 fn_8005C084(s32 arg0) {
     extern void drawInit(s32, s32);
     extern void pauseInit(s32);
     extern void frameLoopBegin(void);
-    extern void fn_800245C0(s32, s32);
+    extern void gameStartSelect(s32, s32);
     extern s32 movieGetState(void);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void padUpdate(void);
@@ -693,7 +693,7 @@ s32 fn_8005C084(s32 arg0) {
     }
     frameInit(0);
     frameLoopBegin();
-    fn_800245C0(8, 1);
+    gameStartSelect(8, 1);
     ((SysWork *)lbl_801A8D78)->result = 0;
     ((SysWork *)lbl_801A8D78)->unk50 = 0;
     while (((SysWork *)lbl_801A8D78)->result >= 0) {

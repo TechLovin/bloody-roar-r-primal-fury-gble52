@@ -12,7 +12,7 @@ typedef struct ArObj {
     s16 *map24; s16 *map28; s32 count;
     f32 *mtx30; s32 *p34; s32 n38; u8 *p3C;
 } ArObj;
-extern void fn_80015F44(f32 *, void *, s32, f32);
+extern void motLerpKey(f32 *, void *, s32, f32);
 extern void fn_800160D0(void);
 
 #define AN_ZERO(p) do { (p)->w0 = 0; (p)->w4 = 0; (p)->f8 = z; (p)->pC = 0; (p)->fn20 = 0; (p)->n24 = 0; } while (0)
@@ -140,13 +140,13 @@ typedef struct Obj14 {
     u8 pad3C[4];
 } Obj14;
 extern f32 lbl_802002A4;
-s32 fn_80014E2C(Obj14 *, s32, s32);
-s32 fn_80014E90(Obj14 *, s32, s32, f32);
+s32 motBankCheck(Obj14 *, s32, s32);
+s32 motBankStart(Obj14 *, s32, s32, f32);
 void heapFree();
 int heapAlloc();
 s32 dbgPrintf(const char *fmt, ...);
 extern void heapFree(void *, s32);
-extern void fn_80013F24();
+extern void jointInit();
 f32 lbl_8017C1A8[3] = { 1.0f, 0.0f, 0.0f };
 f32 lbl_8017C1B4[16] = {
     0.0f, 0.0f, 0.0f, 0.0f,
@@ -155,7 +155,7 @@ f32 lbl_8017C1B4[16] = {
     0.0f, 0.0f, 0.0f, 0.0f,
 };
 void PSMTXIdentity(void *);
-void fn_80013F24(Obj80013F24 *o) {
+void jointInit(Obj80013F24 *o) {
     *(u32 *)o = 0;
     *(u32 *)((char *)o + 0xA8) = 0;
     *(u32 *)((char *)o + 0xAC) = 0;
@@ -170,11 +170,11 @@ void fn_80013F24(Obj80013F24 *o) {
     V4Copy_800160D4((V4_80015F44 *)&o->f[12], (V4_80015F44 *)&lbl_8017C1B4[12]);
 }
 
-Fn14010Elem *fn_80014010(Fn14010Src *arg0, s32 arg1, s32 arg2) {
+Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2) {
     extern char lbl_801A8760[];
     extern void *heapAlloc(void *, u32);
-    extern void fn_80015998(void *, s32);
-    extern void fn_80014BF0(void *, s32);
+    extern void motClear(void *, s32);
+    extern void motInitJointGroups(void *, s32);
     s32 size;
     Fn14010Elem *r;
     Fn14010Elem *p;
@@ -213,18 +213,18 @@ Fn14010Elem *fn_80014010(Fn14010Src *arg0, s32 arg1, s32 arg2) {
     for (i = 0; i < arg2; i++) {
         r->unk34[i] = 0;
     }
-    fn_80015998(r, 0);
-    fn_80014BF0(r, 0);
+    motClear(r, 0);
+    motInitJointGroups(r, 0);
     return r;
 }
 
-void fn_800142F4(s32 arg0) {
+void motFree(s32 arg0) {
     if (arg0 != 0) {
         heapFree(lbl_801A8760, arg0);
     }
 }
 
-void fn_80014324(Obj14 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void motSetBank(Obj14 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 i;
     if (arg2 < arg0->unk38) {
         for (i = 0; i < arg1; i++) {
@@ -233,17 +233,17 @@ void fn_80014324(Obj14 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-s32 fn_800143EC(Obj14 *arg0, s32 arg1) {
+s32 motFindBank(Obj14 *arg0, s32 arg1) {
     s32 i;
     for (i = 0; i < arg0->unk38; i++) {
-        if (fn_80014E2C(arg0, arg0->unk34[i], arg1) != 0) {
+        if (motBankCheck(arg0, arg0->unk34[i], arg1) != 0) {
             return i;
         }
     }
     return -1;
 }
 
-s32 fn_80014478(Obj14 *arg0, s32 arg1, f32 farg0) {
+s32 motStart(Obj14 *arg0, s32 arg1, f32 farg0) {
     s32 i;
     f32 z = lbl_802002A4;
     arg0->unkC = z;
@@ -253,14 +253,14 @@ s32 fn_80014478(Obj14 *arg0, s32 arg1, f32 farg0) {
         arg0->flags ^= 4;
     }
     for (i = 0; i < arg0->unk38; i++) {
-        if (fn_80014E90(arg0, arg0->unk34[i], arg1, farg0) != 0) {
+        if (motBankStart(arg0, arg0->unk34[i], arg1, farg0) != 0) {
             return i;
         }
     }
     return -1;
 }
 
-s32 fn_80014540(s32 *arg0) {
+s32 motApplyFlip(s32 *arg0) {
     s32 temp_r4;
 
     temp_r4 = *arg0;
@@ -272,17 +272,17 @@ s32 fn_80014540(s32 *arg0) {
     return 0;
 }
 
-s32 fn_80014570(Obj14 *arg0, Obj14 *arg1, s32 arg2) {
+s32 motFindBankOf(Obj14 *arg0, Obj14 *arg1, s32 arg2) {
     s32 i;
     for (i = 0; i < arg1->unk38; i++) {
-        if (fn_80014E2C(arg0, arg1->unk34[i], arg2) != 0) {
+        if (motBankCheck(arg0, arg1->unk34[i], arg2) != 0) {
             return i;
         }
     }
     return -1;
 }
 
-s32 fn_800145E8(Obj14 *arg0, Obj14 *arg1, s32 arg2, f32 farg0) {
+s32 motStartFrom(Obj14 *arg0, Obj14 *arg1, s32 arg2, f32 farg0) {
     s32 i;
     f32 z = lbl_802002A4;
     arg0->unkC = z;
@@ -292,14 +292,14 @@ s32 fn_800145E8(Obj14 *arg0, Obj14 *arg1, s32 arg2, f32 farg0) {
         arg0->flags ^= 4;
     }
     for (i = 0; i < arg1->unk38; i++) {
-        if (fn_80014E90(arg0, arg1->unk34[i], arg2, farg0) != 0) {
+        if (motBankStart(arg0, arg1->unk34[i], arg2, farg0) != 0) {
             return i;
         }
     }
     return -1;
 }
 
-s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
+s32 motCopyOne(ArObj *a, ArObj *b, s32 n) {
     ArEnt *e, *se;
     ArNode *node;
     s32 i, j, k;
@@ -362,9 +362,9 @@ s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
         e->pC = t;
         nf = node->flags;
         if (nf & 0x02000000) {
-            if (nf & 1) { ds = &e->s[0]; ss = &se->s[0]; ds->fn20 = (void *)fn_80015F44; ds->n24 = 8; }
-            if (nf & 2) { ds = &e->s[1]; ss = &se->s[1]; ds->fn20 = (void *)fn_80015F44; ds->n24 = 8; }
-            if (nf & 0x1C) { ds = &e->s[2]; ss = &se->s[2]; ds->fn20 = (void *)fn_80015F44; ds->n24 = 8; }
+            if (nf & 1) { ds = &e->s[0]; ss = &se->s[0]; ds->fn20 = (void *)motLerpKey; ds->n24 = 8; }
+            if (nf & 2) { ds = &e->s[1]; ss = &se->s[1]; ds->fn20 = (void *)motLerpKey; ds->n24 = 8; }
+            if (nf & 0x1C) { ds = &e->s[2]; ss = &se->s[2]; ds->fn20 = (void *)motLerpKey; ds->n24 = 8; }
         } else if (nf & 0x04000000) {
             if (nf & 1) { ds = &e->s[0]; ss = &se->s[0]; ds->fn20 = (void *)fn_800160D0; ds->n24 = 0x28; }
             if (nf & 2) { ds = &e->s[1]; ss = &se->s[1]; ds->fn20 = (void *)fn_800160D0; ds->n24 = 0x28; }
@@ -387,28 +387,28 @@ s32 fn_8001469C(ArObj *a, ArObj *b, s32 n) {
     return 1;
 }
 
-extern void fn_80015F44(f32 *, void *, s32, f32);
+extern void motLerpKey(f32 *, void *, s32, f32);
 extern void fn_800160D0(void);
-extern s32 fn_8001469C(ArObj *, ArObj *, s32);
-void fn_80014B04(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+extern s32 motCopyOne(ArObj *, ArObj *, s32);
+void motCopy(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 i;
     for (i = 0; i < arg2; i++) {
-        fn_8001469C((ArObj *)(arg0 + i * 0x40), (ArObj *)(arg1 + i * 0x40), arg4);
+        motCopyOne((ArObj *)(arg0 + i * 0x40), (ArObj *)(arg1 + i * 0x40), arg4);
     }
 }
 
-u32 fn_80014DE4(s32 *arg0, s32 arg1);
-s32 fn_80014B68(s32 *arg0, s32 arg1) {
+u32 motBankGet(s32 *arg0, s32 arg1);
+s32 motExists(s32 *arg0, s32 arg1) {
     s32 i;
     for (i = 0; i < arg0[0x38 / 4]; i++) {
-        if (fn_80014DE4(((s32 **)arg0[0x34 / 4])[i], arg1) != 0) {
+        if (motBankGet(((s32 **)arg0[0x34 / 4])[i], arg1) != 0) {
             return 1;
         }
     }
     return 0;
 }
 
-void fn_80014BF0(Fn14BF0 *a) {
+void motInitJointGroups(Fn14BF0 *a) {
     if (a->cnt >= 0x5A) {
         f32 z;
         a->p24 = lbl_8017C234;
@@ -434,8 +434,8 @@ void fn_80014BF0(Fn14BF0 *a) {
     }
 }
 
-u32 fn_80014DE4(s32 *arg0, s32 arg1);
-u32 fn_80014DE4(s32 *arg0, s32 arg1) {
+u32 motBankGet(s32 *arg0, s32 arg1);
+u32 motBankGet(s32 *arg0, s32 arg1) {
     s16 a;
     if (arg0 == 0) {
         return 0;
@@ -447,7 +447,7 @@ u32 fn_80014DE4(s32 *arg0, s32 arg1) {
     return ((u32 *)arg0[2])[arg1 - a];
 }
 
-s32 fn_80014E2C(Obj14 *arg0, s32 arg1, s32 arg2) {
+s32 motBankCheck(Obj14 *arg0, s32 arg1, s32 arg2) {
     s16 a;
     s16 *p = (s16 *)arg1;
     if (p == 0) {
@@ -464,9 +464,9 @@ s32 fn_80014E2C(Obj14 *arg0, s32 arg1, s32 arg2) {
     return 1;
 }
 
-s32 fn_80014E90(Obj14 *arg0, s32 arg1, s32 arg2, f32 farg0) {
-    extern void fn_800156A8(void *, s32);
-    extern s32 fn_80014F68(void *);
+s32 motBankStart(Obj14 *arg0, s32 arg1, s32 arg2, f32 farg0) {
+    extern void motBeginBlend(void *, s32);
+    extern s32 motBindTracks(void *);
     typedef struct {
         u32 flags;
         u8 pad4[0x10];
@@ -499,10 +499,10 @@ s32 fn_80014E90(Obj14 *arg0, s32 arg1, s32 arg2, f32 farg0) {
         o->unk14 = farg0;
     }
     if (!(o->flags & 0x80)) {
-        fn_800156A8(o, 0);
+        motBeginBlend(o, 0);
     }
     o->flags &= ~2;
-    return fn_80014F68(o);
+    return motBindTracks(o);
 }
 
 static inline void setSubValue(ArSub *s, f32 *v) {
@@ -518,7 +518,7 @@ static inline void scaleAbout(ArSub *s, f32 *y, f32 *z, f32 *center, f32 scale) 
     *z = scale * (*z - center[2]) + center[2];
 }
 
-s32 fn_80014F68(void *arg) {
+s32 motBindTracks(void *arg) {
     ArObj *a = (ArObj *)arg;
     f32 *c = lbl_8017C1A8;
     ArEnt *e;
@@ -556,9 +556,9 @@ s32 fn_80014F68(void *arg) {
         e->pC = t;
         nf = node->flags;
         if (nf & 0x02000000) {
-            if (nf & 1) { ds = &e->s[0]; ds->fn20 = (void *)fn_80015F44; ds->n24 = 8; }
-            if (nf & 2) { ds = &e->s[1]; ds->fn20 = (void *)fn_80015F44; ds->n24 = 8; }
-            if (nf & 0x1C) { ds = &e->s[2]; ds->fn20 = (void *)fn_80015F44; ds->n24 = 8; }
+            if (nf & 1) { ds = &e->s[0]; ds->fn20 = (void *)motLerpKey; ds->n24 = 8; }
+            if (nf & 2) { ds = &e->s[1]; ds->fn20 = (void *)motLerpKey; ds->n24 = 8; }
+            if (nf & 0x1C) { ds = &e->s[2]; ds->fn20 = (void *)motLerpKey; ds->n24 = 8; }
         } else if (nf & 0x04000000) {
             if (nf & 1) { ds = &e->s[0]; ds->fn20 = (void *)fn_800160D0; ds->n24 = 0x28; }
             if (nf & 2) { ds = &e->s[1]; ds->fn20 = (void *)fn_800160D0; ds->n24 = 0x28; }
@@ -661,7 +661,7 @@ s32 fn_80014F68(void *arg) {
     return 1;
 }
 
-void fn_80015538(f32 *m) {
+void mtxOrthonormalize(f32 *m) {
     f32 x[3], y[3], z[3];
 
     x[0] = 1.0f;
@@ -699,7 +699,7 @@ static inline void concatMtx(f32 *out, f32 *a, f32 *b) {
     PSMTXConcat(a, b, out);
 }
 
-void fn_800156A8(ArObj *o, s32 unused) {
+void motBeginBlend(ArObj *o, s32 unused) {
     ArEnt *e;
     Xf *c;
     s32 i;
@@ -746,14 +746,14 @@ void fn_800156A8(ArObj *o, s32 unused) {
             V4Copy_800160D4((V4_80015F44 *)e->s[2].f10, (V4_80015F44 *)&lbl_8017C1B4[8]);
             resetXf(c);
             concatMtx(o->mtx30, o->mtx30, (f32 *)(o->p3C + 0xcc));
-            fn_80015538(o->mtx30);
+            mtxOrthonormalize(o->mtx30);
             c->flags &= ~0x10;
         }
     }
 }
 
 extern u8 lbl_8017C1F4[];
-void fn_80015998(ArObj *a) {
+void motClear(ArObj *a) {
     ArEnt *e;
     s32 i, j;
     u8 *t;
@@ -781,16 +781,16 @@ void fn_80015998(ArObj *a) {
     }
 }
 
-extern void fn_800160D4(void *, f32, f32, f32);
-extern void fn_800167D4(BlendObj *, s32, f32, f32, f32);
+extern void motEvalTrack(void *, f32, f32, f32);
+extern void motBlendToRest(BlendObj *, s32, f32, f32, f32);
 static inline void scaleAboutV(f32 *v, f32 *y, f32 *z, f32 *center, f32 scale) {
     v[0] = scale * (v[0] - center[0]) + center[0];
     *y = scale * (*y - center[1]) + center[1];
     *z = scale * (*z - center[2]) + center[2];
 }
 
-s32 fn_80015AD8(ArObj *o) {
-    extern void fn_800156A8(void *, s32);
+s32 motUpdate(ArObj *o) {
+    extern void motBeginBlend(void *, s32);
     typedef struct { u32 flags; f32 trans[4]; f32 rot[4]; f32 scale[4]; } Xf;
     f32 *s = lbl_8017C1A8;
     f32 limit = 0.0f;
@@ -820,8 +820,8 @@ s32 fn_80015AD8(ArObj *o) {
                 o->f0C = t + mx;
             }
             o->flags |= 0x40;
-            fn_800156A8(o, 0);
-            fn_80014F68(o);
+            motBeginBlend(o, 0);
+            motBindTracks(o);
             fl = o->flags;
         }
     }
@@ -842,7 +842,7 @@ s32 fn_80015AD8(ArObj *o) {
         for (j = 0; j < 3; j++) {
             if (e->s[j].pC != 0) {
                 u32 tf = *(u32 *)e->s[j].pC;
-                fn_800160D4(&e->s[j], o->f0C, limit, o->f18);
+                motEvalTrack(&e->s[j], o->f0C, limit, o->f18);
                 if (fl & 4) {
                     if (tf & 1) {
                         if (e->flags & 0x100) {
@@ -893,7 +893,7 @@ s32 fn_80015AD8(ArObj *o) {
                 }
                 c->flags |= 0x1C0;
             } else if (e->s[j].w0 & 2) {
-                fn_800167D4((BlendObj *)&e->s[j], j, o->f0C, limit, o->f18);
+                motBlendToRest((BlendObj *)&e->s[j], j, o->f0C, limit, o->f18);
                 c->flags |= 0x1C0;
             }
         }
@@ -906,7 +906,7 @@ s32 fn_80015AD8(ArObj *o) {
     return 1;
 }
 extern f32 lbl_802002C0;
-void fn_80015F44(f32 *out, void *arg1, s32 idx, f32 t) {
+void motLerpKey(f32 *out, void *arg1, s32 idx, f32 t) {
     f32 *times = *(f32 **)((u8 *)arg1 + 0x10);
     u16 *keys = (u16 *)(*(u8 **)((u8 *)arg1 + 0x14) + idx * 8);
     f32 t0 = times[idx];
@@ -931,7 +931,7 @@ void fn_800160D0(void) {
 
 }
 
-void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
+void motEvalTrack(void *arg0, f32 t, f32 t1, f32 t0) {
     Anim_800160D4 *a = arg0;
     Trk_800160D4 *trk = a->trk;
     V4_80015F44 v;
@@ -1017,7 +1017,7 @@ void fn_800160D4(void *arg0, f32 t, f32 t1, f32 t0) {
     V4Copy_800160D4(a->out, &a->cur);
 }
 
-void fn_800167D4(BlendObj *o, s32 idx, f32 a, f32 b, f32 c) {
+void motBlendToRest(BlendObj *o, s32 idx, f32 a, f32 b, f32 c) {
     f32 *src;
     f32 *out;
     f32 t;
@@ -1044,7 +1044,7 @@ void fn_800167D4(BlendObj *o, s32 idx, f32 a, f32 b, f32 c) {
     out[3] = t * (src[3] - o->v[3]) + o->v[3];
 }
 
-s32 fn_800168C4(AnimObj *obj, s32 idx, f32 val) {
+s32 motTimeToKey(AnimObj *obj, s32 idx, f32 val) {
     AnimTbl *t = obj->inner->tbl;
     f32 *vals = t->vals;
     f32 *p;
@@ -1061,7 +1061,7 @@ s32 fn_800168C4(AnimObj *obj, s32 idx, f32 val) {
     return idx - 1;
 }
 
-f32 fn_80016924(AnimObj *obj, s32 idx) {
+f32 motKeyToTime(AnimObj *obj, s32 idx) {
     AnimTbl *t = obj->inner->tbl;
     f32 *vals = t->vals;
     if (t->a < 0 && idx < t->count) {
@@ -1070,7 +1070,7 @@ f32 fn_80016924(AnimObj *obj, s32 idx) {
     return lbl_802002A0;
 }
 
-extern void fn_80016B90(u32 *p);
+extern void motPrintFlags(u32 *p);
 extern char lbl_8017C3A4[];
 extern char lbl_8017C3CC[];
 extern char lbl_801FD928;
@@ -1078,7 +1078,7 @@ extern char lbl_801FD92C;
 
 #pragma push
 #pragma opt_common_subs off
-void fn_8001695C(void *arg0) {
+void motDebugPrint(void *arg0) {
     Rnd1695C_In *in;
     s32 i;
     f32 *v;
@@ -1086,7 +1086,7 @@ void fn_8001695C(void *arg0) {
     f32 start, end;
 
     if (((Rnd1695C *)arg0)->f1C != NULL) {
-        fn_80016B90((u32 *)arg0);
+        motPrintFlags((u32 *)arg0);
         dbgPrintf(lbl_8017C3A4, ((Rnd1695C *)arg0)->f0, ((Rnd1695C *)arg0)->f20, ((Rnd1695C *)arg0)->fC, ((Rnd1695C *)arg0)->f10);
         dbgPrintf(lbl_8017C3CC, secToIndex(((Rnd1695C *)arg0)->fC),
                     secToIndex(start = (in = ((Rnd1695C *)arg0)->f1C)->f8), start,
@@ -1103,7 +1103,7 @@ void fn_8001695C(void *arg0) {
 }
 #pragma pop
 
-void fn_80016B90(u32 *p) {
+void motPrintFlags(u32 *p) {
     u32 flags;
     u32 i;
     dbgPrintf((char *)&lbl_801FD9D4);
@@ -1142,7 +1142,7 @@ s32 motRelocate(u8 *arg0) {
     return 0;
 }
 
-void fn_80016CD0(Node24 *p, int n) {
+void colListInit(Node24 *p, int n) {
     int i;
     for (i = 0; i < n; i++, p++) {
         p->a = 1;

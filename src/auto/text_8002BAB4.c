@@ -42,7 +42,7 @@ typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; HudGauge g
 
 #define BE_SC(n, d) ((f32)(n) * (100.0f / (f32)(d) / 100.0f))
 
-typedef struct { u8 pad[0x24]; s32 unk24; u8 pad2[4]; s32 unk2C; u8 pad3[4]; s32 unk34; s32 unk38; s32 unk3C; } fn_8002DE9C_Ent;
+typedef struct { u8 pad[0x24]; s32 unk24; u8 pad2[4]; s32 unk2C; u8 pad3[4]; s32 unk34; s32 unk38; s32 unk3C; } trainingInfoDraw_Ent;
 extern s32 lbl_8017E328[];
 extern void textPutPos(s16, s16);
 extern void textPutSizeDepth(u8, u8, u8);
@@ -64,7 +64,7 @@ typedef struct S8002BD0C {
     s32 unk1B4, unk1B8;
     u8 unk1BC[0x64];
 } S8002BD0C;
-extern u16 fn_8003A930(void *, s32);
+extern u16 inputMapButtons(void *, s32);
 void spriteBegin(s32, s32);
 void spriteCurSetTex(s8 a, s8 b, s8 c);
 void spriteCurSetPos(s16 arg0, s16 arg1);
@@ -74,8 +74,8 @@ typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
 extern u32 lbl_801A8C34[];
 s32 *taskCreate(s32, void *, s32);
-s32 fn_8002BBA8(s32 *arg0, u32 arg1);
-s32 fn_8002BD0C(S8002BD0C *p, u32 arg);
+s32 hudTask(s32 *arg0, u32 arg1);
+s32 hudTaskTraining(S8002BD0C *p, u32 arg);
 extern s16 lbl_801AA1F8[];
 void *memset(void *, int, unsigned long);
 s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2);
@@ -91,21 +91,21 @@ typedef struct PadInput {
     u8 pad2C[0x14];
 } PadInput;
 extern PadInput lbl_801A8C74[];
-void *fn_8002BAB4(s32 arg0, s32 arg1) {
+void *hudCreate(s32 arg0, s32 arg1) {
     void *r;
     switch (arg0) {
     case 0:
         if (arg1 == 0) {
-            r = taskCreate(9, fn_8002BBA8, 0x220);
+            r = taskCreate(9, hudTask, 0x220);
         } else {
-            r = taskCreateFirst(9, fn_8002BBA8, 0x220);
+            r = taskCreateFirst(9, hudTask, 0x220);
         }
         break;
     case 1:
         if (arg1 == 0) {
-            r = taskCreate(9, fn_8002BD0C, 0x220);
+            r = taskCreate(9, hudTaskTraining, 0x220);
         } else {
-            r = taskCreateFirst(9, fn_8002BD0C, 0x220);
+            r = taskCreateFirst(9, hudTaskTraining, 0x220);
         }
         break;
     }
@@ -124,11 +124,11 @@ void *fn_8002BAB4(s32 arg0, s32 arg1) {
 
 extern f32 lbl_802004B0, lbl_802004BC, lbl_802004C0, lbl_802004D0, lbl_802004D4, lbl_802004D8, lbl_802004DC, lbl_802004E0;
 extern f64 lbl_802004E8;
-extern void fn_8002BEEC(void *);
-extern void fn_8002C48C(void *);
-extern void fn_8002CE14(void *);
+extern void hudUpdateLife(void *);
+extern void hudUpdateBeast(void *);
+extern void hudUpdateCombo(void *);
 extern s32 fn_8003FFA8(s32);
-s32 fn_8002BBA8(s32 *arg0, u32 arg1) {
+s32 hudTask(s32 *arg0, u32 arg1) {
     s32 v = *(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 8);
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -147,14 +147,14 @@ s32 fn_8002BBA8(s32 *arg0, u32 arg1) {
     case 1:
         if (lbl_801AA1F8[0] == 0) {
             if (v >= 1 && v <= 5) {
-                fn_8002BEEC(arg0);
+                hudUpdateLife(arg0);
             }
             if (v >= 1 && v <= 5 && fn_8003FFA8(-1) == 0) {
-                fn_8002C48C(arg0);
+                hudUpdateBeast(arg0);
             }
             if (v >= 4 && v <= 5) {
                 if (fn_8003FFA8(-1) == 0) {
-                    fn_8002CE14(arg0);
+                    hudUpdateCombo(arg0);
                 } else {
                     arg0[1] &= ~0x820;
                 }
@@ -172,7 +172,7 @@ s32 fn_8002BBA8(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-void fn_80036C2C(char *arg0, s32 arg1);
+void lifeDamage(char *arg0, s32 arg1);
 
 static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32 flag)
 {
@@ -263,7 +263,7 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
     if (G51F[4] == 4) {
         if (B->unk120 & 0x40000000) p->unk40 = 60;
         if (p->unk40 != 0) p->unk40--;
-        if (p->unk40 == 0) fn_80036C2C((char *)A, 0xC8);
+        if (p->unk40 == 0) lifeDamage((char *)A, 0xC8);
     }
 }
 
@@ -295,11 +295,11 @@ static inline void hudReset(S8002BD0C *p) {
     p->unk124 = 0;
     p->unk120 = 0;
     p->unk11C = 0;
-    fn_80036C2C(p->unk8, 0xC8);
-    fn_80036C2C(p->unkC, 0xC8);
+    lifeDamage(p->unk8, 0xC8);
+    lifeDamage(p->unkC, 0xC8);
 }
 
-s32 fn_8002BD0C(S8002BD0C *p, u32 arg) {
+s32 hudTaskTraining(S8002BD0C *p, u32 arg) {
     u32 *player;
     if (arg != 0) {
         if (arg & 1) {
@@ -325,9 +325,9 @@ s32 fn_8002BD0C(S8002BD0C *p, u32 arg) {
             if (lbl_801A8C34[10] & 0x100000) {
                 hudReset(p);
             }
-            fn_8002BEEC(p);
-            fn_8002C48C(p);
-            fn_8002CE14(p);
+            hudUpdateLife(p);
+            hudUpdateBeast(p);
+            hudUpdateCombo(p);
         }
         break;
     case 0xF0:
@@ -341,7 +341,7 @@ s32 fn_8002BD0C(S8002BD0C *p, u32 arg) {
     return 0;
 }
 
-void fn_8002BEEC(void *arg) {
+void hudUpdateLife(void *arg) {
     HudSelf *self = arg;
 
     {
@@ -456,7 +456,7 @@ void fn_8002BEEC(void *arg) {
     }
 }
 
-void fn_8002C48C(void *arg) {
+void hudUpdateBeast(void *arg) {
     HudSelf *self = arg;
 
     {
@@ -609,7 +609,7 @@ void fn_8002C48C(void *arg) {
     }
 }
 
-void fn_8002CE14(void *arg0)
+void hudUpdateCombo(void *arg0)
 {
     s32 pad[2];
     HudSelf *self = arg0;
@@ -628,9 +628,9 @@ typedef struct KeyLog {
     u32 buttons[0x19];
 } KeyLog;
 
-void fn_8002D4B8(u8 *arg0) {
-    extern void fn_8002D6C8(void *, s32);
-    extern void fn_8002D7B8(void *);
+void keyLogUpdate(u8 *arg0) {
+    extern void keyLogPush(void *, s32);
+    extern void keyLogDraw(void *);
     u32 held;
     s32 mask = 0xF0F7F;
     KeyLog *log = (KeyLog *)(arg0 + 0x140);
@@ -642,8 +642,8 @@ void fn_8002D4B8(u8 *arg0) {
 
     held = lbl_801A8C74[log->player].held & mask;
     pressed = lbl_801A8C74[log->player].pressed & mask;
-    held = fn_8003A930(lbl_801AA6A0 + (log->player << 4) + 0x914, held);
-    pressed = fn_8003A930(lbl_801AA6A0 + (log->player << 4) + 0x914, pressed);
+    held = inputMapButtons(lbl_801AA6A0 + (log->player << 4) + 0x914, held);
+    pressed = inputMapButtons(lbl_801AA6A0 + (log->player << 4) + 0x914, pressed);
     if (log->idleTime >= 0x3C && pressed != 0) {
         memset(log->buttons, 0, sizeof(log->buttons));
         log->held = 0;
@@ -668,23 +668,23 @@ void fn_8002D4B8(u8 *arg0) {
         flags = (cnt >= 2) ? 0x80000000 : 0;
         flags |= dir;
         if (flags & 0x7FFFFFFF) {
-            fn_8002D6C8(log, flags);
+            keyLogPush(log, flags);
             flags = 0;
         }
         if (b10 != 0) {
-            fn_8002D6C8(log, flags | 0x10);
+            keyLogPush(log, flags | 0x10);
             flags = 0;
         }
         if (b20 != 0) {
-            fn_8002D6C8(log, flags | 0x20);
+            keyLogPush(log, flags | 0x20);
             flags = 0;
         }
         if (b40 != 0) {
-            fn_8002D6C8(log, flags | 0x40);
+            keyLogPush(log, flags | 0x40);
             flags = 0;
         }
         if (b80 != 0) {
-            fn_8002D6C8(log, flags | 0x80);
+            keyLogPush(log, flags | 0x80);
         }
         if (cnt >= 2) {
             if (log->count == 0x19) {
@@ -695,10 +695,10 @@ void fn_8002D4B8(u8 *arg0) {
         }
         log->held = held;
     }
-    fn_8002D7B8(log);
+    keyLogDraw(log);
 }
 
-void fn_8002D6C8(s32 *a, s32 v) {
+void keyLogPush(s32 *a, s32 v) {
     if (a[1] == 0x19) {
         a[4] = a[5];
         a[5] = a[6];
@@ -731,7 +731,7 @@ void fn_8002D6C8(s32 *a, s32 v) {
     a[1] = a[1] + 1;
 }
 
-void fn_8002D7B8(u32 *arg0) {
+void keyLogDraw(u32 *arg0) {
     s8 a, b, c;
     int i;
 
@@ -790,10 +790,10 @@ typedef struct InputLog {
     s32 idleTime;
     u32 buttons[0x19];
 } InputLog;
-extern void fn_8002DBD0(s32 *, s32);
-extern void fn_8002DCC0(void *);
+extern void attackLogPush(s32 *, s32);
+extern void attackLogDraw(void *);
 extern void *memset(void *, int, u32);
-void fn_8002DACC(void *arg0) {
+void attackLogUpdate(void *arg0) {
     s32 temp_r3;
     u8 *temp_r31 = (u8 *)arg0 + 0x140;
     s32 var_r30 = 0;
@@ -819,7 +819,7 @@ void fn_8002DACC(void *arg0) {
                 var_r30 |= 8;
             }
             if (var_r30 & 0xFFFFFFF7) {
-                fn_8002DBD0((s32 *)temp_r31, var_r30);
+                attackLogPush((s32 *)temp_r31, var_r30);
             }
         }
         *(s32 *)(temp_r31 + 0x78) = 0;
@@ -829,10 +829,10 @@ void fn_8002DACC(void *arg0) {
             *(s32 *)(temp_r31 + 0x78) = temp_r3 + 1;
         }
     }
-    fn_8002DCC0(temp_r31);
+    attackLogDraw(temp_r31);
 }
 
-void fn_8002DBD0(s32 *a, s32 arg1) {
+void attackLogPush(s32 *a, s32 arg1) {
     if (a[0x74 / 4] == 0x19) {
         a[0x7C / 4] = a[0x80 / 4];
         a[0x80 / 4] = a[0x84 / 4];
@@ -865,7 +865,7 @@ void fn_8002DBD0(s32 *a, s32 arg1) {
     a[0x74 / 4] = a[0x74 / 4] + 1;
 }
 
-void fn_8002DCC0(void *arg0) {
+void attackLogDraw(void *arg0) {
     InputLog *log = arg0;
     s32 i;
 
@@ -918,9 +918,9 @@ static inline void beginText(s32 x, s32 y, s32 width, s32 height) {
     textPutColor(-1);
 }
 
-void fn_8002DE9C(u8 *arg0) {
+void trainingInfoDraw(u8 *arg0) {
     s32 v, x, j, i;
-    fn_8002DE9C_Ent *ents[2];
+    trainingInfoDraw_Ent *ents[2];
     s32 a, n;
     s32 damage;
     s32 hits;
@@ -945,8 +945,8 @@ void fn_8002DE9C(u8 *arg0) {
         }
         x = 0x1D4;
     }
-    ents[0] = (fn_8002DE9C_Ent *)(arg0 + 0xB8);
-    ents[1] = (fn_8002DE9C_Ent *)(arg0 + 0xFC);
+    ents[0] = (trainingInfoDraw_Ent *)(arg0 + 0xB8);
+    ents[1] = (trainingInfoDraw_Ent *)(arg0 + 0xFC);
     x = 0x30;
     for (i = 0; i < 2; i++) {
         beginText(x, 0x97, 0x10, 0x10);

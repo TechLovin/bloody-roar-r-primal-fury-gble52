@@ -1,7 +1,9 @@
 address	symbol	old_symbol	evidence
+0x80006680	sysInitOS	fn_80006680	calls OSInit, VIInit and DVDInit
 0x800066C8	sysHeapInit	fn_800066C8	takes the main heap from the arena and calls heapInit
 0x80006718	mathInitTables	fn_80006718	fills the sine table (0x4000 steps) and the arc tangent table
 0x80006854	mathAtan2	fn_80006854	arc tangent of arg0 / arg1 in all four quadrants, 0x10000 to a full turn, from the table
+0x80006BA0	vecGetYaw	fn_80006BA0	mathAtan2 of a vector's z and x
 0x80006BC8	vecGetPitch	fn_80006BC8	mathAtan2 of y and the length in the xz plane
 0x80006C5C	vecFromAngles	fn_80006C5C	unit vector from a yaw and a pitch, from the sine table
 0x80006CBC	vecFromAnglesScaled	fn_80006CBC	vecFromAngles times a length
@@ -25,6 +27,7 @@ address	symbol	old_symbol	evidence
 0x8000790C	heapAllocEnd	fn_8000790C	allocates from the end of the largest free block
 0x800079B4	heapRealloc	fn_800079B4	frees the block, allocates arg2 bytes and copies the data if it moved; allocates if arg1 is NULL
 0x80007A48	heapGetLargestFree	fn_80007A48	returns the usable size of the largest free block
+0x80007A84	heapReport	fn_80007A84	counts a heap's used and free blocks; the output is compiled out
 0x80007B18	heapCountFree	fn_80007B18	returns the number of free blocks
 0x80007B64	heapCountUsed	fn_80007B64	returns the number of used blocks
 0x80007BB0	heapDrawMap	fn_80007BB0	draws each free block of the heap as a yellow line
@@ -86,6 +89,7 @@ address	symbol	old_symbol	evidence
 0x8000A9C4	menuAdjustValueDir	fn_8000A9C4	menuAdjustValue that returns the direction, 1 or -1
 0x8000AB10	dbgPrintOnOff	fn_8000AB10	prints "Off" or "On "
 0x8000AB60	sysClearState	fn_8000AB60	clears the global state block
+0x8000AC5C	pauseHold	fn_8000AC5C	stops the game for N frames
 0x8000AC94	pauseInit	fn_8000AC94	clears the pause state; its argument picks one of four setups
 0x8000AD30	pauseExit	fn_8000AD30	frees the pause menu's work memory
 0x8000AD80	pauseUpdate	fn_8000AD80	start button pauses and resumes the game; prints "PAUSE"
@@ -94,6 +98,7 @@ address	symbol	old_symbol	evidence
 0x8000B22C	sysReset	fn_8000B22C	stops the pads, blacks the screen and calls OSResetSystem
 0x8000B278	sysCheckReset	fn_8000B278	resets the console when the reset flag is set, no file request is left and the button is released
 0x8000B310	dbgPanic	fn_8000B310	takes a format string and arguments, then stops with a write to address 1
+0x8000B380	dbgInitMemGraph	fn_8000B380	fills the parts of a memory use graph: used and free megabytes with their colours
 0x8000B5C8	dbgPrintMemory	fn_8000B5C8	prints the memory statistics with dbgPrintf at debug level 2 and up
 0x8000B7A4	dbgReportMemory	fn_8000B7A4	the same statistics as dbgPrintMemory for the debug report, compiled out
 0x8000B7E8	randGet	fn_8000B7E8	linear congruential generator, returns 15 bits
@@ -198,18 +203,24 @@ address	symbol	old_symbol	evidence
 0x80010120	modelListInit	fn_80010120	empties the list of loaded models
 0x80010144	modelGetCount	fn_80010144	returns the number of loaded models
 0x80010160	modelGetNth	fn_80010160	returns the Nth loaded model
+0x800101EC	ptrListCount	fn_800101EC	counts the entries of a zero-terminated pointer list
 0x80010210	modelCreate	fn_80010210	loads an archive's Nth model, makes its joints and adds it to the list
 0x8001040C	modelFree	fn_8001040C	frees a model and takes it off the list
 0x80010494	modelFreeTree	fn_80010494	modelFree with the model's children
 0x800105A8	modelFreeAll	fn_800105A8	frees every loaded model with its children
+0x8001066C	modelAddChildren	fn_8001066C	makes N more models from the same archive and links them as the model's children
+0x80010700	modelGetChild	fn_80010700	returns a model (0) or its Nth child, unless its flag 0x20000 is set
 0x80010778	axisToMtxSRT	fn_80010778	axisToMtx with a scale and a translation
 0x80010A64	jointMakeMtx	fn_80010A64	local matrix of a model joint from its position, rotation and scale
 0x80010BAC	jobjMakeMtx	fn_80010BAC	the matrix callback modelHookJoints puts into the jobj's class
+0x80011238	jobjFindJoint	fn_80011238	HSD_JObjWalkTree callback: keeps the Nth jobj and dobj for modelInitJoints
 0x800112E8	modelInitJoints	fn_800112E8	finds the jobj and dobj of each joint and keeps its rest matrix
+0x800114F0	modelHookJoints	fn_800114F0	puts jobjMakeMtx into the joints' jobjs (0), takes it out (1), sets or clears their flags (2, 3)
 0x800115E8	modelAnimate	fn_800115E8	marks changed joints dirty and runs the jobj animation
 0x800116E4	jobjUpdateMtx	fn_800116E4	HSD_JObjWalkTree callback: sets up the matrix if it is dirty
 0x80011750	modelUpdate	fn_80011750	animates a model and sets up its matrices as its flags ask
 0x80011864	modelUpdateAll	fn_80011864	animates a model and sets up all of its matrices
+0x80011974	modelUpdateRootMtx	fn_80011974	sets up the matrix of the root joint
 0x80011B38	modelSetAngle	fn_80011B38	turns a model to an angle about its vertical axis, keeps its position
 0x80011F5C	modelRotate	fn_80011F5C	turns a model by an angle about its vertical axis, keeps its position
 0x800123B8	modelSetPos	fn_800123B8	moves a model so that its root joint is at a position
@@ -221,6 +232,14 @@ address	symbol	old_symbol	evidence
 0x80012B20	modelShiftJoints	fn_80012B20	moves the matrices below the root joint by the root's movement since the last update
 0x80012BE4	modelDrawFlat	fn_80012BE4	draws a model in one colour
 0x80012E54	modelGXProc	fn_80012E54	draw callback of a model's gobj
+0x80012F8C	modelSetGObjData	fn_80012F8C	calls GObj_InitUserData with an empty free function
+0x80012FBC	modelShowDObj	fn_80012FBC	hides (0) or shows (1) the dobj of one joint
+0x80013048	jobjShowOtherDObjs	fn_80013048	HSD_JObjWalkTree callback of modelShowOtherDObjs
+0x800130F8	modelShowOtherDObjs	fn_800130F8	hides (0) or shows (1) every dobj but one
+0x80013174	camCreate	fn_80013174	makes the camera of a loaded archive
+0x800131E4	camLoad	fn_800131E4	loads an archive and makes its camera
+0x80013260	camFreeAll	fn_80013260	frees every camera gobj (id 0)
+0x800132CC	camGXProc	fn_800132CC	draw callback of a camera gobj: sets the camera and draws the scene through it
 0x80013358	lightCreate	fn_80013358	makes a loaded archive's Nth light set
 0x8001345C	lightLoad	fn_8001345C	loads an archive and makes its Nth light set
 0x8001356C	lightFreeAll	fn_8001356C	frees every light gobj (id 0x6000)
@@ -237,33 +256,459 @@ address	symbol	old_symbol	evidence
 0x80013B24	fogGXProc	fn_80013B24	draw callback of a fog gobj
 0x80013B80	fogOn	fn_80013B80	sets the current fog if the fog option is on
 0x80013BC4	fogOff	fn_80013BC4	HSD_FogSet(0)
+0x80013BE8	modelCountAnims	fn_80013BE8	counts the entries of a model's joint, material or shape animation list
+0x80013C70	modelAddAnim	fn_80013C70	adds a model's Nth animation with HSD_JObjAddAnimAll and starts it
+0x80013E00	modelReqAnim	fn_80013E00	HSD_JObjReqAnimAll on a model
+0x80013E24	aobjFindLongest	fn_80013E24	HSD_ForeachAnim callback of modelGetAnimFrame
+0x80013E48	modelGetAnimFrame	fn_80013E48	returns the current and the end frame of a model's longest animation
+0x80013EFC	modelReqAnimAt	fn_80013EFC	HSD_JObjReqAnimAll on a model with a start frame
+0x80013F24	jointInit	fn_80013F24	sets a model joint to its defaults
+0x80014010	motCreate	fn_80014010	allocates motion players with their joint tracks for a model
+0x800142F4	motFree	fn_800142F4	frees what motCreate allocated
+0x80014324	motSetBank	fn_80014324	puts a motion bank into one bank slot of N players
+0x800143EC	motFindBank	fn_800143EC	returns the bank slot that has a motion number
+0x80014478	motStart	fn_80014478	starts a motion number at a frame, returns its bank slot
+0x80014540	motApplyFlip	fn_80014540	carries out a requested change between the normal and the mirrored joint map
+0x80014570	motFindBankOf	fn_80014570	motFindBank with another player's banks
+0x800145E8	motStartFrom	fn_800145E8	motStart with another player's banks
+0x8001469C	motCopyOne	fn_8001469C	copies one player's state and tracks to another
+0x80014B04	motCopy	fn_80014B04	motCopyOne for N players
+0x80014B68	motExists	fn_80014B68	tells whether any bank of a player has a motion number
+0x80014BF0	motInitJointGroups	fn_80014BF0	sets the body part bits of each joint and the mirror tables for models of 90 joints and more
+0x80014DE4	motBankGet	fn_80014DE4	returns a motion number's data from a bank
+0x80014E2C	motBankCheck	fn_80014E2C	tells whether a bank has a motion number and clears the player's motion
+0x80014E90	motBankStart	fn_80014E90	starts a motion number from one bank
+0x80014F68	motBindTracks	fn_80014F68	connects the motion's tracks to the joints and sets their first keys
+0x80015538	mtxOrthonormalize	fn_80015538	makes a matrix's axes unit length and right-angled
+0x800156A8	motBeginBlend	fn_800156A8	keeps the joints' present pose as the start of a blend
+0x80015998	motClear	fn_80015998	sets a player's joint tracks to their defaults
+0x80015AD8	motUpdate	fn_80015AD8	advances a player's time, loops or ends the motion and poses the joints
+0x80015F44	motLerpKey	fn_80015F44	blends two neighbouring packed keys
+0x800160D4	motEvalTrack	fn_800160D4	value of one track at a time, with blend
+0x800167D4	motBlendToRest	fn_800167D4	blends a track without keys to the default value
+0x800168C4	motTimeToKey	fn_800168C4	returns the key index at a time
+0x80016924	motKeyToTime	fn_80016924	returns the time of a key index
+0x8001695C	motDebugPrint	fn_8001695C	prints a player's flags, act_no, time and fps
+0x80016B90	motPrintFlags	fn_80016B90	prints "MOTF" and the names of the set flags
 0x80016C24	motRelocate	fn_80016C24	turns the offsets of a loaded .mot into pointers, once; assetLoad calls it
+0x80016CD0	colListInit	fn_80016CD0	empties N collision set lists
 0x80016DE4	colSetCreate	fn_80016DE4	allocates a set of N collision shapes and links it into a list
+0x80016F08	colSetCreateIn	fn_80016F08	like colSetCreate, but with the list inside the caller's structure
 0x80017030	colSetFree	fn_80017030	unlinks and frees a set of collision shapes
 0x8001708C	colSetEnable	fn_8001708C	turns a set's shapes off (0), on (1) or resets them (2)
 0x80017154	colSetBindJoints	fn_80017154	points each shape at the matrix of its model joint
 0x80017210	colSetChangeFlags	fn_80017210	sets or clears the skip bits of the shapes that match a mask
+0x8001729C	colSetLink	fn_8001729C	links a shape set into a list
 0x800172F4	colSetUnlink	fn_800172F4	takes a set out of its list
 0x80017324	colSetDraw	fn_80017324	draws a set's spheres, capsules and boxes
 0x8001762C	colListDraw	fn_8001762C	colSetDraw for every set in a list that matches the flags
+0x800176BC	colFindDeepest	fn_800176BC	returns the largest overlap (0x1C) among a list's hits with one object
+0x80017730	colSumPush	fn_80017730	adds up the push vectors of a list's hits
+0x8001789C	colProjectPoint	fn_8001789C	moves a point onto the face of a box, by its shape type
+0x800179A8	colFindNearest	fn_800179A8	returns the hit nearest to a point
+0x80017AD4	colFindGround	fn_80017AD4	returns the nearest surface below a point; called by stageFindGround
+0x80017C74	colTestShape	fn_80017C74	tests one shape of a set against a list of sets
+0x80017D7C	colTestShapeList	fn_80017D7C	tests a loose shape against a list of sets
+0x80017E34	colTestSet	fn_80017E34	tests a shape against every shape of a set, by the shape type flags
+0x80018120	colSphereSphere	fn_80018120	collision test for two spheres (flag 4 with 4)
+0x800182F0	colSphereBox	fn_800182F0	collision test for a sphere and a box (flag 0x10)
+0x80018AB0	colSphereBox2	fn_80018AB0	collision test for a sphere and the second kind of box (flag 0x20)
+0x80018E34	colCapsuleSphere	fn_80018E34	collision test for a capsule (flag 8) and a sphere
+0x80019234	colCapsuleBox	fn_80019234	collision test for a capsule and a box (flag 0x10)
+0x80019AC0	colCapsuleBox2	fn_80019AC0	collision test for a capsule and the second kind of box (flag 0x20)
 0x8001A3C4	txgLoad	fn_8001A3C4	assetLoad with the .txg type, returns the texture group
 0x8001A3FC	txgRelocate	fn_8001A3FC	turns the offsets of a loaded .txg into pointers; assetLoad calls it
+0x8001A544	texGetSize	fn_8001A544	returns the size in bytes of a texture from its format and dimensions
+0x8001A5DC	texPrintInfo	fn_8001A5DC	prints a texture's format and size
+0x8001A908	texDrawPreview	fn_8001A908	draws one texture on the screen for the viewer
+0x8001AD14	modelRemoveShadows	fn_8001AD14	removes a model's shadows; called by modelFree and modelFreeTree
+0x8001AD70	modelAddShadow	fn_8001AD70	creates a shadow and adds it to a model
+0x8001ADD8	modelUpdateShadows	fn_8001ADD8	updates each shadow of a model
+0x8001AE84	lightGetNth	fn_8001AE84	walks the light list and returns the Nth one
+0x8001AF28	modelSetShadowActive	fn_8001AF28	turns a model's shadow on or off
+0x8001B6A4	chrClearState	fn_8001B6A4	sets a character's flags, action numbers, timers and rates to their start values
+0x8001B7A0	chrRumble	fn_8001B7A0	padRumblePlay for the character's player, unless the round is over or it is a computer player
+0x8001B820	chrUpdateInputTimers	fn_8001B820	counts down the frames for which a recognised command stays valid
+0x8001B954	chrClearStatusFlags	fn_8001B954	clears flag bits of a character; called by chrClearState
+0x8001B978	chrCheckGround	fn_8001B978	stageFindGround below three points of the character; sets the ground height and the RINGOUT flag
+0x8001BD6C	chrCheckRingOut	fn_8001BD6C	sets the OUT flag of a character from RINGOUT and gives it speed when it starts
+0x8001BE00	chrUpdateEnemyFlags	fn_8001BE00	sets the ENEATK, ENEDMG and ENEDWN flags from the opponent's ATTACK and DOWN flags
+0x8001BE98	chrDecideAction	fn_8001BE98	asks chrChooseAction for the next action number and stores it
+0x8001BF44	chrStartAction	fn_8001BF44	when the action number changed, clears the flags of the last one and starts its motion
+0x8001C0F0	chrClearMotionRate	fn_8001C0F0	clears the range and rate that chrSetMotionRate sets
+0x8001C104	chrSetMotionRate	fn_8001C104	plays a range of motion frames in N frames: stores first, last and the rate
+0x8001C15C	chrSetMotionRateAdd	fn_8001C15C	like chrSetMotionRate, but N frames more than the range (GUESS)
+0x8001C268	chrSetReversalDelay	fn_8001C268	sets the first REV value of the debug display
+0x8001C274	chrSetReversalTime	fn_8001C274	sets the second REV value of the debug display
+0x8001C294	chrSyncMotionToEnemy	fn_8001C294	sets the motion rate so that the motion ends with the opponent's REV time
+0x8001C3E4	chrSetRate	fn_8001C3E4	sets RATE of the debug display and passes it to the script
+0x8001C42C	chrUpdateTimers	fn_8001C42C	advances CNT, TIME, DELAY and END by RATE and sets the motion speed from it
+0x8001C7F0	chrSetAttackPower	fn_8001C7F0	sets POW and DMG of the attack, by mode absolute, added or scaled with the beast gauge
+0x8001C980	chrSetAttackAngle	fn_8001C980	sets ANG and DIR of the attack, mirrored with the motion
+0x8001C9B8	chrSetAttackTime	fn_8001C9B8	sets END, DELAY and TIME of the attack
+0x8001CA9C	chrClearTrail	fn_8001CA9C	sets the four attack trail settings that chrMakeTrail reads to -1
+0x8001CAB4	chrMakeTrail	fn_8001CAB4	starts the limb trail effect chosen by the trail type, for the attack's delay and time
+0x8001CEF0	chrPlayDamageVoice	fn_8001CEF0	plays the voice for a hit or knock-out from the character's sound table, by form and hit strength (GUESS)
+0x8001D0FC	chrPlayHyperVoice	fn_8001D0FC	plays the two sounds for the start of hyper beast mode; called by chrStartHyper
+0x8001D1AC	chrMapVoice	fn_8001D1AC	replaces the voice numbers 0x21A to 0x21F by those of the character's sound table
+0x8001D284	chrPrintAction	fn_8001D284	prints RATE and NO
+0x8001D2C8	chrPrintAttack	fn_8001D2C8	prints ATK, CNT, TIME, DELAY, END, DIR, POW, ANG, DMG and REV
+0x8001D364	chrPrintTimers	fn_8001D364	prints GURD, DOWN, DMG, UKEMI, CAN, GET, LEV, THROW, ETC and ACT
+0x8001D3D4	chrGetAttackFlagName	fn_8001D3D4	returns the name of a KF flag
+0x8001D3EC	chrPrintFlags	fn_8001D3EC	prints the names of the set AF, PF, NF, KF, DF or EF flags
+0x8001D684	chrPrintCombo	fn_8001D684	prints the damage and hit count of the combo
+0x8001DFAC	chrUpdateLookTarget	fn_8001DFAC	gives the neck joints the opponent's joint as target while NECKTURN is set
+0x8001E030	chrTakeCommand	fn_8001E030	returns the attack of the recognised command when the character's position allows it, and clears it
+0x8001E194	chrStartHyper	fn_8001E194	if allowed, starts the hyper beast form: rumble, gauge to the maximum, some life back, sounds (GUESS)
+0x8001E30C	chrRequestForm	fn_8001E30C	sets the form change flags at 0x818 or starts the hyper beast form
+0x8001E430	chrSetForm	fn_8001E430	switches the character's model, motion and collision between human and beast
+0x8001E7E4	chrEndBeast	fn_8001E7E4	returns the character to human form: gauge, sounds, effect and commands
+0x8001E9B0	chrCanAutoGuard	fn_8001E9B0	checks that the opponent's attack is about to hit and that a guard was predicted; 0 if it can be guarded (GUESS)
+0x8001EADC	chrUpdateGuardFlags	fn_8001EADC	sets DEFOK and BDEFOK from the guard button and the lever
+0x8001EB84	chrChooseGuard	fn_8001EB84	updates the guard flags and returns the guard action 0x24 or in the air 0x25
+0x8001ECB4	chrChooseThrow	fn_8001ECB4	chrChooseAction step for the THROW, TDOWN and TESCAPE flags
+0x8001EF74	chrChooseDamage	fn_8001EF74	chrChooseAction step for the DAMAGE flag: chooses the hurt action and sets the knock back speed
+0x8001F5A4	chrChooseGuardReaction	fn_8001F5A4	chrChooseAction step for the GUARD flag: guard actions standing, sitting and in the air
+0x8001F9D8	chrChooseUki	fn_8001F9D8	chrChooseAction step while UKI or BUTT is set: air and landing actions, and hitting a wall
+0x8001FCFC	chrChooseGetUp	fn_8001FCFC	chrChooseAction step while DOWNU or DOWNO is set: counts DOWN and chooses the way to get up
+0x8001FEF4	chrChooseJump	fn_8001FEF4	chrChooseAction step while the action flag JUMP is set: guard in the air
+0x8001FFA4	chrChooseSlant	fn_8001FFA4	chrChooseAction step while the action flag SLANT is set
+0x80020108	chrChooseQuick	fn_80020108	chrChooseAction step while the action flag QUICK is set: actions 6 and 0x1A to 0x1C
+0x800201FC	chrChooseNeutral	fn_800201FC	chrChooseAction step while standing: fall, guard, beast change and moves
+0x800205F4	chrChooseAttack	fn_800205F4	chrChooseAction step for attacks, their chains and cancels
+0x800211F4	chrChooseAction	fn_800211F4	reads the input, counts the timers and calls the chrChoose* functions in turn
 0x80021D60	saveDataClearDirty	fn_80021D60	clears the unsaved-changes flag of the save data; called after each completed save
+0x80021D90	recordEndGame	fn_80021D90	counts a finished game in the save data by mode and result
+0x80021F70	recordAddWin	fn_80021F70	adds a finished round to the character's record in the save data, with wins by opponent
+0x80022048	recordAddLoss	fn_80022048	adds a lost round to the character's record in the save data
+0x800220C8	recordAddUse	fn_800220C8	adds one to the use count of the chosen character in the save data
+0x80022310	recordAddTime	fn_80022310	adds a frame to the time counters in the save data, and to the play time unless in state 0
 0x80022344	saveDataCollect	fn_80022344	copies the current rules and options into the save data; called before each write
 0x8002239C	saveDataApply	fn_8002239C	copies a loaded file into the save data, rules and options; called after its checksum matched
+0x800225B0	cmdClearStates	fn_800225B0	clears the progress of the 4 by 16 commands being recognised
 0x80022688	cmdClear	fn_80022688	clears the state of the 64 commands and the queue of recognized ones
 0x80022774	cmdSetScript	fn_80022774	sets the script cmdUpdate reads the commands from
 0x8002277C	cmdUpdate	fn_8002277C	matches the player's input against the commands and queues the best one
 0x80022CF8	cmdDebugPrint	fn_80022CF8	prints "COMBO", "POWER" and "SENKOU" (queued input)
+0x80022DCC	cpuCreate	fn_80022DCC	starts the script (type 0xA) that plays a character for the computer
+0x80022E94	chrGetPadHeld	fn_80022E94	returns the buttons held for a character, from the pad or from the computer player
 0x80022EF0	lcgNext	fn_80022EF0	seed * 0x41C64E6D + 0x3039, returns bits 16-30: the C library example rand() on a seed in the object
+0x80022F1C	cpuRandRange	fn_80022F1C	linear congruential random number in a range, with its own seed
+0x80022F58	gameInit	fn_80022F58	creates the game manager task; other arguments reset it
+0x80022FE8	gameSetLife	fn_80022FE8	sets the players' life percentage from the option (0x7D to 0x50) (GUESS)
+0x8002306C	gameApplyOptions	fn_8002306C	copies the options (difficulty, rounds, time, sound, wall) to the game state and the sound flags
+0x80023140	gameApplyDebugMenu	fn_80023140	copies the debug menu's characters and life to the game state
+0x80023194	gameClear	fn_80023194	sets the game state and its four player records to their start values
+0x800232E0	gameStart	fn_800232E0	prepares the game state for a new game: rounds by mode, players, stage list
+0x8002354C	gamePreload	fn_8002354C	loads the fpack files of the stage and of both characters into ARAM, and frees those that changed
+0x800239C4	gameFixOpponent	fn_800239C4	changes the opponent or its colour when it equals the player's character
+0x80023B40	gamePreloadFight	fn_80023B40	preloads the stage and characters of the next fight
+0x80023CE0	gameCreateFighters	fn_80023CE0	creates the fight task and both characters
+0x80023E8C	gameGetChr	fn_80023E8C	returns the character of player N
+0x80023EA4	gameStartNameEntry	fn_80023EA4	starts the name entry if the result is in the ranking; else stores it in the ranking of wins
+0x80023F88	gameSaveRanking	fn_80023F88	stores the entered name and puts the result in the rankings of the mode
+0x800241CC	gameStartOpeningMovie	fn_800241CC	starts movie 0x14 before the first fight of the arcade mode (GUESS)
+0x800242F0	gameStartEndingMovie	fn_800242F0	starts movie 0x15 or 0x16 after the last fight, by character
+0x800243D0	gameStartChrMovie	fn_800243D0	starts the movie of the winning character
+0x800244C8	gameSetMoviePhase	fn_800244C8	sets the phase to 7 before a movie starts
+0x800244E0	gameGotoSelect	fn_800244E0	a player joined: starts the game or goes to state 6, the selection
+0x800245C0	gameStartSelect	fn_800245C0	sets state 6 and creates the character selection
+0x80024620	gameStartFight	fn_80024620	sets state 3, preloads and creates the fight
+0x80024684	gameGotoGameOver	fn_80024684	a player lost: sets state 2, or 7 in survival mode (GUESS)
+0x80024750	gameEnd	fn_80024750	ends the game: players leave, state 0, main loop returns
+0x800247D8	gameRemovePlayers	fn_800247D8	calls the leave function for every active player
+0x80024950	gameCountPlayers	fn_80024950	counts the players in state 2, and with an argument those in state 3
+0x800249A8	gameCountActive	fn_800249A8	returns CountActive of the game state
+0x800249F4	gameCountContinue	fn_800249F4	counts the players in state 3
+0x80024A30	gameGetContinueCount	fn_80024A30	returns the continue countdown (time / 114) of the first player in state 3
+0x80024AA0	gameCheckContinue	fn_80024AA0	starts the countdown of defeated players and state 1 when no player is left
+0x80024BA8	gameCountJoined	fn_80024BA8	counts the players in state 1 or 2
+0x80024BF0	gameSetWinner	fn_80024BF0	marks one player as the winner of the last fight (flag 4) (GUESS)
+0x80024C8C	gameSkipPressed	fn_80024C8C	tests whether a playing or waiting player pressed start or A
+0x80024D64	gameSend	fn_80024D64	stores a message and sends it to the game manager task
+0x80024D94	gameTask	fn_80024D94	the game manager task
+0x8002506C	gameUpdatePlayers	fn_8002506C	counts the players and updates the flag for joining in each state (GUESS)
+0x800251D4	gameUpdatePause	fn_800251D4	runs the pause for the state; leaving the pause menu ends the game
+0x80025338	gameNextState	fn_80025338	goes on to the next state when the tasks of the last one are gone
+0x80025E6C	gameUpdate	fn_80025E6C	changes the state when asked, and counts the frames
+0x80025EE4	editClear	fn_80025EE4	clears the edit state
+0x80025FD0	editOpen	fn_80025FD0	clears the edit state for a player and a text buffer
+0x800260CC	editSelect	fn_800260CC	starts editing one attack number
+0x800261E8	editClearFlags	fn_800261E8	clears flags of the edit state
+0x80026200	editToggleFlags	fn_80026200	toggles flags of the edit state
+0x80026218	editAddKey	fn_80026218	inserts a script position in the sorted list, if new, and returns its index
+0x80026370	editCheckAction	fn_80026370	clears the capture flag when the character's action changed
+0x800263C0	editBeginAction	fn_800263C0	remembers the attack and action being edited; called by every edit command
+0x80026454	editWaitFrames	fn_80026454	draws and waits for frames until the count reaches 0
+0x800264A8	editPrintText	fn_800264A8	prints the edit text buffer
+0x800265E4	editLeave	fn_800265E4	ends editing and clears the list
+0x80026758	editAtkTouch	fn_80026758	edits the script command anm_atktouch, printed by that name
+0x80026C04	editAtkTouchOfs	fn_80026C04	edits the script command anm_atktouchofs, printed by that name
+0x8002735C	editAtkTime	fn_8002735C	edits the script command anm_atktime, printed by that name
+0x80027820	editAtkPow	fn_80027820	edits the script command anm_atkpow, printed by that name
+0x80027FCC	editSetCamRot	fn_80027FCC	edits the script command cam_setCAMROTI, printed by that name
+0x80028448	editSetTarRot	fn_80028448	edits the script command cam_setTARROTI, printed by that name
+0x800288C4	editMoveCam	fn_800288C4	edits the script command cam_moveCAMI, printed by that name
+0x80028DA4	editMoveTar	fn_80028DA4	edits the script command cam_moveTARI, printed by that name
+0x80029284	editReversal	fn_80029284	edits the script command act_reversal, printed by that name
+0x8002970C	editBra	fn_8002970C	edits the script commands br2_bra*, printed by those names
+0x80029AC0	editSe	fn_80029AC0	edits the script commands anm_se*, printed by those names
+0x80029EA0	editZan	fn_80029EA0	edits the script command br2_zan, printed by that name
+0x8002A064	editAttackFlags	fn_8002A064	edits the attack flags (KF) of a script command
+0x8002A130	editAttackFlagsPrint	fn_8002A130	prints and changes the attack flags by name; called by editAttackFlags
+0x8002A980	hitEffectGuard	fn_8002A980	effect and light where a guarded attack lands (GUESS)
+0x8002AAB8	hitEffectCreate	fn_8002AAB8	effect where an attack lands, scaled by the damage
+0x8002AFE4	chrJointEffect	fn_8002AFE4	effect at a joint of a character
+0x8002BAB4	hudCreate	fn_8002BAB4	loads the fight display and creates its task
+0x8002BBA8	hudTask	fn_8002BBA8	the fight display task: life, beast gauge and combo of both players
+0x8002BD0C	hudTaskTraining	fn_8002BD0C	the fight display task for training mode
+0x8002BEEC	hudUpdateLife	fn_8002BEEC	sets the sprites of a life gauge
+0x8002C48C	hudUpdateBeast	fn_8002C48C	sets the sprites of a beast gauge
+0x8002CE14	hudUpdateCombo	fn_8002CE14	shows the hit count
+0x8002D4B8	keyLogUpdate	fn_8002D4B8	training mode: adds new input to the key log and draws it
+0x8002D6C8	keyLogPush	fn_8002D6C8	adds an entry to the key log
+0x8002D7B8	keyLogDraw	fn_8002D7B8	draws the key log
+0x8002DACC	attackLogUpdate	fn_8002DACC	training mode: adds a new attack's height to the log and draws it
+0x8002DBD0	attackLogPush	fn_8002DBD0	adds an entry to the attack log
+0x8002DCC0	attackLogDraw	fn_8002DCC0	draws the attack log
+0x8002DE9C	trainingInfoDraw	fn_8002DE9C	draws the training mode information panel
+0x8002E124	nameEntryCreate	fn_8002E124	loads game/entry00, the name entry
+0x8002E1D0	nameEntryInit	fn_8002E1D0	clears the entry, takes the result and time from the player record and sets up the sprites
+0x8002E280	nameEntryScroll	fn_8002E280	moves the row of letters one step
+0x8002E5A8	nameEntryPutLetter	fn_8002E5A8	enters the chosen letter, or finishes at the last one
+0x8002E64C	nameEntryInput	fn_8002E64C	reads the pad: left and right move, others enter and delete
+0x8002E8A4	nameEntryUpdate	fn_8002E8A4	runs the steps of the name entry
+0x8002E95C	nameEntryDrawHelp	fn_8002E95C	draws ENTER: and CANCEL: with their buttons
+0x8002EA9C	nameEntryFormatResult	fn_8002EA9C	formats the result as time, "%d WIN" or "%d STAGE"
+0x8002EBCC	nameEntrySetSizes	fn_8002EBCC	places the title, rank and result by their text length
+0x8002EE2C	nameEntryInitSprites	fn_8002EE2C	sets the texts and the row of letters
+0x8002F164	nameEntryMoveLetters	fn_8002F164	gives the letters new places with 6 frames of movement
+0x8002F370	nameEntryShowLetter	fn_8002F370	shows an entered letter, or removes it
+0x8002F634	nameEntryFinish	fn_8002F634	ends the entry; shows the three letters larger for a special name
+0x8002F7A4	nameEntryClose	fn_8002F7A4	sends the closing message and waits 0x32 frames
+0x8002F7E4	roundInit	fn_8002F7E4	clears the round's flags and sets them from the mode, the players and the options
+0x8002FB00	fightInit	fn_8002FB00	sets a fight's round, results, stage and wall and calls roundInit
+0x8002FBC8	fightCreate	fn_8002FBC8	loads and starts the script game/game00
+0x8002FC10	fightSend	fn_8002FC10	stores a message and sends it to the 0x4000 tasks
+0x8002FC40	fightPrint	fn_8002FC40	prints the fight's flag, mode, step, result, time, stage, round and options
+0x8002FEE0	fightKoReplay	fn_8002FEE0	steps of the knock-out replay: fades, replayStart from two angles, camera messages and sounds
+0x80030608	fightCheckRoundEnd	fn_80030608	counts the time down and ends the round on time out or when a character has lost
+0x80030AFC	fightJudge	fn_80030AFC	adds the round to the winner: a draw is decided by mode, streak or chance
+0x80030C34	cpuAdjustLevel	fn_80030C34	moves the computer's level by 10 or 15 after a round, by who won and how
+0x80030D3C	fightKeepState	fn_80030D3C	stores the winner's life, form and gauge for the next fight in survival and team mode
+0x80030E54	fightScoreRound	fn_80030E54	adds a won round to the winner and marks perfect and special wins
+0x80030F18	fightCancelTime	fn_80030F18	takes the running round out of the total time and checks for a continue
+0x80030FA0	fightNextRound	fn_80030FA0	adds one to the round number and stores the wins
+0x80031044	fightRecordWin	fn_80031044	updates the winner's streak, wins and records
+0x80031208	fightRecordLoss	fn_80031208	updates the loser's record and makes the player leave
+0x800312F8	fightEnd	fn_800312F8	compares the rounds won and records the winner and loser
+0x800314B0	fightLoserLeaves	fn_800314B0	makes the losing player leave after the fight; returns whether that player lost
+0x800315DC	hitSpeedUki	fn_800315DC	knock back speed for the damage flags UKI and DOWN
+0x80031718	hitSpeedKoro	fn_80031718	knock back speed for the damage flag KORO
+0x800317D8	hitSpeedButt	fn_800317D8	knock back speed for the damage flag BUTT
+0x800318E4	hitSpeedTata	fn_800318E4	knock back speed for the damage flag TATA
+0x800319D0	hitGetDirection	fn_800319D0	returns the damage flags front, back, right and left from the characters' angles
+0x80031AF4	hitGetDamageScale	fn_80031AF4	returns the damage scale in 128ths: counter, back and position
+0x80031C14	hitIsPossible	fn_80031C14	tests the flags which stop an attack from hitting
+0x80031D3C	hitAddShape	fn_80031D3C	adds an attack shape at a joint to a free place of the character's 20
+0x80031EFC	hitAddShape2	fn_80031EFC	adds an attack shape between two joints to a free place
+0x800321F8	hitHasJoint	fn_800321F8	tests whether an active attack shape is at a joint
+0x80032314	hitUpdatePositions	fn_80032314	moves a character's attack shapes with their joints
+0x800324E0	hitGetCenter	fn_800324E0	averages the positions of a set's active shapes
+0x800325B0	hitTest	fn_800325B0	tests an attack's shapes against the opponent and returns where they touch
+0x80032848	hitApply	fn_80032848	applies an attack: damage, guard, reaction, effects and knock back
+0x80034010	hitApplyOffset	fn_80034010	sets the DF flag OFFSET on both attacks when they cancel each other, and pushes the characters apart
+0x80034170	chrDisableAttack	fn_80034170	turns off the character's attack shapes
+0x80034198	chrInitHit	fn_80034198	clears the hit state and turns off the attack shapes
+0x80034208	hitUpdate	fn_80034208	tests and applies both characters' attacks each frame
+0x80034690	bodyFindOverlap	fn_80034690	returns the largest overlap of a character's body shapes with the other's
+0x80034770	bodyPushApart	fn_80034770	moves two touching characters apart by their weight
+0x80034B90	wallPush	fn_80034B90	pushes a character out of the walls and returns whether one blocks it
+0x8003534C	wallPushRingOut	fn_8003534C	pushes a character with the RINGOUT flag off the outside of the walls
+0x800358AC	wallUpdate	fn_800358AC	pushes both characters out of the walls
+0x80035CB0	chrPrintHit	fn_80035CB0	prints ATK, DMG and HIT
+0x80035CF0	chrDrawCollision	fn_80035CF0	draws the character's collision shapes that the debug menu selects
+0x80036034	lifeReset	fn_80036034	sets life and beast gauge for a new round or fight
+0x80036224	lifeInit	fn_80036224	clears the life timers and calls lifeReset
+0x8003625C	gaugeIsReady	fn_8003625C	tests whether the beast gauge allows the change (0x1E00)
+0x80036278	gaugeExists	fn_80036278	tests whether the beast gauge is not negative
+0x80036294	gaugeAdd	fn_80036294	adds to the beast gauge, more with combos and high life; sound and effect when it is ready
+0x80036564	lifeUpdate	fn_80036564	per frame: drains or fills the gauge and moves the shown life
+0x80036B00	gaugeAddMiss	fn_80036B00	adds to the gauge for an attack, by its power (GUESS)
+0x80036B58	gaugeSetMax	fn_80036B58	fills the gauge to 0x3BFF and gives some life back
+0x80036C2C	lifeDamage	fn_80036C2C	takes damage from the three life values, not below 0
+0x80036CB8	lifePrint	fn_80036CB8	prints REMAIN, TOTAL, REC and BEAST
 0x80036D40	assetMakePath	fn_80036D40	makes names such as chr/ali/0000 and stg/001/0000 from a kind and numbers
 0x80036F84	packMakePath	fn_80036F84	builds "fpack/cmn", "game", "chr" and "stg" paths
+0x800371D8	dbgInitGameMenu	fn_800371D8	sets the start values of the debug game menu
+0x80037284	dbgRunGameMenu	fn_80037284	runs the main loop with dbgGameMenu until it ends
+0x80037358	dbgGameMenu	fn_80037358	sets up the two GAME MENU pages and copies the values back
+0x80037794	dbgGameMenu0	fn_80037794	items of "GAME MENU 0": type, body, life, cpu, mode and kids of each player
+0x80037E70	dbgGameMenu1	fn_80037E70	items of "GAME MENU 1": stage, difficulty, time, round, sound and wall
+0x80038488	dbgInitViewerMenu	fn_80038488	sets the start values of the viewer menu
+0x800384B0	dbgRunViewerMenu	fn_800384B0	runs the main loop with dbgViewerMenu until it ends
+0x80038584	dbgViewerMenu	fn_80038584	sets up the VIEWER MENU and copies the values back
+0x80038740	dbgViewerMenuItem	fn_80038740	items of "VIEWER MENU": class, body, number and file name
+0x80038A74	dbgRunPadMenu	fn_80038A74	runs the main loop with dbgPadMenu until it ends
+0x80038B48	dbgPadMenu	fn_80038B48	sets up the PADCONFIG MENU from the pad configuration
+0x80038D50	dbgPadMenuItem	fn_80038D50	items of "PADCONFIG MENU"
+0x800393D8	moveInit	fn_800393D8	clears the character's movement values that movePrintSpeed prints
+0x80039448	moveApply	fn_80039448	moves and turns the model by MOVE and ROLL
+0x80039488	moveStoreDelta	fn_80039488	stores how far the model moved since the last position
+0x800394EC	moveUpdatePos	fn_800394EC	updates POS, DIR, ROT, CDIR and its distance, and the AIR flag
+0x80039624	moveAngleToDir	fn_80039624	adds the root joint's rotation to an angle (ROT to DIR)
+0x8003965C	moveDirToAngle	fn_8003965C	takes the root joint's rotation from an angle; the reverse of moveAngleToDir
+0x80039694	moveUpdateTarget	fn_80039694	updates TDIR and DIST, the direction and distance to the opponent
+0x8003999C	moveUpdateTurn	fn_8003999C	turns the character to the opponent and sets the BACK, DIRNOGRD and TURN flags
+0x80039CC0	moveUpdateJump	fn_80039CC0	adds the J (jump) and Y speeds with their acceleration to MOVE
+0x80039F24	moveCheckLanding	fn_80039F24	stops the fall at FLOOR and sets the FLOAT and FALL flags
+0x8003A030	moveUpdateSpeed	fn_8003A030	adds the M (move) and D (damage) speeds with their acceleration to MOVE
+0x8003A254	moveSnapToEnemy	fn_8003A254	moves the character to the opponent's position when the flags ask for it
+0x8003A364	movePrintPos	fn_8003A364	prints POS, DIR, ROT, FLOOR, TDIR, CDIR and DIST
+0x8003A4A4	movePrintSpeed	fn_8003A4A4	prints the M, D, J, Y and R speeds, ROLL and MOVE
+0x8003A62C	movePrintMtx	fn_8003A62C	prints the matrices LM, TSR_LM, J_MOVE and J_HIP
+0x8003A81C	inputResetConfig	fn_8003A81C	copies the default button assignment for the four players to the save data
+0x8003A930	inputMapButtons	fn_8003A930	turns pad buttons into the game's buttons with a player's assignment
+0x8003AA44	inputClear	fn_8003AA44	clears a character's input words
+0x8003AA6C	inputInit	fn_8003AA6C	clears the input words, timers, history and command states
+0x8003ABBC	inputCheckGuard	fn_8003ABBC	tests for a neutral or back lever with the guard button; 2 when held long enough
+0x8003AC58	inputResetGuard	fn_8003AC58	sets the held time that inputCheckGuard compares to 0
+0x8003AC74	inputUpdateTimers	fn_8003AC74	derives the repeated, recent and held buttons from the frames since each press
+0x8003AEAC	inputUpdateHistory	fn_8003AEAC	adds a changed input to the ring of the last 16
+0x8003B01C	inputUpdate	fn_8003B01C	turns the pad into the character's input: assignment, mirrored to its direction, replay
+0x8003B210	inputPrint	fn_8003B210	prints the input words
+0x8003B258	inputPrintHistory	fn_8003B258	prints the last 16 inputs as numpad directions and P, K, B, G
+0x8003B440	playerInit	fn_8003B440	sets a player record to its start values
+0x8003B510	playerInitSelection	fn_8003B510	sets the default character, colour and team of a player record
+0x8003B7E4	playerStartFight	fn_8003B7E4	counts the fight and clears the round values of a player record
+0x8003B800	playerStartGame	fn_8003B800	clears results and life of a player record and chooses the opponents
+0x8003B880	playerDrawWins	fn_8003B880	draws "CHALLENGER" or "CHAMPION %d WINS"
+0x8003B9B0	playerDrawStage	fn_8003B9B0	draws "STAGE %d", "FINAL STAGE", "SPECIAL STAGE" or "FIGHT %d"
+0x8003BBAC	playerDrawTime	fn_8003BBAC	draws the stage and the running time of the game
+0x8003BD6C	playerDrawStatus	fn_8003BD6C	draws "PRESS START", "CONTINUE? %d", "GAME OVER" and the wins of a player
+0x8003C22C	playerJoin	fn_8003C22C	a player presses start: marks it active, plays the sound and starts the game
+0x8003C320	playerContinue	fn_8003C320	a player continues: counts it, clears the streak and lowers the computer's level
+0x8003C42C	playerLose	fn_8003C42C	a player lost: enters the streak in the ranking and starts the continue countdown
+0x8003C55C	playerLeave	fn_8003C55C	counts the finished game in the records and makes the player inactive
+0x8003C5F8	playerDraw	fn_8003C5F8	calls playerDrawStatus with the form for the game's state
+0x8003C6A4	playerUpdate	fn_8003C6A4	runs a player's state: waiting, playing or continue countdown
+0x8003CC08	chrInitWork	fn_8003CC08	sets the first part of a character's data from its player record
+0x8003CD00	chrCreateForPlayer	fn_8003CD00	loads a character's script for a player record and registers the character
 0x8003CE54	chrCreate	fn_8003CE54	creates a player's character from its path and clears and fills its 0x82C byte state
+0x8003CFB0	chrInitRound	fn_8003CFB0	sets up every part of a character for a new round
+0x8003D19C	chrUpdateInput	fn_8003D19C	first step of a frame: target, input, commands and ground
+0x8003D2A4	chrUpdateAction	fn_8003D2A4	second step: throws, life, turning and the choice of the action
+0x8003D338	chrUpdateMotion	fn_8003D338	third step: timers and movement
+0x8003D3A4	chrUpdateModel	fn_8003D3A4	updates the model and body shapes, or whether it is shown
+0x8003D4C4	chrUpdateContact	fn_8003D4C4	last step, once for both characters: landing, hits, pushing apart and walls
+0x8003D61C	chrDebugPrint	fn_8003D61C	prints the page of character values that the debug menu selects
+0x8003D8A4	chrFree	fn_8003D8A4	frees the models, motions and collision sets of a character
+0x8003D9D4	chrFindOther	fn_8003D9D4	returns the Nth active character that is not the given one
+0x8003DB30	chrFindAttacker	fn_8003DB30	returns the Nth active character whose opponent is the given one
+0x8003DCBC	chrSetEnemy	fn_8003DCBC	sets a character's opponent
+0x8003DCE0	chrCount	fn_8003DCE0	counts the active characters
+0x8003DD68	rankingInitTable	fn_8003DD68	fills one ranking table with the default times, wins and characters, named "HUD"
+0x8003DE6C	rankingInit	fn_8003DE6C	sets the four ranking tables to their defaults
+0x8003DED8	rankingFind	fn_8003DED8	returns the place of a player's result in a ranking table, or -1
+0x8003E098	rankingInsert	fn_8003E098	moves the lower entries down and enters a result with its name
+0x8003E2E8	rankingGetEntry	fn_8003E2E8	returns an entry of one of the four ranking tables
+0x8003E358	replayInit	fn_8003E358	clears the replay slots and creates their task
+0x8003E4A0	replayFree	fn_8003E4A0	frees the replay slots and the input buffers
+0x8003E650	replayTask	fn_8003E650	the replay task: calls replayUpdate each frame
+0x8003E6FC	replaySaveState	fn_8003E6FC	copies the characters' and the fight's memory blocks into a slot, for the form in use
+0x8003E984	replayUpdateModels	fn_8003E984	updates all models of both characters and the stage without sounds
+0x8003EAFC	replayLoadState	fn_8003EAFC	copies a slot back into the characters and the fight, and returns its frame
+0x8003F018	replaySaveAll	fn_8003F018	copies both characters with all forms and the stage into a slot
+0x8003F258	replayLoadAll	fn_8003F258	copies a slot of replaySaveAll back, and returns its frame
+0x8003F524	replayAlloc	fn_8003F524	allocates the buffers of the five slots by the size of the blocks they copy
+0x8003FA24	replayUpdate	fn_8003FA24	saves the state every 0x14 frames while recording and counts the frames
+0x8003FB54	replayInput	fn_8003FB54	stores a player's input while recording, and returns the stored one while replaying
+0x8003FC80	replayPrepare	fn_8003FC80	clears the replay state, allocates the buffers and saves the start of the round
+0x8003FCF4	replayRecord	fn_8003FCF4	sets the replay state to 1, recording
+0x8003FD04	replayPause	fn_8003FD04	sets the replay state to 2, in which only input is stored
+0x8003FD14	replayStop	fn_8003FD14	sets the replay state to 0
+0x8003FD24	replayStart	fn_8003FD24	saves the present state in slot 4 and plays from an earlier slot
+0x8003FE3C	replayRestart	fn_8003FE3C	plays again from an earlier slot, without saving the present state
+0x8003FF3C	replayEnd	fn_8003FF3C	returns to the state that replayStart saved in slot 4
+0x8003FF88	replayState	fn_8003FF88	sets the replay state, or returns it for -1
+0x8003FFC8	replayGetWork	fn_8003FFC8	returns the replay state's data
+0x80040014	opponentsForPlayer	fn_80040014	changes the stages of the opponent list by the player's character, and the hidden colours (GUESS)
+0x800406B0	opponentsInitArcade	fn_800406B0	chooses 8 opponents and stages at random for mode 2
+0x8004082C	opponentsInitSurvival	fn_8004082C	chooses 16 opponents at random for mode 5
+0x8004097C	opponentsInitTimeAttack	fn_8004097C	chooses 10 opponents at random for mode 6 (GUESS)
+0x80040AD8	opponentsInitTeam	fn_80040AD8	chooses the members of the computer's team
+0x80040BC4	opponentsInitTeamBattle	fn_80040BC4	chooses 9 opponents and stages for mode 9, with teams
+0x80040D18	opponentsInitOther	fn_80040D18	chooses 6 opponents and stages for the other modes
 0x80040E70	randShuffle	fn_80040E70	shuffles an array of s16 with HSD_Rand
+0x80040EF0	opponentsInit	fn_80040EF0	clears the list of opponents and fills it for the mode
+0x80041014	opponentsSetCurrent	fn_80041014	copies the current opponent's stage and character to the game state
+0x800410A0	opponentsNext	fn_800410A0	goes on to the next opponent; returns 1 after the last
+0x800412E4	cpuInitLevel	fn_800412E4	sets the computer's level from the opponent list, or from the fight number in survival mode
+0x80041340	cpuUpdateLevel	fn_80041340	keeps the computer's level within the limits of the opponent
+0x80041418	cpuAddLevel	fn_80041418	adds to the computer's level, from 0 to 0xFF
+0x80041500	chrClearSpAtk	fn_80041500	clears the values that chrPrintSpAtk prints as SPATK, and the command states
+0x800415A8	chrClearThrow	fn_800415A8	clears the values that chrPrintThrow prints as THROW
+0x800415C4	chrClearJpAtk	fn_800415C4	clears the values that chrPrintJpAtk prints as JPATK
+0x800415EC	spAtkUpdate	fn_800415EC	recognises the special attack commands of the character's list and sets SPATK and THROW
+0x80041C20	chrPrintSpAtk	fn_80041C20	prints SPATK
+0x80041C5C	chrPrintJpAtk	fn_80041C5C	prints JPATK
+0x80041C98	chrPrintThrow	fn_80041C98	prints THROW and CNT
+0x80041CD8	throwGetDistance	fn_80041CD8	returns the smaller flat distance from one character's hip to two joints of the other
+0x80041DB0	throwCheck	fn_80041DB0	tests whether a character's throw command can take hold of the other; -1 if it fails
+0x80042280	throwUpdate	fn_80042280	tests both characters' throws and sets the THROW, TDOWN and TESCAPE flags
+0x80042844	fightCamInit	fn_80042844	sets the fight camera to its start values
+0x80042914	fightCamFindTargets	fn_80042914	stores the active characters as the camera's targets
+0x80042988	fightCamGetUp	fn_80042988	computes the camera's up vector with its roll
+0x80042B80	fightCamOrbit	fn_80042B80	turns the eye around the interest by two stick values
+0x80042D08	fightCamDolly	fn_80042D08	moves the eye nearer to or away from the interest
+0x80042DA8	fightCamPan	fn_80042DA8	moves eye and interest sideways and up
+0x800430E8	fightCamDebugMove	fn_800430E8	moves the camera with the sticks and buttons of the second pad
+0x80043614	fightCamInterp	fn_80043614	moves between two points in a range of frames, by the curve type
+0x80043DB8	fightCamUpdateScript	fn_80043DB8	moves eye and interest as the script's cam_ commands set them
+0x80044180	fightCamDebugDraw	fn_80044180	draws and prints the camera paths of the script
+0x8004463C	fightCamCheckTargets	fn_8004463C	sets the camera's flags from the characters' flags, such as DAMAGE and OUT
+0x80044850	fightCamGetTargetPos	fn_80044850	returns the point of a character that the camera looks at
+0x800449CC	fightCamUpdate	fn_800449CC	keeps both characters in view, from the side of the line between them
+0x800451C0	fightCamReset	fn_800451C0	puts the camera at its place beside the two characters
+0x80045430	fightCamSetMode	fn_80045430	sets the camera mode and clears its counters and speeds
+0x80045464	fightCamRun	fn_80045464	calls the function of the camera mode: script, fight or debug
+0x800455E8	fightCamApply	fn_800455E8	moves a CObj a part of the way to the given eye, interest, roll and angle
+0x80045814	fightCamApplyZoom	fn_80045814	like fightCamApply, but keeps the size of the picture when the angle changes (GUESS)
+0x80045AB4	fightCamApplyAll	fn_80045AB4	sets the CObj from the camera and shakes it
+0x80045BDC	fightCamPrint	fn_80045BDC	prints the camera's values and matrices
+0x80045DDC	fightCamShake	fn_80045DDC	stores a shake strength and sends it to the camera
+0x80045ED8	fightCamGetTargetMtx	fn_80045ED8	makes the matrix between two joints of the characters, to which the script positions relate
+0x80046740	mirrorCamInit	fn_80046740	creates the CObj of the second camera of stageUpdateWalls (GUESS)
 0x80046868	camGetCObj	fn_80046868	returns the camera gobj's HSD_CObj, creates the gobj if there is none
 0x800468F4	camGetAngleY	fn_800468F4	returns the camera's angle about the y axis
+0x80046AE8	stageInit	fn_80046AE8	sets the stage's data to its start values
+0x80046BA8	stageFree	fn_80046BA8	frees the stage's models and collision sets
+0x80046D0C	stageSetWalls	fn_80046D0C	turns the walls on by the wall option and sets their collision
+0x80047078	stageShake	fn_80047078	stores a strength and sends message 7 to the stage (GUESS)
+0x800470E8	stageShowWall	fn_800470E8	shows the wall model for its damage: whole, cracked or broken
 0x80047458	stageGetGroundY	fn_80047458	GUESS: height from the stage data (+0x68); characters are placed at it and count as fallen 20 below it
+0x80047480	stageGetCenterMtx	fn_80047480	returns the stage's matrix at 0x7C, whose position is used as the ring's centre
 0x800474AC	stageFindGround	fn_800474AC	finds the stage surface under a position with a vertical line of +-1000
+0x80047678	stagePlayWallSound	fn_80047678	plays a wall's sound for a hit, by strength
+0x8004775C	stageDamageWalls	fn_8004775C	subtracts a hit from the walls that were touched, with sounds and shards
+0x80047BEC	stageUpdateWalls	fn_80047BEC	per frame: shakes hit walls and shows or hides them
+0x8004805C	stageCheckBehindFlag	fn_8004805C	tests whether a joint is behind the camera and sets the model's hidden flag
+0x80048168	stageCheckBehind	fn_80048168	hides a joint that is behind the camera
+0x80048284	stageCheckAngleFlag	fn_80048284	like stageCheckBehindFlag, also within an angle to the camera's direction
+0x800484EC	stageCheckAngle	fn_800484EC	hides a joint behind the camera or within an angle to its direction
+0x80048764	stageCheckDir	fn_80048764	hides a joint when a given direction is within an angle of the camera's
+0x8004886C	stageCheckWall	fn_8004886C	hides a wall between the camera and the fight
+0x80048BA8	stageCheckValues	fn_80048BA8	passes the flags of the stage's walls and joints to a report whose output is compiled out
+0x80048C78	shardCreate	fn_80048C78	creates the shards of a broken wall with random speeds
+0x800492D4	shardTask	fn_800492D4	moves the shards: gravity, bouncing off walls, sounds and dust
+0x80049834	shardReset	fn_80049834	shows or hides the shards of a model and clears their movement
+0x800498EC	stageBreakCreate	fn_800498EC	starts the task that throws the parts of a stage model around
+0x80049C80	stageBreakTask	fn_80049C80	moves the parts of a stage model until their time ends, then resets them
+0x8004A0F4	fightLightCreate	fn_8004A0F4	creates the task for the fight's four lights
+0x8004A178	fightLightTask	fn_8004A178	the light task: calls fightLightUpdate each frame
+0x8004A230	fightLightInit	fn_8004A230	clears the four light slots
+0x8004A41C	fightLightUpdate	fn_8004A41C	moves the lights and fades their colours
+0x8004A618	fightLightSet	fn_8004A618	puts a light into a slot with its own GObj
 0x8005172C	textPrintf	fn_8005172C	printf to the text buffer with a size and a colour
 0x8005CC60	optConvertButton	fn_8005CC60	converts a controller button to its number in the button settings, or back
 0x80060B00	menuHighlightItem	fn_80060B00	colours the selected item orange and the others grey

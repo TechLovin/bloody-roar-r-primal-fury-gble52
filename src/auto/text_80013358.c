@@ -379,7 +379,7 @@ void fogOff(void) {
     HSD_FogSet(0);
 }
 
-s32 fn_80013BE8(void *arg0) {
+s32 modelCountAnims(void *arg0) {
     u32 **t = *(u32 ***)((char *)arg0 + 0x20);
     if (t[1] != NULL) return cnt80013(t[1]);
     if (t[2] != NULL) return cnt80013(t[2]);

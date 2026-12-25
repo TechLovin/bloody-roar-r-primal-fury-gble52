@@ -4,10 +4,10 @@
 typedef struct { u8 pad0[0x18]; s32 f18; } T18;
 extern void textPutPos(s16, s16);
 extern void textPutColor(u32);
-void fn_8001E430(void *, s32);
-extern void fn_80040EF0();
+void chrSetForm(void *, s32);
+extern void opponentsInit();
 typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 field18; } Unk8003C55C;
-void fn_8003C55C();
+void playerLeave();
 s32 sndRequest(s32, s32, s32, s32);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
@@ -25,64 +25,64 @@ s32 assetSetDefaultFlags(s32 arg0);
 
 struct EOwner;
 void modelUpdate(EOwner *p);
-void fn_8001B6A4(int *p);
-void fn_8001B820(void *arg0, int unused);
-s32 fn_8001B978(void *arg0);
-s32 fn_8001BD6C(void *arg0, s32 arg1);
-void fn_8001BE00(void *arg0, s32 arg1);
-void fn_8001BE98(void *arg0);
-void fn_8001C42C(u8 *p);
-void fn_8001CEF0(void *arg0, s32 arg1, s32 arg2);
-void fn_8001DFAC(void *arg0);
-void fn_8001E430(void *arg0, s32 arg1);
-void fn_8001E7E4(u8 *p, s32 a, s32 b);
+void chrClearState(int *p);
+void chrUpdateInputTimers(void *arg0, int unused);
+s32 chrCheckGround(void *arg0);
+s32 chrCheckRingOut(void *arg0, s32 arg1);
+void chrUpdateEnemyFlags(void *arg0, s32 arg1);
+void chrDecideAction(void *arg0);
+void chrUpdateTimers(u8 *p);
+void chrPlayDamageVoice(void *arg0, s32 arg1, s32 arg2);
+void chrUpdateLookTarget(void *arg0);
+void chrSetForm(void *arg0, s32 arg1);
+void chrEndBeast(u8 *p, s32 a, s32 b);
 void fn_80021D74(void *unused, s32 unused2);
-void fn_80021D90(void *arg0, s32 arg1);
-void fn_800220C8(void *arg, s32 b);
+void recordEndGame(void *arg0, s32 arg1);
+void recordAddUse(void *arg, s32 b);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 void cmdSetScript(void *arg0, s32 arg1);
 void cmdUpdate(void *arg0, int arg1);
-void *fn_80022DCC(s32 *arg0);
-s32 fn_80022E94(void *arg0, s32 arg1);
-void fn_8002306C(u8 *arg0);
-extern s32 fn_8003DED8(void *, s32);
-extern void fn_8003E098();
-extern void fn_80024750(s32);
-extern void *fn_8003CD00(s16 *, s32);
+void *cpuCreate(s32 *arg0);
+s32 chrGetPadHeld(void *arg0, s32 arg1);
+void gameApplyOptions(u8 *arg0);
+extern s32 rankingFind(void *, s32);
+extern void rankingInsert();
+extern void gameEnd(s32);
+extern void *chrCreateForPlayer(s16 *, s32);
 extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
-s32 fn_80024950(s32);
-void fn_800244E0(s32 a, s32 b);
-void fn_80024684(s32 arg0);
-void fn_80024750(s32 unused);
+s32 gameCountPlayers(s32);
+void gameGotoSelect(s32 a, s32 b);
+void gameGotoGameOver(s32 arg0);
+void gameEnd(s32 unused);
 s32 fn_80024858(void);
 s32 fn_800248B4(void);
 s32 fn_800248F0(void);
-s32 fn_80024950(s32 arg0);
-s32 fn_800249F4(s32 unused);
+s32 gameCountPlayers(s32 arg0);
+s32 gameCountContinue(s32 unused);
 typedef struct PadInput8003B800 { u8 pad0[0x28]; u32 f28; u8 pad2C[0x14]; } PadInput8003B800;
 extern PadInput8003B800 lbl_801A8C74[];
 typedef struct Player8003B800 { u16 f0; s16 f2; s16 f4; s16 f6; s32 f8; s32 fc; s32 f10; s32 f14; s32 f18; u8 pad1C[0x154]; } Player8003B800;
 typedef struct Game8003B800 { s32 f0; u8 pad4[8]; s32 fC; s32 f10; u8 pad14[0x90]; Player8003B800 players[4]; } Game8003B800;
-s32 fn_80024BA8(s32 arg0);
-void fn_80024BF0(u16 *arg0, s32 arg1);
-void fn_8003C5F8(void *arg0, int arg1);
-extern void fn_8003C6A4();
+s32 gameCountJoined(s32 arg0);
+void gameSetWinner(u16 *arg0, s32 arg1);
+void playerDraw(void *arg0, int arg1);
+extern void playerUpdate();
 extern void *memset(void *, int, u32);
 extern void textPutPos(s16, s16);
 extern void textPutColor(u32);
 s32 sprintf(char *s, const char *fmt, ...);
-extern void fn_8003C42C(s32, s32);
-void fn_80034198(void *arg0);
-s32 fn_80034208(void *arg0_, s32 arg1);
+extern void playerLose(s32, s32);
+void chrInitHit(void *arg0);
+s32 hitUpdate(void *arg0_, s32 arg1);
 void fn_800345F8(u8 *arg0, s32 arg1);
-void fn_80034770(void *a_, s32 arg1);
-void fn_800358AC(void *a_, s32 arg1);
-void fn_80036224(void *arg0);
-s32 fn_80036564(void *arg0, s32 arg1);
-void fn_80036B00(char *arg0);
+void bodyPushApart(void *a_, s32 arg1);
+void wallUpdate(void *a_, s32 arg1);
+void lifeInit(void *arg0);
+s32 lifeUpdate(void *arg0, s32 arg1);
+void gaugeAddMiss(char *arg0);
 void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5);
-void fn_800393D8(u8 *arg0);
+void moveInit(u8 *arg0);
 typedef struct F3A254Sub { char pad[0x2C4]; char *unk2C4; } F3A254Sub;
 typedef struct F3A254Obj {
     char pad0[0x38]; F3A254Sub *unk38; char pad3C[0x6C]; f32 a8; char padAC[0xC]; f32 b8; char padBC[0xC]; f32 c8;
@@ -91,20 +91,20 @@ typedef struct F3A254Peer { char pad[0x108]; F3A254Obj *unk108; } F3A254Peer;
 typedef struct F3A254 {
     char pad0[0x38]; F3A254Peer *unk38; char pad3C[0xCC]; F3A254Obj *unk108; char pad10C[0x28]; s32 unk134;
 } F3A254;
-void fn_80039448(s32 arg0);
-void fn_80039488(void *arg0);
-void fn_800394EC(char *arg0, s32 arg1);
-void fn_80039694(void *self, int unused);
-void fn_8003999C(void *arg0, s32 arg1);
-void fn_80039CC0(void *arg0);
-void fn_80039F24(u8 *arg0, s32 arg1);
-void fn_8003A030(void *arg0);
-void fn_8003A254(F3A254 *arg0);
-void fn_8003AA6C(u8 *arg0);
-void fn_8003AC74(void *arg0, int arg1);
-void fn_8003AEAC(void *p, int unused);
-void fn_8003B01C(void *arg0, int arg1);
-void fn_8003B800(void *arg0, int arg1) {
+void moveApply(s32 arg0);
+void moveStoreDelta(void *arg0);
+void moveUpdatePos(char *arg0, s32 arg1);
+void moveUpdateTarget(void *self, int unused);
+void moveUpdateTurn(void *arg0, s32 arg1);
+void moveUpdateJump(void *arg0);
+void moveCheckLanding(u8 *arg0, s32 arg1);
+void moveUpdateSpeed(void *arg0);
+void moveSnapToEnemy(F3A254 *arg0);
+void inputInit(u8 *arg0);
+void inputUpdateTimers(void *arg0, int arg1);
+void inputUpdateHistory(void *p, int unused);
+void inputUpdate(void *arg0, int arg1);
+void playerStartGame(void *arg0, int arg1) {
     char *p = arg0;
     *(s32 *)(p + 0x14) = 0;
     *(s32 *)(p + 0x18) = 0;
@@ -127,7 +127,7 @@ void fn_8003B800(void *arg0, int arg1) {
     *(s32 *)(p + 0x54) = 0;
     *(s32 *)(p + 0x58) = 0;
     *(s32 *)(p + 0x5C) = 0;
-    fn_80040EF0(arg0, arg1);
+    opponentsInit(arg0, arg1);
 }
 
 extern char lbl_8017ED68[];
@@ -139,7 +139,7 @@ void textPutSize(u8, u8);
 void textPutPos(s16, s16);
 void textPutString(const char *);
 void textPutFlagsAnd(u32);
-void fn_8003B880(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void playerDrawWins(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     char buf[256];
     char *str = lbl_8017ED68;
     s32 n;
@@ -178,7 +178,7 @@ void fn_8003B880(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void fn_8003B9B0(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void playerDrawStage(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     char buf[256];
     char *str = lbl_8017ED68;
     s32 n = ((s32 *)&lbl_801AAFF8)[0x12] + 1;
@@ -259,7 +259,7 @@ void fn_8003B9B0(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     textPutFlagsAnd(-2);
 }
 
-void fn_8003BBAC(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void playerDrawTime(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     char buf[256];
     s32 t;
     s32 total;
@@ -275,7 +275,7 @@ void fn_8003BBAC(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (((s32 *)&lbl_801AAFF8)[3] == 6) {
         return;
     }
-    fn_8003B9B0(arg0, arg1, arg2, 0);
+    playerDrawStage(arg0, arg1, arg2, 0);
     if (fn_800248B4()) {
         return;
     }
@@ -336,7 +336,7 @@ void fn_8003BBAC(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 #pragma push
 #pragma opt_common_subs off
-void fn_8003BD6C(void *arg0, int arg1, int arg2) {
+void playerDrawStatus(void *arg0, int arg1, int arg2) {
     char *f = lbl_8017ED68;
     s32 *g = (s32 *)&lbl_801AAFF8;
     char buf2[0x100];
@@ -352,7 +352,7 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
     if (arg1 != 0) {
         switch (mode) {
         case 2:
-            if (fn_80024950(0) != 1) mode = 1;
+            if (gameCountPlayers(0) != 1) mode = 1;
             break;
         case 0:
         case 1:
@@ -377,8 +377,8 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
                 }
                 break;
             case 2:
-                if (fn_80024950(0) == 1) {
-                    fn_8003BBAC(arg0, x, y, 0);
+                if (gameCountPlayers(0) == 1) {
+                    playerDrawTime(arg0, x, y, 0);
                 } else {
                     n = *(s32 *)((char *)arg0 + 0x48) - *(s32 *)((char *)arg0 + 0x44);
                     if (n < 0) n = 0;
@@ -431,8 +431,8 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
                 }
                 break;
             case 2:
-                if (fn_80024950(0) == 1) fn_8003BBAC(arg0, x, y, 0);
-                else fn_8003B880(arg0, x, y, 0);
+                if (gameCountPlayers(0) == 1) playerDrawTime(arg0, x, y, 0);
+                else playerDrawWins(arg0, x, y, 0);
                 break;
             case 3:
                 n = ((T18 *)arg0)->f18;
@@ -450,7 +450,7 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
 }
 #pragma pop
 
-void fn_8003C22C(void *arg0, int arg1) {
+void playerJoin(void *arg0, int arg1) {
     char *p = arg0;
     s32 *g = (s32 *)&lbl_801AAFF8;
     if (*(s16 *)(p + 6) != 2) {
@@ -461,7 +461,7 @@ void fn_8003C22C(void *arg0, int arg1) {
             sndRequest(0x300, 6, 0x7F00, 0);
         }
         if (g[3] == 0) {
-            fn_80024BF0(arg0, 0);
+            gameSetWinner(arg0, 0);
         }
         if (g[0x12] != 0) {
             *(u16 *)p |= 8;
@@ -470,19 +470,19 @@ void fn_8003C22C(void *arg0, int arg1) {
         if (!(g[0] & 2)) {
             *(s16 *)(p + 6) = 2;
         }
-        fn_8003B800(arg0, arg1);
-        fn_800244E0(*(s16 *)(p + 4), 0);
+        playerStartGame(arg0, arg1);
+        gameGotoSelect(*(s16 *)(p + 4), 0);
     }
 }
 
-void fn_80041418(s32, s32);
-void fn_8003C320(void *arg0, s32 arg1) {
+void cpuAddLevel(s32, s32);
+void playerContinue(void *arg0, s32 arg1) {
     char *p = arg0;
     s32 *g = (s32 *)&lbl_801AAFF8;
     if (*(s16 *)(p + 6) != 2) {
         s32 t;
         fn_80021D74(arg0, 1);
-        fn_800220C8(arg0, arg1);
+        recordAddUse(arg0, arg1);
         sndRequest(0x300, 6, 0x7F00, 0);
         *(s16 *)(p + 6) = 1;
         if (!(g[0] & 2)) {
@@ -502,29 +502,29 @@ void fn_8003C320(void *arg0, s32 arg1) {
         *(s32 *)(p + 0x5C) = 0;
         *(s16 *)(p + 0x10) = *(s16 *)(p + 0x10) + 1;
         *(s32 *)(p + 0x58) = t;
-        fn_800244E0(*(s16 *)(p + 4), 0);
-        if (fn_80024950(1) < 2) {
-            fn_80041418(-0x14, 1);
+        gameGotoSelect(*(s16 *)(p + 4), 0);
+        if (gameCountPlayers(1) < 2) {
+            cpuAddLevel(-0x14, 1);
         }
     }
 }
 
 extern char lbl_801FE108;
-void fn_80024684(s32);
-void fn_8003C42C(s32 arg0, s32 arg1) {
+void gameGotoGameOver(s32);
+void playerLose(s32 arg0, s32 arg1) {
     s32 r;
     s16 st = *(s16 *)(arg0 + 6);
     GSt *g = &lbl_801AAFF8;
     if (st != 0 && st != 3) {
         switch (g->f10) {
         case 2:
-            r = fn_8003DED8((void *)arg0, 1);
+            r = rankingFind((void *)arg0, 1);
             if (*(s8 *)lbl_801AA12C == 0) {
                 if (r >= 0) {
-                    fn_8003E098(r, arg0, &lbl_801FE108, 1);
+                    rankingInsert(r, arg0, &lbl_801FE108, 1);
                 }
             } else if (r >= 0) {
-                fn_8003E098(r, arg0, lbl_801AA12C, 1);
+                rankingInsert(r, arg0, lbl_801AA12C, 1);
             }
             /* fallthrough */
         case 6:
@@ -533,19 +533,19 @@ void fn_8003C42C(s32 arg0, s32 arg1) {
             case 0:
                 *(s16 *)(arg0 + 6) = 3;
                 *(s32 *)(arg0 + 0x18) = -1;
-                if (fn_80024950(0) != 0) {
+                if (gameCountPlayers(0) != 0) {
                     *(s32 *)(arg0 + 0x18) = 0x474;
                 }
                 break;
             case 1:
-                fn_8003C55C((void *)arg0, 1);
+                playerLeave((void *)arg0, 1);
                 break;
             }
             break;
         case 5:
             *(s16 *)(arg0 + 6) = 2;
             *(s32 *)(arg0 + 0x18) = 0;
-            fn_80024684(1);
+            gameGotoGameOver(1);
             break;
         case 0: case 1: case 3: case 4: case 7: case 8:
         case 10: case 11: case 12: case 13:
@@ -563,50 +563,50 @@ static inline void clearEntry8003B800(Player8003B800 *p) {
 static inline void resetEntry8003B800(void *arg0, s32 flag) {
     Player8003B800 *p = arg0;
     if (p->f6 != 0) {
-        fn_800220C8(p, flag);
-        fn_80021D90(p, flag);
+        recordAddUse(p, flag);
+        recordEndGame(p, flag);
         clearEntry8003B800(p);
         if (flag != 0) {
             p->f0 |= 0x10;
-            if (fn_80024BA8(0) == 0) {
-                fn_80024684(1);
+            if (gameCountJoined(0) == 0) {
+                gameGotoGameOver(1);
             }
         }
     }
 }
 
-void fn_8003C55C(void *arg0, s32 arg1) {
+void playerLeave(void *arg0, s32 arg1) {
     s32 flag = arg1;
     Unk8003C55C *p = arg0;
     s32 pad[2];
     if (p->count != 0) {
-        fn_800220C8(p, flag);
-        fn_80021D90(p, flag);
+        recordAddUse(p, flag);
+        recordEndGame(p, flag);
         p->flags &= 1;
         p->count = 0;
         p->field18 = 0;
         if (flag != 0) {
             p->flags |= 0x10;
-            if (fn_80024BA8(0) == 0) {
-                fn_80024684(1);
+            if (gameCountJoined(0) == 0) {
+                gameGotoGameOver(1);
             }
         }
     }
 }
 
-void fn_8003C5F8(void *arg0, int arg1) {
+void playerDraw(void *arg0, int arg1) {
     s32 *g = (s32 *)&lbl_801AAFF8;
     s32 pad[2];
     if (*(u16 *)arg0 & 1) {
-        if ((g[0] & 1) || ((*(s16 *)((char *)arg0 + 6) != 3) && (fn_800249F4(0) == 1)) || (fn_800248B4() != 0) || (fn_800248F0() != 0)) {
-            fn_8003BD6C(arg0, 1, arg1);
+        if ((g[0] & 1) || ((*(s16 *)((char *)arg0 + 6) != 3) && (gameCountContinue(0) == 1)) || (fn_800248B4() != 0) || (fn_800248F0() != 0)) {
+            playerDrawStatus(arg0, 1, arg1);
             return;
         }
-        fn_8003BD6C(arg0, 0, arg1);
+        playerDrawStatus(arg0, 0, arg1);
     }
 }
 
-void fn_8003C6A4(Player8003B800 *p) {
+void playerUpdate(Player8003B800 *p) {
     Game8003B800 *g = (Game8003B800 *)&lbl_801AAFF8;
     s32 idx = p->f4;
     u16 fl;
@@ -623,7 +623,7 @@ void fn_8003C6A4(Player8003B800 *p) {
         if ((p->f0 & 0x10) && p->f18 >= 0xB4) {
             p->f0 &= ~0x10;
         }
-        if (fn_800249F4(0) == 1) {
+        if (gameCountContinue(0) == 1) {
             return;
         }
         if (lbl_801AA1F8[0] != 0) {
@@ -636,7 +636,7 @@ void fn_8003C6A4(Player8003B800 *p) {
             if (!(lbl_801A8C74[idx].f28 & 0x1100)) {
                 return;
             }
-            fn_8002306C((u8 *)lbl_801AA12C);
+            gameApplyOptions((u8 *)lbl_801AA12C);
         } else {
             if (!(lbl_801A8C74[idx].f28 & 0x1000)) {
                 return;
@@ -645,44 +645,44 @@ void fn_8003C6A4(Player8003B800 *p) {
         switch (g->f10) {
         case 2:
             if (fn_800248B4() == 0 && fn_800248F0() == 0) {
-                fn_8003C22C(p, 0);
+                playerJoin(p, 0);
             }
             break;
         case 3:
-            fn_8003C22C(p, 0);
-            fn_8003C22C(&g->players[p->f4 ^ 1], 1);
+            playerJoin(p, 0);
+            playerJoin(&g->players[p->f4 ^ 1], 1);
             break;
         case 4:
             if (g->fC == 0) {
-                fn_8003C22C(p, 0);
+                playerJoin(p, 0);
             }
             break;
         case 5:
             if (g->fC == 0) {
-                fn_8003C22C(p, 0);
+                playerJoin(p, 0);
             }
             break;
         case 6:
             if (g->fC == 0) {
-                fn_8003C22C(p, 0);
+                playerJoin(p, 0);
             }
             break;
         case 7:
             if (g->fC == 0) {
-                fn_8003C22C(p, 0);
+                playerJoin(p, 0);
             }
             break;
         case 8:
-            fn_8003C22C(p, 0);
-            fn_8003C22C(&g->players[p->f4 ^ 1], 1);
+            playerJoin(p, 0);
+            playerJoin(&g->players[p->f4 ^ 1], 1);
             break;
         case 9:
             if (g->fC == 0) {
-                fn_8003C22C(p, 0);
+                playerJoin(p, 0);
             }
             break;
         case 13:
-            fn_80024750(0);
+            gameEnd(0);
             *(s32 *)(lbl_801A8D78 + 0x44) = 5;
             break;
         case 0:
@@ -728,7 +728,7 @@ void fn_8003C6A4(Player8003B800 *p) {
             p->f18 = p->f18 / 0x72 * 0x72;
         }
         if (p->f18 < 0x460 && (fl & 0x1000)) {
-            fn_8003C320(p, 0);
+            playerContinue(p, 0);
             break;
         }
         if (p->f18 != 0) {
@@ -750,7 +750,7 @@ void fn_8003C6A4(Player8003B800 *p) {
     }
 }
 
-void fn_8003CC08(s32 *p, s16 *q, s32 arg2) {
+void chrInitWork(s32 *p, s16 *q, s32 arg2) {
     p[0] = 1;
     p[2] = 0;
     p[3] = 0;
@@ -802,10 +802,10 @@ void fn_8003CC08(s32 *p, s16 *q, s32 arg2) {
     p[0x43] = 0;
 }
 
-void *fn_8003CD00(s16 *arg0, s32 arg1) {
+void *chrCreateForPlayer(s16 *arg0, s32 arg1) {
     extern void assetSetDefaultFlags(s32);
     extern void assetMakePath(void *, s32, s32, s32, s32, void *);
-    extern void fn_8003CC08(void *, void *, void *, s32);
+    extern void chrInitWork(void *, void *, void *, s32);
     extern void *fn_8006C780(void *, s32, s32);
     extern void *memset(void *, int, u32);
     extern s32 lbl_801FE110;
@@ -839,14 +839,14 @@ void *fn_8003CD00(s16 *arg0, s32 arg1) {
     memset(r31, 0, 0x82C);
     ((u8 **)((u8 *)&lbl_801AAFF8 + 0x668))[arg0[2]] = r31;
     *(u8 **)((u8 *)arg0 + 0x28) = r31;
-    fn_8003CC08(r31, arg0, r30, arg1);
+    chrInitWork(r31, arg0, r30, arg1);
     return r30;
 }
 
 void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     extern void assetMakePath(void *, s32, s32, s32, s32, void *);
     extern void *fn_8006C780(void *, s32, s32);
-    extern void fn_8003CC08(void *, s32, void *, s32);
+    extern void chrInitWork(void *, s32, void *, s32);
     extern s32 lbl_801FE110;
     extern void *memset(void *, int, u32);
     u8 sp24[0x100];
@@ -878,7 +878,7 @@ void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 
     r24 = *(u8 **)(*(u8 **)(r23 + 0x18) + 0x50);
     memset(r24, 0, 0x82C);
     ((u8 **)((u8 *)&lbl_801AAFF8 + 0x668))[arg0] = r24;
-    fn_8003CC08(r24, 0, r23, 0);
+    chrInitWork(r24, 0, r23, 0);
     *(s32 *)(r24 + 4) = arg0;
     *(s32 *)(r24 + 0xC) = arg6;
     *(s32 *)(r24 + 0x10) = arg1;
@@ -890,21 +890,21 @@ void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 
     return r23;
 }
 
-void fn_8003CFB0(u8 *p, s32 arg1) {
-    void fn_8003AA6C(u8 *, s32);
-    void fn_8001B6A4(u8 *, s32);
-    void fn_80036224(u8 *, s32);
-    void fn_80034198(u8 *, s32);
-    void fn_80022DCC(u8 *, s32);
+void chrInitRound(u8 *p, s32 arg1) {
+    void inputInit(u8 *, s32);
+    void chrClearState(u8 *, s32);
+    void lifeInit(u8 *, s32);
+    void chrInitHit(u8 *, s32);
+    void cpuCreate(u8 *, s32);
     void cmdSetScript(u8 *, s32);
     void fn_800415E4(u8 *, s32);
-    void fn_800393D8(u8 *, s32);
-    void fn_8001E430(u8 *, s32);
+    void moveInit(u8 *, s32);
+    void chrSetForm(u8 *, s32);
     if (arg1 == 0) {
         *(s32 *)(p + 0x20) = 0;
     } else if (*(u32 *)(p + 0x134) & 0x8000) {
         if (*(s32 *)(p + 0x20) / 16 == 3) {
-            fn_8001E7E4(p, 0x33, 0);
+            chrEndBeast(p, 0x33, 0);
         } else {
             *(s32 *)(p + 0x264) = 0;
             *(s32 *)(p + 0x260) = 0;
@@ -912,11 +912,11 @@ void fn_8003CFB0(u8 *p, s32 arg1) {
         }
     }
     *(u32 *)p &= 0x206007;
-    fn_8003AA6C(p, arg1);
-    fn_8001B6A4(p, arg1);
-    fn_80036224(p, arg1);
-    fn_80034198(p, arg1);
-    fn_80022DCC(p, arg1);
+    inputInit(p, arg1);
+    chrClearState(p, arg1);
+    lifeInit(p, arg1);
+    chrInitHit(p, arg1);
+    cpuCreate(p, arg1);
     if (!(*(u32 *)p & 4)) {
         cmdSetScript(p, 0);
         fn_800415E4(p, 0);
@@ -925,11 +925,11 @@ void fn_8003CFB0(u8 *p, s32 arg1) {
             *(s32 *)(p + 0x24) = ((s32 *)((u8 *)&lbl_801AAFF8 + 0x104))[*(s32 *)(p + 4) * 0x5C];
         }
     }
-    fn_800393D8(p, arg1);
+    moveInit(p, arg1);
     if (*(s32 *)(p + 0x20) / 16 == 3) {
-        fn_8001E7E4(p, 0x33, 0);
+        chrEndBeast(p, 0x33, 0);
     } else {
-        fn_8001E430(p, -1);
+        chrSetForm(p, -1);
     }
     if (*(s32 *)(p + 0x24) + 1 >= *(s32 *)((u8 *)&lbl_801AAFF8 + 0x58)) {
         *(u32 *)p |= 0x4000;
@@ -949,15 +949,15 @@ void fn_8003CFB0(u8 *p, s32 arg1) {
     *(u32 *)p |= 4;
 }
 
-extern void fn_80039694(void *, int);
-extern void fn_8003B01C(void *, int);
-extern void fn_8003AC74(void *, int);
-extern void fn_8003AEAC(void *, int);
-extern void fn_8001B820(void *, int);
+extern void moveUpdateTarget(void *, int);
+extern void inputUpdate(void *, int);
+extern void inputUpdateTimers(void *, int);
+extern void inputUpdateHistory(void *, int);
+extern void chrUpdateInputTimers(void *, int);
 extern void cmdUpdate(void *, int);
-extern void fn_800415EC(void *, int);
-extern s32 fn_8001B978();
-void fn_8003D19C(u8 *arg0) {
+extern void spAtkUpdate(void *, int);
+extern s32 chrCheckGround();
+void chrUpdateInput(u8 *arg0) {
     u32 *p;
     int i;
     for (i = 0; i < 4; i++) {
@@ -966,64 +966,64 @@ void fn_8003D19C(u8 *arg0) {
             *p |= 1;
         }
     }
-    fn_80039694(arg0, 0);
-    fn_8003B01C(arg0, fn_80022E94(arg0, 0));
-    fn_8003AC74(arg0, 0);
-    fn_8003AEAC(arg0, 0);
-    fn_8001B820(arg0, 0);
+    moveUpdateTarget(arg0, 0);
+    inputUpdate(arg0, chrGetPadHeld(arg0, 0));
+    inputUpdateTimers(arg0, 0);
+    inputUpdateHistory(arg0, 0);
+    chrUpdateInputTimers(arg0, 0);
     cmdUpdate(arg0, 0);
-    fn_800415EC(arg0, 0);
-    fn_8001B978(arg0, 0);
+    spAtkUpdate(arg0, 0);
+    chrCheckGround(arg0, 0);
     *(u32 *)arg0 &= ~0x200;
 }
 
-extern void fn_8001CEF0(void *, s32, s32);
-extern s32 fn_80036564(void *, s32);
-extern void fn_8003999C(void *, s32);
-extern void fn_80042280(void *, s32);
-void fn_8003D2A4(void *arg0) {
-    M2C_UNK fn_8001BE98(void *, M2C_UNK);
-    M2C_UNK fn_8001CEF0(void *, s32, s32);
-    s32 fn_80036564(void *, M2C_UNK);
-    M2C_UNK fn_8003999C(void *, M2C_UNK);
-    M2C_UNK fn_80042280(void *, M2C_UNK);
+extern void chrPlayDamageVoice(void *, s32, s32);
+extern s32 lifeUpdate(void *, s32);
+extern void moveUpdateTurn(void *, s32);
+extern void throwUpdate(void *, s32);
+void chrUpdateAction(void *arg0) {
+    M2C_UNK chrDecideAction(void *, M2C_UNK);
+    M2C_UNK chrPlayDamageVoice(void *, s32, s32);
+    s32 lifeUpdate(void *, M2C_UNK);
+    M2C_UNK moveUpdateTurn(void *, M2C_UNK);
+    M2C_UNK throwUpdate(void *, M2C_UNK);
     s32 temp_r31;
     s32 temp_r30;
 
     temp_r30 = M2C_FIELD(arg0, s32 *, 0x124);
-    fn_8001BD6C(arg0, 0);
-    fn_80042280(arg0, 0);
-    temp_r31 = fn_80036564(arg0, 0);
-    fn_8003999C(arg0, 0);
-    fn_8001BE00(arg0, 0);
-    fn_8001BE98(arg0, 0);
-    fn_8001CEF0(arg0, temp_r30, temp_r31);
+    chrCheckRingOut(arg0, 0);
+    throwUpdate(arg0, 0);
+    temp_r31 = lifeUpdate(arg0, 0);
+    moveUpdateTurn(arg0, 0);
+    chrUpdateEnemyFlags(arg0, 0);
+    chrDecideAction(arg0, 0);
+    chrPlayDamageVoice(arg0, temp_r30, temp_r31);
 }
 
-void fn_8003D338(u32 *arg0) {
-    extern void fn_8001C42C(u32 *, s32);
-    extern void fn_80036B00(u32 *, s32);
-    extern void fn_80039448(u32 *, s32);
-    extern void fn_80039CC0(u32 *, s32);
-    extern void fn_8003A030(u32 *, s32);
-    fn_8001C42C(arg0, 0);
-    fn_80036B00(arg0, 0);
-    fn_8003A030(arg0, 0);
-    fn_80039CC0(arg0, 0);
-    fn_80039448(arg0, 0);
+void chrUpdateMotion(u32 *arg0) {
+    extern void chrUpdateTimers(u32 *, s32);
+    extern void gaugeAddMiss(u32 *, s32);
+    extern void moveApply(u32 *, s32);
+    extern void moveUpdateJump(u32 *, s32);
+    extern void moveUpdateSpeed(u32 *, s32);
+    chrUpdateTimers(arg0, 0);
+    gaugeAddMiss(arg0, 0);
+    moveUpdateSpeed(arg0, 0);
+    moveUpdateJump(arg0, 0);
+    moveApply(arg0, 0);
     *arg0 &= ~0x400;
 }
 
-void fn_8003D3A4(void *p, s32 arg1) {
+void chrUpdateModel(void *p, s32 arg1) {
     typedef struct F3D3A4 {
         char pad0[4]; s32 unk4; char pad8[0x100]; u32 *unk108; char pad10C[0x1C]; u32 unk128; char pad12C[8]; u32 unk134;
     } F3D3A4;
-    extern void fn_80039488();
+    extern void moveStoreDelta();
     F3D3A4 *arg0 = p;
     s16 var_r4;
     if (arg1 == 0) {
         modelUpdate((void *)arg0->unk108);
-        fn_80039488(p, 0);
+        moveStoreDelta(p, 0);
         fn_800345F8(p, 0);
     } else {
         *arg0->unk108 &= ~1;
@@ -1046,23 +1046,23 @@ void fn_8003D3A4(void *p, s32 arg1) {
     }
 }
 
-extern s32 fn_80034208(void *, s32);
-extern void fn_80034770(void *, s32);
-extern void fn_800358AC(void *, s32);
-void fn_8003D4C4(u8 *a) {
-    extern void fn_8003A254();
+extern s32 hitUpdate(void *, s32);
+extern void bodyPushApart(void *, s32);
+extern void wallUpdate(void *, s32);
+void chrUpdateContact(u8 *a) {
+    extern void moveSnapToEnemy();
     u8 *b = *(u8 **)(a + 0x38);
     if (b != 0 && *(u32 *)(b + 0x108) != 0) {
         if (!(*(u32 *)a & 0x400) && !(*(u32 *)b & 0x400)) {
             *(u32 *)a |= 0x400;
             *(u32 *)*(u8 **)(a + 0x38) |= 0x400;
-            fn_80039F24(a, 0);
-            fn_80039F24(*(u8 **)(a + 0x38), 0);
-            fn_8003A254(a, 0);
-            fn_8003A254(*(u8 **)(a + 0x38), 0);
-            fn_80034208(a, 0);
-            fn_80034770(a, 0);
-            fn_800358AC(a, 0);
+            moveCheckLanding(a, 0);
+            moveCheckLanding(*(u8 **)(a + 0x38), 0);
+            moveSnapToEnemy(a, 0);
+            moveSnapToEnemy(*(u8 **)(a + 0x38), 0);
+            hitUpdate(a, 0);
+            bodyPushApart(a, 0);
+            wallUpdate(a, 0);
             if (*(u32 *)(a + 0x120) & 0x100) {
                 if (!(*(u32 *)(a + 0x130) & 0x80000000)) {
                     *(u32 *)(a + 0x130) |= 0x80000000;
@@ -1079,8 +1079,8 @@ void fn_8003D4C4(u8 *a) {
             }
         }
     }
-    fn_800394EC((char *)a, 0);
-    fn_8001DFAC(a);
+    moveUpdatePos((char *)a, 0);
+    chrUpdateLookTarget(a);
 }
 
 void fn_8003D618(void) {

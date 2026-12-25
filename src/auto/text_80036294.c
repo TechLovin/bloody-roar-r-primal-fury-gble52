@@ -2,7 +2,7 @@
 #include "common.h"
 
 s32 sndRequest(s32, s32, s32, s32);
-void fn_80036B58(char *, int);
+void gaugeSetMax(char *, int);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
 extern s32 dbgPrintf(const char *, ...);
@@ -10,10 +10,10 @@ extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 s32 dbgPrintf(const char *fmt, ...);
-void fn_8001B7A0(void *arg0, int arg1, int arg2);
+void chrRumble(void *arg0, int arg1, int arg2);
 extern s16 lbl_801AA12C[];
-void fn_80036C2C(char *arg0, s32 arg1);
-void fn_80036294(u8 *arg0, s32 arg1) {
+void lifeDamage(char *arg0, s32 arg1);
+void gaugeAdd(u8 *arg0, s32 arg1) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
     s32 cur;
     s32 v;
@@ -66,7 +66,7 @@ void fn_80036294(u8 *arg0, s32 arg1) {
     }
 }
 
-/* fn_80036294's counterpart for negative amounts: no scaling, stops at -1 */
+/* gaugeAdd's counterpart for negative amounts: no scaling, stops at -1 */
 static inline void drainGauge(u8 *arg0, s32 arg1) {
     s32 cur = *(s32 *)(arg0 + 0x260);
     if (cur >= 0 && (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) == 0 || !(*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x3000))) {
@@ -93,7 +93,7 @@ static inline s32 hasGauge(u8 *arg0) {
     return 1;
 }
 
-s32 fn_80036564(u8 *arg0, s32 arg1) {
+s32 lifeUpdate(u8 *arg0, s32 arg1) {
     s32 ret = 0;
 
     if (*(s32 *)(arg0 + 0x240) >= 0 && !(*(u32 *)(arg0 + 0x128) & 0x810000)) {
@@ -103,12 +103,12 @@ s32 fn_80036564(u8 *arg0, s32 arg1) {
                     drainGauge(arg0, *(s32 *)(arg0 + 0x264));
                     *(s32 *)(arg0 + 0x264) = 0;
                 } else if (*(s32 *)(arg0 + 0x264) > 0) {
-                    fn_80036294(arg0, *(s32 *)(arg0 + 0x264));
+                    gaugeAdd(arg0, *(s32 *)(arg0 + 0x264));
                     *(s32 *)(arg0 + 0x264) = 0;
                 }
                 if (!(*(u32 *)(arg0 + 0x20) & 0xF0)) {
                     if (hasGauge(arg0) && !(*(u32 *)(arg0 + 0x134) & 0x8000)) {
-                        fn_80036294(arg0, 1);
+                        gaugeAdd(arg0, 1);
                     } else if (!(*(u32 *)(arg0 + 0x120) & 0x8000)) {
                         *(s32 *)(arg0 + 0x260) = 0;
                     }
@@ -149,7 +149,7 @@ s32 fn_80036564(u8 *arg0, s32 arg1) {
                 }
             }
             if (*(s32 *)(arg0 + 0x254) < 0) {
-                fn_8001B7A0(arg0, 0, 5);
+                chrRumble(arg0, 0, 5);
                 *(s32 *)(arg0 + 0x240) = *(s32 *)(arg0 + 0x240) - *(s32 *)(arg0 + 0x254);
                 *(s32 *)(arg0 + 0x244) = *(s32 *)(arg0 + 0x244) - (*(s32 *)(arg0 + 0x254) * 0x3C) / 100;
                 if (*(s32 *)(arg0 + 0x244) > *(s32 *)(arg0 + 0x250)) {
@@ -163,7 +163,7 @@ s32 fn_80036564(u8 *arg0, s32 arg1) {
             } else if (*(s32 *)(arg0 + 0x254) != 0) {
                 s32 power = *(s32 *)(arg0 + 0x254) * 4 + 0x40;
                 power = clampMax(power, 0xFF);
-                fn_8001B7A0(arg0, 0, power / 10 + 10);
+                chrRumble(arg0, 0, power / 10 + 10);
                 *(s32 *)(arg0 + 0x240) = *(s32 *)(arg0 + 0x240) + *(s32 *)(arg0 + 0x254);
                 *(s32 *)(arg0 + 0x244) = *(s32 *)(arg0 + 0x244) + (*(s32 *)(arg0 + 0x254) * 0x3C) / 100;
                 if (*(s32 *)(arg0 + 0x244) > *(s32 *)(arg0 + 0x250)) {
@@ -184,7 +184,7 @@ s32 fn_80036564(u8 *arg0, s32 arg1) {
                     *(s32 *)(arg0 + 0x244) = *(s32 *)(arg0 + 0x23C) = *(s32 *)(arg0 + 0x240) = 0;
                 }
             } else if (*(s32 *)(arg0 + 0x240) > *(s32 *)(arg0 + 0x250)) {
-                fn_8001B7A0(arg0, 0, 0x78);
+                chrRumble(arg0, 0, 0x78);
                 ret = 1;
                 *(u32 *)(arg0 + 0x124) |= 0x200000;
                 *(u32 *)arg0 |= 0x10;
@@ -200,7 +200,7 @@ s32 fn_80036564(u8 *arg0, s32 arg1) {
     return ret;
 }
 
-void fn_80036B00(char *arg0) {
+void gaugeAddMiss(char *arg0) {
     s32 flags = *(s32 *)(arg0 + 0x134);
     if ((flags & 0x800) && !(*(s32 *)(arg0 + 0x20) & 0xF0) && !(flags & 0x8000)) {
         *(s32 *)(arg0 + 0x264) += (*(s32 *)(arg0 + 0x27C) * 0x3C) / 8;
@@ -210,7 +210,7 @@ void fn_80036B00(char *arg0) {
     }
 }
 
-void fn_80036B58(char *arg0, int arg1) {
+void gaugeSetMax(char *arg0, int arg1) {
     s32 v;
     s32 add;
     s32 f;
@@ -234,7 +234,7 @@ void fn_80036B58(char *arg0, int arg1) {
     *(s32 *)(arg0 + 0x260) = 0x3BFF;
 }
 
-void fn_80036C2C(char *arg0, s32 arg1) {
+void lifeDamage(char *arg0, s32 arg1) {
     if (*(s32 *)(arg0 + 0x240) >= 0 && !(*(s32 *)(arg0 + 0x128) & 0x810000)) {
         s32 f = *(s32 *)arg0;
         if ((f & 1) && !(f & 8)) {
@@ -249,7 +249,7 @@ void fn_80036C2C(char *arg0, s32 arg1) {
 }
 
 extern char lbl_8017E4F0[];
-void fn_80036CB8(char *arg0, s32 unused) {
+void lifePrint(char *arg0, s32 unused) {
     char *s = lbl_8017E4F0;
     dbgPrintf(s, *(s32 *)(arg0 + 0x23C), *(s32 *)(arg0 + 0x240), *(s32 *)(arg0 + 0x244), *(s32 *)(arg0 + 0x248), *(s32 *)(arg0 + 0x24C));
     s += 0x20;

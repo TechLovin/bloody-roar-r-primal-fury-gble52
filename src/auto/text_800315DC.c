@@ -39,10 +39,10 @@ extern f32 PSVECMag(void *);
 extern void PSMTXConcat(void *, void *, void *);
 extern f32 PSVECMag(void *);
 typedef struct BtlObj { u8 pad0[0x38]; struct BtlObj *other; u8 pad3C[0xE4]; u32 flags120; u32 flags124; u8 pad128[4]; u32 flags12C; s32 unk130; u8 pad134[0x10]; s16 unk144; s16 unk146; u8 pad148[0x134]; s32 unk27C; } BtlObj;
-extern void fn_80045DDC(s32, s32);
+extern void fightCamShake(s32, s32);
 extern void *fn_8009E05C(s32, f32 *, f32 *, f32, f32, f32);
 
-static inline s32 fn_80031EFC_idx(s16 *p, s32 i) {
+static inline s32 hitAddShape2_idx(s16 *p, s32 i) {
     s32 r;
     if (p == NULL) {
         r = -1;
@@ -62,11 +62,11 @@ static inline void *getJointMtx(u8 *model, s32 idx) {
 
 extern void PSMTXConcat(void *, void *, void *);
 extern f32 PSVECMag(void *);
-extern s32 fn_80017E34(void *, s32, s32 *);
+extern s32 colTestSet(void *, s32, s32 *);
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
-void fn_80034170(void *);
+void chrDisableAttack(void *);
 typedef struct F7Ent {
     u32 flags;
     void *ptr;
@@ -96,7 +96,7 @@ extern f32 *lbl_801FF46C;
 extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
-void fn_80006BA0(void *arg0);
+void vecGetYaw(void *arg0);
 extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
 extern s16 lbl_801AA188[];
@@ -108,12 +108,12 @@ void colSetEnable(s32 a0, s32 arg1);
 void colSetChangeFlags(F7Set *a, s32 mode, s32 mask);
 void colSetDraw(LstEnt *p0, s32 arg1);
 void colListDraw(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3);
-f32 fn_800176BC(LstHead *arg0, void *arg1);
-f32 fn_80017730(LstHead *arg0);
-void *fn_80017C74(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
-s32 fn_80017E34(void *list_, s32 arg1, s32 *a2);
-void fn_8001B7A0(void *arg0, int arg1, int arg2);
-extern s32 fn_800321F8();
+f32 colFindDeepest(LstHead *arg0, void *arg1);
+f32 colSumPush(LstHead *arg0);
+void *colTestShape(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
+s32 colTestSet(void *list_, s32 arg1, s32 *a2);
+void chrRumble(void *arg0, int arg1, int arg2);
+extern s32 hitHasJoint();
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 extern s32 taskSendAll(s32);
@@ -209,7 +209,7 @@ typedef struct Fighter {
     /* 0x828 */ s32 unk828;
 } Fighter;
 
-void fn_800315DC(Fighter *a, Fighter *b) {
+void hitSpeedUki(Fighter *a, Fighter *b) {
     s32 angle = __abs(a->unk280);
     angle &= 0xFFFF;
     angle = angle * 6 / 8 + 0x2000;
@@ -226,7 +226,7 @@ void fn_800315DC(Fighter *a, Fighter *b) {
     b->unk1C8 = (4800.0f * b->unk1C8) / (f32)(b->unk81C + 0xFA0);
 }
 
-void fn_80031718(Fighter *a, Fighter *b) {
+void hitSpeedKoro(Fighter *a, Fighter *b) {
     s32 idx;
     s32 angle = __abs(a->unk280);
     angle &= 0xFFFF;
@@ -241,7 +241,7 @@ void fn_80031718(Fighter *a, Fighter *b) {
     b->unk1C8 = 0.0f;
 }
 
-void fn_800317D8(Fighter *a, Fighter *b) {
+void hitSpeedButt(Fighter *a, Fighter *b) {
     s32 angle = __abs(a->unk280);
     angle &= 0xFFFF;
     angle /= 4;
@@ -258,7 +258,7 @@ void fn_800317D8(Fighter *a, Fighter *b) {
     b->unk1C8 = (4800.0f * b->unk1C8) / (f32)(b->unk81C + 0xFA0);
 }
 
-void fn_800318E4(Fighter *a, Fighter *b) {
+void hitSpeedTata(Fighter *a, Fighter *b) {
     u32 idx;
     s32 angle = __abs(a->unk280);
     angle &= 0xFFFF;
@@ -273,7 +273,7 @@ void fn_800318E4(Fighter *a, Fighter *b) {
     b->unk1C8 = (4800.0f * b->unk1C8) / (f32)(b->unk81C + 0xFA0);
 }
 
-s32 fn_800319D0(void *arg0, void *arg1) {
+s32 hitGetDirection(void *arg0, void *arg1) {
     s32 flags = *(s32 *)((u8 *)arg1 + 0x130) & 0xB0000000;
     s32 angle = *(s32 *)((u8 *)arg1 + 0x190);
     s32 sum;
@@ -307,7 +307,7 @@ s32 fn_800319D0(void *arg0, void *arg1) {
     return flags;
 }
 
-s32 fn_80031AF4(Unk31AF4A *arg0, Unk31AF4B *arg1) {
+s32 hitGetDamageScale(Unk31AF4A *arg0, Unk31AF4B *arg1) {
     u32 temp_r5 = arg1->f130;
     s32 var_r6 = 0x80;
     u32 temp_r3;
@@ -343,7 +343,7 @@ s32 fn_80031AF4(Unk31AF4A *arg0, Unk31AF4B *arg1) {
     return var_r6;
 }
 
-s32 fn_80031C14(u8 *arg0, u8 *arg1) {
+s32 hitIsPossible(u8 *arg0, u8 *arg1) {
     u32 a;
     u32 b;
     if (*(s32 *)(arg0 + 0x284) == 0) {
@@ -390,7 +390,7 @@ s32 fn_80031C14(u8 *arg0, u8 *arg1) {
     return 1;
 }
 
-s32 fn_80031D3C(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3) {
+s32 hitAddShape(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3) {
     s32 i;
     s32 ret = -1;
     f32 *offset;
@@ -457,7 +457,7 @@ s32 fn_80031D3C(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3) {
     return ret;
 }
 
-s32 fn_80031EFC(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
+s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
     F7Ent *e;
     s32 i;
     u8 *model;
@@ -494,9 +494,9 @@ s32 fn_80031EFC(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
                 joint2 = arg4;
             }
             table = *(s16 **)(model + 0x24);
-            idx = fn_80031EFC_idx(table, joint);
+            idx = hitAddShape2_idx(table, joint);
             if (idx >= 0) {
-                idx2 = fn_80031EFC_idx(table, joint2);
+                idx2 = hitAddShape2_idx(table, joint2);
                 if (idx2 >= 0) {
                     if (arg1 != 0) {
                         e->flags = 0x1004;
@@ -550,7 +550,7 @@ s32 fn_80031EFC(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
     return ret;
 }
 
-s32 fn_800321F8(Fighter *obj, s32 id) {
+s32 hitHasJoint(Fighter *obj, s32 id) {
     s32 i;
     for (i = 0; i < 20; i++) {
         F7Ent *e = &obj->hitSet->ents[i];
@@ -561,7 +561,7 @@ s32 fn_800321F8(Fighter *obj, s32 id) {
     return 0;
 }
 
-void fn_80032314(u8 *arg0, s32 arg1) {
+void hitUpdatePositions(u8 *arg0, s32 arg1) {
     extern void PSMTXMultVec(void *, f32 *, f32 *);
     F7Ent *e;
     f32 *py;
@@ -589,7 +589,7 @@ void fn_80032314(u8 *arg0, s32 arg1) {
             } else {
                 joint = id;
             }
-            idx = fn_80031EFC_idx(getJointTable(model), joint);
+            idx = hitAddShape2_idx(getJointTable(model), joint);
             if (idx >= 0) {
                 py = &e->pos[1];
                 pz = &e->pos[2];
@@ -607,7 +607,7 @@ void fn_80032314(u8 *arg0, s32 arg1) {
     }
 }
 
-void fn_800324E0(u8 *arg0, f32 *arg1) {
+void hitGetCenter(u8 *arg0, f32 *arg1) {
     f32 *y = &arg1[1];
     f32 *z = &arg1[2];
     f32 cnt = 0.0f;
@@ -627,7 +627,7 @@ void fn_800324E0(u8 *arg0, f32 *arg1) {
     vec_scaleXYZ(arg1, y, z, 1.0f / cnt);
 }
 
-s32 fn_800325B0(u8 *arg0, u8 *arg1, f32 *arg2) {
+s32 hitTest(u8 *arg0, u8 *arg1, f32 *arg2) {
     u32 ret = PLAYER_IS_INVINCIBLE(arg1);
     u32 m = *(u32 *)(arg0 + 0x12C) & 0x1000;
     F7Set *set;
@@ -644,7 +644,7 @@ s32 fn_800325B0(u8 *arg0, u8 *arg1, f32 *arg2) {
             continue;
         }
         if (e->flags & 0x1000) {
-            if (fn_80017C74((char *)set, i, 0x1000, 0, (LstHead *)(lbl_801AA480 + 0x18))) {
+            if (colTestShape((char *)set, i, 0x1000, 0, (LstHead *)(lbl_801AA480 + 0x18))) {
                 ((HitTimer *)lbl_801A8D78)->active = 1;
                 ((HitTimer *)lbl_801A8D78)->time = *(s32 *)(arg0 + 0x81C) / 20;
                 ((HitTimer *)lbl_801A8D78)->unk68 = 1;
@@ -659,13 +659,13 @@ s32 fn_800325B0(u8 *arg0, u8 *arg1, f32 *arg2) {
                 arg2[2] = *(f32 *)(arg1 + 0x184);
                 return 4;
             }
-        } else if (fn_80017E34(*(void **)(arg1 + 0x14C), (s32)set, (s32 *)e)) {
+        } else if (colTestSet(*(void **)(arg1 + 0x14C), (s32)set, (s32 *)e)) {
             f32 *y = &arg2[1];
             f32 *z = &arg2[2];
             arg2[0] = 0.5f * (e->prevPos[0] - e->pos[0]) + e->pos[0];
             arg2[1] = 0.5f * (e->prevPos[1] - e->pos[1]) + e->pos[1];
             arg2[2] = 0.5f * (e->prevPos[2] - e->pos[2]) + e->pos[2];
-            fn_800324E0(*(u8 **)(arg1 + 0x14C), center);
+            hitGetCenter(*(u8 **)(arg1 + 0x14C), center);
             arg2[0] = 0.5f * (arg2[0] - center[0]) + center[0];
             *y = 0.5f * (*y - center[1]) + center[1];
             *z = 0.5f * (*z - center[2]) + center[2];
@@ -676,13 +676,13 @@ s32 fn_800325B0(u8 *arg0, u8 *arg1, f32 *arg2) {
     return 0;
 }
 
-extern void fn_80036C2C(char *, s32);
-extern void fn_8002A980(void *, f32 *, s32, s32, s32);
-extern void fn_8002AAB8(void *, f32 *, s32, s32, s32);
+extern void lifeDamage(char *, s32);
+extern void hitEffectGuard(void *, f32 *, s32, s32, s32);
+extern void hitEffectCreate(void *, f32 *, s32, s32, s32);
 extern void fn_8002AE2C(void *, f32 *, s32, s32, s32);
 extern void fn_8002AFE0(void *, f32 *, s32, s32, s32);
 
-s32 fn_80032848(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
+s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
     s32 damage;
     s32 power;
     u32 guard;
@@ -732,7 +732,7 @@ s32 fn_80032848(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
         power *= 2;
     }
     if (a->flags818 & 0x400000) {
-        if (fn_800321F8(a, 0x10) || fn_800321F8(a, 0x11) || fn_800321F8(a, 0x13) || fn_800321F8(a, 0x14)) {
+        if (hitHasJoint(a, 0x10) || hitHasJoint(a, 0x11) || hitHasJoint(a, 0x13) || hitHasJoint(a, 0x14)) {
             damage = damage * 7 / 4;
         }
     }
@@ -848,10 +848,10 @@ s32 fn_80032848(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
         if (damage < 1) {
             damage = 1;
         }
-        fn_80045DDC(power * 3 / 4, 4);
+        fightCamShake(power * 3 / 4, 4);
         b->unk254 = damage;
         if (a->flags818 & 0x80000) {
-            fn_80036C2C((char *)a, damage / 3);
+            lifeDamage((char *)a, damage / 3);
         }
         b->unk29C = power + 6;
         react &= ~0x70;
@@ -1026,9 +1026,9 @@ s32 fn_80032848(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
         }
         ret = 3;
         if (react & 0x100000) {
-            fn_8002A980(b, hitPos, b->unk1D0, a->unk280, power);
+            hitEffectGuard(b, hitPos, b->unk1D0, a->unk280, power);
         } else {
-            fn_8002AAB8(b, hitPos, b->unk1D0, a->unk280, power);
+            hitEffectCreate(b, hitPos, b->unk1D0, a->unk280, power);
         }
         result |= 8;
     } else {
@@ -1045,7 +1045,7 @@ s32 fn_80032848(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
         }
         b->unk1D4 = 0.1 * (100.0f * ((f32)(power * 0x60 + 0x800) / 32768.0f));
         if (attack & 0x20000) {
-            fn_80045DDC(power * 3 / 2, 4);
+            fightCamShake(power * 3 / 2, 4);
         }
         if (a->flags20 & 0xF0) {
             if (a->flags818 & 0x20000) {
@@ -1056,7 +1056,7 @@ s32 fn_80032848(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
         }
         if (guard & 4) {
             b->unk294 = power * 4 / 4 + 9;
-            fn_8001B7A0(b, 0, b->unk294 / 2 + 5);
+            chrRumble(b, 0, b->unk294 / 2 + 5);
             if (b->unk294 < 13) {
                 b->unk294 = 13;
             } else if (b->unk294 > 120) {
@@ -1065,7 +1065,7 @@ s32 fn_80032848(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
             b->unk294 -= 12;
         } else {
             b->unk294 = power / 2 + 5;
-            fn_8001B7A0(b, 0, b->unk294 / 2 + 5);
+            chrRumble(b, 0, b->unk294 / 2 + 5);
             if (b->unk294 < 10) {
                 b->unk294 = 10;
             } else if (b->unk294 > 24) {
@@ -1107,13 +1107,13 @@ s32 fn_80032848(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
         b->unk1D8 = 0.8125f;
     }
     if ((react & 0x100) || ((react & 0x800) && (react & 0x80000))) {
-        fn_800315DC(a, b);
+        hitSpeedUki(a, b);
     } else if ((react & 0x2000) && (react & 0x80000)) {
-        fn_80031718(a, b);
+        hitSpeedKoro(a, b);
     } else if ((react & 0x400) && (react & 0x80000)) {
-        fn_800317D8(a, b);
+        hitSpeedButt(a, b);
     } else if ((react & 0x4000) && (react & 0x80000)) {
-        fn_800318E4(a, b);
+        hitSpeedTata(a, b);
     }
     if (b->flags11C & 4) {
         b->unk1D4 *= 0.5f;
@@ -1141,7 +1141,7 @@ s32 fn_80032848(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
     return ret;
 }
 
-s32 fn_80034010(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, f32 *arg4) {
+s32 hitApplyOffset(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, f32 *arg4) {
     s32 temp;
     f32 f;
 
@@ -1152,7 +1152,7 @@ s32 fn_80034010(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, f32 *arg4) {
     }
     *(s32 *)(arg0 + 0x130) |= 0x40000000;
     *(s32 *)(arg0 + 0x13C) = -1;
-    fn_8001B7A0(arg0, 0, 0x1E);
+    chrRumble(arg0, 0, 0x1E);
     f = (f32)((temp << 7) + 0x500);
     *(f32 *)(arg1 + 0x1D4) = 0.1 * (100.0f * (f / 32768.0f));
     if (0.0f != *(f32 *)(arg1 + 0x1D4)) {
@@ -1170,13 +1170,13 @@ s32 fn_80034010(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, f32 *arg4) {
     return arg3;
 }
 
-void fn_80034170(void *arg0) {
+void chrDisableAttack(void *arg0) {
     M2C_UNK colSetEnable(s32, M2C_UNK);
     colSetEnable(M2C_FIELD(arg0, s32 *, 0x148), 2);
 }
 
-extern s32 fn_80034B90(void *, f32 *);
-extern s32 fn_8003534C(void *);
+extern s32 wallPush(void *, f32 *);
+extern s32 wallPushRingOut(void *);
 
 #define F32_(p, o) (*(f32 *)((u8 *)(p) + (o)))
 
@@ -1299,7 +1299,7 @@ static inline void BtlVec_NormalizeTo(BtlVec *src, BtlVec *dst) {
 /* Clears a body part's hit flag and looks its hits up again. */
 static inline void *Btl_FindHits(u8 *p, s32 part, s32 mask) {
     *(u32 *)(*(u8 **)(*(u8 **)(p + 0x150) + 0x3C) + (part << 6)) &= ~1;
-    return fn_80017C74(*(char **)(p + 0x150), part, mask, 0, (LstHead *)(lbl_801AA480 + 0x18));
+    return colTestShape(*(char **)(p + 0x150), part, mask, 0, (LstHead *)(lbl_801AA480 + 0x18));
 }
 
 /* Btl_FindHits, with the work area that holds the hit list as an argument. */
@@ -1307,7 +1307,7 @@ static inline void *Btl_FindWorkHits(u8 *p, s32 part, s32 mask, BtlHitWork *work
     LstHead *hits = &work->hits;
 
     *(u32 *)(*(u8 **)(*(u8 **)(p + 0x150) + 0x3C) + (part << 6)) &= ~1;
-    return fn_80017C74(*(char **)(p + 0x150), part, mask, 0, hits);
+    return colTestShape(*(char **)(p + 0x150), part, mask, 0, hits);
 }
 
 /* Sets the hit masks of both of the stage's hit sets. */
@@ -1357,7 +1357,7 @@ typedef struct BtlObjD {
     u8 pad188[0x694];
     s32 unk81C;
 } BtlObjD;
-void fn_80034198(void *arg0) {
+void chrInitHit(void *arg0) {
     f32 stageGetGroundY(M2C_UNK);
     M2C_FIELD(arg0, s32 *, 0x13C) = -1;
     M2C_FIELD(arg0, s32 *, 0x140) = 0;
@@ -1377,7 +1377,7 @@ void fn_80034204(void *arg0) {
 
 #pragma push
 #pragma dont_inline on
-s32 fn_80034208(void *arg0_, s32 arg1) {
+s32 hitUpdate(void *arg0_, s32 arg1) {
     f32 sp20[4];
     f32 sp10[4];
     s32 var_r31;
@@ -1402,21 +1402,21 @@ s32 fn_80034208(void *arg0_, s32 arg1) {
     if (other->flags120 & 0x800000) {
         other->flags124 |= 0x2002;
     }
-    fn_80032314((u8 *)arg0, 0);
-    fn_80032314((u8 *)other, 0);
-    var_r27 = fn_80031C14((u8 *)arg0, (u8 *)other);
-    var_r26 = fn_80031C14((u8 *)other, (u8 *)arg0);
+    hitUpdatePositions((u8 *)arg0, 0);
+    hitUpdatePositions((u8 *)other, 0);
+    var_r27 = hitIsPossible((u8 *)arg0, (u8 *)other);
+    var_r26 = hitIsPossible((u8 *)other, (u8 *)arg0);
     if (var_r27 != 0) {
-        other->unk130 = fn_800319D0(arg0, other);
-        var_r29 = fn_80031AF4((void *)arg0, (void *)other);
+        other->unk130 = hitGetDirection(arg0, other);
+        var_r29 = hitGetDamageScale((void *)arg0, (void *)other);
         var_r31 = (arg0->unk27C * var_r29) / 128;
-        var_r27 = fn_800325B0((u8 *)arg0, (u8 *)other, sp20);
+        var_r27 = hitTest((u8 *)arg0, (u8 *)other, sp20);
     }
     if (var_r26 != 0) {
-        arg0->unk130 = fn_800319D0(other, arg0);
-        var_r28 = fn_80031AF4((void *)other, (void *)arg0);
+        arg0->unk130 = hitGetDirection(other, arg0);
+        var_r28 = hitGetDamageScale((void *)other, (void *)arg0);
         var_r30 = (other->unk27C * var_r28) / 128;
-        var_r26 = fn_800325B0((u8 *)other, (u8 *)arg0, sp10);
+        var_r26 = hitTest((u8 *)other, (u8 *)arg0, sp10);
     }
     if (var_r27 != 0 && var_r26 != 0) {
         if (arg0->flags12C & 0x20000) {
@@ -1437,19 +1437,19 @@ s32 fn_80034208(void *arg0_, s32 arg1) {
             if (var_r31 < 0x19) {
                 var_r31 = 0x19;
             }
-            fn_80045DDC(var_r31, 4);
+            fightCamShake(var_r31, 4);
             fn_8009E05C(0x1000, sp20, sp10, 0.1 * (f32)(var_r31 * 2), 1.05f, 1.05f);
             fn_8009E05C(0x413, sp20, sp10, 0.1 * (f32)(var_r31 >> 1), 0.9f, 0.9f);
             fn_8009E05C(0x181, sp20, sp10, 0.1 * (f32)var_r31, 0.9f, 0.9f);
-            fn_80034010((u8 *)arg0, (u8 *)other, var_r29, var_r27, sp20);
-            fn_80034010((u8 *)other, (u8 *)arg0, var_r28, var_r26, sp10);
+            hitApplyOffset((u8 *)arg0, (u8 *)other, var_r29, var_r27, sp20);
+            hitApplyOffset((u8 *)other, (u8 *)arg0, var_r28, var_r26, sp10);
         }
     }
     if (var_r27 != 0) {
-        fn_80032848((void *)arg0, (void *)other, var_r29, var_r27, sp20);
+        hitApply((void *)arg0, (void *)other, var_r29, var_r27, sp20);
     }
     if (var_r26 != 0) {
-        fn_80032848((void *)other, (void *)arg0, var_r28, var_r26, sp10);
+        hitApply((void *)other, (void *)arg0, var_r28, var_r26, sp10);
     }
     if (!(arg0->flags120 & 0x48000)) {
         if (!(arg0->flags124 & 0x04000000)) {
@@ -1492,7 +1492,7 @@ void fn_800345F8(u8 *arg0, s32 arg1) {
     *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x150) + 0x3C) + 0x100) |= 1;
 }
 
-f32 fn_80034690(char *arg0) {
+f32 bodyFindOverlap(char *arg0) {
     extern char lbl_801AA480[];
     s32 i;
     s32 flags = 0;
@@ -1505,13 +1505,13 @@ f32 fn_80034690(char *arg0) {
         flags = 0x400;
     }
     for (i = 0; i < *(s32 *)(*(char **)(arg0 + 0x150) + 0x34); i++) {
-        if (fn_80017C74(*(char **)(arg0 + 0x150), i, 0x40, flags, (LstHead *)lbl_801AA480) != NULL) {
+        if (colTestShape(*(char **)(arg0 + 0x150), i, 0x40, flags, (LstHead *)lbl_801AA480) != NULL) {
             f32 d;
             char *other;
             *(u32 *)(arg0 + 0x124) |= 0x800000;
             other = *(char **)(arg0 + 0x38);
             *(u32 *)(other + 0x124) |= 0x800000;
-            d = fn_800176BC((LstHead *)lbl_801AA480, other);
+            d = colFindDeepest((LstHead *)lbl_801AA480, other);
             if (max < d) {
                 max = d;
             }
@@ -1520,8 +1520,8 @@ f32 fn_80034690(char *arg0) {
     return max;
 }
 
-void fn_80034770(void *a_, s32 arg1) {
-    extern f32 fn_80034690(void *, s32);
+void bodyPushApart(void *a_, s32 arg1) {
+    extern f32 bodyFindOverlap(void *, s32);
     extern void modelMove(void *, f32 *);
     extern void modelShiftJoints(char *);
     BtlObjD *o;
@@ -1572,7 +1572,7 @@ void fn_80034770(void *a_, s32 arg1) {
         wo = o->unk81C;
     }
     total = wo + wa;
-    dist = fn_80034690(a, 0);
+    dist = bodyFindOverlap(a, 0);
     if (dist > 0.0f) {
         v[0] = a->pos[0] - o->pos[0];
         v[1] = a->pos[1] - o->pos[1];
@@ -1606,8 +1606,8 @@ void fn_80034770(void *a_, s32 arg1) {
     }
 }
 
-s32 fn_80034B90(void *arg, f32 *v) {
-    extern s32 fn_80006BA0(void *);
+s32 wallPush(void *arg, f32 *v) {
+    extern s32 vecGetYaw(void *);
     s32 blocked = 0;
     s32 grounded = 0;
     f32 *dir = v;
@@ -1650,7 +1650,7 @@ s32 fn_80034B90(void *arg, f32 *v) {
         Btl_SetStageHitMasks(2, 3);
     }
     if (Btl_FindHits(p, 4, 2) != NULL) {
-        fn_80017730((LstHead *)(lbl_801AA480 + 0x18));
+        colSumPush((LstHead *)(lbl_801AA480 + 0x18));
         info = (BtlHitInfo *)lbl_801A8D78;
         if (!(Btl_Abs(info->hitDir.x) < BTL_VEC_EPSILON) || !(Btl_Abs(info->hitDir.z) < BTL_VEC_EPSILON)) {
             *(u32 *)(p + 0x134) |= 2;
@@ -1719,7 +1719,7 @@ s32 fn_80034B90(void *arg, f32 *v) {
         info = (BtlHitInfo *)lbl_801A8D78;
         hitDir = &info->hitDir;
         if (Btl_FindHits(p, part, 2) != NULL) {
-            fn_80017730((LstHead *)(lbl_801AA480 + 0x18));
+            colSumPush((LstHead *)(lbl_801AA480 + 0x18));
             info->hitDir.y = 0.0f;
             if (!(__fabs(hitDir->x) < BTL_VEC_EPSILON) || !(__fabs(info->hitDir.z) < BTL_VEC_EPSILON)) {
                 len = PSVECMag(hitDir);
@@ -1758,7 +1758,7 @@ s32 fn_80034B90(void *arg, f32 *v) {
             if (BtlVec_Dot(&face, (BtlVec *)(p + 0x168)) < -0.2f) {
                 *(u32 *)(p + 0x124) |= 0x1000000;
             }
-            *(s32 *)(p + 0x178) = ((fn_80006BA0(p + 0x168) + 0x8000 - fn_80006BA0(&face)) << 16) >> 16;
+            *(s32 *)(p + 0x178) = ((vecGetYaw(p + 0x168) + 0x8000 - vecGetYaw(&face)) << 16) >> 16;
         }
         return 1;
     }
@@ -1766,8 +1766,8 @@ s32 fn_80034B90(void *arg, f32 *v) {
     return 0;
 }
 
-s32 fn_8003534C(void *arg) {
-    extern s32 fn_80006BA0(void *);
+s32 wallPushRingOut(void *arg) {
+    extern s32 vecGetYaw(void *);
     extern void modelMove(void *, void *);
     extern void modelShiftJoints(void *);
     u8 *p = arg;
@@ -1802,7 +1802,7 @@ s32 fn_8003534C(void *arg) {
         if (Btl_FindWorkHits(p, i, 4, work) == NULL) {
             continue;
         }
-        fn_80017730(&work->hits);
+        colSumPush(&work->hits);
         hitFlags = info->hitFlags;
         if (!(*(u32 *)p & 0x400000)) {
             if (*hitFlags & 4) {
@@ -1866,7 +1866,7 @@ s32 fn_8003534C(void *arg) {
             if (BtlVec_Dot(&face, (BtlVec *)(p + 0x168)) < -0.2f) {
                 *(u32 *)(p + 0x124) |= 0x1000000;
             }
-            *(s32 *)(p + 0x178) = ((fn_80006BA0(p + 0x168) + 0x8000 - fn_80006BA0(&face)) << 16) >> 16;
+            *(s32 *)(p + 0x178) = ((vecGetYaw(p + 0x168) + 0x8000 - vecGetYaw(&face)) << 16) >> 16;
         }
         modelMove(*(void **)(p + 0x108), &dir);
         modelShiftJoints(*(void **)(p + 0x108));
@@ -1875,7 +1875,7 @@ s32 fn_8003534C(void *arg) {
     return 0;
 }
 
-void fn_800358AC(void *a_, s32 arg1) {
+void wallUpdate(void *a_, s32 arg1) {
     f32 tmp[3];
     f32 v1[3];
     f32 v2[3];
@@ -1900,14 +1900,14 @@ void fn_800358AC(void *a_, s32 arg1) {
         v2[1] = 0.0f;
         v2[2] = 0.0f;
         if (a->flags124 & 0x80000) {
-            fn_8003534C(a);
+            wallPushRingOut(a);
         } else {
-            r31 = fn_80034B90(a, v1);
+            r31 = wallPush(a, v1);
         }
         if (b->flags124 & 0x80000) {
-            fn_8003534C(b);
+            wallPushRingOut(b);
         } else {
-            r30 = fn_80034B90(b, v2);
+            r30 = wallPush(b, v2);
         }
         if (r31 != 0 || r30 != 0) {
             if (fn_isPaired(a, b)) {
@@ -1989,11 +1989,11 @@ void fn_800358AC(void *a_, s32 arg1) {
 }
 
 extern char lbl_8017E4D8[];
-void fn_80035CB0(char *arg0, s32 unused) {
+void chrPrintHit(char *arg0, s32 unused) {
     dbgPrintf(lbl_8017E4D8, *(s32 *)(arg0 + 0x13C), *(s32 *)(arg0 + 0x140), *(s16 *)(arg0 + 0x144), *(s16 *)(arg0 + 0x146));
 }
 
-void fn_80035CF0(u8 *arg0) {
+void chrDrawCollision(u8 *arg0) {
     extern void PSMTXRotRad(void *, s32, f32);
     extern void PSMTXConcat(void *, void *, void *);
     extern void fn_800AF6D4(s32, void *, void *, f32, f32);
@@ -2027,7 +2027,7 @@ void fn_80035CF0(u8 *arg0) {
     if (var_r31 != 0) {
         if (var_r31 & 1) {
             f32 a;
-            if (fn_80031C14(arg0, *(u8 **)(arg0 + 0x38)) != 0) {
+            if (hitIsPossible(arg0, *(u8 **)(arg0 + 0x38)) != 0) {
                 colSetDraw(*(LstEnt **)(arg0 + 0x148), 0xFF4040C8);
             }
             fn_800B0B04(*(u8 **)(*(u8 **)(*(u8 **)(arg0 + 0x108) + 0x38) + 0xA8) + 0x44, sp70);
@@ -2057,7 +2057,7 @@ void fn_80035CF0(u8 *arg0) {
     }
 }
 
-void fn_80036034(u8 *p, s32 mode) {
+void lifeReset(u8 *p, s32 mode) {
     s32 mul;
     s16 v;
     u32 t;
@@ -2112,21 +2112,21 @@ void fn_80036034(u8 *p, s32 mode) {
     }
 }
 
-void fn_80036224(void *arg0) {
-    M2C_UNK fn_80036034();
+void lifeInit(void *arg0) {
+    M2C_UNK lifeReset();
     M2C_FIELD(arg0, s32 *, 0x24C) = 0;
     M2C_FIELD(arg0, s32 *, 0x254) = 0;
     M2C_FIELD(arg0, s32 *, 0x258) = 0;
     M2C_FIELD(arg0, s32 *, 0x25C) = 0;
     M2C_FIELD(arg0, s32 *, 0x264) = 0;
-    fn_80036034();
+    lifeReset();
 }
 
-s32 fn_8003625C(void *arg0) {
+s32 gaugeIsReady(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x260) >= 0x1E00;
 }
 
-s32 fn_80036278(void *arg0) {
+s32 gaugeExists(void *arg0) {
     if ((s32) M2C_FIELD(arg0, s32 *, 0x260) < 0) {
         return 0;
     }

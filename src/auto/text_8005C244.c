@@ -5,7 +5,7 @@ typedef struct { u16 f[25]; } Rec64130;
 typedef struct O65 { u8 pad0[4]; u32 f4; u32 f8; u8 pad0C[0x18]; s32 f24; s32 f28; u8 pad2C[0x10]; s32 f3C; s32 f40; u8 pad44[8]; s32 f4C; s32 f50; s32 f54; s32 f58; s32 f5C; s32 f60; s32 f64; s32 f68; s32 f6C; s32 f70; u8 pad74[0x40]; f32 fB4; f32 fB8; f32 fBC; f32 fC0; f32 fC4; f32 fC8; f32 fCC; f32 fD0; u8 padD4[8]; char *fDC; u8 padE0[9]; u8 fE9; } O65;
 /* per-character record: wins[n] counts the wins against character n */
 typedef struct CharRecord { u16 unk0[7]; u16 wins[18]; } CharRecord;
-/* one row of a ranking table (fn_8003E2E8) */
+/* one row of a ranking table (rankingGetEntry) */
 typedef struct RankEntry { char name[8]; s32 unk8; s32 time; s32 unk10; s32 unk14; s16 chr; s16 unk1A; } RankEntry;
 /* text at lbl_80181170: line buffers, then the character names */
 typedef struct RecordText {
@@ -3198,7 +3198,7 @@ s32 fn_80064AA4(u8 *arg0, s32 arg1) {
 }
 
 s32 fn_80065130(u8 *arg0, s32 arg1) {
-    extern void *fn_8003E2E8(s32, s32);
+    extern void *rankingGetEntry(s32, s32);
     extern s32 fn_80064130(u8 *, s32);
     extern s32 fn_80064AA4(u8 *, s32, s32);
     extern s32 fn_8006342C(u8 *, s32, s32);
@@ -3227,7 +3227,7 @@ s32 fn_80065130(u8 *arg0, s32 arg1) {
     }
     switch (rt[0x12]) {
     case 0:
-        e = fn_8003E2E8(0, 0);
+        e = rankingGetEntry(0, 0);
         for (i = 0; i < 10; i++) {
             p = &e[i];
             time = p->time;
@@ -3245,7 +3245,7 @@ s32 fn_80065130(u8 *arg0, s32 arg1) {
         }
         break;
     case 1:
-        e = fn_8003E2E8(0, 3);
+        e = rankingGetEntry(0, 3);
         for (i = 0; i < 10; i++) {
             p = &e[i];
             time = p->time;
@@ -3263,7 +3263,7 @@ s32 fn_80065130(u8 *arg0, s32 arg1) {
         }
         break;
     case 2:
-        e = fn_8003E2E8(0, 2);
+        e = rankingGetEntry(0, 2);
         for (i = 0; i < 10; i++) {
             p = &e[i];
             formatRankWins(text, &TEXT_LINES(text)[i], &TEXT_RANKS(text)[i], p);

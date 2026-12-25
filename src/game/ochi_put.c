@@ -226,12 +226,12 @@ s32 modelGetCount(void);
 u32 modelGetNth(s32 arg0);
 
 struct EOwner;
-void fn_800114F0(struct EOwner *, s32);
+void modelHookJoints(struct EOwner *, s32);
 void *modelCreate(void *arg0, s32 arg1, s32 arg2);
-void fn_800114F0(EOwner *, s32);
+void modelHookJoints(EOwner *, s32);
 void modelFreeAll(void);
 void *modelCreate(void *, s32, s32);
-void fn_800114F0(EOwner *p, s32 mode);
+void modelHookJoints(EOwner *p, s32 mode);
 void modelUpdate(EOwner *p);
 void modelRotate(s32 arg0, s32 arg1);
 extern void modelGetPos(void *, f32 *);
@@ -239,34 +239,34 @@ void modelMove(u8 *arg0, f32 *arg1);
 s32 modelGetAngle(void *arg0);
 void modelGetPos(void *arg0, f32 *arg1);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
-void fn_800132CC(u8 *arg0);
+void camGXProc(u8 *arg0);
 s32 lightLoad(void *arg0, s32 arg1, s32 arg2);
 s32 lightFreeAll(void);
 void lightGXProc(void *arg0, u32 arg1);
-s32 fn_80013C70(void *a0, s32 arg1);
+s32 modelAddAnim(void *a0, s32 arg1);
 void PSMTXIdentity(void *);
 
-Fn14010Elem *fn_80014010(Fn14010Src *arg0, s32 arg1, s32 arg2);
-void fn_80014324(Obj14 *arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 fn_80014478(Obj14 *arg0, s32 arg1, f32 farg0);
-s32 fn_80014F68(void *arg);
-s32 fn_80015AD8(u8 *o);
-void fn_8001695C(void *arg0);
+Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2);
+void motSetBank(Obj14 *arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 motStart(Obj14 *arg0, s32 arg1, f32 farg0);
+s32 motBindTracks(void *arg);
+s32 motUpdate(u8 *o);
+void motDebugPrint(void *arg0);
 s32 txgLoad(s32 arg0, s32 arg1);
-s32 fn_8001A544(u32 fmt, s32 w, s32 h);
-void fn_8001A5DC(s32 *a, s16 b, s16 c, s16 d, s32 e);
-void fn_8001A908(u32 **arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+s32 texGetSize(u32 fmt, s32 w, s32 h);
+void texPrintInfo(s32 *a, s16 b, s16 c, s16 d, s32 e);
+void texDrawPreview(u32 **arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
-void fn_8002306C(u8 *arg0);
-void fn_80023140(u8 *arg0);
-void fn_8002354C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
-extern void fn_8002FBC8(void);
+void gameApplyOptions(u8 *arg0);
+void gameApplyDebugMenu(u8 *arg0);
+void gamePreload(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
+extern void fightCreate(void);
 extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
-extern void fn_8002FBC8();
+extern void fightCreate();
 extern u8 lbl_801A8C74[];
 extern s32 taskSendAll(s32);
-void fn_8002FBC8(void);
+void fightCreate(void);
 extern void fadeStart(s16, u16);
 extern void fadeFromTo(u32, f32, f32, f32);
 void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5);
@@ -298,7 +298,7 @@ extern void *assetLoad(s32, s32);
 extern u8 lbl_80200009;
 extern u8 lbl_8020000A;
 extern u8 lbl_8020000B;
-void fn_800132CC(u8 *);
+void camGXProc(u8 *);
 extern void lightGXProc(void *, u32);
 extern void strcpy(void *, u32 *);
 extern s32 txgLoad(s32, s32);
@@ -827,7 +827,7 @@ static inline void setupCameraGObj(s32 obj, u8 kind, s32 cobj) {
     extern void fn_801631CC(s32, u8, s32);
     void GObj_SetupGXLinkMax(s32, void *, s32);
     fn_801631CC(obj, kind, cobj);
-    GObj_SetupGXLinkMax(obj, fn_800132CC, 0xA);
+    GObj_SetupGXLinkMax(obj, camGXProc, 0xA);
     *(u32 *)(obj + 0x24) = 0x40100401;
     *(s32 *)(obj + 0x20) = 0;
 }
@@ -951,7 +951,7 @@ void fn_80092DB4(u8 *arg0) {
     heapFree(lbl_801A8760, (s32)arg0);
 }
 
-extern void fn_8001695C(void *);
+extern void motDebugPrint(void *);
 void fn_80092E04(F92E04 *self) {
     F92E04A *a = self->a;
     F92E04B *b = self->b;
@@ -992,25 +992,25 @@ void fn_80092E04(F92E04 *self) {
             }
         }
         if (b->f34 != NULL) {
-            fn_80015AD8((u8 *)&b->f34[0]);
-            fn_80015AD8((u8 *)&b->f34[1]);
-            fn_80015AD8((u8 *)&b->f34[2]);
-            fn_80015AD8((u8 *)&b->f34[3]);
+            motUpdate((u8 *)&b->f34[0]);
+            motUpdate((u8 *)&b->f34[1]);
+            motUpdate((u8 *)&b->f34[2]);
+            motUpdate((u8 *)&b->f34[3]);
         }
         modelUpdate((EOwner *)b->f30);
     }
     if (b->f34 != NULL) {
-        if (((u32 *)b->f34)[0] & 0x10) fn_8001695C(&b->f34[0]);
-        if (((u32 *)b->f34)[0x10] & 0x10) fn_8001695C(&b->f34[1]);
-        if (((u32 *)b->f34)[0x20] & 0x10) fn_8001695C(&b->f34[2]);
-        if (((u32 *)b->f34)[0x30] & 0x10) fn_8001695C(&b->f34[3]);
+        if (((u32 *)b->f34)[0] & 0x10) motDebugPrint(&b->f34[0]);
+        if (((u32 *)b->f34)[0x10] & 0x10) motDebugPrint(&b->f34[1]);
+        if (((u32 *)b->f34)[0x20] & 0x10) motDebugPrint(&b->f34[2]);
+        if (((u32 *)b->f34)[0x30] & 0x10) motDebugPrint(&b->f34[3]);
     }
 }
 
 void fn_80093034(void *arg0, s32 arg1, s32 arg2) {
     extern char lbl_801FEB14, lbl_801FEB18, lbl_801FEB1C, lbl_80188F84[];
     extern s32 lbl_801AD410[3];
-    extern s32 fn_80013C70(void *, s32, s32);
+    extern s32 modelAddAnim(void *, s32, s32);
     extern f32 HSD_Randf(void);
     char *strchr(const char *, int);
     V3_92294 pos;
@@ -1045,9 +1045,9 @@ void fn_80093034(void *arg0, s32 arg1, s32 arg2) {
         case 1:
             break;
         case 0:
-            if (fn_80013C70((void *)obj, 0, 0) != 0) {
+            if (modelAddAnim((void *)obj, 0, 0) != 0) {
                 obj[0] |= 0x40;
-                fn_800114F0((void *)obj, 2);
+                modelHookJoints((void *)obj, 2);
             }
             break;
         }
@@ -1055,7 +1055,7 @@ void fn_80093034(void *arg0, s32 arg1, s32 arg2) {
         GObj_InitUserData((void *)r, 1, (void *)fn_80092DB4, w);
         w->f30 = obj;
         w->f34 = NULL;
-        w->f34 = (F92E04Sub *)fn_80014010((void *)obj, 4, 4);
+        w->f34 = (F92E04Sub *)motCreate((void *)obj, 4, 4);
         gy = &grid[1];
         gz = &grid[2];
         switch (arg2) {
@@ -1067,15 +1067,15 @@ void fn_80093034(void *arg0, s32 arg1, s32 arg2) {
             strcat(name, &lbl_801FEB14);
             strcat(name, &lbl_801FEB18);
             q = (u32 *)assetLoad((s32)name, 0x800);
-            if (q != NULL) fn_80014324((Obj14 *)w->f34, 4, 0, q[0x30 / 4]);
+            if (q != NULL) motSetBank((Obj14 *)w->f34, 4, 0, q[0x30 / 4]);
             break;
         }
         case 1:
             assetMakePath(name, 3, lbl_801AA188[0x2F], 0, 0, &lbl_801FEB1C);
             q = (u32 *)assetLoad((s32)name, 0x800);
-            if (q != NULL) fn_80014324((Obj14 *)w->f34, 4, 0, q[0x30 / 4]);
+            if (q != NULL) motSetBank((Obj14 *)w->f34, 4, 0, q[0x30 / 4]);
             q = (u32 *)assetLoad((s32)"chr/cmn/0000.mot", 0x800);
-            if (q != NULL) fn_80014324((Obj14 *)w->f34, 4, 1, q[0x30 / 4]);
+            if (q != NULL) motSetBank((Obj14 *)w->f34, 4, 1, q[0x30 / 4]);
             break;
         }
         x = grid[0];
@@ -1811,7 +1811,7 @@ void fn_80094D00(u8 *arg0, u32 arg1) {
     void fn_80091E04(void);
     void fn_80091CEC(void);
     void fn_800915B8(void *);
-    void fn_8001A908(void *, s32, s32, s32, s32);
+    void texDrawPreview(void *, s32, s32, s32, s32);
     void HSD_CObjGetInterest(s32, f32 *);
     void *fn_8016317C(s32);
     u8 *p;
@@ -1833,7 +1833,7 @@ void fn_80094D00(u8 *arg0, u32 arg1) {
                 fn_800915B8(*(void **)(p + 0xB4));
             }
             if (*(s16 *)(p + 0xBC) == 4 && *(void **)(p + 0xB8) != NULL) {
-                fn_8001A908(*(void **)(p + 0xB8), *(s16 *)(p + 0xEC), *(s16 *)(p + 0xEE), *(s16 *)(p + 0xF0), 0);
+                texDrawPreview(*(void **)(p + 0xB8), *(s16 *)(p + 0xEC), *(s16 *)(p + 0xEE), *(s16 *)(p + 0xF0), 0);
             }
         }
     }
@@ -1876,7 +1876,7 @@ s32 fn_80094DF4(u8 *arg0, u16 arg1) {
                 *f &= ~0x3D;
                 **(u32 **)(q + 0x34) |= fl;
                 **(u32 **)(q + 0x34) |= 0x40;
-                fn_80014478(*(Obj14 **)(q + 0x34), *(s16 *)(arg0 + 0xc6), 0.0f);
+                motStart(*(Obj14 **)(q + 0x34), *(s16 *)(arg0 + 0xc6), 0.0f);
             }
         }
         if (in[0] & 0x200) {
@@ -1925,7 +1925,7 @@ s32 fn_80094DF4(u8 *arg0, u16 arg1) {
                 if (*(s16 *)(arg0 + 0xce) != 0) fl |= 0x10;
                 *f &= ~0x3C;
                 **(u32 **)(q + 0x34) |= fl;
-                fn_80014F68(*(void **)(q + 0x34));
+                motBindTracks(*(void **)(q + 0x34));
             }
         }
         break;
@@ -1944,7 +1944,7 @@ s32 fn_80094DF4(u8 *arg0, u16 arg1) {
                 if (*(s16 *)(arg0 + 0xce) != 0) fl |= 0x10;
                 *f &= ~0x3C;
                 **(u32 **)(q + 0x34) |= fl;
-                fn_80014F68(*(void **)(q + 0x34));
+                motBindTracks(*(void **)(q + 0x34));
             }
         }
         break;
@@ -2057,7 +2057,7 @@ s32 fn_800953E4(char *arg0, u16 arg1) {
         if (DO == 0) {
             break;
         }
-        sz = fn_8001A544(*(u32 *)(DQ + 8), *(u16 *)(DQ + 4), *(u16 *)(DQ + 6));
+        sz = texGetSize(*(u32 *)(DQ + 8), *(u16 *)(DQ + 4), *(u16 *)(DQ + 6));
         dbgPrintf(lbl_801FEB54);
         dbgPrintf("TOBJ%x object%x next%x id%x\n", DO, *(Object *)DO, *(s32 *)(DO + 8), *(s32 *)(DO + 0xC));
         dbgPrintf("R(%4.2f,%4.2f,%4.2f)\n", 57.295776f * *(f32 *)(DO + 0x18), 57.295776f * *(f32 *)(DO + 0x1C), 57.295776f * *(f32 *)(DO + 0x20));
@@ -2110,7 +2110,7 @@ s32 fn_800953E4(char *arg0, u16 arg1) {
     }
     return 0;
 }
-extern void fn_8001A5DC(s32 *, s16, s16, s16, s32);
+extern void texPrintInfo(s32 *, s16, s16, s16, s32);
 u32 *assetGetNth(u32 arg0, u32 arg1, s32 arg2);
 s32 assetGetCount(u32 arg0, u32 arg1);
 s32 fn_80095954(u8 *p, u16 cmd) {
@@ -2170,7 +2170,7 @@ s32 fn_80095954(u8 *p, u16 cmd) {
         dbgPrintf("TLUT  NO    %d\n", *(s16 *)(p + 0xF0));
         break;
     case 0x1FF:
-        fn_8001A5DC(*(s32 **)(p + 0xB8), *(s16 *)(p + 0xEC), *(s16 *)(p + 0xEE), *(s16 *)(p + 0xF0), 0);
+        texPrintInfo(*(s32 **)(p + 0xB8), *(s16 *)(p + 0xEC), *(s16 *)(p + 0xEE), *(s16 *)(p + 0xF0), 0);
         break;
     default:
         return 1;
@@ -2273,7 +2273,7 @@ s32 fn_80095E40(u32 arg0) {
     extern SysWork lbl_801A8D78;
     extern void frameInit(s32);
     extern void drawInit(s32, s32);
-    extern void fn_8002FBC8(s32);
+    extern void fightCreate(s32);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void fileUpdate(s32);
     extern void fn_800C9A68(void);
@@ -2291,13 +2291,13 @@ s32 fn_80095E40(u32 arg0) {
     }
     frameInit(0);
     frameLoopBegin();
-    fn_8002354C(lbl_801AA188[0x19], lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[0x1C], lbl_801AA188[0x20], 2);
+    gamePreload(lbl_801AA188[0x19], lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[0x1C], lbl_801AA188[0x20], 2);
     *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44) = lbl_801AA188[0x19];
-    fn_8002FBC8(0);
+    fightCreate(0);
     chrCreate(0, lbl_801AA188[0x27], lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[6], lbl_801AA188[0x23], 0);
     chrCreate(1, lbl_801AA188[0x28], lbl_801AA188[0x1C], lbl_801AA188[0x20], lbl_801AA188[7], lbl_801AA188[0x24], 0);
-    fn_8002306C((u8 *)lbl_801AA12C);
-    fn_80023140((u8 *)lbl_801AA188);
+    gameApplyOptions((u8 *)lbl_801AA12C);
+    gameApplyDebugMenu((u8 *)lbl_801AA188);
     if (!(arg0 & 0x10)) {
         lbl_801A8D78.result = 0;
         lbl_801A8D78.unk50 = 0;

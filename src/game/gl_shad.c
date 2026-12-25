@@ -21,10 +21,10 @@ extern u8 lbl_801A8D78[];
 extern void __assert(void *, int, void *);
 s32 taskSendAll(s32 arg0);
 void padRumblePlay(s32 a, s32 b);
-extern void fn_80012FBC(void *, s32, s32);
-extern void fn_800130F8(void *, s32, s32);
-void fn_80012FBC(void *arg0, s32 idx, s32 mode);
-void fn_800130F8(void *arg0, s32 idx, s32 mode);
+extern void modelShowDObj(void *, s32, s32);
+extern void modelShowOtherDObjs(void *, s32, s32);
+void modelShowDObj(void *arg0, s32 idx, s32 mode);
+void modelShowOtherDObjs(void *arg0, s32 idx, s32 mode);
 void fn_8001B2A8();
 
 /* shadow.h accessors */
@@ -55,7 +55,7 @@ static inline s32 getLuminance(F2AC *light) {
     return v;
 }
 
-void fn_8001AD70(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void modelAddShadow(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg0 != NULL) {
         ((s32 *)(arg0 + 0x110))[arg2] = fn_8001AF94(arg1, arg3);
         HSD_ShadowAddObject(((s32 *)(arg0 + 0x110))[arg2], *(s32 *)(arg0 + 0x30));
@@ -63,12 +63,12 @@ void fn_8001AD70(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void fn_8001ADD8(u8 *arg0, s32 arg1) {
+void modelUpdateShadows(u8 *arg0, s32 arg1) {
     s32 i;
     if (arg0 != NULL) {
         if (*(u32 *)arg0 & 0x800) {
-            fn_80012FBC(arg0, *(s32 *)(arg0 + 0x10C), 1);
-            fn_800130F8(arg0, *(s32 *)(arg0 + 0x10C), 0);
+            modelShowDObj(arg0, *(s32 *)(arg0 + 0x10C), 1);
+            modelShowOtherDObjs(arg0, *(s32 *)(arg0 + 0x10C), 0);
         }
         for (i = 0; i < 2; i++) {
             if (*(u32 *)(arg0 + 0x110 + i * 4) != 0) {
@@ -78,7 +78,7 @@ void fn_8001ADD8(u8 *arg0, s32 arg1) {
     }
 }
 
-ZSub *fn_8001AE84(s32 arg0) {
+ZSub *lightGetNth(s32 arg0) {
     extern ZNode **lbl_801FFFEC;
     extern u8 lbl_801FFFC8;
     s32 i;
@@ -107,7 +107,7 @@ ZSub *fn_8001AE84(s32 arg0) {
     return 0;
 }
 
-void fn_8001AF28(u8 *arg0, s32 arg1) {
+void modelSetShadowActive(u8 *arg0, s32 arg1) {
     s32 i;
     if (arg0 != NULL) {
         for (i = 0; i < 2; i++) {
@@ -349,8 +349,8 @@ void fn_8001B660(void *arg0, int arg1) {
     }
 }
 
-void fn_8001B954(void *, s32);
-void fn_8001B6A4(int *p) {
+void chrClearStatusFlags(void *, s32);
+void chrClearState(int *p) {
     f32 stageGetGroundY(M2C_UNK);
     p[0x48] = 0;
     p[0x49] = 0;
@@ -393,13 +393,13 @@ void fn_8001B6A4(int *p) {
     p[0x208] = 0x100;
     p[0x209] = 0x100;
     p[0x20A] = 0x100;
-    fn_8001B954(p, 0);
+    chrClearStatusFlags(p, 0);
 }
 
-void fn_8001B7A0(void *arg0, int arg1, int arg2) {
+void chrRumble(void *arg0, int arg1, int arg2) {
     void padRumblePlay(s32, s32, s32);
-    s32 fn_8003FF88(s32);
-    switch (fn_8003FF88(-1)) {
+    s32 replayState(s32);
+    switch (replayState(-1)) {
     case 3:
     case 4:
     case 5:
@@ -413,8 +413,8 @@ void fn_8001B7A0(void *arg0, int arg1, int arg2) {
     }
 }
 
-void fn_800225B0(s16 *p);
-void fn_8001B820(void *arg0, int unused) {
+void cmdClearStates(s16 *p);
+void chrUpdateInputTimers(void *arg0, int unused) {
     u8 *a = arg0;
     if (*(s16 *)(a + 0x506) != 0) {
         (*(s16 *)(a + 0x506))--;
@@ -442,14 +442,14 @@ void fn_8001B820(void *arg0, int unused) {
     }
     if ((*(u16 *)(a + 0x370) & 0x200) && !(*(u16 *)(a + 0x36E) & 0x7F)) {
         *(u32 *)(a + 0x128) |= 0x40000;
-        fn_800225B0((s16 *)(a + 0x508));
+        cmdClearStates((s16 *)(a + 0x508));
         *(u32 *)(a + 0x134) &= 0xFDFFFFFF;
     } else if (!(*(u32 *)(a + 0x120) & 0x80000000)) {
         *(u32 *)(a + 0x128) &= 0xFFFBFFFF;
     }
 }
 
-void fn_8001B954(void *arg0, s32 arg1) {
+void chrClearStatusFlags(void *arg0, s32 arg1) {
     unsigned *p = arg0;
     p[0] &= 0xFFE07FFF;
     *(unsigned *)((char *)arg0 + 0x124) &= 0x7FF7FFFF;
@@ -485,7 +485,7 @@ static inline void sendEvent(char *p, s32 arg) {
     taskSendAll(0x200);
 }
 
-s32 fn_8001B978(char *p) {
+s32 chrCheckGround(char *p) {
     s32 stageFindGround(F2V *, f32 *, s32);
     f32 stageGetGroundY(M2C_UNK);
     s32 res;
@@ -585,7 +585,7 @@ s32 fn_8001B978(char *p) {
     return ret;
 }
 
-s32 fn_8001BD6C(void *arg0, s32 arg1) {
+s32 chrCheckRingOut(void *arg0, s32 arg1) {
     u32 old;
     u32 v;
     s32 ret;
@@ -612,7 +612,7 @@ s32 fn_8001BD6C(void *arg0, s32 arg1) {
     return ret;
 }
 
-void fn_8001BE00(void *arg0, s32 arg1) {
+void chrUpdateEnemyFlags(void *arg0, s32 arg1) {
     u8 *p = arg0;
     u8 *q;
     u32 f;

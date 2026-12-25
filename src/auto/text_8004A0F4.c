@@ -29,26 +29,26 @@ s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void taskDelete();
 void lightGXProc(void *arg0, u32 arg1);
 void HSD_LObjSetPosition(void *, s32 *);
-extern void *fn_8004A0F4(u8 *, s32);
+extern void *fightLightCreate(u8 *, s32);
 extern s32 camGetCObj();
 extern void *HSD_CObjGetInvViewingMtxPtr();
 s32 camGetCObj();
-extern void fn_8004A41C();
-void *fn_8004A0F4(u8 *arg0, s32 arg1) {
-    extern void fn_8004A178();
-    extern void fn_8004A230();
-    s32 *p = taskCreate(0xF, fn_8004A178, 0xC);
+extern void fightLightUpdate();
+void *fightLightCreate(u8 *arg0, s32 arg1) {
+    extern void fightLightTask();
+    extern void fightLightInit();
+    s32 *p = taskCreate(0xF, fightLightTask, 0xC);
     if (p == NULL) {
         return NULL;
     }
     p[0] = 0;
     p[1] = arg1;
     p[2] = (s32)arg0;
-    fn_8004A230(arg0, arg1);
+    fightLightInit(arg0, arg1);
     return p;
 }
 
-s32 fn_8004A178(s32 *arg0, u32 arg1) {
+s32 fightLightTask(s32 *arg0, u32 arg1) {
     if (arg1 != 0) {
         if (arg1 & 1) {
             arg0[0] = 0xF0;
@@ -61,7 +61,7 @@ s32 fn_8004A178(s32 *arg0, u32 arg1) {
         arg0[0]++;
     case 1:
         if (lbl_801AA1F8[0] == 0) {
-            fn_8004A41C(arg0[2], arg0[1]);
+            fightLightUpdate(arg0[2], arg0[1]);
         }
         break;
     case 0xF0:
@@ -73,7 +73,7 @@ s32 fn_8004A178(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-void fn_8004A230(LightSet *set) {
+void fightLightInit(LightSet *set) {
     s32 i;
     for (i = 0; i < 4; i++) {
         LightSlot *slot;
@@ -168,7 +168,7 @@ static void set_slot_color(LightSlot *slot) {
 }
 
 extern void *HSD_CObjGetInvViewingMtxPtr(s32);
-void fn_8004A41C(LightSet *set, s32 arg1) {
+void fightLightUpdate(LightSet *set, s32 arg1) {
     extern void PSMTXMultVec(void *, f32 *, f32 *);
     f32 pos[3];
     s32 i;
@@ -193,7 +193,7 @@ void fn_8004A41C(LightSet *set, s32 arg1) {
     }
 }
 
-void *fn_8004A618(LightSet *set, u32 lobj, s32 i) {
+void *fightLightSet(LightSet *set, u32 lobj, s32 i) {
     extern void HSD_GObjFree(s32);
     extern void fn_801631CC(s32, u8, s32);
     LightSlot *slot;

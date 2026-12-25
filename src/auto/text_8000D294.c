@@ -51,7 +51,7 @@ extern s32 lbl_801FF4A4;
 extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 extern s32 packClose(s32);
-extern void *fn_8000B380(void);
+extern void *dbgInitMemGraph(void);
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct FileReq {
     u32 flags;
@@ -120,7 +120,7 @@ void frameDraw(void);
 void heapFree();
 int heapAlloc();
 void *heapAllocEnd(char *heap, s32 size);
-void fn_80007A84(void *arg0);
+void heapReport(void *arg0);
 s32 heapCountFree(void *arg0);
 s32 heapCountUsed(s32 arg0);
 s32 heapGetBlockSize(void *arg0, s32 arg1);

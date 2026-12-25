@@ -25,61 +25,61 @@ void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
 void *memcpy(void *, const void *, unsigned long);
 void *memcpy(void *, const void *, unsigned long);
-void fn_80023194(s32 arg0);
-s32 fn_80023E8C(s32 arg0);
-s32 fn_80023EA4(s32 arg0);
+void gameClear(s32 arg0);
+s32 gameGetChr(s32 arg0);
+s32 gameStartNameEntry(s32 arg0);
 s32 fn_800240B4(void);
 s32 fn_800240BC(void);
-s32 fn_80024A30(void);
-s32 fn_80024C8C(s32 arg0);
-void fn_80024D64(s32 arg0);
-extern void fn_80025E6C();
-extern void fn_8003C6A4();
+s32 gameGetContinueCount(void);
+s32 gameSkipPressed(s32 arg0);
+void gameSend(s32 arg0);
+extern void gameUpdate();
+extern void playerUpdate();
 void fn_80025060(void);
 s32 fn_80025064(void);
-void fn_80025E6C(void);
+void gameUpdate(void);
 extern void textPutPos(s16, s16);
 extern void textPutSizeDepth(u8, u8, u8);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
-extern s32 fn_8002F7E4(u8 *, s32);
-s32 fn_8002F7E4(u8 *arg, s32 b);
-void fn_8002FB00(u8 *arg0, s32 arg1);
+extern s32 roundInit(u8 *, s32);
+s32 roundInit(u8 *arg, s32 b);
+void fightInit(u8 *arg0, s32 arg1);
 s32 fn_8002FD08(s32 *arg0);
 void fn_8002FD90(u32 *arg0, u8 *arg1);
-s32 fn_80030AFC(u8 *arg0);
-s32 fn_80030E54(u32 *arg0, s32 arg1);
-s32 fn_80030F18(u32 *arg0);
-s32 fn_80030FA0(s32 *arg0);
-s32 fn_800312F8(u8 *arg0);
-s32 fn_800314B0(s32 *arg0, s32 arg1);
-void fn_80035CF0(u8 *arg0);
-void fn_8003B440(void *arg0, s32 arg1, s32 arg2);
+s32 fightJudge(u8 *arg0);
+s32 fightScoreRound(u32 *arg0, s32 arg1);
+s32 fightCancelTime(u32 *arg0);
+s32 fightNextRound(s32 *arg0);
+s32 fightEnd(u8 *arg0);
+s32 fightLoserLeaves(s32 *arg0, s32 arg1);
+void chrDrawCollision(u8 *arg0);
+void playerInit(void *arg0, s32 arg1, s32 arg2);
 void textPutFlagsOr(u32);
 void textPutColor(u32);
 void textPutSize(u8, u8);
 void textPutPos(s16, s16);
 void textPutFlagsAnd(u32);
-void fn_8003C6A4(u16 *arg);
-void fn_8003CFB0(u8 *p, s32 arg1);
-void fn_8003D19C(u8 *arg0);
-void fn_8003D2A4(void *arg0);
-void fn_8003D338(u32 *arg0);
-void fn_8003D3A4(void *p, s32 arg1);
-void fn_8003D4C4(u8 *a);
+void playerUpdate(u16 *arg);
+void chrInitRound(u8 *p, s32 arg1);
+void chrUpdateInput(u8 *arg0);
+void chrUpdateAction(void *arg0);
+void chrUpdateMotion(u32 *arg0);
+void chrUpdateModel(void *p, s32 arg1);
+void chrUpdateContact(u8 *a);
 void fn_8003D618(void);
-void fn_8003D61C(void *arg0);
-void fn_8003D8A4(D8A4_Obj *obj);
-s32 fn_8003D9D4(s32 a0, s32 arg1);
-s32 fn_8003DB30(u32 arg0, s32 arg1);
-void fn_8003DCBC(void *arg0, void *arg1);
+void chrDebugPrint(void *arg0);
+void chrFree(D8A4_Obj *obj);
+s32 chrFindOther(s32 a0, s32 arg1);
+s32 chrFindAttacker(u32 arg0, s32 arg1);
+void chrSetEnemy(void *arg0, void *arg1);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
 #undef memcpy
 
-void fn_80040014(void *arg, s32 arg1);
-s32 fn_8003D9D4(s32, s32);
+void opponentsForPlayer(void *arg, s32 arg1);
+s32 chrFindOther(s32, s32);
 s32 fn_8004FEA4(s32 *arg0);
 s32 fn_8005082C(void);
 s32 fn_800512BC(s32 *arg0, s32 arg1);
@@ -973,10 +973,10 @@ u32 *fn_8007A804(void *a0, u8 *a1, u32 *p) {
     extern s32 txgLoad(void *, s32);
     extern s32 texIdSet(s32, s32);
     extern s32 fn_8003FFA8(s32);
-    extern s32 fn_8002BAB4(s32, s32);
-    extern void fn_8002D4B8(s32);
-    extern void fn_8002DACC(s32);
-    extern void fn_8002DE9C(s32);
+    extern s32 hudCreate(s32, s32);
+    extern void keyLogUpdate(s32);
+    extern void attackLogUpdate(s32);
+    extern void trainingInfoDraw(s32);
     extern s32 fn_8005C2F4(s32, s32);
     extern s32 fn_8005C3EC(s32, s32);
     extern s32 fn_8005C45C(s32, s32);
@@ -994,9 +994,9 @@ u32 *fn_8007A804(void *a0, u8 *a1, u32 *p) {
     extern s32 fn_8006BE60(s32, s32);
     extern s32 fn_8006BEAC(s32, s32);
     extern s32 fn_8006BEB4(s32, s32);
-    extern s32 fn_8002E1D0(s32, s32);
-    extern s32 fn_8002E8A4(s32, s32);
-    extern s32 fn_8002E95C(s32, s32);
+    extern s32 nameEntryInit(s32, s32);
+    extern s32 nameEntryUpdate(s32, s32);
+    extern s32 nameEntryDrawHelp(s32, s32);
     extern s32 fn_8002EA94(s32, s32);
     extern s32 fn_8005A654(s32);
     extern s32 fn_8005A6E0(s32, s32);
@@ -1007,7 +1007,7 @@ u32 *fn_8007A804(void *a0, u8 *a1, u32 *p) {
     extern s32 fn_80068E90(s32, s32);
     extern s32 fn_80069380(s32, s32);
     extern s32 fn_80069388(s32, s32);
-    extern void fn_8002FC10(s32);
+    extern void fightSend(s32);
     s32 *a;
     s32 *b;
     s32 r;
@@ -1056,7 +1056,7 @@ u32 *fn_8007A804(void *a0, u8 *a1, u32 *p) {
         break;
     case 4:
         q = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_8002BAB4(*b, *q);
+        r = hudCreate(*b, *q);
         *a = r;
         *(s32 *)(a1 + 0x4C) = r;
         p = q + 1;
@@ -1161,15 +1161,15 @@ u32 *fn_8007A804(void *a0, u8 *a1, u32 *p) {
         break;
     case 9:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_8002D4B8(*a);
+        keyLogUpdate(*a);
         break;
     case 10:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_8002DACC(*a);
+        attackLogUpdate(*a);
         break;
     case 11:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_8002DE9C(*a);
+        trainingInfoDraw(*a);
         break;
     case 20:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -1249,15 +1249,15 @@ u32 *fn_8007A804(void *a0, u8 *a1, u32 *p) {
         break;
     case 50:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8002E1D0(*a, *b);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = nameEntryInit(*a, *b);
         break;
     case 51:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8002E8A4(*a, *b);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = nameEntryUpdate(*a, *b);
         break;
     case 52:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8002E95C(*a, *b);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = nameEntryDrawHelp(*a, *b);
         break;
     case 53:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -1333,7 +1333,7 @@ u32 *fn_8007A804(void *a0, u8 *a1, u32 *p) {
         break;
     case 96:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_8002FC10(*a);
+        fightSend(*a);
         break;
     case 97: {
         s32 pack;
@@ -1411,17 +1411,17 @@ s32 fn_8007BD9C(s32 arg0, s32 arg1, s32 arg2) {
 u32 *fn_8007BDA4(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern void fn_80023194(s32);
-    extern void fn_80025E6C(s32);
-    extern s32 fn_80023E8C(s32);
-    extern void fn_80024D64(s32);
+    extern void gameClear(s32);
+    extern void gameUpdate(s32);
+    extern s32 gameGetChr(s32);
+    extern void gameSend(s32);
     extern s32 fn_800240BC(s32);
-    extern s32 fn_80023EA4(s32);
+    extern s32 gameStartNameEntry(s32);
     extern s32 fn_800240B4(s32);
     extern void fn_80025060(s32, s32);
     extern s32 fn_80025064(void);
-    extern s32 fn_80024A30(s32);
-    extern s32 fn_80024C8C(s32);
+    extern s32 gameGetContinueCount(s32);
+    extern s32 gameSkipPressed(s32);
     extern s32 fn_8004FEA4(s32, s32);
     extern s32 fn_800512BC(s32, s32);
     extern s32 fn_80051A00(s32, s32);
@@ -1432,21 +1432,21 @@ u32 *fn_8007BDA4(void *a0, u8 *a1, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_80023194(*a);
+        gameClear(*a);
         break;
     case 1:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_80025E6C(*a);
+        gameUpdate(*a);
         break;
     case 2:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_80023E8C(*a);
+        r = gameGetChr(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 3:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_80024D64(*a);
+        gameSend(*a);
         break;
     case 4:
         p = scrGetOperand(a0, a1, &a, p);
@@ -1456,7 +1456,7 @@ u32 *fn_8007BDA4(void *a0, u8 *a1, u32 *p) {
         break;
     case 5:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_80023EA4(*a);
+        r = gameStartNameEntry(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -1478,13 +1478,13 @@ u32 *fn_8007BDA4(void *a0, u8 *a1, u32 *p) {
         break;
     case 9:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_80024A30(*a);
+        r = gameGetContinueCount(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 10:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_80024C8C(*a);
+        r = gameSkipPressed(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -1518,23 +1518,23 @@ u32 *fn_8007BDA4(void *a0, u8 *a1, u32 *p) {
 
 u32 *fn_8007C098(void *x, void *y, u32 *p) {
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern void fn_8003B440(s32, s32, s32);
-    extern void fn_8003C6A4(s32, s32);
-    extern void fn_80040014(s32, s32);
+    extern void playerInit(s32, s32, s32);
+    extern void playerUpdate(s32, s32);
+    extern void opponentsForPlayer(s32, s32);
     s32 *a;
     s32 *b;
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(x, y, &a, &b, p);
-        fn_8003B440(*a, *b, 0);
+        playerInit(*a, *b, 0);
         break;
     case 1:
         p = scrGetTwoOperands(x, y, &a, &b, p);
-        fn_8003C6A4(*a, *b);
+        playerUpdate(*a, *b);
         break;
     case 2:
         p = scrGetTwoOperands(x, y, &a, &b, p);
-        fn_80040014(*a, *b);
+        opponentsForPlayer(*a, *b);
         break;
     case 3:
         break;
@@ -1544,23 +1544,23 @@ u32 *fn_8007C098(void *x, void *y, u32 *p) {
 
 u32 *fn_8007C170(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern void fn_8002FB00(s32, s32);
+    extern void fightInit(s32, s32);
     extern s32 fn_8002FD08(s32, s32);
-    extern s32 fn_800312F8(s32, s32);
-    extern s32 fn_80030FA0(s32, s32);
-    extern s32 fn_80030AFC(s32, s32);
-    extern s32 fn_80030E54(s32, s32);
-    extern s32 fn_8002F7E4(s32, s32);
-    extern s32 fn_800314B0(s32, s32);
+    extern s32 fightEnd(s32, s32);
+    extern s32 fightNextRound(s32, s32);
+    extern s32 fightJudge(s32, s32);
+    extern s32 fightScoreRound(s32, s32);
+    extern s32 roundInit(s32, s32);
+    extern s32 fightLoserLeaves(s32, s32);
     extern s32 fn_8002FD90(s32, s32);
-    extern s32 fn_80030F18(s32, s32);
+    extern s32 fightCancelTime(s32, s32);
     s32 *a;
     s32 *b;
     s32 r;
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_8002FB00(*a, *b);
+        fightInit(*a, *b);
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -1570,37 +1570,37 @@ u32 *fn_8007C170(void *a0, u8 *a1, u32 *p) {
         break;
     case 2:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_800312F8(*a, *b);
+        r = fightEnd(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_80030FA0(*a, *b);
+        r = fightNextRound(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 4:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_80030AFC(*a, *b);
+        r = fightJudge(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 5:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_80030E54(*a, *b);
+        r = fightScoreRound(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 6:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_8002F7E4(*a, *b);
+        r = roundInit(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 7:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_800314B0(*a, *b);
+        r = fightLoserLeaves(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         if (*(s32 *)(a1 + 0x54) != 0) {
@@ -1615,7 +1615,7 @@ u32 *fn_8007C170(void *a0, u8 *a1, u32 *p) {
         break;
     case 9:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_80030F18(*a, *b);
+        r = fightCancelTime(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -1628,46 +1628,46 @@ u32 *fn_8007C170(void *a0, u8 *a1, u32 *p) {
 u32 *fn_8007C404(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern void fn_8003CFB0();
-    extern void fn_8003D19C();
-    extern void fn_8003D2A4();
-    extern void fn_8003D338();
-    extern void fn_8003D3A4();
-    extern void fn_8003D4C4();
+    extern void chrInitRound();
+    extern void chrUpdateInput();
+    extern void chrUpdateAction();
+    extern void chrUpdateMotion();
+    extern void chrUpdateModel();
+    extern void chrUpdateContact();
     extern void fn_8003D618();
-    extern void fn_8003D8A4();
-    extern void fn_8003D61C();
-    extern s32 fn_8003D9D4();
-    extern s32 fn_8003DB30();
-    extern void fn_8003DCBC();
-    extern void fn_80035CF0();
+    extern void chrFree();
+    extern void chrDebugPrint();
+    extern s32 chrFindOther();
+    extern s32 chrFindAttacker();
+    extern void chrSetEnemy();
+    extern void chrDrawCollision();
     s32 *a;
     s32 *b;
     s32 r;
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_8003CFB0(*a, *b);
+        chrInitRound(*a, *b);
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_8003D19C(*a, *b);
+        chrUpdateInput(*a, *b);
         break;
     case 2:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_8003D2A4(*a, *b);
+        chrUpdateAction(*a, *b);
         break;
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_8003D338(*a, *b);
+        chrUpdateMotion(*a, *b);
         break;
     case 4:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_8003D3A4(*a, *b);
+        chrUpdateModel(*a, *b);
         break;
     case 5:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_8003D4C4(*a, *b);
+        chrUpdateContact(*a, *b);
         break;
     case 6:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -1675,31 +1675,31 @@ u32 *fn_8007C404(void *a0, u8 *a1, u32 *p) {
         break;
     case 7:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_8003D8A4(*a);
+        chrFree(*a);
         break;
     case 8:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_8003D61C(*a, *b);
+        chrDebugPrint(*a, *b);
         break;
     case 9:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_8003D9D4(*a, *b);
+        r = chrFindOther(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 10:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_8003DB30(*a, *b);
+        r = chrFindAttacker(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 11:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_8003DCBC(*a, *b);
+        chrSetEnemy(*a, *b);
         break;
     case 12:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_80035CF0(*a, *b);
+        chrDrawCollision(*a, *b);
         break;
     }
     return p;

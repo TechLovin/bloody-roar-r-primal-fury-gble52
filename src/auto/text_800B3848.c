@@ -192,8 +192,8 @@ void PSMTXIdentity(void *);
 
 G16 *colSetCreate(s32 arg0, O16 *arg1);
 void colSetFree(u8 *arg0, u8 *arg1);
-f32 fn_80017730(LstHead *arg0);
-void *fn_80017C74(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
+f32 colSumPush(LstHead *arg0);
+void *colTestShape(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
 extern f32 PSVECMag(void *);
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
@@ -2083,8 +2083,8 @@ static inline void dirToAngle(f32 *out, f32 *in) {
 }
 
 void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
-    extern void *fn_80017C74(char *, s32, s32, s32, LstHead *);
-    extern f32 fn_80017730(LstHead *);
+    extern void *colTestShape(char *, s32, s32, s32, LstHead *);
+    extern f32 colSumPush(LstHead *);
     extern void mtxMultVec(f32 *, void *, f32 *);
     extern f32 PSVECMag(void *);
     extern char lbl_801AA480[];
@@ -2119,9 +2119,9 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
                 if (p[0x2E] < 0) {
                     break;
                 }
-                if (fn_80017C74(*(char **)(arg0 + 0x104), p[0x2E], 0x4000, 0, (LstHead *)q) != 0) {
+                if (colTestShape(*(char **)(arg0 + 0x104), p[0x2E], 0x4000, 0, (LstHead *)q) != 0) {
                     f32 *g;
-                    fn_80017730((LstHead *)q);
+                    colSumPush((LstHead *)q);
                     g = (f32 *)(lbl_801A8D78 + 0xF60);
                     m = (char *)lbl_801A8D78 + 0xC60;
                     w[0] = g[0] * lbl_80201200;

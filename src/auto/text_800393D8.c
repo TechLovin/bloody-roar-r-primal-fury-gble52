@@ -15,7 +15,7 @@ typedef struct Fn3999C {
 } Fn3999C;
 extern f32 PSVECMag(void *);
 extern f32 PSVECDistance(f32 *, f32 *);
-extern u16 fn_8003A930(void *, s32);
+extern u16 inputMapButtons(void *, s32);
 extern f32 *lbl_801FF46C;
 extern s32 dbgPrintf(const char *, ...);
 s32 mathAtan2(f32 x, f32 y);
@@ -30,11 +30,11 @@ void modelMove(u8 *arg0, f32 *arg1);
 s32 modelGetAngle(void *arg0);
 void modelGetPos(void *arg0, f32 *arg1);
 void modelShiftJoints(char *arg0);
-extern void fn_8003AA44(void *);
+extern void inputClear(void *);
 extern u8 lbl_801AA6A0[];
 extern u8 lbl_801AA6A0[];
 extern s16 lbl_801AA188[];
-void fn_800393D8(u8 *arg0) {
+void moveInit(u8 *arg0) {
     f32 z;
     *(s32 *)(arg0 + 0x1AC) = 0;
     *(s32 *)(arg0 + 0x1B0) = 0;
@@ -75,12 +75,12 @@ typedef struct F3A254Peer { char pad[0x108]; F3A254Obj *unk108; } F3A254Peer;
 typedef struct F3A254 {
     char pad0[0x38]; F3A254Peer *unk38; char pad3C[0xCC]; F3A254Obj *unk108; char pad10C[0x28]; s32 unk134;
 } F3A254;
-void fn_80039448(s32 arg0) {
+void moveApply(s32 arg0) {
     modelMove(*(void **)(arg0 + 0x108), (f32 *)(arg0 + 0x1EC));
     modelRotate(*(s32 *)(arg0 + 0x108), *(s32 *)(arg0 + 0x20C));
 }
 
-void fn_80039488(void *arg0) {
+void moveStoreDelta(void *arg0) {
     f32 v[3];
     f32 a;
     modelGetPos(*(void **)((char *)arg0 + 0x108), v);
@@ -89,17 +89,17 @@ void fn_80039488(void *arg0) {
     *(f32 *)((char *)arg0 + 0x204) = v[2] - *(f32 *)((char *)arg0 + 0x184);
 }
 
-extern s32 fn_80039624(void *, s32);
-extern void *fn_80047480(void);
+extern s32 moveAngleToDir(void *, s32);
+extern void *stageGetCenterMtx(void);
 extern f32 PSVECMag(void *);
 extern f64 lbl_80200678;
 extern f32 stageGetGroundY(s32);
-extern void *fn_80047480();
+extern void *stageGetCenterMtx();
 typedef struct { f32 x, y, z; } V3_394;
 
 static inline void V3_394_sub(V3_394 *r, V3_394 *a, V3_394 *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
 
-/* Not `inline`: its constants are pooled here, before fn_800394EC's. */
+/* Not `inline`: its constants are pooled here, before moveUpdatePos's. */
 static f32 sqrtf_80039694(f32 x) {
     volatile f32 y;
     if (x > 0.0f) {
@@ -156,19 +156,19 @@ static inline void modelGetJointPos(Model39694 *model, int joint, V3_394 *pos) {
 /* World height of a joint: the Y translation of its matrix at 0x44. */
 static inline f32 jointGetPosY(char *joint) { return ((f32 *)(joint + 0x44))[7]; }
 
-void fn_800394EC(char *arg0, s32 arg1) {
+void moveUpdatePos(char *arg0, s32 arg1) {
     f32 d[3];
     f32 v[3];
     char *p;
     f32 a, b, c;
     f32 t;
 
-    v[0] = *(f32 *)((char *)fn_80047480(0) + 0xC);
+    v[0] = *(f32 *)((char *)stageGetCenterMtx(0) + 0xC);
     v[1] = stageGetGroundY(0);
-    v[2] = *(f32 *)((char *)fn_80047480(0) + 0x2C);
+    v[2] = *(f32 *)((char *)stageGetCenterMtx(0) + 0x2C);
     modelGetPos(*(void **)(arg0 + 0x108), (f32 *)(arg0 + 0x17C));
     *(s32 *)(arg0 + 0x190) = modelGetAngle(*(void **)(arg0 + 0x108));
-    *(s32 *)(arg0 + 0x18C) = fn_80039624(arg0, *(s32 *)(arg0 + 0x190));
+    *(s32 *)(arg0 + 0x18C) = moveAngleToDir(arg0, *(s32 *)(arg0 + 0x190));
     V3_394_sub((V3_394 *)d, (V3_394 *)(arg0 + 0x17C), (V3_394 *)v);
     *(s32 *)(arg0 + 0x194) = ((mathAtan2(d[0], -d[2]) - *(s32 *)(arg0 + 0x190)) << 16) >> 16;
     *(f32 *)(arg0 + 0x198) = PSVECMag(d);
@@ -184,11 +184,11 @@ void fn_800394EC(char *arg0, s32 arg1) {
 }
 
 extern f32 lbl_80200680;
-s32 fn_80039624(void *arg0, s32 arg1) {
+s32 moveAngleToDir(void *arg0, s32 arg1) {
     return ((arg1 + (s32) (182.04445f * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30))) << 16) >> 16;
 }
 
-s32 fn_8003965C(void *arg0, s32 arg1) {
+s32 moveDirToAngle(void *arg0, s32 arg1) {
     return ((arg1 - (s32) (182.04445f * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30))) << 16) >> 16;
 }
 
@@ -212,7 +212,7 @@ static inline u8 *getOpponent(u8 *chr) {
 }
 
 extern f32 lbl_80200684;
-void fn_80039694(void *self, int unused) {
+void moveUpdateTarget(void *self, int unused) {
     f32 a[3];
     f32 b[3];
     f32 mid1[3];
@@ -232,9 +232,9 @@ void fn_80039694(void *self, int unused) {
     *(f32 *)(arg0 + 0x1EC) = 0.0f;
     *(f32 *)(arg0 + 0x1F0) = 0.0f;
     *(f32 *)(arg0 + 0x1F4) = 0.0f;
-    pos[0] = *(f32 *)((u8 *)fn_80047480(0) + 0xC);
+    pos[0] = *(f32 *)((u8 *)stageGetCenterMtx(0) + 0xC);
     pos[1] = stageGetGroundY(0);
-    pos[2] = *(f32 *)((u8 *)fn_80047480(0) + 0x2C);
+    pos[2] = *(f32 *)((u8 *)stageGetCenterMtx(0) + 0x2C);
     if (p != NULL) {
         modelGetJointPos(*(Model39694 **)(p + 0x108), 6, (V3_394 *)a);
         modelGetJointPos(*(Model39694 **)(p + 0x108), 3, (V3_394 *)b);
@@ -260,7 +260,7 @@ static inline s32 clampAngle(s32 ang, s32 lim) {
     return (ang < -lim) ? -lim : ((ang > lim) ? lim : ang);
 }
 
-void fn_8003999C(void *arg0, s32 arg1) {
+void moveUpdateTurn(void *arg0, s32 arg1) {
     Fn3999C *p = arg0;
     extern f32 lbl_80200680;
     s32 ang;
@@ -336,7 +336,7 @@ static inline f32 tbl_cos(s32 angle) {
     return lbl_801FF46C[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
 }
 
-void fn_80039CC0(void *arg0) {
+void moveUpdateJump(void *arg0) {
     f32 *p = (f32 *)arg0;
     s32 *q = (s32 *)arg0;
     f32 r;
@@ -390,7 +390,7 @@ void fn_80039CC0(void *arg0) {
     }
 }
 
-void fn_80039F24(u8 *arg0, s32 arg1) {
+void moveCheckLanding(u8 *arg0, s32 arg1) {
     extern void modelSetPos(void *, f32 *);
     extern f32 lbl_80200660;
     extern f64 lbl_80200688;
@@ -422,7 +422,7 @@ void fn_80039F24(u8 *arg0, s32 arg1) {
     }
 }
 
-void fn_8003A030(void *arg0) {
+void moveUpdateSpeed(void *arg0) {
     f32 *p = (f32 *)arg0;
     s32 *q = (s32 *)arg0;
     f32 t = p[0x6D];
@@ -460,7 +460,7 @@ void fn_8003A030(void *arg0) {
     }
 }
 
-void fn_8003A254(F3A254 *arg0) {
+void moveSnapToEnemy(F3A254 *arg0) {
     extern void modelMove(void *, f32 *);
     extern f32 lbl_80200660;
     f32 v[3];
@@ -491,7 +491,7 @@ void fn_8003A254(F3A254 *arg0) {
 extern char lbl_8017EBA8[];
 /* Angle units to degrees: 360 / 65536. */
 #define ANGLE_TO_DEG 0.0054931640625f
-void fn_8003A364(void *arg0, s32 unused) {
+void movePrintPos(void *arg0, s32 unused) {
     dbgPrintf(lbl_8017EBA8, *(f32 *)((char *)arg0 + 0x17C), *(f32 *)((char *)arg0 + 0x180), *(f32 *)((char *)arg0 + 0x184), ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x18C), ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x190));
     dbgPrintf(lbl_8017EBA8 + 0x2C, *(f32 *)((char *)arg0 + 0x154), stageGetGroundY(0));
     dbgPrintf(lbl_8017EBA8 + 0x4C, ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x19C), ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x1A0), *(f32 *)((char *)arg0 + 0x1A4), *(f32 *)((char *)arg0 + 0x1A8));
@@ -499,7 +499,7 @@ void fn_8003A364(void *arg0, s32 unused) {
 }
 
 extern char lbl_801FE0D8;
-void fn_8003A4A4(void *arg0, s32 unused) {
+void movePrintSpeed(void *arg0, s32 unused) {
     char *a = (char *)arg0;
     char *s = lbl_8017EBA8;
     dbgPrintf(&lbl_801FE0D8, *(s32 *)(a + 0x1AC));
@@ -511,7 +511,7 @@ void fn_8003A4A4(void *arg0, s32 unused) {
     dbgPrintf(s + 0x11C, ANGLE_TO_DEG * *(s32 *)(a + 0x20C), *(f32 *)(a + 0x1EC), *(f32 *)(a + 0x1F0), *(f32 *)(a + 0x1F4));
 }
 
-void fn_8003A62C(u8 *arg0, s32 unused) {
+void movePrintMtx(u8 *arg0, s32 unused) {
     extern char lbl_8017EBA8[];
     extern char lbl_801FE0E0, lbl_801FE0E4, lbl_801FE0EC, lbl_801FE0F4;
     char *s = lbl_8017EBA8;
@@ -548,7 +548,7 @@ void fn_8003A62C(u8 *arg0, s32 unused) {
 }
 
 extern u16 lbl_8017ED08[8];
-void fn_8003A81C(s32 arg0) {
+void inputResetConfig(s32 arg0) {
     u16 *s = lbl_8017ED08;
     u16 *d = (u16 *)lbl_801AA6A0;
     int j;
@@ -558,7 +558,7 @@ void fn_8003A81C(s32 arg0) {
     for (j = 0; j < 8; j++) d[0x4A2 + j] = s[j];
 }
 
-u16 fn_8003A930(void *p, s32 arg1) {
+u16 inputMapButtons(void *p, s32 arg1) {
     u16 *arg0 = p;
     u16 var_r0 = 0;
     if (lbl_801AA188[0] != 0) {
@@ -582,7 +582,7 @@ u16 fn_8003A930(void *p, s32 arg1) {
     return var_r0;
 }
 
-void fn_8003AA44(void *arg0) {
+void inputClear(void *arg0) {
     M2C_FIELD(arg0, s16 *, 0x36C) = 0;
     M2C_FIELD(arg0, s16 *, 0x36E) = 0;
     M2C_FIELD(arg0, s16 *, 0x370) = 0;

@@ -120,21 +120,21 @@ s32 packOpen(void *arg0, s32 flags);
 s32 packClose(s32 arg0);
 s32 assetFreeByData(u32 arg0, u32 arg1);
 s32 assetFreeByFlags(u32 arg0, u32 arg1);
-void fn_800132CC(u8 *arg0);
+void camGXProc(u8 *arg0);
 s32 lightLoad(void *arg0, s32 arg1, s32 arg2);
 s32 lightFreeAll(void);
 void lightGXProc(void *arg0, u32 arg1);
 s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 lbl_801AA12C[];
-void fn_8002354C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
+void gamePreload(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
 extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
-s32 fn_800249A8(s32 unused);
+s32 gameCountActive(s32 unused);
 extern Fn50F90Ent lbl_801A8C74[];
 extern s32 taskSendAll(s32);
 extern void *memset(void *, int, u32);
 void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 extern u32 HSD_Rand();
-void fn_80040014(void *arg, s32 arg1);
+void opponentsForPlayer(void *arg, s32 arg1);
 extern u32 HSD_Rand();
 s32 HSD_CObjAlloc();
 void HSD_CObjSetFlags(s32, s32);
@@ -307,8 +307,8 @@ s32 fn_80051F1C(SelectLoader *loader, u32 flag) {
                     switch (i) {
                     case 2:
                         break;
-                    case 0: fn_8002354C(-1, loader->unk_14[i], loader->unk_24[i], -1, -1, 1); break;
-                    case 1: fn_8002354C(-1, -1, -1, loader->unk_14[i], loader->unk_24[i], 1); break;
+                    case 0: gamePreload(-1, loader->unk_14[i], loader->unk_24[i], -1, -1, 1); break;
+                    case 1: gamePreload(-1, -1, -1, loader->unk_14[i], loader->unk_24[i], 1); break;
                     }
                     loader->unk_44[i]++;
                     break;
@@ -544,7 +544,7 @@ s32 fn_80053D18(void) {
     return 0;
 }
 
-extern s32 fn_800249A8(s32);
+extern s32 gameCountActive(s32);
 extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 extern char lbl_80180D48[];
@@ -554,13 +554,13 @@ s32 fn_80053D20(void) {
     switch (lbl_801AAFF8.f10) {
     case 5:
     case 6:
-        fn_800249A8(0);
+        gameCountActive(0);
         return 0;
     case 2:
-        fn_800249A8(0);
+        gameCountActive(0);
         return 1;
     case 9:
-        fn_800249A8(0);
+        gameCountActive(0);
         return 1;
     case 0:
     case 1:
@@ -752,7 +752,7 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         obj->unk118[slot][obj->unk78[slot]] = color;
         obj->unk78[slot]++;
         lbl_801AAFF8.players[slot].fA = v;
-        fn_80040014(&lbl_801AAFF8.players[slot], 0);
+        opponentsForPlayer(&lbl_801AAFF8.players[slot], 0);
         if (obj->unk78[slot] >= lbl_801AAFF8.f58) {
             if (obj->flags[slot] & 0x10) {
                 lbl_801AAFF8.players[slot].f0 |= 0x40;
@@ -797,16 +797,16 @@ s32 fn_800540F4(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         if (obj->flags[slot] & 4) {
             lbl_801AAFF8.f30 = v;
             lbl_801AAFF8.f34 = color;
-            fn_80040014(&lbl_801AAFF8.players[slot], 0);
+            opponentsForPlayer(&lbl_801AAFF8.players[slot], 0);
         } else if (obj->flags[slot] & 8) {
             lbl_801AAFF8.players[slot].fA = v;
             lbl_801AAFF8.players[slot].fC = color;
-            fn_80040014(&lbl_801AAFF8.players[slot], 0);
+            opponentsForPlayer(&lbl_801AAFF8.players[slot], 0);
         } else {
             lbl_801AAFF8.players[slot].f0 |= 0x40;
             lbl_801AAFF8.players[slot].fA = v;
             lbl_801AAFF8.players[slot].fC = color;
-            fn_80040014(&lbl_801AAFF8.players[slot], 0);
+            opponentsForPlayer(&lbl_801AAFF8.players[slot], 0);
         }
     }
     return 1;
@@ -1384,13 +1384,13 @@ static inline s32 hasNextScene55BD0(void) {
     switch (lbl_801AAFF8.f10) {
     case 5:
     case 6:
-        fn_800249A8(0);
+        gameCountActive(0);
         return 0;
     case 2:
-        fn_800249A8(0);
+        gameCountActive(0);
         return 1;
     case 9:
-        fn_800249A8(0);
+        gameCountActive(0);
         return 1;
     case 0:
     case 1:
@@ -1581,7 +1581,7 @@ void fn_80056358(void) {
     extern f32 lbl_80200A04;
     extern f32 lbl_80200A08;
     extern f32 lbl_80200A0C;
-    extern void fn_800132CC();
+    extern void camGXProc();
     f32 v[3];
     u8 sp18[16];
     u8 sp10[8];
@@ -1617,7 +1617,7 @@ void fn_80056358(void) {
         u8 b = lbl_8020000B;
         fn_801631CC(q, b, oo);
     }
-    GObj_SetupGXLinkMax(q, fn_800132CC, 0xA);
+    GObj_SetupGXLinkMax(q, camGXProc, 0xA);
     q[9] = 0x40100401;
     q[8] = 0;
 }

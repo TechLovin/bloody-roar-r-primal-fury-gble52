@@ -147,7 +147,7 @@ extern u8 lbl_801FAEA0[];
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
-void fn_80007A84(void *arg0);
+void heapReport(void *arg0);
 s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2);
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 s32 taskSendAll(s32 arg0);
@@ -193,11 +193,11 @@ void assetReport(s32 arg0);
 void fn_800101C0(s32 arg0);
 s32 lightShowAll(s32 unused);
 s32 lightHideAll(s32 unused);
-void fn_800220C8(void *arg, s32 b);
+void recordAddUse(void *arg, s32 b);
 extern s16 lbl_801AA188[];
-void fn_8002354C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
+void gamePreload(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
 extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
-s32 fn_800249A8(s32 unused);
+s32 gameCountActive(s32 unused);
 extern Fn50F90Ent lbl_801A8C74[];
 extern s32 taskSendAll(s32);
 extern void *memset(void *, int, u32);
@@ -305,7 +305,7 @@ s16 fn_8004A748(void *arg0, B4C328 *b) {
                         fn_8004B300(a);
                         break;
                     case 4:
-                        fn_80007A84(lbl_801A8760);
+                        heapReport(lbl_801A8760);
                         a->f2 = 0;
                         break;
                     case 5:
@@ -2017,7 +2017,7 @@ s32 fn_8004FA64(s32 *self, u32 ev) {
     extern void fn_80092CBC();
     extern void fn_80092C8C();
     extern void fn_80092D94();
-    extern s32 fn_8002354C();
+    extern s32 gamePreload();
     extern s32 chrCreate();
     extern void *memset();
     extern u8 lbl_8018031C[];
@@ -2099,8 +2099,8 @@ s32 fn_8004FA64(s32 *self, u32 ev) {
                     switch (i) {
                     case 2:
                         break;
-                    case 0: fn_8002354C(-1, loader->unk_14[i], loader->unk_24[i], -1, -1, 1); break;
-                    case 1: fn_8002354C(-1, -1, -1, loader->unk_14[i], loader->unk_24[i], 1); break;
+                    case 0: gamePreload(-1, loader->unk_14[i], loader->unk_24[i], -1, -1, 1); break;
+                    case 1: gamePreload(-1, -1, -1, loader->unk_14[i], loader->unk_24[i], 1); break;
                     }
                     loader->unk_44[i]++;
                     break;
@@ -2250,7 +2250,7 @@ s32 fn_80050834(void) {
     case 2:
     case 5:
     case 6:
-        if (fn_800249A8(0)) {
+        if (gameCountActive(0)) {
             return 0;
         }
         return 1;
@@ -2418,7 +2418,7 @@ s32 fn_80050A3C(Fn50F90Obj *obj, s32 idx, s32 color) {
         lbl_801AAFF8.f34 = color;
     } else {
         lbl_801AAFF8.players[idx].flags |= 0x40;
-        fn_800220C8(&lbl_801AAFF8.players[idx], 0);
+        recordAddUse(&lbl_801AAFF8.players[idx], 0);
         lbl_801AAFF8.players[idx].fA = chr;
         lbl_801AAFF8.players[idx].fC = color;
     }

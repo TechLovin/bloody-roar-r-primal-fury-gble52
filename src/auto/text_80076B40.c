@@ -118,7 +118,7 @@ static inline void scrSetMatLoop(ScrMat *mat, u8 mode) {
 
 
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-void fn_8001C7F0(u8 *p, s32 mode, s32 a, s32 b);
+void chrSetAttackPower(u8 *p, s32 mode, s32 a, s32 b);
 extern void fadeSetFlags(s16);
 extern void fadeStart(s16, u16);
 extern void fadeFromTo(u32, f32, f32, f32);
@@ -563,7 +563,7 @@ u32 *fn_800773BC(ScrVm *vm, ScrThread *thread, u32 *p) {
         } else {
             lbl_801FF5A0[self->index] += n;
         }
-        fn_8001C7F0((u8 *)self, (s8)*p, lbl_801FF5A0[self->index], lbl_801FF5A0[self->index]);
+        chrSetAttackPower((u8 *)self, (s8)*p, lbl_801FF5A0[self->index], lbl_801FF5A0[self->index]);
         p += 1;
         break;
     }

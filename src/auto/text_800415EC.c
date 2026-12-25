@@ -4,7 +4,7 @@
 extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 s32 dbgPrintf(const char *fmt, ...);
-s32 fn_8003625C(void *arg0);
+s32 gaugeIsReady(void *arg0);
 
 /* One step of a command: the input it wants and for how long. */
 typedef struct CmdStep {
@@ -87,8 +87,8 @@ typedef struct CmdGame {
     /* 0x1364 */ s32 unk1364;
 } CmdGame;
 
-void fn_800415EC(CmdPlayer *p, int arg1) {
-    extern s32 fn_8003625C();
+void spAtkUpdate(CmdPlayer *p, int arg1) {
+    extern s32 gaugeIsReady();
     CmdStep *n;
     int i;
     u16 inp;
@@ -124,7 +124,7 @@ void fn_800415EC(CmdPlayer *p, int arg1) {
             }
             if ((e->flags & 0x40) && !(p->unk20 & 0xF0)) {
                 if (e->flags & 0x80) continue;
-                if (fn_8003625C(p, 0) == 0) continue;
+                if (gaugeIsReady(p, 0) == 0) continue;
             }
         accept:
             if (e->flags & 0x80) {
@@ -237,7 +237,7 @@ void fn_800415EC(CmdPlayer *p, int arg1) {
             inp = (p->unk36E & 0x4F) | (p->unk370 & 0x230);
             break;
         }
-        if (!(p->unk20 & 0xF0) && fn_8003625C(p, 0) == 0) {
+        if (!(p->unk20 & 0xF0) && gaugeIsReady(p, 0) == 0) {
             inp &= ~0x40;
         }
         if (n->value == (inp & n->mask)) {
@@ -272,14 +272,14 @@ void fn_800415EC(CmdPlayer *p, int arg1) {
     }
 }
 
-void fn_80041C20(char *arg0) {
+void chrPrintSpAtk(char *arg0) {
     dbgPrintf("SPATK(%04X,%02X,%d)\n", *(s32 *)(arg0 + 0x500), *(s16 *)(arg0 + 0x504), *(s16 *)(arg0 + 0x506));
 }
 
-void fn_80041C5C(char *arg0) {
+void chrPrintJpAtk(char *arg0) {
     dbgPrintf("JPATK(%04X,%02X,%d)\n", *(s32 *)(arg0 + 0x7E8), *(s16 *)(arg0 + 0x7EC), *(s16 *)(arg0 + 0x7EE));
 }
 
-void fn_80041C98(char *arg0) {
+void chrPrintThrow(char *arg0) {
     dbgPrintf("THROW(%04X,%02X,%d) CNT%x\n", *(s32 *)(arg0 + 0x7D8), *(s16 *)(arg0 + 0x7DC), *(s16 *)(arg0 + 0x7DE), *(s32 *)(arg0 + 0x2B0));
 }

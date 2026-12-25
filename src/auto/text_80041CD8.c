@@ -2,9 +2,9 @@
 #include "common.h"
 #include "math.h"
 
-static inline int fn_80042280_chk3(u8 *s, u8 *t, u8 *o);
+static inline int throwUpdate_chk3(u8 *s, u8 *t, u8 *o);
 
-static inline int fn_80042280_chk3(u8 *s, u8 *t, u8 *o) {
+static inline int throwUpdate_chk3(u8 *s, u8 *t, u8 *o) {
     int r = 0;
     if ((*(u32 *)(o + 0x124) & 0x80000) || *(f32 *)(s + 0x154) != *(f32 *)(t + 0x154)) {
         r = 1;
@@ -35,7 +35,7 @@ static inline int fn_80042280_chk3(u8 *s, u8 *t, u8 *o) {
     return r;
 }
 
-void fn_800415A8(void *);
+void chrClearThrow(void *);
 typedef struct { f32 x, y, z; } V3_39694;
 
 typedef struct JObj41CD8 {
@@ -70,11 +70,11 @@ static inline void mtxGetPos(f32 (*mtx)[4], V3_39694 *pos) {
 }
 
 extern f32 PSVECDistance(f32 *, f32 *);
-s32 fn_80014540(s32 *arg0);
-extern void fn_80042280(void *, s32);
-void fn_800415A8(void *arg0);
+s32 motApplyFlip(s32 *arg0);
+extern void throwUpdate(void *, s32);
+void chrClearThrow(void *arg0);
 
-f32 fn_80041CD8(char *arg0, char *arg1) {
+f32 throwGetDistance(char *arg0, char *arg1) {
     Chara41CD8 *self = (Chara41CD8 *)arg0;
     Chara41CD8 *other = (Chara41CD8 *)arg1;
     f32 d1, d2;
@@ -106,7 +106,7 @@ static f32 charaGetReachBonus(u8 *chara) {
     return 0.0f;
 }
 
-s32 fn_80041DB0(void *self, void *other) {
+s32 throwCheck(void *self, void *other) {
     u8 *a = self;
     u8 *b = other;
     if (*(s16 *)(a + 0x7DC) < 0) return 0;
@@ -140,7 +140,7 @@ s32 fn_80041DB0(void *self, void *other) {
     if ((!(*(u32 *)(b + 0x124) & 0x400000) || ((*(u32 *)(b + 0x120) & 0x80000000) && (*(u32 *)(b + 0x120) & 0x80000)))
         && (!(*(u32 *)(b + 0x120) & 0x80000000) || !(*(u32 *)(b + 0x12C) & 0x8000))
         && (*(u32 *)(b + 0x120) & 0x80000000) && *(s32 *)(b + 0x274) <= 0) return -1;
-    if (fn_80041CD8((char *)a, (char *)b) > *(f32 *)(a + 0x7E0) + charaGetReachBonus(b)) return -1;
+    if (throwGetDistance((char *)a, (char *)b) > *(f32 *)(a + 0x7E0) + charaGetReachBonus(b)) return -1;
     if (*(s32 *)(a + 0x19C) < -0xAAA || *(s32 *)(a + 0x19C) > 0xAAA) return -1;
     if ((!(*(u32 *)(a + 0x7D8) & 0x1000) || (*(u32 *)(b + 0x124) & 0x400000)) && (!(*(u32 *)(a + 0x7D8) & 0x2000) || !(*(u32 *)(b + 0x124) & 0x400000))) return -1;
     if (*(u32 *)(a + 0x7D8) & 0x200) {
@@ -155,9 +155,9 @@ s32 fn_80041DB0(void *self, void *other) {
     return -1;
 }
 
-void fn_80042280(void *self, s32 unused) {
-    extern s32 fn_80014540(s32);
-    extern s32 fn_800415A8(void *);
+void throwUpdate(void *self, s32 unused) {
+    extern s32 motApplyFlip(s32);
+    extern s32 chrClearThrow(void *);
     extern s32 fn_80047FFC(s32);
     s32 ra, rb;
     u8 *b;
@@ -169,16 +169,16 @@ void fn_80042280(void *self, s32 unused) {
             *(u32 *)a |= 0x200;
             *(u32 *)b |= 0x200;
             if (fn_80047FFC(0) != 0) {
-                if (!(*(u32 *)(a + 0x7D8) & 0x8000)) fn_800415A8(a);
-                if (!(*(u32 *)(b + 0x7D8) & 0x8000)) fn_800415A8(b);
+                if (!(*(u32 *)(a + 0x7D8) & 0x8000)) chrClearThrow(a);
+                if (!(*(u32 *)(b + 0x7D8) & 0x8000)) chrClearThrow(b);
             }
             if (*(u32 *)(a + 0x7D8) & 0x8000) {
                 *(u32 *)(a + 0x7D8) = 0;
                 *(u32 *)(a + 0x134) |= 0x400000;
                 *(u32 *)(b + 0x134) |= 0x800000;
                 *(s16 *)(b + 0x7E6) = *(s16 *)(a + 0x7DC);
-                fn_80014540(*(s32 *)(a + 0x10C));
-                fn_80014540(*(s32 *)(b + 0x10C));
+                motApplyFlip(*(s32 *)(a + 0x10C));
+                motApplyFlip(*(s32 *)(b + 0x10C));
                 return;
             }
             if (*(u32 *)(b + 0x7D8) & 0x8000) {
@@ -186,16 +186,16 @@ void fn_80042280(void *self, s32 unused) {
                 *(u32 *)(b + 0x134) |= 0x400000;
                 *(u32 *)(a + 0x134) |= 0x800000;
                 *(s16 *)(a + 0x7E6) = *(s16 *)(b + 0x7DC);
-                fn_80014540(*(s32 *)(a + 0x10C));
-                fn_80014540(*(s32 *)(b + 0x10C));
+                motApplyFlip(*(s32 *)(a + 0x10C));
+                motApplyFlip(*(s32 *)(b + 0x10C));
                 return;
             }
             if (!(*(u32 *)(a + 0x128) & 0x10000)) {
                 u32 fl = *(u32 *)(a + 0x120);
                 if (!(fl & 0x40100000) && !(*(u32 *)(b + 0x120) & 0x40100000)) {
                     if (!(*(u32 *)(a + 0x124) & 0x6000000) && !(*(u32 *)(b + 0x124) & 0x6000000)) {
-                        ra = fn_80041DB0(a, b);
-                        rb = fn_80041DB0(b, a);
+                        ra = throwCheck(a, b);
+                        rb = throwCheck(b, a);
                         if ((ra | rb) != 0) {
                             if (ra == rb) {
                                 if (*(u32 *)(a + 0x7D8) & 0x4000) *(u32 *)(a + 0x134) |= 0x600000;
@@ -217,8 +217,8 @@ void fn_80042280(void *self, s32 unused) {
                                 *(u32 *)(b + 0x134) |= 0x800000;
                                 *(s16 *)(b + 0x7E6) = *(s16 *)(a + 0x7DC);
                                 *(u32 *)(a + 0x7D8) = 0;
-                                fn_80014540(*(s32 *)(a + 0x10C));
-                                fn_80014540(*(s32 *)(b + 0x10C));
+                                motApplyFlip(*(s32 *)(a + 0x10C));
+                                motApplyFlip(*(s32 *)(b + 0x10C));
                                 break;
                             }
                             switch (rb) {
@@ -234,8 +234,8 @@ void fn_80042280(void *self, s32 unused) {
                                 *(u32 *)(a + 0x134) |= 0x800000;
                                 *(s16 *)(a + 0x7E6) = *(s16 *)(b + 0x7DC);
                                 *(u32 *)(b + 0x7D8) = 0;
-                                fn_80014540(*(s32 *)(a + 0x10C));
-                                fn_80014540(*(s32 *)(b + 0x10C));
+                                motApplyFlip(*(s32 *)(a + 0x10C));
+                                motApplyFlip(*(s32 *)(b + 0x10C));
                                 break;
                             }
                         }
@@ -243,7 +243,7 @@ void fn_80042280(void *self, s32 unused) {
                     return;
                 }
                 if ((fl & 0x40000000) && (*(u32 *)(b + 0x120) & 0x100000)) {
-                    if (fn_80042280_chk3(a, b, b)) {
+                    if (throwUpdate_chk3(a, b, b)) {
                         *(s32 *)(b + 0x2AC) = 0;
                         *(s32 *)(b + 0x2B0) = 0;
                         *(u32 *)(a + 0x134) |= 0x4000000;
@@ -252,7 +252,7 @@ void fn_80042280(void *self, s32 unused) {
                     return;
                 }
                 if ((*(u32 *)(b + 0x120) & 0x40000000) && (fl & 0x100000)) {
-                    if (fn_80042280_chk3(a, b, a)) {
+                    if (throwUpdate_chk3(a, b, a)) {
                         *(s32 *)(a + 0x2AC) = 0;
                         *(s32 *)(a + 0x2B0) = 0;
                         *(u32 *)(b + 0x134) |= 0x4000000;

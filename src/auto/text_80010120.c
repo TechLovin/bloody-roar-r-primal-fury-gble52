@@ -204,7 +204,7 @@ void fn_800101C0(s32 arg0) {
     }
 }
 
-s32 fn_800101EC(u32 **arg0) {
+s32 ptrListCount(u32 **arg0) {
     u32 *p = *arg0;
     s32 i = 0;
     while (*p != 0) {
@@ -247,7 +247,7 @@ static inline void get_slot_tables(s32 ***tables, s32 idx, s16 **a, s16 **b) {
     }
 }
 
-/* Entry idx of a zero-terminated list (see fn_800101EC for its length). */
+/* Entry idx of a zero-terminated list (see ptrListCount for its length). */
 static inline u32 *get_list_entry(u32 **list, s32 idx) {
     u32 *entries = *list;
     return &entries[idx];
@@ -266,7 +266,7 @@ static inline void append_node(void **head, void **x, void *data) {
 }
 
 struct EOwner;
-void fn_800114F0(struct EOwner *, s32);
+void modelHookJoints(struct EOwner *, s32);
 void *modelCreate(void *arg0, s32 arg1, s32 arg2) {
     L440 *g = &lbl_801AA440;
     s32 *owner;
@@ -284,7 +284,7 @@ void *modelCreate(void *arg0, s32 arg1, s32 arg2) {
     if (owner == NULL) {
         return NULL;
     }
-    if (arg1 >= fn_800101EC((u32 **)owner[10])) {
+    if (arg1 >= ptrListCount((u32 **)owner[10])) {
         return NULL;
     }
     entry = get_list_entry((u32 **)owner[10], arg1);
@@ -328,15 +328,15 @@ void *modelCreate(void *arg0, s32 arg1, s32 arg2) {
     if (sz != 0) {
         o[14] = (s32)(o + 72);
         modelInitJoints(o, 0);
-        fn_800114F0((struct EOwner *)o, 0);
+        modelHookJoints((struct EOwner *)o, 0);
     } else {
         o[14] = 0;
     }
     return o;
 }
 
-void fn_800114F0(EOwner *, s32);
-void fn_8001AD14(u8 *);
+void modelHookJoints(EOwner *, s32);
+void modelRemoveShadows(u8 *);
 void modelFree(void *arg0) {
     extern char lbl_801A8760[];
     extern void heapFree(void *, void *);
@@ -344,8 +344,8 @@ void modelFree(void *arg0) {
     void **p = (void **)arg0;
     void **temp_r5;
     void **temp_r6;
-    fn_800114F0(arg0, 1);
-    fn_8001AD14(arg0);
+    modelHookJoints(arg0, 1);
+    modelRemoveShadows(arg0);
     if (p[0x2C / 4] != 0) {
         HSD_GObjFree(p[0x2C / 4]);
     } else {
@@ -360,8 +360,8 @@ void modelFree(void *arg0) {
 }
 
 void modelFreeTree(u32 arg0) {
-    extern void fn_800114F0(void *, int);
-    extern void fn_8001AD14(void *);
+    extern void modelHookJoints(void *, int);
+    extern void modelRemoveShadows(void *);
     extern void HSD_GObjFree(void *);
     extern void HSD_JObjRemoveAll(void *);
     extern void heapFree(void *, void *);
@@ -373,8 +373,8 @@ void modelFreeTree(u32 arg0) {
         if (*(u32 *)a & 0x10000) {
             it = (void **)a[6];
             while ((node = (void **)*it) != (void **)1) {
-                fn_800114F0(node, 1);
-                fn_8001AD14(node);
+                modelHookJoints(node, 1);
+                modelRemoveShadows(node);
                 if (node[0x2c / 4] != NULL) {
                     HSD_GObjFree(node[0x2c / 4]);
                 } else {
@@ -386,8 +386,8 @@ void modelFreeTree(u32 arg0) {
                 it = (void **)it[2];
             }
         }
-        fn_800114F0(a, 1);
-        fn_8001AD14(a);
+        modelHookJoints(a, 1);
+        modelRemoveShadows(a);
         if (a[0x2c / 4] != NULL) {
             HSD_GObjFree(a[0x2c / 4]);
         } else {
@@ -427,7 +427,7 @@ void modelFreeAll(void) {
 }
 
 void *modelCreate(void *, s32, s32);
-s32 fn_8001066C(s32 *arg0, s32 arg1) {
+s32 modelAddChildren(s32 *arg0, s32 arg1) {
     s32 pad[2];
     s32 count = 0;
     s32 i = 0;
@@ -447,7 +447,7 @@ s32 fn_8001066C(s32 *arg0, s32 arg1) {
     return count;
 }
 
-s32 *fn_80010700(s32 *arg0, s32 arg1) {
+s32 *modelGetChild(s32 *arg0, s32 arg1) {
     s32 *p;
     s32 i = 1;
     if (arg1 == 0 && !(*arg0 & 0x20000)) {
@@ -721,7 +721,7 @@ void jobjMakeMtx(O10BAC *self) {
     }
 }
 
-void fn_80011238(EObj *o) {
+void jobjFindJoint(EObj *o) {
     ENode *n;
     ENode *first;
     s32 ok;
@@ -751,13 +751,13 @@ void fn_80011238(EObj *o) {
     }
 }
 
-extern void fn_80013F24();
+extern void jointInit();
 void modelInitJoints(void *a0, s32 unused) {
     char *arg0 = a0;
     s32 i;
     for (i = 0; i < *(s32 *)(arg0 + 0x34); i++) {
         char *p;
-        fn_80013F24(*(char **)(arg0 + 0x38) + i * 0xB4, 0);
+        jointInit(*(char **)(arg0 + 0x38) + i * 0xB4, 0);
         lbl_801FF4D4 = (*(s16 **)(arg0 + 0x24))[i + 1];
         lbl_801FF4E0 = (*(s16 **)(arg0 + 0x28))[i + 1];
         if (i >= **(s16 **)(arg0 + 0x24)) lbl_801FF4D4 = -1;
@@ -768,7 +768,7 @@ void modelInitJoints(void *a0, s32 unused) {
             lbl_801FF4DC = 0;
             lbl_801FF4D8 = 0;
             lbl_801FF4E4 = 0;
-            HSD_JObjWalkTree(*(void **)(arg0 + 0x30), fn_80011238, 0);
+            HSD_JObjWalkTree(*(void **)(arg0 + 0x30), jobjFindJoint, 0);
             *(void **)(*(char **)(arg0 + 0x38) + i * 0xB4 + 0xA8) = lbl_801FF4D8;
             *(void **)(*(char **)(arg0 + 0x38) + i * 0xB4 + 0xB0) = lbl_801FF4E4;
             if (lbl_801FF4D4 >= 0) {
@@ -787,7 +787,7 @@ void modelInitJoints(void *a0, s32 unused) {
     *(u32 *)*(char **)(arg0 + 0x38) |= 8;
 }
 
-void fn_800114F0(EOwner *p, s32 mode) {
+void modelHookJoints(EOwner *p, s32 mode) {
     u8 sp[0x30];
     s32 i;
     PSMTXIdentity(sp);
@@ -917,7 +917,7 @@ void modelUpdateAll(EOwner *p) {
     eowner_copy_mtx(p);
 }
 
-void fn_80011974(void *a0, s32 arg1) {
+void modelUpdateRootMtx(void *a0, s32 arg1) {
     T10BAC *owner = a0;
     S10BAC2 *s = owner->m38;
     O10BAC *obj = s->mA8;
@@ -1433,8 +1433,8 @@ void fn_80012D14(E14Grp *grp, E14Obj *gobj, u32 pass) {
     }
 }
 
-extern void fn_80012FBC(void *, s32, s32);
-extern void fn_800130F8(void *, s32, s32);
+extern void modelShowDObj(void *, s32, s32);
+extern void modelShowOtherDObjs(void *, s32, s32);
 extern void fogOn(void);
 extern void fogOff(void);
 extern s32 fn_80163504(s32);
@@ -1467,8 +1467,8 @@ tail:
             return;
         }
         if (*p & 0x800) {
-            fn_80012FBC(p, p[0x10C / 4], 0);
-            fn_800130F8(p, p[0x10C / 4], 1);
+            modelShowDObj(p, p[0x10C / 4], 0);
+            modelShowOtherDObjs(p, p[0x10C / 4], 1);
         }
         if (*p & 0x1000) {
             if (arg1 == 2) {
@@ -1492,12 +1492,12 @@ extern void HSD_DObjClearFlags(void *, s32);
 extern void *HSD_JObjGetDObj(void);
 extern void *lbl_801FF4E8;
 extern s32 lbl_801FF4EC;
-void fn_80013048(void);
-void fn_80012F8C(void *arg0, void *arg1) {
+void jobjShowOtherDObjs(void);
+void modelSetGObjData(void *arg0, void *arg1) {
     GObj_InitUserData(arg0, 1, fn_80012F88, arg1);
 }
 
-void fn_80012FBC(void *arg0, s32 idx, s32 mode) {
+void modelShowDObj(void *arg0, s32 idx, s32 mode) {
     s16 *cnt = *(s16 **)((char *)arg0 + 0x24);
     void *o;
     if (cnt == NULL) {
@@ -1514,7 +1514,7 @@ void fn_80012FBC(void *arg0, s32 idx, s32 mode) {
     }
 }
 
-void fn_80013048(void) {
+void jobjShowOtherDObjs(void) {
     char pad[0x18];
     void *p = HSD_JObjGetDObj();
     while (p != NULL) {
@@ -1530,7 +1530,7 @@ void fn_80013048(void) {
     }
 }
 
-void fn_800130F8(void *arg0, s32 idx, s32 mode) {
+void modelShowOtherDObjs(void *arg0, s32 idx, s32 mode) {
     s16 *cnt = *(s16 **)((char *)arg0 + 0x24);
     if (cnt == NULL) {
         idx = -1;
@@ -1541,10 +1541,10 @@ void fn_800130F8(void *arg0, s32 idx, s32 mode) {
     }
     lbl_801FF4E8 = (*(Ent12 **)((char *)arg0 + 0x38))[idx].obj;
     lbl_801FF4EC = mode;
-    HSD_JObjWalkTree(*(void **)((char *)arg0 + 0x30), fn_80013048, 0);
+    HSD_JObjWalkTree(*(void **)((char *)arg0 + 0x30), jobjShowOtherDObjs, 0);
 }
 
-s32 fn_80013174(void *arg0) {
+s32 camCreate(void *arg0) {
     extern void HSD_CObjSetAspect(f32);
     extern s32 HSD_CObjLoadDesc(s32);
     extern void fn_8016C370(s32);
@@ -1567,7 +1567,7 @@ s32 fn_80013174(void *arg0) {
     return temp_r31;
 }
 
-s32 fn_800131E4(s32 arg0, s32 arg1) {
+s32 camLoad(s32 arg0, s32 arg1) {
     extern void *assetLoad(s32, s32);
     extern void HSD_CObjSetAspect(f32);
     extern s32 HSD_CObjLoadDesc(s32);
@@ -1595,7 +1595,7 @@ s32 fn_80013258(void) {
     return 0;
 }
 
-s32 fn_80013260(void) {
+s32 camFreeAll(void) {
     extern void *fn_8016317C(s32);
     extern void fn_8016C370(s32);
     extern void HSD_GObjFree(void *);
@@ -1612,7 +1612,7 @@ s32 fn_80013260(void) {
     return n;
 }
 
-void fn_800132CC(u8 *arg0) {
+void camGXProc(u8 *arg0) {
     extern void HSD_StateInvalidate(s32);
     extern s32 HSD_CObjSetCurrent(s32);
     extern void fn_8016351C(void *, s32);

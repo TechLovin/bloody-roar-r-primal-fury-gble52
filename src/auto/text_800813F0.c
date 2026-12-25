@@ -35,10 +35,10 @@ void dbgSetCharSize(f32 a, f32 b);
 s32 dbgPrintf(const char *fmt, ...);
 s32 fn_80086AC4();
 s32 lcgNext(LcgObj *arg0);
-s32 fn_8003625C(void *arg0);
-void fn_80036294(u8 *arg0, s32 arg1);
+s32 gaugeIsReady(void *arg0);
+void gaugeAdd(u8 *arg0, s32 arg1);
 
-s32 fn_80022F1C(LcgObj *arg0, s32 arg1, s32 arg2);
+s32 cpuRandRange(LcgObj *arg0, s32 arg1, s32 arg2);
 void *cpuGetRate(S836 *a, s32 mode);
 void fn_8008399C(B87130_A *ctx, SeqTask *task);
 /* start and end of a waiting time, one pair per CPU level */
@@ -49,7 +49,7 @@ void fn_800835BC(void *a, char *p);
 void fn_8008363C(void *unused, void **p);
 void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2);
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-extern f32 fn_80041CD8(char *arg0, char *arg1);
+extern f32 throwGetDistance(char *arg0, char *arg1);
 extern void heapFree(void *, void *);
 extern void fn_800B2EB4(SeqBuf *s);
 extern void fn_800B2EE0(SeqBuf *s, s32 size, u32 flags, s32 alloc);
@@ -123,7 +123,7 @@ static inline s32 cpuGetInputBits(B87130_O *p) {
 /* Runs one word of a CPU opponent's script; returns the next one, or NULL to wait for the next frame. */
 u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
     extern u32 fn_800B3384();
-    extern s32 fn_8003625C();
+    extern s32 gaugeIsReady();
     u32 op = *p;
     S836 *e = (S836 *)ctx->f14;
     B87130_O *me = ctx->f10->o;
@@ -171,7 +171,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
         for (i = 0, sum = 0; i < n; i++) {
             sum += SEQ_ARG(p[i * 2]) * 10;
         }
-        r = fn_80022F1C((LcgObj *)e, 0, sum);
+        r = cpuRandRange((LcgObj *)e, 0, sum);
         for (i = 0; (r -= SEQ_ARG(p[i * 2]) * 10) >= 0; i++) {
         }
         if (p[i * 2 + 1] != 0) {
@@ -213,7 +213,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
             SEQ_BONUS(bonus, w);
             sum += (bonus + SEQ_ARG(w)) * 10;
         }
-        r = fn_80022F1C((LcgObj *)e, 0, sum);
+        r = cpuRandRange((LcgObj *)e, 0, sum);
         i = 0;
         do {
             w = p[i * 2];
@@ -267,7 +267,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
         for (i = 0, sum = 0; i < n; i++) {
             sum += SEQ_ARG(p[i * 2]) * 10;
         }
-        r = fn_80022F1C((LcgObj *)e, 0, sum);
+        r = cpuRandRange((LcgObj *)e, 0, sum);
         for (i = 0; (r -= SEQ_ARG(p[i * 2]) * 10) >= 0; i++) {
         }
         SEQ_PUSH(p + n * 2);
@@ -312,7 +312,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
             SEQ_BONUS(bonus, w);
             sum += (bonus + SEQ_ARG(w)) * 10;
         }
-        r = fn_80022F1C((LcgObj *)e, 0, sum);
+        r = cpuRandRange((LcgObj *)e, 0, sum);
         i = 0;
         do {
             w = p[i * 2];
@@ -704,7 +704,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
         p++;
         break;
     case 0x8F:
-        task->f54 = fn_8003625C(me, 0);
+        task->f54 = gaugeIsReady(me, 0);
         p++;
         break;
     case 0x90:
@@ -831,7 +831,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
         p++;
         break;
     case 0xAF:
-        task->f54 = fn_8003625C(you, 0);
+        task->f54 = gaugeIsReady(you, 0);
         p++;
         break;
     case 0xB0:
@@ -948,7 +948,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
         f32 d;
         p = scrGetOperand(ctx, task, &arg, p);
         dist = 0.1 * *(f32 *)arg;
-        d = fn_80041CD8((char *)me, (char *)you);
+        d = throwGetDistance((char *)me, (char *)you);
         if (d - dist > 0.0001f) {
             task->f54 = 1;
         } else if (dist - d > 0.0001f) {
@@ -2612,7 +2612,7 @@ s32 fn_80086AC4(B87130_A *arg0) {
 
 void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
     extern u32 fn_800B3384();
-    extern s32 fn_8003625C();
+    extern s32 gaugeIsReady();
     extern u16 lbl_80186FFC[];
     extern f64 lbl_80200D38;
     extern f64 lbl_80200D50;
@@ -2700,14 +2700,14 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
         if (e->f4 & 0xC000) {
             switch (e->f4 & 0xC000) {
             case 0x4000:
-                if (c->f20 == 0) fn_80036294((u8 *)c, 0x1E0);
+                if (c->f20 == 0) gaugeAdd((u8 *)c, 0x1E0);
                 break;
             case 0x8000:
-                if (p->f20 == 0) fn_80036294((u8 *)p, 0x1E0);
+                if (p->f20 == 0) gaugeAdd((u8 *)p, 0x1E0);
                 break;
             case 0xC000:
-                if (p->f20 == 0) fn_80036294((u8 *)p, 0x1E0);
-                if (c->f20 == 0) fn_80036294((u8 *)c, 0x1E0);
+                if (p->f20 == 0) gaugeAdd((u8 *)p, 0x1E0);
+                if (c->f20 == 0) gaugeAdd((u8 *)c, 0x1E0);
                 break;
             }
         }
@@ -2716,7 +2716,7 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
                 if (p->f20 / 16 != 3 && (e->f1A & 1)) {
                     var |= 0x2000;
                 }
-            } else if (p->f20 == 0 && fn_8003625C(p, 0) != 0 && (e->f1A & 1)) {
+            } else if (p->f20 == 0 && gaugeIsReady(p, 0) != 0 && (e->f1A & 1)) {
                 var |= 0x40;
             }
         }

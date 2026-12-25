@@ -1,28 +1,28 @@
 /* 0x8003AA6C-0x8003B800. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-void fn_800415A8(void *);
-void fn_800415C4(void *);
+void chrClearThrow(void *);
+void chrClearJpAtk(void *);
 void cmdClear(s16 *);
-void fn_80041500(u8 *);
+void chrClearSpAtk(u8 *);
 typedef struct { u8 pad[0x88]; u16 buf[16]; s16 head; s16 tail; s16 idle; } InputHist;
-extern u16 fn_8003A930(void *, s32);
+extern u16 inputMapButtons(void *, s32);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
 extern s32 dbgPrintf(const char *, ...);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 s32 dbgPrintf(const char *fmt, ...);
-void fn_800225B0(s16 *p);
+void cmdClearStates(s16 *p);
 extern u8 lbl_801AA6A0[];
-void fn_800225B0(s16 *p);
+void cmdClearStates(s16 *p);
 extern u8 lbl_801AA6A0[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 void cmdClear(s16 *base);
-extern void fn_8003B510();
+extern void playerInitSelection();
 extern void fn_8003B7E0(u8 *, s32);
-u16 fn_8003A930(void *p, s32 arg1);
+u16 inputMapButtons(void *p, s32 arg1);
 typedef struct { u32 on[16]; u32 off[16]; u32 idle; u32 count; } InputTimer;
 
 static inline void InputHist_Init(u8 *p) {
@@ -36,7 +36,7 @@ static inline void InputHist_Init(u8 *p) {
     }
 }
 
-void fn_8003AA6C(u8 *arg0, s32 unused) {
+void inputInit(u8 *arg0, s32 unused) {
     extern void fn_80041468(void *);
     InputTimer *t = (InputTimer *)(arg0 + 0x2BC);
     s16 *h = (s16 *)(arg0 + 0x2BC);
@@ -57,14 +57,14 @@ void fn_8003AA6C(u8 *arg0, s32 unused) {
     t->count = 0;
     InputHist_Init(arg0);
     cmdClear((s16 *)arg0);
-    fn_800225B0((s16 *)(arg0 + 0x508));
-    fn_80041500(arg0);
+    cmdClearStates((s16 *)(arg0 + 0x508));
+    chrClearSpAtk(arg0);
     fn_80041468(arg0 + 0x37C);
-    fn_800415A8(arg0);
-    fn_800415C4(arg0);
+    chrClearThrow(arg0);
+    chrClearJpAtk(arg0);
 }
 
-s32 fn_8003ABBC(void *arg0, s32 arg1) {
+s32 inputCheckGuard(void *arg0, s32 arg1) {
     char *p = arg0;
     char *q = p + 0x2BC;
     s32 r = 0;
@@ -88,8 +88,8 @@ s32 fn_8003ABBC(void *arg0, s32 arg1) {
     return r;
 }
 
-void fn_8003B510(void *, s32);
-void fn_8003AC58(void *arg0) {
+void playerInitSelection(void *, s32);
+void inputResetGuard(void *arg0) {
     char *p = arg0;
     char *q = p + 0x2BC;
     s32 flags = *(s32 *)(p + 0x120);
@@ -98,7 +98,7 @@ void fn_8003AC58(void *arg0) {
     }
 }
 
-void fn_8003AC74(u8 *arg0, s32 unused) {
+void inputUpdateTimers(u8 *arg0, s32 unused) {
     InputTimer *t = (InputTimer *)(arg0 + 0x2BC);
     u16 repeat = 0;
     u16 recent = 0;
@@ -145,7 +145,7 @@ void fn_8003AC74(u8 *arg0, s32 unused) {
     if (t->count < 1000) {
         t->count++;
     }
-    fn_8003ABBC(arg0, 0);
+    inputCheckGuard(arg0, 0);
     if (*(u16 *)(arg0 + 0x370) != 0) {
         t->idle = 0;
     } else {
@@ -156,7 +156,7 @@ void fn_8003AC74(u8 *arg0, s32 unused) {
     *(u16 *)(arg0 + 0x378) = repeat;
 }
 
-void fn_8003AEAC(void *p, int unused) {
+void inputUpdateHistory(void *p, int unused) {
     u8 *obj = p;
     InputHist *h = (InputHist *)(obj + 0x2BC);
     u16 cur = *(u16 *)(obj + 0x36E) & 0x27F;
@@ -209,9 +209,9 @@ static inline void updatePad(u8 *p, s32 pad) {
     *(u16 *)(p + 0x370) = *(u16 *)(p + 0x372);
 }
 
-void fn_8003B01C(void *arg0, int arg1) {
-    u16 fn_8003A930(void *, int);
-    u16 fn_8003FB54(s32, u16, M2C_UNK);
+void inputUpdate(void *arg0, int arg1) {
+    u16 inputMapButtons(void *, int);
+    u16 replayInput(s32, u16, M2C_UNK);
     s32 camGetAngleY(M2C_UNK);
     s32 *temp_r4;
     s32 base;
@@ -236,7 +236,7 @@ void fn_8003B01C(void *arg0, int arg1) {
             front = !front;
         }
         if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
-            pad = fn_8003A930(lbl_801AA6A0 + (M2C_FIELD(arg0, s32 *, 4) * 0x10) + 0x914, arg1);
+            pad = inputMapButtons(lbl_801AA6A0 + (M2C_FIELD(arg0, s32 *, 4) * 0x10) + 0x914, arg1);
             if (front != 0) {
                 /* Mirror: swap the left and right bits. */
                 arg1 = pad & ~3;
@@ -266,7 +266,7 @@ void fn_8003B01C(void *arg0, int arg1) {
     if (front != 0) {
         pad |= 0x100;
     }
-    cur = fn_8003FB54(M2C_FIELD(arg0, s32 *, 4), pad, 0);
+    cur = replayInput(M2C_FIELD(arg0, s32 *, 4), pad, 0);
     temp_r4 = M2C_FIELD(arg0, s32 **, 0x3C);
     if (temp_r4 != NULL && (*temp_r4 & 0x40000)) {
         *temp_r4 &= ~0x40000;
@@ -275,12 +275,12 @@ void fn_8003B01C(void *arg0, int arg1) {
     updatePad(arg0, cur);
 }
 
-void fn_8003B210(void *arg0, s32 unused) {
+void inputPrint(void *arg0, s32 unused) {
     char *p = arg0;
     dbgPrintf("%04x %04x %04x %04x %04x %04x\n", *(u16 *)(p + 0x36E), *(u16 *)(p + 0x370), *(u16 *)(p + 0x374), *(u16 *)(p + 0x376), *(u16 *)(p + 0x378), *(u16 *)(p + 0x37A));
 }
 
-void fn_8003B258(u8 *arg0, s32 unused) {
+void inputPrintHistory(u8 *arg0, s32 unused) {
     u8 *base = arg0 + 0x2bc;
     u8 buf2[8];
     u8 buf[8];
@@ -318,7 +318,7 @@ void fn_8003B258(u8 *arg0, s32 unused) {
     dbgPrintf("\n");
 }
 
-void fn_8003B440(void *arg0, s32 arg1, s32 arg2) {
+void playerInit(void *arg0, s32 arg1, s32 arg2) {
     char *p = arg0;
     *(u16 *)p = 0;
     if (arg1 == 0) {
@@ -330,7 +330,7 @@ void fn_8003B440(void *arg0, s32 arg1, s32 arg2) {
     *(s16 *)(p + 4) = arg1;
     *(s16 *)(p + 6) = 0;
     *(s16 *)(p + 8) = 0;
-    fn_8003B510(arg0, arg2);
+    playerInitSelection(arg0, arg2);
     *(s32 *)(p + 0x14) = 0;
     *(s32 *)(p + 0x18) = 0;
     *(s32 *)(p + 0x1C) = 0;
@@ -352,7 +352,7 @@ void fn_8003B440(void *arg0, s32 arg1, s32 arg2) {
     *(s32 *)(p + 0x5C) = 0;
 }
 
-void fn_8003B510(void *p, s32 unused) {
+void playerInitSelection(void *p, s32 unused) {
     s16 *h = (s16 *)p;
     s32 *w = (s32 *)p;
     int base;
@@ -400,7 +400,7 @@ void fn_8003B7E0(u8 *arg0, s32 arg1) {
 
 }
 
-void fn_8003B7E4(void *arg0) {
+void playerStartFight(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x40) = 0;
     M2C_FIELD(arg0, s32 *, 0x4C) = (s32) (M2C_FIELD(arg0, s32 *, 0x4C) + 1);
     M2C_FIELD(arg0, s32 *, 0x5C) = 0;

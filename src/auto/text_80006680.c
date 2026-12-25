@@ -47,7 +47,7 @@ extern f32 sin(f32);
 extern f32 *lbl_801FF46C;
 extern char lbl_801A8760[];
 extern int heapAlloc();
-void fn_80006680(void) {
+void sysInitOS(void) {
     M2C_UNK OSInit();
     M2C_UNK VIInit();
     M2C_UNK DVDInit();
@@ -127,7 +127,7 @@ s32 mathAtan2(f32 x, f32 y) {
     return atan_tbl(x / y) - 0x8000;
 }
 
-void fn_80006BA0(void *arg0) {
+void vecGetYaw(void *arg0) {
     M2C_UNK mathAtan2(f32, f32);
     mathAtan2(M2C_FIELD(arg0, f32 *, 8), M2C_FIELD(arg0, f32 *, 0));
 }

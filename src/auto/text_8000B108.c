@@ -55,7 +55,7 @@ extern s32 fcacheAdd(s32);
 extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 extern s32 packClose(s32);
-extern void *fn_8000B380(void);
+extern void *dbgInitMemGraph(void);
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct PHead2 { u32 a[3]; u32 unkC; u32 b[2]; PNode *unk18; } PHead2;
 extern void strcpy(void *, u32 *);
@@ -79,7 +79,7 @@ void frameDraw(void);
 void heapFree();
 int heapAlloc();
 void *heapAllocEnd(char *heap, s32 size);
-void fn_80007A84(void *arg0);
+void heapReport(void *arg0);
 s32 heapCountFree(void *arg0);
 s32 heapCountUsed(s32 arg0);
 s32 heapGetBlockSize(void *arg0, s32 arg1);
@@ -133,7 +133,7 @@ void dbgReportStats(s32 arg0) {
         HSD_ObjDumpStat();
         dbgReportMemory();
         if (var_r30 > 2) {
-            fn_80007A84(lbl_801A8760);
+            heapReport(lbl_801A8760);
         }
         aramFileReport(0);
         packReport(0);
@@ -194,7 +194,7 @@ void dbgPanic(void *fmt, ...) {
     *(s32 *)1 = 0;
 }
 
-void *fn_8000B380(void) {
+void *dbgInitMemGraph(void) {
     extern s16 lbl_801AA188[];
     extern s32 lbl_801AA210[];
     extern s32 lbl_801FD8A8;

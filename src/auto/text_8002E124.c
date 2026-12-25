@@ -56,15 +56,15 @@ s32 packOpen(void *arg0, s32 flags);
 s32 packClose(s32 arg0);
 s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 lbl_801AA12C[];
-extern s32 fn_8003DED8(void *, s32);
+extern s32 rankingFind(void *, s32);
 void *fn_8006C780(s32, s32, s32);
-s32 fn_80023F88(s32 arg0, u8 *arg1);
-extern void fn_8002FBC8(void);
-extern void fn_8002FBC8();
-void fn_8002FC10(s32);
+s32 gameSaveRanking(s32 arg0, u8 *arg1);
+extern void fightCreate(void);
+extern void fightCreate();
+void fightSend(s32);
 extern u8 lbl_801A8C74[];
 extern s32 taskSendAll(s32);
-void *fn_8002E124(void *arg0, s32 arg1) {
+void *nameEntryCreate(void *arg0, s32 arg1) {
     extern s32 lbl_801FF530;
     s32 t;
     u8 *p;
@@ -82,9 +82,9 @@ void *fn_8002E124(void *arg0, s32 arg1) {
     return p;
 }
 
-s32 fn_8002E1D0(u8 *arg0, u8 *arg1) {
-    extern s32 fn_8003DED8(void *);
-    extern void fn_8002EE2C(void *, u8 *);
+s32 nameEntryInit(u8 *arg0, u8 *arg1) {
+    extern s32 rankingFind(void *);
+    extern void nameEntryInitSprites(void *, u8 *);
     extern u8 *lbl_801FF530;
     u8 *p = arg1;
     *(s32 *)(arg0 + 0xCC) = 0;
@@ -102,8 +102,8 @@ s32 fn_8002E1D0(u8 *arg0, u8 *arg1) {
     *(s32 *)(arg0 + 0xE8) = *(s32 *)(lbl_801FF530 + 0x3C);
     *(s32 *)(arg0 + 0xEC) = *(s32 *)(lbl_801FF530 + 0x48);
     *(s32 *)(arg0 + 0xF0) = *(s32 *)(lbl_801FF530 + 0x58);
-    *(s32 *)(arg0 + 0xF4) = fn_8003DED8(lbl_801FF530);
-    fn_8002EE2C(arg0, p + 0);
+    *(s32 *)(arg0 + 0xF4) = rankingFind(lbl_801FF530);
+    nameEntryInitSprites(arg0, p + 0);
     return 0;
 }
 
@@ -187,7 +187,7 @@ const f32 nameSlotScale[0x17] = {
 /* letter n places after start on the wheel of 0x2D letters */
 #define WHEEL_LETTER(start, n) ((start) + (n) > 0x2C ? (start) + (n) - 0x2D : (start) + (n))
 
-s32 fn_8002E280(ResultCtx *arg0) {
+s32 nameEntryScroll(ResultCtx *arg0) {
     ResultEnt *o;
     s32 idx;
     s32 i;
@@ -283,17 +283,17 @@ s32 fn_8002E280(ResultCtx *arg0) {
 }
 
 extern s32 lbl_801FF530;
-extern void *fn_8004A0F4(u8 *, s32);
-extern s32 fn_8002E64C();
-extern s32 fn_8002F634(u8 *);
-extern s32 fn_80023F88(s32, u8 *);
-extern s32 fn_8002F164(F164Ctx *, s32);
-extern s32 fn_8002E280();
-extern s32 fn_8002F370(void *, s32);
+extern void *fightLightCreate(u8 *, s32);
+extern s32 nameEntryInput();
+extern s32 nameEntryFinish(u8 *);
+extern s32 gameSaveRanking(s32, u8 *);
+extern s32 nameEntryMoveLetters(F164Ctx *, s32);
+extern s32 nameEntryScroll();
+extern s32 nameEntryShowLetter(void *, s32);
 extern u8 lbl_801788C8[];
 extern f32 lbl_802004F4;
 extern f32 lbl_802004F8;
-s32 fn_8002E5A8(u8 *arg0, s32 arg1) {
+s32 nameEntryPutLetter(u8 *arg0, s32 arg1) {
     s32 t = *(s32 *)(arg0 + 0xD8);
     s32 w = t + 0x10;
     s32 v;
@@ -303,8 +303,8 @@ s32 fn_8002E5A8(u8 *arg0, s32 arg1) {
         v = w;
     }
     if (v == 0x2C) {
-        fn_8002F634(arg0);
-        fn_80023F88(lbl_801FF530, arg0 + 0xFC);
+        nameEntryFinish(arg0);
+        gameSaveRanking(lbl_801FF530, arg0 + 0xFC);
         return 1;
     }
     if (*(s32 *)(arg0 + 0xF8) == 3) {
@@ -326,7 +326,7 @@ typedef struct PadInput8002E64C {
     u8 pad2C[0x14];
 } PadInput8002E64C;
 
-s32 fn_8002E64C(u8 *arg0, s32 arg1) {
+s32 nameEntryInput(u8 *arg0, s32 arg1) {
     PadInput8002E64C *pad;
     s32 idx;
     s32 res = 0;
@@ -335,7 +335,7 @@ s32 fn_8002E64C(u8 *arg0, s32 arg1) {
 
     idx = *(s16 *)((u8 *)lbl_801FF530 + 4);
     if (flags & 3) {
-        fn_8002E280(arg0, arg1);
+        nameEntryScroll(arg0, arg1);
         return 0;
     }
     if (!(flags & 4)) {
@@ -353,7 +353,7 @@ s32 fn_8002E64C(u8 *arg0, s32 arg1) {
                 if (*(s32 *)(arg0 + 0xD8) < 0) {
                     *(s32 *)(arg0 + 0xD8) = 0x2C;
                 }
-                fn_8002F164((F164Ctx *)arg0, 1);
+                nameEntryMoveLetters((F164Ctx *)arg0, 1);
             } else if (in & 0x80002) {
                 sndRequest(0x300, 0, 0x7F00, 0);
                 *(s32 *)(arg0 + 0xDC) = *(s32 *)(arg0 + 0xDC) + 1;
@@ -364,7 +364,7 @@ s32 fn_8002E64C(u8 *arg0, s32 arg1) {
                 if (*(s32 *)(arg0 + 0xD8) > 0x2C) {
                     *(s32 *)(arg0 + 0xD8) = 0;
                 }
-                fn_8002F164((F164Ctx *)arg0, 0);
+                nameEntryMoveLetters((F164Ctx *)arg0, 0);
             }
         } else {
             *(s32 *)(arg0 + 0xE4) = *(s32 *)(arg0 + 0xE4) - 1;
@@ -377,10 +377,10 @@ s32 fn_8002E64C(u8 *arg0, s32 arg1) {
         if (*(s32 *)(arg0 + 0xF8) < 4) {
             sndRequest(0x300, 1, 0x7F00, 0);
             *(s32 *)(arg0 + 0xF8) = *(s32 *)(arg0 + 0xF8) + 1;
-            if (fn_8002E5A8(arg0, arg1) != 0) {
+            if (nameEntryPutLetter(arg0, arg1) != 0) {
                 res = 1;
             } else {
-                fn_8002F370(arg0, 1);
+                nameEntryShowLetter(arg0, 1);
                 res = 0;
             }
         }
@@ -388,7 +388,7 @@ s32 fn_8002E64C(u8 *arg0, s32 arg1) {
         if (*(s32 *)(arg0 + 0xF8) > 0) {
             sndRequest(0x300, 3, 0x7F00, 0);
             *(s32 *)(arg0 + 0xF8) = *(s32 *)(arg0 + 0xF8) - 1;
-            fn_8002F370(arg0, 0);
+            nameEntryShowLetter(arg0, 0);
         }
         if (*(u32 *)(arg0 + 0xCC) & 4) {
             *(u32 *)(arg0 + 0xCC) &= ~4;
@@ -397,8 +397,8 @@ s32 fn_8002E64C(u8 *arg0, s32 arg1) {
     return res;
 }
 
-extern s32 fn_8002F7A4(u8 *);
-s32 fn_8002E8A4(u8 *arg0, s32 arg1) {
+extern s32 nameEntryClose(u8 *);
+s32 nameEntryUpdate(u8 *arg0, s32 arg1) {
     s32 r = 1;
     if (*(s32 *)(arg0 + 0xE0) != 0) {
         *(s32 *)(arg0 + 0xE0) = *(s32 *)(arg0 + 0xE0) - 1;
@@ -406,12 +406,12 @@ s32 fn_8002E8A4(u8 *arg0, s32 arg1) {
     }
     switch (*(s32 *)(arg0 + 0xD0)) {
     case 0:
-        if (fn_8002E64C(arg0, arg1) != 0) {
+        if (nameEntryInput(arg0, arg1) != 0) {
             *(s32 *)(arg0 + 0xD0) = *(s32 *)(arg0 + 0xD0) + 1;
         }
         break;
     case 1:
-        fn_8002F7A4(arg0);
+        nameEntryClose(arg0);
         *(s32 *)(arg0 + 0xD0) = *(s32 *)(arg0 + 0xD0) + 1;
         break;
     case 2:
@@ -426,7 +426,7 @@ extern void textPutPos(s16, s16);
 extern void textPutSizeDepth(u8, u8, u8);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
-s32 fn_8002E95C(void) {
+s32 nameEntryDrawHelp(void) {
     s32 pad[2];
     textPutPos(0x60, 0x1AE);
     textPutSizeDepth(0x10, 0x10, 0);
@@ -480,7 +480,7 @@ static inline void frames_to_time(s32 frames, s32 *min, s32 *sec, s32 *centi) {
 
 #pragma push
 #pragma auto_inline off
-char *fn_8002EA9C(void *arg0, s32 arg1) {
+char *nameEntryFormatResult(void *arg0, s32 arg1) {
     static char buf[16];
     s32 min, sec, centi;
     switch (arg1) {
@@ -506,7 +506,7 @@ char *fn_8002EA9C(void *arg0, s32 arg1) {
 
 extern char* lbl_8017E39C[];
 extern char* lbl_8017E3D8[];
-int fn_8002EBCC(UnkD* p, int idx) {
+int nameEntrySetSizes(UnkD* p, int idx) {
     UnkE* e;
     int n;
     int m;
@@ -654,7 +654,7 @@ static inline void setTextPosX(EE2CEnt *e, s32 x) {
 
 #pragma push
 #pragma auto_inline off
-s32 fn_8002EE2C(EE2CCtx *arg0, s32 arg1) {
+s32 nameEntryInitSprites(EE2CCtx *arg0, s32 arg1) {
     EE2CEnt *e;
     s32 w;
     s32 idx;
@@ -667,7 +667,7 @@ s32 fn_8002EE2C(EE2CCtx *arg0, s32 arg1) {
     e = arg0->c;
     e->fDC = (s32)lbl_8017E3D8[arg1];
     e = arg0->d;
-    e->fDC = (s32)fn_8002EA9C(arg0, arg1);
+    e->fDC = (s32)nameEntryFormatResult(arg0, arg1);
     {
         EE2CEnt *o;
         int i;
@@ -713,14 +713,14 @@ s32 fn_8002EE2C(EE2CCtx *arg0, s32 arg1) {
         e->flags8 |= 4;
         e->f1C = 0x32;
     }
-    fn_8002EBCC((UnkD *)arg0, arg1);
+    nameEntrySetSizes((UnkD *)arg0, arg1);
     arg0->fE0 = 0x64;
     *(s32 *)(lbl_801A8D78 + 0x60) = 0;
     taskSendAll(0x10000);
     return 0;
 }
 #pragma pop
-s32 fn_8002F164(F164Ctx *arg0, s32 arg1) {
+s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
     extern u8 lbl_801788C8[];
     extern u8 lbl_801A8D78[];
     extern void taskSendAll(s32);
@@ -799,7 +799,7 @@ s32 fn_8002F164(F164Ctx *arg0, s32 arg1) {
     return 0;
 }
 
-s32 fn_8002F370(void *a0, s32 arg1) {
+s32 nameEntryShowLetter(void *a0, s32 arg1) {
     EE2CCtx *arg0 = a0;
     EE2CTbl *tbl = (EE2CTbl *)lbl_801788C8;
     EE2CEnt *e;
@@ -875,7 +875,7 @@ extern u8 lbl_801788C8[];
 extern f32 lbl_802004F4;
 extern f32 lbl_802004F8;
 extern s32 fn_8003E2E0(void *);
-s32 fn_8002F634(u8 *o) {
+s32 nameEntryFinish(u8 *o) {
     s32 pad[2];
     u8 *tbl = lbl_801788C8;
     u8 *t;
@@ -914,24 +914,24 @@ s32 fn_8002F634(u8 *o) {
     return 0;
 }
 
-extern s32 fn_8002F7E4(u8 *, s32);
-s32 fn_8002F7A4(u8 *arg0) {
+extern s32 roundInit(u8 *, s32);
+s32 nameEntryClose(u8 *arg0) {
     *(s32 *)(arg0 + 0xE0) = 0x32;
     *(s32 *)(lbl_801A8D78 + 0x60) = 7;
     taskSendAll(0x10000);
     return 0;
 }
 
-extern void fn_80041340(s32, s32);
+extern void cpuUpdateLevel(s32, s32);
 extern void fn_8003B7E0(u8 *, s32);
-s32 fn_8002F7E4(u8 *arg, s32 b) {
+s32 roundInit(u8 *arg, s32 b) {
     u32 *a = (u32 *)arg;
     s32 *st = &lbl_801AAFF8.f10;
     s32 *p68c;
     s32 m;
     s32 s0, s1;
     if (*st == 2 || *st == 9 || (u32)(*st - 5) <= 2) {
-        fn_80041340(0, a[6]);
+        cpuUpdateLevel(0, a[6]);
     }
     p68c = (s32 *)((u8 *)&lbl_801AAFF8 + 0x68C);
     if (*p68c != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x200)) {
@@ -1003,7 +1003,7 @@ s32 fn_8002F7E4(u8 *arg, s32 b) {
     return 0;
 }
 
-void fn_8002FB00(u8 *arg0, s32 arg1) {
+void fightInit(u8 *arg0, s32 arg1) {
     *(s32 *)(arg0 + 4) = 0;
     *(s32 *)(arg0 + 8) = 0;
     *(s32 *)(arg0 + 0xC) = 0;
@@ -1016,26 +1016,26 @@ void fn_8002FB00(u8 *arg0, s32 arg1) {
             *(s32 *)(arg0 + 0x24) = 3;
         }
     }
-    fn_8002F7E4(arg0, arg1);
+    roundInit(arg0, arg1);
     *(s32 *)(arg0 + 0x2C) = 0;
     *(s32 *)(arg0 + 0x30) = 0;
     *(s32 *)(arg0 + 0x28) = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x6C);
-    fn_8004A0F4(arg0, arg1);
+    fightLightCreate(arg0, arg1);
 }
 
-void fn_8002FBC8(void) {
+void fightCreate(void) {
     extern void *fn_8006C780(void *, s32, s32);
     extern char lbl_8017E454[];
     *(u32 *)&lbl_801AAFF8 |= 0x80;
     taskRun(fn_8006C780(lbl_8017E454, 3, 0));
 }
 
-void fn_8002FC10(s32 arg0) {
+void fightSend(s32 arg0) {
     *(s32 *)(lbl_801A8D78 + 0x60) = arg0;
     taskSendAll(0x4000);
 }
 
-void fn_8002FC40(s32 *arg0, s32 unused) {
+void fightPrint(s32 *arg0, s32 unused) {
     extern void dbgPrintf(void *, ...);
     extern char lbl_8017E460[];
     extern char lbl_8017E490[];

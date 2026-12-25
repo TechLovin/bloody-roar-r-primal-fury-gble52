@@ -6,7 +6,7 @@ extern f32 PSVECMag(void *);
 typedef struct ArE { u32 flags; s16 f4; s16 pad6; s16 f8; s16 fA; u8 padC[0xA]; s16 f16; s16 f18; u8 pad1A[6]; s16 f20; u8 pad22[2]; f32 f24, f28, f2C; u32 pad30; } ArE;
 typedef struct ArT { u8 pad[0x3C]; f32 *p3C; } ArT;
 typedef struct ArO { u32 flags; u8 pad4[0x3C]; s32 count; ArE *ents; u8 pad48[4]; ArT *t4C; } ArO;
-extern s32 fn_80048C78(void *, void *, s32);
+extern s32 shardCreate(void *, void *, s32);
 extern void PSMTXConcat(void *, void *, void *);
 extern f32 PSVECMag(void *);
 extern void PSMTXConcat(void *, void *, void *);
@@ -68,30 +68,30 @@ static inline void *cam_pos_slot(u8 **pp) {
     return p + 0x7C;
 }
 
-void fn_80006BA0(void *arg0);
+void vecGetYaw(void *arg0);
 s32 taskSendAll(s32 arg0);
 void modelFreeTree(u32 arg0);
 extern void modelFreeTree(u32);
 void PSMTXIdentity(void *);
-s32 fn_80013E48(void *arg0, f32 *arg1, f32 *arg2);
+s32 modelGetAnimFrame(void *arg0, f32 *arg1, f32 *arg2);
 void colSetFree(u8 *arg0, u8 *arg1);
 void colSetEnable(s32 a0, s32 arg1);
-f32 fn_80017AD4(char *arg0, Node17 *arg1, f32 lim);
-void *fn_80017D7C(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
+f32 colFindGround(char *arg0, Node17 *arg1, f32 lim);
+void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
 void fn_8001B594(char *arg0, int arg1);
 extern s16 lbl_801AA12C[];
 extern s32 taskSendAll(s32);
-extern void *fn_80047480(void);
+extern void *stageGetCenterMtx(void);
 extern f32 PSVECMag(void *);
 extern f32 stageGetGroundY(s32);
-extern void *fn_80047480();
+extern void *stageGetCenterMtx();
 f32 PSVECMag(void *);
 extern s32 camGetAngleY();
 extern s32 camGetCObj();
 s32 camGetCObj();
 s32 camGetAngleY(s32 unused);
 f32 fn_80046994(void *arg0, s32 arg1);
-void fn_80046AE8(s32 *p) {
+void stageInit(s32 *p) {
     s32 pad[4];
     p[0] = 0;
     p[1] = 0;
@@ -126,7 +126,7 @@ void fn_80046AE8(s32 *p) {
     p[13] = 0;
 }
 
-void fn_80046BA8(u32 *p) {
+void stageFree(u32 *p) {
     extern char lbl_801AA480[];
     extern void modelFreeTree(u32);
     extern void colSetFree(u8 *, u8 *);
@@ -189,7 +189,7 @@ static inline void release80046D0C(char *p, Entry46D0C *e) {
     }
 }
 
-void fn_80046D0C(u8 *obj, s32 mode) {
+void stageSetWalls(u8 *obj, s32 mode) {
     extern void stageFindGround(f32 *, void *, s32);
     extern s16 lbl_801AA12C[];
     s32 i;
@@ -284,7 +284,7 @@ void fn_80046D0C(u8 *obj, s32 mode) {
     }
 }
 
-void fn_80047078(s32 arg0) {
+void stageShake(s32 arg0) {
     *(s32 *)(lbl_801A8D78 + 0x60) = 7;
     *(s32 *)(lbl_801A8D78 + 0x64) = arg0;
     taskSendAll(0x200);
@@ -296,13 +296,13 @@ void fn_800470B0(s32 arg0) {
     taskSendAll(0x200);
 }
 
-extern s32 fn_8004886C(Fn48764Ctx *, s32, s32, s32);
+extern s32 stageCheckWall(Fn48764Ctx *, s32, s32, s32);
 
 static inline void *getEntMtx(void *obj) {
     return (char *)obj + 0x44;
 }
 
-void fn_800470E8(OwnA *o, InA *in, OutA *out, s32 unused_arg) {
+void stageShowWall(OwnA *o, InA *in, OutA *out, s32 unused_arg) {
     MgrA *m;
     s32 st = 0;
     s32 idx = in->hC;
@@ -383,7 +383,7 @@ void fn_800470E8(OwnA *o, InA *in, OutA *out, s32 unused_arg) {
                 if (in->flags & 0x80) {
                     r |= 0x10;
                 }
-                fn_8004886C((Fn48764Ctx *)m, idx, 0x38E3, r);
+                stageCheckWall((Fn48764Ctx *)m, idx, 0x38E3, r);
             }
         }
     }
@@ -397,7 +397,7 @@ f32 stageGetGroundY(s32 unused) {
     return *(f32 *)(p + 0x68);
 }
 
-void *fn_80047480(void) {
+void *stageGetCenterMtx(void) {
     u8 *p = *(u8 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x2C);
     if (p == NULL) {
         return lbl_801A8D78;
@@ -441,13 +441,13 @@ s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
     hit.top[3] = 0.0f;
     hit.bottom[3] = 0.0f;
     *arg1 = 0.0f;
-    if (fn_80017D7C((s32 *)&hit, 2, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
-        if (fn_80017AD4((char *)arg0, (Node17 *)(lbl_801AA480 + 0x18), 1000.0f) > 0.0f) {
+    if (colTestShapeList((s32 *)&hit, 2, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
+        if (colFindGround((char *)arg0, (Node17 *)(lbl_801AA480 + 0x18), 1000.0f) > 0.0f) {
             r = 0;
             *arg1 = *(f32 *)(*(char **)(lbl_801A8D78 + 0x864) + 0x14);
         }
-    } else if (fn_80017D7C((s32 *)&hit, 4, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
-        if (fn_80017AD4((char *)arg0, (Node17 *)(lbl_801AA480 + 0x18), arg0[1]) > 0.0f) {
+    } else if (colTestShapeList((s32 *)&hit, 4, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
+        if (colFindGround((char *)arg0, (Node17 *)(lbl_801AA480 + 0x18), arg0[1]) > 0.0f) {
             r = 1;
             *arg1 = *(f32 *)(*(char **)(lbl_801A8D78 + 0x864) + 0x14);
         }
@@ -467,7 +467,7 @@ s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
     return r;
 }
 
-void fn_80047678(void *arg0, s32 arg1) {
+void stagePlayWallSound(void *arg0, s32 arg1) {
     s16 a = *(s16 *)((char *)arg0 + 0x18);
     s16 b;
     if (a >= 0 && *(s16 *)((char *)arg0 + 0x1A) >= 0) {
@@ -489,7 +489,7 @@ void fn_80047678(void *arg0, s32 arg1) {
     }
 }
 
-void fn_8004775C(ArO *o, s32 a, s32 mode) {
+void stageDamageWalls(ArO *o, s32 a, s32 mode) {
     s32 i;
     if (o->t4C != NULL) {
         for (i = 0; i < o->count; i++) {
@@ -498,7 +498,7 @@ void fn_8004775C(ArO *o, s32 a, s32 mode) {
                 if (0.0f != *(f32 *)((u8 *)o->t4C->p3C + i * 0x40 + 0x1C)) {
                     if (o->flags & 0x2000000) {
                         o->flags &= ~0x2000000;
-                        fn_80047678(e, 0);
+                        stagePlayWallSound(e, 0);
                     }
                     switch (mode) {
                     case 0:
@@ -508,9 +508,9 @@ void fn_8004775C(ArO *o, s32 a, s32 mode) {
                                     s32 n = e->fA + a;
                                     if (n < e->f8) {
                                         if (n <= e->f8 / 2) {
-                                            fn_80047678(e, 0);
+                                            stagePlayWallSound(e, 0);
                                         } else {
-                                            fn_80047678(e, 1);
+                                            stagePlayWallSound(e, 1);
                                         }
                                     }
                                 }
@@ -541,7 +541,7 @@ void fn_8004775C(ArO *o, s32 a, s32 mode) {
                         if (!(e->flags & 1)) {
                     case 2:
                             if (!(e->flags & 8) && e->fA >= 0) {
-                                fn_80047678(e, 1);
+                                stagePlayWallSound(e, 1);
                                 if (!(o->flags & 0x2000)) {
                                     e->fA += a;
                                 }
@@ -571,7 +571,7 @@ void fn_8004775C(ArO *o, s32 a, s32 mode) {
                         break;
                     case 3:
                         if (!(e->flags & 8) && e->fA >= 0) {
-                            fn_80047678(e, 1);
+                            stagePlayWallSound(e, 1);
                             if (!(o->flags & 0x2000)) {
                                 e->fA += a;
                             }
@@ -591,12 +591,12 @@ void fn_8004775C(ArO *o, s32 a, s32 mode) {
                     }
                     if (e->fA < 0) {
                         s32 j;
-                        fn_80047678(e, 2);
+                        stagePlayWallSound(e, 2);
                         e->f24 = 0.0f;
                         e->f28 = 0.0f;
                         e->f2C = 0.0f;
                         if (e->f16 >= 0) {
-                            fn_80048C78(o, e, mode);
+                            shardCreate(o, e, mode);
                         }
                         if (e->flags & 0x200) {
                             for (j = 0; j < o->count; j++) {
@@ -615,7 +615,7 @@ void fn_8004775C(ArO *o, s32 a, s32 mode) {
                     e->f28 = 0.0f;
                     e->f2C = 0.0f;
                     if (e->f16 >= 0) {
-                        fn_80048C78(o, e, mode);
+                        shardCreate(o, e, mode);
                     }
                 }
             }
@@ -623,11 +623,11 @@ void fn_8004775C(ArO *o, s32 a, s32 mode) {
     }
 }
 
-void fn_80047BEC(u8 *o, s32 arg1) {
+void stageUpdateWalls(u8 *o, s32 arg1) {
     extern s32 lbl_801FF54C;
     extern s32 lbl_801FF548;
     extern f32 lbl_801FF550;
-    extern s32 fn_800498EC(s32, s32 *, f32 *);
+    extern s32 stageBreakCreate(s32, s32 *, f32 *);
     extern s32 stageFindGround(f32 *, f32 *, s32);
     ArO *ar = (ArO *)o;
     f32 pos[3];
@@ -639,7 +639,7 @@ void fn_80047BEC(u8 *o, s32 arg1) {
         return;
     }
     if (*(u32 *)*(u8 **)(o + 0x10) & 0x40) {
-        fn_80013E48(*(void **)(o + 0x10), &a, &b);
+        modelGetAnimFrame(*(void **)(o + 0x10), &a, &b);
         *(f32 *)(o + 0xAC) = a;
     }
     lbl_801FF54C = camGetCObj(0);
@@ -672,7 +672,7 @@ void fn_80047BEC(u8 *o, s32 arg1) {
         ArE *e = &ar->ents[i];
         Sub17 *f = &((Sub17 *)ar->t4C->p3C)[i];
         f->flags &= ~1;
-        fn_800470E8((OwnA *)o, (InA *)e, (OutA *)f, 0);
+        stageShowWall((OwnA *)o, (InA *)e, (OutA *)f, 0);
         if (e->fA < 0) {
             if (e->f20 > 0) {
                 e->f20--;
@@ -715,7 +715,7 @@ void fn_80047BEC(u8 *o, s32 arg1) {
         mid[0] = 0.5f * (*(f32 *)(p1 + 0x17C) - *(f32 *)(p2 + 0x17C)) + *(f32 *)(p2 + 0x17C);
         mid[1] = 0.5f * (*(f32 *)(p1 + 0x180) - *(f32 *)(p2 + 0x180)) + *(f32 *)(p2 + 0x180);
         mid[2] = 0.5f * (*(f32 *)(p1 + 0x184) - *(f32 *)(p2 + 0x184)) + *(f32 *)(p2 + 0x184);
-        fn_800498EC((s32)o, *(s32 **)(o + 0x14), mid);
+        stageBreakCreate((s32)o, *(s32 **)(o + 0x14), mid);
         if (r1 != 0 && r2 != 0) {
             ar->flags |= 0x10;
             ar->flags |= 0x60000;
@@ -767,7 +767,7 @@ void fn_80048058(void) {
 
 }
 
-s32 fn_8004805C(Fn48764Ctx *arg0, s32 arg1) {
+s32 stageCheckBehindFlag(Fn48764Ctx *arg0, s32 arg1) {
     extern char *lbl_801FF54C;
     f32 buf[16];
     s32 var_r31;
@@ -791,7 +791,7 @@ s32 fn_8004805C(Fn48764Ctx *arg0, s32 arg1) {
     return var_r31;
 }
 
-s32 fn_80048168(Fn48764Ctx *arg0, s32 arg1) {
+s32 stageCheckBehind(Fn48764Ctx *arg0, s32 arg1) {
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void HSD_JObjClearFlagsAll(void *, s32);
     extern char *lbl_801FF54C;
@@ -858,8 +858,8 @@ static inline void getCamPosArray(f32 *v) {
 }
 
 static inline s32 getDirAngle(f32 *dir) {
-    extern s32 fn_80006BA0(void *);
-    return ((-fn_80006BA0(dir) + 0x4000) << 16) >> 16;
+    extern s32 vecGetYaw(void *);
+    return ((-vecGetYaw(dir) + 0x4000) << 16) >> 16;
 }
 
 static inline s32 angle_diff(s32 a, s32 b) {
@@ -867,7 +867,7 @@ static inline s32 angle_diff(s32 a, s32 b) {
     return __abs(d);
 }
 
-s32 fn_80048284(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
+s32 stageCheckAngleFlag(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     extern char *lbl_801FF54C;
     extern s32 lbl_801FF548;
     f32 m[3][4];
@@ -908,7 +908,7 @@ s32 fn_80048284(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     return var_r30;
 }
 
-s32 fn_800484EC(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
+s32 stageCheckAngle(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void HSD_JObjClearFlagsAll(void *, s32);
     extern char *lbl_801FF54C;
@@ -951,7 +951,7 @@ s32 fn_800484EC(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     return var_r30;
 }
 
-s32 fn_80048764(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 stageCheckDir(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void HSD_JObjClearFlagsAll(void *, s32);
     extern s32 lbl_801FF548;
@@ -977,13 +977,13 @@ s32 fn_80048764(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return var_r30;
 }
 
-s32 fn_8004886C(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 stageCheckWall(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void HSD_JObjClearFlagsAll(void *, s32);
     extern char *lbl_801FF54C;
     extern s32 lbl_801FF548;
     extern f32 lbl_801FF550;
-    extern s32 fn_80006BA0(void *);
+    extern s32 vecGetYaw(void *);
     f32 m[3][4];
     f32 limit;
     f32 pos[3];
@@ -1014,12 +1014,12 @@ s32 fn_8004886C(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
             getCamPosArray(cam);
             subVec80048284((Vec474AC *)pos, (Vec474AC *)pos, (Vec474AC *)cam);
             normalizeVec((Vec474AC *)pos);
-            angle = ((-fn_80006BA0(pos) + 0x4000) << 16) >> 16;
+            angle = ((-vecGetYaw(pos) + 0x4000) << 16) >> 16;
         } else {
             pos[0] = getObjMtx(arg0->ents[arg1].obj)[2];
             pos[1] = getObjMtx(arg0->ents[arg1].obj)[6];
             pos[2] = getObjMtx(arg0->ents[arg1].obj)[10];
-            angle = ((-fn_80006BA0(pos) - 0x4000) << 16) >> 16;
+            angle = ((-vecGetYaw(pos) - 0x4000) << 16) >> 16;
         }
         diff = angle_diff(angle, lbl_801FF548);
         if (diff < arg2) {
@@ -1046,7 +1046,7 @@ s32 fn_8004886C(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return var_r29;
 }
 
-void fn_80048BA8(Obj48BA8 *obj) {
+void stageCheckValues(Obj48BA8 *obj) {
     s32 i;
     for (i = 0; i < obj->count38; i++) {
         STAGE_REPORT(obj->ents3C[i].flags);

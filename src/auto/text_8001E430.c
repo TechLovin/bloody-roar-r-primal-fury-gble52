@@ -9,12 +9,12 @@ extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
 typedef struct S1FCFC { u8 pad0[0x120]; u32 unk120; u32 unk124; u8 pad128[0xC]; u32 unk134; u8 pad138[0xE0]; s32 unk218; u8 pad21C[0x7C]; s32 unk298; u8 pad29C[0xD2]; u16 unk36E; u16 unk370; u16 pad372; u16 pad374; u16 unk376; } S1FCFC;
 extern s32 lbl_801FF518, lbl_801FF51C, lbl_801FF520;
-void fn_8001E430(void *, s32);
-void fn_800415A8(void *);
-void fn_800415C4(void *);
+void chrSetForm(void *, s32);
+void chrClearThrow(void *);
+void chrClearJpAtk(void *);
 void cmdClear(s16 *);
 void fn_8002A918();
-void fn_80041500(u8 *);
+void chrClearSpAtk(u8 *);
 
 #define PF(o, t) (*(t *)(p + (o)))
 
@@ -40,16 +40,16 @@ extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 s32 dbgPrintf(const char *fmt, ...);
 void modelCopyPose(u8 *dst, u8 *src, s32 count);
-void fn_80014B04(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void motCopy(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void colSetEnable(s32 a0, s32 arg1);
-void fn_800225B0(s16 *p);
+void cmdClearStates(s16 *p);
 void fn_8001C1B8(void *, s32, s32);
 void fn_8001C1B8(void *arg0, s32 arg1, s32 arg2);
-s32 fn_8001E194(void *arg0, int arg1);
-s32 fn_8001E194(void *, int);
-void fn_8001E30C(char *self, int arg);
-void fn_8001E30C(char *, int);
-void fn_8001E430(void *arg0, s32 arg1) {
+s32 chrStartHyper(void *arg0, int arg1);
+s32 chrStartHyper(void *, int);
+void chrRequestForm(char *self, int arg);
+void chrRequestForm(char *, int);
+void chrSetForm(void *arg0, s32 arg1) {
     char *q;
     u8 *src;
     u8 *dst;
@@ -85,7 +85,7 @@ void fn_8001E430(void *arg0, s32 arg1) {
     }
     if (P30_(0x20) & 0xF0) {
         if (P30_(0x818) & 1) {
-            fn_8001E30C(self, 0);
+            chrRequestForm(self, 0);
         }
     } else if (!(P30_(0x818) & 1)) {
         P30_(0x818) = 1;
@@ -150,15 +150,15 @@ void fn_8001E430(void *arg0, s32 arg1) {
     }
     if (src != 0) {
         modelCopyPose((u8 *)P30_(0x108), src, 4);
-        fn_80014B04(P30_(0x10C), (s32)dst, 4, 8, 0x15);
+        motCopy(P30_(0x10C), (s32)dst, 4, 8, 0x15);
     }
 }
 
-void fn_8001E7E4(u8 *p, s32 a, s32 b) {
+void chrEndBeast(u8 *p, s32 a, s32 b) {
     u32 f20;
     if (a < 0) {
         *(s32 *)(p + 0x818) = 1;
-        fn_8001E430(p, 0);
+        chrSetForm(p, 0);
         if (*(s32 *)(p + 0x260) < 0x1E00) {
             *(s32 *)(p + 0x260) = 0x1E00;
         }
@@ -185,18 +185,18 @@ void fn_8001E7E4(u8 *p, s32 a, s32 b) {
             }
             *(s32 *)(p + 0x818) = 1;
             *(s32 *)(p + 0x264) = 0;
-            fn_8001E430(p, 0);
+            chrSetForm(p, 0);
             cmdClear((s16 *)p);
-            fn_80041500(p);
-            fn_800415A8(p);
-            fn_800415C4(p);
+            chrClearSpAtk(p);
+            chrClearThrow(p);
+            chrClearJpAtk(p);
         }
     }
 }
 
-s32 fn_8001E9B0(u8 *arg0) {
-    extern s32 fn_8003ABBC(void *, s32);
-    extern void fn_8003AC58(void *);
+s32 chrCanAutoGuard(u8 *arg0) {
+    extern s32 inputCheckGuard(void *, s32);
+    extern void inputResetGuard(void *);
     extern s16 lbl_801AA188[];
     extern s32 lbl_801FF510;
     s32 r;
@@ -209,7 +209,7 @@ s32 fn_8001E9B0(u8 *arg0) {
         return -1;
     }
     lbl_801FF510++;
-    r = fn_8003ABBC(arg0, 0);
+    r = inputCheckGuard(arg0, 0);
     if (r != 0) {
         p = *(u8 **)(arg0 + 0x38);
         if ((*(u32 *)(p + 0x120) & 0x80000000) &&
@@ -218,7 +218,7 @@ s32 fn_8001E9B0(u8 *arg0) {
             *(s32 *)(p + 0x274) <= 0 &&
             (*(f32 *)(arg0 + 0x1A4) < 35.0 || (*(u32 *)(p + 0x12C) & 0x02000000))) {
             if (!(*(u32 *)(arg0 + 0x120) & 0x400000) && r != 2) {
-                fn_8003AC58(arg0);
+                inputResetGuard(arg0);
                 return -1;
             }
             if (*(s32 *)(p + 0x27C) == 0) {
@@ -226,12 +226,12 @@ s32 fn_8001E9B0(u8 *arg0) {
             }
             return 0;
         }
-        fn_8003AC58(arg0);
+        inputResetGuard(arg0);
     }
     return -1;
 }
 
-void fn_8001EADC(u8 *arg0) {
+void chrUpdateGuardFlags(u8 *arg0) {
     extern s32 lbl_801FF520;
     if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0) {
         if (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x100) return;
@@ -252,13 +252,13 @@ void fn_8001EADC(u8 *arg0) {
     }
 }
 
-s32 fn_8001EB84(u8 *arg0) {
+s32 chrChooseGuard(u8 *arg0) {
     s32 v;
     u8 *p;
     s32 *q;
     s32 r;
-    fn_8001EADC(arg0);
-    v = fn_8001E9B0(arg0);
+    chrUpdateGuardFlags(arg0);
+    v = chrCanAutoGuard(arg0);
     if (v == 0) {
         *(u32 *)(arg0 + 0x134) &= ~0x20;
         *(s32 *)(arg0 + 0x2B8) = 0;
@@ -293,7 +293,7 @@ s32 fn_8001EB84(u8 *arg0) {
     return v;
 }
 
-s32 fn_8001ECB4(u8 *p, s32 arg1) {
+s32 chrChooseThrow(u8 *p, s32 arg1) {
     if (PF(0x134, u32) & 0x400000) {
         PF(0x134, u32) &= ~0x400000;
         PF(0x134, u32) &= ~0x81000;
@@ -301,7 +301,7 @@ s32 fn_8001ECB4(u8 *p, s32 arg1) {
         lbl_801FF51C = PF(0x7DC, s16);
         PF(0x7DC, s16) = -1;
         PF(0x7E4, s16) = -1;
-        fn_80041500(p);
+        chrClearSpAtk(p);
         cmdClear((s16 *)p);
         return lbl_801FF51C + 0x2090;
     }
@@ -311,9 +311,9 @@ s32 fn_8001ECB4(u8 *p, s32 arg1) {
         PF(0x134, u32) &= ~0x800000;
         PF(0x134, u32) &= ~0x81000;
         if (PF(0x134, u32) & 0x8000) {
-            fn_8001E7E4(p, 0, 0);
+            chrEndBeast(p, 0, 0);
         } else {
-            fn_80041500(p);
+            chrClearSpAtk(p);
             cmdClear((s16 *)p);
         }
         fn_8001C1B8(p, -10, 0);
@@ -323,9 +323,9 @@ s32 fn_8001ECB4(u8 *p, s32 arg1) {
         if (PF(0x134, u32) & 0x4000000) {
             PF(0x134, u32) &= ~0x4000000;
             PF(0x2A4, s32) = PF(0x218, s32) * 0x26;
-            fn_80041500(p);
-            fn_800415A8(p);
-            fn_800415C4(p);
+            chrClearSpAtk(p);
+            chrClearThrow(p);
+            chrClearJpAtk(p);
             return 0x7F;
         }
         if (PF(0x134, u32) & 0x80000) {
@@ -349,9 +349,9 @@ s32 fn_8001ECB4(u8 *p, s32 arg1) {
         if (PF(0x134, u32) & 0x4000000) {
             PF(0x134, u32) &= ~0x4000000;
             PF(0x2A4, s32) = PF(0x218, s32) * 0x26;
-            fn_80041500(p);
-            fn_800415A8(p);
-            fn_800415C4(p);
+            chrClearSpAtk(p);
+            chrClearThrow(p);
+            chrClearJpAtk(p);
             return 0x7E;
         }
         if (PF(0x134, u32) & 0x80000) {
@@ -381,12 +381,12 @@ s32 fn_8001ECB4(u8 *p, s32 arg1) {
     return -2;
 }
 
-s32 fn_8001EF74(u8 *arg0, s32 arg1) {
-    extern void fn_800315DC(u8 *, u8 *);
-    extern void fn_80031718(u8 *, u8 *);
-    extern void fn_800317D8(u8 *, u8 *);
-    extern void fn_800318E4(u8 *, u8 *);
-    extern s32 fn_80036278(void *);
+s32 chrChooseDamage(u8 *arg0, s32 arg1) {
+    extern void hitSpeedUki(u8 *, u8 *);
+    extern void hitSpeedKoro(u8 *, u8 *);
+    extern void hitSpeedButt(u8 *, u8 *);
+    extern void hitSpeedTata(u8 *, u8 *);
+    extern s32 gaugeExists(void *);
     u32 *w = (u32 *)arg0;
     if (!(w[0x124 / 4] & 0x4000000)) {
         return -2;
@@ -396,9 +396,9 @@ s32 fn_8001EF74(u8 *arg0, s32 arg1) {
     w[0x220 / 4] = -1;
     fn_8002B078(arg0);
     if (w[0x134 / 4] & 0x8000) {
-        fn_8001E7E4(arg0, 0, 0);
+        chrEndBeast(arg0, 0, 0);
     } else {
-        fn_80041500(arg0);
+        chrClearSpAtk(arg0);
     }
     fn_8001C1B8(arg0, -0x100, 0);
     if (w[0x130 / 4] & 0x200000) {
@@ -415,24 +415,24 @@ s32 fn_8001EF74(u8 *arg0, s32 arg1) {
         w[0x124 / 4] &= ~0x200000;
         if (w[0x130 / 4] & 0x800) {
             w[0x130 / 4] |= 0x80000;
-            fn_800315DC((u8 *)w[0x38 / 4], arg0);
+            hitSpeedUki((u8 *)w[0x38 / 4], arg0);
         } else if (w[0x130 / 4] & 0x100) {
             w[0x130 / 4] |= 0x80000;
-            fn_800315DC((u8 *)w[0x38 / 4], arg0);
+            hitSpeedUki((u8 *)w[0x38 / 4], arg0);
         } else if (w[0x130 / 4] & 0x2000) {
             w[0x130 / 4] |= 0x80000;
-            fn_80031718((u8 *)w[0x38 / 4], arg0);
+            hitSpeedKoro((u8 *)w[0x38 / 4], arg0);
         } else if (w[0x130 / 4] & 0x400) {
             w[0x130 / 4] |= 0x80000;
-            fn_800317D8((u8 *)w[0x38 / 4], arg0);
+            hitSpeedButt((u8 *)w[0x38 / 4], arg0);
         } else if (w[0x130 / 4] & 0x4000) {
             w[0x130 / 4] |= 0x80000;
-            fn_800318E4((u8 *)w[0x38 / 4], arg0);
+            hitSpeedTata((u8 *)w[0x38 / 4], arg0);
         } else {
             if ((w[0x20 / 4] & 0xF0)
-                && ((w[0] & 0x4000) || fn_80036278(arg0) == 0 || (s32)w[0x20 / 4] / 16 == 3)
+                && ((w[0] & 0x4000) || gaugeExists(arg0) == 0 || (s32)w[0x20 / 4] / 16 == 3)
                 && (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) == 0 || !(*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x3000))) {
-                fn_8001E7E4(arg0, 0x10, 0);
+                chrEndBeast(arg0, 0x10, 0);
             }
             w[0x220 / 4] = -1;
             lbl_801FF518 = 0x6C;
@@ -440,8 +440,8 @@ s32 fn_8001EF74(u8 *arg0, s32 arg1) {
         }
     }
     if (((w[0x130 / 4] & 0x200000) || ((w[0x130 / 4] & 0x80000) && (w[0x130 / 4] & 0x6D00)) || (w[0x130 / 4] & 0x400))
-        && (w[0x20 / 4] & 0xF0) && fn_80036278(arg0) == 0) {
-        fn_8001E7E4(arg0, 0, 0);
+        && (w[0x20 / 4] & 0xF0) && gaugeExists(arg0) == 0) {
+        chrEndBeast(arg0, 0, 0);
     }
     if (w[0x130 / 4] & 0x100000) {
         lbl_801FF518 = 0x6B;
@@ -553,16 +553,16 @@ s32 fn_8001EF74(u8 *arg0, s32 arg1) {
     return lbl_801FF518;
 }
 
-s32 fn_8001F5A4(u8 *a, s32 arg1) {
+s32 chrChooseGuardReaction(u8 *a, s32 arg1) {
     extern s32 lbl_801FF518;
     extern s32 lbl_801FF520;
     extern s16 lbl_801AA188[];
-    extern s32 fn_8001E194(void *, s32);
-    extern s32 fn_8001E9B0(void *);
-    extern void fn_8001EADC(void *);
-    extern s32 fn_8001EB84(void *);
+    extern s32 chrStartHyper(void *, s32);
+    extern s32 chrCanAutoGuard(void *);
+    extern void chrUpdateGuardFlags(void *);
+    extern s32 chrChooseGuard(void *);
     extern void cmdClear(void *);
-    extern void fn_80041500(void *);
+    extern void chrClearSpAtk(void *);
     u8 *t;
     s32 r;
     if (!(F5A4(u32, 0x120) & 0x80000000)) {
@@ -596,7 +596,7 @@ s32 fn_8001F5A4(u8 *a, s32 arg1) {
             }
         } else if (F5A4(u32, 0x120) & 0x400000) {
             if (F5A4(s32, 0x238) >= F5A4(s32, 0x218) * 4) {
-                if (F5A4(s32, 0x2B8) > 0 && fn_8001E9B0(a) >= 0) {
+                if (F5A4(s32, 0x2B8) > 0 && chrCanAutoGuard(a) >= 0) {
                     F5A4(u32, 0x134) |= 0x20;
                 }
                 t = F5A4(u8 *, 0x38);
@@ -633,7 +633,7 @@ s32 fn_8001F5A4(u8 *a, s32 arg1) {
             }
             if (F5A4(s32, 0x238) >= lbl_801AA188[0x33] * F5A4(s32, 0x218)) {
                 if (!(F5A4(u32, 0x120) & 0x800)) {
-                    fn_8001EADC(a);
+                    chrUpdateGuardFlags(a);
                     if (lbl_801FF520 & 4) {
                         return 1;
                     }
@@ -652,8 +652,8 @@ s32 fn_8001F5A4(u8 *a, s32 arg1) {
             return -1;
         }
         F5A4(u32, 0x124) &= 0xFDFFFFFB;
-        if (F5A4(s32, 0x238) > F5A4(s32, 0x218) * 2 && fn_8001E194(a, 0) != 0) {
-            fn_80041500(a);
+        if (F5A4(s32, 0x238) > F5A4(s32, 0x218) * 2 && chrStartHyper(a, 0) != 0) {
+            chrClearSpAtk(a);
             cmdClear(a);
             return 0xBE;
         }
@@ -667,7 +667,7 @@ s32 fn_8001F5A4(u8 *a, s32 arg1) {
         }
         F5A4(s32, 0x2A0) += F5A4(s32, 0x218);
         if (F5A4(s32, 0x21C) != 0x35 && F5A4(s32, 0x21C) != 0x3F) {
-            r = fn_8001EB84(a);
+            r = chrChooseGuard(a);
             if (r >= 0) {
                 lbl_801FF518 = r;
             }
@@ -685,7 +685,7 @@ done:
     return -2;
 }
 
-s32 fn_8001F9D8(u8 *p, s32 arg1) {
+s32 chrChooseUki(u8 *p, s32 arg1) {
     u8 *t;
     f64 d;
     s32 v;
@@ -780,7 +780,7 @@ s32 fn_8001F9D8(u8 *p, s32 arg1) {
     return -2;
 }
 
-s32 fn_8001FCFC(S1FCFC *arg0, s32 arg1) {
+s32 chrChooseGetUp(S1FCFC *arg0, s32 arg1) {
     s32 var_r5;
     if (arg0->unk120 & 0x08000000) {
         return lbl_801FF518;
@@ -840,8 +840,8 @@ s32 fn_8001FCFC(S1FCFC *arg0, s32 arg1) {
     return -2;
 }
 
-s32 fn_8001FEF4(u8 *arg0, s32 arg1) {
-    extern s32 fn_8001EB84();
+s32 chrChooseJump(u8 *arg0, s32 arg1) {
+    extern s32 chrChooseGuard();
     u32 f = *(u32 *)(arg0 + 0x120);
     if (!(f & 0x40)) {
         switch (f & 0x2800) {
@@ -851,7 +851,7 @@ s32 fn_8001FEF4(u8 *arg0, s32 arg1) {
         case 0x2000:
             *(u32 *)(arg0 + 0x124) |= 0x4000;
             {
-                s32 r = fn_8001EB84();
+                s32 r = chrChooseGuard();
                 if (r >= 0) return r;
             }
             break;
@@ -860,7 +860,7 @@ s32 fn_8001FEF4(u8 *arg0, s32 arg1) {
             if (!(f & 0x4000)) {
                 s32 r;
                 *(u32 *)(arg0 + 0x124) |= 0x4000;
-                r = fn_8001EB84();
+                r = chrChooseGuard();
                 if (r >= 0) return r;
             }
             break;
@@ -869,8 +869,8 @@ s32 fn_8001FEF4(u8 *arg0, s32 arg1) {
     return -2;
 }
 
-s32 fn_8001FFA4(u8 *arg0) {
-    extern s32 fn_8001EB84();
+s32 chrChooseSlant(u8 *arg0) {
+    extern s32 chrChooseGuard();
     extern s32 lbl_801FF520;
     extern s32 lbl_801FF518;
     s32 r;
@@ -880,7 +880,7 @@ s32 fn_8001FFA4(u8 *arg0) {
     u8 *p = arg0;
     *fp |= 0x10000000;
     *fp |= 0x4000;
-    r = fn_8001EB84();
+    r = chrChooseGuard();
     if (r >= 0) return r;
     if (*(u16 *)(p + 0x370) & 0x200) return 1;
     f = *(u16 *)(p + 0x36E);
@@ -901,8 +901,8 @@ s32 fn_8001FFA4(u8 *arg0) {
     return -2;
 }
 
-s32 fn_80020108(void *arg0, s32 arg1) {
-    s32 fn_8001EB84();
+s32 chrChooseQuick(void *arg0, s32 arg1) {
+    s32 chrChooseGuard();
     extern s32 lbl_801FF518;
     extern s32 lbl_801FF520;
     s32 temp_r3;
@@ -939,7 +939,7 @@ s32 fn_80020108(void *arg0, s32 arg1) {
         lbl_801FF518 = 0x3C;
     }
     if ((s32) M2C_FIELD(arg0, s32 *, 0x21C) == 6) {
-        temp_r3 = fn_8001EB84();
+        temp_r3 = chrChooseGuard();
         if (temp_r3 >= 0) {
             return temp_r3;
         }
@@ -947,12 +947,12 @@ s32 fn_80020108(void *arg0, s32 arg1) {
     return -2;
 }
 
-s32 fn_800201FC(u8 *arg0, s32 arg1) {
-    extern s32 fn_8001EB84();
-    extern s32 fn_8001E194();
-    extern void fn_8001E30C();
-    extern s32 fn_8003625C();
-    extern void fn_80041500();
+s32 chrChooseNeutral(u8 *arg0, s32 arg1) {
+    extern s32 chrChooseGuard();
+    extern s32 chrStartHyper();
+    extern void chrRequestForm();
+    extern s32 gaugeIsReady();
+    extern void chrClearSpAtk();
     extern void cmdClear();
     extern s32 lbl_801FF518;
     extern s32 lbl_801FF520;
@@ -977,21 +977,21 @@ s32 fn_800201FC(u8 *arg0, s32 arg1) {
         *(s32 *)(p + 0x298) = 0;
     }
     *(u32 *)(p + 0x124) |= 0x4000;
-    r = fn_8001EB84(p);
+    r = chrChooseGuard(p);
     if (r >= 0) {
         return r;
     }
     if (*(u16 *)(p + 0x36E) & 0x200) {
-        if (fn_8001E194(p, 0) != 0) {
-            fn_80041500(p);
+        if (chrStartHyper(p, 0) != 0) {
+            chrClearSpAtk(p);
             cmdClear(p);
             return 0xBE;
         }
         if ((*(u16 *)(p + 0x376) & 0x40) && !(*(u32 *)(p + 0x20) & 0xF0)) {
-            if (fn_8003625C(p, 0) != 0) {
-                fn_80041500(p);
+            if (gaugeIsReady(p, 0) != 0) {
+                chrClearSpAtk(p);
                 cmdClear(p);
-                fn_8001E30C(p, 4);
+                chrRequestForm(p, 4);
                 return 0xBE;
             }
             return 0xBD;
@@ -1093,13 +1093,13 @@ extern s32 lbl_801FF524;
 
 /* Leaves stance 3 when the fighter is free to act; TRUE if it did. */
 static inline s32 leaveStance3(u8 *p) {
-    extern s32 fn_80036278(void *);
+    extern s32 gaugeExists(void *);
     s32 ret = 0;
     s32 stance;
     if (PF(0x128, u32) & 0x810001) {
         return ret;
     }
-    if (fn_80036278(p) != 0) {
+    if (gaugeExists(p) != 0) {
         return ret;
     }
     if (PF(0x120, u32) & 0x80000000) {
@@ -1109,20 +1109,20 @@ static inline s32 leaveStance3(u8 *p) {
     if (stance == 3) {
         ret = 1;
         fn_8001C1B8(p, -0x20, 0);
-        fn_8001E7E4(p, 0x10, 0);
+        chrEndBeast(p, 0x10, 0);
     }
     return ret;
 }
 
 /* Starts the queued special attack; its action, or negative if there is none. */
 static inline s32 startQueuedAttack(u8 *p) {
-    extern s32 fn_8001E030(u8 *);
-    lbl_801FF51C = fn_8001E030(p);
+    extern s32 chrTakeCommand(u8 *);
+    lbl_801FF51C = chrTakeCommand(p);
     return lbl_801FF51C;
 }
 
-int fn_800205F4(char *p, int arg1) {
-    extern s32 fn_8003625C(void *, s32);
+int chrChooseAttack(char *p, int arg1) {
+    extern s32 gaugeIsReady(void *, s32);
     s32 canAct = 0;
     s32 canChain = 0;
     s32 action;
@@ -1165,17 +1165,17 @@ int fn_800205F4(char *p, int arg1) {
         return -2;
     }
     if (PF(0x120, u32) & 0x80000000) {
-        if (canAct && fn_8001E194(p, 0) != 0) {
-            fn_80041500((u8 *)p);
+        if (canAct && chrStartHyper(p, 0) != 0) {
+            chrClearSpAtk((u8 *)p);
             cmdClear((s16 *)p);
             return 0xBE;
         }
         if (canChain) {
             if (((PF(0x376, u16) & 0x270) == 0x70 || (PF(0x376, u16) & 0x270) == 0x260 || (PF(0x376, u16) & 0x270) == 0x250) && !(PF(0x20, s32) & 0xF0)) {
-                fn_80041500((u8 *)p);
+                chrClearSpAtk((u8 *)p);
                 cmdClear((s16 *)p);
-                if (fn_8003625C(p, 0) != 0) {
-                    fn_8001E30C(p, 4);
+                if (gaugeIsReady(p, 0) != 0) {
+                    chrRequestForm(p, 4);
                     return 0xBE;
                 }
                 return 0xBD;
@@ -1204,12 +1204,12 @@ int fn_800205F4(char *p, int arg1) {
         }
         if (PF(0x270, s32) > 0 && !(PF(0x124, u32) & 0x40080) && (PF(0x12C, u32) & 0x40000000) && (PF(0x12C, u32) & 0x2000) && (PF(0x370, u16) & 0x200)) {
             if (PF(0x134, u32) & 0x8000) {
-                fn_8001E7E4((u8 *)p, 0, 0);
+                chrEndBeast((u8 *)p, 0, 0);
             } else {
                 cmdClear((s16 *)p);
-                fn_80041500((u8 *)p);
-                fn_800415A8(p);
-                fn_800415C4(p);
+                chrClearSpAtk((u8 *)p);
+                chrClearThrow(p);
+                chrClearJpAtk(p);
             }
             if (PF(0x120, u32) & 0x10) {
                 fn_8002B078(p);
@@ -1256,8 +1256,8 @@ int fn_800205F4(char *p, int arg1) {
                 break;
             case 0x800:
             case 0x2800:
-                if ((PF(0x376, u16) & 0x40) && fn_8003625C(p, 0) != 0 && !(PF(0x20, s32) & 0xF0)) {
-                    fn_8001E30C(p, 4);
+                if ((PF(0x376, u16) & 0x40) && gaugeIsReady(p, 0) != 0 && !(PF(0x20, s32) & 0xF0)) {
+                    chrRequestForm(p, 4);
                     return 0xBE;
                 }
                 break;
@@ -1274,8 +1274,8 @@ int fn_800205F4(char *p, int arg1) {
                 lbl_801FF51C = 0x17;
             } else if (PF(0x376, u16) & 0x40) {
                 if (!(PF(0x20, s32) & 0xF0)) {
-                    if (fn_8003625C(p, 0) != 0) {
-                        fn_8001E30C(p, 4);
+                    if (gaugeIsReady(p, 0) != 0) {
+                        chrRequestForm(p, 4);
                         lbl_801FF51C = 0x27;
                         return 0xB7;
                     }
@@ -1389,16 +1389,16 @@ standing:
                 }
             }
         }
-        if (fn_8001E194(p, 0) != 0) {
-            fn_80041500((u8 *)p);
+        if (chrStartHyper(p, 0) != 0) {
+            chrClearSpAtk((u8 *)p);
             cmdClear((s16 *)p);
             return 0xBE;
         }
         if ((PF(0x376, u16) & 0x40) && !(PF(0x20, s32) & 0xF0)) {
-            fn_80041500((u8 *)p);
+            chrClearSpAtk((u8 *)p);
             cmdClear((s16 *)p);
-            if (fn_8003625C(p, 0) != 0) {
-                fn_8001E30C(p, 4);
+            if (gaugeIsReady(p, 0) != 0) {
+                chrRequestForm(p, 4);
                 return 0xBE;
             }
             return 0xBD;
@@ -1408,12 +1408,12 @@ standing:
 }
 
 extern s32 lbl_801FF51C;
-extern void fn_8003AA44(void *);
+extern void inputClear(void *);
 extern s32 lbl_801FF524, lbl_801FF528, lbl_801FF52C;
 s32 fn_80047FFC(s32);
 
 static inline s32 checkPendingAttack(u8 *p) {
-    extern s32 fn_8001EB84();
+    extern s32 chrChooseGuard();
     s32 r;
     if (!(PF(0x134, u32) & 0x80000)) {
         return -2;
@@ -1421,7 +1421,7 @@ static inline s32 checkPendingAttack(u8 *p) {
     PF(0x134, u32) &= ~0x80000;
     if ((PF(0x120, u32) & 0x3000) == 0x3000) {
         PF(0x124, u32) |= 0x4000;
-        r = fn_8001EB84(p);
+        r = chrChooseGuard(p);
         if (r >= 0) {
             return r;
         }
@@ -1440,8 +1440,8 @@ static inline s32 getNextAction(void) {
     return lbl_801FF518;
 }
 
-s32 fn_800211F4(void *arg0, s32 arg1) {
-    extern s32 fn_8001FFA4();
+s32 chrChooseAction(void *arg0, s32 arg1) {
+    extern s32 chrChooseSlant();
     u8 *p = (u8 *)arg0;
     s32 r;
     u32 f;
@@ -1449,10 +1449,10 @@ s32 fn_800211F4(void *arg0, s32 arg1) {
     lbl_801FF518 = -1;
     lbl_801FF51C = -1;
     if (PF(0, u32) & 8) {
-        fn_80041500(p);
+        chrClearSpAtk(p);
         cmdClear((s16 *)p);
-        fn_800415C4(p);
-        fn_8003AA44(p);
+        chrClearJpAtk(p);
+        inputClear(p);
     }
     lbl_801FF520 = PF(0x36E, u16) & 0xF;
     lbl_801FF528 = PF(0x378, u16) & 0xF;
@@ -1474,15 +1474,15 @@ s32 fn_800211F4(void *arg0, s32 arg1) {
         }
     }
     if (fn_80047FFC(0) != 0) {
-        fn_80041500(p);
+        chrClearSpAtk(p);
         cmdClear((s16 *)p);
-        fn_800415C4(p);
+        chrClearJpAtk(p);
     }
-    r = fn_8001ECB4(p, 0);
+    r = chrChooseThrow(p, 0);
     if (r >= -1) {
         return r;
     }
-    r = fn_8001EF74(p, 0);
+    r = chrChooseDamage(p, 0);
     if (r >= -1) {
         return r;
     }
@@ -1494,39 +1494,39 @@ s32 fn_800211F4(void *arg0, s32 arg1) {
     f = PF(0x120, u32);
     if ((f & 0x10000000) || (PF(0x124, u32) & 0x02000000)) {
         leaveStance3(p);
-        r = fn_8001F5A4(p, 0);
+        r = chrChooseGuardReaction(p, 0);
         if (r >= -1) {
             return r;
         }
     } else if (f & 0x40000) {
         leaveStance3(p);
-        if (fn_8001E194(p, 0) != 0) {
-            fn_80041500(p);
+        if (chrStartHyper(p, 0) != 0) {
+            chrClearSpAtk(p);
             cmdClear((s16 *)p);
             return 0xBE;
         }
     } else if (f & 0x40) {
         leaveStance3(p);
-        if (fn_8001E194(p, 0) != 0) {
-            fn_80041500(p);
+        if (chrStartHyper(p, 0) != 0) {
+            chrClearSpAtk(p);
             cmdClear((s16 *)p);
             return 0xBE;
         }
     } else if (f & 0x06000000) {
         leaveStance3(p);
-        if (PF(0x238, s32) > PF(0x218, s32) * 2 && fn_8001E194(p, 0) != 0) {
-            fn_80041500(p);
+        if (PF(0x238, s32) > PF(0x218, s32) * 2 && chrStartHyper(p, 0) != 0) {
+            chrClearSpAtk(p);
             cmdClear((s16 *)p);
             return 0xBE;
         }
-        r = fn_8001F9D8(p, 0);
+        r = chrChooseUki(p, 0);
         if (r >= -1) {
             return r;
         }
     } else if ((f & 0x30000) && !(PF(0x128, u32) & 0x20)) {
         leaveStance3(p);
-        if (PF(0x238, s32) > PF(0x218, s32) * 2 && fn_8001E194(p, 0) != 0) {
-            fn_80041500(p);
+        if (PF(0x238, s32) > PF(0x218, s32) * 2 && chrStartHyper(p, 0) != 0) {
+            chrClearSpAtk(p);
             cmdClear((s16 *)p);
             return 0xBE;
         }
@@ -1536,7 +1536,7 @@ s32 fn_800211F4(void *arg0, s32 arg1) {
             PF(0x220, s32) = -1;
             return lbl_801FF518;
         }
-        r = fn_8001FCFC((S1FCFC *)p, 0);
+        r = chrChooseGetUp((S1FCFC *)p, 0);
         if (r >= -1) {
             return r;
         }
@@ -1545,8 +1545,8 @@ s32 fn_800211F4(void *arg0, s32 arg1) {
     } else if (f & 0x8000) {
         leaveStance3(p);
         if (!(*(u32 *)(PF(0x38, u8 *) + 0x120) & 0x40000000)) {
-            if (PF(0x238, s32) > PF(0x218, s32) * 2 && fn_8001E194(p, 0) != 0) {
-                fn_80041500(p);
+            if (PF(0x238, s32) > PF(0x218, s32) * 2 && chrStartHyper(p, 0) != 0) {
+                chrClearSpAtk(p);
                 cmdClear((s16 *)p);
                 return 0xBE;
             }
@@ -1565,8 +1565,8 @@ s32 fn_800211F4(void *arg0, s32 arg1) {
         }
     } else if (f & 0x80000) {
         leaveStance3(p);
-        if (!(PF(0x120, u32) & 0x80000000) && fn_8001E194(p, 0) != 0) {
-            fn_80041500(p);
+        if (!(PF(0x120, u32) & 0x80000000) && chrStartHyper(p, 0) != 0) {
+            chrClearSpAtk(p);
             cmdClear((s16 *)p);
             return 0xBE;
         }
@@ -1580,15 +1580,15 @@ s32 fn_800211F4(void *arg0, s32 arg1) {
                     break;
                 case 0x800:
                 case 0x2800:
-                    if (PF(0x220, s32) != 0xBE && fn_8001E194(p, 0) != 0) {
-                        fn_80041500(p);
+                    if (PF(0x220, s32) != 0xBE && chrStartHyper(p, 0) != 0) {
+                        chrClearSpAtk(p);
                         cmdClear((s16 *)p);
                         return 0xBE;
                     }
                     break;
                 }
             }
-            r = fn_8001FEF4(p, 0);
+            r = chrChooseJump(p, 0);
             if (r >= -1) {
                 return r;
             }
@@ -1596,28 +1596,28 @@ s32 fn_800211F4(void *arg0, s32 arg1) {
             if (leaveStance3(p) != 0) {
                 PF(0x220, s32) = -1;
             }
-            if (fn_8001E194(p, 0) != 0) {
-                fn_80041500(p);
+            if (chrStartHyper(p, 0) != 0) {
+                chrClearSpAtk(p);
                 cmdClear((s16 *)p);
                 return 0xBE;
             }
-            r = fn_8001FFA4(p, 0);
+            r = chrChooseSlant(p, 0);
             if (r >= -1) {
                 return r;
             }
         } else if (f & 0x400) {
-            if (fn_8001E194(p, 0) != 0) {
-                fn_80041500(p);
+            if (chrStartHyper(p, 0) != 0) {
+                chrClearSpAtk(p);
                 cmdClear((s16 *)p);
                 return 0xBE;
             }
-            r = fn_80020108(p, 0);
+            r = chrChooseQuick(p, 0);
             if (r >= -1) {
                 return r;
             }
         } else if (f & 0x20) {
-            if (fn_8001E194(p, 0) != 0) {
-                fn_80041500(p);
+            if (chrStartHyper(p, 0) != 0) {
+                chrClearSpAtk(p);
                 cmdClear((s16 *)p);
                 return 0xBE;
             }
@@ -1630,7 +1630,7 @@ s32 fn_800211F4(void *arg0, s32 arg1) {
             if (leaveStance3(p) != 0) {
                 PF(0x220, s32) = -1;
             }
-            r = fn_800201FC(p, 0);
+            r = chrChooseNeutral(p, 0);
             if (r >= -1) {
                 return r;
             }
@@ -1649,7 +1649,7 @@ s32 fn_800211F4(void *arg0, s32 arg1) {
     if (PF(0x2A4, s32) > 0) {
         return lbl_801FF518;
     }
-    r = fn_800205F4((char *)p, 0);
+    r = chrChooseAttack((char *)p, 0);
     if (r >= -1) {
         return r;
     }
@@ -1691,7 +1691,7 @@ void fn_80021D74(void *unused, s32 unused2) {
     }
 }
 
-void fn_80021D90(void *arg0, s32 arg1) {
+void recordEndGame(void *arg0, s32 arg1) {
     u8 *s = (u8 *)&lbl_801AA6A0;
     s16 *a = arg0;
     switch (lbl_801AAFF8.f10) {
@@ -1769,7 +1769,7 @@ void fn_80021D90(void *arg0, s32 arg1) {
     }
 }
 
-void fn_80021F70(s32 *a, s32 b) {
+void recordAddWin(s32 *a, s32 b) {
     u16 *p = (u16 *)((u8 *)&lbl_801AA6A0 + 0x54c + *(s16 *)((u8 *)a + 0xA) * 0x32);
     switch (lbl_801AAFF8.f10) {
     case 0:
@@ -1804,7 +1804,7 @@ void fn_80021F70(s32 *a, s32 b) {
     }
 }
 
-void fn_80022048(s32 *a, s32 b) {
+void recordAddLoss(s32 *a, s32 b) {
     u16 *p = (u16 *)((u8 *)&lbl_801AA6A0 + 0x54c + *(s16 *)((u8 *)a + 0xA) * 0x32);
     switch (lbl_801AAFF8.f10) {
     case 0:
@@ -1832,7 +1832,7 @@ void fn_80022048(s32 *a, s32 b) {
     }
 }
 
-void fn_800220C8(void *arg, s32 b) {
+void recordAddUse(void *arg, s32 b) {
     s32 *a = arg;
     WinWork *g = (WinWork *)&lbl_801AA6A0;
     u8 *s = (u8 *)&lbl_801AAFF8;
@@ -1895,7 +1895,7 @@ void fn_800220C8(void *arg, s32 b) {
     }
 }
 
-void fn_80022310(s32 arg0) {
+void recordAddTime(s32 arg0) {
     lbl_801AA6A0.unk8F0++;
     switch (arg0) {
     case 0:
@@ -1946,7 +1946,7 @@ void saveDataApply(void *arg0) {
     }
 }
 
-void fn_800225B0(s16 *p) {
+void cmdClearStates(s16 *p) {
     int i, j;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 16; j++) {
@@ -2040,7 +2040,7 @@ typedef struct CmdObj {
 
 
 void cmdUpdate(void *arg0, int arg1) {
-    extern s32 fn_8003625C(void *, s32);
+    extern s32 gaugeIsReady(void *, s32);
     u16 *p;
     s32 cur;
     s32 i;
@@ -2173,7 +2173,7 @@ void cmdUpdate(void *arg0, int arg1) {
                     mask = (obj->unk36E & 0x4F) | (obj->unk370 & 0x230);
                     break;
                 }
-                if (!(obj->unk20 & 0xF0) && fn_8003625C(obj, 0) == 0) {
+                if (!(obj->unk20 & 0xF0) && gaugeIsReady(obj, 0) == 0) {
                     mask &= ~0x40;
                 }
                 if ((mask & p[st->pos + 3]) != p[st->pos + 4]) {
@@ -2254,7 +2254,7 @@ void cmdDebugPrint(u8 *arg0, s32 unused) {
     dbgPrintf(&lbl_801FDE80);
 }
 
-void *fn_80022DCC(s32 *arg0) {
+void *cpuCreate(s32 *arg0) {
     extern void assetMakePath(void *, s32, s32, s32, s32, void *);
     extern void *fn_8006C780(void *, s32, s32);
     extern u32 HSD_Rand();
@@ -2282,7 +2282,7 @@ void *fn_80022DCC(s32 *arg0) {
     return (void *)arg0[0xF];
 }
 
-s32 fn_80022E94(void *arg0, s32 arg1) {
+s32 chrGetPadHeld(void *arg0, s32 arg1) {
     extern E64 lbl_801A8C74[];
     void *temp_r4 = *(void **)((u8 *)arg0 + 0x3C);
     if (temp_r4 == NULL) {
@@ -2306,7 +2306,7 @@ s32 lcgNext(LcgObj *arg0) {
     return (arg0->seed / 65536) & 0x7FFF;
 }
 
-s32 fn_80022F1C(LcgObj *arg0, s32 arg1, s32 arg2) {
+s32 cpuRandRange(LcgObj *arg0, s32 arg1, s32 arg2) {
     arg0->seed = arg0->seed * 0x41C64E6D + 0x3039;
     return arg1 + ((u32)(((arg0->seed / 65536) & 0x7FFF) * (arg2 - arg1)) >> 15);
 }

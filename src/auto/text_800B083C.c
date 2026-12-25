@@ -24,7 +24,7 @@ static inline f32 fabs_bits(f32 v) {
     return v;
 }
 
-extern u16 fn_8003A930(void *, s32);
+extern u16 inputMapButtons(void *, s32);
 typedef struct BufState { u32 flags; u32 *data; s32 count; u16 hi; u16 lo; s32 pos; s32 rem; } BufState;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct LblEnt { f32 v0, v1, v2, v3; } LblEnt;
@@ -64,11 +64,11 @@ extern u8 lbl_801A8C74[];
 extern void fadeStart(s16, u16);
 extern void fadeFromTo(u32, f32, f32, f32);
 extern f32 PSVECMag(void *);
-u16 fn_8003A930(void *p, s32 arg1);
+u16 inputMapButtons(void *p, s32 arg1);
 f32 PSVECMag(void *);
-void fn_80042B80(s32 arg0, f32 farg0, f32 farg1);
-void fn_80042D08(s32 arg0, f32 farg0, f32 farg1);
-void fn_80042DA8(s32 arg0, f32 farg0, f32 farg1);
+void fightCamOrbit(s32 arg0, f32 farg0, f32 farg1);
+void fightCamDolly(s32 arg0, f32 farg0, f32 farg1);
+void fightCamPan(s32 arg0, f32 farg0, f32 farg1);
 extern s32 camGetAngleY();
 s32 camGetAngleY(s32 unused);
 typedef struct RunBuf {
@@ -988,31 +988,31 @@ void fn_800B2094(void *arg0, void *arg1) {
 }
 
 void fn_800B20B0(s32 arg0, s32 arg1) {
-    extern void fn_80042B80(s32, f32, f32);
-    extern void fn_80042D08(s32, void *, f32, f32, f32);
-    extern void fn_80042DA8(s32, f32, f32);
+    extern void fightCamOrbit(s32, f32, f32);
+    extern void fightCamDolly(s32, void *, f32, f32, f32);
+    extern void fightCamPan(s32, f32, f32);
     s32 obj = arg0;
 #define B ((Blk_801A8C74 *)lbl_801A8C74)
 
     if (arg1 & 1) {
         if (!(B->f24 & 0x10)) {
-            fn_80042B80(obj, B->f4, B->f8);
+            fightCamOrbit(obj, B->f4, B->f8);
         } else {
-            fn_80042DA8(obj, 0.5 * B->f4, 0.5 * B->f8);
+            fightCamPan(obj, 0.5 * B->f4, 0.5 * B->f8);
         }
         if (!(arg1 & 0x10)) {
             f32 t = B->f18 + B->f58;
-            fn_80042D08(obj, B, 0.0f, (t - B->f14) - B->f54, t);
+            fightCamDolly(obj, B, 0.0f, (t - B->f14) - B->f54, t);
         }
     } else {
         if (!(B->f24 & 0x10)) {
-            fn_80042B80(obj, B->fC, B->f10);
+            fightCamOrbit(obj, B->fC, B->f10);
         } else {
-            fn_80042DA8(obj, 0.5 * B->fC, 0.5 * B->f10);
+            fightCamPan(obj, 0.5 * B->fC, 0.5 * B->f10);
         }
         if (!(arg1 & 0x10)) {
             f32 t = B->f18 + B->f58;
-            fn_80042D08(obj, B, 0.0f, (t - B->f14) - B->f54, t);
+            fightCamDolly(obj, B, 0.0f, (t - B->f14) - B->f54, t);
         }
     }
 #undef B
@@ -1596,7 +1596,7 @@ u32 fn_800B327C(Seq800B *s) {
     return ret;
 }
 
-extern u16 fn_8003A930(void *, s32);
+extern u16 inputMapButtons(void *, s32);
 u32 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
     s32 pad[2];
     s32 neg = 0;
@@ -1608,7 +1608,7 @@ u32 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
         } else {
             neg = 1;
         }
-        ret = fn_8003A930(lbl_801AA6A0 + *(s32 *)((char *)s + 4) * 16 + 0x914, arg2);
+        ret = inputMapButtons(lbl_801AA6A0 + *(s32 *)((char *)s + 4) * 16 + 0x914, arg2);
         if (neg != 0) {
             arg2 = ret & ~3;
             if (ret & 2) arg2 |= 1;

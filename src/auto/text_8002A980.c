@@ -48,7 +48,7 @@ extern void fn_8002B50C();
 extern void fn_8002B688();
 extern void fn_8002B90C();
 extern void fn_8002B7C0();
-extern void fn_8002AFE4();
+extern void chrJointEffect();
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 void fn_800C5320(f32 *out, s32 x, s32 y);
@@ -59,9 +59,9 @@ static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
     dst[2] = *z;
 }
 
-void fn_8002A980(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
+void hitEffectGuard(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     extern s32 lightCreatePoint();
-    extern void *fn_8004A618();
+    extern void *fightLightSet();
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
     extern void HSD_LObjSetPosition();
     s32 r30;
@@ -85,7 +85,7 @@ void fn_8002A980(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
         r29 = lightCreatePoint(0, 0);
         HSD_LObjSetPosition(r29, arg1);
         HSD_LObjSetDistAttn(r29, 3, 20.0f, 0.1f);
-        t = fn_8004A618(r30, r29, 0, 0);
+        t = fightLightSet(r30, r29, 0, 0);
         *(s32 *)(t + 0) = 1;
         *(s16 *)(t + 6) = zero;
         *(f32 *)(t + 8) = 1.0f;
@@ -99,11 +99,11 @@ void fn_8002A980(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void fn_8002AAB8(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
+void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern s32 lightCreatePoint();
     extern void HSD_LObjSetPosition();
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
-    extern void *fn_8004A618();
+    extern void *fightLightSet();
     extern void fn_800C5320(f32 *out, s32 x, s32 y);
     extern u8 *fn_8016BC70(s32, s32, s32);
     f32 *y;
@@ -181,7 +181,7 @@ void fn_8002AAB8(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
         lobj = lightCreatePoint(0, 0);
         HSD_LObjSetPosition(lobj, arg1);
         HSD_LObjSetDistAttn(lobj, 3, 20.0f, 0.1f);
-        t = fn_8004A618(gobj, lobj, 0, 0);
+        t = fightLightSet(gobj, lobj, 0, 0);
         *(s32 *)t = 1;
         *(s16 *)(t + 6) = 0;
         *(f32 *)(t + 8) = 1.0f;
@@ -198,7 +198,7 @@ void fn_8002AAB8(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
 void fn_8002AE2C(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     extern void taskSendList();
     extern s32 lightCreatePoint();
-    extern void *fn_8004A618();
+    extern void *fightLightSet();
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
     extern void HSD_LObjSetPosition();
     extern void fn_800C5320(f32 *out, s32 x, s32 y);
@@ -240,7 +240,7 @@ void fn_8002AE2C(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
             lobj = lightCreatePoint(0, 0);
             HSD_LObjSetPosition(lobj, pos);
             HSD_LObjSetDistAttn(lobj, 3, 20.0f, 0.1f);
-            t = fn_8004A618(gobj, lobj, 0, 0);
+            t = fightLightSet(gobj, lobj, 0, 0);
             *(s32 *)t = 1;
             *(s16 *)(t + 6) = 0;
             *(f32 *)(t + 8) = 1.0f;
@@ -259,7 +259,7 @@ void fn_8002AFE0(void) {
 
 }
 
-void fn_8002AFE4(u8 *arg0, s32 arg1) {
+void chrJointEffect(u8 *arg0, s32 arg1) {
     s32 modelGetMappedJointMtx(void *, void *, s32);
     s32 pad[4];
     switch (arg1) {
