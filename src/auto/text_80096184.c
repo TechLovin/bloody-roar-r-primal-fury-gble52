@@ -1,6 +1,7 @@
 /* 0x80096184-0x80096D34. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "dolphin/os.h"
+#include "dolphin/os/OSFastCast.h"
 
 u32 mtState[624 + 1];
 extern s32 mtLeft;
@@ -40,11 +41,6 @@ static inline void seedMT(u32 seed) {
     }
 }
 
-/* Portable version of the SDK's OSs16tof32 (a psq_l through GQR5 in the original) */
-static inline void OSs16tof32(s16 *in, volatile f32 *out) {
-    *out = *in;
-}
-
 u32 reloadMT(void) {
     register u32 *p0 = mtState;
     register u32 *p2 = mtState + 2;
@@ -81,16 +77,13 @@ extern s32 randGet(void);
 extern s32 HSD_Rand(void);
 extern f32 *sinTable;
 
-#pragma push
-#pragma global_optimizer off
 void viewSpeedTest(void) {
     s32 i;
     f32 sum;
     u32 start;
     volatile f32 v;
     s16 s;
-    s16 *ps = &s; /* needs s in memory, where the original's psq_l reads it */
-    s32 pad;      /* needs 4 more bytes of frame below s: s and v sit 4 too low without it */
+    s32 pad; /* needs 4 more bytes of frame below s: s and v sit 4 too low without it */
 
     sum = 0.0f;
     start = OSTicksToMicroseconds(OSGetTick());
@@ -111,7 +104,7 @@ void viewSpeedTest(void) {
     sum = 0.0f;
     start = OSTicksToMicroseconds(OSGetTick());
     for (i = 0; i < 5000; i++) {
-        v = sinTable[(u16)(i + 2) >> 2];
+        v = sinTable[((i + 2) >> 2) & 0x3FFF];
         sum += v;
     }
     start = OSTicksToMicroseconds(OSGetTick()) - start;
@@ -119,7 +112,7 @@ void viewSpeedTest(void) {
     sum = 0.0f;
     start = OSTicksToMicroseconds(OSGetTick());
     for (i = 0; i < 10000; i++) {
-        v = sinTable[(u16)(i + 2) >> 2];
+        v = sinTable[((i + 2) >> 2) & 0x3FFF];
         sum += v;
     }
     start = OSTicksToMicroseconds(OSGetTick()) - start;
@@ -156,20 +149,20 @@ void viewSpeedTest(void) {
     }
     start = OSTicksToMicroseconds(OSGetTick()) - start;
 
-    /* OSInitFastCast() in the original */
+    OSInitFastCast();
     s = 0;
     sum = 0.0f;
     start = OSTicksToMicroseconds(OSGetTick());
     for (i = 0; i < 20000; i++) {
-        OSs16tof32(ps, &v);
-        s++;
+        OSs16tof32(&s, &v);
         sum += v;
+        s++;
     }
     start = OSTicksToMicroseconds(OSGetTick()) - start;
     {
-        s32 max = 0;
-        s32 j;
         s32 min = 0;
+        s32 j;
+        s32 max = 0;
         for (j = 0; j < 100000; j++) {
             s32 r = HSD_Rand();
             if (r < min) {
@@ -181,9 +174,9 @@ void viewSpeedTest(void) {
         }
     }
     {
-        s32 max = 0;
-        s32 j;
         s32 min = 0;
+        s32 j;
+        s32 max = 0;
         for (j = 0; j < 100000; j++) {
             s32 r = (HSD_Rand() & 0xFFFF) * 20000 / 65536 - 10000;
             if (r < min) {
@@ -195,8 +188,8 @@ void viewSpeedTest(void) {
         }
     }
     {
-        f32 max = 0.0f;
         f32 min = 0.0f;
+        f32 max = 0.0f;
         s32 j;
         for (j = 0; j < 100000; j++) {
             f32 r = HSD_Rand() / 65536.0f;
@@ -209,8 +202,8 @@ void viewSpeedTest(void) {
         }
     }
     {
-        f32 max = 0.0f;
         f32 min = 0.0f;
+        f32 max = 0.0f;
         s32 j;
         for (j = 0; j < 100000; j++) {
             f32 r = (HSD_Rand() - 0x8000) / 32768.0f;
@@ -223,8 +216,8 @@ void viewSpeedTest(void) {
         }
     }
     {
-        f32 max = 0.0f;
         f32 min = 0.0f;
+        f32 max = 0.0f;
         s32 j;
         for (j = 0; j < 100000; j++) {
             f32 r = -1.0f + 2.0f * HSD_Rand() / 65536.0f;
@@ -260,9 +253,8 @@ void viewSpeedTest(void) {
         seedMT(1234);
         start = OSTicksToMicroseconds(OSGetTick());
         for (j = 0; j <= 100000; j++) {
-            r = (s32)randomMT();
+            r = randomMT();
         }
         start = OSTicksToMicroseconds(OSGetTick()) - start;
     }
 }
-#pragma pop
