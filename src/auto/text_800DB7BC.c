@@ -376,8 +376,8 @@ extern s32 GObj_Create(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern f32 *lbl_801FF46C;
 extern char lbl_801A8760[];
-extern int fn_80007870();
-s32 *fn_80007F88(s32, void *, s32);
+extern int heapAlloc();
+s32 *taskCreate(s32, void *, s32);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA1F8[];
 extern void PSMTXIdentity(void *);
@@ -385,13 +385,13 @@ s32 fn_80006854(f32 x, f32 y);
 extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
 void *memset(void *, int, unsigned long);
-void fn_800077F8();
-int fn_80007870();
-s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
+void heapFree();
+int heapAlloc();
+s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 s32 *fn_80008064(s32 arg0, s32 arg1, AllocNode **arg2);
 s32 fn_800083D4(void);
-void fn_800085D0();
-extern void fn_800077F8(void *, s32);
+void taskDelete();
+extern void heapFree(void *, s32);
 extern void fn_80013BC4(void);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 void fn_80013BC4(void);
@@ -405,8 +405,8 @@ f32 PSVECMag(void *);
 extern s32 fn_80046868();
 s32 fn_80046868();
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-extern void fn_800085D0();
-extern s32 *fn_80007F88(s32, void *, s32);
+extern void taskDelete();
+extern s32 *taskCreate(s32, void *, s32);
 extern void *fn_800A51E4(s32);
 extern void GXSetCullMode(s32);
 extern void GXClearVtxDesc(void);
@@ -459,7 +459,7 @@ E7BC *fn_800DB7BC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
     extern void GObj_InitUserData(s32, s32, void *, void *);
     extern void *fn_80008064(s32, void *, s32);
-    extern s32 fn_80007870(void *, s32);
+    extern s32 heapAlloc(void *, s32);
     s32 h;
     f32 z;
     s32 pad[6];
@@ -490,7 +490,7 @@ E7BC *fn_800DB7BC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         p->unk0 |= 4;
         p->unk0 &= ~8;
     }
-    return E7BC_setBuffers(p, fn_80007870(lbl_801A8760, p->unk54 * 0x10));
+    return E7BC_setBuffers(p, heapAlloc(lbl_801A8760, p->unk54 * 0x10));
 }
 
 static void Trail_VecNormalize(Vec_E1D48 *v, Vec_E1D48 *o) {
@@ -956,10 +956,10 @@ void fn_800DD07C(char *arg0, char *arg1, f32 farg0, f32 farg1) {
 
 void fn_800DD494(char *arg0) {
     extern char lbl_801A8760[];
-    extern void fn_800077F8(void *, s32);
-    extern void fn_800085D0(void *);
-    fn_800077F8(lbl_801A8760, *(s32 *)(arg0 + 0x44));
-    fn_800085D0(arg0);
+    extern void heapFree(void *, s32);
+    extern void taskDelete(void *);
+    heapFree(lbl_801A8760, *(s32 *)(arg0 + 0x44));
+    taskDelete(arg0);
 }
 
 extern s32 fn_800DD67C(D67CObj *, u32);
@@ -1006,7 +1006,7 @@ void *fn_800DD4D4(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) 
         obj->flags &= ~8;
     }
     off = arg2 * 0x34;
-    items = (u8 *)fn_80007870(lbl_801A8760, off + obj->unk1A * (arg2 * 0xC));
+    items = (u8 *)heapAlloc(lbl_801A8760, off + obj->unk1A * (arg2 * 0xC));
     obj->items = items;
     p = items + off;
     for (i = 0, off = 0; i < arg2; i++) {
@@ -1413,10 +1413,10 @@ void fn_800DE42C(O_DE148 *o) {
 
 void fn_800DE810(char *arg0) {
     extern char lbl_801A8760[];
-    extern void fn_800077F8(void *, s32);
-    extern void fn_800085D0(void *);
-    fn_800077F8(lbl_801A8760, *(s32 *)(arg0 + 0x14));
-    fn_800085D0(arg0);
+    extern void heapFree(void *, s32);
+    extern void taskDelete(void *);
+    heapFree(lbl_801A8760, *(s32 *)(arg0 + 0x14));
+    taskDelete(arg0);
 }
 
 typedef struct TrailPoint {
@@ -1452,7 +1452,7 @@ typedef struct TrailObj {
 } TrailObj;
 
 static inline void *Trail_Alloc(s32 size) {
-    void *buf = (void *)fn_80007870(lbl_801A8760, size);
+    void *buf = (void *)heapAlloc(lbl_801A8760, size);
     return buf;
 }
 
@@ -1810,8 +1810,8 @@ void fn_800DFACC(F9A4_Ctx *ctx) {
 extern void *memset(void *, int, unsigned long);
 s32 fn_800E2434(E2434Obj *o, u32 arg1);
 void fn_800DFE70(char *arg0) {
-    fn_800077F8(lbl_801A8760, *(s32 *)(arg0 + 0x60));
-    fn_800085D0(arg0);
+    heapFree(lbl_801A8760, *(s32 *)(arg0 + 0x60));
+    taskDelete(arg0);
 }
 
 E0 *fn_800DFEB0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
@@ -1821,7 +1821,7 @@ E0 *fn_800DFEB0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern char lbl_801A8760[];
     extern s32 lbl_801FF864;
     extern f32 lbl_80201478;
-    extern void *fn_80007870(void *, s32);
+    extern void *heapAlloc(void *, s32);
     extern s32 GObj_Create(s32, s32, s32);
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
     extern void GObj_InitUserData(void *, s32, void *, void *);
@@ -1839,7 +1839,7 @@ E0 *fn_800DFEB0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     h = GObj_Create(0x8000, 0x1E, 0);
     GObj_SetupGXLink(h, (void *)fn_800E0790, 0x14, 0xFF);
     GObj_InitUserData((void *)h, 0x70, (void *)fn_800E0ED0, p);
-    n = (E1 *)fn_80007870(lbl_801A8760, (arg2 << 6) + arg2 * (arg4 * (arg3 * 0xC)));
+    n = (E1 *)heapAlloc(lbl_801A8760, (arg2 << 6) + arg2 * (arg4 * (arg3 * 0xC)));
     memset(p, 0, 0x48);
     p->unk8 = 1;
     p->unkC = (E1 *)&p->unk8;
@@ -2174,8 +2174,8 @@ void fn_800E0958(Spline800E *a, Trail800E *b, Vec_E1D48 *up) {
 }
 
 void fn_800E0ED0(char *arg0) {
-    fn_800077F8(lbl_801A8760, *(s32 *)(arg0 + 0x28));
-    fn_800085D0(arg0);
+    heapFree(lbl_801A8760, *(s32 *)(arg0 + 0x28));
+    taskDelete(arg0);
 }
 
 u8 *fn_800E0F10(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5) {
@@ -2196,7 +2196,7 @@ u8 *fn_800E0F10(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5) {
     h = GObj_Create(0x8000, 0x1E, 0);
     GObj_SetupGXLink(h, (void *)fn_800E1BA8, 0x14, 0xFF);
     GObj_InitUserData((void *)h, 0x70, (void *)fn_800E2334, p);
-    n = (E0F10_Node *)fn_80007870(lbl_801A8760, (arg3 << 6) + arg4 * (arg3 * 0xC));
+    n = (E0F10_Node *)heapAlloc(lbl_801A8760, (arg3 << 6) + arg4 * (arg3 * 0xC));
     memset(p, 0, 0x58);
     p->unk8 = 1;
     p->unkC = &p->unk8;
@@ -2632,12 +2632,12 @@ void fn_800E1D48(RibbonObj *obj, RibbonTrail *trail, Vec_E1D48 *dir) {
 }
 
 void fn_800E2334(char *arg0) {
-    fn_800077F8(lbl_801A8760, *(s32 *)(arg0 + 0x34));
-    fn_800085D0(arg0);
+    heapFree(lbl_801A8760, *(s32 *)(arg0 + 0x34));
+    taskDelete(arg0);
 }
 
 void *fn_800E2374(char *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    char *r = (char *)fn_80007F88(0x10, fn_800E2434, 0x64);
+    char *r = (char *)taskCreate(0x10, fn_800E2434, 0x64);
     if (r == NULL) {
         return NULL;
     }
@@ -2752,7 +2752,7 @@ s32 fn_800E2434(E2434Obj *o, u32 arg1) {
         if (o->flags & 0x40000) {
             o->f5C->f14 = 1;
         }
-        fn_800085D0(o);
+        taskDelete(o);
         break;
     }
     return 0;
@@ -2843,14 +2843,14 @@ void *fn_800E2AB0(int arg0, int arg1, int arg2) {
     PoolHead *h;
     PoolNode *c;
 
-    h = (PoolHead *)fn_80007F88(0x10, (void *)fn_800E2D6C, 0x40);
+    h = (PoolHead *)taskCreate(0x10, (void *)fn_800E2D6C, 0x40);
     if (h == 0) {
         return 0;
     }
     id = GObj_Create(0xA073, 0x1E, 0);
     GObj_SetupGXLink(id, (void *)fn_800E2E90, 0x2C, 0);
     size = Pool_NodesSize(arg2);
-    n = (PoolNode *)fn_80007870(lbl_801A8760, size);
+    n = (PoolNode *)heapAlloc(lbl_801A8760, size);
     GObj_InitUserData((void *)id, 0xA, (void *)fn_800E3D40, h);
     memset(h, 0, 0x40);
     memset(n, 0, size);
@@ -3179,19 +3179,19 @@ void fn_800E3B08(s16 *arg0, f32 *arg1, s32 arg2) {
 }
 
 void fn_800E3D40(char *arg0) {
-    fn_800077F8(lbl_801A8760, *(s32 *)(arg0 + 0x1C));
-    fn_800085D0(arg0);
+    heapFree(lbl_801A8760, *(s32 *)(arg0 + 0x1C));
+    taskDelete(arg0);
 }
 
 void *fn_800E3D80(s32 a, s32 b, s32 c) {
     extern void fn_800E4040(void);
     extern void fn_800E435C(void);
-    void *fn_80007870(void *, s32);
+    void *heapAlloc(void *, s32);
     s32 GObj_Create(s32, s32, s32);
     void GObj_SetupGXLink(s32, void *, s32, s32);
     void GObj_InitUserData(s32, s32, void *, void *);
     s32 h;
-    s32 *p = fn_80007870(lbl_801A8760, 0x1C);
+    s32 *p = heapAlloc(lbl_801A8760, 0x1C);
     if (p == 0) {
         return 0;
     }
@@ -3328,6 +3328,6 @@ void fn_800E4040(void *arg0, u32 arg1) {
 
 void fn_800E435C(s32 arg0) {
     extern char lbl_801A8760[];
-    void fn_800077F8(void *, s32);
-    fn_800077F8(lbl_801A8760, arg0);
+    void heapFree(void *, s32);
+    heapFree(lbl_801A8760, arg0);
 }

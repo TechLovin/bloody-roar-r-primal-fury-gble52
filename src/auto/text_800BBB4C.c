@@ -43,17 +43,17 @@ extern u32 lbl_801A8C34[];
 typedef struct FNode { struct FNode *next; void *data; } FNode;
 extern void strcpy(void *, u32 *);
 extern char lbl_801A8760[];
-extern int fn_80007870();
-extern s32 fn_80008924(const char *, ...);
+extern int heapAlloc();
+extern s32 dbgPrintf(const char *, ...);
 void fn_800072EC(void);
-void fn_800077F8();
-int fn_80007870();
+void heapFree();
+int heapAlloc();
 void fn_80008828(s32 arg0);
-void fn_8000885C(s32 arg0, s32 arg1, s32 arg2);
-s32 fn_80008924(const char *fmt, ...);
+void dbgSetPos(s32 arg0, s32 arg1, s32 arg2);
+s32 dbgPrintf(const char *fmt, ...);
 s32 fn_80008D70(s32 arg0, const char *fmt, f32 x, f32 y, ...);
-void fn_80009DF8(void);
-extern void fn_800077F8(void *, s32);
+void padUpdate(void);
+extern void heapFree(void *, s32);
 extern u32 OSGetTick();
 extern void strcpy(void *, u32 *);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
@@ -225,8 +225,8 @@ s32 fn_800BBF08(char *arg0, void **arg1, u32 *arg2) {
     extern s32 lbl_801FF7AC;
     extern char lbl_801A8760[];
     extern u32 OSGetTick();
-    extern void fn_800077F8(void *, void *);
-    extern void *fn_80007870(void *, s32);
+    extern void heapFree(void *, void *);
+    extern void *heapAlloc(void *, s32);
     extern void fn_800BBB58(s32);
     extern s32 FIOQuery();
     extern s32 FIOFopen(char *, s32);
@@ -270,14 +270,14 @@ s32 fn_800BBF08(char *arg0, void **arg1, u32 *arg2) {
         return -5;
     }
     size = info.f20;
-    *arg1 = fn_80007870(lbl_801A8760, (size + 0x1FFF) & ~0x1FFF);
+    *arg1 = heapAlloc(lbl_801A8760, (size + 0x1FFF) & ~0x1FFF);
     if (*arg1 == 0) {
         FIOFclose(fd);
         return -2;
     }
     if (size != FIOFread(fd, *arg1, size)) {
         FIOFclose(fd);
-        fn_800077F8(lbl_801A8760, *arg1);
+        heapFree(lbl_801A8760, *arg1);
         *arg1 = 0;
         return -3;
     }
@@ -409,24 +409,24 @@ s32 fn_800BC2DC(char *arg0, s32 arg1, s32 arg2) {
     while (lbl_801FF790 != NULL) {
         fn_800072EC();
         fn_800B3764();
-        fn_80009DF8();
+        padUpdate();
         entries = (BcEntry *)node->entries;
         fn_800A83C0(0, 0, 0, 0x80, 0x280, 0x1E0, 0);
-        fn_8000885C(0x10, 0x10, 0);
+        dbgSetPos(0x10, 0x10, 0);
         if (lbl_801FF790 == node) {
-            fn_80008924(lbl_80197A40);
+            dbgPrintf(lbl_80197A40);
         } else {
-            fn_80008924(lbl_80197A5C);
+            dbgPrintf(lbl_80197A5C);
         }
         fn_80008828(y);
         for (i = 0; i < node->count; i++) {
             if (i == node->sel) {
                 fn_80008D70(-0xFF01, &lbl_801FED70, 16.0f, 16.0f, entries[i].name);
             } else {
-                fn_80008924(&lbl_801FED70, entries[i].name);
+                dbgPrintf(&lbl_801FED70, entries[i].name);
             }
         }
-        fn_8000885C(0, 0, 1);
+        dbgSetPos(0, 0, 1);
         if (lbl_801A8C34[8] & 8) {
             node->sel--;
             if (node->sel < 0) node->sel = node->count - 1;
@@ -494,8 +494,8 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
     extern void strcpy(void *, const char *);
     extern s32 FIOFindFirst(void *, void *);
     extern s32 FIOFindNext(void *);
-    extern void *fn_80007870(void *, s32);
-    extern void fn_800077F8(void *, void *);
+    extern void *heapAlloc(void *, s32);
+    extern void heapFree(void *, void *);
     char path[0x80];
     BcNode *node = NULL;
     Ent *ents;
@@ -509,7 +509,7 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
     if (arg2 == 0) {
         lbl_801FF7BC = NULL;
         if (lbl_801FF794 == NULL) {
-            lbl_801FF794 = fn_80007870(lbl_801A8760, 0x12400);
+            lbl_801FF794 = heapAlloc(lbl_801A8760, 0x12400);
         }
     }
     strcpy(path, arg0);
@@ -536,8 +536,8 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
                 break;
             }
         }
-        node = fn_80007870(lbl_801A8760, 0x80);
-        ents = fn_80007870(lbl_801A8760, n * sizeof(Ent));
+        node = heapAlloc(lbl_801A8760, 0x80);
+        ents = heapAlloc(lbl_801A8760, n * sizeof(Ent));
         if (ents != NULL && node != NULL) {
             node->next = NULL;
             node->entries = (char *)ents;
@@ -565,10 +565,10 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
             }
         } else {
             if (ents != NULL) {
-                fn_800077F8(lbl_801A8760, ents);
+                heapFree(lbl_801A8760, ents);
             }
             if (node != NULL) {
-                fn_800077F8(lbl_801A8760, node);
+                heapFree(lbl_801A8760, node);
             }
             node = NULL;
         }
@@ -583,28 +583,28 @@ void fn_800BCB94(void) {
 
 void fn_800BCBA0(FNode *arg0) {
     extern char lbl_801A8760[];
-    extern void fn_800077F8(void *, void *);
+    extern void heapFree(void *, void *);
     extern u32 lbl_801FF794;
     FNode *n;
     if (lbl_801FF794 != 0) {
-        fn_800077F8(lbl_801A8760, (void *)lbl_801FF794);
+        heapFree(lbl_801A8760, (void *)lbl_801FF794);
         lbl_801FF794 = 0;
     }
     while (arg0 != NULL) {
         n = arg0;
         arg0 = arg0->next;
         if (n->data != NULL) {
-            fn_800077F8(lbl_801A8760, n->data);
+            heapFree(lbl_801A8760, n->data);
         }
-        fn_800077F8(lbl_801A8760, n);
+        heapFree(lbl_801A8760, n);
     }
 }
 
 s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
     extern void fn_800072EC(void);
     extern void fn_80008828(s32);
-    extern void fn_8000885C(s32, s32, s32);
-    extern void fn_80009DF8(void);
+    extern void dbgSetPos(s32, s32, s32);
+    extern void padUpdate(void);
     extern void fn_800A83C0(s32, s32, s32, s32, s32, s32, s32);
     extern void fn_800B3764(void);
     extern MenuNode *fn_800BCFA0(const char *, s32, s32);
@@ -641,24 +641,24 @@ s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
     while (lbl_801FF788 != NULL) {
         fn_800072EC();
         fn_800B3764();
-        fn_80009DF8();
+        padUpdate();
         entries = (MenuEntry *)node->entries;
         fn_800A83C0(0, 0, 0, 0x80, 0x280, 0x1e0, 0);
-        fn_8000885C(0x10, 0x10, 0);
+        dbgSetPos(0x10, 0x10, 0);
         if (lbl_801FF788 == node) {
-            fn_80008924(lbl_80197A78);
+            dbgPrintf(lbl_80197A78);
         } else {
-            fn_80008924(lbl_80197A88);
+            dbgPrintf(lbl_80197A88);
         }
         fn_80008828(y);
         for (i = 0; i < node->count; i++) {
             if (i == node->sel) {
                 fn_80008D70(0xFFFF00FF, lbl_801FED70, 16.0f, 16.0f, entries[i].name);
             } else {
-                fn_80008924(lbl_801FED70, entries[i].name);
+                dbgPrintf(lbl_801FED70, entries[i].name);
             }
         }
-        fn_8000885C(0, 0, 1);
+        dbgSetPos(0, 0, 1);
         if (lbl_801A8C34[8] & 8) {
             node->sel--;
             if (node->sel < 0) node->sel = node->count - 1;
@@ -728,8 +728,8 @@ MenuNode *fn_800BCFA0(char *arg0, char *arg1, s32 arg2) {
     extern s32 strcmp(const char *, const char *);
     extern void strcat(void *, const char *);
     extern void strcpy(void *, const char *);
-    extern void *fn_80007870(void *, s32);
-    extern void fn_800077F8(void *, void *);
+    extern void *heapAlloc(void *, s32);
+    extern void heapFree(void *, void *);
     char spA4[0xc];
     Dirent d;
     char sp18[0x80];
@@ -742,7 +742,7 @@ MenuNode *fn_800BCFA0(char *arg0, char *arg1, s32 arg2) {
     if (arg2 == 0) {
         lbl_801FF7C0 = NULL;
         if (lbl_801FF78C == NULL) {
-            lbl_801FF78C = fn_80007870(lbl_801A8760, 0x2C00);
+            lbl_801FF78C = heapAlloc(lbl_801A8760, 0x2C00);
         }
     }
     strcpy(sp18, arg0);
@@ -770,8 +770,8 @@ MenuNode *fn_800BCFA0(char *arg0, char *arg1, s32 arg2) {
             if (n >= 0x100) break;
         }
         if (n != 0) {
-            r30 = fn_80007870(lbl_801A8760, 0x80);
-            ents = fn_80007870(lbl_801A8760, n * 0x2c);
+            r30 = heapAlloc(lbl_801A8760, 0x80);
+            ents = heapAlloc(lbl_801A8760, n * 0x2c);
             if (ents != NULL && r30 != NULL) {
                 r30->next = NULL;
                 r30->entries = (u8 *)ents;
@@ -799,10 +799,10 @@ MenuNode *fn_800BCFA0(char *arg0, char *arg1, s32 arg2) {
                 }
             } else {
                 if (ents != NULL) {
-                    fn_800077F8(lbl_801A8760, ents);
+                    heapFree(lbl_801A8760, ents);
                 }
                 if (r30 != NULL) {
-                    fn_800077F8(lbl_801A8760, r30);
+                    heapFree(lbl_801A8760, r30);
                 }
                 r30 = NULL;
             }
@@ -818,26 +818,26 @@ void fn_800BD64C(void) {
 
 void fn_800BD658(FNode *arg0) {
     extern char lbl_801A8760[];
-    extern void fn_800077F8(void *, void *);
+    extern void heapFree(void *, void *);
     extern u32 lbl_801FF78C;
     FNode *n;
     if (lbl_801FF78C != 0) {
-        fn_800077F8(lbl_801A8760, (void *)lbl_801FF78C);
+        heapFree(lbl_801A8760, (void *)lbl_801FF78C);
         lbl_801FF78C = 0;
     }
     while (arg0 != NULL) {
         n = arg0;
         arg0 = arg0->next;
         if (n->data != NULL) {
-            fn_800077F8(lbl_801A8760, n->data);
+            heapFree(lbl_801A8760, n->data);
         }
-        fn_800077F8(lbl_801A8760, n);
+        heapFree(lbl_801A8760, n);
     }
 }
 
 void fn_800BD6EC(void) {
     extern char lbl_801A8760[];
-    extern void fn_800077F8(void *, void *);
+    extern void heapFree(void *, void *);
     extern FNode *lbl_801FF788;
     extern u32 lbl_801FF78C;
     extern FNode *lbl_801FF790;
@@ -845,30 +845,30 @@ void fn_800BD6EC(void) {
     FNode *a = lbl_801FF788;
     FNode *n;
     if (lbl_801FF78C != 0) {
-        fn_800077F8(lbl_801A8760, (void *)lbl_801FF78C);
+        heapFree(lbl_801A8760, (void *)lbl_801FF78C);
         lbl_801FF78C = 0;
     }
     while (a != NULL) {
         n = a;
         a = a->next;
         if (n->data != NULL) {
-            fn_800077F8(lbl_801A8760, n->data);
+            heapFree(lbl_801A8760, n->data);
         }
-        fn_800077F8(lbl_801A8760, n);
+        heapFree(lbl_801A8760, n);
     }
     lbl_801FF788 = NULL;
     a = lbl_801FF790;
     if (lbl_801FF794 != 0) {
-        fn_800077F8(lbl_801A8760, (void *)lbl_801FF794);
+        heapFree(lbl_801A8760, (void *)lbl_801FF794);
         lbl_801FF794 = 0;
     }
     while (a != NULL) {
         n = a;
         a = a->next;
         if (n->data != NULL) {
-            fn_800077F8(lbl_801A8760, n->data);
+            heapFree(lbl_801A8760, n->data);
         }
-        fn_800077F8(lbl_801A8760, n);
+        heapFree(lbl_801A8760, n);
     }
     lbl_801FF790 = NULL;
 }

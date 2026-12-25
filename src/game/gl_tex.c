@@ -1,10 +1,10 @@
 /* 0x8001A544-0x8001AD70. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
 
-extern s32 fn_80008924(const char *, ...);
+extern s32 dbgPrintf(const char *, ...);
 extern void PSMTXIdentity(void *);
 extern void __assert(void *, int, void *);
-s32 fn_80008924(const char *fmt, ...);
+s32 dbgPrintf(const char *fmt, ...);
 void fn_8001AD14(u8 *);
 void PSMTXIdentity(void *);
 
@@ -66,69 +66,69 @@ s32 fn_8001A544(u32 fmt, s32 w, s32 h) {
 void fn_8001A5DC(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     s32 size = fn_8001A544(table->image[no]->fmt, table->image[no]->width, table->image[no]->height);
 
-    fn_80008924("tex %x numTexGroup %d\n", table, table->num);
-    fn_80008924("GroupNo %3d %x\n", no, table->image[no]);
-    fn_80008924("Size    %3dKB(%d)\n", (size * table->image[no]->num + 1) / 1024, size * table->image[no]->num);
-    fn_80008924("num     %3d\n", table->image[no]->num);
-    fn_80008924("fmt     ");
+    dbgPrintf("tex %x numTexGroup %d\n", table, table->num);
+    dbgPrintf("GroupNo %3d %x\n", no, table->image[no]);
+    dbgPrintf("Size    %3dKB(%d)\n", (size * table->image[no]->num + 1) / 1024, size * table->image[no]->num);
+    dbgPrintf("num     %3d\n", table->image[no]->num);
+    dbgPrintf("fmt     ");
     switch (table->image[no]->fmt) {
     case 8:
-        fn_80008924("GX_TF_C4    \n");
+        dbgPrintf("GX_TF_C4    \n");
         break;
     case 9:
-        fn_80008924("GX_TF_C8    \n");
+        dbgPrintf("GX_TF_C8    \n");
         break;
     case 10:
-        fn_80008924("GX_TF_C14X2 \n");
+        dbgPrintf("GX_TF_C14X2 \n");
         break;
     case 0:
-        fn_80008924("GX_TF_I4    \n");
+        dbgPrintf("GX_TF_I4    \n");
         break;
     case 1:
-        fn_80008924("GX_TF_I8    \n");
+        dbgPrintf("GX_TF_I8    \n");
         break;
     case 2:
-        fn_80008924("GX_TF_IA4   \n");
+        dbgPrintf("GX_TF_IA4   \n");
         break;
     case 3:
-        fn_80008924("GX_TF_IA8   \n");
+        dbgPrintf("GX_TF_IA8   \n");
         break;
     case 4:
-        fn_80008924("GX_TF_RGB565\n");
+        dbgPrintf("GX_TF_RGB565\n");
         break;
     case 5:
-        fn_80008924("GX_TF_RGB5A3\n");
+        dbgPrintf("GX_TF_RGB5A3\n");
         break;
     case 6:
-        fn_80008924("GX_TF_RGBA8 \n");
+        dbgPrintf("GX_TF_RGBA8 \n");
         break;
     case 14:
-        fn_80008924("GX_TF_CMPR  \n");
+        dbgPrintf("GX_TF_CMPR  \n");
         break;
     default:
-        fn_80008924("%x\n", table->image[no]->fmt);
+        dbgPrintf("%x\n", table->image[no]->fmt);
         break;
     }
-    fn_80008924("tlutfmt ");
+    dbgPrintf("tlutfmt ");
     switch (table->image[no]->tlut_fmt) {
     case 0:
-        fn_80008924("GX_TL_IA8   \n");
+        dbgPrintf("GX_TL_IA8   \n");
         break;
     case 1:
-        fn_80008924("GX_TL_RGB565\n");
+        dbgPrintf("GX_TL_RGB565\n");
         break;
     case 2:
-        fn_80008924("GX_TL_RGB5A3\n");
+        dbgPrintf("GX_TL_RGB5A3\n");
         break;
     default:
-        fn_80008924("%x\n", table->image[no]->tlut_fmt);
+        dbgPrintf("%x\n", table->image[no]->tlut_fmt);
         break;
     }
-    fn_80008924("width   %3d\nheight  %3d\npalnum  %3d\npalflag %08x\n", table->image[no]->width,
+    dbgPrintf("width   %3d\nheight  %3d\npalnum  %3d\npalflag %08x\n", table->image[no]->width,
                 table->image[no]->height, table->image[no]->palnum, table->image[no]->palflag);
-    fn_80008924("TexNo   %3d %x\n", img, table->image[no]->data[img]);
-    fn_80008924("TexSize %3dKB(%d)\n", (size + 1) / 1024, size);
-    fn_80008924("TlutNo  %3d %x\n", pal, table->image[no]->data[table->image[no]->num + pal]);
+    dbgPrintf("TexNo   %3d %x\n", img, table->image[no]->data[img]);
+    dbgPrintf("TexSize %3dKB(%d)\n", (size + 1) / 1024, size);
+    dbgPrintf("TlutNo  %3d %x\n", pal, table->image[no]->data[table->image[no]->num + pal]);
 }
 
 void fn_8001A908(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {

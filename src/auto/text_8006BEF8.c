@@ -28,16 +28,16 @@ typedef struct Fn6D1D8Obj {
     u8 pad8[8];
     Fn6D1D8Ctx *unk10;
 } Fn6D1D8Obj;
-extern void fn_800A76F0(s16, s16);
-extern void fn_800A73DC(u32);
+extern void textPutPos(s16, s16);
+extern void textPutColor(u32);
 extern void fn_800A6050(s32);
-extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
-s32 fn_8008F5E8(s32, s32, s32, s32);
+extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
+s32 sndRequest(s32, s32, s32, s32);
 void fn_800A5F34(s16 arg0, s32 arg1);
 void fn_800A5F90(s8 a, s8 b, s8 c);
-void fn_800A600C(s16 arg0, s16 arg1);
-void fn_800A6038(s16 arg0, s16 arg1);
-void fn_800A6218(void);
+void spriteCurSetPos(s16 arg0, s16 arg1);
+void spriteCurSetSize(s16 arg0, s16 arg1);
+void spriteCurClear(void);
 typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; s32 f1C; s32 f20; } Obj6C;
 typedef struct Obj6D { s32 f0; s32 f4; Obj6C ctx; } Obj6D;
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
@@ -54,9 +54,9 @@ extern s32 fn_8006D0BC();
 extern void *fn_8000F478(s32, s32);
 extern u32 fn_8000EEAC(u32 *);
 extern char lbl_801A8760[];
-extern int fn_80007870();
-s32 *fn_80007F88(s32, void *, s32);
-extern s32 fn_80008924(const char *, ...);
+extern int heapAlloc();
+s32 *taskCreate(s32, void *, s32);
+extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA1F8[];
@@ -64,16 +64,16 @@ extern s16 lbl_801AA188[];
 u8 fn_80007108(void);
 void fn_800072EC(void);
 void *memset(void *, int, unsigned long);
-void fn_800077F8();
-int fn_80007870();
+void heapFree();
+int heapAlloc();
 s32 *fn_80007EFC(s32 arg0, void *arg1, s32 arg2);
-s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
+s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void fn_800082A8(void);
-void fn_800085D0();
-s32 fn_80008924(const char *fmt, ...);
-void fn_80009DF8(void);
+void taskDelete();
+s32 dbgPrintf(const char *fmt, ...);
+void padUpdate(void);
 void fn_8000B278(void);
-extern void fn_800077F8(void *, s32);
+extern void heapFree(void *, s32);
 s32 fn_8000CAD4(s32 arg0);
 s32 fn_8000E06C(void *arg0, s32 flags);
 s32 fn_8000E338(s32 arg0);
@@ -84,16 +84,16 @@ extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 extern u8 lbl_801A8C74[];
 extern void *memset(void *, int, u32);
-extern void fn_800A76F0(s16, s16);
-extern void fn_800A73DC(u32);
+extern void textPutPos(s16, s16);
+extern void textPutColor(u32);
 extern void fn_800B1A68(s16, u16);
 extern void fn_800B1B6C(u32, f32, f32, f32);
-void fn_800A7B30(u32);
-void fn_800A73DC(u32);
-void fn_800A71CC(u8, u8);
-void fn_800A76F0(s16, s16);
-void fn_800A6BB0(const char *);
-void fn_800A7A8C(u32);
+void textPutFlagsOr(u32);
+void textPutColor(u32);
+void textPutSize(u8, u8);
+void textPutPos(s16, s16);
+void textPutString(const char *);
+void textPutFlagsAnd(u32);
 extern s32 fn_8000CAD4(s32);
 extern s32 fn_8000E06C(void *, s32);
 extern u8 lbl_801AA0EC[];
@@ -192,7 +192,7 @@ s32 fn_8006BEF8(void)
         *(s32 *)(d + 0x3c) = 0;
         fn_80007108();
         fn_8000B278();
-        fn_80009DF8();
+        padUpdate();
         switch (*state) {
         case 0:
             *state = *state + 1;
@@ -209,13 +209,13 @@ s32 fn_8006BEF8(void)
                 default: a = 0; break;
                 }
                 if (cnt == 0) {
-                    fn_8008F5E8(0x300, 1, 0x7f00, 0);
+                    sndRequest(0x300, 1, 0x7f00, 0);
                     fn_800B1B6C(0, 255.0f, 0.0f, 12.0f);
                     fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
                     fn_800B1A68(0, 4);
                 }
                 if ((fn_800B1C88() & 1) && (lbl_801A8C34[10] & 0x100)) {
-                    fn_8008F5E8(0x300, 6, 0x7f00, 0);
+                    sndRequest(0x300, 6, 0x7f00, 0);
                     *state = 2;
                     cnt = 0;
                 } else {
@@ -260,13 +260,13 @@ s32 fn_8006BEF8(void)
                 default: b = 0; break;
                 }
                 if (cnt == 0) {
-                    fn_8008F5E8(0x300, 1, 0x7f00, 0);
+                    sndRequest(0x300, 1, 0x7f00, 0);
                     fn_800B1B6C(0, 255.0f, 0.0f, 12.0f);
                     fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
                     fn_800B1A68(0, 4);
                 }
                 if ((fn_800B1C88() & 1) && (lbl_801A8C34[10] & 0x100)) {
-                    fn_8008F5E8(0x300, 6, 0x7f00, 0);
+                    sndRequest(0x300, 6, 0x7f00, 0);
                     *state = 0xc;
                     cnt = 0;
                 } else {
@@ -293,24 +293,24 @@ s32 fn_8006BEF8(void)
             break;
         }
         if (*state > 0 && *state < 0xf0) {
-            fn_800A73DC(-1);
-            fn_800A7B30(0x13);
-            fn_800A71CC(0x18, 0x18);
-            fn_800A76F0(0x10, 0x96);
+            textPutColor(-1);
+            textPutFlagsOr(0x13);
+            textPutSize(0x18, 0x18);
+            textPutPos(0x10, 0x96);
             if (str != 0) {
-                fn_800A6BB0(str);
+                textPutString(str);
             }
-            fn_800A71CC(0x16, 0x16);
-            fn_800A76F0(0x10, 0x12c);
-            fn_800A6BB0("Press the A Button.\n");
-            fn_800A7A8C(-4);
-            fn_800A7A8C(-0x31);
+            textPutSize(0x16, 0x16);
+            textPutPos(0x10, 0x12c);
+            textPutString("Press the A Button.\n");
+            textPutFlagsAnd(-4);
+            textPutFlagsAnd(-0x31);
             fn_800A5F34(0x69, 4);
             fn_800A5F90(0, 0, 0);
-            fn_800A600C(0x140, 0xf0);
+            spriteCurSetPos(0x140, 0xf0);
             fn_800A6050(0x841f00ff);
-            fn_800A6038(0x280, 0x1e0);
-            fn_800A6218();
+            spriteCurSetSize(0x280, 0x1e0);
+            spriteCurClear();
         }
         fn_800082A8();
         fn_800072EC();
@@ -319,7 +319,7 @@ s32 fn_8006BEF8(void)
 }
 
 void *fn_8006C658(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Obj6D *p = (Obj6D *)fn_80007F88(arg2, fn_8006D0BC, 0x2C);
+    Obj6D *p = (Obj6D *)taskCreate(arg2, fn_8006D0BC, 0x2C);
     if (p == NULL) {
         return NULL;
     }
@@ -342,7 +342,7 @@ void *fn_8006C6EC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2) {
-    Obj6D *p = (Obj6D *)fn_80007F88(arg1, fn_8006D0BC, 0x2C);
+    Obj6D *p = (Obj6D *)taskCreate(arg1, fn_8006D0BC, 0x2C);
     char *q;
     if (p == NULL) {
         return NULL;
@@ -351,7 +351,7 @@ void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2) {
     p->f4 = arg2;
     q = fn_8000F478(arg0, 0x10);
     if (q == NULL) {
-        fn_800085D0(p);
+        taskDelete(p);
         return NULL;
     }
     fn_8006C8D0(p, *(s32 *)(q + 0x3C), (s32)q, 0);
@@ -368,7 +368,7 @@ void *fn_8006C828(s32 arg0, s32 arg1, s32 arg2) {
     p->f4 = arg2;
     q = fn_8000F478(arg0, 0x10);
     if (q == NULL) {
-        fn_800085D0(p);
+        taskDelete(p);
         return NULL;
     }
     fn_8006C8D0(p, *(s32 *)(q + 0x3C), (s32)q, 0);
@@ -418,7 +418,7 @@ void fn_8006CA4C(Obj6C *o, s32 a, s32 b, s32 c) {
     o->f8 = b;
     o->fC = c;
     o->f0 = o->f8 + ((u32)(o->f4 * 0x60) >> 2) + o->fC * (o->f4 - 1);
-    o->f10 = (void *)fn_80007870(lbl_801A8760, o->f0 << 2);
+    o->f10 = (void *)heapAlloc(lbl_801A8760, o->f0 << 2);
     o->f14 = (char *)o->f10 + ((o->f4 * 0x60) & ~3);
     o->f18 = o->f14 + o->f8 * 4;
     memset(o->f10, 0, (o->f4 * 0x60) & ~3);
@@ -427,7 +427,7 @@ void fn_8006CA4C(Obj6C *o, s32 a, s32 b, s32 c) {
 void fn_8006CB08(void *arg0, s32 arg1) {
     char *t = *(char **)((char *)arg0 + 0x10);
     if (*(s32 *)(t + 0x30) <= 0 && (*(s32 *)(t + 8) & 4)) {
-        fn_80008924((const char *)arg1);
+        dbgPrintf((const char *)arg1);
     }
 }
 
@@ -455,7 +455,7 @@ s32 fn_8006CB54(s32 c, s32 *out, s32 r5) {
     return r5;
 }
 
-u32 *fn_8006CC18(void *arg0, void *arg1, s32 **arg2, u32 *arg3) {
+u32 *scrGetOperand(void *arg0, void *arg1, s32 **arg2, u32 *arg3) {
     s32 idx = arg3[0] & 0xFF;
     if (idx & 0x40) {
         idx = idx & 0x3F;
@@ -500,7 +500,7 @@ u32 *fn_8006CC18(void *arg0, void *arg1, s32 **arg2, u32 *arg3) {
     return arg3;
 }
 
-u32 *fn_8006CDC0(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4) {
+u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4) {
     s32 idx = (arg4[0] >> 8) & 0xFF;
     u32 w;
     s32 r5;
@@ -623,10 +623,10 @@ s32 fn_8006D0BC(O6D *p, s32 flags) {
         p->f24 = NULL;
         p->f28 = 0;
         if (p->f18 != NULL) {
-            fn_800077F8(lbl_801A8760, (s32)p->f18);
+            heapFree(lbl_801A8760, (s32)p->f18);
         }
         p->f18 = NULL;
-        fn_800085D0(p);
+        taskDelete(p);
     }
     return 0;
 }

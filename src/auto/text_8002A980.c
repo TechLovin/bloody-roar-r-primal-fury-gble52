@@ -260,12 +260,12 @@ void fn_8002AFE0(void) {
 }
 
 void fn_8002AFE4(u8 *arg0, s32 arg1) {
-    s32 fn_800C5B7C(void *, void *, s32);
+    s32 modelGetMappedJointMtx(void *, void *, s32);
     s32 pad[4];
     switch (arg1) {
     case 3: case 6: case 10: case 14: case 17: case 20:
         *(void **)(lbl_801A8D78 + 0x860) = 0;
-        *(s32 *)(lbl_801A8D78 + 0x864) = fn_800C5B7C(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1);
+        *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1);
         *(s32 *)(lbl_801A8D78 + 0x54) = 0;
         *(s32 *)(lbl_801A8D78 + 0x58) = 3;
         fn_80008544(0x10, 0x800, 1);
@@ -284,10 +284,10 @@ void fn_8002B07C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern u8 lbl_8017E240[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019C1B0[];
-    s32 fn_800C5B7C(void *, void *, s32);
+    s32 modelGetMappedJointMtx(void *, void *, s32);
     u8 *fn_800DB7BC(u8 *, s32, s32, s32, s32);
     u8 *fn_800E0F10(s32, s32, u8 *, s32, s32, s32);
-    u8 *r = fn_800DB7BC(arg0, fn_800C5B7C(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1), 9, 8, 5);
+    u8 *r = fn_800DB7BC(arg0, modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1), 9, 8, 5);
     if (r != NULL) {
         f32 *f;
         r[0x4C] = 0x8C;
@@ -353,7 +353,7 @@ void fn_8002B07C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         n = *(u8 ***)(r + 0x10);
         g = (f32 *)p;
         while ((e = *n) != (u8 *)1) {
-            *(s32 *)(e + 0x10) = fn_800C5B7C(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1);
+            *(s32 *)(e + 0x10) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1);
             *(f32 *)(e + 0x14) = g[0];
             *(f32 *)(e + 0x18) = g[1];
             *(f32 *)(e + 0x1C) = g[2];
@@ -365,14 +365,14 @@ void fn_8002B07C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 void fn_8002B2E4(F2B2E4Obj *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern s32 fn_8001A3C4(void *, s32);
-    extern s32 fn_800C5B7C(s32, s32, s32);
+    extern s32 modelGetMappedJointMtx(s32, s32, s32);
     extern F2B2E4Fx *fn_800DE850(s32, void *, s32, s32, s32, s16);
     extern char lbl_8019B9AC[];
     extern s16 lbl_8019BACC[][2];
     extern F2B2E4Tbl lbl_8019BCA0[];
     extern F2B2E4Tbl lbl_8019BF28[];
     s32 h = fn_8001A3C4(lbl_8019B9AC + arg0->cls * 16, 0);
-    s32 x = fn_800C5B7C(arg0->f10C, arg0->f108, arg1);
+    s32 x = modelGetMappedJointMtx(arg0->f10C, arg0->f108, arg1);
     F2B2E4Fx *r;
     F2B2E4V3 *s;
     f32 k;
@@ -417,7 +417,7 @@ void fn_8002B50C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern u8 lbl_8019BB14[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019BF28[];
-    s32 fn_800C5B7C(void *, void *, s32);
+    s32 modelGetMappedJointMtx(void *, void *, s32);
     u8 *fn_800E0F10(s32, s32, u8 *, s32, s32, s32);
     u8 *r = fn_800E0F10(9, fn_8001A3C4((s32)lbl_8017E240, 0), arg0, 3, 0x10, 2);
     if (r != NULL) {
@@ -450,7 +450,7 @@ void fn_8002B50C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         n = *(u8 ***)(r + 0x10);
         f = (f32 *)p;
         while ((e = *n) != (u8 *)1) {
-            *(s32 *)(e + 0x10) = fn_800C5B7C(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1);
+            *(s32 *)(e + 0x10) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1);
             *(f32 *)(e + 0x14) = f[0];
             *(f32 *)(e + 0x18) = f[1];
             *(f32 *)(e + 0x1C) = f[2];
@@ -463,9 +463,9 @@ void fn_8002B50C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 void fn_8002B688(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern u8 lbl_8019B120[];
     extern u8 lbl_8019BCA0[];
-    s32 fn_800C5B7C(void *, void *, s32);
+    s32 modelGetMappedJointMtx(void *, void *, s32);
     u8 *fn_800DB7BC(u8 *, s32, s32, s32, s32);
-    u8 *r = fn_800DB7BC(arg0, fn_800C5B7C(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1), 9, 0xC, 6);
+    u8 *r = fn_800DB7BC(arg0, modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1), 9, 0xC, 6);
     if (r != NULL) {
         u8 *p = lbl_8019B120 + *(s32 *)(arg0 + 0x18) * 4;
         f32 *f;
@@ -495,7 +495,7 @@ void fn_8002B7C0(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern u8 lbl_8019B9AC[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019BF28[];
-    s32 fn_800C5B7C(void *, void *, s32);
+    s32 modelGetMappedJointMtx(void *, void *, s32);
     u8 *fn_800DFEB0(u8 *, s32, s32, s32, s32);
     u8 *r = fn_800DFEB0(arg0, fn_8001A3C4((s32)(lbl_8019B9AC + *(s32 *)(arg0 + 0x18) * 0x10), 0), 1, 0xC, 5);
     if (r != NULL) {
@@ -509,7 +509,7 @@ void fn_8002B7C0(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         *(s32 *)(r + 0x38) = arg4;
         *(f32 *)(r + 0x40) = 1.4f;
         *(f32 *)(r + 0x44) = 0.6f;
-        id = fn_800C5B7C(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1);
+        id = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1);
         switch (arg1) {
         case 0xE:
         case 0xA:
@@ -541,7 +541,7 @@ void fn_8002B90C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern u8 lbl_8019BBEC[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019BF28[];
-    s32 fn_800C5B7C(s32, s32, s32);
+    s32 modelGetMappedJointMtx(s32, s32, s32);
     u8 *fn_800E2374(u8 *, s32, s32, s32);
     u8 *fn_8016BC70(s32, s32, s32);
     s32 psAddGeneratorAppSRT_begin(u8 *, s32);
@@ -556,7 +556,7 @@ void fn_8002B90C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     r = fn_800E2374(arg0, 0, e[1], e[2]);
     if (r != NULL) {
-        *(s32 *)(r + 0x14) = fn_800C5B7C(*(s32 *)(arg0 + 0x10C), *(s32 *)(arg0 + 0x108), arg1);
+        *(s32 *)(r + 0x14) = modelGetMappedJointMtx(*(s32 *)(arg0 + 0x10C), *(s32 *)(arg0 + 0x108), arg1);
         if (e[0] == 0) {
             *(s32 *)r = 0x10008;
         } else {

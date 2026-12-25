@@ -9,7 +9,7 @@ typedef struct HeapBlk { struct HeapBlk *next; struct HeapBlk *prev; u32 size; s
 typedef struct Heap { HeapBlk *cur; HeapBlk list; } Heap;
 typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 unk8; s32 unkC; } AllocNode;
 typedef struct Pool { void **head; void **first; s32 count; s32 size; } Pool;
-s32 fn_800083E8(s32 n);
+s32 taskSendAll(s32 n);
 typedef struct Node { struct Node *next; int unk4; u32 unk8; } Node;
 typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 typedef struct Hdr { Blk *a; Blk *b; Blk *c; s32 d; s32 e; s32 f; } Hdr;
@@ -20,8 +20,8 @@ extern void fn_80164D98(void);
 extern void **lbl_801FF470;
 extern AllocNode lbl_801A8778[30];
 extern char lbl_801A8760[];
-extern int fn_80007870();
-s32 *fn_80007F88(s32, void *, s32);
+extern int heapAlloc();
+s32 *taskCreate(s32, void *, s32);
 typedef struct ObjA3 {
     u8 pad0[2];
     u8 f2;
@@ -88,7 +88,7 @@ void fn_80007178(void) {
     void fn_8014F6A8();
     void HSD_PerfSetDrawTime();
     void fn_80150234();
-    void fn_80008310();
+    void taskRunLists();
     void fn_800A3E4C();
     *(s32 *)(lbl_801A8D78 + 0x38) = t + 1;
     fn_80007624(0, t, lbl_801A8D78);
@@ -113,7 +113,7 @@ void fn_80007178(void) {
                 HSD_PerfSetDrawTime();
             }
         }
-        fn_80008310(0x19, 0x1E);
+        taskRunLists(0x19, 0x1E);
         lbl_801FF340 = &lbl_801FF338;
     }
     fn_800A3E4C();
@@ -154,7 +154,7 @@ void fn_800072EC(void) {
     void fn_80007628();
     void fn_8014F6A8();
     void HSD_PerfSetDrawTime();
-    void fn_80008310();
+    void taskRunLists();
     void fn_800A3E4C();
     extern s16 lbl_801AA188[];
     extern u8 lbl_801FAEA0[];
@@ -173,7 +173,7 @@ void fn_800072EC(void) {
             if (lbl_801AA188[0] != 0) {
                 HSD_PerfSetDrawTime();
             }
-            fn_80008310(0x19, 0x1E);
+            taskRunLists(0x19, 0x1E);
             fn_801504D4();
             fn_80150234(0);
             fn_801502DC();
@@ -188,7 +188,7 @@ void fn_800072EC(void) {
             if (lbl_801AA188[0] != 0) {
                 HSD_PerfSetDrawTime();
             }
-            fn_80008310(0x19, 0x1E);
+            taskRunLists(0x19, 0x1E);
             fn_801504D4();
             fn_80150234(2);
             fn_801502DC();
@@ -358,7 +358,7 @@ void fn_80007778(Hdr *arg0, Blk *arg1, s32 arg2) {
     arg0->a = arg1;
 }
 
-void fn_800077F8(arg0, arg1)
+void heapFree(arg0, arg1)
 Blk **arg0;
 Blk *arg1;
 {
@@ -382,7 +382,7 @@ Blk *arg1;
     }
 }
 
-int fn_80007870(arg0, arg1)
+int heapAlloc(arg0, arg1)
 Blk **arg0;
 s32 arg1;
 {
@@ -455,16 +455,16 @@ void *fn_8000790C(Heap *heap, s32 size) {
 }
 
 void *fn_800079B4(void *arg0, void *arg1, int arg2) {
-    extern void fn_800077F8(void *, void *);
-    extern void *fn_80007870(void *, u32);
+    extern void heapFree(void *, void *);
+    extern void *heapAlloc(void *, u32);
     extern void *memcpy(void *, const void *, u32);
     void *r;
     u32 sz = (arg2 + 0x1F) & ~0x1F;
     if (arg1 == 0) {
-        r = fn_80007870(arg0, sz);
+        r = heapAlloc(arg0, sz);
     } else {
-        fn_800077F8(arg0, arg1);
-        r = fn_80007870(arg0, sz);
+        heapFree(arg0, arg1);
+        r = heapAlloc(arg0, sz);
         if (arg1 != r) {
             memcpy(r, arg1, sz);
         }
@@ -625,7 +625,7 @@ s32 fn_80007DA8(void *arg0, s32 arg1) {
 
 void fn_80007E34(Pool *arg0, u32 arg1, s32 arg2);
 s32 fn_80007DC4(s32 arg0, s32 arg1) {
-    Pool *r = (Pool *)fn_80007870(lbl_801A8760, (((arg1 + 0x1F) & ~0x1F) + 4) * arg0 + 0x10);
+    Pool *r = (Pool *)heapAlloc(lbl_801A8760, (((arg1 + 0x1F) & ~0x1F) + 4) * arg0 + 0x10);
     fn_80007E34(r, arg0, arg1);
     return (s32)r;
 }
@@ -651,7 +651,7 @@ void fn_80007E34(Pool *arg0, u32 arg1, s32 arg2) {
 }
 
 s32 *fn_80007EFC(s32 arg0, void *arg1, s32 arg2) {
-    AllocNode *n = (AllocNode *)fn_80007870(lbl_801A8760, arg2 + 0x10);
+    AllocNode *n = (AllocNode *)heapAlloc(lbl_801A8760, arg2 + 0x10);
     AllocNode *next;
     AllocNode *head;
     if (n == NULL) {
@@ -668,8 +668,8 @@ s32 *fn_80007EFC(s32 arg0, void *arg1, s32 arg2) {
     return (s32 *)(n + 1);
 }
 
-s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2) {
-    AllocNode *n = (AllocNode *)fn_80007870(lbl_801A8760, arg2 + 0x10);
+s32 *taskCreate(s32 arg0, void *arg1, s32 arg2) {
+    AllocNode *n = (AllocNode *)heapAlloc(lbl_801A8760, arg2 + 0x10);
     AllocNode *tail;
     AllocNode *next;
     AllocNode *base;
@@ -768,7 +768,7 @@ void fn_800082A8(void) {
     }
 }
 
-void fn_80008310(s32 a, s32 b) {
+void taskRunLists(s32 a, s32 b) {
     Node *q;
     Node *p = (Node *)((char *)&lbl_801A8778 + a * 16);
     s32 i;
@@ -796,7 +796,7 @@ s32 fn_800083D4(void) {
     return lbl_801FF478;
 }
 
-s32 fn_800083E8(s32 arg0) {
+s32 taskSendAll(s32 arg0) {
     extern s32 lbl_801FF478;
     s32 r = -1;
     Node *next;
@@ -866,11 +866,11 @@ s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2) {
     return r;
 }
 
-void fn_800085D0(arg0)
+void taskDelete(arg0)
 void *arg0;
 {
     extern char lbl_801A8760[];
-    extern void fn_800077F8(void *, void *);
+    extern void heapFree(void *, void *);
     char *p = (char *)arg0 - 0x10;
     void **owner;
     void **node;
@@ -886,7 +886,7 @@ void *arg0;
         *node = *owner;
         *owner = node;
     } else {
-        fn_800077F8(lbl_801A8760, p);
+        heapFree(lbl_801A8760, p);
     }
 }
 

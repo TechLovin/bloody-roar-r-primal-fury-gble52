@@ -109,16 +109,16 @@ extern s32 lbl_801FF4C0;
 extern E88 *lbl_801FF4C8;
 extern E88 *lbl_801FF4CC;
 extern char lbl_801A8760[];
-extern int fn_80007870();
-extern s32 fn_80008924(const char *, ...);
+extern int heapAlloc();
+extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern void __assert(void *, int, void *);
 extern u8 *lbl_801FF340;
 extern s16 lbl_801AA188[];
 u8 fn_80007108(void);
 void fn_800072EC(void);
-void fn_800077F8();
-int fn_80007870();
+void heapFree();
+int heapAlloc();
 void *fn_8000790C(char *heap, s32 size);
 void fn_80007A84(void *arg0);
 s32 fn_80007B18(void *arg0);
@@ -126,8 +126,8 @@ s32 fn_80007B64(s32 arg0);
 s32 fn_80007DA8(void *arg0, s32 arg1);
 s32 fn_80007DC4(s32 arg0, s32 arg1);
 int fn_8000865C(void);
-s32 fn_80008924(const char *fmt, ...);
-void fn_80009DF8(void);
+s32 dbgPrintf(const char *fmt, ...);
+void padUpdate(void);
 void fn_8000A224(void);
 extern void hsdDumpClassStat(int, int, int);
 extern void fn_80153EC8(void *, void *);
@@ -150,7 +150,7 @@ s32 fn_8000D294(void) {
     extern s32 fn_80007108(void);
     extern void fn_8008F900(void);
     extern void fn_800072EC(void);
-    extern void fn_80009DF8(void);
+    extern void padUpdate(void);
     s32 ret = 0;
     u8 *g;
     u32 *flags;
@@ -167,7 +167,7 @@ s32 fn_8000D294(void) {
             fn_8000EA50(*(s32 *)(g + 0x136C), 0);
             fn_800072EC();
             ret = fn_80007108();
-            fn_80009DF8();
+            padUpdate();
             if (!(*flags & 2)) {
                 *flags |= 4;
                 fn_8000D364(lbl_801AA414, 0);
@@ -192,11 +192,11 @@ s32 fn_8000D364(u32 *arg0, u32 arg1) {
     s32 DVDOpen(void *, void *);
     s32 DVDClose(void *);
     s32 DVDReadAsyncPrio(void *, u32, u32, u32, s32, s32);
-    s32 fn_80007870(void *, u32);
+    s32 heapAlloc(void *, u32);
     s32 fn_8000790C(void *, u32);
     s32 fn_8000C13C(u32);
     void fn_8000CB28(void *, u32, u32, u32);
-    void fn_800077F8(void *, u32);
+    void heapFree(void *, u32);
     u32 *r31;
     u32 *r4;
     s32 cnt;
@@ -278,7 +278,7 @@ s32 fn_8000D364(u32 *arg0, u32 arg1) {
                         r31[7] = (r31[23] + 0x1F) & ~0x1F;
                     }
                     if (r31[0] & 0x22) {
-                        r31[4] = fn_80007870(lbl_801A8760, r31[7]);
+                        r31[4] = heapAlloc(lbl_801A8760, r31[7]);
                     }
                     if (r31[0] & 4) {
                         r31[4] = fn_8000790C(lbl_801A8760, r31[7]);
@@ -308,7 +308,7 @@ s32 fn_8000D364(u32 *arg0, u32 arg1) {
                     fn_8000CB28(&r31[25], r31[4], r31[7], r31[9]);
                 }
                 if (r31[0] & 0x20) {
-                    fn_800077F8(lbl_801A8760, r31[4]);
+                    heapFree(lbl_801A8760, r31[4]);
                     r31[4] = 0;
                 }
                 r31[0] |= 0x100;

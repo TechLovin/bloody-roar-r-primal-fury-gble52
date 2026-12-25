@@ -1,20 +1,20 @@
 /* 0x80036294-0x80036D40. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-s32 fn_8008F5E8(s32, s32, s32, s32);
+s32 sndRequest(s32, s32, s32, s32);
 void fn_80036B58(char *, int);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
-extern s32 fn_80008924(const char *, ...);
+extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2);
-s32 fn_80008924(const char *fmt, ...);
+s32 dbgPrintf(const char *fmt, ...);
 void fn_8001B7A0(void *arg0, int arg1, int arg2);
 extern s16 lbl_801AA12C[];
 void fn_80036C2C(char *arg0, s32 arg1);
 void fn_80036294(u8 *arg0, s32 arg1) {
-    extern s32 fn_800C5B7C(void *, void *, s32);
+    extern s32 modelGetMappedJointMtx(void *, void *, s32);
     s32 cur;
     s32 v;
     s32 n;
@@ -38,19 +38,19 @@ void fn_80036294(u8 *arg0, s32 arg1) {
                 v = (s32)((f32)cur + (f32)arg1);
             }
             if (cur < 0x1E00 && v >= 0x1E00) {
-                fn_8008F5E8(0x300, 0x12C, 0x7F00, 0);
+                sndRequest(0x300, 0x12C, 0x7F00, 0);
                 *(s32 *)(lbl_801A8D78 + 0x60) = 0;
                 *(u8 **)(lbl_801A8D78 + 0x860) = arg0;
-                *(s32 *)(lbl_801A8D78 + 0x864) = fn_800C5B7C(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
+                *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
                 *(s32 *)(lbl_801A8D78 + 0x54) = 0;
                 *(s32 *)(lbl_801A8D78 + 0x58) = 0xF;
                 fn_80008544(0x10, 0x800, 1);
             }
             if (*(s32 *)(arg0 + 0x260) < 0x3BFF && v >= 0x3BFF) {
-                fn_8008F5E8(0x300, 0x12C, 0x7F00, 0);
+                sndRequest(0x300, 0x12C, 0x7F00, 0);
                 *(s32 *)(lbl_801A8D78 + 0x60) = 1;
                 *(u8 **)(lbl_801A8D78 + 0x860) = arg0;
-                *(s32 *)(lbl_801A8D78 + 0x864) = fn_800C5B7C(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
+                *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
                 *(s32 *)(lbl_801A8D78 + 0x54) = 0;
                 *(s32 *)(lbl_801A8D78 + 0x58) = 0xF;
                 fn_80008544(0x10, 0x800, 1);
@@ -251,8 +251,8 @@ void fn_80036C2C(char *arg0, s32 arg1) {
 extern char lbl_8017E4F0[];
 void fn_80036CB8(char *arg0, s32 unused) {
     char *s = lbl_8017E4F0;
-    fn_80008924(s, *(s32 *)(arg0 + 0x23C), *(s32 *)(arg0 + 0x240), *(s32 *)(arg0 + 0x244), *(s32 *)(arg0 + 0x248), *(s32 *)(arg0 + 0x24C));
+    dbgPrintf(s, *(s32 *)(arg0 + 0x23C), *(s32 *)(arg0 + 0x240), *(s32 *)(arg0 + 0x244), *(s32 *)(arg0 + 0x248), *(s32 *)(arg0 + 0x24C));
     s += 0x20;
-    fn_80008924(s, *(s32 *)(arg0 + 0x250), *(s32 *)(arg0 + 0x254), *(s32 *)(arg0 + 0x258), *(s32 *)(arg0 + 0x25C));
-    fn_80008924(lbl_8017E4F0 + 0x38, *(s32 *)(arg0 + 0x260), *(s32 *)(arg0 + 0x264));
+    dbgPrintf(s, *(s32 *)(arg0 + 0x250), *(s32 *)(arg0 + 0x254), *(s32 *)(arg0 + 0x258), *(s32 *)(arg0 + 0x25C));
+    dbgPrintf(lbl_8017E4F0 + 0x38, *(s32 *)(arg0 + 0x260), *(s32 *)(arg0 + 0x264));
 }

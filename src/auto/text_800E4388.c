@@ -120,17 +120,17 @@ typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u
 extern s32 GObj_Create(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern char lbl_801A8760[];
-extern int fn_80007870();
+extern int heapAlloc();
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA1F8[];
 extern void PSMTXIdentity(void *);
 void *memset(void *, int, unsigned long);
-void fn_800077F8();
-int fn_80007870();
+void heapFree();
+int heapAlloc();
 s32 *fn_80008064(s32 arg0, s32 arg1, AllocNode **arg2);
 s32 fn_800083D4(void);
-void fn_800085D0();
-extern void fn_800077F8(void *, s32);
+void taskDelete();
+extern void heapFree(void *, s32);
 extern void fn_80013BC4(void);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 void fn_80013BC4(void);
@@ -142,7 +142,7 @@ extern u32 HSD_Rand();
 f32 PSVECMag(void *);
 extern void fn_800C56D0(f32 *, f32 *);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-extern void fn_800085D0();
+extern void taskDelete();
 extern void GXSetCullMode(s32);
 extern void GXClearVtxDesc(void);
 extern void GXSetVtxDesc(s32, s32);
@@ -154,7 +154,7 @@ extern void GXSetNumTevStages(s32);
 extern void GXLoadTexMtxImm(void *, s32, s32);
 void fn_800C540C(f32 *out, s32 x, s32 y);
 void fn_800C56D0(f32 *arg0, f32 *arg1);
-s32 fn_800C5B7C(void *arg0, F7Src *arg1, s32 arg2);
+s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
 void fn_800C9F8C(s32 a0, s32 arg1, s32 arg2, s32 arg3);
 extern E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern E4388 *fn_800E4388(s32, s32 *, s32, u32, u32);
@@ -917,13 +917,13 @@ void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
 }
 
 void fn_800E5914(void **arg0) {
-    void fn_800085D0(void *);
+    void taskDelete(void *);
     void **n;
     void **p;
     for (p = (void **)arg0[3]; (n = (void **)p[0]) != (void **)1; p = (void **)p[2]) {
         releaseBolt_E4C50(n);
     }
-    fn_800085D0(arg0);
+    taskDelete(arg0);
 }
 
 extern s32 fn_800E5B4C(E5B4C_Obj *, u32);
@@ -980,7 +980,7 @@ E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         p->unk46++;
     }
     if (p->unk46 == 0) {
-        fn_800085D0(p);
+        taskDelete(p);
         return NULL;
     }
     return p;
@@ -1130,8 +1130,8 @@ extern f32 lbl_8019B754[];
 extern f32 lbl_80201510;
 
 void fn_800E5F70(E5Owner *arg0) {
-    extern s32 fn_800C5B7C(s32, u32, s32);
-    extern void *fn_80007870(void *, s32);
+    extern s32 modelGetMappedJointMtx(s32, u32, s32);
+    extern void *heapAlloc(void *, s32);
     E5List *it;
     u32 v;
     u8 *p;
@@ -1142,7 +1142,7 @@ void fn_800E5F70(E5Owner *arg0) {
     f32 scale;
 
     sz = arg0->f44 * sizeof(s32) + arg0->f44 * sizeof(f32) + arg0->f44 * sizeof(f32) + arg0->f48 * (arg0->f46 * sizeof(f32)) + arg0->f48 * (arg0->f46 * sizeof(f32)) + arg0->f48 * (arg0->f46 * sizeof(f32)) + arg0->f48 * (arg0->f46 * sizeof(s16));
-    p = (u8 *)fn_80007870(lbl_801A8760, sz);
+    p = (u8 *)heapAlloc(lbl_801A8760, sz);
     memset(p, 0, sz);
     arg0->f34 = p;
     p = assignArray_E5F70((void **)&arg0->f38, p, arg0->f44, sizeof(s32));
@@ -1169,7 +1169,7 @@ void fn_800E5F70(E5Owner *arg0) {
     sp = arg0->f4C;
     sp++;
     for (ofs = 0; *sp > 0; ofs += sizeof(f32)) {
-        *(s32 *)(arg0->f38 + ofs) = fn_800C5B7C(h, v, *sp);
+        *(s32 *)(arg0->f38 + ofs) = modelGetMappedJointMtx(h, v, *sp);
         *(f32 *)(arg0->f3C + ofs) = scale * lbl_8019B754[*sp++];
     }
 }
@@ -1500,8 +1500,8 @@ void fn_800E6E2C(FxSegB *seg, BoltVec *dir) {
 void fn_800E79A4(void *a) {
     extern s32 **lbl_801FF84C;
     extern char lbl_801A8760[];
-    void fn_800077F8(void *, s32);
-    void fn_800085D0(void *);
+    void heapFree(void *, s32);
+    void taskDelete(void *);
     u8 *arg0 = a;
     s32 **node = *(s32 ***)(arg0 + 0x10);
     while (*node != (s32 *)1) {
@@ -1512,7 +1512,7 @@ void fn_800E79A4(void *a) {
         node = (s32 **)node[2];
     }
     if (*(u32 *)(arg0 + 0x34) != 0) {
-        fn_800077F8(lbl_801A8760, *(u32 *)(arg0 + 0x34));
+        heapFree(lbl_801A8760, *(u32 *)(arg0 + 0x34));
     }
-    fn_800085D0(arg0);
+    taskDelete(arg0);
 }

@@ -17,12 +17,12 @@ extern f32 PSVECMag(void *);
 extern f32 PSVECDistance(f32 *, f32 *);
 extern u16 fn_8003A930(void *, s32);
 extern f32 *lbl_801FF46C;
-extern s32 fn_80008924(const char *, ...);
+extern s32 dbgPrintf(const char *, ...);
 s32 fn_80006854(f32 x, f32 y);
 extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
 extern s16 lbl_801AA188[];
-s32 fn_80008924(const char *fmt, ...);
+s32 dbgPrintf(const char *fmt, ...);
 void fn_80011F5C(s32 arg0, s32 arg1);
 extern void fn_80012874(void *, f32 *);
 void fn_800123B8(u8 *o, f32 *arg1);
@@ -492,23 +492,23 @@ extern char lbl_8017EBA8[];
 /* Angle units to degrees: 360 / 65536. */
 #define ANGLE_TO_DEG 0.0054931640625f
 void fn_8003A364(void *arg0, s32 unused) {
-    fn_80008924(lbl_8017EBA8, *(f32 *)((char *)arg0 + 0x17C), *(f32 *)((char *)arg0 + 0x180), *(f32 *)((char *)arg0 + 0x184), ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x18C), ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x190));
-    fn_80008924(lbl_8017EBA8 + 0x2C, *(f32 *)((char *)arg0 + 0x154), fn_80047458(0));
-    fn_80008924(lbl_8017EBA8 + 0x4C, ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x19C), ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x1A0), *(f32 *)((char *)arg0 + 0x1A4), *(f32 *)((char *)arg0 + 0x1A8));
-    fn_80008924(lbl_8017EBA8 + 0x70, ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x194), *(f32 *)((char *)arg0 + 0x198));
+    dbgPrintf(lbl_8017EBA8, *(f32 *)((char *)arg0 + 0x17C), *(f32 *)((char *)arg0 + 0x180), *(f32 *)((char *)arg0 + 0x184), ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x18C), ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x190));
+    dbgPrintf(lbl_8017EBA8 + 0x2C, *(f32 *)((char *)arg0 + 0x154), fn_80047458(0));
+    dbgPrintf(lbl_8017EBA8 + 0x4C, ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x19C), ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x1A0), *(f32 *)((char *)arg0 + 0x1A4), *(f32 *)((char *)arg0 + 0x1A8));
+    dbgPrintf(lbl_8017EBA8 + 0x70, ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x194), *(f32 *)((char *)arg0 + 0x198));
 }
 
 extern char lbl_801FE0D8;
 void fn_8003A4A4(void *arg0, s32 unused) {
     char *a = (char *)arg0;
     char *s = lbl_8017EBA8;
-    fn_80008924(&lbl_801FE0D8, *(s32 *)(a + 0x1AC));
-    fn_80008924(s + 0x88, ANGLE_TO_DEG * *(s32 *)(a + 0x1B0), *(f32 *)(a + 0x1B4), *(f32 *)(a + 0x1B8));
-    fn_80008924(s + 0xA8, ANGLE_TO_DEG * *(s32 *)(a + 0x1D0), *(f32 *)(a + 0x1D4), *(f32 *)(a + 0x1D8));
-    fn_80008924(s + 0xC8, ANGLE_TO_DEG * *(s32 *)(a + 0x1C4), *(f32 *)(a + 0x1C8), *(f32 *)(a + 0x1CC));
-    fn_80008924(s + 0xE8, *(f32 *)(a + 0x1BC), *(f32 *)(a + 0x1C0));
-    fn_80008924(s + 0x100, ANGLE_TO_DEG * *(s32 *)(a + 0x1DC), ANGLE_TO_DEG * *(f32 *)(a + 0x1E0), *(s32 *)(a + 0x1E8));
-    fn_80008924(s + 0x11C, ANGLE_TO_DEG * *(s32 *)(a + 0x20C), *(f32 *)(a + 0x1EC), *(f32 *)(a + 0x1F0), *(f32 *)(a + 0x1F4));
+    dbgPrintf(&lbl_801FE0D8, *(s32 *)(a + 0x1AC));
+    dbgPrintf(s + 0x88, ANGLE_TO_DEG * *(s32 *)(a + 0x1B0), *(f32 *)(a + 0x1B4), *(f32 *)(a + 0x1B8));
+    dbgPrintf(s + 0xA8, ANGLE_TO_DEG * *(s32 *)(a + 0x1D0), *(f32 *)(a + 0x1D4), *(f32 *)(a + 0x1D8));
+    dbgPrintf(s + 0xC8, ANGLE_TO_DEG * *(s32 *)(a + 0x1C4), *(f32 *)(a + 0x1C8), *(f32 *)(a + 0x1CC));
+    dbgPrintf(s + 0xE8, *(f32 *)(a + 0x1BC), *(f32 *)(a + 0x1C0));
+    dbgPrintf(s + 0x100, ANGLE_TO_DEG * *(s32 *)(a + 0x1DC), ANGLE_TO_DEG * *(f32 *)(a + 0x1E0), *(s32 *)(a + 0x1E8));
+    dbgPrintf(s + 0x11C, ANGLE_TO_DEG * *(s32 *)(a + 0x20C), *(f32 *)(a + 0x1EC), *(f32 *)(a + 0x1F0), *(f32 *)(a + 0x1F4));
 }
 
 void fn_8003A62C(u8 *arg0, s32 unused) {
@@ -517,34 +517,34 @@ void fn_8003A62C(u8 *arg0, s32 unused) {
     char *s = lbl_8017EBA8;
     f32 *p;
     f32 tmp[6];
-    fn_80008924(&lbl_801FE0E0);
+    dbgPrintf(&lbl_801FE0E0);
     p = (f32 *)(*(u8 **)(arg0 + 0x108) + 0x9C);
-    fn_80008924(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
-    fn_80008924(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
-    fn_80008924(s + 0x140, p[0], p[1], p[2], p[3]);
-    fn_80008924(&lbl_801FE0E4);
+    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf(&lbl_801FE0E4);
     p = (f32 *)(*(u8 **)(arg0 + 0x108) + 0xCC);
-    fn_80008924(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
-    fn_80008924(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
-    fn_80008924(s + 0x140, p[0], p[1], p[2], p[3]);
-    fn_80008924(&lbl_801FE0EC);
+    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf(&lbl_801FE0EC);
     p = (f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(arg0 + 0x108) + 0x38) + 0xA8) + 0x44);
-    fn_80008924(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
-    fn_80008924(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
-    fn_80008924(s + 0x140, p[0], p[1], p[2], p[3]);
-    fn_80008924(&lbl_801FE0F4);
+    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf(&lbl_801FE0F4);
     p = (f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(arg0 + 0x108) + 0x38) + 0x2C4) + 0x44);
-    fn_80008924(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
-    fn_80008924(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
-    fn_80008924(s + 0x140, p[0], p[1], p[2], p[3]);
+    dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
 }
 
 extern u16 lbl_8017ED08[8];

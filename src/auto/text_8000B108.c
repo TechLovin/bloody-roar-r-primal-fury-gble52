@@ -68,16 +68,16 @@ extern s32 lbl_801FF4C0;
 extern E88 *lbl_801FF4C8;
 extern E88 *lbl_801FF4CC;
 extern char lbl_801A8760[];
-extern int fn_80007870();
-extern s32 fn_80008924(const char *, ...);
+extern int heapAlloc();
+extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern void __assert(void *, int, void *);
 extern u8 *lbl_801FF340;
 extern s16 lbl_801AA188[];
 u8 fn_80007108(void);
 void fn_800072EC(void);
-void fn_800077F8();
-int fn_80007870();
+void heapFree();
+int heapAlloc();
 void *fn_8000790C(char *heap, s32 size);
 void fn_80007A84(void *arg0);
 s32 fn_80007B18(void *arg0);
@@ -85,8 +85,8 @@ s32 fn_80007B64(s32 arg0);
 s32 fn_80007DA8(void *arg0, s32 arg1);
 s32 fn_80007DC4(s32 arg0, s32 arg1);
 int fn_8000865C(void);
-s32 fn_80008924(const char *fmt, ...);
-void fn_80009DF8(void);
+s32 dbgPrintf(const char *fmt, ...);
+void padUpdate(void);
 void fn_8000A224(void);
 extern void hsdDumpClassStat(int, int, int);
 extern void fn_80153EC8(void *, void *);
@@ -207,7 +207,7 @@ void *fn_8000B380(void) {
     Col8B380 sp8;
     f32 frac;
     f32 sum;
-    u32 heapFree;
+    u32 osHeapFree;
     s32 total;
     u32 *mem;
     s32 *ip = lbl_801AA210;
@@ -219,7 +219,7 @@ void *fn_8000B380(void) {
     }
     mem = fn_8014F5F4();
     HSD_GetHeap();
-    heapFree = OSCheckHeap();
+    osHeapFree = OSCheckHeap();
     total = (u32)(mem[0] + 0xFFFFF) >> 20;
     if (total == 0) {
         return 0;
@@ -253,7 +253,7 @@ void *fn_8000B380(void) {
     }
     fp[0x28] = sum;
     ip[0x29] = lbl_801FD8B0;
-    frac = (f32)(mem[4] - heapFree) / 1048576.0f / total;
+    frac = (f32)(mem[4] - osHeapFree) / 1048576.0f / total;
     sum += frac;
     if (sum > 1.0f) {
         sum = 1.0f;
@@ -286,25 +286,25 @@ void fn_8000B5C8(void) {
         total = OSCheckHeap();
         v = p[0] >> 10;
         if (v > 99999) v = 99999;
-        fn_80008924(s + 0x84, v);
+        dbgPrintf(s + 0x84, v);
         v = (p[1] + 0x80000) >> 10;
         if (v > 99999) v = 99999;
-        fn_80008924(s + 0x98, v);
+        dbgPrintf(s + 0x98, v);
         v = p[2] >> 10;
         if (v > 99999) v = 99999;
-        fn_80008924(s + 0xAC, v);
+        dbgPrintf(s + 0xAC, v);
         v = p[3] >> 10;
         if (v > 99999) v = 99999;
-        fn_80008924(s + 0xC0, v);
+        dbgPrintf(s + 0xC0, v);
         v = p[4] >> 10;
         if (v > 99999) v = 99999;
-        fn_80008924(s + 0xD4, v, p[4]);
+        dbgPrintf(s + 0xD4, v, p[4]);
         v = (p[4] - total) >> 10;
         if (v > 99999) v = 99999;
-        fn_80008924(s + 0xEC, v, p[4] - total);
+        dbgPrintf(s + 0xEC, v, p[4] - total);
         v = total >> 10;
         if (v > 99999) v = 99999;
-        fn_80008924(s + 0x104, v, total);
+        dbgPrintf(s + 0x104, v, total);
         n = 1;
         for (;;) {
             blk = OSAllocFromHeap(__OSCurrHeap, n << 17);
@@ -312,8 +312,8 @@ void fn_8000B5C8(void) {
             OSFreeToHeap(__OSCurrHeap, blk);
             n++;
         }
-        fn_80008924(s + 0x11C, n << 7, n << 17);
-        fn_80008924(s + 0x134, fn_8000C134());
+        dbgPrintf(s + 0x11C, n << 7, n << 17);
+        dbgPrintf(s + 0x134, fn_8000C134());
     }
 }
 
@@ -498,7 +498,7 @@ s32 fn_8000BB90(void) {
 }
 
 s32 fn_8000BB98(s32 arg0) {
-    extern s32 fn_80007870(void *, s32);
+    extern s32 heapAlloc(void *, s32);
     extern s32 fn_8000C010();
     extern char lbl_801A8760[];
     s32 size;
@@ -508,7 +508,7 @@ s32 fn_8000BB98(s32 arg0) {
     if (size == 0) {
         return 0;
     }
-    buf = fn_80007870(lbl_801A8760, size);
+    buf = heapAlloc(lbl_801A8760, size);
     if (buf == 0) {
         return 0;
     }

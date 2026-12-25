@@ -78,7 +78,7 @@ typedef struct Ent12 {
     void *obj;
 } Ent12;
 extern char lbl_801A8760[];
-extern int fn_80007870();
+extern int heapAlloc();
 extern void PSMTXIdentity(void *);
 extern void __assert(void *, int, void *);
 extern char lbl_801FD918, lbl_801FD920;
@@ -156,9 +156,9 @@ s32 fn_80006854(f32 x, f32 y);
 extern f32 *lbl_801FF46C;
 void fn_80006DDC(f32 *arg0, f32 *arg1);
 extern f32 *lbl_801FF46C;
-void fn_800077F8();
-int fn_80007870();
-extern void fn_800077F8(void *, s32);
+void heapFree();
+int heapAlloc();
+extern void heapFree(void *, s32);
 void *fn_8000F478(s32 arg0, s32 flags);
 void fn_80010120(void) {
     lbl_801AA440.f0 = 0;
@@ -298,7 +298,7 @@ void *fn_80010210(void *arg0, s32 arg1, s32 arg2) {
     get_slot_tables(tables, arg1, &a, &b);
     read_slot_count(a, &v0, &sz);
     read_slot_count(b, &v1, &sz);
-    o = (s32 *)fn_80007870(lbl_801A8760, sz * 0xB4 + 0x120);
+    o = (s32 *)heapAlloc(lbl_801A8760, sz * 0xB4 + 0x120);
     if (o == NULL) {
         return NULL;
     }
@@ -339,7 +339,7 @@ void fn_800114F0(EOwner *, s32);
 void fn_8001AD14(u8 *);
 void fn_8001040C(void *arg0) {
     extern char lbl_801A8760[];
-    extern void fn_800077F8(void *, void *);
+    extern void heapFree(void *, void *);
     extern void HSD_JObjRemoveAll(s32);
     void **p = (void **)arg0;
     void **temp_r5;
@@ -356,7 +356,7 @@ void fn_8001040C(void *arg0) {
     temp_r5 = (void **)p[3];
     temp_r6[2] = temp_r5;
     temp_r5[1] = temp_r6;
-    fn_800077F8(lbl_801A8760, arg0);
+    heapFree(lbl_801A8760, arg0);
 }
 
 void fn_80010494(u32 arg0) {
@@ -364,7 +364,7 @@ void fn_80010494(u32 arg0) {
     extern void fn_8001AD14(void *);
     extern void HSD_GObjFree(void *);
     extern void HSD_JObjRemoveAll(void *);
-    extern void fn_800077F8(void *, void *);
+    extern void heapFree(void *, void *);
     void **node;
     void **it;
     void **a;
@@ -382,7 +382,7 @@ void fn_80010494(u32 arg0) {
                 }
                 (*cnt)--;
                 unlink_node(node);
-                fn_800077F8(lbl_801A8760, node);
+                heapFree(lbl_801A8760, node);
                 it = (void **)it[2];
             }
         }
@@ -395,7 +395,7 @@ void fn_80010494(u32 arg0) {
         }
         (*cnt)--;
         unlink_node(a);
-        fn_800077F8(lbl_801A8760, a);
+        heapFree(lbl_801A8760, a);
     }
 }
 

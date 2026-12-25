@@ -1,9 +1,9 @@
 /* 0x800415EC-0x80041CD8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-extern s32 fn_80008924(const char *, ...);
+extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
-s32 fn_80008924(const char *fmt, ...);
+s32 dbgPrintf(const char *fmt, ...);
 s32 fn_8003625C(void *arg0);
 
 /* One step of a command: the input it wants and for how long. */
@@ -273,13 +273,13 @@ void fn_800415EC(CmdPlayer *p, int arg1) {
 }
 
 void fn_80041C20(char *arg0) {
-    fn_80008924("SPATK(%04X,%02X,%d)\n", *(s32 *)(arg0 + 0x500), *(s16 *)(arg0 + 0x504), *(s16 *)(arg0 + 0x506));
+    dbgPrintf("SPATK(%04X,%02X,%d)\n", *(s32 *)(arg0 + 0x500), *(s16 *)(arg0 + 0x504), *(s16 *)(arg0 + 0x506));
 }
 
 void fn_80041C5C(char *arg0) {
-    fn_80008924("JPATK(%04X,%02X,%d)\n", *(s32 *)(arg0 + 0x7E8), *(s16 *)(arg0 + 0x7EC), *(s16 *)(arg0 + 0x7EE));
+    dbgPrintf("JPATK(%04X,%02X,%d)\n", *(s32 *)(arg0 + 0x7E8), *(s16 *)(arg0 + 0x7EC), *(s16 *)(arg0 + 0x7EE));
 }
 
 void fn_80041C98(char *arg0) {
-    fn_80008924("THROW(%04X,%02X,%d) CNT%x\n", *(s32 *)(arg0 + 0x7D8), *(s16 *)(arg0 + 0x7DC), *(s16 *)(arg0 + 0x7DE), *(s32 *)(arg0 + 0x2B0));
+    dbgPrintf("THROW(%04X,%02X,%d) CNT%x\n", *(s32 *)(arg0 + 0x7D8), *(s16 *)(arg0 + 0x7DC), *(s16 *)(arg0 + 0x7DE), *(s32 *)(arg0 + 0x2B0));
 }

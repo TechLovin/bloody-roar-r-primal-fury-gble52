@@ -46,7 +46,7 @@ static inline void vec_reflect(Vec *vel, Vec *n, f32 dot) {
 extern f32 sin(f32);
 extern f32 *lbl_801FF46C;
 extern char lbl_801A8760[];
-extern int fn_80007870();
+extern int heapAlloc();
 void fn_80006680(void) {
     M2C_UNK OSInit();
     M2C_UNK VIInit();
@@ -76,14 +76,14 @@ void fn_800066C8(s32 arg0) {
 
 void fn_80006718(void) {
     extern char lbl_801A8760[];
-    extern void *fn_80007870(void *, s32);
+    extern void *heapAlloc(void *, s32);
     extern f32 atan(f32);
     extern f32 sin(f32);
     extern f32 *lbl_801FF46C;
     extern s16 *lbl_801FF468;
     int i;
-    lbl_801FF46C = fn_80007870(lbl_801A8760, 0x10000);
-    lbl_801FF468 = fn_80007870(lbl_801A8760, 0x1002);
+    lbl_801FF46C = heapAlloc(lbl_801A8760, 0x10000);
+    lbl_801FF468 = heapAlloc(lbl_801A8760, 0x1002);
     for (i = 0; i < 0x4000; i++) {
         lbl_801FF46C[i] = sin(0.017453292f * (360.0f * (f32)i / 16384.0f));
     }

@@ -10,7 +10,7 @@ static inline f32 fabs_bits(f32 v) {
     return v;
 }
 
-s32 fn_800083E8(s32 n);
+s32 taskSendAll(s32 n);
 typedef struct LNode { struct LNode *prev; struct LNode *next; struct LObj *obj; } LNode;
 typedef struct LObj { int unk0; u32 flags; } LObj;
 typedef struct LOwner { char pad[0x14]; u32 flags; LNode *list; } LOwner;
@@ -19,7 +19,7 @@ typedef struct ZNode { u16 id; u8 pad2[6]; struct ZNode *next; u8 padC[0x1C]; ZS
 extern void HSD_JObjWalkTree(void *, void *, int);
 extern u8 lbl_801A8D78[];
 extern void __assert(void *, int, void *);
-s32 fn_800083E8(s32 arg0);
+s32 taskSendAll(s32 arg0);
 void fn_8000A244(s32 a, s32 b);
 extern void fn_80012FBC(void *, s32, s32);
 extern void fn_800130F8(void *, s32, s32);
@@ -482,7 +482,7 @@ static inline void sendEvent(char *p, s32 arg) {
     *(s32 *)(work + 0x60) = 12;
     *(s32 *)(work + 0x64) = arg;
     *(s32 *)(work + 0x68) = *(s32 *)(p + 4);
-    fn_800083E8(0x200);
+    taskSendAll(0x200);
 }
 
 s32 fn_8001B978(char *p) {

@@ -58,11 +58,11 @@ typedef struct ColShape {
 typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
 typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 extern char lbl_801A8760[];
-extern int fn_80007870();
+extern int heapAlloc();
 extern u8 lbl_801A8D78[];
-void fn_800077F8();
-int fn_80007870();
-extern void fn_800077F8(void *, s32);
+void heapFree();
+int heapAlloc();
+extern void heapFree(void *, s32);
 
 /* debug report, compiled out in this build */
 #define COL_REPORT (void)
@@ -155,10 +155,10 @@ static inline void init_node(G16 *p, G16 *h, s32 *cnt) {
 
 G16 *fn_80016DE4(s32 arg0, O16 *arg1) {
     extern char lbl_801A8760[];
-    extern void *fn_80007870(void *, s32);
+    extern void *heapAlloc(void *, s32);
     G16 *p;
     s32 i;
-    p = fn_80007870(lbl_801A8760, (arg0 << 6) + 0x40);
+    p = heapAlloc(lbl_801A8760, (arg0 << 6) + 0x40);
     if (p == NULL) return NULL;
     init_node(p, (G16 *)arg1, &arg1->cnt);
     p->count = arg0;
@@ -175,10 +175,10 @@ G16 *fn_80016DE4(s32 arg0, O16 *arg1) {
 
 G16 *fn_80016F08(s32 arg0, L16 *arg1) {
     extern char lbl_801A8760[];
-    extern void *fn_80007870(void *, s32);
+    extern void *heapAlloc(void *, s32);
     G16 *p;
     s32 i;
-    p = fn_80007870(lbl_801A8760, (arg0 << 6) + 0x40);
+    p = heapAlloc(lbl_801A8760, (arg0 << 6) + 0x40);
     if (p == NULL) return NULL;
     p->unk20 = 0;
     p->unk28 = 0;
@@ -201,9 +201,9 @@ G16 *fn_80016F08(s32 arg0, L16 *arg1) {
 
 void fn_80017030(G16 *arg0, O16 *arg1) {
     extern char lbl_801A8760[];
-    void fn_800077F8(void *, void *);
+    void heapFree(void *, void *);
     unlink_node(arg0, &arg1->cnt);
-    fn_800077F8(lbl_801A8760, arg0);
+    heapFree(lbl_801A8760, arg0);
 }
 
 void fn_8001708C(F7Set *set, s32 mode) {

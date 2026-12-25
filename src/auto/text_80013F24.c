@@ -125,8 +125,8 @@ typedef struct { char pad0[0x1c]; AnimInner *inner; } AnimObj;
 typedef struct { u32 flags; char pad[0xc]; f32 v[4]; char pad2[8]; f32 *out; } BlendObj;
 typedef struct Obj80013F24 { u32 flags; f32 f[16]; } Obj80013F24;
 extern char lbl_801A8760[];
-extern int fn_80007870();
-extern s32 fn_80008924(const char *, ...);
+extern int heapAlloc();
+extern s32 dbgPrintf(const char *, ...);
 extern void PSMTXIdentity(void *);
 typedef struct Obj14 {
     u32 flags;
@@ -142,10 +142,10 @@ typedef struct Obj14 {
 extern f32 lbl_802002A4;
 s32 fn_80014E2C(Obj14 *, s32, s32);
 s32 fn_80014E90(Obj14 *, s32, s32, f32);
-void fn_800077F8();
-int fn_80007870();
-s32 fn_80008924(const char *fmt, ...);
-extern void fn_800077F8(void *, s32);
+void heapFree();
+int heapAlloc();
+s32 dbgPrintf(const char *fmt, ...);
+extern void heapFree(void *, s32);
 extern void fn_80013F24();
 f32 lbl_8017C1A8[3] = { 1.0f, 0.0f, 0.0f };
 f32 lbl_8017C1B4[16] = {
@@ -172,7 +172,7 @@ void fn_80013F24(Obj80013F24 *o) {
 
 Fn14010Elem *fn_80014010(Fn14010Src *arg0, s32 arg1, s32 arg2) {
     extern char lbl_801A8760[];
-    extern void *fn_80007870(void *, u32);
+    extern void *heapAlloc(void *, u32);
     extern void fn_80015998(void *, s32);
     extern void fn_80014BF0(void *, s32);
     s32 size;
@@ -190,7 +190,7 @@ Fn14010Elem *fn_80014010(Fn14010Src *arg0, s32 arg1, s32 arg2) {
     off1 = arg1 * sizeof(Fn14010Elem);
     off2 = arg2 * sizeof(s32) + 0xF;
     off2 = (off1 + off2) & ~0xF;
-    r = fn_80007870(lbl_801A8760, size + off2);
+    r = heapAlloc(lbl_801A8760, size + off2);
     p = r;
     q1 = (char *)r + off2;
     q2 = (s32 *)((char *)r + off1);
@@ -220,7 +220,7 @@ Fn14010Elem *fn_80014010(Fn14010Src *arg0, s32 arg1, s32 arg2) {
 
 void fn_800142F4(s32 arg0) {
     if (arg0 != 0) {
-        fn_800077F8(lbl_801A8760, arg0);
+        heapFree(lbl_801A8760, arg0);
     }
 }
 
@@ -1087,17 +1087,17 @@ void fn_8001695C(void *arg0) {
 
     if (((Rnd1695C *)arg0)->f1C != NULL) {
         fn_80016B90((u32 *)arg0);
-        fn_80008924(lbl_8017C3A4, ((Rnd1695C *)arg0)->f0, ((Rnd1695C *)arg0)->f20, ((Rnd1695C *)arg0)->fC, ((Rnd1695C *)arg0)->f10);
-        fn_80008924(lbl_8017C3CC, secToIndex(((Rnd1695C *)arg0)->fC),
+        dbgPrintf(lbl_8017C3A4, ((Rnd1695C *)arg0)->f0, ((Rnd1695C *)arg0)->f20, ((Rnd1695C *)arg0)->fC, ((Rnd1695C *)arg0)->f10);
+        dbgPrintf(lbl_8017C3CC, secToIndex(((Rnd1695C *)arg0)->fC),
                     secToIndex(start = (in = ((Rnd1695C *)arg0)->f1C)->f8), start,
                     secToIndex(end = in->fC), end);
         r = ((Rnd1695C *)arg0)->f1C->arr;
         v = r->v10;
         if (r->b4 < 0) {
             for (i = 0; i < r->b6; i++) {
-                fn_80008924(&lbl_801FD928, secToIndex(v[i]));
+                dbgPrintf(&lbl_801FD928, secToIndex(v[i]));
             }
-            fn_80008924(&lbl_801FD92C);
+            dbgPrintf(&lbl_801FD92C);
         }
     }
 }
@@ -1106,15 +1106,15 @@ void fn_8001695C(void *arg0) {
 void fn_80016B90(u32 *p) {
     u32 flags;
     u32 i;
-    fn_80008924((char *)&lbl_801FD9D4);
+    dbgPrintf((char *)&lbl_801FD9D4);
     flags = *p;
     for (i = 0; i < 32; i++) {
         if (flags & 1) {
-            fn_80008924((char *)&lbl_801FD9DC, lbl_8017C3EC[i]);
+            dbgPrintf((char *)&lbl_801FD9DC, lbl_8017C3EC[i]);
         }
         flags >>= 1;
     }
-    fn_80008924((char *)&lbl_801FD92C);
+    dbgPrintf((char *)&lbl_801FD92C);
 }
 
 s32 fn_80016C24(u8 *arg0) {

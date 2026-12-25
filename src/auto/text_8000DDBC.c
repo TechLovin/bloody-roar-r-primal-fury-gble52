@@ -64,16 +64,16 @@ extern s32 lbl_801FF4C0;
 extern E88 *lbl_801FF4C8;
 extern E88 *lbl_801FF4CC;
 extern char lbl_801A8760[];
-extern int fn_80007870();
-extern s32 fn_80008924(const char *, ...);
+extern int heapAlloc();
+extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern void __assert(void *, int, void *);
 extern u8 *lbl_801FF340;
 extern s16 lbl_801AA188[];
 u8 fn_80007108(void);
 void fn_800072EC(void);
-void fn_800077F8();
-int fn_80007870();
+void heapFree();
+int heapAlloc();
 void *fn_8000790C(char *heap, s32 size);
 void fn_80007A84(void *arg0);
 s32 fn_80007B18(void *arg0);
@@ -81,8 +81,8 @@ s32 fn_80007B64(s32 arg0);
 s32 fn_80007DA8(void *arg0, s32 arg1);
 s32 fn_80007DC4(s32 arg0, s32 arg1);
 int fn_8000865C(void);
-s32 fn_80008924(const char *fmt, ...);
-void fn_80009DF8(void);
+s32 dbgPrintf(const char *fmt, ...);
+void padUpdate(void);
 void fn_8000A224(void);
 extern void hsdDumpClassStat(int, int, int);
 extern void fn_80153EC8(void *, void *);
@@ -101,7 +101,7 @@ extern char lbl_801FD8B8;
 void fn_8000DDBC(s32 n) {
     extern s32 lbl_801FF4C4;
     extern char lbl_801A8760[];
-    extern void *fn_80007870(void *, s32);
+    extern void *heapAlloc(void *, s32);
     s32 i;
     if (n == 0) {
         lbl_801FF4C0 = 0;
@@ -111,7 +111,7 @@ void fn_8000DDBC(s32 n) {
     }
     lbl_801FF4C0 = n;
     lbl_801FF4C4 = 0;
-    lbl_801FF4C8 = fn_80007870(lbl_801A8760, lbl_801FF4C0 * sizeof(E88));
+    lbl_801FF4C8 = heapAlloc(lbl_801A8760, lbl_801FF4C0 * sizeof(E88));
     for (i = 0; i < lbl_801FF4C0; i++) {
         lbl_801FF4C8[i].f0 = 0;
         lbl_801FF4C8[i].f4 = NULL;
@@ -231,16 +231,16 @@ s32 fn_8000E06C(void *arg0, s32 flags) {
     if ((s32)fn_8000C010((int)arg0) == 0) {
         return 0;
     }
-    blk = (s32 *)fn_80007870(lbl_801A8760, 0x20);
+    blk = (s32 *)heapAlloc(lbl_801A8760, 0x20);
     fn_8000BA58((s32)buf, (s32)blk, 0, 0x20);
     size = (blk[1] * 0x20 + 0x2F) & ~0x1F;
-    fn_800077F8(lbl_801A8760, (s32)blk);
+    heapFree(lbl_801A8760, (s32)blk);
     switch (flags & 0xF) {
     case 0:
         mem = (s32 *)fn_8000C13C(size);
         break;
     case 1:
-        mem = (s32 *)fn_80007870(lbl_801A8760, size);
+        mem = (s32 *)heapAlloc(lbl_801A8760, size);
         break;
     case 4:
         mem = (s32 *)fn_8000790C(lbl_801A8760, size);
@@ -268,16 +268,16 @@ s32 fn_8000E25C(s32 arg0) {
             fn_8000C17C(lbl_801FF4C8[arg0].f4);
             break;
         case 1:
-            fn_800077F8(lbl_801A8760, lbl_801FF4C8[arg0].f4);
+            heapFree(lbl_801A8760, lbl_801FF4C8[arg0].f4);
             break;
         case 2:
             fn_8000C17C(lbl_801FF4C8[arg0].f4);
             break;
         case 3:
-            fn_800077F8(lbl_801A8760, lbl_801FF4C8[arg0].f4);
+            heapFree(lbl_801A8760, lbl_801FF4C8[arg0].f4);
             break;
         case 4:
-            fn_800077F8(lbl_801A8760, lbl_801FF4C8[arg0].f4);
+            heapFree(lbl_801A8760, lbl_801FF4C8[arg0].f4);
             break;
         }
     }
@@ -388,7 +388,7 @@ u32 fn_8000E5AC(const char *name, void *dst) {
     extern s32 fn_8000C13C();
     extern void fn_8000C17C();
     extern s32 fn_8000790C();
-    extern void fn_800077F8();
+    extern void heapFree();
     extern void fn_8000BA58();
     extern u32 fn_8000E704();
     extern void DCFlushRange(void *, u32);
@@ -415,7 +415,7 @@ u32 fn_8000E5AC(const char *name, void *dst) {
         if (heap == 0) {
             fn_8000C17C(buf);
         } else {
-            fn_800077F8(lbl_801A8760, buf);
+            heapFree(lbl_801A8760, buf);
         }
         return ((n + 0x1F) >> 5) << 5;
     }

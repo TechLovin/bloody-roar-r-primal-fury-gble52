@@ -2,13 +2,13 @@
 #include "common.h"
 
 typedef struct { u8 pad0[0x18]; s32 f18; } T18;
-extern void fn_800A76F0(s16, s16);
-extern void fn_800A73DC(u32);
+extern void textPutPos(s16, s16);
+extern void textPutColor(u32);
 void fn_8001E430(void *, s32);
 extern void fn_80040EF0();
 typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 field18; } Unk8003C55C;
 void fn_8003C55C();
-s32 fn_8008F5E8(s32, s32, s32, s32);
+s32 sndRequest(s32, s32, s32, s32);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
 void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
@@ -69,8 +69,8 @@ void fn_80024BF0(u16 *arg0, s32 arg1);
 void fn_8003C5F8(void *arg0, int arg1);
 extern void fn_8003C6A4();
 extern void *memset(void *, int, u32);
-extern void fn_800A76F0(s16, s16);
-extern void fn_800A73DC(u32);
+extern void textPutPos(s16, s16);
+extern void textPutColor(u32);
 s32 sprintf(char *s, const char *fmt, ...);
 extern void fn_8003C42C(s32, s32);
 void fn_80034198(void *arg0);
@@ -133,12 +133,12 @@ void fn_8003B800(void *arg0, int arg1) {
 extern char lbl_8017ED68[];
 extern char lbl_8017EF04[];
 extern char lbl_8017EF1C[];
-void fn_800A7B30(u32);
-void fn_800A73DC(u32);
-void fn_800A71CC(u8, u8);
-void fn_800A76F0(s16, s16);
-void fn_800A6BB0(const char *);
-void fn_800A7A8C(u32);
+void textPutFlagsOr(u32);
+void textPutColor(u32);
+void textPutSize(u8, u8);
+void textPutPos(s16, s16);
+void textPutString(const char *);
+void textPutFlagsAnd(u32);
 void fn_8003B880(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     char buf[256];
     char *str = lbl_8017ED68;
@@ -148,12 +148,12 @@ void fn_8003B880(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (!(flags & 0x20)) {
         if (!(flags & 4)) {
             if (lbl_801AAFF8.f10 == 2) {
-                fn_800A7B30(1);
-                fn_800A73DC(0xFF8020FF);
-                fn_800A71CC(0xE, 0xE);
-                fn_800A76F0(arg1, arg2);
-                fn_800A6BB0(str + 0x98);
-                fn_800A7A8C(-2);
+                textPutFlagsOr(1);
+                textPutColor(0xFF8020FF);
+                textPutSize(0xE, 0xE);
+                textPutPos(arg1, arg2);
+                textPutString(str + 0x98);
+                textPutFlagsAnd(-2);
             }
         } else {
             t = *(s32 *)((char *)arg0 + 0x3C);
@@ -167,12 +167,12 @@ void fn_8003B880(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 } else {
                     sprintf(buf, str + 0xB4, n);
                 }
-                fn_800A7B30(1);
-                fn_800A73DC(0xFF8020FF);
-                fn_800A71CC(0xE, 0xE);
-                fn_800A76F0(arg1, arg2);
-                fn_800A6BB0(buf);
-                fn_800A7A8C(-2);
+                textPutFlagsOr(1);
+                textPutColor(0xFF8020FF);
+                textPutSize(0xE, 0xE);
+                textPutPos(arg1, arg2);
+                textPutString(buf);
+                textPutFlagsAnd(-2);
             }
         }
     }
@@ -214,22 +214,22 @@ void fn_8003B9B0(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     case 9:
         if (fn_800248B4()) {
             sprintf(buf, str + 0xC8);
-            fn_800A7B30(1);
-            fn_800A73DC(0x40FF40FF);
-            fn_800A71CC(0xE, 0xE);
-            fn_800A76F0(arg1, arg2);
-            fn_800A6BB0(buf);
-            fn_800A7A8C(-2);
+            textPutFlagsOr(1);
+            textPutColor(0x40FF40FF);
+            textPutSize(0xE, 0xE);
+            textPutPos(arg1, arg2);
+            textPutString(buf);
+            textPutFlagsAnd(-2);
             return;
         }
         if (fn_80024858()) {
             sprintf(buf, str + 0xD8);
-            fn_800A7B30(1);
-            fn_800A73DC(0x40FF40FF);
-            fn_800A71CC(0xC, 0xE);
-            fn_800A76F0(arg1, arg2);
-            fn_800A6BB0(buf);
-            fn_800A7A8C(-2);
+            textPutFlagsOr(1);
+            textPutColor(0x40FF40FF);
+            textPutSize(0xC, 0xE);
+            textPutPos(arg1, arg2);
+            textPutString(buf);
+            textPutFlagsAnd(-2);
             return;
         }
         sprintf(buf, str + 0xE4, n);
@@ -251,12 +251,12 @@ void fn_8003B9B0(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     case 13:
         return;
     }
-    fn_800A7B30(1);
-    fn_800A73DC(0x40FF40FF);
-    fn_800A71CC(0xE, 0xE);
-    fn_800A76F0(arg1, arg2);
-    fn_800A6BB0(buf);
-    fn_800A7A8C(-2);
+    textPutFlagsOr(1);
+    textPutColor(0x40FF40FF);
+    textPutSize(0xE, 0xE);
+    textPutPos(arg1, arg2);
+    textPutString(buf);
+    textPutFlagsAnd(-2);
 }
 
 void fn_8003BBAC(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -327,10 +327,10 @@ void fn_8003BBAC(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
             }
             sprintf(buf, lbl_8017EF1C, mins, secs, hund);
         }
-        fn_800A73DC(-1);
-        fn_800A71CC(0xE, 0xE);
-        fn_800A76F0(arg1, arg2);
-        fn_800A6BB0(buf);
+        textPutColor(-1);
+        textPutSize(0xE, 0xE);
+        textPutPos(arg1, arg2);
+        textPutString(buf);
     }
 }
 
@@ -372,8 +372,8 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
             switch (mode) {
             case 1:
                 if (g[4] == 2) {
-                    fn_800A7B30(1); fn_800A73DC(0xFF8020FF); fn_800A71CC(14, 14); fn_800A76F0(x, y);
-                    fn_800A6BB0(f + 0x1DC); fn_800A7A8C(-2);
+                    textPutFlagsOr(1); textPutColor(0xFF8020FF); textPutSize(14, 14); textPutPos(x, y);
+                    textPutString(f + 0x1DC); textPutFlagsAnd(-2);
                 }
                 break;
             case 2:
@@ -386,21 +386,21 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
                     if (n > 0) {
                         if (n == 1) sprintf(buf2, f + 0x134);
                         else sprintf(buf2, f + 0x140, n);
-                        fn_800A7B30(1); fn_800A73DC(0xC0C040FF); fn_800A71CC(14, 14); fn_800A76F0(x, y);
-                        fn_800A6BB0(buf2); fn_800A7A8C(-2);
+                        textPutFlagsOr(1); textPutColor(0xC0C040FF); textPutSize(14, 14); textPutPos(x, y);
+                        textPutString(buf2); textPutFlagsAnd(-2);
                     }
                 }
                 break;
             case 0:
                 if (g[4] == 2) {
-                    fn_800A7B30(1); fn_800A73DC(0xC0C040FF); fn_800A71CC(14, 14); fn_800A76F0(x, y);
-                    fn_800A6BB0(f + 0x88); fn_800A7A8C(-2);
+                    textPutFlagsOr(1); textPutColor(0xC0C040FF); textPutSize(14, 14); textPutPos(x, y);
+                    textPutString(f + 0x88); textPutFlagsAnd(-2);
                 }
                 break;
             case 3:
                 if (n >= 0) {
-                    fn_800A7B30(1); fn_800A73DC(0xC0C040FF); fn_800A71CC(14, 14); fn_800A76F0(x, y);
-                    fn_800A6BB0(f + 0x88); fn_800A7A8C(-2);
+                    textPutFlagsOr(1); textPutColor(0xC0C040FF); textPutSize(14, 14); textPutPos(x, y);
+                    textPutString(f + 0x88); textPutFlagsAnd(-2);
                 }
                 break;
             }
@@ -416,18 +416,18 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
             case 0:
                 if (g[4] == 2) {
                     if (*(u16 *)arg0 & 0x10) {
-                        fn_800A7B30(1); fn_800A73DC(0xFF4040FF); fn_800A71CC(14, 14); fn_800A76F0(x, y);
-                        fn_800A6BB0(f + 0x1E8); fn_800A7A8C(-2);
+                        textPutFlagsOr(1); textPutColor(0xFF4040FF); textPutSize(14, 14); textPutPos(x, y);
+                        textPutString(f + 0x1E8); textPutFlagsAnd(-2);
                     } else {
-                        fn_800A7B30(1); fn_800A73DC(0xFF8020FF); fn_800A71CC(14, 14); fn_800A76F0(x, y);
-                        fn_800A6BB0(f + 0x1F4); fn_800A7A8C(-2);
+                        textPutFlagsOr(1); textPutColor(0xFF8020FF); textPutSize(14, 14); textPutPos(x, y);
+                        textPutString(f + 0x1F4); textPutFlagsAnd(-2);
                     }
                 }
                 break;
             case 1:
                 if (g[4] == 2) {
-                    fn_800A7B30(1); fn_800A73DC(0xFF8020FF); fn_800A71CC(14, 14); fn_800A76F0(x, y);
-                    fn_800A6BB0(f + 0x1DC); fn_800A7A8C(-2);
+                    textPutFlagsOr(1); textPutColor(0xFF8020FF); textPutSize(14, 14); textPutPos(x, y);
+                    textPutString(f + 0x1DC); textPutFlagsAnd(-2);
                 }
                 break;
             case 2:
@@ -438,8 +438,8 @@ void fn_8003BD6C(void *arg0, int arg1, int arg2) {
                 n = ((T18 *)arg0)->f18;
                 if (n >= 0) {
                     sprintf(buf, f + 0x1CC, n / 114);
-                    fn_800A7B30(1); fn_800A73DC(0xFF8020FF); fn_800A71CC(14, 14); fn_800A76F0(x, y);
-                    fn_800A6BB0(buf); fn_800A7A8C(-2);
+                    textPutFlagsOr(1); textPutColor(0xFF8020FF); textPutSize(14, 14); textPutPos(x, y);
+                    textPutString(buf); textPutFlagsAnd(-2);
                 }
                 break;
             }
@@ -458,7 +458,7 @@ void fn_8003C22C(void *arg0, int arg1) {
         *(u16 *)p |= 2;
         *(u16 *)p &= ~0x40;
         if (arg1 == 0) {
-            fn_8008F5E8(0x300, 6, 0x7F00, 0);
+            sndRequest(0x300, 6, 0x7F00, 0);
         }
         if (g[3] == 0) {
             fn_80024BF0(arg0, 0);
@@ -483,7 +483,7 @@ void fn_8003C320(void *arg0, s32 arg1) {
         s32 t;
         fn_80021D74(arg0, 1);
         fn_800220C8(arg0, arg1);
-        fn_8008F5E8(0x300, 6, 0x7F00, 0);
+        sndRequest(0x300, 6, 0x7F00, 0);
         *(s16 *)(p + 6) = 1;
         if (!(g[0] & 2)) {
             *(s16 *)(p + 6) = 2;
@@ -735,7 +735,7 @@ void fn_8003C6A4(Player8003B800 *p) {
             p->f18--;
         }
         if (p->f18 % 0x72 == 0x71) {
-            fn_8008F5E8(0x300, 4, 0x7F00, 0);
+            sndRequest(0x300, 4, 0x7F00, 0);
         }
         if (p->f18 == 0) {
             resetEntry8003B800(p, 1);

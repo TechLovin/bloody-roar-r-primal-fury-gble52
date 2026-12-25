@@ -44,10 +44,10 @@ typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; HudGauge g
 
 typedef struct { u8 pad[0x24]; s32 unk24; u8 pad2[4]; s32 unk2C; u8 pad3[4]; s32 unk34; s32 unk38; s32 unk3C; } fn_8002DE9C_Ent;
 extern s32 lbl_8017E328[];
-extern void fn_800A76F0(s16, s16);
+extern void textPutPos(s16, s16);
 extern void fn_800A711C(u8, u8, u8);
-extern void fn_800A73DC(u32);
-extern void fn_800A6B0C(u32);
+extern void textPutColor(u32);
+extern void textPutStringPtr(u32);
 extern void fn_800A6CD8(s32, s32);
 extern void fn_800A6050(s32);
 typedef struct S8002BD0C {
@@ -67,20 +67,20 @@ typedef struct S8002BD0C {
 extern u16 fn_8003A930(void *, s32);
 void fn_800A5ED8(s32, s32);
 void fn_800A5F90(s8 a, s8 b, s8 c);
-void fn_800A600C(s16 arg0, s16 arg1);
-void fn_800A6038(s16 arg0, s16 arg1);
-void fn_800A6218(void);
+void spriteCurSetPos(s16 arg0, s16 arg1);
+void spriteCurSetSize(s16 arg0, s16 arg1);
+void spriteCurClear(void);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
 extern u32 lbl_801A8C34[];
-s32 *fn_80007F88(s32, void *, s32);
+s32 *taskCreate(s32, void *, s32);
 s32 fn_8002BBA8(s32 *arg0, u32 arg1);
 s32 fn_8002BD0C(S8002BD0C *p, u32 arg);
 extern s16 lbl_801AA1F8[];
 void *memset(void *, int, unsigned long);
 s32 *fn_80007EFC(s32 arg0, void *arg1, s32 arg2);
-s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
-void fn_800085D0();
+s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
+void taskDelete();
 extern u8 lbl_801AA6A0[];
 extern u8 lbl_801AA6A0[];
 /* One controller's input this frame. */
@@ -96,14 +96,14 @@ void *fn_8002BAB4(s32 arg0, s32 arg1) {
     switch (arg0) {
     case 0:
         if (arg1 == 0) {
-            r = fn_80007F88(9, fn_8002BBA8, 0x220);
+            r = taskCreate(9, fn_8002BBA8, 0x220);
         } else {
             r = fn_80007EFC(9, fn_8002BBA8, 0x220);
         }
         break;
     case 1:
         if (arg1 == 0) {
-            r = fn_80007F88(9, fn_8002BD0C, 0x220);
+            r = taskCreate(9, fn_8002BD0C, 0x220);
         } else {
             r = fn_80007EFC(9, fn_8002BD0C, 0x220);
         }
@@ -166,7 +166,7 @@ s32 fn_8002BBA8(s32 *arg0, u32 arg1) {
         break;
     case 0xF1:
         arg0[0] = -1;
-        fn_800085D0(arg0);
+        taskDelete(arg0);
         break;
     }
     return 0;
@@ -335,7 +335,7 @@ s32 fn_8002BD0C(S8002BD0C *p, u32 arg) {
         break;
     case 0xF1:
         p->state = -1;
-        fn_800085D0(p);
+        taskDelete(p);
         break;
     }
     return 0;
@@ -737,10 +737,10 @@ void fn_8002D7B8(u32 *arg0) {
 
     fn_800A5ED8(0, 4);
     fn_800A5F90(0, 0, 0);
-    fn_800A600C(0, 0x168);
-    fn_800A6038(0x280, 0x18);
+    spriteCurSetPos(0, 0x168);
+    spriteCurSetSize(0x280, 0x18);
     fn_800A6050(0x280F80);
-    fn_800A6218();
+    spriteCurClear();
     for (i = 0; i < 0x19; i++) {
         switch (arg0[i + 4] & 0x3FFFFFFF) {
         case 0xA: a = 0; b = 0; c = 0; break;
@@ -762,24 +762,24 @@ void fn_8002D7B8(u32 *arg0) {
         }
         fn_800A5ED8(0x68, 4);
         fn_800A5F90(a, b, c);
-        fn_800A600C(i * 0x18 + 0x14, 0x168);
-        fn_800A6038(0x18, 0x18);
+        spriteCurSetPos(i * 0x18 + 0x14, 0x168);
+        spriteCurSetSize(0x18, 0x18);
         fn_800A6050(-1);
-        fn_800A6218();
+        spriteCurClear();
         if (arg0[i + 4] & 0x80000000) {
             fn_800A5ED8(0x68, 4);
             fn_800A5F90(3, 0, 0);
-            fn_800A600C(i * 0x18 + 0x14, 0x168);
-            fn_800A6038(0x10, 0x10);
+            spriteCurSetPos(i * 0x18 + 0x14, 0x168);
+            spriteCurSetSize(0x10, 0x10);
             fn_800A6050(0xFFFF00FF);
-            fn_800A6218();
+            spriteCurClear();
         } else if (arg0[i + 4] & 0x40000000) {
             fn_800A5ED8(0x68, 4);
             fn_800A5F90(3, 1, 0);
-            fn_800A600C(i * 0x18 + 0x1C, 0x170);
-            fn_800A6038(0x10, 0x10);
+            spriteCurSetPos(i * 0x18 + 0x1C, 0x170);
+            spriteCurSetSize(0x10, 0x10);
             fn_800A6050(0xFFFF00FF);
-            fn_800A6218();
+            spriteCurClear();
         }
     }
 }
@@ -871,51 +871,51 @@ void fn_8002DCC0(void *arg0) {
 
     fn_800A5ED8(0, 4);
     fn_800A5F90(0, 0, 0);
-    fn_800A600C(0, 0x140);
-    fn_800A6038(0x280, 0x28);
+    spriteCurSetPos(0, 0x140);
+    spriteCurSetSize(0x280, 0x28);
     fn_800A6050(0xA1480);
-    fn_800A6218();
+    spriteCurClear();
     for (i = 0; i < 0x19; i++) {
         if (log->buttons[i] & 8) {
             fn_800A5ED8(0, 4);
             fn_800A5F90(0, 0, 0);
-            fn_800A600C(i * 0x18 + 0x14, 0x140);
-            fn_800A6038(0x18, 0x28);
+            spriteCurSetPos(i * 0x18 + 0x14, 0x140);
+            spriteCurSetSize(0x18, 0x28);
             fn_800A6050(0xA0A0A080);
-            fn_800A6218();
+            spriteCurClear();
         }
         if (log->buttons[i] & 2) {
             fn_800A5ED8(0x67, 4);
             fn_800A5F90(0, 0x16, 1);
-            fn_800A600C(i * 0x18 + 0x14, 0x148);
-            fn_800A6038(0x18, 0x18);
+            spriteCurSetPos(i * 0x18 + 0x14, 0x148);
+            spriteCurSetSize(0x18, 0x18);
             fn_800A6050(-1);
-            fn_800A6218();
+            spriteCurClear();
         }
         if (log->buttons[i] & 1) {
             fn_800A5ED8(0x67, 4);
             fn_800A5F90(0, 0x11, 2);
-            fn_800A600C(i * 0x18 + 0x14, 0x140);
-            fn_800A6038(0x18, 0x18);
+            spriteCurSetPos(i * 0x18 + 0x14, 0x140);
+            spriteCurSetSize(0x18, 0x18);
             fn_800A6050(-1);
-            fn_800A6218();
+            spriteCurClear();
         }
         if (log->buttons[i] & 4) {
             fn_800A5ED8(0x67, 4);
             fn_800A5F90(0, 0x15, 3);
-            fn_800A600C(i * 0x18 + 0x14, 0x150);
-            fn_800A6038(0x18, 0x18);
+            spriteCurSetPos(i * 0x18 + 0x14, 0x150);
+            spriteCurSetSize(0x18, 0x18);
             fn_800A6050(-1);
-            fn_800A6218();
+            spriteCurClear();
         }
     }
 }
 
 /* Position, size and color of the text printed next. */
 static inline void beginText(s32 x, s32 y, s32 width, s32 height) {
-    fn_800A76F0(x, y);
+    textPutPos(x, y);
     fn_800A711C(width, height, 0);
-    fn_800A73DC(-1);
+    textPutColor(-1);
 }
 
 void fn_8002DE9C(u8 *arg0) {
@@ -929,10 +929,10 @@ void fn_8002DE9C(u8 *arg0) {
     for (n = 0; n < 2; n++) {
         fn_800A5ED8(0, 4);
         fn_800A5F90(0, 0, 0);
-        fn_800A600C(a, 0x7F);
-        fn_800A6038(0xA8, 0xB0);
+        spriteCurSetPos(a, 0x7F);
+        spriteCurSetSize(0xA8, 0xB0);
         fn_800A6050(0x80);
-        fn_800A6218();
+        spriteCurClear();
         a = 0x1CE;
     }
     x = 0x10;
@@ -940,7 +940,7 @@ void fn_8002DE9C(u8 *arg0) {
         v = 0x87;
         for (j = 0; j < 5; j++) {
             beginText(x, v, 0xC, 0x10);
-            fn_800A6B0C(((s32 (*)[5])lbl_8017E328)[i][j]);
+            textPutStringPtr(((s32 (*)[5])lbl_8017E328)[i][j]);
             v += 0x20;
         }
         x = 0x1D4;

@@ -19,7 +19,7 @@ typedef struct Obj8958 { int a; int b; int c; int d; int e; int f; f32 k; f32 l;
 extern char lbl_801A8760[];
 Obj8958 lbl_801A8958;
 typedef struct Ent8D70 { s32 a, b, c, d, e; f32 x, y; char buf[0x80]; } Ent8D70;
-extern int fn_80007870();
+extern int heapAlloc();
 extern void vsprintf(void *, const char *, void *);
 typedef struct EN8EC4 { struct EN8EC4 *next; int unk4; int unk8; int unkC; int unk10; } EN8EC4;
 extern f32 lbl_801FF480, lbl_801FF484, lbl_801FF488, lbl_801FF48C;
@@ -41,10 +41,10 @@ static inline int hexnib(u8 c) {
 typedef struct { char pad[0x18]; f32 lh; } A2_9420;
 s32 fn_80009420(char *str, GXColor col, Ent8D70 *e);
 void fn_8000900C(void);
-extern s32 fn_80008924(const char *, ...);
+extern s32 dbgPrintf(const char *, ...);
 extern void fn_8000878C(void);
-void fn_800077F8();
-int fn_80007870();
+void heapFree();
+int heapAlloc();
 
 static inline void resetText(void) {
     lbl_801A8958.f = lbl_801A8958.e;
@@ -57,7 +57,7 @@ int fn_800086DC(int arg0, int arg1) {
     lbl_801A8958.a = 0;
     lbl_801A8958.b = arg0;
     lbl_801A8958.d = arg1;
-    lbl_801A8958.e = fn_80007870(lbl_801A8760, arg1 * 0x9C);
+    lbl_801A8958.e = heapAlloc(lbl_801A8760, arg1 * 0x9C);
     lbl_801A8958.g = 0.0f;
     lbl_801A8958.h = 24.0f;
     lbl_801A8958.i = 12.0f;
@@ -72,9 +72,9 @@ int fn_800086DC(int arg0, int arg1) {
 }
 
 void fn_8000878C(void) {
-    void fn_800077F8(void *, u32);
+    void heapFree(void *, u32);
     if ((u32) lbl_801A8958.e != 0) {
-        fn_800077F8(lbl_801A8760, lbl_801A8958.e);
+        heapFree(lbl_801A8760, lbl_801A8958.e);
     }
     lbl_801A8958.e = 0;
 }
@@ -88,18 +88,18 @@ void fn_80008828(s32 arg0) {
     lbl_801A8958.l = (f32) arg0;
 }
 
-void fn_8000885C(s32 arg0, s32 arg1, s32 arg2) {
+void dbgSetPos(s32 arg0, s32 arg1, s32 arg2) {
     if (arg2 != 0) {
-        fn_80008924("#l");
+        dbgPrintf("#l");
     } else {
-        fn_80008924("#s");
+        dbgPrintf("#s");
         fn_800087DC(arg0, arg1);
     }
 }
 
 #pragma push
 #pragma dont_inline on
-void fn_800088F4(u8 a, u8 b, u8 c, u8 d) {
+void dbgSetColor(u8 a, u8 b, u8 c, u8 d) {
     lbl_801A8958.n = a;
     lbl_801A8958.o = b;
     lbl_801A8958.p = c;
@@ -117,7 +117,7 @@ void fn_80008910(f32 a, f32 b) {
 
 #pragma push
 #pragma dont_inline on
-s32 fn_80008924(const char *fmt, ...) {
+s32 dbgPrintf(const char *fmt, ...) {
     Ent8D70 *e;
     VaList ap;
     if (lbl_801A8958.c >= lbl_801A8958.d - 1) {

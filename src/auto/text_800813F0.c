@@ -29,12 +29,12 @@ typedef struct LcgObj { s32 pad0[4]; s32 seed; } LcgObj;
 extern s16 lbl_801AA1F8[];
 extern u32 lbl_801A8C34[];
 extern u32 lbl_801FF5F8;
-void fn_8000885C(s32 arg0, s32 arg1, s32 arg2);
-void fn_800088F4(u8 a, u8 b, u8 c, u8 d);
+void dbgSetPos(s32 arg0, s32 arg1, s32 arg2);
+void dbgSetColor(u8 a, u8 b, u8 c, u8 d);
 void fn_80008910(f32 a, f32 b);
-s32 fn_80008924(const char *fmt, ...);
+s32 dbgPrintf(const char *fmt, ...);
 s32 fn_80086AC4();
-s32 fn_80022EF0(LcgObj *arg0);
+s32 lcgNext(LcgObj *arg0);
 s32 fn_8003625C(void *arg0);
 void fn_80036294(u8 *arg0, s32 arg1);
 
@@ -48,9 +48,9 @@ typedef struct CpuTables { u8 p0[0x3C4]; u16 airKeys[8]; u16 wakeKeys[8]; s32 ac
 void fn_800835BC(void *a, char *p);
 void fn_8008363C(void *unused, void **p);
 void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2);
-extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
+extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 extern f32 fn_80041CD8(char *arg0, char *arg1);
-extern void fn_800077F8(void *, void *);
+extern void heapFree(void *, void *);
 extern void fn_800B2EB4(SeqBuf *s);
 extern void fn_800B2EE0(SeqBuf *s, s32 size, u32 flags, s32 alloc);
 extern void fn_800B2F68(SeqBuf *s, s32 arg1);
@@ -365,7 +365,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
             bits = e->f14 | (s16)(p[1] >> 16);
             if (!(e->f0 & 2) && !(me->f124 & 0x400) && !(you->f124 & 0x400) && !(you->f12C & 0x20000)
                 && (you->f120 & 0x80000000) && me->f1A4 < 40.0 && you->f270 <= you->f218 && you->f270 >= 0) {
-                int r = fn_80022EF0((LcgObj *)e) & 0xFF;
+                int r = lcgNext((LcgObj *)e) & 0xFF;
                 if ((s32)fn_800836A8(e, 1) > r) {
                     e->f0 |= 2;
                 }
@@ -389,9 +389,9 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
     case 0x22:
         if (e->f18 == 0) {
             int lack = 0x100 - lbl_801AAFF8.f664->f1C;
-            int r = fn_80022EF0((LcgObj *)e) & 0xFF;
-            r += fn_80022EF0((LcgObj *)e) & 0xFF;
-            r += fn_80022EF0((LcgObj *)e) & 0xFF;
+            int r = lcgNext((LcgObj *)e) & 0xFF;
+            r += lcgNext((LcgObj *)e) & 0xFF;
+            r += lcgNext((LcgObj *)e) & 0xFF;
             e->f18 = lack * r / 0x2000 + 1;
         }
         if (--e->f18 <= 0) {
@@ -456,7 +456,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
         break;
     case 0x31:
         if (e->f18 == 0) {
-            e->f18 = ((fn_80022EF0((LcgObj *)e) & 0xFF) * SEQ_ARG(op) >> 8) + 1;
+            e->f18 = ((lcgNext((LcgObj *)e) & 0xFF) * SEQ_ARG(op) >> 8) + 1;
         }
         if (--e->f18 <= 0) {
             e->f18 = 0;
@@ -468,9 +468,9 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
     case 0x32:
         if (e->f18 == 0) {
             int lack = 0x100 - lbl_801AAFF8.f664->f1C;
-            int r = fn_80022EF0((LcgObj *)e) & 0xFF;
-            r += fn_80022EF0((LcgObj *)e) & 0xFF;
-            r += fn_80022EF0((LcgObj *)e) & 0xFF;
+            int r = lcgNext((LcgObj *)e) & 0xFF;
+            r += lcgNext((LcgObj *)e) & 0xFF;
+            r += lcgNext((LcgObj *)e) & 0xFF;
             e->f18 = lack * r / 0x2000 + 1;
         }
         if (--e->f18 <= 0) {
@@ -482,7 +482,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
         break;
     case 0x33: {
         f32 dist;
-        p = fn_8006CC18(ctx, task, &arg, p);
+        p = scrGetOperand(ctx, task, &arg, p);
         dist = 0.1 * *(f32 *)arg;
         if ((you->f120 & 0x800) && dist + me->f1A8 > 0.0001f) {
             p = NULL;
@@ -491,7 +491,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
     }
     case 0x34: {
         f32 dist;
-        p = fn_8006CC18(ctx, task, &arg, p);
+        p = scrGetOperand(ctx, task, &arg, p);
         dist = 0.1 * *(f32 *)arg;
         if ((you->f120 & 0x800) && -me->f1A8 - dist > 0.0001f) {
             p = NULL;
@@ -500,7 +500,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
     }
     case 0x35:
         if (e->f18 == 0) {
-            e->f18 = (s16)((((lbl_801AAFF8.f664->f1C >> 4) * (fn_80022EF0((LcgObj *)e) & 0xF)) >> 4) * SEQ_ARG(op) >> 4);
+            e->f18 = (s16)((((lbl_801AAFF8.f664->f1C >> 4) * (lcgNext((LcgObj *)e) & 0xF)) >> 4) * SEQ_ARG(op) >> 4);
         }
         if (--e->f18 <= 0) {
             e->f18 = 0;
@@ -895,7 +895,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
     /* compare: 1 above, -1 below, 0 equal */
     case 0xC0: {
         f32 dist;
-        p = fn_8006CC18(ctx, task, &arg, p);
+        p = scrGetOperand(ctx, task, &arg, p);
         dist = 0.1 * *(f32 *)arg;
         if (me->f1A4 - dist > 0.0001f) {
             task->f54 = 1;
@@ -932,7 +932,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
         break;
     case 0xC4: {
         f32 dist;
-        p = fn_8006CC18(ctx, task, &arg, p);
+        p = scrGetOperand(ctx, task, &arg, p);
         dist = 0.1 * *(f32 *)arg;
         if (-me->f1A8 - dist > 0.0001f) {
             task->f54 = 1;
@@ -946,7 +946,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
     case 0xC5: {
         f32 dist;
         f32 d;
-        p = fn_8006CC18(ctx, task, &arg, p);
+        p = scrGetOperand(ctx, task, &arg, p);
         dist = 0.1 * *(f32 *)arg;
         d = fn_80041CD8((char *)me, (char *)you);
         if (d - dist > 0.0001f) {
@@ -1035,7 +1035,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
         p++;
         break;
     case 0xE4:
-        p = fn_8006CC18(ctx, task, &val, p);
+        p = scrGetOperand(ctx, task, &val, p);
         break;
     case 0xE5: {
         s32 bits = fn_800B327C(buf) & 0xFFFF;
@@ -1063,10 +1063,10 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
         break;
     case 0xE8: {
         int mode = seqGetArg(op);
-        p = fn_8006CC18(ctx, task, &val, p);
+        p = scrGetOperand(ctx, task, &val, p);
         if (mode == 2) {
             if (buf->f4 != NULL) {
-                fn_800077F8(lbl_801A8760, buf->f4);
+                heapFree(lbl_801A8760, buf->f4);
                 buf->f4 = NULL;
                 buf->f8 = 0;
             }
@@ -1093,7 +1093,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
         break;
     case 0xEB: {
         s32 v;
-        p = fn_8006CC18(ctx, task, &val, p);
+        p = scrGetOperand(ctx, task, &val, p);
         v = *val;
         if (v & 1) {
             v = (v & ~1) | 2;
@@ -1249,7 +1249,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
             WaitRange *wait = (WaitRange *)e->f34;
             int level = lbl_801AAFF8.f664->f1C >> 4;
             int min = wait[level].min;
-            i = min + (wait[level].max - min + 1) * (u8)fn_80022EF0((LcgObj *)e) / 256;
+            i = min + (wait[level].max - min + 1) * (u8)lcgNext((LcgObj *)e) / 256;
             e->f1C = i;
         }
         e->f1E = e->f1C >> 1;
@@ -1264,7 +1264,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
         }
         if ((flags & 0x10000000) && !(flags & 0x400000)) {
             if ((you->f120 & 0x80000000) && you->f270 <= you->f218 * 5 && you->f270 >= 0) {
-                r = (u8)fn_80022EF0((LcgObj *)e);
+                r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)fn_800836A8(e, 1) > r) {
                     goto guard;
                 }
@@ -1282,19 +1282,19 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
                 if (!(e->f0 & 0x80)) {
                     hit = 1;
                 } else if (you->f21C == 0x186) {
-                    r = (u8)fn_80022EF0((LcgObj *)e);
+                    r = (u8)lcgNext((LcgObj *)e);
                     if ((s32)fn_800836A8(e, 0x80) / 2 > r) {
                         hit = 1;
                     }
                 } else {
-                    r = (u8)fn_80022EF0((LcgObj *)e);
+                    r = (u8)lcgNext((LcgObj *)e);
                     if ((s32)fn_800836A8(e, 0x80) > r) {
                         hit = 1;
                     }
                 }
             }
             if ((flags & 0x100000) && (me->f134 & 0x10)) {
-                r = (u8)fn_80022EF0((LcgObj *)e);
+                r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)fn_800836A8(e, 0x80) > r) {
                     keys = 0x30;
                     break;
@@ -1318,7 +1318,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
         }
         if ((flags & 0x800) && (me->f124 & 0x40000)) {
             if ((you->f120 & 0x80000000) && you->f274 <= 0) {
-                r = (u8)fn_80022EF0((LcgObj *)e);
+                r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)fn_800836A8(e, 2) > r) {
                     goto guard;
                 }
@@ -1329,12 +1329,12 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
                 keys = 0x82;
             }
             if (me->f1A8 < 17.0 && me->f1A8 > 0.5 && me->f1A4 < 20.0) {
-                r = (u8)fn_80022EF0((LcgObj *)e);
+                r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)fn_800836A8(e, 0x100) > r) {
                     if (me->f20 != 0) {
-                        keys = tbl->wakeKeys[fn_80022EF0((LcgObj *)e) & 7];
+                        keys = tbl->wakeKeys[lcgNext((LcgObj *)e) & 7];
                     } else {
-                        keys = tbl->wakeKeys[fn_80022EF0((LcgObj *)e) & 3];
+                        keys = tbl->wakeKeys[lcgNext((LcgObj *)e) & 3];
                     }
                     if ((me->f124 & 0x400000) && (keys & 1)) {
                         keys &= ~1;
@@ -1362,11 +1362,11 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
         }
         if ((you->f120 & 0x80000000) && ((you->f12C & 0x02000000) || me->f1A4 < 40.0)) {
             if (!(you->f12C & 2) && you->f274 <= 0) {
-                r = (u8)fn_80022EF0((LcgObj *)e);
+                r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)fn_800836A8(e, 1) <= r) {
                     goto no_action;
                 }
-                r = (u8)fn_80022EF0((LcgObj *)e);
+                r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)fn_800836A8(e, 2) > r && (!(you->f124 & 0x400) || (you->f120 & 0x80000))) {
                     goto guard;
                 }
@@ -1410,7 +1410,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
             if (me->f120 & 0x10) {
                 keys = 8;
             } else if (you->f270 < you->f218 * 14 && you->f270 > you->f218 * 5) {
-                r = (u8)fn_80022EF0((LcgObj *)e);
+                r = (u8)lcgNext((LcgObj *)e);
                 if (r < 0x10) {
                     keys = 8;
                 }
@@ -1435,19 +1435,19 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
             if ((me->f120 & 0x400000) && you->f270 <= you->f218 * 2 && me->f1A4 < 35.0
                 && (you->f270 > 0 || (you->f274 < 0 && !(you->f268 & (you->f218 * 4))))) {
                 if (me->f124 & 0x80) {
-                    r = (u8)fn_80022EF0((LcgObj *)e);
+                    r = (u8)lcgNext((LcgObj *)e);
                     if ((s32)fn_800836A8(e, 0x20) > r && you->f27C != 0) {
                         keys = 0x200;
                     }
                 } else {
-                    r = (u8)fn_80022EF0((LcgObj *)e);
+                    r = (u8)lcgNext((LcgObj *)e);
                     if ((s32)fn_800836A8(e, 0x10) > r && you->f27C != 0) {
                         keys = 0x200;
                     }
                 }
             }
             if ((you->f12C & 0x20000) && me->f1A4 < 40.0) {
-                r = (u8)fn_80022EF0((LcgObj *)e);
+                r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)fn_800836A8(e, 4) > r && you->f270 <= you->f218 * 2) {
                     if (me->f11C & 1) {
                         keys |= 0x80;
@@ -1462,12 +1462,12 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
         } else {
             if (you->f270 <= you->f218 * 2 && me->f1A4 < 35.0) {
                 if (me->f124 & 0x80) {
-                    r = (u8)fn_80022EF0((LcgObj *)e);
+                    r = (u8)lcgNext((LcgObj *)e);
                     if ((s32)fn_800836A8(e, 0x20) > r && you->f27C != 0) {
                         keys = 0x200;
                     }
                 } else if (!(e->f0 & 0x400) || (you->f12C & 0xC0)) {
-                    r = (u8)fn_80022EF0((LcgObj *)e);
+                    r = (u8)lcgNext((LcgObj *)e);
                     if ((s32)fn_800836A8(e, 0x10) > r && you->f27C != 0) {
                         keys = 0x200;
                     }
@@ -1482,7 +1482,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
                         keys = 0x208;
                     }
                 } else if (you->f270 > you->f218 * 5) {
-                    if (lbl_801AAFF8.f664->f1C / 12 > (u8)fn_80022EF0((LcgObj *)e)) {
+                    if (lbl_801AAFF8.f664->f1C / 12 > (u8)lcgNext((LcgObj *)e)) {
                         e->f0 |= 0x400;
                         keys = 0x208;
                     }
@@ -1498,7 +1498,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
                     }
                 }
             } else if ((you->f12C & 0x20000) && you->f270 >= 0) {
-                r = (u8)fn_80022EF0((LcgObj *)e);
+                r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)fn_800836A8(e, 4) > r && ((you->f12C & 0x02000000) || me->f1A4 < 40.0)) {
                     e->f0 |= 0x100;
                     goto guard_throw;
@@ -1507,7 +1507,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
         }
         if (e->f0 & 0x20) {
             if (e->f0 & 0x40) {
-                r = (u8)fn_80022EF0((LcgObj *)e);
+                r = (u8)lcgNext((LcgObj *)e);
                 if ((e->fA - 5) * 3 > r) {
                     goto no_action;
                 }
@@ -1558,8 +1558,8 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
         e->f22 = i;
         {
             int lack = 0x100 - lbl_801AAFF8.f664->f1C;
-            int sum = fn_80022EF0((LcgObj *)e) & 0xFF;
-            sum += fn_80022EF0((LcgObj *)e) & 0xFF;
+            int sum = lcgNext((LcgObj *)e) & 0xFF;
+            sum += lcgNext((LcgObj *)e) & 0xFF;
             e->f1C = lack * sum / 0x2000;
         }
         e->f0 &= ~0x102;
@@ -1579,14 +1579,14 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
                         keys |= 0x82;
                     }
                 } else if ((you->f12C & 0x20000) && you->f270 >= 0) {
-                    r = (u8)fn_80022EF0((LcgObj *)e);
+                    r = (u8)lcgNext((LcgObj *)e);
                     if ((s32)fn_800836A8(e, 4) > r) {
                         e->f0 |= 0x100;
                         goto act_throw;
                     }
                 }
             } else {
-                r = (u8)fn_80022EF0((LcgObj *)e);
+                r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)fn_800836A8(e, 1) > r) {
                     if (me->f1A4 < e->f30[1]) {
                         e->f0 |= 2;
@@ -1639,9 +1639,9 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
             e->f8 = 0;
         }
         if ((you->f120 & 0x80000000) && !(me->f124 & 0x400) && !(you->f124 & 0x400) && you->f274 <= 0) {
-            r = (u8)fn_80022EF0((LcgObj *)e);
+            r = (u8)lcgNext((LcgObj *)e);
             if ((s32)fn_800836A8(e, 1) > r && e->f20 == 3 && !(me->f120 & 0x10000000) && me->f1A4 < e->f30[1]) {
-                r = (u8)fn_80022EF0((LcgObj *)e);
+                r = (u8)lcgNext((LcgObj *)e);
                 if ((s32)fn_800836A8(e, 2) > r) {
                     e->f0 |= 0x10;
                     goto guard;
@@ -1678,7 +1678,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
         e->fA = 0;
         e->f0 &= ~0x40;
         e->f8 = 6;
-        r = (u8)fn_80022EF0((LcgObj *)e);
+        r = (u8)lcgNext((LcgObj *)e);
         if (r < 0x20) {
             e->f0 |= 4;
         } else {
@@ -1692,7 +1692,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
         }
         if (!(me->f120 & 0x30000)) {
             if (me->f1A4 < 40.0) {
-                r = (u8)fn_80022EF0((LcgObj *)e);
+                r = (u8)lcgNext((LcgObj *)e);
                 if (r < 0xC0) {
                     e->f20 = 4;
                     goto act;
@@ -1708,7 +1708,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
             break;
         }
         if (me->f298 == 0) {
-            r = (u8)fn_80022EF0((LcgObj *)e);
+            r = (u8)lcgNext((LcgObj *)e);
             if (r < 0x20) {
                 keys = 1;
             } else if (r < 0x40) {
@@ -1719,7 +1719,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
                 keys = 8;
             }
         } else {
-            r = (u8)fn_80022EF0((LcgObj *)e);
+            r = (u8)lcgNext((LcgObj *)e);
             if ((e->f0 & 4) && me->f1A4 < 40.0) {
                 if ((lbl_801AAFF8.f664->f1C + 0x80) / 2 > r) {
                     keys = 0x20;
@@ -1742,7 +1742,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
         }
         switch (e->f1C) {
         case 0:
-            r = (u8)fn_80022EF0((LcgObj *)e);
+            r = (u8)lcgNext((LcgObj *)e);
             if ((s32)fn_800836A8(e, 0x40) < r) {
                 break;
             }
@@ -1755,7 +1755,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
             e->f0 ^= 0x4000;
             break;
         default:
-            r = (u8)fn_80022EF0((LcgObj *)e);
+            r = (u8)lcgNext((LcgObj *)e);
             if (r < 0x40) {
                 e->f1C = 1;
             } else {
@@ -1771,10 +1771,10 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
             break;
         }
         if ((me->f120 & 0x8000) && me->f2A0 <= 0) {
-            r = (u8)fn_80022EF0((LcgObj *)e);
+            r = (u8)lcgNext((LcgObj *)e);
             if ((s32)fn_800836A8(e, 8) > r
                 && (!(you->f120 & 0x80000000) || you->f270 > you->f218 * 5 || you->f274 > you->f218 * 32)) {
-                keys = tbl->airKeys[fn_80022EF0((LcgObj *)e) & 7];
+                keys = tbl->airKeys[lcgNext((LcgObj *)e) & 7];
                 e->f8 = 0;
             }
         }
@@ -1820,233 +1820,233 @@ void fn_80084D50(B87130_A *arg0, s32 arg1, s32 arg2) {
         }
     }
     if (((lbl_801FF5F8 & 1) && o->f4 == 0) || ((lbl_801FF5F8 & 0x100) && o->f4 != 0)) {
-        fn_8000885C(o->f4 * 0x140 + 8, 0xF0, 0);
+        dbgSetPos(o->f4 * 0x140 + 8, 0xF0, 0);
         fn_80008910(9.0f, 12.0f);
-        fn_800088F4(0xFF, 0xFF, 0, 0xFF);
-        fn_80008924("RANGE :");
-        fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
-        fn_80008924(text + 0x5CC, e->f30[0], e->f30[1], e->f30[2]);
+        dbgSetColor(0xFF, 0xFF, 0, 0xFF);
+        dbgPrintf("RANGE :");
+        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+        dbgPrintf(text + 0x5CC, e->f30[0], e->f30[1], e->f30[2]);
 
         cur = lbl_801AAFF8.f664->f1C >> 4;
-        fn_80008924(text + 0x5E0);
+        dbgPrintf(text + 0x5E0);
         for (i = 0; i < 0x10; i++) {
             if (e->f24 & 1) {
                 if (e->f0 & 0x2000) {
-                    fn_800088F4(0xFF, 0, 0, 0xFF);
+                    dbgSetColor(0xFF, 0, 0, 0xFF);
                 } else {
-                    fn_800088F4(0, 0xFF, 0, 0xFF);
+                    dbgSetColor(0, 0xFF, 0, 0xFF);
                 }
             } else if (cur == i) {
-                fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                dbgSetColor(0xFF, 0xFF, 0, 0xFF);
             } else {
-                fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             }
             if (i != 0 && i % 8 == 0) {
-                fn_80008924(text + 0x5EC);
+                dbgPrintf(text + 0x5EC);
             }
-            fn_80008924("%2x:", e->f38[i]);
+            dbgPrintf("%2x:", e->f38[i]);
         }
-        fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
-        fn_80008924("\n");
+        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+        dbgPrintf("\n");
 
-        fn_80008924(text + 0x5F8);
+        dbgPrintf(text + 0x5F8);
         for (i = 0; i < 0x10; i++) {
             if (e->f24 & 2) {
                 if (e->f0 & 0x2000) {
-                    fn_800088F4(0xFF, 0, 0, 0xFF);
+                    dbgSetColor(0xFF, 0, 0, 0xFF);
                 } else {
-                    fn_800088F4(0, 0xFF, 0, 0xFF);
+                    dbgSetColor(0, 0xFF, 0, 0xFF);
                 }
             } else if (cur == i) {
-                fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                dbgSetColor(0xFF, 0xFF, 0, 0xFF);
             } else {
-                fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             }
             if (i != 0 && i % 8 == 0) {
-                fn_80008924(text + 0x5EC);
+                dbgPrintf(text + 0x5EC);
             }
-            fn_80008924("%2x:", e->f3c[i]);
+            dbgPrintf("%2x:", e->f3c[i]);
         }
-        fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
-        fn_80008924("\n");
+        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+        dbgPrintf("\n");
 
-        fn_80008924(text + 0x604);
+        dbgPrintf(text + 0x604);
         for (i = 0; i < 0x10; i++) {
             if (e->f24 & 4) {
                 if (e->f0 & 0x2000) {
-                    fn_800088F4(0xFF, 0, 0, 0xFF);
+                    dbgSetColor(0xFF, 0, 0, 0xFF);
                 } else {
-                    fn_800088F4(0, 0xFF, 0, 0xFF);
+                    dbgSetColor(0, 0xFF, 0, 0xFF);
                 }
             } else if (cur == i) {
-                fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                dbgSetColor(0xFF, 0xFF, 0, 0xFF);
             } else {
-                fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             }
             if (i != 0 && i % 8 == 0) {
-                fn_80008924(text + 0x5EC);
+                dbgPrintf(text + 0x5EC);
             }
-            fn_80008924("%2x:", e->f40[i]);
+            dbgPrintf("%2x:", e->f40[i]);
         }
-        fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
-        fn_80008924("\n");
+        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+        dbgPrintf("\n");
 
         switch (e->f8) {
         case 0:
-            fn_80008924("WAIT_I\n");
+            dbgPrintf("WAIT_I\n");
             break;
         case 1:
-            fn_80008924(" WAIT :");
-            fn_800088F4(0xFF, 0xFF, 0, 0xFF);
-            fn_80008924("%d", e->f1C);
-            fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
-            fn_80008924("(%d)\n", e->f1E);
+            dbgPrintf(" WAIT :");
+            dbgSetColor(0xFF, 0xFF, 0, 0xFF);
+            dbgPrintf("%d", e->f1C);
+            dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+            dbgPrintf("(%d)\n", e->f1E);
             break;
         case 2:
-            fn_80008924("NOACTI\n");
+            dbgPrintf("NOACTI\n");
             break;
         case 3:
-            fn_80008924("GUARD:");
+            dbgPrintf("GUARD:");
             if (e->f0 & 0x20) {
-                fn_80008924("FG:");
+                dbgPrintf("FG:");
             }
             if (e->f0 & 0x40) {
-                fn_800088F4(0xFF, 0, 0, 0xFF);
+                dbgSetColor(0xFF, 0, 0, 0xFF);
             } else {
-                fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                dbgSetColor(0xFF, 0xFF, 0, 0xFF);
             }
-            fn_80008924("%d", e->fA);
-            fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
-            fn_80008924(text + 0x610);
+            dbgPrintf("%d", e->fA);
+            dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+            dbgPrintf(text + 0x610);
             cur = lbl_801AAFF8.f664->f1C >> 4;
             for (i = 0; i < 0x10; i++) {
                 if ((!(o->f124 & 0x80) && (e->f24 & 0x10)) || ((o->f124 & 0x80) && (e->f24 & 0x20))) {
                     if (e->f0 & 0x2000) {
-                        fn_800088F4(0xFF, 0, 0, 0xFF);
+                        dbgSetColor(0xFF, 0, 0, 0xFF);
                     } else {
-                        fn_800088F4(0, 0xFF, 0, 0xFF);
+                        dbgSetColor(0, 0xFF, 0, 0xFF);
                     }
                 } else if (cur == i) {
-                    fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                    dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                 } else {
-                    fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                    dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 }
                 if (i != 0 && i % 8 == 0) {
-                    fn_80008924(text + 0x5EC);
+                    dbgPrintf(text + 0x5EC);
                 }
                 if (o->f124 & 0x80) {
-                    fn_80008924("%2x:", e->f4c[i]);
+                    dbgPrintf("%2x:", e->f4c[i]);
                 } else {
-                    fn_80008924("%2x:", e->f48[i]);
+                    dbgPrintf("%2x:", e->f48[i]);
                 }
             }
-            fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
-            fn_80008924("\n");
+            dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+            dbgPrintf("\n");
             break;
         case 4:
-            fn_80008924(text + 0x61C);
-            fn_800088F4(0xFF, 0xFF, 0, 0xFF);
-            fn_80008924("%d:", e->f1C);
+            dbgPrintf(text + 0x61C);
+            dbgSetColor(0xFF, 0xFF, 0, 0xFF);
+            dbgPrintf("%d:", e->f1C);
             goto print_action;
         case 5:
-            fn_80008924(" ACTI :");
-            fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+            dbgPrintf(" ACTI :");
+            dbgSetColor(0xFF, 0xFF, 0, 0xFF);
         print_action:
             switch (e->f20) {
-            case 0: fn_80008924("MY_DMG"); break;
-            case 1: fn_80008924("E_BACK"); break;
-            case 2: fn_80008924("E_YOKO"); break;
-            case 3: fn_80008924("ACTIVE"); break;
-            case 4: fn_80008924("ATTACK"); break;
-            case 5: fn_80008924("FREEZE"); break;
-            case 6: fn_80008924(" DASH "); break;
-            case 7: fn_80008924("QFORWD"); break;
-            case 8: fn_80008924("Q_BACK"); break;
-            case 9: fn_80008924(" FSIT "); break;
-            case 10: fn_80008924(" BSIT "); break;
-            case 11: fn_80008924("F_JUMP"); break;
-            case 12: fn_80008924("B_JUMP"); break;
-            case 13: fn_80008924("FLOAT "); break;
-            case 14: fn_80008924(" JUMP "); break;
-            case 15: fn_80008924("FORWAR"); break;
-            case 16: fn_80008924(" BACK "); break;
-            case 17: fn_80008924("GUARD "); break;
-            case 18: fn_80008924("GETUP "); break;
-            case 19: fn_80008924("U_DOWN"); break;
-            case 20: fn_80008924("O_DOWN"); break;
-            case 21: fn_80008924("UKEMI "); break;
-            case 22: fn_80008924("DAMEGE"); break;
-            case 23: fn_80008924(" FUSE "); break;
-            case 24: fn_80008924(" TURN "); break;
+            case 0: dbgPrintf("MY_DMG"); break;
+            case 1: dbgPrintf("E_BACK"); break;
+            case 2: dbgPrintf("E_YOKO"); break;
+            case 3: dbgPrintf("ACTIVE"); break;
+            case 4: dbgPrintf("ATTACK"); break;
+            case 5: dbgPrintf("FREEZE"); break;
+            case 6: dbgPrintf(" DASH "); break;
+            case 7: dbgPrintf("QFORWD"); break;
+            case 8: dbgPrintf("Q_BACK"); break;
+            case 9: dbgPrintf(" FSIT "); break;
+            case 10: dbgPrintf(" BSIT "); break;
+            case 11: dbgPrintf("F_JUMP"); break;
+            case 12: dbgPrintf("B_JUMP"); break;
+            case 13: dbgPrintf("FLOAT "); break;
+            case 14: dbgPrintf(" JUMP "); break;
+            case 15: dbgPrintf("FORWAR"); break;
+            case 16: dbgPrintf(" BACK "); break;
+            case 17: dbgPrintf("GUARD "); break;
+            case 18: dbgPrintf("GETUP "); break;
+            case 19: dbgPrintf("U_DOWN"); break;
+            case 20: dbgPrintf("O_DOWN"); break;
+            case 21: dbgPrintf("UKEMI "); break;
+            case 22: dbgPrintf("DAMEGE"); break;
+            case 23: dbgPrintf(" FUSE "); break;
+            case 24: dbgPrintf(" TURN "); break;
             }
-            fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+            dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             switch (e->f22) {
-            case 0: fn_80008924(":SHOR\n"); break;
-            case 1: fn_80008924(":MIDL\n"); break;
-            case 2: fn_80008924(":LONG\n"); break;
-            case 3: fn_80008924(":OVER\n"); break;
+            case 0: dbgPrintf(":SHOR\n"); break;
+            case 1: dbgPrintf(":MIDL\n"); break;
+            case 2: dbgPrintf(":LONG\n"); break;
+            case 3: dbgPrintf(":OVER\n"); break;
             }
             break;
         case 6:
-            fn_80008924(" DOWN \n");
+            dbgPrintf(" DOWN \n");
             break;
         case 7:
-            fn_80008924(" YORO :");
-            fn_800088F4(0xFF, 0xFF, 0, 0xFF);
-            fn_80008924("%d\n", o->f2AC);
-            fn_80008924(text + 0x628);
+            dbgPrintf(" YORO :");
+            dbgSetColor(0xFF, 0xFF, 0, 0xFF);
+            dbgPrintf("%d\n", o->f2AC);
+            dbgPrintf(text + 0x628);
             for (i = 0; i < 0x10; i++) {
                 if (e->f24 & 0x40) {
                     if (e->f0 & 0x2000) {
-                        fn_800088F4(0xFF, 0, 0, 0xFF);
+                        dbgSetColor(0xFF, 0, 0, 0xFF);
                     } else {
-                        fn_800088F4(0, 0xFF, 0, 0xFF);
+                        dbgSetColor(0, 0xFF, 0, 0xFF);
                     }
                 } else if (cur == i) {
-                    fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                    dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                 } else {
-                    fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                    dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 }
                 if (i != 0 && i % 8 == 0) {
-                    fn_80008924(text + 0x5EC);
+                    dbgPrintf(text + 0x5EC);
                 }
-                fn_80008924("%2x:", e->f50[i]);
+                dbgPrintf("%2x:", e->f50[i]);
             }
-            fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
-            fn_80008924("\n");
+            dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+            dbgPrintf("\n");
             break;
         case 8:
-            fn_80008924("FLOAT \n");
-            fn_800088F4(0xFF, 0xFF, 0, 0xFF);
-            fn_80008924(text + 0x634);
+            dbgPrintf("FLOAT \n");
+            dbgSetColor(0xFF, 0xFF, 0, 0xFF);
+            dbgPrintf(text + 0x634);
             for (i = 0; i < 0x10; i++) {
                 if (e->f24 & 8) {
                     if (e->f0 & 0x2000) {
-                        fn_800088F4(0xFF, 0, 0, 0xFF);
+                        dbgSetColor(0xFF, 0, 0, 0xFF);
                     } else {
-                        fn_800088F4(0, 0xFF, 0, 0xFF);
+                        dbgSetColor(0, 0xFF, 0, 0xFF);
                     }
                 } else if (cur == i) {
-                    fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                    dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                 } else {
-                    fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                    dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 }
                 if (i != 0 && i % 8 == 0) {
-                    fn_80008924(text + 0x5EC);
+                    dbgPrintf(text + 0x5EC);
                 }
-                fn_80008924("%2x:", e->f44[i]);
+                dbgPrintf("%2x:", e->f44[i]);
             }
-            fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
-            fn_80008924("\n");
+            dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
+            dbgPrintf("\n");
             break;
         }
-        fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
         if (((lbl_801FF5F8 & 2) && o->f4 == 0) || ((lbl_801FF5F8 & 0x200) && o->f4 != 0)) {
             e->f14 &= ~0x480;
-            fn_80008924(text + 0x640);
+            dbgPrintf(text + 0x640);
         }
         fn_80008910(12.0f, 12.0f);
-        fn_8000885C(0, 0, 1);
+        dbgSetPos(0, 0, 1);
     }
     if (lbl_801AA1F8[0] != 0) {
         if (o->f4 != 0 && !(lbl_801FF5F8 & 0x10) && (lbl_801A8C34[9] & 0x100) && (lbl_801A8C34[10] & 0x400)) {
@@ -2066,12 +2066,12 @@ extern DbgWork lbl_801A8D78;
 /* names of the flags that are set, separated by | */
 #define DBG_FLAG_SEPARATOR(n)                   \
     if (n != 0) {                               \
-        fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);    \
-        fn_80008924("|");                       \
+        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);    \
+        dbgPrintf("|");                       \
     }
 #define DBG_FLAG_NAME(name)                     \
-    fn_800088F4(0xFF, 0xFF, 0, 0xFF);           \
-    fn_80008924(name)
+    dbgSetColor(0xFF, 0xFF, 0, 0xFF);           \
+    dbgPrintf(name)
 
 void fn_80085A34(DbgMenu *m)
 {
@@ -2079,141 +2079,141 @@ void fn_80085A34(DbgMenu *m)
     s32 i;
     s32 n;
 
-    fn_8000885C(m->x, m->y, 0);
+    dbgSetPos(m->x, m->y, 0);
     fn_80008910(9.0f, 12.0f);
-    fn_80008924(text + 0x6D4);
+    dbgPrintf(text + 0x6D4);
     if (m->flags & 1) {
         switch (m->page) {
         case 0: {
             s32 i;
 
-            fn_80008924("RANGE\n");
+            dbgPrintf("RANGE\n");
             for (i = 0; i < 3; i++) {
                 if (m->flags & 2) {
                     if (m->col == i && DBG_BLINK) {
-                        fn_800088F4(0xFF, 0, 0, 0xFF);
+                        dbgSetColor(0xFF, 0, 0, 0xFF);
                     } else {
-                        fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    fn_80008924("%f:", m->floats[i]);
+                    dbgPrintf("%f:", m->floats[i]);
                 } else {
                     if (m->col == i && DBG_BLINK) {
-                        fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                        dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
-                        fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    fn_80008924("%f:", m->floats[i]);
+                    dbgPrintf("%f:", m->floats[i]);
                 }
             }
-            fn_80008924("\n");
+            dbgPrintf("\n");
             break;
         }
         case 1: {
             s32 j;
             s32 i;
 
-            fn_80008924("WAIT\n");
+            dbgPrintf("WAIT\n");
             for (i = 0; i < 0x10; i++) {
                 for (j = 0; j < 2; j++) {
                     if (m->flags & 2) {
                         if (m->col == j && m->row == i) {
                             if (DBG_BLINK) {
-                                fn_800088F4(0xFF, 0, 0, 0xFF);
+                                dbgSetColor(0xFF, 0, 0, 0xFF);
                             } else {
-                                fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                                dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                             }
                         } else if (lbl_801AAFF8.f664->f1C >> 4 == i) {
-                            fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                            dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                         } else {
-                            fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                            dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                         }
-                        fn_80008924("%d:", m->shorts[i * 2 + j]);
+                        dbgPrintf("%d:", m->shorts[i * 2 + j]);
                     } else {
                         if (m->col == j && m->row == i) {
                             if (DBG_BLINK) {
-                                fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                                dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                             } else {
-                                fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                                dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                             }
                         } else if (lbl_801AAFF8.f664->f1C >> 4 == i) {
-                            fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                            dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                         } else {
-                            fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                            dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                         }
-                        fn_80008924("%d:", m->shorts[i * 2 + j]);
+                        dbgPrintf("%d:", m->shorts[i * 2 + j]);
                     }
                 }
-                fn_80008924("\n");
+                dbgPrintf("\n");
             }
             break;
         }
         case 2:
-            fn_80008924(text + 0x6E8);
+            dbgPrintf(text + 0x6E8);
             goto print_bytes;
         case 3:
-            fn_80008924("GUARD\n");
+            dbgPrintf("GUARD\n");
             goto print_bytes;
         case 4:
-            fn_80008924("HGUARD\n");
+            dbgPrintf("HGUARD\n");
             goto print_bytes;
         case 5:
-            fn_80008924("UKEMI\n");
+            dbgPrintf("UKEMI\n");
             goto print_bytes;
         case 6:
-            fn_80008924("ESCAPE\n");
+            dbgPrintf("ESCAPE\n");
             goto print_bytes;
         case 7:
-            fn_80008924(text + 0x6F4);
+            dbgPrintf(text + 0x6F4);
             goto print_bytes;
         case 8:
-            fn_80008924("LEVER\n");
+            dbgPrintf("LEVER\n");
             goto print_bytes;
         case 9:
-            fn_80008924("THROW\n");
+            dbgPrintf("THROW\n");
             goto print_bytes;
         case 10:
-            fn_80008924(text + 0x700);
+            dbgPrintf(text + 0x700);
         print_bytes:
             for (i = 0; i < 0x10; i++) {
                 if (i != 0 && i % 8 == 0) {
-                    fn_80008924("\n");
+                    dbgPrintf("\n");
                 }
                 if (m->flags & 2) {
                     if (m->col == i) {
                         if (DBG_BLINK) {
-                            fn_800088F4(0xFF, 0, 0, 0xFF);
+                            dbgSetColor(0xFF, 0, 0, 0xFF);
                         } else {
-                            fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                            dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                         }
                     } else if (lbl_801AAFF8.f664->f1C >> 4 == i) {
-                        fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                        dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
-                        fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    fn_80008924("%2x:", m->bytes[i]);
+                    dbgPrintf("%2x:", m->bytes[i]);
                 } else {
                     if (m->col == i) {
                         if (DBG_BLINK) {
-                            fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                            dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                         } else {
-                            fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                            dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                         }
                     } else if (lbl_801AAFF8.f664->f1C >> 4 == i) {
-                        fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                        dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
-                        fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    fn_80008924("%2x:", m->bytes[i]);
+                    dbgPrintf("%2x:", m->bytes[i]);
                 }
             }
-            fn_80008924("\n");
+            dbgPrintf("\n");
             break;
         case 11: {
             s32 i;
             s32 n;
             u32 flags;
 
-            fn_80008924("FLAG : ");
+            dbgPrintf("FLAG : ");
             n = 0;
             flags = *(u32 *)m->params;
             if (flags & 0x200) {
@@ -2238,23 +2238,23 @@ void fn_80085A34(DbgMenu *m)
             if (flags & 0x2000) {
                 DBG_FLAG_SEPARATOR(n);
                 if (n != 0 && n % 4 == 0) {
-                    fn_80008924(text + 0x70C);
+                    dbgPrintf(text + 0x70C);
                 }
                 DBG_FLAG_NAME("TBLMAX");
             }
-            fn_80008924("\n\n");
+            dbgPrintf("\n\n");
             for (i = 0; i < 5; i++) {
                 if (m->value == i && DBG_BLINK) {
-                    fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                    dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                 } else {
-                    fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                    dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 }
                 switch (i) {
-                case 0: fn_80008924(text + 0x718); break;
-                case 1: fn_80008924(text + 0x724); break;
-                case 2: fn_80008924("LOWACT "); break;
-                case 3: fn_80008924(text + 0x730); break;
-                case 4: fn_80008924("TBLMAX "); break;
+                case 0: dbgPrintf(text + 0x718); break;
+                case 1: dbgPrintf(text + 0x724); break;
+                case 2: dbgPrintf("LOWACT "); break;
+                case 3: dbgPrintf(text + 0x730); break;
+                case 4: dbgPrintf("TBLMAX "); break;
                 }
             }
             break;
@@ -2262,7 +2262,7 @@ void fn_80085A34(DbgMenu *m)
         case 12: {
             s16 flags;
 
-            fn_80008924(text + 0x73C);
+            dbgPrintf(text + 0x73C);
             n = 0;
             flags = *m->shorts;
             if (flags & 1) {
@@ -2287,7 +2287,7 @@ void fn_80085A34(DbgMenu *m)
             if (flags & 0x10) {
                 DBG_FLAG_SEPARATOR(n);
                 if (n != 0 && n % 4 == 0) {
-                    fn_80008924(text + 0x748);
+                    dbgPrintf(text + 0x748);
                 }
                 DBG_FLAG_NAME("ESCAP");
                 n++;
@@ -2295,7 +2295,7 @@ void fn_80085A34(DbgMenu *m)
             if (flags & 0x20) {
                 DBG_FLAG_SEPARATOR(n);
                 if (n != 0 && n % 4 == 0) {
-                    fn_80008924(text + 0x748);
+                    dbgPrintf(text + 0x748);
                 }
                 DBG_FLAG_NAME("FESCA");
                 n++;
@@ -2303,7 +2303,7 @@ void fn_80085A34(DbgMenu *m)
             if (flags & 0x40) {
                 DBG_FLAG_SEPARATOR(n);
                 if (n != 0 && n % 4 == 0) {
-                    fn_80008924(text + 0x748);
+                    dbgPrintf(text + 0x748);
                 }
                 DBG_FLAG_NAME("LEVER");
                 n++;
@@ -2311,7 +2311,7 @@ void fn_80085A34(DbgMenu *m)
             if (flags & 0x80) {
                 DBG_FLAG_SEPARATOR(n);
                 if (n != 0 && n % 4 == 0) {
-                    fn_80008924(text + 0x748);
+                    dbgPrintf(text + 0x748);
                 }
                 DBG_FLAG_NAME("THROW");
                 n++;
@@ -2319,77 +2319,77 @@ void fn_80085A34(DbgMenu *m)
             if (flags & 0x100) {
                 DBG_FLAG_SEPARATOR(n);
                 if (n != 0 && n % 4 == 0) {
-                    fn_80008924(text + 0x748);
+                    dbgPrintf(text + 0x748);
                 }
                 DBG_FLAG_NAME("UKATK");
             }
-            fn_80008924("\n\n");
+            dbgPrintf("\n\n");
             for (i = 0; i < 9; i++) {
                 if (m->value == i && DBG_BLINK) {
-                    fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                    dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                 } else {
-                    fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                    dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                 }
                 switch (i) {
-                case 0: fn_80008924("REACT "); break;
-                case 1: fn_80008924("GUARD "); break;
-                case 2: fn_80008924("HGUAR "); break;
-                case 3: fn_80008924("UKEMI "); break;
-                case 4: fn_80008924("ESCAP "); break;
-                case 5: fn_80008924("FESCA "); break;
-                case 6: fn_80008924("LEVER "); break;
-                case 7: fn_80008924("THROW "); break;
-                case 8: fn_80008924("UKATK "); break;
+                case 0: dbgPrintf("REACT "); break;
+                case 1: dbgPrintf("GUARD "); break;
+                case 2: dbgPrintf("HGUAR "); break;
+                case 3: dbgPrintf("UKEMI "); break;
+                case 4: dbgPrintf("ESCAP "); break;
+                case 5: dbgPrintf("FESCA "); break;
+                case 6: dbgPrintf("LEVER "); break;
+                case 7: dbgPrintf("THROW "); break;
+                case 8: dbgPrintf("UKATK "); break;
                 }
                 if (i != 0 && i % 5 == 0) {
-                    fn_80008924("\n");
+                    dbgPrintf("\n");
                 }
             }
             break;
         }
         case 13:
-            fn_80008924(text + 0x758);
+            dbgPrintf(text + 0x758);
             if (DBG_BLINK) {
-                fn_800088F4(0xFF, 0, 0, 0xFF);
+                dbgSetColor(0xFF, 0, 0, 0xFF);
             } else {
-                fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             }
-            fn_80008924("%2x\n", (u8)m->value);
+            dbgPrintf("%2x\n", (u8)m->value);
             break;
         case 14:
-            fn_80008924("FILE : ");
+            dbgPrintf("FILE : ");
             if (m->flags & 2) {
                 if (m->col != 0) {
                     if (DBG_BLINK) {
-                        fn_800088F4(0xFF, 0, 0, 0xFF);
+                        dbgSetColor(0xFF, 0, 0, 0xFF);
                     } else {
-                        fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    fn_80008924("YES\n");
-                    fn_80008924(text + 0x764);
+                    dbgPrintf("YES\n");
+                    dbgPrintf(text + 0x764);
                 } else {
                     if (DBG_BLINK) {
-                        fn_800088F4(0xFF, 0, 0, 0xFF);
+                        dbgSetColor(0xFF, 0, 0, 0xFF);
                     } else {
-                        fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    fn_80008924("NO\n");
+                    dbgPrintf("NO\n");
                 }
             } else {
                 if (m->col != 0) {
                     if (DBG_BLINK) {
-                        fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                        dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
-                        fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    fn_80008924("YES\n");
+                    dbgPrintf("YES\n");
                 } else {
                     if (DBG_BLINK) {
-                        fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                        dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
-                        fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                        dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                     }
-                    fn_80008924("NO\n");
+                    dbgPrintf("NO\n");
                 }
             }
             break;
@@ -2397,33 +2397,33 @@ void fn_80085A34(DbgMenu *m)
     } else {
         for (i = 0; i < 0x10; i++) {
             if ((s32)m->page == i && DBG_BLINK) {
-                fn_800088F4(0xFF, 0xFF, 0, 0xFF);
+                dbgSetColor(0xFF, 0xFF, 0, 0xFF);
             } else {
-                fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+                dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             }
             switch (i) {
-            case 0: fn_80008924("RANGE\n"); break;
-            case 1: fn_80008924("WAIT\n"); break;
-            case 2: fn_80008924(text + 0x6E8); break;
-            case 3: fn_80008924("GUARD\n"); break;
-            case 4: fn_80008924("HGUARD\n"); break;
-            case 5: fn_80008924("UKEMI\n"); break;
-            case 6: fn_80008924("ESCAPE\n"); break;
-            case 7: fn_80008924(text + 0x6F4); break;
-            case 8: fn_80008924("LEVER\n"); break;
-            case 9: fn_80008924("THROW\n"); break;
-            case 10: fn_80008924(text + 0x700); break;
-            case 11: fn_80008924("FLAG\n"); break;
-            case 12: fn_80008924(text + 0x770); break;
-            case 13: fn_80008924("DIFFIC\n"); break;
-            case 14: fn_80008924("FILE\n"); break;
-            case 15: fn_80008924("EXIT\n"); break;
+            case 0: dbgPrintf("RANGE\n"); break;
+            case 1: dbgPrintf("WAIT\n"); break;
+            case 2: dbgPrintf(text + 0x6E8); break;
+            case 3: dbgPrintf("GUARD\n"); break;
+            case 4: dbgPrintf("HGUARD\n"); break;
+            case 5: dbgPrintf("UKEMI\n"); break;
+            case 6: dbgPrintf("ESCAPE\n"); break;
+            case 7: dbgPrintf(text + 0x6F4); break;
+            case 8: dbgPrintf("LEVER\n"); break;
+            case 9: dbgPrintf("THROW\n"); break;
+            case 10: dbgPrintf(text + 0x700); break;
+            case 11: dbgPrintf("FLAG\n"); break;
+            case 12: dbgPrintf(text + 0x770); break;
+            case 13: dbgPrintf("DIFFIC\n"); break;
+            case 14: dbgPrintf("FILE\n"); break;
+            case 15: dbgPrintf("EXIT\n"); break;
             }
         }
     }
-    fn_800088F4(0xFF, 0xFF, 0xFF, 0xFF);
+    dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
     fn_80008910(12.0f, 12.0f);
-    fn_8000885C(0, 0, 1);
+    dbgSetPos(0, 0, 1);
 }
 
 extern void fn_800B16DC(void *, void (*)(), s32, s32);
@@ -2589,7 +2589,7 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
 s32 fn_80086AC4(B87130_A *arg0) {
     extern void fn_800072EC(void);
     extern u8 fn_80007108(void);
-    extern void fn_80009DF8(void);
+    extern void padUpdate(void);
     DbgMenu menu;
     DbgMenu *m = &menu;
     B87130_O *o = arg0->f10->o;
@@ -2606,7 +2606,7 @@ s32 fn_80086AC4(B87130_A *arg0) {
             return 1;
         }
         fn_80007108();
-        fn_80009DF8();
+        padUpdate();
     }
 }
 
@@ -2653,7 +2653,7 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
                     if (!(c->f120 & 0x20000000) && p->f2B0 == 0x800) {
                         e->fB++;
                         if (cnt == 5) {
-                            cond = ((fn_80022EF0((LcgObj *)e) & 0xFF) < 0x40) ? 1 : 0;
+                            cond = ((lcgNext((LcgObj *)e) & 0xFF) < 0x40) ? 1 : 0;
                         } else {
                             cond = (cnt <= e->fB) ? 1 : 0;
                         }
@@ -2670,7 +2670,7 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
                                 e->fB++;
                                 e->f4 |= 0x40000000;
                                 if (cnt == 5) {
-                                    cond = ((fn_80022EF0((LcgObj *)e) & 0xFF) < 0x80) ? 1 : 0;
+                                    cond = ((lcgNext((LcgObj *)e) & 0xFF) < 0x80) ? 1 : 0;
                                 } else {
                                     cond = (cnt <= e->fB) ? 1 : 0;
                                 }
@@ -2748,9 +2748,9 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
                 if (p->f1A8 > lbl_80200D38) {
                     if (p->f1A8 < lbl_80200D50 && (p->f124 & 0x4000)) {
                         if (p->f20 != 0) {
-                            var = lbl_80186FFC[fn_80022EF0((LcgObj *)e) & 7];
+                            var = lbl_80186FFC[lcgNext((LcgObj *)e) & 7];
                         } else {
-                            var = lbl_80186FFC[fn_80022EF0((LcgObj *)e) & 3];
+                            var = lbl_80186FFC[lcgNext((LcgObj *)e) & 3];
                         }
                     }
                 } else {

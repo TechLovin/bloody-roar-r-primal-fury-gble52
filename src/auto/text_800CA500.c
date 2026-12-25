@@ -172,7 +172,7 @@ extern GSt lbl_801AAFF8;
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern u32 lbl_801A8C34[];
 extern f32 *lbl_801FF46C;
-extern s32 fn_80008924(const char *, ...);
+extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA1F8[];
@@ -188,9 +188,9 @@ s32 *fn_80008064(s32 arg0, s32 arg1, AllocNode **arg2);
 void fn_800083A0(void *arg0);
 s32 fn_800083D4(void);
 s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2);
-void fn_800085D0();
+void taskDelete();
 void fn_800087DC(s32 arg0, s32 arg1);
-s32 fn_80008924(const char *fmt, ...);
+s32 dbgPrintf(const char *fmt, ...);
 s32 *fn_80010700(s32 *arg0, s32 arg1);
 extern void PSMTXCopy(void *dst, void *src);
 void fn_80012E54(void *arg0, u32 arg1);
@@ -223,19 +223,19 @@ extern u8 lbl_801AA0EC[];
 extern void fn_80012E54(void *, u32);
 extern void fn_800C56D0(f32 *, f32 *);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-extern void fn_800085D0();
+extern void taskDelete();
 extern void PSMTXMultVec(void *, f32 *, f32 *);
 void fn_800083A0();
 void fn_800083A0(void);
 extern char lbl_801AA480[];
 void fn_800C56D0(f32 *arg0, f32 *arg1);
 void fn_800C58D4(f32 *arg0, s32 arg1, f32 *arg2);
-s32 fn_800C5B7C(void *arg0, F7Src *arg1, s32 arg2);
+s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
 extern void fn_80165BC8(s32, s32, s32);
 void fn_800C9510(u32 lo, u32 hi);
 u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void *fn_80008064(s32, void *, s32);
-    extern void fn_800085D0(void *);
+    extern void taskDelete(void *);
     extern FxTree *fn_80010700(s32, s32);
     extern void PSMTXIdentity();
     extern void *memset(void *, int, u32);
@@ -308,7 +308,7 @@ fail:
         fl_push(lbl_801FF844, (s32 *)obj->models[i]);
     }
     fx_release_trees(trees, arg3);
-    fn_800085D0(obj);
+    taskDelete(obj);
     return 0;
 }
 
@@ -319,7 +319,7 @@ u8 *fn_800CAC80(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 lbl_801FF874;
     extern void *fn_80008064(s32, void *, s32);
     extern void *memset(void *, s32, u32);
-    extern void fn_800085D0(void *);
+    extern void taskDelete(void *);
     s32 i;
     FxOwner *obj;
 
@@ -357,7 +357,7 @@ fail:
     for (i = 0; i < obj->modelCount; i++) {
         fl_push(lbl_801FF844, (s32 *)obj->models[i]);
     }
-    fn_800085D0(obj);
+    taskDelete(obj);
     return 0;
 }
 
@@ -368,7 +368,7 @@ s32 fn_800CAE94(FxOwner *obj, s32 arg1, u32 arg2) {
     extern FxTree *fn_80010700(s32, s32);
     extern void *memcpy(void *, const void *, u32);
     extern void PSMTXIdentity();
-    extern void fn_800085D0(void *);
+    extern void taskDelete(void *);
     FxTree *tree;
     s32 i;
 
@@ -399,7 +399,7 @@ s32 fn_800CAE94(FxOwner *obj, s32 arg1, u32 arg2) {
         }
         fx_pool_free(lbl_801FF844, obj->models[i]);
     }
-    fn_800085D0(obj);
+    taskDelete(obj);
     return 0;
 }
 
@@ -464,7 +464,7 @@ void fn_800CB1BC(s32 *arg0) {
             push_free(lbl_801FF834, m);
         }
     }
-    fn_800085D0();
+    taskDelete();
 }
 
 typedef struct FxVec { f32 x, y, z; } FxVec;
@@ -745,7 +745,7 @@ void fn_800CBB40(s32 c, s32 *out) {
 }
 
 extern f64 lbl_802013E0;
-u32 *fn_800CBBE4(s32 *regs, s32 **out, u32 *p) {
+u32 *fxGetOperand(s32 *regs, s32 **out, u32 *p) {
     u32 op = *p & 0xFF;
     if ((s32)op < 0x1C) {
         *out = (s32 *)((u8 *)regs + op * 4);
@@ -770,7 +770,7 @@ u32 *fn_800CBBE4(s32 *regs, s32 **out, u32 *p) {
             *(s32 *)out = off + *(s32 *)out;
         } else {
             u32 *q = p;
-            p = fn_800CBBE4(regs, out, p + 2);
+            p = fxGetOperand(regs, out, p + 2);
             *(s32 *)out = q[1] + **out;
         }
     } else if ((s32)op == 0x28) {
@@ -781,7 +781,7 @@ u32 *fn_800CBBE4(s32 *regs, s32 **out, u32 *p) {
     return p;
 }
 
-u32 *fn_800CBD24(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
+u32 *fxGetTwoOperands(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
     s32 t = (*p >> 8) & 0xFF;
     int op = t;
     if (t < 0x1C) {
@@ -804,7 +804,7 @@ u32 *fn_800CBD24(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
             p += 3;
         } else {
             u32 *q = p;
-            p = fn_800CBBE4((s32 *)arg0, (s32 **)o1, p + 2);
+            p = fxGetOperand((s32 *)arg0, (s32 **)o1, p + 2);
             *(s32 *)o1 = q[1] + **(s32 **)o1;
         }
         op = *p >> 24;
@@ -833,7 +833,7 @@ u32 *fn_800CBD24(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
             p += 3;
         } else {
             u32 *q = p;
-            p = fn_800CBBE4((s32 *)arg0, (s32 **)o2, p + 2);
+            p = fxGetOperand((s32 *)arg0, (s32 **)o2, p + 2);
             *(s32 *)o2 = q[1] + **(s32 **)o2;
         }
     } else if (op == 0x28) {
@@ -845,8 +845,8 @@ u32 *fn_800CBD24(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
 }
 
 u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
-    extern u32 *fn_800CBBE4(s32 *, s32 **, u32 *);
-    extern u32 *fn_800CBD24(void *, u32 ***, u32 **, u32 *);
+    extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
+    extern u32 *fxGetTwoOperands(void *, u32 ***, u32 **, u32 *);
     extern s16 lbl_801AA1F8[];
     extern u32 HSD_Rand();
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
@@ -889,7 +889,7 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         p = NULL;
         break;
     case 4:
-        b->pc = fn_800CBBE4((s32 *)b, &x, p);
+        b->pc = fxGetOperand((s32 *)b, &x, p);
         p = NULL;
         b->wait = *x;
         break;
@@ -900,7 +900,7 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         break;
     case 6:
         b->loopStart = p;
-        r = fn_800CBD24(b, (u32 ***)&x, (u32 **)&y, p);
+        r = fxGetTwoOperands(b, (u32 ***)&x, (u32 **)&y, p);
         n = *r;
         p = r + 1;
         if (b->loopCount == 0) {
@@ -939,7 +939,7 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         b->loopCount = 0;
         break;
     case 8:
-        r = fn_800CBBE4((s32 *)b, &x, p);
+        r = fxGetOperand((s32 *)b, &x, p);
         p = r + 1;
         a->scripts[*x]->pc = (u32 *)((u8 *)r + *r);
         break;
@@ -1003,7 +1003,7 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         }
         break;
     case 22:
-        r = fn_800CBBE4((s32 *)b, &x, p);
+        r = fxGetOperand((s32 *)b, &x, p);
         p = r + 1;
         n = *r;
         if (*x < 0 || *x >= n || p[*x] == 0) {
@@ -1026,7 +1026,7 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         s32 index, model, end;
         u32 link, prio;
 
-        r = fn_800CBBE4((s32 *)b, &x, p);
+        r = fxGetOperand((s32 *)b, &x, p);
         link = (*r >> 16) & 0xFF;
         prio = *r & 0xFF;
         model = index = *x;
@@ -1043,7 +1043,7 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
         break;
     }
     case 25:
-        r = fn_800CBBE4((s32 *)b, &x, p);
+        r = fxGetOperand((s32 *)b, &x, p);
         p = (u32 *)*x;
         b->loopStart = NULL;
         break;
@@ -1057,8 +1057,8 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
 }
 
 u32 *fn_800CC5CC(void *a, void *ctx, u32 *p) {
-    extern u32 *fn_800CBBE4(s32 *, s32 **, u32 *);
-    extern u32 *fn_800CBD24(void *, u32 ***, u32 **, u32 *);
+    extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
+    extern u32 *fxGetTwoOperands(void *, u32 ***, u32 **, u32 *);
     extern void GXSetZMode();
     extern void *fn_80046868();
     extern char lbl_801FEE98;
@@ -1089,7 +1089,7 @@ u32 *fn_800CC5CC(void *a, void *ctx, u32 *p) {
         p++;
         break;
     case 2:
-        p = fn_800CBBE4(ctx, &o1, p);
+        p = fxGetOperand(ctx, &o1, p);
         *(u32 *)((u8 *)ctx + 0x68) = *o1;
         *(u32 *)((u8 *)ctx + 0x4c) = (u32)((u8 *)p + *p);
         p++;
@@ -1105,9 +1105,9 @@ u32 *fn_800CC5CC(void *a, void *ctx, u32 *p) {
         p++;
         break;
     case 10:
-        p = fn_800CBD24(ctx, (void *)&o1, &o2, p);
-        p = fn_800CBBE4(ctx, (void *)&o3, p);
-        p = fn_800CBBE4(ctx, (void *)&o4, p);
+        p = fxGetTwoOperands(ctx, (void *)&o1, &o2, p);
+        p = fxGetOperand(ctx, (void *)&o3, p);
+        p = fxGetOperand(ctx, (void *)&o4, p);
         break;
     case 11:
         GXSetZMode(1, 1, 0);
@@ -1116,9 +1116,9 @@ u32 *fn_800CC5CC(void *a, void *ctx, u32 *p) {
     case 12:
         cobj = fn_80046868(0);
         fn_800087DC(0x1e, 0x30);
-        fn_80008924(&lbl_801FEE98);
+        dbgPrintf(&lbl_801FEE98);
         for (i = 0; i < 3; i++) {
-            fn_80008924("    { %8f %8f %8f %8f }\n", cobj->view_mtx[i][0], cobj->view_mtx[i][1], cobj->view_mtx[i][2], cobj->view_mtx[i][3]);
+            dbgPrintf("    { %8f %8f %8f %8f }\n", cobj->view_mtx[i][0], cobj->view_mtx[i][1], cobj->view_mtx[i][2], cobj->view_mtx[i][3]);
         }
         p++;
         break;
@@ -1127,7 +1127,7 @@ u32 *fn_800CC5CC(void *a, void *ctx, u32 *p) {
 }
 
 extern void fn_80012E54();
-extern u32 *fn_800CBD24(void *, u32 ***, u32 **, u32 *);
+extern u32 *fxGetTwoOperands(void *, u32 ***, u32 **, u32 *);
 extern u8 *fn_800CA500(s32, void *, s32, s32, s32);
 extern u8 *fn_800CAC80(void *, s32, s32, s32);
 
@@ -1154,7 +1154,7 @@ u32 *fn_800CC7B0(FxOwner *a, FxScript *b, u32 *p) {
 
     switch ((*p >> 16) & 0xFF) {
     case 0:
-        p = fn_800CBBE4(b->regs, &x, p);
+        p = fxGetOperand(b->regs, &x, p);
         obj = (FxOwner *)fn_800CA500(*x, (u8 *)p + p[0], p[1], p[2], p[3]);
         if (obj != NULL) {
             obj->unk8 = a->unk8;
@@ -1172,16 +1172,16 @@ u32 *fn_800CC7B0(FxOwner *a, FxScript *b, u32 *p) {
         p += 4;
         break;
     case 2:
-        p = fn_800CBD24(b, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(b, (u32 ***)&x, (u32 **)&y, p);
         b->cmp = fn_800CAE94((FxOwner *)*x, *y, *p);
         p++;
         break;
     case 3:
-        p = fn_800CBBE4(b->regs, &x, p);
+        p = fxGetOperand(b->regs, &x, p);
         fn_800083A0((void *)*x);
         break;
     case 4:
-        p = fn_800CBD24(b, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(b, (u32 ***)&x, (u32 **)&y, p);
         obj = (FxOwner *)*x;
         fx_set_reg(obj->scripts[*p >> 24], (*p >> 16) & 0xFF, y, (*p >> 8) & 0xFF);
         p++;
@@ -1196,7 +1196,7 @@ u32 *fn_800CC7B0(FxOwner *a, FxScript *b, u32 *p) {
     return p;
 }
 
-extern u32 *fn_800CBBE4(s32 *, s32 **, u32 *);
+extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
 u32 *fn_800CC9B4(void *unused, u8 *a1, u32 *p) {
     u32 *x;
     u32 *y;
@@ -1206,98 +1206,98 @@ u32 *fn_800CC9B4(void *unused, u8 *a1, u32 *p) {
     f32 f;
     switch ((u8)(*p >> 16)) {
     case 0:
-        p = fn_800CBBE4((s32 *)a1, (s32 **)&x, p);
+        p = fxGetOperand((s32 *)a1, (s32 **)&x, p);
         break;
     case 1:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = (*x = *y);
         break;
     case 2:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = *x - *y;
         break;
     case 3:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = *x & *y;
         break;
     case 4:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         f = (f32)*y;
         *(f32 *)x = f;
         *(s32 *)(a1 + 0x58) = (s32)f;
         break;
     case 5:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = (*x = *x & ~*y);
         break;
     case 6:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = (*x = *x + *y);
         break;
     case 7:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = (*x -= *y);
         break;
     case 8:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = (*x = *x * *y);
         break;
     case 9:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = (*x = *x / *y);
         break;
     case 10:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = (*x = *x << *y);
         break;
     case 11:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = (*x = *x >> *y);
         break;
     case 12:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = (*x = *x & *y);
         break;
     case 13:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = (*x = *x | *y);
         break;
     case 14:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = (*x = *x ^ *y);
         break;
     case 15:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = (*x = ~*y);
         break;
     case 16:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = (*x = -*y);
         break;
     case 17:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
-        p = fn_800CBBE4((s32 *)a1, (s32 **)&z, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetOperand((s32 *)a1, (s32 **)&z, p);
         *(u32 *)(a1 + 0x58) = (*x = (*x < *y ? *y : (*x > *z ? *z : *x)));
         break;
     case 18: {
         u32 lo;
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
-        p = fn_800CBBE4((s32 *)a1, (s32 **)&w, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetOperand((s32 *)a1, (s32 **)&w, p);
         lo = *y;
         *(u32 *)(a1 + 0x58) = (*x = lo + (((*w - lo) * (u16)HSD_Rand()) >> 16));
         break;
     }
     case 19:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = (*x = *x % *y);
         break;
     case 20:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(u32 *)(a1 + 0x58) = (*(s16 *)x = (s16)*y);
         break;
     case 21: {
         u32 off;
-        p = fn_800CBBE4((s32 *)a1, (s32 **)&x, p);
+        p = fxGetOperand((s32 *)a1, (s32 **)&x, p);
         if (*x == 0) {
             off = *p;
             *(u32 *)(a1 + 0x40) = 0;
@@ -1329,84 +1329,84 @@ u32 *fn_800CCF30(void *unused, u8 *a1, u32 *p) {
     f32 f;
     switch ((u8)(*p >> 16)) {
     case 0:
-        p = fn_800CBBE4((s32 *)a1, (s32 **)&x, p);
+        p = fxGetOperand((s32 *)a1, (s32 **)&x, p);
         break;
     case 1:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = *y);
         break;
     case 2:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = *x - *y;
         break;
     case 3:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = *x & *y;
         break;
     case 4:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         f = (f32)*y;
         *(f32 *)x = f;
         *(s32 *)(a1 + 0x58) = (s32)f;
         break;
     case 5:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = *x & ~*y);
         break;
     case 6:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = *x + *y);
         break;
     case 7:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x -= *y);
         break;
     case 8:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = *x * *y);
         break;
     case 9:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = *x / *y);
         break;
     case 10:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = *x << *y);
         break;
     case 11:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = *x >> *y);
         break;
     case 12:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = *x & *y);
         break;
     case 13:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = *x | *y);
         break;
     case 14:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = *x ^ *y);
         break;
     case 15:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = ~*y);
         break;
     case 16:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = -*y);
         break;
     case 17:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
-        p = fn_800CBBE4((s32 *)a1, (s32 **)&z, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetOperand((s32 *)a1, (s32 **)&z, p);
         *(s32 *)(a1 + 0x58) = (*x = (*x < *y ? *y : (*x > *z ? *z : *x)));
         break;
     case 18: {
         s32 lo;
         s32 r;
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
-        p = fn_800CBBE4((s32 *)a1, (s32 **)&w, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetOperand((s32 *)a1, (s32 **)&w, p);
         lo = *y;
         r = (s16)(lo + ((*w - lo) * HSD_Rand()) / 65536);
         *x = r;
@@ -1415,7 +1415,7 @@ u32 *fn_800CCF30(void *unused, u8 *a1, u32 *p) {
     }
     case 19: {
         s32 v;
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         v = *y;
         *(s32 *)x = v;
         *(s32 *)(a1 + 0x58) = v;
@@ -1437,48 +1437,48 @@ u32 *fn_800CD46C(void *a0, u8 *a1, u32 *p) {
     f32 f;
     switch ((u8)(*p >> 16)) {
     case 0:
-        p = fn_800CBBE4((s32 *)a1, (s32 **)&x, p);
+        p = fxGetOperand((s32 *)a1, (s32 **)&x, p);
         break;
     case 1:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = *y);
         break;
     case 2:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = *x - *y;
         break;
     case 3:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = *x & *y;
         break;
     case 4:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         f = (f32)*y;
         *(f32 *)x = f;
         *(s32 *)(a1 + 0x58) = (s32)f;
         break;
     case 5:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = *x & ~*y);
         break;
     case 6:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = *x & *y);
         break;
     case 7:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = *x | *y);
         break;
     case 8:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = *x ^ *y);
         break;
     case 9:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = ~*y);
         break;
     case 10:
-        p = fn_800CBD24(a1, (u32 ***)&x, (u32 **)&y, p);
+        p = fxGetTwoOperands(a1, (u32 ***)&x, (u32 **)&y, p);
         *(s32 *)(a1 + 0x58) = (*x = -*y);
         break;
     }
@@ -1494,18 +1494,18 @@ u32 *fn_800CD738(void *unused, s32 *ctx, u32 *ip) {
     f32 *c11;
     switch ((*ip >> 16) & 0xFF) {
     case 0:
-        ip = fn_800CBBE4(ctx, (s32 **)&a, ip);
+        ip = fxGetOperand(ctx, (s32 **)&a, ip);
         break;
     case 1: {
         f32 v;
-        ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
+        ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
         v = *b;
         *a = v;
         ctx[0x58 / 4] = (s32)v;
         break;
     }
     case 2:
-        ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
+        ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
         if (*a - *b > 0.0001f) {
             ctx[0x58 / 4] = 1;
         } else if (*b - *a > 0.0001f) {
@@ -1515,67 +1515,67 @@ u32 *fn_800CD738(void *unused, s32 *ctx, u32 *ip) {
         }
         break;
     case 3:
-        ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
-        ip = fn_800CBBE4(ctx, (s32 **)&c, ip);
+        ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
+        ip = fxGetOperand(ctx, (s32 **)&c, ip);
         *a = *b + *c;
         break;
     case 4:
-        ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
-        ip = fn_800CBBE4(ctx, (s32 **)&c, ip);
+        ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
+        ip = fxGetOperand(ctx, (s32 **)&c, ip);
         *a = *b - *c;
         break;
     case 5:
-        ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
-        ip = fn_800CBBE4(ctx, (s32 **)&c, ip);
+        ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
+        ip = fxGetOperand(ctx, (s32 **)&c, ip);
         *a = *b * *c;
         break;
     case 6:
-        ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
-        ip = fn_800CBBE4(ctx, (s32 **)&c, ip);
+        ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
+        ip = fxGetOperand(ctx, (s32 **)&c, ip);
         *a = *b / *c;
         break;
     case 7:
-        ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
+        ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
         *a = -*b;
         break;
     case 8:
-        ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
-        ip = fn_800CBBE4(ctx, (s32 **)&c8, ip);
+        ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
+        ip = fxGetOperand(ctx, (s32 **)&c8, ip);
         *a = *a < *b ? *b : (*a > *c8 ? *c8 : *a);
         break;
     case 9: {
         f32 lo;
-        ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
-        ip = fn_800CBBE4(ctx, (s32 **)&c9, ip);
+        ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
+        ip = fxGetOperand(ctx, (s32 **)&c9, ip);
         lo = *b;
         *a = lo + ((*c9 - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
         break;
     }
     case 10: {
-        f32 *p = (f32 *)fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
+        f32 *p = (f32 *)fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
         ip = (u32 *)(p + 3);
         *a = *b * (p[0] / p[1]) + p[2];
         break;
     }
     case 11:
-        ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
-        ip = fn_800CBBE4(ctx, (s32 **)&c11, ip);
+        ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
+        ip = fxGetOperand(ctx, (s32 **)&c11, ip);
         *a = 0.0054931640625f * (f32)fn_80006854(*b, *c11);
         break;
     case 12:
-        ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
+        ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
         *a = *(f32 *)((char *)lbl_801FF46C + (((s32)(182.04445f * *b) + 2) & 0xFFFC));
         break;
     case 13:
-        ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
+        ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
         *a = lbl_801FF46C[((((s32)(182.04445f * *b) + 2) >> 2) + 0x1000) & 0x3FFF];
         break;
     case 14:
-        ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
+        ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
         *(s32 *)a = (s32)*b;
         break;
     case 15:
-        ip = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, ip);
+        ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
         *a = 0.017453292f * *b;
         break;
     case 16:
@@ -1654,8 +1654,8 @@ static inline void fx_vec_lerp(FxVec *b, FxVec *a, FxVec *out, f32 t) {
     out->z = t * (b->z - a->z) + a->z;
 }
 
-u32 *fn_800CBBE4();
-u32 *fn_800CBD24(void *, u32 ***, u32 **, u32 *);
+u32 *fxGetOperand();
+u32 *fxGetTwoOperands(void *, u32 ***, u32 **, u32 *);
 u32 *fn_800CDC48(void *unused, void *ctx, u32 *p) {
     u32 **dst;
     u32 *val;
@@ -1664,20 +1664,20 @@ u32 *fn_800CDC48(void *unused, void *ctx, u32 *p) {
 
     switch ((u8)(*p >> 16)) {
     case 0:
-        p = fn_800CBBE4(ctx, &dst);
+        p = fxGetOperand(ctx, &dst);
         break;
     case 1:
-        p = fn_800CBD24(ctx, &dst, &val, p);
+        p = fxGetTwoOperands(ctx, &dst, &val, p);
         t = *val;
         *(u32 *)dst = t;
         *(u32 *)((u8 *)ctx + 0x58) = t;
         break;
     case 2:
-        p = fn_800CBD24(ctx, &dst, &val, p);
+        p = fxGetTwoOperands(ctx, &dst, &val, p);
         *dst = val;
         break;
     case 3:
-        q = fn_800CBBE4(ctx, &dst);
+        q = fxGetOperand(ctx, &dst);
         p = q + 1;
         *dst = (u32 *)((u8 *)q + *q);
         break;
@@ -1686,8 +1686,8 @@ u32 *fn_800CDC48(void *unused, void *ctx, u32 *p) {
 }
 
 u32 *fn_800CDD30(void *unused, void *ctx, u32 *p) {
-    extern u32 *fn_800CBBE4();
-    extern u32 *fn_800CBD24();
+    extern u32 *fxGetOperand();
+    extern u32 *fxGetTwoOperands();
     extern void fn_800C540C(FxVec *, s32, s32);
     extern void fn_800C546C(FxVec *, s32, s32);
     extern void fn_80006DDC(FxVec *, FxVec *);
@@ -1709,91 +1709,91 @@ u32 *fn_800CDD30(void *unused, void *ctx, u32 *p) {
     f32 *imm;
     switch ((*p >> 16) & 0xFF) {
     case 0:
-        p = fn_800CBBE4(ctx, &a, p);
+        p = fxGetOperand(ctx, &a, p);
         break;
     case 1:
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         fx_vec_copy(a, b);
         break;
     case 2:
-        p = fn_800CBBE4(ctx, &a, p);
+        p = fxGetOperand(ctx, &a, p);
         fx_vec_copy(a, (FxVec *)p);
         p += 3;
         break;
     case 3:
-        p = fn_800CBD24(ctx, &a, &b, p);
-        p = fn_800CBBE4(ctx, &c3, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetOperand(ctx, &c3, p);
         fx_vec_sum(b, c3, a);
         break;
     case 4:
-        p = fn_800CBD24(ctx, &a, &b, p);
-        p = fn_800CBBE4(ctx, &c4, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetOperand(ctx, &c4, p);
         fx_vec_sub(b, c4, a);
         break;
     case 5:
-        p = fn_800CBD24(ctx, &a, &b, p);
-        p = fn_800CBBE4(ctx, &c5, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetOperand(ctx, &c5, p);
         fx_vec_mul(b, c5, a);
         break;
     case 6:
-        p = fn_800CBD24(ctx, &a, &b, p);
-        p = fn_800CBBE4(ctx, &c6, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetOperand(ctx, &c6, p);
         fx_vec_scale(b, a, 1.0f / *c6);
         break;
     case 7:
-        p = fn_800CBD24(ctx, &a, &b, p);
-        p = fn_800CBBE4(ctx, &c7, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetOperand(ctx, &c7, p);
         fx_vec_scale(b, a, *c7);
         break;
     case 8:
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         fx_vec_scale(b, a, -1.0f);
         break;
     case 9:
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         fx_vec_normalize_safe(a, b);
         break;
     case 10:
-        imm = (f32 *)fn_800CBBE4(ctx, &a, p);
+        imm = (f32 *)fxGetOperand(ctx, &a, p);
         fn_800C540C(a, (s32)(182.04445f * imm[0]), (s32)(182.04445f * imm[1]));
         p = (u32 *)(imm + 2);
         break;
     case 11:
-        imm = (f32 *)fn_800CBBE4(ctx, &a, p);
+        imm = (f32 *)fxGetOperand(ctx, &a, p);
         fn_800C540C(a, (s32)(182.04445f * (imm[0] + ((imm[1] - imm[0]) * (f32)(s32)HSD_Rand()) / 65536.0f)),
                     (s32)(182.04445f * ((360.0f * (f32)(s32)HSD_Rand()) / 65536.0f)));
         p = (u32 *)(imm + 2);
         break;
     case 12:
-        p = fn_800CBD24(ctx, &a, &b, p);
-        p = fn_800CBBE4(ctx, &c12, p);
-        p = fn_800CBBE4(ctx, &t12, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetOperand(ctx, &c12, p);
+        p = fxGetOperand(ctx, &t12, p);
         fx_vec_lerp(b, c12, a, *t12);
         break;
     case 13:
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         fn_80006DDC(a, b);
         break;
     case 14:
-        p = fn_800CBBE4(ctx, &a, p);
+        p = fxGetOperand(ctx, &a, p);
         fx_vec_random_dir(a);
         break;
     case 15:
-        p = fn_800CBD24(ctx, &a, &b, p);
-        p = fn_800CBBE4(ctx, &c15, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetOperand(ctx, &c15, p);
         fx_vec_copy(a, b);
         fn_80006D40(a, c15, *(f32 *)p);
         p++;
         break;
     case 16:
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         *(f32 *)a = fx_vec_length(b);
         break;
     case 17: {
         s32 type;
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         type = *p;
-        p = fn_800CBBE4(ctx, &c17, p + 1);
+        p = fxGetOperand(ctx, &c17, p + 1);
         switch (type) {
         case 0:
             fn_800C546C(a, (s32)(182.04445f * *(f32 *)b), (s32)(182.04445f * *c17));
@@ -1805,16 +1805,16 @@ u32 *fn_800CDD30(void *unused, void *ctx, u32 *p) {
         break;
     }
     case 18:
-        p = fn_800CBD24(ctx, &a, &b, p);
-        p = fn_800CBBE4(ctx, &c18, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetOperand(ctx, &c18, p);
         fx_vec_cross(b, c18, a);
         break;
     case 19:
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         fn_80006EF4(a, b);
         break;
     case 20:
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         fn_8000700C(a, b);
         break;
     }
@@ -1822,8 +1822,8 @@ u32 *fn_800CDD30(void *unused, void *ctx, u32 *p) {
 }
 
 u32 *fn_800CE5D4(void *unused, void *ctx, u32 *p) {
-    extern u32 *fn_800CBBE4();
-    extern u32 *fn_800CBD24();
+    extern u32 *fxGetOperand();
+    extern u32 *fxGetTwoOperands();
     extern void PSMTXMultVec();
     extern void PSMTXMultVecSR();
     extern void PSMTXTranspose();
@@ -1839,24 +1839,24 @@ u32 *fn_800CE5D4(void *unused, void *ctx, u32 *p) {
 
     switch ((*p >> 16) & 0xFF) {
     case 0:
-        p = fn_800CBBE4(ctx, &a, p);
+        p = fxGetOperand(ctx, &a, p);
         break;
     case 1:
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         PSMTXCopy(b->mtx, a->mtx);
         break;
     case 2:
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         fx_mtx_put_col(a->mtx, p[0], b->f);
         p++;
         break;
     case 3:
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         fx_mtx_move_col(a->mtx, p[0], b->mtx, p[0]);
         p++;
         break;
     case 4:
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         fx_mtx_get_col(b->mtx, p[1], a->f);
         if (p[0] != 0) {
             a->f[3] = lbl_802013D8;
@@ -1864,40 +1864,40 @@ u32 *fn_800CE5D4(void *unused, void *ctx, u32 *p) {
         p += 2;
         break;
     case 5:
-        p = fn_800CBBE4(ctx, &a, p);
+        p = fxGetOperand(ctx, &a, p);
         PSMTXIdentity(a->mtx);
         break;
     case 6:
-        p = fn_800CBD24(ctx, &a, &b, p);
-        p = fn_800CBBE4(ctx, &c6, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetOperand(ctx, &c6, p);
         m = c6->mtx;
         PSMTXConcat(b->mtx, m, a->mtx);
         break;
     case 7:
-        p = fn_800CBD24(ctx, &a, &b, p);
-        p = fn_800CBBE4(ctx, &c7, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetOperand(ctx, &c7, p);
         PSMTXMultVec(b->mtx, c7, a);
         break;
     case 8:
-        p = fn_800CBD24(ctx, &a, &b, p);
-        p = fn_800CBBE4(ctx, &c8, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetOperand(ctx, &c8, p);
         PSMTXMultVecSR(b->mtx, c8, a);
         break;
     case 9:
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         PSMTXTranspose(b->mtx, a->mtx);
         break;
     case 10:
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         fn_800C56D0(a->mtx, b);
         break;
     case 11:
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         fx_mtx_move_col(a->mtx, p[0], b->mtx, p[1]);
         p += 2;
         break;
     case 12:
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         switch (p[0]) {
         case 0:
             fx_mtx_rot(b->f[0], a->mtx, 'X');
@@ -1912,7 +1912,7 @@ u32 *fn_800CE5D4(void *unused, void *ctx, u32 *p) {
         p++;
         break;
     case 13:
-        p = fn_800CBD24(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, &a, &b, p);
         fn_800C58D4(a->mtx, p[0], b);
         p++;
         break;
@@ -1969,7 +1969,7 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0: {
         s32 i, end, n;
-        q = fn_800CBBE4((s32 *)ctx, &a, p);
+        q = fxGetOperand((s32 *)ctx, &a, p);
         i = n = *a;
         if (n < 0) {
             end = obj->modelCount;
@@ -1986,7 +1986,7 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
     }
     case 1: {
         s32 i, end, n;
-        q = fn_800CBBE4((s32 *)ctx, &a, p);
+        q = fxGetOperand((s32 *)ctx, &a, p);
         i = n = *a;
         if (n < 0) {
             end = obj->modelCount;
@@ -2016,7 +2016,7 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
     }
     case 2: {
         s32 i, end, n;
-        q = fn_800CBBE4((s32 *)ctx, &a, p);
+        q = fxGetOperand((s32 *)ctx, &a, p);
         i = n = *a;
         if (n < 0) {
             end = obj->modelCount;
@@ -2056,7 +2056,7 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
         s32 n;
         s32 part;
         FxDobj *dobj;
-        q = fn_800CBBE4((s32 *)ctx, &a, p);
+        q = fxGetOperand((s32 *)ctx, &a, p);
         shared = (FxSharedMat *)*a;
         part = q[1];
         i = n = q[0];
@@ -2113,7 +2113,7 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
         s32 part;
         u32 flags;
         FxDobj *dobj;
-        q = fn_800CBBE4((s32 *)ctx, &a, p);
+        q = fxGetOperand((s32 *)ctx, &a, p);
         part = q[0];
         flags = q[2];
         i = n = *a;
@@ -2175,7 +2175,7 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
     }
     case 6: {
         s32 i, end, n;
-        q = fn_800CBBE4((s32 *)ctx, &a, p);
+        q = fxGetOperand((s32 *)ctx, &a, p);
         i = n = *a;
         if (n < 0) {
             end = obj->modelCount;
@@ -2190,15 +2190,15 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
         break;
     }
     case 7:
-        p = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         fn_800123B8((void *)*a, (f32 *)b);
         break;
     case 8:
-        p = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         fn_80012874((void *)*a, (f32 *)b);
         break;
     case 9:
-        q = fn_800CBBE4((s32 *)ctx, &a, p);
+        q = fxGetOperand((s32 *)ctx, &a, p);
         switch ((s32)q[0]) {
         case 0:
             fn_80011750((void *)*a);
@@ -2213,30 +2213,30 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
         p = q + 1;
         break;
     case 10:
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         p = q + 1;
         *a = (s32)((FxTree *)*b)->parts[q[0]].jobj->mtx;
         break;
     case 11: {
         s32 *c;
-        p = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
-        q = fn_800CBBE4((s32 *)ctx, &c, p);
+        p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetOperand((s32 *)ctx, &c, p);
         if ((FxTarget *)*c != NULL) {
-            *a = fn_800C5B7C(((FxTarget *)*c)->joints, (F7Src *)*b, q[0]);
+            *a = modelGetMappedJointMtx(((FxTarget *)*c)->joints, (F7Src *)*b, q[0]);
         } else {
-            *a = fn_800C5B7C(((FxTarget *)obj->unk8)->joints, (F7Src *)*b, q[0]);
+            *a = modelGetMappedJointMtx(((FxTarget *)obj->unk8)->joints, (F7Src *)*b, q[0]);
         }
         p = q + 1;
         break;
     }
     case 12: {
         s32 *c;
-        p = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
-        p = fn_800CBBE4((s32 *)ctx, &c, p);
+        p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
+        p = fxGetOperand((s32 *)ctx, &c, p);
         if ((FxTarget *)*b != NULL) {
-            *a = fn_800C5B7C(((FxTarget *)*b)->joints, (F7Src *)((FxTarget *)*b)->model, *c);
+            *a = modelGetMappedJointMtx(((FxTarget *)*b)->joints, (F7Src *)((FxTarget *)*b)->model, *c);
         } else {
-            *a = fn_800C5B7C(((FxTarget *)obj->unk8)->joints, (F7Src *)((FxTarget *)obj->unk8)->model, *c);
+            *a = modelGetMappedJointMtx(((FxTarget *)obj->unk8)->joints, (F7Src *)((FxTarget *)obj->unk8)->model, *c);
         }
         break;
     }
@@ -2245,8 +2245,8 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
         FxTarget *target;
         s16 *map;
         s32 index;
-        p = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
-        p = fn_800CBBE4((s32 *)ctx, &c, p);
+        p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
+        p = fxGetOperand((s32 *)ctx, &c, p);
         if ((FxTarget *)*b != NULL) {
             target = (FxTarget *)*b;
         } else {
@@ -2265,7 +2265,7 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
         s32 index;
         u16 part;
         s32 i, end, n;
-        q = fn_800CBBE4((s32 *)ctx, &a, p);
+        q = fxGetOperand((s32 *)ctx, &a, p);
         i = n = *a;
         if (n < 0) {
             end = obj->modelCount;
@@ -2303,16 +2303,16 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
         FxDobj *dobj;
         s32 *c;
         u32 *r;
-        q = fn_800CBBE4((s32 *)ctx, &a, p);
+        q = fxGetOperand((s32 *)ctx, &a, p);
         i = *a;
         part = q[0];
         flags = q[2];
         r = q + 3;
         if (flags & 1) {
-            r = fn_800CBBE4((s32 *)ctx, &b, r);
+            r = fxGetOperand((s32 *)ctx, &b, r);
         }
         if (flags & 2) {
-            r = fn_800CBBE4((s32 *)ctx, &c, r);
+            r = fxGetOperand((s32 *)ctx, &c, r);
         }
         if (i < 0) {
             end = obj->modelCount;
@@ -2378,7 +2378,7 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
         s32 n;
         FxDobj *dobj;
         s32 end;
-        q = fn_800CBBE4((s32 *)ctx, &a, p);
+        q = fxGetOperand((s32 *)ctx, &a, p);
         i = n = *a;
         if (n < 0) {
             end = obj->modelCount;
@@ -2435,7 +2435,7 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
         s32 i, end, n;
         u16 part;
         s32 index;
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         i = n = *a;
         if (n < 0) {
             end = obj->modelCount;
@@ -2455,7 +2455,7 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
         s32 i, end, n;
         u16 part;
         s32 index;
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         i = n = *a;
         if (n < 0) {
             end = obj->modelCount;
@@ -2473,7 +2473,7 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
     }
     case 19: {
         s32 i, part, end, n;
-        q = fn_800CBBE4((s32 *)ctx, &a, p);
+        q = fxGetOperand((s32 *)ctx, &a, p);
         part = q[0];
         i = n = *a;
         if (n < 0) {
@@ -2694,7 +2694,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     switch (kind = (u8)(*p >> 16)) {
     case 0: {
         s32 i, end, j, jend, n;
-        q = fn_800CBBE4(ctx, &a, p);
+        q = fxGetOperand(ctx, &a, p);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -2720,7 +2720,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     }
     case 1: {
         s32 i, end, n;
-        q = fn_800CBBE4(ctx, &a, p);
+        q = fxGetOperand(ctx, &a, p);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -2736,7 +2736,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     }
     case 2: {
         s32 i, end, n;
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -2752,7 +2752,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     }
     case 3: {
         s32 i, end, n;
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -2768,7 +2768,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     }
     case 4: {
         s32 i, end, n;
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -2784,7 +2784,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     }
     case 5: {
         s32 i, end, n;
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -2803,7 +2803,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     case 8:
     case 9: {
         s32 i, end, n;
-        q = fn_800CBBE4(ctx, &a, p);
+        q = fxGetOperand(ctx, &a, p);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -2837,7 +2837,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     case 12:
     case 13: {
         s32 i, end, n;
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -2864,7 +2864,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     case 16:
     case 17: {
         s32 i, end, n;
-        q = fn_800CBBE4(ctx, &a, p);
+        q = fxGetOperand(ctx, &a, p);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -2892,7 +2892,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     case 20:
     case 21: {
         s32 i, end, n;
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -2917,7 +2917,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     case 22:
     case 23: {
         s32 i, end, n;
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -2941,7 +2941,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     case 27: {
         s32 i, end, n;
         f32 lo, hi;
-        q = fn_800CBBE4(ctx, &a, p);
+        q = fxGetOperand(ctx, &a, p);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -2980,7 +2980,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     case 28: {
         s32 i, end, n;
         f32 lo;
-        q = fn_800CBBE4(ctx, &a, p);
+        q = fxGetOperand(ctx, &a, p);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -2999,7 +2999,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     case 29: {
         s32 i, end, j, jend, n;
         s32 joint;
-        q = fn_800CBBE4(ctx, &a, p);
+        q = fxGetOperand(ctx, &a, p);
         joint = q[0];
         i = n = *a;
         if (n < 0) {
@@ -3056,7 +3056,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     }
     case 30: {
         s32 i, end, n;
-        q = fn_800CBBE4(ctx, &a, p);
+        q = fxGetOperand(ctx, &a, p);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -3080,7 +3080,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     }
     case 31: {
         s32 i, end, n;
-        q = fn_800CBBE4(ctx, &a, p);
+        q = fxGetOperand(ctx, &a, p);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -3097,7 +3097,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     case 32: {
         s32 i, end, n;
         u8 *cam;
-        q = fn_800CBBE4(ctx, &a, p);
+        q = fxGetOperand(ctx, &a, p);
         cam = (u8 *)fn_80046868(0);
         i = n = *a;
         if (n < 0) {
@@ -3118,7 +3118,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     case 33: {
         s32 i, start, end, n;
         s32 flags;
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         flags = q[1];
         start = n = *a;
         if (n < 0) {
@@ -3191,7 +3191,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
         s32 i, start, end, n;
         s32 flags;
         f32 sign;
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         flags = q[1];
         start = n = *a;
         if (n < 0) {
@@ -3265,7 +3265,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
         s32 i, start, end, n;
         s32 flags;
         f32 lo, hi;
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         lo = ((f32 *)q)[2];
         hi = ((f32 *)q)[3];
         flags = q[1];
@@ -3336,7 +3336,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     }
     case 37: {
         s32 i, end, n;
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -3351,15 +3351,15 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
         break;
     }
     case 38:
-        p = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
-        p = fn_800CBBE4(ctx, &c, p);
+        p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
+        p = fxGetOperand(ctx, &c, p);
         *a = (s32)obj->slots[*(s32 *)b]->model->joints[*c].jobj;
         break;
     case 39: {
         s32 joint;
         s32 i, end, n;
         u8 *cam;
-        q = fn_800CBBE4(ctx, &a, p);
+        q = fxGetOperand(ctx, &a, p);
         cam = (u8 *)fn_80046868(0);
         joint = q[0];
         i = n = *a;
@@ -3400,7 +3400,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
         s32 i, end, n;
         s32 dstCol, srcCol;
         f32 *mtx;
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         dstCol = (u16)(q[1] >> 16);
         srcCol = (u16)q[1];
         i = n = *a;
@@ -3410,7 +3410,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
         } else {
             end = i + 1;
         }
-        mtx = (f32 *)fn_800C5B7C(obj->owner->unk10C, (F7Src *)obj->owner->model, *(s32 *)b);
+        mtx = (f32 *)modelGetMappedJointMtx(obj->owner->unk10C, (F7Src *)obj->owner->model, *(s32 *)b);
         for (; i < end; i++) {
             d4_mtx_copy_col(obj->slots[i]->model->joints[q[0]].mtx, dstCol, (f32 (*)[4])mtx, srcCol);
         }
@@ -3418,7 +3418,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
         break;
     }
     case 41:
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         *a = (s32)obj->slots[*(s32 *)b]->model->joints[q[0]].mtx;
         p = q + 1;
         break;
@@ -3429,7 +3429,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
         s32 x, y;
         f32 r;
         D4Vec *center;
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         joint = q[0];
         center = (D4Vec *)b;
         yLo = (s32)(182.04445f * ((f32 *)q)[3]);
@@ -3459,7 +3459,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
     case 43: {
         s32 i, end, n;
         s32 axis;
-        q = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         joint = (u16)(q[1] >> 16);
         axis = (u16)q[1];
         i = n = *a;
@@ -3602,9 +3602,9 @@ u32 *fn_800D4BCC(u8 *arg0, u8 *arg1, u32 *arg2) {
     case 1:
     case 2: {
         s32 i, end;
-        q = fn_800CBD24(arg1, (u32 ***)&sp1C, (u32 **)&sp18, arg2);
+        q = fxGetTwoOperands(arg1, (u32 ***)&sp1C, (u32 **)&sp18, arg2);
         i = *sp1C;
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&sp14, q);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&sp14, q);
         if (i < 0) {
             end = obj->count;
             i = 0;
@@ -3625,7 +3625,7 @@ u32 *fn_800D4BCC(u8 *arg0, u8 *arg1, u32 *arg2) {
     case 3: {
         s32 i, end, j, jend;
         s32 n;
-        q = fn_800CBD24(arg1, (u32 ***)&sp1C, (u32 **)&sp18, arg2);
+        q = fxGetTwoOperands(arg1, (u32 ***)&sp1C, (u32 **)&sp18, arg2);
         i = n = *sp1C;
         if (n < 0) {
             end = obj->count;
@@ -3652,7 +3652,7 @@ u32 *fn_800D4BCC(u8 *arg0, u8 *arg1, u32 *arg2) {
     case 4: {
         s32 i, end;
         s32 n;
-        q = fn_800CBD24(arg1, (u32 ***)&sp1C, (u32 **)&sp18, arg2);
+        q = fxGetTwoOperands(arg1, (u32 ***)&sp1C, (u32 **)&sp18, arg2);
         i = n = *sp1C;
         if (n < 0) {
             end = obj->count;
@@ -3713,7 +3713,7 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
         D4Tev *val;
         FxAnimInt *e1;
         FxAnimFloat *e2;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         val = (D4Tev *)*b;
         e1 = (FxAnimInt *)fl_pop(lbl_801FF83C);
         if (e1 == NULL) {
@@ -3742,7 +3742,7 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
         s32 part;
         FxAnimFloat *last;
         D4Dobj *dobj;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         part = arg2[0];
         i = n = *b;
         if (n < 0) {
@@ -3819,7 +3819,7 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
         D4Dobj *dobj;
         FxAnimColor *last;
         f32 delta[4];
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         part = arg2[0];
         i = n = *b;
         if (n < 0) {
@@ -3901,7 +3901,7 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
         s32 n;
         FxAnimVec *last;
         f32 delta[3];
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = n = *b;
         if (n < 0) {
             end = obj->count;
@@ -3935,9 +3935,9 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
         FxAnimVec *last;
         f32 delta[3];
         FxVec *goal;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = *b;
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&goal, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&goal, arg2);
         if (i < 0) {
             end = obj->count;
             i = 0;
@@ -3970,7 +3970,7 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
         s32 joint, flags, mask;
         f32 *target;
         f32 accel[3];
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = n = *b;
         joint = (u16)(arg2[0] >> 16);
         flags = arg2[0] & 0xFFFF;
@@ -4066,10 +4066,10 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
         f32 *vel;
         f32 *acc;
         f32 accel[3];
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = *b;
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&vel, arg2);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&acc, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&vel, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&acc, arg2);
         joint = (u16)(arg2[0] >> 16);
         flags = arg2[0] & 0xFFFF;
         mask = arg2[1];
@@ -4158,7 +4158,7 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
     }
     case 9: {
         FxAnimInt *e;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         e = (FxAnimInt *)fl_pop(lbl_801FF83C);
         if (e == NULL) {
             return arg2;
@@ -4173,7 +4173,7 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
     }
     case 10: {
         FxAnimFloat *e;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         e = (FxAnimFloat *)fl_pop(lbl_801FF83C);
         if (e == NULL) {
             return arg2;
@@ -4189,7 +4189,7 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
     }
     case 11: {
         FxAnimIntAccel *e;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         e = (FxAnimIntAccel *)fl_pop(lbl_801FF83C);
         if (e == NULL) {
             return arg2 += 2;
@@ -4206,7 +4206,7 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
     }
     case 12: {
         FxAnimFloatAccel *e;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         e = (FxAnimFloatAccel *)fl_pop(lbl_801FF83C);
         if (e == NULL) {
             return arg2 += 2;
@@ -4229,7 +4229,7 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
         D4Dobj *dobj;
         D4Tev *tev;
         FxAnimFloat *last;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = n = *b;
         if (n < 0) {
             end = obj->count;
@@ -4273,7 +4273,7 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
     case 15: {
         FxList *node;
         s32 *e;
-        arg2 = fn_800CBBE4((s32 *)arg1, &a, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, &a, arg2);
         for (node = obj->anims.prev; (e = (s32 *)node->unk0) != (s32 *)1; node = node->prev) {
             if ((s32)e == *a) {
                 release_entry(e);
@@ -4302,13 +4302,13 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
         f32 *accel;
         FxVec pos;
         FxVec delta;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = *b;
         joint = arg2[0];
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&center, arg2 + 1);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&start, arg2);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&stop, arg2);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&accel, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&center, arg2 + 1);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&start, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&stop, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&accel, arg2);
         lo = (s32)(182.04445f * *start);
         hi = (s32)(182.04445f * *stop);
         if (i < 0) {
@@ -4352,14 +4352,14 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
         f32 *min;
         f32 *max;
         f32 *accel;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = *b;
         joint = (u16)(arg2[0] >> 16);
         flags = arg2[0] & 0xFFFF;
         mask = arg2[1];
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&min, arg2 + 2);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&max, arg2);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&accel, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&min, arg2 + 2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&max, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&accel, arg2);
         if (i < 0) {
             end = obj->count;
             i = 0;
@@ -4418,12 +4418,12 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
         f32 *accel;
         f32 dir[3];
         f32 x, y, speed;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = *b;
         joint = arg2[0];
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&min, arg2 + 1);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&max, arg2);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&accel, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&min, arg2 + 1);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&max, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&accel, arg2);
         if (i < 0) {
             end = obj->count;
             i = 0;
@@ -4464,13 +4464,13 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
         FxVec *axis;
         f32 dir[3];
         f32 speed;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = *b;
         joint = arg2[0];
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&min, arg2 + 1);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&max, arg2);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&accel, arg2);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&axis, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&min, arg2 + 1);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&max, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&accel, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&axis, arg2);
         d4_vec_normalize(axis, (FxVec *)dir);
         if (i < 0) {
             end = obj->count;
@@ -4510,13 +4510,13 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
         f32 mtx[3][4];
         f32 dir[3];
         f32 speed;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = *b;
         joint = arg2[0];
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&min, arg2 + 1);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&max, arg2);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&accel, arg2);
-        range = (f32 *)fn_800CBBE4((s32 *)arg1, (s32 **)&axis, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&min, arg2 + 1);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&max, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&accel, arg2);
+        range = (f32 *)fxGetOperand((s32 *)arg1, (s32 **)&axis, arg2);
         fn_800C56D0(mtx[0], (f32 *)axis);
         if (i < 0) {
             end = obj->count;
@@ -4560,15 +4560,15 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
         f32 *floor;
         f32 dir[3];
         f32 speed;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = *b;
         joint = arg2[0];
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&min, arg2 + 1);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&max, arg2);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&accel, arg2);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&axis, arg2);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&offset, arg2);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&floor, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&min, arg2 + 1);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&max, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&accel, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&axis, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&offset, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&floor, arg2);
         d4_vec_normalize(axis, (FxVec *)dir);
         if (i < 0) {
             end = obj->count;
@@ -4615,10 +4615,10 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
         f32 delta[3];
         s32 *joint;
         FxVec *goal;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = *b;
-        arg2 = fn_800CBBE4((s32 *)arg1, &joint, arg2);
-        arg2 = fn_800CBBE4((s32 *)arg1, (s32 **)&goal, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, &joint, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, (s32 **)&goal, arg2);
         if (i < 0) {
             end = obj->count;
             i = 0;
@@ -4656,7 +4656,7 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
     case 26: {
         FxAnimVec *e;
         f32 delta[3];
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         e = (FxAnimVec *)fl_pop(lbl_801FF83C);
         if (e == NULL) {
             return arg2 += 3;
@@ -4701,16 +4701,16 @@ u32 *fn_800D7DE4(u8 *arg0, u8 *ctx, u32 *p) {
 
     switch (kind) {
     case 0:
-        p = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
-        p = fn_800CBBE4((s32 *)ctx, (s32 **)&c, p);
+        p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
+        p = fxGetOperand((s32 *)ctx, (s32 **)&c, p);
         r = fn_8016BC70(*a, *b, *c);
         *(s32 *)(ctx + 0x5C) = r;
         *(s32 *)(ctx + 0x58) = r;
         break;
     case 1:
-        p = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
-        p = fn_800CBBE4((s32 *)ctx, (s32 **)&d, p);
-        p = fn_800CBBE4((s32 *)ctx, (s32 **)&e, p);
+        p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
+        p = fxGetOperand((s32 *)ctx, (s32 **)&d, p);
+        p = fxGetOperand((s32 *)ctx, (s32 **)&e, p);
         if (*p == 0) {
             r = fn_8016BBD8(*a, *b, *d, *e);
             *(s32 *)(ctx + 0x5C) = r;
@@ -4723,7 +4723,7 @@ u32 *fn_800D7DE4(u8 *arg0, u8 *ctx, u32 *p) {
         p += 1;
         break;
     case 2:
-        q = fn_800CBBE4((s32 *)ctx, (s32 **)&a, p);
+        q = fxGetOperand((s32 *)ctx, (s32 **)&a, p);
         r = psAddGeneratorAppSRT_begin(*a, (u8)*q);
         *(s32 *)(ctx + 0x5C) = r;
         p = q + 1;
@@ -4731,7 +4731,7 @@ u32 *fn_800D7DE4(u8 *arg0, u8 *ctx, u32 *p) {
         break;
     case 3: {
         u8 *cmd;
-        p = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         o = (D7DE4Obj *)*a;
         cmd = o->f20;
         cmd[0] = 0xE1;
@@ -4740,7 +4740,7 @@ u32 *fn_800D7DE4(u8 *arg0, u8 *ctx, u32 *p) {
     }
     case 4: {
         u8 *cmd;
-        p = fn_800CBBE4((s32 *)ctx, (s32 **)&a, p);
+        p = fxGetOperand((s32 *)ctx, (s32 **)&a, p);
         o = (D7DE4Obj *)*a;
         cmd = o->f20;
         cmd[0] = 0xE1;
@@ -4748,12 +4748,12 @@ u32 *fn_800D7DE4(u8 *arg0, u8 *ctx, u32 *p) {
         break;
     }
     case 5:
-        p = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         o = (D7DE4Obj *)*a;
         psSetUserFunc(o, lbl_8019A858[*b]);
         break;
     case 6:
-        p = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         psSetPointJObj(*b, *a);
         break;
     case 7:
@@ -4765,8 +4765,8 @@ u32 *fn_800D7DE4(u8 *arg0, u8 *ctx, u32 *p) {
         p += 3;
         break;
     case 9:
-        p = fn_800CBD24(ctx, (u32 ***)&a, (u32 **)&b, p);
-        p = fn_800CBBE4((s32 *)ctx, (s32 **)&g, p);
+        p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
+        p = fxGetOperand((s32 *)ctx, (s32 **)&g, p);
         r = fn_80165BC8(*a, *b, *g);
         *(s32 *)(ctx + 0x5C) = r;
         *(s32 *)(ctx + 0x58) = r;
@@ -4796,7 +4796,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         s32 i, end;
         s32 joint;
         s32 size;
-        r = fn_800CBBE4((s32 *)arg1, &a, arg2);
+        r = fxGetOperand((s32 *)arg1, &a, arg2);
         size = (s32)((f32 *)r)[1];
         joint = r[0];
         i = n = *a;
@@ -4821,7 +4821,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         break;
     }
     case 1:
-        r = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        r = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         *(s32 *)(arg1 + 0x58) = 0;
         *(s32 *)(arg1 + 0x5C) = 0;
         if ((hit = obj->slots[*b]->hit) == NULL) {
@@ -4848,7 +4848,7 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         arg2 = r + 5;
         break;
     case 2:
-        r = fn_800CBBE4((s32 *)arg1, &a, arg2);
+        r = fxGetOperand((s32 *)arg1, &a, arg2);
         fn_800345F8((u8 *)*a, r[0]);
         fn_800358AC((void *)*a, r[0]);
         arg2 = r + 1;
@@ -4862,9 +4862,9 @@ u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
         u32 guard;
         D8Face *face;
         s32 i;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
-        arg2 = fn_800CBBE4((s32 *)arg1, &c, arg2);
-        arg2 = fn_800CBBE4((s32 *)arg1, &d, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, &c, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, &d, arg2);
         def = (D8Fighter *)*c;
         atk = (D8Fighter *)*d;
         invincible = D8_IS_INVINCIBLE(atk);
@@ -4950,7 +4950,7 @@ u32 *fn_800D8660(D4Obj *obj, u8 *arg1, u32 *arg2) {
 
     switch (kind = (u8)(*arg2 >> 16)) {
     case 0:
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         cam = (D8Camera *)fn_80046868(0);
         switch (*b) {
         case 0:
@@ -4965,7 +4965,7 @@ u32 *fn_800D8660(D4Obj *obj, u8 *arg1, u32 *arg2) {
         }
         break;
     case 1:
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         cam = (D8Camera *)fn_80046868(0);
         switch (*b) {
         case 0:
@@ -4987,7 +4987,7 @@ u32 *fn_800D8660(D4Obj *obj, u8 *arg1, u32 *arg2) {
         s32 i, end;
         s32 n;
         D8Trail *e;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         i = n = *a;
         if (n < 0) {
             end = obj->count;
@@ -5030,7 +5030,7 @@ u32 *fn_800D8660(D4Obj *obj, u8 *arg1, u32 *arg2) {
         s32 tex;
         u8 *jobj;
         D8Bolt *e;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         tex = fn_8001A3C4("chr/cmn/1100", 0);
         jobj = obj->slots[*a]->model->joints[arg2[0]].jobj;
         e = fn_800E4388(0x420001, NULL, tex, jobj + 0x44, 0);
@@ -5055,7 +5055,7 @@ u32 *fn_800D8660(D4Obj *obj, u8 *arg1, u32 *arg2) {
     }
     case 5: {
         void *e;
-        arg2 = fn_800CBD24(arg1, (u32 ***)&a, (u32 **)&b, arg2);
+        arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         e = fn_800E3D80(arg2[0], *a, *b);
         if (e != NULL) {
             *(void **)(arg1 + 0x5C) = e;
@@ -5066,7 +5066,7 @@ u32 *fn_800D8660(D4Obj *obj, u8 *arg1, u32 *arg2) {
         break;
     }
     case 6:
-        arg2 = fn_800CBBE4((s32 *)arg1, &a, arg2);
+        arg2 = fxGetOperand((s32 *)arg1, &a, arg2);
         HSD_GObjFree(*(void **)a);
         break;
     case 7:
@@ -5095,10 +5095,10 @@ s32 fn_800D8BAC(s32 a, s32 b, s32 arg2) {
 }
 
 s32 *fn_800D8BE8(s32 a, u8 *arg1, s32 *arg2) {
-    extern u32 fn_800C5B7C(void *, void *, s32);
+    extern u32 modelGetMappedJointMtx(void *, void *, s32);
     u32 r;
     *(s32 *)(lbl_801A8D78 + 0x60) = *arg2;
-    r = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
+    r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
     *(u32 *)(lbl_801A8D78 + 0x864) = r;
     if (r != 0) {
         fn_80008544(0x10, 0x800, 1);
@@ -5107,8 +5107,8 @@ s32 *fn_800D8BE8(s32 a, u8 *arg1, s32 *arg2) {
 }
 
 s32 *fn_800D8C58(s32 a, u8 *arg1, s32 *arg2) {
-    extern u32 fn_800C5B7C(void *, void *, s32);
-    u32 r = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
+    extern u32 modelGetMappedJointMtx(void *, void *, s32);
+    u32 r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
     *(u32 *)(lbl_801A8D78 + 0x864) = r;
     if (r != 0) {
         *(s32 *)(lbl_801A8D78 + 0x60) = arg2[1];
@@ -5120,9 +5120,9 @@ s32 *fn_800D8C58(s32 a, u8 *arg1, s32 *arg2) {
 }
 
 s32 *fn_800D8CD0(s32 a, u8 *arg1, s32 *arg2) {
-    extern s32 fn_800C5B7C(void *, void *, s32);
-    *(s32 *)(lbl_801A8D78 + 0x864) = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    *(s32 *)(lbl_801A8D78 + 0x868) = fn_800C5B7C(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[1]);
+    extern s32 modelGetMappedJointMtx(void *, void *, s32);
+    *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
+    *(s32 *)(lbl_801A8D78 + 0x868) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[1]);
     if (*(u32 *)(lbl_801A8D78 + 0x864) != 0 && *(u32 *)(lbl_801A8D78 + 0x868) != 0) {
         fn_80008544(0x10, 0x800, 1);
     }

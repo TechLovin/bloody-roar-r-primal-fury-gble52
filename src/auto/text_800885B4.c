@@ -3,10 +3,10 @@
 
 void fn_800ABDBC(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
 extern void *memcpy(void *, const void *, unsigned long);
-extern void fn_800A76F0(s16, s16);
+extern void textPutPos(s16, s16);
 extern void fn_800A711C(u8, u8, u8);
-extern void fn_800A73DC(u32);
-extern void fn_800A6B0C(u32);
+extern void textPutColor(u32);
+extern void textPutStringPtr(u32);
 extern void fn_800A6CD8(s32, s32);
 extern void fn_800A6050(s32);
 extern void *memcpy(void *, const void *, u32);
@@ -16,13 +16,13 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 }
 
 s32 fn_8008ED30(void);
-s32 fn_8008F5E8(s32, s32, s32, s32);
+s32 sndRequest(s32, s32, s32, s32);
 void fn_800A5ED8(s32, s32);
 void fn_800A5F34(s16 arg0, s32 arg1);
 void fn_800A5F90(s8 a, s8 b, s8 c);
-void fn_800A600C(s16 arg0, s16 arg1);
-void fn_800A6038(s16 arg0, s16 arg1);
-void fn_800A6218(void);
+void spriteCurSetPos(s16 arg0, s16 arg1);
+void spriteCurSetSize(s16 arg0, s16 arg1);
+void spriteCurClear(void);
 typedef struct Obj8008AF5C {
     s32 unk0;
     s32 unk4;
@@ -99,21 +99,21 @@ typedef struct Glob800897FC {
     Slot800897FC *slot;
 } Glob800897FC;
 extern Glob800897FC lbl_801AAFF8;
-s32 fn_800083E8(s32 arg0);
+s32 taskSendAll(s32 arg0);
 extern s32 fn_8001A3C4(s32, s32);
 extern u32 lbl_801A8C34[];
 extern s32 fn_8000CAD4(s32);
 extern s32 fn_8000E06C(void *, s32);
 extern s32 fn_8000E338(s32);
 extern s32 fn_800A5AC4(s32, s32);
-s32 *fn_80007F88(s32, void *, s32);
+s32 *taskCreate(s32, void *, s32);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA1F8[];
 extern s16 lbl_801AA188[];
 void *memset(void *, int, unsigned long);
 s32 *fn_80007EFC(s32 arg0, void *arg1, s32 arg2);
-s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
-void fn_800085D0();
+s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
+void taskDelete();
 s32 fn_8000CAD4(s32 arg0);
 s32 fn_8000DE60(void *arg0, s32 flags);
 s32 fn_8000E06C(void *arg0, s32 flags);
@@ -123,16 +123,16 @@ void *memcpy(void *, const void *, unsigned long);
 extern s16 lbl_801AA188[];
 void *memcpy(void *, const void *, unsigned long);
 extern void *memset(void *, int, u32);
-extern void fn_800A76F0(s16, s16);
+extern void textPutPos(s16, s16);
 extern void fn_800A711C(u8, u8, u8);
-extern void fn_800A73DC(u32);
-extern void fn_800A6B0C(u32);
-void fn_800A7B30(u32);
-void fn_800A73DC(u32);
-void fn_800A71CC(u8, u8);
-void fn_800A76F0(s16, s16);
-void fn_800A6BB0(const char *);
-void fn_800A7A8C(u32);
+extern void textPutColor(u32);
+extern void textPutStringPtr(u32);
+void textPutFlagsOr(u32);
+void textPutColor(u32);
+void textPutSize(u8, u8);
+void textPutPos(s16, s16);
+void textPutString(const char *);
+void textPutFlagsAnd(u32);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
@@ -148,7 +148,7 @@ s32 fn_80088750(s32);
 s32 fn_800885B4();
 s32 fn_800885B4(void) {
     extern char fn_800885F0[];
-    s32 *p = fn_80007F88(5, fn_800885F0, 0x10);
+    s32 *p = taskCreate(5, fn_800885F0, 0x10);
     *p = 0;
     return 0;
 }
@@ -178,7 +178,7 @@ s32 fn_800885F0(s32 *arg0, u32 arg1) {
         break;
     case 2:
         if (*(u32 *)((u8 *)&lbl_801A8C34 + 0x28) & 0x100) {
-            fn_8008F5E8(0x300, 0x225, 0x7F00, 0);
+            sndRequest(0x300, 0x225, 0x7F00, 0);
         } else if (*(u32 *)((u8 *)&lbl_801A8C34 + 0x28) & 0x200) {
             arg0[0] = 0xF0;
         }
@@ -192,7 +192,7 @@ s32 fn_800885F0(s32 *arg0, u32 arg1) {
         break;
     case 0xF1:
         arg0[0] = -1;
-        fn_800085D0(arg0);
+        taskDelete(arg0);
         break;
     }
     return 0;
@@ -208,7 +208,7 @@ s32 fn_80088750(s32 arg0) {
 
     switch (arg0) {
     case 0:
-        p = fn_80007F88(5, fn_8008882C, 0x10);
+        p = taskCreate(5, fn_8008882C, 0x10);
         fn_8000CAD4(0x2000);
         t = fn_8000E06C(lbl_801876C4, 0);
         fn_800A5AC4(fn_8001A3C4((s32)lbl_801876D8, 0x800), 0x69);
@@ -216,7 +216,7 @@ s32 fn_80088750(s32 arg0) {
         fn_8000CAD4(0);
         break;
     case 1:
-        p = fn_80007F88(5, fn_80088CE4, 0x10);
+        p = taskCreate(5, fn_80088CE4, 0x10);
         break;
     }
     p[0] = 0;
@@ -226,19 +226,19 @@ s32 fn_80088750(s32 arg0) {
 
 extern u8 lbl_80187508[];
 s32 fn_8008882C(s32 *arg0, u32 arg1) {
-    extern void fn_800085D0(s32 *);
+    extern void taskDelete(s32 *);
     extern void fn_800A5F34(s32, s32);
     extern void fn_800A5F90(s32, s32, s32);
-    extern void fn_800A600C(s32, s32);
-    extern void fn_800A6038(s32, s32);
+    extern void spriteCurSetPos(s32, s32);
+    extern void spriteCurSetSize(s32, s32);
     extern void fn_800A6050(u32);
-    extern void fn_800A6218(void);
-    extern void fn_800A6BB0(u8 *);
-    extern void fn_800A71CC(s32, s32);
-    extern void fn_800A73DC(s32);
-    extern void fn_800A76F0(s32, s32);
-    extern void fn_800A7A8C(s32);
-    extern void fn_800A7B30(s32);
+    extern void spriteCurClear(void);
+    extern void textPutString(u8 *);
+    extern void textPutSize(s32, s32);
+    extern void textPutColor(s32);
+    extern void textPutPos(s32, s32);
+    extern void textPutFlagsAnd(s32);
+    extern void textPutFlagsOr(s32);
     u8 *base = lbl_80187508;
     u8 *str = NULL;
     if (arg1 != 0) {
@@ -299,47 +299,47 @@ s32 fn_8008882C(s32 *arg0, u32 arg1) {
         case 39: arg0[3] = 0; str = base + 0xbdc; break;
         case 40: arg0[3] = 1; str = base + 0xc30; break;
         }
-        fn_800A73DC(-1);
-        fn_800A7B30(0x13);
-        fn_800A71CC(0x18, 0x18);
-        fn_800A76F0(0x10, 0x96);
+        textPutColor(-1);
+        textPutFlagsOr(0x13);
+        textPutSize(0x18, 0x18);
+        textPutPos(0x10, 0x96);
         if (str != NULL) {
-            fn_800A6BB0(str);
+            textPutString(str);
         }
         if (arg0[3] == 0) {
-            fn_800A71CC(0x18, 0x18);
-            fn_800A76F0(0x10, 0x12C);
-            fn_800A6BB0(base + 0xc74);
-            fn_800A7A8C(-4);
-            fn_800A7A8C(-0x31);
+            textPutSize(0x18, 0x18);
+            textPutPos(0x10, 0x12C);
+            textPutString(base + 0xc74);
+            textPutFlagsAnd(-4);
+            textPutFlagsAnd(-0x31);
         } else {
-            fn_800A71CC(0x18, 0x18);
-            fn_800A76F0(0x10, 0x12C);
-            fn_800A6BB0(base + 0xc90);
-            fn_800A7A8C(-4);
-            fn_800A7A8C(-0x31);
+            textPutSize(0x18, 0x18);
+            textPutPos(0x10, 0x12C);
+            textPutString(base + 0xc90);
+            textPutFlagsAnd(-4);
+            textPutFlagsAnd(-0x31);
         }
         fn_800A5F34(0x69, 4);
         fn_800A5F90(0, 0, 0);
-        fn_800A600C(0x140, 0xF0);
+        spriteCurSetPos(0x140, 0xF0);
         fn_800A6050(0x841F00FF);
-        fn_800A6038(0x280, 0x1E0);
-        fn_800A6218();
+        spriteCurSetSize(0x280, 0x1E0);
+        spriteCurClear();
         break;
     case 0xF0:
         arg0[0] = 0xF1;
         break;
     case 0xF1:
         arg0[0] = -1;
-        fn_800085D0(arg0);
+        taskDelete(arg0);
         break;
     }
     return 0;
 }
 
 s32 fn_80088CE4(s32 *arg0, u32 arg1) {
-    extern void fn_800C4480(s32, s32, s32);
-    extern void fn_800085D0(void);
+    extern void mcDrawMessage(s32, s32, s32);
+    extern void taskDelete(void);
     s32 saved;
     s32 pad[2];
     if (arg1 != 0) {
@@ -365,68 +365,68 @@ s32 fn_80088CE4(s32 *arg0, u32 arg1) {
             *(s32 *)(lbl_801A8D78 + 0x1368) = 1;
         }
         switch ((u32)arg0[2]) {
-        case 0x0: case 0x1: fn_800C4480(0, 0, 8); break;
-        case 0x2: case 0x3: fn_800C4480(0, 1, 8); break;
-        case 0x4: case 0x5: fn_800C4480(0, 2, 8); break;
-        case 0x6: case 0x7: fn_800C4480(0, 3, 8); break;
-        case 0x8: case 0x9: fn_800C4480(0, 4, 8); break;
-        case 0xC: case 0xD: fn_800C4480(0, 6, 8); break;
-        case 0xE: case 0xF: fn_800C4480(0, 7, 8); break;
-        case 0x10: case 0x11: fn_800C4480(0, 0xE, 8); break;
-        case 0x12: case 0x13: fn_800C4480(0, 0xF, 8); break;
-        case 0x14: case 0x15: fn_800C4480(0, 0x10, 8); break;
-        case 0x16: case 0x17: fn_800C4480(0, 0x11, 8); break;
-        case 0x18: case 0x19: fn_800C4480(0, 0x12, 8); break;
-        case 0x1A: case 0x1B: fn_800C4480(0, 0x13, 8); break;
-        case 0x1C: case 0x1D: fn_800C4480(0, 0x14, 8); break;
-        case 0x1E: case 0x1F: fn_800C4480(0, 0x15, 8); break;
-        case 0x20: case 0x21: fn_800C4480(0, 0x16, 8); break;
-        case 0x22: case 0x23: fn_800C4480(0, 0x17, 8); break;
-        case 0x24: case 0x25: fn_800C4480(0, 0x18, 8); break;
-        case 0x26: case 0x27: fn_800C4480(0, 0x19, 8); break;
-        case 0x28: case 0x29: fn_800C4480(0, 0x1A, 8); break;
-        case 0x2A: case 0x2B: fn_800C4480(0, 0x1B, 8); break;
-        case 0x2C: case 0x2D: fn_800C4480(0, 0x1C, 8); break;
-        case 0x2E: case 0x2F: fn_800C4480(0, 0x1D, 8); break;
-        case 0x30: case 0x31: fn_800C4480(0, 0x1E, 8); break;
-        case 0x32: case 0x33: fn_800C4480(0, 0x1F, 8); break;
-        case 0x34: case 0x35: fn_800C4480(0, 0x20, 8); break;
-        case 0x36: case 0x37: fn_800C4480(0, 0x21, 8); break;
-        case 0x38: case 0x39: fn_800C4480(0, 0x22, 8); break;
-        case 0x3A: case 0x3B: fn_800C4480(0, 0x23, 8); break;
-        case 0x3C: case 0x3D: fn_800C4480(0, 0x24, 8); break;
-        case 0x3E: case 0x3F: fn_800C4480(0, 0x25, 8); break;
-        case 0x40: case 0x41: fn_800C4480(0, 0x26, 8); break;
-        case 0x42: case 0x43: fn_800C4480(0, 0x27, 8); break;
-        case 0x44: case 0x45: fn_800C4480(0, 0x28, 8); break;
-        case 0x46: case 0x47: fn_800C4480(0, 0x29, 8); break;
-        case 0x48: case 0x49: fn_800C4480(0, 0x2A, 8); break;
-        case 0x4A: case 0x4B: fn_800C4480(0, 0x2B, 8); break;
-        case 0x4C: case 0x4D: fn_800C4480(0, 0x2C, 8); break;
-        case 0x4E: case 0x4F: fn_800C4480(0, 0x2D, 8); break;
-        case 0x50: case 0x51: fn_800C4480(0, 0x2F, 8); break;
-        case 0x52: case 0x53: fn_800C4480(0, 0x30, 8); break;
-        case 0x54: case 0x55: fn_800C4480(0, 0x31, 8); break;
-        case 0x56: case 0x57: fn_800C4480(0, 0x32, 8); break;
-        case 0x58: case 0x59: fn_800C4480(0, 0x33, 8); break;
-        case 0x5A: case 0x5B: fn_800C4480(0, 0x34, 8); break;
-        case 0x5C: case 0x5D: fn_800C4480(0, 0x36, 8); break;
-        case 0x5E: case 0x5F: fn_800C4480(0, 0x38, 8); break;
-        case 0x60: case 0x61: fn_800C4480(0, 0x39, 8); break;
-        case 0x62: case 0x63: fn_800C4480(0, 0x3A, 8); break;
-        case 0x64: case 0x65: fn_800C4480(0, 0x3B, 8); break;
-        case 0x66: case 0x67: fn_800C4480(0, 0x3C, 8); break;
-        case 0x68: case 0x69: fn_800C4480(0, 0x3D, 8); break;
-        case 0x6A: case 0x6B: fn_800C4480(0, 0x3E, 8); break;
-        case 0x6C: case 0x6D: fn_800C4480(0, 0x3F, 8); break;
-        case 0x6E: case 0x6F: fn_800C4480(0, 0x40, 8); break;
-        case 0x70: case 0x71: fn_800C4480(0, 0x41, 8); break;
-        case 0x72: case 0x73: fn_800C4480(0, 0x42, 8); break;
-        case 0x74: case 0x75: fn_800C4480(0, 0x43, 8); break;
-        case 0x76: case 0x77: fn_800C4480(0, 0x44, 8); break;
-        case 0x78: case 0x79: fn_800C4480(0, 0x45, 8); break;
-        case 0x7A: case 0x7B: fn_800C4480(0, 0x46, 8); break;
-        case 0x7C: case 0x7D: fn_800C4480(0, 0x48, 8); break;
+        case 0x0: case 0x1: mcDrawMessage(0, 0, 8); break;
+        case 0x2: case 0x3: mcDrawMessage(0, 1, 8); break;
+        case 0x4: case 0x5: mcDrawMessage(0, 2, 8); break;
+        case 0x6: case 0x7: mcDrawMessage(0, 3, 8); break;
+        case 0x8: case 0x9: mcDrawMessage(0, 4, 8); break;
+        case 0xC: case 0xD: mcDrawMessage(0, 6, 8); break;
+        case 0xE: case 0xF: mcDrawMessage(0, 7, 8); break;
+        case 0x10: case 0x11: mcDrawMessage(0, 0xE, 8); break;
+        case 0x12: case 0x13: mcDrawMessage(0, 0xF, 8); break;
+        case 0x14: case 0x15: mcDrawMessage(0, 0x10, 8); break;
+        case 0x16: case 0x17: mcDrawMessage(0, 0x11, 8); break;
+        case 0x18: case 0x19: mcDrawMessage(0, 0x12, 8); break;
+        case 0x1A: case 0x1B: mcDrawMessage(0, 0x13, 8); break;
+        case 0x1C: case 0x1D: mcDrawMessage(0, 0x14, 8); break;
+        case 0x1E: case 0x1F: mcDrawMessage(0, 0x15, 8); break;
+        case 0x20: case 0x21: mcDrawMessage(0, 0x16, 8); break;
+        case 0x22: case 0x23: mcDrawMessage(0, 0x17, 8); break;
+        case 0x24: case 0x25: mcDrawMessage(0, 0x18, 8); break;
+        case 0x26: case 0x27: mcDrawMessage(0, 0x19, 8); break;
+        case 0x28: case 0x29: mcDrawMessage(0, 0x1A, 8); break;
+        case 0x2A: case 0x2B: mcDrawMessage(0, 0x1B, 8); break;
+        case 0x2C: case 0x2D: mcDrawMessage(0, 0x1C, 8); break;
+        case 0x2E: case 0x2F: mcDrawMessage(0, 0x1D, 8); break;
+        case 0x30: case 0x31: mcDrawMessage(0, 0x1E, 8); break;
+        case 0x32: case 0x33: mcDrawMessage(0, 0x1F, 8); break;
+        case 0x34: case 0x35: mcDrawMessage(0, 0x20, 8); break;
+        case 0x36: case 0x37: mcDrawMessage(0, 0x21, 8); break;
+        case 0x38: case 0x39: mcDrawMessage(0, 0x22, 8); break;
+        case 0x3A: case 0x3B: mcDrawMessage(0, 0x23, 8); break;
+        case 0x3C: case 0x3D: mcDrawMessage(0, 0x24, 8); break;
+        case 0x3E: case 0x3F: mcDrawMessage(0, 0x25, 8); break;
+        case 0x40: case 0x41: mcDrawMessage(0, 0x26, 8); break;
+        case 0x42: case 0x43: mcDrawMessage(0, 0x27, 8); break;
+        case 0x44: case 0x45: mcDrawMessage(0, 0x28, 8); break;
+        case 0x46: case 0x47: mcDrawMessage(0, 0x29, 8); break;
+        case 0x48: case 0x49: mcDrawMessage(0, 0x2A, 8); break;
+        case 0x4A: case 0x4B: mcDrawMessage(0, 0x2B, 8); break;
+        case 0x4C: case 0x4D: mcDrawMessage(0, 0x2C, 8); break;
+        case 0x4E: case 0x4F: mcDrawMessage(0, 0x2D, 8); break;
+        case 0x50: case 0x51: mcDrawMessage(0, 0x2F, 8); break;
+        case 0x52: case 0x53: mcDrawMessage(0, 0x30, 8); break;
+        case 0x54: case 0x55: mcDrawMessage(0, 0x31, 8); break;
+        case 0x56: case 0x57: mcDrawMessage(0, 0x32, 8); break;
+        case 0x58: case 0x59: mcDrawMessage(0, 0x33, 8); break;
+        case 0x5A: case 0x5B: mcDrawMessage(0, 0x34, 8); break;
+        case 0x5C: case 0x5D: mcDrawMessage(0, 0x36, 8); break;
+        case 0x5E: case 0x5F: mcDrawMessage(0, 0x38, 8); break;
+        case 0x60: case 0x61: mcDrawMessage(0, 0x39, 8); break;
+        case 0x62: case 0x63: mcDrawMessage(0, 0x3A, 8); break;
+        case 0x64: case 0x65: mcDrawMessage(0, 0x3B, 8); break;
+        case 0x66: case 0x67: mcDrawMessage(0, 0x3C, 8); break;
+        case 0x68: case 0x69: mcDrawMessage(0, 0x3D, 8); break;
+        case 0x6A: case 0x6B: mcDrawMessage(0, 0x3E, 8); break;
+        case 0x6C: case 0x6D: mcDrawMessage(0, 0x3F, 8); break;
+        case 0x6E: case 0x6F: mcDrawMessage(0, 0x40, 8); break;
+        case 0x70: case 0x71: mcDrawMessage(0, 0x41, 8); break;
+        case 0x72: case 0x73: mcDrawMessage(0, 0x42, 8); break;
+        case 0x74: case 0x75: mcDrawMessage(0, 0x43, 8); break;
+        case 0x76: case 0x77: mcDrawMessage(0, 0x44, 8); break;
+        case 0x78: case 0x79: mcDrawMessage(0, 0x45, 8); break;
+        case 0x7A: case 0x7B: mcDrawMessage(0, 0x46, 8); break;
+        case 0x7C: case 0x7D: mcDrawMessage(0, 0x48, 8); break;
         }
         *(s32 *)(lbl_801A8D78 + 0x1368) = saved;
         break;
@@ -435,7 +435,7 @@ s32 fn_80088CE4(s32 *arg0, u32 arg1) {
         break;
     case 0xF1:
         *arg0 = -1;
-        fn_800085D0();
+        taskDelete();
         break;
     }
     return 0;
@@ -446,7 +446,7 @@ s32 *fn_80089318(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 *d;
     f32 *sf = (f32 *)arg0;
     if (arg3 == 0) {
-        d = fn_80007F88(0x14, fn_8008962C, 0x14C);
+        d = taskCreate(0x14, fn_8008962C, 0x14C);
     } else {
         d = fn_80007EFC(0x14, fn_8008962C, 0x14C);
     }
@@ -598,7 +598,7 @@ s32 fn_8008962C(s32 *arg0, u32 arg1) {
     case 0xF1:
         *obj->unk44 = 0;
         obj->unk0 = -1;
-        fn_800085D0(arg0);
+        taskDelete(arg0);
         break;
     }
     return 0;
@@ -615,7 +615,7 @@ static inline void send_800897FC(Obj8008AF5C *arg0) {
     lbl_801AAFF8.slot->unk34 = 0xE;
     lbl_801AAFF8.slot->unk38 = arg0->unkD4;
     setVec4_800897FC(lbl_801AAFF8.slot->unk48, arg0->unk12C[0], arg0->unk12C[1], arg0->unk12C[2], arg0->unk12C[3]);
-    fn_800083E8(0x100);
+    taskSendAll(0x100);
 }
 
 /* Where the current jump command leads: its operand is an offset into the script data. */
@@ -907,7 +907,7 @@ void fn_800897FC(Obj8008AF5C *arg0) {
                     arg0->unk14 = jumpTarget_800897FC(arg0);
                     break;
                 case 0x4000000:
-                    fn_8008F5E8(0x300, arg0->unk14[1], 0x7F00, arg0->unk14[2]);
+                    sndRequest(0x300, arg0->unk14[1], 0x7F00, arg0->unk14[2]);
                     arg0->unk14 += 3;
                     break;
                 case 0x40000000:
@@ -1124,38 +1124,38 @@ void fn_8008AF5C(void *p) {
     extern void fn_800A5F90(u8, u8, u8);
     extern void fn_800A5FDC(s32);
     extern void fn_800A5FF8(u8);
-    extern void fn_800A600C(s16, s16);
+    extern void spriteCurSetPos(s16, s16);
     extern void fn_800A6024(s16);
-    extern void fn_800A6038(s16, s16);
+    extern void spriteCurSetSize(s16, s16);
     extern void fn_800A6050(s32);
     extern void fn_800A60AC(f32);
     extern void fn_800A60EC(f32, s32);
     extern void fn_800A6150(void *);
-    extern void fn_800A6218(void);
-    extern void fn_800A6B0C(s32);
+    extern void spriteCurClear(void);
+    extern void textPutStringPtr(s32);
     extern void fn_800A6CD8(s32, s32);
     extern void fn_800A711C(u8, u8, s8);
-    extern void fn_800A73DC(s32);
-    extern void fn_800A76F0(s16, s16);
-    extern void fn_800A7A8C(s32);
-    extern void fn_800A7B30(s32);
+    extern void textPutColor(s32);
+    extern void textPutPos(s16, s16);
+    extern void textPutFlagsAnd(s32);
+    extern void textPutFlagsOr(s32);
     extern void fn_800ABDBC(u16, void *, void *, s32, s32, s32, void *, u16, f32);
     switch (arg0->unk4 & 0x7F) {
     case 1:
-        fn_800A76F0(arg0->unk4C >> 16, arg0->unk54 >> 16);
+        textPutPos(arg0->unk4C >> 16, arg0->unk54 >> 16);
         fn_800A711C(arg0->unk64, arg0->unk6C, arg0->unk74);
-        fn_800A73DC(arg0->unk5C);
-        fn_800A7B30(arg0->unk48);
-        fn_800A6B0C(arg0->unkDC);
-        fn_800A7A8C(~arg0->unk48);
+        textPutColor(arg0->unk5C);
+        textPutFlagsOr(arg0->unk48);
+        textPutStringPtr(arg0->unkDC);
+        textPutFlagsAnd(~arg0->unk48);
         break;
     case 2:
-        fn_800A76F0(arg0->unk4C >> 16, arg0->unk54 >> 16);
+        textPutPos(arg0->unk4C >> 16, arg0->unk54 >> 16);
         fn_800A711C(arg0->unk64, arg0->unk6C, arg0->unk74);
-        fn_800A73DC(arg0->unk5C);
-        fn_800A7B30(arg0->unk48);
+        textPutColor(arg0->unk5C);
+        textPutFlagsOr(arg0->unk48);
         fn_800A6CD8(arg0->unkD4, arg0->unkD8);
-        fn_800A7A8C(~arg0->unk48);
+        textPutFlagsAnd(~arg0->unk48);
         break;
     case 0x80:
         break;
@@ -1168,8 +1168,8 @@ void fn_8008AF5C(void *p) {
         }
         fn_800A5F90(arg0->unkE8, arg0->unkE9, arg0->unkEA);
         fn_800A5FF8(arg0->unkEB);
-        fn_800A600C(arg0->unk4C / 65536, arg0->unk54 / 65536);
-        fn_800A6038(arg0->unk64, arg0->unk6C);
+        spriteCurSetPos(arg0->unk4C / 65536, arg0->unk54 / 65536);
+        spriteCurSetSize(arg0->unk64, arg0->unk6C);
         fn_800A6024(arg0->unkEC);
         fn_800A6050(arg0->unk5C);
         fn_800A60AC(arg0->unkF0);
@@ -1178,7 +1178,7 @@ void fn_8008AF5C(void *p) {
         fn_800A60EC(arg0->unk8C, 0x800);
         fn_800A6150(arg0->unk94);
         fn_800A5FDC(arg0->unk48);
-        fn_800A6218();
+        spriteCurClear();
         break;
     case 0x40:
         fn_800ABDBC(arg0->unkF8, arg0->unkFC, arg0->unk114, arg0->unk5C, arg0->unk124, arg0->unk128, arg0->unk94, arg0->unk48, arg0->unk8C);

@@ -25,10 +25,10 @@ extern void fn_800BF6CC(s32, s32);
 extern u32 lbl_801A8C34[];
 extern f32 *lbl_801FF46C;
 extern char lbl_801A8760[];
-extern int fn_80007870();
+extern int heapAlloc();
 extern s32 lbl_80197DB8[];
 extern s32 fn_800BFDD4(s32 *, u32);
-s32 *fn_80007F88(s32, void *, s32);
+s32 *taskCreate(s32, void *, s32);
 extern u8 lbl_801A8D78[];
 extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
@@ -39,13 +39,13 @@ void fn_800072EC(void);
 void fn_80007420(void);
 void fn_80007564(void);
 void *memset(void *, int, unsigned long);
-void fn_800077F8();
-int fn_80007870();
-s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
-void fn_800085D0();
-void fn_80009DF8(void);
+void heapFree();
+int heapAlloc();
+s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
+void taskDelete();
+void padUpdate(void);
 s32 fn_8000BC78(s32 arg0);
-extern void fn_800077F8(void *, s32);
+extern void heapFree(void *, s32);
 s32 fn_8000D294(void);
 extern u8 lbl_801AA6A0[];
 void fn_80021D60();
@@ -66,8 +66,8 @@ s32 fn_800BF1FC(s32);
 void fn_800C0414(s32);
 void fn_800C1678(s32);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-extern void fn_800085D0();
-extern s32 *fn_80007F88(s32, void *, s32);
+extern void taskDelete();
+extern s32 *taskCreate(s32, void *, s32);
 void fn_800BD7EC(void) {
     extern s32 lbl_801FF7C8;
     extern s32 lbl_801FF7F8;
@@ -1354,9 +1354,9 @@ int fn_800BF774(s32 arg0) {
     extern void fn_800072EC(void);
     extern void fn_80007420(s32);
     extern void fn_80007564(void);
-    extern void fn_800077F8(void *, void *);
-    extern void *fn_80007870(void *, s32);
-    extern void fn_80009DF8(void);
+    extern void heapFree(void *, void *);
+    extern void *heapAlloc(void *, s32);
+    extern void padUpdate(void);
     extern void fn_8000D294(s32);
     extern void fn_800BD87C(s32);
     extern s32 fn_800BDA5C(s32);
@@ -1375,7 +1375,7 @@ int fn_800BF774(s32 arg0) {
     extern s32 fn_800C3E38(s32);
     extern s32 fn_800C40A8(s32);
     extern s32 fn_800C414C(s32, void *, s32);
-    extern void fn_800C4480(s32, s32, s32);
+    extern void mcDrawMessage(s32, s32, s32);
     extern void *memset(void *, int, u32);
     typedef struct { s32 state; s32 pad; s16 cnt; } St;
     St *st;
@@ -1386,7 +1386,7 @@ int fn_800BF774(s32 arg0) {
         return 0;
     }
     lbl_801FF804 = 1;
-    st = (St *)fn_80007870(lbl_801A8760, 0x38);
+    st = (St *)heapAlloc(lbl_801A8760, 0x38);
     st->state = 0;
     if (arg0 == 0) {
         fn_80007420(0);
@@ -1396,14 +1396,14 @@ int fn_800BF774(s32 arg0) {
         ((u32 *)lbl_801A8D78)[0xF] = 0;
         fn_80007108();
         fn_8000D294(0);
-        fn_80009DF8();
+        padUpdate();
         switch (st->state) {
         case 0:
             fn_800BD87C(1);
             lbl_801FED98.a = 0;
             lbl_801FED98.b = 0;
             st->cnt = 0x1E;
-            lbl_801FF800 = fn_80007870(lbl_801A8760, 0x2000);
+            lbl_801FF800 = heapAlloc(lbl_801A8760, 0x2000);
             memset(lbl_801FF800, 0xFF, 0x2000);
             if (lbl_801FF800 == NULL) {
                 spC = 0x1A;
@@ -1415,7 +1415,7 @@ int fn_800BF774(s32 arg0) {
             break;
         case 1:
             if (--st->cnt > 0) {
-                fn_800C4480(0, 0xE, 8);
+                mcDrawMessage(0, 0xE, 8);
                 if (fn_800C3DD0(0) != 0) {
                     break;
                 }
@@ -1428,7 +1428,7 @@ int fn_800BF774(s32 arg0) {
             }
             st->state++;
         case 2:
-            fn_800C4480(0, 0xE, 8);
+            mcDrawMessage(0, 0xE, 8);
             if ((spC = fn_800C3E38(0)) != 0) {
                 st->cnt = 0;
                 st->state = 0xC2;
@@ -1442,11 +1442,11 @@ int fn_800BF774(s32 arg0) {
                 st->state++;
                 goto c4;
             }
-            fn_800C4480(0, 0xE, 8);
+            mcDrawMessage(0, 0xE, 8);
             break;
         case 4:
         c4:
-            fn_800C4480(0, 0xE, 8);
+            mcDrawMessage(0, 0xE, 8);
             if (fn_800BDA80(0) != 0) {
                 st->cnt = 0;
                 st->state = 0xC1;
@@ -1460,7 +1460,7 @@ int fn_800BF774(s32 arg0) {
             }
             break;
         case 5:
-            fn_800C4480(0, 0xE, 8);
+            mcDrawMessage(0, 0xE, 8);
             if (fn_800BDA80(0) != 0) {
                 st->cnt = 0;
                 st->state = 0xC1;
@@ -1478,7 +1478,7 @@ int fn_800BF774(s32 arg0) {
             }
             break;
         case 6:
-            fn_800C4480(0, 0xE, 8);
+            mcDrawMessage(0, 0xE, 8);
             if (fn_800BDA80(0) != 0) {
                 st->cnt = 0;
                 st->state = 0xC1;
@@ -1503,7 +1503,7 @@ int fn_800BF774(s32 arg0) {
             }
             break;
         case 7:
-            fn_800C4480(0, 0xE, 8);
+            mcDrawMessage(0, 0xE, 8);
             if (fn_800BDA80(0) != 0) {
                 st->cnt = 0;
                 st->state = 0xC1;
@@ -1570,11 +1570,11 @@ int fn_800BF774(s32 arg0) {
             st->state = 0xF1;
         case 0xF1:
             if (lbl_801FF800 != NULL) {
-                fn_800077F8(lbl_801A8760, lbl_801FF800);
+                heapFree(lbl_801A8760, lbl_801FF800);
                 lbl_801FF800 = NULL;
             }
             if (st != NULL) {
-                fn_800077F8(lbl_801A8760, st);
+                heapFree(lbl_801A8760, st);
                 st = NULL;
             }
             ((u32 *)lbl_801A8D78)[0x4DC] &= ~4;
@@ -1595,9 +1595,9 @@ s32 fn_800BFDD4(s32 *arg0, u32 arg1) {
     extern char lbl_801A8760[];
     extern u32 lbl_801A8C34[];
     extern u8 lbl_801A8D78[];
-    extern void *fn_80007870(void *, s32);
-    extern void fn_800077F8(void *, void *);
-    extern void fn_800085D0(void *);
+    extern void *heapAlloc(void *, s32);
+    extern void heapFree(void *, void *);
+    extern void taskDelete(void *);
     extern void fn_800BD87C(s32);
     extern s32 fn_800BDA5C(s32);
     extern s32 fn_800BDA80(s32);
@@ -1613,7 +1613,7 @@ s32 fn_800BFDD4(s32 *arg0, u32 arg1) {
     extern s32 fn_800C3E38(s32);
     extern s32 fn_800C40A8(s32);
     extern s32 fn_800C414C(s32, void *, s32);
-    extern void fn_800C4480(s32, s32, s32);
+    extern void mcDrawMessage(s32, s32, s32);
     extern void *memset(void *, int, u32);
     s32 *p = arg0 + 9;
     s32 r;
@@ -1628,7 +1628,7 @@ s32 fn_800BFDD4(s32 *arg0, u32 arg1) {
             arg0[0] = 0xF1;
             break;
         }
-        lbl_801FF800 = fn_80007870(lbl_801A8760, 0x2000);
+        lbl_801FF800 = heapAlloc(lbl_801A8760, 0x2000);
         if (lbl_801FF800 == 0) {
             arg0[0] = 0xF1;
             break;
@@ -1641,11 +1641,11 @@ s32 fn_800BFDD4(s32 *arg0, u32 arg1) {
         arg0[0]++;
         break;
     case 1:
-        fn_800C4480(0, 0x1B, 8);
+        mcDrawMessage(0, 0x1B, 8);
         if (*(s16 *)(arg0 + 2) != 0) {
-            fn_800C4480(0, 2, 0);
+            mcDrawMessage(0, 2, 0);
         } else {
-            fn_800C4480(0, 3, 0);
+            mcDrawMessage(0, 3, 0);
         }
         if (lbl_801A8C34[10] & 0x40001) {
             *(s16 *)(arg0 + 2) = 1;
@@ -1668,7 +1668,7 @@ s32 fn_800BFDD4(s32 *arg0, u32 arg1) {
         break;
     case 2:
         if (--*(s16 *)(arg0 + 2) > 0) {
-            fn_800C4480(0, 0xE, 8);
+            mcDrawMessage(0, 0xE, 8);
             if (fn_800C3DD0(0) != 0) {
                 break;
             }
@@ -1681,7 +1681,7 @@ s32 fn_800BFDD4(s32 *arg0, u32 arg1) {
         }
         arg0[0]++;
     case 3:
-        fn_800C4480(0, 0xE, 8);
+        mcDrawMessage(0, 0xE, 8);
         r = fn_800C3E38(0);
         *p = r;
         if (r != 0) {
@@ -1697,11 +1697,11 @@ s32 fn_800BFDD4(s32 *arg0, u32 arg1) {
             arg0[0]++;
             goto l5;
         }
-        fn_800C4480(0, 0xE, 8);
+        mcDrawMessage(0, 0xE, 8);
         break;
     case 5:
     l5:
-        fn_800C4480(0, 0xE, 8);
+        mcDrawMessage(0, 0xE, 8);
         if (fn_800BDA80(0) != 0) {
             *(s16 *)(arg0 + 2) = 0;
             arg0[0] = 0xC1;
@@ -1717,7 +1717,7 @@ s32 fn_800BFDD4(s32 *arg0, u32 arg1) {
         }
         break;
     case 6:
-        fn_800C4480(0, 0xE, 8);
+        mcDrawMessage(0, 0xE, 8);
         if (fn_800BDA80(0) != 0) {
             *(s16 *)(arg0 + 2) = 0;
             arg0[0] = 0xC1;
@@ -1736,7 +1736,7 @@ s32 fn_800BFDD4(s32 *arg0, u32 arg1) {
         }
         break;
     case 7:
-        fn_800C4480(0, 0xE, 8);
+        mcDrawMessage(0, 0xE, 8);
         if (fn_800BDA80(0) != 0) {
             *(s16 *)(arg0 + 2) = 0;
             arg0[0] = 0xC1;
@@ -1760,7 +1760,7 @@ s32 fn_800BFDD4(s32 *arg0, u32 arg1) {
         }
         break;
     case 8:
-        fn_800C4480(0, 0xE, 8);
+        mcDrawMessage(0, 0xE, 8);
         if (fn_800BDA80(0) != 0) {
             *(s16 *)(arg0 + 2) = 0;
             arg0[0] = 0xC1;
@@ -1801,19 +1801,19 @@ s32 fn_800BFDD4(s32 *arg0, u32 arg1) {
         lbl_801FED98 &= ~3;
         lbl_801FED98 |= 4;
         if (lbl_801FF800 != 0) {
-            fn_800077F8(lbl_801A8760, lbl_801FF800);
+            heapFree(lbl_801A8760, lbl_801FF800);
             lbl_801FF800 = 0;
         }
         arg0[0] = 0xF1;
     case 0xF1:
-        fn_800085D0(arg0);
+        taskDelete(arg0);
         break;
     }
     return 0;
 }
 
 void fn_800C0414(s32 arg0) {
-    s32 *p = fn_80007F88(0x13, fn_800BFDD4, 0x38);
+    s32 *p = taskCreate(0x13, fn_800BFDD4, 0x38);
     p[0] = 0;
     p[1] = arg0;
 }
@@ -1825,9 +1825,9 @@ s32 fn_800C045C(s32 arg0) {
     extern s32 *lbl_801FF800;
     extern void fn_80007108(void);
     extern void fn_800072EC(void);
-    extern void fn_800077F8(void *, void *);
-    extern void *fn_80007870(void *, s32);
-    extern void fn_80009DF8(void);
+    extern void heapFree(void *, void *);
+    extern void *heapAlloc(void *, s32);
+    extern void padUpdate(void);
     extern void fn_8000D294(s32);
     extern void fn_800BD87C(s32);
     extern s32 fn_800BDA5C(s32);
@@ -1846,7 +1846,7 @@ s32 fn_800C045C(s32 arg0) {
     extern s32 fn_800C3E38(s32);
     extern s32 fn_800C40A8(s32);
     extern s32 fn_800C414C(s32, void *, s32);
-    extern void fn_800C4480(s32, s32, s32);
+    extern void mcDrawMessage(s32, s32, s32);
     s32 spC;
     s32 *p;
     s32 *r24;
@@ -1856,17 +1856,17 @@ s32 fn_800C045C(s32 arg0) {
     if ((lbl_801FED98.a & 2) || (arg0 != 0 && *(s32 *)(lbl_801AA6A0 + 0x20) == 0)) {
         return 0;
     }
-    lbl_801FF800 = fn_80007870(lbl_801A8760, 0x2000);
+    lbl_801FF800 = heapAlloc(lbl_801A8760, 0x2000);
     if (lbl_801FF800 == NULL) {
         return 0;
     }
-    p = fn_80007870(lbl_801A8760, 0x38);
+    p = heapAlloc(lbl_801A8760, 0x38);
     *p = 0;
     while (p != NULL) {
         ((u32 *)lbl_801A8D78)[0xF] = 0;
         fn_80007108();
         fn_8000D294(0);
-        fn_80009DF8();
+        padUpdate();
         switch (*p) {
         case 0:
             memset(lbl_801FF800, 0xFF, 0x2000);
@@ -1887,7 +1887,7 @@ s32 fn_800C045C(s32 arg0) {
             t16 = *(s16 *)&p[2] - 1;
             *(s16 *)&p[2] = t16;
             if (t16 > 0) {
-                fn_800C4480(0, 0xE, 8);
+                mcDrawMessage(0, 0xE, 8);
                 if (fn_800C3DD0(0) != 0) break;
                 *(s16 *)&p[2] = -1;
             }
@@ -1898,7 +1898,7 @@ s32 fn_800C045C(s32 arg0) {
             }
             *p += 1;
         case 2:
-            fn_800C4480(0, 0xE, 8);
+            mcDrawMessage(0, 0xE, 8);
             t32 = fn_800C3E38(0);
             spC = t32;
             if (t32 != 0) {
@@ -1916,11 +1916,11 @@ s32 fn_800C045C(s32 arg0) {
                 *p += 1;
                 goto lab4;
             }
-            fn_800C4480(0, 0xE, 8);
+            mcDrawMessage(0, 0xE, 8);
             break;
         case 4:
         lab4:
-            fn_800C4480(0, 0xE, 8);
+            mcDrawMessage(0, 0xE, 8);
             if (fn_800BDA80(0) != 0) {
                 *(s16 *)&p[2] = 0;
                 *p = 0xC1;
@@ -1936,7 +1936,7 @@ s32 fn_800C045C(s32 arg0) {
             }
             break;
         case 5:
-            fn_800C4480(0, 0xE, 8);
+            mcDrawMessage(0, 0xE, 8);
             if (fn_800BDA80(0) != 0) {
                 *(s16 *)&p[2] = 0;
                 *p = 0xC1;
@@ -1956,7 +1956,7 @@ s32 fn_800C045C(s32 arg0) {
             }
             break;
         case 6:
-            fn_800C4480(0, 0xE, 8);
+            mcDrawMessage(0, 0xE, 8);
             if (fn_800BDA80(0) != 0) {
                 *(s16 *)&p[2] = 0;
                 *p = 0xC1;
@@ -1985,12 +1985,12 @@ s32 fn_800C045C(s32 arg0) {
             break;
         case 7:
             if (p[1] == 0 || (p[1] != 0 && !(lbl_801FED98.a & 8))) {
-                fn_800C4480(0, 0x21, 8);
+                mcDrawMessage(0, 0x21, 8);
                 if (fn_800BDA80(0) != 0) {
                     *(s16 *)&p[2] = 0;
                     *p = 0xC1;
                 } else {
-                    if (*(s16 *)&p[2] != 0) fn_800C4480(0, 2, 0); else fn_800C4480(0, 3, 0);
+                    if (*(s16 *)&p[2] != 0) mcDrawMessage(0, 2, 0); else mcDrawMessage(0, 3, 0);
                     if (lbl_801A8C34[10] & 0x40001) {
                         *(s16 *)&p[2] = 1;
                     } else if (lbl_801A8C34[10] & 0x80002) {
@@ -2006,13 +2006,13 @@ s32 fn_800C045C(s32 arg0) {
             }
             break;
         case 9:
-            fn_800C4480(0, 0x22, 8);
+            mcDrawMessage(0, 0x22, 8);
             if (fn_800BDA80(0) != 0) {
                 *(s16 *)&p[2] = 0;
                 *p = 0xC1;
             } else {
-                fn_800C4480(0, 0x21, 0);
-                if (*(s16 *)&p[2] != 0) fn_800C4480(0, 2, 0); else fn_800C4480(0, 3, 0);
+                mcDrawMessage(0, 0x21, 0);
+                if (*(s16 *)&p[2] != 0) mcDrawMessage(0, 2, 0); else mcDrawMessage(0, 3, 0);
                 if (lbl_801A8C34[10] & 0x40001) {
                     *(s16 *)&p[2] = 1;
                 } else if (lbl_801A8C34[10] & 0x80002) {
@@ -2037,7 +2037,7 @@ s32 fn_800C045C(s32 arg0) {
             }
             break;
         case 0x11:
-            fn_800C4480(0, 0xE, 8);
+            mcDrawMessage(0, 0xE, 8);
             if (fn_800BDA80(0) != 0) {
                 *(s16 *)&p[2] = 0;
                 *p = 0xC1;
@@ -2089,13 +2089,13 @@ s32 fn_800C045C(s32 arg0) {
             lbl_801FED98.a &= ~2;
             lbl_801FED98.a |= 4;
             if (lbl_801FF800 != NULL) {
-                fn_800077F8(lbl_801A8760, lbl_801FF800);
+                heapFree(lbl_801A8760, lbl_801FF800);
                 lbl_801FF800 = NULL;
             }
             *p = 0xF1;
         case 0xF1:
             if (p != NULL) {
-                fn_800077F8(lbl_801A8760, p);
+                heapFree(lbl_801A8760, p);
                 p = NULL;
             }
             break;
@@ -2108,9 +2108,9 @@ s32 fn_800C045C(s32 arg0) {
 s32 fn_800C0D64(void *p, u32 arg1) {
     struct S { s32 state; s32 unk4; s16 unk8; u8 pad[0xE]; s32 unk18; u8 pad2[4]; s32 unk20; s32 unk24; };
     struct Q { u8 pad[0x24]; u32 u24; u8 pad2[0x10]; u32 u38; };
-    extern void fn_800077F8(void *, void *);
-    extern void *fn_80007870(void *, s32);
-    extern void fn_800085D0(void *);
+    extern void heapFree(void *, void *);
+    extern void *heapAlloc(void *, s32);
+    extern void taskDelete(void *);
     extern void fn_800BD87C(s32);
     extern s32 fn_800BDA5C(s32);
     extern s32 fn_800BDA80(s32);
@@ -2128,7 +2128,7 @@ s32 fn_800C0D64(void *p, u32 arg1) {
     extern s32 fn_800C3E38(s32);
     extern s32 fn_800C40A8(s32);
     extern s32 fn_800C414C(s32, void *, s32);
-    extern void fn_800C4480(s32, s32, s32);
+    extern void mcDrawMessage(s32, s32, s32);
     extern char lbl_801A8760[];
     extern u32 lbl_801A8C34[];
     extern u8 lbl_801A8D78[];
@@ -2151,7 +2151,7 @@ s32 fn_800C0D64(void *p, u32 arg1) {
         if ((lbl_801FED98.a & 2) || (arg0->unk4 != 0 && *(s32 *)(lbl_801AA6A0 + 0x20) == 0)) {
             arg0->state = 0xF1;
         } else {
-            lbl_801FF800 = fn_80007870(lbl_801A8760, 0x2000);
+            lbl_801FF800 = heapAlloc(lbl_801A8760, 0x2000);
             if (lbl_801FF800 == NULL) {
                 arg0->state = 0xF1;
             } else {
@@ -2171,7 +2171,7 @@ s32 fn_800C0D64(void *p, u32 arg1) {
         t = arg0->unk8 - 1;
         arg0->unk8 = t;
         if (t > 0) {
-            fn_800C4480(0, 0xE, 8);
+            mcDrawMessage(0, 0xE, 8);
             if (fn_800C3DD0(0) == 0) arg0->unk8 = -1;
             else break;
         }
@@ -2182,7 +2182,7 @@ s32 fn_800C0D64(void *p, u32 arg1) {
         }
         arg0->state++;
     case 2:
-        fn_800C4480(0, 0xE, 8);
+        mcDrawMessage(0, 0xE, 8);
         r = fn_800C3E38(0);
         *r31 = r;
         if (r != 0) {
@@ -2201,12 +2201,12 @@ s32 fn_800C0D64(void *p, u32 arg1) {
             arg0->state++;
             goto c4;
         } else {
-            fn_800C4480(0, 0xE, 8);
+            mcDrawMessage(0, 0xE, 8);
         }
         break;
     case 4:
 c4:
-        fn_800C4480(0, 0xE, 8);
+        mcDrawMessage(0, 0xE, 8);
         if (fn_800BDA80(0) != 0) {
             arg0->unk8 = 0;
             arg0->state = 0xC1;
@@ -2222,7 +2222,7 @@ c4:
         }
         break;
     case 5:
-        fn_800C4480(0, 0xE, 8);
+        mcDrawMessage(0, 0xE, 8);
         if (fn_800BDA80(0) != 0) {
             arg0->unk8 = 0;
             arg0->state = 0xC1;
@@ -2242,7 +2242,7 @@ c4:
         }
         break;
     case 6:
-        fn_800C4480(0, 0xE, 8);
+        mcDrawMessage(0, 0xE, 8);
         if (fn_800BDA80(0) != 0) {
             arg0->unk8 = 0;
             arg0->state = 0xC1;
@@ -2264,13 +2264,13 @@ c4:
         break;
     case 7:
         if (arg0->unk4 == 0 || (arg0->unk4 != 0 && !(lbl_801FED98.a & 8))) {
-            fn_800C4480(0, 0x21, 8);
+            mcDrawMessage(0, 0x21, 8);
             if (fn_800BDA80(0) != 0) {
                 arg0->unk8 = 0;
                 arg0->state = 0xC1;
             } else {
-                if (arg0->unk8 != 0) fn_800C4480(0, 2, 0);
-                else fn_800C4480(0, 3, 0);
+                if (arg0->unk8 != 0) mcDrawMessage(0, 2, 0);
+                else mcDrawMessage(0, 3, 0);
                 if (lbl_801A8C34[10] & 0x40001) {
                     arg0->unk8 = 1;
                 } else if (lbl_801A8C34[10] & 0x80002) {
@@ -2288,14 +2288,14 @@ c4:
         }
         break;
     case 9:
-        fn_800C4480(0, 0x22, 8);
+        mcDrawMessage(0, 0x22, 8);
         if (fn_800BDA80(0) != 0) {
             arg0->unk8 = 0;
             arg0->state = 0xC1;
         } else {
-            fn_800C4480(0, 0x21, 0);
-            if (arg0->unk8 != 0) fn_800C4480(0, 2, 0);
-            else fn_800C4480(0, 3, 0);
+            mcDrawMessage(0, 0x21, 0);
+            if (arg0->unk8 != 0) mcDrawMessage(0, 2, 0);
+            else mcDrawMessage(0, 3, 0);
             if (lbl_801A8C34[10] & 0x40001) {
                 arg0->unk8 = 1;
             } else if (lbl_801A8C34[10] & 0x80002) {
@@ -2320,7 +2320,7 @@ c4:
         }
         break;
     case 0x11:
-        fn_800C4480(0, 0xE, 8);
+        mcDrawMessage(0, 0xE, 8);
         if (fn_800BDA80(0) != 0) {
             arg0->unk8 = 0;
             arg0->state = 0xC1;
@@ -2375,12 +2375,12 @@ c4:
         lbl_801FED98.a &= ~3;
         lbl_801FED98.a |= 4;
         if (lbl_801FF800 != NULL) {
-            fn_800077F8(lbl_801A8760, lbl_801FF800);
+            heapFree(lbl_801A8760, lbl_801FF800);
             lbl_801FF800 = NULL;
         }
         arg0->state = 0xF1;
     case 0xF1:
-        fn_800085D0(arg0);
+        taskDelete(arg0);
         break;
     }
     return 0;
@@ -2388,14 +2388,14 @@ c4:
 
 extern s32 fn_800C0D64(void *, u32);
 void fn_800C1678(s32 arg0) {
-    s32 *p = fn_80007F88(0x13, fn_800C0D64, 0x38);
+    s32 *p = taskCreate(0x13, fn_800C0D64, 0x38);
     p[0] = 0;
     p[1] = arg0;
 }
 
 extern s32 fn_800BDA80(s32);
 extern s32 fn_800C3F88(s32);
-extern void fn_800C4480(s32, s32, s32);
+extern void mcDrawMessage(s32, s32, s32);
 
 #pragma push
 #pragma inline_depth(0)
@@ -2410,8 +2410,8 @@ s32 fn_800C16C0(S800C16C0 *s, u32 cmd, s32 *p) {
             return 1;
         }
         s->f8 = 30;
-        fn_800C4480(0, 0x28, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x28, 8);
+        mcDrawMessage(0, 0x15, 0);
         s->f0++;
         break;
     case 1:
@@ -2420,8 +2420,8 @@ s32 fn_800C16C0(S800C16C0 *s, u32 cmd, s32 *p) {
         if (t <= 0) {
             s->f0++;
         } else {
-            fn_800C4480(0, 0x28, 8);
-            fn_800C4480(0, 0x15, 0);
+            mcDrawMessage(0, 0x28, 8);
+            mcDrawMessage(0, 0x15, 0);
             break;
         }
         /* fallthrough */
@@ -2430,8 +2430,8 @@ s32 fn_800C16C0(S800C16C0 *s, u32 cmd, s32 *p) {
             s->f8 = 0;
             return 1;
         }
-        fn_800C4480(0, 0x28, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x28, 8);
+        mcDrawMessage(0, 0x15, 0);
         r = fn_800C3F88(0);
         *p = r;
         if (r) {
@@ -2447,7 +2447,7 @@ s32 fn_800C16C0(S800C16C0 *s, u32 cmd, s32 *p) {
             s->f8 = 0;
             return 1;
         }
-        fn_800C4480(0, 0x2a, 8);
+        mcDrawMessage(0, 0x2a, 8);
         v = s->f8;
         if (v != 0) {
             t = v - 1;
@@ -2466,7 +2466,7 @@ s32 fn_800C16C0(S800C16C0 *s, u32 cmd, s32 *p) {
         if (*p == 0x46) {
             return 2;
         }
-        fn_800C4480(0, *p, 8);
+        mcDrawMessage(0, *p, 8);
         v = s->f8;
         if (v != 0) {
             t = v - 1;
@@ -2500,7 +2500,7 @@ s32 fn_800C1904(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     switch (arg1) {
     case 0:
         *(u32 *)(lbl_801A8D78 + 0x1370) |= 4;
-        lbl_801FF808 = fn_80007870(lbl_801A8760, fn_800BDB44(0));
+        lbl_801FF808 = heapAlloc(lbl_801A8760, fn_800BDB44(0));
         if ((u32)lbl_801FF808 != 0) {
             memset((void *)lbl_801FF808, 0, fn_800BDB44(0));
             arg0->timer = 0x1E;
@@ -2517,21 +2517,21 @@ s32 fn_800C1904(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
             arg0->state++;
             goto c2;
         }
-        fn_800C4480(0, 0x17, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x17, 8);
+        mcDrawMessage(0, 0x15, 0);
         break;
     case 2:
 c2:
         if (fn_800BDA80(0) != 0) {
-            fn_800077F8(lbl_801A8760, lbl_801FF808);
+            heapFree(lbl_801A8760, lbl_801FF808);
             arg0->timer = 0;
             return 1;
         }
-        fn_800C4480(0, 0x17, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x17, 8);
+        mcDrawMessage(0, 0x15, 0);
         *arg2 = fn_800C42E0(0, lbl_801FF808, 1, 2);
         if (fn_800BDB24(0) != 0) {
-            fn_800077F8(lbl_801A8760, lbl_801FF808);
+            heapFree(lbl_801A8760, lbl_801FF808);
             fn_800BE6C8(0);
             fn_800BDFE8(0);
             arg0->timer = 0x78;
@@ -2541,24 +2541,24 @@ c2:
         arg0->state++;
     case 3:
         if (fn_800BDA80(0) != 0) {
-            fn_800077F8(lbl_801A8760, lbl_801FF808);
+            heapFree(lbl_801A8760, lbl_801FF808);
             arg0->timer = 0;
             return 1;
         }
-        fn_800C4480(0, 0x17, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x17, 8);
+        mcDrawMessage(0, 0x15, 0);
         r = fn_800C4304(0, lbl_801FF808, 1, 2);
         *arg2 = r;
         if (r != 0) {
             if (*arg2 == 0x16) {
                 if (--arg0->count > 0) break;
-                fn_800077F8(lbl_801A8760, lbl_801FF808);
+                heapFree(lbl_801A8760, lbl_801FF808);
                 fn_800BE6C8(0);
                 fn_800BDFE8(0);
                 arg0->timer = 0x78;
                 return 0x10;
             }
-            fn_800077F8(lbl_801A8760, lbl_801FF808);
+            heapFree(lbl_801A8760, lbl_801FF808);
             fn_800BE6C8(0);
             fn_800BDFE8(0);
             arg0->timer = 0x78;
@@ -2568,7 +2568,7 @@ c2:
         DCStoreRange(arg3, fn_800BDB44(0));
         b = fn_800C3D4C(arg3, fn_800BDB44(0) - 4);
         a = *(u32 *)(arg3 + 0x1FFC);
-        fn_800077F8(lbl_801A8760, lbl_801FF808);
+        heapFree(lbl_801A8760, lbl_801FF808);
         if (b != a) {
             *arg2 = 0x3F;
             arg0->timer = 0x78;
@@ -2582,7 +2582,7 @@ c2:
         arg0->state += 5;
         break;
     case 8:
-        fn_800C4480(0, 0x19, 8);
+        mcDrawMessage(0, 0x19, 8);
         if (arg0->timer == 0 || --arg0->timer <= 0) {
             arg0->state = 0xF0;
         }
@@ -2603,7 +2603,7 @@ s32 fn_800C1CDC(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     switch (arg1) {
     case 0:
         *(u32 *)(lbl_801A8D78 + 0x1370) |= 4;
-        lbl_801FF80C = fn_80007870(lbl_801A8760, fn_800BDB44(0));
+        lbl_801FF80C = heapAlloc(lbl_801A8760, fn_800BDB44(0));
         if ((u32)lbl_801FF80C != 0) {
             memset((void *)lbl_801FF80C, 0, fn_800BDB44(0));
             fn_80022344();
@@ -2630,21 +2630,21 @@ s32 fn_800C1CDC(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
             arg0->state++;
             goto c2;
         }
-        fn_800C4480(0, 0x1C, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x1C, 8);
+        mcDrawMessage(0, 0x15, 0);
         break;
     case 2:
 c2:
         if (fn_800BDA80(0) != 0) {
-            fn_800077F8(lbl_801A8760, lbl_801FF80C);
+            heapFree(lbl_801A8760, lbl_801FF80C);
             arg0->timer = 0;
             return 1;
         }
-        fn_800C4480(0, 0x1C, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x1C, 8);
+        mcDrawMessage(0, 0x15, 0);
         *arg2 = fn_800C43B0(0, lbl_801FF80C, 1, 2);
         if (fn_800BDB24(0) != 0) {
-            fn_800077F8(lbl_801A8760, lbl_801FF80C);
+            heapFree(lbl_801A8760, lbl_801FF80C);
             fn_800BE6C8(0);
             fn_800BDFE8(0);
             arg0->timer = 0x78;
@@ -2654,30 +2654,30 @@ c2:
         arg0->state++;
     case 3:
         if (fn_800BDA80(0) != 0) {
-            fn_800077F8(lbl_801A8760, lbl_801FF80C);
+            heapFree(lbl_801A8760, lbl_801FF80C);
             arg0->timer = 0;
             return 1;
         }
-        fn_800C4480(0, 0x1C, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x1C, 8);
+        mcDrawMessage(0, 0x15, 0);
         r = fn_800C43D4(0, lbl_801FF80C, 1, 2);
         *arg2 = r;
         if (r != 0) {
             if (*arg2 == 0x16) {
                 if (--arg0->count > 0) break;
-                fn_800077F8(lbl_801A8760, lbl_801FF80C);
+                heapFree(lbl_801A8760, lbl_801FF80C);
                 fn_800BE6C8(0);
                 fn_800BDFE8(0);
                 arg0->timer = 0x78;
                 return 0x10;
             }
-            fn_800077F8(lbl_801A8760, lbl_801FF80C);
+            heapFree(lbl_801A8760, lbl_801FF80C);
             fn_800BE6C8(0);
             fn_800BDFE8(0);
             arg0->timer = 0x78;
             return 0x10;
         }
-        fn_800077F8(lbl_801A8760, lbl_801FF80C);
+        heapFree(lbl_801A8760, lbl_801FF80C);
         fn_800BEBA4(0);
         *(s32 *)((u8 *)&lbl_801FED98 + 4) = *(s32 *)((u8 *)fn_800BDB64(0) + 0x24);
         fn_800BE6C8(0);
@@ -2691,7 +2691,7 @@ c2:
         arg0->state += 5;
         break;
     case 8:
-        fn_800C4480(0, 0x1E, 8);
+        mcDrawMessage(0, 0x1E, 8);
         if (arg0->timer == 0 || --arg0->timer <= 0) {
             arg0->state = 0xF0;
         }
@@ -2709,13 +2709,13 @@ s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     switch (arg1) {
     case 0:
         *(u32 *)(lbl_801A8D78 + 0x1370) |= 4;
-        fn_800C4480(0, 0x1C, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x1C, 8);
+        mcDrawMessage(0, 0x15, 0);
         if (fn_800BDA80(0) != 0) {
             arg0->timer = 0;
             return 1;
         }
-        lbl_801FF810 = fn_80007870(lbl_801A8760, fn_800BDB44(0) * 3);
+        lbl_801FF810 = heapAlloc(lbl_801A8760, fn_800BDB44(0) * 3);
         if ((u32)lbl_801FF810 != 0) {
             memset((void *)lbl_801FF810, 0, fn_800BDB44(0) * 3);
             if (*(s32 *)(lbl_801A8D78 + 0x1364) == 0) {
@@ -2728,7 +2728,7 @@ s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
                 releaseCardTextures();
             }
             if (*arg2 != 0) {
-                fn_800077F8(lbl_801A8760, lbl_801FF810);
+                heapFree(lbl_801A8760, lbl_801FF810);
                 fn_800BE6C8(0);
                 fn_800BDFE8(0);
                 *arg2 = 0x42;
@@ -2745,10 +2745,10 @@ s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         }
         break;
     case 1:
-        fn_800C4480(0, 0x1C, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x1C, 8);
+        mcDrawMessage(0, 0x15, 0);
         if (fn_800BDA80(0) != 0) {
-            fn_800077F8(lbl_801A8760, lbl_801FF810);
+            heapFree(lbl_801A8760, lbl_801FF810);
             arg0->timer = 0;
             return 1;
         }
@@ -2762,7 +2762,7 @@ s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         DCStoreRange((void *)r, fn_800BDB44(0));
         *arg2 = fn_800C43B0(0, lbl_801FF810, 3, 0);
         if (fn_800BDB24(0) != 0) {
-            fn_800077F8(lbl_801A8760, lbl_801FF810);
+            heapFree(lbl_801A8760, lbl_801FF810);
             fn_800BE6C8(0);
             fn_800BDFE8(0);
             arg0->timer = 0x78;
@@ -2773,36 +2773,36 @@ s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         break;
     case 2:
         if (fn_800BDA80(0) != 0) {
-            fn_800077F8(lbl_801A8760, lbl_801FF810);
+            heapFree(lbl_801A8760, lbl_801FF810);
             arg0->timer = 0;
             return 1;
         }
-        fn_800C4480(0, 0x1C, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x1C, 8);
+        mcDrawMessage(0, 0x15, 0);
         r = fn_800C43D4(0, lbl_801FF810, 3, 0);
         *arg2 = r;
         if (r != 0) {
             if (*arg2 == 0x16) {
                 if (--arg0->count > 0) break;
-                fn_800077F8(lbl_801A8760, lbl_801FF810);
+                heapFree(lbl_801A8760, lbl_801FF810);
                 fn_800BE6C8(0);
                 fn_800BDFE8(0);
                 arg0->timer = 0x78;
                 return 0x10;
             }
-            fn_800077F8(lbl_801A8760, lbl_801FF810);
+            heapFree(lbl_801A8760, lbl_801FF810);
             fn_800BE6C8(0);
             fn_800BDFE8(0);
             arg0->timer = 0x78;
             return 0x10;
         }
-        fn_800077F8(lbl_801A8760, lbl_801FF810);
+        heapFree(lbl_801A8760, lbl_801FF810);
         arg0->state++;
         break;
     case 3:
         if (*(s32 *)((u8 *)arg0 + 0x20) != 0) {
-            fn_800C4480(0, 0x1C, 8);
-            fn_800C4480(0, 0x15, 0);
+            mcDrawMessage(0, 0x1C, 8);
+            mcDrawMessage(0, 0x15, 0);
             if (fn_800BDA80(0) != 0) {
                 arg0->timer = 0;
                 return 1;
@@ -2832,7 +2832,7 @@ s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         arg0->timer = 0x3C;
         arg0->state += 5;
     case 8:
-        fn_800C4480(0, 0x1E, 8);
+        mcDrawMessage(0, 0x1E, 8);
         if (arg0->timer == 0 || --arg0->timer <= 0) {
             arg0->state = 0xF0;
         }
@@ -2854,7 +2854,7 @@ s32 fn_800C26F0(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     switch (arg1) {
     case 0:
         *(u32 *)(lbl_801A8D78 + 0x1370) |= 4;
-        fn_800C4480(0, 0xE, 8);
+        mcDrawMessage(0, 0xE, 8);
         if (fn_800BDA80(0) != 0) {
             arg0->timer = 0;
             return 1;
@@ -2888,11 +2888,11 @@ s32 fn_800C26F0(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
             arg0->timer = 0;
             return 1;
         }
-        fn_800C4480(0, 0x24, 8);
+        mcDrawMessage(0, 0x24, 8);
         if (arg0->timer != 0) {
-            fn_800C4480(0, 2, 0);
+            mcDrawMessage(0, 2, 0);
         } else {
-            fn_800C4480(0, 3, 0);
+            mcDrawMessage(0, 3, 0);
         }
         btn = lbl_801A8C34[10];
         if (btn & 0x40001) {
@@ -2921,22 +2921,22 @@ s32 fn_800C26F0(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
             return 1;
         }
         arg0->timer = 0x1E;
-        fn_800C4480(0, 0x23, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x23, 8);
+        mcDrawMessage(0, 0x15, 0);
         arg0->state++;
         break;
     case 3:
         if (--arg0->timer <= 0) {
             arg0->state++;
         } else {
-            fn_800C4480(0, 0x23, 8);
-            fn_800C4480(0, 0x15, 0);
+            mcDrawMessage(0, 0x23, 8);
+            mcDrawMessage(0, 0x15, 0);
             break;
         }
         /* fallthrough */
     case 4:
-        fn_800C4480(0, 0x23, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x23, 8);
+        mcDrawMessage(0, 0x15, 0);
         if (fn_800BDA80(0) != 0) {
             arg0->timer = 0;
             return 1;
@@ -2952,8 +2952,8 @@ s32 fn_800C26F0(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         }
         break;
     case 5:
-        fn_800C4480(0, 0x23, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x23, 8);
+        mcDrawMessage(0, 0x15, 0);
         if (fn_800BDA80(0) != 0) {
             arg0->timer = 0;
             return 1;
@@ -2966,13 +2966,13 @@ s32 fn_800C26F0(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         }
         break;
     case 6:
-        fn_800C4480(0, 0x23, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x23, 8);
+        mcDrawMessage(0, 0x15, 0);
         if (fn_800BDA80(0) != 0) {
             arg0->timer = 0;
             return 1;
         }
-        lbl_801FF814 = fn_80007870(lbl_801A8760, fn_800BDB44(0) * 3);
+        lbl_801FF814 = heapAlloc(lbl_801A8760, fn_800BDB44(0) * 3);
         if ((u32)lbl_801FF814 != 0) {
             memset((void *)lbl_801FF814, 0, fn_800BDB44(0) * 3);
             if (fn_800BDB54(0) == 1) {
@@ -2985,7 +2985,7 @@ s32 fn_800C26F0(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
                 releaseCardTextures();
             }
             if (*arg2 != 0) {
-                fn_800077F8(lbl_801A8760, lbl_801FF814);
+                heapFree(lbl_801A8760, lbl_801FF814);
                 arg0->state += 7;
             } else {
                 arg0->state++;
@@ -2995,10 +2995,10 @@ s32 fn_800C26F0(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         }
         break;
     case 7:
-        fn_800C4480(0, 0x1C, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x1C, 8);
+        mcDrawMessage(0, 0x15, 0);
         if (fn_800BDA80(0) != 0) {
-            fn_800077F8(lbl_801A8760, lbl_801FF814);
+            heapFree(lbl_801A8760, lbl_801FF814);
             arg0->timer = 0;
             return 1;
         }
@@ -3012,7 +3012,7 @@ s32 fn_800C26F0(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         DCStoreRange((void *)r, fn_800BDB44(0));
         *arg2 = fn_800C43B0(0, lbl_801FF814, 3, 0);
         if (fn_800BDB24(0) != 0) {
-            fn_800077F8(lbl_801A8760, lbl_801FF814);
+            heapFree(lbl_801A8760, lbl_801FF814);
             arg0->state += 6;
         } else {
             arg0->count = 0x258;
@@ -3021,31 +3021,31 @@ s32 fn_800C26F0(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         break;
     case 8:
         if (fn_800BDA80(0) != 0) {
-            fn_800077F8(lbl_801A8760, lbl_801FF814);
+            heapFree(lbl_801A8760, lbl_801FF814);
             arg0->timer = 0;
             return 1;
         }
-        fn_800C4480(0, 0x1C, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x1C, 8);
+        mcDrawMessage(0, 0x15, 0);
         r = fn_800C43D4(0, lbl_801FF814, 3, 0);
         *arg2 = r;
         if (r != 0) {
             if (*arg2 == 0x16) {
                 if (--arg0->count > 0) break;
-                fn_800077F8(lbl_801A8760, lbl_801FF814);
+                heapFree(lbl_801A8760, lbl_801FF814);
                 arg0->state += 5;
             } else {
-                fn_800077F8(lbl_801A8760, lbl_801FF814);
+                heapFree(lbl_801A8760, lbl_801FF814);
                 arg0->state += 5;
             }
         } else {
-            fn_800077F8(lbl_801A8760, lbl_801FF814);
+            heapFree(lbl_801A8760, lbl_801FF814);
             arg0->state++;
         }
         break;
     case 9:
-        fn_800C4480(0, 0x1C, 8);
-        fn_800C4480(0, 0x15, 0);
+        mcDrawMessage(0, 0x1C, 8);
+        mcDrawMessage(0, 0x15, 0);
         if (fn_800BDA80(0) != 0) {
             arg0->timer = 0;
             return 1;
@@ -3064,7 +3064,7 @@ s32 fn_800C26F0(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         }
         break;
     case 10:
-        fn_800C4480(0, 0x1E, 8);
+        mcDrawMessage(0, 0x1E, 8);
         if (arg0->timer == 0 || --arg0->timer <= 0) {
             return -2;
         }
@@ -3088,7 +3088,7 @@ s32 fn_800C26F0(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
 s32 fn_800C2FE4(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
     extern s32 fn_800C3DD0(s32);
     extern s32 fn_800C3E04(s32);
-    extern void fn_800C4480(s32, s32, s32);
+    extern void mcDrawMessage(s32, s32, s32);
     extern void fn_800BE7BC(s32, void *);
     extern void fn_800BDFE8(s32);
     extern void OSResetSystem(s32, s32, s32);
@@ -3101,9 +3101,9 @@ s32 fn_800C2FE4(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
             ctx->sel = 0x1E;
             return -1;
         }
-        fn_800C4480(0, 0x10, 8);
-        fn_800C4480(0, 0x37, 0);
-        fn_800C4480(0, 0xC, 0);
+        mcDrawMessage(0, 0x10, 8);
+        mcDrawMessage(0, 0x37, 0);
+        mcDrawMessage(0, 0xC, 0);
         if (lbl_801A8C34[10] & 0x100) {
             ctx->state = 0xF0;
         }
@@ -3114,17 +3114,17 @@ s32 fn_800C2FE4(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
             ctx->state -= 1;
             break;
         }
-        fn_800C4480(0, *cmd, 8);
+        mcDrawMessage(0, *cmd, 8);
         switch (*cmd) {
         default:
-            fn_800C4480(0, 0x2F, 0);
+            mcDrawMessage(0, 0x2F, 0);
         case 0x2E:
         case 0x2F:
-            fn_800C4480(0, 0x33, 0);
+            mcDrawMessage(0, 0x33, 0);
             if (ctx->sel) {
-                fn_800C4480(0, 0xA, 0);
+                mcDrawMessage(0, 0xA, 0);
             } else {
-                fn_800C4480(0, 0xB, 0);
+                mcDrawMessage(0, 0xB, 0);
             }
             p = lbl_801A8C34[10];
             if (p & 0x40001) {
@@ -3144,11 +3144,11 @@ s32 fn_800C2FE4(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
             break;
         case 0x40:
         case 0x42:
-            fn_800C4480(0, 0x36, 0);
+            mcDrawMessage(0, 0x36, 0);
             if (ctx->sel) {
-                fn_800C4480(0, 5, 0);
+                mcDrawMessage(0, 5, 0);
             } else {
-                fn_800C4480(0, 4, 0);
+                mcDrawMessage(0, 4, 0);
             }
             p = lbl_801A8C34[10];
             if (p & 0x40001) {
@@ -3168,18 +3168,18 @@ s32 fn_800C2FE4(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
         case 0x45:
         case 0x46:
         case 0x47:
-            fn_800C4480(0, 0x36, 0);
-            fn_800C4480(0, 0xC, 0);
+            mcDrawMessage(0, 0x36, 0);
+            mcDrawMessage(0, 0xC, 0);
             if (lbl_801A8C34[10] & 0x100) {
                 ctx->state = 0xF0;
             }
             break;
         case 0x44:
-            fn_800C4480(0, 0x33, 0);
+            mcDrawMessage(0, 0x33, 0);
             if (ctx->sel) {
-                fn_800C4480(0, 8, 0);
+                mcDrawMessage(0, 8, 0);
             } else {
-                fn_800C4480(0, 9, 0);
+                mcDrawMessage(0, 9, 0);
             }
             p = lbl_801A8C34[10];
             if (p & 0x40001) {
@@ -3204,12 +3204,12 @@ s32 fn_800C2FE4(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
             ctx->sel = 0x1E;
             return -1;
         }
-        fn_800C4480(0, *cmd, 8);
-        fn_800C4480(0, 0x36, 0);
+        mcDrawMessage(0, *cmd, 8);
+        mcDrawMessage(0, 0x36, 0);
         if (ctx->sel) {
-            fn_800C4480(0, 5, 0);
+            mcDrawMessage(0, 5, 0);
         } else {
-            fn_800C4480(0, 4, 0);
+            mcDrawMessage(0, 4, 0);
         }
         p = lbl_801A8C34[10];
         if (p & 0x40001) {
@@ -3231,9 +3231,9 @@ s32 fn_800C2FE4(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
             ctx->sel = 0x1E;
             return -1;
         }
-        fn_800C4480(0, *cmd, 8);
-        fn_800C4480(0, 0x35, 0);
-        fn_800C4480(0, 0xD, 0);
+        mcDrawMessage(0, *cmd, 8);
+        mcDrawMessage(0, 0x35, 0);
+        mcDrawMessage(0, 0xD, 0);
         if (lbl_801A8C34[10] & 0x100) {
             fn_800BE7BC(0, &lbl_80197A98);
             fn_800BDFE8(0);
@@ -3245,14 +3245,14 @@ s32 fn_800C2FE4(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
             ctx->sel = 0x1E;
             return -1;
         }
-        fn_800C4480(0, *cmd, 8);
+        mcDrawMessage(0, *cmd, 8);
         switch (*cmd) {
         case 0x38:
         case 0x3A:
         case 0x43:
         case 0x46:
         case 0x47:
-            fn_800C4480(0, 0x40, 0);
+            mcDrawMessage(0, 0x40, 0);
             break;
         default:
             break;
@@ -3273,7 +3273,7 @@ s32 fn_800C3614(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
     extern s32 fn_800C3DD0(s32);
     extern s32 fn_800C3E04(s32);
     extern s32 fn_800BDA80(s32);
-    extern void fn_800C4480(s32, s32, s32);
+    extern void mcDrawMessage(s32, s32, s32);
     extern void fn_800BE7BC(s32, void *);
     extern void fn_800BDFE8(s32);
     *(u32 *)(lbl_801A8D78 + 0x1370) &= 0xFFFFFFFB;
@@ -3301,9 +3301,9 @@ s32 fn_800C3614(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             arg0->f8 = 0x1E;
             return -1;
         }
-        fn_800C4480(0, *arg2, 8);
-        fn_800C4480(0, 0x35, 0);
-        fn_800C4480(0, 0xD, 0);
+        mcDrawMessage(0, *arg2, 8);
+        mcDrawMessage(0, 0x35, 0);
+        mcDrawMessage(0, 0xD, 0);
         if (lbl_801A8C34[10] & 0x100) {
             fn_800BE7BC(0, &lbl_80197A98);
             fn_800BDFE8(0);
@@ -3315,7 +3315,7 @@ s32 fn_800C3614(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             arg0->f8 = 0x1E;
             return -1;
         }
-        fn_800C4480(0, *arg2, 8);
+        mcDrawMessage(0, *arg2, 8);
         if (arg0->f8 == 0 || --arg0->f8 <= 0) {
             arg0->f0 = 0xF0;
         }
@@ -3325,14 +3325,14 @@ s32 fn_800C3614(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             arg0->f8 = 0x1E;
             return -1;
         }
-        fn_800C4480(0, *arg2, 8);
+        mcDrawMessage(0, *arg2, 8);
         if (*arg2 < 0x46) {
             if (*arg2 == 0x43) {
                 goto call;
             }
         } else if (*arg2 < 0x48) {
 call:
-            fn_800C4480(0, 0x40, 0);
+            mcDrawMessage(0, 0x40, 0);
         }
         if (arg0->f8 == 0 || --arg0->f8 <= 0) {
             arg0->f0 = 0xF0;
@@ -3345,7 +3345,7 @@ call:
 s32 fn_800C3878(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
     extern s32 fn_800C3DD0(s32);
     extern s32 fn_800C3E04(s32);
-    extern void fn_800C4480(s32, s32, s32);
+    extern void mcDrawMessage(s32, s32, s32);
     extern void fn_800BE7BC(s32, void *);
     extern void fn_800BDFE8(s32);
     *(u32 *)(lbl_801A8D78 + 0x1370) &= 0xFFFFFFFB;
@@ -3371,12 +3371,12 @@ s32 fn_800C3878(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             arg0->f0 += 0xE;
             break;
         case 0x44:
-            fn_800C4480(0, *arg2, 8);
-            fn_800C4480(0, 0x33, 0);
+            mcDrawMessage(0, *arg2, 8);
+            mcDrawMessage(0, 0x33, 0);
             if (arg0->f8 != 0) {
-                fn_800C4480(0, 8, 0);
+                mcDrawMessage(0, 8, 0);
             } else {
-                fn_800C4480(0, 9, 0);
+                mcDrawMessage(0, 9, 0);
             }
             if (lbl_801A8C34[10] & 0x40001) {
                 arg0->f8 = 1;
@@ -3398,21 +3398,21 @@ s32 fn_800C3878(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
         case 0x2E:
         case 0x2F:
         case 0x43:
-            fn_800C4480(0, *arg2, 8);
+            mcDrawMessage(0, *arg2, 8);
             switch (*arg2) {
             case 0x2E:
             case 0x2F:
             case 0x44:
                 break;
             default:
-                fn_800C4480(0, 0x2F, 0);
+                mcDrawMessage(0, 0x2F, 0);
                 break;
             }
-            fn_800C4480(0, 0x33, 0);
+            mcDrawMessage(0, 0x33, 0);
             if (arg0->f8 != 0) {
-                fn_800C4480(0, 0xA, 0);
+                mcDrawMessage(0, 0xA, 0);
             } else {
-                fn_800C4480(0, 0xB, 0);
+                mcDrawMessage(0, 0xB, 0);
             }
             if (lbl_801A8C34[10] & 0x40001) {
                 arg0->f8 = 1;
@@ -3446,9 +3446,9 @@ s32 fn_800C3878(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             arg0->f8 = 0x1E;
             return -1;
         }
-        fn_800C4480(0, *arg2, 8);
-        fn_800C4480(0, 0x35, 0);
-        fn_800C4480(0, 0xD, 0);
+        mcDrawMessage(0, *arg2, 8);
+        mcDrawMessage(0, 0x35, 0);
+        mcDrawMessage(0, 0xD, 0);
         if (lbl_801A8C34[10] & 0x100) {
             fn_800BE7BC(0, &lbl_80197A98);
             fn_800BDFE8(0);
@@ -3460,8 +3460,8 @@ s32 fn_800C3878(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             arg0->f8 = 0x1E;
             return -1;
         }
-        fn_800C4480(0, *arg2, 8);
-        fn_800C4480(0, 0xC, 0);
+        mcDrawMessage(0, *arg2, 8);
+        mcDrawMessage(0, 0xC, 0);
         if (lbl_801A8C34[10] & 0x100) {
             arg0->f0 = 0xF0;
         }
@@ -3471,16 +3471,16 @@ s32 fn_800C3878(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             arg0->f8 = 0x1E;
             return -1;
         }
-        fn_800C4480(0, *arg2, 8);
+        mcDrawMessage(0, *arg2, 8);
         switch (*arg2) {
         case 0x38:
         case 0x3A:
         case 0x46:
         case 0x47:
-            fn_800C4480(0, 0x40, 0);
+            mcDrawMessage(0, 0x40, 0);
             break;
         }
-        fn_800C4480(0, 0xC, 0);
+        mcDrawMessage(0, 0xC, 0);
         if (lbl_801A8C34[10] & 0x100) {
             arg0->f0 = 0xF0;
         }
@@ -3789,25 +3789,25 @@ s32 fn_800C43D4(s32 a, s32 b, s32 c, s32 d) {
     return ret;
 }
 
-void fn_800C4480(s32 slot, s32 msg, s32 arg2) {
+void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
     extern u32 lbl_801FED98;
     extern int sprintf(char *, const char *, ...);
     extern char *strcat(char *, const char *);
     extern s32 CARDFreeBlocks(s32, s32 *, s32 *);
     extern void fn_800A5ED8(s32, s32);
-    extern void fn_800A600C(s16, s16);
-    extern void fn_800A6038(s16, s16);
+    extern void spriteCurSetPos(s16, s16);
+    extern void spriteCurSetSize(s16, s16);
     extern void fn_800A6050(s32);
-    extern void fn_800A6218(void);
-    extern void fn_800A6BB0(const char *);
-    extern void fn_800A71CC(u8, u8);
+    extern void spriteCurClear(void);
+    extern void textPutString(const char *);
+    extern void textPutSize(u8, u8);
     extern void fn_800A7268(u8);
-    extern void fn_800A73DC(u32);
-    extern void fn_800A76F0(s16, s16);
+    extern void textPutColor(u32);
+    extern void textPutPos(s16, s16);
     extern void fn_800A77B4(s32);
     extern void fn_800A7960(u8);
-    extern void fn_800A7A8C(u32);
-    extern void fn_800A7B30(u32);
+    extern void textPutFlagsAnd(u32);
+    extern void textPutFlagsOr(u32);
     extern f32 fn_800B0598(char *, u8, u8, u32, f32 *);
     char text[0x100];
     char text2[0x100];
@@ -4214,15 +4214,15 @@ void fn_800C4480(s32 slot, s32 msg, s32 arg2) {
     fn_800A7960(0x14);
     if (flags & 8) {
         fn_800A5ED8(0, 5);
-        fn_800A600C(0, 0);
-        fn_800A6038(0x280, 0x1E0);
+        spriteCurSetPos(0, 0);
+        spriteCurSetSize(0x280, 0x1E0);
         if (lbl_801FED98 & 1) {
             fn_800A6050(0x80);
         } else {
             fn_800A6050(0xFF);
         }
-        fn_800A6218();
-        fn_800A76F0(x, y);
+        spriteCurClear();
+        textPutPos(x, y);
     }
     switch (flags & 3) {
     case 0:
@@ -4238,7 +4238,7 @@ void fn_800C4480(s32 slot, s32 msg, s32 arg2) {
         size = 0x20;
         break;
     }
-    fn_800A71CC(size, size);
+    textPutSize(size, size);
     fn_800B0598(text, size, size, 1, extent);
     switch (msg) {
     case 0x2:
@@ -4246,43 +4246,43 @@ void fn_800C4480(s32 slot, s32 msg, s32 arg2) {
     case 0x6:
     case 0x8:
     case 0xA:
-        fn_800A7B30(0x11);
-        fn_800A73DC(0xFF8020FF);
-        fn_800A6BB0("\n");
+        textPutFlagsOr(0x11);
+        textPutColor(0xFF8020FF);
+        textPutString("\n");
         fn_800A77B4(320.0f - (12.0f + extent[0]) + ofs);
-        fn_800A6BB0(text);
-        fn_800A73DC(0x808080FF);
+        textPutString(text);
+        textPutColor(0x808080FF);
         fn_800A77B4(ofs + 0x14C);
-        fn_800A6BB0(text2);
+        textPutString(text2);
         break;
     case 0x3:
     case 0x5:
     case 0x7:
     case 0x9:
     case 0xB:
-        fn_800A7B30(0x11);
-        fn_800A73DC(0x808080FF);
-        fn_800A6BB0("\n");
+        textPutFlagsOr(0x11);
+        textPutColor(0x808080FF);
+        textPutString("\n");
         fn_800A77B4(320.0f - (12.0f + extent[0]) + ofs);
-        fn_800A6BB0(text);
-        fn_800A73DC(0xFF8020FF);
+        textPutString(text);
+        textPutColor(0xFF8020FF);
         fn_800A77B4(ofs + 0x14C);
-        fn_800A6BB0(text2);
+        textPutString(text2);
         break;
     case 0xC:
     case 0xD:
-        fn_800A7B30(0x13);
-        fn_800A73DC(0xFF8020FF);
-        fn_800A6BB0("\n");
-        fn_800A6BB0(text);
+        textPutFlagsOr(0x13);
+        textPutColor(0xFF8020FF);
+        textPutString("\n");
+        textPutString(text);
         break;
     default:
-        fn_800A7B30(0x13);
-        fn_800A73DC(0xFFFFFFFF);
-        fn_800A6BB0(text);
+        textPutFlagsOr(0x13);
+        textPutColor(0xFFFFFFFF);
+        textPutString(text);
         break;
     }
-    fn_800A7A8C(-0x14);
+    textPutFlagsAnd(-0x14);
     fn_800A7960(0x16);
     fn_800A7268(0);
 }
@@ -4328,9 +4328,9 @@ s32 TEXGet(void *arg0, s32 arg1) {
 
 void fn_800C52D8(s32 *arg0, s32 arg1) {
     extern char lbl_801A8760[];
-    void fn_800077F8(void *, s32);
+    void heapFree(void *, s32);
     if ((u32)*arg0 != 0) {
-        fn_800077F8(lbl_801A8760, *arg0);
+        heapFree(lbl_801A8760, *arg0);
         *arg0 = 0;
     }
 }

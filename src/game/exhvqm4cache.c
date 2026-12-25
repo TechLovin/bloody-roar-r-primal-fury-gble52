@@ -276,7 +276,7 @@ s32 fn_800EB6F4(void) {
     extern s32 lbl_801FF8E0;
     void OSCancelThread();
     void DVDClose(s32);
-    void fn_800077F8(void *, s32);
+    void heapFree(void *, s32);
     s32 OSReceiveMessage(void *, void *, s32);
     s32 sp, pad;
     if (lbl_801FF8B8 == 0) {
@@ -284,7 +284,7 @@ s32 fn_800EB6F4(void) {
     }
     OSCancelThread();
     DVDClose(lbl_801FF8E0);
-    fn_800077F8(lbl_801A8760, lbl_801FF8C0);
+    heapFree(lbl_801A8760, lbl_801FF8C0);
     lbl_801FF8D0 = 0;
     lbl_801FF8C0 = 0;
     lbl_801FF8E0 = 0;
@@ -293,8 +293,8 @@ s32 fn_800EB6F4(void) {
 }
 
 void *fn_800EB77C(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern void fn_800077F8(void *, u32);
-    extern void *fn_80007870(void *, s32);
+    extern void heapFree(void *, u32);
+    extern void *heapAlloc(void *, s32);
     extern void strcpy(void *, s32);
     extern s32 OSReceiveMessage(void *, void *, s32);
     extern s32 OSCreateThread(void *, void *, s32, void *, s32, s32, s32);
@@ -319,7 +319,7 @@ void *fn_800EB77C(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     size = ROUND_UP_32(arg2 * arg3);
     size += ROUND_UP_32(arg3 * 0x14);
     size += 0x40;
-    lbl_801FF8C0 = (u32)fn_80007870(lbl_801A8760, size);
+    lbl_801FF8C0 = (u32)heapAlloc(lbl_801A8760, size);
     if (lbl_801FF8C0 == 0) {
         return 0;
     }
@@ -327,7 +327,7 @@ void *fn_800EB77C(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     lbl_801FF8E0 = lbl_801FF8D0 + ROUND_UP_32(arg3 * 0x14);
     strcpy(lbl_801CDAE8, arg1);
     if (DVDOpen(arg1, lbl_801FF8E0) == 0) {
-        fn_800077F8(lbl_801A8760, lbl_801FF8C0);
+        heapFree(lbl_801A8760, lbl_801FF8C0);
         lbl_801FF8E0 = 0;
         lbl_801FF8D0 = 0;
         lbl_801FF8C0 = 0;
@@ -338,7 +338,7 @@ void *fn_800EB77C(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     *(s16 *)((char *)arg0 + 0x158) = 0;
     lbl_801FF8CC = 0;
     if (OSCreateThread(lbl_801CC760, fn_800EB2C0, arg1, lbl_801CCA70 + sizeof(lbl_801CCA70), sizeof(lbl_801CCA70), 8, 1) == 0) {
-        fn_800077F8(lbl_801A8760, lbl_801FF8C0);
+        heapFree(lbl_801A8760, lbl_801FF8C0);
         lbl_801FF8E0 = 0;
         lbl_801FF8D0 = 0;
         lbl_801FF8C0 = 0;

@@ -1,0 +1,31 @@
+address	symbol	old_symbol	evidence
+0x800077F8	heapFree	fn_800077F8	marks the block free and merges it with free neighbours; arg0 is the heap, arg1 the block
+0x80007870	heapAlloc	fn_80007870	first-fit search for a free block of the size rounded up to 32, splits it, returns its data or 0
+0x80007F88	taskCreate	fn_80007F88	allocates a node plus arg2 bytes, links it at the end of list arg0 (of 30) with callback arg1, returns the data
+0x80008310	taskRunLists	fn_80008310	calls every callback in lists arg0 to arg1-1 with message 0 (the per-frame update)
+0x800083E8	taskSendAll	fn_800083E8	calls every callback in all lists with message arg0, returns the last result
+0x800085D0	taskDelete	fn_800085D0	unlinks the node of a task's data and returns it to its pool, or to the heap
+0x8000885C	dbgSetPos	fn_8000885C	sets the debug text cursor; arg2 != 0 restores the saved cursor ("#l"), else the old one is saved ("#s") first
+0x800088F4	dbgSetColor	fn_800088F4	stores the r, g, b, a that dbgPrintf copies into each entry
+0x80008924	dbgPrintf	fn_80008924	vsprintf into the next debug text entry; all callers pass debug menu text
+0x80009DF8	padUpdate	fn_80009DF8	renews the HSD pad status and fills held, pressed, released, repeat and sticks of both pads and their sum
+0x8000A720	menuAdjustValue	fn_8000A720	left/right on the pad steps *arg0 between arg1 and arg2 with wrap-around and a sound; returns 1 if it changed
+0x80022EF0	lcgNext	fn_80022EF0	seed * 0x41C64E6D + 0x3039, returns bits 16-30: the C library example rand() on a seed in the object
+0x8006CC18	scrGetOperand	fn_8006CC18	decodes one operand of an object script command (register, memory, global, literal) to a pointer, returns the next word
+0x8006CDC0	scrGetTwoOperands	fn_8006CDC0	the same for two operands, from bits 8-15 and then the next byte
+0x8008F5E8	sndRequest	fn_8008F5E8	puts a sound command, id, volume and delay in the 64-entry queue that fn_8008F900 runs each frame; command 0 clears it
+0x800A600C	spriteCurSetPos	fn_800A600C	sets x, y of the current sprite; fn_800A6224 draws the sprite there
+0x800A6038	spriteCurSetSize	fn_800A6038	sets width, height of the current sprite; 0 means the size of its image in fn_800A6224
+0x800A6218	spriteCurClear	fn_800A6218	sets the current sprite to NULL
+0x800A6A88	readBytesBE	fn_800A6A88	joins up to four bytes, high byte first; reads the arguments of the text commands
+0x800A6B0C	textPutStringPtr	fn_800A6B0C	text command 0x81 with the address of a string that stays with the caller
+0x800A6BB0	textPutString	fn_800A6BB0	copies the string into the text buffer, then command 0x81 with the address of the copy
+0x800A71CC	textPutSize	fn_800A71CC	text command 0x84; fn_800A857C runs textSetSize for it
+0x800A73DC	textPutColor	fn_800A73DC	text command 0x87; fn_800A857C runs textSetColor for it
+0x800A76F0	textPutPos	fn_800A76F0	text command 0x8B; fn_800A857C sets the pen position and line start from it
+0x800A7A8C	textPutFlagsAnd	fn_800A7A8C	text command 0x90; fn_800A857C ands the text flags with its argument
+0x800A7B30	textPutFlagsOr	fn_800A7B30	text command 0x91; fn_800A857C ors its argument into the text flags
+0x800C4480	mcDrawMessage	fn_800C4480	writes memory card message arg1 ("No Memory Card in ...", Japanese or English) as text commands
+0x800C5B7C	modelGetMappedJointMtx	fn_800C5B7C	maps a joint number through the model's table and returns the matrix (JObj + 0x44) of that joint
+0x800CBBE4	fxGetOperand	fn_800CBBE4	decodes one operand of an effect script command to a pointer, returns the next word
+0x800CBD24	fxGetTwoOperands	fn_800CBD24	the same for two operands

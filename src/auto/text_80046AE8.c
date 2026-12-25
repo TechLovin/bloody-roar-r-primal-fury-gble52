@@ -27,8 +27,8 @@ typedef struct OutA { s32 pad; void *p4; } OutA;
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
-s32 fn_800083E8(s32 n);
-s32 fn_8008F5E8(s32, s32, s32, s32);
+s32 taskSendAll(s32 n);
+s32 sndRequest(s32, s32, s32, s32);
 extern char lbl_801AA480[];
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
@@ -69,7 +69,7 @@ static inline void *cam_pos_slot(u8 **pp) {
 }
 
 void fn_80006BA0(void *arg0);
-s32 fn_800083E8(s32 arg0);
+s32 taskSendAll(s32 arg0);
 void fn_80010494(u32 arg0);
 extern void fn_80010494(u32);
 void PSMTXIdentity(void *);
@@ -80,7 +80,7 @@ f32 fn_80017AD4(char *arg0, Node17 *arg1, f32 lim);
 void *fn_80017D7C(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
 void fn_8001B594(char *arg0, int arg1);
 extern s16 lbl_801AA12C[];
-extern s32 fn_800083E8(s32);
+extern s32 taskSendAll(s32);
 extern void *fn_80047480(void);
 extern f32 PSVECMag(void *);
 extern f32 fn_80047458(s32);
@@ -287,13 +287,13 @@ void fn_80046D0C(u8 *obj, s32 mode) {
 void fn_80047078(s32 arg0) {
     *(s32 *)(lbl_801A8D78 + 0x60) = 7;
     *(s32 *)(lbl_801A8D78 + 0x64) = arg0;
-    fn_800083E8(0x200);
+    taskSendAll(0x200);
 }
 
 void fn_800470B0(s32 arg0) {
     *(s32 *)(lbl_801A8D78 + 0x60) = 6;
     *(s32 *)(lbl_801A8D78 + 0x64) = arg0;
-    fn_800083E8(0x200);
+    taskSendAll(0x200);
 }
 
 extern s32 fn_8004886C(Fn48764Ctx *, s32, s32, s32);
@@ -471,11 +471,11 @@ void fn_80047678(void *arg0, s32 arg1) {
     s16 a = *(s16 *)((char *)arg0 + 0x18);
     s16 b;
     if (a >= 0 && *(s16 *)((char *)arg0 + 0x1A) >= 0) {
-        fn_8008F5E8(0x300, a, 0x7F00, 0);
+        sndRequest(0x300, a, 0x7F00, 0);
         return;
     }
     if (a >= 0) {
-        fn_8008F5E8(0x300, a + arg1, 0x7F00, 0);
+        sndRequest(0x300, a + arg1, 0x7F00, 0);
     }
     b = *(s16 *)((char *)arg0 + 0x1A);
     if (b >= 0) {
@@ -485,7 +485,7 @@ void fn_80047678(void *arg0, s32 arg1) {
         case 2: arg1 = 1; break;
         case 3: arg1 = 2; break;
         }
-        fn_8008F5E8(0x300, b + arg1, 0x7F00, 0);
+        sndRequest(0x300, b + arg1, 0x7F00, 0);
     }
 }
 
@@ -721,7 +721,7 @@ void fn_80047BEC(u8 *o, s32 arg1) {
             ar->flags |= 0x60000;
             *(u32 *)(*(u8 **)(*(u8 **)(o + 0x48) + 0x3C) + 0x140) &= ~1;
             **(u32 **)(*(u8 **)(o + 0x48) + 0x3C) |= 1;
-            fn_8008F5E8(0x300, 0x406, 0x7F00, 0);
+            sndRequest(0x300, 0x406, 0x7F00, 0);
         }
     }
     set80046D0C(pos, *(f32 *)(o + 0x88), 1000.0f, *(f32 *)(o + 0xA8));

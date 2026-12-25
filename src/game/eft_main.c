@@ -14,10 +14,10 @@ typedef struct S9E4C *A9E4C;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern char lbl_801A8760[];
 extern void __assert(void *, int, void *);
-void fn_800077F8();
+void heapFree();
 s32 fn_80007DC4(s32 arg0, s32 arg1);
 void fn_80008040(s32 arg0, s32 arg1);
-extern void fn_800077F8(void *, s32);
+extern void heapFree(void *, s32);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void GXInitTexObj(void *, s32, u16, u16, u16, s32, s32, s32);
 extern void GXLoadTexObj(void *, s32);
@@ -61,26 +61,26 @@ void fn_800C9C24(void) {
 }
 
 void fn_800C9D50(void) {
-    M2C_UNK fn_800077F8(void *, s32);
+    M2C_UNK heapFree(void *, s32);
     extern char lbl_801A8760[];
     extern s32 lbl_801FF834, lbl_801FF838, lbl_801FF83C, lbl_801FF840, lbl_801FF844, lbl_801FF848, lbl_801FF84C, lbl_801FF850, lbl_801FF854, lbl_801FF858, lbl_801FF85C, lbl_801FF860, lbl_801FF864, lbl_801FF868, lbl_801FF86C, lbl_801FF870, lbl_801FF874;
-    fn_800077F8(lbl_801A8760, lbl_801FF874);
-    fn_800077F8(lbl_801A8760, lbl_801FF870);
-    fn_800077F8(lbl_801A8760, lbl_801FF86C);
-    fn_800077F8(lbl_801A8760, lbl_801FF868);
-    fn_800077F8(lbl_801A8760, lbl_801FF864);
-    fn_800077F8(lbl_801A8760, lbl_801FF860);
-    fn_800077F8(lbl_801A8760, lbl_801FF85C);
-    fn_800077F8(lbl_801A8760, lbl_801FF858);
-    fn_800077F8(lbl_801A8760, lbl_801FF854);
-    fn_800077F8(lbl_801A8760, lbl_801FF850);
-    fn_800077F8(lbl_801A8760, lbl_801FF84C);
-    fn_800077F8(lbl_801A8760, lbl_801FF848);
-    fn_800077F8(lbl_801A8760, lbl_801FF844);
-    fn_800077F8(lbl_801A8760, lbl_801FF840);
-    fn_800077F8(lbl_801A8760, lbl_801FF83C);
-    fn_800077F8(lbl_801A8760, lbl_801FF838);
-    fn_800077F8(lbl_801A8760, lbl_801FF834);
+    heapFree(lbl_801A8760, lbl_801FF874);
+    heapFree(lbl_801A8760, lbl_801FF870);
+    heapFree(lbl_801A8760, lbl_801FF86C);
+    heapFree(lbl_801A8760, lbl_801FF868);
+    heapFree(lbl_801A8760, lbl_801FF864);
+    heapFree(lbl_801A8760, lbl_801FF860);
+    heapFree(lbl_801A8760, lbl_801FF85C);
+    heapFree(lbl_801A8760, lbl_801FF858);
+    heapFree(lbl_801A8760, lbl_801FF854);
+    heapFree(lbl_801A8760, lbl_801FF850);
+    heapFree(lbl_801A8760, lbl_801FF84C);
+    heapFree(lbl_801A8760, lbl_801FF848);
+    heapFree(lbl_801A8760, lbl_801FF844);
+    heapFree(lbl_801A8760, lbl_801FF840);
+    heapFree(lbl_801A8760, lbl_801FF83C);
+    heapFree(lbl_801A8760, lbl_801FF838);
+    heapFree(lbl_801A8760, lbl_801FF834);
 }
 
 void fn_800C9E48(void) {

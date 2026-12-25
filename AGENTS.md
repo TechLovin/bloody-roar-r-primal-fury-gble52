@@ -63,6 +63,8 @@ decomp.wtf helper agents edit `src/` and commit straight to `main`, often severa
 - `context`: less alike, or no compiled source to compare; named by callers, callees, assert lines or position. Check these first if something looks wrong.
 All are applied in `symbols.txt` and the source. Functions the libraries' public sources know only by address keep `fn_`. The code itself comes from GDL (SDK, MSL, runtime, MetroTRK) or was written here; MusyX is the public CC0 source; none was copied from Melee.
 
+`docs/game_functions.tsv` lists the game functions named so far, with the old symbol and the evidence. The names are descriptive (`GUESS`: the originals are not known), in camelCase with the subsystem first (`taskCreate`, `sndRequest`). Add a row for each new one.
+
 Where an assert string names a function's file, it agrees with the table in 113 of 114 cases. The exception: `0x800C5158` is GDL's `UnpackTexPalette` (`gc/texPalette.c`), but here it was compiled as part of `mc_main.c`.
 
 ## 4. Matching

@@ -174,7 +174,7 @@ void fn_800B7170(s32 *arg0);
 typedef struct Chan80 { s32 a; s32 b; char pad[0x78]; } Chan80;
 extern f32 *lbl_801FF46C;
 extern char lbl_801A8760[];
-extern int fn_80007870();
+extern int heapAlloc();
 extern u8 lbl_801A8D78[];
 extern void PSMTXIdentity(void *);
 extern void __assert(void *, int, void *);
@@ -184,9 +184,9 @@ typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]
 s32 fn_80006854(f32 x, f32 y);
 extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
-void fn_800077F8();
-int fn_80007870();
-extern void fn_800077F8(void *, s32);
+void heapFree();
+int heapAlloc();
+extern void heapFree(void *, s32);
 extern void PSMTXCopy(void *dst, void *src);
 void PSMTXIdentity(void *);
 
@@ -3096,7 +3096,7 @@ s32 fn_800BB47C(BoneModel *model, G16 **out, SrcEnt *src, u32 flags) {
 void fn_800BB9A0(char *arg0) {
     if (*(u32 *)(arg0 + 0x100) == 0) {
         if (*(s32 *)(arg0 + 0x34) != 0) {
-            *(void **)(arg0 + 0x100) = (void *)fn_80007870(lbl_801A8760, *(s32 *)(arg0 + 0x34) << 7);
+            *(void **)(arg0 + 0x100) = (void *)heapAlloc(lbl_801A8760, *(s32 *)(arg0 + 0x34) << 7);
             fn_800B7340(*(char **)(arg0 + 0x100), *(s32 *)(arg0 + 0x34), 0);
         } else {
             *(u32 *)(arg0 + 0x100) = 0;
@@ -3107,7 +3107,7 @@ void fn_800BB9A0(char *arg0) {
 }
 
 void fn_800BBA1C(u8 *arg0) {
-    extern void fn_800077F8(void *, void *);
+    extern void heapFree(void *, void *);
     extern void fn_80017030(void *, void *);
     extern char lbl_801A8760[];
     extern char lbl_801AA480[];
@@ -3120,7 +3120,7 @@ void fn_800BBA1C(u8 *arg0) {
             fn_80017030(*(void **)(arg0 + 0x108), lbl_801AA480 + 0xA8);
             *(void **)(arg0 + 0x108) = NULL;
         }
-        fn_800077F8(lbl_801A8760, *(void **)(arg0 + 0x100));
+        heapFree(lbl_801A8760, *(void **)(arg0 + 0x100));
         *(void **)(arg0 + 0x100) = NULL;
     }
 }

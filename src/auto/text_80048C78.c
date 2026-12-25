@@ -13,13 +13,13 @@ typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } L
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
 typedef struct F7NodeA { s32 unk0; struct F7NodeA *prev; struct F7NodeA *next; s32 unkC; f32 f10, f14, f18, f1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; } F7NodeA;
 typedef struct F7ListA { s32 unk0; s32 unk4; F7NodeA *tail; s32 unkC; s32 unk10; s32 count; } F7ListA;
-s32 fn_800083E8(s32 n);
-s32 fn_8008F5E8(s32, s32, s32, s32);
+s32 taskSendAll(s32 n);
+s32 sndRequest(s32, s32, s32, s32);
 extern char lbl_801AA480[];
 extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-s32 *fn_80007F88(s32, void *, s32);
+s32 *taskCreate(s32, void *, s32);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA1F8[];
 extern void HSD_JObjSetFlags(void *, int);
@@ -30,10 +30,10 @@ typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
 typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
 void fn_80006D40(f32 *v, f32 *w, f32 k);
-s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
-s32 fn_800083E8(s32 arg0);
+s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
+s32 taskSendAll(s32 arg0);
 s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2);
-void fn_800085D0();
+void taskDelete();
 void *fn_80008628(u32 arg0);
 
 struct EOwner;
@@ -47,7 +47,7 @@ void fn_8001729C(F7NodeA *a, F7ListA *b);
 void fn_800172F4(F7NodeA *a, F7ListA *b);
 f32 fn_80017730(LstHead *arg0);
 void *fn_80017C74(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
-extern s32 fn_800083E8(s32);
+extern s32 taskSendAll(s32);
 extern f32 PSVECMag(void *);
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
@@ -212,7 +212,7 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
         return 0;
     }
     owner->shardCount++;
-    work = (ShardWork *)fn_80007F88(6, fn_800492D4, 0xD68);
+    work = (ShardWork *)taskCreate(6, fn_800492D4, 0xD68);
     if (work == NULL) {
         return 0;
     }
@@ -345,7 +345,7 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
     extern void *fn_8016BC70(s32, s32, s32);
     extern void psSetUserFunc(s32, u32);
     extern void fn_80008544(s32, s32, s32);
-    extern void fn_800085D0(void *);
+    extern void taskDelete(void *);
     extern void fn_80011750(void *);
     s32 state;
     f32 mtx[3][4];
@@ -482,7 +482,7 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
         work->state = 0xF1;
     case 0xF1:
         *(s32 *)(work->owner + 0x60) -= 1;
-        fn_800085D0(work);
+        taskDelete(work);
         break;
     }
     return 0;
@@ -571,7 +571,7 @@ s32 fn_800498EC(char *arg0, s32 *arg1, f32 *arg2) {
         *(s32 *)((char *)t + 0x10) = 0x1E0;
         return -1;
     }
-    work = (Fx498EC *)fn_80007F88(6, (void *)fn_80049C80, 0xD68);
+    work = (Fx498EC *)taskCreate(6, (void *)fn_80049C80, 0xD68);
     if (work == NULL) {
         return 0;
     }
@@ -690,7 +690,7 @@ s32 fn_80049C80(ShardWork *work, u32 arg1) {
             if (*(u32 *)work->owner & 0x10) {
                 ((ShardGame *)lbl_801A8D78)->unk60 = 9;
                 ((ShardGame *)lbl_801A8D78)->unk460 = 1.5f;
-                fn_800083E8(0x400);
+                taskSendAll(0x400);
             }
             active = 0;
             n = 0;
@@ -703,7 +703,7 @@ s32 fn_80049C80(ShardWork *work, u32 arg1) {
                         if (work->frame > 30) {
                             if (fn_80017C74((char *)work->node, n, 4, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
                                 if (n == 0) {
-                                    fn_8008F5E8(0x300, 0x403, 0x7F00, 0);
+                                    sndRequest(0x300, 0x403, 0x7F00, 0);
                                 }
                                 work->bounces[n]++;
                                 if (work->bounces[n] < 3) {
@@ -761,10 +761,10 @@ s32 fn_80049C80(ShardWork *work, u32 arg1) {
     case 0xF0:
         ((ShardGame *)lbl_801A8D78)->unk60 = 9;
         ((ShardGame *)lbl_801A8D78)->unk460 = 1.0f;
-        fn_800083E8(0x400);
+        taskSendAll(0x400);
         work->state = 0xF1;
     case 0xF1:
-        fn_800085D0(work);
+        taskDelete(work);
         break;
     }
     return 0;

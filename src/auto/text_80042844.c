@@ -44,7 +44,7 @@ extern f32 lbl_80200708;
 extern f32 lbl_8020070C;
 extern f32 PSVECMag(void *);
 extern f32 PSVECDistance(f32 *, f32 *);
-s32 fn_800083E8(s32 n);
+s32 taskSendAll(s32 n);
 typedef struct Fn4463C {
     u32 flags;
     char pad04[0x34];
@@ -59,7 +59,7 @@ extern f32 lbl_80200714;
 extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern f32 *lbl_801FF46C;
-extern s32 fn_80008924(const char *, ...);
+extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA1F8[];
 extern void PSMTXIdentity(void *);
@@ -70,13 +70,13 @@ extern f32 *lbl_801FF46C;
 void fn_80006CBC(f32 *out, s32 x, s32 y, f32 scale);
 extern f32 *lbl_801FF46C;
 extern s16 lbl_801AA188[];
-s32 fn_800083E8(s32 arg0);
-s32 fn_80008924(const char *fmt, ...);
+s32 taskSendAll(s32 arg0);
+s32 dbgPrintf(const char *fmt, ...);
 void fn_800132CC(u8 *arg0);
 void PSMTXIdentity(void *);
 extern s16 lbl_801AA188[];
 extern u8 lbl_801A8C74[];
-extern s32 fn_800083E8(s32);
+extern s32 taskSendAll(s32);
 extern f32 PSVECMag(void *);
 extern f32 fn_80047458(s32);
 s32 fn_8003D9D4(s32 a0, s32 arg1);
@@ -677,7 +677,7 @@ static inline void camPrintDir(CamDebug *cam, CamVec *v, char *fmt) {
     }
     y = fn_80006BC8(&d);
     x = fn_80006BA0(&d);
-    fn_80008924(fmt, -(0.0054931640625f * y), -(0.0054931640625f * x), 10.0f * len);
+    dbgPrintf(fmt, -(0.0054931640625f * y), -(0.0054931640625f * x), 10.0f * len);
 }
 
 void fn_80044180(CamDebug *cam, s32 arg1) {
@@ -687,7 +687,7 @@ void fn_80044180(CamDebug *cam, s32 arg1) {
     char *s = jumptable_8017F3D0;
     f32 a[3];
     f32 b[3];
-    fn_80008924(s + 0x1C, cam->unk1C, cam->unk20);
+    dbgPrintf(s + 0x1C, cam->unk1C, cam->unk20);
     fn_800AEDB8(0, cam->mtx, 5.0f);
     if (cam->flags & 1) {
         a[0] = ((f32 *)&cam->eyeStart)[0]; a[1] = ((f32 *)&cam->eyeStart)[1]; a[2] = ((f32 *)&cam->eyeStart)[2];
@@ -699,7 +699,7 @@ void fn_80044180(CamDebug *cam, s32 arg1) {
         a[0] = ((f32 *)&cam->eyeEnd)[0]; a[1] = ((f32 *)&cam->eyeEnd)[1]; a[2] = ((f32 *)&cam->eyeEnd)[2];
         b[0] = cam->mtx[0][3]; b[1] = cam->mtx[1][3]; b[2] = cam->mtx[2][3];
         fn_800AB7C4(a, b, 0x808080FF, 0x808080FF, 6, 0x17);
-        fn_80008924(s + 0x28, -cam->eyeAngle.x, -cam->eyeAngle.y, 10.0f * cam->eyeAngle.z);
+        dbgPrintf(s + 0x28, -cam->eyeAngle.x, -cam->eyeAngle.y, 10.0f * cam->eyeAngle.z);
         camPrintDir(cam, &cam->eye, s + 0x4C);
     }
     if (cam->flags & 0x10) {
@@ -709,11 +709,11 @@ void fn_80044180(CamDebug *cam, s32 arg1) {
         a[0] = ((f32 *)&cam->at)[0]; a[1] = ((f32 *)&cam->at)[1]; a[2] = ((f32 *)&cam->at)[2];
         b[0] = cam->mtx[0][3]; b[1] = cam->mtx[1][3]; b[2] = cam->mtx[2][3];
         fn_800AB7C4(a, b, 0x808000FF, 0x808000FF, 6, 0x17);
-        fn_80008924(s + 0x70, -cam->atAngle.x, -cam->atAngle.y, 10.0f * cam->atAngle.z);
+        dbgPrintf(s + 0x70, -cam->atAngle.x, -cam->atAngle.y, 10.0f * cam->atAngle.z);
         camPrintDir(cam, &cam->at, s + 0x4C);
     }
-    fn_80008924(s + 0x94, cam->no);
-    fn_80008924(s + 0xA0, 0.0054931640625f * cam->fov);
+    dbgPrintf(s + 0x94, cam->no);
+    dbgPrintf(s + 0xA0, 0.0054931640625f * cam->fov);
 }
 
 s32 fn_8004463C(Fn4463C *a, char *b, char *c) {
@@ -1299,29 +1299,29 @@ void fn_80045BDC(u8 *arg0) {
         s32 h;
         f32 f;
         f32 *p;
-        fn_80008924(s + 0xAC, *(s32 *)(arg0 + 0), *(s32 *)(arg0 + 4), *(s32 *)(arg0 + 8), *(s32 *)(arg0 + 0x10), *(s32 *)(arg0 + 0x14), *(s32 *)(arg0 + 0x1C), *(s32 *)(arg0 + 0x20));
-        fn_80008924(s + 0xDC, *(s32 *)(arg0 + 0x50), *(f32 *)(arg0 + 0x58), *(f32 *)(arg0 + 0x54), lbl_80200764 * *(s32 *)(arg0 + 0x94), lbl_80200764 * fn_800468F4(0));
-        fn_80008924(s + 0x110, *(f32 *)(arg0 + 0xA4), *(f32 *)(arg0 + 0xA8), *(f32 *)(arg0 + 0xAC));
-        fn_80008924(s + 0x128, *(f32 *)(arg0 + 0xB0), *(f32 *)(arg0 + 0xB4), *(f32 *)(arg0 + 0xB8));
+        dbgPrintf(s + 0xAC, *(s32 *)(arg0 + 0), *(s32 *)(arg0 + 4), *(s32 *)(arg0 + 8), *(s32 *)(arg0 + 0x10), *(s32 *)(arg0 + 0x14), *(s32 *)(arg0 + 0x1C), *(s32 *)(arg0 + 0x20));
+        dbgPrintf(s + 0xDC, *(s32 *)(arg0 + 0x50), *(f32 *)(arg0 + 0x58), *(f32 *)(arg0 + 0x54), lbl_80200764 * *(s32 *)(arg0 + 0x94), lbl_80200764 * fn_800468F4(0));
+        dbgPrintf(s + 0x110, *(f32 *)(arg0 + 0xA4), *(f32 *)(arg0 + 0xA8), *(f32 *)(arg0 + 0xAC));
+        dbgPrintf(s + 0x128, *(f32 *)(arg0 + 0xB0), *(f32 *)(arg0 + 0xB4), *(f32 *)(arg0 + 0xB8));
         h = fn_80046868(0);
         f = HSD_CObjGetFov();
-        fn_80008924(s + 0x140);
+        dbgPrintf(s + 0x140);
         p = HSD_CObjGetViewingMtxPtr(h);
-        fn_80008924(s + 0x14C, p[0], p[1], p[2], p[3]);
-        fn_80008924(s + 0x14C, p[4], p[5], p[6], p[7]);
-        fn_80008924(s + 0x14C, p[8], p[9], p[10], p[11]);
-        fn_80008924(s + 0x168);
+        dbgPrintf(s + 0x14C, p[0], p[1], p[2], p[3]);
+        dbgPrintf(s + 0x14C, p[4], p[5], p[6], p[7]);
+        dbgPrintf(s + 0x14C, p[8], p[9], p[10], p[11]);
+        dbgPrintf(s + 0x168);
         p = HSD_CObjGetInvViewingMtxPtr(h);
-        fn_80008924(s + 0x14C, p[0], p[1], p[2], p[3]);
-        fn_80008924(s + 0x14C, p[4], p[5], p[6], p[7]);
-        fn_80008924(s + 0x14C, p[8], p[9], p[10], p[11]);
-        fn_80008924(s + 0x178, f);
+        dbgPrintf(s + 0x14C, p[0], p[1], p[2], p[3]);
+        dbgPrintf(s + 0x14C, p[4], p[5], p[6], p[7]);
+        dbgPrintf(s + 0x14C, p[8], p[9], p[10], p[11]);
+        dbgPrintf(s + 0x178, f);
     }
 }
 #pragma pop
 
 void fn_80045DDC(s32 arg0, s32 arg1) {
-    extern void fn_800083E8(s32);
+    extern void taskSendAll(s32);
     extern f32 lbl_8020070C;
     extern f64 lbl_80200838;
     s32 v = arg0;
@@ -1345,7 +1345,7 @@ void fn_80045DDC(s32 arg0, s32 arg1) {
         M2C_FIELD(lbl_801A8D78, f32 *, 0xF64) = z;
         M2C_FIELD(lbl_801A8D78, f32 *, 0xF68) = z;
     }
-    fn_800083E8(0x400);
+    taskSendAll(0x400);
 }
 
 typedef struct CamJObj {

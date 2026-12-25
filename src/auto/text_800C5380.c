@@ -109,7 +109,7 @@ void GXBegin(u32, u32, u16);
 void GXSetLineWidth(u32, u32);
 typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
 typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
-s32 fn_800083E8(s32 n);
+s32 taskSendAll(s32 n);
 s32 fn_800C5ED8();
 typedef struct { u8 pad0[0x98]; f32 f98; f32 f9C; f32 fA0; f32 fA4; f32 fA8; f32 fAC; } S7358B;
 extern u8 lbl_8020000A;
@@ -125,8 +125,8 @@ extern void strcpy(void *, u32 *);
 extern s32 strlen(const char *);
 extern void HSD_JObjWalkTree(void *, void *, int);
 extern char lbl_801A8760[];
-extern int fn_80007870();
-extern s32 fn_80008924(const char *, ...);
+extern int heapAlloc();
+extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA1F8[];
 extern void __assert(void *, int, void *);
@@ -176,20 +176,20 @@ void fn_800072EC(void);
 void fn_80007420(void);
 void fn_80007564(void);
 void *memset(void *, int, unsigned long);
-void fn_800077F8();
-int fn_80007870();
+void heapFree();
+int heapAlloc();
 s32 fn_80007DC4(s32 arg0, s32 arg1);
 void fn_800082A8(void);
-void fn_80008310(s32 a, s32 b);
-s32 fn_800083E8(s32 arg0);
+void taskRunLists(s32 a, s32 b);
+s32 taskSendAll(s32 arg0);
 void fn_800087DC(s32 arg0, s32 arg1);
-s32 fn_80008924(const char *fmt, ...);
+s32 dbgPrintf(const char *fmt, ...);
 s32 fn_80008AA0(s32 arg0, const char *fmt, ...);
-void fn_80009DF8(void);
+void padUpdate(void);
 void fn_8000AC94(s32 arg0);
 void fn_8000AD30(void);
 s32 fn_8000AD80(void *arg);
-extern void fn_800077F8(void *, s32);
+extern void heapFree(void *, s32);
 s32 fn_8000EDFC(u32 arg0, u32 arg1);
 void *fn_8000F478(s32 arg0, s32 flags);
 
@@ -222,7 +222,7 @@ s32 fn_80013C70(void *a0, s32 arg1);
 void fn_80013E00(void *arg0);
 s32 fn_8001A3C4(s32 arg0, s32 arg1);
 extern u8 lbl_801A8C74[];
-extern s32 fn_800083E8(s32);
+extern s32 taskSendAll(s32);
 extern void *memset(void *, int, u32);
 s32 sprintf(char *s, const char *fmt, ...);
 extern f32 PSVECMag(void *);
@@ -510,7 +510,7 @@ void fn_800C58D4(f32 *arg0, s32 arg1, f32 *arg2) {
     }
 }
 
-s32 fn_800C5B7C(void *arg0, F7Src *arg1, s32 arg2) {
+s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2) {
     s16 *p;
     if (*(u32 *)arg0 & 4) {
         p = *(s16 **)((char *)arg0 + 0x28);
@@ -618,9 +618,9 @@ s32 fn_800C5ED8() {
     extern void fn_80007420(s32);
     extern void fn_80007564(void);
     extern void fn_800082A8(void);
-    extern void fn_80008310(s32, s32);
-    extern void fn_800083E8(s32);
-    extern void fn_80009DF8(void);
+    extern void taskRunLists(s32, s32);
+    extern void taskSendAll(s32);
+    extern void padUpdate(void);
     extern void fn_8000AC94(s32);
     extern void fn_8000AD30(void);
     extern s32 fn_8000AD80(void *);
@@ -650,26 +650,26 @@ s32 fn_800C5ED8() {
         *cnt = HSD_PadGetRawQueueCount();
         neg = -1;
         while ((u32)*cnt != 0) {
-            fn_80009DF8();
+            padUpdate();
             if (fn_8000AD80(lbl_801A8C34) < 0) {
-                fn_800083E8(1);
+                taskSendAll(1);
                 *res = neg;
             }
-            fn_80008310(0, 5);
+            taskRunLists(0, 5);
             HSD_GObj_RunProcs();
-            fn_80008310(5, 0x19);
+            taskRunLists(5, 0x19);
             *cnt = *cnt - 1;
         }
         fn_80007108();
         *cnt = 0;
-        fn_80009DF8();
+        padUpdate();
         if (fn_8000AD80(lbl_801A8C34) < 0) {
-            fn_800083E8(1);
+            taskSendAll(1);
             *res = -1;
         }
-        fn_80008310(0, 5);
+        taskRunLists(0, 5);
         HSD_GObj_RunProcs();
-        fn_80008310(5, 0x19);
+        taskRunLists(5, 0x19);
         fn_800072EC();
     }
     fn_800C6074();
@@ -934,7 +934,7 @@ void fn_800C6144(void) {
     r = HSD_CObjLoadDesc((s32)&lbl_801997B0);
     fn_801631CC((s32)o, lbl_8020000B, r);
     GObj_SetupGXLinkMax(o, fn_800C679C, 0);
-    p = (char *)fn_80007870(lbl_801A8760, 0x2C);
+    p = (char *)heapAlloc(lbl_801A8760, 0x2C);
     memset(p, 0, 0x2C);
     GObj_InitUserData(o, 4, fn_800C6AF4, p);
     fn_800C8FB4(1, &lbl_801FEE10, o, fn_800C631C, 0);
@@ -1116,8 +1116,8 @@ void fn_800C6800(void) {
 
 void fn_800C6AF4(s32 arg0) {
     extern char lbl_801A8760[];
-    void fn_800077F8(void *, s32);
-    fn_800077F8(lbl_801A8760, arg0);
+    void heapFree(void *, s32);
+    heapFree(lbl_801A8760, arg0);
 }
 
 extern f32 lbl_801FEE34;
@@ -1224,13 +1224,13 @@ void fn_800C6E84(void) {
     extern char lbl_801A8760[];
     extern char lbl_80199848[];
     extern char lbl_801FEE38;
-    void *fn_80007870(void *, s32);
+    void *heapAlloc(void *, s32);
     void fn_800C8FB4(s32, void *, void *, void *, void *);
     void strcpy(void *, void *);
     void *memset(void *, s32, u32);
     s32 fn_800C6F04();
     void fn_800C732C();
-    char *p = fn_80007870(lbl_801A8760, 0x2D0);
+    char *p = heapAlloc(lbl_801A8760, 0x2D0);
     fn_800C8FB4(0, "EFFECT_VIEW", p, fn_800C6F04, fn_800C732C);
     memset(p, 0, 0x2D0);
     strcpy(p + *(s32 *)(p + 0x240) * 0x18, &lbl_801FEE38);
@@ -1281,7 +1281,7 @@ s32 fn_800C6F04(FileMenu *menu) {
         str_join(path, path, menu->names[i]);
         str_join(path, path, lbl_801FEE44);
     }
-    fn_80008924("p:/brc/brc/data/%s \n", path);
+    dbgPrintf("p:/brc/brc/data/%s \n", path);
     opened = DVDOpenDir(path, &dir);
     if (!opened) {
         return opened;
@@ -1346,8 +1346,8 @@ s32 fn_800C6F04(FileMenu *menu) {
 
 void fn_800C732C(s32 arg0) {
     extern char lbl_801A8760[];
-    void fn_800077F8(void *, s32);
-    fn_800077F8(lbl_801A8760, arg0);
+    void heapFree(void *, s32);
+    heapFree(lbl_801A8760, arg0);
 }
 
 /* fn_800C7358's strings: as literals in the calls they cost its match (99.3%) */
@@ -1420,20 +1420,20 @@ void fn_800C7358(u8 *arg0) {
         break;
     }
     fn_800087DC(0x28, 0x24);
-    fn_80008924(s + 0x9EC, arg0 + 0x258);
-    fn_80008924(&lbl_801FEE6C);
-    fn_80008924(s + 0xA00);
-    fn_80008924(&lbl_801FEE70, lbl_801FEE68);
-    fn_80008924(s + 0xA0C);
-    fn_80008924(s + 0xA18, b->f98);
+    dbgPrintf(s + 0x9EC, arg0 + 0x258);
+    dbgPrintf(&lbl_801FEE6C);
+    dbgPrintf(s + 0xA00);
+    dbgPrintf(&lbl_801FEE70, lbl_801FEE68);
+    dbgPrintf(s + 0xA0C);
+    dbgPrintf(s + 0xA18, b->f98);
     p1 = &b->f9C;
-    fn_80008924(s + 0xA28, *p1);
+    dbgPrintf(s + 0xA28, *p1);
     p2 = &b->fA0;
-    fn_80008924(s + 0xA38, *p2);
-    fn_80008924(&lbl_801FEE6C);
-    fn_80008924(s + 0xA48);
+    dbgPrintf(s + 0xA38, *p2);
+    dbgPrintf(&lbl_801FEE6C);
+    dbgPrintf(s + 0xA48);
     fn_800087DC(0x14, (lbl_801FF818 + 6) * 0xC);
-    fn_80008924(&lbl_801FEE78);
+    dbgPrintf(&lbl_801FEE78);
     if (*pad & 0x100) {
         f64 k;
         *(s32 *)(arg0 + 0x250) = 0;
@@ -1473,7 +1473,7 @@ void fn_800C75D4(s32 arg0, s32 arg1, f32 *arg2) {
         c = lbl_80200009;
         fn_801631CC(o->unk2C, c, o->unk30);
         GObj_SetupGXLink(o->unk2C, fn_800C87AC, 0xB, 0);
-        p = (s32 *)fn_80007870(lbl_801A8760, 0x38);
+        p = (s32 *)heapAlloc(lbl_801A8760, 0x38);
         memset(p, 0, 0x38);
         p[0] = (s32)o;
         p[1] = fn_800C8FB4(2, (void *)(arg0 + 0x258), p, fn_800C77A8, fn_800C882C);
@@ -1634,68 +1634,68 @@ void fn_800C77A8(JointViewer *arg0) {
     fn_80011750(arg0->model);
     if (arg0->model->count == 0) {
         fn_800087DC(0x28, arg0->y + 0x24);
-        fn_80008924("TSR NONE \n");
+        dbgPrintf("TSR NONE \n");
         return;
     }
     fn_800087DC(0x14, arg0->y + (arg0->cursor + 3) * 0xC);
-    fn_80008924(lbl_801FEE84);
+    dbgPrintf(lbl_801FEE84);
     fn_800087DC(0x28, arg0->y + 0x24);
-    fn_80008924("TSR NO    %d \n", arg0->joint);
-    fn_80008924("TSR KIND  %s \n", lbl_8019991C[arg0->kind]);
-    fn_80008924("   X  %f(%8f) \n", v[0], arg0->axis[0], e->quat[0]);
-    fn_80008924("   Y  %f(%8f) \n", v[1], arg0->axis[1], e->quat[1]);
-    fn_80008924("   Z  %f(%8f) \n", v[2], arg0->axis[1], e->quat[2]);
-    fn_80008924("   W  %f(%8f) \n", v[3], arg0->axis[2], e->quat[3]);
+    dbgPrintf("TSR NO    %d \n", arg0->joint);
+    dbgPrintf("TSR KIND  %s \n", lbl_8019991C[arg0->kind]);
+    dbgPrintf("   X  %f(%8f) \n", v[0], arg0->axis[0], e->quat[0]);
+    dbgPrintf("   Y  %f(%8f) \n", v[1], arg0->axis[1], e->quat[1]);
+    dbgPrintf("   Z  %f(%8f) \n", v[2], arg0->axis[1], e->quat[2]);
+    dbgPrintf("   W  %f(%8f) \n", v[3], arg0->axis[2], e->quat[3]);
     w = e->obj;
     cnt = 6;
-    fn_80008924("-- TSR --\n");
+    dbgPrintf("-- TSR --\n");
     cnt++;
-    fn_80008924("model  %x \n", e->unkA4);
+    dbgPrintf("model  %x \n", e->unkA4);
     cnt++;
-    fn_80008924("jobj   %x \n", e->obj);
+    dbgPrintf("jobj   %x \n", e->obj);
     cnt++;
-    fn_80008924("joint  %x \n", e->unkAC);
+    dbgPrintf("joint  %x \n", e->unkAC);
     cnt++;
-    fn_80008924("dobj   %x \n", e->link);
+    dbgPrintf("dobj   %x \n", e->link);
     cnt++;
     if (w != NULL) {
-        fn_80008924("-- JOBJ -- %x \n", w);
+        dbgPrintf("-- JOBJ -- %x \n", w);
         cnt++;
-        fn_80008924("next       %x \n", w[2]);
+        dbgPrintf("next       %x \n", w[2]);
         cnt++;
-        fn_80008924("parent     %x \n", w[3]);
+        dbgPrintf("parent     %x \n", w[3]);
         cnt++;
-        fn_80008924("child      %x \n", w[4]);
+        dbgPrintf("child      %x \n", w[4]);
         cnt++;
-        fn_80008924("rotate     %8f %8f %8f \n", ((f32 *)w)[7], ((f32 *)w)[8], ((f32 *)w)[9]);
+        dbgPrintf("rotate     %8f %8f %8f \n", ((f32 *)w)[7], ((f32 *)w)[8], ((f32 *)w)[9]);
         cnt++;
-        fn_80008924("scale      %8f %8f %8f \n", ((f32 *)w)[11], ((f32 *)w)[12], ((f32 *)w)[13]);
+        dbgPrintf("scale      %8f %8f %8f \n", ((f32 *)w)[11], ((f32 *)w)[12], ((f32 *)w)[13]);
         cnt++;
-        fn_80008924("translate  %8f %8f %8f \n", ((f32 *)w)[14], ((f32 *)w)[15], ((f32 *)w)[16]);
+        dbgPrintf("translate  %8f %8f %8f \n", ((f32 *)w)[14], ((f32 *)w)[15], ((f32 *)w)[16]);
         cnt++;
-        fn_80008924("aobj       %x \n", w[31]);
+        dbgPrintf("aobj       %x \n", w[31]);
         cnt++;
         if (w[31] != 0) {
-            fn_80008924("-- JOBJ ");
+            dbgPrintf("-- JOBJ ");
             fn_800C81D8((void *)w[31], &arg0->cursor, &cnt);
         }
     }
     w = e->link;
     while (w != NULL) {
-        fn_80008924("-- DOBJ -- \n");
+        dbgPrintf("-- DOBJ -- \n");
         cnt++;
-        fn_80008924("next  %x \n", w[1]);
+        dbgPrintf("next  %x \n", w[1]);
         cnt++;
-        fn_80008924("mobj  %x \n", w[2]);
+        dbgPrintf("mobj  %x \n", w[2]);
         cnt++;
-        fn_80008924("pobj  %x \n", w[3]);
+        dbgPrintf("pobj  %x \n", w[3]);
         cnt++;
-        fn_80008924("aobj  %x \n", w[4]);
+        dbgPrintf("aobj  %x \n", w[4]);
         cnt++;
-        fn_80008924("flags %x \n", w[5]);
+        dbgPrintf("flags %x \n", w[5]);
         cnt++;
         if (w[2] != 0) {
-            fn_80008924("-- DOBJ ");
+            dbgPrintf("-- DOBJ ");
             fn_800C8034((void *)w[2], &arg0->cursor, &cnt);
         }
         w = (u32 *)w[1];
@@ -1706,32 +1706,32 @@ void fn_800C8034(u32 *p, s32 arg1, s32 *arg2) {
     extern void fn_800C81D8(void *, s32, s32 *);
     extern void fn_800C83AC(void *, s32, s32 *);
     extern void fn_800C84A0(void *, s32, s32 *);
-    fn_80008924("-- MOBJ -- \n");
+    dbgPrintf("-- MOBJ -- \n");
     *arg2 += 1;
-    fn_80008924("  rendermode %x \n", p[1]);
+    dbgPrintf("  rendermode %x \n", p[1]);
     *arg2 += 1;
-    fn_80008924("  tobj       %x \n", p[2]);
+    dbgPrintf("  tobj       %x \n", p[2]);
     *arg2 += 1;
-    fn_80008924("  mat        %x \n", p[3]);
+    dbgPrintf("  mat        %x \n", p[3]);
     *arg2 += 1;
-    fn_80008924("  pe         %x \n", p[4]);
+    dbgPrintf("  pe         %x \n", p[4]);
     *arg2 += 1;
-    fn_80008924("  aobj       %x \n", p[5]);
+    dbgPrintf("  aobj       %x \n", p[5]);
     *arg2 += 1;
-    fn_80008924("  tevdesc    %x \n", p[6]);
+    dbgPrintf("  tevdesc    %x \n", p[6]);
     *arg2 += 1;
-    fn_80008924("  texp       %x \n", p[7]);
+    dbgPrintf("  texp       %x \n", p[7]);
     *arg2 += 1;
     if (p[2] != 0) {
-        fn_80008924("-- MOBJ ");
+        dbgPrintf("-- MOBJ ");
         fn_800C83AC((void *)p[2], arg1, arg2);
     }
     if (p[5] != 0) {
-        fn_80008924("-- MOBJ ");
+        dbgPrintf("-- MOBJ ");
         fn_800C81D8((void *)p[5], arg1, arg2);
     }
     if (p[3] != 0) {
-        fn_80008924("-- MOBJ ");
+        dbgPrintf("-- MOBJ ");
         fn_800C84A0((void *)p[3], arg1, arg2);
     }
 }
@@ -1772,21 +1772,21 @@ void fn_800C81D8(void *a, s32 arg1, s32 *arg2) {
         }
         break;
     }
-    fn_80008924("-- AOBJ -- \n");
+    dbgPrintf("-- AOBJ -- \n");
     *arg2 += 1;
-    fn_80008924("    flags       %x \n", *(s32 *)arg0);
+    dbgPrintf("    flags       %x \n", *(s32 *)arg0);
     *arg2 += 1;
-    fn_80008924("    frame       %f \n", *(f32 *)(arg0 + 4));
+    dbgPrintf("    frame       %f \n", *(f32 *)(arg0 + 4));
     *arg2 += 1;
-    fn_80008924("    startframe  %f \n", *(f32 *)(arg0 + 8));
+    dbgPrintf("    startframe  %f \n", *(f32 *)(arg0 + 8));
     *arg2 += 1;
-    fn_80008924("    endframe    %f \n", *(f32 *)(arg0 + 0xC));
+    dbgPrintf("    endframe    %f \n", *(f32 *)(arg0 + 0xC));
     *arg2 += 1;
-    fn_80008924("    rate        %f \n", *(f32 *)(arg0 + 0x10));
+    dbgPrintf("    rate        %f \n", *(f32 *)(arg0 + 0x10));
     *arg2 += 1;
-    fn_80008924("    fobj        %x \n", *(s32 *)(arg0 + 0x14));
+    dbgPrintf("    fobj        %x \n", *(s32 *)(arg0 + 0x14));
     *arg2 += 1;
-    fn_80008924("    jobj        %x \n", *(s32 *)(arg0 + 0x18));
+    dbgPrintf("    jobj        %x \n", *(s32 *)(arg0 + 0x18));
     *arg2 += 1;
 }
 
@@ -1797,83 +1797,83 @@ extern char lbl_80198EC0[];
  * strings and their order are known; names, parameters and field offsets are stand-ins.
  */
 void dumpTExpTevDesc(u32 *p, s32 *line) {
-    fn_80008924("-- TExpTevDesc -- \n");
+    dbgPrintf("-- TExpTevDesc -- \n");
     *line += 1;
-    fn_80008924("    desc  %x \n", p[0]);
+    dbgPrintf("    desc  %x \n", p[0]);
     *line += 1;
-    fn_80008924("    tobj  %x \n", p[1]);
+    dbgPrintf("    tobj  %x \n", p[1]);
     *line += 1;
 }
 
 void dumpTevDesc(u32 *p, s32 *line) {
-    fn_80008924("-- TevDesc -- \n");
+    dbgPrintf("-- TevDesc -- \n");
     *line += 1;
-    fn_80008924("    next   %x \n", p[0]);
+    dbgPrintf("    next   %x \n", p[0]);
     *line += 1;
-    fn_80008924("    flags  %x \n", p[1]);
+    dbgPrintf("    flags  %x \n", p[1]);
     *line += 1;
-    fn_80008924("    stage  %d \n", p[2]);
+    dbgPrintf("    stage  %d \n", p[2]);
     *line += 1;
-    fn_80008924("    coord  %d \n", p[3]);
+    dbgPrintf("    coord  %d \n", p[3]);
     *line += 1;
-    fn_80008924("    map    %d \n", p[4]);
+    dbgPrintf("    map    %d \n", p[4]);
     *line += 1;
-    fn_80008924("    color  %d \n", p[5]);
+    dbgPrintf("    color  %d \n", p[5]);
     *line += 1;
 }
 
 void dumpTExp(u32 *p, s32 *line) {
-    fn_80008924("-- TExp -- \n");
+    dbgPrintf("-- TExp -- \n");
     *line += 1;
-    fn_80008924("    type        %d \n", p[0]);
+    dbgPrintf("    type        %d \n", p[0]);
     *line += 1;
-    fn_80008924("    comm.type   %d \n", p[0]);
+    dbgPrintf("    comm.type   %d \n", p[0]);
     *line += 1;
-    fn_80008924("    comm.next   %x \n", p[1]);
+    dbgPrintf("    comm.next   %x \n", p[1]);
     *line += 1;
-    fn_80008924("    tev.type    %x \n", p[0]);
+    dbgPrintf("    tev.type    %x \n", p[0]);
     *line += 1;
-    fn_80008924("    tev.next    %x \n", p[1]);
+    dbgPrintf("    tev.next    %x \n", p[1]);
     *line += 1;
-    fn_80008924("    tev.c_ref   %d \n", p[2]);
+    dbgPrintf("    tev.c_ref   %d \n", p[2]);
     *line += 1;
-    fn_80008924("    tev.c_dst   %d \n", p[3]);
+    dbgPrintf("    tev.c_dst   %d \n", p[3]);
     *line += 1;
-    fn_80008924("    tev.c_op    %d \n", p[4]);
+    dbgPrintf("    tev.c_op    %d \n", p[4]);
     *line += 1;
-    fn_80008924("    tev.c_clamp %d \n", p[5]);
+    dbgPrintf("    tev.c_clamp %d \n", p[5]);
     *line += 1;
-    fn_80008924("    tev.c_bias  %d \n", p[6]);
+    dbgPrintf("    tev.c_bias  %d \n", p[6]);
     *line += 1;
-    fn_80008924("    tev.c_scale %d \n", p[7]);
+    dbgPrintf("    tev.c_scale %d \n", p[7]);
     *line += 1;
-    fn_80008924("    tev.a_ref   %d \n", p[8]);
+    dbgPrintf("    tev.a_ref   %d \n", p[8]);
     *line += 1;
-    fn_80008924("    tev.a_dst   %d \n", p[9]);
+    dbgPrintf("    tev.a_dst   %d \n", p[9]);
     *line += 1;
-    fn_80008924("    tev.a_op    %d \n", p[10]);
+    dbgPrintf("    tev.a_op    %d \n", p[10]);
     *line += 1;
-    fn_80008924("    tev.a_clamp %d \n", p[11]);
+    dbgPrintf("    tev.a_clamp %d \n", p[11]);
     *line += 1;
-    fn_80008924("    tev.a_bias  %d \n", p[12]);
+    dbgPrintf("    tev.a_bias  %d \n", p[12]);
     *line += 1;
-    fn_80008924("    tev.a_scale %d \n", p[13]);
+    dbgPrintf("    tev.a_scale %d \n", p[13]);
     *line += 1;
-    fn_80008924("    cnst.type   %d \n", p[0]);
+    dbgPrintf("    cnst.type   %d \n", p[0]);
     *line += 1;
-    fn_80008924("    cnst.next   %x \n", p[1]);
+    dbgPrintf("    cnst.next   %x \n", p[1]);
     *line += 1;
-    fn_80008924("    cnst.val    %x \n", p[2]);
+    dbgPrintf("    cnst.val    %x \n", p[2]);
     *line += 1;
-    fn_80008924("    cnst.comp   %d \n", p[3]);
+    dbgPrintf("    cnst.comp   %d \n", p[3]);
     *line += 1;
-    fn_80008924("    cnst.ctype  %d \n", p[4]);
+    dbgPrintf("    cnst.ctype  %d \n", p[4]);
     *line += 1;
-    fn_80008924("    cnst.reg    %d \n", p[5]);
+    dbgPrintf("    cnst.reg    %d \n", p[5]);
     *line += 1;
-    fn_80008924("    cnst.idx    %d \n", p[6]);
+    dbgPrintf("    cnst.idx    %d \n", p[6]);
     *line += 1;
-    fn_80008924("    cnst.ref    %d \n", p[7]);
+    dbgPrintf("    cnst.ref    %d \n", p[7]);
     *line += 1;
 }
 
@@ -1881,16 +1881,16 @@ extern void fn_800C81D8(void *, s32, s32 *);
 void fn_800C83AC(void *a, s32 arg1, s32 *arg2) {
     u32 *p = a;
     while (p != NULL) {
-        fn_80008924("-- TOBJ -- \n");
+        dbgPrintf("-- TOBJ -- \n");
         *arg2 += 1;
-        fn_80008924("  *next        %x \n", p[2]);
+        dbgPrintf("  *next        %x \n", p[2]);
         *arg2 += 1;
-        fn_80008924("  id           %x \n", p[3]);
+        dbgPrintf("  id           %x \n", p[3]);
         *arg2 += 1;
-        fn_80008924("  *aobj        %x \n", p[0x19]);
+        dbgPrintf("  *aobj        %x \n", p[0x19]);
         *arg2 += 1;
         if (p[0x19] != 0) {
-            fn_80008924("-- TOBJ ");
+            dbgPrintf("-- TOBJ ");
             fn_800C81D8((void *)p[0x19], arg1, arg2);
         }
         p = (u32 *)p[2];
@@ -1930,17 +1930,17 @@ void fn_800C84A0(u8 *arg0, s32 *arg1, s32 *arg2) {
         }
         break;
     }
-    fn_80008924("-- Material -- \n");
+    dbgPrintf("-- Material -- \n");
     *arg2 += 1;
-    fn_80008924("    ambient    %08x \n", *(s32 *)arg0);
+    dbgPrintf("    ambient    %08x \n", *(s32 *)arg0);
     *arg2 += 1;
-    fn_80008924("    diffuse    %08x \n", *(s32 *)(arg0 + 4));
+    dbgPrintf("    diffuse    %08x \n", *(s32 *)(arg0 + 4));
     *arg2 += 1;
-    fn_80008924("    specular   %08x \n", *(s32 *)(arg0 + 8));
+    dbgPrintf("    specular   %08x \n", *(s32 *)(arg0 + 8));
     *arg2 += 1;
-    fn_80008924("    alpha      %08f \n", *(f32 *)(arg0 + 0xC));
+    dbgPrintf("    alpha      %08f \n", *(f32 *)(arg0 + 0xC));
     *arg2 += 1;
-    fn_80008924("    shininesst %08f \n", *(f32 *)(arg0 + 0x10));
+    dbgPrintf("    shininesst %08f \n", *(f32 *)(arg0 + 0x10));
     *arg2 += 1;
 }
 
@@ -2011,15 +2011,15 @@ extern void fn_800C89D8(void);
 extern void fn_800C89DC(s32);
 void fn_800C882C(s32 *arg0) {
     fn_80010494(*arg0);
-    fn_800077F8(lbl_801A8760, (s32)arg0);
+    heapFree(lbl_801A8760, (s32)arg0);
 }
 
 void fn_800C886C(char *arg0) {
     fn_800087DC(0x28, 0x24);
-    fn_80008924("TXG CONTROL: %s \n", arg0 + 0x258);
-    fn_80008924(lbl_801FEE6C);
-    fn_80008924(lbl_801FEE6C);
-    fn_80008924(lbl_80199908);
+    dbgPrintf("TXG CONTROL: %s \n", arg0 + 0x258);
+    dbgPrintf(lbl_801FEE6C);
+    dbgPrintf(lbl_801FEE6C);
+    dbgPrintf(lbl_80199908);
     if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100) {
         *(s32 *)(arg0 + 0x250) = 0;
         fn_800C8914(arg0);
@@ -2033,7 +2033,7 @@ int fn_800C8914(char *arg0) {
     s32 *p;
     r = fn_8001A3C4((s32)(arg0 + 0x258), 0);
     if (r != 0) {
-        p = (s32 *)fn_80007870(lbl_801A8760, 0x2C);
+        p = (s32 *)heapAlloc(lbl_801A8760, 0x2C);
         memset(p, 0, 0x2C);
         p[0] = r;
         p[1] = GObj_Create(0xA, 0xE, 0);
@@ -2052,14 +2052,14 @@ void fn_800C89D8(void) {
 
 void fn_800C89DC(s32 arg0) {
     extern char lbl_801A8760[];
-    void fn_800077F8(void *, s32);
-    fn_800077F8(lbl_801A8760, arg0);
+    void heapFree(void *, s32);
+    heapFree(lbl_801A8760, arg0);
 }
 
 void fn_800C8A08(char *arg0) {
     fn_800087DC(0x1E, 0x24);
-    fn_80008924("PARTICLE CONTROL:%s \n", arg0 + 0x258);
-    fn_80008924("   A:SET / B:BACK \n");
+    dbgPrintf("PARTICLE CONTROL:%s \n", arg0 + 0x258);
+    dbgPrintf("   A:SET / B:BACK \n");
     if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x200) {
         *(s32 *)(arg0 + 0x250) = 0;
     } else if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100) {
@@ -2100,13 +2100,13 @@ void fn_800C8A90(void) {
 
 void fn_800C8B94(void) {
     extern char fn_800C8E1C[], fn_800C8C20[], fn_800C8E44[], lbl_8019A70C[], lbl_801A8760[];
-    void *fn_80007870(void *, s32);
+    void *heapAlloc(void *, s32);
     void fn_800C8FB4(s32, void *, void *, void *, void *);
     void GObj_SetupGXLink(s32, void *, s32, s32);
     void *p;
     s32 h = GObj_Create(0x13, 0x10, 0);
     GObj_SetupGXLink(h, fn_800C8E1C, 0xD, 0);
-    p = fn_80007870(lbl_801A8760, 0x18);
+    p = heapAlloc(lbl_801A8760, 0x18);
     memset(p, 0, 0x18);
     fn_800C8FB4(0, lbl_8019A70C, p, fn_800C8C20, fn_800C8E44);
 }
@@ -2152,14 +2152,14 @@ void fn_800C8C20(s32 *arg0) {
         *p = 0;
     }
     fn_800087DC(0x14, (arg0[2] + 3) * 0xC);
-    fn_80008924(lbl_801FEE84);
+    dbgPrintf(lbl_801FEE84);
     fn_800087DC(0x28, 0x24);
-    fn_80008924(s + 0x185C, arg0[3]);
-    fn_80008924(s + 0x1868, arg0[4]);
-    fn_80008924(s + 0x1874, arg0[5]);
-    fn_80008924(lbl_801FEE6C);
-    fn_80008924(s + 0x1880);
-    fn_80008924(s + 0x18A8);
+    dbgPrintf(s + 0x185C, arg0[3]);
+    dbgPrintf(s + 0x1868, arg0[4]);
+    dbgPrintf(s + 0x1874, arg0[5]);
+    dbgPrintf(lbl_801FEE6C);
+    dbgPrintf(s + 0x1880);
+    dbgPrintf(s + 0x18A8);
     if (*flags & 0x100) {
         fn_8016BC70(arg0[3], arg0[4], arg0[5]);
     }
@@ -2181,8 +2181,8 @@ void fn_800C8E1C(void) {
 
 void fn_800C8E44(s32 arg0) {
     extern char lbl_801A8760[];
-    void fn_800077F8(void *, s32);
-    fn_800077F8(lbl_801A8760, arg0);
+    void heapFree(void *, s32);
+    heapFree(lbl_801A8760, arg0);
 }
 
 void fn_800C8E70(void) {
@@ -2191,13 +2191,13 @@ void fn_800C8E70(void) {
     s32 fn_80007DC4(s32, s32);
     void HSD_GObj_SetupProc(s32, void *, s32);
     void GObj_InitUserData(s32, s32, void *, void *);
-    void *fn_80007870(void *, s32);
+    void *heapAlloc(void *, s32);
     s32 h;
     s32 *p;
     lbl_801FF820 = fn_80007DC4(0x20, 0x44);
     h = GObj_Create(0xB, 0xA, 0);
     HSD_GObj_SetupProc(h, fn_800C91A4, 0);
-    p = fn_80007870(lbl_801A8760, 0x18);
+    p = heapAlloc(lbl_801A8760, 0x18);
     GObj_InitUserData(h, 5, fn_800C8F24, p);
     p[0] = 0x80;
     p[1] = 1;
@@ -2224,8 +2224,8 @@ void fn_800C8F24(char *arg0) {
         }
         n = *(char **)(n + 8);
     }
-    fn_800077F8(lbl_801A8760, lbl_801FF820);
-    fn_800077F8(lbl_801A8760, (s32)arg0);
+    heapFree(lbl_801A8760, lbl_801FF820);
+    heapFree(lbl_801A8760, (s32)arg0);
 }
 
 extern s32 strcmp(const char *, void *);
@@ -2351,7 +2351,7 @@ void fn_800C91A4(C91List *l) {
         for (i = 0; i < l->cur; i++) n = n->next;
         it = n->item;
         fn_800087DC(0x14, 0xC);
-        fn_80008924(lbl_8019A830, (char *)it + 0x10, (char *)it + 0x30);
+        dbgPrintf(lbl_8019A830, (char *)it + 0x10, (char *)it + 0x30);
         if (!(((C91Glob *)lbl_801A8C74)->unk24 & 0x400)) {
             it->unk3C(it->unk38);
         }

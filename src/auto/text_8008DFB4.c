@@ -9,7 +9,7 @@ extern s32 lbl_801FF634;
 s32 sndFXStartPara(s32, ...);
 void fn_8014D92C(void *);
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-s32 fn_8008F5E8(s32, s32, s32, s32);
+s32 sndRequest(s32, s32, s32, s32);
 extern s32 lbl_801FF610;
 void fn_8008F7F0(void);
 s32 fn_8008E274(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -17,14 +17,14 @@ s32 fn_8008F5B4(s32 arg0);
 extern s32 fn_8008E470();
 extern char lbl_801A8760[];
 extern s16 lbl_801AA12C[];
-void fn_800077F8();
+void heapFree();
 s32 fn_8008F05C(void);
 s32 fn_8008F084(void);
 s32 fn_8000BB98(s32 arg0);
 s32 fn_8000BE30(char *arg0);
 void fn_8000C85C(s32 arg0, s32 arg1);
 extern s32 fn_8000BB98(s32);
-extern void fn_800077F8(void *, s32);
+extern void heapFree(void *, s32);
 extern s16 lbl_801AA12C[];
 s32 fn_8008F5C0(s32 arg0);
 s32 fn_8008F5D4(s32 arg0);
@@ -69,7 +69,7 @@ s32 fn_8008DFB4(s32 arg0, s32 arg1) {
         return 0;
     }
     r27 = sndPushGroup(b, arg1, d, c, a);
-    fn_800077F8(lbl_801A8760, d);
+    heapFree(lbl_801A8760, d);
     node = (s32 *)HSD_AudioMalloc(0x10);
     node[1] = a;
     node[2] = b;
@@ -690,8 +690,8 @@ s32 fn_8008F4F0(u32 arg0) {
     case 0:
     default: v = 9; break;
     }
-    fn_8008F5E8(0x203, v, 0, 0);
-    fn_8008F5E8(0x200, v, 0, 0);
+    sndRequest(0x203, v, 0, 0);
+    sndRequest(0x200, v, 0, 0);
     return 1;
 }
 
@@ -713,7 +713,7 @@ s32 fn_8008F5D4(s32 arg0) {
     return lbl_801FF614;
 }
 
-s32 fn_8008F5E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 key;
     s32 i;
     s16 *p;

@@ -3,7 +3,7 @@
 
 s32 fn_8008ED30(void);
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-s32 fn_8008F5E8(s32, s32, s32, s32);
+s32 sndRequest(s32, s32, s32, s32);
 s32 fn_8008FAE8();
 extern u32 lbl_801A8C34[];
 typedef struct ObjA3 {
@@ -26,8 +26,8 @@ u8 fn_80007108(void);
 void fn_800072EC(void);
 void fn_80007420(void);
 void fn_80007564(void);
-void fn_80008310(s32 a, s32 b);
-void fn_80009DF8(void);
+void taskRunLists(s32 a, s32 b);
+void padUpdate(void);
 void fn_8000A300(void *arg0, s32 arg1, s8 arg2);
 void fn_8000A33C(ObjA3 *o);
 void fn_8008FAB4(void);
@@ -43,7 +43,7 @@ int fn_8008F00C(void);
 extern s32 fn_80091560(void);
 extern s32 fn_80091568(void);
 extern s32 DVDGetDriveStatus(void);
-s32 fn_8008F5E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void fn_8008FAB4(void) {
     if (fn_80091560() != 0U) {
         fn_80091568();
@@ -58,8 +58,8 @@ s32 fn_8008FAE8() {
     extern void fn_800072EC(void);
     extern void fn_800070DC(void);
     extern void fn_80007564(void);
-    extern void fn_80008310(s32, s32);
-    extern void fn_80009DF8(void);
+    extern void taskRunLists(s32, s32);
+    extern void padUpdate(void);
     extern void fn_8000D294(s32);
     extern void fn_8008FBD0(void *, s32);
     extern void fn_800A3C58(s32, s32);
@@ -79,11 +79,11 @@ s32 fn_8008FAE8() {
         *(s32 *)(lbl_801A8D78 + 0x3C) = fn_80007108();
         fn_8000D294(0);
         while (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
-            fn_80009DF8();
+            padUpdate();
             fn_8008FBD0(&s, 0);
-            fn_80008310(0, 5);
+            taskRunLists(0, 5);
             HSD_GObj_RunProcs();
-            fn_80008310(5, 0x19);
+            taskRunLists(5, 0x19);
             *(s32 *)(lbl_801A8D78 + 0x3C) = *(s32 *)(lbl_801A8D78 + 0x3C) - 1;
         }
         fn_800072EC();
@@ -168,7 +168,7 @@ s32 fn_8008FBD0(u8 *arg0, u32 arg1) {
         break;
     case 1:
         if (lbl_801A8C34[10] & 0x1000) {
-            fn_8008F5E8(0x300, 6, 0x7F00, 0);
+            sndRequest(0x300, 6, 0x7F00, 0);
             *(s32 *)(arg0 + 0x1C) = 0xF0;
             *(s32 *)(arg0 + 0x20) = 0;
         }
@@ -191,8 +191,8 @@ s32 fn_8008FBD0(u8 *arg0, u32 arg1) {
     return 0;
 }
 
-extern s32 fn_80008924(const char *fmt, ...);
-extern s32 fn_8000A720(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
+extern s32 dbgPrintf(const char *fmt, ...);
+extern s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 extern s32 fn_8000DE60(void *arg0, s32 flags);
 extern s32 fn_8000E338(s32 arg0);
 extern void fn_8008E5C0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
@@ -206,44 +206,44 @@ extern s32 fn_8008F0AC(void);
 s32 fn_8008FD74(SoundMenu *menu, u16 msg) {
     switch (msg) {
     case 0x100:
-        fn_80008924("    SOUND MENU\n\n");
+        dbgPrintf("    SOUND MENU\n\n");
         break;
     case 0x1FF:
         break;
     case 1:
         break;
     case 0x101:
-        fn_80008924("MST  VOL   %d\n", menu->masterVol);
+        dbgPrintf("MST  VOL   %d\n", menu->masterVol);
         break;
     case 2:
-        if (fn_8000A720(&menu->bgmVol, 0, 100, 1)) {
+        if (menuAdjustValue(&menu->bgmVol, 0, 100, 1)) {
             fn_8008E740(menu->bgmVol);
         }
         break;
     case 0x102:
-        fn_80008924("BGM  VOL   %d\n", menu->bgmVol);
+        dbgPrintf("BGM  VOL   %d\n", menu->bgmVol);
         break;
     case 3:
-        if (fn_8000A720(&menu->seVol, 0, 100, 1)) {
+        if (menuAdjustValue(&menu->seVol, 0, 100, 1)) {
             fn_8008E7AC(menu->seVol);
         }
         break;
     case 0x103:
-        fn_80008924("SE   VOL   %d\n", menu->seVol);
+        dbgPrintf("SE   VOL   %d\n", menu->seVol);
         break;
     case 4:
-        if (fn_8000A720(&menu->stereo, 0, 1, 1)) {
+        if (menuAdjustValue(&menu->stereo, 0, 1, 1)) {
             fn_8008E818(menu->stereo);
         }
         break;
     case 0x104:
-        fn_80008924("STEREO     %d\n", menu->stereo);
+        dbgPrintf("STEREO     %d\n", menu->stereo);
         break;
     case 5:
-        fn_8000A720(&menu->bgm, 0, 0xFF, 1);
+        menuAdjustValue(&menu->bgm, 0, 0xFF, 1);
         if (lbl_801A8C34[10] & 0x100) {
-            fn_8008F5E8(0x203, menu->bgm, 0, 0);
-            fn_8008F5E8(0x200, menu->bgm, 0, 0);
+            sndRequest(0x203, menu->bgm, 0, 0);
+            sndRequest(0x200, menu->bgm, 0, 0);
             menu->bgmPaused = 0;
         }
         if (lbl_801A8C34[10] & 0x200) {
@@ -252,7 +252,7 @@ s32 fn_8008FD74(SoundMenu *menu, u16 msg) {
         }
         break;
     case 0x105:
-        fn_80008924("BGM  PLAY  %02X\n", menu->bgm);
+        dbgPrintf("BGM  PLAY  %02X\n", menu->bgm);
         break;
     case 6:
         if (lbl_801A8C34[10] & 0x100) {
@@ -271,10 +271,10 @@ s32 fn_8008FD74(SoundMenu *menu, u16 msg) {
     case 0x106:
         switch (menu->bgmPaused) {
         case 0:
-            fn_80008924("BGM  PAUSE\n");
+            dbgPrintf("BGM  PAUSE\n");
             break;
         case 1:
-            fn_80008924("BGM  CONTINUE\n");
+            dbgPrintf("BGM  CONTINUE\n");
             break;
         }
         break;
@@ -284,10 +284,10 @@ s32 fn_8008FD74(SoundMenu *menu, u16 msg) {
         }
         break;
     case 0x107:
-        fn_80008924("BGM  FADE  OUT\n");
+        dbgPrintf("BGM  FADE  OUT\n");
         break;
     case 8:
-        fn_8000A720(&menu->bank, 0, 30, 0);
+        menuAdjustValue(&menu->bank, 0, 30, 0);
         if (lbl_801A8C34[10] & 0x100) {
             while (menu->loadedBanks) {
                 menu->loadedBanks--;
@@ -329,106 +329,106 @@ s32 fn_8008FD74(SoundMenu *menu, u16 msg) {
         }
         break;
     case 0x108:
-        fn_80008924("SE   MODE  ");
+        dbgPrintf("SE   MODE  ");
         switch (menu->bank) {
-        case 0: fn_80008924("[CMN     ]\n"); break;
-        case 1: fn_80008924("[GAME    ]\n"); break;
-        case 2: fn_80008924("[VOICE   ]\n"); break;
-        case 3: fn_80008924("[--------]\n"); break;
-        case 4: fn_80008924("[--------]\n"); break;
-        case 5: fn_80008924("[STG01   ]\n"); break;
-        case 6: fn_80008924("[STG02   ]\n"); break;
-        case 7: fn_80008924("[STG03   ]\n"); break;
-        case 8: fn_80008924("[STG04   ]\n"); break;
-        case 9: fn_80008924("[STG05   ]\n"); break;
-        case 10: fn_80008924("[STG06   ]\n"); break;
-        case 11: fn_80008924("[STG07   ]\n"); break;
-        case 12: fn_80008924("[STG08   ]\n"); break;
-        case 13: fn_80008924("[STG09   ]\n"); break;
-        case 14: fn_80008924("[ALI00   ]\n"); break;
-        case 15: fn_80008924("[BAK00   ]\n"); break;
-        case 16: fn_80008924("[BUS00   ]\n"); break;
-        case 17: fn_80008924("[GAD00   ]\n"); break;
-        case 18: fn_80008924("[JEN00   ]\n"); break;
-        case 19: fn_80008924("[LON00   ]\n"); break;
-        case 20: fn_80008924("[MAR00   ]\n"); break;
-        case 21: fn_80008924("[SHE00   ]\n"); break;
-        case 22: fn_80008924("[YUG00   ]\n"); break;
-        case 23: fn_80008924("[XIO00   ]\n"); break;
-        case 24: fn_80008924("[STU00   ]\n"); break;
-        case 25: fn_80008924("[ULI00   ]\n"); break;
-        case 26: fn_80008924("[KOH00   ]\n"); break;
-        case 27: fn_80008924("[URA00   ]\n"); break;
-        case 28: fn_80008924("[GAN00   ]\n"); break;
-        case 29: fn_80008924("[CHR00   ]\n"); break;
-        case 30: fn_80008924("[FAN00   ]\n"); break;
+        case 0: dbgPrintf("[CMN     ]\n"); break;
+        case 1: dbgPrintf("[GAME    ]\n"); break;
+        case 2: dbgPrintf("[VOICE   ]\n"); break;
+        case 3: dbgPrintf("[--------]\n"); break;
+        case 4: dbgPrintf("[--------]\n"); break;
+        case 5: dbgPrintf("[STG01   ]\n"); break;
+        case 6: dbgPrintf("[STG02   ]\n"); break;
+        case 7: dbgPrintf("[STG03   ]\n"); break;
+        case 8: dbgPrintf("[STG04   ]\n"); break;
+        case 9: dbgPrintf("[STG05   ]\n"); break;
+        case 10: dbgPrintf("[STG06   ]\n"); break;
+        case 11: dbgPrintf("[STG07   ]\n"); break;
+        case 12: dbgPrintf("[STG08   ]\n"); break;
+        case 13: dbgPrintf("[STG09   ]\n"); break;
+        case 14: dbgPrintf("[ALI00   ]\n"); break;
+        case 15: dbgPrintf("[BAK00   ]\n"); break;
+        case 16: dbgPrintf("[BUS00   ]\n"); break;
+        case 17: dbgPrintf("[GAD00   ]\n"); break;
+        case 18: dbgPrintf("[JEN00   ]\n"); break;
+        case 19: dbgPrintf("[LON00   ]\n"); break;
+        case 20: dbgPrintf("[MAR00   ]\n"); break;
+        case 21: dbgPrintf("[SHE00   ]\n"); break;
+        case 22: dbgPrintf("[YUG00   ]\n"); break;
+        case 23: dbgPrintf("[XIO00   ]\n"); break;
+        case 24: dbgPrintf("[STU00   ]\n"); break;
+        case 25: dbgPrintf("[ULI00   ]\n"); break;
+        case 26: dbgPrintf("[KOH00   ]\n"); break;
+        case 27: dbgPrintf("[URA00   ]\n"); break;
+        case 28: dbgPrintf("[GAN00   ]\n"); break;
+        case 29: dbgPrintf("[CHR00   ]\n"); break;
+        case 30: dbgPrintf("[FAN00   ]\n"); break;
         }
         break;
     case 9:
-        fn_8000A720(&menu->sound, 0, 0xFF, 0);
+        menuAdjustValue(&menu->sound, 0, 0xFF, 0);
         if (lbl_801A8C34[8] & 0x100) {
-            fn_8008F5E8(0x308, menu->sound + (menu->group << 8), 0x7F00, 0);
+            sndRequest(0x308, menu->sound + (menu->group << 8), 0x7F00, 0);
         }
         if (lbl_801A8C34[10] & 0x200) {
-            fn_8008F5E8(0x303, menu->sound + (menu->group << 8), 0x7F00, 0);
+            sndRequest(0x303, menu->sound + (menu->group << 8), 0x7F00, 0);
         }
         break;
     case 0x109:
-        fn_80008924("SE   PLAY  BANK%d %d(%02X)\n", menu->group, menu->sound, menu->sound);
+        dbgPrintf("SE   PLAY  BANK%d %d(%02X)\n", menu->group, menu->sound, menu->sound);
         break;
     case 10:
-        fn_8000A720(&menu->sound, 0, 0xFF, 0);
+        menuAdjustValue(&menu->sound, 0, 0xFF, 0);
         if (lbl_801A8C34[10] & 0x100) {
-            fn_8008F5E8(0x306, menu->sound + (menu->group << 8), 0x7F00, 0);
+            sndRequest(0x306, menu->sound + (menu->group << 8), 0x7F00, 0);
         }
         if (lbl_801A8C34[11] & 0x100) {
-            fn_8008F5E8(0x307, menu->sound + (menu->group << 8), 0x7F00, 0);
+            sndRequest(0x307, menu->sound + (menu->group << 8), 0x7F00, 0);
         }
         if (lbl_801A8C34[10] & 0x200) {
-            fn_8008F5E8(0x303, -1, 0x7F00, 0);
+            sndRequest(0x303, -1, 0x7F00, 0);
         }
         break;
     case 0x10A:
-        fn_80008924("SE   KEYON BANK%d %d(%02X)\n", menu->group, menu->sound, menu->sound);
+        dbgPrintf("SE   KEYON BANK%d %d(%02X)\n", menu->group, menu->sound, menu->sound);
         break;
     case 11:
-        if (fn_8000A720(&menu->revMode, 0, 4, 1)) {
+        if (menuAdjustValue(&menu->revMode, 0, 4, 1)) {
             fn_8008E5C0(menu->revMode, menu->revVol[0], menu->revVol[1], menu->revVol[2]);
         }
         break;
     case 0x10B:
-        fn_80008924("REV. MODE  ");
+        dbgPrintf("REV. MODE  ");
         switch (menu->revMode) {
-        case 0: fn_80008924("OFF\n"); break;
-        case 1: fn_80008924("small\n"); break;
-        case 2: fn_80008924("mid1\n"); break;
-        case 3: fn_80008924("mid2\n"); break;
-        case 4: fn_80008924("long\n"); break;
+        case 0: dbgPrintf("OFF\n"); break;
+        case 1: dbgPrintf("small\n"); break;
+        case 2: dbgPrintf("mid1\n"); break;
+        case 3: dbgPrintf("mid2\n"); break;
+        case 4: dbgPrintf("long\n"); break;
         }
         break;
     case 12:
-        if (fn_8000A720(&menu->revVol[0], 0, 0x7F, 1)) {
+        if (menuAdjustValue(&menu->revVol[0], 0, 0x7F, 1)) {
             fn_8008E5C0(menu->revMode, menu->revVol[0], menu->revVol[1], menu->revVol[2]);
         }
         break;
     case 0x10C:
-        fn_80008924("REV. VOL_A %d\n", menu->revVol[0]);
+        dbgPrintf("REV. VOL_A %d\n", menu->revVol[0]);
         break;
     case 13:
-        if (fn_8000A720(&menu->revVol[1], 0, 0x7F, 1)) {
+        if (menuAdjustValue(&menu->revVol[1], 0, 0x7F, 1)) {
             fn_8008E5C0(menu->revMode, menu->revVol[0], menu->revVol[1], menu->revVol[2]);
         }
         break;
     case 0x10D:
-        fn_80008924("REV. VOL_B %d\n", menu->revVol[1]);
+        dbgPrintf("REV. VOL_B %d\n", menu->revVol[1]);
         break;
     case 14:
-        if (fn_8000A720(&menu->movieVol, 0, 200, 1)) {
+        if (menuAdjustValue(&menu->movieVol, 0, 200, 1)) {
             setMovieVolume(menu->movieVol);
         }
         break;
     case 0x10E:
-        fn_80008924("MOVIE VOL  %d\n", menu->movieVol);
+        dbgPrintf("MOVIE VOL  %d\n", menu->movieVol);
         break;
     default:
         return 1;

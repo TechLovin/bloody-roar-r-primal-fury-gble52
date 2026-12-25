@@ -108,13 +108,13 @@ typedef struct SelMenuB {
     s32 page;
     s32 sel[2];
 } SelMenuB;
-s32 fn_800083E8(s32 n);
-s32 fn_8008F5E8(s32, s32, s32, s32);
+s32 taskSendAll(s32 n);
+s32 sndRequest(s32, s32, s32, s32);
 void fn_800A5ED8(s32, s32);
 void fn_800A5F90(s8 a, s8 b, s8 c);
-void fn_800A600C(s16 arg0, s16 arg1);
-void fn_800A6038(s16 arg0, s16 arg1);
-void fn_800A6218(void);
+void spriteCurSetPos(s16 arg0, s16 arg1);
+void spriteCurSetSize(s16 arg0, s16 arg1);
+void spriteCurClear(void);
 s32 fn_800E8ADC(void);
 typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Obj6C;
 typedef struct GStPlayer { u8 pad0[0x4C]; u16 f4C; u8 pad4E[0x170 - 0x4E]; } GStPlayer;
@@ -238,7 +238,7 @@ static inline s32 placeSlots(O65 **items, s32 first, Lbl80178CE8 *tbl) {
 }
 
 extern s16 lbl_801AA188[];
-s32 fn_800083E8(s32 arg0);
+s32 taskSendAll(s32 arg0);
 s32 fn_8000CAD4(s32 arg0);
 s32 fn_8000E06C(void *arg0, s32 flags);
 s32 fn_8000E338(s32 arg0);
@@ -251,7 +251,7 @@ extern s16 lbl_801AA188[];
 void *memcpy(void *, const void *, unsigned long);
 extern void *fn_800E8C14(s32, s32);
 extern u8 lbl_801A8C74[];
-extern s32 fn_800083E8(s32);
+extern s32 taskSendAll(s32);
 s32 sprintf(char *s, const char *fmt, ...);
 extern char *lbl_80180298[];
 
@@ -322,6 +322,6 @@ s32 fn_8006BEB4(void) {
 s32 fn_8006BEBC(void *arg0, s32 arg1) {
     *(s32 *)((u8 *)arg0 + 0x88) = 0;
     *(s32 *)(lbl_801A8D78 + 0x60) = 0;
-    fn_800083E8(0x10000);
+    taskSendAll(0x10000);
     return 0;
 }

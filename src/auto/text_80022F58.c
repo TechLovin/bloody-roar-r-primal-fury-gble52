@@ -3,7 +3,7 @@
 
 void fn_8003C55C(void *arg0, s32 arg1);
 typedef struct St80026 { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 f520; u8 *f524; } St80026;
-s32 fn_800083E8(s32 n);
+s32 taskSendAll(s32 n);
 typedef struct GSt {
     s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; s32 f20;
     u8 pad24[0x44 - 0x24]; s32 f44; s32 f48; u8 pad4C[0x54 - 0x4C]; s32 f54;
@@ -17,14 +17,14 @@ extern void fn_800239C4();
 typedef struct SelE { s16 pad0; s16 f2; s16 f4; s16 f6; s16 f8; s16 fA; } SelE;
 typedef struct PadState { u8 pad0[0x20]; u32 f20; u32 f24; u32 f28; u32 f2C; u8 pad30[8]; s32 f38; u8 pad3C[4]; } PadState;
 extern PadState lbl_801A8C34[];
-s32 *fn_80007F88(s32, void *, s32);
+s32 *taskCreate(s32, void *, s32);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
-s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
+s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void fn_800083A0(void *arg0);
-s32 fn_800083E8(s32 arg0);
-void fn_800085D0();
+s32 taskSendAll(s32 arg0);
+void taskDelete();
 s16 fn_8000ABE8(s32 a);
 s32 fn_8000AD80(void *arg);
 s32 fn_8000C918(u32 arg0, u32 arg1);
@@ -35,14 +35,14 @@ void fn_80022310(s32 arg0);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 void fn_80022F58(s32 arg0) {
-    s32 *fn_80007F88(s32, void *, s32);
+    s32 *taskCreate(s32, void *, s32);
     void fn_800083A0(void);
     void fn_80024D64(s32);
     extern u8 fn_80024D94[];
     s32 *h;
     switch (arg0) {
     case 0:
-        h = fn_80007F88(2, fn_80024D94, 8);
+        h = taskCreate(2, fn_80024D94, 8);
         *h = 0;
         fn_800083A0();
         break;
@@ -1108,7 +1108,7 @@ s32 fn_80024C8C(s32 arg0) {
 
 void fn_80024D64(s32 arg0) {
     *(s32 *)((u8 *)&lbl_801AAFF8 + 4) = arg0;
-    fn_800083E8(2);
+    taskSendAll(2);
 }
 
 extern void fn_80025E6C();
@@ -1183,7 +1183,7 @@ s32 fn_80024D94(s32 *arg0, u32 arg1) {
         *arg0 = 0xF1;
         break;
     case 0xF1:
-        fn_800085D0(arg0);
+        taskDelete(arg0);
         break;
     }
     return 0;
@@ -1320,7 +1320,7 @@ void fn_800251D4(void) {
     case 1: case 2: case 3: case 5: case 6: case 7:
         if (g[0] & 0x20) {
             if (fn_8000AD80(lbl_801A8C34) < 0) {
-                fn_800083E8(1);
+                taskSendAll(1);
                 fn_80024750(0);
             }
         } else {

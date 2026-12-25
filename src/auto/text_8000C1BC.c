@@ -68,16 +68,16 @@ extern s32 lbl_801FF4C0;
 extern E88 *lbl_801FF4C8;
 extern E88 *lbl_801FF4CC;
 extern char lbl_801A8760[];
-extern int fn_80007870();
-extern s32 fn_80008924(const char *, ...);
+extern int heapAlloc();
+extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern void __assert(void *, int, void *);
 extern u8 *lbl_801FF340;
 extern s16 lbl_801AA188[];
 u8 fn_80007108(void);
 void fn_800072EC(void);
-void fn_800077F8();
-int fn_80007870();
+void heapFree();
+int heapAlloc();
 void *fn_8000790C(char *heap, s32 size);
 void fn_80007A84(void *arg0);
 s32 fn_80007B18(void *arg0);
@@ -85,8 +85,8 @@ s32 fn_80007B64(s32 arg0);
 s32 fn_80007DA8(void *arg0, s32 arg1);
 s32 fn_80007DC4(s32 arg0, s32 arg1);
 int fn_8000865C(void);
-s32 fn_80008924(const char *fmt, ...);
-void fn_80009DF8(void);
+s32 dbgPrintf(const char *fmt, ...);
+void padUpdate(void);
 void fn_8000A224(void);
 extern void hsdDumpClassStat(int, int, int);
 extern void fn_80153EC8(void *, void *);
@@ -119,7 +119,7 @@ void fn_8000C1BC(s32 arg0, s32 arg1) {
     g->unk0 = 1;
     g->unk2 = 0;
     g->unk4 = arg0 - 1;
-    *(tbl = &g->unk8) = (s32 *)fn_80007870(lbl_801A8760, arg0 * 0xC);
+    *(tbl = &g->unk8) = (s32 *)heapAlloc(lbl_801A8760, arg0 * 0xC);
     for (i = 0; i < arg0; i++) {
         (*tbl)[i * 3] = 0;
         (*tbl)[i * 3 + 1] = 0;
@@ -128,7 +128,7 @@ void fn_8000C1BC(s32 arg0, s32 arg1) {
     if (arg1 > 0) {
         s32 p;
         g->unkC = arg1;
-        p = fn_80007870(lbl_801A8760, arg1);
+        p = heapAlloc(lbl_801A8760, arg1);
         g->unk10 = p;
         g->unk14 = p;
     } else {

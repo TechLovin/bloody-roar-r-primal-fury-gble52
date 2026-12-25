@@ -83,16 +83,16 @@ extern s32 lbl_801FF4C0;
 extern E88 *lbl_801FF4C8;
 extern E88 *lbl_801FF4CC;
 extern char lbl_801A8760[];
-extern int fn_80007870();
-extern s32 fn_80008924(const char *, ...);
+extern int heapAlloc();
+extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern void __assert(void *, int, void *);
 extern u8 *lbl_801FF340;
 extern s16 lbl_801AA188[];
 u8 fn_80007108(void);
 void fn_800072EC(void);
-void fn_800077F8();
-int fn_80007870();
+void heapFree();
+int heapAlloc();
 void *fn_8000790C(char *heap, s32 size);
 void fn_80007A84(void *arg0);
 s32 fn_80007B18(void *arg0);
@@ -100,8 +100,8 @@ s32 fn_80007B64(s32 arg0);
 s32 fn_80007DA8(void *arg0, s32 arg1);
 s32 fn_80007DC4(s32 arg0, s32 arg1);
 int fn_8000865C(void);
-s32 fn_80008924(const char *fmt, ...);
-void fn_80009DF8(void);
+s32 dbgPrintf(const char *fmt, ...);
+void padUpdate(void);
 void fn_8000A224(void);
 extern void hsdDumpClassStat(int, int, int);
 extern void fn_80153EC8(void *, void *);
@@ -216,7 +216,7 @@ s32 fn_8000CA2C(s32 arg0, s32 arg1) {
     extern s32 fn_8000BB98(s32);
     extern s32 fn_80007DA8(void *, s32);
     extern s32 fn_8000CB28(s32, s32, s32, s32);
-    extern void fn_800077F8(void *, s32);
+    extern void heapFree(void *, s32);
     s32 res;
     s32 blk;
     u32 r;
@@ -229,7 +229,7 @@ s32 fn_8000CA2C(s32 arg0, s32 arg1) {
         return 0;
     }
     res = fn_8000CB28(arg0, blk, fn_80007DA8(lbl_801A8760, blk), arg1);
-    fn_800077F8(lbl_801A8760, blk);
+    heapFree(lbl_801A8760, blk);
     return res;
 }
 
@@ -517,8 +517,8 @@ void fn_8000D0B0(void) {
     extern AramFiles lbl_801AA3C0;
     extern char lbl_801A8760[];
     extern u32 lbl_801FF4B8;
-    extern void *fn_80007870(void *, s32);
-    extern void fn_800077F8(void *, void *);
+    extern void *heapAlloc(void *, s32);
+    extern void heapFree(void *, void *);
     u32 min;
     u32 **p;
     u32 *best;
@@ -543,12 +543,12 @@ void fn_8000D0B0(void) {
         if (best[4] == *pos) {
             *pos += best[5];
         } else {
-            buf = fn_80007870(lbl_801A8760, best[5]);
+            buf = heapAlloc(lbl_801A8760, best[5]);
             readAramReq(base + 0x1C, best[4], (s32)buf, best[5]);
             best[4] = *pos;
             writeAramReq(base + 0x1C, best[4], (s32)buf, best[5]);
             *pos += best[5];
-            fn_800077F8(lbl_801A8760, buf);
+            heapFree(lbl_801A8760, buf);
         }
     }
     for (p = getEntries(base); *p != (u32 *)1; p = (u32 **)p[2]) {

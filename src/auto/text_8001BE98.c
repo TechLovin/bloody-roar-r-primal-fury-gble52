@@ -20,19 +20,19 @@ typedef struct Ent8001BF44 {
 } Ent8001BF44;
 typedef struct Slot8001C1B8 { char pad[0x34]; s32 a, b, c, d; } Slot8001C1B8;
 typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B8;
-s32 fn_800083E8(s32 n);
-s32 fn_8008F5E8(s32, s32, s32, s32);
+s32 taskSendAll(s32 n);
+s32 sndRequest(s32, s32, s32, s32);
 typedef struct Obj8001C104 { char pad[0x110]; f32 a, b, c; char pad2[8]; u32 flags; } Obj8001C104;
 void fn_80036B58(char *, int);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
-extern s32 fn_80008924(const char *, ...);
+extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA1F8[];
 extern s16 lbl_801AA188[];
-s32 fn_800083E8(s32 arg0);
-s32 fn_80008924(const char *fmt, ...);
+s32 taskSendAll(s32 arg0);
+s32 dbgPrintf(const char *fmt, ...);
 void fn_8001B7A0(void *arg0, int arg1, int arg2);
 void fn_8001C1B8(void *, s32, s32);
 void fn_8001BE98(void *arg0) {
@@ -141,14 +141,14 @@ void fn_8001C1B8(void *arg0, s32 arg1, s32 arg2) {
     (*p)->b = *(s32 *)((char *)arg0 + 4);
     (*p)->c = arg1;
     (*p)->d = arg2;
-    fn_800083E8(0x100);
+    taskSendAll(0x100);
 }
 
 s32 fn_8001C210(Chr8001C *o) {
     Slot8001C1B8 **p = &((Glob8001C1B8 *)&lbl_801AAFF8)->slot;
     (*p)->a = 0x15;
     (*p)->b = o->f4;
-    fn_800083E8(0x100);
+    taskSendAll(0x100);
     return (*p)->a;
 }
 
@@ -320,9 +320,9 @@ void fn_8001C42C(u8 *p) {
             t = w[0x204];
             if (t >= 0 && (w[0x48] & 0x80000000)) {
                 if ((t & 0xF00) == 0x200) {
-                    fn_8008F5E8(0x300, t + (w[1] << 8), 0x7F00, 0);
+                    sndRequest(0x300, t + (w[1] << 8), 0x7F00, 0);
                 } else {
-                    fn_8008F5E8(0x300, t, 0x7F00, 0);
+                    sndRequest(0x300, t, 0x7F00, 0);
                 }
             }
         }
@@ -333,9 +333,9 @@ void fn_8001C42C(u8 *p) {
             t = w[0x201];
             if (t >= 0) {
                 if ((t & 0xF00) == 0x200) {
-                    fn_8008F5E8(0x300, t + (w[1] << 8), 0x7F00, 0);
+                    sndRequest(0x300, t + (w[1] << 8), 0x7F00, 0);
                 } else {
-                    fn_8008F5E8(0x300, t, 0x7F00, 0);
+                    sndRequest(0x300, t, 0x7F00, 0);
                 }
             }
         }
@@ -528,7 +528,7 @@ void fn_8001CAB4(u8 *a, s32 b, s32 c) {
         if (t == lbl_801FF4FC && a == lbl_801FF4F8) return;
         lbl_801FF4FC = t;
         lbl_801FF4F8 = a;
-        fn_8008F5E8(0x300, 0x124, 0x7F00, 0);
+        sndRequest(0x300, 0x124, 0x7F00, 0);
     }
 }
 
@@ -544,10 +544,10 @@ void fn_8001CEF0(void *arg0, s32 arg1, s32 arg2) {
         }
         if (v >= 0) {
             if ((v & 0xF00) == 0x200) {
-                fn_8008F5E8(0x300, v + (*(s32 *)(p + 4) << 8), 0x7F00, 5);
+                sndRequest(0x300, v + (*(s32 *)(p + 4) << 8), 0x7F00, 5);
                 return;
             }
-            fn_8008F5E8(0x300, v, 0x7F00, 5);
+            sndRequest(0x300, v, 0x7F00, 5);
         }
     } else {
         t = *(s32 *)(p + 0x130);
@@ -555,25 +555,25 @@ void fn_8001CEF0(void *arg0, s32 arg1, s32 arg2) {
             if (!(*(u32 *)(p + 0x20) & 0xF)) {
                 if (!(t & 0x80)) {
                     v = *(s32 *)(*(char **)(p + 0x40) + 0);
-                    fn_8008F5E8(0x300, 0x11A, 0x7F00, 0);
+                    sndRequest(0x300, 0x11A, 0x7F00, 0);
                 } else {
                     v = *(s32 *)(*(char **)(p + 0x40) + 4);
-                    fn_8008F5E8(0x300, 0x11B, 0x7F00, 0);
+                    sndRequest(0x300, 0x11B, 0x7F00, 0);
                 }
             } else {
                 if (!(t & 0x80)) {
-                    fn_8008F5E8(0x300, 0x11A, 0x7F00, 0);
+                    sndRequest(0x300, 0x11A, 0x7F00, 0);
                 } else {
-                    fn_8008F5E8(0x300, 0x11B, 0x7F00, 0);
+                    sndRequest(0x300, 0x11B, 0x7F00, 0);
                 }
                 v = *(s32 *)(*(char **)(p + 0x40) + 0xC);
             }
             if (v >= 0) {
                 if ((v & 0xF00) == 0x200) {
-                    fn_8008F5E8(0x300, v + (*(s32 *)(p + 4) << 8), 0x7F00, 5);
+                    sndRequest(0x300, v + (*(s32 *)(p + 4) << 8), 0x7F00, 5);
                     return;
                 }
-                fn_8008F5E8(0x300, v, 0x7F00, 5);
+                sndRequest(0x300, v, 0x7F00, 5);
             }
         }
     }
@@ -609,15 +609,15 @@ void fn_8001D0FC(Chr8001C *o) {
     s32 v;
     v = o->f40->f18;
     if ((v & 0xF00) == 0x200) {
-        fn_8008F5E8(0x308, v + (o->f4 << 8), 0x7F00, 0);
+        sndRequest(0x308, v + (o->f4 << 8), 0x7F00, 0);
     } else {
-        fn_8008F5E8(0x308, o->f40->f18, 0x7F00, 0);
+        sndRequest(0x308, o->f40->f18, 0x7F00, 0);
     }
     v = o->f40->f1C;
     if ((v & 0xF00) == 0x200) {
-        fn_8008F5E8(0x308, v + (o->f4 << 8), 0x7F00, 0x14);
+        sndRequest(0x308, v + (o->f4 << 8), 0x7F00, 0x14);
     } else {
-        fn_8008F5E8(0x308, o->f40->f1C, 0x7F00, 0x14);
+        sndRequest(0x308, o->f40->f1C, 0x7F00, 0x14);
     }
 }
 
@@ -661,19 +661,19 @@ s32 fn_8001D1AC(u8 *p, s32 arg1) {
 }
 
 void fn_8001D284(char *arg0, s32 unused) {
-    fn_80008924("RATE%03x NO%03x (O%03x,N%03x,T%03x)\n", *(s32 *)(arg0 + 0x218), *(s32 *)(arg0 + 0x21C), *(s32 *)(arg0 + 0x220), *(s32 *)(arg0 + 0x224), *(s32 *)(arg0 + 0x22C));
+    dbgPrintf("RATE%03x NO%03x (O%03x,N%03x,T%03x)\n", *(s32 *)(arg0 + 0x218), *(s32 *)(arg0 + 0x21C), *(s32 *)(arg0 + 0x220), *(s32 *)(arg0 + 0x224), *(s32 *)(arg0 + 0x22C));
 }
 
 void fn_8001D2C8(char *arg0, s32 unused) {
-    fn_80008924("ATK(%03x,%03x) FLAG%d\n", *(s32 *)(arg0 + 0x230), *(s32 *)(arg0 + 0x234), *(s32 *)(arg0 + 0x13C));
-    fn_80008924("CNT%03x TIME%03x DELAY%03x END%03x\n", *(s32 *)(arg0 + 0x268), *(s32 *)(arg0 + 0x26C), *(s32 *)(arg0 + 0x270), *(s32 *)(arg0 + 0x274));
-    fn_80008924("DIR%03x POW%03x ANG%03x DMG%03x\n", *(s32 *)(arg0 + 0x278), *(s32 *)(arg0 + 0x27C), *(s32 *)(arg0 + 0x280), *(s32 *)(arg0 + 0x284));
-    fn_80008924("REV%03x,%03x\n", *(s32 *)(arg0 + 0x28C), *(s32 *)(arg0 + 0x290));
+    dbgPrintf("ATK(%03x,%03x) FLAG%d\n", *(s32 *)(arg0 + 0x230), *(s32 *)(arg0 + 0x234), *(s32 *)(arg0 + 0x13C));
+    dbgPrintf("CNT%03x TIME%03x DELAY%03x END%03x\n", *(s32 *)(arg0 + 0x268), *(s32 *)(arg0 + 0x26C), *(s32 *)(arg0 + 0x270), *(s32 *)(arg0 + 0x274));
+    dbgPrintf("DIR%03x POW%03x ANG%03x DMG%03x\n", *(s32 *)(arg0 + 0x278), *(s32 *)(arg0 + 0x27C), *(s32 *)(arg0 + 0x280), *(s32 *)(arg0 + 0x284));
+    dbgPrintf("REV%03x,%03x\n", *(s32 *)(arg0 + 0x28C), *(s32 *)(arg0 + 0x290));
 }
 
 void fn_8001D364(char *arg0, s32 unused) {
-    fn_80008924("GURD%03x DOWN%03x DMG%03x UKEMI%03x CAN%03x\n", *(s32 *)(arg0 + 0x294), *(s32 *)(arg0 + 0x298), *(s32 *)(arg0 + 0x29C), *(s32 *)(arg0 + 0x2A0), *(s32 *)(arg0 + 0x2A4));
-    fn_80008924("GET%03x LEV%03x THROW%03x ETC%03x ACT%03x\n", *(s32 *)(arg0 + 0x2A8), *(s32 *)(arg0 + 0x2AC), *(s32 *)(arg0 + 0x2B0), *(s32 *)(arg0 + 0x2B4), *(s32 *)(arg0 + 0x238));
+    dbgPrintf("GURD%03x DOWN%03x DMG%03x UKEMI%03x CAN%03x\n", *(s32 *)(arg0 + 0x294), *(s32 *)(arg0 + 0x298), *(s32 *)(arg0 + 0x29C), *(s32 *)(arg0 + 0x2A0), *(s32 *)(arg0 + 0x2A4));
+    dbgPrintf("GET%03x LEV%03x THROW%03x ETC%03x ACT%03x\n", *(s32 *)(arg0 + 0x2A8), *(s32 *)(arg0 + 0x2AC), *(s32 *)(arg0 + 0x2B0), *(s32 *)(arg0 + 0x2B4), *(s32 *)(arg0 + 0x238));
 }
 
 /* Names of the bits in the flag words at 0x120-0x134, lowest bit first. */
@@ -728,58 +728,58 @@ void fn_8001D3EC(u8 *arg0, s32 arg1) {
     u32 bits;
     switch (arg1) {
     case 0:
-        fn_80008924("AF");
+        dbgPrintf("AF");
         bits = *(u32 *)(arg0 + 0x120);
         for (i = 0; i < 0x20; i++) {
-            if (bits & 1) fn_80008924(" %s", afNames[i]);
+            if (bits & 1) dbgPrintf(" %s", afNames[i]);
             bits >>= 1;
         }
-        fn_80008924("\n");
+        dbgPrintf("\n");
         break;
     case 1:
-        fn_80008924("PF");
+        dbgPrintf("PF");
         bits = *(u32 *)(arg0 + 0x124);
         for (i = 0; i < 0x20; i++) {
-            if (bits & 1) fn_80008924(" %s", pfNames[i]);
+            if (bits & 1) dbgPrintf(" %s", pfNames[i]);
             bits >>= 1;
         }
-        fn_80008924("\n");
+        dbgPrintf("\n");
         break;
     case 2:
-        fn_80008924("NF");
+        dbgPrintf("NF");
         bits = *(u32 *)(arg0 + 0x128);
         for (i = 0; i < 0x20; i++) {
-            if (bits & 1) fn_80008924(" %s", nfNames[i]);
+            if (bits & 1) dbgPrintf(" %s", nfNames[i]);
             bits >>= 1;
         }
-        fn_80008924("\n");
+        dbgPrintf("\n");
         break;
     case 3:
-        fn_80008924("KF");
+        dbgPrintf("KF");
         bits = *(u32 *)(arg0 + 0x12C);
         for (i = 0; i < 0x20; i++) {
-            if (bits & 1) fn_80008924(" %s", kfNames[i]);
+            if (bits & 1) dbgPrintf(" %s", kfNames[i]);
             bits >>= 1;
         }
-        fn_80008924("\n");
+        dbgPrintf("\n");
         break;
     case 4:
-        fn_80008924("DF");
+        dbgPrintf("DF");
         bits = *(u32 *)(arg0 + 0x130);
         for (i = 0; i < 0x20; i++) {
-            if (bits & 1) fn_80008924(" %s", dfNames[i]);
+            if (bits & 1) dbgPrintf(" %s", dfNames[i]);
             bits >>= 1;
         }
-        fn_80008924("\n");
+        dbgPrintf("\n");
         break;
     case 5:
-        fn_80008924("EF");
+        dbgPrintf("EF");
         bits = *(u32 *)(arg0 + 0x134);
         for (i = 0; i < 0x20; i++) {
-            if (bits & 1) fn_80008924(" %s", efNames[i]);
+            if (bits & 1) dbgPrintf(" %s", efNames[i]);
             bits >>= 1;
         }
-        fn_80008924("\n");
+        dbgPrintf("\n");
         break;
     }
 }
@@ -836,64 +836,64 @@ typedef struct Pad8001D684 {
 
 static inline void printHitFlags(u32 flags) {
     if (flags & 0x40) {
-        fn_80008924("L");
+        dbgPrintf("L");
     }
     if (flags & 0x80) {
-        fn_80008924("M");
+        dbgPrintf("M");
     }
     if (flags & 0x100) {
-        fn_80008924("H");
+        dbgPrintf("H");
     }
     if (flags & 0x20000) {
-        fn_80008924("G");
+        dbgPrintf("G");
     }
     if (flags & 0x10000) {
         if (flags & 0x80000) {
-            fn_80008924("#1D");
+            dbgPrintf("#1D");
         }
         if (flags & 0x100000) {
-            fn_80008924("#1Y");
+            dbgPrintf("#1Y");
         }
         if (flags & 0x200000) {
-            fn_80008924("#1B");
+            dbgPrintf("#1B");
         }
         if (flags & 0x400000) {
-            fn_80008924("#1U");
+            dbgPrintf("#1U");
         }
         if (flags & 0x800000) {
-            fn_80008924("#1F");
+            dbgPrintf("#1F");
         }
         if (flags & 0x1000000) {
-            fn_80008924("#1K");
+            dbgPrintf("#1K");
         }
         if (flags & 0x4000000) {
-            fn_80008924("#1T");
+            dbgPrintf("#1T");
         }
     } else {
         if (flags & 0x80000) {
-            fn_80008924("#6D");
+            dbgPrintf("#6D");
         }
         if (flags & 0x100000) {
-            fn_80008924("#6Y");
+            dbgPrintf("#6Y");
         }
         if (flags & 0x200000) {
-            fn_80008924("#6B");
+            dbgPrintf("#6B");
         }
         if (flags & 0x400000) {
-            fn_80008924("#6U");
+            dbgPrintf("#6U");
         }
         if (flags & 0x800000) {
-            fn_80008924("#6F");
+            dbgPrintf("#6F");
         }
         if (flags & 0x1000000) {
-            fn_80008924("#6K");
+            dbgPrintf("#6K");
         }
         if (flags & 0x4000000) {
-            fn_80008924("#6T");
+            dbgPrintf("#6T");
         }
     }
     if (flags & 0x80000000) {
-        fn_80008924("#7C");
+        dbgPrintf("#7C");
     }
 }
 
@@ -912,12 +912,12 @@ static inline void printComboHit(ComboHit8001D684 *hit, s16 *page, int i, int *s
         *a = hit->unkA;
         b = hit->unk6;
         if (b == *a) {
-            fn_80008924("(%2d.#4%2d#3.#1%2d#3)#4%2d#3    ", hit->start, hit->active, hit->recover, b);
+            dbgPrintf("(%2d.#4%2d#3.#1%2d#3)#4%2d#3    ", hit->start, hit->active, hit->recover, b);
         } else {
-            fn_80008924("(%2d.#4%2d#3.#1%2d#3)#4%2d#3(%2d)", hit->start, hit->active, hit->recover, *a, b);
+            dbgPrintf("(%2d.#4%2d#3.#1%2d#3)#4%2d#3(%2d)", hit->start, hit->active, hit->recover, *a, b);
         }
     } else {
-        fn_80008924("(%2d.#4%2d#3.#2%2d#3)", hit->start, hit->active, hit->total);
+        dbgPrintf("(%2d.#4%2d#3.#2%2d#3)", hit->start, hit->active, hit->total);
         if (i != 0 && (length = hit[-1].active + hit[-1].total) - 1 + hit->start < stun) {
             (*streak)++;
             if (hit->unk6 != 0) {
@@ -933,9 +933,9 @@ static inline void printComboHit(ComboHit8001D684 *hit, s16 *page, int i, int *s
                 b = *a = 0;
             }
             if (b == *a) {
-                fn_80008924("#6%2d    ", b);
+                dbgPrintf("#6%2d    ", b);
             } else {
-                fn_80008924("#6%2d#3(%2d)", *a, b);
+                dbgPrintf("#6%2d#3(%2d)", *a, b);
             }
         } else if (i != 0 && hit[-1].active > 1 && hit[-1].total + hit->start < stun) {
             (*streak)++;
@@ -948,18 +948,18 @@ static inline void printComboHit(ComboHit8001D684 *hit, s16 *page, int i, int *s
                 *a = 1;
             }
             if (b == *a) {
-                fn_80008924("#1%2d    ", b);
+                dbgPrintf("#1%2d    ", b);
             } else {
-                fn_80008924("#1%2d#3(%2d)", *a, b);
+                dbgPrintf("#1%2d#3(%2d)", *a, b);
             }
         } else {
             *a = hit->unkA;
             b = hit->unk6;
             *streak = 0;
             if (b == *a) {
-                fn_80008924("#4%2d    ", b);
+                dbgPrintf("#4%2d    ", b);
             } else {
-                fn_80008924("#4%2d#3(%2d)", *a, b);
+                dbgPrintf("#4%2d#3(%2d)", *a, b);
             }
         }
     }
@@ -1019,7 +1019,7 @@ void fn_8001D684(void *arg0, s32 unused) {
             comboHits[id][n].unk6 = (s16)chr->unk284;
             comboFlags[id][n] = chr->unk12C;
         }
-        fn_80008924("  H  J  K Pw(  ) NG(BG) DM CT\n");
+        dbgPrintf("  H  J  K Pw(  ) NG(BG) DM CT\n");
         sum = 0;
         stun = 0;
         streak = 0;
@@ -1040,7 +1040,7 @@ void fn_8001D684(void *arg0, s32 unused) {
             if (h > 120) {
                 h = 120;
             }
-            fn_80008924(" %2d(%2d)", w, h);
+            dbgPrintf(" %2d(%2d)", w, h);
             if (!(comboPage[id] & 1)) {
                 power = comboHits[id][i].unk6;
             }
@@ -1049,17 +1049,17 @@ void fn_8001D684(void *arg0, s32 unused) {
                 w = 16;
             }
             stun = w;
-            fn_80008924(" %2d", w);
+            dbgPrintf(" %2d", w);
             w = power * 153 / 128 + 6;
             if (w < 16) {
                 w = 16;
             }
-            fn_80008924(" %2d", w);
-            fn_80008924(" ");
+            dbgPrintf(" %2d", w);
+            dbgPrintf(" ");
             printHitFlags(comboFlags[id][i]);
-            fn_80008924("\n");
+            dbgPrintf("\n");
         }
-        fn_80008924("         %3d\n", sum);
+        dbgPrintf("         %3d\n", sum);
         if (!(chr->unk120 & 0x80000000)) {
             *mode = 0;
         } else if (chr->unk270 == 0 && chr->unk26C == 0) {

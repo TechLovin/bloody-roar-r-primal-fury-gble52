@@ -25,8 +25,8 @@ extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern s16 lbl_801AA1F8[];
-s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
-void fn_800085D0();
+s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
+void taskDelete();
 void fn_800135B4(void *arg0, u32 arg1);
 void HSD_LObjSetPosition(void *, s32 *);
 extern void *fn_8004A0F4(u8 *, s32);
@@ -37,7 +37,7 @@ extern void fn_8004A41C();
 void *fn_8004A0F4(u8 *arg0, s32 arg1) {
     extern void fn_8004A178();
     extern void fn_8004A230();
-    s32 *p = fn_80007F88(0xF, fn_8004A178, 0xC);
+    s32 *p = taskCreate(0xF, fn_8004A178, 0xC);
     if (p == NULL) {
         return NULL;
     }
@@ -67,7 +67,7 @@ s32 fn_8004A178(s32 *arg0, u32 arg1) {
     case 0xF0:
         arg0[0] = 0xF1;
     case 0xF1:
-        fn_800085D0(arg0);
+        taskDelete(arg0);
         break;
     }
     return 0;

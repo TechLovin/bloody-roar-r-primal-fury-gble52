@@ -223,10 +223,10 @@ static inline void Q800AB8D0_append(Obj800AB8D0 *o) {
     }
 }
 
-extern void fn_800A76F0(s16, s16);
+extern void textPutPos(s16, s16);
 extern void fn_800A711C(u8, u8, u8);
-extern void fn_800A73DC(u32);
-extern void fn_800A6B0C(u32);
+extern void textPutColor(u32);
+extern void textPutStringPtr(u32);
 extern void fn_800A6CD8(s32, s32);
 extern void fn_800A6050(s32);
 extern void PSMTXConcat(void *, void *, void *);
@@ -521,9 +521,9 @@ void fn_800AFAB8(s32 arg0);
 void fn_800A5ED8(s32, s32);
 void fn_800A5F34(s16 arg0, s32 arg1);
 void fn_800A5F90(s8 a, s8 b, s8 c);
-void fn_800A600C(s16 arg0, s16 arg1);
-void fn_800A6038(s16 arg0, s16 arg1);
-void fn_800A6218(void);
+void spriteCurSetPos(s16 arg0, s16 arg1);
+void spriteCurSetSize(s16 arg0, s16 arg1);
+void spriteCurClear(void);
 typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
@@ -534,8 +534,8 @@ extern f32 *lbl_801FF46C;
 extern void strcpy(void *, u32 *);
 extern s32 strlen(const char *);
 extern char lbl_801A8760[];
-extern int fn_80007870();
-s32 *fn_80007F88(s32, void *, s32);
+extern int heapAlloc();
+s32 *taskCreate(s32, void *, s32);
 typedef struct { f32 x, y, z; } Vec3_;
 extern u8 lbl_801A8D78[];
 extern void PSMTXIdentity(void *);
@@ -545,11 +545,11 @@ extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
 extern u8 lbl_801FAEA0[];
 void *memset(void *, int, unsigned long);
-void fn_800077F8();
-int fn_80007870();
-s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
+void heapFree();
+int heapAlloc();
+s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void fn_800083A0(void *arg0);
-extern void fn_800077F8(void *, s32);
+extern void heapFree(void *, s32);
 extern void PSMTXCopy(void *dst, void *src);
 extern void fn_80013B80(void);
 extern void fn_80013BC4(void);
@@ -560,16 +560,16 @@ void PSMTXIdentity(void *);
 s32 fn_8001A3C4(s32 arg0, s32 arg1);
 extern void fn_800B1C18(s16);
 extern void *memset(void *, int, u32);
-extern void fn_800A76F0(s16, s16);
+extern void textPutPos(s16, s16);
 extern void fn_800A711C(u8, u8, u8);
-extern void fn_800A73DC(u32);
-extern void fn_800A6B0C(u32);
-void fn_800A7B30(u32);
-void fn_800A73DC(u32);
-void fn_800A71CC(u8, u8);
-void fn_800A76F0(s16, s16);
-void fn_800A6BB0(const char *);
-void fn_800A7A8C(u32);
+extern void textPutColor(u32);
+extern void textPutStringPtr(u32);
+void textPutFlagsOr(u32);
+void textPutColor(u32);
+void textPutSize(u8, u8);
+void textPutPos(s16, s16);
+void textPutString(const char *);
+void textPutFlagsAnd(u32);
 void PSVECScale(void *, void *, f32);
 void HSD_CObjSetupViewingMtx(void *);
 extern void *HSD_CObjGetViewingMtxPtr();
@@ -583,13 +583,13 @@ void fn_800A6050(s32 arg0);
 void fn_800A60AC(f32 farg0);
 void fn_800A60C0(f32 farg0);
 void fn_800AEDB8(void *, void *, f32);
-extern s32 *fn_80007F88(s32, void *, s32);
+extern s32 *taskCreate(s32, void *, s32);
 void fn_800A3C58(s32 arg0, s32 arg1) {
     extern char lbl_80196940[];
     extern char lbl_801A8760[];
     extern char lbl_801AEEC0[];
     extern void fn_800B3510(void);
-    extern s32 fn_80007870(void *, s32);
+    extern s32 heapAlloc(void *, s32);
     extern void fn_800A58DC(void *, s32);
     extern void fn_800A59F8(void *);
     extern void fn_800AABD0(void);
@@ -604,7 +604,7 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     extern void fn_800A678C(s32, s32, s32, void *);
     extern void fn_800A5A24(s32, s32);
     extern void fn_800A51E4(s32);
-    extern s32 *fn_80007F88(s32, void *, s32);
+    extern s32 *taskCreate(s32, void *, s32);
     extern void fn_800B1CEC(void);
     extern void fn_800083A0(void);
     extern void fn_800AFAB8(s32);
@@ -614,7 +614,7 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     s32 i;
     s32 t;
     fn_800B3510();
-    t = fn_80007870(lbl_801A8760, 0x40000);
+    t = heapAlloc(lbl_801A8760, 0x40000);
     *(s32 *)(h + 0x68) = t;
     *(s32 *)(h + 0x64) = t;
     *(s32 *)(h + 0x6C) = 0;
@@ -654,7 +654,7 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     }
     fn_800A51E4(4);
     {
-        s32 *q = fn_80007F88(0x13, fn_800B1CEC, 0x50);
+        s32 *q = taskCreate(0x13, fn_800B1CEC, 0x50);
         *q = 0;
     }
     fn_800083A0();
@@ -697,7 +697,7 @@ void fn_800A3EA8(void) {
     s32 *b = lbl_80196940;
     s32 i;
     if (sEffHeap.base != NULL) {
-        fn_800077F8(lbl_801A8760, (s32)sEffHeap.base);
+        heapFree(lbl_801A8760, (s32)sEffHeap.base);
     }
     sEffHeap.base = sEffHeap.cur = NULL;
     sEffHeap.used = 0;
@@ -1111,7 +1111,7 @@ extern void GXPixModeSync();
 /* Allocates a 640x480 texture buffer of the given format. */
 static inline void allocTexTo(void **tex, s32 format) {
     s32 size = (s32)GXGetTexBufferSize(0x280, 0x1E0, format, 0, 0);
-    *tex = (void *)fn_80007870(lbl_801A8760, size);
+    *tex = (void *)heapAlloc(lbl_801A8760, size);
 }
 
 /* Copies the EFB to a 640x480 texture. */
@@ -1125,7 +1125,7 @@ static inline void copyScreenTex(void **tex, s32 format) {
 
 static inline void freeScreenTex(void **tex) {
     if (*tex != 0) {
-        fn_800077F8(lbl_801A8760, (s32)*tex);
+        heapFree(lbl_801A8760, (s32)*tex);
         *tex = 0;
     }
 }
@@ -1304,8 +1304,8 @@ void fn_800A58DC(S800A58DC *p, u16 n) {
     s32 pad[4];
     p->unk0 = n;
     p->unk2 = 0;
-    p->unk4 = (void *)fn_80007870(lbl_801A8760, n << 2);
-    p->unk8 = (void *)fn_80007870(lbl_801A8760, n << 1);
+    p->unk4 = (void *)heapAlloc(lbl_801A8760, n << 2);
+    p->unk8 = (void *)heapAlloc(lbl_801A8760, n << 1);
     p->unk2C = 0;
     *(s32 *)&p->unkC = 0;
     p->unk30 = 0;
@@ -1326,9 +1326,9 @@ void fn_800A58DC(S800A58DC *p, u16 n) {
 
 void fn_800A5994(u8 *p) {
     extern char lbl_801A8760[];
-    extern void fn_800077F8(void *, s32);
-    fn_800077F8(lbl_801A8760, *(s32 *)(p + 4));
-    fn_800077F8(lbl_801A8760, *(s32 *)(p + 8));
+    extern void heapFree(void *, s32);
+    heapFree(lbl_801A8760, *(s32 *)(p + 4));
+    heapFree(lbl_801A8760, *(s32 *)(p + 8));
     *(u16 *)(p + 0) = 0;
     *(u16 *)(p + 2) = 0;
     *(s32 *)(p + 4) = 0;
@@ -1545,7 +1545,7 @@ void fn_800A5FF8(s8 arg0) {
     }
 }
 
-void fn_800A600C(s16 arg0, s16 arg1) {
+void spriteCurSetPos(s16 arg0, s16 arg1) {
     extern u8 *lbl_801FF704;
     u8 *p = lbl_801FF704;
     if (p != NULL) {
@@ -1561,7 +1561,7 @@ void fn_800A6024(s16 arg0) {
     }
 }
 
-void fn_800A6038(s16 arg0, s16 arg1) {
+void spriteCurSetSize(s16 arg0, s16 arg1) {
     extern u8 *lbl_801FF704;
     u8 *p = lbl_801FF704;
     if (p != NULL) {
@@ -1652,7 +1652,7 @@ void fn_800A6150(f32 *arg0) {
     }
 }
 
-void fn_800A6218(void) {
+void spriteCurClear(void) {
     extern s32 lbl_801FF704;
     lbl_801FF704 = 0;
 }
@@ -1854,12 +1854,12 @@ void fn_800A68D8(SndO68D8 *arg0, s32 arg1) {
     extern S800B0598 *lbl_801FF710;
     extern u8 lbl_80196940[], lbl_80196B74[];
     extern f32 lbl_8020114C;
-    extern void *fn_80007870(void *, s32);
+    extern void *heapAlloc(void *, s32);
     extern void *memset(void *, int, u32);
     f32 z;
     lbl_801FF710 = (S800B0598 *)arg0;
     if (arg1 != 0) {
-        arg0->unk0 = fn_80007870(lbl_801A8760, arg1);
+        arg0->unk0 = heapAlloc(lbl_801A8760, arg1);
         arg0->unk4 = arg1;
         arg0->unk28 = arg0->unk0;
         arg0->unk2C = arg0->unk28;
@@ -1907,12 +1907,12 @@ void fn_800A6A30(u32 *p) {
     extern S800B0598 *lbl_801FF710;
     lbl_801FF710 = NULL;
     if (*p != 0) {
-        fn_800077F8(lbl_801A8760, *p);
+        heapFree(lbl_801A8760, *p);
     }
-    fn_800077F8(lbl_801A8760, (s32)p);
+    heapFree(lbl_801A8760, (s32)p);
 }
 
-s32 fn_800A6A88(u8 *arg0, u8 arg1) {
+s32 readBytesBE(u8 *arg0, u8 arg1) {
     s32 i;
     s32 r = 0;
     u8 n = arg1;
@@ -1939,7 +1939,7 @@ void fn_800A6AD4(void) {
     }
 }
 
-void fn_800A6B0C(u32 arg0) {
+void textPutStringPtr(u32 arg0) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
@@ -1963,7 +1963,7 @@ void fn_800A6B0C(u32 arg0) {
     }
 }
 
-void fn_800A6BB0(const char *arg0) {
+void textPutString(const char *arg0) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *str;
@@ -2050,7 +2050,7 @@ void fn_800A711C(u8 arg0, u8 arg1, u8 arg2) {
     }
 }
 
-void fn_800A71CC(u8 arg0, u8 arg1) {
+void textPutSize(u8 arg0, u8 arg1) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
@@ -2108,7 +2108,7 @@ void fn_800A72F0(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     }
 }
 
-void fn_800A73DC(u32 arg0) {
+void textPutColor(u32 arg0) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
@@ -2208,7 +2208,7 @@ void fn_800A7640(u8 arg0, u8 arg1, u8 arg2) {
     }
 }
 
-void fn_800A76F0(s16 arg0, s16 arg1) {
+void textPutPos(s16 arg0, s16 arg1) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
@@ -2331,7 +2331,7 @@ void fn_800A79E8(u32 arg0) {
     }
 }
 
-void fn_800A7A8C(u32 arg0) {
+void textPutFlagsAnd(u32 arg0) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
@@ -2355,7 +2355,7 @@ void fn_800A7A8C(u32 arg0) {
     }
 }
 
-void fn_800A7B30(u32 arg0) {
+void textPutFlagsOr(u32 arg0) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
@@ -2789,9 +2789,9 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         break;
     case 0x81:
         if (ctx->unk8 & 0x30) {
-            fn_800AFFC8((S800B0598 *)ctx, (u8 *)fn_800A6A88(str + 1, 4), cobj);
+            fn_800AFFC8((S800B0598 *)ctx, (u8 *)readBytesBE(str + 1, 4), cobj);
         } else {
-            fn_800A99E4((S800B0598 *)ctx, (u8 *)fn_800A6A88(str + 1, 4), cobj);
+            fn_800A99E4((S800B0598 *)ctx, (u8 *)readBytesBE(str + 1, 4), cobj);
         }
         str += 5;
         break;
@@ -2816,11 +2816,11 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         str += 2;
         break;
     case 0x86:
-        fn_800A678C(str[1], fn_800A6A88(str + 2, 4), str[6], fn_800A6A88(str + 10, 4));
+        fn_800A678C(str[1], readBytesBE(str + 2, 4), str[6], readBytesBE(str + 10, 4));
         str += 14;
         break;
     case 0x87:
-        textSetColor(fn_800A6A88(str + 1, 4));
+        textSetColor(readBytesBE(str + 1, 4));
         str += 5;
         break;
     case 0x88:
@@ -2836,8 +2836,8 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         str += 2;
         break;
     case 0x8B:
-        ctx->unk14 = ctx->unkC = (s16)fn_800A6A88(str + 1, 2);
-        ctx->unk18 = ctx->unk10 = (s16)fn_800A6A88(str + 3, 2);
+        ctx->unk14 = ctx->unkC = (s16)readBytesBE(str + 1, 2);
+        ctx->unk18 = ctx->unk10 = (s16)readBytesBE(str + 3, 2);
         str += 5;
         break;
     case 0x8C:
@@ -2853,15 +2853,15 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         str += 2;
         break;
     case 0x8F:
-        textSetFlags(fn_800A6A88(str + 1, 4));
+        textSetFlags(readBytesBE(str + 1, 4));
         str += 5;
         break;
     case 0x90:
-        fn_800A67E8(fn_800A6A88(str + 1, 4));
+        fn_800A67E8(readBytesBE(str + 1, 4));
         str += 5;
         break;
     case 0x91:
-        fn_800A684C(fn_800A6A88(str + 1, 4));
+        fn_800A684C(readBytesBE(str + 1, 4));
         str += 5;
         break;
     case 0x92:
@@ -2874,10 +2874,10 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         for (i = 0; i < 4; i++) {
             if (textCameras[i] != NULL) {
                 s16 *view = *(s16 **)((u8 *)textCameras[i] + 0x2C);
-                s32 left = fn_800A6A88(str + 1, 2);
-                s32 right = fn_800A6A88(str + 3, 2);
-                s32 top = fn_800A6A88(str + 5, 2);
-                s32 bottom = fn_800A6A88(str + 7, 2);
+                s32 left = readBytesBE(str + 1, 2);
+                s32 right = readBytesBE(str + 3, 2);
+                s32 top = readBytesBE(str + 5, 2);
+                s32 bottom = readBytesBE(str + 7, 2);
                 fn_800AA608(textCameras[i], view[4] + (s16)left, view[4] + (s16)right, view[5] + (s16)top,
                             view[5] + (s16)bottom);
             }
@@ -2889,7 +2889,7 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         s32 i;
         for (i = 0; i < 4; i++) {
             if (textCameras[i] != NULL) {
-                fn_800AA5EC(textCameras[i], fn_800A6A88(str + 1, 4), fn_800A6A88(str + 5, 2), fn_800A6A88(str + 7, 2));
+                fn_800AA5EC(textCameras[i], readBytesBE(str + 1, 4), readBytesBE(str + 5, 2), readBytesBE(str + 7, 2));
             }
         }
         str += 9;
@@ -2899,7 +2899,7 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         s32 i;
         for (i = 0; i < 4; i++) {
             if (textCameras[i] != NULL) {
-                fn_800AA594(textCameras[i], fn_800A6A88(str + 1, 4), fn_800A6A88(str + 5, 4));
+                fn_800AA594(textCameras[i], readBytesBE(str + 1, 4), readBytesBE(str + 5, 4));
             }
         }
         str += 9;
@@ -2909,7 +2909,7 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         s32 i;
         for (i = 0; i < 4; i++) {
             if (textCameras[i] != NULL) {
-                fn_800AA5AC(textCameras[i], fn_800A6A88(str + 1, 4), fn_800A6A88(str + 5, 4));
+                fn_800AA5AC(textCameras[i], readBytesBE(str + 1, 4), readBytesBE(str + 5, 4));
             }
         }
         str += 9;
@@ -2919,18 +2919,18 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         s32 i;
         for (i = 0; i < 4; i++) {
             if (textCameras[i] != NULL) {
-                fn_800AA5CC(textCameras[i], fn_800A6A88(str + 1, 4), fn_800A6A88(str + 5, 4));
+                fn_800AA5CC(textCameras[i], readBytesBE(str + 1, 4), readBytesBE(str + 5, 4));
             }
         }
         str += 9;
         break;
     }
     case 0x98:
-        fn_800AA658(fn_800A6A88(str + 1, 2), fn_800A6A88(str + 3, 2), fn_800A6A88(str + 5, 2), fn_800A6A88(str + 7, 2));
+        fn_800AA658(readBytesBE(str + 1, 2), readBytesBE(str + 3, 2), readBytesBE(str + 5, 2), readBytesBE(str + 7, 2));
         str += 9;
         break;
     case 0x99:
-        fn_800AA7D4(fn_800A6A88(str + 1, 2), fn_800A6A88(str + 3, 2), fn_800A6A88(str + 5, 2), fn_800A6A88(str + 7, 2));
+        fn_800AA7D4(readBytesBE(str + 1, 2), readBytesBE(str + 3, 2), readBytesBE(str + 5, 2), readBytesBE(str + 7, 2));
         str += 9;
         break;
     case 0x9A:
@@ -2941,23 +2941,23 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         p = SndBuf711_storeBytes(p, *(u32 *)&ctx->unk10, 4);
         p = SndBuf711_storeBytes(p, *(u32 *)&ctx->unk14, 4);
         SndBuf711_storeBytes(p, *(u32 *)&ctx->unk18, 4);
-        ctx->unk14 = ctx->unkC = (s16)fn_800A6A88(str + 1, 2);
-        ctx->unk18 = ctx->unk10 = (s16)fn_800A6A88(str + 3, 2);
+        ctx->unk14 = ctx->unkC = (s16)readBytesBE(str + 1, 2);
+        ctx->unk18 = ctx->unk10 = (s16)readBytesBE(str + 3, 2);
         str += 25;
         break;
     case 0x9B:
         p = (u8 *)ctx->unk1C;
         if (p != NULL) {
             s32 x0, y0, x1, y1;
-            x0 = fn_800A6A88(p, 4);
-            y0 = fn_800A6A88(p + 4, 4);
-            x1 = fn_800A6A88(p + 8, 4);
-            y1 = fn_800A6A88(p + 12, 4);
+            x0 = readBytesBE(p, 4);
+            y0 = readBytesBE(p + 4, 4);
+            x1 = readBytesBE(p + 8, 4);
+            y1 = readBytesBE(p + 12, 4);
             ctx->unkC = *(f32 *)&x0;
             ctx->unk10 = *(f32 *)&y0;
             ctx->unk14 = *(f32 *)&x1;
             ctx->unk18 = *(f32 *)&y1;
-            ctx->unk1C = fn_800A6A88(p + 16, 4);
+            ctx->unk1C = readBytesBE(p + 16, 4);
         }
         str++;
         break;
@@ -2966,11 +2966,11 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         p = fn_800A5BB8(sizeof(Ent800A5C), 1);
         spr = (Ent800A5C *)p;
         spr = spriteInit(spr);
-        spriteSetId(spr, fn_800A6A88(str + 1, 2));
+        spriteSetId(spr, readBytesBE(str + 1, 2));
         spriteSetFlags(spr, 0);
-        spriteSetPos(spr, fn_800A6A88(str + 3, 2), fn_800A6A88(str + 5, 2));
-        spriteSetColor(spr, fn_800A6A88(str + 7, 4));
-        spriteSetSize(spr, fn_800A6A88(str + 11, 2), fn_800A6A88(str + 13, 2));
+        spriteSetPos(spr, readBytesBE(str + 3, 2), readBytesBE(str + 5, 2));
+        spriteSetColor(spr, readBytesBE(str + 7, 4));
+        spriteSetSize(spr, readBytesBE(str + 11, 2), readBytesBE(str + 13, 2));
         spriteSetTexArgs(spr, str[15], str[16], str[17]);
         setVtxDescList((s32 *)spriteVtxDesc);
         fn_800A6224(spr, (u32)HSD_CObjGetCurrent());
@@ -2983,11 +2983,11 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         str += strlen((char *)str + 1) + 2;
         break;
     case 0x9E:
-        ctx->unkC = (s16)fn_800A6A88(str + 1, 2);
+        ctx->unkC = (s16)readBytesBE(str + 1, 2);
         str += 3;
         break;
     case 0x9F:
-        ctx->unk10 = (s16)fn_800A6A88(str + 1, 2);
+        ctx->unk10 = (s16)readBytesBE(str + 1, 2);
         str += 3;
         break;
     default:
@@ -3229,7 +3229,7 @@ extern char fn_800B1104[];
     s32 b, a;
     if (lbl_801FF710 == 0) {
         a = GObj_Create(0xB000, 0x28, 0xFF);
-        b = fn_80007870(lbl_801A8760, 0x38);
+        b = heapAlloc(lbl_801A8760, 0x38);
         fn_800A68D8(b, arg0);
         GObj_InitUserData(a, 0xE3, (void *)fn_800A6A30, b);
         GObj_SetupGXLink(a, (void *)fn_800AA1E4, 0x3C, 0xF7);
@@ -3351,8 +3351,8 @@ void fn_800AA7D4(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
 
 void fn_800AA97C(s32 arg0) {
     extern char lbl_801A8760[];
-    void fn_800077F8(void *, s32);
-    fn_800077F8(lbl_801A8760, arg0);
+    void heapFree(void *, s32);
+    heapFree(lbl_801A8760, arg0);
 }
 
 void fn_800AA9A8(u8 *arg0) {
@@ -3380,7 +3380,7 @@ s32 fn_800AAA18(s32 arg0) {
     s32 *h = (s32 *)GObj_Create(0x4000, 0, 0);
     s32 r = fn_800B3660((char *)c, (s32)a, (s32)b);
     fn_801631CC((s32)h, lbl_8020000B, r);
-    p = (s32 *)fn_80007870(lbl_801A8760, 0xC);
+    p = (s32 *)heapAlloc(lbl_801A8760, 0xC);
     p[0] = 0;
     p[1] = arg0;
     ((s16 *)p)[5] = 0;
@@ -3406,9 +3406,9 @@ void fn_800AABD0(void) {
 void fn_800AABE0(s32 arg0) {
     extern char lbl_801A8760[];
     extern s32 lbl_801FF708;
-    extern void fn_800077F8(void *, s32);
+    extern void heapFree(void *, s32);
     lbl_801FF708 = 0;
-    fn_800077F8(lbl_801A8760, arg0);
+    heapFree(lbl_801A8760, arg0);
 }
 
 u8 *fn_800AAC14(u32 arg0) {
@@ -3642,7 +3642,7 @@ void fn_800AB298(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
     s32 h;
     u32 *p;
     if (lbl_801FF708 == NULL && (h = GObj_Create(0xB000, 0x28, 0xFF)) != 0) {
-        p = (u32 *)fn_80007870(lbl_801A8760, 0x14);
+        p = (u32 *)heapAlloc(lbl_801A8760, 0x14);
         if (p != NULL) {
             p[0] = arg3;
             p[1] = 0;
@@ -3682,13 +3682,13 @@ void fn_800AB3B8(s32 arg0) {
     extern char lbl_80196940[];
     extern char lbl_801A8760[];
     extern s32 lbl_801FF70C;
-    void fn_800077F8(void *, s32);
+    void heapFree(void *, s32);
     lbl_801FF70C = 0;
     *(s32 *)(lbl_80196940 + 0x1B4) = 0;
     *(s32 *)(lbl_80196940 + 0x1B8) = 0;
     *(s32 *)(lbl_80196940 + 0x1BC) = 0;
     *(s32 *)(lbl_80196940 + 0x1C0) = 0;
-    fn_800077F8(lbl_801A8760, arg0);
+    heapFree(lbl_801A8760, arg0);
 }
 
 void fn_800AB404(void) {
@@ -4656,7 +4656,7 @@ void fn_800AEB08(u32 arg0) {
     s32 *n;
     if (lbl_801FF70C == 0) {
         h = GObj_Create(0xB000, 0x28, 0xFF);
-        n = (s32 *)fn_80007870(lbl_801A8760, 0x14);
+        n = (s32 *)heapAlloc(lbl_801A8760, 0x14);
         n[0] = 0;
         n[2] = 0;
         n[1] = 0;
@@ -4973,19 +4973,19 @@ void fn_800AFAB8(s32 arg0) {
         lbl_801FF714 |= arg0;
         if (arg0 != 0) {
             if (OSGetFontEncode() == 1) {
-                lbl_801FF718 = (u8 *)fn_80007870(lbl_801A8760, 0x90EE4);
-                var_r30 = (void *)fn_80007870(lbl_801A8760, 0x4D000);
+                lbl_801FF718 = (u8 *)heapAlloc(lbl_801A8760, 0x90EE4);
+                var_r30 = (void *)heapAlloc(lbl_801A8760, 0x4D000);
             } else {
-                lbl_801FF718 = (u8 *)fn_80007870(lbl_801A8760, 0x10120);
-                var_r30 = (void *)fn_80007870(lbl_801A8760, 0x3000);
+                lbl_801FF718 = (u8 *)heapAlloc(lbl_801A8760, 0x10120);
+                var_r30 = (void *)heapAlloc(lbl_801A8760, 0x3000);
             }
             if ((lbl_801FF718 != NULL) && (var_r30 != NULL)) {
                 OSLoadFont(lbl_801FF718, var_r30);
                 lbl_801FF724 = ((s32) *(u16 *)(lbl_801FF718 + 0x10) / 2) * *(u16 *)(lbl_801FF718 + 0x12);
                 lbl_801FF720 = lbl_801FF724 << 8;
-                lbl_801FF71C = (void *)fn_80007870(lbl_801A8760, lbl_801FF720);
+                lbl_801FF71C = (void *)heapAlloc(lbl_801A8760, lbl_801FF720);
                 if (lbl_801FF71C == NULL) {
-                    fn_800077F8(lbl_801A8760, (s32)lbl_801FF718);
+                    heapFree(lbl_801A8760, (s32)lbl_801FF718);
                     lbl_801FF718 = NULL;
                 } else {
                     lbl_801FF714 |= 0x20;
@@ -4993,22 +4993,22 @@ void fn_800AFAB8(s32 arg0) {
             }
             if (var_r30 == NULL) {
                 if (lbl_801FF718 != NULL) {
-                    fn_800077F8(lbl_801A8760, (s32)lbl_801FF718);
+                    heapFree(lbl_801A8760, (s32)lbl_801FF718);
                     lbl_801FF718 = NULL;
                 }
             } else {
-                fn_800077F8(lbl_801A8760, (s32)var_r30);
+                heapFree(lbl_801A8760, (s32)var_r30);
             }
         } else {
             lbl_801FF71C = NULL;
             if (OSGetFontEncode() == 1) {
-                lbl_801FF718 = (u8 *)fn_80007870(lbl_801A8760, 0x120F00);
+                lbl_801FF718 = (u8 *)heapAlloc(lbl_801A8760, 0x120F00);
             } else {
-                lbl_801FF718 = (u8 *)fn_80007870(lbl_801A8760, 0x20120);
+                lbl_801FF718 = (u8 *)heapAlloc(lbl_801A8760, 0x20120);
             }
             if (lbl_801FF718 != NULL) {
                 if (OSInitFont(lbl_801FF718) == 0) {
-                    fn_800077F8(lbl_801A8760, (s32)lbl_801FF718);
+                    heapFree(lbl_801A8760, (s32)lbl_801FF718);
                     lbl_801FF718 = NULL;
                     return;
                 }
@@ -5023,18 +5023,18 @@ void fn_800AFCDC(void) {
 }
 
 s32 fn_800AFCE0(void) {
-    extern void fn_800077F8(void *, void *);
+    extern void heapFree(void *, void *);
     extern char lbl_801A8760[];
     extern s32 lbl_801FF714;
     extern void *lbl_801FF718;
     extern void *lbl_801FF71C;
     if (!(lbl_801FF714 & 0x100)) {
         if (lbl_801FF718 != NULL) {
-            fn_800077F8(lbl_801A8760, lbl_801FF718);
+            heapFree(lbl_801A8760, lbl_801FF718);
             lbl_801FF718 = NULL;
         }
         if (lbl_801FF71C != NULL) {
-            fn_800077F8(lbl_801A8760, lbl_801FF71C);
+            heapFree(lbl_801A8760, lbl_801FF71C);
             lbl_801FF71C = NULL;
         }
         lbl_801FF714 &= 0xFFFFFFCF;

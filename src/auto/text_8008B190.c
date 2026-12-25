@@ -33,9 +33,9 @@ void fn_8008B5F0(void);
 void fn_800A5ED8(s32, s32);
 void fn_800A5F34(s16 arg0, s32 arg1);
 void fn_800A5F90(s8 a, s8 b, s8 c);
-void fn_800A600C(s16 arg0, s16 arg1);
-void fn_800A6038(s16 arg0, s16 arg1);
-void fn_800A6218(void);
+void spriteCurSetPos(s16 arg0, s16 arg1);
+void spriteCurSetSize(s16 arg0, s16 arg1);
+void spriteCurClear(void);
 extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
@@ -49,21 +49,21 @@ extern f32 lbl_80200DC0, lbl_80200DE0, lbl_80200DE8, lbl_80200E24, lbl_80200E38,
 extern s32 fn_800A5AC4(s32, s32);
 extern f32 *lbl_801FF46C;
 extern char lbl_801A8760[];
-extern int fn_80007870();
+extern int heapAlloc();
 void fn_8008B22C(void);
 void fn_8008C364(void);
-s32 *fn_80007F88(s32, void *, s32);
-extern s32 fn_80008924(const char *, ...);
+s32 *taskCreate(s32, void *, s32);
+extern s32 dbgPrintf(const char *, ...);
 extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
 void *memset(void *, int, unsigned long);
-void fn_800077F8();
-int fn_80007870();
-s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
-void fn_800085D0();
+void heapFree();
+int heapAlloc();
+s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
+void taskDelete();
 void fn_800087DC(s32 arg0, s32 arg1);
-s32 fn_80008924(const char *fmt, ...);
-extern void fn_800077F8(void *, s32);
+s32 dbgPrintf(const char *fmt, ...);
+extern void heapFree(void *, s32);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 void fn_800132CC(u8 *arg0);
 s32 fn_8001A3C4(s32 arg0, s32 arg1);
@@ -165,12 +165,12 @@ void fn_8008B204(void) {
 }
 
 void fn_8008B22C(void) {
-    s32 *fn_80007F88(s32, void *, s32);
+    s32 *taskCreate(s32, void *, s32);
     void *memset(void *, s32, s32);
     extern char fn_8008B284[];
     s32 *temp_r3;
 
-    temp_r3 = fn_80007F88(0xF, fn_8008B284, 8);
+    temp_r3 = taskCreate(0xF, fn_8008B284, 8);
     if (temp_r3 != NULL) {
         memset(temp_r3, 0, 8);
         *temp_r3 = 0;
@@ -180,8 +180,8 @@ void fn_8008B22C(void) {
 s32 fn_8008B284(s32 *arg0, u32 arg1) {
     extern s32 lbl_801FF608;
     extern u8 lbl_80188450[];
-    extern void fn_80008924(const char *, ...);
-    extern void fn_800085D0(void);
+    extern void dbgPrintf(const char *, ...);
+    extern void taskDelete(void);
     extern void fn_8008C63C(void);
     extern void fn_8008C918(void);
     extern void fn_8008CBF4(void);
@@ -214,16 +214,16 @@ s32 fn_8008B284(s32 *arg0, u32 arg1) {
             lbl_801FF608 = (lbl_801FF608 >= 10) ? 0 : lbl_801FF608 + 1;
         }
         switch (lbl_801FF608) {
-        case 0: fn_80008924(s + 0x30); break;
-        case 2: fn_80008924(s + 0x40); break;
-        case 3: fn_80008924(s + 0x54); break;
-        case 4: fn_80008924(s + 0x64); break;
-        case 5: fn_80008924(s + 0x74); break;
-        case 6: fn_80008924(s + 0x88); break;
-        case 7: fn_80008924(s + 0x9C); break;
-        case 8: fn_80008924(s + 0xB0); break;
-        case 9: fn_80008924(s + 0xC4); break;
-        case 10: fn_80008924(s + 0xD4); break;
+        case 0: dbgPrintf(s + 0x30); break;
+        case 2: dbgPrintf(s + 0x40); break;
+        case 3: dbgPrintf(s + 0x54); break;
+        case 4: dbgPrintf(s + 0x64); break;
+        case 5: dbgPrintf(s + 0x74); break;
+        case 6: dbgPrintf(s + 0x88); break;
+        case 7: dbgPrintf(s + 0x9C); break;
+        case 8: dbgPrintf(s + 0xB0); break;
+        case 9: dbgPrintf(s + 0xC4); break;
+        case 10: dbgPrintf(s + 0xD4); break;
         }
         switch (lbl_801FF608) {
         case 0: fn_8008C63C(); break;
@@ -301,7 +301,7 @@ s32 fn_8008B284(s32 *arg0, u32 arg1) {
         break;
     case 0xF1:
         *arg0 = -1;
-        fn_800085D0();
+        taskDelete();
         break;
     }
     return 0;
@@ -323,7 +323,7 @@ void fn_8008B5F0(void) {
     void fn_801631CC(void *, u8, s32);
     void GObj_SetupGXLinkMax(void *, void *, s32);
     void HSD_GObj_SetupProc(void *, void *, s32);
-    void *fn_80007870(void *, s32);
+    void *heapAlloc(void *, s32);
     void GObj_InitUserData(void *, s32, void *, void *);
     void HSD_CObjGetInterest(s32, f32 *);
     void HSD_CObjGetEyePosition(s32, f32 *);
@@ -337,7 +337,7 @@ void fn_8008B5F0(void) {
     *(s32 *)(n + 0x24) = 0x40100001;
     *(s32 *)(n + 0x20) = 0;
     HSD_GObj_SetupProc(n, fn_8008B824, 0);
-    p = fn_80007870(lbl_801A8760, 0x2C);
+    p = heapAlloc(lbl_801A8760, 0x2C);
     memset(p, 0, 0x2C);
     HSD_CObjGetInterest(o, p + 5);
     HSD_CObjGetEyePosition(o, p + 2);
@@ -427,10 +427,10 @@ void fn_8008B824(void *arg0) {
     fn_8008C154(a, cam);
     fn_800087DC(0x30, 0x20);
     switch (cam->mode) {
-    case 0: fn_80008924((char *)s + 0x160); return;
-    case 1: fn_80008924((char *)s + 0x170); return;
-    case 2: fn_80008924((char *)s + 0x180); return;
-    case 3: fn_80008924((char *)&lbl_801FE9A0); return;
+    case 0: dbgPrintf((char *)s + 0x160); return;
+    case 1: dbgPrintf((char *)s + 0x170); return;
+    case 2: dbgPrintf((char *)s + 0x180); return;
+    case 3: dbgPrintf((char *)&lbl_801FE9A0); return;
     }
 }
 
@@ -620,8 +620,8 @@ void *fn_8008C304(void) {
 
 void fn_8008C338(s32 arg0) {
     extern char lbl_801A8760[];
-    void fn_800077F8(void *, s32);
-    fn_800077F8(lbl_801A8760, arg0);
+    void heapFree(void *, s32);
+    heapFree(lbl_801A8760, arg0);
 }
 
 void fn_8008C364(void) {
@@ -751,10 +751,10 @@ void fn_8008C63C(void) {
         lbl_801FE9C4 = 10.0f;
         lbl_801FE9C8 = 1.0f;
     }
-    fn_80008924(s + 0x190, lbl_801FE9A8, lbl_801FE9AC, lbl_801FE9B0);
-    fn_80008924(s + 0x1AC, lbl_801FE9B4, lbl_801FE9B8);
-    fn_80008924(s + 0x1C0, lbl_801FE9BC, lbl_801FE9C0, lbl_801FE9C4);
-    fn_80008924(s + 0x1DC, lbl_801FE9C8);
+    dbgPrintf(s + 0x190, lbl_801FE9A8, lbl_801FE9AC, lbl_801FE9B0);
+    dbgPrintf(s + 0x1AC, lbl_801FE9B4, lbl_801FE9B8);
+    dbgPrintf(s + 0x1C0, lbl_801FE9BC, lbl_801FE9C0, lbl_801FE9C4);
+    dbgPrintf(s + 0x1DC, lbl_801FE9C8);
 }
 
 void fn_8008C918(void) {
@@ -819,10 +819,10 @@ void fn_8008C918(void) {
         lbl_801FE9E8 = 10.0f;
         lbl_801FE9EC = 1.0f;
     }
-    fn_80008924(s + 0x190, lbl_801FE9CC, lbl_801FE9D0, lbl_801FE9D4);
-    fn_80008924(s + 0x1AC, lbl_801FE9D8, lbl_801FE9DC);
-    fn_80008924(s + 0x1C0, lbl_801FE9E0, lbl_801FE9E4, lbl_801FE9E8);
-    fn_80008924(s + 0x1DC, lbl_801FE9EC);
+    dbgPrintf(s + 0x190, lbl_801FE9CC, lbl_801FE9D0, lbl_801FE9D4);
+    dbgPrintf(s + 0x1AC, lbl_801FE9D8, lbl_801FE9DC);
+    dbgPrintf(s + 0x1C0, lbl_801FE9E0, lbl_801FE9E4, lbl_801FE9E8);
+    dbgPrintf(s + 0x1DC, lbl_801FE9EC);
 }
 
 void fn_8008CBF4(void) {
@@ -866,8 +866,8 @@ void fn_8008CBF4(void) {
         lbl_801FE9FC = 6.0f;
         lbl_801FEA00 = 2.0f;
     }
-    fn_80008924(lbl_8018863C, lbl_801FE9F0, lbl_801FE9F4, lbl_801FE9F8);
-    fn_80008924(lbl_801885FC, lbl_801FE9FC, lbl_801FEA00);
+    dbgPrintf(lbl_8018863C, lbl_801FE9F0, lbl_801FE9F4, lbl_801FE9F8);
+    dbgPrintf(lbl_801885FC, lbl_801FE9FC, lbl_801FEA00);
 }
 
 void fn_8008CDA8(void) {
@@ -911,8 +911,8 @@ void fn_8008CDA8(void) {
         lbl_801FEA10 = 6.0f;
         lbl_801FEA14 = 2.0f;
     }
-    fn_80008924(lbl_8018863C, lbl_801FEA04, lbl_801FEA08, lbl_801FEA0C);
-    fn_80008924(lbl_801885FC, lbl_801FEA10, lbl_801FEA14);
+    dbgPrintf(lbl_8018863C, lbl_801FEA04, lbl_801FEA08, lbl_801FEA0C);
+    dbgPrintf(lbl_801885FC, lbl_801FEA10, lbl_801FEA14);
 }
 
 void fn_8008CF5C(void) {
@@ -956,8 +956,8 @@ void fn_8008CF5C(void) {
         lbl_801FEA24 = 6.0f;
         lbl_801FEA28 = 2.0f;
     }
-    fn_80008924(lbl_8018863C, lbl_801FEA18, lbl_801FEA1C, lbl_801FEA20);
-    fn_80008924(lbl_801885FC, lbl_801FEA24, lbl_801FEA28);
+    dbgPrintf(lbl_8018863C, lbl_801FEA18, lbl_801FEA1C, lbl_801FEA20);
+    dbgPrintf(lbl_801885FC, lbl_801FEA24, lbl_801FEA28);
 }
 
 void fn_8008D110(void) {
@@ -998,8 +998,8 @@ void fn_8008D110(void) {
         lbl_801FEA38 = 6.0f;
         lbl_801FEA3C = 2.0f;
     }
-    fn_80008924(lbl_8018863C, lbl_801FEA2C, lbl_801FEA30, lbl_801FEA34);
-    fn_80008924(lbl_801885FC, lbl_801FEA38, lbl_801FEA3C);
+    dbgPrintf(lbl_8018863C, lbl_801FEA2C, lbl_801FEA30, lbl_801FEA34);
+    dbgPrintf(lbl_801885FC, lbl_801FEA38, lbl_801FEA3C);
 }
 
 extern f32 lbl_801FE9A8, lbl_801FE9AC, lbl_801FE9B0, lbl_801FE9B4, lbl_801FE9B8, lbl_801FE9BC, lbl_801FE9C0, lbl_801FE9C4, lbl_801FE9C8;
@@ -1185,22 +1185,22 @@ void fn_8008DB0C(void) {
     void fn_800A60C0(f32 farg0);
     fn_800A5F34(0x6B, 7);
     fn_800A5F90(1, 0, 0);
-    fn_800A600C(0x140, 0xA0);
-    fn_800A6038(0x280, 0xF0);
+    spriteCurSetPos(0x140, 0xA0);
+    spriteCurSetSize(0x280, 0xF0);
     fn_800A6050(-1);
     fn_800A60AC(lbl_80200DE8);
     fn_800A60C0(lbl_80200DB4);
     fn_800A5FDC(0x4000);
-    fn_800A6218();
+    spriteCurClear();
     fn_800A5F34(0x6B, 6);
     fn_800A5F90(4, 0, 0);
-    fn_800A600C(0x140, 0xA0);
-    fn_800A6038(0x140, 0xC0);
+    spriteCurSetPos(0x140, 0xA0);
+    spriteCurSetSize(0x140, 0xC0);
     fn_800A6050(-1);
     fn_800A60AC(lbl_80200DE8);
     fn_800A60C0(lbl_80200DB4);
     fn_800A5FDC(0x4000);
-    fn_800A6218();
+    spriteCurClear();
 }
 
 typedef struct Work80188450 {
@@ -1216,9 +1216,9 @@ void fn_8008DBD8(s32 arg0) {
     void fn_800A5F34(s16 arg0, s32 arg1);
     void fn_800A5F90(s8 a, s8 b, s8 c);
     void fn_800A5FDC(s32 a);
-    void fn_800A600C(s16 arg0, s16 arg1);
-    void fn_800A6038(s16 arg0, s16 arg1);
-    void fn_800A6218(void);
+    void spriteCurSetPos(s16 arg0, s16 arg1);
+    void spriteCurSetSize(s16 arg0, s16 arg1);
+    void spriteCurClear(void);
     void fn_800A60AC(f32 farg0);
     void fn_800A60C0(f32 farg0);
     void fn_800A6050(s32);
@@ -1236,64 +1236,64 @@ void fn_8008DBD8(s32 arg0) {
     for (i = 0; i < 4; i++) {
         fn_800A5F34(0x69, 3);
         fn_800A5F90((u8)a[i][0], (u8)a[i][1], 0);
-        fn_800A600C(0xA0, 0x78);
-        fn_800A6038(b[i][0], b[i][0]);
+        spriteCurSetPos(0xA0, 0x78);
+        spriteCurSetSize(b[i][0], b[i][0]);
         fn_800A6050(0xFF000080);
         fn_800A60AC(lbl_80200DE8);
         fn_800A60C0(*(f32 *)((s32)work->unk204 + i * 4));
         fn_800A5FDC(0x4000);
-        fn_800A6218();
+        spriteCurClear();
     }
     for (j = 0; j < 4; j++) {
         fn_800A5F34(0x69, 4);
         fn_800A5F90((u8)a[j][0], (u8)a[j][1], 0);
-        fn_800A600C(0x280, 0x1E0);
-        fn_800A6038(b[j][0], b[j][0]);
+        spriteCurSetPos(0x280, 0x1E0);
+        spriteCurSetSize(b[j][0], b[j][0]);
         fn_800A6050(0x808080);
         fn_800A60AC(1.75f);
         fn_800A60C0(*(f32 *)((s32)work->unk214 + j * 4));
         fn_800A5FDC(0x4000);
-        fn_800A6218();
+        spriteCurClear();
     }
     if (arg0 == 0) return;
     if (arg0 == 1) {
         fn_800A5ED8(0x6A, 5);
         fn_800A5F90(2, 0, 0);
-        fn_800A600C(0x140, 0);
-        fn_800A6038(0x140, 0x1E0);
+        spriteCurSetPos(0x140, 0);
+        spriteCurSetSize(0x140, 0x1E0);
         fn_800A6050(-1);
         fn_800A60AC(lbl_80200DE8);
         fn_800A60C0(lbl_80200DB4);
         fn_800A5FDC(0x4000);
-        fn_800A6218();
+        spriteCurClear();
     } else if (arg0 == 2) {
         fn_800A5ED8(0x6A, 5);
         fn_800A5F90(2, 0, 0);
-        fn_800A600C(0x140, 0);
-        fn_800A6038(-0x140, 0x1E0);
+        spriteCurSetPos(0x140, 0);
+        spriteCurSetSize(-0x140, 0x1E0);
         fn_800A6050(-1);
         fn_800A60AC(lbl_80200DE8);
         fn_800A60C0(lbl_80200DB4);
         fn_800A5FDC(0x4000);
-        fn_800A6218();
+        spriteCurClear();
     } else if (arg0 == 3) {
         fn_800A5ED8(0x6A, 5);
         fn_800A5F90(2, 0, 0);
-        fn_800A600C(0x140, 0);
-        fn_800A6038(0x140, 0x1E0);
+        spriteCurSetPos(0x140, 0);
+        spriteCurSetSize(0x140, 0x1E0);
         fn_800A6050(-1);
         fn_800A60AC(lbl_80200DE8);
         fn_800A60C0(lbl_80200DB4);
         fn_800A5FDC(0x4000);
-        fn_800A6218();
+        spriteCurClear();
         fn_800A5ED8(0x6A, 5);
         fn_800A5F90(2, 0, 0);
-        fn_800A600C(0x140, 0);
-        fn_800A6038(-0x140, 0x1E0);
+        spriteCurSetPos(0x140, 0);
+        spriteCurSetSize(-0x140, 0x1E0);
         fn_800A6050(-1);
         fn_800A60AC(lbl_80200DE8);
         fn_800A60C0(lbl_80200DB4);
         fn_800A5FDC(0x4000);
-        fn_800A6218();
+        spriteCurClear();
     }
 }

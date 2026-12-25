@@ -4,9 +4,9 @@
 
 extern s32 fn_800C045C(s32);
 extern u32 HSD_Rand();
-extern void fn_800A76F0(s16, s16);
-extern void fn_800A73DC(u32);
-s32 fn_800083E8(s32 n);
+extern void textPutPos(s16, s16);
+extern void textPutColor(u32);
+s32 taskSendAll(s32 n);
 s32 fn_8005B840(s32 arg0);
 s32 fn_8005BEE8(s32 arg0);
 s32 fn_8005C084(s32 arg0);
@@ -30,7 +30,7 @@ extern void fn_800BF6CC(s32, s32);
 extern u32 lbl_801A8C34[];
 extern s32 fn_8000E06C(void *, s32);
 extern s32 fn_8000E338(s32);
-s32 *fn_80007F88(s32, void *, s32);
+s32 *taskCreate(s32, void *, s32);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 void fn_8000709C(void);
@@ -40,12 +40,12 @@ void fn_80007178(void);
 void fn_8000726C(void);
 void fn_80007420(void);
 void fn_80007564(void);
-s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
+s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void fn_800082A8(void);
-void fn_80008310(s32 a, s32 b);
-s32 fn_800083E8(s32 arg0);
-void fn_800085D0();
-void fn_80009DF8(void);
+void taskRunLists(s32 a, s32 b);
+s32 taskSendAll(s32 arg0);
+void taskDelete();
+void padUpdate(void);
 void fn_8000AC94(s32 arg0);
 void fn_8000AD30(void);
 void fn_8000B108(s32 arg0);
@@ -62,18 +62,18 @@ extern void fn_8002FBC8(void);
 extern void *fn_8003CE54(s32, s32, s32, s32, s32, s32, s32);
 extern void fn_8002FBC8();
 void fn_800245C0(s32 a, s32 b);
-extern s32 fn_800083E8(s32);
-extern void fn_800A76F0(s16, s16);
-extern void fn_800A73DC(u32);
+extern s32 taskSendAll(s32);
+extern void textPutPos(s16, s16);
+extern void textPutColor(u32);
 void fn_8002FBC8(void);
 extern void fn_800B1A68(s16, u16);
 extern void fn_800B1B6C(u32, f32, f32, f32);
-void fn_800A7B30(u32);
-void fn_800A73DC(u32);
-void fn_800A71CC(u8, u8);
-void fn_800A76F0(s16, s16);
-void fn_800A6BB0(const char *);
-void fn_800A7A8C(u32);
+void textPutFlagsOr(u32);
+void textPutColor(u32);
+void textPutSize(u8, u8);
+void textPutPos(s16, s16);
+void textPutString(const char *);
+void textPutFlagsAnd(u32);
 void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
@@ -86,8 +86,8 @@ extern char lbl_801FE4B8, lbl_801FE4C0, lbl_801FE4C8, lbl_801FE4D0, lbl_801FE4D8
 extern char lbl_801FE4E8, lbl_801FE4F0, lbl_801FE4F8, lbl_801FE500, lbl_801FE508, lbl_801FE510;
 extern char lbl_801FE518, lbl_801FE520, lbl_801FE528, lbl_801FE534, lbl_801FE53C;
 extern char lbl_801FE544, lbl_801FE54C;
-s32 fn_80008924(const char *fmt, ...);
-s32 fn_8000A720(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
+s32 dbgPrintf(const char *fmt, ...);
+s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 void fn_8005AB14();
 void fn_8005AC58();
 void fn_8000C424(void);
@@ -121,7 +121,7 @@ static inline void dispCalendarTime(void) {
     OSCalendarTime td;
 
     OSTicksToCalendarTime(OSGetTime(), &td);
-    fn_80008924("%4d/%2d/%2d(%d) %2d:%2d:%2d %3d%3d\n", td.year, td.mon + 1, td.mday, td.wday, td.hour, td.min, td.sec, td.msec, td.usec);
+    dbgPrintf("%4d/%2d/%2d(%d) %2d:%2d:%2d %3d%3d\n", td.year, td.mon + 1, td.mday, td.wday, td.hour, td.min, td.sec, td.msec, td.usec);
 }
 
 s32 fn_8005AD58(u8 *arg0, u16 arg1) {
@@ -130,112 +130,112 @@ s32 fn_8005AD58(u8 *arg0, u16 arg1) {
 
     switch (arg1) {
     case 0x100:
-        fn_80008924("    START MENU\n\n");
+        dbgPrintf("    START MENU\n\n");
         break;
     case 1:
-        fn_8000A720(&menu->sysMode, 0, 10, 1);
+        menuAdjustValue(&menu->sysMode, 0, 10, 1);
         *(s32 *)(lbl_801A8D78 + 0x44) = menu->sysMode;
         break;
     case 0x101:
-        fn_80008924("SYS MODE  ");
+        dbgPrintf("SYS MODE  ");
         switch (menu->sysMode) {
-        case 0: fn_80008924(&lbl_801FE488); break;
-        case 1: fn_80008924(&lbl_801FE490); break;
-        case 2: fn_80008924("OPENING\n"); break;
-        case 3: fn_80008924(&lbl_801FE498); break;
-        case 4: fn_80008924(&lbl_801FE4A0); break;
-        case 5: fn_80008924(&lbl_801FE4A8); break;
-        case 6: fn_80008924(&lbl_801FE4B0); break;
-        case 7: fn_80008924(&lbl_801FE4B8); break;
-        case 8: fn_80008924(&lbl_801FE4C0); break;
-        case 9: fn_80008924(&lbl_801FE4C8); break;
-        case 10: fn_80008924(&lbl_801FE4D0); break;
+        case 0: dbgPrintf(&lbl_801FE488); break;
+        case 1: dbgPrintf(&lbl_801FE490); break;
+        case 2: dbgPrintf("OPENING\n"); break;
+        case 3: dbgPrintf(&lbl_801FE498); break;
+        case 4: dbgPrintf(&lbl_801FE4A0); break;
+        case 5: dbgPrintf(&lbl_801FE4A8); break;
+        case 6: dbgPrintf(&lbl_801FE4B0); break;
+        case 7: dbgPrintf(&lbl_801FE4B8); break;
+        case 8: dbgPrintf(&lbl_801FE4C0); break;
+        case 9: dbgPrintf(&lbl_801FE4C8); break;
+        case 10: dbgPrintf(&lbl_801FE4D0); break;
         }
         break;
     case 2:
         switch (menu->sysMode) {
         case 9:
-            fn_8000A720(&menu->subMode, 0, 10, 1);
+            menuAdjustValue(&menu->subMode, 0, 10, 1);
             break;
         }
         break;
     case 0x102:
-        fn_80008924("SUB MODE  ");
+        dbgPrintf("SUB MODE  ");
         switch (menu->sysMode) {
         case 9:
             switch (menu->subMode) {
-            case 0: fn_80008924(&lbl_801FE4D8); break;
-            case 1: fn_80008924(&lbl_801FE4E0); break;
-            case 2: fn_80008924(&lbl_801FE4E8); break;
-            case 3: fn_80008924(&lbl_801FE4F0); break;
-            case 4: fn_80008924(&lbl_801FE4F8); break;
-            case 5: fn_80008924(&lbl_801FE500); break;
-            case 6: fn_80008924(&lbl_801FE508); break;
-            case 7: fn_80008924(&lbl_801FE510); break;
-            case 8: fn_80008924(&lbl_801FE518); break;
-            case 9: fn_80008924(&lbl_801FE520); break;
-            case 10: fn_80008924(&lbl_801FE528); break;
+            case 0: dbgPrintf(&lbl_801FE4D8); break;
+            case 1: dbgPrintf(&lbl_801FE4E0); break;
+            case 2: dbgPrintf(&lbl_801FE4E8); break;
+            case 3: dbgPrintf(&lbl_801FE4F0); break;
+            case 4: dbgPrintf(&lbl_801FE4F8); break;
+            case 5: dbgPrintf(&lbl_801FE500); break;
+            case 6: dbgPrintf(&lbl_801FE508); break;
+            case 7: dbgPrintf(&lbl_801FE510); break;
+            case 8: dbgPrintf(&lbl_801FE518); break;
+            case 9: dbgPrintf(&lbl_801FE520); break;
+            case 10: dbgPrintf(&lbl_801FE528); break;
             }
             break;
         default:
-            fn_80008924("--------\n");
+            dbgPrintf("--------\n");
             break;
         }
-        fn_80008924(&lbl_801FE530);
+        dbgPrintf(&lbl_801FE530);
         break;
     case 3:
-        if (fn_8000A720(&menu->country, 0, 3, 1)) {
+        if (menuAdjustValue(&menu->country, 0, 3, 1)) {
             setCountry(menu->country);
         }
         break;
     case 0x103:
-        fn_80008924("COUNTRY   ");
+        dbgPrintf("COUNTRY   ");
         switch (menu->country) {
-        case 0: fn_80008924(&lbl_801FE534); break;
-        case 1: fn_80008924(&lbl_801FE53C); break;
-        case 2: fn_80008924(&lbl_801FE544); break;
-        case 3: fn_80008924(&lbl_801FE54C); break;
+        case 0: dbgPrintf(&lbl_801FE534); break;
+        case 1: dbgPrintf(&lbl_801FE53C); break;
+        case 2: dbgPrintf(&lbl_801FE544); break;
+        case 3: dbgPrintf(&lbl_801FE54C); break;
         }
         break;
     case 4:
-        if (fn_8000A720(&menu->language, 0, 1, 1)) {
+        if (menuAdjustValue(&menu->language, 0, 1, 1)) {
             setLanguage(menu->language);
         }
         break;
     case 0x104:
-        fn_80008924("LANGUAGE  ");
+        dbgPrintf("LANGUAGE  ");
         switch (menu->language) {
-        case 0: fn_80008924("JAPANESE\n"); break;
-        case 1: fn_80008924("ENGLISH\n"); break;
+        case 0: dbgPrintf("JAPANESE\n"); break;
+        case 1: dbgPrintf("ENGLISH\n"); break;
         }
         break;
     case 5:
-        if (fn_8000A720(&menu->fileMode, 0, 2, 1)) {
+        if (menuAdjustValue(&menu->fileMode, 0, 2, 1)) {
             fn_8000C424();
             fn_8000B88C(menu->fileMode);
         }
         break;
     case 0x105:
-        fn_80008924("FILEMODE  ");
+        dbgPrintf("FILEMODE  ");
         switch (menu->fileMode) {
-        case 0: fn_80008924("PC READ\n"); break;
-        case 1: fn_80008924("DVD READ\n"); break;
-        case 2: fn_80008924("ROM READ\n"); break;
+        case 0: dbgPrintf("PC READ\n"); break;
+        case 1: dbgPrintf("DVD READ\n"); break;
+        case 2: dbgPrintf("ROM READ\n"); break;
         }
         break;
     case 6:
-        fn_8000A720(&menu->debug, 0, 99, 1);
+        menuAdjustValue(&menu->debug, 0, 99, 1);
         lbl_801AA188[0] = menu->debug;
         break;
     case 0x106:
-        fn_80008924("DEBUG     %d\n", menu->debug);
+        dbgPrintf("DEBUG     %d\n", menu->debug);
         break;
     case 0x1FF:
-        fn_80008924(&lbl_801FE530);
+        dbgPrintf(&lbl_801FE530);
         fn_8000B5C8();
-        fn_80008924("MEMORY : %d %d\n", fn_80007B64((s32)lbl_801A8760), fn_80007B18(lbl_801A8760));
-        fn_80008924("TASK   : %d\n", fn_8000865C());
-        fn_80008924("FCACHE : %d\n", fn_8000C738());
+        dbgPrintf("MEMORY : %d %d\n", fn_80007B64((s32)lbl_801A8760), fn_80007B18(lbl_801A8760));
+        dbgPrintf("TASK   : %d\n", fn_8000865C());
+        dbgPrintf("FCACHE : %d\n", fn_8000C738());
         for (i = 0; i < 4; i++) {
             fn_8000A130((char *)lbl_801A8C74[i]);
         }
@@ -361,31 +361,31 @@ s32 fn_8005B34C(s32 *w, u32 arg1) {
     case 0xF1:
             fn_8008F00C();
             fn_8008E740(-1);
-            fn_800085D0(w);
+            taskDelete(w);
         }
         break;
     }
     if (w[0] < 0xF0) {
-        fn_800A73DC(-1);
-        fn_800A7B30(0x13);
-        fn_800A76F0(0x10, 0x48);
-        fn_800A71CC(0x20, 0x20);
-        fn_800A6BB0((char *)b + 0x230);
-        fn_800A6BB0(&lbl_801FE530);
-        fn_800A71CC(0x16, 0x18);
-        fn_800A6BB0((char *)b + 0x250);
-        fn_800A6BB0((char *)b + 0x27C);
-        fn_800A6BB0((char *)b + 0x294);
-        fn_800A6BB0((char *)b + 0x2B4);
-        fn_800A6BB0((char *)b + 0x2E8);
-        fn_800A6BB0((char *)b + 0x314);
-        fn_800A6BB0((char *)b + 0x33C);
-        fn_800A6BB0((char *)b + 0x368);
-        fn_800A6BB0(&lbl_801FE530);
-        fn_800A71CC(0x1C, 0x1C);
-        fn_800A6BB0((char *)b + 0x390);
-        fn_800A7A8C(-4);
-        fn_800A7A8C(-0x31);
+        textPutColor(-1);
+        textPutFlagsOr(0x13);
+        textPutPos(0x10, 0x48);
+        textPutSize(0x20, 0x20);
+        textPutString((char *)b + 0x230);
+        textPutString(&lbl_801FE530);
+        textPutSize(0x16, 0x18);
+        textPutString((char *)b + 0x250);
+        textPutString((char *)b + 0x27C);
+        textPutString((char *)b + 0x294);
+        textPutString((char *)b + 0x2B4);
+        textPutString((char *)b + 0x2E8);
+        textPutString((char *)b + 0x314);
+        textPutString((char *)b + 0x33C);
+        textPutString((char *)b + 0x368);
+        textPutString(&lbl_801FE530);
+        textPutSize(0x1C, 0x1C);
+        textPutString((char *)b + 0x390);
+        textPutFlagsAnd(-4);
+        textPutFlagsAnd(-0x31);
     }
     w[2]++;
     return 0;
@@ -401,9 +401,9 @@ s32 fn_8005B840(s32 arg0) {
     extern void fn_80007420(s32);
     extern void fn_80007564(void);
     extern void fn_800082A8(void);
-    extern void fn_80008310(s32, s32);
-    extern void fn_800083E8(s32);
-    extern void fn_80009DF8(void);
+    extern void taskRunLists(s32, s32);
+    extern void taskSendAll(s32);
+    extern void padUpdate(void);
     extern void fn_8000D294(s32);
     extern void fn_8000EDFC(s32, s32);
     extern void fn_800A3C58(s32, s32);
@@ -416,7 +416,7 @@ s32 fn_8005B840(s32 arg0) {
         break;
     case 0:
         ((SysWork *)lbl_801A8D78)->unk54 = 0;
-        *fn_80007F88(5, fn_8005B34C, 0x14) = 0;
+        *taskCreate(5, fn_8005B34C, 0x14) = 0;
         ((SysWork *)lbl_801A8D78)->unk54 = 1;
         break;
     }
@@ -428,22 +428,22 @@ s32 fn_8005B840(s32 arg0) {
     while (((SysWork *)lbl_801A8D78)->result >= 0) {
         ((SysWork *)lbl_801A8D78)->padCount = HSD_PadGetRawQueueCount();
         while (((SysWork *)lbl_801A8D78)->padCount != 0) {
-            fn_80009DF8();
-            fn_80008310(0, 5);
+            padUpdate();
+            taskRunLists(0, 5);
             HSD_GObj_RunProcs();
-            fn_80008310(5, 0x19);
+            taskRunLists(5, 0x19);
             ((SysWork *)lbl_801A8D78)->padCount--;
         }
         fn_80007108();
         fn_8000D294(0);
         fn_80007178();
         ((SysWork *)lbl_801A8D78)->padCount = 0;
-        fn_80009DF8();
-        fn_80008310(0, 5);
+        padUpdate();
+        taskRunLists(0, 5);
         HSD_GObj_RunProcs();
-        fn_80008310(5, 0x19);
+        taskRunLists(5, 0x19);
         fn_8000726C();
-        fn_800083E8(8);
+        taskSendAll(8);
     }
     fn_800082A8();
     fn_800070DC();
@@ -536,7 +536,7 @@ s32 fn_8005B9A8(s32 *p, u32 arg1) {
         break;
     case 0xC:
         p[0]++;
-        fn_800083E8(1);
+        taskSendAll(1);
         break;
     case 0xD:
         p[0]++;
@@ -561,7 +561,7 @@ s32 fn_8005B9A8(s32 *p, u32 arg1) {
             *(s32 *)(lbl_801A8D78 + 0x44) = 1;
         }
         *(s32 *)(lbl_801A8D78 + 0x4C) = -1;
-        fn_800085D0(p);
+        taskDelete(p);
         break;
     }
     return 0;
@@ -576,18 +576,18 @@ s32 fn_8005BEE8(s32 arg0) {
     extern void fn_8000709C(void);
     extern void *fn_8005C244(s32);
     extern void fn_8005B9A8(void);
-    extern s32 *fn_80007F88(s32, void *, s32);
+    extern s32 *taskCreate(s32, void *, s32);
     extern void fn_8006BDA8(s32);
     extern s32 fn_800E8ADC(void);
     extern u8 HSD_PadGetRawQueueCount(void);
-    extern void fn_80009DF8(void);
-    extern void fn_80008310(s32, s32);
+    extern void padUpdate(void);
+    extern void taskRunLists(s32, s32);
     extern void HSD_GObj_RunProcs(void);
     extern void fn_80007108(void);
     extern void fn_8000D294(s32);
     extern void fn_80007178(void);
     extern void fn_8000726C(void);
-    extern void fn_800083E8(s32);
+    extern void taskSendAll(s32);
     extern void fn_800082A8(void);
     extern void fn_800070DC(void);
     extern void fn_80007564(void);
@@ -608,7 +608,7 @@ s32 fn_8005BEE8(s32 arg0) {
         fn_8005C244(0);
         break;
     case 1:
-        p = fn_80007F88(5, fn_8005B9A8, 0x10);
+        p = taskCreate(5, fn_8005B9A8, 0x10);
         *p = 0;
         fn_8006BDA8(0);
         break;
@@ -619,10 +619,10 @@ s32 fn_8005BEE8(s32 arg0) {
         if (fn_800E8ADC() == 0) {
             ((SysWork *)lbl_801A8D78)->padCount = HSD_PadGetRawQueueCount();
             while (((SysWork *)lbl_801A8D78)->padCount != 0) {
-                fn_80009DF8();
-                fn_80008310(0, 5);
+                padUpdate();
+                taskRunLists(0, 5);
                 HSD_GObj_RunProcs();
-                fn_80008310(5, 0x19);
+                taskRunLists(5, 0x19);
                 ((SysWork *)lbl_801A8D78)->padCount--;
             }
         }
@@ -630,12 +630,12 @@ s32 fn_8005BEE8(s32 arg0) {
         fn_8000D294(0);
         fn_80007178();
         ((SysWork *)lbl_801A8D78)->padCount = 0;
-        fn_80009DF8();
-        fn_80008310(0, 5);
+        padUpdate();
+        taskRunLists(0, 5);
         HSD_GObj_RunProcs();
-        fn_80008310(5, 0x19);
+        taskRunLists(5, 0x19);
         fn_8000726C();
-        fn_800083E8(8);
+        taskSendAll(8);
     }
     fn_800082A8();
     fn_800082A8();
@@ -658,14 +658,14 @@ s32 fn_8005C084(s32 arg0) {
     extern void fn_800245C0(s32, s32);
     extern s32 fn_800E8ADC(void);
     extern u8 HSD_PadGetRawQueueCount(void);
-    extern void fn_80009DF8(void);
-    extern void fn_80008310(s32, s32);
+    extern void padUpdate(void);
+    extern void taskRunLists(s32, s32);
     extern void HSD_GObj_RunProcs(void);
     extern void fn_80007108(void);
     extern void fn_8000D294(s32);
     extern void fn_80007178(void);
     extern void fn_8000726C(void);
-    extern void fn_800083E8(s32);
+    extern void taskSendAll(s32);
     extern void fn_800082A8(void);
     extern void fn_8006BEF8(s32);
     extern void fn_800C045C(s32);
@@ -700,10 +700,10 @@ s32 fn_8005C084(s32 arg0) {
         if (fn_800E8ADC() == 0) {
             ((SysWork *)lbl_801A8D78)->padCount = HSD_PadGetRawQueueCount();
             while (((SysWork *)lbl_801A8D78)->padCount != 0) {
-                fn_80009DF8();
-                fn_80008310(0, 5);
+                padUpdate();
+                taskRunLists(0, 5);
                 HSD_GObj_RunProcs();
-                fn_80008310(5, 0x19);
+                taskRunLists(5, 0x19);
                 ((SysWork *)lbl_801A8D78)->padCount--;
             }
         }
@@ -711,12 +711,12 @@ s32 fn_8005C084(s32 arg0) {
         fn_8000D294(0);
         fn_80007178();
         ((SysWork *)lbl_801A8D78)->padCount = 0;
-        fn_80009DF8();
-        fn_80008310(0, 5);
+        padUpdate();
+        taskRunLists(0, 5);
         HSD_GObj_RunProcs();
-        fn_80008310(5, 0x19);
+        taskRunLists(5, 0x19);
         fn_8000726C();
-        fn_800083E8(8);
+        taskSendAll(8);
     }
     fn_800082A8();
     fn_8006BEF8(0);

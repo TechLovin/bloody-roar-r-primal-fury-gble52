@@ -2,7 +2,7 @@
 #include "common.h"
 
 extern u32 HSD_Rand();
-s32 fn_800083E8(s32 n);
+s32 taskSendAll(s32 n);
 s32 fn_800876F8();
 extern s32 fn_8001A3C4(s32, s32);
 extern u32 lbl_801A8C34[];
@@ -10,7 +10,7 @@ extern s32 fn_8000CAD4(s32);
 extern s32 fn_8000E06C(void *, s32);
 extern s32 fn_8000E338(s32);
 extern s32 fn_800A5AC4(s32, s32);
-s32 *fn_80007F88(s32, void *, s32);
+s32 *taskCreate(s32, void *, s32);
 extern u8 lbl_801A8D78[];
 void fn_8000709C(void);
 void fn_800070DC(void);
@@ -19,11 +19,11 @@ void fn_800072EC(void);
 void fn_80007420(void);
 void fn_80007564(void);
 void *memset(void *, int, unsigned long);
-s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
+s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void fn_800082A8(void);
-void fn_80008310(s32 a, s32 b);
-s32 fn_800083E8(s32 arg0);
-void fn_80009DF8(void);
+void taskRunLists(s32 a, s32 b);
+s32 taskSendAll(s32 arg0);
+void padUpdate(void);
 void fn_8000AC94(s32 arg0);
 void fn_8000AD30(void);
 s32 fn_8000AD80(void *arg);
@@ -36,7 +36,7 @@ void fn_800105A8(void);
 s32 fn_8001A3C4(s32 arg0, s32 arg1);
 extern void fn_8002E124(void *, s32);
 void fn_80051E30(s32);
-extern s32 fn_800083E8(s32);
+extern s32 taskSendAll(s32);
 extern void *memset(void *, int, u32);
 void fn_8002E124(void *arg0, s32 arg1);
 extern u32 HSD_Rand();
@@ -57,10 +57,10 @@ s32 fn_800876F8() {
     extern void fn_800A3C58(s32, s32);
     extern void fn_80087888(s32);
     extern u8 HSD_PadGetRawQueueCount(void);
-    extern void fn_80009DF8(void);
+    extern void padUpdate(void);
     extern s32 fn_8000AD80(void *);
-    extern void fn_800083E8(s32);
-    extern void fn_80008310(s32, s32);
+    extern void taskSendAll(s32);
+    extern void taskRunLists(s32, s32);
     extern void HSD_GObj_RunProcs(void);
     extern void fn_80007108(void);
     extern void fn_800072EC(void);
@@ -94,26 +94,26 @@ s32 fn_800876F8() {
         *cnt = HSD_PadGetRawQueueCount();
         neg = -1;
         while ((u32)*cnt != 0) {
-            fn_80009DF8();
+            padUpdate();
             if (fn_8000AD80(lbl_801A8C34) < 0) {
-                fn_800083E8(1);
+                taskSendAll(1);
                 *res = neg;
             }
-            fn_80008310(0, 5);
+            taskRunLists(0, 5);
             HSD_GObj_RunProcs();
-            fn_80008310(5, 0x19);
+            taskRunLists(5, 0x19);
             *cnt = *cnt - 1;
         }
         fn_80007108();
         *cnt = 0;
-        fn_80009DF8();
+        padUpdate();
         if (fn_8000AD80(lbl_801A8C34) < 0) {
-            fn_800083E8(1);
+            taskSendAll(1);
             *res = -1;
         }
-        fn_80008310(0, 5);
+        taskRunLists(0, 5);
         HSD_GObj_RunProcs();
-        fn_80008310(5, 0x19);
+        taskRunLists(5, 0x19);
         fn_800072EC();
     }
     fn_800082A8();
@@ -205,7 +205,7 @@ void fn_80087A28(void) {
     s32 *temp_r3;
 
     fn_800A5AC4(fn_8001A3C4((s32)lbl_80187508, 0x800), 0x69);
-    temp_r3 = fn_80007F88(6, fn_80087A98, 8);
+    temp_r3 = taskCreate(6, fn_80087A98, 8);
     if (temp_r3 != NULL) {
         memset(temp_r3, 0, 8);
         *temp_r3 = 0;
@@ -214,22 +214,22 @@ void fn_80087A28(void) {
 
 extern s16 lbl_801AA1F8[];
 extern f32 lbl_801FF600;
-extern s32 fn_800085D0(void *);
-extern void fn_800A76F0(s16, s16);
+extern s32 taskDelete(void *);
+extern void textPutPos(s16, s16);
 extern void fn_800A711C(u8, u8, u8);
-extern void fn_800A73DC(u32);
+extern void textPutColor(u32);
 extern void fn_800A6CD8(s32, s32);
-extern void fn_800A6B0C(const char *);
-extern void fn_800A71CC(u8, u8);
+extern void textPutStringPtr(const char *);
+extern void textPutSize(u8, u8);
 extern void fn_800A7850(u8);
-extern void fn_800A7B30(u32);
-extern void fn_800A7A8C(u32);
+extern void textPutFlagsOr(u32);
+extern void textPutFlagsAnd(u32);
 extern void fn_800A5F34(s16, s32);
 extern void fn_800A5F90(s8, s8, s8);
-extern void fn_800A600C(s16, s16);
+extern void spriteCurSetPos(s16, s16);
 extern void fn_800A6050(s32);
 extern void fn_800A5FDC(s32);
-extern void fn_800A6218(void);
+extern void spriteCurClear(void);
 extern void fn_800AB7C4(f32 *, f32 *, s32, s32, s8, s32);
 extern void fn_800AB8D0(f32 *, u32 *, u16, u8, u16);
 extern void fn_800ABDBC(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
@@ -242,7 +242,7 @@ extern void fn_800ACF38(f32 *, s32, s8, s8, s16, f32);
 extern void fn_800AEFC4(void *, f32 *, s32, f32);
 extern void fn_800AF63C(s32, f32 *, s32, f32);
 extern void fn_800AD040(f32 *, u32 *, f32 *, f32, f32, u8, u32, s32, u16);
-extern void fn_800A6038(s16, s16);
+extern void spriteCurSetSize(s16, s16);
 extern void fn_800A608C(u8);
 extern void fn_800A7BD4(s16, s16, s16, s16);
 extern void fn_800A72F0(u32, u32, u32, u32);
@@ -273,56 +273,56 @@ s32 fn_80087A98(s32 *arg0, u32 arg1) {
         if (lbl_801AA1F8[0] == 0) {
             arg0[1]++;
         }
-        fn_800A76F0(0x20, 0xD8);
+        textPutPos(0x20, 0xD8);
         fn_800A711C(0x30, 0x30, 0);
-        fn_800A73DC(((u32 *)(str + 0x118))[(arg0[1] >> 3) & 0xF]);
+        textPutColor(((u32 *)(str + 0x118))[(arg0[1] >> 3) & 0xF]);
         fn_800A6CD8(((u32 *)(str + 0x118))[arg0[1] & 0xF], 0);
-        fn_800A6B0C("\n");
-        fn_800A76F0(0, 0x10);
+        textPutStringPtr("\n");
+        textPutPos(0, 0x10);
         fn_800A711C(0x10, 0x10, 0);
-        fn_800A73DC(0xFFFFFF40);
-        fn_800A6B0C(str + 0x10);
-        fn_800A6B0C(str + 0xEC);
-        fn_800A6B0C(str + 0xEC);
-        fn_800A6B0C(str + 0xEC);
-        fn_800A6B0C(str + 0x10);
-        fn_800A71CC(0x20, 8);
-        fn_800A73DC(0x0000FF40);
-        fn_800A6B0C(str + 0x3C);
-        fn_800A6B0C(str + 0x68);
-        fn_800A6B0C(str + 0x3C);
-        fn_800A6B0C(str + 0x68);
-        fn_800A6B0C(str + 0x3C);
-        fn_800A6B0C(str + 0x68);
-        fn_800A6B0C(str + 0x3C);
-        fn_800A6B0C(str + 0x68);
-        fn_800A6B0C(str + 0x3C);
-        fn_800A6B0C(str + 0x68);
-        fn_800A71CC(0x10, 0x10);
-        fn_800A73DC(0xFF000040);
+        textPutColor(0xFFFFFF40);
+        textPutStringPtr(str + 0x10);
+        textPutStringPtr(str + 0xEC);
+        textPutStringPtr(str + 0xEC);
+        textPutStringPtr(str + 0xEC);
+        textPutStringPtr(str + 0x10);
+        textPutSize(0x20, 8);
+        textPutColor(0x0000FF40);
+        textPutStringPtr(str + 0x3C);
+        textPutStringPtr(str + 0x68);
+        textPutStringPtr(str + 0x3C);
+        textPutStringPtr(str + 0x68);
+        textPutStringPtr(str + 0x3C);
+        textPutStringPtr(str + 0x68);
+        textPutStringPtr(str + 0x3C);
+        textPutStringPtr(str + 0x68);
+        textPutStringPtr(str + 0x3C);
+        textPutStringPtr(str + 0x68);
+        textPutSize(0x10, 0x10);
+        textPutColor(0xFF000040);
         fn_800A6CD8(1234, 0);
-        fn_800A6B0C("\n");
+        textPutStringPtr("\n");
         fn_800A6CD8(1234, 5);
-        fn_800A6B0C("\n");
+        textPutStringPtr("\n");
         fn_800A6CD8(1234, 0x15);
-        fn_800A6B0C("\n");
+        textPutStringPtr("\n");
         fn_800A6CD8(123456, 5);
-        fn_800A6B0C("\n");
+        textPutStringPtr("\n");
         fn_800A6CD8(123456, 0x25);
-        fn_800A6B0C("\n");
-        fn_800A73DC(0xFFFF0040);
+        textPutStringPtr("\n");
+        textPutColor(0xFFFF0040);
         fn_800A7850(0x20);
-        fn_800A6B0C("0");
+        textPutStringPtr("0");
         fn_800A7850(0x20);
-        fn_800A6B0C("1");
-        fn_800A6B0C("\n");
-        fn_800A6B0C(str + 0xEC);
-        fn_800A76F0(0x140, 0xF0);
+        textPutStringPtr("1");
+        textPutStringPtr("\n");
+        textPutStringPtr(str + 0xEC);
+        textPutPos(0x140, 0xF0);
         fn_800A711C(0x10, 0x10, 0);
-        fn_800A73DC(0xFFFFFFFF);
-        fn_800A7B30(0x10);
-        fn_800A6B0C("\x83\x65\x83\x58\x83\x67");
-        fn_800A7A8C(~0x10);
+        textPutColor(0xFFFFFFFF);
+        textPutFlagsOr(0x10);
+        textPutStringPtr("\x83\x65\x83\x58\x83\x67");
+        textPutFlagsAnd(~0x10);
         break;
     case 3:
         if (lbl_801AA1F8[0] == 0) {
@@ -330,10 +330,10 @@ s32 fn_80087A98(s32 *arg0, u32 arg1) {
         }
         fn_800A5F34(0x69, 7);
         fn_800A5F90(0, 0, 0);
-        fn_800A600C(0x140, 0xF0);
+        spriteCurSetPos(0x140, 0xF0);
         fn_800A6050(-1);
         fn_800A5FDC(0x4000);
-        fn_800A6218();
+        spriteCurClear();
         break;
     case 4:
         if (lbl_801AA1F8[0] == 0) {
@@ -424,37 +424,37 @@ s32 fn_80087A98(s32 *arg0, u32 arg1) {
     case 5:
         fn_800AB298(0x14, 0x80, 0, 1);
         fn_800AADC8(0);
-        fn_800A600C(0x140, 0xF0);
+        spriteCurSetPos(0x140, 0xF0);
         fn_800A5F90(0, 0, 0);
         fn_800A608C(0xC0);
-        fn_800A6038(0x280, 0x1E0);
+        spriteCurSetSize(0x280, 0x1E0);
         fn_800A5FF8(0x10);
-        fn_800A6218();
+        spriteCurClear();
         fn_800AB388();
-        fn_800A76F0(0x10, 0x40);
-        fn_800A71CC(0x10, 0x10);
-        fn_800A73DC(-1);
-        fn_800A6B0C("START\n");
+        textPutPos(0x10, 0x40);
+        textPutSize(0x10, 0x10);
+        textPutColor(-1);
+        textPutStringPtr("START\n");
         fn_800A83C0(0, 0x138, 0xE8, -0x80, 0x90, 0x60, 0);
         fn_800A8278(0x140, 0xF0);
         fn_800A8158(0x140, 0x1C0, 0xF0, 0x140);
-        fn_800A6B0C("PUSH\n");
-        fn_800A6B0C(str + 0x158);
-        fn_800A6B0C("PUSH\n");
-        fn_800A6B0C(str + 0x158);
-        fn_800A6B0C("PUSH\n");
-        fn_800A6B0C(str + 0x158);
-        fn_800A6B0C("PUSH\n");
+        textPutStringPtr("PUSH\n");
+        textPutStringPtr(str + 0x158);
+        textPutStringPtr("PUSH\n");
+        textPutStringPtr(str + 0x158);
+        textPutStringPtr("PUSH\n");
+        textPutStringPtr(str + 0x158);
+        textPutStringPtr("PUSH\n");
         fn_800A8158(0, 0x280, 0, 0x1E0);
         fn_800A834C();
-        fn_800A6B0C("END\n");
+        textPutStringPtr("END\n");
         break;
     case 0xF0:
         arg0[0] = 0xF1;
         break;
     case 0xF1:
         arg0[0] = -1;
-        fn_800085D0(arg0);
+        taskDelete(arg0);
         break;
     case 6:
     case 0xF8:

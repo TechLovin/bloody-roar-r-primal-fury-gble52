@@ -123,23 +123,23 @@ static s16 sTbl_8017F18C[8][16] = {
 extern void fn_800239C4();
 extern void strcpy(void *, u32 *);
 extern char lbl_801A8760[];
-extern int fn_80007870();
-s32 *fn_80007F88(s32, void *, s32);
+extern int heapAlloc();
+s32 *taskCreate(s32, void *, s32);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA1F8[];
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
 typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
-void fn_800077F8();
-int fn_80007870();
+void heapFree();
+int heapAlloc();
 void *fn_8000790C(char *heap, s32 size);
 s32 fn_80007DA8(void *arg0, s32 arg1);
-s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
-void fn_800085D0();
+s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
+void taskDelete();
 void fn_80009A48();
 extern s32 fn_80007DA8(void *, s32);
-extern void fn_800077F8(void *, s32);
+extern void heapFree(void *, s32);
 
 struct EOwner;
 void fn_80011864(EOwner *p);
@@ -376,7 +376,7 @@ void fn_8003E358(s32 *arg0, s32 arg1) {
     lbl_801ABBE8.ctrl.unk30 = arg0;
     ctrl = &lbl_801ABBE8.ctrl;
     if (arg0 != 0) {
-        task = fn_80007F88(0x13, fn_8003E650, 8);
+        task = taskCreate(0x13, fn_8003E650, 8);
         task[0] = 0;
         task[1] = arg1;
         ctrl->unk24[0] = arg0[5];
@@ -404,8 +404,8 @@ void fn_8003E358(s32 *arg0, s32 arg1) {
                 entry->unk8[j].unk20[2] = 0;
             }
         }
-        lbl_801FF540[0] = (s32 *)fn_80007870(lbl_801A8760, 0xE10);
-        lbl_801FF540[1] = (s32 *)fn_80007870(lbl_801A8760, 0xE10);
+        lbl_801FF540[0] = (s32 *)heapAlloc(lbl_801A8760, 0xE10);
+        lbl_801FF540[1] = (s32 *)heapAlloc(lbl_801A8760, 0xE10);
     }
 }
 
@@ -414,7 +414,7 @@ void fn_8003E4A0(s32 arg0) {
     extern E3E358Work lbl_801ABBE8;
     extern s32 lbl_801ABFF8[];
     extern s32 lbl_801FF540[2];
-    extern void fn_800077F8(void *, s32);
+    extern void heapFree(void *, s32);
     E3E358Ctrl *ctrl = (E3E358Ctrl *)lbl_801ABFF8;
     s32 i;
     s32 j;
@@ -423,24 +423,24 @@ void fn_8003E4A0(s32 arg0) {
     ctrl->unk0[0] = 0;
     for (i = 0; i < 5; i++) {
         E3E358Entry *entry = &lbl_801ABBE8.entries[i];
-        if ((u32)entry->unkA8 != 0) fn_800077F8(lbl_801A8760, entry->unkA8);
-        if ((u32)entry->unkB0 != 0) fn_800077F8(lbl_801A8760, entry->unkB0);
-        if ((u32)entry->unkB4 != 0) fn_800077F8(lbl_801A8760, entry->unkB4);
-        if ((u32)entry->unkC0 != 0) fn_800077F8(lbl_801A8760, entry->unkC0);
-        if ((u32)entry->unkC4 != 0) fn_800077F8(lbl_801A8760, entry->unkC4);
+        if ((u32)entry->unkA8 != 0) heapFree(lbl_801A8760, entry->unkA8);
+        if ((u32)entry->unkB0 != 0) heapFree(lbl_801A8760, entry->unkB0);
+        if ((u32)entry->unkB4 != 0) heapFree(lbl_801A8760, entry->unkB4);
+        if ((u32)entry->unkC0 != 0) heapFree(lbl_801A8760, entry->unkC0);
+        if ((u32)entry->unkC4 != 0) heapFree(lbl_801A8760, entry->unkC4);
         for (j = 0; j < 2; j++) {
-            if ((u32)entry->unk8[j].unk0 != 0) fn_800077F8(lbl_801A8760, entry->unk8[j].unk0);
-            if ((u32)entry->unk8[j].unk38 != 0) fn_800077F8(lbl_801A8760, entry->unk8[j].unk38);
-            if ((u32)entry->unk8[j].unk3C != 0) fn_800077F8(lbl_801A8760, entry->unk8[j].unk3C);
-            if ((u32)entry->unk8[j].unk40 != 0) fn_800077F8(lbl_801A8760, entry->unk8[j].unk40);
+            if ((u32)entry->unk8[j].unk0 != 0) heapFree(lbl_801A8760, entry->unk8[j].unk0);
+            if ((u32)entry->unk8[j].unk38 != 0) heapFree(lbl_801A8760, entry->unk8[j].unk38);
+            if ((u32)entry->unk8[j].unk3C != 0) heapFree(lbl_801A8760, entry->unk8[j].unk3C);
+            if ((u32)entry->unk8[j].unk40 != 0) heapFree(lbl_801A8760, entry->unk8[j].unk40);
             for (k = 0; k < 3; k++) {
-                if ((u32)entry->unk8[j].unk8[k] != 0) fn_800077F8(lbl_801A8760, entry->unk8[j].unk8[k]);
-                if ((u32)entry->unk8[j].unk20[k] != 0) fn_800077F8(lbl_801A8760, entry->unk8[j].unk20[k]);
+                if ((u32)entry->unk8[j].unk8[k] != 0) heapFree(lbl_801A8760, entry->unk8[j].unk8[k]);
+                if ((u32)entry->unk8[j].unk20[k] != 0) heapFree(lbl_801A8760, entry->unk8[j].unk20[k]);
             }
         }
     }
-    fn_800077F8(lbl_801A8760, lbl_801FF540[0]);
-    fn_800077F8(lbl_801A8760, lbl_801FF540[1]);
+    heapFree(lbl_801A8760, lbl_801FF540[0]);
+    heapFree(lbl_801A8760, lbl_801FF540[1]);
 }
 
 s32 fn_8003E648(s32 arg0) {
@@ -467,7 +467,7 @@ s32 fn_8003E650(s32 *arg0, u32 arg1) {
     case 0xF0:
         arg0[0] = 0xF1;
     case 0xF1:
-        fn_800085D0(arg0);
+        taskDelete(arg0);
         break;
     }
     return 0;

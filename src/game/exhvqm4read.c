@@ -129,12 +129,12 @@ typedef struct RingOut {
 } RingOut;
 extern void strcpy(void *, u32 *);
 extern char lbl_801A8760[];
-extern int fn_80007870();
+extern int heapAlloc();
 void *memset(void *, int, unsigned long);
-void fn_800077F8();
-int fn_80007870();
+void heapFree();
+int heapAlloc();
 extern void DVDClose(void *, s32);
-extern void fn_800077F8(void *, s32);
+extern void heapFree(void *, s32);
 void *memcpy(void *, const void *, unsigned long);
 void *memcpy(void *, const void *, unsigned long);
 extern void *memset(void *, int, u32);
@@ -398,14 +398,14 @@ s32 fn_800E9748() {
     extern char lbl_801CC700[];
     extern u8 *lbl_801FF8B8;
     void OSCancelThread();
-    void fn_800077F8(void *, s32);
+    void heapFree(void *, s32);
     s32 OSReceiveMessage(void *, void *, s32);
     s32 sp, pad;
     if (lbl_801FF8B8 == 0) {
         return 0;
     }
     OSCancelThread();
-    fn_800077F8(lbl_801A8760, *(s32 *)(lbl_801FF8B8 + 0xF0));
+    heapFree(lbl_801A8760, *(s32 *)(lbl_801FF8B8 + 0xF0));
     while (OSReceiveMessage(lbl_801CC6A0, &sp, 0) != 0) {}
     while (OSReceiveMessage(lbl_801CC700, &sp, 0) != 0) {}
     return 1;
@@ -414,7 +414,7 @@ s32 fn_800E9748() {
 u8 *fn_800E97DC(u8 *p, u32 n) {
     extern char lbl_801A8760[];
     extern void fn_800E959C();
-    extern void *fn_80007870(void *, s32);
+    extern void *heapAlloc(void *, s32);
     extern void fn_800EB5F4(void *, s32);
     extern s32 OSReceiveMessage(void *, void *, s32);
     extern s32 OSCreateThread(void *, void *, s32, void *, s32, s32, s32);
@@ -472,7 +472,7 @@ u8 *fn_800E97DC(u8 *p, u32 n) {
     total += size;
     total += ROUND_UP_32(*(u32 *)(p + 0x130) * 0x10);
     total += ROUND_UP_32(fn_80177484(p + 0xA0));
-    *(void **)(p + 0xF0) = fn_80007870(lbl_801A8760, total);
+    *(void **)(p + 0xF0) = heapAlloc(lbl_801A8760, total);
     if (*(u32 *)(p + 0xF0) == 0) {
         return NULL;
     }
@@ -963,10 +963,10 @@ s32 fn_800EAE44(void) {
     extern u8 *lbl_801FF8B8;
     extern char lbl_801A8760[];
     s32 fn_800EB6F4(s32);
-    void fn_800077F8(void *, void *);
+    void heapFree(void *, void *);
     extern s32 fn_800E9748(s32);
     if (lbl_801FF8B8 != NULL && fn_800E9748(*(s32 *)(lbl_801FF8B8 + 0x168)) != 0 && fn_800EB6F4(*(s32 *)(lbl_801FF8B8 + 0x16C)) != 0) {
-        fn_800077F8(lbl_801A8760, lbl_801FF8B8);
+        heapFree(lbl_801A8760, lbl_801FF8B8);
         lbl_801FF8B8 = NULL;
         return 1;
     }
@@ -974,8 +974,8 @@ s32 fn_800EAE44(void) {
 }
 
 void *fn_800EAEB4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    extern void fn_800077F8(void *, void *);
-    extern void *fn_80007870(void *, s32);
+    extern void heapFree(void *, void *);
+    extern void *heapAlloc(void *, s32);
     extern u32 fn_800E97DC(void *, s32);
     extern void fn_800EB6F4(u32);
     extern u32 fn_800EB77C(void *, s32, s32, s32);
@@ -996,7 +996,7 @@ void *fn_800EAEB4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     if (lbl_801FF8B8 != NULL) {
         return NULL;
     }
-    lbl_801FF8B8 = fn_80007870(lbl_801A8760, 0x1FE0);
+    lbl_801FF8B8 = heapAlloc(lbl_801A8760, 0x1FE0);
     p = lbl_801FF8B8;
     if (lbl_801FF8B8 == NULL) {
         lbl_801FF8B8 = NULL;
@@ -1020,14 +1020,14 @@ void *fn_800EAEB4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     *(u16 *)(p + 0x164) = 0x2B;
     *(u32 *)(p + 0x16C) = fn_800EB77C(p, arg0, arg1, arg2);
     if (*(u32 *)(p + 0x16C) == 0) {
-        fn_800077F8(lbl_801A8760, p);
+        heapFree(lbl_801A8760, p);
         lbl_801FF8B8 = NULL;
         return NULL;
     }
     *(u32 *)(p + 0x168) = fn_800E97DC(p, arg3);
     if (*(u32 *)(p + 0x168) == 0) {
         fn_800EB6F4(*(u32 *)(p + 0x16C));
-        fn_800077F8(lbl_801A8760, p);
+        heapFree(lbl_801A8760, p);
         lbl_801FF8B8 = NULL;
         return NULL;
     }

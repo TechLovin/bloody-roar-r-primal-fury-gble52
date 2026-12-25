@@ -98,7 +98,7 @@ static inline void GXColor4u8_(u8 r, u8 g, u8 b, u8 a) {
 typedef struct Unk90D60 { char pad[0xC]; u32 flags; void (*cb)(void); } Unk90D60;
 typedef struct Unk90E5C { char pad0[4]; struct Unk90E5C *next; char pad8[4]; u32 flags; void (*cb)(void); char data[4]; } Unk90E5C;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-s32 fn_800083E8(s32 n);
+s32 taskSendAll(s32 n);
 s32 fn_80095BF8(s32 arg0);
 s32 fn_80095E40(u32 arg0);
 int OSDisableInterrupts();
@@ -118,7 +118,7 @@ extern void *fn_8000F478(s32, s32);
 extern void strcpy(void *, u32 *);
 extern void HSD_JObjWalkTree(void *, void *, int);
 extern char lbl_801A8760[];
-extern int fn_80007870();
+extern int heapAlloc();
 typedef struct ObjA3 {
     u8 pad0[2];
     u8 f2;
@@ -131,7 +131,7 @@ typedef struct ObjA3 {
     u8 padC[4];
     void *f10;
 } ObjA3;
-extern s32 fn_80008924(const char *, ...);
+extern s32 dbgPrintf(const char *, ...);
 typedef struct SysWork {
     u8 pad0[0x3C];
     u32 padCount;
@@ -204,21 +204,21 @@ void fn_8000726C(void);
 void fn_800072EC(void);
 void fn_80007420(void);
 void fn_80007564(void);
-void fn_800077F8();
-int fn_80007870();
+void heapFree();
+int heapAlloc();
 void fn_800082A8(void);
-void fn_80008310(s32 a, s32 b);
-s32 fn_800083E8(s32 arg0);
-s32 fn_80008924(const char *fmt, ...);
-void fn_80009DF8(void);
+void taskRunLists(s32 a, s32 b);
+s32 taskSendAll(s32 arg0);
+s32 dbgPrintf(const char *fmt, ...);
+void padUpdate(void);
 void fn_8000A300(void *arg0, s32 arg1, s8 arg2);
 void fn_8000A33C(ObjA3 *o);
-s32 fn_8000A720(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
+s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 void fn_8000AC94(s32 arg0);
 void fn_8000AD30(void);
 s32 fn_8000AD80(void *arg);
 extern void DVDClose(void *, s32);
-extern void fn_800077F8(void *, s32);
+extern void heapFree(void *, s32);
 s32 fn_8000D294(void);
 s32 fn_8000EDFC(u32 arg0, u32 arg1);
 u32 *fn_8000F170(u32 arg0, u32 arg1, s32 arg2);
@@ -268,7 +268,7 @@ extern void fn_8002FBC8(void);
 extern void *fn_8003CE54(s32, s32, s32, s32, s32, s32, s32);
 extern void fn_8002FBC8();
 extern u8 lbl_801A8C74[];
-extern s32 fn_800083E8(s32);
+extern s32 taskSendAll(s32);
 void fn_8002FBC8(void);
 extern void fn_800B1A68(s16, u16);
 extern void fn_800B1B6C(u32, f32, f32, f32);
@@ -296,7 +296,7 @@ void HSD_CObjSetFar(s32, f32);
 void HSD_CObjSetOrtho(s32, f32, f32, f32, f32);
 void HSD_CObjSetPerspective(s32, f32, f32);
 extern void *HSD_CObjGetInvViewingMtxPtr(s32);
-extern s32 fn_8000A720(s16 *, s16, s16, s32);
+extern s32 menuAdjustValue(s16 *, s16, s16, s32);
 extern void *fn_8000F478(s32, s32);
 extern u8 lbl_80200009;
 extern u8 lbl_8020000A;
@@ -1187,12 +1187,12 @@ void fn_80092444(s32 arg0) {
     fn_80092294(cobj, (f32 *)cam);
     switch (cam->mode) {
     case 0: break;
-    case 1: fn_80008924("<CAMERA> Orbit\n"); break;
-    case 2: fn_80008924("<CAMERA> Tracking\n"); break;
-    case 3: fn_80008924("<CAMERA> Dolly\n"); break;
-    case 4: fn_80008924("<CAMERA> Zoom\n"); break;
-    case 5: fn_80008924("<CAMERA> Roll\n"); break;
-    case 6: fn_80008924("<CAMERA> Reset\n"); break;
+    case 1: dbgPrintf("<CAMERA> Orbit\n"); break;
+    case 2: dbgPrintf("<CAMERA> Tracking\n"); break;
+    case 3: dbgPrintf("<CAMERA> Dolly\n"); break;
+    case 4: dbgPrintf("<CAMERA> Zoom\n"); break;
+    case 5: dbgPrintf("<CAMERA> Roll\n"); break;
+    case 6: dbgPrintf("<CAMERA> Reset\n"); break;
     }
     if (cam->mode != 0) {
         V3_92294 eyeVec;
@@ -1210,23 +1210,23 @@ void fn_80092444(s32 arg0) {
         PSVECNormalize(&v, &v);
         angX = acosf(PSVECDotProduct(&v, &axisX));
         HSD_CObjGetEyePosition(cobj, &v.x);
-        fn_80008924("Eye");
-        fn_80008924("(%4.2f,%4.2f,%4.2f)\n", v.x, v.y, v.z);
+        dbgPrintf("Eye");
+        dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", v.x, v.y, v.z);
         HSD_CObjGetInterest(cobj, &v.x);
-        fn_80008924("Int");
-        fn_80008924("(%4.2f,%4.2f,%4.2f)\n", v.x, v.y, v.z);
+        dbgPrintf("Int");
+        dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", v.x, v.y, v.z);
         fov = HSD_CObjGetFov(cobj);
         roll = fn_801446C4(cobj);
-        fn_80008924("fov%4.2f roll%4.2f\n", fov, 57.295780181884766f * roll);
+        dbgPrintf("fov%4.2f roll%4.2f\n", fov, 57.295780181884766f * roll);
         heading = 0.0054931640625f * debugCam_getHeading(cobj);
-        fn_80008924("Ang(Y%4.2f,X%4.2f)\n", angY, heading);
+        dbgPrintf("Ang(Y%4.2f,X%4.2f)\n", angY, heading);
     }
 }
 
 void fn_80092A5C(s32 arg0) {
     extern char lbl_801A8760[];
-    void fn_800077F8(void *, s32);
-    fn_800077F8(lbl_801A8760, arg0);
+    void heapFree(void *, s32);
+    heapFree(lbl_801A8760, arg0);
 }
 
 static inline void setupCameraGObj(s32 obj, u8 kind, s32 cobj) {
@@ -1273,7 +1273,7 @@ void fn_80092A88(void) {
     void HSD_GObj_SetupProc(s32, void *, s32);
     void GObj_InitUserData(s32, s32, void *, void *);
     f32 HSD_CObjGetFov(s32);
-    extern void *fn_80007870(void *, s32);
+    extern void *heapAlloc(void *, s32);
     extern void fn_80092444(void);
     s32 cobj;
     DebugCam *cam;
@@ -1283,7 +1283,7 @@ void fn_80092A88(void) {
     cobj = createDebugCObj();
     setupCameraGObj(obj, lbl_8020000B, cobj);
     HSD_GObj_SetupProc(obj, fn_80092444, 0);
-    cam = fn_80007870(lbl_801A8760, sizeof(DebugCam));
+    cam = heapAlloc(lbl_801A8760, sizeof(DebugCam));
     GObj_InitUserData(obj, 0, fn_80092A5C, cam);
     cam->unk0 = 0;
     cam->mode = 0;
@@ -1352,9 +1352,9 @@ void fn_80092D94(void) {
 
 void fn_80092DB4(u8 *arg0) {
     if (*(u32 *)(arg0 + 0x34) != 0) {
-        fn_800077F8(lbl_801A8760, *(u32 *)(arg0 + 0x34));
+        heapFree(lbl_801A8760, *(u32 *)(arg0 + 0x34));
     }
-    fn_800077F8(lbl_801A8760, (s32)arg0);
+    heapFree(lbl_801A8760, (s32)arg0);
 }
 
 extern void fn_8001695C(void *);
@@ -1457,7 +1457,7 @@ void fn_80093034(void *arg0, s32 arg1, s32 arg2) {
             }
             break;
         }
-        w = (F92E04B *)fn_80007870(lbl_801A8760, 0x38);
+        w = (F92E04B *)heapAlloc(lbl_801A8760, 0x38);
         GObj_InitUserData((void *)r, 1, (void *)fn_80092DB4, w);
         w->f30 = obj;
         w->f34 = NULL;
@@ -1646,22 +1646,22 @@ static inline void setCameraTarget(u8 *cam, f32 (*mtx)[4]) {
 }
 
 static inline void printVec(f32 *v) {
-    fn_80008924("(%4.2f,%4.2f,%4.2f)\n", v[0], v[1], v[2]);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", v[0], v[1], v[2]);
 }
 
 static inline void printQuat(f32 *q) {
-    fn_80008924("(%4.2f,%4.2f,%4.2f,%4.2f)\n", q[0], q[1], q[2], q[3]);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", q[0], q[1], q[2], q[3]);
 }
 
 static inline void printMtx(f32 (*mtx)[4]) {
-    fn_80008924("(%4.2f,%4.2f,%4.2f,%4.2f)\n", mtx[0][0], mtx[0][1], mtx[0][2], mtx[0][3]);
-    fn_80008924("(%4.2f,%4.2f,%4.2f,%4.2f)\n", mtx[1][0], mtx[1][1], mtx[1][2], mtx[1][3]);
-    fn_80008924("(%4.2f,%4.2f,%4.2f,%4.2f)\n", mtx[2][0], mtx[2][1], mtx[2][2], mtx[2][3]);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", mtx[0][0], mtx[0][1], mtx[0][2], mtx[0][3]);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", mtx[1][0], mtx[1][1], mtx[1][2], mtx[1][3]);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f,%4.2f)\n", mtx[2][0], mtx[2][1], mtx[2][2], mtx[2][3]);
 }
 
 /* Prints an angle vector in degrees */
 static inline void printRotation(f32 *v) {
-    fn_80008924("(%4.2f,%4.2f,%4.2f)\n", 57.295776f * v[0], 57.295776f * v[1], 57.295776f * v[2]);
+    dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", 57.295776f * v[0], 57.295776f * v[1], 57.295776f * v[2]);
 }
 
 /* Reads the translation, scale or rotation (in degrees) of a slot; fn_80093650 writes it back */
@@ -1750,11 +1750,11 @@ s32 fn_80093714(void *arg0, u16 arg1) {
     item = arg1;
     switch (item) {
     case 0x100:
-        fn_80008924("<MODEL MENU>\n");
+        dbgPrintf("<MODEL MENU>\n");
         break;
     case 1:
         if (!(lbl_801A8C34[9] & 0xF)) {
-            if (fn_8000A720(&menu->fBE, 0, fn_80010144() - 1, 1) != 0) {
+            if (menuAdjustValue(&menu->fBE, 0, fn_80010144() - 1, 1) != 0) {
                 Model *next = (Model *)fn_80010160(menu->fBE);
                 if (next->count <= 0) {
                     menu->fC0 = -1;
@@ -1796,11 +1796,11 @@ s32 fn_80093714(void *arg0, u16 arg1) {
         }
         break;
     case 0x101:
-        fn_80008924("MODEL    %d/%d\n", menu->fBE, fn_80010144());
+        dbgPrintf("MODEL    %d/%d\n", menu->fBE, fn_80010144());
         break;
     case 2:
         if (!(lbl_801A8C34[9] & 0xF)) {
-            if (menu->fC0 >= 0 && fn_8000A720(&menu->fC0, 0, (s32)(s16)(model->count - 1), 1) != 0) {
+            if (menu->fC0 >= 0 && menuAdjustValue(&menu->fC0, 0, (s32)(s16)(model->count - 1), 1) != 0) {
                 if (menu->fC0 >= 0) {
                     jobj = model->slots[menu->fC0].obj;
                 }
@@ -1833,63 +1833,63 @@ s32 fn_80093714(void *arg0, u16 arg1) {
     case 0x102: {
         s16 bone = menu->fC0;
         if (bone >= 0) {
-            fn_80008924("BONE     %d/%d(%x) ", bone, model->count, jobj);
+            dbgPrintf("BONE     %d/%d(%x) ", bone, model->count, jobj);
         } else {
-            fn_80008924("BONE     %d ", bone);
+            dbgPrintf("BONE     %d ", bone);
         }
         if (menu->fC4 != 0) {
-            fn_80008924(&lbl_801FEB2C);
+            dbgPrintf(&lbl_801FEB2C);
         }
-        fn_80008924("A:LOCK Y:JOBJ X:DOBJ\n");
+        dbgPrintf("A:LOCK Y:JOBJ X:DOBJ\n");
         break;
     }
     case 3:
         if (!(lbl_801A8C34[9] & 0xF)) {
-            fn_8000A720(&menu->fC2, 0, 2, 1);
+            menuAdjustValue(&menu->fC2, 0, 2, 1);
             if (lbl_801A8C34[10] & 0x100) {
                 model->slots[menu->fC0].flags ^= 5;
             }
         }
         break;
     case 0x103:
-        fn_80008924("TSR        ");
+        dbgPrintf("TSR        ");
         switch (menu->fC2) {
-        case 0: fn_80008924(&lbl_801FEB34); break;
-        case 1: fn_80008924(&lbl_801FEB3C); break;
-        case 2: fn_80008924(&lbl_801FEB44); break;
-        case 3: fn_80008924(&lbl_801FEB4C); break;
+        case 0: dbgPrintf(&lbl_801FEB34); break;
+        case 1: dbgPrintf(&lbl_801FEB3C); break;
+        case 2: dbgPrintf(&lbl_801FEB44); break;
+        case 3: dbgPrintf(&lbl_801FEB4C); break;
         }
         break;
     case 4:
         adjustModelSlot(menu, model, value, step, 0);
         break;
     case 0x104:
-        fn_80008924("X %4.2f\n", value[0]);
+        dbgPrintf("X %4.2f\n", value[0]);
         break;
     case 5:
         adjustModelSlot(menu, model, value, step, 1);
         break;
     case 0x105:
-        fn_80008924("Y %4.2f\n", value[1]);
+        dbgPrintf("Y %4.2f\n", value[1]);
         break;
     case 6:
         adjustModelSlot(menu, model, value, step, 2);
         break;
     case 0x106:
-        fn_80008924("Z %4.2f\n", value[2]);
+        dbgPrintf("Z %4.2f\n", value[2]);
         break;
     case 7:
         adjustModelSlot(menu, model, value, step, 3);
         break;
     case 0x107:
-        fn_80008924("W %4.2f\n", value[3]);
+        dbgPrintf("W %4.2f\n", value[3]);
         break;
     case 0x1FF:
         menu->fAC = 0;
         if ((EObj *)menu->fB0 != NULL) {
             menu->fB0 = 0;
         }
-        fn_80008924(&lbl_801FEB54);
+        dbgPrintf(&lbl_801FEB54);
         if (menu->fC0 >= 0) {
             EObj *obj;
             slot = &model->slots[menu->fC0];
@@ -1901,50 +1901,50 @@ s32 fn_80093714(void *arg0, u16 arg1) {
                 f32 pos[3];
                 s32 angle;
                 u8 *joint = slot->joint;
-                fn_80008924("JOBJ%x DOBJ%x ROBJ%x\n", obj, HSD_JObjGetDObj(obj), eobj_getRObj(obj));
-                fn_80008924("ID%x FLAG%x\n", obj->f84, HSD_JObjGetFlags(obj));
+                dbgPrintf("JOBJ%x DOBJ%x ROBJ%x\n", obj, HSD_JObjGetDObj(obj), eobj_getRObj(obj));
+                dbgPrintf("ID%x FLAG%x\n", obj->f84, HSD_JObjGetFlags(obj));
                 eobj_getTranslate(obj, &v);
-                fn_80008924(&lbl_801FEB58);
+                dbgPrintf(&lbl_801FEB58);
                 printVec(&v.x);
                 eobj_getScale(obj, &v);
-                fn_80008924(&lbl_801FEB5C);
+                dbgPrintf(&lbl_801FEB5C);
                 printVec(&v.x);
                 eobj_getRotation(obj, &quat);
-                fn_80008924(&lbl_801FEB60);
+                dbgPrintf(&lbl_801FEB60);
                 rot.x = 57.295776f * quat.x;
                 rot.y = 57.295776f * quat.y;
                 rot.z = 57.295776f * quat.z;
-                fn_80008924("(%4.2f,%4.2f,%4.2f)\n", rot.x, rot.y, rot.z);
-                fn_80008924(&lbl_801FEB64);
+                dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", rot.x, rot.y, rot.z);
+                dbgPrintf(&lbl_801FEB64);
                 printMtx(eobj_getMtx(obj));
-                fn_80008924("JOINT%x\n", joint);
-                fn_80008924(&lbl_801FEB58);
+                dbgPrintf("JOINT%x\n", joint);
+                dbgPrintf(&lbl_801FEB58);
                 printVec((f32 *)(joint + 0x2C));
-                fn_80008924(&lbl_801FEB5C);
+                dbgPrintf(&lbl_801FEB5C);
                 printVec((f32 *)(joint + 0x20));
-                fn_80008924(&lbl_801FEB60);
+                dbgPrintf(&lbl_801FEB60);
                 printRotation((f32 *)(joint + 0x14));
-                fn_80008924("TSR%x FLAG%x DOBJ%x\n", &model->slots[menu->fC0], model->slots[menu->fC0].flags, model->slots[menu->fC0].dobj);
-                fn_80008924(&lbl_801FEB58);
+                dbgPrintf("TSR%x FLAG%x DOBJ%x\n", &model->slots[menu->fC0], model->slots[menu->fC0].flags, model->slots[menu->fC0].dobj);
+                dbgPrintf(&lbl_801FEB58);
                 printVec(model->slots[menu->fC0].translate);
-                fn_80008924(&lbl_801FEB5C);
+                dbgPrintf(&lbl_801FEB5C);
                 printVec(model->slots[menu->fC0].scale);
-                fn_80008924(&lbl_801FEB60);
+                dbgPrintf(&lbl_801FEB60);
                 printRotation(model->slots[menu->fC0].rotate);
-                fn_80008924(&lbl_801FEB6C);
+                dbgPrintf(&lbl_801FEB6C);
                 printQuat(model->slots[menu->fC0].quat);
-                fn_80008924(&lbl_801FEB70);
+                dbgPrintf(&lbl_801FEB70);
                 printMtx(model->slots[menu->fC0].mtx);
                 fn_80012874(model, pos);
                 angle = fn_800127A4(model);
-                fn_80008924(&lbl_801FEB78);
+                dbgPrintf(&lbl_801FEB78);
                 printVec(pos);
-                fn_80008924("ROLL(%4.2f)\n", 0.0054931640625f * (f32)angle);
+                dbgPrintf("ROLL(%4.2f)\n", 0.0054931640625f * (f32)angle);
                 menu->fB0 = (s32)obj;
                 menu->fAC = (s32)obj;
             } else {
                 u32 *dobj = slot->dobj;
-                fn_80008924("TSR%x FLAG%x DOBJ%x\n", slot, slot->flags, dobj);
+                dbgPrintf("TSR%x FLAG%x DOBJ%x\n", slot, slot->flags, dobj);
             }
         }
         break;
@@ -2026,8 +2026,8 @@ void fn_80094780(EObj *o) {
 
 void fn_80094810(s32 arg0) {
     extern char lbl_801A8760[];
-    void fn_800077F8(void *, s32);
-    fn_800077F8(lbl_801A8760, arg0);
+    void heapFree(void *, s32);
+    heapFree(lbl_801A8760, arg0);
 }
 
 #pragma push
@@ -2122,10 +2122,10 @@ void fn_8009483C(u8 *arg0) {
                 }
                 fn_80012874(p, sp18);
                 n = fn_800127A4(p);
-                fn_80008924("<FREE MOVE>\n");
-                fn_80008924(&lbl_801FEB78);
-                fn_80008924("(%4.2f,%4.2f,%4.2f)\n", sp18[0], sp18[1], sp18[2]);
-                fn_80008924("ROLL(%4.2f)\n", 0.0054931640625f * (f32)n);
+                dbgPrintf("<FREE MOVE>\n");
+                dbgPrintf(&lbl_801FEB78);
+                dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", sp18[0], sp18[1], sp18[2]);
+                dbgPrintf("ROLL(%4.2f)\n", 0.0054931640625f * (f32)n);
             }
         }
         break;
@@ -2149,7 +2149,7 @@ void fn_80094B6C(void) {
     extern void *GObj_Create(s32, s32, s32);
     extern void HSD_GObj_SetupProc(void *, void *, s32);
     extern void GObj_SetupGXLink(void *, void *, s32, s32);
-    extern void *fn_80007870(void *, s32);
+    extern void *heapAlloc(void *, s32);
     extern void GObj_InitUserData(void *, s32, void *, void *);
     extern void fn_8000A300(void *, void *, s32);
     extern void fn_8009483C(void);
@@ -2165,7 +2165,7 @@ void fn_80094B6C(void) {
 
     HSD_GObj_SetupProc(h, fn_8009483C, 0);
     GObj_SetupGXLink(h, fn_80094D00, 0x1E, 0x80);
-    p = fn_80007870(lbl_801A8760, 0xFC);
+    p = heapAlloc(lbl_801A8760, 0xFC);
     GObj_InitUserData(h, 0, fn_80094810, p);
     p->fA8 = 0;
     p->fBC = 0;
@@ -2291,18 +2291,18 @@ s32 fn_80094DF4(u8 *arg0, u16 arg1) {
     }
     switch (key) {
     case 0x100:
-        fn_80008924("<MOTION MENU> (model%d)\n", *(s16 *)(arg0 + 0xbe));
+        dbgPrintf("<MOTION MENU> (model%d)\n", *(s16 *)(arg0 + 0xbe));
         break;
     case 1:
         if (!(lbl_801A8C34[9] & 0xF)) {
-            fn_8000A720((s16 *)(arg0 + 0xc6), 0, 0x999, 1);
+            menuAdjustValue((s16 *)(arg0 + 0xc6), 0, 0x999, 1);
         }
         break;
     case 0x101:
-        fn_80008924("MOT NO    %03x\n", *(s16 *)(arg0 + 0xc6));
+        dbgPrintf("MOT NO    %03x\n", *(s16 *)(arg0 + 0xc6));
         break;
     case 2:
-        if (!(lbl_801A8C34[9] & 0xF) && fn_8000A720((s16 *)(arg0 + 0xc8), 0, 1, 1) != 0) {
+        if (!(lbl_801A8C34[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xc8), 0, 1, 1) != 0) {
             u8 *q2 = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             if (*(u32 **)(q2 + 0x34) != 0) {
                 u32 *f2 = *(u32 **)(q2 + 0x34);
@@ -2317,10 +2317,10 @@ s32 fn_80094DF4(u8 *arg0, u16 arg1) {
         }
         break;
     case 0x102:
-        fn_80008924("MOT LOOP  %3d\n", *(s16 *)(arg0 + 0xc8));
+        dbgPrintf("MOT LOOP  %3d\n", *(s16 *)(arg0 + 0xc8));
         break;
     case 3:
-        if (!(lbl_801A8C34[9] & 0xF) && fn_8000A720((s16 *)(arg0 + 0xca), 0, 1, 1) != 0) {
+        if (!(lbl_801A8C34[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xca), 0, 1, 1) != 0) {
             q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             f = *(u32 **)(q + 0x34);
             if (f != 0) {
@@ -2336,10 +2336,10 @@ s32 fn_80094DF4(u8 *arg0, u16 arg1) {
         }
         break;
     case 0x103:
-        fn_80008924("MOT REV   %3d\n", *(s16 *)(arg0 + 0xca));
+        dbgPrintf("MOT REV   %3d\n", *(s16 *)(arg0 + 0xca));
         break;
     case 4:
-        if (!(lbl_801A8C34[9] & 0xF) && fn_8000A720((s16 *)(arg0 + 0xcc), 0, 1, 1) != 0) {
+        if (!(lbl_801A8C34[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xcc), 0, 1, 1) != 0) {
             q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             f = *(u32 **)(q + 0x34);
             if (f != 0) {
@@ -2355,10 +2355,10 @@ s32 fn_80094DF4(u8 *arg0, u16 arg1) {
         }
         break;
     case 0x104:
-        fn_80008924("MOT MOVE  %3d\n", *(s16 *)(arg0 + 0xcc));
+        dbgPrintf("MOT MOVE  %3d\n", *(s16 *)(arg0 + 0xcc));
         break;
     case 5:
-        if (!(lbl_801A8C34[9] & 0xF) && fn_8000A720((s16 *)(arg0 + 0xce), 0, 1, 1) != 0) {
+        if (!(lbl_801A8C34[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xce), 0, 1, 1) != 0) {
             u8 *q2 = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             if (*(u32 **)(q2 + 0x34) != 0) {
                 u32 *f2 = *(u32 **)(q2 + 0x34);
@@ -2373,10 +2373,10 @@ s32 fn_80094DF4(u8 *arg0, u16 arg1) {
         }
         break;
     case 0x105:
-        fn_80008924("MOT DEBUG %3d\n", *(s16 *)(arg0 + 0xce));
+        dbgPrintf("MOT DEBUG %3d\n", *(s16 *)(arg0 + 0xce));
         break;
     case 6:
-        if (!(lbl_801A8C34[9] & 0xF) && fn_8000A720((s16 *)(arg0 + 0xd0), -0x3e7, 0x3e7, 1) != 0) {
+        if (!(lbl_801A8C34[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xd0), -0x3e7, 0x3e7, 1) != 0) {
             q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             if (*(u8 **)(q + 0x34) != 0) {
                 *(f32 *)(*(u8 **)(q + 0x34) + 0x10) = ((1.0f / 60.0f) * (f32)*(s16 *)(arg0 + 0xd0)) / 100.0f;
@@ -2384,7 +2384,7 @@ s32 fn_80094DF4(u8 *arg0, u16 arg1) {
         }
         break;
     case 0x106:
-        fn_80008924("MOT SPEED %3d\n", *(s16 *)(arg0 + 0xd0));
+        dbgPrintf("MOT SPEED %3d\n", *(s16 *)(arg0 + 0xd0));
         break;
     case 0x1ff:
         break;
@@ -2448,67 +2448,67 @@ s32 fn_800953E4(char *arg0, u16 arg1) {
     n = countJObj_800953E4(p);
     switch (arg1) {
     case 0x100:
-        fn_80008924("<TEXTURE MENU> (model%d)\n", *(s16 *)(arg0 + 0xBE));
+        dbgPrintf("<TEXTURE MENU> (model%d)\n", *(s16 *)(arg0 + 0xBE));
         break;
     case 1:
         if (!(lbl_801A8C34[9] & 0xF)) {
-            fn_8000A720((s16 *)(arg0 + 0xD2), 0, n - 1, 1);
+            menuAdjustValue((s16 *)(arg0 + 0xD2), 0, n - 1, 1);
             *(s32 *)(arg0 + 0xB4) = findJObj_800953E4(p, *(s16 *)(arg0 + 0xD2));
         }
         break;
     case 0x101:
-        fn_80008924("TEXTURE NO    %d/%d\n", *(s16 *)(arg0 + 0xD2), n);
+        dbgPrintf("TEXTURE NO    %d/%d\n", *(s16 *)(arg0 + 0xD2), n);
         break;
     case 0x1FF:
         if (DO == 0) {
             break;
         }
         sz = fn_8001A544(*(u32 *)(DQ + 8), *(u16 *)(DQ + 4), *(u16 *)(DQ + 6));
-        fn_80008924(lbl_801FEB54);
-        fn_80008924("TOBJ%x object%x next%x id%x\n", DO, *(Object *)DO, *(s32 *)(DO + 8), *(s32 *)(DO + 0xC));
-        fn_80008924("R(%4.2f,%4.2f,%4.2f)\n", 57.295776f * *(f32 *)(DO + 0x18), 57.295776f * *(f32 *)(DO + 0x1C), 57.295776f * *(f32 *)(DO + 0x20));
-        fn_80008924("S(%4.2f,%4.2f,%4.2f)\n", *(f32 *)(DO + 0x28), *(f32 *)(DO + 0x2C), *(f32 *)(DO + 0x30));
-        fn_80008924("T(%4.2f,%4.2f,%4.2f)\n", *(f32 *)(DO + 0x34), *(f32 *)(DO + 0x38), *(f32 *)(DO + 0x3C));
-        fn_80008924("wrqp%x,%x\n", *(s32 *)(DO + 0x40), *(s32 *)(DO + 0x44));
-        fn_80008924("repeat%x,%x\n", *(u8 *)(DO + 0x48), *(u8 *)(DO + 0x49));
-        fn_80008924("flag%x blending%4.2f\n", *(s32 *)(DO + 0x4C), *(f32 *)(DO + 0x50));
-        fn_80008924("imagedesc %x\n", DQ);
+        dbgPrintf(lbl_801FEB54);
+        dbgPrintf("TOBJ%x object%x next%x id%x\n", DO, *(Object *)DO, *(s32 *)(DO + 8), *(s32 *)(DO + 0xC));
+        dbgPrintf("R(%4.2f,%4.2f,%4.2f)\n", 57.295776f * *(f32 *)(DO + 0x18), 57.295776f * *(f32 *)(DO + 0x1C), 57.295776f * *(f32 *)(DO + 0x20));
+        dbgPrintf("S(%4.2f,%4.2f,%4.2f)\n", *(f32 *)(DO + 0x28), *(f32 *)(DO + 0x2C), *(f32 *)(DO + 0x30));
+        dbgPrintf("T(%4.2f,%4.2f,%4.2f)\n", *(f32 *)(DO + 0x34), *(f32 *)(DO + 0x38), *(f32 *)(DO + 0x3C));
+        dbgPrintf("wrqp%x,%x\n", *(s32 *)(DO + 0x40), *(s32 *)(DO + 0x44));
+        dbgPrintf("repeat%x,%x\n", *(u8 *)(DO + 0x48), *(u8 *)(DO + 0x49));
+        dbgPrintf("flag%x blending%4.2f\n", *(s32 *)(DO + 0x4C), *(f32 *)(DO + 0x50));
+        dbgPrintf("imagedesc %x\n", DQ);
         if (DQ != 0) {
-            fn_80008924("  image_ptr %x\n", *(s32 *)DQ);
-            fn_80008924("  size      %3dKB(%d)\n", (sz + 1) / 1024, sz);
-            fn_80008924("  width     %d\n", *(u16 *)(DQ + 4));
-            fn_80008924("  height    %d\n", *(u16 *)(DQ + 6));
-            fn_80008924("  format    ");
+            dbgPrintf("  image_ptr %x\n", *(s32 *)DQ);
+            dbgPrintf("  size      %3dKB(%d)\n", (sz + 1) / 1024, sz);
+            dbgPrintf("  width     %d\n", *(u16 *)(DQ + 4));
+            dbgPrintf("  height    %d\n", *(u16 *)(DQ + 6));
+            dbgPrintf("  format    ");
             switch (*(u32 *)(DQ + 8)) {
-            case 8: fn_80008924("GX_TF_C4    \n"); break;
-            case 9: fn_80008924("GX_TF_C8    \n"); break;
-            case 10: fn_80008924("GX_TF_C14X2 \n"); break;
-            case 0: fn_80008924("GX_TF_I4    \n"); break;
-            case 1: fn_80008924("GX_TF_I8    \n"); break;
-            case 2: fn_80008924("GX_TF_IA4   \n"); break;
-            case 3: fn_80008924("GX_TF_IA8   \n"); break;
-            case 4: fn_80008924("GX_TF_RGB565\n"); break;
-            case 5: fn_80008924("GX_TF_RGB5A3\n"); break;
-            case 6: fn_80008924("GX_TF_RGBA8 \n"); break;
-            case 14: fn_80008924("GX_TF_CMPR  \n"); break;
-            default: fn_80008924(lbl_801FEB7C, *(u32 *)(DQ + 8)); break;
+            case 8: dbgPrintf("GX_TF_C4    \n"); break;
+            case 9: dbgPrintf("GX_TF_C8    \n"); break;
+            case 10: dbgPrintf("GX_TF_C14X2 \n"); break;
+            case 0: dbgPrintf("GX_TF_I4    \n"); break;
+            case 1: dbgPrintf("GX_TF_I8    \n"); break;
+            case 2: dbgPrintf("GX_TF_IA4   \n"); break;
+            case 3: dbgPrintf("GX_TF_IA8   \n"); break;
+            case 4: dbgPrintf("GX_TF_RGB565\n"); break;
+            case 5: dbgPrintf("GX_TF_RGB5A3\n"); break;
+            case 6: dbgPrintf("GX_TF_RGBA8 \n"); break;
+            case 14: dbgPrintf("GX_TF_CMPR  \n"); break;
+            default: dbgPrintf(lbl_801FEB7C, *(u32 *)(DQ + 8)); break;
             }
-            fn_80008924("  mipmap    %x\n", *(s32 *)(DQ + 0xC));
-            fn_80008924("  minLOD    %x\n", *(f32 *)(DQ + 0x10));
-            fn_80008924("  maxLOD    %x\n", *(f32 *)(DQ + 0x14));
+            dbgPrintf("  mipmap    %x\n", *(s32 *)(DQ + 0xC));
+            dbgPrintf("  minLOD    %x\n", *(f32 *)(DQ + 0x10));
+            dbgPrintf("  maxLOD    %x\n", *(f32 *)(DQ + 0x14));
         }
-        fn_80008924("tlut %x\n", DR);
+        dbgPrintf("tlut %x\n", DR);
         if (DR != 0) {
-            fn_80008924("  lut       %x\n", *(s32 *)DR);
-            fn_80008924("  fmt       ");
+            dbgPrintf("  lut       %x\n", *(s32 *)DR);
+            dbgPrintf("  fmt       ");
             switch (*(s32 *)(DR + 4)) {
-            case 0: fn_80008924("GX_TL_IA8   \n"); break;
-            case 1: fn_80008924("GX_TL_RGB565\n"); break;
-            case 2: fn_80008924("GX_TL_RGB5A3\n"); break;
-            default: fn_80008924(lbl_801FEB7C, *(s32 *)(DR + 4)); break;
+            case 0: dbgPrintf("GX_TL_IA8   \n"); break;
+            case 1: dbgPrintf("GX_TL_RGB565\n"); break;
+            case 2: dbgPrintf("GX_TL_RGB5A3\n"); break;
+            default: dbgPrintf(lbl_801FEB7C, *(s32 *)(DR + 4)); break;
             }
-            fn_80008924("  tlut_name %x\n", *(s32 *)(DR + 8));
-            fn_80008924("  n_entries %x\n", *(u16 *)(DR + 0xC));
+            dbgPrintf("  tlut_name %x\n", *(s32 *)(DR + 8));
+            dbgPrintf("  n_entries %x\n", *(u16 *)(DR + 0xC));
         }
         break;
     default:
@@ -2535,11 +2535,11 @@ s32 fn_80095954(u8 *p, u16 cmd) {
     *(s32 *)(p + 0xB8) = fn_8000F170(8, 0, *(s16 *)(p + 0xEA))[0xE];
     switch (cmd) {
     case 0x100:
-        fn_80008924("<TXG MENU>\n");
+        dbgPrintf("<TXG MENU>\n");
         break;
     case 1:
         if (!(lbl_801A8C34[9] & 0xF)) {
-            fn_8000A720((s16 *)(p + 0xEA), 0, n - 1, 1);
+            menuAdjustValue((s16 *)(p + 0xEA), 0, n - 1, 1);
             *(s32 *)(p + 0xB8) = fn_8000F170(8, 0, *(s16 *)(p + 0xEA))[0xE];
             *(s16 *)(p + 0xEC) = 0;
             *(s16 *)(p + 0xEE) = 0;
@@ -2547,33 +2547,33 @@ s32 fn_80095954(u8 *p, u16 cmd) {
         }
         break;
     case 0x101:
-        fn_80008924("TXG   NO    %d/%d\n", *(s16 *)(p + 0xEA), n);
+        dbgPrintf("TXG   NO    %d/%d\n", *(s16 *)(p + 0xEA), n);
         break;
     case 2:
         if (!(lbl_801A8C34[9] & 0xF)) {
-            if (fn_8000A720((s16 *)(p + 0xEC), 0, **(s32 **)(p + 0xB8) - 1, 1) != 0) {
+            if (menuAdjustValue((s16 *)(p + 0xEC), 0, **(s32 **)(p + 0xB8) - 1, 1) != 0) {
                 *(s16 *)(p + 0xEE) = 0;
             }
         }
         break;
     case 0x102:
-        fn_80008924("GROUP NO    %d/%d\n", *(s16 *)(p + 0xEC), **(s32 **)(p + 0xB8));
+        dbgPrintf("GROUP NO    %d/%d\n", *(s16 *)(p + 0xEC), **(s32 **)(p + 0xB8));
         break;
     case 3:
         if (!(lbl_801A8C34[9] & 0xF)) {
-            fn_8000A720((s16 *)(p + 0xEE), 0, *(*(s32 ***)(p + 0xB8))[*(s16 *)(p + 0xEC) + 1] - 1, 1);
+            menuAdjustValue((s16 *)(p + 0xEE), 0, *(*(s32 ***)(p + 0xB8))[*(s16 *)(p + 0xEC) + 1] - 1, 1);
         }
         break;
     case 0x103:
-        fn_80008924("TEX   NO    %d/%d\n", *(s16 *)(p + 0xEE), *(*(s32 ***)(p + 0xB8))[*(s16 *)(p + 0xEC) + 1]);
+        dbgPrintf("TEX   NO    %d/%d\n", *(s16 *)(p + 0xEE), *(*(s32 ***)(p + 0xB8))[*(s16 *)(p + 0xEC) + 1]);
         break;
     case 4:
         if (!(lbl_801A8C34[9] & 0xF)) {
-            fn_8000A720((s16 *)(p + 0xF0), 0, 0x3E7, 1);
+            menuAdjustValue((s16 *)(p + 0xF0), 0, 0x3E7, 1);
         }
         break;
     case 0x104:
-        fn_80008924("TLUT  NO    %d\n", *(s16 *)(p + 0xF0));
+        dbgPrintf("TLUT  NO    %d\n", *(s16 *)(p + 0xF0));
         break;
     case 0x1FF:
         fn_8001A5DC(*(s32 **)(p + 0xB8), *(s16 *)(p + 0xEC), *(s16 *)(p + 0xEE), *(s16 *)(p + 0xF0), 0);
@@ -2631,27 +2631,27 @@ s32 fn_80095BF8(s32 arg0) {
     while (lbl_801A8D78.result >= 0) {
         lbl_801A8D78.padCount = HSD_PadGetRawQueueCount();
         while (lbl_801A8D78.padCount != 0) {
-            fn_80009DF8();
+            padUpdate();
             if (fn_8000AD80(lbl_801A8C34) < 0) {
-                fn_800083E8(1);
+                taskSendAll(1);
                 lbl_801A8D78.result = -1;
             }
-            fn_80008310(0, 5);
+            taskRunLists(0, 5);
             HSD_GObj_RunProcs();
-            fn_80008310(5, 0x19);
+            taskRunLists(5, 0x19);
             lbl_801A8D78.padCount--;
         }
         fn_80007108();
         fn_8000D294(0);
         lbl_801A8D78.padCount = 0;
-        fn_80009DF8();
+        padUpdate();
         if (fn_8000AD80(lbl_801A8C34) < 0) {
-            fn_800083E8(1);
+            taskSendAll(1);
             lbl_801A8D78.result = -1;
         }
-        fn_80008310(0, 5);
+        taskRunLists(0, 5);
         HSD_GObj_RunProcs();
-        fn_80008310(5, 0x19);
+        taskRunLists(5, 0x19);
         fn_800072EC();
     }
     fn_800082A8();
@@ -2710,30 +2710,30 @@ s32 fn_80095E40(u32 arg0) {
         while (lbl_801A8D78.result >= 0) {
             lbl_801A8D78.padCount = HSD_PadGetRawQueueCount();
             while (lbl_801A8D78.padCount != 0) {
-                fn_80009DF8();
+                padUpdate();
                 if (fn_8000AD80(lbl_801A8C34) < 0) {
-                    fn_800083E8(1);
+                    taskSendAll(1);
                     lbl_801A8D78.result = -1;
                 }
-                fn_80008310(0, 5);
+                taskRunLists(0, 5);
                 HSD_GObj_RunProcs();
-                fn_80008310(5, 0x19);
+                taskRunLists(5, 0x19);
                 lbl_801A8D78.padCount--;
             }
             fn_80007108();
             fn_8000D294(0);
             fn_80007178();
             lbl_801A8D78.padCount = 0;
-            fn_80009DF8();
+            padUpdate();
             if (fn_8000AD80(lbl_801A8C34) < 0) {
-                fn_800083E8(1);
+                taskSendAll(1);
                 lbl_801A8D78.result = -1;
             }
-            fn_80008310(0, 5);
+            taskRunLists(0, 5);
             HSD_GObj_RunProcs();
-            fn_80008310(5, 0x19);
+            taskRunLists(5, 0x19);
             fn_8000726C();
-            fn_800083E8(8);
+            taskSendAll(8);
         }
     } else {
         lbl_801A8D78.result = 0;
@@ -2741,28 +2741,28 @@ s32 fn_80095E40(u32 arg0) {
         while (lbl_801A8D78.result >= 0) {
             lbl_801A8D78.padCount = HSD_PadGetRawQueueCount();
             while (lbl_801A8D78.padCount != 0) {
-                fn_80009DF8();
+                padUpdate();
                 if (fn_8000AD80(lbl_801A8C34) < 0) {
-                    fn_800083E8(1);
+                    taskSendAll(1);
                     lbl_801A8D78.result = -1;
                 }
-                fn_80008310(0, 5);
+                taskRunLists(0, 5);
                 HSD_GObj_RunProcs();
-                fn_80008310(5, 0x19);
+                taskRunLists(5, 0x19);
                 lbl_801A8D78.padCount--;
             }
             fn_80007108();
             fn_8000D294(0);
             lbl_801A8D78.padCount = 0;
-            fn_80009DF8();
+            padUpdate();
             if (fn_8000AD80(lbl_801A8C34) < 0) {
-                fn_800083E8(1);
+                taskSendAll(1);
                 lbl_801A8D78.result = -1;
             }
-            fn_80008310(0, 5);
+            taskRunLists(0, 5);
             HSD_GObj_RunProcs();
-            fn_80008310(5, 0x19);
-            fn_800083E8(8);
+            taskRunLists(5, 0x19);
+            taskSendAll(8);
             fn_800072EC();
         }
     }

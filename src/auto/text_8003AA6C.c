@@ -9,10 +9,10 @@ typedef struct { u8 pad[0x88]; u16 buf[16]; s16 head; s16 tail; s16 idle; } Inpu
 extern u16 fn_8003A930(void *, s32);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
-extern s32 fn_80008924(const char *, ...);
+extern s32 dbgPrintf(const char *, ...);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
-s32 fn_80008924(const char *fmt, ...);
+s32 dbgPrintf(const char *fmt, ...);
 void fn_800225B0(s16 *p);
 extern u8 lbl_801AA6A0[];
 void fn_800225B0(s16 *p);
@@ -277,7 +277,7 @@ void fn_8003B01C(void *arg0, int arg1) {
 
 void fn_8003B210(void *arg0, s32 unused) {
     char *p = arg0;
-    fn_80008924("%04x %04x %04x %04x %04x %04x\n", *(u16 *)(p + 0x36E), *(u16 *)(p + 0x370), *(u16 *)(p + 0x374), *(u16 *)(p + 0x376), *(u16 *)(p + 0x378), *(u16 *)(p + 0x37A));
+    dbgPrintf("%04x %04x %04x %04x %04x %04x\n", *(u16 *)(p + 0x36E), *(u16 *)(p + 0x370), *(u16 *)(p + 0x374), *(u16 *)(p + 0x376), *(u16 *)(p + 0x378), *(u16 *)(p + 0x37A));
 }
 
 void fn_8003B258(u8 *arg0, s32 unused) {
@@ -308,14 +308,14 @@ void fn_8003B258(u8 *arg0, s32 unused) {
         if (*e & 0x200) buf[4] = 'G'; else buf[4] = '-';
         buf[5] = ' ';
         buf[6] = 0;
-        fn_80008924((char *)buf);
+        dbgPrintf((char *)buf);
         if (i == 7) {
-            fn_80008924("\n");
+            dbgPrintf("\n");
         }
         idx++;
         idx = idx % 16;
     }
-    fn_80008924("\n");
+    dbgPrintf("\n");
 }
 
 void fn_8003B440(void *arg0, s32 arg1, s32 arg2) {

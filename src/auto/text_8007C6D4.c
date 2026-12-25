@@ -7,7 +7,7 @@ typedef struct ArO { u32 flags; u8 pad4[0x3C]; s32 count; ArE *ents; u8 pad48[4]
 extern f32 PSVECDistance(f32 *, f32 *);
 typedef struct { char pad[0xA8]; char *obj; char pad2[8]; } Fn48764Ent;
 typedef struct { char pad[0x38]; Fn48764Ent *ents; } Fn48764Ctx;
-extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
+extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
 void fn_80006CBC(f32 *out, s32 x, s32 y, f32 scale);
@@ -57,10 +57,10 @@ s32 fn_80048284(Fn48764Ctx *arg0, s32 arg1, s32 arg2);
 s32 fn_800484EC(Fn48764Ctx *arg0, s32 arg1, s32 arg2);
 s32 fn_80048764(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3);
 void fn_80048BA8(void *arg0);
-u32 *fn_8006CC18(void *arg0, void *arg1, s32 **arg2, u32 *arg3);
-u32 *fn_8006CDC0(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4);
-extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
-extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
+u32 *scrGetOperand(void *arg0, void *arg1, s32 **arg2, u32 *arg3);
+u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4);
+extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
+extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
 
 typedef struct ScrJoint {
     u8 pad0[0x44];
@@ -293,12 +293,12 @@ static inline void scrDrawFade(s32 **arg, s32 n) {
     extern void fn_800A5F34(s16, s32);
     extern void fn_800A5FDC(s32);
     extern void fn_800A5FF8(s8);
-    extern void fn_800A600C(s16, s16);
-    extern void fn_800A6038(s16, s16);
+    extern void spriteCurSetPos(s16, s16);
+    extern void spriteCurSetSize(s16, s16);
     extern void fn_800A6064(u8, u8, u8);
     extern void fn_800A608C(u8);
     extern void fn_800A60AC(f32);
-    extern void fn_800A6218(void);
+    extern void spriteCurClear(void);
     s32 alpha;
     s32 color;
     f32 scale;
@@ -330,18 +330,18 @@ static inline void scrDrawFade(s32 **arg, s32 n) {
             alpha = 192.0f * t;
         }
     }
-    fn_800A600C(0x140, 0xF0);
-    fn_800A6038(0x280, 0x1E0);
+    spriteCurSetPos(0x140, 0xF0);
+    spriteCurSetSize(0x280, 0x1E0);
     fn_800A5FF8(0x10);
     fn_800A60AC(scale);
     fn_800A608C(alpha);
     fn_800A6064(color, color, color);
-    fn_800A6218();
+    spriteCurClear();
 }
 
 u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
-    extern u32 *fn_8006CC18(void *, void *, void *, u32 *);
-    extern u32 *fn_8006CDC0(void *, void *, void *, void *, u32 *);
+    extern u32 *scrGetOperand(void *, void *, void *, u32 *);
+    extern u32 *scrGetTwoOperands(void *, void *, void *, void *, u32 *);
     extern s32 fn_8001BF44(void *, s32);
     extern void fn_80022688(void *);
     extern void fn_80041500(void *);
@@ -369,7 +369,7 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
     extern void fn_8001C274(void *, s32);
     extern void fn_8002A8E4(void *);
     extern void fn_8001C3E4(void *, s32);
-    extern s32 fn_800083E8(s32);
+    extern s32 taskSendAll(s32);
     extern void fn_800AD040(f32 *, u32 *, f32 *, u8, u32, s32, u16, f32, f32);
     u32 cmd = *p;
     ScrChr **obj;
@@ -378,19 +378,19 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
 
     switch ((u8)(cmd >> 16)) {
     case 0:
-        p = fn_8006CDC0(owner, thread, &obj, &arg, p);
+        p = scrGetTwoOperands(owner, thread, &obj, &arg, p);
         scrSetResult(thread, fn_8001BF44(*obj, *arg));
         break;
     case 1:
-        p = fn_8006CC18(owner, thread, &obj, p);
+        p = scrGetOperand(owner, thread, &obj, p);
         fn_80022688(*obj);
         break;
     case 2:
-        p = fn_8006CC18(owner, thread, &obj, p);
+        p = scrGetOperand(owner, thread, &obj, p);
         fn_80041500(*obj);
         break;
     case 3:
-        p = fn_8006CC18(owner, thread, &obj, p);
+        p = scrGetOperand(owner, thread, &obj, p);
         fn_800415A8(*obj);
         fn_800415C4(*obj);
         break;
@@ -399,7 +399,7 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
         u32 *q;
         fn_80026758(owner, thread, p);
         op = (s8)(*p >> 8);
-        q = fn_8006CC18(owner, thread, &obj, p);
+        q = scrGetOperand(owner, thread, &obj, p);
         scrSetHeightPos(pos, SCR_LO(q[0]));
         fn_8001CAB4(*obj, fn_80031D3C(*obj, op, SCR_HI(q[0]), pos), q[1]);
         p = q + 2;
@@ -409,13 +409,13 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
         u32 *q;
         fn_80027820(owner, thread, p);
         op = (s8)(*p >> 8);
-        q = fn_8006CC18(owner, thread, &obj, p);
+        q = scrGetOperand(owner, thread, &obj, p);
         fn_8001C7F0(*obj, op, SCR_HI(q[0]), SCR_LO(q[0]));
         p = q + 1;
         break;
     }
     case 6: {
-        u32 *q = fn_8006CC18(owner, thread, &obj, p);
+        u32 *q = scrGetOperand(owner, thread, &obj, p);
         fn_8001C980(*obj, SCR_HI(q[0]), -SCR_LO(q[0]));
         p = q + 1;
         break;
@@ -424,7 +424,7 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
         u32 *q;
         fn_8002735C(owner, thread, p);
         op = (s8)(*p >> 8);
-        q = fn_8006CC18(owner, thread, &obj, p);
+        q = scrGetOperand(owner, thread, &obj, p);
         fn_8001C9B8(*obj, op, SCR_HI(q[0]), SCR_LO(q[0]));
         fn_8001CA9C(*obj);
         p = q + 1;
@@ -432,30 +432,30 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
     }
     case 8:
         op = (s8)(cmd >> 8);
-        p = fn_8006CC18(owner, thread, &obj, p);
+        p = scrGetOperand(owner, thread, &obj, p);
         if ((*obj)->stance / 16 != 3 || (op & 0xF0)) {
             fn_8001E430(*obj, op);
         }
         break;
     case 9:
         op = (s8)(cmd >> 8);
-        p = fn_8006CC18(owner, thread, &obj, p);
+        p = scrGetOperand(owner, thread, &obj, p);
         fn_8001E7E4(*obj, op, 1);
         break;
     case 10:
         op = (s8)(cmd >> 8);
-        p = fn_8006CC18(owner, thread, &obj, p);
+        p = scrGetOperand(owner, thread, &obj, p);
         fn_8001E30C(*obj, op);
         break;
     case 11:
         op = (s8)(cmd >> 8);
-        p = fn_8006CC18(owner, thread, &obj, p);
+        p = scrGetOperand(owner, thread, &obj, p);
         fn_8001C294(*obj, op);
         break;
     case 12: {
         u32 *q;
         fn_80029284(owner, thread, p);
-        q = fn_8006CC18(owner, thread, &obj, p);
+        q = scrGetOperand(owner, thread, &obj, p);
         fn_8001C268(*obj, SCR_HI(q[0]));
         fn_8001C274(*obj, SCR_LO(q[0]));
         p = q + 1;
@@ -463,24 +463,24 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
     }
     case 13:
         op = scrGetSignedArg(cmd);
-        p = fn_8006CC18(owner, thread, &obj, p);
+        p = scrGetOperand(owner, thread, &obj, p);
         fn_8001C268(*obj, op);
         break;
     case 14:
         op = scrGetSignedArg(cmd);
-        p = fn_8006CC18(owner, thread, &obj, p);
+        p = scrGetOperand(owner, thread, &obj, p);
         fn_8001C274(*obj, op);
         break;
     case 15: {
         ScrChr *chr;
-        p = fn_8006CC18(owner, thread, &obj, p);
+        p = scrGetOperand(owner, thread, &obj, p);
         chr = *obj;
         owner->data->unk8 |= 0x10;
         chr->unk30->unk18->unk5C = chr->enemy->unk30->unk28;
         break;
     }
     case 16:
-        p = fn_8006CC18(owner, thread, &obj, p);
+        p = scrGetOperand(owner, thread, &obj, p);
         fn_8002A8E4(*obj);
         break;
     case 17: {
@@ -489,7 +489,7 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
         s32 id;
         fn_80026C04(owner, thread, p);
         op = (s8)(*p >> 8);
-        q = fn_8006CC18(owner, thread, &obj, p);
+        q = scrGetOperand(owner, thread, &obj, p);
         id = SCR_HI(q[0]);
         pos[0] = SCR_POS(SCR_LO(q[0]));
         pos[1] = SCR_POS(SCR_HI(q[1]));
@@ -500,26 +500,26 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
         break;
     }
     case 18:
-        p = fn_8006CDC0(owner, thread, &obj, &arg, p);
+        p = scrGetTwoOperands(owner, thread, &obj, &arg, p);
         fn_8001C3E4(*obj, *arg);
         break;
     case 19: {
         f32 pos[4];
         u32 *q;
         op = scrGetSignedArg(cmd);
-        q = fn_8006CC18(owner, thread, &obj, p);
+        q = scrGetOperand(owner, thread, &obj, p);
         scrSetHeightPos(pos, SCR_LO(q[0]));
         fn_8001CAB4(*obj, fn_80031EFC(*obj, op, SCR_HI(q[0]), pos, SCR_HI(q[2]), *(f32 *)&q[3]), q[1]);
         p = q + 4;
         break;
     }
     case 20:
-        p = fn_8006CC18(owner, thread, &obj, p);
+        p = scrGetOperand(owner, thread, &obj, p);
         lbl_801FF5E8 = (u32)*obj;
         break;
     case 21: {
         int i;
-        p = fn_8006CDC0(owner, thread, &obj, &arg, p);
+        p = scrGetTwoOperands(owner, thread, &obj, &arg, p);
         lbl_801AC8A8[0] = (u32)*obj;
         for (i = 0; i < 17; i++) {
             lbl_801AC8A8[i + 1] = *arg;
@@ -529,7 +529,7 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
     case 22: {
         f32 *x;
         f32 *y;
-        p = fn_8006CDC0(owner, thread, &x, &y, p);
+        p = scrGetTwoOperands(owner, thread, &x, &y, p);
         lbl_801FF5EC[0] = *x;
         lbl_801FF5EC[1] = *y;
         break;
@@ -542,7 +542,7 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
         u32 flags;
         f32(*mtx)[4];
         f32 pos[3];
-        q = fn_8006CC18(owner, thread, &obj, p);
+        q = scrGetOperand(owner, thread, &obj, p);
         chr = *obj;
         flags = lbl_801FF5E8 | (u16)(q[0] >> 16);
         joint = (ScrJoint *)((Fn48764Ctx *)chr->model)->ents[SCR_LO(q[0])].obj;
@@ -581,7 +581,7 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
     }
     case 24: {
         ScrChr *chr;
-        p = fn_8006CDC0(owner, thread, &obj, &arg, p);
+        p = scrGetTwoOperands(owner, thread, &obj, &arg, p);
         chr = *obj;
         scrSetResult(thread, 0);
         if (*arg < 0) {
@@ -602,7 +602,7 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
     case 25: {
         ScrChr *chr;
         s32 n;
-        p = fn_8006CDC0(owner, thread, &obj, &arg, p);
+        p = scrGetTwoOperands(owner, thread, &obj, &arg, p);
         chr = *obj;
         n = __abs(*arg);
         if (n >= 0x200) {
@@ -616,24 +616,24 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
     }
     case 26: {
         ScrChr *chr;
-        p = fn_8006CDC0(owner, thread, &obj, &arg, p);
+        p = scrGetTwoOperands(owner, thread, &obj, &arg, p);
         chr = *obj;
         chr->unk10 = *arg;
         lbl_801A8D78.unk60 = 0;
         lbl_801A8D78.unk64 = chr->unk10;
         lbl_801A8D78.unk68 = 0;
-        fn_800083E8(0x8000);
+        taskSendAll(0x8000);
         break;
     }
     case 27: {
-        u32 *q = fn_8006CC18(owner, thread, &obj, p);
+        u32 *q = scrGetOperand(owner, thread, &obj, p);
         fn_80036294(*obj, SCR_HI(q[0]));
         p = q + 1;
         break;
     }
     case 28:
         op = scrGetSignedArg(cmd);
-        p = fn_8006CC18(owner, thread, &obj, p);
+        p = scrGetOperand(owner, thread, &obj, p);
         scrSetResult(thread, fn_800321F8(*obj, op));
         break;
     }
@@ -641,8 +641,8 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
 }
 
 u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
-    extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
-    extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
+    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
+    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern s32 fn_80042844();
     extern void fn_80042910();
     extern void fn_80042914();
@@ -669,37 +669,37 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
     char *e;
     switch ((u8)(*p >> 16)) {
     case 0:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = fn_80042844(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 1:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, &a, p);
         fn_80042910(*a);
         break;
     case 2:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         fn_80045430(*a, *b);
         break;
     case 3:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         fn_80042914(*a, *b);
         break;
     case 4:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         fn_80045464(*a, *b);
         break;
     case 5:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         fn_80045AB4(*a, *b);
         break;
     case 6:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         fn_80045BDC(*a, *b);
         break;
     case 7:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, &a, p);
         e = (char *)*a;
         fn_80006CBC((f32 *)(e + 0x158), (s32)(182.04445f * *(f32 *)(e + 0x114)), (s32)(182.04445f * *(f32 *)(e + 0x110)), *(f32 *)(e + 0x118));
         if (*(s32 *)(e + 0x50) & 8) {
@@ -711,7 +711,7 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
         }
         break;
     case 8:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, &a, p);
         e = (char *)*a;
         fn_80006CBC((f32 *)(e + 0x158), (s32)(182.04445f * *(f32 *)(e + 0x120)), (s32)(182.04445f * *(f32 *)(e + 0x11c)), *(f32 *)(e + 0x124));
         if (*(s32 *)(e + 0x50) & 0x80) {
@@ -724,7 +724,7 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
         break;
     case 9:
         e = *(char **)(a1 + 0x5C);
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         {
             f32 x = *b;
             f32 y = *(s32 *)e;
@@ -737,7 +737,7 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
         break;
     case 10:
         e = *(char **)(a1 + 0x5C);
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         {
             f32 x = *b;
             f32 y = *(s32 *)e;
@@ -749,7 +749,7 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
         *(s32 *)(a1 + 0x5C) += 8;
         break;
     case 11: {
-        u32 *q = fn_8006CDC0(a0, a1, &a, &b, p);
+        u32 *q = scrGetTwoOperands(a0, a1, &a, &b, p);
         e = (char *)*a;
         *(s32 *)(e + 0x24) = *b;
         *(s32 *)(e + 0x1C) = (s16)(*q >> 16);
@@ -765,7 +765,7 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
     case 12: {
         f32 *d;
         fn_80027FCC(a0, a1, p);
-        d = (f32 *)fn_8006CC18(a0, a1, &a, p);
+        d = (f32 *)scrGetOperand(a0, a1, &a, p);
         p = (u32 *)(d + 3);
         e = (char *)*a;
         *(f32 *)(e + 0x110) = -d[0];
@@ -776,7 +776,7 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
     case 13: {
         f32 *d;
         fn_80028448(a0, a1, p);
-        d = (f32 *)fn_8006CC18(a0, a1, &a, p);
+        d = (f32 *)scrGetOperand(a0, a1, &a, p);
         p = (u32 *)(d + 3);
         e = (char *)*a;
         *(f32 *)(e + 0x11C) = -d[0];
@@ -787,7 +787,7 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
     case 14: {
         u32 *q;
         fn_800288C4(a0, a1, p);
-        q = fn_8006CC18(a0, a1, &a, p);
+        q = scrGetOperand(a0, a1, &a, p);
         p = q + 2;
         e = (char *)*a;
         *(s32 *)(e + 0x5C) = (s16)(q[0] >> 16);
@@ -799,7 +799,7 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
     case 15: {
         u32 *q;
         fn_80028DA4(a0, a1, p);
-        q = fn_8006CC18(a0, a1, &a, p);
+        q = scrGetOperand(a0, a1, &a, p);
         p = q + 2;
         e = (char *)*a;
         *(s32 *)(e + 0x60) = (s16)(q[0] >> 16);
@@ -809,7 +809,7 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
         break;
     }
     case 16: {
-        u32 *q = fn_8006CC18(a0, a1, &a, p);
+        u32 *q = scrGetOperand(a0, a1, &a, p);
         e = (char *)*a;
         if (*(u32 *)(e + 0x50) & *q) {
             p = 0;
@@ -821,7 +821,7 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
     case 17: {
         f32 *d;
         fn_80027FCC(a0, a1, p);
-        d = (f32 *)fn_8006CC18(a0, a1, &a, p);
+        d = (f32 *)scrGetOperand(a0, a1, &a, p);
         p = (u32 *)(d + 3);
         e = (char *)*a;
         *(f32 *)(e + 0x128) = -d[0];
@@ -832,7 +832,7 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
     case 18: {
         f32 *d;
         fn_80028448(a0, a1, p);
-        d = (f32 *)fn_8006CC18(a0, a1, &a, p);
+        d = (f32 *)scrGetOperand(a0, a1, &a, p);
         p = (u32 *)(d + 3);
         e = (char *)*a;
         *(f32 *)(e + 0x134) = -d[0];
@@ -841,7 +841,7 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
         break;
     }
     case 19:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, &a, p);
         r = fn_80046868(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
@@ -853,8 +853,8 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
 u32 *fn_8007DBE8(void *a0, u8 *a1, u32 *p) {
     typedef struct E7D_El { u8 p0[0xA8]; f32 *x; u8 p1[8]; } E7D_El;
     typedef struct E7D_Ob { u8 p0[0x38]; E7D_El *e; } E7D_Ob;
-    extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
-    extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
+    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
+    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern void fn_80046AE8(s32, s32);
     extern void fn_80046BA8(s32);
     extern void fn_80047BEC(s32, s32);
@@ -877,75 +877,75 @@ u32 *fn_8007DBE8(void *a0, u8 *a1, u32 *p) {
     s32 r;
     switch ((u8)(*p >> 16)) {
     case 0:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         fn_80046AE8(*a, *b);
         break;
     case 1:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, &a, p);
         fn_80046BA8(*a);
         break;
     case 2:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         fn_80047BEC(*a, *b);
         break;
     case 3:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         fn_80048BA8(*a, *b);
         break;
     case 4: {
         u32 n = (u8)(*p >> 8);
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, &a, p);
         fn_80048058(*a, n);
         break;
     }
     case 5: {
         s32 *q;
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         q = *(s32 **)(a1 + 0x5C);
         fn_8004775C(*a, *b, *q);
         *(s32 *)(a1 + 0x5C) += 4;
         break;
     }
     case 6:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         fn_80046D0C(*a, *b);
         break;
     case 7:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         *(s32 *)(a1 + 0x5C) += 4;
         break;
     case 8:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = fn_80047FB8(*a, *b);
         break;
     case 9:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = fn_8004805C(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 10:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = fn_80048168(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 11:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = fn_80048284(*a, *b, (s16)(*p >> 16));
         *(s32 *)(a1 + 0x4C) = r;
         p++;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 12:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = fn_800484EC(*a, *b, (s16)(*p >> 16));
         *(s32 *)(a1 + 0x4C) = r;
         p++;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 13:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = fn_80048764(*a, *b, (s16)(*p >> 16), (s16)*p);
         *(s32 *)(a1 + 0x4C) = r;
         p++;
@@ -958,7 +958,7 @@ u32 *fn_8007DBE8(void *a0, u8 *a1, u32 *p) {
         u8 *bestObj;
         u8 *c;
         E7D_Ob *o;
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         n = *(u8 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x30);
         o = (E7D_Ob *)*a;
         w[0] = o->e[*b].x[0x50 / 4];
@@ -1012,14 +1012,14 @@ void fn_8002970C(void *arg0, void *arg1, u32 *arg2);
 void fn_80029AC0(void *arg0, void *arg1, u32 *arg2);
 void fn_80029EA0(void *arg0, void *arg1, u32 *arg2);
 f32 fn_80047458(s32 unused);
-s32 fn_8008F5E8(s32, s32, s32, s32);
+s32 sndRequest(s32, s32, s32, s32);
 u32 HSD_Rand(void);
 
 #define PLAY_VOICE(chr, id, delay) \
     if (((id) & 0xF00) == 0x200) { \
-        fn_8008F5E8(0x300, (id) + ((chr)->player << 8), 0x7F00, delay); \
+        sndRequest(0x300, (id) + ((chr)->player << 8), 0x7F00, delay); \
     } else { \
-        fn_8008F5E8(0x300, id, 0x7F00, delay); \
+        sndRequest(0x300, id, 0x7F00, delay); \
     }
 
 #define SCR_RESULT(x) \
@@ -1186,7 +1186,7 @@ static inline s32 scrIsWaiting(ScrChr *t) {
 }
 
 u32 *fn_8007E084(ScrOwner *owner, ScrThread *thread, u32 *p) {
-    extern u32 *fn_8006CDC0(void *, void *, void *, void *, u32 *);
+    extern u32 *scrGetTwoOperands(void *, void *, void *, void *, u32 *);
     extern f32 *fn_80047480(s32);
     extern void fn_800123B8(void *, f32 *);
     extern void fn_80012874(void *, f32 *);
@@ -1213,7 +1213,7 @@ u32 *fn_8007E084(ScrOwner *owner, ScrThread *thread, u32 *p) {
     extern void fn_80045DDC(s32, s32);
     extern void fn_800470B0(s32, s32);
     extern void *fn_80017C74(void *, s32, s32, s32, void *);
-    extern s32 fn_800083E8(s32);
+    extern s32 taskSendAll(s32);
     u32 cmd = *p;
     ScrChr *chr = owner->data->chr;
     ScrChr *enemy = chr->enemy;
@@ -1223,37 +1223,37 @@ u32 *fn_8007E084(ScrOwner *owner, ScrThread *thread, u32 *p) {
     switch ((u8)(cmd >> 16)) {
     case 0: {
         f32 *dst;
-        p = fn_8006CDC0(owner, thread, &dst, &arg, p);
+        p = scrGetTwoOperands(owner, thread, &dst, &arg, p);
         *dst = SCR_POS(*arg);
         break;
     }
     case 1: {
         f32 *dst;
-        p = fn_8006CDC0(owner, thread, &dst, &arg, p);
+        p = scrGetTwoOperands(owner, thread, &dst, &arg, p);
         *dst = SCR_SPEED(*arg);
         break;
     }
     case 2: {
         f32 *dst;
-        p = fn_8006CDC0(owner, thread, &dst, &arg, p);
+        p = scrGetTwoOperands(owner, thread, &dst, &arg, p);
         *dst = *arg / 128.0f;
         break;
     }
     case 3: {
         f32 *dst;
-        p = fn_8006CDC0(owner, thread, &dst, &arg, p);
+        p = scrGetTwoOperands(owner, thread, &dst, &arg, p);
         *dst += SCR_POS(*arg);
         break;
     }
     case 4: {
         f32 *dst;
-        p = fn_8006CDC0(owner, thread, &dst, &arg, p);
+        p = scrGetTwoOperands(owner, thread, &dst, &arg, p);
         *dst += SCR_SPEED(*arg);
         break;
     }
     case 5: {
         f32 *dst;
-        p = fn_8006CDC0(owner, thread, &dst, &arg, p);
+        p = scrGetTwoOperands(owner, thread, &dst, &arg, p);
         *dst = *dst * *arg / 128.0f;
         break;
     }
@@ -1960,26 +1960,26 @@ u32 *fn_8007E084(ScrOwner *owner, ScrThread *thread, u32 *p) {
             case 0x100:
                 switch (t->flags130 & 0x70) {
                 case 0x10:
-                    fn_8008F5E8(0x300, 0x100, 0x7F00, 0);
+                    sndRequest(0x300, 0x100, 0x7F00, 0);
                     break;
                 case 0x20:
-                    fn_8008F5E8(0x300, 0x101, 0x7F00, 0);
+                    sndRequest(0x300, 0x101, 0x7F00, 0);
                     break;
                 case 0x40:
-                    fn_8008F5E8(0x300, 0x102, 0x7F00, 0);
+                    sndRequest(0x300, 0x102, 0x7F00, 0);
                     break;
                 }
                 break;
             case 0x10B:
                 switch (t->flags130 & 0x70) {
                 case 0x10:
-                    fn_8008F5E8(0x300, 0x10B, 0x7F00, 0);
+                    sndRequest(0x300, 0x10B, 0x7F00, 0);
                     break;
                 case 0x20:
-                    fn_8008F5E8(0x300, 0x10C, 0x7F00, 0);
+                    sndRequest(0x300, 0x10C, 0x7F00, 0);
                     break;
                 case 0x40:
-                    fn_8008F5E8(0x300, 0x10D, 0x7F00, 0);
+                    sndRequest(0x300, 0x10D, 0x7F00, 0);
                     break;
                 }
                 break;
@@ -2032,10 +2032,10 @@ u32 *fn_8007E084(ScrOwner *owner, ScrThread *thread, u32 *p) {
             }
             switch (hi) {
             case 0:
-                fn_8008F5E8(0x300, 0x108, 0x7F00, 0);
+                sndRequest(0x300, 0x108, 0x7F00, 0);
                 break;
             default:
-                fn_8008F5E8(0x300, 0x109, 0x7F00, 0);
+                sndRequest(0x300, 0x109, 0x7F00, 0);
                 break;
             }
             break;
@@ -2073,7 +2073,7 @@ u32 *fn_8007E084(ScrOwner *owner, ScrThread *thread, u32 *p) {
                         if (lbl_801A8D78.unk64 < 5) {
                             lbl_801A8D78.unk64 = 5;
                         }
-                        fn_800083E8(0x200);
+                        taskSendAll(0x200);
                     }
                 }
                 break;
@@ -2110,11 +2110,11 @@ u32 *fn_8007E084(ScrOwner *owner, ScrThread *thread, u32 *p) {
             if (hi == 0) {
                 lbl_801A8D78.unk60 = 5;
                 lbl_801A8D78.unk64 = -4;
-                fn_800083E8(0x200);
+                taskSendAll(0x200);
             } else {
                 lbl_801A8D78.unk60 = 5;
                 lbl_801A8D78.unk64 = 8;
-                fn_800083E8(0x200);
+                taskSendAll(0x200);
             }
             break;
         case 2:
@@ -2172,13 +2172,13 @@ end:
 
 extern s32 fn_8003F524();
 u32 *fn_800811F4(void *a0, u8 *a1, u32 *p) {
-    extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
+    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     s32 *a;
     s32 *b;
     s32 r;
     switch ((u8)(*p >> 16)) {
     case 0:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, &b, p);
         fn_8003E358((s32 *)*a, *b);
         break;
     case 1:
@@ -2202,11 +2202,11 @@ u32 *fn_800811F4(void *a0, u8 *a1, u32 *p) {
         fn_8003FD14(0);
         break;
     case 6:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, &a, p);
         fn_8003FD24(*a, 0);
         break;
     case 7:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, &a, p);
         fn_8003FE3C(*a, 0);
         break;
     case 8:
@@ -2221,25 +2221,25 @@ u32 *fn_800811F4(void *a0, u8 *a1, u32 *p) {
         }
         break;
     case 10:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, &a, p);
         r = fn_8003FF88(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 11:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, &a, p);
         r = fn_8003FFA8(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 12:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, &a, p);
         r = fn_8003F524(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 13:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, &a, p);
         r = fn_8003E648(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;

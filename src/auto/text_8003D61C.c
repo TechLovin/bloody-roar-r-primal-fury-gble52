@@ -9,11 +9,11 @@ extern char lbl_801AA480[];
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
 extern char lbl_801A8760[];
-extern s32 fn_80008924(const char *, ...);
+extern s32 dbgPrintf(const char *, ...);
 extern s16 lbl_801AA188[];
-void fn_800077F8();
-s32 fn_80008924(const char *fmt, ...);
-extern void fn_800077F8(void *, s32);
+void heapFree();
+s32 dbgPrintf(const char *fmt, ...);
+extern void heapFree(void *, s32);
 void fn_80010494(u32 arg0);
 extern void fn_80010494(u32);
 extern void fn_80016B90(u32 *p);
@@ -88,15 +88,15 @@ void fn_8003D61C(void *arg0) {
         fn_8001D3EC(arg0, 3);
         fn_8001D3EC(arg0, 4);
         fn_8001D3EC(arg0, 5);
-        fn_80008924("PLRF%x ", p[0]);
+        dbgPrintf("PLRF%x ", p[0]);
         fn_80016B90((u32 *)p[0x43]);
         break;
     case 8:
         fn_8001D284(arg0, 0);
         fn_8001D364(arg0, 0);
-        fn_80008924("flag%x id%d step%d mode%d cpu%x\n", p[0], p[1], p[2], p[3], p[4]);
-        fn_80008924("plr_id%d type%d body%d beast%x lose%d\n", p[5], p[6], p[7], p[8], p[9]);
-        fn_80008924("hflag%x weight%x mrate%x prate%x drate%x\n", p[0x206], p[0x207], p[0x208], p[0x209], p[0x20A]);
+        dbgPrintf("flag%x id%d step%d mode%d cpu%x\n", p[0], p[1], p[2], p[3], p[4]);
+        dbgPrintf("plr_id%d type%d body%d beast%x lose%d\n", p[5], p[6], p[7], p[8], p[9]);
+        dbgPrintf("hflag%x weight%x mrate%x prate%x drate%x\n", p[0x206], p[0x207], p[0x208], p[0x209], p[0x20A]);
         break;
     case 9:
         fn_8001D2C8(arg0, 0);
@@ -126,7 +126,7 @@ void fn_8003D61C(void *arg0) {
 
 void fn_8003D8A4(D8A4_Work *obj) {
     extern char lbl_801AA480[];
-    void fn_800077F8(void *, void *);
+    void heapFree(void *, void *);
     void fn_800BBA1C(u8 *);
     void fn_80010494(u32);
     int i;
@@ -143,7 +143,7 @@ void fn_8003D8A4(D8A4_Work *obj) {
             fn_80010494(obj->parts[i].unk0);
         }
         if (obj->parts[i].unk8 != 0) {
-            fn_800077F8(lbl_801A8760, obj->parts[i].unk8);
+            heapFree(lbl_801A8760, obj->parts[i].unk8);
         }
         if (obj->parts[i].unkC != 0) {
             fn_80017030(obj->parts[i].unkC, (u8 *)&((D8A4_List *)lbl_801AA480)[2]);

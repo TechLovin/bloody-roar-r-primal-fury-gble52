@@ -17,27 +17,27 @@ typedef struct BndC { u8 p0[0x20]; u8 *f20; u8 p24[0x64]; BndD *f88; u8 p8c[4]; 
 extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern char lbl_801A8760[];
-extern int fn_80007870();
-s32 *fn_80007F88(s32, void *, s32);
+extern int heapAlloc();
+s32 *taskCreate(s32, void *, s32);
 extern void fn_800C9700(void);
 void fn_800C9660(void);
 typedef struct { int pad; int state; } St588;
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA1F8[];
 void *memset(void *, int, unsigned long);
-void fn_800077F8();
-int fn_80007870();
-s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
+void heapFree();
+int heapAlloc();
+s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2);
-void fn_800085D0();
-extern void fn_800077F8(void *, s32);
+void taskDelete();
+extern void heapFree(void *, s32);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 extern void *memset(void *, int, u32);
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
 extern u8 lbl_8020000B;
-extern void fn_800085D0();
-extern s32 *fn_80007F88(s32, void *, s32);
+extern void taskDelete();
+extern s32 *taskCreate(s32, void *, s32);
 void fn_800C9390(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 lbl_801FF828;
     extern s32 *lbl_801FF82C;
@@ -53,7 +53,7 @@ void fn_800C9390(s32 arg0, s32 arg1, s32 arg2) {
     M2C_UNK fn_8016BBD8();
     M2C_UNK fn_80165EF0();
     M2C_UNK fn_800C9588();
-    void *fn_80007F88(s32, void *, s32);
+    void *taskCreate(s32, void *, s32);
     void *memset(void *, s32, u32);
     lbl_801FF828 = 1;
     fn_8016553C();
@@ -63,7 +63,7 @@ void fn_800C9390(s32 arg0, s32 arg1, s32 arg2) {
     HSD_JObjSetSPtclCallback(fn_8016C2C8);
     HSD_JObjSetDPtclCallback(fn_8016BBD8);
     fn_8014D934(fn_80165EF0);
-    lbl_801FF82C = fn_80007F88(0x10, fn_800C9588, 0x14);
+    lbl_801FF82C = taskCreate(0x10, fn_800C9588, 0x14);
     memset(lbl_801FF82C, 0, 0x14);
     lbl_801FF82C[0] = 1;
     lbl_801FF82C[1] = 0;
@@ -172,10 +172,10 @@ void fn_800C9660(void) {
 }
 
 void fn_800C9700(void) {
-    M2C_UNK fn_800085D0();
+    M2C_UNK taskDelete();
     extern s32 lbl_801FF828;
     if ((s32) lbl_801FF828 != 0) {
-        fn_800085D0();
+        taskDelete();
         lbl_801FF828 = 0;
     }
 }
@@ -365,7 +365,7 @@ void fn_800C9AD4(void) {
     M2C_UNK GObj_SetupGXLinkMax(void *, void *, s32);
     M2C_UNK fn_800C9B9C();
     M2C_UNK fn_800C9BF8();
-    void *fn_80007870(void *, s32);
+    void *heapAlloc(void *, s32);
     M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
     void *memset(void *, s32, u32);
     a = GObj_Create(0xA06E, 0xA, 0);
@@ -374,7 +374,7 @@ void fn_800C9AD4(void) {
     GObj_SetupGXLinkMax(a, fn_800C9B9C, 0xE);
     a[9] = 0;
     a[8] = 0x1000;
-    b = fn_80007870(lbl_801A8760, 8);
+    b = heapAlloc(lbl_801A8760, 8);
     memset(b, 0, 8);
     b[1] = (s32)a;
     GObj_InitUserData(a, 0x14, fn_800C9BF8, b);
@@ -399,6 +399,6 @@ void fn_800C9B9C(void *arg0) {
 
 void fn_800C9BF8(s32 arg0) {
     extern char lbl_801A8760[];
-    void fn_800077F8(void *, s32);
-    fn_800077F8(lbl_801A8760, arg0);
+    void heapFree(void *, s32);
+    heapFree(lbl_801A8760, arg0);
 }
