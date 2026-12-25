@@ -106,8 +106,8 @@ extern s32 HSD_AObjLoadDesc(s32);
 extern s32 HSD_MemAlloc(s32);
 typedef struct N801546C0 {
     struct N801546C0 *next;
-    int unk4;
-    void *unk8;
+    int flags;
+    void *u;
     void *unkC;
     int unk10;
     int unk14;
@@ -305,7 +305,7 @@ void HSD_RObjAddAnimAll(N801546C0 *a, N801546C0 *b) {
             if (p->aobj != NULL) {
                 HSD_AObjRemove(p->aobj);
             }
-            p->aobj = (void *)HSD_AObjLoadDesc(q->unk4);
+            p->aobj = (void *)HSD_AObjLoadDesc(q->flags);
         }
     }
 }
@@ -703,9 +703,9 @@ void HSD_RObjRemoveAll(u32 arg0) {
     for (p = (N801546C0 *)arg0; p != NULL; p = next) {
         next = p->next;
         if (p != NULL) {
-            switch (p->unk4 & 0x70000000) {
+            switch (p->flags & 0x70000000) {
             case 0x10000000:
-                HSD_JObjUnrefThis(p->unk8);
+                HSD_JObjUnrefThis(p->u);
                 break;
             case 0:
                 HSD_RvalueRemoveAll(p->unkC);

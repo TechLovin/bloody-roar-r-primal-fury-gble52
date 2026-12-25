@@ -18,7 +18,7 @@ typedef struct { u8 pad[0x18]; s32 *list; } Fn52580Obj;
 typedef struct A23CSlot { u8 pad0[0xE9]; u8 image; } A23CSlot;
 typedef struct A23CObj { u8 pad0[0xC4]; A23CSlot *s0[5]; A23CSlot *s1[1]; u8 pad_DC[0x6C]; u32 flags; } A23CObj;
 typedef struct F5470Obj { u32 workFlags; s32 unk4; s32 state; u8 padC[4]; s32 busyCount; s32 *stages; u32 *chars; s32 stageCount; s32 charCount; s32 stage; s32 unk28; u8 pad2C[8]; s32 decider; s32 flags[4]; s32 decided[4]; s32 cursor[4]; s32 color[4]; s32 memberCount[4]; s32 members[4][9]; s32 memberColors[4][9]; } F5470Obj;
-typedef struct F5470Par { u8 pad0[0x148]; u32 flags; u8 pad14C[8]; s32 leftPlayer; s32 rightPlayer; s32 unk15C; s32 unk160; s32 leftWait; s32 rightWait; s32 leftMoveWait; s32 rightMoveWait; } F5470Par;
+typedef struct F5470Par { u8 pad0[0x148]; u32 flags; u8 pad14C[8]; s32 leftPlayer; s32 rightPlayer; s32 previewWait0; s32 previewWait1; s32 leftWait; s32 rightWait; s32 leftMoveWait; s32 rightMoveWait; } F5470Par;
 typedef struct Fn50F90Ent { u8 pad0[0x20]; u32 repeat; u32 held; u32 pressed; u8 pad2C[0x14]; } Fn50F90Ent;
 typedef struct Sub5A0A0 { char p0[8]; unsigned animFlags; char p1[0x18]; int posTime; int colorTime; char p2[0x20]; int x; int destX; int y; int destY; int color; int destColor; char p3[0x78]; int text; char p4[8]; unsigned char tex, image, palette; } Sub5A0A0;
 typedef struct B5A0A0 { char pad0[0xF0]; Sub5A0A0 *unkF0[2]; char pad1[0x140 - 0xF8]; Sub5A0A0 *unk140; char pad2[4]; unsigned flags; char pad3[0x164 - 0x14C]; int leftWait; } B5A0A0;
@@ -235,8 +235,8 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
                 switch (loader->step[i]) {
                 case 0:
                     if (i == parent->leftPlayer) {
-                        if (parent->unk15C != 0) {
-                            parent->unk15C--;
+                        if (parent->previewWait0 != 0) {
+                            parent->previewWait0--;
                             break;
                         }
                         if (parent->flags & 0x1000000) {
@@ -245,8 +245,8 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
                             break;
                         }
                     } else if (i == parent->rightPlayer) {
-                        if (parent->unk160 != 0) {
-                            parent->unk160--;
+                        if (parent->previewWait1 != 0) {
+                            parent->previewWait1--;
                             break;
                         }
                         if (parent->flags & 0x2000000) {
@@ -1876,8 +1876,8 @@ typedef struct Par57A80 {
         };
         s32 slots[2];
     };
-    s32 unk15C;
-    s32 unk160;
+    s32 previewWait0;
+    s32 previewWait1;
     s32 leftWait;
     s32 rightWait;
     s32 leftMoveWait;
@@ -2393,7 +2393,7 @@ s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
         } else if (pad & 0x80002) {
             par->flags |= 0x80000;
         }
-        par->unk15C = 0x32;
+        par->previewWait0 = 0x32;
         par->leftMoveWait = 10;
     } else if (slot == par->unk158) {
         sel = obj->cursor[slot];
@@ -2478,7 +2478,7 @@ s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
         } else if (pad & 0x80002) {
             par->flags |= 0x200000;
         }
-        par->unk160 = 0x32;
+        par->previewWait1 = 0x32;
         par->rightMoveWait = 10;
     }
     ((struct G801A8D78 *)sysWork)->msgArg0 = 1;
@@ -2768,8 +2768,8 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
         taskSendAll(0x40000);
     }
     par->flags |= 1;
-    par->unk15C = 0x28;
-    par->unk160 = 0x28;
+    par->previewWait0 = 0x28;
+    par->previewWait1 = 0x28;
     par->leftWait = 0x28;
     par->rightWait = 0x28;
     return 0;
@@ -2856,7 +2856,7 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
             icon = par->leftPick[obj->memberCount[slot]];
             icon->image = chars[obj->members[slot][obj->memberCount[slot] - 1] + 0x14];
             icon->flags &= ~0x10000;
-            par->unk15C = par->leftWait = 10;
+            par->previewWait0 = par->leftWait = 10;
             par->flags |= 0x100;
             ((struct G801A8D78 *)sysWork)->msgArg0 = 8;
             taskSendAll(0x40000);
@@ -2954,9 +2954,9 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                 } else {
                     par->flags |= 0x400;
                 }
-                par->unk15C = 0x1E;
+                par->previewWait0 = 0x1E;
                 if (gameWork.mode == 4 || gameWork.mode == 7) {
-                    par->rightWait = par->unk160 = 0x1E;
+                    par->rightWait = par->previewWait1 = 0x1E;
                 }
             }
             par->leftWait = 0x1E;
@@ -3046,7 +3046,7 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
             icon = par->rightPick[obj->memberCount[slot]];
             icon->image = chars[obj->members[slot][obj->memberCount[slot] - 1] + 0x14];
             icon->flags &= ~0x10000;
-            par->unk160 = par->rightWait = 10;
+            par->previewWait1 = par->rightWait = 10;
             par->flags |= 0x200;
             ((struct G801A8D78 *)sysWork)->msgArg0 = 8;
             taskSendAll(0x40000);
@@ -3146,9 +3146,9 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                 } else {
                     par->flags |= 0x800;
                 }
-                par->unk160 = 0x1E;
+                par->previewWait1 = 0x1E;
                 if (gameWork.mode == 4 || gameWork.mode == 7) {
-                    par->leftWait = par->unk15C = 0x1E;
+                    par->leftWait = par->previewWait0 = 0x1E;
                 }
             }
             par->rightWait = 0x1E;

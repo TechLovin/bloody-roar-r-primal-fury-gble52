@@ -89,8 +89,8 @@ typedef struct Obj8008AF5C {
 } Obj8008AF5C;
 typedef struct Slot800897FC {
     u8 pad0[0x34];
-    s32 unk34;
-    s32 unk38;
+    s32 msg;
+    s32 msgArg;
     u8 pad3C[0xC];
     f32 unk48[4];
 } Slot800897FC;
@@ -612,8 +612,8 @@ static inline void setVec4_800897FC(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 }
 
 static inline void send_800897FC(Obj8008AF5C *arg0) {
-    gameWork.slot->unk34 = 0xE;
-    gameWork.slot->unk38 = arg0->number;
+    gameWork.slot->msg = 0xE;
+    gameWork.slot->msgArg = arg0->number;
     setVec4_800897FC(gameWork.slot->unk48, arg0->values[0], arg0->values[1], arg0->values[2], arg0->values[3]);
     taskSendAll(0x100);
 }

@@ -8,7 +8,7 @@ extern f64 lbl_80201E28;
 extern void GXSetTevColor(s32, GXColor);
 extern void GXSetTevKColor(s32, GXColor);
 #define CLAMP_U8(v) ((v) > 0xFF ? 0xFF : (v) < 0 ? 0 : (v))
-typedef struct Node8015 { int type; struct Node8015 *next; int c_ref; int fC; u8 f10; u8 pad[3]; int a_ref; } Node8015;
+typedef struct Node8015 { int type; struct Node8015 *next; int c_ref; int c_dst; u8 c_scale; u8 pad[3]; int a_ref; } Node8015;
 void hsdFreeMemPiece(void *, int);
 
 #define unlink2_8015(pp, kind_) do { \
@@ -249,7 +249,7 @@ adv1:
                     } else goto adv2;
                     break;
                 case 4:
-                    if (n->f10 == 0) {
+                    if (n->c_scale == 0) {
                         unlink2_8015(pp, kind);
                     } else goto adv2;
                     break;

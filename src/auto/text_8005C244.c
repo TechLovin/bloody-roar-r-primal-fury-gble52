@@ -6,7 +6,7 @@ typedef struct O65 { u8 pad0[4]; u32 flags; u32 animFlags; u8 pad0C[0x18]; s32 p
 /* per-character record: wins[n] counts the wins against character n */
 typedef struct CharRecord { u16 unk0[7]; u16 wins[18]; } CharRecord;
 /* one row of a ranking table (rankingGetEntry) */
-typedef struct RankEntry { char name[8]; s32 unk8; s32 time; s32 unk10; s32 unk14; s16 chr; s16 unk1A; } RankEntry;
+typedef struct RankEntry { char name[8]; s32 unk8; s32 time; s32 unk10; s32 wins; s16 chr; s16 unk1A; } RankEntry;
 /* text at lbl_80181170: line buffers, then the character names */
 typedef struct RecordText {
     u8 pad0[0x3260]; char *lines[1][23]; char *ranks[10]; char *unk32E4[24]; char *names[18]; union { char *cells[18][36]; char cellText[18][18][8]; };
@@ -87,9 +87,9 @@ typedef struct Lbl80178CE8 {
     PageRange ranges[10];
     u8 unkD5C[20];
     CharIcon unkD70[20];
-    s32 unkD84[18];
+    s32 rowPos[18];
     s32 unkDCC[18];
-    u8 unkE14[18];
+    u8 rowShow[18];
 } Lbl80178CE8;
 extern Lbl80178CE8 lbl_80178CE8;
 typedef struct ColorItem {
@@ -218,9 +218,9 @@ static inline void placeRow(O65 **items, s32 *sel, Lbl80178CE8 *tbl) {
     s32 *alpha;
     s32 *pos;
     O65 *o;
-    pos = tbl->unkD84;
+    pos = tbl->rowPos;
     alpha = tbl->unkDCC;
-    show = tbl->unkE14;
+    show = tbl->rowShow;
     for (k = 0; k < 18; k++, (*sel)++) {
         if (*sel >= 18) {
             *sel = 0;
@@ -251,9 +251,9 @@ static inline void placeIcons(O65 **items, s32 *sel, Lbl80178CE8 *tbl) {
     u8 *show;
     s32 *alpha;
     s32 *pos;
-    pos = tbl->unkD84;
+    pos = tbl->rowPos;
     alpha = tbl->unkDCC;
-    show = tbl->unkE14;
+    show = tbl->rowShow;
     for (k = 0; k < 18; k++, (*sel)++) {
         if (*sel >= 18) {
             *sel = 0;
@@ -296,10 +296,10 @@ extern char *chrNames[];
 
 /* one line of the win count ranking: rank, name, character, wins */
 static inline void formatRankWins(RecordText *text, char **line, char **rank, RankEntry *e) {
-    if (e->unk14 > 1) {
-        sprintf(*line, text->winsFmt, *rank, e->name, chrNames[e->chr], e->unk14);
+    if (e->wins > 1) {
+        sprintf(*line, text->winsFmt, *rank, e->name, chrNames[e->chr], e->wins);
     } else {
-        sprintf(*line, text->winFmt, *rank, e->name, chrNames[e->chr], e->unk14);
+        sprintf(*line, text->winFmt, *rank, e->name, chrNames[e->chr], e->wins);
     }
 }
 
@@ -2908,9 +2908,9 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
         if (SLOT_HIDDEN(i, UNLOCKS)) continue;
         sel = first;
         total = 0;
-        pos = tbl->unkD84;
+        pos = tbl->rowPos;
         alpha = tbl->unkDCC;
-        show = tbl->unkE14;
+        show = tbl->rowShow;
         for (k = 0; k < 18; k++, sel++) {
             if (sel >= 18) {
                 sel = 0;

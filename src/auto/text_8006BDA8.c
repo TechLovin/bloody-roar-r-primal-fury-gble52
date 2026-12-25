@@ -83,9 +83,9 @@ typedef struct Lbl80178CE8 {
     PageRange ranges[10];
     u8 unkD5C[20];
     u8 unkD70[20];
-    s32 unkD84[18];
+    s32 rowPos[18];
     s32 unkDCC[18];
-    u8 unkE14[18];
+    u8 rowShow[18];
 } Lbl80178CE8;
 extern Lbl80178CE8 lbl_80178CE8;
 typedef struct ColorItem {
@@ -215,9 +215,9 @@ static inline s32 placeSlots(O65 **items, s32 first, Lbl80178CE8 *tbl) {
     s32 *alpha;
     s32 *pos;
     sel = first;
-    pos = tbl->unkD84;
+    pos = tbl->rowPos;
     alpha = tbl->unkDCC;
-    show = tbl->unkE14;
+    show = tbl->rowShow;
     for (k = 0; k < 18; k++, pos++, alpha++, show++, sel++) {
         O65 *o;
         sel = wrapSlot(sel);

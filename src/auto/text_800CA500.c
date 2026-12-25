@@ -62,13 +62,13 @@ typedef struct FxScript {
     u32 *handler;
 } FxScript;
 typedef struct FxLink { u8 pad00[0x2C]; s32 gobj; } FxLink;
-typedef struct FxModel { s32 unk0; FxLink *link; s32 unk8; s32 unkC; } FxModel;
+typedef struct FxModel { s32 flags; FxLink *link; s32 tree; s32 unkC; } FxModel;
 typedef struct FxList { s32 unk0; struct FxList *next; struct FxList *prev; } FxList;
 typedef struct FxOwner {
-    s32 unk0;
+    s32 flags;
     s32 state;
-    s32 unk8;
-    s32 unkC;
+    s32 target;
+    s32 targetNo;
     FxScript *scripts[8];
     s32 scriptCount;
     FxModel *models[8];
@@ -282,16 +282,16 @@ u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     for (i = 0; i < arg3; i++) {
         if ((obj->models[i] = (FxModel *)fl_pop(fxModelPool)) == 0) goto fail;
         obj->modelCount++;
-        obj->models[i]->unk0 = 1;
+        obj->models[i]->flags = 1;
         obj->models[i]->link = (FxLink *)trees[i];
-        obj->models[i]->unk8 = arg0;
+        obj->models[i]->tree = arg0;
         obj->models[i]->unkC = 0;
         for (j = 0; j < trees[0]->partCount; j++) {
             memcpy(trees[i]->parts[j].mtx04, lbl_8019A940, 0x40);
             PSMTXIdentity(trees[i]->parts[j].mtx74);
         }
     }
-    obj->unk0 = 0;
+    obj->flags = 0;
     obj->state = 0;
     obj->list58.unk0 = 1;
     obj->list58.next = &obj->list58;
@@ -338,10 +338,10 @@ u8 *fxCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     for (i = 0; i < arg2; i++) {
         if ((obj->models[i] = (FxModel *)fl_pop(fxModelPool)) == 0) goto fail;
         obj->modelCount++;
-        obj->models[i]->unk0 = 0;
+        obj->models[i]->flags = 0;
         obj->models[i]->unkC = 0;
     }
-    obj->unk0 = 0;
+    obj->flags = 0;
     obj->state = 0;
     obj->list58.unk0 = 1;
     obj->list58.next = &obj->list58;
@@ -377,9 +377,9 @@ s32 fxSetModel(FxOwner *obj, s32 arg1, u32 arg2) {
     }
     tree = modelGetChild(arg1, -1);
     if (tree != 0) {
-        obj->models[arg2]->unk0 = 1;
+        obj->models[arg2]->flags = 1;
         obj->models[arg2]->link = (FxLink *)tree;
-        obj->models[arg2]->unk8 = arg1;
+        obj->models[arg2]->tree = arg1;
         for (i = 0; i < tree->partCount; i++) {
             memcpy(tree->parts[i].mtx04, lbl_8019A940, 0x40);
             PSMTXIdentity(tree->parts[i].mtx74);
@@ -393,7 +393,7 @@ s32 fxSetModel(FxOwner *obj, s32 arg1, u32 arg2) {
         fx_pool_free(fxScriptPool, obj->scripts[i]);
     }
     for (i = 0; i < obj->modelCount; i++) {
-        if (obj->models[i]->unk0 != 0) {
+        if (obj->models[i]->flags != 0) {
             ((FxTree *)obj->models[i]->link)->flags &= 0xFFFDFFFF;
             ((FxTree *)obj->models[i]->link)->flags |= 1;
         }
@@ -408,10 +408,10 @@ void fxCopyMaterials(FxOwner *obj) {
     s32 j;
     for (i = 0; i < obj->modelCount; i++) {
         if (obj->models[i] != 0) {
-            s32 flags = obj->models[i]->unk0;
+            s32 flags = obj->models[i]->flags;
             if (flags & 3) {
-                for (j = ((FxTree *)obj->models[i]->unk8)->partCount - 1; j >= 0; j--) {
-                    FxDobj *src = ((FxTree *)obj->models[i]->unk8)->parts[j].dobj;
+                for (j = ((FxTree *)obj->models[i]->tree)->partCount - 1; j >= 0; j--) {
+                    FxDobj *src = ((FxTree *)obj->models[i]->tree)->parts[j].dobj;
                     FxDobj *dst = ((FxTree *)obj->models[i]->link)->parts[j].dobj;
                     FxDobj *d;
                     if (flags & 1) {
@@ -667,11 +667,11 @@ s32 fxTask(u8 *arg0, u32 arg1) {
         }
         if (arg1 & 0x800) {
             s32 *g = (s32 *)(sysWork + 0x58);
-            if (*g == 0x3E9 && !(obj->unk0 & 2)) {
+            if (*g == 0x3E9 && !(obj->flags & 2)) {
                 obj->state = 0xF0;
                 return 1;
             }
-            if (*(s32 *)(sysWork + 0x54) == obj->unkC) {
+            if (*(s32 *)(sysWork + 0x54) == obj->targetNo) {
                 for (i = 0; i < obj->scriptCount; i++) {
                     script = obj->scripts[i];
                     if (*g == *(s32 *)((u8 *)script + 0x68)) {
@@ -712,7 +712,7 @@ s32 fxTask(u8 *arg0, u32 arg1) {
         }
         if (obj->state == 1) break;
     case 0xF0:
-        if (!(obj->unk0 & 1)) {
+        if (!(obj->flags & 1)) {
             fxCopyMaterials(obj);
         }
     case 0xF1:
@@ -1135,8 +1135,8 @@ extern u8 *fxCreate(void *, s32, s32, s32);
 static inline void fx_spawn(s32 arg3, s32 arg2, s32 arg1, void *data, FxScript *script, FxOwner *owner) {
     FxOwner *obj = (FxOwner *)fxCreate(data, arg1, arg2, arg3);
     if (obj != NULL) {
-        obj->unk8 = owner->unk8;
-        obj->unkC = owner->unkC;
+        obj->target = owner->target;
+        obj->targetNo = owner->targetNo;
     }
     script->cmp = script->value = (s32)obj;
 }
@@ -1157,8 +1157,8 @@ u32 *fxOpCreate(FxOwner *a, FxScript *b, u32 *p) {
         p = fxGetOperand(b->regs, &x, p);
         obj = (FxOwner *)fxCreateModels(*x, (u8 *)p + p[0], p[1], p[2], p[3]);
         if (obj != NULL) {
-            obj->unk8 = a->unk8;
-            obj->unkC = a->unkC;
+            obj->target = a->target;
+            obj->targetNo = a->targetNo;
             for (i = 0; i < obj->modelCount; i++) {
                 GObj_SetupGXLink(obj->models[i]->link->gobj, (void *)modelGXProc, 0x14, 0xF0);
             }
@@ -2069,7 +2069,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         if ((s32)q[2] >= 0) {
             for (; i < end; i++) {
                 if (part < 0) {
-                    jend = ((FxTree *)obj->models[i]->unk8)->partCount;
+                    jend = ((FxTree *)obj->models[i]->tree)->partCount;
                     j = 0;
                 } else {
                     jend = part + 1;
@@ -2091,7 +2091,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         } else {
             for (; i < end; i++) {
                 if (part < 0) {
-                    jend = ((FxTree *)obj->models[i]->unk8)->partCount;
+                    jend = ((FxTree *)obj->models[i]->tree)->partCount;
                     j = 0;
                 } else {
                     jend = part + 1;
@@ -2125,9 +2125,9 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         }
         if ((s32)q[1] >= 0) {
             for (; i < end; i++) {
-                obj->models[i]->unk0 |= 1;
+                obj->models[i]->flags |= 1;
                 if (part < 0) {
-                    jend = ((FxTree *)obj->models[i]->unk8)->partCount;
+                    jend = ((FxTree *)obj->models[i]->tree)->partCount;
                     j = 0;
                 } else {
                     jend = part + 1;
@@ -2150,9 +2150,9 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
             }
         } else {
             for (; i < end; i++) {
-                obj->models[i]->unk0 |= 1;
+                obj->models[i]->flags |= 1;
                 if (part < 0) {
-                    jend = ((FxTree *)obj->models[i]->unk8)->partCount;
+                    jend = ((FxTree *)obj->models[i]->tree)->partCount;
                     j = 0;
                 } else {
                     jend = part + 1;
@@ -2224,7 +2224,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         if ((FxTarget *)*c != NULL) {
             *a = modelGetMappedJointMtx(((FxTarget *)*c)->joints, (F7Src *)*b, q[0]);
         } else {
-            *a = modelGetMappedJointMtx(((FxTarget *)obj->unk8)->joints, (F7Src *)*b, q[0]);
+            *a = modelGetMappedJointMtx(((FxTarget *)obj->target)->joints, (F7Src *)*b, q[0]);
         }
         p = q + 1;
         break;
@@ -2236,7 +2236,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         if ((FxTarget *)*b != NULL) {
             *a = modelGetMappedJointMtx(((FxTarget *)*b)->joints, (F7Src *)((FxTarget *)*b)->model, *c);
         } else {
-            *a = modelGetMappedJointMtx(((FxTarget *)obj->unk8)->joints, (F7Src *)((FxTarget *)obj->unk8)->model, *c);
+            *a = modelGetMappedJointMtx(((FxTarget *)obj->target)->joints, (F7Src *)((FxTarget *)obj->target)->model, *c);
         }
         break;
     }
@@ -2250,7 +2250,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         if ((FxTarget *)*b != NULL) {
             target = (FxTarget *)*b;
         } else {
-            target = (FxTarget *)obj->unk8;
+            target = (FxTarget *)obj->target;
         }
         index = *c;
         if (target->joints->flags & 4) {
@@ -2322,9 +2322,9 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         }
         if ((s32)q[1] >= 0) {
             for (; i < end; i++) {
-                obj->models[i]->unk0 |= 1;
+                obj->models[i]->flags |= 1;
                 if (part < 0) {
-                    jend = ((FxTree *)obj->models[i]->unk8)->partCount;
+                    jend = ((FxTree *)obj->models[i]->tree)->partCount;
                     j = 0;
                 } else {
                     jend = part + 1;
@@ -2347,9 +2347,9 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
             }
         } else {
             for (; i < end; i++) {
-                obj->models[i]->unk0 |= 1;
+                obj->models[i]->flags |= 1;
                 if (part < 0) {
-                    jend = ((FxTree *)obj->models[i]->unk8)->partCount;
+                    jend = ((FxTree *)obj->models[i]->tree)->partCount;
                     j = 0;
                 } else {
                     jend = part + 1;
@@ -2391,9 +2391,9 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         offset = (u8)(q[0] >> 8);
         if (index >= 0) {
             for (; i < end; i++) {
-                obj->models[i]->unk0 |= 2;
+                obj->models[i]->flags |= 2;
                 if (part < 0) {
-                    jend = ((FxTree *)obj->models[i]->unk8)->partCount;
+                    jend = ((FxTree *)obj->models[i]->tree)->partCount;
                     j = 0;
                 } else {
                     jend = part + 1;
@@ -2411,9 +2411,9 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
             }
         } else {
             for (; i < end; i++) {
-                obj->models[i]->unk0 |= 2;
+                obj->models[i]->flags |= 2;
                 if (part < 0) {
-                    jend = ((FxTree *)obj->models[i]->unk8)->partCount;
+                    jend = ((FxTree *)obj->models[i]->tree)->partCount;
                     j = 0;
                 } else {
                     jend = part + 1;

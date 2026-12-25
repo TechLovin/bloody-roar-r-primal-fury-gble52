@@ -129,7 +129,7 @@ extern void *jobjFindResult;
 extern void *jobjFindDObjResult;
 extern void PSMTXCopy(void *, void *);
 typedef struct EVt { u8 pad[0x40]; void *make_mtx; } EVt;
-typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
+typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; u8 padB0[4]; } ESlot;
 typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *jobj; s32 count; ESlot *slots; } EOwner;
 typedef struct ENode { struct ENode *prev; struct ENode *next; } ENode;
@@ -737,7 +737,7 @@ void jobjFindJoint(EObj *o) {
         ok = 1;
     }
     if (ok != 0) {
-        first = o->f18;
+        first = o->dobj;
         if (first != NULL) {
             n = first;
             while (n != NULL) {
@@ -798,13 +798,13 @@ void modelHookJoints(EOwner *p, s32 mode) {
             switch (mode) {
             case 0:
                 HSD_JObjSetFlags(o, 0x10000 - 0x8000);
-                s->link = o->f84;
-                o->f84 = s;
+                s->link = o->id;
+                o->id = s;
                 o->vt->make_mtx = (void *)jobjMakeMtx;
                 break;
             case 1:
                 HSD_JObjClearFlags(o, 0x10000 - 0x8000);
-                o->f84 = s->link;
+                o->id = s->link;
                 break;
             case 2:
                 s->flags |= 6;

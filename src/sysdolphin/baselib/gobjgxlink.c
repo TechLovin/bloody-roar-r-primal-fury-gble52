@@ -12,7 +12,7 @@ typedef struct N8016 {
     u8 pad6[0xA];
     struct N8016 *prev;
     struct N8016 *next;
-    s32 x18;
+    s32 proc;
     s32 render_cb;
 } N8016;
 typedef struct N164 { u8 pad0[3]; u8 idx; u8 pad4; u8 prio; u8 pad6[0xE]; struct N164 *link; u32 pad18; s32 val; } N164;

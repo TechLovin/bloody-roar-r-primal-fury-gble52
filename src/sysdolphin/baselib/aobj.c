@@ -5,7 +5,7 @@ extern void HSD_AObjInterpretAnim();
 typedef struct N8013FD34 N8013FD34;
 
 struct N8013FD34 {
-    N8013FD34 *p0; N8013FD34 *p4; N8013FD34 *next; N8013FD34 *parent; N8013FD34 *child; u32 flags; N8013FD34 *p18;
+    N8013FD34 *p0; N8013FD34 *p4; N8013FD34 *next; N8013FD34 *parent; N8013FD34 *child; u32 flags; N8013FD34 *dobj;
     char pad1C[0x7C - 0x1C]; N8013FD34 *aobj; N8013FD34 *robj;
 };
 
@@ -314,7 +314,7 @@ void TObjForeachAnim(FBNode *tobj, s32 mask, s32 func, s32 type, s32 arg) {
 
 void RObjForeachAnim(N8013FD34 *robj, s32 mask, s32 func, s32 type, s32 arg) {
     for (; robj != NULL; robj = robj->p0) {
-        if ((mask & 0x200) && robj->p18 != NULL) callbackForeachFunc(robj->p18, robj, 10, func, type, arg);
+        if ((mask & 0x200) && robj->dobj != NULL) callbackForeachFunc(robj->dobj, robj, 10, func, type, arg);
     }
 }
 
@@ -342,7 +342,7 @@ void DObjForeachAnim(FBNode *dobj, s32 mask, s32 func, s32 type, s32 arg) {
 void JObjForeachAnim(N8013FD34 *jobj, s32 mask, s32 func, s32 type, s32 arg) {
     if (jobj == NULL) __assert(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
     if ((mask & 0x20) && jobj->aobj != NULL) callbackForeachFunc(jobj->aobj, jobj, 6, func, type, arg);
-    if (visible_8013FD34(jobj)) DObjForeachAnim((FBNode *)jobj->p18, mask, func, type, arg);
+    if (visible_8013FD34(jobj)) DObjForeachAnim((FBNode *)jobj->dobj, mask, func, type, arg);
     RObjForeachAnim(jobj->robj, mask, func, type, arg);
     if (!(jobj->flags & 0x1000)) {
         for (jobj = jobj->child; jobj != NULL; jobj = jobj->next) JObjForeachAnim(jobj, mask, func, type, arg);

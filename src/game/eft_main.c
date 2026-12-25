@@ -4,7 +4,7 @@
 typedef struct S9E4C {
     s32 count;
     s32 type;
-    s32 unk8;
+    s32 tlutFormat;
     s32 unkC;
     s32 unk10;
     s32 unk14;
@@ -102,7 +102,7 @@ void fxTexInitObj(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3) {
     case 9: {
         s32 *p = &arg1->items[arg1->count];
         type = (type == 8) ? 0x10 : 0x100;
-        GXInitTlutObj(sp20, p[arg3], arg1->unk8, (u16)type);
+        GXInitTlutObj(sp20, p[arg3], arg1->tlutFormat, (u16)type);
         GXLoadTlut(sp20, 0);
         GXInitTexObjCI(arg0, arg1->items[arg2], (u16)arg1->unkC, (u16)arg1->unk10, arg1->type, 0, 0, 0, 0);
         break;
@@ -127,7 +127,7 @@ void fxTexLoad(S9E4C *arg0, s32 arg1, s32 arg2, s32 arg3) {
     case 9: {
         s32 *p = &arg0->items[arg0->count];
         type = (type == 8) ? 0x10 : 0x100;
-        GXInitTlutObj(sp40, p[arg2], arg0->unk8, (u16)type);
+        GXInitTlutObj(sp40, p[arg2], arg0->tlutFormat, (u16)type);
         GXLoadTlut(sp40, 0);
         GXInitTexObjCI(sp20, arg0->items[arg1], (u16)arg0->unkC, (u16)arg0->unk10, arg0->type, 0, 0, 0, 0);
         break;

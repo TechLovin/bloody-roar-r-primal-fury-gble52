@@ -295,12 +295,12 @@ typedef struct S9E4C {
 typedef struct S9E4C *A9E4C;
 typedef struct F9A4_Obj8 { int pad0; int unk4; } F9A4_Obj8;
 typedef struct F9A4_Seg {
-    f32 pos[3]; f32 scale; s16 count; s16 head; f32 a[3]; f32 b[3]; f32 c[3]; f32 d[3];
+    f32 pos[3]; f32 scale; s16 count; s16 head; f32 cur[3]; f32 tipCur[3]; f32 prev[3]; f32 tipPrev[3];
     struct V3 *buf0; struct V3 *buf1;
 } F9A4_Seg;
 typedef struct F9A4_Ctx {
     char pad0[4]; int state; F9A4_Obj8 *unk8; char padC[0x1c-0xc]; F9A4_Seg seg[3];
-    s16 cnt; s16 max; s16 unk104; s16 delay; s32 life; void *unk10C; s32 stopFlag; s32 fadeTime; f32 alpha;
+    s16 cnt; s16 max; s16 unk104; s16 delay; s32 life; void *stop; s32 stopFlag; s32 fadeTime; f32 alpha;
 } F9A4_Ctx;
 typedef struct F9A4_Arg { char pad[0x2c]; F9A4_Ctx *unk2C; } F9A4_Arg;
 typedef union { u8 u8; u16 u16; s16 s16; u32 u32; f32 f32; } GXWGPipeF;
@@ -1424,10 +1424,10 @@ typedef struct TrailPoint {
     f32 scale;
     s16 count;
     s16 head;
-    f32 a[3];
-    f32 b[3];
-    f32 c[3];
-    f32 d[3];
+    f32 cur[3];
+    f32 tipCur[3];
+    f32 prev[3];
+    f32 tipPrev[3];
     Vec_E1D48 *buf0;
     Vec_E1D48 *buf1;
 } TrailPoint;
@@ -1551,10 +1551,10 @@ s32 fxTrailClawTask(u8 *p, u32 flags) {
     case 0:
         if (o->e[0].head == 0) {
             for (i = 0; i < o->cnt; i++) {
-                PSMTXMultVec(o->mtx, &o->e[i].pos, &o->e[i].a);
-                PSMTXMultVec(o->mtx, &o->e[i].pos, &o->e[i].b);
-                Trail_VecCopy((Vec_E1D48 *)&o->e[i].a, o->e[i].buf0);
-                Trail_VecCopy((Vec_E1D48 *)&o->e[i].b, o->e[i].buf1);
+                PSMTXMultVec(o->mtx, &o->e[i].pos, &o->e[i].cur);
+                PSMTXMultVec(o->mtx, &o->e[i].pos, &o->e[i].tipCur);
+                Trail_VecCopy((Vec_E1D48 *)&o->e[i].cur, o->e[i].buf0);
+                Trail_VecCopy((Vec_E1D48 *)&o->e[i].tipCur, o->e[i].buf1);
             }
             o->e[0].head++;
         }
@@ -1565,10 +1565,10 @@ s32 fxTrailClawTask(u8 *p, u32 flags) {
             dir.x += 0.00001f;
             Trail_VecNormalize(&dir, punit);
             Trail_VecScale(&unit, &dir, o->e[i].scale);
-            Trail_VecCopy((Vec_E1D48 *)&o->e[i].a, (Vec_E1D48 *)&o->e[i].c);
-            Trail_VecCopy((Vec_E1D48 *)&o->e[i].b, (Vec_E1D48 *)&o->e[i].d);
-            Trail_VecCopy(&cur, (Vec_E1D48 *)&o->e[i].a);
-            Trail_VecAdd(&dir, &cur, (Vec_E1D48 *)&o->e[i].b);
+            Trail_VecCopy((Vec_E1D48 *)&o->e[i].cur, (Vec_E1D48 *)&o->e[i].prev);
+            Trail_VecCopy((Vec_E1D48 *)&o->e[i].tipCur, (Vec_E1D48 *)&o->e[i].tipPrev);
+            Trail_VecCopy(&cur, (Vec_E1D48 *)&o->e[i].cur);
+            Trail_VecAdd(&dir, &cur, (Vec_E1D48 *)&o->e[i].tipCur);
         }
         if (--o->delay <= 0) {
             o->e[0].head = 0;
@@ -1584,10 +1584,10 @@ s32 fxTrailClawTask(u8 *p, u32 flags) {
             dir.x += 0.00001f;
             Trail_VecNormalize(&dir, punit);
             Trail_VecScale(&unit, &dir, o->e[i].scale);
-            Trail_VecCopy((Vec_E1D48 *)&o->e[i].a, (Vec_E1D48 *)&o->e[i].c);
-            Trail_VecCopy((Vec_E1D48 *)&o->e[i].b, (Vec_E1D48 *)&o->e[i].d);
-            Trail_VecCopy(&cur, (Vec_E1D48 *)&o->e[i].a);
-            Trail_VecAdd(&dir, &cur, (Vec_E1D48 *)&o->e[i].b);
+            Trail_VecCopy((Vec_E1D48 *)&o->e[i].cur, (Vec_E1D48 *)&o->e[i].prev);
+            Trail_VecCopy((Vec_E1D48 *)&o->e[i].tipCur, (Vec_E1D48 *)&o->e[i].tipPrev);
+            Trail_VecCopy(&cur, (Vec_E1D48 *)&o->e[i].cur);
+            Trail_VecAdd(&dir, &cur, (Vec_E1D48 *)&o->e[i].tipCur);
         }
         if (o->life > -1) {
             o->life--;
@@ -1635,13 +1635,13 @@ void fxTrailClawAddPoint(TrailObj *o) {
         idx = o->e[i].head;
         for (j = 0; j < o->steps; j++) {
             u = 1.0f - t;
-            Trail_VecScale((Vec_E1D48 *)&o->e[i].c, (Vec_E1D48 *)&dir, u * u / 2);
-            Trail_VecScale((Vec_E1D48 *)&o->e[i].a, (Vec_E1D48 *)&unit, u * t + 0.5f);
+            Trail_VecScale((Vec_E1D48 *)&o->e[i].prev, (Vec_E1D48 *)&dir, u * u / 2);
+            Trail_VecScale((Vec_E1D48 *)&o->e[i].cur, (Vec_E1D48 *)&unit, u * t + 0.5f);
             Trail_VecScale((Vec_E1D48 *)&cur, (Vec_E1D48 *)&w, t * t / 2);
             Trail_VecAdd((Vec_E1D48 *)&dir, (Vec_E1D48 *)&unit, (Vec_E1D48 *)&dir);
             Trail_VecAdd((Vec_E1D48 *)&dir, (Vec_E1D48 *)&w, &o->e[i].buf0[idx]);
-            Trail_VecScale((Vec_E1D48 *)&o->e[i].d, (Vec_E1D48 *)&dir, u * u / 2);
-            Trail_VecScale((Vec_E1D48 *)&o->e[i].b, (Vec_E1D48 *)&unit, u * t + 0.5f);
+            Trail_VecScale((Vec_E1D48 *)&o->e[i].tipPrev, (Vec_E1D48 *)&dir, u * u / 2);
+            Trail_VecScale((Vec_E1D48 *)&o->e[i].tipCur, (Vec_E1D48 *)&unit, u * t + 0.5f);
             Trail_VecScale((Vec_E1D48 *)&end, (Vec_E1D48 *)&w, t * t / 2);
             Trail_VecAdd((Vec_E1D48 *)&dir, (Vec_E1D48 *)&unit, (Vec_E1D48 *)&dir);
             Trail_VecAdd((Vec_E1D48 *)&dir, (Vec_E1D48 *)&w, &o->e[i].buf1[idx]);

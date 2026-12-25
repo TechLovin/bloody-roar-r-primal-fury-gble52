@@ -39,7 +39,7 @@ extern void PSMTXIdentity(void *);
 extern void __assert(void *, int, void *);
 extern void HSD_JObjSetupMatrixSub(void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
-typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
+typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
 extern char lbl_801FE128, lbl_801FE130;
 
 static inline s32 eobj_check2(EObj *o) {

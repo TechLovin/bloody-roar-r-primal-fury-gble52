@@ -52,13 +52,13 @@ typedef struct Obj94B6C {
     u8 pad68[0xA8 - 0x68];
     s32 fA8;
     s32 fAC;
-    s32 fB0;
+    s32 jobj;
     s32 fB4;
     s32 fB8;
     s16 fBC;
-    s16 fBE;
-    s16 fC0;
-    s16 fC2;
+    s16 modelNo;
+    s16 bone;
+    s16 axis;
     s16 fC4;
     s16 fC6;
     s16 fC8;
@@ -1284,20 +1284,20 @@ static inline void getSlotValue(ModelSlot *slot, s32 mode, f32 *value) {
 }
 
 static inline void adjustModelSlot(Obj94B6C *menu, Model *model, f32 *value, f32 *step, s32 axis) {
-    if (menu->fC0 >= 0) {
+    if (menu->bone >= 0) {
         if (padAll[10] & 0x100) {
-            model->slots[menu->fC0].flags ^= 5;
+            model->slots[menu->bone].flags ^= 5;
         }
         if (padAll[10] & 0x200) {
-            model->slots[menu->fC0].flags ^= 2;
+            model->slots[menu->bone].flags ^= 2;
         }
         if (padAll[8] & 0x80000) {
-            value[axis] += step[menu->fC2];
-            viewPartSet((f32 *)&model->slots[menu->fC0], menu->fC2, value);
+            value[axis] += step[menu->axis];
+            viewPartSet((f32 *)&model->slots[menu->bone], menu->axis, value);
         }
         if (padAll[8] & 0x40000) {
-            value[axis] -= step[menu->fC2];
-            viewPartSet((f32 *)&model->slots[menu->fC0], menu->fC2, value);
+            value[axis] -= step[menu->axis];
+            viewPartSet((f32 *)&model->slots[menu->bone], menu->axis, value);
         }
     }
 }
@@ -1322,24 +1322,24 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
     s32 item;
 
     if (modelGetCount() == 0) {
-        menu->fBE = 0;
-        menu->fC0 = -1;
+        menu->modelNo = 0;
+        menu->bone = -1;
         return 0;
     }
-    if (menu->fBE >= modelGetCount()) {
-        menu->fBE = 0;
+    if (menu->modelNo >= modelGetCount()) {
+        menu->modelNo = 0;
     }
-    model = (Model *)modelGetNth(menu->fBE);
+    model = (Model *)modelGetNth(menu->modelNo);
     if (model->count <= 0) {
-        menu->fC0 = -1;
-    } else if (menu->fC0 < 0) {
-        menu->fC0 = 0;
+        menu->bone = -1;
+    } else if (menu->bone < 0) {
+        menu->bone = 0;
     }
-    if (menu->fC0 >= 0) {
-        jobj = model->slots[menu->fC0].obj;
+    if (menu->bone >= 0) {
+        jobj = model->slots[menu->bone].obj;
     }
-    if (menu->fC0 >= 0) {
-        getSlotValue(&model->slots[menu->fC0], menu->fC2, value);
+    if (menu->bone >= 0) {
+        getSlotValue(&model->slots[menu->bone], menu->axis, value);
     }
     item = arg1;
     switch (item) {
@@ -1348,15 +1348,15 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         break;
     case 1:
         if (!(padAll[9] & 0xF)) {
-            if (menuAdjustValue(&menu->fBE, 0, modelGetCount() - 1, 1) != 0) {
-                Model *next = (Model *)modelGetNth(menu->fBE);
+            if (menuAdjustValue(&menu->modelNo, 0, modelGetCount() - 1, 1) != 0) {
+                Model *next = (Model *)modelGetNth(menu->modelNo);
                 if (next->count <= 0) {
-                    menu->fC0 = -1;
-                } else if (menu->fC0 >= next->count) {
-                    menu->fC0 = 0;
+                    menu->bone = -1;
+                } else if (menu->bone >= next->count) {
+                    menu->bone = 0;
                 }
-                if (menu->fC0 >= 0) {
-                    jobj = next->slots[menu->fC0].obj;
+                if (menu->bone >= 0) {
+                    jobj = next->slots[menu->bone].obj;
                 } else {
                     jobj = NULL;
                 }
@@ -1390,13 +1390,13 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         }
         break;
     case 0x101:
-        dbgPrintf("MODEL    %d/%d\n", menu->fBE, modelGetCount());
+        dbgPrintf("MODEL    %d/%d\n", menu->modelNo, modelGetCount());
         break;
     case 2:
         if (!(padAll[9] & 0xF)) {
-            if (menu->fC0 >= 0 && menuAdjustValue(&menu->fC0, 0, (s32)(s16)(model->count - 1), 1) != 0) {
-                if (menu->fC0 >= 0) {
-                    jobj = model->slots[menu->fC0].obj;
+            if (menu->bone >= 0 && menuAdjustValue(&menu->bone, 0, (s32)(s16)(model->count - 1), 1) != 0) {
+                if (menu->bone >= 0) {
+                    jobj = model->slots[menu->bone].obj;
                 }
                 if (jobj != NULL) {
                     setCameraTargetJObj(jobj);
@@ -1416,7 +1416,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
             }
             if (padAll[10] & 0x400) {
                 if (jobj != NULL) {
-                    slot = &model->slots[menu->fC0];
+                    slot = &model->slots[menu->bone];
                     if (slot->dobj != NULL) {
                         slot->dobj[5] ^= 1;
                     }
@@ -1425,7 +1425,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         }
         break;
     case 0x102: {
-        s16 bone = menu->fC0;
+        s16 bone = menu->bone;
         if (bone >= 0) {
             dbgPrintf("BONE     %d/%d(%x) ", bone, model->count, jobj);
         } else {
@@ -1439,15 +1439,15 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
     }
     case 3:
         if (!(padAll[9] & 0xF)) {
-            menuAdjustValue(&menu->fC2, 0, 2, 1);
+            menuAdjustValue(&menu->axis, 0, 2, 1);
             if (padAll[10] & 0x100) {
-                model->slots[menu->fC0].flags ^= 5;
+                model->slots[menu->bone].flags ^= 5;
             }
         }
         break;
     case 0x103:
         dbgPrintf("TSR        ");
-        switch (menu->fC2) {
+        switch (menu->axis) {
         case 0: dbgPrintf(&lbl_801FEB34); break;
         case 1: dbgPrintf(&lbl_801FEB3C); break;
         case 2: dbgPrintf(&lbl_801FEB44); break;
@@ -1480,13 +1480,13 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         break;
     case 0x1FF:
         menu->fAC = 0;
-        if ((EObj *)menu->fB0 != NULL) {
-            menu->fB0 = 0;
+        if ((EObj *)menu->jobj != NULL) {
+            menu->jobj = 0;
         }
         dbgPrintf(&lbl_801FEB54);
-        if (menu->fC0 >= 0) {
+        if (menu->bone >= 0) {
             EObj *obj;
-            slot = &model->slots[menu->fC0];
+            slot = &model->slots[menu->bone];
             obj = slot->obj;
             if (slot->obj != NULL) {
                 V3_92294 rot;
@@ -1518,23 +1518,23 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
                 printVec((f32 *)(joint + 0x20));
                 dbgPrintf(&lbl_801FEB60);
                 printRotation((f32 *)(joint + 0x14));
-                dbgPrintf("TSR%x FLAG%x DOBJ%x\n", &model->slots[menu->fC0], model->slots[menu->fC0].flags, model->slots[menu->fC0].dobj);
+                dbgPrintf("TSR%x FLAG%x DOBJ%x\n", &model->slots[menu->bone], model->slots[menu->bone].flags, model->slots[menu->bone].dobj);
                 dbgPrintf(&lbl_801FEB58);
-                printVec(model->slots[menu->fC0].translate);
+                printVec(model->slots[menu->bone].translate);
                 dbgPrintf(&lbl_801FEB5C);
-                printVec(model->slots[menu->fC0].scale);
+                printVec(model->slots[menu->bone].scale);
                 dbgPrintf(&lbl_801FEB60);
-                printRotation(model->slots[menu->fC0].rotate);
+                printRotation(model->slots[menu->bone].rotate);
                 dbgPrintf(&lbl_801FEB6C);
-                printQuat(model->slots[menu->fC0].quat);
+                printQuat(model->slots[menu->bone].quat);
                 dbgPrintf(&lbl_801FEB70);
-                printMtx(model->slots[menu->fC0].mtx);
+                printMtx(model->slots[menu->bone].mtx);
                 modelGetPos(model, pos);
                 angle = modelGetAngle(model);
                 dbgPrintf(&lbl_801FEB78);
                 printVec(pos);
                 dbgPrintf("ROLL(%4.2f)\n", 0.0054931640625f * (f32)angle);
-                menu->fB0 = (s32)obj;
+                menu->jobj = (s32)obj;
                 menu->fAC = (s32)obj;
             } else {
                 u32 *dobj = slot->dobj;
@@ -1773,7 +1773,7 @@ void viewMenuCreate(void) {
         break;
     }
     p->fAC = 0;
-    p->fB0 = 0;
+    p->jobj = 0;
     dbgMenuInit(p, viewMenuModel, 6);
     p->f5 = 1;
     p->f10 = p;
@@ -1786,9 +1786,9 @@ void viewMenuCreate(void) {
     dbgMenuInit((u8 *)p + 0x54, viewMenuTxg, 4);
     p->f59 = 1;
     p->f64 = p;
-    p->fBE = 0;
-    p->fC0 = -1;
-    p->fC2 = 0;
+    p->modelNo = 0;
+    p->bone = -1;
+    p->axis = 0;
     p->fC4 = 0;
     p->fC6 = 0;
     p->fC8 = 1;

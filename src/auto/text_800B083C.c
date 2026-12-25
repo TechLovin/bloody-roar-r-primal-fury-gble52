@@ -15,7 +15,7 @@ extern void PSMTXConcat(void *, void *, void *);
 extern f32 PSVECMag(void *);
 extern f32 lbl_802011BC;
 extern void PSMTXConcat(void *, void *, void *);
-typedef struct { u8 pad0[4]; f32 f4, f8, fC, f10, f14, f18; u8 pad1c[8]; u32 f24; u8 pad28[0x2C]; f32 f54, f58; } Blk_801A8C74;
+typedef struct { u8 pad0[4]; f32 stickX, stickY, subStickX, subStickY, analogL, analogR; u8 pad1c[8]; u32 held; u8 pad28[0x2C]; f32 f54, f58; } Blk_801A8C74;
 extern f32 PSVECMag(void *);
 extern f32 lbl_802011B8;
 
@@ -28,8 +28,8 @@ extern u16 inputMapButtons(void *, s32);
 typedef struct BufState { u32 flags; u32 *data; s32 count; u16 hi; u16 lo; s32 pos; s32 rem; } BufState;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct LblEnt { f32 v0, v1, v2, v3; } LblEnt;
-typedef struct LblObj { s32 state; s16 unk4; u16 flags; u16 unk8; u8 unkA; u8 unkB; s16 unkC; u16 unkE; LblEnt e[4]; } LblObj;
-typedef struct LblObjB { s32 state; s16 unk4; u16 flags; u16 unk8; u8 unkA; u8 unkB; u16 unkC; u16 unkE; LblEnt e[4]; } LblObjB;
+typedef struct LblObj { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8 layer; s16 delay; u16 hold; LblEnt e[4]; } LblObj;
+typedef struct LblObjB { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8 layer; u16 delay; u16 hold; LblEnt e[4]; } LblObjB;
 typedef struct Node800B { u8 pad0[8]; struct Node800B *next; u8 padC[4]; struct Node800B *child; } Node800B;
 void spriteBeginCentered(s16 arg0, s32 arg1);
 void spriteCurSetPos(s16 arg0, s16 arg1);
@@ -761,8 +761,8 @@ void fadeStart(s16 arg0, u16 arg1) {
         } else {
             fadeCur->flags = arg1 | 0x400;
         }
-        fadeCur->unkA = 0;
-        fadeCur->unkC = arg0;
+        fadeCur->done = 0;
+        fadeCur->delay = arg0;
         textFlagsAnd(-5);
     }
 }
@@ -782,23 +782,23 @@ static inline void setEntryStep(LblEnt *e) {
 void fadeTo(u32 arg0, f32 farg0, f32 farg1) {
     extern LblObj *fadeCur;
     if (fadeCur != NULL && arg0 < 4U && !(fadeCur->flags & 0x800)) {
-        fadeCur->unk4 &= ~(1 << arg0);
+        fadeCur->active &= ~(1 << arg0);
         fadeCur->e[arg0].v2 = farg0;
         fadeCur->e[arg0].v0 = farg1;
         setEntryStep(&fadeCur->e[arg0]);
-        fadeCur->unkA &= ~(1 << arg0);
+        fadeCur->done &= ~(1 << arg0);
     }
 }
 
 void fadeFromTo(u32 arg0, f32 farg0, f32 farg1, f32 farg2) {
     extern LblObj *fadeCur;
     if (fadeCur != NULL && arg0 < 4U && !(fadeCur->flags & 0x800)) {
-        fadeCur->unk4 &= ~(1 << arg0);
+        fadeCur->active &= ~(1 << arg0);
         fadeCur->e[arg0].v3 = farg0;
         fadeCur->e[arg0].v2 = farg1;
         fadeCur->e[arg0].v0 = farg2;
         setEntryStep(&fadeCur->e[arg0]);
-        fadeCur->unkA &= ~(1 << arg0);
+        fadeCur->done &= ~(1 << arg0);
     }
 }
 
@@ -884,13 +884,13 @@ s32 fadeTask(LblObjB *obj, u32 arg1) {
             break;
         }
         fadeCur = (u8 *)obj;
-        obj->unk4 = 0;
+        obj->active = 0;
         obj->flags = 1;
         obj->unk8 = 0;
-        obj->unkA = 0;
-        obj->unkB = 7;
-        obj->unkC = 0;
-        obj->unkE = 0;
+        obj->done = 0;
+        obj->layer = 7;
+        obj->delay = 0;
+        obj->hold = 0;
         for (i = 0; i < 4; i++) {
             obj->e[i].v0 = obj->e[i].v1 = obj->e[i].v2 = obj->e[i].v3 = 0.0f;
         }
@@ -909,8 +909,8 @@ s32 fadeTask(LblObjB *obj, u32 arg1) {
             return 0;
         }
         if (pauseState[0] == 0 || !(obj->flags & 0x40)) {
-            if (obj->unkC != 0) {
-                obj->unkC--;
+            if (obj->delay != 0) {
+                obj->delay--;
             } else {
                 for (i = done = 0; i < 4; i++) {
                     if (obj->e[i].v0 > 0.0f) {
@@ -919,7 +919,7 @@ s32 fadeTask(LblObjB *obj, u32 arg1) {
                         if (obj->e[i].v0 <= 0.0f) {
                             obj->e[i].v3 = obj->e[i].v2;
                             done++;
-                            obj->unkA |= 1 << i;
+                            obj->done |= 1 << i;
                         }
                     } else {
                         done++;
@@ -928,17 +928,17 @@ s32 fadeTask(LblObjB *obj, u32 arg1) {
                 if (i == done) {
                     if (obj->flags & 4) {
                         obj->flags |= 1;
-                    } else if (obj->unkE != 0) {
-                        obj->unkE--;
-                        if (obj->unkE == 0) {
+                    } else if (obj->hold != 0) {
+                        obj->hold--;
+                        if (obj->hold == 0) {
                             obj->flags |= 1;
                         }
                     }
                 }
             }
         }
-        if (!(obj->flags & 0x1000) && obj->unkB != 7) {
-            obj->unkB = 7;
+        if (!(obj->flags & 0x1000) && obj->layer != 7) {
+            obj->layer = 7;
         }
         if (obj->flags & 0x400) {
             obj->unk8 |= 1;
@@ -947,7 +947,7 @@ s32 fadeTask(LblObjB *obj, u32 arg1) {
             obj->unk8 &= ~1;
             textFlagsAnd(-5);
         }
-        spriteBeginCentered(0, obj->unkB);
+        spriteBeginCentered(0, obj->layer);
         if (obj->flags & 0x80) {
             spriteCurFlagsOr(0x26);
         } else if (obj->flags & 0x100) {
@@ -995,24 +995,24 @@ void testCamControl(s32 arg0, s32 arg1) {
 #define B ((Blk_801A8C74 *)padStates)
 
     if (arg1 & 1) {
-        if (!(B->f24 & 0x10)) {
-            fightCamOrbit(obj, B->f4, B->f8);
+        if (!(B->held & 0x10)) {
+            fightCamOrbit(obj, B->stickX, B->stickY);
         } else {
-            fightCamPan(obj, 0.5 * B->f4, 0.5 * B->f8);
+            fightCamPan(obj, 0.5 * B->stickX, 0.5 * B->stickY);
         }
         if (!(arg1 & 0x10)) {
-            f32 t = B->f18 + B->f58;
-            fightCamDolly(obj, B, 0.0f, (t - B->f14) - B->f54, t);
+            f32 t = B->analogR + B->f58;
+            fightCamDolly(obj, B, 0.0f, (t - B->analogL) - B->f54, t);
         }
     } else {
-        if (!(B->f24 & 0x10)) {
-            fightCamOrbit(obj, B->fC, B->f10);
+        if (!(B->held & 0x10)) {
+            fightCamOrbit(obj, B->subStickX, B->subStickY);
         } else {
-            fightCamPan(obj, 0.5 * B->fC, 0.5 * B->f10);
+            fightCamPan(obj, 0.5 * B->subStickX, 0.5 * B->subStickY);
         }
         if (!(arg1 & 0x10)) {
-            f32 t = B->f18 + B->f58;
-            fightCamDolly(obj, B, 0.0f, (t - B->f14) - B->f54, t);
+            f32 t = B->analogR + B->f58;
+            fightCamDolly(obj, B, 0.0f, (t - B->analogL) - B->f54, t);
         }
     }
 #undef B
@@ -1028,9 +1028,9 @@ typedef struct TexTest {
     s32 state;
     u32 flags;
     u16 no;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
+    s16 idx;
+    s16 pal;
+    s16 lod;
     s16 timer;
     s16 msg;
     u8 pad14[4];
@@ -1085,9 +1085,9 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
     extern void spriteCurSetSize(s32, s32);
     char *str = lbl_80196DD0;
     u16 *no = &obj->no;
-    s16 *idx = &obj->unkA;
-    s16 *pal = &obj->unkC;
-    s16 *lod = &obj->unkE;
+    s16 *idx = &obj->idx;
+    s16 *pal = &obj->pal;
+    s16 *lod = &obj->lod;
     s16 *timer = &obj->timer;
     s16 *msg = &obj->msg;
     Vec2S *pos = &obj->pos;

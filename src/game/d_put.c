@@ -8,7 +8,7 @@ typedef struct {
     u8 pad0[4];
     u16 flags;
     u8 unk6;
-    u8 unk7;
+    u8 texFlags;
     s16 x;
     s16 y;
     s16 z;
@@ -19,8 +19,8 @@ typedef struct {
     SprUV *uv;
     u8 unk1C;
     u8 idx;
-    u8 unk1E;
-    u8 unk1F;
+    u8 image;
+    u8 palette;
     f32 scale;
     f32 rx;
     f32 ry;
@@ -35,7 +35,7 @@ typedef struct {
 
 #define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
 
-typedef struct EffNode { struct EffNode *next; u16 flags; u8 active; u8 hi; f32 pos[3]; u32 *dataA; f32 *dataB; f32 f1C; f32 f20; u8 b24; u16 h26; s32 w28; } EffNode;
+typedef struct EffNode { struct EffNode *next; u16 flags; u8 active; u8 hi; f32 pos[3]; u32 *dataA; f32 *dataB; f32 f1C; f32 f20; u8 count; u16 tex; s32 w28; } EffNode;
 
 typedef struct EffIdTable { u16 cap; u16 count; u32 *vals; u16 *ids; } EffIdTable;
 typedef struct EffQueue { void *head[8]; void *tail[8]; } EffQueue;
@@ -89,7 +89,7 @@ typedef struct EffFonts {
 static EffFonts sEffFonts;
 static EffHeap sEffHeap;
 
-typedef struct EffSprite { void *next; u16 flags; u8 active; u8 hi; f32 pos[3]; f32 size[2]; s32 color; f32 *uv; u16 h24; u16 h26; s32 w28; f32 scale; } EffSprite;
+typedef struct EffSprite { void *next; u16 flags; u8 active; u8 hi; f32 pos[3]; f32 size[2]; s32 color; f32 *uv; u16 h24; u16 tex; s32 w28; f32 scale; } EffSprite;
 
 typedef struct EffList { u32 flags; EffNode *head0; EffNode *tail0; EffNode *head1; EffNode *tail1; } EffList;
 typedef struct { s16 r, g, b, a; } T8_800A;
@@ -108,18 +108,18 @@ typedef struct S800B0598 {
     f32 f30;
     f32 f34;
     s32 i38;
-    struct Glyph *i3C;
+    struct Glyph *glyph;
     s32 i40;
-    s32 i44;
+    s32 start;
     u8 *cur;
-    s8 c4C;
-    s8 c4D;
-    s8 c4E;
-    s8 c4F;
+    s8 width;
+    s8 height;
+    s8 depth;
+    s8 font;
     u8 c50;
-    u8 c51;
+    u8 texIdx;
     u8 c52;
-    u8 c53;
+    u8 palette;
 } S800B0598;
 
 static inline void initTextCtxFont(S800B0598 *ctx, s8 sx, s8 sy, u32 flags, u8 font) {
@@ -128,14 +128,14 @@ static inline void initTextCtxFont(S800B0598 *ctx, s8 sx, s8 sy, u32 flags, u8 f
     ctx->flags = flags;
     ctx->w = ctx->y = ctx->f30 = ctx->f34 = 0.0f;
     ctx->i38 = 0;
-    ctx->i3C = 0;
+    ctx->glyph = 0;
     ctx->i40 = 0;
-    ctx->i44 = 0;
+    ctx->start = 0;
     ctx->cur = 0;
-    ctx->c4C = sx;
-    ctx->c4D = sy;
-    ctx->c4E = 0;
-    ctx->c4F = font;
+    ctx->width = sx;
+    ctx->height = sy;
+    ctx->depth = 0;
+    ctx->font = font;
 }
 
 extern f32 cos(f32);
@@ -159,9 +159,9 @@ typedef struct Obj800AB8D0 {
     u32 pad0;
     u16 flags;
     u8 active;
-    u8 unk7;
-    f32 *v8;
-    u32 *vC;
+    u8 lineWidth;
+    f32 *verts;
+    u32 *colors;
     u16 count;
 } Obj800AB8D0;
 typedef struct Pool800AB8D0 {
@@ -231,7 +231,7 @@ extern void textPutNumber(s32, s32);
 extern void spriteCurSetColor(s32);
 extern void PSMTXConcat(void *, void *, void *);
 typedef struct Pool800A5C { u8 pad[0xC]; u8 *head[8]; u8 **tail[8]; u8 pad4C[0x18]; u8 *start; u8 *cur; s32 used; s32 count; } Pool800A5C;
-typedef struct Ent800A5C { void *next; s16 a; u8 b; u8 c; s16 d8; s16 dA; s16 dC; s16 dE; s16 d10; s16 d12; s32 d14; s32 d18; u8 d1C; u8 d1D; u8 d1E; u8 d1F; f32 f20; f32 f24; f32 f28; f32 f2C; } Ent800A5C;
+typedef struct Ent800A5C { void *next; s16 flags; u8 b; u8 texFlags; s16 x; s16 y; s16 z; s16 id; s16 w; s16 h; s32 color; s32 uv; u8 d1C; u8 idx; u8 image; u8 palette; f32 scale; f32 rx; f32 ry; f32 rz; } Ent800A5C;
 
 void rotToAxis(f32 *out, f32 *in);
 typedef union { s8 s8; u8 u8; u16 u16; s16 s16; u32 u32; f32 f32; } GXWGPipeF;
@@ -253,9 +253,9 @@ static inline void GXPosition3f32_(f32 x, f32 y, f32 z) {
 
 void GXBegin(u32, u32, u16);
 void GXSetLineWidth(u32, u32);
-typedef struct Unk800A5 { u8 pad0[4]; u16 flags; u8 pad6[0x17]; s8 unk1D; s8 unk1E; s8 unk1F; } Unk800A5;
+typedef struct Unk800A5 { u8 pad0[4]; u16 flags; u8 pad6[0x17]; s8 idx; s8 image; s8 palette; } Unk800A5;
 typedef struct V3 { f32 x, y, z; } V3;
-typedef struct S800A58DC { u16 unk0; s16 unk2; void *unk4; void *unk8; f32 unkC; f32 unk10; s32 unk14; s32 unk18; s32 unk1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40; s32 unk44; s32 unk48; } S800A58DC;
+typedef struct S800A58DC { u16 cap; s16 count; void *vals; void *ids; f32 unkC; f32 unk10; s32 unk14; s32 unk18; s32 unk1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40; s32 unk44; s32 unk48; } S800A58DC;
 typedef struct IdTable800A { u16 cap; u16 count; u32 *vals; u16 *ids; } IdTable800A;
 
 static inline u32 IdTable800A_find(IdTable800A *t, u16 id) {
@@ -423,7 +423,7 @@ static inline void effLineBegin(u8 *node, void *mtx, u8 prev) {
     GXSetLineWidth(node[7], 5);
 }
 
-typedef struct EffMesh { struct EffMesh *next; u16 flags; u8 active; u8 hi; f32 *pos; u32 *colors; f32 *uv; u16 count; u16 h16; s32 w18; f32 *rot; f32 *scale; } EffMesh;
+typedef struct EffMesh { struct EffMesh *next; u16 flags; u8 active; u8 hi; f32 *pos; u32 *colors; f32 *uv; u16 count; u16 tex; s32 texFlags; f32 *rot; f32 *scale; } EffMesh;
 
 
 static inline void effPutColor(u32 **colors, u16 flags) {
@@ -514,7 +514,7 @@ static inline u8 *SndBuf711_putString(SndBuf711 **pb, const char *str) {
 
 typedef SndBuf711 SndObj;
 typedef struct SndSub68D8 { u8 p0[2]; u8 b2; u8 p3; u8 b4; u8 b5; u8 p6; u8 b7; s32 w8; } SndSub68D8;
-typedef struct SndO68D8 { void *unk0; s32 unk4; s32 unk8; f32 unkC; f32 unk10; f32 unk14; f32 unk18; s32 unk1C; SndSub68D8 *unk20; void *unk24; void *unk28; void *unk2C; u8 unk30; u8 unk31; u8 unk32; u8 unk33; u8 unk34; u8 unk35; u8 unk36; u8 unk37; } SndO68D8;
+typedef struct SndO68D8 { void *buf; s32 bufSize; s32 flags; f32 unkC; f32 unk10; f32 unk14; f32 unk18; s32 unk1C; SndSub68D8 *glyph; void *unk24; void *start; void *cur; u8 width; u8 height; u8 depth; u8 font; u8 unk34; u8 texIdx; u8 unk36; u8 palette; } SndO68D8;
 void textSetFont(u8);
 void textRomSetFlags(s32 arg0);
 void romFontLoad(s32 arg0);
@@ -922,7 +922,7 @@ void texSetIndirect(s32 arg0) {
 }
 
 void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
-    typedef struct O { u32 n; s32 type; u32 f8; u32 c; u32 d; u16 cnt; u16 pad; s32 tbl[1]; } O;
+    typedef struct O { u32 n; s32 type; u32 tlutFormat; u32 c; u32 d; u16 cnt; u16 pad; s32 tbl[1]; } O;
     extern void texSetTevYuv(void);
     extern void texSetIndirect(s32);
     extern s32 drawScreenCopy(s32);
@@ -1006,9 +1006,9 @@ void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
             {
                 u32 fl = ((u32)obj->type == 8) ? 0x10 : 0x100;
                 if (arg1 & 0x20) {
-                    GXInitTlutObj(sp64, ((s32 *)w)[arg4 + arg3 * (obj->cnt + 1)], obj->f8, (u16)fl);
+                    GXInitTlutObj(sp64, ((s32 *)w)[arg4 + arg3 * (obj->cnt + 1)], obj->tlutFormat, (u16)fl);
                 } else {
-                    GXInitTlutObj(sp64, ((s32 *)w)[arg4], obj->f8, (u16)fl);
+                    GXInitTlutObj(sp64, ((s32 *)w)[arg4], obj->tlutFormat, (u16)fl);
                 }
             }
             GXLoadTlut(sp64, 0);
@@ -1302,10 +1302,10 @@ void drawSetRenderMode(u32 arg, s32 arg1) {
 
 void texIdTableInit(S800A58DC *p, u16 n) {
     s32 pad[4];
-    p->unk0 = n;
-    p->unk2 = 0;
-    p->unk4 = (void *)heapAlloc(mainHeap, n << 2);
-    p->unk8 = (void *)heapAlloc(mainHeap, n << 1);
+    p->cap = n;
+    p->count = 0;
+    p->vals = (void *)heapAlloc(mainHeap, n << 2);
+    p->ids = (void *)heapAlloc(mainHeap, n << 1);
     p->unk2C = 0;
     *(s32 *)&p->unkC = 0;
     p->unk30 = 0;
@@ -1436,23 +1436,23 @@ u8 *spriteAlloc(u32 arg0, u32 arg1) {
     if (e != NULL) {
         sEffQueue.tail[arg0] = e;
         e->next = NULL;
-        e->a = 0;
+        e->flags = 0;
         e->b = 0;
         if (arg1 == 0) {
-            e->c = 0;
-            e->dC = 0;
-            e->dA = 0;
-            e->d8 = 0;
-            e->dE = 0;
-            e->d12 = 0;
-            e->d10 = 0;
-            e->d14 = -1;
-            e->d18 = 0;
-            e->d1F = 0;
-            e->d1E = 0;
-            e->d1D = 0;
-            e->f20 = lbl_80201160;
-            e->f2C = e->f28 = e->f24 = lbl_8020114C;
+            e->texFlags = 0;
+            e->z = 0;
+            e->y = 0;
+            e->x = 0;
+            e->id = 0;
+            e->h = 0;
+            e->w = 0;
+            e->color = -1;
+            e->uv = 0;
+            e->palette = 0;
+            e->image = 0;
+            e->idx = 0;
+            e->scale = lbl_80201160;
+            e->rz = e->ry = e->rx = lbl_8020114C;
         }
     }
     return (u8 *)e;
@@ -1511,9 +1511,9 @@ void spriteCurSetTex(s8 a, s8 b, s8 c) {
     extern Unk800A5 *spriteCur;
     Unk800A5 *p = spriteCur;
     if (p != NULL) {
-        p->unk1D = a;
-        p->unk1E = b;
-        p->unk1F = c;
+        p->idx = a;
+        p->image = b;
+        p->palette = c;
     }
 }
 
@@ -1701,7 +1701,7 @@ void spriteDraw(void *arg0, u32 arg1) {
         h = obj->h << 5;
     }
     if (obj->scale && w && h) {
-        texLoad((u32)grp, obj->unk7, x, obj->unk1E, obj->unk1F);
+        texLoad((u32)grp, obj->texFlags, x, obj->image, obj->palette);
         if ((u8)obj->flags != 0) {
             drawSetRenderMode((u8)obj->flags, -1);
         } else if (!(lbl_801FF700 & 0x80)) {
@@ -1823,7 +1823,7 @@ void textFlagsAnd(u32 arg0) {
         if (textCur->flags & 0x30) {
             textCur->flags &= arg0;
             if (!(textCur->flags & 0x30)) {
-                textSetFont(textCur->c4F);
+                textSetFont(textCur->font);
             }
         } else {
             textCur->flags &= arg0;
@@ -1844,8 +1844,8 @@ void textSetFont(u8 arg0) {
         if (arg0 >= 2) {
             arg0 = 0;
         }
-        textCur->c4F = arg0;
-        texLoad(sEffFonts.tex[arg0], 0x10, textCur->c51, textCur->c52, textCur->c53);
+        textCur->font = arg0;
+        texLoad(sEffFonts.tex[arg0], 0x10, textCur->texIdx, textCur->c52, textCur->palette);
         textRomTexture = 0;
     }
 }
@@ -1859,45 +1859,45 @@ void textObjInit(SndO68D8 *arg0, s32 arg1) {
     f32 z;
     textCur = (S800B0598 *)arg0;
     if (arg1 != 0) {
-        arg0->unk0 = heapAlloc(mainHeap, arg1);
-        arg0->unk4 = arg1;
-        arg0->unk28 = arg0->unk0;
-        arg0->unk2C = arg0->unk28;
-        memset(arg0->unk2C, 0, arg1);
+        arg0->buf = heapAlloc(mainHeap, arg1);
+        arg0->bufSize = arg1;
+        arg0->start = arg0->buf;
+        arg0->cur = arg0->start;
+        memset(arg0->cur, 0, arg1);
     } else {
-        arg0->unk2C = 0;
-        arg0->unk28 = 0;
-        arg0->unk0 = 0;
-        arg0->unk4 = 0;
+        arg0->cur = 0;
+        arg0->start = 0;
+        arg0->buf = 0;
+        arg0->bufSize = 0;
     }
-    arg0->unk8 = 0;
+    arg0->flags = 0;
     z = lbl_8020114C;
     arg0->unk18 = z;
     arg0->unk14 = z;
     arg0->unk10 = z;
     arg0->unkC = z;
     arg0->unk1C = 0;
-    arg0->unk20 = (SndSub68D8 *)lbl_80196940;
+    arg0->glyph = (SndSub68D8 *)lbl_80196940;
     arg0->unk24 = lbl_80196B74;
-    arg0->unk33 = 0;
-    arg0->unk37 = 0;
+    arg0->font = 0;
+    arg0->palette = 0;
     arg0->unk36 = 0;
-    arg0->unk35 = 0;
+    arg0->texIdx = 0;
 #define TEXT ((SndO68D8 *)textCur)
     if (textCur != NULL) {
-        if (TEXT->unk20 != NULL) {
-            TEXT->unk20->b4 = 0x10;
-            TEXT->unk20->b2 = 0x10;
-            TEXT->unk20->b7 = 0x10;
-            TEXT->unk20->b5 = 0x10;
+        if (TEXT->glyph != NULL) {
+            TEXT->glyph->b4 = 0x10;
+            TEXT->glyph->b2 = 0x10;
+            TEXT->glyph->b7 = 0x10;
+            TEXT->glyph->b5 = 0x10;
         }
-        TEXT->unk30 = 0x10;
-        TEXT->unk31 = 0x10;
-        TEXT->unk32 = 0;
+        TEXT->width = 0x10;
+        TEXT->height = 0x10;
+        TEXT->depth = 0;
     }
     if (textCur != NULL) {
-        if (TEXT->unk20 != NULL) {
-            TEXT->unk20->w8 = -1;
+        if (TEXT->glyph != NULL) {
+            TEXT->glyph->w8 = -1;
         }
     }
 #undef TEXT
@@ -2616,40 +2616,40 @@ void textPutSprite(u16 arg0, s16 arg1, s16 arg2, u32 arg3, s16 arg4, s16 arg5, u
 
 static inline void textSetSize(u8 w, u8 h) {
     if (textCur != NULL) {
-        if (textCur->i3C != NULL) {
-            textCur->i3C->pos[2].x = w;
-            textCur->i3C->pos[1].x = w;
-            textCur->i3C->pos[3].y = h;
-            textCur->i3C->pos[2].y = h;
+        if (textCur->glyph != NULL) {
+            textCur->glyph->pos[2].x = w;
+            textCur->glyph->pos[1].x = w;
+            textCur->glyph->pos[3].y = h;
+            textCur->glyph->pos[2].y = h;
         }
-        textCur->c4C = w;
-        textCur->c4D = h;
+        textCur->width = w;
+        textCur->height = h;
     }
 }
 
 static inline void textSetSizeDepth(u8 w, u8 h, u8 z) {
     if (textCur != NULL) {
-        if (textCur->i3C != NULL) {
-            textCur->i3C->pos[2].x = w;
-            textCur->i3C->pos[1].x = w;
-            textCur->i3C->pos[3].y = h;
-            textCur->i3C->pos[2].y = h;
+        if (textCur->glyph != NULL) {
+            textCur->glyph->pos[2].x = w;
+            textCur->glyph->pos[1].x = w;
+            textCur->glyph->pos[3].y = h;
+            textCur->glyph->pos[2].y = h;
         }
-        textCur->c4C = w;
-        textCur->c4D = h;
-        textCur->c4E = z;
+        textCur->width = w;
+        textCur->height = h;
+        textCur->depth = z;
     }
 }
 
 static inline void textSetDepth(u8 z) {
     if (textCur != NULL) {
-        textCur->c4E = z;
+        textCur->depth = z;
     }
 }
 
 static inline void textSetColor(u32 color) {
-    if (textCur != NULL && textCur->i3C != NULL) {
-        textCur->i3C->color = color;
+    if (textCur != NULL && textCur->glyph != NULL) {
+        textCur->glyph->color = color;
     }
 }
 
@@ -2669,13 +2669,13 @@ static inline void glyphSetAlpha(Glyph *glyph, u8 a) {
 
 static inline void textSetRGB(u8 r, u8 g, u8 b) {
     if (textCur != NULL) {
-        glyphSetRGB(textCur->i3C, r, g, b);
+        glyphSetRGB(textCur->glyph, r, g, b);
     }
 }
 
 static inline void textSetAlpha(u8 a) {
     if (textCur != NULL) {
-        glyphSetAlpha(textCur->i3C, a);
+        glyphSetAlpha(textCur->glyph, a);
     }
 }
 
@@ -2684,7 +2684,7 @@ static inline void textSetFlags(u32 flags) {
         if (textCur->flags & 0x30) {
             textCur->flags = flags;
             if (!(textCur->flags & 0x30)) {
-                textSetFont(textCur->c4F);
+                textSetFont(textCur->font);
             }
         } else {
             textCur->flags = flags;
@@ -2694,60 +2694,60 @@ static inline void textSetFlags(u32 flags) {
 
 static inline void textSetTexArgs(u8 a, u8 b, u8 c) {
     if (textCur != NULL) {
-        textCur->c51 = a;
+        textCur->texIdx = a;
         textCur->c52 = b;
-        textCur->c53 = c;
+        textCur->palette = c;
     }
 }
 
 static inline Ent800A5C *spriteInit(Ent800A5C *e) {
     e->next = NULL;
     e->b = 0;
-    e->c = 0;
-    e->dC = 0;
-    e->d18 = 0;
-    e->f20 = 1.0f;
-    e->f2C = e->f28 = e->f24 = 0.0f;
+    e->texFlags = 0;
+    e->z = 0;
+    e->uv = 0;
+    e->scale = 1.0f;
+    e->rz = e->ry = e->rx = 0.0f;
     return e;
 }
 
 static inline void spriteSetId(Ent800A5C *e, u16 id) {
     if (e != NULL) {
-        e->dE = id;
+        e->id = id;
     }
 }
 
 static inline void spriteSetFlags(Ent800A5C *e, u16 flags) {
     if (e != NULL) {
-        e->a = flags;
+        e->flags = flags;
     }
 }
 
 static inline void spriteSetPos(Ent800A5C *e, s16 x, s16 y) {
     if (e != NULL) {
-        e->d8 = x;
-        e->dA = y;
+        e->x = x;
+        e->y = y;
     }
 }
 
 static inline void spriteSetColor(Ent800A5C *e, s32 color) {
     if (e != NULL) {
-        e->d14 = color;
+        e->color = color;
     }
 }
 
 static inline void spriteSetSize(Ent800A5C *e, s16 w, s16 h) {
     if (e != NULL) {
-        e->d10 = w;
-        e->d12 = h;
+        e->w = w;
+        e->h = h;
     }
 }
 
 static inline void spriteSetTexArgs(Ent800A5C *e, u8 a, u8 b, u8 c) {
     if (e != NULL) {
-        e->d1D = a;
-        e->d1E = b;
-        e->d1F = c;
+        e->idx = a;
+        e->image = b;
+        e->palette = c;
     }
 }
 
@@ -2768,19 +2768,19 @@ u8 *textRunCommand(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
     extern void drawSetScissor(s16, s16, s16, s16);
     u8 *p;
 
-    if ((ctx->unk8 & 0x30) && !(textRomFlags & 0x30)) {
-        if (ctx->unk8 & 0x10) {
+    if ((ctx->flags & 0x30) && !(textRomFlags & 0x30)) {
+        if (ctx->flags & 0x10) {
             romFontLoad(0);
         } else {
             romFontLoad(1);
         }
         fn_800AFCDC();
     }
-    if ((ctx->unk8 & 0x80) && (textRomFlags & 0x30)) {
+    if ((ctx->flags & 0x80) && (textRomFlags & 0x30)) {
         if (romFontFree() != 0) {
-            ctx->unk8 &= ~0x80;
+            ctx->flags &= ~0x80;
         } else {
-            ctx->unk8 &= ~0xF0;
+            ctx->flags &= ~0xF0;
         }
     }
 
@@ -2788,7 +2788,7 @@ u8 *textRunCommand(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
     case 0:
         break;
     case 0x81:
-        if (ctx->unk8 & 0x30) {
+        if (ctx->flags & 0x30) {
             textDrawRomString((S800B0598 *)ctx, (u8 *)readBytesBE(str + 1, 4), cobj);
         } else {
             textDrawString((S800B0598 *)ctx, (u8 *)readBytesBE(str + 1, 4), cobj);
@@ -2796,7 +2796,7 @@ u8 *textRunCommand(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         str += 5;
         break;
     case 0x82:
-        if (ctx->unk8 & 0x30) {
+        if (ctx->flags & 0x30) {
             textDrawRomString((S800B0598 *)ctx, str + 2, cobj);
         } else {
             textDrawString((S800B0598 *)ctx, str + 2, cobj);
@@ -2866,7 +2866,7 @@ u8 *textRunCommand(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         break;
     case 0x92:
         textSetTexArgs(str[1], str[2], str[3]);
-        textSetFont(ctx->unk33);
+        textSetFont(ctx->font);
         str += 4;
         break;
     case 0x93: {
@@ -2975,7 +2975,7 @@ u8 *textRunCommand(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         setVtxDescList((s32 *)spriteVtxDesc);
         spriteDraw(spr, (u32)HSD_CObjGetCurrent());
         setVtxDescList(ctx->unk24);
-        textSetFont(ctx->unk33);
+        textSetFont(ctx->font);
         str += 18;
         break;
     }
@@ -3021,7 +3021,7 @@ void textDrawString(S800B0598 *ctx, u8 *str, s32 cobj) {
             break;
         }
         if ((ctx->flags & 2) && first) {
-            ctx->w = textMeasureString(str, ctx->c4C, ctx->c4D, ctx->flags, ctx->c4F, size);
+            ctx->w = textMeasureString(str, ctx->width, ctx->height, ctx->flags, ctx->font, size);
             first = 0;
         }
         switch (c) {
@@ -3029,50 +3029,50 @@ void textDrawString(S800B0598 *ctx, u8 *str, s32 cobj) {
         case 10:
             first = 1;
             ctx->w = ctx->f30;
-            ctx->y += (f32)ctx->c4D;
+            ctx->y += (f32)ctx->height;
             break;
         default:
             idx = fontGlyphTable[c - 0x20];
             if (c > 0x20) {
-                if (textCur != NULL && textCur->i3C != NULL) {
-                    if (sEffFonts.cell[(u8)textCur->c4F][3] != 0) {
-                        textCur->i3C->uv[0].x = textCur->i3C->uv[3].x = 0;
-                        textCur->i3C->uv[0].y = textCur->i3C->uv[1].y = 0;
-                        textCur->i3C->uv[1].x = textCur->i3C->uv[2].x = 0x80;
-                        textCur->i3C->uv[2].y = textCur->i3C->uv[3].y = 0x80;
-                        texLoad(sEffFonts.tex[(u8)textCur->c4F], 0x10, textCur->c51, (u8)idx, textCur->c53);
+                if (textCur != NULL && textCur->glyph != NULL) {
+                    if (sEffFonts.cell[(u8)textCur->font][3] != 0) {
+                        textCur->glyph->uv[0].x = textCur->glyph->uv[3].x = 0;
+                        textCur->glyph->uv[0].y = textCur->glyph->uv[1].y = 0;
+                        textCur->glyph->uv[1].x = textCur->glyph->uv[2].x = 0x80;
+                        textCur->glyph->uv[2].y = textCur->glyph->uv[3].y = 0x80;
+                        texLoad(sEffFonts.tex[(u8)textCur->font], 0x10, textCur->texIdx, (u8)idx, textCur->palette);
                     } else {
-                        u8 col = (u8)idx % sEffFonts.cell[(u8)textCur->c4F][2];
-                        u8 row = (u8)idx / sEffFonts.cell[(u8)textCur->c4F][2];
-                        textCur->i3C->uv[0].x = textCur->i3C->uv[3].x = col * sEffFonts.cell[(u8)textCur->c4F][0];
-                        textCur->i3C->uv[1].x = textCur->i3C->uv[2].x = (col + 1) * sEffFonts.cell[(u8)textCur->c4F][0];
-                        textCur->i3C->uv[0].y = textCur->i3C->uv[1].y = row * sEffFonts.cell[(u8)textCur->c4F][1];
-                        textCur->i3C->uv[2].y = textCur->i3C->uv[3].y = (row + 1) * sEffFonts.cell[(u8)textCur->c4F][1];
+                        u8 col = (u8)idx % sEffFonts.cell[(u8)textCur->font][2];
+                        u8 row = (u8)idx / sEffFonts.cell[(u8)textCur->font][2];
+                        textCur->glyph->uv[0].x = textCur->glyph->uv[3].x = col * sEffFonts.cell[(u8)textCur->font][0];
+                        textCur->glyph->uv[1].x = textCur->glyph->uv[2].x = (col + 1) * sEffFonts.cell[(u8)textCur->font][0];
+                        textCur->glyph->uv[0].y = textCur->glyph->uv[1].y = row * sEffFonts.cell[(u8)textCur->font][1];
+                        textCur->glyph->uv[2].y = textCur->glyph->uv[3].y = (row + 1) * sEffFonts.cell[(u8)textCur->font][1];
                     }
                 }
-                if ((ctx->flags & 1) && sEffFonts.widths[(u8)ctx->c4F] != NULL) {
-                    ctx->w -= (f32)ctx->c4C * sEffFonts.widths[(u8)ctx->c4F][(idx >> 8) & 0xFF].left;
+                if ((ctx->flags & 1) && sEffFonts.widths[(u8)ctx->font] != NULL) {
+                    ctx->w -= (f32)ctx->width * sEffFonts.widths[(u8)ctx->font][(idx >> 8) & 0xFF].left;
                 }
                 m[0][3] = ctx->w;
                 m[1][3] = ctx->y;
-                m[2][3] = (f32)ctx->c4E - 128.0f;
+                m[2][3] = (f32)ctx->depth - 128.0f;
                 GXLoadPosMtxImm(m, 0);
-                glyph = ctx->i3C;
+                glyph = ctx->glyph;
                 GXBegin(0x80, 0, 4);
                 drawQuad(glyph->pos, &glyph->color, glyph->uv);
             }
-            if ((ctx->flags & 1) && sEffFonts.widths[(u8)ctx->c4F] != NULL) {
-                ctx->w += (f32)ctx->c4C * sEffFonts.widths[(u8)ctx->c4F][(idx >> 8) & 0xFF].right;
+            if ((ctx->flags & 1) && sEffFonts.widths[(u8)ctx->font] != NULL) {
+                ctx->w += (f32)ctx->width * sEffFonts.widths[(u8)ctx->font][(idx >> 8) & 0xFF].right;
             } else {
-                ctx->w += (f32)ctx->c4C;
+                ctx->w += (f32)ctx->width;
             }
             break;
         case 32:
             if (ctx->flags & 1) {
-                adv = 0.5f * (f32)ctx->c4C;
+                adv = 0.5f * (f32)ctx->width;
                 ctx->w += (f32)adv;
             } else {
-                ctx->w += (f32)ctx->c4C;
+                ctx->w += (f32)ctx->width;
             }
             break;
         }
@@ -3113,7 +3113,7 @@ f32 textMeasureString(u8 *str, s8 sx, s8 sy, u32 flags, u8 font, f32 *out) {
         case 13:
         case 10:
             ctx->w = ctx->f30;
-            ctx->y += (f32) ctx->c4D;
+            ctx->y += (f32) ctx->height;
             if (maxH < ctx->y) {
                 maxH = ctx->y;
             }
@@ -3121,21 +3121,21 @@ f32 textMeasureString(u8 *str, s8 sx, s8 sy, u32 flags, u8 font, f32 *out) {
             break;
         default:
             glyph = fontGlyphTable[c - 0x20];
-            if (c > 0x20 && (ctx->flags & 1) && fontTable.widths[(u8) ctx->c4F] != NULL) {
-                ctx->w -= (f32) ctx->c4C * fontTable.widths[(u8) ctx->c4F][(glyph >> 8) & 0xFF].left;
+            if (c > 0x20 && (ctx->flags & 1) && fontTable.widths[(u8) ctx->font] != NULL) {
+                ctx->w -= (f32) ctx->width * fontTable.widths[(u8) ctx->font][(glyph >> 8) & 0xFF].left;
             }
-            if ((ctx->flags & 1) && fontTable.widths[(u8) ctx->c4F] != NULL) {
-                ctx->w += (f32) ctx->c4C * fontTable.widths[(u8) ctx->c4F][(glyph >> 8) & 0xFF].right;
+            if ((ctx->flags & 1) && fontTable.widths[(u8) ctx->font] != NULL) {
+                ctx->w += (f32) ctx->width * fontTable.widths[(u8) ctx->font][(glyph >> 8) & 0xFF].right;
             } else {
-                ctx->w += (f32) ctx->c4C;
+                ctx->w += (f32) ctx->width;
             }
             break;
         case 32:
             if (ctx->flags & 1) {
-                adv = 0.5f * (f32) ctx->c4C;
+                adv = 0.5f * (f32) ctx->width;
                 ctx->w += (f32) adv;
             } else {
-                ctx->w += (f32) ctx->c4C;
+                ctx->w += (f32) ctx->width;
             }
             break;
         }
@@ -3157,12 +3157,12 @@ static inline SndO68D8 *getTextObj(char *gobj) {
 
 /* run a text object's command buffer */
 static inline void drawTextObj(SndO68D8 *text) {
-    u8 *str = text->unk28;
+    u8 *str = text->start;
     if (str != NULL) {
-        DCFlushRange(str, text->unk4);
+        DCFlushRange(str, text->bufSize);
         drawSetVtxDesc(text->unk24);
         GXSetCurrentMtx(0);
-        textSetFont(text->unk33);
+        textSetFont(text->font);
         drawSetRenderMode(0x16, -1);
         while (*str != 0) {
             str = textRunCommand(text, str, 0, (int)HSD_CObjGetCurrent());
@@ -3188,7 +3188,7 @@ void drawSpritesAndText(char *arg0, unsigned int arg1) {
                 spriteDraw(spr, (u32)HSD_CObjGetCurrent());
             }
             if (i == 2) {
-                if (!(obj->unk8 & 4)) {
+                if (!(obj->flags & 4)) {
                     drawScreenCopy(6);
                     drawScreenCopy(8);
                     drawScreenCopy(9);
@@ -3198,7 +3198,7 @@ void drawSpritesAndText(char *arg0, unsigned int arg1) {
                 setVtxDescList((s32 *)(base + 0x1D4));
             }
         }
-        if (obj->unk8 & 4) {
+        if (obj->flags & 4) {
             drawScreenCopy(7);
             drawScreenCopy(8);
             drawScreenCopy(9);
@@ -3395,7 +3395,7 @@ s32 drawCamCreate(s32 arg0) {
 
 typedef struct Pool800AA { u8 pad[0x64]; u8 *start; u8 *cur; s32 used; s32 count; } Pool800AA;
 typedef struct Hdr800AA { u8 pad[0xC]; u8 *head; u8 **tail; } Hdr800AA;
-typedef struct Ent800AA { u8 *next; s16 a; u8 b; u8 c; s16 d8; s16 dA; s16 dC; s16 dE; s16 d10; s16 d12; s32 d14; s32 d18; u8 d1C; u8 d1D; u8 d1E; u8 d1F; f32 f20; f32 f24; f32 f28; f32 f2C; } Ent800AA;
+typedef struct Ent800AA { u8 *next; s16 flags; u8 b; u8 texFlags; s16 x; s16 y; s16 z; s16 id; s16 w; s16 h; s32 color; s32 uv; u8 d1C; u8 idx; u8 image; u8 palette; f32 scale; f32 rx; f32 ry; f32 rz; } Ent800AA;
 void spriteListReset(void) {
     extern s32 spriteCur;
     extern s32 spriteListCur;
@@ -3426,25 +3426,25 @@ u8 *spriteListAdd(u32 arg0) {
     if (e != NULL) {
         spriteListCur->tail = (u8 **)e;
         e->next = NULL;
-        e->a = 0;
+        e->flags = 0;
         e->b = 0;
         if (arg0 == 0) {
-            e->c = 0;
-            e->dC = 0;
-            e->dA = 0;
-            e->d8 = 0;
-            e->dE = 0;
-            e->d12 = 0;
-            e->d10 = 0;
-            e->d14 = -1;
-            e->d18 = 0;
-            e->d1F = 0;
-            e->d1E = 0;
-            e->d1D = 0;
-            e->f20 = 1.0f;
-            e->f24 = 0.0f;
-            e->f28 = 0.0f;
-            e->f2C = 0.0f;
+            e->texFlags = 0;
+            e->z = 0;
+            e->y = 0;
+            e->x = 0;
+            e->id = 0;
+            e->h = 0;
+            e->w = 0;
+            e->color = -1;
+            e->uv = 0;
+            e->palette = 0;
+            e->image = 0;
+            e->idx = 0;
+            e->scale = 1.0f;
+            e->rx = 0.0f;
+            e->ry = 0.0f;
+            e->rz = 0.0f;
         }
     }
     return (u8 *)e;
@@ -3814,34 +3814,34 @@ void primAddLineStrip(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
     o = primAlloc(2);
     if (o != NULL) {
         if (flags & 0x200) {
-            o->v8 = EffHeapTake(count * 12);
-            if (o->v8 == NULL) {
+            o->verts = EffHeapTake(count * 12);
+            if (o->verts == NULL) {
                 o->active = 0;
                 return;
             }
             for (i = 0; i < count; i++) {
-                o->v8[i * 3] = verts[i * 3];
-                o->v8[i * 3 + 1] = verts[i * 3 + 1];
-                o->v8[i * 3 + 2] = verts[i * 3 + 2];
+                o->verts[i * 3] = verts[i * 3];
+                o->verts[i * 3 + 1] = verts[i * 3 + 1];
+                o->verts[i * 3 + 2] = verts[i * 3 + 2];
             }
             if (!(flags & 0x100)) {
-                o->vC = EffHeapTake(count * 4);
-                if (o->vC == NULL) {
+                o->colors = EffHeapTake(count * 4);
+                if (o->colors == NULL) {
                     o->active = 0;
                     return;
                 }
                 for (i = 0; i < count; i++) {
-                    o->vC[i] = colors[i];
+                    o->colors[i] = colors[i];
                 }
             } else {
-                o->vC = colors;
+                o->colors = colors;
             }
         } else {
-            o->v8 = verts;
-            o->vC = colors;
+            o->verts = verts;
+            o->colors = colors;
         }
         o->count = count;
-        o->unk7 = type;
+        o->lineWidth = type;
         o->flags = flags;
         Q800AB8D0_append(o);
     }
@@ -3878,7 +3878,7 @@ EffSprite *primAddSprite(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5,
             node->uv = NULL;
         }
         node->h24 = arg0;
-        node->h26 = arg4;
+        node->tex = arg4;
         node->w28 = arg5;
         node->scale = scale;
         node->flags = arg7 & ~0x100;
@@ -3958,8 +3958,8 @@ void primAddTriStrip(void *verts, void *colors, void *uv, void *rot, void *scale
             o->scale = scale;
         }
         o->count = count;
-        o->h16 = tex;
-        o->w18 = arg7;
+        o->tex = tex;
+        o->texFlags = arg7;
         o->flags = flags;
         o->hi = tex >> 24;
         Q800AB8D0_append((Obj800AB8D0 *)o);
@@ -4036,8 +4036,8 @@ void primAddTriFan(void *verts, void *colors, void *uv, void *rot, void *scale, 
             o->scale = scale;
         }
         o->count = count;
-        o->h16 = tex;
-        o->w18 = arg7;
+        o->tex = tex;
+        o->texFlags = arg7;
         o->flags = flags;
         o->hi = tex >> 24;
         Q800AB8D0_append((Obj800AB8D0 *)o);
@@ -4130,8 +4130,8 @@ void primAddDisc(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
     }
     node->f1C = f1;
     node->f20 = f2;
-    node->b24 = count;
-    node->h26 = arg4;
+    node->count = count;
+    node->tex = arg4;
     node->w28 = arg5;
     node->flags = flags;
     node->hi = arg4 >> 24;
@@ -4195,7 +4195,7 @@ void primDrawSprite(void *arg0, f32 *arg1, u8 prev) {
     f32 sz;
     f32 x0, y0, x1, y1;
 
-    texLoad(texIdFind(obj->h26), obj->hi, ((u8 *)&obj->w28)[1], ((u8 *)&obj->w28)[2], ((u8 *)&obj->w28)[3]);
+    texLoad(texIdFind(obj->tex), obj->hi, ((u8 *)&obj->w28)[1], ((u8 *)&obj->w28)[2], ((u8 *)&obj->w28)[3]);
     PSMTXIdentity(trans);
     mtxSetTrans(trans, obj->pos[0], obj->pos[1], obj->pos[2]);
     PSMTXConcat(arg1, trans, trans);
@@ -4329,7 +4329,7 @@ void primDrawTriStrip(EffMesh *mesh, void *arg1) {
     f32 *pos = mesh->pos;
     u32 *colors = mesh->colors;
     f32 *uv = mesh->uv;
-    texLoad(texIdFind(mesh->h16), mesh->hi, ((u8 *)&mesh->w18)[1], ((u8 *)&mesh->w18)[2], ((u8 *)&mesh->w18)[3]);
+    texLoad(texIdFind(mesh->tex), mesh->hi, ((u8 *)&mesh->texFlags)[1], ((u8 *)&mesh->texFlags)[2], ((u8 *)&mesh->texFlags)[3]);
     if (mesh->rot != NULL || mesh->scale != NULL) {
         PSMTXIdentity(m);
         if (mesh->rot != NULL) {
@@ -4381,7 +4381,7 @@ void primDrawTriFan(EffMesh *mesh, void *arg1) {
     f32 *pos = mesh->pos;
     u32 *colors = mesh->colors;
     f32 *uv = mesh->uv;
-    texLoad(texIdFind(mesh->h16), mesh->hi, ((u8 *)&mesh->w18)[1], ((u8 *)&mesh->w18)[2], ((u8 *)&mesh->w18)[3]);
+    texLoad(texIdFind(mesh->tex), mesh->hi, ((u8 *)&mesh->texFlags)[1], ((u8 *)&mesh->texFlags)[2], ((u8 *)&mesh->texFlags)[3]);
     if (mesh->rot != NULL || mesh->scale != NULL) {
         PSMTXIdentity(m);
         if (mesh->rot != NULL) {
@@ -4596,21 +4596,21 @@ void primGXProc(u8 *arg0, u32 arg1) {
                     break;
                 case 3: {
                     u16 *tex;
-                    if (*(tex = &node->h26) == 0 && (node->hi & 0xF0)) fogOff();
+                    if (*(tex = &node->tex) == 0 && (node->hi & 0xF0)) fogOff();
                     primDrawSprite(node, p, prev);
                     if (*tex == 0 && (node->hi & 0xF0)) fogOn();
                     break;
                 }
                 case 4: {
                     u16 *tex;
-                    if (*(tex = &((EffMesh *)node)->h16) == 0 && (node->hi & 0xF0)) fogOff();
+                    if (*(tex = &((EffMesh *)node)->tex) == 0 && (node->hi & 0xF0)) fogOff();
                     primDrawTriStrip(node, p, prev);
                     if (*tex == 0 && (node->hi & 0xF0)) fogOn();
                     break;
                 }
                 case 5: {
                     u16 *tex;
-                    if (*(tex = &((EffMesh *)node)->h16) == 0 && (node->hi & 0xF0)) fogOff();
+                    if (*(tex = &((EffMesh *)node)->tex) == 0 && (node->hi & 0xF0)) fogOff();
                     primDrawTriFan(node, p, prev);
                     if (*tex == 0 && (node->hi & 0xF0)) fogOn();
                     break;
@@ -4620,7 +4620,7 @@ void primGXProc(u8 *arg0, u32 arg1) {
                     break;
                 case 7: {
                     u16 *tex;
-                    if (*(tex = &node->h26) == 0 && (node->hi & 0xF0)) fogOff();
+                    if (*(tex = &node->tex) == 0 && (node->hi & 0xF0)) fogOff();
                     primDrawDisc(node, p, prev);
                     if (*tex == 0 && (node->hi & 0xF0)) fogOn();
                     break;
@@ -5104,12 +5104,12 @@ void textRomSetTexture(u32 arg0, s32 arg1) {
 }
 
 static inline Glyph *textGetGlyph(S800B0598 *ctx) {
-    return ctx->i3C;
+    return ctx->glyph;
 }
 
 /* scale from the font's own cell width to the text's character width */
 static inline f32 textGetWidthRatio(S800B0598 *ctx) {
-    return (f32)ctx->c4C / (f32)*(u16 *)(romFontData + 0xC);
+    return (f32)ctx->width / (f32)*(u16 *)(romFontData + 0xC);
 }
 
 void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2) {
@@ -5152,7 +5152,7 @@ void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2) {
         ratio = textGetWidthRatio(ctx);
         while ((ch = *s) != 0) {
             if ((ctx->flags & 2) && first) {
-                ctx->w = textMeasureRomString(s, ctx->c4C, ctx->c4D, ctx->flags, size);
+                ctx->w = textMeasureRomString(s, ctx->width, ctx->height, ctx->flags, size);
                 first = 0;
             }
             switch (ch) {
@@ -5161,12 +5161,12 @@ void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2) {
                 first = 1;
                 s++;
                 ctx->w = ctx->f30;
-                ctx->y += (f32)ctx->c4D;
+                ctx->y += (f32)ctx->height;
                 break;
             default:
                 m[0][3] = ctx->w;
                 m[1][3] = ctx->y;
-                m[2][3] = (f32)ctx->c4E - 128.0f;
+                m[2][3] = (f32)ctx->depth - 128.0f;
                 GXLoadPosMtxImm(m, 0);
                 if (textRomFlags & 0xF) {
                     if (romFontTexels != NULL) {
@@ -5216,7 +5216,7 @@ void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2) {
                 if (ctx->flags & 1) {
                     adv = (f32)width * ratio;
                 } else {
-                    adv = ctx->c4C;
+                    adv = ctx->width;
                 }
                 ctx->w += (f32)adv;
                 break;
@@ -5224,7 +5224,7 @@ void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2) {
                 if (ctx->flags & 1) {
                     adv = 10.0f * ratio;
                 } else {
-                    adv = ctx->c4C;
+                    adv = ctx->width;
                 }
                 s++;
                 ctx->w += (f32)adv;
@@ -5258,7 +5258,7 @@ f32 textMeasureRomString(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     initTextCtxFont(ctx, arg1, arg2, arg3, 0);
     saved = textCur;
     textCur = ctx;
-    ratio = (f32) ctx->c4C / (f32) *(u16 *)(romFontData + 0xC);
+    ratio = (f32) ctx->width / (f32) *(u16 *)(romFontData + 0xC);
     while (*arg0 != 0 && more != 0) {
         if (maxW < ctx->w) {
             maxW = ctx->w;
@@ -5267,7 +5267,7 @@ f32 textMeasureRomString(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
         case 13:
         case 10:
             ctx->w = ctx->f30;
-            ctx->y += (f32) ctx->c4D;
+            ctx->y += (f32) ctx->height;
             if (maxH < ctx->y) {
                 maxH = ctx->y;
             }
@@ -5279,7 +5279,7 @@ f32 textMeasureRomString(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
             if (ctx->flags & 1) {
                 adv = (f32) tmp * ratio;
             } else {
-                adv = ctx->c4C;
+                adv = ctx->width;
             }
             ctx->w += (f32) adv;
             break;
@@ -5287,7 +5287,7 @@ f32 textMeasureRomString(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
             if (ctx->flags & 1) {
                 adv = 10.0f * ratio;
             } else {
-                adv = ctx->c4C;
+                adv = ctx->width;
             }
             arg0++;
             ctx->w += (f32) adv;
