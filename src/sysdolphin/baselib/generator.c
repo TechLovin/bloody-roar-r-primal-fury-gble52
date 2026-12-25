@@ -877,6 +877,8 @@ void *fn_8016BC70(s32 linkNo, s32 bank, s32 id) {
             gp->aux.line.y2 = lbl_801FCB78[bank][id]->param2;
             gp->aux.line.z2 = lbl_801FCB78[bank][id]->param3;
             break;
+        case 2:
+            break;
         case 6:
         case 7:
             if (0.0f == lbl_801FCB78[bank][id]->param1 && 0.0f == lbl_801FCB78[bank][id]->param2) {

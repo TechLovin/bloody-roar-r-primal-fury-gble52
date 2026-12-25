@@ -1279,7 +1279,7 @@ static inline void resetButtonConfig(ButtonConfig *config) {
 s32 fn_8005DF9C(u32 arg0, s32 arg1) {
     GameOptions *options = (GameOptions *)lbl_801AC6B0;
     switch (arg0) {
-    case 0:
+    case 1:
         options->opt[0] = 3;
         options->opt[1] = 3;
         options->opt[2] = 2;
@@ -1288,10 +1288,10 @@ s32 fn_8005DF9C(u32 arg0, s32 arg1) {
         options->opt[5] = 1;
         options->opt[6] = 1;
         break;
-    case 1:
+    case 2:
         resetButtonConfig(&options->config[arg1]);
         break;
-    case 2: {
+    case 3: {
         s16 *wait, *volumeB, *volumeA;
         volumeA = &options->opt[9];
         volumeB = &options->opt[10];
@@ -1313,14 +1313,14 @@ s32 fn_8005DF9C(u32 arg0, s32 arg1) {
         fn_8008E7AC(*volumeA);
         break;
     }
-    case 3:
+    case 4:
         options->opt[18] = 1;
         options->opt[19] = 1;
         break;
-    case 4:
+    case 5:
         options->opt[20] = 0;
         break;
-    case 5:
+    case 9:
         lbl_801AC6B0[0x75] = 0;
         lbl_801AC6B0[0x76] = 0;
         lbl_801AC6B0[0x77] = 0;
@@ -1329,11 +1329,6 @@ s32 fn_8005DF9C(u32 arg0, s32 arg1) {
         lbl_801AC6B0[0x7A] = 0;
         lbl_801AC6B0[0x7B] = 0;
         lbl_801AC6B0[0x7C] = 0;
-        break;
-    case 6:
-    case 7:
-    case 8:
-    case 9:
         break;
     }
     return 0;

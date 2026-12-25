@@ -491,16 +491,16 @@ void fn_80043614(f32 *out, f32 *a, f32 *b, s32 t0, s32 t1, s32 mode, s32 t)
         return;
     }
     switch (mode) {
-    case -6:
+    case 0:
         u = (f32)(t1 - t) / (f32)(t1 - t0);
         camVecLerp((CamVec *)out, (CamVec *)a, (CamVec *)b, u);
         return;
-    case -5:
+    case -1:
         u = (f32)(t1 - t) / (f32)(t1 - t0);
         u = u * u;
         camVecLerp((CamVec *)out, (CamVec *)a, (CamVec *)b, u);
         return;
-    case -4:
+    case -2:
         u = (f32)(t1 - t) / (f32)(t1 - t0);
         u = u * u;
         u = u * u;
@@ -513,18 +513,18 @@ void fn_80043614(f32 *out, f32 *a, f32 *b, s32 t0, s32 t1, s32 mode, s32 t)
         u = u * u;
         camVecLerp((CamVec *)out, (CamVec *)a, (CamVec *)b, u);
         return;
-    case -2:
+    case -4:
         u = 1.0 - (f32)(t1 - t) / (f32)(t1 - t0);
         u = u * u;
         camVecLerp((CamVec *)out, (CamVec *)a, (CamVec *)b, u);
         return;
-    case -1:
+    case -5:
         u = 1.0 - (f32)(t1 - t) / (f32)(t1 - t0);
         u = u * u;
         u = u * u;
         camVecLerp((CamVec *)out, (CamVec *)a, (CamVec *)b, u);
         return;
-    case 0:
+    case -6:
         u = 1.0 - (f32)(t1 - t) / (f32)(t1 - t0);
         u = u * u;
         u = u * u;

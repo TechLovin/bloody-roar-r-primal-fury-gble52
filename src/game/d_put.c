@@ -3728,14 +3728,13 @@ void *fn_800AB49C(u8 type) {
     }
     if (lbl_801FF70C != NULL) {
         switch (type) {
-        case 0: p = fn_800A5BB8(0x28, 1); break;
-        case 1: p = fn_800A5BB8(0x14, 1); break;
-        case 2: p = fn_800A5BB8(0x30, 1); break;
-        case 3: p = fn_800A5BB8(0x24, 1); break;
+        case 1: p = fn_800A5BB8(0x28, 1); break;
+        case 2: p = fn_800A5BB8(0x14, 1); break;
+        case 3: p = fn_800A5BB8(0x30, 1); break;
         case 4: p = fn_800A5BB8(0x24, 1); break;
-        case 5: p = fn_800A5BB8(0x20, 1); break;
-        case 6: p = fn_800A5BB8(0x2C, 1); break;
-        case 7: break;
+        case 5: p = fn_800A5BB8(0x24, 1); break;
+        case 6: p = fn_800A5BB8(0x20, 1); break;
+        case 7: p = fn_800A5BB8(0x2C, 1); break;
         }
         if (p != NULL) {
             p->next = NULL;

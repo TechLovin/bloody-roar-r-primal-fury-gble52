@@ -116,7 +116,7 @@ void fn_800415EC(CmdPlayer *p, int arg1) {
             n = (CmdStep *)(vm->data->base + offset);
         }
         switch (n->type) {
-        case 9:
+        case 0:
             s->step = 0;
             if (e->flags & 0x80000) {
                 if (p->unk20 & 0xF0) goto accept;
@@ -208,32 +208,32 @@ void fn_800415EC(CmdPlayer *p, int arg1) {
                 p->unk506 = e->unk6;
             }
             continue;
-        case 0:
+        case 1:
             inp = p->unk36E;
             break;
-        case 1:
+        case 2:
             inp = p->unk370;
             break;
-        case 2:
+        case 3:
             inp = p->unk376;
             break;
-        case 3:
+        case 4:
             inp = p->unk37A;
             break;
-        case 4:
-            inp = p->unk378;
-            break;
         case 5:
-            inp = (p->unk36E & 0xF) | (p->unk370 & 0x270);
+            inp = p->unk378;
             break;
         case 6:
             inp = (p->unk36E & 0xF) | (p->unk370 & 0x270);
+            break;
+        case 7:
+            inp = (p->unk36E & 0xF) | (p->unk370 & 0x270);
             if (inp & 0x200) break;
             goto fail;
-        case 7:
+        case 8:
             inp = (p->unk36E & 0xF) | (p->unk376 & 0x270);
             break;
-        case 8:
+        case 9:
             inp = (p->unk36E & 0x4F) | (p->unk370 & 0x230);
             break;
         }

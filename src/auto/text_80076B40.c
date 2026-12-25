@@ -233,20 +233,17 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
         case 2:
             fn_800B7198(p[1]);
             break;
-        case 3:
+        case 4:
             fn_800B71A8(model, p[0], p[1]);
             break;
-        case 4:
+        case 5:
             fn_800B71C4(model, p[0], p[1]);
             break;
-        case 5:
+        case 7:
             fn_800B71E0(model, p[0], p[1]);
             break;
-        case 6:
-            fn_800B71F8(model, p[0], p[1]);
-            break;
-        case 7:
         case 8:
+            fn_800B71F8(model, p[0], p[1]);
             break;
         }
         p += 2;
