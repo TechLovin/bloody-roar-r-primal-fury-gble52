@@ -3,8 +3,8 @@
 
 #include "common.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/lobj.h"
 
-typedef struct N12B8 { u8 pad0[4]; struct N12B8 *next; struct N12B8 *f8; u8 padC[4]; struct N12B8 *child; } N12B8;
 typedef struct BufState { u32 flags; u32 *data; s32 count; u16 hi; u16 lo; s32 pos; s32 rem; } BufState;
 typedef struct LblEnt { f32 v0, v1, v2, v3; } LblEnt;
 typedef struct LblObjB { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8 layer; u16 delay; u16 hold; LblEnt e[4]; } LblObjB;
@@ -68,7 +68,7 @@ void gobjAnimAll(HSD_GObj *gobj);
 void jobjCountReset(void);
 s32 jobjCountGet(s32 arg0);
 void *jobjFindNth(Node800B *arg0, u32 arg1, s32 arg2);
-void jobjCountTree(N12B8 *arg0, s32 arg1);
+void jobjCountTree(HSD_JObj *arg0, s32 arg1);
 s32 gobjFreeList(u8 arg0);
 s32 gobjFreeByClass(u16 arg0);
 void strcatFlagNames(s32 arg0, s32 *arg1, u32 arg2);
@@ -109,9 +109,9 @@ void testCamGXProc(HSD_GObj *gobj, u32 unused1);
 void testLightGXProc(HSD_GObj *gobj, u32 pass);
 void objListClear(void);
 s32 objListLoadCObj(char *arg0, s32 arg1, s32 arg2);
-s32 objListLoadLObj(void *unused0);
-void lightDescSet(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 objListLoadJObj(s32 unused0);
+HSD_LObj *objListLoadLObj(HSD_LObjDesc *desc);
+void lightDescSet(HSD_LObjDesc *desc, HSD_LObjDesc *next, HSD_WObjDesc *position, HSD_LightAttn *attn);
+s32 objListLoadJObj(HSD_Joint *joint);
 u8 testFrameWait(void);
 void testFrameStart(); /* no parameter list: callers pass different arguments */
 

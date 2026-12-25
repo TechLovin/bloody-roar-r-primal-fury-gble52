@@ -49,10 +49,11 @@ void modelReqAnim(void *arg0, f32 unused1) {
     HSD_JObjReqAnimAll(M2C_FIELD(arg0, s32 *, 0x30));
 }
 
-void aobjFindLongest(f32 *arg0, f32 *arg1) {
-    if (arg0[3] > arg1[1]) {
-        arg1[0] = arg0[1];
-        arg1[1] = arg0[3];
+/* longest[0]: current frame, longest[1]: end frame */
+void aobjFindLongest(HSD_AObj *aobj, f32 *longest) {
+    if (aobj->end_frame > longest[1]) {
+        longest[0] = aobj->curr_frame;
+        longest[1] = aobj->end_frame;
     }
 }
 
@@ -62,7 +63,7 @@ s32 modelGetAnimFrame(void *arg0, f32 *arg1, f32 *arg2) {
     sp[0] = 0.0f;
     sp[1] = -1.0f;
     for (p = *(void **)((char *)arg0 + 0x30); p != NULL; p = *(void **)((char *)p + 8)) {
-        HSD_ForeachAnim(p, 6, 0xFFFF, (s32) aobjFindLongest, 2, sp);
+        HSD_ForeachAnim(p, 6, 0xFFFF, aobjFindLongest, 2, sp);
     }
     if (sp[1] < 0.0f) {
         *arg1 = 0.0f;

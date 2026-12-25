@@ -415,7 +415,7 @@ void HSD_CObjGetInterest(void *arg0, s32 arg1) {
     if (arg0 == NULL) {
         __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
     }
-    HSD_WObjGetPosition(*(void **)((char *)arg0 + 0x28), (V3_6744 *) arg1);
+    HSD_WObjGetPosition(*(void **)((char *)arg0 + 0x28), (Vec *) arg1);
 }
 
 #pragma pop
@@ -427,7 +427,7 @@ void HSD_CObjSetInterest(void *arg0, s32 arg1) {
     if (arg0 == NULL) {
         __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
     }
-    HSD_WObjSetPosition(*(void **)((char *)arg0 + 0x28), arg1);
+    HSD_WObjSetPosition(*(void **)((char *)arg0 + 0x28), (Vec *) arg1);
 }
 
 #pragma push
@@ -440,7 +440,7 @@ void HSD_CObjGetEyePosition(void *arg0, s32 arg1) {
     if (arg0 == NULL) {
         __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
     }
-    HSD_WObjGetPosition(*(void **)((char *)arg0 + 0x24), (V3_6744 *) arg1);
+    HSD_WObjGetPosition(*(void **)((char *)arg0 + 0x24), (Vec *) arg1);
 }
 
 #pragma pop
@@ -452,7 +452,7 @@ void HSD_CObjSetEyePosition(void *arg0, s32 arg1) {
     if (arg0 == NULL) {
         __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
     }
-    HSD_WObjSetPosition(*(void **)((char *)arg0 + 0x24), arg1);
+    HSD_WObjSetPosition(*(void **)((char *)arg0 + 0x24), (Vec *) arg1);
 }
 
 void HSD_CObjGetEyeVector(u32 *arg0, void *arg1) {
@@ -473,14 +473,14 @@ void HSD_CObjGetEyeVector(u32 *arg0, void *arg1) {
         if (arg0 == NULL) {
             __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
         }
-        HSD_WObjGetPosition((Hd *) arg0[9], (V3_6744 *) sp24);
+        HSD_WObjGetPosition((HSD_WObj *) arg0[9], (Vec *) sp24);
         if (arg0 == NULL) {
             __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
         }
         if (arg0 == NULL) {
             __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
         }
-        HSD_WObjGetPosition((Hd *) arg0[10], (V3_6744 *) sp18);
+        HSD_WObjGetPosition((HSD_WObj *) arg0[10], (Vec *) sp18);
         PSVECSubtract((Vec *) sp18, (Vec *) sp24, arg1);
         PSVECNormalize(arg1, arg1);
     }
@@ -507,14 +507,14 @@ f32 HSD_CObjGetEyeDistance(u32 *arg0) {
     if (arg0 == NULL) {
         __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
     }
-    HSD_WObjGetPosition((Hd *) arg0[9], (V3_6744 *) sp2C);
+    HSD_WObjGetPosition((HSD_WObj *) arg0[9], (Vec *) sp2C);
     if (arg0 == NULL) {
         __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
     }
     if (arg0 == NULL) {
         __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
     }
-    HSD_WObjGetPosition((Hd *) arg0[10], (V3_6744 *) sp20);
+    HSD_WObjGetPosition((HSD_WObj *) arg0[10], (Vec *) sp20);
     PSVECSubtract((Vec *) sp20, (Vec *) sp2C, (Vec *) sp14);
     return PSVECMag((Vec *) sp14);
 }
@@ -533,14 +533,14 @@ static inline void cobjGetEyePos(u32 *cobj, f32 *pos) {
     u32 wobj;
     if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2E1, &lbl_801FF100);
     wobj = cobjGetEyeWObj(cobj);
-    HSD_WObjGetPosition((Hd *) wobj, (V3_6744 *) pos);
+    HSD_WObjGetPosition((HSD_WObj *) wobj, (Vec *) pos);
 }
 
 static inline void cobjGetInterestPos(u32 *cobj, f32 *pos) {
     u32 wobj;
     if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
     wobj = cobjGetInterestWObj(cobj);
-    HSD_WObjGetPosition((Hd *) wobj, (V3_6744 *) pos);
+    HSD_WObjGetPosition((HSD_WObj *) wobj, (Vec *) pos);
 }
 
 static inline f32 cobjGetRollValue(u32 *cobj) {
@@ -555,10 +555,10 @@ static inline void cobjCalcEyeVector(u32 *cobj, f32 *eye) {
         if (cobj[10] == 0U) __assert(&lbl_801FF0F8, 0x303, lbl_801A6200);
         if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2E1, &lbl_801FF100);
         if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
-        HSD_WObjGetPosition((Hd *) cobj[9], (V3_6744 *) pos);
+        HSD_WObjGetPosition((HSD_WObj *) cobj[9], (Vec *) pos);
         if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
         if (cobj == NULL) __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
-        HSD_WObjGetPosition((Hd *) cobj[10], (V3_6744 *) interest);
+        HSD_WObjGetPosition((HSD_WObj *) cobj[10], (Vec *) interest);
         PSVECSubtract((Vec *) interest, (Vec *) pos, (Vec *) eye);
         PSVECNormalize((Vec *) eye, (Vec *) eye);
     }
@@ -577,10 +577,10 @@ static inline void cobjRollToUpVector(u32 *cobj, void *up, f32 roll, char *base)
         if (cobj[10] == 0U) __assert(&lbl_801FF0F8, 0x303, base + 0xa8);
         if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2E1, &lbl_801FF100);
         if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
-        HSD_WObjGetPosition((Hd *) cobj[9], (V3_6744 *) pos);
+        HSD_WObjGetPosition((HSD_WObj *) cobj[9], (Vec *) pos);
         if (cobj == NULL) __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
         if (cobj == NULL) __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
-        HSD_WObjGetPosition((Hd *) cobj[10], (V3_6744 *) interest);
+        HSD_WObjGetPosition((HSD_WObj *) cobj[10], (Vec *) interest);
         PSVECSubtract((Vec *) interest, (Vec *) pos, (Vec *) eye);
         PSVECNormalize((Vec *) eye, (Vec *) eye);
     }
@@ -613,10 +613,10 @@ void roll2upvec(void *self, void *outp, f32 ang) {
         if (arg0[10] == 0U) __assert(&lbl_801FF0F8, 0x303, lbl_801A6200);
         if (arg0 == NULL) __assert(&lbl_801FF0F8, 0x2E1, &lbl_801FF100);
         if (arg0 == NULL) __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
-        HSD_WObjGetPosition((Hd *) arg0[9], (V3_6744 *) a);
+        HSD_WObjGetPosition((HSD_WObj *) arg0[9], (Vec *) a);
         if (arg0 == NULL) __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
         if (arg0 == NULL) __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
-        HSD_WObjGetPosition((Hd *) arg0[10], (V3_6744 *) b);
+        HSD_WObjGetPosition((HSD_WObj *) arg0[10], (Vec *) b);
         PSVECSubtract((Vec *) b, (Vec *) a, (Vec *) v);
         PSVECNormalize((Vec *) v, (Vec *) v);
     }
@@ -701,14 +701,14 @@ void HSD_CObjSetUpVector(u32 *arg0, void *arg1_) {
             if (arg0 == NULL) {
                 __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100);
             }
-            HSD_WObjGetPosition((Hd *) arg0[9], (V3_6744 *) sp18);
+            HSD_WObjGetPosition((HSD_WObj *) arg0[9], (Vec *) sp18);
             if (arg0 == NULL) {
                 __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100);
             }
             if (arg0 == NULL) {
                 __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100);
             }
-            HSD_WObjGetPosition((Hd *) arg0[10], (V3_6744 *) sp24);
+            HSD_WObjGetPosition((HSD_WObj *) arg0[10], (Vec *) sp24);
             PSVECSubtract((Vec *) sp24, (Vec *) sp18, (Vec *) sp3C);
             PSVECNormalize((Vec *) sp3C, (Vec *) sp3C);
         }
@@ -813,7 +813,7 @@ void *HSD_CObjGetViewingMtxPtr(void *arg0) {
     if (!(*(u32 *)(p + 8) & 2) && chk801444D8(p) != 0) {
         if (p == NULL) { __assert(&lbl_801FF0F8, 0x2E1, &lbl_801FF100); }
         if (p == NULL) { __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100); }
-        HSD_WObjGetPosition(*(void **)(p + 0x24), (V3_6744 *) &sp34);
+        HSD_WObjGetPosition(*(void **)(p + 0x24), (Vec *) &sp34);
         if (p != NULL) {
             if (*(u32 *)(p + 8) & 1) {
                 sp40 = *(V144324 *)(p + 0x2C);
@@ -823,7 +823,7 @@ void *HSD_CObjGetViewingMtxPtr(void *arg0) {
         }
         if (p == NULL) { __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100); }
         if (p == NULL) { __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100); }
-        HSD_WObjGetPosition(*(void **)(p + 0x28), (V3_6744 *) &sp4C);
+        HSD_WObjGetPosition(*(void **)(p + 0x28), (Vec *) &sp4C);
         C_MTXLookAt((f32 (*)[4]) (p + 0x54), (Vec *) &sp34, (Vec *) &sp40, (Vec *) &sp4C);
         *(u32 *)(*(char **)(p + 0x24) + 8) &= ~2;
         *(u32 *)(*(char **)(p + 0x28) + 8) &= ~2;
@@ -842,7 +842,7 @@ void *HSD_CObjGetInvViewingMtxPtr(void *arg0) {
     if (!(*(u32 *)(p + 8) & 2) && chk801444D8(p) != 0) {
         if (p == NULL) { __assert(&lbl_801FF0F8, 0x2E1, &lbl_801FF100); }
         if (p == NULL) { __assert(&lbl_801FF0F8, 0x2B1, &lbl_801FF100); }
-        HSD_WObjGetPosition(*(void **)(p + 0x24), (V3_6744 *) &sp34);
+        HSD_WObjGetPosition(*(void **)(p + 0x24), (Vec *) &sp34);
         if (p != NULL) {
             if (*(u32 *)(p + 8) & 1) {
                 sp40 = *(V144324 *)(p + 0x2C);
@@ -852,7 +852,7 @@ void *HSD_CObjGetInvViewingMtxPtr(void *arg0) {
         }
         if (p == NULL) { __assert(&lbl_801FF0F8, 0x2C9, &lbl_801FF100); }
         if (p == NULL) { __assert(&lbl_801FF0F8, 0x299, &lbl_801FF100); }
-        HSD_WObjGetPosition(*(void **)(p + 0x28), (V3_6744 *) &sp4C);
+        HSD_WObjGetPosition(*(void **)(p + 0x28), (Vec *) &sp4C);
         C_MTXLookAt((f32 (*)[4]) (p + 0x54), (Vec *) &sp34, (Vec *) &sp40, (Vec *) &sp4C);
         *(u32 *)(*(char **)(p + 0x24) + 8) &= ~2;
         *(u32 *)(*(char **)(p + 0x28) + 8) &= ~2;
@@ -1219,16 +1219,17 @@ s32 CObjLoad(S4516C *o, D4516C *d) {
 void **HSD_CObjLoadDesc(void **arg0) {
     extern char *cobjDefaultClass;
     void **var_r31;
+    HSD_ClassInfo *info;
     s32 pad[2];
 
     if (arg0 != NULL) {
-        if ((*arg0 == NULL) || (hsdSearchClassInfo((s32) *arg0) == 0U)) {
+        if (*arg0 == NULL || (info = hsdSearchClassInfo(*arg0)) == NULL) {
             var_r31 = (void **) hsdNew(cobjDefaultClass ? cobjDefaultClass : hsdCObj);
             if (var_r31 == NULL) {
                 __assert(&lbl_801FF0F8, 0x739, &lbl_801FF100);
             }
         } else {
-            var_r31 = (void **) hsdNew();
+            var_r31 = hsdNew(info);
             if (var_r31 == NULL) {
                 __assert(&lbl_801FF0F8, 0x78E, &lbl_801FF100);
             }
@@ -1242,15 +1243,15 @@ void **HSD_CObjLoadDesc(void **arg0) {
 s32 CObjInit(void *arg0) {
     s32 r;
 
-    r = (*(s32 (**)(void *))(*(u8 **)(hsdCObj + 0x14) + 0x2C))(arg0);
+    r = HSD_PARENT_INFO(hsdCObj)->init(arg0);
     if (r < 0) {
         return r;
     }
     if (arg0 != NULL) {
         *(u32 *)((u8 *)arg0 + 8) |= 0xC0000000;
     }
-    *(s32 *)((u8 *)arg0 + 0x24) = HSD_WObjAlloc();
-    *(s32 *)((u8 *)arg0 + 0x28) = HSD_WObjAlloc();
+    *(s32 *)((u8 *)arg0 + 0x24) = (s32) HSD_WObjAlloc();
+    *(s32 *)((u8 *)arg0 + 0x28) = (s32) HSD_WObjAlloc();
     return 0;
 }
 
@@ -1302,9 +1303,9 @@ void CObjRelease(void *arg0) {
         }
     }
     if (*(void **)((u8 *)arg0 + 0x88) != NULL) {
-        HSD_MtxFree((s32) (*(void **)((u8 *)arg0 + 0x88)));
+        HSD_MtxFree(*(MtxPtr *)((u8 *)arg0 + 0x88));
     }
-    (*(void (**)(void *))(*(u8 **)(hsdCObj + 0x14) + 0x30))(arg0);
+    HSD_PARENT_INFO(hsdCObj)->release(arg0);
 }
 
 void CObjAmnesia(void *self) {
@@ -1315,12 +1316,12 @@ void CObjAmnesia(void *self) {
     if ((u32)self == (u32)hsdCObj) {
         cobjCurrent = 0;
     }
-    (*(void (**)(void *))(*(char **)(hsdCObj + 0x14) + 0x38))(self);
+    HSD_PARENT_INFO(hsdCObj)->amnesia(self);
 }
 
 void CObjInfoInit(void) {
     void CObjLoad(void);
-    hsdInitClassInfo(hsdCObj, hsdObj, hsdCObj + 0x100, hsdCObj + 0x118, 0x44, 0x8C);
+    hsdInitClassInfo(hsdCObj, &hsdObj, hsdCObj + 0x100, hsdCObj + 0x118, 0x44, 0x8C);
     *(void **)(hsdCObj + 0x2C) = CObjInit;
     *(void **)(hsdCObj + 0x30) = CObjRelease;
     *(void **)(hsdCObj + 0x38) = CObjAmnesia;

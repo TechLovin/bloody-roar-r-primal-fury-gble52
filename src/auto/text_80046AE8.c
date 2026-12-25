@@ -30,7 +30,7 @@ typedef struct OutA { s32 pad; void *mtx; } OutA;
 extern char lbl_801FE128;
 extern char lbl_801FE130;
 
-static inline s32 eobj_check2(EObj *o) {
+static inline s32 eobj_check2(HSD_JObj *o) {
     s32 r;
     if (o == NULL) {
         __assert(&lbl_801FE128, 0x232, &lbl_801FE130);
@@ -42,7 +42,7 @@ static inline s32 eobj_check2(EObj *o) {
     return r;
 }
 
-static inline void eobj_setup_matrix(EObj *o) {
+static inline void eobj_setup_matrix(HSD_JObj *o) {
     if (o != NULL && eobj_check2(o)) {
         HSD_JObjSetupMatrixSub(o);
     }
@@ -733,7 +733,7 @@ s32 stageCheckBehindFlag(Fn48764Ctx *arg0, s32 arg1) {
     if (arg1 < 0) {
         return 0;
     }
-    eobj_setup_matrix((EObj *)arg0->ents[arg1].obj);
+    eobj_setup_matrix((HSD_JObj *)arg0->ents[arg1].obj);
     p = arg0->ents[arg1].obj + 0x44;
     PSMTXConcat(stageCamCObj + 0x54, p, &buf[3]);
     if (buf[14] >= 0.0f) {
@@ -752,14 +752,14 @@ s32 stageCheckBehind(Fn48764Ctx *arg0, s32 arg1) {
     extern char *stageCamCObj;
     f32 buf[16];
     s32 var_r30;
-    EObj *o;
+    HSD_JObj *o;
     char *p;
 
     var_r30 = 0;
     if (arg1 < 0) {
         return 0;
     }
-    if ((o = (EObj *)arg0->ents[arg1].obj) != NULL) {
+    if ((o = (HSD_JObj *)arg0->ents[arg1].obj) != NULL) {
         if (eobj_check2(o)) {
             HSD_JObjSetupMatrixSub(o);
         }
@@ -770,9 +770,9 @@ s32 stageCheckBehind(Fn48764Ctx *arg0, s32 arg1) {
         var_r30 = 1;
     }
     if (var_r30 != 0) {
-        HSD_JObjSetFlagsAll((N14C1B8 *) arg0->ents[arg1].obj, 0x10);
+        HSD_JObjSetFlagsAll((HSD_JObj *) arg0->ents[arg1].obj, 0x10);
     } else {
-        HSD_JObjClearFlagsAll((N14C1B8 *) arg0->ents[arg1].obj, 0x10);
+        HSD_JObjClearFlagsAll((HSD_JObj *) arg0->ents[arg1].obj, 0x10);
     }
     return var_r30;
 }
@@ -835,7 +835,7 @@ s32 stageCheckAngleFlag(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     if (arg1 < 0) {
         return 0;
     }
-    eobj_setup_matrix((EObj *)arg0->ents[arg1].obj);
+    eobj_setup_matrix((HSD_JObj *)arg0->ents[arg1].obj);
     mtx = getObjMtx(arg0->ents[arg1].obj);
     PSMTXConcat(stageCamCObj + 0x54, mtx, m);
     if (m[2][3] >= 0.0f) {
@@ -876,7 +876,7 @@ s32 stageCheckAngle(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     if (arg1 < 0) {
         return 0;
     }
-    eobj_setup_matrix((EObj *)arg0->ents[arg1].obj);
+    eobj_setup_matrix((HSD_JObj *)arg0->ents[arg1].obj);
     mtx = getObjMtx(arg0->ents[arg1].obj);
     PSMTXConcat(stageCamCObj + 0x54, mtx, m);
     if (m[2][3] >= 0.0f) {
@@ -896,21 +896,21 @@ s32 stageCheckAngle(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
         }
     }
     if (var_r30 != 0) {
-        HSD_JObjSetFlagsAll((N14C1B8 *) arg0->ents[arg1].obj, 0x10);
+        HSD_JObjSetFlagsAll((HSD_JObj *) arg0->ents[arg1].obj, 0x10);
     } else {
-        HSD_JObjClearFlagsAll((N14C1B8 *) arg0->ents[arg1].obj, 0x10);
+        HSD_JObjClearFlagsAll((HSD_JObj *) arg0->ents[arg1].obj, 0x10);
     }
     return var_r30;
 }
 
 s32 stageCheckDir(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 var_r30 = 0;
-    EObj *o;
+    HSD_JObj *o;
 
     if (arg1 < 0) {
         return 0;
     }
-    if ((o = (EObj *)arg0->ents[arg1].obj) != NULL) {
+    if ((o = (HSD_JObj *)arg0->ents[arg1].obj) != NULL) {
         if (eobj_check2(o)) {
             HSD_JObjSetupMatrixSub(o);
         }
@@ -919,9 +919,9 @@ s32 stageCheckDir(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
         var_r30 = 1;
     }
     if (var_r30 != 0) {
-        HSD_JObjSetFlagsAll((N14C1B8 *) arg0->ents[arg1].obj, 0x10);
+        HSD_JObjSetFlagsAll((HSD_JObj *) arg0->ents[arg1].obj, 0x10);
     } else {
-        HSD_JObjClearFlagsAll((N14C1B8 *) arg0->ents[arg1].obj, 0x10);
+        HSD_JObjClearFlagsAll((HSD_JObj *) arg0->ents[arg1].obj, 0x10);
     }
     return var_r30;
 }
@@ -944,7 +944,7 @@ s32 stageCheckWall(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg1 < 0) {
         return 0;
     }
-    eobj_setup_matrix((EObj *)arg0->ents[arg1].obj);
+    eobj_setup_matrix((HSD_JObj *)arg0->ents[arg1].obj);
     mtx = getObjMtx(arg0->ents[arg1].obj);
     PSMTXConcat(stageCamCObj + 0x54, mtx, m);
     if (m[2][3] >= 0.0f) {
@@ -978,12 +978,12 @@ s32 stageCheckWall(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
     }
     if (var_r30 != 0 || var_r29 != 0) {
-        HSD_JObjSetFlagsAll((N14C1B8 *) arg0->ents[arg1].obj, 0x10);
+        HSD_JObjSetFlagsAll((HSD_JObj *) arg0->ents[arg1].obj, 0x10);
         if (!(arg3 & 1)) {
             arg0->ents[arg1].flags |= 0x10000;
         }
     } else {
-        HSD_JObjClearFlagsAll((N14C1B8 *) arg0->ents[arg1].obj, 0x10);
+        HSD_JObjClearFlagsAll((HSD_JObj *) arg0->ents[arg1].obj, 0x10);
         if (!(arg3 & 1)) {
             arg0->ents[arg1].flags |= 0x20000;
         }

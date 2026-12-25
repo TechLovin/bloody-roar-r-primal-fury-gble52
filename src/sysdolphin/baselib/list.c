@@ -4,82 +4,73 @@
 #include "sysdolphin/baselib/list.h"
 #include "sysdolphin/baselib/objalloc.h"
 
-extern char dlistAllocData[];
+extern HSD_ObjAllocData dlistAllocData;
 extern char lbl_801FF2E8;
 extern char lbl_801FF2F0;
-extern char slistAllocData[];
+extern HSD_ObjAllocData slistAllocData;
 
 void HSD_ListInitAllocData(void) {
-    HSD_ObjAllocInit(slistAllocData, 8, 4);
-    HSD_ObjAllocInit(dlistAllocData, 0xC, 4);
+    HSD_ObjAllocInit(&slistAllocData, 8, 4);
+    HSD_ObjAllocInit(&dlistAllocData, 0xC, 4);
 }
 
-void *HSD_SListGetAllocData(void) {
-    return slistAllocData;
+HSD_ObjAllocData *HSD_SListGetAllocData(void) {
+    return &slistAllocData;
 }
 
-void *HSD_DListGetAllocData(void) {
-    return dlistAllocData;
+HSD_ObjAllocData *HSD_DListGetAllocData(void) {
+    return &dlistAllocData;
 }
 
-void *HSD_SListAlloc(void) {
-    void *p = (void *)HSD_ObjAlloc(slistAllocData);
-    if (p == 0) {
+HSD_SList *HSD_SListAlloc(void) {
+    HSD_SList *list = HSD_ObjAlloc(&slistAllocData);
+    if (list == NULL) {
         __assert(&lbl_801FF2E8, 0x4C, &lbl_801FF2F0);
     }
-    memset(p, 0, 8);
-    return p;
+    memset(list, 0, sizeof(HSD_SList));
+    return list;
 }
 
-int HSD_SListAllocAndAppend(void *arg0, int arg1) {
-    ListNode80164 *list = HSD_SListAlloc();
-    list->data = (u32 *)arg1;
-    return HSD_SListAppendList(arg0, (int *)list);
+HSD_SList *HSD_SListAllocAndAppend(HSD_SList *next, void *data) {
+    HSD_SList *list = HSD_SListAlloc();
+    list->data = data;
+    return HSD_SListAppendList(next, list);
 }
 
-
-ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *arg0, void *arg1) {
-    s32 pad[2];
-    s32 *p = (s32 *)HSD_ObjAlloc(slistAllocData);
-    s32 *q;
-    if (p == 0) {
-        __assert(&lbl_801FF2E8, 0x4C, &lbl_801FF2F0);
-    }
-    memset(p, 0, 8);
-    p[1] = (s32)arg1;
-    q = p;
-    return (ListNode80164 *)HSD_SListPrependList((s32)arg0, q);
+HSD_SList *HSD_SListAllocAndPrepend(HSD_SList *prev, void *data) {
+    HSD_SList *list = HSD_SListAlloc();
+    list->data = data;
+    return HSD_SListPrependList(prev, list);
 }
 
-int HSD_SListAppendList(int *arg0, int *arg1) {
+HSD_SList *HSD_SListAppendList(HSD_SList *list, HSD_SList *next) {
     extern char lbl_801FF2F8;
-    if (arg1 == 0) {
+    if (next == NULL) {
         __assert(&lbl_801FF2E8, 0xB3, &lbl_801FF2F8);
     }
-    if (arg0 != 0) {
-        *arg1 = *arg0;
-        *arg0 = (int)arg1;
-        return (int)arg0;
+    if (list != NULL) {
+        next->next = list->next;
+        list->next = next;
+        return list;
     }
-    *arg1 = 0;
-    return (int)arg1;
+    next->next = NULL;
+    return next;
 }
 
-s32 *HSD_SListPrependList(s32 arg0, s32 *arg1) {
-    extern M2C_UNK lbl_801FF300;
-    if (arg1 == NULL) {
+HSD_SList *HSD_SListPrependList(HSD_SList *list, HSD_SList *prev) {
+    extern char lbl_801FF300;
+    if (prev == NULL) {
         __assert(&lbl_801FF2E8, 0xCA, &lbl_801FF300);
     }
-    *arg1 = arg0;
-    return arg1;
+    prev->next = list;
+    return prev;
 }
 
-void *HSD_SListRemove(s32 *arg0) {
-    s32 v;
-    if (arg0 != NULL) {
-        v = *arg0;
-        HSD_ObjFree(slistAllocData, (s32)arg0);
-        return (void *) v;
+HSD_SList *HSD_SListRemove(HSD_SList *list) {
+    if (list != NULL) {
+        HSD_SList *next = list->next;
+        HSD_ObjFree(&slistAllocData, list);
+        return next;
     }
-    return 0;
+    return NULL;
 }

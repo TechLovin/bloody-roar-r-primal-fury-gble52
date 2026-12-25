@@ -93,7 +93,7 @@ typedef struct A53DAC { u8 pad0[0x18]; s32 *tbl; u8 pad1C[8]; s32 stage; u8 pad2
 typedef struct P53DAC { s32 state; u32 flags; } P53DAC;
 typedef struct B53DAC { u8 pad0[0x138]; P53DAC *f138; P53DAC *f13C; u8 pad140[8]; u32 flags; u8 pad14C[8]; s32 leftPlayer; s32 rightPlayer; } B53DAC;
 extern s32 lbl_80178B48[];
-extern char lbl_80180AFC[];
+extern HSD_LObjDesc lbl_80180AFC;
 char *selectCreate(s32 arg0) {
     char *b = lbl_80180428;
     s32 a;
@@ -1543,20 +1543,20 @@ void selectLightCreate(void *arg0) {
     HSD_GObj *h2;
     HSD_GObj *h;
     s32 i;
-    s32 r;
-    s32 s;
+    HSD_LObj *lobj;
+    HSD_LObj *def;
     if (arg0 != 0) {
         for (i = 0;; i++) {
-            r = lightLoad(arg0, i, 0);
-            if (r == 0) break;
+            lobj = lightLoad(arg0, i, 0);
+            if (lobj == NULL) break;
             h = GObj_Create(0x6000, 10, 0x80);
-            gobjSetObj(h, gobjKindLObj, (void *) r);
+            gobjSetObj(h, gobjKindLObj, lobj);
             GObj_SetupGXLink(h, lightGXProc, 0, 0x80);
         }
     } else {
         h2 = GObj_Create(0x6000, 10, 0x80);
-        s = (s32) HSD_LObjLoadDesc((void **) lbl_80180AFC);
-        gobjSetObj(h2, gobjKindLObj, (void *) s);
+        def = HSD_LObjLoadDesc(&lbl_80180AFC);
+        gobjSetObj(h2, gobjKindLObj, def);
         GObj_SetupGXLink(h2, lightGXProc, 0, 0x80);
     }
 }

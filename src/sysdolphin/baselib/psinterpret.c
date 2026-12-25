@@ -14,21 +14,6 @@
 #include "math.h"
 
 extern f32 lbl_80201EF4;
-typedef struct HSD_JObj {
-    void *class_info;
-    u16 ref_count;
-    u16 ref_count_individual;
-    struct HSD_JObj *next;
-    struct HSD_JObj *parent;
-    struct HSD_JObj *child;
-    u32 flags;
-    void *u;
-    f32 rotate[4];
-    Vec scale;
-    Vec translate;
-    Mtx mtx;
-} HSD_JObj;
-
 
 extern HSD_JObj *psPointJObjs[8];
 extern char lbl_801A838C[];
@@ -84,15 +69,15 @@ extern char lbl_801FF410[8];
 extern char lbl_801FF418[8];
 void psUpdateParticleJObj(void *arg0) {
     char *p = arg0;
-    char *o;
-    if (p != NULL && !(*(u32 *)(p + 4) & 0x800) && (*(u16 *)(p + 0x16) & 0x200) && (o = *(char **)(p + 0x10)) != NULL) {
+    HSD_JObj *o;
+    if (p != NULL && !(*(u32 *)(p + 4) & 0x800) && (*(u16 *)(p + 0x16) & 0x200) && (o = *(HSD_JObj **)(p + 0x10)) != NULL) {
         if (o != NULL) {
             u32 fl;
             s32 r;
             if (o == NULL) {
                 __assert(lbl_801FF410, 0x232, lbl_801FF418);
             }
-            fl = *(u32 *)(o + 0x14);
+            fl = o->flags;
             r = (!(fl & 0x800000) && (fl & 0x40));
             if (r != 0) {
                 HSD_JObjSetupMatrixSub(o);
@@ -236,10 +221,6 @@ JOBJ_ADDER(HSD_JObjAddTranslationX, translate.x, 0x44C)
 JOBJ_ADDER(HSD_JObjAddTranslationY, translate.y, 0x458)
 JOBJ_ADDER(HSD_JObjAddTranslationZ, translate.z, 0x464)
 
-typedef struct HSD_Obj {
-    /* 0x00 */ void *class_info;
-    /* 0x04 */ u16 ref_count;
-} HSD_Obj;
 
 static inline void ref_INC(void *o) {
     if (o != NULL) {
@@ -322,8 +303,8 @@ static inline void psInterpolate(u8 *value, u8 cur, u8 target, s32 t) {
     }
 
 /* The matrix of a joint's scale, rotation and translation. */
-static inline void psMakeMtxSRT(Mtx mtx, Vec *scale, f32 *rot, Vec *translate) {
-    HSD_MtxSRT((f32 *) mtx, (f32 *) scale, rot, (f32 *) translate, NULL);
+static inline void psMakeMtxSRT(Mtx mtx, Vec *scale, Vec *rot, Vec *translate) {
+    HSD_MtxSRT(mtx, scale, rot, translate, NULL);
 }
 
 /* Moves one color channel, staying in range. */
@@ -826,7 +807,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                 case 0xB2: /* leave the joint */
                     if (pp->appsrt != NULL && pp->appsrt->billboard == 0) {
                         psUpdateParticleJObj(pp->appsrt->gp);
-                        psMakeMtxSRT(pp->appsrt->mtx, &pp->appsrt->scale, pp->appsrt->rot, &pp->appsrt->translate);
+                        psMakeMtxSRT(pp->appsrt->mtx, &pp->appsrt->scale, (Vec *) pp->appsrt->rot, &pp->appsrt->translate);
                         pp->pos.x = pp->appsrt->mtx[0][3] +
                                     (pp->appsrt->mtx[0][0] * pp->pos.x + pp->appsrt->mtx[0][1] * pp->pos.y +
                                      pp->appsrt->mtx[0][2] * pp->pos.z);
@@ -1370,7 +1351,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
         if (psPointJObjs[no] == NULL) {
             HSD_JObj *jobj = (HSD_JObj *) HSD_JObjAlloc();
             if (jobj != NULL) {
-                psSetPointJObj(no + 1, (RefObj *) jobj);
+                psSetPointJObj(no + 1, jobj);
                 HSD_JObjUnref(jobj);
             }
         }

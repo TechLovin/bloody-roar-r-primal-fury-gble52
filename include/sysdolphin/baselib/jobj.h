@@ -2,64 +2,129 @@
 #define SYSDOLPHIN_BASELIB_JOBJ_H
 
 #include "common.h"
+#include "dolphin/mtx.h"
+#include "sysdolphin/baselib/aobj.h"
+#include "sysdolphin/baselib/object.h"
 
-typedef struct Obj8014BCDC Obj8014BCDC;
-struct Obj8014BCDC {
-    void (**vt)(Obj8014BCDC *);
-    u16 rc;
-    u16 rc2;
-    Obj8014BCDC *next;
-    Obj8014BCDC *parent;
-};
-typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; u32 padC; struct N14C1B8 *child; u32 flags; } N14C1B8;
-typedef struct V80149F90 { f32 x, y, z; } V80149F90;
-typedef struct B80149F90 { u8 pad0[0x14]; u32 flags; u8 pad18[0x2C]; u8 m44[0x30]; V80149F90 *m74; } B80149F90;
-typedef struct O80149F90 { u8 pad0[0xC]; B80149F90 *parent; u8 pad10[4]; u32 flags; u8 pad18[4]; u8 m1C[0x10]; V80149F90 m2C; u8 m38[0xC]; u8 m44[0x30]; V80149F90 *m74; u8 pad78[4]; struct { u8 pad[0x18]; B80149F90 *f18; } *m7C; } O80149F90;
-typedef struct LNode4D4 { struct LNode4D4 *next; u8 pad4[0xF]; u8 f13; } LNode4D4;
-typedef struct Hd4D4 { u8 pad0[0x14]; LNode4D4 *fobj; } Hd4D4;
-typedef struct Obj4D4 { u8 pad0[8]; struct Obj4D4 *next; struct Obj4D4 *parent; struct Obj4D4 *child; u32 flags; s32 dobj; u8 pad1c[0x7C - 0x1C]; Hd4D4 *aobj; s32 robj; } Obj4D4;
-typedef struct Src4D4 { struct Src4D4 *child; struct Src4D4 *next; s32 aobjdesc; s32 robj_anim; u32 flags; } Src4D4;
-typedef struct Arg4D4 { struct Arg4D4 *child; struct Arg4D4 *next; s32 matanim; } Arg4D4;
-typedef struct Obj8014A404 {
-    s32 unk0[1];
-    s32 unk4;
-    struct Obj8014A404 *next;
-    s32 unkC;
-    struct Obj8014A404 *child;
-    u32 flags;
-} Obj8014A404;
-typedef struct Nd { u8 pad0[8]; struct Nd *next; struct Nd *parent; struct Nd *child; u32 flags; s32 val; } Nd;
+struct HSD_DObj;
+struct HSD_RObj;
+struct HSD_RObjDesc;
+struct HSD_RObjAnimJoint;
 
-void HSD_JObjCheckDepend(void *arg0);
-void jobjCheckDependAll(char *arg0);
-void HSD_JObjWalkTree(Nd *o, void (*cb)(Nd *, s32, s32), s32 arg);
-void HSD_JObjMakeMatrix(O80149F90 *self);
-void HSD_JObjReqAnimAll(Obj8014A404 *p, f32 farg0);
-void HSD_JObjAddAnimAll(Obj4D4 *jobj, Src4D4 *an_joint, Arg4D4 *mat_joint, Arg4D4 *sh_joint);
-void HSD_JObjAnimAll(void *arg0);
-void HSD_JObjDispAll(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3);
-void **HSD_JObjLoadJoint(); /* no parameter list: callers pass different arguments */
-void HSD_JObjUnref(void *arg0);
-void HSD_JObjUnrefThis(void *arg0);
-void HSD_JObjRemoveAll(Obj8014BCDC *p);
-s32 HSD_JObjGetDObj(); /* no parameter list: callers pass different arguments */
-s32 HSD_JObjGetFlags(void *arg0);
-void HSD_JObjSetFlags(Nd *o, u32 bits);
-void HSD_JObjSetFlagsAll(N14C1B8 *arg0, u32 arg1);
-void HSD_JObjClearFlags(Nd *o, u32 bits);
-void HSD_JObjClearFlagsAll(N14C1B8 *arg0, u32 arg1);
-s32 HSD_JObjAlloc(void);
-void HSD_JObjSetCurrent(void *arg0);
-s32 HSD_JObjGetCurrent(void);
-void resolveIKJoint2(void *arg0);
-void HSD_JObjSetupMatrixSub(void *arg0);
-void HSD_JObjSetMtxDirtySub(void *arg0);
-void HSD_JObjSetDPtclCallback(s32 arg0);
-void jobjSetSoundCallback(s32 arg0);
-void jobjSetPtclTargetCallback(s32 arg0);
-s32 JObjInit(void *arg0);
-void JObjReleaseChild(void *arg0);
+/* A joint of a model. The flags tell what u holds: a spline (0x4000), particles (0x20) or else the shapes. */
+typedef struct HSD_JObj {
+    /* 0x00 */ HSD_Obj object;
+    /* 0x08 */ struct HSD_JObj *next;
+    /* 0x0C */ struct HSD_JObj *parent;
+    /* 0x10 */ struct HSD_JObj *child;
+    /* 0x14 */ u32 flags;
+    /* 0x18 */ union {
+        void *dobj;
+        void *ptcl;
+        void *spline;
+    } u;
+    /* 0x1C */ Quaternion rotate;
+    /* 0x2C */ Vec scale;
+    /* 0x38 */ Vec translate;
+    /* 0x44 */ Mtx mtx;
+    /* 0x74 */ Vec *scl;
+    /* 0x78 */ MtxPtr envelopemtx;
+    /* 0x7C */ HSD_AObj *aobj;
+    /* 0x80 */ struct HSD_RObj *robj;
+    /* 0x84 */ void *id;
+} HSD_JObj;
+
+/* The particles a joint emits. */
+typedef struct HSD_PtclDesc {
+    /* 0x00 */ struct HSD_PtclDesc *next;
+    /* 0x04 */ u32 flags;
+} HSD_PtclDesc;
+
+typedef struct HSD_Joint {
+    /* 0x00 */ char *class_name;
+    /* 0x04 */ u32 flags;
+    /* 0x08 */ struct HSD_Joint *child;
+    /* 0x0C */ struct HSD_Joint *next;
+    /* 0x10 */ union {
+        void *dobjdesc;
+        HSD_PtclDesc *ptcl;
+        void *spline;
+    } u;
+    /* 0x14 */ Vec rotation;
+    /* 0x20 */ Vec scale;
+    /* 0x2C */ Vec position;
+    /* 0x38 */ MtxPtr mtx;
+    /* 0x3C */ struct HSD_RObjDesc *robjdesc;
+} HSD_Joint;
+
+typedef struct HSD_AnimJoint {
+    /* 0x00 */ struct HSD_AnimJoint *child;
+    /* 0x04 */ struct HSD_AnimJoint *next;
+    /* 0x08 */ HSD_AObjDesc *aobjdesc;
+    /* 0x0C */ struct HSD_RObjAnimJoint *robj_anim;
+    /* 0x10 */ u32 flags;
+} HSD_AnimJoint;
+
+typedef struct HSD_MatAnimJoint {
+    /* 0x00 */ struct HSD_MatAnimJoint *child;
+    /* 0x04 */ struct HSD_MatAnimJoint *next;
+    /* 0x08 */ void *matanim;
+} HSD_MatAnimJoint;
+
+typedef struct HSD_ShapeAnimJoint {
+    /* 0x00 */ struct HSD_ShapeAnimJoint *child;
+    /* 0x04 */ struct HSD_ShapeAnimJoint *next;
+    /* 0x08 */ void *shapeanimdobj;
+} HSD_ShapeAnimJoint;
+
+typedef struct HSD_JObjInfo {
+    /* 0x00 */ HSD_ObjInfo parent;
+    /* 0x3C */ s32 (*load)(HSD_JObj *jobj, HSD_Joint *joint, HSD_JObj *parent);
+    /* 0x40 */ void (*make_mtx)(HSD_JObj *jobj);
+    /* 0x44 */ void (*make_pmtx)(HSD_JObj *jobj, Mtx vmtx, Mtx pmtx);
+    /* 0x48 */ void (*disp)(HSD_JObj *jobj, Mtx vmtx, Mtx pmtx, s32 trsp_mask, u32 rendermode);
+    /* 0x4C */ void (*release_child)(HSD_JObj *jobj);
+    /* 0x50 */ HSD_ObjUpdateFunc update;
+} HSD_JObjInfo;
+
+#define HSD_JOBJ_METHOD(o) ((HSD_JObjInfo *) ((HSD_Class *) (o))->class_info)
+
+/* type is 0 for the first joint, 1 for a first child and 2 for the others. */
+typedef void (*HSD_JObjWalkTreeCallback)(HSD_JObj *jobj, void *arg, s32 type);
+typedef void *(*HSD_JObjDPtclCallback)(s32 linkNo, s32 bank, s32 id, HSD_JObj *jobj);
+typedef void (*HSD_JObjPtclTargetCallback)(HSD_JObj *jobj, s32 id);
+typedef void (*HSD_JObjSoundCallback)(s32 id);
+
+void HSD_JObjCheckDepend(HSD_JObj *jobj);
+void jobjCheckDependAll(HSD_JObj *jobj);
+void HSD_JObjWalkTree(HSD_JObj *jobj, HSD_JObjWalkTreeCallback cb, void *arg);
+void HSD_JObjMakeMatrix(HSD_JObj *jobj);
+void HSD_JObjReqAnimAll(HSD_JObj *jobj, f32 frame);
+void HSD_JObjAddAnimAll(HSD_JObj *jobj, HSD_AnimJoint *an_joint, HSD_MatAnimJoint *mat_joint, HSD_ShapeAnimJoint *sh_joint);
+void HSD_JObjAnimAll(HSD_JObj *jobj);
+void HSD_JObjDispAll(HSD_JObj *jobj, MtxPtr vmtx, u32 flags, u32 rendermode);
+HSD_JObj *HSD_JObjLoadJoint(HSD_Joint *joint);
+void HSD_JObjUnref(HSD_JObj *jobj);
+void HSD_JObjUnrefThis(HSD_JObj *jobj);
+void HSD_JObjRemoveAll(HSD_JObj *jobj);
+void *HSD_JObjGetDObj(HSD_JObj *jobj);
+u32 HSD_JObjGetFlags(HSD_JObj *jobj);
+void HSD_JObjSetFlags(HSD_JObj *jobj, u32 flags);
+void HSD_JObjSetFlagsAll(HSD_JObj *jobj, u32 flags);
+void HSD_JObjClearFlags(HSD_JObj *jobj, u32 flags);
+void HSD_JObjClearFlagsAll(HSD_JObj *jobj, u32 flags);
+HSD_JObj *HSD_JObjAlloc(void);
+void HSD_JObjSetCurrent(HSD_JObj *jobj);
+HSD_JObj *HSD_JObjGetCurrent(void);
+void resolveIKJoint2(HSD_JObj *jobj);
+void HSD_JObjSetupMatrixSub(HSD_JObj *jobj);
+void HSD_JObjSetMtxDirtySub(HSD_JObj *jobj);
+void HSD_JObjSetDPtclCallback(HSD_JObjDPtclCallback cb);
+void jobjSetSoundCallback(HSD_JObjSoundCallback cb);
+void jobjSetPtclTargetCallback(HSD_JObjPtclTargetCallback cb);
+s32 JObjInit(void *self);
+void JObjReleaseChild(HSD_JObj *jobj);
 void JObjRelease(void *self);
-void JObjAmnesia(void *self);
+void JObjAmnesia(HSD_ClassInfo *info);
 
 #endif

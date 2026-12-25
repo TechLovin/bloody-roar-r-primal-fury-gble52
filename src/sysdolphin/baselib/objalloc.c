@@ -5,34 +5,6 @@
 #include "sysdolphin/baselib/memory.h"
 #include "sysdolphin/baselib/objalloc.h"
 
-typedef struct { u8 p0[4]; char *freehead; u8 p8[4]; s32 free; u8 p10[0x10]; u32 size; u32 align; } Pool3FC0;
-typedef struct Pool80154220 {
-    u32 limited : 1;
-    u32 gated : 1;
-    u32 pad : 30;
-    u32 *freehead;
-    u32 used;
-    u32 free;
-    u32 peak;
-    u32 cap;
-    u32 thresh;
-    u32 limit;
-} Pool80154220;
-typedef struct PoolNode {
-    char pad0[4];
-    struct PoolNode *freehead;
-    int used;
-    int free;
-} PoolNode;
-typedef struct Pool {
-    char pad0[0x14];
-    int num_limit;
-    int heap_limit_size;
-    int heap_limit_num;
-    int size;
-    int align;
-    struct Pool *next;
-} Pool;
 typedef struct ObjHeap {
     u32 top;
     u32 curr;
@@ -40,27 +12,27 @@ typedef struct ObjHeap {
     u32 remain;
 } ObjHeap;
 static ObjHeap objHeap = { 0, 0, -1, -1 };
-void HSD_ObjSetHeap(s32 arg0, s32 arg1) {
-    objHeap.top = objHeap.curr = arg1;
-    objHeap.size = objHeap.remain = arg0;
+void HSD_ObjSetHeap(s32 size, s32 top) {
+    objHeap.top = objHeap.curr = top;
+    objHeap.size = objHeap.remain = size;
 }
 
-void objHeapGetInfo(s32 *arg0, s32 *arg1) {
-    if (arg0 != NULL) {
-        *arg0 = objHeap.size;
+void objHeapGetInfo(s32 *size, s32 *top) {
+    if (size != NULL) {
+        *size = objHeap.size;
     }
-    if (arg1 != NULL) {
-        *arg1 = objHeap.top;
+    if (top != NULL) {
+        *top = objHeap.top;
     }
 }
 
-extern char *objAllocList;
+extern HSD_ObjAllocData *objAllocList;
 s32 objAllocGetTotal(void) {
     s32 sum = 0;
-    char *n = objAllocList;
-    while (n != NULL) {
-        sum += *(s32 *)(n + 0x20) * (*(s32 *)(n + 8) + *(s32 *)(n + 0xC));
-        n = *(char **)(n + 0x28);
+    HSD_ObjAllocData *data = objAllocList;
+    while (data != NULL) {
+        sum += data->size * (data->used + data->free);
+        data = data->next;
     }
     return sum;
 }
@@ -75,45 +47,45 @@ s32 objHeapGetFree(void) {
 
 s32 objAllocGetUsed(void) {
     s32 sum = 0;
-    char *n = objAllocList;
-    while (n != NULL) {
-        sum += *(s32 *)(n + 0x20) * *(s32 *)(n + 8);
-        n = *(char **)(n + 0x28);
+    HSD_ObjAllocData *data = objAllocList;
+    while (data != NULL) {
+        sum += data->size * data->used;
+        data = data->next;
     }
     return sum;
 }
 
 s32 objAllocGetFree(void) {
     s32 sum = 0;
-    char *n = objAllocList;
-    while (n != NULL) {
-        sum += *(s32 *)(n + 0x20) * *(s32 *)(n + 0xC);
-        n = *(char **)(n + 0x28);
+    HSD_ObjAllocData *data = objAllocList;
+    while (data != NULL) {
+        sum += data->size * data->free;
+        data = data->next;
     }
     return sum;
 }
 
-u32 HSD_ObjAllocAddFree(void *p, u32 count) {
-    Pool3FC0 *pool = p;
+u32 HSD_ObjAllocAddFree(HSD_ObjAllocData *data, u32 count) {
     u32 bytes;
     char *blk;
     s32 i;
     u32 end, avail;
-    if (pool == NULL) {
+    s32 pad[2];
+    if (data == NULL) {
         __assert("objalloc.c", 0xED, "data");
     }
-    bytes = pool->size * count;
+    bytes = data->size * count;
     if (objHeap.top != 0) {
         end = objHeap.top + objHeap.size;
-        blk = (char *)((objHeap.curr + pool->align) & ~pool->align);
+        blk = (char *)((objHeap.curr + data->align) & ~data->align);
         if ((u32)blk > end) {
             return 0;
         }
         avail = end - (u32)blk;
         if (avail < bytes) {
-            bytes = avail - (avail % pool->size);
+            bytes = avail - (avail % data->size);
         }
-        count = bytes / pool->size;
+        count = bytes / data->size;
         if (count == 0) {
             return 0;
         }
@@ -127,98 +99,93 @@ u32 HSD_ObjAllocAddFree(void *p, u32 count) {
         objHeap.remain -= bytes;
     }
     for (i = 0; i < count - 1; i++) {
-        *(char **)(blk + pool->size * i) = blk + pool->size * (i + 1);
+        *(void **) (blk + data->size * i) = blk + data->size * (i + 1);
     }
-    *(char **)(blk + pool->size * i) = pool->freehead;
-    pool->freehead = blk;
-    pool->free += count;
+    *(void **) (blk + data->size * i) = data->freehead;
+    data->freehead = blk;
+    data->free += count;
     return count;
 }
 
-void *HSD_ObjAlloc(void *a0) {
-    Pool80154220 *arg0 = a0;
-    u32 *g = &objHeap.top;
-    u32 *p;
-    u32 v;
-    if (arg0->limited && arg0->used >= arg0->cap) {
+void *HSD_ObjAlloc(HSD_ObjAllocData *data) {
+    ObjHeap *heap = &objHeap;
+    void *obj;
+    u32 remain;
+    if (data->num_limit_flag && data->used >= data->num_limit) {
         return NULL;
     }
-    if (arg0->gated) {
-        if (arg0->limit == -1) {
-            if (g[0] != 0) {
-                v = g[3];
+    if (data->heap_limit_flag) {
+        if (data->heap_limit_num == -1) {
+            if (heap->top != 0) {
+                remain = heap->remain;
             } else {
                 HSD_GetHeap();
-                v = OSCheckHeap();
+                remain = OSCheckHeap();
             }
-            if (v <= arg0->thresh) {
-                arg0->limit = arg0->used + arg0->free;
+            if (remain <= data->heap_limit_size) {
+                data->heap_limit_num = data->used + data->free;
             }
         } else {
-            if (g[0] != 0) {
-                v = g[3];
+            if (heap->top != 0) {
+                remain = heap->remain;
             } else {
                 HSD_GetHeap();
-                v = OSCheckHeap();
+                remain = OSCheckHeap();
             }
-            if (v > arg0->thresh) {
-                arg0->limit = -1;
+            if (remain > data->heap_limit_size) {
+                data->heap_limit_num = -1;
             }
         }
-        if (arg0->used >= arg0->limit) {
+        if (data->used >= data->heap_limit_num) {
             return NULL;
         }
     }
-    if (arg0->free == 0) {
-        HSD_ObjAllocAddFree(arg0, 1);
-        if (arg0->free == 0) {
+    if (data->free == 0) {
+        HSD_ObjAllocAddFree(data, 1);
+        if (data->free == 0) {
             return NULL;
         }
     }
-    p = arg0->freehead;
-    arg0->freehead = (u32 *)*p;
-    arg0->used++;
-    arg0->free--;
-    if (arg0->used > arg0->peak) {
-        arg0->peak = arg0->used;
+    obj = data->freehead;
+    data->freehead = *(void **) obj;
+    data->used++;
+    data->free--;
+    if (data->used > data->peak) {
+        data->peak = data->used;
     }
-    return p;
+    return obj;
 }
 
-void HSD_ObjFree(void *a0, s32 a1) {
-    PoolNode *arg0 = a0;
-    PoolNode *arg1 = (PoolNode *)a1;
-    *(PoolNode **)arg1 = arg0->freehead;
-    arg0->freehead = arg1;
-    arg0->free = arg0->free + 1;
-    arg0->used = arg0->used - 1;
+void HSD_ObjFree(HSD_ObjAllocData *data, void *obj) {
+    *(void **) obj = data->freehead;
+    data->freehead = obj;
+    data->free++;
+    data->used--;
 }
 
-void HSD_ObjAllocInit(void *arg0, int arg1, int arg2) {
-    Pool *q;
-    if (arg0 == 0) {
+void HSD_ObjAllocInit(HSD_ObjAllocData *data, u32 size, u32 align) {
+    if (data == NULL) {
         __assert("objalloc.c", 0x184, "data");
     }
-    if (arg0 != 0) {
-        Pool **p = (Pool **)&objAllocList;
-        Pool *n;
-        while ((n = *p) != 0) {
-            if ((void *)n == arg0) {
+    if (data != NULL) {
+        HSD_ObjAllocData **p = &objAllocList;
+        HSD_ObjAllocData *n;
+        while ((n = *p) != NULL) {
+            if (n == data) {
                 *p = n->next;
             } else {
                 p = &n->next;
             }
         }
     } else {
-        objAllocList = 0;
+        objAllocList = NULL;
     }
-    memset((s32)arg0, 0, 0x2C);
-    q = arg0;
-    q->num_limit = -1;
-    q->heap_limit_size = 0;
-    q->heap_limit_num = -1;
-    q->align = arg2 - 1;
-    q->size = (arg1 + q->align) & ~q->align;
-    q->next = (Pool *)objAllocList;
-    objAllocList = (char *)q;
+    memset(data, 0, sizeof(HSD_ObjAllocData));
+    data->num_limit = -1;
+    data->heap_limit_size = 0;
+    data->heap_limit_num = -1;
+    data->align = align - 1;
+    data->size = (size + data->align) & ~data->align;
+    data->next = objAllocList;
+    objAllocList = data;
 }

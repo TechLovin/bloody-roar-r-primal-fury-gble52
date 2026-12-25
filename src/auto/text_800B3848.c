@@ -1286,8 +1286,8 @@ void vecFromRollDeg(f32 *out, f32 x) {
 }
 
 s32 boneClearRObj(B6F9C_Ctx *arg0, s32 arg1, s32 arg2) {
-    B6F9C_Obj *q;
-    B6F9C_Node *p;
+    HSD_RObj *q;
+    HSD_JObj *p;
     s32 ok;
     s32 pad[2];
 
@@ -1296,13 +1296,13 @@ s32 boneClearRObj(B6F9C_Ctx *arg0, s32 arg1, s32 arg2) {
     }
     p = arg0->ents[arg1].node;
     if (!(arg2 & 0x100)) {
-        p = (p == NULL) ? NULL : p->next;
+        p = (p == NULL) ? NULL : p->parent;
     }
     if (p != NULL) {
         if (p == NULL) {
             __assert(&lbl_801FED58, 0x193, &lbl_801FED60);
         }
-        if ((q = p->obj) != NULL) {
+        if ((q = p->robj) != NULL) {
             fn_801544DC(q);
             if (!(q->flags & 0x70000000)) {
                 ok = 1;
@@ -1317,8 +1317,8 @@ s32 boneClearRObj(B6F9C_Ctx *arg0, s32 arg1, s32 arg2) {
                         fn_8015450C(q, 0x80000000);
                     }
                 } else {
-                    HSD_RObjRemoveAll((u32) q);
-                    p->obj = NULL;
+                    HSD_RObjRemoveAll(q);
+                    p->robj = NULL;
                 }
                 return 1;
             }
@@ -1525,7 +1525,7 @@ u32 boneFindParent(s32 a0, u8 *a1) {
         if (a0 == 0) {
             __assert(&lbl_801FED58, 0x476, &lbl_801FED60);
         }
-        jobjSetupDirtyMtx((EObjOchiPut *) a0);
+        jobjSetupDirtyMtx((HSD_JObj *) a0);
         if ((u32)a0 == 0) {
             v = 0;
         } else {
@@ -2653,7 +2653,7 @@ void boneUpdatePart(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
                         }
                         vec4Zero(p->vel);
                         if (cfg->flags & 0x100) {
-                            ((EObj *)q->jobj)->flags |= 0x3800000;
+                            ((HSD_JObj *)q->jobj)->flags |= 0x3800000;
                         }
                     }
                     mtxGetTrans((void *)jobjGetMtx(q->jobj), p->f44);

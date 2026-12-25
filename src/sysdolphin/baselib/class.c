@@ -10,17 +10,6 @@
 extern s32 classMemoryTableSize;
 extern void **classMemoryTable;
 
-typedef struct Cls8015B08C {
-    void (*class_init)(void);
-    u32 flags;
-    u8 pad8[8];
-    s16 obj_size;
-    u8 pad12[0x16];
-    void *(*alloc)(void *);
-    s32 (*init)(void *);
-    u8 pad30[4];
-    void (*destroy)(void *);
-} Cls8015B08C;
 typedef struct PoolHdr {
     int size;
     int used;
@@ -28,47 +17,42 @@ typedef struct PoolHdr {
     void **head;
     struct PoolHdr *next;
 } PoolHdr;
-typedef struct S5AF0C { u8 pad[0x10]; s16 id; u8 pad2[0xE]; u32 cur; u32 max; } S5AF0C;
 extern s32 *tbl;
 
-typedef struct HSD_ClassInfo {
-    F8015 head;
-    void *methods[5];
-} HSD_ClassInfo;
-HSD_ClassInfo hsdClass = { { (void (**)(void))_hsdClassInfoInit } };
+HSD_ClassInfo hsdClass = { { _hsdClassInfoInit } };
 
-void ClassInfoInit(void *arg0) {
-    if (!(M2C_FIELD(arg0, s32 *, 4) & 1)) {
-        M2C_FIELD(arg0, M2C_UNK (**)(), 0)();
+void ClassInfoInit(HSD_ClassInfo *info) {
+    if (!(info->head.flags & 1)) {
+        info->head.info_init();
     }
 }
 
-void hsdInitClassInfo(void *arg0, void *arg1, void *a, void *b, int w, int h) {
-    F8015 *parent = arg1;
-    F8015 *self = arg0;
-    self->flags = 1;
-    self->library_name = a;
-    self->class_name = b;
-    self->obj_size = h;
-    self->info_size = w;
-    self->parent = parent;
-    self->child = 0;
-    self->next = 0;
-    self->nb_exist = 0;
-    self->nb_peak = 0;
-    if (parent != 0) {
-        if (!(parent->flags & 1)) {
-            ((void (*)(void))parent->vt)();
+void hsdInitClassInfo(void *class_info, void *parent_info, char *library_name, char *class_name, int info_size, int obj_size) {
+    HSD_ClassInfo *parent = parent_info;
+    HSD_ClassInfo *info = class_info;
+    info->head.flags = 1;
+    info->head.library_name = library_name;
+    info->head.class_name = class_name;
+    info->head.obj_size = obj_size;
+    info->head.info_size = info_size;
+    info->head.parent = parent;
+    info->head.child = NULL;
+    info->head.next = NULL;
+    info->head.nb_exist = 0;
+    info->head.nb_peak = 0;
+    if (parent != NULL) {
+        if (!(parent->head.flags & 1)) {
+            parent->head.info_init();
         }
-        if (self->obj_size < parent->obj_size) {
+        if (info->head.obj_size < parent->head.obj_size) {
             __assert("class.c", 0x5D, "class_info->head.obj_size >= parent_info->head.obj_size");
         }
-        if (self->info_size < parent->info_size) {
+        if (info->head.info_size < parent->head.info_size) {
             __assert("class.c", 0x5E, "class_info->head.info_size >= parent_info->head.info_size");
         }
-        memcpy((char *)self + 0x28, (char *)parent + 0x28, parent->info_size - 0x28);
-        self->next = parent->child;
-        parent->child = self;
+        memcpy(&info->alloc, &parent->alloc, parent->head.info_size - sizeof(HSD_ClassInfoHead));
+        info->head.next = parent->head.child;
+        parent->head.child = info;
     }
 }
 
@@ -236,121 +220,111 @@ void hsdFreeMemPiece(void *arg0, int arg1) {
     }
 }
 
-void *_hsdClassAlloc(S5AF0C *arg0) {
-    void *piece = hsdAllocMemPiece(arg0->id);
+void *_hsdClassAlloc(HSD_ClassInfo *info) {
+    void *piece = hsdAllocMemPiece(info->head.obj_size);
 
     if (piece != NULL) {
-        arg0->cur++;
-        if (arg0->cur > arg0->max) {
-            arg0->max = arg0->cur;
+        info->head.nb_exist++;
+        if (info->head.nb_exist > info->head.nb_peak) {
+            info->head.nb_peak = info->head.nb_exist;
         }
     }
     return piece;
 }
 
-s32 _hsdClassInit(void) {
+s32 _hsdClassInit(void *self) {
     return 0;
 }
 
-void _hsdClassRelease(void) {
-
+void _hsdClassRelease(void *self) {
 }
 
-void _hsdClassDestroy(void **arg0) {
-    char *p;
-    char *q;
-    s16 sz;
-    p = (char *)arg0[0];
-    *(s32 *)(p + 0x20) -= 1;
-    sz = *(s16 *)(p + 0x10);
-    if (arg0 != 0) {
-        q = GetMemoryEntry(((sz + 0x1F) / 32) - 1);
-        arg0[0] = *(void **)(q + 0xC);
-        *(void **)(q + 0xC) = arg0;
-        *(s32 *)(q + 8) += 1;
-    }
+void _hsdClassDestroy(void *self) {
+    HSD_ClassInfo *info = ((HSD_Class *) self)->class_info;
+
+    info->head.nb_exist--;
+    hsdFreeMemPiece(self, info->head.obj_size);
 }
 
-extern s32 classInfoHash;
-void _hsdClassAmnesia(void *arg0) {
-    *(s32 *)((char *)arg0 + 0x20) = 0;
-    *(s32 *)((char *)arg0 + 0x24) = 0;
-    if ((char *)arg0 == ((char *)&hsdClass)) {
+extern void *classInfoHash;
+void _hsdClassAmnesia(HSD_ClassInfo *info) {
+    info->head.nb_exist = 0;
+    info->head.nb_peak = 0;
+    if (info == &hsdClass) {
         classMemoryTableSize = 0;
-        classMemoryTable = 0;
-        classInfoHash = 0;
+        classMemoryTable = NULL;
+        classInfoHash = NULL;
     }
 }
 
 void _hsdClassInfoInit(void) {
-    void _hsdClassAlloc(void);
-    hsdInitClassInfo(&hsdClass, 0, "sysdolphin_base_library", "hsd_class", 0x3C, 4);
-    hsdClass.methods[0] = _hsdClassAlloc;
-    hsdClass.methods[1] = _hsdClassInit;
-    hsdClass.methods[2] = _hsdClassRelease;
-    hsdClass.methods[3] = _hsdClassDestroy;
-    hsdClass.methods[4] = _hsdClassAmnesia;
+    hsdInitClassInfo(&hsdClass, NULL, "sysdolphin_base_library", "hsd_class", sizeof(HSD_ClassInfo), sizeof(HSD_Class));
+    hsdClass.alloc = _hsdClassAlloc;
+    hsdClass.init = _hsdClassInit;
+    hsdClass.release = _hsdClassRelease;
+    hsdClass.destroy = _hsdClassDestroy;
+    hsdClass.amnesia = _hsdClassAmnesia;
 }
 
 /* Hash table names used by a class registration function that the original linker stripped. */
 char classInfoHashEntryName[] = "class_info";
 char classInfoHashName[] = "info_hash";
 
-static inline Cls8015B08C *hsdClassReady(Cls8015B08C *self) {
-    if (!(self->flags & 1)) {
-        self->class_init();
+static inline HSD_ClassInfo *hsdClassReady(HSD_ClassInfo *info) {
+    if (!(info->head.flags & 1)) {
+        info->head.info_init();
     }
-    return self;
+    return info;
 }
 
-int hsdNew(void *info) {
-    extern void ClassInfoInit(void *);
-    Cls8015B08C *self = info;
-    void *arg = self;
-    void *obj;
+void *hsdNew(void *class_info) {
+    extern void ClassInfoInit(HSD_ClassInfo *info); /* declared here: keeps the call below from being inlined */
+    HSD_ClassInfo *info = class_info;
+    void *arg = info;
+    HSD_Class *obj;
 
-    self = hsdClassReady(self);
-    obj = self->alloc(arg);
+    info = hsdClassReady(info);
+    obj = info->alloc(arg);
     if (obj == NULL) {
-        return 0;
+        return NULL;
     }
-    ClassInfoInit(self);
-    memset(obj, 0, self->obj_size);
-    *(void **)obj = self;
-    if (self->init(obj) < 0) {
-        self->destroy(obj);
-        return 0;
+    ClassInfoInit(info);
+    memset(obj, 0, info->head.obj_size);
+    obj->class_info = info;
+    if (info->init(obj) < 0) {
+        info->destroy(obj);
+        return NULL;
     }
-    return (int)obj;
+    return obj;
 }
 
-u32 hsdSearchClassInfo(s32 arg0) {
-    if ((u32) classInfoHash != 0U) {
-        return HSD_HashSearch((void *) classInfoHash, arg0, 0);
+HSD_ClassInfo *hsdSearchClassInfo(char *class_name) {
+    if (classInfoHash != NULL) {
+        return (HSD_ClassInfo *) HSD_HashSearch(classInfoHash, (s32) class_name, NULL);
     }
-    return 0;
+    return NULL;
 }
 
-static inline void dumpClassInfo(F8015 *info, s32 level) {
+static inline void dumpClassInfo(HSD_ClassInfo *info, s32 level) {
     OSReport_PrintSpaces(level);
-    OSReport("<class %s>\n", info->class_name);
+    OSReport("<class %s>\n", info->head.class_name);
     OSReport_PrintSpaces(level);
-    OSReport("    info %d object %d nb_exist %d nb_peak %d\n", info->info_size, info->obj_size, info->nb_exist, info->nb_peak);
+    OSReport("    info %d object %d nb_exist %d nb_peak %d\n", info->head.info_size, info->head.obj_size, info->head.nb_exist, info->head.nb_peak);
 }
 
-void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind) {
-    if (n == NULL) {
-        hsdDumpClassStat(&hsdClass.head, 1, ind);
+void hsdDumpClassStat(HSD_ClassInfo *info, s32 recursive, s32 level) {
+    if (info == NULL) {
+        hsdDumpClassStat(&hsdClass, 1, level);
         return;
     }
-    if (n->flags & 1) {
-        dumpClassInfo(n, ind);
-        if (rec) {
-            n = n->child;
-            ind += 2;
-            while (n != NULL) {
-                hsdDumpClassStat(n, 1, ind);
-                n = n->next;
+    if (info->head.flags & 1) {
+        dumpClassInfo(info, level);
+        if (recursive) {
+            info = info->head.child;
+            level += 2;
+            while (info != NULL) {
+                hsdDumpClassStat(info, 1, level);
+                info = info->head.next;
             }
         }
     }

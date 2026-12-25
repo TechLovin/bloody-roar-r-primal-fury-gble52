@@ -18,7 +18,6 @@
 
 typedef struct F2A8 { s32 *unk0; void *camera; u8 pad8[0x18]; u8 intensity; u8 pad21[3]; struct F2AC *unk24; } F2A8;
 typedef struct F2AC { u8 pad[8]; u16 unk8; u8 padA[6]; u8 unk10, unk11, unk12; } F2AC;
-typedef struct F2V { f32 x, y, z; } F2V;
 
 static inline f32 fabs_bits(f32 v) {
     *(u32 *)&v &= 0x7FFFFFFF;
@@ -201,10 +200,10 @@ F2A8 *arg0;
 u32 arg1;
 s32 arg2;
 {
-    F2V sp8C;
+    Vec sp8C;
     char sp38[0x54];
-    F2V sp2C;
-    F2V sp20;
+    Vec sp2C;
+    Vec sp20;
     F2AC *p;
     s32 v;
 
@@ -213,7 +212,7 @@ s32 arg2;
         if (arg1 == 0) {
             arg1 = arg0->unk0[1];
         }
-        HSD_MtxGetTranslate((void *) (arg1 + 0x44), &sp8C);
+        HSD_MtxGetTranslate((MtxPtr) (arg1 + 0x44), &sp8C);
         HSD_CObjSetInterest(arg0->camera, (s32) &sp8C);
         HSD_CObjGetEyePosition(arg0->camera, (s32) &sp2C);
         shadowSetupCamera((s32 *) arg0, p, 100.0f);
@@ -270,27 +269,27 @@ void jobjDisableShadow(LOwner *arg0) {
 
 void modelEnableShadow(char *arg0) {
     if (arg0 != 0) {
-        HSD_JObjWalkTree(*(void **)(arg0 + 0x30), (void (*)(Nd *, s32, s32)) jobjEnableShadow, 0);
+        HSD_JObjWalkTree(*(void **)(arg0 + 0x30), (HSD_JObjWalkTreeCallback) jobjEnableShadow, NULL);
     }
 }
 
 void modelDisableShadow(char *arg0) {
     if (arg0 != 0) {
-        HSD_JObjWalkTree(*(void **)(arg0 + 0x30), (void (*)(Nd *, s32, s32)) jobjDisableShadow, 0);
+        HSD_JObjWalkTree(*(void **)(arg0 + 0x30), (HSD_JObjWalkTreeCallback) jobjDisableShadow, NULL);
     }
 }
 
 void modelEnableJointShadow(char *arg0, int arg1) {
     if (arg0 != 0) {
         char *p = *(char **)(arg0 + 0x38) + arg1 * 0xB4;
-        HSD_JObjWalkTree(*(void **)(p + 0xA8), (void (*)(Nd *, s32, s32)) jobjEnableShadow, 0);
+        HSD_JObjWalkTree(*(void **)(p + 0xA8), (HSD_JObjWalkTreeCallback) jobjEnableShadow, NULL);
     }
 }
 
 void modelDisableJointShadow(char *arg0, int arg1) {
     if (arg0 != 0) {
         char *p = *(char **)(arg0 + 0x38) + arg1 * 0xB4;
-        HSD_JObjWalkTree(*(void **)(p + 0xA8), (void (*)(Nd *, s32, s32)) jobjDisableShadow, 0);
+        HSD_JObjWalkTree(*(void **)(p + 0xA8), (HSD_JObjWalkTreeCallback) jobjDisableShadow, NULL);
     }
 }
 
@@ -426,8 +425,8 @@ void chrClearStatusFlags(void *arg0, s32 arg1) {
 }
 
 
-static inline void getObjPos(char *obj, F2V *v) {
-    F2V *pos = (F2V *)(obj + 0x17C);
+static inline void getObjPos(char *obj, Vec *v) {
+    Vec *pos = (Vec *)(obj + 0x17C);
     v->x = pos->x;
     v->y = pos->y;
     v->z = pos->z;
@@ -435,7 +434,7 @@ static inline void getObjPos(char *obj, F2V *v) {
 
 typedef struct Joint { char pad[0xA8]; char *jobj; char padAC[8]; } Joint;
 
-static inline void getJointPos(char *obj, s32 idx, F2V *v) {
+static inline void getJointPos(char *obj, s32 idx, Vec *v) {
     f32 (*m)[4] = (f32 (*)[4])((*(Joint **)(obj + 0x38))[idx].jobj + 0x44);
     v->x = m[0][3];
     v->y = m[1][3];
@@ -462,7 +461,7 @@ s32 chrCheckGround(char *p) {
     u32 old0;
     f32 best;
     f32 out;
-    F2V v;
+    Vec v;
 
     was = *(u32 *)(p + 0x124) & 0x80000;
     *(u32 *)(p + 0x124) &= ~0x80000;

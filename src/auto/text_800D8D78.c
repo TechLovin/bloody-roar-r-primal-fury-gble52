@@ -775,7 +775,7 @@ u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
             v = idx;
         }
         e = *(u8 **)(*(u8 **)(c29 + 0x108) + 0x38) + v * 0xB4;
-        o = psStartGeneratorJObj(0, 0, 2, (RefObj *) (*(s32 *)(e + 0xA8)));
+        o = psStartGeneratorJObj(0, 0, 2, (HSD_JObj *) (*(s32 *)(e + 0xA8)));
         *(f32 *)(o + 0x24) = *(f32 *)(o + 0x28) = *(f32 *)(o + 0x2C) = 0.0f;
         vecFromPolarX((f32 *)(o + 0x30), -(*(s32 *)(p + 4) * 16 - 0x8000), *(s32 *)(p + 8) * 16 + 0x4000);
         *(f32 *)(o + 8) = -*(f32 *)(p + 0xC);
@@ -1006,7 +1006,7 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
     case 12:
     case 13:
         if (sub == 1) {
-            gen = psStartGeneratorJObj(0, p[2], p[3], (RefObj *) (modelGetMappedPart(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[0])));
+            gen = psStartGeneratorJObj(0, p[2], p[3], (HSD_JObj *) (modelGetMappedPart(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[0])));
         } else {
             gen = psStartGenerator(0, p[2], p[3]);
             *(f32 *)(gen + 0x24) = *(f32 *)(mtx + 0xC);

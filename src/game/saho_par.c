@@ -42,9 +42,9 @@ void parInit(s32 arg0, s32 arg1, s32 arg2) {
     psInitGenerators(arg1);
     psInitAppSRT(arg2, 0xA4);
     psSetCallbackTable((s32) parCallbackTable);
-    HSD_JObjSetSPtclCallback((s32) psStartGeneratorJObjDelayed);
-    HSD_JObjSetDPtclCallback((s32) psStartGeneratorJObj);
-    jobjSetPtclTargetCallback((s32) psSetTargetJObj);
+    HSD_JObjSetSPtclCallback(psStartGeneratorJObjDelayed);
+    HSD_JObjSetDPtclCallback(psStartGeneratorJObj);
+    jobjSetPtclTargetCallback(psSetTargetJObj);
     parTaskWork = taskCreate(0x10, parTask, 0x14);
     memset(parTaskWork, 0, 0x14);
     parTaskWork[0] = 1;

@@ -34,7 +34,7 @@ HSD_psTexGroup **psTexBanks[64];
 void **psFormBanks[64];
 s32 psCmdCounts[64];
 HSD_psCmdList **psCmdBanks[64];
-RefObj *psPointJObjs[8];
+HSD_JObj *psPointJObjs[8];
 
 void psInitDataBankLoad(s32 arg0, u16 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
     if (arg4 != NULL && *arg4 != *arg2) {
@@ -368,27 +368,27 @@ void psKillAllParticles(void) {
     }
 }
 
-void psSetPointJObj(s32 idx, RefObj *obj) {
+void psSetPointJObj(s32 idx, HSD_JObj *jobj) {
     s32 i;
     if (idx < 0 || idx > 8) {
         return;
     }
     if (idx != 0) {
-        if (psPointJObjs[idx - 1] != obj) {
+        if (psPointJObjs[idx - 1] != jobj) {
             if (psPointJObjs[idx - 1] != NULL) {
-                HSD_JObjUnref(obj);
+                HSD_JObjUnref(jobj);
             }
-            psPointJObjs[idx - 1] = obj;
-            if (obj != NULL) {
-                obj->refs++;
-                if (obj->refs == 0xFFFF) {
+            psPointJObjs[idx - 1] = jobj;
+            if (jobj != NULL) {
+                jobj->object.ref_count++;
+                if (jobj->object.ref_count == 0xFFFF) {
                     __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
                 }
             }
         }
     } else {
         for (i = 0; i < 8; i++) {
-            if (psPointJObjs[i] == obj) {
+            if (psPointJObjs[i] == jobj) {
                 HSD_JObjUnref(psPointJObjs[i]);
                 psPointJObjs[i] = NULL;
             }
@@ -396,22 +396,22 @@ void psSetPointJObj(s32 idx, RefObj *obj) {
     }
 }
 
-void psSetTargetJObj(RefObj *obj, s32 idx) {
+void psSetTargetJObj(HSD_JObj *jobj, s32 idx) {
     s32 i;
     if (idx < 0 || idx > 8) {
         return;
     }
     for (i = 0; i < 8; i++) {
-        if (psPointJObjs[i] == obj) {
+        if (psPointJObjs[i] == jobj) {
             HSD_JObjUnref(psPointJObjs[i]);
             psPointJObjs[i] = NULL;
         }
     }
     if (idx != 0) {
-        psPointJObjs[idx - 1] = obj;
-        if (obj != NULL) {
-            obj->refs++;
-            if (obj->refs == 0xFFFF) {
+        psPointJObjs[idx - 1] = jobj;
+        if (jobj != NULL) {
+            jobj->object.ref_count++;
+            if (jobj->object.ref_count == 0xFFFF) {
                 __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
             }
         }
@@ -431,7 +431,7 @@ void psClearTargetJObjs(void) {
 void psClearPointJObj(u8 *arg0) {
     u32 flags = *(u32 *)(arg0 + 4);
     if (flags & 0x8000) {
-        RefObj **slot = (RefObj **)((u8 *)psPointJObjs + ((flags >> 10) & 0x1C));
+        HSD_JObj **slot = &psPointJObjs[(flags >> 12) & 7];
         if (*slot != NULL) {
             HSD_JObjUnref(*slot);
             *slot = NULL;

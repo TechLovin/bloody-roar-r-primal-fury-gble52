@@ -181,7 +181,7 @@ s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type) {
         part = &work->model->parts[i];
         bone = part->bone;
         if (bone != NULL) {
-            HSD_JObjClearFlags((Nd *) bone, 0x10);
+            HSD_JObjClearFlags((HSD_JObj *) bone, 0x10);
             part->flags |= 4;
             part->pos.x = 0.0f;
             part->pos.y = 0.0f;
@@ -305,7 +305,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                 part = &work->model->parts[i];
                 bone = part->bone;
                 if (bone != NULL) {
-                    HSD_JObjClearFlags((Nd *) bone, 0x10);
+                    HSD_JObjClearFlags((HSD_JObj *) bone, 0x10);
                     if (work->frame > 2 && colTestShape((char *)work->node, n, 4, 0, (LstHead *)&btlHitWork[1]) != NULL) {
                         ShardHit *hit;
                         ShardEntry *entry;
@@ -358,12 +358,12 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                     }
                     if (work->bounces[n] > 4) {
                         if (work->bounces[n] >= 8) {
-                            HSD_JObjSetFlags((Nd *) bone, 0x10);
+                            HSD_JObjSetFlags((HSD_JObj *) bone, 0x10);
                             if (work->timer > 0x3C) {
                                 work->timer = 0x3C;
                             }
                         } else if (work->frame & 1) {
-                            HSD_JObjSetFlags((Nd *) bone, 0x10);
+                            HSD_JObjSetFlags((HSD_JObj *) bone, 0x10);
                         }
                     }
                     if (work->bounces[n] < 0x3E8) {
@@ -406,9 +406,9 @@ s32 shardReset(ShardWork *work, s32 hide) {
         u8 *bone = part->bone;
         if (bone != NULL) {
             if (hide != 0) {
-                HSD_JObjSetFlags((Nd *) bone, 0x10);
+                HSD_JObjSetFlags((HSD_JObj *) bone, 0x10);
             } else {
-                HSD_JObjClearFlags((Nd *) bone, 0x10);
+                HSD_JObjClearFlags((HSD_JObj *) bone, 0x10);
             }
             part->pos.x = 0.0f;
             part->pos.y = 0.0f;
@@ -609,7 +609,7 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
                 part = &work->model->parts[i];
                 bone = part->bone;
                 if (bone != NULL) {
-                    HSD_JObjClearFlags((Nd *) bone, 0x10);
+                    HSD_JObjClearFlags((HSD_JObj *) bone, 0x10);
                     if (*(u32 *)work->owner & 0x10) {
                         if (work->frame > 30) {
                             if (colTestShape((char *)work->node, n, 4, 0, (LstHead *)&btlHitWork[1]) != NULL) {
@@ -635,7 +635,7 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
                             active = 1;
                         }
                         if (work->bounces[n] != 0 && (work->frame & 1)) {
-                            HSD_JObjSetFlags((Nd *) bone, 0x10);
+                            HSD_JObjSetFlags((HSD_JObj *) bone, 0x10);
                         }
                         part->rot.x += 0.017453292f * work->rotX[n];
                         part->rot.z += 0.017453292f * work->rotZ[n];

@@ -6,93 +6,27 @@
 
 extern u8 lbl_801A7B30[];
 
-typedef struct E8015 {
-    u8 pad0[0x24];
-    struct { u8 flag; u8 p[3]; void *ptr; } a[4];
-    struct { u8 flag; u8 p[3]; void *ptr; } b[4];
-} E8015;
-typedef struct O8015 {
-    void *src;
-    u8 idx;
-    u8 cnt;
-    u8 ref;
-    u8 pad;
-    struct O8015 *list[8];
-} O8015;
-typedef struct Ent8015F238 { u8 a; u8 b; u8 pad[2]; s32 *c; } Ent8015F238;
-typedef struct S8015F238 {
-    u8 pad0[8];
-    s32 c_ref;
-    u8 padc;
-    u8 c_op;
-    u8 c_clamp;
-    u8 c_bias;
-    u8 pad10[4];
-    s32 a_ref;
-    u8 pad18;
-    u8 a_op;
-    u8 pad1a[4];
-    u8 tex_swap;
-    u8 ras_swap;
-    u8 pad20[4];
-    Ent8015F238 A[4];
-    Ent8015F238 B[4];
-    s32 tex;
-    u8 chan;
-} S8015F238;
-extern Ent8015F238 lbl_801FF3A0;
-extern s32 *tbl;
-typedef struct Pair { u8 st; u8 b; u8 pad[2]; void *ptr; } Pair;
-typedef struct Slot5 {
-    u8 p0[0xD]; u8 c_op; u8 c_clamp; u8 c_bias; u8 c_scale; u8 c_range; u8 p12[7];
-    u8 a_op; u8 a_clamp; u8 a_bias; u8 a_scale; u8 a_range; u8 tex_swap; u8 ras_swap; u8 kcsel; u8 kasel; u8 p22[3];
-    u8 c_sel0; u8 p26[7]; u8 c_sel1; u8 p2E[0xE]; Pair tA; u8 a_in; u8 a_sel0; u8 p46[7];
-    u8 a_sel1; u8 p4E[0xE]; Pair tB; u32 tex; u8 chan;
-} Slot5;
-typedef struct Hold5 {
-    u8 p0[0x1E]; u8 tex_swap; u8 ras_swap; u8 kcsel; u8 kasel; u8 p22[2]; Pair a[4]; Pair b[4]; u32 tex; u8 chan;
-} Hold5;
-typedef struct { u8 pad[4]; u8 val; } F8E27C_B;
-typedef struct { u8 pad[5]; u8 kind; u8 pad2[2]; F8E27C_B *next; u8 pad3[0x1c]; } F8E27C_A;
-typedef struct Node8015E0D0 { s32 pad0[2]; s32 unk8; u8 unkC; u8 padD[7]; s32 unk14; u8 unk18; } Node8015E0D0;
-typedef struct Ent8015E0D0 { u8 pad[0x25]; u8 unk25; u8 pad26[2]; Node8015E0D0 *unk28; u8 pad2C[0x1c]; Node8015E0D0 *unk48; } Ent8015E0D0;
-typedef struct Grp8015E0D0 { Ent8015E0D0 *ents; u8 pad[0x24]; } Grp8015E0D0;
-struct Tev8015E0D0;
-typedef struct Arg8015E0D0 { u8 type; u8 sel; u8 arg; struct Tev8015E0D0 *exp; } Arg8015E0D0;
-typedef struct Tev8015E0D0 {
-    s32 type;
-    struct Tev8015E0D0 *next;
-    s32 c_ref;
-    u8 c_dst;
-    u8 padD[7];
-    s32 a_ref;
-    u8 a_dst;
-    u8 pad19[0xB];
-    Arg8015E0D0 c_in[4];
-    Arg8015E0D0 a_in[4];
-} Tev8015E0D0;
-typedef struct Dag8015E0D0 { Tev8015E0D0 *tev; u8 pad[0x24]; } Dag8015E0D0;
-s32 assign_reg(s32 n, s32 *unused, Grp8015E0D0 *grps, s32 *idx) {
-    Dag8015E0D0 *list = (Dag8015E0D0 *)grps;
+extern HSD_TEArg lbl_801FF3A0;
+s32 assign_reg(s32 n, u32 *unused, HSD_TExpDag *list, s32 *order) {
     u8 a[4] = { 0 };
     u8 b[4] = { 0 };
     s32 i, j, k, t, m;
     s32 minA = 4;
     s32 minB = 4;
     for (i = n - 1; i >= 0; i--) {
-        Dag8015E0D0 *dag = &list[idx[i]];
-        Tev8015E0D0 *tev = dag->tev;
+        HSD_TExpDag *dag = &list[order[i]];
+        HSD_TETev *tev = dag->tev;
         for (j = 0; j < 4; j++) {
-            if (HSD_TExpGetType((s32 *)tev->c_in[j].exp) == 1) {
+            if (HSD_TExpGetType(tev->c_in[j].exp) == 1) {
                 u8 sel = tev->c_in[j].sel;
                 if (sel == 1) {
-                    a[tev->c_in[j].exp->c_dst]--;
+                    a[tev->c_in[j].exp->tev.c_dst]--;
                 } else {
-                    b[tev->c_in[j].exp->a_dst]--;
+                    b[tev->c_in[j].exp->tev.a_dst]--;
                 }
             }
-            if (HSD_TExpGetType((s32 *)tev->a_in[j].exp) == 1) {
-                b[tev->a_in[j].exp->a_dst]--;
+            if (HSD_TExpGetType(tev->a_in[j].exp) == 1) {
+                b[tev->a_in[j].exp->tev.a_dst]--;
             }
         }
         tev = dag->tev;
@@ -121,50 +55,48 @@ s32 assign_reg(s32 n, s32 *unused, Grp8015E0D0 *grps, s32 *idx) {
     return (4 - minA) + (4 - minB);
 }
 
-extern s32 assign_reg(s32, s32 *, Grp8015E0D0 *, s32 *);
-void order_dag(s32 n, u32 *a, u32 *b, void *c, s32 depth, s32 idx, s32 d, s32 e, u32 *path, s32 *best, s32 *out) {
+void order_dag(s32 num, u32 *dep_mtx, u32 *full_dep_mtx, HSD_TExpDag *list, s32 depth, s32 idx, s32 done_set, s32 ready_set, s32 *order, s32 *min, s32 *min_order) {
     s32 i;
-    u32 m;
-    u32 acc;
-    F8E27C_A *p;
-    d |= 1 << idx;
-    e &= ~(1 << idx);
-    path[depth++] = (u8)idx;
-    if (depth == n) {
-        s32 r = assign_reg(n, (s32 *)a, (Grp8015E0D0 *)c, (s32 *)path);
-        if (r < *best) {
-            *best = r;
-            for (i = 0; i < n; i++) out[i] = path[i];
+    u32 ready;
+    u32 dep;
+    HSD_TExpDag *dag;
+    done_set |= 1 << idx;
+    ready_set &= ~(1 << idx);
+    order[depth++] = (u8) idx;
+    if (depth == num) {
+        s32 regs = assign_reg(num, dep_mtx, list, order);
+        if (regs < *min) {
+            *min = regs;
+            for (i = 0; i < num; i++) min_order[i] = order[i];
         }
     } else {
-        m = e | a[idx];
-        acc = 0;
-        for (i = 0; i < n; i++) {
-            if (m & (1 << i)) acc |= b[i];
+        ready = ready_set | dep_mtx[idx];
+        dep = 0;
+        for (i = 0; i < num; i++) {
+            if (ready & (1 << i)) dep |= full_dep_mtx[i];
         }
-        p = &((F8E27C_A *)c)[idx];
-        e = m & ~acc;
-        if (p->kind == 1 && (e & a[idx])) {
-            order_dag(n, a, b, c, depth, p->next->val, d, e, path, best, out);
+        dag = &list[idx];
+        ready_set = ready & ~dep;
+        if (dag->nb_dep == 1 && (ready_set & dep_mtx[idx])) {
+            order_dag(num, dep_mtx, full_dep_mtx, list, depth, dag->depend[0]->idx, done_set, ready_set, order, min, min_order);
             return;
         }
-        for (i = 0; i < n; i++) {
-            if (e & (1 << i)) order_dag(n, a, b, c, depth, i, d, e, path, best, out);
+        for (i = 0; i < num; i++) {
+            if (ready_set & (1 << i)) order_dag(num, dep_mtx, full_dep_mtx, list, depth, i, done_set, ready_set, order, min, min_order);
         }
     }
 }
 
-void CalcDistance(u8 **a, s32 *b, u8 *node, s32 n, s32 depth) {
+void CalcDistance(HSD_TETev **tevs, s32 *dist, HSD_TETev *tev, s32 num, s32 depth) {
     s32 i;
-    for (i = 0; i < n; i++) {
-        if (a[i] == node) {
-            if (b[i] < depth) {
-                u8 *c = node;
+    for (i = 0; i < num; i++) {
+        if (tevs[i] == tev) {
+            if (dist[i] < depth) {
                 s32 j;
-                b[i] = depth;
-                for (j = 0; j < 4; j++, c += 8) {
-                    if (c[0x24] == 1) CalcDistance(a, b, *(u8 **)(c + 0x28), n, depth + 1);
-                    if (c[0x44] == 1) CalcDistance(a, b, *(u8 **)(c + 0x48), n, depth + 1);
+                dist[i] = depth;
+                for (j = 0; j < 4; j++) {
+                    if (tev->c_in[j].type == 1) CalcDistance(tevs, dist, &tev->c_in[j].exp->tev, num, depth + 1);
+                    if (tev->a_in[j].type == 1) CalcDistance(tevs, dist, &tev->a_in[j].exp->tev, num, depth + 1);
                 }
             }
             return;
@@ -172,66 +104,65 @@ void CalcDistance(u8 **a, s32 *b, u8 *node, s32 n, s32 depth) {
     }
 }
 
-s32 HSD_TExpMakeDag(void *arg0, void *arg1) {
-    O8015 *out = (O8015 *)arg1;
-    void *nodes[32];
-    s32 keys[32];
+s32 HSD_TExpMakeDag(HSD_TExp *root, HSD_TExpDag *list) {
+    HSD_TETev *nodes[32];
+    s32 dist[32];
     s32 i, j, k, l, num;
-    if (HSD_TExpGetType(arg0) != 1) {
+    if (HSD_TExpGetType(root) != 1) {
         __assert("texpdag.c", 0xEE, "HSD_TExpGetType(root) == HSD_TE_TEV");
     }
     i = 0;
-    nodes[i++] = arg0;
+    nodes[i++] = &root->tev;
     for (j = 0; j < i; j++) {
-        E8015 *e;
+        HSD_TETev *tev;
         if (j >= 0x20) __assert("texpdag.c", 0xF6, "j<HSD_TEXP_MAX_NUM");
-        e = nodes[j];
+        tev = nodes[j];
         for (k = 0; k < 4; k++) {
-            if (e->a[k].flag == 1) {
-                for (l = 0; l < i; l++) if (nodes[l] == e->a[k].ptr) break;
-                if (l >= i) nodes[i++] = e->a[k].ptr;
+            if (tev->c_in[k].type == 1) {
+                for (l = 0; l < i; l++) if (nodes[l] == &tev->c_in[k].exp->tev) break;
+                if (l >= i) nodes[i++] = &tev->c_in[k].exp->tev;
             }
         }
         for (k = 0; k < 4; k++) {
-            if (e->b[k].flag == 1) {
-                for (l = 0; l < i; l++) if (nodes[l] == e->b[k].ptr) break;
-                if (l >= i) nodes[i++] = e->b[k].ptr;
+            if (tev->a_in[k].type == 1) {
+                for (l = 0; l < i; l++) if (nodes[l] == &tev->a_in[k].exp->tev) break;
+                if (l >= i) nodes[i++] = &tev->a_in[k].exp->tev;
             }
         }
     }
     num = i;
-    for (i = 0; i < num; i++) keys[i] = -1;
-    CalcDistance((u8 **)nodes, keys, nodes[0], num, 0);
+    for (i = 0; i < num; i++) dist[i] = -1;
+    CalcDistance(nodes, dist, nodes[0], num, 0);
     for (i = 0; i < num; i++) {
         for (j = i + 1; j < num; j++) {
-            if (keys[j - 1] > keys[j]) {
-                void *t = nodes[j - 1];
-                s32 u;
+            if (dist[j - 1] > dist[j]) {
+                HSD_TETev *t = nodes[j - 1];
+                s32 d;
                 nodes[j - 1] = nodes[j];
                 nodes[j] = t;
-                u = keys[j - 1];
-                keys[j - 1] = keys[j];
-                keys[j] = u;
+                d = dist[j - 1];
+                dist[j - 1] = dist[j];
+                dist[j] = d;
             }
         }
     }
     for (i = num - 1; i >= 0; i--) {
-        O8015 *o = &out[i];
-        E8015 *e = nodes[i];
-        o->idx = i;
-        o->ref = 0;
-        o->cnt = 0;
-        o->src = e;
+        HSD_TExpDag *dag = &list[i];
+        HSD_TETev *tev = nodes[i];
+        dag->idx = i;
+        dag->nb_ref = 0;
+        dag->nb_dep = 0;
+        dag->tev = tev;
         for (j = 0; j < 4; j++) {
-            if (e->a[j].flag == 1) {
+            if (tev->c_in[j].type == 1) {
                 for (l = i; l < num; l++) {
-                    if (e->a[j].ptr == nodes[l]) {
-                        O8015 *t = &out[l];
+                    if (&tev->c_in[j].exp->tev == nodes[l]) {
+                        HSD_TExpDag *t = &list[l];
                         /* reuses l, so the assert below checks the list index here */
-                        for (l = 0; l < o->cnt; l++) if (o->list[l] == t) break;
-                        if (l >= o->cnt) {
-                            o->list[o->cnt++] = t;
-                            t->ref++;
+                        for (l = 0; l < dag->nb_dep; l++) if (dag->depend[l] == t) break;
+                        if (l >= dag->nb_dep) {
+                            dag->depend[dag->nb_dep++] = t;
+                            t->nb_ref++;
                         }
                         break;
                     }
@@ -240,14 +171,14 @@ s32 HSD_TExpMakeDag(void *arg0, void *arg1) {
             }
         }
         for (j = 0; j < 4; j++) {
-            if (e->b[j].flag == 1) {
+            if (tev->a_in[j].type == 1) {
                 for (l = i; l < num; l++) {
-                    if (e->b[j].ptr == nodes[l]) {
-                        O8015 *t = &out[l];
-                        for (l = 0; l < o->cnt; l++) if (o->list[l] == t) break;
-                        if (l >= o->cnt) {
-                            o->list[o->cnt++] = t;
-                            t->ref++;
+                    if (&tev->a_in[j].exp->tev == nodes[l]) {
+                        HSD_TExpDag *t = &list[l];
+                        for (l = 0; l < dag->nb_dep; l++) if (dag->depend[l] == t) break;
+                        if (l >= dag->nb_dep) {
+                            dag->depend[dag->nb_dep++] = t;
+                            t->nb_ref++;
                         }
                         break;
                     }
@@ -283,117 +214,112 @@ void make_full_dependancy_mtx(s32 n, u32 *src, u32 *dst) {
     } while (changed != 0);
 }
 
-typedef struct TExpRes8015 {
-    u8 pad0[0x14];
-    struct { u8 color; u8 alpha; } reg[8];
-} TExpRes8015;
 
-static inline void make_dependency_mtx(s32 num, O8015 *list, u32 *mtx) {
+static inline void make_dependency_mtx(s32 num, HSD_TExpDag *list, u32 *mtx) {
     s32 i, j;
     for (i = 0; i < num; i++) {
         mtx[i] = 0;
-        for (j = 0; j < list[i].cnt; j++) {
-            mtx[i] |= 1 << list[i].list[j]->idx;
+        for (j = 0; j < list[i].nb_dep; j++) {
+            mtx[i] |= 1 << list[i].depend[j]->idx;
         }
     }
 }
 
-void HSD_TExpSchedule(s32 n, u8 *grps, u8 **out, u8 *outb) {
+void HSD_TExpSchedule(s32 num, HSD_TExpDag *list, HSD_TExp **result, HSD_TExpRes *resource) {
     s32 i, j;
     u32 dep_mtx[32];
     u32 full_dep_mtx[32];
-    u32 path[32];
+    s32 path[32];
     s32 order[32];
     s32 min = 5;
-    Tev8015E0D0 **result = (Tev8015E0D0 **)out;
     u8 *tbl = lbl_801A7B30;
 
     memset(order, 0, sizeof(order));
-    make_dependency_mtx(n, (O8015 *)grps, dep_mtx);
-    make_full_dependancy_mtx(n, dep_mtx, full_dep_mtx);
-    order_dag(n, dep_mtx, full_dep_mtx, grps, 0, 0, 0, 0, path, &min, order);
-    for (i = 0; i < n; i++) {
-        result[i] = ((Dag8015E0D0 *)grps)[order[i]].tev;
-        if (result[i]->c_dst != 0xFF) {
-            ((TExpRes8015 *)outb)->reg[result[i]->c_dst].color = 3;
+    make_dependency_mtx(num, list, dep_mtx);
+    make_full_dependancy_mtx(num, dep_mtx, full_dep_mtx);
+    order_dag(num, dep_mtx, full_dep_mtx, list, 0, 0, 0, 0, path, &min, order);
+    for (i = 0; i < num; i++) {
+        result[i] = (HSD_TExp *) list[order[i]].tev;
+        if (result[i]->tev.c_dst != 0xFF) {
+            resource->reg[result[i]->tev.c_dst + 4].color = 3;
             for (j = 0; j < 4; j++) {
-                if (HSD_TExpGetType((s32 *)result[i]->c_in[j].exp) == 1) {
-                    if (result[i]->c_in[j].sel == 1) {
-                        result[i]->c_in[j].arg = ((s32 *)(tbl + 0x44))[result[i]->c_in[j].exp->c_dst];
+                if (HSD_TExpGetType(result[i]->tev.c_in[j].exp) == 1) {
+                    if (result[i]->tev.c_in[j].sel == 1) {
+                        result[i]->tev.c_in[j].arg = ((s32 *)(tbl + 0x44))[result[i]->tev.c_in[j].exp->tev.c_dst];
                     } else {
-                        result[i]->c_in[j].arg = ((s32 *)(tbl + 0x54))[result[i]->c_in[j].exp->c_dst];
+                        result[i]->tev.c_in[j].arg = ((s32 *)(tbl + 0x54))[result[i]->tev.c_in[j].exp->tev.c_dst];
                     }
                 }
             }
         }
-        if (result[i]->a_dst != 0xFF) {
-            ((TExpRes8015 *)outb)->reg[result[i]->a_dst].alpha = 1;
+        if (result[i]->tev.a_dst != 0xFF) {
+            resource->reg[result[i]->tev.a_dst + 4].alpha = 1;
             for (j = 0; j < 4; j++) {
-                if (HSD_TExpGetType((s32 *)result[i]->a_in[j].exp) == 1) {
-                    result[i]->a_in[j].arg = ((s32 *)(tbl + 0x64))[result[i]->a_in[j].exp->a_dst];
+                if (HSD_TExpGetType(result[i]->tev.a_in[j].exp) == 1) {
+                    result[i]->tev.a_in[j].arg = ((s32 *)(tbl + 0x64))[result[i]->tev.a_in[j].exp->tev.a_dst];
                 }
             }
         }
     }
 }
 
-s32 SimplifySrc(Hold5 *self) {
+s32 SimplifySrc(HSD_TETev *self) {
     s32 ret = 0;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (self->a[i].st == 1) {
-            Slot5 *s = self->a[i].ptr;
-            u8 v = self->a[i].b;
-            if (HSD_TExpSimplify((s32)s) != 0) {
+        if (self->c_in[i].type == 1) {
+            HSD_TETev *s = &self->c_in[i].exp->tev;
+            u8 sel = self->c_in[i].sel;
+            if (HSD_TExpSimplify((HSD_TExp *) s) != 0) {
                 ret = 1;
             }
-            if (v == 1) {
+            if (sel == 1) {
                 switch (s->c_op) {
                 case 0xFF:
-                    HSD_TExpUnref((s32 *)s, v);
-                    self->a[i] = *(Pair *)&lbl_801FF3A0;
+                    HSD_TExpUnref((HSD_TExp *) s, sel);
+                    self->c_in[i] = lbl_801FF3A0;
                     ret = 1;
                     break;
                 case 0:
-                    if (s->c_sel0 == 7 && s->c_sel1 == 7 && s->c_bias == 0 && s->c_scale == 0) {
-                        switch (s->tA.st) {
+                    if (s->c_in[0].sel == 7 && s->c_in[1].sel == 7 && s->c_bias == 0 && s->c_scale == 0) {
+                        switch (s->c_in[3].type) {
                         case 5:
-                            self->a[i] = s->tA;
-                            HSD_TExpRef(self->a[i].ptr, self->a[i].b);
-                            HSD_TExpUnref((s32 *)s, v);
+                            self->c_in[i] = s->c_in[3];
+                            HSD_TExpRef(self->c_in[i].exp, self->c_in[i].sel);
+                            HSD_TExpUnref((HSD_TExp *) s, sel);
                             ret = 1;
                             break;
                         case 1:
                             if (i == 3 && s->c_clamp != 0 && s->c_range == 1) {
                                 break;
                             }
-                            self->a[i] = s->tA;
-                            HSD_TExpRef(self->a[i].ptr, self->a[i].b);
-                            HSD_TExpUnref((s32 *)s, v);
+                            self->c_in[i] = s->c_in[3];
+                            HSD_TExpRef(self->c_in[i].exp, self->c_in[i].sel);
+                            HSD_TExpUnref((HSD_TExp *) s, sel);
                             ret = 1;
                             break;
                         case 2:
-                            if ((self->tex == 0 || self->tex == s->tex)
+                            if ((self->tex == NULL || self->tex == s->tex)
                                 && (self->tex_swap == 0xFF || s->tex_swap == 0xFF || self->tex_swap == s->tex_swap)) {
-                                self->a[i] = s->tA;
+                                self->c_in[i] = s->c_in[3];
                                 self->tex = s->tex;
                                 if (self->tex_swap == 0xFF) {
                                     self->tex_swap = s->tex_swap;
                                 }
-                                HSD_TExpUnref((s32 *)s, v);
+                                HSD_TExpUnref((HSD_TExp *) s, sel);
                                 ret = 1;
                             }
                             break;
                         case 3:
                             if ((self->chan == 0xFF || self->chan == s->chan)
                                 && (self->ras_swap == 0xFF || s->ras_swap == 0xFF || self->ras_swap == s->ras_swap)) {
-                                self->a[i] = s->tA;
+                                self->c_in[i] = s->c_in[3];
                                 self->chan = s->chan;
                                 if (self->ras_swap == 0xFF) {
                                     self->ras_swap = s->ras_swap;
                                 }
-                                HSD_TExpUnref((s32 *)s, v);
+                                HSD_TExpUnref((HSD_TExp *) s, sel);
                                 ret = 1;
                             }
                             break;
@@ -404,8 +330,8 @@ s32 SimplifySrc(Hold5 *self) {
             } else {
                 switch (s->a_op) {
                 case 0xFF:
-                    HSD_TExpUnref((s32 *)s, v);
-                    self->a[i] = *(Pair *)&lbl_801FF3A0;
+                    HSD_TExpUnref((HSD_TExp *) s, sel);
+                    self->c_in[i] = lbl_801FF3A0;
                     ret = 1;
                     break;
                 case 0:
@@ -415,47 +341,47 @@ s32 SimplifySrc(Hold5 *self) {
         }
     }
     for (i = 0; i < 4; i++) {
-        if (self->b[i].st == 1) {
-            Slot5 *s = self->b[i].ptr;
-            u8 v = self->b[i].b;
-            HSD_TExpSimplify((s32)s);
+        if (self->a_in[i].type == 1) {
+            HSD_TETev *s = &self->a_in[i].exp->tev;
+            u8 sel = self->a_in[i].sel;
+            HSD_TExpSimplify((HSD_TExp *) s);
             switch (s->a_op) {
             case 0xFF:
-                HSD_TExpUnref((s32 *)s, v);
-                self->b[i] = *(Pair *)&lbl_801FF3A0;
+                HSD_TExpUnref((HSD_TExp *) s, sel);
+                self->a_in[i] = lbl_801FF3A0;
                 ret = 1;
                 break;
             case 0:
-                if (s->a_sel0 == 7 && s->a_sel1 == 7 && s->a_bias == 0 && s->a_scale == 0) {
-                    switch (s->tB.st) {
+                if (s->a_in[0].sel == 7 && s->a_in[1].sel == 7 && s->a_bias == 0 && s->a_scale == 0) {
+                    switch (s->a_in[3].type) {
                     case 5:
-                        self->b[i] = s->tB;
-                        HSD_TExpRef(self->b[i].ptr, self->b[i].b);
-                        HSD_TExpUnref((s32 *)s, v);
+                        self->a_in[i] = s->a_in[3];
+                        HSD_TExpRef(self->a_in[i].exp, self->a_in[i].sel);
+                        HSD_TExpUnref((HSD_TExp *) s, sel);
                         ret = 1;
                         /* fallthrough */
                     case 1:
                         if (i == 3 && s->a_clamp != 0 && s->a_range == 1) {
                             break;
                         }
-                        self->b[i] = s->tB;
-                        HSD_TExpRef(self->b[i].ptr, self->b[i].b);
-                        HSD_TExpUnref((s32 *)s, v);
+                        self->a_in[i] = s->a_in[3];
+                        HSD_TExpRef(self->a_in[i].exp, self->a_in[i].sel);
+                        HSD_TExpUnref((HSD_TExp *) s, sel);
                         ret = 1;
                         break;
                     case 2:
-                        if (self->tex == 0 || self->tex == s->tex) {
-                            self->b[i] = s->tB;
+                        if (self->tex == NULL || self->tex == s->tex) {
+                            self->a_in[i] = s->a_in[3];
                             self->tex = s->tex;
-                            HSD_TExpUnref((s32 *)s, v);
+                            HSD_TExpUnref((HSD_TExp *) s, sel);
                             ret = 1;
                         }
                         break;
                     case 3:
                         if (self->chan == 0xFF || self->chan == s->chan) {
-                            self->b[i] = s->tB;
+                            self->a_in[i] = s->a_in[3];
                             self->chan = s->chan;
-                            HSD_TExpUnref((s32 *)s, v);
+                            HSD_TExpUnref((HSD_TExp *) s, sel);
                             ret = 1;
                         }
                         break;
@@ -468,8 +394,8 @@ s32 SimplifySrc(Hold5 *self) {
     return ret;
 }
 
-s32 SimplifyThis(s32 arg0) {
-    S8015F238 *s = (S8015F238 *)arg0;
+s32 SimplifyThis(HSD_TExp *texp) {
+    HSD_TETev *tev = (HSD_TETev *) texp;
     s32 ret = 0;
     s32 changed;
     s32 i;
@@ -477,72 +403,72 @@ s32 SimplifyThis(s32 arg0) {
     do {
         ic = -1; id = -1; ia = -1; ib = -1;
         for (i = 0; i < 4; i++) {
-            switch (s->A[i].a) {
+            switch (tev->c_in[i].type) {
             case 2: ic = i; break;
             case 3: ia = i; break;
             }
-            switch (s->B[i].a) {
+            switch (tev->a_in[i].type) {
             case 2: id = i; break;
             case 3: ib = i; break;
             }
         }
         if (ic == -1 && id == -1) {
-            s->tex = 0;
-            s->tex_swap = 0xff;
+            tev->tex = NULL;
+            tev->tex_swap = 0xff;
         }
         if (ia == -1 && ib == -1) {
-            s->chan = 0xff;
-            s->ras_swap = 0xff;
+            tev->chan = 0xff;
+            tev->ras_swap = 0xff;
         }
         changed = 0;
-        if (s->a_op == 0xff || s->a_op == 14 || s->a_op == 15 || s->a_op == 0 || s->a_op == 1) {
-            if (s->c_op != 0xff && s->c_ref == 0) {
-                s->c_op = 0xff;
+        if (tev->a_op == 0xff || tev->a_op == 14 || tev->a_op == 15 || tev->a_op == 0 || tev->a_op == 1) {
+            if (tev->c_op != 0xff && tev->c_ref == 0) {
+                tev->c_op = 0xff;
                 for (i = 0; i < 4; i++) {
-                    HSD_TExpUnref(s->A[i].c, s->A[i].b);
-                    s->A[i] = lbl_801FF3A0;
+                    HSD_TExpUnref(tev->c_in[i].exp, tev->c_in[i].sel);
+                    tev->c_in[i] = lbl_801FF3A0;
                 }
                 changed = 1;
             }
-            switch (s->c_op) {
+            switch (tev->c_op) {
             case 0:
             case 1:
-                if (s->A[2].b == 7) {
-                    if (s->A[1].b != 7) {
-                        HSD_TExpUnref(s->A[1].c, s->A[1].b);
-                        s->A[1] = lbl_801FF3A0;
+                if (tev->c_in[2].sel == 7) {
+                    if (tev->c_in[1].sel != 7) {
+                        HSD_TExpUnref(tev->c_in[1].exp, tev->c_in[1].sel);
+                        tev->c_in[1] = lbl_801FF3A0;
                         changed = 1;
                     }
-                    if (s->c_op == 0 && s->A[3].b == 7) {
-                        s->A[3] = s->A[0];
-                        s->A[0] = lbl_801FF3A0;
-                        s->c_clamp = 1;
-                        changed = 1;
-                    }
-                }
-                if (s->A[2].b == 8) {
-                    if (s->A[0].b != 7) {
-                        HSD_TExpUnref(s->A[0].c, s->A[0].b);
-                        s->A[0] = lbl_801FF3A0;
-                        changed = 1;
-                    }
-                    if (s->c_op == 0 && s->A[3].b == 7) {
-                        s->A[3] = s->A[1];
-                        s->A[1] = lbl_801FF3A0;
-                        s->A[2] = lbl_801FF3A0;
+                    if (tev->c_op == 0 && tev->c_in[3].sel == 7) {
+                        tev->c_in[3] = tev->c_in[0];
+                        tev->c_in[0] = lbl_801FF3A0;
+                        tev->c_clamp = 1;
                         changed = 1;
                     }
                 }
-                if (s->A[0].b == 7 && s->A[1].b == 8) {
-                    s->A[0] = s->A[2];
-                    s->A[1] = lbl_801FF3A0;
-                    s->A[2] = lbl_801FF3A0;
+                if (tev->c_in[2].sel == 8) {
+                    if (tev->c_in[0].sel != 7) {
+                        HSD_TExpUnref(tev->c_in[0].exp, tev->c_in[0].sel);
+                        tev->c_in[0] = lbl_801FF3A0;
+                        changed = 1;
+                    }
+                    if (tev->c_op == 0 && tev->c_in[3].sel == 7) {
+                        tev->c_in[3] = tev->c_in[1];
+                        tev->c_in[1] = lbl_801FF3A0;
+                        tev->c_in[2] = lbl_801FF3A0;
+                        changed = 1;
+                    }
+                }
+                if (tev->c_in[0].sel == 7 && tev->c_in[1].sel == 8) {
+                    tev->c_in[0] = tev->c_in[2];
+                    tev->c_in[1] = lbl_801FF3A0;
+                    tev->c_in[2] = lbl_801FF3A0;
                     changed = 1;
                 }
-                if (s->A[0].b == 7 && s->A[1].b == 7 && s->A[3].b == 7 && s->c_bias == 0) {
-                    s->c_op = 0xff;
-                    HSD_TExpUnref(s->A[2].c, s->A[2].b);
-                    s->A[2] = lbl_801FF3A0;
+                if (tev->c_in[0].sel == 7 && tev->c_in[1].sel == 7 && tev->c_in[3].sel == 7 && tev->c_bias == 0) {
+                    tev->c_op = 0xff;
+                    HSD_TExpUnref(tev->c_in[2].exp, tev->c_in[2].sel);
+                    tev->c_in[2] = lbl_801FF3A0;
                     changed = 1;
                 }
                 break;
@@ -550,19 +476,19 @@ s32 SimplifyThis(s32 arg0) {
             case 10:
             case 12:
             case 14:
-                if (s->A[2].b == 7) {
-                    s->c_op = 0;
-                    HSD_TExpUnref(s->A[0].c, s->A[0].b);
-                    s->A[0] = lbl_801FF3A0;
-                    HSD_TExpUnref(s->A[1].c, s->A[1].b);
-                    s->A[1] = lbl_801FF3A0;
+                if (tev->c_in[2].sel == 7) {
+                    tev->c_op = 0;
+                    HSD_TExpUnref(tev->c_in[0].exp, tev->c_in[0].sel);
+                    tev->c_in[0] = lbl_801FF3A0;
+                    HSD_TExpUnref(tev->c_in[1].exp, tev->c_in[1].sel);
+                    tev->c_in[1] = lbl_801FF3A0;
                     changed = 1;
-                } else if (s->A[0].b == 7) {
-                    s->c_op = 0;
-                    HSD_TExpUnref(s->A[1].c, s->A[1].b);
-                    s->A[1] = lbl_801FF3A0;
-                    HSD_TExpUnref(s->A[2].c, s->A[2].b);
-                    s->A[2] = lbl_801FF3A0;
+                } else if (tev->c_in[0].sel == 7) {
+                    tev->c_op = 0;
+                    HSD_TExpUnref(tev->c_in[1].exp, tev->c_in[1].sel);
+                    tev->c_in[1] = lbl_801FF3A0;
+                    HSD_TExpUnref(tev->c_in[2].exp, tev->c_in[2].sel);
+                    tev->c_in[2] = lbl_801FF3A0;
                     changed = 1;
                 }
                 break;
@@ -570,60 +496,60 @@ s32 SimplifyThis(s32 arg0) {
             case 11:
             case 13:
             case 15:
-                if (s->A[2].b == 7) {
-                    s->c_op = 0;
-                    HSD_TExpUnref(s->A[0].c, s->A[0].b);
-                    s->A[0] = lbl_801FF3A0;
-                    HSD_TExpUnref(s->A[1].c, s->A[1].b);
-                    s->A[1] = lbl_801FF3A0;
+                if (tev->c_in[2].sel == 7) {
+                    tev->c_op = 0;
+                    HSD_TExpUnref(tev->c_in[0].exp, tev->c_in[0].sel);
+                    tev->c_in[0] = lbl_801FF3A0;
+                    HSD_TExpUnref(tev->c_in[1].exp, tev->c_in[1].sel);
+                    tev->c_in[1] = lbl_801FF3A0;
                     changed = 1;
-                } else if (s->A[0].b == 7 && s->A[1].b == 7) {
-                    s->c_op = 0;
-                    s->A[0] = s->A[2];
-                    s->A[2] = lbl_801FF3A0;
+                } else if (tev->c_in[0].sel == 7 && tev->c_in[1].sel == 7) {
+                    tev->c_op = 0;
+                    tev->c_in[0] = tev->c_in[2];
+                    tev->c_in[2] = lbl_801FF3A0;
                     changed = 1;
                 }
                 break;
             }
         }
-        if (s->a_op != 0xff && s->a_ref == 0) {
-            s->a_op = 0xff;
+        if (tev->a_op != 0xff && tev->a_ref == 0) {
+            tev->a_op = 0xff;
             for (i = 0; i < 4; i++) {
-                HSD_TExpUnref(s->B[i].c, s->B[i].b);
-                s->B[i] = lbl_801FF3A0;
+                HSD_TExpUnref(tev->a_in[i].exp, tev->a_in[i].sel);
+                tev->a_in[i] = lbl_801FF3A0;
             }
             changed = 1;
         }
-        switch (s->a_op) {
+        switch (tev->a_op) {
         case 0:
         case 1:
-            if (s->B[2].b == 7) {
-                if (s->B[1].b != 7) {
-                    HSD_TExpUnref(s->B[1].c, s->B[1].b);
-                    s->B[1] = lbl_801FF3A0;
+            if (tev->a_in[2].sel == 7) {
+                if (tev->a_in[1].sel != 7) {
+                    HSD_TExpUnref(tev->a_in[1].exp, tev->a_in[1].sel);
+                    tev->a_in[1] = lbl_801FF3A0;
                     changed = 1;
                 }
-                if (s->a_op == 0 && s->B[3].b == 7) {
-                    s->B[3] = s->B[0];
-                    s->B[0] = lbl_801FF3A0;
-                    changed = 1;
-                }
-            }
-            if (s->B[2].b == 8) {
-                if (s->B[0].b != 7) {
-                    HSD_TExpUnref(s->B[0].c, s->B[0].b);
-                    s->B[0] = lbl_801FF3A0;
-                    changed = 1;
-                }
-                if (s->a_op == 0 && s->B[3].b == 7) {
-                    s->B[3] = s->B[1];
-                    s->B[1] = lbl_801FF3A0;
-                    s->B[2] = lbl_801FF3A0;
+                if (tev->a_op == 0 && tev->a_in[3].sel == 7) {
+                    tev->a_in[3] = tev->a_in[0];
+                    tev->a_in[0] = lbl_801FF3A0;
                     changed = 1;
                 }
             }
-            if (s->B[0].b == 7 && s->B[1].b == 7 && s->B[3].b == 7) {
-                s->a_op = 0xff;
+            if (tev->a_in[2].sel == 8) {
+                if (tev->a_in[0].sel != 7) {
+                    HSD_TExpUnref(tev->a_in[0].exp, tev->a_in[0].sel);
+                    tev->a_in[0] = lbl_801FF3A0;
+                    changed = 1;
+                }
+                if (tev->a_op == 0 && tev->a_in[3].sel == 7) {
+                    tev->a_in[3] = tev->a_in[1];
+                    tev->a_in[1] = lbl_801FF3A0;
+                    tev->a_in[2] = lbl_801FF3A0;
+                    changed = 1;
+                }
+            }
+            if (tev->a_in[0].sel == 7 && tev->a_in[1].sel == 7 && tev->a_in[3].sel == 7) {
+                tev->a_op = 0xff;
                 changed = 1;
             }
             break;
@@ -633,44 +559,44 @@ s32 SimplifyThis(s32 arg0) {
         case 11:
         case 12:
         case 13:
-            if (s->B[2].b == 7) {
-                s->a_op = 0;
-                HSD_TExpUnref(s->B[0].c, s->B[0].b);
-                s->B[0] = lbl_801FF3A0;
-                HSD_TExpUnref(s->B[1].c, s->B[1].b);
-                s->B[1] = lbl_801FF3A0;
+            if (tev->a_in[2].sel == 7) {
+                tev->a_op = 0;
+                HSD_TExpUnref(tev->a_in[0].exp, tev->a_in[0].sel);
+                tev->a_in[0] = lbl_801FF3A0;
+                HSD_TExpUnref(tev->a_in[1].exp, tev->a_in[1].sel);
+                tev->a_in[1] = lbl_801FF3A0;
                 changed = 1;
             }
             break;
         case 14:
-            if (s->B[2].b == 7) {
-                s->a_op = 0;
-                HSD_TExpUnref(s->B[0].c, s->B[0].b);
-                s->B[0] = lbl_801FF3A0;
-                HSD_TExpUnref(s->B[1].c, s->B[1].b);
-                s->B[1] = lbl_801FF3A0;
+            if (tev->a_in[2].sel == 7) {
+                tev->a_op = 0;
+                HSD_TExpUnref(tev->a_in[0].exp, tev->a_in[0].sel);
+                tev->a_in[0] = lbl_801FF3A0;
+                HSD_TExpUnref(tev->a_in[1].exp, tev->a_in[1].sel);
+                tev->a_in[1] = lbl_801FF3A0;
                 changed = 1;
-            } else if (s->B[0].b == 7) {
-                s->a_op = 0;
-                HSD_TExpUnref(s->B[1].c, s->B[1].b);
-                s->B[1] = lbl_801FF3A0;
-                HSD_TExpUnref(s->B[2].c, s->B[2].b);
-                s->B[2] = lbl_801FF3A0;
+            } else if (tev->a_in[0].sel == 7) {
+                tev->a_op = 0;
+                HSD_TExpUnref(tev->a_in[1].exp, tev->a_in[1].sel);
+                tev->a_in[1] = lbl_801FF3A0;
+                HSD_TExpUnref(tev->a_in[2].exp, tev->a_in[2].sel);
+                tev->a_in[2] = lbl_801FF3A0;
                 changed = 1;
             }
             break;
         case 15:
-            if (s->B[2].b == 7) {
-                s->a_op = 0;
-                HSD_TExpUnref(s->B[0].c, s->B[0].b);
-                s->B[0] = lbl_801FF3A0;
-                HSD_TExpUnref(s->B[1].c, s->B[1].b);
-                s->B[1] = lbl_801FF3A0;
+            if (tev->a_in[2].sel == 7) {
+                tev->a_op = 0;
+                HSD_TExpUnref(tev->a_in[0].exp, tev->a_in[0].sel);
+                tev->a_in[0] = lbl_801FF3A0;
+                HSD_TExpUnref(tev->a_in[1].exp, tev->a_in[1].sel);
+                tev->a_in[1] = lbl_801FF3A0;
                 changed = 1;
-            } else if (s->B[0].b == 7 && s->B[1].b == 7) {
-                s->a_op = 0;
-                s->B[0] = s->B[2];
-                s->B[2] = lbl_801FF3A0;
+            } else if (tev->a_in[0].sel == 7 && tev->a_in[1].sel == 7) {
+                tev->a_op = 0;
+                tev->a_in[0] = tev->a_in[2];
+                tev->a_in[2] = lbl_801FF3A0;
                 changed = 1;
             }
             break;
@@ -737,40 +663,6 @@ s32 texpGetScale(s32 arg0) {
     }
 }
 
-typedef struct HSD_TEArg {
-    u8 type;
-    u8 sel;
-    u8 arg;
-    void *exp;
-} HSD_TEArg;
-
-typedef struct HSD_TETev {
-    s32 type;
-    struct HSD_TETev *next;
-    s32 c_ref;
-    u8 c_dst;
-    u8 c_op;
-    u8 c_clamp;
-    u8 c_bias;
-    u8 c_scale;
-    u8 c_range;
-    s32 a_ref;
-    u8 a_dst;
-    u8 a_op;
-    u8 a_clamp;
-    u8 a_bias;
-    u8 a_scale;
-    u8 a_range;
-    u8 tex_swap;
-    u8 ras_swap;
-    u8 kcsel;
-    u8 kasel;
-    HSD_TEArg c_in[4];
-    HSD_TEArg a_in[4];
-    void *tex;
-    u8 chan;
-} HSD_TETev;
-
 static inline s32 IsTexChanConflict(HSD_TETev *t0, HSD_TETev *t1)
 {
     if (t0->tex != NULL && t1->tex != NULL && t0->tex != t1->tex) {
@@ -829,9 +721,9 @@ static inline void MergeTexChan(HSD_TETev *tev, HSD_TETev *src)
     }
 }
 
-s32 SimplifyByMerge(s32 param_1)
+s32 SimplifyByMerge(HSD_TExp *texp)
 {
-    HSD_TETev *tev = (HSD_TETev *)param_1;
+    HSD_TETev *tev = (HSD_TETev *) texp;
     s32 scale;
     s32 merged;
     s32 ret = 0;
@@ -843,24 +735,24 @@ s32 SimplifyByMerge(s32 param_1)
         if ((tev->c_op == 0 || tev->c_op == 1) && tev->c_in[2].sel == 7) {
             u8 sel;
             HSD_TETev *src;
-            src = tev->c_in[0].exp;
+            src = &tev->c_in[0].exp->tev;
             sel = tev->c_in[0].sel;
             if (tev->c_in[0].type == 1 && tev->c_in[0].sel == 1 && src->c_range == 0 && src->c_in[3].sel == 7
                 && !IsTexChanConflict(tev, src) && (!HasColorKonst(tev) || !HasColorKonst(src))) {
                 goto merge_color;
             }
-            src = tev->c_in[3].exp;
+            src = &tev->c_in[3].exp->tev;
             sel = tev->c_in[3].sel;
             if (tev->c_op == 0 && tev->c_in[3].type == 1 && tev->c_in[3].sel == 1 && src->c_range == 0 && src->c_in[3].sel == 7
                 && !IsTexChanConflict(tev, src) && (!HasColorKonst(tev) || !HasColorKonst(src))) {
                 HSD_TEArg tmp;
                 if (tev->c_in[0].type == 1) {
                     if (tev->c_in[0].sel == 1) {
-                        if (((HSD_TETev *)tev->c_in[0].exp)->c_range != 0 && ((HSD_TETev *)tev->c_in[0].exp)->c_clamp != 1) {
+                        if (tev->c_in[0].exp->tev.c_range != 0 && tev->c_in[0].exp->tev.c_clamp != 1) {
                             goto skip_color;
                         }
                     } else {
-                        if (((HSD_TETev *)tev->c_in[0].exp)->a_range != 0 && ((HSD_TETev *)tev->c_in[0].exp)->a_clamp != 1) {
+                        if (tev->c_in[0].exp->tev.a_range != 0 && tev->c_in[0].exp->tev.a_clamp != 1) {
                             goto skip_color;
                         }
                     }
@@ -891,7 +783,7 @@ s32 SimplifyByMerge(s32 param_1)
                 }
                 tev->c_bias = bias;
                 tev->c_scale = scale;
-                HSD_TExpUnref((s32 *)src, sel);
+                HSD_TExpUnref((HSD_TExp *) src, sel);
                 MergeTexChan(tev, src);
                 merged = 1;
             }
@@ -900,12 +792,12 @@ s32 SimplifyByMerge(s32 param_1)
         {
             u8 sel;
             HSD_TETev *src;
-            src = tev->c_in[3].exp;
+            src = &tev->c_in[3].exp->tev;
             sel = tev->c_in[3].sel;
             if (tev->c_in[3].type == 1 && sel == 1 && !IsTexChanConflict(tev, src)
                 && (!HasColorKonst(tev) || !HasColorKonst(src))) {
                 if (src->c_range != 0 && src->c_clamp == 1) {
-                    src = tev->c_in[3].exp;
+                    src = &tev->c_in[3].exp->tev;
                     if (tev->c_in[0].sel == 7 && tev->c_in[2].sel == 7 && tev->c_bias == 0 && tev->c_scale != 3
                         && MergeScale(src->c_scale, tev->c_scale, &scale)) {
                         merged = 1;
@@ -916,7 +808,7 @@ s32 SimplifyByMerge(s32 param_1)
                         }
                         MergeTexChan(tev, src);
                         for (i = 0; i < 4; i++) {
-                            void *old = tev->c_in[i].exp;
+                            HSD_TExp *old = tev->c_in[i].exp;
                             u8 old_sel = tev->c_in[i].sel;
                             tev->c_in[i] = src->c_in[i];
                             HSD_TExpRef(tev->c_in[i].exp, tev->c_in[i].sel);
@@ -949,14 +841,14 @@ s32 SimplifyByMerge(s32 param_1)
                     MergeTexChan(tev, src);
                     if (src->c_in[0].sel != 7 || src->c_in[1].sel != 7 || src->c_in[2].sel != 7) {
                         for (i = 0; i < 3; i++) {
-                            void *old = tev->c_in[i].exp;
+                            HSD_TExp *old = tev->c_in[i].exp;
                             u8 old_sel = tev->c_in[i].sel;
                             tev->c_in[i] = src->c_in[i];
                             HSD_TExpRef(tev->c_in[i].exp, tev->c_in[i].sel);
                             HSD_TExpUnref(old, old_sel);
                         }
                     }
-                    HSD_TExpUnref((s32 *)src, sel);
+                    HSD_TExpUnref((HSD_TExp *) src, sel);
                 }
             }
         }
@@ -964,20 +856,20 @@ s32 SimplifyByMerge(s32 param_1)
         if ((tev->a_op == 0 || tev->a_op == 1) && tev->a_in[2].sel == 7) {
             u8 sel;
             HSD_TETev *src;
-            src = tev->a_in[0].exp;
+            src = &tev->a_in[0].exp->tev;
             sel = tev->a_in[0].sel;
             if (tev->a_in[0].type == 1 && src->a_range == 0 && src->a_in[3].sel == 7
                 && !IsTexChanConflict(tev, src) && (!HasAlphaKonst(tev) || !HasAlphaKonst(src))) {
                 goto merge_alpha;
             }
-            src = tev->a_in[3].exp;
+            src = &tev->a_in[3].exp->tev;
             sel = tev->a_in[3].sel;
             /* the original tests src twice here, not tev and src */
             if (tev->a_op == 0 && tev->a_in[3].type == 1 && src->a_range == 0 && src->a_in[3].sel == 7
                 && !IsTexChanConflict(tev, src) && (!HasAlphaKonst(src) || !HasAlphaKonst(src))) {
                 HSD_TEArg tmp;
                 if (tev->a_in[0].type == 1) {
-                    if (((HSD_TETev *)tev->a_in[0].exp)->a_range != 0 && ((HSD_TETev *)tev->a_in[0].exp)->a_clamp != 1) {
+                    if (tev->a_in[0].exp->tev.a_range != 0 && tev->a_in[0].exp->tev.a_clamp != 1) {
                         goto skip_alpha;
                     }
                 }
@@ -1007,7 +899,7 @@ s32 SimplifyByMerge(s32 param_1)
                 }
                 tev->a_bias = bias;
                 tev->a_scale = scale;
-                HSD_TExpUnref((s32 *)src, sel);
+                HSD_TExpUnref((HSD_TExp *) src, sel);
                 MergeTexChan(tev, src);
                 merged = 1;
             }
@@ -1016,12 +908,12 @@ s32 SimplifyByMerge(s32 param_1)
         {
             u8 sel;
             HSD_TETev *src;
-            src = tev->a_in[3].exp;
+            src = &tev->a_in[3].exp->tev;
             sel = tev->a_in[3].sel;
             if (tev->a_in[3].type == 1 && !IsTexChanConflict(tev, src)
                 && (!HasAlphaKonst(tev) || !HasAlphaKonst(src))) {
                 if (src->a_range != 0 && src->a_clamp == 1) {
-                    src = tev->a_in[3].exp;
+                    src = &tev->a_in[3].exp->tev;
                     if (tev->a_in[0].sel == 7 && tev->a_in[2].sel == 7 && tev->a_bias == 0 && tev->a_scale != 3
                         && MergeScale(src->a_scale, tev->a_scale, &scale)) {
                         merged = 1;
@@ -1032,7 +924,7 @@ s32 SimplifyByMerge(s32 param_1)
                         }
                         MergeTexChan(tev, src);
                         for (i = 0; i < 4; i++) {
-                            void *old = tev->a_in[i].exp;
+                            HSD_TExp *old = tev->a_in[i].exp;
                             u8 old_sel = tev->a_in[i].sel;
                             tev->a_in[i] = src->a_in[i];
                             HSD_TExpRef(tev->a_in[i].exp, tev->a_in[i].sel);
@@ -1064,14 +956,14 @@ s32 SimplifyByMerge(s32 param_1)
                     MergeTexChan(tev, src);
                     if (src->a_in[0].sel != 7 || src->a_in[1].sel != 7 || src->a_in[2].sel != 7) {
                         for (i = 0; i < 3; i++) {
-                            void *old = tev->a_in[i].exp;
+                            HSD_TExp *old = tev->a_in[i].exp;
                             u8 old_sel = tev->a_in[i].sel;
                             tev->a_in[i] = src->a_in[i];
                             HSD_TExpRef(tev->a_in[i].exp, tev->a_in[i].sel);
                             HSD_TExpUnref(old, old_sel);
                         }
                     }
-                    HSD_TExpUnref((s32 *)src, sel);
+                    HSD_TExpUnref((HSD_TExp *) src, sel);
                 }
             }
         }
@@ -1083,134 +975,133 @@ s32 SimplifyByMerge(s32 param_1)
     return ret;
 }
 
-void texpSimplifyStage(u8 *arg0) {
-    s32 r4 = 0;
+void texpSimplifyStage(HSD_TETev *tev) {
+    s32 range = 0;
     s32 i;
-    u8 *s;
-    if (arg0[0x3D] != 7) {
-        switch (HSD_TExpGetType(*(void **)(arg0 + 0x40))) {
+    HSD_TETev *src;
+    if (tev->c_in[3].sel != 7) {
+        switch (HSD_TExpGetType(tev->c_in[3].exp)) {
         case 1:
-            if (arg0[0x3D] == 1) {
-                s = *(u8 **)(arg0 + 0x40);
-                if (s[0xE] != 1 && s[0x11] == 1) {
-                    arg0[0x11] = 1;
+            if (tev->c_in[3].sel == 1) {
+                src = &tev->c_in[3].exp->tev;
+                if (src->c_clamp != 1 && src->c_range == 1) {
+                    tev->c_range = 1;
                     goto second;
                 }
-                r4 = 0x100;
+                range = 0x100;
             } else {
-                s = *(u8 **)(arg0 + 0x40);
-                if (s[0x1A] != 1 && s[0x1D] == 1) {
-                    arg0[0x11] = 1;
+                src = &tev->c_in[3].exp->tev;
+                if (src->a_clamp != 1 && src->a_range == 1) {
+                    tev->c_range = 1;
                     goto second;
                 }
-                r4 = 0x100;
+                range = 0x100;
             }
             break;
         default:
-            r4 = 0x100;
+            range = 0x100;
             break;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (arg0[0x25 + i * 8] != 7) {
-            if (arg0[0xD] == 1) {
-                arg0[0x11] = 1;
+        if (tev->c_in[i].sel != 7) {
+            if (tev->c_op == 1) {
+                tev->c_range = 1;
                 goto second;
             }
-            r4 += 0x100;
+            range += 0x100;
             break;
         }
     }
-    switch (arg0[0xF]) {
+    switch (tev->c_bias) {
     case 1:
-        r4 += 0x80;
+        range += 0x80;
         break;
     case 2:
-        arg0[0x11] = 1;
+        tev->c_range = 1;
         goto second;
     }
-    switch (arg0[0x10]) {
+    switch (tev->c_scale) {
     case 1:
-        r4 *= 2;
+        range *= 2;
         break;
     case 2:
-        r4 *= 4;
+        range *= 4;
         break;
     case 3:
-        r4 /= 2;
+        range /= 2;
         break;
     }
-    arg0[0x11] = (r4 > 0x100) ? 1 : 0;
+    tev->c_range = (range > 0x100) ? 1 : 0;
 second:
-    r4 = 0;
-    if (arg0[0x5D] != 7) {
-        switch (HSD_TExpGetType(*(void **)(arg0 + 0x60))) {
+    range = 0;
+    if (tev->a_in[3].sel != 7) {
+        switch (HSD_TExpGetType(tev->a_in[3].exp)) {
         case 1:
-            s = *(u8 **)(arg0 + 0x60);
-            if (s[0x1A] != 1 && s[0x1D] == 1) {
-                arg0[0x1D] = 1;
+            src = &tev->a_in[3].exp->tev;
+            if (src->a_clamp != 1 && src->a_range == 1) {
+                tev->a_range = 1;
                 return;
             }
-            r4 = 0x100;
+            range = 0x100;
             break;
         default:
-            r4 = 0x100;
+            range = 0x100;
             break;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (arg0[0x45 + i * 8] != 7) {
-            if (arg0[0x19] == 1) {
-                arg0[0x1D] = 1;
+        if (tev->a_in[i].sel != 7) {
+            if (tev->a_op == 1) {
+                tev->a_range = 1;
                 return;
             }
-            r4 += 0x100;
+            range += 0x100;
             break;
         }
     }
-    switch (arg0[0x1B]) {
+    switch (tev->a_bias) {
     case 1:
-        r4 += 0x80;
+        range += 0x80;
         break;
     case 2:
-        arg0[0x1D] = 1;
+        tev->a_range = 1;
         return;
     }
-    switch (arg0[0x1C]) {
+    switch (tev->a_scale) {
     case 1:
-        r4 *= 2;
+        range *= 2;
         break;
     case 2:
-        r4 *= 4;
+        range *= 4;
         break;
     case 3:
-        r4 /= 2;
+        range /= 2;
         break;
     }
-    arg0[0x1D] = (r4 > 0x100) ? 1 : 0;
+    tev->a_range = (range > 0x100) ? 1 : 0;
 }
 
-s32 SimplifySrc(Hold5 *);
 
 #pragma push
 #pragma dont_inline on
-s32 HSD_TExpSimplify(s32 arg0) {
-    s32 self = arg0;
-    s32 var_r30 = 0;
-    if (HSD_TExpGetType() != 1) {
+s32 HSD_TExpSimplify(HSD_TExp *texp) {
+    HSD_TETev *tev = (HSD_TETev *) texp;
+    s32 ret = 0;
+    if (HSD_TExpGetType(texp) != 1) {
         return 0;
     }
-    if (SimplifySrc((Hold5 *)self) != 0) {
-        var_r30 = 1;
+    if (SimplifySrc(tev) != 0) {
+        ret = 1;
     }
-    if (SimplifyThis(self) != 0) {
-        var_r30 = 1;
+    if (SimplifyThis(texp) != 0) {
+        ret = 1;
     }
-    if (SimplifyByMerge(self) != 0) {
-        var_r30 = 1;
+    if (SimplifyByMerge(texp) != 0) {
+        ret = 1;
     }
-    texpSimplifyStage((u8 *)self);
-    return var_r30;
+    texpSimplifyStage(tev);
+    return ret;
 }
 #pragma pop
 
@@ -1222,14 +1113,14 @@ static inline s32 IsThroughAlpha(HSD_TETev *tev) {
     return tev->a_op == 0 && tev->a_in[0].sel == 7 && tev->a_in[1].sel == 7 && tev->a_bias == 0 && tev->a_scale == 0;
 }
 
-s32 HSD_TExpSimplify2(s32 arg0) {
+s32 HSD_TExpSimplify2(HSD_TExp *texp) {
     HSD_TETev *src;
     u8 sel;
     s32 i;
-    HSD_TETev *tev = (HSD_TETev *)arg0;
+    HSD_TETev *tev = (HSD_TETev *) texp;
 
     for (i = 0; i < 4; i++) {
-        src = tev->c_in[i].exp;
+        src = &tev->c_in[i].exp->tev;
         sel = tev->c_in[i].sel;
         if (tev->c_in[i].type == 1 && sel == 1 && IsThroughColor(src)) {
             switch (src->c_in[3].type) {
@@ -1243,13 +1134,13 @@ s32 HSD_TExpSimplify2(s32 arg0) {
             case 5:
                 tev->c_in[i] = src->c_in[3];
                 HSD_TExpRef(tev->c_in[i].exp, tev->c_in[i].sel);
-                HSD_TExpUnref((s32 *)src, sel);
+                HSD_TExpUnref((HSD_TExp *) src, sel);
                 break;
             }
         }
     }
     for (i = 0; i < 4; i++) {
-        src = tev->a_in[i].exp;
+        src = &tev->a_in[i].exp->tev;
         sel = tev->a_in[i].sel;
         if (tev->a_in[i].type == 1 && IsThroughAlpha(src)) {
             switch (src->a_in[3].type) {
@@ -1263,7 +1154,7 @@ s32 HSD_TExpSimplify2(s32 arg0) {
             case 5:
                 tev->a_in[i] = src->a_in[3];
                 HSD_TExpRef(tev->a_in[i].exp, tev->a_in[i].sel);
-                HSD_TExpUnref((s32 *)src, sel);
+                HSD_TExpUnref((HSD_TExp *) src, sel);
                 break;
             }
         }

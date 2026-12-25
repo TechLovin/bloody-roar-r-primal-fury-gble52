@@ -31,7 +31,7 @@ void GObj_PReorder(HSD_GObj *gobj, HSD_GObj *prev) {
 }
 
 static inline HSD_GObj *GObj_Alloc(void) {
-    HSD_GObj *gobj = HSD_ObjAlloc(gobjAllocData);
+    HSD_GObj *gobj = HSD_ObjAlloc(&gobjAllocData);
     return gobj;
 }
 
@@ -137,7 +137,7 @@ void HSD_GObjFree(HSD_GObj *gobj) {
     } else {
         gobjPLinkTails[gobj->p_link] = gobj->prev;
     }
-    HSD_ObjFree(gobjAllocData, (s32)gobj);
+    HSD_ObjFree(&gobjAllocData, gobj);
 }
 
 void gobjMovePLink(s32 where, HSD_GObj *gobj, u8 p_link, u8 priority, HSD_GObj *ref) {

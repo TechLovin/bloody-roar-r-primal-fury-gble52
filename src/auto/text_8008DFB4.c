@@ -110,10 +110,10 @@ void sePlayFromModel(s32 arg0) {
 
 void seSetModelSounds(s32 arg0) {
     if (arg0 < 0) {
-        jobjSetSoundCallback((s32) NULL);
+        jobjSetSoundCallback(NULL);
         return;
     }
-    jobjSetSoundCallback((s32) sePlayFromModel);
+    jobjSetSoundCallback(sePlayFromModel);
 }
 
 s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -147,7 +147,7 @@ s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     seSetVolume(arg2);
     sndBankReset();
     sndRequestClear();
-    jobjSetSoundCallback((s32) sePlayFromModel);
+    jobjSetSoundCallback(sePlayFromModel);
     for (i = 0; i < 0x100; i++) {
         lbl_801ACD50[i] = 0;
     }

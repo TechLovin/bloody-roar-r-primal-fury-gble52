@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/lobj.h"
 
 typedef struct LightSlot {
     /* 0x00 */ u32 flags;
@@ -14,7 +15,7 @@ typedef struct LightSlot {
     /* 0x1C */ f32 to[3];
     /* 0x28 */ f32 from[3];
     /* 0x34 */ HSD_GObj *gobj;
-    /* 0x38 */ s32 lobj;
+    /* 0x38 */ HSD_LObj *lobj;
 } LightSlot;
 typedef struct LightSet {
     /* 0x00 */ u8 pad[0x58];
@@ -23,6 +24,6 @@ typedef struct LightSet {
 
 void *fightLightCreate(u8 *arg0, s32 arg1);
 s32 fightLightTask(s32 *arg0, u32 arg1);
-void *fightLightSet(LightSet *set, u32 lobj, s32 i);
+LightSlot *fightLightSet(LightSet *set, HSD_LObj *lobj, s32 i, s32 unused3);
 
 #endif

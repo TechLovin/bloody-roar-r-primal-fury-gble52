@@ -6,7 +6,7 @@
 #include "dolphin/gx.h"
 #include "string.h"
 
-extern char renderAllocData[];
+extern HSD_ObjAllocData renderAllocData[3];
 extern s32 stateNumChans;
 extern s32 stateNumTevStages;
 extern s32 stateNumTexGens;
@@ -16,20 +16,6 @@ extern u8 lbl_801FF088;
 extern u8 lbl_801FF090;
 
 typedef struct { s32 a; s32 b; s32 flag; } Ent12;
-typedef struct _HSD_Chan {
-    struct _HSD_Chan *next;
-    s32 chan;
-    u32 flags;
-    GXColor amb_color;
-    GXColor mat_color;
-    u8 enable;
-    s32 amb_src;
-    s32 mat_src;
-    s32 light_mask;
-    s32 diff_fn;
-    s32 attn_fn;
-    void *aobj;
-} HSD_Chan;
 
 static Ent12 tevreg[4] = { { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 } };
 static HSD_Chan prev_ch[4] = {
@@ -50,23 +36,23 @@ static inline s32 HSD_SetTevRegAll_map(s32 i) {
 }
 
 void HSD_RenderInitAllocData(void) {
-    HSD_ObjAllocInit(renderAllocData, 0x1C, 4);
-    HSD_ObjAllocInit(renderAllocData + 0x2C, 0x14, 4);
-    HSD_ObjAllocInit(renderAllocData + 0x58, 0x30, 4);
+    HSD_ObjAllocInit(&renderAllocData[0], 0x1C, 4);
+    HSD_ObjAllocInit(&renderAllocData[1], 0x14, 4);
+    HSD_ObjAllocInit(&renderAllocData[2], 0x30, 4);
 }
 
-void *HSD_RenderGetAllocData(void) {
+HSD_ObjAllocData *HSD_RenderGetAllocData(void) {
     return renderAllocData;
 }
 
-void *HSD_TevRegGetAllocData(void) {
-    extern char tevRegAllocData[];
-    return tevRegAllocData;
+HSD_ObjAllocData *HSD_TevRegGetAllocData(void) {
+    extern HSD_ObjAllocData tevRegAllocData;
+    return &tevRegAllocData;
 }
 
-void *HSD_ChanGetAllocData(void) {
-    extern char chanAllocData[];
-    return chanAllocData;
+HSD_ObjAllocData *HSD_ChanGetAllocData(void) {
+    extern HSD_ObjAllocData chanAllocData;
+    return &chanAllocData;
 }
 
 
@@ -88,8 +74,7 @@ static inline void copyColorRGB(GXColor *dst, GXColor *src) {
     *d = (*d & 0xFF) | (*s & 0xFFFFFF00);
 }
 
-void HSD_SetupChannel(void *arg) {
-    HSD_Chan *ch = arg;
+void HSD_SetupChannel(HSD_Chan *ch) {
     s32 chan;
     s32 no;
     s32 idx;
@@ -169,9 +154,9 @@ void HSD_StateSetNumChans(s32 arg0) {
     }
 }
 
-void HSD_SetupChannelAll(Node8013 *arg0) {
+void HSD_SetupChannelAll(HSD_Chan *ch) {
     s32 max = 0;
-    Node8013 *p = arg0;
+    HSD_Chan *p = ch;
     while (p != NULL) {
         s32 v = HSD_Channel2Num(p->chan);
         if (v > max) {
@@ -218,35 +203,35 @@ void HSD_StateSetNumTevStages(void) {
     stateNumTevStages = 0;
 }
 
-void HSD_SetupTevStage(S_8013D7D8 *a) {
+void HSD_SetupTevStage(HSD_TevDesc *desc) {
     s32 pad[2];
-    GXSetTevOrder(a->stage, a->coord, a->map, a->color);
-    if (a->flags == 0) {
-        GXSetTevOp(a->stage, a->clr_op);
-        GXSetTevSwapMode(a->stage, 0, 0);
+    GXSetTevOrder(desc->stage, desc->coord, desc->map, desc->color);
+    if (desc->flags == 0) {
+        GXSetTevOp(desc->stage, desc->clr_op);
+        GXSetTevSwapMode(desc->stage, 0, 0);
         return;
     }
-    GXSetTevColorOp(a->stage, a->clr_op, a->clr_bias, a->clr_scale, a->clr_clamp, a->clr_out_reg);
-    GXSetTevColorIn(a->stage, a->clr_a, a->clr_b, a->clr_c, a->clr_d);
-    GXSetTevAlphaOp(a->stage, a->alpha_op, a->alpha_bias, a->alpha_scale, a->alpha_clamp, a->alpha_out_reg);
-    GXSetTevAlphaIn(a->stage, a->alpha_a, a->alpha_b, a->alpha_c, a->alpha_d);
-    GXSetTevSwapMode(a->stage, a->ras_swap, a->tex_swap);
-    GXSetTevKColorSel(a->stage, a->kcsel);
-    GXSetTevKAlphaSel(a->stage, a->kasel);
+    GXSetTevColorOp(desc->stage, desc->clr_op, desc->clr_bias, desc->clr_scale, desc->clr_clamp, desc->clr_out_reg);
+    GXSetTevColorIn(desc->stage, desc->clr_a, desc->clr_b, desc->clr_c, desc->clr_d);
+    GXSetTevAlphaOp(desc->stage, desc->alpha_op, desc->alpha_bias, desc->alpha_scale, desc->alpha_clamp, desc->alpha_out_reg);
+    GXSetTevAlphaIn(desc->stage, desc->alpha_a, desc->alpha_b, desc->alpha_c, desc->alpha_d);
+    GXSetTevSwapMode(desc->stage, desc->ras_swap, desc->tex_swap);
+    GXSetTevKColorSel(desc->stage, desc->kcsel);
+    GXSetTevKAlphaSel(desc->stage, desc->kasel);
 }
 
 
 #pragma push
 #pragma dont_inline on
-void HSD_SetupTevStageAll(Node8013 *arg0) {
+void HSD_SetupTevStageAll(HSD_TevDesc *desc) {
     s32 max = 0;
-    Node8013 *p = arg0;
+    HSD_TevDesc *p = desc;
     while (p != NULL) {
-        s32 v = HSD_TevStage2Num(p->unk8);
+        s32 v = HSD_TevStage2Num(p->stage);
         if (v > max) {
             max = v;
         }
-        HSD_SetupTevStage((S_8013D7D8 *)p);
+        HSD_SetupTevStage(p);
         p = p->next;
     }
     stateNumTevStages = max;
@@ -364,17 +349,18 @@ s32 HSD_TexCoordID2Num(s32 arg0) {
     return 0;
 }
 
-void ChanUpdateFunc(u8 *o, s32 idx, f32 *v) {
-    if (o != NULL) {
-        switch (idx) {
-        case 5: o[0x10] = 255.0 * *v; break;
-        case 6: o[0x11] = 255.0 * *v; break;
-        case 7: o[0x12] = 255.0 * *v; break;
-        case 8: o[0x13] = 255.0 * *v; break;
-        case 9: o[0xc] = 255.0 * *v; break;
-        case 10: o[0xd] = 255.0 * *v; break;
-        case 11: o[0xe] = 255.0 * *v; break;
-        case 12: o[0xf] = 255.0 * *v; break;
+void ChanUpdateFunc(void *obj, s32 type, f32 *val) {
+    HSD_Chan *ch = obj;
+    if (ch != NULL) {
+        switch (type) {
+        case 5: ch->mat_color.r = 255.0 * *val; break;
+        case 6: ch->mat_color.g = 255.0 * *val; break;
+        case 7: ch->mat_color.b = 255.0 * *val; break;
+        case 8: ch->mat_color.a = 255.0 * *val; break;
+        case 9: ch->amb_color.r = 255.0 * *val; break;
+        case 10: ch->amb_color.g = 255.0 * *val; break;
+        case 11: ch->amb_color.b = 255.0 * *val; break;
+        case 12: ch->amb_color.a = 255.0 * *val; break;
         }
     }
 }

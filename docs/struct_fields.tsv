@@ -853,13 +853,13 @@ menuTable	D84	rowPos	unkD84	placeRow reads the positions of the row
 menuTable	E14	rowShow	unkE14	placeRow reads which places are shown
 model	2C	gobj	unk2C	GObj_Create result
 model	30	jobj	f30/unk30	HSD_JObjAnimAll animates it
-modelJoint	4	rot	unk4	set to 0 by the script; the bone effects turn the joint with it
+modelJoint	4	translate	unk4	set to 0 by the script; jobjMakeMtx copies it to the JObj's translate
 modelJoint	14	scale	unk14	set to 1 by the script
-modelJoint	34	trans	unk34	set to 0 by the script
+modelJoint	34	rotate	unk34	set to 0 by the script; jobjMakeMtx copies it to the JObj's rotate
 modelJoint	A4	model	unkA4	printed as "model %x"
 modelJoint	A8	jobj	unkA8	jobjGetMtx takes it
 modelJoint	AC	joint	unkAC	printed as "joint %x"
-modelJoint	B0	link	unkB0	the script returns it as the joint's object
+modelJoint	B0	dobj	unkB0	modelShowDObj passes it to HSD_DObjSetFlags
 modelList	0	count	f0	cleared by the list setup
 motion	0	flags	f0/unk0	2 when created
 motion	4	joints	unk4	tracks of each joint

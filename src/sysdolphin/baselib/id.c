@@ -4,106 +4,101 @@
 #include "sysdolphin/baselib/id.h"
 #include "sysdolphin/baselib/objalloc.h"
 
-extern char idAllocData[];
+extern HSD_ObjAllocData idAllocData;
 
-void *HSD_IDGetAllocData(void) {
-    return idAllocData;
+HSD_ObjAllocData *HSD_IDGetAllocData(void) {
+    return &idAllocData;
 }
 
 void HSD_IDInitAllocData(void) {
-    HSD_ObjAllocInit(idAllocData, 0xC, 4);
+    HSD_ObjAllocInit(&idAllocData, sizeof(HSD_IDEntry), 4);
 }
 
-extern char idDefaultTable[];
+extern HSD_IDTable idDefaultTable;
 extern M2C_UNK lbl_801FF288;
 extern M2C_UNK lbl_801FF290;
 void HSD_IDSetup(void) {
-    memset(idDefaultTable, 0, 0x194);
+    memset(&idDefaultTable, 0, sizeof(HSD_IDTable));
 }
 
-static inline N155 *IDEntryAlloc(void) {
-    N155 *entry = (N155 *)HSD_ObjAlloc(idAllocData);
+static inline HSD_IDEntry *IDEntryAlloc(void) {
+    HSD_IDEntry *entry = HSD_ObjAlloc(&idAllocData);
     if (entry == NULL) {
         __assert(&lbl_801FF288, 0x43, &lbl_801FF290);
     }
-    memset(entry, 0, 0xC);
+    memset(entry, 0, sizeof(HSD_IDEntry));
     return entry;
 }
 
-static inline unsigned IDHash(unsigned key) {
-    return key % 0x65;
+static inline u32 hash(u32 id) {
+    return id % 101;
 }
 
-void HSD_IDInsertToTable(N155 **tab, unsigned key, int val) {
-    N155 *n;
-    N155 *entry;
-    unsigned hash;
-    if (tab == NULL) {
-        tab = (N155 **)idDefaultTable;
+void HSD_IDInsertToTable(HSD_IDTable *table, u32 id, void *data) {
+    HSD_IDEntry *entry;
+    HSD_IDEntry *new;
+    u32 index;
+    if (table == NULL) {
+        table = &idDefaultTable;
     }
-    hash = IDHash(key);
-    for (n = tab[hash]; n != NULL; n = n->next) {
-        if (n->key == key) break;
+    index = hash(id);
+    for (entry = table->table[index]; entry != NULL; entry = entry->next) {
+        if (entry->id == id) {
+            break;
+        }
     }
-    if (n != NULL) {
-        n->key = key;
-        n->val = val;
+    if (entry != NULL) {
+        entry->id = id;
+        entry->data = data;
         return;
     }
-    entry = IDEntryAlloc();
-    entry->key = key;
-    entry->val = val;
-    entry->next = tab[hash];
-    tab[hash] = entry;
+    new = IDEntryAlloc();
+    new->id = id;
+    new->data = data;
+    new->next = table->table[index];
+    table->table[index] = new;
 }
 
-void HSD_IDRemoveByIDFromTable(int tabi, void *keyp) {
-    N155 **tab = (N155 **)tabi;
-    unsigned key = (unsigned)keyp;
-    N155 **slot;
-    N155 *n;
-    N155 *prev;
-    if (tab == NULL) {
-        tab = (N155 **)idDefaultTable;
+void HSD_IDRemoveByIDFromTable(HSD_IDTable *table, u32 id) {
+    HSD_IDEntry **slot;
+    HSD_IDEntry *entry;
+    HSD_IDEntry *prev;
+    if (table == NULL) {
+        table = &idDefaultTable;
     }
-    slot = &tab[key % 0x65];
-    n = *slot;
+    slot = &table->table[hash(id)];
+    entry = *slot;
     prev = NULL;
-    while (n != NULL) {
-        if (n->key == key) {
+    while (entry != NULL) {
+        if (entry->id == id) {
             if (prev != NULL) {
-                prev->next = n->next;
+                prev->next = entry->next;
             } else {
-                *slot = n->next;
+                *slot = entry->next;
             }
-            HSD_ObjFree(idAllocData, (s32)n);
+            HSD_ObjFree(&idAllocData, entry);
             return;
         }
-        prev = n;
-        n = n->next;
+        prev = entry;
+        entry = entry->next;
     }
 }
 
-void *HSD_IDGetDataFromTable(int tabi, void *keyp, int found_) {
-    N155 **tab = (N155 **)tabi;
-    unsigned key = (unsigned)keyp;
-    s32 *found = (s32 *)found_;
-    N155 *n;
-    if (tab == NULL) {
-        tab = (N155 **)idDefaultTable;
+void *HSD_IDGetDataFromTable(HSD_IDTable *table, u32 id, BOOL *found) {
+    HSD_IDEntry *entry;
+    if (table == NULL) {
+        table = &idDefaultTable;
     }
-    n = tab[key % 0x65];
-    while (n != NULL) {
-        if (n->key == key) {
+    for (entry = table->table[hash(id)]; entry != NULL; entry = entry->next) {
+        if (entry->id == id) {
             if (found != NULL) {
-                *found = 1;
+                *found = TRUE;
             }
-            return (void *)n->val;
+            return entry->data;
         }
-        n = n->next;
     }
     if (found != NULL) {
-        *found = 0;
+        *found = FALSE;
     }
-    return 0;
+    return NULL;
 }

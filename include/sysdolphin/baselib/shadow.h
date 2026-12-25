@@ -2,6 +2,7 @@
 #define SYSDOLPHIN_BASELIB_SHADOW_H
 
 #include "common.h"
+#include "sysdolphin/baselib/objalloc.h"
 
 typedef struct S8015818C_Rect { u32 img_ptr; u16 w; u16 h; } S8015818C_Rect;
 typedef struct S8015818C_Inner { u8 pad[0x58]; S8015818C_Rect *imagedesc; } S8015818C_Inner;
@@ -18,7 +19,7 @@ typedef struct S801587CC {
     s32 f50;
 } S801587CC;
 
-void *HSD_ShadowGetAllocData(void);
+HSD_ObjAllocData *HSD_ShadowGetAllocData(void);
 void HSD_ShadowInitAllocData(void);
 void *HSD_ShadowAlloc(void);
 void HSD_ShadowInit(void *arg0);

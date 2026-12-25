@@ -227,8 +227,8 @@ void HSD_GObjInit(HSD_GObjLibInitDataType *data) {
     for (i = 0; i < (data->gproc_pri_max + 1) * (data->p_link_max + 1); i++) {
         gobjProcLinkTable[i] = NULL;
     }
-    HSD_ObjAllocInit(gobjAllocData, sizeof(HSD_GObj), 4);
-    HSD_ObjAllocInit(gobjProcAllocData, sizeof(HSD_GObjProc), 4);
+    HSD_ObjAllocInit(&gobjAllocData, sizeof(HSD_GObj), 4);
+    HSD_ObjAllocInit(&gobjProcAllocData, sizeof(HSD_GObjProc), 4);
     n = 0;
     for (p = data->obj_tables; p != NULL; p = p->next) {
         n += p->count;

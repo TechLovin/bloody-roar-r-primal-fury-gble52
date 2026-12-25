@@ -3,12 +3,11 @@
 
 #include "common.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/jobj.h"
 #include "auto/text_80016DE4.h"
 
-typedef struct EVt800C5380 { u8 pad[0x40]; void *f40; } EVt800C5380;
-typedef struct EObj800C5380 { EVt800C5380 *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj800C5380;
-typedef struct ESlot800C5380 { u32 flags; u8 pad4[0xA4]; EObj800C5380 *obj; void *link; } ESlot800C5380;
-typedef struct EOwner800C5380 { u32 flags; u8 pad4[0x2C]; void *jobj; s32 count; ESlot800C5380 *slots; } EOwner800C5380;
+typedef struct ESlot800C5380 { u32 flags; u8 pad4[0xA4]; HSD_JObj *obj; void *link; } ESlot800C5380;
+typedef struct EOwner800C5380 { u32 flags; u8 pad4[0x2C]; HSD_JObj *jobj; s32 count; ESlot800C5380 *slots; } EOwner800C5380;
 struct EOwner800C5380;
 
 extern u32 parUserFuncs[];

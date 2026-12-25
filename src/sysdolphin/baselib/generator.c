@@ -21,10 +21,9 @@ extern char lbl_801FF42C;
 extern char lbl_801FF434;
 typedef Vec A2FC_V;
 typedef struct { u8 p0[4]; void *owner; f32 transX, transY, transZ; } A2FC_P;
-typedef struct { u8 p0[0x14]; u32 flags; u8 p18[0x2C]; f32 f44, f48, f4C, f50, f54, f58, f5C, f60, f64, f68, f6C, f70; } A2FC_B;
-typedef struct { u8 p0[0x10]; A2FC_B *jobj; u8 p14[2]; u16 type; u8 p18[0xC]; f32 x, y, z, vx, vy, vz; u8 p3C[0x18]; A2FC_P *appsrt; u8 p58[8]; f32 f60, f64, f68; } A2FC_O;
+typedef struct { u8 p0[0x10]; HSD_JObj *jobj; u8 p14[2]; u16 type; u8 p18[0xC]; f32 x, y, z, vx, vy, vz; u8 p3C[0x18]; A2FC_P *appsrt; u8 p58[8]; f32 f60, f64, f68; } A2FC_O;
 
-static inline s32 flg2FC(A2FC_B *o) {
+static inline s32 flg2FC(HSD_JObj *o) {
     s32 r;
     if (o == 0) {
         __assert(&lbl_801FF42C, 0x232, &lbl_801FF434);
@@ -40,8 +39,8 @@ extern s16 psGeneratorPeak;
 extern u16 psGeneratorCount;
 extern void (*lbl_80200068)(void *, Mtx);
 extern void (*psStartCallback)(void *);
-extern RefObj *psCamera;
-extern s32 psDelayedList;
+extern HSD_Obj *psCamera;
+extern HSD_SList *psDelayedList;
 extern void *lbl_80200078;
 extern void *psGeneratorFree;
 typedef struct PoolObj {
@@ -84,7 +83,7 @@ void psInitGenerators(s32 n) {
     }
     psGeneratorCount = 0;
     psGeneratorPeak = 0;
-    psDelayedList = 0;
+    psDelayedList = NULL;
     psCamera = 0;
     lbl_80200068 = 0;
     psStartCallback = 0;
@@ -177,8 +176,8 @@ void psKillAllGenerators(void) {
         psKillGenerator(p);
         p = next;
     }
-    while ((u32)psDelayedList != 0) {
-        psDelayedList = (s32) (HSD_SListRemove((s32 *)psDelayedList));
+    while (psDelayedList != NULL) {
+        psDelayedList = HSD_SListRemove(psDelayedList);
     }
 }
 
@@ -186,7 +185,7 @@ void psUpdateGeneratorJObj(A2FC_O *o) {
     Mtx m;
     A2FC_V v;
     A2FC_V d;
-    A2FC_B *b;
+    HSD_JObj *b;
     if (o->type & 0x200) {
         if ((b = o->jobj) != 0) {
             if (b != 0 && flg2FC(b)) {
@@ -194,22 +193,22 @@ void psUpdateGeneratorJObj(A2FC_O *o) {
             }
             if ((o->type & 0x100) && o->appsrt != 0) {
                 if (o->appsrt->owner == o) {
-                    o->appsrt->transX = b->f50;
-                    o->appsrt->transY = b->f60;
-                    o->appsrt->transZ = b->f70;
+                    o->appsrt->transX = b->mtx[0][3];
+                    o->appsrt->transY = b->mtx[1][3];
+                    o->appsrt->transZ = b->mtx[2][3];
                 }
             } else {
-                o->x = b->f50;
-                o->y = b->f60;
-                o->z = b->f70;
+                o->x = b->mtx[0][3];
+                o->y = b->mtx[1][3];
+                o->z = b->mtx[2][3];
             }
-            v.x = b->f44; v.y = b->f54; v.z = b->f64;
+            v.x = b->mtx[0][0]; v.y = b->mtx[1][0]; v.z = b->mtx[2][0];
             PSVECNormalize(&v, &v);
             m[0][0] = v.x; m[1][0] = v.y; m[2][0] = v.z;
-            v.x = b->f48; v.y = b->f58; v.z = b->f68;
+            v.x = b->mtx[0][1]; v.y = b->mtx[1][1]; v.z = b->mtx[2][1];
             PSVECNormalize(&v, &v);
             m[0][1] = v.x; m[1][1] = v.y; m[2][1] = v.z;
-            v.x = b->f4C; v.y = b->f5C; v.z = b->f6C;
+            v.x = b->mtx[0][2]; v.y = b->mtx[1][2]; v.z = b->mtx[2][2];
             PSVECNormalize(&v, &v);
             m[0][2] = v.x; m[1][2] = v.y; m[2][2] = v.z;
             d.x = o->vx; d.y = o->vy; d.z = o->vz;
@@ -218,9 +217,9 @@ void psUpdateGeneratorJObj(A2FC_O *o) {
             o->vz = m[2][0] * d.x + m[2][1] * d.y + m[2][2] * d.z;
             if ((o->type & 0xF) == 1) {
                 d.x = o->f60; d.y = o->f64; d.z = o->f68;
-                o->f60 = b->f44 * d.x + b->f48 * d.y + b->f4C * d.z;
-                o->f64 = b->f54 * d.x + b->f58 * d.y + b->f5C * d.z;
-                o->f68 = b->f64 * d.x + b->f68 * d.y + b->f6C * d.z;
+                o->f60 = b->mtx[0][0] * d.x + b->mtx[0][1] * d.y + b->mtx[0][2] * d.z;
+                o->f64 = b->mtx[1][0] * d.x + b->mtx[1][1] * d.y + b->mtx[1][2] * d.z;
+                o->f68 = b->mtx[2][0] * d.x + b->mtx[2][1] * d.y + b->mtx[2][2] * d.z;
             }
         }
     }
@@ -673,10 +672,10 @@ f32 psEmitParticles(void *arg)
 
 void psRunGenerators(u32 mask) {
     HSD_Generator *gp;
-    while ((u32)psDelayedList != 0) {
-        HSD_Generator *child = *(HSD_Generator **)(psDelayedList + 4);
+    while (psDelayedList != NULL) {
+        HSD_Generator *child = psDelayedList->data;
         psUpdateGeneratorJObj((A2FC_O *)child);
-        psDelayedList = (s32) (HSD_SListRemove((s32 *)psDelayedList));
+        psDelayedList = HSD_SListRemove(psDelayedList);
         if (child->jobj != NULL) {
             HSD_JObjUnref(child->jobj);
             child->jobj = NULL;
@@ -735,17 +734,17 @@ void psRunGenerators(u32 mask) {
 }
 
 extern void *psStartGenerator();
-void *psStartGeneratorJObj(s32 a, s32 b, s32 c, RefObj *obj) {
+void *psStartGeneratorJObj(s32 a, s32 b, s32 c, HSD_JObj *jobj) {
     u8 *r = (u8 *)psStartGenerator();
     if (r == NULL) {
         return NULL;
     }
     if (r != NULL) {
-        *(RefObj **)(r + 0x10) = obj;
-        if (obj != NULL) {
-            if (obj != NULL) {
-                obj->refs++;
-                if (obj->refs == 0xFFFF) {
+        *(HSD_JObj **)(r + 0x10) = jobj;
+        if (jobj != NULL) {
+            if (jobj != NULL) {
+                jobj->object.ref_count++;
+                if (jobj->object.ref_count == 0xFFFF) {
                     __assert(lbl_801A83FC, 0x5D, lbl_801A8408);
                 }
             }
@@ -900,64 +899,34 @@ void *psStartGenerator(s32 linkNo, s32 bank, s32 id) {
 }
 
 extern void *psStartGenerator();
-void *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, RefObj *obj) {
+void *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, HSD_JObj *jobj) {
     u8 *r = (u8 *)psStartGenerator();
     if (r == NULL) {
         return NULL;
     }
     if (r != NULL) {
-        *(RefObj **)(r + 0x10) = obj;
-        if (obj != NULL) {
-            if (obj != NULL) {
-                obj->refs++;
-                if (obj->refs == 0xFFFF) {
+        *(HSD_JObj **)(r + 0x10) = jobj;
+        if (jobj != NULL) {
+            if (jobj != NULL) {
+                jobj->object.ref_count++;
+                if (jobj->object.ref_count == 0xFFFF) {
                     __assert(lbl_801A83FC, 0x5D, lbl_801A8408);
                 }
             }
         }
     }
     *(u16 *)(r + 0x16) |= 0x200;
-    psDelayedList = HSD_SListAllocAndAppend((void *)psDelayedList, (int)r);
+    psDelayedList = HSD_SListAllocAndAppend(psDelayedList, r);
     return r;
 }
 
-/* object.h reference counting */
-#define HSD_OBJ_NOREF ((u16) -1)
-
-typedef struct HSD_Obj HSD_Obj;
-
-typedef struct HSD_ObjInfo {
-    /* 0x00 */ u8 pad0[0x30];
-    /* 0x30 */ void (*release)(HSD_Obj *);
-    /* 0x34 */ void (*destroy)(HSD_Obj *);
-} HSD_ObjInfo;
-
-struct HSD_Obj {
-    /* 0x00 */ HSD_ObjInfo *class_info;
-    /* 0x04 */ u16 ref_count;
-};
-
-static inline BOOL ref_DEC(void *o) {
-    BOOL ret;
-    if ((ret = (((HSD_Obj *) o)->ref_count == HSD_OBJ_NOREF))) {
-        return ret;
-    }
-    return ((HSD_Obj *) o)->ref_count-- == 0;
-}
-
+/* object.h inline, with this file's copies of the strings */
 static inline void ref_INC(void *o) {
     if (o != NULL) {
-        ((HSD_Obj *) o)->ref_count++;
-        if (((HSD_Obj *) o)->ref_count == HSD_OBJ_NOREF) {
+        HSD_OBJ(o)->ref_count++;
+        if (HSD_OBJ(o)->ref_count == HSD_OBJ_NOREF) {
             __assert(lbl_801A83FC, 0x5D, lbl_801A8408);
         }
-    }
-}
-
-static inline void hsdDelete(void *o) {
-    if (o != NULL) {
-        ((HSD_Obj *) o)->class_info->release(o);
-        ((HSD_Obj *) o)->class_info->destroy(o);
     }
 }
 
@@ -970,7 +939,7 @@ static inline void HSD_CObjUnref(void *cobj) {
 }
 
 void psSetCamera(int argi) {
-    RefObj *cobj = (RefObj *)argi;
+    HSD_Obj *cobj = (HSD_Obj *)argi;
 
     if (psCamera != NULL) {
         HSD_CObjUnref(psCamera);

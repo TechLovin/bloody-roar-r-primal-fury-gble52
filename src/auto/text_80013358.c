@@ -10,7 +10,7 @@
 #include "sysdolphin/baselib/lobj.h"
 #include "dolphin/gx.h"
 
-extern s32 fogCurrent;
+extern HSD_Fog *fogCurrent;
 
 static inline s32 cnt80013(u32 *p) {
     s32 n = 0;
@@ -18,95 +18,95 @@ static inline s32 cnt80013(u32 *p) {
     return n;
 }
 
-typedef struct { s32 a, b, c; } Vec12_13858;
-typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
-void *lightCreate(u8 *arg0, s32 arg1) {
-    u8 *t;
-    s32 **ent;
-    s32 *p;
-    u8 *n;
-    void *obj;
-    u8 *c;
-    u8 *list;
+HSD_LObj *lightCreate(void *model, s32 index) {
+    Asset *asset;
+    SceneData *scene;
+    LightSetDesc **ent;
+    HSD_LightAnim **anims;
+    HSD_LObj *next;
+    HSD_LObj *lobj;
+    HSD_LObj *p;
+    LightSetDesc **lights;
     s32 pad[2];
 
-    t = *(u8 **)(arg0 + 0x1C);
-    if (t == NULL) {
+    asset = *(Asset **) ((u8 *) model + 0x1C);
+    if (asset == NULL) {
         return NULL;
     }
-    t = *(u8 **)(t + 0x28);
-    list = *(u8 **)(t + 8);
-    if (arg1 >= lightCountList(t)) {
+    scene = asset->sceneData;
+    lights = scene->lights;
+    if (index >= lightCountList(scene)) {
         return NULL;
     }
-    ent = (s32 **)(list + arg1 * 4);
-    obj = (void *)HSD_LObjLoadDesc((void *)(*ent)[0]);
-    p = (s32 *)(*ent)[1];
-    if (p != NULL) {
-        HSD_LObjAddAnimAll(obj, (char *) *p);
+    ent = &lights[index];
+    lobj = HSD_LObjLoadDesc((*ent)->desc);
+    anims = (*ent)->anims;
+    if (anims != NULL) {
+        HSD_LObjAddAnimAll(lobj, *anims);
     } else {
-        HSD_LObjAddAnimAll(obj, 0);
+        HSD_LObjAddAnimAll(lobj, NULL);
     }
-    HSD_LObjReqAnimAll(obj, 0.0f);
-    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 0x80)) {
-        c = obj;
-        while (c != NULL) {
-            if (c == NULL) {
-                n = NULL;
+    HSD_LObjReqAnimAll(lobj, 0.0f);
+    if (!(*(u32 *) ((u8 *) dbgOptions + 4) & 0x80)) {
+        p = lobj;
+        while (p != NULL) {
+            if (p == NULL) {
+                next = NULL;
             } else {
-                n = *(u8 **)(c + 0xC);
+                next = p->next;
             }
-            if (*(u16 *)(c + 8) & 3) {
-                HSD_LObjSetFlags(c, 0x20);
+            if (p->flags & 3) {
+                HSD_LObjSetFlags(p, 0x20);
             }
-            c = n;
+            p = next;
         }
     }
-    return obj;
+    return lobj;
 }
 
-s32 lightLoad(void *arg0, s32 arg1, s32 arg2) {
-    u8 *t;
-    s32 **ent;
-    s32 *p;
-    u8 *n;
-    void *obj;
-    u8 *c;
-    u8 *list;
+HSD_LObj *lightLoad(void *file, s32 index, s32 flags) {
+    Asset *asset;
+    SceneData *scene;
+    LightSetDesc **ent;
+    HSD_LightAnim **anims;
+    HSD_LObj *next;
+    HSD_LObj *lobj;
+    HSD_LObj *p;
+    LightSetDesc **lights;
 
-    t = assetLoad((s32) arg0, arg2 | 1);
-    if (t == NULL) {
-        return 0;
+    asset = assetLoad((s32) file, flags | 1);
+    if (asset == NULL) {
+        return NULL;
     }
-    t = *(u8 **)(t + 0x28);
-    list = *(u8 **)(t + 8);
-    if (arg1 >= lightCountList(t)) {
-        return 0;
+    scene = asset->sceneData;
+    lights = scene->lights;
+    if (index >= lightCountList(scene)) {
+        return NULL;
     }
-    ent = (s32 **)(list + arg1 * 4);
-    obj = HSD_LObjLoadDesc((void **) ((*ent)[0]));
-    p = (s32 *)(*ent)[1];
-    if (p != NULL) {
-        HSD_LObjAddAnimAll(obj, (char *) *p);
+    ent = &lights[index];
+    lobj = HSD_LObjLoadDesc((*ent)->desc);
+    anims = (*ent)->anims;
+    if (anims != NULL) {
+        HSD_LObjAddAnimAll(lobj, *anims);
     } else {
-        HSD_LObjAddAnimAll(obj, 0);
+        HSD_LObjAddAnimAll(lobj, NULL);
     }
-    HSD_LObjReqAnimAll(obj, 0.0f);
-    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 0x80)) {
-        c = obj;
-        while (c != NULL) {
-            if (c == NULL) {
-                n = NULL;
+    HSD_LObjReqAnimAll(lobj, 0.0f);
+    if (!(*(u32 *) ((u8 *) dbgOptions + 4) & 0x80)) {
+        p = lobj;
+        while (p != NULL) {
+            if (p == NULL) {
+                next = NULL;
             } else {
-                n = *(u8 **)(c + 0xC);
+                next = p->next;
             }
-            if (*(u16 *)(c + 8) & 3) {
-                HSD_LObjSetFlags(c, 0x20);
+            if (p->flags & 3) {
+                HSD_LObjSetFlags(p, 0x20);
             }
-            c = n;
+            p = next;
         }
     }
-    return (s32)obj;
+    return lobj;
 }
 
 s32 fn_80013564(void) {
@@ -142,8 +142,8 @@ void lightGXProc(HSD_GObj *gobj, u32 pass) {
 s32 lightShowAll(s32 unused) {
     s32 i;
     HSD_GObj *n;
-    ZSub *s;
-    ZSub *next;
+    HSD_LObj *s;
+    HSD_LObj *next;
     u8 pad[8];
     for (i = 0; i <= HSD_GObjLibInitData.p_link_max; i++) {
         for (n = gobjPLinkHeads[i & 0xFF]; n != 0; n = n->next) {
@@ -166,8 +166,8 @@ s32 lightShowAll(s32 unused) {
 s32 lightHideAll(s32 unused) {
     s32 i;
     HSD_GObj *n;
-    ZSub *s;
-    ZSub *next;
+    HSD_LObj *s;
+    HSD_LObj *next;
     u8 pad[8];
     for (i = 0; i <= HSD_GObjLibInitData.p_link_max; i++) {
         for (n = gobjPLinkHeads[i & 0xFF]; n != 0; n = n->next) {
@@ -187,115 +187,106 @@ s32 lightHideAll(s32 unused) {
     return i;
 }
 
-s32 lightCreateAmbient(void) {
-    extern void HSD_LObjSetColor(void *, GXColor *); /* needs a pointer here: by value, the copy lands 8 bytes lower */
+static inline HSD_LObj *lightNew(u32 flags, GXColor *color) {
+    HSD_LObj *lobj = HSD_LObjAlloc();
+    HSD_LObjSetFlags(lobj, flags);
+    HSD_LObjSetColor(lobj, *color);
+    return lobj;
+}
+
+HSD_LObj *lightCreateAmbient(void) {
+    extern void HSD_LObjSetColor(HSD_LObj *, GXColor *); /* needs a pointer here: by value, the copy lands 8 bytes lower */
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor copy;
     s32 pad[2];
-    s32 r31;
+    HSD_LObj *lobj;
 
-    r31 = (s32) HSD_LObjAlloc();
-    HSD_LObjSetFlags((void *) r31, 0);
-    HSD_LObjSetColor((void *) r31, (copy = color, &copy));
-    return r31;
+    lobj = HSD_LObjAlloc();
+    HSD_LObjSetFlags(lobj, 0);
+    HSD_LObjSetColor(lobj, (copy = color, &copy));
+    return lobj;
 }
 
-void *lightCreateInfinite(void) {
-    extern void HSD_LObjSetColor(void *, GXColor *); /* needs a pointer here: by value, the copy lands 8 bytes lower */
-    typedef struct { s32 a, b, c; } W3;
-    extern W3 lbl_80178880;
+HSD_LObj *lightCreateInfinite(void) {
+    extern Vec lbl_80178880;
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
-    W3 sp14 = lbl_80178880;
-    GXColor copy;
-    s32 pad[2];
-    void *r = HSD_LObjAlloc();
-    HSD_LObjSetFlags(r, 5);
-    HSD_LObjSetColor((void *) r, (copy = color, &copy));
-    HSD_LObjSetPosition(r, (s32) &sp14);
-    return r;
+    Vec pos = lbl_80178880;
+    HSD_LObj *lobj;
+
+    lobj = lightNew(5, &color);
+    HSD_LObjSetPosition(lobj, &pos);
+    return lobj;
 }
 
-s32 lightCreatePoint(s32 arg0, s32 arg1) {
-    extern void HSD_LObjSetColor(void *, GXColor *); /* needs a pointer here: by value, the copy lands 8 bytes lower */
-    extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
-    extern Vec12_13858 lbl_8017888C;
+HSD_LObj *lightCreatePoint(void) {
+    extern Vec lbl_8017888C;
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
-    f32 f31 = 0.0f;
-    f32 f30 = 100.0f;
-    Vec12_13858 v = lbl_8017888C;
-    GXColor copy;
-    s32 r31;
+    f32 ref_br = 0.0f;
+    f32 ref_dist = 100.0f;
+    Vec pos = lbl_8017888C;
+    HSD_LObj *lobj;
 
-    r31 = (s32) HSD_LObjAlloc();
-    HSD_LObjSetFlags((void *) r31, 6);
-    HSD_LObjSetColor((void *) r31, (copy = color, &copy));
-    HSD_LObjSetPosition((void *) r31, (s32) &v);
-    HSD_LObjSetDistAttn(r31, 0, f30, f31);
-    return r31;
+    lobj = lightNew(6, &color);
+    HSD_LObjSetPosition(lobj, &pos);
+    HSD_LObjSetDistAttn(lobj, ref_dist, ref_br, GX_DA_OFF);
+    return lobj;
 }
 
-s32 lightCreateSpot(void) {
-    extern void HSD_LObjSetColor(void *, GXColor *); /* needs a pointer here: by value, the copy lands 8 bytes lower */
-    extern void HSD_LObjSetSpot(s32, s32, f32);
-    extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
-    extern Vec12_13858 lbl_80178898;
-    extern Vec12_13858 lbl_801788A4;
+HSD_LObj *lightCreateSpot(void) {
+    extern Vec lbl_80178898;
+    extern Vec lbl_801788A4;
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
-    f32 f31 = 90.0f;
-    f32 f30 = 0.0f;
-    Vec12_13858 v2 = lbl_80178898;
-    f32 f29 = 100.0f;
-    Vec12_13858 v1 = lbl_801788A4;
-    GXColor copy;
-    s32 pad[2];
-    s32 r31;
+    f32 cutoff = 90.0f;
+    f32 ref_br = 0.0f;
+    Vec pos = lbl_80178898;
+    f32 ref_dist = 100.0f;
+    Vec interest = lbl_801788A4;
+    HSD_LObj *lobj;
 
-    r31 = (s32) HSD_LObjAlloc();
-    HSD_LObjSetFlags((void *) r31, 7);
-    HSD_LObjSetColor((void *) r31, (copy = color, &copy));
-    HSD_LObjSetPosition((void *) r31, (s32) &v2);
-    HSD_LObjSetInterest((void *) r31, (s32) &v1);
-    HSD_LObjSetDistAttn(r31, 0, f29, f30);
-    HSD_LObjSetSpot(r31, 0, f31);
-    return r31;
+    lobj = lightNew(7, &color);
+    HSD_LObjSetPosition(lobj, &pos);
+    HSD_LObjSetInterest(lobj, &interest);
+    HSD_LObjSetDistAttn(lobj, ref_dist, ref_br, GX_DA_OFF);
+    HSD_LObjSetSpot(lobj, cutoff, GX_SP_OFF);
+    return lobj;
 }
 
-s32 fogCreate(s32 arg0, s32 unused1) {
-    u8 *a = *(u8 **)(arg0 + 0x1c);
-    s32 *b;
-    u8 *r;
-    if (a == NULL) {
-        return (s32) NULL;
-    }
-    b = *(s32 **)(*(u8 **)(a + 0x28) + 0xc);
-    if (b == NULL) {
-        return (s32) NULL;
-    }
-    r = HSD_FogLoadDesc((void *) *b);
-    fogCurrent = (s32)r;
-    if (r != NULL) {
-        *(s32 *)(r + 8) = 4;
-    }
-    return (s32) r;
-}
-
-void *fogLoad(s32 arg0, s32 arg1) {
-    u8 *a = assetLoad(arg0, arg1 | 1);
-    s32 *b;
-    u8 *r;
-    if (a == NULL) {
+HSD_Fog *fogCreate(void *model, s32 unused1) {
+    Asset *asset = *(Asset **) ((u8 *) model + 0x1C);
+    HSD_FogDesc **descs;
+    HSD_Fog *fog;
+    if (asset == NULL) {
         return NULL;
     }
-    b = *(s32 **)(*(u8 **)(a + 0x28) + 0xc);
-    if (b == NULL) {
+    descs = asset->sceneData->fogs;
+    if (descs == NULL) {
         return NULL;
     }
-    r = HSD_FogLoadDesc((void *) *b);
-    fogCurrent = (s32)r;
-    if (r != NULL) {
-        *(s32 *)(r + 8) = 4;
+    fog = HSD_FogLoadDesc(*descs);
+    fogCurrent = fog;
+    if (fog != NULL) {
+        fog->type = GX_FOG_EXP;
     }
-    return r;
+    return fog;
+}
+
+HSD_Fog *fogLoad(void *file, s32 flags) {
+    Asset *asset = assetLoad((s32) file, flags | 1);
+    HSD_FogDesc **descs;
+    HSD_Fog *fog;
+    if (asset == NULL) {
+        return NULL;
+    }
+    descs = asset->sceneData->fogs;
+    if (descs == NULL) {
+        return NULL;
+    }
+    fog = HSD_FogLoadDesc(*descs);
+    fogCurrent = fog;
+    if (fog != NULL) {
+        fog->type = GX_FOG_EXP;
+    }
+    return fog;
 }
 
 s32 fn_80013AC4(void) {
@@ -314,33 +305,33 @@ s32 fogFreeAll(void) {
         HSD_GObjFree(gobj);
         n++;
     }
-    HSD_FogSet(0);
-    fogCurrent = 0;
+    HSD_FogSet(NULL);
+    fogCurrent = NULL;
     return n;
 }
 
 void fogGXProc(HSD_GObj *gobj, u32 unused1) {
     s32 pad[2];
-    s32 v = (s32) gobj->hsd_obj;
+    HSD_Fog *fog = gobj->hsd_obj;
     if (*(u32 *)((u8 *)dbgOptions + 4) & 0x100) {
-        HSD_FogSet((HSD_Fog *) v);
-        fogCurrent = v;
+        HSD_FogSet(fog);
+        fogCurrent = fog;
         return;
     }
-    HSD_FogSet(0);
-    fogCurrent = 0;
+    HSD_FogSet(NULL);
+    fogCurrent = NULL;
 }
 
 void fogOn(void) {
     if (*(u32 *)((u8 *)dbgOptions + 4) & 0x100) {
-        HSD_FogSet((HSD_Fog *) fogCurrent);
+        HSD_FogSet(fogCurrent);
     } else {
-        HSD_FogSet(0);
+        HSD_FogSet(NULL);
     }
 }
 
 void fogOff(void) {
-    HSD_FogSet(0);
+    HSD_FogSet(NULL);
 }
 
 s32 modelCountAnims(void *arg0) {

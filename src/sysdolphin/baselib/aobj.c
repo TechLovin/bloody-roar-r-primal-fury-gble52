@@ -3,35 +3,24 @@
 #include "sysdolphin/baselib/aobj.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/fobj.h"
+#include "sysdolphin/baselib/fog.h"
 #include "sysdolphin/baselib/id.h"
 #include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/robj.h"
+#include "sysdolphin/baselib/wobj.h"
 
-extern char aobjAllocData[];
+extern HSD_ObjAllocData aobjAllocData;
 extern s32 aobjEndedCount;
 extern s32 aobjRunningCount;
 extern s32 lbl_801FF0C0;
 
-typedef struct N8013FD34 N8013FD34;
-
-struct N8013FD34 {
-    N8013FD34 *p0; N8013FD34 *p4; N8013FD34 *next; N8013FD34 *parent; N8013FD34 *child; u32 flags; N8013FD34 *dobj;
-    char pad1C[0x7C - 0x1C]; N8013FD34 *aobj; N8013FD34 *robj;
-};
-
-static inline int visible_8013FD34(N8013FD34 *n) {
-    if (n->flags & 0x4020) return 0;
+static inline int visible_8013FD34(HSD_JObj *jobj) {
+    if (jobj->flags & 0x4020) return 0;
     return 1;
 }
 
-typedef struct AnimCtl {
-    u32 flags;
-    f32 cur;
-    f32 start;
-    f32 end;
-    f32 speed;
-    void *handle;
-} AnimCtl;
 typedef struct __va_list_struct {
     char gpr;
     char fpr;
@@ -57,15 +46,12 @@ typedef struct FBNode {
     u8 pad1c[0x64 - 0x1C];
     void *f64;
 } FBNode;
-typedef struct Obj14167C { void *vt; u16 cnt; u16 pad; u16 pad8; u16 prio; } Obj14167C;
-typedef struct S13F7BC { u32 flags; f32 end_frame; void *fobjdesc; void *obj_id; } S13F7BC;
-typedef struct D13F7BC { u32 flags; u8 pad4[0x10]; void *fobj; void *hsd_obj; } D13F7BC;
 void HSD_AObjInitAllocData(void) {
-    HSD_ObjAllocInit(aobjAllocData, 0x1C, 4);
+    HSD_ObjAllocInit(&aobjAllocData, sizeof(HSD_AObj), 4);
 }
 
-void *HSD_AObjGetAllocData(void) {
-    return aobjAllocData;
+HSD_ObjAllocData *HSD_AObjGetAllocData(void) {
+    return &aobjAllocData;
 }
 
 void HSD_AObjInitEndCallBack(void) {
@@ -73,67 +59,75 @@ void HSD_AObjInitEndCallBack(void) {
     aobjRunningCount = 0;
 }
 
+typedef struct AObjCallback {
+    struct AObjCallback *next;
+    void (*func)(void);
+} AObjCallback;
+
 void HSD_AObjInvokeCallBacks(void) {
-    extern void *aobjCallbacks;
-    void *n;
-    void (*f)(void);
+    extern AObjCallback *aobjCallbacks;
+    AObjCallback *callback;
+    void (*func)(void);
     if (aobjEndedCount != 0 && aobjRunningCount == 0) {
-        for (n = aobjCallbacks; n != NULL; n = M2C_FIELD(n, void **, 0)) {
-            f = M2C_FIELD(n, void **, 4);
-            f();
+        for (callback = aobjCallbacks; callback != NULL; callback = callback->next) {
+            func = callback->func;
+            func();
         }
     }
 }
 
-void HSD_AObjReqAnim(void *arg0, f32 farg0) {
-    M2C_UNK HSD_FObjReqAnimAll(s32);
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, f32 *, 4) = farg0;
-        M2C_FIELD(arg0, s32 *, 0) = (s32) ((M2C_FIELD(arg0, s32 *, 0) & 0xBFFFFFFF) | 0x08000000);
-        HSD_FObjReqAnimAll(M2C_FIELD(arg0, s32 *, 0x14));
+void HSD_AObjReqAnim(HSD_AObj *aobj, f32 frame) {
+    if (aobj != NULL) {
+        aobj->curr_frame = frame;
+        aobj->flags = (aobj->flags & ~0x40000000) | 0x08000000;
+        HSD_FObjReqAnimAll(aobj->fobj, frame);
     }
 }
 
-void HSD_AObjInterpretAnim(s32 arg0, void *arg1, s32 arg2) {
-    extern void HSD_FObjReqAnimAll(void *, f32);
-    AnimCtl *p = (AnimCtl *)arg0;
+static inline void HSD_AObjStopAnim(HSD_AObj *aobj, void *obj, HSD_ObjUpdateFunc update_func) {
+    if (aobj != NULL) {
+        HSD_FObjStopAnimAll(aobj->fobj, obj, update_func, aobj->framerate);
+        aobj->flags |= 0x40000000;
+    }
+}
+
+void HSD_AObjInterpretAnim(HSD_AObj *aobj, void *obj, HSD_ObjUpdateFunc update_func) {
     f32 rate;
 
-    if (p == NULL || (p->flags & 0x40000000)) {
+    if (aobj == NULL || (aobj->flags & 0x40000000)) {
         return;
     }
-    if (p->flags & 0x08000000) {
-        p->flags &= ~0x08000000;
+    if (aobj->flags & 0x08000000) {
+        aobj->flags &= ~0x08000000;
         rate = 0.0f;
     } else {
-        rate = p->speed;
-        p->cur += rate;
+        rate = aobj->framerate;
+        aobj->curr_frame += rate;
     }
-    if ((p->flags & 0x20000000) && p->end <= p->cur) {
-        if (p->start < p->end) {
+    if ((aobj->flags & 0x20000000) && aobj->end_frame <= aobj->curr_frame) {
+        if (aobj->rewind_frame < aobj->end_frame) {
             f32 length;
-            HSD_FObjStopAnimAll(p->handle, (s32)arg1, arg2, rate);
-            length = p->end - p->start;
-            p->cur = p->start + aobjFmod(p->cur - p->start, length);
-            HSD_FObjReqAnimAll(p->handle, p->cur);
+            HSD_FObjStopAnimAll(aobj->fobj, obj, update_func, rate);
+            length = aobj->end_frame - aobj->rewind_frame;
+            aobj->curr_frame = aobj->rewind_frame + aobjFmod(aobj->curr_frame - aobj->rewind_frame, length);
+            HSD_FObjReqAnimAll(aobj->fobj, aobj->curr_frame);
         } else {
-            p->cur = p->end;
+            aobj->curr_frame = aobj->end_frame;
         }
         rate = 0.0f;
-        p->flags |= 0x04000000;
+        aobj->flags |= 0x04000000;
     } else {
-        p->flags &= ~0x04000000;
+        aobj->flags &= ~0x04000000;
     }
-    if (p->flags & 0x10000000) {
-        HSD_FObjInterpretAnimAll(p->handle, (s32)arg1, 0, rate);
+    if (aobj->flags & 0x10000000) {
+        HSD_FObjInterpretAnimAll(aobj->fobj, obj, NULL, rate);
     } else {
-        HSD_FObjInterpretAnimAll(p->handle, (s32)arg1, arg2, rate);
+        HSD_FObjInterpretAnimAll(aobj->fobj, obj, update_func, rate);
     }
-    if (!(p->flags & 0x20000000) && p->end <= p->cur && p != NULL) {
-        HSD_FObjStopAnimAll(p->handle, (s32)arg1, arg2, p->speed);
-        p->flags |= 0x40000000;
+    if (!(aobj->flags & 0x20000000) && aobj->end_frame <= aobj->curr_frame) {
+        HSD_AObjStopAnim(aobj, obj, update_func);
     }
-    if (p->flags & 0x40000000) {
+    if (aobj->flags & 0x40000000) {
         aobjEndedCount++;
     } else {
         aobjRunningCount++;
@@ -152,14 +146,23 @@ f32 aobjFmod(f32 x, f32 m) {
 extern u8 lbl_801A5EF0[];
 extern u8 lbl_801A5EFC[];
 
-static inline void HSD_AObjSetFlags(D13F7BC *aobj, u32 flags) {
+static inline void ref_INC(void *o) {
+    if (o != NULL) {
+        HSD_OBJ(o)->ref_count++;
+        if (HSD_OBJ(o)->ref_count == HSD_OBJ_NOREF) {
+            __assert(lbl_801A5EF0, 0x5D, lbl_801A5EFC);
+        }
+    }
+}
+
+static inline void HSD_AObjSetFlags(HSD_AObj *aobj, u32 flags) {
     if (aobj != NULL) {
         flags &= 0x30000000;
         aobj->flags |= flags;
     }
 }
 
-static inline void HSD_AObjSetFObj(D13F7BC *aobj, void *fobj) {
+static inline void HSD_AObjSetFObj(HSD_AObj *aobj, HSD_FObj *fobj) {
     if (aobj != NULL) {
         if (aobj->fobj != NULL) {
             HSD_FObjRemoveAll(aobj->fobj);
@@ -168,84 +171,70 @@ static inline void HSD_AObjSetFObj(D13F7BC *aobj, void *fobj) {
     }
 }
 
-s32 HSD_AObjLoadDesc(s32 a0) {
-    S13F7BC *arg0 = (S13F7BC *)a0;
-    D13F7BC *d;
+static inline void HSD_AObjSetHSDObj(HSD_AObj *aobj, void *obj) {
+    if (aobj != NULL) {
+        if (aobj->hsd_obj != NULL) {
+            HSD_JObjUnref(aobj->hsd_obj);
+        }
+        aobj->hsd_obj = obj;
+    }
+}
+
+HSD_AObj *HSD_AObjLoadDesc(HSD_AObjDesc *desc) {
+    HSD_AObj *aobj;
     void *r;
-    Obj14167C *res;
-    u16 *p;
-    if (arg0 != 0) {
-        d = HSD_AObjAlloc();
-        HSD_AObjSetFlags(d, arg0->flags);
-        HSD_AObjSetRewindFrame(d, 0.0f);
-        HSD_AObjSetEndFrame(d, arg0->end_frame);
-        r = HSD_FObjLoadDesc(arg0->fobjdesc);
-        HSD_AObjSetFObj(d, r);
-        if (arg0->obj_id != 0) {
-            res = HSD_IDGetDataFromTable(0, arg0->obj_id, 0);
-            r = res;
-            if (res != 0) {
-                if (res != 0) {
-                    p = &res->cnt;
-                    *p = *p + 1;
-                    if (*p == 0xFFFF) {
-                        __assert(lbl_801A5EF0, 0x5D, lbl_801A5EFC);
-                    }
-                }
+    void *obj;
+    if (desc != NULL) {
+        aobj = HSD_AObjAlloc();
+        HSD_AObjSetFlags(aobj, desc->flags);
+        HSD_AObjSetRewindFrame(aobj, 0.0f);
+        HSD_AObjSetEndFrame(aobj, desc->end_frame);
+        r = HSD_FObjLoadDesc(desc->fobjdesc);
+        HSD_AObjSetFObj(aobj, r);
+        if (desc->obj_id != NULL) {
+            obj = HSD_IDGetDataFromTable(NULL, (u32) desc->obj_id, NULL);
+            r = obj;
+            if (obj != NULL) {
+                ref_INC(obj);
             } else {
-                r = HSD_JObjLoadJoint(arg0->obj_id);
+                r = HSD_JObjLoadJoint(desc->obj_id);
             }
-            if (d != 0) {
-                if (d->hsd_obj != 0) {
-                    HSD_JObjUnref(d->hsd_obj);
-                }
-                d->hsd_obj = r;
-            }
+            HSD_AObjSetHSDObj(aobj, r);
         }
-        return (s32)d;
+        return aobj;
     }
-    return 0;
+    return NULL;
 }
 
-void HSD_AObjRemove(Obj8013F8EC *arg0) {
-    if (arg0 != NULL) {
-        if (arg0 != NULL) {
-            if (arg0->unk14 != NULL) {
-                HSD_FObjRemoveAll(arg0->unk14);
-            }
-            arg0->unk14 = NULL;
-        }
-        if (arg0 != NULL) {
-            if (arg0->unk18 != NULL) {
-                HSD_JObjUnref(arg0->unk18);
-            }
-            arg0->unk18 = NULL;
-        }
-        HSD_AObjFree((s32)arg0);
+void HSD_AObjRemove(HSD_AObj *aobj) {
+    if (aobj != NULL) {
+        HSD_AObjSetFObj(aobj, NULL);
+        HSD_AObjSetHSDObj(aobj, NULL);
+        HSD_AObjFree(aobj);
     }
 }
 
-void *HSD_AObjAlloc(void) {
+HSD_AObj *HSD_AObjAlloc(void) {
     extern M2C_UNK lbl_801FF0C8;
-    void *p = HSD_ObjAlloc(aobjAllocData);
-    if (p == NULL) {
+    HSD_AObj *aobj = HSD_ObjAlloc(&aobjAllocData);
+    if (aobj == NULL) {
         __assert(&lbl_801FF0C0, 0x1E9, &lbl_801FF0C8);
     }
-    memset(p, 0, 0x1C);
-    *(s32 *)p = 0x40000000;
-    *(f32 *)((char *)p + 0x10) = 1.0f;
-    return p;
+    memset(aobj, 0, sizeof(HSD_AObj));
+    aobj->flags = 0x40000000;
+    aobj->framerate = 1.0f;
+    return aobj;
 }
 
-void HSD_AObjFree(s32 arg0) {
-    if (arg0 != 0) {
-        HSD_ObjFree(aobjAllocData, arg0);
+void HSD_AObjFree(HSD_AObj *aobj) {
+    if (aobj != NULL) {
+        HSD_ObjFree(&aobjAllocData, aobj);
     }
 }
 
 #pragma push
 #pragma dont_inline off
-void callbackForeachFunc(void *a, void *b, s32 c, s32 fn, s32 idx, s32 args) {
+void callbackForeachFunc(void *a, void *b, s32 c, HSD_ForeachAnimFunc fn, s32 idx, s32 args) {
     switch (idx) {
     case 0: ((void (*)(void *, void *, s32))fn)(a, b, c); break;
     case 1: ((void (*)(void *, void *, s32, f32))fn)(a, b, c, *(f32 *)args); break;
@@ -265,32 +254,32 @@ void callbackForeachFunc(void *a, void *b, s32 c, s32 fn, s32 idx, s32 args) {
 
 extern char lbl_801FF0CC;
 
-void TObjForeachAnim(FBNode *tobj, s32 mask, s32 func, s32 type, s32 arg) {
+void TObjForeachAnim(FBNode *tobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     for (; tobj != NULL; tobj = tobj->child) {
         if ((mask & 0x400) && tobj->f64 != NULL) callbackForeachFunc(tobj->f64, tobj, 11, func, type, arg);
     }
 }
 
-void RObjForeachAnim(N8013FD34 *robj, s32 mask, s32 func, s32 type, s32 arg) {
-    for (; robj != NULL; robj = robj->p0) {
-        if ((mask & 0x200) && robj->dobj != NULL) callbackForeachFunc(robj->dobj, robj, 10, func, type, arg);
+void RObjForeachAnim(HSD_RObj *robj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
+    for (; robj != NULL; robj = robj->next) {
+        if ((mask & 0x200) && robj->aobj != NULL) callbackForeachFunc(robj->aobj, robj, 10, func, type, arg);
     }
 }
 
-static inline void MObjForeachAnim(FBNode *mobj, s32 mask, s32 func, s32 type, s32 arg) {
+static inline void MObjForeachAnim(FBNode *mobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     if (mobj != NULL) {
         if ((mask & 0x80) && mobj->f14 != NULL) callbackForeachFunc(mobj->f14, mobj, 8, func, type, arg);
         TObjForeachAnim(mobj->child, mask, func, type, arg);
     }
 }
 
-static inline void PObjForeachAnim(FBNode *pobj, s32 mask, s32 func, s32 type, s32 arg) {
+static inline void PObjForeachAnim(FBNode *pobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     for (; pobj != NULL; pobj = pobj->next) {
         if ((mask & 0x100) && pobj->f18 != NULL) callbackForeachFunc(pobj->f18, pobj, 9, func, type, arg);
     }
 }
 
-void DObjForeachAnim(FBNode *dobj, s32 mask, s32 func, s32 type, s32 arg) {
+void DObjForeachAnim(FBNode *dobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     for (; dobj != NULL; dobj = dobj->next) {
         if ((mask & 4) && dobj->f10 != NULL) callbackForeachFunc(dobj->f10, dobj, 3, func, type, arg);
         MObjForeachAnim(dobj->child, mask, func, type, arg);
@@ -298,43 +287,32 @@ void DObjForeachAnim(FBNode *dobj, s32 mask, s32 func, s32 type, s32 arg) {
     }
 }
 
-void JObjForeachAnim(N8013FD34 *jobj, s32 mask, s32 func, s32 type, s32 arg) {
+void JObjForeachAnim(HSD_JObj *jobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     if (jobj == NULL) __assert(&lbl_801FF0C0, 0x2CB, &lbl_801FF0CC);
     if ((mask & 0x20) && jobj->aobj != NULL) callbackForeachFunc(jobj->aobj, jobj, 6, func, type, arg);
-    if (visible_8013FD34(jobj)) DObjForeachAnim((FBNode *)jobj->dobj, mask, func, type, arg);
+    if (visible_8013FD34(jobj)) DObjForeachAnim(jobj->u.dobj, mask, func, type, arg);
     RObjForeachAnim(jobj->robj, mask, func, type, arg);
     if (!(jobj->flags & 0x1000)) {
         for (jobj = jobj->child; jobj != NULL; jobj = jobj->next) JObjForeachAnim(jobj, mask, func, type, arg);
     }
 }
 
-typedef struct AnimWObj { char pad0[0x18]; void *aobj; void *robj; } AnimWObj;
-typedef struct AnimLObj {
-    char pad0[0xC];
-    struct AnimLObj *next;
-    char pad10[8];
-    AnimWObj *position;
-    AnimWObj *interest;
-    char pad20[0x28];
-    void *aobj;
-} AnimLObj;
 typedef struct AnimCObj {
     char pad0[0x24];
-    AnimWObj *eye;
-    AnimWObj *interest;
+    HSD_WObj *eye;
+    HSD_WObj *interest;
     char pad2C[0x58];
     void *aobj;
 } AnimCObj;
-typedef struct AnimFog { char pad0[0x1C]; void *aobj; } AnimFog;
 
-static inline void WObjForeachAnim(AnimWObj *wobj, s32 mask, s32 func, s32 type, s32 arg) {
+static inline void WObjForeachAnim(HSD_WObj *wobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     if (wobj != NULL) {
         if ((mask & 0x800) && wobj->aobj != NULL) callbackForeachFunc(wobj->aobj, wobj, 12, func, type, arg);
         RObjForeachAnim(wobj->robj, mask, func, type, arg);
     }
 }
 
-static inline void LObjForeachAnim(AnimLObj *lobj, s32 mask, s32 func, s32 type, s32 arg) {
+static inline void LObjForeachAnim(HSD_LObj *lobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     for (; lobj != NULL; lobj = lobj->next) {
         if ((mask & 0x40) && lobj->aobj != NULL) callbackForeachFunc(lobj->aobj, lobj, 7, func, type, arg);
         WObjForeachAnim(lobj->position, mask, func, type, arg);
@@ -342,7 +320,7 @@ static inline void LObjForeachAnim(AnimLObj *lobj, s32 mask, s32 func, s32 type,
     }
 }
 
-static inline void CObjForeachAnim(AnimCObj *cobj, s32 mask, s32 func, s32 type, s32 arg) {
+static inline void CObjForeachAnim(AnimCObj *cobj, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     if (cobj != NULL) {
         if ((mask & 2) && cobj->aobj != NULL) callbackForeachFunc(cobj->aobj, cobj, 2, func, type, arg);
         WObjForeachAnim(cobj->eye, mask, func, type, arg);
@@ -350,13 +328,13 @@ static inline void CObjForeachAnim(AnimCObj *cobj, s32 mask, s32 func, s32 type,
     }
 }
 
-static inline void FogForeachAnim(AnimFog *fog, s32 mask, s32 func, s32 type, s32 arg) {
+static inline void FogForeachAnim(HSD_Fog *fog, s32 mask, HSD_ForeachAnimFunc func, s32 type, s32 arg) {
     if ((mask & 0x10) && fog != NULL && fog->aobj != NULL) callbackForeachFunc(fog->aobj, fog, 5, func, type, arg);
 }
 
 #pragma push
 #pragma dont_inline off
-void HSD_ForeachAnim(void *obj, u32 type, s32 mask, s32 func, u32 arg_type, ...) {
+void HSD_ForeachAnim(void *obj, u32 type, s32 mask, HSD_ForeachAnimFunc func, u32 arg_type, ...) {
     va_list ap;
     union { f32 f; s32 i; } arg;
     if (obj == NULL) return;
@@ -415,14 +393,14 @@ void HSD_ForeachAnim(void *obj, u32 type, s32 mask, s32 func, u32 arg_type, ...)
 }
 #pragma pop
 
-void HSD_AObjSetRewindFrame(void *arg0, f32 farg0) {
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, f32 *, 8) = farg0;
+void HSD_AObjSetRewindFrame(HSD_AObj *aobj, f32 frame) {
+    if (aobj != NULL) {
+        aobj->rewind_frame = frame;
     }
 }
 
-void HSD_AObjSetEndFrame(void *arg0, f32 farg0) {
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, f32 *, 0xC) = farg0;
+void HSD_AObjSetEndFrame(HSD_AObj *aobj, f32 frame) {
+    if (aobj != NULL) {
+        aobj->end_frame = frame;
     }
 }

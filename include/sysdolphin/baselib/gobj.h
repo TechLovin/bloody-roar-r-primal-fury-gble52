@@ -2,6 +2,7 @@
 #define SYSDOLPHIN_BASELIB_GOBJ_H
 
 #include "common.h"
+#include "sysdolphin/baselib/objalloc.h"
 
 typedef struct HSD_GObj HSD_GObj;
 typedef struct HSD_GObjProc HSD_GObjProc;
@@ -72,7 +73,7 @@ typedef struct GObjRunState {
     HSD_GObj *ref;
 } GObjRunState;
 
-extern u8 gobjProcAllocData[44];
+extern HSD_ObjAllocData gobjProcAllocData;
 extern GObjRunState gobjRunState;
 extern HSD_GObjLibInitDataType HSD_GObjLibInitData;
 extern void (**gobjRemoveFuncs)(void *obj);

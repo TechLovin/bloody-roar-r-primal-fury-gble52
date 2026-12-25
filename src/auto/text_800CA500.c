@@ -4523,11 +4523,11 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
         p = fxGetOperand((s32 *)ctx, (s32 **)&d, p);
         p = fxGetOperand((s32 *)ctx, (s32 **)&e, p);
         if (*p == 0) {
-            r = (s32) psStartGeneratorJObj(*a, *b, *d, (RefObj *) *e);
+            r = (s32) psStartGeneratorJObj(*a, *b, *d, (HSD_JObj *) *e);
             *(s32 *)(ctx + 0x5C) = r;
             *(s32 *)(ctx + 0x58) = r;
         } else {
-            r = (s32) psStartGeneratorJObjDelayed(*a, *b, *d, (RefObj *) *e);
+            r = (s32) psStartGeneratorJObjDelayed(*a, *b, *d, (HSD_JObj *) *e);
             *(s32 *)(ctx + 0x5C) = r;
             *(s32 *)(ctx + 0x58) = r;
         }
@@ -4565,7 +4565,7 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
         break;
     case 6:
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
-        psSetPointJObj(*b, (RefObj *) *a);
+        psSetPointJObj(*b, (HSD_JObj *) *a);
         break;
     case 7:
         psClearTargetJObjs();

@@ -5,7 +5,7 @@
 #include "sysdolphin/baselib/list.h"
 #include "sysdolphin/baselib/memory.h"
 
-extern ListNode80164 *perfGraphs;
+extern HSD_SList *perfGraphs;
 typedef struct Pair801648A8 { s32 cnt; s32 val; } Pair801648A8;
 typedef struct Txt801648A8 {
     struct Txt801648A8 *next;
@@ -18,8 +18,8 @@ extern u8 perfGraphBackColor[4];
 typedef struct ObjF801648A8 { struct Txt801648A8 *(*f)(void *); } ObjF801648A8;
 
 void perfGraphAddSorted(u32 arg0, s32 arg1) {
-    ListNode80164 *prev = NULL;
-    ListNode80164 *n = perfGraphs;
+    HSD_SList *prev = NULL;
+    HSD_SList *n = perfGraphs;
     u32 *p;
     while (n != NULL) {
         u32 *d = n->data;
@@ -35,7 +35,7 @@ void perfGraphAddSorted(u32 arg0, s32 arg1) {
     p[0] = arg0;
     p[1] = arg1;
     if (prev != NULL) {
-        HSD_SListAllocAndAppend(prev, (int)p);
+        HSD_SListAllocAndAppend(prev, p);
     } else {
         perfGraphs = HSD_SListAllocAndPrepend(perfGraphs, p);
     }
@@ -46,16 +46,16 @@ void perfGraphAdd(u32 arg0) {
 }
 
 void perfGraphRemove(u32 arg0) {
-    ListNode80164 *n = perfGraphs;
-    ListNode80164 *prev = NULL;
+    HSD_SList *n = perfGraphs;
+    HSD_SList *prev = NULL;
     while (n != NULL) {
         u32 *d = n->data;
         if (arg0 == d[0]) {
             HSD_Free(d);
             if (prev != NULL) {
-                prev->next = (ListNode80164 *)HSD_SListRemove((s32 *)n);
+                prev->next = (HSD_SList *)HSD_SListRemove(n);
             } else {
-                perfGraphs = (ListNode80164 *)HSD_SListRemove((s32 *)n);
+                perfGraphs = (HSD_SList *)HSD_SListRemove(n);
             }
             return;
         }

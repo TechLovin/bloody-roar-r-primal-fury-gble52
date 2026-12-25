@@ -8,116 +8,92 @@
 #include "sysdolphin/baselib/pobj.h"
 #include "dolphin/os.h"
 
-extern char hsdClass[];
 extern char hsdDObj[];
+extern HSD_ClassInfo *dobjDefaultClass;
+extern HSD_DObj *dobjCurrent;
+extern char lbl_801A53E8[];
 extern s32 lbl_801FF030;
+extern s32 lbl_801FF038;
 extern s32 lbl_801FF03C;
 
-typedef struct Obj80139708 {
-    void **vt;
-    struct Obj80139708 *next;
-} Obj80139708;
-typedef struct Node80139708 {
-    char pad[8];
-    Obj80139708 *obj;
-    Obj80139708 *list;
-} Node80139708;
-void HSD_DObjSetCurrent(s32 arg0) {
-    extern s32 dobjCurrent;
-    dobjCurrent = arg0;
+void HSD_DObjSetCurrent(HSD_DObj *dobj) {
+    dobjCurrent = dobj;
 }
 
-void HSD_DObjSetFlags(void *arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, s32 *, 0x14) |= arg1;
+void HSD_DObjSetFlags(HSD_DObj *dobj, u32 flags) {
+    if (dobj != NULL) {
+        dobj->flags |= flags;
     }
 }
 
-void HSD_DObjClearFlags(void *arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        M2C_FIELD(arg0, s32 *, 0x14) &= ~arg1;
+void HSD_DObjClearFlags(HSD_DObj *dobj, u32 flags) {
+    if (dobj != NULL) {
+        dobj->flags &= ~flags;
     }
 }
 
-void HSD_DObjAddAnimAll(void *a, void *b, void *c) {
-    void *p;
-    void *q;
-    void *r;
-    if (a == NULL) {
+void HSD_DObjAddAnimAll(HSD_DObj *dobj, HSD_MatAnim *matanim, HSD_ShapeAnimDObj *shapeanim) {
+    HSD_DObj *d;
+    HSD_MatAnim *m;
+    HSD_ShapeAnimDObj *s;
+    if (dobj == NULL) {
         return;
     }
-    for (p = a, q = b, r = c; p != NULL; p = M2C_FIELD(p, void **, 4), q = (q != NULL) ? M2C_FIELD(q, void **, 0) : NULL, r = (r != NULL) ? M2C_FIELD(r, void **, 0) : NULL) {
-        if (p != NULL) {
-            HSD_PObjAddAnimAll((N8014683C *) M2C_FIELD(p, s32 *, 0xC), (M8014683C *) (r != NULL ? M2C_FIELD(r, s32 *, 4) : 0));
-            HSD_MObjAddAnim((Obj8013DFF8 *) M2C_FIELD(p, s32 *, 8), q);
+    for (d = dobj, m = matanim, s = shapeanim; d != NULL;
+         d = d->next, m = (m != NULL) ? m->next : NULL, s = (s != NULL) ? s->next : NULL) {
+        if (d != NULL) {
+            HSD_PObjAddAnimAll(d->pobj, s != NULL ? s->shapeanim : NULL);
+            HSD_MObjAddAnim(d->mobj, m);
         }
     }
 }
 
-void HSD_DObjReqAnimAllByFlags(void *a, s32 arg1, f32 farg0) {
-    void *p;
-    if (a == NULL) {
+void HSD_DObjReqAnimAllByFlags(HSD_DObj *dobj, u32 flags, f32 frame) {
+    HSD_DObj *d;
+    if (dobj == NULL) {
         return;
     }
-    for (p = a; p != NULL; p = M2C_FIELD(p, void **, 4)) {
-        if (p != NULL) {
-            HSD_PObjReqAnimAllByFlags((N8014683C *) M2C_FIELD(p, s32 *, 0xC), arg1, farg0);
-            HSD_MObjReqAnimByFlags((void *) M2C_FIELD(p, s32 *, 8), arg1, farg0);
+    for (d = dobj; d != NULL; d = d->next) {
+        if (d != NULL) {
+            HSD_PObjReqAnimAllByFlags(d->pobj, flags, frame);
+            HSD_MObjReqAnimByFlags(d->mobj, flags, frame);
         }
     }
 }
 
-void HSD_DObjAnimAll(void *arg0) {
-    void *p;
-    if (arg0 != NULL) {
-        for (p = arg0; p != NULL; p = ((void **)p)[1]) {
-            if (p != NULL) {
-                HSD_AObjInterpretAnim(((s32 *)p)[4], p, ((s32 *)((void **)p)[0])[0x44 / 4]);
-                HSD_PObjAnimAll(((void **)p)[3]);
-                HSD_MObjAnim(((void **)p)[2]);
+void HSD_DObjAnimAll(HSD_DObj *dobj) {
+    HSD_DObj *d;
+    if (dobj != NULL) {
+        for (d = dobj; d != NULL; d = d->next) {
+            if (d != NULL) {
+                HSD_AObjInterpretAnim(d->aobj, d, HSD_DOBJ_METHOD(d)->update);
+                HSD_PObjAnimAll(d->pobj);
+                HSD_MObjAnim(d->mobj);
             }
         }
     }
 }
 
-typedef struct DObjMObj {
-    void *class_info;
-    u32 rendermode;
-} DObjMObj;
-
-typedef struct DObj {
-    void *class_info;
-    struct DObj *next;
-    DObjMObj *mobj;
-    void *pobj;
-    void *aobj;
-    u32 flags;
-} DObj;
-
-static inline void DObjModifyFlags(DObj *dobj, u32 flags, u32 mask) {
+static inline void HSD_DObjModifyFlags(HSD_DObj *dobj, u32 flags, u32 mask) {
     if (dobj != NULL) {
         dobj->flags = (dobj->flags & ~mask) | (flags & mask);
     }
 }
 
-s32 DObjLoad(u8 *arg0, u8 *arg1) {
-    extern char lbl_801A53E8[];
-    extern M2C_UNK lbl_801FF038;
-    DObj *dobj = (DObj *)arg0;
-
-    dobj->next = (DObj *)HSD_DObjLoadDesc(*(void ***)(arg1 + 4));
-    dobj->mobj = (DObjMObj *)HSD_MObjLoadDesc(*(void ***)(arg1 + 8));
-    dobj->pobj = HSD_PObjLoadDesc(*(void ***)(arg1 + 0xC));
+s32 DObjLoad(HSD_DObj *dobj, HSD_DObjDesc *desc) {
+    dobj->next = HSD_DObjLoadDesc(desc->next);
+    dobj->mobj = HSD_MObjLoadDesc(desc->mobjdesc);
+    dobj->pobj = HSD_PObjLoadDesc(desc->pobjdesc);
     if (dobj->mobj != NULL) {
         switch (dobj->mobj->rendermode & 0x60000000) {
         case 0:
-            DObjModifyFlags(dobj, 2, 0xE);
+            HSD_DObjModifyFlags(dobj, 2, 0xE);
             break;
         case 0x40000000:
-            DObjModifyFlags(dobj, 8, 0xE);
+            HSD_DObjModifyFlags(dobj, 8, 0xE);
             break;
         case 0x60000000:
-            DObjModifyFlags(dobj, 4, 0xE);
+            HSD_DObjModifyFlags(dobj, 4, 0xE);
             break;
         default:
             OSReport(lbl_801A53E8, dobj->mobj->rendermode);
@@ -128,115 +104,109 @@ s32 DObjLoad(u8 *arg0, u8 *arg1) {
     return 0;
 }
 
-void **HSD_DObjLoadDesc(void **arg0) {
-    void **var_r31;
+HSD_DObj *HSD_DObjLoadDesc(HSD_DObjDesc *desc) {
+    HSD_DObj *dobj;
+    HSD_ClassInfo *info;
 
-    if (arg0 == NULL) {
+    if (desc == NULL) {
         return NULL;
     }
-    if ((*arg0 == NULL) || (hsdSearchClassInfo((s32) *arg0) == 0U)) {
-        var_r31 = HSD_DObjAlloc();
+    if (desc->class_name == NULL || (info = hsdSearchClassInfo(desc->class_name)) == NULL) {
+        dobj = HSD_DObjAlloc();
     } else {
-        var_r31 = (void **) hsdNew();
-        if (var_r31 == NULL) {
+        dobj = hsdNew(info);
+        if (dobj == NULL) {
             __assert(&lbl_801FF030, 0x181, &lbl_801FF03C);
         }
     }
-    ((void (*)(void *, void *))((void **)*var_r31)[0x40 / 4])(var_r31, arg0);
-    return var_r31;
+    HSD_DOBJ_METHOD(dobj)->load(dobj, desc);
+    return dobj;
 }
 
-void HSD_DObjRemoveAll(void **arg0) {
-    void **next;
-    while (arg0 != NULL) {
-        next = (void **) arg0[1];
-        if (arg0 != NULL) {
-            ((void (*)(void *))((void **)arg0[0])[0x30 / 4])(arg0);
-            ((void (*)(void *))((void **)arg0[0])[0x34 / 4])(arg0);
-        }
-        arg0 = next;
+void HSD_DObjRemoveAll(HSD_DObj *dobj) {
+    HSD_DObj *next;
+    while (dobj != NULL) {
+        next = dobj->next;
+        hsdDelete(dobj);
+        dobj = next;
     }
 }
 
-void *HSD_DObjAlloc(void) {
-    extern char *dobjDefaultClass;
-    void *var_r31;
-
-    var_r31 = (void *) hsdNew(dobjDefaultClass ? dobjDefaultClass : hsdDObj);
-    if (var_r31 == NULL) {
+HSD_DObj *HSD_DObjAlloc(void) {
+    HSD_DObj *dobj = hsdNew(dobjDefaultClass != NULL ? dobjDefaultClass : HSD_CLASS_INFO(hsdDObj));
+    if (dobj == NULL) {
         __assert(&lbl_801FF030, 0x214, &lbl_801FF03C);
     }
-    return var_r31;
+    return dobj;
 }
 
-void HSD_DObjResolveRefsAll(void **arg0, void **arg1) {
-    while (arg0 != NULL && arg1 != NULL) {
-        if (arg0 != NULL && arg1 != NULL) {
-            HSD_PObjResolveRefsAll(arg0[3], arg1[3]);
-        }
-        arg0 = (void **) arg0[1];
-        arg1 = (void **) arg1[1];
+static inline void HSD_DObjResolveRefs(HSD_DObj *dobj, HSD_DObjDesc *desc) {
+    if (dobj != NULL && desc != NULL) {
+        HSD_PObjResolveRefsAll(dobj->pobj, desc->pobjdesc);
     }
 }
 
-void dobjCountPolygons(void *arg0, s32 *arg1, s32 *arg2) {
-    s32 sp18;
-    s32 sp14;
-    s32 a = 0;
-    s32 b = 0;
-    while (arg0 != NULL) {
-        pobjCountPolygons(M2C_FIELD(arg0, s32 *, 0xC), &sp18, &sp14);
-        arg0 = M2C_FIELD(arg0, void **, 4);
-        a += sp18;
-        b += sp14;
-    }
-    if (arg1 != NULL) {
-        *arg1 = a;
-    }
-    if (arg2 != NULL) {
-        *arg2 = b;
+void HSD_DObjResolveRefsAll(HSD_DObj *dobj, HSD_DObjDesc *desc) {
+    for (; dobj != NULL && desc != NULL; dobj = dobj->next, desc = desc->next) {
+        HSD_DObjResolveRefs(dobj, desc);
     }
 }
 
-extern u32 dobjDefaultClass;
-void HSD_DObjDisp(void *arg, int a, int b, u32 c) {
-    Node80139708 *self = arg;
-    Obj80139708 *p;
-    u32 flag;
-    HSD_MObjSetCurrent((s32)self->obj);
-    flag = c & 0x4000000;
-    if (flag == 0) {
-        (*(void (**)(void *, u32))((char *)self->obj->vt + 0x3C))(self->obj, c);
+void dobjCountPolygons(HSD_DObj *dobj, s32 *polygons, s32 *vertices) {
+    s32 pobj_np;
+    s32 pobj_nv;
+    s32 np = 0;
+    s32 nv = 0;
+    while (dobj != NULL) {
+        pobjCountPolygons(dobj->pobj, &pobj_np, &pobj_nv);
+        dobj = dobj->next;
+        np += pobj_np;
+        nv += pobj_nv;
     }
-    p = self->list;
-    while (p != 0) {
-        (*(void (**)(void *, int, int, u32))((char *)p->vt + 0x3C))(p, a, b, c);
-        p = p->next;
+    if (polygons != NULL) {
+        *polygons = np;
     }
-    if (flag == 0) {
-        (*(void (**)(void *, u32))((char *)self->obj->vt + 0x50))(self->obj, c);
+    if (vertices != NULL) {
+        *vertices = nv;
     }
-    HSD_MObjSetCurrent(0);
+}
+
+void HSD_DObjDisp(HSD_DObj *dobj, Mtx vmtx, Mtx pmtx, u32 rendermode) {
+    HSD_PObj *pobj;
+    u32 no_material;
+    HSD_MObjSetCurrent(dobj->mobj);
+    no_material = rendermode & 0x4000000;
+    if (no_material == 0) {
+        HSD_MOBJ_METHOD(dobj->mobj)->setup(dobj->mobj, rendermode);
+    }
+    for (pobj = dobj->pobj; pobj != NULL; pobj = pobj->next) {
+        HSD_POBJ_METHOD(pobj)->disp(pobj, vmtx, pmtx, rendermode);
+    }
+    if (no_material == 0) {
+        HSD_MOBJ_METHOD(dobj->mobj)->unset(dobj->mobj, rendermode);
+    }
+    HSD_MObjSetCurrent(NULL);
 }
 
 void DObjRelease(void *self) {
-    HSD_MObjRemove(*(void ***)((char *)self + 8));
-    HSD_PObjRemoveAll(*(void **)((char *)self + 0xC));
-    HSD_AObjRemove(*(void **)((char *)self + 0x10));
-    (*(void (**)(void *))(*(char **)(hsdDObj + 0x14) + 0x30))(self);
+    HSD_DObj *dobj = self;
+    HSD_MObjRemove(dobj->mobj);
+    HSD_PObjRemoveAll(dobj->pobj);
+    HSD_AObjRemove(dobj->aobj);
+    HSD_PARENT_INFO(hsdDObj)->release(self);
 }
 
-void DObjAmnesia(u32 self) {
-    if (self == dobjDefaultClass) {
-        dobjDefaultClass = 0;
+void DObjAmnesia(HSD_ClassInfo *info) {
+    if (info == dobjDefaultClass) {
+        dobjDefaultClass = NULL;
     }
-    (*(void (**)(u32))(*(char **)(hsdDObj + 0x14) + 0x38))(self);
+    HSD_PARENT_INFO(hsdDObj)->amnesia(info);
 }
 
 void DObjInfoInit(void) {
-    hsdInitClassInfo(hsdDObj, hsdClass, hsdDObj + 0xFC, hsdDObj + 0x114, 0x48, 0x18);
-    *(void **)(hsdDObj + 0x30) = DObjRelease;
-    *(void **)(hsdDObj + 0x38) = DObjAmnesia;
-    *(void **)(hsdDObj + 0x3C) = HSD_DObjDisp;
-    *(void **)(hsdDObj + 0x40) = DObjLoad;
+    hsdInitClassInfo(hsdDObj, &hsdClass, hsdDObj + 0xFC, hsdDObj + 0x114, sizeof(HSD_DObjInfo), sizeof(HSD_DObj));
+    HSD_CLASS_INFO(hsdDObj)->release = DObjRelease;
+    HSD_CLASS_INFO(hsdDObj)->amnesia = DObjAmnesia;
+    ((HSD_DObjInfo *) hsdDObj)->disp = HSD_DObjDisp;
+    ((HSD_DObjInfo *) hsdDObj)->load = DObjLoad;
 }

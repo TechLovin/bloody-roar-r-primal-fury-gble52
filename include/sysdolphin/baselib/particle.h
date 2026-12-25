@@ -2,6 +2,7 @@
 #define SYSDOLPHIN_BASELIB_PARTICLE_H
 
 #include "common.h"
+#include "sysdolphin/baselib/jobj.h"
 
 typedef struct Obj801657 {
     u8 pad0[4];
@@ -41,7 +42,6 @@ typedef struct Obj801657 {
     s32 u90;
     s32 u94;
 } Obj801657;
-typedef struct RefObj { u8 pad[4]; u16 refs; } RefObj;
 typedef struct VT58 { s32 pad0; void (*cb)(void *); } VT58;
 typedef struct Own { u8 pad0[0x50]; s32 cnt; u8 pad54[4]; VT58 *vt; } Own;
 typedef struct Emitter { struct Emitter *next; u8 pad4[0x19]; u8 id; u8 pad1e[0x6A]; Own *own; void *x8c; } Emitter;
@@ -60,8 +60,8 @@ void psEmitParticle(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 
 Obj801657 *psStartParticle(s32 linkNo, s32 bank, s32 id);
 void psKillParticle(Emitter *arg0);
 void psKillAllParticles(void);
-void psSetPointJObj(s32 idx, RefObj *obj);
-void psSetTargetJObj(RefObj *obj, s32 idx);
+void psSetPointJObj(s32 idx, HSD_JObj *jobj);
+void psSetTargetJObj(HSD_JObj *jobj, s32 idx);
 void psClearTargetJObjs(void);
 void psClearPointJObj(u8 *arg0);
 

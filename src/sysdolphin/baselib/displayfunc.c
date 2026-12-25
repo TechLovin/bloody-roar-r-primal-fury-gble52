@@ -14,51 +14,39 @@
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 
+/* A joint whose translucent or cut-out shapes are drawn after the opaque ones. */
+typedef struct HSD_ZList {
+    /* 0x00 */ Mtx pmtx;
+    /* 0x30 */ MtxPtr vmtx;
+    /* 0x34 */ HSD_JObj *jobj;
+    /* 0x38 */ u32 rendermode;
+    /* 0x3C */ struct HSD_ZList *next_texedge;
+    /* 0x40 */ struct HSD_ZList *next_xlu;
+    /* 0x44 */ struct HSD_ZList *next;
+} HSD_ZList;
+
+extern Vec lbl_801A69E0[3];
+extern Vec lbl_801A69EC;
 extern char lbl_801A6A04[];
-extern char zlistAllocData[];
-extern f32 lbl_801A69E0[];
+extern char lbl_801A6A14[];
+extern u8 lbl_801FF18C;
+extern u8 lbl_801FF194;
+extern u8 lbl_801FF198;
+extern HSD_JObjSPtclCallback jobjSPtclCallback;
+extern HSD_ObjAllocData zlistAllocData;
 extern s32 zlistEnabled;
 extern s32 zlistSortEnabled;
 extern s32 zlistTexEdgeCount;
-extern s32 zlistTexEdgeTop;
 extern s32 zlistXluCount;
-extern s32 zlistXluTop;
-extern void **zlistBottom;
-extern void **zlistTexEdgeBottom;
-extern void **zlistXluBottom;
-
-typedef struct EA20Obj EA20Obj;
-
-struct EA20Vt {
-    char pad[0x44];
-    void (*make_pmtx)(EA20Obj *, void *, void *);
-    void (*disp)(EA20Obj *, void *, void *, int, int);
-};
-
-struct EA20Obj {
-    struct EA20Vt *vt;
-    char pad[0x10];
-    unsigned flags;
-};
-typedef struct EA20Node {
-    char pad[0x30];
-    void *vmtx;
-    void *jobj;
-    int rendermode;
-    void *n3C;
-    void *n40;
-    char n44[4];
-} EA20Node;
-extern char lbl_801A6A14[];
-typedef struct N8014EEB0 {
-    u8 pad0[0x30];
-    s32 vmtx;
-    u8 pad34[0x10];
-    struct N8014EEB0 *next;
-} N8014EEB0;
+extern HSD_ZList *zlistTop;
+extern HSD_ZList *zlistTexEdgeTop;
+extern HSD_ZList *zlistXluTop;
+extern HSD_ZList **zlistBottom;
+extern HSD_ZList **zlistTexEdgeBottom;
+extern HSD_ZList **zlistXluBottom;
 
 void HSD_ZListInitAllocData(void) {
-    HSD_ObjAllocInit(zlistAllocData, 0x48, 4);
+    HSD_ObjAllocInit(&zlistAllocData, sizeof(HSD_ZList), 4);
 }
 
 void HSD_StateInitDirect(s32 arg0, s32 arg1) {
@@ -85,163 +73,162 @@ static inline f32 sqrt_inl(f32 d) {
     return d;
 }
 
-static inline f32 mtx_col_len(f32 *m, s32 col) {
-    return sqrt_inl(m[col + 8] * m[col + 8] + (m[col + 4] * m[col + 4] + m[col] * m[col]));
+static inline f32 mtx_col_len(Mtx m, s32 col) {
+    return sqrt_inl(m[2][col] * m[2][col] + (m[1][col] * m[1][col] + m[0][col] * m[0][col]));
 }
 
-void mkVBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
-    f32 sp48[3];
-    f32 sp3C[3];
-    f32 sp30[3];
-    f32 sp24[3];
+void mkVBillBoardMtx(HSD_JObj *jobj, Mtx mtx, Mtx pmtx) {
+    Vec pos;
+    Vec ax;
+    Vec ay;
+    Vec az;
     f32 a, b;
-    sp48[0] = arg1[3];
-    sp48[1] = arg1[7];
-    sp48[2] = arg1[11];
-    sp30[0] = arg1[1];
-    sp30[1] = arg1[5];
-    sp30[2] = arg1[9];
-    a = mtx_col_len(arg1, 0);
-    b = mtx_col_len(arg1, 2);
-    if (*(u32 *)((u8 *)arg0 + 0x14) & 0x2000) {
-        PSVECCrossProduct((Vec *) sp48, (Vec *) sp30, (Vec *) sp3C);
+    pos.x = mtx[0][3];
+    pos.y = mtx[1][3];
+    pos.z = mtx[2][3];
+    ay.x = mtx[0][1];
+    ay.y = mtx[1][1];
+    ay.z = mtx[2][1];
+    a = mtx_col_len(mtx, 0);
+    b = mtx_col_len(mtx, 2);
+    if (jobj->flags & 0x2000) {
+        PSVECCrossProduct(&pos, &ay, &ax);
     } else {
-        PSVECCrossProduct((Vec *) sp30, (Vec *) lbl_801A69E0, (Vec *) sp3C);
+        PSVECCrossProduct(&ay, lbl_801A69E0, &ax);
     }
-    PSVECCrossProduct((Vec *) sp3C, (Vec *) sp30, (Vec *) sp24);
-    a /= PSVECMag((Vec *) sp3C);
-    b /= PSVECMag((Vec *) sp24);
-    arg2[0] = a * sp3C[0];
-    arg2[4] = a * sp3C[1];
-    arg2[8] = a * sp3C[2];
-    arg2[1] = sp30[0];
-    arg2[5] = sp30[1];
-    arg2[9] = sp30[2];
-    arg2[2] = b * sp24[0];
-    arg2[6] = b * sp24[1];
-    arg2[10] = b * sp24[2];
-    arg2[3] = sp48[0];
-    arg2[7] = sp48[1];
-    arg2[11] = sp48[2];
+    PSVECCrossProduct(&ax, &ay, &az);
+    a /= PSVECMag(&ax);
+    b /= PSVECMag(&az);
+    pmtx[0][0] = a * ax.x;
+    pmtx[1][0] = a * ax.y;
+    pmtx[2][0] = a * ax.z;
+    pmtx[0][1] = ay.x;
+    pmtx[1][1] = ay.y;
+    pmtx[2][1] = ay.z;
+    pmtx[0][2] = b * az.x;
+    pmtx[1][2] = b * az.y;
+    pmtx[2][2] = b * az.z;
+    pmtx[0][3] = pos.x;
+    pmtx[1][3] = pos.y;
+    pmtx[2][3] = pos.z;
 }
 
-void mkHBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
-    extern f32 lbl_801A69EC[];
+void mkHBillBoardMtx(HSD_JObj *jobj, Mtx mtx, Mtx pmtx) {
     Vec pos;
     Vec ax;
     Vec ay;
     Vec az;
     Vec up;
     f32 a, b;
-    pos.x = arg1[3];
-    pos.y = arg1[7];
-    pos.z = arg1[11];
-    ax.x = arg1[0];
-    ax.y = arg1[4];
-    ax.z = arg1[8];
-    a = mtx_col_len(arg1, 1);
-    b = mtx_col_len(arg1, 2);
-    if (*(u32 *)((u8 *)arg0 + 0x14) & 0x2000) {
+    pos.x = mtx[0][3];
+    pos.y = mtx[1][3];
+    pos.z = mtx[2][3];
+    ax.x = mtx[0][0];
+    ax.y = mtx[1][0];
+    ax.z = mtx[2][0];
+    a = mtx_col_len(mtx, 1);
+    b = mtx_col_len(mtx, 2);
+    if (jobj->flags & 0x2000) {
         up.y = sqrt_inl(pos.x * pos.x + pos.z * pos.z);
         up.x = pos.x * (-pos.y / up.y);
         up.z = pos.z * (-pos.y / up.y);
         PSVECCrossProduct(&ax, &up, &az);
     } else {
-        PSVECCrossProduct(&ax, (Vec *) lbl_801A69EC, &az);
+        PSVECCrossProduct(&ax, &lbl_801A69EC, &az);
     }
     PSVECCrossProduct(&az, &ax, &ay);
     a /= PSVECMag(&ay);
     b /= PSVECMag(&az);
-    arg2[0] = ax.x;
-    arg2[4] = ax.y;
-    arg2[8] = ax.z;
-    arg2[1] = a * ay.x;
-    arg2[5] = a * ay.y;
-    arg2[9] = a * ay.z;
-    arg2[2] = b * az.x;
-    arg2[6] = b * az.y;
-    arg2[10] = b * az.z;
-    arg2[3] = pos.x;
-    arg2[7] = pos.y;
-    arg2[11] = pos.z;
+    pmtx[0][0] = ax.x;
+    pmtx[1][0] = ax.y;
+    pmtx[2][0] = ax.z;
+    pmtx[0][1] = a * ay.x;
+    pmtx[1][1] = a * ay.y;
+    pmtx[2][1] = a * ay.z;
+    pmtx[0][2] = b * az.x;
+    pmtx[1][2] = b * az.y;
+    pmtx[2][2] = b * az.z;
+    pmtx[0][3] = pos.x;
+    pmtx[1][3] = pos.y;
+    pmtx[2][3] = pos.z;
 }
 
-void mkBillBoardMtx(void *arg0, f32 *arg1, f32 *arg2) {
-    f32 *g = lbl_801A69E0;
-    f32 sp3C[3];
-    f32 sp30[3];
-    f32 sp24[3];
-    f32 *p;
+void mkBillBoardMtx(HSD_JObj *jobj, Mtx mtx, Mtx pmtx) {
+    Vec *consts = lbl_801A69E0;
+    Vec ax;
+    Vec ay;
+    Vec pos;
+    Vec *az;
     f32 a, b, c;
-    a = mtx_col_len(arg1, 0);
-    b = mtx_col_len(arg1, 2);
-    sp30[0] = arg1[1];
-    sp30[1] = arg1[5];
-    sp30[2] = arg1[9];
-    c = PSVECMag((Vec *) sp30);
-    sp24[0] = arg1[3];
-    sp24[1] = arg1[7];
-    sp24[2] = arg1[11];
-    if (*(u32 *)((u8 *)arg0 + 0x14) & 0x2000) {
-        PSVECCrossProduct((Vec *) sp24, (Vec *) sp30, (Vec *) sp3C);
-        PSVECCrossProduct((Vec *) sp3C, (Vec *) sp24, (Vec *) sp30);
-        p = sp24;
-        b /= -PSVECMag((Vec *) p);
+    a = mtx_col_len(mtx, 0);
+    b = mtx_col_len(mtx, 2);
+    ay.x = mtx[0][1];
+    ay.y = mtx[1][1];
+    ay.z = mtx[2][1];
+    c = PSVECMag(&ay);
+    pos.x = mtx[0][3];
+    pos.y = mtx[1][3];
+    pos.z = mtx[2][3];
+    if (jobj->flags & 0x2000) {
+        PSVECCrossProduct(&pos, &ay, &ax);
+        PSVECCrossProduct(&ax, &pos, &ay);
+        az = &pos;
+        b /= -PSVECMag(az);
     } else {
-        PSVECCrossProduct((Vec *) sp30, (Vec *) (g + 6), (Vec *) sp3C);
-        PSVECCrossProduct((Vec *) (g + 6), (Vec *) sp3C, (Vec *) sp30);
-        p = g + 6;
-        b /= PSVECMag((Vec *) p);
+        PSVECCrossProduct(&ay, &consts[2], &ax);
+        PSVECCrossProduct(&consts[2], &ax, &ay);
+        az = &consts[2];
+        b /= PSVECMag(az);
     }
-    a /= PSVECMag((Vec *) sp3C);
-    c /= PSVECMag((Vec *) sp30);
-    arg2[0] = a * sp3C[0];
-    arg2[4] = a * sp3C[1];
-    arg2[8] = a * sp3C[2];
-    arg2[1] = c * sp30[0];
-    arg2[5] = c * sp30[1];
-    arg2[9] = c * sp30[2];
-    arg2[2] = b * p[0];
-    arg2[6] = b * p[1];
-    arg2[10] = b * p[2];
-    arg2[3] = sp24[0];
-    arg2[7] = sp24[1];
-    arg2[11] = sp24[2];
+    a /= PSVECMag(&ax);
+    c /= PSVECMag(&ay);
+    pmtx[0][0] = a * ax.x;
+    pmtx[1][0] = a * ax.y;
+    pmtx[2][0] = a * ax.z;
+    pmtx[0][1] = c * ay.x;
+    pmtx[1][1] = c * ay.y;
+    pmtx[2][1] = c * ay.z;
+    pmtx[0][2] = b * az->x;
+    pmtx[1][2] = b * az->y;
+    pmtx[2][2] = b * az->z;
+    pmtx[0][3] = pos.x;
+    pmtx[1][3] = pos.y;
+    pmtx[2][3] = pos.z;
 }
 
-void HSD_JObjMakePositionMtx(u8 *arg0, f32 *arg1, f32 *arg2) {
-    f32 m[12];
-    f32 r[3][4];
-    f32 q[12];
+void HSD_JObjMakePositionMtx(HSD_JObj *jobj, Mtx vmtx, Mtx pmtx) {
+    Mtx m;
+    Mtx r;
+    Mtx q;
     f32 b, a;
-    if (*(u32 *)(arg0 + 0x14) & 0xE00) {
-        PSMTXConcat((f32 (*)[4]) arg1, (f32 (*)[4]) (arg0 + 0x44), (f32 (*)[4]) m);
-        switch (*(u32 *)(arg0 + 0x14) & 0xE00) {
+    if (jobj->flags & 0xE00) {
+        PSMTXConcat(vmtx, jobj->mtx, m);
+        switch (jobj->flags & 0xE00) {
         case 0x200:
-            mkBillBoardMtx(arg0, m, arg2);
+            mkBillBoardMtx(jobj, m, pmtx);
             return;
         case 0x400:
-            mkVBillBoardMtx(arg0, m, arg2);
+            mkVBillBoardMtx(jobj, m, pmtx);
             return;
         case 0x600:
-            mkHBillBoardMtx(arg0, m, arg2);
+            mkHBillBoardMtx(jobj, m, pmtx);
             return;
         case 0x800:
-            a = dispSqrtf(m[4] * m[4] + m[0] * m[0] + m[8] * m[8]);
-            b = dispSqrtf(m[5] * m[5] + m[1] * m[1] + m[9] * m[9]);
-            PSMTXScale(r, a, b, dispSqrtf(m[6] * m[6] + m[2] * m[2] + m[10] * m[10]));
-            PSMTXRotRad((f32 (*)[4]) q, 0x7A, *(f32 *)(arg0 + 0x24));
-            q[3] = m[3];
-            q[7] = m[7];
-            q[11] = m[11];
-            PSMTXConcat((f32 (*)[4]) q, r, (f32 (*)[4]) arg2);
+            a = dispSqrtf(m[1][0] * m[1][0] + m[0][0] * m[0][0] + m[2][0] * m[2][0]);
+            b = dispSqrtf(m[1][1] * m[1][1] + m[0][1] * m[0][1] + m[2][1] * m[2][1]);
+            PSMTXScale(r, a, b, dispSqrtf(m[1][2] * m[1][2] + m[0][2] * m[0][2] + m[2][2] * m[2][2]));
+            PSMTXRotRad(q, 0x7A, jobj->rotate.z);
+            q[0][3] = m[0][3];
+            q[1][3] = m[1][3];
+            q[2][3] = m[2][3];
+            PSMTXConcat(q, r, pmtx);
             return;
         default:
             HSD_Panic(lbl_801A6A04, 0x142, lbl_801A6A14);
             return;
         }
     } else {
-        PSMTXConcat((f32 (*)[4]) arg1, (f32 (*)[4]) (arg0 + 0x44), (f32 (*)[4]) arg2);
+        PSMTXConcat(vmtx, jobj->mtx, pmtx);
     }
 }
 
@@ -258,189 +245,189 @@ f32 dispSqrtf(f32 d) {
     return d;
 }
 
-extern u8 lbl_801FF18C;
-extern u8 lbl_801FF194;
-
-static inline char *_HSD_mkEnvelopeModelNodeMtx_find(char *p) {
-    if (p == 0) {
+static inline HSD_JObj *HSD_JObjFindSkeleton(HSD_JObj *jobj) {
+    if (jobj == NULL) {
         __assert(lbl_801A6A04, 0x156, &lbl_801FF18C);
     }
-    while (p != 0) {
-        if (*(unsigned *)(p + 0x14) & 3) {
-            return p;
+    while (jobj != NULL) {
+        if (jobj->flags & 3) {
+            return jobj;
         }
-        p = *(char **)(p + 0xC);
+        jobj = jobj->parent;
     }
-    return 0;
+    return NULL;
 }
 
-void *_HSD_mkEnvelopeModelNodeMtx(char *a, void *b) {
-    char tmp[0x30];
-    char *p;
-    if (*(unsigned *)(a + 0x14) & 2) {
-        return 0;
+MtxPtr _HSD_mkEnvelopeModelNodeMtx(HSD_JObj *jobj, Mtx mtx) {
+    Mtx tmp;
+    HSD_JObj *skel;
+    if (jobj->flags & 2) {
+        return NULL;
     }
-    p = _HSD_mkEnvelopeModelNodeMtx_find(a);
-    if (p == 0) {
-        __assert(lbl_801A6A04, 0x1a6, &lbl_801FF194);
+    skel = HSD_JObjFindSkeleton(jobj);
+    if (skel == NULL) {
+        __assert(lbl_801A6A04, 0x1A6, &lbl_801FF194);
     }
-    if (p == a) {
-        PSMTXInverse(*(void **)(p + 0x78), b);
-    } else if (*(unsigned *)(p + 0x14) & 2) {
-        HSD_MtxInverseConcat((f32 *) (p + 0x44), (f32 *) (a + 0x44), b);
+    if (skel == jobj) {
+        PSMTXInverse(skel->envelopemtx, mtx);
+    } else if (skel->flags & 2) {
+        HSD_MtxInverseConcat(skel->mtx, jobj->mtx, mtx);
     } else {
-        PSMTXConcat((f32 (*)[4]) (p + 0x44), *(void **)(p + 0x78), (f32 (*)[4]) tmp);
-        HSD_MtxInverseConcat((f32 *) tmp, (f32 *) (a + 0x44), b);
+        PSMTXConcat(skel->mtx, skel->envelopemtx, tmp);
+        HSD_MtxInverseConcat(tmp, jobj->mtx, mtx);
     }
-    return b;
+    return mtx;
 }
 
-extern u8 lbl_801FF198;
+/* jobj.h inlines, with this file's copies of the header's strings */
+static inline BOOL HSD_JObjMtxIsDirty(HSD_JObj *jobj) {
+    BOOL result;
+    if (jobj == NULL) {
+        __assert(&lbl_801FF198, 0x232, &lbl_801FF18C);
+    }
+    result = FALSE;
+    if (!(jobj->flags & 0x800000) && (jobj->flags & 0x40)) {
+        result = TRUE;
+    }
+    return result;
+}
 
-static inline void HSD_JObjDispDObj_check(EA20Obj *o) {
-    int r;
-    if (o != 0) {
-        if (o == 0) {
-            __assert(&lbl_801FF198, 0x232, &lbl_801FF18C);
-        }
-        r = 0;
-        if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
-            r = 1;
-        }
-        if (r) {
-            HSD_JObjSetupMatrixSub(o);
-        }
+static inline void HSD_JObjSetupMatrix(HSD_JObj *jobj) {
+    if (jobj != NULL && HSD_JObjMtxIsDirty(jobj)) {
+        HSD_JObjSetupMatrixSub(jobj);
     }
 }
 
-void HSD_JObjDispSub(Obj58 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
-    Obj58 *p;
+void HSD_JObjDispSub(HSD_JObj *jobj, Mtx vmtx, Mtx pmtx, s32 trsp_mask, u32 rendermode) {
+    HSD_DObj *dobj;
     s32 mask;
-    HSD_JObjSetCurrent(arg0);
-    mask = arg3 << 1;
-    if (!(arg4 & 0x4000000) && (arg0->flags & 0x10000)) {
-        HSD_LObjSetupSpecularInit(arg2);
+    HSD_JObjSetCurrent(jobj);
+    mask = trsp_mask << 1;
+    if (!(rendermode & 0x4000000) && (jobj->flags & 0x10000)) {
+        HSD_LObjSetupSpecularInit(pmtx);
     }
     HSD_PObjClearMtxMark(0, 0);
-    for (p = arg0->child; p != 0; p = p->next) {
-        if (!(p->flags & 1) && (p->flags & mask)) {
-            HSD_DObjSetCurrent((s32)p);
-            (*(void (**)(Obj58 *, s32, s32, u32))((u8 *)p->vt + 0x3C))(p, arg1, arg2, arg4);
+    for (dobj = jobj->u.dobj; dobj != NULL; dobj = dobj->next) {
+        if (!(dobj->flags & 1) && (dobj->flags & mask)) {
+            HSD_DObjSetCurrent(dobj);
+            HSD_DOBJ_METHOD(dobj)->disp(dobj, vmtx, pmtx, rendermode);
         }
     }
-    HSD_DObjSetCurrent(0);
-    HSD_JObjSetCurrent(0);
+    HSD_DObjSetCurrent(NULL);
+    HSD_JObjSetCurrent(NULL);
 }
 
-void HSD_JObjDispDObj(EA20Obj *o, char *p, int a, int arg) {
-    char sp[0x30];
-    char tmp[0xc];
-    unsigned f = o->flags;
-    unsigned m;
-    if (!(f & 0x10) && (m = f & (a << 18))) {
-        HSD_JObjDispDObj_check(o);
-        if (p == 0) {
-            p = (char *)HSD_CObjGetCurrent() + 0x54;
+void HSD_JObjDispDObj(HSD_JObj *jobj, MtxPtr vmtx, u32 flags, u32 rendermode) {
+    Mtx pmtx;
+    s32 pad[3];
+    u32 trsp;
+    if (!(jobj->flags & 0x10) && (trsp = jobj->flags & (flags << 18))) {
+        HSD_JObjSetupMatrix(jobj);
+        if (vmtx == NULL) {
+            vmtx = (MtxPtr) ((char *) HSD_CObjGetCurrent() + 0x54);
         }
-        o->vt->make_pmtx(o, p, sp);
-        if (m & 0x40000) {
-            o->vt->disp(o, p, sp, 1, arg);
+        HSD_JOBJ_METHOD(jobj)->make_pmtx(jobj, vmtx, pmtx);
+        if (trsp & 0x40000) {
+            HSD_JOBJ_METHOD(jobj)->disp(jobj, vmtx, pmtx, 1, rendermode);
         }
         if (zlistEnabled == 0) {
-            if (m & 0x100000) {
-                o->vt->disp(o, p, sp, 4, arg);
+            if (trsp & 0x100000) {
+                HSD_JOBJ_METHOD(jobj)->disp(jobj, vmtx, pmtx, 4, rendermode);
             }
-            if (m & 0x80000) {
-                o->vt->disp(o, p, sp, 2, arg);
+            if (trsp & 0x80000) {
+                HSD_JOBJ_METHOD(jobj)->disp(jobj, vmtx, pmtx, 2, rendermode);
             }
-        } else if (m & 0x180000) {
-            EA20Node *n = HSD_ObjAlloc(zlistAllocData);
-            s32 dst;
-            memset((char *)n + 0x30, 0, 0x18);
-            dst = (s32)n;
-            PSMTXCopy((f32 (*)[4]) ((s32)sp), (f32 (*)[4]) dst);
-            if (p != 0) {
-                n->vmtx = HSD_MtxAlloc();
-                PSMTXCopy((f32 (*)[4]) ((s32)p), (f32 (*)[4]) ((s32)n->vmtx));
+        } else if (trsp & 0x180000) {
+            HSD_ZList *zlist = HSD_ObjAlloc(&zlistAllocData);
+            MtxPtr dst;
+            memset(&zlist->vmtx, 0, sizeof(HSD_ZList) - sizeof(Mtx));
+            dst = zlist->pmtx; /* needs dst: the call sets r4 first */
+            PSMTXCopy(pmtx, dst);
+            if (vmtx != NULL) {
+                zlist->vmtx = HSD_MtxAlloc();
+                PSMTXCopy(vmtx, zlist->vmtx);
             }
-            n->jobj = o;
-            n->rendermode = arg;
-            *zlistBottom = n;
-            zlistBottom = (void **)n->n44;
-            if (m & 0x100000) {
-                *zlistTexEdgeBottom = n;
-                zlistTexEdgeBottom = &n->n3C;
-                zlistTexEdgeCount += 1;
+            zlist->jobj = jobj;
+            zlist->rendermode = rendermode;
+            *zlistBottom = zlist;
+            zlistBottom = &zlist->next;
+            if (trsp & 0x100000) {
+                *zlistTexEdgeBottom = zlist;
+                zlistTexEdgeBottom = &zlist->next_texedge;
+                zlistTexEdgeCount++;
             }
-            if (m & 0x80000) {
-                *zlistXluBottom = n;
-                zlistXluBottom = &n->n40;
-                zlistXluCount += 1;
+            if (trsp & 0x80000) {
+                *zlistXluBottom = zlist;
+                zlistXluBottom = &zlist->next_xlu;
+                zlistXluCount++;
             }
         }
     }
 }
 
-s32 zlist_sort(s32 arg0, s32 arg1, s32 arg2) {
+/* next is the offset of the link the list uses. */
+#define ZLIST_NEXT(zlist) (*(HSD_ZList **) ((u8 *) (zlist) + next))
+
+HSD_ZList *zlist_sort(HSD_ZList *list, s32 nb, s32 next) {
     s32 half;
     s32 i;
-    u32 *tail;
-    u32 a;
+    HSD_ZList **tail;
+    HSD_ZList *a;
     s32 rest;
-    u32 b;
-    u32 p;
+    HSD_ZList *b;
+    HSD_ZList *p;
 
-    if (arg1 <= 1) {
-        if ((u32)arg0 != 0) {
-            *(s32 *)(arg0 + arg2) = 0;
+    if (nb <= 1) {
+        if (list != NULL) {
+            ZLIST_NEXT(list) = NULL;
         }
-        return arg0;
+        return list;
     }
-    half = arg1 / 2;
-    rest = arg1 - half;
-    p = arg0;
+    half = nb / 2;
+    rest = nb - half;
+    p = list;
     for (i = 0; i < half; i++) {
-        p = *(u32 *)(p + arg2);
+        p = ZLIST_NEXT(p);
     }
-    a = zlist_sort(arg0, half, arg2);
-    b = zlist_sort(p, rest, arg2);
-    arg0 = 0;
-    tail = (u32 *)&arg0;
-    while (a != 0 && b != 0) {
-        if (*(f32 *)(a + 0x2C) <= *(f32 *)(b + 0x2C)) {
+    a = zlist_sort(list, half, next);
+    b = zlist_sort(p, rest, next);
+    list = NULL;
+    tail = &list;
+    while (a != NULL && b != NULL) {
+        if (a->pmtx[2][3] <= b->pmtx[2][3]) {
             *tail = a;
-            a = *(u32 *)(a + arg2);
+            a = ZLIST_NEXT(a);
         } else {
             *tail = b;
-            b = *(u32 *)(b + arg2);
+            b = ZLIST_NEXT(b);
         }
-        tail = (u32 *)(*tail + arg2);
+        tail = &ZLIST_NEXT(*tail);
     }
-    if (a != 0) {
+    if (a != NULL) {
         *tail = a;
-    } else if (b != 0) {
+    } else if (b != NULL) {
         *tail = b;
     }
-    return arg0;
+    return list;
 }
 
 void _HSD_ZListSort(void) {
     if (zlistSortEnabled != 0) {
-        zlistTexEdgeTop = zlist_sort(zlistTexEdgeTop, zlistTexEdgeCount, 0x3C);
-        zlistXluTop = zlist_sort(zlistXluTop, zlistXluCount, 0x40);
+        zlistTexEdgeTop = zlist_sort(zlistTexEdgeTop, zlistTexEdgeCount, (s32) &((HSD_ZList *) 0)->next_texedge);
+        zlistXluTop = zlist_sort(zlistXluTop, zlistXluCount, (s32) &((HSD_ZList *) 0)->next_xlu);
     }
 }
 
 void _HSD_ZListDisp(void) {
     s32 pad[2];
-    u8 *base = (u8 *)HSD_CObjGetCurrent() + 0x54;
-    u8 *p;
-    u8 *q;
-    for (p = *(u8 **)&zlistTexEdgeTop; p != 0; p = *(u8 **)(p + 0x3C)) {
-        (*(void (**)(void *, u8 *, u8 *, s32, s32))(**(u8 ***)(p + 0x34) + 0x48))(*(void **)(p + 0x34), *(u8 **)(p + 0x30) ? *(u8 **)(p + 0x30) : base, p, 4, *(s32 *)(p + 0x38));
+    MtxPtr vmtx = (MtxPtr) ((char *) HSD_CObjGetCurrent() + 0x54);
+    HSD_ZList *te;
+    HSD_ZList *xlu;
+    for (te = zlistTexEdgeTop; te != NULL; te = te->next_texedge) {
+        HSD_JOBJ_METHOD(te->jobj)->disp(te->jobj, te->vmtx != NULL ? te->vmtx : vmtx, te->pmtx, 4, te->rendermode);
     }
-    for (q = *(u8 **)&zlistXluTop; q != 0; q = *(u8 **)(q + 0x40)) {
-        (*(void (**)(void *, u8 *, u8 *, s32, s32))(**(u8 ***)(q + 0x34) + 0x48))(*(void **)(q + 0x34), *(u8 **)(q + 0x30) ? *(u8 **)(q + 0x30) : base, q, 2, *(s32 *)(q + 0x38));
+    for (xlu = zlistXluTop; xlu != NULL; xlu = xlu->next_xlu) {
+        HSD_JOBJ_METHOD(xlu->jobj)->disp(xlu->jobj, xlu->vmtx != NULL ? xlu->vmtx : vmtx, xlu->pmtx, 2, xlu->rendermode);
     }
     _HSD_ZListClear();
 }
@@ -448,24 +435,23 @@ void _HSD_ZListDisp(void) {
 #pragma push
 #pragma dont_inline off
 void _HSD_ZListClear(void) {
-    extern N8014EEB0 *zlistTop;
-    N8014EEB0 *n = zlistTop;
-    N8014EEB0 *next;
-    while (n != NULL) {
-        next = n->next;
-        if ((u32)n->vmtx != 0) {
-            HSD_MtxFree(n->vmtx);
+    HSD_ZList *zlist = zlistTop;
+    HSD_ZList *next;
+    while (zlist != NULL) {
+        next = zlist->next;
+        if (zlist->vmtx != NULL) {
+            HSD_MtxFree(zlist->vmtx);
         }
-        HSD_ObjFree(zlistAllocData, (s32) n);
-        n = next;
+        HSD_ObjFree(&zlistAllocData, zlist);
+        zlist = next;
     }
     zlistTop = NULL;
     zlistBottom = &zlistTop;
-    zlistTexEdgeTop = 0;
-    zlistTexEdgeBottom = (void **) &zlistTexEdgeTop;
+    zlistTexEdgeTop = NULL;
+    zlistTexEdgeBottom = &zlistTexEdgeTop;
     zlistTexEdgeCount = 0;
-    zlistXluTop = 0;
-    zlistXluBottom = (void **) &zlistXluTop;
+    zlistXluTop = NULL;
+    zlistXluBottom = &zlistXluTop;
     zlistXluCount = 0;
 }
 #pragma pop
@@ -475,46 +461,45 @@ void zlistSetMode(s32 arg0, s32 arg1) {
     zlistSortEnabled = arg1;
 }
 
-static inline BOOL HSD_JObjHasDObj(O8014EF5C *o) {
-    if (o->flags & 0x4020) {
+static inline BOOL HSD_JObjHasDObj(HSD_JObj *jobj) {
+    if (jobj->flags & 0x4020) {
         return FALSE;
     }
     return TRUE;
 }
 
-static inline BOOL HSD_JObjHasPtcl(O8014EF5C *o) {
-    if (o->flags & 0x20) {
+static inline BOOL HSD_JObjHasPtcl(HSD_JObj *jobj) {
+    if (jobj->flags & 0x20) {
         return TRUE;
     }
     return FALSE;
 }
 
-extern void (*jobjSPtclCallback)(s32, s32, s32, void *);
-static inline void HSD_JObjDispPtcl(O8014EF5C *o) {
-    N8014EF5C *n;
+static inline void HSD_JObjDispPtcl(HSD_JObj *jobj) {
+    HSD_PtclDesc *ptcl;
 
     if (jobjSPtclCallback != NULL) {
-        for (n = o->list; n != NULL; n = n->next) {
-            if (n->w & 0x80000000) {
-                s32 bank = n->w & 0x3F;
-                s32 offset = (n->w & 0x3FFFFFC0) >> 6;
-                jobjSPtclCallback(0, bank, offset, o);
+        for (ptcl = jobj->u.ptcl; ptcl != NULL; ptcl = ptcl->next) {
+            if (ptcl->flags & 0x80000000) {
+                s32 bank = ptcl->flags & 0x3F;
+                s32 offset = (ptcl->flags & 0x3FFFFFC0) >> 6;
+                jobjSPtclCallback(0, bank, offset, jobj);
             }
-            n->w &= 0x7FFFFFFF;
+            ptcl->flags &= 0x7FFFFFFF;
         }
     }
 }
 
-void HSD_JObjDisp(O8014EF5C *o, char *vmtx, int mask, int rendermode) {
-    if (o != NULL) {
-        if (HSD_JObjHasDObj(o)) {
-            HSD_JObjDispDObj((EA20Obj *)o, vmtx, mask, rendermode);
-        } else if (HSD_JObjHasPtcl(o)) {
-            HSD_JObjDispPtcl(o);
+void HSD_JObjDisp(HSD_JObj *jobj, Mtx vmtx, u32 flags, u32 rendermode) {
+    if (jobj != NULL) {
+        if (HSD_JObjHasDObj(jobj)) {
+            HSD_JObjDispDObj(jobj, vmtx, flags, rendermode);
+        } else if (HSD_JObjHasPtcl(jobj)) {
+            HSD_JObjDispPtcl(jobj);
         }
     }
 }
 
-void HSD_JObjSetSPtclCallback(s32 arg0) {
-    jobjSPtclCallback = (void (*)(s32, s32, s32, void *)) arg0;
+void HSD_JObjSetSPtclCallback(HSD_JObjSPtclCallback cb) {
+    jobjSPtclCallback = cb;
 }

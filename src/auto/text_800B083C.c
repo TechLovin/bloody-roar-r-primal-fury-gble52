@@ -11,6 +11,7 @@
 #include "auto/text_800B083C.h"
 #include "auto/text_800BBB4C.h"
 #include "game/d_put.h"
+#include "sysdolphin/baselib/dobj.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
@@ -356,14 +357,6 @@ void *jobjFindNth(Node800B *arg0, u32 arg1, s32 arg2) {
 /* debug output, compiled out in the release build */
 #define JOBJ_REPORT (void)
 
-#define HSD_OBJ_NOREF ((u16) -1)
-
-typedef struct HSD_Obj {
-    /* 0x00 */ void *class_info;
-    /* 0x04 */ u16 ref_count;
-    /* 0x06 */ u16 ref_count_individual;
-} HSD_Obj;
-
 static inline s32 ref_CNT(void *o) {
     if (((HSD_Obj *) o)->ref_count == HSD_OBJ_NOREF) {
         return -1;
@@ -371,20 +364,20 @@ static inline s32 ref_CNT(void *o) {
     return ((HSD_Obj *) o)->ref_count;
 }
 
-static inline N12B8 *HSD_JObjGetChild(N12B8 *jobj) {
+static inline HSD_JObj *HSD_JObjGetChild(HSD_JObj *jobj) {
     return (jobj == NULL) ? NULL : jobj->child;
 }
 
-static inline N12B8 *HSD_JObjGetNext(N12B8 *jobj) {
-    return (jobj == NULL) ? NULL : jobj->f8;
+static inline HSD_JObj *HSD_JObjGetNext(HSD_JObj *jobj) {
+    return (jobj == NULL) ? NULL : jobj->next;
 }
 
-static inline N12B8 *HSD_DObjGetNext(N12B8 *dobj) {
+static inline HSD_DObj *HSD_DObjGetNext(HSD_DObj *dobj) {
     return dobj ? dobj->next : NULL;
 }
 
-static inline N12B8 *HSD_DObjGetMObj(N12B8 *dobj) {
-    return dobj ? dobj->f8 : NULL;
+static inline HSD_MObj *HSD_DObjGetMObj(HSD_DObj *dobj) {
+    return dobj ? dobj->mobj : NULL;
 }
 
 static inline void reportRefCount(void *o) {
@@ -393,11 +386,11 @@ static inline void reportRefCount(void *o) {
     }
 }
 
-static inline void countMObjs(N12B8 *jobj) {
-    N12B8 *dobj;
+static inline void countMObjs(HSD_JObj *jobj) {
+    HSD_DObj *dobj;
 
-    for (dobj = (N12B8 *) HSD_JObjGetDObj(jobj); dobj != NULL; dobj = HSD_DObjGetNext(dobj)) {
-        N12B8 *mobj;
+    for (dobj = HSD_JObjGetDObj(jobj); dobj != NULL; dobj = HSD_DObjGetNext(dobj)) {
+        HSD_MObj *mobj;
 
         jobjCountDObjs += 1;
         mobj = HSD_DObjGetMObj(dobj);
@@ -407,8 +400,8 @@ static inline void countMObjs(N12B8 *jobj) {
     }
 }
 
-static inline void countDObjs(N12B8 *jobj) {
-    N12B8 *dobj = (N12B8 *) HSD_JObjGetDObj(jobj);
+static inline void countDObjs(HSD_JObj *jobj) {
+    HSD_DObj *dobj = HSD_JObjGetDObj(jobj);
 
     if (dobj != NULL) {
         jobjCountDObjs += 1;
@@ -418,7 +411,7 @@ static inline void countDObjs(N12B8 *jobj) {
     }
 }
 
-void jobjCountTree(N12B8 *arg0, s32 arg1) {
+void jobjCountTree(HSD_JObj *arg0, s32 arg1) {
     extern s32 lbl_80197350[];
     typedef struct { u8 d[0x100]; } Blk;
     extern Blk lbl_8017A208;
@@ -1503,24 +1496,23 @@ s32 objListLoadCObj(char *arg0, s32 arg1, s32 arg2) {
     return r;
 }
 
-s32 objListLoadLObj(void *unused0) {
-    void *u;
-    s32 r = (s32) HSD_LObjLoadDesc(u);
+HSD_LObj *objListLoadLObj(HSD_LObjDesc *desc) {
+    HSD_LObj *lobj = HSD_LObjLoadDesc(desc);
     if ((&objListCounts)[1] < 0x80) {
-        objLists[0x100 + (&objListCounts)[1]] = r;
+        objLists[0x100 + (&objListCounts)[1]] = (s32) lobj;
         (&objListCounts)[1]++;
     }
-    return r;
+    return lobj;
 }
 
-void lightDescSet(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    M2C_FIELD(arg0, s32 *, 4) = arg1;
-    M2C_FIELD(arg0, s32 *, 0x10) = arg2;
-    M2C_FIELD(arg0, s32 *, 0x18) = arg3;
+void lightDescSet(HSD_LObjDesc *desc, HSD_LObjDesc *next, HSD_WObjDesc *position, HSD_LightAttn *attn) {
+    desc->next = next;
+    desc->position = position;
+    desc->u.attn = attn;
 }
 
-s32 objListLoadJObj(s32 unused0) {
-    s32 r = (s32) HSD_JObjLoadJoint();
+s32 objListLoadJObj(HSD_Joint *joint) {
+    s32 r = (s32) HSD_JObjLoadJoint(joint);
     if ((&objListCounts)[2] < 0x80) {
         objLists[0x200 + (&objListCounts)[2]] = r;
         (&objListCounts)[2]++;

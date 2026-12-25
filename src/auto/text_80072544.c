@@ -16,6 +16,7 @@
 #include "auto/text_80016DE4.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_80036D40.h"
+#include "auto/text_8004A0F4.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_8008DFB4.h"
 #include "auto/text_80096D34.h"
@@ -512,7 +513,7 @@ u32 *scrOpAsset(void *a0, u8 *a1, u32 *p) {
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = (s32)assetLoad((s32) ((u32 *)*a), *b);
+        r = (s32)assetLoad(*a, *b);
         *(s32 *)(a1 + 0x4C) = (s32) r;
         *(s32 *)(a1 + 0x54) = (s32) r;
         break;
@@ -807,7 +808,7 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
     case 21:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
         sp = task->sp;
-        task->value = task->result = (s32) lightCreate(*a, *b, *sp);
+        task->value = task->result = (s32) lightCreate((void *)*a, *b, *sp);
         task->sp++;
         break;
     case 22:
@@ -816,7 +817,7 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
         break;
     case 23:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        task->value = task->result = fogCreate(*a, *b);
+        task->value = task->result = (s32) fogCreate((void *)*a, *b);
         break;
     case 24:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
@@ -870,7 +871,7 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
         break;
     case 2:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        *a = *(s32 *)(assetLoad((s32) p, *b | 2) + 0x30);
+        *a = ((Asset *) assetLoad((s32) p, *b | 2))->motion;
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -883,7 +884,7 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
     case 3:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
         q = task->sp;
-        *a = *(s32 *)(assetLoad((s32) ((u32 *)*b), *q | 2) + 0x30);
+        *a = ((Asset *) assetLoad(*b, *q | 2))->motion;
         task->sp++;
         break;
     case 4:
@@ -1786,21 +1787,19 @@ u32 *scrOpDbg(void *a0, void *a1, u32 *p) {
 }
 
 u32 *scrOpLight(void *a0, u8 *a1, u32 *p) {
-    extern void HSD_LObjSetPosition(void *, s32 *); /* used differently here than in its header */
-    extern void *fightLightSet();
     extern void *lightGetNth();
     s32 *a;
     s32 *b;
     s32 r;
     s32 w;
-    s32 h;
+    HSD_LObj *lobj;
     s32 *t;
-    f32 *o;
+    LightSlot *slot;
     f32 v[3];
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetOperand(a0, a1, &a, p);
-        r = (s32)fogLoad((s32)p, *a | 1);
+        r = (s32)fogLoad(p, *a | 1);
         *(s32 *)(a1 + 0x4C) = (s32) r;
         *(s32 *)(a1 + 0x54) = (s32) r;
         for (;;) {
@@ -1813,7 +1812,7 @@ u32 *scrOpLight(void *a0, u8 *a1, u32 *p) {
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = (s32)fogLoad(*a, *b | 1);
+        r = (s32)fogLoad((void *)*a, *b | 1);
         *(s32 *)(a1 + 0x4C) = (s32) r;
         *(s32 *)(a1 + 0x54) = (s32) r;
         break;
@@ -1832,7 +1831,7 @@ u32 *scrOpLight(void *a0, u8 *a1, u32 *p) {
         break;
     case 20:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = lightLoad(p, *a, *b | 1);
+        r = (s32)lightLoad(p, *a, *b | 1);
         *(s32 *)(a1 + 0x4C) = (s32) r;
         *(s32 *)(a1 + 0x54) = (s32) r;
         for (;;) {
@@ -1846,7 +1845,7 @@ u32 *scrOpLight(void *a0, u8 *a1, u32 *p) {
     case 21:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
-        r = lightLoad((void *)*a, *b, *t | 1);
+        r = (s32)lightLoad((void *)*a, *b, *t | 1);
         *(s32 *)(a1 + 0x4C) = (s32) r;
         *(s32 *)(a1 + 0x54) = (s32) r;
         *(s32 **)(a1 + 0x5C) += 1;
@@ -1867,53 +1866,53 @@ u32 *scrOpLight(void *a0, u8 *a1, u32 *p) {
     case 23:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         w = *a;
-        h = lightCreateAmbient(0, 0);
-        r = (s32)fightLightSet(w, h, *b, 0);
+        lobj = lightCreateAmbient(0, 0);
+        r = (s32)fightLightSet((LightSet *)w, lobj, *b, 0);
         *(s32 *)(a1 + 0x4C) = (s32) r;
         *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 24:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         w = *a;
-        h = (s32)lightCreateInfinite(0, 0);
-        r = (s32)fightLightSet(w, h, *b, 0);
+        lobj = lightCreateInfinite(0, 0);
+        r = (s32)fightLightSet((LightSet *)w, lobj, *b, 0);
         *(s32 *)(a1 + 0x4C) = (s32) r;
         *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 25:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         w = *a;
-        h = lightCreatePoint(0, 0);
-        r = (s32)fightLightSet(w, h, *b, 0);
+        lobj = lightCreatePoint(0, 0);
+        r = (s32)fightLightSet((LightSet *)w, lobj, *b, 0);
         *(s32 *)(a1 + 0x4C) = (s32) r;
         *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 26:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         w = *a;
-        h = lightCreateSpot(0, 0);
-        r = (s32)fightLightSet(w, h, *b, 0);
+        lobj = lightCreateSpot(0, 0);
+        r = (s32)fightLightSet((LightSet *)w, lobj, *b, 0);
         *(s32 *)(a1 + 0x4C) = (s32) r;
         *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 27:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         w = *a;
-        r = (s32)fightLightSet(w, 0, *b, 0);
+        r = (s32)fightLightSet((LightSet *)w, NULL, *b, 0);
         *(s32 *)(a1 + 0x4C) = (s32) r;
         *(s32 *)(a1 + 0x54) = (s32) r;
         break;
     case 28:
         p = scrGetOperand(a0, a1, &a, p);
-        o = (f32 *)*a;
-        v[0] = 0.1 * o[4];
-        v[1] = 0.1 * o[5];
-        v[0] = 0.1 * o[6];
-        HSD_LObjSetPosition(*(void **)((u8 *)o + 0x38), (s32 *)v);
+        slot = (LightSlot *)*a;
+        v[0] = 0.1 * slot->pos[0];
+        v[1] = 0.1 * slot->pos[1];
+        v[0] = 0.1 * slot->pos[2];
+        HSD_LObjSetPosition(slot->lobj, (Vec *)v);
         break;
     case 29:
         p = scrGetOperand(a0, a1, &a, p);
-        HSD_LObjSetDistAttn(*(s32 *)((u8 *)*a + 0x38), 3, (f32)(0.1 * ((f32 *)p)[0]), ((f32 *)p)[1]);
+        HSD_LObjSetDistAttn(((LightSlot *)*a)->lobj, 0.1 * ((f32 *)p)[0], ((f32 *)p)[1], GX_DA_STEEP);
         p += 2;
         break;
     case 40:

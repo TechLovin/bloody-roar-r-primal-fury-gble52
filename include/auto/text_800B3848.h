@@ -2,12 +2,12 @@
 #define AUTO_TEXT_800B3848_H
 
 #include "common.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/robj.h"
 
 typedef struct { u32 flags; s16 a; s16 b; f32 c; f32 d; } SrcEnt;
 typedef struct B8288Ent { u8 pad0[0xA8]; s32 jobj; u8 padAC[0xB4 - 0xAC]; } B8288Ent;
-typedef struct B6F9C_Obj { u8 pad0[4]; u32 flags; } B6F9C_Obj;
-typedef struct B6F9C_Node { u8 pad0[0xC]; struct B6F9C_Node *next; u8 pad10[0x70]; B6F9C_Obj *obj; } B6F9C_Node;
-typedef struct B6F9C_Ent { u8 pad0[0xA8]; B6F9C_Node *node; u8 padAC[8]; } B6F9C_Ent;
+typedef struct B6F9C_Ent { u8 pad0[0xA8]; HSD_JObj *node; u8 padAC[8]; } B6F9C_Ent;
 typedef struct B6F9C_Ctx { u8 pad0[0x34]; s32 count; B6F9C_Ent *ents; } B6F9C_Ctx;
 typedef struct G16800B3848 {
     struct G16800B3848 *self;

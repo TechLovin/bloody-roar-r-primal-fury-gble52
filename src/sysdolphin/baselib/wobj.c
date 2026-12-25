@@ -10,41 +10,54 @@
 #include "sysdolphin/baselib/wobj.h"
 #include "dolphin/mtx.h"
 
-extern char hsdWObj[];
 extern char lbl_801FF298;
 extern char lbl_801FF2A4;
+extern HSD_ClassInfo *wobjDefaultClass;
 
-typedef struct F170C { u8 pad[0x18]; u32 f18; } F170C;
-typedef struct F170B { u8 pad[0x18]; F170C *f18; } F170B;
-typedef struct F170A { u8 pad0[8]; u32 flags; u8 padC[0xC]; F170B *aobj; } F170A;
-void HSD_WObjReqAnim(void *arg0, f32 farg0) {
-    if (arg0 != NULL) {
-        HSD_AObjReqAnim(M2C_FIELD(arg0, void **, 0x18), farg0);
-        HSD_RObjReqAnimAll(M2C_FIELD(arg0, void **, 0x1C), farg0);
+extern char lbl_801FF2AC;
+extern char lbl_801FF2B4;
+
+/* jobj.h inlines, with this file's copies of the header's strings */
+static inline BOOL HSD_JObjMtxIsDirty(HSD_JObj *jobj) {
+    if (jobj == NULL) {
+        __assert(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
+    }
+    return !(jobj->flags & 0x800000) && (jobj->flags & 0x40);
+}
+
+static inline void HSD_JObjSetupMatrix(HSD_JObj *jobj) {
+    if (jobj != NULL && HSD_JObjMtxIsDirty(jobj)) {
+        HSD_JObjSetupMatrixSub(jobj);
     }
 }
 
-void HSD_WObjAddAnim(u32 *arg0, s32 *arg1) {
-    if (arg0 != NULL && arg1 != NULL) {
-        if (arg0[6] != 0) {
-            HSD_AObjRemove((Obj8013F8EC *) arg0[6]);
+void HSD_WObjReqAnim(HSD_WObj *wobj, f32 frame) {
+    if (wobj != NULL) {
+        HSD_AObjReqAnim(wobj->aobj, frame);
+        HSD_RObjReqAnimAll(wobj->robj, frame);
+    }
+}
+
+void HSD_WObjAddAnim(HSD_WObj *wobj, HSD_WObjAnim *anim) {
+    if (wobj != NULL && anim != NULL) {
+        if (wobj->aobj != NULL) {
+            HSD_AObjRemove(wobj->aobj);
         }
-        arg0[6] = HSD_AObjLoadDesc(arg1[0]);
-        HSD_RObjAddAnimAll((N801546C0 *) arg0[7], (N801546C0 *) arg1[1]);
+        wobj->aobj = HSD_AObjLoadDesc(anim->aobjdesc);
+        HSD_RObjAddAnimAll(wobj->robj, anim->robjanim);
     }
 }
 
-void WObjUpdateFunc(F170A *arg0, s32 arg1, f32 *arg2) {
+void WObjUpdateFunc(void *obj, s32 type, f32 *val) {
     extern char lbl_801A6F14[];
     extern char lbl_801A6F20[];
     extern char lbl_801FF2A0;
-    u8 sp14[0xC];
-    F170C *temp;
-    f32 *val = arg2;
-    F170A *self = arg0;
+    HSD_WObj *wobj = obj;
+    Vec pos;
+    HSD_JObj *jobj;
 
-    if (self != NULL) {
-        switch (arg1) {
+    if (wobj != NULL) {
+        switch (type) {
         case 4:
             if (*val < 0.0) {
                 *val = 0.0f;
@@ -52,380 +65,208 @@ void WObjUpdateFunc(F170A *arg0, s32 arg1, f32 *arg2) {
             if (1.0 < *val) {
                 *val = 1.0f;
             }
-            if (self->aobj == NULL) {
+            if (wobj->aobj == NULL) {
                 __assert(&lbl_801FF298, 0x98, lbl_801A6F14);
             }
-            temp = self->aobj->f18;
-            if (temp == NULL) {
+            jobj = wobj->aobj->hsd_obj;
+            if (jobj == NULL) {
                 __assert(&lbl_801FF298, 0x9A, &lbl_801FF2A0);
             }
-            if (temp->f18 == 0) {
+            if (jobj->u.spline == NULL) {
                 __assert(&lbl_801FF298, 0x9B, lbl_801A6F20);
             }
-            splArcLengthPoint(sp14, temp->f18, *val);
-            HSD_WObjSetPosition(self, (s32) sp14);
-            self->flags |= 1;
+            splArcLengthPoint(&pos, jobj->u.spline, *val);
+            HSD_WObjSetPosition(wobj, &pos);
+            wobj->flags |= 1;
             break;
         case 5:
-            HSD_WObjSetPositionX((Hd *) self, *val);
+            HSD_WObjSetPositionX(wobj, *val);
             break;
         case 6:
-            HSD_WObjSetPositionY((Hd *) self, *val);
+            HSD_WObjSetPositionY(wobj, *val);
             break;
         case 7:
-            HSD_WObjSetPositionZ((Hd *) self, *val);
+            HSD_WObjSetPositionZ(wobj, *val);
             break;
         }
     }
 }
 
-void HSD_WObjInterpretAnim(void *arg0) {
-    if (arg0 != NULL) {
-        HSD_AObjInterpretAnim(M2C_FIELD(arg0, s32 *, 0x18), arg0, M2C_FIELD(M2C_FIELD(arg0, void **, 0), s32 *, 0x40));
-        HSD_RObjAnimAll((void *) M2C_FIELD(arg0, s32 *, 0x1C));
+void HSD_WObjInterpretAnim(HSD_WObj *wobj) {
+    if (wobj != NULL) {
+        HSD_AObjInterpretAnim(wobj->aobj, wobj, HSD_WOBJ_METHOD(wobj)->update);
+        HSD_RObjAnimAll(wobj->robj);
     }
 }
 
-s32 WObjLoad(Dst80156308 *arg0, Src80156308 *arg1) {
-    HSD_WObjSetPosition(arg0, (s32)arg1->a);
-    if (arg0->robj != 0) {
-        HSD_RObjRemoveAll(arg0->robj);
+s32 WObjLoad(HSD_WObj *wobj, HSD_WObjDesc *desc) {
+    HSD_WObjSetPosition(wobj, &desc->pos);
+    if (wobj->robj != NULL) {
+        HSD_RObjRemoveAll(wobj->robj);
     }
-    arg0->robj = HSD_RObjLoadDesc(arg1->robjdesc);
-    HSD_RObjResolveRefsAll(arg0->robj, arg1->robjdesc);
+    wobj->robj = HSD_RObjLoadDesc(desc->robjdesc);
+    HSD_RObjResolveRefsAll(wobj->robj, desc->robjdesc);
     return 0;
 }
 
-void HSD_WObjInit(Dst80156308 *arg0, Src80156308 *arg1) {
-    if (arg0 == NULL || arg1 == NULL) {
+void HSD_WObjInit(HSD_WObj *wobj, HSD_WObjDesc *desc) {
+    if (wobj == NULL || desc == NULL) {
         return;
     }
-    HSD_WObjSetPosition(arg0, (s32)arg1->a);
-    if (arg0->robj != 0) {
-        HSD_RObjRemoveAll(arg0->robj);
+    HSD_WObjSetPosition(wobj, &desc->pos);
+    if (wobj->robj != NULL) {
+        HSD_RObjRemoveAll(wobj->robj);
     }
-    arg0->robj = HSD_RObjLoadDesc(arg1->robjdesc);
-    HSD_RObjResolveRefsAll(arg0->robj, arg1->robjdesc);
+    wobj->robj = HSD_RObjLoadDesc(desc->robjdesc);
+    HSD_RObjResolveRefsAll(wobj->robj, desc->robjdesc);
 }
 
-void **HSD_WObjLoadDesc(void **arg0) {
-    void **var_r31;
+HSD_WObj *HSD_WObjLoadDesc(HSD_WObjDesc *desc) {
+    HSD_WObj *wobj;
+    HSD_ClassInfo *info;
 
-    if (arg0 != NULL) {
-        if ((*arg0 == NULL) || (hsdSearchClassInfo((s32) *arg0) == 0U)) {
-            var_r31 = (void **) HSD_WObjAlloc();
+    if (desc != NULL) {
+        if (desc->class_name == NULL || (info = hsdSearchClassInfo(desc->class_name)) == NULL) {
+            wobj = HSD_WObjAlloc();
         } else {
-            var_r31 = (void **) hsdNew();
-            if (var_r31 == NULL) {
+            wobj = hsdNew(info);
+            if (wobj == NULL) {
                 __assert(&lbl_801FF298, 0x104, &lbl_801FF2A4);
             }
         }
-        ((void (*)(void *, void *))((void **)*var_r31)[0x3C / 4])(var_r31, arg0);
-        return var_r31;
+        HSD_WOBJ_METHOD(wobj)->load(wobj, desc);
+        return wobj;
     }
     return NULL;
 }
 
-void HSD_WObjSetPosition(void *arg0, s32 arg1_) {
-    V3_6480 *arg1 = (V3_6480 *)arg1_;
-    if (arg0 == NULL || arg1 == NULL) {
+void HSD_WObjSetPosition(HSD_WObj *wobj, Vec *pos) {
+    if (wobj == NULL || pos == NULL) {
         return;
     }
-    *(V3_6480 *)((char *)arg0 + 0xC) = *arg1;
-    M2C_FIELD(arg0, u32 *, 8) |= 2;
-    M2C_FIELD(arg0, u32 *, 8) &= ~1;
+    wobj->pos = *pos;
+    wobj->flags |= 2;
+    wobj->flags &= ~1;
 }
 
-extern char lbl_801FF2AC;
-extern char lbl_801FF2B4;
-void HSD_WObjSetPositionX(Hd *h, f32 farg0) {
-    Nd *o;
-    if (h != NULL) {
-        if (h->flags & 1) {
-            if (h->tgt != NULL && (o = h->tgt->node) != NULL) {
-                if (o != NULL) {
-                    u32 fl;
-                    s32 r;
-                    if (o == NULL) {
-                        __assert(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
-                    }
-                    fl = o->flags;
-                    r = (!(fl & 0x800000) && (fl & 0x40));
-                    if (r != 0) {
-                        HSD_JObjSetupMatrixSub(o);
-                    }
-                }
-                PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
-            }
-            h->flags &= ~1;
+/* A position on a spline is relative to the spline's joint; makes it a world position. */
+static inline void WObjUpdatePosition(HSD_WObj *wobj) {
+    if (wobj->flags & 1) {
+        HSD_JObj *jobj;
+        if (wobj->aobj != NULL && (jobj = wobj->aobj->hsd_obj) != NULL) {
+            HSD_JObjSetupMatrix(jobj);
+            PSMTXMultVec(jobj->mtx, &wobj->pos, &wobj->pos);
         }
-        h->val = farg0;
-        h->flags |= 2;
+        wobj->flags &= ~1;
     }
 }
 
-void HSD_WObjSetPositionY(Hd *h, f32 farg0) {
-    Nd *o;
-    if (h != NULL) {
-        if (h->flags & 1) {
-            if (h->tgt != NULL && (o = h->tgt->node) != NULL) {
-                if (o != NULL) {
-                    u32 fl;
-                    s32 r;
-                    if (o == NULL) {
-                        __assert(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
-                    }
-                    fl = o->flags;
-                    r = (!(fl & 0x800000) && (fl & 0x40));
-                    if (r != 0) {
-                        HSD_JObjSetupMatrixSub(o);
-                    }
-                }
-                PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
-            }
-            h->flags &= ~1;
-        }
-        *(f32 *)((char *)h + 0x10) = farg0;
-        h->flags |= 2;
+void HSD_WObjSetPositionX(HSD_WObj *wobj, f32 x) {
+    if (wobj != NULL) {
+        WObjUpdatePosition(wobj);
+        wobj->pos.x = x;
+        wobj->flags |= 2;
     }
 }
 
-void HSD_WObjSetPositionZ(Hd *h, f32 farg0) {
-    Nd *o;
-    if (h != NULL) {
-        if (h->flags & 1) {
-            if (h->tgt != NULL && (o = h->tgt->node) != NULL) {
-                if (o != NULL) {
-                    u32 fl;
-                    s32 r;
-                    if (o == NULL) {
-                        __assert(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
-                    }
-                    fl = o->flags;
-                    r = (!(fl & 0x800000) && (fl & 0x40));
-                    if (r != 0) {
-                        HSD_JObjSetupMatrixSub(o);
-                    }
-                }
-                PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
-            }
-            h->flags &= ~1;
-        }
-        *(f32 *)((char *)h + 0x14) = farg0;
-        h->flags |= 2;
+void HSD_WObjSetPositionY(HSD_WObj *wobj, f32 y) {
+    if (wobj != NULL) {
+        WObjUpdatePosition(wobj);
+        wobj->pos.y = y;
+        wobj->flags |= 2;
     }
 }
 
-void HSD_WObjGetPosition(Hd *h, V3_6744 *out) {
-    Nd *o;
-    if (h == NULL || out == NULL) {
+void HSD_WObjSetPositionZ(HSD_WObj *wobj, f32 z) {
+    if (wobj != NULL) {
+        WObjUpdatePosition(wobj);
+        wobj->pos.z = z;
+        wobj->flags |= 2;
+    }
+}
+
+void HSD_WObjGetPosition(HSD_WObj *wobj, Vec *pos) {
+    if (wobj == NULL || pos == NULL) {
         return;
     }
-    if (h->flags & 1) {
-        if (h->tgt != NULL && (o = h->tgt->node) != NULL) {
-            if (o != NULL) {
-                u32 fl;
-                s32 r;
-                if (o == NULL) {
-                    __assert(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
-                }
-                fl = o->flags;
-                r = (!(fl & 0x800000) && (fl & 0x40));
-                if (r != 0) {
-                    HSD_JObjSetupMatrixSub(o);
-                }
-            }
-            PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
-        }
-        h->flags &= ~1;
-    }
-    *out = *(V3_6744 *)((char *)h + 0xC);
+    WObjUpdatePosition(wobj);
+    *pos = wobj->pos;
 }
 
-f32 HSD_WObjGetPositionX(Hd *h) {
-    Nd *o;
-    if (h == NULL) {
+f32 HSD_WObjGetPositionX(HSD_WObj *wobj) {
+    if (wobj == NULL) {
         return 3.4028235e38f;
     }
-    if (h->flags & 1) {
-        if (h->tgt != NULL && (o = h->tgt->node) != NULL) {
-            if (o != NULL) {
-                u32 fl;
-                s32 r;
-                if (o == NULL) {
-                    __assert(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
-                }
-                fl = o->flags;
-                r = (!(fl & 0x800000) && (fl & 0x40));
-                if (r != 0) {
-                    HSD_JObjSetupMatrixSub(o);
-                }
-            }
-            PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
-        }
-        h->flags &= ~1;
-    }
-    return h->val;
+    WObjUpdatePosition(wobj);
+    return wobj->pos.x;
 }
 
-f32 HSD_WObjGetPositionY(Hd *h) {
-    Nd *o;
-    if (h == NULL) {
+f32 HSD_WObjGetPositionY(HSD_WObj *wobj) {
+    if (wobj == NULL) {
         return 3.4028235e38f;
     }
-    if (h->flags & 1) {
-        if (h->tgt != NULL && (o = h->tgt->node) != NULL) {
-            if (o != NULL) {
-                u32 fl;
-                s32 r;
-                if (o == NULL) {
-                    __assert(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
-                }
-                fl = o->flags;
-                r = (!(fl & 0x800000) && (fl & 0x40));
-                if (r != 0) {
-                    HSD_JObjSetupMatrixSub(o);
-                }
-            }
-            PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
-        }
-        h->flags &= ~1;
-    }
-    return *(f32 *)((char *)h + 0x10);
+    WObjUpdatePosition(wobj);
+    return wobj->pos.y;
 }
 
-f32 HSD_WObjGetPositionZ(Hd *h) {
-    Nd *o;
-    if (h == NULL) {
+f32 HSD_WObjGetPositionZ(HSD_WObj *wobj) {
+    if (wobj == NULL) {
         return 3.4028235e38f;
     }
-    if (h->flags & 1) {
-        if (h->tgt != NULL && (o = h->tgt->node) != NULL) {
-            if (o != NULL) {
-                u32 fl;
-                s32 r;
-                if (o == NULL) {
-                    __assert(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
-                }
-                fl = o->flags;
-                r = (!(fl & 0x800000) && (fl & 0x40));
-                if (r != 0) {
-                    HSD_JObjSetupMatrixSub(o);
-                }
-            }
-            PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
-        }
-        h->flags &= ~1;
-    }
-    return *(f32 *)((char *)h + 0x14);
+    WObjUpdatePosition(wobj);
+    return wobj->pos.z;
 }
 
-void wobjAddPositionX(Hd *h, f32 farg0) {
-    Nd *o;
-    if (h != NULL) {
-        if (h->flags & 1) {
-            if (h->tgt != NULL && (o = h->tgt->node) != NULL) {
-                if (o != NULL) {
-                    u32 fl;
-                    s32 r;
-                    if (o == NULL) {
-                        __assert(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
-                    }
-                    fl = o->flags;
-                    r = (!(fl & 0x800000) && (fl & 0x40));
-                    if (r != 0) {
-                        HSD_JObjSetupMatrixSub(o);
-                    }
-                }
-                PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
-            }
-            h->flags &= ~1;
-        }
-        *(f32 *)((char *)h + 0xC) += farg0;
+void wobjAddPositionX(HSD_WObj *wobj, f32 x) {
+    if (wobj != NULL) {
+        WObjUpdatePosition(wobj);
+        wobj->pos.x += x;
     }
 }
 
-void wobjAddPositionY(Hd *h, f32 farg0) {
-    Nd *o;
-    if (h != NULL) {
-        if (h->flags & 1) {
-            if (h->tgt != NULL && (o = h->tgt->node) != NULL) {
-                if (o != NULL) {
-                    u32 fl;
-                    s32 r;
-                    if (o == NULL) {
-                        __assert(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
-                    }
-                    fl = o->flags;
-                    r = (!(fl & 0x800000) && (fl & 0x40));
-                    if (r != 0) {
-                        HSD_JObjSetupMatrixSub(o);
-                    }
-                }
-                PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
-            }
-            h->flags &= ~1;
-        }
-        *(f32 *)((char *)h + 0x10) += farg0;
+void wobjAddPositionY(HSD_WObj *wobj, f32 y) {
+    if (wobj != NULL) {
+        WObjUpdatePosition(wobj);
+        wobj->pos.y += y;
     }
 }
 
-void wobjAddPositionZ(Hd *h, f32 farg0) {
-    Nd *o;
-    if (h != NULL) {
-        if (h->flags & 1) {
-            if (h->tgt != NULL && (o = h->tgt->node) != NULL) {
-                if (o != NULL) {
-                    u32 fl;
-                    s32 r;
-                    if (o == NULL) {
-                        __assert(&lbl_801FF2AC, 0x232, &lbl_801FF2B4);
-                    }
-                    fl = o->flags;
-                    r = (!(fl & 0x800000) && (fl & 0x40));
-                    if (r != 0) {
-                        HSD_JObjSetupMatrixSub(o);
-                    }
-                }
-                PSMTXMultVec((f32 (*)[4]) ((char *)o + 0x44), (Vec *) &h->val, (Vec *) &h->val);
-            }
-            h->flags &= ~1;
-        }
-        *(f32 *)((char *)h + 0x14) += farg0;
+void wobjAddPositionZ(HSD_WObj *wobj, f32 z) {
+    if (wobj != NULL) {
+        WObjUpdatePosition(wobj);
+        wobj->pos.z += z;
     }
 }
 
-s32 HSD_WObjAlloc(void) {
-    extern char *wobjDefaultClass;
-    void *var_r31;
+HSD_WObj *HSD_WObjAlloc(void) {
+    HSD_WObj *wobj;
 
-    var_r31 = (void *) hsdNew(wobjDefaultClass ? wobjDefaultClass : hsdWObj);
-    if (var_r31 == NULL) {
+    wobj = hsdNew(wobjDefaultClass ? wobjDefaultClass : HSD_CLASS_INFO(&hsdWObj));
+    if (wobj == NULL) {
         __assert(&lbl_801FF298, 0x257, &lbl_801FF2A4);
     }
-    return (s32)var_r31;
+    return wobj;
 }
 
 void WObjRelease(void *self) {
-    HSD_RObjRemoveAll((u32) (*(void **)((char *)self + 0x1C)));
-    HSD_AObjRemove(*(void **)((char *)self + 0x18));
-    (*(void (**)(void *))(*(char **)(hsdWObj + 0x14) + 0x30))(self);
+    HSD_WObj *wobj = self;
+
+    HSD_RObjRemoveAll(wobj->robj);
+    HSD_AObjRemove(wobj->aobj);
+    HSD_PARENT_INFO(&hsdWObj)->release(self);
 }
 
-extern u32 wobjDefaultClass;
-void WObjAmnesia(u32 self) {
-    if (self == wobjDefaultClass) {
-        wobjDefaultClass = 0;
+void WObjAmnesia(HSD_ClassInfo *info) {
+    if (info == wobjDefaultClass) {
+        wobjDefaultClass = NULL;
     }
-    (*(void (**)(u32))(*(char **)(hsdWObj + 0x14) + 0x38))(self);
+    HSD_PARENT_INFO(&hsdWObj)->amnesia(info);
 }
 
 void WObjInfoInit(void) {
-    void WObjLoad(void *);
-    void WObjUpdateFunc(void *);
-    hsdInitClassInfo(hsdWObj, hsdObj, hsdWObj + 0x84, hsdWObj + 0x9C, 0x44, 0x20);
-    *(void **)(hsdWObj + 0x30) = WObjRelease;
-    *(void **)(hsdWObj + 0x38) = WObjAmnesia;
-    *(void **)(hsdWObj + 0x3C) = WObjLoad;
-    *(void **)(hsdWObj + 0x40) = WObjUpdateFunc;
+    hsdInitClassInfo(&hsdWObj, &hsdObj, (char *) &hsdWObj + 0x84, (char *) &hsdWObj + 0x9C, sizeof(HSD_WObjInfo), sizeof(HSD_WObj));
+    HSD_CLASS_INFO(&hsdWObj)->release = WObjRelease;
+    HSD_CLASS_INFO(&hsdWObj)->amnesia = WObjAmnesia;
+    hsdWObj.load = WObjLoad;
+    hsdWObj.update = WObjUpdateFunc;
 }

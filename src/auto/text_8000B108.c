@@ -62,13 +62,13 @@ void dbgReportStats(s32 arg0) {
         objHeapGetFree();
         objAllocGetUsed();
         objAllocGetFree();
-        if (gobjAllocData == NULL) {
+        if (&gobjAllocData == NULL) {
             __assert(p + 0x78, 0xCD, &lbl_801FD8B8);
         }
-        if (gobjAllocData == NULL) {
+        if (&gobjAllocData == NULL) {
             __assert(p + 0x78, 0xDD, &lbl_801FD8B8);
         }
-        if (gobjAllocData == NULL) {
+        if (&gobjAllocData == NULL) {
             __assert(p + 0x78, 0xED, &lbl_801FD8B8);
         }
         HSD_ObjDumpStat();

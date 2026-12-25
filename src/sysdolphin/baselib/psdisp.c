@@ -350,15 +350,15 @@ static inline void getVtxColor(HSD_Particle *p, GXColor *color) {
     }
 
 /* The matrix of a joint's scale, rotation and translation. */
-static inline void psMakeMtxSRT(Mtx mtx, Vec *scale, f32 *rot, Vec *translate) {
-    HSD_MtxSRT((f32 *) mtx, (f32 *) scale, rot, (f32 *) translate, NULL);
+static inline void psMakeMtxSRT(Mtx mtx, Vec *scale, Vec *rot, Vec *translate) {
+    HSD_MtxSRT(mtx, scale, rot, translate, NULL);
 }
 
 /* Rebuilds the joint's matrix; tmp and scl are work space. */
 #define UPDATE_APPSRT(p, tmp, scl)                                                                          \
     {                                                                                                       \
         if ((p)->appsrt->status != 2) {                                                                     \
-                          psMakeMtxSRT((p)->appsrt->mtx, &(p)->appsrt->scale, (p)->appsrt->rot, &(p)->appsrt->translate);     \
+                          psMakeMtxSRT((p)->appsrt->mtx, &(p)->appsrt->scale, (Vec *) (p)->appsrt->rot, &(p)->appsrt->translate);     \
         }                                                                                                   \
         if ((p)->appsrt->status == 1) {                                                                     \
             (p)->appsrt->status = 2;                                                                        \

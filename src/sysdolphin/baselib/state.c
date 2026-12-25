@@ -29,30 +29,22 @@ extern s32 stateZFunc;
 extern u8 stateZUpdate;
 extern u8 stateDstAlphaEnable;
 extern u8 stateDstAlpha;
-typedef struct _HSD_Chan {
-    struct _HSD_Chan *next;
-    s32 chan;
-    u32 flags;
-    GXColor amb_color;
-    GXColor mat_color;
-    u8 enable;
-    s32 amb_src;
-    s32 mat_src;
-    s32 light_mask;
-    s32 diff_fn;
-    s32 attn_fn;
-    void *aobj;
-} HSD_Chan;
-void HSD_SetupChannelMode(s32 rendermode) {
+extern struct {
+    /* 0x00 */ GXColor ambient;
+    /* 0x04 */ GXColor diffuse;
+    /* 0x08 */ GXColor specular;
+    /* 0x0C */ u8 alpha;
+    /* 0x10 */ f32 shininess;
+} lbl_801F9900;
+
+void HSD_SetupChannelMode(u32 rendermode) {
     static HSD_Chan specular_chan = { NULL, 1, 1, { 0, 0, 0, 0 }, { 255, 255, 255, 255 }, 1, 0, 0, 0, 2, 0, NULL };
     static HSD_Chan diffuse_chan = { NULL, 0, 0, { 0, 0, 0, 0 }, { 255, 255, 255, 255 }, 1, 0, 0, 0, 2, 1, NULL };
     static HSD_Chan alpha_chan = { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 1, 0, 0, 0, 2, 1, NULL };
     static HSD_Chan alpha_vtx_chan = { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 1, 0, 2, 1, NULL };
     static HSD_Chan color_const_chan = { NULL, 0, 0, { 0, 0, 0, 0 }, { 255, 255, 255, 255 }, 0, 0, 1, 0, 0, 2, NULL };
     static HSD_Chan alpha_const_chan = { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 255 }, 0, 0, 1, 0, 0, 2, NULL };
-    extern struct { GXColor ambient; GXColor diffuse; GXColor specular; f32 alpha; f32 shininess; } lbl_801F9900;
     extern GXColor lbl_801FF080;
-    extern void HSD_LObjSetup(HSD_LObj *, GXColor, f32);
     HSD_LObj *lobj;
     u32 color;
     u32 alpha;
@@ -129,54 +121,54 @@ void HSD_SetupChannelMode(s32 rendermode) {
     }
 }
 
-void HSD_SetupPEMode(s32 arg0, s32 arg1_) {
-    u8 *arg1 = (u8 *)arg1_;
-    s32 r3;
-    u8 r3b;
-    s32 r4;
-    if (arg1 != NULL) {
-        HSD_StateSetColorUpdate(arg1[0] & 1);
-        HSD_StateSetAlphaUpdate(arg1[0] & 2);
-        HSD_StateSetDstAlpha(arg1[0] & 4, arg1[3]);
-        HSD_StateSetBlendMode(arg1[4], arg1[5], arg1[6], arg1[7]);
-        HSD_StateSetZMode(arg1[0] & 0x10, arg1[8], arg1[0] & 0x20);
-        HSD_StateSetZCompLoc(arg1[0] & 8);
-        HSD_StateSetAlphaCompare(arg1[9], arg1[1], arg1[10], arg1[11], arg1[2]);
-        HSD_StateSetDither(arg1[0] & 0x40);
+void HSD_SetupPEMode(u32 rendermode, HSD_PEDesc *pe) {
+    s32 type;
+    u8 update;
+    s32 func;
+    if (pe != NULL) {
+        HSD_StateSetColorUpdate(pe->flags & 1);
+        HSD_StateSetAlphaUpdate(pe->flags & 2);
+        HSD_StateSetDstAlpha(pe->flags & 4, pe->dst_alpha);
+        HSD_StateSetBlendMode(pe->type, pe->src_factor, pe->dst_factor, pe->logic_op);
+        HSD_StateSetZMode(pe->flags & 0x10, pe->z_comp, pe->flags & 0x20);
+        HSD_StateSetZCompLoc(pe->flags & 8);
+        HSD_StateSetAlphaCompare(pe->alpha_comp0, pe->ref0, pe->alpha_op, pe->alpha_comp1, pe->ref1);
+        HSD_StateSetDither(pe->flags & 0x40);
         return;
     }
     HSD_StateSetColorUpdate(1);
     HSD_StateSetAlphaUpdate(0);
     HSD_StateSetDstAlpha(0, 0);
-    if (arg0 & 0x40000000) {
-        r3 = 1;
+    if (rendermode & 0x40000000) {
+        type = GX_BM_BLEND;
     } else {
-        r3 = 0;
+        type = GX_BM_NONE;
     }
-    HSD_StateSetBlendMode(r3, 4, 5, 0xF);
-    if (arg0 & 0x20000000) {
-        r3b = 0;
+    HSD_StateSetBlendMode(type, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_SET);
+    if (rendermode & 0x20000000) {
+        update = GX_FALSE;
     } else {
-        r3b = 1;
+        update = GX_TRUE;
     }
-    if (arg0 & 0x08000000) {
-        r4 = 7;
+    if (rendermode & 0x8000000) {
+        func = GX_ALWAYS;
     } else {
-        r4 = 3;
+        func = GX_LEQUAL;
     }
-    HSD_StateSetZMode(1, r4, r3b);
-    if ((u32)(arg0 & 0x20000000) == 0 && (u32)(arg0 & 0x40000000) != 0) {
+    HSD_StateSetZMode(1, func, update);
+    if (!(rendermode & 0x20000000) && (rendermode & 0x40000000)) {
         HSD_StateSetZCompLoc(0);
-        HSD_StateSetAlphaCompare(4, 0, 0, 4, 0);
+        HSD_StateSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_GREATER, 0);
     } else {
         HSD_StateSetZCompLoc(1);
-        HSD_StateSetAlphaCompare(7, 0, 0, 7, 0);
+        HSD_StateSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
     }
     HSD_StateSetDither(0);
 }
 
-void HSD_SetupRenderModeWithCustomPE(s32 arg0, s32 arg1) {
-    S_8013D7D8 s;
+/* A TEV stage that passes the material's color through, for materials without textures. */
+static inline void setupDefaultTevStage(void) {
+    HSD_TevDesc s;
     if (HSD_StateGetNumTevStages() == 0) {
         s.flags = 0;
         s.stage = HSD_StateAssignTev();
@@ -186,42 +178,35 @@ void HSD_SetupRenderModeWithCustomPE(s32 arg0, s32 arg1) {
         s.clr_op = 4;
         HSD_SetupTevStage(&s);
     }
-    HSD_SetupPEMode(arg0, arg1);
+}
+
+void HSD_SetupRenderModeWithCustomPE(u32 rendermode, HSD_PEDesc *pe) {
+    setupDefaultTevStage();
+    HSD_SetupPEMode(rendermode, pe);
     HSD_SetTevRegAll();
     HSD_StateSetNumTevStages();
     HSD_StateSetNumTexGens();
-    HSD_SetupChannelMode(arg0);
+    HSD_SetupChannelMode(rendermode);
 }
 
-void HSD_SetupRenderMode(s32 arg0) {
-    S_8013D7D8 s;
-    if (HSD_StateGetNumTevStages() == 0) {
-        s.flags = 0;
-        s.stage = HSD_StateAssignTev();
-        s.coord = 0xFF;
-        s.map = 0xFF;
-        s.color = 4;
-        s.clr_op = 4;
-        HSD_SetupTevStage(&s);
-    }
-    HSD_SetupPEMode(arg0, 0);
+void HSD_SetupRenderMode(u32 rendermode) {
+    setupDefaultTevStage();
+    HSD_SetupPEMode(rendermode, NULL);
     HSD_SetTevRegAll();
     HSD_StateSetNumTevStages();
     HSD_StateSetNumTexGens();
-    HSD_SetupChannelMode(arg0);
+    HSD_SetupChannelMode(rendermode);
 }
 
-void HSD_SetMaterialColor(s32 *arg0, s32 *arg1, s32 *arg2, f32 farg0) {
-    extern struct { s32 a; s32 b; s32 c; u8 d; } lbl_801F9900;
-    lbl_801F9900.a = *arg0;
-    lbl_801F9900.b = *arg1;
-    lbl_801F9900.c = *arg2;
-    lbl_801F9900.d = 255.0 * farg0;
+void HSD_SetMaterialColor(GXColor ambient, GXColor diffuse, GXColor specular, f32 alpha) {
+    lbl_801F9900.ambient = ambient;
+    lbl_801F9900.diffuse = diffuse;
+    lbl_801F9900.specular = specular;
+    lbl_801F9900.alpha = 255.0 * alpha;
 }
 
-void HSD_SetMaterialShininess(f32 farg0) {
-    extern f32 lbl_801F9900[];
-    lbl_801F9900[4] = farg0;
+void HSD_SetMaterialShininess(f32 shininess) {
+    lbl_801F9900.shininess = shininess;
 }
 
 void HSD_StateSetLineWidth(u8 arg0, s32 arg1) {

@@ -6,25 +6,11 @@
 #include "sysdolphin/baselib/objalloc.h"
 #include "sysdolphin/baselib/spline.h"
 
-typedef struct {
-    u8 pad0[0x10];
-    u8 flags;
-    u8 pad11;
-    u8 mode;
-    u8 id;
-    u8 pad14[6];
-    u16 count;
-    f32 a;
-    f32 b;
-    f32 c;
-    f32 d;
-    f32 e;
-} Fn145DDC;
-void *HSD_FObjGetAllocData(void) {
-    return fobjAllocData;
+HSD_ObjAllocData *HSD_FObjGetAllocData(void) {
+    return &fobjAllocData;
 }
 void HSD_FObjInitAllocData(void) {
-    HSD_ObjAllocInit(fobjAllocData, 0x30, 4);
+    HSD_ObjAllocInit(&fobjAllocData, 0x30, 4);
 }
 void HSD_FObjFree(HSD_FObj *fobj);
 void HSD_FObjRemove(HSD_FObj *fobj) {
@@ -44,46 +30,41 @@ u32 HSD_FObjSetState(HSD_FObj *fobj, u32 state) {
     }
     return state;
 }
-u32 HSD_FObjGetState(void *arg0) {
-    HSD_FObj *fobj = arg0;
+u32 HSD_FObjGetState(void *obj) {
+    HSD_FObj *fobj = obj; /* needs the copy: the functions that inline this have a smaller frame without it */
     if (fobj == NULL) {
         return 0;
     }
     return fobj->flags & 0xF;
 }
-void HSD_FObjReqAnimAll(Node145A40 *p, f32 arg) {
-    if (p != NULL) {
-        while (p != NULL) {
-            if (p != NULL) {
-                p->ad = p->ad_head;
-                p->time = (f32)p->startframe + arg;
-                p->op = 0;
-                p->op_intrp = 0;
-                p->flags &= ~0x40;
-                p->nb_pack = 0;
-                p->fterm = 0;
-                p->p0 = 0.0f;
-                p->p1 = 0.0f;
-                p->d0 = 0.0f;
-                p->d1 = 0.0f;
-                if (p != NULL) {
-                    p->flags = (p->flags & 0xF0) | 1;
-                }
+void HSD_FObjReqAnimAll(HSD_FObj *fobj, f32 frame) {
+    if (fobj != NULL) {
+        while (fobj != NULL) {
+            if (fobj != NULL) {
+                fobj->ad = fobj->ad_head;
+                fobj->time = (f32) fobj->startframe + frame;
+                fobj->op = 0;
+                fobj->op_intrp = 0;
+                fobj->flags &= ~0x40;
+                fobj->nb_pack = 0;
+                fobj->fterm = 0;
+                fobj->p0 = 0.0f;
+                fobj->p1 = 0.0f;
+                fobj->d0 = 0.0f;
+                fobj->d1 = 0.0f;
+                HSD_FObjSetState(fobj, 1);
             }
-            p = p->next;
+            fobj = fobj->next;
         }
     }
 }
-void HSD_FObjStopAnimAll(void *arg0, s32 arg1, s32 arg2, f32 farg0) {
-
-    for (; arg0 != NULL; arg0 = *(void **)arg0) {
-        if (arg0 != NULL) {
-            if (*(u8 *)((char *)arg0 + 0x12) == 6) {
-                HSD_FObjInterpretAnim(arg0, arg1, arg2, farg0);
+void HSD_FObjStopAnimAll(HSD_FObj *fobj, void *obj, HSD_ObjUpdateFunc update_func, f32 rate) {
+    for (; fobj != NULL; fobj = fobj->next) {
+        if (fobj != NULL) {
+            if (fobj->op_intrp == 6) {
+                HSD_FObjInterpretAnim(fobj, obj, update_func, rate);
             }
-            if (arg0 != NULL) {
-                *(u8 *)((char *)arg0 + 0x10) &= 0xF0;
-            }
+            HSD_FObjSetState(fobj, 0);
         }
     }
 }
@@ -151,56 +132,55 @@ s32 parsePackInfo(u8 **arg0) {
     } while (temp_r4_3 & 0x80);
     return var_r5;
 }
-void FObjLaunchKeyData(void *arg0) {
-    u8 *p = (u8 *)arg0;
-    if (!(p[0x10] & 0x40)) {
+void FObjLaunchKeyData(HSD_FObj *fobj) {
+    if (!(fobj->flags & 0x40)) {
         return;
     }
-    p[0x12] = p[0x11];
-    p[0x10] &= ~0x40;
-    p[0x10] |= 0x80;
-    *(f32 *)(p + 0x20) = *(f32 *)(p + 0x24);
+    fobj->op_intrp = fobj->op;
+    fobj->flags &= ~0x40;
+    fobj->flags |= 0x80;
+    fobj->p0 = fobj->p1;
 }
-void FObjUpdateAnim(Fn145DDC *p, s32 arg1, void (*cb)(s32, u8, f32 *)) {
-    f32 w[2];
-    f32 v;
-    if (cb == NULL) return;
-    switch (p->mode) {
+void FObjUpdateAnim(HSD_FObj *fobj, void *obj, HSD_ObjUpdateFunc update_func) {
+    f32 pad[2];
+    f32 val;
+    if (update_func == NULL) return;
+    switch (fobj->op_intrp) {
     case 6:
-        if (p->flags & 0x80) {
-            v = p->b;
-            p->flags &= ~0x80;
+        if (fobj->flags & 0x80) {
+            val = fobj->p0;
+            fobj->flags &= ~0x80;
             break;
         }
         return;
     case 1:
-        v = (p->a >= (f32)p->count) ? p->c : p->b;
+        val = (fobj->time >= (f32) fobj->fterm) ? fobj->p1 : fobj->p0;
         break;
     case 2:
-        if (p->flags & 0x20) {
-            p->flags &= ~0x20;
-            if (p->count != 0) {
-                p->d = (p->c - p->b) / (f32)p->count;
+        if (fobj->flags & 0x20) {
+            fobj->flags &= ~0x20;
+            if (fobj->fterm != 0) {
+                fobj->d0 = (fobj->p1 - fobj->p0) / (f32) fobj->fterm;
             } else {
-                p->d = 0.0f;
-                p->b = p->c;
+                fobj->d0 = 0.0f;
+                fobj->p0 = fobj->p1;
             }
         }
-        v = p->d * p->a + p->b;
+        val = fobj->d0 * fobj->time + fobj->p0;
         break;
     case 3:
     case 4:
     case 5:
-        if (p->count != 0) {
-            v = splGetHelmite(1.0 / p->count, p->a, p->b, p->c, p->d, p->e);
+        if (fobj->fterm != 0) {
+            val = splGetHelmite(1.0 / fobj->fterm, fobj->time, fobj->p0, fobj->p1, fobj->d0, fobj->d1);
         } else {
-            v = p->c;
+            val = fobj->p1;
         }
         break;
     default:
         break;
     }
-    cb(arg1, p->id, &v);
+    update_func(obj, fobj->obj_type, &val);
 }
 #define HSD_ASSERT(line, cond) ((cond) ? ((void)0) : __assert("fobj.c", line, #cond))
 enum {
@@ -311,9 +291,7 @@ static inline u32 FObjLoadData(HSD_FObj *fobj) {
     }
     return 0;
 }
-void HSD_FObjInterpretAnim(void *arg0, s32 arg1, s32 arg2, f32 rate) {
-    typedef void (*UpdateFunc)(s32, u8, f32 *);
-    HSD_FObj *fobj = arg0;
+void HSD_FObjInterpretAnim(HSD_FObj *fobj, void *obj, HSD_ObjUpdateFunc update_func, f32 rate) {
     f32 fterm = 0.0f;
     u32 state;
 
@@ -330,7 +308,7 @@ void HSD_FObjInterpretAnim(void *arg0, s32 arg1, s32 arg2, f32 rate) {
         case 6:
             fobj->time += fterm;
             FObjLaunchKeyData(fobj);
-            FObjUpdateAnim((void *)fobj, arg1, (UpdateFunc)arg2);
+            FObjUpdateAnim(fobj, obj, update_func);
             return;
         case 1:
         case 2:
@@ -338,7 +316,7 @@ void HSD_FObjInterpretAnim(void *arg0, s32 arg1, s32 arg2, f32 rate) {
             break;
         case 3:
             if (fobj->flags & 0x80) {
-                FObjUpdateAnim((void *)fobj, arg1, (UpdateFunc)arg2);
+                FObjUpdateAnim(fobj, obj, update_func);
             }
             state = FObjLoadWait(fobj);
             break;
@@ -349,7 +327,7 @@ void HSD_FObjInterpretAnim(void *arg0, s32 arg1, s32 arg2, f32 rate) {
                 HSD_FObjSetState(fobj, state = 3);
                 break;
             }
-            FObjUpdateAnim((void *)fobj, arg1, (UpdateFunc)arg2);
+            FObjUpdateAnim(fobj, obj, update_func);
             HSD_FObjSetState(fobj, state = 5);
             return;
         case 5:
@@ -360,10 +338,10 @@ void HSD_FObjInterpretAnim(void *arg0, s32 arg1, s32 arg2, f32 rate) {
         }
     }
 }
-void HSD_FObjInterpretAnimAll(void *arg0, s32 arg1, s32 arg2, f32 farg0) {
-    void *p;
-    for (p = arg0; p != NULL; p = *(void **)p) {
-        HSD_FObjInterpretAnim(p, arg1, arg2, farg0);
+void HSD_FObjInterpretAnimAll(HSD_FObj *fobj, void *obj, HSD_ObjUpdateFunc update_func, f32 rate) {
+    HSD_FObj *p;
+    for (p = fobj; p != NULL; p = p->next) {
+        HSD_FObjInterpretAnim(p, obj, update_func, rate);
     }
 }
 HSD_FObj *HSD_FObjLoadDesc(HSD_FObjDesc *desc) {
@@ -383,12 +361,12 @@ HSD_FObj *HSD_FObjLoadDesc(HSD_FObjDesc *desc) {
     }
     return NULL;
 }
-void *HSD_FObjAlloc(void) {
-    void *new = HSD_ObjAlloc(fobjAllocData);
+HSD_FObj *HSD_FObjAlloc(void) {
+    HSD_FObj *new = HSD_ObjAlloc(&fobjAllocData);
     HSD_ASSERT(0x2F3, new);
     memset(new, 0, sizeof(HSD_FObj));
     return new;
 }
 void HSD_FObjFree(HSD_FObj *fobj) {
-    HSD_ObjFree(fobjAllocData, (s32)fobj);
+    HSD_ObjFree(&fobjAllocData, fobj);
 }

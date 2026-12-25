@@ -2,9 +2,10 @@
 #define SYSDOLPHIN_BASELIB_GOBJPLINK_H
 
 #include "common.h"
+#include "sysdolphin/baselib/objalloc.h"
 #include "sysdolphin/baselib/gobj.h"
 
-extern char gobjAllocData[44];
+extern HSD_ObjAllocData gobjAllocData;
 
 HSD_GObj *GObj_Create(u16 classifier, u8 p_link, u8 priority);
 HSD_GObj *gobjCreateFirst(u16 classifier, u8 p_link, u8 priority);

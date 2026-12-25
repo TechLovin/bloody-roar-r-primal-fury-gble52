@@ -15,7 +15,6 @@ typedef struct PHead { u32 unk0; s16 count; u32 *pool; u32 unkC; PNode *unk10; P
 typedef struct PLnk { u32 unk0; struct PLnk **unk4; } PLnk;
 typedef struct PRing { u32 unk0; u32 unk4; PLnk *unk8; } PRing;
 typedef struct PFree { struct PFree *next; } PFree;
-typedef struct PEnt { u32 flags; u32 unk4; void *unk8; void *prev; void *next; char name[0x10]; u32 archive; u32 sceneData; u32 jcv; u32 motion; u32 particles; u32 unk38; u32 unk3C; } PEnt;
 extern PHead assetList;
 
 /* Debug reports are compiled out; their arguments are still evaluated. */
@@ -45,7 +44,7 @@ void assetInit(s32 arg0) {
 
 s32 assetFreeByData(u32 arg0, u32 arg1) {
     PNode *n;
-    PEnt *e;
+    Asset *e;
     PNode *next;
     s32 i = 0;
     if (assetList.pool == NULL) {
@@ -54,7 +53,7 @@ s32 assetFreeByData(u32 arg0, u32 arg1) {
     n = assetList.unk14;
     while ((u32)n->item != 1) {
         next = n->next;
-        e = (PEnt *)n->item;
+        e = (Asset *)n->item;
         if ((arg1 & 2) && e->motion == arg0) { assetFree((u32 *)e); i++; }
         if ((arg1 & 4) && e->particles == arg0) { assetFree((u32 *)e); i++; }
         if ((arg1 & 8) && e->unk38 == arg0) { assetFree((u32 *)e); i++; }
@@ -109,7 +108,7 @@ s32 assetFreeByFlags(u32 arg0, u32 arg1) {
 }
 
 u32 assetFree(u32 *arg0) {
-    PEnt *e = (PEnt *)arg0;
+    Asset *e = (Asset *)arg0;
     PNode *ret;
     PNode *b;
     PNode *a;
@@ -130,8 +129,8 @@ u32 assetFree(u32 *arg0) {
         assetFreeArchive((u8 *)e->archive);
         e->archive = 0;
     }
-    if (e->sceneData != 0U) {
-        e->sceneData = 0;
+    if (e->sceneData != NULL) {
+        e->sceneData = NULL;
     }
     if (e->jcv != 0U) {
         heapFree((Blk **) mainHeap, (void *)e->jcv);
@@ -183,9 +182,9 @@ s32 assetSetDefaultFlags(s32 arg0) {
     return old;
 }
 
-PEnt *assetNew(const char *name) {
+Asset *assetNew(const char *name) {
     PHead *h = &assetList;
-    PEnt *e;
+    Asset *e;
     PFree *f;
     PRing *r;
     u32 pad[2];
@@ -194,7 +193,7 @@ PEnt *assetNew(const char *name) {
     if (f == NULL) {
         e = NULL;
     } else {
-        e = (PEnt *)((u32 *)f + 1);
+        e = (Asset *)((u32 *)f + 1);
         *(PFree **)h->pool = f->next;
     }
     if (e == NULL) {
@@ -210,7 +209,7 @@ PEnt *assetNew(const char *name) {
     e->flags = 0;
     e->unk4 = 0;
     e->archive = 0;
-    e->sceneData = 0;
+    e->sceneData = NULL;
     e->jcv = 0;
     e->motion = 0;
     e->particles = 0;
@@ -304,13 +303,13 @@ static inline PNode *firstEntry(void) {
 }
 
 /* Entries only keep the last 15 characters of a name. */
-static inline PEnt *findEntry(const char *name) {
-    PEnt *e;
+static inline Asset *findEntry(const char *name) {
+    Asset *e;
     s32 len;
     s32 tail;
     char *entryName;
     PNode *n;
-    for (n = firstEntry(); (u32)(e = (PEnt *)n->item) != 1; n = n->next) {
+    for (n = firstEntry(); (u32)(e = (Asset *)n->item) != 1; n = n->next) {
         tail = (s32)name;
         entryName = e->name;
         len = strlen((char *)tail);
@@ -336,10 +335,10 @@ static inline void setExtension(char *path, const char *name, char *newExt) {
     strcat(path, newExt);
 }
 
-u8 *assetLoad(s32 arg0, s32 flags) {
+void *assetLoad(s32 arg0, s32 flags) {
     extern void txgRelocate(void *, s32);
     char path[0x100];
-    PEnt *ent = NULL;
+    Asset *ent = NULL;
     void *data;
 
     flags |= assetList.unk0;
@@ -364,26 +363,26 @@ u8 *assetLoad(s32 arg0, s32 flags) {
     if (!(flags & 0x2000)) {
         ent = findEntry(path);
         if (ent != NULL) {
-            return (u8 *) ent;
+            return ent;
         }
     }
     if ((flags & 0x1FU) == 0) {
         flags |= assetGetType((u8 *)arg0);
     }
     if (flags & 1) {
-        void *scene;
+        SceneData *scene;
         data = assetLoadArchive((s32) path, flags & 0x800);
         if (data == NULL) {
             return NULL;
         }
-        scene = (void *) HSD_ArchiveGetPublicAddress(data, (s32) ("scene_data"));
+        scene = (SceneData *) HSD_ArchiveGetPublicAddress(data, (s32) ("scene_data"));
         if (scene == NULL) {
             assetFreeArchive(data);
             return NULL;
         }
         ent = assetNew(path);
         ent->archive = (u32)data;
-        ent->sceneData = (u32)scene;
+        ent->sceneData = scene;
         ent->flags = flags;
         ent->jcv = 0;
         setExtension(path, (const char *)arg0, ".jcv");
@@ -465,7 +464,7 @@ u8 *assetLoad(s32 arg0, s32 flags) {
         ent->unk3C = (u32)data;
         ent->flags = flags;
     }
-    return (u8 *) ent;
+    return ent;
 }
 
 extern void archiveLoadFile(void);
@@ -489,13 +488,13 @@ void *assetLoadArchive(s32 a, u32 flags) {
 }
 
 void assetReport(s32 arg0) {
-    PEnt *e;
+    Asset *e;
     PNode *n = assetList.unk14;
-    while ((u32)(e = (PEnt *)n->item) != 1) {
+    while ((u32)(e = (Asset *)n->item) != 1) {
         if (e->archive != 0) {
             SCENE_REPORT(e->archive);
         }
-        if (e->sceneData != 0) {
+        if (e->sceneData != NULL) {
             SCENE_REPORT(e->sceneData);
         }
         if (e->motion != 0) {
@@ -513,8 +512,8 @@ void assetReport(s32 arg0) {
         if (arg0 != 0 && e->archive != 0) {
             assetReportArchive((void *)e->archive);
         }
-        if (arg0 != 0 && e->sceneData != 0) {
-            assetReportScene((u32 **)e->sceneData);
+        if (arg0 != 0 && e->sceneData != NULL) {
+            assetReportScene(e->sceneData);
         }
         if (arg0 != 0 && e->motion != 0) {
             assetReportMot((void *)e->motion);
@@ -529,33 +528,26 @@ void assetReport(s32 arg0) {
 void assetReportArchive(void *data) {
 }
 
-typedef struct SceneData {
-    void **models;
-    void *camera;
-    void **lights;
-    void *fog;
-} SceneData;
-
-static inline void reportSceneList(void **list) {
+static inline void reportSceneList(void *arg0) {
+    void **list = arg0;
     void **obj;
     for (obj = list; *list != NULL; obj++, list++) {
         SCENE_REPORT("%x\n", *(u32 *)*obj);
     }
 }
 
-void assetReportScene(u32 **a) {
-    SceneData *scene = (SceneData *)a;
+void assetReportScene(SceneData *scene) {
     if (scene->models != NULL) {
         reportSceneList(scene->models);
     }
     if (scene->lights != NULL) {
         reportSceneList(scene->lights);
     }
-    if (scene->camera != NULL) {
-        SCENE_REPORT("camera %x\n", scene->camera);
+    if (scene->cameras != NULL) {
+        SCENE_REPORT("camera %x\n", scene->cameras);
     }
-    if (scene->fog != NULL) {
-        SCENE_REPORT("fog %x\n", scene->fog);
+    if (scene->fogs != NULL) {
+        SCENE_REPORT("fog %x\n", scene->fogs);
     }
 }
 

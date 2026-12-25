@@ -898,7 +898,7 @@ void sysInitHSD(void) {
     sp[0] = 0x3F;
     sp[2] = 3;
     HSD_GObjInit((HSD_GObjLibInitDataType *) sp);
-    HSD_ObjAllocAddFree(gobjAllocData, 0x226);
+    HSD_ObjAllocAddFree(&gobjAllocData, 0x226);
     HSD_ObjAllocAddFree(HSD_AObjGetAllocData(), 0x28A);
     HSD_ObjAllocAddFree(HSD_FObjGetAllocData(), 0xBB8);
     HSD_ObjAllocAddFree(HSD_IDGetAllocData(), 0x578);

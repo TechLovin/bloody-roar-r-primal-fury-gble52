@@ -2,13 +2,30 @@
 #define SYSDOLPHIN_BASELIB_STATE_H
 
 #include "common.h"
+#include "dolphin/gx.h"
 
-void HSD_SetupChannelMode(s32 rendermode);
-void HSD_SetupPEMode(s32 arg0, s32 arg1_);
-void HSD_SetupRenderModeWithCustomPE(s32 arg0, s32 arg1);
-void HSD_SetupRenderMode(s32 arg0);
-void HSD_SetMaterialColor(s32 *arg0, s32 *arg1, s32 *arg2, f32 farg0);
-void HSD_SetMaterialShininess(f32 farg0);
+/* Pixel engine settings of a material that does not use the standard ones. */
+typedef struct HSD_PEDesc {
+    /* 0x00 */ u8 flags;
+    /* 0x01 */ u8 ref0;
+    /* 0x02 */ u8 ref1;
+    /* 0x03 */ u8 dst_alpha;
+    /* 0x04 */ u8 type;
+    /* 0x05 */ u8 src_factor;
+    /* 0x06 */ u8 dst_factor;
+    /* 0x07 */ u8 logic_op;
+    /* 0x08 */ u8 z_comp;
+    /* 0x09 */ u8 alpha_comp0;
+    /* 0x0A */ u8 alpha_op;
+    /* 0x0B */ u8 alpha_comp1;
+} HSD_PEDesc;
+
+void HSD_SetupChannelMode(u32 rendermode);
+void HSD_SetupPEMode(u32 rendermode, HSD_PEDesc *pe);
+void HSD_SetupRenderModeWithCustomPE(u32 rendermode, HSD_PEDesc *pe);
+void HSD_SetupRenderMode(u32 rendermode);
+void HSD_SetMaterialColor(GXColor ambient, GXColor diffuse, GXColor specular, f32 alpha);
+void HSD_SetMaterialShininess(f32 shininess);
 void HSD_StateSetLineWidth(u8 arg0, s32 arg1);
 void HSD_StateSetCullMode(s32 arg0);
 void HSD_StateSetBlendMode(s32 arg0, s32 arg1, s32 arg2, s32 arg3);

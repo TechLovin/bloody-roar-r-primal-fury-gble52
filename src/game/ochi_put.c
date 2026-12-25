@@ -86,7 +86,7 @@ typedef struct Obj94B6C {
     u8 pad68[0xA8 - 0x68];
     s32 fA8;
     s32 fAC;
-    s32 jobj;
+    HSD_JObj *jobj;
     s32 fB4;
     s32 fB8;
     s16 fBC;
@@ -130,7 +130,7 @@ static inline void GXColor4u8_(u8 r, u8 g, u8 b, u8 a) {
 extern char lbl_801FEAF8;
 extern char lbl_801FEB00;
 
-static inline s32 eobj_check4(EObjOchiPut *o) {
+static inline s32 eobj_check4(HSD_JObj *o) {
     s32 r;
     if (o == NULL) {
         __assert(&lbl_801FEAF8, 0x232, &lbl_801FEB00);
@@ -142,7 +142,7 @@ static inline s32 eobj_check4(EObjOchiPut *o) {
     return r;
 }
 
-static inline void eobj_setTranslate(EObjOchiPut *o, V3_92294 *translate) {
+static inline void eobj_setTranslate(HSD_JObj *o, Vec *translate) {
     if (o == NULL) {
         __assert(&lbl_801FEAF8, 0x392, &lbl_801FEB00);
     }
@@ -158,7 +158,6 @@ static inline void eobj_setTranslate(EObjOchiPut *o, V3_92294 *translate) {
 
 typedef struct F92E04Sub { u32 flags; u8 pad4[0x3C]; } F92E04Sub;
 typedef struct F92E04B { u8 pad0[0x1C]; f32 f1C; u8 pad20[8]; f32 f28; u8 pad2C[4]; void *f30; F92E04Sub *f34; } F92E04B;
-typedef struct F92E04A { u8 pad0[0x14]; u32 flags; u8 pad18[8]; f32 rotY; u8 pad24[0x18]; f32 f3C; } F92E04A;
 
 void viewDrawTexture(F915Obj *obj) {
     f32 vmtx[3][4];
@@ -220,7 +219,7 @@ void viewDrawTexture(F915Obj *obj) {
 void viewDrawJoint(void *arg0) {
     u8 sp14[0x30];
     s32 sp8[1];
-    EObjOchiPut *p = arg0;
+    HSD_JObj *p = arg0;
     f32 x, y, z;
 
     sp8[0] = 0;
@@ -229,9 +228,9 @@ void viewDrawJoint(void *arg0) {
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp14);
     GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
     GXBegin(0xA8, 0, 2);
-    z = *(f32 *)((char *)p + 0x70);
-    y = *(f32 *)((char *)p + 0x60);
-    x = *(f32 *)((char *)p + 0x50);
+    z = p->mtx[2][3];
+    y = p->mtx[1][3];
+    x = p->mtx[0][3];
     PV_80091CEC(x, y, z, 0x40, 0x40, 0x40, 0xFF)
     PV_80091CEC(x, 0.0f, z, 0x40, 0x40, 0x40, 0xFF)
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp14);
@@ -240,7 +239,7 @@ void viewDrawJoint(void *arg0) {
             HSD_JObjSetupMatrixSub(p);
         }
     }
-    PSMTXConcat((f32 (*)[4]) sp14, (f32 (*)[4]) ((char *)p + 0x44), (f32 (*)[4]) sp14);
+    PSMTXConcat((f32 (*)[4]) sp14, p->mtx, (f32 (*)[4]) sp14);
     GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
     GXBegin(0xA8, 0, 6);
     PV_80091CEC(0.0f, 0.0f, 0.0f, 0xFF, 0, 0, 0xFF)
@@ -429,27 +428,27 @@ void viewCamApply(s32 arg0, f32 *arg1) {
 typedef struct DebugCam {
     s32 unk0;
     s16 mode;
-    V3_92294 eye;
-    V3_92294 interest;
+    Vec eye;
+    Vec interest;
     f32 speed;
     f32 fov;
     f32 roll;
 } DebugCam;
 
 static inline f32 debugCam_getDistance(DebugCam *cam) {
-    V3_92294 d;
+    Vec d;
     PSVECSubtract((Vec *) &cam->interest, (Vec *) &cam->eye, (Vec *) &d);
     return PSVECMag((Vec *) &d);
 }
 
-static inline void debugCam_getDir(DebugCam *cam, V3_92294 *dir) {
+static inline void debugCam_getDir(DebugCam *cam, Vec *dir) {
     PSVECSubtract((Vec *) &cam->interest, (Vec *) &cam->eye, (Vec *) dir);
     PSVECNormalize((Vec *) dir, (Vec *) dir);
 }
 
-static inline void debugCam_getRight(DebugCam *cam, V3_92294 *right) {
-    V3_92294 up;
-    V3_92294 dir;
+static inline void debugCam_getRight(DebugCam *cam, Vec *right) {
+    Vec up;
+    Vec dir;
     debugCam_getDir(cam, &dir);
     viewCamGetUp((s32)cam, &up);
     PSVECCrossProduct((Vec *) &up, (Vec *) &dir, (Vec *) right);
@@ -458,7 +457,7 @@ static inline void debugCam_getRight(DebugCam *cam, V3_92294 *right) {
 
 /* Move the eye towards or away from the interest. */
 static void debugCam_dolly(DebugCam *cam, f32 amount) {
-    V3_92294 dir;
+    Vec dir;
     f32 dist;
     if (0.0f != amount) {
         debugCam_getDir(cam, &dir);
@@ -488,8 +487,8 @@ static inline f32 debugCam_getFovRad(DebugCam *cam) {
 
 /* Move the eye and the interest parallel to the screen. */
 static inline void debugCam_track(DebugCam *cam, f32 dx, f32 dy) {
-    V3_92294 right;
-    V3_92294 up;
+    Vec right;
+    Vec up;
     f32 dist;
     f32 scale;
     if (0.0f != dx || 0.0f != dy) {
@@ -574,10 +573,10 @@ void viewCamUpdate(HSD_GObj *gobj) {
     case 6: dbgPrintf("<CAMERA> Reset\n"); break;
     }
     if (cam->mode != 0) {
-        V3_92294 eyeVec;
-        V3_92294 axisY = { 0.0f, 1.0f, 0.0f };
-        V3_92294 v;
-        V3_92294 axisX = { -1.0f, 0.0f, 0.0f };
+        Vec eyeVec;
+        Vec axisY = { 0.0f, 1.0f, 0.0f };
+        Vec v;
+        Vec axisX = { -1.0f, 0.0f, 0.0f };
         f32 fov;
         f32 roll;
         f32 angY;
@@ -670,24 +669,7 @@ void viewCamFree(void) {
     }
 }
 
-typedef struct HSD_WObjDesc {
-    char *class_name;
-    f32 pos[3];
-    void *robjdesc;
-} HSD_WObjDesc;
-
-typedef struct HSD_LObjDesc {
-    char *class_name;
-    struct HSD_LObjDesc *next;
-    u16 flags;
-    u16 attnflags;
-    u8 color[4];
-    HSD_WObjDesc *position;
-    HSD_WObjDesc *interest;
-    f32 *u;
-} HSD_LObjDesc;
-
-extern f32 lbl_801FEB10;
+extern HSD_LightAttn lbl_801FEB10;
 HSD_WObjDesc viewLightPos = { NULL, { 0.57f, 0.57f, 0.57f }, NULL };
 HSD_LObjDesc viewLightDesc = { NULL, NULL, 0xD, 0, { 255, 255, 255, 255 }, &viewLightPos, NULL, &lbl_801FEB10 };
 HSD_LObjDesc viewAmbientDesc = { NULL, &viewLightDesc, 0, 0, { 255, 0, 0, 255 }, NULL, NULL, NULL };
@@ -697,20 +679,20 @@ void viewLightCreate(void *arg0) {
     HSD_GObj *h2;
     HSD_GObj *h;
     s32 i;
-    s32 r;
-    s32 s;
+    HSD_LObj *lobj;
+    HSD_LObj *def;
     if (arg0 != 0) {
         for (i = 0;; i++) {
-            r = lightLoad(arg0, i, 0);
-            if (r == 0) break;
+            lobj = lightLoad(arg0, i, 0);
+            if (lobj == NULL) break;
             h = GObj_Create(0x6000, 10, 0x80);
-            gobjSetObj(h, gobjKindLObj, (void *) r);
+            gobjSetObj(h, gobjKindLObj, lobj);
             GObj_SetupGXLink(h, lightGXProc, 0, 0x80);
         }
     } else {
         h2 = GObj_Create(0x6000, 10, 0x80);
-        s = (s32) HSD_LObjLoadDesc((void **) &viewAmbientDesc);
-        gobjSetObj(h2, gobjKindLObj, (void *) s);
+        def = HSD_LObjLoadDesc(&viewAmbientDesc);
+        gobjSetObj(h2, gobjKindLObj, def);
         GObj_SetupGXLink(h2, lightGXProc, 0, 0x80);
     }
 }
@@ -727,7 +709,7 @@ void viewModelFreeData(void *data) {
 }
 
 void viewModelUpdate(HSD_GObj *gobj) {
-    F92E04A *a = gobj->hsd_obj;
+    HSD_JObj *a = gobj->hsd_obj;
     F92E04B *b = gobj->user_data;
     f32 f, x;
     s32 k[2];
@@ -736,10 +718,10 @@ void viewModelUpdate(HSD_GObj *gobj) {
         if (a == NULL) {
             __assert(&lbl_801FEAF8, 0x40F, &lbl_801FEB00);
         }
-        a->rotY = a->rotY + f;
+        a->rotate.y = a->rotate.y + f;
         if (!(a->flags & 0x2000000)) {
             if (a != NULL) {
-                if (!eobj_check4((EObjOchiPut *)a)) {
+                if (!eobj_check4(a)) {
                     HSD_JObjSetMtxDirtySub(a);
                 }
             }
@@ -748,7 +730,7 @@ void viewModelUpdate(HSD_GObj *gobj) {
         if (a == NULL) {
             __assert(&lbl_801FEAF8, 0x3EC, &lbl_801FEB00);
         }
-        x = b->f1C + a->f3C;
+        x = b->f1C + a->translate.y;
         f = x;
         if (x < 0.0f) {
             f = f - b->f1C;
@@ -757,10 +739,10 @@ void viewModelUpdate(HSD_GObj *gobj) {
         if (a == NULL) {
             __assert(&lbl_801FEAF8, 0x3B1, &lbl_801FEB00);
         }
-        a->f3C = f;
+        a->translate.y = f;
         if (!(a->flags & 0x2000000)) {
             if (a != NULL) {
-                if (!eobj_check4((EObjOchiPut *)a)) {
+                if (!eobj_check4(a)) {
                     HSD_JObjSetMtxDirtySub(a);
                 }
             }
@@ -785,7 +767,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
     extern char lbl_801FEB14;
     extern char lbl_801FEB18;
     extern char lbl_801FEB1C;
-    V3_92294 pos;
+    Vec pos;
     char name[0x100];
     s32 i, end;
     s32 *grid = viewModelGrid;
@@ -798,7 +780,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
     }
     for (; i < end; i++) {
         u32 *obj = modelCreate(arg0, i, 0x800);
-        EObjOchiPut *p;
+        HSD_JObj *p;
         HSD_GObj *r;
         F92E04B *w;
         u32 *q;
@@ -806,7 +788,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
         s32 *gz;
         s32 x;
         if (obj == NULL) break;
-        p = *(EObjOchiPut **)((char *)obj + 0x30);
+        p = *(HSD_JObj **)((char *)obj + 0x30);
         obj[0] |= 0x20;
         *(HSD_GObj **)((char *)obj + 0x2C) = GObj_Create(0x8000, 0x1E, 0x80);
         r = *(HSD_GObj **)((char *)obj + 0x2C);
@@ -937,7 +919,7 @@ typedef struct ModelSlot {
     u8 pad44[0x30];
     f32 mtx[3][4];
     u8 padA4[4];
-    EObjOchiPut *obj;
+    HSD_JObj *obj;
     u8 *joint;
     u32 *dobj;
 } ModelSlot;
@@ -949,35 +931,35 @@ typedef struct Model {
 } Model;
 
 
-static inline void *eobj_getRObj(EObjOchiPut *o) {
+static inline void *eobj_getRObj(HSD_JObj *o) {
     if (o == NULL) {
         __assert(&lbl_801FEAF8, 0x193, &lbl_801FEB00);
     }
     return o->robj;
 }
 
-static inline void eobj_getRotation(EObjOchiPut *o, Quat_93714 *rotate) {
+static inline void eobj_getRotation(HSD_JObj *o, Quaternion *rotate) {
     if (o == NULL) {
         __assert(&lbl_801FEAF8, 0x2B9, &lbl_801FEB00);
     }
     *rotate = o->rotate;
 }
 
-static inline void eobj_getScale(EObjOchiPut *o, V3_92294 *scale) {
+static inline void eobj_getScale(HSD_JObj *o, Vec *scale) {
     if (o == NULL) {
         __assert(&lbl_801FEAF8, 0x335, &lbl_801FEB00);
     }
     *scale = o->scale;
 }
 
-static inline void eobj_getTranslate(EObjOchiPut *o, V3_92294 *translate) {
+static inline void eobj_getTranslate(HSD_JObj *o, Vec *translate) {
     if (o == NULL) {
         __assert(&lbl_801FEAF8, 0x3D1, &lbl_801FEB00);
     }
     *translate = o->translate;
 }
 
-static inline f32 (*eobj_getMtx(EObjOchiPut *o))[4] {
+static inline f32 (*eobj_getMtx(HSD_JObj *o))[4] {
     if (o == NULL) {
         __assert(&lbl_801FEAF8, 0x476, &lbl_801FEB00);
     }
@@ -985,7 +967,7 @@ static inline f32 (*eobj_getMtx(EObjOchiPut *o))[4] {
     return o->mtx;
 }
 
-static inline void setCameraTargetJObj(EObjOchiPut *o) {
+static inline void setCameraTargetJObj(HSD_JObj *o) {
     u8 *cam = HSD_GObjGetUserData(gobjFind(0));
     f32 (*mtx)[4] = eobj_getMtx(o);
     *(f32 *)(cam + 0x14) = mtx[0][3];
@@ -1076,7 +1058,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
     extern char lbl_801FEB70;
     Obj94B6C *menu = arg0;
     Model *model;
-    EObjOchiPut *jobj;
+    HSD_JObj *jobj;
     f32 value[4];
     f32 step[4] = { 0.1f, 0.05f, 1.0f, 0.01f };
     ModelSlot *slot;
@@ -1170,9 +1152,9 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
             if (padAll.pressed & 0x800) {
                 if (jobj != NULL) {
                     if (jobj->flags & 0x10) {
-                        HSD_JObjClearFlagsAll((N14C1B8 *) jobj, 0x10);
+                        HSD_JObjClearFlagsAll((HSD_JObj *) jobj, 0x10);
                     } else {
-                        HSD_JObjSetFlagsAll((N14C1B8 *) jobj, 0x10);
+                        HSD_JObjSetFlagsAll((HSD_JObj *) jobj, 0x10);
                     }
                 }
             }
@@ -1242,18 +1224,18 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         break;
     case 0x1FF:
         menu->fAC = 0;
-        if ((EObjOchiPut *)menu->jobj != NULL) {
-            menu->jobj = 0;
+        if (menu->jobj != NULL) {
+            menu->jobj = NULL;
         }
         dbgPrintf((const char *) &lbl_801FEB54);
         if (menu->bone >= 0) {
-            EObjOchiPut *obj;
+            HSD_JObj *obj;
             slot = &model->slots[menu->bone];
             obj = slot->obj;
             if (slot->obj != NULL) {
-                V3_92294 rot;
-                Quat_93714 quat;
-                V3_92294 v;
+                Vec rot;
+                Quaternion quat;
+                Vec v;
                 f32 pos[3];
                 s32 angle;
                 u8 *joint = slot->joint;
@@ -1296,7 +1278,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
                 dbgPrintf(&lbl_801FEB78);
                 printVec(pos);
                 dbgPrintf("ROLL(%4.2f)\n", 0.0054931640625f * (f32)angle);
-                menu->jobj = (s32)obj;
+                menu->jobj = obj;
                 menu->fAC = (s32)obj;
             } else {
                 u32 *dobj = slot->dobj;
@@ -1310,7 +1292,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
     return 0;
 }
 
-void jobjSetupDirtyMtx(EObjOchiPut *o) {
+void jobjSetupDirtyMtx(HSD_JObj *o) {
     if (o == NULL || !eobj_check4(o)) {
         return;
     }
@@ -1323,7 +1305,7 @@ void jobjSetupDirtyMtx(EObjOchiPut *o) {
 
 #define DR (*(char **)(DO + 0x5C))
 
-void viewCountPObj(EObjOchiPut *o) {
+void viewCountPObj(HSD_JObj *o) {
     typedef struct N3 { void *a; struct N3 *next; void *c; } N3;
     s32 ok;
     N3 *n;
@@ -1333,8 +1315,8 @@ void viewCountPObj(EObjOchiPut *o) {
         ok = 1;
     }
     if (ok != 0) {
-        if (o->dobj != NULL) {
-            for (n = o->dobj; n != NULL; n = n->next) {
+        if (o->u.dobj != NULL) {
+            for (n = o->u.dobj; n != NULL; n = n->next) {
                 void **c = *(void ***)((u8 *)n + 8);
                 if (c != NULL && c[2] != NULL) {
                     u8 *q = c[2];
@@ -1348,7 +1330,7 @@ void viewCountPObj(EObjOchiPut *o) {
     }
 }
 
-void viewFindPObj(EObjOchiPut *o) {
+void viewFindPObj(HSD_JObj *o) {
     typedef struct N3 { void *a; struct N3 *next; void *c; } N3;
     s32 ok;
     N3 *n;
@@ -1358,8 +1340,8 @@ void viewFindPObj(EObjOchiPut *o) {
         ok = 1;
     }
     if (ok != 0) {
-        if (o->dobj != NULL) {
-            for (n = o->dobj; n != NULL; n = n->next) {
+        if (o->u.dobj != NULL) {
+            for (n = o->u.dobj; n != NULL; n = n->next) {
                 void **c = *(void ***)((u8 *)n + 8);
                 if (c != NULL && c[2] != NULL) {
                     u8 *q = c[2];
@@ -1477,15 +1459,15 @@ void viewMenuUpdate(HSD_GObj *gobj) {
     }
     if (*(u32 *)(obj + 0xAC) != 0 && *(s16 *)(obj + 0xC4) != 0) {
         HSD_GObj *t = gobjFind(0);
-        struct EObjOchiPut *q = *(struct EObjOchiPut **)(obj + 0xAC);
+        HSD_JObj *q = *(HSD_JObj **)(obj + 0xAC);
         u8 *r = t->user_data;
         if (!q) {
             __assert(&lbl_801FEAF8, 0x476, &lbl_801FEB00);
         }
         jobjSetupDirtyMtx(q);
-        *(f32 *)(r + 0x14) = *(f32 *)((u8 *)q + 0x50);
-        *(f32 *)(r + 0x18) = *(f32 *)((u8 *)q + 0x60);
-        *(f32 *)(r + 0x1C) = *(f32 *)((u8 *)q + 0x70);
+        *(f32 *)(r + 0x14) = q->mtx[0][3];
+        *(f32 *)(r + 0x18) = q->mtx[1][3];
+        *(f32 *)(r + 0x1C) = q->mtx[2][3];
     }
 }
 #pragma pop
@@ -1724,7 +1706,7 @@ static inline s32 countJObj_800953E4(char *obj) {
         return 0;
     }
     viewPObjCount = 0;
-    HSD_JObjWalkTree(jobj, (void (*)(Nd *, s32, s32)) viewCountPObj, 0);
+    HSD_JObjWalkTree(jobj, (HSD_JObjWalkTreeCallback) viewCountPObj, NULL);
     return viewPObjCount;
 }
 
@@ -1736,7 +1718,7 @@ static inline s32 findJObj_800953E4(char *obj, s32 index) {
     viewPObjWanted = index;
     viewPObjCount = 0;
     viewPObjFound = 0;
-    HSD_JObjWalkTree(jobj, (void (*)(Nd *, s32, s32)) viewFindPObj, 0);
+    HSD_JObjWalkTree(jobj, (HSD_JObjWalkTreeCallback) viewFindPObj, NULL);
     return (s32) viewPObjFound;
 }
 

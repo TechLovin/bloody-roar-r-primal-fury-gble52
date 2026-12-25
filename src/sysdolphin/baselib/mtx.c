@@ -6,8 +6,8 @@
 #include "dolphin/mtx.h"
 #include "math.h"
 
-extern char mtxAllocData[];
-extern char vecAllocData[];
+extern HSD_ObjAllocData mtxAllocData;
+extern HSD_ObjAllocData vecAllocData;
 extern s32 lbl_801FF230;
 
 static inline f32 sqrt_80143A90(f32 d) {
@@ -46,236 +46,230 @@ static inline f32 asin_801531F0(f32 x) {
 }
 
 
-void HSD_MtxInverseConcat(f32 *m, f32 *b, f32 *o) {
-    f32 tmp[12];
+void HSD_MtxInverseConcat(Mtx m, Mtx b, Mtx o) {
+    Mtx tmp;
     f32 det;
     f32 m00, m01, m02, m03;
     f32 m10, m11, m12, m13;
     f32 m20, m21, m22, m23;
 
-    det = m[10] * (m[0] * m[5]) + m[8] * (m[1] * m[6]) + m[9] * (m[2] * m[4])
-        - m[2] * (m[8] * m[5]) - m[10] * (m[4] * m[1]) - m[6] * (m[0] * m[9]);
+    det = m[2][2] * (m[0][0] * m[1][1]) + m[2][0] * (m[0][1] * m[1][2]) + m[2][1] * (m[0][2] * m[1][0])
+        - m[0][2] * (m[2][0] * m[1][1]) - m[2][2] * (m[1][0] * m[0][1]) - m[1][2] * (m[0][0] * m[2][1]);
     if (0.0f != det) {
         det = 1.0f / det;
-        m00 = det * (m[5] * m[10] - m[9] * m[6]);
-        m01 = det * -(m[1] * m[10] - m[9] * m[2]);
-        m02 = det * (m[1] * m[6] - m[5] * m[2]);
-        m10 = det * -(m[4] * m[10] - m[8] * m[6]);
-        m11 = det * (m[0] * m[10] - m[8] * m[2]);
-        m12 = det * -(m[0] * m[6] - m[4] * m[2]);
-        m20 = det * (m[4] * m[9] - m[8] * m[5]);
-        m21 = det * -(m[0] * m[9] - m[8] * m[1]);
-        m22 = det * (m[0] * m[5] - m[4] * m[1]);
-        m03 = -m00 * m[3] - m01 * m[7] - m02 * m[11];
-        m13 = -m10 * m[3] - m11 * m[7] - m12 * m[11];
-        m23 = -m20 * m[3] - m21 * m[7] - m22 * m[11];
+        m00 = det * (m[1][1] * m[2][2] - m[2][1] * m[1][2]);
+        m01 = det * -(m[0][1] * m[2][2] - m[2][1] * m[0][2]);
+        m02 = det * (m[0][1] * m[1][2] - m[1][1] * m[0][2]);
+        m10 = det * -(m[1][0] * m[2][2] - m[2][0] * m[1][2]);
+        m11 = det * (m[0][0] * m[2][2] - m[2][0] * m[0][2]);
+        m12 = det * -(m[0][0] * m[1][2] - m[1][0] * m[0][2]);
+        m20 = det * (m[1][0] * m[2][1] - m[2][0] * m[1][1]);
+        m21 = det * -(m[0][0] * m[2][1] - m[2][0] * m[0][1]);
+        m22 = det * (m[0][0] * m[1][1] - m[1][0] * m[0][1]);
+        m03 = -m00 * m[0][3] - m01 * m[1][3] - m02 * m[2][3];
+        m13 = -m10 * m[0][3] - m11 * m[1][3] - m12 * m[2][3];
+        m23 = -m20 * m[0][3] - m21 * m[1][3] - m22 * m[2][3];
         if (m == o || b == o) {
-            tmp[0] = m00 * b[0] + m01 * b[4] + m02 * b[8];
-            tmp[1] = m00 * b[1] + m01 * b[5] + m02 * b[9];
-            tmp[2] = m00 * b[2] + m01 * b[6] + m02 * b[10];
-            tmp[3] = m03 + (m00 * b[3] + m01 * b[7] + m02 * b[11]);
-            tmp[4] = m10 * b[0] + m11 * b[4] + m12 * b[8];
-            tmp[5] = m10 * b[1] + m11 * b[5] + m12 * b[9];
-            tmp[6] = m10 * b[2] + m11 * b[6] + m12 * b[10];
-            tmp[7] = m13 + (m10 * b[3] + m11 * b[7] + m12 * b[11]);
-            tmp[8] = m20 * b[0] + m21 * b[4] + m22 * b[8];
-            tmp[9] = m20 * b[1] + m21 * b[5] + m22 * b[9];
-            tmp[10] = m20 * b[2] + m21 * b[6] + m22 * b[10];
-            tmp[11] = m23 + (m20 * b[3] + m21 * b[7] + m22 * b[11]);
-            PSMTXCopy((f32 (*)[4]) tmp, (f32 (*)[4]) o);
+            tmp[0][0] = m00 * b[0][0] + m01 * b[1][0] + m02 * b[2][0];
+            tmp[0][1] = m00 * b[0][1] + m01 * b[1][1] + m02 * b[2][1];
+            tmp[0][2] = m00 * b[0][2] + m01 * b[1][2] + m02 * b[2][2];
+            tmp[0][3] = m03 + (m00 * b[0][3] + m01 * b[1][3] + m02 * b[2][3]);
+            tmp[1][0] = m10 * b[0][0] + m11 * b[1][0] + m12 * b[2][0];
+            tmp[1][1] = m10 * b[0][1] + m11 * b[1][1] + m12 * b[2][1];
+            tmp[1][2] = m10 * b[0][2] + m11 * b[1][2] + m12 * b[2][2];
+            tmp[1][3] = m13 + (m10 * b[0][3] + m11 * b[1][3] + m12 * b[2][3]);
+            tmp[2][0] = m20 * b[0][0] + m21 * b[1][0] + m22 * b[2][0];
+            tmp[2][1] = m20 * b[0][1] + m21 * b[1][1] + m22 * b[2][1];
+            tmp[2][2] = m20 * b[0][2] + m21 * b[1][2] + m22 * b[2][2];
+            tmp[2][3] = m23 + (m20 * b[0][3] + m21 * b[1][3] + m22 * b[2][3]);
+            PSMTXCopy(tmp, o);
         } else {
-            o[0] = m00 * b[0] + m01 * b[4] + m02 * b[8];
-            o[1] = m00 * b[1] + m01 * b[5] + m02 * b[9];
-            o[2] = m00 * b[2] + m01 * b[6] + m02 * b[10];
-            o[3] = m03 + (m00 * b[3] + m01 * b[7] + m02 * b[11]);
-            o[4] = m10 * b[0] + m11 * b[4] + m12 * b[8];
-            o[5] = m10 * b[1] + m11 * b[5] + m12 * b[9];
-            o[6] = m10 * b[2] + m11 * b[6] + m12 * b[10];
-            o[7] = m13 + (m10 * b[3] + m11 * b[7] + m12 * b[11]);
-            o[8] = m20 * b[0] + m21 * b[4] + m22 * b[8];
-            o[9] = m20 * b[1] + m21 * b[5] + m22 * b[9];
-            o[10] = m20 * b[2] + m21 * b[6] + m22 * b[10];
-            o[11] = m23 + (m20 * b[3] + m21 * b[7] + m22 * b[11]);
+            o[0][0] = m00 * b[0][0] + m01 * b[1][0] + m02 * b[2][0];
+            o[0][1] = m00 * b[0][1] + m01 * b[1][1] + m02 * b[2][1];
+            o[0][2] = m00 * b[0][2] + m01 * b[1][2] + m02 * b[2][2];
+            o[0][3] = m03 + (m00 * b[0][3] + m01 * b[1][3] + m02 * b[2][3]);
+            o[1][0] = m10 * b[0][0] + m11 * b[1][0] + m12 * b[2][0];
+            o[1][1] = m10 * b[0][1] + m11 * b[1][1] + m12 * b[2][1];
+            o[1][2] = m10 * b[0][2] + m11 * b[1][2] + m12 * b[2][2];
+            o[1][3] = m13 + (m10 * b[0][3] + m11 * b[1][3] + m12 * b[2][3]);
+            o[2][0] = m20 * b[0][0] + m21 * b[1][0] + m22 * b[2][0];
+            o[2][1] = m20 * b[0][1] + m21 * b[1][1] + m22 * b[2][1];
+            o[2][2] = m20 * b[0][2] + m21 * b[1][2] + m22 * b[2][2];
+            o[2][3] = m23 + (m20 * b[0][3] + m21 * b[1][3] + m22 * b[2][3]);
         }
     }
 }
 
-void HSD_MtxInverseTranspose(s32 arg0, void *arg1) {
-    f32 sp10[12];
-    f32 *m = (f32 *)arg0;
-    f32 *o = (f32 *)arg1;
+void HSD_MtxInverseTranspose(Mtx m, Mtx o) {
+    Mtx tmp;
     f32 det;
     f32 inv;
 
-    det = m[10] * (m[0] * m[5]) + m[8] * (m[1] * m[6]) + m[9] * (m[2] * m[4])
-        - m[2] * (m[8] * m[5]) - m[10] * (m[4] * m[1]) - m[6] * (m[0] * m[9]);
+    det = m[2][2] * (m[0][0] * m[1][1]) + m[2][0] * (m[0][1] * m[1][2]) + m[2][1] * (m[0][2] * m[1][0])
+        - m[0][2] * (m[2][0] * m[1][1]) - m[2][2] * (m[1][0] * m[0][1]) - m[1][2] * (m[0][0] * m[2][1]);
     if (0.0f != det) {
         if (m == o) {
-            PSMTXCopy((f32 (*)[4]) arg0, (f32 (*)[4]) ((s32)sp10));
-            m = sp10;
+            PSMTXCopy(m, tmp);
+            m = tmp;
         }
         inv = 1.0f / det;
-        o[0] = inv * (m[5] * m[10] - m[9] * m[6]);
-        o[4] = inv * -(m[1] * m[10] - m[9] * m[2]);
-        o[8] = inv * (m[1] * m[6] - m[5] * m[2]);
-        o[1] = inv * -(m[4] * m[10] - m[8] * m[6]);
-        o[5] = inv * (m[0] * m[10] - m[8] * m[2]);
-        o[9] = inv * -(m[0] * m[6] - m[4] * m[2]);
-        o[2] = inv * (m[4] * m[9] - m[8] * m[5]);
-        o[6] = inv * -(m[0] * m[9] - m[8] * m[1]);
-        o[10] = inv * (m[0] * m[5] - m[4] * m[1]);
-        o[11] = o[7] = o[3] = 0.0f;
+        o[0][0] = inv * (m[1][1] * m[2][2] - m[2][1] * m[1][2]);
+        o[1][0] = inv * -(m[0][1] * m[2][2] - m[2][1] * m[0][2]);
+        o[2][0] = inv * (m[0][1] * m[1][2] - m[1][1] * m[0][2]);
+        o[0][1] = inv * -(m[1][0] * m[2][2] - m[2][0] * m[1][2]);
+        o[1][1] = inv * (m[0][0] * m[2][2] - m[2][0] * m[0][2]);
+        o[2][1] = inv * -(m[0][0] * m[1][2] - m[1][0] * m[0][2]);
+        o[0][2] = inv * (m[1][0] * m[2][1] - m[2][0] * m[1][1]);
+        o[1][2] = inv * -(m[0][0] * m[2][1] - m[2][0] * m[0][1]);
+        o[2][2] = inv * (m[0][0] * m[1][1] - m[1][0] * m[0][1]);
+        o[2][3] = o[1][3] = o[0][3] = 0.0f;
     }
 }
 
-void HSD_MtxGetRotation(f32 *m, f32 *out) {
+void HSD_MtxGetRotation(Mtx m, Vec *out) {
     f32 lx, ly, lz;
-    lx = sqrt_80143A90(m[0] * m[0] + m[4] * m[4] + m[8] * m[8]);
+    lx = sqrt_80143A90(m[0][0] * m[0][0] + m[1][0] * m[1][0] + m[2][0] * m[2][0]);
     if (!(lx < 1.17549435e-38f)) {
-        ly = sqrt_80143A90(m[1] * m[1] + m[5] * m[5] + m[9] * m[9]);
+        ly = sqrt_80143A90(m[0][1] * m[0][1] + m[1][1] * m[1][1] + m[2][1] * m[2][1]);
         if (!(ly < 1.17549435e-38f)) {
-            lz = sqrt_80143A90(m[2] * m[2] + m[6] * m[6] + m[10] * m[10]);
+            lz = sqrt_80143A90(m[0][2] * m[0][2] + m[1][2] * m[1][2] + m[2][2] * m[2][2]);
             if (!(lz < 1.17549435e-38f)) {
-                out[1] = asin_801531F0(-m[8] / lx);
-                if (cos(out[1]) >= 1.17549435e-38f) {
-                    out[0] = atan2_801531F0(m[9] / ly, m[10] / lz);
-                    out[2] = atan2_801531F0(m[4], m[0]);
+                out->y = asin_801531F0(-m[2][0] / lx);
+                if (cos(out->y) >= 1.17549435e-38f) {
+                    out->x = atan2_801531F0(m[2][1] / ly, m[2][2] / lz);
+                    out->z = atan2_801531F0(m[1][0], m[0][0]);
                 } else {
-                    out[0] = atan2_801531F0(m[1], m[5]);
-                    out[2] = 0.0f;
+                    out->x = atan2_801531F0(m[0][1], m[1][1]);
+                    out->z = 0.0f;
                 }
                 return;
             }
         }
     }
-    out[0] = 0.0f;
-    out[1] = 0.0f;
-    out[2] = 0.0f;
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
 }
 
-void HSD_MtxGetTranslate(void *arg0, void *arg1) {
-    M2C_FIELD(arg1, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0xC);
-    M2C_FIELD(arg1, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x1C);
-    M2C_FIELD(arg1, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
+void HSD_MtxGetTranslate(Mtx m, Vec *out) {
+    out->x = m[0][3];
+    out->y = m[1][3];
+    out->z = m[2][3];
 }
 
-void HSD_MtxGetScale(f32 *arg0, f32 *arg1) {
-    extern void PSVECScale(void *, void *);
-    f32 e[3];
-    f32 a[3];
-    f32 b[3];
-    f32 c[3];
-    f32 d[3];
+void HSD_MtxGetScale(Mtx m, Vec *out) {
+    Vec e;
+    Vec a;
+    Vec b;
+    Vec c;
+    Vec d;
 
-    a[0] = arg0[0];
-    a[1] = arg0[4];
-    a[2] = arg0[8];
-    arg1[0] = PSVECMag((Vec *) a);
-    PSVECNormalize((Vec *) a, (Vec *) a);
-    b[0] = arg0[1];
-    b[1] = arg0[5];
-    b[2] = arg0[9];
-    PSVECDotProduct((Vec *) a, (Vec *) b);
-    PSVECScale(a, d);
-    PSVECSubtract((Vec *) b, (Vec *) d, (Vec *) b);
-    arg1[1] = PSVECMag((Vec *) b);
-    PSVECNormalize((Vec *) b, (Vec *) b);
-    c[0] = arg0[2];
-    c[1] = arg0[6];
-    c[2] = arg0[10];
-    PSVECDotProduct((Vec *) b, (Vec *) c);
-    PSVECScale(b, d);
-    PSVECSubtract((Vec *) c, (Vec *) d, (Vec *) c);
-    PSVECDotProduct((Vec *) a, (Vec *) c);
-    PSVECScale(a, d);
-    PSVECSubtract((Vec *) c, (Vec *) d, (Vec *) c);
-    arg1[2] = PSVECMag((Vec *) c);
-    PSVECNormalize((Vec *) c, (Vec *) c);
-    PSVECCrossProduct((Vec *) b, (Vec *) c, (Vec *) d);
-    if (PSVECDotProduct((Vec *) a, (Vec *) d) < 0.0) {
-        arg1[0] *= -1.0;
-        arg1[1] *= -1.0;
-        arg1[2] *= -1.0;
+    a.x = m[0][0];
+    a.y = m[1][0];
+    a.z = m[2][0];
+    out->x = PSVECMag(&a);
+    PSVECNormalize(&a, &a);
+    b.x = m[0][1];
+    b.y = m[1][1];
+    b.z = m[2][1];
+    PSVECScale(&a, &d, PSVECDotProduct(&a, &b));
+    PSVECSubtract(&b, &d, &b);
+    out->y = PSVECMag(&b);
+    PSVECNormalize(&b, &b);
+    c.x = m[0][2];
+    c.y = m[1][2];
+    c.z = m[2][2];
+    PSVECScale(&b, &d, PSVECDotProduct(&b, &c));
+    PSVECSubtract(&c, &d, &c);
+    PSVECScale(&a, &d, PSVECDotProduct(&a, &c));
+    PSVECSubtract(&c, &d, &c);
+    out->z = PSVECMag(&c);
+    PSVECNormalize(&c, &c);
+    PSVECCrossProduct(&b, &c, &d);
+    if (PSVECDotProduct(&a, &d) < 0.0) {
+        out->x *= -1.0;
+        out->y *= -1.0;
+        out->z *= -1.0;
     }
 }
 
 
-void HSD_MkRotationMtx(f32 *dst, f32 *ang) {
-    f32 sx = sin(ang[0]);
-    f32 cx = cos(ang[0]);
-    f32 sy = sin(ang[1]);
-    f32 cy = cos(ang[1]);
-    f32 sz = sin(ang[2]);
-    f32 cz = cos(ang[2]);
+void HSD_MkRotationMtx(Mtx dst, Vec *ang) {
+    f32 sx = sin(ang->x);
+    f32 cx = cos(ang->x);
+    f32 sy = sin(ang->y);
+    f32 cy = cos(ang->y);
+    f32 sz = sin(ang->z);
+    f32 cz = cos(ang->z);
 
-    dst[0] = cy * cz;
-    dst[4] = cy * sz;
-    dst[8] = -sy;
-    dst[1] = cz * (sx * sy) - cx * sz;
-    dst[5] = sz * (sx * sy) + cx * cz;
-    dst[9] = sx * cy;
-    dst[2] = cz * (cx * sy) + sx * sz;
-    dst[6] = sz * (cx * sy) - sx * cz;
-    dst[10] = cx * cy;
-    dst[11] = dst[7] = dst[3] = 0.0f;
+    dst[0][0] = cy * cz;
+    dst[1][0] = cy * sz;
+    dst[2][0] = -sy;
+    dst[0][1] = cz * (sx * sy) - cx * sz;
+    dst[1][1] = sz * (sx * sy) + cx * cz;
+    dst[2][1] = sx * cy;
+    dst[0][2] = cz * (cx * sy) + sx * sz;
+    dst[1][2] = sz * (cx * sy) - sx * cz;
+    dst[2][2] = cx * cy;
+    dst[2][3] = dst[1][3] = dst[0][3] = 0.0f;
 }
 
-void HSD_MtxSRT(f32 *m, f32 *s, f32 *rot, f32 *t, f32 *k) {
+void HSD_MtxSRT(Mtx m, Vec *s, Vec *rot, Vec *t, Vec *k) {
     f32 bx, by, bz, ax, ay, az, sx, sy, sz;
     f32 c0, s0, c1, s1, c2, s2;
 
-    c0 = sin(rot[0]);
-    s0 = cos(rot[0]);
-    c1 = sin(rot[1]);
-    s1 = cos(rot[1]);
-    c2 = sin(rot[2]);
-    s2 = cos(rot[2]);
-    bx = ax = sx = s[0];
-    by = ay = sy = s[1];
-    bz = az = sz = s[2];
+    c0 = sin(rot->x);
+    s0 = cos(rot->x);
+    c1 = sin(rot->y);
+    s1 = cos(rot->y);
+    c2 = sin(rot->z);
+    s2 = cos(rot->z);
+    bx = ax = sx = s->x;
+    by = ay = sy = s->y;
+    bz = az = sz = s->z;
     if (k != NULL) {
-        f32 ix = 1.0 / k[0];
-        f32 iy = 1.0 / k[1];
-        f32 iz = 1.0 / k[2];
-        by *= k[1] * ix;
-        bz *= k[2] * ix;
-        ax *= k[0] * iy;
-        az *= k[2] * iy;
-        sx *= k[0] * iz;
-        sy *= k[1] * iz;
+        f32 ix = 1.0 / k->x;
+        f32 iy = 1.0 / k->y;
+        f32 iz = 1.0 / k->z;
+        by *= k->y * ix;
+        bz *= k->z * ix;
+        ax *= k->x * iy;
+        az *= k->z * iy;
+        sx *= k->x * iz;
+        sy *= k->y * iz;
     }
-    m[0] = s2 * (bx * s1);
-    m[4] = c2 * (ax * s1);
-    m[8] = -sx * c1;
-    m[1] = by * ((s2 * (c0 * c1)) - (s0 * c2));
-    m[5] = ay * ((c2 * (c0 * c1)) + (s0 * s2));
-    m[9] = s1 * (sy * c0);
-    m[2] = bz * ((s2 * (s0 * c1)) + (c0 * c2));
-    m[6] = az * ((c2 * (s0 * c1)) - (c0 * s2));
-    m[10] = s1 * (sz * s0);
-    m[3] = t[0];
-    m[7] = t[1];
-    m[11] = t[2];
+    m[0][0] = s2 * (bx * s1);
+    m[1][0] = c2 * (ax * s1);
+    m[2][0] = -sx * c1;
+    m[0][1] = by * ((s2 * (c0 * c1)) - (s0 * c2));
+    m[1][1] = ay * ((c2 * (c0 * c1)) + (s0 * s2));
+    m[2][1] = s1 * (sy * c0);
+    m[0][2] = bz * ((s2 * (s0 * c1)) + (c0 * c2));
+    m[1][2] = az * ((c2 * (s0 * c1)) - (c0 * s2));
+    m[2][2] = s1 * (sz * s0);
+    m[0][3] = t->x;
+    m[1][3] = t->y;
+    m[2][3] = t->z;
 }
 
-void HSD_MtxSRTQuat(f32 *dst, f32 *scale, void *quat, f32 *trans, f32 *div) {
-    f32 m[3][4];
-    PSMTXScale((void *)dst, scale[0], scale[1], scale[2]);
-    if (div != 0) {
-        PSMTXScale(m, div[0], div[1], div[2]);
-        PSMTXConcat(m, (f32 (*)[4]) dst, (f32 (*)[4]) dst);
+void HSD_MtxSRTQuat(Mtx dst, Vec *scale, Quaternion *quat, Vec *trans, Vec *div) {
+    Mtx m;
+    PSMTXScale(dst, scale->x, scale->y, scale->z);
+    if (div != NULL) {
+        PSMTXScale(m, div->x, div->y, div->z);
+        PSMTXConcat(m, dst, dst);
     }
     PSMTXQuat(m, quat);
-    PSMTXConcat(m, (f32 (*)[4]) dst, (f32 (*)[4]) dst);
-    if (div != 0) {
-        PSMTXScale(m, 1.0 / div[0], 1.0 / div[1], 1.0 / div[2]);
-        PSMTXConcat(m, (f32 (*)[4]) dst, (f32 (*)[4]) dst);
+    PSMTXConcat(m, dst, dst);
+    if (div != NULL) {
+        PSMTXScale(m, 1.0 / div->x, 1.0 / div->y, 1.0 / div->z);
+        PSMTXConcat(m, dst, dst);
     }
-    PSMTXTrans(m, trans[0], trans[1], trans[2]);
-    PSMTXConcat(m, (f32 (*)[4]) dst, (f32 (*)[4]) dst);
+    PSMTXTrans(m, trans->x, trans->y, trans->z);
+    PSMTXConcat(m, dst, dst);
 }
 
-void HSD_MtxScaledAdd(f32 a[3][4], f32 b[3][4], f32 c[3][4], f32 t) {
+void HSD_MtxScaledAdd(Mtx a, Mtx b, Mtx c, f32 t) {
     f32 *src = a[0];
     f32 *add = b[0];
     f32 *dst = c[0];
@@ -294,48 +288,48 @@ void HSD_MtxScaledAdd(f32 a[3][4], f32 b[3][4], f32 c[3][4], f32 t) {
     *dst++ = t * *src++ + *add++;
 }
 
-void *HSD_VecAlloc(void) {
+Vec *HSD_VecAlloc(void) {
     extern M2C_UNK lbl_801FF238;
-    void *p = HSD_ObjAlloc(vecAllocData);
+    void *p = HSD_ObjAlloc(&vecAllocData);
     if (p == NULL) {
         __assert(&lbl_801FF230, 0x325, &lbl_801FF238);
     }
     return p;
 }
 
-void HSD_VecFree(s32 arg0) {
-    if (arg0 != 0) {
-        HSD_ObjFree(vecAllocData, arg0);
+void HSD_VecFree(Vec *vec) {
+    if (vec != NULL) {
+        HSD_ObjFree(&vecAllocData, vec);
     }
 }
 
-void *HSD_MtxAlloc(void) {
+MtxPtr HSD_MtxAlloc(void) {
     extern M2C_UNK lbl_801FF23C;
-    void *p = HSD_ObjAlloc(mtxAllocData);
+    void *p = HSD_ObjAlloc(&mtxAllocData);
     if (p == NULL) {
         __assert(&lbl_801FF230, 0x344, &lbl_801FF23C);
     }
     return p;
 }
 
-void HSD_MtxFree(s32 arg0) {
-    if (arg0 != 0) {
-        HSD_ObjFree(mtxAllocData, arg0);
+void HSD_MtxFree(MtxPtr mtx) {
+    if (mtx != NULL) {
+        HSD_ObjFree(&mtxAllocData, mtx);
     }
 }
 
-void *HSD_VecGetAllocData(void) {
-    return vecAllocData;
+HSD_ObjAllocData *HSD_VecGetAllocData(void) {
+    return &vecAllocData;
 }
 
 void HSD_VecInitAllocData(void) {
-    HSD_ObjAllocInit(vecAllocData, 0xC, 4);
+    HSD_ObjAllocInit(&vecAllocData, sizeof(Vec), 4);
 }
 
-void *HSD_MtxGetAllocData(void) {
-    return mtxAllocData;
+HSD_ObjAllocData *HSD_MtxGetAllocData(void) {
+    return &mtxAllocData;
 }
 
 void HSD_MtxInitAllocData(void) {
-    HSD_ObjAllocInit(mtxAllocData, 0x30, 4);
+    HSD_ObjAllocInit(&mtxAllocData, sizeof(Mtx), 4);
 }

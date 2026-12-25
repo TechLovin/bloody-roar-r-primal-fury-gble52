@@ -112,10 +112,6 @@ s32 lightUpdateBlend(arg0, slot) void *arg0; LightSlot *slot; {
     return 1;
 }
 
-typedef struct LightColor {
-    u8 r, g, b, a;
-} LightColor;
-
 typedef struct LightVec {
     f32 x, y, z;
 } LightVec;
@@ -128,7 +124,7 @@ static inline void lightVecLerp(LightVec *out, LightVec *a, LightVec *b, f32 u) 
 
 /* Sets a slot's light color, blended between from and to while it's fading. */
 static void set_slot_color(LightSlot *slot) {
-    LightColor color;
+    GXColor color;
     f32 rgb[3];
 
     if (0.0f != slot->speed) {
@@ -143,7 +139,7 @@ static void set_slot_color(LightSlot *slot) {
         color.b = 255.0f * slot->to[2];
         color.a = 0;
     }
-    HSD_LObjSetColor((void *) slot->lobj, *(GXColor *) &color);
+    HSD_LObjSetColor(slot->lobj, color);
 }
 
 void fightLightUpdate(LightSet *set, s32 arg1) {
@@ -161,7 +157,7 @@ void fightLightUpdate(LightSet *set, s32 arg1) {
                 pos[1] = 0.1 * set->slots[i].pos[1];
                 pos[2] = 0.1 * set->slots[i].pos[2];
                 PSMTXMultVec(mtx, (Vec *) pos, (Vec *) pos);
-                HSD_LObjSetPosition((void *)set->slots[i].lobj, (s32) pos);
+                HSD_LObjSetPosition(set->slots[i].lobj, (Vec *) pos);
             }
             lightUpdateBlend(set, &set->slots[i], arg1);
             if (!(set->slots[i].flags & 0x20)) {
@@ -171,19 +167,19 @@ void fightLightUpdate(LightSet *set, s32 arg1) {
     }
 }
 
-void *fightLightSet(LightSet *set, u32 lobj, s32 i) {
+LightSlot *fightLightSet(LightSet *set, HSD_LObj *lobj, s32 i, s32 unused3) {
     LightSlot *slot;
     HSD_GObj *gobj;
 
     if (set->slots[i].flags & 1) {
         HSD_GObjFree(set->slots[i].gobj);
     }
-    if (lobj == 0) {
+    if (lobj == NULL) {
         set->slots[i].flags = 0;
         return NULL;
     }
     gobj = GObj_Create(0x6000, 0xA, 0x80);
-    gobjSetObj(gobj, gobjKindLObj, (void *) lobj);
+    gobjSetObj(gobj, gobjKindLObj, lobj);
     GObj_SetupGXLink(gobj, lightGXProc, 0, 0x80);
     set->slots[i].flags = 0;
     set->slots[i].x4 = 0;

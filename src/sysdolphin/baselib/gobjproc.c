@@ -8,7 +8,7 @@
 #define HSD_ASSERT(line, cond) ((cond) ? ((void)0) : __assert("gobjproc.c", line, #cond))
 
 static inline HSD_GObjProc *GObjProcAlloc(void) {
-    HSD_GObjProc *gproc = HSD_ObjAlloc(gobjProcAllocData);
+    HSD_GObjProc *gproc = HSD_ObjAlloc(&gobjProcAllocData);
     HSD_ASSERT(0x1F, gproc);
     return gproc;
 }
@@ -117,7 +117,7 @@ void HSD_GObjProc_RemoveProc(HSD_GObjProc *n) {
         return;
     }
     HSD_GObjProc_UnlinkProcFromGObj(n);
-    HSD_ObjFree(gobjProcAllocData, (s32)n);
+    HSD_ObjFree(&gobjProcAllocData, n);
 }
 
 #pragma push
@@ -131,7 +131,7 @@ void HSD_GObjProc_RemoveAllProcs(HSD_GObj *t) {
             gobjRunState.remove_proc = 1;
         } else {
             HSD_GObjProc_UnlinkProcFromGObj(p);
-            HSD_ObjFree(gobjProcAllocData, (s32)p);
+            HSD_ObjFree(&gobjProcAllocData, p);
         }
     }
 }

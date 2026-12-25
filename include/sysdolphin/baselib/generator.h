@@ -147,8 +147,8 @@ void *psUnlinkGenerator(void *self, void *prev);
 void psKillGenerator(void *arg0);
 void psKillAllGenerators(void);
 f32 psEmitParticles(void *arg);
-void *psStartGeneratorJObj(s32 a, s32 b, s32 c, RefObj *obj);
-void *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, RefObj *obj);
+void *psStartGeneratorJObj(s32 a, s32 b, s32 c, HSD_JObj *jobj);
+void *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, HSD_JObj *jobj);
 void psSetCamera(int argi);
 
 #endif

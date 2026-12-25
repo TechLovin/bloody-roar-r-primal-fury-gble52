@@ -93,7 +93,7 @@ typedef struct { u8 pad0[0x98]; f32 f98; f32 f9C; f32 fA0; f32 fA4; f32 fA8; f32
 extern char lbl_801FEE00;
 extern char lbl_801FEE08;
 
-static inline s32 eobj_check3(EObj800C5380 *o) {
+static inline s32 eobj_check3(HSD_JObj *o) {
     s32 r;
     if (o == NULL) {
         __assert(&lbl_801FEE00, 0x232, &lbl_801FEE08);
@@ -394,7 +394,7 @@ s32 modelGetMappedPart(void *arg0, F7Src *arg1, s32 arg2) {
     return (s32)arg1->recs[arg2].p;
 }
 
-void jobjSetupDirtyMtxWalk(EObj800C5380 *o) {
+void jobjSetupDirtyMtxWalk(HSD_JObj *o) {
     s32 pad[2];
     if (o != NULL) {
         if (eobj_check3(o)) {
@@ -406,17 +406,17 @@ void jobjSetupDirtyMtxWalk(EObj800C5380 *o) {
 void modelAnimJoints(EOwner800C5380 *, s32);
 void modelSetupMtx(EOwner800C5380 *p) {
     s32 off, i;
-    EObj800C5380 *o;
+    HSD_JObj *o;
     ESlot800C5380 *s;
     modelAnimJoints(p, 0);
     if (pauseState[0] == 0 || !(p->flags & 0x08000000)) {
         if (p->flags & 0x20) {
-            HSD_JObjWalkTree(p->jobj, (void (*)(Nd *, s32, s32)) jobjSetupDirtyMtxWalk, 0);
+            HSD_JObjWalkTree(p->jobj, (HSD_JObjWalkTreeCallback) jobjSetupDirtyMtxWalk, NULL);
         } else if (p->flags & 0x10) {
             i = 0;
             off = 0;
             for (; i < p->count; i++) {
-                o = *(EObj800C5380 **)((char *)p->slots + off + 0xA8);
+                o = *(HSD_JObj **)((char *)p->slots + off + 0xA8);
                 if (o != NULL) {
                     if (o != NULL) {
                         if (eobj_check3(o)) {
@@ -439,7 +439,7 @@ void modelSetupMtx(EOwner800C5380 *p) {
 void modelAnimJoints(EOwner800C5380 *p, s32 arg1) {
     s32 off, i;
     ESlot800C5380 *s;
-    EObj800C5380 *o;
+    HSD_JObj *o;
     if (pauseState[0] == 0 || !(p->flags & 0x08000000)) {
         i = 0;
         off = 0;
@@ -612,12 +612,6 @@ typedef struct HSD_JObjDesc {
     void *robjdesc;
 } HSD_JObjDesc;
 
-typedef struct HSD_WObjDesc {
-    char *class_name;
-    f32 pos[3];
-    void *robjdesc;
-} HSD_WObjDesc;
-
 typedef struct HSD_CObjDesc {
     char *class_name;
     u16 flags;
@@ -633,17 +627,6 @@ typedef struct HSD_CObjDesc {
     f32 fov;
     f32 aspect;
 } HSD_CObjDesc;
-
-typedef struct HSD_LObjDesc {
-    char *class_name;
-    struct HSD_LObjDesc *next;
-    u16 flags;
-    u16 attnflags;
-    u8 color[4];
-    HSD_WObjDesc *position;
-    HSD_WObjDesc *interest;
-    f32 *u;
-} HSD_LObjDesc;
 
 extern HSD_JObjDesc lbl_80199228;
 extern HSD_JObjDesc lbl_80199268;
@@ -945,7 +928,7 @@ void fxViewCamFree(void *data) {
     heapFree((Blk **) mainHeap, (Blk *) data);
 }
 
-extern f32 lbl_801FEE34;
+extern HSD_LightAttn lbl_801FEE34;
 HSD_WObjDesc lbl_801997E8 = {NULL, {200, 200, 200}, NULL};
 HSD_WObjDesc lbl_801997FC = {NULL, {0, 0, 0}, NULL};
 HSD_LObjDesc fxViewLightDesc = {
@@ -955,12 +938,12 @@ HSD_LObjDesc fxViewAmbientDesc = {NULL, &fxViewLightDesc, 0, 0, {40, 40, 40, 255
 
 void fxViewLightCreate(void) {
     HSD_GObj *a;
-    s32 n;
+    HSD_LObj *lobj;
     a = GObj_Create(0xD, 0xC, 0);
-    n = (s32) HSD_LObjLoadDesc((void **) &fxViewAmbientDesc);
-    gobjSetObj(a, gobjKindLObj, (void *) n);
+    lobj = HSD_LObjLoadDesc(&fxViewAmbientDesc);
+    gobjSetObj(a, gobjKindLObj, lobj);
     GObj_SetupGXLink(a, HSD_GObj_LObjCallback, 0xA, 0);
-    HSD_LObjSetCurrentAll((void *) n);
+    HSD_LObjSetCurrentAll(lobj);
 }
 
 void fxViewStageCreate(void) {
@@ -1746,7 +1729,7 @@ void fxViewModelDraw(HSD_GObj *gobj, u32 pass) {
     GXSetZMode(1, 1, 1);
     GXSetBlendMode(1, 4, 1, 0);
     temp_r31 = (s32) gobj->hsd_obj;
-    HSD_JObjDispAll((N14C1B8 *) temp_r31, 0, gobjGetRenderPass(pass), 0);
+    HSD_JObjDispAll((HSD_JObj *) temp_r31, 0, gobjGetRenderPass(pass), 0);
     HSD_StateInvalidate(-1);
 }
 

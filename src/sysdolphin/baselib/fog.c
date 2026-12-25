@@ -13,14 +13,6 @@
 
 extern char lbl_801FF2C0;
 
-typedef struct HSD_FogAdj {
-    /* 0x00 */ HSD_Obj object;
-    /* 0x08 */ s32 flags;
-    /* 0x0C */ s16 center;
-    /* 0x0E */ u16 width;
-    /* 0x10 */ f32 mtx[4][4];
-} HSD_FogAdj;
-
 static inline void FogSetParams(HSD_Fog *fog) {
     extern char lbl_801A6FF4[];
     void *cobj = (void *) HSD_CObjGetCurrent();
@@ -41,7 +33,7 @@ void HSD_FogSet(HSD_Fog *fog) {
         return;
     }
     FogSetParams(fog);
-    adj = fog != NULL ? (HSD_FogAdj *)fog->fog_adj : NULL;
+    adj = fog != NULL ? fog->fog_adj : NULL;
     flags = fn_80157338(adj);
     if (adj != NULL && (flags & 7)) {
         GXFogAdjTable table;
@@ -97,156 +89,156 @@ void HSD_FogSet(HSD_Fog *fog) {
     GXSetFogRangeAdj(GX_DISABLE, 0, NULL);
 }
 
-void *HSD_FogLoadDesc(void *arg0) {
-    extern char hsdFog[];
+static inline HSD_Fog *HSD_FogAlloc(void) {
     extern char lbl_801FF2C8;
-    s32 pad[2];
-    void *p = (void *) hsdNew(hsdFog);
-    if (p == NULL) {
+    HSD_Fog *fog = hsdNew(&hsdFog);
+    if (fog == NULL) {
         __assert(&lbl_801FF2C0, 0x98, &lbl_801FF2C8);
     }
-    if (p == NULL) {
+    return fog;
+}
+
+HSD_Fog *HSD_FogLoadDesc(HSD_FogDesc *desc) {
+    extern char lbl_801FF2C8;
+    HSD_Fog *fog = HSD_FogAlloc();
+    s32 pad;
+
+    if (fog == NULL) {
         __assert(&lbl_801FF2C0, 0xA5, &lbl_801FF2C8);
     }
-    HSD_FogInit(p, arg0);
-    if (*(void **)((u8 *)arg0 + 4) != NULL) {
-        *(void **)((u8 *)p + 0xC) = HSD_FogAdjLoadDesc(*(void **)((u8 *)arg0 + 4));
+    HSD_FogInit(fog, desc);
+    if (desc->fog_adj != NULL) {
+        fog->fog_adj = HSD_FogAdjLoadDesc(desc->fog_adj);
     }
-    return p;
+    return fog;
 }
 
-void HSD_FogInit(void *a, void *b) {
-    u8 *d = a;
-    u8 *s = b;
-    u8 tmp[0x10];
-    if (d != NULL) {
-        if (s != NULL) {
-            *(u32 *)(d + 8) = *(u32 *)s;
-            *(f32 *)(d + 0x10) = *(f32 *)(s + 8);
-            *(f32 *)(d + 0x14) = *(f32 *)(s + 0xC);
-            *(u32 *)(d + 0x18) = *(u32 *)(s + 0x10);
+void HSD_FogInit(HSD_Fog *fog, HSD_FogDesc *desc) {
+    f32 vp[6];
+    if (fog != NULL) {
+        if (desc != NULL) {
+            fog->type = desc->type;
+            fog->start = desc->start;
+            fog->end = desc->end;
+            fog->color = desc->color;
         } else {
-            GXGetViewportv((f32 *)tmp);
-            *(u32 *)(d + 8) = 2;
-            *(f32 *)(d + 0x10) = *(f32 *)(tmp + 0x10);
-            *(f32 *)(d + 0x14) = *(f32 *)(tmp + 0x14);
-            d[0x18] = 0xFF;
-            d[0x19] = 0xFF;
-            d[0x1A] = 0xFF;
-            d[0x1B] = 0xFF;
+            GXGetViewportv(vp);
+            fog->type = GX_FOG_LIN;
+            fog->start = vp[4];
+            fog->end = vp[5];
+            fog->color.r = 0xFF;
+            fog->color.g = 0xFF;
+            fog->color.b = 0xFF;
+            fog->color.a = 0xFF;
         }
     }
 }
 
-void *HSD_FogAdjLoadDesc(void *arg0) {
-    extern u8 hsdFogAdj[];
+static inline HSD_FogAdj *HSD_FogAdjAlloc(void) {
     extern char lbl_801FF2CC;
-    s32 pad[2];
-    void *p = (void *)hsdNew(hsdFogAdj);
-    if (p == NULL) {
+    HSD_FogAdj *adj = hsdNew(&hsdFogAdj);
+    if (adj == NULL) {
         __assert(&lbl_801FF2C0, 0xE2, &lbl_801FF2CC);
     }
-    if (p == NULL) {
-        __assert(&lbl_801FF2C0, 0xF2, &lbl_801FF2CC);
-    }
-    HSD_FogAdjInit(p, arg0);
-    return p;
+    return adj;
 }
 
-void HSD_FogAdjInit(u8 *a, u8 *b) {
-    if (a != NULL) {
-        if (b != NULL) {
-            *(s32 *)(a + 8) = *(s32 *)b;
-            *(u16 *)(a + 0xE) = *(u16 *)(b + 6);
-            *(s16 *)(a + 0xC) = *(s16 *)(b + 4);
-            memcpy(a + 0x10, b + 8, 0x40);
+HSD_FogAdj *HSD_FogAdjLoadDesc(HSD_FogAdjDesc *desc) {
+    extern char lbl_801FF2CC;
+    HSD_FogAdj *adj = HSD_FogAdjAlloc();
+    s32 pad;
+
+    if (adj == NULL) {
+        __assert(&lbl_801FF2C0, 0xF2, &lbl_801FF2CC);
+    }
+    HSD_FogAdjInit(adj, desc);
+    return adj;
+}
+
+void HSD_FogAdjInit(HSD_FogAdj *adj, HSD_FogAdjDesc *desc) {
+    if (adj != NULL) {
+        if (desc != NULL) {
+            adj->flags = desc->flags;
+            adj->width = desc->width;
+            adj->center = desc->center;
+            memcpy(adj->mtx, desc->mtx, sizeof(adj->mtx));
         } else {
-            *(s32 *)(a + 8) = 0;
-            *(u16 *)(a + 0xE) = 0;
-            *(s16 *)(a + 0xC) = 0;
-            memset(a + 0x10, 0, 0x40);
+            adj->flags = 0;
+            adj->width = 0;
+            adj->center = 0;
+            memset(adj->mtx, 0, sizeof(adj->mtx));
         }
     }
 }
 
-s32 fn_80157338(void *arg0) {
-    if (arg0 != NULL) {
-        return M2C_FIELD(arg0, s32 *, 8);
+s32 fn_80157338(HSD_FogAdj *adj) {
+    if (adj != NULL) {
+        return adj->flags;
     }
     return 0;
 }
 
-void FogUpdateFunc(u8 *p, u32 id, f32 *v) {
-    if (p != NULL) {
-        switch (id) {
+static inline void HSD_FogAdjSetCenter(HSD_FogAdj *adj, s32 center) {
+    if (adj != NULL) {
+        if (center <= -320) {
+            adj->center = -320;
+        } else if (center >= 320) {
+            adj->center = 320;
+        } else {
+            adj->center = center;
+        }
+    }
+}
+
+static inline void HSD_FogAdjSetWidth(HSD_FogAdj *adj, s32 width) {
+    if (adj != NULL) {
+        if (width <= 0) {
+            adj->width = 0;
+        } else if (width >= 640) {
+            adj->width = 640;
+        } else {
+            adj->width = width;
+        }
+    }
+}
+
+void FogUpdateFunc(void *obj, s32 type, f32 *val) {
+    HSD_Fog *fog = obj;
+    if (fog != NULL) {
+        switch (type) {
         case 1:
-            *(f32 *)(p + 0x10) = *v;
+            fog->start = *val;
             break;
         case 2:
-            *(f32 *)(p + 0x14) = *v;
+            fog->end = *val;
             break;
         case 5:
-            p[0x18] = (s32)(255.0f * *v);
+            fog->color.r = (s32) (255.0f * *val);
             break;
         case 6:
-            p[0x19] = (s32)(255.0f * *v);
+            fog->color.g = (s32) (255.0f * *val);
             break;
         case 7:
-            p[0x1A] = (s32)(255.0f * *v);
+            fog->color.b = (s32) (255.0f * *val);
             break;
         case 8:
-            p[0x1B] = (s32)(255.0f * *v);
+            fog->color.a = (s32) (255.0f * *val);
             break;
-        case 20: {
-            s32 x = (s32)*v;
-            u8 *q = p != NULL ? *(u8 **)(p + 0xC) : NULL;
-            if (q != NULL) {
-                if (x <= -0x140) {
-                    *(s16 *)(q + 0xC) = -0x140;
-                } else if (x >= 0x140) {
-                    *(s16 *)(q + 0xC) = 0x140;
-                } else {
-                    *(s16 *)(q + 0xC) = x;
-                }
-            }
+        case 20:
+            HSD_FogAdjSetCenter(fog != NULL ? fog->fog_adj : NULL, *val);
             break;
-        }
-        case 21: {
-            s32 y = (s32)*v;
-            u8 *q = p != NULL ? *(u8 **)(p + 0xC) : NULL;
-            if (q != NULL) {
-                if (y <= 0) {
-                    *(s16 *)(q + 0xE) = 0;
-                } else if (y >= 0x280) {
-                    *(s16 *)(q + 0xE) = 0x280;
-                } else {
-                    *(u16 *)(q + 0xE) = y;
-                }
-            }
+        case 21:
+            HSD_FogAdjSetWidth(fog != NULL ? fog->fog_adj : NULL, *val);
             break;
-        }
-        case 0: case 3: case 4:
+        case 0:
+        case 3:
+        case 4:
             break;
         }
     }
 }
 
-static inline BOOL ref_DEC(void *o) {
-    BOOL ret;
-    if ((ret = (M2C_FIELD(o, u16 *, 4) == 0xFFFF))) {
-        return ret;
-    }
-    return M2C_FIELD(o, u16 *, 4)-- == 0;
-}
-
-static inline void hsdDelete(HSD_Obj *o) {
-    if (o != NULL) {
-        o->class_info->release(o);
-        o->class_info->destroy(o);
-    }
-}
-
-static inline void HSD_FogAdjUnref(HSD_Obj *adj) {
+static inline void HSD_FogAdjUnref(HSD_FogAdj *adj) {
     if (adj != NULL) {
         if (ref_DEC(adj)) {
             hsdDelete(adj);
@@ -254,24 +246,22 @@ static inline void HSD_FogAdjUnref(HSD_Obj *adj) {
     }
 }
 
-void FogRelease(HSD_Obj *o) {
-    extern HSD_ObjInfo hsdFog;
-    HSD_Fog *fog = (HSD_Fog *)o;
+void FogRelease(void *self) {
+    HSD_Fog *fog = self;
 
     HSD_FogAdjUnref(fog->fog_adj);
     HSD_AObjRemove(fog->aobj);
-    hsdFog.parent->release(o);
+    HSD_PARENT_INFO(&hsdFog)->release(self);
 }
 
 void FogInfoInit(void) {
-    extern char hsdFog[];
     extern char lbl_801FF2D0[4];
-    hsdInitClassInfo(hsdFog, hsdObj, hsdFog + 0xF4, lbl_801FF2D0, 0x40, 0x20);
-    *(void **)(hsdFog + 0x30) = FogRelease;
-    *(void **)(hsdFog + 0x3C) = FogUpdateFunc;
+    hsdInitClassInfo(&hsdFog, &hsdObj, (char *) &hsdFog + 0xF4, lbl_801FF2D0, sizeof(HSD_FogInfo), sizeof(HSD_Fog));
+    HSD_CLASS_INFO(&hsdFog)->release = FogRelease;
+    hsdFog.update = FogUpdateFunc;
 }
 
 void FogAdjInfoInit(void) {
-    extern char hsdFog[];
-    hsdInitClassInfo(hsdFog + 0x40, hsdObj, hsdFog + 0xF4, hsdFog + 0x10C, 0x3C, 0x54);
+    /* the two classes lie next to each other in this file's data */
+    hsdInitClassInfo((char *) &hsdFog + 0x40, &hsdObj, (char *) &hsdFog + 0xF4, (char *) &hsdFog + 0x10C, sizeof(HSD_ObjInfo), sizeof(HSD_FogAdj));
 }

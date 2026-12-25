@@ -2,19 +2,20 @@
 #define SYSDOLPHIN_BASELIB_LIST_H
 
 #include "common.h"
+#include "sysdolphin/baselib/objalloc.h"
 
-typedef struct ListNode80164 {
-    struct ListNode80164 *next;
-    u32 *data;
-} ListNode80164;
+typedef struct HSD_SList {
+    /* 0x00 */ struct HSD_SList *next;
+    /* 0x04 */ void *data;
+} HSD_SList;
 
 void HSD_ListInitAllocData(void);
-void *HSD_SListGetAllocData(void);
-void *HSD_SListAlloc(void);
-int HSD_SListAllocAndAppend(void *arg0, int arg1);
-ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *arg0, void *arg1);
-int HSD_SListAppendList(int *arg0, int *arg1);
-s32 *HSD_SListPrependList(s32 arg0, s32 *arg1);
-void *HSD_SListRemove(s32 *arg0);
+HSD_ObjAllocData *HSD_SListGetAllocData(void);
+HSD_SList *HSD_SListAlloc(void);
+HSD_SList *HSD_SListAllocAndAppend(HSD_SList *list, void *data);
+HSD_SList *HSD_SListAllocAndPrepend(HSD_SList *list, void *data);
+HSD_SList *HSD_SListAppendList(HSD_SList *list, HSD_SList *next);
+HSD_SList *HSD_SListPrependList(HSD_SList *list, HSD_SList *prev);
+HSD_SList *HSD_SListRemove(HSD_SList *list);
 
 #endif

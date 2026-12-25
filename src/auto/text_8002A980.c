@@ -6,6 +6,7 @@
 #include "auto/text_80017E34.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_8002A980.h"
+#include "auto/text_8004A0F4.h"
 #include "auto/text_800C5380.h"
 #include "auto/text_800DB7BC.h"
 #include "game/mc_main.h"
@@ -46,12 +47,10 @@ static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
 }
 
 void hitEffectGuard(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
-    extern void *fightLightSet();
-    extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
-    s32 r30;
-    s32 r29;
+    LightSet *set;
+    LightSlot *slot;
+    HSD_LObj *lobj;
     s32 zero;
-    u8 *t;
     f32 one;
     f32 two;
     if (!(*(u32 *)(*(u8 **)((u8 *)arg0 + 0x38) + 0x128) & 0x40)) {
@@ -65,27 +64,25 @@ void hitEffectGuard(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
         sysWork.msgTarget = zero;
         sysWork.msg = 2;
         taskSendList(0x10, 0x800, 1);
-        r30 = *(s32 *)((u8 *)&gameWork + 0x664);
-        r29 = lightCreatePoint(0, 0);
-        HSD_LObjSetPosition((void *) r29, (s32) arg1);
-        HSD_LObjSetDistAttn(r29, 3, 20.0f, 0.1f);
-        t = fightLightSet(r30, r29, 0, 0);
-        *(s32 *)(t + 0) = 1;
-        *(s16 *)(t + 6) = zero;
-        *(f32 *)(t + 8) = 1.0f;
-        *(f32 *)(t + 0xC) = -0.05f;
-        *(f32 *)(t + 0x1C) = one = 0.8f;
-        *(f32 *)(t + 0x20) = 0.2f;
-        *(f32 *)(t + 0x24) = one;
-        *(f32 *)(t + 0x28) = 0.0f;
-        *(f32 *)(t + 0x2C) = 0.0f;
-        *(f32 *)(t + 0x30) = 0.0f;
+        set = *(LightSet **)((u8 *)&gameWork + 0x664);
+        lobj = lightCreatePoint(0, 0);
+        HSD_LObjSetPosition(lobj, (Vec *) arg1);
+        HSD_LObjSetDistAttn(lobj, 20.0f, 0.1f, GX_DA_STEEP);
+        slot = fightLightSet(set, lobj, 0, 0);
+        slot->flags = 1;
+        slot->x6 = zero;
+        slot->blend = 1.0f;
+        slot->speed = -0.05f;
+        slot->to[0] = one = 0.8f;
+        slot->to[1] = 0.2f;
+        slot->to[2] = one;
+        slot->from[0] = 0.0f;
+        slot->from[1] = 0.0f;
+        slot->from[2] = 0.0f;
     }
 }
 
 void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
-    extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
-    extern void *fightLightSet();
     extern u8 *psStartGenerator(s32, s32, s32);
     f32 *y;
     f32 *z;
@@ -96,8 +93,9 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     f32 v;
     s32 st;
     u8 *t;
-    s32 gobj;
-    s32 lobj;
+    LightSet *set;
+    LightSlot *slot;
+    HSD_LObj *lobj;
     if (!(*(u32 *)(*(u8 **)(arg0 + 0x38) + 0x128) & 0x40)) {
         setVector((f32 *)((u8 *)&sysWork + 0xF60), arg1, y = &arg1[1], z = &arg1[2]);
         dir = &sysWork.unkF70[0];
@@ -158,27 +156,25 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
                 }
             }
         }
-        gobj = *(s32 *)((u8 *)&gameWork + 0x664);
+        set = *(LightSet **)((u8 *)&gameWork + 0x664);
         lobj = lightCreatePoint(0, 0);
-        HSD_LObjSetPosition((void *) lobj, (s32) arg1);
-        HSD_LObjSetDistAttn(lobj, 3, 20.0f, 0.1f);
-        t = fightLightSet(gobj, lobj, 0, 0);
-        *(s32 *)t = 1;
-        *(s16 *)(t + 6) = 0;
-        *(f32 *)(t + 8) = 1.0f;
-        *(f32 *)(t + 0xC) = -0.05f;
-        *(f32 *)(t + 0x1C) = 1.0f;
-        *(f32 *)(t + 0x20) = 0.4f;
-        *(f32 *)(t + 0x24) = 0.2f;
-        *(f32 *)(t + 0x28) = 0.0f;
-        *(f32 *)(t + 0x2C) = 0.0f;
-        *(f32 *)(t + 0x30) = 0.0f;
+        HSD_LObjSetPosition(lobj, (Vec *) arg1);
+        HSD_LObjSetDistAttn(lobj, 20.0f, 0.1f, GX_DA_STEEP);
+        slot = fightLightSet(set, lobj, 0, 0);
+        slot->flags = 1;
+        slot->x6 = 0;
+        slot->blend = 1.0f;
+        slot->speed = -0.05f;
+        slot->to[0] = 1.0f;
+        slot->to[1] = 0.4f;
+        slot->to[2] = 0.2f;
+        slot->from[0] = 0.0f;
+        slot->from[1] = 0.0f;
+        slot->from[2] = 0.0f;
     }
 }
 
 void hitEffectSpark(void *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 unused4) {
-    extern void *fightLightSet();
-    extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
     extern u8 *psStartGenerator(s32, s32, s32);
     f32 *y;
     f32 *z;
@@ -186,8 +182,9 @@ void hitEffectSpark(void *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 unused4) {
     f32 *pos = arg1;
     u8 *self = arg0;
     u8 *t;
-    s32 gobj;
-    s32 lobj;
+    LightSet *set;
+    LightSlot *slot;
+    HSD_LObj *lobj;
     if (!(*(u32 *)(*(u8 **)(self + 0x38) + 0x128) & 0x40)) {
         setVector((f32 *)((u8 *)&sysWork + 0xF60), pos, y = &pos[1], z = &pos[2]);
         dir = &sysWork.unkF70[0];
@@ -213,21 +210,21 @@ void hitEffectSpark(void *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 unused4) {
                 t[1] = 1;
             }
         } else {
-            gobj = *(s32 *)((u8 *)&gameWork + 0x664);
+            set = *(LightSet **)((u8 *)&gameWork + 0x664);
             lobj = lightCreatePoint(0, 0);
-            HSD_LObjSetPosition((void *) lobj, (s32) pos);
-            HSD_LObjSetDistAttn(lobj, 3, 20.0f, 0.1f);
-            t = fightLightSet(gobj, lobj, 0, 0);
-            *(s32 *)t = 1;
-            *(s16 *)(t + 6) = 0;
-            *(f32 *)(t + 8) = 1.0f;
-            *(f32 *)(t + 0xC) = -0.05f;
-            *(f32 *)(t + 0x1C) = 0.2f;
-            *(f32 *)(t + 0x20) = 0.4f;
-            *(f32 *)(t + 0x24) = 1.0f;
-            *(f32 *)(t + 0x28) = 0.0f;
-            *(f32 *)(t + 0x2C) = 0.0f;
-            *(f32 *)(t + 0x30) = 0.0f;
+            HSD_LObjSetPosition(lobj, (Vec *) pos);
+            HSD_LObjSetDistAttn(lobj, 20.0f, 0.1f, GX_DA_STEEP);
+            slot = fightLightSet(set, lobj, 0, 0);
+            slot->flags = 1;
+            slot->x6 = 0;
+            slot->blend = 1.0f;
+            slot->speed = -0.05f;
+            slot->to[0] = 0.2f;
+            slot->to[1] = 0.4f;
+            slot->to[2] = 1.0f;
+            slot->from[0] = 0.0f;
+            slot->from[1] = 0.0f;
+            slot->from[2] = 0.0f;
         }
     }
 }
