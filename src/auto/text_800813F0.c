@@ -133,6 +133,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
     s32 *arg;
     u32 bits;
     int n;
+    int bonus;
 
     switch (SEQ_OP(op)) {
     /* branches: on the last result, at random, by level */
@@ -205,7 +206,6 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         int sum;
         u32 w;
         int i;
-        int bonus;
         n = seqGetArg(op);
         p++;
         for (i = 0, sum = 0; i < n; i++) {
@@ -304,7 +304,6 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         int sum;
         u32 w;
         int i;
-        int bonus;
         n = seqGetArg(op);
         p++;
         for (i = 0, sum = 0; i < n; i++) {
@@ -351,7 +350,8 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
             e->guardCount++;
         }
         if (me->actionFlags & 0x10000000) {
-            bits = e->keys | (s16)(p[1] >> 16);
+            bits = e->keys;
+            bits |= (s16)(p[1] >> 16);
             if (me->actionFlags & 0x10) {
                 bits |= 8;
             }
@@ -362,7 +362,8 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
             e->keyTime = 0;
             p += 2;
         } else {
-            bits = e->keys | (s16)(p[1] >> 16);
+            bits = e->keys;
+            bits |= (s16)(p[1] >> 16);
             if (!(e->cpuFlags & 2) && !(me->stateFlags & 0x400) && !(you->stateFlags & 0x400) && !(you->attackFlags & 0x20000)
                 && (you->actionFlags & 0x80000000) && me->enemyDist < 40.0 && you->attackDelay <= you->rate && you->attackDelay >= 0) {
                 int r = lcgNext((LcgObj *)e) & 0xFF;
@@ -1096,9 +1097,11 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p = scrGetOperand(ctx, task, &val, p);
         v = *val;
         if (v & 1) {
-            v = (v & ~1) | 2;
+            v &= ~1;
+            v |= 2;
         } else if (v & 2) {
-            v = (v & ~2) | 1;
+            v &= ~2;
+            v |= 1;
         }
         task->f54 = task->f4C = v;
         break;
