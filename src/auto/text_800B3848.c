@@ -50,8 +50,11 @@ typedef struct BoneSlot {
     u32 flags;
     s32 f8;
     s32 fC;
-    s32 f10;
-    u8 pad14[0x3C];
+    u32 f10;
+    f32 f14[4];
+    f32 f24[4];
+    f32 f34[4];
+    f32 f44[3];
     s32 f50;
     f32 f54;
     s16 f58;
@@ -86,6 +89,84 @@ static inline void Vec4Set(Vec4F *v, f32 x, f32 y, f32 z, f32 w) {
     v->z = z;
     v->w = w;
 }
+
+typedef struct Vec3F { f32 x, y, z; } Vec3F;
+static inline void Vec3Add(Vec3F *r, Vec3F *a, Vec3F *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; }
+static inline void Vec3Sub(Vec3F *r, Vec3F *a, Vec3F *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
+static inline void Vec3Scale(Vec3F *r, f32 k) { r->x *= k; r->y *= k; r->z *= k; }
+static inline void Vec4Add(Vec4F *r, Vec4F *a, Vec4F *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; r->w = a->w + b->w; }
+static inline void Vec4Sub(Vec4F *r, Vec4F *a, Vec4F *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; r->w = a->w - b->w; }
+static inline void Vec4Scale(Vec4F *r, f32 k) { r->x *= k; r->y *= k; r->z *= k; r->w *= k; }
+static inline void Vec4Copy(Vec4F *d, Vec4F *s) { d->x = s->x; d->y = s->y; d->z = s->z; d->w = s->w; }
+static inline void copyVec3(f32 *d, f32 *s) { d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; }
+static inline void copyVec4(f32 *d, f32 *s) { d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = s[3]; }
+
+/* one step of a bone's motion script */
+typedef struct BoneCmd { u8 op; u8 flags; s16 idx; f32 x, y, z; } BoneCmd;
+typedef struct BonePose { Vec4F pos; Vec4F rot; Vec4F scale; } BonePose;
+typedef struct BoneEnt {
+    u32 flags;
+    f32 rot[4];
+    f32 scale[4];
+    f32 pos[4];
+    u8 pad34[0x40];
+    f32 mtx[12];
+    u8 padA4[4];
+    s32 jobj;
+    u8 padAC[8];
+} BoneEnt;
+
+static inline f32 wrapAngle(f32 a) {
+    if (a < -180.0f) {
+        a += 360.0f;
+    } else if (a > 180.0f) {
+        a -= 360.0f;
+    }
+    return a;
+}
+
+static inline void wrapAngleP(f32 *a) {
+    if (*a < -180.0f) {
+        *a += 360.0f;
+    } else if (*a > 180.0f) {
+        *a -= 360.0f;
+    }
+}
+
+static inline f32 absAngle(f32 a) {
+    u32 *bits = (u32 *)&a;
+    *bits &= 0x7FFFFFFF;
+    return a;
+}
+
+static inline void clampAbs(f32 *v, f32 lim) {
+    if (*v < -lim) {
+        *v = -lim;
+    } else if (*v > lim) {
+        *v = lim;
+    }
+}
+
+/* keep a rotation from going past the command's limit, whichever side of zero it is on */
+static inline f32 limitCmdRot(f32 a, BoneCmd *cmd) {
+    if (a <= 0.0f) {
+        if (a <= 0.01 * cmd->y) {
+            a = 0.01 * cmd->y;
+        }
+    } else {
+        if (a >= 0.01 * cmd->y) {
+            a = 0.01 * cmd->y;
+        }
+    }
+    return a;
+}
+
+/* bring an angle that is at most one turn off back to -180..180 */
+#define WRAP_ANGLE(a) wrapAngleP(&(a))
+
+#define randRange(lo, hi) ((lo) + ((hi) - (lo)) * (f32)(s32)HSD_Rand() / 65536.0f)
+
+#define randRangeInt(lo, hi) ((lo) + ((hi) - (lo)) * (u16)HSD_Rand() / 65536)
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern char lbl_801AA480[];
@@ -138,8 +219,1103 @@ void fn_800B0AD8(void *arg0, f32 farg0, f32 farg1, f32 farg2);
 void fn_800B0BC8(f32 *out, void *a, f32 *v);
 s32 fn_800B0D54(f32 *arg0, f32 *arg1, u8 arg2);
 s32 fn_800B10FC(s32 arg0);
-s32 fn_800B3848(void *arg0, void *arg1, s32 arg2, s32 arg3) {
-    return 0;
+f32 fn_800B6EF8(void *arg0);
+void fn_800B6F44(f32 *out, f32 x);
+s32 fn_800B7768(f32 *a, f32 *b, f32 f);
+void fn_800B77AC(f32 *a, f32 *b, f32 *c, f32 t);
+void fn_800B783C(f32 *a, f32 *b, f32 *c, f32 t);
+void fn_800B78F8(f32 *arg0, f32 *arg1);
+void fn_800B7AA0(f32 *in, f32 *out);
+void fn_800B7D38(void *arg0, void *arg1);
+s32 fn_800B7E0C(f32 *a, f32 f1, f32 f2);
+void fn_800B7E44(f32 *o, f32 *s, f32 t);
+void fn_800B0884(f32 *v);
+void fn_800B0ABC(void *arg0, void *arg1);
+void fn_800B0C64(f32 *out, f32 *m, f32 *v);
+void fn_800B0F20(f32 *arg0, f32 *arg1);
+void fn_800B1038(f32 *out, f32 *in);
+extern void *fn_80046868(s32);
+extern void HSD_CObjGetEyePosition(void *, void *);
+extern void PSMTXInverse(void *, void *);
+extern f32 lbl_80197548[4];
+
+/* vector from the bone to its target joint, or to the camera when it has none */
+static inline void boneLookVec(BoneEnt *q, BoneSlot *p, f32 *v, f32 *w) {
+    extern s32 lbl_801FF780;
+    if (!(lbl_801FF780 & 1) && p->f10 != 0) {
+        fn_800B0A8C((void *)fn_800B10FC(q->jobj), v);
+        fn_800B0A8C((void *)fn_800B10FC(p->f10), w);
+        Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
+    } else {
+        fn_800B0A8C((void *)fn_800B10FC(q->jobj), v);
+        HSD_CObjGetEyePosition(fn_80046868(0), w);
+        Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
+    }
+}
+
+void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
+    extern s32 lbl_801FF780;
+    extern u8 *lbl_801FF778;
+    extern f32 lbl_801FF77C;
+    s16 *ids;
+    f32 ang[4];
+    f32 dir[4];
+    f32 a;
+    f32 b;
+    f32 *g = lbl_80197548;
+    BoneEnt *q = &ents[idx];
+    BoneSlot *p = &bones[idx];
+    BoneCmd *cmd = (BoneCmd *)p->f8;
+    s32 done = 0;
+    f32 *mtx0 = (f32 *)(lbl_801A8D78 + 0xC60);
+    s32 last = -1;
+
+    for (;; cmd++) {
+        if (last != cmd->idx) {
+            done = 0;
+            last = cmd->idx;
+        }
+        if ((cmd->op & 0xC0) == 0x40 && !(done & 1)) {
+            if (ents[cmd->idx].pos[0] < 0.0f) {
+                if (ents[cmd->idx].pos[2] < 0.0f) {
+                    a = -1.0f + (-1.0f - ents[cmd->idx].pos[2]);
+                } else {
+                    a = 1.0f + (1.0f - ents[cmd->idx].pos[2]);
+                }
+                if (ents[cmd->idx].pos[1] < 0.0f) {
+                    b = -1.0f + (-1.0f - ents[cmd->idx].pos[1]);
+                } else {
+                    b = 1.0f + (1.0f - ents[cmd->idx].pos[1]);
+                }
+            } else {
+                a = ents[cmd->idx].pos[2];
+                b = ents[cmd->idx].pos[1];
+            }
+            done |= 1;
+        } else if ((cmd->op & 0x80) && !(done & 2)) {
+            fn_800B78F8(ang, ents[cmd->idx].pos);
+            done |= 2;
+        }
+        if ((cmd->op & 0xC0) == 0xC0 && !(done & 4)) {
+            Vec3Add((Vec3F *)dir, (Vec3F *)ents[cmd->idx].pos, (Vec3F *)&g[8]);
+            Vec3Scale((Vec3F *)dir, 0.5f);
+            fn_800B7AA0(dir, mtx0);
+            Vec4Set((Vec4F *)dir, ang[0] * cmd->x, 0.0f, 0.0f, 0.0f);
+            fn_800B0BC8(dir, mtx0, dir);
+            done |= 4;
+        }
+
+        switch (cmd->op) {
+        case 1:
+            q->pos[3] = cmd->x * ents[cmd->idx].pos[3];
+            if (cmd->y || cmd->z) {
+                f32 v[4];
+                fn_800B78F8(v, ents[cmd->idx].pos);
+                v[0] *= 0.5f * (cmd->y + cmd->z);
+                v[3] = q->pos[3];
+                fn_800B7A10(q->pos, v);
+            }
+            break;
+        case 2:
+            copyVec4(q->pos, ents[cmd->idx].pos);
+            break;
+        case 3:
+            if (q->flags & 1) {
+                f32 v[4];
+                f32 w[4];
+                f32 m[12];
+                void *mtx;
+                f32 y;
+                f32 k;
+                if (!(lbl_801FF780 & 1) && p->f10 != 0) {
+                    fn_800B0A8C((void *)fn_800B10FC(q->jobj), v);
+                    fn_800B0A8C((void *)fn_800B10FC(p->f10), w);
+                    Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
+                } else {
+                    fn_800B0A8C((void *)fn_800B10FC(q->jobj), v);
+                    HSD_CObjGetEyePosition(fn_80046868(0), w);
+                    Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
+                }
+                fn_800B0D54(v, v, 0x79);
+                mtx = (void *)fn_800B10FC(ents[cmd->idx].jobj);
+                PSMTXConcat(mtx, q->mtx, m);
+                PSMTXInverse(m, m);
+                fn_800B0AA8(m);
+                fn_800B0884(w);
+                fn_800B0BC8(w, m, w);
+                w[3] = 0.75f * q->pos[3];
+                fn_800B7AA0(w, m);
+                PSMTXConcat(mtx, m, m);
+                PSMTXInverse(m, m);
+                fn_800B0AA8(m);
+                fn_800B0BC8(v, m, v);
+                fn_800B0F20(v, v);
+                y = v[1];
+                if (p->h5C[0] == 0 && __abs(*(s32 *)(lbl_801FF778 + 0x19C)) < 0x1000 && fabs_bits(y) > 110.0f) {
+                    if (y < 0.0f) {
+                        y = 0.25f * (-180.0f - y);
+                    } else {
+                        y = 0.25f * (180.0f - y);
+                    }
+                } else if (y > 85.0f) {
+                    y = 85.0f;
+                } else if (y < -85.0f) {
+                    y = -85.0f;
+                }
+                if (fabs_bits(v[1]) > 85.0f) {
+                    k = 85.0f / fabs_bits(v[1]);
+                } else {
+                    k = 1.0f;
+                }
+                v[0] *= 1.25f;
+                v[1] = 0.0f;
+                fn_800B1038(v, v);
+                Vec3Scale((Vec3F *)v, k);
+                Vec3Add((Vec3F *)v, (Vec3F *)v, (Vec3F *)w);
+                fn_800B0D54(v, v, 0x78);
+                v[3] = y;
+                Vec4Add((Vec4F *)v, (Vec4F *)v, (Vec4F *)&g[4]);
+                Vec4Scale((Vec4F *)v, 0.5f);
+                if (*(u32 *)(lbl_801FF778 + 0x124) & 0x40000000) {
+                    copyVec4(q->pos, v);
+                } else {
+                    Vec4Sub((Vec4F *)v, (Vec4F *)v, (Vec4F *)q->pos);
+                    Vec4Scale((Vec4F *)v, 0.25f);
+                    Vec4Add((Vec4F *)q->pos, (Vec4F *)q->pos, (Vec4F *)v);
+                }
+            }
+            break;
+        case 4: {
+            f32 m[12];
+            f32 m2[12];
+            f32 v[4];
+            f32 w[4];
+            f32 h;
+            PSMTXConcat((void *)fn_800B10FC(p->f50), q->mtx, m);
+            PSMTXIdentity(m2);
+            h = 0.1 * p->f6C[3];
+            if (h < 0.1) {
+                h = 1.3f;
+            }
+            fn_800B0AD8(m2, h, 0.0f, 0.0f);
+            PSMTXConcat(m, m2, m2);
+            if (m2[7] < lbl_801FF77C) {
+                void *mtx = (void *)fn_800B10FC(q->jobj);
+                PSMTXIdentity(m);
+                fn_800B0AD8(m, h, 0.0f, 0.0f);
+                PSMTXConcat(mtx, m, m);
+                PSMTXConcat((void *)fn_800B10FC(p->f50), q->mtx, m2);
+                PSMTXInverse(m2, m2);
+                fn_800B0AA8(m2);
+                fn_800B0A8C(mtx, v);
+                fn_800B0A8C(m, w);
+                v[1] = w[1] = (f32)(f64)lbl_801FF77C;
+                Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
+                fn_800B0D54(v, v, 0x78);
+                fn_800B0BC8(v, m2, v);
+                v[2] = 0.0f;
+                if (v[1] > 0.0f) {
+                    v[1] = 0.0f;
+                }
+                copyVec3(q->pos, v);
+                fn_800B78F8(v, q->pos);
+                if (v[0] > 85.0f) {
+                    v[0] = 85.0f;
+                }
+                v[3] = 0.0f;
+                fn_800B7A10(q->pos, v);
+            } else if (q->pos[1] || q->pos[2]) {
+                Vec3Sub((Vec3F *)v, (Vec3F *)&g[4], (Vec3F *)q->pos);
+                Vec3Scale((Vec3F *)v, 0.375f);
+                Vec3Add((Vec3F *)q->pos, (Vec3F *)q->pos, (Vec3F *)v);
+            }
+            break;
+        }
+        case 5:
+            if ((q->flags & 1) && !(p->flags & 0x10000) && !(bones[(s32)cmd->z].flags & 0x90000) && !(lbl_801FF780 & 2)) {
+                if (p->f0 & 0x400) {
+                    switch (p->f5A) {
+                    case 0:
+                        if (p->h5C[0] != 0) {
+                            p->h5C[0]--;
+                        } else {
+                            p->f6C[0] += (p->f6C[1] - p->f6C[0]) / p->h5C[1];
+                            if (--p->h5C[1] == 0) {
+                                p->f6C[0] = p->f6C[1];
+                                p->h5C[0] = p->h5C[2];
+                                p->f5A++;
+                            }
+                        }
+                        break;
+                    case 1:
+                        if (p->h5C[0] != 0) {
+                            p->h5C[0]--;
+                        } else {
+                            p->h5C[0] = p->h5C[3];
+                            p->f5A = 0;
+                            p->f0 &= ~0x400;
+                        }
+                        break;
+                    default:
+                        p->f6C[0] = 0.0f;
+                        break;
+                    }
+                    fn_800B6F44(q->pos, p->f6C[0]);
+                } else {
+                    BonePose *pose = (BonePose *)bones[1].f10;
+                    if (pose != NULL) {
+                        f32 v[4];
+                        Vec4Sub((Vec4F *)v, &pose[3].pos, (Vec4F *)q->pos);
+                        Vec4Scale((Vec4F *)v, cmd->y);
+                        Vec4Add((Vec4F *)q->pos, (Vec4F *)q->pos, (Vec4F *)v);
+                        p->f6C[0] = fn_800B6EF8(q->pos);
+                    } else {
+                        p->f6C[0] += -p->f6C[0] * cmd->y;
+                        fn_800B6F44(q->pos, p->f6C[0]);
+                    }
+                }
+            } else {
+                if (p->f5A != 0) {
+                    p->f5A = 0;
+                }
+                p->f6C[0] = fn_800B6EF8(q->pos);
+            }
+            break;
+        case 6:
+            if (!(p->flags & 0x20000) && !(lbl_801FF780 & 2)) {
+                if (cmd->idx >= 0 || !(bones[__abs(cmd->idx)].flags & 0x20000)) {
+                    if (p->f0 & 0x800) {
+                        p->f6C[0] += 0.5f * (p->f6C[1] - p->f6C[0]);
+                        fn_800B6F44(q->pos, p->f6C[0]);
+                    } else {
+                        if (p->h5C[0] == 0) {
+                            if (cmd->idx < 0) {
+                                p->h5C[0] = bones[__abs(cmd->idx)].h5C[0];
+                            } else {
+                                p->h5C[0] = cmd->idx + (s32)randRange(-cmd->z, cmd->z);
+                            }
+                            if (p->f5A == 0) {
+                                p->f5A = 1;
+                            }
+                        } else {
+                            p->h5C[0]--;
+                        }
+                        if (p->f5A != 0) {
+                            p->f6C[0] += 0.5f * (cmd->x - p->f6C[0]);
+                            if (fabs_bits(cmd->x - p->f6C[0]) < 1.0f) {
+                                p->f5A = 0;
+                            }
+                            fn_800B6F44(q->pos, p->f6C[0]);
+                        } else {
+                            BonePose *pose = (BonePose *)bones[1].f10;
+                            if (pose != NULL) {
+                                f32 v[4];
+                                s32 i;
+                                for (i = 0; i < 13; i++) {
+                                    if (idx == i + 0x5A) {
+                                        break;
+                                    }
+                                }
+                                Vec4Sub((Vec4F *)v, &pose[i].pos, (Vec4F *)q->pos);
+                                Vec4Scale((Vec4F *)v, 0.5f);
+                                Vec4Add((Vec4F *)q->pos, (Vec4F *)q->pos, (Vec4F *)v);
+                                p->f6C[0] = fn_800B6EF8(q->pos);
+                            } else {
+                                p->f6C[0] += 0.5f * (cmd->y - p->f6C[0]);
+                                fn_800B6F44(q->pos, p->f6C[0]);
+                            }
+                        }
+                    }
+                } else {
+                    if (p->f5A != 0) {
+                        p->f5A = 0;
+                    }
+                    p->f6C[0] = fn_800B6EF8(q->pos);
+                }
+            } else {
+                if (p->f5A != 0) {
+                    p->f5A = 0;
+                }
+                p->f6C[0] = fn_800B6EF8(q->pos);
+            }
+            break;
+        case 7:
+            if (q->flags & 1) {
+                f32 v[4];
+                f32 w[4];
+                f32 m[12];
+                if (p->flags & 0x4000000) {
+                    Vec3Sub((Vec3F *)v, (Vec3F *)&g[4], (Vec3F *)q->pos);
+                    Vec3Scale((Vec3F *)v, 0.75f);
+                    Vec3Add((Vec3F *)q->pos, (Vec3F *)q->pos, (Vec3F *)v);
+                } else {
+                    if (!(lbl_801FF780 & 1) && p->f10 != 0) {
+                        fn_800B0A8C((void *)fn_800B10FC(q->jobj), v);
+                        fn_800B0A8C((void *)fn_800B10FC(p->f10), w);
+                        Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
+                    } else {
+                        fn_800B0A8C((void *)fn_800B10FC(q->jobj), v);
+                        HSD_CObjGetEyePosition(fn_80046868(0), w);
+                        Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
+                    }
+                    fn_800B0D54(v, v, 0x78);
+                    PSMTXConcat((void *)fn_800B10FC(p->f50), q->mtx, m);
+                    PSMTXInverse(m, m);
+                    fn_800B0AA8(m);
+                    fn_800B0BC8(v, m, v);
+                    Vec3Add((Vec3F *)v, (Vec3F *)&g[4], (Vec3F *)v);
+                    Vec3Scale((Vec3F *)v, 0.5f);
+                    fn_800B0D54(v, v, 0x78);
+                    v[0] = fabs_bits(v[0]);
+                    if (v[0] < 0.5f) {
+                        v[0] = 0.5f;
+                    }
+                    clampAbs(&v[2], cmd->x);
+                    clampAbs(&v[1], cmd->y);
+                    fn_800B0D54(v, v, 0x78);
+                    Vec3Sub((Vec3F *)v, (Vec3F *)v, (Vec3F *)q->pos);
+                    Vec3Add((Vec3F *)q->pos, (Vec3F *)q->pos, (Vec3F *)v);
+                }
+            } else if (!(p->f0 & 0x80)) {
+                f32 v[4];
+                Vec3Sub((Vec3F *)v, (Vec3F *)p->f34, (Vec3F *)q->pos);
+                Vec3Scale((Vec3F *)v, 0.5f);
+                Vec3Add((Vec3F *)q->pos, (Vec3F *)q->pos, (Vec3F *)v);
+            }
+            break;
+        case 8:
+            if (!(p->flags & 0x40000)) {
+                f32 v[4];
+                s32 on = 0;
+                f32 rate = 0.25f;
+                s32 other;
+                if (cmd->idx < 0) {
+                    other = __abs(cmd->idx);
+                    if (!(bones[other].flags & 0x40000)) {
+                        on = 1;
+                        if (bones[other].f0 & 0x1000) {
+                            on = 2;
+                        }
+                        if (bones[other].f6C[0]) {
+                            if (p->f5A != 0) {
+                                rate = bones[other].f6C[0] + bones[other].f6C[1];
+                            } else {
+                                rate = bones[other].f6C[0] + bones[other].f6C[2];
+                            }
+                        }
+                        if (bones[other].h5C[1] != 0) {
+                            bones[other].h5C[1]--;
+                            if (bones[other].h5C[1] == 0) {
+                                bones[other].f0 &= ~0x1000;
+                            }
+                        }
+                        q->scale[0] += 0.25f * (bones[other].f6C[3] - q->scale[0]);
+                    }
+                } else {
+                    on = 1;
+                    if (p->f6C[0]) {
+                        rate = p->f6C[0];
+                    }
+                    q->scale[0] += 0.25f * (p->f6C[3] - q->scale[0]);
+                }
+                if (on != 0) {
+                    if (p->f0 & 0x1000) {
+                        on++;
+                    }
+                    if (p->h5C[1] != 0) {
+                        p->h5C[1]--;
+                        if (p->h5C[1] == 0) {
+                            p->f0 &= ~0x1000;
+                        }
+                    }
+                    if (on > 1) {
+                        if (p->h5C[0] == 0) {
+                            if (cmd->idx < 0) {
+                                p->h5C[0] = (s16)(bones[other].h5C[0] + bones[other].h5C[2]);
+                            } else {
+                                p->h5C[0] = cmd->idx + (s32)randRange(-cmd->z, cmd->z);
+                            }
+                            p->f5A ^= 1;
+                        } else {
+                            p->h5C[0]--;
+                        }
+                        if (p->f5A != 0) {
+                            v[0] = p->f24[0] - q->pos[0];
+                            v[1] = p->f24[1] - q->pos[1];
+                            v[2] = p->f24[2] - q->pos[2];
+                        } else {
+                            v[0] = p->f34[0] - q->pos[0];
+                            v[1] = p->f34[1] - q->pos[1];
+                            v[2] = p->f34[2] - q->pos[2];
+                        }
+                        Vec3Scale((Vec3F *)v, rate);
+                        Vec3Add((Vec3F *)q->pos, (Vec3F *)q->pos, (Vec3F *)v);
+                    } else {
+                        if (p->f5A != 0) {
+                            p->f5A = 0;
+                        }
+                        Vec4Set((Vec4F *)v, cmd->x, cmd->y, 0.0f, cmd->z);
+                        fn_800B7A10(v, v);
+                        Vec4Sub((Vec4F *)v, (Vec4F *)v, (Vec4F *)q->pos);
+                        Vec4Scale((Vec4F *)v, 0.125f);
+                        Vec4Add((Vec4F *)q->pos, (Vec4F *)q->pos, (Vec4F *)v);
+                    }
+                }
+            }
+            break;
+        case 0xA:
+            if (q->flags & 1) {
+                f32 v[4];
+                Vec3Sub((Vec3F *)v, (Vec3F *)&g[4], (Vec3F *)q->pos);
+                Vec3Scale((Vec3F *)v, 0.25f);
+                Vec3Add((Vec3F *)q->pos, (Vec3F *)q->pos, (Vec3F *)v);
+                q->rot[0] += 0.25 * (0.1 * -cmd->x - q->rot[0]);
+            }
+            break;
+        case 0xD: {
+            f32 v[4];
+            f32 w[4];
+            f32 lim = fabs_bits(cmd->x);
+            f32 d;
+            fn_800B78F8(v, q->pos);
+            fn_800B78F8(w, ents[cmd->idx].pos);
+            if (cmd->x < 0.0f) {
+                d = 180.0f + cmd->y;
+                WRAP_ANGLE(d);
+                d = w[1] - d;
+            } else {
+                d = w[1] - cmd->y;
+            }
+            WRAP_ANGLE(d);
+            d = fabs_bits(d);
+            if (d <= lim) {
+                switch (cmd->flags & 3) {
+                case 2:
+                    w[0] *= 1.5f;
+                    break;
+                case 3:
+                    w[0] *= 1.5f;
+                case 1:
+                    d *= d / lim;
+                    break;
+                }
+                switch (cmd->flags & 0xC) {
+                case 4:
+                    w[0] *= 1.25f;
+                    break;
+                case 8:
+                    w[0] *= 1.5f;
+                    break;
+                case 0xC:
+                    w[0] *= 2.0f;
+                    break;
+                }
+                d = w[0] * (1.0f - d / lim);
+                if ((cmd->flags & 0x10) && d > 90.0f) {
+                    d = 90.0f;
+                }
+                if (cmd->flags & 0x20) {
+                    d *= 0.5f;
+                }
+                if (cmd->flags & 0x80) {
+                    v[0] = d;
+                } else {
+                    v[0] += 0.5f * (d - v[0]);
+                }
+                if (cmd->x < 0.0f && (cmd->flags & 0x40)) {
+                    d = 180.0f + cmd->z;
+                    WRAP_ANGLE(d);
+                } else {
+                    d = cmd->z;
+                }
+                if (cmd->flags & 0x80) {
+                    v[1] = d;
+                    fn_800B7A10(q->pos, v);
+                } else {
+                    v[1] += 0.25f * (d - v[1]);
+                    fn_800B7A10(q->pos, v);
+                }
+            } else if (cmd->flags & 0x80) {
+                Vec3Sub((Vec3F *)v, (Vec3F *)&g[4], (Vec3F *)q->pos);
+                Vec3Scale((Vec3F *)v, 0.5f);
+                Vec3Add((Vec3F *)q->pos, (Vec3F *)q->pos, (Vec3F *)v);
+            }
+            break;
+        }
+        case 0x11:
+            if (q->flags & 1) {
+                if (q->flags & 0xC00) {
+                    s32 up;
+                    f32 v[4];
+                    f32 lim;
+                    f32 d;
+                    fn_800B78F8(v, q->pos);
+                    if (q->flags & 0x400) {
+                        lim = cmd->x;
+                        d = 180.0f + cmd->z;
+                        if (d < -180.0f) {
+                            d += 360.0f;
+                        } else if (d > 180.0f) {
+                            d -= 360.0f;
+                        }
+                        if (q->flags & 0x800) {
+                            q->flags &= ~0x800;
+                            p->flags &= ~0x800000;
+                        }
+                    } else {
+                        lim = cmd->y;
+                        d = cmd->z;
+                    }
+                    if (p->flags & 0x800000) {
+                        up = 1;
+                    } else if (d < 0.0f || 180.0f == d) {
+                        if (v[1] < 0.0f) {
+                            up = 1;
+                        } else {
+                            up = 0;
+                        }
+                    } else {
+                        if (v[1] < 0.0f) {
+                            up = 0;
+                        } else {
+                            up = 1;
+                        }
+                    }
+                    if (up) {
+                        p->f6C[0] += 30.0f;
+                        if (p->f6C[0] >= lim) {
+                            p->f6C[0] = lim;
+                            q->flags &= ~0xC00;
+                            p->flags &= ~0x800000;
+                        }
+                    } else {
+                        p->f6C[0] -= 30.0f;
+                        if (p->f6C[0] <= 0.0f) {
+                            p->f6C[0] = -p->f6C[0];
+                            p->flags |= 0x800000;
+                        } else {
+                            d = 180.0f + d;
+                            if (d < -180.0f) {
+                                d += 360.0f;
+                            } else if (d > 180.0f) {
+                                d -= 360.0f;
+                            }
+                        }
+                    }
+                    Vec4Set((Vec4F *)v, p->f6C[0], d, 0.0f, 0.0f);
+                    fn_800B7A10(q->pos, v);
+                }
+            } else {
+                f32 v[4];
+                fn_800B78F8(v, q->pos);
+                p->f6C[0] = v[0];
+            }
+            break;
+        case 0x16:
+            if (q->flags & 1) {
+                f32 v[4];
+                f32 w[4];
+                f32 t;
+                Vec4Set((Vec4F *)w, cmd->x, cmd->y, 0.0f, cmd->idx);
+                if (cmd->flags & 8) {
+                    fn_800B7A10(w, w);
+                } else {
+                    fn_800B78F8(v, q->pos);
+                    if (cmd->flags & 1) {
+                        v[1] = cmd->y;
+                    }
+                }
+                if (cmd->flags & 4) {
+                    if (cmd->flags & 8) {
+                        fn_800B783C(q->pos, w, q->pos, cmd->z);
+                    } else {
+                        fn_800B783C(v, w, v, cmd->z);
+                    }
+                } else {
+                    if (p->h5C[0] != 0) {
+                        p->f6C[0] = cmd->z;
+                        p->h5C[0] = 0;
+                    }
+                    if (p->f6C[0]) {
+                        if (fn_800B7768(&p->f6C[0], &t, 1.0f)) {
+                            Vec4Copy((Vec4F *)v, (Vec4F *)w);
+                        } else if (cmd->flags & 8) {
+                            fn_800B783C(q->pos, w, q->pos, t);
+                        } else {
+                            fn_800B783C(v, w, v, t);
+                        }
+                    }
+                }
+                if (!(cmd->flags & 8)) {
+                    fn_800B7A10(q->pos, v);
+                }
+            } else if (cmd->flags & 2) {
+                if (cmd->flags & 4) {
+                    fn_800B783C(q->pos, &g[4], q->pos, cmd->z);
+                } else {
+                    fn_800B783C(q->pos, &g[4], q->pos, 0.25f);
+                }
+            }
+            break;
+        case 0x17: {
+            f32 v[4];
+            f32 t;
+            if (!(cmd->flags & 0x10)) {
+                if (q->flags & 1) {
+                    Vec4Set((Vec4F *)v, cmd->x, cmd->y, cmd->z, 0.0f);
+                    fn_800B77AC(q->scale, v, q->scale, 0.25f);
+                } else if (cmd->flags & 1) {
+                    Vec4Set((Vec4F *)v, 1.0f, 1.0f, 1.0f, 0.0f);
+                    fn_800B77AC(q->scale, v, q->scale, 0.25f);
+                }
+            } else {
+                if (q->flags & 1) {
+                    if (p->f6C[0]) {
+                        Vec4Set((Vec4F *)v, cmd->x, cmd->y, cmd->z, 0.0f);
+                        if (fn_800B7768(&p->f6C[0], &t, 1.0f)) {
+                            copyVec4(q->scale, v);
+                        } else {
+                            fn_800B77AC(q->scale, v, q->scale, t);
+                        }
+                    }
+                } else {
+                    if (p->f6C[0]) {
+                        Vec4Set((Vec4F *)v, 1.0f, 1.0f, 1.0f, 0.0f);
+                        if (fn_800B7768(&p->f6C[0], &t, 1.0f)) {
+                            copyVec4(q->scale, v);
+                        } else {
+                            fn_800B77AC(q->scale, v, q->scale, t);
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 0x18:
+            if (p->h5C[0] == 0) {
+                p->h5C[0] = cmd->idx;
+                p->f24[0] += cmd->x * randRange(-1.0f, 1.0f);
+                p->f24[1] += cmd->y * randRange(-1.0f, 1.0f);
+                p->f24[2] += cmd->z * randRange(-1.0f, 1.0f);
+            } else {
+                p->h5C[0]--;
+            }
+            break;
+        case 0x19:
+            switch (cmd->idx) {
+            default:
+                if (cmd->idx < 8) {
+                    p->h5C[cmd->idx] = cmd->z + randRange(cmd->x, cmd->y);
+                }
+                break;
+            case 8:
+                p->f58 = cmd->z + randRange(cmd->x, cmd->y);
+                break;
+            case 9:
+                p->f5A = cmd->z + randRange(cmd->x, cmd->y);
+                break;
+            }
+            break;
+        case 0x1A:
+            if (cmd->idx != 4) {
+                if (cmd->idx < 4) {
+                    p->f6C[cmd->idx] = cmd->z + randRange(cmd->x, cmd->y);
+                }
+            } else {
+                p->f54 = cmd->z + randRange(cmd->x, cmd->y);
+            }
+            break;
+        case 0x1B:
+            if (p->h5C[0] == 0) {
+                f32 v[4];
+                if ((HSD_Rand() & 7) == 0) {
+                    p->h5C[0] = cmd->x;
+                } else {
+                    p->h5C[0] = randRange(cmd->x, cmd->y);
+                }
+                if (cmd->z < 0.0f) {
+                    Vec4Set((Vec4F *)v, -cmd->z, 180.0f, 0.0f, 0.0f);
+                } else {
+                    Vec4Set((Vec4F *)v, cmd->z, 0.0f, 0.0f, 0.0f);
+                }
+                fn_800B7A10(q->pos, v);
+            } else {
+                p->h5C[0]--;
+            }
+            fn_800B77AC(q->pos, &g[4], q->pos, 0.25f);
+            break;
+        case 0x1C:
+            if (p->h5C[0] == 0) {
+                f32 v[4];
+                s32 x;
+                s32 y;
+                s32 range;
+                if ((HSD_Rand() & 7) == 0) {
+                    p->h5C[0] = cmd->x;
+                } else {
+                    p->h5C[0] = randRange(cmd->x, cmd->y);
+                }
+                x = randRangeInt(0, cmd->flags);
+                range = cmd->idx;
+                y = randRangeInt(-range, range);
+                Vec4Set((Vec4F *)v, x, y, 0.0f, 0.0f);
+                fn_800B7A10(q->pos, v);
+            } else {
+                p->h5C[0]--;
+            }
+            fn_800B77AC(q->pos, &g[4], q->pos, 0.02f);
+            break;
+        case 0x20: {
+            BonePose *pose = (BonePose *)p->f10;
+            f32 *time = p->f34;
+            f32 *end = &p->f34[1];
+            f32 *step = &p->f34[2];
+            if (pose != NULL && p->f34[0] >= 0.0f) {
+                s32 i;
+                s32 n;
+                if (fn_800B7E0C(time, *end, *step)) {
+                    ids = (s16 *)&g[0x130];
+                    for (i = n = 0; i < 13; i++) {
+                        if ((p->flags & 0x80000) && i + 0x5A == ids[n]) {
+                            n++;
+                        } else {
+                            fn_800B7D38(&model->ents[i + 0x5A], &pose[i + p->h5C[5] * 13]);
+                        }
+                    }
+                    *time = -1.0f;
+                } else {
+                    f32 dt = *end - *time;
+                    ids = (s16 *)&g[0x130];
+                    for (i = n = 0; i < 13; i++) {
+                        if ((p->flags & 0x80000) && i + 0x5A == ids[n]) {
+                            n++;
+                        } else {
+                            fn_800B7E44((f32 *)&model->ents[i + 0x5A], (f32 *)&pose[i + p->h5C[5] * 13], dt);
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 0x21: {
+            BonePose *pose = (BonePose *)p->f10;
+            Vec4F *track = (Vec4F *)p->w7C[0];
+            f32 *t = p->f24;
+            f32 *tEnd = &p->f24[1];
+            f32 *tStep = &p->f24[2];
+            f32 *frame = &p->f24[3];
+            if (p->flags & 0x80000) {
+                s32 i;
+                s32 n;
+                s32 k;
+                if (p->flags & 0x400000) {
+                    if (pose != NULL) {
+                        k = p->h5C[2];
+                        ids = (s16 *)&g[0x130];
+                        for (i = n = 0; i < 13; i++) {
+                            if (i + 0x5A == ids[n]) {
+                                f32 v[4];
+                                Vec4Sub((Vec4F *)v, &pose[k * 13 + i].pos, (Vec4F *)((BoneEnt *)model->ents)[i + 0x5A].pos);
+                                Vec4Scale((Vec4F *)v, 0.25f);
+                                Vec4Add((Vec4F *)((BoneEnt *)model->ents)[i + 0x5A].pos, (Vec4F *)((BoneEnt *)model->ents)[i + 0x5A].pos, (Vec4F *)v);
+                                Vec3Sub((Vec3F *)v, (Vec3F *)&pose[k * 13 + i].scale, (Vec3F *)((BoneEnt *)model->ents)[i + 0x5A].scale);
+                                Vec3Scale((Vec3F *)v, 0.25f);
+                                Vec3Add((Vec3F *)((BoneEnt *)model->ents)[i + 0x5A].scale, (Vec3F *)((BoneEnt *)model->ents)[i + 0x5A].scale, (Vec3F *)v);
+                                Vec3Sub((Vec3F *)v, (Vec3F *)&pose[k * 13 + i].rot, (Vec3F *)((BoneEnt *)model->ents)[i + 0x5A].rot);
+                                Vec3Scale((Vec3F *)v, 0.25f);
+                                Vec3Add((Vec3F *)((BoneEnt *)model->ents)[i + 0x5A].rot, (Vec3F *)((BoneEnt *)model->ents)[i + 0x5A].rot, (Vec3F *)v);
+                                ((BoneEnt *)model->ents)[i + 0x5A].flags |= 0x1C0;
+                                n++;
+                            }
+                        }
+                    }
+                } else if (pose != NULL && track != NULL && p->h5C[7] != 0 && p->h5C[1] < p->h5C[7] && p->f24[0] >= 0.0f) {
+                    f32 dt = *tEnd - *t;
+                    if (*frame < 0.0f) {
+                        k = p->h5C[4];
+                    } else {
+                        k = *frame;
+                        if ((p->flags & 0x1000000) && track[p->h5C[1]].x > 0.0f) {
+                            k += p->h5C[3];
+                        }
+                        if (k >= 16) {
+                            k -= 16;
+                        }
+                    }
+                    if (fn_800B7E0C(t, *tEnd, *tStep)) {
+                        ids = (s16 *)&g[0x130];
+                        for (i = n = 0; i < 13; i++) {
+                            if (i + 0x5A == ids[n]) {
+                                fn_800B7D38(&model->ents[i + 0x5A], &pose[k * 13 + i]);
+                                n++;
+                            }
+                        }
+                        p->h5C[1]++;
+                        p->h5C[4] = k;
+                        if (p->h5C[1] < p->h5C[7]) {
+                            p->h5C[3] = HSD_Rand() & 3;
+                            Vec4Copy((Vec4F *)p->f24, &track[p->h5C[1]]);
+                            *t = 0.0f;
+                        } else {
+                            p->h5C[7] = 0;
+                            *t = -1.0f;
+                            if (p->h5C[6] != 0) {
+                                p->flags &= ~0x80000;
+                            }
+                        }
+                    } else {
+                        ids = (s16 *)&g[0x130];
+                        for (i = n = 0; i < 13; i++) {
+                            if (i + 0x5A == ids[n]) {
+                                fn_800B7E44((f32 *)&model->ents[i + 0x5A], (f32 *)&pose[k * 13 + i], dt);
+                                n++;
+                            }
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case 0x22: {
+            BonePose *pose = (BonePose *)p->f10;
+            f32 *t = p->f34;
+            f32 *end = &p->f34[1];
+            f32 *step = &p->f34[2];
+            if (pose != NULL && p->f34[0] >= 0.0f) {
+                s32 i;
+                if (fn_800B7E0C(t, *end, *step)) {
+                    for (i = 0; i < cmd->flags; i++) {
+                        fn_800B7D38(&model->ents[cmd->idx + i], &pose[i + p->h5C[6] * 13]);
+                    }
+                    *t = -1.0f;
+                } else {
+                    f32 dt = *end - *t;
+                    for (i = 0; i < cmd->flags; i++) {
+                        fn_800B7E44((f32 *)&model->ents[cmd->idx + i], (f32 *)&pose[i + p->h5C[6] * 13], dt);
+                    }
+                }
+            }
+            break;
+        }
+        case 0x30: {
+            f32 v[4];
+            f32 m[12];
+            f32 inv[12];
+            PSMTXConcat((void *)fn_800B10FC(p->f50), q->mtx, m);
+            fn_800B0AA8(m);
+            PSMTXInverse(m, inv);
+            fn_800B0BC8(v, m, &g[4]);
+            Vec3Scale((Vec3F *)v, cmd->z);
+            v[1] += cmd->y;
+            fn_800B0BC8(v, inv, v);
+            fn_800B0D54(v, v, 0x78);
+            {
+                f32 swing = -(0.575f * (v[1] - 1.0f));
+                q->rot[1] += 0.1 * (0.125f * (cmd->x * swing - q->rot[1]));
+            }
+            break;
+        }
+        case 0x31: {
+            f32 v[4];
+            f32 m[12];
+            f32 inv[12];
+            f32 swing;
+            PSMTXConcat((void *)fn_800B10FC(p->f50), q->mtx, m);
+            fn_800B0AA8(m);
+            PSMTXInverse(m, inv);
+            fn_800B0BC8(v, m, &g[4]);
+            Vec3Scale((Vec3F *)v, cmd->z);
+            v[1] += cmd->y;
+            fn_800B0BC8(v, inv, v);
+            fn_800B0D54(v, v, 0x78);
+            if (v[1] < 0.0f) {
+                swing = -(1.15f * v[1]);
+                q->rot[1] += 0.1 * (0.125f * (cmd->x * swing - q->rot[1]));
+            } else {
+                q->rot[1] += 0.1 * (0.125f * -q->rot[1]);
+            }
+            break;
+        }
+        case 0x40:
+            q->rot[0] = 0.01 * (cmd->x * ents[cmd->idx].pos[3] + 90.0f * a * cmd->y + 90.0f * b * cmd->z);
+            break;
+        case 0x41:
+            q->rot[1] = -(0.01 * (cmd->x * ents[cmd->idx].pos[3] + 90.0f * a * cmd->y + 90.0f * b * cmd->z));
+            break;
+        case 0x42:
+            q->rot[2] = -(0.01 * (cmd->x * ents[cmd->idx].pos[3] + 90.0f * a * cmd->y + 90.0f * b * cmd->z));
+            break;
+        case 0x80:
+            q->rot[0] = 0.01 * (ang[0] * cmd->x);
+            break;
+        case 0x81:
+            q->rot[1] = -(0.01 * (ang[0] * cmd->x));
+            break;
+        case 0x82:
+            q->rot[2] = -(0.01 * (ang[0] * cmd->x));
+            break;
+        case 0x83:
+            q->rot[0] = limitCmdRot(0.01 * (ang[0] * cmd->x), cmd);
+            break;
+        case 0x84:
+            q->rot[1] = -limitCmdRot(0.01 * (ang[0] * cmd->x), cmd);
+            break;
+        case 0x85:
+            q->rot[2] = -limitCmdRot(0.01 * (ang[0] * cmd->x), cmd);
+            break;
+        case 0x90: {
+            f32 v[4];
+            f32 w[4];
+            f32 m[12];
+            f32 m2[12];
+            f32 s;
+            if ((cmd->flags & 0x80) && !(p->flags & 0x200000)) {
+                fn_800B0C64(w, q->mtx, &g[4]);
+                fn_800B78F8(w, w);
+                p->f34[2] = w[0];
+                p->f34[3] = w[1];
+                p->flags |= 0x200000;
+            }
+            switch (cmd->flags & 0xC) {
+            default:
+                s = ang[0];
+                break;
+            case 4:
+                s = 1.25f * ang[0];
+                break;
+            case 8:
+                s = 1.5f * ang[0];
+                break;
+            case 0xC:
+                s = 2.0f * ang[0];
+                break;
+            }
+            fn_800B78F8(v, q->pos);
+            switch (cmd->flags & 0x70) {
+            case 0: {
+                f32 t;
+                if (ang[1] < 0.0f) {
+                    if (ang[1] < -90.0f) {
+                        t = 180.0f + ang[1];
+                    } else {
+                        t = -ang[1];
+                    }
+                    v[1] = -cmd->y;
+                } else {
+                    if (ang[1] > 90.0f) {
+                        t = 180.0f - ang[1];
+                    } else {
+                        t = ang[1];
+                    }
+                    v[1] = cmd->y;
+                }
+                v[0] = t / 90.0f * (s * cmd->x);
+                break;
+            }
+            case 0x10: {
+                f32 t;
+                f32 k;
+                f32 d;
+                t = fabs_bits(ents[cmd->idx].pos[3]);
+                if (t > 90.0f) {
+                    t = 180.0f - t;
+                }
+                k = 1.1f - t / 90.0f;
+                d = fabs_bits(cmd->z);
+                if (d > 180.0f) {
+                    d = -360.0f + d;
+                }
+                t = fabs_bits(ang[1]);
+                if (t > 90.0f) {
+                    if (cmd->z >= 0.0f) {
+                        d = 180.0f + d;
+                        if (d > 180.0f) {
+                            d -= 360.0f;
+                        }
+                    }
+                    t = 180.0f - t;
+                    v[1] = d;
+                    v[0] = (1.0f - t / 90.0f) * (k * (s * cmd->y));
+                } else {
+                    v[1] = d;
+                    v[0] = (1.0f - t / 90.0f) * (k * (s * cmd->x));
+                }
+                break;
+            }
+            case 0x20: {
+                f32 t;
+                f32 k;
+                f32 d;
+                t = fabs_bits(ents[cmd->idx].pos[3]);
+                if (t > 90.0f) {
+                    t = 180.0f - t;
+                }
+                k = 1.1f - t / 90.0f;
+                d = fabs_bits(cmd->z);
+                if (d > 180.0f) {
+                    d = -360.0f + d;
+                }
+                t = fabs_bits(ang[1]);
+                if (t > 90.0f) {
+                    if (cmd->y < 0.0f) {
+                        d = d - 90.0f;
+                        if (d < -180.0f) {
+                            d += 360.0f;
+                        }
+                    } else {
+                        d = 90.0f + d;
+                        if (d > 180.0f) {
+                            d -= 360.0f;
+                        }
+                    }
+                    t = 180.0f - t;
+                    v[1] = d;
+                    v[0] = (1.0f - t / 90.0f) * (k * (s * fabs_bits(cmd->y)));
+                } else {
+                    v[1] = d;
+                    v[0] = (1.0f - t / 90.0f) * (k * (s * cmd->x));
+                }
+                break;
+            }
+            }
+            if (cmd->flags & 0x80) {
+                fn_800B7A10(v, v);
+                fn_800B7AA0(v, m);
+                Vec4Set((Vec4F *)w, p->f34[2], p->f34[3], 0.0f, 0.0f);
+                fn_800B7A10(w, w);
+                fn_800B7AA0(w, m2);
+                fn_800B0A8C(q->mtx, v);
+                PSMTXConcat(m2, m, q->mtx);
+                fn_800B0ABC(v, q->mtx);
+            } else {
+                fn_800B7A10(q->pos, v);
+            }
+            break;
+        }
+        case 0xC0:
+            q->rot[0] = -(0.01 * dir[0]);
+            q->rot[1] = -(0.01 * dir[1]);
+            break;
+        case 0xC1:
+            q->rot[1] = -(0.01 * dir[1]);
+            q->rot[2] = -(0.01 * dir[2]);
+            break;
+        case 0xC2:
+            q->rot[0] = -(0.01 * dir[0]);
+            q->rot[2] = -(0.01 * dir[2]);
+            break;
+        case 0xC3:
+            q->rot[0] = -(0.01 * dir[0]);
+            q->rot[1] = -(0.01 * dir[1]);
+            q->rot[2] = -(0.01 * dir[2]);
+            break;
+        case 9:
+        case 0x23:
+            break;
+        default:
+            return;
+        }
+    }
 }
 
 void fn_800B6CD4(char *arg0, s32 arg1, u32 arg2, f32 *arg3) {
@@ -236,8 +1412,8 @@ f32 fn_800B6EF8(void *arg0) {
 void fn_800B6F44(f32 *out, f32 x) {
     extern f32 lbl_8020128C;
     extern f32 lbl_802011F8;
-    s32 a = ((s32)(lbl_8020128C * x) + 2) >> 2;
-    out[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+    s32 a;
+    out[0] = lbl_801FF46C[((a = ((s32)(lbl_8020128C * x) + 2) >> 2) + 0x1000) & 0x3FFF];
     out[1] = lbl_801FF46C[a & 0x3FFF];
     out[2] = out[3] = lbl_802011F8;
 }
@@ -357,20 +1533,21 @@ void fn_800B71F8(void *arg0, s32 arg1, s32 arg2) {
 }
 
 extern f32 lbl_80197548[4];
-extern f32 lbl_801B1D60[32];
+extern Vec4F lbl_801B1D60[8];
+
 void fn_800B7210(f32 x, f32 y, f32 z) {
-    f32 *s = lbl_80197548;
-    f32 *d = lbl_801B1D60;
+    Vec4F *wind = lbl_801B1D60;
     int i;
-    s[0] = x;
-    s[1] = y;
-    s[2] = z;
+
+    lbl_80197548[0] = x;
+    lbl_80197548[1] = y;
+    lbl_80197548[2] = z;
     for (i = 0; i < 8; i++) {
-        d[0] = s[0];
-        d[1] = s[1];
-        d[2] = s[2];
-        d[3] = s[3];
-        d += 4;
+        Vec4F *d = &wind[i];
+        d->x = lbl_80197548[0];
+        d->y = lbl_80197548[1];
+        d->z = lbl_80197548[2];
+        d->w = lbl_80197548[3];
     }
 }
 
@@ -419,82 +1596,61 @@ void fn_800B0868(f32 *);
 void fn_800B083C(f32 *);
 void fn_800B7AA0(f32 *, f32 *);
 void fn_800B7428(char *arg0, char *arg1, s32 arg2, s32 arg3) {
-    char *a = *(char **)(arg0 + 0x100);
-    char *p;
-    f32 sp44[12];
-    f32 sp34[4];
-    union { f32 f; u32 u; } b;
-    f32 pad[8];
-    if (a == NULL) return;
-    p = a + (arg2 << 7);
-    *(u32 *)(p + 4) |= 0x17;
-    fn_800B0868((f32 *)(p + 0x14));
-    fn_800B0850((f32 *)(p + 0x24));
-    fn_800B083C((f32 *)(p + 0x44));
-    *(s16 *)(p + 0x5A) = 0;
-    *(f32 *)(p + 0x54) = lbl_802011F8;
-    if (arg3 != 0) {
-        *(u32 *)(*(char **)(arg0 + 0x38) + arg2 * 0xB4) |= 1;
+    BoneModel *model = (BoneModel *)arg0;
+    HitEnt *hit = (HitEnt *)arg1;
+    BoneSlot *slot;
+    f32 m[12];
+    f32 v[4];
+    f32 d;
+
+    if (model->slots == NULL) return;
+    slot = &model->slots[arg2];
+    slot->flags |= 0x17;
+    fn_800B0868(slot->f14);
+    fn_800B0850(slot->f24);
+    fn_800B083C(slot->f44);
+    slot->f5A = 0;
+    slot->f54 = 0.0f;
+    if (arg3) {
+        ((BoneEnt *)model->ents)[arg2].flags |= 1;
     }
-    *(char **)(p + 0xC) = arg1;
-    if (*(f32 *)(arg1 + 0x10) != lbl_802011F8) {
-        *(u32 *)p |= 1;
+    slot->fC = (s32)hit;
+    if (hit->f10.x) {
+        slot->f0 |= 1;
     }
-    switch (*(u32 *)arg1 & 0xF) {
+    switch (hit->type & 0xF) {
     case 0:
-        fn_800B0850((f32 *)(p + 0x34));
+        fn_800B0850(slot->f34);
         break;
-    case 1: {
-        f32 y = *(f32 *)(arg1 + 0x28);
-        f32 x = *(f32 *)(arg1 + 0x24);
-        f32 z = lbl_802011F8;
-        *(f32 *)(p + 0x34) = z;
-        *(f32 *)(p + 0x38) = z;
-        *(f32 *)(p + 0x3C) = x;
-        *(f32 *)(p + 0x40) = y;
+    case 1:
+        Vec4Set((Vec4F *)slot->f34, 0.0f, 0.0f, hit->f20.y, hit->f20.z);
         break;
-    }
-    case 2: {
-        f32 y = *(f32 *)(arg1 + 0x28);
-        if (y != lbl_802011F8) {
-            if (y < lbl_802011F8) {
-                f32 v;
-                b.f = y;
-                b.u &= 0x7FFFFFFF;
-                v = b.f;
-                if (v > lbl_80201218) v -= lbl_80201248;
-                sp34[0] = *(f32 *)(arg1 + 0x24);
-                sp34[1] = v;
-                sp34[2] = lbl_802011F8;
-                sp34[3] = lbl_802011F8;
+    case 2:
+        if (hit->f20.z) {
+            if (hit->f20.z < 0.0f) {
+                d = absAngle(hit->f20.z);
+                if (d > 180.0f) {
+                    d -= 360.0f;
+                }
+                Vec4Set((Vec4F *)v, hit->f20.y, d, 0.0f, 0.0f);
             } else {
-                sp34[0] = *(f32 *)(arg1 + 0x24);
-                sp34[1] = *(f32 *)(p + 0x54);
-                sp34[2] = lbl_802011F8;
-                sp34[3] = lbl_802011F8;
+                Vec4Set((Vec4F *)v, hit->f20.y, slot->f54, 0.0f, 0.0f);
             }
         } else {
-            sp34[0] = *(f32 *)(arg1 + 0x24);
-            sp34[1] = lbl_802011F8;
-            sp34[2] = lbl_802011F8;
-            sp34[3] = lbl_802011F8;
-            if (sp34[0] > lbl_80201218) {
-                sp34[0] = lbl_80201218 - (sp34[0] - lbl_80201218);
-                sp34[1] += lbl_80201218;
-            } else if (sp34[0] < lbl_802011F8) {
-                sp34[0] = -sp34[0];
-                sp34[1] += lbl_80201218;
+            Vec4Set((Vec4F *)v, hit->f20.y, 0.0f, 0.0f, 0.0f);
+            if (v[0] > 180.0f) {
+                v[0] = 180.0f - (v[0] - 180.0f);
+                v[1] += 180.0f;
+            } else if (v[0] < 0.0f) {
+                v[0] = -v[0];
+                v[1] += 180.0f;
             }
         }
-        fn_800B7A10(sp34, sp34);
-        fn_800B7AA0(sp34, sp44);
-        {
-            char *m = *(char **)(arg0 + 0x38) + arg2 * 0xB4 + 0x74;
-            PSMTXConcat(m, sp44, m);
-        }
-        fn_800B0850((f32 *)(p + 0x34));
+        fn_800B7A10(v, v);
+        fn_800B7AA0(v, m);
+        PSMTXConcat(((BoneEnt *)model->ents)[arg2].mtx, m, ((BoneEnt *)model->ents)[arg2].mtx);
+        fn_800B0850(slot->f34);
         break;
-    }
     }
 }
 
@@ -547,55 +1703,47 @@ s32 fn_800B7768(f32 *a, f32 *b, f32 f) {
 }
 
 void fn_800B77AC(f32 *a, f32 *b, f32 *c, f32 t) {
-    f32 d[3];
-    f32 *p;
-    int i;
-    p = d;
-    for (i = 0; i < 3; i++) p[i] = b[i] - a[i];
-    for (i = 0; i < 3; i++) p[i] *= t;
-    for (i = 0; i < 3; i++) c[i] = a[i] + p[i];
+    f32 d[4];
+    Vec3Sub((Vec3F *)d, (Vec3F *)b, (Vec3F *)a);
+    Vec3Scale((Vec3F *)d, t);
+    Vec3Add((Vec3F *)c, (Vec3F *)a, (Vec3F *)d);
 }
 
 extern f32 lbl_80201200;
 void fn_800B783C(f32 *a, f32 *b, f32 *c, f32 t) {
     f32 d[4];
-    f32 *p;
-    int i;
-    p = d;
-    for (i = 0; i < 4; i++) p[i] = b[i] - a[i];
-    for (i = 0; i < 4; i++) p[i] *= t;
-    for (i = 0; i < 4; i++) c[i] = a[i] + p[i];
+    Vec4Sub((Vec4F *)d, (Vec4F *)b, (Vec4F *)a);
+    Vec4Scale((Vec4F *)d, t);
+    Vec4Add((Vec4F *)c, (Vec4F *)a, (Vec4F *)d);
+}
+
+static inline f32 sqrtf_800B7AA0(f32 x) {
+    if (x > 0.0f) {
+        volatile f32 y;
+        f64 guess = __frsqrte((f64)x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        y = (f32)(x * guess);
+        return y;
+    }
+    return x;
 }
 
 void fn_800B78F8(f32 *arg0, f32 *arg1) {
     extern s32 fn_80006854(f32, f32);
-    extern f32 lbl_802011F8;
-    extern f64 lbl_80201290;
-    extern f64 lbl_80201298;
-    extern f32 lbl_80201288;
     f32 y = arg1[1];
-    f32 d;
-    arg0[1] = lbl_80201288 * (f32) fn_80006854(arg1[2], y);
-    d = y * y + arg1[2] * arg1[2];
-    if (d > lbl_802011F8) {
-        volatile f32 s;
-        f64 r = __frsqrte(d);
-        r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
-        r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
-        r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
-        s = (f32) ((f64) d * r);
-        d = s;
-    }
-    arg0[0] = lbl_80201288 * (f32) fn_80006854(d, arg1[0]);
-    arg0[2] = lbl_802011F8;
+    arg0[1] = 0.0054931640625f * (f32)fn_80006854(arg1[2], y);
+    arg0[0] = 0.0054931640625f * (f32)fn_80006854(sqrtf_800B7AA0(y * y + arg1[2] * arg1[2]), arg1[0]);
+    arg0[2] = 0.0f;
     arg0[3] = arg1[3];
 }
 
 extern f32 lbl_8020128C;
 void fn_800B7A10(f32 *out, f32 *in) {
-    s32 b;
-    s32 a;
     f32 *tbl;
+    s32 a;
+    s32 b;
     f32 c, d, e, f;
     a = ((s32)(lbl_8020128C * in[0]) + 2) >> 2;
     b = ((s32)(lbl_8020128C * in[1]) + 2) >> 2;
@@ -612,67 +1760,56 @@ void fn_800B7A10(f32 *out, f32 *in) {
 
 extern f32 lbl_802011F8, lbl_80201200, lbl_8020128C;
 extern f64 lbl_80201290, lbl_80201298;
+
 void fn_800B7AA0(f32 *in, f32 *out) {
-    f32 m[11];
-    f32 d = in[0] * in[0] + in[1] * in[1] + in[2] * in[2];
-    f32 inv, one;
-    if (d > lbl_802011F8) {
-        volatile f32 t;
-        f64 r = __frsqrte(d);
-        r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
-        r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
-        r = lbl_80201290 * r * -(((f64) d * (r * r)) - lbl_80201298);
-        t = (f32) ((f64) d * r);
-        d = t;
-    }
-    one = lbl_80201200;
-    inv = one / d;
+    f32 m[3][4];
+    f32 inv, bb, cc, s, k, sn, cs;
+    s32 a;
+
+    inv = 1.0f / sqrtf_800B7AA0(in[0] * in[0] + in[1] * in[1] + in[2] * in[2]);
     out[0] = in[0] * inv;
     out[4] = in[1] * inv;
     out[8] = in[2] * inv;
-    {
-        f32 bb = out[4] * out[4];
-        f32 cc = out[8] * out[8];
-        f32 s = bb + cc;
-        if (lbl_802011F8 != s) {
-            f32 k;
-            out[1] = -out[4];
-            k = (one - out[0]) / s;
-            out[5] = cc * k + out[0];
-            out[9] = k * (-out[8] * out[4]);
-            out[2] = -out[8];
-            out[6] = k * (-out[8] * out[4]);
-            out[10] = bb * k + out[0];
-            if (lbl_802011F8 != in[3]) {
-                s32 a = ((s32)(lbl_8020128C * in[3]) + 2) >> 2;
-                f32 sn = *(f32 *)((char *)lbl_801FF46C + ((a * 4) & 0xFFFC));
-                f32 cs = *(f32 *)((char *)lbl_801FF46C + (((a + 0x1000) * 4) & 0xFFFC));
-                m[0] = one;
-                m[1] = lbl_802011F8;
-                m[2] = lbl_802011F8;
-                m[4] = lbl_802011F8;
-                m[5] = cs;
-                m[6] = -sn;
-                m[8] = lbl_802011F8;
-                m[9] = sn;
-                m[10] = cs;
-                PSMTXConcat(out, m, out);
-            }
-        } else {
-            s32 a = ((s32)(lbl_8020128C * in[3]) + 2) >> 2;
-            f32 sn = *(f32 *)((char *)lbl_801FF46C + ((a * 4) & 0xFFFC));
-            f32 cs = *(f32 *)((char *)lbl_801FF46C + (((a + 0x1000) * 4) & 0xFFFC));
-            out[1] = lbl_802011F8;
-            out[2] = lbl_802011F8;
-            out[5] = cs;
-            out[6] = -sn;
-            out[9] = sn;
-            out[10] = cs;
+    bb = out[4] * out[4];
+    cc = out[8] * out[8];
+    s = bb + cc;
+    if (0.0f != s) {
+        k = (1.0f - out[0]) / s;
+        out[1] = -out[4];
+        out[5] = cc * k + out[0];
+        out[9] = k * (-out[8] * out[4]);
+        out[2] = -out[8];
+        out[6] = k * (-out[8] * out[4]);
+        out[10] = bb * k + out[0];
+        if (0.0f != in[3]) {
+            a = ((s32)(182.04444885253906f * in[3]) + 2) >> 2;
+            sn = lbl_801FF46C[a & 0x3FFF];
+            cs = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+            m[0][0] = 1.0f;
+            m[0][1] = 0.0f;
+            m[0][2] = 0.0f;
+            m[1][0] = 0.0f;
+            m[1][1] = cs;
+            m[1][2] = -sn;
+            m[2][0] = 0.0f;
+            m[2][1] = sn;
+            m[2][2] = cs;
+            PSMTXConcat(out, m, out);
         }
+    } else {
+        a = ((s32)(182.04444885253906f * in[3]) + 2) >> 2;
+        sn = lbl_801FF46C[a & 0x3FFF];
+        cs = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+        out[1] = 0.0f;
+        out[2] = 0.0f;
+        out[5] = cs;
+        out[6] = -sn;
+        out[9] = sn;
+        out[10] = cs;
     }
-    out[3] = lbl_802011F8;
-    out[7] = lbl_802011F8;
-    out[11] = lbl_802011F8;
+    out[3] = 0.0f;
+    out[7] = 0.0f;
+    out[11] = 0.0f;
 }
 
 void fn_800B7CD4(void *arg0, void *arg1) {
@@ -731,29 +1868,22 @@ s32 fn_800B7E0C(f32 *a, f32 f1, f32 f2) {
 }
 
 void fn_800B7E44(f32 *o, f32 *s, f32 t) {
-    extern f32 lbl_80201200;
-    f32 c[4], b[4], a[4];
-    f32 inv = lbl_80201200 / t;
-    f32 *pa = &o[9];
-    f32 *pb = &o[1];
-    f32 *pc = &o[5];
-    int i;
-    for (i = 0; i < 4; i++) {
-        a[i] = s[i] - pa[i];
-    }
-    for (i = 0; i < 4; i++) {
-        b[i] = s[4 + i] - pb[i];
-    }
-    for (i = 0; i < 4; i++) {
-        c[i] = s[8 + i] - pc[i];
-    }
-    a[0] *= inv; a[1] *= inv; a[2] *= inv; a[3] *= inv;
-    b[0] *= inv; b[1] *= inv; b[2] *= inv; b[3] *= inv;
-    c[0] *= inv; c[1] *= inv; c[2] *= inv; c[3] *= inv;
-    pa[0] += a[0]; pa[1] += a[1]; pa[2] += a[2]; pa[3] += a[3];
-    pb[0] += b[0]; pb[1] += b[1]; pb[2] += b[2]; pb[3] += b[3];
-    pc[0] += c[0]; pc[1] += c[1]; pc[2] += c[2]; pc[3] += c[3];
-    *(u32 *)o |= 0x1C0;
+    BoneEnt *ent = (BoneEnt *)o;
+    BonePose *pose = (BonePose *)s;
+    f32 pos[4];
+    f32 rot[4];
+    f32 scale[4];
+    f32 inv = 1.0f / t;
+    Vec4Sub((Vec4F *)pos, &pose->pos, (Vec4F *)ent->pos);
+    Vec4Sub((Vec4F *)rot, &pose->rot, (Vec4F *)ent->rot);
+    Vec4Sub((Vec4F *)scale, &pose->scale, (Vec4F *)ent->scale);
+    Vec4Scale((Vec4F *)pos, inv);
+    Vec4Scale((Vec4F *)rot, inv);
+    Vec4Scale((Vec4F *)scale, inv);
+    Vec4Add((Vec4F *)ent->pos, (Vec4F *)ent->pos, (Vec4F *)pos);
+    Vec4Add((Vec4F *)ent->rot, (Vec4F *)ent->rot, (Vec4F *)rot);
+    Vec4Add((Vec4F *)ent->scale, (Vec4F *)ent->scale, (Vec4F *)scale);
+    ent->flags |= 0x1C0;
 }
 
 extern void PSMTXInverse(void *, void *);
@@ -1042,58 +2172,45 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
 
 void fn_800B89FC(u8 *arg0, u8 *arg1, f32 *arg2) {
     extern f32 lbl_801FF77C;
-    extern f32 lbl_802011F8;
-    extern f32 lbl_8020124C;
-    extern f32 lbl_80201254;
-    extern f32 lbl_8020128C;
-    extern f64 lbl_80201290;
-    extern f32 lbl_802012B8;
-    extern f32 lbl_802012BC;
-    extern f32 lbl_802012C0;
-    extern f32 *lbl_801FF46C;
-    f32 w[4];
-    f32 v[3];
-    f32 m[12];
-    f32 *p;
     f32 thr;
+    f32 d;
     f32 t;
+    f32 m[12];
+    f32 v[4];
+    f32 w[4];
+    f32 *p;
+    s32 a;
+    s32 b;
+
     if (**(u32 **)(arg0 + 0xC) & 0x40) {
         p = (f32 *)fn_800B10FC(*(s32 *)(arg1 + 0xA8));
         PSMTXIdentity(m);
-        fn_800B0AD8(m, lbl_8020124C, lbl_802011F8, lbl_802011F8);
+        fn_800B0AD8(m, 1.5f, 0.0f, 0.0f);
         PSMTXConcat(p, m, m);
-        thr = (*(u32 *)(arg0 + 4) & 0x40) ? (f32)(lbl_80201290 + lbl_801FF77C) : lbl_801FF77C;
+        thr = (*(u32 *)(arg0 + 4) & 0x40) ? (f32)(0.5 + lbl_801FF77C) : (f32)(f64)lbl_801FF77C;
         if (m[7] < thr || p[7] < thr) {
+            d = thr;
+            d -= m[7];
             v[0] = m[3] - p[3];
-            v[1] = thr - m[7];
+            v[1] = d;
             v[2] = m[11] - p[11];
             w[0] = m[3] - p[3];
             w[1] = m[7] - p[7];
             w[2] = m[11] - p[11];
-            v[0] += w[0];
-            v[1] += w[1];
-            v[2] += w[2];
-            if (v[1] > lbl_802011F8) {
-                v[1] = lbl_802011F8;
+            Vec3Add((Vec3F *)v, (Vec3F *)v, (Vec3F *)w);
+            if (v[1] > 0.0f) {
+                v[1] = 0.0f;
             }
-            if (fabs_bits(v[0]) + fabs_bits(v[2]) < lbl_802012B8) {
-                t = lbl_802012C0 * fabs_bits(v[1] / lbl_8020124C) + lbl_802012BC;
-                if (t > lbl_80201254) {
-                    t = lbl_80201254;
+            if (fabs_bits(v[0]) + fabs_bits(v[2]) < 0.01f) {
+                t = 70.0f * fabs_bits(d / 1.5f) + 20.0f;
+                if (t > 90.0f) {
+                    t = 90.0f;
                 }
-                w[0] = t;
-                w[1] = *(f32 *)(arg0 + 0x54);
-                w[2] = lbl_802011F8;
-                w[3] = lbl_802011F8;
-                {
-                    s32 a = ((s32)(lbl_8020128C * w[0]) + 2) >> 2;
-                    s32 b = ((s32)(lbl_8020128C * w[1]) + 2) >> 2;
-                    f32 c = lbl_801FF46C[a & 0x3FFF];
-                    arg2[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
-                    arg2[1] = c * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
-                    arg2[2] = c * lbl_801FF46C[b & 0x3FFF];
-                    arg2[3] = w[3];
-                }
+                Vec4Set((Vec4F *)w, t, *(f32 *)(arg0 + 0x54), 0.0f, 0.0f);
+                a = ((s32)(lbl_8020128C * w[0]) + 2) >> 2;
+                b = ((s32)(lbl_8020128C * w[1]) + 2) >> 2;
+                angleToDir(arg2, a, b);
+                arg2[3] = w[3];
             } else {
                 fn_800B0D54(v, v, 0x78);
                 fn_800B0BC8(arg2, lbl_801A8D78 + 0xC90, v);
@@ -1112,7 +2229,20 @@ extern f32 lbl_802012C4;
 extern f32 lbl_802012C8;
 extern f32 lbl_802012CC;
 void fn_800B0974(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
-typedef struct B8CBC_Cfg { u32 flags; u8 pad4[0x10]; f32 scale; } B8CBC_Cfg;
+typedef struct B8CBC_Cfg {
+    u32 flags;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    f32 scale;
+    s16 swing;
+    s16 pitchMax;
+    s16 yawMin;
+    s16 yawMax;
+    s16 parent;
+    s16 refs; /* two bone indices, one per byte */
+} B8CBC_Cfg;
 typedef struct B8CBC_Bone {
     u32 flags;
     u32 state;
@@ -1122,11 +2252,15 @@ typedef struct B8CBC_Bone {
     f32 pos[4];
     f32 vel[4];
     f32 rot[4];
-    f32 unk44[7];
+    f32 unk44[4];
+    f32 unk54;
+    s16 wind;
+    s16 mode;
+    u8 pad5C[4];
     s16 target;
     u8 pad62[0x1E];
 } B8CBC_Bone;
-typedef struct B8CBC_Ent { u8 pad0[0x24]; f32 pos[3]; u8 pad30[0x84]; } B8CBC_Ent;
+typedef struct B8CBC_Ent { u32 flags; f32 rot[3]; u8 pad10[0x14]; f32 pos[4]; u8 pad34[0x74]; s32 unkA8; u8 padAC[8]; } B8CBC_Ent;
 static inline void angleToDir_B8CBC(f32 *out, s32 a, s32 b) {
     f32 *tbl = lbl_801FF46C;
     f32 sa = tbl[a & 0x3FFF];
@@ -1141,6 +2275,7 @@ typedef struct { f32 x, y, z; } V3_B8CBC;
 static inline void V3_B8CBC_add(V3_B8CBC *r, V3_B8CBC *a, V3_B8CBC *b) { r->x = a->x + b->x; r->y = a->y + b->y; r->z = a->z + b->z; }
 static inline void V3_B8CBC_sub(V3_B8CBC *r, V3_B8CBC *a, V3_B8CBC *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
 static inline void V3_B8CBC_scale(V3_B8CBC *r, f32 k) { r->x *= k; r->y *= k; r->z *= k; }
+static inline void V3_B8CBC_scaleTo(V3_B8CBC *r, V3_B8CBC *a, f32 k) { r->x = a->x * k; r->y = a->y * k; r->z = a->z * k; }
 void fn_800B8CBC(B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx, f32 *in) {
     B8CBC_Bone *p = &bones[idx];
     B8CBC_Ent *q = &ents[idx];
@@ -1182,148 +2317,542 @@ void fn_800B8CBC(B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx, f32 *in) {
 }
 
 extern float lbl_80201288;
-void fn_800B9048(void *a0, char *a1, int a2, char *a3) {
-    float f = *(float *)((char *)a0 + 0x18);
-    *(float *)(a3 + 0x14) = lbl_80201288 * (float)fn_80006854(*(float *)((char *)a0 + 0x1c), f);
+
+/* direction vector -> pitch, yaw (degrees), keeping the twist */
+static inline void dirToAngle4(f32 *out, f32 *in) {
+    f32 y = in[1];
+    out[1] = lbl_80201288 * (f32)fn_80006854(in[2], y);
+    out[0] = lbl_80201288 * (f32)fn_80006854(sqrtf_800B7AA0(y * y + in[2] * in[2]), in[0]);
+    out[2] = 0.0f;
+    out[3] = in[3];
 }
 
-void fn_800BA0AC(s32 a, s32 b, s32 c, s32 d) {
-    fn_800B80A0((void *)(b + (d << 7)), (void *)(c + d * 0xB4));
-}
+/* bring an angle back into -180..180 */
+#undef WRAP_ANGLE
+#define WRAP_ANGLE(a)          \
+    if ((a) < -180.0f) {       \
+        (a) += 360.0f;         \
+    } else if ((a) > 180.0f) { \
+        (a) -= 360.0f;         \
+    }
 
-void fn_800BABCC(u8 *arg0, u8 *arg1, u8 *arg2, s32 arg3) {
-    extern void fn_800B3848(u8 *, u8 *, u8 *, s32);
-    extern void fn_800BA0AC(u8 *, u8 *, u8 *, s32);
-    extern f32 lbl_80197548[];
-    extern f32 lbl_802011F8, lbl_80201200, lbl_80201210, lbl_802012D0;
-    extern f64 lbl_80201228;
-    f32 *g = lbl_80197548;
-    u8 *e;
-    u32 *flags;
-    u8 *o;
-    s32 r4;
-    if (arg1 != 0) {
-        f32 one;
-        e = arg1 + (arg3 << 7);
-        flags = *(u32 **)(e + 0xC);
-        o = arg2 + arg3 * 0xB4;
-        if (*(u32 *)(e + 4) & 0x2000) {
-            fn_800B0868((f32 *)(e + 0x14));
-            fn_800B0868((f32 *)(o + 0x24));
-            if (*(u32 *)(e + 4) & 0x8000) {
-                one = lbl_80201200;
-                *(f32 *)(o + 0x14) = one;
-                *(f32 *)(o + 0x18) = one;
-                *(f32 *)(o + 0x1C) = one;
-                *(f32 *)(o + 0x20) = lbl_802011F8;
+/* keep a bone's direction (in[4..7]: pitch, yaw) inside its limits */
+void fn_800B9048(B8CBC_Bone *p, void *bones, s32 idx, void *dirs) {
+    B8CBC_Cfg *cfg;
+    f32 *in = dirs;
+    B8CBC_Ent *q = &((B8CBC_Ent *)bones)[idx];
+    f32 *out = in + 4;
+    s32 n;
+    f32 a;
+    f32 b;
+    f32 t;
+    s32 pitch;
+    s32 yaw;
+    f32 w[4];
+    f32 v[4];
+    f32 ang[4];
+
+    cfg = p->cfg;
+    dirToAngle4(out, p->pos);
+    if (cfg->flags & 0x20000) {
+        dirToAngle4(ang, ((B8CBC_Ent *)bones)[cfg->refs].pos);
+        if (out[0] > (f32)cfg->pitchMax) {
+            out[0] = (f32)cfg->pitchMax;
+        }
+        a = ang[1] - p->unk54;
+        WRAP_ANGLE(a);
+        if (fabs_bits(a) <= 90.0f) {
+            out[1] = p->unk54;
+            if (out[0] < ang[0]) {
+                out[0] = ang[0];
             }
-            fn_800B0A8C((void *)fn_800B10FC(*(s32 *)(o + 0xA8)), e + 0x44);
-            if (*(u32 *)(e + 4) & 0x2000000) {
-                u8 *t = *(u8 **)(e + 8);
-                if (t != 0) {
-                    *(f32 *)(o + 8) = lbl_80201228 * *(f32 *)(t + 4);
+        } else {
+            a = out[1] - p->unk54;
+            WRAP_ANGLE(a);
+            if (fabs_bits(a) > 90.0f) {
+                a = 180.0f + p->unk54;
+                WRAP_ANGLE(a);
+                out[1] = a;
+                if (out[0] > ang[0]) {
+                    out[0] = ang[0];
+                }
+            } else {
+                out[1] = p->unk54;
+            }
+        }
+        pitch = ((s32)(lbl_8020128C * out[0]) + 2) >> 2;
+        yaw = ((s32)(lbl_8020128C * out[1]) + 2) >> 2;
+        angleToDir(p->pos, pitch, yaw);
+        p->pos[3] = out[3];
+        p->state |= 0x80000000;
+    } else {
+        if (p->flags & 0x40) {
+            n = 0;
+            if (p->mode & 0x30) {
+                if (p->mode & 0x400) {
+                    dirToAngle4(v, ((B8CBC_Ent *)bones)[(u8)cfg->refs].pos);
+                    dirToAngle4(w, ((B8CBC_Ent *)bones)[(cfg->refs >> 8) & 0xFF].pos);
+                    if (p->mode & 0x20) {
+                        t = 180.0f + p->unk54;
+                        WRAP_ANGLE(t);
+                        b = w[1] - t;
+                        a = v[1] - t;
+                    } else {
+                        b = w[1] - p->unk54;
+                        a = v[1] - p->unk54;
+                    }
+                    WRAP_ANGLE(a);
+                    a = fabs_bits(a);
+                    if (a <= 90.0f) {
+                        switch (p->mode & 3) {
+                        case 1:
+                            a *= a / 90.0f;
+                            break;
+                        }
+                        a = 1.0f - a / 90.0f;
+                        switch (p->mode & 0xC) {
+                        case 4:
+                            v[0] *= 1.25f;
+                            break;
+                        case 8:
+                            v[0] *= 1.5f;
+                            break;
+                        case 0xC:
+                            v[0] *= 2.0f;
+                            break;
+                        }
+                        a = v[0] * a;
+                        n = 1;
+                    }
+                    WRAP_ANGLE(b);
+                    b = fabs_bits(b);
+                    if (b <= 90.0f) {
+                        switch (p->mode & 3) {
+                        case 1:
+                            b *= b / 90.0f;
+                            break;
+                        }
+                        b = 1.0f - b / 90.0f;
+                        switch (p->mode & 0xC) {
+                        case 4:
+                            w[0] *= 1.25f;
+                            break;
+                        case 8:
+                            w[0] *= 1.5f;
+                            break;
+                        case 0xC:
+                            w[0] *= 2.0f;
+                            break;
+                        }
+                        b = w[0] * b;
+                        n += 2;
+                    }
+                } else {
+                    if (p->mode & 0x200) {
+                        Vec3Add((Vec3F *)v, (Vec3F *)((B8CBC_Ent *)bones)[(u8)cfg->refs].pos,
+                                (Vec3F *)((B8CBC_Ent *)bones)[(cfg->refs >> 8) & 0xFF].pos);
+                        Vec3Scale((Vec3F *)v, 0.5f);
+                        fn_800B0D54(v, v, 0x78);
+                        dirToAngle(v, v);
+                    } else {
+                        dirToAngle4(v, ((B8CBC_Ent *)bones)[(u8)cfg->refs].pos);
+                    }
+                    if (p->mode & 0x20) {
+                        t = 180.0f + p->unk54;
+                        WRAP_ANGLE(t);
+                        a = v[1] - t;
+                    } else {
+                        a = v[1] - p->unk54;
+                    }
+                    WRAP_ANGLE(a);
+                    a = fabs_bits(a);
+                    if (a <= 90.0f) {
+                        switch (p->mode & 3) {
+                        case 1:
+                            a *= a / 90.0f;
+                            break;
+                        }
+                        a = 1.0f - a / 90.0f;
+                        switch (p->mode & 0xC) {
+                        case 4:
+                            v[0] *= 1.25f;
+                            break;
+                        case 8:
+                            v[0] *= 1.5f;
+                            break;
+                        case 0xC:
+                            v[0] *= 2.0f;
+                            break;
+                        }
+                        a = v[0] * a;
+                        n = 1;
+                    }
+                }
+                if (n != 0) {
+                    if (n == 2) {
+                        a = b;
+                    } else if (n == 3) {
+                        if (a < b) {
+                            a = b;
+                        }
+                    }
+                    out[0] += 0.5f * (a - out[0]);
+                    if (out[0] > 180.0f) {
+                        out[0] = 180.0f;
+                    } else if (out[0] < 0.0f) {
+                        out[0] = 0.0f;
+                    }
+                    if (p->mode & 0x1800) {
+                        if (p->mode & 0x800) {
+                            a = p->unk54;
+                        } else {
+                            a = 180.0f + p->unk54;
+                            WRAP_ANGLE(a);
+                        }
+                        out[1] += 0.1f * (a - out[1]);
+                        goto swing;
+                    }
                 }
             }
-            *(u32 *)(e + 4) &= ~0x2000;
+        } else {
+            n = 0;
         }
-        r4 = 0;
-        if (*(u32 *)(e + 4) & 8) {
-            if (!(*(u32 *)(e + 4) & 4)) {
-                if ((*(u32 *)o & 1) && (*(u32 *)(e + 4) & 0x1000)) {
-                    f32 d[3];
-                    f32 a, b;
-                    d[0] = g[4] - *(f32 *)(e + 0x14);
-                    d[1] = g[5] - *(f32 *)(e + 0x18);
-                    d[2] = g[6] - *(f32 *)(e + 0x1C);
-                    d[0] = d[0] * lbl_80201210;
-                    d[1] = d[1] * lbl_80201210;
-                    d[2] = d[2] * lbl_80201210;
-                    *(f32 *)(e + 0x14) = *(f32 *)(e + 0x14) + d[0];
-                    *(f32 *)(e + 0x18) = *(f32 *)(e + 0x18) + d[1];
-                    *(f32 *)(e + 0x1C) = *(f32 *)(e + 0x1C) + d[2];
-                    d[0] = g[4] - *(f32 *)(o + 0x24);
-                    d[1] = g[5] - *(f32 *)(o + 0x28);
-                    d[2] = g[6] - *(f32 *)(o + 0x2C);
-                    d[0] = d[0] * lbl_80201210;
-                    d[1] = d[1] * lbl_80201210;
-                    d[2] = d[2] * lbl_80201210;
-                    *(f32 *)(o + 0x24) = *(f32 *)(o + 0x24) + d[0];
-                    *(f32 *)(o + 0x28) = *(f32 *)(o + 0x28) + d[1];
-                    *(f32 *)(o + 0x2C) = *(f32 *)(o + 0x2C) + d[2];
-                    a = *(f32 *)(o + 0x2C);
-                    *(u32 *)&a &= 0x7FFFFFFF;
-                    b = *(f32 *)(o + 0x28);
-                    *(u32 *)&b &= 0x7FFFFFFF;
-                    if (b + a < lbl_802012D0) {
-                        s16 k = *(s16 *)(e + 0x6A);
-                        if (k != 0) {
-                            if (!(*(u32 *)(arg1 + (k << 7) + 4) & 0x1000)) {
-                                *(u32 *)(e + 4) &= ~0x1000;
+        a = out[1] - p->unk54;
+        WRAP_ANGLE(a);
+        if (a > (f32)cfg->yawMax) {
+            if (p->state & 0x200) {
+                a = (f32)cfg->yawMin + p->unk54;
+            } else {
+                a = (f32)cfg->yawMax + p->unk54;
+                p->state |= 0x400;
+            }
+            n += 10;
+        } else if (a < (f32)cfg->yawMin) {
+            if (p->state & 0x400) {
+                a = (f32)cfg->yawMax + p->unk54;
+            } else {
+                a = (f32)cfg->yawMin + p->unk54;
+                p->state |= 0x200;
+            }
+            n += 10;
+        } else {
+            p->state &= ~0x600;
+        }
+        if (n >= 10) {
+            if (p->flags & 4) {
+                if (a < 0.0f) {
+                    a = -180.0f - a;
+                } else {
+                    a = 180.0f - a;
+                }
+            }
+            out[1] = a;
+        }
+    swing:
+        if (cfg->flags & 0xC000000) {
+            if (cfg->flags & 0x4000000) {
+                t = 0.575f * (in[0] - 1.0f);
+            } else {
+                t = in[0] < 0.0f ? 1.15f * in[0] : 0.0f;
+            }
+            if (t) {
+                if (t > 1.0f) {
+                    t = 1.0f;
+                }
+                q->rot[0] += 0.125 * (0.1 * ((f32)cfg->swing * -t) - q->rot[0]);
+            } else {
+                q->rot[0] += 0.125f * -q->rot[0];
+            }
+        }
+        if (out[0] > (f32)cfg->pitchMax) {
+            out[0] = (f32)cfg->pitchMax;
+            n++;
+        }
+        if (n != 0) {
+            if (cfg->flags & 0x20) {
+                v[0] = p->pos[0];
+                v[1] = p->pos[1];
+                v[2] = p->pos[2];
+                v[3] = p->pos[3];
+                pitch = ((s32)(lbl_8020128C * out[0]) + 2) >> 2;
+                yaw = ((s32)(lbl_8020128C * out[1]) + 2) >> 2;
+                angleToDir(p->pos, pitch, yaw);
+                p->pos[3] = out[3];
+                v[0] = p->pos[0] - v[0];
+                v[1] = p->pos[1] - v[1];
+                v[2] = p->pos[2] - v[2];
+                p->vel[0] += v[0];
+                p->vel[1] += v[1];
+                p->vel[2] += v[2];
+            } else {
+                pitch = ((s32)(lbl_8020128C * out[0]) + 2) >> 2;
+                yaw = ((s32)(lbl_8020128C * out[1]) + 2) >> 2;
+                angleToDir(p->pos, pitch, yaw);
+                p->pos[3] = out[3];
+                p->state |= 0x80000000;
+            }
+        }
+    }
+}
+
+extern f32 lbl_80197558[4];
+extern f32 lbl_802012E0, lbl_802012E4;
+void fn_800B09D8(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
+void fn_800B0A1C(void *arg0, s32 arg1, void *arg2);
+void fn_800B7AA0(f32 *, f32 *);
+
+/* the current bone's direction in the work area */
+#define BONE_DIR ((f32 *)(lbl_801A8D78 + 0xFE0))
+
+/* push the bone along its wind vector, less when it already points that way */
+static inline void addWind(B8CBC_Bone *p, B8CBC_Ent *q) {
+    B8CBC_Cfg *cfg = p->cfg;
+    f32 w[3];
+    f32 dir[3];
+    if (p->flags & 1) {
+        if ((u32)fn_800B0D54(w, &((Vec4F *)lbl_801B1D60)[p->wind].x, 0x78) != 0) {
+            f32 s;
+            f32 power;
+            f32 push;
+            fn_800B0BC8(dir, lbl_801A8D78 + 0xC60, q->pos);
+            s = w[0] * dir[0] + w[1] * dir[1] + w[2] * dir[2];
+            power = 0.5f * (cfg->unk4 + cfg->unkC);
+            s = 1.0f + -0.5f * (s - 1.0f);
+            power = cfg->unk10 * power;
+            push = s * power;
+            V3_B8CBC_scaleTo((V3_B8CBC *)w, (V3_B8CBC *)&((Vec4F *)lbl_801B1D60)[p->wind], push);
+            V3_B8CBC_add((V3_B8CBC *)BONE_DIR, (V3_B8CBC *)BONE_DIR, (V3_B8CBC *)w);
+        }
+    }
+}
+
+/* build the bone's matrix from its direction */
+static inline void buildBoneMtx(B8CBC_Ent *q, f32 *dir) {
+    f32 m[12];
+    void *mtx = (void *)fn_800B10FC(q->unkA8);
+    fn_800B7AA0(dir, m);
+    PSMTXConcat(lbl_801A8D78 + 0xCC0, m, mtx);
+}
+
+void fn_800BA0AC(u8 *arg0, B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx) {
+    B8CBC_Cfg *cfg;
+    s32 near;
+    B8CBC_Bone *p = &bones[idx];
+    B8CBC_Ent *q = &ents[idx];
+    f32 v[4];
+    f32 m[12];
+    f32 t;
+    s32 pitch;
+    s32 yaw;
+
+    cfg = p->cfg;
+    q->flags |= 0x1C0;
+    if (cfg->flags & 0x3000000) {
+        fn_800B80A0((u8 *)p, (u8 *)&ents[cfg->parent]);
+        fn_800B0BC8(v, lbl_801A8D78 + 0xC60, lbl_80197558);
+        V3_B8CBC_scale((V3_B8CBC *)v, cfg->unkC);
+        V3_B8CBC_add((V3_B8CBC *)BONE_DIR, (V3_B8CBC *)BONE_DIR, (V3_B8CBC *)v);
+        fn_800B0BC8(BONE_DIR, lbl_801A8D78 + 0xC90, BONE_DIR);
+        fn_800B0D54(BONE_DIR, BONE_DIR, 0x78);
+        fn_800B0A1C(BONE_DIR, 2, BONE_DIR);
+        V3_B8CBC_scale((V3_B8CBC *)q->rot, 0.75f);
+        V3_B8CBC_sub((V3_B8CBC *)BONE_DIR, (V3_B8CBC *)BONE_DIR, (V3_B8CBC *)p->rot);
+        V3_B8CBC_scale((V3_B8CBC *)BONE_DIR, cfg->scale);
+        V3_B8CBC_add((V3_B8CBC *)p->vel, (V3_B8CBC *)p->vel, (V3_B8CBC *)BONE_DIR);
+        if ((cfg->flags & 0x1000000) && cfg->unk10) {
+            fn_800B09D8(p->vel, p->vel, -cfg->unk10, cfg->unk10);
+        }
+        V3_B8CBC_scale((V3_B8CBC *)p->vel, 0.9f);
+        V3_B8CBC_add((V3_B8CBC *)p->rot, (V3_B8CBC *)p->rot, (V3_B8CBC *)p->vel);
+        if (cfg->flags & 0x2000000) {
+            if (fabs_bits(p->rot[1]) + fabs_bits(p->rot[2]) < cfg->unk10) {
+                near = 1;
+            } else {
+                near = 0;
+            }
+        }
+        p->vel[0] = 0.0f;
+        p->rot[0] = 1.0f;
+        if (cfg->flags & 0x2000000) {
+            if (near) {
+                q->rot[1] += 0.1 * p->rot[1];
+                q->rot[2] += 0.1 * p->rot[2];
+                fn_800B09D8(q->rot, q->rot, -0.030000001f, 0.030000001f);
+            } else {
+                V3_B8CBC_scale((V3_B8CBC *)p->vel, 0.75f);
+            }
+        } else {
+            q->rot[1] += 0.1 * p->rot[1];
+            q->rot[2] += 0.1 * p->rot[2];
+            fn_800B09D8(q->rot, q->rot, -0.030000001f, 0.030000001f);
+        }
+    } else {
+        fn_800B80A0((u8 *)p, (u8 *)q);
+        addWind(p, q);
+        if (p->flags & 2) {
+            *(f32 *)(lbl_801A8D78 + 0xFE4) += cfg->unk4;
+        } else {
+            *(f32 *)(lbl_801A8D78 + 0xFE4) -= cfg->unk4;
+        }
+        fn_800B8288((u8 *)p, (B8288Ent *)ents, idx, BONE_DIR);
+        fn_800B848C((u8 *)p, (B8288Ent *)ents, idx);
+        fn_800B86AC((char *)arg0, (char *)p, (s32)ents, BONE_DIR);
+        fn_800B0BC8(v, lbl_801A8D78 + 0xC60, lbl_80197558);
+        if (p->state & 0x100) {
+            V3_B8CBC_scale((V3_B8CBC *)v, 0.5f * cfg->unkC);
+        } else {
+            V3_B8CBC_scale((V3_B8CBC *)v, cfg->unkC);
+        }
+        V3_B8CBC_add((V3_B8CBC *)BONE_DIR, (V3_B8CBC *)BONE_DIR, (V3_B8CBC *)v);
+        fn_800B0BC8(BONE_DIR, lbl_801A8D78 + 0xC90, BONE_DIR);
+        fn_800B0D54(BONE_DIR, BONE_DIR, 0x78);
+        fn_800B8CBC(bones, ents, idx, BONE_DIR);
+        fn_800B9048(p, (char *)ents, idx, (char *)BONE_DIR);
+        if (cfg->flags & 1) {
+            fn_800B78F8(v, p->pos);
+            p->rot[0] = v[0];
+            p->rot[1] = v[1];
+            if (p->rot[3]) {
+                if (p->rot[3] < 0.0f) {
+                    t = absAngle(p->rot[3]);
+                    if (t > 180.0f) {
+                        t -= 360.0f;
+                    }
+                    Vec4Set((Vec4F *)v, p->rot[2], t, 0.0f, 0.0f);
+                } else {
+                    Vec4Set((Vec4F *)v, p->rot[2], p->unk54, 0.0f, 0.0f);
+                }
+                v[2] = 0.0f;
+                pitch = ((s32)(lbl_8020128C * v[0]) + 2) >> 2;
+                yaw = ((s32)(lbl_8020128C * v[1]) + 2) >> 2;
+                angleToDir(v, pitch, yaw);
+                fn_800B7AA0(p->pos, m);
+                fn_800B0BC8(v, m, v);
+                V3_B8CBC_add((V3_B8CBC *)p->pos, (V3_B8CBC *)p->pos, (V3_B8CBC *)v);
+                fn_800B0D54(p->pos, p->pos, 0x78);
+                p->state |= 0x80000000;
+            } else {
+                v[0] += p->rot[2];
+                if (v[0] > 180.0f) {
+                    v[0] = 180.0f - (v[0] - 180.0f);
+                    v[1] += 180.0f;
+                } else if (v[0] < 0.0f) {
+                    v[0] = -v[0];
+                    v[1] += 180.0f;
+                }
+                pitch = ((s32)(lbl_8020128C * v[0]) + 2) >> 2;
+                yaw = ((s32)(lbl_8020128C * v[1]) + 2) >> 2;
+                angleToDir(p->pos, pitch, yaw);
+                p->pos[3] = v[3];
+                p->state |= 0x80000000;
+            }
+        }
+        PSMTXCopy((void *)fn_800B10FC(q->unkA8), lbl_801A8D78 + 0xD20);
+        buildBoneMtx(q, p->pos);
+        fn_800B89FC((u8 *)p, (u8 *)q, BONE_DIR);
+        if (p->state & 0x40) {
+            V3_B8CBC_sub((V3_B8CBC *)v, (V3_B8CBC *)BONE_DIR, (V3_B8CBC *)q->pos);
+            V3_B8CBC_scale((V3_B8CBC *)v, 0.5f);
+            V3_B8CBC_add((V3_B8CBC *)q->pos, (V3_B8CBC *)q->pos, (V3_B8CBC *)v);
+        } else if (p->state & 0x80000000) {
+            V3_B8CBC_sub((V3_B8CBC *)v, (V3_B8CBC *)p->pos, (V3_B8CBC *)q->pos);
+            V3_B8CBC_scale((V3_B8CBC *)v, 0.5f);
+            V3_B8CBC_add((V3_B8CBC *)q->pos, (V3_B8CBC *)q->pos, (V3_B8CBC *)v);
+        }
+        PSMTXCopy(lbl_801A8D78 + 0xD20, (void *)fn_800B10FC(q->unkA8));
+    }
+    fn_800B0A8C((void *)fn_800B10FC(q->unkA8), p->unk44);
+}
+
+void fn_800BABCC(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
+    f32 *g = lbl_80197548;
+    BoneSlot *p;
+    B8CBC_Cfg *cfg;
+    BoneEnt *q;
+    s32 moved;
+
+    if (bones != NULL) {
+        p = &bones[idx];
+        q = &ents[idx];
+        cfg = (B8CBC_Cfg *)p->fC;
+        if (p->flags & 0x2000) {
+            fn_800B0868(p->f14);
+            fn_800B0868(q->pos);
+            if (p->flags & 0x8000) {
+                q->scale[0] = 1.0f;
+                q->scale[1] = 1.0f;
+                q->scale[2] = 1.0f;
+                q->scale[3] = 0.0f;
+            }
+            fn_800B0A8C((void *)fn_800B10FC(q->jobj), p->f44);
+            if (p->flags & 0x2000000) {
+                BoneCmd *cmd = (BoneCmd *)p->f8;
+                if (cmd != NULL) {
+                    q->rot[1] = 0.1 * cmd->x;
+                }
+            }
+            p->flags &= ~0x2000;
+        }
+        moved = 0;
+        if (p->flags & 8) {
+            if (!(p->flags & 4)) {
+                if ((q->flags & 1) && (p->flags & 0x1000)) {
+                    f32 v[4];
+                    Vec3Sub((Vec3F *)v, (Vec3F *)&g[4], (Vec3F *)p->f14);
+                    Vec3Scale((Vec3F *)v, 0.25f);
+                    Vec3Add((Vec3F *)p->f14, (Vec3F *)p->f14, (Vec3F *)v);
+                    Vec3Sub((Vec3F *)v, (Vec3F *)&g[4], (Vec3F *)q->pos);
+                    Vec3Scale((Vec3F *)v, 0.25f);
+                    Vec3Add((Vec3F *)q->pos, (Vec3F *)q->pos, (Vec3F *)v);
+                    if (fabs_bits(q->pos[1]) + fabs_bits(q->pos[2]) < 0.1f) {
+                        if (p->h5C[7] != 0) {
+                            if (!(bones[p->h5C[7]].flags & 0x1000)) {
+                                p->flags &= ~0x1000;
                             }
                         } else {
-                            *(u32 *)(e + 4) &= ~0x1000;
+                            p->flags &= ~0x1000;
                         }
                     }
                 } else {
-                    fn_800B3848(arg0, arg1, arg2, arg3);
+                    fn_800B3848(model, bones, ents, idx);
                 }
             } else {
-                fn_800B3848(arg0, arg1, arg2, arg3);
+                fn_800B3848(model, bones, ents, idx);
             }
-            r4 = 1;
-            *(u32 *)o |= 0x1C0;
+            moved = 1;
+            q->flags |= 0x1C0;
         }
-        if ((*(u32 *)o & 1) && (*(u32 *)(e + 4) & 4)) {
-            if (r4 != 0 && (*(u32 *)(e + 4) & 0x20)) {
-                *(f32 *)(e + 0x14) = *(f32 *)(o + 0x24);
-                *(f32 *)(e + 0x18) = *(f32 *)(o + 0x28);
-                *(f32 *)(e + 0x1C) = *(f32 *)(o + 0x2C);
+        if ((q->flags & 1) && (p->flags & 4)) {
+            if (moved && (p->flags & 0x20)) {
+                copyVec3(p->f14, q->pos);
             }
-            if (*(u32 *)(e + 4) & 0x1000) {
-                f32 d[3];
-                f32 a, b;
-                d[0] = g[4] - *(f32 *)(e + 0x14);
-                d[1] = g[5] - *(f32 *)(e + 0x18);
-                d[2] = g[6] - *(f32 *)(e + 0x1C);
-                d[0] = d[0] * lbl_80201210;
-                d[1] = d[1] * lbl_80201210;
-                d[2] = d[2] * lbl_80201210;
-                *(f32 *)(e + 0x14) = *(f32 *)(e + 0x14) + d[0];
-                *(f32 *)(e + 0x18) = *(f32 *)(e + 0x18) + d[1];
-                *(f32 *)(e + 0x1C) = *(f32 *)(e + 0x1C) + d[2];
-                d[0] = g[4] - *(f32 *)(o + 0x24);
-                d[1] = g[5] - *(f32 *)(o + 0x28);
-                d[2] = g[6] - *(f32 *)(o + 0x2C);
-                d[0] = d[0] * lbl_80201210;
-                d[1] = d[1] * lbl_80201210;
-                d[2] = d[2] * lbl_80201210;
-                *(f32 *)(o + 0x24) = *(f32 *)(o + 0x24) + d[0];
-                *(f32 *)(o + 0x28) = *(f32 *)(o + 0x28) + d[1];
-                *(f32 *)(o + 0x2C) = *(f32 *)(o + 0x2C) + d[2];
-                a = *(f32 *)(o + 0x2C);
-                *(u32 *)&a &= 0x7FFFFFFF;
-                b = *(f32 *)(o + 0x28);
-                *(u32 *)&b &= 0x7FFFFFFF;
-                if (b + a < lbl_802012D0) {
-                    *(u32 *)(e + 4) &= ~0x1000;
+            if (p->flags & 0x1000) {
+                f32 v[4];
+                Vec3Sub((Vec3F *)v, (Vec3F *)&g[4], (Vec3F *)p->f14);
+                Vec3Scale((Vec3F *)v, 0.25f);
+                Vec3Add((Vec3F *)p->f14, (Vec3F *)p->f14, (Vec3F *)v);
+                Vec3Sub((Vec3F *)v, (Vec3F *)&g[4], (Vec3F *)q->pos);
+                Vec3Scale((Vec3F *)v, 0.25f);
+                Vec3Add((Vec3F *)q->pos, (Vec3F *)q->pos, (Vec3F *)v);
+                if (fabs_bits(q->pos[1]) + fabs_bits(q->pos[2]) < 0.1f) {
+                    p->flags &= ~0x1000;
                 }
             } else {
-                if (*(u32 *)(e + 4) & 0x802) {
-                    if (*(u32 *)(e + 4) & 2) {
-                        if (*flags & 0x3000000) {
-                            fn_800B0868((f32 *)(e + 0x34));
+                if (p->flags & 0x802) {
+                    if (p->flags & 2) {
+                        if (cfg->flags & 0x3000000) {
+                            fn_800B0868(p->f34);
                         }
-                        fn_800B0850((f32 *)(e + 0x24));
-                        if (*flags & 0x100) {
-                            u8 *t = (u8 *)*(s32 *)(o + 0xA8);
-                            *(u32 *)(t + 0x14) |= 0x3800000;
+                        fn_800B0850(p->f24);
+                        if (cfg->flags & 0x100) {
+                            ((EObj *)q->jobj)->f14 |= 0x3800000;
                         }
                     }
-                    fn_800B0A8C((void *)fn_800B10FC(*(s32 *)(o + 0xA8)), e + 0x44);
-                    *(u32 *)(e + 4) &= ~0x802;
+                    fn_800B0A8C((void *)fn_800B10FC(q->jobj), p->f44);
+                    p->flags &= ~0x802;
                 }
-                if (!(*flags & 0x100)) {
-                    fn_800BA0AC(arg0, arg1, arg2, arg3);
+                if (!(cfg->flags & 0x100)) {
+                    fn_800BA0AC((void *)model, (B8CBC_Bone *)bones, (B8CBC_Ent *)ents, idx);
                 }
             }
         }
@@ -1378,10 +2907,7 @@ void fn_800BB1A8(char *arg0, char *arg1) {
     extern void fn_800BABCC(void *, void *, s32, s32);
     extern void *lbl_801FF778;
     extern f32 lbl_801FF77C;
-    extern f32 lbl_80201238;
-    extern f32 lbl_802011F8;
     f32 *src = lbl_80197548;
-    f32 *d;
     f32 *p1;
     f32 *p2;
     s32 s = *(s32 *)(arg0 + 0x38);
@@ -1389,60 +2915,55 @@ void fn_800BB1A8(char *arg0, char *arg1) {
     s32 i;
     s32 r;
     char *c;
+    s32 n;
     f32 v;
-    f32 scale;
-    f32 zero;
     if (arg1 != NULL && chan != NULL) {
         lbl_801FF778 = arg1;
         if (arg1 != NULL) {
             lbl_801FF77C = *(f32 *)(arg1 + 0x154);
         } else {
-            lbl_801FF77C = lbl_802011F8;
+            lbl_801FF77C = 0.0f;
         }
         r = ((s32)(u16)HSD_Rand() * 16) / 65536;
         if (r < 8) {
-            zero = lbl_802011F8;
-            scale = lbl_80201238;
             p1 = src + 1;
             p2 = src + 2;
-            i = *(s32 *)(arg1 + 4) * 4;
-            d = lbl_801B1D60 + *(s32 *)(arg1 + 4) * 16;
-            for (; i < (*(s32 *)(arg1 + 4) + 1) * 4; i++) {
+            for (i = *(s32 *)(arg1 + 4) * 4; i < (*(s32 *)(arg1 + 4) + 1) * 4; i++) {
                 v = src[0];
-                if (v > zero) {
-                    d[0] = (src[0] * (f32)HSD_Rand()) / scale;
-                } else if (v < zero) {
-                    d[0] = v + ((-v * (f32)HSD_Rand()) / scale);
+                if (v > 0.0f) {
+                    ((Vec4F *)lbl_801B1D60)[i].x = (src[0] * (f32)HSD_Rand()) / 65536.0f;
+                } else if (v < 0.0f) {
+                    ((Vec4F *)lbl_801B1D60)[i].x = v + ((-v * (f32)HSD_Rand()) / 65536.0f);
                 } else {
-                    d[0] = zero;
+                    ((Vec4F *)lbl_801B1D60)[i].x = 0.0f;
                 }
                 v = *p1;
-                if (v > zero) {
-                    d[1] = (*p1 * (f32)HSD_Rand()) / scale;
-                } else if (v < zero) {
-                    d[1] = v + ((-v * (f32)HSD_Rand()) / scale);
+                if (v > 0.0f) {
+                    ((Vec4F *)lbl_801B1D60)[i].y = (*p1 * (f32)HSD_Rand()) / 65536.0f;
+                } else if (v < 0.0f) {
+                    ((Vec4F *)lbl_801B1D60)[i].y = v + ((-v * (f32)HSD_Rand()) / 65536.0f);
                 } else {
-                    d[1] = zero;
+                    ((Vec4F *)lbl_801B1D60)[i].y = 0.0f;
                 }
                 v = *p2;
-                if (v > zero) {
-                    d[2] = (*p2 * (f32)HSD_Rand()) / scale;
-                } else if (v < zero) {
-                    d[2] = v + ((-v * (f32)HSD_Rand()) / scale);
+                if (v > 0.0f) {
+                    ((Vec4F *)lbl_801B1D60)[i].z = (*p2 * (f32)HSD_Rand()) / 65536.0f;
+                } else if (v < 0.0f) {
+                    ((Vec4F *)lbl_801B1D60)[i].z = v + ((-v * (f32)HSD_Rand()) / 65536.0f);
                 } else {
-                    d[2] = zero;
+                    ((Vec4F *)lbl_801B1D60)[i].z = 0.0f;
                 }
-                d += 4;
             }
         }
         fn_800BB0CC(arg0, 1);
         c = chan;
-        for (i = 0; i < *(s32 *)(arg0 + 0x34); i++) {
+        for (n = 0; n < *(s32 *)(arg0 + 0x34); n++) {
             if (*(u32 *)(c + 4) & 1) {
                 if (r < 8 && (*(u32 *)c & 1)) {
-                    *(s16 *)((short)c + 0x58) = *(s32 *)(arg1 + 4) * 4 + ((s32)((u16)HSD_Rand() * 4) / 65536);
+                    s32 wind = (s16)(*(s32 *)(arg1 + 4) * 4 + ((s32)((u16)HSD_Rand() * 4) / 65536));
+                    *(s16 *)(c + 0x58) = wind;
                 }
-                fn_800BABCC(arg0, chan, s, i);
+                fn_800BABCC(arg0, chan, s, n);
             }
             c += 0x80;
         }
@@ -1605,28 +3126,24 @@ void fn_800BBA1C(u8 *arg0) {
 }
 
 void fn_800BBAB0(u8 *arg0) {
-    u32 *p;
     s32 i;
-    if (*(u32 **)(arg0 + 0x100) != NULL) {
-        p = *(u32 **)(arg0 + 0x100);
-        for (i = 0; i < *(s32 *)(arg0 + 0x34); p += 0x20, i++) {
-            u32 f = p[1];
-            if ((f & 1) && (f & 4)) {
-                p[1] = f | 2;
+    u32 (*e)[0x20] = *(u32 (**)[0x20])(arg0 + 0x100);
+    if (e != NULL) {
+        for (i = 0; i < *(s32 *)(arg0 + 0x34); i++) {
+            if ((e[i][1] & 1) && (e[i][1] & 4)) {
+                e[i][1] |= 2;
             }
         }
     }
 }
 
 void fn_800BBAFC(u8 *arg0) {
-    u32 *p;
     s32 i;
-    if (*(u32 **)(arg0 + 0x100) != NULL) {
-        p = *(u32 **)(arg0 + 0x100);
-        for (i = 0; i < *(s32 *)(arg0 + 0x34); p += 0x20, i++) {
-            u32 f = p[1];
-            if ((f & 1) && (f & 0x4004)) {
-                p[1] = f | 0x2000;
+    u32 (*e)[0x20] = *(u32 (**)[0x20])(arg0 + 0x100);
+    if (e != NULL) {
+        for (i = 0; i < *(s32 *)(arg0 + 0x34); i++) {
+            if ((e[i][1] & 1) && (e[i][1] & 0x4004)) {
+                e[i][1] |= 0x2000;
             }
         }
     }

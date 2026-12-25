@@ -1,12 +1,29 @@
 /* 0x8004A0F4-0x8004A6F8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
+typedef struct LightSlot {
+    /* 0x00 */ u32 flags;
+    /* 0x04 */ s16 x4;
+    /* 0x06 */ s16 x6;
+    /* 0x08 */ f32 blend;
+    /* 0x0C */ f32 speed;
+    /* 0x10 */ f32 pos[3];
+    /* 0x1C */ f32 to[3];
+    /* 0x28 */ f32 from[3];
+    /* 0x34 */ s32 gobj;
+    /* 0x38 */ s32 lobj;
+} LightSlot; /* size 0x3C */
+
+typedef struct LightSet {
+    /* 0x00 */ u8 pad[0x58];
+    /* 0x58 */ LightSlot slots[4];
+} LightSet;
+
 extern u8 lbl_8020000A;
 extern void fn_800135B4(void *, u32);
 extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-s32 *fn_80007F88(s32, void *, s32);
 extern s16 lbl_801AA1F8[];
 s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
 void fn_800085D0();
@@ -16,7 +33,7 @@ extern void *fn_8004A0F4(u8 *, s32);
 extern s32 fn_80046868();
 extern void *HSD_CObjGetInvViewingMtxPtr();
 s32 fn_80046868();
-extern void fn_8004A41C(s32, s32);
+extern void fn_8004A41C();
 void *fn_8004A0F4(u8 *arg0, s32 arg1) {
     extern void fn_8004A178();
     extern void fn_8004A230();
@@ -56,67 +73,58 @@ s32 fn_8004A178(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-void fn_8004A230(u8 *p) {
-    extern f32 lbl_80200998;
-    f32 z = lbl_80200998;
+void fn_8004A230(LightSet *set) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        u8 *q = p + i * 0x3C;
-        *(s32 *)(q + 0x58) = 0;
-        *(s16 *)(q + 0x5C) = 0;
-        *(s16 *)(q + 0x5E) = 0;
-        *(f32 *)(q + 0x60) = z;
-        *(f32 *)(q + 0x64) = z;
-        *(s32 *)(q + 0x8C) = 0;
-        *(s32 *)(q + 0x90) = 0;
-        *(f32 *)(q + 0x68) = z;
-        *(f32 *)(q + 0x6C) = z;
-        *(f32 *)(q + 0x70) = z;
+        LightSlot *slot;
+        set->slots[i].flags = 0;
+        set->slots[i].x4 = 0;
+        set->slots[i].x6 = 0;
+        set->slots[i].blend = 0.0f;
+        set->slots[i].speed = 0.0f;
+        set->slots[i].gobj = 0;
+        set->slots[i].lobj = 0;
+        slot = &set->slots[i];
+        slot->pos[0] = 0.0f;
+        slot->pos[1] = 0.0f;
+        slot->pos[2] = 0.0f;
     }
 }
 
-s32 fn_8004A2DC(arg0, arg1) void *arg0; void *arg1; {
-    extern f32 lbl_80200998;
-    extern f32 lbl_8020099C;
+s32 fn_8004A2DC(arg0, slot) void *arg0; LightSlot *slot; {
     extern void HSD_GObjFree(s32);
-    s32 *flags = (s32 *)arg1;
-    f32 *p = (f32 *)arg1;
-    f32 z;
-    f32 v;
-    if (!(*flags & 1)) {
+    if (!(slot->flags & 1)) {
         return 0;
     }
-    v = p[3];
-    z = lbl_80200998;
-    if (v < z) {
-        p[2] = p[2] + v;
-        if (p[2] <= z) {
-            p[2] = z;
-            if (*flags & 2) {
-                p[3] = -p[3];
-            } else if (*flags & 4) {
-                p[2] = lbl_8020099C;
+    if (slot->speed < 0.0f) {
+        slot->blend += slot->speed;
+        if (slot->blend <= 0.0f) {
+            slot->blend = 0.0f;
+            if (slot->flags & 2) {
+                slot->speed = -slot->speed;
+            } else if (slot->flags & 4) {
+                slot->blend = 1.0f;
             } else {
-                p[3] = z;
-                *flags |= 0x20;
-                *flags &= ~1;
-                HSD_GObjFree(*(s32 *)((char *)arg1 + 0x34));
+                slot->speed = 0.0f;
+                slot->flags |= 0x20;
+                slot->flags &= ~1;
+                HSD_GObjFree(slot->gobj);
                 return -1;
             }
         }
-    } else if (z < v) {
-        p[2] = p[2] + v;
-        if (p[2] >= lbl_8020099C) {
-            p[2] = lbl_8020099C;
-            if (*flags & 2) {
-                p[3] = -p[3];
-            } else if (*flags & 4) {
-                p[2] = z;
+    } else if (slot->speed > 0.0f) {
+        slot->blend += slot->speed;
+        if (slot->blend >= 1.0f) {
+            slot->blend = 1.0f;
+            if (slot->flags & 2) {
+                slot->speed = -slot->speed;
+            } else if (slot->flags & 4) {
+                slot->blend = 0.0f;
             } else {
-                p[3] = z;
-                *flags |= 0x20;
-                *flags &= ~1;
-                HSD_GObjFree(*(s32 *)((char *)arg1 + 0x34));
+                slot->speed = 0.0f;
+                slot->flags |= 0x20;
+                slot->flags &= ~1;
+                HSD_GObjFree(slot->gobj);
                 return -1;
             }
         }
@@ -124,104 +132,95 @@ s32 fn_8004A2DC(arg0, arg1) void *arg0; void *arg1; {
     return 1;
 }
 
+typedef struct LightColor {
+    u8 r, g, b, a;
+} LightColor;
+
+typedef struct LightVec {
+    f32 x, y, z;
+} LightVec;
+
+static inline void lightVecLerp(LightVec *out, LightVec *a, LightVec *b, f32 u) {
+    out->x = u * (a->x - b->x) + b->x;
+    out->y = u * (a->y - b->y) + b->y;
+    out->z = u * (a->z - b->z) + b->z;
+}
+
+/* Sets a slot's light color, blended between from and to while it's fading. */
+static void set_slot_color(LightSlot *slot) {
+    extern void HSD_LObjSetColor(s32, LightColor);
+    LightColor color;
+    f32 rgb[3];
+
+    if (0.0f != slot->speed) {
+        lightVecLerp((LightVec *)rgb, (LightVec *)slot->to, (LightVec *)slot->from, slot->blend);
+        color.r = 255.0f * rgb[0];
+        color.g = 255.0f * rgb[1];
+        color.b = 255.0f * rgb[2];
+        color.a = 0;
+    } else {
+        color.r = 255.0f * slot->to[0];
+        color.g = 255.0f * slot->to[1];
+        color.b = 255.0f * slot->to[2];
+        color.a = 0;
+    }
+    HSD_LObjSetColor(slot->lobj, color);
+}
+
 extern void *HSD_CObjGetInvViewingMtxPtr(s32);
-extern f32 lbl_802009A0;
-extern f64 lbl_802009A8;
-void fn_8004A41C(s32 arg0, s32 arg1) {
-    extern f32 lbl_80200998;
+void fn_8004A41C(LightSet *set, s32 arg1) {
     extern void PSMTXMultVec(void *, f32 *, f32 *);
-    u8 b[4];
-    f32 t[3];
-    s32 col;
-    f32 v[3];
-    s32 *cp;
-    u8 *p;
+    f32 pos[3];
     s32 i;
-    s32 h;
-    f32 k, z;
-    f64 d;
-    h = fn_80046868(0);
-    z = lbl_80200998;
-    k = lbl_802009A0;
-    p = (u8 *)arg0;
-    d = lbl_802009A8;
-    cp = &col;
-    for (i = 0; i < 4; i++, p += 0x3C) {
-        u32 fl = *(u32 *)(p + 0x58);
-        if (fl & 1) {
-            if (fl & 0x40) {
-                void *r = HSD_CObjGetInvViewingMtxPtr(h);
-                v[0] = d * *(f32 *)(p + 0x68);
-                v[1] = d * *(f32 *)(p + 0x6C);
-                v[2] = d * *(f32 *)(p + 0x70);
-                PSMTXMultVec(r, v, v);
-                HSD_LObjSetPosition(*(void **)(p + 0x90), (s32 *)v);
+    s32 cobj;
+
+    cobj = fn_80046868(0);
+    for (i = 0; i < 4; i++) {
+        if (set->slots[i].flags & 1) {
+            if (set->slots[i].flags & 0x40) {
+                void *mtx = HSD_CObjGetInvViewingMtxPtr(cobj);
+                pos[0] = 0.1 * set->slots[i].pos[0];
+                pos[1] = 0.1 * set->slots[i].pos[1];
+                pos[2] = 0.1 * set->slots[i].pos[2];
+                PSMTXMultVec(mtx, pos, pos);
+                HSD_LObjSetPosition((void *)set->slots[i].lobj, (s32 *)pos);
             }
-            fn_8004A2DC(arg0, p + 0x58, arg1);
-            if (!(*(u32 *)(p + 0x58) & 0x20)) {
-                if (z != *(f32 *)(p + 0x64)) {
-                    f32 a = *(f32 *)(p + 0x60);
-                    f32 *s = (f32 *)(p + 0x80);
-                    f32 *e = (f32 *)(p + 0x74);
-                    t[0] = s[0] + a * (e[0] - s[0]);
-                    t[1] = s[1] + a * (e[1] - s[1]);
-                    t[2] = s[2] + a * (e[2] - s[2]);
-                    b[0] = k * t[0];
-                    b[1] = k * t[1];
-                    b[2] = k * t[2];
-                    b[3] = 0;
-                } else {
-                    b[0] = k * *(f32 *)(p + 0x74);
-                    b[1] = k * *(f32 *)(p + 0x78);
-                    b[2] = k * *(f32 *)(p + 0x7C);
-                    b[3] = 0;
-                }
-                col = *(s32 *)b;
-                HSD_LObjSetColor(*(void **)(p + 0x90), cp);
+            fn_8004A2DC(set, &set->slots[i], arg1);
+            if (!(set->slots[i].flags & 0x20)) {
+                set_slot_color(&set->slots[i]);
             }
         }
     }
 }
 
-void *fn_8004A618(s32 arg0, u32 arg1, s32 arg2) {
-    extern s32 GObj_Create(s32, s32, s32);
+void *fn_8004A618(LightSet *set, u32 lobj, s32 i) {
     extern void HSD_GObjFree(s32);
-    extern void GObj_SetupGXLink(s32, void *, s32, s32);
-    extern void fn_801631CC(u8, u32);
-    extern void fn_800135B4(void);
-    extern u8 lbl_8020000A;
-    extern f32 lbl_80200998;
-    s32 temp_r29;
-    s32 temp_r31;
-    u8 *temp_r30;
-    u8 *temp_r4;
-    u8 *temp_r3;
+    extern void fn_801631CC(s32, u8, s32);
+    LightSlot *slot;
+    s32 gobj;
 
-    temp_r31 = arg2 * 0x3C;
-    temp_r30 = (u8 *)(arg0 + temp_r31);
-    if (*(u32 *)(temp_r30 + 0x58) & 1) {
-        HSD_GObjFree(*(s32 *)((u8 *)(arg0 + temp_r31) + 0x8C));
+    if (set->slots[i].flags & 1) {
+        HSD_GObjFree(set->slots[i].gobj);
     }
-    if (arg1 == 0) {
-        *(s32 *)(temp_r30 + 0x58) = 0;
-        return 0;
+    if (lobj == 0) {
+        set->slots[i].flags = 0;
+        return NULL;
     }
-    temp_r29 = GObj_Create(0x6000, 0xA, 0x80);
-    fn_801631CC(lbl_8020000A, arg1);
-    GObj_SetupGXLink(temp_r29, fn_800135B4, 0, 0x80);
-    *(s32 *)(temp_r30 + 0x58) = 0;
-    temp_r4 = (u8 *)(arg0 + temp_r31);
-    *(s16 *)(temp_r4 + 0x5C) = 0;
-    temp_r3 = (u8 *)(arg0 + (temp_r31 + 0x58));
-    *(s16 *)(temp_r4 + 0x5E) = 0;
-    *(f32 *)(temp_r4 + 0x60) = lbl_80200998;
-    *(f32 *)(temp_r4 + 0x64) = lbl_80200998;
-    *(s32 *)(temp_r4 + 0x8C) = 0;
-    *(s32 *)(temp_r4 + 0x90) = 0;
-    *(f32 *)(temp_r3 + 0x10) = lbl_80200998;
-    *(f32 *)(temp_r3 + 0x14) = lbl_80200998;
-    *(f32 *)(temp_r3 + 0x18) = lbl_80200998;
-    *(u32 *)(temp_r4 + 0x90) = arg1;
-    *(s32 *)(temp_r4 + 0x8C) = temp_r29;
-    return temp_r3;
+    gobj = GObj_Create(0x6000, 0xA, 0x80);
+    fn_801631CC(gobj, lbl_8020000A, lobj);
+    GObj_SetupGXLink(gobj, fn_800135B4, 0, 0x80);
+    set->slots[i].flags = 0;
+    set->slots[i].x4 = 0;
+    set->slots[i].x6 = 0;
+    set->slots[i].blend = 0.0f;
+    set->slots[i].speed = 0.0f;
+    set->slots[i].gobj = 0;
+    set->slots[i].lobj = 0;
+    slot = &set->slots[i];
+    slot->pos[0] = 0.0f;
+    slot->pos[1] = 0.0f;
+    slot->pos[2] = 0.0f;
+    set->slots[i].lobj = lobj;
+    set->slots[i].gobj = gobj;
+    return slot;
 }

@@ -164,18 +164,13 @@ void HSD_AObjInterpretAnim(s32 arg0, void *arg1, s32 arg2) {
     }
 }
 
-f32 fn_8013F760(f32 farg0, f32 farg1) {
-    f32 __cvt_sll_flt();
-    void __cvt_dbl_usll(f32);
-    f32 x;
-    f32 pad[2];
-    if (__fabsf(farg1) > __fabsf(farg0)) {
-        x = farg0;
-    } else {
-        x = farg0 / farg1;
+f32 fn_8013F760(f32 x, f32 m) {
+    s64 i;
+    if (__fabsf(m) > __fabsf(x)) {
+        return x;
     }
-    __cvt_dbl_usll(x);
-    return farg0 - farg1 * __cvt_sll_flt();
+    i = x / m;
+    return x - m * (f32)i;
 }
 
 extern f32 lbl_80201AF0;
@@ -215,7 +210,7 @@ s32 HSD_AObjLoadDesc(s32 a0) {
     if (arg0 != 0) {
         d = HSD_AObjAlloc();
         HSD_AObjSetFlags(d, arg0->flags);
-        HSD_AObjSetRewindFrame(d, lbl_80201AF0);
+        HSD_AObjSetRewindFrame(d, 0.0f);
         HSD_AObjSetEndFrame(d, arg0->f4);
         r = HSD_FObjLoadDesc(arg0->p8);
         HSD_AObjSetFObj(d, r);
@@ -277,7 +272,7 @@ void *HSD_AObjAlloc(void) {
     }
     memset(p, 0, 0x1C);
     *(s32 *)p = 0x40000000;
-    *(f32 *)((char *)p + 0x10) = lbl_80201AF4;
+    *(f32 *)((char *)p + 0x10) = 1.0f;
     return p;
 }
 

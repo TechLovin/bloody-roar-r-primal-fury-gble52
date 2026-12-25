@@ -64,7 +64,7 @@ void fn_800371D8(s32 arg0, s32 arg1, s32 arg2);
 s32 fn_80037284(s32 arg0);
 void fn_80038488();
 s32 fn_800384B0(s32 arg0);
-void fn_8003A81C(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void fn_8003A81C(s32 arg0);
 void fn_8003DE6C(s32 arg0);
 void fn_8003E358(s32 *arg0, s32 arg1);
 extern u32 OSGetTick();
@@ -242,7 +242,7 @@ void fn_8005AB14(Fn8005AB14Obj *arg0) {
     arg0->unk54 = 0;
     arg0->unk58 = 0;
     arg0->unk5A = 0;
-    fn_8003A81C(0, 2, 0x64, 3);
+    fn_8003A81C(0);
     fn_8003DE6C(0);
     arg0->unk6 = (s16)OSGetSoundMode();
     switch (arg0->unk6) {

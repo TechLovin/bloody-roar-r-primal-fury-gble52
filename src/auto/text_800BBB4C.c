@@ -75,8 +75,8 @@ void fn_800BBB58(s32 arg0) {
     s32 n = lbl_801FF7A0;
     if (n <= 0x100) {
         if (arg0 == 5 && n != 0) {
-            s32 idx = lbl_801FF7A4;
-            idx += n;
+            s32 idx = n;
+            idx += lbl_801FF7A4;
             idx--;
             if (lbl_801B1DE0[idx % 256] == 5) {
                 lbl_801FF7A8++;
@@ -224,7 +224,7 @@ s32 fn_800BBD78(void) {
 s32 fn_800BBF08(char *arg0, void **arg1, u32 *arg2) {
     extern s32 lbl_801FF7AC;
     extern char lbl_801A8760[];
-    extern s32 OSGetTick();
+    extern u32 OSGetTick();
     extern void fn_800077F8(void *, void *);
     extern void *fn_80007870(void *, s32);
     extern void fn_800BBB58(s32);
@@ -233,13 +233,12 @@ s32 fn_800BBF08(char *arg0, void **arg1, u32 *arg2) {
     extern void FIOFclose(s32);
     extern u32 FIOFread(s32, void *, u32);
     extern s32 FIOFstat(s32, void *);
-    s32 start = 0;
+    s32 start;
     s32 fd;
     u32 size;
-    struct { u8 pad[0x1C]; u32 f1c; u32 f20; struct { u32 hi; u32 lo; } d[3]; } info;
+    struct { u8 pad[0x1C]; u32 f1c; u32 f20; } info;
     s32 bad;
-    void *p;
-    *arg1 = (void *)start;
+    *arg1 = (void *)(start = 0);
     if (lbl_801FF7AC == 0) {
         start = 1;
     } else if (FIOQuery() == 0) {
@@ -271,8 +270,7 @@ s32 fn_800BBF08(char *arg0, void **arg1, u32 *arg2) {
         return -5;
     }
     size = info.f20;
-    p = fn_80007870(lbl_801A8760, (size + 0x1FFF) & ~0x1FFF);
-    *arg1 = p;
+    *arg1 = fn_80007870(lbl_801A8760, (size + 0x1FFF) & ~0x1FFF);
     if (*arg1 == 0) {
         FIOFclose(fd);
         return -2;
@@ -284,16 +282,7 @@ s32 fn_800BBF08(char *arg0, void **arg1, u32 *arg2) {
         return -3;
     }
     FIOFclose(fd);
-    {
-        u32 t = OSGetTick() - start;
-        u32 m = *(u32 *)0x800000F8 >> 2;
-        info.d[0].lo = size;
-        info.d[2].lo = t;
-        info.d[1].lo = m;
-        info.d[1].hi = 0x43300000;
-        info.d[2].hi = 0x43300000;
-        info.d[0].hi = 0x43300000;
-    }
+    (void)((f32)size / ((f32)(OSGetTick() - start) / (f32)(*(u32 *)0x800000F8 >> 2)));
     if (arg2 != 0) {
         *arg2 = size;
     }
@@ -393,7 +382,6 @@ s32 fn_800BC2DC(char *arg0, s32 arg1, s32 arg2) {
     extern BcNode *lbl_801FF790;
     extern char lbl_801FED6C, lbl_801FED70, lbl_801FED74, lbl_801FED78, lbl_801FED7C;
     extern char lbl_80197A40[], lbl_80197A5C[];
-    extern f32 lbl_802012E8;
     extern BcNode *fn_800BC648(char *, s32, s32);
     extern void fn_800B3764(void);
     extern void fn_800BCBA0(BcNode *);
@@ -433,7 +421,7 @@ s32 fn_800BC2DC(char *arg0, s32 arg1, s32 arg2) {
         fn_80008828(y);
         for (i = 0; i < node->count; i++) {
             if (i == node->sel) {
-                fn_80008D70(-0xFF01, &lbl_801FED70, lbl_802012E8, lbl_802012E8, entries[i].name);
+                fn_80008D70(-0xFF01, &lbl_801FED70, 16.0f, 16.0f, entries[i].name);
             } else {
                 fn_80008924(&lbl_801FED70, entries[i].name);
             }
@@ -633,7 +621,6 @@ s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
     extern char lbl_801FED78[4];
     extern char lbl_801FED7C[4];
     extern MenuNode *lbl_801FF788;
-    extern f32 lbl_802012E8;
     typedef struct {
         s32 unk0;
         s32 type;
@@ -666,7 +653,7 @@ s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
         fn_80008828(y);
         for (i = 0; i < node->count; i++) {
             if (i == node->sel) {
-                fn_80008D70(0xFFFF00FF, lbl_801FED70, lbl_802012E8, lbl_802012E8, entries[i].name);
+                fn_80008D70(0xFFFF00FF, lbl_801FED70, 16.0f, 16.0f, entries[i].name);
             } else {
                 fn_80008924(lbl_801FED70, entries[i].name);
             }

@@ -3,8 +3,10 @@
 
 extern u32 HSD_Rand();
 typedef struct PoolEnt { s32 a; f32 *p; f32 x, y, z; } PoolEnt;
+typedef struct ParVec { f32 x, y, z; } ParVec;
+typedef struct FollowEnt { s32 time; f32 (*mtx)[4]; ParVec pos; } FollowEnt;
 typedef struct Obj88 { u8 pad[0x10]; u8 *m10; } Obj88;
-typedef struct Obj90 { u8 pad0[0x20]; u8 *m20; u8 pad24[6]; u16 m2A; u8 pad2C[0x5C]; Obj88 *m88; u8 pad8c[4]; PoolEnt *m90; } Obj90;
+typedef struct Obj90 { u8 pad0[0x20]; u8 *m20; u8 pad24[6]; u16 m2A; u8 pad2C[0x14]; ParVec pos; u8 pad4C[0x3C]; Obj88 *m88; u8 pad8c[4]; PoolEnt *m90; } Obj90;
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
 extern f32 lbl_802013A8;
@@ -149,21 +151,22 @@ extern void fn_8016A200();
 extern void fn_800C9700(void);
 void fn_800C9660(void) {
     void *next;
-    s32 i;
+    void *nextGen;
+    int i;
     void *n;
-    void *m;
+    void *gen;
     for (i = 0; i < 16; i++) {
         for (n = lbl_801FCDC8[i]; n != NULL; n = next) {
             next = *(void **)n;
             if (*((u8 *)n + 8) < 0x1C) {
-                fn_80165CC0();
+                fn_80165CC0(n);
             }
         }
     }
-    for (m = lbl_8020007C; m != NULL; m = next) {
-        next = *(void **)m;
-        if (*((u8 *)m + 0x18) < 0x1C) {
-            fn_8016A200();
+    for (gen = lbl_8020007C; gen != NULL; gen = nextGen) {
+        nextGen = *(void **)gen;
+        if (*((u8 *)gen + 0x18) < 0x1C) {
+            fn_8016A200(gen);
         }
     }
 }
@@ -205,15 +208,18 @@ s32 fn_800C9734(Obj90 *arg0) {
     return 0;
 }
 
+static inline void fl_push(s32 **head, s32 *n) {
+    *--n = (s32)*head;
+    *head = n;
+}
+
 s32 fn_800C97B4(Obj90 *arg0) {
-    extern void **lbl_801FF838;
-    void **pool;
-    void **p;
-    if (arg0->m90 != NULL) {
-        pool = lbl_801FF838;
-        p = (void **)((u8 *)arg0->m90 - 4);
-        *p = *pool;
-        *pool = p;
+    extern s32 **lbl_801FF838;
+    s32 *e = (s32 *)arg0->m90;
+    s32 **head;
+    if (e != NULL) {
+        head = lbl_801FF838;
+        fl_push(head, e);
         arg0->m90 = NULL;
     }
     return 0;
@@ -239,7 +245,7 @@ s32 fn_800C9828(BndA *a) {
     BndB *p = *(BndB **)((char *)&lbl_801AAFF8 + 0x668);
     f32 v;
     if (p == NULL) {
-        v = lbl_802013A8;
+        v = 0.0f;
     } else {
         v = p->f154;
     }
@@ -255,7 +261,7 @@ s32 fn_800C986C(BndA *a) {
     BndB *p = *(BndB **)((char *)&lbl_801AAFF8 + 0x66c);
     f32 v;
     if (p == NULL) {
-        v = lbl_802013A8;
+        v = 0.0f;
     } else {
         v = p->f154;
     }
@@ -266,42 +272,49 @@ s32 fn_800C986C(BndA *a) {
     return 0;
 }
 
-s32 fn_800C98B0(u8 *arg0) {
-    u8 *p = *(u8 **)(arg0 + 0x90);
-    f32 *m = *(f32 **)(p + 4);
-    f32 *pos = (f32 *)(arg0 + 0x40);
-    f32 *old = (f32 *)(p + 8);
-    f32 cur[3];
-    f32 d[3];
-    f32 t;
-    s32 i;
-    cur[0] = m[3];
-    cur[1] = m[7];
-    cur[2] = m[11];
-    t = (f32)*(u16 *)(arg0 + 0x2A) / (f32)*(s32 *)p;
-    for (i = 0; i < 3; i++) {
-        d[i] = cur[i] - old[i];
-    }
-    for (i = 0; i < 3; i++) {
-        d[i] *= t;
-    }
-    for (i = 0; i < 3; i++) {
-        pos[i] += d[i];
-    }
-    for (i = 0; i < 3; i++) {
-        old[i] = cur[i];
-    }
+#define VEC_AT(v, i) (((f32 *)(v))[i])
+#define VEC_COPY(dst, a) \
+    (VEC_AT(dst, 0) = VEC_AT(a, 0), VEC_AT(dst, 1) = VEC_AT(a, 1), VEC_AT(dst, 2) = VEC_AT(a, 2))
+#define VEC_ADD(dst, a, b) \
+    (VEC_AT(dst, 0) = VEC_AT(a, 0) + VEC_AT(b, 0), \
+     VEC_AT(dst, 1) = VEC_AT(a, 1) + VEC_AT(b, 1), \
+     VEC_AT(dst, 2) = VEC_AT(a, 2) + VEC_AT(b, 2))
+#define VEC_SUB(dst, a, b) \
+    (VEC_AT(dst, 0) = VEC_AT(a, 0) - VEC_AT(b, 0), \
+     VEC_AT(dst, 1) = VEC_AT(a, 1) - VEC_AT(b, 1), \
+     VEC_AT(dst, 2) = VEC_AT(a, 2) - VEC_AT(b, 2))
+#define VEC_SCALE(dst, a, s) \
+    (VEC_AT(dst, 0) = VEC_AT(a, 0) * (s), \
+     VEC_AT(dst, 1) = VEC_AT(a, 1) * (s), \
+     VEC_AT(dst, 2) = VEC_AT(a, 2) * (s))
+
+static inline void mtxGetPos(f32 (*mtx)[4], ParVec *pos) {
+    VEC_AT(pos, 0) = mtx[0][3];
+    VEC_AT(pos, 1) = mtx[1][3];
+    VEC_AT(pos, 2) = mtx[2][3];
+}
+
+s32 fn_800C98B0(Obj90 *arg0) {
+    FollowEnt *e = (FollowEnt *)arg0->m90;
+    f32 t = (f32)arg0->m2A / (f32)e->time;
+    ParVec cur;
+    ParVec d;
+
+    mtxGetPos(e->mtx, &cur);
+    VEC_SUB(&d, &cur, &e->pos);
+    VEC_SCALE(&d, &d, t);
+    VEC_ADD(&arg0->pos, &arg0->pos, &d);
+    VEC_COPY(&e->pos, &cur);
     return 0;
 }
 
 s32 fn_800C99C0(f32 *arg0) {
     u16 HSD_Rand();
-    extern f32 lbl_802013C0;
     if (arg0[0x44 / 4] < arg0[0x90 / 4]) {
         if ((s32) (HSD_Rand() * 0x64) / 65536 < 0x28) {
             *(s32 *)(lbl_801A8D78 + 0x54) = 0;
             *(s32 *)(lbl_801A8D78 + 0x58) = 0x17;
-            *(f32 *)(lbl_801A8D78 + 0x464) = lbl_802013C0;
+            *(f32 *)(lbl_801A8D78 + 0x464) = 2.0f;
             *(f32 *)(lbl_801A8D78 + 0xF60) = arg0[0x40 / 4];
             *(f32 *)(lbl_801A8D78 + 0xF64) = arg0[0x44 / 4];
             *(f32 *)(lbl_801A8D78 + 0xF68) = arg0[0x48 / 4];

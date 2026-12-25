@@ -40,26 +40,18 @@ void __assert(void *a, int b, void *c);
 extern void HSD_Free(void *);
 extern void __assert(void *, int, void *);
 extern void __assert(void *, int, void *);
-extern u32 lbl_801FCD48[];
+static u32 lbl_801FCD48[16];
+static u32 lbl_801FCD88[16];
+s32 lbl_801FCDC8[16];
 extern void *lbl_802000E0;
 s32 fn_801708F0(s32 n) {
-    s32 i;
+    int i;
     s32 j;
     void **p;
-    s32 pad[2];
-    u32 *a = lbl_801FCD48;
-    u32 *c = a + 0x20;
-    u32 *b = a + 0x10;
-    for (i = 0; i < 2; i++) {
-        c[0] = 0; a[0] = 0; b[0] = 0;
-        c[1] = 0; a[1] = 0; b[1] = 0;
-        c[2] = 0; a[2] = 0; b[2] = 0;
-        c[3] = 0; a[3] = 0; b[3] = 0;
-        c[4] = 0; a[4] = 0; b[4] = 0;
-        c[5] = 0; a[5] = 0; b[5] = 0;
-        c[6] = 0; a[6] = 0; b[6] = 0;
-        c[7] = 0; a[7] = 0; b[7] = 0;
-        c += 8; a += 8; b += 8;
+    for (i = 0; i < 16; i++) {
+        lbl_801FCDC8[i] = 0;
+        lbl_801FCD48[i] = 0;
+        lbl_801FCD88[i] = 0;
     }
     lbl_802000E0 = NULL;
     for (j = n - 1; j >= 0; j--) {
@@ -77,33 +69,23 @@ s32 fn_801708F0(s32 n) {
 extern u32 lbl_801FCD48[];
 extern void *lbl_802000E0;
 void fn_801709F8(void) {
-    u32 *c;
-    u32 *a = lbl_801FCD48;
-    u32 *b;
-    s32 i;
     PoolObj *p;
-    p = lbl_802000E0;
-    while (p != NULL) {
-        PoolObj *next = p->next;
+    PoolObj *next;
+    int i;
+
+    for (p = lbl_802000E0; p != NULL; p = next) {
+        next = p->next;
         HSD_Free(p);
-        p = next;
     }
     lbl_802000E0 = NULL;
-    c = a + 0x20;
-    b = a + 0x10;
-    for (i = 0; i < 0x10; i++) {
-        p = (PoolObj *)*c;
-        while (p != NULL) {
-            PoolObj *next = p->next;
+    for (i = 0; i < 16; i++) {
+        for (p = (PoolObj *)lbl_801FCDC8[i]; p != NULL; p = next) {
+            next = p->next;
             HSD_Free(p);
-            p = next;
         }
-        *c = 0;
-        *a = 0;
-        *b = 0;
-        c++;
-        a++;
-        b++;
+        lbl_801FCDC8[i] = 0;
+        lbl_801FCD48[i] = 0;
+        lbl_801FCD88[i] = 0;
     }
 }
 
@@ -133,7 +115,12 @@ void **fn_80170A94(void **arg0, s32 arg1) {
     return n;
 }
 
-extern u32 lbl_801FCD48[];
+typedef struct HSD_Particle {
+    struct HSD_Particle *next;
+    u32 kind;
+    u8 pad8[0x15];
+    u8 linkNo;
+} HSD_Particle;
 typedef struct SortNode { struct SortNode *next; u32 flags; } SortNode;
 typedef struct SortBucket { SortNode *head; SortNode **tail; } SortBucket;
 typedef struct SortLists {
@@ -141,24 +128,21 @@ typedef struct SortLists {
     SortNode *tail[16];
     SortNode *head[16];
 } SortLists;
-void fn_80170B7C(u32 *arg0, u32 *arg1) {
-    u32 *t = lbl_801FCD48;
-    char *s = lbl_801A84F0;
-    u8 *b = (u8 *)arg0;
-    t[b[0x1d]] = 1;
-    if (arg1 == NULL) {
-        if ((u32 *)t[32 + b[0x1d]] != arg0) {
-            __assert(s, 0x8A, s + 0xC);
+void fn_80170B7C(HSD_Particle *pp, HSD_Particle *parent) {
+    lbl_801FCD48[pp->linkNo] = 1;
+    if (parent == NULL) {
+        if ((HSD_Particle *)lbl_801FCDC8[pp->linkNo] != pp) {
+            __assert("pslist.c", 0x8A, "activeParticle[pp->linkNo] == pp");
         }
-        t[32 + b[0x1d]] = *arg0;
+        lbl_801FCDC8[pp->linkNo] = (s32)pp->next;
     } else {
-        if ((u32 *)*arg1 != arg0) {
-            __assert(s, 0x8D, s + 0x30);
+        if (parent->next != pp) {
+            __assert("pslist.c", 0x8D, "parent->next == pp");
         }
-        *arg1 = *arg0;
+        parent->next = pp->next;
     }
-    *arg0 = (u32)lbl_802000E0;
-    lbl_802000E0 = arg0;
+    pp->next = lbl_802000E0;
+    lbl_802000E0 = pp;
     lbl_8020005E -= 1;
 }
 

@@ -1,5 +1,6 @@
 /* 0x80041CD8-0x80042844. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "math.h"
 
 static inline int fn_80042280_chk3(u8 *s, u8 *t, u8 *o);
 
@@ -36,26 +37,55 @@ static inline int fn_80042280_chk3(u8 *s, u8 *t, u8 *o) {
 
 void fn_800415A8(void *);
 typedef struct { f32 x, y, z; } V3_39694;
+
+typedef struct JObj41CD8 {
+    u8 pad0[0x44];
+    f32 mtx[3][4];
+} JObj41CD8;
+
+typedef struct Part41CD8 {
+    u8 pad0[0xA8];
+    JObj41CD8 *jobj;
+    u8 padAC[8];
+} Part41CD8;
+
+typedef struct Model41CD8 {
+    u8 pad0[0x38];
+    Part41CD8 *parts;
+} Model41CD8;
+
+typedef struct Chara41CD8 {
+    u8 pad0[0x108];
+    Model41CD8 *model;
+} Chara41CD8;
+
+static inline f32 (*modelGetJointMtx(Model41CD8 *model, int joint))[4] {
+    return model->parts[joint].jobj->mtx;
+}
+
+static inline void mtxGetPos(f32 (*mtx)[4], V3_39694 *pos) {
+    pos->x = mtx[0][3];
+    pos->y = mtx[1][3];
+    pos->z = mtx[2][3];
+}
+
 extern f32 PSVECDistance(f32 *, f32 *);
 s32 fn_80014540(s32 *arg0);
 extern void fn_80042280(void *, s32);
 void fn_800415A8(void *arg0);
-extern f32 lbl_802006E8;
-extern f32 PSVECDistance(f32 *, f32 *);
+
 f32 fn_80041CD8(char *arg0, char *arg1) {
-    f32 a[3], b[3], c[3];
-    f32 pad[9];
-    f32 *p;
+    Chara41CD8 *self = (Chara41CD8 *)arg0;
+    Chara41CD8 *other = (Chara41CD8 *)arg1;
     f32 d1, d2;
-    p = (f32 *)(*(char **)(*(char **)(*(char **)(arg0 + 0x108) + 0x38) + 0x4E0) + 0x44);
-    a[0] = p[3]; a[1] = p[7]; a[2] = p[11];
-    p = (f32 *)(*(char **)(*(char **)(*(char **)(arg1 + 0x108) + 0x38) + 0x4E0) + 0x44);
-    b[0] = p[3]; b[1] = p[7]; b[2] = p[11];
-    p = (f32 *)(*(char **)(*(char **)(*(char **)(arg1 + 0x108) + 0x38) + 0x2C4) + 0x44);
-    c[0] = p[3]; c[1] = p[7]; c[2] = p[11];
-    a[1] = lbl_802006E8;
-    b[1] = lbl_802006E8;
-    c[1] = lbl_802006E8;
+    f32 a[3];
+    f32 b[3];
+    f32 c[3];
+
+    mtxGetPos(modelGetJointMtx(self->model, 6), (V3_39694 *)a);
+    mtxGetPos(modelGetJointMtx(other->model, 6), (V3_39694 *)b);
+    mtxGetPos(modelGetJointMtx(other->model, 3), (V3_39694 *)c);
+    c[1] = b[1] = a[1] = 0.0f;
     d1 = PSVECDistance(a, b);
     d2 = PSVECDistance(a, c);
     if (d1 > d2) {
@@ -64,14 +94,21 @@ f32 fn_80041CD8(char *arg0, char *arg1) {
     return d1;
 }
 
-extern f64 lbl_802006F8;
-extern f64 lbl_80200700;
-extern f32 lbl_802006EC, lbl_802006F0, lbl_802006F4;
+/* World height of one of the character's joints. */
+static inline f32 charaGetJointPosY(u8 *chara, int joint) {
+    return ((Chara41CD8 *)chara)->model->parts[joint].jobj->mtx[1][3];
+}
+
+static f32 charaGetReachBonus(u8 *chara) {
+    if (*(u32 *)(chara + 0x818) & 0x2000000) return 1.0f;
+    if (*(u32 *)(chara + 0x818) & 0x4000000) return 2.0f;
+    if (*(u32 *)(chara + 0x818) & 0x8000000) return 4.0f;
+    return 0.0f;
+}
+
 s32 fn_80041DB0(void *self, void *other) {
     u8 *a = self;
     u8 *b = other;
-    f32 d, e;
-    V3_39694 p0, p1, p2, p3, p4, p5;
     if (*(s16 *)(a + 0x7DC) < 0) return 0;
     if (*(u32 *)(a + 0x7D8) == 0) return 0;
     if (*(s32 *)(a + 0x2A4) > 0) return 0;
@@ -82,20 +119,16 @@ s32 fn_80041DB0(void *self, void *other) {
     if (*(u32 *)(a + 0x120) & 0x400) return 0;
     if (*(u32 *)(a + 0x124) & 0x40) return 0;
     if (*(u32 *)(a + 0x7D8) & 0x100) {
-        f64 t = lbl_802006F8 + *(f32 *)(a + 0x154);
-        if (*(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(a + 0x108) + 0x38) + 0x2C4) + 0x60) < t) return 0;
-        if (*(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(b + 0x108) + 0x38) + 0x2C4) + 0x60) < t) return 0;
-        if (*(u32 *)(b + 0x818) & 0x2000000) d = lbl_802006EC;
-        else if (*(u32 *)(b + 0x818) & 0x4000000) d = lbl_802006F0;
-        else if (*(u32 *)(b + 0x818) & 0x8000000) d = lbl_802006F4;
-        else d = lbl_802006E8;
-        if (__fabs(*(f32 *)(a + 0x1A8)) > *(f32 *)(a + 0x7E0) + d) return 0;
+        f64 height = 15.0 + *(f32 *)(a + 0x154);
+        if (charaGetJointPosY(a, 3) < height) return 0;
+        if (charaGetJointPosY(b, 3) < height) return 0;
+        if (fabs(*(f32 *)(a + 0x1A8)) > *(f32 *)(a + 0x7E0) + charaGetReachBonus(b)) return 0;
         if (!(*(u32 *)(a + 0x124) & 0x80)) return 0;
         if (!(*(u32 *)(a + 0x120) & 0x1000)) return 0;
         if (*(u32 *)(a + 0x120) & 0x4000) return 0;
     }
     if (*(u32 *)(a + 0x7D8) & 0x80) {
-        if (__fabs(*(f32 *)(a + 0x1A8)) > lbl_80200700) return 0;
+        if (fabs(*(f32 *)(a + 0x1A8)) > 5.0) return 0;
         if (*(u32 *)(a + 0x120) & 0x1000) {
             if (*(u32 *)(a + 0x120) & 0x2800) return 0;
         } else if (*(u32 *)(a + 0x120) & 0x800) return 0;
@@ -107,12 +140,7 @@ s32 fn_80041DB0(void *self, void *other) {
     if ((!(*(u32 *)(b + 0x124) & 0x400000) || ((*(u32 *)(b + 0x120) & 0x80000000) && (*(u32 *)(b + 0x120) & 0x80000)))
         && (!(*(u32 *)(b + 0x120) & 0x80000000) || !(*(u32 *)(b + 0x12C) & 0x8000))
         && (*(u32 *)(b + 0x120) & 0x80000000) && *(s32 *)(b + 0x274) <= 0) return -1;
-    d = fn_80041CD8((char *)a, (char *)b);
-    if (*(u32 *)(b + 0x818) & 0x2000000) e = lbl_802006EC;
-    else if (*(u32 *)(b + 0x818) & 0x4000000) e = lbl_802006F0;
-    else if (*(u32 *)(b + 0x818) & 0x8000000) e = lbl_802006F4;
-    else e = lbl_802006E8;
-    if (d > *(f32 *)(a + 0x7E0) + e) return -1;
+    if (fn_80041CD8((char *)a, (char *)b) > *(f32 *)(a + 0x7E0) + charaGetReachBonus(b)) return -1;
     if (*(s32 *)(a + 0x19C) < -0xAAA || *(s32 *)(a + 0x19C) > 0xAAA) return -1;
     if ((!(*(u32 *)(a + 0x7D8) & 0x1000) || (*(u32 *)(b + 0x124) & 0x400000)) && (!(*(u32 *)(a + 0x7D8) & 0x2000) || !(*(u32 *)(b + 0x124) & 0x400000))) return -1;
     if (*(u32 *)(a + 0x7D8) & 0x200) {
@@ -130,7 +158,6 @@ s32 fn_80041DB0(void *self, void *other) {
 void fn_80042280(void *self, s32 unused) {
     extern s32 fn_80014540(s32);
     extern s32 fn_800415A8(void *);
-    extern s32 fn_80041DB0(void *, void *);
     extern s32 fn_80047FFC(s32);
     s32 ra, rb;
     u8 *b;

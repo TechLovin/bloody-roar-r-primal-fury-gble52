@@ -73,8 +73,34 @@ static inline void *gobj_get_user_data(u8 *gobj) {
     return *(void **)(gobj + 0x2C);
 }
 
-typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
+typedef union { u8 u8; u16 u16; u32 u32; s8 s8; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
+
+static inline void GXPosition3s8(s8 x, s8 y, s8 z) {
+    GXWGFifoF.s8 = x;
+    GXWGFifoF.s8 = y;
+    GXWGFifoF.s8 = z;
+}
+
+static inline void GXColor3u8(u8 r, u8 g, u8 b) {
+    GXWGFifoF.u8 = r;
+    GXWGFifoF.u8 = g;
+    GXWGFifoF.u8 = b;
+}
+
+
+static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
+    GXWGFifoF.f32 = x;
+    GXWGFifoF.f32 = y;
+    GXWGFifoF.f32 = z;
+}
+
+static inline void GXColor4u8(u8 r, u8 g, u8 b, u8 a) {
+    GXWGFifoF.u8 = r;
+    GXWGFifoF.u8 = g;
+    GXWGFifoF.u8 = b;
+    GXWGFifoF.u8 = a;
+}
 
 #define PV_80091CEC(x, y, z, r, g, b, a) \
     GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; \
@@ -323,39 +349,45 @@ void fn_800C54CC(void *arg0, void *arg1, void *arg2, f32 farg0) {
 }
 
 void fn_800C5500(f32 *out, f32 *in) {
-    extern f32 PSVECMag(void *);
-    extern f32 lbl_80201304;
-    extern f32 lbl_80201318;
-    extern f32 lbl_8020131C;
-    V3C5500 a, c, b;
-    V3C5500 *pa = &a;
+    f32 y[3], x[3], z[3];
     f32 len;
-    pa->x = in[0];
-    pa->y = in[1];
-    pa->z = in[2];
-    if (fabs_bits(pa->y) > lbl_8020131C) {
-        c.x = lbl_80201318;
-        c.z = c.y = lbl_80201304;
+
+    y[0] = in[0];
+    y[1] = in[1];
+    y[2] = in[2];
+    if (fabs_bits(y[1]) > 0.9f) {
+        x[0] = 1.0f;
+        x[2] = x[1] = 0.0f;
     } else {
-        c.x = lbl_80201304;
-        c.y = lbl_80201318;
-        c.z = lbl_80201304;
+        x[0] = 0.0f;
+        x[1] = 1.0f;
+        x[2] = 0.0f;
     }
-    cross_C5500(&c, pa, &c);
-    len = PSVECMag(&c);
-    if (lbl_80201304 != len) {
-        len = lbl_80201318 / len;
-        c.x *= len; c.y *= len; c.z *= len;
+    cross_C5500((V3C5500 *)x, (V3C5500 *)y, (V3C5500 *)x);
+    len = PSVECMag(x);
+    if (0.0f != len) {
+        len = 1.0f / len;
+        x[0] *= len;
+        x[1] *= len;
+        x[2] *= len;
     }
-    cross_C5500(&c, pa, &b);
-    len = PSVECMag(&b);
-    if (lbl_80201304 != len) {
-        len = lbl_80201318 / len;
-        b.x *= len; b.y *= len; b.z *= len;
+    cross_C5500((V3C5500 *)x, (V3C5500 *)y, (V3C5500 *)z);
+    len = PSVECMag(z);
+    if (0.0f != len) {
+        len = 1.0f / len;
+        z[0] *= len;
+        z[1] *= len;
+        z[2] *= len;
     }
-    out[0] = c.x; out[4] = c.y; out[8] = c.z;
-    out[1] = pa->x; out[5] = pa->y; out[9] = pa->z;
-    out[2] = b.x; out[6] = b.y; out[10] = b.z;
+    out[0] = x[0];
+    out[4] = x[1];
+    out[8] = x[2];
+    out[1] = y[0];
+    out[5] = y[1];
+    out[9] = y[2];
+    out[2] = z[0];
+    out[6] = z[1];
+    out[10] = z[2];
 }
 
 void fn_800C56D0(f32 *arg0, f32 *arg1) {
@@ -410,36 +442,34 @@ void fn_800C56D0(f32 *arg0, f32 *arg1) {
 }
 
 void fn_800C58D4(f32 *arg0, s32 arg1, f32 *arg2) {
-    extern f32 lbl_80201304;
-    extern f32 lbl_80201318;
-    extern f32 lbl_8020131C;
     extern f32 PSVECMag(void *);
     V3C5500 a, b, c;
-    V3C5500 *pa = &a;
+    f32 *pa = (f32 *)&a;
+    V3C5500 *pb = &b;
     f32 len;
-    pa->x = arg2[0];
-    pa->y = arg2[1];
-    pa->z = arg2[2];
-    if (fabs_bits(pa->y) > lbl_8020131C) {
-        b.x = lbl_80201318;
-        b.z = b.y = lbl_80201304;
+    pa[0] = arg2[0];
+    pa[1] = arg2[1];
+    pa[2] = arg2[2];
+    if (fabs_bits(a.y) > 0.9f) {
+        b.x = 1.0f;
+        b.z = b.y = 0.0f;
     } else {
-        b.x = lbl_80201304;
-        b.y = lbl_80201318;
-        b.z = lbl_80201304;
+        b.x = 0.0f;
+        b.y = 1.0f;
+        b.z = 0.0f;
     }
-    cross_C5500(&b, pa, &b);
+    cross_C5500(pb, &a, pb);
     len = PSVECMag(&b);
-    if (lbl_80201304 != len) {
-        len = lbl_80201318 / len;
+    if (0.0f != len) {
+        len = 1.0f / len;
         b.x *= len;
         b.y *= len;
         b.z *= len;
     }
-    cross_C5500(&b, pa, &c);
+    cross_C5500(pb, &a, &c);
     len = PSVECMag(&c);
-    if (lbl_80201304 != len) {
-        len = lbl_80201318 / len;
+    if (0.0f != len) {
+        len = 1.0f / len;
         c.x *= len;
         c.y *= len;
         c.z *= len;
@@ -448,9 +478,9 @@ void fn_800C58D4(f32 *arg0, s32 arg1, f32 *arg2) {
         c.x = -c.x;
         c.y = -c.y;
         c.z = -c.z;
-        arg0[0] = pa->x;
-        arg0[4] = pa->y;
-        arg0[8] = pa->z;
+        arg0[0] = a.x;
+        arg0[4] = a.y;
+        arg0[8] = a.z;
         arg0[1] = b.x;
         arg0[5] = b.y;
         arg0[9] = b.z;
@@ -461,9 +491,9 @@ void fn_800C58D4(f32 *arg0, s32 arg1, f32 *arg2) {
         arg0[0] = b.x;
         arg0[4] = b.y;
         arg0[8] = b.z;
-        arg0[1] = pa->x;
-        arg0[5] = pa->y;
-        arg0[9] = pa->z;
+        arg0[1] = a.x;
+        arg0[5] = a.y;
+        arg0[9] = a.z;
         arg0[2] = c.x;
         arg0[6] = c.y;
         arg0[10] = c.z;
@@ -474,9 +504,9 @@ void fn_800C58D4(f32 *arg0, s32 arg1, f32 *arg2) {
         arg0[1] = b.x;
         arg0[5] = b.y;
         arg0[9] = b.z;
-        arg0[2] = pa->x;
-        arg0[6] = pa->y;
-        arg0[10] = pa->z;
+        arg0[2] = a.x;
+        arg0[6] = a.y;
+        arg0[10] = a.z;
     }
 }
 
@@ -692,7 +722,203 @@ void fn_800C6074(void) {
     }
 }
 
-extern char lbl_801997B0[], lbl_801FEE10;
+/* sysdolphin scene descriptors, as the exporter writes them */
+typedef struct HSD_VtxDescList {
+    s32 attr;
+    s32 attr_type;
+    s32 comp_cnt;
+    s32 comp_type;
+    u8 frac;
+    u16 stride;
+    void *vertex;
+} HSD_VtxDescList;
+
+typedef struct HSD_Material {
+    u8 ambient[4];
+    u8 diffuse[4];
+    u8 specular[4];
+    f32 alpha;
+    f32 shininess;
+} HSD_Material;
+
+typedef struct HSD_MObjDesc {
+    char *class_name;
+    u32 rendermode;
+    void *texdesc;
+    HSD_Material *mat;
+    void *renderdesc;
+    void *pedesc;
+} HSD_MObjDesc;
+
+typedef struct HSD_PObjDesc {
+    char *class_name;
+    struct HSD_PObjDesc *next;
+    HSD_VtxDescList *verts;
+    u16 flags;
+    u16 n_display;
+    u8 *display;
+    void *u;
+} HSD_PObjDesc;
+
+typedef struct HSD_DObjDesc {
+    char *class_name;
+    struct HSD_DObjDesc *next;
+    HSD_MObjDesc *mobjdesc;
+    HSD_PObjDesc *pobjdesc;
+} HSD_DObjDesc;
+
+typedef struct HSD_JObjDesc {
+    char *class_name;
+    u32 flags;
+    struct HSD_JObjDesc *child;
+    struct HSD_JObjDesc *next;
+    HSD_DObjDesc *dobjdesc;
+    f32 rotation[3];
+    f32 scale[3];
+    f32 position[3];
+    void *mtx;
+    void *robjdesc;
+} HSD_JObjDesc;
+
+typedef struct HSD_WObjDesc {
+    char *class_name;
+    f32 pos[3];
+    void *robjdesc;
+} HSD_WObjDesc;
+
+typedef struct HSD_CObjDesc {
+    char *class_name;
+    u16 flags;
+    u16 projection_type;
+    u16 viewport[4];
+    u16 scissor[4];
+    HSD_WObjDesc *eye;
+    HSD_WObjDesc *interest;
+    f32 roll;
+    f32 *up;
+    f32 near;
+    f32 far;
+    f32 fov;
+    f32 aspect;
+} HSD_CObjDesc;
+
+typedef struct HSD_LObjDesc {
+    char *class_name;
+    struct HSD_LObjDesc *next;
+    u16 flags;
+    u16 attnflags;
+    u8 color[4];
+    HSD_WObjDesc *position;
+    HSD_WObjDesc *interest;
+    f32 *u;
+} HSD_LObjDesc;
+
+extern HSD_JObjDesc lbl_80199228, lbl_80199268, lbl_801992A8, lbl_801992E8, lbl_80199328;
+extern HSD_JObjDesc lbl_801996C8, lbl_80199708, lbl_80199748;
+
+/* model 1: six triangles on six joints */
+s16 lbl_80198EC0_pos[11][3] ATTRIBUTE_ALIGN(32) = {
+    {-40, 20, 0}, {40, 20, 0}, {0, -80, 0}, {-40, 80, 0}, {40, 80, 0}, {0, -40, 0},
+    {-20, 40, 0}, {20, 40, 0}, {0, -20, 0}, {-20, 20, 0}, {20, 20, 0},
+};
+u8 lbl_80198F20[4][4] ATTRIBUTE_ALIGN(32) = {
+    {255, 0, 0, 255}, {0, 255, 0, 255}, {0, 0, 255, 255}, {255, 0, 255, 255},
+};
+HSD_Material lbl_80198F30 = {{128, 128, 128, 255}, {179, 179, 179, 255}, {255, 255, 255, 255}, 1.0f, 50.0f};
+HSD_MObjDesc lbl_80198F44 = {NULL, 2, NULL, &lbl_80198F30, NULL, NULL};
+HSD_VtxDescList lbl_80198F5C[3] = {
+    {9, 2, 1, 3, 4, 6, lbl_80198EC0_pos},
+    {11, 2, 1, 5, 0, 4, lbl_80198F20},
+    {255, 2, 0, 4, 0, 0, NULL},
+};
+u8 lbl_80198FC0[32] ATTRIBUTE_ALIGN(32) = {0x90, 0, 3, 8, 0, 0, 0, 1, 0};
+HSD_PObjDesc lbl_80198FE0 = {NULL, NULL, lbl_80198F5C, 0x8000, 1, lbl_80198FC0, NULL};
+HSD_DObjDesc lbl_80198FF8 = {NULL, NULL, &lbl_80198F44, &lbl_80198FE0};
+u8 lbl_80199020[32] ATTRIBUTE_ALIGN(32) = {0x90, 0, 3, 2, 1, 3, 1, 4, 1};
+HSD_PObjDesc lbl_80199040 = {NULL, NULL, lbl_80198F5C, 0x8000, 1, lbl_80199020, NULL};
+HSD_DObjDesc lbl_80199058 = {NULL, NULL, &lbl_80198F44, &lbl_80199040};
+u8 lbl_80199080[32] ATTRIBUTE_ALIGN(32) = {0x90, 0, 3, 5, 2, 6, 2, 7, 2};
+HSD_PObjDesc lbl_801990A0 = {NULL, NULL, lbl_80198F5C, 0x8000, 1, lbl_80199080, NULL};
+HSD_DObjDesc lbl_801990B8 = {NULL, NULL, &lbl_80198F44, &lbl_801990A0};
+u8 lbl_801990E0[32] ATTRIBUTE_ALIGN(32) = {0x90, 0, 3, 8, 3, 9, 3, 10, 3};
+HSD_PObjDesc lbl_80199100 = {NULL, NULL, lbl_80198F5C, 0x8000, 1, lbl_801990E0, NULL};
+HSD_DObjDesc lbl_80199118 = {NULL, NULL, &lbl_80198F44, &lbl_80199100};
+u8 lbl_80199140[32] ATTRIBUTE_ALIGN(32) = {0x90, 0, 3, 5, 2, 6, 2, 7, 2};
+HSD_PObjDesc lbl_80199160 = {NULL, NULL, lbl_80198F5C, 0x8000, 1, lbl_80199140, NULL};
+HSD_DObjDesc lbl_80199178 = {NULL, NULL, &lbl_80198F44, &lbl_80199160};
+u8 lbl_801991A0[32] ATTRIBUTE_ALIGN(32) = {0x90, 0, 3, 8, 3, 9, 3, 10, 3};
+HSD_PObjDesc lbl_801991C0 = {NULL, NULL, lbl_80198F5C, 0x8000, 1, lbl_801991A0, NULL};
+HSD_DObjDesc lbl_801991D8 = {NULL, NULL, &lbl_80198F44, &lbl_801991C0};
+HSD_JObjDesc lbl_801991E8 = {
+    NULL, 0x10040000, &lbl_80199228, NULL, &lbl_80198FF8, {0, 0, 0}, {1, 1, 1}, {0, 6, 0}, NULL, NULL,
+};
+HSD_JObjDesc lbl_80199228 = {
+    NULL, 0x10040000, &lbl_80199268, NULL, &lbl_80199058, {0, 0, 0}, {1, 1, 1}, {0, -6.25f, 0}, NULL, NULL,
+};
+HSD_JObjDesc lbl_80199268 = {
+    NULL, 0x10040000, &lbl_801992A8, &lbl_801992E8, &lbl_801990B8, {0, 0, 0}, {1, 1, 1}, {4, 2.5f, 0}, NULL, NULL,
+};
+HSD_JObjDesc lbl_801992A8 = {
+    NULL, 0x40000, NULL, NULL, &lbl_80199118, {0, 0, 0}, {1, 1, 1}, {0, -3.5f, 0}, NULL, NULL,
+};
+HSD_JObjDesc lbl_801992E8 = {
+    NULL, 0x10040000, &lbl_80199328, NULL, &lbl_80199178, {0, 0, 0}, {1, 1, 1}, {-4, 2.5f, 0}, NULL, NULL,
+};
+HSD_JObjDesc lbl_80199328 = {
+    NULL, 0x40000, NULL, NULL, &lbl_801991D8, {0, 0, 0}, {1, 1, 1}, {0, -3.5f, 0}, NULL, NULL,
+};
+
+/* model 2: four triangles on four joints */
+f32 lbl_80199380[9][3] ATTRIBUTE_ALIGN(32) = {
+    {0, -2, 0}, {-3, 2, 0}, {3, 2, 0}, {0, -7, 0}, {-3, 8, 0}, {3, 8, 0}, {-0.25f, -7.5f, 0}, {-1, 0, 0}, {1, 0, 0},
+};
+u8 lbl_80199400[3][4] ATTRIBUTE_ALIGN(32) = {{0, 0, 255, 255}, {255, 0, 0, 255}, {0, 255, 0, 255}};
+HSD_Material lbl_8019940C = {{128, 128, 128, 255}, {179, 179, 179, 255}, {255, 255, 255, 255}, 1.0f, 50.0f};
+HSD_MObjDesc lbl_80199420 = {NULL, 2, NULL, &lbl_8019940C, NULL, NULL};
+HSD_Material lbl_80199438 = {{128, 128, 128, 255}, {179, 179, 179, 255}, {255, 255, 255, 255}, 1.0f, 50.0f};
+HSD_MObjDesc lbl_8019944C = {NULL, 2, NULL, &lbl_80199438, NULL, NULL};
+HSD_Material lbl_80199464 = {{128, 128, 128, 255}, {179, 179, 179, 255}, {255, 255, 255, 255}, 1.0f, 50.0f};
+HSD_MObjDesc lbl_80199478 = {NULL, 2, NULL, &lbl_80199464, NULL, NULL};
+HSD_Material lbl_80199490 = {{128, 128, 128, 255}, {179, 179, 179, 255}, {255, 255, 255, 255}, 1.0f, 50.0f};
+HSD_MObjDesc lbl_801994A4 = {NULL, 2, NULL, &lbl_80199490, NULL, NULL};
+HSD_VtxDescList lbl_801994BC[3] = {
+    {9, 3, 1, 4, 0, 12, lbl_80199380},
+    {11, 3, 1, 5, 0, 4, lbl_80199400},
+    {255, 2, 0, 4, 0, 0, NULL},
+};
+u8 lbl_80199520[32] ATTRIBUTE_ALIGN(32) = {0x90, 0, 3, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0};
+HSD_PObjDesc lbl_80199540 = {NULL, NULL, lbl_801994BC, 0x8000, 1, lbl_80199520, NULL};
+HSD_DObjDesc lbl_80199558 = {NULL, NULL, &lbl_80199420, &lbl_80199540};
+u8 lbl_80199580[32] ATTRIBUTE_ALIGN(32) = {0x90, 0, 3, 0, 3, 0, 1, 0, 4, 0, 1, 0, 5, 0, 1};
+HSD_PObjDesc lbl_801995A0 = {NULL, NULL, lbl_801994BC, 0x8000, 1, lbl_80199580, NULL};
+HSD_DObjDesc lbl_801995B8 = {NULL, NULL, &lbl_8019944C, &lbl_801995A0};
+u8 lbl_801995E0[32] ATTRIBUTE_ALIGN(32) = {0x90, 0, 3, 0, 6, 0, 2, 0, 7, 0, 2, 0, 8, 0, 2};
+HSD_PObjDesc lbl_80199600 = {NULL, NULL, lbl_801994BC, 0x8000, 1, lbl_801995E0, NULL};
+HSD_DObjDesc lbl_80199618 = {NULL, NULL, &lbl_80199478, &lbl_80199600};
+u8 lbl_80199640[32] ATTRIBUTE_ALIGN(32) = {0x90, 0, 3, 0, 6, 0, 2, 0, 7, 0, 2, 0, 8, 0, 2};
+HSD_PObjDesc lbl_80199660 = {NULL, NULL, lbl_801994BC, 0x8000, 1, lbl_80199640, NULL};
+HSD_DObjDesc lbl_80199678 = {NULL, NULL, &lbl_801994A4, &lbl_80199660};
+HSD_JObjDesc lbl_80199688 = {
+    NULL, 0x10040000, &lbl_801996C8, NULL, &lbl_80199558, {0, 0, 0}, {1, 1, 1}, {0, 0, 0}, NULL, NULL,
+};
+HSD_JObjDesc lbl_801996C8 = {
+    NULL, 0x10040000, &lbl_80199708, NULL, &lbl_801995B8, {0, 0, 0}, {1, 1, 1}, {0, -10, 0}, NULL, NULL,
+};
+HSD_JObjDesc lbl_80199708 = {
+    NULL, 0x40000, NULL, &lbl_80199748, &lbl_80199618, {0, -0.0f, -0.523599f}, {1, 1, 1}, {-3.75f, 7.5f, 0}, NULL, NULL,
+};
+HSD_JObjDesc lbl_80199748 = {
+    NULL, 0x40000, NULL, NULL, &lbl_80199678, {-0.0f, -0.0f, 0.523599f}, {1, 1, 1}, {3.75f, 7.5f, 0}, NULL, NULL,
+};
+
+HSD_WObjDesc lbl_80199788 = {NULL, {0, 0, 0}, NULL};
+HSD_WObjDesc lbl_8019979C = {NULL, {0, 0, 0}, NULL};
+HSD_CObjDesc lbl_801997B0 = {
+    NULL, 0, 1, {0, 640, 0, 480}, {0, 640, 0, 480}, &lbl_80199788, &lbl_8019979C, 0, NULL,
+    0.1f, 32768.0f, 30.0f, 1.33f,
+};
+
+extern char lbl_801FEE10;
 extern f32 cos(f32);
 extern f32 sin(f32);
 extern f32 lbl_80201304, lbl_80201308, lbl_80201320, lbl_80201324;
@@ -705,7 +931,7 @@ void fn_800C6144(void) {
     char *p;
     int r;
     o = (char *)GObj_Create(0xC, 0xB, 0);
-    r = HSD_CObjLoadDesc((s32)lbl_801997B0);
+    r = HSD_CObjLoadDesc((s32)&lbl_801997B0);
     fn_801631CC((s32)o, lbl_8020000B, r);
     GObj_SetupGXLinkMax(o, fn_800C679C, 0);
     p = (char *)fn_80007870(lbl_801A8760, 0x2C);
@@ -831,15 +1057,17 @@ void fn_800C679C(void *arg0) {
 
 extern s32 lbl_801FEE30;
 extern f32 lbl_80201370;
+
+static inline f32 *cobj_get_interest(s32 cobj) {
+    return *(f32 **)(cobj + 0x28);
+}
+
 void fn_800C6800(void) {
     s32 m[12];
     s32 a[2];
-    s32 pad[8];
     s32 obj = HSD_CObjGetCurrent();
-    f32 x, y, z, ym, yp, zm, zp, x2, y2, z2, yp2, d;
-    f32 *p;
+    f32 *p, *q;
 
-    pad[0] = 0;
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 1, 1, 2, 2);
     GXSetChanCtrl(2, 0, 0, 1, 1, 0, 2);
@@ -861,26 +1089,28 @@ void fn_800C6800(void) {
     GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
     GXSetLineWidth(0xC, 0);
     GXBegin(0xA8, 0, 6);
-    p = *(f32 **)(obj + 0x28);
-    x = p[3]; z = p[5]; y = p[4];
-    ym = y - lbl_80201370;
-    PV_80091CEC(x - lbl_80201370, y, z, 255, 0, 0, 32)
-    yp = y + lbl_80201370;
-    zm = z - lbl_80201370;
-    PV_80091CEC(x + lbl_80201370, y, z, 255, 0, 0, 255)
-    zp = z + lbl_80201370;
-    PV_80091CEC(x, ym, z, 0, 255, 0, 32)
-    PV_80091CEC(x, yp, z, 0, 255, 0, 255)
-    PV_80091CEC(x, y, zm, 0, 0, 255, 32)
-    PV_80091CEC(x, y, zp, 0, 0, 255, 255)
-    GXSetPointSize(0xC, 0, 0);
+    p = cobj_get_interest(obj);
+    GXPosition3f32(p[3] - lbl_80201370, p[4], p[5]);
+    GXColor4u8(255, 0, 0, 32);
+    GXPosition3f32(p[3] + lbl_80201370, p[4], p[5]);
+    GXColor4u8(255, 0, 0, 255);
+    GXPosition3f32(p[3], p[4] - lbl_80201370, p[5]);
+    GXColor4u8(0, 255, 0, 32);
+    GXPosition3f32(p[3], p[4] + lbl_80201370, p[5]);
+    GXColor4u8(0, 255, 0, 255);
+    GXPosition3f32(p[3], p[4], p[5] - lbl_80201370);
+    GXColor4u8(0, 0, 255, 32);
+    GXPosition3f32(p[3], p[4], p[5] + lbl_80201370);
+    GXColor4u8(0, 0, 255, 255);
+    GXSetPointSize(0xC, 0);
     GXBegin(0xB8, 0, 3);
-    p = *(f32 **)(obj + 0x28);
-    x2 = p[3]; z2 = p[5]; y2 = p[4];
-    yp2 = y2 + lbl_80201370;
-    PV_80091CEC(x2 + lbl_80201370, y2, z2, 255, 160, 160, 255)
-    PV_80091CEC(x2, yp2, z2, 160, 255, 160, 255)
-    PV_80091CEC(x2, y2, z2 + lbl_80201370, 160, 160, 255, 255)
+    q = cobj_get_interest(obj);
+    GXPosition3f32(q[3] + lbl_80201370, q[4], q[5]);
+    GXColor4u8(255, 160, 160, 255);
+    GXPosition3f32(q[3], q[4] + lbl_80201370, q[5]);
+    GXColor4u8(160, 255, 160, 255);
+    GXPosition3f32(q[3], q[4], q[5] + lbl_80201370);
+    GXColor4u8(160, 160, 255, 255);
     HSD_StateInvalidate(-1);
 }
 
@@ -890,8 +1120,15 @@ void fn_800C6AF4(s32 arg0) {
     fn_800077F8(lbl_801A8760, arg0);
 }
 
+extern f32 lbl_801FEE34;
+HSD_WObjDesc lbl_801997E8 = {NULL, {200, 200, 200}, NULL};
+HSD_WObjDesc lbl_801997FC = {NULL, {0, 0, 0}, NULL};
+HSD_LObjDesc lbl_80199810 = {
+    NULL, NULL, 13, 0, {255, 255, 255, 255}, &lbl_801997E8, &lbl_801997FC, &lbl_801FEE34,
+};
+HSD_LObjDesc lbl_8019982C = {NULL, &lbl_80199810, 0, 0, {40, 40, 40, 255}, NULL, NULL, NULL};
+
 void fn_800C6B20(void) {
-    extern char lbl_8019982C[];
     extern u8 lbl_8020000A;
     void *GObj_Create(s32, s32, s32);
     s32 HSD_LObjLoadDesc(void *);
@@ -902,7 +1139,7 @@ void fn_800C6B20(void) {
     void *a;
     s32 n;
     a = GObj_Create(0xD, 0xC, 0);
-    n = HSD_LObjLoadDesc(lbl_8019982C);
+    n = HSD_LObjLoadDesc(&lbl_8019982C);
     fn_801631CC(a, lbl_8020000A, n);
     GObj_SetupGXLink(a, HSD_GObj_LObjCallback, 0xA, 0);
     HSD_LObjSetCurrentAll(n);
@@ -922,30 +1159,20 @@ void fn_800C6BC4(void) {
 }
 
 void fn_800C6C04(void) {
-    M2C_UNK GXSetVtxDesc(M2C_UNK, M2C_UNK);
-    M2C_UNK GXClearVtxDesc();
-    M2C_UNK GXSetVtxAttrFmt(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK GXSetNumTexGens(M2C_UNK);
-    M2C_UNK GXBegin(M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK GXSetLineWidth(M2C_UNK, M2C_UNK);
     M2C_UNK GXSetTevOp(M2C_UNK, M2C_UNK);
-    M2C_UNK GXSetTevOrder(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK GXSetNumTevStages(M2C_UNK);
-    M2C_UNK GXLoadPosMtxImm(M2C_UNK *, M2C_UNK);
+    M2C_UNK GXLoadPosMtxImm(f32 (*)[4], M2C_UNK);
     M2C_UNK GXSetCurrentMtx(M2C_UNK);
-    M2C_UNK HSD_CObjGetViewingMtx(M2C_UNK, M2C_UNK *);
+    M2C_UNK HSD_CObjGetViewingMtx(M2C_UNK, f32 (*)[4]);
     M2C_UNK HSD_CObjGetCurrent();
     M2C_UNK GXSetBlendMode(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK GXSetZMode(M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK HSD_StateInvalidate(M2C_UNK);
-    extern f32 lbl_80201304;
-    extern f32 lbl_80201374;
-    extern f64 lbl_80201378;
-    extern f64 lbl_80201380;
-    struct { f32 x, y, z; } a, b;
-    f32 *pa = &a.x;
-    f32 *pb = &b.x;
-    M2C_UNK sp2C[3];
+    f32 mtx[3][4];
+    V3C5500 b, a;
+    V3C5500 *pa = &a;
+    V3C5500 *pb = &b;
+    s32 lines;
+    u8 grey;
     s32 i;
 
     GXSetZMode(1, 1, 1);
@@ -955,8 +1182,8 @@ void fn_800C6C04(void) {
     GXSetTevOp(0, 4);
     GXSetTevOrder(0, 0xFF, 0xFF, 4);
     GXSetCurrentMtx(0);
-    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp2C);
-    GXLoadPosMtxImm(sp2C, 0);
+    HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), mtx);
+    GXLoadPosMtxImm(mtx, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(0xB, 1);
@@ -964,36 +1191,22 @@ void fn_800C6C04(void) {
     GXSetVtxAttrFmt(0, 0xB, 0, 1, 0);
     GXSetLineWidth(6, 0);
     GXBegin(0xA8, 0, 0x54);
-    b.x = lbl_80201374; a.x = lbl_80201374;
-    b.y = lbl_80201304; a.y = lbl_80201304;
-    b.z = lbl_80201374; a.z = lbl_80201374;
-    for (i = 0; i < 0x15; i++) {
-        *(s8 *)0xCC008000 = (s8) pb[0];
-        *(s8 *)0xCC008000 = (s8) pb[1];
-        *(s8 *)0xCC008000 = (s8) pb[2];
-        *(s8 *)0xCC008000 = 0x80;
-        *(s8 *)0xCC008000 = 0x80;
-        *(s8 *)0xCC008000 = 0x80;
-        *(s8 *)0xCC008000 = (s8) (lbl_80201378 + (f64) pb[0]);
-        *(s8 *)0xCC008000 = (s8) pb[1];
-        *(s8 *)0xCC008000 = (s8) pb[2];
-        *(s8 *)0xCC008000 = 0x80;
-        *(s8 *)0xCC008000 = 0x80;
-        *(s8 *)0xCC008000 = 0x80;
-        *(s8 *)0xCC008000 = (s8) pa[0];
-        *(s8 *)0xCC008000 = (s8) pa[1];
-        *(s8 *)0xCC008000 = (s8) pa[2];
-        *(s8 *)0xCC008000 = 0x80;
-        *(s8 *)0xCC008000 = 0x80;
-        *(s8 *)0xCC008000 = 0x80;
-        *(s8 *)0xCC008000 = (s8) pa[0];
-        *(s8 *)0xCC008000 = (s8) pa[1];
-        *(s8 *)0xCC008000 = (s8) (lbl_80201378 + (f64) pa[2]);
-        *(s8 *)0xCC008000 = 0x80;
-        *(s8 *)0xCC008000 = 0x80;
-        *(s8 *)0xCC008000 = 0x80;
-        pb[2] = (f32) ((f64) pb[2] + lbl_80201380);
-        pa[0] = (f32) ((f64) pa[0] + lbl_80201380);
+    pa->x = pb->x = -50.0f;
+    pa->y = pb->y = 0.0f;
+    pa->z = pb->z = -50.0f;
+    grey = 0x80;
+    lines = 21;
+    for (i = 0; i < lines; i++) {
+        GXPosition3s8(pb->x, pb->y, pb->z);
+        GXColor3u8(grey, grey, grey);
+        GXPosition3s8(100.0 + pb->x, pb->y, pb->z);
+        GXColor3u8(grey, grey, grey);
+        GXPosition3s8(a.x, pa->y, pa->z);
+        GXColor3u8(grey, grey, grey);
+        GXPosition3s8(a.x, pa->y, 100.0 + pa->z);
+        GXColor3u8(grey, grey, grey);
+        pb->z += 5.0;
+        pa->x += 5.0;
     }
     HSD_StateInvalidate(-1);
 }
@@ -1015,16 +1228,21 @@ void fn_800C6E84(void) {
     void fn_800C8FB4(s32, void *, void *, void *, void *);
     void strcpy(void *, void *);
     void *memset(void *, s32, u32);
-    void fn_800C6F04();
+    s32 fn_800C6F04();
     void fn_800C732C();
     char *p = fn_80007870(lbl_801A8760, 0x2D0);
-    fn_800C8FB4(0, lbl_80199848, p, fn_800C6F04, fn_800C732C);
+    fn_800C8FB4(0, "EFFECT_VIEW", p, fn_800C6F04, fn_800C732C);
     memset(p, 0, 0x2D0);
     strcpy(p + *(s32 *)(p + 0x240) * 0x18, &lbl_801FEE38);
 }
 
-void fn_800C6F04(void *arg0) {
-    extern char lbl_80198EC0[];
+extern void fn_800C7358(u8 *);
+extern void fn_800C886C(char *);
+extern void fn_800C8A08(char *);
+char lbl_80199854[3][12] = {"MDL LOAD", "TXG LOAD", "PTCL LOAD"};
+void (*lbl_80199878[3])() = {fn_800C7358, fn_800C886C, fn_800C8A08};
+
+s32 fn_800C6F04(FileMenu *menu) {
     extern s32 lbl_801FEE3C;
     extern s32 lbl_801FEE40;
     extern char lbl_801FEE44[4];
@@ -1037,21 +1255,20 @@ void fn_800C6F04(void *arg0) {
     extern s32 DVDReadDir(void *, void *);
     extern void DVDCloseDir(void *);
     extern void strcpy(void *, void *);
-    char *data = lbl_80198EC0;
-    FileMenu *menu = arg0;
     DVDDir dir;
     DVDDirEntry entry;
     char path[0x78];
     s32 color;
     s32 n;
     s32 i;
+    s32 opened;
 
     if (menu->selected != 0) {
-        ((void (**)(FileMenu *))(data + 0x9B8))[menu->mode](menu);
+        lbl_80199878[menu->mode](menu);
         return;
     }
     fn_800087DC(0x140, 0x30);
-    fn_80008AA0(0xFFFF00FF, data + 0x9C4, ((char (*)[12])(data + 0x994))[menu->mode]);
+    fn_80008AA0(0xFFFF00FF, "action: %s\n\n", lbl_80199854[menu->mode]);
     if (((PadEntry *)lbl_801A8C74)->unk14 > 0.0f) {
         menu->y += 10.0 * pow(((PadEntry *)lbl_801A8C74)->unk14, lbl_801FEE3C);
     }
@@ -1064,9 +1281,10 @@ void fn_800C6F04(void *arg0) {
         str_join(path, path, menu->names[i]);
         str_join(path, path, lbl_801FEE44);
     }
-    fn_80008924(data + 0x9D4, path);
-    if (!DVDOpenDir(path, &dir)) {
-        return;
+    fn_80008924("p:/brc/brc/data/%s \n", path);
+    opened = DVDOpenDir(path, &dir);
+    if (!opened) {
+        return opened;
     }
     color = menu->cursor == 0 ? 0xFF4040FF : -1;
     if (menu->depth != 0) {
@@ -1131,6 +1349,15 @@ void fn_800C732C(s32 arg0) {
     void fn_800077F8(void *, s32);
     fn_800077F8(lbl_801A8760, arg0);
 }
+
+/* fn_800C7358's strings: as literals in the calls they cost its match (99.3%) */
+char lbl_801998AC[] = "MODEL CONTROL: %s \n";
+char lbl_801998C0[] = "  COPY NUM\n";
+char lbl_801998CC[] = "  POSITION\n";
+char lbl_801998D8[] = "    X  LCM(%f)\n";
+char lbl_801998E8[] = "    Y  LCM(%f)\n";
+char lbl_801998F8[] = "    Z  LCM(%f)\n";
+char lbl_80199908[] = " A:SET  B:BACK \n";
 
 void fn_800C7358(u8 *arg0) {
     extern u8 lbl_801A8C74[];
@@ -1265,6 +1492,8 @@ void fn_800C75D4(s32 arg0, s32 arg1, f32 *arg2) {
         }
     }
 }
+
+char lbl_8019991C[4][12] = {"trans", "scale", "quaternion", "rotation"};
 
 void fn_800C77A8(JointViewer *arg0) {
     extern char lbl_80198EC0[];
@@ -1405,68 +1634,68 @@ void fn_800C77A8(JointViewer *arg0) {
     fn_80011750(arg0->model);
     if (arg0->model->count == 0) {
         fn_800087DC(0x28, arg0->y + 0x24);
-        fn_80008924(s + 0xA8C);
+        fn_80008924("TSR NONE \n");
         return;
     }
     fn_800087DC(0x14, arg0->y + (arg0->cursor + 3) * 0xC);
     fn_80008924(lbl_801FEE84);
     fn_800087DC(0x28, arg0->y + 0x24);
-    fn_80008924(s + 0xA98, arg0->joint);
-    fn_80008924(s + 0xAA8, ((JointViewerText *)(s + arg0->kind * 12))->kinds[0]);
-    fn_80008924(s + 0xAB8, v[0], arg0->axis[0], e->quat[0]);
-    fn_80008924(s + 0xAC8, v[1], arg0->axis[1], e->quat[1]);
-    fn_80008924(s + 0xAD8, v[2], arg0->axis[1], e->quat[2]);
-    fn_80008924(s + 0xAE8, v[3], arg0->axis[2], e->quat[3]);
+    fn_80008924("TSR NO    %d \n", arg0->joint);
+    fn_80008924("TSR KIND  %s \n", lbl_8019991C[arg0->kind]);
+    fn_80008924("   X  %f(%8f) \n", v[0], arg0->axis[0], e->quat[0]);
+    fn_80008924("   Y  %f(%8f) \n", v[1], arg0->axis[1], e->quat[1]);
+    fn_80008924("   Z  %f(%8f) \n", v[2], arg0->axis[1], e->quat[2]);
+    fn_80008924("   W  %f(%8f) \n", v[3], arg0->axis[2], e->quat[3]);
     w = e->obj;
     cnt = 6;
-    fn_80008924(s + 0xAF8);
+    fn_80008924("-- TSR --\n");
     cnt++;
-    fn_80008924(s + 0xB04, e->unkA4);
+    fn_80008924("model  %x \n", e->unkA4);
     cnt++;
-    fn_80008924(s + 0xB10, e->obj);
+    fn_80008924("jobj   %x \n", e->obj);
     cnt++;
-    fn_80008924(s + 0xB1C, e->unkAC);
+    fn_80008924("joint  %x \n", e->unkAC);
     cnt++;
-    fn_80008924(s + 0xB28, e->link);
+    fn_80008924("dobj   %x \n", e->link);
     cnt++;
     if (w != NULL) {
-        fn_80008924(s + 0xB34, w);
+        fn_80008924("-- JOBJ -- %x \n", w);
         cnt++;
-        fn_80008924(s + 0xB44, w[2]);
+        fn_80008924("next       %x \n", w[2]);
         cnt++;
-        fn_80008924(s + 0xB54, w[3]);
+        fn_80008924("parent     %x \n", w[3]);
         cnt++;
-        fn_80008924(s + 0xB64, w[4]);
+        fn_80008924("child      %x \n", w[4]);
         cnt++;
-        fn_80008924(s + 0xB74, ((f32 *)w)[7], ((f32 *)w)[8], ((f32 *)w)[9]);
+        fn_80008924("rotate     %8f %8f %8f \n", ((f32 *)w)[7], ((f32 *)w)[8], ((f32 *)w)[9]);
         cnt++;
-        fn_80008924(s + 0xB90, ((f32 *)w)[11], ((f32 *)w)[12], ((f32 *)w)[13]);
+        fn_80008924("scale      %8f %8f %8f \n", ((f32 *)w)[11], ((f32 *)w)[12], ((f32 *)w)[13]);
         cnt++;
-        fn_80008924(s + 0xBAC, ((f32 *)w)[14], ((f32 *)w)[15], ((f32 *)w)[16]);
+        fn_80008924("translate  %8f %8f %8f \n", ((f32 *)w)[14], ((f32 *)w)[15], ((f32 *)w)[16]);
         cnt++;
-        fn_80008924(s + 0xBC8, w[31]);
+        fn_80008924("aobj       %x \n", w[31]);
         cnt++;
         if (w[31] != 0) {
-            fn_80008924(s + 0xBD8);
+            fn_80008924("-- JOBJ ");
             fn_800C81D8((void *)w[31], &arg0->cursor, &cnt);
         }
     }
     w = e->link;
     while (w != NULL) {
-        fn_80008924(s + 0xBE4);
+        fn_80008924("-- DOBJ -- \n");
         cnt++;
-        fn_80008924(s + 0xBF4, w[1]);
+        fn_80008924("next  %x \n", w[1]);
         cnt++;
-        fn_80008924(s + 0xC00, w[2]);
+        fn_80008924("mobj  %x \n", w[2]);
         cnt++;
-        fn_80008924(s + 0xC0C, w[3]);
+        fn_80008924("pobj  %x \n", w[3]);
         cnt++;
-        fn_80008924(s + 0xC18, w[4]);
+        fn_80008924("aobj  %x \n", w[4]);
         cnt++;
-        fn_80008924(s + 0xC24, w[5]);
+        fn_80008924("flags %x \n", w[5]);
         cnt++;
         if (w[2] != 0) {
-            fn_80008924(s + 0xC30);
+            fn_80008924("-- DOBJ ");
             fn_800C8034((void *)w[2], &arg0->cursor, &cnt);
         }
         w = (u32 *)w[1];
@@ -1474,37 +1703,35 @@ void fn_800C77A8(JointViewer *arg0) {
 }
 
 void fn_800C8034(u32 *p, s32 arg1, s32 *arg2) {
-    extern char lbl_80198EC0[];
     extern void fn_800C81D8(void *, s32, s32 *);
     extern void fn_800C83AC(void *, s32, s32 *);
     extern void fn_800C84A0(void *, s32, s32 *);
-    char *s = lbl_80198EC0;
-    fn_80008924(s + 0xC3C);
+    fn_80008924("-- MOBJ -- \n");
     *arg2 += 1;
-    fn_80008924(s + 0xC4C, p[1]);
+    fn_80008924("  rendermode %x \n", p[1]);
     *arg2 += 1;
-    fn_80008924(s + 0xC60, p[2]);
+    fn_80008924("  tobj       %x \n", p[2]);
     *arg2 += 1;
-    fn_80008924(s + 0xC74, p[3]);
+    fn_80008924("  mat        %x \n", p[3]);
     *arg2 += 1;
-    fn_80008924(s + 0xC88, p[4]);
+    fn_80008924("  pe         %x \n", p[4]);
     *arg2 += 1;
-    fn_80008924(s + 0xC9C, p[5]);
+    fn_80008924("  aobj       %x \n", p[5]);
     *arg2 += 1;
-    fn_80008924(s + 0xCB0, p[6]);
+    fn_80008924("  tevdesc    %x \n", p[6]);
     *arg2 += 1;
-    fn_80008924(s + 0xCC4, p[7]);
+    fn_80008924("  texp       %x \n", p[7]);
     *arg2 += 1;
     if (p[2] != 0) {
-        fn_80008924(s + 0xCD8);
+        fn_80008924("-- MOBJ ");
         fn_800C83AC((void *)p[2], arg1, arg2);
     }
     if (p[5] != 0) {
-        fn_80008924(s + 0xCD8);
+        fn_80008924("-- MOBJ ");
         fn_800C81D8((void *)p[5], arg1, arg2);
     }
     if (p[3] != 0) {
-        fn_80008924(s + 0xCD8);
+        fn_80008924("-- MOBJ ");
         fn_800C84A0((void *)p[3], arg1, arg2);
     }
 }
@@ -1545,39 +1772,125 @@ void fn_800C81D8(void *a, s32 arg1, s32 *arg2) {
         }
         break;
     }
-    fn_80008924(s + 0xCE4);
+    fn_80008924("-- AOBJ -- \n");
     *arg2 += 1;
-    fn_80008924(s + 0xCF4, *(s32 *)arg0);
+    fn_80008924("    flags       %x \n", *(s32 *)arg0);
     *arg2 += 1;
-    fn_80008924(s + 0xD0C, *(f32 *)(arg0 + 4));
+    fn_80008924("    frame       %f \n", *(f32 *)(arg0 + 4));
     *arg2 += 1;
-    fn_80008924(s + 0xD24, *(f32 *)(arg0 + 8));
+    fn_80008924("    startframe  %f \n", *(f32 *)(arg0 + 8));
     *arg2 += 1;
-    fn_80008924(s + 0xD3C, *(f32 *)(arg0 + 0xC));
+    fn_80008924("    endframe    %f \n", *(f32 *)(arg0 + 0xC));
     *arg2 += 1;
-    fn_80008924(s + 0xD54, *(f32 *)(arg0 + 0x10));
+    fn_80008924("    rate        %f \n", *(f32 *)(arg0 + 0x10));
     *arg2 += 1;
-    fn_80008924(s + 0xD6C, *(s32 *)(arg0 + 0x14));
+    fn_80008924("    fobj        %x \n", *(s32 *)(arg0 + 0x14));
     *arg2 += 1;
-    fn_80008924(s + 0xD84, *(s32 *)(arg0 + 0x18));
+    fn_80008924("    jobj        %x \n", *(s32 *)(arg0 + 0x18));
     *arg2 += 1;
 }
 
 extern char lbl_80198EC0[];
+/*
+ * GUESS: the next three functions are not in the game. The linker dropped them as unused, but
+ * their strings are still in .data between those of fn_800C81D8 and fn_800C83AC. Only the
+ * strings and their order are known; names, parameters and field offsets are stand-ins.
+ */
+void dumpTExpTevDesc(u32 *p, s32 *line) {
+    fn_80008924("-- TExpTevDesc -- \n");
+    *line += 1;
+    fn_80008924("    desc  %x \n", p[0]);
+    *line += 1;
+    fn_80008924("    tobj  %x \n", p[1]);
+    *line += 1;
+}
+
+void dumpTevDesc(u32 *p, s32 *line) {
+    fn_80008924("-- TevDesc -- \n");
+    *line += 1;
+    fn_80008924("    next   %x \n", p[0]);
+    *line += 1;
+    fn_80008924("    flags  %x \n", p[1]);
+    *line += 1;
+    fn_80008924("    stage  %d \n", p[2]);
+    *line += 1;
+    fn_80008924("    coord  %d \n", p[3]);
+    *line += 1;
+    fn_80008924("    map    %d \n", p[4]);
+    *line += 1;
+    fn_80008924("    color  %d \n", p[5]);
+    *line += 1;
+}
+
+void dumpTExp(u32 *p, s32 *line) {
+    fn_80008924("-- TExp -- \n");
+    *line += 1;
+    fn_80008924("    type        %d \n", p[0]);
+    *line += 1;
+    fn_80008924("    comm.type   %d \n", p[0]);
+    *line += 1;
+    fn_80008924("    comm.next   %x \n", p[1]);
+    *line += 1;
+    fn_80008924("    tev.type    %x \n", p[0]);
+    *line += 1;
+    fn_80008924("    tev.next    %x \n", p[1]);
+    *line += 1;
+    fn_80008924("    tev.c_ref   %d \n", p[2]);
+    *line += 1;
+    fn_80008924("    tev.c_dst   %d \n", p[3]);
+    *line += 1;
+    fn_80008924("    tev.c_op    %d \n", p[4]);
+    *line += 1;
+    fn_80008924("    tev.c_clamp %d \n", p[5]);
+    *line += 1;
+    fn_80008924("    tev.c_bias  %d \n", p[6]);
+    *line += 1;
+    fn_80008924("    tev.c_scale %d \n", p[7]);
+    *line += 1;
+    fn_80008924("    tev.a_ref   %d \n", p[8]);
+    *line += 1;
+    fn_80008924("    tev.a_dst   %d \n", p[9]);
+    *line += 1;
+    fn_80008924("    tev.a_op    %d \n", p[10]);
+    *line += 1;
+    fn_80008924("    tev.a_clamp %d \n", p[11]);
+    *line += 1;
+    fn_80008924("    tev.a_bias  %d \n", p[12]);
+    *line += 1;
+    fn_80008924("    tev.a_scale %d \n", p[13]);
+    *line += 1;
+    fn_80008924("    cnst.type   %d \n", p[0]);
+    *line += 1;
+    fn_80008924("    cnst.next   %x \n", p[1]);
+    *line += 1;
+    fn_80008924("    cnst.val    %x \n", p[2]);
+    *line += 1;
+    fn_80008924("    cnst.comp   %d \n", p[3]);
+    *line += 1;
+    fn_80008924("    cnst.ctype  %d \n", p[4]);
+    *line += 1;
+    fn_80008924("    cnst.reg    %d \n", p[5]);
+    *line += 1;
+    fn_80008924("    cnst.idx    %d \n", p[6]);
+    *line += 1;
+    fn_80008924("    cnst.ref    %d \n", p[7]);
+    *line += 1;
+}
+
 extern void fn_800C81D8(void *, s32, s32 *);
-void fn_800C83AC(u32 *p, s32 arg1, s32 *arg2) {
-    char *s = lbl_80198EC0;
+void fn_800C83AC(void *a, s32 arg1, s32 *arg2) {
+    u32 *p = a;
     while (p != NULL) {
-        fn_80008924(s + 0x10A8);
-        (*arg2)++;
-        fn_80008924(s + 0x10B8, p[2]);
-        (*arg2)++;
-        fn_80008924(s + 0x10CC, p[3]);
-        (*arg2)++;
-        fn_80008924(s + 0x10E0, p[0x19]);
-        (*arg2)++;
+        fn_80008924("-- TOBJ -- \n");
+        *arg2 += 1;
+        fn_80008924("  *next        %x \n", p[2]);
+        *arg2 += 1;
+        fn_80008924("  id           %x \n", p[3]);
+        *arg2 += 1;
+        fn_80008924("  *aobj        %x \n", p[0x19]);
+        *arg2 += 1;
         if (p[0x19] != 0) {
-            fn_80008924(s + 0x10F4);
+            fn_80008924("-- TOBJ ");
             fn_800C81D8((void *)p[0x19], arg1, arg2);
         }
         p = (u32 *)p[2];
@@ -1617,17 +1930,17 @@ void fn_800C84A0(u8 *arg0, s32 *arg1, s32 *arg2) {
         }
         break;
     }
-    fn_80008924(s + 0x1100);
+    fn_80008924("-- Material -- \n");
     *arg2 += 1;
-    fn_80008924(s + 0x1114, *(s32 *)arg0);
+    fn_80008924("    ambient    %08x \n", *(s32 *)arg0);
     *arg2 += 1;
-    fn_80008924(s + 0x112C, *(s32 *)(arg0 + 4));
+    fn_80008924("    diffuse    %08x \n", *(s32 *)(arg0 + 4));
     *arg2 += 1;
-    fn_80008924(s + 0x1144, *(s32 *)(arg0 + 8));
+    fn_80008924("    specular   %08x \n", *(s32 *)(arg0 + 8));
     *arg2 += 1;
-    fn_80008924(s + 0x115C, *(f32 *)(arg0 + 0xC));
+    fn_80008924("    alpha      %08f \n", *(f32 *)(arg0 + 0xC));
     *arg2 += 1;
-    fn_80008924(s + 0x1174, *(f32 *)(arg0 + 0x10));
+    fn_80008924("    shininesst %08f \n", *(f32 *)(arg0 + 0x10));
     *arg2 += 1;
 }
 
@@ -1703,7 +2016,7 @@ void fn_800C882C(s32 *arg0) {
 
 void fn_800C886C(char *arg0) {
     fn_800087DC(0x28, 0x24);
-    fn_80008924(lbl_8019A04C, arg0 + 0x258);
+    fn_80008924("TXG CONTROL: %s \n", arg0 + 0x258);
     fn_80008924(lbl_801FEE6C);
     fn_80008924(lbl_801FEE6C);
     fn_80008924(lbl_80199908);
@@ -1745,8 +2058,8 @@ void fn_800C89DC(s32 arg0) {
 
 void fn_800C8A08(char *arg0) {
     fn_800087DC(0x1E, 0x24);
-    fn_80008924(lbl_8019A060, arg0 + 0x258);
-    fn_80008924(lbl_8019A078);
+    fn_80008924("PARTICLE CONTROL:%s \n", arg0 + 0x258);
+    fn_80008924("   A:SET / B:BACK \n");
     if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x200) {
         *(s32 *)(arg0 + 0x250) = 0;
     } else if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100) {
@@ -1754,27 +2067,35 @@ void fn_800C8A08(char *arg0) {
     }
 }
 
+static char sCharBankNames[17][0x10] = {
+    "chr/ali/2000", "chr/bak/2000", "chr/bus/2000", "chr/chr/2000", "chr/fan/2000", "chr/gad/2000",
+    "chr/gan/2000", "chr/jen/2000", "chr/koh/2000", "chr/lon/2000", "chr/mar/2000", "chr/she/2000",
+    "chr/stu/2000", "chr/uli/2000", "chr/ura/2000", "chr/xio/2000", "chr/yug/2000",
+};
+
+static inline s32 *getParticleBank(char *name) {
+    u8 *o = fn_8000F478((s32)name, 4);
+    if (o == NULL) {
+        return NULL;
+    }
+    return *(s32 **)(o + 0x34);
+}
+
 extern void psInitDataBank(u16, void *, s32, s32, s32);
 void fn_800C8A90(void) {
-    s32 i;
-    char *s = lbl_80198EC0;
-    u8 *o;
     s32 *v;
-    o = fn_8000F478((s32)(s + 0x12DC), 4);
-    if (o == 0) v = 0; else v = *(s32 **)(o + 0x34);
+    s32 i;
+
+    v = getParticleBank("chr/cmn/2000");
     psInitDataBank(((u16 *)v[0])[1], (void *)v[0], v[1], v[2], 0);
-    o = fn_8000F478((s32)(s + 0x12EC), 4);
-    if (o == 0) v = 0; else v = *(s32 **)(o + 0x34);
+    v = getParticleBank("chr/cmn/2005");
     psInitDataBank(((u16 *)v[0])[1], (void *)v[0], v[1], v[2], 0);
-    i = 0;
-    do {
-        o = fn_8000F478((s32)(s + i * 0x10 + 0x11CC), 4);
-        if (o == 0) v = 0; else v = *(s32 **)(o + 0x34);
-        if (v) {
+    for (i = 0; i < 16; i++) {
+        v = getParticleBank(sCharBankNames[i]);
+        if (v != NULL) {
             psInitDataBank(((u16 *)v[0])[1], (void *)v[0], v[1], v[2], 0);
         }
-        i++;
-    } while (i < 0x10);
+    }
 }
 
 void fn_800C8B94(void) {
@@ -1907,78 +2228,94 @@ void fn_800C8F24(char *arg0) {
     fn_800077F8(lbl_801A8760, (s32)arg0);
 }
 
-s32 fn_800C8FB4(s32 arg0, void *arg1v, void *arg2v, void *arg3v, void *arg4v) {
+extern s32 strcmp(const char *, void *);
+
+static inline void linkItem(s32 *list, char *item) {
+    *(char **)(list[3] + 4) = item + 4;
+    *(char **)(item + 4) = item;
+    *(s32 **)(item + 8) = list + 1;
+    *(s32 *)(item + 0xC) = list[3];
+    list[3] = (s32)(item + 4);
+    list[4]++;
+}
+
+s32 fn_800C8FB4(s32 arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
     extern s32 **lbl_801FF820;
     extern char lbl_801FEE88;
     extern char *fn_80163148(s32, s32);
     extern void strcpy(void *, const char *);
-    extern s32 strcmp(const char *, void *);
     extern void sprintf(void *, void *, s32, s32, s32, ...);
-    char *node;
-    char *arg1 = arg1v;
-    s32 *cnt;
-    s32 n;
-    char *t;
-    s32 *f;
-    s32 *e;
+    char *name = arg1;
+    char *item;
+    s32 *list;
+    C91Node *n;
+    s32 count;
+    char *gobj;
+    s32 *head;
     s32 pad[2];
-    if ((u32)strlen(arg1) >= 0x20) {
+    if ((u32)strlen(name) >= 0x20) {
         return 0;
     }
-    t = fn_80163148(0xB, 0xA);
-    if (t == NULL) {
+    gobj = fn_80163148(0xB, 0xA);
+    if (gobj == NULL) {
         return 0;
     }
-    cnt = *(s32 **)(t + 0x2C);
-    f = *lbl_801FF820;
-    if (f == NULL) {
-        node = NULL;
+    list = *(s32 **)(gobj + 0x2C);
+    head = *lbl_801FF820;
+    if (head == NULL) {
+        item = NULL;
     } else {
-        node = (char *)(f + 1);
-        *lbl_801FF820 = (s32 *)*f;
+        item = (char *)(head + 1);
+        *lbl_801FF820 = (s32 *)*head;
     }
-    if (node == NULL) {
+    if (item == NULL) {
         return 0;
     }
-    memset(node, 0, 0x44);
-    *(s32 *)node = arg0;
-    strcpy(node + 0x10, arg1);
-    *(void **)(node + 0x38) = arg2v;
-    *(void **)(node + 0x3C) = arg3v;
-    n = 0;
-    *(void **)(node + 0x40) = arg4v;
-    *(char **)(cnt[3] + 4) = node + 4;
-    *(char **)(node + 4) = node;
-    *(s32 **)(node + 8) = cnt + 1;
-    *(s32 *)(node + 0xC) = cnt[3];
-    cnt[3] = (s32)(node + 4);
-    cnt[4] = cnt[4] + 1;
-    cnt = (s32 *)cnt[3];
-    while ((e = (s32 *)*cnt) != (s32 *)1) {
-        if (strcmp(arg1, (char *)e + 0x10) == 0) {
-            n++;
+    memset(item, 0, 0x44);
+    *(s32 *)item = arg0;
+    strcpy(item + 0x10, name);
+    *(void **)(item + 0x38) = arg2;
+    *(void **)(item + 0x3C) = arg3;
+    *(void **)(item + 0x40) = arg4;
+    linkItem(list, item);
+    count = 0;
+    for (n = (C91Node *)list[3]; (u32)n->item != 1; n = n->next) {
+        if (strcmp(name, (char *)n->item + 0x10) == 0) {
+            count++;
         }
-        cnt = (s32 *)cnt[2];
     }
-    if (n > 1) {
-        sprintf(node + 0x30, &lbl_801FEE88, 0x28, n, 0x29);
+    if (count > 1) {
+        sprintf(item + 0x30, &lbl_801FEE88, 0x28, count, 0x29);
     }
-    return (s32)node;
+    return (s32)item;
 }
 
 extern char *fn_80163148(s32, s32);
 extern s32 **lbl_801FF820;
-void fn_800C9110(char *arg0) {
-    char *t = fn_80163148(0xB, 0xA);
-    if (t != NULL) {
-        s32 *cnt = *(s32 **)(t + 0x2C);
-        unlink_node_85D0((void **)(arg0 + 8));
-        if (*(void (**)(s32))(arg0 + 0x40) != NULL) {
-            (*(void (**)(s32))(arg0 + 0x40))(*(s32 *)(arg0 + 0x38));
-        }
-        fl_push(lbl_801FF820, (s32 *)arg0);
-        cnt[4]--;
+
+static inline s32 removeItem(char *item) {
+    char *a;
+    char *b;
+    s32 *list;
+    char *gobj = fn_80163148(0xB, 0xA);
+    if (gobj == NULL) {
+        return (s32)gobj;
     }
+    list = *(s32 **)(gobj + 0x2C);
+    a = *(char **)(item + 8);
+    b = *(char **)(item + 0xC);
+    *(char **)(a + 8) = b;
+    *(char **)(b + 4) = a;
+    if (*(void (**)(s32))(item + 0x40) != NULL) {
+        (*(void (**)(s32))(item + 0x40))(*(s32 *)(item + 0x38));
+    }
+    fl_push(lbl_801FF820, (s32 *)item);
+    list[4]--;
+    return 1;
+}
+
+void fn_800C9110(char *arg0) {
+    removeItem(arg0);
 }
 
 void fn_800C91A4(C91List *l) {

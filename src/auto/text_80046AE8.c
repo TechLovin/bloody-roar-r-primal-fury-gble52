@@ -7,14 +7,17 @@ typedef struct ArE { u32 flags; s16 f4; s16 pad6; s16 f8; s16 fA; u8 padC[0xA]; 
 typedef struct ArT { u8 pad[0x3C]; f32 *p3C; } ArT;
 typedef struct ArO { u32 flags; u8 pad4[0x3C]; s32 count; ArE *ents; u8 pad48[4]; ArT *t4C; } ArO;
 extern s32 fn_80048C78(void *, void *, s32);
-extern f64 lbl_80200870;
 extern void PSMTXConcat(void *, void *, void *);
 extern f32 PSVECMag(void *);
 extern void PSMTXConcat(void *, void *, void *);
 extern f32 PSVECMag(void *);
+/* debug report, compiled out: the arguments are still evaluated */
+#define STAGE_REPORT (void)
+typedef struct Ent48BA8 { u32 flags; s32 unk4; s32 unk8; s32 unkC; } Ent48BA8;
+typedef struct Obj48BA8 { u8 pad[0x38]; s32 count38; Ent48BA8 *ents3C; s32 count40; ArE *ents44; } Obj48BA8;
 typedef struct Sub17 { u32 flags; u8 pad[0x18]; f32 f1C; u8 pad2[0x20]; } Sub17;
 typedef struct Node17 { u8 pad[0xC]; struct Node17 *next; u8 pad2[0x24]; s32 count; u8 pad3[4]; Sub17 *items; } Node17;
-typedef struct { char pad[0xA8]; char *obj; char pad2[8]; } Fn48764Ent;
+typedef struct { u32 flags; char pad4[0xA4]; char *obj; char padAC[8]; } Fn48764Ent;
 typedef struct { char pad[0x38]; Fn48764Ent *ents; } Fn48764Ctx;
 typedef struct EntA { u32 flags; f32 pos[3]; u8 pad2[0x98]; void *obj; u8 pad3[8]; } EntA;
 typedef struct MgrA { u8 pad[0x38]; EntA *ents; } MgrA;
@@ -51,6 +54,12 @@ static inline s32 eobj_check2(EObj *o) {
     return r;
 }
 
+static inline void eobj_setup_matrix(EObj *o) {
+    if (o != NULL && eobj_check2(o)) {
+        HSD_JObjSetupMatrixSub(o);
+    }
+}
+
 static inline void *cam_pos_slot(u8 **pp) {
     u8 *p = *pp;
     if (p == NULL) {
@@ -83,7 +92,6 @@ s32 fn_80046868();
 s32 fn_800468F4(s32 unused);
 f32 fn_80046994(void *arg0, s32 arg1);
 void fn_80046AE8(s32 *p) {
-    extern f32 lbl_80200858;
     s32 pad[4];
     p[0] = 0;
     p[1] = 0;
@@ -106,7 +114,7 @@ void fn_80046AE8(s32 *p) {
     p[23] = 0;
     p[24] = 0;
     p[25] = 0;
-    ((f32 *)p)[26] = lbl_80200858;
+    ((f32 *)p)[26] = 0.0f;
     p[27] = 0;
     p[28] = -1;
     p[29] = -1;
@@ -147,8 +155,9 @@ void fn_80046BA8(u32 *p) {
     p[20] = 0;
 }
 
-static inline f64 fabs80047BEC(f64 x) {
-    return __fabs(x);
+extern f32 __fabsf(f32);
+static inline f32 fabsf80047BEC(f32 x) {
+    return __fabsf(x);
 }
 
 typedef struct Entry46D0C {
@@ -275,7 +284,6 @@ void fn_80046D0C(u8 *obj, s32 mode) {
     }
 }
 
-extern f32 lbl_80200858;
 void fn_80047078(s32 arg0) {
     *(s32 *)(lbl_801A8D78 + 0x60) = 7;
     *(s32 *)(lbl_801A8D78 + 0x64) = arg0;
@@ -289,13 +297,17 @@ void fn_800470B0(s32 arg0) {
 }
 
 extern s32 fn_8004886C(Fn48764Ctx *, s32, s32, s32);
+
+static inline void *getEntMtx(void *obj) {
+    return (char *)obj + 0x44;
+}
+
 void fn_800470E8(OwnA *o, InA *in, OutA *out, s32 unused_arg) {
     MgrA *m;
     s32 st = 0;
     s32 idx = in->hC;
     void *obj;
     u32 t = in->flags & 0x10;
-    f32 unused[6];
     if (t == 0) {
         m = o->m18;
     }
@@ -310,33 +322,25 @@ void fn_800470E8(OwnA *o, InA *in, OutA *out, s32 unused_arg) {
         idx = in->hE;
     }
     if (in->hC >= 0) {
-        f32 *p = m->ents[in->hC].pos;
-        f32 z = lbl_80200858;
-        p[0] = z;
-        p[1] = z;
-        p[2] = z;
+        set80046D0C(m->ents[in->hC].pos, 0.0f, 0.0f, 0.0f);
         m->ents[in->hC].flags |= 0x40;
         m->ents[in->hC].flags &= ~6;
         obj = m->ents[in->hC].obj;
         m->ents[in->hC].flags &= ~0x30000;
         HSD_JObjSetFlagsAll(obj, 0x10);
         if (idx != in->hC) {
-            out->p4 = (char *)m->ents[in->hC].obj + 0x44;
+            out->p4 = getEntMtx(m->ents[in->hC].obj);
         }
     }
     if (in->hE >= 0) {
-        f32 *p = m->ents[in->hE].pos;
-        f32 z = lbl_80200858;
-        p[0] = z;
-        p[1] = z;
-        p[2] = z;
+        set80046D0C(m->ents[in->hE].pos, 0.0f, 0.0f, 0.0f);
         m->ents[in->hE].flags |= 0x40;
         m->ents[in->hE].flags &= ~6;
         obj = m->ents[in->hE].obj;
         m->ents[in->hE].flags &= ~0x30000;
         HSD_JObjSetFlagsAll(obj, 0x10);
         if (idx != in->hE) {
-            out->p4 = (char *)m->ents[in->hE].obj + 0x44;
+            out->p4 = getEntMtx(m->ents[in->hE].obj);
         }
     }
     if (in->h10 >= 0) {
@@ -359,18 +363,12 @@ void fn_800470E8(OwnA *o, InA *in, OutA *out, s32 unused_arg) {
         }
     }
     if (idx >= 0) {
-        f32 *p;
-        f32 z;
         obj = m->ents[idx].obj;
         m->ents[idx].flags &= ~0x30000;
         HSD_JObjClearFlagsAll(obj, 0x10);
-        p = m->ents[idx].pos;
-        z = lbl_80200858;
-        p[0] = z;
-        p[1] = z;
-        p[2] = z;
+        set80046D0C(m->ents[idx].pos, 0.0f, 0.0f, 0.0f);
         if (st != 2) {
-            if (in->f2C < z) {
+            if (in->f2C < 0.0f) {
                 m->ents[idx].pos[2] = 1.5 * in->f2C;
             }
         }
@@ -394,7 +392,7 @@ void fn_800470E8(OwnA *o, InA *in, OutA *out, s32 unused_arg) {
 f32 fn_80047458(s32 unused) {
     u8 *p = *(u8 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x2C);
     if (p == NULL) {
-        return lbl_80200858;
+        return 0.0f;
     }
     return *(f32 *)(p + 0x68);
 }
@@ -407,33 +405,49 @@ void *fn_80047480(void) {
     return p + 0x7C;
 }
 
+typedef struct Vec474AC { f32 x, y, z; } Vec474AC;
+typedef struct Hit474AC {
+    u32 flags;
+    void *unk4;
+    s32 unk8;
+    void *unkC;
+    s32 pad10[4];
+    f32 top[4];
+    f32 bottom[4];
+} Hit474AC;
+
+static inline void copyVec800474AC(Vec474AC *dst, Vec474AC *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
 s32 fn_800474AC(f32 *arg0, f32 *arg1, s32 arg2) {
-    extern f32 lbl_80200858;
-    extern f32 lbl_8020085C;
-    extern f32 lbl_80200868;
     extern char lbl_801AA480[];
-    struct { s32 k; void *p1; s32 p2; void *p3; double pad[2]; f32 a[4]; f32 b[4]; } h;
+    Hit474AC hit;
+    Hit474AC *p;
     s32 r = 0;
     if (*(u32 *)(*(char **)((char *)&lbl_801AAFF8 + 0x664) + 0x2C) == 0) {
         return 0;
     }
-    h.k = 8;
-    h.p1 = lbl_801A8D78;
-    h.p3 = lbl_801A8D78;
-    h.a[0] = arg0[0]; h.a[1] = arg0[1]; h.a[2] = arg0[2];
-    h.b[0] = arg0[0]; h.b[1] = arg0[1]; h.b[2] = arg0[2];
-    h.a[1] = lbl_80200868;
-    h.b[1] = lbl_8020085C;
-    h.a[3] = lbl_80200858;
-    h.b[3] = lbl_80200858;
-    *arg1 = lbl_80200858;
-    if (fn_80017D7C((s32 *)&h, 2, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
-        if (fn_80017AD4((char *)arg0, (Node17 *)(lbl_801AA480 + 0x18), lbl_8020085C) > lbl_80200858) {
+    p = &hit;
+    p->flags = 8;
+    p->unk4 = lbl_801A8D78;
+    p->unkC = lbl_801A8D78;
+    copyVec800474AC((Vec474AC *)hit.top, (Vec474AC *)arg0);
+    copyVec800474AC((Vec474AC *)hit.bottom, (Vec474AC *)arg0);
+    hit.top[1] = -1000.0f;
+    hit.bottom[1] = 1000.0f;
+    hit.top[3] = 0.0f;
+    hit.bottom[3] = 0.0f;
+    *arg1 = 0.0f;
+    if (fn_80017D7C((s32 *)&hit, 2, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
+        if (fn_80017AD4((char *)arg0, (Node17 *)(lbl_801AA480 + 0x18), 1000.0f) > 0.0f) {
             r = 0;
             *arg1 = *(f32 *)(*(char **)(lbl_801A8D78 + 0x864) + 0x14);
         }
-    } else if (fn_80017D7C((s32 *)&h, 4, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
-        if (fn_80017AD4((char *)arg0, (Node17 *)(lbl_801AA480 + 0x18), arg0[1]) > lbl_80200858) {
+    } else if (fn_80017D7C((s32 *)&hit, 4, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
+        if (fn_80017AD4((char *)arg0, (Node17 *)(lbl_801AA480 + 0x18), arg0[1]) > 0.0f) {
             r = 1;
             *arg1 = *(f32 *)(*(char **)(lbl_801A8D78 + 0x864) + 0x14);
         }
@@ -444,7 +458,7 @@ s32 fn_800474AC(f32 *arg0, f32 *arg1, s32 arg2) {
             Sub17 *s = n->items;
             s32 i;
             for (i = 0; i < n->count; i++, s++) {
-                if (!(s->flags & 3) && lbl_80200858 != s->f1C) {
+                if (!(s->flags & 3) && 0.0f != s->f1C) {
                     r |= s->flags & 0xC000F000;
                 }
             }
@@ -478,12 +492,10 @@ void fn_80047678(void *arg0, s32 arg1) {
 void fn_8004775C(ArO *o, s32 a, s32 mode) {
     s32 i;
     if (o->t4C != NULL) {
-        f32 z = lbl_80200858;
-        f64 k = lbl_80200870;
         for (i = 0; i < o->count; i++) {
             ArE *e = &o->ents[i];
             if (e->fA >= 0) {
-                if (z != *(f32 *)((u8 *)o->t4C->p3C + i * 0x40 + 0x1C)) {
+                if (0.0f != *(f32 *)((u8 *)o->t4C->p3C + i * 0x40 + 0x1C)) {
                     if (o->flags & 0x2000000) {
                         o->flags &= ~0x2000000;
                         fn_80047678(e, 0);
@@ -518,9 +530,9 @@ void fn_8004775C(ArO *o, s32 a, s32 mode) {
                                 if (a > 0x64) {
                                     a = 0x64;
                                 }
-                                e->f24 = z;
-                                e->f28 = z;
-                                e->f2C = k * (f32)a;
+                                e->f24 = 0.0f;
+                                e->f28 = 0.0f;
+                                e->f2C = 0.1 * (f32)a;
                                 e->flags |= 1;
                             }
                         }
@@ -550,9 +562,9 @@ void fn_8004775C(ArO *o, s32 a, s32 mode) {
                                 if (a > 0x64) {
                                     a = 0x64;
                                 }
-                                e->f24 = z;
-                                e->f28 = z;
-                                e->f2C = k * (f32)a;
+                                e->f24 = 0.0f;
+                                e->f28 = 0.0f;
+                                e->f2C = 0.1 * (f32)a;
                                 e->flags |= 1;
                             }
                         }
@@ -580,9 +592,9 @@ void fn_8004775C(ArO *o, s32 a, s32 mode) {
                     if (e->fA < 0) {
                         s32 j;
                         fn_80047678(e, 2);
-                        e->f24 = z;
-                        e->f28 = z;
-                        e->f2C = z;
+                        e->f24 = 0.0f;
+                        e->f28 = 0.0f;
+                        e->f2C = 0.0f;
                         if (e->f16 >= 0) {
                             fn_80048C78(o, e, mode);
                         }
@@ -599,9 +611,9 @@ void fn_8004775C(ArO *o, s32 a, s32 mode) {
                 if (e->flags & 0x400) {
                     e->fA = -1;
                     e->f20 = 0x1E;
-                    e->f24 = z;
-                    e->f28 = z;
-                    e->f2C = z;
+                    e->f24 = 0.0f;
+                    e->f28 = 0.0f;
+                    e->f2C = 0.0f;
                     if (e->f16 >= 0) {
                         fn_80048C78(o, e, mode);
                     }
@@ -643,7 +655,7 @@ void fn_80047BEC(u8 *o, s32 arg1) {
                     e->f24 *= -0.8f;
                     *py *= -0.8f;
                     *pz *= -0.8f;
-                    if (isNearZero80047BEC(e->f24) && isNearZero80047BEC(e->f28) && isNearZero80047BEC(e->f2C)) {
+                    if (fabsf80047BEC(e->f24) < 0.1 * 0.1f && fabsf80047BEC(e->f28) < 0.1 * 0.1f && fabsf80047BEC(e->f2C) < 0.1 * 0.1f) {
                         e->flags &= ~1;
                         e->f24 = 0.0f;
                         *py = 0.0f;
@@ -756,38 +768,19 @@ void fn_80048058(void) {
 }
 
 s32 fn_8004805C(Fn48764Ctx *arg0, s32 arg1) {
-    extern void __assert(void *, s32, void *);
-    extern char lbl_801FE128, lbl_801FE130;
     extern char *lbl_801FF54C;
-    extern f32 lbl_80200858;
     f32 buf[16];
-    char *o;
-    s32 flags;
-    s32 ok;
     s32 var_r31;
+    char *p;
 
     var_r31 = 0;
     if (arg1 < 0) {
         return 0;
     }
-    if ((o = arg0->ents[arg1].obj) != NULL) {
-        if (o == NULL) {
-            __assert(&lbl_801FE128, 0x232, &lbl_801FE130);
-        }
-        flags = *(s32 *)(o + 0x14);
-        ok = 0;
-        if (!(flags & 0x800000) && (flags & 0x40)) {
-            ok = 1;
-        }
-        if (ok != 0) {
-            HSD_JObjSetupMatrixSub(o);
-        }
-    }
-    {
-        char *p = arg0->ents[arg1].obj + 0x44;
-        PSMTXConcat(lbl_801FF54C + 0x54, p, &buf[3]);
-    }
-    if (buf[14] >= lbl_80200858) {
+    eobj_setup_matrix((EObj *)arg0->ents[arg1].obj);
+    p = arg0->ents[arg1].obj + 0x44;
+    PSMTXConcat(lbl_801FF54C + 0x54, p, &buf[3]);
+    if (buf[14] >= 0.0f) {
         var_r31 = 1;
     }
     if (var_r31 != 0) {
@@ -802,7 +795,6 @@ s32 fn_80048168(Fn48764Ctx *arg0, s32 arg1) {
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void HSD_JObjClearFlagsAll(void *, s32);
     extern char *lbl_801FF54C;
-    extern f32 lbl_80200858;
     f32 buf[16];
     s32 var_r30;
     EObj *o;
@@ -819,7 +811,7 @@ s32 fn_80048168(Fn48764Ctx *arg0, s32 arg1) {
     }
     p = arg0->ents[arg1].obj + 0x44;
     PSMTXConcat(lbl_801FF54C + 0x54, p, &buf[3]);
-    if (buf[14] >= lbl_80200858) {
+    if (buf[14] >= 0.0f) {
         var_r30 = 1;
     }
     if (var_r30 != 0) {
@@ -830,72 +822,81 @@ s32 fn_80048168(Fn48764Ctx *arg0, s32 arg1) {
     return var_r30;
 }
 
+static inline void normalizeVec(Vec474AC *v) {
+    f32 len = PSVECMag(v);
+    if (0.0f != len) {
+        len = 1.0f / len;
+        v->x *= len;
+        v->y *= len;
+        v->z *= len;
+    }
+}
+
+static inline void subVec80048284(Vec474AC *dst, Vec474AC *a, Vec474AC *b) {
+    dst->x = a->x - b->x;
+    dst->y = a->y - b->y;
+    dst->z = a->z - b->z;
+}
+
+static inline f32 *getObjMtx(char *obj) {
+    return (f32 *)(obj + 0x44);
+}
+
+static inline void getObjPos(char *obj, Vec474AC *pos) {
+    f32 *mtx = getObjMtx(obj);
+    pos->x = mtx[3];
+    pos->y = mtx[7];
+    pos->z = mtx[11];
+}
+
+static inline void getCamPosArray(f32 *v) {
+    u8 *stage = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x664);
+    u8 **pp = (u8 **)(stage + 0x2C);
+    v[0] = *(f32 *)((u8 *)cam_pos_slot(pp) + 0xC);
+    v[1] = 0.0f;
+    v[2] = *(f32 *)((u8 *)cam_pos_slot(pp) + 0x2C);
+}
+
+static inline s32 getDirAngle(f32 *dir) {
+    extern s32 fn_80006BA0(void *);
+    return ((-fn_80006BA0(dir) + 0x4000) << 16) >> 16;
+}
+
+static inline s32 angle_diff(s32 a, s32 b) {
+    s32 d = ((a - b) << 16) >> 16;
+    return __abs(d);
+}
+
 s32 fn_80048284(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
-    extern void __assert(void *, s32, void *);
-    extern char lbl_801FE128, lbl_801FE130;
     extern char *lbl_801FF54C;
     extern s32 lbl_801FF548;
-    extern f32 lbl_80200858;
-    extern f32 lbl_80200894;
-    extern s32 fn_80006BA0(void *);
-    extern f32 PSVECMag(void *);
-    f32 buf[16];
-    f32 c[3];
-    f32 pad[9];
-    s32 flags;
-    s32 ok;
-    char *o;
+    f32 m[3][4];
+    f32 pos[3];
+    f32 cam[3];
     s32 var_r30;
-    f32 *src;
-    f32 len;
-    s16 d;
-    s32 m;
+    s32 angle;
+    f32 *mtx;
 
     var_r30 = 0;
     if (arg1 < 0) {
         return 0;
     }
-    if ((o = arg0->ents[arg1].obj) != NULL) {
-        if (o == NULL) {
-            __assert(&lbl_801FE128, 0x232, &lbl_801FE130);
-        }
-        flags = *(s32 *)(o + 0x14);
-        ok = 0;
-        if (!(flags & 0x800000) && (flags & 0x40)) {
-            ok = 1;
-        }
-        if (ok != 0) {
-            HSD_JObjSetupMatrixSub(o);
-        }
-    }
-    PSMTXConcat(lbl_801FF54C + 0x54, arg0->ents[arg1].obj + 0x44, &buf[3]);
-    if (buf[14] >= lbl_80200858) {
+    eobj_setup_matrix((EObj *)arg0->ents[arg1].obj);
+    mtx = getObjMtx(arg0->ents[arg1].obj);
+    PSMTXConcat(lbl_801FF54C + 0x54, mtx, m);
+    if (m[2][3] >= 0.0f) {
         var_r30 = 1;
     }
     if (var_r30 == 0) {
-        src = (f32 *)(arg0->ents[arg1].obj + 0x44);
-        buf[0] = src[3];
-        buf[1] = src[7];
-        buf[2] = src[11];
-        if (lbl_80200858 == buf[0] && lbl_80200858 == buf[1] && lbl_80200858 == buf[2]) {
+        getObjPos(arg0->ents[arg1].obj, (Vec474AC *)pos);
+        if (0.0f == pos[0] && 0.0f == pos[1] && 0.0f == pos[2]) {
             return var_r30;
         }
-        c[0] = *(f32 *)((char *)fn_80047480() + 0xC);
-        c[1] = lbl_80200858;
-        c[2] = *(f32 *)((char *)fn_80047480() + 0x2C);
-        buf[0] -= c[0];
-        buf[1] -= c[1];
-        buf[2] -= c[2];
-        len = PSVECMag(buf);
-        if (lbl_80200858 != len) {
-            len = lbl_80200894 / len;
-            buf[0] *= len;
-            buf[1] *= len;
-            buf[2] *= len;
-        }
-        d = (s16)(-fn_80006BA0(buf) + 0x4000) - lbl_801FF548;
-        m = d >> 31;
-        if ((m ^ d) - m < arg2) {
+        getCamPosArray(cam);
+        subVec80048284((Vec474AC *)pos, (Vec474AC *)pos, (Vec474AC *)cam);
+        normalizeVec((Vec474AC *)pos);
+        angle = getDirAngle(pos);
+        if (angle_diff(angle, lbl_801FF548) < arg2) {
             var_r30 = 1;
         }
     }
@@ -912,55 +913,33 @@ s32 fn_800484EC(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     extern void HSD_JObjClearFlagsAll(void *, s32);
     extern char *lbl_801FF54C;
     extern s32 lbl_801FF548;
-    extern f32 lbl_80200858;
-    extern f32 lbl_80200894;
-    extern s32 fn_80006BA0(void *);
-    extern f32 PSVECMag(void *);
-    struct { f32 v[3]; f32 vec[3]; f32 m[12]; } L;
-    f32 pad[11];
-    EObj *o;
+    f32 m[3][4];
+    f32 pos[3];
+    f32 cam[3];
     s32 var_r30;
-    f32 len;
-    s16 d;
-    u8 **pp;
+    s32 angle;
+    f32 *mtx;
 
     var_r30 = 0;
     if (arg1 < 0) {
         return 0;
     }
-    if ((o = (EObj *)arg0->ents[arg1].obj) != NULL) {
-        if (eobj_check2(o)) {
-            HSD_JObjSetupMatrixSub(o);
-        }
-    }
-    PSMTXConcat(lbl_801FF54C + 0x54, arg0->ents[arg1].obj + 0x44, L.m);
-    if (L.m[11] >= lbl_80200858) {
+    eobj_setup_matrix((EObj *)arg0->ents[arg1].obj);
+    mtx = getObjMtx(arg0->ents[arg1].obj);
+    PSMTXConcat(lbl_801FF54C + 0x54, mtx, m);
+    if (m[2][3] >= 0.0f) {
         var_r30 = 1;
     }
     if (var_r30 == 0) {
-        f32 *src = (f32 *)(arg0->ents[arg1].obj + 0x44);
-        L.vec[0] = src[3];
-        L.vec[1] = src[7];
-        L.vec[2] = src[11];
-        if (lbl_80200858 == L.vec[0] && lbl_80200858 == L.vec[1] && lbl_80200858 == L.vec[2]) {
+        getObjPos(arg0->ents[arg1].obj, (Vec474AC *)pos);
+        if (0.0f == pos[0] && 0.0f == pos[1] && 0.0f == pos[2]) {
             return var_r30;
         }
-        pp = (u8 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x2C);
-        L.v[0] = *(f32 *)((u8 *)cam_pos_slot(pp) + 0xC);
-        L.v[1] = lbl_80200858;
-        L.v[2] = *(f32 *)((u8 *)cam_pos_slot(pp) + 0x2C);
-        L.vec[0] -= L.v[0];
-        L.vec[1] -= L.v[1];
-        L.vec[2] -= L.v[2];
-        len = PSVECMag(L.vec);
-        if (lbl_80200858 != len) {
-            len = lbl_80200894 / len;
-            L.vec[0] *= len;
-            L.vec[1] *= len;
-            L.vec[2] *= len;
-        }
-        d = (s16)(-fn_80006BA0(L.vec) + 0x4000) - lbl_801FF548;
-        if ((d >> 31 ^ d) - (d >> 31) < arg2) {
+        getCamPosArray(cam);
+        subVec80048284((Vec474AC *)pos, (Vec474AC *)pos, (Vec474AC *)cam);
+        normalizeVec((Vec474AC *)pos);
+        angle = getDirAngle(pos);
+        if (angle_diff(angle, lbl_801FF548) < arg2) {
             var_r30 = 1;
         }
     }
@@ -978,9 +957,6 @@ s32 fn_80048764(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 lbl_801FF548;
     s32 var_r30 = 0;
     EObj *o;
-    s32 pad[1];
-    s32 d;
-    s32 m;
 
     if (arg1 < 0) {
         return 0;
@@ -990,9 +966,7 @@ s32 fn_80048764(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
             HSD_JObjSetupMatrixSub(o);
         }
     }
-    d = (((((arg2 + 0x4000) << 16) >> 16) - lbl_801FF548) << 16) >> 16;
-    m = d >> 31;
-    if (((d ^ m) - m) < arg3) {
+    if (angle_diff(((arg2 + 0x4000) << 16) >> 16, lbl_801FF548) < arg3) {
         var_r30 = 1;
     }
     if (var_r30 != 0) {
@@ -1009,94 +983,76 @@ s32 fn_8004886C(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern char *lbl_801FF54C;
     extern s32 lbl_801FF548;
     extern f32 lbl_801FF550;
-    extern f32 lbl_80200858;
-    extern f32 lbl_80200894;
-    extern f32 lbl_80200898;
-    extern s32 fn_80006BA0(f32 *);
-    extern f32 PSVECMag(void *);
-    struct { f32 v[3]; f32 vec[3]; f32 gap; f32 m[12]; } L;
-    f32 pad[20];
-    EObj *o;
+    extern s32 fn_80006BA0(void *);
+    f32 m[3][4];
+    f32 limit;
+    f32 pos[3];
+    f32 cam[3];
     s32 var_r30;
     s32 var_r29;
-    f32 len;
-    s32 d;
-    u8 **pp;
+    s32 angle;
+    s32 diff;
+    f32 *mtx;
 
     var_r30 = 0;
     var_r29 = 0;
     if (arg1 < 0) {
         return 0;
     }
-    if ((o = (EObj *)arg0->ents[arg1].obj) != NULL) {
-        if (eobj_check2(o)) {
-            HSD_JObjSetupMatrixSub(o);
-        }
-    }
-    PSMTXConcat(lbl_801FF54C + 0x54, arg0->ents[arg1].obj + 0x44, L.m);
-    if (L.m[11] >= 0.0f) {
+    eobj_setup_matrix((EObj *)arg0->ents[arg1].obj);
+    mtx = getObjMtx(arg0->ents[arg1].obj);
+    PSMTXConcat(lbl_801FF54C + 0x54, mtx, m);
+    if (m[2][3] >= 0.0f) {
         var_r30 = 1;
     }
     if (var_r30 == 0) {
         if (arg3 & 0x10) {
-            f32 *src = (f32 *)(arg0->ents[arg1].obj + 0x44);
-            L.vec[0] = src[3];
-            L.vec[1] = src[7];
-            L.vec[2] = src[11];
-            if (0.0f == L.vec[0] && 0.0f == L.vec[1] && 0.0f == L.vec[2]) {
+            getObjPos(arg0->ents[arg1].obj, (Vec474AC *)pos);
+            if (0.0f == pos[0] && 0.0f == pos[1] && 0.0f == pos[2]) {
                 return 0;
             }
-            pp = (u8 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x2C);
-            L.v[0] = *(f32 *)((u8 *)cam_pos_slot(pp) + 0xC);
-            L.v[1] = 0.0f;
-            L.v[2] = *(f32 *)((u8 *)cam_pos_slot(pp) + 0x2C);
-            L.vec[0] -= L.v[0];
-            L.vec[1] -= L.v[1];
-            L.vec[2] -= L.v[2];
-            len = PSVECMag((f32 *)&L + 3);
-            if (0.0f != len) {
-                len = lbl_80200894 / len;
-                L.vec[0] *= len;
-                L.vec[1] *= len;
-                L.vec[2] *= len;
-            }
-            d = ((-fn_80006BA0(L.vec) + 0x4000) << 16) >> 16;
+            getCamPosArray(cam);
+            subVec80048284((Vec474AC *)pos, (Vec474AC *)pos, (Vec474AC *)cam);
+            normalizeVec((Vec474AC *)pos);
+            angle = ((-fn_80006BA0(pos) + 0x4000) << 16) >> 16;
         } else {
-            L.vec[0] = *(f32 *)(arg0->ents[arg1].obj + 0x4C);
-            L.vec[1] = *(f32 *)(arg0->ents[arg1].obj + 0x5C);
-            L.vec[2] = *(f32 *)(arg0->ents[arg1].obj + 0x6C);
-            d = ((-fn_80006BA0(L.vec) - 0x4000) << 16) >> 16;
+            pos[0] = getObjMtx(arg0->ents[arg1].obj)[2];
+            pos[1] = getObjMtx(arg0->ents[arg1].obj)[6];
+            pos[2] = getObjMtx(arg0->ents[arg1].obj)[10];
+            angle = ((-fn_80006BA0(pos) - 0x4000) << 16) >> 16;
         }
-        d = ((d - lbl_801FF548) << 16) >> 16;
-        if (((d ^ (d >> 31)) - (d >> 31)) < arg2) {
+        diff = angle_diff(angle, lbl_801FF548);
+        if (diff < arg2) {
             var_r29 = 1;
         }
-        if (!(arg3 & 1) && L.m[11] < lbl_801FF550 - lbl_80200898) {
-            var_r29 = 0;
+        if (!(arg3 & 1)) {
+            limit = lbl_801FF550 - 10.0f;
+            if (m[2][3] < limit) {
+                var_r29 = 0;
+            }
         }
     }
     if (var_r30 != 0 || var_r29 != 0) {
         HSD_JObjSetFlagsAll(arg0->ents[arg1].obj, 0x10);
         if (!(arg3 & 1)) {
-            *(u32 *)((u8 *)arg0->ents + arg1 * 0xB4) |= 0x10000;
+            arg0->ents[arg1].flags |= 0x10000;
         }
     } else {
         HSD_JObjClearFlagsAll(arg0->ents[arg1].obj, 0x10);
         if (!(arg3 & 1)) {
-            *(u32 *)((u8 *)arg0->ents + arg1 * 0xB4) |= 0x20000;
+            arg0->ents[arg1].flags |= 0x20000;
         }
     }
     return var_r29;
 }
 
-void fn_80048BA8(void *arg0) {
+void fn_80048BA8(Obj48BA8 *obj) {
     s32 i;
-    u8 *p = 0;
-    for (i = 0; i < M2C_FIELD(arg0, s32 *, 0x38); i++) {
-        p += 16;
+    for (i = 0; i < obj->count38; i++) {
+        STAGE_REPORT(obj->ents3C[i].flags);
+        STAGE_REPORT(obj->ents3C[i].unk4);
     }
-    p = 0;
-    for (i = 0; i < M2C_FIELD(arg0, s32 *, 0x40); i++) {
-        p += 0x34;
+    for (i = 0; i < obj->count40; i++) {
+        STAGE_REPORT(obj->ents44[i].f8);
     }
 }

@@ -173,48 +173,45 @@ void HSD_PadClampCheck1(u8 *arg0, u8 arg1, u8 arg2, u8 arg3) {
     }
 }
 
-extern f32 lbl_80201C58;
-extern f64 lbl_80201C60;
-extern f64 lbl_80201C68;
-extern f32 lbl_80201C70;
-static inline f32 rsqrt80150C68(f32 d) {
+static inline f32 rsqrt80150C68(f32 x) {
     volatile f32 y;
-    if (d > lbl_80201C58) {
-        f64 r = __frsqrte(d);
-        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
-        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
-        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
-        y = (f32) ((f64) d * r);
+    if (x > 0.0f) {
+        f64 guess = __frsqrte((f64) x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        y = (f32) (x * guess);
         return y;
     }
-    return d;
+    return x;
 }
 
-void HSD_PadClampCheck3(u8 *arg0, u8 *arg1, u8 arg2, s8 arg3, s8 arg4) {
-    f32 len = rsqrt80150C68((f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1);
-    if (len < (f32)arg3) {
-        *arg1 = 0;
-        *arg0 = 0;
+void HSD_PadClampCheck3(u8 *arg0, u8 *arg1, u8 shift, s8 min, s8 max) {
+    s8 *x = (s8 *)arg0;
+    s8 *y = (s8 *)arg1;
+    f32 r = rsqrt80150C68((f32)*x * (f32)*x + (f32)*y * (f32)*y);
+    if (r < min) {
+        *x = *y = 0;
         return;
     }
-    if (len > (f32)arg4) {
-        *arg0 = (u8)(s32)((f32)(s8)*arg0 * (f32)arg4 / len);
-        *arg1 = (u8)(s32)((f32)(s8)*arg1 * (f32)arg4 / len);
-        len = rsqrt80150C68((f32)(s8)*arg0 * (f32)(s8)*arg0 + (f32)(s8)*arg1 * (f32)(s8)*arg1);
-        if (arg2 == 1 && len > lbl_80201C70) {
-            *arg0 = (u8)(s32)((f32)(s8)*arg0 - (f32)(s8)*arg0 * (f32)arg3 / len);
-            *arg1 = (u8)(s32)((f32)(s8)*arg1 - (f32)(s8)*arg1 * (f32)arg3 / len);
-        }
+    if (r > max) {
+        *x = (f32)*x * max / r;
+        *y = (f32)*y * max / r;
+        r = rsqrt80150C68((f32)*x * (f32)*x + (f32)*y * (f32)*y);
+    }
+    if (shift == 1 && r > 1e-10f) {
+        *x = *x - (f32)*x * min / r;
+        *y = *y - (f32)*y * min / r;
     }
 }
 
 static inline f32 sqrt_150(f32 d) {
     volatile f32 y[2];
-    if (d > lbl_80201C58) {
+    if (d > 0.0f) {
         f64 r = __frsqrte(d);
-        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
-        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
-        r = lbl_80201C60 * r * (lbl_80201C68 - ((f64) d * (r * r)));
+        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
+        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
+        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
         y[0] = (f32) ((f64) d * r);
         return y[0];
     }
@@ -223,43 +220,36 @@ static inline f32 sqrt_150(f32 d) {
 
 void HSD_PadADConvertCheck1(s32 *arg0, s8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     extern u8 lbl_801FB098[];
-    extern f32 lbl_80201C80;
-    extern f32 lbl_80201C84;
-    extern f32 lbl_80201C88;
-    extern f64 lbl_80201C90;
-    extern f64 lbl_80201C98;
-    extern f64 lbl_80201CA0;
-    extern f64 lbl_80201CA8;
     extern f32 atan2(f32, f32);
     u8 *g = lbl_801FB098;
     f32 len;
     f32 ang;
     f32 t;
     len = sqrt_150((f32) arg1 * (f32) arg1 + (f32) arg2 * (f32) arg2);
-    if (lbl_80201C58 == (f32) arg1) {
-        if ((f32) arg2 >= lbl_80201C58) {
-            ang = lbl_80201C80;
+    if (0.0f == (f32) arg1) {
+        if ((f32) arg2 >= 0.0f) {
+            ang = 1.5707963705062866f;
         } else {
-            ang = lbl_80201C84;
+            ang = -1.5707963705062866f;
         }
     } else {
         ang = atan2((f32) arg2, (f32) arg1);
     }
-    t = lbl_80201C88 * *(f32 *)(g + 0x18);
+    t = 0.5f * *(f32 *)(g + 0x18);
     if (!(len < (f32) (s8) g[0x15])) {
-        if (ang < lbl_80201C90 + t) {
+        if (ang < -2.356194490192345 + t) {
             *arg0 |= arg5;
         }
-        if (ang >= lbl_80201C90 - t && ang <= lbl_80201C98 + t) {
+        if (ang >= -2.356194490192345 - t && ang <= -0.7853981633974483 + t) {
             *arg0 |= arg4;
         }
-        if (ang > lbl_80201C98 - t && ang < lbl_80201CA0 + t) {
+        if (ang > -0.7853981633974483 - t && ang < 0.7853981633974483 + t) {
             *arg0 |= arg6;
         }
-        if (ang >= lbl_80201CA0 - t && ang <= lbl_80201CA8 + t) {
+        if (ang >= 0.7853981633974483 - t && ang <= 2.356194490192345 + t) {
             *arg0 |= arg3;
         }
-        if (ang > lbl_80201CA8 - t) {
+        if (ang > 2.356194490192345 - t) {
             *arg0 |= arg5;
         }
     }
@@ -514,23 +504,21 @@ typedef struct PadLib {
     S44_80151974 master[4]; /* 0x34 */
     S44_80151974 copy[4];   /* 0x144 */
 } PadLib;
+u8 lbl_801FB098[0x34];
+S44_80151974 lbl_801FB0CC[4]; /* master status */
+S44_80151974 lbl_801FB1DC[4]; /* copy status */
 void HSD_PadInit(u8 arg0, s32 arg1, u16 arg2, s32 arg3) {
-    u8 *g = lbl_801FB098;
-    S44_80151974 *master;
-    S44_80151974 *copy;
+    PadHist150 *h = (PadHist150 *)lbl_801FB098;
     int i;
-    *(S34_80151974 *)g = lbl_801A6CAC;
-    g[0] = arg0;
-    *(s32 *)(g + 8) = arg1;
+    *(S34_80151974 *)h = lbl_801A6CAC;
+    h->count = arg0;
+    h->buf = (PadSet150 *)arg1;
     HSD_PadRumbleInit(arg2, arg3);
-    master = (S44_80151974 *)(g + 0x34);
-    copy = (S44_80151974 *)(g + 0x144);
-    {
-        S44_80151974 tmp = lbl_801A6C68;
-        for (i = 0; i < 4; i++) {
-            master[i] = tmp;
-            copy[i] = tmp;
-        }
+    for (i = 0; i < 4; i++) {
+        S44_80151974 *mp = &lbl_801FB0CC[i];
+        S44_80151974 *cp = &lbl_801FB1DC[i];
+        *mp = lbl_801A6C68;
+        *cp = lbl_801A6C68;
     }
     PADInit();
 }

@@ -36,90 +36,99 @@ void fn_80164C90(void) {
 void fn_80164D64(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 lbl_801FF3F0;
     extern s32 lbl_801FF3F4;
-    extern f32 lbl_8020003C;
-    extern f32 lbl_80200040;
-    extern f32 lbl_80200044;
     extern s32 lbl_80200048;
-    extern f32 lbl_80201ED0;
     lbl_801FF3F0 = arg0;
     lbl_801FF3F4 = arg1;
     if (((s32) lbl_80200048 == 0) && (arg2 != 0)) {
-        lbl_8020003C = lbl_80201ED0;
-        lbl_80200040 = lbl_80201ED0;
-        lbl_80200044 = lbl_80201ED0;
+        lbl_8020003C = 0.0f;
+        lbl_80200040 = 0.0f;
+        lbl_80200044 = 0.0f;
     }
     lbl_80200048 = arg2;
 }
 
+typedef struct StatColor { u8 r, g, b, a; } StatColor;
+typedef struct StatBar { s32 cnt; StatColor col; } StatBar;
+typedef struct StatKey { f32 t; StatColor col; } StatKey;
+/* Display list node read by fn_801648A8: type 0 = text, 1 = bars, 2 = keys */
+typedef struct StatNode {
+    struct StatNode *next;
+    s32 type;
+    union {
+        char text[0x80];
+        StatBar bar[16];
+        StatKey key[16];
+    } u;
+} StatNode;
+
+StatNode lbl_801FC348[6];
+
 void *fn_80164D98(void) {
-    extern char lbl_801FC348[];
     extern char lbl_801A8038[];
     extern char lbl_801A8090[];
-    extern s32 lbl_801FF3F0, lbl_801FF3F4, lbl_801FF3F8, lbl_801FF3FC, lbl_801FF400, lbl_801FF404, lbl_801FF408, lbl_801FF40C;
-    extern f32 lbl_80200018, lbl_8020001C, lbl_80200020, lbl_80200024, lbl_80200028, lbl_8020002C, lbl_8020003C, lbl_80200040, lbl_80200044;
+    extern s32 lbl_801FF3F0, lbl_801FF3F4;
+    extern StatColor lbl_801FF3F8, lbl_801FF3FC, lbl_801FF400, lbl_801FF404, lbl_801FF408, lbl_801FF40C;
     extern s32 lbl_80200048;
-    extern f32 lbl_80201ED4, lbl_80201ED8;
     extern s32 sprintf(char *, char *, ...);
-    char *b = lbl_801FC348;
-    s32 sp8[1];
     s32 n = 0;
-    s32 k;
-    s32 v;
+
     if (lbl_801FF3F0 != 0) {
-        char *pa = b + 8;
-        char *pc = b + 0xC;
         s32 cnt = lbl_801FF3F0;
-        *(s32 *)(b + 4) = 1;
-        *(s32 *)(b + 8) = 1;
-        k = 1;
-        sp8[0] = lbl_801FF400;
-        *(s32 *)(b + 0xC) = sp8[0];
+        s32 k = 0;
+
+        lbl_801FC348[0].type = 1;
+        lbl_801FC348[0].u.bar[k].cnt = 1;
+        lbl_801FC348[0].u.bar[k].col = lbl_801FF400;
+        k++;
         if (cnt > 1) {
-            v = cnt - 1;
-            if (v > 3) v = 3;
-            *(s32 *)(pa + k * 8) = v;
-            k = 2;
-            *(s32 *)(pc + (k - 1) * 8) = lbl_801FF40C;
+            lbl_801FC348[0].u.bar[k].cnt = (cnt - 1 > 3) ? 3 : cnt - 1;
+            lbl_801FC348[0].u.bar[k].col = lbl_801FF40C;
+            k++;
         }
         if (cnt > 4) {
-            *(s32 *)(pa + k * 8) = cnt - 4;
+            lbl_801FC348[0].u.bar[k].cnt = cnt - 4;
+            lbl_801FC348[0].u.bar[k].col = lbl_801FF3FC;
             k++;
-            *(s32 *)(pc + (k - 1) * 8) = lbl_801FF3FC;
         }
-        *(s32 *)(pa + k * 8) = -1;
-        *(char **)(b + 0) = b + 0x88;
-        *(s32 *)(b + 0x8C) = 2;
+        lbl_801FC348[0].u.bar[k].cnt = -1;
+        lbl_801FC348[0].next = &lbl_801FC348[1];
+
+        lbl_801FC348[1].type = 2;
+        lbl_801FC348[1].u.key[0].t = lbl_80200020 / (f32)cnt;
+        lbl_801FC348[1].u.key[0].col = lbl_801FF404;
+        lbl_801FC348[1].u.key[1].t = (f32)(s32)(0.9999f + lbl_80200020) / (f32)cnt;
+        lbl_801FC348[1].u.key[1].col = lbl_801FF408;
+        lbl_801FC348[1].u.key[2].t = -1.0f;
+        lbl_801FC348[1].next = &lbl_801FC348[2];
+
+        lbl_801FC348[2].type = 2;
+        lbl_801FC348[2].u.key[0].t = lbl_8020001C / (f32)cnt;
+        lbl_801FC348[2].u.key[0].col = lbl_801FF3F8;
+        lbl_801FC348[2].u.key[1].t = -1.0f;
+        lbl_801FC348[2].next = &lbl_801FC348[3];
+
+        lbl_801FC348[3].type = 2;
+        lbl_801FC348[3].u.key[0].t = lbl_80200018 / (f32)cnt;
+        lbl_801FC348[3].u.key[0].col = lbl_801FF400;
+        lbl_801FC348[3].u.key[1].t = -1.0f;
+        lbl_801FC348[3].next = &lbl_801FC348[4];
         n = 4;
-        *(f32 *)(b + 0x90) = lbl_80200020 / (f32)cnt;
-        *(s32 *)(b + 0x94) = lbl_801FF404;
-        *(f32 *)(b + 0x98) = (f32)(s32)(lbl_80201ED4 + lbl_80200020) / (f32)cnt;
-        *(s32 *)(b + 0x9C) = lbl_801FF408;
-        *(f32 *)(b + 0xA0) = lbl_80201ED8;
-        *(char **)(b + 0x88) = b + 0x110;
-        *(s32 *)(b + 0x114) = 2;
-        *(f32 *)(b + 0x118) = lbl_8020001C / (f32)cnt;
-        *(s32 *)(b + 0x11C) = lbl_801FF3F8;
-        *(f32 *)(b + 0x120) = lbl_80201ED8;
-        *(char **)(b + 0x110) = b + 0x198;
-        *(s32 *)(b + 0x19C) = 2;
-        *(f32 *)(b + 0x1A0) = lbl_80200018 / (f32)cnt;
-        *(s32 *)(b + 0x1A4) = sp8[0];
-        *(f32 *)(b + 0x1A8) = lbl_80201ED8;
-        *(char **)(b + 0x198) = b + 0x220;
     }
     if (lbl_801FF3F4 != 0) {
-        *(s32 *)(b + 4 + n * 0x88) = 0;
-        sprintf(b + n * 0x88 + 8, lbl_801A8038, lbl_80200018, lbl_8020001C, lbl_80200020, lbl_80200024, lbl_80200028, lbl_8020002C);
-        *(char **)(b + n * 0x88) = b + (n + 1) * 0x88;
+        lbl_801FC348[n].type = 0;
+        sprintf(lbl_801FC348[n].u.text, lbl_801A8038, lbl_80200018, lbl_8020001C, lbl_80200020, lbl_80200024, lbl_80200028, lbl_8020002C);
+        lbl_801FC348[n].next = &lbl_801FC348[n + 1];
         n++;
         if (lbl_80200048 != 0) {
-            *(s32 *)(b + 4 + n * 0x88) = 0;
-            sprintf(b + n * 0x88 + 8, lbl_801A8090, lbl_8020003C, lbl_80200040, lbl_80200044);
-            *(char **)(b + n * 0x88) = b + (n + 1) * 0x88;
+            lbl_801FC348[n].type = 0;
+            sprintf(lbl_801FC348[n].u.text, lbl_801A8090, lbl_8020003C, lbl_80200040, lbl_80200044);
+            lbl_801FC348[n].next = &lbl_801FC348[n + 1];
             n++;
         }
     }
-    if (n == 0) return 0;
-    *(s32 *)(b + n * 0x88 - 0x88) = 0;
-    return b;
+    if (n == 0) {
+        return NULL;
+    }
+    lbl_801FC348[n - 1].next = NULL;
+    return lbl_801FC348;
 }

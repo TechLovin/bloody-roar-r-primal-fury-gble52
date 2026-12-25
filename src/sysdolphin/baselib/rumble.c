@@ -15,7 +15,6 @@ typedef struct SeqState {
     u8 *cur;
     u8 *start;
 } SeqState;
-extern u8 lbl_801FB2F0[];
 extern u8 lbl_801FB098[];
 extern void HSD_PadRumbleFree();
 typedef struct QNode {
@@ -42,8 +41,8 @@ typedef struct QList {
     u16 pad6;
     QNode *head;
 } QList;
-typedef struct QInit { s32 a, b, c; } QInit;
-extern QInit lbl_801A6CE0;
+QList lbl_801FB2F0[4];
+extern QList lbl_801A6CE0;
 typedef struct N151 {
     struct N151 *next;
 } N151;
@@ -78,7 +77,7 @@ void HSD_PadRumbleFree(QList *q, QNode *n) {
 }
 #pragma pop
 void HSD_PadRumbleRemove(u8 arg0) {
-    QList *q = (QList *)(lbl_801FB2F0 + arg0 * 0xC);
+    QList *q = &((QList *)lbl_801FB2F0)[arg0];
     QPool *pool;
     QNode *next;
     QNode *n;
@@ -101,7 +100,7 @@ void HSD_PadRumbleRemove(u8 arg0) {
     OSRestoreInterrupts(en);
 }
 static inline void removeAllNodes(u8 no) {
-    QList *q = (QList *)(lbl_801FB2F0 + no * 0xC);
+    QList *q = &((QList *)lbl_801FB2F0)[no];
     BOOL en = OSDisableInterrupts();
     QNode *n;
     QNode *next;
@@ -132,7 +131,7 @@ static inline void insertNode(QList *q, QNode *n) {
 }
 s32 HSD_PadRumbleAdd(u8 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
     QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
-    QList *q = (QList *)(lbl_801FB2F0 + arg0 * 0xC);
+    QList *q = &((QList *)lbl_801FB2F0)[arg0];
     s32 ret = 0;
     QNode *n;
     BOOL en = OSDisableInterrupts();
@@ -214,7 +213,6 @@ void HSD_PadRumbleInterpret(void) {
     extern void PADControlMotor(s32, s32);
     extern s32 HSD_PadRumbleInterpret1(N151 *, u8 *);
     extern u8 lbl_801FB098[];
-    extern u8 lbl_801FB2F0[];
     N151 **pool;
     E151 *e;
     N151 *n;
@@ -257,9 +255,7 @@ void HSD_PadRumbleInterpret(void) {
 }
 void HSD_PadRumbleInit(u16 arg0, s32 arg1) {
     QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
-    QInit *dst = (QInit *)lbl_801FB2F0;
     int i;
-    QInit tmp;
     pool->max = arg0;
     pool->free = (QNode *)arg1;
     if (arg0 != 0) {
@@ -268,8 +264,7 @@ void HSD_PadRumbleInit(u16 arg0, s32 arg1) {
         }
         pool->free[i].next = NULL;
     }
-    tmp = lbl_801A6CE0;
     for (i = 0; i < 4; i++) {
-        dst[i] = tmp;
+        lbl_801FB2F0[i] = lbl_801A6CE0;
     }
 }

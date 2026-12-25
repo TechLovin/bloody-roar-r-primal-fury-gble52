@@ -1,12 +1,14 @@
 /* 0x80169FBC-0x8016C470. File name from an assert. */
 #include "common.h"
 #include <math.h>
+#include <dolphin/mtx.h>
+#include "sysdolphin/baselib/generator.h"
 
 extern f32 atan2(f32, f32);
 extern void HSD_JObjSetupMatrixSub(void *);
 extern char lbl_801FF42C;
 extern char lbl_801FF434;
-typedef struct { f32 x, y, z; } A2FC_V;
+typedef Vec A2FC_V;
 typedef struct { u8 p0[4]; void *owner; f32 f8, fC, f10; } A2FC_P;
 typedef struct { u8 p0[0x14]; u32 flags; u8 p18[0x2C]; f32 f44, f48, f4C, f50, f54, f58, f5C, f60, f64, f68, f6C, f70; } A2FC_B;
 typedef struct { u8 p0[0x10]; A2FC_B *f10; u8 p14[2]; u16 f16; u8 p18[0xC]; f32 f24, f28, f2C, f30, f34, f38; u8 p3C[0x18]; A2FC_P *f54; u8 p58[8]; f32 f60, f64, f68; } A2FC_O;
@@ -31,7 +33,7 @@ typedef struct RefObj { u8 pad[4]; u16 refs; } RefObj;
 void __assert(void *, int, void *);
 extern s16 lbl_80200056;
 extern u16 lbl_8020005C;
-extern s32 lbl_80200068;
+extern void (*lbl_80200068)(void *, Mtx);
 extern void (*lbl_8020006C)(void *);
 extern RefObj *lbl_80200070;
 extern s32 lbl_80200074;
@@ -86,9 +88,6 @@ s32 HSD_MemAlloc(s32 arg0);
 f32 HSD_Randf(void);
 void __assert(void *a, int b, void *c);
 
-struct PoolNode *next;
-
-u8 pad[0x19];
 void fn_80165D98(void);
 void fn_80166074(E2 *arg0);
 void HSD_JObjSetupMatrixSub(void *);
@@ -225,30 +224,14 @@ void fn_8016A2A4(void) {
 }
 
 void fn_8016A2FC(A2FC_O *o) {
-    f32 pad1[12];
+    Mtx m;
     A2FC_V v;
-    f32 pad0[3];
+    A2FC_V d;
     A2FC_B *b;
-    f32 a0, a1, a2, b0, b1, b2, c0, c1, c2;
-    f32 x, y, z;
-    s32 r;
-    u32 fl;
     if (o->f16 & 0x200) {
         if ((b = o->f10) != 0) {
-            if (b != 0) {
-                if (b == 0) {
-                    __assert(&lbl_801FF42C, 0x232, &lbl_801FF434);
-                }
-                fl = b->flags;
-                r = 0;
-                if (!(fl & 0x800000)) {
-                    if (fl & 0x40) {
-                        r = 1;
-                    }
-                }
-                if (r != 0) {
-                    HSD_JObjSetupMatrixSub(b);
-                }
+            if (b != 0 && flg2FC(b)) {
+                HSD_JObjSetupMatrixSub(b);
             }
             if ((o->f16 & 0x100) && o->f54 != 0) {
                 if (o->f54->owner == o) {
@@ -263,22 +246,22 @@ void fn_8016A2FC(A2FC_O *o) {
             }
             v.x = b->f44; v.y = b->f54; v.z = b->f64;
             PSVECNormalize(&v, &v);
-            a0 = v.x; a1 = v.y; a2 = v.z;
+            m[0][0] = v.x; m[1][0] = v.y; m[2][0] = v.z;
             v.x = b->f48; v.y = b->f58; v.z = b->f68;
             PSVECNormalize(&v, &v);
-            b0 = v.x; b1 = v.y; b2 = v.z;
+            m[0][1] = v.x; m[1][1] = v.y; m[2][1] = v.z;
             v.x = b->f4C; v.y = b->f5C; v.z = b->f6C;
             PSVECNormalize(&v, &v);
-            c0 = v.x; c1 = v.y; c2 = v.z;
-            x = o->f30; y = o->f34; z = o->f38;
-            o->f30 = a0 * x + b0 * y + c0 * z;
-            o->f34 = a1 * x + b1 * y + c1 * z;
-            o->f38 = a2 * x + b2 * y + c2 * z;
+            m[0][2] = v.x; m[1][2] = v.y; m[2][2] = v.z;
+            d.x = o->f30; d.y = o->f34; d.z = o->f38;
+            o->f30 = m[0][0] * d.x + m[0][1] * d.y + m[0][2] * d.z;
+            o->f34 = m[1][0] * d.x + m[1][1] * d.y + m[1][2] * d.z;
+            o->f38 = m[2][0] * d.x + m[2][1] * d.y + m[2][2] * d.z;
             if ((o->f16 & 0xF) == 1) {
-                x = o->f60; y = o->f64; z = o->f68;
-                o->f60 = b->f44 * x + b->f48 * y + b->f4C * z;
-                o->f64 = b->f54 * x + b->f58 * y + b->f5C * z;
-                o->f68 = b->f64 * x + b->f68 * y + b->f6C * z;
+                d.x = o->f60; d.y = o->f64; d.z = o->f68;
+                o->f60 = b->f44 * d.x + b->f48 * d.y + b->f4C * d.z;
+                o->f64 = b->f54 * d.x + b->f58 * d.y + b->f5C * d.z;
+                o->f68 = b->f64 * d.x + b->f68 * d.y + b->f6C * d.z;
             }
         }
     }
@@ -324,90 +307,478 @@ void *fn_8016A554(void) {
     return n;
 }
 
+extern f32 sin(f32);
+extern f32 cos(f32);
+extern void HSD_CObjGetUpVector(void *, void *);
+extern void fn_80165B48(s32 linkNo, s32 bank, u32 kind, s32 texGroup, void *cmdList, s32 life, s32 a6, void *gp, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, f32 size, f32 grav, f32 fric);
 f32 fn_8016A668(void *arg)
 {
-    char *p = arg;
-    if (*(f32 *)(p + 0xc) < 0.0f) {
-        return 0.0f;
+    extern char lbl_801A83A0[];
+    extern char lbl_801A83AC[];
+    HSD_Generator *gp = arg;
+    f32 len;
+    Vec dir;
+    f32 speed;
+    Vec pos;
+    Vec tmp;
+    Vec vel;
+    Mtx mtx;
+    f32 rx = 0.0f;
+    f32 ry = 0.0f;
+    f32 ang;
+    f32 step;
+    f32 a;
+    f32 r;
+    f32 t;
+    psJObj *jobj;
+
+    if (gp->count < 1.0f) {
+        return gp->count;
     }
-    return 0.0f;
+    dir.x = gp->vx;
+    dir.y = gp->vy;
+    dir.z = gp->vz;
+    speed = sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+    PSMTXIdentity(mtx);
+    if ((gp->type & 0x200) && (jobj = gp->jobj) != NULL) {
+        Mtx jmtx;
+        PSMTXCopy(jobj->mtx, jmtx);
+        if (!(gp->kind & 0x30000)) {
+            vel.x = jmtx[0][0];
+            vel.y = jmtx[1][0];
+            vel.z = jmtx[2][0];
+            PSVECNormalize(&vel, &vel);
+            mtx[0][0] = vel.x;
+            mtx[1][0] = vel.y;
+            mtx[2][0] = vel.z;
+            vel.x = jmtx[0][1];
+            vel.y = jmtx[1][1];
+            vel.z = jmtx[2][1];
+            PSVECNormalize(&vel, &vel);
+            mtx[0][1] = vel.x;
+            mtx[1][1] = vel.y;
+            mtx[2][1] = vel.z;
+            vel.x = jmtx[0][2];
+            vel.y = jmtx[1][2];
+            vel.z = jmtx[2][2];
+            PSVECNormalize(&vel, &vel);
+            mtx[0][2] = vel.x;
+            mtx[1][2] = vel.y;
+            mtx[2][2] = vel.z;
+            mtx[0][3] = mtx[1][3] = mtx[2][3] = 0.0f;
+        }
+    }
+    if (gp->kind & 0x10000) {
+        Vec eye;
+        Vec up;
+        Vec right;
+        if (lbl_80200070 == NULL) {
+            __assert(lbl_801A83A0, 0x204, lbl_801A83AC);
+        }
+        eye.x = ((psCObj *)lbl_80200070)->eyepos->x - gp->x;
+        eye.y = ((psCObj *)lbl_80200070)->eyepos->y - gp->y;
+        eye.z = ((psCObj *)lbl_80200070)->eyepos->z - gp->z;
+        PSVECNormalize(&eye, &eye);
+        HSD_CObjGetUpVector(lbl_80200070, &up);
+        PSVECNormalize(&up, &up);
+        PSVECCrossProduct(&up, &eye, &right);
+        PSVECCrossProduct(&eye, &right, &up);
+        mtx[0][0] = right.x;
+        mtx[1][0] = right.y;
+        mtx[2][0] = right.z;
+        mtx[0][1] = up.x;
+        mtx[1][1] = up.y;
+        mtx[2][1] = up.z;
+        mtx[0][2] = eye.x;
+        mtx[1][2] = eye.y;
+        mtx[2][2] = eye.z;
+    }
+    if ((gp->type & 0xF) != 1 && speed > 1.1920929e-07f) {
+        Vec n;
+        Mtx rot;
+        f32 sx, cx, sy, cy;
+        f32 pitch, yaw, h;
+        n.x = gp->vx;
+        n.y = gp->vy;
+        n.z = gp->vz;
+        PSVECNormalize(&n, &n);
+        if (gen_fabsf(n.z) < 1.17549435e-38f) {
+            if (n.y >= 0.0f) {
+                pitch = 1.5707964f;
+            } else {
+                pitch = -1.5707964f;
+            }
+        } else {
+            pitch = atan2(n.y, n.z);
+        }
+        sx = sin(pitch);
+        cx = cos(pitch);
+        h = n.y * sx + n.z * cx;
+        if (gen_fabsf(h) < 1.17549435e-38f) {
+            if (n.x >= 0.0f) {
+                yaw = 1.5707964f;
+            } else {
+                yaw = -1.5707964f;
+            }
+        } else {
+            yaw = atan2(n.x, h);
+        }
+        sy = sin(yaw);
+        cy = cos(yaw);
+        rot[0][0] = cy;
+        rot[0][1] = 0.0f;
+        rot[0][2] = sy;
+        rot[0][3] = 0.0f;
+        rot[1][0] = -sx * sy;
+        rot[1][1] = cx;
+        rot[1][2] = sx * cy;
+        rot[1][3] = 0.0f;
+        rot[2][0] = -cx * sy;
+        rot[2][1] = -sx;
+        rot[2][2] = cx * cy;
+        rot[2][3] = 0.0f;
+        PSMTXConcat(mtx, rot, mtx);
+    }
+    if ((gp->type & 0xF) == 2) {
+        f32 h;
+        if (gen_fabsf(mtx[2][2]) < 1.17549435e-38f) {
+            if (mtx[1][2] >= 0.0f) {
+                rx = 1.5707964f;
+            } else {
+                rx = -1.5707964f;
+            }
+        } else {
+            rx = atan2(mtx[1][2], mtx[2][2]);
+        }
+        h = mtx[1][2] * sin(rx) + mtx[2][2] * cos(rx);
+        if (gen_fabsf(h) < 1.17549435e-38f) {
+            if (mtx[0][2] >= 0.0f) {
+                ry = 1.5707964f;
+            } else {
+                ry = -1.5707964f;
+            }
+        } else {
+            ry = atan2(mtx[0][2], h);
+        }
+    }
+    if (gp->angle < 0.0f) {
+        switch (gp->type & 0xF) {
+        case 0:
+        case 3:
+        case 4:
+            ang = gp->aux.cone.minAngle + (gp->aux.cone.maxAngle - gp->aux.cone.minAngle) / (s32)gp->count * HSD_Randf();
+            step = (gp->aux.cone.maxAngle - gp->aux.cone.minAngle) / (s32)gp->count;
+            break;
+        case 6:
+        case 7:
+            ang = gp->aux.cone.minAngle + (gp->aux.cone.maxAngle - gp->aux.cone.minAngle) / (s32)gp->count * HSD_Randf();
+            step = (gp->aux.cone.maxAngle - gp->aux.cone.minAngle) / (s32)gp->count;
+            break;
+        case 5:
+        default:
+            ang = 2.0 * (M_PI * HSD_Randf());
+            step = 2.0 * M_PI / (s32)gp->count;
+            break;
+        }
+    }
+    while (gp->count >= 1.0f) {
+        switch (gp->type & 0xF) {
+        case 0:
+        case 3:
+        case 4:
+        case 6:
+        case 7:
+            if (gp->radius < 0.0f) {
+                r = -gp->radius;
+                t = 1.0f;
+            } else {
+                t = HSD_Randf();
+                if ((gp->type & 0xF) == 3 || (gp->type & 0xF) == 4) {
+                    t = sqrtf(t);
+                }
+                r = t * gp->radius;
+            }
+            switch (gp->type & 0xF) {
+            case 6:
+                if (gp->angle < 0.0f) {
+                    ang += step;
+                    if (gen_fabsf(r) < 1.17549435e-38f) {
+                        if (gp->aux.cone.height >= 0.0f) {
+                            a = -gp->angle;
+                        } else {
+                            a = M_PI - gp->angle;
+                        }
+                    } else {
+                        a = M_PI_2 - atan2(gp->aux.cone.height, r) - gp->angle;
+                    }
+                } else {
+                    ang = gp->aux.cone.minAngle + (gp->aux.cone.maxAngle - gp->aux.cone.minAngle) * HSD_Randf();
+                    if (gen_fabsf(r) < 1.17549435e-38f) {
+                        if (gp->aux.cone.height >= 0.0f) {
+                            a = gp->angle;
+                        } else {
+                            a = M_PI + gp->angle;
+                        }
+                    } else {
+                        a = gp->angle + (M_PI_2 - atan2(gp->aux.cone.height, r));
+                    }
+                }
+                break;
+            case 7:
+                if (gp->angle < 0.0f) {
+                    ang += step;
+                    a = M_PI_2 - gp->angle;
+                } else {
+                    ang = gp->aux.cone.minAngle + (gp->aux.cone.maxAngle - gp->aux.cone.minAngle) * HSD_Randf();
+                    a = M_PI_2 + gp->angle;
+                }
+                break;
+            default:
+                if (gp->angle < 0.0f) {
+                    ang += step;
+                    a = t * -gp->angle;
+                } else {
+                    ang = gp->aux.cone.minAngle + (gp->aux.cone.maxAngle - gp->aux.cone.minAngle) * HSD_Randf();
+                    a = t * gp->angle;
+                }
+                break;
+            }
+            pos.x = r * cos(ang);
+            pos.y = r * sin(ang);
+            if ((gp->type & 0xF) == 6 || (gp->type & 0xF) == 7) {
+                pos.z = HSD_Randf();
+                if ((gp->type & 0xF) == 6) {
+                    pos.x *= 1.0f - pos.z;
+                    pos.y *= 1.0f - pos.z;
+                }
+                pos.z *= gp->aux.cone.height;
+            } else {
+                pos.z = 0.0f;
+            }
+            r = speed * sin(a);
+            vel.x = r * cos(ang);
+            vel.y = r * sin(ang);
+            vel.z = speed * cos(a);
+            if ((gp->type & 0xF) == 3) {
+                vel.x *= t;
+                vel.y *= t;
+                vel.z *= t;
+            }
+            PSMTXMultVec(mtx, &pos, &pos);
+            pos.x += gp->x;
+            pos.y += gp->y;
+            pos.z += gp->z;
+            PSMTXMultVec(mtx, &vel, &vel);
+            fn_80165B48(gp->linkNo, gp->bank, gp->kind, gp->texGroup, gp->cmdList, gp->life, 0, gp,
+                        pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, gp->size, gp->grav, gp->fric);
+            break;
+        case 1: {
+            f32 frac = HSD_Randf();
+            pos.x = frac * gp->aux.line.x2;
+            pos.y = frac * gp->aux.line.y2;
+            pos.z = frac * gp->aux.line.z2;
+            PSMTXMultVec(mtx, &pos, &pos);
+            pos.x += gp->x;
+            pos.y += gp->y;
+            pos.z += gp->z;
+            PSMTXMultVec(mtx, &dir, &vel);
+            fn_80165B48(gp->linkNo, gp->bank, gp->kind, gp->texGroup, gp->cmdList, gp->life, 0, gp,
+                        pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, gp->size, gp->grav, gp->fric);
+            break;
+        }
+        case 2:
+            if (gp->radius < 0.0f) {
+                a = 1.0f;
+            } else {
+                a = HSD_Randf();
+            }
+            if (gp->angle < 0.0f) {
+                ang += step;
+            } else {
+                ang = 2.0 * (M_PI * HSD_Randf());
+            }
+            gp->aux.disc.speed = speed;
+            fn_80165B48(gp->linkNo, gp->bank, gp->kind | 4, gp->texGroup, gp->cmdList, gp->life, 0, gp,
+                        0.0f, 0.0f, 0.0f, ang, a, 0.0f, gp->size, rx, ry);
+            break;
+        case 5: {
+            f32 ratio;
+            pos.x = HSD_Randf();
+            pos.y = HSD_Randf();
+            pos.z = HSD_Randf();
+            switch (gp->aux.rect.flag) {
+            case 0:
+                break;
+            case 1:
+                pos.x = pos.x > 0.5f ? 1.0f : 0.0f;
+                break;
+            case 2:
+                pos.y = pos.y > 0.5f ? 1.0f : 0.0f;
+                break;
+            case 3:
+                if (HSD_Randf() > gp->aux.rect.x / (gp->aux.rect.x + gp->aux.rect.y)) {
+                    pos.y = pos.y > 0.5f ? 1.0f : 0.0f;
+                } else {
+                    pos.x = pos.x > 0.5f ? 1.0f : 0.0f;
+                }
+                break;
+            case 4:
+                pos.z = pos.z > 0.5f ? 1.0f : 0.0f;
+                break;
+            case 5:
+                if (HSD_Randf() > gp->aux.rect.x / (gp->aux.rect.x + gp->aux.rect.z)) {
+                    pos.z = pos.z > 0.5f ? 1.0f : 0.0f;
+                } else {
+                    pos.x = pos.x > 0.5f ? 1.0f : 0.0f;
+                }
+                break;
+            case 6:
+                if (HSD_Randf() > gp->aux.rect.y / (gp->aux.rect.y + gp->aux.rect.z)) {
+                    pos.z = pos.z > 0.5f ? 1.0f : 0.0f;
+                } else {
+                    pos.y = pos.y > 0.5f ? 1.0f : 0.0f;
+                }
+                break;
+            case 7: {
+                f32 p = HSD_Randf();
+                f32 scale = 1.0f / (gp->aux.rect.x * (gp->aux.rect.y + gp->aux.rect.z) + gp->aux.rect.y * gp->aux.rect.z);
+                if (p < scale * (gp->aux.rect.x * gp->aux.rect.y)) {
+                    pos.z = pos.z > 0.5f ? 1.0f : 0.0f;
+                } else if (p > 1.0f - scale * (gp->aux.rect.x * gp->aux.rect.z)) {
+                    pos.y = pos.y > 0.5f ? 1.0f : 0.0f;
+                } else {
+                    pos.x = pos.x > 0.5f ? 1.0f : 0.0f;
+                }
+                break;
+            }
+            }
+            pos.x -= 0.5f;
+            pos.y -= 0.5f;
+            pos.z -= 0.5f;
+            tmp.x = gp->aux.rect.mtx[0][0] * pos.x + gp->aux.rect.mtx[1][0] * pos.y + gp->aux.rect.mtx[2][0] * pos.z;
+            tmp.y = gp->aux.rect.mtx[0][1] * pos.x + gp->aux.rect.mtx[1][1] * pos.y + gp->aux.rect.mtx[2][1] * pos.z;
+            tmp.z = gp->aux.rect.mtx[0][2] * pos.x + gp->aux.rect.mtx[1][2] * pos.y + gp->aux.rect.mtx[2][2] * pos.z;
+            PSMTXMultVec(mtx, &tmp, &pos);
+            pos.x += gp->x;
+            pos.y += gp->y;
+            pos.z += gp->z;
+            len = sqrtf(gp->aux.rect.mtx[2][0] * gp->aux.rect.mtx[2][0] + gp->aux.rect.mtx[2][1] * gp->aux.rect.mtx[2][1] + gp->aux.rect.mtx[2][2] * gp->aux.rect.mtx[2][2]);
+            ratio = speed / len;
+            vel.x = gp->aux.rect.mtx[2][0] * ratio;
+            vel.y = gp->aux.rect.mtx[2][1] * ratio;
+            vel.z = gp->aux.rect.mtx[2][2] * ratio;
+            PSMTXMultVec(mtx, &vel, &vel);
+            fn_80165B48(gp->linkNo, gp->bank, gp->kind, gp->texGroup, gp->cmdList, gp->life, 0, gp,
+                        pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, gp->size, gp->grav, gp->fric);
+            break;
+        }
+        case 8: {
+            f32 lat, lon;
+            f32 radius;
+            if (0.0f == gp->aux.sphere.latRange) {
+                lat = M_PI * sqrtf(HSD_Randf());
+            } else {
+                lat = gp->aux.sphere.latRange * sqrtf(HSD_Randf());
+            }
+            lon = 2.0 * (M_PI * HSD_Randf());
+            radius = gp->radius;
+            if (radius < 0.0f) {
+                r = -radius;
+            } else {
+                r = radius * sqrtf(HSD_Randf());
+            }
+            vel.x = sin(lat) * cos(lon);
+            vel.y = sin(lat) * sin(lon);
+            vel.z = cos(lat);
+            PSMTXMultVec(mtx, &vel, &pos);
+            vel.x = pos.x * gp->aux.sphere.speed;
+            vel.y = pos.y * gp->aux.sphere.speed;
+            vel.z = pos.z * gp->aux.sphere.speed;
+            if (gp->radius >= 0.0f && gp->aux.sphere.speed < 0.0f) {
+                f32 ratio = r / gp->radius;
+                vel.x *= ratio;
+                vel.y *= ratio;
+                vel.z *= ratio;
+            }
+            pos.x = r * pos.x + gp->x;
+            pos.y = r * pos.y + gp->y;
+            pos.z = r * pos.z + gp->z;
+            fn_80165B48(gp->linkNo, gp->bank, gp->kind, gp->texGroup, gp->cmdList, gp->life, 0, gp,
+                        pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, gp->size, gp->grav, gp->fric);
+            break;
+        }
+        default:
+            if (lbl_80200068 != NULL) {
+                lbl_80200068(gp, mtx);
+            }
+            break;
+        }
+        gp->count -= 1.0f;
+    }
+    return gp->count;
 }
 
 extern f32 HSD_Randf();
 extern f32 fn_8016A668(void *);
 extern f32 HSD_Randf(void);
 void fn_8016B984(u32 mask) {
-    extern f32 lbl_80201F48;
-    extern f32 lbl_80201F4C;
-    char *cur;
-    f32 lim, zero;
+    HSD_Generator *gp;
     while ((u32)lbl_80200074 != 0) {
-        char *o = *(char **)(lbl_80200074 + 4);
-        fn_8016A2FC((A2FC_O *)o);
+        HSD_Generator *child = *(HSD_Generator **)(lbl_80200074 + 4);
+        fn_8016A2FC((A2FC_O *)child);
         lbl_80200074 = HSD_SListRemove((s32 *)lbl_80200074);
-        if (*(void **)(o + 0x10) != NULL) {
-            HSD_JObjUnref(*(void **)(o + 0x10));
-            *(void **)(o + 0x10) = NULL;
+        if (child->jobj != NULL) {
+            HSD_JObjUnref(child->jobj);
+            child->jobj = NULL;
         }
     }
-    cur = lbl_8020007C;
+    gp = lbl_8020007C;
     lbl_80200078 = NULL;
-    zero = lbl_80201F48;
-    lim = lbl_80201F4C;
-    while (cur != NULL) {
-        if (mask & (1 << (*(u8 *)(cur + 0x19) + 0x10))) {
-            lbl_80200078 = cur;
-            cur = *(char **)cur;
-        } else if (*(u32 *)(cur + 4) & 0x800) {
-            lbl_80200078 = cur;
-            cur = *(char **)cur;
+    while (gp != NULL) {
+        if (mask & (1 << (gp->linkNo + 0x10))) {
+            lbl_80200078 = gp;
+            gp = gp->next;
+        } else if (gp->kind & 0x800) {
+            lbl_80200078 = gp;
+            gp = gp->next;
         } else {
-            if (*(u16 *)(cur + 0x16) & 0x200) {
-                char *p;
-                if ((p = *(char **)(cur + 0x10)) != NULL) {
-                    if (p != NULL) {
-                        if (flg2FC((A2FC_B *)p) != 0) {
-                            HSD_JObjSetupMatrixSub(p);
-                        }
+            if (gp->type & 0x200) {
+                void *jobj;
+                if ((jobj = gp->jobj) != NULL) {
+                    if (jobj != NULL && flg2FC(jobj)) {
+                        HSD_JObjSetupMatrixSub(jobj);
                     }
-                    if ((*(u16 *)(cur + 0x16) & 0x100) && *(char **)(cur + 0x54) != NULL) {
-                        char *t = *(char **)(cur + 0x54);
-                        if (*(char **)(t + 4) == cur) {
-                            *(f32 *)(t + 8) = *(f32 *)(*(char **)(cur + 0x10) + 0x50);
-                            *(f32 *)(*(char **)(cur + 0x54) + 0xC) = *(f32 *)(*(char **)(cur + 0x10) + 0x60);
-                            *(f32 *)(*(char **)(cur + 0x54) + 0x10) = *(f32 *)(*(char **)(cur + 0x10) + 0x70);
+                    if ((gp->type & 0x100) && gp->appsrt != NULL) {
+                        if (gp->appsrt->gp == gp) {
+                            gp->appsrt->x = ((psJObj *)gp->jobj)->mtx[0][3];
+                            gp->appsrt->y = ((psJObj *)gp->jobj)->mtx[1][3];
+                            gp->appsrt->z = ((psJObj *)gp->jobj)->mtx[2][3];
                         }
                     } else {
-                        *(f32 *)(cur + 0x24) = *(f32 *)(*(char **)(cur + 0x10) + 0x50);
-                        *(f32 *)(cur + 0x28) = *(f32 *)(*(char **)(cur + 0x10) + 0x60);
-                        *(f32 *)(cur + 0x2C) = *(f32 *)(*(char **)(cur + 0x10) + 0x70);
+                        gp->x = ((psJObj *)gp->jobj)->mtx[0][3];
+                        gp->y = ((psJObj *)gp->jobj)->mtx[1][3];
+                        gp->z = ((psJObj *)gp->jobj)->mtx[2][3];
                     }
                 }
             }
-            {
-                f32 s = *(f32 *)(cur + 8);
-                if (s < zero) {
-                    *(f32 *)(cur + 0xC) = *(f32 *)(cur + 0xC) - s;
-                } else {
-                    *(f32 *)(cur + 0xC) = *(f32 *)(cur + 8) * HSD_Randf() + *(f32 *)(cur + 0xC);
-                }
+            if (gp->random < 0.0f) {
+                gp->count -= gp->random;
+            } else {
+                gp->count += gp->random * HSD_Randf();
             }
-            if (*(f32 *)(cur + 0xC) >= lim) {
-                *(f32 *)(cur + 0xC) = fn_8016A668(cur);
+            if (gp->count >= 1.0f) {
+                gp->count = fn_8016A668(gp);
             }
-            {
-                u16 c = *(u16 *)(cur + 0x14);
-                if (c != 0 && (*(u16 *)(cur + 0x14) = c - 1, (u16)(c - 1) == 0)) {
-                    lbl_80200078 = fn_8016A0D4(cur, lbl_80200078);
-                    if (lbl_80200078 != NULL) {
-                        cur = *(char **)lbl_80200078;
-                    } else {
-                        cur = lbl_8020007C;
-                    }
+            if (gp->genLife != 0 && --gp->genLife == 0) {
+                lbl_80200078 = fn_8016A0D4(gp, lbl_80200078);
+                if (lbl_80200078 != NULL) {
+                    gp = ((HSD_Generator *)lbl_80200078)->next;
                 } else {
-                    lbl_80200078 = cur;
-                    cur = *(char **)cur;
+                    gp = lbl_8020007C;
                 }
+            } else {
+                lbl_80200078 = gp;
+                gp = gp->next;
             }
         }
     }
@@ -435,99 +806,6 @@ void *fn_8016BBD8(s32 a, s32 b, s32 c, RefObj *obj) {
     }
     *(u16 *)(r + 0x16) |= 0x200;
     return r;
-}
-
-typedef struct HSD_psTexGroup {
-    u32 num;
-    s32 fmt;
-    s32 tlutfmt;
-    u32 width;
-    u32 height;
-    u16 unk14;
-    u16 palnum;
-    void *texTable[1];
-} HSD_psTexGroup;
-
-typedef struct HSD_psAppSRT {
-    struct HSD_psAppSRT *next;
-    struct HSD_Generator *gp;
-    u8 pad8[0x9A];
-    u8 billboard;
-} HSD_psAppSRT;
-
-/* A generator as stored in a particle bank. */
-typedef struct HSD_psCmdList {
-    u16 type;
-    u16 texGroup;
-    u16 genLife;
-    u16 life;
-    u32 kind;
-    f32 grav;
-    f32 fric;
-    f32 vx, vy, vz;
-    f32 radius;
-    f32 angle;
-    f32 random;
-    f32 size;
-    f32 param1;
-    f32 param2;
-    f32 param3;
-    u8 cmdList[1];
-} HSD_psCmdList;
-
-typedef struct HSD_Generator {
-    struct HSD_Generator *next;
-    u32 kind;
-    f32 random;
-    f32 count;
-    void *jobj;
-    u16 genLife;
-    u16 type;
-    u8 bank;
-    u8 linkNo;
-    u8 texGroup;
-    u8 pad1B;
-    u16 idnum;
-    u16 life;
-    u8 *cmdList;
-    f32 x, y, z;
-    f32 vx, vy, vz;
-    f32 grav;
-    f32 fric;
-    f32 size;
-    f32 radius;
-    f32 angle;
-    s32 numChild;
-    HSD_psAppSRT *appsrt;
-    void *userfunc;
-    u8 pad5C[4];
-    union {
-        struct {
-            f32 minAngle;
-            f32 maxAngle;
-            f32 height;
-        } cone;
-        struct {
-            f32 x2, y2, z2;
-        } line;
-        struct {
-            f32 x, y, z;
-            f32 mtx[3][3];
-            u16 flag;
-        } rect;
-        struct {
-            f32 speed;
-            f32 latMid;
-            f32 latRange;
-            f32 lonMid;
-            f32 lonRange;
-        } sphere;
-    } aux;
-} HSD_Generator;
-
-static inline f32 gen_fabsf(f32 v) {
-    *(u32 *)&v &= 0x7FFFFFFF;
-    return v;
 }
 
 void *fn_8016BC70(s32 linkNo, s32 bank, s32 id) {
@@ -698,40 +976,64 @@ void *fn_8016C2C8(s32 a, s32 b, s32 c, RefObj *obj) {
     return r;
 }
 
-void fn_8016C370(int argi) {
+/* object.h reference counting */
+#define HSD_OBJ_NOREF ((u16) -1)
+
+typedef struct HSD_Obj HSD_Obj;
+
+typedef struct HSD_ObjInfo {
+    /* 0x00 */ u8 pad0[0x30];
+    /* 0x30 */ void (*release)(HSD_Obj *);
+    /* 0x34 */ void (*destroy)(HSD_Obj *);
+} HSD_ObjInfo;
+
+struct HSD_Obj {
+    /* 0x00 */ HSD_ObjInfo *class_info;
+    /* 0x04 */ u16 ref_count;
+};
+
+static inline BOOL ref_DEC(void *o) {
+    BOOL ret;
+    if ((ret = (((HSD_Obj *) o)->ref_count == HSD_OBJ_NOREF))) {
+        return ret;
+    }
+    return ((HSD_Obj *) o)->ref_count-- == 0;
+}
+
+static inline void ref_INC(void *o) {
     extern char lbl_801A83FC[];
     extern char lbl_801A8408[];
-    RefObj *arg = (RefObj *)argi;
-    RefObj *old;
-    u16 *c;
-    u16 cur;
-    s32 z;
-    if ((old = lbl_80200070) != NULL) {
-        if (old != NULL) {
-            c = &old->refs;
-            cur = *c;
-            z = cur == 0xFFFF;
-            switch (z) {
-            case 0:
-                *c = cur - 1;
-                z = cur == 0;
-                break;
-            default:
-                break;
-            }
-            if (z != 0 && old != NULL) {
-                void **o = (void **)old;
-                ((void (*)(void *))(*(void ***)o)[0x30 / 4])(o);
-                ((void (*)(void *))(*(void ***)o)[0x34 / 4])(o);
-            }
-        }
-    }
-    if (arg != NULL && lbl_80200070 != NULL) {
-        u16 *r = &lbl_80200070->refs;
-        (*r)++;
-        if (*r == 0xFFFF) {
+    if (o != NULL) {
+        ((HSD_Obj *) o)->ref_count++;
+        if (((HSD_Obj *) o)->ref_count == HSD_OBJ_NOREF) {
             __assert(lbl_801A83FC, 0x5D, lbl_801A8408);
         }
     }
-    lbl_80200070 = arg;
+}
+
+static inline void hsdDelete(void *o) {
+    if (o != NULL) {
+        ((HSD_Obj *) o)->class_info->release(o);
+        ((HSD_Obj *) o)->class_info->destroy(o);
+    }
+}
+
+static inline void HSD_CObjUnref(void *cobj) {
+    if (cobj != NULL) {
+        if (ref_DEC(cobj)) {
+            hsdDelete(cobj);
+        }
+    }
+}
+
+void fn_8016C370(int argi) {
+    RefObj *cobj = (RefObj *)argi;
+
+    if (lbl_80200070 != NULL) {
+        HSD_CObjUnref(lbl_80200070);
+    }
+    if (cobj != NULL) {
+        ref_INC(lbl_80200070);
+    }
+    lbl_80200070 = cobj;
 }

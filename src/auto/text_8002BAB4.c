@@ -8,15 +8,35 @@ typedef struct HudCtr {
     HudIcon *a; HudIcon *b; HudIcon *c; s32 unkC; s32 unk10; s32 unk14; s32 unk18; s32 unk1C;
     s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40;
 } HudCtr;
-typedef struct HudSrc { u8 pad0[0x120]; u32 unk120; u32 unk124; u8 pad128[0x1c]; s16 unk144; s16 unk146; u8 pad148[0xf8]; s32 unk240; s32 unk244; u8 pad248[8]; s32 unk250; s32 unk254; } HudSrc;
+typedef struct HudSrc { u8 pad0[0x20]; s32 unk20; u8 pad24[0xfc]; u32 unk120; u32 unk124; u8 pad128[0x1c]; s16 unk144; s16 unk146; u8 pad148[0xf8]; s32 unk240; s32 unk244; u8 pad248[8]; s32 unk250; s32 unk254; u8 pad258[8]; s32 unk260; } HudSrc;
 typedef struct HudBar {
-    u8 pad0[8]; s32 unk8; u8 padC[0x18]; s32 unk24; u8 pad28[0x14]; s32 unk3C; s32 unk40; u8 pad44[8];
+    u8 pad0[4]; u32 flags; s32 unk8; u8 padC[4]; s32 unk10; s32 unk14; s32 unk18; u8 pad1C[8]; s32 unk24; u8 pad28[0x14]; s32 unk3C; s32 unk40; u8 pad44[8];
     s32 unk4C; s32 unk50; u8 pad54[4]; s32 unk58; u8 pad5C[8]; s32 unk64; s32 unk68; u8 pad6C[4]; s32 unk70;
     u8 pad74[0x20]; f32 unk94; u8 pad98[0x14]; f32 unkAC; u8 padB0[4]; f32 unkB4; f32 unkB8; f32 unkBC; f32 unkC0;
     f32 unkC4; f32 unkC8; f32 unkCC; f32 unkD0;
 } HudBar;
 typedef struct HudGauge { HudBar *a; HudBar *b; HudBar *c; s32 unkC; } HudGauge;
-typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; HudGauge g0; HudGauge g1; u8 pad30[0x88]; HudCtr c1; } HudSelf;
+/* Beast gauge: the bar, its two icons and the animations they switch between. */
+typedef struct HudBeast {
+    HudBar *bar; HudBar *b; HudBar *c; s32 unkC; s32 unk10; s32 unk14; s32 unk18; s32 unk1C;
+    s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40;
+} HudBeast;
+typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; HudGauge g0; HudGauge g1; HudBeast beast0; HudBeast beast1; HudCtr c1; } HudSelf;
+
+/* Restart the HUD object in the variable `obj` on animation `anim`. */
+#define HUD_SET_ANIM(obj, anim) \
+    do { \
+        (obj)->flags &= ~0x8000; \
+        (obj)->unk10 = (obj)->unk14 = (anim); \
+        (obj)->unk18 = 0; \
+    } while (0)
+
+/* The same for an object that has to be loaded first. */
+#define HUD_SET_ICON_ANIM(icon, anim) \
+    do { \
+        HudBar *_icon = (icon); \
+        HUD_SET_ANIM(_icon, anim); \
+    } while (0)
 
 #define G51F ((s32 *)&lbl_801AAFF8)
 
@@ -63,7 +83,14 @@ s32 *fn_80007F88(s32 arg0, void *arg1, s32 arg2);
 void fn_800085D0();
 extern u8 lbl_801AA6A0[];
 extern u8 lbl_801AA6A0[];
-extern u8 lbl_801A8C74[];
+/* One controller's input this frame. */
+typedef struct PadInput {
+    u8 pad0[0x24];
+    u32 held;
+    u32 pressed;
+    u8 pad2C[0x14];
+} PadInput;
+extern PadInput lbl_801A8C74[];
 void *fn_8002BAB4(s32 arg0, s32 arg1) {
     void *r;
     switch (arg0) {
@@ -112,6 +139,7 @@ s32 fn_8002BBA8(s32 *arg0, u32 arg1) {
     }
     switch (arg0[0]) {
     case 0xF2: case 0xF3: case 0xF4: case 0xF5: case 0xF6: case 0xF7:
+        (void)arg0[0];
         break;
     case 0:
         arg0[0] = 1;
@@ -239,8 +267,40 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
     }
 }
 
+/* Clear the counters and gauges of both players. */
+static inline void hudReset(S8002BD0C *p) {
+    p->unk4 = 0;
+    memset(p->unk150, 0, 0x64);
+    memset(p->unk1BC, 0, 0x64);
+    p->unk14C = 0;
+    p->unk148 = 0;
+    p->unk144 = 0;
+    p->unk1B8 = 0;
+    p->unk1B4 = 0;
+    p->unkF8 = 0;
+    p->unkF4 = 0;
+    p->unkF0 = 0;
+    p->unkEC = 0;
+    p->unkE8 = 0;
+    p->unkE4 = 0;
+    p->unkE0 = 0;
+    p->unkDC = 0;
+    p->unkD8 = 0;
+    p->unk13C = 0;
+    p->unk138 = 0;
+    p->unk134 = 0;
+    p->unk130 = 0;
+    p->unk12C = 0;
+    p->unk128 = 0;
+    p->unk124 = 0;
+    p->unk120 = 0;
+    p->unk11C = 0;
+    fn_80036C2C(p->unk8, 0xC8);
+    fn_80036C2C(p->unkC, 0xC8);
+}
+
 s32 fn_8002BD0C(S8002BD0C *p, u32 arg) {
-    s32 pad[2];
+    u32 *player;
     if (arg != 0) {
         if (arg & 1) {
             p->state = 0xF0;
@@ -249,44 +309,21 @@ s32 fn_8002BD0C(S8002BD0C *p, u32 arg) {
         return 0;
     }
     switch (p->state) {
+    case 0xF2: case 0xF3: case 0xF4: case 0xF5: case 0xF6: case 0xF7:
+        (void)p->state;
+        break;
     case 0:
         p->state = 1;
         break;
     case 1:
-        p->unk140 = (*(u32 **)((char *)&lbl_801AAFF8 + 0x668))[0] & 2 ? 1 : 0;
+        player = *(u32 **)((char *)&lbl_801AAFF8 + 0x668);
+        p->unk140 = player[0] & 2 ? 1 : 0;
         p->state = 2;
         break;
     case 2:
         if (lbl_801AA1F8[0] == 0) {
             if (lbl_801A8C34[10] & 0x100000) {
-                p->unk4 = 0;
-                memset(p->unk150, 0, 0x64);
-                memset(p->unk1BC, 0, 0x64);
-                p->unk14C = 0;
-                p->unk148 = 0;
-                p->unk144 = 0;
-                p->unk1B8 = 0;
-                p->unk1B4 = 0;
-                p->unkF8 = 0;
-                p->unkF4 = 0;
-                p->unkF0 = 0;
-                p->unkEC = 0;
-                p->unkE8 = 0;
-                p->unkE4 = 0;
-                p->unkE0 = 0;
-                p->unkDC = 0;
-                p->unkD8 = 0;
-                p->unk13C = 0;
-                p->unk138 = 0;
-                p->unk134 = 0;
-                p->unk130 = 0;
-                p->unk12C = 0;
-                p->unk128 = 0;
-                p->unk124 = 0;
-                p->unk120 = 0;
-                p->unk11C = 0;
-                fn_80036C2C(p->unk8, 0xC8);
-                fn_80036C2C(p->unkC, 0xC8);
+                hudReset(p);
             }
             fn_8002BEEC(p);
             fn_8002C48C(p);
@@ -299,15 +336,6 @@ s32 fn_8002BD0C(S8002BD0C *p, u32 arg) {
     case 0xF1:
         p->state = -1;
         fn_800085D0(p);
-        break;
-    case 0xF2:
-    case 0xF3:
-    case 0xF4:
-    case 0xF5:
-    case 0xF6:
-    case 0xF7:
-        break;
-    default:
         break;
     }
     return 0;
@@ -428,180 +456,154 @@ void fn_8002BEEC(void *arg) {
     }
 }
 
-void fn_8002C48C(void *this) {
-    extern f32 lbl_802004B0, lbl_802004BC, lbl_802004C0, lbl_802004D0, lbl_802004D4, lbl_802004D8, lbl_802004DC, lbl_802004E0;
-    extern f64 lbl_802004E8;
-    u8 *a = (u8 *)this + 0x30;
-    u8 *p = FLD(this, 0x30, u8 *);
-    u8 *e = FLD(this, 8, u8 *);
-    u32 fl = FLD(this, 4, u32);
-    if (!(fl & 0x10)) {
-        if (FLD(e, 0x20, s32) != 0) {
-            f32 t = lbl_802004D0 * (f32)FLD(e, 0x260, s32);
-            f32 u = lbl_802004BC - t;
-            f32 w = lbl_802004D4 * (lbl_802004B0 * t);
-            FLD(p, 0xAC, f32) = u;
-            FLD(p, 0x94, f32) = u;
-            FLD(p, 0x64, s32) = (s32)w;
-            FLD(p, 0x4C, s32) = (0x8F - (s32)w) << 16;
-            {
-                s32 k = FLD(e, 0x20, s32);
-                if (k == 0x31 && !(FLD(this, 4, u32) & 8)) {
-                    SETV(FLD(a, 4, u8 *), FLD(a, 0x18, s32));
-                    SETV(p, FLD(a, 0x1C, s32));
-                    FLD(this, 4, u32) |= 8;
-                } else if (k == 0x21 && !(FLD(this, 4, u32) & 4)) {
-                    SETV(FLD(a, 4, u8 *), FLD(a, 0x18, s32));
-                    SETV(FLD(a, 8, u8 *), FLD(a, 0x24, s32));
-                    SETV(p, FLD(a, 0x40, s32));
-                    FLD(this, 4, u32) |= 4;
+void fn_8002C48C(void *arg) {
+    HudSelf *self = arg;
+
+    {
+        HudBeast *p = &self->beast0;
+        HudSrc *A = self->x;
+        HudBar *bar = p->bar;
+        f32 t;
+        f32 x;
+
+        if (!(self->flags & 0x10)) {
+            if (A->unk20 != 0) {
+                t = (1.0f / 15359.0f) * (f32)A->unk260;
+                x = 1.2f * (100.0f * t);
+                bar->unk94 = bar->unkAC = 1.0f - t;
+                bar->unk64 = x;
+                bar->unk4C = (0x8F - (s32)x) << 16;
+                if (A->unk20 == 0x31 && !(self->flags & 8)) {
+                    HUD_SET_ICON_ANIM(p->b, p->unk18);
+                    HUD_SET_ANIM(bar, p->unk1C);
+                    self->flags |= 8;
+                } else if (A->unk20 == 0x21 && !(self->flags & 4)) {
+                    HUD_SET_ICON_ANIM(p->b, p->unk18);
+                    HUD_SET_ICON_ANIM(p->c, p->unk24);
+                    HUD_SET_ANIM(bar, p->unk40);
+                    self->flags |= 4;
                 }
-            }
-        } else {
-            s32 v = FLD(e, 0x260, s32);
-            if (v <= 0x1E00) {
-                f32 t = lbl_802004D8 * (f32)v;
-                f32 u = lbl_802004BC - t;
-                f32 w = lbl_802004D4 * (lbl_802004B0 * t);
-                FLD(p, 0xAC, f32) = u;
-                FLD(p, 0x94, f32) = u;
-                FLD(p, 0x64, s32) = (s32)w;
-                FLD(p, 0x4C, s32) = (0x8F - (s32)w) << 16;
-                if (FLD(this, 4, u32) & 3) {
-                    SETV(FLD(a, 4, u8 *), FLD(a, 0x28, s32));
-                    SETV(p, FLD(a, 0x34, s32));
-                    FLD(this, 4, u32) &= ~3;
-                }
-            } else if (v < 0x3BFF) {
-                f32 t = lbl_802004DC * (f32)(v - 0x1E00);
-                f32 u = lbl_802004BC - t;
-                f32 w = lbl_802004D4 * (lbl_802004B0 * t);
-                FLD(p, 0xAC, f32) = u;
-                FLD(p, 0x94, f32) = u;
-                FLD(p, 0x64, s32) = (s32)w;
-                FLD(p, 0x4C, s32) = (0x8F - (s32)w) << 16;
-                if (!(FLD(this, 4, u32) & 1)) {
-                    u8 *o = FLD(a, 4, u8 *);
-                    SETV(o, FLD(a, 0x10, s32));
+            } else {
+                if (A->unk260 <= 0x1E00) {
+                    t = BE_SC(A->unk260, 7680);
+                    x = 1.2f * (100.0f * t);
+                    bar->unk94 = bar->unkAC = 1.0f - t;
+                    bar->unk64 = x;
+                    bar->unk4C = (0x8F - (s32)x) << 16;
+                    if (self->flags & 3) {
+                        HUD_SET_ICON_ANIM(p->b, p->unk28);
+                        HUD_SET_ANIM(bar, p->unk34);
+                        self->flags &= ~3;
+                    }
+                } else if (A->unk260 < 0x3BFF) {
+                    t = (1.0f / 7679.0f) * (f32)(A->unk260 - 0x1E00);
+                    x = 1.2f * (100.0f * t);
+                    bar->unk94 = bar->unkAC = 1.0f - t;
+                    bar->unk64 = x;
+                    bar->unk4C = (0x8F - (s32)x) << 16;
+                    if (!(self->flags & 1)) {
+                        HudBar *o = p->b;
+                        HUD_SET_ANIM(o, p->unk10);
+                        CHK5(o);
+                        HUD_SET_ICON_ANIM(p->c, p->unk1C);
+                        HUD_SET_ANIM(bar, p->unk38);
+                        self->flags |= 1;
+                    }
+                    if (self->flags & 2) {
+                        HUD_SET_ICON_ANIM(p->b, p->unk10);
+                        HUD_SET_ANIM(bar, p->unk38);
+                        self->flags &= ~2;
+                        self->flags |= 1;
+                    }
+                } else if (!(self->flags & 2)) {
+                    HudBar *o = p->b;
+                    HUD_SET_ANIM(o, p->unk14);
                     CHK5(o);
-                    SETV(FLD(a, 8, u8 *), FLD(a, 0x1C, s32));
-                    SETV(p, FLD(a, 0x38, s32));
-                    FLD(this, 4, u32) |= 1;
+                    HUD_SET_ICON_ANIM(p->c, p->unk20);
+                    HUD_SET_ANIM(bar, p->unk3C);
+                    bar->unk94 = bar->unkAC = 0.0f;
+                    bar->unk64 = 0x78;
+                    bar->unk4C = 0x17 << 16;
+                    self->flags |= 2;
                 }
-                if (FLD(this, 4, u32) & 2) {
-                    SETV(FLD(a, 4, u8 *), FLD(a, 0x10, s32));
-                    SETV(p, FLD(a, 0x38, s32));
-                    FLD(this, 4, u32) &= ~2;
-                    FLD(this, 4, u32) |= 1;
+                if (self->flags & 0xC) {
+                    HUD_SET_ANIM(bar, p->unk34);
+                    self->flags &= ~0xF;
                 }
-            } else if (!(fl & 2)) {
-                u8 *o = FLD(a, 4, u8 *);
-                SETV(o, FLD(a, 0x14, s32));
-                CHK5(o);
-                SETV(FLD(a, 8, u8 *), FLD(a, 0x20, s32));
-                SETV(p, FLD(a, 0x3C, s32));
-                FLD(p, 0xAC, f32) = lbl_802004C0;
-                FLD(p, 0x94, f32) = lbl_802004C0;
-                FLD(p, 0x64, s32) = 0x78;
-                FLD(p, 0x4C, s32) = 0x170000;
-                FLD(this, 4, u32) |= 2;
-            }
-            if (FLD(this, 4, u32) & 0xC) {
-                FLD(p, 4, u32) &= ~0x8000;
-                {
-                    s32 _v = FLD(a, 0x34, s32);
-                    FLD(p, 0x14, s32) = _v;
-                    FLD(p, 0x10, s32) = _v;
-                }
-                FLD(p, 0x18, s32) = 0;
-                FLD(this, 4, u32) &= ~0xF;
             }
         }
     }
-    fl = FLD(this, 4, u32);
-    a = (u8 *)this + 0x74;
-    e = FLD(this, 0xC, u8 *);
-    p = FLD(this, 0x74, u8 *);
-    if (!(fl & 0x400)) {
-        if (FLD(e, 0x20, s32) != 0) {
-            f32 t = lbl_802004D0 * (f32)FLD(e, 0x260, s32);
-            f32 w = lbl_802004E0 * (lbl_802004B0 * t);
-            f32 u = (f32)(lbl_802004E8 - (f64)t);
-            FLD(p, 0xAC, f32) = u;
-            FLD(p, 0x94, f32) = u;
-            FLD(p, 0x64, s32) = (s32)w;
-            FLD(p, 0x4C, s32) = (0x1F1 - (s32)w) << 16;
-            {
-                s32 k = FLD(e, 0x20, s32);
-                if (k == 0x31 && !(FLD(this, 4, u32) & 0x200)) {
-                    SETV(FLD(a, 4, u8 *), FLD(a, 0x18, s32));
-                    SETV(p, FLD(a, 0x1C, s32));
-                    FLD(this, 4, u32) |= 0x200;
-                } else if (k == 0x21 && !(FLD(this, 4, u32) & 0x100)) {
-                    SETV(FLD(a, 4, u8 *), FLD(a, 0x18, s32));
-                    SETV(FLD(a, 8, u8 *), FLD(a, 0x24, s32));
-                    SETV(p, FLD(a, 0x40, s32));
-                    FLD(this, 4, u32) |= 0x100;
+    {
+        HudBeast *p = &self->beast1;
+        HudSrc *A = self->y;
+        HudBar *bar = p->bar;
+        f32 t;
+        f32 x;
+
+        if (!(self->flags & 0x400)) {
+            if (A->unk20 != 0) {
+                t = (1.0f / 15359.0f) * (f32)A->unk260;
+                x = -1.2f * (100.0f * t);
+                bar->unk94 = bar->unkAC = 1.0 - t;
+                bar->unk64 = x;
+                bar->unk4C = (0x1F1 - (s32)x) << 16;
+                if (A->unk20 == 0x31 && !(self->flags & 0x200)) {
+                    HUD_SET_ICON_ANIM(p->b, p->unk18);
+                    HUD_SET_ANIM(bar, p->unk1C);
+                    self->flags |= 0x200;
+                } else if (A->unk20 == 0x21 && !(self->flags & 0x100)) {
+                    HUD_SET_ICON_ANIM(p->b, p->unk18);
+                    HUD_SET_ICON_ANIM(p->c, p->unk24);
+                    HUD_SET_ANIM(bar, p->unk40);
+                    self->flags |= 0x100;
                 }
-            }
-        } else {
-            s32 v = FLD(e, 0x260, s32);
-            if (v <= 0x1E00) {
-                f32 t = lbl_802004D8 * (f32)v;
-                f32 w = lbl_802004E0 * (lbl_802004B0 * t);
-                f32 u = (f32)(lbl_802004E8 - (f64)t);
-                FLD(p, 0xAC, f32) = u;
-                FLD(p, 0x94, f32) = u;
-                FLD(p, 0x64, s32) = (s32)w;
-                FLD(p, 0x4C, s32) = (0x1F1 - (s32)w) << 16;
-                if (FLD(this, 4, u32) & 0xC0) {
-                    SETV(FLD(a, 4, u8 *), FLD(a, 0x28, s32));
-                    SETV(p, FLD(a, 0x34, s32));
-                    FLD(this, 4, u32) &= ~0xC0;
-                }
-            } else if (v < 0x3BFF) {
-                f32 t = lbl_802004DC * (f32)(v - 0x1E00);
-                f32 w = lbl_802004E0 * (lbl_802004B0 * t);
-                f32 u = (f32)(lbl_802004E8 - (f64)t);
-                FLD(p, 0xAC, f32) = u;
-                FLD(p, 0x94, f32) = u;
-                FLD(p, 0x64, s32) = (s32)w;
-                FLD(p, 0x4C, s32) = (0x1F1 - (s32)w) << 16;
-                if (!(FLD(this, 4, u32) & 0x40)) {
-                    u8 *o = FLD(a, 4, u8 *);
-                    SETV(o, FLD(a, 0x10, s32));
+            } else {
+                if (A->unk260 <= 0x1E00) {
+                    t = BE_SC(A->unk260, 7680);
+                    x = -1.2f * (100.0f * t);
+                    bar->unk94 = bar->unkAC = 1.0 - t;
+                    bar->unk64 = x;
+                    bar->unk4C = (0x1F1 - (s32)x) << 16;
+                    if (self->flags & 0xC0) {
+                        HUD_SET_ICON_ANIM(p->b, p->unk28);
+                        HUD_SET_ANIM(bar, p->unk34);
+                        self->flags &= ~0xC0;
+                    }
+                } else if (A->unk260 < 0x3BFF) {
+                    t = (1.0f / 7679.0f) * (f32)(A->unk260 - 0x1E00);
+                    x = -1.2f * (100.0f * t);
+                    bar->unk94 = bar->unkAC = 1.0 - t;
+                    bar->unk64 = x;
+                    bar->unk4C = (0x1F1 - (s32)x) << 16;
+                    if (!(self->flags & 0x40)) {
+                        HudBar *o = p->b;
+                        HUD_SET_ANIM(o, p->unk10);
+                        CHK5(o);
+                        HUD_SET_ICON_ANIM(p->c, p->unk1C);
+                        HUD_SET_ANIM(bar, p->unk38);
+                        self->flags |= 0x40;
+                    }
+                    if (self->flags & 0x80) {
+                        HUD_SET_ICON_ANIM(p->b, p->unk10);
+                        HUD_SET_ANIM(bar, p->unk38);
+                        self->flags &= ~0x80;
+                        self->flags |= 0x40;
+                    }
+                } else if (!(self->flags & 0x80)) {
+                    HudBar *o = p->b;
+                    HUD_SET_ANIM(o, p->unk14);
                     CHK5(o);
-                    SETV(FLD(a, 8, u8 *), FLD(a, 0x1C, s32));
-                    SETV(p, FLD(a, 0x38, s32));
-                    FLD(this, 4, u32) |= 0x40;
+                    HUD_SET_ICON_ANIM(p->c, p->unk20);
+                    HUD_SET_ANIM(bar, p->unk3C);
+                    bar->unk94 = bar->unkAC = 0.0f;
+                    bar->unk64 = -0x78;
+                    bar->unk4C = 0x269 << 16;
+                    self->flags |= 0x80;
                 }
-                if (FLD(this, 4, u32) & 0x80) {
-                    SETV(FLD(a, 4, u8 *), FLD(a, 0x10, s32));
-                    SETV(p, FLD(a, 0x38, s32));
-                    FLD(this, 4, u32) &= ~0x80;
-                    FLD(this, 4, u32) |= 0x40;
+                if (self->flags & 0x300) {
+                    HUD_SET_ANIM(bar, p->unk34);
+                    self->flags &= ~0x3C0;
                 }
-            } else if (!(fl & 0x80)) {
-                u8 *o = FLD(a, 4, u8 *);
-                SETV(o, FLD(a, 0x14, s32));
-                CHK5(o);
-                SETV(FLD(a, 8, u8 *), FLD(a, 0x20, s32));
-                SETV(p, FLD(a, 0x3C, s32));
-                FLD(p, 0xAC, f32) = lbl_802004C0;
-                FLD(p, 0x94, f32) = lbl_802004C0;
-                FLD(p, 0x64, s32) = -0x78;
-                FLD(p, 0x4C, s32) = 0x02690000;
-                FLD(this, 4, u32) |= 0x80;
-            }
-            if (FLD(this, 4, u32) & 0x300) {
-                FLD(p, 4, u32) &= ~0x8000;
-                {
-                    s32 _v = FLD(a, 0x34, s32);
-                    FLD(p, 0x14, s32) = _v;
-                    FLD(p, 0x10, s32) = _v;
-                }
-                FLD(p, 0x18, s32) = 0;
-                FLD(this, 4, u32) &= ~0x3C0;
             }
         }
     }
@@ -617,75 +619,83 @@ void fn_8002CE14(void *arg0)
     hudUpdate(self, self->x, self->y, p, 0x800);
 }
 
+/* The last buttons a player pressed, newest at the end. */
+typedef struct KeyLog {
+    s32 player;
+    s32 count;
+    s32 idleTime;
+    u32 held;
+    u32 buttons[0x19];
+} KeyLog;
+
 void fn_8002D4B8(u8 *arg0) {
-    extern u8 lbl_801A8C74[];
-    extern u8 lbl_801AA6A0[];
-    extern u16 fn_8003A930(void *, s32);
     extern void fn_8002D6C8(void *, s32);
     extern void fn_8002D7B8(void *);
-    u32 a, b;
-    u8 *p = arg0 + 0x140;
-    s32 cnt = 0;
-    u8 *tbl = lbl_801AA6A0;
-    s32 m1, m2, m3, m4;
-    s32 r4;
+    u32 held;
     s32 mask = 0xF0F7F;
-    u8 *e = lbl_801A8C74 + (*(s32 *)p << 6);
+    KeyLog *log = (KeyLog *)(arg0 + 0x140);
+    s32 cnt = 0;
+    u32 b10, b20, b40, b80;
+    u32 pressed;
+    u32 flags;
+    u32 dir;
 
-    a = fn_8003A930(tbl + (*(s32 *)p << 4) + 0x914, *(s32 *)(e + 0x24) & mask);
-    b = fn_8003A930(tbl + (*(s32 *)p << 4) + 0x914, *(s32 *)(e + 0x28) & mask);
-    if (*(s32 *)(p + 8) >= 0x3C && b != 0) {
-        memset(p + 0x10, 0, 0x64);
-        *(s32 *)(p + 0xC) = 0;
-        *(s32 *)(p + 4) = 0;
+    held = lbl_801A8C74[log->player].held & mask;
+    pressed = lbl_801A8C74[log->player].pressed & mask;
+    held = fn_8003A930(lbl_801AA6A0 + (log->player << 4) + 0x914, held);
+    pressed = fn_8003A930(lbl_801AA6A0 + (log->player << 4) + 0x914, pressed);
+    if (log->idleTime >= 0x3C && pressed != 0) {
+        memset(log->buttons, 0, sizeof(log->buttons));
+        log->held = 0;
+        log->count = 0;
     }
-    if (b != 0) {
-        *(s32 *)(p + 8) = 0;
-    } else if (*(s32 *)(p + 8) <= 0x3C) {
-        *(s32 *)(p + 8) += 1;
+    if (pressed != 0) {
+        log->idleTime = 0;
+    } else if (log->idleTime <= 0x3C) {
+        log->idleTime++;
     }
-    if (b != 0 || ((a & 0xF) != 0 && (*(u32 *)(p + 0xC) & 0xF) != (a & 0xF))) {
-        u32 lo = a & 0xF;
-        if (lo != 0) cnt = 1;
-        m1 = a & 0x10;
-        if (m1 != 0) cnt++;
-        m2 = a & 0x20;
-        if (m2 != 0) cnt++;
-        m3 = a & 0x40;
-        if (m3 != 0) cnt++;
-        m4 = a & 0x80;
-        if (m4 != 0) cnt++;
-        r4 = ((cnt >= 2) ? 0x80000000 : 0) | lo;
-        if (r4 & 0x7FFFFFFF) {
-            fn_8002D6C8(p, r4);
-            r4 = 0;
+    if (pressed != 0 || ((held & 0xF) != 0 && (log->held & 0xF) != (held & 0xF))) {
+        dir = held & 0xF;
+        if (dir != 0) cnt = 1;
+        b10 = held & 0x10;
+        if (b10 != 0) cnt++;
+        b20 = held & 0x20;
+        if (b20 != 0) cnt++;
+        b40 = held & 0x40;
+        if (b40 != 0) cnt++;
+        b80 = held & 0x80;
+        if (b80 != 0) cnt++;
+        flags = (cnt >= 2) ? 0x80000000 : 0;
+        flags |= dir;
+        if (flags & 0x7FFFFFFF) {
+            fn_8002D6C8(log, flags);
+            flags = 0;
         }
-        if (m1 != 0) {
-            fn_8002D6C8(p, r4 | 0x10);
-            r4 = 0;
+        if (b10 != 0) {
+            fn_8002D6C8(log, flags | 0x10);
+            flags = 0;
         }
-        if (m2 != 0) {
-            fn_8002D6C8(p, r4 | 0x20);
-            r4 = 0;
+        if (b20 != 0) {
+            fn_8002D6C8(log, flags | 0x20);
+            flags = 0;
         }
-        if (m3 != 0) {
-            fn_8002D6C8(p, r4 | 0x40);
-            r4 = 0;
+        if (b40 != 0) {
+            fn_8002D6C8(log, flags | 0x40);
+            flags = 0;
         }
-        if (m4 != 0) {
-            fn_8002D6C8(p, r4 | 0x80);
+        if (b80 != 0) {
+            fn_8002D6C8(log, flags | 0x80);
         }
         if (cnt >= 2) {
-            s32 t = *(s32 *)(p + 4);
-            if (t == 0x19) {
-                *(u32 *)(p + 0x70) |= 0x40000000;
+            if (log->count == 0x19) {
+                log->buttons[0x18] |= 0x40000000;
             } else {
-                *(u32 *)(p + 0xC + t * 4) |= 0x40000000;
+                log->buttons[log->count - 1] |= 0x40000000;
             }
         }
-        *(u32 *)(p + 0xC) = a;
+        log->held = held;
     }
-    fn_8002D7B8(p);
+    fn_8002D7B8(log);
 }
 
 void fn_8002D6C8(s32 *a, s32 v) {
@@ -774,20 +784,22 @@ void fn_8002D7B8(u32 *arg0) {
     }
 }
 
+typedef struct InputLog {
+    u8 pad0[0x74];
+    s32 count;
+    s32 idleTime;
+    u32 buttons[0x19];
+} InputLog;
 extern void fn_8002DBD0(s32 *, s32);
 extern void fn_8002DCC0(void *);
 extern void *memset(void *, int, u32);
 void fn_8002DACC(void *arg0) {
     s32 temp_r3;
+    u8 *temp_r31 = (u8 *)arg0 + 0x140;
     s32 var_r30 = 0;
-    s32 cnt;
-    u8 *temp_r29;
-    u8 *temp_r31;
+    u8 *temp_r29 = ((u8 **)((u8 *)arg0 + 8))[*(s32 *)temp_r31];
 
-    temp_r29 = ((u8 **)((u8 *)arg0 + 8))[*(s32 *)((u8 *)arg0 + 0x140)];
-    cnt = *(s32 *)((u8 *)arg0 + 0x1B8);
-    temp_r31 = (u8 *)arg0 + 0x140;
-    if (cnt >= 0x3C && (*(u32 *)(temp_r29 + 0x120) & 0x80000000)) {
+    if (*(s32 *)(temp_r31 + 0x78) >= 0x3C && (*(u32 *)(temp_r29 + 0x120) & 0x80000000)) {
         memset(temp_r31 + 0x7C, 0, 0x64);
         *(s32 *)(temp_r31 + 0x74) = 0;
     }
@@ -854,68 +866,64 @@ void fn_8002DBD0(s32 *a, s32 arg1) {
 }
 
 void fn_8002DCC0(void *arg0) {
-    extern void fn_800A5ED8(s32, s32);
-    extern void fn_800A5F90(s32, s32, s32);
-    extern void fn_800A600C(s16, s32);
-    extern void fn_800A6038(s32, s32);
-    extern void fn_800A6050(s32);
-    extern void fn_800A6218(void);
-    u32 *p;
-    s32 y;
+    InputLog *log = arg0;
     s32 i;
+
     fn_800A5ED8(0, 4);
     fn_800A5F90(0, 0, 0);
     fn_800A600C(0, 0x140);
     fn_800A6038(0x280, 0x28);
     fn_800A6050(0xA1480);
     fn_800A6218();
-    i = 0;
-    p = arg0;
-    y = i * 0x18 + 0x14;
-    do {
-        if (p[0x7C / 4] & 8) {
+    for (i = 0; i < 0x19; i++) {
+        if (log->buttons[i] & 8) {
             fn_800A5ED8(0, 4);
             fn_800A5F90(0, 0, 0);
-            fn_800A600C(y, 0x140);
+            fn_800A600C(i * 0x18 + 0x14, 0x140);
             fn_800A6038(0x18, 0x28);
             fn_800A6050(0xA0A0A080);
             fn_800A6218();
         }
-        if (p[0x7C / 4] & 2) {
+        if (log->buttons[i] & 2) {
             fn_800A5ED8(0x67, 4);
             fn_800A5F90(0, 0x16, 1);
-            fn_800A600C(y, 0x148);
+            fn_800A600C(i * 0x18 + 0x14, 0x148);
             fn_800A6038(0x18, 0x18);
             fn_800A6050(-1);
             fn_800A6218();
         }
-        if (p[0x7C / 4] & 1) {
+        if (log->buttons[i] & 1) {
             fn_800A5ED8(0x67, 4);
             fn_800A5F90(0, 0x11, 2);
-            fn_800A600C(y, 0x140);
+            fn_800A600C(i * 0x18 + 0x14, 0x140);
             fn_800A6038(0x18, 0x18);
             fn_800A6050(-1);
             fn_800A6218();
         }
-        if (p[0x7C / 4] & 4) {
+        if (log->buttons[i] & 4) {
             fn_800A5ED8(0x67, 4);
             fn_800A5F90(0, 0x15, 3);
-            fn_800A600C(y, 0x150);
+            fn_800A600C(i * 0x18 + 0x14, 0x150);
             fn_800A6038(0x18, 0x18);
             fn_800A6050(-1);
             fn_800A6218();
         }
-        i++;
-        p++;
-        y += 0x18;
-    } while (i < 0x19);
+    }
+}
+
+/* Position, size and color of the text printed next. */
+static inline void beginText(s32 x, s32 y, s32 width, s32 height) {
+    fn_800A76F0(x, y);
+    fn_800A711C(width, height, 0);
+    fn_800A73DC(-1);
 }
 
 void fn_8002DE9C(u8 *arg0) {
     s32 v, x, j, i;
     fn_8002DE9C_Ent *ents[2];
     s32 a, n;
-    s32 t;
+    s32 damage;
+    s32 hits;
 
     a = 10;
     for (n = 0; n < 2; n++) {
@@ -931,9 +939,7 @@ void fn_8002DE9C(u8 *arg0) {
     for (i = 0; i < 2; i++) {
         v = 0x87;
         for (j = 0; j < 5; j++) {
-            fn_800A76F0(x, v);
-            fn_800A711C(0xC, 0x10, 0);
-            fn_800A73DC(-1);
+            beginText(x, v, 0xC, 0x10);
             fn_800A6B0C(((s32 (*)[5])lbl_8017E328)[i][j]);
             v += 0x20;
         }
@@ -943,34 +949,23 @@ void fn_8002DE9C(u8 *arg0) {
     ents[1] = (fn_8002DE9C_Ent *)(arg0 + 0xFC);
     x = 0x30;
     for (i = 0; i < 2; i++) {
-        fn_800A76F0(x, 0x97);
-        fn_800A711C(0x10, 0x10, 0);
-        fn_800A73DC(-1);
+        beginText(x, 0x97, 0x10, 0x10);
         fn_800A6CD8(ents[i]->unk2C, 0x25);
-        t = ents[i]->unk34;
-        if (t > 99999) t = 99999;
-        v = t;
-        fn_800A76F0(x, 0xB7);
-        fn_800A711C(0x10, 0x10, 0);
-        fn_800A73DC(-1);
+        damage = ents[i]->unk34;
+        if (damage > 99999) damage = 99999;
+        v = damage;
+        beginText(x, 0xB7, 0x10, 0x10);
         fn_800A6CD8(v, 0x25);
-        v = ents[i]->unk38;
-        if (v > 99999) v = 99999;
-        fn_800A76F0(x, 0xD7);
-        fn_800A711C(0x10, 0x10, 0);
-        fn_800A73DC(-1);
+        v = (ents[i]->unk38 > 99999) ? 99999 : ents[i]->unk38;
+        beginText(x, 0xD7, 0x10, 0x10);
         fn_800A6CD8(v, 0x25);
-        v = ents[i]->unk3C;
-        if (v > 99999) v = 99999;
-        fn_800A76F0(x, 0xF7);
-        fn_800A711C(0x10, 0x10, 0);
-        fn_800A73DC(-1);
+        v = (ents[i]->unk3C > 99999) ? 99999 : ents[i]->unk3C;
+        beginText(x, 0xF7, 0x10, 0x10);
         fn_800A6CD8(v, 0x25);
-        v = ents[i]->unk24;
-        if (v > 99) v = 99;
-        fn_800A76F0(x, 0x117);
-        fn_800A711C(0x10, 0x10, 0);
-        fn_800A73DC(-1);
+        hits = ents[i]->unk24;
+        if (hits > 99) hits = 99;
+        v = hits;
+        beginText(x, 0x117, 0x10, 0x10);
         fn_800A6CD8(v, 0x25);
         x = 0x200;
     }

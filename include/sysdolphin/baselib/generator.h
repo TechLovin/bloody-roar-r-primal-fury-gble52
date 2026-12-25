@@ -1,0 +1,119 @@
+#ifndef SYSDOLPHIN_GENERATOR_H
+#define SYSDOLPHIN_GENERATOR_H
+
+#include "common.h"
+
+typedef struct HSD_psTexGroup {
+    u32 num;
+    s32 fmt;
+    s32 tlutfmt;
+    u32 width;
+    u32 height;
+    u16 unk14;
+    u16 palnum;
+    void *texTable[1];
+} HSD_psTexGroup;
+
+typedef struct HSD_psAppSRT {
+    struct HSD_psAppSRT *next;
+    struct HSD_Generator *gp;
+    f32 x, y, z;
+    u8 pad14[0x8E];
+    u8 billboard;
+} HSD_psAppSRT;
+
+/* A generator as stored in a particle bank. */
+typedef struct HSD_psCmdList {
+    u16 type;
+    u16 texGroup;
+    u16 genLife;
+    u16 life;
+    u32 kind;
+    f32 grav;
+    f32 fric;
+    f32 vx, vy, vz;
+    f32 radius;
+    f32 angle;
+    f32 random;
+    f32 size;
+    f32 param1;
+    f32 param2;
+    f32 param3;
+    u8 cmdList[1];
+} HSD_psCmdList;
+
+typedef struct HSD_Generator {
+    struct HSD_Generator *next;
+    u32 kind;
+    f32 random;
+    f32 count;
+    void *jobj;
+    u16 genLife;
+    u16 type;
+    u8 bank;
+    u8 linkNo;
+    u8 texGroup;
+    u8 pad1B;
+    u16 idnum;
+    u16 life;
+    u8 *cmdList;
+    f32 x, y, z;
+    f32 vx, vy, vz;
+    f32 grav;
+    f32 fric;
+    f32 size;
+    f32 radius;
+    f32 angle;
+    s32 numChild;
+    HSD_psAppSRT *appsrt;
+    void *userfunc;
+    u8 pad5C[4];
+    union {
+        struct {
+            f32 minAngle;
+            f32 maxAngle;
+            f32 height;
+        } cone;
+        struct {
+            f32 x2, y2, z2;
+        } line;
+        struct {
+            f32 speed;
+        } disc;
+        struct {
+            f32 x, y, z;
+            f32 mtx[3][3];
+            u16 flag;
+        } rect;
+        struct {
+            f32 speed;
+            f32 latMid;
+            f32 latRange;
+            f32 lonMid;
+            f32 lonRange;
+        } sphere;
+    } aux;
+} HSD_Generator;
+
+/* The parts of the camera and joint objects the particle code reads. */
+typedef struct psWObj {
+    u8 pad0[0xC];
+    f32 x, y, z;
+} psWObj;
+
+typedef struct psCObj {
+    u8 pad0[0x24];
+    psWObj *eyepos;
+} psCObj;
+
+typedef struct psJObj {
+    u8 pad0[0x44];
+    f32 mtx[3][4];
+} psJObj;
+
+static inline f32 gen_fabsf(f32 v) {
+    *(u32 *)&v &= 0x7FFFFFFF;
+    return v;
+}
+
+#endif

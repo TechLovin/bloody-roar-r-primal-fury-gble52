@@ -13,7 +13,6 @@ void fn_800A6218(void);
 s32 fn_800E8ADC(void);
 int OSDisableInterrupts();
 int OSRestoreInterrupts();
-extern u32 lbl_801A8C34[];
 extern char lbl_801A8760[];
 extern int fn_80007870();
 s32 *fn_80007F88(s32, void *, s32);
@@ -30,10 +29,8 @@ typedef struct ObjA3 {
     void *f10;
 } ObjA3;
 extern s32 fn_80008924(const char *, ...);
-extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA1F8[];
-extern u8 lbl_801FAEA0[];
 void fn_8000709C(void);
 void fn_800070DC(void);
 u8 fn_80007108(void);
@@ -179,76 +176,209 @@ typedef struct MovieInfo {
     s32 unk64;
     s32 unk68;
     s32 unk6C;
-    s32 unk70;
+    void (*unk70)(char *, u8 *, u8 *);
     s32 unk74;
     s32 unk78;
     s32 unk7C;
 } MovieInfo;
 
-s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
-    typedef struct E { s32 w[32]; } E;
-    extern E lbl_8019C438[];
-    extern char lbl_801C6390[];
-    extern u8 lbl_801FAEA0[];
-    extern s32 lbl_801FEEE0;
-    extern s32 lbl_801FEEE4[2];
-    extern u8 lbl_801A8D78[];
-    extern u32 lbl_801A8C34[];
-    extern char lbl_801A8760[];
-    extern s16 lbl_801AA12C[];
-    extern s32 lbl_801FF894;
-    extern s32 lbl_801FF87C, lbl_801FF880, lbl_801FF884, lbl_801FF888, lbl_801FF88C;
-    extern void fn_800098EC();
-    extern void fn_800A3C58(), fn_80007420(), fn_8000709C(), HSD_VISetBlack(), fn_8008F00C();
-    extern void fn_80007108(), fn_80009DF8(), fn_8000D294(), fn_800072EC(), HSD_VISetUserPostRetraceCallback();
-    extern void fn_800EAD6C(), fn_800EAD30(), fn_800EADC0(), fn_800EB5AC(), VISetBlack();
-    extern void fn_8000EA50(), fn_8000EBA0(), VISetNextFrameBuffer(), VIFlush(), VIWaitForRetrace();
-    extern void fn_8000B278(), fn_800EAD50(), fn_80008310(), HSD_GObj_RunProcs(), fn_800EAE44();
-    extern void fn_8008F5E8(), sndStreamFree(), fn_800077F8(), AIRegisterDMACallback();
-    extern void fn_8008E740(), fn_8008E7AC(), fn_800070DC(), fn_80007564(), fn_800A3EA8();
-    extern void fn_800EB07C();
-    extern s32 fn_8000D770(), fn_8000E92C(), fn_800EAA88(), fn_800EACF0();
-    extern void *fn_800EAEB4();
-    extern s32 OSDisableInterrupts(void);
-    extern void OSRestoreInterrupts(s32);
-    E *base = lbl_8019C438;
-    s32 noInit = arg2 & 1;
-    s32 frame = 0;
-    s32 skipped = 0;
-    s32 started;
-    s32 drops;
-    s32 flip;
-    s32 result;
-    s32 ints;
-    s32 i;
-    s32 fb[2];
+void fn_800EB940(char *arg0, u8 *arg1, u8 *arg2);
+void fn_800EBB0C(char *arg0, u8 *arg1, u8 *arg2);
 
-    if (!noInit) {
-        fn_800A3C58(0x100, 1);
-        fn_80007420(0);
-        fn_8000709C();
+/* The 30 movies, twice: the second half uses the other callback. */
+MovieInfo lbl_8019C438[60] = {
+    { "movie/HUDSON_CI_NGC100S0308_33367.H4M", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/alicesnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/bakusnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/bususnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/crosnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/gadosnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/ganesnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/jensnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/shinasnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/sronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/stunsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/urisnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/xionsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/yugosnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/opsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/opsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/plsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/end-rsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/end-rsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/ci-atvisnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EB940, 0x10, 1, 2 },
+    { "movie/HUDSON_CI_NGC100S0308_33367.H4M", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/alicesnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/bakusnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/bususnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/crosnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/gadosnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/ganesnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/jensnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/shinasnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/sronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/stunsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/urisnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/xionsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/yugosnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/opsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/opsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/plsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/end-rsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/end-rsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/ci-atvisnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+    { "movie/ronsnd.h4m", 0x18000, 0x10, 0xC, fn_800EBB0C, 0x10, 1, 2 },
+};
+
+typedef struct SysWork {
+    u8 pad0[0x3C];
+    s32 unk3C;
+    u8 pad40[0x136C - 0x40];
+    s32 unk136C;
+    u32 flags;
+} SysWork;
+
+typedef struct PadInput {
+    u32 flags;
+    f32 stickX;
+    f32 stickY;
+    f32 subStickX;
+    f32 subStickY;
+    f32 analogL;
+    f32 analogR;
+    u32 last;
+    u32 repeat;
+    u32 held;
+    u32 pressed;
+    u32 released;
+    s32 stickLen;
+    s32 unk34;
+    s32 err;
+    s32 resetTimer;
+} PadInput;
+
+static inline s32 currentBuffer(s32 *fb) {
+    extern s32 lbl_801FF894;
+    return fb[lbl_801FF894];
+}
+
+/* Undoes fn_800E7B40: frees the streams and their buffers, restores the DMA callback. */
+static inline void stopMovieAudio(void) {
+    extern s32 lbl_801FF87C, lbl_801FF880, lbl_801FF884, lbl_801FF888, lbl_801FF88C;
+    extern void sndStreamFree();
+    s32 ints;
+
+    sndStreamFree(lbl_801FF87C);
+    sndStreamFree(lbl_801FF880);
+    fn_800077F8(lbl_801A8760, lbl_801FF884);
+    fn_800077F8(lbl_801A8760, lbl_801FF888);
+    ints = OSDisableInterrupts();
+    AIRegisterDMACallback((void *)lbl_801FF88C);
+    OSRestoreInterrupts(ints);
+    fn_8008E740(-1);
+    fn_8008E7AC(-1);
+}
+
+/* Pauses or resumes the movie while the system is halted. */
+static inline void updateMoviePause(u32 *flags) {
+    extern s32 fn_800EACF0();
+    extern void fn_800EAD50();
+
+    *flags |= 4;
+    if (*flags & 0x10) {
+        if (fn_800EACF0() == 0) {
+            fn_800EAD50();
+        } else if (fn_800EACF0() == 1 || fn_800EACF0() == 2) {
+            *flags &= ~4;
+        }
     }
-    HSD_VISetBlack(1);
+    fn_8000B278();
+}
+
+/* Reads the start of the movie file, retrying every frame until the disc is ready. */
+static inline void waitMovieFile(char *name) {
+    extern char lbl_801C6390[];
+    extern void fn_8000D294();
+    extern s32 fn_8000D770();
+
     for (;;) {
         fn_8008F00C();
         fn_80007108();
         fn_80009DF8();
         fn_8000D294(0);
-        if (fn_8000D770(&base[arg0], lbl_801C6390, 0, 0x4000) >= 0) {
+        if (fn_8000D770(name, lbl_801C6390, 0, 0x4000) >= 0) {
             break;
         }
         fn_800072EC();
     }
+}
+
+/* Debug report, compiled out in the release build: only the arguments are evaluated. */
+#define MOVIE_REPORT (void)
+
+/* Plays a movie; returns 1 if the player skipped it. */
+s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
+    extern u8 lbl_801FAEA0[];
+    extern SysWork lbl_801A8D78;
+    extern PadInput lbl_801A8C34[];
+    extern s32 lbl_801FEEE4[2];
+    extern s32 lbl_801FF894;
+    extern void HSD_VISetBlack(), VISetBlack(), VISetNextFrameBuffer(), VIFlush(), HSD_GObj_RunProcs();
+    extern void HSD_VISetUserPostRetraceCallback(), fn_80007420();
+    extern void fn_800EAD6C(), fn_800EAD30(), fn_800EADC0(), fn_800EB07C(), fn_800EB5AC();
+    extern void fn_800EAD50(), fn_800EAE44(), sndStreamFree();
+    extern s32 fn_800EACF0(), fn_8000E92C(), fn_800EAA88();
+    extern void *fn_800EAEB4();
+    s32 flip;
+    s32 drops;
+    s32 started;
+    s32 frame = 0;
+    s32 skipped;
+    s32 i;
+    MovieInfo *movie;
+    s32 fb[2];
+
+    skipped = 0;
+    if (!(arg2 & 1)) {
+        fn_800A3C58(0x100, 1);
+        fn_80007420(0);
+        fn_8000709C();
+    }
+    HSD_VISetBlack(1);
+    movie = &lbl_8019C438[arg0];
+    waitMovieFile(movie->name);
     HSD_VISetBlack(0);
     HSD_VISetUserPostRetraceCallback(fn_800E7D18);
-    fb[0] = *(s32 *)(lbl_801FAEA0 + 0x58);
-    fb[1] = *(s32 *)(lbl_801FAEA0 + 0xB8);
+    for (i = 0; i < 2; i++) {
+        fb[i] = *(s32 *)(lbl_801FAEA0 + i * 0x60 + 0x58);
+    }
     fn_800EB07C();
     started = 0;
-    if (fn_800EAEB4(&base[arg0], base[arg0].w[0x19], base[arg0].w[0x1A], base[arg0].w[0x1B], base[arg0].w[0x1C], base[arg0].w[0x1D]) == 0) {
+    if (fn_800EAEB4(movie->name, lbl_8019C438[arg0].unk64, lbl_8019C438[arg0].unk68, lbl_8019C438[arg0].unk6C, lbl_8019C438[arg0].unk70, lbl_8019C438[arg0].unk74) == NULL) {
+        /* GUESS: a report compiled out of the release build; without it the guard's lone branch goes. */
+        MOVIE_REPORT(movie->name);
         goto end;
     }
-    flip = base[arg0].w[0x1E];
+    flip = lbl_8019C438[(int)arg0].unk78;
     fn_800E7B40();
     drops = 0;
     lbl_801FEEE4[1] = 0;
@@ -261,40 +391,42 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
     }
     lbl_801FF894 = 0;
     for (;;) {
+        s32 result;
+
         fn_8008F00C();
-        result = fn_800EAA88(fb[lbl_801FF894]);
+        result = fn_800EAA88(currentBuffer(fb));
         fn_800EB5AC();
         if (fn_8000E92C() != 0) {
             do {
                 HSD_VISetBlack(0);
                 VISetBlack(0);
-                *(s32 *)(lbl_801A8D78 + 0x3C) = 0;
-                fn_8000EA50(*(s32 *)(lbl_801A8D78 + 0x136C), 0);
+                lbl_801A8D78.unk3C = 0;
+                fn_8000EA50(lbl_801A8D78.unk136C, 0);
                 fn_800072EC();
                 fn_80007108();
                 fn_80009DF8();
-                if (!(*(u32 *)(lbl_801A8D78 + 0x1370) & 2)) {
+                if (!(lbl_801A8D78.flags & 2)) {
                     fn_800EB5AC();
                     fn_8000E92C();
-                    *(u32 *)(lbl_801A8D78 + 0x1370) |= 4;
-                    if (*(u32 *)(lbl_801A8D78 + 0x1370) & 0x10) {
+                    lbl_801A8D78.flags |= 4;
+                    if (lbl_801A8D78.flags & 0x10) {
                         if (fn_800EACF0() == 0) {
                             fn_800EAD50();
                             goto resume;
                         } else if (fn_800EACF0() == 1 || fn_800EACF0() == 2) {
-                            *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
+                            lbl_801A8D78.flags &= ~4;
                             goto resume;
                         }
                     }
                     fn_8000B278();
                 }
-            } while (*(u32 *)(lbl_801A8D78 + 0x1370) & 3);
+            } while (lbl_801A8D78.flags & 3);
             fn_8000EBA0();
         }
     resume:
         switch (result) {
         case 1:
-            VISetNextFrameBuffer(fb[lbl_801FF894]);
+            VISetNextFrameBuffer(currentBuffer(fb));
             VIFlush();
             if (flip != 0) {
                 lbl_801FF894 ^= 1;
@@ -317,16 +449,8 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
         }
         VIWaitForRetrace();
         fn_80007108();
-        *(u32 *)(lbl_801A8D78 + 0x1370) |= 4;
-        if (*(u32 *)(lbl_801A8D78 + 0x1370) & 0x10) {
-            if (fn_800EACF0() == 0) {
-                fn_800EAD50();
-            } else if (fn_800EACF0() == 1 || fn_800EACF0() == 2) {
-                *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
-            }
-        }
-        fn_8000B278();
-        *(s32 *)(lbl_801A8D78 + 0x3C) = 1;
+        updateMoviePause(&lbl_801A8D78.flags);
+        lbl_801A8D78.unk3C = 1;
         fn_80009DF8();
         fn_80008310(0, 5);
         HSD_GObj_RunProcs();
@@ -338,7 +462,7 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
         if (frame > 10) {
             switch (arg1) {
             case 0:
-                if (lbl_801A8C34[10] & 0x100) {
+                if (lbl_801A8C34[0].pressed & 0x100) {
                     if (fn_800EACF0() == 0) {
                         fn_800EAD50();
                     } else if (fn_800EACF0() == 1) {
@@ -346,7 +470,7 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
                         started = 0;
                     }
                 }
-                if (lbl_801A8C34[10] & 0x1000) {
+                if (lbl_801A8C34[0].pressed & 0x1000) {
                     fn_8008F5E8(0x300, 6, 0x7F00, 0);
                     fn_800EAE44();
                     skipped = 1;
@@ -355,8 +479,9 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
                 break;
             case 1:
                 break;
-            case 2:
-                if (lbl_801A8C34[10] & 0x1000) {
+            case 2: {
+                PadInput *pad = lbl_801A8C34;
+                if (pad->pressed & 0x1000) {
                     fn_8008F5E8(0x300, 6, 0x7F00, 0);
                     fn_800EAE44();
                     skipped = 1;
@@ -364,19 +489,12 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
                 }
                 break;
             }
+            }
         }
         frame++;
     }
 stop:
-    sndStreamFree(lbl_801FF87C);
-    sndStreamFree(lbl_801FF880);
-    fn_800077F8(lbl_801A8760, lbl_801FF884);
-    fn_800077F8(lbl_801A8760, lbl_801FF888);
-    ints = OSDisableInterrupts();
-    AIRegisterDMACallback(lbl_801FF88C);
-    OSRestoreInterrupts(ints);
-    fn_8008E740(-1);
-    fn_8008E7AC(-1);
+    stopMovieAudio();
 end:
     HSD_VISetUserPostRetraceCallback(fn_800098EC);
     VIWaitForRetrace();
@@ -392,14 +510,16 @@ end:
         fn_80009DF8();
         fn_800072EC();
     }
-    if (!noInit) {
+    if (!(arg2 & 1)) {
         fn_800070DC();
         fn_80007564();
         fn_800A3EA8();
     }
-    *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
+    lbl_801A8D78.flags &= ~4;
     return skipped;
 }
+extern u8 lbl_801A8D78[];
+extern u32 lbl_801A8C34[];
 
 void *fn_800E828C(void) {
     extern void *lbl_801FEEE4[2];
@@ -418,11 +538,11 @@ u16 fn_800E82AC(void) {
 }
 
 void *fn_800E82B4(s32 arg0) {
-    extern char lbl_8019C438[];
+    extern MovieInfo lbl_8019C438[];
     if (arg0 < 0 || arg0 >= 0x3C) {
         return NULL;
     }
-    return lbl_8019C438 + (arg0 << 7);
+    return &lbl_8019C438[arg0];
 }
 
 s32 fn_800E82E0(s32 *arg0, u32 arg1) {
@@ -475,7 +595,7 @@ s32 fn_800E82E0(s32 *arg0, u32 arg1) {
 s32 fn_800E8448(void *arg0, s32 arg1) {
     typedef struct S { s32 state; u32 flags; s16 h; s16 pad; s32 pad2[3]; s32 idx; s32 pad3; s32 c20; s32 c24; } S;
     typedef struct E { s32 w[32]; } E;
-    extern E lbl_8019C438[];
+    extern MovieInfo lbl_8019C438[];
     extern char lbl_801C6390[];
     extern u32 lbl_801FEEE4[2];
     extern u8 lbl_801A8D78[];
@@ -502,7 +622,7 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
     extern u32 OSDisableInterrupts(void);
     extern void OSRestoreInterrupts(u32);
     S *p = (S *)arg0;
-    E *base = lbl_8019C438;
+    E *base = (E *)lbl_8019C438;
     E *e;
     u32 *gf;
     if ((u32)arg1 != 0) {
@@ -865,7 +985,6 @@ typedef struct Arg800E8F4C { u8 pad[0x24]; s16 id; } Arg800E8F4C;
 #pragma opt_strength_reduction on
 #pragma auto_inline on
 s32 fn_800E8F4C(Arg800E8F4C *arg0, u16 arg1) {
-    extern char lbl_8019E280[];
     extern char lbl_801FEEF0[8];
     extern void fn_80008924(char *, ...);
     extern void fn_8000A720(void *, s32, s32, s32);
@@ -875,7 +994,7 @@ s32 fn_800E8F4C(Arg800E8F4C *arg0, u16 arg1) {
     s32 pad[2];
     switch (arg1) {
     case 0x100:
-        fn_80008924(lbl_8019E280);
+        fn_80008924("    MOVIE MENU\n\n");
         break;
     case 0x1FF:
         break;

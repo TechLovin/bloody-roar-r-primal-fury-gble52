@@ -101,6 +101,49 @@ static inline void vecScale_8008C154(f32 *v, f32 s) {
     v[2] *= s;
 }
 
+/* Sine table lookups, angle in degrees. */
+#define SIN_DEG(deg) (lbl_801FF46C[(((s32)(182.04445f * (deg)) + 2) >> 2) & 0x3FFF])
+#define COS_DEG(deg) (lbl_801FF46C[((((s32)(182.04445f * (deg)) + 2) >> 2) + 0x1000) & 0x3FFF])
+
+typedef struct DebugCamVec {
+    f32 x, y, z;
+} DebugCamVec;
+
+/* Same layout as the debug camera in game/ochi_put.c. */
+typedef struct DebugCam {
+    s32 unk0;
+    s16 mode;
+    DebugCamVec eye;
+    DebugCamVec interest;
+    f32 speed;
+    f32 fov;
+    f32 roll;
+} DebugCam;
+
+/* Field of view in radians. */
+static inline f32 debugCam_getFovRad(DebugCam *cam) {
+    return 0.01745329238474369f * cam->fov;
+}
+
+extern f32 __fabsf(f32);
+
+static inline f32 fabsf_8008BD1C(f32 x) {
+    return __fabsf(x);
+}
+
+static inline f32 sqrt_8008BD1C(f32 d) {
+    volatile f32 y;
+    if (d > 0.0f) {
+        f64 r = __frsqrte(d);
+        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
+        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
+        r = 0.5 * r * (3.0 - ((f64) d * (r * r)));
+        y = (f32) ((f64) d * r);
+        return y;
+    }
+    return d;
+}
+
 void fn_8008B190(void) {
     extern void *fn_8001A3C4(void *, s32);
     extern u8 lbl_80188450[];
@@ -300,19 +343,11 @@ void fn_8008B5F0(void) {
     HSD_CObjGetEyePosition(o, p + 2);
     p[9] = HSD_CObjGetFov(o);
     p[10] = fn_801446C4(o);
-    p[8] = lbl_80200DB0;
+    p[8] = 0.1f;
     GObj_InitUserData(n, 0, fn_8008C338, p);
 }
 
 s32 fn_8008B6FC(void) {
-    extern f32 lbl_80200DB0;
-    extern f32 lbl_80200DB4;
-    extern f32 lbl_80200DB8;
-    extern f32 lbl_80200DBC;
-    extern f32 lbl_80200DC0;
-    extern f32 lbl_80200DC4;
-    extern f32 lbl_80200DC8;
-    extern f32 lbl_80200DCC;
     u8 sp24[12];
     u8 sp14[16];
     f32 v[3];
@@ -324,22 +359,22 @@ s32 fn_8008B6FC(void) {
     HSD_CObjSetProjectionType(o, 1);
     HSD_CObjGetViewportf(o, sp14);
     HSD_CObjGetScissor(o, sp24);
-    HSD_CObjSetViewportfx4(o, lbl_80200DB4, lbl_80200DB8, lbl_80200DB4, lbl_80200DBC);
+    HSD_CObjSetViewportfx4(o, 0.0f, 640.0f, 0.0f, 480.0f);
     HSD_CObjSetScissorx4(o, 0, 0x280, 0, 0x1E0);
     p = v;
-    p[0] = lbl_80200DB4;
-    p[1] = lbl_80200DC0;
-    p[2] = lbl_80200DC4;
+    p[0] = 0.0f;
+    p[1] = 10.0f;
+    p[2] = 150.0f;
     HSD_CObjSetEyePosition(o, p);
-    p[0] = lbl_80200DB4;
-    p[1] = lbl_80200DC0;
-    p[2] = lbl_80200DB4;
+    p[0] = 0.0f;
+    p[1] = 10.0f;
+    p[2] = 0.0f;
     HSD_CObjSetInterest(o, p);
-    HSD_CObjSetRoll(o, lbl_80200DB4);
-    HSD_CObjSetNear(o, lbl_80200DB0);
-    HSD_CObjSetFar(o, lbl_80200DC8);
-    HSD_CObjSetOrtho(o, lbl_80200DB4, lbl_80200DBC, lbl_80200DB4, lbl_80200DB8);
-    HSD_CObjSetPerspective(o, lbl_80200DC0, lbl_80200DCC);
+    HSD_CObjSetRoll(o, 0.0f);
+    HSD_CObjSetNear(o, 0.1f);
+    HSD_CObjSetFar(o, 32768.0f);
+    HSD_CObjSetOrtho(o, 0.0f, 480.0f, 0.0f, 640.0f);
+    HSD_CObjSetPerspective(o, 10.0f, 1.27f);
     return o;
 }
 
@@ -351,53 +386,47 @@ void fn_8008B824(void *arg0) {
     extern u8 lbl_80188450[];
     extern u8 lbl_801A8C74[];
     extern u8 lbl_801FE9A0;
-    extern f32 lbl_80200DB4;
-    extern f32 lbl_80200DD0;
-    extern f32 lbl_80200DD4;
-    extern f32 lbl_80200DD8;
-    char *p = *(char **)((char *)arg0 + 0x2C);
+    DebugCam *cam = *(DebugCam **)((char *)arg0 + 0x2C);
     int a = *(int *)((char *)arg0 + 0x28);
     u8 *s = lbl_80188450;
     s16 v;
     int x;
     if (*(u32 *)(lbl_801A8C74 + 0x28) & 1) {
-        v = *(s16 *)(p + 4);
+        v = cam->mode;
         x = (0 >= v) ? (0) : (v - 1);
-        *(s16 *)(p + 4) = x;
+        cam->mode = x;
     }
     if (*(u32 *)(lbl_801A8C74 + 0x28) & 2) {
-        v = *(s16 *)(p + 4);
+        v = cam->mode;
         if (3 <= v) x = 3; else x = v + 1;
-        *(s16 *)(p + 4) = x;
+        cam->mode = x;
     }
-    switch (*(s16 *)(p + 4)) {
+    switch (cam->mode) {
     case 0:
-        fn_8008BA28(a, p, *(f32 *)(lbl_801A8C74 + 0xC), *(f32 *)(lbl_801A8C74 + 0x10));
+        fn_8008BA28(a, cam, *(f32 *)(lbl_801A8C74 + 0xC), *(f32 *)(lbl_801A8C74 + 0x10));
         break;
     case 1:
-        fn_8008BB8C(a, p, *(f32 *)(lbl_801A8C74 + 0xC), *(f32 *)(lbl_801A8C74 + 0x10));
+        fn_8008BB8C(a, cam, *(f32 *)(lbl_801A8C74 + 0xC), *(f32 *)(lbl_801A8C74 + 0x10));
         break;
     case 2:
-        fn_8008BC9C(a, p, *(f32 *)(lbl_801A8C74 + 0xC), *(f32 *)(lbl_801A8C74 + 0x10));
+        fn_8008BC9C(a, cam, *(f32 *)(lbl_801A8C74 + 0xC), *(f32 *)(lbl_801A8C74 + 0x10));
         break;
     case 3:
-        if (lbl_80200DB4 != *(f32 *)(lbl_801A8C74 + 0xC) || lbl_80200DB4 != *(f32 *)(lbl_801A8C74 + 0x10)) {
-            f32 z = lbl_80200DB4;
-            f32 y = lbl_80200DD0;
-            *(f32 *)(p + 0xC) = y;
-            *(f32 *)(p + 8) = z;
-            *(f32 *)(p + 0x10) = lbl_80200DD4;
-            *(f32 *)(p + 0x18) = y;
-            *(f32 *)(p + 0x14) = z;
-            *(f32 *)(p + 0x1C) = z;
-            *(f32 *)(p + 0x24) = lbl_80200DD8;
-            *(f32 *)(p + 0x28) = z;
+        if (0.0f != *(f32 *)(lbl_801A8C74 + 0xC) || 0.0f != *(f32 *)(lbl_801A8C74 + 0x10)) {
+            cam->eye.x = 0.0f;
+            cam->eye.y = 11.0f;
+            cam->eye.z = 30.0f;
+            cam->interest.x = 0.0f;
+            cam->interest.y = 11.0f;
+            cam->interest.z = 0.0f;
+            cam->fov = 40.0f;
+            cam->roll = 0.0f;
         }
         break;
     }
-    fn_8008C154(a, p);
+    fn_8008C154(a, cam);
     fn_800087DC(0x30, 0x20);
-    switch (*(s16 *)(p + 4)) {
+    switch (cam->mode) {
     case 0: fn_80008924((char *)s + 0x160); return;
     case 1: fn_80008924((char *)s + 0x170); return;
     case 2: fn_80008924((char *)s + 0x180); return;
@@ -405,72 +434,71 @@ void fn_8008B824(void *arg0) {
     }
 }
 
-void fn_8008BA28(s32 arg0, s32 arg1, f32 farg0, f32 farg1) {
-    typedef struct { f32 x, y, z; } V3f;
-    extern V3f lbl_80179D20;
-    extern f32 lbl_80200DB4, lbl_80200DDC, lbl_80200DE0, lbl_80200DE4, lbl_80200DE8, lbl_80200DEC;
-    void fn_8008C0D4(s32, void *);
-    f32 fn_8008C11C(s32);
+void fn_8008BA28(s32 arg0, DebugCam *cam, f32 dx, f32 dy) {
+    void fn_8008C0D4(DebugCam *, DebugCamVec *);
+    f32 fn_8008C11C(DebugCam *);
     f32 acosf(f32);
     void PSMTXRotAxisRad(void *, void *, f32);
     void PSMTXMultVec(void *, void *, void *);
-    void PSVECSubtract(s32, void *, s32);
-    void PSVECScale(void *, void *, f32);
+    void PSVECSubtract(void *, void *, void *);
     void PSVECNormalize(void *, void *);
     f32 PSVECDotProduct(void *, void *);
     void PSVECCrossProduct(void *, void *, void *);
-    V3f sp60;
-    V3f sp54;
-    V3f sp48 = lbl_80179D20;
-    f32 sp18[12];
-    f32 b, a;
-    if (lbl_80200DB4 != farg0 || lbl_80200DB4 != farg1) {
-        fn_8008C0D4(arg1, &sp60);
-        a = lbl_80200DDC * acosf(PSVECDotProduct(&sp60, &sp48));
-        b = lbl_80200DE0 * farg1;
-        if (a + b > lbl_80200DE4) b = lbl_80200DE4 - a;
-        if (a + b < lbl_80200DE8) b = lbl_80200DE8 - a;
-        PSVECCrossProduct(&sp48, &sp60, &sp54);
-        PSVECNormalize(&sp54, &sp54);
-        PSMTXRotAxisRad(sp18, &sp54, lbl_80200DEC * b);
-        PSMTXMultVec(sp18, &sp60, &sp60);
-        b = fn_8008C11C(arg1);
-        PSMTXRotAxisRad(sp18, &sp48, lbl_80200DEC * (lbl_80200DE0 * farg0));
-        PSMTXMultVec(sp18, &sp60, &sp60);
-        PSVECScale(&sp60, &sp60, b);
-        PSVECSubtract(arg1 + 0x14, &sp60, arg1 + 8);
+    extern DebugCamVec lbl_80179D20;
+    DebugCamVec dir;
+    DebugCamVec axis;
+    DebugCamVec up = lbl_80179D20;
+    f32 mtx[3][4];
+    f32 angle;
+    f32 delta;
+
+    if (0.0f != dx || 0.0f != dy) {
+        fn_8008C0D4(cam, &dir);
+        angle = 57.29578f * acosf(PSVECDotProduct(&dir, &up));
+        delta = 4.0f * dy;
+        if (angle + delta > 179.0f) {
+            delta = 179.0f - angle;
+        }
+        if (angle + delta < 1.0f) {
+            delta = 1.0f - angle;
+        }
+        PSVECCrossProduct(&up, &dir, &axis);
+        PSVECNormalize(&axis, &axis);
+        PSMTXRotAxisRad(mtx, &axis, 0.01745329238474369f * delta);
+        PSMTXMultVec(mtx, &dir, &dir);
+        delta = fn_8008C11C(cam);
+        PSMTXRotAxisRad(mtx, &up, 0.01745329238474369f * (4.0f * dx));
+        PSMTXMultVec(mtx, &dir, &dir);
+        PSVECScale(&dir, &dir, delta);
+        PSVECSubtract(&cam->interest, &dir, &cam->eye);
     }
 }
 
 extern f32 lbl_80200DB4;
 extern f64 lbl_80200E10;
 extern f64 lbl_80200E18;
-void fn_8008BB8C(s32 arg0, s32 arg1, f32 farg0, f32 farg1) {
-    extern f32 lbl_80200DB4;
-    extern f32 lbl_80200DEC;
-    extern f32 lbl_80200DF0;
-    extern f32 lbl_80200DF4;
-    extern f32 lbl_80200DF8;
-    char sp24[12];
-    char sp18[12];
-    void fn_8008BEE4(s32, void *);
-    void fn_8008BD1C(s32, void *);
-    f32 fn_8008C11C(s32);
-    f32 tanf(f32, f32);
+void fn_8008BB8C(s32 arg0, DebugCam *cam, f32 dx, f32 dy) {
+    void fn_8008BEE4(DebugCam *, DebugCamVec *);
+    void fn_8008BD1C(DebugCam *, DebugCamVec *);
+    f32 fn_8008C11C(DebugCam *);
+    f32 tanf(f32);
     void PSVECAdd(void *, void *, void *);
-    void PSVECScale(void *, void *, f32);
-    if (lbl_80200DB4 != farg0 || lbl_80200DB4 != farg1) {
-        f32 len, b;
-        fn_8008BEE4(arg1, sp24);
-        fn_8008BD1C(arg1, sp18);
-        len = fn_8008C11C(arg1);
-        b = lbl_80200DF0 * (lbl_80200DF4 * (len * tanf(lbl_80200DEC * *(f32 *)(arg1 + 0x24) * lbl_80200DF8, lbl_80200DEC)));
-        PSVECScale(sp24, sp24, b * -farg0);
-        PSVECScale(sp18, sp18, b * farg1);
-        PSVECAdd((void *)(arg1 + 0x14), sp24, (void *)(arg1 + 0x14));
-        PSVECAdd((void *)(arg1 + 0x14), sp18, (void *)(arg1 + 0x14));
-        PSVECAdd((void *)(arg1 + 8), sp24, (void *)(arg1 + 8));
-        PSVECAdd((void *)(arg1 + 8), sp18, (void *)(arg1 + 8));
+    DebugCamVec right;
+    DebugCamVec up;
+    f32 dist;
+    f32 scale;
+
+    if (0.0f != dx || 0.0f != dy) {
+        fn_8008BEE4(cam, &right);
+        fn_8008BD1C(cam, &up);
+        dist = fn_8008C11C(cam);
+        scale = 0.03f * (2.0f * (dist * tanf(debugCam_getFovRad(cam) / 2.0f)));
+        PSVECScale(&right, &right, scale * -dx);
+        PSVECScale(&up, &up, scale * dy);
+        PSVECAdd(&cam->interest, &right, &cam->interest);
+        PSVECAdd(&cam->interest, &up, &cam->interest);
+        PSVECAdd(&cam->eye, &right, &cam->eye);
+        PSVECAdd(&cam->eye, &up, &cam->eye);
     }
 }
 
@@ -483,117 +511,50 @@ void fn_8008BC9C(s32 arg0, s32 arg1, f32 farg0, f32 farg1) {
     f32 fn_8008C11C(s32);
     void PSVECSubtract(s32, void *, s32);
     void PSVECScale(void *, void *, f32, f32);
-    if (lbl_80200DB4 != farg1) {
+    if (0.0f != farg1) {
         f32 len;
         fn_8008C0D4(arg1, sp18);
         len = fn_8008C11C(arg1);
-        PSVECScale(sp18, sp18, len * (lbl_80200DE8 - (lbl_80200DB0 * farg1)), lbl_80200DB0);
+        PSVECScale(sp18, sp18, len * (1.0f - (0.1f * farg1)), 0.1f);
         PSVECSubtract(arg1 + 0x14, sp18, arg1 + 8);
     }
 }
 
-void fn_8008BD1C(s32 arg0, void *arg1) {
-    extern f32 lbl_80200DB4;
-    extern f64 lbl_80200E00;
-    extern f64 lbl_80200E08;
-    extern f64 lbl_80200E10;
-    extern f64 lbl_80200E18;
-    void fn_8008C0D4(s32, void *);
+void fn_8008BD1C(DebugCam *cam, void *arg1) {
+    void fn_8008C0D4(DebugCam *, void *);
     void PSMTXRotAxisRad(void *, void *, f32);
     void PSMTXMultVecSR(void *, void *, void *);
     void PSVECNormalize(void *, void *);
     f32 a[3];
     f32 b[3];
-    char q[12];
-    char m[48];
-    f32 d;
-    fn_8008C0D4(arg0, a);
-    if (lbl_80200E00 - __fabs(a[1]) < lbl_80200E08) {
-        d = a[1] * a[1] + a[2] * a[2];
-        if (d > lbl_80200DB4) {
-            volatile f32 s;
-            f64 r = __frsqrte(d);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            s = (f32) ((f64) d * r);
-            d = s;
-        }
-        b[0] = d;
+    f32 q[3];
+    f32 m[12];
+
+    fn_8008C0D4(cam, a);
+    if (1.0 - fabsf_8008BD1C(a[1]) < 0.0001) {
+        b[0] = sqrt_8008BD1C(a[1] * a[1] + a[2] * a[2]);
         b[1] = a[1] * (-a[0] / b[0]);
         b[2] = a[2] * (-a[0] / b[0]);
     } else {
-        d = a[0] * a[0] + a[2] * a[2];
-        if (d > lbl_80200DB4) {
-            volatile f32 s;
-            volatile f32 s2;
-            f64 r = __frsqrte(d);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            s = (f32) ((f64) d * r);
-            d = s;
-        }
-        b[1] = d;
+        b[1] = sqrt_8008BD1C(a[0] * a[0] + a[2] * a[2]);
         b[0] = a[0] * (-a[1] / b[1]);
         b[2] = a[2] * (-a[1] / b[1]);
     }
-    PSMTXRotAxisRad(m, a, -*(f32 *)(arg0 + 0x28));
+    PSMTXRotAxisRad(m, a, -cam->roll);
     PSMTXMultVecSR(m, b, q);
     PSVECNormalize(q, arg1);
 }
 
-void fn_8008BEE4(s32 arg0, void *arg1) {
-    extern f64 lbl_80200E00;
-    extern f64 lbl_80200E08;
-    void fn_8008C0D4(s32, void *);
-    void PSMTXRotAxisRad(void *, void *, f32);
-    void PSMTXMultVecSR(void *, void *, void *);
+void fn_8008BEE4(DebugCam *cam, void *arg1) {
+    void fn_8008C0D4(DebugCam *, void *);
     void PSVECNormalize(void *, void *);
     void PSVECCrossProduct(void *, void *, void *);
-    f32 d;
-    char v1[12];
-    char v0[12];
-    char m[48];
-    char q[12];
-    f32 b[3];
-    f32 a[3];
-    volatile f32 pad;
-    fn_8008C0D4(arg0, v0);
-    fn_8008C0D4(arg0, a);
-    if (lbl_80200E00 - __fabs(a[1]) < lbl_80200E08) {
-        d = a[1] * a[1] + a[2] * a[2];
-        if (d > lbl_80200DB4) {
-            volatile f32 s;
-            f64 r = __frsqrte(d);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            s = (f32) ((f64) d * r);
-            d = s;
-        }
-        b[0] = d;
-        b[1] = a[1] * (-a[0] / b[0]);
-        b[2] = a[2] * (-a[0] / b[0]);
-    } else {
-        d = a[0] * a[0] + a[2] * a[2];
-        if (d > lbl_80200DB4) {
-            volatile f32 s;
-            f64 r = __frsqrte(d);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            r = lbl_80200E10 * r * -(((f64) d * (r * r)) - lbl_80200E18);
-            s = (f32) ((f64) d * r);
-            d = s;
-        }
-        b[1] = d;
-        b[0] = a[0] * (-a[1] / b[1]);
-        b[2] = a[2] * (-a[1] / b[1]);
-    }
-    PSMTXRotAxisRad(m, a, -*(f32 *)(arg0 + 0x28));
-    PSMTXMultVecSR(m, b, q);
-    PSVECNormalize(q, v1);
-    PSVECCrossProduct(v1, v0, arg1);
+    f32 up[3];
+    f32 dir[3];
+
+    fn_8008C0D4(cam, dir);
+    fn_8008BD1C(cam, up);
+    PSVECCrossProduct(up, dir, arg1);
     PSVECNormalize(arg1, arg1);
 }
 
@@ -732,63 +693,63 @@ void fn_8008C63C(void) {
     char *s = (char *)lbl_80188450;
     if (lbl_801A8C34[9] & 0x40) {
         if (lbl_801A8C34[10] & 0x80000) {
-            lbl_801FE9BC += lbl_80200DE8;
+            lbl_801FE9BC += 1.0f;
         } else if (lbl_801A8C34[10] & 0x40000) {
-            lbl_801FE9BC -= lbl_80200DE8;
+            lbl_801FE9BC -= 1.0f;
         }
         if (lbl_801A8C34[10] & 0x10000) {
-            lbl_801FE9C0 += lbl_80200DE8;
+            lbl_801FE9C0 += 1.0f;
         } else if (lbl_801A8C34[10] & 0x20000) {
-            lbl_801FE9C0 -= lbl_80200DE8;
+            lbl_801FE9C0 -= 1.0f;
         }
         if (lbl_801A8C34[10] & 0x100) {
-            lbl_801FE9C4 += lbl_80200DE8;
+            lbl_801FE9C4 += 1.0f;
         } else if (lbl_801A8C34[10] & 0x200) {
-            lbl_801FE9C4 -= lbl_80200DE8;
+            lbl_801FE9C4 -= 1.0f;
         }
         if (lbl_801A8C34[10] & 0x800) {
-            lbl_801FE9C8 += lbl_80200DE8;
+            lbl_801FE9C8 += 1.0f;
         } else if (lbl_801A8C34[10] & 0x400) {
-            lbl_801FE9C8 -= lbl_80200DE8;
+            lbl_801FE9C8 -= 1.0f;
         }
     } else if (lbl_801A8C34[9] & 0x20) {
         if (lbl_801A8C34[10] & 0x80000) {
-            lbl_801FE9B4 += lbl_80200DE8;
+            lbl_801FE9B4 += 1.0f;
         } else if (lbl_801A8C34[10] & 0x40000) {
-            lbl_801FE9B4 -= lbl_80200DE8;
+            lbl_801FE9B4 -= 1.0f;
         }
         if (lbl_801A8C34[10] & 0x10000) {
-            lbl_801FE9B8 += lbl_80200DE8;
+            lbl_801FE9B8 += 1.0f;
         } else if (lbl_801A8C34[10] & 0x20000) {
-            lbl_801FE9B8 -= lbl_80200DE8;
+            lbl_801FE9B8 -= 1.0f;
         }
     } else {
         if (lbl_801A8C34[10] & 0x80000) {
-            lbl_801FE9A8 += lbl_80200DE8;
+            lbl_801FE9A8 += 1.0f;
         } else if (lbl_801A8C34[10] & 0x40000) {
-            lbl_801FE9A8 -= lbl_80200DE8;
+            lbl_801FE9A8 -= 1.0f;
         }
         if (lbl_801A8C34[10] & 0x10000) {
-            lbl_801FE9AC += lbl_80200DE8;
+            lbl_801FE9AC += 1.0f;
         } else if (lbl_801A8C34[10] & 0x20000) {
-            lbl_801FE9AC -= lbl_80200DE8;
+            lbl_801FE9AC -= 1.0f;
         }
         if (lbl_801A8C34[10] & 0x100) {
-            lbl_801FE9B0 += lbl_80200DE8;
+            lbl_801FE9B0 += 1.0f;
         } else if (lbl_801A8C34[10] & 0x200) {
-            lbl_801FE9B0 -= lbl_80200DE8;
+            lbl_801FE9B0 -= 1.0f;
         }
     }
     if (lbl_801A8C34[10] & 0x1000) {
-        lbl_801FE9AC = lbl_80200DC0;
-        lbl_801FE9A8 = lbl_80200E38;
-        lbl_801FE9B0 = lbl_80200E3C;
-        lbl_801FE9B4 = lbl_80200E40;
-        lbl_801FE9B8 = lbl_80200DE0;
-        lbl_801FE9BC = lbl_80200E44;
-        lbl_801FE9C0 = lbl_80200E24;
-        lbl_801FE9C4 = lbl_80200DC0;
-        lbl_801FE9C8 = lbl_80200DE8;
+        lbl_801FE9A8 = -4.0f;
+        lbl_801FE9AC = 10.0f;
+        lbl_801FE9B0 = -1.0f;
+        lbl_801FE9B4 = 3.0f;
+        lbl_801FE9B8 = 4.0f;
+        lbl_801FE9BC = 6.0f;
+        lbl_801FE9C0 = 5.0f;
+        lbl_801FE9C4 = 10.0f;
+        lbl_801FE9C8 = 1.0f;
     }
     fn_80008924(s + 0x190, lbl_801FE9A8, lbl_801FE9AC, lbl_801FE9B0);
     fn_80008924(s + 0x1AC, lbl_801FE9B4, lbl_801FE9B8);
@@ -800,63 +761,63 @@ void fn_8008C918(void) {
     char *s = (char *)lbl_80188450;
     if (lbl_801A8C34[9] & 0x40) {
         if (lbl_801A8C34[10] & 0x80000) {
-            lbl_801FE9E0 += lbl_80200DE8;
+            lbl_801FE9E0 += 1.0f;
         } else if (lbl_801A8C34[10] & 0x40000) {
-            lbl_801FE9E0 -= lbl_80200DE8;
+            lbl_801FE9E0 -= 1.0f;
         }
         if (lbl_801A8C34[10] & 0x10000) {
-            lbl_801FE9E4 += lbl_80200DE8;
+            lbl_801FE9E4 += 1.0f;
         } else if (lbl_801A8C34[10] & 0x20000) {
-            lbl_801FE9E4 -= lbl_80200DE8;
+            lbl_801FE9E4 -= 1.0f;
         }
         if (lbl_801A8C34[10] & 0x100) {
-            lbl_801FE9E8 += lbl_80200DE8;
+            lbl_801FE9E8 += 1.0f;
         } else if (lbl_801A8C34[10] & 0x200) {
-            lbl_801FE9E8 -= lbl_80200DE8;
+            lbl_801FE9E8 -= 1.0f;
         }
         if (lbl_801A8C34[10] & 0x800) {
-            lbl_801FE9EC += lbl_80200DE8;
+            lbl_801FE9EC += 1.0f;
         } else if (lbl_801A8C34[10] & 0x400) {
-            lbl_801FE9EC -= lbl_80200DE8;
+            lbl_801FE9EC -= 1.0f;
         }
     } else if (lbl_801A8C34[9] & 0x20) {
         if (lbl_801A8C34[10] & 0x80000) {
-            lbl_801FE9D8 += lbl_80200DE8;
+            lbl_801FE9D8 += 1.0f;
         } else if (lbl_801A8C34[10] & 0x40000) {
-            lbl_801FE9D8 -= lbl_80200DE8;
+            lbl_801FE9D8 -= 1.0f;
         }
         if (lbl_801A8C34[10] & 0x10000) {
-            lbl_801FE9DC += (short)lbl_80200DE8;
+            lbl_801FE9DC += 1.0f;
         } else if (lbl_801A8C34[10] & 0x20000) {
-            lbl_801FE9DC -= lbl_80200DE8;
+            lbl_801FE9DC -= 1.0f;
         }
     } else {
         if (lbl_801A8C34[10] & 0x80000) {
-            lbl_801FE9CC += lbl_80200DE8;
+            lbl_801FE9CC += 1.0f;
         } else if (lbl_801A8C34[10] & 0x40000) {
-            lbl_801FE9CC -= lbl_80200DE8;
+            lbl_801FE9CC -= 1.0f;
         }
         if (lbl_801A8C34[10] & 0x10000) {
-            lbl_801FE9D0 += lbl_80200DE8;
+            lbl_801FE9D0 += 1.0f;
         } else if (lbl_801A8C34[10] & 0x20000) {
-            lbl_801FE9D0 -= lbl_80200DE8;
+            lbl_801FE9D0 -= 1.0f;
         }
         if (lbl_801A8C34[10] & 0x100) {
-            lbl_801FE9D4 += lbl_80200DE8;
+            lbl_801FE9D4 += 1.0f;
         } else if (lbl_801A8C34[10] & 0x200) {
-            lbl_801FE9D4 -= lbl_80200DE8;
+            lbl_801FE9D4 -= 1.0f;
         }
     }
     if (lbl_801A8C34[10] & 0x1000) {
-        lbl_801FE9D0 = lbl_80200E44;
-        lbl_801FE9CC = lbl_80200E48;
-        lbl_801FE9D4 = lbl_80200E4C;
-        lbl_801FE9D8 = lbl_80200E40;
-        lbl_801FE9DC = lbl_80200DE0;
-        lbl_801FE9E0 = lbl_80200E44;
-        lbl_801FE9E4 = lbl_80200E24;
-        lbl_801FE9E8 = lbl_80200DC0;
-        lbl_801FE9EC = lbl_80200DE8;
+        lbl_801FE9CC = -9.0f;
+        lbl_801FE9D0 = 6.0f;
+        lbl_801FE9D4 = -11.0f;
+        lbl_801FE9D8 = 3.0f;
+        lbl_801FE9DC = 4.0f;
+        lbl_801FE9E0 = 6.0f;
+        lbl_801FE9E4 = 5.0f;
+        lbl_801FE9E8 = 10.0f;
+        lbl_801FE9EC = 1.0f;
     }
     fn_80008924(s + 0x190, lbl_801FE9CC, lbl_801FE9D0, lbl_801FE9D4);
     fn_80008924(s + 0x1AC, lbl_801FE9D8, lbl_801FE9DC);
@@ -1047,8 +1008,7 @@ extern f32 lbl_80200DB4, lbl_80200DC0, lbl_80200E58, lbl_80200E5C, lbl_80200E60;
 void fn_8008D2C4(s32 arg0) {
     f32 pos[18][3];
     f32 dy[18];
-    f32 a[3];
-    f32 b[3];
+    f32 a[2];
     f32 e0, e1;
     f32 sx, sy, sz, sw;
     f32 x, y, z;
@@ -1064,20 +1024,23 @@ void fn_8008D2C4(s32 arg0) {
         sx = lbl_801FE9BC; sy = lbl_801FE9C0; sz = lbl_801FE9C4; sw = lbl_801FE9C8;
     }
     for (i = 0; i < 18; i++) {
-        s32 k;
-        pos[i][0] = sx * *(f32 *)((char *)lbl_801FF46C + (((s32)(lbl_80200E58 * (lbl_80200E5C * (f32)i - lbl_80200DC0))) + 2 & 0xFFFC));
-        pos[i][1] = sy * *(f32 *)((char *)lbl_801FF46C + (((s32)(lbl_80200E58 * (lbl_80200E60 + lbl_80200E5C * (f32)i))) + 2 & 0xFFFC));
-        k = (s32)(lbl_80200E58 * (lbl_80200E5C * (f32)i)) + 2;
-        pos[i][2] = sz * lbl_801FF46C[((k >> 2) + 0x1000) & 0x3FFF];
-        dy[i] = sw * lbl_801FF46C[((k >> 2) + 0x1000) & 0x3FFF];
+        s32 angle;
+        pos[i][0] = sx * SIN_DEG(20.0f * i - 10.0f);
+        pos[i][1] = sy * SIN_DEG(180.0f + 20.0f * i);
+        angle = 182.04445f * (20.0f * i);
+        pos[i][2] = sz * lbl_801FF46C[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+        dy[i] = sw * lbl_801FF46C[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
     }
     a[0] = e0;
     a[1] = e1;
     for (i = 0; i < 18; i++) {
+        f32 b[3];
+        s32 color;
         b[0] = x + pos[i][0];
         b[1] = (y + pos[i][1]) - dy[i];
         b[2] = z + pos[i][2];
-        fn_800ABDBC(0x61, b, a, i == 0 ? -1 : 0x808080FF, 0x6A, 0, 0, 0x214, lbl_80200DB4);
+        color = (i == 0) ? -1 : 0x808080FF;
+        fn_800ABDBC(0x61, b, a, color, 0x6A, 0, 0, 0x214, 0.0f);
     }
 }
 
@@ -1085,7 +1048,6 @@ void fn_8008D594(s32 arg0) {
     f32 pos[18][3];
     f32 dy[18];
     f32 a[2];
-    f32 b[3];
     f32 e0, e1;
     f32 sx, sy, sz, sw;
     f32 x, y, z;
@@ -1101,20 +1063,23 @@ void fn_8008D594(s32 arg0) {
         sx = lbl_801FE9BC; sy = lbl_801FE9C0; sz = lbl_801FE9C4; sw = lbl_801FE9C8;
     }
     for (i = 0; i < 18; i++) {
-        s32 k;
-        pos[i][0] = sx * *(f32 *)((char *)lbl_801FF46C + (((s32)(lbl_80200E58 * (lbl_80200E5C * (f32)i - lbl_80200DC0))) + 2 & 0xFFFC));
-        pos[i][1] = sy * *(f32 *)((char *)lbl_801FF46C + (((s32)(lbl_80200E58 * (lbl_80200E60 + lbl_80200E5C * (f32)i))) + 2 & 0xFFFC));
-        k = (s32)(lbl_80200E58 * (lbl_80200E5C * (f32)i)) + 2;
-        pos[i][2] = sz * lbl_801FF46C[((k >> 2) + 0x1000) & 0x3FFF];
-        dy[i] = sw * lbl_801FF46C[((k >> 2) + 0x1000) & 0x3FFF];
+        s32 angle;
+        pos[i][0] = sx * SIN_DEG(20.0f * i - 10.0f);
+        pos[i][1] = sy * SIN_DEG(180.0f + 20.0f * i);
+        angle = 182.04445f * (20.0f * i);
+        pos[i][2] = sz * lbl_801FF46C[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+        dy[i] = sw * lbl_801FF46C[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
     }
     a[0] = e0;
     a[1] = e1;
     for (i = 0; i < 18; i++) {
+        f32 b[3];
+        s32 color;
         b[0] = -(x + pos[i][0]);
         b[1] = (y + pos[i][1]) - dy[i];
         b[2] = z + pos[i][2];
-        fn_800ABDBC(0x61, b, a, i == 0 ? -1 : 0x808080FF, 0x6A, 0, 0, 0x214, lbl_80200DB4);
+        color = (i == 0) ? -1 : 0x808080FF;
+        fn_800ABDBC(0x61, b, a, color, 0x6A, 0, 0, 0x214, 0.0f);
     }
 }
 
@@ -1285,7 +1250,7 @@ void fn_8008DBD8(s32 arg0) {
         fn_800A600C(0x280, 0x1E0);
         fn_800A6038(b[j][0], b[j][0]);
         fn_800A6050(0x808080);
-        fn_800A60AC(lbl_80200E68);
+        fn_800A60AC(1.75f);
         fn_800A60C0(*(f32 *)((s32)work->unk214 + j * 4));
         fn_800A5FDC(0x4000);
         fn_800A6218();

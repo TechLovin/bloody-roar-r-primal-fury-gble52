@@ -1,5 +1,6 @@
 /* 0x80165028-0x80166074. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/generator.h"
 
 extern s32 *tbl;
 typedef struct RelocEnt {
@@ -56,74 +57,47 @@ typedef struct Par801657 {
     void *u54;
     void (**u58)(void *);
 } Par801657;
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-typedef struct { s32 a[64]; s32 b[64]; void *c[64]; void *d[64]; s32 e[64]; void *f[64]; } Tbl80165028;
 typedef struct RefObj { u8 pad[4]; u16 refs; } RefObj;
-extern RefObj *lbl_801FCC78[8];
-extern char lbl_801A8120[];
-extern char lbl_801A812C[];
-void __assert(void *, int, void *);
 extern u16 lbl_80200058;
 extern u16 lbl_8020005E;
 s32 fn_80170C50(s32 arg0);
-typedef struct N80165 {
-    u8 pad0[2];
-    u16 h2;
-    u16 pad4;
-    u16 h6;
-    s32 w8;
-    f32 fC;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    f32 f1C;
-    u8 pad20[0xC];
-    f32 f2C;
-    u8 pad30[0xC];
-    u8 data3C[1];
-} N80165;
 typedef struct VT58 { s32 pad0; void (*cb)(void *); } VT58;
 typedef struct Own { u8 pad0[0x50]; s32 cnt; u8 pad54[4]; VT58 *vt; } Own;
 typedef struct Emitter { struct Emitter *next; u8 pad4[0x19]; u8 id; u8 pad1e[0x6A]; Own *own; void *x8c; } Emitter;
-typedef struct RO { u8 pad0[2]; u16 idx; u16 u4; u16 u6; s32 u8; f32 uC; f32 u10; f32 u14; f32 u18; f32 u1C; u8 pad20[0xC]; f32 u2C; u8 pad30[0xC]; u8 u3C[1]; } RO;
-extern u8 lbl_801FC678[];
-extern f32 lbl_80201EE8;
-typedef struct N80165B { u8 pad0[0x16]; u16 h16; } N80165B;
-typedef struct PoolNode {
-    char pad0[4];
-    struct PoolNode *unk4;
-    int unk8;
-    int unkC;
-} PoolNode;
 void HSD_JObjUnref(void *arg0);
 void __assert(void *a, int b, void *c);
-extern char lbl_801A80C0[];
 extern void OSPanic(void *, int, void *, ...);
-void psInitDataBankLoad(s32 arg0, u16 *arg1, s32 *arg2, s32 arg3, s32 *arg4) {
-    extern u8 lbl_801FC678[];
-    Tbl80165028 *t = (Tbl80165028 *)lbl_801FC678;
+
+/* The particle banks: reference numbers, texture groups, form groups and command lists of each. */
+s32 *lbl_801FC678[64];
+s32 lbl_801FC778[64];
+HSD_psTexGroup **lbl_801FC878[64];
+void **lbl_801FC978[64];
+s32 lbl_801FCA78[64];
+HSD_psCmdList **lbl_801FCB78[64];
+RefObj *lbl_801FCC78[8];
+
+void psInitDataBankLoad(s32 arg0, u16 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
     if (arg4 != NULL && *arg4 != *arg2) {
         OSPanic("particle.c", 0x56, "illigal form data (strange number of group)\n");
     }
-    t->a[arg0] = arg3;
-    t->b[arg0] = *arg2;
-    t->c[arg0] = arg2 + 1;
+    lbl_801FC678[arg0] = arg3;
+    lbl_801FC778[arg0] = *arg2;
+    lbl_801FC878[arg0] = (HSD_psTexGroup **)(arg2 + 1);
     if (arg4 != NULL) {
-        t->d[arg0] = arg4 + 1;
+        lbl_801FC978[arg0] = (void **)(arg4 + 1);
     } else {
-        t->d[arg0] = NULL;
+        lbl_801FC978[arg0] = NULL;
     }
     switch (*arg1) {
     case 0:
-        t->e[arg0] = ((s32 *)arg1)[1];
-        t->f[arg0] = (u8 *)arg1 + 8;
+        lbl_801FCA78[arg0] = ((s32 *)arg1)[1];
+        lbl_801FCB78[arg0] = (HSD_psCmdList **)((u8 *)arg1 + 8);
         break;
     case 0x40: case 0x41: case 0x42: case 0x43: {
         s32 a = ((s32 *)arg1)[1];
-        t->e[arg0] = ((s32 *)arg1)[2] + a;
-        t->f[arg0] = (u8 *)arg1 + 0xC - a * 4;
+        lbl_801FCA78[arg0] = ((s32 *)arg1)[2] + a;
+        lbl_801FCB78[arg0] = (HSD_psCmdList **)((u8 *)arg1 + 0xC - a * 4);
         break;
     }
     default:
@@ -134,20 +108,24 @@ void psInitDataBankLoad(s32 arg0, u16 *arg1, s32 *arg2, s32 arg3, s32 *arg4) {
 
 void psInitDataBankLocate(u8 *arg0, s32 *arg1, s32 *arg2) {
     s32 start;
-    u32 *tbl;
     u32 *e;
     s32 n;
     s32 i;
     u32 j;
     u32 *p;
     s32 end;
+    u32 *tbl;
+    RelocEnt **ents;
+    u32 palette;
 
     switch (*(u16 *)arg0) {
     case 0:
         tbl = (u32 *)(arg0 + 8);
         end = *(s32 *)(arg0 + 4);
         start = 0;
-        relocWords80165148(arg0, end);
+        for (i = 0; i < end; i++) {
+            ((u32 *)arg0)[i + 2] += (u32)arg0;
+        }
         break;
     case 0x40:
     case 0x41:
@@ -171,36 +149,37 @@ void psInitDataBankLocate(u8 *arg0, s32 *arg1, s32 *arg2) {
         }
     }
     n = arg1[0];
-    for (i = 0; i < n; i++) {
-        if (arg1[i + 1] != 0) {
-            arg1[i + 1] += (s32)arg1;
+    ents = (RelocEnt **)(arg1 + 1);
+    for (i = 1; i <= n; i++) {
+        if (arg1[i] != 0) {
+            arg1[i] += (s32)arg1;
         }
     }
     for (i = 0; i < n; i++) {
-        if (arg1[i + 1] != 0) {
-            for (j = 0; j < ((RelocEnt *)arg1[i + 1])->count; j++) {
-                e = &((RelocEnt *)arg1[i + 1])->slots[j];
+        if (ents[i] != NULL) {
+            for (j = 0; j < ents[i]->count; j++) {
+                e = &ents[i]->slots[j];
                 if (*e != 0) {
                     *e += (u32)arg1;
                 }
             }
-            p = (u32 *)arg1[i + 1];
-            if (p[1] == 8 || p[1] - 9 <= 1) {
-                if (((RelocEnt *)p)->unk16 & 1) {
-                    e = &((RelocEnt *)p)->slots[p[0]];
-                    if (*e != 0) {
-                        *e += (u32)arg1;
+            if (ents[i]->type == 8 || ents[i]->type - 9 <= 1) {
+                if (ents[i]->unk16 & 1) {
+                    j = ents[i]->count;
+                    palette = ents[i]->slots[j];
+                    if (palette != 0) {
+                        ents[i]->slots[j] = palette + (u32)arg1;
                     }
-                } else if (((RelocEnt *)p)->unk14 != 0) {
-                    for (j = p[0]; j < ((RelocEnt *)arg1[i + 1])->count + ((RelocEnt *)arg1[i + 1])->unk14; j++) {
-                        e = &((RelocEnt *)arg1[i + 1])->slots[j];
+                } else if (ents[i]->unk14 != 0) {
+                    for (j = ents[i]->count; j < ents[i]->count + ents[i]->unk14; j++) {
+                        e = &ents[i]->slots[j];
                         if (*e != 0) {
                             *e += (u32)arg1;
                         }
                     }
                 } else {
-                    for (j = p[0]; j < ((RelocEnt *)arg1[i + 1])->count * 2; j++) {
-                        e = &((RelocEnt *)arg1[i + 1])->slots[j];
+                    for (j = ents[i]->count; j < ents[i]->count * 2; j++) {
+                        e = &ents[i]->slots[j];
                         if (*e != 0) {
                             *e += (u32)arg1;
                         }
@@ -210,10 +189,10 @@ void psInitDataBankLocate(u8 *arg0, s32 *arg1, s32 *arg2) {
         }
     }
     if (arg2 != 0) {
-        for (i = 0; i < n; i++) {
-            if (arg2[i + 1] != 0) {
-                arg2[i + 1] += (s32)arg2;
-                p = (u32 *)arg2[i + 1];
+        for (i = 1; i <= n; i++) {
+            if (arg2[i] != 0) {
+                arg2[i] += (s32)arg2;
+                p = (u32 *)arg2[i];
                 for (j = 0; j < p[0]; j++) {
                     if (p[j + 1] != 0) {
                         p[j + 1] += (u32)arg2;
@@ -233,38 +212,26 @@ void psInitDataBank(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-void fn_8016553C(void) {
-    extern void fn_801708F0(void);
-    extern u8 lbl_801FC678[];
+void fn_8016553C(s32 n) {
+    extern s32 fn_801708F0(s32);
     extern s32 lbl_80200050;
-    Tbl80165028 *t = (Tbl80165028 *)lbl_801FC678;
-    s32 i;
-    s32 *e, *b, *f, *c, *d, *a;
-    s32 pad[6];
-    fn_801708F0();
-    lbl_8020005E = 0;
-    lbl_80200058 = 0;
-    e = t->e; b = t->b; f = (s32 *)t->f; c = (s32 *)t->c; d = (s32 *)t->d; a = t->a;
-    for (i = 8; i != 0; i--) {
-        e[0] = 0; b[0] = 0; f[0] = 0; c[0] = 0; d[0] = 0; a[0] = 0;
-        e[1] = 0; b[1] = 0; f[1] = 0; c[1] = 0; d[1] = 0; a[1] = 0;
-        e[2] = 0; b[2] = 0; f[2] = 0; c[2] = 0; d[2] = 0; a[2] = 0;
-        e[3] = 0; b[3] = 0; f[3] = 0; c[3] = 0; d[3] = 0; a[3] = 0;
-        e[4] = 0; b[4] = 0; f[4] = 0; c[4] = 0; d[4] = 0; a[4] = 0;
-        e[5] = 0; b[5] = 0; f[5] = 0; c[5] = 0; d[5] = 0; a[5] = 0;
-        e[6] = 0; b[6] = 0; f[6] = 0; c[6] = 0; d[6] = 0; a[6] = 0;
-        e[7] = 0; b[7] = 0; f[7] = 0; c[7] = 0; d[7] = 0; a[7] = 0;
-        e += 8; b += 8; f += 8; c += 8; d += 8; a += 8;
+    int i;
+    int j;
+
+    fn_801708F0(n);
+    lbl_80200058 = lbl_8020005E = 0;
+    for (i = 0; i < 64; i++) {
+        lbl_801FCA78[i] = 0;
+        lbl_801FC778[i] = 0;
+        lbl_801FCB78[i] = NULL;
+        lbl_801FC878[i] = NULL;
+        lbl_801FC978[i] = NULL;
+        lbl_801FC678[i] = NULL;
     }
     lbl_80200050 = 0;
-    ((s32 *)t)[0x180] = 0;
-    ((s32 *)t)[0x181] = 0;
-    ((s32 *)t)[0x182] = 0;
-    ((s32 *)t)[0x183] = 0;
-    ((s32 *)t)[0x184] = 0;
-    ((s32 *)t)[0x185] = 0;
-    ((s32 *)t)[0x186] = 0;
-    ((s32 *)t)[0x187] = 0;
+    for (j = 0; j < 8; j++) {
+        lbl_801FCC78[j] = NULL;
+    }
 }
 
 void fn_8016569C(void) {
@@ -272,7 +239,6 @@ void fn_8016569C(void) {
     extern void fn_8016A2A4(void);
     extern void fn_801709F8(void);
     extern void fn_80165FB4(void);
-    extern u8 lbl_801FC678[];
     s32 pad[2];
     s32 i;
     s32 *e, *b, *f, *c, *d, *a;
@@ -295,14 +261,12 @@ void fn_8016569C(void) {
     fn_80165FB4();
 }
 
-Obj801657 *psGenerateParticle0(s32 arg0, u8 a1, u32 a2, s32 a3, s32 a4, u32 a5, s32 a6, s32 a7, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, Par801657 *par, s32 flag) {
-    extern void *fn_80170A94();
+Obj801657 *psGenerateParticle0(void **list, s32 linkNo, s32 bank, s32 a3, s32 a4, u32 a5, s32 a6, s32 a7, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, Par801657 *par, s32 flag) {
+    extern void **fn_80170A94(void **, s32);
     extern u16 psGetNewIDNum(void);
     extern void psAttachParticleAppSRT(void *, void *);
     extern void fn_80166628(void *, s32);
-    extern f32 lbl_80201EE8;
-    extern f32 lbl_80201EEC;
-    Obj801657 *o = fn_80170A94();
+    Obj801657 *o = (Obj801657 *)fn_80170A94(list, linkNo);
     if (o == NULL) {
         return NULL;
     }
@@ -315,8 +279,8 @@ Obj801657 *psGenerateParticle0(s32 arg0, u8 a1, u32 a2, s32 a3, s32 a4, u32 a5, 
     if (par != NULL && par->u54 != NULL) {
         psAttachParticleAppSRT(o, par->u54);
     }
-    o->u8_ = a2;
-    o->u1D = a1;
+    o->u8_ = bank;
+    o->u1D = linkNo;
     o->u4 = a3;
     o->u9 = a4;
     o->u40 = f0;
@@ -357,7 +321,7 @@ Obj801657 *psGenerateParticle0(s32 arg0, u8 a1, u32 a2, s32 a3, s32 a4, u32 a5, 
     o->u78 = 0;
     o->u54 = 0;
     o->u5E = 0;
-    o->u50 = o->u64 = lbl_80201EE8;
+    o->u50 = o->u64 = 0.0f;
     o->u88 = par;
     if (par != NULL) {
         par->u50 = par->u50 + 1;
@@ -371,7 +335,7 @@ Obj801657 *psGenerateParticle0(s32 arg0, u8 a1, u32 a2, s32 a3, s32 a4, u32 a5, 
     o->u5C = 0;
     o->u7E = 0xFF;
     o->u7F = 0xFF;
-    o->u84 = lbl_80201EEC;
+    o->u84 = 1.0f;
     o->u90 = 0;
     if (par != NULL && par->u58 != NULL && *par->u58 != NULL) {
         (*par->u58)(o);
@@ -383,41 +347,33 @@ Obj801657 *psGenerateParticle0(s32 arg0, u8 a1, u32 a2, s32 a3, s32 a4, u32 a5, 
     return o;
 }
 
-extern u8 lbl_801FC678[];
-extern f32 lbl_80201EE8;
-s32 fn_80165A60(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    extern s32 psGenerateParticle0(s32, s32, s32, s32, u16, void *, u16, u16, f32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
-    extern u8 lbl_801FC678[];
-    u8 *base = lbl_801FC678;
-    u8 *tbl;
-    N80165 *p;
-    N80165B *q;
-    u16 idx;
-    u16 var;
-    if (arg1 >= 8) {
-        return 0;
+Obj801657 *fn_80165A60(void **list, s32 linkNo, s32 bank, s32 id, s32 flag) {
+    HSD_psCmdList *cmd;
+    HSD_psTexGroup *group;
+    s32 palnum;
+
+    if (linkNo >= 8) {
+        return NULL;
     }
-    if (arg2 >= 0x40) {
-        return 0;
+    if (bank >= 64) {
+        return NULL;
     }
-    tbl = base + arg2 * 4;
-    if (arg3 >= *(s32 *)(tbl + 0x400)) {
-        return 0;
+    if (id >= lbl_801FCA78[bank]) {
+        return NULL;
     }
-    p = *(N80165 **)(*(u8 **)(tbl + 0x500) + arg3 * 4);
-    if (p == NULL) {
-        return 0;
+    cmd = lbl_801FCB78[bank][id];
+    if (cmd == NULL) {
+        return NULL;
     }
-    idx = p->h2;
-    q = *(N80165B **)(*(u8 **)(tbl + 0x200) + idx * 4);
-    if (q != NULL) {
-        var = q->h16;
+    group = lbl_801FC878[bank][cmd->texGroup];
+    if (group != NULL) {
+        palnum = group->palnum;
     } else {
-        var = 0;
+        palnum = 0;
     }
-    return psGenerateParticle0(arg0, arg1, arg2, p->w8, idx, p->data3C, p->h6, var,
-                       lbl_80201EE8, lbl_80201EE8, lbl_80201EE8, p->f14, p->f18, p->f1C, p->f2C, p->fC,
-                       p->f10, 0, arg4);
+    return psGenerateParticle0(list, linkNo, bank, cmd->kind, cmd->texGroup, (u32)cmd->cmdList, cmd->life, palnum,
+                               0.0f, 0.0f, 0.0f, cmd->vx, cmd->vy, cmd->vz, cmd->size, cmd->grav, cmd->fric,
+                               NULL, flag);
 }
 
 void fn_80165B48(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, f32 f) {
@@ -425,23 +381,8 @@ void fn_80165B48(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7,
     psGenerateParticle0(0, a0, a1, a2, a3, a4, a5, a6, f1, f2, f3, f4, f5, f6, f7, f8, f, a7, 1);
 }
 
-s32 fn_80165BC8(s32 a, s32 b, s32 c) {
-    extern s32 psGenerateParticle0(s32, s32, s32, s32, u16, void *, u16, u16, f32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
-    u8 *tbl = lbl_801FC678;
-    u8 *base;
-    RO *o;
-    u16 v;
-    s32 *t;
-    f32 z = lbl_80201EE8;
-    if (a >= 8) return 0;
-    if (b >= 0x40) return 0;
-    base = tbl + b * 4;
-    if (c >= *(s32 *)(base + 0x400)) return 0;
-    o = ((RO **)*(s32 *)(base + 0x500))[c];
-    if (o == NULL) return 0;
-    t = ((s32 **)*(s32 *)(base + 0x200))[o->idx];
-    if (t != NULL) v = *(u16 *)((u8 *)t + 0x16); else v = 0;
-    return psGenerateParticle0(0, a, b, o->u8, o->idx, o->u3C, o->u6, v, z, z, z, o->u14, o->u18, o->u1C, o->u2C, o->uC, o->u10, 0, 1);
+Obj801657 *fn_80165BC8(s32 linkNo, s32 bank, s32 id) {
+    return fn_80165A60(NULL, linkNo, bank, id, 1);
 }
 
 void fn_80165CC0(Emitter *arg0) {
@@ -469,9 +410,6 @@ void fn_80165CC0(Emitter *arg0) {
     }
 }
 
-struct PoolNode *next;
-
-u8 idx;
 void fn_80165D98(void) {
     void **next;
     void **p;
@@ -501,7 +439,7 @@ void psSetPointJObj(s32 idx, RefObj *obj) {
             if (obj != NULL) {
                 obj->refs++;
                 if (obj->refs == 0xFFFF) {
-                    __assert(lbl_801A8120, 0x5D, lbl_801A812C);
+                    __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
                 }
             }
         }
@@ -531,7 +469,7 @@ void fn_80165EF0(RefObj *obj, s32 idx) {
         if (obj != NULL) {
             obj->refs++;
             if (obj->refs == 0xFFFF) {
-                __assert(lbl_801A8120, 0x5D, lbl_801A812C);
+                __assert("object.h", 0x5D, "HSD_OBJ(o)->ref_count != HSD_OBJ_NOREF");
             }
         }
     }

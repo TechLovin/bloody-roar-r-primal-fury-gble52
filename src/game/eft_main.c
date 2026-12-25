@@ -116,36 +116,24 @@ void fn_800C9E4C(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void fn_800C9F8C(s32 a0, s32 arg1, s32 arg2, s32 arg3) {
-    struct S { s32 count; s32 type; s32 f8; s32 fc; s32 f10; s32 f14; s32 items[1]; };
-    extern char lbl_8019A930[];
-    extern char lbl_801FEE90[1];
+void fn_800C9F8C(S9E4C *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void GXInitTexObj(void *, s32, u16, u16, s32, s32, s32, s32);
-    extern void GXInitTexObjCI(void *, s32, u16, u16, s32, s32, s32, s32, s32);
-    extern void GXLoadTexObj(void *, s32);
-    extern void GXInitTlutObj(void *, s32, s32, u16);
-    extern void GXLoadTlut(void *, s32);
-    extern void __assert(void *, s32, void *);
     char sp40[16];
     char sp20[32];
-    s32 *base;
-    s32 var;
-    struct S *p = (struct S *)a0;
+    u32 type = arg0->type;
 
-    switch (p->type) {
-    case 8: case 9:
-        base = &p->items[p->count];
-        if ((u32)p->type == 8) {
-            var = 0x10;
-        } else {
-            var = 0x100;
-        }
-        GXInitTlutObj(sp40, base[arg2], p->f8, var);
+    switch (type) {
+    case 8:
+    case 9: {
+        s32 *p = &arg0->items[arg0->count];
+        type = (type == 8) ? 0x10 : 0x100;
+        GXInitTlutObj(sp40, p[arg2], arg0->unk8, (u16)type);
         GXLoadTlut(sp40, 0);
-        GXInitTexObjCI(sp20, p->items[arg1], (u16)p->fc, (u16)p->f10, p->type, 0, 0, 0, 0);
+        GXInitTexObjCI(sp20, arg0->items[arg1], (u16)arg0->unkC, (u16)arg0->unk10, arg0->type, 0, 0, 0, 0);
         break;
+    }
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        GXInitTexObj(sp20, p->items[arg1], (u16)p->fc, (u16)p->f10, p->type, 0, 0, 0);
+        GXInitTexObj(sp20, arg0->items[arg1], (u16)arg0->unkC, (u16)arg0->unk10, arg0->type, 0, 0, 0);
         break;
     default:
         __assert(lbl_8019A930, 0x16C, lbl_801FEE90);
@@ -193,13 +181,10 @@ s32 fn_800CA174(char *p, s32 arg1) {
 
 extern void fn_800CA2C0(void *, void *);
 extern void GXProject(void *, void *, void *, void *, void *, void *, f32, f32, f32);
-extern f32 lbl_802013C8;
-extern f32 lbl_802013CC;
-void fn_800CA234(f32 *d, f32 *s, s32 n);
 void fn_800CA234(f32 *d, f32 *s, s32 n) {
     switch (n) {
     case 0:
-        d[0] = lbl_802013C8;
+        d[0] = 0.0f;
         d[1] = s[0];
         d[2] = s[2];
         d[3] = s[5];
@@ -208,7 +193,7 @@ void fn_800CA234(f32 *d, f32 *s, s32 n) {
         d[6] = s[11];
         break;
     case 1:
-        d[0] = lbl_802013CC;
+        d[0] = 1.0f;
         d[1] = s[0];
         d[2] = s[3];
         d[3] = s[5];
@@ -220,17 +205,14 @@ void fn_800CA234(f32 *d, f32 *s, s32 n) {
 }
 
 void fn_800CA2C0(void *arg0, void *arg1) {
-    extern f32 lbl_802013C8;
-    extern f32 lbl_802013CC;
     M2C_FIELD(arg0, f32 *, 0) = (f32) M2C_FIELD(arg1, f32 *, 0xC);
     M2C_FIELD(arg0, f32 *, 4) = (f32) M2C_FIELD(arg1, f32 *, 0x14);
     M2C_FIELD(arg0, f32 *, 8) = (f32) M2C_FIELD(arg1, f32 *, 0x10);
     M2C_FIELD(arg0, f32 *, 0xC) = (f32) M2C_FIELD(arg1, f32 *, 0x18);
-    M2C_FIELD(arg0, f32 *, 0x10) = (f32) lbl_802013C8;
-    M2C_FIELD(arg0, f32 *, 0x14) = (f32) lbl_802013CC;
+    M2C_FIELD(arg0, f32 *, 0x10) = 0.0f;
+    M2C_FIELD(arg0, f32 *, 0x14) = 1.0f;
 }
 
-extern f32 lbl_802013D0;
 extern void GXPeekZ(u32, u32, u32 *);
 s32 fn_800CA2F4(char *p, f32 *c, u32 arg2) {
     char spB8[0x20];
@@ -262,8 +244,8 @@ s32 fn_800CA2F4(char *p, f32 *c, u32 arg2) {
     sp98[1] = *(f32 *)(p + 0x14);
     sp98[2] = *(f32 *)(p + 0x10);
     sp98[3] = *(f32 *)(p + 0x18);
-    sp98[4] = lbl_802013C8;
-    sp98[5] = lbl_802013CC;
+    sp98[4] = 0.0f;
+    sp98[5] = 1.0f;
     GXProject(sp68, spB8, sp98, &o[0], &o[1], &o[2], c[0], c[1], c[2]);
     if (o[0] < *(f32 *)(p + 0xC) || o[0] > *(f32 *)(p + 0x10)) {
         return 1;
@@ -272,7 +254,7 @@ s32 fn_800CA2F4(char *p, f32 *c, u32 arg2) {
         return 1;
     }
     GXPeekZ((s32)o[0], (s32)o[1], &sp18[1]);
-    t = lbl_802013D0 * o[2];
+    t = 16777215.0f * o[2];
     a = __cvt_fp2unsigned(t);
     if (sp18[1] < __cvt_fp2unsigned(t)) {
         b = sp18[1] - a;

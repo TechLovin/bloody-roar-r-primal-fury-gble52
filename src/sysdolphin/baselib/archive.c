@@ -1,6 +1,8 @@
 /* 0x801588A4-0x80159278. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
 
+#define ROUND_UP_32(x) (((x) + 0x1F) & ~0x1F)
+
 typedef struct BlobHdr {
     u32 size;
     u32 f4;
@@ -36,8 +38,6 @@ typedef struct RelocFile {
     u32 flags;
     u8 *base;
 } RelocFile;
-typedef struct NodeFB0 { u8 pad0[0x34]; struct NodeFB0 *next; s32 name; } NodeFB0;
-typedef NodeFB0 *(*CreateFB0)(char *, void *);
 extern s32 HSD_MemAlloc(s32);
 extern void *memcpy(void *, const void *, u32);
 typedef struct PoolEnt { s32 id; s32 off; } PoolEnt;
@@ -101,8 +101,11 @@ s32 HSD_MemAlloc(s32 arg0);
 
 static inline void Locate(RelocFile *f) {
     u32 i;
+    u32 *p;
+
     for (i = 0; i < f->n8; i++) {
-        *(u32 *)((u8 *)f->p20 + f->p24[i]) += f->p20;
+        p = (u32 *)((u8 *)f->p20 + f->p24[i]);
+        *p += f->p20;
     }
 }
 
@@ -163,10 +166,9 @@ s32 HSD_ArchiveGetExtern(PoolA *arg0, s32 arg1) {
 }
 
 void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2) {
-    s32 strcmp(s32, s32);
     u32 offset = -1;
-    u32 i;
-    u32 *p;
+    u32 next;
+    int i;
 
     for (i = 0; i < arg0->f10; i++) {
         if (strcmp(arg1, arg0->f30 + arg0->f2C[i].off) == 0) {
@@ -178,9 +180,9 @@ void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2) {
         return;
     }
     while (offset != -1 && offset < arg0->f4) {
-        p = (u32 *)(arg0->f20 + offset);
-        offset = *p;
-        *p = arg2;
+        next = *(u32 *)(arg0->f20 + offset);
+        *(u32 *)(arg0->f20 + offset) = arg2;
+        offset = next;
     }
 }
 
@@ -190,97 +192,91 @@ extern u32 DVDReadPrio(void *, void *, u32, u32, u32);
 void fn_80158EF0(void *);
 void *fn_80158BB4(const char *name) {
     u32 fi[15];
-    char *lbl = (char *)lbl_801A73B0;
-    BlobHdr *h;
-    u32 len, a, off;
-    u32 i;
-    s32 pad;
+    char *lbl = lbl_801A73B0;
+    RelocFile *h;
+    u32 size, off;
+    u32 length;
+
     OSReport(lbl + 0x44, name);
     if (!DVDOpen(name, fi)) {
         OSReport(lbl + 0x5C);
-        return 0;
+        return NULL;
     }
-    h = (BlobHdr *)HSD_MemAlloc(0x44);
-    if (h) {
-        memset(h, 0, 0x44);
+    h = (RelocFile *)HSD_MemAlloc(sizeof(RelocFile));
+    if (h != NULL) {
+        memset(h, 0, sizeof(RelocFile));
         if (DVDReadPrio(fi, h, 0x20, 0, 2) != 0x20) {
             OSReport(lbl + 0x70);
             goto fail;
         }
-        if (h->size != fi[13]) {
+        length = fi[13];
+        if (h->size != length) {
             OSReport(lbl + 0x9C);
             goto fail;
         }
-        len = h->f4;
-        a = (len + 0x1F) & ~0x1F;
-        h->f20 = HSD_MemAlloc(a);
-        if (h->f20) {
-            h->f40 = 0;
-            if (DVDReadPrio(fi, (void *)h->f20, a, 0x20, 2) < len) {
-                OSReport(lbl + 0xE0);
+        off = 0x20;
+        size = h->n4;
+        h->p20 = HSD_MemAlloc(ROUND_UP_32(size));
+        if (h->p20 == 0) goto fail;
+        h->base = NULL;
+        if (DVDReadPrio(fi, (void *)h->p20, ROUND_UP_32(size), off, 2) < size) {
+            OSReport(lbl + 0xE0);
+            goto fail;
+        }
+        off += size;
+        if (h->n8 != 0) {
+            size = h->n8 * 4;
+            h->p24 = (u32 *)HSD_MemAlloc(ROUND_UP_32(size));
+            if (h->p24 == NULL) goto fail;
+            if (DVDReadPrio(fi, h->p24, ROUND_UP_32(size), off, 2) < size) {
+                OSReport(lbl + 0x110);
                 goto fail;
             }
-            off = len + 0x20;
-            if (h->n8) {
-                len = h->n8 * 4;
-                a = (len + 0x1F) & ~0x1F;
-                h->f24 = HSD_MemAlloc(a);
-                if (!h->f24) goto fail;
-                if (DVDReadPrio(fi, (void *)h->f24, a, off, 2) < len) {
-                    OSReport(lbl + 0x110);
-                    goto fail;
-                }
-                off += len;
+            off += size;
+        }
+        if (h->nC != 0) {
+            size = h->nC * 8;
+            h->p28 = HSD_MemAlloc(ROUND_UP_32(size));
+            if (h->p28 == 0) goto fail;
+            if (DVDReadPrio(fi, (void *)h->p28, ROUND_UP_32(size), off, 2) < size) {
+                OSReport(lbl + 0x140);
+                goto fail;
             }
-            if (h->nC) {
-                len = h->nC * 8;
-                a = (len + 0x1F) & ~0x1F;
-                h->f28 = HSD_MemAlloc(a);
-                if (!h->f28) goto fail;
-                if (DVDReadPrio(fi, (void *)h->f28, a, off, 2) < len) {
-                    OSReport(lbl + 0x140);
-                    goto fail;
-                }
-                off += len;
+            off += size;
+        }
+        if (h->n10 != 0) {
+            size = h->n10 * 8;
+            h->p2C = HSD_MemAlloc(ROUND_UP_32(size));
+            if (h->p2C == 0) goto fail;
+            if (DVDReadPrio(fi, (void *)h->p2C, ROUND_UP_32(size), off, 2) < size) {
+                OSReport(lbl + 0x170);
+                goto fail;
             }
-            if (h->n10) {
-                len = h->n10 * 8;
-                a = (len + 0x1F) & ~0x1F;
-                h->f2C = HSD_MemAlloc(a);
-                if (!h->f2C) goto fail;
-                if (DVDReadPrio(fi, (void *)h->f2C, a, off, 2) < len) {
-                    OSReport(lbl + 0x170);
-                    goto fail;
-                }
-                off += len;
+            off += size;
+        }
+        size = h->size - off;
+        if (size != 0) {
+            h->p30 = HSD_MemAlloc(ROUND_UP_32(size));
+            if (h->p30 == 0) goto fail;
+            if (DVDReadPrio(fi, (void *)h->p30, ROUND_UP_32(size), off, 2) < size) {
+                OSReport(lbl + 0x1A0);
+                goto fail;
             }
-            len = h->size - off;
-            if (len) {
-                a = (len + 0x1F) & ~0x1F;
-                h->f30 = HSD_MemAlloc(a);
-                if (!h->f30) goto fail;
-                if (DVDReadPrio(fi, (void *)h->f30, a, off, 2) < len) {
-                    OSReport(lbl + 0x1A0);
-                    goto fail;
-                }
-            }
-            len = strlen(name);
-            h->f38 = HSD_MemAlloc(len + 1);
-            if (h->f38) {
-                memcpy((void *)h->f38, name, len + 1);
-                for (i = 0; i < h->n8; i++) {
-                    u32 base = h->f20;
-                    u32 o = ((u32 *)h->f24)[i];
-                    *(u32 *)(base + o) = *(u32 *)(base + o) + base;
-                }
-                return h;
-            }
+        }
+        size = strlen(name);
+        h->pad34[1] = HSD_MemAlloc(size + 1);
+        if (h->pad34[1] != 0) {
+            memcpy((void *)h->pad34[1], name, size + 1);
+            Locate(h);
+            return h;
         }
     }
 fail:
     DVDClose(fi);
-    if (h) fn_80158EF0(h);
-    return 0;
+    if (h != NULL) {
+        fn_80158EF0(h);
+    }
+    return NULL;
 }
 
 void fn_80158EF0(void *arg0) {
@@ -303,52 +299,49 @@ void fn_80158F90(void) {
     fn_80158BB4();
 }
 
-extern u8 lbl_801FB618[];
-void strcpy(void *);
+static char lbl_801FB618[0x400];
+static char lbl_801FBA18[0x400];
+void strcpy();
 char *strchr(const char *, int);
-void fn_80158FB0(PoolA *arg0, NodeFB0 *head, CreateFB0 create, void *ctx) {
-    NodeFB0 *n;
+typedef Pool9100 *(*CreateArchiveFn)(char *, void *);
+void fn_80158FB0(Pool9100 *arg0, Pool9100 *head, CreateArchiveFn create, void *ctx) {
+    Pool9100 *n;
     char *c;
     u32 name;
-    NodeFB0 *prev;
-    NodeFB0 *cur;
-    char *buf = (char *)lbl_801FB618;
+    Pool9100 *cur;
+    Pool9100 *prev;
     u32 i;
 
     if (head == NULL) {
-        head = (NodeFB0 *)arg0;
+        head = arg0;
     }
     if (create == NULL) {
-        create = (CreateFB0)fn_80158F90;
+        create = (CreateArchiveFn)fn_80158F90;
         ctx = head;
     }
     for (i = 0; i < arg0->f10; i++) {
-        if (((s32)i < 0) || (arg0->f10 <= i)) {
-            name = 0;
-        } else {
-            name = arg0->f30 + arg0->f2C[i].off;
-        }
+        name = pool_name9100(arg0, i);
         if (name != 0) {
-            strcpy(buf);
-            c = strchr(buf, 0x3A);
+            strcpy(lbl_801FB618, name);
+            c = strchr(lbl_801FB618, ':');
             if (c != NULL) {
                 *c = 0;
             }
             prev = NULL;
             for (cur = head; cur != NULL; cur = cur->next) {
-                if (strcmp(cur->name, (s32)buf) == 0) {
+                if (strcmp(cur->name, (s32)lbl_801FB618) == 0) {
                     break;
                 }
                 prev = cur;
             }
             if (cur == NULL) {
-                n = create(buf, ctx);
+                n = create(lbl_801FB618, ctx);
                 if (n != NULL) {
                     n->next = NULL;
                     if (prev != NULL) {
                         prev->next = n;
                     }
-                    fn_80158FB0(arg0, head, create, ctx);
+                    fn_80158FB0(n, head, create, ctx);
                 }
             }
         }
@@ -362,7 +355,6 @@ void fn_80159100(Pool9100 *arg0, Pool9100 *arg1) {
     char *c;
     u32 i;
     Pool9100 *cur;
-    char *base = (char *)lbl_801FB618;
     u32 name;
 
     if (arg1 == NULL) {
@@ -372,14 +364,14 @@ void fn_80159100(Pool9100 *arg0, Pool9100 *arg1) {
         for (i = 0; i < arg0->f10; i++) {
             name = pool_name9100(arg0, i);
             if (name != 0) {
-                strcpy(base + 0x400, name);
-                c = strchr(base + 0x400, 0x3A);
+                strcpy(lbl_801FBA18, name);
+                c = strchr(lbl_801FBA18, ':');
                 if (c != NULL) {
                     *c = 0;
                     c++;
                 }
                 for (cur = arg1; cur != NULL; cur = cur->next) {
-                    if (strcmp(cur->name, (s32)(base + 0x400)) == 0) {
+                    if (strcmp(cur->name, (s32)lbl_801FBA18) == 0) {
                         if (c != NULL) {
                             res = pool_id9100(cur, (s32)c);
                         } else {

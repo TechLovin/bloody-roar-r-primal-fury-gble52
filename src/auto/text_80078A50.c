@@ -88,6 +88,12 @@ u32 *fn_8006CC18(void *arg0, void *arg1, s32 **arg2, u32 *arg3);
 u32 *fn_8006CDC0(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4);
 extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
 extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
+
+/* Address of script data at an offset. */
+static inline u32 *scriptPtr(void *vm, u32 offset) {
+    return (u32 *)(*(s32 *)(*(u8 **)((u8 *)vm + 0x10) + 0x5C) + offset);
+}
+
 u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
     extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
     extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
@@ -302,10 +308,43 @@ u32 *fn_80078A50(void *a0, u8 *a1, u32 *p) {
     return p;
 }
 
+static f32 lbl_801AC888[4][2];
+
+/* Sets the whole draw state from a block in the script data. */
+static inline void applyDrawState(u32 *d, u32 indexed) {
+    extern void fn_800A5ED8(u16, s32);
+    extern void fn_800A5F34(u16, s32);
+    extern void fn_800A5F90(u8, u8, u8);
+    extern void fn_800A5FAC(s32);
+    extern void fn_800A600C(s16, s16);
+    extern void fn_800A6038(s16, s16);
+    extern void fn_800A6050(s32);
+    extern void fn_800A60AC(f32);
+    extern void fn_800A60C0(f32);
+    extern void fn_800A6150(void *);
+    extern void fn_800A6218(void);
+
+    if (indexed != 0) {
+        fn_800A5F34(d[0], d[1]);
+    } else {
+        fn_800A5ED8(d[0], d[1]);
+    }
+    fn_800A5F90(d[2], d[3], d[4]);
+    fn_800A600C(d[5], d[6]);
+    fn_800A6038(d[7], d[8]);
+    fn_800A6050(d[9]);
+    fn_800A60AC(((f32 *)d)[10]);
+    fn_800A60C0(((f32 *)d)[11]);
+    fn_800A5FAC(d[12]);
+    if (d[12] & 0x1000) {
+        fn_800A6150(d + 13);
+    }
+    fn_800A6218();
+}
+
 u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
     extern u32 *fn_8006CC18(void *, void *, u32 **, u32 *);
     extern u32 *fn_8006CDC0(void *, void *, u32 **, u32 **, u32 *);
-    static f32 lbl_801AC888[4][2];
     extern void fn_800A5ED8(s32, s32);
     extern void fn_800A5F34(s32, s32);
     extern void fn_800A5F90(s32, s32, s32);
@@ -331,12 +370,10 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
     extern void fn_800AAD70(s32);
     extern void fn_800AADC8(s32);
     extern void *memcpy(void *, const void *, u32);
-    u32 *d;
     u32 *q;
     u32 *t;
     u32 *a;
     u32 *b;
-    f32 pad[3];
     switch ((u8)(*p >> 16)) {
     case 0:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
@@ -460,32 +497,326 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
         break;
     case 25:
         q = fn_8006CC18(a0, a1, &a, p);
-        d = (u32 *)(*(u8 **)(*(u8 **)((u8 *)a0 + 0x10) + 0x5C) + *q);
-        if (a[0] != 0) {
-            fn_800A5F34((u16)d[0], d[1]);
-        } else {
-            fn_800A5ED8((u16)d[0], d[1]);
-        }
-        fn_800A5F90((u8)d[2], (u8)d[3], (u8)d[4]);
-        fn_800A600C((s16)d[5], (s16)d[6]);
-        fn_800A6038((s16)d[7], (s16)d[8]);
-        fn_800A6050(d[9]);
-        fn_800A60AC(((f32 *)d)[10]);
-        fn_800A60C0(((f32 *)d)[11]);
-        fn_800A5FAC(d[12]);
-        if (d[12] & 0x1000) {
-            fn_800A6150(d + 13);
-        }
-        fn_800A6218();
+        applyDrawState(scriptPtr(a0, *q), a[0]);
         p = q + 1;
         break;
     }
     return p;
 }
 
-u32 *fn_8007989C(void *a, void *b, u32 *c) { return c; }
+typedef struct PrimVec {
+    f32 x, y, z;
+} PrimVec;
+
+extern char lbl_801A8760[];
+extern u32 lbl_801FF5C0;
+extern u32 lbl_801FF5C4;
+extern PrimVec *lbl_801FF5C8;
+extern u32 *lbl_801FF5CC;
+extern u8 lbl_801FF5D0;
+extern u8 lbl_801FF5D1;
+extern f32 lbl_801FF5D4[2];
+extern f32 lbl_801FF5DC;
+extern f32 lbl_801FF5E0;
+extern u16 lbl_801FF5E4;
+extern u16 lbl_801FF5E6;
+
+/* Sets the RGB part of a primitive colour and keeps its alpha. */
+static inline void SetPrimColor(u32 i, u8 r, u8 g, u8 b) {
+    lbl_801FF5CC[i] = (r << 24) | (g << 16) | (b << 8) | (lbl_801FF5CC[i] & 0xFF);
+}
+
+u32 *fn_8007989C(void *a0, u8 *a1, u32 *p) {
+    extern u32 *fn_8006CC18(void *, void *, u32 **, u32 *);
+    extern u32 *fn_8006CDC0(void *, void *, u32 **, u32 **, u32 *);
+    extern void fn_800077F8(void *, void *);
+    extern void *fn_80007870(void *, s32);
+    extern u32 fn_800AB7C4(PrimVec *, PrimVec *, u32, u32, u8, u16);
+    extern u32 fn_800AB8D0(PrimVec *, u32 *, u8, u8, u16);
+    extern u32 fn_800ABDBC(u16, PrimVec *, f32 *, u32, u32, u32, void *, f32, u16);
+    extern u32 fn_800AC108(PrimVec *, u32 *, void *, void *, void *, u8, u32, u32, u16);
+    extern u32 fn_800AC820(PrimVec *, u32 *, void *, void *, void *, u8, u32, u32, u16);
+    extern u32 fn_800ACF38(PrimVec *, u32, f32, u8, u8, u16);
+    extern u32 fn_800AD040(PrimVec *, u32 *, void *, f32, f32, u8, u32, u32, u16);
+    extern void fn_800AB3B8(u32 *);
+    extern void fn_800AB404(void);
+    u32 *d;
+    u32 *q;
+    u32 *t;
+    u32 *a;
+    u32 *b;
+    u32 size;
+
+    switch ((u8)(*p >> 16)) {
+    case 0:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        switch ((s32)*b) {
+        case 0:
+            if (lbl_801FF5C8 != NULL) {
+                fn_800077F8(lbl_801A8760, lbl_801FF5C8);
+                lbl_801FF5C8 = NULL;
+            }
+            lbl_801FF5C8 = fn_80007870(lbl_801A8760, *a * sizeof(PrimVec));
+            break;
+        case 1:
+            if (lbl_801FF5CC != NULL) {
+                fn_800077F8(lbl_801A8760, lbl_801FF5CC);
+                lbl_801FF5CC = NULL;
+            }
+            lbl_801FF5CC = fn_80007870(lbl_801A8760, *a * sizeof(u32));
+            break;
+        }
+        break;
+    case 1:
+        p = fn_8006CC18(a0, a1, &a, p);
+        switch ((s32)*a) {
+        case 0:
+            if (lbl_801FF5C8 != NULL) {
+                fn_800077F8(lbl_801A8760, lbl_801FF5C8);
+                lbl_801FF5C8 = NULL;
+            }
+            break;
+        case 1:
+            if (lbl_801FF5CC != NULL) {
+                fn_800077F8(lbl_801A8760, lbl_801FF5CC);
+                lbl_801FF5CC = NULL;
+            }
+            break;
+        }
+        break;
+    case 2:
+        p = fn_8006CC18(a0, a1, &a, p);
+        switch ((s32)*a) {
+        case 0:
+            lbl_801FF5C8 = NULL;
+            break;
+        case 1:
+            lbl_801FF5CC = NULL;
+            break;
+        }
+        break;
+    case 3:
+        p = fn_8006CC18(a0, a1, &a, p);
+        lbl_801FF5C0 = *a;
+        break;
+    case 4:
+        p = fn_8006CC18(a0, a1, &a, p);
+        lbl_801FF5C4 = *a;
+        break;
+    case 5:
+        p = fn_8006CC18(a0, a1, &a, p);
+        lbl_801FF5C8 = (PrimVec *)a;
+        break;
+    case 6:
+        q = fn_8006CDC0(a0, a1, &a, &b, p);
+        t = *(u32 **)(a1 + 0x5C);
+        lbl_801FF5C8[*q].x = *(f32 *)a;
+        lbl_801FF5C8[*q].y = *(f32 *)b;
+        lbl_801FF5C8[*q].z = *(f32 *)t;
+        *(u32 **)(a1 + 0x5C) += 1;
+        p = q + 1;
+        break;
+    case 7:
+        p = fn_8006CC18(a0, a1, &a, p);
+        lbl_801FF5CC = a;
+        break;
+    case 8:
+        q = fn_8006CC18(a0, a1, &a, p);
+        lbl_801FF5CC[*q] = *a;
+        p = q + 1;
+        break;
+    case 9:
+        q = fn_8006CDC0(a0, a1, &a, &b, p);
+        t = *(u32 **)(a1 + 0x5C);
+        SetPrimColor(*q, *a, *b, *t);
+        *(u32 **)(a1 + 0x5C) += 1;
+        p = q + 1;
+        break;
+    case 10:
+        q = fn_8006CC18(a0, a1, &a, p);
+        lbl_801FF5CC[*q] = (lbl_801FF5CC[*q] & 0xFFFFFF00) | (*a & 0xFF);
+        p = q + 1;
+        break;
+    case 11:
+        p = fn_8006CC18(a0, a1, &a, p);
+        lbl_801FF5D0 = *a;
+        break;
+    case 12:
+        p = fn_8006CC18(a0, a1, &a, p);
+        lbl_801FF5D1 = *a;
+        break;
+    case 13:
+        p = fn_8006CC18(a0, a1, &a, p);
+        memcpy(lbl_801FF5D4, a, sizeof(lbl_801FF5D4));
+        break;
+    case 14:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        lbl_801FF5D4[0] = *(f32 *)a;
+        lbl_801FF5D4[1] = *(f32 *)b;
+        break;
+    case 15:
+        p = fn_8006CC18(a0, a1, &a, p);
+        memcpy(lbl_801AC888, a, sizeof(lbl_801AC888));
+        break;
+    case 16:
+        q = fn_8006CDC0(a0, a1, &a, &b, p);
+        lbl_801AC888[*q][0] = *(f32 *)a;
+        lbl_801AC888[*q][1] = *(f32 *)b;
+        p = q + 1;
+        break;
+    case 17:
+        p = fn_8006CC18(a0, a1, &a, p);
+        lbl_801FF5DC = *(f32 *)a;
+        break;
+    case 18:
+        p = fn_8006CC18(a0, a1, &a, p);
+        lbl_801FF5E0 = *(f32 *)a;
+        break;
+    case 19:
+        p = fn_8006CC18(a0, a1, &a, p);
+        lbl_801FF5E4 = *a;
+        break;
+    case 20:
+        p = fn_8006CC18(a0, a1, &a, p);
+        lbl_801FF5E6 = *a;
+        break;
+    case 21:
+        *(u32 *)(a1 + 0x4C) = fn_800AB7C4(&lbl_801FF5C8[0], &lbl_801FF5C8[1], lbl_801FF5CC[0], lbl_801FF5CC[1], lbl_801FF5D1, lbl_801FF5E4);
+        p++;
+        break;
+    case 22:
+        *(u32 *)(a1 + 0x4C) = fn_800AB8D0(lbl_801FF5C8, lbl_801FF5CC, lbl_801FF5D0, lbl_801FF5D1, lbl_801FF5E4);
+        p++;
+        break;
+    case 23:
+        *(u32 *)(a1 + 0x4C) = fn_800ABDBC(lbl_801FF5E6, lbl_801FF5C8, lbl_801FF5D4, lbl_801FF5CC[0], lbl_801FF5C0, lbl_801FF5C4, lbl_801AC888, lbl_801FF5DC, lbl_801FF5E4);
+        p++;
+        break;
+    case 24:
+        *(u32 *)(a1 + 0x4C) = fn_800AC108(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, NULL, NULL, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
+        p++;
+        break;
+    case 25:
+        *(u32 *)(a1 + 0x4C) = fn_800AC820(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, NULL, NULL, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
+        p++;
+        break;
+    case 26:
+        *(u32 *)(a1 + 0x4C) = fn_800ACF38(lbl_801FF5C8, lbl_801FF5CC[0], lbl_801FF5E0, lbl_801FF5D0, lbl_801FF5D1, lbl_801FF5E4);
+        p++;
+        break;
+    case 27:
+        *(u32 *)(a1 + 0x4C) = fn_800AD040(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, lbl_801FF5E0, lbl_801FF5DC, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
+        p++;
+        break;
+    case 28:
+        p = fn_8006CC18(a0, a1, &a, p);
+        t = a;
+        fn_800AB3B8(t);
+        break;
+    case 29:
+        fn_800AB404();
+        p++;
+        break;
+    case 30:
+        p = fn_8006CC18(a0, a1, &a, p);
+        d = scriptPtr(a0, *p);
+        switch (*a) {
+        case 0:
+            break;
+        case 1:
+            *(u32 *)(a1 + 0x4C) = fn_800AB7C4((PrimVec *)&d[0], (PrimVec *)&d[3], d[6], d[7], d[8], d[9]);
+            break;
+        case 2:
+            lbl_801FF5D0 = d[0];
+            lbl_801FF5C8 = (PrimVec *)&d[1];
+            size = lbl_801FF5D0 * 3;
+            lbl_801FF5CC = d + size + 1;
+            lbl_801FF5D1 = *(d + size + lbl_801FF5D0 + 1);
+            lbl_801FF5E4 = *(d + size + lbl_801FF5D0 + 2);
+            *(u32 *)(a1 + 0x4C) = fn_800AB8D0(lbl_801FF5C8, lbl_801FF5CC, lbl_801FF5D0, lbl_801FF5D1, lbl_801FF5E4);
+            lbl_801FF5C8 = NULL;
+            lbl_801FF5CC = NULL;
+            break;
+        case 3:
+            lbl_801FF5C0 = d[0];
+            lbl_801FF5C4 = d[1];
+            lbl_801FF5C8 = (PrimVec *)&d[2];
+            lbl_801FF5CC = &d[5];
+            memcpy(lbl_801FF5D4, &d[6], sizeof(lbl_801FF5D4));
+            memcpy(lbl_801AC888, &d[8], sizeof(lbl_801AC888));
+            lbl_801FF5DC = *(f32 *)&d[16];
+            lbl_801FF5E6 = d[17];
+            lbl_801FF5E4 = d[18];
+            *(u32 *)(a1 + 0x4C) = fn_800ABDBC(lbl_801FF5E6, lbl_801FF5C8, lbl_801FF5D4, lbl_801FF5CC[0], lbl_801FF5C0, lbl_801FF5C4, lbl_801AC888, lbl_801FF5DC, lbl_801FF5E4);
+            lbl_801FF5C8 = NULL;
+            lbl_801FF5CC = NULL;
+            break;
+        case 4:
+            lbl_801FF5C0 = d[0];
+            lbl_801FF5C4 = d[1];
+            lbl_801FF5D0 = d[2];
+            lbl_801FF5C8 = (PrimVec *)&d[3];
+            size = lbl_801FF5D0 * 3;
+            d += size;
+            lbl_801FF5CC = d + 3;
+            memcpy(lbl_801AC888, d + lbl_801FF5D0 + 3, sizeof(lbl_801AC888));
+            lbl_801FF5E4 = *(d + lbl_801FF5D0 + 11);
+            *(u32 *)(a1 + 0x4C) = fn_800AC108(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, NULL, NULL, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
+            lbl_801FF5C8 = NULL;
+            lbl_801FF5CC = NULL;
+            break;
+        case 5:
+            lbl_801FF5C0 = d[0];
+            lbl_801FF5C4 = d[1];
+            lbl_801FF5D0 = d[2];
+            lbl_801FF5C8 = (PrimVec *)&d[3];
+            size = lbl_801FF5D0 * 3;
+            d += size;
+            lbl_801FF5CC = d + 3;
+            memcpy(lbl_801AC888, d + lbl_801FF5D0 + 3, sizeof(lbl_801AC888));
+            lbl_801FF5E4 = *(d + lbl_801FF5D0 + 11);
+            *(u32 *)(a1 + 0x4C) = fn_800AC820(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, NULL, NULL, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
+            lbl_801FF5C8 = NULL;
+            lbl_801FF5CC = NULL;
+            break;
+        case 6:
+            *(u32 *)(a1 + 0x4C) = fn_800ACF38((PrimVec *)&d[0], d[3], *(f32 *)&d[4], d[5], d[6], d[7]);
+            break;
+        case 7:
+            lbl_801FF5C0 = d[0];
+            lbl_801FF5C4 = d[1];
+            lbl_801FF5D0 = d[2];
+            lbl_801FF5E4 = d[3];
+            lbl_801FF5C8 = (PrimVec *)&d[4];
+            lbl_801FF5CC = &d[7];
+            d += (lbl_801FF5E4 & 0x100) ? 1 : lbl_801FF5D0;
+            memcpy(lbl_801AC888, &d[7], sizeof(lbl_801AC888[0]));
+            lbl_801FF5E0 = *(f32 *)&d[9];
+            lbl_801FF5DC = *(f32 *)&d[10];
+            *(u32 *)(a1 + 0x4C) = fn_800AD040(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, lbl_801FF5E0, lbl_801FF5DC, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
+            break;
+        }
+        p++;
+        break;
+    }
+    return p;
+}
 
 s32 *fn_80089318(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
+
+typedef struct A804_Table { u8 pad0[0x148]; s32 unk148[18][18]; } A804_Table;
+
+/* Digit sprite row for a script argument (left unset for other values, like the original). */
+static inline s32 digitRow(u32 kind) {
+    s32 row;
+    if (kind == 0) {
+        row = 1;
+    } else if (kind == 1) {
+        row = 2;
+    }
+    return row;
+}
+
 u32 *fn_8007A388(void *a0, u8 *a1, u32 *p) {
     extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
     extern u32 *fn_8006CDC0(void *, void *, s32 **, u32 **, u32 *);
@@ -499,12 +830,10 @@ u32 *fn_8007A388(void *a0, u8 *a1, u32 *p) {
     s32 *t;
     u32 *e;
     u8 *e8;
-    s32 pad[5];
-    pad[0] = 0;
     switch ((u8)(*p >> 16)) {
     case 0:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        t = (s32 *)(*(s32 *)(*(u8 **)((u8 *)a0 + 0x10) + 0x5C) + *p);
+        t = (s32 *)scriptPtr(a0, *p);
         r = (s32)fn_80089318(t, (s32)a0, (s32)a, *b);
         *a = r;
         *(s32 *)(a1 + 0x4C) = r;
@@ -513,7 +842,7 @@ u32 *fn_8007A388(void *a0, u8 *a1, u32 *p) {
     case 1:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
         t = (s32 *)*a;
-        r = *(s32 *)(*(u8 **)((u8 *)a0 + 0x10) + 0x5C) + *p;
+        r = (s32)scriptPtr(a0, *p);
         t[5] = r;
         t[4] = r;
         t[6] = 0;
@@ -601,12 +930,462 @@ u32 *fn_8007A388(void *a0, u8 *a1, u32 *p) {
     return p;
 }
 
-u32 *fn_8007A804(void *a, void *b, u32 *c) {
-    u32 op = (*c >> 16) & 0xFF;
-    if (op < 100) {
-        return c;
+/* Texture group, column and row of a sprite's current pattern. */
+static inline void setSpritePattern(u8 *obj, u8 group, u8 col, u8 row) {
+    obj[0xE8] = group;
+    obj[0xE9] = col;
+    obj[0xEA] = row;
+}
+
+/* Show a two digit number on a pair of sprites. */
+static inline void setTimeDigits(s32 **tens, s32 **ones, s32 value) {
+    s32 lo;
+    s32 hi;
+    hi = value;
+    lo = hi;
+    hi /= 10;
+    lo %= 10;
+    setSpritePattern((u8 *)**tens, 8, hi, 0);
+    setSpritePattern((u8 *)**ones, 8, lo, 0);
+}
+
+static inline void setSpriteDigit(u8 *obj, u8 digit, u8 row) {
+    obj[0xE9] = digit;
+    obj[0xEA] = row;
+}
+
+/* Load a texture group file and register it under a group number. */
+static inline s32 loadTexGroup(char *name, s32 group) {
+    extern s32 fn_8001A3C4(void *, s32);
+    extern s32 fn_800A5AC4(s32, s32);
+    s32 tex = fn_8001A3C4(name, 0x800);
+    fn_800A5AC4(tex, group);
+    return tex;
+}
+
+u32 *fn_8007A804(void *a0, u8 *a1, u32 *p) {
+    extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
+    extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
+    extern s32 fn_80008924(const char *, ...);
+    extern s32 fn_8000CAD4(s32);
+    extern s32 fn_8000E06C(void *, s32);
+    extern s32 fn_8000E338(s32);
+    extern s32 fn_8001A3C4(void *, s32);
+    extern s32 fn_800A5AC4(s32, s32);
+    extern s32 fn_8003FFA8(s32);
+    extern s32 fn_8002BAB4(s32, s32);
+    extern void fn_8002D4B8(s32);
+    extern void fn_8002DACC(s32);
+    extern void fn_8002DE9C(s32);
+    extern s32 fn_8005C2F4(s32, s32);
+    extern s32 fn_8005C3EC(s32, s32);
+    extern s32 fn_8005C45C(s32, s32);
+    extern s32 fn_8005C57C(s32, s32);
+    extern s32 fn_8005CB24(s32, s32);
+    extern s32 fn_8006A7F4(s32, s32);
+    extern s32 fn_8006B8DC(s32, s32);
+    extern s32 fn_80067460(s32, s32);
+    extern s32 fn_800674FC(s32, s32);
+    extern s32 fn_800527C0(s32, s32, s32);
+    extern s32 fn_80055BD0(s32, s32, s32);
+    extern s32 fn_80056110(s32, s32, s32);
+    extern s32 fn_80053D18(s32, s32, s32);
+    extern s32 fn_8006BE44(s32, s32);
+    extern s32 fn_8006BE60(s32, s32);
+    extern s32 fn_8006BEAC(s32, s32);
+    extern s32 fn_8006BEB4(s32, s32);
+    extern s32 fn_8002E1D0(s32, s32);
+    extern s32 fn_8002E8A4(s32, s32);
+    extern s32 fn_8002E95C(s32, s32);
+    extern s32 fn_8002EA94(s32, s32);
+    extern s32 fn_8005A654(s32);
+    extern s32 fn_8005A6E0(s32, s32);
+    extern s32 fn_8005A718(s32, s32);
+    extern s32 fn_8005A720(s32, s32);
+    extern s32 fn_8005A728(s32, s32);
+    extern s32 fn_80068E2C(s32, s32);
+    extern s32 fn_80068E90(s32, s32);
+    extern s32 fn_80069380(s32, s32);
+    extern s32 fn_80069388(s32, s32);
+    extern void fn_8002FC10(s32);
+    s32 *a;
+    s32 *b;
+    s32 r;
+    u32 *e;
+    u8 *e8;
+    u32 *q;
+    s32 hi;
+    s32 lo;
+    s32 row;
+    s32 *t;
+    s32 op = (*p >> 16) & 0xFF;
+
+    switch (op) {
+    case 0:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        r = fn_8001A3C4(p, *a);
+        fn_800A5AC4(r, (u16)*b);
+        *(s32 *)(a1 + 0x4C) = r;
+        for (;;) {
+            if (!(*p & 0xFF000000) || !(*p & 0xFF0000) || !(*p & 0xFF00) || !(*p & 0xFF)) {
+                break;
+            }
+            p++;
+        }
+        p++;
+        break;
+    case 1:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        if (fn_8003FFA8(-1) == 0) {
+            s32 time = **(s32 **)(a1 + 0x5C);
+            setTimeDigits(&a, &b, time / 60);
+        }
+        *(s32 **)(a1 + 0x5C) += 1;
+        break;
+    case 2:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        if (fn_8003FFA8(-1) == 0) {
+            s32 time = **(s32 **)(a1 + 0x5C);
+            setTimeDigits(&a, &b, 1.6666666f * (time % 60));
+        }
+        *(s32 **)(a1 + 0x5C) += 1;
+        break;
+    case 3:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(u32 *)(a1 + 0x4C) = *(u32 *)(a1 + 0x54) = (u32)*a % (u32)*b;
+        break;
+    case 4:
+        q = fn_8006CDC0(a0, a1, &a, &b, p);
+        r = fn_8002BAB4(*b, *q);
+        *a = r;
+        *(s32 *)(a1 + 0x4C) = r;
+        p = q + 1;
+        break;
+    case 5:
+        q = fn_8006CDC0(a0, a1, &a, &b, p);
+        e = (u32 *)*a;
+        switch (*q) {
+        case 0: e[4] = *b; break;
+        case 1: e[5] = *b; break;
+        case 2: e[6] = *b; break;
+        case 3: e[12] = *b; break;
+        case 4: e[13] = *b; break;
+        case 5: e[14] = *b; break;
+        case 6: e[15] = *b; break;
+        case 12: e[46] = *b; break;
+        case 13: e[47] = *b; break;
+        case 14: e[48] = *b; break;
+        case 20: e[8] = *b; break;
+        case 21: e[9] = *b; break;
+        case 22: e[10] = *b; break;
+        case 23: e[29] = *b; break;
+        case 24: e[30] = *b; break;
+        case 25: e[31] = *b; break;
+        case 26: e[32] = *b; break;
+        case 32: e[63] = *b; break;
+        case 33: e[64] = *b; break;
+        case 34: e[65] = *b; break;
+        }
+        p = q + 1;
+        break;
+    case 6:
+        q = fn_8006CC18(a0, a1, &a, p);
+        e = (u32 *)*a;
+        switch (q[1]) {
+        case 0: e[16] = (u32)scriptPtr(a0, q[0]); break;
+        case 1: e[17] = (u32)scriptPtr(a0, q[0]); break;
+        case 2: e[18] = (u32)scriptPtr(a0, q[0]); break;
+        case 3: e[19] = (u32)scriptPtr(a0, q[0]); break;
+        case 4: e[20] = (u32)scriptPtr(a0, q[0]); break;
+        case 5: e[21] = (u32)scriptPtr(a0, q[0]); break;
+        case 6: e[22] = (u32)scriptPtr(a0, q[0]); break;
+        case 7: e[23] = (u32)scriptPtr(a0, q[0]); break;
+        case 8: e[24] = (u32)scriptPtr(a0, q[0]); break;
+        case 9: e[25] = (u32)scriptPtr(a0, q[0]); break;
+        case 10: e[26] = (u32)scriptPtr(a0, q[0]); break;
+        case 11: e[27] = (u32)scriptPtr(a0, q[0]); break;
+        case 12: e[28] = (u32)scriptPtr(a0, q[0]); break;
+        case 18: e[49] = (u32)scriptPtr(a0, q[0]); break;
+        case 19: e[50] = (u32)scriptPtr(a0, q[0]); break;
+        case 20: e[51] = (u32)scriptPtr(a0, q[0]); break;
+        case 21: e[52] = (u32)scriptPtr(a0, q[0]); break;
+        case 30: e[33] = (u32)scriptPtr(a0, q[0]); break;
+        case 31: e[34] = (u32)scriptPtr(a0, q[0]); break;
+        case 32: e[35] = (u32)scriptPtr(a0, q[0]); break;
+        case 33: e[36] = (u32)scriptPtr(a0, q[0]); break;
+        case 34: e[37] = (u32)scriptPtr(a0, q[0]); break;
+        case 35: e[38] = (u32)scriptPtr(a0, q[0]); break;
+        case 36: e[39] = (u32)scriptPtr(a0, q[0]); break;
+        case 37: e[40] = (u32)scriptPtr(a0, q[0]); break;
+        case 38: e[41] = (u32)scriptPtr(a0, q[0]); break;
+        case 39: e[42] = (u32)scriptPtr(a0, q[0]); break;
+        case 40: e[43] = (u32)scriptPtr(a0, q[0]); break;
+        case 41: e[44] = (u32)scriptPtr(a0, q[0]); break;
+        case 42: e[45] = (u32)scriptPtr(a0, q[0]); break;
+        case 48: e[66] = (u32)scriptPtr(a0, q[0]); break;
+        case 49: e[67] = (u32)scriptPtr(a0, q[0]); break;
+        case 50: e[68] = (u32)scriptPtr(a0, q[0]); break;
+        case 51: e[69] = (u32)scriptPtr(a0, q[0]); break;
+        }
+        p = q + 2;
+        break;
+    case 7:
+        q = fn_8006CDC0(a0, a1, &a, &b, p);
+        if (fn_8003FFA8(-1) == 0) {
+            s32 time = **(s32 **)(a1 + 0x5C);
+            f32 f = time;
+            f /= 1280.0f;
+            hi = (s32)f / 10;
+            lo = (s32)f % 10;
+            row = digitRow(*q);
+            setSpriteDigit((u8 *)*a, hi, row);
+            setSpriteDigit((u8 *)*b, lo, row);
+        }
+        *(s32 **)(a1 + 0x5C) += 1;
+        p = q + 1;
+        break;
+    case 8:
+        q = fn_8006CDC0(a0, a1, &a, &b, p);
+        if (fn_8003FFA8(-1) == 0) {
+            s32 time = **(s32 **)(a1 + 0x5C);
+            f32 f = time;
+            f /= 1280.0f;
+            hi = (s32)(10.0f * f) % 10;
+            lo = (s32)(100.0f * f) % 10;
+            row = digitRow(*q);
+            setSpriteDigit((u8 *)*a, hi, row);
+            setSpriteDigit((u8 *)*b, lo, row);
+        }
+        *(s32 **)(a1 + 0x5C) += 1;
+        p = q + 1;
+        break;
+    case 9:
+        p = fn_8006CC18(a0, a1, &a, p);
+        fn_8002D4B8(*a);
+        break;
+    case 10:
+        p = fn_8006CC18(a0, a1, &a, p);
+        fn_8002DACC(*a);
+        break;
+    case 11:
+        p = fn_8006CC18(a0, a1, &a, p);
+        fn_8002DE9C(*a);
+        break;
+    case 20:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8005C2F4(*a, *b);
+        break;
+    case 21:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8005C3EC(*a, *b);
+        break;
+    case 22:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8005C45C(*a, *b);
+        break;
+    case 23:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8005C57C(*a, *b);
+        break;
+    case 24:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8005CB24(*a, *b);
+        break;
+    case 25:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8006A7F4(*a, *b);
+        break;
+    case 26:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8006B8DC(*a, *b);
+        break;
+    case 27:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_80067460(*a, *b);
+        break;
+    case 28:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_800674FC(*a, *b);
+        break;
+    case 30:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        t = *(s32 **)(a1 + 0x5C);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_800527C0(*a, *b, *t);
+        *(s32 **)(a1 + 0x5C) += 1;
+        break;
+    case 31:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        t = *(s32 **)(a1 + 0x5C);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_80055BD0(*a, *b, *t);
+        *(s32 **)(a1 + 0x5C) += 1;
+        break;
+    case 32:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        t = *(s32 **)(a1 + 0x5C);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_80056110(*a, *b, *t);
+        *(s32 **)(a1 + 0x5C) += 1;
+        break;
+    case 33:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        t = *(s32 **)(a1 + 0x5C);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_80053D18(*a, *b, *t);
+        *(s32 **)(a1 + 0x5C) += 1;
+        break;
+    case 40:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8006BE44(*a, *b);
+        break;
+    case 41:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8006BE60(*a, *b);
+        break;
+    case 42:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8006BEAC(*a, *b);
+        break;
+    case 43:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8006BEB4(*a, *b);
+        break;
+    case 50:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8002E1D0(*a, *b);
+        break;
+    case 51:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8002E8A4(*a, *b);
+        break;
+    case 52:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8002E95C(*a, *b);
+        break;
+    case 53:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8002EA94(*a, *b);
+        break;
+    case 60:
+        p = fn_8006CC18(a0, a1, &a, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8005A654(*a);
+        break;
+    case 61:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8005A6E0(*a, *b);
+        break;
+    case 62:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8005A718(*a, *b);
+        break;
+    case 63:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8005A720(*a, *b);
+        break;
+    case 64:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8005A728(*a, *b);
+        break;
+    case 70:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_80068E2C(*a, *b);
+        break;
+    case 71:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_80068E90(*a, *b);
+        break;
+    case 72:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_80069380(*a, *b);
+        break;
+    case 73:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_80069388(*a, *b);
+        break;
+    case 90:
+        p = fn_8006CC18(a0, a1, &a, p);
+        fn_80008924("\n\nm_test1 ---- %08x\n", *a);
+        break;
+    case 91:
+        p = fn_8006CC18(a0, a1, &a, p);
+        break;
+    case 92:
+        p = fn_8006CC18(a0, a1, &a, p);
+        fn_80008924("\n\nm_test1 ---- %d\n", *a);
+        break;
+    case 93:
+        p = fn_8006CC18(a0, a1, &a, p);
+        break;
+    case 94:
+        p = fn_8006CC18(a0, a1, &a, p);
+        break;
+    case 95:
+        p = fn_8006CC18(a0, a1, &a, p);
+        e8 = (u8 *)*a;
+        fn_80008924("tex_id :    %d\n", *(s32 *)(e8 + 0x124));
+        fn_80008924("txg :       %d\n", *(s32 *)(e8 + 0x128));
+        fn_80008924("pos[0] :    %f, %f, %f\n", *(f32 *)(e8 + 0xFC), *(f32 *)(e8 + 0x100), *(f32 *)(e8 + 0x104));
+        fn_80008924("pos[1] :    %f, %f, %f\n", *(f32 *)(e8 + 0x108), *(f32 *)(e8 + 0x10C), *(f32 *)(e8 + 0x110));
+        fn_80008924("size[0] :   %f, %f\n", *(f32 *)(e8 + 0x114), *(f32 *)(e8 + 0x118));
+        fn_80008924("size[1] :   %f, %f\n", *(f32 *)(e8 + 0x11C), *(f32 *)(e8 + 0x120));
+        fn_80008924("rgba[0] :   %08X\n", *(u32 *)(e8 + 0x5C));
+        fn_80008924("rgba[1] :   %08X\n", *(u32 *)(e8 + 0x60));
+        fn_80008924("rollz :      %f\n", *(f32 *)(e8 + 0x8C));
+        fn_80008924("dput_flag : %08X\n", *(u32 *)(e8 + 0x48));
+        fn_80008924("q_flag :    %08X\n", *(u16 *)(e8 + 0xF8));
+        break;
+    case 96:
+        p = fn_8006CC18(a0, a1, &a, p);
+        fn_8002FC10(*a);
+        break;
+    case 97: {
+        s32 pack;
+        p = fn_8006CC18(a0, a1, &a, p);
+        switch (*a) {
+        case 0:
+            fn_8000CAD4(0x2000);
+            pack = fn_8000E06C("fpack/game0003.fpk", 0);
+            loadTexGroup("game/0060.txg", 0x65);
+            loadTexGroup("game/0100.txg", 0x66);
+            loadTexGroup("game/0110.txg", 0x67);
+            loadTexGroup("game/0120.txg", 0x68);
+            fn_8000E338(pack);
+            fn_8000CAD4(0);
+            break;
+        case 1:
+            fn_8000CAD4(0x2000);
+            pack = fn_8000E06C("fpack/game0003.fpk", 0);
+            loadTexGroup("game/0100.txg", 0x66);
+            loadTexGroup("game/0110.txg", 0x67);
+            loadTexGroup("game/0120.txg", 0x68);
+            fn_8000E338(pack);
+            fn_8000CAD4(0);
+            break;
+        }
+        break;
     }
-    return c;
+    case 98:
+        q = fn_8006CC18(a0, a1, &a, p);
+        *a = (s32)scriptPtr(a0, *q);
+        p = q + 1;
+        break;
+    case 99: {
+        s32 *d;
+        u8 *obj;
+        A804_Table *tbl;
+        s32 i;
+        s32 j;
+        q = fn_8006CDC0(a0, a1, &a, &b, p);
+        obj = (u8 *)*a;
+        tbl = (A804_Table *)(obj + 0xAC);
+        d = (s32 *)scriptPtr(a0, *q);
+        for (i = 0; i < 18; i++) {
+            for (j = 0; j < 18; j++) {
+                tbl->unk148[i][j] = (s32)fn_80089318(d, (s32)a0, tbl->unk148[i][j], *b);
+            }
+        }
+        p = q + 1;
+        break;
+    }
+    }
+    return p;
 }
 
 s32 fn_8007BD7C(s32 arg0, s32 arg1, s32 arg2) {

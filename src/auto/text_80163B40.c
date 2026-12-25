@@ -86,7 +86,7 @@ void DrawRectangle(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
     *(volatile u8 *)0xCC008000 = r6;
 }
 
-f32 DrawASCII(int ch, u8 *col, f32 px, f32 py) {
+f32 DrawASCII(int ch, Col801643D8 col, f32 px, f32 py) {
     u8 *g;
     int i;
     int idx;
@@ -101,14 +101,14 @@ f32 DrawASCII(int ch, u8 *col, f32 px, f32 py) {
         case '.':
             GXBegin(0xB8, 0, 1);
             GXPosition2f32_163(0.3 * lbl_801FF3D8 + px, 0.9 * lbl_801FF3DC + py);
-            GXColor4u8_163(col[0], col[1], col[2], col[3]);
+            GXColor4u8_163(col.r, col.g, col.b, col.a);
             return lbl_801FF3D8;
         case ':':
             GXBegin(0xB8, 0, 2);
             GXPosition2f32_163(0.3 * lbl_801FF3D8 + px, 0.3 * lbl_801FF3DC + py);
-            GXColor4u8_163(col[0], col[1], col[2], col[3]);
+            GXColor4u8_163(col.r, col.g, col.b, col.a);
             GXPosition2f32_163(0.3 * lbl_801FF3D8 + px, 0.7 * lbl_801FF3DC + py);
-            GXColor4u8_163(col[0], col[1], col[2], col[3]);
+            GXColor4u8_163(col.r, col.g, col.b, col.a);
             return lbl_801FF3D8;
         case '-': idx = 36; break;
         case '_': idx = 37; break;
@@ -130,7 +130,7 @@ f32 DrawASCII(int ch, u8 *col, f32 px, f32 py) {
     while (i < 41 && g[i] != 0xFF) {
         u8 a = g[i++];
         u8 b = g[i++];
-        DrawGlyphLine163(a, b, col, px, py);
+        DrawGlyphLine163(a, b, &col.r, px, py);
     }
     return lbl_801FF3D8;
 }
@@ -157,48 +157,36 @@ void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1) {
     HSD_StateSetCullMode(0);
 }
 
-#define HEXV(dst, ch)                                                              \
-    {                                                                              \
-        s32 c_ = (ch);                                                             \
-        do {                                                                       \
-            if (c_ < 0x47) {                                                       \
-                if (c_ < 10) { if (c_ >= 0) { dst = c_ - 0x30; break; } }          \
-                else if (c_ >= 0x41) { dst = c_ - 0x37; break; }                   \
-            } else if (c_ < 0x67) {                                                \
-                if (c_ >= 0x61) { dst = c_ - 0x57; break; }                        \
-            }                                                                      \
-            dst = 0;                                                               \
-        } while (0);                                                               \
+static inline int hexnib(u8 c) {
+    switch (c) {
+    case 0: case 1: case 2: case 3: case 4:
+    case 5: case 6: case 7: case 8: case 9:
+        return c - '0';
+    case 'a': case 'b': case 'c': case 'd': case 'e': case 'f':
+        return c - 'a' + 10;
+    case 'A': case 'B': case 'C': case 'D': case 'E': case 'F':
+        return c - 'A' + 10;
     }
+    return 0;
+}
 
-s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
-    s32 tmp;
-    s32 *p = &tmp;
-    s32 i;
-    s32 lo, hi;
-    u8 *s;
-    if (str == NULL) return (s32)x;
+s32 fn_80164088(s8 *str, Col801643D8 col, f32 x, f32 y) {
+    int i;
+    if (str == NULL) {
+        return (s32)x;
+    }
     for (i = 0; str[i] != 0; i++) {
         if (str[i] != '\\') {
-            tmp = *(s32 *)col;
-            x += DrawASCII(str[i], (void *)p, x, y);
+            x += DrawASCII(str[i], col, x, y);
         } else {
-            i++;
-            switch (str[i]) {
+            switch (str[++i]) {
             case 'c':
             case 'C':
-                s = (u8 *)str + i;
-                HEXV(lo, s[2]);
-                HEXV(hi, s[1]);
-                col[0] = lo + hi * 16;
-                HEXV(lo, s[4]);
-                HEXV(hi, s[3]);
-                col[1] = lo + hi * 16;
-                HEXV(lo, s[6]);
-                HEXV(hi, s[5]);
-                col[2] = lo + hi * 16;
+                col.r = hexnib(str[i + 2]) + hexnib(str[i + 1]) * 16;
+                col.g = hexnib(str[i + 4]) + hexnib(str[i + 3]) * 16;
+                col.b = hexnib(str[i + 6]) + hexnib(str[i + 5]) * 16;
+                col.a = 0xFF;
                 i += 6;
-                col[3] = 0xFF;
                 break;
             }
         }
@@ -206,14 +194,21 @@ s32 fn_80164088(s8 *str, u8 *col, f32 x, f32 y) {
     return (s32)x;
 }
 
-extern f32 lbl_80201E78;
-extern f64 lbl_80201E80;
-extern f64 lbl_80201E88;
-extern f32 lbl_80201E90;
-extern f32 lbl_80201E94;
+static inline f32 sqrtf_163(f32 x) {
+    volatile f32 y;
+    if (x > 0.0f) {
+        f64 guess = __frsqrte((f64)x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        y = (f32)(x * guess);
+        return y;
+    }
+    return x;
+}
+
 void fn_801643D8(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1) {
     Col801643D8 c;
-    s32 pad[2];
     if (p != NULL) {
         f32 dx = x1 - x0, dy = y1 - y0;
         f32 t;
@@ -224,86 +219,40 @@ void fn_801643D8(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1) {
             p++;
             if (t < 0.0) break;
             GXBegin(0xA8, 0, 2);
-            *(volatile f32 *)0xCC008000 = x;
-            *(volatile f32 *)0xCC008000 = y;
-            *(volatile u8 *)0xCC008000 = c.r;
-            *(volatile u8 *)0xCC008000 = c.g;
-            *(volatile u8 *)0xCC008000 = c.b;
-            *(volatile u8 *)0xCC008000 = c.a;
-            x = (f32)((f64)t * (f64)dx + (f64)x0);
-            y = (f32)((f64)t * (f64)dy + (f64)y0);
-            *(volatile f32 *)0xCC008000 = x;
-            *(volatile f32 *)0xCC008000 = y;
-            *(volatile u8 *)0xCC008000 = c.r;
-            *(volatile u8 *)0xCC008000 = c.g;
-            *(volatile u8 *)0xCC008000 = c.b;
-            *(volatile u8 *)0xCC008000 = c.a;
+            GXPosition2f32_163(x, y);
+            GXColor4u8_163(c.r, c.g, c.b, c.a);
+            x = (f64)t * dx + x0;
+            y = (f64)t * dy + y0;
+            GXPosition2f32_163(x, y);
+            GXColor4u8_163(c.r, c.g, c.b, c.a);
         }
     }
 }
 
-extern f32 lbl_80201E78;
-extern f64 lbl_80201E80;
-extern f64 lbl_80201E88;
-extern f32 lbl_80201E90;
-extern f32 lbl_80201E94;
-void fn_801644E8(u8 *arg0, f32 x0, f32 y0, f32 x1, f32 y1, f32 n) {
-    extern void GXBegin(int, int, int);
-    f32 dx = x1 - x0;
-    f32 dy = y1 - y0;
-    f32 len = dx * dx + dy * dy;
-    f32 nx, ny;
-    f32 ax, ay, bx, by;
-    s32 i;
-    if (len > lbl_80201E78) {
-        volatile f32 y;
-        f64 r = __frsqrte(len);
-        r = lbl_80201E80 * r * (lbl_80201E88 - ((f64) len * (r * r)));
-        r = lbl_80201E80 * r * (lbl_80201E88 - ((f64) len * (r * r)));
-        r = lbl_80201E80 * r * (lbl_80201E88 - ((f64) len * (r * r)));
-        y = (f32) ((f64) len * r);
-        len = y;
-    }
-    nx = -dy / len;
-    ny = -dx / len;
+void fn_801644E8(Col801643D8 col, f32 x0, f32 y0, f32 x1, f32 y1, f32 n) {
+    f32 dx = x1 - x0, dy = y1 - y0;
+    f32 x, y;
+    f32 len = sqrtf_163(dx * dx + dy * dy);
+    f32 nx = -dy / len, ny = -dx / len;
+    int i;
     GXBegin(0xA8, 0, 2);
-    *(volatile f32 *)0xCC008000 = x0;
-    *(volatile f32 *)0xCC008000 = y0;
-    i = 0;
-    ax = lbl_80201E90 * nx;
-    ay = lbl_80201E90 * ny;
-    *(volatile u8 *)0xCC008000 = arg0[0];
-    bx = lbl_80201E94 * nx;
-    *(volatile u8 *)0xCC008000 = arg0[1];
-    by = lbl_80201E94 * ny;
-    *(volatile u8 *)0xCC008000 = arg0[2];
-    *(volatile u8 *)0xCC008000 = arg0[3];
-    *(volatile f32 *)0xCC008000 = x1;
-    *(volatile f32 *)0xCC008000 = y1;
-    *(volatile u8 *)0xCC008000 = arg0[0];
-    *(volatile u8 *)0xCC008000 = arg0[1];
-    *(volatile u8 *)0xCC008000 = arg0[2];
-    *(volatile u8 *)0xCC008000 = arg0[3];
-    for (; (f32)i <= n; i++) {
+    GXPosition2f32_163(x0, y0);
+    GXColor4u8_163(col.r, col.g, col.b, col.a);
+    GXPosition2f32_163(x1, y1);
+    GXColor4u8_163(col.r, col.g, col.b, col.a);
+    x = x0;
+    y = y0;
+    for (i = 0; i <= n; i++) {
         GXBegin(0xA8, 0, 2);
-        *(volatile f32 *)0xCC008000 = x0;
-        *(volatile f32 *)0xCC008000 = y0;
-        *(volatile u8 *)0xCC008000 = arg0[0];
-        *(volatile u8 *)0xCC008000 = arg0[1];
-        *(volatile u8 *)0xCC008000 = arg0[2];
-        *(volatile u8 *)0xCC008000 = arg0[3];
+        GXPosition2f32_163(x, y);
+        GXColor4u8_163(col.r, col.g, col.b, col.a);
         if (i % 5 == 0) {
-            *(volatile f32 *)0xCC008000 = x0 + ax;
-            *(volatile f32 *)0xCC008000 = y0 + ay;
+            GXPosition2f32_163(x + 6.0f * nx, y + 6.0f * ny);
         } else {
-            *(volatile f32 *)0xCC008000 = x0 + bx;
-            *(volatile f32 *)0xCC008000 = y0 + by;
+            GXPosition2f32_163(x + 4.0f * nx, y + 4.0f * ny);
         }
-        x0 += dx / n;
-        y0 += dy / n;
-        *(volatile u8 *)0xCC008000 = arg0[0];
-        *(volatile u8 *)0xCC008000 = arg0[1];
-        *(volatile u8 *)0xCC008000 = arg0[2];
-        *(volatile u8 *)0xCC008000 = arg0[3];
+        GXColor4u8_163(col.r, col.g, col.b, col.a);
+        x += dx / n;
+        y += dy / n;
     }
 }

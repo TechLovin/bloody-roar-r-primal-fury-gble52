@@ -44,8 +44,8 @@ extern u32 lbl_801FD008[];
 #define BASIS_ROW(r, s) BASIS_PX(r, 0) BASIS_PX(r + 1, s) BASIS_PX(r + 2, 2 * s) BASIS_PX(r + 3, 3 * s)
 
 /* The same, for basis pixels stored in the high nibble. */
-#define NEST_PX(o, off) t = ((u32)src[off] >> 4) & 0xF; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t;
-#define NEST_ROW0(s) t = ((u32)src[0] >> 4) & 0xF; out[0] = t; lo = 1 << t; hi = 0x80000000U >> t; NEST_PX(1, s) NEST_PX(2, 2 * s) NEST_PX(3, 3 * s)
+#define NEST_PX(o, off) out[o] = t = (src[off] >> 4) & 0xF; lo |= 1 << t; hi |= 0x80000000U >> t;
+#define NEST_ROW0(s) out[0] = t = (src[0] >> 4) & 0xF; lo = 1 << t; hi = 0x80000000U >> t; NEST_PX(1, s) NEST_PX(2, 2 * s) NEST_PX(3, 3 * s)
 #define NEST_ROW(r, s) NEST_PX(r, 0) NEST_PX(r + 1, s) NEST_PX(r + 2, 2 * s) NEST_PX(r + 3, 3 * s)
 
 #define F(p, o) (*(u32 *)((p) + (o)))
@@ -146,7 +146,10 @@ static inline s16 AdpcmDecodeLow(AdpcmState *st, u8 code) {
     return sample;
 }
 
-extern u8 lbl_801FCE08[];
+/* Lookup tables filled by fn_801710F0: pixel clamp, basis scale and reciprocals */
+u8 lbl_801FCE08[0x200];
+u32 lbl_801FD008[16];
+s32 lbl_801FD048[512];
 typedef struct { u8 pad0[4]; u16 w; u16 h; } Fn171450Src;
 typedef struct {
     u8 pad0[4];
@@ -181,7 +184,7 @@ typedef struct HTree {
     s32 b[512];
 } HTree;
 typedef struct Fn176Plane {
-    s32 pad0;
+    s32 run;
     s32 val;
     u8* buf;
     u8* rowBuf;
@@ -247,13 +250,11 @@ typedef struct HuffTree {
     s32 child[2][512];
 } HuffTree;
 
-static inline s32 BitReader_GetBit(void *arg0) {
-    BitReader *r = arg0;
-    u32 *p;
+static inline s32 BitReader_GetBit(BitReader *r) {
     u32 v;
     s32 n = r->bits;
     if (n < 0) {
-        p = r->ptr;
+        u32 *p = r->ptr;
         n = 31;
         r->ptr = p + 1;
         v = *p;
@@ -268,15 +269,32 @@ static inline s32 BitReader_GetBit(void *arg0) {
 
 #define BITREADER_DECODE_TREE(out, r) \
     do { \
+        BitReader *rd_ = (r); \
         s32 idx_; \
-        HuffTree *tree_ = (HuffTree *)(r)->tree; \
+        HuffTree *tree_ = (HuffTree *)rd_->tree; \
         idx_ = tree_->root; \
         while (idx_ >= 0x100) { \
-            s32 bit_ = BitReader_GetBit(r); \
+            s32 bit_ = BitReader_GetBit(rd_); \
             idx_ = tree_->child[bit_][idx_]; \
         } \
         (out) = tree_->child[0][idx_]; \
     } while (0)
+
+static inline s32 BitReader_DecodeSymbol(BitReader *r) {
+    HuffTree *tree = (HuffTree *)r->tree;
+    s32 idx = tree->root;
+
+    while (idx >= 0x100) {
+        s32 bit = BitReader_GetBit(r);
+        idx = tree->child[bit][idx];
+    }
+    return tree->child[0][idx];
+}
+
+/* Block types are 16 bit symbols. */
+static inline s16 BitReader_DecodeType(BitReader *r) {
+    return BitReader_DecodeSymbol(r);
+}
 
 typedef struct E801738C0 {
     u8 pad0[4];
@@ -295,13 +313,12 @@ typedef struct PoolNode {
     int unkC;
 } PoolNode;
 extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
-extern void fn_8017533C(void *, s32, s32, s32, s32, u16, s32, s32);
 extern void (*lbl_801A85A8[])(s32 *, s32 *, s32 *, s32, s32);
 extern s32 lbl_801FD048[];
 extern s32 fn_80175DD8(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx);
 typedef struct { u8 pad0[0x8]; u8 *f8; u8 pad1[0x8]; s32 f14; s32 f18; u8 pad2[0x18]; } In34;
 typedef struct { u8 pad0[0xC]; u16 fC; u16 fE; u16 f10[4]; s32 f18[4]; u16 f28; u8 pad2[6]; u8 f30; u8 f31; u8 pad3[2]; u8 f34; u8 pad4[3]; } Pl38;
-typedef struct { Pl38 pl[3]; u8 pad[0x61DC - 3 * 0x38]; s32 *f61DC; u8 pad61E0[0x620C - 0x61E0]; BitReader mvReaderX; BitReader mvReaderY; u8 pad6234[0x6CD2 - 0x6234]; u8 mvBitsX[2]; u8 mvBitsY[2]; } Ctx;
+typedef struct { Pl38 pl[3]; u8 pad[0x618C - 3 * 0x38]; BitReader typeReaders[2]; BitReader runReaders[2]; s32 *f61DC; u8 pad61E0[0x620C - 0x61E0]; BitReader mvReaderX; BitReader mvReaderY; u8 pad6234[0x6CD2 - 0x6234]; u8 mvBitsX[2]; u8 mvBitsY[2]; } Ctx;
 
 /* Decoder state, seen from the basis readers */
 typedef struct BasisStream { u8 *ptr; u8 pad4[0xC]; } BasisStream;
@@ -324,26 +341,25 @@ typedef struct BlockData {
     u8 type;
 } BlockData;
 
-struct PoolNode *next;
 
-u8 pad[0x19];
 
-u8 idx;
+
 void fn_801710F0(void) {
-    u8 *b = lbl_801FCE08;
-    u8 *t = b;
-    s32 n, i;
-    u32 j;
-    for (n = 0, i = -128; n < 512; i++, n++) {
-        *t++ = (i < 0) ? 0 : (i > 255) ? 255 : (u8)i;
+    u8 *tables = lbl_801FCE08;
+    u8 *clip = tables;
+    int i;
+    int value;
+
+    for (i = 0, value = -0x80; i < 0x200; i++, value++) {
+        *clip++ = (value < 0) ? 0 : (value > 0xFF) ? 0xFF : (u8)value;
     }
-    ((s32 *)(b + 0x200))[0] = 0;
-    for (j = 1; j < 16; j++) {
-        ((s32 *)(b + 0x200))[j] = (0x1000 / (s32)(j << 4)) << 4;
+    ((s32 *)(tables + 0x200))[0] = 0;
+    for (i = 1; i < 0x10; i++) {
+        ((s32 *)(tables + 0x200))[i] = (0x1000 / (i << 4)) << 4;
     }
-    ((s32 *)(b + 0x240))[0] = 0;
-    for (j = 1; j < 512; j++) {
-        ((s32 *)(b + 0x240))[j] = 0x1000 / (s32)j;
+    ((s32 *)(tables + 0x240))[0] = 0;
+    for (i = 1; i < 0x200; i++) {
+        ((s32 *)(tables + 0x240))[i] = 0x1000 / i;
     }
 }
 
@@ -376,368 +392,395 @@ void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3) {
     e->u20 = v + 4;
 }
 
-u8 fn_8017156C(BitReader *r) {
-    u32 *p;
+s32 fn_8017156C(BitReader *r) {
     u32 v;
-    u32 res;
     s32 n = r->bits;
     if (n >= 7) {
         v = r->cache;
         v >>= n - 7;
         n -= 8;
     } else {
-        p = r->ptr;
         v = r->cache;
         v <<= 7 - n;
-        r->ptr = p + 1;
-        r->cache = *p;
+        r->cache = *r->ptr++;
         v |= r->cache >> (n + 25);
         n += 24;
     }
     r->bits = n;
-    res = v & 0xFF;
-    return res;
+    v &= 0xFF;
+    return v;
 }
 
 extern s32 lbl_802000E8;
 extern s32 lbl_802000EC;
-s32 fn_801715D0(s32 *t, void *arg1) {
+inline s32 fn_801715D0(s32 *t, void *arg1) {
+    HuffTree *tree = (HuffTree *)t;
     BitReader *r = arg1;
-    s32 n, idx, a, v, k, w;
-    u32 *q;
-    u32 c;
-    n = r->bits;
-    if (n < 0) { q = r->ptr; n = 31; r->ptr = q + 1; c = *q; r->cache = c; } else { c = r->cache; }
-    r->bits = n - 1;
-    if ((c >> n) & 1) {
-        idx = t[0];
-        t[0] = idx + 1;
-        n = r->bits;
-        if (n < 0) { q = r->ptr; n = 31; r->ptr = q + 1; c = *q; r->cache = c; } else { c = r->cache; }
-        r->bits = n - 1;
-        if ((c >> n) & 1) {
-            k = t[0];
-            t[0] = k + 1;
-            t[k + 2] = fn_801715D0(t, r);
-            t[k + 0x202] = fn_801715D0(t, r);
-            a = k;
-        } else {
-            a = fn_8017156C(r);
-            v = a;
-            if (lbl_802000E8 != 0 && a > 0x7F) v -= 0x100;
-            t[a + 2] = v << lbl_802000EC;
-        }
-        t[idx + 2] = a;
-        n = r->bits;
-        if (n < 0) { q = r->ptr; n = 31; r->ptr = q + 1; c = *q; r->cache = c; } else { c = r->cache; }
-        r->bits = n - 1;
-        if ((c >> n) & 1) {
-            k = t[0];
-            t[0] = k + 1;
-            t[k + 2] = fn_801715D0(t, r);
-            t[k + 0x202] = fn_801715D0(t, r);
-            a = k;
-        } else {
-            a = fn_8017156C(r);
-            v = a;
-            if (lbl_802000E8 != 0 && a > 0x7F) v -= 0x100;
-            t[a + 2] = v << lbl_802000EC;
-        }
-        t[idx + 0x202] = a;
-        return idx;
-    }
-    n = r->bits;
-    if (n >= 7) {
-        w = r->cache >> (n - 7);
-        r->bits = n - 8;
+    s32 pos;
+    int leaf;
+    int value;
+    u32 bit;
+    s32 n = r->bits;
+
+    if (n < 0) {
+        n = 31;
+        r->cache = bit = *r->ptr++;
     } else {
-        q = r->ptr;
-        r->ptr = q + 1;
-        w = r->cache << (7 - n);
-        r->cache = *q;
-        w |= r->cache >> (n + 25);
-        r->bits = n + 24;
+        bit = r->cache;
     }
-    a = (u8)w;
-    v = a;
-    if (lbl_802000E8 != 0 && a > 0x7F) v -= 0x100;
-    t[a + 2] = v << lbl_802000EC;
-    return a;
+    bit = (bit >> n) & 1;
+    r->bits = n - 1;
+    if (bit) {
+        pos = tree->count++;
+        tree->child[0][pos] = fn_801715D0((s32 *)tree, arg1);
+        tree->child[1][pos] = fn_801715D0((s32 *)tree, arg1);
+        return pos;
+    }
+    leaf = fn_8017156C(arg1);
+    value = leaf;
+    if (lbl_802000E8 != 0 && leaf > 0x7F) {
+        value -= 0x100;
+    }
+    tree->child[0][leaf] = value << lbl_802000EC;
+    return leaf;
 }
 
+#pragma push
+#pragma inline_depth(4)
 void fn_80171860(char *arg0) {
-    BitReader *a = (BitReader *)(arg0 + 0x618C);
-    BitReader *b = (BitReader *)(arg0 + 0x61B4);
-    char *p = *(char **)(arg0 + 4);
-    int i, j;
-    int run = 0;
-    s32 pad[10];
-    i = *(u16 *)(arg0 + 0xA) - 1;
-    do {
-        j = *(u16 *)(arg0 + 8) - 1;
-        do {
-            if (run == 0) {
-                s16 v;
-                BITREADER_DECODE(v, a);
-                if (v == 0) {
-                    BITREADER_DECODE(run, b);
-                }
-                p[1] = v;
-                p += 2;
-            } else {
-                p[1] = 0;
-                p += 2;
-                run--;
-            }
-        } while (--j >= 0);
-        p += 4;
-    } while (--i >= 0);
     {
-        BitReader *c = (BitReader *)(arg0 + 0x61A0);
-        BitReader *d = (BitReader *)(arg0 + 0x61C8);
-        char *q = *(char **)(arg0 + 0x3C);
-        char *r = *(char **)(arg0 + 0x74);
-        int run2 = 0;
-        i = *(u16 *)(arg0 + 0x42) - 1;
+        s32 j;
+        s32 run;
+        BlockData *p;
+        s32 i;
+        s32 w;
+        BitReader *a;
+        BitReader *b;
+
+        a = (BitReader *)(arg0 + 0x618C);
+        b = (BitReader *)(arg0 + 0x61B4);
+        p = *(BlockData **)(arg0 + 4);
+        i = *(u16 *)(arg0 + 0xA) - 1;
+        run = 0;
+        w = *(u16 *)(arg0 + 8);
         do {
-            j = *(u16 *)(arg0 + 0x40) - 1;
+            j = w - 1;
             do {
-                if (run2 == 0) {
-                    s16 v;
-                    BITREADER_DECODE(v, c);
+                if (run == 0) {
+                    s16 v = BitReader_DecodeType(a);
                     if (v == 0) {
-                        BITREADER_DECODE(run2, d);
+                        run = BitReader_DecodeSymbol(b);
                     }
-                    q[1] = v & 0xF;
-                    q += 2;
-                    r[1] = (v >> 4) & 0xF;
-                    r += 2;
+                    (p++)->type = v;
                 } else {
-                    q[1] = 0;
-                    run2--;
-                    q += 2;
-                    r[1] = 0;
-                    r += 2;
+                    (p++)->type = 0;
+                    run--;
                 }
             } while (--j >= 0);
-            q += 4;
-            r += 4;
+            p += 2;
+        } while (--i >= 0);
+    }
+    {
+        s32 i;
+        s32 w;
+        BitReader *a;
+        BitReader *b;
+        s32 run;
+        s32 j;
+        BlockData *q;
+        BlockData *r;
+
+        a = (BitReader *)(arg0 + 0x61A0);
+        b = (BitReader *)(arg0 + 0x61C8);
+        q = *(BlockData **)(arg0 + 0x3C);
+        r = *(BlockData **)(arg0 + 0x74);
+        i = *(u16 *)(arg0 + 0x42) - 1;
+        run = 0;
+        w = *(u16 *)(arg0 + 0x40);
+        do {
+            j = w - 1;
+            do {
+                if (run == 0) {
+                    s16 v = BitReader_DecodeType(a);
+                    if (v == 0) {
+                        run = BitReader_DecodeSymbol(b);
+                    }
+                    (q++)->type = v & 0xF;
+                    (r++)->type = (v >> 4) & 0xF;
+                } else {
+                    (q++)->type = 0;
+                    (r++)->type = 0;
+                    run--;
+                }
+            } while (--j >= 0);
+            q += 2;
+            r += 2;
         } while (--i >= 0);
     }
 }
+#pragma pop
+/* Decoder state, seen from the DC readers */
+typedef struct DcCtx {
+    Fn171B14Ch planes[3];
+    u8 padA8[0x60D8 - 3 * 0x38];
+    BitReader dcValues[3];
+    BitReader dcRuns[3];
+    u8 pad6150[0x6CC8 - 0x6150];
+    s32 dcMax;
+    s32 dcMin;
+    u8 dcShift;
+    u8 dcScale;
+} DcCtx;
+
+static inline s32 BitReader_DecodeTree(BitReader *r) {
+    HuffTree *tree = (HuffTree *)r->tree;
+    s32 idx = tree->root;
+
+    while (idx >= 0x100) {
+        idx = tree->child[fn_80171C50(&r->ptr)][idx];
+    }
+    return tree->child[0][idx];
+}
+
+/* Values at either limit continue in the next symbol. */
+static inline s32 BitReader_DecodeOverflow(BitReader *r, s32 min, s32 max) {
+    s32 sum = 0;
+    s32 value;
+
+    do {
+        sum += value = fn_80171C90(r);
+    } while (min >= value || value >= max);
+    return sum;
+}
+
+/* Successive zero deltas are run-length encoded. */
+static inline s32 DcCtx_GetDelta(DcCtx *ctx, s32 plane, s32 *run) {
+    if (*run == 0) {
+        s32 delta = BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax);
+        if (delta == 0) {
+            *run = BitReader_DecodeTree(&ctx->dcRuns[plane]);
+        }
+        return delta;
+    }
+    (*run)--;
+    return 0;
+}
 
 void fn_80171B14(u8 *base) {
-    Fn171B14Ch *ch = (Fn171B14Ch *)base;
-    s32 c;
+    s32 stride;
+    BlockData *dst;
+    BlockData *src;
     s32 run;
-    u8 *ent;
-    run = 0;
-    c = 0;
-    for (ent = base + c * 0x14; c < 3; c++, ch++, ent += 0x14) {
-        BitReader *rd = (BitReader *)(ent + 0x60D8);
-        u8 *tab = ent + 0x6114;
-        s32 w = ch->w;
-        u8 *dst = ch->buf;
-        s32 h = ch->h;
-        s32 stride = ch->stride * 2;
+    s32 prev;
+    s32 w;
+    s32 x;
+    s32 h;
+    DcCtx *ctx = (DcCtx *)base;
+    s32 c;
+
+    for (c = 0; c < 3; c++) {
+        Fn171B14Ch *ch = &ctx->planes[c];
+        stride = ch->stride;
+        w = ch->w;
+        dst = (BlockData *)ch->buf;
+        h = ch->h;
         run = 0;
+
         while (h > 0) {
-            u8 *src = dst - stride;
-            u8 prev = *src;
-            s32 x = w;
+            src = dst;
+            src -= stride;
+            prev = src->value;
+            x = w;
+
             while (x > 0) {
-                s32 d;
-                u8 cur;
-                if (run == 0) {
-                    s32 lo = *(s32 *)(base + 0x6CC8);
-                    s32 hi = *(s32 *)(base + 0x6CCC);
-                    s32 v;
-                    d = 0;
-                    do {
-                        v = fn_80171C90(rd);
-                        d += v;
-                    } while (hi >= v || v >= lo);
-                    if (d == 0) {
-                        u8 *t = *(u8 **)(ent + 0x6124);
-                        s32 n = *(s32 *)(t + 4);
-                        while (n >= 0x100) {
-                            n = *(s32 *)(t + 8 + n * 4 + (fn_80171C50(tab) << 11));
-                        }
-                        run = *(s32 *)(t + 8 + n * 4);
-                    }
-                } else {
-                    d = 0;
-                    run--;
-                }
-                cur = prev + d;
-                src += 2;
-                *dst = cur;
-                prev = (*src + (cur + 1)) >> 1;
+                u8 cur = prev + DcCtx_GetDelta(ctx, c, &run);
+                u8 above;
+                src++;
+                above = src->value;
+                dst->value = cur;
+                dst++;
+                prev = (above + cur + 1) >> 1;
                 x--;
-                dst += 2;
             }
-            dst += 4;
+            dst += 2;
             h--;
         }
     }
 }
 
-#pragma push
-#pragma scheduling off
-s32 fn_80171C50(void *arg0) {
+inline s32 fn_80171C50(void *arg0) {
     BitReader *r = arg0;
-    u32 *p;
+    u32 v;
     s32 n = r->bits;
-    u32 bit;
     if (n < 0) {
-        p = r->ptr;
         n = 31;
-        r->ptr = p + 1;
-        r->cache = *p;
+        r->cache = v = *r->ptr++;
+    } else {
+        v = r->cache;
     }
-    bit = r->cache >> n;
+    v = (v >> n) & 1;
     r->bits = n - 1;
-    return bit & 1;
+    return v;
 }
-#pragma pop
 
-s32 fn_80171C90(BitReader *r) {
-    s32 n;
-    HTree *tree = (HTree *)r->tree;
+inline s32 fn_80171C90(BitReader *r) {
+    HuffTree *tree = (HuffTree *)r->tree;
+    void *reader = r;
     s32 idx = tree->root;
+
     while (idx >= 0x100) {
-        u32 *p;
-        u32 v;
-        n = r->bits;
-        if (n < 0) {
-            p = r->ptr;
-            n = 31;
-            r->ptr = p + 1;
-            v = *p;
-            r->cache = v;
-        } else {
-            v = r->cache;
-        }
-        v = (v >> n) & 1;
-        r->bits = n - 1;
-        idx = *(s32 *)((char *)tree + (v << 11) + idx * 4 + 8);
+        idx = tree->child[fn_80171C50(reader)][idx];
     }
-    return tree->a[idx];
+    return tree->child[0][idx];
 }
 
-void fn_80171D00(u8 *ctx, s32 x, s32 y) {
-    s32 stride = *(u16 *)(ctx + 0xC);
-    s32 a = *(u16 *)(ctx + 8);
-    u16 w = *(u16 *)(ctx + 0x625C);
-    s32 b = *(u16 *)(ctx + 0xA);
-    u8 *src = *(u8 **)(ctx + 4) + (x + y * stride) * 2;
-    register s32 rowMirror;
-    u8 *row;
-    u8 *s;
-    s32 i;
-    s32 rows;
-    s32 cnt;
-    s32 mirror;
-    s32 pad;
-    u8 *dst;
-    s32 rowPad;
-    u32 rowCnt;
-    s32 h;
-
-    if (a < w) {
-        cnt = a;
-        mirror = w - a;
-        if (mirror > a) {
-            mirror = a;
+/* A picture smaller than the nest is mirrored at its far edge. */
+static inline void splitNest(s32 size, s32 nestSize, s32 *count, s32 *mirror, s32 *pad) {
+    if (size < nestSize) {
+        *count = size;
+        if ((*mirror = nestSize - size) > size) {
+            *mirror = size;
         }
-        pad = w - (a + mirror);
+        *pad = nestSize - (size + *mirror);
     } else {
-        cnt = w;
-        pad = 0;
-        mirror = 0;
+        *count = nestSize;
+        *pad = 0;
+        *mirror = 0;
     }
-    h = *(u16 *)(ctx + 0x625E);
-    if (b < h) {
-        register rowCnt = b;
-        rowMirror = h - b;
-        if (rowMirror > b) {
-            rowMirror = b;
+}
+
+void fn_80171D00(u8 *base, s32 x, s32 y) {
+    BasisCtx *ctx = (BasisCtx *)base;
+    Fn171B14Ch *plane = (Fn171B14Ch *)base;
+    s32 stride = plane->stride;
+    s32 nestW;
+    s32 w = plane->w;
+    s32 h = plane->h;
+    BlockData *src = (BlockData *)plane->buf + (x + y * stride);
+    s32 cols, rows;
+    s32 colPad, colMirror;
+    s32 rowMirror, rowPad;
+    u8 *dst;
+    u8 *row;
+    s32 j;
+    s32 i;
+
+    if (w < (nestW = ctx->nestStride)) {
+        cols = w;
+        if ((colMirror = nestW - w) > w) {
+            colMirror = w;
         }
-        rowPad = h - (b + rowMirror);
+        colPad = nestW - (w + colMirror);
     } else {
-        register rowCnt = h;
+        cols = nestW;
+        colPad = 0;
+        colMirror = 0;
+    }
+    if (h < ctx->nestHeight) {
+        rows = h;
+        if ((rowMirror = ctx->nestHeight - h) > h) {
+            rowMirror = h;
+        }
+        rowPad = ctx->nestHeight - (h + rowMirror);
+    } else {
+        rows = ctx->nestHeight;
         rowPad = 0;
         rowMirror = 0;
     }
-    dst = ctx + 0x6261;
-    for (rows = rowCnt; rows > 0; rows--) {
-        s = src;
-        for (i = cnt; i > 0; i--) {
-            *dst++ = (*s >> 4) & 0xF;
-            s += 2;
+    dst = ctx->nest;
+    for (i = rows; i > 0; i--) {
+        BlockData *s = src;
+        for (j = cols; j > 0; j--) {
+            *dst++ = (s->value >> 4) & 0xF;
+            s++;
         }
-        for (i = mirror; i > 0; i--) {
-            s -= 2;
-            *dst++ = (*s >> 4) & 0xF;
+        for (j = colMirror; j > 0; j--) {
+            s--;
+            *dst++ = (s->value >> 4) & 0xF;
         }
-        for (i = pad; i > 0; i--) {
+        for (j = colPad; j > 0; j--) {
             *dst++ = 0;
         }
-        src += stride * 2;
+        src += stride;
     }
-    row = dst - *(u16 *)(ctx + 0x625C);
-    for (rows = rowMirror; rows > 0; rows--) {
-        s = row;
-        for (i = *(u16 *)(ctx + 0x625C); i > 0; i--) {
-            *dst++ = *s++;
+    row = dst - ctx->nestStride;
+    for (i = rowMirror; i > 0; i--) {
+        u8 *p = row;
+        for (j = ctx->nestStride; j > 0; j--) {
+            *dst++ = *p++;
         }
-        row -= *(u16 *)(ctx + 0x625C);
+        row -= ctx->nestStride;
     }
-    for (rows = rowPad; rows > 0; rows--) {
-        for (i = *(u16 *)(ctx + 0x625C); i > 0; i--) {
+    for (i = rowPad; i > 0; i--) {
+        for (j = ctx->nestStride; j > 0; j--) {
             *dst++ = 0;
         }
     }
 }
 
-void fn_801720A4(u8 *arg0, u8 *dst, s32 stride, u8 *st) {
-    s32 pad[2];
-    u8 *pa = *(u8 **)(st + 4);
-    u8 *pb;
-    s32 e = st[0x12];
-    s32 a, b, c, d;
-    s32 k, s1, s2;
-    u8 *t;
-    if (pa[1] & 0x77) a = e; else a = pa[0];
-    pb = *(u8 **)(st + 0xC);
-    if (pb[1] & 0x77) b = e; else b = pb[0];
-    if (st[0x11] & 0x77) c = e; else c = st[0x10];
-    d = st[0x14];
-    a = (u8)a; b = (u8)b; c = (u8)c;
-    s1 = (a - b) + (d - c);
-    s2 = (a - b) - (d - c);
-    k = e * 8 + 4;
-    t = lbl_801FCE08 + 0x80;
-    dst[0] = t[(k + s1 + (a + d - e * 2)) >> 3];
-    dst[1] = t[(k + s1 + (a - d)) >> 3];
-    dst[2] = t[(k + s2 + (a - c)) >> 3];
-    dst[3] = t[(k + s2 + (a + c - e * 2)) >> 3];
+/* 4x4 block interpolated from its own value and its four neighbours */
+static inline void InterpolateBlock(u8 *table, u8 *dst, s32 stride, u8 value, u8 top, u8 bottom, u8 left, u8 right) {
+    s32 tmb = top - bottom;
+    s32 lmr = left - right;
+    s32 vph = tmb + lmr;
+    s32 vmh = tmb - lmr;
+    s32 c2 = value * 2;
+    s32 c8 = value * 8 + 4;
+    s32 tpl = (top + left) - c2;
+    s32 tpr = (top + right) - c2;
+    s32 bpr = (bottom + right) - c2;
+    s32 bpl = (left + bottom) - c2;
+    s32 tml = top - left;
+    s32 tmr = top - right;
+    s32 bmr = bottom - right;
+    s32 bml = bottom - left;
+    s32 sum;
+    s32 dif;
+
+    sum = c8 + vph;
+    dif = c8 + vmh;
+    dst[0] = table[((sum + tpl) >> 3) + 0x80];
+    dst[1] = table[((sum + tml) >> 3) + 0x80];
+    dst[2] = table[((dif + tmr) >> 3) + 0x80];
+    dst[3] = table[((dif + tpr) >> 3) + 0x80];
     dst += stride;
-    dst[0] = t[(k + s1 - (a - d)) >> 3];
-    dst[1] = t[(k - (b + c - e * 2)) >> 3];
-    dst[2] = t[(k - (d + b - e * 2)) >> 3];
-    dst[3] = t[(k + s2 - (a - c)) >> 3];
+    dst[0] = table[((sum - tml) >> 3) + 0x80];
+    dst[1] = table[((c8 - bpr) >> 3) + 0x80];
+    dst[2] = table[((c8 - bpl) >> 3) + 0x80];
+    dst[3] = table[((dif - tmr) >> 3) + 0x80];
     dst += stride;
-    dst[0] = t[(k - s2 - (b - d)) >> 3];
-    dst[1] = t[(k - (a + c - e * 2)) >> 3];
-    dst[2] = t[(k - (a + d - e * 2)) >> 3];
-    dst[3] = t[(k - s1 - (b - c)) >> 3];
+    sum = c8 - vph;
+    dif = c8 - vmh;
+    dst[0] = table[((dif - bml) >> 3) + 0x80];
+    dst[1] = table[((c8 - tpr) >> 3) + 0x80];
+    dst[2] = table[((c8 - tpl) >> 3) + 0x80];
+    dst[3] = table[((sum - bmr) >> 3) + 0x80];
     dst += stride;
-    dst[0] = t[(k - s2 + (d + b - e * 2)) >> 3];
-    dst[1] = t[(k - s2 + (b - d)) >> 3];
-    dst[2] = t[(k - s1 + (b - c)) >> 3];
-    dst[3] = t[(k - s1 + (b + c - e * 2)) >> 3];
-    st[0x14] = e;
+    dst[0] = table[((dif + bpl) >> 3) + 0x80];
+    dst[1] = table[((dif + bml) >> 3) + 0x80];
+    dst[2] = table[((sum + bmr) >> 3) + 0x80];
+    dst[3] = table[((sum + bpr) >> 3) + 0x80];
+}
+
+/* Position in a plane while its blocks are decoded left to right */
+typedef struct BlockCursor {
+    s32 plane;
+    BlockData *above;
+    BlockData *line;
+    BlockData *below;
+    BlockData next;
+    BlockData cur;
+    u8 prevValue;
+} BlockCursor;
+
+void fn_801720A4(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
+    BlockCursor *st = (BlockCursor *)arg3;
+    u8 value = st->cur.value;
+    u8 top = st->above->type & 0x77 ? value : st->above->value;
+    u8 bottom = st->below->type & 0x77 ? value : st->below->value;
+    u8 right = st->next.type & 0x77 ? value : st->next.value;
+    InterpolateBlock(lbl_801FCE08, dst, stride, value, top, bottom, st->prevValue, right);
+    st->prevValue = value;
 }
 
 extern u8 lbl_801FCE08[];
@@ -763,6 +806,11 @@ void fn_80172294(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     arg3[0x14] = arg3[0x10];
 }
 
+/* Base for reading a per-plane table entry: the context moved on by the entry's offset in its table. */
+static inline u8 *BasisCtx_Entry(BasisCtx *ctx, s32 offset) {
+    return (u8 *)ctx + offset;
+}
+
 #pragma push
 #pragma global_optimizer off
 #pragma dont_inline on
@@ -773,10 +821,10 @@ s32 fn_80172448(BasisCtx *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     u32 t;
     s32 step;
     u8 *src;
-    u32 v;
+    u16 v;
     u16 flag;
     u16 code;
-    s32 row, x, pitch;
+    s32 row, x;
     s32 b, a;
     s32 n;
     BitReader *rd;
@@ -784,26 +832,23 @@ s32 fn_80172448(BasisCtx *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     u8 *tab;
     u8 *node;
     s32 dc, val, m, s;
-    s32 first, last;
 
     t = *(*(u8 **)(c16 + 0x61DC))++;
     v = (t << 8) | *(*(u8 **)(c16 + 0x61DC))++;
     if (ctx->landscape != 0) {
         row = ((v >> 6) & 0x1F) * stride;
-        pitch = stride << ((v >> 12) & 1);
+        step = stride << ((v >> 12) & 1);
         x = v & 0x3F;
         src = base + (x + row);
-        step = pitch;
         flag = 0x800;
     } else {
         row = (v & 0x3F) * stride;
-        pitch = stride << ((v >> 11) & 1);
+        step = stride << ((v >> 11) & 1);
         x = (v >> 6) & 0x1F;
         src = base + (x + row);
-        step = pitch;
         flag = 0x1000;
     }
-    if (!((u16)v & flag)) {
+    if (!(v & flag)) {
         BASIS_ROW0(1) src += step;
         BASIS_ROW(4, 1) src += step;
         BASIS_ROW(8, 1) src += step;
@@ -814,10 +859,8 @@ s32 fn_80172448(BasisCtx *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
         BASIS_ROW(8, 2) src += step;
         BASIS_ROW(12, 2)
     }
-    first = __cntlzw(hi);
-    last = __cntlzw(lo);
-    a = first;
-    b = 31 - last;
+    a = __cntlzw(hi);
+    b = 31 - __cntlzw(lo);
     tab = (u8 *)ctx + idx * 0x14;
     tree = *(u8 **)(tab + 0x6160);
     rd = &ctx->dc[idx];
@@ -854,6 +897,70 @@ s32 fn_80172448(BasisCtx *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     return s >> 4;
 }
 #pragma pop
+/* Reads the next 4x4 basis of a plane from the nest into buf, adds its scale to *sum and returns the
+ * factor for its pixels. */
+static inline s32 ReadNextBasis(BasisCtx *ctx, u8 *buf, s32 *sum, u8 *base, s32 stride, s32 idx) {
+    u8 *tab;
+    u8 *src;
+    s32 step;
+    u32 t;
+    u32 lo, hi;
+    u16 flag;
+    u16 code;
+    s32 x, row;
+    s32 a, b;
+    u8 *tree;
+    BitReader *rd;
+    u32 v;
+    s32 n;
+    u8 *node;
+
+    v = *(*(u8 **)(BasisCtx_Entry(ctx, idx * 16) + 0x61DC))++ << 8;
+    v |= *(*(u8 **)(BasisCtx_Entry(ctx, idx * 16) + 0x61DC))++;
+    if (ctx->landscape != 0) {
+        row = (((u16)v >> 6) & 0x1F) * stride;
+        step = stride << (((u16)v >> 12) & 1);
+        x = (u16)v & 0x3F;
+        src = base + (x + row);
+        flag = 0x800;
+    } else {
+        row = ((u16)v & 0x3F) * stride;
+        step = stride << (((u16)v >> 11) & 1);
+        x = ((u16)v >> 6) & 0x1F;
+        src = base + (x + row);
+        flag = 0x1000;
+    }
+    if (!((u16)v & flag)) {
+        BASIS_ROW0(1) src += step;
+        BASIS_ROW(4, 1) src += step;
+        BASIS_ROW(8, 1) src += step;
+        BASIS_ROW(12, 1)
+    } else {
+        BASIS_ROW0(2) src += step;
+        BASIS_ROW(4, 2) src += step;
+        BASIS_ROW(8, 2) src += step;
+        BASIS_ROW(12, 2)
+    }
+    b = 31 - __cntlzw(lo);
+    a = __cntlzw(hi);
+    tab = BasisCtx_Entry(ctx, idx * 0x14);
+    tree = *(u8 **)(tab + 0x6160);
+    rd = &ctx->dc[idx];
+    n = *(s32 *)(tree + 4);
+    while (n >= 0x100) {
+        node = tree + (fn_80171C50(rd) << 11);
+        node += n * 4;
+        n = *(s32 *)(node + 8);
+    }
+    node = tree + n * 4;
+    *sum += *(s32 *)(node + 8);
+    code = v;
+    if (v & 0x8000) {
+        return (*sum + ((code >> 13) & 3)) * -(s32)lbl_801FD008[b - a];
+    } else {
+        return (*sum + ((code >> 13) & 3)) * (s32)lbl_801FD008[b - a];
+    }
+}
 
 extern s32 fn_80172B8C(u8 *, s32 *, u8, u8 *, s32, s32);
 void fn_801729D0(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
@@ -879,93 +986,65 @@ void fn_801729D0(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
 }
 
 #pragma push
-#pragma dont_inline on
+#pragma global_optimizer off
+#pragma auto_inline off
 s32 fn_80172B8C(u8 *arg0, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) {
-    u32 m1, m2;
-    u16 w;
-    u8 *p;
-    u8 *tbl;
-    s32 e, sum, k, i, step;
-    s32 hi, lo, mul;
-    u8 v[16];
+    BasisCtx *ctx = (BasisCtx *)arg0;
+    u8 buf[16];
+    s32 m;
+    s32 sum;
 
-    w = (*(u8 **)(arg0 + idx * 16 + 0x61dc))++[0] << 8;
-    w |= (*(u8 **)(arg0 + idx * 16 + 0x61dc))++[0];
-    if (arg0[0x6260] != 0) {
-        step = stride << ((w >> 12) & 1);
-        p = base + ((w >> 6) & 0x1F) * stride + (w & 0x3F);
-        i = 0x800;
-    } else {
-        step = stride << ((w >> 11) & 1);
-        p = base + (w & 0x3F) * stride + ((w >> 6) & 0x1F);
-        i = 0x1000;
-    }
-    m1 = 0; m2 = 0;
-    if (!(w & i)) {
-        GROWA(m1, m2, 0) p += step; GROWA(m1, m2, 1) p += step; GROWA(m1, m2, 2) p += step; GROWA(m1, m2, 3)
-    } else {
-        GROWB(m1, m2, 0) p += step; GROWB(m1, m2, 1) p += step; GROWB(m1, m2, 2) p += step; GROWB(m1, m2, 3)
-    }
-    lo = __cntlzw(m2);
-    hi = 31 - __cntlzw(m1);
-    tbl = *(u8 **)(arg0 + idx * 0x14 + 0x6160);
-    e = *(s32 *)(tbl + 4);
-    while (e >= 0x100) {
-        e = *(s32 *)(tbl + (fn_80171C50(arg0 + idx * 0x14 + 0x6150) << 11) + e * 4 + 8);
-    }
-    sum = *(s32 *)(tbl + e * 4 + 8);
-    if (w & 0x8000) {
-        mul = -*(s32 *)(lbl_801FCE08 + 0x200 + (hi - lo) * 4);
-    } else {
-        mul = *(s32 *)(lbl_801FCE08 + 0x200 + (hi - lo) * 4);
-    }
-    mul = (sum + ((w >> 13) & 3)) * mul;
-    for (k = 0; k < 16; k++) out[k] = mul * v[k];
+    sum = 0;
+    m = ReadNextBasis(ctx, buf, &sum, base, stride, idx);
+    out[0] = m * buf[0];
+    out[1] = m * buf[1];
+    out[2] = m * buf[2];
+    out[3] = m * buf[3];
+    out[4] = m * buf[4];
+    out[5] = m * buf[5];
+    out[6] = m * buf[6];
+    out[7] = m * buf[7];
+    out[8] = m * buf[8];
+    out[9] = m * buf[9];
+    out[10] = m * buf[10];
+    out[11] = m * buf[11];
+    out[12] = m * buf[12];
+    out[13] = m * buf[13];
+    out[14] = m * buf[14];
+    out[15] = m * buf[15];
     while (--count != 0) {
-        u32 n1 = 0, n2 = 0;
-        u16 w2;
-        w2 = (*(u8 **)(arg0 + idx * 16 + 0x61dc))++[0] << 8;
-        w2 |= (*(u8 **)(arg0 + idx * 16 + 0x61dc))++[0];
-        if (arg0[0x6260] != 0) {
-            step = stride << ((w2 >> 12) & 1);
-            p = base + ((w2 >> 6) & 0x1F) * stride + (w2 & 0x3F);
-            i = 0x800;
-        } else {
-            step = stride << ((w2 >> 11) & 1);
-            p = base + (w2 & 0x3F) * stride + ((w2 >> 6) & 0x1F);
-            i = 0x1000;
-        }
-        if (!(w2 & i)) {
-            GROWA(n1, n2, 0) p += step; GROWA(n1, n2, 1) p += step; GROWA(n1, n2, 2) p += step; GROWA(n1, n2, 3)
-        } else {
-            GROWB(n1, n2, 0) p += step; GROWB(n1, n2, 1) p += step; GROWB(n1, n2, 2) p += step; GROWB(n1, n2, 3)
-        }
-        lo = __cntlzw(n2);
-        tbl = *(u8 **)(arg0 + idx * 0x14 + 0x6160);
-        e = *(s32 *)(tbl + 4);
-        hi = 31 - __cntlzw(n1);
-        while (e >= 0x100) {
-            e = *(s32 *)(tbl + (fn_80171C50(arg0 + idx * 0x14 + 0x6150) << 11) + e * 4 + 8);
-        }
-        sum += *(s32 *)(tbl + e * 4 + 8);
-        if (w2 & 0x8000) {
-            mul = -*(s32 *)(lbl_801FCE08 + 0x200 + (hi - lo) * 4);
-        } else {
-            mul = *(s32 *)(lbl_801FCE08 + 0x200 + (hi - lo) * 4);
-        }
-        mul = (sum + ((w2 >> 13) & 3)) * mul;
-        for (k = 0; k < 16; k++) out[k] += mul * v[k];
+        m = ReadNextBasis(ctx, buf, &sum, base, stride, idx);
+        out[0] += m * buf[0];
+        out[1] += m * buf[1];
+        out[2] += m * buf[2];
+        out[3] += m * buf[3];
+        out[4] += m * buf[4];
+        out[5] += m * buf[5];
+        out[6] += m * buf[6];
+        out[7] += m * buf[7];
+        out[8] += m * buf[8];
+        out[9] += m * buf[9];
+        out[10] += m * buf[10];
+        out[11] += m * buf[11];
+        out[12] += m * buf[12];
+        out[13] += m * buf[13];
+        out[14] += m * buf[14];
+        out[15] += m * buf[15];
     }
-    return (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15]) >> 4;
+    return (out[0] + (out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15])) >> 4;
 }
 #pragma pop
-
 extern s32 fn_80171C50(void *);
 void fn_801736F8(u8 *base, u8 *dst, s32 stride, u8 *st) {
+    u32 d, c, b, a;
     u32 **pp = (u32 **)(base + *(s32 *)st * 16 + 0x61DC);
     u32 *src = *pp;
-    u32 a = src[0], b = src[1], c = src[2], d = src[3];
-    u8 *p = dst + stride;
+    u8 *p;
+    a = src[0];
+    b = src[1];
+    c = src[2];
+    d = src[3];
+    p = dst + stride;
     *(u32 *)dst = a;
     *(u32 *)p = b;
     p += stride;
@@ -1029,30 +1108,28 @@ void fn_80173784(void *a, u8 *dst, s32 stride, void *p, s32 w) {
 }
 
 void fn_801738C0(u8 *base, s32 idx, u8 *dst) {
-    s32 buf[4];
-    s32 i;
-    s32 p;
+    Fn80173784St st;
+    E801738C0 *e = (E801738C0 *)(base + idx * sizeof(E801738C0));
+    s32 *plane = &e->p;
     s32 step;
-    s32 h;
-    s32 w;
-    E801738C0 *e = (E801738C0 *)base + idx;
-    w = e->w;
-    h = e->h;
-    p = e->p;
-    buf[0] = idx;
-    step = w * 4;
-    buf[1] = p;
-    buf[2] = p;
-    buf[3] = p + e->c * 2;
-    fn_80173784(base, dst, w, buf, h);
+    s32 width = e->w;
+    s32 w = width;
+    s32 h = e->h;
+    s32 c = e->c;
+    s32 i;
+    st.pad0 = idx;
+    st.fC = (s32)((u16 *)(st.f8 = (u16 *)(st.f4 = *plane)) + c);
+    step = width;
+    step *= 4;
+    fn_80173784(base, dst, w, &st, h);
     dst += step;
-    buf[1] = e->p;
+    st.f4 = *plane;
     for (i = e->rows - 2; i > 0; i--) {
-        fn_80173784(base, dst, w, buf, h);
+        fn_80173784(base, dst, w, &st, h);
         dst += step;
     }
-    buf[3] = buf[2];
-    fn_80173784(base, dst, w, buf, h);
+    st.fC = (s32)st.f8;
+    fn_80173784(base, dst, w, &st, h);
 }
 
 void fn_8017399C(u8 *s, u8 *d, s32 a, s32 b, s32 c) {
@@ -1301,36 +1378,47 @@ typedef struct PlaneA {
 } PlaneA;
 typedef struct PlaneB {
     u8 pad0[0x14];
-    s32 dst;
+    u8 *dst;
     s32 src;
     u8 pad1C[0x18];
 } PlaneB;
-void fn_80174E4C(PlaneA *arg0, PlaneB *arg1, s32 arg2, s32 arg3) {
-    s32 pad[2];
-    PlaneB *b = arg1;
-    PlaneA *a = arg0;
-    void (**fn)(s32, s32, s32, s32);
-    s32 i;
-    s32 j;
-    s32 base;
-    s32 *p;
-    u8 cnt;
-    fn = &lbl_801A8598[((arg2 << 1) & 2) | (arg3 & 1)];
-    for (i = 0; i < 3; i++) {
-        p = a->offs;
-        j = 0;
-        cnt = a->cnt;
-        base = (arg2 >> (a->shx + 1)) + ((arg3 >> (a->shy + 1)) * a->stride + b->src);
-        for (; j < cnt; j++) {
-            s32 off = *p++;
-            s32 d = b->dst + off;
-            (*fn)(d, a->stride, base + off, a->stride);
+typedef void (*MotionCompFunc)(u8 *dst, u32 dstStride, u8 *src, u32 srcStride);
+
+static inline void MotionCompBlock(MotionCompFunc *fn, u8 *dst, u8 *src, u32 dstStride, u32 srcStride) {
+    (*fn)(dst, dstStride, src, srcStride);
+}
+
+/* Address of the half-pel position (x, y) in a plane's reference picture */
+static inline s32 MotionCompSource(PlaneA *a, PlaneB *b, s32 x, s32 y) {
+    s32 px = x >> (a->shx + 1);
+    s32 py = y >> (a->shy + 1);
+    return px + (py * a->stride + b->src);
+}
+
+
+void fn_80174E4C(PlaneA *planes, PlaneB *mcplanes, s32 dx, s32 dy) {
+    MotionCompFunc *fn = (MotionCompFunc *)&lbl_801A8598[((dx & 1) << 1) | (dy & 1)];
+    s32 plane;
+
+    for (plane = 0; plane < 3; plane++) {
+        s32 i;
+        PlaneB *mcplane = &mcplanes[plane];
+        PlaneA *pl = &planes[plane];
+        s32 *offsets = pl->offs;
+        s32 count = pl->cnt;
+        s32 px = dx >> (pl->shx + 1);
+        s32 py = dy >> (pl->shy + 1);
+        s32 pos = py * pl->stride + px;
+        s32 src = mcplane->src + pos;
+        for (i = 0; i < count; i++) {
+            s32 off = *offsets++;
+            MotionCompBlock(fn, mcplane->dst + off, (u8 *)(src + off), pl->stride, pl->stride);
         }
-        b++;
-        a++;
     }
 }
 
+#pragma push
+#pragma inline_depth(4)
 void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
     u8* buf;
     u8 v = (b << 5) | (a << 4);
@@ -1350,8 +1438,6 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             src += 0x38;
         }
     } else {
-        u16 idx;
-        s16 s;
         {
             BitReader* r0 = (BitReader*)(src + 0x618C);
             BitReader* r1 = (BitReader*)(src + 0x61B4);
@@ -1359,12 +1445,12 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             ip = (u16*)(src + 0x10);
             buf = *(u8**)(dst + 8);
             for (j = 0; j < n; j++) {
-                idx = *ip++;
+                s32 idx = *ip++;
                 if (*(s32*)dst == 0) {
-                    BITREADER_DECODE_TREE(s, r0);
+                    s16 s = BitReader_DecodeSymbol(r0);
                     if (s == 0) {
                         buf[idx * 2 + 1] = v;
-                        BITREADER_DECODE_TREE(*(s32*)dst, r1);
+                        *(s32*)dst = BitReader_DecodeSymbol(r1);
                     } else {
                         buf[idx * 2 + 1] = v | s;
                     }
@@ -1383,13 +1469,13 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
             n = pl[0x34];
             ip = (u16*)(pl + 0x10);
             for (j = 0; j < n; j++) {
-                idx = *ip++;
+                s32 idx = *ip++;
                 if (*(s32*)(dst + 0x34) == 0) {
-                    BITREADER_DECODE_TREE(s, r2);
+                    s16 s = BitReader_DecodeSymbol(r2);
                     if (s == 0) {
                         bu[idx * 2 + 1] = v;
                         bv[idx * 2 + 1] = v;
-                        BITREADER_DECODE_TREE(*(s32*)(dst + 0x34), r3);
+                        *(s32*)(dst + 0x34) = BitReader_DecodeSymbol(r3);
                     } else {
                         bu[idx * 2 + 1] = v | (s & 0xF);
                         bv[idx * 2 + 1] = v | ((s >> 4) & 0xF);
@@ -1403,252 +1489,177 @@ void fn_80174F20(u8* src, u8* dst, s32 a, s32 b) {
         }
     }
 }
-
+#pragma pop
 #pragma push
-#pragma dont_inline on
-void fn_8017533C(void *ctx, s32 dstAddr, s32 arg2, s32 stride, s32 unused1, u16 unused2, s32 plane, s32 sel) {
-    u8 *arg0 = ctx;
+#pragma auto_inline off
+void fn_8017533C(DcCtx *ctx, u8 *dst, s32 src, s32 stride, s32 unused1, u16 unused2, s32 plane, s32 sel) {
     s32 q[16];
     s32 b;
     s32 c;
-    u8 *dst = (u8 *)dstAddr;
-    u8 *ent;
-    void *tab;
-    void *tab2;
-    u8 *tree;
-    s32 lo, hi, n, v, sum, sum2;
     u8 shift;
-    s32 k, m, base;
+    s32 base;
+    s32 scale;
     u8 *t;
 
-    lbl_801A85A8[sel](&q[0], &b, &c, arg2, stride);
-    shift = arg0[0x6CD0];
-    hi = *(s32 *)(arg0 + 0x6CC8);
-    lo = *(s32 *)(arg0 + 0x6CCC);
-    ent = arg0 + plane * 0x14;
-    tab2 = ent + 0x60D8;
-    tab = tab2;
-    sum = 0;
-    do {
-        tree = *(u8 **)(ent + 0x60E8);
-        n = *(s32 *)(tree + 4);
-        while (n >= 0x100) {
-            n = *(s32 *)(tree + 8 + n * 4 + (fn_80171C50(tab) << 11));
-        }
-        v = *(s32 *)(tree + 8 + n * 4);
-        sum += v;
-    } while (lo >= v || v >= hi);
-    sum2 = 0;
-    hi = *(s32 *)(arg0 + 0x6CC8);
-    lo = *(s32 *)(arg0 + 0x6CCC);
-    sum = (sum >> arg0[0x6CD1]) << shift;
-    do {
-        tree = *(u8 **)(ent + 0x60E8);
-        n = *(s32 *)(tree + 4);
-        while (n >= 0x100) {
-            n = *(s32 *)(tree + 8 + n * 4 + (fn_80171C50(tab2) << 11));
-        }
-        v = *(s32 *)(tree + 8 + n * 4);
-        sum2 += v;
-    } while (lo >= v || v >= hi);
-    k = lbl_801FD048[c] * (sum2 >> arg0[0x6CD1]);
-    m = k + (1 << shift);
-    base = sum - k * b;
+    lbl_801A85A8[sel](q, &b, &c, src, stride);
+    shift = ctx->dcShift;
+    base = BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale << shift;
+    scale = lbl_801FD048[c] * (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale);
+    base -= scale * b;
+    scale += 1 << shift;
     t = lbl_801FCE08 + 0x80;
-    dst[0] = t[(base + m * q[0]) >> shift];
-    dst[1] = t[(base + m * q[1]) >> shift];
-    dst[2] = t[(base + m * q[2]) >> shift];
-    dst[3] = t[(base + m * q[3]) >> shift];
+    dst[0] = t[(base + scale * q[0]) >> shift];
+    dst[1] = t[(base + scale * q[1]) >> shift];
+    dst[2] = t[(base + scale * q[2]) >> shift];
+    dst[3] = t[(base + scale * q[3]) >> shift];
     dst += stride;
-    dst[0] = t[(base + m * q[4]) >> shift];
-    dst[1] = t[(base + m * q[5]) >> shift];
-    dst[2] = t[(base + m * q[6]) >> shift];
-    dst[3] = t[(base + m * q[7]) >> shift];
+    dst[0] = t[(base + scale * q[4]) >> shift];
+    dst[1] = t[(base + scale * q[5]) >> shift];
+    dst[2] = t[(base + scale * q[6]) >> shift];
+    dst[3] = t[(base + scale * q[7]) >> shift];
     dst += stride;
-    dst[0] = t[(base + m * q[8]) >> shift];
-    dst[1] = t[(base + m * q[9]) >> shift];
-    dst[2] = t[(base + m * q[10]) >> shift];
-    dst[3] = t[(base + m * q[11]) >> shift];
+    dst[0] = t[(base + scale * q[8]) >> shift];
+    dst[1] = t[(base + scale * q[9]) >> shift];
+    dst[2] = t[(base + scale * q[10]) >> shift];
+    dst[3] = t[(base + scale * q[11]) >> shift];
     dst += stride;
-    dst[0] = t[(base + m * q[12]) >> shift];
-    dst[1] = t[(base + m * q[13]) >> shift];
-    dst[2] = t[(base + m * q[14]) >> shift];
-    dst[3] = t[(base + m * q[15]) >> shift];
+    dst[0] = t[(base + scale * q[12]) >> shift];
+    dst[1] = t[(base + scale * q[13]) >> shift];
+    dst[2] = t[(base + scale * q[14]) >> shift];
+    dst[3] = t[(base + scale * q[15]) >> shift];
 }
 #pragma pop
 
+#define NEST_WEIGHT_OUT(op) \
+    out[0] op r * buf[0]; \
+    out[1] op r * buf[1]; \
+    out[2] op r * buf[2]; \
+    out[3] op r * buf[3]; \
+    out[4] op r * buf[4]; \
+    out[5] op r * buf[5]; \
+    out[6] op r * buf[6]; \
+    out[7] op r * buf[7]; \
+    out[8] op r * buf[8]; \
+    out[9] op r * buf[9]; \
+    out[10] op r * buf[10]; \
+    out[11] op r * buf[11]; \
+    out[12] op r * buf[12]; \
+    out[13] op r * buf[13]; \
+    out[14] op r * buf[14]; \
+    out[15] op r * buf[15];
+
 /* One weighted 4x4 nest block; returns its average */
-static inline s32 getNestBlock(u8 *ctx, s32 *out, u8 *nest, s32 stride, s32 plane) {
+static inline s32 ReadNestSingle(u8 *ctx, s32 *out, u8 *nest, s32 stride, s32 plane) {
     s32 acc = 0;
     u8 buf[16];
+    s32 sum;
+    s32 val;
     s32 r = fn_80175DD8(ctx, buf, &acc, nest, stride, plane);
-    out[0] = r * buf[0];
-    out[1] = r * buf[1];
-    out[2] = r * buf[2];
-    out[3] = r * buf[3];
-    out[4] = r * buf[4];
-    out[5] = r * buf[5];
-    out[6] = r * buf[6];
-    out[7] = r * buf[7];
-    out[8] = r * buf[8];
-    out[9] = r * buf[9];
-    out[10] = r * buf[10];
-    out[11] = r * buf[11];
-    out[12] = r * buf[12];
-    out[13] = r * buf[13];
-    out[14] = r * buf[14];
-    out[15] = r * buf[15];
-    return (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15]) >> 4;
+    val = r * buf[0]; out[0] = val; sum = val;
+    val = r * buf[1]; out[1] = val; sum += val;
+    val = r * buf[2]; out[2] = val; sum += val;
+    val = r * buf[3]; out[3] = val; sum += val;
+    val = r * buf[4]; out[4] = val; sum += val;
+    val = r * buf[5]; out[5] = val; sum += val;
+    val = r * buf[6]; out[6] = val; sum += val;
+    val = r * buf[7]; out[7] = val; sum += val;
+    val = r * buf[8]; out[8] = val; sum += val;
+    val = r * buf[9]; out[9] = val; sum += val;
+    val = r * buf[10]; out[10] = val; sum += val;
+    val = r * buf[11]; out[11] = val; sum += val;
+    val = r * buf[12]; out[12] = val; sum += val;
+    val = r * buf[13]; out[13] = val; sum += val;
+    val = r * buf[14]; out[14] = val; sum += val;
+    val = r * buf[15]; out[15] = val; sum += val;
+    return sum >> 4;
 }
 
-/* Sum of `count` weighted 4x4 nest blocks; returns the average of the result */
-static inline s32 sumNestBlocks(u8 *ctx, s32 *out, u8 count, u8 *nest, s32 stride, s32 plane) {
+/* Sum of count weighted 4x4 nest blocks; returns its average */
+static inline s32 ReadNestMulti(u8 *ctx, s32 *out, u8 count, u8 *nest, s32 stride, s32 plane) {
     s32 acc = 0;
     u8 buf[16];
     s32 r = fn_80175DD8(ctx, buf, &acc, nest, stride, plane);
-    out[0] = r * buf[0];
-    out[1] = r * buf[1];
-    out[2] = r * buf[2];
-    out[3] = r * buf[3];
-    out[4] = r * buf[4];
-    out[5] = r * buf[5];
-    out[6] = r * buf[6];
-    out[7] = r * buf[7];
-    out[8] = r * buf[8];
-    out[9] = r * buf[9];
-    out[10] = r * buf[10];
-    out[11] = r * buf[11];
-    out[12] = r * buf[12];
-    out[13] = r * buf[13];
-    out[14] = r * buf[14];
-    out[15] = r * buf[15];
+    NEST_WEIGHT_OUT(=)
     while (--count != 0) {
         r = fn_80175DD8(ctx, buf, &acc, nest, stride, plane);
-        out[0] += r * buf[0];
-        out[1] += r * buf[1];
-        out[2] += r * buf[2];
-        out[3] += r * buf[3];
-        out[4] += r * buf[4];
-        out[5] += r * buf[5];
-        out[6] += r * buf[6];
-        out[7] += r * buf[7];
-        out[8] += r * buf[8];
-        out[9] += r * buf[9];
-        out[10] += r * buf[10];
-        out[11] += r * buf[11];
-        out[12] += r * buf[12];
-        out[13] += r * buf[13];
-        out[14] += r * buf[14];
-        out[15] += r * buf[15];
+        NEST_WEIGHT_OUT(+=)
     }
-    return (out[0] + (out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15])) >> 4;
+    return (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15]) >> 4;
 }
 
 #pragma push
 #pragma auto_inline off
-void fn_8017564C(ctx, dst, src, stride, cnt, nest, nestStride, plane, sel)
-u8 *ctx;
-u8 *dst;
-s32 src;
-s32 stride;
-s32 cnt;
-u8 *nest;
-s32 nestStride;
-s32 plane;
-s32 sel;
-{
+void fn_8017564C(DcCtx *ctx, u8 *dst, s32 src, s32 stride, s32 cnt, u8 *nest, s32 nestStride, s32 plane, s32 sel) {
     s32 w[16];
     s32 q[16];
     s32 b;
     s32 c;
     s32 avg;
-    u8 *ent;
-    void *rd;
-    HuffTree *tree;
-    s32 lo, hi, n, v, sum, sum2;
     u8 shift;
-    s32 k, m;
+    s32 base;
+    s32 scale;
     u8 *t;
 
     if ((u8)(cnt - 1) == 1) {
-        avg = getNestBlockLoop(ctx, w, nest, nestStride, plane);
+        avg = ReadNestSingle((u8 *)ctx, w, nest, nestStride, plane);
     } else {
-        avg = sumNestBlocksLoop(ctx, w, cnt - 1, nest, nestStride, plane);
+        avg = ReadNestMulti((u8 *)ctx, w, cnt - 1, nest, nestStride, plane);
     }
     lbl_801A85A8[sel](q, &b, &c, src, stride);
-    shift = ctx[0x6CD0];
-    lo = *(s32 *)(ctx + 0x6CCC);
-    hi = *(s32 *)(ctx + 0x6CC8);
-    ent = ctx + plane * 0x14;
-    rd = ent + 0x60D8;
-    sum = 0;
-    do {
-        tree = *(HuffTree **)(ent + 0x60E8);
-        n = tree->root;
-        while (n >= 0x100) {
-            n = tree->child[fn_80171C50(rd)][n];
-        }
-        v = tree->child[0][n];
-        sum += v;
-    } while (lo >= v || v >= hi);
-    sum2 = 0;
-    hi = *(s32 *)(ctx + 0x6CC8);
-    lo = *(s32 *)(ctx + 0x6CCC);
-    sum = ((sum >> ctx[0x6CD1]) << shift) - avg;
-    do {
-        tree = *(HuffTree **)(ent + 0x60E8);
-        n = tree->root;
-        while (n >= 0x100) {
-            n = tree->child[fn_80171C50(rd)][n];
-        }
-        v = tree->child[0][n];
-        sum2 += v;
-    } while (lo >= v || v >= hi);
-    k = lbl_801FD048[c] * (sum2 >> ctx[0x6CD1]);
-    m = k + (1 << shift);
-    sum -= k * b;
+    shift = ctx->dcShift;
+    base = (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale << shift) - avg;
+    scale = lbl_801FD048[c] * (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale);
+    base -= scale * b;
+    scale += 1 << shift;
     t = lbl_801FCE08 + 0x80;
-    dst[0] = t[(w[0] + (sum + m * q[0])) >> shift];
-    dst[1] = t[(w[1] + (sum + m * q[1])) >> shift];
-    dst[2] = t[(w[2] + (sum + m * q[2])) >> shift];
-    dst[3] = t[(w[3] + (sum + m * q[3])) >> shift];
+    dst[0] = t[(w[0] + base + scale * q[0]) >> shift];
+    dst[1] = t[(w[1] + base + scale * q[1]) >> shift];
+    dst[2] = t[(w[2] + base + scale * q[2]) >> shift];
+    dst[3] = t[(w[3] + base + scale * q[3]) >> shift];
     dst += stride;
-    dst[0] = t[(w[4] + (sum + m * q[4])) >> shift];
-    dst[1] = t[(w[5] + (sum + m * q[5])) >> shift];
-    dst[2] = t[(w[6] + (sum + m * q[6])) >> shift];
-    dst[3] = t[(w[7] + (sum + m * q[7])) >> shift];
+    dst[0] = t[(w[4] + base + scale * q[4]) >> shift];
+    dst[1] = t[(w[5] + base + scale * q[5]) >> shift];
+    dst[2] = t[(w[6] + base + scale * q[6]) >> shift];
+    dst[3] = t[(w[7] + base + scale * q[7]) >> shift];
     dst += stride;
-    dst[0] = t[(w[8] + (sum + m * q[8])) >> shift];
-    dst[1] = t[(w[9] + (sum + m * q[9])) >> shift];
-    dst[2] = t[(w[10] + (sum + m * q[10])) >> shift];
-    dst[3] = t[(w[11] + (sum + m * q[11])) >> shift];
+    dst[0] = t[(w[8] + base + scale * q[8]) >> shift];
+    dst[1] = t[(w[9] + base + scale * q[9]) >> shift];
+    dst[2] = t[(w[10] + base + scale * q[10]) >> shift];
+    dst[3] = t[(w[11] + base + scale * q[11]) >> shift];
     dst += stride;
-    dst[0] = t[(w[12] + (sum + m * q[12])) >> shift];
-    dst[1] = t[(w[13] + (sum + m * q[13])) >> shift];
-    dst[2] = t[(w[14] + (sum + m * q[14])) >> shift];
-    dst[3] = t[(w[15] + (sum + m * q[15])) >> shift];
+    dst[0] = t[(w[12] + base + scale * q[12]) >> shift];
+    dst[1] = t[(w[13] + base + scale * q[13]) >> shift];
+    dst[2] = t[(w[14] + base + scale * q[14]) >> shift];
+    dst[3] = t[(w[15] + base + scale * q[15]) >> shift];
 }
 #pragma pop
 
 extern u32 lbl_801FD008[];
+
 #pragma push
 #pragma global_optimizer off
 s32 fn_80175DD8(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
     u8 *c16 = ctx + idx * 16;
     s32 step;
-    u32 v;
-    u32 t;
+    unsigned short v;
+    u8 t;
     u32 hi, lo;
     u8 *src;
     u16 flag;
     u16 code;
     s32 row, x;
-    s32 b, a;
+    u32 sum;
     s32 n;
     BitReader *rd;
+    s32 a;
     u8 *tree;
+    s32 bit;
+    s32 b;
+    u32 value;
+    s32 offset;
     u8 *tab;
     u8 *node;
+    u8 *leaf;
 
     t = *(*(u8 **)(c16 + 0x61DC))++;
     v = (t << 8) | *(*(u8 **)(c16 + 0x61DC))++;
@@ -1676,19 +1687,33 @@ s32 fn_80175DD8(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
         NEST_ROW(8, 2) src += step;
         NEST_ROW(12, 2)
     }
-    a = __cntlzw(hi);
     b = 31 - __cntlzw(lo);
-    tab = ctx + idx * 0x14;
+    a = __cntlzw(hi);
+    offset = idx * 0x14;
+    tab = ctx + offset;
     tree = *(u8 **)(tab + 0x6160);
-    rd = &((BasisCtx *)ctx)->dc[idx];
+    offset += 0x6150;
+    rd = (BitReader *)(ctx + offset);
     n = *(s32 *)(tree + 4);
     while (n >= 0x100) {
-        node = tree + (BitReader_GetBit(rd) << 11);
+        bit = rd->bits;
+        if (bit < 0) {
+            bit = 31;
+            rd->cache = value = *rd->ptr++;
+        } else {
+            value = rd->cache;
+        }
+        value = (value >> bit) & 1;
+        rd->bits = bit - 1;
+        node = tree + (value << 11);
         node += n * 4;
         n = *(s32 *)(node + 8);
     }
-    node = tree + n * 4;
-    *acc += *(s32 *)(node + 8);
+    sum = *acc;
+    leaf = tree + n * 4;
+    n = *(s32 *)(leaf + 8);
+    sum += n;
+    *acc = sum;
     code = v;
     if (v & 0x8000) {
         return (*acc + ((code >> 13) & 3)) * -(s32)lbl_801FD008[b - a];
@@ -1697,103 +1722,6 @@ s32 fn_80175DD8(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
     }
 }
 #pragma pop
-void fn_8017630C(Ctx *arg0, In34 *arg1, s32 arg2, s32 arg3) {
-    Ctx *c = arg0;
-    Pl38 *pl = (Pl38 *)arg0;
-    In34 *in = arg1;
-    Ctx *c2 = arg0;
-    s32 plane = 0;
-    s32 base = (arg2 >> 1) + arg1->f18;
-    s32 sel;
-    s32 pad[4];
-    base += ((arg3 >> 1) - 0x10) * arg0->pl[0].f28;
-    sel = arg3 & 1;
-    sel |= (arg2 << 1) & 2;
-    base -= 0x20;
-    pl = arg0->pl;
-    do {
-        u16 *idx = pl->f10;
-        s32 *off = pl->f18;
-        s32 cnt = pl->f34;
-        s32 x = (arg2 >> (pl->f30 + 1)) + (((arg3 >> (pl->f31 + 1)) * pl->f28) + in->f18);
-        s32 **pp = &c2->f61DC;
-        s32 i = 0;
-        for (; i < cnt; i++) {
-            u32 t = in->f8[*idx++ * 2 + 1] & 0xF;
-            if (t == 0) {
-                s32 o = *off++;
-                lbl_801A8598[sel](in->f14 + o, pl->f28, x + o, pl->f28);
-            } else if (t == 1) {
-                s32 o = *off++;
-                fn_8017533C(c, in->f14 + o, x + o, pl->f28, base, arg0->pl[0].f28, plane, sel);
-            } else if (t == 6) {
-                s32 *s = *pp;
-                s32 o = *off++;
-                s32 *d = (s32 *)(in->f14 + o);
-                u16 st = pl->f28;
-                *d = s[0];
-                d = (s32 *)((u8 *)d + st);
-                *d = s[1];
-                d = (s32 *)((u8 *)d + st);
-                *d = s[2];
-                d = (s32 *)((u8 *)d + st);
-                *d = s[3];
-                *pp = s + 4;
-            } else {
-                s32 o = *off++;
-                fn_8017564C((u8 *)c, (u8 *)(in->f14 + o), x + o, pl->f28, t, (u8 *)base, arg0->pl[0].f28, plane, sel);
-            }
-        }
-        plane++;
-        in = (In34 *)((u8 *)in + 0x34);
-        pl++;
-        c2 = (Ctx *)((u8 *)c2 + 0x10);
-    } while (plane < 3);
-}
-
-/* 4x4 block interpolated from its own value and its four neighbours */
-static inline void InterpolatedBlock(u8 *table, u8 *dst, s32 stride, u8 value, u8 top, u8 bottom, u8 left, u8 right) {
-    s32 tmb = top - bottom;
-    s32 lmr = left - right;
-    s32 vph = tmb + lmr;
-    s32 vmh = tmb - lmr;
-    s32 c2 = value * 2;
-    s32 c8 = value * 8 + 4;
-    s32 tpl = (top + left) - c2;
-    s32 tpr = (top + right) - c2;
-    s32 bpr = (bottom + right) - c2;
-    s32 bpl = (left + bottom) - c2;
-    s32 tml = top - left;
-    s32 tmr = top - right;
-    s32 bmr = bottom - right;
-    s32 bml = bottom - left;
-    s32 sum;
-    s32 dif;
-
-    sum = c8 + vph;
-    dif = c8 + vmh;
-    dst[0] = table[((sum + tpl) >> 3) + 0x80];
-    dst[1] = table[((sum + tml) >> 3) + 0x80];
-    dst[2] = table[((dif + tmr) >> 3) + 0x80];
-    dst[3] = table[((dif + tpr) >> 3) + 0x80];
-    dst += stride;
-    dst[0] = table[((sum - tml) >> 3) + 0x80];
-    dst[1] = table[((c8 - bpr) >> 3) + 0x80];
-    dst[2] = table[((c8 - bpl) >> 3) + 0x80];
-    dst[3] = table[((dif - tmr) >> 3) + 0x80];
-    dst += stride;
-    sum = c8 - vph;
-    dif = c8 - vmh;
-    dst[0] = table[((dif - bml) >> 3) + 0x80];
-    dst[1] = table[((c8 - tpr) >> 3) + 0x80];
-    dst[2] = table[((c8 - tpl) >> 3) + 0x80];
-    dst[3] = table[((sum - bmr) >> 3) + 0x80];
-    dst += stride;
-    dst[0] = table[((dif + bpl) >> 3) + 0x80];
-    dst[1] = table[((dif + bml) >> 3) + 0x80];
-    dst[2] = table[((sum + bmr) >> 3) + 0x80];
-    dst[3] = table[((sum + bpr) >> 3) + 0x80];
-}
 
 /* 4x4 block stored as is */
 static inline void RawBlock(BasisCtx *ctx, u8 *dst, s32 stride, s32 plane) {
@@ -1812,6 +1740,58 @@ static inline void RawBlock(BasisCtx *ctx, u8 *dst, s32 stride, s32 plane) {
     dst += stride;
     *(u32 *)dst = row3;
     *stream = src + 4;
+}
+
+void fn_8017630C(BasisCtx *ctx, In34 *mcplanes, s32 dx, s32 dy) {
+    In34 *mcplane = mcplanes;
+    Pl38 *pl = ctx->pl;
+    s32 i;
+    u32 base;
+    u16 *blockIdx;
+    s32 *offsets;
+    s32 plane;
+    s32 sel;
+    u32 nest;
+    s32 count;
+    MotionCompFunc *fn;
+    s32 px;
+    s32 py;
+
+    nest = mcplane->f18 + ((dx >> 1) - 32) + ((dy >> 1) - 16) * ctx->pl[0].f28;
+    sel = ((dx & 1) << 1) | (dy & 1);
+    fn = (MotionCompFunc *)&lbl_801A8598[sel];
+    for (plane = 0; plane < 3; plane++) {
+        blockIdx = pl->f10;
+        offsets = pl->f18;
+        count = pl->f34;
+        px = dx >> (pl->f30 + 1);
+        py = dy >> (pl->f31 + 1);
+        base = py * pl->f28 + px;
+        base = mcplane->f18 + base;
+        for (i = 0; i < count; i++) {
+            u32 type = ((BlockData *)mcplane->f8)[*blockIdx++].type & 0xF;
+            if (type == 0) {
+                s32 off = *offsets++;
+                MotionCompBlock(fn, (u8 *)mcplane->f14 + off, (u8 *)(base + off), pl->f28, pl->f28);
+            } else if (type == 1) {
+                s32 off = *offsets++;
+                u8 *dst = (u8 *)mcplane->f14 + off;
+                s32 src = base + off;
+                fn_8017533C((void *)ctx, dst, src, pl->f28, nest, ctx->pl[0].f28, plane, sel);
+            } else if (type == 6) {
+                s32 off = *offsets++;
+                u8 *dst = (u8 *)mcplane->f14 + off;
+                RawBlock(ctx, dst, pl->f28, plane);
+            } else {
+                s32 off = *offsets++;
+                u8 *dst = (u8 *)mcplane->f14 + off;
+                s32 src = base + off;
+                fn_8017564C((void *)ctx, dst, src, pl->f28, type, (u8 *)nest, ctx->pl[0].f28, plane, sel);
+            }
+        }
+        mcplane++;
+        pl++;
+    }
 }
 
 #define PUT_BASIS_ROW(n) \
@@ -1876,7 +1856,7 @@ void fn_80176504(BasisCtx *ctx, In34 *mcplanes) {
                 u8 left = block[-1].type & 0x77 ? value : block[-1].value;
                 u8 right = block[1].type & 0x77 ? value : block[1].value;
                 u8 bottom = blocks[idx + line].type & 0x77 ? value : blocks[idx + line].value;
-                InterpolatedBlock(table, dst, stride, value, top, bottom, left, right);
+                InterpolateBlock(table, dst, stride, value, top, bottom, left, right);
             } else if (type == 1) {
                 SingleBasisBlock(ctx, table, dst, stride, block->value, plane);
             } else if (type == 6) {
@@ -1900,25 +1880,6 @@ typedef struct Fn176State {
     s32 dcMin;
 } Fn176State;
 
-static inline s32 getBit(BitReader *r) {
-    s32 next;
-    u32 result;
-    u32 value;
-    s32 bit = r->bits;
-    if (bit < 0) {
-        value = *r->ptr++;
-        bit = 31;
-        r->cache = value;
-    } else {
-        value = r->cache;
-    }
-    result = value >> bit;
-    next = bit - 1;
-    r->bits = next;
-    result &= 1;
-    return result;
-}
-
 static inline void decodeRun(BitReader *r, s32 *count) {
     s32 value;
     *count = 0;
@@ -1936,6 +1897,22 @@ static inline s32 decodeSOvfSym(BitReader *r, s32 min, s32 max) {
         sum += value;
     } while (min >= value || value >= max);
     return sum;
+}
+
+static inline u32 getBit(BitReader *r) {
+    u32 value;
+    s32 bit = r->bits;
+    s32 next;
+    u32 result;
+    value = bit < 0 ? (bit = 31, r->cache = *r->ptr++) : r->cache;
+    result = value >> bit;
+    result &= 1;
+    r->bits = next = bit - 1;
+    return result;
+}
+
+static inline void initRun(BitReader *r, s32 *count) {
+    decodeRun(r, count);
 }
 
 static inline s32 getMCBproc(BitReader *r, s32 *proc, s32 *count) {
@@ -2007,19 +1984,19 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
 
     if (state->procReader.ptr != NULL) {
         proc = getBit(&state->procReader);
-        decodeRun(&state->procReader, &procCount);
+        initRun(&state->procReader, &procCount);
     }
     if (state->typeReader.ptr != NULL) {
         type = getBit(&state->typeReader) << 1;
         type |= getBit(&state->typeReader);
-        decodeRun(&state->typeReader, &typeCount);
+        initRun(&state->typeReader, &typeCount);
     }
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
         setMCTop(planes);
         for (x = 0; x < ((Fn176Ctx *)arg0)->w; x += 8) {
             if (typeCount == 0) {
                 type = lbl_8017B3E8[getBit(&state->typeReader)][type];
-                decodeRun(&state->typeReader, &typeCount);
+                initRun(&state->typeReader, &typeCount);
             }
             typeCount--;
             if (type == 0) {
@@ -2035,33 +2012,10 @@ void fn_80176BD4(Fn176Ctx **arg0, Fn176Plane *planes) {
     }
 }
 
-static inline void MCPlanes_Reset(Fn171450Ent *ent, Fn176Plane *planes, s32 present) {
-    s32 i;
-    for (i = 0; i < 3; i++) {
-        planes[i].rowPos = present;
-        planes[i].rowBuf = planes[i].buf = ent[i].buf;
-        present += ent[i].u2C;
-    }
-}
-
 static inline void MCPlanes_SetTop(Fn176Plane *planes) {
     s32 i;
     for (i = 0; i < 3; i++) {
         planes[i].pos = planes[i].rowPos;
-    }
-}
-
-static inline void MCPlanes_SetRef(Fn176Plane *planes, s32 ref) {
-    if (ref == 0) {
-        s32 i;
-        for (i = 0; i < 3; i++) {
-            planes[i].ref = planes[i].refs[0];
-        }
-    } else {
-        s32 i;
-        for (i = 0; i < 3; i++) {
-            planes[i].ref = planes[i].refs[1];
-        }
     }
 }
 
@@ -2081,24 +2035,34 @@ static inline void MCPlanes_NextRow(Fn176Plane *planes) {
     }
 }
 
-static inline void BitReader_UpdateMotion(s32 *mv, BitReader *r, s32 bits) {
-    s32 limit = 1 << (bits + 5);
-    HuffTree *tree = (HuffTree *)r->tree;
-    s32 idx = tree->root;
-    s32 delta;
+static inline void MCPlanes_SetTarget(Fn176Plane *planes, s32 ref) {
     s32 i;
-    void *buf = &r->ptr;
-    while (idx >= 0x100) {
-        s32 child = fn_80171C50(buf);
-        idx = tree->child[child][idx];
+    if (ref == 0) {
+        for (i = 0; i < 3; i++) {
+            planes[i].ref = planes[i].refs[0];
+        }
+    } else {
+        for (i = 0; i < 3; i++) {
+            planes[i].ref = planes[i].refs[1];
+        }
     }
-    delta = tree->child[0][idx] << bits;
+}
+
+/* A symbol gives the high bits, the residual bits follow; wraps to +-limit. */
+static inline void addMVDelta(s32 *mv, BitReader *r, s32 bits) {
+    s32 delta = fn_80171C90(r) << bits;
+    s32 i;
+
     for (i = bits - 1; i >= 0; i--) {
-        s32 bit;
-        BITREADER_GETBIT(bit, r);
-        delta += bit << i;
+        delta += BitReader_GetBit(r) << i;
     }
     *mv += delta;
+}
+
+static inline void getMVector(s32 *mv, BitReader *r, s32 residualBits) {
+    s32 limit = 1 << (residualBits + 5);
+
+    addMVDelta(mv, r, residualBits);
     if (*mv >= limit) {
         *mv -= limit * 2;
     } else if (*mv < -limit) {
@@ -2107,17 +2071,24 @@ static inline void BitReader_UpdateMotion(s32 *mv, BitReader *r, s32 bits) {
 }
 
 #pragma push
-#pragma auto_inline off
+#pragma inline_depth(3)
 void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     Ctx *ctx = *(Ctx **)arg0;
     s32 mvx, mvy;
     s32 ref;
     s32 x, y;
+    s32 pos;
+    s32 i;
     Fn176Plane planes[3];
 
     fn_8017399C((void *)ctx, (void *)planes, arg1, arg2, arg3);
     fn_80176BD4(arg0, planes);
-    MCPlanes_Reset((Fn171450Ent *)ctx, planes, arg1);
+    pos = arg1;
+    for (i = 0; i < 3; i++) {
+        planes[i].rowPos = pos;
+        planes[i].rowBuf = planes[i].buf = ((Fn171450Ent *)ctx)[i].buf;
+        pos += ((Fn171450Ent *)ctx)[i].u2C;
+    }
     ref = -1;
     for (y = 0; y < ((Fn176Ctx *)arg0)->h; y += 8) {
         MCPlanes_SetTop(planes);
@@ -2130,16 +2101,16 @@ void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 s32 newRef = refType - 1;
                 if (newRef != ref) {
                     ref = newRef;
-                    MCPlanes_SetRef(planes, newRef);
+                    MCPlanes_SetTarget(planes, newRef);
                     mvy = 0;
                     mvx = 0;
                 }
-                BitReader_UpdateMotion(&mvx, &ctx->mvReaderX, ctx->mvBitsX[ref]);
-                BitReader_UpdateMotion(&mvy, &ctx->mvReaderY, ctx->mvBitsY[ref]);
+                getMVector(&mvx, &ctx->mvReaderX, ctx->mvBitsX[ref]);
+                getMVector(&mvy, &ctx->mvReaderY, ctx->mvBitsY[ref]);
                 if (!((type >> 4) & 1)) {
-                    fn_8017630C((void *)ctx, (void *)planes, x * 2 + mvx, y * 2 + mvy);
+                    fn_8017630C((void *)ctx, (void *)planes, (x << 1) + mvx, (y << 1) + mvy);
                 } else {
-                    fn_80174E4C((void *)ctx, (void *)planes, x * 2 + mvx, y * 2 + mvy);
+                    fn_80174E4C((void *)ctx, (void *)planes, (x << 1) + mvx, (y << 1) + mvy);
                 }
             }
             MCPlanes_NextBlock(planes);
@@ -2148,7 +2119,6 @@ void fn_80177004(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 #pragma pop
-
 void fn_80177440(void) {
     fn_801710F0();
 }
@@ -2185,62 +2155,71 @@ s32 fn_80177484(void *arg0) {
     return ((((temp_r6 + 2) * (temp_r7 + 2)) + ((var_r4 + 2) * (var_r5 + 2) * 2)) * 2) + 0x6CD8;
 }
 
+static inline void setupStreams(u8 *state) {
+    *(u8 **)(state + 0x619C) = *(u8 **)(state + 0x61B0) = state + 0x30C0;
+    *(u8 **)(state + 0x61C4) = *(u8 **)(state + 0x61D8) = state + 0x10B0;
+    *(u8 **)(state + 0x60E8) = *(u8 **)(state + 0x60FC) = *(u8 **)(state + 0x6110) = state + 0xA8;
+    *(u8 **)(state + 0x6124) = *(u8 **)(state + 0x6138) = *(u8 **)(state + 0x614C) = state + 0x10B0;
+    *(u8 **)(state + 0x6160) = *(u8 **)(state + 0x6174) = *(u8 **)(state + 0x6188) = state + 0x20B8;
+    *(u8 **)(state + 0x621C) = *(u8 **)(state + 0x6230) = state + 0x40C8;
+    *(u8 **)(state + 0x6244) = *(u8 **)(state + 0x6258) = state + 0x50D0;
+}
+
+static inline void setBorder(BlockData *block) {
+    block->value = 0x7F;
+    block->type = 0xFF;
+}
+
 void fn_80171450(void **arg0, s32 arg1, u8 arg2, u8 arg3);
 void fn_801774F8(Fn7F8Src *arg0, u8 *arg1) {
-    Fn7F8Ent *e;
-    u8 *end;
-    s32 i, j;
-    u8 *p;
-    s32 f;
+    BasisCtx *ctx = (BasisCtx *)arg1;
+    BlockData *end;
+    s32 i;
+
     arg0->dst = arg1;
     fn_80171450((void **)arg0, 0, 1, 1);
     fn_80171450((void **)arg0, 1, arg0->a, arg0->b);
     fn_80171450((void **)arg0, 2, arg0->a, arg0->b);
-    f = (arg0->w >= arg0->h);
-    *(u8 *)(arg1 + 0x6260) = f;
-    if ((u8)f) {
-        *(u16 *)(arg1 + 0x625C) = 0x46;
-        *(u16 *)(arg1 + 0x625E) = 0x26;
+    if (ctx->landscape = (arg0->w >= arg0->h)) {
+        ctx->nestStride = 70;
+        ctx->nestHeight = 38;
     } else {
-        *(u16 *)(arg1 + 0x625C) = 0x26;
-        *(u16 *)(arg1 + 0x625E) = 0x46;
+        ctx->nestStride = 38;
+        ctx->nestHeight = 70;
     }
-    *(u8 **)(arg1 + 0x619C) = *(u8 **)(arg1 + 0x61B0) = arg1 + 0x30C0;
-    *(u8 **)(arg1 + 0x61C4) = *(u8 **)(arg1 + 0x61D8) = arg1 + 0x10B0;
-    *(u8 **)(arg1 + 0x60E8) = *(u8 **)(arg1 + 0x60FC) = *(u8 **)(arg1 + 0x6110) = arg1 + 0xA8;
-    *(u8 **)(arg1 + 0x6124) = *(u8 **)(arg1 + 0x6138) = *(u8 **)(arg1 + 0x614C) = arg1 + 0x10B0;
-    *(u8 **)(arg1 + 0x6160) = *(u8 **)(arg1 + 0x6174) = *(u8 **)(arg1 + 0x6188) = arg1 + 0x20B8;
-    *(u8 **)(arg1 + 0x621C) = *(u8 **)(arg1 + 0x6230) = arg1 + 0x40C8;
-    *(u8 **)(arg1 + 0x6244) = *(u8 **)(arg1 + 0x6258) = arg1 + 0x50D0;
-    end = arg1 + 0x6CD8;
-    e = (Fn7F8Ent *)arg1;
-    for (i = 0; i < 3; i++, e++) {
-        e->p0 = end;
-        e->p4 = end + e->uC * 2 + 2;
-        p = e->p0;
-        end += e->uC * e->uE * 2;
-        for (j = e->uC; j > 0; j--) {
-            p[0] = 0x7F;
-            p[1] = 0xFF;
-            p += 2;
+    setupStreams(arg1);
+    end = (BlockData *)(arg1 + 0x6CD8);
+    for (i = 0; i < 3; i++) {
+        Fn7F8Ent *plane = &((Fn7F8Ent *)arg1)[i];
+        BlockData *p;
+        s32 j;
+
+        plane->p0 = (u8 *)end;
+        plane->p4 = (u8 *)(end + plane->uC + 1);
+        p = (BlockData *)plane->p0;
+        end += plane->uC * plane->uE;
+        /* top */
+        for (j = plane->uC; j > 0; j--) {
+            setBorder(p);
+            p++;
         }
+        /* bottom, from the end backwards */
         p = end;
-        for (j = e->uC; j > 0; j--) {
-            p[-2] = 0x7F;
-            p[-1] = 0xFF;
-            p -= 2;
+        for (j = plane->uC; j > 0; j--) {
+            p--;
+            setBorder(p);
         }
-        p = e->p0 + e->uC * 2;
-        for (j = e->uE - 2; j > 0; j--) {
-            p[0] = 0x7F;
-            p[1] = 0xFF;
-            p += e->uC * 2;
+        /* left */
+        p = (BlockData *)plane->p0 + plane->uC;
+        for (j = plane->uE - 2; j > 0; j--) {
+            setBorder(p);
+            p += plane->uC;
         }
-        p = e->p0 + e->uC * 4 - 2;
-        for (j = e->uE - 2; j > 0; j--) {
-            p[0] = 0x7F;
-            p[1] = 0xFF;
-            p += e->uC * 2;
+        /* right */
+        p = (BlockData *)plane->p0 + plane->uC * 2 - 1;
+        for (j = plane->uE - 2; j > 0; j--) {
+            setBorder(p);
+            p += plane->uC;
         }
     }
 }
@@ -2262,11 +2241,8 @@ static inline void BitReader_ReadTree(BitReader *reader, s32 isSigned, s32 scale
 void fn_8017795C(u8 **arg0, u8 *arg1, u8 *arg2) {
     u8 *ctx = *arg0;
     u32 hdr = (u32)arg1 + 0x48;
+    Fn171450Ent *planes;
     s32 i;
-    u8 *p;
-    s32 *s;
-    u32 v;
-    u32 *q;
 
     ctx[0x6CD0] = arg1[1];
     SETUP(0x8, 0x618C);
@@ -2285,53 +2261,19 @@ void fn_8017795C(u8 **arg0, u8 *arg1, u8 *arg2) {
     SETUP(0x3C, 0x6114);
     SETUP(0x40, 0x6128);
     SETUP(0x44, 0x613C);
-
-    s = *(s32 **)(ctx + 0x619C);
-    lbl_802000E8 = 0;
-    lbl_802000EC = 0;
-    s[0] = 0x100;
-    if (F(ctx, 0x6190) != 0) {
-        s[1] = fn_801715D0(s, ctx + 0x618C);
-    } else {
-        s[1] = 0;
-    }
-    s = *(s32 **)(ctx + 0x61C4);
-    lbl_802000E8 = 0;
-    lbl_802000EC = 0;
-    s[0] = 0x100;
-    if (F(ctx, 0x61B8) != 0) {
-        s[1] = fn_801715D0(s, ctx + 0x61B4);
-    } else {
-        s[1] = 0;
-    }
-    s = *(s32 **)(ctx + 0x60E8);
-    lbl_802000E8 = 1;
-    lbl_802000EC = arg1[0];
-    s[0] = 0x100;
-    if (F(ctx, 0x60DC) != 0) {
-        s[1] = fn_801715D0(s, ctx + 0x60D8);
-    } else {
-        s[1] = 0;
-    }
-    s = *(s32 **)(ctx + 0x6160);
-    lbl_802000E8 = 0;
-    lbl_802000EC = 2;
-    s[0] = 0x100;
-    if (F(ctx, 0x6154) != 0) {
-        s[1] = fn_801715D0(s, ctx + 0x6150);
-    } else {
-        s[1] = 0;
-    }
+    BitReader_ReadTree((BitReader *)(ctx + 0x618C), 0, 0);
+    BitReader_ReadTree((BitReader *)(ctx + 0x61B4), 0, 0);
+    BitReader_ReadTree((BitReader *)(ctx + 0x60D8), 1, arg1[0]);
+    BitReader_ReadTree((BitReader *)(ctx + 0x6150), 0, 2);
     *(s32 *)(ctx + 0x6CC8) = 0x7F << arg1[0];
     *(s32 *)(ctx + 0x6CCC) = -0x80 << arg1[0];
     fn_80171860((char *)ctx);
     fn_80171B14(ctx);
     fn_80171D00(ctx, *(u16 *)(arg1 + 4), *(u16 *)(arg1 + 6));
-    p = ctx;
+    planes = (Fn171450Ent *)ctx;
     for (i = 0; i < 3; i++) {
         fn_801738C0(ctx, i, arg2);
-        arg2 += *(s32 *)(p + 0x2C);
-        p += 0x38;
+        arg2 += planes[i].u2C;
     }
 }
 

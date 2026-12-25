@@ -39,7 +39,7 @@ N163 *fn_80163148(u16 id, u8 idx) {
     return n;
 }
 
-void fn_8016317C(u16 id) {
+N163 *fn_8016317C(u16 id) {
     extern N163 **lbl_801FFFEC;
     extern u8 lbl_801FFFC8;
     s32 i;
@@ -47,12 +47,13 @@ void fn_8016317C(u16 id) {
     for (i = 0; i <= (s32)lbl_801FFFC8; i++) {
         n = lbl_801FFFEC[(u8)i];
         while (n) {
-            if (n->id == (unsigned)id) {
-                return;
+            if (n->id == id) {
+                return n;
             }
             n = n->next;
         }
     }
+    return n;
 }
 
 extern char lbl_801A7D08[];

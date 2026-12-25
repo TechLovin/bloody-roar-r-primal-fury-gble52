@@ -30,7 +30,8 @@ typedef struct L16 { s32 pad0; G16 *head; s32 pad8[3]; s32 cnt; } L16;
 extern f32 PSVECDistance(f32 *, f32 *);
 typedef struct { f32 a, b, c, d; } V4_17;
 typedef struct { f32 x, y, z; } V3_17;
-typedef struct Sub17 { u32 flags; u8 pad[0x18]; f32 f1C; u8 pad2[0x20]; } Sub17;
+
+typedef struct Sub17 { u32 flags; u8 pad[0xC]; f32 dir[3]; f32 f1C; u8 pad2[0x20]; } Sub17;
 typedef struct Node17 { u8 pad[0xC]; struct Node17 *next; u8 pad2[0x24]; s32 count; u8 pad3[4]; Sub17 *items; } Node17;
 extern f32 lbl_802002D4;
 extern s32 fn_80017E34(void *, s32, s32 *);
@@ -41,6 +42,19 @@ typedef struct F7NodeA { s32 unk0; struct F7NodeA *prev; struct F7NodeA *next; s
 typedef struct F7ListA { s32 unk0; s32 unk4; F7NodeA *tail; s32 unkC; s32 unk10; s32 count; } F7ListA;
 typedef struct F7Ent { u32 flags; void *ptr; s32 id; s32 unkC; char pad[0x30]; } F7Ent;
 typedef struct F7Set { char pad[0x34]; s32 count; char *tbl; F7Ent *ents; } F7Set;
+/* collision shape: same 0x40 bytes as F7Ent, seen by the debug drawing */
+typedef struct ColShape {
+    u32 flags;
+    void *mtx;
+    s32 id;
+    void *mtx2;
+    f32 pos[3];
+    f32 f1C;
+    f32 start[3];
+    f32 radius;
+    f32 end[3];
+    s32 pad3C;
+} ColShape;
 typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
 typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 extern char lbl_801A8760[];
@@ -50,136 +64,167 @@ void fn_800077F8();
 int fn_80007870();
 extern void fn_800077F8(void *, s32);
 
+/* debug report, compiled out in this build */
+#define COL_REPORT (void)
+
+/* insert p in front of h's first node */
+static inline void link_node(G16 *p, G16 *h, s32 *cnt) {
+    h->next->owner = p;
+    p->self = p;
+    p->owner = h;
+    p->next = h->next;
+    h->next = p;
+    (*cnt)++;
+}
+
+/* take p out of its list, if it's in one */
+static inline void unlink_node(G16 *p, s32 *cnt) {
+    G16 *owner = p->owner;
+    G16 *next;
+    if (owner != NULL) {
+        next = p->next;
+        owner->next = next;
+        next->owner = owner;
+        p->owner = NULL;
+        (*cnt)--;
+    }
+}
+
+static inline void set_v3(f32 *v, f32 x, f32 y, f32 z) {
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+}
+
+static inline void copy_v3(f32 *dst, f32 *src) {
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+}
+
+static inline void clear_v3(f32 *v) {
+    v[0] = 0.0f;
+    v[1] = 0.0f;
+    v[2] = 0.0f;
+}
+
+/* vector along x, used to measure a matrix's scale */
+static inline void set_x4(f32 *v, f32 x) {
+    v[0] = x;
+    v[1] = 0.0f;
+    v[2] = 0.0f;
+    v[3] = 0.0f;
+}
+
+static inline void sum_v3(V3_17 *dst, V3_17 *a, V3_17 *b) {
+    dst->x = a->x + b->x;
+    dst->y = a->y + b->y;
+    dst->z = a->z + b->z;
+}
+
+static inline void scale_v3(V3_17 *dst, V3_17 *src, f32 s) {
+    dst->x = src->x * s;
+    dst->y = src->y * s;
+    dst->z = src->z * s;
+}
+
+static inline void normalize_v3(V3_17 *dst, V3_17 *src) {
+    f32 len = PSVECMag(src);
+    if (0.0f != len) {
+        scale_v3(dst, src, 1.0f / len);
+    }
+}
+
+static inline void clear_v4(V4_17 *v) {
+    f32 z = 0.0f;
+    v->a = z;
+    v->b = z;
+    v->c = z;
+    v->d = z;
+}
+
+static inline void init_node(G16 *p, G16 *h, s32 *cnt) {
+    p->unk20 = 0;
+    p->unk28 = 0;
+    link_node(p, h, cnt);
+    p->unkC = 0;
+    clear_v4((V4_17 *)&p->f10);
+    p->unk2C = 0;
+    p->unk30 = 0;
+}
+
 G16 *fn_80016DE4(s32 arg0, O16 *arg1) {
     extern char lbl_801A8760[];
-    extern f32 lbl_802002D0;
     extern void *fn_80007870(void *, s32);
     G16 *p;
-    f32 *f;
-    s32 off, i;
-    f32 z;
-    s32 zero;
+    s32 i;
     p = fn_80007870(lbl_801A8760, (arg0 << 6) + 0x40);
     if (p == NULL) return NULL;
-    zero = 0;
-    p->unk20 = zero;
-    off = zero;
-    p->unk28 = zero;
-    ((G16 *)arg1->head)->owner = p;
-    p->self = p;
-    p->owner = (G16 *)arg1;
-    p->next = arg1->head;
-    arg1->head = p;
-    arg1->cnt++;
-    p->unkC = zero;
-    z = lbl_802002D0;
-    p->f10 = z;
-    p->f14 = z;
-    p->f18 = z;
-    p->f1C = z;
-    p->unk2C = zero;
-    p->unk30 = zero;
+    init_node(p, (G16 *)arg1, &arg1->cnt);
     p->count = arg0;
     p->ents = (u8 *)p + 0x40;
     for (i = 0; i < p->count; i++) {
-        *(s32 *)(p->ents + off) = 3;
-        *(s32 *)(p->ents + off + 4) = zero;
-        *(s32 *)(p->ents + off + 8) = zero;
-        *(s32 *)(p->ents + off + 0xC) = zero;
-        f = (f32 *)(p->ents + off + 0x10);
-        f[0] = z;
-        f[1] = z;
-        f[2] = z;
-        f[3] = z;
-        off += 0x40;
+        ((F7Ent *)p->ents)[i].flags = 3;
+        ((F7Ent *)p->ents)[i].ptr = NULL;
+        ((F7Ent *)p->ents)[i].id = 0;
+        ((F7Ent *)p->ents)[i].unkC = 0;
+        clear_v4((V4_17 *)((F7Ent *)p->ents)[i].pad);
     }
     return p;
 }
 
 G16 *fn_80016F08(s32 arg0, L16 *arg1) {
     extern char lbl_801A8760[];
-    extern f32 lbl_802002D0;
-    extern void *fn_80007870(void *, s32, s32);
+    extern void *fn_80007870(void *, s32);
     G16 *p;
-    G16 *h;
-    f32 *f;
-    s32 off, i;
-    f32 z;
-    s32 zero;
-    p = fn_80007870(lbl_801A8760, (arg0 << 6) + 0x40, arg0 << 6);
+    s32 i;
+    p = fn_80007870(lbl_801A8760, (arg0 << 6) + 0x40);
     if (p == NULL) return NULL;
-    zero = 0;
-    p->unk20 = zero;
-    p->unk28 = zero;
-    h = arg1->head;
-    h->next->owner = p;
-    p->self = p;
-    p->owner = h;
-    p->next = h->next;
-    h->next = p;
-    arg1->cnt++;
-    p->unkC = zero;
-    z = lbl_802002D0;
-    p->f10 = z;
-    p->f14 = z;
-    p->f18 = z;
-    p->f1C = z;
-    p->unk2C = zero;
-    p->unk30 = zero;
+    p->unk20 = 0;
+    p->unk28 = 0;
+    link_node(p, arg1->head, &arg1->cnt);
+    p->unkC = 0;
+    clear_v4((V4_17 *)&p->f10);
+    p->unk2C = 0;
+    p->unk30 = 0;
     p->count = arg0;
     p->ents = (u8 *)p + 0x40;
-    off = zero;
     for (i = 0; i < p->count; i++) {
-        *(s32 *)(p->ents + off) = 3;
-        *(s32 *)(p->ents + off + 4) = zero;
-        *(s32 *)(p->ents + off + 8) = zero;
-        *(s32 *)(p->ents + off + 0xC) = zero;
-        f = (f32 *)(p->ents + off + 0x10);
-        f[0] = z;
-        f[1] = z;
-        f[2] = z;
-        f[3] = z;
-        off += 0x40;
+        ((F7Ent *)p->ents)[i].flags = 3;
+        ((F7Ent *)p->ents)[i].ptr = NULL;
+        ((F7Ent *)p->ents)[i].id = 0;
+        ((F7Ent *)p->ents)[i].unkC = 0;
+        clear_v4((V4_17 *)((F7Ent *)p->ents)[i].pad);
     }
     return p;
 }
 
-void fn_80017030(u8 *arg0, u8 *arg1) {
+void fn_80017030(G16 *arg0, O16 *arg1) {
     extern char lbl_801A8760[];
     void fn_800077F8(void *, void *);
-    u8 *p = *(u8 **)(arg0 + 4);
-    if (p != NULL) {
-        u8 *n = *(u8 **)(arg0 + 8);
-        *(u8 **)(n + 4) = p;
-        *(u8 **)(p + 8) = n;
-        *(u8 **)(arg0 + 4) = NULL;
-        *(s32 *)(arg1 + 0x14) -= 1;
-    }
+    unlink_node(arg0, &arg1->cnt);
     fn_800077F8(lbl_801A8760, arg0);
 }
 
-void fn_8001708C(s32 a0, s32 arg1) {
-    u8 *arg0 = (u8 *)a0;
-    s32 off, i;
-    switch (arg1) {
+void fn_8001708C(F7Set *set, s32 mode) {
+    s32 i;
+
+    switch (mode) {
     case 0:
-        for (i = 0, off = 0; i < *(s32 *)(arg0 + 0x34); i++, off += 0x40) {
-            u8 *p = *(u8 **)(arg0 + 0x3C);
-            *(u32 *)(p + off) |= 1;
+        for (i = 0; i < set->count; i++) {
+            set->ents[i].flags |= 1;
         }
         break;
     case 1:
-        for (off = 0, i = 0; i < *(s32 *)(arg0 + 0x34); i++, off += 0x40) {
-            u32 *p = (u32 *)(*(u8 **)(arg0 + 0x3C) + off);
-            if (*p & 0x3C) {
-                *p &= ~1;
+        for (i = 0; i < set->count; i++) {
+            if (set->ents[i].flags & 0x3C) {
+                set->ents[i].flags &= ~1;
             }
         }
         break;
     case 2:
-        for (off = 0, i = 0; i < *(s32 *)(arg0 + 0x34); i++, off += 0x40) {
-            u8 *p = *(u8 **)(arg0 + 0x3C);
-            *(u32 *)(p + off) = 3;
+        for (i = 0; i < set->count; i++) {
+            set->ents[i].flags = 3;
         }
         break;
     }
@@ -237,7 +282,7 @@ void fn_8001729C(F7NodeA *a, F7ListA *b) {
     b->tail = a;
     b->count = b->count + 1;
     a->unkC = 0;
-    z = lbl_802002D0;
+    z = 0.0f;
     a->f10 = z;
     a->f14 = z;
     a->f18 = z;
@@ -247,113 +292,88 @@ void fn_8001729C(F7NodeA *a, F7ListA *b) {
 }
 
 extern f32 lbl_802002D0;
-void fn_800172F4(F7NodeA *a, F7ListA *b) {
-    F7NodeA *m;
-    F7NodeA *n;
-    n = a->prev;
-    if (n != NULL) {
-        m = a->next;
-        m->prev = n;
-        n->next = m;
-        a->prev = NULL;
-        b->count--;
+void fn_800172F4(G16 *a, O16 *b) {
+    unlink_node(a, &b->cnt);
+}
+
+extern void PSMTXMultVec(void *, f32 *, f32 *);
+
+extern void fn_800AF0DC(s32, void *, f32 *, f32 *, u32, u32);
+/* draw a box, in world space when it has no matrix */
+static inline void draw_box(void *mtx, f32 *min, f32 *max, u32 color, u32 flags) {
+    if (mtx == NULL) {
+        fn_800AF0DC(0, lbl_801A8D78, min, max, color, flags);
+    } else {
+        fn_800AF0DC(0, mtx, min, max, color, flags);
     }
 }
 
 void fn_80017324(LstEnt *p0, s32 arg1) {
-    extern void PSMTXMultVec(void *, f32 *, f32 *);
-    extern f32 PSVECMag(void *);
     extern void fn_800B0C64(f32 *, void *, f32 *);
     extern void fn_800AF63C(s32, f32 *, s32, f32);
     extern void fn_800AED1C(s32, f32 *, f32 *, s32);
-    extern void fn_800AF0DC(s32, void *, void *, void *, s32);
-    extern f32 lbl_802002D0;
-    u8 *arg0 = (u8 *)p0;
-    u32 fl;
-    u8 *e;
     s32 i;
-    f32 d[3];
-    f32 v2[4];
-    f32 a[3];
-    f32 b[3];
-    f32 c[4];
-    f32 pad[5];
-    f32 zero = lbl_802002D0;
-    pad[0] = 0;
-    e = *(u8 **)(arg0 + 0x3C);
-    for (i = 0; i < *(s32 *)(arg0 + 0x34); i++, e += 0x40) {
-        fl = *(u32 *)e;
-        if (fl & 3) continue;
-        if (fl & 4) {
-            if (*(u32 *)(e + 4) == 0) {
-                d[0] = zero;
-                d[1] = zero;
-                d[2] = zero;
+    s32 color = arg1;
+    ColShape *e = (ColShape *)((F7Set *)p0)->ents;
+
+    for (i = 0; i < ((F7Set *)p0)->count; i++, e++) {
+        if (e->flags & 3) continue;
+        if (e->flags & 4) {
+            f32 pos[3];
+            if (e->mtx == NULL) {
+                clear_v3(pos);
             } else {
-                d[0] = *(f32 *)(e + 0x20);
-                d[1] = *(f32 *)(e + 0x24);
-                d[2] = *(f32 *)(e + 0x28);
-                PSMTXMultVec(*(void **)(e + 4), d, d);
+                copy_v3(pos, e->start);
+                PSMTXMultVec(e->mtx, pos, pos);
             }
-            if (!(*(u32 *)e & 0x10000)) {
-                fn_800AF63C(0, d, arg1, *(f32 *)(e + 0x2C));
+            if (!(e->flags & 0x10000)) {
+                fn_800AF63C(0, pos, color, e->radius);
             } else {
-                v2[0] = *(f32 *)(e + 0x2C);
-                v2[1] = zero;
-                v2[2] = zero;
-                v2[3] = zero;
-                fn_800B0C64(v2, *(void **)(e + 4), v2);
-                fn_800AF63C(0, d, arg1, PSVECMag(v2));
+                f32 r[4];
+                set_x4(r, e->radius);
+                fn_800B0C64(r, e->mtx, r);
+                fn_800AF63C(0, pos, color, PSVECMag(r));
             }
-        } else if (fl & 8) {
-            a[0] = *(f32 *)(e + 0x20);
-            a[1] = *(f32 *)(e + 0x24);
-            a[2] = *(f32 *)(e + 0x28);
-            b[0] = *(f32 *)(e + 0x30);
-            b[1] = *(f32 *)(e + 0x34);
-            b[2] = *(f32 *)(e + 0x38);
-            if (*(void **)(e + 4) != 0) {
-                u32 f2;
-                PSMTXMultVec(*(void **)(e + 4), a, a);
-                f2 = *(u32 *)e;
-                if (!(f2 & 0x10000000)) {
-                    if (*(void **)(e + 0xC) != 0 && !(f2 & 0x20000000)) {
-                        PSMTXMultVec(*(void **)(e + 0xC), b, b);
+        } else if (e->flags & 8) {
+            f32 start[3];
+            f32 end[3];
+            copy_v3(start, e->start);
+            copy_v3(end, e->end);
+            if (e->mtx != NULL) {
+                PSMTXMultVec(e->mtx, start, start);
+                if (!(e->flags & 0x10000000)) {
+                    if (e->mtx2 != NULL && !(e->flags & 0x20000000)) {
+                        PSMTXMultVec(e->mtx2, end, end);
                     } else {
-                        PSMTXMultVec(*(void **)(e + 4), b, b);
+                        void *mtx = e->mtx;
+                        PSMTXMultVec(mtx, end, end);
                     }
                 }
             }
-            fn_800AED1C(0, a, b, arg1);
-            if (*(f32 *)(e + 0x2C) > zero) {
-                if (!(*(u32 *)e & 0x10000)) {
-                    fn_800AF63C(0, a, arg1, *(f32 *)(e + 0x2C));
-                    fn_800AF63C(0, b, arg1, *(f32 *)(e + 0x2C));
+            fn_800AED1C(0, start, end, color);
+            if (e->radius > 0.0f) {
+                if (!(e->flags & 0x10000)) {
+                    fn_800AF63C(0, start, color, e->radius);
+                    fn_800AF63C(0, end, color, e->radius);
                 } else {
+                    f32 r[4];
                     f32 len;
-                    c[0] = *(f32 *)(e + 0x2C);
-                    c[1] = zero;
-                    c[2] = zero;
-                    c[3] = zero;
-                    fn_800B0C64(c, *(void **)(e + 4), c);
-                    len = PSVECMag(c);
-                    fn_800AF63C(0, a, arg1, len);
-                    fn_800AF63C(0, b, arg1, len);
+                    set_x4(r, e->radius);
+                    fn_800B0C64(r, e->mtx, r);
+                    len = PSVECMag(r);
+                    fn_800AF63C(0, start, color, len);
+                    fn_800AF63C(0, end, color, len);
                 }
             }
-        } else if (fl & 0x10) {
-            if (*(void **)(e + 4) == 0) {
-                fn_800AF0DC(0, lbl_801A8D78, e + 0x20, e + 0x30, arg1);
-            } else {
-                fn_800AF0DC(0, *(void **)(e + 4), e + 0x20, e + 0x30, arg1);
-            }
-        } else if (fl & 0x20) {
-            if (*(void **)(e + 4) == 0) {
-                fn_800AF0DC(0, lbl_801A8D78, e + 0x20, e + 0x30, arg1);
-            } else {
-                fn_800AF0DC(0, *(void **)(e + 4), e + 0x20, e + 0x30, arg1);
-            }
-        } else if (!(fl & 0x40) && !(fl & 0x80) && !(fl & 0x100)) {
+        } else if (e->flags & 0x10) {
+            draw_box(e->mtx, e->start, e->end, color, e->flags);
+        } else if (e->flags & 0x20) {
+            draw_box(e->mtx, e->start, e->end, color, e->flags);
+        } else if (e->flags & 0x40) {
+        } else if (e->flags & 0x80) {
+        } else if (e->flags & 0x100) {
+        } else if (e->flags & 0x200) {
+            COL_REPORT("%x (%f, %f, %f)\n", e->flags, e->start[0], e->start[1], e->start[2]);
         }
     }
 }
@@ -372,7 +392,7 @@ void fn_8001762C(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3) {
 }
 
 f32 fn_800176BC(LstHead *arg0, void *arg1) {
-    f32 best = lbl_802002D4;
+    f32 best = -1.0f;
     struct { u8 pad[0x860]; void *grp; void *slot; } *g = (void *)lbl_801A8D78;
     s32 i;
     char *a = *(char **)((char *)arg0 + 0xC);
@@ -397,44 +417,37 @@ f32 fn_800176BC(LstHead *arg0, void *arg1) {
 
 extern f32 lbl_802002D8;
 f32 fn_80017730(LstHead *arg0) {
-    extern f32 PSVECMag(void *);
-    f32 d[3];
-    struct { u8 pad[0x860]; void *grp; void *slot; } *g = (void *)lbl_801A8D78;
-    f32 *p0 = (f32 *)(lbl_801A8D78 + 0xF60);
-    f32 *p1 = p0 + 1;
-    f32 *p2 = p0 + 2;
-    void **slot = &g->slot;
-    f32 v = lbl_802002D0;
-    f32 z2 = v;
-    f32 zero = v;
-    f32 one = lbl_802002D8;
-    f32 len;
-    char *a = *(char **)((char *)arg0 + 0xC);
-    char *b;
+    f32 d[4];
+    struct { u8 pad[0x860]; Node17 *grp; Sub17 *slot; u8 pad868[0x6F8]; f32 sum[4]; } *g = (void *)lbl_801A8D78;
+    f32 *x = &g->sum[0];
+    f32 *y;
+    f32 *z;
+    Sub17 **slot = &g->slot;
+    f32 v = 0.0f;
     s32 i;
-    p0[0] = v;
-    p0[1] = v;
-    p0[2] = v;
-    p0[3] = v;
-    *slot = 0;
-    for (; a != NULL; a = *(char **)(a + 0xC)) {
-        b = *(char **)(a + 0x3C);
-        for (i = 0; i < *(s32 *)(a + 0x34); i++, b += 0x40) {
-            if (!(*(u32 *)b & 3)) {
-                s32 k;
-                v = *(f32 *)(b + 0x1C);
-                if (v > z2) {
-                    len = PSVECMag(b + 0x10);
-                    if (zero != len) {
-                        f32 r = one / len;
-                        for (k = 0; k < 3; k++) d[k] = ((f32 *)(b + 0x10))[k] * r;
-                    }
-                    for (k = 0; k < 3; k++) d[k] = d[k] * v;
-                    *p0 = *p0 + d[0];
-                    *p1 = *p1 + d[1];
-                    *p2 = *p2 + d[2];
-                    *slot = b;
-                    g->grp = a;
+    Node17 *n = (Node17 *)arg0->res;
+    Sub17 *s;
+
+    y = &x[1];
+    z = &x[2];
+    g->sum[0] = 0.0f;
+    g->sum[1] = 0.0f;
+    g->sum[2] = 0.0f;
+    g->sum[3] = 0.0f;
+    *slot = NULL;
+    for (; n != NULL; n = n->next) {
+        s = n->items;
+        for (i = 0; i < n->count; i++, s++) {
+            if ((s->flags & 3) == 0) {
+                v = s->f1C;
+                if (v > 0.0f) {
+                    normalize_v3((V3_17 *)d, (V3_17 *)s->dir);
+                    scale_v3((V3_17 *)d, (V3_17 *)d, v);
+                    *x += d[0];
+                    *y += d[1];
+                    *z += d[2];
+                    *slot = s;
+                    g->grp = n;
                 }
             }
         }
@@ -447,7 +460,6 @@ extern void fn_8001A3A4();
 f32 fn_8001789C(s32 arg0, Node17 *arg1) {
     V4_17 *dst = (V4_17 *)(lbl_801A8D78 + 0xF60);
     V4_17 *src = (V4_17 *)&arg0;
-    f32 zero = lbl_802002D0;
     f32 ret;
     s32 i;
     Node17 *n;
@@ -457,7 +469,7 @@ f32 fn_8001789C(s32 arg0, Node17 *arg1) {
         for (i = 0; i < n->count; i++, s++) {
             if ((s->flags & 3) == 0) {
                 ret = s->f1C;
-                if (zero != ret) {
+                if (0.0f != ret) {
                     if (s->flags & 0x10) fn_8001A26C(s, arg0, dst);
                     else if (s->flags & 0x20) fn_8001A3A4(s, arg0, dst);
                     else { dst->a = src->a; dst->b = src->b; dst->c = src->c; dst->d = src->d; }
@@ -472,8 +484,7 @@ f32 fn_800179A8(s32 arg0, Node17 *arg1) {
     u8 *g = lbl_801A8D78;
     Sub17 **ps = (Sub17 **)(g + 0x864);
     s32 *pi = (s32 *)(g + 0x60);
-    f32 best = 1e30f;
-    f32 zero = 0.0f;
+    f32 best = 100000.0f;
     f32 v[3];
     f32 d;
     s32 i;
@@ -484,20 +495,15 @@ f32 fn_800179A8(s32 arg0, Node17 *arg1) {
     for (; n != 0; n = n->next) {
         s = n->items;
         for (i = 0; i < n->count; i++, s++) {
-            if ((s->flags & 3) == 0 && zero != s->f1C) {
+            if ((s->flags & 3) == 0 && 0.0f != s->f1C) {
                 if (s->flags & 0xF0) {
                     d = PSVECDistance((f32 *)&arg0, (f32 *)((u8 *)s + 0x10));
                 } else {
                     f32 *q = *(f32 **)((u8 *)s + 4);
-                    f32 a = q[3];
-                    f32 b = q[7];
-                    f32 c = q[11];
-                    v[0] = a;
-                    v[1] = b;
-                    v[2] = c;
+                    set_v3(v, q[3], q[7], q[11]);
                     d = PSVECDistance((f32 *)&arg0, v);
                 }
-                if (!(d > 1e30) && best > d) {
+                if (!(d > 10000.0) && best > d) {
                     *ps = s;
                     best = d;
                     *(Node17 **)(g + 0x860) = n;
@@ -506,68 +512,58 @@ f32 fn_800179A8(s32 arg0, Node17 *arg1) {
             }
         }
     }
-    if (best == 1e30) return 1.0f;
+    if (best == 100000.0) return -1.0f;
     return best;
 }
 
-extern f32 lbl_802002DC;
-extern f32 lbl_802002F0;
+
+/* a matrix's translation */
+static inline void get_trans(f32 *v, f32 *m) {
+    set_v3(v, m[3], m[7], m[11]);
+}
+
+
 f32 fn_80017AD4(char *arg0, Node17 *arg1, f32 lim) {
-    Sub17 *s;
-    Node17 *n;
-    s32 i;
-    s32 ok;
-    f32 best = lbl_802002DC;
-    f32 zero = lbl_802002D0;
-    f32 lo = lbl_802002F0;
+    u8 *g = lbl_801A8D78;
+    Sub17 **ps = (Sub17 **)(g + 0x864);
+    s32 *pi = (s32 *)(g + 0x60);
+    f32 best = 100000.0f;
+    f32 v1[3];
+    f32 v2[3];
     f32 d;
-    f32 *p;
-    V3_17 v1;
-    V3_17 v2;
-    V3_17 *vp1 = &v1;
-    V3_17 *vp2 = &v2;
-    *(u32 *)(lbl_801A8D78 + 0x864) = 0;
-    *(s32 *)(lbl_801A8D78 + 0x60) = 0;
-    for (n = arg1->next; n != 0; n = n->next) {
-        s = n->items;
+    s32 i;
+    Node17 *n = arg1->next;
+    ColShape *s;
+    s32 ok;
+    *ps = 0;
+    *pi = 0;
+    for (; n != 0; n = n->next) {
+        s = (ColShape *)n->items;
         for (i = 0; i < n->count; i++, s++) {
-            if ((s->flags & 3) == 0 && zero != s->f1C) {
+            if ((s->flags & 3) == 0 && 0.0f != s->f1C) {
                 ok = 0;
-                p = (f32 *)s;
                 if ((s->flags & 0x10) && (s->flags & 0x8000000)) {
-                    f32 *q = *(f32 **)((u8 *)s + 4);
-                    f32 z = q[11], y = q[7], x = q[3];
                     ok = 1;
-                    vp1->x = x;
-                    vp1->y = y;
-                    vp1->z = z;
-                    p[4] = vp1->x + p[12];
-                    p[5] = vp1->y + p[13];
-                    p[6] = vp1->z + p[14];
+                    get_trans(v1, s->mtx);
+                    sum_v3((V3_17 *)s->pos, (V3_17 *)v1, (V3_17 *)s->end);
                 } else if ((s->flags & 0x20) && (s->flags & 0x4000000)) {
-                    f32 *q = *(f32 **)((u8 *)s + 4);
-                    f32 z = q[11], y = q[7], x = q[3];
                     ok = 1;
-                    vp2->x = x;
-                    vp2->y = y;
-                    vp2->z = z;
-                    p[4] = vp2->x + p[8];
-                    p[5] = vp2->y + p[9];
-                    p[6] = vp2->z + p[10];
+                    get_trans(v2, s->mtx);
+                    sum_v3((V3_17 *)s->pos, (V3_17 *)v2, (V3_17 *)s->start);
                 }
-                if (ok && p[5] < lim) {
-                    d = *(f32 *)(arg0 + 4) - p[5];
-                    if (d > lo && best > d) {
-                        *(Sub17 **)(lbl_801A8D78 + 0x864) = s;
+                if (ok && s->pos[1] < lim) {
+                    d = *(f32 *)(arg0 + 4) - s->pos[1];
+                    if (!(d <= -0.0001f) && best > d) {
+                        *ps = (Sub17 *)s;
                         best = d;
-                        *(Node17 **)(lbl_801A8D78 + 0x860) = n;
-                        *(s32 *)(lbl_801A8D78 + 0x60) = i;
+                        *(Node17 **)(g + 0x860) = n;
+                        *pi = i;
                     }
                 }
             }
         }
     }
-    if (best == 1e30) return lbl_802002D4;
+    if (best == 100000.0) return -1.0f;
     return best;
 }
 

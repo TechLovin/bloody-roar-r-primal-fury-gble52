@@ -57,30 +57,29 @@ s32 fn_8000E338(s32 arg0);
 s32 fn_8001A3C4(s32 arg0, s32 arg1);
 extern s16 lbl_801AA12C[];
 extern s32 fn_8003DED8(void *, s32);
-extern void fn_8002E124(void *, s32);
+void *fn_8006C780(s32, s32, s32);
 s32 fn_80023F88(s32 arg0, u8 *arg1);
 extern void fn_8002FBC8(void);
 extern void fn_8002FBC8();
 void fn_8002FC10(s32);
 extern u8 lbl_801A8C74[];
 extern s32 fn_800083E8(s32);
-void fn_8002E124(void *arg0, s32 arg1) {
-    extern char lbl_8017E350[];
+void *fn_8002E124(void *arg0, s32 arg1) {
     extern s32 lbl_801FF530;
-    char *b = lbl_8017E350;
     s32 t;
     u8 *p;
 
     fn_8000CAD4(0x2000);
-    t = fn_8000E06C(b, 0);
-    fn_800A5AC4(fn_8001A3C4((s32)(b + 0x14), 0x800), 0x6D);
+    t = fn_8000E06C("fpack/game0002.fpk", 0);
+    fn_800A5AC4(fn_8001A3C4((s32)"game/0140.txg", 0x800), 0x6D);
     fn_8000E338(t);
     fn_8000CAD4(0);
-    p = fn_8006C780((s32)(b + 0x24), 5, 0);
+    p = fn_8006C780((s32)"game/entry00", 5, 0);
     if (p != NULL) {
         *(s32 *)(*(u8 **)(p + 0x18) + 0x68) = arg1;
     }
     lbl_801FF530 = (s32)arg0;
+    return p;
 }
 
 s32 fn_8002E1D0(u8 *arg0, u8 *arg1) {
@@ -108,122 +107,175 @@ s32 fn_8002E1D0(u8 *arg0, u8 *arg1) {
     return 0;
 }
 
-s32 fn_8002E280(u8 *arg0) {
-    extern u8 lbl_801788C8[];
-    extern u8 lbl_801A8D78[];
-    extern void fn_800083E8(s32);
-    u8 *tbl = lbl_801788C8;
-    s32 flags = *(s32 *)(arg0 + 0xCC);
-    if (flags & 1) {
-        s32 i;
-        s32 *var_r8;
-        f32 *var_r9;
-        *(s32 *)(arg0 + 0xDC) -= 1;
-        *(s32 *)(arg0 + 0xD8) -= 1;
-        if (*(s32 *)(arg0 + 0xDC) < 0) {
-            *(s32 *)(arg0 + 0xDC) = 0x16;
+typedef struct ResultEnt {
+    u8 pad0[4];
+    u32 flags4;
+    u32 flags8;
+    u8 padC[0x10];
+    s32 f1C;
+    u8 pad20[4];
+    s32 f24;
+    s32 f28;
+    u8 pad2C[0xC];
+    s32 f38;
+    u8 pad3C[0x10];
+    s32 f4C;
+    s32 f50;
+    u8 pad54[4];
+    s32 f58;
+    s32 f5C;
+    s32 f60;
+    s32 f64;
+    u8 pad68[0x74];
+    s32 fDC;
+    s16 fE0;
+    u8 padE2[6];
+    u8 fE8;
+    u8 fE9;
+    u8 fEA;
+    u8 padEB[5];
+    f32 fF0;
+    f32 fF4;
+} ResultEnt;
+typedef struct ResultCtx {
+    ResultEnt *a;
+    ResultEnt *b;
+    ResultEnt *c;
+    ResultEnt *d;
+    ResultEnt *list[0x17];
+    ResultEnt *g;
+    ResultEnt *h;
+    ResultEnt *i;
+    ResultEnt *j[3];
+    u8 pad84[0xCC - 0x84];
+    u32 fCC;
+    u8 padD0[8];
+    s32 start;
+    s32 fDC;
+    s32 fE0;
+    u8 padE4[0x10];
+    s32 fF4;
+    s32 fF8;
+    u8 fFC[4];
+} ResultCtx;
+typedef struct ResultCol {
+    u8 r, g, b, a;
+} ResultCol;
+
+/* name entry wheel: characters, their texture cells, and the depth and scale of the 0x17 visible slots
+   (0x801788C8 in the original) */
+const char nameChars[0x30] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,\xA5!?-/ ";
+const ResultCol nameGlyphs[0x2D] = {
+    { 'g', 0, 0x0A, 0 }, { 'g', 0, 0x0B, 0 }, { 'g', 0, 0x0C, 0 }, { 'g', 0, 0x0D, 0 }, { 'g', 0, 0x0E, 0 },
+    { 'g', 0, 0x0F, 0 }, { 'g', 0, 0x10, 0 }, { 'g', 0, 0x11, 0 }, { 'g', 0, 0x12, 0 }, { 'g', 0, 0x13, 0 },
+    { 'g', 0, 0x14, 0 }, { 'g', 0, 0x15, 0 }, { 'g', 0, 0x16, 0 }, { 'g', 0, 0x17, 0 }, { 'g', 0, 0x18, 0 },
+    { 'g', 0, 0x19, 0 }, { 'g', 0, 0x1A, 0 }, { 'g', 0, 0x1B, 0 }, { 'g', 0, 0x1C, 0 }, { 'g', 0, 0x1D, 0 },
+    { 'g', 0, 0x1E, 0 }, { 'g', 0, 0x1F, 0 }, { 'g', 0, 0x20, 0 }, { 'g', 0, 0x21, 0 }, { 'g', 0, 0x22, 0 },
+    { 'g', 0, 0x23, 0 }, { 'g', 0, 0x00, 0 }, { 'g', 0, 0x01, 0 }, { 'g', 0, 0x02, 0 }, { 'g', 0, 0x03, 0 },
+    { 'g', 0, 0x04, 0 }, { 'g', 0, 0x05, 0 }, { 'g', 0, 0x06, 0 }, { 'g', 0, 0x07, 0 }, { 'g', 0, 0x08, 0 },
+    { 'g', 0, 0x09, 0 }, { 'g', 3, 0x00, 0 }, { 'g', 3, 0x01, 0 }, { 'g', 3, 0x02, 0 }, { 'g', 0, 0x24, 0 },
+    { 'g', 0, 0x25, 0 }, { 'g', 0, 0x26, 0 }, { 'g', 3, 0x04, 0 }, { 'g', 0, 0xFF, 0 }, { 'm', 1, 0x00, 0 },
+};
+const s32 nameSlotZ[0x17] = {
+    0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 0,
+};
+const f32 nameSlotScale[0x17] = {
+    0.3f, 0.3f, 0.4f, 0.4f, 0.5f, 0.5f, 0.6f, 0.6f, 0.7f, 0.7f, 0.8f, 0.8f,
+    0.9f, 0.9f, 1.0f, 1.0f, 1.5f, 1.0f, 1.0f, 0.9f, 0.9f, 0.8f, 0.8f,
+};
+
+/* letter n places after start on the wheel of 0x2D letters */
+#define WHEEL_LETTER(start, n) ((start) + (n) > 0x2C ? (start) + (n) - 0x2D : (start) + (n))
+
+s32 fn_8002E280(ResultCtx *arg0) {
+    ResultEnt *o;
+    s32 idx;
+    s32 i;
+
+    if (arg0->fCC & 1) {
+        arg0->fDC--;
+        arg0->start--;
+        if (arg0->fDC < 0) {
+            arg0->fDC = 0x16;
         }
-        if (*(s32 *)(arg0 + 0xD8) < 0) {
-            *(s32 *)(arg0 + 0xD8) = 0x2C;
+        if (arg0->start < 0) {
+            arg0->start = 0x2C;
         }
-        if (*(s32 *)(arg0 + 0xD8) == 0x1C) {
-            *(s32 *)(arg0 + 0xCC) &= ~1;
-            *(s32 *)(arg0 + 0xCC) |= 4;
+        if (arg0->start == 0x1C) {
+            arg0->fCC &= ~1;
+            arg0->fCC |= 4;
         }
-        var_r8 = (s32 *)(tbl + 0xE4);
-        var_r9 = (f32 *)(tbl + 0x140);
         for (i = 0; i < 0x17; i++) {
-            s32 v;
-            u8 *e;
-            s32 idx = *(s32 *)(arg0 + 0xDC) + i;
+            idx = arg0->fDC + i;
             if (idx > 0x16) {
                 idx -= 0x17;
             }
-            e = *(u8 **)(arg0 + idx * 4 + 0x10);
-            v = *(s32 *)(e + 0x64);
-            *(s32 *)(e + 0x50) = (v * i - v) << 16;
-            *(s32 *)(e + 0x58) = 0x018C0000;
-            *(s32 *)(e + 0x60) = *var_r8;
-            *(f32 *)(e + 0xF4) = *var_r9;
-            *(s32 *)(e + 0x38) = 3;
-            *(s32 *)(e + 0x28) = 3;
-            *(s32 *)(e + 0x24) = 3;
-            *(s32 *)(e + 8) |= 0x16;
+            o = arg0->list[idx];
+            o->f50 = (o->f64 * i - o->f64) << 16;
+            o->f58 = 0x018C0000;
+            o->f60 = nameSlotZ[i];
+            o->fF4 = nameSlotScale[i];
+            o->f38 = 3;
+            o->f28 = 3;
+            o->f24 = 3;
+            o->flags8 |= 0x16;
             if (i == 0) {
-                u8 *t = tbl + *(s32 *)(arg0 + 0xD8) * 4;
-                *(s16 *)(e + 0xE0) = t[0x30];
-                e[0xE8] = t[0x31];
-                e[0xE9] = t[0x32];
-                e[0xEA] = t[0x33];
-                if (e[0xE9] == 0xFF) {
-                    *(s32 *)(e + 4) |= 0x10000;
+                idx = arg0->start;
+                o->fE0 = nameGlyphs[idx].r;
+                o->fE8 = nameGlyphs[idx].g;
+                o->fE9 = nameGlyphs[idx].b;
+                o->fEA = nameGlyphs[idx].a;
+                if (o->fE9 == 0xFF) {
+                    o->flags4 |= 0x10000;
                 } else {
-                    *(s32 *)(e + 4) &= 0xFFFEFFFF;
+                    o->flags4 &= ~0x10000;
                 }
             }
-            var_r8++;
-            var_r9++;
         }
-        *(s32 *)(arg0 + 0xE0) = 3;
+        arg0->fE0 = 3;
         *(s32 *)(lbl_801A8D78 + 0x60) = 4;
         fn_800083E8(0x10000);
-    } else if (flags & 2) {
-        s32 i;
-        s32 *var_r5;
-        f32 *var_r6;
-        *(s32 *)(arg0 + 0xDC) += 1;
-        *(s32 *)(arg0 + 0xD8) += 1;
-        if (*(s32 *)(arg0 + 0xDC) > 0x16) {
-            *(s32 *)(arg0 + 0xDC) = 0;
+    } else if (arg0->fCC & 2) {
+        arg0->fDC++;
+        arg0->start++;
+        if (arg0->fDC > 0x16) {
+            arg0->fDC = 0;
         }
-        if (*(s32 *)(arg0 + 0xD8) > 0x2C) {
-            *(s32 *)(arg0 + 0xD8) = 0;
+        if (arg0->start > 0x2C) {
+            arg0->start = 0;
         }
-        if (*(s32 *)(arg0 + 0xD8) == 0x1C) {
-            *(s32 *)(arg0 + 0xCC) &= ~2;
-            *(s32 *)(arg0 + 0xCC) |= 4;
+        if (arg0->start == 0x1C) {
+            arg0->fCC &= ~2;
+            arg0->fCC |= 4;
         }
-        var_r5 = (s32 *)(tbl + 0xE4);
-        var_r6 = (f32 *)(tbl + 0x140);
         for (i = 0; i < 0x17; i++) {
-            s32 v;
-            u8 *e;
-            s32 idx = *(s32 *)(arg0 + 0xDC) + i;
+            idx = arg0->fDC + i;
             if (idx > 0x16) {
                 idx -= 0x17;
             }
-            e = *(u8 **)(arg0 + idx * 4 + 0x10);
-            v = *(s32 *)(e + 0x64);
-            *(s32 *)(e + 0x50) = (v * i - v) << 16;
-            *(s32 *)(e + 0x58) = 0x018C0000;
-            *(s32 *)(e + 0x60) = *var_r5;
-            *(f32 *)(e + 0xF4) = *var_r6;
-            *(s32 *)(e + 0x38) = 3;
-            *(s32 *)(e + 0x28) = 3;
-            *(s32 *)(e + 0x24) = 3;
-            *(s32 *)(e + 8) |= 0x16;
+            o = arg0->list[idx];
+            o->f50 = (o->f64 * i - o->f64) << 16;
+            o->f58 = 0x018C0000;
+            o->f60 = nameSlotZ[i];
+            o->fF4 = nameSlotScale[i];
+            o->f38 = 3;
+            o->f28 = 3;
+            o->f24 = 3;
+            o->flags8 |= 0x16;
             if (i == 0x16) {
-                s32 d8 = *(s32 *)(arg0 + 0xD8);
-                s32 k = d8 + 0x16;
-                u8 *t;
-                if (k > 0x2C) {
-                    k = d8 - 0x17;
-                }
-                t = tbl + k * 4;
-                *(s16 *)(e + 0xE0) = t[0x30];
-                e[0xE8] = t[0x31];
-                e[0xE9] = t[0x32];
-                e[0xEA] = t[0x33];
-                if (e[0xE9] == 0xFF) {
-                    *(s32 *)(e + 4) |= 0x10000;
+                idx = WHEEL_LETTER(arg0->start, 0x16);
+                o->fE0 = nameGlyphs[idx].r;
+                o->fE8 = nameGlyphs[idx].g;
+                o->fE9 = nameGlyphs[idx].b;
+                o->fEA = nameGlyphs[idx].a;
+                if (o->fE9 == 0xFF) {
+                    o->flags4 |= 0x10000;
                 } else {
-                    *(s32 *)(e + 4) &= 0xFFFEFFFF;
+                    o->flags4 &= ~0x10000;
                 }
             }
-            var_r5++;
-            var_r6++;
         }
-        *(s32 *)(arg0 + 0xE0) = 3;
+        arg0->fE0 = 3;
         *(s32 *)(lbl_801A8D78 + 0x60) = 5;
         fn_800083E8(0x10000);
     }
@@ -266,8 +318,16 @@ s32 fn_8002E5A8(u8 *arg0, s32 arg1) {
     return 0;
 }
 
+typedef struct PadInput8002E64C {
+    u8 pad0[0x20];
+    u32 repeat;
+    u32 held;
+    u32 pressed;
+    u8 pad2C[0x14];
+} PadInput8002E64C;
+
 s32 fn_8002E64C(u8 *arg0, s32 arg1) {
-    extern u8 lbl_801A8C74[];
+    PadInput8002E64C *pad;
     s32 idx;
     s32 res = 0;
     u32 flags = *(u32 *)(arg0 + 0xCC);
@@ -280,7 +340,9 @@ s32 fn_8002E64C(u8 *arg0, s32 arg1) {
     }
     if (!(flags & 4)) {
         if (*(s32 *)(arg0 + 0xE4) == 0) {
-            in = *(u32 *)(&lbl_801A8C74[idx * 64 + 0x20]);
+            pad = (PadInput8002E64C *)lbl_801A8C74;
+            pad += idx;
+            in = pad->repeat;
             if (in & 0x40001) {
                 fn_8008F5E8(0x300, 0, 0x7F00, 0);
                 *(s32 *)(arg0 + 0xDC) = *(s32 *)(arg0 + 0xDC) - 1;
@@ -308,7 +370,9 @@ s32 fn_8002E64C(u8 *arg0, s32 arg1) {
             *(s32 *)(arg0 + 0xE4) = *(s32 *)(arg0 + 0xE4) - 1;
         }
     }
-    in = *(u32 *)(&lbl_801A8C74[idx * 64 + 0x28]);
+    pad = (PadInput8002E64C *)lbl_801A8C74;
+    pad += idx;
+    in = pad->pressed;
     if (in & 0x100) {
         if (*(s32 *)(arg0 + 0xF8) < 4) {
             fn_8008F5E8(0x300, 1, 0x7F00, 0);
@@ -395,35 +459,50 @@ s32 fn_8002EA94(void) {
     return 0;
 }
 
+/* result screen texts: game mode, headline per mode, rank */
+char *lbl_8017E39C[4] = { "ARCADE", "VERSUS", "SURVIVAL", "TIME ATTACK" };
+char *lbl_8017E3D8[4] = { "TIME TO FINISH", "TOTAL WIN ", "STAGES CLEARED", "TIME TO FINISH" };
+char *lbl_8017E3E8[10] = {
+    " 1st", " 2nd", " 3rd", " 4th", " 5th", " 6th", " 7th", " 8th", " 9th", "10th",
+};
+
 s32 sprintf(char *s, const char *fmt, ...);
+
+/* splits a frame count (60 per second) into minutes, seconds and hundredths */
+static inline void frames_to_time(s32 frames, s32 *min, s32 *sec, s32 *centi) {
+    *centi = frames % 60;
+    *centi = *centi * 100 / 60;
+    frames /= 60;
+    *sec = frames % 60;
+    frames /= 60;
+    *min = frames;
+}
+
+#pragma push
+#pragma auto_inline off
 char *fn_8002EA9C(void *arg0, s32 arg1) {
-    extern char lbl_801ABBD8[];
-    extern char lbl_8017E350[];
-    extern char lbl_801FDF88;
-    char *buf = lbl_801ABBD8;
-    char *fmts = lbl_8017E350;
-    s32 f, c, h;
+    static char buf[16];
+    s32 min, sec, centi;
     switch (arg1) {
     case 3:
     case 0:
-        f = *(s32 *)((char *)arg0 + 0xF0);
-        c = (f % 60) * 100 / 60;
-        h = f / 60 / 60;
-        sprintf(buf, fmts + 0xC0, h, f / 60 - h * 60, c);
+        frames_to_time(*(s32 *)((char *)arg0 + 0xF0), &min, &sec, &centi);
+        sprintf(buf, "%02d'%02d\"%02d", min, sec, centi);
         break;
     case 1:
-        sprintf(buf, &lbl_801FDF88, *(s32 *)((char *)arg0 + 0xE8));
+        sprintf(buf, "%d WIN", *(s32 *)((char *)arg0 + 0xE8));
         break;
     case 2:
         if (*(s32 *)((char *)arg0 + 0xEC) > 1) {
-            sprintf(buf, fmts + 0xD0);
+            sprintf(buf, "%2d STAGES", *(s32 *)((char *)arg0 + 0xEC));
         } else {
-            sprintf(buf, fmts + 0xDC);
+            sprintf(buf, "%2d STAGE", *(s32 *)((char *)arg0 + 0xEC));
         }
         break;
     }
     return buf;
 }
+#pragma pop
 
 extern char* lbl_8017E39C[];
 extern char* lbl_8017E3D8[];
@@ -543,73 +622,96 @@ typedef struct EE2CCtx {
     u8 padE4[0x10];
     s32 fF4;
     s32 fF8;
+    u8 fFC[4];
 } EE2CCtx;
-typedef struct EE2CCol {
-    u8 r, g, b, a;
-} EE2CCol;
+typedef ResultCol EE2CCol;
 typedef struct EE2CTbl {
     u8 pad0[0x30];
     EE2CCol col[0x2D];
     s32 x[0x17];
     f32 y[0x17];
 } EE2CTbl;
-s32 fn_8002EE2C(EE2CCtx *arg0, s32 arg1) {
-    EE2CTbl *t = (EE2CTbl *)lbl_801788C8;
-    EE2CEnt *o;
-    s32 i;
-    s32 k;
-    s32 *x;
-    f32 *y;
-    EE2CEnt *p;
 
-    arg0->a->fDC = ((s32 *)(lbl_8017E350 + 0x4C))[arg1];
-    arg0->b->fDC = ((s32 *)(lbl_8017E350 + 0x98))[arg0->fF4];
-    arg0->c->fDC = ((s32 *)(lbl_8017E350 + 0x88))[arg1];
-    p = arg0->d;
-    p->fDC = (s32)fn_8002EA9C(arg0, arg1);
-    x = t->x;
-    y = t->y;
-    for (i = 0; i < 0x17; i++) {
-        s32 idx = arg0->start + i;
-        if (idx > 0x2C) {
-            idx -= 0x2D;
-        }
-        o = arg0->list[i];
-        o->f4C = (o->f64 * i - o->f64) << 16;
-        o->f5C = 0;
-        o->f60 = x[i];
-        o->fF0 = 1.0f;
-        o->fF4 = y[i];
-        o->fE0 = t->col[idx].r;
-        o->fE8 = t->col[idx].g;
-        o->fE9 = t->col[idx].b;
-        o->fEA = t->col[idx].a;
-        o->f38 = 0x32;
-        o->f28 = 0x32;
-        o->flags8 |= 0x14;
-        o->f1C = 0x32;
-        if (o->fE9 == 0xFF) {
-            o->flags4 |= 0x10000;
-        } else {
-            o->flags4 &= ~0x10000;
+/* wraps a position on the wheel of 0x2D letters */
+static inline s32 wrapLetter(s32 idx) {
+    if (idx > 0x2C) {
+        idx -= 0x2D;
+    }
+    return idx;
+}
+
+/* letter shown in a slot of the wheel, which holds 0x2D letters */
+static inline s32 getSlotLetter(EE2CCtx *ctx, s32 slot) {
+    return wrapLetter(ctx->start + slot);
+}
+
+/* centres a text on x, half of x further right */
+static inline void setTextPosX(EE2CEnt *e, s32 x) {
+    x += x / 2;
+    x += e->f64;
+    e->f4C = (x + 0x20) << 16;
+}
+
+#pragma push
+#pragma auto_inline off
+s32 fn_8002EE2C(EE2CCtx *arg0, s32 arg1) {
+    EE2CEnt *e;
+    s32 w;
+    s32 idx;
+    int k;
+
+    e = arg0->a;
+    e->fDC = (s32)lbl_8017E39C[arg1];
+    e = arg0->b;
+    e->fDC = (s32)lbl_8017E3E8[arg0->fF4];
+    e = arg0->c;
+    e->fDC = (s32)lbl_8017E3D8[arg1];
+    e = arg0->d;
+    e->fDC = (s32)fn_8002EA9C(arg0, arg1);
+    {
+        EE2CEnt *o;
+        int i;
+        for (i = 0; i < 0x17; i++) {
+            idx = getSlotLetter(arg0, i);
+            o = arg0->list[i];
+            o->f4C = (o->f64 * i - o->f64) << 16;
+            o->f5C = 0;
+            o->f60 = nameSlotZ[i];
+            o->fF0 = 1.0f;
+            o->fF4 = nameSlotScale[i];
+            o->fE0 = nameGlyphs[idx].r;
+            o->fE8 = nameGlyphs[idx].g;
+            o->fE9 = nameGlyphs[idx].b;
+            o->fEA = nameGlyphs[idx].a;
+            o->f38 = 0x32;
+            o->f28 = 0x32;
+            o->flags8 |= 0x14;
+            o->f1C = 0x32;
+            if (o->fE9 == 0xFF) {
+                o->flags4 |= 0x10000;
+            } else {
+                o->flags4 &= ~0x10000;
+            }
         }
     }
-    p = arg0->g;
-    p->f4C = (p->f64 + 0x20) << 16;
-    p = arg0->h;
-    p->f4C = (p->f64 + p->f64 / 2 + p->f64 + 0x20) << 16;
-    p = arg0->i;
-    k = p->f64 * 2;
-    p->f4C = (k + k / 2 + p->f64 + 0x20) << 16;
+    e = arg0->g;
+    e->f4C = (e->f64 + 0x20) << 16;
+    e = arg0->h;
+    setTextPosX(e, e->f64);
+    e = arg0->i;
+    setTextPosX(e, e->f64 * 2);
     for (k = 0; k < 3; k++) {
-        EE2CEnt *o2 = arg0->j[k];
-        s32 w = (k == arg0->fF8) ? -1 : -0xE0;
-        s32 v = o2->f64 * k;
-        o2->f4C = (v + v / 2 + o2->f64 + 0x20) << 16;
-        o2->f60 = w;
-        o2->f28 = 0x32;
-        o2->flags8 |= 4;
-        o2->f1C = 0x32;
+        if (k == arg0->fF8) {
+            w = -1;
+        } else {
+            w = -0xE0;
+        }
+        e = arg0->j[k];
+        setTextPosX(e, e->f64 * k);
+        e->f60 = w;
+        e->f28 = 0x32;
+        e->flags8 |= 4;
+        e->f1C = 0x32;
     }
     fn_8002EBCC((UnkD *)arg0, arg1);
     arg0->fE0 = 0x64;
@@ -617,7 +719,7 @@ s32 fn_8002EE2C(EE2CCtx *arg0, s32 arg1) {
     fn_800083E8(0x10000);
     return 0;
 }
-
+#pragma pop
 s32 fn_8002F164(F164Ctx *arg0, s32 arg1) {
     extern u8 lbl_801788C8[];
     extern u8 lbl_801A8D78[];
@@ -698,64 +800,71 @@ s32 fn_8002F164(F164Ctx *arg0, s32 arg1) {
 }
 
 s32 fn_8002F370(void *a0, s32 arg1) {
-    u8 *arg0 = a0;
-    s32 *w = a0;
-    u8 *tbl = lbl_801788C8;
-    u8 *t;
+    EE2CCtx *arg0 = a0;
+    EE2CTbl *tbl = (EE2CTbl *)lbl_801788C8;
+    EE2CEnt *e;
+    s32 w;
     s32 idx;
     s32 v;
-    s32 val;
-    u8 *p;
-    u8 *e;
-    s32 i;
+    int i;
+
     if (arg1 != 0) {
-        p = arg0;
         for (i = 0; i < 3; i++) {
-            val = (i == w[0x3E]) ? -1 : -0xE0;
-            e = *(u8 **)(p + 0x78);
-            p += 4;
-            *(s32 *)(e + 0x60) = val;
-            *(s32 *)(e + 0x28) = 0x12;
-            *(u32 *)(e + 8) |= 4;
+            if (i == arg0->fF8) {
+                w = -1;
+            } else {
+                w = -0xE0;
+            }
+            e = arg0->j[i];
+            e->f60 = w;
+            e->f28 = 0x12;
+            e->flags8 |= 4;
         }
-        v = w[0x36] + 0x10;
-        if (v > 0x2C) idx = w[0x36] - 0x1D;
-        else idx = v;
-        t = tbl + idx * 4;
-        e = (u8 *)w[0x1A + w[0x3E]];
-        *(s16 *)(e + 0xE0) = t[0x30];
-        e[0xE8] = t[0x31];
-        e[0xE9] = t[0x32];
-        e[0xEA] = t[0x33];
-        *(s32 *)(e + 0x5C) = -0x100;
-        *(s32 *)(e + 0x60) = -1;
-        *(f32 *)(e + 0xF0) = lbl_802004F4;
-        *(f32 *)(e + 0xF4) = lbl_802004F8;
-        *(s32 *)(e + 0x38) = 0x12;
-        *(s32 *)(e + 0x28) = 0x12;
-        *(u32 *)(e + 8) |= 0x14;
-        if (e[0xE9] == 0xFF) *(u32 *)(e + 4) |= 0x10000;
-        else *(u32 *)(e + 4) &= 0xFFFEFFFF;
-        arg0[w[0x3E] + 0xFB] = tbl[idx];
-        *(s32 *)(arg0 + 0xE0) = 6;
+        v = arg0->start + 0x10;
+        if (v > 0x2C) {
+            idx = arg0->start - 0x1D;
+        } else {
+            idx = v;
+        }
+        e = (&arg0->g)[arg0->fF8 - 1];
+        e->fE0 = tbl->col[idx].r;
+        e->fE8 = tbl->col[idx].g;
+        e->fE9 = tbl->col[idx].b;
+        e->fEA = tbl->col[idx].a;
+        e->f5C = -0x100;
+        e->f60 = -1;
+        e->fF0 = 2.5f;
+        e->fF4 = 1.2f;
+        e->f38 = 0x12;
+        e->f28 = 0x12;
+        e->flags8 |= 0x14;
+        if (e->fE9 == 0xFF) {
+            e->flags4 |= 0x10000;
+        } else {
+            e->flags4 &= ~0x10000;
+        }
+        arg0->fFC[arg0->fF8 - 1] = tbl->pad0[idx];
+        arg0->fE0 = 6;
         *(s32 *)(lbl_801A8D78 + 0x60) = 2;
         fn_800083E8(0x10000);
     } else {
-        p = arg0;
         for (i = 0; i < 3; i++) {
-            val = (i == w[0x3E]) ? -1 : -0xE0;
-            e = *(u8 **)(p + 0x78);
-            p += 4;
-            *(s32 *)(e + 0x60) = val;
-            *(s32 *)(e + 0x28) = 0x12;
-            *(u32 *)(e + 8) |= 4;
+            if (i == arg0->fF8) {
+                w = -1;
+            } else {
+                w = -0xE0;
+            }
+            e = arg0->j[i];
+            e->f60 = w;
+            e->f28 = 0x12;
+            e->flags8 |= 4;
         }
-        e = (u8 *)w[0x1B + w[0x3E]];
-        *(s32 *)(e + 0x60) = -0x100;
-        *(s32 *)(e + 0x28) = 0x12;
-        *(u32 *)(e + 8) |= 4;
-        arg0[w[0x3E] + 0xFC] = 0x20;
-        *(s32 *)(arg0 + 0xE0) = 6;
+        e = (&arg0->g)[arg0->fF8];
+        e->f60 = -0x100;
+        e->f28 = 0x12;
+        e->flags8 |= 4;
+        arg0->fFC[arg0->fF8] = 0x20;
+        arg0->fE0 = 6;
         *(s32 *)(lbl_801A8D78 + 0x60) = 3;
         fn_800083E8(0x10000);
     }
@@ -774,13 +883,9 @@ s32 fn_8002F634(u8 *o) {
     t = *(u8 **)(o + 0x7c); *(s32 *)(t + 0x60) = -0xE0; *(s32 *)(t + 0x28) = 0x12; *(u32 *)(t + 8) |= 4;
     t = *(u8 **)(o + 0x80); *(s32 *)(t + 0x60) = -0xE0; *(s32 *)(t + 0x28) = 0x12; *(u32 *)(t + 8) |= 4;
     if (fn_8003E2E0(o + 0xFC) != 0) {
-        f32 b;
-        f32 a;
         u8 *q = o;
         s32 *ip = (s32 *)(tbl + 0x19c);
         int i;
-        a = lbl_802004F4;
-        b = lbl_802004F8;
         for (i = 0; i < 3; i++) {
             TblEnt8C *e;
             u8 *t2 = *(u8 **)(q + 0x6c);
@@ -795,8 +900,8 @@ s32 fn_8002F634(u8 *o) {
             *(u8 *)(t2 + 0xEA) = e->d;
             *(s32 *)(t2 + 0x5C) = -0x80;
             *(s32 *)(t2 + 0x60) = -1;
-            *(f32 *)(t2 + 0xF0) = a;
-            *(f32 *)(t2 + 0xF4) = b;
+            *(f32 *)(t2 + 0xF0) = 2.5f;
+            *(f32 *)(t2 + 0xF4) = 1.2f;
             *(s32 *)(t2 + 0x38) = 0x12;
             *(s32 *)(t2 + 0x28) = 0x12;
             *(u32 *)(t2 + 8) |= 0x14;

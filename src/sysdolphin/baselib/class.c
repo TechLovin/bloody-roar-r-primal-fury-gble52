@@ -320,19 +320,21 @@ void _hsdClassInfoInit(void) {
 char classInfoHashEntryName[] = "class_info";
 char classInfoHashName[] = "info_hash";
 
-static inline void *hsdClassAlloc(Cls8015B08C *self) {
-    void *obj = self;
+static inline Cls8015B08C *hsdClassReady(Cls8015B08C *self) {
     if (!(self->f4 & 1)) {
         self->f0();
     }
-    obj = self->f28(obj);
-    return obj;
+    return self;
 }
 
-int hsdNew(void *obj) {
+int hsdNew(void *info) {
     extern void ClassInfoInit(void *);
-    Cls8015B08C *self = obj;
-    obj = hsdClassAlloc(self);
+    Cls8015B08C *self = info;
+    void *arg = self;
+    void *obj;
+
+    self = hsdClassReady(self);
+    obj = self->f28(arg);
     if (obj == NULL) {
         return 0;
     }

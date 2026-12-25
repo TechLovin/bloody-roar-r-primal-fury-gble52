@@ -1,20 +1,6 @@
 /* 0x800A3C58-0x800B083C. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
 
-typedef struct TextCtx {
-    s32 f0;
-    s32 f4;
-    s32 flags;
-    f32 x;
-    f32 y;
-    f32 x0;
-    f32 z;
-    s32 pad[5];
-    s8 sx;
-    s8 sy;
-    s8 pad2;
-    u8 font;
-} TextCtx;
 typedef struct { u32 count; void *ent[1]; } SprGroup;
 typedef struct { u8 pad0[0xC]; s32 w; s32 h; } SprFrame;
 typedef struct { f32 u0, v0, u1, v1, u2, v2, u3, v3; } SprUV;
@@ -55,24 +41,53 @@ typedef struct EffIdTable { u16 cap; u16 count; u32 *vals; u16 *ids; } EffIdTabl
 typedef struct EffQueue { void *head[8]; void *tail[8]; } EffQueue;
 typedef struct EffHeap { u8 *base; u8 *cur; s32 used; s32 count; } EffHeap;
 
+/* 0x80196940: this file's .data, addressed from one pooled base */
+typedef struct TextGlyph { s8 pos[4][2]; u32 color; u8 uv[4][2]; } TextGlyph;
+TextGlyph textGlyph = {
+    { { 0, 0 }, { 0x10, 0 }, { 0x10, 0x10 }, { 0, 0x10 } },
+    0xFFFFFFFF,
+    { { 0, 0 }, { 0x80, 0 }, { 0x80, 0x80 }, { 0, 0x80 } },
+};
+/* GUESS: left and right margin per width class, two fonts */
+f32 textMargins[2][14][2] = {
+    { { 0.0f, 1.0f }, { 0.166f, 0.792f }, { 0.166f, 0.875f }, { 0.166f, 0.958f }, { 0.208f, 0.792f },
+      { 0.208f, 0.875f }, { 0.25f, 0.708f }, { 0.25f, 0.792f }, { 0.25f, 0.833f }, { 0.25f, 0.875f },
+      { 0.291f, 0.708f }, { 0.291f, 0.75f }, { 0.333f, 0.708f }, { 0.333f, 0.792f } },
+    { { 0.0f, 1.0f }, { 0.166f, 0.625f }, { 0.166f, 0.708f }, { 0.166f, 0.792f }, { 0.208f, 0.792f },
+      { 0.208f, 0.667f }, { 0.25f, 0.458f }, { 0.25f, 0.542f }, { 0.25f, 0.583f }, { 0.25f, 0.625f },
+      { 0.291f, 0.417f }, { 0.291f, 0.458f }, { 0.333f, 0.375f }, { 0.333f, 0.458f } },
+};
+/* width class << 8 | cell, from ' ' on */
+u16 textCharMap[96] = {
+    0x0000, 0x0D01, 0x0402, 0x0003, 0x0204, 0x0005, 0x0006, 0x0A07, 0x0B08, 0x0B09, 0x000A, 0x000B,
+    0x0A0C, 0x000D, 0x0A0E, 0x000F, 0x0010, 0x0511, 0x0012, 0x0013, 0x0014, 0x0015, 0x0016, 0x0017,
+    0x0018, 0x0019, 0x0A1A, 0x0A1B, 0x091C, 0x001D, 0x091E, 0x001F, 0x0020, 0x0021, 0x0022, 0x0023,
+    0x0024, 0x0025, 0x0026, 0x0027, 0x0028, 0x0D29, 0x012A, 0x002B, 0x002C, 0x002D, 0x002E, 0x002F,
+    0x0030, 0x0031, 0x0032, 0x0033, 0x0034, 0x0035, 0x0036, 0x0037, 0x0038, 0x0039, 0x003A, 0x073B,
+    0x003C, 0x073D, 0x003E, 0x003F, 0x0B40, 0x0241, 0x0242, 0x0243, 0x0244, 0x0245, 0x0746, 0x0247,
+    0x0248, 0x0C49, 0x064A, 0x024B, 0x0C4C, 0x034D, 0x024E, 0x024F, 0x0250, 0x0251, 0x0852, 0x0253,
+    0x0254, 0x0255, 0x0256, 0x0357, 0x0258, 0x0259, 0x025A, 0x045B, 0x0C5C, 0x045D, 0x005E, 0x0C5F,
+};
+s32 lbl_80196AF4[4] = { 0, 0, 0, 0 };
+void *textCameras[4] = { 0, 0, 0, 0 };
+s32 spriteVtxDesc[4][6] = {
+    { 9, 1, 0, 3, 0x05000000, 0 },
+    { 0xB, 1, 1, 5, 0, 0 },
+    { 0xD, 1, 1, 4, 0, 0 },
+    { 0xFF, 2, 0, 4, 0, 0 },
+};
+
 /* 0x801AEEC0: this file's .bss, addressed from one pooled base */
 static EffIdTable sEffIdTable;
 static EffQueue sEffQueue;
-static u32 sEffFonts[6];
+typedef struct EffGlyphWidth { f32 left; f32 right; } EffGlyphWidth;
+typedef struct EffFonts {
+    u32 tex[2];
+    u8 cell[2][4]; /* cell width, cell height, cells per row, one texture per glyph */
+    EffGlyphWidth *widths[2];
+} EffFonts;
+static EffFonts sEffFonts;
 static EffHeap sEffHeap;
-
-static inline void *EffHeapReserve(u32 size) {
-    u8 *base = sEffHeap.base;
-    u8 **curp;
-    u8 *cur;
-    u8 *end = (cur = *(curp = &sEffHeap.cur)) + size;
-    if ((u32)(end - base) > 0x40000) {
-        return NULL;
-    }
-    sEffHeap.cur = end;
-    sEffHeap.used = sEffHeap.cur - sEffHeap.base;
-    return cur;
-}
 
 typedef struct EffSprite { void *next; u16 flags; u8 active; u8 hi; f32 pos[3]; f32 size[2]; s32 color; f32 *uv; u16 h24; u16 h26; s32 w28; f32 scale; } EffSprite;
 
@@ -83,7 +98,6 @@ void GXSetTevColorS10(int, T8_800A);
 void GXSetTevKColor(int, T4_800A);
 
 extern void PSMTXConcat(void *, void *, void *);
-void fn_800ABDBC(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
 typedef struct { s32 a; s32 b; } fn_800A561C_S;
 typedef struct S800B0598 {
     s32 a;
@@ -94,10 +108,10 @@ typedef struct S800B0598 {
     f32 f30;
     f32 f34;
     s32 i38;
-    s32 i3C;
+    struct Glyph *i3C;
     s32 i40;
     s32 i44;
-    s32 i48;
+    u8 *cur;
     s8 c4C;
     s8 c4D;
     s8 c4E;
@@ -108,7 +122,7 @@ typedef struct S800B0598 {
     u8 c53;
 } S800B0598;
 
-static inline void initTextCtx(S800B0598 *ctx, s8 sx, s8 sy, u32 flags) {
+static inline void initTextCtxFont(S800B0598 *ctx, s8 sx, s8 sy, u32 flags, u8 font) {
     ctx->a = 0;
     ctx->b = 0;
     ctx->flags = flags;
@@ -117,28 +131,28 @@ static inline void initTextCtx(S800B0598 *ctx, s8 sx, s8 sy, u32 flags) {
     ctx->i3C = 0;
     ctx->i40 = 0;
     ctx->i44 = 0;
-    ctx->i48 = 0;
+    ctx->cur = 0;
     ctx->c4C = sx;
     ctx->c4D = sy;
     ctx->c4E = 0;
-    ctx->c4F = 0;
+    ctx->c4F = font;
 }
 
 extern f32 cos(f32);
 extern f32 sin(f32);
+extern f64 __frsqrte(f64);
 
-static inline u32 *fn_800AB49C_alloc(u8 *pool, u32 size) {
-    u32 *curp = (u32 *)(pool + 0x68);
-    u32 base = *(u32 *)(pool + 0x64);
-    u32 cur = *curp;
-    u32 end = cur + size;
-    if (end - base > 0x40000) {
-        return 0;
+static inline f32 sqrtf_800A4460(f32 x) {
+    volatile f32 y;
+    if (x > 0.0f) {
+        f64 guess = __frsqrte((f64)x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        y = (f32)(x * guess);
+        return y;
     }
-    *curp = end;
-    *(u32 *)(pool + 0x6C) = *curp - *(u32 *)(pool + 0x64);
-    *(s32 *)(pool + 0x70) += 1;
-    return (u32 *)cur;
+    return x;
 }
 
 typedef struct Obj800AB8D0 {
@@ -217,21 +231,7 @@ extern void fn_800A6CD8(s32, s32);
 extern void fn_800A6050(s32);
 extern void PSMTXConcat(void *, void *, void *);
 typedef struct Pool800A5C { u8 pad[0xC]; u8 *head[8]; u8 **tail[8]; u8 pad4C[0x18]; u8 *start; u8 *cur; s32 used; s32 count; } Pool800A5C;
-typedef struct Ent800A5C { u8 *next; s16 a; u8 b; u8 c; s16 d8; s16 dA; s16 dC; s16 dE; s16 d10; s16 d12; s32 d14; s32 d18; u8 d1C; u8 d1D; u8 d1E; u8 d1F; f32 f20; f32 f24; f32 f28; f32 f2C; } Ent800A5C;
-
-static inline u8 *Pool800A5C_alloc(Pool800A5C *p) {
-    u8 **pc = &p->cur;
-    u8 *s = p->start;
-    u8 *r = *pc;
-    u8 *n = r + 0x30;
-    if ((u32)(n - s) > 0x40000) {
-        return NULL;
-    }
-    *pc = n;
-    p->used = *pc - p->start;
-    p->count++;
-    return r;
-}
+typedef struct Ent800A5C { void *next; s16 a; u8 b; u8 c; s16 d8; s16 dA; s16 dC; s16 dE; s16 d10; s16 d12; s32 d14; s32 d18; u8 d1C; u8 d1D; u8 d1E; u8 d1F; f32 f20; f32 f24; f32 f28; f32 f2C; } Ent800A5C;
 
 void fn_800B7A10(f32 *out, f32 *in);
 typedef union { s8 s8; u8 u8; u16 u16; s16 s16; u32 u32; f32 f32; } GXWGPipeF;
@@ -258,11 +258,6 @@ typedef struct V3 { f32 x, y, z; } V3;
 typedef struct S800A58DC { u16 unk0; s16 unk2; void *unk4; void *unk8; f32 unkC; f32 unk10; s32 unk14; s32 unk18; s32 unk1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40; s32 unk44; s32 unk48; } S800A58DC;
 typedef struct IdTable800A { u16 cap; u16 count; u32 *vals; u16 *ids; } IdTable800A;
 
-static inline f32 getFarPlaneZ(u32 cobj) {
-    extern f32 HSD_CObjGetFar(u32);
-    return -(HSD_CObjGetFar(cobj) - 128.0f);
-}
-
 static inline u32 IdTable800A_find(IdTable800A *t, u16 id) {
     u16 *p;
     u32 ret = 0;
@@ -288,6 +283,9 @@ static inline f32 sinDeg(s32 deg) {
 static inline f32 cosDeg(s32 deg) {
     return lbl_801FF46C[((((s32)(182.04445f * deg) + 2) >> 2) + 0x1000) & 0x3FFF];
 }
+
+#define SIN_DEG(deg) (lbl_801FF46C[(((s32)(182.04445f * (deg)) + 2) >> 2) & 0x3FFF])
+#define COS_DEG(deg) (lbl_801FF46C[((((s32)(182.04445f * (deg)) + 2) >> 2) + 0x1000) & 0x3FFF])
 
 static inline void projectPoint(void *mtx, f32 x, f32 y, f32 z, f32 *sx, f32 *sy, f32 *sz) {
     void GXGetProjectionv(void *);
@@ -319,17 +317,39 @@ typedef struct S8Vec2 {
     s8 y;
 } S8Vec2;
 
+typedef struct U8Vec2 {
+    u8 x;
+    u8 y;
+} U8Vec2;
+
 typedef struct Glyph {
     S8Vec2 pos[4];
     u32 color;
+    U8Vec2 uv[4];
 } Glyph;
+
+static inline void GXTexCoord2u8_(const u8 s, const u8 t) {
+    GXWGFifoF.u8 = s;
+    GXWGFifoF.u8 = t;
+}
 
 static inline void drawGlyph(Glyph *glyph, S8Vec2 *uv) {
     int i;
+    u32 color;
     for (i = 0; i < 4; i++) {
         GXPosition2s8_(glyph->pos[i].x, glyph->pos[i].y);
-        GXColor1u32_(glyph->color);
+        color = glyph->color;
+        GXColor1u32_(color);
         GXTexCoord2s8_(uv[i].x, uv[i].y);
+    }
+}
+
+static inline void drawQuad(S8Vec2 *pos, u32 *color, U8Vec2 *uv) {
+    int i;
+    for (i = 0; i < 4; i++) {
+        GXPosition2s8_(pos[i].x, pos[i].y);
+        GXColor1u32_(*color);
+        GXTexCoord2u8_(uv[i].x, uv[i].y);
     }
 }
 
@@ -360,6 +380,30 @@ static inline void setVtxDescList(s32 *list) {
     }
 }
 
+static inline void EffListAppend(void *arg0) {
+    extern EffList *lbl_801FF70C;
+    EffNode *node = arg0;
+    if (lbl_801FF70C != NULL && node != NULL) {
+        if (lbl_801FF70C->flags & 1) {
+            if (lbl_801FF70C->head1 != NULL) {
+                lbl_801FF70C->tail1->next = node;
+                lbl_801FF70C->tail1 = node;
+            } else {
+                lbl_801FF70C->tail1 = node;
+                lbl_801FF70C->head1 = node;
+            }
+        } else {
+            if (lbl_801FF70C->head0 != NULL) {
+                lbl_801FF70C->tail0->next = node;
+                lbl_801FF70C->tail0 = node;
+            } else {
+                lbl_801FF70C->tail0 = node;
+                lbl_801FF70C->head0 = node;
+            }
+        }
+    }
+}
+
 static inline s32 effUsesSecondList(void) {
     extern EffList *lbl_801FF70C;
     return lbl_801FF70C != NULL ? (lbl_801FF70C->flags & 1) : 0;
@@ -382,53 +426,93 @@ static inline void effLineBegin(u8 *node, void *mtx, u8 prev) {
 typedef struct EffMesh { struct EffMesh *next; u16 flags; u8 active; u8 hi; f32 *pos; u32 *colors; f32 *uv; u16 count; u16 h16; s32 w18; f32 *rot; f32 *scale; } EffMesh;
 
 
+static inline void effPutColor(u32 **colors, u16 flags) {
+    if (!(flags & 0x100)) {
+        GXColor1u32_(*(*colors)++);
+    } else {
+        GXColor1u32_((u32)*colors);
+    }
+}
+
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct UnkObj800A6 { u8 pad[0x14]; u32 color; } UnkObj800A6;
-typedef struct SndBuf711 { u8 pad[0x2C]; u8 *cur; } SndBuf711;
+/* a text object: its state and the command buffer it is written to */
+typedef S800B0598 SndBuf711;
+
+static inline u8 *SndBuf711_storeBytes(u8 *q, u32 v, s32 size) {
+    s32 i;
+    for (i = size - 1; i >= 0; i--) {
+        q[i] = v & 0xFF;
+        v >>= 8;
+    }
+    return q + size;
+}
+
+static inline void SndBuf711_putHalf(SndBuf711 **pb, u32 v) {
+    u8 *q = (*pb)->cur;
+    s32 i;
+    for (i = 1; i >= 0; i--) {
+        q[i] = v & 0xFF;
+        v >>= 8;
+    }
+    (*pb)->cur = q + 2;
+}
+
+static inline void SndBuf711_put16be(SndBuf711 **pb, u32 v) {
+    u8 *q = (*pb)->cur;
+    s32 i;
+    for (i = 1; i >= 0; i--) {
+        q[i] = v & 0xFF;
+        v >>= 8;
+    }
+    (*pb)->cur = q + 2;
+}
 
 static inline void SndBuf711_put16(SndBuf711 **pb, u32 v) {
     u8 *q = (*pb)->cur;
-    q[1] = v;
-    q[0] = v >> 8;
-    (*pb)->cur = q + 2;
-}
-
-static inline void SndBuf711_put16s(SndBuf711 **pb, s32 v) {
-    u8 *q = (*pb)->cur;
-    u32 hi = (u32)v >> 8;
-    u8 lo = v;
-    q[1] = lo;
-    q[0] = hi;
-    (*pb)->cur = q + 2;
-}
-
-static inline void SndBuf711_put16x(SndBuf711 **pb, s16 v) {
-    u8 *q = (*pb)->cur;
-    q[1] = v;
-    q[0] = (u16)v >> 8;
-    (*pb)->cur = q + 2;
-}
-
-static inline void SndBuf711_put16w(SndBuf711 **pb, s32 v) {
-    s32 t = (s16)v;
-    u32 lo = t & 0xFF;
-    u32 hi = (u32)t >> 8;
-    u8 *q = (*pb)->cur;
-    q[1] = lo;
-    q[0] = hi;
-    (*pb)->cur = q + 2;
+    q = SndBuf711_storeBytes(q, v, 2);
+    (*pb)->cur = q;
 }
 
 static inline void SndBuf711_put32(SndBuf711 **pb, u32 v) {
     u8 *q = (*pb)->cur;
-    q[3] = v;
-    q[2] = v >> 8;
-    q[1] = v >> 16;
-    q[0] = v >> 24;
+    u32 rest = v;
+    s32 i;
+    for (i = 3; i >= 0; i--) {
+        q[i] = rest & 0xFF;
+        rest >>= 8;
+    }
     (*pb)->cur = q + 4;
 }
 
-typedef struct SndObj { u8 pad0[8]; u32 flags; u8 pad1[0x33 - 0xC]; u8 unk33; u8 pad34; u8 unk35; u8 unk36; u8 unk37; } SndObj;
+static inline void SndBuf711_put32At(SndBuf711 **pb, u8 *q, u32 v) {
+    q = SndBuf711_storeBytes(q, v, 4);
+    (*pb)->cur = q;
+}
+
+static inline void SndBuf711_putWord(SndBuf711 **pb, u32 v) {
+    u8 *q = (*pb)->cur;
+    s32 i;
+    for (i = 3; i >= 0; i--) {
+        q[i] = v;
+        v >>= 8;
+    }
+    (*pb)->cur = q + 4;
+}
+
+static inline u8 *SndBuf711_putString(SndBuf711 **pb, const char *str) {
+    extern int strlen(const char *);
+    extern void strcpy(void *, const char *);
+    u32 len = strlen(str);
+    u8 *dst;
+    *(*pb)->cur++ = 0x9D;
+    dst = (*pb)->cur;
+    strcpy(dst, str);
+    (*pb)->cur += len + 1;
+    return dst;
+}
+
+typedef SndBuf711 SndObj;
 typedef struct SndSub68D8 { u8 p0[2]; u8 b2; u8 p3; u8 b4; u8 b5; u8 p6; u8 b7; s32 w8; } SndSub68D8;
 typedef struct SndO68D8 { void *unk0; s32 unk4; s32 unk8; f32 unkC; f32 unk10; f32 unk14; f32 unk18; s32 unk1C; SndSub68D8 *unk20; void *unk24; void *unk28; void *unk2C; u8 unk30; u8 unk31; u8 unk32; u8 unk33; u8 unk34; u8 unk35; u8 unk36; u8 unk37; } SndO68D8;
 void fn_800A6868(u8);
@@ -585,7 +669,7 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
 
 void fn_800A3E4C(void) {
     extern s32 lbl_801AEEC0[];
-    extern u8 lbl_80196AF4[];
+    extern s32 lbl_80196AF4[];
     extern s32 lbl_801FF708;
     extern void fn_800A5DA8(void);
     extern void fn_800A6734(void);
@@ -597,7 +681,7 @@ void fn_800A3E4C(void) {
     fn_800A6734();
     lbl_801FF708 = 0;
     fn_800AB404();
-    *(s32 *)(lbl_80196AF4 + 0xC) = 0;
+    lbl_80196AF4[3] = 0;
 }
 
 extern void *fn_800A51E4(s32);
@@ -609,30 +693,24 @@ extern void fn_800A6728(void);
 extern s32 fn_800B15EC(s32);
 extern void fn_800B1CC0(void);
 void fn_800A3EA8(void) {
-    typedef struct { u8 pad[0x64]; u32 f64; s32 f68; s32 f6C; s32 f70; } BlkA;
-    typedef struct { u8 pad[0x1C4]; s32 f1C4; s32 f1C8; s32 f1CC; s32 f1D0; } BlkB;
-    extern BlkA lbl_801AEEC0;
-    extern BlkB lbl_80196940;
-    s32 pad[4];
-    BlkB *b = &lbl_80196940;
-    BlkA *a = &lbl_801AEEC0;
-    if (a->f64 != 0U) {
-        fn_800077F8(lbl_801A8760, a->f64);
+    extern s32 lbl_80196940[];
+    s32 *b = lbl_80196940;
+    s32 i;
+    if (sEffHeap.base != NULL) {
+        fn_800077F8(lbl_801A8760, (s32)sEffHeap.base);
     }
-    a->f68 = 0;
-    a->f64 = 0;
-    a->f6C = 0;
-    a->f70 = 0;
-    fn_800A5994((u8 *)a);
+    sEffHeap.base = sEffHeap.cur = NULL;
+    sEffHeap.used = 0;
+    sEffHeap.count = 0;
+    fn_800A5994((u8 *)&sEffIdTable);
     fn_800AABD0();
     fn_800AB394();
     fn_800A6728();
     fn_800B15EC(0xB000);
     fn_800B15EC(0x4000);
-    b->f1C4 = 0;
-    b->f1C8 = 0;
-    b->f1CC = 0;
-    b->f1D0 = 0;
+    for (i = 0; i < 4; i++) {
+        b[0x71 + i] = 0;
+    }
     fn_800A51E4(0xE);
     fn_800B1C18(2);
     fn_800B1CC0();
@@ -735,51 +813,35 @@ void fn_800A3FF8(void) {
 extern u8 lbl_801AEF60[];
 extern f32 lbl_80201140, lbl_80201144, lbl_80201148, lbl_8020114C, lbl_80201160, lbl_80201164, lbl_80201168, lbl_8020116C;
 extern f64 lbl_80201150, lbl_80201158;
-void fn_800A4460(s32 arg0_, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
-    u8 arg0 = arg0_;
+void fn_800A4460(u8 arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     s32 y, x;
-    f32 c0 = lbl_80201140, c1 = lbl_80201144, c2 = lbl_80201148, c3 = lbl_8020114C;
-    f64 c4 = lbl_80201150, c5 = lbl_80201158;
-    f32 c6 = lbl_80201160, c7 = lbl_80201164, c8 = lbl_8020116C, c9 = lbl_80201168;
-    for (y = 0; y < 0x3C; y++) {
-        s32 yh = (y >> 2) << 8;
-        s32 yl = (y & 3) << 2;
-        for (x = 0; x < 0x40; x++) {
-            f32 fx, fy, len, scale, s;
+    for (y = 0; y < 60; y++) {
+        for (x = 0; x < 64; x++) {
+            f32 fx, fy, dist, inv, s;
             u8 *p;
             if (arg0 <= 2) {
-                fy = (f32)y / c2 - c1;
-                fx = (f32)x * c0 - c1;
+                fx = x / 64.0f - 0.5f;
+                fy = y / 60.0f - 0.5f;
             } else {
-                fx = (f32)x * c0 * cos(farg3);
-                fy = ((f32)y / c2) * sin(farg3);
+                fx = x / 64.0f * cos(farg3);
+                fy = y / 60.0f * sin(farg3);
             }
-            if (c3 != fx || c3 != fy) {
-                len = fx * fx + fy * fy;
-                if (len > c3) {
-                    volatile f32 v;
-                    f64 r = __frsqrte(len);
-                    r = c4 * r * -(((f64) len * (r * r)) - c5);
-                    r = c4 * r * -(((f64) len * (r * r)) - c5);
-                    r = c4 * r * -(((f64) len * (r * r)) - c5);
-                    v = (f32) ((f64) len * r);
-                    len = v;
-                }
-                s = c6 / len;
-                fx *= s;
-                fy *= s;
-                scale = len;
+            if (0.0f != fx || 0.0f != fy) {
+                f32 len = sqrtf_800A4460(fx * fx + fy * fy);
+                inv = 1.0f / len;
+                fx *= inv;
+                fy *= inv;
+                dist = len;
             } else {
-                s = c3;
-                scale = s;
+                dist = inv = 0.0f;
             }
             if (arg0 == 2) {
-                scale = c7 * s;
+                dist = 0.1f * inv;
             }
-            s = sin(scale * farg1 + farg0);
-            p = &lbl_801AEF60[(yh | yl | ((x >> 2) << 4) | (x & 3)) * 2];
-            p[0] = (s8)(c8 * (farg2 * (fx * s)) + c9);
-            p[1] = (s8)(c8 * (farg2 * (fy * s)) + c9);
+            s = sin(dist * farg1 + farg0);
+            p = &lbl_801AEF60[(((y >> 2) << 8) | (((y & 3) << 2) | (((x >> 2) << 4) | (x & 3)))) * 2];
+            p[0] = (s8)(128.0f + 127.0f * (farg2 * (fx * s)));
+            p[1] = (s8)(128.0f + 127.0f * (farg2 * (fy * s)));
         }
     }
     DCFlushRange(lbl_801AEF60, 0x1E00);
@@ -794,7 +856,7 @@ void fn_800A4700(s32 arg0) {
     extern u32 lbl_801FF730;
     extern f32 lbl_80201178, lbl_8020117C;
     extern void fn_800A4460(s32, f32, f32, f32, f32);
-    extern void GXSetIndTexMtx(s32, void *, s32, f32);
+    extern void GXSetIndTexMtx(s32, f32 (*)[3], s8);
     extern void GXSetIndTexCoordScale(s32, s32, s32);
     extern void GXSetIndTexOrder(s32, s32, s32);
     extern void GXSetNumIndStages(s32);
@@ -806,9 +868,9 @@ void fn_800A4700(s32 arg0) {
     extern void GXInitTexObjLOD(void *, s32, s32, s32, s32, s32, f32, f32, f32);
     extern void GXLoadTexObj(void *, s32);
     extern void GXLoadTexMtxImm(void *, s32, s32);
-    f32 m[12];
-    f32 q[6];
-    f32 tmp[12];
+    f32 m[3][4];
+    f32 ind[2][3];
+    f32 tmp[3][4];
     char *b = lbl_80196940;
     char *a = lbl_801AEEC0;
     f32 *p;
@@ -823,24 +885,24 @@ void fn_800A4700(s32 arg0) {
     GXSetIndTexCoordScale(0, 3, 3);
     GXSetTevIndWarp(0, 0, 1, 0, 2);
     PSMTXIdentity(m);
-    q[0] = m[0];
-    q[1] = m[1];
-    q[2] = m[2];
-    q[3] = m[4];
-    q[4] = m[5];
-    q[5] = m[6];
-    GXSetIndTexMtx(2, q, 1, m[5]);
+    ind[0][0] = m[0][0];
+    ind[0][1] = m[0][1];
+    ind[0][2] = m[0][2];
+    ind[1][0] = m[1][0];
+    ind[1][1] = m[1][1];
+    ind[1][2] = m[1][2];
+    GXSetIndTexMtx(2, ind, 1);
     GXSetTexCoordGen2(0, 0, 4, 0x1E, 0, 0x7D);
     GXSetNumTexGens(2);
     if (arg0 != 0) {
         PSMTXIdentity(m);
-        PSMTXTrans(tmp, lbl_80201178, lbl_8020114C, lbl_8020114C);
+        PSMTXTrans(tmp, -0.096f, 0.0f, 0.0f);
         PSMTXConcat(tmp, m, m);
     } else {
         PSMTXIdentity(m);
     }
     GXLoadTexMtxImm(m, 0x1E, 0);
-    lbl_801FF72C -= lbl_8020117C;
+    lbl_801FF72C -= 0.06f;
     if ((*(u32 *)(lbl_801A8D78 + 0x34) >> 2) & 1) {
         if (lbl_801FF730 & 1) {
             *p = *p + *(f32 *)(b + 0x390);
@@ -1046,34 +1108,44 @@ extern void GXSetTexCopySrc();
 extern void GXSetTexCopyDst();
 extern void GXCopyTex();
 extern void GXPixModeSync();
+/* Allocates a 640x480 texture buffer of the given format. */
+static inline void allocTexTo(void **tex, s32 format) {
+    s32 size = (s32)GXGetTexBufferSize(0x280, 0x1E0, format, 0, 0);
+    *tex = (void *)fn_80007870(lbl_801A8760, size);
+}
+
+/* Copies the EFB to a 640x480 texture. */
+static inline void copyScreenTex(void **tex, s32 format) {
+    if (*tex != 0) {
+        GXSetTexCopySrc(0, 0, 0x280, 0x1E0);
+        GXSetTexCopyDst(0x280, 0x1E0, format, 0);
+        GXCopyTex(*tex, 0);
+    }
+}
+
+static inline void freeScreenTex(void **tex) {
+    if (*tex != 0) {
+        fn_800077F8(lbl_801A8760, (s32)*tex);
+        *tex = 0;
+    }
+}
+
 void *fn_800A51E4(s32 arg0) {
     void *ret = 0;
     switch (arg0) {
     case 0:
     case 4:
-        lbl_801FF734 = (void *)fn_80007870(lbl_801A8760, GXGetTexBufferSize(0x280, 0x1E0, 4, 0, 0));
-        lbl_801FF738 = (void *)fn_80007870(lbl_801A8760, GXGetTexBufferSize(0x280, 0x1E0, 0, 0, 0));
+        allocTexTo(&lbl_801FF734, 4);
+        allocTexTo(&lbl_801FF738, 0);
         break;
     case 6:
     case 7:
-        if (lbl_801FF734 != 0) {
-            GXSetTexCopySrc(0, 0, 0x280, 0x1E0);
-            GXSetTexCopyDst(0x280, 0x1E0, 4, 0);
-            GXCopyTex(lbl_801FF734, 0);
-            ret = lbl_801FF734;
-        } else {
-            break;
-        }
+        copyScreenTex(&lbl_801FF734, 4);
+        ret = lbl_801FF734;
         break;
     case 8:
-        if (lbl_801FF738 != 0) {
-            GXSetTexCopySrc(0, 0, 0x280, 0x1E0);
-            GXSetTexCopyDst(0x280, 0x1E0, 0, 0);
-            GXCopyTex(lbl_801FF738, 0);
-            ret = lbl_801FF738;
-        } else {
-            break;
-        }
+        copyScreenTex(&lbl_801FF738, 0);
+        ret = lbl_801FF738;
         break;
     case 9:
         GXPixModeSync();
@@ -1087,14 +1159,8 @@ void *fn_800A51E4(s32 arg0) {
         break;
     case 14:
     case 15:
-        if (lbl_801FF734 != 0) {
-            fn_800077F8(lbl_801A8760, (s32)lbl_801FF734);
-            lbl_801FF734 = 0;
-        }
-        if (lbl_801FF738 != 0) {
-            fn_800077F8(lbl_801A8760, (s32)lbl_801FF738);
-            lbl_801FF738 = 0;
-        }
+        freeScreenTex(&lbl_801FF734);
+        freeScreenTex(&lbl_801FF738);
         break;
     }
     return ret;
@@ -1152,8 +1218,8 @@ void fn_800A537C(s32 arg0) {
 }
 
 void fn_800A561C(u32 arg, s32 arg1) {
-    M2C_UNK GXSetChanAmbColor(M2C_UNK, void *);
-    M2C_UNK GXSetChanMatColor(M2C_UNK, void *);
+    void GXSetChanAmbColor(int, T4_800A);
+    void GXSetChanMatColor(int, T4_800A);
     M2C_UNK GXSetNumChans(M2C_UNK);
     M2C_UNK GXSetChanCtrl(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK GXSetAlphaCompare(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
@@ -1163,13 +1229,11 @@ void fn_800A561C(u32 arg, s32 arg1) {
     M2C_UNK GXSetZMode(M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK GXSetZCompLoc(M2C_UNK);
     extern s32 lbl_801FF700;
-    extern s32 lbl_80201180;
-    extern s32 lbl_80201184;
+    static const T4_800A lbl_80201180 = { 0x80, 0x80, 0x80, 0x40 };
+    static const T4_800A lbl_80201184 = { 0xFF, 0xFF, 0xFF, 0xFF };
     u8 arg0;
     s32 temp_r30;
-    s32 t;
-    fn_800A561C_S sp14;
-    s32 sp10;
+    T4_800A mat;
 
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
@@ -1214,12 +1278,9 @@ void fn_800A561C(u32 arg, s32 arg1) {
         GXSetAlphaCompare(7, 0, 0, 7, 0);
     }
     GXSetNumChans(1);
-    t = lbl_80201184;
-    sp14.a = lbl_80201180;
-    sp14.b = t;
-    GXSetChanAmbColor(4, &sp14);
-    sp10 = sp14.b;
-    GXSetChanMatColor(4, &sp10);
+    mat = lbl_80201184;
+    GXSetChanAmbColor(4, lbl_80201180);
+    GXSetChanMatColor(4, mat);
     if (arg0 & 4) {
         GXSetChanCtrl(4, 0, 0, 1, 0, 2, 2);
     } else if (arg0 & 8) {
@@ -1286,19 +1347,15 @@ void fn_800A59F8(u8 *p) {
 }
 
 s32 fn_800A5A24(u32 arg0, u16 arg1) {
-    extern IdTable800A lbl_801AEEC0;
-    IdTable800A *t = &lbl_801AEEC0;
     u32 i;
-    u16 *p;
     if (arg0 != 0 && arg1 != 0) {
-        if (t->count < t->cap) {
-            p = t->ids;
-            for (i = 0; i < t->count; i++, p++) {
-                if (arg1 == *p) return 2;
+        if (sEffIdTable.count < sEffIdTable.cap) {
+            for (i = 0; i < sEffIdTable.count; i++) {
+                if (arg1 == sEffIdTable.ids[i]) return 2;
             }
-            t->vals[i] = arg0;
-            t->ids[i] = arg1;
-            t->count++;
+            sEffIdTable.vals[i] = arg0;
+            sEffIdTable.ids[i] = arg1;
+            sEffIdTable.count++;
             return 0;
         }
         return 1;
@@ -1306,30 +1363,22 @@ s32 fn_800A5A24(u32 arg0, u16 arg1) {
     return -1;
 }
 
-#pragma push
-#pragma scheduling off
 s32 fn_800A5AC4(s32 arg0, s32 arg1) {
-    extern IdTable800A lbl_801AEEC0;
-    IdTable800A *t = &lbl_801AEEC0;
+    u32 i;
     if ((u32)arg0 != 0 && (u16)arg1 != 0) {
-        u16 *cnt = &t->count;
-        u16 *ids = t->ids;
-        u32 n = *cnt;
-        u32 i = 0;
-        for (; i < n; i++) {
-            if ((u16)arg1 == ids[i]) break;
+        for (i = 0; i < sEffIdTable.count; i++) {
+            if ((u16)arg1 == sEffIdTable.ids[i]) break;
         }
-        if (i == n) {
-            if (n >= t->cap) return 1;
-            ids[i] = arg1;
-            (*cnt)++;
+        if (i == sEffIdTable.count) {
+            if (sEffIdTable.count >= sEffIdTable.cap) return 1;
+            sEffIdTable.ids[i] = arg1;
+            sEffIdTable.count++;
         }
-        t->vals[i] = arg0;
+        sEffIdTable.vals[i] = arg0;
         return 0;
     }
     return -1;
 }
-#pragma pop
 
 s32 fn_800A5B60(u16 arg0) {
     extern IdTable800A lbl_801AEEC0;
@@ -1349,22 +1398,19 @@ s32 fn_800A5B60(u16 arg0) {
     return ret;
 }
 
-s32 fn_800A5BB8(s32 arg0, u32 arg1) {
-    extern s32 lbl_801AEEC0[];
-    s32 *g = lbl_801AEEC0;
-    s32 *p = &g[0x68 / 4];
-    s32 start = g[0x64 / 4];
-    s32 base = *p;
-    s32 end = base + arg0;
-    if ((u32)(end - start) > 0x40000) {
-        return 0;
+void *fn_800A5BB8(u32 size, u32 counted) {
+    void *p;
+    if ((u32)(sEffHeap.cur + size - sEffHeap.base) > 0x40000) {
+        p = NULL;
+    } else {
+        p = sEffHeap.cur;
+        sEffHeap.cur += size;
+        sEffHeap.used = sEffHeap.cur - sEffHeap.base;
+        if (counted != 0) {
+            sEffHeap.count++;
+        }
     }
-    *p = end;
-    g[0x6C / 4] = *p - g[0x64 / 4];
-    if (arg1 != 0) {
-        g[0x70 / 4]++;
-    }
-    return base;
+    return p;
 }
 
 void fn_800A5C18(void) {
@@ -1373,28 +1419,22 @@ void fn_800A5C18(void) {
 
 u8 *fn_800A5C1C(u32 arg0, u32 arg1) {
     extern u8 lbl_801A8D78[];
-    extern Pool800A5C lbl_801AEEC0;
     extern f32 lbl_80201160;
     extern f32 lbl_8020114C;
-    Pool800A5C *p = &lbl_801AEEC0;
     Ent800A5C *e;
-    u8 **t;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
         return NULL;
     }
     if (arg0 > 7) {
         arg0 = 7;
     }
-    t = p->tail[arg0];
-    if (t != NULL) {
-        e = (Ent800A5C *)Pool800A5C_alloc(p);
-        *t = (u8 *)e;
+    if (sEffQueue.tail[arg0] != NULL) {
+        ((Ent800A5C *)sEffQueue.tail[arg0])->next = e = fn_800A5BB8(0x30, 1);
     } else {
-        e = (Ent800A5C *)Pool800A5C_alloc(p);
-        p->head[arg0] = (u8 *)e;
+        sEffQueue.head[arg0] = e = fn_800A5BB8(0x30, 1);
     }
     if (e != NULL) {
-        p->tail[arg0] = (u8 **)e;
+        sEffQueue.tail[arg0] = e;
         e->next = NULL;
         e->a = 0;
         e->b = 0;
@@ -1412,9 +1452,7 @@ u8 *fn_800A5C1C(u32 arg0, u32 arg1) {
             e->d1E = 0;
             e->d1D = 0;
             e->f20 = lbl_80201160;
-            e->f24 = lbl_8020114C;
-            e->f28 = lbl_8020114C;
-            e->f2C = lbl_8020114C;
+            e->f2C = e->f28 = e->f24 = lbl_8020114C;
         }
     }
     return (u8 *)e;
@@ -1627,7 +1665,7 @@ void fn_800A6224(void *arg0, u32 arg1) {
     extern void fn_800B0AE8(void *, void *);
     extern void PSMTXRotRad(void *, s32, f32);
     extern void PSMTXScale(void *, f32, f32, f32);
-    f32 z;
+    extern f32 HSD_CObjGetFar(u32);
     SprObj *obj = (SprObj *)arg0;
     IdTable800A *t = &lbl_801AEEC0;
     f32 sp54[3][4];
@@ -1637,6 +1675,7 @@ void fn_800A6224(void *arg0, u32 arg1) {
     s16 x, y;
     s16 w, h;
     f32 u0, v0, u1, v1, u2, v2, u3, v3;
+    f32 z;
 
     if (obj == NULL || arg1 == 0 || obj->unk6 != 0) {
         return;
@@ -1690,8 +1729,9 @@ void fn_800A6224(void *arg0, u32 arg1) {
         }
         HSD_CObjGetViewingMtx(arg1, sp24);
         if (obj->flags & 0x4000) {
-            z = getFarPlaneZ(arg1);
-            fn_800B0AD8(sp54, obj->x, obj->y, z + obj->z);
+            z = HSD_CObjGetFar(arg1);
+            z -= 128.0f;
+            fn_800B0AD8(sp54, obj->x, obj->y, -z + obj->z);
         } else {
             fn_800B0AD8(sp54, obj->x, obj->y, obj->z);
         }
@@ -1760,32 +1800,30 @@ void fn_800A6734(void) {
 
 void fn_800A678C(u8 arg0, s32 arg1, u32 arg2, s32 arg3) {
     extern SndObj *lbl_801FF710;
-    extern u32 lbl_801AEEC0[];
-    u8 *e = (u8 *)lbl_801AEEC0;
-    u8 b;
-    if (lbl_801FF710 == NULL) {
-        return;
+    if (lbl_801FF710 != NULL) {
+        u8 perRow;
+        if (arg0 >= 2) {
+            arg0 = 0;
+        }
+        perRow = arg2 >> 16;
+        sEffFonts.tex[arg0] = arg1;
+        sEffFonts.cell[arg0][0] = 0x80 / perRow;
+        sEffFonts.cell[arg0][1] = 0x80 / (u8)(arg2 >> 8);
+        sEffFonts.cell[arg0][2] = perRow;
+        sEffFonts.cell[arg0][3] = arg2;
+        sEffFonts.widths[arg0] = (EffGlyphWidth *)arg3;
     }
-    if (arg0 >= 2) {
-        arg0 = 0;
-    }
-    b = arg2 >> 16;
-    e += arg0 * 4;
-    *(s32 *)(e + 0x4C) = arg1;
-    e[0x54] = 0x80 / b;
-    e[0x55] = 0x80 / (u8)(arg2 >> 8);
-    e[0x56] = b;
-    e[0x57] = arg2;
-    *(s32 *)(e + 0x5C) = arg3;
 }
 
+/* the text object being written or drawn */
+extern S800B0598 *lbl_801FF710;
+
 void fn_800A67E8(u32 arg0) {
-    extern SndObj *lbl_801FF710;
     if (lbl_801FF710 != NULL) {
         if (lbl_801FF710->flags & 0x30) {
             lbl_801FF710->flags &= arg0;
             if (!(lbl_801FF710->flags & 0x30)) {
-                fn_800A6868(lbl_801FF710->unk33);
+                fn_800A6868(lbl_801FF710->c4F);
             }
         } else {
             lbl_801FF710->flags &= arg0;
@@ -1801,27 +1839,25 @@ void fn_800A684C(u32 arg0) {
 }
 
 void fn_800A6868(u8 arg0) {
-    extern SndObj *lbl_801FF710;
     extern s32 lbl_801FF728;
-    extern u32 lbl_801AEF0C[];
     if (lbl_801FF710 != NULL) {
         if (arg0 >= 2) {
             arg0 = 0;
         }
-        lbl_801FF710->unk33 = arg0;
-        fn_800A497C(lbl_801AEF0C[arg0], 0x10, lbl_801FF710->unk35, lbl_801FF710->unk36, lbl_801FF710->unk37);
+        lbl_801FF710->c4F = arg0;
+        fn_800A497C(sEffFonts.tex[arg0], 0x10, lbl_801FF710->c51, lbl_801FF710->c52, lbl_801FF710->c53);
         lbl_801FF728 = 0;
     }
 }
 
 void fn_800A68D8(SndO68D8 *arg0, s32 arg1) {
-    extern SndO68D8 *lbl_801FF710;
+    extern S800B0598 *lbl_801FF710;
     extern u8 lbl_80196940[], lbl_80196B74[];
     extern f32 lbl_8020114C;
     extern void *fn_80007870(void *, s32);
     extern void *memset(void *, int, u32);
     f32 z;
-    lbl_801FF710 = arg0;
+    lbl_801FF710 = (S800B0598 *)arg0;
     if (arg1 != 0) {
         arg0->unk0 = fn_80007870(lbl_801A8760, arg1);
         arg0->unk4 = arg1;
@@ -1847,27 +1883,29 @@ void fn_800A68D8(SndO68D8 *arg0, s32 arg1) {
     arg0->unk37 = 0;
     arg0->unk36 = 0;
     arg0->unk35 = 0;
+#define TEXT ((SndO68D8 *)lbl_801FF710)
     if (lbl_801FF710 != NULL) {
-        if (lbl_801FF710->unk20 != NULL) {
-            lbl_801FF710->unk20->b4 = 0x10;
-            lbl_801FF710->unk20->b2 = 0x10;
-            lbl_801FF710->unk20->b7 = 0x10;
-            lbl_801FF710->unk20->b5 = 0x10;
+        if (TEXT->unk20 != NULL) {
+            TEXT->unk20->b4 = 0x10;
+            TEXT->unk20->b2 = 0x10;
+            TEXT->unk20->b7 = 0x10;
+            TEXT->unk20->b5 = 0x10;
         }
-        lbl_801FF710->unk30 = 0x10;
-        lbl_801FF710->unk31 = 0x10;
-        lbl_801FF710->unk32 = 0;
+        TEXT->unk30 = 0x10;
+        TEXT->unk31 = 0x10;
+        TEXT->unk32 = 0;
     }
     if (lbl_801FF710 != NULL) {
-        if (lbl_801FF710->unk20 != NULL) {
-            lbl_801FF710->unk20->w8 = -1;
+        if (TEXT->unk20 != NULL) {
+            TEXT->unk20->w8 = -1;
         }
     }
+#undef TEXT
 }
 
 void fn_800A6A30(u32 *p) {
-    extern s32 lbl_801FF710;
-    lbl_801FF710 = 0;
+    extern S800B0598 *lbl_801FF710;
+    lbl_801FF710 = NULL;
     if (*p != 0) {
         fn_800077F8(lbl_801A8760, *p);
     }
@@ -1875,8 +1913,8 @@ void fn_800A6A30(u32 *p) {
 }
 
 s32 fn_800A6A88(u8 *arg0, u8 arg1) {
-    s32 r = 0;
     s32 i;
+    s32 r = 0;
     u8 n = arg1;
     if (n > 4) {
         n = 4;
@@ -1885,9 +1923,8 @@ s32 fn_800A6A88(u8 *arg0, u8 arg1) {
         if (i != 0) {
             r <<= 8;
         }
-        r |= *arg0;
+        r |= arg0[i];
         i++;
-        arg0++;
     }
     return r;
 }
@@ -1902,28 +1939,22 @@ void fn_800A6AD4(void) {
     }
 }
 
-#pragma push
-#pragma scheduling off
 void fn_800A6B0C(u32 arg0) {
     extern u8 lbl_801A8D78[];
-    extern u8 *lbl_801FF710;
+    extern SndBuf711 *lbl_801FF710;
     u8 *q;
-    u8 *q2;
-    u8 b2;
+    s32 i;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        q = *(u8 **)(lbl_801FF710 + 0x2C);
-        if (q != NULL) {
-            *(u8 **)(lbl_801FF710 + 0x2C) = q + 1;
-            *q = 0x81;
-            b2 = arg0 >> 8;
-            q2 = *(u8 **)(lbl_801FF710 + 0x2C);
-            q2[3] = arg0;
-            q2[2] = b2;
-            q2[1] = arg0 >> 16;
-            q2[0] = arg0 >> 24;
-            *(u8 **)(lbl_801FF710 + 0x2C) = q2 + 4;
+        if (lbl_801FF710->cur != NULL) {
+            *lbl_801FF710->cur++ = 0x81;
+            q = lbl_801FF710->cur;
+            for (i = 3; i >= 0; i--) {
+                q[i] = arg0;
+                arg0 >>= 8;
+            }
+            lbl_801FF710->cur = q + 4;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = *(u8 **)(lbl_801FF710 + 0x2C);
+                q = lbl_801FF710->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -1931,35 +1962,18 @@ void fn_800A6B0C(u32 arg0) {
         }
     }
 }
-#pragma pop
 
 void fn_800A6BB0(const char *arg0) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
-    extern int strlen(const char *);
-    extern void strcpy(void *, const char *);
-    s32 pad[2];
-    u32 p;
-    u32 len;
-    u8 *q;
+    u8 *str;
+
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
-        len = strlen(arg0);
-        *lbl_801FF710->cur++ = 0x9D;
-        p = (u32)lbl_801FF710->cur;
-        strcpy((void *)p, arg0);
-        lbl_801FF710->cur = (u8 *)(len + (u32)lbl_801FF710->cur) + 1;
+        str = SndBuf711_putString(&lbl_801FF710, arg0);
         *lbl_801FF710->cur++ = 0x81;
-        q = lbl_801FF710->cur;
-        q[3] = p;
-        q[2] = p >> 8;
-        q[1] = p >> 16;
-        q[0] = p >> 24;
-        lbl_801FF710->cur = q + 4;
-        if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-            q = lbl_801FF710->cur;
-            if (q != NULL) {
-                *q = 0;
-            }
+        SndBuf711_putWord(&lbl_801FF710, (u32)str);
+        if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
+            *lbl_801FF710->cur = 0;
         }
     }
 }
@@ -2073,22 +2087,18 @@ void fn_800A7268(u8 arg0) {
     }
 }
 
-#pragma push
-#pragma scheduling off
 void fn_800A72F0(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
-    if (((u32 *)lbl_801A8D78)[15] == 0 && lbl_801FF710 != NULL) {
-        u8 *p = lbl_801FF710->cur;
-        if (p != NULL) {
-            lbl_801FF710->cur = p + 1;
-            *p = 0x86;
-            SndBuf711_put32(&lbl_801FF710, arg1);
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
+        if (lbl_801FF710->cur != NULL) {
+            *lbl_801FF710->cur++ = 0x86;
+            SndBuf711_putWord(&lbl_801FF710, arg1);
             *(u32 *)lbl_801FF710->cur = arg2;
             lbl_801FF710->cur += 4;
-            SndBuf711_put32(&lbl_801FF710, arg3);
-            if (((u32 *)lbl_801A8D78)[15] == 0 && lbl_801FF710 != NULL) {
+            SndBuf711_putWord(&lbl_801FF710, arg3);
+            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2097,23 +2107,22 @@ void fn_800A72F0(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
         }
     }
 }
-#pragma pop
 
 void fn_800A73DC(u32 arg0) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
-    u32 *flag = (u32 *)(lbl_801A8D78 + 0x3C);
     u8 *q;
-    if (*flag == 0 && lbl_801FF710 != NULL) {
+    s32 i;
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x87;
             q = lbl_801FF710->cur;
-            q[3] = arg0;
-            q[2] = arg0 >> 16;
-            q[1] = arg0 >> 8;
-            q[0] = arg0 >> 24;
+            for (i = 3; i >= 0; i--) {
+                q[i] = arg0;
+                arg0 >>= 8;
+            }
             lbl_801FF710->cur = q + 4;
-            if (*flag == 0 && lbl_801FF710 != NULL) {
+            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2203,21 +2212,11 @@ void fn_800A76F0(s16 arg0, s16 arg1) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
-    u8 *p;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
-            u32 a, b;
             *lbl_801FF710->cur++ = 0x8B;
-            a = arg0;
-            b = arg1;
-            p = lbl_801FF710->cur;
-            p[1] = a & 0xFF;
-            p[0] = (a >> 8) & 0xFFFFFF;
-            lbl_801FF710->cur = p + 2;
-            p = lbl_801FF710->cur;
-            p[1] = b & 0xFF;
-            p[0] = (b >> 8) & 0xFFFFFF;
-            lbl_801FF710->cur = p + 2;
+            SndBuf711_put16be(&lbl_801FF710, arg0);
+            SndBuf711_put16be(&lbl_801FF710, arg1);
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
                 if (q != NULL) {
@@ -2232,14 +2231,18 @@ void fn_800A77B4(s16 arg0) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
-    u8 *p;
+    s32 i;
+    u32 v;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x9E;
-            p = lbl_801FF710->cur;
-            p[1] = arg0 & 0xFF;
-            p[0] = (arg0 >> 8) & 0xFF;
-            lbl_801FF710->cur = p + 2;
+            v = arg0;
+            q = lbl_801FF710->cur;
+            for (i = 1; i >= 0; i--) {
+                q[i] = v & 0xFF;
+                v >>= 8;
+            }
+            lbl_801FF710->cur = q + 2;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
                 if (q != NULL) {
@@ -2304,49 +2307,22 @@ void fn_800A7960(u8 arg0) {
     }
 }
 
-#pragma push
-#pragma scheduling off
 void fn_800A79E8(u32 arg0) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
-    u32 *flag = (u32 *)(lbl_801A8D78 + 0x3C);
-    u8 *p;
-    if (*flag == 0 && lbl_801FF710 != NULL) {
-        p = lbl_801FF710->cur;
-        if (p != NULL) {
-            lbl_801FF710->cur = p + 1;
-            *p = 0x8F;
-            p = lbl_801FF710->cur;
-            p[3] = arg0;
-            p[2] = arg0 >> 8;
-            p[1] = arg0 >> 16;
-            p[0] = arg0 >> 24;
-            lbl_801FF710->cur = p + 4;
-            if (*flag == 0 && lbl_801FF710 != NULL) {
-                p = lbl_801FF710->cur;
-                if (p != NULL) {
-                    *p = 0;
-                }
-            }
-        }
-    }
-}
-#pragma pop
-
-#pragma push
-#pragma scheduling off
-void fn_800A7A8C(u32 arg0) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    u8 *q;
+    s32 i;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        u8 **pp = &lbl_801FF710->cur;
-        if (*pp != NULL) {
-            u8 *p = *pp;
-            *pp = p + 1;
-            *p = 0x90;
-            SndBuf711_put32(&lbl_801FF710, arg0);
+        if (lbl_801FF710->cur != NULL) {
+            *lbl_801FF710->cur++ = 0x8F;
+            q = lbl_801FF710->cur;
+            for (i = 3; i >= 0; i--) {
+                q[i] = arg0;
+                arg0 >>= 8;
+            }
+            lbl_801FF710->cur = q + 4;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                u8 *q = lbl_801FF710->cur;
+                q = lbl_801FF710->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2354,37 +2330,54 @@ void fn_800A7A8C(u32 arg0) {
         }
     }
 }
-#pragma pop
 
-#pragma push
-#pragma scheduling off
-void fn_800A7B30(u32 arg0) {
-    extern struct { u8 pad[0x2C]; u8 *cur; } *lbl_801FF710;
-    u8 *p;
+void fn_800A7A8C(u32 arg0) {
+    extern u8 lbl_801A8D78[];
+    extern SndBuf711 *lbl_801FF710;
     u8 *q;
-    u8 b1;
+    s32 i;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        p = lbl_801FF710->cur;
-        if (p != NULL) {
-            lbl_801FF710->cur = p + 1;
-            *p = 0x91;
-            b1 = arg0 >> 8;
+        if (lbl_801FF710->cur != NULL) {
+            *lbl_801FF710->cur++ = 0x90;
             q = lbl_801FF710->cur;
-            q[3] = arg0;
-            q[2] = b1;
-            q[1] = arg0 >> 16;
-            q[0] = arg0 >> 24;
+            for (i = 3; i >= 0; i--) {
+                q[i] = arg0;
+                arg0 >>= 8;
+            }
             lbl_801FF710->cur = q + 4;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                p = lbl_801FF710->cur;
-                if (p != NULL) {
-                    *p = 0;
+                q = lbl_801FF710->cur;
+                if (q != NULL) {
+                    *q = 0;
                 }
             }
         }
     }
 }
-#pragma pop
+
+void fn_800A7B30(u32 arg0) {
+    extern u8 lbl_801A8D78[];
+    extern SndBuf711 *lbl_801FF710;
+    u8 *q;
+    s32 i;
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
+        if (lbl_801FF710->cur != NULL) {
+            *lbl_801FF710->cur++ = 0x91;
+            q = lbl_801FF710->cur;
+            for (i = 3; i >= 0; i--) {
+                q[i] = arg0;
+                arg0 >>= 8;
+            }
+            lbl_801FF710->cur = q + 4;
+            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
+                q = lbl_801FF710->cur;
+                if (q != NULL) {
+                    *q = 0;
+                }
+            }
+        }
+    }
+}
 
 void fn_800A7BD4(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern u8 lbl_801A8D78[];
@@ -2393,10 +2386,10 @@ void fn_800A7BD4(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x93;
-            SndBuf711_put16x(&lbl_801FF710, arg0);
-            SndBuf711_put16x(&lbl_801FF710, arg1);
-            SndBuf711_put16x(&lbl_801FF710, arg2);
-            SndBuf711_put16x(&lbl_801FF710, arg3);
+            SndBuf711_put16be(&lbl_801FF710, arg0);
+            SndBuf711_put16be(&lbl_801FF710, arg1);
+            SndBuf711_put16be(&lbl_801FF710, arg2);
+            SndBuf711_put16be(&lbl_801FF710, arg3);
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
                 if (q != NULL) {
@@ -2410,30 +2403,14 @@ void fn_800A7BD4(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
 void fn_800A7CE0(u32 arg0, s16 arg1, s16 arg2) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
-    u32 *f = (u32 *)lbl_801A8D78;
     u8 *q;
-    u8 *p;
-    f += 15;
-    if (*f == 0 && lbl_801FF710 != NULL) {
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
-            u32 a = arg1;
-            u32 b = arg2;
             *lbl_801FF710->cur++ = 0x94;
-            q = lbl_801FF710->cur;
-            q[3] = arg0;
-            q[2] = arg0 >> 8;
-            q[1] = arg0 >> 16;
-            q[0] = arg0 >> 24;
-            lbl_801FF710->cur = q + 4;
-            p = lbl_801FF710->cur;
-            p[1] = a;
-            p[0] = a >> 8;
-            lbl_801FF710->cur = p + 2;
-            p = lbl_801FF710->cur;
-            p[1] = b;
-            p[0] = b >> 8;
-            lbl_801FF710->cur = p + 2;
-            if (*f == 0 && lbl_801FF710 != NULL) {
+            SndBuf711_put32(&lbl_801FF710, arg0);
+            SndBuf711_put16(&lbl_801FF710, arg1);
+            SndBuf711_put16(&lbl_801FF710, arg2);
+            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
                 if (q != NULL) {
                     *q = 0;
@@ -2443,88 +2420,107 @@ void fn_800A7CE0(u32 arg0, s16 arg1, s16 arg2) {
     }
 }
 
-#pragma push
-#pragma scheduling off
 void fn_800A7DD0(u32 arg0, u32 arg1) {
-    typedef struct { u8 pad[0x2C]; u8 *cur; } Fn7DD0Buf;
     extern u8 lbl_801A8D78[];
-    extern Fn7DD0Buf *lbl_801FF710;
-    #define PUT(v) { u8 *p; u8 b2 = (v) >> 8; u8 b1 = (v) >> 16; u8 b0 = (v) >> 24; p = lbl_801FF710->cur; p[3] = (v); p[2] = b2; p[1] = b1; p[0] = b0; lbl_801FF710->cur = p + 4; }
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
-        u8 *q = lbl_801FF710->cur;
-        lbl_801FF710->cur = q + 1;
-        *q = 0x95;
-        PUT(arg0);
-        PUT(arg1);
-        if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur = 0;
-        }
-    }
-    #undef PUT
-}
-#pragma pop
-
-#pragma push
-#pragma scheduling off
-void fn_800A7EA4(u32 arg0, u32 arg1) {
-    typedef struct { u8 pad[0x2C]; u8 *cur; } Fn7DD0Buf;
-    extern u8 lbl_801A8D78[];
-    extern Fn7DD0Buf *lbl_801FF710;
-    #define PUT(v) { u8 b2 = (v) >> 8; u8 *p = lbl_801FF710->cur; p[3] = (v); p[2] = b2; p[1] = (v) >> 16; p[0] = (v) >> 24; lbl_801FF710->cur = p + 4; }
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
-        u8 *q = lbl_801FF710->cur;
-        lbl_801FF710->cur = q + 1;
-        *q = 0x96;
-        PUT(arg0);
-        PUT(arg1);
-        if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur = 0;
-        }
-    }
-    #undef PUT
-}
-#pragma pop
-
-#pragma push
-#pragma scheduling off
-void fn_800A7F78(u32 arg0, u32 arg1) {
-    extern u8 lbl_801A8D78[];
-    extern u8 *lbl_801FF710;
-    u32 *flag = (u32 *)(lbl_801A8D78 + 0x3C);
-    u8 *p;
-    if (*flag == 0 && lbl_801FF710 != NULL) {
-        u8 **wp = (u8 **)(lbl_801FF710 + 0x2C);
-        if (*wp != NULL) {
-            p = (*wp)++;
-            *p = 0x97;
-            p = *(u8 **)(lbl_801FF710 + 0x2C);
-            p[3] = arg0; p[2] = arg0 >> 8; p[1] = arg0 >> 16; p[0] = arg0 >> 24;
-            *(u8 **)(lbl_801FF710 + 0x2C) = p + 4;
-            p = *(u8 **)(lbl_801FF710 + 0x2C);
-            p[3] = arg1; p[2] = arg1 >> 8; p[1] = arg1 >> 16; p[0] = arg1 >> 24;
-            *(u8 **)(lbl_801FF710 + 0x2C) = p + 4;
-            if (*flag == 0 && lbl_801FF710 != NULL) {
-                p = *(u8 **)(lbl_801FF710 + 0x2C);
-                if (p != NULL) {
-                    *p = 0;
+    extern SndBuf711 *lbl_801FF710;
+    u8 *q;
+    s32 i;
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
+        if (lbl_801FF710->cur != NULL) {
+            *lbl_801FF710->cur++ = 0x95;
+            q = lbl_801FF710->cur;
+            for (i = 3; i >= 0; i--) {
+                q[i] = arg0;
+                arg0 >>= 8;
+            }
+            lbl_801FF710->cur = q + 4;
+            q = lbl_801FF710->cur;
+            for (i = 3; i >= 0; i--) {
+                q[i] = arg1;
+                arg1 >>= 8;
+            }
+            lbl_801FF710->cur = q + 4;
+            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
+                q = lbl_801FF710->cur;
+                if (q != NULL) {
+                    *q = 0;
                 }
             }
         }
     }
 }
-#pragma pop
 
-void fn_800A804C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void fn_800A7EA4(u32 arg0, u32 arg1) {
+    extern u8 lbl_801A8D78[];
+    extern SndBuf711 *lbl_801FF710;
+    u8 *q;
+    s32 i;
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
+        if (lbl_801FF710->cur != NULL) {
+            *lbl_801FF710->cur++ = 0x96;
+            q = lbl_801FF710->cur;
+            for (i = 3; i >= 0; i--) {
+                q[i] = arg0;
+                arg0 >>= 8;
+            }
+            lbl_801FF710->cur = q + 4;
+            q = lbl_801FF710->cur;
+            for (i = 3; i >= 0; i--) {
+                q[i] = arg1;
+                arg1 >>= 8;
+            }
+            lbl_801FF710->cur = q + 4;
+            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
+                q = lbl_801FF710->cur;
+                if (q != NULL) {
+                    *q = 0;
+                }
+            }
+        }
+    }
+}
+
+void fn_800A7F78(u32 arg0, u32 arg1) {
+    extern u8 lbl_801A8D78[];
+    extern SndBuf711 *lbl_801FF710;
+    u8 *q;
+    s32 i;
+    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
+        if (lbl_801FF710->cur != NULL) {
+            *lbl_801FF710->cur++ = 0x97;
+            q = lbl_801FF710->cur;
+            for (i = 3; i >= 0; i--) {
+                q[i] = arg0;
+                arg0 >>= 8;
+            }
+            lbl_801FF710->cur = q + 4;
+            q = lbl_801FF710->cur;
+            for (i = 3; i >= 0; i--) {
+                q[i] = arg1;
+                arg1 >>= 8;
+            }
+            lbl_801FF710->cur = q + 4;
+            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
+                q = lbl_801FF710->cur;
+                if (q != NULL) {
+                    *q = 0;
+                }
+            }
+        }
+    }
+}
+
+void fn_800A804C(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
     u8 *q;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x98;
-            SndBuf711_put16w(&lbl_801FF710, arg0);
-            SndBuf711_put16w(&lbl_801FF710, arg1);
-            SndBuf711_put16w(&lbl_801FF710, arg2);
-            SndBuf711_put16w(&lbl_801FF710, arg3);
+            SndBuf711_put16be(&lbl_801FF710, arg0);
+            SndBuf711_put16be(&lbl_801FF710, arg1);
+            SndBuf711_put16be(&lbl_801FF710, arg2);
+            SndBuf711_put16be(&lbl_801FF710, arg3);
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 q = lbl_801FF710->cur;
                 if (q != NULL) {
@@ -2538,32 +2534,18 @@ void fn_800A804C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 void fn_800A8158(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
-    u8 *q;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x99;
             if (arg0 < 0) arg0 = 0;
             if (arg2 < 0) arg2 = 0;
-            q = lbl_801FF710->cur;
-            q[1] = arg0;
-            q[0] = arg0 >> 8;
-            lbl_801FF710->cur = q + 2;
-            q = lbl_801FF710->cur;
-            q[1] = arg1 & 0xFF;
-            q[0] = arg1 >> 8;
-            lbl_801FF710->cur = q + 2;
-            q = lbl_801FF710->cur;
-            q[1] = arg2 & 0xFF;
-            q[0] = arg2 >> 8;
-            lbl_801FF710->cur = q + 2;
-            q = lbl_801FF710->cur;
-            q[1] = arg3 & 0xFF;
-            q[0] = arg3 >> 8;
-            lbl_801FF710->cur = q + 2;
+            SndBuf711_putHalf(&lbl_801FF710, arg0);
+            SndBuf711_putHalf(&lbl_801FF710, arg1);
+            SndBuf711_putHalf(&lbl_801FF710, arg2);
+            SndBuf711_putHalf(&lbl_801FF710, arg3);
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
-                if (q != NULL) {
-                    *q = 0;
+                if (lbl_801FF710->cur != NULL) {
+                    *lbl_801FF710->cur = 0;
                 }
             }
         }
@@ -2576,8 +2558,8 @@ void fn_800A8278(s16 arg0, s16 arg1) {
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x9A;
-            SndBuf711_put16s(&lbl_801FF710, arg0);
-            SndBuf711_put16s(&lbl_801FF710, arg1);
+            SndBuf711_putHalf(&lbl_801FF710, arg0);
+            SndBuf711_putHalf(&lbl_801FF710, arg1);
             lbl_801FF710->cur += 0x14;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
                 if (lbl_801FF710->cur != NULL) {
@@ -2608,20 +2590,22 @@ void fn_800A834C(void) {
 void fn_800A83C0(u16 arg0, s16 arg1, s16 arg2, u32 arg3, s16 arg4, s16 arg5, u32 arg6) {
     extern u8 lbl_801A8D78[];
     extern SndBuf711 *lbl_801FF710;
+    u8 *q;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
         if (lbl_801FF710->cur != NULL) {
             *lbl_801FF710->cur++ = 0x9C;
             SndBuf711_put16(&lbl_801FF710, arg0);
             SndBuf711_put16(&lbl_801FF710, arg1);
             SndBuf711_put16(&lbl_801FF710, arg2);
-            SndBuf711_put32(&lbl_801FF710, arg3);
+            q = lbl_801FF710->cur;
+            SndBuf711_put32At(&lbl_801FF710, q, arg3);
             SndBuf711_put16(&lbl_801FF710, arg4);
             SndBuf711_put16(&lbl_801FF710, arg5);
             *lbl_801FF710->cur++ = arg6 >> 16;
             *lbl_801FF710->cur++ = arg6 >> 8;
             *lbl_801FF710->cur++ = arg6;
             if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                u8 *q = lbl_801FF710->cur;
+                q = lbl_801FF710->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2630,304 +2614,591 @@ void fn_800A83C0(u16 arg0, s16 arg1, s16 arg2, u32 arg3, s16 arg4, s16 arg5, u32
     }
 }
 
-unsigned char *fn_800A857C(void *arg0, unsigned char *arg1, unsigned char arg2, int arg3)
-{
-    return arg1 + 1;
+static inline void textSetSize(u8 w, u8 h) {
+    if (lbl_801FF710 != NULL) {
+        if (lbl_801FF710->i3C != NULL) {
+            lbl_801FF710->i3C->pos[2].x = w;
+            lbl_801FF710->i3C->pos[1].x = w;
+            lbl_801FF710->i3C->pos[3].y = h;
+            lbl_801FF710->i3C->pos[2].y = h;
+        }
+        lbl_801FF710->c4C = w;
+        lbl_801FF710->c4D = h;
+    }
 }
 
-void fn_800A99E4(void *arg0, u8 *arg1, s32 arg2) {
-    typedef struct Q { u8 b[0x14]; } Q;
-    typedef struct P { u8 pad0[0x20]; Q *q; u8 pad1[0x11]; u8 u33; u8 pad2; u8 u35; u8 pad3; u8 u37; } P;
-    typedef struct T { u8 pad0[8]; u32 flags; f32 x; f32 y; f32 x14; u8 pad1[8]; Q *q; u8 pad2[0xc]; s8 c30; s8 c31; s8 c32; u8 u33; } T;
-    extern u8 lbl_801AEEC0[];
+static inline void textSetSizeDepth(u8 w, u8 h, u8 z) {
+    if (lbl_801FF710 != NULL) {
+        if (lbl_801FF710->i3C != NULL) {
+            lbl_801FF710->i3C->pos[2].x = w;
+            lbl_801FF710->i3C->pos[1].x = w;
+            lbl_801FF710->i3C->pos[3].y = h;
+            lbl_801FF710->i3C->pos[2].y = h;
+        }
+        lbl_801FF710->c4C = w;
+        lbl_801FF710->c4D = h;
+        lbl_801FF710->c4E = z;
+    }
+}
+
+static inline void textSetDepth(u8 z) {
+    if (lbl_801FF710 != NULL) {
+        lbl_801FF710->c4E = z;
+    }
+}
+
+static inline void textSetColor(u32 color) {
+    if (lbl_801FF710 != NULL && lbl_801FF710->i3C != NULL) {
+        lbl_801FF710->i3C->color = color;
+    }
+}
+
+static inline void glyphSetRGB(Glyph *glyph, u8 r, u8 g, u8 b) {
+    if (glyph != NULL) {
+        u32 *color = &glyph->color;
+        *color = (r << 24) | (g << 16) | (b << 8) | (*color & 0xFF);
+    }
+}
+
+static inline void glyphSetAlpha(Glyph *glyph, u8 a) {
+    if (glyph != NULL) {
+        u32 *color = &glyph->color;
+        *color = (*color & ~0xFF) | a;
+    }
+}
+
+static inline void textSetRGB(u8 r, u8 g, u8 b) {
+    if (lbl_801FF710 != NULL) {
+        glyphSetRGB(lbl_801FF710->i3C, r, g, b);
+    }
+}
+
+static inline void textSetAlpha(u8 a) {
+    if (lbl_801FF710 != NULL) {
+        glyphSetAlpha(lbl_801FF710->i3C, a);
+    }
+}
+
+static inline void textSetFlags(u32 flags) {
+    if (lbl_801FF710 != NULL) {
+        if (lbl_801FF710->flags & 0x30) {
+            lbl_801FF710->flags = flags;
+            if (!(lbl_801FF710->flags & 0x30)) {
+                fn_800A6868(lbl_801FF710->c4F);
+            }
+        } else {
+            lbl_801FF710->flags = flags;
+        }
+    }
+}
+
+static inline void textSetTexArgs(u8 a, u8 b, u8 c) {
+    if (lbl_801FF710 != NULL) {
+        lbl_801FF710->c51 = a;
+        lbl_801FF710->c52 = b;
+        lbl_801FF710->c53 = c;
+    }
+}
+
+static inline Ent800A5C *spriteInit(Ent800A5C *e) {
+    e->next = NULL;
+    e->b = 0;
+    e->c = 0;
+    e->dC = 0;
+    e->d18 = 0;
+    e->f20 = 1.0f;
+    e->f2C = e->f28 = e->f24 = 0.0f;
+    return e;
+}
+
+static inline void spriteSetId(Ent800A5C *e, u16 id) {
+    if (e != NULL) {
+        e->dE = id;
+    }
+}
+
+static inline void spriteSetFlags(Ent800A5C *e, u16 flags) {
+    if (e != NULL) {
+        e->a = flags;
+    }
+}
+
+static inline void spriteSetPos(Ent800A5C *e, s16 x, s16 y) {
+    if (e != NULL) {
+        e->d8 = x;
+        e->dA = y;
+    }
+}
+
+static inline void spriteSetColor(Ent800A5C *e, s32 color) {
+    if (e != NULL) {
+        e->d14 = color;
+    }
+}
+
+static inline void spriteSetSize(Ent800A5C *e, s16 w, s16 h) {
+    if (e != NULL) {
+        e->d10 = w;
+        e->d12 = h;
+    }
+}
+
+static inline void spriteSetTexArgs(Ent800A5C *e, u8 a, u8 b, u8 c) {
+    if (e != NULL) {
+        e->d1D = a;
+        e->d1E = b;
+        e->d1F = c;
+    }
+}
+
+void fn_800AFFC8(S800B0598 *ctx, u8 *s, s32 arg2);
+void fn_800A99E4(S800B0598 *ctx, u8 *str, s32 cobj);
+
+/* run one command of a text object's buffer, returns the next one */
+u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
+    extern u32 lbl_801FF714;
+    extern void fn_800AFCDC(void);
+    extern s32 fn_800AFCE0(void);
+    extern void fn_800AA594(void *, s32, s32);
+    extern void fn_800AA5AC(void *, s32, s32);
+    extern void fn_800AA5CC(void *, s32, s32);
+    extern void fn_800AA5EC(void *, s32, s16, s16);
+    extern void fn_800AA608(void *, s32, s32, s32, s32);
+    extern void fn_800AA658(s16, s16, s16, s16);
+    extern void fn_800AA7D4(s16, s16, s16, s16);
+    u8 *p;
+
+    if ((ctx->unk8 & 0x30) && !(lbl_801FF714 & 0x30)) {
+        if (ctx->unk8 & 0x10) {
+            fn_800AFAB8(0);
+        } else {
+            fn_800AFAB8(1);
+        }
+        fn_800AFCDC();
+    }
+    if ((ctx->unk8 & 0x80) && (lbl_801FF714 & 0x30)) {
+        if (fn_800AFCE0() != 0) {
+            ctx->unk8 &= ~0x80;
+        } else {
+            ctx->unk8 &= ~0xF0;
+        }
+    }
+
+    switch (*str + base) {
+    case 0:
+        break;
+    case 0x81:
+        if (ctx->unk8 & 0x30) {
+            fn_800AFFC8((S800B0598 *)ctx, (u8 *)fn_800A6A88(str + 1, 4), cobj);
+        } else {
+            fn_800A99E4((S800B0598 *)ctx, (u8 *)fn_800A6A88(str + 1, 4), cobj);
+        }
+        str += 5;
+        break;
+    case 0x82:
+        if (ctx->unk8 & 0x30) {
+            fn_800AFFC8((S800B0598 *)ctx, str + 2, cobj);
+        } else {
+            fn_800A99E4((S800B0598 *)ctx, str + 2, cobj);
+        }
+        str += str[1] + 3;
+        break;
+    case 0x83:
+        textSetSizeDepth(str[1], str[2], str[3]);
+        str += 4;
+        break;
+    case 0x84:
+        textSetSize(str[1], str[2]);
+        str += 3;
+        break;
+    case 0x85:
+        textSetDepth(str[1]);
+        str += 2;
+        break;
+    case 0x86:
+        fn_800A678C(str[1], fn_800A6A88(str + 2, 4), str[6], fn_800A6A88(str + 10, 4));
+        str += 14;
+        break;
+    case 0x87:
+        textSetColor(fn_800A6A88(str + 1, 4));
+        str += 5;
+        break;
+    case 0x88:
+        textSetRGB(str[1], str[2], str[3]);
+        str += 4;
+        break;
+    case 0x89:
+        textSetAlpha(str[1]);
+        str += 2;
+        break;
+    case 0x8A:
+        fn_800A6868(str[1]);
+        str += 2;
+        break;
+    case 0x8B:
+        ctx->unk14 = ctx->unkC = (s16)fn_800A6A88(str + 1, 2);
+        ctx->unk18 = ctx->unk10 = (s16)fn_800A6A88(str + 3, 2);
+        str += 5;
+        break;
+    case 0x8C:
+        ctx->unkC += (s8)str[1];
+        str += 2;
+        break;
+    case 0x8D:
+        ctx->unk10 += (s8)str[1];
+        str += 2;
+        break;
+    case 0x8E:
+        fn_800A561C(str[1], -1);
+        str += 2;
+        break;
+    case 0x8F:
+        textSetFlags(fn_800A6A88(str + 1, 4));
+        str += 5;
+        break;
+    case 0x90:
+        fn_800A67E8(fn_800A6A88(str + 1, 4));
+        str += 5;
+        break;
+    case 0x91:
+        fn_800A684C(fn_800A6A88(str + 1, 4));
+        str += 5;
+        break;
+    case 0x92:
+        textSetTexArgs(str[1], str[2], str[3]);
+        fn_800A6868(ctx->unk33);
+        str += 4;
+        break;
+    case 0x93: {
+        s32 i;
+        for (i = 0; i < 4; i++) {
+            if (textCameras[i] != NULL) {
+                s16 *view = *(s16 **)((u8 *)textCameras[i] + 0x2C);
+                s32 left = fn_800A6A88(str + 1, 2);
+                s32 right = fn_800A6A88(str + 3, 2);
+                s32 top = fn_800A6A88(str + 5, 2);
+                s32 bottom = fn_800A6A88(str + 7, 2);
+                fn_800AA608(textCameras[i], view[4] + (s16)left, view[4] + (s16)right, view[5] + (s16)top,
+                            view[5] + (s16)bottom);
+            }
+        }
+        str += 9;
+        break;
+    }
+    case 0x94: {
+        s32 i;
+        for (i = 0; i < 4; i++) {
+            if (textCameras[i] != NULL) {
+                fn_800AA5EC(textCameras[i], fn_800A6A88(str + 1, 4), fn_800A6A88(str + 5, 2), fn_800A6A88(str + 7, 2));
+            }
+        }
+        str += 9;
+        break;
+    }
+    case 0x95: {
+        s32 i;
+        for (i = 0; i < 4; i++) {
+            if (textCameras[i] != NULL) {
+                fn_800AA594(textCameras[i], fn_800A6A88(str + 1, 4), fn_800A6A88(str + 5, 4));
+            }
+        }
+        str += 9;
+        break;
+    }
+    case 0x96: {
+        s32 i;
+        for (i = 0; i < 4; i++) {
+            if (textCameras[i] != NULL) {
+                fn_800AA5AC(textCameras[i], fn_800A6A88(str + 1, 4), fn_800A6A88(str + 5, 4));
+            }
+        }
+        str += 9;
+        break;
+    }
+    case 0x97: {
+        s32 i;
+        for (i = 0; i < 4; i++) {
+            if (textCameras[i] != NULL) {
+                fn_800AA5CC(textCameras[i], fn_800A6A88(str + 1, 4), fn_800A6A88(str + 5, 4));
+            }
+        }
+        str += 9;
+        break;
+    }
+    case 0x98:
+        fn_800AA658(fn_800A6A88(str + 1, 2), fn_800A6A88(str + 3, 2), fn_800A6A88(str + 5, 2), fn_800A6A88(str + 7, 2));
+        str += 9;
+        break;
+    case 0x99:
+        fn_800AA7D4(fn_800A6A88(str + 1, 2), fn_800A6A88(str + 3, 2), fn_800A6A88(str + 5, 2), fn_800A6A88(str + 7, 2));
+        str += 9;
+        break;
+    case 0x9A:
+        p = str + 5;
+        SndBuf711_storeBytes(p + 16, ctx->unk1C, 4);
+        ctx->unk1C = (s32)p;
+        p = SndBuf711_storeBytes(p, *(u32 *)&ctx->unkC, 4);
+        p = SndBuf711_storeBytes(p, *(u32 *)&ctx->unk10, 4);
+        p = SndBuf711_storeBytes(p, *(u32 *)&ctx->unk14, 4);
+        SndBuf711_storeBytes(p, *(u32 *)&ctx->unk18, 4);
+        ctx->unk14 = ctx->unkC = (s16)fn_800A6A88(str + 1, 2);
+        ctx->unk18 = ctx->unk10 = (s16)fn_800A6A88(str + 3, 2);
+        str += 25;
+        break;
+    case 0x9B:
+        p = (u8 *)ctx->unk1C;
+        if (p != NULL) {
+            s32 x0, y0, x1, y1;
+            x0 = fn_800A6A88(p, 4);
+            y0 = fn_800A6A88(p + 4, 4);
+            x1 = fn_800A6A88(p + 8, 4);
+            y1 = fn_800A6A88(p + 12, 4);
+            ctx->unkC = *(f32 *)&x0;
+            ctx->unk10 = *(f32 *)&y0;
+            ctx->unk14 = *(f32 *)&x1;
+            ctx->unk18 = *(f32 *)&y1;
+            ctx->unk1C = fn_800A6A88(p + 16, 4);
+        }
+        str++;
+        break;
+    case 0x9C: {
+        Ent800A5C *spr;
+        p = fn_800A5BB8(sizeof(Ent800A5C), 1);
+        spr = (Ent800A5C *)p;
+        spr = spriteInit(spr);
+        spriteSetId(spr, fn_800A6A88(str + 1, 2));
+        spriteSetFlags(spr, 0);
+        spriteSetPos(spr, fn_800A6A88(str + 3, 2), fn_800A6A88(str + 5, 2));
+        spriteSetColor(spr, fn_800A6A88(str + 7, 4));
+        spriteSetSize(spr, fn_800A6A88(str + 11, 2), fn_800A6A88(str + 13, 2));
+        spriteSetTexArgs(spr, str[15], str[16], str[17]);
+        setVtxDescList((s32 *)spriteVtxDesc);
+        fn_800A6224(spr, (u32)HSD_CObjGetCurrent());
+        setVtxDescList(ctx->unk24);
+        fn_800A6868(ctx->unk33);
+        str += 18;
+        break;
+    }
+    case 0x9D:
+        str += strlen((char *)str + 1) + 2;
+        break;
+    case 0x9E:
+        ctx->unkC = (s16)fn_800A6A88(str + 1, 2);
+        str += 3;
+        break;
+    case 0x9F:
+        ctx->unk10 = (s16)fn_800A6A88(str + 1, 2);
+        str += 3;
+        break;
+    default:
+        str++;
+        break;
+    }
+    return str;
+}
+
+void fn_800A99E4(S800B0598 *ctx, u8 *str, s32 cobj) {
+    extern S800B0598 *lbl_801FF710;
     extern u16 lbl_80196A34[];
-    extern P *lbl_801FF710;
-    extern f32 lbl_80201144;
-    extern f32 lbl_80201168;
-    extern f32 fn_800A9F00(u8 *, u8, u8, u8, void *);
-    extern void fn_800A497C(u32, s32, u8, u8, u8);
-    extern void GXBegin(s32, s32, s32);
+    extern f32 fn_800A9F00(u8 *, s8, s8, u32, u8, f32 *);
     extern void GXLoadPosMtxImm(void *, s32);
     extern void HSD_CObjGetViewingMtx(s32, void *);
+    f32 m[3][4];
+    f32 size[2];
     u8 first;
     u16 idx;
-    u8 *s = arg1;
+    s16 adv;
+    Glyph *glyph;
     u8 c;
-    T *t = arg0;
-    u8 *tbl = lbl_801AEEC0;
-    u16 *font;
-    f32 f29, f31;
-    f32 m[3][4];
-    f32 pad;
-    f32 sp20[2];
-    HSD_CObjGetViewingMtx(arg2, m);
-    font = lbl_80196A34;
-    f31 = lbl_80201168;
-    f29 = lbl_80201144;
+
+    HSD_CObjGetViewingMtx(cobj, m);
     first = 1;
-    while ((c = *s) != 0) {
-        if (c == 0xA5) c = 0x7F;
-        if (c >= 0x80) break;
-        if ((t->flags & 2) && first) {
-            t->x = fn_800A9F00(s, t->c30, t->c31, t->u33, sp20);
+    while ((c = *str) != 0) {
+        if (c == 0xA5) {
+            c = 0x7F;
+        }
+        if (c >= 0x80) {
+            break;
+        }
+        if ((ctx->flags & 2) && first) {
+            ctx->w = fn_800A9F00(str, ctx->c4C, ctx->c4D, ctx->flags, ctx->c4F, size);
             first = 0;
         }
         switch (c) {
         case 13:
         case 10:
             first = 1;
-            t->x = t->x14;
-            t->y = t->y + t->c31;
-            break;
-        case 32:
-            if (t->flags & 1) {
-                t->x = t->x + (s16)(f29 * t->c30);
-            } else {
-                t->x = t->x + t->c30;
-            }
+            ctx->w = ctx->f30;
+            ctx->y += (f32)ctx->c4D;
             break;
         default:
-            idx = font[c - 0x20];
+            idx = lbl_80196A34[c - 0x20];
             if (c > 0x20) {
-                if (lbl_801FF710 != NULL && lbl_801FF710->q != NULL) {
-                    Q *q = lbl_801FF710->q;
-                    u8 *e = tbl + lbl_801FF710->u33 * 4;
-                    if (e[0x57] != 0) {
-                        q->b[0x12] = 0;
-                        lbl_801FF710->q->b[0xc] = 0;
-                        lbl_801FF710->q->b[0xf] = 0;
-                        lbl_801FF710->q->b[0xd] = 0;
-                        lbl_801FF710->q->b[0x10] = 0x80;
-                        lbl_801FF710->q->b[0xe] = 0x80;
-                        lbl_801FF710->q->b[0x13] = 0x80;
-                        lbl_801FF710->q->b[0x11] = 0x80;
-                        fn_800A497C(*(u32 *)(tbl + lbl_801FF710->u33 * 4 + 0x4c), 0x10, lbl_801FF710->u35, (u8)idx, lbl_801FF710->u37);
+                if (lbl_801FF710 != NULL && lbl_801FF710->i3C != NULL) {
+                    if (sEffFonts.cell[(u8)lbl_801FF710->c4F][3] != 0) {
+                        lbl_801FF710->i3C->uv[0].x = lbl_801FF710->i3C->uv[3].x = 0;
+                        lbl_801FF710->i3C->uv[0].y = lbl_801FF710->i3C->uv[1].y = 0;
+                        lbl_801FF710->i3C->uv[1].x = lbl_801FF710->i3C->uv[2].x = 0x80;
+                        lbl_801FF710->i3C->uv[2].y = lbl_801FF710->i3C->uv[3].y = 0x80;
+                        fn_800A497C(sEffFonts.tex[(u8)lbl_801FF710->c4F], 0x10, lbl_801FF710->c51, (u8)idx, lbl_801FF710->c53);
                     } else {
-                        u8 d = e[0x56];
-                        u8 qu = (u8)idx / d;
-                        u8 r = (u8)idx % d;
-                        u8 v;
-                        v = r * e[0x54];
-                        q->b[0x12] = v;
-                        lbl_801FF710->q->b[0xc] = v;
-                        v = (r + 1) * tbl[lbl_801FF710->u33 * 4 + 0x54];
-                        lbl_801FF710->q->b[0x10] = v;
-                        lbl_801FF710->q->b[0xe] = v;
-                        v = qu * tbl[lbl_801FF710->u33 * 4 + 0x55];
-                        lbl_801FF710->q->b[0xf] = v;
-                        lbl_801FF710->q->b[0xd] = v;
-                        v = (qu + 1) * tbl[lbl_801FF710->u33 * 4 + 0x55];
-                        lbl_801FF710->q->b[0x13] = v;
-                        lbl_801FF710->q->b[0x11] = v;
+                        u8 col = (u8)idx % sEffFonts.cell[(u8)lbl_801FF710->c4F][2];
+                        u8 row = (u8)idx / sEffFonts.cell[(u8)lbl_801FF710->c4F][2];
+                        lbl_801FF710->i3C->uv[0].x = lbl_801FF710->i3C->uv[3].x = col * sEffFonts.cell[(u8)lbl_801FF710->c4F][0];
+                        lbl_801FF710->i3C->uv[1].x = lbl_801FF710->i3C->uv[2].x = (col + 1) * sEffFonts.cell[(u8)lbl_801FF710->c4F][0];
+                        lbl_801FF710->i3C->uv[0].y = lbl_801FF710->i3C->uv[1].y = row * sEffFonts.cell[(u8)lbl_801FF710->c4F][1];
+                        lbl_801FF710->i3C->uv[2].y = lbl_801FF710->i3C->uv[3].y = (row + 1) * sEffFonts.cell[(u8)lbl_801FF710->c4F][1];
                     }
                 }
-                if (t->flags & 1) {
-                    u8 *w = *(u8 **)(tbl + t->u33 * 4 + 0x5c);
-                    if (w != NULL) {
-                        t->x = t->x - t->c30 * *(f32 *)(w + ((idx >> 5) & 0x7F8));
-                    }
+                if ((ctx->flags & 1) && sEffFonts.widths[(u8)ctx->c4F] != NULL) {
+                    ctx->w -= (f32)ctx->c4C * sEffFonts.widths[(u8)ctx->c4F][(idx >> 8) & 0xFF].left;
                 }
-                m[0][3] = t->x;
-                m[1][3] = t->y;
-                m[2][3] = t->c32 - f31;
+                m[0][3] = ctx->w;
+                m[1][3] = ctx->y;
+                m[2][3] = (f32)ctx->c4E - 128.0f;
                 GXLoadPosMtxImm(m, 0);
-                {
-                    Q *p = t->q;
-                    GXBegin(0x80, 0, 4);
-                    *(volatile u8 *)0xCC008000 = p->b[0];
-                    *(volatile u8 *)0xCC008000 = p->b[1];
-                    *(volatile u32 *)0xCC008000 = *(u32 *)(p->b + 8);
-                    *(volatile u8 *)0xCC008000 = p->b[0xc];
-                    *(volatile u8 *)0xCC008000 = p->b[0xd];
-                    *(volatile u8 *)0xCC008000 = p->b[2];
-                    *(volatile u8 *)0xCC008000 = p->b[3];
-                    *(volatile u32 *)0xCC008000 = *(u32 *)(p->b + 8);
-                    *(volatile u8 *)0xCC008000 = p->b[0xe];
-                    *(volatile u8 *)0xCC008000 = p->b[0xf];
-                    *(volatile u8 *)0xCC008000 = p->b[4];
-                    *(volatile u8 *)0xCC008000 = p->b[5];
-                    *(volatile u32 *)0xCC008000 = *(u32 *)(p->b + 8);
-                    *(volatile u8 *)0xCC008000 = p->b[0x10];
-                    *(volatile u8 *)0xCC008000 = p->b[0x11];
-                    *(volatile u8 *)0xCC008000 = p->b[6];
-                    *(volatile u8 *)0xCC008000 = p->b[7];
-                    *(volatile u32 *)0xCC008000 = *(u32 *)(p->b + 8);
-                    *(volatile u8 *)0xCC008000 = p->b[0x12];
-                    *(volatile u8 *)0xCC008000 = p->b[0x13];
-                }
+                glyph = ctx->i3C;
+                GXBegin(0x80, 0, 4);
+                drawQuad(glyph->pos, &glyph->color, glyph->uv);
             }
-            {
-                u8 *w = *(u8 **)(tbl + t->u33 * 4 + 0x5c);
-                if ((t->flags & 1) && w != NULL) {
-                    t->x = t->c30 * *(f32 *)(w + ((idx >> 5) & 0x7F8) + 4) + t->x;
-                } else {
-                    t->x = t->x + t->c30;
-                }
+            if ((ctx->flags & 1) && sEffFonts.widths[(u8)ctx->c4F] != NULL) {
+                ctx->w += (f32)ctx->c4C * sEffFonts.widths[(u8)ctx->c4F][(idx >> 8) & 0xFF].right;
+            } else {
+                ctx->w += (f32)ctx->c4C;
             }
-            break;
-        }
-        s++;
-    }
-}
-
-f32 fn_800A9F00(u8 *str, s8 sx, s8 sy, s32 flags, u8 font, f32 *out) {
-    extern TextCtx *lbl_801FF710;
-    extern u16 lbl_80196A34[];
-    extern struct { u32 a[4]; f32 *tab; } lbl_801AEF0C[];
-    extern f32 lbl_80201144;
-    extern f32 lbl_8020114C;
-    extern f32 lbl_8020118C;
-    s32 pad[1];
-    TextCtx ctx;
-    TextCtx *p = &ctx;
-    TextCtx *saved = lbl_801FF710;
-    f32 maxx;
-    f32 maxy;
-    s32 go;
-    u32 c;
-    u16 g;
-    f32 *tab;
-
-    p->f0 = 0;
-    p->f4 = 0;
-    p->flags = flags;
-    maxy = lbl_8020114C;
-    maxx = maxy;
-    p->z = maxy;
-    p->x0 = maxy;
-    p->y = maxy;
-    p->x = maxy;
-    p->pad[0] = 0;
-    p->pad[1] = 0;
-    p->pad[2] = 0;
-    p->pad[3] = 0;
-    p->pad[4] = 0;
-    p->sx = sx;
-    p->sy = sy;
-    p->pad2 = 0;
-    p->font = font;
-    go = 1;
-    lbl_801FF710 = p;
-    while ((c = *str) != 0 && go) {
-        if (maxx < p->x) maxx = p->x;
-        if (c == 0xA5) c = 0x7F;
-        if ((u8)c >= 0x80) break;
-        switch ((u8)c) {
-        case 13:
-        case 10:
-            p->x = p->x0;
-            p->y = p->y + (f32)p->sy;
-            if (maxy < p->y) maxy = p->y;
-            go = 0;
             break;
         case 32:
-            if (p->flags & 1) {
-                p->x = p->x + (f32)(s16)(lbl_80201144 * (f32)p->sx);
+            if (ctx->flags & 1) {
+                adv = 0.5f * (f32)ctx->c4C;
+                ctx->w += (f32)adv;
             } else {
-                p->x = p->x + (f32)p->sx;
-            }
-            break;
-        default:
-            g = lbl_80196A34[(u8)c - 32];
-            if ((u8)c > 0x20 && (p->flags & 1)) {
-                tab = lbl_801AEF0C[p->font].tab;
-                if (tab != 0) {
-                    p->x = p->x - (f32)p->sx * *(f32 *)((u8 *)tab + ((g >> 5) & 0x7F8));
-                }
-            }
-            if ((p->flags & 1) && (tab = lbl_801AEF0C[p->font].tab) != 0) {
-                p->x = p->x + (f32)p->sx * *(f32 *)((u8 *)tab + ((g >> 5) & 0x7F8) + 4);
-            } else {
-                p->x = p->x + (f32)p->sx;
+                ctx->w += (f32)ctx->c4C;
             }
             break;
         }
         str++;
     }
-    if (maxx < p->x) maxx = p->x;
+}
+
+f32 fn_800A9F00(u8 *str, s8 sx, s8 sy, u32 flags, u8 font, f32 *out) {
+    typedef struct { f32 left; f32 right; } GlyphWidth;
+    typedef struct { u32 tex[2]; u8 cell[2][4]; GlyphWidth *widths[2]; } FontTable;
+    extern S800B0598 *lbl_801FF710;
+    extern u16 lbl_80196A34[];
+    extern FontTable lbl_801AEF0C;
+    S800B0598 s;
+    s32 more = 1;
+    S800B0598 *saved = lbl_801FF710;
+    S800B0598 *ctx = &s;
+    f32 maxW;
+    f32 maxH;
+    u16 glyph;
+    s16 adv;
+    u8 c;
+
+    maxW = maxH = 0.0f;
+    initTextCtxFont(ctx, sx, sy, flags, font);
+    lbl_801FF710 = ctx;
+    while ((c = *str) != 0 && more != 0) {
+        if (maxW < ctx->w) {
+            maxW = ctx->w;
+        }
+        if (c == 0xA5) {
+            c = 0x7F;
+        }
+        if (c >= 0x80) {
+            break;
+        }
+        switch (c) {
+        case 13:
+        case 10:
+            ctx->w = ctx->f30;
+            ctx->y += (f32) ctx->c4D;
+            if (maxH < ctx->y) {
+                maxH = ctx->y;
+            }
+            more = 0;
+            break;
+        default:
+            glyph = lbl_80196A34[c - 0x20];
+            if (c > 0x20 && (ctx->flags & 1) && lbl_801AEF0C.widths[(u8) ctx->c4F] != NULL) {
+                ctx->w -= (f32) ctx->c4C * lbl_801AEF0C.widths[(u8) ctx->c4F][(glyph >> 8) & 0xFF].left;
+            }
+            if ((ctx->flags & 1) && lbl_801AEF0C.widths[(u8) ctx->c4F] != NULL) {
+                ctx->w += (f32) ctx->c4C * lbl_801AEF0C.widths[(u8) ctx->c4F][(glyph >> 8) & 0xFF].right;
+            } else {
+                ctx->w += (f32) ctx->c4C;
+            }
+            break;
+        case 32:
+            if (ctx->flags & 1) {
+                adv = 0.5f * (f32) ctx->c4C;
+                ctx->w += (f32) adv;
+            } else {
+                ctx->w += (f32) ctx->c4C;
+            }
+            break;
+        }
+        str++;
+    }
+    if (maxW < ctx->w) {
+        maxW = ctx->w;
+    }
     lbl_801FF710 = saved;
-    out[0] = maxx;
-    out[1] = maxy;
-    return (lbl_8020118C - maxx) * lbl_80201144;
+    out[0] = maxW;
+    out[1] = maxH;
+    return (640.0f - maxW) / 2.0f;
+}
+
+/* user data of a text GObj */
+static inline SndO68D8 *getTextObj(char *gobj) {
+    return *(SndO68D8 **)(gobj + 0x2C);
+}
+
+/* run a text object's command buffer */
+static inline void drawTextObj(SndO68D8 *text) {
+    u8 *str = text->unk28;
+    if (str != NULL) {
+        DCFlushRange(str, text->unk4);
+        fn_800A3F68(text->unk24);
+        GXSetCurrentMtx(0);
+        fn_800A6868(text->unk33);
+        fn_800A561C(0x16, -1);
+        while (*str != 0) {
+            str = fn_800A857C(text, str, 0, (int)HSD_CObjGetCurrent());
+        }
+    }
 }
 
 void fn_800AA1E4(char *arg0, unsigned int arg1) {
-    extern char lbl_80196940[];
-    extern char lbl_801AEEC0[];
-    extern char lbl_801AEF0C[];
-    extern int lbl_801FF700;
-    extern char *lbl_801FF710;
-    extern int lbl_801FF728;
-    char *b = lbl_80196940;
-    char *p;
-    char *q;
-    char *r;
-    char *t;
-    char *u;
-    unsigned int i;
-    char *tbl;
-    unsigned char *s;
-    unsigned char c;
+    extern u8 lbl_80196940[];
+    extern s32 lbl_801AEEC0[];
+    extern u32 lbl_801FF700;
+    u8 *base = lbl_80196940;
+    SndO68D8 *obj;
+    SprObj *spr;
+    u32 i;
+
     if (arg1 == 2) {
-        t = *(char **)(arg0 + 0x2C);
-        if (b + 0x1D4 != 0) {
-            GXSetCullMode(0);
-            GXClearVtxDesc();
-            for (p = b + 0x1D4; *(int *)p != 0xFF; p += 0x18) {
-                GXSetVtxDesc(*(int *)p, *(int *)(p + 4));
-                GXSetVtxAttrFmt(0, *(int *)p, *(int *)(p + 8), *(int *)(p + 0xC), *(unsigned char *)(p + 0x10));
-                if (*(int *)(p + 4) != 1) {
-                    GXSetArray(*(int *)p, *(int *)(p + 0x14), *(unsigned short *)(p + 0x12) & 0xFF);
-                }
-            }
-        }
+        obj = getTextObj(arg0);
+        setVtxDescList((s32 *)(base + 0x1D4));
         GXSetCurrentMtx(0);
-        tbl = lbl_801AEEC0;
-        for (i = 0; i < 8; i++, tbl += 4) {
-            for (q = *(char **)(tbl + 0xC); q != 0; q = *(char **)q) {
-                fn_800A6224(q, (int)HSD_CObjGetCurrent());
+        for (i = 0; i < 8; i++) {
+            for (spr = (SprObj *)lbl_801AEEC0[i + 3]; spr != NULL; spr = *(SprObj **)spr) {
+                fn_800A6224(spr, (u32)HSD_CObjGetCurrent());
             }
             if (i == 2) {
-                if (!(*(unsigned int *)(t + 8) & 4)) {
+                if (!(obj->unk8 & 4)) {
                     fn_800A51E4(6);
                     fn_800A51E4(8);
                     fn_800A51E4(9);
                 }
             } else if (i == 4) {
-                u = *(char **)(arg0 + 0x2C);
-                s = *(unsigned char **)(u + 0x28);
-                if (s != 0) {
-                    DCFlushRange(s, *(int *)(u + 4));
-                    fn_800A3F68((void *)*(int *)(u + 0x24));
-                    GXSetCurrentMtx(0);
-                    c = *(unsigned char *)(u + 0x33);
-                    if (lbl_801FF710 != 0) {
-                        if (c >= 2) {
-                            c = 0;
-                        }
-                        lbl_801FF710[0x33] = c;
-                        fn_800A497C(*(int *)(lbl_801AEF0C + c * 4), 0x10, *(unsigned char *)(lbl_801FF710 + 0x35), *(unsigned char *)(lbl_801FF710 + 0x36), *(unsigned char *)(lbl_801FF710 + 0x37));
-                        lbl_801FF728 = 0;
-                    }
-                    fn_800A561C(0x16, -1);
-                    while (*s != 0) {
-                        s = (unsigned char *)fn_800A857C(u, s, 0, (int)HSD_CObjGetCurrent());
-                    }
-                }
-                if (b + 0x1D4 != 0) {
-                    GXSetCullMode(0);
-                    GXClearVtxDesc();
-                    for (r = b + 0x1D4; *(int *)r != 0xFF; r += 0x18) {
-                        GXSetVtxDesc(*(int *)r, *(int *)(r + 4));
-                        GXSetVtxAttrFmt(0, *(int *)r, *(int *)(r + 8), *(int *)(r + 0xC), *(unsigned char *)(r + 0x10));
-                        if (*(int *)(r + 4) != 1) {
-                            GXSetArray(*(int *)r, *(int *)(r + 0x14), *(unsigned short *)(r + 0x12) & 0xFF);
-                        }
-                    }
-                }
+                drawTextObj(getTextObj(arg0));
+                setVtxDescList((s32 *)(base + 0x1D4));
             }
         }
-        if (*(unsigned int *)(t + 8) & 4) {
+        if (obj->unk8 & 4) {
             fn_800A51E4(7);
             fn_800A51E4(8);
             fn_800A51E4(9);
@@ -2947,7 +3218,7 @@ void fn_800AA1E4(char *arg0, unsigned int arg1) {
 }
 
 void fn_800AA4D4(s32 arg0) {
-    extern u32 lbl_801FF710;
+    extern S800B0598 *lbl_801FF710;
     extern s32 GObj_Create(s32, s32, s32);
     extern void fn_800A68D8(s32, s32);
     extern void GObj_InitUserData(s32, s32, void *, s32);
@@ -3017,25 +3288,38 @@ void fn_800AA608(u8 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     HSD_CObjSetScissor(p, v);
 }
 
+/* size of the embedded frame buffer relative to the screen */
+static inline void getEfbScale(f32 *sx, f32 *sy) {
+    extern u8 lbl_801FAEA0[];
+    *sx = (f32)*(u16 *)(lbl_801FAEA0 + 4) / (f32)*(u16 *)(lbl_801FAEA0 + 0xE);
+    *sy = (f32)*(u16 *)(lbl_801FAEA0 + 6) / (f32)*(u16 *)(lbl_801FAEA0 + 0x10);
+}
+
+/* screen edges to a scaled position and size */
+static inline void scaleRect(f32 sx, f32 sy, s16 left, s16 right, s16 top, s16 bottom, f32 *x, f32 *y, f32 *w, f32 *h) {
+    f32 l = left * sx;
+    f32 t = top * sy;
+    f32 r = right * sx;
+    f32 b = bottom * sy;
+    *x = l;
+    *y = t;
+    *w = r - l;
+    *h = b - t;
+}
+
 void fn_800AA658(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    extern void VIGetNextField();
-    extern void GXSetViewportJitter(f32, f32, f32, f32, f32, f32);
+    extern u32 VIGetNextField(void);
+    extern void GXSetViewportJitter(f32, f32, f32, f32, f32, f32, u32);
     extern void GXSetViewport(f32, f32, f32, f32, f32, f32);
     extern u8 lbl_801FAEA0[];
-    extern f32 lbl_80201160;
-    extern f32 lbl_8020114C;
-    u16 *g = (u16 *)lbl_801FAEA0;
-    f32 sx = (f32)g[2] / (f32)g[7];
-    f32 sy = (f32)g[3] / (f32)g[8];
-    f32 x = (f32)arg0 * sx;
-    f32 y = (f32)arg2 * sy;
-    f32 w = (f32)arg1 * sx - x;
-    f32 h = (f32)arg3 * sy - y;
-    if (((u8 *)g)[0x18] != 0) {
-        VIGetNextField();
-        GXSetViewportJitter(x, y, w, h, lbl_8020114C, lbl_80201160);
+    f32 y, x, w, h;
+    f32 sx, sy;
+    getEfbScale(&sx, &sy);
+    scaleRect(sx, sy, arg0, arg1, arg2, arg3, &x, &y, &w, &h);
+    if (lbl_801FAEA0[0x18] != 0) {
+        GXSetViewportJitter(x, y, w, h, 0.0f, 1.0f, VIGetNextField());
     } else {
-        GXSetViewport(x, y, w, h, lbl_8020114C, lbl_80201160);
+        GXSetViewport(x, y, w, h, 0.0f, 1.0f);
     }
 }
 
@@ -3127,44 +3411,17 @@ void fn_800AABE0(s32 arg0) {
     fn_800077F8(lbl_801A8760, arg0);
 }
 
-#pragma push
-#pragma opt_common_subs off
 u8 *fn_800AAC14(u32 arg0) {
     extern u8 lbl_801A8D78[];
-    extern Pool800AA lbl_801AEEC0;
     extern Hdr800AA *lbl_801FF708;
-    extern f32 lbl_80201160;
-    extern f32 lbl_8020114C;
     Ent800AA *e;
-    Ent800AA *n;
-    Hdr800AA *h;
-    Pool800AA *p = &lbl_801AEEC0;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
         return NULL;
     }
-    h = lbl_801FF708;
-    if (h->tail != NULL) {
-        n = (Ent800AA *)p->cur;
-        if ((u32)((u8 *)n + 0x30 - p->start) > 0x40000) {
-            n = NULL;
-        } else {
-            p->cur = (u8 *)n + 0x30;
-            p->used = p->cur - p->start;
-            p->count++;
-        }
-        e = n;
-        *(Ent800AA **)h->tail = e;
+    if (lbl_801FF708->tail != NULL) {
+        *lbl_801FF708->tail = (u8 *)(e = fn_800A5BB8(sizeof(Ent800AA), 1));
     } else {
-        n = (Ent800AA *)p->cur;
-        if ((u32)((u8 *)n + 0x30 - p->start) > 0x40000) {
-            n = NULL;
-        } else {
-            p->cur = (u8 *)n + 0x30;
-            p->used = p->cur - p->start;
-            p->count++;
-        }
-        e = n;
-        h->head = (u8 *)e;
+        lbl_801FF708->head = (u8 *)(e = fn_800A5BB8(sizeof(Ent800AA), 1));
     }
     if (e != NULL) {
         lbl_801FF708->tail = (u8 **)e;
@@ -3184,15 +3441,14 @@ u8 *fn_800AAC14(u32 arg0) {
             e->d1F = 0;
             e->d1E = 0;
             e->d1D = 0;
-            e->f20 = lbl_80201160;
-            e->f24 = lbl_8020114C;
-            e->f28 = lbl_8020114C;
-            e->f2C = lbl_8020114C;
+            e->f20 = 1.0f;
+            e->f24 = 0.0f;
+            e->f28 = 0.0f;
+            e->f2C = 0.0f;
         }
     }
     return (u8 *)e;
 }
-#pragma pop
 
 void fn_800AAD70(s16 arg0) {
     extern u8 *lbl_801FF704;
@@ -3218,68 +3474,70 @@ void fn_800AADC8(s16 arg0) {
     }
 }
 
-s32 fn_800AAE20(u8 *arg0) {
-    extern u8 lbl_801FAEA0[];
-    extern f32 lbl_8020114C;
-    extern f32 lbl_80201160;
-    extern s32 __cvt_fp2unsigned(f32);
-    extern void VIGetNextField();
+static inline s32 makeProjectionMtx(u8 *p, void *mtx) {
     extern void C_MTXFrustum(void *, f32, f32, f32, f32, f32, f32);
     extern void C_MTXPerspective(void *, f32, f32, f32, f32);
     extern void C_MTXOrtho(void *, f32, f32, f32, f32, f32, f32);
+    s32 r;
+    switch (*(u8 *)(p + 0x50)) {
+    case 1:
+        r = 0;
+        C_MTXPerspective(mtx, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+        break;
+    case 2:
+        r = 0;
+        C_MTXFrustum(mtx, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+        break;
+    case 3:
+        r = 1;
+        C_MTXOrtho(mtx, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
+        break;
+    }
+    return r;
+}
+
+s32 fn_800AAE20(u8 *arg0) {
+    extern s32 __cvt_fp2unsigned(f32);
+    extern u32 VIGetNextField(void);
     extern void GXSetProjection(void *, s32);
-    extern void GXSetViewportJitter(f32, f32, f32, f32, f32, f32);
+    extern void GXSetViewportJitter(f32, f32, f32, f32, f32, f32, u32);
     extern void GXSetViewport(f32, f32, f32, f32, f32, f32);
     extern void GXSetScissor(s32, s32, s32, s32);
-    extern void HSD_CObjSetupViewingMtx(void *);
-    s32 var_r31;
-    u8 sp18[0x40];
-    f32 fx, fy, y, x, x2, y2, w, h, b;
-    s32 r30, r29, r28, r27;
-    u8 *p = lbl_801FAEA0;
+    extern u8 lbl_801FAEA0[];
+    u8 *g = lbl_801FAEA0;
+    f32 mtx[4][4];
+    f32 sx, sy, top, left, w, right;
+
     if (arg0 == NULL) {
         return 0;
     }
-    fx = (f32)*(u16 *)(p + 4) / (f32)*(u16 *)(p + 0xE);
-    fy = (f32)*(u16 *)(p + 6) / (f32)*(u16 *)(p + 0x10);
-    x = *(f32 *)(arg0 + 0xC) * fx;
-    y = *(f32 *)(arg0 + 0x14) * fy;
-    x2 = *(f32 *)(arg0 + 0x10) * fx;
-    y2 = *(f32 *)(arg0 + 0x18) * fy;
-    w = x2 - x;
-    h = y2 - y;
-    if (p[0x18] != 0) {
-        VIGetNextField();
-        GXSetViewportJitter(x, y, w, h, lbl_8020114C, lbl_80201160);
-    } else {
-        GXSetViewport(x, y, w, h, lbl_8020114C, lbl_80201160);
+    sx = (f32) * (u16 *)(g + 4) / (f32) * (u16 *)(g + 0xE);
+    sy = (f32) * (u16 *)(g + 6) / (f32) * (u16 *)(g + 0x10);
+    {
+        f32 h, bottom;
+        left = *(f32 *)(arg0 + 0xC) * sx;
+        top = *(f32 *)(arg0 + 0x14) * sy;
+        right = *(f32 *)(arg0 + 0x10) * sx;
+        bottom = *(f32 *)(arg0 + 0x18) * sy;
+        w = right - left;
+        h = bottom - top;
+        if (g[0x18] != 0) {
+            GXSetViewportJitter(left, top, w, h, 0.0f, 1.0f, VIGetNextField());
+        } else {
+            GXSetViewport(left, top, w, h, 0.0f, 1.0f);
+        }
     }
-    y = *(u16 *)(arg0 + 0x20) * fy;
-    y2 = *(u16 *)(arg0 + 0x22) * fy;
-    b = y2 - y;
-    fy = *(u16 *)(arg0 + 0x1C) * fx;
-    x2 = *(u16 *)(arg0 + 0x1E) * fx;
-    fx = x2 - fy;
-    r27 = __cvt_fp2unsigned(b);
-    r28 = __cvt_fp2unsigned(fx);
-    r29 = __cvt_fp2unsigned(y);
-    r30 = __cvt_fp2unsigned(fy);
-    GXSetScissor(r30, r29, r28, r27);
-    switch (arg0[0x50]) {
-    case 1:
-        var_r31 = 0;
-        C_MTXPerspective(sp18, *(f32 *)(arg0 + 0x40), *(f32 *)(arg0 + 0x44), *(f32 *)(arg0 + 0x38), *(f32 *)(arg0 + 0x3C));
-        break;
-    case 2:
-        var_r31 = 0;
-        C_MTXFrustum(sp18, *(f32 *)(arg0 + 0x40), *(f32 *)(arg0 + 0x44), *(f32 *)(arg0 + 0x48), *(f32 *)(arg0 + 0x4C), *(f32 *)(arg0 + 0x38), *(f32 *)(arg0 + 0x3C));
-        break;
-    case 3:
-        var_r31 = 1;
-        C_MTXOrtho(sp18, *(f32 *)(arg0 + 0x40), *(f32 *)(arg0 + 0x44), *(f32 *)(arg0 + 0x48), *(f32 *)(arg0 + 0x4C), *(f32 *)(arg0 + 0x38), *(f32 *)(arg0 + 0x3C));
-        break;
+    {
+        f32 h, bottom;
+        left = (f32) * (u16 *)(arg0 + 0x1C) * sx;
+        top = (f32) * (u16 *)(arg0 + 0x20) * sy;
+        right = (f32) * (u16 *)(arg0 + 0x1E) * sx;
+        bottom = (f32) * (u16 *)(arg0 + 0x22) * sy;
+        w = right - left;
+        h = bottom - top;
+        GXSetScissor(__cvt_fp2unsigned(left), __cvt_fp2unsigned(top), __cvt_fp2unsigned(w), __cvt_fp2unsigned(h));
     }
-    GXSetProjection(sp18, var_r31);
+    GXSetProjection(mtx, makeProjectionMtx(arg0, mtx));
     HSD_CObjSetupViewingMtx(arg0);
     return 1;
 }
@@ -3396,7 +3654,7 @@ void fn_800AB298(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
             p[4] = 0;
             p[3] = 0;
             lbl_801FF708 = p;
-            GObj_InitUserData(h, 0xE0, fn_800AABE0);
+            GObj_InitUserData(h, 0xE0, fn_800AABE0, p);
             GObj_SetupGXLink(h, fn_800AB0BC, arg0, arg1);
             HSD_GObj_SetupProc(h, fn_800AB268, 0);
             return;
@@ -3462,57 +3720,54 @@ s32 fn_800AB470(s32 arg0) {
     return 0;
 }
 
-void *fn_800AB49C(s32 arg0_) {
-    extern u32 lbl_801FF70C;
-    extern u8 lbl_801AEEC0[];
-    u8 *pool = lbl_801AEEC0;
-    u8 arg0 = arg0_;
-    u32 *p = 0;
+void *fn_800AB49C(u8 type) {
+    extern EffList *lbl_801FF70C;
+    EffNode *p = NULL;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
-        return 0;
+        return NULL;
     }
-    if (lbl_801FF70C != 0) {
-        switch (arg0) {
-        case 0: p = fn_800AB49C_alloc(pool, 0x28); break;
-        case 1: p = fn_800AB49C_alloc(pool, 0x14); break;
-        case 2: p = fn_800AB49C_alloc(pool, 0x30); break;
-        case 3: p = fn_800AB49C_alloc(pool, 0x24); break;
-        case 4: p = fn_800AB49C_alloc(pool, 0x24); break;
-        case 5: p = fn_800AB49C_alloc(pool, 0x20); break;
-        case 6: p = fn_800AB49C_alloc(pool, 0x2C); break;
+    if (lbl_801FF70C != NULL) {
+        switch (type) {
+        case 0: p = fn_800A5BB8(0x28, 1); break;
+        case 1: p = fn_800A5BB8(0x14, 1); break;
+        case 2: p = fn_800A5BB8(0x30, 1); break;
+        case 3: p = fn_800A5BB8(0x24, 1); break;
+        case 4: p = fn_800A5BB8(0x24, 1); break;
+        case 5: p = fn_800A5BB8(0x20, 1); break;
+        case 6: p = fn_800A5BB8(0x2C, 1); break;
         case 7: break;
         }
-        if (p != 0) {
-            p[0] = 0;
-            *(u16 *)(p + 1) = 0;
-            *((u8 *)p + 6) = arg0;
-            *((u8 *)p + 7) = 0;
-            return p;
+        if (p != NULL) {
+            p->next = NULL;
+            p->flags = 0;
+            p->active = type;
+            p->hi = 0;
         }
     }
-    return 0;
+    return p;
 }
 
-void fn_800AB744(u32 *arg0) {
-    extern u32 *lbl_801FF70C;
-    if (lbl_801FF70C != NULL && arg0 != NULL) {
-        if (lbl_801FF70C[0] & 1) {
-            if (lbl_801FF70C[3] != 0) {
-                *(u32 *)lbl_801FF70C[4] = (u32)arg0;
-                lbl_801FF70C[4] = (u32)arg0;
-                return;
+void fn_800AB744(void *arg0) {
+    extern EffList *lbl_801FF70C;
+    EffNode *node = arg0;
+    if (lbl_801FF70C != NULL && node != NULL) {
+        if (lbl_801FF70C->flags & 1) {
+            if (lbl_801FF70C->head1 != NULL) {
+                lbl_801FF70C->tail1->next = node;
+                lbl_801FF70C->tail1 = node;
+            } else {
+                lbl_801FF70C->tail1 = node;
+                lbl_801FF70C->head1 = node;
             }
-            lbl_801FF70C[4] = (u32)arg0;
-            lbl_801FF70C[3] = (u32)arg0;
-            return;
+        } else {
+            if (lbl_801FF70C->head0 != NULL) {
+                lbl_801FF70C->tail0->next = node;
+                lbl_801FF70C->tail0 = node;
+            } else {
+                lbl_801FF70C->tail0 = node;
+                lbl_801FF70C->head0 = node;
+            }
         }
-        if (lbl_801FF70C[1] != 0) {
-            *(u32 *)lbl_801FF70C[2] = (u32)arg0;
-            lbl_801FF70C[2] = (u32)arg0;
-            return;
-        }
-        lbl_801FF70C[2] = (u32)arg0;
-        lbl_801FF70C[1] = (u32)arg0;
     }
 }
 
@@ -3593,7 +3848,7 @@ void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
     }
 }
 
-void fn_800ABDBC(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *arg6, u16 arg7, f32 scale) {
+EffSprite *fn_800ABDBC(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *arg6, u16 arg7, f32 scale) {
     EffSprite *node;
     u32 i;
     u32 n;
@@ -3611,10 +3866,10 @@ void fn_800ABDBC(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *ar
             } else {
                 n = 4;
             }
-            node->uv = (f32 *)EffHeapReserve(n * 8);
+            node->uv = fn_800A5BB8(n * 8, 0);
             if (node->uv == NULL) {
                 node->active = 0;
-                return;
+                return node;
             }
             for (i = 0; i < n; i++) {
                 node->uv[i * 2] = arg6[i * 2];
@@ -3629,8 +3884,9 @@ void fn_800ABDBC(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *ar
         node->scale = scale;
         node->flags = arg7 & ~0x100;
         node->hi = arg4 >> 24;
-        Q800AB8D0_append((Obj800AB8D0 *)node);
+        EffListAppend(node);
     }
+    return node;
 }
 
 void fn_800AC108(void *verts, void *colors, void *uv, void *rot, void *scale, u16 count, u32 tex, s32 arg7, u16 flags) {
@@ -3840,7 +4096,7 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
     node->pos[2] = pos[2];
     if (flags & 0x200) {
         if (!(flags & 0x100)) {
-            node->dataA = (u32 *)EffHeapReserve((count + 2) * 4);
+            node->dataA = fn_800A5BB8((count + 2) * 4, 0);
             if (node->dataA == NULL) {
                 node->active = 0;
                 return;
@@ -3857,7 +4113,7 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
             } else {
                 n = count + 2;
             }
-            node->dataB = (f32 *)EffHeapReserve(n * 8);
+            node->dataB = fn_800A5BB8(n * 8, 0);
             if (node->dataB == NULL) {
                 node->active = 0;
                 return;
@@ -3925,7 +4181,7 @@ void fn_800AD4FC(u8 *arg0, s32 arg1, u8 arg2) {
     }
 }
 
-void fn_800AD608(void *arg0, f32 *arg1) {
+void fn_800AD608(void *arg0, f32 *arg1, u8 prev) {
     extern void fn_800B0AD8(void *, f32, f32, f32);
     extern void PSMTXIdentity(void *);
     extern void PSMTXConcat(void *, void *, void *);
@@ -4058,240 +4314,141 @@ void fn_800AD608(void *arg0, f32 *arg1) {
     GXTexCoord2f32_(s3, t3);
 }
 
-void fn_800ADC38(u8 *arg0, void *arg1) {
-    extern u8 lbl_801AEEC0[];
-    extern f32 lbl_8020114C, lbl_80201160, lbl_8020118C, lbl_8020119C;
-    extern void fn_800A497C(u32, s32, u8, u8, u8);
-    extern void fn_800B0ABC(void *, void *);
-    extern void fn_800B7A10(void *, void *);
-    extern void fn_800B7AA0(void *, void *);
-    extern void PSMTXIdentity(void *);
-    extern void PSMTXCopy(void *, void *);
-    extern void PSMTXConcat(void *, void *, void *);
-    extern void PSMTXScale(void *, f32, f32, f32);
-    extern void GXProject(void *, void *, void *, f32 *, f32 *, f32 *, f32, f32, f32);
-    extern void GXGetProjectionv(void *);
-    extern void GXLoadPosMtxImm(void *, s32);
-    extern void GXGetViewportv(void *);
-    extern void GXBegin(u32, u32, u16);
-    f32 spF0[12];
-    f32 spE0[4];
-    f32 spB0[12];
-    f32 spAC, spA8, spA4;
-    f32 sp5C[16];
-    f32 sp1C[16];
+void fn_800ADC38(EffMesh *mesh, void *arg1) {
+    void fn_800A497C(s32, s32, s32, s32, s32);
+    void fn_800B0ABC(void *, void *);
+    void fn_800B7AA0(f32 *, f32 *);
+    void PSMTXIdentity(void *);
+    void PSMTXCopy(void *, void *);
+    void PSMTXScale(void *, f32, f32, f32);
+    void GXLoadPosMtxImm(void *, s32);
+    f32 m[3][4];
+    f32 quat[4];
+    f32 scale[3][4];
+    f32 sx, sy, sz;
     u32 i;
-    u16 key = *(u16 *)(arg0 + 0x16);
-    u8 *t = lbl_801AEEC0;
-    f32 *v = *(f32 **)(arg0 + 8);
-    u32 *c = *(u32 **)(arg0 + 0xC);
-    f32 *uv = *(f32 **)(arg0 + 0x10);
-    u32 r3 = 0;
-    if (key != 0) {
-        u16 *k = *(u16 **)(t + 8);
-        u32 j;
-        for (j = 0; j < *(u16 *)(t + 2); j++, k++) {
-            if (key == *k) {
-                r3 = (*(u32 **)(t + 4))[j];
-                break;
-            }
+    f32 *pos = mesh->pos;
+    u32 *colors = mesh->colors;
+    f32 *uv = mesh->uv;
+    fn_800A497C(fn_800A5B60(mesh->h16), mesh->hi, ((u8 *)&mesh->w18)[1], ((u8 *)&mesh->w18)[2], ((u8 *)&mesh->w18)[3]);
+    if (mesh->rot != NULL || mesh->scale != NULL) {
+        PSMTXIdentity(m);
+        if (mesh->rot != NULL) {
+            fn_800B7A10(quat, mesh->rot);
+            fn_800B7AA0(quat, (f32 *)m);
         }
-    }
-    fn_800A497C(r3, arg0[7], arg0[0x19], arg0[0x1A], arg0[0x1B]);
-    if (*(u32 *)(arg0 + 0x1C) != 0 || *(u32 *)(arg0 + 0x20) != 0) {
-        PSMTXIdentity(spF0);
-        if (*(u32 *)(arg0 + 0x1C) != 0) {
-            fn_800B7A10(spE0, *(void **)(arg0 + 0x1C));
-            fn_800B7AA0(spE0, spF0);
+        if (mesh->scale != NULL) {
+            fn_800B0ABC(mesh->scale, m);
         }
-        if (*(u32 *)(arg0 + 0x20) != 0) {
-            fn_800B0ABC(*(void **)(arg0 + 0x20), spF0);
-        }
-        PSMTXConcat(arg1, spF0, spF0);
+        PSMTXConcat(arg1, m, m);
     } else {
-        PSMTXCopy(arg1, spF0);
+        PSMTXCopy(arg1, m);
     }
-    GXLoadPosMtxImm(spF0, 0);
-    if ((*(u16 *)(arg0 + 4) & 0x400) && uv != NULL) {
-        PSMTXScale(spB0, lbl_80201160, uv[1], uv[0]);
-        PSMTXConcat(spF0, spB0, spF0);
+    GXLoadPosMtxImm(m, 0);
+    if ((mesh->flags & 0x400) && uv != NULL) {
+        PSMTXScale(scale, 1.0f, uv[1], uv[0]);
+        PSMTXConcat(m, scale, m);
     }
-    GXBegin(0x98, 0, *(u16 *)(arg0 + 0x14));
-    for (i = 0; i < *(u16 *)(arg0 + 0x14); i++) {
-        {
-            f32 z = v[2];
-            f32 y = v[1];
-            f32 x = v[0];
-            GXWGFifoF.f32 = x;
-            GXWGFifoF.f32 = y;
-            GXWGFifoF.f32 = z;
-        }
-        if (!(*(u16 *)(arg0 + 4) & 0x100)) {
-            GXWGFifoF.u32 = *c++;
-        } else {
-            GXWGFifoF.u32 = (u32)c;
-        }
-        if (*(u16 *)(arg0 + 4) & 0x400) {
-            f32 z = v[2];
-            f32 y = v[1];
-            f32 x = v[0];
-            GXGetProjectionv(sp1C);
-            GXGetViewportv(sp5C);
-            GXProject(spF0, sp1C, sp5C, &spAC, &spA8, &spA4, x, y, z);
-            GXWGFifoF.f32 = spAC / lbl_8020118C;
-            GXWGFifoF.f32 = spA8 / lbl_8020119C;
+    GXBegin(0x98, 0, mesh->count);
+    for (i = 0; i < mesh->count; i++) {
+        GXPosition3f32_(pos[0], pos[1], pos[2]);
+        effPutColor(&colors, mesh->flags);
+        if (mesh->flags & 0x400) {
+            projectPoint(m, pos[0], pos[1], pos[2], &sx, &sy, &sz);
+            GXTexCoord2f32_(sx / 640.0f, sy / 480.0f);
         } else if (uv != NULL) {
-            f32 b = uv[1];
-            f32 a = uv[0];
+            GXTexCoord2f32_(uv[0], uv[1]);
             uv += 2;
-            GXWGFifoF.f32 = a;
-            GXWGFifoF.f32 = b;
         } else {
-            GXWGFifoF.f32 = lbl_8020114C;
-            GXWGFifoF.f32 = lbl_8020114C;
+            GXTexCoord2f32_(0.0f, 0.0f);
         }
-        v += 3;
+        pos += 3;
     }
 }
 
-void fn_800ADECC(u8 *arg0, void *arg1) {
-    extern u8 lbl_801AEEC0[];
-    extern f32 lbl_8020114C, lbl_80201160, lbl_8020118C, lbl_8020119C;
-    extern void fn_800A497C(u32, s32, u8, u8, u8);
-    extern void fn_800B0ABC(void *, void *);
-    extern void fn_800B7A10(void *, void *);
-    extern void fn_800B7AA0(void *, void *);
-    extern void PSMTXIdentity(void *);
-    extern void PSMTXCopy(void *, void *);
-    extern void PSMTXConcat(void *, void *, void *);
-    extern void PSMTXScale(void *, f32, f32, f32);
-    extern void GXProject(void *, void *, void *, f32 *, f32 *, f32 *, f32, f32, f32);
-    extern void GXGetProjectionv(void *);
-    extern void GXLoadPosMtxImm(void *, s32);
-    extern void GXGetViewportv(void *);
-    extern void GXBegin(u32, u32, u16);
-    f32 spF0[12];
-    f32 spE0[4];
-    f32 spB0[12];
-    f32 spAC, spA8, spA4;
-    f32 sp5C[18];
-    f32 sp1C[16];
-    u16 key = *(u16 *)(arg0 + 0x16);
-    u8 *t = lbl_801AEEC0;
-    f32 *v = *(f32 **)(arg0 + 8);
-    u32 *c = *(u32 **)(arg0 + 0xC);
-    f32 *uv = *(f32 **)(arg0 + 0x10);
-    u32 r3 = 0;
+void fn_800ADECC(EffMesh *mesh, void *arg1) {
+    void fn_800A497C(s32, s32, s32, s32, s32);
+    void fn_800B0ABC(void *, void *);
+    void fn_800B7AA0(f32 *, f32 *);
+    void PSMTXIdentity(void *);
+    void PSMTXCopy(void *, void *);
+    void PSMTXScale(void *, f32, f32, f32);
+    void GXLoadPosMtxImm(void *, s32);
+    f32 m[3][4];
+    f32 quat[4];
+    f32 scale[3][4];
+    f32 sx, sy, sz;
     u32 i;
-    if (key != 0) {
-        u32 j;
-        u16 *k = *(u16 **)(t + 8);
-        for (j = 0; j < *(u16 *)(t + 2); j++) {
-            if (key == *k++) {
-                r3 = (*(u32 **)(t + 4))[j];
-                break;
-            }
+    f32 *pos = mesh->pos;
+    u32 *colors = mesh->colors;
+    f32 *uv = mesh->uv;
+    fn_800A497C(fn_800A5B60(mesh->h16), mesh->hi, ((u8 *)&mesh->w18)[1], ((u8 *)&mesh->w18)[2], ((u8 *)&mesh->w18)[3]);
+    if (mesh->rot != NULL || mesh->scale != NULL) {
+        PSMTXIdentity(m);
+        if (mesh->rot != NULL) {
+            fn_800B7A10(quat, mesh->rot);
+            fn_800B7AA0(quat, (f32 *)m);
         }
-    }
-    fn_800A497C(r3, arg0[7], arg0[0x19], arg0[0x1A], arg0[0x1B]);
-    if (*(u32 *)(arg0 + 0x1C) != 0 || *(u32 *)(arg0 + 0x20) != 0) {
-        PSMTXIdentity(spF0);
-        if (*(u32 *)(arg0 + 0x1C) != 0) {
-            fn_800B7A10(spE0, *(void **)(arg0 + 0x1C));
-            fn_800B7AA0(spE0, spF0);
+        if (mesh->scale != NULL) {
+            fn_800B0ABC(mesh->scale, m);
         }
-        if (*(u32 *)(arg0 + 0x20) != 0) {
-            fn_800B0ABC(*(void **)(arg0 + 0x20), spF0);
-        }
-        PSMTXConcat(arg1, spF0, spF0);
+        PSMTXConcat(arg1, m, m);
     } else {
-        PSMTXCopy(arg1, spF0);
+        PSMTXCopy(arg1, m);
     }
-    GXLoadPosMtxImm(spF0, 0);
-    if ((*(u16 *)(arg0 + 4) & 0x400) && uv != NULL) {
-        PSMTXScale(spB0, lbl_80201160, uv[1], uv[0]);
-        PSMTXConcat(spF0, spB0, spF0);
+    GXLoadPosMtxImm(m, 0);
+    if ((mesh->flags & 0x400) && uv != NULL) {
+        PSMTXScale(scale, 1.0f, uv[1], uv[0]);
+        PSMTXConcat(m, scale, m);
     }
-    GXBegin(0xA0, 0, *(u16 *)(arg0 + 0x14));
-    for (i = 0; i < *(u16 *)(arg0 + 0x14); i++) {
-        f32 x = v[0];
-        f32 y = v[1];
-        f32 z = v[2];
-        GXWGFifoF.f32 = x;
-        GXWGFifoF.f32 = y;
-        GXWGFifoF.f32 = z;
-        if (!(*(u16 *)(arg0 + 4) & 0x100)) {
-            GXWGFifoF.u32 = *c++;
-        } else {
-            GXWGFifoF.u32 = (u32)c;
-        }
-        if (*(u16 *)(arg0 + 4) & 0x400) {
-            x = v[0];
-            y = v[1];
-            z = v[2];
-            GXGetProjectionv(sp1C);
-            GXGetViewportv(sp5C);
-            GXProject(spF0, sp1C, sp5C, &spAC, &spA8, &spA4, x, y, z);
-            GXWGFifoF.f32 = spAC / lbl_8020118C;
-            GXWGFifoF.f32 = spA8 / lbl_8020119C;
+    GXBegin(0xA0, 0, mesh->count);
+    for (i = 0; i < mesh->count; i++) {
+        GXPosition3f32_(pos[0], pos[1], pos[2]);
+        effPutColor(&colors, mesh->flags);
+        if (mesh->flags & 0x400) {
+            projectPoint(m, pos[0], pos[1], pos[2], &sx, &sy, &sz);
+            GXTexCoord2f32_(sx / 640.0f, sy / 480.0f);
         } else if (uv != NULL) {
-            f32 b = uv[1];
-            f32 a = uv[0];
+            GXTexCoord2f32_(uv[0], uv[1]);
             uv += 2;
-            GXWGFifoF.f32 = a;
-            GXWGFifoF.f32 = b;
         } else {
-            GXWGFifoF.f32 = lbl_8020114C;
-            GXWGFifoF.f32 = lbl_8020114C;
+            GXTexCoord2f32_(0.0f, 0.0f);
         }
-        v += 3;
+        pos += 3;
     }
 }
 
 extern f32 lbl_802011A0, lbl_802011A4;
 void fn_800AE160(u8 *arg0, void *arg1, u8 arg2) {
-    void fn_800A497C(s32, s32, s32, s32, s32);
     void PSMTXIdentity(void *);
     void fn_800B0AD8(void *, f32, f32, f32);
-    void PSMTXConcat(void *, void *, void *);
     void GXLoadPosMtxImm(void *, s32);
-    void GXBegin(s32, s32, s32);
-    f32 n[12];
-    f32 m[12];
-    f32 step, zero, f;
-    s32 pad[1];
+    f32 n[3][4];
+    f32 m[3][4];
+    f32 angle;
+    f32 step;
     u32 i;
-    if (arg2 != 1 && arg2 != 2 && arg2 != 6) {
-        fn_800A497C(0, 0, 0, 0, 0);
-    }
+    effLineSetup(arg2);
     PSMTXIdentity(m);
     fn_800B0AD8(m, *(f32 *)(arg0 + 8), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10));
     PSMTXConcat(arg1, m, m);
     PSMTXIdentity(n);
-    n[3] = m[3];
-    n[7] = m[7];
-    n[11] = m[11];
+    n[0][3] = m[0][3];
+    n[1][3] = m[1][3];
+    n[2][3] = m[2][3];
     GXLoadPosMtxImm(n, 0);
     GXSetLineWidth(arg0[7], 5);
-    step = lbl_802011A0 / (f32)arg0[0x1C];
+    step = 360.0f / (f32)arg0[0x1C];
     GXBegin(0xB0, 0, arg0[0x1C] + 1);
-    f = lbl_8020114C;
-    zero = f;
+    angle = 0.0f;
     for (i = 0; i < arg0[0x1C] + 1; i++) {
-        f32 r = *(f32 *)(arg0 + 0x18);
-        s32 k = ((s32)(lbl_802011A4 * (f32)(s32)f) + 2) >> 2;
-        f32 a = r * lbl_801FF46C[k & 0x3FFF];
-        f32 b = r * lbl_801FF46C[(k + 0x1000) & 0x3FFF];
-        GXWGFifoF.f32 = a;
-        GXWGFifoF.f32 = b;
-        GXWGFifoF.f32 = zero;
-        GXWGFifoF.u32 = *(u32 *)(arg0 + 0x14);
-        GXWGFifoF.f32 = zero;
-        GXWGFifoF.f32 = zero;
-        if (f >= lbl_802011A0) {
-            f -= lbl_802011A0;
+        GXPosition3f32_(*(f32 *)(arg0 + 0x18) * SIN_DEG((s32)angle), *(f32 *)(arg0 + 0x18) * COS_DEG((s32)angle), 0.0f);
+        GXColor1u32_(*(u32 *)(arg0 + 0x14));
+        GXTexCoord2f32_(0.0f, 0.0f);
+        if (angle >= 360.0f) {
+            angle -= 360.0f;
         }
-        f += step;
+        angle += step;
     }
 }
 
@@ -4525,7 +4682,6 @@ void fn_800AEC00(char *arg0) {
     extern s32 *lbl_801FF70C;
     extern void fn_800AAE20(u32);
     extern void fn_800AE6FC(u32, s32);
-    extern unsigned long long __shr2u(unsigned long long, s32);
     BlkEC *p = &lbl_80196940;
     u32 *pd;
     s32 i;
@@ -4534,8 +4690,7 @@ void fn_800AEC00(char *arg0) {
     if (p->a != 0) {
         pd = &p->d;
         m = *(unsigned long long *)(arg0 + 0x20);
-        i = 0;
-        while (m != 0) {
+        for (i = 0; m != 0; i++, m >>= 1) {
             if ((m & 1) != 0) {
                 s32 f = lbl_801FF70C != 0 ? (*lbl_801FF70C & 1) : 0;
                 if (f != 0) {
@@ -4550,8 +4705,6 @@ void fn_800AEC00(char *arg0) {
                     p->d = HSD_CObjGetCurrent();
                 }
             }
-            i++;
-            m = __shr2u(m, 1);
         }
     }
 }
@@ -4779,22 +4932,18 @@ void fn_800AF878(s32 a0, void *a1, s32 a2, s32 a3, f32 off) {
     V3 v[18];
     s32 list[18];
     f32 ang;
-    f32 *w;
-    s32 i;
+    int i;
+
     list[0] = a2;
     for (i = 1; i < 18; i++) list[i] = a3;
     fn_800B083C((f32 *)v);
-    ang = lbl_8020114C;
-    w = (f32 *)v;
+    ang = 0.0f;
     for (i = 0; i < 17; i++) {
-        f32 y = lbl_8020114C;
-        s32 k = ((s32)(lbl_802011A4 * (f32)(s32)ang) + 2) >> 2;
-        w[3] = lbl_802011A8 * lbl_801FF46C[k & 0x3FFF];
-        w[4] = y;
-        w[5] = lbl_802011A8 * lbl_801FF46C[(k + 0x1000) & 0x3FFF];
-        if (ang >= lbl_802011A0) ang -= lbl_802011A0;
-        ang += lbl_802011B0;
-        w += 3;
+        v[i + 1].x = 5.0 * SIN_DEG((s32)ang);
+        v[i + 1].y = 0.0f;
+        v[i + 1].z = 5.0 * COS_DEG((s32)ang);
+        if (ang >= 360.0f) ang -= 360.0f;
+        ang += 22.5f;
     }
     PSMTXCopy(a1, mtx);
     mtx[7] += off;
@@ -4955,7 +5104,16 @@ void fn_800AFE8C(u32 arg0, s32 arg1) {
     }
 }
 
-void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
+static inline Glyph *textGetGlyph(S800B0598 *ctx) {
+    return ctx->i3C;
+}
+
+/* scale from the font's own cell width to the text's character width */
+static inline f32 textGetWidthRatio(S800B0598 *ctx) {
+    return (f32)ctx->c4C / (f32)*(u16 *)(lbl_801FF718 + 0xC);
+}
+
+void fn_800AFFC8(S800B0598 *ctx, u8 *s, s32 arg2) {
     extern u8 *lbl_801FF718;
     extern u32 lbl_801FF714;
     extern u8 *lbl_801FF71C;
@@ -4992,10 +5150,10 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
         GXSetCurrentMtx(0);
         HSD_CObjGetViewingMtx(arg2, m);
         first = 1;
-        ratio = (f32)*(s8 *)(a0 + 0x30) / (f32)*(u16 *)(lbl_801FF718 + 0xC);
+        ratio = textGetWidthRatio(ctx);
         while ((ch = *s) != 0) {
-            if ((*(u32 *)(a0 + 8) & 2) && first) {
-                *(f32 *)(a0 + 0xC) = fn_800B0598(s, a0[0x30], a0[0x31], *(u32 *)(a0 + 8), size);
+            if ((ctx->flags & 2) && first) {
+                ctx->w = fn_800B0598(s, ctx->c4C, ctx->c4D, ctx->flags, size);
                 first = 0;
             }
             switch (ch) {
@@ -5003,13 +5161,13 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
             case 10:
                 first = 1;
                 s++;
-                *(f32 *)(a0 + 0xC) = *(f32 *)(a0 + 0x14);
-                *(f32 *)(a0 + 0x10) += (f32)*(s8 *)(a0 + 0x31);
+                ctx->w = ctx->f30;
+                ctx->y += (f32)ctx->c4D;
                 break;
             default:
-                m[0][3] = *(f32 *)(a0 + 0xC);
-                m[1][3] = *(f32 *)(a0 + 0x10);
-                m[2][3] = (f32)*(s8 *)(a0 + 0x32) - 128.0f;
+                m[0][3] = ctx->w;
+                m[1][3] = ctx->y;
+                m[2][3] = (f32)ctx->c4E - 128.0f;
                 GXLoadPosMtxImm(m, 0);
                 if (lbl_801FF714 & 0xF) {
                     if (lbl_801FF71C != NULL) {
@@ -5038,29 +5196,39 @@ void fn_800AFFC8(u8 *a0, u8 *s, s32 arg2) {
                     fn_800AFE8C(image, 0);
                     tex = uv;
                 }
-                glyph = *(Glyph **)(a0 + 0x20);
+                glyph = textGetGlyph(ctx);
                 GXBegin(0x80, 0, 4);
                 fullUv = lbl_801FECEC;
                 if (lbl_801FF714 & 0xF) {
-                    drawGlyph(glyph, fullUv);
+                    int i;
+                    for (i = 0; i < 4; i++, fullUv++) {
+                        GXPosition2s8_(glyph->pos[i].x, glyph->pos[i].y);
+                        GXWGFifoF.u32 = glyph->color;
+                        GXTexCoord2s8_(fullUv->x, fullUv->y);
+                    }
                 } else {
-                    drawGlyph(glyph, tex);
+                    int i;
+                    for (i = 0; i < 4; i++) {
+                        GXPosition2s8_(glyph->pos[i].x, glyph->pos[i].y);
+                        GXWGFifoF.u32 = glyph->color;
+                        GXTexCoord2s8_(tex[i].x, tex[i].y);
+                    }
                 }
-                if (*(u32 *)(a0 + 8) & 1) {
+                if (ctx->flags & 1) {
                     adv = (f32)width * ratio;
                 } else {
-                    adv = *(s8 *)(a0 + 0x30);
+                    adv = ctx->c4C;
                 }
-                *(f32 *)(a0 + 0xC) += (f32)adv;
+                ctx->w += (f32)adv;
                 break;
             case 32:
-                if (*(u32 *)(a0 + 8) & 1) {
+                if (ctx->flags & 1) {
                     adv = 10.0f * ratio;
                 } else {
-                    adv = *(s8 *)(a0 + 0x30);
+                    adv = ctx->c4C;
                 }
                 s++;
-                *(f32 *)(a0 + 0xC) += (f32)adv;
+                ctx->w += (f32)adv;
                 break;
             }
         }
@@ -5075,6 +5243,7 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     s32 tmp;
     s32 more;
     S800B0598 *saved;
+    S800B0598 *ctx;
     f32 maxW;
     f32 maxH;
     f32 ratio;
@@ -5085,48 +5254,49 @@ f32 fn_800B0598(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
         return 0.0f;
     }
     more = 1;
+    ctx = &s;
     maxW = maxH = z = 0.0f;
-    initTextCtx(&s, arg1, arg2, arg3);
+    initTextCtxFont(ctx, arg1, arg2, arg3, 0);
     saved = lbl_801FF710;
-    lbl_801FF710 = &s;
-    ratio = (f32) s.c4C / (f32) *(u16 *)(lbl_801FF718 + 0xC);
+    lbl_801FF710 = ctx;
+    ratio = (f32) ctx->c4C / (f32) *(u16 *)(lbl_801FF718 + 0xC);
     while (*arg0 != 0 && more != 0) {
-        if (maxW < s.w) {
-            maxW = s.w;
+        if (maxW < ctx->w) {
+            maxW = ctx->w;
         }
         switch (*arg0) {
         case 13:
         case 10:
-            s.w = s.f30;
-            s.y += (f32) s.c4D;
-            if (maxH < s.y) {
-                maxH = s.y;
+            ctx->w = ctx->f30;
+            ctx->y += (f32) ctx->c4D;
+            if (maxH < ctx->y) {
+                maxH = ctx->y;
             }
             more = 0;
             arg0++;
             break;
         default:
             arg0 = OSGetFontWidth(arg0, &tmp);
-            if (s.flags & 1) {
+            if (ctx->flags & 1) {
                 adv = (f32) tmp * ratio;
             } else {
-                adv = s.c4C;
+                adv = ctx->c4C;
             }
-            s.w += (f32) adv;
+            ctx->w += (f32) adv;
             break;
         case 32:
-            if (s.flags & 1) {
+            if (ctx->flags & 1) {
                 adv = 10.0f * ratio;
             } else {
-                adv = s.c4C;
+                adv = ctx->c4C;
             }
             arg0++;
-            s.w += (f32) adv;
+            ctx->w += (f32) adv;
             break;
         }
     }
-    if (maxW < s.w) {
-        maxW = s.w;
+    if (maxW < ctx->w) {
+        maxW = ctx->w;
     }
     lbl_801FF710 = saved;
     arg4[0] = maxW;

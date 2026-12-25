@@ -29,11 +29,17 @@ auto/text_8000984C.c:
 	.sdata2     start:0x802001D0 end:0x80200230
 
 auto/text_8000B108.c:
-	.text       start:0x8000B108 end:0x8000C85C
+	.text       start:0x8000B108 end:0x8000C1BC
 	.sdata2     start:0x80200230 end:0x80200250
 
+auto/text_8000C1BC.c:
+	.text       start:0x8000C1BC end:0x8000C85C
+
 auto/text_8000C85C.c:
-	.text       start:0x8000C85C end:0x8000DDBC
+	.text       start:0x8000C85C end:0x8000D294
+
+auto/text_8000D294.c:
+	.text       start:0x8000D294 end:0x8000DDBC
 
 auto/text_8000DDBC.c:
 	.text       start:0x8000DDBC end:0x8000E92C
@@ -178,8 +184,11 @@ auto/text_8005AD58.c:
 	.sdata2     start:0x80200B30 end:0x80200B40
 
 auto/text_8005C244.c:
-	.text       start:0x8005C244 end:0x8006BEF8
+	.text       start:0x8005C244 end:0x8006BDA8
 	.sdata2     start:0x80200B40 end:0x80200B70
+
+auto/text_8006BDA8.c:
+	.text       start:0x8006BDA8 end:0x8006BEF8
 
 auto/text_8006BEF8.c:
 	.text       start:0x8006BEF8 end:0x8006D608
@@ -297,8 +306,11 @@ auto/text_800E7A18.c:
 	.sdata2     start:0x80201568 end:0x80201578
 
 game/exhvqm4read.c:
-	.text       start:0x800E9068 end:0x800EBEF4
+	.text       start:0x800E9068 end:0x800EB0AC
 	.sdata2     start:0x80201578 end:0x80201590
+
+game/exhvqm4cache.c:
+	.text       start:0x800EB0AC end:0x800EBEF4
 
 Runtime.PPCEABI.H/__va_arg.c:
 	.text       start:0x800EBEF4 end:0x800EBFE8

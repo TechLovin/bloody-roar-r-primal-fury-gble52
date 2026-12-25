@@ -127,7 +127,6 @@ void fn_800BD87C(s32 arg0) {
 }
 
 s32 CARDProbe(void);
-void fn_800BDFE8(s32 arg0);
 s32 fn_800BE6C8(s32);
 s32 CARDUnmount(s32);
 s32 fn_800BD940(s32 arg0) {
@@ -145,6 +144,7 @@ s32 fn_800BD940(s32 arg0) {
 }
 
 s32 fn_800BD9B0(s32 arg0) {
+    extern s32 fn_800BDFE8(s32);
     extern s32 lbl_801FF7C8[2];
     extern s32 lbl_801FF7F8[2];
     s32 *temp_r31;
@@ -176,6 +176,7 @@ s32 fn_800BDA5C(s32 arg0) {
 s32 fn_800BDB24(s32 arg0);
 #pragma auto_inline off
 s32 fn_800BDA80(s32 arg0) {
+    extern s32 fn_800BDFE8(s32);
     if (fn_800BDA5C(arg0) != 0) {
         switch (fn_800BDB24(arg0)) {
         case 0x17:
@@ -334,7 +335,7 @@ u32 fn_800BDDAC(s32 arg0, s32 arg1) {
             case -1:
                 lbl_801FF7F8[arg0] = 2;
                 break;
-            case -2:
+            case -3:
             case -128:
             default:
                 lbl_801FF7F8[arg0] = 3;
@@ -358,7 +359,7 @@ u32 fn_800BDDAC(s32 arg0, s32 arg1) {
             case -1:
                 lbl_801FF7F8[arg0] = 2;
                 break;
-            case -2:
+            case -3:
             case -128:
             default:
                 lbl_801FF7F8[arg0] = 4;
@@ -371,73 +372,65 @@ u32 fn_800BDDAC(s32 arg0, s32 arg1) {
 }
 
 u16 fn_800BDF24(s32 arg0) {
-    extern u16 lbl_801FF7E4[];
-    extern s32 lbl_801FF7F8[];
-    s32 CARDGetEncoding(s32, u16 *);
-    s32 *temp_r30;
-    u16 *temp_r29;
-    s32 var_r28;
+    extern u16 lbl_801FF7E4[2];
+    extern s32 lbl_801FF7F8[2];
+    extern s32 CARDGetEncoding(s32, u16 *);
+    s32 n = 0x7FFFFFFF;
 
-    var_r28 = 0x7FFFFFFF;
-    temp_r29 = lbl_801FF7E4 + arg0;
-    temp_r30 = lbl_801FF7F8 + arg0;
     do {
-        var_r28 -= 1;
-        switch (CARDGetEncoding(arg0, temp_r29)) {
+        n--;
+        switch (CARDGetEncoding(arg0, lbl_801FF7E4 + arg0)) {
         case 0:
-            *temp_r30 = 0;
-            var_r28 = 0;
+            lbl_801FF7F8[arg0] = 0;
+            n = 0;
             break;
         case -1:
-            *temp_r30 = 2;
+            lbl_801FF7F8[arg0] = 2;
             break;
-        case -2:
+        case -3:
         case -128:
         default:
-            *temp_r29 = 0xFFFF;
-            var_r28 = 0;
-            *temp_r30 = 6;
+            lbl_801FF7E4[arg0] = 0xFFFF;
+            lbl_801FF7F8[arg0] = 6;
+            n = 0;
             break;
         }
-    } while (var_r28 != 0);
-    return *temp_r29;
+    } while (n != 0);
+    return lbl_801FF7E4[arg0];
 }
 
-void fn_800BDFE8(s32 arg0) {
-    extern char lbl_801FF7C8;
-    extern char lbl_801FF7F8;
-    s32 *temp_r31;
-    s32 *temp_r30;
+s32 fn_800BDFE8(s32 arg0) {
+    extern s32 lbl_801FF7C8[2];
+    extern s32 lbl_801FF7F8[2];
     s32 var_r28;
-    s32 off;
+    s32 var_r3;
 
-    off = arg0 * 4;
-    temp_r30 = (s32 *)(&lbl_801FF7C8 + off);
     var_r28 = 0x7FFFFFFF;
-    if (*temp_r30 & 4) {
+    if (lbl_801FF7C8[arg0] & 4) {
         fn_800BE6C8(arg0);
     }
-    temp_r31 = (s32 *)(&lbl_801FF7F8 + off);
     do {
         var_r28 -= 1;
-        switch (CARDUnmount(arg0)) {
+        var_r3 = CARDUnmount(arg0);
+        switch (var_r3) {
         case 0:
         case -3:
             var_r28 = 0;
-            *temp_r30 &= ~2;
-            *temp_r31 = 0;
+            lbl_801FF7C8[arg0] &= ~2;
+            lbl_801FF7F8[arg0] = 0;
             break;
         case -1:
-            *temp_r31 = 2;
+            lbl_801FF7F8[arg0] = 2;
             break;
         default:
         case -2:
         case -128:
-            *temp_r31 = 1;
+            lbl_801FF7F8[arg0] = 1;
             var_r28 = 0;
             break;
         }
     } while (var_r28 != 0);
+    return var_r3;
 }
 
 s32 fn_800BE0BC(s32 arg0) {
@@ -555,69 +548,69 @@ void fn_800BE228(s32 arg0) {
     } while (var_r27 != 0);
 }
 
-void fn_800BE328(s32 arg0, s32 arg1) {
+s32 fn_800BE328(s32 arg0, s32 arg1) {
     extern s32 CARDOpen(s32, s32, void *);
-    extern char lbl_801C62B8[];
+    extern s32 lbl_801C62B8[][5];
     extern s32 lbl_801FF7C8[2];
     extern s32 lbl_801FF7E8[2];
     extern s32 lbl_801FF7F8[2];
-    s32 var_r25;
-    s32 *temp_r29;
-    s32 *temp_r28;
-    s32 *temp_r27;
-    s32 *temp_r26;
-    s32 pad;
+    s32 retry = 0x7FFFFFFF;
+    s32 result;
+    s32 fileNo;
 
-    var_r25 = 0x7FFFFFFF;
-    temp_r29 = (s32 *)(lbl_801C62B8 + arg0 * 0x14);
-    temp_r28 = &lbl_801FF7F8[arg0];
-    temp_r27 = &lbl_801FF7E8[arg0];
-    temp_r26 = &lbl_801FF7C8[arg0];
-    pad = 0;
     do {
-        var_r25 -= 1;
-        switch (CARDOpen(arg0, arg1, temp_r29)) {
+        retry -= 1;
+        result = CARDOpen(arg0, arg1, lbl_801C62B8[arg0]);
+        switch (result) {
         case -4:
-            *temp_r28 = 0x10;
-            var_r25 = 0;
+            lbl_801FF7F8[arg0] = 0x10;
+            retry = 0;
             break;
         case 0:
-            var_r25 = 0;
-            *temp_r27 = temp_r29[1];
-            *temp_r26 |= 4;
-            *temp_r28 = 0;
+            fileNo = lbl_801C62B8[arg0][1];
+            lbl_801FF7E8[arg0] = fileNo;
+            lbl_801FF7C8[arg0] |= 4;
+            lbl_801FF7F8[arg0] = 0;
+            retry = 0;
             break;
         case -1:
-            *temp_r28 = 2;
+            lbl_801FF7F8[arg0] = 2;
             break;
         case -6:
-            *temp_r26 |= 0x10;
+            lbl_801FF7C8[arg0] |= 0x10;
         default:
         case -2:
         case -10:
         case -13:
         case -128:
-            *temp_r28 = 1;
-            var_r25 = 0;
+            lbl_801FF7F8[arg0] = 1;
+            retry = 0;
             break;
         }
-    } while (var_r25 != 0);
+    } while (retry != 0);
+    return result;
 }
 
-void fn_800BE454(s32 arg0, s32 arg1) {
+s32 fn_800BE454(s32 arg0, s32 arg1) {
     extern s32 lbl_801FF7C8[2];
     extern s32 lbl_801FF7F8[2];
     s32 CARDFreeBlocks(s32, u32 *, s32 *);
     u32 sp14;
     s32 sp10;
-    s32 var_r28 = 0x7FFFFFFF;
-    s32 *temp_r31 = &lbl_801FF7C8[arg0];
-    s32 *temp_r30 = &lbl_801FF7F8[arg0];
-    u32 lim = arg1 << 13;
+    s32 *temp_r31;
+    s32 *temp_r30;
+    u32 lim;
+    s32 var_r28;
+    s32 result;
 
+    var_r28 = 0x7FFFFFFF;
+    temp_r31 = &lbl_801FF7C8[arg0];
+    temp_r30 = &lbl_801FF7F8[arg0];
+    lim = arg1 << 13;
     do {
         var_r28 -= 1;
-        switch (CARDFreeBlocks(arg0, &sp14, &sp10)) {
+        result = CARDFreeBlocks(arg0, &sp14, &sp10);
+        switch (result) {
         case 0:
             var_r28 = 0;
             if (sp10 <= 0) {
@@ -643,31 +636,36 @@ void fn_800BE454(s32 arg0, s32 arg1) {
             break;
         }
     } while (var_r28 != 0);
+    return result;
 }
 
 s32 fn_800BE570(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 CARDGetResultCode(s32);
     extern s32 CARDCreateAsync(s32, s32, s32, void *, s32);
     extern u8 lbl_801C62B8[];
-    extern u32 lbl_801FF7C8;
-    extern s32 lbl_801FF7D4;
-    extern s32 lbl_801FF7E8;
-    extern s32 lbl_801FF7F8;
-    s32 *temp_r26;
-    u32 *temp_r27;
-    s32 var_r24;
-    s32 var_r25;
-    s32 var_r3;
+    extern s32 lbl_801FF7C8[2];
+    extern s32 lbl_801FF7D4[2];
+    extern s32 lbl_801FF7E8[2];
+    extern s32 lbl_801FF7F8[2];
     u8 *temp_r30;
+    s32 *temp_r29;
+    s32 *temp_r28;
+    s32 *temp_r27;
+    s32 *temp_r26;
+    s32 var_r25;
+    s32 var_r24;
+    s32 var_r3;
 
-    temp_r30 = lbl_801C62B8 + arg0 * 0x14;
     var_r24 = 0x7FFFFFFF;
-    temp_r27 = &lbl_801FF7C8 + arg0;
-    temp_r26 = &lbl_801FF7F8 + arg0;
+    temp_r30 = lbl_801C62B8 + arg0 * 0x14;
+    temp_r29 = &lbl_801FF7D4[arg0];
+    temp_r28 = &lbl_801FF7E8[arg0];
+    temp_r27 = &lbl_801FF7C8[arg0];
+    temp_r26 = &lbl_801FF7F8[arg0];
     var_r25 = 1;
     do {
         if (var_r25 != 0) {
-            var_r3 = CARDCreateAsync(arg0, arg1, arg2 * *(&lbl_801FF7D4 + arg0), temp_r30, 0);
+            var_r3 = CARDCreateAsync(arg0, arg1, arg2 * *temp_r29, temp_r30, 0);
         } else {
             var_r3 = CARDGetResultCode(arg0);
         }
@@ -679,7 +677,7 @@ s32 fn_800BE570(s32 arg0, s32 arg1, s32 arg2) {
                 var_r25 = 0;
             } else {
                 var_r24 = 0;
-                *(&lbl_801FF7E8 + arg0) = *(s32 *)(temp_r30 + 4);
+                *temp_r28 = *(s32 *)(temp_r30 + 4);
                 *temp_r27 |= 4;
             }
             *temp_r26 = 0;
@@ -691,6 +689,9 @@ s32 fn_800BE570(s32 arg0, s32 arg1, s32 arg2) {
             *temp_r27 |= 0x10;
         default:
         case -3:
+        case -7:
+        case -8:
+        case -9:
         case -12:
         case -128:
             *temp_r26 = 1;
@@ -736,9 +737,9 @@ s32 fn_800BE6C8(s32 arg0) {
         case -1:
             *temp_r28 = 2;
             break;
-        case -2:
-        case -128:
         default:
+        case -3:
+        case -128:
             *temp_r28 = 1;
             var_r27 = 0;
             break;
@@ -801,6 +802,15 @@ void fn_800BEDA4();
 
 static inline void SetField2(u16 *f, s32 sh, s32 v) {
     *f = (*f & ~(3 << sh)) | (v << sh);
+}
+
+/* Sets every bit of a field. */
+static inline void FillField2(u16 *f, s32 sh, s32 mask) {
+    s32 bits = *f;
+    mask <<= sh;
+    bits &= ~mask;
+    bits |= mask;
+    *f = bits;
 }
 
 s32 CARDSetStatusAsync(s32, s32, void *, s32);
@@ -942,34 +952,30 @@ s32 fn_800BEBA4(s32 arg0) {
     extern M2C_UNK lbl_801FF7E8;
     extern M2C_UNK lbl_801FF7F8;
     s32 temp_r3;
-    s32 *temp_r28;
-    s32 *temp_r29;
     s32 var_r27;
 
     var_r27 = 0x7FFFFFFF;
-    if (!(*(s32 *)(&lbl_801FF7C8 + arg0) & 4) || (temp_r28 = (s32 *)(&lbl_801FF7E8 + arg0), *temp_r28 == -1)) {
-        *(s32 *)(&lbl_801FF7F8 + arg0) = 0x15;
+    if (!((&lbl_801FF7C8)[arg0] & 4) || (&lbl_801FF7E8)[arg0] == -1) {
+        (&lbl_801FF7F8)[arg0] = 0x15;
         return 0;
     }
-    temp_r29 = (s32 *)(&lbl_801FF7F8 + arg0);
     do {
         var_r27 -= 1;
-        temp_r3 = CARDGetStatus(arg0, *temp_r28, lbl_801C61E0 + arg0 * 0x6C);
+        temp_r3 = CARDGetStatus(arg0, (&lbl_801FF7E8)[arg0], lbl_801C61E0 + arg0 * 0x6C);
         switch (temp_r3) {
         case 0:
-            *temp_r29 = 0;
+            (&lbl_801FF7F8)[arg0] = 0;
             var_r27 = 0;
             break;
         case -1:
-            *temp_r29 = 2;
+            (&lbl_801FF7F8)[arg0] = 2;
             break;
-        case -2:
-        case -3:
         case -4:
+        case -3:
         default:
         case -10:
         case -128:
-            *temp_r29 = 1;
+            (&lbl_801FF7F8)[arg0] = 1;
             var_r27 = 0;
             break;
         }
@@ -1054,11 +1060,9 @@ void fn_800BEDA4(u8 *p, u8 *b, u32 flags, u8 *dst) {
         case 2:
             SetField2((u16 *)(p + 0x36), sh, 2);
             break;
-        case 3: {
-            s32 m = 3 << sh;
-            *(u16 *)(p + 0x36) = (~m & *(u16 *)(p + 0x36)) | m;
+        case 3:
+            FillField2((u16 *)(p + 0x36), sh, 3);
             break;
-        }
         }
     }
     if (i != 8) {
@@ -1218,32 +1222,31 @@ s32 fn_800BF280(u8 *arg0, s32 arg1) {
     s32 **r;
     s32 k = 2;
     s32 t;
-    Tbl80197A98 *b = &lbl_80197A98;
     switch (arg1 & 3) {
     default:
         *(s32 *)(arg0 + 0x144) = 0;
         *(s32 *)(arg0 + 0x148) = 0;
         break;
     case 1:
-        fn_800BF6CC((s32)b + 0x330, 2);
-        if (b->h[2] == 0) return 0;
-        r = (s32 **)TEXGet((void *)b->h[k], 0);
+        fn_800BF6CC((s32)"/cmn/gamecube.tpl", 2);
+        if ((u32)cardTextures[2] == 0) return 0;
+        r = (s32 **)TEXGet((void *)cardTextures[k], 0);
         if (r == 0) return 0;
         *(s32 *)(arg0 + 0x144) = (*r)[2];
         *(s32 *)(arg0 + 0x148) = 0;
         break;
     case 2:
-        fn_800BF6CC((s32)b + 0x344, 2);
-        if (b->h[2] == 0) return 0;
-        r = (s32 **)TEXGet((void *)b->h[k], 0);
+        fn_800BF6CC((s32)"/cmn/bannerc.tpl", 2);
+        if ((u32)cardTextures[2] == 0) return 0;
+        r = (s32 **)TEXGet((void *)cardTextures[k], 0);
         if (r == 0) return 0;
         *(s32 *)(arg0 + 0x144) = r[0][2];
         *(s32 *)(arg0 + 0x148) = r[1][2];
         break;
     case 3:
-        fn_800BF6CC((s32)b + 0x358, 2);
-        if (b->h[2] == 0) return 0;
-        r = (s32 **)TEXGet((void *)b->h[k], 0);
+        fn_800BF6CC((s32)"/cmn/banner.tpl", 2);
+        if ((u32)cardTextures[2] == 0) return 0;
+        r = (s32 **)TEXGet((void *)cardTextures[k], 0);
         if (r == 0) return 0;
         *(s32 *)(arg0 + 0x144) = (*r)[2];
         *(s32 *)(arg0 + 0x148) = 0;
@@ -1253,31 +1256,31 @@ s32 fn_800BF280(u8 *arg0, s32 arg1) {
     arg1 = 3;
     switch (t) {
     default:
-        fn_800BF6CC((s32)b + 0x368, 3);
-        if (b->h[3] == 0) return 0;
+        fn_800BF6CC((s32)"/cmn/testicon.tpl", 3);
+        if ((u32)cardTextures[3] == 0) return 0;
         *(s32 *)(arg0 + 0x140) = 1;
-        r = (s32 **)TEXGet((void *)b->h[arg1], 0);
+        r = (s32 **)TEXGet((void *)cardTextures[arg1], 0);
         if (r == 0) return 0;
         *(s32 *)(arg0 + 0x14C) = (*r)[2];
         *(s32 *)(arg0 + 0x16C) = 0;
         return 3;
     case 16:
-        fn_800BF6CC((s32)b + 0x37C, 3);
-        if (b->h[3] == 0) return 0;
+        fn_800BF6CC((s32)"/cmn/icon.tpl", 3);
+        if ((u32)cardTextures[3] == 0) return 0;
         *(s32 *)(arg0 + 0x140) = 8;
         for (i = 0; i < *(u32 *)(arg0 + 0x140); i++) {
-            r = (s32 **)TEXGet((void *)((u32 (*)[1])b->h)[arg1][0], i);
+            r = (s32 **)TEXGet((void *)((u32 (*)[1])cardTextures)[arg1][0], i);
             if (r == 0) return 0;
             *(s32 *)(arg0 + 0x14C + i * 4) = (*r)[2];
         }
         *(s32 *)(arg0 + 0x16C) = r[1][2];
         return 0xAAAA;
     case 32:
-        fn_800BF6CC((s32)b + 0x38C, 3);
-        if (b->h[3] == 0) return 0;
+        fn_800BF6CC((s32)"/cmn/icon1.tpl", 3);
+        if ((u32)cardTextures[3] == 0) return 0;
         *(s32 *)(arg0 + 0x140) = 4;
         for (i = 0; i < *(u32 *)(arg0 + 0x140); i++) {
-            r = (s32 **)TEXGet((void *)((u32 (*)[1])b->h)[arg1][0], i);
+            r = (s32 **)TEXGet((void *)((u32 (*)[1])cardTextures)[arg1][0], i);
             if (r == 0) return 0;
             *(s32 *)(arg0 + 0x14C + i * 4) = (*r)[2];
         }
@@ -1291,21 +1294,20 @@ s32 fn_800BF5A8(u8 *arg0) {
     s32 **r;
     s32 k = 0;
     s32 z = 0;
-    u32 *b = (u32 *)&lbl_80197A98;
     *(s32 *)(arg0 + 0x144) = z;
     *(s32 *)(arg0 + 0x148) = z;
-    fn_800BF6CC((s32)&lbl_80197A98 + 0x39C, k);
-    if (b[200] == 0) return 0;
-    r = (s32 **)TEXGet((void *)b[k + 200], 0);
+    fn_800BF6CC((s32)"cmn/banner.tpl", k);
+    if ((u32)cardTextures[0] == 0) return 0;
+    r = (s32 **)TEXGet((void *)cardTextures[k], 0);
     if (r == 0) return 0;
     k = 1;
     *(s32 *)(arg0 + 0x144) = (*r)[2];
     *(s32 *)(arg0 + 0x148) = z;
-    fn_800BF6CC((s32)&lbl_80197A98 + 0x3AC, k);
-    if (b[201] == 0) return 0;
+    fn_800BF6CC((s32)"cmn/icon.tpl", k);
+    if ((u32)cardTextures[1] == 0) return 0;
     *(s32 *)(arg0 + 0x140) = 8;
     for (i = 0; i < *(s32 *)(arg0 + 0x140); i++) {
-        r = (s32 **)TEXGet((void *)b[k + 200], i);
+        r = (s32 **)TEXGet((void *)cardTextures[k], i);
         if (r == 0) return 0;
         *(s32 *)(arg0 + 0x14C + i * 4) = (*r)[2];
     }
@@ -2106,7 +2108,7 @@ s32 fn_800C045C(s32 arg0) {
 s32 fn_800C0D64(void *p, u32 arg1) {
     struct S { s32 state; s32 unk4; s16 unk8; u8 pad[0xE]; s32 unk18; u8 pad2[4]; s32 unk20; s32 unk24; };
     struct Q { u8 pad[0x24]; u32 u24; u8 pad2[0x10]; u32 u38; };
-    extern void fn_800077F8(void *);
+    extern void fn_800077F8(void *, void *);
     extern void *fn_80007870(void *, s32);
     extern void fn_800085D0(void *);
     extern void fn_800BD87C(s32);
@@ -2373,7 +2375,7 @@ c4:
         lbl_801FED98.a &= ~3;
         lbl_801FED98.a |= 4;
         if (lbl_801FF800 != NULL) {
-            fn_800077F8(lbl_801A8760);
+            fn_800077F8(lbl_801A8760, lbl_801FF800);
             lbl_801FF800 = NULL;
         }
         arg0->state = 0xF1;
@@ -2393,7 +2395,6 @@ void fn_800C1678(s32 arg0) {
 
 extern s32 fn_800BDA80(s32);
 extern s32 fn_800C3F88(s32);
-extern void fn_800BDFE8(s32);
 extern void fn_800C4480(s32, s32, s32);
 
 #pragma push
@@ -2418,11 +2419,12 @@ s32 fn_800C16C0(S800C16C0 *s, u32 cmd, s32 *p) {
         s->f8 = t;
         if (t <= 0) {
             s->f0++;
+        } else {
+            fn_800C4480(0, 0x28, 8);
+            fn_800C4480(0, 0x15, 0);
             break;
         }
-        fn_800C4480(0, 0x28, 8);
-        fn_800C4480(0, 0x15, 0);
-        break;
+        /* fallthrough */
     case 2:
         if (fn_800BDA80(0)) {
             s->f8 = 0;
@@ -2840,8 +2842,249 @@ s32 fn_800C2104(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
 }
 #pragma pop
 
-int fn_800C26F0(int *a, unsigned b, int *c, void *d) { return 0; }
-
+#pragma push
+#pragma auto_inline off
+s32 fn_800C26F0(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
+    extern s32 lbl_801FF814;
+    extern s32 fn_800C420C();
+    extern u32 fn_800BDB54(s32);
+    extern void fn_800BE7BC(s32, void *);
+    s32 r;
+    u32 btn;
+    switch (arg1) {
+    case 0:
+        *(u32 *)(lbl_801A8D78 + 0x1370) |= 4;
+        fn_800C4480(0, 0xE, 8);
+        if (fn_800BDA80(0) != 0) {
+            arg0->timer = 0;
+            return 1;
+        }
+        fn_800BE454(0, 3);
+        switch (fn_800BDB24(0)) {
+        case 0:
+            arg0->state++;
+            break;
+        case 1:
+        default:
+            fn_800BDFE8(0);
+            *arg2 = 0x42;
+            arg0->state += 0xC;
+            break;
+        case 0x11:
+            fn_800BDFE8(0);
+            *arg2 = 0x38;
+            arg0->state += 0xC;
+            break;
+        case 0x12:
+            fn_800BDFE8(0);
+            *arg2 = 0x3A;
+            arg0->state += 0xC;
+            break;
+        }
+        arg0->timer = 0;
+        break;
+    case 1:
+        if (fn_800BDA80(0) != 0) {
+            arg0->timer = 0;
+            return 1;
+        }
+        fn_800C4480(0, 0x24, 8);
+        if (arg0->timer != 0) {
+            fn_800C4480(0, 2, 0);
+        } else {
+            fn_800C4480(0, 3, 0);
+        }
+        btn = lbl_801A8C34[10];
+        if (btn & 0x40001) {
+            arg0->timer = 1;
+        } else if (btn & 0x80002) {
+            arg0->timer = 0;
+        } else if (btn & 0x100) {
+            if (arg0->timer != 0) {
+                arg0->state++;
+            } else {
+                fn_800BDFE8(0);
+                arg0->state = 0xF0;
+            }
+        } else if (btn & 0x200) {
+            if (arg0->timer != 0) {
+                arg0->timer = 0;
+            } else {
+                fn_800BDFE8(0);
+                arg0->state = 0xF0;
+            }
+        }
+        break;
+    case 2:
+        if (fn_800BDA80(0) != 0) {
+            arg0->timer = 0;
+            return 1;
+        }
+        arg0->timer = 0x1E;
+        fn_800C4480(0, 0x23, 8);
+        fn_800C4480(0, 0x15, 0);
+        arg0->state++;
+        break;
+    case 3:
+        if (--arg0->timer <= 0) {
+            arg0->state++;
+        } else {
+            fn_800C4480(0, 0x23, 8);
+            fn_800C4480(0, 0x15, 0);
+            break;
+        }
+        /* fallthrough */
+    case 4:
+        fn_800C4480(0, 0x23, 8);
+        fn_800C4480(0, 0x15, 0);
+        if (fn_800BDA80(0) != 0) {
+            arg0->timer = 0;
+            return 1;
+        }
+        r = fn_800C420C(0, cardFileName, 3);
+        *arg2 = r;
+        if (r != 0) {
+            fn_800BDFE8(0);
+            arg0->timer = 0;
+            arg0->state += 8;
+        } else {
+            arg0->state++;
+        }
+        break;
+    case 5:
+        fn_800C4480(0, 0x23, 8);
+        fn_800C4480(0, 0x15, 0);
+        if (fn_800BDA80(0) != 0) {
+            arg0->timer = 0;
+            return 1;
+        }
+        fn_800BEBA4(0);
+        if (fn_800BDB24(0) != 0) {
+            arg0->state += 8;
+        } else {
+            arg0->state++;
+        }
+        break;
+    case 6:
+        fn_800C4480(0, 0x23, 8);
+        fn_800C4480(0, 0x15, 0);
+        if (fn_800BDA80(0) != 0) {
+            arg0->timer = 0;
+            return 1;
+        }
+        lbl_801FF814 = fn_80007870(lbl_801A8760, fn_800BDB44(0) * 3);
+        if ((u32)lbl_801FF814 != 0) {
+            memset((void *)lbl_801FF814, 0, fn_800BDB44(0) * 3);
+            if (fn_800BDB54(0) == 1) {
+                r = fn_800BF5A8((u8 *)&cardHeaderExtreme);
+                *arg2 = fn_800BF068(0, &cardHeaderExtreme, r, lbl_801FF814, fn_800BDB44(0) * 2);
+                releaseCardTextures();
+            } else {
+                r = fn_800BF5A8((u8 *)&cardHeaderPrimalFury);
+                *arg2 = fn_800BF068(0, &cardHeaderPrimalFury, r, lbl_801FF814, fn_800BDB44(0) * 2);
+                releaseCardTextures();
+            }
+            if (*arg2 != 0) {
+                fn_800077F8(lbl_801A8760, lbl_801FF814);
+                arg0->state += 7;
+            } else {
+                arg0->state++;
+            }
+        } else {
+            arg0->state += 7;
+        }
+        break;
+    case 7:
+        fn_800C4480(0, 0x1C, 8);
+        fn_800C4480(0, 0x15, 0);
+        if (fn_800BDA80(0) != 0) {
+            fn_800077F8(lbl_801A8760, lbl_801FF814);
+            arg0->timer = 0;
+            return 1;
+        }
+        r = lbl_801FF814 + fn_800BDB44(0) * 2;
+        memset((void *)r, 0, fn_800BDB44(0));
+        fn_80022344();
+        memcpy(arg3, lbl_801AA6A0, 0x954);
+        DCStoreRange(arg3, 0x954);
+        memcpy((void *)r, arg3, fn_800BDB44(0));
+        *(s32 *)(r + 0x1FFC) = fn_800C3D4C((u8 *)r, fn_800BDB44(0) - 4);
+        DCStoreRange((void *)r, fn_800BDB44(0));
+        *arg2 = fn_800C43B0(0, lbl_801FF814, 3, 0);
+        if (fn_800BDB24(0) != 0) {
+            fn_800077F8(lbl_801A8760, lbl_801FF814);
+            arg0->state += 6;
+        } else {
+            arg0->count = 0x258;
+            arg0->state++;
+        }
+        break;
+    case 8:
+        if (fn_800BDA80(0) != 0) {
+            fn_800077F8(lbl_801A8760, lbl_801FF814);
+            arg0->timer = 0;
+            return 1;
+        }
+        fn_800C4480(0, 0x1C, 8);
+        fn_800C4480(0, 0x15, 0);
+        r = fn_800C43D4(0, lbl_801FF814, 3, 0);
+        *arg2 = r;
+        if (r != 0) {
+            if (*arg2 == 0x16) {
+                if (--arg0->count > 0) break;
+                fn_800077F8(lbl_801A8760, lbl_801FF814);
+                arg0->state += 5;
+            } else {
+                fn_800077F8(lbl_801A8760, lbl_801FF814);
+                arg0->state += 5;
+            }
+        } else {
+            fn_800077F8(lbl_801A8760, lbl_801FF814);
+            arg0->state++;
+        }
+        break;
+    case 9:
+        fn_800C4480(0, 0x1C, 8);
+        fn_800C4480(0, 0x15, 0);
+        if (fn_800BDA80(0) != 0) {
+            arg0->timer = 0;
+            return 1;
+        }
+        fn_800BECA4(0);
+        if (fn_800BDB24(0) != 0) {
+            arg0->state += 4;
+        } else {
+            fn_800BEBA4(0);
+            *(s32 *)((u8 *)&lbl_801FED98 + 4) = *(s32 *)((u8 *)fn_800BDB64(0) + 0x24);
+            fn_800BE6C8(0);
+            fn_800BDFE8(0);
+            fn_80021D60(0);
+            arg0->timer = 0x3C;
+            arg0->state++;
+        }
+        break;
+    case 10:
+        fn_800C4480(0, 0x1E, 8);
+        if (arg0->timer == 0 || --arg0->timer <= 0) {
+            return -2;
+        }
+        break;
+    case 12:
+        return 2;
+    case 13:
+        fn_800BE6C8(0);
+        fn_800BE7BC(0, cardFileName);
+        fn_800BDFE8(0);
+        *arg2 = 0x42;
+        arg0->timer = 0;
+        arg0->state--;
+        break;
+    case 11:
+        break;
+    }
+    return 0;
+}
+#pragma pop
 s32 fn_800C2FE4(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
     extern s32 fn_800C3DD0(s32);
     extern s32 fn_800C3E04(s32);
@@ -3487,9 +3730,10 @@ s32 fn_800C4304(s32 a, s32 b, s32 c, s32 d) {
     default:
     case 1:
         switch (r) {
+        case -10:
+        case -11:
         case -14:
         case -128:
-        case -11:
         default:
             ret = 0x1A;
             break;
@@ -3521,10 +3765,18 @@ s32 fn_800C43D4(s32 a, s32 b, s32 c, s32 d) {
     default:
     case 1:
         switch (r) {
-        case -128:
+        case -1:
+        case -2:
+        case -3:
+        case -4:
+        case -6:
+        case -7:
+        case -8:
+        case -9:
+        case -10:
+        case -11:
         case -14:
-        case -13:
-        case -12:
+        case -128:
         default:
             ret = 0x1F;
             break;
@@ -3537,7 +3789,502 @@ s32 fn_800C43D4(s32 a, s32 b, s32 c, s32 d) {
     return ret;
 }
 
-void fn_800C4480(s32 a, s32 b, s32 c) {
+void fn_800C4480(s32 slot, s32 msg, s32 arg2) {
+    extern u32 lbl_801FED98;
+    extern int sprintf(char *, const char *, ...);
+    extern char *strcat(char *, const char *);
+    extern s32 CARDFreeBlocks(s32, s32 *, s32 *);
+    extern void fn_800A5ED8(s32, s32);
+    extern void fn_800A600C(s16, s16);
+    extern void fn_800A6038(s16, s16);
+    extern void fn_800A6050(s32);
+    extern void fn_800A6218(void);
+    extern void fn_800A6BB0(const char *);
+    extern void fn_800A71CC(u8, u8);
+    extern void fn_800A7268(u8);
+    extern void fn_800A73DC(u32);
+    extern void fn_800A76F0(s16, s16);
+    extern void fn_800A77B4(s32);
+    extern void fn_800A7960(u8);
+    extern void fn_800A7A8C(u32);
+    extern void fn_800A7B30(u32);
+    extern f32 fn_800B0598(char *, u8, u8, u32, f32 *);
+    char text[0x100];
+    char text2[0x100];
+    f32 extent[2];
+    s32 freeBytes;
+    s32 freeFiles;
+    s32 size;
+    s32 ofs = 0;
+    s32 japanese;
+    s32 x;
+    s32 y;
+    s32 flags;
+
+    if (msg == 0) {
+        return;
+    }
+    if (*(s32 *)(lbl_801A8D78 + 0x1368) == 0) {
+        flags = arg2 | 1;
+        x = 0x10;
+        y = 0xB4;
+        japanese = 1;
+    } else {
+        flags = arg2 | 1;
+        x = 0x10;
+        y = 0xB4;
+        japanese = 0;
+    }
+    text[0] = 0;
+    text2[0] = 0;
+    switch (msg) {
+    case 0x1:
+        if (japanese) {
+            sprintf(text, "\x97\x70\x88\xd3\x81\x48\n");
+        } else {
+            sprintf(text, "Ready?\n");
+        }
+        break;
+    case 0x2:
+    case 0x3:
+        if (japanese) {
+            sprintf(text, "\x82\xcd\x82\xa2\x81\x40");
+            sprintf(text2, "\x82\xa2\x82\xa2\x82\xa6");
+        } else {
+            sprintf(text, "YES");
+            sprintf(text2, "NO");
+        }
+        break;
+    case 0x4:
+    case 0x5:
+        if (japanese) {
+            sprintf(text, "\x82\xcd\x82\xb6\x82\xdf\x82\xe9\x81\x40");
+            sprintf(text2, "\x8a\xc7\x97\x9d\x89\xe6\x96\xca\x82\xd6");
+        } else {
+            sprintf(text, "CONTINUE WITHOUT SAVING");
+            sprintf(text2, "   MANAGE MEMORY CARD");
+        }
+        break;
+    case 0x6:
+    case 0x7:
+    case 0xC:
+        if (japanese) {
+            sprintf(text, "\x91\xb1\x82\xaf\x82\xe9");
+            sprintf(text2, "\x8d\xc4\x8e\x8e\x8d\x73");
+        } else {
+            sprintf(text, "CONTINUE WITHOUT SAVING");
+            sprintf(text2, "         RETRY");
+        }
+        break;
+    case 0x8:
+    case 0x9:
+        if (japanese) {
+            sprintf(text, "\x82\xcd\x82\xa2\x81\x40");
+            sprintf(text2, "\x82\xa2\x82\xa2\x82\xa6");
+        } else {
+            ofs = -0x5A;
+            sprintf(text, "                 FORMAT");
+            sprintf(text2, "CONTINUE WITHOUT SAVING");
+        }
+        break;
+    case 0xA:
+    case 0xB:
+        if (japanese) {
+            sprintf(text, "\x82\xcd\x82\xa2\x81\x40");
+            sprintf(text2, "\x82\xa2\x82\xa2\x82\xa6");
+        } else {
+            sprintf(text, "FORMAT");
+            sprintf(text2, "  NO");
+        }
+        break;
+    case 0xD:
+        sprintf(text, "OK");
+        break;
+    case 0xE:
+        if (japanese) {
+            sprintf(text, "\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xf0\x83\x60\x83\x46\x83\x62\x83\x4e\x82\xb5\x82\xc4\x82\xa2\x82\xdc\x82\xb7\n");
+        } else {
+            sprintf(text, "Checking Memory Card.\n");
+        }
+        break;
+    case 0xF:
+        CARDFreeBlocks(slot, &freeBytes, &freeFiles);
+        if (japanese) {
+            sprintf(text, "\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68 (\x8b\xf3\x82\xab\x97\x65\x97\xca:%dKB)\n", freeBytes);
+        } else {
+            sprintf(text, "This Memory Card has %dKB of free space.\n", freeBytes);
+        }
+        break;
+    case 0x10:
+    case 0x11:
+    case 0x12:
+        if (japanese) {
+            sprintf(text, "\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xaa\x8c\xa9\x82\xc2\x82\xa9\x82\xe8\x82\xdc\x82\xb9\x82\xf1\n");
+        } else {
+            sprintf(text, "No Memory Card in Memory Card Slot A.\n");
+        }
+    case 0x13:
+        if (japanese) {
+            strcat(text, "\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xf0 \x83\x58\x83\x8d\x83\x62\x83\x67");
+            if (slot != 0) {
+                strcat(text, "\x82\x61");
+            } else {
+                strcat(text, "\x82\x60");
+            }
+            strcat(text, "\x82\xc9\x8d\xb7\x82\xb5\x82\xc4\x82\xad\x82\xbe\x82\xb3\x82\xa2\n");
+        } else {
+            strcat(text, "Please insert a Memory Card into Memory Card Slot A.\n");
+        }
+        break;
+    case 0x14:
+        if (japanese) {
+            sprintf(text, "\x82\xc8\x82\xa2\n");
+        } else {
+            sprintf(text, "NOTHING\n");
+        }
+        break;
+    case 0x15:
+        if (japanese) {
+            sprintf(text, "\x93\x64\x8c\xb9\x82\xf0\x90\xd8\x82\xc1\x82\xbd\x82\xe8\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xf0\x94\xb2\x82\xa2\x82\xbd\x82\xe8\x82\xb5\x82\xc8\x82\xa2\x82\xc5\x82\xad\x82\xbe\x82\xb3\x82\xa2\n");
+        } else {
+            sprintf(text, "Do not remove the Memory Card or turn the power off.\n");
+        }
+        break;
+    case 0x17:
+    case 0x18:
+        if (japanese) {
+            sprintf(text, "\x83\x8d\x81\x5b\x83\x68\x92\x86\x82\xc5\x82\xb7\n");
+        } else {
+            sprintf(text, "Loading. Please wait.\n");
+        }
+        break;
+    case 0x19:
+        if (japanese) {
+            sprintf(text, "\x83\x8d\x81\x5b\x83\x68\x82\xaa\x96\xb3\x8e\x96\x8f\x49\x97\xb9\x82\xb5\x82\xdc\x82\xb5\x82\xbd\n");
+        } else {
+            sprintf(text, "Loading completed.\n");
+        }
+        break;
+    case 0x1A:
+        if (japanese) {
+            sprintf(text, "\x83\x8d\x81\x5b\x83\x68\x82\xc9\x8e\xb8\x94\x73\x82\xb5\x82\xdc\x82\xb5\x82\xbd\n");
+        } else {
+            sprintf(text, "Load failed.\n");
+        }
+        break;
+    case 0x1B:
+        if (japanese) {
+            sprintf(text, "\x83\x8d\x81\x5b\x83\x68\x82\xb5\x82\xdc\x82\xb7\x82\xa9\x81\x48\n");
+        } else {
+            sprintf(text, "Load BLOODY ROAR: PRIMAL FURY data?\n");
+        }
+        break;
+    case 0x1C:
+    case 0x1D:
+        if (japanese) {
+            sprintf(text, "\x83\x5a\x81\x5b\x83\x75\x92\x86\x82\xc5\x82\xb7\n");
+        } else {
+            sprintf(text, "Saving. Please wait.\n");
+        }
+        break;
+    case 0x1E:
+        if (japanese) {
+            sprintf(text, "\x83\x5a\x81\x5b\x83\x75\x82\xaa\x96\xb3\x8e\x96\x8f\x49\x97\xb9\x82\xb5\x82\xdc\x82\xb5\x82\xbd\n");
+        } else {
+            sprintf(text, "Saving completed.\n");
+        }
+        break;
+    case 0x1F:
+        if (japanese) {
+            sprintf(text, "\x83\x5a\x81\x5b\x83\x75\x82\xc9\x8e\xb8\x94\x73\x82\xb5\x82\xdc\x82\xb5\x82\xbd\n");
+        } else {
+            sprintf(text, "Save failed.\n");
+        }
+        break;
+    case 0x20:
+        if (japanese) {
+            sprintf(text, "\x83\x5a\x81\x5b\x83\x75\x82\xb5\x82\xdc\x82\xb7\x82\xa9\x81\x48\n");
+        } else {
+            sprintf(text, "Would you like to save?\n");
+        }
+        break;
+    case 0x21:
+        if (japanese) {
+            sprintf(text, "\x83\x5a\x81\x5b\x83\x75\x83\x66\x81\x5b\x83\x5e\x82\xcd\x8a\xf9\x82\xc9\x91\xb6\x8d\xdd\x82\xb5\x82\xdc\x82\xb7\x81\x42\n\x8f\xe3\x8f\x91\x82\xab\x82\xb5\x82\xdc\x82\xb7\x82\xa9\x81\x48\n");
+        } else {
+            sprintf(text, "BLOODY ROAR: PRIMAL FURY save data already exists.\nOverwrite save data?\n");
+        }
+        break;
+    case 0x22:
+        if (japanese) {
+            sprintf(text, "\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xaa\x8c\xf0\x8a\xb7\x82\xb3\x82\xea\x82\xc4\x82\xa2\x82\xdc\x82\xb7\x81\x42\n");
+        } else {
+            sprintf(text, "Memory Card in Memory Card Slot A has been changed.\n");
+        }
+        break;
+    case 0x23:
+        if (japanese) {
+            sprintf(text, "\x83\x66\x81\x5b\x83\x5e\x82\xf0\x8d\xec\x90\xac\x92\x86\x82\xc5\x82\xb7\n");
+        } else {
+            sprintf(text, "Creating BLOODY ROAR: PRIMAL FURY save data.\nPlease wait.\n");
+        }
+        break;
+    case 0x24:
+        if (japanese) {
+            sprintf(text, "\x83\x66\x81\x5b\x83\x5e\x82\xf0\x8d\xec\x90\xac\x82\xb5\x82\xdc\x82\xb7\x82\xa9\x81\x48\n");
+        } else {
+            sprintf(text, "Create BLOODY ROAR: PRIMAL FURY save data?\n");
+        }
+        break;
+    case 0x25:
+    case 0x26:
+    case 0x27:
+        if (japanese) {
+            sprintf(text, "\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xaa\x83\x74\x83\x48\x81\x5b\x83\x7d\x83\x62\x83\x67\x82\xb3\x82\xea\x82\xc4\x82\xa2\x82\xdc\x82\xb9\x82\xf1\n");
+        } else {
+            sprintf(text, "Memory Card in Memory Card Slot A is not formatted.\n");
+        }
+        break;
+    case 0x28:
+    case 0x29:
+        if (japanese) {
+            sprintf(text, "\x83\x74\x83\x48\x81\x5b\x83\x7d\x83\x62\x83\x67\x92\x86\x82\xc5\x82\xb7\n");
+        } else {
+            sprintf(text, "Formatting Memory Card. Please wait.\n");
+        }
+        break;
+    case 0x2A:
+    case 0x2B:
+        if (japanese) {
+            sprintf(text, "\x83\x74\x83\x48\x81\x5b\x83\x7d\x83\x62\x83\x67\x82\xaa\x96\xb3\x8e\x96\x8f\x49\x97\xb9\x82\xb5\x82\xdc\x82\xb5\x82\xbd\n");
+        } else {
+            sprintf(text, "Formatting completed.\n");
+        }
+        break;
+    case 0x2C:
+    case 0x2D:
+        if (japanese) {
+            sprintf(text, "\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xcd\x83\x74\x83\x48\x81\x5b\x83\x7d\x83\x62\x83\x67\x82\xc5\x82\xab\x82\xdc\x82\xb9\x82\xf1\x82\xc5\x82\xb5\x82\xbd\n");
+        } else {
+            sprintf(text, "Memory Card in Memory Card Slot A could not be formatted.\n");
+        }
+        break;
+    case 0x2F:
+    case 0x30:
+        if (japanese) {
+            sprintf(text, "\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xcd\x83\x74\x83\x48\x81\x5b\x83\x7d\x83\x62\x83\x67\x82\xaa\x95\x4b\x97\x76\x82\xc5\x82\xb7\n");
+        } else {
+            sprintf(text, "Memory Card in Memory Card Slot A is not formatted.\n");
+        }
+        break;
+    case 0x31:
+    case 0x32:
+        if (japanese) {
+            sprintf(text, "\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xaa\x83\x74\x83\x48\x81\x5b\x83\x7d\x83\x62\x83\x67\x82\xb3\x82\xea\x82\xc4\x82\xa2\x82\xdc\x82\xb9\x82\xf1\n");
+        } else {
+            sprintf(text, "Memory Card in Memory Card Slot A is not formatted.\n");
+        }
+        break;
+    case 0x33:
+    case 0x34:
+        if (japanese) {
+            sprintf(text, "\x83\x74\x83\x48\x81\x5b\x83\x7d\x83\x62\x83\x67\x82\xb5\x82\xdc\x82\xb7\x82\xa9\x81\x48\n");
+        } else {
+            sprintf(text, "Please insert another Memory Card\ninto Memory Card Slot A or\nformat the Memory Card now.\n");
+        }
+        break;
+    case 0x35:
+        if (japanese) {
+            sprintf(text, "\x83\x74\x83\x40\x83\x43\x83\x8b\x82\xf0\x8f\xc1\x8b\x8e\x82\xb5\x82\xdc\x82\xb7\n");
+        } else {
+            sprintf(text, "This file must be deleted.\n");
+        }
+        break;
+    case 0x36:
+        if (japanese) {
+            sprintf(text, "\x82\xb1\x82\xcc\x82\xdc\x82\xdc\x83\x51\x81\x5b\x83\x80\x82\xf0\x82\xcd\x82\xb6\x82\xdf\x82\xc4\x82\xe0\x83\x66\x81\x5b\x83\x5e\x82\xcd\x83\x5a\x81\x5b\x83\x75\x82\xc5\x82\xab\x82\xdc\x82\xb9\x82\xf1\n\x83\x51\x81\x5b\x83\x80\x82\xf0\x82\xcd\x82\xb6\x82\xdf\x82\xdc\x82\xb7\x82\xa9\x81\x48\n");
+        } else {
+            sprintf(text, "Continue without inserting a different Memory Card?\n(Game cannot be saved)\n");
+        }
+        break;
+    case 0x37:
+        if (japanese) {
+            sprintf(text, "\x82\xb1\x82\xcc\x82\xdc\x82\xdc\x83\x51\x81\x5b\x83\x80\x82\xf0\x82\xcd\x82\xb6\x82\xdf\x82\xc4\x82\xe0\x83\x66\x81\x5b\x83\x5e\x82\xcd\x83\x5a\x81\x5b\x83\x75\x82\xc5\x82\xab\x82\xdc\x82\xb9\x82\xf1\n\x83\x51\x81\x5b\x83\x80\x82\xf0\x82\xcd\x82\xb6\x82\xdf\x82\xdc\x82\xb7\x82\xa9\x81\x48\n");
+        } else {
+            sprintf(text, "Continue without inserting a Memory Card?\n(Game cannot be saved)\n");
+        }
+        break;
+    case 0x38:
+        if (japanese) {
+            sprintf(text, "\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xcc\x8b\xf3\x82\xab\x83\x74\x83\x40\x83\x43\x83\x8b\x83\x47\x83\x93\x83\x67\x83\x8a\x90\x94\x82\xaa\x91\xab\x82\xe8\x82\xdc\x82\xb9\x82\xf1\x81\x42\n%s \x82\xcc\x83\x66\x81\x5b\x83\x5e\x82\xf0\x95\xdb\x91\xb6\x82\xb7\x82\xe9\x82\xc9\x82\xcd %d FILE\x82\xc6 %d BLOCK\x88\xc8\x8f\xe3\x95\x4b\x97\x76\x82\xc5\x82\xb7\n", cardGameName, 1, 3);
+        } else {
+            sprintf(text, "Insufficient free space on Memory Card\nin Memory Card Slot A.\n1 file and 3 blocks are required to save game data.\n");
+        }
+        break;
+    case 0x39:
+        if (japanese) {
+            sprintf(text, "\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xcc\x8b\xf3\x82\xab\x97\x65\x97\xca\x82\xaa\x91\xab\x82\xe8\x82\xdc\x82\xb9\x82\xf1\n");
+        } else {
+            sprintf(text, "Insufficient free space on Memory Card\nin Memory Card Slot A.\n");
+        }
+        break;
+    case 0x3A:
+    case 0x3B:
+    case 0x3C:
+        if (japanese) {
+            sprintf(text, "\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xcc\x8b\xf3\x82\xab\x97\x65\x97\xca\x82\xaa\x91\xab\x82\xe8\x82\xdc\x82\xb9\x82\xf1\n%s \x82\xcc\x83\x66\x81\x5b\x83\x5e\x82\xf0\x95\xdb\x91\xb6\x82\xb7\x82\xe9\x82\xc9\x82\xcd %d FILE\x82\xc6 %d BLOCK\x88\xc8\x8f\xe3\x95\x4b\x97\x76\x82\xc5\x82\xb7\n", cardGameName, 1, 3);
+        } else {
+            sprintf(text, "Insufficient free space on Memory Card\nin Memory Card Slot A.\n1 file and 3 blocks are required to save game data.\n");
+        }
+        break;
+    case 0x3D:
+    case 0x3E:
+        if (japanese) {
+            sprintf(text, "\x83\x66\x81\x5b\x83\x5e\x82\xaa\x82\xa0\x82\xe8\x82\xdc\x82\xb9\x82\xf1\n");
+        } else {
+            sprintf(text, "No BLOODY ROAR: PRIMAL FURY data\non Memory Card in Memory Card Slot A.\n");
+        }
+        break;
+    case 0x3F:
+        if (japanese) {
+            sprintf(text, "\x83\x66\x81\x5b\x83\x5e\x82\xaa\x89\xf3\x82\xea\x82\xc4\x82\xa2\x82\xdc\x82\xb7\n");
+        } else {
+            sprintf(text, "Memory Card in Memory Card Slot A has a corrupt\nBLOODY ROAR: PRIMAL FURY file. \n");
+        }
+        break;
+    case 0x40:
+    case 0x41:
+        if (japanese) {
+            sprintf(text, "\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xf0\x8c\xf0\x8a\xb7\x82\xb5\x82\xc4\x82\xad\x82\xbe\x82\xb3\x82\xa2\n");
+        } else {
+            sprintf(text, "Please insert another Memory Card\ninto Memory Card Slot A.\n");
+        }
+        break;
+    case 0x2E:
+    case 0x42:
+        if (japanese) {
+            sprintf(text, "\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xc5\x83\x47\x83\x89\x81\x5b\x82\xaa\x94\xad\x90\xb6\x82\xb5\x82\xdc\x82\xb5\x82\xbd\n");
+        } else {
+            sprintf(text, "Memory Card in Memory Card Slot A is corrupt.\n");
+        }
+        break;
+    case 0x43:
+        if (japanese) {
+            sprintf(text, "\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xcc\x83\x74\x83\x40\x83\x43\x83\x8b\x8d\x5c\x90\xac\x82\xaa\x89\xf3\x82\xea\x82\xc4\x82\xa2\x82\xdc\x82\xb7\n");
+        } else {
+            sprintf(text, "Memory Card in Memory Card Slot A is corrupt.\n");
+        }
+        break;
+    case 0x44:
+        if (japanese) {
+            sprintf(text, "\x82\xb1\x82\xcc\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xcd\x8a\x43\x8a\x4f\x8e\x64\x97\x6c\x82\xc5\x82\xb7\n");
+        } else {
+            sprintf(text, "Memory Card in Memory Card Slot A\nis formatted for another market.\n");
+        }
+        break;
+    case 0x45:
+        if (japanese) {
+            sprintf(text, "\x83\x58\x83\x8d\x83\x62\x83\x67");
+            if (slot != 0) {
+                strcat(text, "\x82\x61");
+            } else {
+                strcat(text, "\x82\x60");
+            }
+            strcat(text, "\x82\xc9\x82\xb3\x82\xb3\x82\xc1\x82\xc4\x82\xa2\x82\xe9\x82\xe0\x82\xcc\x82\xcd\x82\xc2\x82\xa9\x82\xa6\x82\xdc\x82\xb9\x82\xf1\n");
+        } else {
+            sprintf(text, "The object in Memory Card Slot A\n is not compatible.\n");
+        }
+        break;
+    case 0x46:
+        if (japanese) {
+            sprintf(text, "\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xaa\x89\xf3\x82\xea\x82\xc4\x82\xa2\x82\xdc\x82\xb7\n");
+        } else {
+            sprintf(text, "Memory Card in Memory Card Slot A\n is damaged and cannot be used.\n");
+        }
+        break;
+    case 0x47:
+        if (japanese) {
+            sprintf(text, "\x96\xa2\x91\xce\x89\x9e\x83\x81\x83\x82\x83\x8a\x81\x5b\x83\x4a\x81\x5b\x83\x68\x82\xc5\x82\xb7\n");
+        } else {
+            sprintf(text, "Memory Card in Memory Card Slot A\n is incompatible with this game.\n");
+        }
+        break;
+    }
+    fn_800A7268(1);
+    fn_800A7960(0x14);
+    if (flags & 8) {
+        fn_800A5ED8(0, 5);
+        fn_800A600C(0, 0);
+        fn_800A6038(0x280, 0x1E0);
+        if (lbl_801FED98 & 1) {
+            fn_800A6050(0x80);
+        } else {
+            fn_800A6050(0xFF);
+        }
+        fn_800A6218();
+        fn_800A76F0(x, y);
+    }
+    switch (flags & 3) {
+    case 0:
+        size = 0x10;
+        break;
+    case 1:
+        size = 0x14;
+        break;
+    case 2:
+        size = 0x18;
+        break;
+    case 3:
+        size = 0x20;
+        break;
+    }
+    fn_800A71CC(size, size);
+    fn_800B0598(text, size, size, 1, extent);
+    switch (msg) {
+    case 0x2:
+    case 0x4:
+    case 0x6:
+    case 0x8:
+    case 0xA:
+        fn_800A7B30(0x11);
+        fn_800A73DC(0xFF8020FF);
+        fn_800A6BB0("\n");
+        fn_800A77B4(320.0f - (12.0f + extent[0]) + ofs);
+        fn_800A6BB0(text);
+        fn_800A73DC(0x808080FF);
+        fn_800A77B4(ofs + 0x14C);
+        fn_800A6BB0(text2);
+        break;
+    case 0x3:
+    case 0x5:
+    case 0x7:
+    case 0x9:
+    case 0xB:
+        fn_800A7B30(0x11);
+        fn_800A73DC(0x808080FF);
+        fn_800A6BB0("\n");
+        fn_800A77B4(320.0f - (12.0f + extent[0]) + ofs);
+        fn_800A6BB0(text);
+        fn_800A73DC(0xFF8020FF);
+        fn_800A77B4(ofs + 0x14C);
+        fn_800A6BB0(text2);
+        break;
+    case 0xC:
+    case 0xD:
+        fn_800A7B30(0x13);
+        fn_800A73DC(0xFF8020FF);
+        fn_800A6BB0("\n");
+        fn_800A6BB0(text);
+        break;
+    default:
+        fn_800A7B30(0x13);
+        fn_800A73DC(0xFFFFFFFF);
+        fn_800A6BB0(text);
+        break;
+    }
+    fn_800A7A8C(-0x14);
+    fn_800A7960(0x16);
+    fn_800A7268(0);
 }
 
 extern char lbl_80198E6C[];
@@ -3589,9 +4336,7 @@ void fn_800C52D8(s32 *arg0, s32 arg1) {
 }
 
 void fn_800C5320(f32 *out, s32 x, s32 y) {
-    s32 a = (x + 2) >> 2;
-    s32 b = (y + 2) >> 2;
-    out[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF] * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
-    out[1] = lbl_801FF46C[a & 0x3FFF];
-    out[2] = lbl_801FF46C[(a + 0x1000) & 0x3FFF] * lbl_801FF46C[b & 0x3FFF];
+    out[0] = lbl_801FF46C[(((x + 2) >> 2) + 0x1000) & 0x3FFF] * lbl_801FF46C[(((y + 2) >> 2) + 0x1000) & 0x3FFF];
+    out[1] = lbl_801FF46C[((x + 2) >> 2) & 0x3FFF];
+    out[2] = lbl_801FF46C[(((x + 2) >> 2) + 0x1000) & 0x3FFF] * lbl_801FF46C[((y + 2) >> 2) & 0x3FFF];
 }

@@ -102,7 +102,6 @@ void fn_8000DDBC(s32 n) {
     extern s32 lbl_801FF4C4;
     extern char lbl_801A8760[];
     extern void *fn_80007870(void *, s32);
-    s32 off;
     s32 i;
     if (n == 0) {
         lbl_801FF4C0 = 0;
@@ -112,13 +111,11 @@ void fn_8000DDBC(s32 n) {
     }
     lbl_801FF4C0 = n;
     lbl_801FF4C4 = 0;
-    lbl_801FF4C8 = fn_80007870(lbl_801A8760, lbl_801FF4C0 * 0x88);
-    off = 0;
+    lbl_801FF4C8 = fn_80007870(lbl_801A8760, lbl_801FF4C0 * sizeof(E88));
     for (i = 0; i < lbl_801FF4C0; i++) {
-        *(s32 *)((char *)lbl_801FF4C8 + off) = 0;
-        *(s32 *)((char *)lbl_801FF4C8 + off + 4) = 0;
-        *(u8 *)((char *)lbl_801FF4C8 + off + 8) = 0;
-        off += 0x88;
+        lbl_801FF4C8[i].f0 = 0;
+        lbl_801FF4C8[i].f4 = NULL;
+        lbl_801FF4C8[i].pad8[0] = 0;
     }
 }
 
@@ -200,6 +197,16 @@ s32 fn_8000DE60(void *arg0, s32 flags) {
     return lbl_801FF4C4;
 }
 
+/* Archive names keep only the last 127 characters of a path. */
+static inline void copyArchiveName(char *dst, s32 name) {
+    s32 len = strlen((char *)name);
+    if (len > 0x7F) {
+        name = len + name;
+        name -= 0x7F;
+    }
+    strcpy(dst, (u32 *)name);
+}
+
 s32 fn_8000E06C(void *arg0, s32 flags) {
     extern s32 lbl_801FF4C4;
     extern char lbl_801FD8C0;
@@ -207,12 +214,10 @@ s32 fn_8000E06C(void *arg0, s32 flags) {
     extern void strcat(void *, void *);
     extern s32 fn_8000BA58(s32, s32, s32, s32);
     char buf[0x100];
-    char *dst;
     s32 *blk;
     s32 *mem;
     s32 size;
     char *dot;
-    s32 len;
 
     strcpy(buf, (u32 *)arg0);
     dot = strchr(buf, 0x2E);
@@ -251,36 +256,28 @@ s32 fn_8000E06C(void *arg0, s32 flags) {
     mem[2] += (s32)mem;
     lbl_801FF4C8[lbl_801FF4C4].f0 = flags | 0x100;
     lbl_801FF4C8[lbl_801FF4C4].f4 = (E4 *)mem;
-    dst = lbl_801FF4C8[lbl_801FF4C4].pad8;
-    len = strlen(arg0);
-    if (len > 0x7F) {
-        arg0 = (void *)(len + (s32)arg0);
-        arg0 = (void *)((s32)arg0 - 0x7F);
-    }
-    strcpy(dst, (u32 *)arg0);
+    copyArchiveName(lbl_801FF4C8[lbl_801FF4C4].pad8, (s32)arg0);
     lbl_801FF4C4 += 1;
     return lbl_801FF4C4;
 }
 
 s32 fn_8000E25C(s32 arg0) {
-    s32 off = arg0 * 0x88;
-    s32 p = (s32)lbl_801FF4C8[arg0].f4;
-    if (p != 0) {
-        switch (*(u32 *)((char *)lbl_801FF4C8 + off) & 0xF) {
+    if (lbl_801FF4C8[arg0].f4 != NULL) {
+        switch (lbl_801FF4C8[arg0].f0 & 0xF) {
         case 0:
-            fn_8000C17C((void *)p);
+            fn_8000C17C(lbl_801FF4C8[arg0].f4);
             break;
         case 1:
-            fn_800077F8(lbl_801A8760, p);
+            fn_800077F8(lbl_801A8760, lbl_801FF4C8[arg0].f4);
             break;
         case 2:
-            fn_8000C17C((void *)p);
+            fn_8000C17C(lbl_801FF4C8[arg0].f4);
             break;
         case 3:
-            fn_800077F8(lbl_801A8760, p);
+            fn_800077F8(lbl_801A8760, lbl_801FF4C8[arg0].f4);
             break;
         case 4:
-            fn_800077F8(lbl_801A8760, p);
+            fn_800077F8(lbl_801A8760, lbl_801FF4C8[arg0].f4);
             break;
         }
     }
@@ -311,30 +308,44 @@ s32 fn_8000E338(s32 arg0) {
     return 0;
 }
 
+/* Debug report, compiled out in the release build: only the arguments are evaluated. */
+#define FILE_REPORT (void)
+/* Same, but defined empty: the parenthesised argument stays behind as an expression statement.
+   Inferred from the register allocation of fn_8000E3CC; the original argument is unknown. */
+#define ARCHIVE_REPORT
+
 void fn_8000E3CC(s32 arg0) {
-    s32 i, j;
-    E88 *p;
-    if (arg0 != 0) {
-        p = lbl_801FF4C8;
-        for (i = 0; i < lbl_801FF4C0; i++) {
-            E4 *q = p->f4;
-            if (q != NULL) {
-                s32 k = 0;
-                for (j = 0; j < q->f4; j++) {
-                    k += 0x20;
-                }
-                k = j * 0x20;
+    s32 i;
+    s32 j;
+    E4 *q;
+
+    if (arg0 == 0) {
+        return;
+    }
+    for (i = 0; i < lbl_801FF4C0; i++) {
+        ARCHIVE_REPORT(lbl_801FF4C8[i]);
+        q = lbl_801FF4C8[i].f4;
+        if (q != NULL) {
+            for (j = 0; j < q->f4; j++) {
+                FILE_REPORT(q->f8[j].f14);
             }
-            p++;
         }
     }
+}
+
+/* Entry names keep only the last 15 characters of a path. */
+static inline s32 compareEntryName(E20 *e, s32 name) {
+    s32 len = strlen((char *)name);
+    if (len > 15) {
+        name = len + name;
+        name -= 15;
+    }
+    return strcmp((s32)e, name);
 }
 
 u32 fn_8000E46C(arg0)
 const char *arg0;
 {
-    s32 len;
-    const char *s;
     E88 *g;
     E4 *p;
     s32 i;
@@ -347,13 +358,7 @@ const char *arg0;
         if (p != NULL) {
             for (j = 0; j < p->f4; j++) {
                 e = &p->f8[j];
-                s = arg0;
-                len = strlen(s);
-                if (len > 15) {
-                    s = len + s;
-                    s -= 15;
-                }
-                if (strcmp((s32)e, (s32)s) == 0 && e->f14 != 0) {
+                if (compareEntryName(e, (s32)arg0) == 0 && e->f14 != 0) {
                     return (u32)e;
                 }
             }
@@ -419,16 +424,17 @@ u32 fn_8000E5AC(const char *name, void *dst) {
     return (n >> 5) << 5;
 }
 
+#pragma push
+#pragma opt_lifetimes off
 u32 fn_8000E704(u8 *arg0, u8 *arg1, u32 arg2, u32 arg3) {
     extern void *memcpy(void *, const void *, u32);
     u8 *dst = arg0;
     u8 *src = arg1;
-    s32 len;
-    s32 off;
-    u8 *ref;
-    s32 i;
     s32 bit;
+    s32 lo;
+    s32 len;
     u16 mask;
+    u8 *ref;
 
     if (arg2 == arg3) {
         memcpy(arg0, arg1, arg3);
@@ -449,25 +455,29 @@ u32 fn_8000E704(u8 *arg0, u8 *arg1, u32 arg2, u32 arg3) {
             LZ_GETBIT(bit);
             if (bit) len += 1;
             len += 1;
-            off = *src++ - 0x100;
+            /* ref holds the negative distance first, then the address */
+            ref = (u8 *)(*src++ - 0x100);
+            ref = dst + (s32)ref;
         } else {
-            s32 v = (src[0] << 8) | src[1];
-            len = src[1] & 7;
+            lo = src[1];
+            ref = (u8 *)((((src[0] << 8) | lo) >> 3) - 0x2000);
             src += 2;
-            off = (v >> 3) - 0x2000;
-            if (len == 0) {
+            lo &= 7;
+            ref = dst + (s32)ref;
+            if (lo == 0) {
                 len = *src++;
                 if (len == 0) break;
             } else {
-                len += 1;
+                len = lo + 1;
             }
         }
-        ref = dst + off;
         len += 1;
-        for (i = len; i > 0; i--) {
+        while (len > 0) {
             *dst++ = *ref++;
+            len--;
         }
     }
     if (dst != arg0 + arg3) return 0;
     return arg3;
 }
+#pragma pop

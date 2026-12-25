@@ -453,6 +453,15 @@ void *fn_80072DE0(u8 *arg0) {
     return 0;
 }
 
+/* Operands packed in a script command word. */
+static inline s32 getCommandArg(u32 *p) {
+    return (s8)(*p >> 8);
+}
+
+static inline s16 getOperandLo(u32 word) {
+    return word;
+}
+
 u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
     extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
     extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
@@ -483,9 +492,7 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
     extern u8 lbl_80200008, lbl_80200009, lbl_8020000A, lbl_8020000B;
     s32 *a;
     s32 *b;
-    s32 pad[4];
     s32 r;
-    s32 t;
     s32 c;
     u32 w;
     switch ((*p >> 16) & 0xFF) {
@@ -540,70 +547,54 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
     case 9:
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
-        t = fn_80072DE0(*a, (s16)(w >> 16));
-        GObj_SetupGXLinkMax(*a, t, w);
+        GObj_SetupGXLinkMax(*a, fn_80072DE0(*a, (s16)(w >> 16)), (s16)w);
         p++;
         break;
     case 10:
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
-        t = fn_80072DE0(*a, (s16)(w >> 16));
-        GObj_SetupGXLinkMaxSorted(*a, t, w);
+        GObj_SetupGXLinkMaxSorted(*a, fn_80072DE0(*a, (s16)(w >> 16)), (s16)w);
         p++;
         break;
     case 11:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        t = fn_80072DE0(*a, (s16)(*p >> 16));
-        fn_80162BFC(*a, t, *b);
+        fn_80162BFC(*a, fn_80072DE0(*a, (s16)(*p >> 16)), *b);
         p++;
         break;
     case 12:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        t = fn_80072DE0(*a, (s16)(*p >> 16));
-        fn_80162BBC(*a, t, *b);
+        fn_80162BBC(*a, fn_80072DE0(*a, (s16)(*p >> 16)), *b);
         p++;
         break;
-    case 13: {
-        s32 link;
-        c = (s8)(*p >> 8);
+    case 13:
+        c = getCommandArg(p);
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
-        t = fn_80072DE0(*a, c);
-        link = (w >> 16) & 0xFF;
-        GObj_SetupGXLink(*a, t, link, w);
+        GObj_SetupGXLink(*a, fn_80072DE0(*a, c), (s16)(w >> 16), (s16)w);
         p++;
         break;
-    }
-    case 14: {
-        u32 link;
-        u32 pri;
-        c = (s8)(*p >> 8);
+    case 14:
+        c = getCommandArg(p);
         p = fn_8006CC18(a0, a1, &a, p);
         w = *p;
-        t = fn_80072DE0(*a, c);
-        link = (w >> 16) & 0xFF;
-        pri = w & 0xFF;
-        fn_80162990(*a, t, link, pri);
+        fn_80162990(*a, fn_80072DE0(*a, c), (s16)(w >> 16), (s16)w);
         p++;
         break;
-    }
     case 15:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        t = fn_80072DE0(*a, (s16)(*p >> 16));
-        fn_80162A9C(*a, t, *b);
+        fn_80162A9C(*a, fn_80072DE0(*a, (s16)(*p >> 16)), *b);
         break;
     case 16:
         p = fn_8006CDC0(a0, a1, &a, &b, p);
-        t = fn_80072DE0(*a, (s16)(*p >> 16));
-        fn_80162A64(*a, t, *b);
+        fn_80162A64(*a, fn_80072DE0(*a, (s16)(*p >> 16)), *b);
         break;
     case 17:
-        c = (s8)(*p >> 8);
+        c = getCommandArg(p);
         p = fn_8006CC18(a0, a1, &a, p);
         fn_80162F40(*a, c);
         break;
     case 18:
-        c = (s8)(*p >> 8);
+        c = getCommandArg(p);
         p = fn_8006CC18(a0, a1, &a, p);
         fn_80162FCC(*a, c);
         break;
@@ -749,21 +740,159 @@ typedef struct Model {
     ModelJoint *joints;
 } Model;
 
-static inline s32 checkJointIndex(s16 *table, s32 index) {
-    s32 result = index;
+/* index = -1 when the model doesn't have that joint */
+#define MODEL_CHECK_JOINT(model, index) { \
+    if ((model)->jointTable == NULL) { \
+        index = -1; \
+    } else if (*(model)->jointTable <= 0) { \
+        index = -1; \
+    } else if (index >= *(model)->jointTable) { \
+        index = -1; \
+    } \
+}
+
+/* a model's animation; jointMap/jointMapFlip renumber the joints (flag 4 picks the second) */
+typedef struct ModelAnim {
+    u32 flags;
+    u8 pad4[4];
+    ModelJoint *joints;
+    f32 time;
+    f32 speed;
+    f32 endTime;
+    u8 pad18[0xC];
+    s16 *jointMap;
+    s16 *jointMapFlip;
+    u8 pad2C[0x10];
+    Model *model;
+} ModelAnim;
+
+/* the script task the opcodes run in: extra operands are popped from sp */
+typedef struct ScriptTask {
+    u8 pad0[0x4C];
+    s32 result;
+    u8 pad50[4];
+    s32 value;
+    u8 pad58[4];
+    s32 *sp;
+} ScriptTask;
+
+/* Opcodes: the result is joint b of model a (its matrix, jobj, unkB0), or 0 when the model doesn't have it. */
+static inline void opGetJoint(ScriptTask *task, s32 *a, s32 *b) {
+    Model *model = (Model *)*a;
+    s32 index = *b;
+    MODEL_CHECK_JOINT(model, index);
+    if (index >= 0) {
+        task->value = task->result = (s32)&model->joints[index];
+    } else {
+        task->value = task->result = 0;
+    }
+}
+
+static inline void opGetJointMtx(ScriptTask *task, s32 *a, s32 *b) {
+    Model *model = (Model *)*a;
+    s32 index = *b;
+    MODEL_CHECK_JOINT(model, index);
+    if (index >= 0) {
+        task->value = task->result = (s32)(model->joints[index].jobj + 0x44);
+    } else {
+        task->value = task->result = 0;
+    }
+}
+
+static inline void opGetJointJObj(ScriptTask *task, s32 *a, s32 *b) {
+    Model *model = (Model *)*a;
+    s32 index = *b;
+    MODEL_CHECK_JOINT(model, index);
+    if (index >= 0) {
+        task->value = task->result = (s32)model->joints[index].jobj;
+    } else {
+        task->value = task->result = 0;
+    }
+}
+
+static inline void opGetJointB0(ScriptTask *task, s32 *a, s32 *b) {
+    Model *model = (Model *)*a;
+    s32 index = *b;
+    MODEL_CHECK_JOINT(model, index);
+    if (index >= 0) {
+        task->value = task->result = model->joints[index].unkB0;
+    } else {
+        task->value = task->result = 0;
+    }
+}
+
+/* dst = number, or -1 when the model doesn't have that joint */
+#define MODEL_JOINT_INDEX(dst, model, number) { \
+    s16 *table_ = (model)->jointTable; \
+    if (table_ == NULL) { \
+        dst = -1; \
+    } else if (*table_ <= 0) { \
+        dst = -1; \
+    } else if ((number) >= *table_) { \
+        dst = -1; \
+    } else { \
+        dst = (number); \
+    } \
+}
+
+/* dst = the model's joint number for the animation's */
+#define MAP_ANIM_JOINT(dst, anim, number) { \
+    s16 *map_; \
+    if ((anim)->flags & 4) { \
+        map_ = (anim)->jointMapFlip; \
+    } else { \
+        map_ = (anim)->jointMap; \
+    } \
+    if ((number) < *map_) { \
+        dst = map_[(number) + 1]; \
+    } else { \
+        dst = (number); \
+    } \
+}
+
+/* number, or -1 when the model doesn't have that joint */
+static inline s32 modelFindJoint(Model *model, s32 number) {
+    s16 *table = model->jointTable;
+    s32 result;
     if (table == NULL) {
         result = -1;
     } else if (*table <= 0) {
         result = -1;
-    } else if (result >= *table) {
+    } else if (number >= *table) {
         result = -1;
+    } else {
+        result = number;
     }
     return result;
 }
 
-static inline s32 getJointIndex(Model *model, s32 index) {
-    s32 result = checkJointIndex(model->jointTable, index);
-    return result;
+/* the model's joint number for the animation's */
+static inline s32 animMapJoint(ModelAnim *anim, int number) {
+    s16 *map;
+    if (anim->flags & 4) {
+        map = anim->jointMapFlip;
+    } else {
+        map = anim->jointMap;
+    }
+    if (number < *map) {
+        return map[number + 1];
+    }
+    return number;
+}
+
+/* number, or -1 when the animation's model doesn't have that joint */
+static inline s32 animFindJoint(ModelAnim *anim, int number) {
+    s16 *table = anim->model->jointTable;
+    if (table == NULL) {
+        return -1;
+    }
+    if (*table <= 0) {
+        return -1;
+    }
+    if (number >= *table) {
+        return -1;
+    }
+    return number;
 }
 
 u32 *fn_8007372C(void *a0, u8 *a1, u32 *p) {
@@ -792,20 +921,16 @@ u32 *fn_8007372C(void *a0, u8 *a1, u32 *p) {
     extern void fn_80012F8C(s32, s32);
     extern void fn_800114F0(s32, s32);
     extern s32 fn_8001066C(s32, s32, s32);
-    extern s32 fn_80010BAC(s32, s32);
+    extern s32 fn_80010700(s32, s32);
+    ScriptTask *task = (ScriptTask *)a1;
     s32 *a;
     s32 *b;
-    s32 *q;
-    s32 r;
-    s32 i;
-    Model *model;
+    s32 *sp;
     u32 w = *p;
     switch ((w >> 16) & 0xFF) {
     case 0:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
-        r = fn_80010210(p, *a, *b | 1);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        task->value = task->result = fn_80010210(p, *a, *b | 1);
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -816,33 +941,27 @@ u32 *fn_8007372C(void *a0, u8 *a1, u32 *p) {
         }
         break;
     case 1:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
-        q = *(s32 **)(a1 + 0x5C);
-        r = fn_80010210((void *)*a, *b, *q | 1);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
-        *(s32 *)(a1 + 0x5C) += 4;
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        sp = task->sp;
+        task->value = task->result = fn_80010210((void *)*a, *b, *sp | 1);
+        task->sp++;
         break;
     case 2:
-        p = fn_8006CC18(a0, a1, &a, p);
-        r = fn_8000EEAC((s32)((Model *)*a)->archive);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        p = fn_8006CC18(a0, task, &a, p);
+        task->value = task->result = fn_8000EEAC((s32)((Model *)*a)->archive);
         break;
     case 3:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
-        r = fn_8000EDFC(*a | 1, *b);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        task->value = task->result = fn_8000EDFC(*a | 1, *b);
         break;
     case 4:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = fn_8006CC18(a0, task, &a, p);
         if ((u32)*a != 0) {
             fn_80010494(*a);
         }
         break;
     case 5:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = fn_8006CC18(a0, task, &a, p);
         switch ((s8)(w >> 8)) {
         case 0:
             fn_80011750(*a);
@@ -856,158 +975,728 @@ u32 *fn_8007372C(void *a0, u8 *a1, u32 *p) {
         }
         break;
     case 6:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = fn_8006CC18(a0, task, &a, p);
         break;
     case 7:
-        p = fn_8006CC18(a0, a1, &a, p);
+        p = fn_8006CC18(a0, task, &a, p);
         break;
     case 8:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, task, &a, &b, p);
         fn_8001295C(*a, *b, (s16)(*p >> 16));
         p++;
         break;
     case 9:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, task, &a, &b, p);
         fn_800123B8(*a, b);
         break;
     case 10:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, task, &a, &b, p);
         fn_80011B38(*a, *b);
         break;
     case 11:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, task, &a, &b, p);
         fn_80012874(*a, b);
         break;
     case 12:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, task, &a, &b, p);
         *b = fn_800127A4(*a);
         break;
     case 13:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, task, &a, &b, p);
         fn_800125D4(*a, b);
         break;
     case 14:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, task, &a, &b, p);
         fn_80011F5C(*a, *b);
         break;
     case 15:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
-        model = (Model *)*a;
-        i = getJointIndex(model, *b);
-        if (i >= 0) {
-            r = (s32)&model->joints[i];
-            *(s32 *)(a1 + 0x4C) = r;
-            *(s32 *)(a1 + 0x54) = r;
-        } else {
-            *(s32 *)(a1 + 0x4C) = 0;
-            *(s32 *)(a1 + 0x54) = 0;
-        }
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        opGetJoint(task, a, b);
         break;
     case 16:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
-        model = (Model *)*a;
-        i = getJointIndex(model, *b);
-        if (i >= 0) {
-            r = (s32)(model->joints[i].jobj + 0x44);
-            *(s32 *)(a1 + 0x4C) = r;
-            *(s32 *)(a1 + 0x54) = r;
-        } else {
-            *(s32 *)(a1 + 0x4C) = 0;
-            *(s32 *)(a1 + 0x54) = 0;
-        }
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        opGetJointMtx(task, a, b);
         break;
     case 17:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
-        model = (Model *)*a;
-        i = getJointIndex(model, *b);
-        if (i >= 0) {
-            r = (s32)model->joints[i].jobj;
-            *(s32 *)(a1 + 0x4C) = r;
-            *(s32 *)(a1 + 0x54) = r;
-        } else {
-            *(s32 *)(a1 + 0x4C) = 0;
-            *(s32 *)(a1 + 0x54) = 0;
-        }
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        opGetJointJObj(task, a, b);
         break;
     case 18:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
-        model = (Model *)*a;
-        i = getJointIndex(model, *b);
-        if (i >= 0) {
-            r = model->joints[i].unkB0;
-            *(s32 *)(a1 + 0x4C) = r;
-            *(s32 *)(a1 + 0x54) = r;
-        } else {
-            *(s32 *)(a1 + 0x4C) = 0;
-            *(s32 *)(a1 + 0x54) = 0;
-        }
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        opGetJointB0(task, a, b);
         break;
     case 19:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, task, &a, &b, p);
         HSD_JObjSetFlagsAll(((Model *)*a)->root, *b);
         break;
     case 20:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, task, &a, &b, p);
         HSD_JObjClearFlagsAll(((Model *)*a)->root, *b);
         break;
     case 21:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
-        q = *(s32 **)(a1 + 0x5C);
-        r = fn_80013358(*a, *b, *q);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
-        *(s32 *)(a1 + 0x5C) += 4;
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        sp = task->sp;
+        task->value = task->result = fn_80013358(*a, *b, *sp);
+        task->sp++;
         break;
     case 22:
-        p = fn_8006CC18(a0, a1, &a, p);
-        r = fn_80097E1C(*(s32 *)(((Model *)*a)->archive + 0x28));
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        p = fn_8006CC18(a0, task, &a, p);
+        task->value = task->result = fn_80097E1C(*(s32 *)(((Model *)*a)->archive + 0x28));
         break;
     case 23:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
-        r = fn_800139F8(*a, *b);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        task->value = task->result = fn_800139F8(*a, *b);
         break;
     case 24:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
-        r = fn_80013174(*a, *b);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        task->value = task->result = fn_80013174(*a, *b);
         break;
     case 25:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, task, &a, &b, p);
         fn_80012F8C(*a, *b);
         break;
     case 26:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p = fn_8006CDC0(a0, task, &a, &b, p);
         fn_800114F0(*a, *b);
         break;
     case 27:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
-        q = *(s32 **)(a1 + 0x5C);
-        r = fn_8001066C(*a, *b, *q);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
-        *(s32 *)(a1 + 0x5C) += 4;
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        sp = task->sp;
+        task->value = task->result = fn_8001066C(*a, *b, *sp);
+        task->sp++;
         break;
     case 28:
-        p = fn_8006CDC0(a0, a1, &a, &b, p);
-        r = fn_80010BAC(*a, *b);
-        *(s32 *)(a1 + 0x4C) = r;
-        *(s32 *)(a1 + 0x54) = r;
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        task->value = task->result = fn_80010700(*a, *b);
         break;
     }
     return p;
 }
 
-u32 *fn_80073F58(void *a, void *b, u32 *p) {
+u32 *fn_80073F58(void *a0, u8 *a1, u32 *p) {
+    extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
+    extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
+    extern s32 fn_80014010(s32, s32, s32);
+    extern void fn_800142F4(s32);
+    extern u8 *fn_8000F478(u32 *, u32);
+    extern s32 fn_80015AD8(s32);
+    extern s32 fn_80014478(s32, s32, f32);
+    extern s32 fn_80014F68(s32);
+    extern void fn_8001695C(s32);
+    extern void fn_80014B04(s32, s32, s32, s32, s32);
+    extern s32 fn_80014B68(s32, s32);
+    extern s32 fn_800145E8(s32, s32, s32, f32);
+    extern s32 fn_80014540(s32);
+    extern s32 fn_8000EC4C(s32, s32);
+    extern s32 fn_8000EDFC(s32, s32);
+    extern s32 fn_800143EC(s32, s32);
+    extern s32 fn_80014570(s32, s32, s32);
+    ScriptTask *task = (ScriptTask *)a1;
+    s32 *a;
+    s32 *b;
+    s32 *q;
+    s32 r;
+    u32 w;
+    Model *model;
+    s32 op = (*p >> 16) & 0xFF;
+    switch (op) {
+    case 0:
+        p = fn_8006CC18(a0, task, &a, p);
+        w = *p;
+        r = fn_80014010(*a, (s16)(w >> 16), (s16)w);
+        task->result = r;
+        task->value = r;
+        p++;
+        break;
+    case 1:
+        p = fn_8006CC18(a0, task, &a, p);
+        if ((u32)*a != 0) {
+            fn_800142F4(*a);
+        }
+        break;
+    case 2:
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        *a = *(s32 *)(fn_8000F478(p, *b | 2) + 0x30);
+        for (;;) {
+            if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
+                p++;
+                continue;
+            }
+            p++;
+            break;
+        }
+        break;
+    case 3:
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        q = task->sp;
+        *a = *(s32 *)(fn_8000F478((u32 *)*b, *q | 2) + 0x30);
+        task->sp++;
+        break;
+    case 4:
+        p = fn_8006CC18(a0, task, &a, p);
+        fn_80015AD8(*a);
+        break;
+    case 5:
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        r = fn_80014478(*a, *b, *(f32 *)p);
+        task->result = r;
+        task->value = r;
+        p++;
+        break;
+    case 6:
+        p = fn_8006CC18(a0, task, &a, p);
+        if (!(((ModelAnim *)*a)->flags & 2)) {
+            p = NULL;
+        }
+        break;
+    case 7:
+        p = fn_8006CC18(a0, task, &a, p);
+        fn_80014F68(*a);
+        break;
+    case 8:
+        p = fn_8006CC18(a0, task, &a, p);
+        fn_8001695C(*a);
+        break;
+    case 9:
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        w = p[0];
+        fn_80014B04(*a, *b, (s16)(w >> 16), (s16)w, (s16)(p[1] >> 16));
+        p += 2;
+        break;
+    case 10:
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        task->value = fn_80014B68(*a, *b);
+        break;
+    case 11: {
+        ModelAnim *anim;
+        s32 joint;
+        s32 i;
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        anim = (ModelAnim *)*a;
+        joint = *b;
+        model = anim->model;
+        MODEL_JOINT_INDEX(i, model, joint);
+        if (i >= 0) {
+            r = (s32)&anim->joints[i];
+            task->result = r;
+            task->value = r;
+        } else {
+            task->result = 0;
+            task->value = 0;
+        }
+        break;
+    }
+    case 12: {
+        ModelAnim *anim;
+        f32 time;
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        anim = (ModelAnim *)*a;
+        time = (f32)(u32)*b / 60.0f;
+        if (!(anim->flags & 2)) {
+            if (anim->speed >= 0.0f) {
+                if (anim->time + anim->speed < time - 0.0001f) {
+                    p = NULL;
+                }
+            } else {
+                if (anim->time + anim->speed > 0.0001f + time) {
+                    p = NULL;
+                }
+            }
+        }
+        break;
+    }
+    case 13:
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        ((ModelAnim *)*a)->endTime = (f32)(u32)*b / 60.0f;
+        break;
+    case 14:
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        q = task->sp;
+        r = fn_800145E8(*a, *b, *q, *(f32 *)p);
+        task->result = r;
+        task->value = r;
+        p++;
+        task->sp++;
+        break;
+    case 15:
+        p = fn_8006CC18(a0, task, &a, p);
+        task->value = fn_80014540(*a);
+        break;
+    case 16:
+        p = fn_8006CC18(a0, task, &a, p);
+        r = fn_8000EC4C(*a, 2);
+        task->result = r;
+        task->value = r;
+        break;
+    case 17:
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        r = fn_8000EDFC(*a | 2, *b);
+        task->result = r;
+        task->value = r;
+        break;
+    case 18: {
+        ModelAnim *anim;
+        s32 number;
+        s32 joint;
+        s32 i;
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        anim = (ModelAnim *)*a;
+        number = *b;
+        MAP_ANIM_JOINT(joint, anim, number);
+        model = anim->model;
+        MODEL_JOINT_INDEX(i, model, joint);
+        if (i >= 0) {
+            r = (s32)&anim->joints[i];
+            task->result = r;
+            task->value = r;
+        } else {
+            task->result = 0;
+            task->value = 0;
+        }
+        break;
+    }
+    case 19: {
+        ModelAnim *anim;
+        s32 number;
+        s32 joint;
+        s32 i;
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        anim = (ModelAnim *)*a;
+        number = *b;
+        MAP_ANIM_JOINT(joint, anim, number);
+        model = anim->model;
+        MODEL_JOINT_INDEX(i, model, joint);
+        if (i >= 0) {
+            r = (s32)(anim->joints[i].jobj + 0x44);
+            task->result = r;
+            task->value = r;
+        } else {
+            task->result = 0;
+            task->value = 0;
+        }
+        break;
+    }
+    case 20: {
+        ModelAnim *anim;
+        s32 number;
+        s32 joint;
+        s32 i;
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        anim = (ModelAnim *)*a;
+        number = *b;
+        MAP_ANIM_JOINT(joint, anim, number);
+        model = anim->model;
+        MODEL_JOINT_INDEX(i, model, joint);
+        if (i >= 0) {
+            r = (s32)anim->joints[i].jobj;
+            task->result = r;
+            task->value = r;
+        } else {
+            task->result = 0;
+            task->value = 0;
+        }
+        break;
+    }
+    case 21: {
+        ModelAnim *anim;
+        s32 number;
+        s32 joint;
+        s32 i;
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        anim = (ModelAnim *)*a;
+        number = *b;
+        MAP_ANIM_JOINT(joint, anim, number);
+        model = anim->model;
+        MODEL_JOINT_INDEX(i, model, joint);
+        if (i >= 0) {
+            r = anim->joints[i].unkB0;
+            task->result = r;
+            task->value = r;
+        } else {
+            task->result = 0;
+            task->value = 0;
+        }
+        break;
+    }
+    case 22:
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        r = fn_800143EC(*a, *b);
+        task->result = r;
+        task->value = r;
+        break;
+    case 23:
+        p = fn_8006CDC0(a0, task, &a, &b, p);
+        q = task->sp;
+        r = fn_80014570(*a, *b, *q);
+        task->result = r;
+        task->value = r;
+        task->sp++;
+        break;
+    }
     return p;
 }
 
-u32 *fn_80074880(void *a, void *b, u32 *c) {
-    return c;
+/* a list of collision shape sets */
+typedef struct ColList {
+    u8 pad0[0x18];
+} ColList;
+
+/* collision shape: a sphere, a capsule or a box attached to a matrix */
+typedef struct ColShape {
+    u32 flags;
+    void *mtx;
+    s32 id;
+    void *mtx2;
+    u8 pad10[0x10];
+    f32 start[3];
+    f32 radius;
+    f32 end[3];
+    u8 pad3C[4];
+} ColShape;
+
+typedef struct ColSet {
+    u8 pad0[0x34];
+    s32 count;
+    u8 pad38[4];
+    ColShape *shapes;
+} ColSet;
+
+extern u8 lbl_801A8D78[];
+
+static inline void *getIdentityMtx(void) {
+    return lbl_801A8D78;
+}
+
+/* dst = matrix of the model's joint, the identity matrix for a negative number */
+#define MODEL_JOINT_MTX(dst, model, number) { \
+    dst = NULL; \
+    if ((number) < 0) { \
+        dst = getIdentityMtx(); \
+    } else { \
+        s32 joint_; \
+        MODEL_JOINT_INDEX(joint_, model, number); \
+        if (joint_ >= 0) { \
+            dst = (model)->joints[joint_].jobj + 0x44; \
+        } \
+    } \
+}
+
+static inline void setColSphere(ColShape *shape, void *mtx, f32 x, f32 y, f32 z, f32 radius) {
+    shape->flags = 4;
+    if (0.0f == radius) {
+        shape->flags |= 0x400;
+    }
+    if (x == y == z == 0.0f) {
+        shape->flags |= 0x800;
+    }
+    if (mtx != NULL) {
+        shape->mtx = mtx;
+    }
+    shape->start[0] = x;
+    shape->start[1] = y;
+    shape->start[2] = z;
+    shape->radius = radius;
+}
+
+static inline void setColCapsule(ColShape *shape, void *mtx, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, f32 r0, f32 r1) {
+    shape->flags = 8;
+    if (mtx != NULL) {
+        shape->mtx = mtx;
+        shape->mtx2 = mtx;
+    }
+    shape->start[0] = x0;
+    shape->start[1] = y0;
+    shape->start[2] = z0;
+    shape->radius = r0;
+    shape->end[0] = x1;
+    shape->end[1] = y1;
+    shape->end[2] = z1;
+    shape->radius = r1;
+}
+
+static inline void setColBox10(ColShape *shape, u32 flags, void *mtx, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1) {
+    shape->flags = flags | 0x10;
+    if (mtx != NULL) {
+        shape->mtx = mtx;
+    }
+    shape->start[0] = x0;
+    shape->start[1] = y0;
+    shape->start[2] = z0;
+    shape->end[0] = x1;
+    shape->end[1] = y1;
+    shape->end[2] = z1;
+}
+
+static inline void setColBox20(ColShape *shape, u32 flags, void *mtx, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1) {
+    shape->flags = flags | 0x20;
+    if (mtx != NULL) {
+        shape->mtx = mtx;
+    }
+    shape->start[0] = x0;
+    shape->start[1] = y0;
+    shape->start[2] = z0;
+    shape->end[0] = x1;
+    shape->end[1] = y1;
+    shape->end[2] = z1;
+}
+
+/* script lengths are in tenths */
+#define COL_ARG(p, n) (0.1 * ((f32 *)(p))[n])
+
+u32 *fn_80074880(void *a0, u8 *a1, u32 *p) {
+    extern u32 *fn_8006CC18(void *, void *, s32 **, u32 *);
+    extern u32 *fn_8006CDC0(void *, void *, s32 **, s32 **, u32 *);
+    extern ColList lbl_801AA480[];
+    extern s32 fn_80016F08(s32, ColList *);
+    extern s32 fn_80016DE4(s32, ColList *);
+    extern void fn_80017030(s32, ColList *);
+    extern void fn_800172F4(s32, ColList *);
+    extern void fn_8001708C(s32, s32);
+    extern void fn_8001762C(s32, s32, s32, ColList *);
+    extern s32 fn_80017C74(s32, s32, s32, s32, ColList *);
+    extern f32 fn_800176BC(ColList *);
+    extern f32 fn_80017730(ColList *);
+    extern f32 fn_8001789C(s32 *, ColList *);
+    extern f32 fn_800179A8(s32 *, ColList *);
+    extern void fn_80017154(s32, s32);
+    s32 *a;
+    s32 *b;
+    s32 *q;
+    int n;
+    switch ((u8)(*p >> 16)) {
+    case 0:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        n = fn_80016F08(*a, &lbl_801AA480[*b]);
+        *(s32 *)(a1 + 0x4C) = n;
+        *(s32 *)(a1 + 0x54) = n;
+        break;
+    case 1:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        n = fn_80016DE4(*a, &lbl_801AA480[*b]);
+        *(s32 *)(a1 + 0x4C) = n;
+        *(s32 *)(a1 + 0x54) = n;
+        break;
+    case 2:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        if (*a != 0) {
+            fn_80017030(*a, &lbl_801AA480[*b]);
+        }
+        break;
+    case 3:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        fn_800172F4(*a, &lbl_801AA480[*b]);
+        break;
+    case 4: {
+        ColSet *set;
+        Model *model;
+        void *mtx;
+        ColShape *shape;
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        set = (ColSet *)*a;
+        model = (Model *)*b;
+        shape = &set->shapes[(s16)(*p >> 16)];
+        n = (s16)*p;
+        MODEL_JOINT_MTX(mtx, model, n);
+        setColSphere(shape, mtx, COL_ARG(p, 1), COL_ARG(p, 2), COL_ARG(p, 3), COL_ARG(p, 4));
+        if (mtx == NULL) {
+            shape->flags |= 2;
+        }
+        shape->flags |= 1;
+        shape->id = (s16)*p;
+        p += 5;
+        break;
+    }
+    case 5: {
+        ColSet *set;
+        Model *model;
+        void *mtx;
+        ColShape *shape;
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        set = (ColSet *)*a;
+        model = (Model *)*b;
+        shape = &set->shapes[(s16)(*p >> 16)];
+        n = (s16)*p;
+        MODEL_JOINT_MTX(mtx, model, n);
+        setColCapsule(shape, mtx, COL_ARG(p, 1), COL_ARG(p, 2), COL_ARG(p, 3), COL_ARG(p, 4), COL_ARG(p, 5), COL_ARG(p, 6), COL_ARG(p, 7), COL_ARG(p, 8));
+        if (mtx == NULL) {
+            shape->flags |= 2;
+        }
+        shape->flags |= 1;
+        shape->id = (s16)*p;
+        p += 9;
+        break;
+    }
+    case 6: {
+        ColSet *set;
+        Model *model;
+        void *mtx;
+        ColShape *shape;
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        set = (ColSet *)*a;
+        model = (Model *)*b;
+        shape = &set->shapes[(s16)(*p >> 16)];
+        n = (s16)*p;
+        MODEL_JOINT_MTX(mtx, model, n);
+        setColBox10(shape, p[7], mtx, COL_ARG(p, 1), COL_ARG(p, 2), COL_ARG(p, 3), COL_ARG(p, 4), COL_ARG(p, 5), COL_ARG(p, 6));
+        if (mtx == NULL) {
+            shape->flags |= 2;
+        }
+        shape->flags |= 1;
+        shape->id = (s16)*p;
+        p += 8;
+        break;
+    }
+    case 7: {
+        ColSet *set;
+        Model *model;
+        void *mtx;
+        ColShape *shape;
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        set = (ColSet *)*a;
+        model = (Model *)*b;
+        shape = &set->shapes[(s16)(*p >> 16)];
+        n = (s16)*p;
+        MODEL_JOINT_MTX(mtx, model, n);
+        setColBox20(shape, p[7], mtx, COL_ARG(p, 1), COL_ARG(p, 2), COL_ARG(p, 3), COL_ARG(p, 4), COL_ARG(p, 5), COL_ARG(p, 6));
+        if (mtx == NULL) {
+            shape->flags |= 2;
+        }
+        shape->flags |= 1;
+        shape->id = (s16)*p;
+        p += 8;
+        break;
+    }
+    case 8:
+        p = fn_8006CC18(a0, a1, &a, p);
+        fn_8001708C(*a, 1);
+        break;
+    case 9:
+        p = fn_8006CC18(a0, a1, &a, p);
+        fn_8001708C(*a, 0);
+        break;
+    case 10: {
+        ColSet *set;
+        s32 offset;
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        set = (ColSet *)*a;
+        offset = *b * sizeof(ColShape);
+        if (*(u32 *)((u8 *)set->shapes + offset) & 0x3C) {
+            *(u32 *)((u8 *)set->shapes + offset) &= ~1;
+        }
+        break;
+    }
+    case 11:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        ((ColSet *)*a)->shapes[*b].flags |= 1;
+        break;
+    case 12:
+        q = *(s32 **)(a1 + 0x5C);
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        fn_8001762C(*a, *b, q[1], &lbl_801AA480[q[0]]);
+        *(s32 *)(a1 + 0x5C) += 8;
+        break;
+    case 13:
+        q = *(s32 **)(a1 + 0x5C);
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        n = fn_80017C74(*a, *b, q[2], q[1], &lbl_801AA480[q[0]]);
+        *(s32 *)(a1 + 0x4C) = n;
+        *(s32 *)(a1 + 0x54) = n;
+        *(s32 *)(a1 + 0x5C) += 0xC;
+        break;
+    case 14:
+        p = fn_8006CC18(a0, a1, &a, p);
+        *(f32 *)(a1 + 0x4C) = fn_800176BC(&lbl_801AA480[*a]);
+        *(s32 *)(a1 + 0x54) = *(f32 *)(a1 + 0x4C);
+        break;
+    case 15:
+        p = fn_8006CC18(a0, a1, &a, p);
+        *(f32 *)(a1 + 0x4C) = fn_80017730(&lbl_801AA480[*a]);
+        *(s32 *)(a1 + 0x54) = *(f32 *)(a1 + 0x4C);
+        break;
+    case 16:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(f32 *)(a1 + 0x4C) = fn_8001789C(a, &lbl_801AA480[*b]);
+        *(s32 *)(a1 + 0x54) = *(f32 *)(a1 + 0x4C);
+        break;
+    case 17:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        *(f32 *)(a1 + 0x4C) = fn_800179A8(a, &lbl_801AA480[*b]);
+        *(s32 *)(a1 + 0x54) = *(f32 *)(a1 + 0x4C);
+        break;
+    case 18:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        fn_80017154(*a, *b);
+        break;
+    case 19: {
+        void *mtx;
+        ColShape *shape;
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        mtx = (void *)*b;
+        shape = &((ColSet *)*a)->shapes[(s16)(*p >> 16)];
+        setColSphere(shape, mtx, COL_ARG(p, 1), COL_ARG(p, 2), COL_ARG(p, 3), COL_ARG(p, 4));
+        if (mtx == NULL) {
+            shape->flags |= 2;
+        }
+        shape->flags |= 1;
+        shape->id = (s16)*p;
+        p += 5;
+        break;
+    }
+    case 20: {
+        void *mtx;
+        ColShape *shape;
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        mtx = (void *)*b;
+        shape = &((ColSet *)*a)->shapes[(s16)(*p >> 16)];
+        setColCapsule(shape, mtx, COL_ARG(p, 1), COL_ARG(p, 2), COL_ARG(p, 3), COL_ARG(p, 4), COL_ARG(p, 5), COL_ARG(p, 6), COL_ARG(p, 7), COL_ARG(p, 8));
+        if (mtx == NULL) {
+            shape->flags |= 2;
+        }
+        shape->flags |= 1;
+        shape->id = (s16)*p;
+        p += 9;
+        break;
+    }
+    case 21: {
+        void *mtx;
+        ColShape *shape;
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        mtx = (void *)*b;
+        shape = &((ColSet *)*a)->shapes[(s16)(*p >> 16)];
+        setColBox10(shape, 0.1 * (f32)p[7], mtx, COL_ARG(p, 1), COL_ARG(p, 2), COL_ARG(p, 3), COL_ARG(p, 4), COL_ARG(p, 5), COL_ARG(p, 6));
+        if (mtx == NULL) {
+            shape->flags |= 2;
+        }
+        shape->flags |= 1;
+        shape->id = (s16)*p;
+        p += 8;
+        break;
+    }
+    case 22: {
+        void *mtx;
+        ColShape *shape;
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        mtx = (void *)*b;
+        shape = &((ColSet *)*a)->shapes[(s16)(*p >> 16)];
+        setColBox20(shape, 0.1 * (f32)p[7], mtx, COL_ARG(p, 1), COL_ARG(p, 2), COL_ARG(p, 3), COL_ARG(p, 4), COL_ARG(p, 5), COL_ARG(p, 6));
+        if (mtx == NULL) {
+            shape->flags |= 2;
+        }
+        shape->flags |= 1;
+        shape->id = (s16)*p;
+        p += 8;
+        break;
+    }
+    case 23:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p += 2;
+        break;
+    case 24:
+        p = fn_8006CDC0(a0, a1, &a, &b, p);
+        p += 2;
+        break;
+    }
+    return p;
 }
 
 u32 *fn_800757E0(void *a0, u8 *a1, u32 *p) {

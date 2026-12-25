@@ -98,6 +98,15 @@ s32 fn_80007B64(s32 arg0);
 int fn_8000865C(void);
 s32 fn_8000C738(void);
 void fn_8000A130(char *arg0);
+typedef struct SysWork {
+    u8 pad0[0x3C];
+    u32 padCount;
+    u8 pad40[0xC];
+    s32 result;
+    s32 unk50;
+    s32 unk54;
+} SysWork;
+
 static inline void setCountry(s32 country) {
     *(s32 *)(lbl_801A8D78 + 0x1364) = country;
     fn_8005AB14(lbl_801AA12C);
@@ -401,38 +410,34 @@ s32 fn_8005B840(s32 arg0) {
     extern void fn_800A3EA8(void);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void HSD_GObj_RunProcs(void);
-    s32 *a;
-    u32 *c;
 
     switch (arg0) {
     case 1:
         break;
     case 0:
-        *(s32 *)(lbl_801A8D78 + 0x54) = 0;
+        ((SysWork *)lbl_801A8D78)->unk54 = 0;
         *fn_80007F88(5, fn_8005B34C, 0x14) = 0;
-        *(s32 *)(lbl_801A8D78 + 0x54) = 1;
+        ((SysWork *)lbl_801A8D78)->unk54 = 1;
         break;
     }
     fn_800A3C58(0x100, 1);
     fn_80007420(0);
     fn_8000709C();
-    *(s32 *)(lbl_801A8D78 + 0x4C) = 0;
-    a = (s32 *)(lbl_801A8D78 + 0x4C);
-    *(s32 *)(lbl_801A8D78 + 0x50) = 0;
-    c = (u32 *)(lbl_801A8D78 + 0x3C);
-    while (*a >= 0) {
-        *c = HSD_PadGetRawQueueCount();
-        while (*c != 0) {
+    ((SysWork *)lbl_801A8D78)->result = 0;
+    ((SysWork *)lbl_801A8D78)->unk50 = 0;
+    while (((SysWork *)lbl_801A8D78)->result >= 0) {
+        ((SysWork *)lbl_801A8D78)->padCount = HSD_PadGetRawQueueCount();
+        while (((SysWork *)lbl_801A8D78)->padCount != 0) {
             fn_80009DF8();
             fn_80008310(0, 5);
             HSD_GObj_RunProcs();
             fn_80008310(5, 0x19);
-            *c = *c - 1;
+            ((SysWork *)lbl_801A8D78)->padCount--;
         }
         fn_80007108();
         fn_8000D294(0);
         fn_80007178();
-        *c = 0;
+        ((SysWork *)lbl_801A8D78)->padCount = 0;
         fn_80009DF8();
         fn_80008310(0, 5);
         HSD_GObj_RunProcs();
@@ -445,12 +450,11 @@ s32 fn_8005B840(s32 arg0) {
     fn_80007564();
     fn_800A3EA8();
     fn_8000EDFC(0xFF, 0x10000);
-    return *a;
+    return ((SysWork *)lbl_801A8D78)->result;
 }
 
 extern u8 lbl_80178CC0[];
 extern u8 lbl_80178CD0[];
-extern f32 lbl_80200B30, lbl_80200B34, lbl_80200B38, lbl_80200B3C;
 s32 fn_8005B9A8(s32 *p, u32 arg1) {
     typedef struct { s16 v[7]; } A7;
     typedef struct { s16 v[12]; } B12;
@@ -504,8 +508,8 @@ s32 fn_8005B9A8(s32 *p, u32 arg1) {
         fn_8003CE54(1, 0x10, s2, 1, 0, 0x4B, 0);
         *(u32 *)(*(u8 **)(g + 0x668) + 0x11C) |= 2;
         *(u32 *)(*(u8 **)(g + 0x66C) + 0x11C) |= 2;
-        fn_800B1B6C(0, lbl_80200B30, lbl_80200B34, lbl_80200B38);
-        fn_800B1B6C(1, lbl_80200B34, lbl_80200B34, lbl_80200B34);
+        fn_800B1B6C(0, 255.0f, 0.0f, 60.0f);
+        fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
         fn_800B1A68(0, 4);
         p[2] = 0;
         p[3] = 0;
@@ -517,8 +521,8 @@ s32 fn_8005B9A8(s32 *p, u32 arg1) {
             p[3]++;
             if (p[3] > 0x1E && (lbl_801A8C34[10] & 0x1000)) {
                 *(s32 *)(lbl_801A8D78 + 0x44) = 3;
-                fn_800B1B6C(0, lbl_80200B34, lbl_80200B30, lbl_80200B3C);
-                fn_800B1B6C(1, lbl_80200B34, lbl_80200B34, lbl_80200B34);
+                fn_800B1B6C(0, 0.0f, 255.0f, 6.0f);
+                fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
                 fn_800B1ACC(0);
                 fn_800B1A68(0, 0);
                 p[0] = 0xB;
@@ -570,7 +574,7 @@ s32 fn_8005BEE8(s32 arg0) {
     extern void fn_8000AC94(s32);
     extern void fn_80007420(s32);
     extern void fn_8000709C(void);
-    extern void fn_8005C244(s32);
+    extern void *fn_8005C244(s32);
     extern void fn_8005B9A8(void);
     extern s32 *fn_80007F88(s32, void *, s32);
     extern void fn_8006BDA8(s32);
@@ -591,10 +595,7 @@ s32 fn_8005BEE8(s32 arg0) {
     extern void fn_800A3EA8(void);
     extern void fn_800C9A6C(void);
     extern void fn_8000EDFC(s32, s32);
-    u8 *g;
     s32 *p;
-    s32 *res;
-    s32 *cnt;
 
     fn_8000B108(0);
     fn_800C9A68();
@@ -612,26 +613,23 @@ s32 fn_8005BEE8(s32 arg0) {
         fn_8006BDA8(0);
         break;
     }
-    g = lbl_801A8D78;
-    res = (s32 *)(g + 0x4C);
-    *(s32 *)(g + 0x4C) = 0;
-    cnt = (s32 *)(g + 0x3C);
-    *(s32 *)(g + 0x50) = 0;
-    while (*res >= 0) {
+    ((SysWork *)lbl_801A8D78)->result = 0;
+    ((SysWork *)lbl_801A8D78)->unk50 = 0;
+    while (((SysWork *)lbl_801A8D78)->result >= 0) {
         if (fn_800E8ADC() == 0) {
-            *cnt = HSD_PadGetRawQueueCount();
-            while ((u32)*cnt != 0) {
+            ((SysWork *)lbl_801A8D78)->padCount = HSD_PadGetRawQueueCount();
+            while (((SysWork *)lbl_801A8D78)->padCount != 0) {
                 fn_80009DF8();
                 fn_80008310(0, 5);
                 HSD_GObj_RunProcs();
                 fn_80008310(5, 0x19);
-                *cnt = *cnt - 1;
+                ((SysWork *)lbl_801A8D78)->padCount--;
             }
         }
         fn_80007108();
         fn_8000D294(0);
         fn_80007178();
-        *(s32 *)(g + 0x3C) = 0;
+        ((SysWork *)lbl_801A8D78)->padCount = 0;
         fn_80009DF8();
         fn_80008310(0, 5);
         HSD_GObj_RunProcs();
@@ -647,7 +645,7 @@ s32 fn_8005BEE8(s32 arg0) {
     fn_800A3EA8();
     fn_800C9A6C();
     fn_8000EDFC(0xFF, 0x10000);
-    return *res;
+    return ((SysWork *)lbl_801A8D78)->result;
 }
 
 s32 fn_8005C084(s32 arg0) {
@@ -678,8 +676,7 @@ s32 fn_8005C084(s32 arg0) {
     extern void fn_800C9A6C(void);
     extern void fn_8000EDFC(s32, s32);
     u8 *g;
-    s32 *res;
-    u32 *cnt;
+
     fn_8000B108(0);
     *(s32 *)&lbl_801AAFF8 = 1;
     if (arg0 >= 0) {
@@ -697,26 +694,23 @@ s32 fn_8005C084(s32 arg0) {
     fn_80007420(0);
     fn_8000709C();
     fn_800245C0(8, 1);
-    g = lbl_801A8D78;
-    res = (s32 *)(g + 0x4C);
-    cnt = (u32 *)(g + 0x3C);
-    *res = 0;
-    *(s32 *)(g + 0x50) = 0;
-    while (*res >= 0) {
+    ((SysWork *)lbl_801A8D78)->result = 0;
+    ((SysWork *)lbl_801A8D78)->unk50 = 0;
+    while (((SysWork *)lbl_801A8D78)->result >= 0) {
         if (fn_800E8ADC() == 0) {
-            *cnt = HSD_PadGetRawQueueCount();
-            while (*cnt != 0) {
+            ((SysWork *)lbl_801A8D78)->padCount = HSD_PadGetRawQueueCount();
+            while (((SysWork *)lbl_801A8D78)->padCount != 0) {
                 fn_80009DF8();
                 fn_80008310(0, 5);
                 HSD_GObj_RunProcs();
                 fn_80008310(5, 0x19);
-                *cnt = *cnt - 1;
+                ((SysWork *)lbl_801A8D78)->padCount--;
             }
         }
         fn_80007108();
         fn_8000D294(0);
         fn_80007178();
-        *(u32 *)(g + 0x3C) = 0;
+        ((SysWork *)lbl_801A8D78)->padCount = 0;
         fn_80009DF8();
         fn_80008310(0, 5);
         HSD_GObj_RunProcs();
@@ -735,5 +729,5 @@ s32 fn_8005C084(s32 arg0) {
     fn_800A3EA8();
     fn_800C9A6C();
     fn_8000EDFC(0xFF, 0x10000);
-    return *res;
+    return ((SysWork *)lbl_801A8D78)->result;
 }

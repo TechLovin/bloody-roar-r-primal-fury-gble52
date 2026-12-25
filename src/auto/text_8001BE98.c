@@ -92,7 +92,7 @@ s32 fn_8001BF44(Ent8001BF44 *o) {
             o->f128 |= 0x10000000;
         }
         fn_8001C0F0(o, 0);
-        z = lbl_80200380;
+        z = 0.0f;
         o->f1B4 = z;
         o->f1B8 = z;
         o->f13C = -1;
@@ -113,7 +113,7 @@ s32 fn_8001BF44(Ent8001BF44 *o) {
 extern f32 lbl_80200380;
 extern f32 lbl_80200384;
 void fn_8001C0F0(void *arg0) {
-    f32 z = lbl_80200380;
+    f32 z = 0.0f;
     *(f32 *)((char *)arg0 + 0x110) = z;
     *(f32 *)((char *)arg0 + 0x114) = z;
     *(f32 *)((char *)arg0 + 0x118) = z;
@@ -123,7 +123,7 @@ void fn_8001C104(Obj8001C104 *o, s32 arg1, f32 farg0, f32 farg1) {
     if (!(o->flags & 0x10)) {
         o->a = farg0;
         o->b = farg1;
-        o->c = (o->b - o->a) / ((f32)arg1 / lbl_80200384);
+        o->c = (o->b - o->a) / ((f32)arg1 / 60.0f);
     }
 }
 
@@ -131,7 +131,7 @@ void fn_8001C15C(Obj8001C104 *o, s32 arg1, f32 farg0, f32 farg1) {
     if (!(o->flags & 0x10)) {
         o->a = farg0;
         o->b = farg1;
-        o->c = (o->b - o->a) / ((f32)arg1 / lbl_80200384 + (o->b - o->a));
+        o->c = (o->b - o->a) / ((f32)arg1 / 60.0f + (o->b - o->a));
     }
 }
 
@@ -169,63 +169,66 @@ extern f32 lbl_80200380;
 extern f32 lbl_80200384;
 extern f32 lbl_80200390;
 
-#pragma push
-#pragma opt_common_subs off
-void fn_8001C294(void *arg0, s32 arg1) {
-    extern f32 lbl_80200380;
-    extern f32 lbl_80200384;
-    extern f32 lbl_80200390;
-    s32 pad[2];
-    f32 temp_f3;
-    f32 temp_f3_2;
-    s32 temp_r0;
-    s32 var_r0;
-    s32 var_r5;
-    s32 var_r5_2;
-    s32 var_r6;
-    s32 var_r6_2;
-    void *temp_r5;
-    void *temp_r7;
-    void *temp_r8;
-    void *temp_r9;
+typedef struct Anim8001BE98 {
+    u8 pad0[0xC];
+    f32 unkC;
+    u8 pad10[0xC];
+    struct Anim8001BE98 *unk1C;
+} Anim8001BE98;
 
-    temp_r5 = M2C_FIELD(arg0, void **, 0x38);
-    temp_r8 = M2C_FIELD(arg0, void **, 0x10C);
-    temp_r9 = M2C_FIELD(temp_r5, void **, 0x10C);
-    if ((s32) M2C_FIELD(temp_r5, s32 *, 0x290) >= 0) {
-        M2C_FIELD(arg0, s32 *, 0x124) = (s32) (M2C_FIELD(arg0, s32 *, 0x124) | 0x10);
-        temp_r7 = M2C_FIELD(arg0, void **, 0x38);
-        temp_r0 = M2C_FIELD(temp_r7, s32 *, 0x290);
-        var_r6 = temp_r0;
-        if (temp_r0 == 0) {
-            temp_f3 = M2C_FIELD(M2C_FIELD(temp_r9, void **, 0x1C), f32 *, 0xC);
-            if ((lbl_80200384 * temp_f3) > lbl_80200380) {
-                var_r5 = (s32) ((lbl_80200384 * temp_f3) + lbl_80200390);
-            } else {
-                var_r5 = (s32) ((lbl_80200384 * temp_f3) - lbl_80200390);
-            }
-            var_r5_2 = var_r5 - 1;
-            if ((var_r5 - 1) < 0) {
-                var_r5_2 = 0;
-            }
-            temp_f3_2 = M2C_FIELD(temp_r9, f32 *, 0xC);
-            if ((lbl_80200384 * temp_f3_2) > lbl_80200380) {
-                var_r6_2 = (s32) ((lbl_80200384 * temp_f3_2) + lbl_80200390);
-            } else {
-                var_r6_2 = (s32) ((lbl_80200384 * temp_f3_2) - lbl_80200390);
-            }
-            var_r0 = var_r6_2 - 1;
-            if ((var_r6_2 - 1) < 0) {
-                var_r0 = 0;
-            }
-            var_r6 = (var_r5_2 - var_r0) + 1;
+typedef struct Chr8001C294 {
+    u8 pad0[0x38];
+    struct Chr8001C294 *unk38;
+    u8 pad3C[0xD0];
+    Anim8001BE98 *unk10C;
+    f32 unk110;
+    f32 unk114;
+    f32 unk118;
+    u8 pad11C[8];
+    u32 unk124;
+    u8 pad128[0x164];
+    s32 unk28C;
+    s32 unk290;
+} Chr8001C294;
+
+/* Seconds to the nearest frame. */
+#define SEC_TO_FRAME(t) ((60.0f * (t) > 0.0f) ? (s32)(60.0f * (t) + 0.5f) : (s32)(60.0f * (t) - 0.5f))
+
+/* The frame an animation is on at the given time. */
+static inline s32 timeToFrame(f32 time) {
+    s32 cur, frame;
+    if (60.0f * time > 0.0f) {
+        cur = 60.0f * time + 0.5f;
+    } else {
+        cur = 60.0f * time - 0.5f;
+    }
+    frame = cur - 1;
+    if (cur - 1 < 0) {
+        frame = 0;
+    }
+    return frame;
+}
+
+void fn_8001C294(Chr8001C294 *chr, s32 arg1) {
+    s32 length, frames;
+    Chr8001C294 *enemy = chr->unk38;
+    Anim8001BE98 *anim = chr->unk10C;
+    Anim8001BE98 *enemyAnim = enemy->unk10C;
+
+    if (enemy->unk290 >= 0) {
+        chr->unk124 |= 0x10;
+        enemy = chr->unk38;
+        length = enemy->unk290;
+        frames = length;
+        if (length == 0) {
+            frames = timeToFrame(enemyAnim->unk1C->unkC) - timeToFrame(enemyAnim->unkC) + 1;
         }
-        M2C_FIELD(arg0, f32 *, 0x110) = (f32) M2C_FIELD(temp_r8, f32 *, 0xC);
-        M2C_FIELD(arg0, f32 *, 0x114) = (f32) M2C_FIELD(M2C_FIELD(temp_r8, void **, 0x1C), f32 *, 0xC);
-        M2C_FIELD(arg0, f32 *, 0x118) = (f32) ((M2C_FIELD(arg0, f32 *, 0x114) - M2C_FIELD(arg0, f32 *, 0x110)) / ((f32) (M2C_FIELD(temp_r7, s32 *, 0x28C) + (arg1 + var_r6)) / lbl_80200384));
+        frames += enemy->unk28C + arg1;
+        chr->unk110 = anim->unkC;
+        chr->unk114 = anim->unk1C->unkC;
+        chr->unk118 = (chr->unk114 - chr->unk110) / ((f32)frames / 60.0f);
     }
 }
-#pragma pop
 
 void fn_8001C3E4(void *arg0, s32 arg1) {
     s32 temp_r5;
@@ -460,6 +463,8 @@ void fn_8001CAB4(u8 *a, s32 b, s32 c) {
     else z = (F5A4(s32, 0x800) << 8) / F5A4(s32, 0x218);
     switch (F5A4(s32, 0x7F4)) {
     case -1:
+        /* the original has a body here that generates no code; its contents are unknown */
+        (void)F5A4(s32, 0x7F4);
         break;
     case 6:
         switch (b) {
@@ -655,37 +660,70 @@ s32 fn_8001D1AC(u8 *p, s32 arg1) {
     return arg1;
 }
 
-extern s32 lbl_8017CD0C[];
-extern char lbl_8017C95C[];
-extern char lbl_8017C98C[];
-extern char lbl_8017C8C4[];
-extern char jumptable_8017C798[];
 void fn_8001D284(char *arg0, s32 unused) {
-    fn_80008924(lbl_8017C8C4, *(s32 *)(arg0 + 0x218), *(s32 *)(arg0 + 0x21C), *(s32 *)(arg0 + 0x220), *(s32 *)(arg0 + 0x224), *(s32 *)(arg0 + 0x22C));
+    fn_80008924("RATE%03x NO%03x (O%03x,N%03x,T%03x)\n", *(s32 *)(arg0 + 0x218), *(s32 *)(arg0 + 0x21C), *(s32 *)(arg0 + 0x220), *(s32 *)(arg0 + 0x224), *(s32 *)(arg0 + 0x22C));
 }
 
 void fn_8001D2C8(char *arg0, s32 unused) {
-    fn_80008924(jumptable_8017C798 + 0x154, *(s32 *)(arg0 + 0x230), *(s32 *)(arg0 + 0x234), *(s32 *)(arg0 + 0x13C));
-    fn_80008924(jumptable_8017C798 + 0x16C, *(s32 *)(arg0 + 0x268), *(s32 *)(arg0 + 0x26C), *(s32 *)(arg0 + 0x270), *(s32 *)(arg0 + 0x274));
-    fn_80008924(jumptable_8017C798 + 0x190, *(s32 *)(arg0 + 0x278), *(s32 *)(arg0 + 0x27C), *(s32 *)(arg0 + 0x280), *(s32 *)(arg0 + 0x284));
-    fn_80008924(jumptable_8017C798 + 0x1B4, *(s32 *)(arg0 + 0x28C), *(s32 *)(arg0 + 0x290));
+    fn_80008924("ATK(%03x,%03x) FLAG%d\n", *(s32 *)(arg0 + 0x230), *(s32 *)(arg0 + 0x234), *(s32 *)(arg0 + 0x13C));
+    fn_80008924("CNT%03x TIME%03x DELAY%03x END%03x\n", *(s32 *)(arg0 + 0x268), *(s32 *)(arg0 + 0x26C), *(s32 *)(arg0 + 0x270), *(s32 *)(arg0 + 0x274));
+    fn_80008924("DIR%03x POW%03x ANG%03x DMG%03x\n", *(s32 *)(arg0 + 0x278), *(s32 *)(arg0 + 0x27C), *(s32 *)(arg0 + 0x280), *(s32 *)(arg0 + 0x284));
+    fn_80008924("REV%03x,%03x\n", *(s32 *)(arg0 + 0x28C), *(s32 *)(arg0 + 0x290));
 }
 
 void fn_8001D364(char *arg0, s32 unused) {
-    extern char lbl_8017C95C[];
-    extern char lbl_8017C98C[];
-    fn_80008924(lbl_8017C95C, *(s32 *)(arg0 + 0x294), *(s32 *)(arg0 + 0x298), *(s32 *)(arg0 + 0x29C), *(s32 *)(arg0 + 0x2A0), *(s32 *)(arg0 + 0x2A4));
-    fn_80008924(lbl_8017C98C, *(s32 *)(arg0 + 0x2A8), *(s32 *)(arg0 + 0x2AC), *(s32 *)(arg0 + 0x2B0), *(s32 *)(arg0 + 0x2B4), *(s32 *)(arg0 + 0x238));
+    fn_80008924("GURD%03x DOWN%03x DMG%03x UKEMI%03x CAN%03x\n", *(s32 *)(arg0 + 0x294), *(s32 *)(arg0 + 0x298), *(s32 *)(arg0 + 0x29C), *(s32 *)(arg0 + 0x2A0), *(s32 *)(arg0 + 0x2A4));
+    fn_80008924("GET%03x LEV%03x THROW%03x ETC%03x ACT%03x\n", *(s32 *)(arg0 + 0x2A8), *(s32 *)(arg0 + 0x2AC), *(s32 *)(arg0 + 0x2B0), *(s32 *)(arg0 + 0x2B4), *(s32 *)(arg0 + 0x238));
 }
 
+/* Names of the bits in the flag words at 0x120-0x134, lowest bit first. */
+static char *afNames[64] = {
+    "STAND", "FORWARD", "BACK", "DASH", "SIT", "FUSE", "UKEMI", "KIRI",
+    "SPMDMG", "SLANT", "QUICK", "FLOAT", "JUMP", "FALL", "SMALL", "DAMAGE",
+    "DOWNU", "DOWNO", "GETUP", "TURN", "TDOWN", "CANTACT", "ESCAPE", "BDEF",
+    "BEAST", "UKI", "BUTT", "NDOWN", "DEF", "TFAIL", "THROW", "ATTACK",
+};
+
+static char *pfNames[64] = {
+    "DEFOK", "BDEFOK", "BGUARD", "HIT", "REVERSAL", "GHIT", "COMBO", "FLOAT",
+    "FALL", "ENEDMG", "DIRNOGRD", "ENEDWN", "ENEATK", "BDEF", "THROWOK", "BTNOMOVE",
+    "NECKTURN", "ABSTURN", "AIR", "RINGOUT", "TURN", "ZOMBIE", "BACK", "BODY",
+    "M_KABE", "GUARD", "DAMAGE", "ABSTURNR", "NORMAL", "DMG", "DEF", "OUT",
+};
+
+static char *nfNames[64] = {
+    "KAMAE", "DISP", "TDMG", "3", "LEVERDIR", "GETUP", "HITEFT", "BREEFT",
+    "HYPER", "9", "10", "JUMP", "FALL", "JSPD", "14", "MOVE",
+    "ATTACK", "BUTTON", "COMBO", "19", "KABEHIT", "BODYTOUCH", "AGUARD", "DAMAGE",
+    "GUARD", "AUTODIR", "ENEAUTO", "NJPTURN", "RINGOUT", "KABE", "TDOWN", "LEVER",
+};
+
+static char *kfNames[64] = {
+    "REPLAY", "BDRIVE", "2", "POW_W", "POW_M", "POW_S", "LOW", "MIDDLE",
+    "HIGH", "PUNCH", "KICK", "THROW", "OIUCHI", "SPECIAL", "NOGUARD", "TDOWN",
+    "COUNTER", "BREAK", "COMBO", "DOWN", "YORO", "BUTT", "UKI", "FURI",
+    "KORO", "REACH_L", "TATA", "HENSIN", "BEAST", "FREEZE", "CANCEL", "ATKCAN",
+};
+
+static char *dfNames[64] = {
+    "F", "B", "R", "L", "W", "M", "S", "SPECIAL",
+    "DOWN", "YORO", "BUTT", "UKI", "FURI", "KORO", "TATA", "NODIS",
+    "A_LOW", "A_MIDDLE", "A_HIGH", "BREAK", "NBREAK", "OIUCHI", "TESCAPE", "MEKURI",
+    "24", "25", "26", "COUNTER", "HITCNT", "HITCNT2", "OFFSET", "SPMDMG",
+};
+
+static char *efNames[64] = {
+    "KABE", "KABEN", "KABEC", "ESCAPE", "COMNUKE", "RESCAPE", "HOKAN", "WARPHIP",
+    "EASYCMD", "DISP", "BKOUT", "ATK", "SPOSE", "LEVERREV", "ATKCAN", "OFFBEAST",
+    "HOPUP", "WARP", "FIX", "TAKEON", "RINGOUT", "TFAIL", "THROW", "TDOWN",
+    "COMBO0", "COMBO1", "TESCAPE", "TIGER", "FLAG0", "FLAG1", "FLAG2", "FLAG3",
+};
+
 s32 fn_8001D3D4(s32 arg0) {
-    return lbl_8017CD0C[arg0];
+    return (s32)kfNames[arg0];
 }
 
 void fn_8001D3EC(u8 *arg0, s32 arg1) {
-    extern char jumptable_8017C798[];
-    extern void fn_80008924(const char *, ...);
-    char *base = jumptable_8017C798;
     s32 i;
     u32 bits;
     switch (arg1) {
@@ -693,7 +731,7 @@ void fn_8001D3EC(u8 *arg0, s32 arg1) {
         fn_80008924("AF");
         bits = *(u32 *)(arg0 + 0x120);
         for (i = 0; i < 0x20; i++) {
-            if (bits & 1) fn_80008924(" %s", ((char **)(base + 0x220))[i]);
+            if (bits & 1) fn_80008924(" %s", afNames[i]);
             bits >>= 1;
         }
         fn_80008924("\n");
@@ -702,7 +740,7 @@ void fn_8001D3EC(u8 *arg0, s32 arg1) {
         fn_80008924("PF");
         bits = *(u32 *)(arg0 + 0x124);
         for (i = 0; i < 0x20; i++) {
-            if (bits & 1) fn_80008924(" %s", ((char **)(base + 0x35C))[i]);
+            if (bits & 1) fn_80008924(" %s", pfNames[i]);
             bits >>= 1;
         }
         fn_80008924("\n");
@@ -711,7 +749,7 @@ void fn_8001D3EC(u8 *arg0, s32 arg1) {
         fn_80008924("NF");
         bits = *(u32 *)(arg0 + 0x128);
         for (i = 0; i < 0x20; i++) {
-            if (bits & 1) fn_80008924(" %s", ((char **)(base + 0x474))[i]);
+            if (bits & 1) fn_80008924(" %s", nfNames[i]);
             bits >>= 1;
         }
         fn_80008924("\n");
@@ -720,7 +758,7 @@ void fn_8001D3EC(u8 *arg0, s32 arg1) {
         fn_80008924("KF");
         bits = *(u32 *)(arg0 + 0x12C);
         for (i = 0; i < 0x20; i++) {
-            if (bits & 1) fn_80008924(" %s", ((char **)(base + 0x574))[i]);
+            if (bits & 1) fn_80008924(" %s", kfNames[i]);
             bits >>= 1;
         }
         fn_80008924("\n");
@@ -729,7 +767,7 @@ void fn_8001D3EC(u8 *arg0, s32 arg1) {
         fn_80008924("DF");
         bits = *(u32 *)(arg0 + 0x130);
         for (i = 0; i < 0x20; i++) {
-            if (bits & 1) fn_80008924(" %s", ((char **)(base + 0x680))[i]);
+            if (bits & 1) fn_80008924(" %s", dfNames[i]);
             bits >>= 1;
         }
         fn_80008924("\n");
@@ -738,7 +776,7 @@ void fn_8001D3EC(u8 *arg0, s32 arg1) {
         fn_80008924("EF");
         bits = *(u32 *)(arg0 + 0x134);
         for (i = 0; i < 0x20; i++) {
-            if (bits & 1) fn_80008924(" %s", ((char **)(base + 0x798))[i]);
+            if (bits & 1) fn_80008924(" %s", efNames[i]);
             bits >>= 1;
         }
         fn_80008924("\n");
@@ -746,305 +784,293 @@ void fn_8001D3EC(u8 *arg0, s32 arg1) {
     }
 }
 
-void fn_8001D684(void *arg0) {
-    extern char jumptable_8017C798[];
-    extern char lbl_801A8C74[];
-    extern char lbl_801AA540[];
-    extern char lbl_801FDCEC, lbl_801FDCF4, lbl_801FDDF8, lbl_801FDE10, lbl_801FDE18, lbl_801FDE1C, lbl_801FDE20;
-    extern char lbl_801FDE24, lbl_801FDE28, lbl_801FDE2C, lbl_801FDE30, lbl_801FDE34, lbl_801FDE38, lbl_801FDE3C;
-    extern char lbl_801FDE40, lbl_801FDE44, lbl_801FDE48, lbl_801FDE4C, lbl_801FDE50, lbl_801FDE54, lbl_801FDE58, lbl_801FDE5C;
-    extern s16 lbl_801FF500;
-    extern s16 lbl_801FF504;
-    extern s16 lbl_801FF508;
-#define lbl_801FF500 (&lbl_801FF500)
-#define lbl_801FF504 (&lbl_801FF504)
-#define lbl_801FF508 (&lbl_801FF508)
-    extern f32 lbl_80200380;
-    extern f32 lbl_80200384;
-    extern f32 lbl_80200390;
-    s16 *temp_r21;
-    s16 *temp_r26;
-    s16 var_r19_2;
-    s16 var_r20;
-    s16 var_r22;
-    s32 *var_r27;
-    s32 temp_r20;
-    s32 temp_r20_2;
-    s32 var_r19;
-    s32 var_r23;
-    s32 var_r24;
-    char *var_r28;
+/* One hit of the combo shown by fn_8001D684; times are in frames. */
+typedef struct ComboHit8001D684 {
+    s16 start;
+    s16 active;
+    s16 recover;
+    s16 unk6;
+    s16 total;
+    s16 unkA;
+} ComboHit8001D684;
 
-    temp_r20 = M2C_FIELD(arg0, s32 *, 4);
-    if (M2C_FIELD(arg0, u32 *, 0x108) != 0 && M2C_FIELD(arg0, void **, 0x10C) != NULL && M2C_FIELD(M2C_FIELD(arg0, void **, 0x10C), void **, 0x1C) != NULL) {
-        if (lbl_801AA1F8[0] != 0 && (M2C_FIELD(lbl_801A8C74 + (temp_r20 << 6), u32 *, 0x28) & 0x800)) {
-            lbl_801FF500[temp_r20] = lbl_801FF500[temp_r20] + 1;
+typedef struct ComboLog8001D684 {
+    ComboHit8001D684 hits[2][11];
+    u32 flags[2][11];
+} ComboLog8001D684;
+
+typedef Anim8001BE98 Anim8001D684;
+
+typedef struct Chr8001D684 {
+    u8 pad0[4];
+    s32 unk4;
+    u8 pad8[0x100];
+    void *unk108;
+    Anim8001D684 *unk10C;
+    u8 pad110[0x10];
+    u32 unk120;
+    u8 pad124[8];
+    u32 unk12C;
+    u8 pad130[0x13C];
+    s32 unk26C;
+    s32 unk270;
+    s32 unk274;
+    u8 pad278[4];
+    s32 unk27C;
+    u8 pad280[4];
+    s32 unk284;
+} Chr8001D684;
+
+typedef struct Pad8001D684 {
+    u8 pad0[0x28];
+    u32 unk28;
+    u8 pad2C[0x14];
+} Pad8001D684;
+
+/* Number of the last frame when a stretch has n frames. */
+#define LAST_FRAME(n) ((n) - 1 < 0 ? 0 : (n) - 1)
+
+/* Tenths of the damage left after n linked hits, at least one. */
+#define DAMAGE_SCALE(n) (10 - ((n) >= 9 ? 9 : (n)))
+
+
+static inline void printHitFlags(u32 flags) {
+    if (flags & 0x40) {
+        fn_80008924("L");
+    }
+    if (flags & 0x80) {
+        fn_80008924("M");
+    }
+    if (flags & 0x100) {
+        fn_80008924("H");
+    }
+    if (flags & 0x20000) {
+        fn_80008924("G");
+    }
+    if (flags & 0x10000) {
+        if (flags & 0x80000) {
+            fn_80008924("#1D");
+        }
+        if (flags & 0x100000) {
+            fn_80008924("#1Y");
+        }
+        if (flags & 0x200000) {
+            fn_80008924("#1B");
+        }
+        if (flags & 0x400000) {
+            fn_80008924("#1U");
+        }
+        if (flags & 0x800000) {
+            fn_80008924("#1F");
+        }
+        if (flags & 0x1000000) {
+            fn_80008924("#1K");
+        }
+        if (flags & 0x4000000) {
+            fn_80008924("#1T");
+        }
+    } else {
+        if (flags & 0x80000) {
+            fn_80008924("#6D");
+        }
+        if (flags & 0x100000) {
+            fn_80008924("#6Y");
+        }
+        if (flags & 0x200000) {
+            fn_80008924("#6B");
+        }
+        if (flags & 0x400000) {
+            fn_80008924("#6U");
+        }
+        if (flags & 0x800000) {
+            fn_80008924("#6F");
+        }
+        if (flags & 0x1000000) {
+            fn_80008924("#6K");
+        }
+        if (flags & 0x4000000) {
+            fn_80008924("#6T");
+        }
+    }
+    if (flags & 0x80000000) {
+        fn_80008924("#7C");
+    }
+}
+
+/* Number of the last recorded hit and the frames since it. */
+typedef struct ComboCount {
+    s16 last;
+    s16 wait;
+} ComboCount;
+
+/* Prints the frames and the damage of one hit. */
+static inline void printComboHit(ComboHit8001D684 *hit, s16 *page, int i, int *streak, int stun, int *a, int *power) {
+    int b;
+    int length; /* frames of the previous hit from its active part on */
+
+    if (!(*page & 1)) {
+        *a = hit->unkA;
+        b = hit->unk6;
+        if (b == *a) {
+            fn_80008924("(%2d.#4%2d#3.#1%2d#3)#4%2d#3    ", hit->start, hit->active, hit->recover, b);
+        } else {
+            fn_80008924("(%2d.#4%2d#3.#1%2d#3)#4%2d#3(%2d)", hit->start, hit->active, hit->recover, *a, b);
+        }
+    } else {
+        fn_80008924("(%2d.#4%2d#3.#2%2d#3)", hit->start, hit->active, hit->total);
+        if (i != 0 && (length = hit[-1].active + hit[-1].total) - 1 + hit->start < stun) {
+            (*streak)++;
+            if (hit->unk6 != 0) {
+                b = hit->unk6 * DAMAGE_SCALE(*streak) / 10;
+                if (b == 0) {
+                    b = 1;
+                }
+                *a = hit->unkA * DAMAGE_SCALE(*streak) / 10;
+                if (*a == 0) {
+                    *a = 1;
+                }
+            } else {
+                b = *a = 0;
+            }
+            if (b == *a) {
+                fn_80008924("#6%2d    ", b);
+            } else {
+                fn_80008924("#6%2d#3(%2d)", *a, b);
+            }
+        } else if (i != 0 && hit[-1].active > 1 && hit[-1].total + hit->start < stun) {
+            (*streak)++;
+            b = hit->unk6 * DAMAGE_SCALE(*streak) / 10;
+            if (b == 0) {
+                b = 1;
+            }
+            *a = hit->unkA * DAMAGE_SCALE(*streak) / 10;
+            if (*a == 0) {
+                *a = 1;
+            }
+            if (b == *a) {
+                fn_80008924("#1%2d    ", b);
+            } else {
+                fn_80008924("#1%2d#3(%2d)", *a, b);
+            }
+        } else {
+            *a = hit->unkA;
+            b = hit->unk6;
+            *streak = 0;
+            if (b == *a) {
+                fn_80008924("#4%2d    ", b);
+            } else {
+                fn_80008924("#4%2d#3(%2d)", *a, b);
+            }
+        }
+    }
+    *power = b;
+}
+
+static ComboHit8001D684 comboHits[2][11];
+static u32 comboFlags[2][11];
+
+void fn_8001D684(void *arg0, s32 unused) {
+    extern Pad8001D684 lbl_801A8C74[];
+    static s16 comboPage[2];
+    static s16 comboMode[2];
+    static ComboCount comboCount[2];
+    Chr8001D684 *chr = arg0;
+    int i, streak, sum;
+    int n;
+    s32 start, active;
+    s16 state;
+    int id = chr->unk4;
+    s16 *mode;
+    int power, stun, damage;
+    s32 w, h;
+
+    if (chr->unk108 != NULL && chr->unk10C != NULL && chr->unk10C->unk1C != NULL) {
+        if (lbl_801AA1F8[0] != 0 && (lbl_801A8C74[id].unk28 & 0x800)) {
+            comboPage[id]++;
         }
         if (lbl_801AA1F8[0] == 0) {
-            lbl_801FF508[temp_r20 * 2 + 1] = lbl_801FF508[temp_r20 * 2 + 1] + 1;
+            comboCount[id].wait++;
         }
-        temp_r21 = &lbl_801FF504[temp_r20];
-        if (*temp_r21 >= 0 && ((M2C_FIELD(arg0, s32 *, 0x274) == -1 && (M2C_FIELD(arg0, s32 *, 0x270) != 0 || M2C_FIELD(arg0, s32 *, 0x26C) != 0)) || M2C_FIELD(arg0, s32 *, 0x274) == 0)) {
-            s16 temp_r7 = *temp_r21;
-            s16 var_r5;
-            s16 temp_r0;
-            s16 temp_r7_2;
-            s32 temp_r4_3;
-            s32 temp_r3_4;
-            if (temp_r7 == 0) {
-                lbl_801FF508[temp_r20 * 2] = 0;
-                var_r5 = 0;
+        mode = &comboMode[id];
+        state = *mode;
+        if (state >= 0 && ((chr->unk274 == -1 && (chr->unk270 != 0 || chr->unk26C != 0)) || chr->unk274 == 0)) {
+            if (state == 0) {
+                comboCount[id].last = 0;
+                n = 0;
+            } else if (comboCount[id].last < 10) {
+                n = ++comboCount[id].last;
             } else {
-                var_r5 = lbl_801FF508[temp_r20 * 2];
-                if (var_r5 < 0xA) {
-                    var_r5 = var_r5 + 1;
-                    lbl_801FF508[temp_r20 * 2] = var_r5;
-                }
+                n = comboCount[id].last;
             }
-            temp_r4_3 = temp_r20 * 0x84;
-            temp_r3_4 = var_r5 * 0xC;
-            temp_r0 = (s16)(M2C_FIELD(arg0, s32 *, 0x270) / 256);
-            M2C_FIELD(lbl_801AA540, s16 *, temp_r4_3 + temp_r3_4) = temp_r0;
-            temp_r7_2 = (M2C_FIELD(arg0, s32 *, 0x26C) / 256) - temp_r0;
-            M2C_FIELD(lbl_801AA540 + temp_r4_3 + temp_r3_4, s16 *, 2) = temp_r7_2;
-            if (temp_r7 == 2) {
-                void *temp_r9 = M2C_FIELD(arg0, void **, 0x10C);
-                f32 temp_f3 = M2C_FIELD(M2C_FIELD(temp_r9, void **, 0x1C), f32 *, 0xC);
-                s32 var_r8, var_r9, var_r8_2, var_r9_2;
-                f32 temp_f3_2;
-                s16 temp_r8, temp_r0_3;
-                if ((lbl_80200384 * temp_f3) > lbl_80200380) {
-                    var_r8 = (s32) ((lbl_80200384 * temp_f3) + lbl_80200390);
-                } else {
-                    var_r8 = (s32) ((lbl_80200384 * temp_f3) - lbl_80200390);
-                }
-                var_r8_2 = var_r8 - 1;
-                if (var_r8_2 < 0) {
-                    var_r8_2 = 0;
-                }
-                temp_f3_2 = M2C_FIELD(temp_r9, f32 *, 0xC);
-                if ((lbl_80200384 * temp_f3_2) > lbl_80200380) {
-                    var_r9 = (s32) ((lbl_80200384 * temp_f3_2) + lbl_80200390);
-                } else {
-                    var_r9 = (s32) ((lbl_80200384 * temp_f3_2) - lbl_80200390);
-                }
-                var_r9_2 = var_r9 - 1;
-                if (var_r9_2 < 0) {
-                    var_r9_2 = 0;
-                }
-                temp_r8 = ((var_r8_2 - var_r9_2) - temp_r0) - temp_r7_2;
-                M2C_FIELD(lbl_801AA540 + temp_r4_3 + temp_r3_4, s16 *, 4) = temp_r8;
-                M2C_FIELD(lbl_801AA540 + temp_r4_3 + temp_r3_4, s16 *, 8) = temp_r8;
-                temp_r0_3 = M2C_FIELD(lbl_801AA540 + temp_r4_3 + temp_r3_4, s16 *, -8) - (temp_r0 + (M2C_FIELD(lbl_801AA540 + temp_r4_3 + temp_r3_4, s16 *, 4) + temp_r7_2));
-                M2C_FIELD(lbl_801AA540 + temp_r4_3 + temp_r3_4, s16 *, -8) = temp_r0_3;
-                M2C_FIELD(lbl_801AA540 + temp_r4_3 + temp_r3_4, s16 *, -4) = temp_r0_3;
+            start = comboHits[id][n].start = chr->unk270 / 256;
+            active = comboHits[id][n].active = chr->unk26C / 256 - start;
+            if (state == 2) {
+                comboHits[id][n].total = comboHits[id][n].recover =
+                    timeToFrame(chr->unk10C->unk1C->unkC) - timeToFrame(chr->unk10C->unkC) - start - active;
+                comboHits[id][n - 1].total = comboHits[id][n - 1].recover -= active + (comboHits[id][n].recover + start);
             } else {
-                f32 temp_f3_3 = M2C_FIELD(M2C_FIELD(M2C_FIELD(arg0, void **, 0x10C), void **, 0x1C), f32 *, 0xC);
-                s32 var_r8_3, var_r7;
-                s16 temp_r8;
-                if ((lbl_80200384 * temp_f3_3) > lbl_80200380) {
-                    var_r8_3 = (s32) ((lbl_80200384 * temp_f3_3) + lbl_80200390);
-                } else {
-                    var_r8_3 = (s32) ((lbl_80200384 * temp_f3_3) - lbl_80200390);
-                }
-                var_r7 = var_r8_3 - 1;
-                if (var_r7 < 0) {
-                    var_r7 = 0;
-                }
-                temp_r8 = (var_r7 - temp_r0) - temp_r7_2;
-                M2C_FIELD(lbl_801AA540 + temp_r4_3 + temp_r3_4, s16 *, 4) = temp_r8;
-                M2C_FIELD(lbl_801AA540 + temp_r4_3 + temp_r3_4, s16 *, 8) = temp_r8;
-                if (var_r5 != 0) {
-                    M2C_FIELD(lbl_801AA540 + temp_r4_3 + temp_r3_4, s16 *, -4) = (s16) ((lbl_801FF508[temp_r20 * 2 + 1] - M2C_FIELD(lbl_801AA540 + temp_r4_3 + temp_r3_4, s16 *, -0xC)) - M2C_FIELD(lbl_801AA540 + temp_r4_3 + temp_r3_4, s16 *, -0xA));
+                comboHits[id][n].total = comboHits[id][n].recover = timeToFrame(chr->unk10C->unk1C->unkC) - start - active;
+                if (n != 0) {
+                    comboHits[id][n - 1].total = comboCount[id].wait - comboHits[id][n - 1].start - comboHits[id][n - 1].active;
                 }
             }
-            lbl_801FF508[temp_r20 * 2 + 1] = 0;
-            M2C_FIELD(lbl_801AA540 + temp_r4_3 + temp_r3_4, s16 *, 0xA) = (s16) M2C_FIELD(arg0, s32 *, 0x27C);
-            M2C_FIELD(lbl_801AA540 + temp_r4_3 + temp_r3_4, s16 *, 6) = (s16) M2C_FIELD(arg0, s32 *, 0x284);
-            M2C_FIELD(lbl_801AA540 + temp_r20 * 0x2C + var_r5 * 4, s32 *, 0x108) = M2C_FIELD(arg0, s32 *, 0x12C);
+            comboCount[id].wait = 0;
+            comboHits[id][n].unkA = (s16)chr->unk27C;
+            comboHits[id][n].unk6 = (s16)chr->unk284;
+            comboFlags[id][n] = chr->unk12C;
         }
-        fn_80008924(jumptable_8017C798 + 0x898);
-        var_r28 = lbl_801AA540 + temp_r20 * 0x84;
-        temp_r26 = &lbl_801FF500[temp_r20];
-        var_r22 = 0;
-        var_r19 = 0;
-        var_r23 = 0;
-        var_r24 = 0;
-        var_r27 = (s32 *)(lbl_801AA540 + temp_r20 * 0x2C + 0x108);
-        while (var_r24 <= lbl_801FF508[temp_r20 * 2]) {
-            if (!(*temp_r26 & 1)) {
-                var_r19_2 = M2C_FIELD(var_r28, s16 *, 0xA);
-                var_r20 = M2C_FIELD(var_r28, s16 *, 6);
-                var_r19 = var_r19_2;
-                if (var_r20 == var_r19_2) {
-                    fn_80008924(jumptable_8017C798 + 0x8B8, M2C_FIELD(var_r28, s16 *, 0), M2C_FIELD(var_r28, s16 *, 2), M2C_FIELD(var_r28, s16 *, 4), var_r20);
-                } else {
-                    fn_80008924(jumptable_8017C798 + 0x8DC, M2C_FIELD(var_r28, s16 *, 0), M2C_FIELD(var_r28, s16 *, 2), M2C_FIELD(var_r28, s16 *, 4), var_r19_2, var_r20);
-                }
+        fn_80008924("  H  J  K Pw(  ) NG(BG) DM CT\n");
+        sum = 0;
+        stun = 0;
+        streak = 0;
+        for (i = 0; i <= comboCount[id].last; i++) {
+            printComboHit(&comboHits[id][i], &comboPage[id], i, &streak, stun, &damage, &power);
+            sum += damage;
+            w = comboHits[id][i].unk6 / 2 + 5;
+            h = comboHits[id][i].unk6 * 4 / 4 + 9;
+            if (w < 10) {
+                w = 10;
+            }
+            if (w > 24) {
+                w = 24;
+            }
+            if (h < 13) {
+                h = 13;
+            }
+            if (h > 120) {
+                h = 120;
+            }
+            fn_80008924(" %2d(%2d)", w, h);
+            if (!(comboPage[id] & 1)) {
+                power = comboHits[id][i].unk6;
+            }
+            w = power * 128 / 128 + 6;
+            if (w < 16) {
+                w = 16;
+            }
+            stun = w;
+            fn_80008924(" %2d", w);
+            w = power * 153 / 128 + 6;
+            if (w < 16) {
+                w = 16;
+            }
+            fn_80008924(" %2d", w);
+            fn_80008924(" ");
+            printHitFlags(comboFlags[id][i]);
+            fn_80008924("\n");
+        }
+        fn_80008924("         %3d\n", sum);
+        if (!(chr->unk120 & 0x80000000)) {
+            *mode = 0;
+        } else if (chr->unk270 == 0 && chr->unk26C == 0) {
+            if (chr->unk274 == -1) {
+                *mode = 2;
             } else {
-                fn_80008924(jumptable_8017C798 + 0x900, M2C_FIELD(var_r28, s16 *, 0), M2C_FIELD(var_r28, s16 *, 2), M2C_FIELD(var_r28, s16 *, 8));
-                if (var_r24 != 0 && (M2C_FIELD(var_r28, s16 *, -0xA) + M2C_FIELD(var_r28, s16 *, -4) + M2C_FIELD(var_r28, s16 *, 0)) - 1 < var_r19) {
-                    s16 t = M2C_FIELD(var_r28, s16 *, 6);
-                    var_r23 += 1;
-                    if (t != 0) {
-                        var_r20 = (s16) ((t * (0xA - (var_r23 >= 9 ? 9 : var_r23))) / 10);
-                        if (var_r20 == 0) {
-                            var_r20 = 1;
-                        }
-                        var_r19_2 = (s16) ((M2C_FIELD(var_r28, s16 *, 0xA) * (0xA - (var_r23 >= 9 ? 9 : var_r23))) / 10);
-                        if (var_r19_2 == 0) {
-                            var_r19_2 = 1;
-                        }
-                    } else {
-                        var_r19_2 = 0;
-                        var_r20 = 0;
-                    }
-                    if (var_r20 == var_r19_2) {
-                        fn_80008924(jumptable_8017C798 + 0x918, var_r20);
-                    } else {
-                        fn_80008924(jumptable_8017C798 + 0x924, var_r19_2, var_r20);
-                    }
-                } else if (var_r24 != 0 && M2C_FIELD(var_r28, s16 *, -0xA) > 1 && (M2C_FIELD(var_r28, s16 *, -4) + M2C_FIELD(var_r28, s16 *, 0)) < var_r19) {
-                    var_r23 += 1;
-                    var_r20 = (s16) ((M2C_FIELD(var_r28, s16 *, 6) * (0xA - (var_r23 >= 9 ? 9 : var_r23))) / 10);
-                    if (var_r20 == 0) {
-                        var_r20 = 1;
-                    }
-                    var_r19_2 = (s16) ((M2C_FIELD(var_r28, s16 *, 0xA) * (0xA - (var_r23 >= 9 ? 9 : var_r23))) / 10);
-                    if (var_r19_2 == 0) {
-                        var_r19_2 = 1;
-                    }
-                    if (var_r20 == var_r19_2) {
-                        fn_80008924(jumptable_8017C798 + 0x934, var_r20);
-                    } else {
-                        fn_80008924(jumptable_8017C798 + 0x940, var_r19_2, var_r20);
-                    }
-                } else {
-                    var_r19_2 = M2C_FIELD(var_r28, s16 *, 0xA);
-                    var_r23 = 0;
-                    var_r20 = M2C_FIELD(var_r28, s16 *, 6);
-                    if (var_r20 == var_r19_2) {
-                        fn_80008924(jumptable_8017C798 + 0x950, var_r20);
-                    } else {
-                        fn_80008924(jumptable_8017C798 + 0x95C, var_r19_2, var_r20);
-                    }
-                }
+                *mode = 1;
             }
-            {
-                s16 v4, v5, v43;
-                s32 v42;
-                var_r22 += var_r19_2;
-                v4 = (M2C_FIELD(var_r28, s16 *, 6) / 2) + 5;
-                v5 = ((M2C_FIELD(var_r28, s16 *, 6) * 4) / 4) + 9;
-                if (v4 < 0xA) {
-                    v4 = 0xA;
-                }
-                if (v4 > 0x18) {
-                    v4 = 0x18;
-                }
-                if (v5 < 0xD) {
-                    v5 = 0xD;
-                }
-                if (v5 > 0x78) {
-                    v5 = 0x78;
-                }
-                fn_80008924(jumptable_8017C798 + 0x96C, v4, v5);
-                if (!(*temp_r26 & 1)) {
-                    var_r20 = M2C_FIELD(var_r28, s16 *, 6);
-                }
-                v42 = ((var_r20 << 7) / 128) + 6;
-                if (v42 < 0x10) {
-                    v42 = 0x10;
-                }
-                var_r19 = v42;
-                fn_80008924(&lbl_801FDE10, v42);
-                v43 = ((var_r20 * 0x99) / 128) + 6;
-                if (v43 < 0x10) {
-                    v43 = 0x10;
-                }
-                fn_80008924(&lbl_801FDE10, v43);
-            }
-            fn_80008924(&lbl_801FDE18);
-            temp_r20_2 = *var_r27;
-            if (temp_r20_2 & 0x40) {
-                fn_80008924(&lbl_801FDCEC);
-            }
-            if (temp_r20_2 & 0x80) {
-                fn_80008924(&lbl_801FDCF4);
-            }
-            if (temp_r20_2 & 0x100) {
-                fn_80008924(&lbl_801FDE1C);
-            }
-            if (temp_r20_2 & 0x20000) {
-                fn_80008924(&lbl_801FDE20);
-            }
-            if (temp_r20_2 & 0x10000) {
-                if (temp_r20_2 & 0x80000) {
-                    fn_80008924(&lbl_801FDE24);
-                }
-                if (temp_r20_2 & 0x100000) {
-                    fn_80008924(&lbl_801FDE28);
-                }
-                if (temp_r20_2 & 0x200000) {
-                    fn_80008924(&lbl_801FDE2C);
-                }
-                if (temp_r20_2 & 0x400000) {
-                    fn_80008924(&lbl_801FDE30);
-                }
-                if (temp_r20_2 & 0x800000) {
-                    fn_80008924(&lbl_801FDE34);
-                }
-                if (temp_r20_2 & 0x01000000) {
-                    fn_80008924(&lbl_801FDE38);
-                }
-                if (temp_r20_2 & 0x04000000) {
-                    fn_80008924(&lbl_801FDE3C);
-                }
-            } else {
-                if (temp_r20_2 & 0x80000) {
-                    fn_80008924(&lbl_801FDE40);
-                }
-                if (temp_r20_2 & 0x100000) {
-                    fn_80008924(&lbl_801FDE44);
-                }
-                if (temp_r20_2 & 0x200000) {
-                    fn_80008924(&lbl_801FDE48);
-                }
-                if (temp_r20_2 & 0x400000) {
-                    fn_80008924(&lbl_801FDE4C);
-                }
-                if (temp_r20_2 & 0x800000) {
-                    fn_80008924(&lbl_801FDE50);
-                }
-                if (temp_r20_2 & 0x01000000) {
-                    fn_80008924(&lbl_801FDE54);
-                }
-                if (temp_r20_2 & 0x04000000) {
-                    fn_80008924(&lbl_801FDE58);
-                }
-            }
-            if (temp_r20_2 & 0x80000000) {
-                fn_80008924(&lbl_801FDE5C);
-            }
-            fn_80008924(&lbl_801FDDF8);
-            var_r28 = var_r28 + 0xC;
-            var_r27 += 1;
-            var_r24 += 1;
+        } else {
+            *mode = -1;
         }
-        fn_80008924(jumptable_8017C798 + 0x978, var_r22);
-        if (!(M2C_FIELD(arg0, u32 *, 0x120) & 0x80000000)) {
-            *temp_r21 = 0;
-            return;
-        }
-        if (M2C_FIELD(arg0, s32 *, 0x270) == 0 && M2C_FIELD(arg0, s32 *, 0x26C) == 0) {
-            if (M2C_FIELD(arg0, s32 *, 0x274) == -1) {
-                *temp_r21 = 2;
-                return;
-            }
-            *temp_r21 = 1;
-            return;
-        }
-        *temp_r21 = -1;
     }
 }
 

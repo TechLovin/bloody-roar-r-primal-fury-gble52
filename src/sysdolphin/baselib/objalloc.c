@@ -39,26 +39,28 @@ typedef struct Pool {
 void HSD_ObjFree(void *, s32);
 void HSD_ObjSetHeap(s32, s32);
 s32 HSD_GetHeap(void);
+typedef struct ObjHeap {
+    u32 top;
+    u32 curr;
+    u32 size;
+    u32 remain;
+} ObjHeap;
+static ObjHeap objHeap = { 0, 0, -1, -1 };
 void HSD_ObjSetHeap(s32 arg0, s32 arg1) {
-    extern s32 lbl_801A6D48[];
-    lbl_801A6D48[1] = arg1;
-    lbl_801A6D48[0] = arg1;
-    lbl_801A6D48[3] = arg0;
-    lbl_801A6D48[2] = arg0;
+    objHeap.top = objHeap.curr = arg1;
+    objHeap.size = objHeap.remain = arg0;
 }
 
 void fn_80153EC8(s32 *arg0, s32 *arg1) {
-    extern s32 lbl_801A6D48[];
     if (arg0 != NULL) {
-        *arg0 = lbl_801A6D48[2];
+        *arg0 = objHeap.size;
     }
     if (arg1 != NULL) {
-        *arg1 = lbl_801A6D48[0];
+        *arg1 = objHeap.top;
     }
 }
 
 extern char *lbl_801FFF88;
-extern u32 lbl_801A6D48[];
 s32 fn_80153EF8(void) {
     s32 sum = 0;
     char *n = lbl_801FFF88;
@@ -70,8 +72,8 @@ s32 fn_80153EF8(void) {
 }
 
 s32 fn_80153F2C(void) {
-    if (lbl_801A6D48[0] != 0) {
-        return lbl_801A6D48[3];
+    if (objHeap.top != 0) {
+        return objHeap.remain;
     }
     HSD_GetHeap();
     return OSCheckHeap();
@@ -98,21 +100,18 @@ s32 fn_80153F94(void) {
 }
 
 u32 HSD_ObjAllocAddFree(void *p, u32 count) {
-    extern char lbl_801FF250;
     Pool3FC0 *pool = p;
-    u32 *g = lbl_801A6D48;
     u32 bytes;
     char *blk;
     s32 i;
     u32 end, avail;
     if (pool == NULL) {
-        __assert(&g[4], 0xED, &lbl_801FF250);
+        __assert("objalloc.c", 0xED, "data");
     }
     bytes = pool->size * count;
-    if (g[0] != 0) {
-        u32 *cur = &g[1];
-        end = g[0] + g[2];
-        blk = (char *)((*cur + pool->align) & ~pool->align);
+    if (objHeap.top != 0) {
+        end = objHeap.top + objHeap.size;
+        blk = (char *)((objHeap.curr + pool->align) & ~pool->align);
         if ((u32)blk > end) {
             return 0;
         }
@@ -124,14 +123,14 @@ u32 HSD_ObjAllocAddFree(void *p, u32 count) {
         if (count == 0) {
             return 0;
         }
-        *cur = (u32)blk + bytes;
-        g[3] = end - *cur;
+        objHeap.curr = (u32)blk + bytes;
+        objHeap.remain = end - objHeap.curr;
     } else {
         blk = (char *)HSD_MemAlloc(bytes);
         if (blk == NULL) {
             return 0;
         }
-        g[3] = g[3] - bytes;
+        objHeap.remain -= bytes;
     }
     for (i = 0; i < count - 1; i++) {
         *(char **)(blk + pool->size * i) = blk + pool->size * (i + 1);
@@ -145,7 +144,7 @@ u32 HSD_ObjAllocAddFree(void *p, u32 count) {
 extern u32 HSD_ObjAllocAddFree(void *, u32);
 void *HSD_ObjAlloc(void *a0) {
     Pool80154220 *arg0 = a0;
-    u32 *g = lbl_801A6D48;
+    u32 *g = &objHeap.top;
     u32 *p;
     u32 v;
     if (arg0->limited && arg0->used >= arg0->cap) {
@@ -203,13 +202,9 @@ void HSD_ObjFree(void *a0, s32 a1) {
 }
 
 void HSD_ObjAllocInit(void *arg0, int arg1, int arg2) {
-    extern char lbl_801A6D58[];
-    extern char lbl_801FF250;
-    extern char *lbl_801FFF88;
-    extern void __assert(void *, int, void *);
     Pool *q;
     if (arg0 == 0) {
-        __assert(lbl_801A6D58, 0x184, &lbl_801FF250);
+        __assert("objalloc.c", 0x184, "data");
     }
     if (arg0 != 0) {
         Pool **p = (Pool **)&lbl_801FFF88;

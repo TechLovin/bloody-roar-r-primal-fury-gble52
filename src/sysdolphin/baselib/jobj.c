@@ -149,9 +149,21 @@ static inline int isActive80149F90(B80149F90 *o) {
     return !(o->flags & 0x800000) && (o->flags & 0x40);
 }
 
+static inline BOOL HSD_JObjMtxIsDirty(B80149F90 *o) {
+    BOOL result;
+    if (o == NULL) {
+        __assert(&lbl_801FF148, 0x232, &lbl_801FF150);
+    }
+    result = FALSE;
+    if (!(o->flags & 0x800000) && (o->flags & 0x40)) {
+        result = TRUE;
+    }
+    return result;
+}
+
 static inline void chk80149F90(B80149F90 *o) {
     if (o != NULL) {
-        if (isActive80149F90(o)) {
+        if (HSD_JObjMtxIsDirty(o)) {
             HSD_JObjSetupMatrixSub(o);
         }
     }
@@ -159,8 +171,8 @@ static inline void chk80149F90(B80149F90 *o) {
 
 static inline int has74(B80149F90 *p) {
     int r = 0;
-    if (p != NULL) {
-        if (p->m74 != NULL) r = 1;
+    if (p != NULL && p->m74 != NULL) {
+        r = 1;
     }
     return r;
 }
@@ -459,9 +471,21 @@ void HSD_JObjMakeMatrix(O80149F90 *self) {
         }
     }
     if (self->flags & 0x20000) {
-        HSD_MtxSRTQuat((f32 *)self->m44, &self->m2C.x, self->m1C, (f32 *)self->m38, has74(self->parent) ? &self->parent->m74->x : NULL);
+        V80149F90 *scale;
+        if (has74(self->parent)) {
+            scale = self->parent->m74;
+        } else {
+            scale = NULL;
+        }
+        HSD_MtxSRTQuat((f32 *)self->m44, &self->m2C.x, self->m1C, (f32 *)self->m38, (f32 *)scale);
     } else {
-        HSD_MtxSRT(self->m44, &self->m2C, self->m1C, self->m38, has74(self->parent) ? self->parent->m74 : NULL);
+        V80149F90 *scale;
+        if (has74(self->parent)) {
+            scale = self->parent->m74;
+        } else {
+            scale = NULL;
+        }
+        HSD_MtxSRT(self->m44, &self->m2C, self->m1C, self->m38, scale);
     }
     if (self->parent != NULL) {
         PSMTXConcat(self->parent->m44, self->m44, self->m44);
@@ -1656,12 +1680,12 @@ static inline void mtx_get_column(f32 (*mtx)[4], int col, V3_8014D028 *v) {
 
 static inline f32 ik_rsqrtf(f32 x) {
     volatile f32 y;
-    x = lbl_80201BE8 / (lbl_80201C04 + x);
-    if (x > lbl_80201BD8) {
+    x = 1.0f / (1e-10f + x);
+    if (x > 0.0f) {
         f64 guess = __frsqrte((f64) x);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
         y = (f32) (x * guess);
         return y;
     }
@@ -1670,12 +1694,12 @@ static inline f32 ik_rsqrtf(f32 x) {
 
 static inline void ik_rsqrtf_to(f32 x, f32 *out) {
     volatile f32 y;
-    *out = lbl_80201BE8 / (lbl_80201C04 + x);
-    if (*out > lbl_80201BD8) {
+    *out = 1.0f / (1e-10f + x);
+    if (*out > 0.0f) {
         f64 guess = __frsqrte((f64) *out);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * *out);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * *out);
-        guess = lbl_80201BF0 * guess * (lbl_80201C08 - guess * guess * *out);
+        guess = 0.5 * guess * (3.0 - guess * guess * *out);
+        guess = 0.5 * guess * (3.0 - guess * guess * *out);
+        guess = 0.5 * guess * (3.0 - guess * guess * *out);
         y = (f32) (*out * guess);
         *out = y;
     }
@@ -1766,7 +1790,7 @@ void resolveIKJoint1(IKJObj *jobj) {
     HSD_RObjGetGlobalPosition(eff->robj, 1, &eff->position);
     PSVECSubtract(&eff->position, &pos, &dir);
     distSq = PSVECDotProduct(&dir, &dir);
-    if (distSq > lbl_80201C00) {
+    if (distSq > 1e-8f) {
         axis = dir;
         if (HSD_RObjGetGlobalPosition(jobj->robj, 3, &up)) {
             PSVECSubtract(&up, &pos, &up);
@@ -1845,7 +1869,7 @@ void resolveIKJoint2(void *arg0) {
     f32 rot[3][4];
     V3_8014D028 parentX;
     V3_8014D028 parentZ;
-    f32 xScale = lbl_80201BE8;
+    f32 xScale = 1.0f;
     f32 xLen;
     f32 yLen;
     IKJObj *eff;
@@ -1891,10 +1915,10 @@ void resolveIKJoint2(void *arg0) {
             mtx_get_column(jobj->parent->mtx, 0, &parentX);
             PSVECNormalize(&parentX, &parentX);
             angle = PSVECDotProduct(&parentX, &xAxis);
-            if (angle >= lbl_80201BE8) {
-                angle = lbl_80201BD8;
-            } else if (angle <= lbl_80201C18) {
-                angle = lbl_80201C1C;
+            if (angle >= 1.0f) {
+                angle = 0.0f;
+            } else if (angle <= -1.0f) {
+                angle = 3.1415927f;
             } else {
                 angle = acosf(angle);
             }
@@ -1957,7 +1981,7 @@ void HSD_JObjSetupMatrixSub(void *arg0) {
             V3_8014D028 parentPos;
             V3_8014D028 xAxis;
             O8014D598b *parent = o->fC;
-            f32 xScale = lbl_80201BE8;
+            f32 xScale = 1.0f;
             IKRObj *robj;
 
             if (parent != NULL) {
@@ -2057,7 +2081,7 @@ s32 JObjInit(void *arg0) {
     if (r >= 0) {
         *(s32 *)((u8 *)arg0 + 0x14) = 0x40;
         r = 0;
-        z = lbl_80201BE8;
+        z = 1.0f;
         *(f32 *)((u8 *)arg0 + 0x2C) = z;
         *(f32 *)((u8 *)arg0 + 0x30) = z;
         *(f32 *)((u8 *)arg0 + 0x34) = z;

@@ -6,6 +6,7 @@ extern void *memcpy(void *, const void *, u32);
 typedef struct Fn7BB0Node { struct Fn7BB0Node *next; s32 unk4; u32 unk8; s32 unkC; } Fn7BB0Node;
 void GXBegin(u32, u32, u16);
 typedef struct HeapBlk { struct HeapBlk *next; struct HeapBlk *prev; u32 size; s32 used; } HeapBlk;
+typedef struct Heap { HeapBlk *cur; HeapBlk list; } Heap;
 typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 unk8; s32 unkC; } AllocNode;
 typedef struct Pool { void **head; void **first; s32 count; s32 size; } Pool;
 s32 fn_800083E8(s32 n);
@@ -17,7 +18,7 @@ extern void fn_80164820(void *);
 extern void *fn_8000B380(void);
 extern void fn_80164D98(void);
 extern void **lbl_801FF470;
-extern Node lbl_801A8778;
+extern AllocNode lbl_801A8778[30];
 extern char lbl_801A8760[];
 extern int fn_80007870();
 s32 *fn_80007F88(s32, void *, s32);
@@ -197,7 +198,14 @@ void fn_800072EC(void) {
     fn_800A3E4C();
 }
 
-void fn_80007420(void) {
+static inline f32 *setVec3(f32 *v, f32 x, f32 y, f32 z) {
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+    return v;
+}
+
+static inline void createScreenCObj(void) {
     s32 HSD_CObjAlloc();
     void HSD_CObjSetFlags(s32, s32);
     void HSD_CObjSetProjectionType(s32, s32);
@@ -211,43 +219,35 @@ void fn_80007420(void) {
     void HSD_CObjSetNear(s32, f32);
     void HSD_CObjSetFar(s32, f32);
     void HSD_CObjSetOrtho(s32, f32, f32, f32, f32);
-    void fn_80164D64(s32, s32, s32);
-    void fn_801647FC(void *);
-    void fn_800086DC(s32, s32);
-    extern f32 lbl_80200150;
-    extern f32 lbl_80200154;
-    extern f32 lbl_80200158;
-    extern f32 lbl_8020015C;
-    extern f32 lbl_80200160;
-    extern f32 lbl_80200164;
+    u8 scissor[8];
+    u8 viewport[16];
     f32 v[3];
-    u8 sp1c[16];
-    u8 sp14[8];
-    u8 sp8[12];
-    s32 o;
     f32 *p;
+    s32 o;
 
     o = HSD_CObjAlloc();
     HSD_CObjSetFlags(o, 0);
     HSD_CObjSetProjectionType(o, 3);
-    HSD_CObjGetViewportf(o, sp1c);
-    HSD_CObjGetScissor(o, sp14);
-    HSD_CObjSetViewportfx4(o, lbl_80200150, lbl_80200154, lbl_80200150, lbl_80200158);
+    HSD_CObjGetViewportf(o, viewport);
+    HSD_CObjGetScissor(o, scissor);
+    HSD_CObjSetViewportfx4(o, 0.0f, 640.0f, 0.0f, 480.0f);
     HSD_CObjSetScissorx4(o, 0, 0x280, 0, 0x1E0);
-    p = v;
-    p[0] = lbl_80200150;
-    p[1] = lbl_80200150;
-    p[2] = lbl_8020015C;
+    p = setVec3(v, 0.0f, 0.0f, 5000.0f);
     HSD_CObjSetEyePosition(o, p);
-    p[0] = lbl_80200150;
-    p[1] = lbl_80200150;
-    p[2] = lbl_80200150;
-    HSD_CObjSetInterest(o, p);
-    HSD_CObjSetRoll(o, lbl_80200150);
-    HSD_CObjSetNear(o, lbl_80200160);
-    HSD_CObjSetFar(o, lbl_80200164);
-    HSD_CObjSetOrtho(o, lbl_80200150, lbl_80200158, lbl_80200150, lbl_80200154);
+    HSD_CObjSetInterest(o, setVec3(p, 0.0f, 0.0f, 0.0f));
+    HSD_CObjSetRoll(o, 0.0f);
+    HSD_CObjSetNear(o, 1.0f);
+    HSD_CObjSetFar(o, 10000.0f);
+    HSD_CObjSetOrtho(o, 0.0f, 480.0f, 0.0f, 640.0f);
     lbl_801FF470 = (void **)o;
+}
+
+void fn_80007420(void) {
+    void fn_80164D64(s32, s32, s32);
+    void fn_801647FC(void *);
+    void fn_800086DC(s32, s32);
+
+    createScreenCObj();
     fn_80164D64(2, 1, 0);
     fn_801647FC(&fn_8000B380);
     fn_801647FC(&fn_80164D98);
@@ -312,13 +312,6 @@ void fn_80007678(s32 arg0) {
     M2C_UNK fn_801648A8();
     M2C_UNK fn_80164C90();
     extern s16 lbl_801AA188[];
-    extern f32 lbl_80200150;
-    extern f32 lbl_80200154;
-    extern f32 lbl_80200158;
-    extern f32 lbl_80200168;
-    extern f32 lbl_8020016C;
-    extern f32 lbl_80200170;
-    extern f32 lbl_80200174;
     s32 var_r31;
 
     var_r31 = arg0;
@@ -332,18 +325,18 @@ void fn_80007678(s32 arg0) {
         var_r31 |= 2;
     }
     if (!(var_r31 & 1)) {
-        HSD_CObjSetOrtho(lbl_801FF470, lbl_80200168, lbl_8020016C, lbl_80200170, lbl_80200174);
+        HSD_CObjSetOrtho(lbl_801FF470, -445.0f, 35.0f, -20.0f, 620.0f);
         HSD_CObjSetCurrent(lbl_801FF470);
         fn_80164C90();
         fn_801648A8();
     }
     if (!(var_r31 & 2)) {
-        HSD_CObjSetOrtho(lbl_801FF470, lbl_80200150, lbl_80200158, lbl_80200150, lbl_80200154);
+        HSD_CObjSetOrtho(lbl_801FF470, 0.0f, 480.0f, 0.0f, 640.0f);
         HSD_CObjSetCurrent(lbl_801FF470);
         fn_80007BB0(lbl_801A8760, 0x14, 0x1C6);
     }
     if (!(var_r31 & 4)) {
-        HSD_CObjSetOrtho(lbl_801FF470, lbl_80200150, lbl_80200158, lbl_80200150, lbl_80200154);
+        HSD_CObjSetOrtho(lbl_801FF470, 0.0f, 480.0f, 0.0f, 640.0f);
         HSD_CObjSetCurrent(lbl_801FF470);
         fn_80008EC4();
         HSD_CObjEndCurrent();
@@ -396,7 +389,6 @@ s32 arg1;
     Blk *start = *arg0;
     Blk *b = start;
     Blk *n;
-    u32 rest;
     u32 avail;
     u32 want = (arg1 + 0x1F) & ~0x1F;
     int ret;
@@ -404,13 +396,13 @@ s32 arg1;
         if (b->c == 0) {
             avail = b->size - 0x20;
             if (avail >= want) {
-                rest = avail - want;
-                if (rest >= 0x60) {
+                avail -= want;
+                if (avail >= 0x60) {
                     n = (Blk *)((u8 *)b + want + 0x20);
                     n->c = 0;
                     n->b = b;
                     n->a = b->a;
-                    n->size = rest;
+                    n->size = avail;
                     b->a->b = n;
                     b->size = want + 0x20;
                     b->a = n;
@@ -430,23 +422,25 @@ s32 arg1;
     return ret;
 }
 
-void *fn_8000790C(char *heap, s32 size) {
+void *fn_8000790C(Heap *heap, s32 size) {
     HeapBlk *nb;
-    u32 bestSize = 0;
-    HeapBlk *best = NULL;
-    HeapBlk *head;
     HeapBlk *cur;
-    s32 asz = (size + 0x1F) & ~0x1F;
-    cur = (HeapBlk *)(heap + 4);
-    head = cur;
+    u32 bestSize;
+    HeapBlk *best;
+    u32 asz;
+
+    asz = (size + 0x1F) & ~0x1F;
+    cur = &heap->list;
+    bestSize = 0;
+    best = NULL;
     do {
         if (cur->used == 0 && bestSize < cur->size) {
             bestSize = cur->size;
             best = cur;
         }
         cur = cur->next;
-    } while (cur != head);
-    if (best == NULL || bestSize < (u32)(asz + 0x40)) {
+    } while (cur != &heap->list);
+    if (best == NULL || bestSize < asz + 0x40) {
         return NULL;
     }
     nb = (HeapBlk *)((char *)best + bestSize - asz - 0x20);
@@ -478,81 +472,84 @@ void *fn_800079B4(void *arg0, void *arg1, int arg2) {
     return r;
 }
 
-u32 fn_80007A48(char *arg0) {
-    char *p = arg0 + 4;
-    char *start = p;
+u32 fn_80007A48(Heap *heap) {
+    HeapBlk *blk = &heap->list;
     u32 best = 0;
     do {
-        if (*(int *)(p + 0xC) == 0) {
-            u32 t = *(u32 *)(p + 8) - 0x40;
-            if (best < t) best = t;
+        if (blk->used == 0) {
+            u32 size = blk->size - 0x40;
+            if (best < size) {
+                best = size;
+            }
         }
-        p = *(char **)p;
-    } while (p != start);
+        blk = blk->next;
+    } while (blk != &heap->list);
     return best;
 }
 
-void fn_80007A84(void *arg0) {
-    s32 cnt = 0;
-    AllocNode *next;
-    AllocNode *head = (AllocNode *)((char *)arg0 + 4);
-    AllocNode *n = head;
+void fn_80007A84(Heap *heap) {
+    s32 freeCount = 0;
+    s32 usedCount = 0;
+    HeapBlk *blk = &heap->list;
+    HeapBlk *next;
     do {
-        next = n->next;
-        switch (n->unkC) {
+        next = blk->next;
+        switch (blk->used) {
         case 0:
-            cnt++;
+            freeCount++;
             break;
         case 1:
+            usedCount++;
             break;
         default:
             break;
         }
-        n = next;
-    } while (n != head);
-    fn_80007A48(arg0);
-    fn_80007A48(arg0);
+        blk = next;
+    } while (blk != &heap->list);
+    fn_80007A48(heap);
+    fn_80007A48(heap);
 }
 
-s32 fn_80007B18(void *arg0) {
-    AllocNode *n = (AllocNode *)((char *)arg0 + 4);
-    AllocNode *head = n;
-    s32 cnt = 0;
+s32 fn_80007B18(Heap *heap) {
+    s32 freeCount = 0;
+    s32 usedCount = 0;
+    HeapBlk *blk = &heap->list;
     do {
-        switch (n->unkC) {
+        switch (blk->used) {
         case 0:
-            cnt++;
+            freeCount++;
             break;
         case 1:
+            usedCount++;
             break;
         default:
             *(s32 *)1 = 0;
             break;
         }
-        n = n->next;
-    } while (n != head);
-    return cnt;
+        blk = blk->next;
+    } while (blk != &heap->list);
+    return freeCount;
 }
 
-s32 fn_80007B64(s32 arg0) {
-    Node *head = (Node *)(arg0 + 4);
-    Node *p = head;
-    s32 a = 0;
-    s32 z = 0;
+s32 fn_80007B64(Heap *heap) {
+    s32 usedCount = 0;
+    s32 freeCount = 0;
+    HeapBlk *blk = &heap->list;
     do {
-        switch (*(s32 *)((char *)p + 0xC)) {
-        case 1:
-            a++;
-            break;
+        switch (blk->used) {
         case 0:
+            freeCount++;
+            break;
+        case 1:
+            usedCount++;
             break;
         default:
-            *(s32 *)1 = z;
+            *(s32 *)1 = 0;
             break;
         }
-        p = p->next;
-    } while (p != head);
-    return a;
+        blk = blk->next;
+    } while (blk != &heap->list);
+    return usedCount;
 }
 
 void fn_80007BB0(char *arg0, s32 arg1, s32 arg2) {
@@ -626,30 +623,29 @@ s32 fn_80007DA8(void *arg0, s32 arg1) {
     return *(s32 *)(arg1 - 0x18) - 0x20;
 }
 
-void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2);
+void fn_80007E34(Pool *arg0, u32 arg1, s32 arg2);
 s32 fn_80007DC4(s32 arg0, s32 arg1) {
     Pool *r = (Pool *)fn_80007870(lbl_801A8760, (((arg1 + 0x1F) & ~0x1F) + 4) * arg0 + 0x10);
     fn_80007E34(r, arg0, arg1);
     return (s32)r;
 }
 
-void fn_80007E34(Pool *arg0, s32 arg1, s32 arg2) {
-    s32 size = (arg2 + 0x1F) & ~0x1F;
+void fn_80007E34(Pool *arg0, u32 arg1, s32 arg2) {
     char *p;
+    s32 size = (arg2 + 0x1F) & ~0x1F;
     s32 stride;
-    u32 n;
+    s32 i;
+
     arg0->size = size;
-    n = arg1 - 1;
-    p = (char *)arg0 + 0x10;
     arg0->count = arg1;
-    stride = size + 4;
+    p = (char *)(arg0 + 1);
     arg0->first = (void **)p;
     arg0->head = arg0->first;
-    while (n > 0) {
+    stride = size + 4;
+    for (i = 0; i < arg1 - 1; i++) {
         char *next = p + stride;
         *(char **)p = next;
         p = next;
-        n--;
     }
     *(void **)p = NULL;
 }
@@ -725,30 +721,41 @@ s32 *fn_80008064(s32 arg0, s32 arg1, AllocNode **arg2) {
     return (s32 *)(n + 1);
 }
 
-void fn_800080FC(void) {
-    extern s32 lbl_801FF478;
-    AllocNode *p = (AllocNode *)&lbl_801A8778;
-    s32 i;
-    lbl_801FF478 = 0;
-    p->next = p;
-    p->prev = p;
-    p->unk8 = 0;
-    p->unkC = 0;
+static inline void LinkNode(AllocNode *prev, AllocNode *n, AllocNode *next) {
+    n->next = prev->next;
+    n->prev = prev;
+    next->prev = n;
+    prev->next = n;
+    n->unk8 = 0;
+    n->unkC = 0;
+}
+
+static inline void InitNode(AllocNode *n) {
+    n->next = n;
+    n->prev = n;
+    n->unk8 = 0;
+    n->unkC = 0;
+}
+
+static inline void InitNodeLists(void) {
+    int i;
+    AllocNode *base = lbl_801A8778;
+    AllocNode *head;
+    InitNode(base);
     for (i = 0; i < 29; i++) {
-        AllocNode *n = p + 1;
-        AllocNode *next = p->next;
-        n->next = next;
-        n->prev = p;
-        next->prev = n;
-        p->next = n;
-        n->unk8 = 0;
-        n->unkC = 0;
-        p = n;
+        head = base + i;
+        LinkNode(head, base + i + 1, head->next);
     }
 }
 
+void fn_800080FC(void) {
+    extern s32 lbl_801FF478;
+    lbl_801FF478 = 0;
+    InitNodeLists();
+}
+
 void fn_800082A8(void) {
-    Node *p = &lbl_801A8778;
+    Node *p = (Node *)&lbl_801A8778;
     Node *next;
     s32 pad[2];
     for (;;) {
@@ -756,7 +763,7 @@ void fn_800082A8(void) {
         if (((ObjA3 *)p)->f8 != NULL) {
             ((ObjA3 *)p)->f8((char *)p + 0x10, 0);
         }
-        if (next == &lbl_801A8778) break;
+        if (next == (Node *)&lbl_801A8778) break;
         p = next;
     }
 }
@@ -797,9 +804,11 @@ s32 fn_800083E8(s32 arg0) {
     s32 pad[2];
     lbl_801FF478 = 0;
     for (;;) {
+        void *o;
         next = p->next;
         if (((ObjA3 *)p)->f8 != NULL) {
-            r = ((s32 (*)(void *, s32))((ObjA3 *)p)->f8)((char *)p + 0x10, arg0);
+            o = (char *)p + 0x10;
+            r = ((s32 (*)(void *, s32))((ObjA3 *)p)->f8)(o, arg0);
         }
         if (next == (Node *)&lbl_801A8778) break;
         p = next;
@@ -861,12 +870,14 @@ void fn_800085D0(arg0)
 void *arg0;
 {
     extern char lbl_801A8760[];
-    extern void fn_800077F8(void *);
+    extern void fn_800077F8(void *, void *);
     char *p = (char *)arg0 - 0x10;
-    void **next = *(void ***)p;
-    void **prev = *(void ***)(p + 4);
     void **owner;
     void **node;
+    void **prev;
+    void **next;
+    next = *(void ***)p;
+    prev = *(void ***)(p + 4);
     *prev = next;
     next[1] = prev;
     owner = ((void ***)arg0)[-1];
@@ -875,26 +886,26 @@ void *arg0;
         *node = *owner;
         *owner = node;
     } else {
-        fn_800077F8(lbl_801A8760);
+        fn_800077F8(lbl_801A8760, p);
     }
 }
 
 void *fn_80008628(u32 arg0) {
-    Node *p = &lbl_801A8778;
+    Node *p = (Node *)&lbl_801A8778;
     for (;;) {
         p = p->next;
-        if (p == &lbl_801A8778) break;
+        if (p == (Node *)&lbl_801A8778) break;
         if (p->unk8 == arg0) return (char *)p + 0x10;
     }
     return NULL;
 }
 
 int fn_8000865C(void) {
-    Node *p = &lbl_801A8778;
+    Node *p = (Node *)&lbl_801A8778;
     int n = 0;
     for (;;) {
         p = p->next;
-        if (p == &lbl_801A8778) break;
+        if (p == (Node *)&lbl_801A8778) break;
         if (p->unk8 != 0) n++;
     }
     return n;
@@ -902,14 +913,20 @@ int fn_8000865C(void) {
 
 void fn_80008690(Node *head) {
     Node *p = head;
-    do {
+    int n = 0;
+    for (;;) {
         p = p->next;
-    } while (p->unk8 != 0 || p != head);
+        if (p->unk8 != 0) {
+            n++;
+            continue;
+        }
+        if (p == head) break;
+    }
 }
 
 #pragma push
 #pragma dont_inline on
 void fn_800086B4(void) {
-    fn_80008690(&lbl_801A8778);
+    fn_80008690((Node *)&lbl_801A8778);
 }
 #pragma pop

@@ -25,7 +25,6 @@ void *fn_80013358(u8 *arg0, s32 arg1) {
     extern void *HSD_LObjAddAnimAll(void *, s32);
     extern void HSD_LObjReqAnimAll(void *, f32);
     extern void HSD_LObjSetFlags(void *, s32);
-    extern f32 lbl_80200278;
     extern s16 lbl_801AA188[];
     u8 *t;
     s32 **ent;
@@ -53,7 +52,7 @@ void *fn_80013358(u8 *arg0, s32 arg1) {
     } else {
         HSD_LObjAddAnimAll(obj, 0);
     }
-    HSD_LObjReqAnimAll(obj, lbl_80200278);
+    HSD_LObjReqAnimAll(obj, 0.0f);
     if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x80)) {
         c = obj;
         while (c != NULL) {
@@ -74,52 +73,51 @@ void *fn_80013358(u8 *arg0, s32 arg1) {
 s32 fn_8001345C(void *arg0, s32 arg1, s32 arg2) {
     extern void *fn_8000F478(void *, s32);
     extern s32 fn_80097E1C(void *);
-    extern void HSD_LObjSetFlags(void *, s32);
-    extern void HSD_LObjReqAnimAll(void *, f32);
     extern void *HSD_LObjLoadDesc(s32);
     extern void HSD_LObjAddAnimAll(void *, s32);
-    extern f32 lbl_80200278;
-    void **e;
+    extern void HSD_LObjReqAnimAll(void *, f32);
+    extern void HSD_LObjSetFlags(void *, s32);
+    u8 *t;
+    s32 **ent;
+    s32 *p;
     u8 *n;
-    u8 *next;
-    s32 *t;
-    void **tbl;
     void *obj;
-    void *r;
+    u8 *c;
+    u8 *list;
 
-    r = fn_8000F478(arg0, arg2 | 1);
-    if (r == NULL) {
+    t = fn_8000F478(arg0, arg2 | 1);
+    if (t == NULL) {
         return 0;
     }
-    obj = *(void **)((u8 *)r + 0x28);
-    tbl = *(void ***)((u8 *)obj + 8);
-    if (arg1 >= fn_80097E1C(obj)) {
+    t = *(u8 **)(t + 0x28);
+    list = *(u8 **)(t + 8);
+    if (arg1 >= fn_80097E1C(t)) {
         return 0;
     }
-    e = tbl + arg1;
-    r = HSD_LObjLoadDesc(**(s32 **)e);
-    t = *(s32 **)((u8 *)*e + 4);
-    if (t != NULL) {
-        HSD_LObjAddAnimAll(r, *t);
+    ent = (s32 **)(list + arg1 * 4);
+    obj = HSD_LObjLoadDesc((*ent)[0]);
+    p = (s32 *)(*ent)[1];
+    if (p != NULL) {
+        HSD_LObjAddAnimAll(obj, *p);
     } else {
-        HSD_LObjAddAnimAll(r, 0);
+        HSD_LObjAddAnimAll(obj, 0);
     }
-    HSD_LObjReqAnimAll(r, lbl_80200278);
+    HSD_LObjReqAnimAll(obj, 0.0f);
     if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x80)) {
-        n = r;
-        while (n != NULL) {
-            if (n == NULL) {
-                next = NULL;
+        c = obj;
+        while (c != NULL) {
+            if (c == NULL) {
+                n = NULL;
             } else {
-                next = *(u8 **)(n + 0xC);
+                n = *(u8 **)(c + 0xC);
             }
-            if (*(u16 *)(n + 8) & 3) {
-                HSD_LObjSetFlags(n, 0x20);
+            if (*(u16 *)(c + 8) & 3) {
+                HSD_LObjSetFlags(c, 0x20);
             }
-            n = next;
+            c = n;
         }
     }
-    return (s32)r;
+    return (s32)obj;
 }
 
 s32 fn_80013564(void) {
@@ -210,8 +208,7 @@ s32 fn_80013784(void) {
     extern void HSD_LObjSetFlags(s32, s32);
     extern void HSD_LObjSetColor(s32, Word13858 *);
     extern s32 HSD_LObjAlloc();
-    extern Word13858 lbl_8020027C;
-    Word13858 sp14 = lbl_8020027C;
+    Word13858 sp14 = { 0xFFFFFFFF };
     Word13858 sp10;
     s32 pad[2];
     s32 r31;
@@ -225,9 +222,8 @@ s32 fn_80013784(void) {
 void *fn_800137D8(void) {
     typedef struct { s32 v; } W;
     typedef struct { s32 a, b, c; } W3;
-    extern W lbl_80200280;
     extern W3 lbl_80178880;
-    W sp20 = lbl_80200280;
+    W sp20 = { 0xFFFFFFFF };
     W3 sp14 = lbl_80178880;
     W sp10;
     W pad[2];
@@ -245,12 +241,9 @@ s32 fn_80013858(s32 arg0, s32 arg1) {
     extern void HSD_LObjSetPosition(s32, Vec12_13858 *);
     extern s32 HSD_LObjAlloc();
     extern Vec12_13858 lbl_8017888C;
-    extern f32 lbl_80200278;
-    extern Word13858 lbl_80200284;
-    extern f32 lbl_80200288;
-    Word13858 sp20 = lbl_80200284;
-    f32 f31 = lbl_80200278;
-    f32 f30 = lbl_80200288;
+    Word13858 sp20 = { 0xFFFFFFFF };
+    f32 f31 = 0.0f;
+    f32 f30 = 100.0f;
     Vec12_13858 v = lbl_8017888C;
     Word13858 sp10;
     s32 r31;
@@ -273,15 +266,11 @@ s32 fn_80013904(void) {
     extern s32 HSD_LObjAlloc();
     extern Vec12_13858 lbl_80178898;
     extern Vec12_13858 lbl_801788A4;
-    extern f32 lbl_80200278;
-    extern f32 lbl_80200288;
-    extern Word13858 lbl_8020028C;
-    extern f32 lbl_80200290;
-    Word13858 sp2c = lbl_8020028C;
-    f32 f31 = lbl_80200290;
-    f32 f30 = lbl_80200278;
+    Word13858 sp2c = { 0xFFFFFFFF };
+    f32 f31 = 90.0f;
+    f32 f30 = 0.0f;
     Vec12_13858 v2 = lbl_80178898;
-    f32 f29 = lbl_80200288;
+    f32 f29 = 100.0f;
     Vec12_13858 v1 = lbl_801788A4;
     Word13858 sp10;
     s32 pad[2];

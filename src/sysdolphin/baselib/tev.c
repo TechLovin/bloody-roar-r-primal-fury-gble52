@@ -4,13 +4,35 @@
 extern s32 lbl_801A5AF0[];
 extern s32 lbl_801FFEAC[2];
 extern s32 lbl_801FFEB4[2];
-void GXSetChanAmbColor(s32, u32 *);
-void GXSetChanMatColor(s32, u32 *);
-extern void __assert(void *, int, void *);
 extern void __assert(void *, int, void *);
 extern void __assert(void *, int, void *);
 typedef struct { s32 a; s32 b; } Pair8;
 typedef struct { s32 a; s32 b; s32 flag; } Ent12;
+typedef struct {
+    u8 r, g, b, a;
+} GXColor;
+typedef struct _HSD_Chan {
+    struct _HSD_Chan *next;
+    s32 chan;
+    u32 flags;
+    GXColor amb_color;
+    GXColor mat_color;
+    u8 enable;
+    s32 amb_src;
+    s32 mat_src;
+    s32 light_mask;
+    s32 diff_fn;
+    s32 attn_fn;
+    void *aobj;
+} HSD_Chan;
+
+static Ent12 tevreg[4] = { { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 } };
+static HSD_Chan prev_ch[4] = {
+    { NULL, 0, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 0, NULL },
+    { NULL, 1, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 2, NULL },
+    { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 0, NULL },
+    { NULL, 3, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 2, NULL },
+};
 
 static inline s32 HSD_SetTevRegAll_map(s32 i) {
     switch (i) {
@@ -71,117 +93,100 @@ void *HSD_ChanGetAllocData(void) {
     return lbl_801F9970;
 }
 
-void GXSetChanAmbColor(s32, u32 *);
-void GXSetChanMatColor(s32, u32 *);
-void GXSetChanCtrl(s32, s32, s32, s32, s32, s32);
+void GXSetChanAmbColor(s32, GXColor);
+void GXSetChanMatColor(s32, GXColor);
+void GXSetChanCtrl(s32, u8, s32, s32, s32, s32, s32);
+
+static inline s32 diffColorRGBA(GXColor *a, GXColor *b) {
+    u32 *pa = (u32 *)a;
+    u32 *pb = (u32 *)b;
+    return *pa != *pb;
+}
+
+static inline s32 diffColorRGB(GXColor *a, GXColor *b) {
+    u32 *pa = (u32 *)a;
+    u32 *pb = (u32 *)b;
+    return (*pa ^ *pb) & 0xFFFFFF00;
+}
+
+static inline void copyColorRGB(GXColor *dst, GXColor *src) {
+    u32 *d = (u32 *)dst;
+    u32 *s = (u32 *)src;
+    *d = (*d & 0xFF) | (*s & 0xFFFFFF00);
+}
+
 void HSD_SetupChannel(void *arg) {
-    extern s32 lbl_801A5AF0[];
     extern s32 lbl_801FFEAC[2];
     extern s32 lbl_801FFEB4[2];
-    char *p = arg;
-    char *base = (char *)lbl_801A5AF0;
-    u32 sp[4];
-    s32 pad[11];
+    HSD_Chan *ch = arg;
+    s32 chan;
+    s32 no;
     s32 idx;
-    s32 idx2;
-    s32 id;
-    char *e;
-    u32 o;
-    if (p == NULL) return;
-    id = *(s32 *)(p + 4);
-    if (id == 0xFF) return;
-    idx = id & 1;
-    idx2 = id & 3;
-    if (*(u8 *)(p + 0x14) != 0 && *(s32 *)(p + 0x18) == 0) {
-        s32 *f = &lbl_801FFEAC[idx];
-        if (*f != 0) {
-            *f = 0;
-            sp[3] = *(u32 *)(p + 0xC);
-            GXSetChanAmbColor(idx + 4, &sp[3]);
-            e = base + idx * 0x30;
-            *(u32 *)(e + 0x3C) = *(u32 *)(p + 0xC);
-        } else if ((u32)(id - 4) <= 1) {
-            u32 v = *(u32 *)(p + 0xC);
-            e = base + idx * 0x30;
-            if (v != *(u32 *)(e + 0x3C)) {
-                *(u32 *)(e + 0x3C) = v;
-                goto l1;
-            }
-        } else if ((u32)id <= 1) {
-            u32 v = *(u32 *)(p + 0xC);
-            e = base + idx * 0x30;
-            o = *(u32 *)(e + 0x3C);
-            if ((v ^ o) & 0xFFFFFF00) {
-                *(u32 *)(e + 0x3C) = (v & 0xFFFFFF00) | (o & 0xFF);
-                goto l1;
-            }
+    u8 enable;
+
+    if (ch == NULL || ch->chan == 0xFF) {
+        return;
+    }
+    chan = ch->chan;
+    no = chan & 3;
+    idx = chan & 1;
+    if (ch->enable != 0 && ch->amb_src == 0) {
+        if (lbl_801FFEAC[idx] != 0) {
+            lbl_801FFEAC[idx] = 0;
+            GXSetChanAmbColor(idx + 4, ch->amb_color);
+            prev_ch[idx].amb_color = ch->amb_color;
         } else {
-            u8 v = *(u8 *)(p + 0xF);
-            e = base + idx * 0x30;
-            if (v != *(u8 *)(e + 0x3F)) {
-                *(u8 *)(e + 0x3F) = v;
-            l1:
-                sp[2] = *(u32 *)(p + 0xC);
-                GXSetChanAmbColor(id, &sp[2]);
+            if (chan == 4 || chan == 5) {
+                if (!diffColorRGBA(&ch->amb_color, &prev_ch[idx].amb_color)) goto amb_done;
+                prev_ch[idx].amb_color = ch->amb_color;
+            } else if (chan == 0 || chan == 1) {
+                if (!diffColorRGB(&ch->amb_color, &prev_ch[idx].amb_color)) goto amb_done;
+                copyColorRGB(&prev_ch[idx].amb_color, &ch->amb_color);
+            } else {
+                if (ch->amb_color.a == prev_ch[idx].amb_color.a) goto amb_done;
+                prev_ch[idx].amb_color.a = ch->amb_color.a;
             }
+            GXSetChanAmbColor(chan, ch->amb_color);
         }
     }
-    if (*(s32 *)(p + 0x1C) == 0) {
-        s32 *f = &lbl_801FFEB4[idx];
-        if (*f != 0) {
-            *f = 0;
-            sp[1] = *(u32 *)(p + 0x10);
-            GXSetChanMatColor(idx + 4, &sp[1]);
-            e = base + idx * 0x30;
-            *(u32 *)(e + 0x40) = *(u32 *)(p + 0x10);
-        } else if ((u32)(id - 4) <= 1) {
-            u32 v = *(u32 *)(p + 0x10);
-            e = base + idx * 0x30;
-            if (v != *(u32 *)(e + 0x40)) {
-                *(u32 *)(e + 0x40) = v;
-                goto l2;
-            }
-        } else if ((u32)id <= 1) {
-            u32 v = *(u32 *)(p + 0x10);
-            e = base + idx * 0x30;
-            o = *(u32 *)(e + 0x40);
-            if ((v ^ o) & 0xFFFFFF00) {
-                *(u32 *)(e + 0x40) = (v & 0xFFFFFF00) | (o & 0xFF);
-                goto l2;
-            }
+amb_done:
+    if (ch->mat_src == 0) {
+        if (lbl_801FFEB4[idx] != 0) {
+            lbl_801FFEB4[idx] = 0;
+            GXSetChanMatColor(idx + 4, ch->mat_color);
+            prev_ch[idx].mat_color = ch->mat_color;
         } else {
-            u8 v = *(u8 *)(p + 0x13);
-            e = base + idx * 0x30;
-            if (v != *(u8 *)(e + 0x43)) {
-                *(u8 *)(e + 0x43) = v;
-            l2:
-                sp[0] = *(u32 *)(p + 0x10);
-                GXSetChanMatColor(id, &sp[0]);
+            if (chan == 4 || chan == 5) {
+                if (!diffColorRGBA(&ch->mat_color, &prev_ch[idx].mat_color)) goto mat_done;
+                prev_ch[idx].mat_color = ch->mat_color;
+            } else if (chan == 0 || chan == 1) {
+                if (!diffColorRGB(&ch->mat_color, &prev_ch[idx].mat_color)) goto mat_done;
+                copyColorRGB(&prev_ch[idx].mat_color, &ch->mat_color);
+            } else {
+                if (ch->mat_color.a == prev_ch[idx].mat_color.a) goto mat_done;
+                prev_ch[idx].mat_color.a = ch->mat_color.a;
             }
+            GXSetChanMatColor(chan, ch->mat_color);
         }
     }
-    idx2 *= 0x30;
-    e = base + idx2;
-    if (*(u8 *)(p + 0x14) != *(u8 *)(e + 0x44) ||
-        *(s32 *)(p + 0x18) != *(s32 *)(e + 0x48) ||
-        *(s32 *)(p + 0x1C) != *(s32 *)(e + 0x4C) ||
-        *(s32 *)(p + 0x20) != *(s32 *)(e + 0x50) ||
-        *(s32 *)(p + 0x24) != *(s32 *)(e + 0x54) ||
-        *(s32 *)(p + 0x28) != *(s32 *)(e + 0x58)) {
-        GXSetChanCtrl(id, *(s32 *)(p + 0x18), *(s32 *)(p + 0x1C), *(s32 *)(p + 0x20), *(s32 *)(p + 0x24), *(s32 *)(p + 0x28));
-        *(u8 *)(e + 0x44) = *(u8 *)(p + 0x14);
-        *(s32 *)(e + 0x48) = *(s32 *)(p + 0x18);
-        *(s32 *)(e + 0x4C) = *(s32 *)(p + 0x1C);
-        *(s32 *)(e + 0x50) = *(s32 *)(p + 0x20);
-        *(s32 *)(e + 0x54) = *(s32 *)(p + 0x24);
-        *(s32 *)(e + 0x58) = *(s32 *)(p + 0x28);
-        if ((u32)(id - 4) <= 1) {
-            *(u8 *)(e + 0xA4) = *(u8 *)(p + 0x14);
-            *(s32 *)(e + 0xA8) = *(s32 *)(p + 0x18);
-            *(s32 *)(e + 0xAC) = *(s32 *)(p + 0x1C);
-            *(s32 *)(e + 0xB0) = *(s32 *)(p + 0x20);
-            *(s32 *)(e + 0xB4) = *(s32 *)(p + 0x24);
-            *(s32 *)(e + 0xB8) = *(s32 *)(p + 0x28);
+mat_done:
+    if ((enable = ch->enable) != prev_ch[no].enable || ch->amb_src != prev_ch[no].amb_src ||
+        ch->mat_src != prev_ch[no].mat_src || ch->light_mask != prev_ch[no].light_mask ||
+        ch->diff_fn != prev_ch[no].diff_fn || ch->attn_fn != prev_ch[no].attn_fn) {
+        GXSetChanCtrl(chan, enable, ch->amb_src, ch->mat_src, ch->light_mask, ch->diff_fn, ch->attn_fn);
+        prev_ch[no].enable = ch->enable;
+        prev_ch[no].amb_src = ch->amb_src;
+        prev_ch[no].mat_src = ch->mat_src;
+        prev_ch[no].light_mask = ch->light_mask;
+        prev_ch[no].diff_fn = ch->diff_fn;
+        prev_ch[no].attn_fn = ch->attn_fn;
+        if (chan == 4 || chan == 5) {
+            prev_ch[no + 2].enable = ch->enable;
+            prev_ch[no + 2].amb_src = ch->amb_src;
+            prev_ch[no + 2].mat_src = ch->mat_src;
+            prev_ch[no + 2].light_mask = ch->light_mask;
+            prev_ch[no + 2].diff_fn = ch->diff_fn;
+            prev_ch[no + 2].attn_fn = ch->attn_fn;
         }
     }
 }
@@ -387,13 +392,12 @@ s32 HSD_TevStage2Num(u32 arg0) {
 }
 
 void HSD_SetTevRegAll(void) {
-    extern s32 lbl_801A5AF0[];
     extern void GXSetTevColorS10(s32, Pair8);
     u32 i;
     for (i = 0; i < 4; i++) {
-        if (((Ent12 *)lbl_801A5AF0)[i].flag != 0) {
-            GXSetTevColorS10(HSD_SetTevRegAll_map(i), *(Pair8 *)&((Ent12 *)lbl_801A5AF0)[i]);
-            ((Ent12 *)lbl_801A5AF0)[i].flag = 0;
+        if (tevreg[i].flag != 0) {
+            GXSetTevColorS10(HSD_SetTevRegAll_map(i), *(Pair8 *)&tevreg[i]);
+            tevreg[i].flag = 0;
         }
     }
 }
@@ -432,12 +436,16 @@ void ChanUpdateFunc(u8 *o, s32 idx, f32 *v) {
 }
 
 void _HSD_StateInvalidateColorChannel(void) {
-    extern u8 lbl_801A5B20[];
-    extern u8 lbl_801A5CC0[];
+    static HSD_Chan invalid_ch[4] = {
+        { NULL, 0, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 0, NULL },
+        { NULL, 1, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 2, NULL },
+        { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 0, NULL },
+        { NULL, 3, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, 0, 0, 0, 0, 2, 2, NULL },
+    };
     extern s32 lbl_801FFEA8;
     extern s32 lbl_801FFEAC[2];
     extern s32 lbl_801FFEB4[2];
-    memcpy(lbl_801A5B20, lbl_801A5CC0, 0xC0);
+    memcpy(prev_ch, invalid_ch, sizeof(prev_ch));
     lbl_801FFEAC[0] = 1;
     lbl_801FFEAC[1] = 1;
     lbl_801FFEB4[0] = 1;
@@ -451,11 +459,10 @@ void _HSD_StateInvalidateTevStage(void) {
 }
 
 void _HSD_StateInvalidateTevRegister(void) {
-    extern s32 lbl_801A5AF0[];
-    lbl_801A5AF0[2] = 0;
-    lbl_801A5AF0[5] = 0;
-    lbl_801A5AF0[8] = 0;
-    lbl_801A5AF0[11] = 0;
+    tevreg[0].flag = 0;
+    tevreg[1].flag = 0;
+    tevreg[2].flag = 0;
+    tevreg[3].flag = 0;
 }
 
 void _HSD_StateInvalidateTexCoordGen(void) {

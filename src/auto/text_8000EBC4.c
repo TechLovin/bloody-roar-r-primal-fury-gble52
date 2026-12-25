@@ -11,11 +11,15 @@ typedef struct PRing { u32 unk0; u32 unk4; PLnk *unk8; } PRing;
 typedef struct PFree { struct PFree *next; } PFree;
 typedef struct PEnt { u32 unk0; u32 unk4; void *unk8; void *unkC; void *unk10; char name[0x10]; u32 unk24; u32 unk28; u32 unk2C; u32 unk30; u32 unk34; u32 unk38; u32 unk3C; } PEnt;
 extern PHead lbl_801AA428;
+
+/* Debug reports are compiled out; their arguments are still evaluated. */
+#define SCENE_REPORT (void)
+
 void fn_8000F230(void *, const char *);
 extern void strcpy(void *, u32 *);
 extern s32 strlen(const char *);
 extern u32 fn_8000EEAC(u32 *);
-extern s32 fn_8000F288(void *, s32);
+extern s32 fn_8000F288();
 extern char lbl_801A8760[];
 extern int fn_80007870();
 void fn_800077F8();
@@ -274,14 +278,13 @@ void fn_8000F230(void *dst, const char *s) {
     strcpy(dst, (u32 *)s);
 }
 
-s32 fn_8000F288(void *dst, s32 s) {
-    const char *name = (const char *)s;
-    const char *entryName = (const char *)dst;
-    s32 len = strlen(name);
+s32 fn_8000F288(const char *entryName, const char *name) {
+    const char *tail = name;
+    s32 len = strlen(tail);
     if (len > 15) {
-        name = &name[len - 15];
+        tail = &tail[len - 15];
     }
-    return strcmp(entryName, (void *)name);
+    return strcmp(entryName, (void *)tail);
 }
 
 s32 fn_8000F2E0(u8 *name) {
@@ -310,32 +313,32 @@ s32 fn_8000F2E0(u8 *name) {
     return 0;
 }
 
-static inline PNode *getFirstNode(void) {
+static inline PNode *firstEntry(void) {
     return lbl_801AA428.unk14;
 }
 
+/* Entries only keep the last 15 characters of a name. */
 static inline PEnt *findEntry(const char *name) {
-    PNode *n = lbl_801AA428.unk14;
     PEnt *e;
-    while ((u32)(e = (PEnt *)n->item) != 1) {
-        if (fn_8000F288(e->name, (s32)name) == 0) {
+    s32 len;
+    s32 tail;
+    char *entryName;
+    PNode *n;
+    for (n = firstEntry(); (u32)(e = (PEnt *)n->item) != 1; n = n->next) {
+        tail = (s32)name;
+        entryName = e->name;
+        len = strlen((char *)tail);
+        if (len > 15) {
+            tail = len + tail;
+            tail -= 15;
+        }
+        if (strcmp(entryName, (void *)tail) == 0) {
             return e;
         }
-        n = n->next;
     }
     return NULL;
 }
 
-static inline PEnt *findEntryByName(s32 name) {
-    PNode *n;
-    PEnt *e;
-    for (n = getFirstNode(); (u32)(e = (PEnt *)n->item) != 1; n = n->next) {
-        if (fn_8000F288(e->name, name) == 0) {
-            return e;
-        }
-    }
-    return NULL;
-}
 
 static inline void setExtension(char *path, const char *name, char *newExt) {
     extern char *strchr(const char *, int);
@@ -498,9 +501,9 @@ extern void fn_80158BB4(void);
 extern void fn_80158FB0(void *, s32, void *, s32);
 extern void fn_80159100(void *, s32);
 void fn_8000FE3C(u32 **a);
-void fn_8000FE38(void);
-void fn_8000FEA0(void);
-void fn_8000FEA4(void);
+void fn_8000FE38();
+void fn_8000FEA0();
+void fn_8000FEA4();
 void *fn_8000FCBC(s32 a, u32 flags) {
     s32 i;
     void *p = fn_8001000C(a, flags & 0x800);
@@ -524,48 +527,77 @@ void fn_8000FD54(s32 arg0) {
     PEnt *e;
     PNode *n = lbl_801AA428.unk14;
     while ((u32)(e = (PEnt *)n->item) != 1) {
-        u32 a = e->unk24;
-        u32 b = e->unk28;
-        u32 c = e->unk30;
-        u32 d = e->unk34;
-        u32 f = *(u32 *)((u8 *)e + 0x3c);
-        u32 g = *(u32 *)((u8 *)e + 0x38);
-        if (arg0 != 0 && a != 0) fn_8000FE38();
-        if (arg0 != 0 && e->unk28 != 0) fn_8000FE3C((u32 **)e->unk28);
-        if (arg0 != 0 && e->unk30 != 0) fn_8000FEA0();
-        if (arg0 != 0 && e->unk34 != 0) fn_8000FEA4();
+        if (e->unk24 != 0) {
+            SCENE_REPORT(e->unk24);
+        }
+        if (e->unk28 != 0) {
+            SCENE_REPORT(e->unk28);
+        }
+        if (e->unk30 != 0) {
+            SCENE_REPORT(e->unk30);
+        }
+        if (e->unk34 != 0) {
+            SCENE_REPORT(e->unk34);
+        }
+        if (e->unk3C != 0) {
+            SCENE_REPORT(e->unk3C);
+        }
+        if (e->unk38 != 0) {
+            SCENE_REPORT(e->unk38);
+        }
+        if (arg0 != 0 && e->unk24 != 0) {
+            fn_8000FE38((void *)e->unk24);
+        }
+        if (arg0 != 0 && e->unk28 != 0) {
+            fn_8000FE3C((u32 **)e->unk28);
+        }
+        if (arg0 != 0 && e->unk30 != 0) {
+            fn_8000FEA0((void *)e->unk30);
+        }
+        if (arg0 != 0 && e->unk34 != 0) {
+            fn_8000FEA4((void *)e->unk34);
+        }
         n = n->next;
     }
 }
 
-void fn_8000FE38(void) {
-
+void fn_8000FE38(void *data) {
 }
 
-#pragma push
-#pragma optimization_level 1
+typedef struct SceneData {
+    void **models;
+    void *camera;
+    void **lights;
+    void *fog;
+} SceneData;
+
+static inline void reportSceneList(void **list) {
+    void **obj;
+    for (obj = list; *list != NULL; obj++, list++) {
+        SCENE_REPORT("%x\n", *(u32 *)*obj);
+    }
+}
+
 void fn_8000FE3C(u32 **a) {
-    u32 *q;
-    u32 *p;
-    p = a[0];
-    if (p != 0) {
-        for (q = p; *p != 0; p++) q++;
+    SceneData *scene = (SceneData *)a;
+    if (scene->models != NULL) {
+        reportSceneList(scene->models);
     }
-    p = a[2];
-    if (p != 0) {
-        for (q = p; *p != 0; p++) q++;
+    if (scene->lights != NULL) {
+        reportSceneList(scene->lights);
     }
-    switch ((u32)a[1]) { case 0: break; }
-    switch ((u32)a[3]) { case 0: break; }
-}
-#pragma pop
-
-void fn_8000FEA0(void) {
-
+    if (scene->camera != NULL) {
+        SCENE_REPORT("camera %x\n", scene->camera);
+    }
+    if (scene->fog != NULL) {
+        SCENE_REPORT("fog %x\n", scene->fog);
+    }
 }
 
-void fn_8000FEA4(void) {
+void fn_8000FEA0(void *motion) {
+}
 
+void fn_8000FEA4(void *particle) {
 }
 
 void fn_8000FEA8(void *arg0, u32 arg1) {

@@ -17,9 +17,8 @@ typedef struct {
 extern void fn_8000878C(void);
 typedef struct Obj8958 { int a; int b; int c; int d; int e; int f; f32 k; f32 l; f32 g; f32 h; f32 i; f32 j; u8 m; u8 n; u8 o; u8 p; u8 q; } Obj8958;
 extern char lbl_801A8760[];
-extern Obj8958 lbl_801A8958;
+Obj8958 lbl_801A8958;
 typedef struct Ent8D70 { s32 a, b, c, d, e; f32 x, y; char buf[0x80]; } Ent8D70;
-extern f32 lbl_80200188, lbl_8020018C, lbl_80200190, lbl_80200194;
 extern int fn_80007870();
 extern void vsprintf(void *, const char *, void *);
 typedef struct EN8EC4 { struct EN8EC4 *next; int unk4; int unk8; int unkC; int unk10; } EN8EC4;
@@ -46,24 +45,29 @@ extern s32 fn_80008924(const char *, ...);
 extern void fn_8000878C(void);
 void fn_800077F8();
 int fn_80007870();
+
+static inline void resetText(void) {
+    lbl_801A8958.f = lbl_801A8958.e;
+    lbl_801A8958.c = 0;
+    lbl_801A8958.k = 10000.0f;
+    lbl_801A8958.l = 10000.0f;
+}
+
 int fn_800086DC(int arg0, int arg1) {
     lbl_801A8958.a = 0;
     lbl_801A8958.b = arg0;
     lbl_801A8958.d = arg1;
     lbl_801A8958.e = fn_80007870(lbl_801A8760, arg1 * 0x9C);
-    lbl_801A8958.g = lbl_80200188;
-    lbl_801A8958.h = lbl_8020018C;
-    lbl_801A8958.i = lbl_80200190;
-    lbl_801A8958.j = lbl_80200190;
+    lbl_801A8958.g = 0.0f;
+    lbl_801A8958.h = 24.0f;
+    lbl_801A8958.i = 12.0f;
+    lbl_801A8958.j = 12.0f;
     lbl_801A8958.m = 0xC;
     lbl_801A8958.n = 0xFF;
     lbl_801A8958.o = 0xFF;
     lbl_801A8958.p = 0xFF;
     lbl_801A8958.q = 0xFF;
-    lbl_801A8958.f = lbl_801A8958.e;
-    lbl_801A8958.c = 0;
-    lbl_801A8958.k = lbl_80200194;
-    lbl_801A8958.l = lbl_80200194;
+    resetText();
     return lbl_801A8958.e;
 }
 
@@ -84,20 +88,14 @@ void fn_80008828(s32 arg0) {
     lbl_801A8958.l = (f32) arg0;
 }
 
-#pragma push
-#pragma dont_inline on
 void fn_8000885C(s32 arg0, s32 arg1, s32 arg2) {
-    extern char lbl_801FD860;
-    extern char lbl_801FD864;
     if (arg2 != 0) {
-        fn_80008924(&lbl_801FD860);
+        fn_80008924("#l");
     } else {
-        fn_80008924(&lbl_801FD864);
+        fn_80008924("#s");
+        fn_800087DC(arg0, arg1);
     }
-    lbl_801A8958.k = (f32) arg0;
-    lbl_801A8958.l = (f32) arg1;
 }
-#pragma pop
 
 #pragma push
 #pragma dont_inline on
@@ -143,8 +141,8 @@ s32 fn_80008924(const char *fmt, ...) {
     vsprintf(e->buf, fmt, ap);
     lbl_801A8958.c++;
     lbl_801A8958.f += 0x9C;
-    lbl_801A8958.k = lbl_80200194;
-    lbl_801A8958.l = lbl_80200194;
+    lbl_801A8958.k = 10000.0f;
+    lbl_801A8958.l = 10000.0f;
     return 0;
 }
 #pragma pop
@@ -170,8 +168,8 @@ s32 fn_80008AA0(s32 arg0, const char *fmt, ...) {
     vsprintf(e->buf, fmt, ap);
     lbl_801A8958.c++;
     lbl_801A8958.f += 0x9C;
-    lbl_801A8958.k = lbl_80200194;
-    lbl_801A8958.l = lbl_80200194;
+    lbl_801A8958.k = 10000.0f;
+    lbl_801A8958.l = 10000.0f;
     return 0;
 }
 
@@ -199,8 +197,8 @@ s32 fn_80008BFC(const char *fmt, f32 x, f32 y, ...) {
     vsprintf(e->buf, fmt, ap);
     lbl_801A8958.c++;
     lbl_801A8958.f += 0x9C;
-    lbl_801A8958.k = lbl_80200194;
-    lbl_801A8958.l = lbl_80200194;
+    lbl_801A8958.k = 10000.0f;
+    lbl_801A8958.l = 10000.0f;
     return 0;
 }
 
@@ -226,20 +224,20 @@ s32 fn_80008D70(s32 arg0, const char *fmt, f32 x, f32 y, ...) {
     vsprintf(e->buf, fmt, ap);
     lbl_801A8958.c++;
     lbl_801A8958.f += 0x9C;
-    lbl_801A8958.k = lbl_80200194;
-    lbl_801A8958.l = lbl_80200194;
+    lbl_801A8958.k = 10000.0f;
+    lbl_801A8958.l = 10000.0f;
     return 0;
 }
 
 void fn_80008EC4(void) {
     EN8EC4 *p;
     f32 k;
-    lbl_801A8958.g = lbl_80200188;
-    lbl_801A8958.k = lbl_80200188;
-    lbl_801A8958.l = lbl_80200188;
+    lbl_801A8958.g = 0.0f;
+    lbl_801A8958.k = 0.0f;
+    lbl_801A8958.l = 0.0f;
     if (lbl_801A8958.c != 0) {
         p = (EN8EC4 *)lbl_801A8958.e;
-        k = lbl_80200194;
+        k = 10000.0f;
         for (; p != 0; p = p->next) {
             switch (p->unk4) {
             case 0:
@@ -258,10 +256,7 @@ void fn_80008EC4(void) {
 }
 
 void fn_80008FE4(void) {
-    lbl_801A8958.f = lbl_801A8958.e;
-    lbl_801A8958.c = 0;
-    lbl_801A8958.k = lbl_80200194;
-    lbl_801A8958.l = lbl_80200194;
+    resetText();
 }
 
 void fn_8000900C(void) {

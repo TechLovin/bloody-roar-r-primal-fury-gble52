@@ -268,25 +268,24 @@ s32 HSD_TExpMakeDag(void *arg0, void *arg1) {
 
 void fn_8015EA38(s32 n, u32 *src, u32 *dst) {
     s32 i, j, changed;
-    u32 *p, row, old;
+    u32 mask, row, old;
     for (i = 0; i < n; i++) {
         dst[i] = src[i];
     }
     do {
-        p = dst;
         changed = 0;
         for (i = 0; i < n; i++) {
-            row = *p;
+            mask = 1 << i;
+            row = dst[i];
             for (j = 0; j < n; j++) {
                 old = dst[j];
-                if ((1 << i) & old) {
+                if (mask & old) {
                     dst[j] = old | row;
                     if (old != dst[j]) {
                         changed = 1;
                     }
                 }
             }
-            p++;
         }
     } while (changed != 0);
 }

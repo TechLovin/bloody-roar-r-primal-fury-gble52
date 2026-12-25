@@ -2,42 +2,13 @@
 #include "common.h"
 
 typedef struct FxSegA {
-    u32 flags; u8 pad4[0x34]; f32 **nodes; f32 *unk3C; f32 *lens; s16 count; u8 pad46[4]; s16 unk4A; u8 pad4C[0xC]; f32 unk58; f32 unk5C;
+    u32 flags; u8 pad4[0x28]; f32 unk2C; u8 pad30[8]; f32 **nodes; f32 *unk3C; f32 *lens; s16 count; u8 pad46[4]; s16 unk4A; u8 pad4C[8]; f32 unk54; f32 unk58; f32 unk5C; f32 unk60;
 } FxSegA;
 typedef struct FxSegB {
-    s16 unk0; s16 unk2; u8 pad4[0x10]; f32 unk14; f32 unk18; u32 unk1C; f32 *unk20; f32 *unk24; f32 *unk28; f32 unk2C; f32 unk30; f32 unk34; s16 *unk38; s16 unk3C; s16 unk3E; s16 unk40;
+    s16 unk0; s16 unk2; u8 pad4[0xC]; FxSegA *unk10; f32 unk14; f32 unk18; u32 unk1C; f32 *unk20; f32 *unk24; f32 *unk28; f32 unk2C; f32 unk30; f32 unk34; s16 *unk38; s16 unk3C; s16 unk3E; s16 unk40;
 } FxSegB;
 extern f32 PSVECMag(void *);
-extern f32 lbl_80201504;
-extern f32 lbl_80201510;
-extern f32 lbl_8020152C;
-extern f32 lbl_8020153C;
-extern f32 lbl_80201540;
-extern f64 lbl_80201548;
-extern f64 lbl_80201550;
-extern f64 lbl_80201558;
 extern u32 HSD_Rand();
-
-/* Length of segment i, measured the first time it is needed. */
-static inline f32 segLen_E61FC(FxSegA *a, s32 i) {
-    f32 v[6];
-    f32 l = a->lens[i];
-    if (0.0f != l) {
-        return l;
-    } else {
-        f32 *p = a->nodes[i];
-        f32 *q;
-        v[0] = p[3]; v[1] = p[7]; v[2] = p[11];
-        q = a->nodes[i + 1];
-        v[3] = q[3]; v[4] = q[7]; v[5] = q[11];
-        v[0] = v[3] - v[0];
-        v[1] = v[4] - v[1];
-        v[2] = v[5] - v[2];
-        l = PSVECMag(v);
-        a->lens[i] = l;
-    }
-    return l;
-}
 
 typedef struct E5B4C_It { s16 a; s16 b; u8 p0[0x10]; f32 f14; f32 f18; s32 i1C; f32 *p20; f32 *p24; f32 *p28; f32 f2C; f32 f30; u8 p1[4]; s16 *p38; u8 p2[2]; s16 s3E; s16 s40; } E5B4C_It;
 typedef struct E5B4C_Node { E5B4C_It *it; u8 p[4]; struct E5B4C_Node *next; } E5B4C_Node;
@@ -58,7 +29,7 @@ extern f32 lbl_80201508;
 #define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
 
 void fn_800E4C50();
-void *fn_800E4768(void *, void *, void *);
+void *fn_800E4768();
 extern f32 PSVECMag(void *);
 typedef struct E5Node {
     s16 f0;
@@ -205,6 +176,9 @@ typedef struct Bolt {
     f32 alpha; f32 fade;
 } Bolt;
 
+/* Random integer from lo up to hi. */
+#define randRangeInt(lo, hi) ((lo) + ((hi) - (lo)) * (u16)HSD_Rand() / 65536)
+
 /* Random value between lo and hi. */
 static inline f32 randRange_E4C50(f32 hi, f32 lo) {
     return lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
@@ -285,6 +259,20 @@ static inline void vecCross_E53D0(BoltVec *a, BoltVec *b, BoltVec *out) {
     out->z = z;
 }
 
+/* Vector from point b to point a. */
+static inline void vecSubPoints_E53D0(BoltPoint *a, BoltPoint *b, BoltVec *out) {
+    out->x = ((f32 *)&a->pos)[0] - ((f32 *)&b->pos)[0];
+    out->y = ((f32 *)&a->pos)[1] - ((f32 *)&b->pos)[1];
+    out->z = ((f32 *)&a->pos)[2] - ((f32 *)&b->pos)[2];
+}
+
+/* Offset a vector by a point's position. */
+static inline void vecAddPoint_E53D0(BoltVec *a, BoltPoint *pt, BoltVec *out) {
+    out->x = a->x + ((f32 *)&pt->pos)[0];
+    out->y = a->y + ((f32 *)&pt->pos)[1];
+    out->z = a->z + ((f32 *)&pt->pos)[2];
+}
+
 /* Translation column of a 3x4 matrix. */
 static inline void mtxGetPos_E61FC(f32 *m, BoltVec *out) {
     out->x = m[3];
@@ -292,18 +280,74 @@ static inline void mtxGetPos_E61FC(f32 *m, BoltVec *out) {
     out->z = m[11];
 }
 
-/* Length of segment i, measured the first time it is needed. */
-static inline f32 segLength_E61FC(FxSegA *a, s32 i) {
-    BoltVec pos[2];
-    BoltVec *dir = &pos[0];
-    f32 len = a->lens[i];
-    if (0.0f != len) {
-        return len;
+/* Point out at the front of a buffer as an array; returns what is left after it. */
+static inline u8 *assignArray_E5F70(void **out, u8 *buf, s32 count, u32 size) {
+    *out = buf;
+    return buf + count * size;
+}
+
+/* Same for an array with one element per point of a node. */
+static inline u8 *assignNodeArray_E5F70(E5Owner *owner, void **out, u8 *buf, u32 size) {
+    return assignArray_E5F70(out, buf, owner->f48, size);
+}
+
+/* Reset the nodes from *it on and share out the buffer among them. */
+static inline void walkNodes_E5F70(E5Owner *owner, E5List **it, u8 *buf) {
+    E5Node *n;
+
+    for (; (n = (*it)->node) != (E5Node *)1; *it = (*it)->next) {
+        n->f0 = 1;
+        n->f2 = 0;
+        n->f10 = owner;
+        buf = assignNodeArray_E5F70(owner, (void **)&n->f20, buf, sizeof(f32));
+        buf = assignNodeArray_E5F70(owner, (void **)&n->f24, buf, sizeof(f32));
+        buf = assignNodeArray_E5F70(owner, (void **)&n->f28, buf, sizeof(f32));
+        buf = assignNodeArray_E5F70(owner, (void **)&n->f38, buf, sizeof(s16));
+        n->f24[0] = randRange_E4C50(180.0f, -180.0f);
+        n->f30 = 1.0f;
+        n->f3C = owner->f48;
+        n->f3E = 1;
     }
-    mtxGetPos_E61FC(a->nodes[i], &pos[0]);
-    mtxGetPos_E61FC(a->nodes[i + 1], &pos[1]);
-    vecSub_E4768(&pos[1], &pos[0], dir);
-    len = PSVECMag(dir);
+}
+
+
+/* Limit t to the range 0 to 1. */
+static inline f32 clamp01_E6E2C(f32 t) {
+    return t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+}
+
+/* Y axis column of a 3x4 matrix. */
+static inline void mtxGetAxisY_E6E2C(f32 *m, BoltVec *out) {
+    out->x = m[1];
+    out->y = m[5];
+    out->z = m[9];
+}
+
+/* Set the three axis columns of a 3x4 matrix. */
+static inline void mtxSetAxes_E6E2C(f32 (*m)[4], BoltVec *x, BoltVec *y, BoltVec *z) {
+    m[0][0] = x->x;
+    m[1][0] = x->y;
+    m[2][0] = x->z;
+    m[0][1] = y->x;
+    m[1][1] = y->y;
+    m[2][1] = y->z;
+    m[0][2] = z->x;
+    m[1][2] = z->y;
+    m[2][2] = z->z;
+}
+
+/* Length of segment i, measured the first time it is needed. */
+static inline f32 segLength_E61FC(FxSegA *a, u32 i) {
+    f32 from[3];
+    f32 to[4];
+    f32 len;
+    if (0.0f != a->lens[i]) {
+        return a->lens[i];
+    }
+    mtxGetPos_E61FC(a->nodes[i], (BoltVec *)&from);
+    mtxGetPos_E61FC(a->nodes[i + 1], (BoltVec *)&to);
+    vecSub_E4768((BoltVec *)&to, (BoltVec *)&from, (BoltVec *)&from);
+    len = PSVECMag(from);
     a->lens[i] = len;
     return len;
 }
@@ -338,14 +382,23 @@ static inline void GXTexCoord2f32_E53D0(f32 s, f32 t) {
     GXWGFifoF.f32 = t;
 }
 
+/* Random angle within the owner's spread, to either side. */
+static inline void randSpread_E4C50(u8 *owner, f32 *ang) {
+    f32 range = *(f32 *)(owner + 0x80);
+    *ang = -range + (range - -range) * (f32)(s32)HSD_Rand() / 65536.0f;
+}
+
 /* Unlink a bolt and all of its points and free them. */
 static inline void releaseBolt_E4C50(void **bolt) {
     extern void **lbl_801FF850;
     extern void **lbl_801FF854;
-    void **e;
+    void **ent;
     void **prev;
+    void **e;
     void **next;
-    void **n = (void **)bolt[8];
+    void **h;
+    void **n;
+    n = (void **)bolt[8];
     while ((e = (void **)n[0]) != (void **)1) {
         prev = (void **)e[1];
         next = (void **)e[2];
@@ -354,11 +407,16 @@ static inline void releaseBolt_E4C50(void **bolt) {
         poolFree_E4C50(lbl_801FF854, e);
         n = (void **)n[2];
     }
-    prev = (void **)bolt[2];
-    next = (void **)bolt[3];
-    prev[2] = next;
-    next[1] = prev;
-    poolFree_E4C50(lbl_801FF850, bolt);
+    {
+        void **boltPrev = (void **)bolt[2];
+        void **boltNext = (void **)bolt[3];
+        ent = bolt - 1;
+        boltPrev[2] = boltNext;
+        boltNext[1] = boltPrev;
+        h = lbl_801FF850;
+        ent[0] = *h;
+        *h = ent;
+    }
 }
 
 E4388 *fn_800E4388(s32 arg0, s32 *arg1, s32 arg2, u32 arg3, u32 arg4) {
@@ -396,17 +454,14 @@ E4388 *fn_800E4388(s32 arg0, s32 *arg1, s32 arg2, u32 arg3, u32 arg4) {
     }
     p->unk78 = 0;
     p->unk7C = 0x8000;
-    p->unk80 = lbl_80201500;
+    p->unk80 = 65.0f;
     p->unk8C = 1;
     return p;
 }
 
 s32 fn_800E44B4(u8 *p, u32 flags) {
-    extern f32 lbl_80201504;
-    extern f32 lbl_80201508;
     u8 *q;
     s32 i;
-    f32 a;
     s16 v;
     s32 w;
     u32 k;
@@ -446,10 +501,9 @@ s32 fn_800E44B4(u8 *p, u32 flags) {
             *(f32 *)(p + 0x68) = *(f32 *)(p + 0x68) + *(f32 *)(p + 0x50);
         }
         if (*(u32 *)p & 0x400000) {
-            a = lbl_80201504;
-            *(f32 *)(p + 0x6C) = a;
-            *(f32 *)(p + 0x70) = lbl_80201508;
-            *(f32 *)(p + 0x74) = a;
+            *(f32 *)(p + 0x6C) = 0.0f;
+            *(f32 *)(p + 0x70) = 1.0f;
+            *(f32 *)(p + 0x74) = 0.0f;
         } else {
             PSMTXMultVecSR(*(void **)(p + 0x44), p + 0x54, p + 0x6C);
         }
@@ -494,165 +548,122 @@ s32 fn_800E44B4(u8 *p, u32 flags) {
     return 0;
 }
 
-void *fn_800E4768(void *p0, void *p1, void *p2) {
-    extern s32 HSD_Rand();
-    extern void fn_800C540C(f32 *, s32, s32);
-    extern void fn_801038DC(void *, f32 *, f32 *);
-    extern void fn_800C56D0();
+void *fn_800E4768(u8 *owner, Bolt *parent, BoltParam *param) {
+    extern void PSMTXMultVecSR(void *, void *, void *);
     extern void fn_800E4BEC(void *);
-    extern s32 **lbl_801FF850;
-    extern s32 **lbl_801FF854;
-    extern f32 lbl_80201508;
-    extern f32 lbl_8020150C;
-    extern f32 lbl_80201510;
-    extern f32 lbl_80201514;
-    u8 *arg0 = p0;
-    u8 *arg1 = p1;
-    u8 *arg2 = p2;
-    s32 *a;
-    u8 *obj;
-    s32 *ent;
+    extern void **lbl_801FF850;
+    extern void **lbl_801FF854;
+    Bolt *bolt;
+    BoltPoint *ent;
     s32 i;
-    s32 *c30;
-    s32 *c5;
-    f32 v[4];
-    s32 t;
-    s32 *a3;
+    BoltPoint *prev;
+    BoltPoint *start;
+    BoltVec dir;
+    s32 n;
+    BoltPoint *pt;
 
-    a = *lbl_801FF850;
-    if (a == 0) {
-        obj = 0;
-    } else {
-        *lbl_801FF850 = (s32 *)*a;
-        obj = (u8 *)(a + 1);
+    bolt = poolAlloc_E4768(lbl_801FF850);
+    if (bolt == NULL) {
+        return NULL;
     }
-    if (obj == 0) {
-        return 0;
-    }
-    memset(obj, 0, 0x70);
-    (*(s32 ***)(arg0 + 0xC))[1] = (s32 *)(obj + 4);
-    *(void **)(obj + 4) = obj;
-    *(void **)(obj + 8) = arg0 + 4;
-    *(void **)(obj + 0xC) = *(void **)(arg0 + 0xC);
-    *(void **)(arg0 + 0xC) = obj + 4;
-    *(s32 *)obj = 0;
-    *(void **)(obj + 0x10) = arg0;
-    *(void **)(obj + 0x14) = arg1;
-    *(f32 *)(obj + 0x68) = lbl_80201508;
-    *(s32 *)(obj + 0x18) = 1;
-    *(void **)(obj + 0x1C) = obj + 0x18;
-    *(void **)(obj + 0x20) = obj + 0x18;
-    if (arg1 == 0) {
-        s32 h = *(s16 *)arg2;
-        s32 lo = h / 2;
-        t = lo + ((h - lo) * (u16)HSD_Rand()) / 65536;
-        if (t < 2) {
-            t = 2;
+    memset(bolt, 0, 0x70);
+    (*(Bolt **)(owner + 0xC))->self = (Bolt *)&bolt->self;
+    bolt->self = bolt;
+    bolt->prev = (Bolt *)(owner + 4);
+    bolt->next = *(Bolt **)(owner + 0xC);
+    *(void **)(owner + 0xC) = &bolt->self;
+    bolt->state = 0;
+    bolt->owner = owner;
+    bolt->parent = parent;
+    bolt->alpha = 1.0f;
+    bolt->list = (BoltPoint *)1;
+    bolt->listPrev = (BoltPoint *)&bolt->list;
+    bolt->points = (BoltPoint *)&bolt->list;
+    if (parent == NULL) {
+        s32 max = param->max;
+        s32 lo = max / 2;
+        n = randRangeInt(lo, max);
+        if (n < 2) {
+            n = 2;
         }
-        *(s16 *)(obj + 0x54) = t;
-        *(s32 *)(obj + 0x58) = *(s32 *)(arg2 + 4);
-        *(f32 *)(obj + 0x5C) = *(f32 *)(arg2 + 8);
-        *(f32 *)(obj + 0x60) = *(f32 *)(arg2 + 0xC);
-        *(f32 *)(obj + 0x64) = *(f32 *)(arg2 + 0x10);
-        i = 0;
-        while (i < *(s16 *)(obj + 0x54)) {
-            s32 **hd = (s32 **)lbl_801FF854;
-            s32 *x = *hd;
-            if (x == 0) {
-                ent = 0;
-            } else {
-                *hd = (s32 *)*x;
-                ent = x + 1;
-            }
-            if (ent == 0) {
-                *(s16 *)(obj + 0x54) = i;
+        bolt->param.max = n;
+        bolt->param.step = param->step;
+        bolt->param.unk8 = param->unk8;
+        bolt->param.length = param->length;
+        bolt->param.branchRate = param->branchRate;
+        for (i = 0; i < bolt->param.max;) {
+            ent = poolAlloc_E4768(lbl_801FF854);
+            if (ent == NULL) {
+                bolt->param.max = i;
                 break;
             }
             i++;
-            (*(s32 ***)(obj + 0x20))[1] = ent;
-            ent[0] = (s32)ent;
-            ent[1] = (s32)(obj + 0x18);
-            ent[2] = *(s32 *)(obj + 0x20);
-            *(s32 **)(obj + 0x20) = ent;
+            bolt->points->prev = ent;
+            ent->self = ent;
+            ent->prev = (BoltPoint *)&bolt->list;
+            ent->next = bolt->points;
+            bolt->points = ent;
         }
         if (i < 2) {
-            fn_800E4BEC(obj);
-            return 0;
+            fn_800E4BEC(bolt);
+            return NULL;
         }
-        c5 = **(s32 ***)(obj + 0x20);
-        ((f32 *)c5)[3] = *(f32 *)(arg0 + 0x60);
-        ((f32 *)c5)[4] = *(f32 *)(arg0 + 0x64);
-        ((f32 *)c5)[5] = *(f32 *)(arg0 + 0x68);
-        *(s16 *)(obj + 0x56) = 1;
-        fn_800C56D0(obj + 0x24, arg0 + 0x6C, c5);
+        start = bolt->points->self;
+        vecCopy_E4768((BoltVec *)(owner + 0x60), &start->pos);
+        bolt->param.count = 1;
+        fn_800C56D0(bolt->mtx[0], (f32 *)(owner + 0x6C));
         {
-            s32 ang = (HSD_Rand() << 16) / 65536;
-            s32 lo = *(s32 *)(arg0 + 0x78);
-            fn_800C540C(v, lo + ((*(s32 *)(arg0 + 0x7C) - lo) * (u16)HSD_Rand()) / 65536, ang);
+            s32 ang = randRangeInt(0, 65536);
+            s32 min = *(s32 *)(owner + 0x78);
+            fn_800C540C(&dir.x, randRangeInt(min, *(s32 *)(owner + 0x7C)), ang);
         }
-        fn_801038DC(obj + 0x24, v, v);
-        fn_800C56D0(obj + 0x24, v);
+        PSMTXMultVecSR(bolt->mtx, &dir, &dir);
+        fn_800C56D0(bolt->mtx[0], &dir.x);
     } else {
-        s32 h = *(s16 *)arg2;
-        s32 lo = h / 4;
-        f32 f30, f31;
-        t = lo + ((h / 2 - lo) * (u16)HSD_Rand()) / 65536;
-        if (t < 2) {
-            t = 2;
+        s32 max = param->max;
+        s32 lo = max / 4;
+        n = randRangeInt(lo, max / 2);
+        if (n < 2) {
+            n = 2;
         }
-        *(s16 *)(obj + 0x54) = t;
-        *(s32 *)(obj + 0x58) = *(s32 *)(arg2 + 4);
-        f31 = *(f32 *)(arg2 + 8);
-        f30 = f31 * lbl_8020150C;
-        *(f32 *)(obj + 0x5C) = f30 + ((f31 - f30) * (f32)HSD_Rand()) / lbl_80201510;
-        f30 = *(f32 *)(arg2 + 0xC);
-        f31 = f30 * lbl_8020150C;
-        *(f32 *)(obj + 0x60) = f31 + ((f30 - f31) * (f32)HSD_Rand()) / lbl_80201510;
-        *(f32 *)(obj + 0x64) = lbl_80201514 * *(f32 *)(arg2 + 0x10);
-        i = 0;
-        while (i < *(s16 *)(obj + 0x54)) {
-            s32 **hd = (s32 **)lbl_801FF854;
-            s32 *x = *hd;
-            if (x == 0) {
-                ent = 0;
-            } else {
-                *hd = (s32 *)*x;
-                ent = x + 1;
-            }
-            if (ent == 0) {
-                *(s16 *)(obj + 0x54) = i;
+        bolt->param.max = n;
+        bolt->param.step = param->step;
+        bolt->param.unk8 = randScaled_E4C50(param->unk8, 0.25f);
+        bolt->param.length = randRange_E4C50(param->length, param->length / 4.0f);
+        bolt->param.branchRate = 0.6f * param->branchRate;
+        for (i = 0; i < bolt->param.max;) {
+            ent = poolAlloc_E4768(lbl_801FF854);
+            if (ent == NULL) {
+                bolt->param.max = i;
                 break;
             }
             i++;
-            (*(s32 ***)(obj + 0x20))[1] = ent;
-            ent[0] = (s32)ent;
-            ent[1] = (s32)(obj + 0x18);
-            ent[2] = *(s32 *)(obj + 0x20);
-            *(s32 **)(obj + 0x20) = ent;
+            bolt->points->prev = ent;
+            ent->self = ent;
+            ent->prev = (BoltPoint *)&bolt->list;
+            ent->next = bolt->points;
+            bolt->points = ent;
         }
         if (i < 2) {
-            fn_800E4BEC(obj);
-            return 0;
+            fn_800E4BEC(bolt);
+            return NULL;
         }
-        a3 = *(s32 **)(arg1 + 0x20);
-        for (t = *(s16 *)(arg2 + 2) - 1; t > 0; t--) {
-            c30 = a3;
-            a3 = (s32 *)a3[2];
-        }
+        pt = parent->points;
+        advancePoints_E4C50(&pt, &prev, param->count - 1);
         {
-            s32 *src = (s32 *)*a3;
-            s32 *dst = **(s32 ***)(obj + 0x20);
-            ((f32 *)dst)[3] = ((f32 *)src)[3];
-            ((f32 *)dst)[4] = ((f32 *)src)[4];
-            ((f32 *)dst)[5] = ((f32 *)src)[5];
-            *(s16 *)(obj + 0x56) = 1;
-            v[0] = ((f32 *)dst)[3] - ((f32 *)c30)[3];
-            v[1] = ((f32 *)dst)[4] - ((f32 *)c30)[4];
-            v[2] = ((f32 *)dst)[5] - ((f32 *)c30)[5];
-            fn_800C56D0(obj + 0x24, v);
+            BoltPoint *dst = bolt->points->self;
+            BoltPoint *src = pt->self;
+            ((f32 *)&dst->pos)[0] = src->pos.x;
+            ((f32 *)&dst->pos)[1] = src->pos.y;
+            ((f32 *)&dst->pos)[2] = src->pos.z;
+            bolt->param.count = 1;
+            dir.x = ((f32 *)&dst->pos)[0] - prev->pos.x;
+            dir.y = ((f32 *)&dst->pos)[1] - prev->pos.y;
+            dir.z = ((f32 *)&dst->pos)[2] - prev->pos.z;
+            fn_800C56D0(bolt->mtx[0], &dir.x);
         }
     }
-    return obj;
+    return bolt;
 }
 
 void fn_800E4BEC(void *arg0) {
@@ -686,34 +697,38 @@ void fn_800E4BEC(void *arg0) {
     *h = ent;
 }
 
-void fn_800E4C50(Bolt *bolt) {
+void fn_800E4C50(void *arg0) {
     extern void PSMTXMultVecSR(void *, void *, void *);
     BoltPoint *pt;
     BoltPoint *prev;
-    u8 *owner = bolt->owner;
-    BoltParam *param = &bolt->param;
-    int i, n;
+    u8 *owner;
+    BoltParam *param;
+    Bolt *bolt = arg0;
     BoltVec dir;
     BoltVec v;
-    f32 range, ang;
+    f32 ang;
+    int i, n;
 
+    owner = bolt->owner;
+    param = &bolt->param;
     switch (bolt->state) {
     case 0:
         bolt->state = 1;
     case 1:
         pt = bolt->points;
-        i = param->count;
-        advancePoints_E4C50(&pt, &prev, i);
-        n = (param->step - 1) * (u16)HSD_Rand() / 65536;
-        n++;
+        advancePoints_E4C50(&pt, &prev, param->count);
+        n = randRangeInt(1, param->step);
         for (i = 0; i < n; i++) {
-            range = *(f32 *)(owner + 0x80);
-            ang = randRange_E4C50(range, -range);
+            BoltPoint *from;
+            BoltPoint *to;
+            randSpread_E4C50(owner, &ang);
             fn_800C540C(&dir.x, (s32)(182.04445f * ang), (s32)(182.04445f * randRange_E4C50(180.0f, -180.0f)));
             PSMTXMultVecSR(bolt->mtx, &dir, &v);
             vecNormalize_E4C50(&v, &dir);
             vecScale_E4C50(&dir, &v, randScaled_E4C50(param->length, 0.5f));
-            vecAdd_E4C50(&prev->self->pos, &v, &pt->self->pos);
+            from = prev->self;
+            to = pt->self;
+            vecAdd_E4C50(&from->pos, &v, &to->pos);
             if (randf_E4C50() < param->branchRate) {
                 fn_800E4768(owner, bolt, param);
             }
@@ -812,8 +827,8 @@ void fn_800E5254(u8 *arg0, u32 arg1) {
         v[2] = a[2] - b[2];
         {
             f32 len = PSVECMag(v);
-            if (lbl_80201504 != len) {
-                f32 inv = lbl_80201508 / len;
+            if (0.0f != len) {
+                f32 inv = 1.0f / len;
                 v[0] *= inv;
                 v[1] *= inv;
                 v[2] *= inv;
@@ -837,18 +852,12 @@ void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
     BoltParam *param = &bolt->param;
     BoltPoint *prev;
     BoltPoint *cur;
-    f32 *py;
-    f32 *pz;
     BoltPoint *pt;
     BoltPoint *next;
-    BoltVec normal;
-    BoltVec left;
-    BoltVec right;
-    BoltVec delta;
-    BoltVec *pn = &normal;
-    BoltVec *pl = &left;
-    BoltVec *pr = &right;
-    BoltVec *pd = &delta;
+    f32 normal[3];
+    f32 left[3];
+    f32 right[3];
+    f32 delta[3];
     f32 width;
     f32 s0;
     f32 s1;
@@ -867,33 +876,25 @@ void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
     side = 0;
     for (i = 0; i < param->count - 1; i++) {
         pt = prev->self;
-        py = &pt->pos.y;
-        pz = &pt->pos.z;
         next = cur->self;
-        pd->x = next->pos.x - pt->pos.x;
-        pd->y = next->pos.y - *py;
-        pd->z = next->pos.z - *pz;
-        vecNormalize_E4C50(&delta, pr);
-        vecCross_E53D0(pr, dir, pl);
-        vecNormalize_E4C50(&left, pn);
-        vecScale_E4C50(pn, pl, param->unk8);
-        vecScale_E4C50(pn, pr, -param->unk8);
-        pl->x += pt->pos.x;
-        pl->y += *py;
-        pl->z += *pz;
-        pr->x += pt->pos.x;
-        pr->y += *py;
-        pr->z += *pz;
+        vecSubPoints_E53D0(next, pt, (BoltVec *)&delta);
+        vecNormalize_E4C50((BoltVec *)&delta, (BoltVec *)&right);
+        vecCross_E53D0((BoltVec *)&right, dir, (BoltVec *)&left);
+        vecNormalize_E4C50((BoltVec *)&left, (BoltVec *)&normal);
+        vecScale_E4C50((BoltVec *)&normal, (BoltVec *)&left, param->unk8);
+        vecScale_E4C50((BoltVec *)&normal, (BoltVec *)&right, -param->unk8);
+        vecAddPoint_E53D0((BoltVec *)&left, pt, (BoltVec *)&left);
+        vecAddPoint_E53D0((BoltVec *)&right, pt, (BoltVec *)&right);
         if (!(side++ & 1)) {
-            f32 len = PSVECMag(&delta) / width;
+            f32 len = PSVECMag(delta) / width;
             s0 = *(f32 *)(owner + 0x18);
             s1 = 0.4f * texLength_E53D0(len);
             s1 = s0 + (s1 < 0.0f ? 0.0f : s1 > 0.4f ? 0.4f : s1);
         }
-        GXPosition3s16_E53D0(16.0f * left.x, 16.0f * left.y, 16.0f * left.z);
+        GXPosition3s16_E53D0(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
         GXColor4u8_E53D0(0, 0, 0, alpha);
         GXTexCoord2f32_E53D0(s0, 0.0f);
-        GXPosition3s16_E53D0(16.0f * right.x, 16.0f * right.y, 16.0f * right.z);
+        GXPosition3s16_E53D0(16.0f * right[0], 16.0f * right[1], 16.0f * right[2]);
         GXColor4u8_E53D0(0, 0, 0, alpha);
         GXTexCoord2f32_E53D0(s0, 1.0f);
         s0 = s1 - s0;
@@ -903,53 +904,26 @@ void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
         cur = cur->next;
     }
     pt = prev->self;
-    vecScale_E4C50(pn, pl, param->unk8);
-    vecScale_E4C50(pn, pr, -param->unk8);
-    vecAdd_E4C50(pl, &pt->pos, pl);
-    vecAdd_E4C50(pr, &pt->pos, pr);
-    GXPosition3s16_E53D0(16.0f * pl->x, 16.0f * pl->y, 16.0f * pl->z);
+    vecScale_E4C50((BoltVec *)&normal, (BoltVec *)&left, param->unk8);
+    vecScale_E4C50((BoltVec *)&normal, (BoltVec *)&right, -param->unk8);
+    vecAddPoint_E53D0((BoltVec *)&left, pt, (BoltVec *)&left);
+    vecAddPoint_E53D0((BoltVec *)&right, pt, (BoltVec *)&right);
+    GXPosition3s16_E53D0(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
     GXColor4u8_E53D0(0, 0, 0, 0);
     GXTexCoord2f32_E53D0(s0, 0.0f);
-    GXPosition3s16_E53D0(16.0f * pr->x, 16.0f * pr->y, 16.0f * right.z);
+    GXPosition3s16_E53D0(16.0f * right[0], 16.0f * right[1], 16.0f * right[2]);
     GXColor4u8_E53D0(0, 0, 0, 0);
     GXTexCoord2f32_E53D0(s0, 1.0f);
 }
 
 void fn_800E5914(void **arg0) {
-    extern void **lbl_801FF850;
-    extern void **lbl_801FF854;
-    void fn_800085D0(void);
-    void **h;
-    void **e;
-    void **q;
+    void fn_800085D0(void *);
     void **n;
-    arg0 = (void **)arg0[3];
-    while ((n = (void **)arg0[0]) != (void **)1) {
-        q = (void **)n[8];
-        while ((e = (void **)q[0]) != (void **)1) {
-            void **prev = (void **)e[1];
-            void **ent = e - 1;
-            void **next = (void **)e[2];
-            prev[2] = next;
-            next[1] = prev;
-            h = lbl_801FF854;
-            ent[0] = *h;
-            *h = ent;
-            q = (void **)q[2];
-        }
-        {
-            void **a = (void **)n[2];
-            void **b = (void **)n[3];
-            void **ent = n - 1;
-            a[2] = b;
-            b[1] = a;
-            h = lbl_801FF850;
-            ent[0] = *h;
-            *h = ent;
-        }
-        arg0 = (void **)arg0[2];
+    void **p;
+    for (p = (void **)arg0[3]; (n = (void **)p[0]) != (void **)1; p = (void **)p[2]) {
+        releaseBolt_E4C50(n);
     }
-    fn_800085D0();
+    fn_800085D0(arg0);
 }
 
 extern s32 fn_800E5B4C(E5B4C_Obj *, u32);
@@ -986,7 +960,7 @@ E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     p->unk48 = arg4;
     p->unk4A = arg4;
     p->unk68 = -1;
-    for (i = 0; i < arg3; ) {
+    for (i = 0; i < arg3; i++) {
         s32 **l = lbl_801FF84C;
         s32 *t = *l;
         void *m;
@@ -996,19 +970,14 @@ E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             n = (E59AC_Node *)(t + 1);
             *l = (s32 *)*t;
         }
-        m = n;
-        if (m != NULL) {
-            memset(m, 0, 0x44);
-            i++;
-            p->unk10->unk4 = (E59AC_Node *)&n->unk4;
-            n->unk4 = (E59AC_Node *)n;
-            n->unk8 = head;
-            n->unkC = p->unk10;
-            p->unk10 = (E59AC_Node *)&n->unk4;
-            p->unk46++;
-        } else {
-            break;
-        }
+        if ((m = n) == NULL) break;
+        memset(m, 0, 0x44);
+        p->unk10->unk4 = (E59AC_Node *)&n->unk4;
+        n->unk4 = (E59AC_Node *)n;
+        n->unk8 = head;
+        n->unkC = p->unk10;
+        p->unk10 = (E59AC_Node *)&n->unk4;
+        p->unk46++;
     }
     if (p->unk46 == 0) {
         fn_800085D0(p);
@@ -1159,82 +1128,63 @@ extern f32 lbl_8019B4CC[];
 extern f32 lbl_8019B514[];
 extern f32 lbl_8019B754[];
 extern f32 lbl_80201510;
+
 void fn_800E5F70(E5Owner *arg0) {
-    extern s32 fn_800C5B7C(s32, u32);
-    extern s32 HSD_Rand();
+    extern s32 fn_800C5B7C(s32, u32, s32);
     extern void *fn_80007870(void *, s32);
+    E5List *it;
+    u32 v;
+    u8 *p;
+    u32 sz;
     s16 *sp;
     s32 h;
-    s32 off;
+    s32 ofs;
     f32 scale;
-    u32 v;
-    E5Src *s;
-    E5Node *n;
-    E5List *it;
-    u8 *p;
-    s32 sz;
-    s32 pad[20];
 
-    sz = arg0->f44 * 4 + (arg0->f44 * 4 + arg0->f44 * 4 + arg0->f48 * (arg0->f46 * 4) + arg0->f48 * (arg0->f46 * 4) + arg0->f48 * (arg0->f46 * 4) + arg0->f48 * (arg0->f46 * 2));
+    sz = arg0->f44 * sizeof(s32) + arg0->f44 * sizeof(f32) + arg0->f44 * sizeof(f32) + arg0->f48 * (arg0->f46 * sizeof(f32)) + arg0->f48 * (arg0->f46 * sizeof(f32)) + arg0->f48 * (arg0->f46 * sizeof(f32)) + arg0->f48 * (arg0->f46 * sizeof(s16));
     p = (u8 *)fn_80007870(lbl_801A8760, sz);
     memset(p, 0, sz);
     arg0->f34 = p;
-    arg0->f38 = p;
-    arg0->f3C = p + arg0->f44 * 4;
-    arg0->f40 = arg0->f3C + arg0->f44 * 4;
-    p = arg0->f40 + arg0->f44 * 4;
-    for (it = arg0->list; (n = it->node) != (E5Node *)1; it = it->next) {
-        n->f0 = 1;
-        n->f2 = 0;
-        n->f10 = arg0;
-        n->f20 = (f32 *)p;
-        n->f24 = (f32 *)(p + arg0->f48 * 4);
-        n->f28 = (u8 *)n->f24 + arg0->f48 * 4;
-        n->f38 = (u8 *)n->f28 + arg0->f48 * 4;
-        p = (u8 *)n->f38 + arg0->f48 * 2;
-        n->f24[0] = -180.0f + 360.0f * (f32)(s32)HSD_Rand() / 65536.0f;
-        n->f30 = 1.0f;
-        n->f3C = arg0->f48;
-        n->f3E = 1;
-    }
-    s = arg0->src;
-    if (s->f818 & 1) {
-        v = s->f48;
-        scale = lbl_8019B4CC[s->f18];
-    } else if (s->f818 & 6) {
-        v = s->f78;
-        scale = lbl_8019B514[s->f18];
+    p = assignArray_E5F70((void **)&arg0->f38, p, arg0->f44, sizeof(s32));
+    p = assignArray_E5F70((void **)&arg0->f3C, p, arg0->f44, sizeof(f32));
+    p = assignArray_E5F70((void **)&arg0->f40, p, arg0->f44, sizeof(f32));
+    it = arg0->list;
+    walkNodes_E5F70(arg0, &it, p);
+    if (arg0->src->f818 & 1) {
+        v = arg0->src->f48;
+        scale = lbl_8019B4CC[arg0->src->f18];
+    } else if (arg0->src->f818 & 6) {
+        v = arg0->src->f78;
+        scale = lbl_8019B514[arg0->src->f18];
     } else {
-        if (s->fD8 != 0) {
-            v = s->fD8;
+        if (arg0->src->fD8 != 0) {
+            v = arg0->src->fD8;
         } else {
-            v = s->f78;
+            v = arg0->src->f78;
         }
-        scale = lbl_8019B514[s->f18];
+        scale = lbl_8019B514[arg0->src->f18];
     }
     arg0->f20 = v;
-    off = 0;
     h = arg0->src->f10C;
-    sp = arg0->f4C + 1;
-    while (*sp > 0) {
-        *(s32 *)(arg0->f38 + off) = fn_800C5B7C(h, v);
-        *(f32 *)(arg0->f3C + off) = scale * lbl_8019B754[*sp];
-        sp++;
-        off += 4;
+    sp = arg0->f4C;
+    sp++;
+    for (ofs = 0; *sp > 0; ofs += sizeof(f32)) {
+        *(s32 *)(arg0->f38 + ofs) = fn_800C5B7C(h, v, *sp);
+        *(f32 *)(arg0->f3C + ofs) = scale * lbl_8019B754[*sp++];
     }
 }
 
 void fn_800E61FC(FxSegA *a, FxSegB *b) {
+    f32 lim, rem, acc, max, min, moved, step, total, rest;
+    s32 prev, idx, n;
+
     switch (b->unk2) {
     case 0:
         b->unk2 = 1;
         /* fallthrough */
-    case 1: {
-        f32 len, rest, step, total, moved, acc, lim, rem, max, min;
-        s32 n, idx, prev;
-
-        len = segLength_E61FC(a, b->unk1C);
-        rest = (len > b->unk18) ? len - b->unk18 : 0.0f;
+    case 1:
+        rest = segLength_E61FC(a, b->unk1C);
+        rest = (rest > b->unk18) ? rest - b->unk18 : 0.0f;
         if (a->flags & 0x40000) {
             step = b->unk14;
         } else {
@@ -1271,16 +1221,16 @@ void fn_800E61FC(FxSegA *a, FxSegB *b) {
         }
         rem = lim;
         while (acc > lim) {
-            f32 dist, pos, seg;
+            f32 pos, seg, dist;
 
-            n = b->unk38[idx];
             pos = b->unk20[idx];
+            n = b->unk38[idx];
             seg = segLength_E61FC(a, n);
             dist = pos + lim;
             if (dist > seg) {
                 while (dist > seg) {
-                    n++;
                     rem = seg;
+                    n++;
                     if (n > a->count - 2) {
                         lim = acc;
                         n = a->count - 2;
@@ -1299,21 +1249,21 @@ void fn_800E61FC(FxSegA *a, FxSegB *b) {
                 b->unk3E++;
             }
             b->unk40 = (b->unk40 + 1) % b->unk3C;
-            b->unk38[b->unk40] = (s16)n;
             idx = b->unk40;
-            len = segLength_E61FC(a, n);
-            if (len < 0.01f) {
+            b->unk38[idx] = n;
+            seg = segLength_E61FC(a, n);
+            if (seg < 0.01f) {
                 b->unk20[idx] = 0.01f;
                 b->unk28[idx] = a->unk3C[n];
             } else {
                 b->unk20[idx] = rem;
-                b->unk28[idx] = a->unk3C[n] + (b->unk20[idx] / len) * (a->unk3C[n + 1] - a->unk3C[n]);
+                b->unk28[idx] = a->unk3C[n] + (b->unk20[idx] / seg) * (a->unk3C[n + 1] - a->unk3C[n]);
             }
             if (a->flags & 0x40000) {
-                f32 ang = 16.0f;
-                ang *= 1.0 + 1.0 / b->unk28[idx];
-                ang *= 0.6 + 0.6 / lim;
-                b->unk24[idx] = b->unk24[prev] + ang;
+                max = 16.0f;
+                max *= 1.0 + 1.0 / b->unk28[idx];
+                max *= 1.5 * 0.4 + 1.5 * 0.4 / lim;
+                b->unk24[idx] = max + b->unk24[prev];
             } else {
                 max = a->unk5C;
                 min = max / 2.0f;
@@ -1325,7 +1275,6 @@ void fn_800E61FC(FxSegA *a, FxSegB *b) {
         }
         b->unk2C = acc;
         break;
-    }
     case 2:
         b->unk2 = 0xF0;
         b->unk34 = b->unk30 / a->unk4A;
@@ -1383,28 +1332,23 @@ void fn_800E6AA0(void) {
 
 void fn_800E6C6C(u8 *arg0, u32 arg1) {
     extern s32 HSD_CObjGetCurrent();
-    extern f32 PSVECMag(void *);
-    extern void GXSetVtxDesc(s32, s32);
-    extern void GXClearVtxDesc(void);
-    extern void GXSetVtxAttrFmt(s32, s32, s32, s32, s32);
-    extern void HSD_StateInvalidate(s32);
-    extern void fn_800C9F8C(s32, s32, s32, s32);
     extern void fn_800E6AA0(void *);
-    extern void fn_800E6E2C(void *, void *);
+    extern void fn_800E6E2C();
     extern f32 lbl_80201504;
     extern f32 lbl_80201508;
-    u8 *q;
-    u8 *g;
     f32 v[3];
+    u8 *p;
+    u8 *g;
+    u8 *q;
     if (arg1 == 2) {
         g = (u8 *)HSD_CObjGetCurrent();
-        arg0 = *(u8 **)(arg0 + 0x2c);
-        q = *(u8 **)(arg0 + 0x18);
-        if (!(*(u32 *)(q + 0x128) & 2) && ((*(u32 *)arg0 & 0x20000) || *(u32 *)(arg0 + 0x20) == *(u32 *)(q + 0x108))) {
+        q = *(u8 **)((p = *(u8 **)(arg0 + 0x2c)) + 0x18);
+        if (!(*(u32 *)(q + 0x128) & 2) && ((*(u32 *)p & 0x20000) || *(u32 *)(p + 0x20) == *(u32 *)(q + 0x108))) {
             f32 *a, *b;
+            u8 *n;
             s16 *h;
-            fn_800C9F8C(*(s32 *)(*(u8 **)(arg0 + 0x24) + 4), *(s32 *)(arg0 + 0x28), 0, 0);
-            fn_800E6AA0(arg0);
+            fn_800C9F8C(*(s32 *)(*(u8 **)(p + 0x24) + 4), *(s32 *)(p + 0x28), 0, 0);
+            fn_800E6AA0(p);
             GXSetVtxDesc(0xD, 1);
             GXClearVtxDesc();
             GXSetVtxDesc(9, 1);
@@ -1420,27 +1364,137 @@ void fn_800E6C6C(u8 *arg0, u32 arg1) {
             v[2] = a[2] - b[2];
             {
                 f32 len = PSVECMag(v);
-                if (lbl_80201504 != len) {
-                    f32 inv = lbl_80201508 / len;
+                if (0.0f != len) {
+                    f32 inv = 1.0f / len;
                     v[0] *= inv;
                     v[1] *= inv;
                     v[2] *= inv;
                 }
             }
-            h = *(s16 **)(arg0 + 0x10);
-            while ((u32)h != 1) {
+            n = *(u8 **)(p + 0x10);
+            while ((u32)(h = *(s16 **)n) != 1) {
                 if (*h != 0) {
                     fn_800E6E2C(h, v);
                 }
-                arg0 = *(u8 **)(arg0 + 8);
-                h = *(s16 **)arg0;
+                n = *(u8 **)(n + 8);
             }
             HSD_StateInvalidate(-1);
         }
     }
 }
 
-void fn_800E6E2C(void *arg0, void *arg1) {
+void fn_800E6E2C(FxSegB *seg, BoltVec *dir) {
+    extern void PSMTXMultVecSR(void *, void *, void *);
+    s32 next;
+    FxSegA *obj = seg->unk10;
+    s32 cur;
+    s32 i;
+    s32 node;
+    f32 mtx[3][4];
+    f32 axis[3];
+    f32 normal[3];
+    f32 prevPt[3];
+    f32 curPt[3];
+    f32 pos[3];
+    f32 nextPos[3];
+    f32 left[3];
+    f32 right[3];
+    f32 alpha;
+    f32 half;
+    f32 s0;
+    f32 s1;
+    f32 width;
+    u8 a;
+
+    if (seg->unk3E < 2) {
+        return;
+    }
+    if (seg->unk3E == seg->unk3C) {
+        cur = (seg->unk40 + 1) % seg->unk3C;
+    } else {
+        cur = 0;
+    }
+    PSMTXIdentity(mtx);
+    width = 2.0f * obj->unk54;
+    alpha = 255.0f * obj->unk60 * seg->unk30;
+    half = (f32)(seg->unk3E - 1) / 2.0f;
+
+    node = seg->unk38[cur];
+    mtxGetPos_E61FC(obj->nodes[node], (BoltVec *)&pos);
+    mtxGetPos_E61FC(obj->nodes[node + 1], (BoltVec *)&nextPos);
+    vecSub_E4768((BoltVec *)&nextPos, (BoltVec *)&pos, (BoltVec *)&left);
+    left[1] += 0.00001f;
+    vecNormalize_E4C50((BoltVec *)&left, (BoltVec *)&axis);
+    mtxGetAxisY_E6E2C(obj->nodes[node], (BoltVec *)&left);
+    vecCross_E53D0((BoltVec *)&axis, (BoltVec *)&left, (BoltVec *)&right);
+    mtxSetAxes_E6E2C(mtx, (BoltVec *)&left, (BoltVec *)&axis, (BoltVec *)&right);
+    fn_800C540C(left, 0x4000, (s32)(182.04445f * seg->unk24[cur]));
+    PSMTXMultVecSR(mtx, left, right);
+    vecNormalize_E4C50((BoltVec *)&right, (BoltVec *)&left);
+    vecScale_E4C50((BoltVec *)&left, (BoltVec *)&right, seg->unk28[cur]);
+    vecScale_E4C50((BoltVec *)&axis, (BoltVec *)&left, seg->unk20[cur]);
+    vecAdd_E4C50((BoltVec *)&left, (BoltVec *)&right, (BoltVec *)&prevPt);
+    vecAdd_E4C50((BoltVec *)&prevPt, (BoltVec *)&pos, (BoltVec *)&curPt);
+    next = (cur + 1) % seg->unk3C;
+
+    GXBegin(0x98, 0, seg->unk3E * 2);
+    for (i = 0; i < seg->unk3E - 1; i++) {
+        vecCopy_E4768((BoltVec *)&curPt, (BoltVec *)&prevPt);
+        if (seg->unk38[cur] != seg->unk38[next]) {
+            node = seg->unk38[next];
+            mtxGetPos_E61FC(obj->nodes[node], (BoltVec *)&pos);
+            mtxGetPos_E61FC(obj->nodes[node + 1], (BoltVec *)&nextPos);
+            vecSub_E4768((BoltVec *)&nextPos, (BoltVec *)&pos, (BoltVec *)&left);
+            left[1] += 0.00001f;
+            vecNormalize_E4C50((BoltVec *)&left, (BoltVec *)&axis);
+            mtxGetAxisY_E6E2C(obj->nodes[node], (BoltVec *)&left);
+            vecCross_E53D0((BoltVec *)&axis, (BoltVec *)&left, (BoltVec *)&right);
+            mtxSetAxes_E6E2C(mtx, (BoltVec *)&left, (BoltVec *)&axis, (BoltVec *)&right);
+        }
+        fn_800C540C(left, 0x4000, (s32)(182.04445f * seg->unk24[next]));
+        PSMTXMultVecSR(mtx, left, right);
+        vecNormalize_E4C50((BoltVec *)&right, (BoltVec *)&left);
+        vecScale_E4C50((BoltVec *)&left, (BoltVec *)&right, seg->unk28[next]);
+        vecScale_E4C50((BoltVec *)&axis, (BoltVec *)&left, seg->unk20[next]);
+        vecAdd_E4C50((BoltVec *)&left, (BoltVec *)&right, (BoltVec *)&curPt);
+        vecAdd_E4C50((BoltVec *)&curPt, (BoltVec *)&pos, (BoltVec *)&curPt);
+        cur = next;
+        next = (cur + 1) % seg->unk3C;
+        vecSub_E4768((BoltVec *)&curPt, (BoltVec *)&prevPt, (BoltVec *)&left);
+        if (!(i & 1)) {
+            f32 len = PSVECMag(left) / width;
+            s0 = obj->unk2C;
+            s1 = 0.4f * texLength_E53D0(len);
+            s1 = s0 + (s1 < 0.0f ? 0.0f : s1 > 0.4f ? 0.4f : s1);
+        }
+        vecNormalize_E4C50((BoltVec *)&left, (BoltVec *)&right);
+        vecCross_E53D0((BoltVec *)&right, dir, (BoltVec *)&left);
+        vecNormalize_E4C50((BoltVec *)&left, (BoltVec *)&normal);
+        vecScale_E4C50((BoltVec *)&normal, (BoltVec *)&left, obj->unk54);
+        vecScale_E4C50((BoltVec *)&normal, (BoltVec *)&right, -obj->unk54);
+        vecAdd_E4C50((BoltVec *)&left, (BoltVec *)&prevPt, (BoltVec *)&left);
+        vecAdd_E4C50((BoltVec *)&right, (BoltVec *)&prevPt, (BoltVec *)&right);
+        a = alpha * clamp01_E6E2C((f32)i / half);
+        GXPosition3s16_E53D0(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
+        GXColor4u8_E53D0(0, 0, 0, a);
+        GXTexCoord2f32_E53D0(s0, 0.0f);
+        GXPosition3s16_E53D0(16.0f * right[0], 16.0f * right[1], 16.0f * right[2]);
+        GXColor4u8_E53D0(0, 0, 0, a);
+        GXTexCoord2f32_E53D0(s0, 1.0f);
+        s0 = s1 - s0;
+        s1 = s1 - s0;
+        s0 = s0 + s1;
+    }
+    vecScale_E4C50((BoltVec *)&normal, (BoltVec *)&left, obj->unk54);
+    vecScale_E4C50((BoltVec *)&normal, (BoltVec *)&right, -obj->unk54);
+    vecAdd_E4C50((BoltVec *)&left, (BoltVec *)&curPt, (BoltVec *)&left);
+    vecAdd_E4C50((BoltVec *)&right, (BoltVec *)&curPt, (BoltVec *)&right);
+    GXPosition3s16_E53D0(16.0f * left[0], 16.0f * left[1], 16.0f * left[2]);
+    GXColor4u8_E53D0(0, 0, 0, 0);
+    GXTexCoord2f32_E53D0(s0, 0.0f);
+    GXPosition3s16_E53D0(16.0f * right[0], 16.0f * right[1], 16.0f * right[2]);
+    GXColor4u8_E53D0(0, 0, 0, 0);
+    GXTexCoord2f32_E53D0(s0, 1.0f);
 }
 
 void fn_800E79A4(void *a) {

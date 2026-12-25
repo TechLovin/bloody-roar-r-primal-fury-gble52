@@ -1,5 +1,6 @@
 /* 0x801398E0-0x8013C7DC. File name from an assert. */
 #include "common.h"
+#include "dolphin/gx/GXEnum.h"
 
 extern void HSD_AObjInterpretAnim();
 extern s32 *tbl;
@@ -12,7 +13,7 @@ extern f32 lbl_80201AA0;
 extern char lbl_801A550C[];
 void hsdFreeMemPiece(void *, int);
 typedef struct TexInfo { u32 unk0; u32 unk4; s32 unk8; u16 unkC; } TexInfo;
-typedef struct DrawInfo { u32 unk0; u16 unk4; u16 unk6; s32 unk8; u32 unkC; f32 unk10; f32 unk14; } DrawInfo;
+typedef struct DrawInfo { u32 unk0; u16 unk4; u16 unk6; GXTexFmt unk8; u32 unkC; f32 unk10; f32 unk14; } DrawInfo;
 typedef struct MatInfo { s32 unk0; f32 unk4; u8 unk8; u8 unk9; s32 unkC; } MatInfo;
 typedef struct DrawNode { u8 pad0[8]; struct DrawNode *next; s32 unkC; u8 pad10[0x30]; s32 unk40; s32 unk44; u8 pad48[0xC]; s32 unk54; DrawInfo *unk58; TexInfo *unk5C; MatInfo *unk60; u8 pad64[8]; TexInfo **unk6C; u8 unk70; } DrawNode;
 extern void __assert(void *, int, void *);
@@ -123,6 +124,38 @@ typedef struct HSD_TObjInfo {
 } HSD_TObjInfo;
 HSD_TObjInfo hsdTObj = { TObjInfoInit };
 
+typedef struct HSD_TObj {
+    HSD_TObjInfo *class_info;
+    u8 pad4[0x10];
+    u32 mtxid;
+    u8 pad18[0x34];
+    u32 flags;
+    u8 pad50[0x24];
+    f32 mtx[3][4];
+} HSD_TObj;
+
+typedef struct Vec {
+    f32 x, y, z;
+} Vec;
+
+typedef struct HSD_CObj {
+    u8 pad0[0x54];
+    f32 view_mtx[3][4];
+} HSD_CObj;
+
+static inline void makeReflectionRow(f32 *dst, f32 *src) {
+    dst[0] = 0.5f * src[0];
+    dst[1] = -0.5f * src[1];
+    dst[2] = 0.0f;
+    dst[3] = 0.5f * src[0] + 0.5f * src[1] + src[2] + src[3];
+}
+
+extern void GXLoadTexMtxImm(f32 (*)[4], u32, s32);
+
+static inline void *HSD_CObjGetViewingMtxPtrDirect(HSD_CObj *cobj) {
+    return cobj->view_mtx;
+}
+
 static inline S9E0Src *lookupTextureAnim(s32 id, S9E0Src *texanim) {
     S9E0Src *ta;
     for (ta = texanim; ta != NULL; ta = ta->next) {
@@ -193,11 +226,11 @@ void TObjUpdateFunc(Obj139AF4 *obj, int idx, f32 *val) {
     if (obj == 0) return;
     switch (idx) {
     case 1: {
-        void **t;
+        int n;
         if (obj->f68 == 0) __assert(&lbl_801FF048, 0x115, "tobj->imagetbl");
-        t = (void **)obj->f68;
-        if (t[(s32)*val] != 0) {
-            obj->f58 = (void **)t[(u32)*val];
+        n = (int)*val;
+        if (obj->f68[(int)*val] != 0) {
+            obj->f58 = (void **)obj->f68[n];
         }
         break;
     }
@@ -221,7 +254,7 @@ void TObjUpdateFunc(Obj139AF4 *obj, int idx, f32 *val) {
     case 11:
         if (obj->f60 != 0) obj->f60[1] = *val;
         break;
-#define CB(n, o) case n: if (obj->fA8 != 0) obj->fA8[o] = (s32)(lbl_80201AA0 * *val); break;
+#define CB(n, o) case n: if (obj->fA8 != 0) obj->fA8[o] = (s32)(255.0f * *val); break;
     CB(12, 0x10) CB(13, 0x11) CB(14, 0x12) CB(15, 0x13) CB(16, 0x14) CB(17, 0x15)
     CB(18, 0x16) CB(19, 0x17) CB(20, 0x18) CB(21, 0x19) CB(22, 0x1A) CB(23, 0x1B)
     case 24:
@@ -365,14 +398,14 @@ void MakeTextureMtx(S8013A1FC *p) {
     int ok = 0;
     if (p->b48 != 0 && p->b49 != 0) ok = 1;
     if (ok == 0) __assert(&lbl_801FF048, 0x258, "tobj->repeat_s && tobj->repeat_t");
-    if (__fabsf(p->f28) < lbl_80201AA4) a = lbl_80201AA8; else a = (float)p->b48 / p->f28;
-    if (__fabsf(p->f2c) < lbl_80201AA4) b = lbl_80201AA8; else b = (float)p->b49 / p->f2c;
+    if (__fabsf(p->f28) < 1e-10f) a = 0.0f; else a = (float)p->b48 / p->f28;
+    if (__fabsf(p->f2c) < 1e-10f) b = 0.0f; else b = (float)p->b49 / p->f2c;
     c = p->f30;
     sp14[0] = p->f18;
     sp14[1] = p->f1c;
     sp14[2] = -p->f20;
     e = -p->f34;
-    if (p->i44 == 2) d = lbl_80201AAC / ((float)p->b49 / p->f2c); else d = lbl_80201AA8;
+    if (p->i44 == 2) d = 1.0f / ((float)p->b49 / p->f2c); else d = 0.0f;
     PSMTXTrans(p->m74, e, -(p->f38 + d), p->f3c);
     HSD_MkRotationMtx(sp30, sp14);
     PSMTXConcat(sp30, p->m74, p->m74);
@@ -380,160 +413,148 @@ void MakeTextureMtx(S8013A1FC *p) {
     PSMTXConcat(sp30, p->m74, p->m74);
 }
 
-void TObjSetupMtx(u8 *arg0) {
+void TObjSetupMtx(HSD_TObj *tobj) {
     extern void PSMTXConcat(void *, void *, void *);
-    extern void PSMTXMultVecSR(void *, void *, void *);
-    extern void PSVECNormalize(void *, void *);
-    extern void GXLoadTexMtxImm();
-    extern void HSD_LObjGetLightVector(void *, void *);
+    extern void PSMTXMultVecSR(void *, Vec *, Vec *);
+    extern void PSVECNormalize(Vec *, Vec *);
+    extern void HSD_LObjGetLightVector(void *, Vec *);
     extern void *HSD_LObjGetCurrentByType();
     extern void *HSD_CObjGetInvViewingMtxPtrDirect();
     extern s32 HSD_CObjGetCurrent(void);
     extern void __assert();
-    static f32 no_highlight_mtx[3][4] = {
-        { 0.0f, 0.0f, 0.0f, 1.0f },
-        { 0.0f, 0.0f, 0.0f, 1.0f },
-        { 0.0f, 0.0f, 0.0f, 0.0f },
-    };
-    extern f32 lbl_80201AA8, lbl_80201AAC, lbl_80201AB8, lbl_80201ABC, lbl_80201AC0;
-    extern f64 lbl_80201AC8;
     extern char lbl_801FF048, lbl_801FF058;
-    f32 m[12];
-    f32 v[3];
-    f32 p[3];
-    f32 q[12];
-    f32 s10[12];
-    s32 pad;
-    u8 *self = arg0;
-    u32 t = *(u32 *)(self + 0x4C);
-    if ((t & 0xF) != 4) {
-        if (t & 0x80000000) {
-            (*(void (**)(void *))(*(u8 **)self + 0x3C))(self);
-            *(u32 *)(self + 0x4C) &= 0x7FFFFFFF;
+    f32 *row;
+    s32 i;
+
+    if ((tobj->flags & 0xF) == 4) {
+        return;
+    }
+    if (tobj->flags & 0x80000000) {
+        ((void (**)(HSD_TObj *))tobj->class_info)[0x3C / 4](tobj);
+        tobj->flags &= ~0x80000000;
+    }
+    switch (tobj->flags & 0xF) {
+    case 1: {
+        f32 mtx[3][4];
+        for (i = 0; i < 3; i++) {
+            row = mtx[i];
+            row[0] = 0.5f * tobj->mtx[i][0];
+            row[1] = -0.5f * tobj->mtx[i][1];
+            row[2] = 0.0f;
+            row[3] = 0.5f * tobj->mtx[i][0] + 0.5f * tobj->mtx[i][1] + tobj->mtx[i][2] + tobj->mtx[i][3];
         }
-        t = *(u32 *)(self + 0x4C);
-        switch (t & 0xF) {
-        case 1:
-            m[0] = lbl_80201AB8 * *(f32 *)(self + 0x74);
-            m[1] = lbl_80201ABC * *(f32 *)(self + 0x78);
-            m[2] = lbl_80201AA8;
-            m[3] = *(f32 *)(self + 0x80) + (*(f32 *)(self + 0x7C) + (lbl_80201AB8 * *(f32 *)(self + 0x74) + lbl_80201AB8 * *(f32 *)(self + 0x78)));
-            m[4] = lbl_80201AB8 * *(f32 *)(self + 0x84);
-            m[5] = lbl_80201ABC * *(f32 *)(self + 0x88);
-            m[6] = lbl_80201AA8;
-            m[7] = *(f32 *)(self + 0x90) + (*(f32 *)(self + 0x8C) + (lbl_80201AB8 * *(f32 *)(self + 0x84) + lbl_80201AB8 * *(f32 *)(self + 0x88)));
-            m[8] = lbl_80201AB8 * *(f32 *)(self + 0x94);
-            m[9] = lbl_80201ABC * *(f32 *)(self + 0x98);
-            m[10] = lbl_80201AA8;
-            m[11] = *(f32 *)(self + 0xA0) + (*(f32 *)(self + 0x9C) + (lbl_80201AB8 * *(f32 *)(self + 0x94) + lbl_80201AB8 * *(f32 *)(self + 0x98)));
-            GXLoadTexMtxImm(m, *(s32 *)(self + 0x14), 0);
-            return;
-        case 2: {
-            void *a = HSD_LObjGetCurrentByType(1);
-            if (a != NULL) {
-                u8 *b = (u8 *)HSD_CObjGetCurrent();
-                if (b == NULL) {
-                    __assert(&lbl_801FF048, 0x2B3, &lbl_801FF058);
-                }
-                HSD_LObjGetLightVector(a, v);
-                PSMTXMultVecSR(b + 0x54, v, v);
-                v[2] += lbl_80201AC0;
-                PSVECNormalize(v, p);
-                p[0] = p[0] * lbl_80201AC8;
-                p[1] = p[1] * lbl_80201AC8;
-                p[2] = p[2] * lbl_80201AC8;
-                q[0] = *(f32 *)(self + 0x74) * p[0];
-                q[1] = *(f32 *)(self + 0x74) * p[1];
-                q[2] = *(f32 *)(self + 0x74) * p[2];
-                q[3] = lbl_80201AB8 * *(f32 *)(self + 0x74) + *(f32 *)(self + 0x80);
-                q[4] = *(f32 *)(self + 0x84) * p[0];
-                q[5] = *(f32 *)(self + 0x84) * p[1];
-                q[6] = *(f32 *)(self + 0x84) * p[2];
-                q[7] = lbl_80201AB8 * *(f32 *)(self + 0x84) + *(f32 *)(self + 0x90);
-                q[10] = lbl_80201AA8;
-                q[9] = lbl_80201AA8;
-                q[8] = lbl_80201AA8;
-                q[11] = lbl_80201AAC;
-                GXLoadTexMtxImm(q, *(s32 *)(self + 0x14), 0);
-                return;
+        GXLoadTexMtxImm(mtx, tobj->mtxid, 0);
+        break;
+    }
+    case 2: {
+        static f32 no_highlight_mtx[3][4] = {
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+            { 0.0f, 0.0f, 0.0f, 1.0f },
+            { 0.0f, 0.0f, 0.0f, 0.0f },
+        };
+        void *lobj = HSD_LObjGetCurrentByType(1);
+        if (lobj != NULL) {
+            Vec ldir;
+            Vec half;
+            f32 mtx[3][4];
+            void *vmtx;
+            HSD_CObj *cobj = (HSD_CObj *)HSD_CObjGetCurrent();
+            if (cobj == NULL) {
+                __assert(&lbl_801FF048, 0x2B3, &lbl_801FF058);
             }
-            GXLoadTexMtxImm(no_highlight_mtx, *(s32 *)(self + 0x14), 0);
-            return;
+            vmtx = HSD_CObjGetViewingMtxPtrDirect(cobj);
+            HSD_LObjGetLightVector(lobj, &ldir);
+            PSMTXMultVecSR(vmtx, &ldir, &ldir);
+            ldir.z += -1.0f;
+            PSVECNormalize(&ldir, &half);
+            half.x *= -0.5;
+            half.y *= -0.5;
+            half.z *= -0.5;
+            row = tobj->mtx[0];
+            mtx[0][0] = row[0] * half.x;
+            mtx[0][1] = row[0] * half.y;
+            mtx[0][2] = row[0] * half.z;
+            mtx[0][3] = 0.5f * row[0] + row[3];
+            row = tobj->mtx[1];
+            mtx[1][0] = row[0] * half.x;
+            mtx[1][1] = row[0] * half.y;
+            mtx[1][2] = row[0] * half.z;
+            mtx[1][3] = 0.5f * row[0] + row[3];
+            mtx[2][0] = mtx[2][1] = mtx[2][2] = 0.0f;
+            mtx[2][3] = 1.0f;
+            GXLoadTexMtxImm(mtx, tobj->mtxid, 0);
+        } else {
+            GXLoadTexMtxImm(no_highlight_mtx, tobj->mtxid, 0);
         }
-        case 3:
-            HSD_CObjGetCurrent();
-            PSMTXConcat(self + 0x74, HSD_CObjGetInvViewingMtxPtrDirect(), s10);
-            GXLoadTexMtxImm(s10, *(s32 *)(self + 0x14), 0);
-            return;
-        default:
-            if (t & 0x01000000) {
-                GXLoadTexMtxImm(self + 0x74, *(s32 *)(self + 0x14), 1);
-                return;
-            }
-            GXLoadTexMtxImm(self + 0x74, *(s32 *)(self + 0x14), 0);
-            break;
+        break;
+    }
+    case 3: {
+        f32 mtx[3][4];
+        PSMTXConcat(tobj->mtx, HSD_CObjGetInvViewingMtxPtrDirect(HSD_CObjGetCurrent()), mtx);
+        GXLoadTexMtxImm(mtx, tobj->mtxid, 0);
+        break;
+    }
+    default:
+        if (tobj->flags & 0x01000000) {
+            GXLoadTexMtxImm(tobj->mtx, tobj->mtxid, 1);
+        } else {
+            GXLoadTexMtxImm(tobj->mtx, tobj->mtxid, 0);
         }
+        break;
     }
 }
 
 extern void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
-void HSD_TObjSetupTextureCoordGen(N8013A6DC *p) {
-    extern void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
+static inline void GXSetTexCoordGen(s32 dst, s32 func, s32 src, s32 mtx) {
+    GXSetTexCoordGen2(dst, func, src, mtx, 0, 0x7D);
+}
+static inline void setupTextureCoordGen(N8013A6DC *tobj) {
+    switch (tobj->f4C & 0xF) {
+    case 3:
+        GXSetTexCoordGen2(tobj->fA4, 0, 0, 0, 0, tobj->f14);
+        break;
+    case 1:
+    case 2:
+        GXSetTexCoordGen2(tobj->fA4, 0, 1, 0x1E, 1, tobj->f14);
+        break;
+    default:
+        if (tobj->f4C & 0x01000000) {
+            GXSetTexCoordGen(tobj->fA4, 1, tobj->f10, tobj->f14);
+        } else {
+            GXSetTexCoordGen2(tobj->fA4, 1, tobj->f10, 0x3C, 0, tobj->f14);
+        }
+        break;
+    }
+}
+static inline void setupBumpCoordGen(N8013A6DC *tobj) {
     extern s32 HSD_TexCoordID2TexGenSrc(u32);
     extern s32 HSD_LObjGetLightMaskDiffuse(void);
     static s32 bump_func[8] = { 2, 3, 4, 5, 6, 7, 8, 9 };
-    s32 *tbl = bump_func;
-    N8013A6DC *cur = p;
-    s32 i;
-    for (; cur != 0; cur = cur->next) {
-        u32 flags;
-        u32 flag;
-        s32 bits;
-        if (cur->fC == 0xFF) continue;
-        flags = cur->f4C;
-        flag = flags & 0x01000000;
-        if (flag != 0) {
-            switch (flags & 0xF) {
-            case 3:
-                GXSetTexCoordGen2(cur->fA4, 0, 0, 0, 0, cur->f14);
-                break;
-            case 1:
-            case 2:
-                GXSetTexCoordGen2(cur->fA4, 0, 1, 0x1E, 1, cur->f14);
-                break;
-            default:
-                if (flag != 0) {
-                    GXSetTexCoordGen2(cur->fA4, 1, cur->f10, cur->f14, 0, 0x7D);
-                } else {
-                    GXSetTexCoordGen2(cur->fA4, 1, cur->f10, 0x3C, 0, cur->f14);
-                }
-                break;
-            }
-            bits = HSD_LObjGetLightMaskDiffuse();
-            for (i = 0; i < 8; i++) {
-                if (bits & (1 << i)) break;
-            }
-            if (i >= 8) i = 0;
-            GXSetTexCoordGen2(cur->fA4 + 1, tbl[i], HSD_TexCoordID2TexGenSrc(cur->fA4), 0x3C, 0, 0x7D);
-        } else if ((flags & 0xF) == 4) {
-            GXSetTexCoordGen2(cur->fA4, 0xA, cur->f10, 0x3C, 0, 0x7D);
+    u32 lightmask = HSD_LObjGetLightMaskDiffuse();
+    int i;
+
+    for (i = 0; i < 8; i++) {
+        if (lightmask & (1 << i)) {
+            break;
+        }
+    }
+    if (i >= 8) {
+        i = 0;
+    }
+    GXSetTexCoordGen(tobj->fA4 + 1, bump_func[i], HSD_TexCoordID2TexGenSrc(tobj->fA4), 0x3C);
+}
+void HSD_TObjSetupTextureCoordGen(N8013A6DC *tobj) {
+    for (; tobj != NULL; tobj = tobj->next) {
+        if (tobj->fC == 0xFF) {
+            continue;
+        }
+        if (tobj->f4C & 0x01000000) {
+            setupTextureCoordGen(tobj);
+            setupBumpCoordGen(tobj);
+        } else if ((tobj->f4C & 0xF) == 4) {
+            GXSetTexCoordGen(tobj->fA4, 0xA, tobj->f10, 0x3C);
         } else {
-            switch (flags & 0xF) {
-            case 3:
-                GXSetTexCoordGen2(cur->fA4, 0, 0, 0, 0, cur->f14);
-                break;
-            case 1:
-            case 2:
-                GXSetTexCoordGen2(cur->fA4, 0, 1, 0x1E, 1, cur->f14);
-                break;
-            default:
-                if (flag != 0) {
-                    GXSetTexCoordGen2(cur->fA4, 1, cur->f10, cur->f14, 0, 0x7D);
-                } else {
-                    GXSetTexCoordGen2(cur->fA4, 1, cur->f10, 0x3C, 0, cur->f14);
-                }
-                break;
-            }
+            setupTextureCoordGen(tobj);
         }
     }
 }
@@ -907,82 +928,91 @@ s32 HSD_TObjAssignResources(N8013B9C0 *head) {
     return texcoord;
 }
 
+static inline s32 tlutcmp(TexInfo *a, TexInfo *b) {
+    s32 result = 1;
+    if (a->unkC == b->unkC) {
+        result = 0;
+    }
+    return result;
+}
+
 void HSD_TObjSetup(DrawNode *node) {
     extern char lbl_801FF048;
     extern char lbl_801FF060;
     extern char lbl_801FF064;
     extern u32 lbl_801FFE54;
-    extern void HSD_Index2TexCoord(s32);
-    extern void HSD_StateRegisterTexGen(void);
+    extern s32 HSD_Index2TexCoord(u32);
+    extern void HSD_StateRegisterTexGen(s32);
     extern void TObjSetupMtx(void *);
     extern void __assert(void *, int, void *);
     extern void GXInitTlutObj(void *, u32, u32, u16);
     extern void GXLoadTlut(void *, s32);
-    extern void GXInitTexObjCI(void *, u32, u16, u16, s32, s32, s32, s32, s32);
-    extern void GXInitTexObj(void *, u32, u16, u16, s32, s32, s32, s32);
-    extern void GXInitTexObjLOD(void *, s32, s32, u8, u8, s32, f32, f32, f32);
+    extern void GXInitTexObjCI(void *, u32, u16, u16, GXTexFmt, s32, s32, s32, u32);
+    extern void GXInitTexObj(void *, u32, u16, u16, GXTexFmt, s32, s32, s32);
+    extern void GXInitTexObjLOD(void *, s32, s32, f32, f32, f32, u8, u8, s32);
     extern void GXLoadTexObj(void *, s32);
-    u8 sp58[0x10];
-    u8 sp38[0x20];
+    u32 tlutobj[3];
+    u32 texobj[8];
     TexInfo *list[8];
     s32 count = 0;
     s32 idxA = 0;
     s32 idxB = 0x10;
     char *base = lbl_801A54C0;
-    DrawInfo *info;
-    MatInfo *mat;
-    TexInfo *tex;
-    s32 flags;
-    s32 i;
+    s32 n;
+
     lbl_801FFE54 = (u32)node;
-    if (node != 0) {
-        s32 n = HSD_TObjAssignResources((N8013B9C0 *)node);
-        if (n > 0) {
-            HSD_Index2TexCoord(n - 1);
-            HSD_StateRegisterTexGen();
-        }
-        for (; node != 0; node = node->next) {
-            info = node->unk58;
-            if (node->unkC == 0xFF) continue;
-            TObjSetupMtx(node);
-            if (info == 0) __assert(&lbl_801FF048, 0x635, base + 0x2A8);
-            if (info->unk0 == 0) __assert(&lbl_801FF048, 0x636, base + 0x2B4);
-            mat = node->unk60 ? node->unk60 : (MatInfo *)(base + 0x298);
-            flags = mat->unk0;
-            switch (info->unk8) {
-            case 8: case 9: case 10:
-                if (node->unk70 != 0xFF) tex = node->unk6C[node->unk70];
-                else tex = node->unk5C;
-                if (tex == 0) __assert(&lbl_801FF048, 0x646, &lbl_801FF064);
-                for (i = 0; i < count; i++) {
-                    if (list[i]->unkC == tex->unkC) break;
-                }
-                if (i < count) {
-                    tex->unk8 = list[i]->unk8;
-                } else if (count < 8) {
-                    if (tex->unkC >= 0x100) tex->unk8 = idxB++;
-                    else tex->unk8 = idxA++;
-                    GXInitTlutObj(sp58, tex->unk0, tex->unk4, tex->unkC);
-                    GXLoadTlut(sp58, tex->unk8);
-                    list[count] = tex;
-                    count++;
-                } else {
-                    tex->unk8 = 0;
-                }
-                GXInitTexObjCI(sp38, info->unk0, info->unk4, info->unk6, info->unk8, node->unk40, node->unk44, info->unkC != 0, tex->unk8);
-                if (flags == 5) flags = 3;
-                break;
-            case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 0xE:
-                GXInitTexObj(sp38, info->unk0, info->unk4, info->unk6, info->unk8, node->unk40, node->unk44, info->unkC != 0);
-                break;
-            default:
-                __assert(&lbl_801FF048, 0x682, &lbl_801FF060);
-                break;
+    if (node == 0) return;
+    n = HSD_TObjAssignResources((N8013B9C0 *)node);
+    if (n > 0) {
+        HSD_StateRegisterTexGen(HSD_Index2TexCoord(n - 1));
+    }
+    for (; node != 0; node = node->next) {
+        DrawInfo *info = node->unk58;
+        MatInfo *mat;
+        s32 flags;
+
+        if (node->unkC == 0xFF) continue;
+        TObjSetupMtx(node);
+        if (info == 0) __assert(&lbl_801FF048, 0x635, base + 0x2A8);
+        if (info->unk0 == 0) __assert(&lbl_801FF048, 0x636, base + 0x2B4);
+        mat = node->unk60 ? node->unk60 : (MatInfo *)(base + 0x298);
+        flags = mat->unk0;
+        switch (info->unk8) {
+        case 8: case 9: case 10: {
+            TexInfo *tex;
+            s32 i;
+
+            if (node->unk70 != 0xFF) tex = node->unk6C[node->unk70];
+            else tex = node->unk5C;
+            if (tex == 0) __assert(&lbl_801FF048, 0x646, &lbl_801FF064);
+            for (i = 0; i < count; i++) {
+                if (!tlutcmp(list[i], tex)) break;
             }
-            if (info->unkC == 0) flags &= 1;
-            GXInitTexObjLOD(sp38, flags, node->unk54, mat->unk8, mat->unk9, mat->unkC, info->unk10, info->unk14, mat->unk4);
-            GXLoadTexObj(sp38, node->unkC);
+            if (i < count) {
+                tex->unk8 = list[i]->unk8;
+            } else if (count < 8) {
+                if (tex->unkC >= 0x100) tex->unk8 = idxB++;
+                else tex->unk8 = idxA++;
+                GXInitTlutObj(tlutobj, tex->unk0, tex->unk4, tex->unkC);
+                GXLoadTlut(tlutobj, tex->unk8);
+                list[count++] = tex;
+            } else {
+                tex->unk8 = 0;
+            }
+            GXInitTexObjCI(texobj, info->unk0, info->unk4, info->unk6, info->unk8, node->unk40, node->unk44, info->unkC ? 1 : 0, tex->unk8);
+            if (flags == 5) flags = 3;
+            break;
         }
+        case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 0xE:
+            GXInitTexObj(texobj, info->unk0, info->unk4, info->unk6, info->unk8, node->unk40, node->unk44, info->unkC ? 1 : 0);
+            break;
+        default:
+            __assert(&lbl_801FF048, 0x682, &lbl_801FF060);
+            break;
+        }
+        if (info->unkC == 0) flags &= 1;
+        GXInitTexObjLOD(texobj, flags, node->unk54, info->unk10, info->unk14, mat->unk4, mat->unk8, mat->unk9, mat->unkC);
+        GXLoadTexObj(texobj, node->unkC);
     }
 }
 

@@ -2,7 +2,9 @@
 #include "common.h"
 
 typedef struct D8A4_Sub { u8 pad0[0x28]; u32 unk28; } D8A4_Sub;
-typedef struct D8A4_Obj { u8 pad0[4]; s32 unk4; u8 pad8[0x24]; D8A4_Sub *unk2C; u8 pad30[0x18]; u32 unk48; u8 pad4C[0x8C]; u32 unkD8; u8 padDC[4]; u32 unkE0, unkE4, unkE8, unkEC; u8 padF0[0x58]; void *unk148; } D8A4_Obj;
+typedef struct D8A4_Part { u32 unk0; u8 pad4[4]; void *unk8; u8 *unkC; u8 *unk10; u8 *unk14; u8 pad18[0x18]; } D8A4_Part;
+typedef struct D8A4_Work { u8 pad0[4]; s32 unk4; u8 pad8[0x24]; D8A4_Sub *unk2C; u8 pad30[0x18]; D8A4_Part parts[4]; u8 pad108[0x40]; u8 *unk148; } D8A4_Work;
+typedef struct D8A4_List { u8 pad0[0x18]; } D8A4_List;
 extern char lbl_801AA480[];
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
@@ -38,8 +40,6 @@ void fn_8003B210(void *arg0, s32 unused);
 void fn_8003B258(u8 *arg0, s32 unused);
 void fn_8003D61C(void *arg0) {
     extern s16 lbl_801AA188[];
-    extern char lbl_8017EFE0[];
-    extern char lbl_801FE114;
     extern void fn_8001D3EC();
     extern void fn_80045BDC();
     extern void fn_8001D684();
@@ -47,7 +47,6 @@ void fn_8003D61C(void *arg0) {
     extern void fn_80041C98();
     extern void fn_80041C5C();
     s32 *p = arg0;
-    char *s = lbl_8017EFE0;
     u32 v = 0;
     if (p[1] == 0) {
         v = lbl_801AA188[0x12];
@@ -89,15 +88,15 @@ void fn_8003D61C(void *arg0) {
         fn_8001D3EC(arg0, 3);
         fn_8001D3EC(arg0, 4);
         fn_8001D3EC(arg0, 5);
-        fn_80008924(&lbl_801FE114, p[0]);
+        fn_80008924("PLRF%x ", p[0]);
         fn_80016B90((u32 *)p[0x43]);
         break;
     case 8:
         fn_8001D284(arg0, 0);
         fn_8001D364(arg0, 0);
-        fn_80008924(s, p[0], p[1], p[2], p[3], p[4]);
-        fn_80008924(s + 0x24, p[5], p[6], p[7], p[8], p[9]);
-        fn_80008924(s + 0x4C, p[0x206], p[0x207], p[0x208], p[0x209], p[0x20A]);
+        fn_80008924("flag%x id%d step%d mode%d cpu%x\n", p[0], p[1], p[2], p[3], p[4]);
+        fn_80008924("plr_id%d type%d body%d beast%x lose%d\n", p[5], p[6], p[7], p[8], p[9]);
+        fn_80008924("hflag%x weight%x mrate%x prate%x drate%x\n", p[0x206], p[0x207], p[0x208], p[0x209], p[0x20A]);
         break;
     case 9:
         fn_8001D2C8(arg0, 0);
@@ -125,44 +124,40 @@ void fn_8003D61C(void *arg0) {
     }
 }
 
-void fn_8003D8A4(D8A4_Obj *obj) {
+void fn_8003D8A4(D8A4_Work *obj) {
     extern char lbl_801AA480[];
     void fn_800077F8(void *, void *);
     void fn_800BBA1C(u8 *);
     void fn_80010494(u32);
-    u32 *p;
-    u8 *q2;
     int i;
-    if (obj->unk48 == obj->unkD8) {
-        obj->unkD8 = 0;
-        obj->unkE0 = 0;
-        obj->unkE4 = 0;
-        obj->unkE8 = 0;
-        obj->unkEC = 0;
+    if (obj->parts[0].unk0 == obj->parts[3].unk0) {
+        obj->parts[3].unk0 = 0;
+        obj->parts[3].unk8 = 0;
+        obj->parts[3].unkC = 0;
+        obj->parts[3].unk10 = 0;
+        obj->parts[3].unk14 = 0;
     }
-    p = (u32 *)obj;
-    q2 = (u8 *)lbl_801AA480 + 0x30;
-    for (i = 0; i < 4; i++, p += 12) {
-        if (p[0x48 / 4] != 0) {
-            fn_800BBA1C((u8 *)p[0x48 / 4]);
-            fn_80010494(p[0x48 / 4]);
+    for (i = 0; i < 4; i++) {
+        if (obj->parts[i].unk0 != 0) {
+            fn_800BBA1C((u8 *)obj->parts[i].unk0);
+            fn_80010494(obj->parts[i].unk0);
         }
-        if (p[0x50 / 4] != 0) {
-            fn_800077F8(lbl_801A8760, (void *)p[0x50 / 4]);
+        if (obj->parts[i].unk8 != 0) {
+            fn_800077F8(lbl_801A8760, obj->parts[i].unk8);
         }
-        if (p[0x54 / 4] != 0) {
-            fn_80017030((u8 *)p[0x54 / 4], q2);
+        if (obj->parts[i].unkC != 0) {
+            fn_80017030(obj->parts[i].unkC, (u8 *)&((D8A4_List *)lbl_801AA480)[2]);
         }
-        if (p[0x58 / 4] != 0) {
-            fn_80017030((u8 *)p[0x58 / 4], q2);
+        if (obj->parts[i].unk10 != 0) {
+            fn_80017030(obj->parts[i].unk10, (u8 *)&((D8A4_List *)lbl_801AA480)[2]);
         }
-        if (p[0x5C / 4] != 0) {
-            fn_80017030((u8 *)p[0x5C / 4], (u8 *)lbl_801AA480);
+        if (obj->parts[i].unk14 != 0) {
+            fn_80017030(obj->parts[i].unk14, (u8 *)&((D8A4_List *)lbl_801AA480)[0]);
         }
     }
     fn_80034204(obj);
     if (obj->unk148 != 0) {
-        fn_80017030((u8 *)obj->unk148, q2);
+        fn_80017030(obj->unk148, (u8 *)&((D8A4_List *)lbl_801AA480)[2]);
     }
     if (obj->unk2C != 0) {
         obj->unk2C->unk28 = 0;

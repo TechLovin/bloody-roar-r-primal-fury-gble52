@@ -1,11 +1,14 @@
 /* 0x8000984C-0x8000B108. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "math.h"
 
 extern f32 lbl_802001D0;
 extern f64 lbl_802001D8;
 extern f64 lbl_802001E0;
 extern u8 lbl_8017B838[];
-extern u8 lbl_801A8990[];
+u8 lbl_801A8990[0x284];
+u8 lbl_801A8C14[0x20];
+u32 lbl_801A8C34[0x10];
 typedef struct Blk32 { s32 w[8]; } Blk32;
 void HSD_PadInit(s32, void *, s32, void *);
 void fn_80151E08(s32);
@@ -160,7 +163,7 @@ void fn_80009A6C(void) {
     p[0x2CC / 4] = 0;
     p[0x2C4 / 4] = 0;
     p[0x2C0 / 4] = 0;
-    f = lbl_802001D0;
+    f = 0.0f;
     ((f32 *)p)[0x2BC / 4] = f;
     ((f32 *)p)[0x2B8 / 4] = f;
     ((f32 *)p)[0x2AC / 4] = f;
@@ -234,180 +237,234 @@ extern f64 lbl_802001D8;
 extern f64 lbl_802001E0;
 void fn_80009BA0(u8 *arg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
     f32 atan2(f32, f32);
-    extern f32 lbl_802001D0;
-    extern f64 lbl_802001D8;
-    extern f64 lbl_802001E0;
-    extern f32 lbl_802001E8;
-    extern f32 lbl_802001EC;
-    extern f32 lbl_802001F0;
-    extern f32 lbl_802001F4;
-    extern f32 lbl_802001F8;
-    extern f32 lbl_802001FC;
-    extern f32 lbl_80200200;
-    extern f64 lbl_80200208;
-    extern f64 lbl_80200210;
-    extern f64 lbl_80200218;
-    extern f64 lbl_80200220;
-    volatile f32 s;
-    f32 ang, t, diff, len, sq;
-    s32 old;
-    sq = farg3 * farg3 + farg4 * farg4;
-    if (sq > lbl_802001D0) {
-        f64 r = __frsqrte(sq);
-        r = lbl_802001D8 * r * -(((f64) sq * (r * r)) - lbl_802001E0);
-        r = lbl_802001D8 * r * -(((f64) sq * (r * r)) - lbl_802001E0);
-        r = lbl_802001D8 * r * -(((f64) sq * (r * r)) - lbl_802001E0);
-        s = (f32) ((f64) sq * r);
-        sq = s;
-    }
-    len = sq;
-    if (lbl_802001D0 == farg3) {
-        if (farg4 >= lbl_802001D0) {
-            ang = lbl_802001E8;
+    f32 len, ang, t, diff;
+    len = sqrtf(farg3 * farg3 + farg4 * farg4);
+    if (0.0f == farg3) {
+        if (farg4 >= 0.0f) {
+            ang = 1.5707963705062866f;
         } else {
-            ang = lbl_802001EC;
+            ang = -1.5707963705062866f;
         }
     } else {
         ang = atan2(farg4, farg3);
     }
-    old = *(s32 *)(arg0 + 0x30);
-    t = lbl_802001F0 * farg2;
-    *(s32 *)(arg0 + 0x30) = (s32) len;
+    t = 0.5f * farg2;
+    diff = len - *(s32 *)(arg0 + 0x30);
+    *(s32 *)(arg0 + 0x30) = len;
     *(u32 *)(arg0 + 0x24) &= 0xFFF0FFFF;
-    diff = len - (f32) old;
-    if (len < lbl_802001F4) {
+    if (len < 15.0f) {
         *(u32 *)arg0 &= ~1;
         return;
     }
-    if (diff < lbl_802001F8) {
+    if (diff < -2.5f) {
         *(u32 *)arg0 &= ~1;
         return;
     }
-    if (len > lbl_802001FC) {
+    if (len > 69.0f) {
         *(u32 *)arg0 |= 1;
     }
-    if (diff > lbl_80200200) {
+    if (diff > 5.0f) {
         *(u32 *)arg0 |= 1;
     }
     if (*(u32 *)arg0 & 1) {
-        if (ang < lbl_80200208 + t) {
+        if (ang < -2.356194490192345 + t) {
             *(u32 *)(arg0 + 0x24) |= 0x40000;
         }
-        if (ang >= lbl_80200208 - t && ang <= lbl_80200210 + t) {
+        if (ang >= -2.356194490192345 - t && ang <= -0.7853981633974483 + t) {
             *(u32 *)(arg0 + 0x24) |= 0x20000;
         }
-        if (ang > lbl_80200210 - t && ang < lbl_80200218 + t) {
+        if (ang > -0.7853981633974483 - t && ang < 0.7853981633974483 + t) {
             *(u32 *)(arg0 + 0x24) |= 0x80000;
         }
-        if (ang >= lbl_80200218 - t && ang <= lbl_80200220 + t) {
+        if (ang >= 0.7853981633974483 - t && ang <= 2.356194490192345 + t) {
             *(u32 *)(arg0 + 0x24) |= 0x10000;
         }
-        if (ang > lbl_80200220 - t) {
+        if (ang > 2.356194490192345 - t) {
             *(u32 *)(arg0 + 0x24) |= 0x40000;
         }
     }
 }
 
-#pragma push
-#pragma dont_inline on
+/* sysdolphin's state of one controller */
+typedef struct PadStatus {
+    u32 button;
+    u32 last_button;
+    u32 trigger;
+    u32 repeat;
+    u32 release;
+    s32 repeat_count;
+    s8 stickX;
+    s8 stickY;
+    s8 subStickX;
+    s8 subStickY;
+    u8 analogL;
+    u8 analogR;
+    u8 analogA;
+    u8 analogB;
+    f32 nml_stickX;
+    f32 nml_stickY;
+    f32 nml_subStickX;
+    f32 nml_subStickY;
+    f32 nml_analogL;
+    f32 nml_analogR;
+    f32 nml_analogA;
+    f32 nml_analogB;
+    u8 cross_dir;
+    u8 support_rumble;
+    s8 err;
+} PadStatus;
+
+typedef struct PadLib {
+    u8 queue[0xC];
+    s32 repeat_start;
+    s32 repeat_interval;
+    u8 adc_type;
+    s8 adc_th;
+    f32 adc_angle;
+} PadLib;
+
+/* the game's own state of one controller */
+typedef struct PadInput {
+    u32 flags;
+    f32 stickX;
+    f32 stickY;
+    f32 subStickX;
+    f32 subStickY;
+    f32 analogL;
+    f32 analogR;
+    u32 last;
+    u32 repeat;
+    u32 held;
+    u32 pressed;
+    u32 released;
+    s32 stickLen;
+    s32 unk34;
+    s32 err;
+    s32 resetTimer;
+} PadInput;
+
+PadInput lbl_801A8C74[4];
+
+/* the buttons of all controllers together */
+#define ALL_PADS ((PadInput *)lbl_801A8C34)
+#define SYS_FLAGS (*(u32 *)(lbl_801A8D78 + 0x1370))
+
+extern u8 lbl_801FB0CC[];
+extern u8 lbl_801FB1DC[];
+
+static inline void addButtons(u32 *all, u32 buttons) {
+    *all |= buttons;
+}
+
+static inline void updateStick(PadInput *pad, s8 x, s8 y) {
+    fn_80009BA0((u8 *)pad, ((PadLib *)lbl_801FB098)->adc_th, ((PadLib *)lbl_801FB098)->adc_angle, x, y);
+}
+
+static inline u32 getPressed(u32 last, u32 held) {
+    return held & (last ^ held);
+}
+
+static inline u32 getReleased(u32 held, u32 last) {
+    return last & (last ^ held);
+}
+
+static inline s32 getPadError(u8 no) {
+    return ((PadStatus *)lbl_801FB0CC)[no].err;
+}
+
+static inline void clearPad(PadInput *pad) {
+    pad->resetTimer = 0;
+    pad->unk34 = 0;
+    pad->stickLen = 0;
+    pad->released = 0;
+    pad->held = 0;
+    pad->pressed = 0;
+    pad->repeat = 0;
+    pad->last = 0;
+    pad->flags = 0;
+    pad->subStickY = 0.0f;
+    pad->subStickX = 0.0f;
+    pad->stickY = 0.0f;
+    pad->stickX = 0.0f;
+    pad->analogR = 0.0f;
+    pad->analogL = 0.0f;
+}
+
 void fn_80009DF8(void) {
-    extern u8 lbl_801FB0CC[];
-    extern u8 lbl_801FB1DC[];
-    extern void fn_8008F900(s32, void *);
+    extern void fn_8008F900(void);
     extern void fn_80008FE4(void);
     extern void HSD_PadRenewMasterStatus(void);
     extern void HSD_PadRenewCopyStatus(void);
     extern s32 OSGetResetSwitchState(void);
-    u8 i;
-    u8 *e;
-    u8 *g = lbl_801A8D78;
-    u8 *in = lbl_801A8990;
-    f32 z;
-    s32 t = *(s32 *)(g + 0x34);
-    *(s32 *)(g + 0x34) = t + 1;
-    fn_8008F900(t, in);
+    u8 *sys = lbl_801A8D78;
+    PadInput *pad;
+    PadStatus *status;
+    s32 i;
+
+    (*(s32 *)(sys + 0x34))++;
+    fn_8008F900();
     fn_80008FE4();
     HSD_PadRenewMasterStatus();
     HSD_PadRenewCopyStatus();
-    *(s32 *)(in + 0x2D0) = 0;
-    *(s32 *)(in + 0x2C8) = 0;
-    *(s32 *)(in + 0x2CC) = 0;
-    *(s32 *)(in + 0x2C4) = 0;
-    e = in + 0x2E4;
-    *(s32 *)(in + 0x2DC) = 0;
-    z = lbl_802001D0;
-    i = 0;
-    do {
-        s32 off = i * 0x44;
-        *(s32 *)(e + 0x38) = (s8)lbl_801FB0CC[off + 0x42];
-        if (*(s32 *)(e + 0x38) == 0) {
-            u8 *s = lbl_801FB1DC + off;
-            *(s32 *)(e + 0x20) = *(s32 *)(s + 0xC);
-            *(s32 *)(e + 0x1C) = *(s32 *)(e + 0x24);
-            *(s32 *)(e + 0x24) = *(s32 *)(s + 0x0);
-            *(s32 *)(e + 0x28) = *(s32 *)(s + 0x8);
-            *(s32 *)(e + 0x2C) = *(s32 *)(s + 0x10);
-            *(f32 *)(e + 0x14) = *(f32 *)(s + 0x30);
-            *(f32 *)(e + 0x18) = *(f32 *)(s + 0x34);
-            *(f32 *)(e + 0x4) = *(f32 *)(s + 0x20);
-            *(f32 *)(e + 0x8) = *(f32 *)(s + 0x24);
-            *(f32 *)(e + 0xC) = *(f32 *)(s + 0x28);
-            *(f32 *)(e + 0x10) = *(f32 *)(s + 0x2C);
-            if (*(f32 *)(e + 0x14) > z) {
-                *(u32 *)(e + 0x24) |= 0x40;
+    ALL_PADS->released = 0;
+    ALL_PADS->held = 0;
+    ALL_PADS->pressed = 0;
+    ALL_PADS->repeat = 0;
+    ALL_PADS->err = 0;
+    for (i = 0; i < 2; i++) {
+        pad = &lbl_801A8C74[i];
+        pad->err = getPadError(i);
+        if (pad->err == 0) {
+            status = &((PadStatus *)lbl_801FB1DC)[(u8)i];
+            pad->repeat = status->repeat;
+            pad->last = pad->held;
+            pad->held = status->button;
+            pad->pressed = status->trigger;
+            pad->released = status->release;
+            pad->analogL = status->nml_analogL;
+            pad->analogR = status->nml_analogR;
+            pad->stickX = status->nml_stickX;
+            pad->stickY = status->nml_stickY;
+            pad->subStickX = status->nml_subStickX;
+            pad->subStickY = status->nml_subStickY;
+            if (pad->analogL > 0.0f) {
+                pad->held |= 0x40;
             }
-            if (*(f32 *)(e + 0x18) > z) {
-                *(u32 *)(e + 0x24) |= 0x20;
+            if (pad->analogR > 0.0f) {
+                pad->held |= 0x20;
             }
-            fn_80009BA0(e, (f32)(s8)lbl_801FB098[0x15], *(f32 *)(lbl_801FB098 + 0x18), (f32)(s8)s[0x18], (f32)(s8)s[0x19]);
-            *(u32 *)(e + 0x28) = *(u32 *)(e + 0x24) & (*(u32 *)(e + 0x1C) ^ *(u32 *)(e + 0x24));
-            *(u32 *)(e + 0x2C) = *(u32 *)(e + 0x1C) & (*(u32 *)(e + 0x1C) ^ *(u32 *)(e + 0x24));
-            *(u32 *)(in + 0x2C4) |= *(u32 *)(e + 0x20);
-            *(u32 *)(in + 0x2CC) |= *(u32 *)(e + 0x28);
-            *(u32 *)(in + 0x2C8) |= *(u32 *)(e + 0x24);
-            *(u32 *)(in + 0x2D0) |= *(u32 *)(e + 0x2C);
-            if (*(s32 *)(e + 0x3C) >= 0) {
-                if ((*(u32 *)(e + 0x24) & 0x1600) == 0x1600) {
-                    *(s32 *)(e + 0x3C) = *(s32 *)(e + 0x3C) + 1;
-                    if (*(s32 *)(e + 0x3C) > 0x1E) {
-                        *(u32 *)(g + 0x1370) |= 0x10;
+            updateStick(pad, status->stickX, status->stickY);
+            pad->pressed = getPressed(pad->last, pad->held);
+            pad->released = getReleased(pad->held, pad->last);
+            addButtons(&ALL_PADS->repeat, pad->repeat);
+            addButtons(&ALL_PADS->pressed, pad->pressed);
+            addButtons(&ALL_PADS->held, pad->held);
+            addButtons(&ALL_PADS->released, pad->released);
+            if (pad->resetTimer >= 0) {
+                if ((pad->held & 0x1600) == 0x1600) {
+                    pad->resetTimer++;
+                    if (pad->resetTimer > 30) {
+                        *(u32 *)(sys + 0x1370) |= 0x10;
                     }
                 } else {
-                    *(s32 *)(e + 0x3C) = 0;
+                    pad->resetTimer = 0;
                 }
-            } else if (!(*(u32 *)(e + 0x24) & 0x1600)) {
-                *(s32 *)(e + 0x3C) = 0;
+            } else if (!(pad->held & 0x1600)) {
+                pad->resetTimer = 0;
             }
         } else {
-            *(s32 *)(in + 0x2DC) = -1;
-            *(s32 *)(e + 0x3C) = 0;
-            *(s32 *)(e + 0x34) = 0;
-            *(s32 *)(e + 0x30) = 0;
-            *(s32 *)(e + 0x2C) = 0;
-            *(s32 *)(e + 0x24) = 0;
-            *(s32 *)(e + 0x28) = 0;
-            *(s32 *)(e + 0x20) = 0;
-            *(s32 *)(e + 0x1C) = 0;
-            *(s32 *)(e + 0x0) = 0;
-            *(f32 *)(e + 0x10) = z;
-            *(f32 *)(e + 0xC) = z;
-            *(f32 *)(e + 0x8) = z;
-            *(f32 *)(e + 0x4) = z;
-            *(f32 *)(e + 0x18) = z;
-            *(f32 *)(e + 0x14) = z;
+            ALL_PADS->err = -1;
+            clearPad(pad);
         }
-        i++;
-        e += 0x40;
-    } while ((s32)i < 2);
-    if (*(u32 *)(lbl_801A8D78 + 0x1370) & 8) {
+    }
+    if (SYS_FLAGS & 8) {
         if (OSGetResetSwitchState() == 0) {
-            *(u32 *)(lbl_801A8D78 + 0x1370) |= 0x10;
+            SYS_FLAGS |= 0x10;
         }
     } else if (OSGetResetSwitchState() != 0) {
-        *(u32 *)(lbl_801A8D78 + 0x1370) |= 8;
+        SYS_FLAGS |= 8;
     }
 }
-#pragma pop
 
 extern char lbl_8017B818[];
 extern void HSD_PadRumbleRemove();
@@ -505,8 +562,10 @@ void fn_8000A3D0(ObjA3 *o) {
 void fn_8000A474(ObjA3 *arg0) {
     u8 *o = (u8 *)arg0;
     u32 *in = lbl_801A8C34;
-    if (*(u32 **)(o + 0x18) != 0) {
-        in = *(u32 **)(o + 0x18);
+    u32 *pad;
+
+    if ((pad = *(u32 **)(o + 0x18)) != NULL) {
+        in = pad;
     }
     if (in[9] & 0xFFF0FFF0) {
         return;
@@ -743,27 +802,21 @@ void fn_8000AB60(void) {
 
 s16 fn_8000ABE8(s32 a) {
     s16 *p = lbl_801AA1F8;
-    s16 *q;
-    s16 *r;
-    s32 t;
-    if (p[2] < 0) {
-        p[0] = 0;
+    if (lbl_801AA1F8[2] < 0) {
+        *p = 0;
         return 0;
     }
-    t = p[3];
-    if (t != 0) {
-        q = p + 3;
-        *q = t - 1;
-        r = p + 1;
-        p[0] = p[1];
-        if (*q == 0) {
-            p[0] = 0;
-            *r = 0;
+    if (lbl_801AA1F8[3] != 0) {
+        lbl_801AA1F8[3]--;
+        *p = lbl_801AA1F8[1];
+        if (lbl_801AA1F8[3] == 0) {
+            *p = 0;
+            lbl_801AA1F8[1] = 0;
         }
     } else {
-        p[0] = a;
+        *p = a;
     }
-    return p[0];
+    return *p;
 }
 
 void fn_8000AC5C(s32 arg0) {
@@ -824,72 +877,65 @@ s32 fn_8000AD80(void *arg) {
     extern char lbl_801FD8A0;
     u32 *a = arg;
     s16 *p = lbl_801AA1F8;
-    s16 *r = &p[1];
-    s16 *b = &p[2];
-    s16 *q;
-    s32 t;
-    s32 (*f)(u32, void *);
-    if (*b < 0) {
-        p[0] = 0;
+
+    if (lbl_801AA1F8[2] < 0) {
+        *p = 0;
         return 0;
     }
-    q = &p[3];
-    t = *q;
-    if (t) {
-        *q = t - 1;
-        p[0] = p[1];
-        if (*q == 0) {
-            p[0] = 0;
-            p[1] = 0;
+    if (lbl_801AA1F8[3] != 0) {
+        lbl_801AA1F8[3]--;
+        *p = lbl_801AA1F8[1];
+        if (lbl_801AA1F8[3] == 0) {
+            *p = 0;
+            lbl_801AA1F8[1] = 0;
         }
-        return p[0];
+        return *p;
     }
     if (lbl_801AA12C[0xC] == 0) {
-        return p[0];
+        return *p;
     }
-    f = *(s32 (**)(u32, void *))((char *)p + 8);
-    if (f != 0) {
-        return f(*(u32 *)((char *)p + 0xC), arg);
+    if (*(s32 (**)(u32, void *))&lbl_801AA1F8[4] != NULL) {
+        return (*(s32 (**)(u32, void *))&lbl_801AA1F8[4])(*(u32 *)&lbl_801AA1F8[6], arg);
     }
-    if (*r == 0) {
+    if (lbl_801AA1F8[1] == 0) {
         if (a[10] & 0x1000) {
             fn_8008F5E8(0x300, 2, 0x7F00, 0);
-            *b = 0;
-            *r = 0xF;
+            lbl_801AA1F8[1] = 0xF;
+            lbl_801AA1F8[2] = 0;
             fn_8008F05C();
-            *(u8 **)((char *)p + 0x10) = fn_80009974((u8 *)1);
+            *(u8 **)&p[8] = fn_80009974((u8 *)1);
         }
-        p[0] = *r ^ *b;
-    } else if (*r > 0) {
-        *b = 0;
+        *p = lbl_801AA1F8[1] ^ lbl_801AA1F8[2];
+    } else if (lbl_801AA1F8[1] > 0) {
+        lbl_801AA1F8[2] = 0;
         if (!(a[9] & 0x60)) {
             fn_80008924(&lbl_801FD8A0);
         }
         if (a[10] & 0x1000) {
-            fn_80009974(*(u8 **)((char *)p + 0x10));
+            fn_80009974(*(u8 **)&p[8]);
             if (a[9] & 0x10) {
                 fn_8008F5E8(0x300, 5, 0x7F00, 0);
                 fn_8008F084();
                 return -1;
             }
             fn_8008F5E8(0x300, 4, 0x7F00, 0);
-            *b = 0;
-            *r = -4;
-            p[0] = 0xF;
+            lbl_801AA1F8[1] = -4;
+            lbl_801AA1F8[2] = 0;
+            *p = 0xF;
             fn_8008F084();
         } else {
             if (a[8] & 0x10) {
-                *b = 0xF;
+                lbl_801AA1F8[2] = 0xF;
             }
-            p[0] = *r ^ *b;
+            *p = lbl_801AA1F8[1] ^ lbl_801AA1F8[2];
         }
     } else {
-        if (*r < 0) {
-            *r = *r + 1;
+        if (lbl_801AA1F8[1] < 0) {
+            lbl_801AA1F8[1]++;
         }
-        p[0] = 0xF;
+        *p = 0xF;
     }
-    return p[0];
+    return *p;
 }
 
 void fn_8000AFAC(void) {

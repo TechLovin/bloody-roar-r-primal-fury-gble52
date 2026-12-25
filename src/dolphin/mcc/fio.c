@@ -330,43 +330,43 @@ s32 FIOFclose(s32 arg0) {
     }
     return 0;
 }
-s32 FIOFread(s32 arg0, u32 arg1, u32 arg2) {
-    extern u8 lbl_801FFC34;
+static inline s32 fioGetAsyncState(void) {
     extern s32 lbl_801FFC3C;
-    extern s32 fioPacketRead();
-    volatile u32 sp18;
-    u32 pad;
+    return lbl_801FFC3C;
+}
+s32 FIOFread(s32 arg0, void *arg1, u32 arg2) {
+    extern u8 lbl_801FFC34;
+    extern s32 fioPacketRead(s32, void *, s32, s32);
+    char *dest = arg1;
+    volatile s32 remain = arg2;
     s32 r;
 
-    sp18 = arg2;
     if (arg0 == 0) {
         lbl_801FFC34 = 0xB0;
     } else if (arg0 == -1) {
         lbl_801FFC34 = 0xB0;
-    } else if (arg1 == 0) {
+    } else if (dest == NULL) {
         lbl_801FFC34 = 0xB0;
     } else if (arg2 == 0) {
         return 0;
-    } else if (lbl_801FFC3C != 0) {
+    } else if (fioGetAsyncState() != 0) {
         lbl_801FFC34 = 0xA1;
     } else {
-        r = fioPacketRead(arg0, arg1, sp18, 0);
-        sp18 -= r;
+        r = fioPacketRead(arg0, dest, remain, 0);
+        remain -= r;
         if (r < 0) {
             lbl_801FFC34 = 0x84;
             return -1;
         }
         lbl_801FFC34 = 0;
-        return arg2 - sp18;
+        return arg2 - remain;
     }
     return -1;
 }
 s32 FIOFwrite(s32 arg0, u32 arg1, u32 arg2) {
     extern u8 lbl_801FFC34;
-    extern s32 lbl_801FFC3C;
     extern s32 fioPacketWrite();
     volatile u32 sp18;
-    u32 pad;
     s32 r;
 
     sp18 = arg2;
@@ -378,7 +378,7 @@ s32 FIOFwrite(s32 arg0, u32 arg1, u32 arg2) {
         lbl_801FFC34 = 0xB0;
     } else if (arg2 == 0) {
         return 0;
-    } else if (lbl_801FFC3C != 0) {
+    } else if (fioGetAsyncState() != 0) {
         lbl_801FFC34 = 0xA1;
     } else {
         r = fioPacketWrite(arg0, arg1, sp18, 0);

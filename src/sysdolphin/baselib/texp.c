@@ -1,12 +1,13 @@
 /* 0x8015B534-0x8015E0D0. File name from an assert. */
 #include "common.h"
+#include <dolphin/gx/GXStruct.h>
 
 typedef struct ClrNode { s32 type; struct ClrNode *next; void *data; u8 kind; u8 fmt; u8 idx; u8 chan; } ClrNode;
-typedef struct ClrC { u8 c[4]; } ClrC;
 extern f32 lbl_80201E20;
 extern f64 lbl_80201E28;
-extern void GXSetTevColor(s32, ClrC *);
-extern void GXSetTevKColor(s32, ClrC *);
+extern void GXSetTevColor(s32, GXColor);
+extern void GXSetTevKColor(s32, GXColor);
+#define CLAMP_U8(v) ((v) > 0xFF ? 0xFF : (v) < 0 ? 0 : (v))
 typedef struct Node8015 { int type; struct Node8015 *next; int f8; int fC; u8 f10; u8 pad[3]; int f14; } Node8015;
 void hsdFreeMemPiece(void *, int);
 
@@ -653,8 +654,9 @@ void HSD_TExpOrder(s32 *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 AssignColorReg(u8 *arg0, s32 idx, Pair5CA4C *arg2) {
+    static s32 alpha_in[4] = { 3, 5, 7, 1 };
+    static s32 color_in[4] = { 2, 4, 6, 0 };
     CC78Obj *obj = (CC78Obj *)arg0;
-    s32 *tab = lbl_801A77C8;
     CC78Slot *slot = obj->e[idx].p;
     s32 i;
     if (slot->a != 0xFF) {
@@ -663,9 +665,9 @@ s32 AssignColorReg(u8 *arg0, s32 idx, Pair5CA4C *arg2) {
         }
         obj->e[idx].s24 = 5;
         if (slot->type == 6) {
-            obj->e[idx].s26 = tab[0x83 + slot->a];
+            obj->e[idx].s26 = alpha_in[slot->a - 4];
         } else {
-            obj->e[idx].s26 = tab[0x87 + slot->a];
+            obj->e[idx].s26 = color_in[slot->a - 4];
         }
         return 0;
     }
@@ -676,7 +678,7 @@ s32 AssignColorReg(u8 *arg0, s32 idx, Pair5CA4C *arg2) {
                 slot->a = i;
                 slot->b = 3;
                 obj->e[idx].s24 = 5;
-                obj->e[idx].s26 = tab[0x83 + i];
+                obj->e[idx].s26 = alpha_in[i - 4];
                 return 0;
             }
         }
@@ -687,7 +689,7 @@ s32 AssignColorReg(u8 *arg0, s32 idx, Pair5CA4C *arg2) {
                 slot->a = i;
                 slot->b = 0;
                 obj->e[idx].s24 = 5;
-                obj->e[idx].s26 = tab[0x87 + i];
+                obj->e[idx].s26 = color_in[i - 4];
                 return 0;
             }
         }
@@ -696,6 +698,7 @@ s32 AssignColorReg(u8 *arg0, s32 idx, Pair5CA4C *arg2) {
 }
 
 s32 AssignAlphaReg(u8 *a, s32 idx, u8 *c) {
+    static s32 alpha_in[4] = { 1, 2, 3, 0 };
     u8 *e = a + idx * 8;
     u8 *t = *(u8 **)(e + 0x48);
     u8 k = t[0xE];
@@ -704,7 +707,7 @@ s32 AssignAlphaReg(u8 *a, s32 idx, u8 *c) {
     if (k != 0xFF) {
         if (k < 4) return -1;
         e[0x44] = 5;
-        e[0x46] = lbl_801A7A04[t[0xE] - 4];
+        e[0x46] = alpha_in[t[0xE] - 4];
         return 0;
     }
     p = c + 8;
@@ -714,7 +717,7 @@ s32 AssignAlphaReg(u8 *a, s32 idx, u8 *c) {
             t[0xE] = i;
             t[0xF] = 3;
             a[idx * 8 + 0x44] = 5;
-            a[idx * 8 + 0x46] = lbl_801A7A04[i - 4];
+            a[idx * 8 + 0x46] = alpha_in[i - 4];
             return 0;
         }
     }
@@ -722,17 +725,23 @@ s32 AssignAlphaReg(u8 *a, s32 idx, u8 *c) {
 }
 
 s32 AssignColorKonst(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
-    CC78Tab *tab = (CC78Tab *)lbl_801A77C8;
+    static s32 scalar_sel[4][4] = {
+        { 0x10, 0x14, 0x18, 0x1C },
+        { 0x11, 0x15, 0x19, 0x1D },
+        { 0x12, 0x16, 0x1A, 0x1E },
+        { 0x13, 0x17, 0x1B, 0x1F },
+    };
+    static s32 color_sel[4] = { 0xC, 0xD, 0xE, 0xF };
     CC78Slot *slot = obj->e[idx].p;
     s32 i;
     if (slot->a != 0xFF) {
         if (slot->a >= 4) return -1;
         if (slot->type == 6) {
-            obj->v = tab->a[slot->a][slot->b];
+            obj->v = scalar_sel[slot->a][slot->b];
             obj->e[idx].s24 = 6;
             obj->e[idx].s26 = 0xE;
         } else {
-            obj->v = tab->b[slot->a];
+            obj->v = color_sel[slot->a];
             obj->e[idx].s24 = 6;
             obj->e[idx].s26 = 0xE;
         }
@@ -744,7 +753,7 @@ s32 AssignColorKonst(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
                 pairs->p[i].flag = 1;
                 slot->a = i;
                 slot->b = 3;
-                obj->v = tab->a[slot->a][slot->b];
+                obj->v = scalar_sel[slot->a][slot->b];
                 obj->e[idx].s24 = 6;
                 obj->e[idx].s26 = 0xE;
                 return 0;
@@ -754,7 +763,7 @@ s32 AssignColorKonst(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
             if (pairs->p[i].cnt < 3) {
                 slot->a = i;
                 slot->b = pairs->p[i].cnt++;
-                obj->v = tab->a[slot->a][slot->b];
+                obj->v = scalar_sel[slot->a][slot->b];
                 obj->e[idx].s24 = 6;
                 obj->e[idx].s26 = 0xE;
                 return 0;
@@ -766,7 +775,7 @@ s32 AssignColorKonst(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
                 pairs->p[i].cnt = 3;
                 slot->a = i;
                 slot->b = 0;
-                obj->v = tab->b[slot->a];
+                obj->v = color_sel[slot->a];
                 obj->e[idx].s24 = 6;
                 obj->e[idx].s26 = 0xE;
                 return 0;
@@ -777,12 +786,17 @@ s32 AssignColorKonst(CC78Obj *obj, s32 idx, CC78Pairs *pairs) {
 }
 
 s32 AssignAlphaKonst(E98Obj *p, s32 idx, CC78Pairs *pairs) {
-    E98T *t = (E98T *)lbl_801A77C8;
+    static s32 scalar_sel[4][4] = {
+        { 0x10, 0x14, 0x18, 0x1C },
+        { 0x11, 0x15, 0x19, 0x1D },
+        { 0x12, 0x16, 0x1A, 0x1E },
+        { 0x13, 0x17, 0x1B, 0x1F },
+    };
     E98Ent *e = p->s[idx].e;
     s32 i;
     if (e->a != 0xFF) {
         if (e->a >= 4) return -1;
-        p->v = t->t[e->a][e->b];
+        p->v = scalar_sel[e->a][e->b];
         p->s[idx].a = 6;
         p->s[idx].b = 6;
         return 0;
@@ -792,7 +806,7 @@ s32 AssignAlphaKonst(E98Obj *p, s32 idx, CC78Pairs *pairs) {
             pairs->p[i].flag = 1;
             e->a = i;
             e->b = 3;
-            p->v = t->t[e->a][e->b];
+            p->v = scalar_sel[e->a][e->b];
             p->s[idx].a = 6;
             p->s[idx].b = 6;
             return 0;
@@ -802,7 +816,7 @@ s32 AssignAlphaKonst(E98Obj *p, s32 idx, CC78Pairs *pairs) {
         if (pairs->p[i].cnt < 3) {
             e->a = i;
             e->b = pairs->p[i].cnt++;
-            p->v = t->t[e->a][e->b];
+            p->v = scalar_sel[e->a][e->b];
             p->s[idx].a = 6;
             p->s[idx].b = 6;
             return 0;
@@ -854,18 +868,17 @@ static inline s32 IsThroughAlpha(HSD_TETev *tev) {
     return tev->a_op == 0 && tev->a_in[0].sel == 7 && tev->a_in[1].sel == 7 && tev->a_bias == 0 && tev->a_scale == 0;
 }
 
-s32 TExpAssignReg(HSD_TExp *texp, void *res) {
-    HSD_TETev *tev = &texp->tev;
+s32 TExpAssignReg(u8 *arg0, void *res) {
+    HSD_TETev *tev = (HSD_TETev *)arg0;
     s32 i;
     s32 val;
-    char *base = (char *)lbl_801A77C8;
     if (tev->c_ref > 0) {
         if (tev->kcsel != 0xFF) {
             for (i = 0; i < 4; i++) {
                 if (tev->c_in[i].type == 4) {
                     val = AssignColorReg((u8 *)tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x47D, base + 0x2DC);
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x47D, "val >= 0");
                         return val;
                     }
                 }
@@ -874,7 +887,7 @@ s32 TExpAssignReg(HSD_TExp *texp, void *res) {
             if (AssignColorReg((u8 *)tev, 3, res) < 0) {
                 val = AssignColorKonst((CC78Obj *)tev, 3, res);
                 if (val < 0) {
-                    (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x489, base + 0x2DC);
+                    (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x489, "val >= 0");
                     return val;
                 }
             }
@@ -883,7 +896,7 @@ s32 TExpAssignReg(HSD_TExp *texp, void *res) {
                 if (tev->c_in[i].type == 4 && AssignColorKonst((CC78Obj *)tev, i, res) < 0) {
                     val = AssignColorReg((u8 *)tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x496, base + 0x2DC);
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x496, "val >= 0");
                         return val;
                     }
                 }
@@ -892,7 +905,7 @@ s32 TExpAssignReg(HSD_TExp *texp, void *res) {
                 if (tev->c_in[i].type == 4) {
                     val = AssignColorReg((u8 *)tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x49F, base + 0x2DC);
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x49F, "val >= 0");
                         return val;
                     }
                 }
@@ -905,7 +918,7 @@ s32 TExpAssignReg(HSD_TExp *texp, void *res) {
                 if (tev->a_in[i].type == 4) {
                     val = AssignAlphaReg((u8 *)tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4AF, base + 0x2DC);
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4AF, "val >= 0");
                         return val;
                     }
                 }
@@ -914,7 +927,7 @@ s32 TExpAssignReg(HSD_TExp *texp, void *res) {
             if (AssignAlphaReg((u8 *)tev, 3, res) < 0) {
                 val = AssignAlphaKonst((E98Obj *)tev, 3, res);
                 if (val < 0) {
-                    (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4BB, base + 0x2DC);
+                    (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4BB, "val >= 0");
                     return val;
                 }
             }
@@ -923,7 +936,7 @@ s32 TExpAssignReg(HSD_TExp *texp, void *res) {
                 if (tev->a_in[i].type == 4 && AssignAlphaKonst((E98Obj *)tev, i, res) < 0) {
                     val = AssignAlphaReg((u8 *)tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4C8, base + 0x2DC);
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4C8, "val >= 0");
                         return val;
                     }
                 }
@@ -932,7 +945,7 @@ s32 TExpAssignReg(HSD_TExp *texp, void *res) {
                 if (tev->a_in[i].type == 4) {
                     val = AssignAlphaReg((u8 *)tev, i, res);
                     if (val < 0) {
-                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4D1, base + 0x2DC);
+                        (val >= 0) ? ((void)0) : __assert(&lbl_801FF370, 0x4D1, "val >= 0");
                         return val;
                     }
                 }
@@ -943,10 +956,9 @@ s32 TExpAssignReg(HSD_TExp *texp, void *res) {
 }
 
 void TExp2TevDesc(void *src, void *dst, s32 *a2, s32 *a3) {
+    static s32 out_reg[4] = { 1, 2, 3, 0 };
     S8015D458Src *s = src;
     S8015D458Dst *d = dst;
-    char *base = (char *)lbl_801A77C8;
-    S8015D458Tbl *tb = (S8015D458Tbl *)base;
     s32 type;
     if (s == NULL) __assert(&lbl_801FF370, 0x509, &lbl_801FF378);
     if (d == NULL) __assert(&lbl_801FF370, 0x50A, &lbl_801FF384);
@@ -954,7 +966,7 @@ void TExp2TevDesc(void *src, void *dst, s32 *a2, s32 *a3) {
     else if ((u32)s + 0x10000 == 0xFFFF) type = 2;
     else if ((u32)s + 0x10000 == 0xFFFE) type = 3;
     else type = s->f0;
-    if (type != 1) __assert(&lbl_801FF370, 0x50B, base + 0x28);
+    if (type != 1) __assert(&lbl_801FF370, 0x50B, "HSD_TExpGetType(texp) == HSD_TE_TEV");
     d->f0 = 0;
     d->f4 = 1;
     d->f74 = s->f64;
@@ -977,8 +989,8 @@ void TExp2TevDesc(void *src, void *dst, s32 *a2, s32 *a3) {
         d->f2C = (s->f10 == 0xFF) ? 0 : s->f10;
         d->f30 = (s->fF == 0xFF) ? 0 : s->fF;
         d->f34 = (s->fE != 0) ? 1 : 0;
-        if (s->fC == 0xFF) __assert(&lbl_801FF370, 0x54A, base + 0x2F8);
-        d->f38 = tb->v[s->fC];
+        if (s->fC == 0xFF) __assert(&lbl_801FF370, 0x54A, "tev->c_dst != HSD_TE_UNDEF");
+        d->f38 = out_reg[s->fC];
         if (d->f38 == 0) *a2 = 0;
     }
     if (s->f19 == 0xFF || s->f14 == 0) {
@@ -994,133 +1006,119 @@ void TExp2TevDesc(void *src, void *dst, s32 *a2, s32 *a3) {
         d->f50 = (s->f1C == 0xFF) ? 0 : s->f1C;
         d->f54 = (s->f1B == 0xFF) ? 0 : s->f1B;
         d->f58 = (s->f1A != 0) ? 1 : 0;
-        if (s->f18 == 0xFF) __assert(&lbl_801FF370, 0x56E, base + 0x314);
-        d->f5C = tb->v[s->f18];
+        if (s->f18 == 0xFF) __assert(&lbl_801FF370, 0x56E, "tev->a_dst != HSD_TE_UNDEF");
+        d->f5C = out_reg[s->f18];
         if (d->f5C == 0) *a3 = 0;
     }
     d->f60 = 0;
 }
 
-void HSD_TExpSetReg(s32 arg) {
-    ClrNode *n = (ClrNode *)arg;
-    ClrC out[8];
+void HSD_TExpSetReg(ClrNode *clist) {
+    static s32 kcolor_id[4] = { 0, 1, 2, 3 };
+    static s32 tevreg_id[3] = { 1, 2, 3 };
+    GXColor out[8];
     u32 mask = 0;
-    u8 *base = (u8 *)lbl_801A77C8;
-    s32 i;
-    s32 j;
-    f64 sd = lbl_80201E28;
-    f32 sf = lbl_80201E20;
-    for (; n != 0; n = n->next) {
-        u8 idx;
-        if (n->type != 4) __assert(&lbl_801FF370, 0x586, base + 0x34C);
-        idx = n->idx;
-        if (idx >= 8) continue;
-        mask |= 1 << idx;
-        if (n->kind == 1) {
-            s32 r, g, b;
-            switch (n->fmt) {
-            case 0: {
-                ClrC t;
-                *(u32 *)&t = *(u32 *)n->data;
-                t.c[3] = out[idx].c[3];
-                out[idx] = t;
-                continue;
-            }
-            case 2: {
-                u32 *p = n->data;
-                out[idx].c[0] = p[0] < 0x100 ? p[0] : 0xFF;
-                out[n->idx].c[1] = p[1] < 0x100 ? p[1] : 0xFF;
-                out[n->idx].c[2] = p[2] < 0x100 ? p[2] : 0xFF;
-                continue;
-            }
-            default:
-                switch (n->fmt) {
-                case 1: {
-                    u16 *p = n->data;
-                    r = p[0]; g = p[1]; b = p[2];
+    int i;
+    for (; clist != NULL; clist = clist->next) {
+        if (clist->type != 4) __assert(&lbl_801FF370, 0x586, "clist->type == HSD_TE_CNST");
+        if (clist->idx < 8) {
+            mask |= 1 << clist->idx;
+            if (clist->kind == 1) {
+                int r, g, b;
+                switch (clist->fmt) {
+                case 0: {
+                    GXColor t = *(GXColor *)clist->data;
+                    t.a = out[clist->idx].a;
+                    out[clist->idx] = t;
                     break;
                 }
-                case 3: {
-                    f32 *p = n->data;
-                    r = sf * p[0];
-                    g = sf * p[1];
-                    b = sf * p[2];
+                case 2: {
+                    u32 *p = clist->data;
+                    out[clist->idx].r = p[0] < 0x100 ? p[0] : 0xFF;
+                    out[clist->idx].g = p[1] < 0x100 ? p[1] : 0xFF;
+                    out[clist->idx].b = p[2] < 0x100 ? p[2] : 0xFF;
                     break;
                 }
-                default: {
-                    f64 *p = n->data;
-                    r = sd * p[0];
-                    g = sd * p[1];
-                    b = sd * p[2];
+                default:
+                    switch (clist->fmt) {
+                    case 1: {
+                        u16 *p = clist->data;
+                        r = p[0];
+                        g = p[1];
+                        b = p[2];
+                        break;
+                    }
+                    case 3: {
+                        f32 *p = clist->data;
+                        r = 255.0f * p[0];
+                        g = 255.0f * p[1];
+                        b = 255.0f * p[2];
+                        break;
+                    }
+                    default: {
+                        f64 *p = clist->data;
+                        r = 255.0 * p[0];
+                        g = 255.0 * p[1];
+                        b = 255.0 * p[2];
+                        break;
+                    }
+                    }
+                    out[clist->idx].r = CLAMP_U8(r);
+                    out[clist->idx].g = CLAMP_U8(g);
+                    out[clist->idx].b = CLAMP_U8(b);
                     break;
                 }
-                }
-                break;
-            }
-            if (r > 0xFF) r = 0xFF; else if (r < 0) r = 0;
-            out[idx].c[0] = r;
-            if (g > 0xFF) g = 0xFF; else if (g < 0) g = 0;
-            out[n->idx].c[1] = g;
-            if (b > 0xFF) b = 0xFF; else if (b < 0) b = 0;
-            out[n->idx].c[2] = b;
-        } else {
-            s32 v;
-            u8 val;
-            switch (n->fmt) {
-            case 0:
-                val = *(u8 *)n->data;
-                break;
-            case 1:
-                v = *(u16 *)n->data;
-                if (v > 0xFF) v = 0xFF; else if (v < 0) v = 0;
-                val = v;
-                break;
-            case 2:
-                v = *(s32 *)n->data;
-                if (v > 0xFF) v = 0xFF; else if (v < 0) v = 0;
-                val = v;
-                break;
-            case 3:
-                v = sf * *(f32 *)n->data;
-                if (v > 0xFF) v = 0xFF; else if (v < 0) v = 0;
-                val = v;
-                break;
-            default:
-                v = sd * *(f64 *)n->data;
-                if (v > 0xFF) v = 0xFF; else if (v < 0) v = 0;
-                val = v;
-                break;
-            }
-            if (idx < 4) {
-                switch (n->chan) {
-                case 0: out[idx].c[0] = val; break;
-                case 1: out[idx].c[1] = val; break;
-                case 2: out[idx].c[2] = val; break;
-                default: out[idx].c[3] = val; break;
-                }
-            } else if (n->chan == 3) {
-                out[idx].c[3] = val;
             } else {
-                out[idx].c[0] = val;
-                out[n->idx].c[1] = val;
-                out[n->idx].c[2] = val;
+                int v;
+                u8 val;
+                switch (clist->fmt) {
+                case 0:
+                    val = *(u8 *)clist->data;
+                    break;
+                case 1:
+                    v = *(u16 *)clist->data;
+                    val = CLAMP_U8(v);
+                    break;
+                case 2:
+                    v = *(int *)clist->data;
+                    val = CLAMP_U8(v);
+                    break;
+                case 3:
+                    v = 255.0f * *(f32 *)clist->data;
+                    val = CLAMP_U8(v);
+                    break;
+                default:
+                    v = 255.0 * *(f64 *)clist->data;
+                    val = CLAMP_U8(v);
+                    break;
+                }
+                if (clist->idx < 4) {
+                    switch (clist->chan) {
+                    case 0: out[clist->idx].r = val; break;
+                    case 1: out[clist->idx].g = val; break;
+                    case 2: out[clist->idx].b = val; break;
+                    default: out[clist->idx].a = val; break;
+                    }
+                } else if (clist->chan == 3) {
+                    out[clist->idx].a = val;
+                } else {
+                    out[clist->idx].r = val;
+                    out[clist->idx].g = val;
+                    out[clist->idx].b = val;
+                }
             }
         }
     }
     if (mask != 0) {
-        ClrC c;
-        ClrC d;
         GXPixModeSync();
         for (i = 0; i < 4; i++) {
             if (mask & (1 << i)) {
-                c = out[i];
-                GXSetTevKColor(((s32 *)(base + 0x330))[i], &c);
+                GXSetTevKColor(kcolor_id[i], out[i]);
             }
         }
-        for (j = 4; j < 7; j++) {
-            if (mask & (1 << j)) {
-                d = out[j];
-                GXSetTevColor(((s32 *)(base + 0x330))[j], &d);
+        for (i = 4; i < 7; i++) {
+            if (mask & (1 << i)) {
+                GXSetTevColor(tevreg_id[i - 4], out[i]);
             }
         }
         HSD_StateInvalidate(0x10);
@@ -1128,8 +1126,7 @@ void HSD_TExpSetReg(s32 arg) {
     }
 }
 
-void HSD_TExpSetReg(s32);
-void HSD_TExpSetupTev(void *arg0, s32 arg1) {
+void HSD_TExpSetupTev(void *arg0, ClrNode *arg1) {
     void **p = arg0;
     HSD_TExpSetReg(arg1);
     for (; p != 0; p = (void **)*p) {
