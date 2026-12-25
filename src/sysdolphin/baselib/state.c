@@ -5,6 +5,7 @@
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/tev.h"
 #include "sysdolphin/baselib/util.h"
+#include "dolphin/gx.h"
 
 extern s32 stateBlendType;
 extern s32 stateBlendSrc;
@@ -31,9 +32,6 @@ typedef struct {
     u8 alpha_clamp; u8 pad59[3];
     s32 alpha_out_reg, pad60, ras_swap, tex_swap, kcsel, kasel;
 } S_8013D7D8;
-typedef struct {
-    u8 r, g, b, a;
-} GXColor;
 typedef struct _HSD_Chan {
     struct _HSD_Chan *next;
     s32 chan;
@@ -239,7 +237,6 @@ void HSD_SetMaterialShininess(f32 farg0) {
 }
 
 void HSD_StateSetLineWidth(u8 arg0, s32 arg1) {
-    extern void GXSetLineWidth(u8, s32);
     extern u8 stateLineWidth;
     extern s32 stateLineTexOffset;
     if (stateLineWidth != arg0 || stateLineTexOffset != arg1) {
@@ -250,7 +247,6 @@ void HSD_StateSetLineWidth(u8 arg0, s32 arg1) {
 }
 
 void HSD_StateSetCullMode(s32 arg0) {
-    extern void GXSetCullMode(s32);
     extern s32 stateCullMode;
     if (stateCullMode != arg0) {
         GXSetCullMode(arg0);
@@ -259,7 +255,6 @@ void HSD_StateSetCullMode(s32 arg0) {
 }
 
 void HSD_StateSetBlendMode(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    M2C_UNK GXSetBlendMode(s32, s32, s32, s32);
     extern s32 stateBlendType;
     extern s32 stateBlendSrc;
     extern s32 stateBlendDst;
@@ -273,36 +268,19 @@ void HSD_StateSetBlendMode(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-u8 HSD_StateSetZMode(s32 arg0, s32 arg1, s32 arg2) {
-    u8 GXSetZMode(u8, s32, u8);
-    u8 var_r31;
-    u8 var_r30;
-    u8 var_r3;
-    u8 var_r5;
+void HSD_StateSetZMode(s32 arg0, s32 arg1, s32 arg2) {
+    GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
+    GXBool update = arg2 ? GX_TRUE : GX_FALSE;
 
-    if (arg0 != 0) {
-        var_r31 = 1;
-    } else {
-        var_r31 = 0;
-    }
-    var_r3 = var_r31;
-    if (arg2 != 0) {
-        var_r30 = 1;
-    } else {
-        var_r30 = 0;
-    }
-    var_r5 = var_r30;
-    if (((u8) stateZEnable != var_r31) || ((s32) stateZFunc != arg1) || ((u8) stateZUpdate != var_r30)) {
-        var_r3 = GXSetZMode(var_r3, arg1, var_r5);
-        stateZEnable = var_r31;
+    if (((u8) stateZEnable != enable) || ((s32) stateZFunc != arg1) || ((u8) stateZUpdate != update)) {
+        GXSetZMode(enable, arg1, update);
+        stateZEnable = enable;
         stateZFunc = arg1;
-        stateZUpdate = var_r30;
+        stateZUpdate = update;
     }
-    return var_r3;
 }
 
 void HSD_StateSetPointSize(u8 arg0, s32 arg1) {
-    extern void GXSetPointSize(u8, s32);
     extern u8 statePointSize;
     extern s32 statePointTexOffset;
     if (statePointSize != arg0 || statePointTexOffset != arg1) {
@@ -313,7 +291,6 @@ void HSD_StateSetPointSize(u8 arg0, s32 arg1) {
 }
 
 void HSD_StateSetAlphaCompare(s32 arg0, u8 arg1, s32 arg2, s32 arg3, u8 arg4) {
-    M2C_UNK GXSetAlphaCompare(s32, u8, s32, s32, u8);
     extern s32 stateAlphaComp0;
     extern u8 stateAlphaRef0;
     extern s32 stateAlphaOp;
@@ -329,99 +306,54 @@ void HSD_StateSetAlphaCompare(s32 arg0, u8 arg1, s32 arg2, s32 arg3, u8 arg4) {
     }
 }
 
-u8 HSD_StateSetColorUpdate(s32 arg0) {
-    u8 GXSetColorUpdate();
+void HSD_StateSetColorUpdate(s32 arg0) {
     extern u8 stateColorUpdate;
-    u8 var_r31;
-    u8 var_r3;
+    GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
 
-    if (arg0 != 0) {
-        var_r31 = 1;
-    } else {
-        var_r31 = 0;
+    if (stateColorUpdate != enable) {
+        GXSetColorUpdate(enable);
+        stateColorUpdate = enable;
     }
-    var_r3 = var_r31;
-    if ((u8) stateColorUpdate != var_r31) {
-        var_r3 = GXSetColorUpdate();
-        stateColorUpdate = var_r31;
-    }
-    return var_r3;
 }
 
-u8 HSD_StateSetAlphaUpdate(s32 arg0) {
-    u8 GXSetAlphaUpdate();
+void HSD_StateSetAlphaUpdate(s32 arg0) {
     extern u8 stateAlphaUpdate;
-    u8 var_r31;
-    u8 var_r3;
+    GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
 
-    if (arg0 != 0) {
-        var_r31 = 1;
-    } else {
-        var_r31 = 0;
+    if (stateAlphaUpdate != enable) {
+        GXSetAlphaUpdate(enable);
+        stateAlphaUpdate = enable;
     }
-    var_r3 = var_r31;
-    if ((u8) stateAlphaUpdate != var_r31) {
-        var_r3 = GXSetAlphaUpdate();
-        stateAlphaUpdate = var_r31;
-    }
-    return var_r3;
 }
 
-u8 HSD_StateSetDstAlpha(s32 arg0, u8 arg1) {
-    u8 GXSetDstAlpha(u8, u8);
-    u8 var_r31;
-    u8 var_r3;
+void HSD_StateSetDstAlpha(s32 arg0, u8 arg1) {
+    GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
 
-    if (arg0 != 0) {
-        var_r31 = 1;
-    } else {
-        var_r31 = 0;
-    }
-    var_r3 = var_r31;
-    if (((u8) stateDstAlphaEnable != var_r31) || ((u8) stateDstAlpha != arg1)) {
-        var_r3 = GXSetDstAlpha(var_r3, arg1);
-        stateDstAlphaEnable = var_r31;
+    if (((u8) stateDstAlphaEnable != enable) || ((u8) stateDstAlpha != arg1)) {
+        GXSetDstAlpha(enable, arg1);
+        stateDstAlphaEnable = enable;
         stateDstAlpha = arg1;
     }
-    return var_r3;
 }
 
-u8 HSD_StateSetZCompLoc(s32 arg0) {
-    u8 GXSetZCompLoc();
+void HSD_StateSetZCompLoc(s32 arg0) {
     extern u8 stateZCompLoc;
-    u8 var_r31;
-    u8 var_r3;
+    GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
 
-    if (arg0 != 0) {
-        var_r31 = 1;
-    } else {
-        var_r31 = 0;
+    if (stateZCompLoc != enable) {
+        GXSetZCompLoc(enable);
+        stateZCompLoc = enable;
     }
-    var_r3 = var_r31;
-    if ((u8) stateZCompLoc != var_r31) {
-        var_r3 = GXSetZCompLoc();
-        stateZCompLoc = var_r31;
-    }
-    return var_r3;
 }
 
-u8 HSD_StateSetDither(s32 arg0) {
-    u8 GXSetDither();
+void HSD_StateSetDither(s32 arg0) {
     extern u8 stateDither;
-    u8 var_r31;
-    u8 var_r3;
+    GXBool enable = arg0 ? GX_TRUE : GX_FALSE;
 
-    if (arg0 != 0) {
-        var_r31 = 1;
-    } else {
-        var_r31 = 0;
+    if (stateDither != enable) {
+        GXSetDither(enable);
+        stateDither = enable;
     }
-    var_r3 = var_r31;
-    if ((u8) stateDither != var_r31) {
-        var_r3 = GXSetDither();
-        stateDither = var_r31;
-    }
-    return var_r3;
 }
 
 void _HSD_StateInvalidatePrimitive(void) {

@@ -12,6 +12,9 @@
 #include "sysdolphin/baselib/tev.h"
 #include "sysdolphin/baselib/texp.h"
 #include "sysdolphin/baselib/tobj.h"
+#include "dolphin/gx.h"
+#include "dolphin/mtx.h"
+#include "dolphin/os.h"
 
 extern s32 *tbl;
 typedef struct Obj139AF4 {
@@ -25,8 +28,6 @@ typedef struct TexInfo { u32 lut; u32 fmt; s32 tlut_name; u16 n_entries; } TexIn
 typedef struct DrawInfo { u32 img_ptr; u16 width; u16 height; GXTexFmt format; u32 mipmap; f32 minLOD; f32 maxLOD; } DrawInfo;
 typedef struct MatInfo { s32 minFilt; f32 LODBias; u8 bias_clamp; u8 edgeLODEnable; s32 max_anisotropy; } MatInfo;
 typedef struct DrawNode { u8 pad0[8]; struct DrawNode *next; s32 id; u8 pad10[0x30]; s32 wrap_s; s32 wrap_t; u8 pad48[0xC]; s32 magFilt; DrawInfo *imagedesc; TexInfo *tlut; MatInfo *lod; u8 pad64[8]; TexInfo **tluttbl; u8 tlut_no; } DrawNode;
-extern void PSMTXConcat(void *, void *, void *);
-extern void PSMTXScale(f32 m[3][4], f32 x, f32 y, f32 z);
 typedef struct S8013A1FC {
     char pad0[0x18];
     float rotX, rotY, rotZ;
@@ -38,7 +39,6 @@ typedef struct S8013A1FC {
     char pad4a[0x74 - 0x4a];
     char mtx[0x30];
 } S8013A1FC;
-extern void OSReport(const char *, ...);
 typedef struct S9E0Src { struct S9E0Src *next; s32 id; s32 aobjdesc; s32 imagetbl; s32 *tluttbl; u8 pad14[2]; u16 n_tluttbl; } S9E0Src;
 typedef struct S9E0 { u8 pad0[0xC]; s32 id; u8 pad10[0x64 - 0x10]; s32 aobj; s32 imagetbl; s32 *tluttbl; u8 tlut_no; } S9E0;
 typedef struct N8013A6DC { u8 pad0[8]; struct N8013A6DC *next; s32 id; s32 src; s32 mtxid; u8 pad18[0x4C - 0x18]; u32 flags; u8 pad50[0xA4 - 0x50]; s32 coord; } N8013A6DC;
@@ -119,9 +119,6 @@ typedef struct HSD_TObj {
     f32 mtx[3][4];
 } HSD_TObj;
 
-typedef struct Vec {
-    f32 x, y, z;
-} Vec;
 
 typedef struct HSD_CObj {
     u8 pad0[0x54];
@@ -135,7 +132,6 @@ static inline void makeReflectionRow(f32 *dst, f32 *src) {
     dst[3] = 0.5f * src[0] + 0.5f * src[1] + src[2] + src[3];
 }
 
-extern void GXLoadTexMtxImm(f32 (*)[4], u32, s32);
 
 static inline void *HSD_CObjGetViewingMtxPtrDirect(HSD_CObj *cobj) {
     return cobj->view_mtx;
@@ -366,9 +362,6 @@ void MakeTextureMtx(S8013A1FC *p) {
     extern float lbl_80201AA4;
     extern float lbl_80201AA8;
     extern float lbl_80201AAC;
-    extern void PSMTXConcat(void *, void *, void *);
-    extern void PSMTXTrans(void *, float, float, float);
-    extern void PSMTXScale(void *, float, float, float);
     char sp30[0x40];
     float sp20[4];
     float sp14[3];
@@ -385,17 +378,14 @@ void MakeTextureMtx(S8013A1FC *p) {
     sp14[2] = -p->rotZ;
     e = -p->transX;
     if (p->wrap_t == 2) d = 1.0f / ((float)p->repeat_t / p->scaleY); else d = 0.0f;
-    PSMTXTrans(p->mtx, e, -(p->transY + d), p->transZ);
+    PSMTXTrans((f32 (*)[4]) p->mtx, e, -(p->transY + d), p->transZ);
     HSD_MkRotationMtx((f32 *) sp30, sp14);
-    PSMTXConcat(sp30, p->mtx, p->mtx);
-    PSMTXScale(sp30, a, b, c);
-    PSMTXConcat(sp30, p->mtx, p->mtx);
+    PSMTXConcat((f32 (*)[4]) sp30, (f32 (*)[4]) p->mtx, (f32 (*)[4]) p->mtx);
+    PSMTXScale((f32 (*)[4]) sp30, a, b, c);
+    PSMTXConcat((f32 (*)[4]) sp30, (f32 (*)[4]) p->mtx, (f32 (*)[4]) p->mtx);
 }
 
 void TObjSetupMtx(HSD_TObj *tobj) {
-    extern void PSMTXConcat(void *, void *, void *);
-    extern void PSMTXMultVecSR(void *, Vec *, Vec *);
-    extern void PSVECNormalize(Vec *, Vec *);
     extern char lbl_801FF048;
     extern char lbl_801FF058;
     f32 *row;
@@ -479,10 +469,6 @@ void TObjSetupMtx(HSD_TObj *tobj) {
     }
 }
 
-extern void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
-static inline void GXSetTexCoordGen(s32 dst, s32 func, s32 src, s32 mtx) {
-    GXSetTexCoordGen2(dst, func, src, mtx, 0, 0x7D);
-}
 static inline void setupTextureCoordGen(N8013A6DC *tobj) {
     switch (tobj->flags & 0xF) {
     case 3:
@@ -900,12 +886,6 @@ void HSD_TObjSetup(DrawNode *node) {
     extern char lbl_801FF064;
     extern u32 tobjCurrentList;
     extern void TObjSetupMtx(void *);
-    extern void GXInitTlutObj(void *, u32, u32, u16);
-    extern void GXLoadTlut(void *, s32);
-    extern void GXInitTexObjCI(void *, u32, u16, u16, GXTexFmt, s32, s32, s32, u32);
-    extern void GXInitTexObj(void *, u32, u16, u16, GXTexFmt, s32, s32, s32);
-    extern void GXInitTexObjLOD(void *, s32, s32, f32, f32, f32, u8, u8, s32);
-    extern void GXLoadTexObj(void *, s32);
     u32 tlutobj[3];
     u32 texobj[8];
     TexInfo *list[8];
@@ -948,26 +928,26 @@ void HSD_TObjSetup(DrawNode *node) {
             } else if (count < 8) {
                 if (tex->n_entries >= 0x100) tex->tlut_name = idxB++;
                 else tex->tlut_name = idxA++;
-                GXInitTlutObj(tlutobj, tex->lut, tex->fmt, tex->n_entries);
-                GXLoadTlut(tlutobj, tex->tlut_name);
+                GXInitTlutObj((GXTlutObj *) tlutobj, (void *) tex->lut, tex->fmt, tex->n_entries);
+                GXLoadTlut((GXTlutObj *) tlutobj, tex->tlut_name);
                 list[count++] = tex;
             } else {
                 tex->tlut_name = 0;
             }
-            GXInitTexObjCI(texobj, info->img_ptr, info->width, info->height, info->format, node->wrap_s, node->wrap_t, info->mipmap ? 1 : 0, tex->tlut_name);
+            GXInitTexObjCI((GXTexObj *) texobj, (void *) info->img_ptr, info->width, info->height, info->format, node->wrap_s, node->wrap_t, info->mipmap ? GX_TRUE : GX_FALSE, tex->tlut_name);
             if (flags == 5) flags = 3;
             break;
         }
         case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 0xE:
-            GXInitTexObj(texobj, info->img_ptr, info->width, info->height, info->format, node->wrap_s, node->wrap_t, info->mipmap ? 1 : 0);
+            GXInitTexObj((GXTexObj *) texobj, (void *) info->img_ptr, info->width, info->height, info->format, node->wrap_s, node->wrap_t, info->mipmap ? GX_TRUE : GX_FALSE);
             break;
         default:
             __assert(&lbl_801FF048, 0x682, &lbl_801FF060);
             break;
         }
         if (info->mipmap == 0) flags &= 1;
-        GXInitTexObjLOD(texobj, flags, node->magFilt, info->minLOD, info->maxLOD, mat->LODBias, mat->bias_clamp, mat->edgeLODEnable, mat->max_anisotropy);
-        GXLoadTexObj(texobj, node->id);
+        GXInitTexObjLOD((GXTexObj *) texobj, flags, node->magFilt, info->minLOD, info->maxLOD, mat->LODBias, mat->bias_clamp, mat->edgeLODEnable, mat->max_anisotropy);
+        GXLoadTexObj((GXTexObj *) texobj, node->id);
     }
 }
 
@@ -1064,7 +1044,6 @@ s32 HSD_Index2TexMtx(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF06C;
     extern char lbl_801A58AC[];
-    extern void OSReport(char *, ...);
     switch (arg0) {
     case 0: return 30;
     case 1: return 33;

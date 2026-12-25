@@ -14,6 +14,9 @@
 #include "sysdolphin/baselib/shadow.h"
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/tev.h"
+#include "dolphin/gx.h"
+#include "dolphin/os.h"
+#include "dolphin/vi.h"
 
 extern s32 *tbl;
 typedef struct Ent { u8 st; u8 b; u8 p[2]; void *ptr; } Ent;
@@ -33,7 +36,6 @@ extern void *__va_arg(va_list, int);
 
 #define va_end(ap) ((void)0)
 
-extern void OSReport(const char *, ...);
 typedef struct { u8 p0[0xc]; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } St801F9A68;
 typedef struct { u8 p0[8]; u16 xfbHeight; u8 pA[6]; u16 viHeight; u8 p12[6]; u8 field_rendering; u8 aa; } St801FAEA0;
 typedef struct HSD_MemReport {
@@ -62,7 +64,6 @@ void HSD_InitComponent(void) {
     extern struct Base *lbl_801FF1A4;
     extern s32 hsdInitDone;
     void HSD_VIInit(void *, s32, s32, s32);
-    void VIWaitForRetrace(void);
     s32 *p = lbl_801F9A68;
 
     HSD_OSInit();
@@ -97,11 +98,6 @@ void HSD_DVDInit(void) {
 }
 
 u32 *HSD_AllocateXFB(s32 arg0, void *arg1) {
-    extern s32 OSGetArenaLo(void);
-    extern s32 OSGetArenaHi(void);
-    extern void OSSetArenaLo(s32);
-    extern u32 OSAllocFromHeap(s32, s32);
-    extern s32 __OSCurrHeap;
     u32 lo;
     u32 hi;
     u32 size;
@@ -110,12 +106,12 @@ u32 *HSD_AllocateXFB(s32 arg0, void *arg1) {
         return NULL;
     }
     size = (u16)((((u16 *)arg1)[2] + 0xF) & ~0xF) * ((u16 *)arg1)[4] * 2;
-    lo = (OSGetArenaLo() + 0x1F) & ~0x1F;
-    hi = OSGetArenaHi() & ~0x1F;
+    lo = ((u32) OSGetArenaLo() + 0x1F) & ~0x1F;
+    hi = (u32) OSGetArenaHi() & ~0x1F;
     MemReport.xfb = size * arg0;
     if (lo == hi) {
         for (i = 0; i < arg0; i++) {
-            FrameBuffer[i] = OSAllocFromHeap(__OSCurrHeap, size);
+            FrameBuffer[i] = (u32) OSAllocFromHeap(__OSCurrHeap, size);
         }
     } else {
         for (i = 0; i < arg0; i++) {
@@ -125,7 +121,7 @@ u32 *HSD_AllocateXFB(s32 arg0, void *arg1) {
         if (lo > hi) {
             HSD_Panic("initialize.c", 0x10A, "No memory space remains for XFB.\n");
         }
-        OSSetArenaLo(lo);
+        OSSetArenaLo((void *) lo);
     }
     for (i = arg0; i < 3; i++) {
         FrameBuffer[i] = 0;
@@ -134,28 +130,23 @@ u32 *HSD_AllocateXFB(s32 arg0, void *arg1) {
 }
 
 u32 HSD_AllocateFifo(s32 arg0) {
-    extern s32 OSGetArenaLo(void);
-    extern s32 OSGetArenaHi(void);
-    extern void OSSetArenaLo(s32);
-    extern u32 OSAllocFromHeap(s32, s32);
-    extern s32 __OSCurrHeap;
     u32 ret;
     u32 lo;
     u32 hi;
-    lo = (OSGetArenaLo() + 0x1F) & ~0x1F;
-    hi = OSGetArenaHi() & ~0x1F;
+    lo = ((u32) OSGetArenaLo() + 0x1F) & ~0x1F;
+    hi = (u32) OSGetArenaHi() & ~0x1F;
     if (lo == 0 && hi == 0) {
-        ret = OSAllocFromHeap(__OSCurrHeap, arg0);
+        ret = (u32) OSAllocFromHeap(__OSCurrHeap, arg0);
         if (ret == 0) {
             HSD_Panic("initialize.c", 0x128, "cannot allocate memory for gx fifo.\n");
         }
     } else {
         ret = lo;
         lo += arg0;
-        if (lo > OSGetArenaHi()) {
+        if (lo > (u32) OSGetArenaHi()) {
             HSD_Panic("initialize.c", 0x12F, "no space remains for gx fifo.\n");
         }
-        OSSetArenaLo(lo);
+        OSSetArenaLo((void *) lo);
     }
     return ret;
 }
@@ -164,25 +155,16 @@ extern u8 HSD_VIData[];
 extern s32 lbl_801FF1BC;
 extern f32 lbl_80201C3C;
 extern f32 lbl_80201C40;
-void GXInitLightAttn(void *, f32, f32, f32, f32, f32, f32);
-void GXInitLightPos(void *, f32, f32, f32);
-void GXInitLightDir(void *, f32, f32, f32);
-void GXInitLightColor(void *, s32 *);
-void GXLoadLightObjImm(void *, s32);
 void HSD_GXInit(void) {
     u8 spC[0x40];
-    s32 sp8;
-    s32 *p;
     s32 i;
-    GXInitLightPos(spC, 1.0f, 0.0f, 0.0f);
-    GXInitLightDir(spC, 1.0f, 0.0f, 0.0f);
-    GXInitLightAttn(spC, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-    p = &sp8;
-    sp8 = lbl_801FF1BC;
-    GXInitLightColor(spC, p);
+    GXInitLightPos((GXLightObj *) spC, 1.0f, 0.0f, 0.0f);
+    GXInitLightDir((GXLightObj *) spC, 1.0f, 0.0f, 0.0f);
+    GXInitLightAttn((GXLightObj *) spC, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+    GXInitLightColor((GXLightObj *) spC, *(GXColor *) &lbl_801FF1BC);
     i = 0;
     do {
-        GXLoadLightObjImm(spC, HSD_Index2LightID(i));
+        GXLoadLightObjImm((GXLightObj *) spC, HSD_Index2LightID(i));
         i++;
     } while (i < 8);
     HSD_StateInvalidate(-1);
@@ -195,33 +177,26 @@ extern s32 hsdAudioHeapSize;
 extern s32 hsdAudioHeap;
 extern s32 hsdHeapStart;
 extern s32 hsdHeapEnd;
-extern s32 OSGetArenaLo(void);
-extern s32 OSGetArenaHi(void);
-extern void OSSetArenaLo(s32);
-extern void OSSetCurrentHeap(s32);
-extern s32 OSInitAlloc(s32, s32, s32);
-extern s32 OSCreateHeap(s32, s32);
-extern s32 OSGetPhysicalMemSize(void);
 void HSD_OSInit(void) {
     s32 a, lo, b, hi;
     s32 *g = (s32 *)&lbl_801F9A68;
-    lo = OSGetArenaLo();
-    hi = OSGetArenaHi();
+    lo = (u32) OSGetArenaLo();
+    hi = (u32) OSGetArenaHi();
     g[3] = OSGetPhysicalMemSize();
-    g[4] = g[3] - OSGetArenaHi() + OSGetArenaLo() - g[5] - g[6];
-    a = OSInitAlloc(lo, hi, hsdHeapMaxNum);
-    OSSetArenaLo(a);
+    g[4] = g[3] - (u32) OSGetArenaHi() + (u32) OSGetArenaLo() - g[5] - g[6];
+    a = (s32) OSInitAlloc((void *) lo, (void *) hi, hsdHeapMaxNum);
+    OSSetArenaLo((void *) a);
     a = (a + 0x1F) & ~0x1F;
     b = hi & ~0x1F;
-    hsdAudioHeap = OSCreateHeap(a, a + hsdAudioHeapSize);
+    hsdAudioHeap = OSCreateHeap((void *) a, (void *) (a + hsdAudioHeapSize));
     a += hsdAudioHeapSize;
     hsdHeapStart = a;
     hsdHeapEnd = b;
-    hsdHeap = OSCreateHeap(a, b);
+    hsdHeap = OSCreateHeap((void *) a, (void *) b);
     OSSetCurrentHeap(hsdHeap);
     g[7] = b - a;
     HSD_ObjSetHeap(b - a, 0);
-    OSSetArenaLo(b);
+    OSSetArenaLo((void *) b);
 }
 
 void *HSD_GetHeap(void) {
@@ -247,10 +222,6 @@ extern s32 hsdPixelFormat;
 extern s32 hsdInvalidateFlags;
 extern s32 hsdZFormat;
 extern u8 HSD_VIData[];
-extern void GXSetPixelFmt(s32, s32);
-extern void GXSetFieldMode(u8, u32);
-extern void GXInvalidateVtxCache(void);
-extern void GXInvalidateTexAll(void);
 void HSD_StartRender(s32 arg0) {
     extern s32 hsdRenderPass;
     St801FAEA0 *s = (St801FAEA0 *)HSD_VIData;
@@ -307,7 +278,6 @@ void HSD_ObjDumpStat(void) {
     extern E14 lbl_8017B310;
     extern char lbl_801A6AC0[];
     extern char lbl_801FF21C;
-    extern void OSReport(const char *, ...);
     char *g = lbl_801A6AC0;
     E14 tbl = lbl_8017B310;
     int pad[3];
@@ -330,7 +300,6 @@ void HSD_ObjDumpStat(void) {
 }
 
 s32 HSD_SetInitParameter(s32 kind, ...) {
-    extern void OSReport(const char *, ...);
     extern s32 hsdInitDone;
     extern s32 hsdInitWarned;
     extern char lbl_801A6BA4[];

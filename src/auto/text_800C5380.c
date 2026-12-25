@@ -24,6 +24,10 @@
 #include "sysdolphin/baselib/particle.h"
 #include "sysdolphin/baselib/psdisp.h"
 #include "sysdolphin/baselib/state.h"
+#include "dolphin/gx.h"
+#include "dolphin/mtx.h"
+#include "stdio.h"
+#include "string.h"
 
 extern u8 gobjKindJObj;
 
@@ -40,9 +44,6 @@ static inline void unlink_node_85D0(void **p)
     next[1] = prev;
 }
 
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
-extern f32 PSVECMag(void *);
 extern f32 cos(f32);
 extern f32 sin(f32);
 typedef struct C91Item { u32 flags; u8 pad4[0x34]; void *arg; void (*func)(void *); } C91Item;
@@ -60,7 +61,6 @@ static inline void cross_C5500(V3C5500 *a, V3C5500 *b, V3C5500 *o) {
     o->x = x; o->y = y; o->z = z;
 }
 
-extern f32 PSVECMag(void *);
 
 static inline f32 fabs_bits(f32 v) {
     *(u32 *)&v &= 0x7FFFFFFF;
@@ -99,37 +99,14 @@ static inline void *gobj_get_user_data(u8 *gobj) {
 typedef union { u8 u8; u16 u16; u32 u32; s8 s8; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
-static inline void GXPosition3s8(s8 x, s8 y, s8 z) {
-    GXWGFifoF.s8 = x;
-    GXWGFifoF.s8 = y;
-    GXWGFifoF.s8 = z;
-}
-
-static inline void GXColor3u8(u8 r, u8 g, u8 b) {
-    GXWGFifoF.u8 = r;
-    GXWGFifoF.u8 = g;
-    GXWGFifoF.u8 = b;
-}
 
 
-static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
-    GXWGFifoF.f32 = x;
-    GXWGFifoF.f32 = y;
-    GXWGFifoF.f32 = z;
-}
 
-static inline void GXColor4u8(u8 r, u8 g, u8 b, u8 a) {
-    GXWGFifoF.u8 = r;
-    GXWGFifoF.u8 = g;
-    GXWGFifoF.u8 = b;
-    GXWGFifoF.u8 = a;
-}
+
 
 #define PV_80091CEC(x, y, z, r, g, b, a) \
     GXWGFifoF.f32 = x; GXWGFifoF.f32 = y; GXWGFifoF.f32 = z; \
     GXWGFifoF.u8 = r; GXWGFifoF.u8 = g; GXWGFifoF.u8 = b; GXWGFifoF.u8 = a;
-void GXBegin(u32, u32, u16);
-void GXSetLineWidth(u32, u32);
 typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
 typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 typedef struct { u8 pad0[0x98]; f32 f98; f32 f9C; f32 fA0; f32 fA4; f32 fA8; f32 fAC; } S7358B;
@@ -137,8 +114,6 @@ extern u8 gobjKindLObj;
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern u32 padAll[];
 extern f32 *sinTable;
-extern void strcpy(void *, u32 *);
-extern s32 strlen(const char *);
 extern void HSD_JObjWalkTree(void *, void *, int);
 extern char mainHeap[];
 extern int heapAlloc();
@@ -146,7 +121,6 @@ extern u8 sysWork[];
 extern s16 pauseState[];
 extern char lbl_801FD918;
 extern char lbl_801FD920;
-extern void PSMTXCopy(void *, void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
@@ -202,24 +176,12 @@ typedef struct Obj75D4 {
     Sub75D4 *arr;
 } Obj75D4;
 void modelUpdate(EOwner *p);
-extern void PSMTXCopy(void *dst, void *src);
 extern s32 gobjGetRenderPass(s32);
 extern u8 padStates[];
 extern void *memset(void *, int, u32);
-s32 sprintf(char *s, const char *fmt, ...);
-extern f32 PSVECMag(void *);
-f32 PSVECMag(void *);
-void PSVECScale(void *, void *, f32);
 extern u8 gobjKindJObj;
 extern u8 gobjKindLObj;
 extern u8 gobjKindCObj;
-extern void strcpy(void *, u32 *);
-extern void GXClearVtxDesc(void);
-extern void GXSetVtxDesc(s32, s32);
-extern void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
-extern void GXSetNumTexGens(s32);
-extern void GXSetTevOrder(s32, s32, s32, s32);
-extern void GXSetNumTevStages(s32);
 extern s32 *gobjPLinkHeads;
 extern f32 lbl_80201300;
 typedef struct PadEntry {
@@ -243,8 +205,6 @@ typedef struct FileMenu {
 } FileMenu;
 
 static inline void str_join(char *dst, char *a, char *b) {
-    extern void strcpy(void *, void *);
-    extern void strcat(void *, void *);
     strcpy(dst, a);
     strcat(dst, b);
 }
@@ -341,7 +301,7 @@ void mtxFromYAxis(f32 *out, f32 *in) {
         x[2] = 0.0f;
     }
     cross_C5500((V3C5500 *)x, (V3C5500 *)y, (V3C5500 *)x);
-    len = PSVECMag(x);
+    len = PSVECMag((Vec *) x);
     if (0.0f != len) {
         len = 1.0f / len;
         x[0] *= len;
@@ -349,7 +309,7 @@ void mtxFromYAxis(f32 *out, f32 *in) {
         x[2] *= len;
     }
     cross_C5500((V3C5500 *)x, (V3C5500 *)y, (V3C5500 *)z);
-    len = PSVECMag(z);
+    len = PSVECMag((Vec *) z);
     if (0.0f != len) {
         len = 1.0f / len;
         z[0] *= len;
@@ -368,7 +328,6 @@ void mtxFromYAxis(f32 *out, f32 *in) {
 }
 
 void mtxFromYDir(f32 *arg0, f32 *arg1) {
-    extern f32 PSVECMag(void *);
     extern f32 lbl_80201304;
     extern f32 lbl_80201318;
     extern f32 lbl_8020131C;
@@ -376,7 +335,7 @@ void mtxFromYDir(f32 *arg0, f32 *arg1) {
     V3C5500 *pc = &c;
     f32 len;
 
-    len = PSVECMag(arg1);
+    len = PSVECMag((Vec *) arg1);
     if (lbl_80201304 != len) {
         len = lbl_80201318 / len;
         pc->x = arg1[0] * len;
@@ -392,7 +351,7 @@ void mtxFromYDir(f32 *arg0, f32 *arg1) {
         a.z = lbl_80201304;
     }
     cross_C5500(&a, pc, &a);
-    len = PSVECMag(&a);
+    len = PSVECMag((Vec *) &a);
     if (lbl_80201304 != len) {
         len = lbl_80201318 / len;
         a.x *= len;
@@ -400,7 +359,7 @@ void mtxFromYDir(f32 *arg0, f32 *arg1) {
         a.z *= len;
     }
     cross_C5500(&a, pc, &b);
-    len = PSVECMag(&b);
+    len = PSVECMag((Vec *) &b);
     if (lbl_80201304 != len) {
         len = lbl_80201318 / len;
         b.x *= len;
@@ -419,7 +378,6 @@ void mtxFromYDir(f32 *arg0, f32 *arg1) {
 }
 
 void mtxFromAxisDir(f32 *arg0, s32 arg1, f32 *arg2) {
-    extern f32 PSVECMag(void *);
     V3C5500 a, b, c;
     f32 *pa = (f32 *)&a;
     V3C5500 *pb = &b;
@@ -436,7 +394,7 @@ void mtxFromAxisDir(f32 *arg0, s32 arg1, f32 *arg2) {
         b.z = 0.0f;
     }
     cross_C5500(pb, &a, pb);
-    len = PSVECMag(&b);
+    len = PSVECMag((Vec *) &b);
     if (0.0f != len) {
         len = 1.0f / len;
         b.x *= len;
@@ -444,7 +402,7 @@ void mtxFromAxisDir(f32 *arg0, s32 arg1, f32 *arg2) {
         b.z *= len;
     }
     cross_C5500(pb, &a, &c);
-    len = PSVECMag(&c);
+    len = PSVECMag((Vec *) &c);
     if (0.0f != len) {
         len = 1.0f / len;
         c.x *= len;
@@ -550,7 +508,7 @@ void modelSetupMtx(EOwner *p) {
     if (p->slots != NULL) {
         s = p->slots;
         if (*(void **)((char *)s + 0xA8) != NULL) {
-            PSMTXCopy(*(char **)((char *)s + 0xA8) + 0x44, (char *)p + 0x6C);
+            PSMTXCopy((f32 (*)[4]) (*(char **)((char *)s + 0xA8) + 0x44), (f32 (*)[4]) ((char *)p + 0x6C));
         }
     }
 }
@@ -903,8 +861,8 @@ void fxViewCamCreate(void) {
     v[0] = cos(lbl_80201308 * *(f32 *)(p + 8)) * cos(lbl_80201308 * *(f32 *)(p + 0xC));
     v[1] = sin(lbl_80201308 * *(f32 *)(p + 8));
     v[2] = cos(lbl_80201308 * *(f32 *)(p + 8)) * sin(lbl_80201308 * *(f32 *)(p + 0xC));
-    PSVECScale(v, v, *(f32 *)(p + 0x10));
-    PSVECAdd(p + 0x20, v, p + 0x14);
+    PSVECScale((Vec *) v, (Vec *) v, *(f32 *)(p + 0x10));
+    PSVECAdd((Vec *) (p + 0x20), (Vec *) v, (Vec *) (p + 0x14));
     HSD_CObjSetEyePosition((void *) r, (s32) (p + 0x14));
     HSD_CObjSetInterest((void *) r, (s32) (p + 0x20));
     GObj_SetupGXLink(GObj_Create(0xC, 0xB, 0), fxViewDrawTarget, 0xC, 0);
@@ -937,8 +895,6 @@ void fxViewCamUpdate(u8 *arg0) {
     extern f64 pow(f32, f64);
     extern f32 cos(f32);
     extern f32 sin(f32);
-    extern void PSVECScale(void *, void *, f32);
-    extern void PSVECAdd(void *, void *, void *);
     f32 v[3];
     f32 pad[5];
     f32 speed;
@@ -991,14 +947,14 @@ void fxViewCamUpdate(u8 *arg0) {
         v[0] = cos(lbl_80201308 * cam->pitch) * cos(lbl_80201308 * (lbl_8020136C + cam->yaw));
         v[1] = sin(lbl_80201308 * (lbl_8020136C + cam->pitch));
         v[2] = cos(lbl_80201308 * cam->pitch) * sin(lbl_80201308 * (lbl_8020136C + cam->yaw));
-        PSVECScale(v, v, cam->dist);
-        PSVECAdd(cam->eye, v, cam->interest);
+        PSVECScale((Vec *) v, (Vec *) v, cam->dist);
+        PSVECAdd((Vec *) cam->eye, (Vec *) v, (Vec *) cam->interest);
     } else {
         v[0] = cos(lbl_80201308 * cam->pitch) * cos(lbl_80201308 * cam->yaw);
         v[1] = sin(lbl_80201308 * cam->pitch);
         v[2] = cos(lbl_80201308 * cam->pitch) * sin(lbl_80201308 * cam->yaw);
-        PSVECScale(v, v, cam->dist);
-        PSVECAdd(cam->interest, v, cam->eye);
+        PSVECScale((Vec *) v, (Vec *) v, cam->dist);
+        PSVECAdd((Vec *) cam->interest, (Vec *) v, (Vec *) cam->eye);
     }
     HSD_CObjSetEyePosition((void *) cobj, (s32) cam->eye);
     HSD_CObjSetInterest((void *) cobj, (s32) cam->interest);
@@ -1026,6 +982,8 @@ static inline f32 *cobj_get_interest(s32 cobj) {
 }
 
 void fxViewDrawTarget(void) {
+    /* the unused stack space below the colours does not come out with GXColor by value */
+    extern void GXSetChanAmbColor(s32, s32 *);
     s32 m[12];
     s32 a[2];
     s32 obj = HSD_CObjGetCurrent();
@@ -1043,7 +1001,7 @@ void fxViewDrawTarget(void) {
     GXSetZMode(0, 7, 0);
     GXSetBlendMode(1, 4, 6, 5);
     HSD_CObjGetViewingMtx(obj, m);
-    GXLoadPosMtxImm(m, 0);
+    GXLoadPosMtxImm((f32 (*)[4]) m, 0);
     GXSetCurrentMtx(0);
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
@@ -1114,11 +1072,6 @@ void fxViewGridCreate(void) {
 }
 
 void fxViewGridDraw(void) {
-    M2C_UNK GXSetTevOp(M2C_UNK, M2C_UNK);
-    M2C_UNK GXLoadPosMtxImm(f32 (*)[4], M2C_UNK);
-    M2C_UNK GXSetCurrentMtx(M2C_UNK);
-    M2C_UNK GXSetBlendMode(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK GXSetZMode(M2C_UNK, M2C_UNK, M2C_UNK);
     f32 mtx[3][4];
     V3C5500 b, a;
     V3C5500 *pa = &a;
@@ -1174,7 +1127,6 @@ void fxViewFileCreate(void) {
     extern char lbl_80199848[];
     extern char lbl_801FEE38;
     void *heapAlloc(void *, s32);
-    void strcpy(void *, void *);
     void *memset(void *, s32, u32);
     s32 fxViewFileUpdate();
     char *p = heapAlloc(mainHeap, 0x2D0);
@@ -1198,7 +1150,6 @@ s32 fxViewFileUpdate(FileMenu *menu) {
     extern s32 DVDOpenDir(void *, void *);
     extern s32 DVDReadDir(void *, void *);
     extern void DVDCloseDir(void *);
-    extern void strcpy(void *, void *);
     DVDDir dir;
     DVDDirEntry entry;
     char path[0x78];
@@ -1916,8 +1867,6 @@ void fxViewEditColor(u8 *arg0) {
 }
 
 void fxViewModelDraw(void *arg0, s32 arg1) {
-    M2C_UNK GXSetBlendMode(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK GXSetZMode(M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK HSD_JObjDispAll(s32, M2C_UNK, s32, M2C_UNK);
     s32 gobjGetRenderPass(s32);
     s32 temp_r31;
@@ -2150,7 +2099,6 @@ void fxViewControlFree(char *arg0) {
     heapFree(mainHeap, (s32)arg0);
 }
 
-extern s32 strcmp(const char *, void *);
 
 static inline void linkItem(s32 *list, char *item) {
     *(char **)(list[3] + 4) = item + 4;
@@ -2165,8 +2113,6 @@ s32 fxViewAddControl(s32 arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
     extern s32 **fxViewControlPool;
     extern char lbl_801FEE88;
     extern char *gobjFindInLink(s32, s32);
-    extern void strcpy(void *, const char *);
-    extern void sprintf(void *, void *, s32, s32, s32, ...);
     char *name = arg1;
     char *item;
     s32 *list;

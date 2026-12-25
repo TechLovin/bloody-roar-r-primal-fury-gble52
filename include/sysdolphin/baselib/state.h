@@ -12,14 +12,14 @@ void HSD_SetMaterialShininess(f32 farg0);
 void HSD_StateSetLineWidth(u8 arg0, s32 arg1);
 void HSD_StateSetCullMode(s32 arg0);
 void HSD_StateSetBlendMode(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-u8 HSD_StateSetZMode(s32 arg0, s32 arg1, s32 arg2);
+void HSD_StateSetZMode(s32 arg0, s32 arg1, s32 arg2);
 void HSD_StateSetPointSize(u8 arg0, s32 arg1);
 void HSD_StateSetAlphaCompare(s32 arg0, u8 arg1, s32 arg2, s32 arg3, u8 arg4);
-u8 HSD_StateSetColorUpdate(s32 arg0);
-u8 HSD_StateSetAlphaUpdate(s32 arg0);
-u8 HSD_StateSetDstAlpha(s32 arg0, u8 arg1);
-u8 HSD_StateSetZCompLoc(s32 arg0);
-u8 HSD_StateSetDither(s32 arg0);
+void HSD_StateSetColorUpdate(s32 arg0);
+void HSD_StateSetAlphaUpdate(s32 arg0);
+void HSD_StateSetDstAlpha(s32 arg0, u8 arg1);
+void HSD_StateSetZCompLoc(s32 arg0);
+void HSD_StateSetDither(s32 arg0);
 void HSD_StateInvalidate(s32 arg0);
 
 #endif

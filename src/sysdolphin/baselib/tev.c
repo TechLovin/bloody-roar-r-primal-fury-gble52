@@ -3,15 +3,13 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/objalloc.h"
 #include "sysdolphin/baselib/tev.h"
+#include "dolphin/gx.h"
 
 extern s32 lbl_801A5AF0[];
 extern s32 tevAmbReload[2];
 extern s32 tevMatReload[2];
 typedef struct { s32 a; s32 b; } Pair8;
 typedef struct { s32 a; s32 b; s32 flag; } Ent12;
-typedef struct {
-    u8 r, g, b, a;
-} GXColor;
 typedef struct _HSD_Chan {
     struct _HSD_Chan *next;
     s32 chan;
@@ -83,9 +81,6 @@ void *HSD_ChanGetAllocData(void) {
     return chanAllocData;
 }
 
-void GXSetChanAmbColor(s32, GXColor);
-void GXSetChanMatColor(s32, GXColor);
-void GXSetChanCtrl(s32, u8, s32, s32, s32, s32, s32);
 
 static inline s32 diffColorRGBA(GXColor *a, GXColor *b) {
     u32 *pa = (u32 *)a;
@@ -182,7 +177,6 @@ mat_done:
 }
 
 void HSD_StateSetNumChans(s32 arg0) {
-    M2C_UNK GXSetNumChans(u8);
     extern s32 stateNumChans;
     if ((s32) stateNumChans != arg0) {
         GXSetNumChans((u8) arg0);
@@ -242,15 +236,6 @@ void HSD_StateSetNumTevStages(void) {
     stateNumTevStages = 0;
 }
 
-void GXSetTevOp(s32, s32);
-void GXSetTevColorIn(s32, s32, s32, s32, s32);
-void GXSetTevAlphaIn(s32, s32, s32, s32, s32);
-void GXSetTevColorOp(s32, s32, s32, s32, u8, s32);
-void GXSetTevAlphaOp(s32, s32, s32, s32, u8, s32);
-void GXSetTevKColorSel(s32, s32);
-void GXSetTevKAlphaSel(s32, s32);
-void GXSetTevSwapMode(s32, s32, s32);
-void GXSetTevOrder(s32, s32, s32, s32);
 void HSD_SetupTevStage(S_8013D7D8 *a) {
     s32 pad[2];
     GXSetTevOrder(a->stage, a->coord, a->map, a->color);
@@ -380,11 +365,10 @@ s32 HSD_TevStage2Num(u32 arg0) {
 }
 
 void HSD_SetTevRegAll(void) {
-    extern void GXSetTevColorS10(s32, Pair8);
     u32 i;
     for (i = 0; i < 4; i++) {
         if (tevreg[i].flag != 0) {
-            GXSetTevColorS10(HSD_SetTevRegAll_map(i), *(Pair8 *)&tevreg[i]);
+            GXSetTevColorS10(HSD_SetTevRegAll_map(i), *(GXColorS10 *) &tevreg[i]);
             tevreg[i].flag = 0;
         }
     }

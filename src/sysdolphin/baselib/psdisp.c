@@ -8,13 +8,14 @@
 #include "sysdolphin/baselib/psdisptev.h"
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/util.h"
+#include "dolphin/gx.h"
+#include "dolphin/mtx.h"
+#include "dolphin/os.h"
+#include "math.h"
 
-extern void GXSetVtxDesc(s32, s32);
-extern void GXClearVtxDesc(void);
 f32 cos(f32);
 f32 sin(f32);
 void setVtxDesc(s32 arg0) {
-    M2C_UNK GXSetVtxDesc(M2C_UNK, M2C_UNK);
     GXClearVtxDesc();
     switch (arg0) {                                 /* irregular */
     case 0:
@@ -161,22 +162,9 @@ void getColorMatAmb(void *arg0, void *arg1, void *arg2) {
     M2C_FIELD(arg2, u8 *, 3) = (u8) M2C_FIELD(arg0, u8 *, 0x7F);
 }
 
-typedef f32 Mtx[3][4];
-typedef struct Vec {
-    f32 x, y, z;
-} Vec;
 typedef struct MtxCopy {
     Mtx m;
 } MtxCopy;
-typedef struct GXColor {
-    u8 r, g, b, a;
-} GXColor;
-typedef struct GXTexObj {
-    u32 dummy[8];
-} GXTexObj;
-typedef struct GXTlutObj {
-    u32 dummy[3];
-} GXTlutObj;
 
 typedef struct HSD_Tlut {
     void *lut;
@@ -278,52 +266,13 @@ extern GXColor psAmbColor;  /* ambient */
 extern GXColor psTevColor0;  /* TEVREG0 */
 extern GXColor psTevColor1;  /* TEVREG1 */
 extern GXColor psTevColor2;  /* TEVREG2 */
-typedef enum GXPosNrmMtx {
-    GX_PNMTX0 = 0,
-    GX_PNMTX1 = 3
-} GXPosNrmMtx;
 extern GXPosNrmMtx psCurrentMtx; /* current matrix */
 
 extern f32 atan2(f32, f32);
 extern double __frsqrte(double);
-extern float __fabsf(float);
-extern void OSReport(const char *, ...);
 extern void particleSort(s32, HSD_Particle **, HSD_Particle **);
 extern void HSD_FogSet(void *);
 extern u8 *HSD_LObjGetActiveByID(s32);
-extern void PSMTXInverse(Mtx, Mtx);
-extern void PSMTXConcat(Mtx, Mtx, Mtx);
-extern void PSMTXCopy(Mtx, Mtx);
-extern void PSMTXIdentity(Mtx);
-extern void PSMTXScale(Mtx, f32, f32, f32);
-extern void PSMTXRotAxisRad(Mtx, Vec *, f32);
-extern void GXGetProjectionv(f32 *);
-extern void GXSetChanMatColor(s32, GXColor);
-extern void GXSetChanAmbColor(s32, GXColor);
-extern void GXSetTevColor(s32, GXColor);
-extern void GXSetZCompLoc(s32);
-extern void GXLoadPosMtxImm(Mtx, u32);
-extern void GXSetCurrentMtx(u32);
-extern void GXEnableTexOffsets(s32, s32, s32);
-extern void GXSetCullMode(s32);
-extern void GXSetArray(s32, void *, u8);
-extern void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
-extern void GXSetBlendMode(s32, s32, s32, s32);
-extern void GXSetAlphaCompare(s32, u8, s32, s32, u8);
-extern void GXSetNumChans(u8);
-extern void GXSetChanCtrl(s32, s32, s32, s32, s32, s32, s32);
-extern void GXSetZMode(s32, s32, s32);
-extern void GXLoadTexMtxImm(Mtx, u32, s32);
-extern void GXSetTexCoordGen2(s32, s32, s32, u32, s32, u32);
-extern void GXInitTlutObj(GXTlutObj *, void *, s32, u16);
-extern void GXLoadTlut(GXTlutObj *, u32);
-extern void GXInitTexObj(GXTexObj *, void *, u16, u16, s32, s32, s32, s32);
-extern void GXInitTexObjCI(GXTexObj *, void *, u16, u16, s32, s32, s32, s32, u32);
-extern void GXInitTexObjLOD(GXTexObj *, s32, s32, f32, f32, f32, s32, s32, s32);
-extern void GXLoadTexObj(GXTexObj *, s32);
-extern void GXSetLineWidth(u8, s32);
-extern void GXSetPointSize(u8, s32);
-extern void GXBegin(s32, s32, u16);
 
 static Mtx viewMtx;
 static Mtx viewInv;
@@ -342,29 +291,11 @@ static u8 texCoords[16][2] __attribute__((aligned(32))) = {
     { 1, 0 }, { 1, 1 }, { 0, 1 }, { 0, 0 },
 };
 
-static inline void GXPosition3f32(f32 x, f32 y, f32 z) {
-    GXWGFifoF.f32 = x;
-    GXWGFifoF.f32 = y;
-    GXWGFifoF.f32 = z;
-}
 
-static inline void GXColor4u8(u8 r, u8 g, u8 b, u8 a) {
-    GXWGFifoF.u8 = r;
-    GXWGFifoF.u8 = g;
-    GXWGFifoF.u8 = b;
-    GXWGFifoF.u8 = a;
-}
 
-static inline void GXTexCoord1x8(u8 i) {
-    GXWGFifoF.u8 = i;
-}
 
-static inline void GXTexCoord2f32(f32 s, f32 t) {
-    GXWGFifoF.f32 = s;
-    GXWGFifoF.f32 = t;
-}
 
-static inline f32 sqrtf(f32 x) {
+static inline f32 ps_sqrtf(f32 x) {
     volatile f32 y;
     if (x > 0.0f) {
         f64 guess = __frsqrte((f64) x);
@@ -377,7 +308,7 @@ static inline f32 sqrtf(f32 x) {
     return x;
 }
 
-static inline f32 fabsf(f32 x) {
+static inline f32 ps_fabsf(f32 x) {
     *(u32 *) &x &= 0x7FFFFFFF;
     return x;
 }
@@ -427,7 +358,7 @@ static inline void getVtxColor(HSD_Particle *p, GXColor *color) {
         yy *= yy;                                                                                               \
         zz = (m)[2][i];                                                                                         \
         zz *= zz;                                                                                               \
-        len = sqrtf(xx + yy + zz);                                                                              \
+        len = ps_sqrtf(xx + yy + zz);                                                                              \
     }
 
 /* The matrix of a joint's scale, rotation and translation. */
@@ -775,7 +706,7 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
                   dy = pm[1][0] * p->vel.x + pm[1][1] * p->vel.y + pm[1][2] * p->vel.z;
               }
         }
-        if (fabsf(dy) < 1.17549435e-38f) {
+        if (ps_fabsf(dy) < 1.17549435e-38f) {
                           if (-dx >= 0.0f) {
                 angle = 1.5707963705062866f;
             } else {
@@ -791,7 +722,7 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
         angle = p->rotate;
     }
 
-    if (fabsf(angle) > 0.01) {
+    if (ps_fabsf(angle) > 0.01) {
         f32 c = cos(angle);
         f32 s = sin(angle);
                   Vec old;
@@ -839,12 +770,12 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
             }
         } else {
             f32 fade = 255.0f * (1.0f - p->trail);
-            f32 len = sqrtf(bx * bx + by * by);
+            f32 len = ps_sqrtf(bx * bx + by * by);
                           f32 stretch;
 
             f32 *vtx;
             u32 n;
-            if (fabsf(len) < 1.17549435e-38f) {
+            if (ps_fabsf(len) < 1.17549435e-38f) {
                 return;
             }
                                         diff.x = x - px;
@@ -853,7 +784,7 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
               diff.x *= diff.x;
               diff.y *= diff.y;
               diff.z *= diff.z;
-              stretch = sqrtf(diff.x + diff.y + diff.z) / len;
+              stretch = ps_sqrtf(diff.x + diff.y + diff.z) / len;
             if (stretch < 1.0f) {
                 stretch = 1.0f;
             }
@@ -1021,7 +952,7 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
             dx = projView[0][0] * p->vel.x + projView[0][1] * p->vel.y + projView[0][2] * p->vel.z;
             dy = projView[1][0] * p->vel.x + projView[1][1] * p->vel.y + projView[1][2] * p->vel.z;
         }
-        if (fabsf(dy) < 1.17549435e-38f) {
+        if (ps_fabsf(dy) < 1.17549435e-38f) {
             if (dx >= 0.0f) {
                 angle = 1.5707963705062866f;
             } else {
@@ -1037,7 +968,7 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
         angle = p->rotate;
     }
 
-    if (fabsf(angle) > 0.01) {
+    if (ps_fabsf(angle) > 0.01) {
         Mtx rot;
         Vec axis;
                           Vec a;
@@ -1104,10 +1035,10 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
             }
         } else {
             f32 fade = 255.0f * (1.0f - p->trail);
-            f32 len = sqrtf(bx * bx + by * by + bz * bz);
+            f32 len = ps_sqrtf(bx * bx + by * by + bz * bz);
                                                           f32 *vtx;
                 u32 n;
-                if (fabsf(len) < 1.17549435e-38f) {
+                if (ps_fabsf(len) < 1.17549435e-38f) {
                     return;
                 }
                 {
@@ -1119,7 +1050,7 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
                     diff.x *= diff.x;
                     diff.y *= diff.y;
                     diff.z *= diff.z;
-                    len = sqrtf(diff.x + diff.y + diff.z) / len;
+                    len = ps_sqrtf(diff.x + diff.y + diff.z) / len;
                 }
               if (len < 1.0f) {
                   len = 1.0f;

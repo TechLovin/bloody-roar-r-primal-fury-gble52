@@ -8,6 +8,9 @@
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/gobjuserdata.h"
 #include "sysdolphin/baselib/random.h"
+#include "dolphin/dtk.h"
+#include "dolphin/gx.h"
+#include "dolphin/mtx.h"
 
 typedef struct FxSegA {
     u32 flags; u8 pad4[0x28]; f32 unk2C; u8 pad30[8]; f32 **nodes; f32 *unk3C; f32 *lens; s16 count; u8 pad46[4]; s16 unk4A; u8 pad4C[8]; f32 unk54; f32 unk58; f32 unk5C; f32 unk60;
@@ -15,7 +18,6 @@ typedef struct FxSegA {
 typedef struct FxSegB {
     s16 unk0; s16 unk2; u8 pad4[0xC]; FxSegA *owner; f32 speed; f32 unk18; u32 unk1C; f32 *unk20; f32 *unk24; f32 *unk28; f32 unk2C; f32 unk30; f32 unk34; s16 *unk38; s16 maxPoints; s16 count; s16 head;
 } FxSegB;
-extern f32 PSVECMag(void *);
 
 typedef struct E5B4C_It { s16 a; s16 b; u8 p0[0x10]; f32 speed; f32 f18; s32 i1C; f32 *p20; f32 *p24; f32 *p28; f32 f2C; f32 f30; u8 p1[4]; s16 *p38; u8 p2[2]; s16 count; s16 head; } E5B4C_It;
 typedef struct E5B4C_Node { E5B4C_It *it; u8 p[4]; struct E5B4C_Node *next; } E5B4C_Node;
@@ -27,7 +29,6 @@ typedef struct E5B4C_G { u8 p[0x54]; s32 msgTarget; u32 msg; } E5B4C_G;
 
 typedef struct Pt_E53D0 { u8 pad[0xC]; f32 x, y, z; } Pt_E53D0;
 typedef struct Node_E53D0 { Pt_E53D0 *p; u32 pad; struct Node_E53D0 *next; } Node_E53D0;
-extern f32 PSVECMag(void *);
 extern f32 lbl_80201504;
 extern f32 lbl_80201508;
 
@@ -36,7 +37,6 @@ extern f32 lbl_80201508;
 #define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
 
 void *fxBoltAddBranch();
-extern f32 PSVECMag(void *);
 typedef struct E5Node {
     s16 f0;
     s16 f2;
@@ -91,7 +91,6 @@ typedef struct E59AC {
     s32 unk0; s32 state; s32 unk8; E59AC_Node *unkC; E59AC_Node *unk10; s32 gobj; s32 *owner; s32 targetNo;
     s32 pad20; s32 unk24; u8 pad28[0x1C]; s16 unk44; s16 unk46; s16 unk48; s16 unk4A; u8 pad4C[0x1C]; s32 unk68; u8 pad6C[4];
 } E59AC;
-extern f32 PSVECMag(void *);
 typedef struct E4388 {
     s32 flags;
     s32 unk4;
@@ -118,7 +117,6 @@ typedef struct E4388 {
 
 #define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
 
-void GXBegin(u32, u32, u16);
 typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
 typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 unk8; s32 unkC; } AllocNode;
@@ -128,33 +126,18 @@ extern char mainHeap[];
 extern int heapAlloc();
 extern u8 sysWork[];
 extern s16 pauseState[];
-extern void PSMTXIdentity(void *);
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
 extern void heapFree(void *, s32);
-void PSMTXIdentity(void *);
 extern void *memset(void *, int, u32);
-extern f32 PSVECMag(void *);
-f32 PSVECMag(void *);
-extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-extern void GXSetCullMode(s32);
-extern void GXClearVtxDesc(void);
-extern void GXSetVtxDesc(s32, s32);
-extern void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
-extern void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
-extern void GXSetNumTexGens(s32);
-extern void GXSetTevOrder(s32, s32, s32, s32);
-extern void GXSetNumTevStages(s32);
-extern void GXLoadTexMtxImm(void *, s32, s32);
 s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
 void fxTexLoad(s32 a0, s32 arg1, s32 arg2, s32 arg3);
 extern E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern E4388 *fxBoltCreate(s32, s32 *, s32, u32, u32);
 extern void fxTexLoad(s32, s32, s32, s32);
 extern void *memset(void *, int, unsigned long);
-extern f32 PSVECMag(void *);
 
 typedef struct BoltVec { f32 x, y, z; } BoltVec;
 typedef struct BoltPoint { struct BoltPoint *self; struct BoltPoint *prev; struct BoltPoint *next; BoltVec pos; } BoltPoint;
@@ -201,7 +184,7 @@ static inline void vecScale_E4C50(BoltVec *in, BoltVec *out, f32 s) {
 }
 
 static inline void vecNormalize_E4C50(BoltVec *in, BoltVec *out) {
-    f32 len = PSVECMag(in);
+    f32 len = PSVECMag((Vec *) in);
     if (0.0f != len) {
         vecScale_E4C50(in, out, 1.0f / len);
     }
@@ -341,7 +324,7 @@ static inline f32 segLength_E61FC(FxSegA *a, u32 i) {
     mtxGetPos_E61FC(a->nodes[i], (BoltVec *)&from);
     mtxGetPos_E61FC(a->nodes[i + 1], (BoltVec *)&to);
     vecSub_E4768((BoltVec *)&to, (BoltVec *)&from, (BoltVec *)&from);
-    len = PSVECMag(from);
+    len = PSVECMag((Vec *) from);
     a->lens[i] = len;
     return len;
 }
@@ -495,7 +478,7 @@ s32 fxBoltTask(u8 *p, u32 flags) {
             *(f32 *)(p + 0x70) = 1.0f;
             *(f32 *)(p + 0x74) = 0.0f;
         } else {
-            PSMTXMultVecSR(*(void **)(p + 0x44), p + 0x54, p + 0x6C);
+            PSMTXMultVecSR(*(void **)(p + 0x44), (Vec *) (p + 0x54), (Vec *) (p + 0x6C));
         }
     }
     if (!(*(u32 *)p & 0x800000)) {
@@ -509,7 +492,7 @@ s32 fxBoltTask(u8 *p, u32 flags) {
             *(f32 *)(p + 0x68) = *(f32 *)(p + 0x68) + *(f32 *)(p + 0x50);
         }
         if (*(u32 *)p & 0x100000) {
-            PSMTXMultVecSR(*(void **)(p + 0x44), p + 0x54, p + 0x6C);
+            PSMTXMultVecSR(*(void **)(p + 0x44), (Vec *) (p + 0x54), (Vec *) (p + 0x6C));
         }
         while (*(s16 *)(p + 0x84) != 0 && (v = *(s16 *)(p + 0x88) - 1, *(s16 *)(p + 0x88) = v, v < 0)) {
             *(s16 *)(p + 0x88) = *(s16 *)(p + 0x86);
@@ -539,7 +522,6 @@ s32 fxBoltTask(u8 *p, u32 flags) {
 }
 
 void *fxBoltAddBranch(u8 *owner, Bolt *parent, BoltParam *param) {
-    extern void PSMTXMultVecSR(void *, void *, void *);
     extern void **fxBoltPool;
     extern void **fxBoltEntryPool;
     Bolt *bolt;
@@ -606,7 +588,7 @@ void *fxBoltAddBranch(u8 *owner, Bolt *parent, BoltParam *param) {
             s32 min = *(s32 *)(owner + 0x78);
             vecFromPolar(&dir.x, randRangeInt(min, *(s32 *)(owner + 0x7C)), ang);
         }
-        PSMTXMultVecSR(bolt->mtx, &dir, &dir);
+        PSMTXMultVecSR(bolt->mtx, (Vec *) &dir, (Vec *) &dir);
         mtxFromYDir(bolt->mtx[0], &dir.x);
     } else {
         s32 max = param->max;
@@ -687,7 +669,6 @@ void fxBoltRemoveBranch(void *arg0) {
 }
 
 void fxBoltUpdateBranch(void *arg0) {
-    extern void PSMTXMultVecSR(void *, void *, void *);
     BoltPoint *pt;
     BoltPoint *prev;
     u8 *owner;
@@ -712,7 +693,7 @@ void fxBoltUpdateBranch(void *arg0) {
             BoltPoint *to;
             randSpread_E4C50(owner, &ang);
             vecFromPolar(&dir.x, (s32)(182.04445f * ang), (s32)(182.04445f * randRange_E4C50(180.0f, -180.0f)));
-            PSMTXMultVecSR(bolt->mtx, &dir, &v);
+            PSMTXMultVecSR(bolt->mtx, (Vec *) &dir, (Vec *) &v);
             vecNormalize_E4C50(&v, &dir);
             vecScale_E4C50(&dir, &v, randScaled_E4C50(param->length, 0.5f));
             from = prev->self;
@@ -742,19 +723,14 @@ void fxBoltUpdateBranch(void *arg0) {
 void fxBoltSetupGX(s32 arg0) {
     extern s32 lbl_801FEED0;
     extern s32 lbl_801FEED4;
-    extern void PSMTXIdentity(s32 *);
     s32 sp14[12];
-    s32 sp10;
-    s32 spC;
     u32 temp_r3;
 
     GXSetNumChans(1);
     GXSetChanCtrl(0, 0, 0, 0, 0, 2, 2);
     GXSetChanCtrl(2, 0, 0, 1, 0, 2, 2);
-    sp10 = lbl_801FEED0;
-    GXSetChanAmbColor(4, &sp10);
-    spC = lbl_801FEED4;
-    GXSetChanMatColor(0, &spC);
+    GXSetChanAmbColor(4, *(GXColor *) &lbl_801FEED0);
+    GXSetChanMatColor(0, *(GXColor *) &lbl_801FEED4);
     temp_r3 = arg0 & 1;
     if ((temp_r3 != 0) && (arg0 & 2)) {
         GXSetZMode(1, 1, 1);
@@ -778,10 +754,10 @@ void fxBoltSetupGX(s32 arg0) {
     GXSetZCompLoc(1);
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    PSMTXIdentity(sp14);
-    GXLoadTexMtxImm(sp14, 0x1E, 1);
+    PSMTXIdentity((f32 (*)[4]) sp14);
+    GXLoadTexMtxImm((f32 (*)[4]) sp14, 0x1E, 1);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp14);
-    GXLoadPosMtxImm(sp14, 0);
+    GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
     fogOff();
@@ -812,7 +788,7 @@ void fxBoltGXProc(u8 *arg0, u32 arg1) {
         v[1] = a[1] - b[1];
         v[2] = a[2] - b[2];
         {
-            f32 len = PSVECMag(v);
+            f32 len = PSVECMag((Vec *) v);
             if (0.0f != len) {
                 f32 inv = 1.0f / len;
                 v[0] *= inv;
@@ -872,7 +848,7 @@ void fxBoltDraw(Bolt *bolt, BoltVec *dir) {
         vecAddPoint_E53D0((BoltVec *)&left, pt, (BoltVec *)&left);
         vecAddPoint_E53D0((BoltVec *)&right, pt, (BoltVec *)&right);
         if (!(side++ & 1)) {
-            f32 len = PSVECMag(delta) / width;
+            f32 len = PSVECMag((Vec *) delta) / width;
             s0 = *(f32 *)(owner + 0x18);
             s1 = 0.4f * texLength_E53D0(len);
             s1 = s0 + (s1 < 0.0f ? 0.0f : s1 > 0.4f ? 0.4f : s1);
@@ -1276,6 +1252,9 @@ void fxSparkMove(FxSegA *a, FxSegB *b) {
 extern s32 lbl_801FEED8;
 extern s32 lbl_801FEEDC;
 void fxSparkSetupGX(void) {
+    /* the unused stack space below the colours does not come out with GXColor by value */
+    extern void GXSetChanAmbColor(s32, s32 *);
+    extern void GXSetChanMatColor(s32, s32 *);
     s32 sp14[12];
     s32 sp10;
     s32 spC;
@@ -1302,10 +1281,10 @@ void fxSparkSetupGX(void) {
     GXSetZCompLoc(1);
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
-    PSMTXIdentity(sp14);
-    GXLoadTexMtxImm(sp14, 0x1E, 1);
+    PSMTXIdentity((f32 (*)[4]) sp14);
+    GXLoadTexMtxImm((f32 (*)[4]) sp14, 0x1E, 1);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp14);
-    GXLoadPosMtxImm(sp14, 0);
+    GXLoadPosMtxImm((f32 (*)[4]) sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
     fogOff();
@@ -1343,7 +1322,7 @@ void fxSparkGXProc(u8 *arg0, u32 arg1) {
             v[1] = a[1] - b[1];
             v[2] = a[2] - b[2];
             {
-                f32 len = PSVECMag(v);
+                f32 len = PSVECMag((Vec *) v);
                 if (0.0f != len) {
                     f32 inv = 1.0f / len;
                     v[0] *= inv;
@@ -1364,7 +1343,6 @@ void fxSparkGXProc(u8 *arg0, u32 arg1) {
 }
 
 void fxSparkDraw(FxSegB *seg, BoltVec *dir) {
-    extern void PSMTXMultVecSR(void *, void *, void *);
     s32 next;
     FxSegA *obj = seg->owner;
     s32 cur;
@@ -1409,7 +1387,7 @@ void fxSparkDraw(FxSegB *seg, BoltVec *dir) {
     vecCross_E53D0((BoltVec *)&axis, (BoltVec *)&left, (BoltVec *)&right);
     mtxSetAxes_E6E2C(mtx, (BoltVec *)&left, (BoltVec *)&axis, (BoltVec *)&right);
     vecFromPolar(left, 0x4000, (s32)(182.04445f * seg->unk24[cur]));
-    PSMTXMultVecSR(mtx, left, right);
+    PSMTXMultVecSR(mtx, (Vec *) left, (Vec *) right);
     vecNormalize_E4C50((BoltVec *)&right, (BoltVec *)&left);
     vecScale_E4C50((BoltVec *)&left, (BoltVec *)&right, seg->unk28[cur]);
     vecScale_E4C50((BoltVec *)&axis, (BoltVec *)&left, seg->unk20[cur]);
@@ -1432,7 +1410,7 @@ void fxSparkDraw(FxSegB *seg, BoltVec *dir) {
             mtxSetAxes_E6E2C(mtx, (BoltVec *)&left, (BoltVec *)&axis, (BoltVec *)&right);
         }
         vecFromPolar(left, 0x4000, (s32)(182.04445f * seg->unk24[next]));
-        PSMTXMultVecSR(mtx, left, right);
+        PSMTXMultVecSR(mtx, (Vec *) left, (Vec *) right);
         vecNormalize_E4C50((BoltVec *)&right, (BoltVec *)&left);
         vecScale_E4C50((BoltVec *)&left, (BoltVec *)&right, seg->unk28[next]);
         vecScale_E4C50((BoltVec *)&axis, (BoltVec *)&left, seg->unk20[next]);
@@ -1442,7 +1420,7 @@ void fxSparkDraw(FxSegB *seg, BoltVec *dir) {
         next = (cur + 1) % seg->maxPoints;
         vecSub_E4768((BoltVec *)&curPt, (BoltVec *)&prevPt, (BoltVec *)&left);
         if (!(i & 1)) {
-            f32 len = PSVECMag(left) / width;
+            f32 len = PSVECMag((Vec *) left) / width;
             s0 = obj->unk2C;
             s1 = 0.4f * texLength_E53D0(len);
             s1 = s0 + (s1 < 0.0f ? 0.0f : s1 > 0.4f ? 0.4f : s1);
