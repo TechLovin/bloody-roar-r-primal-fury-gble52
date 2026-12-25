@@ -1,28 +1,21 @@
 /* 0x8003AA6C-0x8003B800. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8001E430.h"
+#include "auto/text_800393D8.h"
+#include "auto/text_8003AA6C.h"
+#include "auto/text_8003DD68.h"
+#include "auto/text_80042844.h"
 
-void chrClearThrow(void *);
-void chrClearJpAtk(void *);
-void cmdClear(s16 *);
-void chrClearSpAtk(u8 *);
 typedef struct { u8 pad[0x88]; u16 buf[16]; s16 head; s16 tail; s16 idle; } InputHist;
-extern u16 inputMapButtons(void *, s32);
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-extern s32 dbgPrintf(const char *, ...);
 extern s16 optionData[];
 extern s16 dbgOptions[];
-s32 dbgPrintf(const char *fmt, ...);
-void cmdClearStates(s16 *p);
 extern u8 saveData[];
-void cmdClearStates(s16 *p);
 extern u8 saveData[];
 extern s16 optionData[];
 extern s16 dbgOptions[];
-void cmdClear(s16 *base);
-extern void playerInitSelection();
-extern void fn_8003B7E0(u8 *, s32);
-u16 inputMapButtons(void *p, s32 arg1);
 typedef struct { u32 on[16]; u32 off[16]; u32 idle; u32 count; } InputTimer;
 
 static inline void InputHist_Init(u8 *p) {
@@ -37,7 +30,6 @@ static inline void InputHist_Init(u8 *p) {
 }
 
 void inputInit(u8 *arg0, s32 unused) {
-    extern void cmdResetStates(void *);
     InputTimer *t = (InputTimer *)(arg0 + 0x2BC);
     s16 *h = (s16 *)(arg0 + 0x2BC);
     int i;
@@ -59,7 +51,7 @@ void inputInit(u8 *arg0, s32 unused) {
     cmdClear((s16 *)arg0);
     cmdClearStates((s16 *)(arg0 + 0x508));
     chrClearSpAtk(arg0);
-    cmdResetStates(arg0 + 0x37C);
+    cmdResetStates((s16 *) (arg0 + 0x37C));
     chrClearThrow(arg0);
     chrClearJpAtk(arg0);
 }
@@ -88,7 +80,6 @@ s32 inputCheckGuard(void *arg0, s32 arg1) {
     return r;
 }
 
-void playerInitSelection(void *, s32);
 void inputResetGuard(void *arg0) {
     char *p = arg0;
     char *q = p + 0x2BC;
@@ -210,9 +201,6 @@ static inline void updatePad(u8 *p, s32 pad) {
 }
 
 void inputUpdate(void *arg0, int arg1) {
-    u16 inputMapButtons(void *, int);
-    u16 replayInput(s32, u16, M2C_UNK);
-    s32 camGetAngleY(M2C_UNK);
     s32 *temp_r4;
     s32 base;
     s32 angle;
@@ -400,7 +388,7 @@ void fn_8003B7E0(u8 *arg0, s32 arg1) {
 
 }
 
-void playerStartFight(void *arg0) {
+void playerStartFight(void *arg0, s32 unused1) {
     M2C_FIELD(arg0, s32 *, 0x40) = 0;
     M2C_FIELD(arg0, s32 *, 0x4C) = (s32) (M2C_FIELD(arg0, s32 *, 0x4C) + 1);
     M2C_FIELD(arg0, s32 *, 0x5C) = 0;

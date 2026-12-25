@@ -1,5 +1,8 @@
 /* 0x80017E34-0x8001A544. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000EBC4.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_800B083C.h"
 
 extern f32 PSVECMag(void *);
 typedef struct Ctx2FE4 { s32 state; s32 unk4; s16 sel; s16 pad; } Ctx2FE4;
@@ -42,12 +45,6 @@ typedef struct ColObj {
     u8 pad3C[4];
 } ColObj;
 typedef struct ColList { u8 pad0[0x34]; s32 count; u8 pad38[4]; ColObj *objs; } ColList;
-s32 colSphereSphere(u8 *, u8 *, f32 *);
-s32 colSphereBox(u8 *, u8 *, f32 *);
-s32 colSphereBox2(u8 *, u8 *, f32 *);
-s32 colCapsuleSphere(u8 *, u8 *, f32 *);
-s32 colCapsuleBox(u8 *, u8 *, f32 *);
-s32 colCapsuleBox2(u8 *, u8 *, f32 *);
 extern f32 PSVECMag(void *);
 typedef struct RelocEntry {
     u32 count;
@@ -61,13 +58,8 @@ typedef struct RelocTable {
     u32 count;
     RelocEntry *entries[1];
 } RelocTable;
-extern s32 colTestSet(void *, s32, s32 *);
 typedef struct V3 { f32 x, y, z; } V3;
-extern s32 txgLoad(s32, s32);
-extern void *assetLoad(s32, s32);
-void *assetLoad(s32 arg0, s32 flags);
 extern void colProjectPointSide();
-extern void fn_8001A3A4();
 s32 colTestSet(void *list_, s32 arg1, s32 *a2) {
     ColList *arg0 = (ColList *)list_;
     s32 count = 0;
@@ -138,7 +130,6 @@ s32 colTestSet(void *list_, s32 arg1, s32 *a2) {
 s32 colSphereSphere(u8 *a, u8 *b, f32 *out) {
     extern void PSMTXMultVec(void *, f32 *, f32 *);
     extern f32 PSVECMag(void *);
-    extern void mtxMultVecSR(f32 *, void *, f32 *, f32);
     f32 va[4];
     f32 vb[4];
     f32 ra, rb;
@@ -196,7 +187,6 @@ s32 colSphereSphere(u8 *a, u8 *b, f32 *out) {
 }
 
 s32 colSphereBox(u8 *a, u8 *b, f32 *out) {
-    extern void mtxMultVecSR(f32 *, void *, f32 *, f32);
     extern void PSMTXInverse(void *, f32 *);
     extern void PSMTXMultVec(void *, f32 *, f32 *);
     extern void PSMTXMultVecSR(void *, f32 *, f32 *);
@@ -414,7 +404,6 @@ have:
 }
 
 s32 colSphereBox2(u8 *a, u8 *b, f32 *out) {
-    extern void mtxMultVecSR(f32 *, void *, f32 *, f32);
     extern void PSMTXInverse(void *, f32 *);
     extern void PSMTXMultVec(void *, f32 *, f32 *);
     extern void PSMTXMultVecSR(void *, f32 *, f32 *);
@@ -545,7 +534,6 @@ s32 colSphereBox2(u8 *a, u8 *b, f32 *out) {
 }
 
 s32 colCapsuleSphere(u8 *a, u8 *b, f32 *out) {
-    extern void mtxMultVecSR(f32 *, void *, f32 *);
     extern f32 PSVECMag(void *);
     ColObj *ca = (ColObj *)a;
     ColObj *cb = (ColObj *)b;
@@ -988,7 +976,7 @@ void colProjectPointSide(void *arg0, f32 *arg1, f32 *arg2) {
     }
 }
 
-void fn_8001A3A4(void) {
+void fn_8001A3A4(void *unused0, s32 unused1, void *unused2) {
     M2C_UNK colProjectPointSide();
     colProjectPointSide();
 }

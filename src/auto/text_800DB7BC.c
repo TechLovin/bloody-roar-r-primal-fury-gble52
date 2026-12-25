@@ -1,8 +1,19 @@
 /* 0x800DB7BC-0x800E4388. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_80013358.h"
+#include "auto/text_800C5380.h"
+#include "auto/text_800DB7BC.h"
+#include "game/d_put.h"
+#include "game/eft_main.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/gobjuserdata.h"
+#include "sysdolphin/baselib/random.h"
+#include "sysdolphin/baselib/state.h"
 
 extern f32 PSVECMag(void *);
-extern u32 HSD_Rand();
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 
@@ -40,7 +51,6 @@ static inline void Trail_VecCross(Vec_E1D48 *a, Vec_E1D48 *b, Vec_E1D48 *o) {
     o->z = z;
 }
 
-void vec2Lerp(Vec_E1D48 *out, Vec_E1D48 *a, Vec_E1D48 *b, f32 t);
 
 
 static inline f32 Trail_VecDot(Vec_E1D48 *a, Vec_E1D48 *b) {
@@ -372,47 +382,30 @@ static inline void vadd3(f32 *r, f32 *a, f32 *b) {
     r[2] = a[2] + b[2];
 }
 
-extern s32 GObj_Create(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern f32 *sinTable;
 extern char mainHeap[];
 extern int heapAlloc();
-s32 *taskCreate(s32, void *, s32);
 extern u8 sysWork[];
 extern s16 pauseState[];
 extern void PSMTXIdentity(void *);
-s32 mathAtan2(f32 x, f32 y);
 extern f32 *sinTable;
 extern f32 *sinTable;
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
-s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
-s32 taskReply(void);
-void taskDelete();
 extern void heapFree(void *, s32);
-extern void fogOff(void);
-extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
-void fogOff(void);
 void PSMTXIdentity(void *);
 extern void *memset(void *, int, u32);
 extern int abs(int);
 extern f32 PSVECMag(void *);
-extern u32 HSD_Rand();
-extern u32 HSD_Rand();
 f32 PSVECMag(void *);
-extern s32 camGetCObj();
-s32 camGetCObj();
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-extern void taskDelete();
-extern s32 *taskCreate(s32, void *, s32);
-extern void *drawScreenCopy(s32);
 extern void GXSetCullMode(s32);
 extern void GXClearVtxDesc(void);
 extern void GXSetVtxDesc(s32, s32);
 extern void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
-void *drawScreenCopy(s32 arg0);
 extern void PSMTXMultVec(void *, f32 *, f32 *);
 extern void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
 extern void GXSetNumTexGens(s32);
@@ -421,19 +414,11 @@ extern void GXLoadTexObj(void *, s32);
 extern void GXSetTevOrder(s32, s32, s32, s32);
 extern void GXSetNumTevStages(s32);
 extern void GXLoadTexMtxImm(void *, s32, s32);
-void vecFromPolarDeg(f32 *out, f32 x, f32 y);
-void mtxFromYAxis(f32 *out, f32 *in);
 extern void psStartParticle(s32, s32, s32);
 void fxTexInitObj(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3);
 void fxTexLoad(s32 a0, s32 arg1, s32 arg2, s32 arg3);
-void fxProject(char *a, char *b, f32 *c);
 extern void GXPeekZ(u16, u16, u32 *);
 
-s32 fxTestDepth(char *p, f32 *c, u32 arg2);
-extern void *fxFlareCreate();
-extern void *fxTrailMultiCreate(void *, s32, s32, s32, s32, s32);
-extern u8 *fxTrailBoltCreate(s32, s32, u8 *, s32, s32, s32);
-void *fxTrailParticleCreate(char *, s32, s32, s32);
 typedef struct E7BC {
     s32 flags; s32 state; struct E7BC *owner; s32 ownerModel; s32 gobj;
     u8 pad14[0x20]; s32 mtx; u8 pad38[0xC]; s32 points; s32 ids;
@@ -451,13 +436,9 @@ static inline E7BC *E7BC_setBuffers(E7BC *p, s32 items) {
 
 E7BC *fxTrailCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void fxTrailTask(void);
-    extern void fxTrailGXProc(void);
-    extern void fxTrailFree(void);
     extern s32 fxTrailTaskPool;
     extern f32 lbl_80201478;
-    extern s32 GObj_Create(s32, s32, s32);
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
-    extern void GObj_InitUserData(s32, s32, void *, void *);
     extern void *taskCreateFromPool(s32, void *, s32);
     extern s32 heapAlloc(void *, s32);
     s32 h;
@@ -469,7 +450,7 @@ E7BC *fxTrailCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
     h = GObj_Create(0x8000, 0x1E, 0);
     GObj_SetupGXLink(h, (void *)fxTrailGXProc, 0x14, 0xFF);
-    GObj_InitUserData(h, 0x70, (void *)fxTrailFree, p);
+    GObj_InitUserData((u8 *) h, 0x70, (void *)fxTrailFree, p);
     memset(p, 0, 0x78);
     p->flags = arg2;
     p->state = 0;
@@ -521,7 +502,6 @@ static void Trail_SplinePoint(Vec_E1D48 *prev, Vec_E1D48 *cur, Vec_E1D48 *pos, V
 s32 fxTrailTask(DB918Obj *arg0, u32 arg1) {
     extern u8 sysWork[];
     extern s16 pauseState[];
-    extern void taskReply(void);
     extern void fxTrailAddPoint(void *);
     extern void PSMTXMultVec(s32, void *, void *);
     extern void HSD_GObjFree(s32);
@@ -611,6 +591,8 @@ s32 fxTrailTask(DB918Obj *arg0, u32 arg1) {
 }
 
 void fxTrailAddPoint(Trail800D *a) {
+    extern s32 camGetCObj(); /* used differently here than in its header */
+    extern s32 fxTestDepth(char *p, f32 *c, u32 arg2); /* used differently here than in its header */
     s32 i, idx;
     s32 id = 0;
     void *mtx;
@@ -654,7 +636,6 @@ void fxTrailAddPoint(Trail800D *a) {
 
 void fxTrailSetupGX(s32 arg0, s32 *arg1) {
     extern s32 lbl_801FEEA0;
-    extern void fogOff();
     s32 sp14[12];
     s32 sp10;
     s32 temp_r3;
@@ -696,7 +677,6 @@ void fxTrailSetupGX(s32 arg0, s32 *arg1) {
 }
 
 void fxTrailGXProc(void *arg0, u32 arg1) {
-    M2C_UNK fxTrailSetupGX(s32, void *);
     M2C_UNK fxTrailDraw(s32, void *);
     M2C_UNK fxTrailDrawSingle(s32, void *);
     M2C_UNK GXSetVtxDesc(M2C_UNK, M2C_UNK);
@@ -731,7 +711,6 @@ void fxTrailGXProc(void *arg0, u32 arg1) {
 }
 
 void fxTrailDraw(char *arg0, TrailStrip *strip) {
-    extern void fxTrailDrawTip(char *, char *, f32, f32);
     Vec_E1D48 up;
     Vec_E1D48 side;
     Vec_E1D48 prevRight;
@@ -819,7 +798,6 @@ void fxTrailDraw(char *arg0, TrailStrip *strip) {
 }
 
 void fxTrailDrawSingle(char *arg0, TrailStrip *strip) {
-    extern void fxTrailDrawTip(char *, char *, f32, f32);
     f32 up[3];
     f32 side[3];
     f32 right[3];
@@ -957,14 +935,11 @@ void fxTrailDrawTip(char *arg0, char *arg1, f32 farg0, f32 farg1) {
 void fxTrailFree(char *arg0) {
     extern char mainHeap[];
     extern void heapFree(void *, s32);
-    extern void taskDelete(void *);
     heapFree(mainHeap, *(s32 *)(arg0 + 0x44));
     taskDelete(arg0);
 }
 
 extern s32 fxTrailMultiTask(D67CObj *, u32);
-void fxTrailMultiGXProc(void *arg0, u32 arg1);
-void fxTrailMultiFree(char *arg0);
 extern AllocNode **fxTrailMultiTaskPool;
 void *fxTrailMultiCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 off;
@@ -1024,8 +999,6 @@ void *fxTrailMultiCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
 s32 fxTrailMultiTask(D67CObj *arg0, u32 arg1) {
     extern u8 sysWork[];
     extern s16 pauseState[];
-    extern void taskReply(void);
-    extern void fxTrailMultiAddPoint(void *);
     extern void PSMTXMultVec(s32, void *, void *);
     extern void HSD_GObjFree(s32);
     D67CElem *e;
@@ -1095,7 +1068,7 @@ s32 fxTrailMultiTask(D67CObj *arg0, u32 arg1) {
         break;
     case 1:
         for (i = 0; i < arg0->count; i++) {
-            fxTrailMultiAddPoint(&arg0->items[i]);
+            fxTrailMultiAddPoint((char *) &arg0->items[i]);
         }
         arg0->head = (arg0->head + arg0->steps) % arg0->maxPoints;
         m = arg0->maxPoints;
@@ -1117,7 +1090,7 @@ s32 fxTrailMultiTask(D67CObj *arg0, u32 arg1) {
         /* fallthrough */
     case 0xF0:
         for (i = 0; i < arg0->count; i++) {
-            fxTrailMultiAddPoint(&arg0->items[i]);
+            fxTrailMultiAddPoint((char *) &arg0->items[i]);
         }
         arg0->head = (arg0->head + arg0->steps) % arg0->maxPoints;
         m = arg0->maxPoints;
@@ -1190,7 +1163,6 @@ void fxTrailMultiSetupGX(s32 *arg0) {
     M2C_UNK GXLoadPosMtxImm(M2C_UNK *, M2C_UNK);
     M2C_UNK GXSetCurrentMtx(M2C_UNK);
     M2C_UNK GXLoadTexMtxImm(M2C_UNK *, M2C_UNK, M2C_UNK);
-    M2C_UNK HSD_CObjGetViewingMtx(M2C_UNK, M2C_UNK *);
     M2C_UNK HSD_CObjGetCurrent();
     extern s32 lbl_801FEEA4;
     s32 sp10[12];
@@ -1256,8 +1228,6 @@ void fxTrailMultiSetupGX(s32 *arg0) {
 }
 
 void fxTrailMultiGXProc(void *arg0, u32 arg1) {
-    s32 drawScreenCopy(M2C_UNK);
-    M2C_UNK fxTrailMultiSetupGX(void *);
     M2C_UNK fxTrailMultiDraw(void *);
     M2C_UNK fxTrailMultiDrawScreen(void *);
     M2C_UNK GXSetVtxDesc(M2C_UNK, M2C_UNK);
@@ -1350,7 +1320,6 @@ static inline void Trail_Project(const V3_DE148 *p, f32 mtx[3][4], f32 *pm, f32 
 }
 void fxTrailMultiDrawScreen(O_DE148 *o) {
     extern void *HSD_CObjGetCurrent(void);
-    extern void HSD_CObjGetViewingMtx(void *, void *);
     extern void GXGetProjectionv(void *);
     extern void GXGetViewportv(void *);
     V3_DE148 p0;
@@ -1414,7 +1383,6 @@ void fxTrailMultiDrawScreen(O_DE148 *o) {
 void fxTrailMultiFree(char *arg0) {
     extern char mainHeap[];
     extern void heapFree(void *, s32);
-    extern void taskDelete(void *);
     heapFree(mainHeap, *(s32 *)(arg0 + 0x14));
     taskDelete(arg0);
 }
@@ -1463,9 +1431,7 @@ static inline Vec_E1D48 *Trail_AllocBuffers(s32 count, s32 points, s32 steps) {
 
 #pragma scheduling on
 s32 *fxTrailClawCreate(s32 arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    extern void fxTrailClawTask();
     extern void fxTrailClawGXProc();
-    extern void fxTrailClawFree();
     extern s32 fxTrailClawTaskPool;
     Vec_E1D48 *buf;
     Vec_E1D48 *next;
@@ -1673,7 +1639,6 @@ void fxTrailClawAddPoint(TrailObj *o) {
 void fxTrailClawSetupGX(s32 arg0, F9A4_Ctx *ctx) {
     extern s32 lbl_801FEEA8;
     extern s32 lbl_801FEEAC;
-    extern void fogOff();
     extern void PSMTXIdentity(s32 *);
     extern s32 HSD_CObjGetCurrent();
     s32 *arg1 = (s32 *)ctx;
@@ -1816,15 +1781,11 @@ void fxTrailClawFree(char *arg0) {
 
 E0 *fxTrailGlowCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void fxTrailGlowTask(void);
-    extern void fxTrailGlowGXProc(void);
-    extern void fxTrailGlowFree(void);
     extern char mainHeap[];
     extern s32 fxTrailGlowTaskPool;
     extern f32 lbl_80201478;
     extern void *heapAlloc(void *, s32);
-    extern s32 GObj_Create(s32, s32, s32);
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
-    extern void GObj_InitUserData(void *, s32, void *, void *);
     extern void *memset(void *, int, unsigned long);
     E1 *n;
     s32 h;
@@ -1883,7 +1844,6 @@ E0 *fxTrailGlowCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 s32 fxTrailGlowTask(E007CObj *arg0, u32 arg1) {
     extern u8 sysWork[];
     extern s16 pauseState[];
-    extern void taskReply(void);
     extern void fxTrailGlowAddPoint(void *, s32);
     extern void PSMTXMultVec(s32, void *, void *);
     extern void HSD_GObjFree(s32);
@@ -2007,7 +1967,6 @@ void fxTrailGlowAddPoint(Spline800E *a, Trail800E *b) {
 void fxTrailGlowSetupGX(s32 arg0) {
     extern s32 lbl_801FEEB0;
     extern s32 lbl_801FEEB4;
-    extern void fogOff();
     extern void PSMTXIdentity(s32 *);
     extern s32 HSD_CObjGetCurrent();
     s32 sp14[12];
@@ -2057,7 +2016,6 @@ void fxTrailGlowGXProc(u8 *arg0, u32 arg1) {
     extern f32 lbl_80201478;
     extern f32 lbl_8020147C;
     s32 HSD_CObjGetCurrent();
-    void fxTrailGlowSetupGX(s32);
     void fxTrailGlowDraw(void *, s16 *, f32 *);
     f32 PSVECMag(void *);
     void GXClearVtxDesc(void);
@@ -2065,7 +2023,6 @@ void fxTrailGlowGXProc(u8 *arg0, u32 arg1) {
     void GXSetVtxAttrFmt(s32, s32, s32, s32, s32);
     void GXSetTevOrder(s32, s32, s32, s32);
     void fxTexLoad(s32, s32, s32, s32);
-    void HSD_StateInvalidate(s32);
     f32 v[3];
     u8 *p = *(u8 **)(arg0 + 0x2c);
     u8 *g = (u8 *)HSD_CObjGetCurrent();
@@ -2180,8 +2137,6 @@ void fxTrailGlowFree(char *arg0) {
 
 u8 *fxTrailBoltCreate(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5) {
     extern void fxTrailBoltTask(void);
-    extern void fxTrailBoltGXProc(void);
-    extern void fxTrailBoltFree(void);
     extern s32 fxTrailBoltTaskPool;
     E0F10_Node *n;
     s32 h;
@@ -2240,7 +2195,6 @@ u8 *fxTrailBoltCreate(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5
 s32 fxTrailBoltTask(E10D8Obj *arg0, u32 arg1) {
     extern u8 sysWork[];
     extern s16 pauseState[];
-    extern void taskReply(void);
     extern void fxTrailBoltAddPoint(void *, void *);
     extern void PSMTXMultVec(s32, void *, void *);
     extern void HSD_GObjFree(s32);
@@ -2423,7 +2377,6 @@ void fxTrailBoltAddPoint(E0F10 *a, Trail800E *b) {
 void fxTrailBoltSetupGX(s32 *arg0) {
     extern s32 lbl_801FEEB8;
     extern s32 lbl_801FEEBC;
-    extern void fogOff();
     extern void PSMTXIdentity(s32 *);
     extern s32 HSD_CObjGetCurrent();
     s32 sp14[12];
@@ -2478,13 +2431,11 @@ static inline void *gobj_get_user_data(u8 *gobj) {
 
 void fxTrailBoltGXProc(u8 *arg0, u32 arg1) {
     s32 HSD_CObjGetCurrent();
-    void fxTrailBoltSetupGX(void *);
     void fxTrailBoltDraw(void *, void *, void *);
     void GXClearVtxDesc(void);
     void GXSetVtxDesc(s32, s32);
     void GXSetVtxAttrFmt(s32, s32, s32, s32, s32);
     void fxTexLoad(s32, s32, s32, s32);
-    void HSD_StateInvalidate(s32);
     f32 v[3];
     u8 *g = (u8 *)HSD_CObjGetCurrent();
     E10D8Obj *p = gobj_get_user_data(arg0);
@@ -2495,7 +2446,7 @@ void fxTrailBoltGXProc(u8 *arg0, u32 arg1) {
         if (p->state == 0 || p->state == 1) {
             return;
         }
-        fxTrailBoltSetupGX(p);
+        fxTrailBoltSetupGX((s32 *) p);
         GXClearVtxDesc();
         GXSetVtxDesc(9, 1);
         GXSetVtxDesc(0xB, 1);
@@ -2760,8 +2711,6 @@ s32 fxTrailParticleTask(E2434Obj *o, u32 arg1) {
 
 extern void PSMTXMultVec(void *, f32 *, f32 *);
 extern f32 PSVECMag(void *);
-extern void fxTrailParticleAddGenerator(void *);
-extern void fxTrailParticleAddParticle(void *);
 void fxTrailParticleAdd(E2718 *s) {
     u32 i;
     s32 k;
@@ -2830,11 +2779,6 @@ void fxTrailParticleAddParticle(void *arg0) {
     }
 }
 
-s32 fxFlareTask(u8 *obj, u32 arg1);
-void fxFlareFree(char *arg0);
-void fxFlareGXProc(void *arg0, u32 arg1);
-s32 fxFlareTask(u8 *obj, u32 arg1);
-void fxFlareFree(char *arg0);
 #pragma scheduling on
 void *fxFlareCreate(int arg0, int arg1, int arg2) {
     int size;
@@ -2906,8 +2850,15 @@ s32 fxFlareTask(u8 *obj, u32 arg1) {
     return 0;
 }
 
-extern f32 lbl_80201478, lbl_8020147C, lbl_80201480, lbl_802014DC, lbl_802014E0, lbl_802014E8, lbl_802014EC;
+extern f32 lbl_80201478;
+extern f32 lbl_8020147C;
+extern f32 lbl_80201480;
+extern f32 lbl_802014DC;
+extern f32 lbl_802014E0;
+extern f32 lbl_802014E8;
+extern f32 lbl_802014EC;
 void fxFlareGXProc(void *arg0, u32 arg1) {
+    extern s32 camGetCObj(); /* used differently here than in its header */
     typedef struct B { u8 p0[0xC]; f32 x0, x1, y0, y1; u8 p1[8]; u8 *a; u8 *b; } B;
     typedef struct O { u8 p[0x10]; u8 tex[0x20]; s16 w; s16 h; f32 f34; Col800DD07C c38; } O;
     typedef struct N { O *obj; void *u; struct N *next; } N;
@@ -2921,12 +2872,7 @@ void fxFlareGXProc(void *arg0, u32 arg1) {
         f32 px;
         f32 py;
     } E;
-    extern void fxFlareSetupGX(void);
     extern void GXSetTevColor(s32, Col800DD07C);
-    extern void fxFlareDrawPartRot(O *, Vec_E1D48 *, s32);
-    extern void fxFlareDrawPart(O *, Vec_E1D48 *);
-    extern void HSD_StateInvalidate(s32);
-    extern f32 fxFlareGetVisible(E *, Vec_E1D48 *, B *);
     f32 p[3];
     f32 pos[3];
     f32 center[3];
@@ -2970,7 +2916,7 @@ void fxFlareGXProc(void *arg0, u32 arg1) {
         if (Trail_VecDot((Vec_E1D48 *)&center, (Vec_E1D48 *)&point) < 0.0f) {
             return;
         }
-        f31 = fxFlareGetVisible(e2, (Vec_E1D48 *)&p, b);
+        f31 = fxFlareGetVisible((char *) e2, (f32 *) &p, (char *) b);
         if (f31 <= 0.0f) {
             return;
         }
@@ -3016,7 +2962,7 @@ void fxFlareGXProc(void *arg0, u32 arg1) {
         GXSetTevColor(1, color);
         dx = e->px - cx;
         dy = e->py - cy;
-        fxFlareDrawPartRot(o, (Vec_E1D48 *)&pos, mathAtan2(dy, dx));
+        fxFlareDrawPartRot((s16 *) o, (f32 *) &pos, mathAtan2(dy, dx));
         n = n->next;
         while ((u32)(o = n->obj) != 1) {
             vec2Lerp((Vec_E1D48 *)&pos, (Vec_E1D48 *)&center, (Vec_E1D48 *)&point, o->f34);
@@ -3025,7 +2971,7 @@ void fxFlareGXProc(void *arg0, u32 arg1) {
             color = o->c38;
             color.a = f31 * (color.a * v28);
             GXSetTevColor(1, color);
-            fxFlareDrawPart(o, (Vec_E1D48 *)&pos);
+            fxFlareDrawPart((s16 *) o, (f32 *) &pos);
             n = n->next;
         }
         HSD_StateInvalidate(-1);
@@ -3184,12 +3130,8 @@ void fxFlareFree(char *arg0) {
 }
 
 void *fxSpriteCreate(s32 a, s32 b, s32 c) {
-    extern void fxSpriteGXProc(void);
-    extern void fxSpriteFree(void);
     void *heapAlloc(void *, s32);
-    s32 GObj_Create(s32, s32, s32);
     void GObj_SetupGXLink(s32, void *, s32, s32);
-    void GObj_InitUserData(s32, s32, void *, void *);
     s32 h;
     s32 *p = heapAlloc(mainHeap, 0x1C);
     if (p == 0) {
@@ -3197,7 +3139,7 @@ void *fxSpriteCreate(s32 a, s32 b, s32 c) {
     }
     h = GObj_Create(0x8000, 0x1E, 0);
     GObj_SetupGXLink(h, (void *)fxSpriteGXProc, 0x14, 0xFF);
-    GObj_InitUserData(h, 0x75, (void *)fxSpriteFree, p);
+    GObj_InitUserData((u8 *) h, 0x75, (void *)fxSpriteFree, p);
     memset(p, 0, 0x1C);
     p[0] = a;
     p[1] = 0;
@@ -3249,7 +3191,6 @@ void fxSpriteSetupGX(s32 arg0) {
 }
 
 void fxSpriteGXProc(void *arg0, u32 arg1) {
-    extern void fxSpriteSetupGX();
     extern void PSMTXIdentity();
     extern void PSMTXTranspose();
     extern void GXSetVtxDesc();
@@ -3259,8 +3200,6 @@ void fxSpriteGXProc(void *arg0, u32 arg1) {
     extern void GXLoadPosMtxImm();
     extern void GXSetCurrentMtx();
     extern void GXLoadTexMtxImm();
-    extern void HSD_StateInvalidate();
-    extern void HSD_CObjGetViewingMtx();
     extern void fxTexLoad();
     extern s32 HSD_CObjGetCurrent();
     Sprite800E *sprite = *(Sprite800E **)((u8 *)arg0 + 0x2C);

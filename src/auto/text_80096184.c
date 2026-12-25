@@ -2,6 +2,9 @@
 #include "common.h"
 #include "dolphin/os.h"
 #include "dolphin/os/OSFastCast.h"
+#include "auto/text_8000B108.h"
+#include "auto/text_80096184.h"
+#include "sysdolphin/baselib/random.h"
 
 u32 mtState[624 + 1];
 extern s32 mtLeft;
@@ -16,7 +19,6 @@ extern u32 *mtNext;
 #define MT_LOBITS(u) ((u) & 0x7FFFFFFFU)
 #define MT_MIXBITS(u, v) (MT_HIBIT(u) | MT_LOBITS(v))
 
-u32 reloadMT(void);
 
 static inline u32 randomMT(void) {
     u32 y;
@@ -73,8 +75,6 @@ u32 reloadMT(void) {
 
 extern f32 sin(f32);
 extern int rand(void);
-extern s32 randGet(void);
-extern s32 HSD_Rand(void);
 extern f32 *sinTable;
 
 void viewSpeedTest(void) {

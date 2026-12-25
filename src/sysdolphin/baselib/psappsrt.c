@@ -1,7 +1,8 @@
 /* 0x8017050C-0x801708F0. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
+#include "sysdolphin/baselib/memory.h"
+#include "sysdolphin/baselib/psappsrt.h"
 
-extern s32 HSD_MemAlloc(s32);
 extern u16 psAppSRTCount;
 extern void *psAppSRTFree;
 typedef struct PoolObj {
@@ -30,18 +31,13 @@ struct RcObj {
     u8 pad90[0xC];
     void (*dtor)(RcObj *);
 };
-void HSD_Free(void *);
 typedef struct PoolNode {
     char pad0[4];
     struct PoolNode *unk4;
     int unk8;
     int unkC;
 } PoolNode;
-void HSD_Free(void *);
-void HSD_Free(void *arg0);
-s32 HSD_MemAlloc(s32 arg0);
 
-extern void HSD_Free(void *);
 s32 psRemoveGeneratorSRT(struct RcObj *);
 extern u16 psAppSRTPeak;
 extern u16 psAppSRTSize;
@@ -107,7 +103,7 @@ PoolObj *psAddGeneratorAppSRT(s8 arg0, s16 arg1) {
     return p;
 }
 
-void psAddGeneratorAppSRT_begin(void *arg0, s32 arg1) {
+s32 psAddGeneratorAppSRT_begin(void *arg0, s32 arg1) {
     s32 psAddGeneratorAppSRT(s32, u16);
     M2C_FIELD(arg0, s32 *, 0x54) = psAddGeneratorAppSRT(arg1, M2C_FIELD(arg0, u16 *, 0x1C));
 }

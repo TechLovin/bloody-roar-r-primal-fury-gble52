@@ -1,5 +1,20 @@
 /* 0x8000709C-0x800086DC. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8000B108.h"
+#include "auto/text_8000E92C.h"
+#include "auto/text_80164754.h"
+#include "auto/text_80164C90.h"
+#include "game/d_put.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/perf.h"
+#include "sysdolphin/baselib/pobj.h"
+#include "sysdolphin/baselib/state.h"
+#include "sysdolphin/baselib/video.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
@@ -9,19 +24,13 @@ typedef struct HeapBlk { struct HeapBlk *next; struct HeapBlk *prev; u32 size; s
 typedef struct Heap { HeapBlk *cur; HeapBlk list; } Heap;
 typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 func; s32 param; } AllocNode;
 typedef struct Pool { void **head; void **first; s32 count; s32 size; } Pool;
-s32 taskSendAll(s32 n);
 typedef struct Node { struct Node *next; int unk4; u32 func; } Node;
 typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 typedef struct Hdr { Blk *a; Blk *b; Blk *c; s32 d; s32 e; s32 f; } Hdr;
-extern void dbgTextExit(void);
-extern void perfGraphRemove(void *);
-extern void *dbgInitMemGraph(void);
-extern void perfGetGraph(void);
 extern void **dbgScreenCObj;
 extern AllocNode taskLists[30];
 extern char mainHeap[];
 extern int heapAlloc();
-s32 *taskCreate(s32, void *, s32);
 typedef struct ObjA3 {
     u8 pad0[2];
     u8 f2;
@@ -35,32 +44,26 @@ typedef struct ObjA3 {
     void *f10;
 } ObjA3;
 extern u8 sysWork[];
-extern u8 frameRandSeed, renderRandSeed;
+extern u8 frameRandSeed;
+extern u8 renderRandSeed;
 extern u8 *hsdRandSeedPtr;
 extern s16 dbgOptions[];
 extern u8 HSD_VIData[];
 void frameLoopBegin(void) {
     void padFlush();
-    void HSD_VISetBlack();
-    void HSD_VISetUserPostRetraceCallback(void *);
-    extern char padRetraceCallback[];
     padFlush(0);
     HSD_VISetBlack(0);
-    HSD_VISetUserPostRetraceCallback(padRetraceCallback);
+    HSD_VISetUserPostRetraceCallback((s32) padRetraceCallback);
     hsdRandSeedPtr = &frameRandSeed;
 }
 
 void frameLoopEnd(void) {
-    M2C_UNK HSD_VISetUserPostRetraceCallback(M2C_UNK);
     HSD_VISetBlack(1);
     HSD_VISetUserPostRetraceCallback(0);
 }
 
-u8 frameWait(void) {
+s32 frameWait(void) {
     s32 HSD_PadGetRawQueueCount();
-    void HSD_PerfInitStat();
-    void HSD_PerfSetStartTime();
-    void HSD_PerfSetTotalTime();
     extern s16 dbgOptions[];
     u8 r;
 
@@ -81,15 +84,7 @@ u8 frameWait(void) {
 
 void frameRender(void) {
     s32 t = *(s32 *)(sysWork + 0x38);
-    s32 fn_80150484();
     void fn_80007624();
-    void HSD_StartRender();
-    void frameDrawScene();
-    void hsdEndRender();
-    void HSD_PerfSetDrawTime();
-    void viCopyEFB();
-    void taskRunLists();
-    void drawFrameReset();
     *(s32 *)(sysWork + 0x38) = t + 1;
     fn_80007624(0, t, sysWork);
     if (fn_80150484() != 0) {
@@ -120,11 +115,6 @@ void frameRender(void) {
 }
 
 void framePresent(void) {
-    void HSD_PerfSetCPUTime();
-    s32 fn_80150484();
-    void viDrawDoneSingle();
-    void viCopyEFB();
-    void viWaitDrawDone();
     extern s16 dbgOptions[];
     extern u8 HSD_VIData[];
     if (dbgOptions[0] != 0) {
@@ -144,18 +134,7 @@ void framePresent(void) {
 }
 
 void frameDraw(void) {
-    void HSD_PerfSetCPUTime();
-    s32 fn_80150484();
-    void viDrawDoneSingle();
-    void viCopyEFB();
-    void viWaitDrawDone();
     void fn_80007624();
-    void HSD_StartRender();
-    void frameDrawScene();
-    void hsdEndRender();
-    void HSD_PerfSetDrawTime();
-    void taskRunLists();
-    void drawFrameReset();
     extern s16 dbgOptions[];
     extern u8 HSD_VIData[];
     s32 *p = (s32 *)sysWork;
@@ -206,57 +185,40 @@ static inline f32 *setVec3(f32 *v, f32 x, f32 y, f32 z) {
 }
 
 static inline void createScreenCObj(void) {
-    s32 HSD_CObjAlloc();
-    void HSD_CObjSetFlags(s32, s32);
-    void HSD_CObjSetProjectionType(s32, s32);
     void HSD_CObjGetViewportf(s32, void *);
     void HSD_CObjGetScissor(s32, void *);
-    void HSD_CObjSetViewportfx4(s32, f32, f32, f32, f32);
-    void HSD_CObjSetScissorx4(s32, s32, s32, s32, s32);
-    void HSD_CObjSetEyePosition(s32, f32 *);
-    void HSD_CObjSetInterest(s32, f32 *);
-    void HSD_CObjSetRoll(s32, f32);
-    void HSD_CObjSetNear(s32, f32);
-    void HSD_CObjSetFar(s32, f32);
-    void HSD_CObjSetOrtho(s32, f32, f32, f32, f32);
     u8 scissor[8];
     u8 viewport[16];
     f32 v[3];
     f32 *p;
     s32 o;
 
-    o = HSD_CObjAlloc();
-    HSD_CObjSetFlags(o, 0);
-    HSD_CObjSetProjectionType(o, 3);
+    o = (s32) HSD_CObjAlloc();
+    HSD_CObjSetFlags((void *) o, 0);
+    HSD_CObjSetProjectionType((void *) o, 3);
     HSD_CObjGetViewportf(o, viewport);
     HSD_CObjGetScissor(o, scissor);
-    HSD_CObjSetViewportfx4(o, 0.0f, 640.0f, 0.0f, 480.0f);
-    HSD_CObjSetScissorx4(o, 0, 0x280, 0, 0x1E0);
+    HSD_CObjSetViewportfx4((void *) o, 0.0f, 640.0f, 0.0f, 480.0f);
+    HSD_CObjSetScissorx4((void *) o, 0, 0x280, 0, 0x1E0);
     p = setVec3(v, 0.0f, 0.0f, 5000.0f);
-    HSD_CObjSetEyePosition(o, p);
-    HSD_CObjSetInterest(o, setVec3(p, 0.0f, 0.0f, 0.0f));
-    HSD_CObjSetRoll(o, 0.0f);
-    HSD_CObjSetNear(o, 1.0f);
-    HSD_CObjSetFar(o, 10000.0f);
-    HSD_CObjSetOrtho(o, 0.0f, 480.0f, 0.0f, 640.0f);
+    HSD_CObjSetEyePosition((void *) o, (s32) p);
+    HSD_CObjSetInterest((void *) o, (s32) setVec3(p, 0.0f, 0.0f, 0.0f));
+    HSD_CObjSetRoll((void *) o, 0.0f);
+    HSD_CObjSetNear((void *) o, 1.0f);
+    HSD_CObjSetFar((void *) o, 10000.0f);
+    HSD_CObjSetOrtho((void *) o, 0.0f, 480.0f, 0.0f, 640.0f);
     dbgScreenCObj = (void **)o;
 }
 
 void frameInit(void) {
-    void perfSetGraph(s32, s32, s32);
-    void perfGraphAdd(void *);
-    void dbgTextInit(s32, s32);
 
     createScreenCObj();
     perfSetGraph(2, 1, 0);
-    perfGraphAdd(&dbgInitMemGraph);
-    perfGraphAdd(&perfGetGraph);
+    perfGraphAdd((u32) &dbgInitMemGraph);
+    perfGraphAdd((u32) &perfGetGraph);
     dbgTextInit(0, 0x100);
 }
 
-extern void dbgTextExit(void);
-extern void perfGraphRemove(void *);
-extern void perfGetGraph(void);
 extern void **dbgScreenCObj;
 void frameExit(void) {
     void **temp_r31;
@@ -266,8 +228,8 @@ void frameExit(void) {
     void *temp_r4_3;
 
     dbgTextExit();
-    perfGraphRemove(&dbgInitMemGraph);
-    perfGraphRemove(&perfGetGraph);
+    perfGraphRemove((u32) &dbgInitMemGraph);
+    perfGraphRemove((u32) &perfGetGraph);
     if ((temp_r31 = dbgScreenCObj) != NULL) {
         temp_r4 = M2C_FIELD(temp_r31, u16 *, 4);
         var_r0 = temp_r4 == 0xFFFF;
@@ -292,10 +254,7 @@ void fn_80007624() {
 
 }
 
-void frameDrawDebug(s32);
 void frameDrawScene(s32 arg0) {
-    void discErrorDraw();
-    void gobjRunCameras();
     if (*(u32 *)((u8 *)sysWork + 0x1370) & 1) {
         discErrorDraw();
     } else {
@@ -305,12 +264,6 @@ void frameDrawScene(s32 arg0) {
 }
 
 void frameDrawDebug(s32 arg0) {
-    M2C_UNK heapDrawMap(char *, s32, s32);
-    M2C_UNK dbgTextDraw();
-    M2C_UNK HSD_CObjEndCurrent();
-    M2C_UNK HSD_CObjSetOrtho(void *, f32, f32, f32, f32);
-    M2C_UNK perfGraphDraw();
-    M2C_UNK perfUpdateMax();
     extern s16 dbgOptions[];
     s32 var_r31;
 
@@ -326,18 +279,18 @@ void frameDrawDebug(s32 arg0) {
     }
     if (!(var_r31 & 1)) {
         HSD_CObjSetOrtho(dbgScreenCObj, -445.0f, 35.0f, -20.0f, 620.0f);
-        HSD_CObjSetCurrent(dbgScreenCObj);
+        HSD_CObjSetCurrent((char *) dbgScreenCObj);
         perfUpdateMax();
         perfGraphDraw();
     }
     if (!(var_r31 & 2)) {
         HSD_CObjSetOrtho(dbgScreenCObj, 0.0f, 480.0f, 0.0f, 640.0f);
-        HSD_CObjSetCurrent(dbgScreenCObj);
+        HSD_CObjSetCurrent((char *) dbgScreenCObj);
         heapDrawMap(mainHeap, 0x14, 0x1C6);
     }
     if (!(var_r31 & 4)) {
         HSD_CObjSetOrtho(dbgScreenCObj, 0.0f, 480.0f, 0.0f, 640.0f);
-        HSD_CObjSetCurrent(dbgScreenCObj);
+        HSD_CObjSetCurrent((char *) dbgScreenCObj);
         dbgTextDraw();
         HSD_CObjEndCurrent();
     }
@@ -558,12 +511,6 @@ void heapDrawMap(char *arg0, s32 arg1, s32 arg2) {
     void GXBegin(s32, s32, s32);
     void GXLoadPosMtxImm(void *, s32);
     void GXSetCurrentMtx(s32);
-    void HSD_SetupRenderMode(s32);
-    void HSD_StateSetLineWidth(s32, s32);
-    void HSD_StateSetPointSize(s32, s32);
-    void HSD_CObjGetViewingMtx(s32, void *);
-    s32 HSD_CObjGetCurrent();
-    void HSD_ClearVtxDesc();
     char sp14[0x30];
     u32 unit;
     Fn7BB0Node *n;
@@ -608,12 +555,11 @@ void heapDrawMap(char *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 fn_80007D6C(void *arg0, void *arg1, s32 arg2) {
-    extern s32 fn_8000BB90();
 
     if (arg1 == NULL) {
         return 0;
     }
-    return fn_8000BB90(arg2, arg1, M2C_FIELD(arg1, s32 *, -0x18) - 0x20);
+    return fn_8000BB90(arg2, (s32) arg1, M2C_FIELD(arg1, s32 *, -0x18) - 0x20);
 }
 
 s32 heapGetBlockSize(void *arg0, s32 arg1) {
@@ -688,7 +634,7 @@ s32 *taskCreate(s32 arg0, void *arg1, s32 arg2) {
     return (s32 *)(n + 1);
 }
 
-void taskPoolCreate(s32 arg0, s32 arg1) {
+s32 taskPoolCreate(s32 arg0, s32 arg1) {
     void poolCreate(s32, s32);
     poolCreate(arg0, arg1 + 0x10);
 }
@@ -839,10 +785,10 @@ s32 taskSendAllMax(s32 arg0, s32 arg1) {
     return r;
 }
 
-s32 taskSend(void *arg0) {
+s32 taskSend(s32 arg0, s32 unused1) {
     s32 r = -1;
     if (((s32 (**)(void *))arg0)[-2] != NULL) {
-        r = ((s32 (**)(void *))arg0)[-2](arg0);
+        r = ((s32 (**)(void *))arg0)[-2]((void *) arg0);
     }
     return r;
 }

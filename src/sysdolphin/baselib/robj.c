@@ -1,12 +1,16 @@
 /* 0x80154480-0x80155E18. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/aobj.h"
+#include "sysdolphin/baselib/bytecode.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/id.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/memory.h"
+#include "sysdolphin/baselib/mtx.h"
+#include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/robj.h"
+#include "sysdolphin/baselib/util.h"
 
-extern void HSD_RObjAnimAll(void *);
-extern void HSD_AObjInterpretAnim();
-extern void *HSD_RObjGetByType(void *, u32, u32);
-extern void HSD_JObjSetupMatrixSub(void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
 extern f64 lbl_80201D30;
 extern f32 lbl_80201D38;
 extern f32 lbl_80201D48;
@@ -44,13 +48,11 @@ static inline int Node154_isType2(Node154 *n) {
     return 0;
 }
 
-extern void HSD_Panic(void *, s32, void *);
 typedef void (*Cb801551AC)(s32, s32, void *);
 extern f32 lbl_80201D4C;
 extern void OSReport(const char *, ...);
 typedef struct V154BD4 { f32 x, y, z; } V154BD4;
 typedef struct O154BD4 { char pad[0x50]; f32 x; char pad2[0xC]; f32 y; char pad3[0xC]; f32 z; V154BD4 *p; } O154BD4;
-extern void __assert(void *, int, void *);
 typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; u32 padC; struct N14C1B8 *child; u32 flags; } N14C1B8;
 typedef struct N7BC { struct N7BC *next; u32 flags; N14C1B8 *obj; } N7BC;
 typedef struct V80149F90 { f32 x, y, z; } V80149F90;
@@ -98,12 +100,6 @@ static inline u32 n7bcId(N7BC *n) {
 }
 
 typedef struct N801553 { struct N801553 *next; u32 flags; void *u; } N801553;
-void *HSD_RObjAlloc(void);
-void *HSD_ObjAlloc(void *);
-void expLoadDesc(void **, void **);
-void bcexpLoadDesc(void *, void *);
-extern s32 HSD_AObjLoadDesc(s32);
-extern s32 HSD_MemAlloc(s32);
 typedef struct N801546C0 {
     struct N801546C0 *next;
     int flags;
@@ -113,7 +109,6 @@ typedef struct N801546C0 {
     int unk14;
     void *aobj;
 } N801546C0;
-void __assert(void *, int, void *);
 extern f32 lbl_80201D38;
 extern f64 lbl_80201D30;
 extern f32 lbl_80201D48;
@@ -152,9 +147,7 @@ typedef struct E155 { int a; unsigned id; } E155;
 typedef struct S552 { struct S552 *next; u32 flags; R155 *res; O155 *c; } S552;
 typedef struct T552 { struct T552 *next; int a; struct { int a; E155 *id; } *res; } T552;
 extern void HSD_RvalueResolveRefsAll(O155 *o, E155 *e);
-extern void HSD_Panic(void *, s32, void *);
 void HSD_AObjRemove(void *);
-void HSD_ObjAllocInit(void *, int, int);
 typedef struct Obj8013F8EC {
     char pad[0x14];
     void *unk14;
@@ -163,30 +156,11 @@ typedef struct Obj8013F8EC {
 void HSD_AObjRemove(void *);
 void HSD_AObjRemove(void *);
 void HSD_AObjRemove();
-s32 HSD_AObjLoadDesc(s32);
-void HSD_AObjReqAnim(void *, f32);
-void HSD_AObjReqAnim(void *arg0, f32 farg0);
-void HSD_AObjInterpretAnim(s32 arg0, void *arg1, s32 arg2);
-s32 HSD_AObjLoadDesc(s32 a0);
 void HSD_AObjRemove(Obj8013F8EC *arg0);
 
 M2C_UNK PSMTXCopy(s32, s32);
-void HSD_ObjFree(void *, s32);
 void HSD_JObjMakeMatrix(O80149F90 *self);
-extern u32 HSD_RObjLoadDesc(s32);
-void HSD_JObjUnrefThis(void *arg0);
-extern void *HSD_RObjGetByType(void *, u32, u32);
-extern void HSD_RObjUpdateAll(void *, s32, void (*)(s32, s32, void *));
-void HSD_JObjSetupMatrixSub(void *arg0);
-void *HSD_IDGetDataFromTable(int, void *, int);
 void HSD_JObjMakeMatrix(O80149F90 *);
-extern void HSD_JObjSetupMatrixSub(void *);
-void HSD_MtxGetRotation(f32 *m, f32 *out);
-void HSD_MtxGetScale(f32 *arg0, f32 *arg1);
-s32 HSD_GetNbBits(u32 arg0);
-void *HSD_ObjAlloc(void *a0);
-void HSD_ObjFree(void *a0, s32 a1);
-void HSD_ObjAllocInit(void *arg0, int arg1, int arg2);
 void HSD_RObjInitAllocData(void) {
     extern char robjAllocData[];
     extern char rvalueAllocData[];
@@ -256,7 +230,6 @@ void RObjUpdateFunc(void *arg0, s32 arg1, f32 *arg2) {
 }
 
 void HSD_RObjAnimAll(void *arg0) {
-    extern void RObjUpdateFunc();
     void *p;
     if (arg0 != NULL) {
         for (p = arg0; p != NULL; p = M2C_FIELD(p, void **, 0)) {
@@ -268,7 +241,6 @@ void HSD_RObjAnimAll(void *arg0) {
 }
 
 void HSD_RObjReqAnimAllByFlags(N801546C0 *p, u32 arg1, f32 farg0) {
-    extern void HSD_AObjReqAnim(void *, f32);
     if (p == NULL) {
         return;
     }
@@ -280,7 +252,6 @@ void HSD_RObjReqAnimAllByFlags(N801546C0 *p, u32 arg1, f32 farg0) {
 }
 
 void HSD_RObjReqAnimAll(void *arg0, f32 farg0) {
-    extern void HSD_AObjReqAnim(void *, f32);
     N801546C0 *p = arg0;
     if (arg0 == NULL) {
         return;
@@ -294,7 +265,6 @@ void HSD_RObjReqAnimAll(void *arg0, f32 farg0) {
 
 void HSD_RObjAddAnimAll(N801546C0 *a, N801546C0 *b) {
     extern void HSD_AObjRemove(void *);
-    extern s32 HSD_AObjLoadDesc(s32);
     N801546C0 *p;
     N801546C0 *q;
     if (a == NULL || b == NULL) {
@@ -372,7 +342,6 @@ extern V154BD4 lbl_8017B39C;
 extern V154BD4 lbl_8017B3A8;
 extern f32 lbl_80201D38;
 extern f32 lbl_80201D48;
-extern s32 HSD_RObjGetGlobalPosition(void *, s32, void *);
 extern f32 PSVECDotProduct(void *, void *);
 void resolveCnsDirUp(void *arg0, s32 arg1, Cb801551AC arg2) {
     V154BD4 sp44 = lbl_8017B39C;
@@ -445,7 +414,8 @@ static inline N7BC *robj_getByType(N7BC *list, u32 type, u32 id) {
 }
 
 void robjUpdateRot(void *robj, s32 obj, Cb801551AC cb) {
-    extern char lbl_801FF258, lbl_801FF270;
+    extern char lbl_801FF258;
+    extern char lbl_801FF270;
     extern s32 lbl_801A6D74[];
     extern void PSMTXCopy(void *, void *);
     extern f32 PSVECMag(void *);
@@ -482,9 +452,9 @@ void robjUpdateRot(void *robj, s32 obj, Cb801551AC cb) {
 }
 
 void resolveLimits(void *arg0, s32 arg1, Cb801551AC arg2) {
-    extern void __assert(void *, int, void *);
     extern void HSD_JObjMakeMatrix(void *);
-    extern char lbl_801FF258, lbl_801FF268;
+    extern char lbl_801FF258;
+    extern char lbl_801FF268;
     u8 *dst = (u8 *)arg1;
     int changed = 0;
     Node154 *list = (Node154 *)arg0;
@@ -553,7 +523,6 @@ void resolveLimits(void *arg0, s32 arg1, Cb801551AC arg2) {
 }
 
 typedef void (*Cb801551AC)(s32, s32, void *);
-s32 HSD_RObjGetGlobalPosition(void *, s32, void *);
 void resolveCnsDirUp(void *, s32, Cb801551AC);
 void robjUpdateRot(void *, s32, Cb801551AC);
 void resolveLimits(void *, s32, Cb801551AC);
@@ -614,8 +583,6 @@ void HSD_RObjUpdateAll(void *arg0, s32 arg1, Cb801551AC arg2) {
 }
 
 void HSD_RObjResolveRefsAll(u32 arg0, s32 arg1) {
-    extern void HSD_JObjUnrefThis(void *);
-    extern void *HSD_IDGetDataFromTable(int, void *, int);
     extern M2C_UNK lbl_801FF258;
     extern char lbl_801A6D68[];
     T552 *b = (T552 *)arg1;
@@ -695,9 +662,6 @@ u32 HSD_RObjLoadDesc(s32 a0) {
 
 void HSD_RObjRemoveAll(u32 arg0) {
     extern void HSD_AObjRemove(void *);
-    extern void HSD_JObjUnrefThis(void *);
-    extern void HSD_RObjFree(void *);
-    extern void HSD_RvalueRemoveAll(void *);
     N801546C0 *next;
     N801546C0 *p;
     for (p = (N801546C0 *)arg0; p != NULL; p = next) {
@@ -712,7 +676,7 @@ void HSD_RObjRemoveAll(u32 arg0) {
                 break;
             }
             HSD_AObjRemove(p->aobj);
-            HSD_RObjFree(p);
+            HSD_RObjFree((s32) p);
         }
     }
 }
@@ -732,7 +696,6 @@ void *HSD_RObjAlloc(void) {
 extern char robjAllocData[];
 void HSD_RObjFree(s32 arg0) {
     extern char robjAllocData[];
-    void HSD_ObjFree(void *, s32);
     HSD_ObjFree(robjAllocData, arg0);
 }
 
@@ -742,7 +705,6 @@ void expEvaluate(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
     extern char lbl_801A6E2C[];
     extern M2C_UNK lbl_801FF258;
     extern M2C_UNK lbl_801FF278;
-    extern f32 HSD_ByteCodeEval(void *, f32 *, u32);
     H655 *h = arg0;
     f32 sp3C[3];
     f32 sp2C[4];
@@ -807,7 +769,7 @@ void expEvaluate(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
         }
     }
     if (h->flag != 0) {
-        sp1C[0] = HSD_ByteCodeEval(h->fn, robjExpArgs, h->count);
+        sp1C[0] = HSD_ByteCodeEval((u8 *) h->fn, robjExpArgs, h->count);
     } else {
         sp1C[0] = h->fn(robjExpArgs);
     }
@@ -822,14 +784,13 @@ f32 dummy_func(void) {
 }
 
 void HSD_RvalueRemoveAll(void **arg0) {
-    extern void HSD_JObjUnrefThis(s32);
     extern char rvalueAllocData[];
     void **next;
     void **p = arg0;
     while (p != NULL) {
         next = *p;
         if (p != NULL) {
-            HSD_JObjUnrefThis((s32)p[2]);
+            HSD_JObjUnrefThis((void *) ((s32)p[2]));
             HSD_ObjFree(rvalueAllocData, (s32)p);
         }
         p = next;
@@ -837,8 +798,6 @@ void HSD_RvalueRemoveAll(void **arg0) {
 }
 
 static inline void *HSD_RvalueAlloc(void) {
-    extern void *HSD_ObjAlloc(void *);
-    extern void __assert(void *, int, void *);
     extern char rvalueAllocData[];
     extern char lbl_801FF258;
     extern char lbl_801FF27C;
@@ -898,8 +857,6 @@ void bcexpLoadDesc(void *arg0, void *arg1) {
 }
 
 void HSD_RvalueResolveRefsAll(O155 *o, E155 *e) {
-    extern void HSD_JObjUnrefThis(void *);
-    extern void *HSD_IDGetDataFromTable(int, u32, int);
     extern M2C_UNK lbl_801FF258;
     extern char lbl_801A6D68[];
     char *base = lbl_801A6D68;
@@ -911,7 +868,7 @@ void HSD_RvalueResolveRefsAll(O155 *o, E155 *e) {
     for (; o != NULL && e->id != 0; o = o->next, e++) {
         if (o != NULL && e != NULL) {
             HSD_JObjUnrefThis(o->res);
-            o->res = HSD_IDGetDataFromTable(0, e->id, 0);
+            o->res = HSD_IDGetDataFromTable(0, (void *) e->id, 0);
             if (o->res == NULL) {
                 __assert(&lbl_801FF258, 0x4f2, base + 0x130);
             }

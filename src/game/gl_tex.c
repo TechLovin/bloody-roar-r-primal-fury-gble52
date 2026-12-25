@@ -1,11 +1,12 @@
 /* 0x8001A544-0x8001AD70. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_800086DC.h"
+#include "game/gl_tex.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/state.h"
 
-extern s32 dbgPrintf(const char *, ...);
 extern void PSMTXIdentity(void *);
-extern void __assert(void *, int, void *);
-s32 dbgPrintf(const char *fmt, ...);
-void modelRemoveShadows(u8 *);
 void PSMTXIdentity(void *);
 
 typedef struct GlTexImage {
@@ -160,9 +161,6 @@ void texDrawPreview(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     extern void GXLoadPosMtxImm();
     extern void GXSetCurrentMtx();
     extern void GXLoadTexMtxImm();
-    extern void HSD_StateInvalidate();
-    extern void HSD_CObjGetViewingMtx();
-    extern void *HSD_CObjGetCurrent();
     f32 vmtx[3][4];
     char tlut[12];
     char tex[0x20];

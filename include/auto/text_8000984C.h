@@ -1,0 +1,30 @@
+#ifndef AUTO_TEXT_8000984C_H
+#define AUTO_TEXT_8000984C_H
+
+#include "common.h"
+
+void padInit(void);
+void padRetraceCallback(s32 unused0);
+void padSetDefaultConfig(u8 *arg0);
+u8 *padSetConfig(); /* no parameter list: callers pass different arguments */
+void padFlush(void);
+void padClear(void);
+void padUpdate(void);
+void dbgPrintPad(char *arg0);
+void padRumbleSet(u8 arg0, s32 arg1);
+void padRumbleStopAll(void);
+void padRumblePlay(s32 a, s32 b, s32 unused2);
+void dbgMenuInit(void *arg0, void *arg1, s8 arg2);
+s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
+s32 menuAdjustNumber(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
+s32 menuAdjustValueDir(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
+void dbgPrintOnOff(s32 unused, s32 a);
+void sysClearState(void);
+s16 fn_8000ABE8(s32 a);
+void pauseHold(); /* no parameter list: callers pass different arguments */
+void pauseInit(); /* no parameter list: callers pass different arguments */
+void pauseExit(void);
+s32 pauseUpdate(); /* no parameter list: callers pass different arguments */
+void sysInitHSD(void);
+
+#endif

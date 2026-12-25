@@ -1,8 +1,9 @@
 /* 0x8014F9A8-0x801507F8. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/state.h"
+#include "sysdolphin/baselib/video.h"
 
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
 extern u8 lbl_801FF228;
 extern u8 lbl_801A6BE0[];
 extern void VIConfigure(void *);
@@ -21,19 +22,8 @@ static inline s32 fa58_find(u8 *e, s32 v) {
     return -1;
 }
 
-extern void HSD_Panic(void *, s32, void *);
-extern void __assert(void *, int, void *);
 typedef struct { u8 pad[0x5C]; s32 state; } Ent5C;
-void __assert(void *, int, void *);
-extern void HSD_Panic(void *, s32, void *);
-u8 HSD_StateSetZMode(s32, s32, s32);
-u8 HSD_StateSetColorUpdate(s32);
-u8 HSD_StateSetAlphaUpdate(s32);
-u8 HSD_StateSetZMode(s32 arg0, s32 arg1, s32 arg2);
-u8 HSD_StateSetColorUpdate(s32 arg0);
-u8 HSD_StateSetAlphaUpdate(s32 arg0);
 extern u8 lbl_801F9AA0[];
-extern void HSD_VICopyEFB2XFBPtr(void *, s32, s32);
 typedef struct { u8 pad[0x1400]; Ent5C ent[3]; u8 pad2[0x1578 - 0x1400 - 3 * 0x60]; s32 f1578; u8 f157C[0x60]; } G5C;
 
 #include "dolphin/gx/GXStruct.h"
@@ -219,11 +209,8 @@ void HSD_VIGXDrawDoneCB(void) {
 
 extern u8 lbl_801F9AA0[];
 extern void VIWaitForRetrace(void);
-extern s32 HSD_VIGetXFBDrawEnable(void);
-extern void HSD_VICopyEFB2XFBPtr(void *, s32, s32);
 extern void GXWaitDrawDone(void);
 extern void GXDrawDone(void);
-extern s32 HSD_VIGetDrawDoneWaitingFlag(void);
 
 #pragma push
 #pragma dont_inline on
@@ -445,9 +432,6 @@ extern void VIConfigure(void *);
 extern void VISetBlack(s32);
 extern void VIFlush(void);
 extern u32 VIGetTvFormat(void);
-extern void HSD_VIPreRetraceCB(void *);
-extern void HSD_VIPostRetraceCB(s32);
-extern void HSD_VIGXDrawDoneCB(void);
 extern void VIInit();
 void HSD_VIInit(HSD_VIStatus *vi, void *xfb0, void *xfb1, void *xfb2) {
     s32 idx;

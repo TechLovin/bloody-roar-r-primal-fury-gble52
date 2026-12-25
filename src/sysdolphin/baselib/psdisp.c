@@ -1,5 +1,13 @@
 /* 0x8016C470-0x8016FCF4. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/lobj.h"
+#include "sysdolphin/baselib/mtx.h"
+#include "sysdolphin/baselib/psdisp.h"
+#include "sysdolphin/baselib/psdisptev.h"
+#include "sysdolphin/baselib/state.h"
+#include "sysdolphin/baselib/util.h"
 
 extern void GXSetVtxDesc(s32, s32);
 extern void GXClearVtxDesc(void);
@@ -280,21 +288,9 @@ extern f32 atan2(f32, f32);
 extern double __frsqrte(double);
 extern float __fabsf(float);
 extern void OSReport(const char *, ...);
-extern void __assert(void *, int, void *);
 extern void particleSort(s32, HSD_Particle **, HSD_Particle **);
-extern void psSetupTevInvalidState(void);
-extern void psSetupTevCommon(void);
-extern void psSetupTev(void *);
 extern void HSD_FogSet(void *);
-extern void HSD_StateInvalidate(s32);
-extern void *HSD_CObjGetCurrent(void);
-extern void HSD_CObjGetViewingMtx(void *, Mtx);
-extern s32 HSD_LObjGetLightMaskAttnFunc(void);
-extern s32 HSD_LObjGetLightMaskDiffuse(void);
 extern u8 *HSD_LObjGetActiveByID(s32);
-extern void HSD_MulColor(void *, void *, void *);
-extern void HSD_MtxSRT(Mtx, Vec *, f32 *, Vec *, Vec *);
-extern void HSD_MtxGetScale(Mtx, Vec *);
 extern void PSMTXInverse(Mtx, Mtx);
 extern void PSMTXConcat(Mtx, Mtx, Mtx);
 extern void PSMTXCopy(Mtx, Mtx);
@@ -436,7 +432,7 @@ static inline void getVtxColor(HSD_Particle *p, GXColor *color) {
 
 /* The matrix of a joint's scale, rotation and translation. */
 static inline void psMakeMtxSRT(Mtx mtx, Vec *scale, f32 *rot, Vec *translate) {
-    HSD_MtxSRT(mtx, scale, rot, translate, NULL);
+    HSD_MtxSRT((f32 *) mtx, (f32 *) scale, rot, (f32 *) translate, NULL);
 }
 
 /* Rebuilds the joint's matrix; tmp and scl are work space. */
@@ -490,7 +486,7 @@ static inline void setupChanColor(HSD_Particle *p) {
         }
         lobj = HSD_LObjGetActiveByID(0x100);
         if (lobj != NULL) {
-            HSD_MulColor(&amb, lobj + 0x10, &amb);
+            HSD_MulColor((u8 *) &amb, lobj + 0x10, (u8 *) &amb);
         } else {
             amb.r = amb.g = amb.b = 0;
         }
@@ -1420,7 +1416,7 @@ void psDispParticles(int arg0, unsigned int arg1) {
                 }
             }
 
-            psSetupTev(p);
+            psSetupTev((int *) p);
 
             {
                 u32 lighting = p->kind & 0x80100000;

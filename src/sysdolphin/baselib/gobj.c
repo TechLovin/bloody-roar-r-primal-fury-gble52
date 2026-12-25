@@ -1,12 +1,16 @@
 /* sysdolphin/baselib/gobj.c: 0x80163388-0x80163B40. HAL sysdolphin. GUESS: the file name; Melee has these functions in gobj.c and two files after it. */
 #include "common.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/lobj.h"
+#include "sysdolphin/baselib/memory.h"
+#include "sysdolphin/baselib/objalloc.h"
 
 typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; s32 t0, t1; } P8;
 typedef struct L163Node { struct L163Node *next; u8 cnt; u8 pad[3]; u32 *vals; } L163Node;
 typedef struct L163Pair { u32 a, b; } L163Pair;
 typedef struct L163Cfg { u8 a; u8 b; u8 c; u8 d; L163Node *list; } L163Cfg;
 typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; u32 padC; struct N14C1B8 *child; u32 flags; } N14C1B8;
-extern s32 HSD_MemAlloc(s32);
 typedef struct Nd161 Nd161;
 typedef struct Ty161 Ty161;
 
@@ -61,13 +65,7 @@ extern void *gobjDrawCurrent;
 extern u8 *gobjGXLinkHeads;
 extern u64 __shr2u(u64, s32);
 typedef struct LNode { struct LNode *next; u8 val; } LNode;
-void HSD_ObjAllocInit(void *, int, int);
-void HSD_LObjSetupInit(u8 *arg0);
-void lobjSetCurrentAll(void *arg0);
-s32 HSD_CObjGetCurrent(void);
 void HSD_JObjDispAll(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3);
-void HSD_ObjAllocInit(void *arg0, int arg1, int arg2);
-s32 HSD_MemAlloc(s32 arg0);
 extern Fl161 gobjRunState[];
 extern u8 gobjProcAllocData[];
 extern Nd161 *gobjProcRunning;
@@ -185,9 +183,7 @@ void gobjRunCameras(void) {
 }
 
 void HSD_GObj_LObjCallback(void *arg0) {
-    M2C_UNK HSD_LObjSetupInit();
-    M2C_UNK lobjSetCurrentAll(s32);
-    lobjSetCurrentAll(M2C_FIELD(arg0, s32 *, 0x28));
+    lobjSetCurrentAll((void *) M2C_FIELD(arg0, s32 *, 0x28));
     HSD_CObjGetCurrent();
     HSD_LObjSetupInit();
 }
@@ -293,9 +289,15 @@ void gobjGetInitDefaults(void *arg0) {
 void HSD_GObjInit(L163Cfg *cfg) {
     extern L163Pair HSD_GObjLibInitData;
     extern u32 *gobjRemoveFuncs;
-    extern s32 gobjCameraCurrent, gobjProcCurrent, gobjProcStamp;
-    extern s32 *gobjGXLinkTails, *gobjPLinkTails, *gobjProcHeads, *gobjProcLinkTable;
-    extern u8 gobjAllocData[], gobjProcAllocData[];
+    extern s32 gobjCameraCurrent;
+    extern s32 gobjProcCurrent;
+    extern s32 gobjProcStamp;
+    extern s32 *gobjGXLinkTails;
+    extern s32 *gobjPLinkTails;
+    extern s32 *gobjProcHeads;
+    extern s32 *gobjProcLinkTable;
+    extern u8 gobjAllocData[];
+    extern u8 gobjProcAllocData[];
     s32 i, n;
     L163Node *p;
     gobjInitObjKinds((s32)cfg);

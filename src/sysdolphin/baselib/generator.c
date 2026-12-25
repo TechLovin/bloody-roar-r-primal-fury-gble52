@@ -3,16 +3,22 @@
 #include <math.h>
 #include <dolphin/mtx.h>
 #include "sysdolphin/baselib/generator.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/list.h"
+#include "sysdolphin/baselib/memory.h"
+#include "sysdolphin/baselib/particle.h"
+#include "sysdolphin/baselib/psappsrt.h"
+#include "sysdolphin/baselib/random.h"
 
 extern f32 atan2(f32, f32);
-extern void HSD_JObjSetupMatrixSub(void *);
 extern char lbl_801FF42C;
 extern char lbl_801FF434;
 typedef Vec A2FC_V;
 typedef struct { u8 p0[4]; void *owner; f32 transX, transY, transZ; } A2FC_P;
 typedef struct { u8 p0[0x14]; u32 flags; u8 p18[0x2C]; f32 f44, f48, f4C, f50, f54, f58, f5C, f60, f64, f68, f6C, f70; } A2FC_B;
 typedef struct { u8 p0[0x10]; A2FC_B *jobj; u8 p14[2]; u16 type; u8 p18[0xC]; f32 x, y, z, vx, vy, vz; u8 p3C[0x18]; A2FC_P *appsrt; u8 p58[8]; f32 f60, f64, f68; } A2FC_O;
-extern void __assert(void *, int, void *);
 
 static inline s32 flg2FC(A2FC_B *o) {
     s32 r;
@@ -26,11 +32,7 @@ static inline s32 flg2FC(A2FC_B *o) {
     return r;
 }
 
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern s32 HSD_MemAlloc(s32);
 typedef struct RefObj { u8 pad[4]; u16 refs; } RefObj;
-void __assert(void *, int, void *);
 extern s16 psGeneratorPeak;
 extern u16 psGeneratorCount;
 extern void (*lbl_80200068)(void *, Mtx);
@@ -69,28 +71,14 @@ struct RcObj {
 typedef struct VT58 { s32 pad0; void (*cb)(void *); } VT58;
 typedef struct Own { u8 pad0[0x50]; s32 cnt; u8 pad54[4]; VT58 *vt; } Own;
 typedef struct E2 { struct E2 *next; u32 flags; u8 pad8[0x11]; u8 id; u8 pad1a[2]; u16 x1c; u16 x1e; u8 pad20[0x68]; Own *own; void *x8c; } E2;
-void HSD_Free(void *);
 typedef struct PoolNode {
     char pad0[4];
     struct PoolNode *unk4;
     int unk8;
     int unkC;
 } PoolNode;
-void HSD_Free(void *);
-void HSD_JObjUnref(void *arg0);
-void HSD_JObjSetupMatrixSub(void *arg0);
-extern void HSD_JObjSetupMatrixSub(void *);
-extern void HSD_JObjSetupMatrixSub(void *);
-int HSD_SListAllocAndAppend(void *arg0, int arg1);
-s32 HSD_SListRemove(s32 *arg0);
-void HSD_Free(void *arg0);
-s32 HSD_MemAlloc(s32 arg0);
-f32 HSD_Randf(void);
-void __assert(void *a, int b, void *c);
 
-void psKillAllParticles(void);
 void psKillGeneratorParticles(E2 *arg0);
-void HSD_JObjSetupMatrixSub(void *);
 extern f32 atan2(f32, f32);
 u16 psGetNewIDNum(void) {
     extern u16 psNextID;
@@ -126,11 +114,6 @@ void psInitGenerators(s32 n) {
     lbl_80200078 = 0;
 }
 
-extern void HSD_Free(void *);
-extern void psKillAllParticles(void);
-extern void psKillAllGenerators(void);
-extern void psSetCamera(int);
-extern void *psUnlinkGenerator(void *, void *);
 void psFreeGenerators(void) {
     PoolObj *p;
     psKillAllParticles();
@@ -219,7 +202,7 @@ void psKillAllGenerators(void) {
         p = next;
     }
     while ((u32)psDelayedList != 0) {
-        psDelayedList = HSD_SListRemove((s32 *)psDelayedList);
+        psDelayedList = (s32) (HSD_SListRemove((s32 *)psDelayedList));
     }
 }
 
@@ -268,12 +251,11 @@ void psUpdateGeneratorJObj(A2FC_O *o) {
 }
 
 void *psAllocGenerator(void) {
-    extern void *HSD_MemAlloc(int);
     extern u16 psNextID;
     void **n;
     void **q;
     if (psGeneratorFree == NULL) {
-        psGeneratorFree = HSD_MemAlloc(0x94);
+        psGeneratorFree = (void *) HSD_MemAlloc(0x94);
         memset(psGeneratorFree, 0, 0x94);
     }
     n = (void **)psGeneratorFree;
@@ -309,8 +291,6 @@ void *psAllocGenerator(void) {
 
 extern f32 sin(f32);
 extern f32 cos(f32);
-extern void HSD_CObjGetUpVector(void *, void *);
-extern void psEmitParticle(s32 linkNo, s32 bank, u32 kind, s32 texGroup, void *cmdList, s32 life, s32 a6, void *gp, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, f32 size, f32 grav, f32 fric);
 f32 psEmitParticles(void *arg)
 {
     extern char lbl_801A83A0[];
@@ -569,7 +549,7 @@ f32 psEmitParticles(void *arg)
             pos.y += gp->y;
             pos.z += gp->z;
             PSMTXMultVec(mtx, &vel, &vel);
-            psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, gp->cmdList, gp->life, 0, gp,
+            psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, (s32) gp->cmdList, gp->life, 0, (s32) gp,
                         pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, gp->size, gp->grav, gp->fric);
             break;
         case 1: {
@@ -582,7 +562,7 @@ f32 psEmitParticles(void *arg)
             pos.y += gp->y;
             pos.z += gp->z;
             PSMTXMultVec(mtx, &dir, &vel);
-            psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, gp->cmdList, gp->life, 0, gp,
+            psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, (s32) gp->cmdList, gp->life, 0, (s32) gp,
                         pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, gp->size, gp->grav, gp->fric);
             break;
         }
@@ -598,7 +578,7 @@ f32 psEmitParticles(void *arg)
                 ang = 2.0 * (M_PI * HSD_Randf());
             }
             gp->aux.disc.speed = speed;
-            psEmitParticle(gp->linkNo, gp->bank, gp->kind | 4, gp->texGroup, gp->cmdList, gp->life, 0, gp,
+            psEmitParticle(gp->linkNo, gp->bank, gp->kind | 4, gp->texGroup, (s32) gp->cmdList, gp->life, 0, (s32) gp,
                         0.0f, 0.0f, 0.0f, ang, a, 0.0f, gp->size, rx, ry);
             break;
         case 5: {
@@ -668,7 +648,7 @@ f32 psEmitParticles(void *arg)
             vel.y = gp->aux.rect.mtx[2][1] * ratio;
             vel.z = gp->aux.rect.mtx[2][2] * ratio;
             PSMTXMultVec(mtx, &vel, &vel);
-            psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, gp->cmdList, gp->life, 0, gp,
+            psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, (s32) gp->cmdList, gp->life, 0, (s32) gp,
                         pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, gp->size, gp->grav, gp->fric);
             break;
         }
@@ -703,7 +683,7 @@ f32 psEmitParticles(void *arg)
             pos.x = r * pos.x + gp->x;
             pos.y = r * pos.y + gp->y;
             pos.z = r * pos.z + gp->z;
-            psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, gp->cmdList, gp->life, 0, gp,
+            psEmitParticle(gp->linkNo, gp->bank, gp->kind, gp->texGroup, (s32) gp->cmdList, gp->life, 0, (s32) gp,
                         pos.x, pos.y, pos.z, vel.x, vel.y, vel.z, gp->size, gp->grav, gp->fric);
             break;
         }
@@ -718,15 +698,12 @@ f32 psEmitParticles(void *arg)
     return gp->count;
 }
 
-extern f32 HSD_Randf();
-extern f32 psEmitParticles(void *);
-extern f32 HSD_Randf(void);
 void psRunGenerators(u32 mask) {
     HSD_Generator *gp;
     while ((u32)psDelayedList != 0) {
         HSD_Generator *child = *(HSD_Generator **)(psDelayedList + 4);
         psUpdateGeneratorJObj((A2FC_O *)child);
-        psDelayedList = HSD_SListRemove((s32 *)psDelayedList);
+        psDelayedList = (s32) (HSD_SListRemove((s32 *)psDelayedList));
         if (child->jobj != NULL) {
             HSD_JObjUnref(child->jobj);
             child->jobj = NULL;
@@ -785,7 +762,6 @@ void psRunGenerators(u32 mask) {
 }
 
 extern void *psStartGenerator();
-extern void __assert(void *, int, void *);
 void *psStartGeneratorJObj(s32 a, s32 b, s32 c, RefObj *obj) {
     extern char lbl_801A83FC[];
     extern char lbl_801A8408[];
@@ -812,7 +788,6 @@ void *psStartGenerator(s32 linkNo, s32 bank, s32 id) {
     extern s32 psCmdCounts[];
     extern HSD_psCmdList **psCmdBanks[];
     extern HSD_psTexGroup **psTexBanks[];
-    extern void psAddGeneratorAppSRT_begin(void *, s32);
     HSD_Generator *gp;
     HSD_psTexGroup *group;
     f32 len;
@@ -954,7 +929,6 @@ void *psStartGenerator(s32 linkNo, s32 bank, s32 id) {
 }
 
 extern void *psStartGenerator();
-extern void __assert(void *, int, void *);
 void *psStartGeneratorJObjDelayed(s32 a, s32 b, s32 c, RefObj *obj) {
     extern char lbl_801A83FC[];
     extern char lbl_801A8408[];

@@ -1,11 +1,11 @@
 /* 0x8000E92C-0x8000EBC4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000E92C.h"
+#include "auto/text_800B083C.h"
+#include "game/d_put.h"
+#include "sysdolphin/baselib/video.h"
 
-extern void textPutPos(s16, s16);
-extern void textPutColor(u32);
 extern u8 sysWork[];
-void discErrorBegin(void);
-void discErrorEnd(void);
 u32 discErrorCheck(s32 arg0) {
     u32 *p = (u32 *)(sysWork + 0x1370);
     *p &= ~0xC1;
@@ -22,26 +22,16 @@ u32 discErrorCheck(s32 arg0) {
 }
 
 void discErrorDraw(void) {
-    M2C_UNK drawSpritesAndText(M2C_UNK, M2C_UNK);
     M2C_UNK gobjFind(M2C_UNK);
-    drawSpritesAndText(gobjFind(0xB000), 2);
+    drawSpritesAndText((char *) gobjFind(0xB000), 2);
 }
 
 void discErrorBegin(void) {
-    M2C_UNK HSD_VISetBlack(M2C_UNK);
     HSD_VISetBlack(0);
 }
 
 extern u8 lbl_8017BAC8[];
 void discErrorPrint(s32 arg0, s32 arg1) {
-    extern void textPutString(s32);
-    extern void textPutSize(s32, s32);
-    extern void textPutColor(s32);
-    extern void textPutPos(s32, s32);
-    extern void textPutFlagsAnd(s32);
-    extern void textPutFlagsOr(s32);
-    extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
-    extern void fadeSetFlags(s32);
     u8 *base = lbl_8017BAC8;
     u8 *p;
     fadeSetFlags(1);
@@ -58,27 +48,26 @@ void discErrorPrint(s32 arg0, s32 arg1) {
     if (*(s32 *)(sysWork + 0x1364) == 0) {
         textPutSize(0x18, 0x18);
         p = base + arg0 * 0x18;
-        textPutString(*(s32 *)(p + 0x4D0));
-        textPutString(*(s32 *)(p + 0x4D4));
-        textPutString(*(s32 *)(p + 0x4D8));
-        textPutString(*(s32 *)(p + 0x4DC));
-        textPutString(*(s32 *)(p + 0x4E0));
-        textPutString(*(s32 *)(p + 0x4E4));
+        textPutString((const char *) (*(s32 *)(p + 0x4D0)));
+        textPutString((const char *) (*(s32 *)(p + 0x4D4)));
+        textPutString((const char *) (*(s32 *)(p + 0x4D8)));
+        textPutString((const char *) (*(s32 *)(p + 0x4DC)));
+        textPutString((const char *) (*(s32 *)(p + 0x4E0)));
+        textPutString((const char *) (*(s32 *)(p + 0x4E4)));
     } else {
         textPutSize(0x18, 0x18);
         p = base + arg0 * 0x18;
-        textPutString(*(s32 *)(p + 0x208));
-        textPutString(*(s32 *)(p + 0x20C));
-        textPutString(*(s32 *)(p + 0x210));
-        textPutString(*(s32 *)(p + 0x214));
-        textPutString(*(s32 *)(p + 0x218));
-        textPutString(*(s32 *)(p + 0x21C));
+        textPutString((const char *) (*(s32 *)(p + 0x208)));
+        textPutString((const char *) (*(s32 *)(p + 0x20C)));
+        textPutString((const char *) (*(s32 *)(p + 0x210)));
+        textPutString((const char *) (*(s32 *)(p + 0x214)));
+        textPutString((const char *) (*(s32 *)(p + 0x218)));
+        textPutString((const char *) (*(s32 *)(p + 0x21C)));
     }
     textPutFlagsAnd(-4);
     textPutFlagsAnd(-0x31);
 }
 
 void discErrorEnd(void) {
-    M2C_UNK textPutFlagsOr(M2C_UNK);
     textPutFlagsOr(0x80);
 }

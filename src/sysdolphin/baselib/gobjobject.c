@@ -1,7 +1,8 @@
 /* 0x80163148-0x80163294. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/gobjobject.h"
 
-extern void __assert(void *, int, void *);
 typedef struct N8016 {
     u8 pad0[3];
     u8 b3;
@@ -59,7 +60,6 @@ N163 *gobjFind(u16 id) {
 extern char lbl_801A7D08[];
 extern char lbl_801A7D18[];
 void gobjSetObj(u8 *arg0, u8 arg1, s32 arg2) {
-    extern int __assert();
     extern char lbl_801A7D08[];
     extern char lbl_801A7D18[];
     if (arg0[6] != 0xFF) {

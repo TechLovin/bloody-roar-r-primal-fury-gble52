@@ -1,6 +1,10 @@
 /* 0x80041CD8-0x80042844. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "math.h"
+#include "auto/text_80013F24.h"
+#include "auto/text_8003DD68.h"
+#include "auto/text_80041CD8.h"
+#include "auto/text_80046AE8.h"
 
 static inline int throwUpdate_chk3(u8 *s, u8 *t, u8 *o);
 
@@ -35,7 +39,6 @@ static inline int throwUpdate_chk3(u8 *s, u8 *t, u8 *o) {
     return r;
 }
 
-void chrClearThrow(void *);
 typedef struct { f32 x, y, z; } V3_39694;
 
 typedef struct JObj41CD8 {
@@ -70,9 +73,6 @@ static inline void mtxGetPos(f32 (*mtx)[4], V3_39694 *pos) {
 }
 
 extern f32 PSVECDistance(f32 *, f32 *);
-s32 motApplyFlip(s32 *arg0);
-extern void throwUpdate(void *, s32);
-void chrClearThrow(void *arg0);
 
 f32 throwGetDistance(char *arg0, char *arg1) {
     Chara41CD8 *self = (Chara41CD8 *)arg0;
@@ -156,9 +156,6 @@ s32 throwCheck(void *self, void *other) {
 }
 
 void throwUpdate(void *self, s32 unused) {
-    extern s32 motApplyFlip(s32);
-    extern s32 chrClearThrow(void *);
-    extern s32 fn_80047FFC(s32);
     s32 ra, rb;
     u8 *b;
     u8 *a = self;
@@ -177,8 +174,8 @@ void throwUpdate(void *self, s32 unused) {
                 *(u32 *)(a + 0x134) |= 0x400000;
                 *(u32 *)(b + 0x134) |= 0x800000;
                 *(s16 *)(b + 0x7E6) = *(s16 *)(a + 0x7DC);
-                motApplyFlip(*(s32 *)(a + 0x10C));
-                motApplyFlip(*(s32 *)(b + 0x10C));
+                motApplyFlip((s32 *) (*(s32 *)(a + 0x10C)));
+                motApplyFlip((s32 *) (*(s32 *)(b + 0x10C)));
                 return;
             }
             if (*(u32 *)(b + 0x7D8) & 0x8000) {
@@ -186,8 +183,8 @@ void throwUpdate(void *self, s32 unused) {
                 *(u32 *)(b + 0x134) |= 0x400000;
                 *(u32 *)(a + 0x134) |= 0x800000;
                 *(s16 *)(a + 0x7E6) = *(s16 *)(b + 0x7DC);
-                motApplyFlip(*(s32 *)(a + 0x10C));
-                motApplyFlip(*(s32 *)(b + 0x10C));
+                motApplyFlip((s32 *) (*(s32 *)(a + 0x10C)));
+                motApplyFlip((s32 *) (*(s32 *)(b + 0x10C)));
                 return;
             }
             if (!(*(u32 *)(a + 0x128) & 0x10000)) {
@@ -217,8 +214,8 @@ void throwUpdate(void *self, s32 unused) {
                                 *(u32 *)(b + 0x134) |= 0x800000;
                                 *(s16 *)(b + 0x7E6) = *(s16 *)(a + 0x7DC);
                                 *(u32 *)(a + 0x7D8) = 0;
-                                motApplyFlip(*(s32 *)(a + 0x10C));
-                                motApplyFlip(*(s32 *)(b + 0x10C));
+                                motApplyFlip((s32 *) (*(s32 *)(a + 0x10C)));
+                                motApplyFlip((s32 *) (*(s32 *)(b + 0x10C)));
                                 break;
                             }
                             switch (rb) {
@@ -234,8 +231,8 @@ void throwUpdate(void *self, s32 unused) {
                                 *(u32 *)(a + 0x134) |= 0x800000;
                                 *(s16 *)(a + 0x7E6) = *(s16 *)(b + 0x7DC);
                                 *(u32 *)(b + 0x7D8) = 0;
-                                motApplyFlip(*(s32 *)(a + 0x10C));
-                                motApplyFlip(*(s32 *)(b + 0x10C));
+                                motApplyFlip((s32 *) (*(s32 *)(a + 0x10C)));
+                                motApplyFlip((s32 *) (*(s32 *)(b + 0x10C)));
                                 break;
                             }
                         }

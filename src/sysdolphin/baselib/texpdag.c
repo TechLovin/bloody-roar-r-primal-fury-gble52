@@ -1,5 +1,8 @@
 /* 0x8015E0D0-0x8016155C. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/texp.h"
+#include "sysdolphin/baselib/texpdag.h"
 
 extern u8 lbl_801A7B30[];
 extern u8 lbl_801FF398[];
@@ -39,7 +42,6 @@ typedef struct S8015F238 {
 } S8015F238;
 extern Ent8015F238 lbl_801FF3A0;
 extern s32 *tbl;
-extern void __assert(void *, int, void *);
 typedef struct Pair { u8 st; u8 b; u8 pad[2]; void *ptr; } Pair;
 typedef struct Slot5 {
     u8 p0[0xD]; u8 c_op; u8 c_clamp; u8 c_bias; u8 c_scale; u8 c_range; u8 p12[7];
@@ -50,7 +52,6 @@ typedef struct Slot5 {
 typedef struct Hold5 {
     u8 p0[0x1E]; u8 tex_swap; u8 ras_swap; u8 kcsel; u8 kasel; u8 p22[2]; Pair a[4]; Pair b[4]; u32 tex; u8 chan;
 } Hold5;
-extern void __assert(void *, int, void *);
 typedef struct { u8 pad[4]; u8 val; } F8E27C_B;
 typedef struct { u8 pad[5]; u8 kind; u8 pad2[2]; F8E27C_B *next; u8 pad3[0x1c]; } F8E27C_A;
 typedef struct Node8015E0D0 { s32 pad0[2]; s32 unk8; u8 unkC; u8 padD[7]; s32 unk14; u8 unk18; } Node8015E0D0;
@@ -71,14 +72,6 @@ typedef struct Tev8015E0D0 {
     Arg8015E0D0 a_in[4];
 } Tev8015E0D0;
 typedef struct Dag8015E0D0 { Tev8015E0D0 *tev; u8 pad[0x24]; } Dag8015E0D0;
-extern void __assert(void *, int, void *);
-void __assert(void *, int, void *);
-s32 HSD_TExpGetType(s32 *arg0);
-void HSD_TExpRef(s32 *arg0, u8 arg1);
-void HSD_TExpUnref(s32 *arg0, u8 arg1);
-extern s32 HSD_TExpSimplify(s32);
-extern s32 HSD_TExpMakeDag(void *, void *);
-extern void HSD_TExpSchedule(s32, u8 *, u8 **, u8 *);
 s32 assign_reg(s32 n, s32 *unused, Grp8015E0D0 *grps, s32 *idx) {
     Dag8015E0D0 *list = (Dag8015E0D0 *)grps;
     u8 a[4] = { 0 };
@@ -306,7 +299,6 @@ static inline void make_dependency_mtx(s32 num, O8015 *list, u32 *mtx) {
     }
 }
 
-void order_dag(s32, u32 *, u32 *, void *, s32, s32, s32, s32, u32 *, s32 *, s32 *);
 void HSD_TExpSchedule(s32 n, u8 *grps, u8 **out, u8 *outb) {
     s32 i, j;
     u32 dep_mtx[32];
@@ -1199,10 +1191,7 @@ second:
     arg0[0x1D] = (r4 > 0x100) ? 1 : 0;
 }
 
-s32 HSD_TExpGetType();
 s32 SimplifySrc(Hold5 *);
-s32 SimplifyThis(s32);
-s32 SimplifyByMerge(s32);
 
 #pragma push
 #pragma dont_inline on

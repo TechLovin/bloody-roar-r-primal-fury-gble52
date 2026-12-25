@@ -1,10 +1,21 @@
 /* 0x80157C30-0x801588A4. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/list.h"
+#include "sysdolphin/baselib/lobj.h"
+#include "sysdolphin/baselib/memory.h"
+#include "sysdolphin/baselib/mobj.h"
+#include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/pobj.h"
+#include "sysdolphin/baselib/shadow.h"
+#include "sysdolphin/baselib/state.h"
+#include "sysdolphin/baselib/tev.h"
+#include "sysdolphin/baselib/tobj.h"
 
 extern void GXBegin(int, int, int);
 extern void GXBegin(int, int, int);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
 extern void PSVECScale(void *, void *, f32);
 extern void PSVECCrossProduct(void *, void *, void *);
 extern void PSMTXConcat(void *, void *, void *);
@@ -12,11 +23,7 @@ typedef struct S8015818C_Rect { u32 img_ptr; u16 w; u16 h; } S8015818C_Rect;
 typedef struct S8015818C_Inner { u8 pad[0x58]; S8015818C_Rect *imagedesc; } S8015818C_Inner;
 typedef struct S8015818C_Node { struct S8015818C_Node *next; u32 data; } S8015818C_Node;
 typedef struct S8015818C { S8015818C_Node *list; u32 camera; S8015818C_Inner *texture; u8 pad[0x14]; u8 intensity; } S8015818C;
-extern void __assert(void *, int, void *);
 typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; u32 padC; struct N14C1B8 *child; u32 flags; } N14C1B8;
-void *HSD_ObjAlloc(void *);
-extern s32 HSD_MemAlloc(s32);
-void __assert(void *, int, void *);
 typedef struct V3 { f32 x, y, z; } V3;
 typedef struct S801587CC {
     s32 a, b, c;
@@ -32,66 +39,27 @@ typedef struct ListNode80164 {
     u32 *data;
 } ListNode80164;
 extern ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *, void *);
-void HSD_CObjGetInterest(void *arg0, s32 arg1);
-void HSD_CObjSetEyePosition(void *arg0, s32 arg1);
-void HSD_Free(void *);
-void HSD_ObjAllocInit(void *, int, int);
 typedef struct List8013F2B8 {
     char pad[8];
     struct List8013F2B8 *next;
 } List8013F2B8;
-void HSD_StateSetNumTexGens(void);
-void HSD_SetupPEMode(s32, s32);
 typedef struct Node8013 {
     struct Node8013 *next;
     s32 unk4;
     s32 unk8;
 } Node8013;
-void *HSD_TObjAlloc(void);
-void HSD_TObjFree(void **arg0);
-s32 HSD_ImageDescAlloc(void);
-void HSD_ImageDescFree(void *a);
-void HSD_Free(void *);
-void HSD_SetupPEMode(s32 arg0, s32 arg1_);
-void HSD_StateSetCullMode(s32 arg0);
 void HSD_SetupChannelAll(Node8013 *arg0);
-void HSD_StateSetNumTexGens(void);
-void HSD_StateInitTev(void);
 void HSD_SetupTevStageAll(Node8013 *arg0);
-void HSD_MObjAddShadowTexture(void *arg0);
 void HSD_MObjDeleteShadowTexture(List8013F2B8 *arg0);
-s32 HSD_LObjGetPosition(void *arg0);
-s32 HSD_CObjSetCurrent(char *p);
-void HSD_CObjEndCurrent(void);
-void HSD_CObjGetInterest(void *arg0, s32 arg1);
-void HSD_CObjSetEyePosition(void *arg0, s32 arg1);
-f32 HSD_CObjGetTop(void *arg0);
-f32 HSD_CObjGetBottom(void *arg0);
-f32 HSD_CObjGetLeft(void *arg0);
-f32 HSD_CObjGetRight(void *arg0);
-f32 HSD_CObjGetNear(void *arg0);
-void HSD_CObjSetScissorx4(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-void HSD_CObjSetViewportfx4(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3);
-s32 HSD_CObjGetProjectionType(void *arg0);
-void *HSD_CObjAlloc(void);
-void HSD_ObjFree(void *, s32);
-void HSD_ClearVtxDesc(void);
 extern void GXSetVtxDesc(s32, s32);
 extern void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
 extern void GXLoadPosMtxImm(s32, s32);
 extern void GXSetCurrentMtx(s32);
 void HSD_JObjDispAll(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3);
-void HSD_JObjUnref(void *arg0);
 extern void PSMTXConcat(void *, void *, void *);
 extern void GXInvalidateTexAll(void);
-void *HSD_ObjAlloc(void *a0);
-void HSD_ObjFree(void *a0, s32 a1);
-void HSD_ObjAllocInit(void *arg0, int arg1, int arg2);
 
 ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *arg0, void *arg1);
-s32 HSD_SListRemove(s32 *arg0);
-void HSD_Free(void *arg0);
-s32 HSD_MemAlloc(s32 arg0);
 void *HSD_ShadowGetAllocData(void) {
     extern char shadowAllocData[];
     return shadowAllocData;
@@ -132,12 +100,7 @@ void *HSD_ShadowAlloc(void) {
 }
 
 void HSD_ShadowRemove(void *arg0) {
-    extern void HSD_TObjFree(void *);
-    extern void HSD_ImageDescFree(u32 *);
     extern void HSD_MObjDeleteShadowTexture(void *);
-    extern void HSD_ObjFree(char *, void *);
-    extern void HSD_Free(u32);
-    extern void HSD_ShadowDeleteObject(void *, int);
     extern char shadowAllocData[];
     u8 *self = arg0;
     u32 *q;
@@ -160,18 +123,18 @@ void HSD_ShadowRemove(void *arg0) {
                 (*(void (**)(void *))((u8 *)*o + 0x34))(o);
             }
         }
-        HSD_ShadowDeleteObject(self, 0);
+        HSD_ShadowDeleteObject((void **) self, 0);
         if (*(s32 *)(self + 0x1C) != 0) {
             HSD_MObjDeleteShadowTexture(*(void **)(self + 8));
         }
         q = *(u32 **)(*(u8 **)(self + 8) + 0x58);
         if (*q != 0) {
-            HSD_Free(*q);
+            HSD_Free((void *) *q);
         }
         o = *(void ***)(self + 8);
         HSD_ImageDescFree(*(u32 **)((u8 *)o + 0x58));
         HSD_TObjFree(o);
-        HSD_ObjFree(shadowAllocData, self);
+        HSD_ObjFree(shadowAllocData, (s32) self);
     }
 }
 
@@ -186,8 +149,6 @@ void HSD_ShadowInit(void *arg0) {
 }
 
 extern s32 GXGetTexBufferSize(u16, u16, s32, s32, s32);
-extern void HSD_CObjSetScissorx4(void *, short, short, short, short);
-extern void HSD_CObjSetViewportfx4(void *, f32, f32, f32, f32);
 void HSD_ShadowSetSize(void *arg0, u16 w, u16 h) {
     S8015818C *shadow = arg0;
     S8015818C_Rect *t;
@@ -222,14 +183,8 @@ void drawBackgroundRect(void *arg0) {
     extern char lbl_801A6CF0[];
     struct S7120 { s32 a; s32 b; s32 c; s32 d; };
     extern struct S7120 perfStat;
-    extern void HSD_ClearVtxDesc(void);
     extern void GXSetVtxDesc(s32, s32);
     extern void GXSetVtxAttrFmt(s32, s32, s32, s32, s32);
-    extern void HSD_StateSetCullMode(s32);
-    extern f32 HSD_CObjGetBottom(void *);
-    extern f32 HSD_CObjGetLeft(void *);
-    extern f32 HSD_CObjGetRight(void *);
-    extern f32 HSD_CObjGetNear(void *);
     extern void GXBegin(int, int, int);
     void *obj = *(void **)((u8 *)arg0 + 4);
     f32 a, b, c, d, e;
@@ -337,15 +292,10 @@ static ShadowTevDesc shadow_tev = {
 static ShadowPEDesc shadow_pe = { 9, 0, 0, 0, 0, 4, 5, 15, 7, 7, 0, 7 };
 
 u32 HSD_ShadowStartRender(S8015818C *arg0) {
-    extern u32 HSD_CObjSetCurrent(u32);
-    extern void HSD_StateInitTev(void);
     extern void HSD_SetupTevStageAll(void *);
-    extern void HSD_StateSetNumTexGens(void);
-    extern void HSD_SetupPEMode(int, void *);
     extern void HSD_SetupChannelAll(void *);
     extern void GXSetScissor(int, int, int, int);
     extern void HSD_JObjDispAll(u32, int, int, int);
-    extern u32 HSD_CObjEndCurrent(void);
     S8015818C_Rect *t;
     S8015818C_Node *n;
     u32 ret;
@@ -364,11 +314,11 @@ u32 HSD_ShadowStartRender(S8015818C *arg0) {
     ret = arg0->camera;
     t = arg0->texture->imagedesc;
     if (arg0->list != 0) {
-        HSD_CObjSetCurrent(ret);
+        HSD_CObjSetCurrent((char *) ret);
         HSD_StateInitTev();
         HSD_SetupTevStageAll(&shadow_tev);
         HSD_StateSetNumTexGens();
-        HSD_SetupPEMode(0, &shadow_pe);
+        HSD_SetupPEMode(0, (s32) &shadow_pe);
         shadow_chan.mat_color.r = 0xFF;
         shadow_chan.mat_color.g = 0xFF;
         shadow_chan.mat_color.b = 0xFF;
@@ -391,11 +341,9 @@ u32 HSD_ShadowStartRender(S8015818C *arg0) {
 }
 
 void HSD_ShadowEndRender(void *arg0) {
-    extern void HSD_ShadowSetSize(void *, u16, u16);
     extern void GXCopyTex(u32, int);
     extern void GXPixModeSync();
     extern void GXInvalidateTexAll();
-    extern void makeMatrix(void *);
     u32 *p;
     if (arg0 == NULL) {
         __assert("shadow.c", 0x1F5, "shadow");
@@ -414,9 +362,6 @@ void shadowSetupCamera(s32 *arg0, void *arg1, f32 farg0) {
     M2C_UNK PSVECAdd(void *, void *, void *);
     M2C_UNK PSVECScale(void *, void *, f32);
     f32 PSVECMag(void *);
-    M2C_UNK HSD_LObjGetPosition(void *, void *);
-    M2C_UNK HSD_CObjGetInterest(s32, void *);
-    M2C_UNK HSD_CObjSetEyePosition(s32, void *);
     f32 sp2C[3];
     f32 sp20[3];
     f32 sp14[3];
@@ -432,16 +377,16 @@ void shadowSetupCamera(s32 *arg0, void *arg1, f32 farg0) {
         if (!(farg0 > 0.0f)) {
             __assert("shadow.c", 0x21E, "distance > 0.0F");
         }
-        HSD_CObjGetInterest(arg0[1], sp20);
+        HSD_CObjGetInterest((void *) arg0[1], (s32) sp20);
         HSD_LObjGetPosition(arg1, sp14);
         PSVECScale(sp14, sp14, farg0 / PSVECMag(sp14));
         PSVECAdd(sp20, sp14, sp2C);
-        HSD_CObjSetEyePosition(arg0[1], sp2C);
+        HSD_CObjSetEyePosition((void *) arg0[1], (s32) sp2C);
         break;
     case 2:
     case 3:
         HSD_LObjGetPosition(arg1, sp2C);
-        HSD_CObjSetEyePosition(arg0[1], sp2C);
+        HSD_CObjSetEyePosition((void *) arg0[1], (s32) sp2C);
         break;
     default:
         __assert("shadow.c", 0x22E, "0");
@@ -450,7 +395,6 @@ void shadowSetupCamera(s32 *arg0, void *arg1, f32 farg0) {
 }
 
 void HSD_ShadowSetActive(char *obj, s32 val) {
-    extern void HSD_ShadowSetSize(void *, u16, u16);
     if (obj == NULL) {
         __assert("shadow.c", 0x244, "shadow");
     }
@@ -539,7 +483,6 @@ void makeMatrix(u8 *arg0) {
 
 void HSD_ViewingRectInit(S801587CC *arg0, S801587CC *arg1, s32 arg2, void *arg3, s32 arg4) {
     V3 sp1C;
-    void __assert(void *, int, void *);
     void PSVECSubtract(s32, void *, void *);
     void PSVECNormalize(void *, void *);
     f32 PSVECMag(void *);

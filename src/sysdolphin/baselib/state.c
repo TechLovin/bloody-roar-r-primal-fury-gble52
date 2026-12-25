@@ -1,5 +1,10 @@
 /* 0x8013C7DC-0x8013D2A0. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
+#include "sysdolphin/baselib/lobj.h"
+#include "sysdolphin/baselib/pobj.h"
+#include "sysdolphin/baselib/state.h"
+#include "sysdolphin/baselib/tev.h"
+#include "sysdolphin/baselib/util.h"
 
 extern s32 stateBlendType;
 extern s32 stateBlendSrc;
@@ -49,15 +54,7 @@ typedef struct {
     u8 padA[6];
     GXColor color;
 } HSD_LObj;
-void HSD_StateSetNumTexGens(void);
-s32 HSD_StateGetNumTevStages(void);
-s32 HSD_StateAssignTev(void);
-void HSD_StateSetNumTevStages(void);
 void HSD_SetupTevStage(S_8013D7D8 *);
-void HSD_SetTevRegAll(void);
-void HSD_SetupPEMode(s32, s32);
-void HSD_SetupChannelMode(s32);
-extern void HSD_SetupChannel(void *);
 void HSD_SetupChannelMode(s32 rendermode) {
     static HSD_Chan specular_chan = { NULL, 1, 1, { 0, 0, 0, 0 }, { 255, 255, 255, 255 }, 1, 0, 0, 0, 2, 0, NULL };
     static HSD_Chan diffuse_chan = { NULL, 0, 0, { 0, 0, 0, 0 }, { 255, 255, 255, 255 }, 1, 0, 0, 0, 2, 1, NULL };
@@ -67,15 +64,9 @@ void HSD_SetupChannelMode(s32 rendermode) {
     static HSD_Chan alpha_const_chan = { NULL, 2, 0, { 0, 0, 0, 0 }, { 0, 0, 0, 255 }, 0, 0, 1, 0, 0, 2, NULL };
     extern struct { GXColor ambient; GXColor diffuse; GXColor specular; f32 alpha; f32 shininess; } lbl_801F9900;
     extern GXColor lbl_801FF080;
-    extern void HSD_StateSetNumChans(s32);
-    extern s32 HSD_LObjGetLightMaskDiffuse(void);
-    extern s32 HSD_LObjGetLightMaskAlpha(void);
-    extern s32 HSD_LObjGetLightMaskSpecular(void);
-    extern s32 HSD_LObjGetNbActive(void);
     extern HSD_LObj *HSD_LObjGetActiveByIndex(s32);
     extern HSD_LObj *HSD_LObjGetActiveByID(s32);
     extern void HSD_LObjSetup(HSD_LObj *, GXColor, f32);
-    extern void HSD_MulColor(GXColor *, GXColor *, GXColor *);
     HSD_LObj *lobj;
     u32 color;
     u32 alpha;
@@ -116,7 +107,7 @@ void HSD_SetupChannelMode(s32 rendermode) {
     if (rendermode & 4) {
         lobj = HSD_LObjGetActiveByID(0x100);
         if (lobj != NULL && (lobj->flags & 4)) {
-            HSD_MulColor(&lbl_801F9900.ambient, &lobj->color, &diffuse_chan.amb_color);
+            HSD_MulColor((u8 *) &lbl_801F9900.ambient, (u8 *) &lobj->color, (u8 *) &diffuse_chan.amb_color);
         } else {
             diffuse_chan.amb_color = lbl_801FF080;
         }
@@ -152,14 +143,6 @@ void HSD_SetupChannelMode(s32 rendermode) {
     }
 }
 
-void HSD_StateSetBlendMode(s32, s32, s32, s32);
-u8 HSD_StateSetZMode(s32, s32, s32);
-void HSD_StateSetAlphaCompare(s32, u8, s32, s32, u8);
-u8 HSD_StateSetColorUpdate(s32);
-u8 HSD_StateSetAlphaUpdate(s32);
-u8 HSD_StateSetDstAlpha(s32, u8);
-u8 HSD_StateSetZCompLoc(s32);
-u8 HSD_StateSetDither(s32);
 void HSD_SetupPEMode(s32 arg0, s32 arg1_) {
     u8 *arg1 = (u8 *)arg1_;
     s32 r3;
@@ -451,7 +434,6 @@ void _HSD_StateInvalidatePrimitive(void) {
 }
 
 void _HSD_StateInvalidateVtxAttr(void) {
-    M2C_UNK HSD_ClearVtxDesc();
     HSD_ClearVtxDesc();
 }
 
@@ -476,10 +458,6 @@ void _HSD_StateInvalidateRenderMode(void) {
     stateDither = 0xFF;
 }
 
-extern void _HSD_StateInvalidateColorChannel(void);
-extern void _HSD_StateInvalidateTevStage(void);
-extern void _HSD_StateInvalidateTevRegister(void);
-extern void _HSD_StateInvalidateTexCoordGen(void);
 
 struct { s32 mask; void (*fn)(void); } stateInvalidateTable[] = {
     { 0x01, _HSD_StateInvalidatePrimitive },

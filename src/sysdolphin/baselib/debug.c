@@ -1,13 +1,8 @@
 /* sysdolphin/baselib/debug.c: 0x8016155C-0x801616E4. HAL sysdolphin. File name as in Melee, where these three functions are in this order. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
 
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern void HSD_Panic(void *, s32, void *);
 extern void OSReport(const char *, ...);
-extern void __assert(void *, int, void *);
-void __assert(void *, int, void *);
-extern void HSD_Panic(void *, s32, void *);
 extern char lbl_801FF3A8;
 extern char dbgContext[];
 extern void OSFillFPUContext(void *);
@@ -76,7 +71,6 @@ void __assert(void *a, int b, void *c) {
 void HSD_Panic(void *a, s32 b, void *c) {
     extern void OSReport(const char *, ...);
     extern void OSPanic(void *, s32, void *, ...);
-    extern void dbgSaveContext(void);
     extern char lbl_801A7C00[];
     extern char dbgContext[];
     extern void (*dbgPanicCallback)(const char *, ...);

@@ -1,5 +1,7 @@
 /* 0x801588A4-0x80159278. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
+#include "sysdolphin/baselib/archive.h"
+#include "sysdolphin/baselib/memory.h"
 
 #define ROUND_UP_32(x) (((x) + 0x1F) & ~0x1F)
 
@@ -38,7 +40,6 @@ typedef struct RelocFile {
     u32 flags;
     u8 *base;
 } RelocFile;
-extern s32 HSD_MemAlloc(s32);
 extern void *memcpy(void *, const void *, u32);
 typedef struct PoolEnt { s32 id; s32 off; } PoolEnt;
 typedef struct PoolA {
@@ -94,10 +95,6 @@ static inline s32 pool_id9100(Pool9100 *p, s32 name) {
     return 0;
 }
 
-void HSD_Free(void *);
-void HSD_Free(void *);
-void HSD_Free(void *arg0);
-s32 HSD_MemAlloc(s32 arg0);
 
 static inline void Locate(RelocFile *f) {
     u32 i;
@@ -189,7 +186,6 @@ void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2) {
 extern s32 DVDOpen(const char *, void *);
 extern void DVDClose(void *);
 extern u32 DVDReadPrio(void *, void *, u32, u32, u32);
-void archiveFree(void *);
 void *archiveLoadFile(const char *name) {
     u32 fi[15];
     char *lbl = lbl_801A73B0;

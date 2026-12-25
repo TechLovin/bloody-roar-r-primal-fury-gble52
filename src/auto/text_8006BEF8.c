@@ -1,5 +1,17 @@
 /* 0x8006BEF8-0x8006D608. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8000B108.h"
+#include "auto/text_8000C85C.h"
+#include "auto/text_8000DDBC.h"
+#include "auto/text_8000EBC4.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_8006BEF8.h"
+#include "auto/text_8008DFB4.h"
+#include "auto/text_800B083C.h"
+#include "game/d_put.h"
 
 typedef struct Fn6D1D8Slot {
     s32 wait;
@@ -28,79 +40,29 @@ typedef struct Fn6D1D8Obj {
     u8 pad8[8];
     Fn6D1D8Ctx *threads;
 } Fn6D1D8Obj;
-extern void textPutPos(s16, s16);
-extern void textPutColor(u32);
-extern void spriteCurSetColor(s32);
-extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-s32 sndRequest(s32, s32, s32, s32);
-void spriteBeginCentered(s16 arg0, s32 arg1);
-void spriteCurSetTex(s8 a, s8 b, s8 c);
-void spriteCurSetPos(s16 arg0, s16 arg1);
-void spriteCurSetSize(s16 arg0, s16 arg1);
-void spriteCurClear(void);
 typedef struct Obj6C { s32 size, threadCount, globalCount, localCount; void *threads; char *globals; char *locals; s32 asset; s32 code; } Obj6C;
 typedef struct Obj6D { s32 state; s32 arg; Obj6C ctx; } Obj6D;
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-extern s32 txgLoad(s32, s32);
 extern u32 padAll[];
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
-extern s32 packClose(s32);
-extern s32 texIdSet(s32, s32);
-void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
 extern void scrInit(Obj6D *, s32, s32, s32);
 extern s32 scrTask();
-extern void *assetLoad(s32, s32);
-extern u32 assetFree(u32 *);
 extern char mainHeap[];
 extern int heapAlloc();
-s32 *taskCreate(s32, void *, s32);
-extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
 extern s16 optionData[];
 extern s16 pauseState[];
 extern s16 dbgOptions[];
-u8 frameWait(void);
-void frameDraw(void);
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
-s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2);
-s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-void taskRunAll(void);
-void taskDelete();
-s32 dbgPrintf(const char *fmt, ...);
-void padUpdate(void);
-void sysCheckReset(void);
 extern void heapFree(void *, s32);
-s32 aramFileSetCacheFlags(s32 arg0);
-s32 packOpen(void *arg0, s32 flags);
-s32 packClose(s32 arg0);
-u32 assetFree(u32 *arg0);
-void *assetLoad(s32 arg0, s32 flags);
-s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 optionData[];
 extern s16 dbgOptions[];
 extern u8 padStates[];
 extern void *memset(void *, int, u32);
-extern void textPutPos(s16, s16);
-extern void textPutColor(u32);
-extern void fadeStart(s16, u16);
-extern void fadeFromTo(u32, f32, f32, f32);
-void textPutFlagsOr(u32);
-void textPutColor(u32);
-void textPutSize(u8, u8);
-void textPutPos(s16, s16);
-void textPutString(const char *);
-void textPutFlagsAnd(u32);
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
 extern u8 videoConfig[];
-s32 unlockRun(void)
-{
-    extern u8 fadeGetDone(void);
-    extern void fadeSetHold(s32);
+s32 unlockRun(s32 unused0) {
     u8 *gp = (u8 *)&gameWork;
     char *str = 0;
     s32 cnt = 0;
@@ -329,7 +291,6 @@ void *scrCreateFrom(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return p;
 }
 
-s32 *taskCreateFirst(s32, void *, s32);
 void *scrCreateFromFirst(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     Obj6D *p = (Obj6D *)taskCreateFirst(arg2, scrTask, 0x2C);
     if (p == NULL) {
@@ -349,7 +310,7 @@ void *scrCreate(s32 arg0, s32 arg1, s32 arg2) {
     }
     p->state = 0;
     p->arg = arg2;
-    q = assetLoad(arg0, 0x10);
+    q = (char *) assetLoad(arg0, 0x10);
     if (q == NULL) {
         taskDelete(p);
         return NULL;
@@ -366,7 +327,7 @@ void *scrCreateFirst(s32 arg0, s32 arg1, s32 arg2) {
     }
     p->state = 0;
     p->arg = arg2;
-    q = assetLoad(arg0, 0x10);
+    q = (char *) assetLoad(arg0, 0x10);
     if (q == NULL) {
         taskDelete(p);
         return NULL;
@@ -596,7 +557,6 @@ typedef struct O6D {
     u32 *asset;
     s32 f28;
 } O6D;
-s32 scrSendMessage(u8 *arg0, s32 a1, u32 *arg2);
 u32 *scrRunExit();
 s32 scrTask(O6D *p, s32 flags) {
     if (flags != 0) {

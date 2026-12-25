@@ -1,34 +1,28 @@
 /* 0x8002FD08-0x800315DC. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8001E430.h"
+#include "auto/text_80022F58.h"
+#include "auto/text_80026218.h"
+#include "auto/text_8002FD08.h"
+#include "auto/text_8003B800.h"
+#include "auto/text_8003DD68.h"
+#include "auto/text_8008DFB4.h"
+#include "auto/text_800B083C.h"
+#include "sysdolphin/baselib/random.h"
 
-extern u32 HSD_Rand();
 
 #define GS ((s32 *)&gameWork)
 
-s32 taskSendAll(s32 n);
-s32 sndRequest(s32, s32, s32, s32);
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-void opponentsSetCurrent();
 extern u32 padAll[];
 extern u8 sysWork[];
 extern s16 dbgOptions[];
-s32 taskSendAll(s32 arg0);
-void pauseHold(s32 arg0);
-void recordAddWin(s32 *a, s32 b);
-void recordAddLoss(s32 *a, s32 b);
 extern s16 dbgOptions[];
-extern void fadeSetFlags(s16);
-s32 opponentIsSpecial(void);
-void gameCheckContinue(void);
 extern u8 padStates[];
-void gameSetWinner(u16 *arg0, s32 arg1);
-extern s32 taskSendAll(s32);
-void fxSendClear(void);
-extern s32 fn_8003FFA8(s32);
-s32 fightCheckRound(s32 *arg0) {
-    extern s32 fightCheckRoundEnd(void *, s32);
-    extern void fightKoReplay(void *, s32);
+s32 fightCheckRound(s32 *arg0, s32 unused1) {
     s32 r = -1;
     switch (arg0[2]) {
     case 0:
@@ -59,10 +53,7 @@ s32 fightCheckRound(s32 *arg0) {
     return r;
 }
 
-s32 fn_8003FFA8(s32 arg0);
-s32 fn_8003FFD4(void);
-s32 fn_8003FFD4();
-void fn_8002FD90(u32 *arg0, u8 *arg1) {
+s32 fn_8002FD90(u32 *arg0, s32 arg1) {
     fn_8003FFA8(0);
     if (*arg0 & 0x1800) {
         fn_8003FFA8(-1);
@@ -101,17 +92,7 @@ void fn_8002FD90(u32 *arg0, u8 *arg1) {
     fn_8003FFA8(-1);
 }
 
-void fightKoReplay(s32 *arg0) {
-    extern void fxSendClear();
-    extern s32 replayState();
-    extern void replayStart(s32, s32);
-    extern void fadeStart(s16, u16);
-    extern void fadeFromTo(u32, f32, f32, f32);
-    extern void replayPause();
-    extern void replayRestart();
-    extern void replayEnd();
-    extern void *replayGetWork();
-    extern void fadeSetHold(s16);
+void fightKoReplay(s32 *arg0, s32 unused1) {
     s32 *s;
     u32 *p28;
     u32 *p29;
@@ -307,10 +288,6 @@ end:
     }
 }
 
-extern void replayStart(s32, s32);
-extern s32 replayState(s32);
-extern void fadeStart(s16, u16);
-extern void fadeFromTo(u32, f32, f32, f32);
 s32 fightCheckRoundEnd(s32 *p, s32 arg1) {
     extern s16 dbgOptions[];
     extern u8 padStates[];
@@ -437,8 +414,7 @@ s32 fightCheckRoundEnd(s32 *p, s32 arg1) {
     return var_r29;
 }
 
-s32 fightJudge(u8 *arg0) {
-    s32 HSD_Rand();
+s32 fightJudge(s32 arg0, s32 unused1) {
     s32 pad[2];
     u8 *p1 = *(u8 **)((u8 *)&gameWork + 0x668);
     u8 *p2 = *(u8 **)((u8 *)&gameWork + 0x66C);
@@ -474,8 +450,7 @@ s32 fightJudge(u8 *arg0) {
     return 0;
 }
 
-void cpuAdjustLevel(s32 *arg0) {
-    M2C_UNK cpuAddLevel(M2C_UNK, M2C_UNK);
+void cpuAdjustLevel(s32 *arg0, s32 unused1) {
     s32 temp_r3;
     s32 var_r4;
 
@@ -555,7 +530,6 @@ void fightKeepState(u8 *arg0, u8 *arg1) {
 }
 
 s32 fightScoreRound(u32 *arg0, s32 arg1) {
-    extern void cpuAdjustLevel(u32 *, s32);
     s32 *a;
     s32 *b;
     u8 *g = (u8 *)&gameWork;
@@ -579,12 +553,11 @@ s32 fightScoreRound(u32 *arg0, s32 arg1) {
             *arg0 |= 0x1000;
         }
     }
-    cpuAdjustLevel(arg0, arg1);
+    cpuAdjustLevel((s32 *) arg0, arg1);
     return 0;
 }
 
-extern void gameCheckContinue();
-s32 fightCancelTime(u32 *arg0) {
+s32 fightCancelTime(u32 *arg0, s32 unused1) {
     u8 *g = (u8 *)&gameWork;
     u8 *a = *(u8 **)(g + 0x668);
     u8 *b = *(u8 **)(g + 0x66C);
@@ -602,7 +575,7 @@ s32 fightCancelTime(u32 *arg0) {
     return 0;
 }
 
-s32 fightNextRound(s32 *arg0) {
+s32 fightNextRound(s32 *arg0, s32 unused1) {
     u8 *a = *(u8 **)((u8 *)&gameWork + 0x668);
     u8 *b = *(u8 **)((u8 *)&gameWork + 0x66C);
     if (arg0[6] >= 0) {
@@ -673,10 +646,6 @@ void fightRecordWin(s32 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4) {
 }
 
 void fightRecordLoss(s32 a, u8 *arg1, s32 b, s32 arg3) {
-    extern s32 opponentIsSpecial();
-    extern void playerLose(u8 *, s32);
-    extern void opponentsNext(s32);
-    extern void recordAddLoss(u8 *, s32);
     s32 *st = &gameWork.mode;
     if (*st != 7) {
         if (opponentIsSpecial() != 0) {
@@ -685,24 +654,22 @@ void fightRecordLoss(s32 a, u8 *arg1, s32 b, s32 arg3) {
         *(s32 *)(arg1 + 0x5C) = 0;
         if (arg3 == 0) {
             if (*st == 2) {
-                playerLose(arg1, 0);
+                playerLose((s32) arg1, 0);
             }
             *(s32 *)(arg1 + 0x3C) = 0;
         } else if (*st == 2 || *st == 6 || *st == 9) {
             if (opponentIsSpecial() != 0) {
                 opponentsNext(0);
             } else {
-                playerLose(arg1, 0);
+                playerLose((s32) arg1, 0);
             }
         }
-        recordAddLoss(arg1, arg3);
+        recordAddLoss((s32 *) arg1, arg3);
     }
 }
 
 s32 fightEnd(u8 *arg0) {
     extern void fightKeepState();
-    extern void fightRecordWin();
-    extern void fightRecordLoss();
     s32 sp8[2];
     s32 flag;
     u8 *a = *(u8 **)((u8 *)&gameWork + 0x668);
@@ -739,10 +706,10 @@ s32 fightEnd(u8 *arg0) {
 first:
         *(u32 *)arg0 |= 0x4000;
         if (*(u32 *)arg0 & 0x20) {
-            fightRecordWin(arg0, ea, a, b, flag);
+            fightRecordWin((s32 *) arg0, (u8 *) ea, a, b, flag);
         }
         if (*(u32 *)arg0 & 0x40) {
-            fightRecordLoss(arg0, eb, b, flag);
+            fightRecordLoss((s32) arg0, (u8 *) eb, (s32) b, flag);
         }
         *(s32 *)(arg0 + 8) = 9;
         return 1;
@@ -751,10 +718,10 @@ first:
 second:
         *(u32 *)arg0 |= 0x8000;
         if (*(u32 *)arg0 & 0x40) {
-            fightRecordWin(arg0, eb, b, a, flag);
+            fightRecordWin((s32 *) arg0, (u8 *) eb, b, a, flag);
         }
         if (*(u32 *)arg0 & 0x20) {
-            fightRecordLoss(arg0, ea, a, flag);
+            fightRecordLoss((s32) arg0, (u8 *) ea, (s32) a, flag);
         }
         *(s32 *)(arg0 + 8) = 9;
         return 1;
@@ -764,8 +731,6 @@ end:
     return 0;
 }
 
-extern void gameCheckContinue(s32);
-extern void playerLose(s32, s32);
 s32 fightLoserLeaves(s32 *arg0, s32 arg1) {
     s32 pad[2];
     s32 r;

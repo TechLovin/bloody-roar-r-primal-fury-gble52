@@ -1,11 +1,11 @@
 /* 0x80153EAC-0x80154480. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/memory.h"
+#include "sysdolphin/baselib/objalloc.h"
 
 typedef struct { u8 p0[4]; char *freehead; u8 p8[4]; s32 free; u8 p10[0x10]; u32 size; u32 align; } Pool3FC0;
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-void *HSD_ObjAlloc(void *);
 typedef struct Pool80154220 {
     u32 limited : 1;
     u32 gated : 1;
@@ -18,9 +18,6 @@ typedef struct Pool80154220 {
     u32 thresh;
     u32 limit;
 } Pool80154220;
-extern s32 HSD_MemAlloc(s32);
-void __assert(void *, int, void *);
-void HSD_ObjAllocInit(void *, int, int);
 typedef struct PoolNode {
     char pad0[4];
     struct PoolNode *freehead;
@@ -36,9 +33,6 @@ typedef struct Pool {
     int align;
     struct Pool *next;
 } Pool;
-void HSD_ObjFree(void *, s32);
-void HSD_ObjSetHeap(s32, s32);
-s32 HSD_GetHeap(void);
 typedef struct ObjHeap {
     u32 top;
     u32 curr;
@@ -141,7 +135,6 @@ u32 HSD_ObjAllocAddFree(void *p, u32 count) {
     return count;
 }
 
-extern u32 HSD_ObjAllocAddFree(void *, u32);
 void *HSD_ObjAlloc(void *a0) {
     Pool80154220 *arg0 = a0;
     u32 *g = &objHeap.top;

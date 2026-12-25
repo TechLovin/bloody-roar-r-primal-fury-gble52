@@ -1,45 +1,32 @@
 /* 0x8008DFB4-0x8008FAB4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000B108.h"
+#include "auto/text_8000C85C.h"
+#include "auto/text_80036D40.h"
+#include "auto/text_8008DFB4.h"
+#include "sysdolphin/baselib/audio.h"
+#include "sysdolphin/baselib/jobj.h"
 
-s32 sndBankUnload(void);
-void seSetModelSounds(s32 arg0);
-void sndSetStereo(s32 arg0);
 typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
 extern s32 sndReverbLevel;
 s32 sndFXStartPara(s32, ...);
-void jobjSetSoundCallback(void *);
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-s32 sndRequest(s32, s32, s32, s32);
 extern s32 sndRequestCount;
-void sndRequestClear(void);
-s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 sndFlagsSet(s32 arg0);
-extern s32 sndLoadCommonBanks();
 extern char mainHeap[];
 extern s16 optionData[];
 void heapFree();
-s32 bgmPause(void);
-s32 bgmResume(void);
-s32 fileLoadAlloc(s32 arg0);
-s32 fileLoadAudioAlloc(char *arg0);
-void aramFileSetArea(s32 arg0, s32 arg1);
-extern s32 fileLoadAlloc(s32);
 extern void heapFree(void *, s32);
 extern s16 optionData[];
-s32 sndFlagsOr(s32 arg0);
-s32 sndFlagsClear(s32 arg0);
 s32 sprintf(char *s, const char *fmt, ...);
-void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5);
-void sndSetStereo(s32 arg0);
-int bgmSetVolume(int v);
-int seSetVolume(int v);
-s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2);
-s32 sndBankUnload(void);
 s32 sndLoadGroup(s32 arg0, s32 arg1) {
     extern char mainHeap[];
-    extern char lbl_801FEA40[8], lbl_801FEA48[8], lbl_801FEA50[8], lbl_801FEA58[8];
+    extern char lbl_801FEA40[8];
+    extern char lbl_801FEA48[8];
+    extern char lbl_801FEA50[8];
+    extern char lbl_801FEA58[8];
     extern s32 *sndGroupList;
-    extern s32 sndGroupCount, lbl_801FF644;
+    extern s32 sndGroupCount;
+    extern s32 lbl_801FF644;
     s32 a, b, c, d;
     s32 *node;
     s32 r27;
@@ -49,17 +36,17 @@ s32 sndLoadGroup(s32 arg0, s32 arg1) {
     sndGroupCount += 1;
     lbl_801FF644 += 1;
     sprintf(sp20, lbl_801FEA40, arg0);
-    a = fileLoadAudioAlloc(sp20);
+    a = fileLoadAudioAlloc((s32) sp20);
     if (a == 0) {
         return 0;
     }
     sprintf(sp20, lbl_801FEA48, arg0);
-    b = fileLoadAudioAlloc(sp20);
+    b = fileLoadAudioAlloc((s32) sp20);
     if (b == 0) {
         return 0;
     }
     sprintf(sp20, lbl_801FEA50, arg0);
-    c = fileLoadAudioAlloc(sp20);
+    c = fileLoadAudioAlloc((s32) sp20);
     if (c == 0) {
         return 0;
     }
@@ -116,10 +103,10 @@ void sePlayFromModel(s32 arg0) {
 
 void seSetModelSounds(s32 arg0) {
     if (arg0 < 0) {
-        jobjSetSoundCallback(NULL);
+        jobjSetSoundCallback((s32) NULL);
         return;
     }
-    jobjSetSoundCallback(sePlayFromModel);
+    jobjSetSoundCallback((s32) sePlayFromModel);
 }
 
 s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -127,16 +114,16 @@ s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void ARQInit(void);
     extern void AIInit(s32);
     extern s32 ARAlloc(s32);
-    extern void audioInit(s32, s32, s32, s32);
-    extern s32 sndBankReset(void);
-    extern void sndRequestClear(void);
     extern void DTKInit(void);
-    extern int bgmSetVolume(int);
-    extern int seSetVolume(int);
     extern char sndAramBlocks[];
     extern u8 lbl_801ACD50[0x100];
-    extern s32 sndFlags, lbl_801FF618, lbl_801FF61C, bgmTrack;
-    extern s32 lbl_801FF628, lbl_801FF62C, sndBankCount;
+    extern s32 sndFlags;
+    extern s32 lbl_801FF618;
+    extern s32 lbl_801FF61C;
+    extern s32 bgmTrack;
+    extern s32 lbl_801FF628;
+    extern s32 lbl_801FF62C;
+    extern s32 sndBankCount;
     u32 i;
 
     if (arg3 == 0) {
@@ -162,17 +149,14 @@ s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     seSetVolume(arg2);
     sndBankReset();
     sndRequestClear();
-    jobjSetSoundCallback(sePlayFromModel);
+    jobjSetSoundCallback((s32) sePlayFromModel);
     for (i = 0; i < 0x100; i++) {
         lbl_801ACD50[i] = 0;
     }
     return 0;
 }
 
-s32 sndLoadCommonBanks(void) {
-    M2C_UNK sndReverbInit();
-    M2C_UNK sndBankReset();
-    M2C_UNK sndBankLoad(M2C_UNK, M2C_UNK, M2C_UNK);
+s32 sndLoadCommonBanks(s32 unused0, s32 unused1) {
     sndBankReset();
     sndBankLoad(0, 0, 0);
     sndBankLoad(0, 1, 0);
@@ -188,7 +172,6 @@ extern void sndAuxCallbackReverbHI(void);
 extern void sndAuxCallbackDelay(void);
 extern void sndSetAuxProcessingCallbacks(s32, void *, void *, s32, s32, void *, void *, s32, s32);
 extern void DTKSetVolume(u8, u8);
-extern void audioSetVolume(u8, s32);
 void sndReverbInit(void) {
     extern s32 sndChorusLevel;
     char *p = sndRequests;
@@ -292,7 +275,6 @@ int bgmSetVolume(int v) {
     DTKSetVolume((u8)v, (u8)v);
 }
 
-extern void audioSetVolume(u8, s32);
 int seSetVolume(int v) {
     if (v < 0) {
         v = optionData[5];
@@ -334,7 +316,6 @@ s32 sndBankReset(void) {
 }
 
 s32 sndBankGetName(void *arg0, s32 arg1, s32 arg2) {
-    extern void assetMakePath(void *, s32, s32, s32, s32, void *);
     extern char sndRequests[];
     extern s32 sndBankGroup;
     extern char lbl_801FEA60;
@@ -423,7 +404,6 @@ s32 sndBankGetName(void *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2) {
-    s32 sndLoadGroup(void *, u16);
     s32 sndBankGetName(void *, s32, s32, s32);
     extern s32 sndBankCount;
     extern s32 sndBankGroup;
@@ -437,7 +417,7 @@ s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2) {
     if (temp_r3 == 0) {
         return -1;
     }
-    if (sndLoadGroup(&sp14, (u16) sndBankGroup) == 0) {
+    if (sndLoadGroup((s32) &sp14, (u16) sndBankGroup) == 0) {
         return 0;
     }
     sndBankCount += 1;
@@ -445,7 +425,6 @@ s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 extern s32 sndPopGroup(s32);
-extern void HSD_AudioFree(void *);
 extern s32 sndBankCount;
 extern void **sndGroupList;
 extern s32 sndGroupCount;
@@ -456,7 +435,6 @@ extern s32 DTKGetState(void);
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 s32 sndBankUnload(void) {
     extern s32 sndPopGroup(s32);
-    extern void HSD_AudioFree(void *);
     extern s32 sndBankCount;
     extern void **sndGroupList;
     extern s32 sndGroupCount;
@@ -478,13 +456,36 @@ s32 sndBankUnload(void) {
 }
 
 s32 bgmPlay(u32 arg0) {
-    extern char lbl_801FEA64[4], lbl_801FEA68[4], lbl_801FEA6C[4], lbl_801FEA70[4], lbl_801FEA74[4], lbl_801FEA78[4];
-    extern char lbl_801FEA7C[4], lbl_801FEA80[4], lbl_801FEA84[4], lbl_801FEA88[4], lbl_801FEA8C[4], lbl_801FEA90[4];
-    extern char lbl_801FEA94[4], lbl_801FEA98[4], lbl_801FEA9C[4], lbl_801FEAA0[4], lbl_801FEAA4[4], lbl_801FEAA8[4];
-    extern char lbl_801FEAAC[4], lbl_801FEAB0[4], lbl_801FEAB4[4], lbl_801FEAB8[4], lbl_801FEABC[4], lbl_801FEAC0[4];
+    extern char lbl_801FEA64[4];
+    extern char lbl_801FEA68[4];
+    extern char lbl_801FEA6C[4];
+    extern char lbl_801FEA70[4];
+    extern char lbl_801FEA74[4];
+    extern char lbl_801FEA78[4];
+    extern char lbl_801FEA7C[4];
+    extern char lbl_801FEA80[4];
+    extern char lbl_801FEA84[4];
+    extern char lbl_801FEA88[4];
+    extern char lbl_801FEA8C[4];
+    extern char lbl_801FEA90[4];
+    extern char lbl_801FEA94[4];
+    extern char lbl_801FEA98[4];
+    extern char lbl_801FEA9C[4];
+    extern char lbl_801FEAA0[4];
+    extern char lbl_801FEAA4[4];
+    extern char lbl_801FEAA8[4];
+    extern char lbl_801FEAAC[4];
+    extern char lbl_801FEAB0[4];
+    extern char lbl_801FEAB4[4];
+    extern char lbl_801FEAB8[4];
+    extern char lbl_801FEABC[4];
+    extern char lbl_801FEAC0[4];
     extern char lbl_801886EC[];
     extern Unk911F8 bgmTrackInfo[];
-    extern s32 lbl_801FF618, lbl_801FF61C, bgmTrack, bgmRepeat;
+    extern s32 lbl_801FF618;
+    extern s32 lbl_801FF61C;
+    extern s32 bgmTrack;
+    extern s32 bgmRepeat;
     extern s32 sprintf(char *s, const char *fmt, ...);
     char buf[0xFC];
     char pad[4];
@@ -628,7 +629,6 @@ s32 sePlay(s32 arg0, s32 arg1) {
     return 1;
 }
 
-s32 sePlay(s32, s32);
 s32 seCommand(u32 op, s32 arg, s32 a, s32 b) {
     extern s32 sndFlags;
     extern void audioStopSound(s32);
@@ -768,7 +768,6 @@ void sndRequestClear(void) {
     p[0x1E0] = 0; p[0x1E8] = 0; p[0x1F0] = 0; p[0x1F8] = 0;
 }
 
-extern s32 bgmPlay();
 static inline s32 execStreamCommand(s32 op, s32 arg) {
     switch (op) {
     case 0:

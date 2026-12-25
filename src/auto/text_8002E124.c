@@ -1,10 +1,19 @@
 /* 0x8002E124-0x8002FD08. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000C85C.h"
+#include "auto/text_8000DDBC.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_80022F58.h"
+#include "auto/text_8002E124.h"
+#include "auto/text_8003AA6C.h"
+#include "auto/text_8003DD68.h"
+#include "auto/text_8004A0F4.h"
+#include "auto/text_8006BEF8.h"
+#include "auto/text_8008DFB4.h"
+#include "game/d_put.h"
 
-extern void textPutPos(s16, s16);
-extern void textPutSizeDepth(u8, u8, u8);
-extern void textPutColor(u32);
-extern void textPutStringPtr(u32);
 typedef struct UnkE {
     char pad0[0x8];
     int animFlags;
@@ -33,37 +42,14 @@ typedef struct UnkD {
 } UnkD;
 typedef struct F164Ctx { u8 pad0[0x10]; u8 *ents[0x17]; u8 pad6C[0xC4 - 0x6C]; u8 *pC4; u8 *pC8; u8 padCC[0xD8 - 0xCC]; s32 start; s32 firstSlot; u8 padE0[4]; s32 fE4; } F164Ctx;
 typedef struct TblEnt8C { u8 pad[0x30]; u8 a, b, c, d; } TblEnt8C;
-s32 taskSendAll(s32 n);
-s32 sndRequest(s32, s32, s32, s32);
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-extern s32 txgLoad(s32, s32);
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
-extern s32 packClose(s32);
-extern s32 texIdSet(s32, s32);
-void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
 extern s32 strlen(const char *);
-extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
 extern s16 optionData[];
 extern char lbl_8017E350[];
-void taskRun(void *arg0);
-s32 taskSendAll(s32 arg0);
-s32 dbgPrintf(const char *fmt, ...);
-s32 aramFileSetCacheFlags(s32 arg0);
-s32 packOpen(void *arg0, s32 flags);
-s32 packClose(s32 arg0);
-s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 optionData[];
-extern s32 rankingFind(void *, s32);
-void *scrCreate(s32, s32, s32);
-s32 gameSaveRanking(s32 arg0, u8 *arg1);
-extern void fightCreate(void);
-extern void fightCreate();
-void fightSend(s32);
 extern u8 padStates[];
-extern s32 taskSendAll(s32);
 void *nameEntryCreate(void *arg0, s32 arg1) {
     extern s32 nameEntryCur;
     s32 t;
@@ -83,7 +69,6 @@ void *nameEntryCreate(void *arg0, s32 arg1) {
 }
 
 s32 nameEntryInit(u8 *arg0, u8 *arg1) {
-    extern s32 rankingFind(void *);
     extern void nameEntryInitSprites(void *, u8 *);
     extern u8 *nameEntryCur;
     u8 *p = arg1;
@@ -283,13 +268,8 @@ s32 nameEntryScroll(ResultCtx *arg0) {
 }
 
 extern s32 nameEntryCur;
-extern void *fightLightCreate(u8 *, s32);
-extern s32 nameEntryInput();
-extern s32 nameEntryFinish(u8 *);
-extern s32 gameSaveRanking(s32, u8 *);
 extern s32 nameEntryMoveLetters(F164Ctx *, s32);
 extern s32 nameEntryScroll();
-extern s32 nameEntryShowLetter(void *, s32);
 extern u8 lbl_801788C8[];
 extern f32 lbl_802004F4;
 extern f32 lbl_802004F8;
@@ -397,7 +377,6 @@ s32 nameEntryInput(u8 *arg0, s32 arg1) {
     return res;
 }
 
-extern s32 nameEntryClose(u8 *);
 s32 nameEntryUpdate(u8 *arg0, s32 arg1) {
     s32 r = 1;
     if (*(s32 *)(arg0 + 0xE0) != 0) {
@@ -421,11 +400,11 @@ s32 nameEntryUpdate(u8 *arg0, s32 arg1) {
     return r;
 }
 
-extern char lbl_801FDF08, lbl_801FDF10, lbl_801FDF14, lbl_801FDF1C, lbl_801FDF24;
-extern void textPutPos(s16, s16);
-extern void textPutSizeDepth(u8, u8, u8);
-extern void textPutColor(u32);
-extern void textPutStringPtr(u32);
+extern char lbl_801FDF08;
+extern char lbl_801FDF10;
+extern char lbl_801FDF14;
+extern char lbl_801FDF1C;
+extern char lbl_801FDF24;
 s32 nameEntryDrawHelp(void) {
     s32 pad[2];
     textPutPos(0x60, 0x1AE);
@@ -455,7 +434,7 @@ s32 nameEntryDrawHelp(void) {
     return 0;
 }
 
-s32 fn_8002EA94(void) {
+s32 fn_8002EA94(s32 unused0, s32 unused1) {
     return 0;
 }
 
@@ -723,7 +702,6 @@ s32 nameEntryInitSprites(EE2CCtx *arg0, s32 arg1) {
 s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
     extern u8 lbl_801788C8[];
     extern u8 sysWork[];
-    extern void taskSendAll(s32);
     s32 *var_r6 = (s32 *)(lbl_801788C8 + 0xE4);
     f32 *var_r7 = (f32 *)(lbl_801788C8 + 0x140);
     u8 *e;
@@ -874,7 +852,6 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
 extern u8 lbl_801788C8[];
 extern f32 lbl_802004F4;
 extern f32 lbl_802004F8;
-extern s32 fn_8003E2E0(void *);
 s32 nameEntryFinish(u8 *o) {
     s32 pad[2];
     u8 *tbl = lbl_801788C8;
@@ -914,7 +891,6 @@ s32 nameEntryFinish(u8 *o) {
     return 0;
 }
 
-extern s32 roundInit(u8 *, s32);
 s32 nameEntryClose(u8 *arg0) {
     *(s32 *)(arg0 + 0xE0) = 0x32;
     *(s32 *)(sysWork + 0x60) = 7;
@@ -922,8 +898,6 @@ s32 nameEntryClose(u8 *arg0) {
     return 0;
 }
 
-extern void cpuUpdateLevel(s32, s32);
-extern void fn_8003B7E0(u8 *, s32);
 s32 roundInit(u8 *arg, s32 b) {
     u32 *a = (u32 *)arg;
     s32 *st = &gameWork.mode;
@@ -1023,11 +997,10 @@ void fightInit(u8 *arg0, s32 arg1) {
     fightLightCreate(arg0, arg1);
 }
 
-void fightCreate(void) {
-    extern void *scrCreate(void *, s32, s32);
+void fightCreate(s32 unused0) {
     extern char lbl_8017E454[];
     *(u32 *)&gameWork |= 0x80;
-    taskRun(scrCreate(lbl_8017E454, 3, 0));
+    taskRun(scrCreate((s32) lbl_8017E454, 3, 0));
 }
 
 void fightSend(s32 arg0) {
@@ -1036,7 +1009,6 @@ void fightSend(s32 arg0) {
 }
 
 void fightPrint(s32 *arg0, s32 unused) {
-    extern void dbgPrintf(void *, ...);
     extern char lbl_8017E460[];
     extern char lbl_8017E490[];
     dbgPrintf(lbl_8017E460, arg0[0], arg0[1], arg0[2], arg0[3], arg0[4], arg0[4] / 60, (arg0[4] % 60) * 100 / 60);

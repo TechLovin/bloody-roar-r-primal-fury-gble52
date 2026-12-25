@@ -1,10 +1,11 @@
 /* 0x80162114-0x80162874. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/gobjuserdata.h"
+#include "sysdolphin/baselib/objalloc.h"
 
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-void *HSD_ObjAlloc(void *);
 typedef struct Nd161 Nd161;
 typedef struct Ty161 Ty161;
 
@@ -53,17 +54,12 @@ typedef struct GObjProc568 {
 static inline s32 GObj_PrevProcSlot(s32 slot) {
     return (slot == 0) ? 2 : slot - 1;
 }
-void __assert(void *, int, void *);
 typedef struct Q170 {
     u16 id; u8 idx; u8 gx_link; u8 pri; u8 render_priority; u8 obj_kind; u8 user_data_kind;
     struct Q170 *next; struct Q170 *prev;
     s32 next_gx, prev_gx, proc, x1c, gxlink_prios, x24, hsd_obj, x2c, user_data_remove_func;
 } Q170;
 typedef struct N163 { u16 id; u8 idx; u8 pad; struct N163 *next0; struct N163 *next; struct N163 *prev; } N163;
-void HSD_ObjFree(void *, s32);
-void *HSD_ObjAlloc(void *a0);
-void HSD_ObjFree(void *a0, s32 a1);
-void __assert(void *a, int b, void *c);
 void HSD_GObjProc_QueueProc(Nd161 *n);
 void HSD_GObjProc_UnqueueProc(Nd161 *n);
 extern Fl161 gobjRunState[];
@@ -169,7 +165,7 @@ Q170 *ref;
     return n;
 }
 
-void GObj_Create(s32 arg0, s32 arg1, s32 arg2) {
+s32 GObj_Create(s32 arg0, s32 arg1, s32 arg2) {
     CreateGObj(0, arg0, arg1, arg2, 0);
 }
 
@@ -191,15 +187,13 @@ void HSD_GObjFree(N163 *n) {
     extern N163 **gobjPLinkTails;
     extern N163 **gobjPLinkHeads;
     extern u8 gobjAllocData[];
-    extern void GObj_RemoveUserData();
-    extern void gobjFreeObj();
     extern int gobjRemoveGXLink();
     if (!gobjRunState[0].a && n == gobjProcCurrent) {
         gobjRunState[0].b = 1;
         return;
     }
-    GObj_RemoveUserData(n);
-    gobjFreeObj(n);
+    GObj_RemoveUserData((u8 *) n);
+    gobjFreeObj((u8 *) n);
     HSD_GObjProc_RemoveAllProcs((Ty161 *)n);
     if (n->pad != 0xFF) {
         gobjRemoveGXLink(n);

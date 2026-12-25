@@ -1,5 +1,25 @@
 /* 0x80072544-0x80076B40. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8000B108.h"
+#include "auto/text_8000C85C.h"
+#include "auto/text_8000D294.h"
+#include "auto/text_8000DDBC.h"
+#include "auto/text_8000EBC4.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80013358.h"
+#include "auto/text_80013C70.h"
+#include "auto/text_80013F24.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_80036D40.h"
+#include "auto/text_8006BEF8.h"
+#include "auto/text_8008DFB4.h"
+#include "auto/text_80096D34.h"
+#include "game/gl_shad.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
+#include "sysdolphin/baselib/gobjobject.h"
 
 extern u8 gobjKindJObj;
 extern void *memcpy(void *, const void *, unsigned long);
@@ -9,130 +29,35 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-s32 sndBankUnload(void);
-extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-s32 sndRequest(s32, s32, s32, s32);
 extern u8 gobjKindLObj;
-extern void lightGXProc(void *, u32);
-extern s32 lightLoad(void *, s32, s32);
-extern s32 GObj_Create(s32, s32, s32);
-extern void gobjSetObj(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern s32 txgLoad(s32, s32);
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
-extern s32 packClose(s32);
-extern void *assetLoad(s32, s32);
 typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
 extern void strcpy(void *, u32 *);
-extern u32 assetFree(u32 *);
 extern char mainHeap[];
 extern int heapAlloc();
-extern s32 dbgPrintf(const char *, ...);
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 void *heapAllocEnd(char *heap, s32 size);
-void *heapRealloc(void *arg0, void *arg1, int arg2);
 u32 heapGetLargestFree(char *arg0);
 void heapReport(void *arg0);
-s32 fn_80007D6C(void *arg0, void *arg1, s32 arg2);
-void dbgMoveTo(s32 arg0, s32 arg1);
-void dbgSetPos(s32 arg0, s32 arg1, s32 arg2);
-void dbgSetColor(u8 a, u8 b, u8 c, u8 d);
-void dbgSetCharSize(f32 a, f32 b);
-s32 dbgPrintf(const char *fmt, ...);
-s32 dbgPrintfColor(s32 arg0, const char *fmt, ...);
-s32 dbgPrintfSize(const char *fmt, f32 x, f32 y, ...);
-s32 dbgPrintfColorSize(s32 arg0, const char *fmt, f32 x, f32 y, ...);
-u8 *padSetConfig(u8 *arg0);
-u8 *padSetConfig(u8 *arg0);
-void padFlush();
-void pauseHold(s32 arg0);
-void pauseInit(s32 arg0);
-void pauseExit(void);
-s32 bgmPause(void);
-s32 bgmResume(void);
-s32 pauseUpdate(void *arg);
-void dbgPanic(void *fmt, ...);
-u32 F_Load(s32 arg0, s32 arg1);
-s32 fn_8000BB90(void);
-s32 fileLoadAlloc(s32 arg0);
-s32 fileLoadAllocEnd(s32 arg0);
-s32 F_IsFile(s32 arg0);
-extern s32 fileLoadAlloc(s32);
 extern void heapFree(void *, s32);
-s32 aramFileLoad(s32 arg0, s32 arg1);
-s32 aramFileSetCacheFlags(s32 arg0);
-int fileReqGetCount();
-s32 fileReqLoadAram(s32 arg0, s32 arg1);
-void fileReqFreeAll(void);
-s32 packOpen(void *arg0, s32 flags);
-s32 packClose(s32 arg0);
-s32 assetFreeByName(s32 arg0, u32 arg1, u32 arg2);
-s32 assetFreeByFlags(u32 arg0, u32 arg1);
-u32 assetFree(u32 *arg0);
-s32 assetSetDefaultFlags(s32 arg0);
-void *assetLoad(s32 arg0, s32 flags);
-void modelGXProc(void *arg0, u32 arg1);
-s32 camLoad(s32 arg0, s32 arg1);
-s32 fn_80013258(void);
-s32 camFreeAll(void);
-void camGXProc(u8 *arg0);
-s32 lightLoad(void *arg0, s32 arg1, s32 arg2);
-s32 fn_80013564(void);
-s32 lightFreeAll(void);
-void lightGXProc(void *arg0, u32 arg1);
-void HSD_LObjSetPosition(void *, s32 *);
-s32 lightCreateAmbient(void);
-void *lightCreateInfinite(void);
-s32 lightCreatePoint(s32 arg0, s32 arg1);
-s32 lightCreateSpot(void);
-void *fogLoad(s32 arg0, s32 arg1);
-s32 fn_80013AC4(void);
-s32 fogFreeAll(void);
-void fogGXProc(u8 *arg0);
-s32 modelCountAnims(void *arg0);
-s32 modelAddAnim(void *a0, s32 arg1);
-void modelReqAnim(void *arg0);
-s32 txgLoad(s32 arg0, s32 arg1);
-void modelAddShadow(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
-void modelUpdateShadows(u8 *arg0, s32 arg1);
 
 ZSub *lightGetNth(s32 arg0);
-void modelSetShadowActive(u8 *arg0, s32 arg1);
-void modelEnableShadow(char *arg0);
-void modelDisableShadow(char *arg0);
-void modelEnableJointShadow(char *arg0, int arg1);
-void modelDisableJointShadow(char *arg0, int arg1);
-void modelEnablePartShadow(void *arg0, s32 arg1);
-void modelDisablePartShadow(void *arg0, int arg1);
 void *memcpy(void *, const void *, unsigned long);
 void *memcpy(void *, const void *, unsigned long);
-void packMakePath(char *, int, int, int, int, char *);
 extern void *memset(void *, int, u32);
-void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5);
-void packMakePath(char *buf, int mode, int idx, int a, int b, char *name);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
 #undef memcpy
 
 void *fightLightSet(s32 arg0, u32 arg1, s32 arg2);
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
-extern void *assetLoad(s32, s32);
-u32 *scrGetOperand(void *arg0, void *arg1, s32 **arg2, u32 *arg3);
-u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4);
 u32 *scrOpHeap(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern s32 heapAlloc(void *, s32);
     extern s32 heapAllocEnd(void *, s32);
     extern s32 heapGetLargestFree(void *);
-    extern s32 heapRealloc(void *, s32, s32);
     extern void heapFree(void *, s32);
-    extern s32 fn_80007D6C(void *, s32, u32 *);
     extern void heapReport(void *);
     s32 *a;
     s32 *b;
@@ -159,7 +84,7 @@ u32 *scrOpHeap(void *a0, u8 *a1, u32 *p) {
         break;
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = heapRealloc(mainHeap, *a, *b);
+        r = (s32) heapRealloc(mainHeap, (void *) *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -183,7 +108,7 @@ u32 *scrOpHeap(void *a0, u8 *a1, u32 *p) {
         break;
     case 7:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_80007D6C(mainHeap, *a, p);
+        r = fn_80007D6C(mainHeap, (void *) *a, (s32) p);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         for (;; p++) {
@@ -195,7 +120,7 @@ u32 *scrOpHeap(void *a0, u8 *a1, u32 *p) {
         break;
     case 8:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_80007D6C(mainHeap, *a, (u32 *)*b);
+        r = fn_80007D6C(mainHeap, (void *) *a, (s32) ((u32 *)*b));
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -210,22 +135,6 @@ u32 *scrOpHeap(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern s32 F_Load(s32, s32);
-    extern s32 fn_8000BB90(s32, s32, s32);
-    extern s32 fileLoadAlloc(s32);
-    extern s32 fileLoadAllocEnd(s32);
-    extern s32 F_IsFile(s32);
-    extern void assetMakePath(s32, s32, s32, s32, s32, void *);
-    extern void packMakePath(s32, s32, s32, s32, s32, s32);
-    extern void aramFileLoad(s32, s32);
-    extern s32 aramFileSetCacheFlags(s32);
-    extern s32 packOpen(s32, s32);
-    extern s32 packClose(s32);
-    extern s32 fileReqGetCount(void);
-    extern void fileReqFreeAll(void);
-    extern s32 fileReqLoadAram(s32, s32);
     extern u8 lbl_801FE6B8;
     s32 *a;
     s32 *b;
@@ -337,7 +246,7 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
     case 10:
         q = *(s32 **)(a1 + 0x5C);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        assetMakePath(*a, *b, q[2], q[1], q[0], &lbl_801FE6B8);
+        assetMakePath((char *) *a, *b, q[2], q[1], q[0], (char *) &lbl_801FE6B8);
         *(s32 *)(a1 + 0x5C) += 0xC;
         break;
     case 11:
@@ -364,7 +273,7 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
         break;
     case 14:
         p = scrGetOperand(a0, a1, &a, p);
-        r = packOpen((s32)p, *a);
+        r = packOpen((void *) ((s32)p), *a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         for (;;) {
@@ -378,7 +287,7 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
         break;
     case 15:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = packOpen(*a, *b);
+        r = packOpen((void *) *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -391,7 +300,7 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
     case 17:
         q = *(s32 **)(a1 + 0x5C);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        packMakePath(*a, *b, q[2], q[1], q[0], 0);
+        packMakePath((char *) *a, *b, q[2], q[1], q[0], 0);
         *(s32 *)(a1 + 0x5C) += 0xC;
         break;
     case 18:
@@ -433,10 +342,6 @@ void *gobjGetGXProc(u8 *arg0) {
     extern u8 gobjKindJObj;
     extern u8 gobjKindLObj;
     extern u8 gobjKindCObj;
-    extern void camGXProc(u8 *);
-    extern void fogGXProc(u8 *);
-    extern void modelGXProc(void *, u32);
-    extern void lightGXProc(void *, u32);
     s32 t = arg0[6];
     if (t == gobjKindCObj) {
         return camGXProc;
@@ -463,14 +368,11 @@ static inline s16 getOperandLo(u32 word) {
 }
 
 u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern s32 GObj_Create(u16, u8, u8);
     extern s32 gobjCreateFirst(u16, u8, u8);
     extern s32 gobjCreateBefore(u16, s32);
     extern s32 gobjCreateAfter(u16, s32);
     extern void HSD_GObjFree(s32);
-    extern void gobjSetObj(s32, u8, s32);
     extern s32 gobjGetGXProc(s32, s32);
     extern void GObj_SetupGXLinkMax(s32, s32, u8);
     extern void GObj_SetupGXLinkMaxSorted(s32, s32, u8);
@@ -482,14 +384,14 @@ u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
     extern void gobjSetupGXLinkAfter(s32, s32, s32);
     extern void gobjMoveGXLinkMax(s32, u8);
     extern void gobjMoveGXLinkMaxFirst(s32, u8);
-    extern void gobjMoveGXLinkMaxBefore(s32, s32);
-    extern void gobjMoveGXLinkMaxAfter(s32, s32);
     extern void gobjMoveGXLink(s32, u8, u8);
     extern void gobjMoveGXLinkFirst(s32, u8, u8);
     extern void gobjMoveGXLinkBefore(s32, s32);
-    extern void gobjMoveGXLinkAfter(s32, s32);
     extern void gobjRemoveGXLink(s32);
-    extern u8 gobjKindFog, gobjKindJObj, gobjKindLObj, gobjKindCObj;
+    extern u8 gobjKindFog;
+    extern u8 gobjKindJObj;
+    extern u8 gobjKindLObj;
+    extern u8 gobjKindCObj;
     s32 *a;
     s32 *b;
     s32 r;
@@ -530,19 +432,19 @@ u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
         break;
     case 5:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjSetObj(*a, gobjKindCObj, *b);
+        gobjSetObj((u8 *) *a, gobjKindCObj, *b);
         break;
     case 6:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjSetObj(*a, gobjKindFog, *b);
+        gobjSetObj((u8 *) *a, gobjKindFog, *b);
         break;
     case 7:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjSetObj(*a, gobjKindJObj, *b);
+        gobjSetObj((u8 *) *a, gobjKindJObj, *b);
         break;
     case 8:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjSetObj(*a, gobjKindLObj, *b);
+        gobjSetObj((u8 *) *a, gobjKindLObj, *b);
         break;
     case 9:
         p = scrGetOperand(a0, a1, &a, p);
@@ -600,11 +502,11 @@ u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
         break;
     case 19:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjMoveGXLinkMaxBefore(*a, *b);
+        gobjMoveGXLinkMaxBefore((u8 *) *a, (u8 *) *b);
         break;
     case 20:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjMoveGXLinkMaxAfter(*a, *b);
+        gobjMoveGXLinkMaxAfter((u8 *) *a, (u8 *) *b);
         break;
     case 21:
         p = scrGetOperand(a0, a1, &a, p);
@@ -624,7 +526,7 @@ u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
         break;
     case 24:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjMoveGXLinkAfter(*a, *b);
+        gobjMoveGXLinkAfter((u8 *) *a, (u8 *) *b);
         break;
     case 25:
         p = scrGetOperand(a0, a1, &a, p);
@@ -642,13 +544,6 @@ u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpAsset(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern u8 *assetLoad(u32 *, u32);
-    extern s32 assetFreeByName(u32 *, s32, s32);
-    extern s32 assetFreeByFlags(s32, s32);
-    extern s32 assetFree(s32);
-    extern s32 assetSetDefaultFlags(s32);
     s32 *a;
     s32 *b;
     s32 *q;
@@ -656,7 +551,7 @@ u32 *scrOpAsset(void *a0, u8 *a1, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetOperand(a0, a1, &a, p);
-        r = (s32)assetLoad(p, *a);
+        r = (s32)assetLoad((s32) p, *a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         for (;;) {
@@ -670,7 +565,7 @@ u32 *scrOpAsset(void *a0, u8 *a1, u32 *p) {
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = (s32)assetLoad((u32 *)*a, *b);
+        r = (s32)assetLoad((s32) ((u32 *)*a), *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -680,7 +575,7 @@ u32 *scrOpAsset(void *a0, u8 *a1, u32 *p) {
         break;
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = assetFreeByName(p, *a, *b);
+        r = assetFreeByName((s32) p, *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         for (;;) {
@@ -695,14 +590,14 @@ u32 *scrOpAsset(void *a0, u8 *a1, u32 *p) {
     case 4:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         q = *(s32 **)(a1 + 0x5C);
-        r = assetFreeByName((u32 *)*a, *b, *q);
+        r = assetFreeByName((s32) ((u32 *)*a), *b, *q);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         *(s32 *)(a1 + 0x5C) += 4;
         break;
     case 5:
         p = scrGetOperand(a0, a1, &a, p);
-        r = assetFree(*a);
+        r = assetFree((u32 *) *a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -896,32 +791,10 @@ static inline s32 animFindJoint(ModelAnim *anim, int number) {
 }
 
 u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern s32 modelCreate(void *, s32, s32);
-    extern s32 assetFree(s32);
-    extern s32 assetFreeByFlags(s32, s32);
-    extern void modelFreeTree(u32);
     extern void modelUpdate(s32);
-    extern void modelUpdateRootMtx(s32, s32);
-    extern void modelShiftJoints(s32);
-    extern void modelCopyPose(s32, s32, s32);
-    extern void modelSetPos(s32, s32 *);
-    extern void modelSetAngle(s32, s32);
-    extern void modelGetPos(s32, s32 *);
-    extern s32 modelGetAngle(s32);
-    extern void modelMove(s32, s32 *);
-    extern void modelRotate(s32, s32);
     extern void HSD_JObjSetFlagsAll(void *, u32);
     extern void HSD_JObjClearFlagsAll(void *, u32);
-    extern s32 lightCreate(s32, s32, s32);
-    extern s32 lightCountList(s32);
-    extern s32 fogCreate(s32, s32);
-    extern s32 camCreate(s32, s32);
-    extern void modelSetGObjData(s32, s32);
     extern void modelHookJoints(s32, s32);
-    extern s32 modelAddChildren(s32, s32, s32);
-    extern s32 modelGetChild(s32, s32);
     ScriptTask *task = (ScriptTask *)a1;
     s32 *a;
     s32 *b;
@@ -930,7 +803,7 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
     switch ((w >> 16) & 0xFF) {
     case 0:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        task->value = task->result = modelCreate(p, *a, *b | 1);
+        task->value = task->result = (s32) modelCreate(p, *a, *b | 1);
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -943,12 +816,12 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
     case 1:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
         sp = task->sp;
-        task->value = task->result = modelCreate((void *)*a, *b, *sp | 1);
+        task->value = task->result = (s32) (modelCreate((void *)*a, *b, *sp | 1));
         task->sp++;
         break;
     case 2:
         p = scrGetOperand(a0, task, &a, p);
-        task->value = task->result = assetFree((s32)((Model *)*a)->archive);
+        task->value = task->result = assetFree((u32 *) ((s32)((Model *)*a)->archive));
         break;
     case 3:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
@@ -967,10 +840,10 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
             modelUpdate(*a);
             break;
         case 1:
-            modelUpdateRootMtx(*a, 0);
+            modelUpdateRootMtx((void *) *a, 0);
             break;
         case 2:
-            modelShiftJoints(*a);
+            modelShiftJoints((char *) *a);
             break;
         }
         break;
@@ -982,32 +855,32 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
         break;
     case 8:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        modelCopyPose(*a, *b, (s16)(*p >> 16));
+        modelCopyPose((u8 *) *a, (u8 *) *b, (s16)(*p >> 16));
         p++;
         break;
     case 9:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        modelSetPos(*a, b);
+        modelSetPos((u8 *) *a, (f32 *) b);
         break;
     case 10:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        modelSetAngle(*a, *b);
+        modelSetAngle((char *) *a, *b);
         break;
     case 11:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        modelGetPos(*a, b);
+        modelGetPos((void *) *a, (f32 *) b);
         break;
     case 12:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        *b = modelGetAngle(*a);
+        *b = modelGetAngle((void *) *a);
         break;
     case 13:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        modelMove(*a, b);
+        modelMove((u8 *) *a, (f32 *) b);
         break;
     case 14:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        modelRotate(*a, *b);
+        modelRotate((char *) *a, *b);
         break;
     case 15:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
@@ -1036,12 +909,12 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
     case 21:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
         sp = task->sp;
-        task->value = task->result = lightCreate(*a, *b, *sp);
+        task->value = task->result = (s32) lightCreate(*a, *b, *sp);
         task->sp++;
         break;
     case 22:
         p = scrGetOperand(a0, task, &a, p);
-        task->value = task->result = lightCountList(*(s32 *)(((Model *)*a)->archive + 0x28));
+        task->value = task->result = lightCountList((void *) (*(s32 *)(((Model *)*a)->archive + 0x28)));
         break;
     case 23:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
@@ -1053,7 +926,7 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
         break;
     case 25:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        modelSetGObjData(*a, *b);
+        modelSetGObjData((void *) *a, (void *) *b);
         break;
     case 26:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
@@ -1067,28 +940,17 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
         break;
     case 28:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        task->value = task->result = modelGetChild(*a, *b);
+        task->value = task->result = (s32) modelGetChild((s32 *) *a, *b);
         break;
     }
     return p;
 }
 
 u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern s32 motCreate(s32, s32, s32);
-    extern void motFree(s32);
-    extern u8 *assetLoad(u32 *, u32);
     extern s32 motUpdate(s32);
     extern s32 motStart(s32, s32, f32);
-    extern s32 motBindTracks(s32);
-    extern void motDebugPrint(s32);
-    extern void motCopy(s32, s32, s32, s32, s32);
-    extern s32 motExists(s32, s32);
     extern s32 motStartFrom(s32, s32, s32, f32);
-    extern s32 motApplyFlip(s32);
-    extern s32 assetFreeByData(s32, s32);
-    extern s32 assetFreeByFlags(s32, s32);
     extern s32 motFindBank(s32, s32);
     extern s32 motFindBankOf(s32, s32, s32);
     ScriptTask *task = (ScriptTask *)a1;
@@ -1116,7 +978,7 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
         break;
     case 2:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        *a = *(s32 *)(assetLoad(p, *b | 2) + 0x30);
+        *a = *(s32 *)(assetLoad((s32) p, *b | 2) + 0x30);
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -1129,7 +991,7 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
     case 3:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
         q = task->sp;
-        *a = *(s32 *)(assetLoad((u32 *)*b, *q | 2) + 0x30);
+        *a = *(s32 *)(assetLoad((s32) ((u32 *)*b), *q | 2) + 0x30);
         task->sp++;
         break;
     case 4:
@@ -1151,11 +1013,11 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
         break;
     case 7:
         p = scrGetOperand(a0, task, &a, p);
-        motBindTracks(*a);
+        motBindTracks((void *) *a);
         break;
     case 8:
         p = scrGetOperand(a0, task, &a, p);
-        motDebugPrint(*a);
+        motDebugPrint((void *) *a);
         break;
     case 9:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
@@ -1165,7 +1027,7 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
         break;
     case 10:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        task->value = motExists(*a, *b);
+        task->value = motExists((s32 *) *a, *b);
         break;
     case 11: {
         ModelAnim *anim;
@@ -1220,7 +1082,7 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
         break;
     case 15:
         p = scrGetOperand(a0, task, &a, p);
-        task->value = motApplyFlip(*a);
+        task->value = motApplyFlip((s32 *) *a);
         break;
     case 16:
         p = scrGetOperand(a0, task, &a, p);
@@ -1444,8 +1306,6 @@ static inline void setColBox20(ColShape *shape, u32 flags, void *mtx, f32 x0, f3
 #define COL_ARG(p, n) (0.1 * ((f32 *)(p))[n])
 
 u32 *scrOpCol(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern ColList btlHitWork[];
     extern s32 colSetCreateIn(s32, ColList *);
     extern s32 colSetCreate(s32, ColList *);
@@ -1700,13 +1560,7 @@ u32 *scrOpCol(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpPause(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern void pauseInit(s32, s32 *);
-    extern void pauseExit(void);
-    extern s32 pauseUpdate(s32, s32 *);
-    extern void pauseHold(s32, s32 *);
     extern void padFlush(s32, s32 *);
-    extern s32 padSetConfig(s32, s32 *);
     s32 *a;
     s32 r;
     switch ((u8)(*p >> 16)) {
@@ -1740,7 +1594,7 @@ u32 *scrOpPause(void *a0, u8 *a1, u32 *p) {
         break;
     case 11:
         p = scrGetOperand(a0, a1, &a, p);
-        r = padSetConfig(*a, a);
+        r = (s32) padSetConfig(*a, a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -1749,14 +1603,6 @@ u32 *scrOpPause(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpSnd(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern void sndReverbInit(void);
-    extern void sndReverbOff(void);
-    extern void sndReverbSetMode(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-    extern s32 bgmFadeOut(void);
-    extern s32 bgmRequestStage(u32 arg0);
-    extern s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2);
     s32 *a;
     s32 *b;
     s32 r;
@@ -1820,7 +1666,6 @@ u32 *scrOpSnd(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpDebugFile(void *arg0, void *arg1, u32 *arg2) {
-    void dbgPanic(void *, ...);
     void strcpy(void *, u32 *);
     extern u8 lbl_80185F9C[];
     u32 sp14[64];
@@ -1856,20 +1701,14 @@ u32 *scrOpDebugFile(void *arg0, void *arg1, u32 *arg2) {
     return arg2;
 }
 
-extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-extern s32 txgLoad(s32, s32);
 u32 *scrOpTxg(void *arg0, u8 *arg1, u32 *arg2) {
-    u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    u32 *scrGetTwoOperands(void *, u8 *, s32 **, s32 **, u32 *);
-    s32 txgLoad(u32 *, s32);
     s32 *sp18;
     s32 *sp14;
     s32 r;
     switch ((*arg2 >> 16) & 0xFF) {
     case 0:
         arg2 = scrGetOperand(arg0, arg1, &sp18, arg2);
-        r = txgLoad(arg2, *sp18 | 8);
+        r = txgLoad((s32) arg2, *sp18 | 8);
         *(s32 *)(arg1 + 0x4C) = r;
         *(s32 *)(arg1 + 0x54) = r;
         while (1) {
@@ -1884,7 +1723,7 @@ u32 *scrOpTxg(void *arg0, u8 *arg1, u32 *arg2) {
         break;
     case 1:
         arg2 = scrGetTwoOperands(arg0, arg1, &sp18, &sp14, arg2);
-        r = txgLoad((u32 *)*sp18, *sp14 | 8);
+        r = txgLoad((s32) ((u32 *)*sp18), *sp14 | 8);
         *(s32 *)(arg1 + 0x4C) = r;
         *(s32 *)(arg1 + 0x54) = r;
         break;
@@ -1893,8 +1732,6 @@ u32 *scrOpTxg(void *arg0, u8 *arg1, u32 *arg2) {
 }
 
 u32 *scrOpDbg(void *a0, void *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern char lbl_801FE6BC;
     extern char lbl_801FE6C0;
     extern char lbl_801FE6C4;
@@ -2074,17 +1911,9 @@ u32 *scrOpDbg(void *a0, void *a1, u32 *p) {
 }
 
 u32 *scrOpLight(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern s32 lightCreateAmbient();
-    extern void *lightCreateInfinite();
-    extern s32 lightCreateSpot();
+    extern void HSD_LObjSetPosition(void *, s32 *); /* used differently here than in its header */
     extern void *fightLightSet();
     extern void *lightGetNth();
-    extern s32 fogFreeAll();
-    extern s32 fn_80013AC4();
-    extern s32 lightFreeAll();
-    extern s32 fn_80013564();
     s32 *a;
     s32 *b;
     s32 r;
@@ -2260,11 +2089,6 @@ u32 *scrOpLight(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpCam(void *arg0, u8 *arg1, u32 *arg2) {
-    u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    u32 *scrGetTwoOperands(void *, u8 *, u32 **, u32 **, u32 *);
-    s32 camLoad(u32, u32);
-    s32 fn_80013258(u32);
-    s32 camFreeAll(u32);
     u32 *sp18;
     u32 *sp14;
     s32 r;
@@ -2285,7 +2109,7 @@ u32 *scrOpCam(void *arg0, u8 *arg1, u32 *arg2) {
         arg2++;
         break;
     case 1:
-        arg2 = scrGetTwoOperands(arg0, arg1, &sp18, &sp14, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &sp18, (s32 **) &sp14, arg2);
         r = camLoad(*sp18, *sp14 | 1);
         *(s32 *)(arg1 + 0x4C) = r;
         *(s32 *)(arg1 + 0x54) = r;
@@ -2307,11 +2131,6 @@ u32 *scrOpCam(void *arg0, u8 *arg1, u32 *arg2) {
 }
 
 u32 *scrOpAnim(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, void *, u32 *);
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern s32 modelAddAnim(s32, s32, s32);
-    extern s32 modelCountAnims(s32);
-    extern void modelReqAnim(s32, f32);
     s32 *a;
     s32 *b;
     f32 *c;
@@ -2328,13 +2147,13 @@ u32 *scrOpAnim(void *a0, u8 *a1, u32 *p) {
         break;
     case 1:
         p = scrGetOperand(a0, a1, &a, p);
-        r = modelCountAnims(*a);
+        r = modelCountAnims((void *) *a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 2:
-        p = scrGetTwoOperands(a0, a1, &a, &c, p);
-        modelReqAnim(*a, *c);
+        p = scrGetTwoOperands(a0, a1, &a, (s32 **) &c, p);
+        modelReqAnim((void *) *a, *c);
         break;
     }
     return p;

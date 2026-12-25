@@ -1,5 +1,19 @@
 /* 0x800CA500-0x800D8D78. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80013C70.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_800315DC.h"
+#include "auto/text_800C5380.h"
+#include "auto/text_800CA500.h"
+#include "auto/text_800DB7BC.h"
+#include "game/saho_par.h"
+#include "sysdolphin/baselib/particle.h"
+#include "sysdolphin/baselib/psappsrt.h"
+#include "sysdolphin/baselib/psinterpret.h"
 
 static inline s32 *fl_pop(s32 **head) {
     s32 *n = *head;
@@ -19,7 +33,6 @@ static inline void fl_push(s32 **head, s32 *n) {
 }
 
 extern f32 PSVECMag(void *);
-extern u32 HSD_Rand();
 
 #define EI(o) (*(s32 *)((char *)e + (o)))
 
@@ -158,7 +171,6 @@ typedef struct FxTables { f32 mtx[4][4]; FxOp ops[18]; } FxTables;
 
 
 
-extern s32 colTestSet(void *, s32, s32 *);
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
@@ -172,75 +184,44 @@ extern GSt gameWork;
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern u32 padAll[];
 extern f32 *sinTable;
-extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
 extern s16 optionData[];
 extern s16 pauseState[];
 extern void PSMTXIdentity(void *);
 extern void PSMTXCopy(void *, void *);
-s32 mathAtan2(f32 x, f32 y);
-void vecFromAngles(f32 *out, s32 x, s32 y);
 extern f32 *sinTable;
 extern f32 *sinTable;
 extern s16 dbgOptions[];
 void *memset(void *, int, unsigned long);
 s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
-void taskRun(void *arg0);
-s32 taskReply(void);
-s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
-void taskDelete();
-void dbgMoveTo(s32 arg0, s32 arg1);
-s32 dbgPrintf(const char *fmt, ...);
-s32 *modelGetChild(s32 *arg0, s32 arg1);
 extern void PSMTXCopy(void *dst, void *src);
-void modelGXProc(void *arg0, u32 arg1);
 void PSMTXIdentity(void *);
 f32 colFindDeepest(LstHead *arg0, void *arg1);
 void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
-s32 colTestSet(void *list_, s32 arg1, s32 *a2);
 void *memcpy(void *, const void *, unsigned long);
 extern s16 optionData[];
 extern s16 dbgOptions[];
 void *memcpy(void *, const void *, unsigned long);
 extern u8 padStates[];
 extern void *memset(void *, int, u32);
-void hitGetCenter(u8 *arg0, f32 *arg1);
-void chrEnableCollision(u8 *arg0, s32 arg1);
-void wallUpdate(void *a_, s32 arg1);
 extern f32 PSVECMag(void *);
-extern void wallUpdate(void *, s32);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
 #undef memcpy
 
-extern u32 HSD_Rand();
-extern u32 HSD_Rand();
 f32 PSVECMag(void *);
-extern s32 camGetCObj();
-s32 camGetCObj();
 extern u8 videoConfig[];
-extern void modelGXProc(void *, u32);
-extern void mtxFromYDir(f32 *, f32 *);
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-extern void taskDelete();
 extern void PSMTXMultVec(void *, f32 *, f32 *);
-void taskRun();
-void taskRun(void);
 extern char btlHitWork[];
-void mtxFromYDir(f32 *arg0, f32 *arg1);
-void mtxFromAxisDir(f32 *arg0, s32 arg1, f32 *arg2);
 s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
 extern void psStartParticle(s32, s32, s32);
-void parKillRange(u32 lo, u32 hi);
 u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void *taskCreateFromPool(s32, void *, s32);
-    extern void taskDelete(void *);
-    extern FxTree *modelGetChild(s32, s32);
     extern void PSMTXIdentity();
     extern void *memset(void *, int, u32);
     extern void *memcpy(void *, const void *, u32);
-    extern char fxTask[];
     extern char lbl_8019A940[];
     extern s32 **fxModelPool;
     extern s32 **fxScriptPool;
@@ -254,7 +235,7 @@ u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (arg2 > 8) return 0;
     if (arg3 > 8) return 0;
     for (i = 0; i < arg3; i++) {
-        if ((trees[i] = modelGetChild(arg0, -1)) == 0) {
+        if ((trees[i] = (FxTree *) (modelGetChild((s32 *) arg0, -1))) == 0) {
             for (i--; i >= 0; i--) {
                 trees[i]->flags &= 0xFFFDFFFF;
                 trees[i]->flags |= 1;
@@ -312,14 +293,12 @@ fail:
     return 0;
 }
 
-extern s32 fxTask(u8 *arg0, u32 arg1);
 u8 *fxCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 **fxModelPool;
     extern s32 **fxScriptPool;
     extern s32 fxTaskPool;
     extern void *taskCreateFromPool(s32, void *, s32);
     extern void *memset(void *, s32, u32);
-    extern void taskDelete(void *);
     s32 i;
     FxOwner *obj;
 
@@ -365,17 +344,15 @@ s32 fxSetModel(FxOwner *obj, s32 arg1, u32 arg2) {
     extern char lbl_8019A940[];
     extern s32 **fxModelPool;
     extern s32 **fxScriptPool;
-    extern FxTree *modelGetChild(s32, s32);
     extern void *memcpy(void *, const void *, u32);
     extern void PSMTXIdentity();
-    extern void taskDelete(void *);
     FxTree *tree;
     s32 i;
 
     if (arg2 >= obj->modelCount) {
         return 0;
     }
-    tree = modelGetChild(arg1, -1);
+    tree = (FxTree *) (modelGetChild((s32 *) arg1, -1));
     if (tree != 0) {
         obj->models[arg2]->flags = 1;
         obj->models[arg2]->link = (FxLink *)tree;
@@ -519,21 +496,10 @@ static inline void release_entry(s32 *e) {
 
 struct D4Obj;
 u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p);
-u32 *fxOpDebug(void *a, void *ctx, u32 *p);
 u32 *fxOpCreate(FxOwner *a, FxScript *b, u32 *p);
-u32 *fxOpInt(void *unused, u8 *a1, u32 *p);
-u32 *fxOpShort(void *unused, u8 *a1, u32 *p);
-u32 *fxOpChar(void *a0, u8 *a1, u32 *p);
-u32 *fxOpFloat(void *unused, s32 *ctx, u32 *ip);
-u32 *fxOpPointer(void *unused, void *ctx, u32 *p);
-u32 *fxOpVec(void *unused, void *ctx, u32 *p);
-u32 *fxOpMtx(void *unused, void *ctx, u32 *p);
 u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p);
 u32 *fxOpPart(struct D4Obj *obj, s32 *ctx, u32 *p);
-u32 *fxOpPartAxis(u8 *arg0, u8 *arg1, u32 *arg2);
 u32 *fxOpAnim(struct D4Obj *obj, u8 *arg1, u32 *arg2);
-u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p);
-u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2);
 u32 *fxOpCamera(struct D4Obj *obj, u8 *arg1, u32 *arg2);
 
 FxTables lbl_8019A940 = {
@@ -650,7 +616,6 @@ void fxRunAnims(void *arg0)
     }
 }
 
-extern void fxRunAnims(void *);
 typedef u32 *(*Op17)(void *, void *, void *);
 s32 fxTask(u8 *arg0, u32 arg1) {
     extern FxTables lbl_8019A940;
@@ -846,11 +811,9 @@ u32 *fxGetTwoOperands(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
 
 u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
     extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
-    extern u32 *fxGetTwoOperands(void *, u32 ***, u32 **, u32 *);
     extern s16 pauseState[];
     extern u32 HSD_Rand();
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
-    extern void modelGXProc(void *, u32);
     s32 *x;
     s32 *y;
     u32 *r;
@@ -1058,7 +1021,6 @@ u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
 
 u32 *fxOpDebug(void *a, void *ctx, u32 *p) {
     extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
-    extern u32 *fxGetTwoOperands(void *, u32 ***, u32 **, u32 *);
     extern void GXSetZMode();
     extern void *camGetCObj();
     extern char lbl_801FEE98;
@@ -1126,10 +1088,6 @@ u32 *fxOpDebug(void *a, void *ctx, u32 *p) {
     return p;
 }
 
-extern void modelGXProc();
-extern u32 *fxGetTwoOperands(void *, u32 ***, u32 **, u32 *);
-extern u8 *fxCreateModels(s32, void *, s32, s32, s32);
-extern u8 *fxCreate(void *, s32, s32, s32);
 
 /* spawn an effect that inherits from owner and becomes the script's result; the parameter order sets the operand loads */
 static inline void fx_spawn(s32 arg3, s32 arg2, s32 arg1, void *data, FxScript *script, FxOwner *owner) {
@@ -1146,7 +1104,6 @@ static inline void fx_set_reg(FxScript *script, u32 reg, void *src, u32 count) {
 }
 
 u32 *fxOpCreate(FxOwner *a, FxScript *b, u32 *p) {
-    extern void taskRun(void *);
     s32 *x;
     s32 *y;
     FxOwner *obj;
@@ -1198,6 +1155,7 @@ u32 *fxOpCreate(FxOwner *a, FxScript *b, u32 *p) {
 
 extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
 u32 *fxOpInt(void *unused, u8 *a1, u32 *p) {
+    extern u32 HSD_Rand(); /* used differently here than in its header */
     u32 *x;
     u32 *y;
     u32 *z;
@@ -1486,6 +1444,7 @@ u32 *fxOpChar(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *fxOpFloat(void *unused, s32 *ctx, u32 *ip) {
+    extern u32 HSD_Rand(); /* used differently here than in its header */
     f32 *a;
     f32 *b;
     f32 *c;
@@ -1633,6 +1592,7 @@ static inline void fx_vec_normalize_safe(FxVec *out, FxVec *in) {
 }
 
 static inline void fx_vec_random_dir(FxVec *out) {
+    extern u32 HSD_Rand(); /* used differently here than in its header */
     out->x = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
     out->y = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
     out->z = -1.0f + (2.0f * (f32)(s32)HSD_Rand()) / 65536.0f;
@@ -1655,7 +1615,6 @@ static inline void fx_vec_lerp(FxVec *b, FxVec *a, FxVec *out, f32 t) {
 }
 
 u32 *fxGetOperand();
-u32 *fxGetTwoOperands(void *, u32 ***, u32 **, u32 *);
 u32 *fxOpPointer(void *unused, void *ctx, u32 *p) {
     u32 **dst;
     u32 *val;
@@ -1686,14 +1645,8 @@ u32 *fxOpPointer(void *unused, void *ctx, u32 *p) {
 }
 
 u32 *fxOpVec(void *unused, void *ctx, u32 *p) {
+    extern u32 HSD_Rand(); /* used differently here than in its header */
     extern u32 *fxGetOperand();
-    extern u32 *fxGetTwoOperands();
-    extern void vecFromPolar(FxVec *, s32, s32);
-    extern void vecFromPolarX(FxVec *, s32, s32);
-    extern void axisToEuler(FxVec *, FxVec *);
-    extern void mathAxisToRot(FxVec *, FxVec *);
-    extern void mathRotToAxis(FxVec *, FxVec *);
-    extern void vecBounce(FxVec *, FxVec *, f32);
     FxVec *a;
     FxVec *b;
     FxVec *c3;
@@ -1712,7 +1665,7 @@ u32 *fxOpVec(void *unused, void *ctx, u32 *p) {
         p = fxGetOperand(ctx, &a, p);
         break;
     case 1:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
         fx_vec_copy(a, b);
         break;
     case 2:
@@ -1721,101 +1674,101 @@ u32 *fxOpVec(void *unused, void *ctx, u32 *p) {
         p += 3;
         break;
     case 3:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
-        p = fxGetOperand(ctx, &c3, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
+        p = fxGetOperand(ctx, (s32 **) &c3, p);
         fx_vec_sum(b, c3, a);
         break;
     case 4:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
-        p = fxGetOperand(ctx, &c4, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
+        p = fxGetOperand(ctx, (s32 **) &c4, p);
         fx_vec_sub(b, c4, a);
         break;
     case 5:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
-        p = fxGetOperand(ctx, &c5, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
+        p = fxGetOperand(ctx, (s32 **) &c5, p);
         fx_vec_mul(b, c5, a);
         break;
     case 6:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
-        p = fxGetOperand(ctx, &c6, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
+        p = fxGetOperand(ctx, (s32 **) &c6, p);
         fx_vec_scale(b, a, 1.0f / *c6);
         break;
     case 7:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
-        p = fxGetOperand(ctx, &c7, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
+        p = fxGetOperand(ctx, (s32 **) &c7, p);
         fx_vec_scale(b, a, *c7);
         break;
     case 8:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
         fx_vec_scale(b, a, -1.0f);
         break;
     case 9:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
         fx_vec_normalize_safe(a, b);
         break;
     case 10:
-        imm = (f32 *)fxGetOperand(ctx, &a, p);
-        vecFromPolar(a, (s32)(182.04445f * imm[0]), (s32)(182.04445f * imm[1]));
+        imm = (f32 *)fxGetOperand(ctx, (s32 **) &a, p);
+        vecFromPolar((f32 *) a, (s32)(182.04445f * imm[0]), (s32)(182.04445f * imm[1]));
         p = (u32 *)(imm + 2);
         break;
     case 11:
         imm = (f32 *)fxGetOperand(ctx, &a, p);
-        vecFromPolar(a, (s32)(182.04445f * (imm[0] + ((imm[1] - imm[0]) * (f32)(s32)HSD_Rand()) / 65536.0f)),
+        vecFromPolar((f32 *) a, (s32)(182.04445f * (imm[0] + ((imm[1] - imm[0]) * (f32)(s32)HSD_Rand()) / 65536.0f)),
                     (s32)(182.04445f * ((360.0f * (f32)(s32)HSD_Rand()) / 65536.0f)));
         p = (u32 *)(imm + 2);
         break;
     case 12:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
-        p = fxGetOperand(ctx, &c12, p);
-        p = fxGetOperand(ctx, &t12, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
+        p = fxGetOperand(ctx, (s32 **) &c12, p);
+        p = fxGetOperand(ctx, (s32 **) &t12, p);
         fx_vec_lerp(b, c12, a, *t12);
         break;
     case 13:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
-        axisToEuler(a, b);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
+        axisToEuler((f32 *) a, (f32 *) b);
         break;
     case 14:
-        p = fxGetOperand(ctx, &a, p);
+        p = fxGetOperand(ctx, (s32 **) &a, p);
         fx_vec_random_dir(a);
         break;
     case 15:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
-        p = fxGetOperand(ctx, &c15, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
+        p = fxGetOperand(ctx, (s32 **) &c15, p);
         fx_vec_copy(a, b);
-        vecBounce(a, c15, *(f32 *)p);
+        vecBounce((f32 *) a, (f32 *) c15, *(f32 *)p);
         p++;
         break;
     case 16:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
         *(f32 *)a = fx_vec_length(b);
         break;
     case 17: {
         s32 type;
-        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
         type = *p;
-        p = fxGetOperand(ctx, &c17, p + 1);
+        p = fxGetOperand(ctx, (s32 **) &c17, p + 1);
         switch (type) {
         case 0:
-            vecFromPolarX(a, (s32)(182.04445f * *(f32 *)b), (s32)(182.04445f * *c17));
+            vecFromPolarX((f32 *) a, (s32)(182.04445f * *(f32 *)b), (s32)(182.04445f * *c17));
             break;
         case 1:
-            vecFromPolar(a, (s32)(182.04445f * *(f32 *)b), (s32)(182.04445f * *c17));
+            vecFromPolar((f32 *) a, (s32)(182.04445f * *(f32 *)b), (s32)(182.04445f * *c17));
             break;
         }
         break;
     }
     case 18:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
-        p = fxGetOperand(ctx, &c18, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
+        p = fxGetOperand(ctx, (s32 **) &c18, p);
         fx_vec_cross(b, c18, a);
         break;
     case 19:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
-        mathAxisToRot(a, b);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
+        mathAxisToRot((f32 *) a, (f32 *) b);
         break;
     case 20:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
-        mathRotToAxis(a, b);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
+        mathRotToAxis((f32 *) a, (f32 *) b);
         break;
     }
     return p;
@@ -1823,12 +1776,9 @@ u32 *fxOpVec(void *unused, void *ctx, u32 *p) {
 
 u32 *fxOpMtx(void *unused, void *ctx, u32 *p) {
     extern u32 *fxGetOperand();
-    extern u32 *fxGetTwoOperands();
     extern void PSMTXMultVec();
     extern void PSMTXMultVecSR();
     extern void PSMTXTranspose();
-    extern void mtxFromYDir();
-    extern void mtxFromAxisDir();
     extern f32 lbl_802013D8;
     FxMtxArg *a;
     FxMtxArg *b;
@@ -1842,21 +1792,21 @@ u32 *fxOpMtx(void *unused, void *ctx, u32 *p) {
         p = fxGetOperand(ctx, &a, p);
         break;
     case 1:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
         PSMTXCopy(b->mtx, a->mtx);
         break;
     case 2:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
         fx_mtx_put_col(a->mtx, p[0], b->f);
         p++;
         break;
     case 3:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
         fx_mtx_move_col(a->mtx, p[0], b->mtx, p[0]);
         p++;
         break;
     case 4:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
         fx_mtx_get_col(b->mtx, p[1], a->f);
         if (p[0] != 0) {
             a->f[3] = lbl_802013D8;
@@ -1868,36 +1818,36 @@ u32 *fxOpMtx(void *unused, void *ctx, u32 *p) {
         PSMTXIdentity(a->mtx);
         break;
     case 6:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
-        p = fxGetOperand(ctx, &c6, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
+        p = fxGetOperand(ctx, (s32 **) &c6, p);
         m = c6->mtx;
         PSMTXConcat(b->mtx, m, a->mtx);
         break;
     case 7:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
-        p = fxGetOperand(ctx, &c7, p);
-        PSMTXMultVec(b->mtx, c7, a);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
+        p = fxGetOperand(ctx, (s32 **) &c7, p);
+        PSMTXMultVec(b->mtx, (f32 *) c7, (f32 *) a);
         break;
     case 8:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
-        p = fxGetOperand(ctx, &c8, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
+        p = fxGetOperand(ctx, (s32 **) &c8, p);
         PSMTXMultVecSR(b->mtx, c8, a);
         break;
     case 9:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
         PSMTXTranspose(b->mtx, a->mtx);
         break;
     case 10:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
-        mtxFromYDir(a->mtx, b);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
+        mtxFromYDir((f32 *) a->mtx, (f32 *) b);
         break;
     case 11:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
         fx_mtx_move_col(a->mtx, p[0], b->mtx, p[1]);
         p += 2;
         break;
     case 12:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
         switch (p[0]) {
         case 0:
             fx_mtx_rot(b->f[0], a->mtx, 'X');
@@ -1912,8 +1862,8 @@ u32 *fxOpMtx(void *unused, void *ctx, u32 *p) {
         p++;
         break;
     case 13:
-        p = fxGetTwoOperands(ctx, &a, &b, p);
-        mtxFromAxisDir(a->mtx, p[0], b);
+        p = fxGetTwoOperands(ctx, (u32 ***) &a, (u32 **) &b, p);
+        mtxFromAxisDir((f32 *) a->mtx, p[0], (f32 *) b);
         p++;
         break;
     case 14:
@@ -1955,11 +1905,6 @@ static inline FxDobj *fx_part_first_dobj(FxPart *part) {
 
 u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
     extern void modelUpdate(void *);
-    extern void modelUpdateRootMtx(void *, s32);
-    extern void modelSetPos(void *, f32 *);
-    extern void modelGetPos(void *, f32 *);
-    extern void modelShiftJoints(void *);
-    extern void modelReqAnim(void *, f32);
     extern void modelSetupMtx(void *);
     extern s32 **fxOpModelPool;
     s32 *a;
@@ -2007,7 +1952,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
             break;
         case 2:
             for (; i < end; i++) {
-                modelShiftJoints(obj->models[i]->link);
+                modelShiftJoints((char *) obj->models[i]->link);
             }
             break;
         }
@@ -2498,7 +2443,6 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
     return p;
 }
 
-extern void mtxFromAxisDir(f32 *, s32, f32 *);
 extern f32 lbl_80201408;
 typedef FxVec D4Vec;
 typedef struct D4Vec4 { f32 x, y, z, w; } D4Vec4;
@@ -2606,6 +2550,7 @@ static inline void d4_vec4_mul(D4Vec4 *d, f32 k) {
 }
 
 static inline void d4_vec4_random(D4Vec4 *d, f32 lo, f32 hi) {
+    extern u32 HSD_Rand(); /* used differently here than in its header */
     d->x = lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
     d->y = lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
     d->z = lo + ((hi - lo) * (f32)(s32)HSD_Rand()) / 65536.0f;
@@ -2673,10 +2618,11 @@ static inline D4Dobj *d4_joint_get_dobj(D4Joint *joint, u32 index) {
 }
 
 u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
+    extern s32 camGetCObj(); /* used differently here than in its header */
+    extern u32 HSD_Rand(); /* used differently here than in its header */
     extern void PSMTXTrans(void *, f32, f32, f32);
     extern void PSMTXTranspose();
     extern void PSMTXRotTrig(f32 (*)[4], char, f32, f32);
-    extern void vecFromPolar(FxVec *, s32, s32);
     s32 *a;
     f32 *b;
     f32 pos[3];
@@ -3448,7 +3394,7 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
             r = r + ((((f32 *)q)[2] - r) * (f32)(s32)HSD_Rand()) / 65536.0f;
             y = yLo + ((yHi - yLo) * (u16)HSD_Rand()) / 65536;
             x = xLo + ((xHi - xLo) * (u16)HSD_Rand()) / 65536;
-            vecFromPolar(&dir, y, x);
+            vecFromPolar((f32 *) &dir, y, x);
             obj->slots[i]->model->joints[joint].mtx[0][3] = dir.x * r + center->x;
             obj->slots[i]->model->joints[joint].mtx[1][3] = dir.y * r + center->y;
             obj->slots[i]->model->joints[joint].mtx[2][3] = dir.z * r + center->z;
@@ -3700,7 +3646,7 @@ static inline void d4_slot_mark_used(D4Slot *slot) {
 }
 
 u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
-    extern void vecFromPolarDeg(FxVec *, f32, f32);
+    extern u32 HSD_Rand(); /* used differently here than in its header */
     extern void PSMTXMultVecSR(void *, FxVec *, FxVec *);
     s32 *a;
     s32 *b;
@@ -4441,7 +4387,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             e->target = obj->slots[i]->model->joints[joint].mtx;
             x = ((f32 *)arg2)[0] + ((((f32 *)arg2)[1] - ((f32 *)arg2)[0]) * (f32)(s32)HSD_Rand()) / 65536.0f;
             y = ((f32 *)arg2)[2] + ((((f32 *)arg2)[3] - ((f32 *)arg2)[2]) * (f32)(s32)HSD_Rand()) / 65536.0f;
-            vecFromPolarDeg((FxVec *)dir, x, y);
+            vecFromPolarDeg((f32 *) dir, x, y);
             speed = *min + ((*max - *min) * (f32)(s32)HSD_Rand()) / 65536.0f;
             fx_vec_scale((FxVec *)dir, &e->vel, speed);
             if (0.0f == *min) {
@@ -4533,7 +4479,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             *(s16 *)e = 8;
             e->time = *a;
             e->target = obj->slots[i]->model->joints[joint].mtx;
-            vecFromPolarDeg((FxVec *)dir, range[0] + ((range[1] - range[0]) * (f32)(s32)HSD_Rand()) / 65536.0f,
+            vecFromPolarDeg((f32 *) dir, range[0] + ((range[1] - range[0]) * (f32)(s32)HSD_Rand()) / 65536.0f,
                         360.0 * (s32)HSD_Rand() / 65536.0);
             PSMTXMultVecSR(mtx, (FxVec *)dir, (FxVec *)dir);
             speed = *min + ((*max - *min) * (f32)(s32)HSD_Rand()) / 65536.0f;
@@ -4679,11 +4625,7 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
     extern s32 psStartGenerator();
     extern s32 psStartGeneratorJObj();
     extern s32 psStartGeneratorJObjDelayed();
-    extern s32 psAddGeneratorAppSRT_begin();
-    extern void psSetUserFunc();
     extern void psSetPointJObj();
-    extern void psClearTargetJObjs();
-    extern void parKillRange();
     extern s32 psStartParticle();
     extern u32 parUserFuncs[];
     D4Obj *obj = (D4Obj *)arg0;
@@ -4724,7 +4666,7 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
         break;
     case 2:
         q = fxGetOperand((s32 *)ctx, (s32 **)&a, p);
-        r = psAddGeneratorAppSRT_begin(*a, (u8)*q);
+        r = psAddGeneratorAppSRT_begin((void *) *a, (u8)*q);
         *(s32 *)(ctx + 0x5C) = r;
         p = q + 1;
         *(s32 *)(ctx + 0x58) = r;
@@ -4937,11 +4879,10 @@ static f32 boltUnk18[8] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f };
 static f32 boltUnk1C[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
 u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
+    extern s32 camGetCObj(); /* used differently here than in its header */
     extern void PSMTXTranspose(void *, void *);
-    extern s32 txgLoad(void *, s32);
     extern D8Trail *fxTrailCreate(void *, u8 *, s32, s32, s32);
     extern D8Bolt *fxBoltCreate(s32, s32 *, s32, u8 *, u32);
-    extern void *fxSpriteCreate(s32, s32, s32);
     extern void HSD_GObjFree(void *);
     s32 *a;
     s32 *b;
@@ -5031,7 +4972,7 @@ u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
         u8 *jobj;
         D8Bolt *e;
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
-        tex = txgLoad("chr/cmn/1100", 0);
+        tex = txgLoad((s32) ("chr/cmn/1100"), 0);
         jobj = obj->slots[*a]->model->joints[arg2[0]].jobj;
         e = fxBoltCreate(0x420001, NULL, tex, jobj + 0x44, 0);
         if (e != NULL) {

@@ -116,4 +116,13 @@ static inline f32 gen_fabsf(f32 v) {
     return v;
 }
 
+u16 psGetNewIDNum(void);
+void psInitGenerators(s32 n);
+void psFreeGenerators(void);
+void *psUnlinkGenerator(void *self, void *prev);
+void psKillGenerator(void *arg0);
+void psKillAllGenerators(void);
+f32 psEmitParticles(void *arg);
+void psSetCamera(int argi);
+
 #endif

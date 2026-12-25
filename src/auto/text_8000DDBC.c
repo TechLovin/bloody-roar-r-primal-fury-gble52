@@ -1,5 +1,14 @@
 /* 0x8000B108-0x8000E92C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8000B108.h"
+#include "auto/text_8000C85C.h"
+#include "auto/text_8000DDBC.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/objalloc.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
@@ -48,10 +57,6 @@ typedef struct {
 } Unk801AA3A8;
 extern Unk801AA3A8 fileCache;
 extern s32 osHeapBlockCount;
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
-extern s32 packClose(s32);
-extern void *dbgInitMemGraph(void);
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct PHead2 { u32 a[3]; u32 unkC; u32 b[2]; PNode *unk18; } PHead2;
 extern void strcpy(void *, u32 *);
@@ -65,35 +70,17 @@ extern E88 *packTable;
 extern E88 *packFound;
 extern char mainHeap[];
 extern int heapAlloc();
-extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
-extern void __assert(void *, int, void *);
 extern u8 *hsdRandSeedPtr;
 extern s16 dbgOptions[];
-u8 frameWait(void);
-void frameDraw(void);
 void heapFree();
 int heapAlloc();
 void *heapAllocEnd(char *heap, s32 size);
 void heapReport(void *arg0);
 s32 heapCountFree(void *arg0);
 s32 heapCountUsed(s32 arg0);
-s32 heapGetBlockSize(void *arg0, s32 arg1);
 s32 poolCreate(s32 arg0, s32 arg1);
-int taskGetCount(void);
-s32 dbgPrintf(const char *fmt, ...);
-void padUpdate(void);
-void padRumbleStopAll(void);
 extern void hsdDumpClassStat(int, int, int);
-extern void objHeapGetInfo(void *, void *);
-extern void objAllocGetTotal(void);
-extern void objHeapGetFree(void);
-extern void objAllocGetUsed(void);
-extern void objAllocGetFree(void);
-extern void HSD_ObjDumpStat(void);
-extern void dbgReportMemory(void);
-extern void aramFileReport(s32);
-extern void packReport(s32);
 extern char lbl_8017B8B8[];
 extern char gobjAllocData[];
 extern char lbl_801FD8B8;
@@ -212,7 +199,6 @@ s32 packOpen(void *arg0, s32 flags) {
     extern char lbl_801FD8C0;
     extern char *strchr(const char *, int);
     extern void strcat(void *, void *);
-    extern s32 F_LoadSize(s32, s32, s32, s32);
     char buf[0x100];
     s32 *blk;
     s32 *mem;
@@ -367,16 +353,15 @@ const char *arg0;
     return 0;
 }
 
-s32 packIsFile(void) {
-    u32 packFindFile();
+s32 packIsFile(s32 unused0) {
     if (packFindFile() == 0U) {
         return 1;
     }
     return 0;
 }
 
-u32 packGetLength(void) {
-    u8 *r = (u8 *)packFindFile();
+u32 packGetLength(s32 unused0) {
+    u8 *r = (u8 *)packFindFile(r);
     if (r == NULL) {
         return 0;
     }
@@ -386,11 +371,8 @@ u32 packGetLength(void) {
 u32 packLoadFile(const char *name, void *dst) {
     extern char mainHeap[];
     extern s32 osHeapAlloc();
-    extern void osHeapRelease();
     extern s32 heapAllocEnd();
     extern void heapFree();
-    extern void F_LoadSize();
-    extern u32 lzDecode();
     extern void DCFlushRange(void *, u32);
     E5AC *e = (E5AC *)packFindFile(name);
     s32 heap;
@@ -409,17 +391,17 @@ u32 packLoadFile(const char *name, void *dst) {
                 *(s32 *)1 = 0;
             }
         }
-        F_LoadSize((u8 *)packFound + 8, buf, e->offset & ~0x1F, (e->packedSize + 0x3F) & ~0x1F);
-        n = lzDecode(dst, buf + (e->offset & 0x1F), e->packedSize, e->size);
+        F_LoadSize((s32) ((u8 *)packFound + 8), buf, e->offset & ~0x1F, (e->packedSize + 0x3F) & ~0x1F);
+        n = lzDecode(dst, (u8 *) (buf + (e->offset & 0x1F)), e->packedSize, e->size);
         DCFlushRange(dst, (n + 0x1F) & ~0x1F);
         if (heap == 0) {
-            osHeapRelease(buf);
+            osHeapRelease((void *) buf);
         } else {
             heapFree(mainHeap, buf);
         }
         return ((n + 0x1F) >> 5) << 5;
     }
-    n = lzDecode(dst, e->offset, e->packedSize, e->size) + 0x1F;
+    n = lzDecode(dst, (u8 *) e->offset, e->packedSize, e->size) + 0x1F;
     DCFlushRange(dst, n & ~0x1F);
     return (n >> 5) << 5;
 }

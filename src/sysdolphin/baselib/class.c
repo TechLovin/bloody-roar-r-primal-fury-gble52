@@ -1,5 +1,9 @@
 /* 0x8015A92C-0x8015B374. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/class.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/hash.h"
+#include "sysdolphin/baselib/memory.h"
 
 typedef struct Cls8015B08C {
     void (*class_init)(void);
@@ -21,20 +25,9 @@ typedef struct PoolHdr {
 } PoolHdr;
 typedef struct S5AF0C { u8 pad[0x10]; s16 id; u8 pad2[0xE]; u32 cur; u32 max; } S5AF0C;
 extern s32 *tbl;
-void hsdFreeMemPiece(void *, int);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
 extern void OSReport(const char *, ...);
-extern void __assert(void *, int, void *);
-extern s32 HSD_MemAlloc(s32);
-void __assert(void *, int, void *);
 extern void *memcpy(void *, const void *, u32);
 typedef struct F8015 { void (**vt)(void); u32 flags; void *library_name; void *class_name; s16 obj_size; s16 info_size; struct F8015 *parent; struct F8015 *next; struct F8015 *child; int nb_exist; int nb_peak; } F8015;
-void hsdFreeMemPiece(void *, int);
-void hsdInitClassInfo(void *, void *, void *, void *, int, int);
-void hsdFreeMemPiece(void *, int);
-s32 HSD_MemAlloc(s32 arg0);
-void _hsdClassInfoInit(void);
 
 typedef struct HSD_ClassInfo {
     F8015 head;
@@ -52,7 +45,8 @@ extern u8 lbl_801FF358;
 extern void **classMemoryTable;
 extern s32 classMemoryTableSize;
 extern char lbl_801A7728[];
-extern char lbl_801A765C[], lbl_801A7694[];
+extern char lbl_801A765C[];
+extern char lbl_801A7694[];
 extern void *memcpy(void *, const void *, unsigned long);
 void hsdInitClassInfo(void *arg0, void *arg1, void *a, void *b, int w, int h) {
     F8015 *parent = arg1;
@@ -273,7 +267,6 @@ void _hsdClassDestroy(void **arg0) {
     char *p;
     char *q;
     s16 sz;
-    extern char *GetMemoryEntry(s32);
     p = (char *)arg0[0];
     *(s32 *)(p + 0x20) -= 1;
     sz = *(s16 *)(p + 0x10);
@@ -299,11 +292,7 @@ void _hsdClassAmnesia(void *arg0) {
 }
 
 void _hsdClassInfoInit(void) {
-    void hsdInitClassInfo(void *, void *, void *, void *, int, int);
     void _hsdClassAlloc(void);
-    void _hsdClassInit(void);
-    void _hsdClassRelease(void);
-    void _hsdClassDestroy(void *);
     hsdInitClassInfo(&hsdClass, 0, "sysdolphin_base_library", "hsd_class", 0x3C, 4);
     hsdClass.methods[0] = _hsdClassAlloc;
     hsdClass.methods[1] = _hsdClassInit;
@@ -344,10 +333,9 @@ int hsdNew(void *info) {
     return (int)obj;
 }
 
-s32 hsdSearchClassInfo(s32 arg0) {
-    extern s32 HSD_HashSearch(s32, s32, s32);
+u32 hsdSearchClassInfo(s32 arg0) {
     if ((u32) classInfoHash != 0U) {
-        return HSD_HashSearch(classInfoHash, arg0, 0);
+        return HSD_HashSearch((void *) classInfoHash, arg0, 0);
     }
     return 0;
 }

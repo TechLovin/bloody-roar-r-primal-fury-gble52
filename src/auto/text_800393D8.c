@@ -1,5 +1,10 @@
 /* 0x800393D8-0x8003AA6C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_80010120.h"
+#include "auto/text_800393D8.h"
+#include "auto/text_80046AE8.h"
 
 extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
@@ -15,26 +20,14 @@ typedef struct Fn3999C {
 } Fn3999C;
 extern f32 PSVECMag(void *);
 extern f32 PSVECDistance(f32 *, f32 *);
-extern u16 inputMapButtons(void *, s32);
 extern f32 *sinTable;
-extern s32 dbgPrintf(const char *, ...);
-s32 mathAtan2(f32 x, f32 y);
 extern f32 *sinTable;
 extern f32 *sinTable;
 extern s16 dbgOptions[];
-s32 dbgPrintf(const char *fmt, ...);
-void modelRotate(s32 arg0, s32 arg1);
-extern void modelGetPos(void *, f32 *);
-void modelSetPos(u8 *o, f32 *arg1);
-void modelMove(u8 *arg0, f32 *arg1);
-s32 modelGetAngle(void *arg0);
-void modelGetPos(void *arg0, f32 *arg1);
-void modelShiftJoints(char *arg0);
-extern void inputClear(void *);
 extern u8 saveData[];
 extern u8 saveData[];
 extern s16 dbgOptions[];
-void moveInit(u8 *arg0) {
+void moveInit(u8 *arg0, s32 unused1) {
     f32 z;
     *(s32 *)(arg0 + 0x1AC) = 0;
     *(s32 *)(arg0 + 0x1B0) = 0;
@@ -75,9 +68,9 @@ typedef struct F3A254Peer { char pad[0x108]; F3A254Obj *model; } F3A254Peer;
 typedef struct F3A254 {
     char pad0[0x38]; F3A254Peer *enemy; char pad3C[0xCC]; F3A254Obj *model; char pad10C[0x28]; s32 effectFlags;
 } F3A254;
-void moveApply(s32 arg0) {
+void moveApply(s32 arg0, s32 unused1) {
     modelMove(*(void **)(arg0 + 0x108), (f32 *)(arg0 + 0x1EC));
-    modelRotate(*(s32 *)(arg0 + 0x108), *(s32 *)(arg0 + 0x20C));
+    modelRotate((char *) (*(s32 *)(arg0 + 0x108)), *(s32 *)(arg0 + 0x20C));
 }
 
 void moveStoreDelta(void *arg0) {
@@ -89,12 +82,8 @@ void moveStoreDelta(void *arg0) {
     *(f32 *)((char *)arg0 + 0x204) = v[2] - *(f32 *)((char *)arg0 + 0x184);
 }
 
-extern s32 moveAngleToDir(void *, s32);
-extern void *stageGetCenterMtx(void);
 extern f32 PSVECMag(void *);
 extern f64 lbl_80200678;
-extern f32 stageGetGroundY(s32);
-extern void *stageGetCenterMtx();
 typedef struct { f32 x, y, z; } V3_394;
 
 static inline void V3_394_sub(V3_394 *r, V3_394 *a, V3_394 *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
@@ -391,7 +380,6 @@ void moveUpdateJump(void *arg0) {
 }
 
 void moveCheckLanding(u8 *arg0, s32 arg1) {
-    extern void modelSetPos(void *, f32 *);
     extern f32 lbl_80200660;
     extern f64 lbl_80200688;
     extern f64 lbl_80200690;
@@ -422,7 +410,7 @@ void moveCheckLanding(u8 *arg0, s32 arg1) {
     }
 }
 
-void moveUpdateSpeed(void *arg0) {
+void moveUpdateSpeed(void *arg0, s32 unused1) {
     f32 *p = (f32 *)arg0;
     s32 *q = (s32 *)arg0;
     f32 t = p[0x6D];
@@ -461,7 +449,6 @@ void moveUpdateSpeed(void *arg0) {
 }
 
 void moveSnapToEnemy(F3A254 *arg0) {
-    extern void modelMove(void *, f32 *);
     extern f32 lbl_80200660;
     f32 v[3];
     f32 w[4];
@@ -473,7 +460,7 @@ void moveSnapToEnemy(F3A254 *arg0) {
         v[0] = arg0->enemy->model->c8 - arg0->model->c8;
         v[1] = arg0->enemy->model->a8 - arg0->model->a8;
         v[2] = arg0->enemy->model->b8 - arg0->model->b8;
-        modelMove(arg0->model, v);
+        modelMove((u8 *) arg0->model, v);
         modelShiftJoints((char *)arg0->model);
     }
     f = arg0->effectFlags;
@@ -483,7 +470,7 @@ void moveSnapToEnemy(F3A254 *arg0) {
         w[0] = p->c - arg0->model->c8;
         w[2] = p->x2c - arg0->model->b8;
         w[1] = 0.0f;
-        modelMove(arg0->model, w);
+        modelMove((u8 *) arg0->model, w);
         modelShiftJoints((char *)arg0->model);
     }
 }
@@ -513,7 +500,10 @@ void movePrintSpeed(void *arg0, s32 unused) {
 
 void movePrintMtx(u8 *arg0, s32 unused) {
     extern char lbl_8017EBA8[];
-    extern char lbl_801FE0E0, lbl_801FE0E4, lbl_801FE0EC, lbl_801FE0F4;
+    extern char lbl_801FE0E0;
+    extern char lbl_801FE0E4;
+    extern char lbl_801FE0EC;
+    extern char lbl_801FE0F4;
     char *s = lbl_8017EBA8;
     f32 *p;
     f32 tmp[6];

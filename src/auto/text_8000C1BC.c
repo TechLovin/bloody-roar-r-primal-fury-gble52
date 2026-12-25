@@ -1,5 +1,15 @@
 /* 0x8000B108-0x8000E92C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8000B108.h"
+#include "auto/text_8000C1BC.h"
+#include "auto/text_8000C85C.h"
+#include "auto/text_8000DDBC.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/objalloc.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
@@ -49,13 +59,6 @@ typedef struct {
 Unk801AA3A8 fileCache;
 extern s32 osHeapBlockCount;
 extern s32 lbl_801FF4A8;
-extern s32 fileGetMode(void);
-extern u32 dvdFileGetLength(s32);
-extern s32 fcacheAdd(s32);
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
-extern s32 packClose(s32);
-extern void *dbgInitMemGraph(void);
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct PHead2 { u32 a[3]; u32 unkC; u32 b[2]; PNode *unk18; } PHead2;
 extern void strcpy(void *, u32 *);
@@ -69,35 +72,17 @@ extern E88 *packTable;
 extern E88 *packFound;
 extern char mainHeap[];
 extern int heapAlloc();
-extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
-extern void __assert(void *, int, void *);
 extern u8 *hsdRandSeedPtr;
 extern s16 dbgOptions[];
-u8 frameWait(void);
-void frameDraw(void);
 void heapFree();
 int heapAlloc();
 void *heapAllocEnd(char *heap, s32 size);
 void heapReport(void *arg0);
 s32 heapCountFree(void *arg0);
 s32 heapCountUsed(s32 arg0);
-s32 heapGetBlockSize(void *arg0, s32 arg1);
 s32 poolCreate(s32 arg0, s32 arg1);
-int taskGetCount(void);
-s32 dbgPrintf(const char *fmt, ...);
-void padUpdate(void);
-void padRumbleStopAll(void);
 extern void hsdDumpClassStat(int, int, int);
-extern void objHeapGetInfo(void *, void *);
-extern void objAllocGetTotal(void);
-extern void objHeapGetFree(void);
-extern void objAllocGetUsed(void);
-extern void objAllocGetFree(void);
-extern void HSD_ObjDumpStat(void);
-extern void dbgReportMemory(void);
-extern void aramFileReport(s32);
-extern void packReport(s32);
 extern char lbl_8017B8B8[];
 extern char gobjAllocData[];
 extern char lbl_801FD8B8;
@@ -201,7 +186,7 @@ s32 fcacheAdd(s32 arg0) {
     return -1;
 }
 
-s16 fcacheGetCount(void) {
+s32 fcacheGetCount(void) {
     if (fileCache.enabled == 0) {
         return -2;
     }
@@ -235,14 +220,14 @@ void fileMode1Init(void) {
 
 }
 
-s32 fileMode1Load(void) {
+s32 fileMode1Load(s32 unused0, s32 unused1) {
     return 0;
 }
 
-s32 fileMode1IsFile(void) {
+s32 fileMode1IsFile(s32 unused0) {
     return 0;
 }
 
-s32 fileMode1GetLength(void) {
+s32 fileMode1GetLength(s32 unused0) {
     return 0;
 }

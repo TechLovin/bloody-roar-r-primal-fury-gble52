@@ -1,5 +1,6 @@
 /* 0x800EB0AC-0x800EBEF4. HVQM4 read thread and its buffers. The assert in hvqmReadThread names this file; the start comes from its own .bss block (hvqmReadOSThread). */
 #include "common.h"
+#include "game/exhvqm4read.h"
 
 extern void DCStoreRange(void *, s32);
 extern void *memcpy(void *, const void *, unsigned long);
@@ -113,7 +114,6 @@ void hvqmReadThread(void) {
     extern s32 hvqmReadNext;
     extern s32 hvqmReadLength;
     extern u8 *hvqmReadFile;
-    extern void hvqmReadDone();
     void OSPanic(char *, int, char *, ...);
     void OSSendMessage();
     s32 OSReceiveMessage(void *, void *, s32);
@@ -299,7 +299,6 @@ void *hvqmReadStart(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 OSCreateThread(void *, void *, s32, void *, s32, s32, s32);
     extern void OSResumeThread(void *);
     extern s32 DVDOpen(s32, s32);
-    extern void hvqmReadThread(void);
     extern char mainHeap[];
     extern u32 hvqmReadBuffer;
     extern s32 hvqmReadBlockSize;

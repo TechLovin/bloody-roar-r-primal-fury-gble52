@@ -1,5 +1,8 @@
 /* 0x80016DE4-0x80017E34. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_800B083C.h"
+#include "game/d_put.h"
 
 extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
@@ -34,7 +37,6 @@ typedef struct { f32 x, y, z; } V3_17;
 typedef struct Sub17 { u32 flags; u8 pad[0xC]; f32 dir[3]; f32 depth; u8 pad2[0x20]; } Sub17;
 typedef struct Node17 { u8 pad[0xC]; struct Node17 *next; u8 pad2[0x24]; s32 count; u8 pad3[4]; Sub17 *items; } Node17;
 extern f32 lbl_802002D4;
-extern s32 colTestSet(void *, s32, s32 *);
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
@@ -298,7 +300,6 @@ void colSetUnlink(G16 *a, O16 *b) {
 
 extern void PSMTXMultVec(void *, f32 *, f32 *);
 
-extern void dbgDrawBox(s32, void *, f32 *, f32 *, u32, u32);
 /* draw a box, in world space when it has no matrix */
 static inline void draw_box(void *mtx, f32 *min, f32 *max, u32 color, u32 flags) {
     if (mtx == NULL) {
@@ -309,9 +310,6 @@ static inline void draw_box(void *mtx, f32 *min, f32 *max, u32 color, u32 flags)
 }
 
 void colSetDraw(LstEnt *p0, s32 arg1) {
-    extern void mtxMultVecSR(f32 *, void *, f32 *);
-    extern void dbgDrawCircle(s32, f32 *, s32, f32);
-    extern void dbgDrawLine(s32, f32 *, f32 *, s32);
     s32 i;
     s32 color = arg1;
     ColShape *e = (ColShape *)((F7Set *)p0)->ents;
@@ -456,7 +454,6 @@ f32 colSumPush(LstHead *arg0) {
 }
 
 extern void colProjectPointSide();
-extern void fn_8001A3A4();
 f32 colProjectPoint(s32 arg0, Node17 *arg1) {
     V4_17 *dst = (V4_17 *)(sysWork + 0xF60);
     V4_17 *src = (V4_17 *)&arg0;

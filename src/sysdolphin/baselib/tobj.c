@@ -1,8 +1,18 @@
 /* 0x801398E0-0x8013C7DC. File name from an assert. */
 #include "common.h"
 #include "dolphin/gx/GXEnum.h"
+#include "sysdolphin/baselib/aobj.h"
+#include "sysdolphin/baselib/class.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/lobj.h"
+#include "sysdolphin/baselib/memory.h"
+#include "sysdolphin/baselib/mtx.h"
+#include "sysdolphin/baselib/tev.h"
+#include "sysdolphin/baselib/texp.h"
+#include "sysdolphin/baselib/tobj.h"
 
-extern void HSD_AObjInterpretAnim();
 extern s32 *tbl;
 typedef struct Obj139AF4 {
     u8 pad0[0x18]; f32 rotX; f32 rotY; f32 rotZ; f32 f24; f32 scaleX; f32 scaleY; u8 pad30[4]; f32 transX; f32 transY;
@@ -11,16 +21,12 @@ typedef struct Obj139AF4 {
 } Obj139AF4;
 extern f32 lbl_80201AA0;
 extern char lbl_801A550C[];
-void hsdFreeMemPiece(void *, int);
 typedef struct TexInfo { u32 lut; u32 fmt; s32 tlut_name; u16 n_entries; } TexInfo;
 typedef struct DrawInfo { u32 img_ptr; u16 width; u16 height; GXTexFmt format; u32 mipmap; f32 minLOD; f32 maxLOD; } DrawInfo;
 typedef struct MatInfo { s32 minFilt; f32 LODBias; u8 bias_clamp; u8 edgeLODEnable; s32 max_anisotropy; } MatInfo;
 typedef struct DrawNode { u8 pad0[8]; struct DrawNode *next; s32 id; u8 pad10[0x30]; s32 wrap_s; s32 wrap_t; u8 pad48[0xC]; s32 magFilt; DrawInfo *imagedesc; TexInfo *tlut; MatInfo *lod; u8 pad64[8]; TexInfo **tluttbl; u8 tlut_no; } DrawNode;
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
 extern void PSMTXConcat(void *, void *, void *);
 extern void PSMTXScale(f32 m[3][4], f32 x, f32 y, f32 z);
-extern void HSD_Panic(void *, s32, void *);
 typedef struct S8013A1FC {
     char pad0[0x18];
     float rotX, rotY, rotZ;
@@ -33,37 +39,20 @@ typedef struct S8013A1FC {
     char mtx[0x30];
 } S8013A1FC;
 extern void OSReport(const char *, ...);
-extern void __assert(void *, int, void *);
 typedef struct S9E0Src { struct S9E0Src *next; s32 id; s32 aobjdesc; s32 imagetbl; s32 *tluttbl; u8 pad14[2]; u16 n_tluttbl; } S9E0Src;
-extern s32 HSD_AObjLoadDesc(s32);
-extern void HSD_TlutRemove(u32);
-extern s32 HSD_MemAlloc(s32);
 typedef struct S9E0 { u8 pad0[0xC]; s32 id; u8 pad10[0x64 - 0x10]; s32 aobj; s32 imagetbl; s32 *tluttbl; u8 tlut_no; } S9E0;
 typedef struct N8013A6DC { u8 pad0[8]; struct N8013A6DC *next; s32 id; s32 src; s32 mtxid; u8 pad18[0x4C - 0x18]; u32 flags; u8 pad50[0xA4 - 0x50]; s32 coord; } N8013A6DC;
-extern s32 HSD_TlutAlloc(void);
-extern s32 HSD_TObjTevAlloc(void);
 typedef struct { s32 a; s32 b; } Pair8;
-void __assert(void *, int, void *);
 extern void *memcpy(void *, const void *, u32);
-extern void HSD_Panic(void *, s32, void *);
 extern u32 tobjDefaultClass;
 extern u32 tobjCurrentList;
-void hsdFreeMemPiece(void *, int);
-void HSD_Free(void *);
 void HSD_AObjRemove(void *);
 void TObjUpdateFunc(Obj139AF4 *, int, f32 *);
 typedef struct { u8 p0[4]; s32 next, id, src; f32 rotX, rotY, rotZ; s32 scale, f20, scaleZ, translate, f2C, transZ, wrap_s, wrap_t; u8 repeat_s, repeat_t; u8 p3E[2]; s32 flags; f32 blending; s32 magFilt, imagedesc, tlutdesc, lod, tevdesc; } Src80139EC4;
 typedef struct { u8 p0[8]; s32 next, id, src, mtxid; f32 rotX, rotY, rotZ; u8 p24[4]; s32 scaleX, scaleY, scaleZ, transX, transY, transZ, wrap_s, wrap_t; u8 repeat_s, repeat_t; u8 p4A[2]; s32 flags; f32 blending; s32 magFilt, imagedesc, tlut, lod, aobj; u8 p68[8]; u8 tlut_no; u8 p71[0x37]; s32 tev; } Dst80139EC4;
 s32 TObjLoad(Dst80139EC4 *, Src80139EC4 *);
 
-void **HSD_TObjLoadDesc(void **arg0);
-s32 HSD_TlutLoadDesc(void *arg0);
-s32 HSD_TObjTevLoadDesc(void *arg0);
-void hsdInvalidateCache(s32 arg0);
 void MakeTextureMtx(S8013A1FC *p);
-void TObjMakeTExp(char *, int, int, int *, int *, int);
-void TObjRelease(void *);
-void TObjAmnesia(void *);
 typedef struct N8013B9C0 {
     char pad0[8];
     struct N8013B9C0 *next;
@@ -111,11 +100,8 @@ typedef struct TObjTev {
     u8 tev1[4];
     u32 active;
 } TObjTev;
-s32 HSD_StateAssignTev(void);
 void HSD_SetupTevStage(S_8013D7D8 *);
-void hsdInitClassInfo(void *, void *, void *, void *, int, int);
 void HSD_AObjRemove(void *);
-void TObjInfoInit(void);
 
 typedef struct HSD_TObjInfo {
     void (*info_init)(void);
@@ -207,7 +193,6 @@ void HSD_TObjAddAnimAll(s32 arg0, s32 arg1) {
 }
 
 void HSD_TObjReqAnimAllByFlags(s32 a, s32 b, f32 farg0) {
-    extern void HSD_AObjReqAnim(void *, f32);
     u32 arg0 = a;
     u32 arg1 = b;
     u32 p;
@@ -263,7 +248,6 @@ void TObjUpdateFunc(Obj139AF4 *obj, int idx, f32 *val) {
 }
 
 void HSD_TObjAnimAll(void *arg0) {
-    extern void HSD_AObjInterpretAnim(s32, void *, s32);
     void *p;
     if (arg0 != NULL) {
         for (p = arg0; p != NULL; p = M2C_FIELD(p, void **, 8)) {
@@ -305,18 +289,14 @@ s32 TObjLoad(Dst80139EC4 *arg0, Src80139EC4 *arg1) {
 }
 
 void **HSD_TObjLoadDesc(void **arg0) {
-    extern u32 hsdSearchClassInfo();
-    extern void **hsdNew();
-    extern void *HSD_TObjAlloc(void);
-    extern void __assert(void *, int, void *);
     extern char lbl_801FF048;
     extern char lbl_801FF050;
     void **var_r31;
     if (arg0 != NULL) {
-        if ((*arg0 == NULL) || (hsdSearchClassInfo(*arg0) == 0U)) {
+        if ((*arg0 == NULL) || (hsdSearchClassInfo((s32) *arg0) == 0U)) {
             var_r31 = HSD_TObjAlloc();
         } else {
-            var_r31 = hsdNew();
+            var_r31 = (void **) hsdNew();
             if (var_r31 == NULL) {
                 __assert(&lbl_801FF048, 0x1DE, &lbl_801FF050);
             }
@@ -383,12 +363,12 @@ s32 HSD_TexMapID2PTTexMtx(s32 arg0) {
 void MakeTextureMtx(S8013A1FC *p) {
     extern char lbl_801A55B8[];
     extern M2C_UNK lbl_801FF048;
-    extern float lbl_80201AA4, lbl_80201AA8, lbl_80201AAC;
+    extern float lbl_80201AA4;
+    extern float lbl_80201AA8;
+    extern float lbl_80201AAC;
     extern void PSMTXConcat(void *, void *, void *);
     extern void PSMTXTrans(void *, float, float, float);
     extern void PSMTXScale(void *, float, float, float);
-    extern void HSD_MkRotationMtx(void *, float *);
-    extern void __assert(void *, int, void *);
     char sp30[0x40];
     float sp20[4];
     float sp14[3];
@@ -406,7 +386,7 @@ void MakeTextureMtx(S8013A1FC *p) {
     e = -p->transX;
     if (p->wrap_t == 2) d = 1.0f / ((float)p->repeat_t / p->scaleY); else d = 0.0f;
     PSMTXTrans(p->mtx, e, -(p->transY + d), p->transZ);
-    HSD_MkRotationMtx(sp30, sp14);
+    HSD_MkRotationMtx((f32 *) sp30, sp14);
     PSMTXConcat(sp30, p->mtx, p->mtx);
     PSMTXScale(sp30, a, b, c);
     PSMTXConcat(sp30, p->mtx, p->mtx);
@@ -416,12 +396,8 @@ void TObjSetupMtx(HSD_TObj *tobj) {
     extern void PSMTXConcat(void *, void *, void *);
     extern void PSMTXMultVecSR(void *, Vec *, Vec *);
     extern void PSVECNormalize(Vec *, Vec *);
-    extern void HSD_LObjGetLightVector(void *, Vec *);
-    extern void *HSD_LObjGetCurrentByType();
-    extern void *HSD_CObjGetInvViewingMtxPtrDirect();
-    extern s32 HSD_CObjGetCurrent(void);
-    extern void __assert();
-    extern char lbl_801FF048, lbl_801FF058;
+    extern char lbl_801FF048;
+    extern char lbl_801FF058;
     f32 *row;
     s32 i;
 
@@ -489,7 +465,7 @@ void TObjSetupMtx(HSD_TObj *tobj) {
     }
     case 3: {
         f32 mtx[3][4];
-        PSMTXConcat(tobj->mtx, HSD_CObjGetInvViewingMtxPtrDirect(HSD_CObjGetCurrent()), mtx);
+        PSMTXConcat(tobj->mtx, HSD_CObjGetInvViewingMtxPtrDirect((void *) HSD_CObjGetCurrent()), mtx);
         GXLoadTexMtxImm(mtx, tobj->mtxid, 0);
         break;
     }
@@ -526,8 +502,6 @@ static inline void setupTextureCoordGen(N8013A6DC *tobj) {
     }
 }
 static inline void setupBumpCoordGen(N8013A6DC *tobj) {
-    extern s32 HSD_TexCoordID2TexGenSrc(u32);
-    extern s32 HSD_LObjGetLightMaskDiffuse(void);
     static s32 bump_func[8] = { 2, 3, 4, 5, 6, 7, 8, 9 };
     u32 lightmask = HSD_LObjGetLightMaskDiffuse();
     int i;
@@ -609,15 +583,9 @@ void HSD_TObjSetupVolatileTev(Node8013A978 *node) {
 }
 
 void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5, int flag) {
-    extern int HSD_TExpTev(int);
-    extern void HSD_TExpOrder(int, void *, int);
     extern int HSD_TExpCnst(void *, int, int, int);
-    extern void HSD_TExpColorOp(int, int, int, int, int);
-    extern void HSD_TExpAlphaOp(int, int, int, int, int);
-    extern void HSD_TExpColorIn(int, int, int, int, int, int, int, int, int);
-    extern void HSD_TExpAlphaIn(int, int, int, int, int, int, int, int, int);
-    extern void __assert(void *, int, void *);
-    extern char lbl_801FF048, lbl_801FF060;
+    extern char lbl_801FF048;
+    extern char lbl_801FF060;
     TObjTev *tev = *(TObjTev **)(obj + 0xA8);
     int has80 = 0, has81 = 0, has82 = 0, has83 = 0, has84 = 0, has85 = 0, has86 = 0, has87 = 0, has88 = 0;
     int i, h, h2;
@@ -658,8 +626,8 @@ void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5, int flag)
     if (has86) v86 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->tev0[3], 6, 0, a5);
     if (has87) v87 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->tev1[0], 1, 0, a5);
     if (has88) v88 = HSD_TExpCnst(&(*(TObjTev **)(obj + 0xA8))->tev1[3], 6, 0, a5);
-    h = HSD_TExpTev(a5);
-    HSD_TExpOrder(h, obj, 0xFF);
+    h = (int) HSD_TExpTev((s32 *) a5);
+    HSD_TExpOrder((s32 *) h, (s32) obj, 0xFF);
     if (tev->active & 0x40000000) {
         int types[4];
         int vals[4];
@@ -677,31 +645,31 @@ void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5, int flag)
             case 0x83: types[i] = 6; vals[i] = v83; break;
             case 0x84: types[i] = 6; vals[i] = v84; break;
             case 0x85:
-                h2 = HSD_TExpTev(a5);
-                HSD_TExpOrder(h2, 0, 0xFF);
-                HSD_TExpColorOp(h2, 0, 0, 0, 1);
-                HSD_TExpColorIn(h2, 7, 0, 7, 0, 7, 0, 1, v85);
+                h2 = (int) HSD_TExpTev((s32 *) a5);
+                HSD_TExpOrder((s32 *) h2, 0, 0xFF);
+                HSD_TExpColorOp((s32 *) h2, 0, 0, 0, 1);
+                HSD_TExpColorIn((s32 *) h2, 7, 0, 7, 0, 7, 0, 1, v85);
                 types[i] = 1; vals[i] = h2;
                 break;
             case 0x86:
-                h2 = HSD_TExpTev(a5);
-                HSD_TExpOrder(h2, 0, 0xFF);
-                HSD_TExpColorOp(h2, 0, 0, 0, 1);
-                HSD_TExpColorIn(h2, 7, 0, 7, 0, 7, 0, 6, v86);
+                h2 = (int) HSD_TExpTev((s32 *) a5);
+                HSD_TExpOrder((s32 *) h2, 0, 0xFF);
+                HSD_TExpColorOp((s32 *) h2, 0, 0, 0, 1);
+                HSD_TExpColorIn((s32 *) h2, 7, 0, 7, 0, 7, 0, 6, v86);
                 types[i] = 1; vals[i] = h2;
                 break;
             case 0x87:
-                h2 = HSD_TExpTev(a5);
-                HSD_TExpOrder(h2, 0, 0xFF);
-                HSD_TExpColorOp(h2, 0, 0, 0, 1);
-                HSD_TExpColorIn(h2, 7, 0, 7, 0, 7, 0, 1, v87);
+                h2 = (int) HSD_TExpTev((s32 *) a5);
+                HSD_TExpOrder((s32 *) h2, 0, 0xFF);
+                HSD_TExpColorOp((s32 *) h2, 0, 0, 0, 1);
+                HSD_TExpColorIn((s32 *) h2, 7, 0, 7, 0, 7, 0, 1, v87);
                 types[i] = 1; vals[i] = h2;
                 break;
             case 0x88:
-                h2 = HSD_TExpTev(a5);
-                HSD_TExpOrder(h2, 0, 0xFF);
-                HSD_TExpColorOp(h2, 0, 0, 0, 1);
-                HSD_TExpColorIn(h2, 7, 0, 7, 0, 7, 0, 6, v88);
+                h2 = (int) HSD_TExpTev((s32 *) a5);
+                HSD_TExpOrder((s32 *) h2, 0, 0xFF);
+                HSD_TExpColorOp((s32 *) h2, 0, 0, 0, 1);
+                HSD_TExpColorIn((s32 *) h2, 7, 0, 7, 0, 7, 0, 6, v88);
                 types[i] = 1; vals[i] = h2;
                 break;
             default:
@@ -709,8 +677,8 @@ void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5, int flag)
                 break;
             }
         }
-        HSD_TExpColorOp(h, tev->color_op, tev->color_bias, tev->color_scale, tev->color_clamp);
-        HSD_TExpColorIn(h, types[0], vals[0], types[1], vals[1], types[2], vals[2], types[3], vals[3]);
+        HSD_TExpColorOp((s32 *) h, tev->color_op, tev->color_bias, tev->color_scale, tev->color_clamp);
+        HSD_TExpColorIn((s32 *) h, types[0], vals[0], types[1], vals[1], types[2], vals[2], types[3], vals[3]);
         *out1 = h;
     }
     if (tev->active & 0x80000000) {
@@ -726,17 +694,17 @@ void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5, int flag)
             case 0x42: types[i] = 6; vals[i] = v83; break;
             case 0x43: types[i] = 6; vals[i] = v84; break;
             case 0x44:
-                h2 = HSD_TExpTev(a5);
-                HSD_TExpOrder(h2, 0, 0xFF);
-                HSD_TExpAlphaOp(h2, 0, 0, 0, 1);
-                HSD_TExpAlphaIn(h2, 7, 0, 7, 0, 7, 0, 6, v86);
+                h2 = (int) HSD_TExpTev((s32 *) a5);
+                HSD_TExpOrder((s32 *) h2, 0, 0xFF);
+                HSD_TExpAlphaOp((s32 *) h2, 0, 0, 0, 1);
+                HSD_TExpAlphaIn((s32 *) h2, 7, 0, 7, 0, 7, 0, 6, v86);
                 types[i] = 5; vals[i] = h2;
                 break;
             case 0x45:
-                h2 = HSD_TExpTev(a5);
-                HSD_TExpOrder(h2, 0, 0xFF);
-                HSD_TExpAlphaOp(h2, 0, 0, 0, 1);
-                HSD_TExpAlphaIn(h2, 7, 0, 7, 0, 7, 0, 6, v88);
+                h2 = (int) HSD_TExpTev((s32 *) a5);
+                HSD_TExpOrder((s32 *) h2, 0, 0xFF);
+                HSD_TExpAlphaOp((s32 *) h2, 0, 0, 0, 1);
+                HSD_TExpAlphaIn((s32 *) h2, 7, 0, 7, 0, 7, 0, 6, v88);
                 types[i] = 5; vals[i] = h2;
                 break;
             default:
@@ -744,23 +712,16 @@ void MakeColorGenTExp(int a1, char *obj, int *out1, int *out2, int a5, int flag)
                 break;
             }
         }
-        HSD_TExpAlphaOp(h, tev->alpha_op, tev->alpha_bias, tev->alpha_scale, tev->alpha_clamp);
-        HSD_TExpAlphaIn(h, types[0], vals[0], types[1], vals[1], types[2], vals[2], types[3], vals[3]);
+        HSD_TExpAlphaOp((s32 *) h, tev->alpha_op, tev->alpha_bias, tev->alpha_scale, tev->alpha_clamp);
+        HSD_TExpAlphaIn((s32 *) h, types[0], vals[0], types[1], vals[1], types[2], vals[2], types[3], vals[3]);
         *out2 = h;
     }
 }
 
 void TObjMakeTExp(char *obj, int a1, int mask, int *out1, int *out2, int a5) {
-    extern int HSD_TExpTev(int);
-    extern void MakeColorGenTExp(int, void *, int *, int *, int, int);
-    extern void HSD_TExpOrder(int, void *, int);
     extern int HSD_TExpCnst(void *, int, int, int);
-    extern void HSD_TExpColorOp(int, int, int, int, int);
-    extern void HSD_TExpAlphaOp(int, int, int, int, int);
-    extern void HSD_TExpColorIn(int, int, int, int, int, int, int, int, int);
-    extern void HSD_TExpAlphaIn(int, int, int, int, int, int, int, int, int);
-    extern void __assert(void *, int, void *);
-    extern char lbl_801FF048, lbl_801FF060;
+    extern char lbl_801FF048;
+    extern char lbl_801FF060;
     int h;
     int flag;
     int sp2C;
@@ -771,45 +732,45 @@ void TObjMakeTExp(char *obj, int a1, int mask, int *out1, int *out2, int a5) {
     sp2C = -1;
     sp28 = -1;
     flag = m != 0;
-    h = HSD_TExpTev(a5);
+    h = (int) HSD_TExpTev((s32 *) a5);
     if (*(char **)(obj + 0xA8) != 0 && (*(u32 *)(*(char **)(obj + 0xA8) + 0x1C) & 0xC0000000)) {
         MakeColorGenTExp(a1, obj, &sp2C, &sp28, a5, flag);
     }
-    HSD_TExpOrder(h, obj, 0xFF);
+    HSD_TExpOrder((s32 *) h, (s32) obj, 0xFF);
     switch (*(u32 *)(obj + 0x4C) & 0xF0000) {
     case 0x10000:
-        HSD_TExpColorOp(h, 0, 0, 0, 1);
-        HSD_TExpColorIn(h, 1, *out1, 1, sp2C, 5, sp28, 7, 0);
+        HSD_TExpColorOp((s32 *) h, 0, 0, 0, 1);
+        HSD_TExpColorIn((s32 *) h, 1, *out1, 1, sp2C, 5, sp28, 7, 0);
         break;
     case 0x20000:
-        HSD_TExpColorOp(h, 0, 0, 0, 1);
-        HSD_TExpColorIn(h, 1, *out1, 1, sp2C, 1, sp2C, 7, 0);
+        HSD_TExpColorOp((s32 *) h, 0, 0, 0, 1);
+        HSD_TExpColorIn((s32 *) h, 1, *out1, 1, sp2C, 1, sp2C, 7, 0);
         break;
     case 0x30000:
         t = HSD_TExpCnst(obj + 0x50, 6, 3, a5);
-        HSD_TExpColorOp(h, 0, 0, 0, 1);
-        HSD_TExpColorIn(h, 1, *out1, 1, sp2C, 6, t, 7, 0);
+        HSD_TExpColorOp((s32 *) h, 0, 0, 0, 1);
+        HSD_TExpColorIn((s32 *) h, 1, *out1, 1, sp2C, 6, t, 7, 0);
         break;
     case 0x40000:
-        HSD_TExpColorOp(h, 0, 0, 0, 1);
-        HSD_TExpColorIn(h, 7, 0, 1, *out1, 1, sp2C, 7, 0);
+        HSD_TExpColorOp((s32 *) h, 0, 0, 0, 1);
+        HSD_TExpColorIn((s32 *) h, 7, 0, 1, *out1, 1, sp2C, 7, 0);
         break;
     case 0x50000:
-        HSD_TExpColorOp(h, 0, 0, 0, 1);
-        HSD_TExpColorIn(h, 7, 0, 7, 0, 7, 0, 1, sp2C);
+        HSD_TExpColorOp((s32 *) h, 0, 0, 0, 1);
+        HSD_TExpColorIn((s32 *) h, 7, 0, 7, 0, 7, 0, 1, sp2C);
         break;
     case 0x60000:
     case 0:
-        HSD_TExpColorOp(h, 0, 0, 0, 1);
-        HSD_TExpColorIn(h, 7, 0, 7, 0, 7, 0, 1, *out1);
+        HSD_TExpColorOp((s32 *) h, 0, 0, 0, 1);
+        HSD_TExpColorIn((s32 *) h, 7, 0, 7, 0, 7, 0, 1, *out1);
         break;
     case 0x70000:
-        HSD_TExpColorOp(h, 0, 0, 0, 1);
-        HSD_TExpColorIn(h, 1, sp2C, 7, 0, 7, 0, 1, *out1);
+        HSD_TExpColorOp((s32 *) h, 0, 0, 0, 1);
+        HSD_TExpColorIn((s32 *) h, 1, sp2C, 7, 0, 7, 0, 1, *out1);
         break;
     case 0x80000:
-        HSD_TExpColorOp(h, 1, 0, 0, 1);
-        HSD_TExpColorIn(h, 1, sp2C, 7, 0, 7, 0, 1, *out1);
+        HSD_TExpColorOp((s32 *) h, 1, 0, 0, 1);
+        HSD_TExpColorIn((s32 *) h, 1, sp2C, 7, 0, 7, 0, 1, *out1);
         break;
     default:
         __assert(&lbl_801FF048, 0x567, &lbl_801FF060);
@@ -819,34 +780,34 @@ void TObjMakeTExp(char *obj, int a1, int mask, int *out1, int *out2, int a5) {
     if (flag == 0) {
         switch (*(u32 *)(obj + 0x4C) & 0xF00000) {
         case 0x100000:
-            HSD_TExpAlphaOp(h, 0, 0, 0, 1);
-            HSD_TExpAlphaIn(h, 5, *out2, 5, sp28, 5, sp28, 7, 0);
+            HSD_TExpAlphaOp((s32 *) h, 0, 0, 0, 1);
+            HSD_TExpAlphaIn((s32 *) h, 5, *out2, 5, sp28, 5, sp28, 7, 0);
             break;
         case 0x200000:
             t = HSD_TExpCnst(obj + 0x50, 6, 3, a5);
-            HSD_TExpAlphaOp(h, 0, 0, 0, 1);
-            HSD_TExpAlphaIn(h, 5, *out2, 5, sp28, 6, t, 7, 0);
+            HSD_TExpAlphaOp((s32 *) h, 0, 0, 0, 1);
+            HSD_TExpAlphaIn((s32 *) h, 5, *out2, 5, sp28, 6, t, 7, 0);
             break;
         case 0x300000:
-            HSD_TExpAlphaOp(h, 0, 0, 0, 1);
-            HSD_TExpAlphaIn(h, 7, 0, 5, *out2, 5, sp28, 7, 0);
+            HSD_TExpAlphaOp((s32 *) h, 0, 0, 0, 1);
+            HSD_TExpAlphaIn((s32 *) h, 7, 0, 5, *out2, 5, sp28, 7, 0);
             break;
         case 0x400000:
-            HSD_TExpAlphaOp(h, 0, 0, 0, 1);
-            HSD_TExpAlphaIn(h, 7, 0, 7, 0, 7, 0, 5, sp28);
+            HSD_TExpAlphaOp((s32 *) h, 0, 0, 0, 1);
+            HSD_TExpAlphaIn((s32 *) h, 7, 0, 7, 0, 7, 0, 5, sp28);
             break;
         case 0x500000:
         case 0:
-            HSD_TExpAlphaOp(h, 0, 0, 0, 1);
-            HSD_TExpAlphaIn(h, 7, 0, 7, 0, 7, 0, 5, *out2);
+            HSD_TExpAlphaOp((s32 *) h, 0, 0, 0, 1);
+            HSD_TExpAlphaIn((s32 *) h, 7, 0, 7, 0, 7, 0, 5, *out2);
             break;
         case 0x600000:
-            HSD_TExpAlphaOp(h, 0, 0, 0, 1);
-            HSD_TExpAlphaIn(h, 5, sp28, 7, 0, 7, 0, 5, *out2);
+            HSD_TExpAlphaOp((s32 *) h, 0, 0, 0, 1);
+            HSD_TExpAlphaIn((s32 *) h, 5, sp28, 7, 0, 7, 0, 5, *out2);
             break;
         case 0x700000:
-            HSD_TExpAlphaOp(h, 1, 0, 0, 1);
-            HSD_TExpAlphaIn(h, 5, sp28, 7, 0, 7, 0, 5, *out2);
+            HSD_TExpAlphaOp((s32 *) h, 1, 0, 0, 1);
+            HSD_TExpAlphaIn((s32 *) h, 5, sp28, 7, 0, 7, 0, 5, *out2);
             break;
         default:
             __assert(&lbl_801FF048, 0x5A1, &lbl_801FF060);
@@ -857,8 +818,6 @@ void TObjMakeTExp(char *obj, int a1, int mask, int *out1, int *out2, int a5) {
 }
 
 s32 HSD_TObjAssignResources(N8013B9C0 *head) {
-    extern s32 HSD_Index2TexMap(u32);
-    extern s32 HSD_Index2TexCoord(u32);
     N8013B9C0 *p;
     u32 texmap = 0;
     u32 texcoord = 0;
@@ -940,10 +899,7 @@ void HSD_TObjSetup(DrawNode *node) {
     extern char lbl_801FF060;
     extern char lbl_801FF064;
     extern u32 tobjCurrentList;
-    extern s32 HSD_Index2TexCoord(u32);
-    extern void HSD_StateRegisterTexGen(s32);
     extern void TObjSetupMtx(void *);
-    extern void __assert(void *, int, void *);
     extern void GXInitTlutObj(void *, u32, u32, u16);
     extern void GXLoadTlut(void *, s32);
     extern void GXInitTexObjCI(void *, u32, u16, u16, GXTexFmt, s32, s32, s32, u32);
@@ -1018,7 +974,6 @@ void HSD_TObjSetup(DrawNode *node) {
 s32 HSD_TGTex2Index(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF060;
-    extern void __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     switch (arg0) {
     case 4: return 0;
     case 5: return 1;
@@ -1036,7 +991,6 @@ s32 HSD_TGTex2Index(u32 arg0) {
 s32 HSD_TexCoordID2TexGenSrc(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF060;
-    extern void __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     switch (arg0) {
     case 0: return 12;
     case 1: return 13;
@@ -1054,7 +1008,6 @@ s32 HSD_TexCoordID2TexGenSrc(u32 arg0) {
 s32 HSD_TexCoord2Index(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF060;
-    extern void __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     switch (arg0) {
     case 0: return 0;
     case 1: return 1;
@@ -1072,7 +1025,6 @@ s32 HSD_TexCoord2Index(u32 arg0) {
 s32 HSD_Index2TexCoord(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF060;
-    extern void __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     switch (arg0) {
     case 0: return 0;
     case 1: return 1;
@@ -1090,7 +1042,6 @@ s32 HSD_Index2TexCoord(u32 arg0) {
 s32 HSD_TexMtx2Index(s32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern char lbl_801A580C[];
-    extern void HSD_Panic(M2C_UNK *, M2C_UNK, char *);
     switch (arg0) {
     case 30: return 0;
     case 33: return 1;
@@ -1114,7 +1065,6 @@ s32 HSD_Index2TexMtx(u32 arg0) {
     extern M2C_UNK lbl_801FF06C;
     extern char lbl_801A58AC[];
     extern void OSReport(char *, ...);
-    extern void HSD_Panic(M2C_UNK *, M2C_UNK, M2C_UNK *);
     switch (arg0) {
     case 0: return 30;
     case 1: return 33;
@@ -1136,7 +1086,6 @@ s32 HSD_Index2TexMtx(u32 arg0) {
 s32 HSD_Index2TexMap(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF060;
-    extern void __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     switch (arg0) {
     case 0: return 0;
     case 1: return 1;
@@ -1154,7 +1103,6 @@ s32 HSD_Index2TexMap(u32 arg0) {
 s32 HSD_TexMap2Index(u32 arg0) {
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF060;
-    extern void __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     switch (arg0) {
     case 0: return 0;
     case 1: return 1;
@@ -1182,12 +1130,10 @@ void HSD_TObjRemoveAll(void *arg0) {
 }
 
 void *HSD_TObjAlloc(void) {
-    extern void *hsdNew();
-    extern void __assert(void *, int, void *);
     extern u32 tobjDefaultClass;
     extern char lbl_801FF048;
     extern char lbl_801FF070;
-    void *var_r31 = hsdNew(tobjDefaultClass ? (char *)tobjDefaultClass : ((char *)&hsdTObj));
+    void *var_r31 = (void *) (hsdNew(tobjDefaultClass ? (char *)tobjDefaultClass : ((char *)&hsdTObj)));
     if (var_r31 == NULL) {
         __assert(&lbl_801FF048, 0x803, &lbl_801FF070);
     }
@@ -1204,13 +1150,12 @@ void HSD_TObjFree(void **arg0) {
 }
 
 s32 HSD_TlutAlloc(void) {
-    s32 hsdAllocMemPiece(M2C_UNK);
     M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF064;
     s32 temp_r3;
 
-    temp_r3 = hsdAllocMemPiece(0x10);
+    temp_r3 = (s32) hsdAllocMemPiece(0x10);
     if (temp_r3 == 0) {
         __assert(&lbl_801FF048, 0x820, &lbl_801FF064);
     }
@@ -1219,20 +1164,18 @@ s32 HSD_TlutAlloc(void) {
 }
 
 void HSD_TlutRemove(u32 arg0) {
-    M2C_UNK hsdFreeMemPiece(M2C_UNK, M2C_UNK);
     if (arg0 != 0U) {
-        hsdFreeMemPiece(arg0, 0x10);
+        hsdFreeMemPiece((void *) arg0, 0x10);
     }
 }
 
 s32 HSD_TObjTevAlloc(void) {
-    s32 hsdAllocMemPiece(M2C_UNK);
     M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF074;
     s32 temp_r3;
 
-    temp_r3 = hsdAllocMemPiece(0x20);
+    temp_r3 = (s32) hsdAllocMemPiece(0x20);
     if (temp_r3 == 0) {
         __assert(&lbl_801FF048, 0x84B, &lbl_801FF074);
     }
@@ -1241,13 +1184,12 @@ s32 HSD_TObjTevAlloc(void) {
 }
 
 s32 HSD_ImageDescAlloc(void) {
-    s32 hsdAllocMemPiece(M2C_UNK);
     M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
     extern M2C_UNK lbl_801FF048;
     extern M2C_UNK lbl_801FF078;
     s32 temp_r3;
 
-    temp_r3 = hsdAllocMemPiece(0x18);
+    temp_r3 = (s32) hsdAllocMemPiece(0x18);
     if (temp_r3 == 0) {
         __assert(&lbl_801FF048, 0x876, &lbl_801FF078);
     }
@@ -1295,7 +1237,6 @@ void TObjAmnesia(void *self) {
 
 void TObjInfoInit(void) {
     extern char hsdObj[];
-    void hsdInitClassInfo(void *, void *, void *, void *, int, int);
     hsdInitClassInfo(((char *)&hsdTObj), hsdObj, ((char *)&hsdTObj) + 0x4A8, ((char *)&hsdTObj) + 0x4C0, 0x4C, 0xAC);
     *(void **)(((char *)&hsdTObj) + 0x30) = TObjRelease;
     *(void **)(((char *)&hsdTObj) + 0x38) = TObjAmnesia;

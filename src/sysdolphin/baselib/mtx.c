@@ -1,5 +1,8 @@
 /* 0x80152BD8-0x80153CE0. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/mtx.h"
+#include "sysdolphin/baselib/objalloc.h"
 
 static inline f32 sqrt_80143A90(f32 d) {
     volatile f32 y;
@@ -38,24 +41,13 @@ static inline f32 asin_801531F0(f32 x) {
     return asinf(x);
 }
 
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
 extern void PSVECScale(void *, void *, f32);
 extern f32 PSVECDotProduct(void *, void *);
 extern void PSVECCrossProduct(void *, void *, void *);
 extern void PSMTXConcat(void *, void *, void *);
 extern void PSMTXScale(f32 m[3][4], f32 x, f32 y, f32 z);
-extern void __assert(void *, int, void *);
-void *HSD_ObjAlloc(void *);
-void __assert(void *, int, void *);
-void HSD_ObjAllocInit(void *, int, int);
 
 M2C_UNK PSMTXCopy(s32, s32);
-void *HSD_MtxAlloc(void);
-void HSD_ObjFree(void *, s32);
-extern void HSD_MtxInverseTranspose(s32, void *);
-void HSD_VecFree(s32);
-void HSD_MtxFree(s32);
 extern void PSMTXConcat(void *, void *, void *);
 void HSD_MtxInverseConcat(f32 *m, f32 *b, f32 *o) {
     extern void PSMTXCopy(void *, void *);
@@ -318,7 +310,6 @@ void HSD_MtxScaledAdd(f32 a[3][4], f32 b[3][4], f32 c[3][4], f32 t) {
 }
 
 void *HSD_VecAlloc(void) {
-    void *HSD_ObjAlloc(void *);
     extern char vecAllocData[];
     extern M2C_UNK lbl_801FF230;
     extern M2C_UNK lbl_801FF238;
@@ -330,7 +321,6 @@ void *HSD_VecAlloc(void) {
 }
 
 void HSD_VecFree(s32 arg0) {
-    void HSD_ObjFree(void *, s32);
     extern char vecAllocData[];
     if (arg0 != 0) {
         HSD_ObjFree(vecAllocData, arg0);
@@ -338,7 +328,6 @@ void HSD_VecFree(s32 arg0) {
 }
 
 void *HSD_MtxAlloc(void) {
-    void *HSD_ObjAlloc(void *);
     extern char mtxAllocData[];
     extern M2C_UNK lbl_801FF230;
     extern M2C_UNK lbl_801FF23C;
@@ -350,7 +339,6 @@ void *HSD_MtxAlloc(void) {
 }
 
 void HSD_MtxFree(s32 arg0) {
-    void HSD_ObjFree(void *, s32);
     extern char mtxAllocData[];
     if (arg0 != 0) {
         HSD_ObjFree(mtxAllocData, arg0);
@@ -374,6 +362,5 @@ void *HSD_MtxGetAllocData(void) {
 
 void HSD_MtxInitAllocData(void) {
     extern char mtxAllocData[];
-    void HSD_ObjAllocInit(void *, int, int);
     HSD_ObjAllocInit(mtxAllocData, 0x30, 4);
 }

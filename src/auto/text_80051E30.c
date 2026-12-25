@@ -1,7 +1,23 @@
 /* 0x80051E30-0x8005A7A4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_8000C85C.h"
+#include "auto/text_8000DDBC.h"
+#include "auto/text_8000EBC4.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80013358.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_80022F58.h"
+#include "auto/text_8003B800.h"
+#include "auto/text_80051E30.h"
+#include "auto/text_8006BEF8.h"
+#include "auto/text_8008DFB4.h"
+#include "game/d_put.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/lobj.h"
 
-extern u32 HSD_Rand();
 
 #define G51F ((s32 *)&gameWork)
 
@@ -69,14 +85,6 @@ typedef struct MenuSprites {
 struct G801A8D78 { char pad[0x60]; int msgArg0; };
 extern s32 lbl_80180CA8[];
 extern u8 lbl_80178CB4[];
-s32 taskSendAll(s32 n);
-s32 sndRequest(s32, s32, s32, s32);
-void spriteBegin(s32, s32);
-void spriteBeginCentered(s16 arg0, s32 arg1);
-void spriteCurSetTex(s8 a, s8 b, s8 c);
-void spriteCurSetPos(s16 arg0, s16 arg1);
-void spriteCurSetSize(s16 arg0, s16 arg1);
-void spriteCurClear(void);
 typedef struct SelectLoader { s32 flags; s32 unk_4; s32 state; F5470Obj *source; F5470Par *parent; s32 chr[4]; s32 color[4]; s32 unk_34[4]; s32 step[4]; s32 unk_54[4]; s32 script[4]; } SelectLoader;
 typedef struct GStPlayer { u16 flags; u8 pad2[4]; s16 state; u8 pad8[2]; s16 chr; s16 color; u8 padE[0xE]; s32 chrFlags; u8 pad20[0x44]; s32 members[9]; s32 memberColors[9]; u8 padAC[0xC4]; } GStPlayer;
 typedef struct GStChar { u8 pad0[0x128]; u32 moveSetFlags; } GStChar;
@@ -89,19 +97,8 @@ extern s32 lbl_80178B48[];
 typedef struct E54 { u8 pad0[0x38]; u32 f38; u8 pad3C[0xc]; s32 f48; } E54;
 extern u8 gobjKindLObj;
 extern char lbl_80180AFC[];
-extern void lightGXProc(void *, u32);
-extern s32 lightLoad(void *, s32, s32);
-extern s32 HSD_LObjLoadDesc(void *);
-extern s32 GObj_Create(s32, s32, s32);
-extern void gobjSetObj(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern s32 txgLoad(s32, s32);
 extern u32 padAll[];
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
-extern s32 packClose(s32);
-extern s32 texIdSet(s32, s32);
-void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
 extern f32 *sinTable;
 extern char mainHeap[];
 extern int heapAlloc();
@@ -112,44 +109,13 @@ extern f32 *sinTable;
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
-s32 taskSendAll(s32 arg0);
-void taskDelete();
 extern void heapFree(void *, s32);
-s32 aramFileSetCacheFlags(s32 arg0);
-s32 packOpen(void *arg0, s32 flags);
-s32 packClose(s32 arg0);
-s32 assetFreeByData(u32 arg0, u32 arg1);
-s32 assetFreeByFlags(u32 arg0, u32 arg1);
-void camGXProc(u8 *arg0);
-s32 lightLoad(void *arg0, s32 arg1, s32 arg2);
-s32 lightFreeAll(void);
-void lightGXProc(void *arg0, u32 arg1);
-s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 optionData[];
-void gamePreload(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
-extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
-s32 gameCountActive(s32 unused);
 extern Fn50F90Ent padStates[];
-extern s32 taskSendAll(s32);
 extern void *memset(void *, int, u32);
-void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-extern u32 HSD_Rand();
 void opponentsForPlayer(void *arg, s32 arg1);
-extern u32 HSD_Rand();
-s32 HSD_CObjAlloc();
-void HSD_CObjSetFlags(s32, s32);
-void HSD_CObjSetProjectionType(s32, s32);
 void HSD_CObjGetViewportf(s32, void *);
 void HSD_CObjGetScissor(s32, void *);
-void HSD_CObjSetViewportfx4(s32, f32, f32, f32, f32);
-void HSD_CObjSetScissorx4(s32, s32, s32, s32, s32);
-void HSD_CObjSetEyePosition(s32, f32 *);
-void HSD_CObjSetInterest(s32, f32 *);
-void HSD_CObjSetRoll(s32, f32);
-void HSD_CObjSetNear(s32, f32);
-void HSD_CObjSetFar(s32, f32);
-void HSD_CObjSetOrtho(s32, f32, f32, f32, f32);
-void HSD_CObjSetPerspective(s32, f32, f32);
 char *selectCreate(s32 arg0) {
     extern char lbl_80180428[];
     char *b = lbl_80180428;
@@ -174,10 +140,6 @@ char *selectCreate(s32 arg0) {
 }
 
 s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
-    extern void selectCamCreate(void);
-    extern void selectLightCreate(s32, s32, s32);
-    extern void selectCamFree(void);
-    extern void selectLightFree(void);
     extern s32 lbl_80180530[];
     extern s32 selectModelChrs[];
     F5470Par *parent = loader->parent;
@@ -373,7 +335,6 @@ int selectFindSlot(Fn52580Obj *arg0, int arg1) {
 
 extern const s32 lbl_80178B84[4][9];
 const s16 lbl_802009D8[4] = { 0, 1, 0, 0 };
-s32 *taskCreate(s32, void *, s32);
 
 /* Slot of a character in the character list, or the first one that isn't locked.
    Same search as selectFindSlot, expanded in place. */
@@ -419,8 +380,6 @@ s32 selectInit(F5470Obj *obj, F5470Par *par, s32 arg2) {
     extern s32 lbl_801FF56C;
     extern s32 lbl_80180428[];
     extern u32 lbl_80180454[];
-    void selectClearWork(char *);
-    void selectInitIcons(u8 *);
     int selectInitSprites();
     int i, j;
 
@@ -540,13 +499,10 @@ s32 selectInit(F5470Obj *obj, F5470Par *par, s32 arg2) {
     return 0;
 }
 
-s32 fn_80053D18(void) {
+s32 fn_80053D18(s32 unused0, s32 unused1, s32 unused2) {
     return 0;
 }
 
-extern s32 gameCountActive(s32);
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
 extern char lbl_80180D48[];
 extern char lbl_80180D5C[];
 extern s32 howToTexture;
@@ -1346,7 +1302,6 @@ end:
 extern s32 selectChrs[];
 extern s32 selectColors[];
 s32 selectMoveRight();
-s32 selectAnimHidden();
 s32 selectOpenOptions();
 s32 selectAnimRandom();
 
@@ -1567,9 +1522,7 @@ s32 selectDrawHelp(s32 *arg0) {
 }
 
 void selectCamCreate(void) {
-    extern void *GObj_Create(s32, s32, s32);
     extern void GObj_SetupGXLinkMax(void *, void *, s32);
-    extern void gobjSetObj(s32 *, u8, s32);
     extern u8 gobjKindCObj;
     extern f32 lbl_802009E8;
     extern f32 lbl_802009EC;
@@ -1581,7 +1534,6 @@ void selectCamCreate(void) {
     extern f32 lbl_80200A04;
     extern f32 lbl_80200A08;
     extern f32 lbl_80200A0C;
-    extern void camGXProc();
     f32 v[3];
     u8 sp18[16];
     u8 sp10[8];
@@ -1591,31 +1543,31 @@ void selectCamCreate(void) {
     s32 pad[2];
 
     q = (s32 *)GObj_Create(0, 0, 0x80);
-    o = HSD_CObjAlloc();
-    HSD_CObjSetFlags(o, 0);
-    HSD_CObjSetProjectionType(o, 1);
+    o = (s32) HSD_CObjAlloc();
+    HSD_CObjSetFlags((void *) o, 0);
+    HSD_CObjSetProjectionType((void *) o, 1);
     HSD_CObjGetViewportf(o, sp18);
     HSD_CObjGetScissor(o, sp10);
-    HSD_CObjSetViewportfx4(o, 0.0f, 640.0f, 0.0f, 480.0f);
-    HSD_CObjSetScissorx4(o, 0, 0x280, 0, 0x1E0);
+    HSD_CObjSetViewportfx4((void *) o, 0.0f, 640.0f, 0.0f, 480.0f);
+    HSD_CObjSetScissorx4((void *) o, 0, 0x280, 0, 0x1E0);
     p = v;
     p[0] = 0.0f;
     p[1] = 10.0f;
     p[2] = 40.0f;
-    HSD_CObjSetEyePosition(o, p);
+    HSD_CObjSetEyePosition((void *) o, (s32) p);
     p[0] = 0.0f;
     p[1] = 10.0f;
     p[2] = 35.0f;
-    HSD_CObjSetInterest(o, p);
-    HSD_CObjSetRoll(o, 0.0f);
-    HSD_CObjSetNear(o, 0.1f);
-    HSD_CObjSetFar(o, 32768.0f);
-    HSD_CObjSetOrtho(o, 0.0f, 480.0f, 0.0f, 640.0f);
-    HSD_CObjSetPerspective(o, 25.0f, 1.27f);
+    HSD_CObjSetInterest((void *) o, (s32) p);
+    HSD_CObjSetRoll((void *) o, 0.0f);
+    HSD_CObjSetNear((void *) o, 0.1f);
+    HSD_CObjSetFar((void *) o, 32768.0f);
+    HSD_CObjSetOrtho((void *) o, 0.0f, 480.0f, 0.0f, 640.0f);
+    HSD_CObjSetPerspective((void *) o, 25.0f, 1.27f);
     {
         s32 oo = o;
         u8 b = gobjKindCObj;
-        gobjSetObj(q, b, oo);
+        gobjSetObj((u8 *) q, b, oo);
     }
     GObj_SetupGXLinkMax(q, camGXProc, 0xA);
     q[9] = 0x40100401;
@@ -1642,19 +1594,18 @@ void selectLightCreate(void *arg0) {
             r = lightLoad(arg0, i, 0);
             if (r == 0) break;
             h = GObj_Create(0x6000, 10, 0x80);
-            gobjSetObj(h, gobjKindLObj, r);
+            gobjSetObj((u8 *) h, gobjKindLObj, r);
             GObj_SetupGXLink(h, (void *)lightGXProc, 0, 0x80);
         }
     } else {
         h2 = GObj_Create(0x6000, 10, 0x80);
-        s = HSD_LObjLoadDesc(lbl_80180AFC);
-        gobjSetObj(h2, gobjKindLObj, s);
+        s = (s32) HSD_LObjLoadDesc((void **) lbl_80180AFC);
+        gobjSetObj((u8 *) h2, gobjKindLObj, s);
         GObj_SetupGXLink(h2, (void *)lightGXProc, 0, 0x80);
     }
 }
 
 void selectLightFree(void) {
-    M2C_UNK lightFreeAll();
     lightFreeAll();
 }
 
@@ -3195,7 +3146,6 @@ s32 selectOpenOptions(F5470Obj *obj, B5A0A0 *par) {
     return 0;
 }
 
-extern s32 selectOptionShown(void *, s32);
 s32 selectMoveOption(void *unused, MenuSprites *menu) {
     MenuSprite *p;
     s32 i;
@@ -3410,25 +3360,24 @@ s32 howToLoad(void) {
     return 0;
 }
 
-s32 howToInit(void *arg0) {
-    M2C_UNK fn_8005A768();
+s32 howToInit(s32 arg0, s32 unused1) {
     M2C_FIELD(arg0, s32 *, 0) = 0;
     M2C_FIELD(arg0, s32 *, 4) = 0;
     M2C_FIELD(arg0, s32 *, 8) = 0;
     M2C_FIELD(arg0, s32 *, 0xC) = 0;
-    fn_8005A768();
+    fn_8005A768((void *) arg0);
     return 0;
 }
 
-s32 fn_8005A718(void) {
+s32 fn_8005A718(s32 unused0, s32 unused1) {
     return 0;
 }
 
-s32 fn_8005A720(void) {
+s32 fn_8005A720(s32 unused0, s32 unused1) {
     return 0;
 }
 
-s32 howToFree(void) {
+s32 howToFree(s32 unused0, s32 unused1) {
     if (gameWork.mode != 1) {
         assetFreeByData(howToTexture, 8);
     }

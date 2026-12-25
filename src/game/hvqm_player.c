@@ -1,5 +1,8 @@
 /* 0x800E9068-0x800EB0AC. HVQM4 player: decode thread, sound and output. The file name is a GUESS. */
 #include "common.h"
+#include "auto/text_801710F0.h"
+#include "game/exhvqm4read.h"
+#include "game/hvqm_player.h"
 
 extern void DCStoreRange(void *, s32);
 extern void *memcpy(void *, const void *, unsigned long);
@@ -30,10 +33,6 @@ static char hvqmDecodeQueue[0x20];
 static void *hvqmDecodeMsgs[0x10];
 static char hvqmDecodeWakeQueue[0x20];
 static void *hvqmDecodeWakeMsgs[0x10];
-s32 hvqmRead(u8 *arg0, s32 arg1);
-void HVQM4DecodeIpic(void *, s32 *, s32);
-void HVQM4DecodePpic(void *, s32 *, s32, s32);
-void HVQM4DecodeBpic(void *, s32 *, s32, s32, s32);
 typedef struct Slot800E9174 { s32 *buf; s32 frameNo; s32 state; u16 loopNo; } Slot800E9174;
 typedef struct { u32 a; u32 pos; s32 state; u32 pad; } Ent800EA;
 typedef struct {
@@ -147,7 +146,6 @@ extern void strcpy(void *, u32 *);
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void OSPanic(char *, int, char *, ...);
 extern void *memset(void *, int, unsigned long);
-s32 hvqmGetState(void);
 
 #pragma push
 #pragma inline_depth(1000)
@@ -258,7 +256,7 @@ void hvqmDecodeVideo(u8 *arg0, u16 arg1, s32 arg2) {
         list[0] = list[1];
         list[1] = s;
         s->state = 0;
-        HVQM4DecodeIpic(arg0 + 0xA0, data, (s32)s->buf);
+        HVQM4DecodeIpic((u8 **) (arg0 + 0xA0), (u8 *) data, (u8 *) ((s32)s->buf));
         s->frameNo = base + *(s32 *)(arg0 + 0x114);
         s->loopNo = *(u16 *)(arg0 + 0x15A);
         s->state = 1;
@@ -269,7 +267,7 @@ void hvqmDecodeVideo(u8 *arg0, u16 arg1, s32 arg2) {
         list[0] = list[1];
         list[1] = s;
         s->state = 0;
-        HVQM4DecodePpic(arg0 + 0xA0, data, (s32)s->buf, (s32)list[0]->buf);
+        HVQM4DecodePpic((s32) (arg0 + 0xA0), (s32) data, (s32)s->buf, (s32)list[0]->buf);
         s->frameNo = base + *(s32 *)(arg0 + 0x114);
         s->loopNo = *(u16 *)(arg0 + 0x15A);
         s->state = 1;
@@ -277,7 +275,7 @@ void hvqmDecodeVideo(u8 *arg0, u16 arg1, s32 arg2) {
     case 0x30:
         s = list[idx];
         s->state = 0;
-        HVQM4DecodeBpic(arg0 + 0xA0, data, (s32)s->buf, (s32)list[0]->buf, (s32)list[1]->buf);
+        HVQM4DecodeBpic((u8 **) (arg0 + 0xA0), (u8 *) data, (s32)s->buf, (s32)list[0]->buf, (s32)list[1]->buf);
         s->frameNo = base + *(s32 *)(arg0 + 0x114);
         s->loopNo = *(u16 *)(arg0 + 0x15A);
         s->state = 1;
@@ -335,8 +333,6 @@ void hvqmDecodeThread(void) {
     extern u8 hvqmDecodeOSThread[];
     void OSSendMessage();
     void OSReceiveMessage();
-    void hvqmRead();
-    void hvqmDecodeVideo();
     void hvqmDecodeAudio();
     u8 *b = hvqmDecodeOSThread;
     u8 *p = hvqmWork;
@@ -413,14 +409,10 @@ s32 hvqmDecodeStop() {
 
 u8 *hvqmDecodeStart(u8 *p, u32 n) {
     extern char mainHeap[];
-    extern void hvqmDecodeThread();
     extern void *heapAlloc(void *, s32);
-    extern void hvqmRead(void *, s32);
     extern s32 OSReceiveMessage(void *, void *, s32);
     extern s32 OSCreateThread(void *, void *, s32, void *, s32, s32, s32);
     extern void OSResumeThread(void *);
-    extern void HVQM4InitSeqObj(void *, void *);
-    extern s32 HVQM4BuffSize(void *);
     extern void HVQM4SetBuffer(void *, s32, s32);
     extern void *memset(void *, int, u32);
     u8 sp10[4];
@@ -962,7 +954,6 @@ void hvqmSetVolume(f32 farg0, f32 farg1) {
 s32 hvqmClose(void) {
     extern u8 *hvqmWork;
     extern char mainHeap[];
-    s32 hvqmReadStop(s32);
     void heapFree(void *, void *);
     extern s32 hvqmDecodeStop(s32);
     if (hvqmWork != NULL && hvqmDecodeStop(*(s32 *)(hvqmWork + 0x168)) != 0 && hvqmReadStop(*(s32 *)(hvqmWork + 0x16C)) != 0) {
@@ -976,10 +967,6 @@ s32 hvqmClose(void) {
 void *hvqmOpen(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, s32);
-    extern u32 hvqmDecodeStart(void *, s32);
-    extern void hvqmReadStop(u32);
-    extern u32 hvqmReadStart(void *, s32, s32, s32);
-    extern void HVQM4InitDecoder();
     extern char mainHeap[];
     extern void **hvqmAudioNodes;
     extern void **hvqmAudioFreeQueue;
@@ -1018,13 +1005,13 @@ void *hvqmOpen(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     *(s32 *)(p + 0xFC) = arg4;
     *(u16 *)(p + 0x162) = arg5;
     *(u16 *)(p + 0x164) = 0x2B;
-    *(u32 *)(p + 0x16C) = hvqmReadStart(p, arg0, arg1, arg2);
+    *(u32 *)(p + 0x16C) = (u32) hvqmReadStart(p, arg0, arg1, arg2);
     if (*(u32 *)(p + 0x16C) == 0) {
         heapFree(mainHeap, p);
         hvqmWork = NULL;
         return NULL;
     }
-    *(u32 *)(p + 0x168) = hvqmDecodeStart(p, arg3);
+    *(u32 *)(p + 0x168) = (u32) hvqmDecodeStart(p, arg3);
     if (*(u32 *)(p + 0x168) == 0) {
         hvqmReadStop(*(u32 *)(p + 0x16C));
         heapFree(mainHeap, p);
@@ -1038,7 +1025,6 @@ void *hvqmOpen(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
 
 void hvqmInit(void) {
     M2C_UNK hvqmDecodeInit();
-    M2C_UNK hvqmReadInit();
     extern s32 hvqmAudioNodes;
     extern s32 hvqmWork;
     hvqmWork = 0;

@@ -1,7 +1,10 @@
 /* 0x80164754-0x80164C90. File name from function sizes that match Melee's sysdolphin. GUESS */
 #include "common.h"
+#include "auto/text_80163B40.h"
+#include "auto/text_80164754.h"
+#include "sysdolphin/baselib/list.h"
+#include "sysdolphin/baselib/memory.h"
 
-extern s32 HSD_MemAlloc(s32);
 typedef struct { u8 r, g, b, a; } Col801643D8;
 typedef struct { f32 t; u8 c[4]; } Key801643D8;
 typedef struct ListNode80164 {
@@ -10,7 +13,6 @@ typedef struct ListNode80164 {
 } ListNode80164;
 extern ListNode80164 *perfGraphs;
 extern ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *, void *);
-extern void perfGraphAddSorted(u32 arg0, s32 arg1);
 typedef struct Pair801648A8 { s32 cnt; s32 val; } Pair801648A8;
 typedef struct Txt801648A8 {
     struct Txt801648A8 *next;
@@ -21,15 +23,8 @@ typedef struct Obj801648A8 { void **vt; } Obj801648A8;
 typedef struct Lst801648A8 { struct Lst801648A8 *next; Obj801648A8 *obj; } Lst801648A8;
 extern u8 perfGraphBackColor[4];
 typedef struct ObjF801648A8 { struct Txt801648A8 *(*f)(void *); } ObjF801648A8;
-void HSD_Free(void *);
-void HSD_Free(void *);
-int HSD_SListAllocAndAppend(void *arg0, int arg1);
 
 ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *arg0, void *arg1);
-s32 HSD_SListRemove(s32 *arg0);
-void HSD_Free(void *arg0);
-s32 HSD_MemAlloc(s32 arg0);
-void perfGraphSetup(u8 arg0, f32 farg0, f32 farg1);
 void perfGraphDrawBar(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1);
 void perfGraphAddSorted(u32 arg0, s32 arg1) {
     ListNode80164 *prev = NULL;
@@ -56,7 +51,6 @@ void perfGraphAddSorted(u32 arg0, s32 arg1) {
 }
 
 extern ListNode80164 *perfGraphs;
-extern void perfGraphAddSorted(u32 arg0, s32 arg1);
 void perfGraphAdd(u32 arg0) {
     perfGraphAddSorted(arg0, 0x80);
 }
@@ -117,10 +111,10 @@ static inline s32 TextLength801648A8(void *t) {
     return n;
 }
 
-void DrawRectangle(Col801643D8 col, f32 x, f32 y, f32 w, f32 h);
 s32 perfGraphDrawString(s8 *str, Col801643D8 col, f32 x, f32 y);
 void perfGraphDrawScale(Col801643D8 col, f32 x0, f32 y0, f32 x1, f32 y1, f32 n);
 void perfGraphDraw(void) {
+    extern void DrawRectangle(Col801643D8 col, f32 x, f32 y, f32 w, f32 h); /* used differently here than in its header */
     Col801643D8 white = {255, 255, 255, 255};
     f32 step;
     f32 y;

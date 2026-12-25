@@ -1,5 +1,7 @@
 /* 0x801522FC-0x80152BD8. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
+#include "sysdolphin/baselib/displayfunc.h"
+#include "sysdolphin/baselib/spline.h"
 
 extern f32 lbl_80201CB8;
 extern f32 lbl_80201CBC;
@@ -8,7 +10,6 @@ extern f32 lbl_80201CC4;
 extern f32 lbl_80201CC8;
 extern f32 lbl_80201CCC;
 extern f32 lbl_80201CD0;
-f32 dispSqrtf(f32 d);
 typedef struct SplineVec {
     f32 x;
     f32 y;
@@ -24,8 +25,6 @@ typedef struct SplineData {
     f32 *knots;
     f32 (*coef)[5];
 } SplineData;
-extern f32 splGetHelmite(f32, f32, f32, f32, f32, f32);
-f32 dispSqrtf(f32 d);
 f32 splGetHelmite(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5) {
     f32 a = farg0 * farg0;
     f32 b = farg1 * farg1;

@@ -1,5 +1,25 @@
 /* 0x80010120-0x80013358. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000EBC4.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80013358.h"
+#include "game/d_put.h"
+#include "game/eft_main.h"
+#include "game/gl_tex.h"
+#include "game/saho_par.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/displayfunc.h"
+#include "sysdolphin/baselib/dobj.h"
+#include "sysdolphin/baselib/generator.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjuserdata.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/lobj.h"
+#include "sysdolphin/baselib/mtx.h"
+#include "sysdolphin/baselib/state.h"
+#include "sysdolphin/baselib/tev.h"
 
 static inline void unlink_node(void **x) {
     void **p = (void **)x[2];
@@ -23,7 +43,6 @@ extern void PSMTXConcat(void *, void *, void *);
     *(u32 *)(s) |= 0x1D0; \
 } while (0)
 
-extern void jointMakeMtx(void *, void *, void *);
 extern void PSMTXConcat(void *, void *, void *);
 typedef struct F123F { u32 w; } F123F;
 typedef struct F123S { F123F fl; u8 pad[0xA0]; u8 *unkA4; u8 *unkA8; } F123S;
@@ -69,7 +88,6 @@ typedef struct F123S { F123F fl; u8 pad[0xA0]; u8 *unkA4; u8 *unkA8; } F123S;
 typedef struct { f32 x, y, z; } V3_8001295C;
 typedef struct { f32 x, y, z, w; } V4_8001295C;
 extern f32 *sinTable;
-extern void *assetLoad(s32, s32);
 typedef struct { s16 count; s32 f4; void *f8; void *fC; } L440;
 extern L440 modelList;
 extern void HSD_JObjWalkTree(void *, void *, int);
@@ -80,14 +98,10 @@ typedef struct Ent12 {
 extern char mainHeap[];
 extern int heapAlloc();
 extern void PSMTXIdentity(void *);
-extern void __assert(void *, int, void *);
-extern char lbl_801FD918, lbl_801FD920;
-extern void HSD_JObjSetupMatrixSub(void *);
-extern void HSD_JObjSetMtxDirtySub(void *);
+extern char lbl_801FD918;
+extern char lbl_801FD920;
 extern void HSD_JObjSetFlags(void *, int);
 extern void HSD_JObjClearFlags(void *, int);
-extern void HSD_JObjAnimAll(void *);
-extern void jobjCheckDependAll(void *);
 
 struct O10BAC;
 void jobjMakeMtx(struct O10BAC *);
@@ -124,7 +138,10 @@ static inline int jobjHasScale(B10BAC *jobj) {
     return has;
 }
 
-extern s32 jobjFindIndex, jobjFindWanted, jobjFindDObjIndex, jobjFindDObjWanted;
+extern s32 jobjFindIndex;
+extern s32 jobjFindWanted;
+extern s32 jobjFindDObjIndex;
+extern s32 jobjFindDObjWanted;
 extern void *jobjFindResult;
 extern void *jobjFindDObjResult;
 extern void PSMTXCopy(void *, void *);
@@ -152,14 +169,11 @@ static inline void eobj_set_mtx_dirty(EObj *o) {
     }
 }
 
-s32 mathAtan2(f32 x, f32 y);
 extern f32 *sinTable;
-void axisToEuler(f32 *arg0, f32 *arg1);
 extern f32 *sinTable;
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
-void *assetLoad(s32 arg0, s32 flags);
 void modelListInit(void) {
     modelList.count = 0;
     modelList.f4 = 1;
@@ -214,8 +228,6 @@ s32 ptrListCount(u32 **arg0) {
     return i;
 }
 
-extern s32 HSD_JObjLoadJoint(s32);
-extern void modelInitJoints(void *, s32);
 
 /* Links are { data, prev, next }; a list head holds 1 as its data. */
 static inline void init_list(void **head) {
@@ -280,7 +292,7 @@ void *modelCreate(void *arg0, s32 arg1, s32 arg2) {
     s16 *b;
     s32 sz;
 
-    owner = assetLoad((s32)arg0, arg2 | 1);
+    owner = (s32 *) (assetLoad((s32)arg0, arg2 | 1));
     if (owner == NULL) {
         return NULL;
     }
@@ -288,7 +300,7 @@ void *modelCreate(void *arg0, s32 arg1, s32 arg2) {
         return NULL;
     }
     entry = get_list_entry((u32 **)owner[10], arg1);
-    hash = HSD_JObjLoadJoint(*(s32 *)*entry);
+    hash = (s32) (HSD_JObjLoadJoint(*(s32 *)*entry));
     tables = (s32 ***)owner[11];
     a = NULL;
     b = NULL;
@@ -336,7 +348,6 @@ void *modelCreate(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void modelHookJoints(EOwner *, s32);
-void modelRemoveShadows(u8 *);
 void modelFree(void *arg0) {
     extern char mainHeap[];
     extern void heapFree(void *, void *);
@@ -361,7 +372,6 @@ void modelFree(void *arg0) {
 
 void modelFreeTree(u32 arg0) {
     extern void modelHookJoints(void *, int);
-    extern void modelRemoveShadows(void *);
     extern void HSD_GObjFree(void *);
     extern void HSD_JObjRemoveAll(void *);
     extern void heapFree(void *, void *);
@@ -374,7 +384,7 @@ void modelFreeTree(u32 arg0) {
             it = (void **)a[6];
             while ((node = (void **)*it) != (void **)1) {
                 modelHookJoints(node, 1);
-                modelRemoveShadows(node);
+                modelRemoveShadows((u8 *) node);
                 if (node[0x2c / 4] != NULL) {
                     HSD_GObjFree(node[0x2c / 4]);
                 } else {
@@ -387,7 +397,7 @@ void modelFreeTree(u32 arg0) {
             }
         }
         modelHookJoints(a, 1);
-        modelRemoveShadows(a);
+        modelRemoveShadows((u8 *) a);
         if (a[0x2c / 4] != NULL) {
             HSD_GObjFree(a[0x2c / 4]);
         } else {
@@ -426,7 +436,6 @@ void modelFreeAll(void) {
     }
 }
 
-void *modelCreate(void *, s32, s32);
 s32 modelAddChildren(s32 *arg0, s32 arg1) {
     s32 pad[2];
     s32 count = 0;
@@ -550,7 +559,6 @@ void axisToMtxSRT(f32 *m, f32 *v, f32 *scale, f32 *pos, u32 unused) {
 }
 
 
-extern void HSD_MtxSRT(void *, void *, void *, void *, u32);
 void jointMakeMtx(void *a0, void *a1, void *a2) {
     u8 *arg0 = a0;
     u8 *arg1 = a1;
@@ -575,18 +583,13 @@ void jointMakeMtx(void *a0, void *a1, void *a2) {
     }
     {
         u8 *o = *(u8 **)(arg0 + 0xC);
-        HSD_MtxSRT(a2, arg0 + 0x2C, arg0 + 0x1C, arg0 + 0x38, (o != 0 && *(u32 *)(o + 0x74) != 0) ? *(u32 *)(o + 0x74) : 0);
+        HSD_MtxSRT(a2, (f32 *) (arg0 + 0x2C), (f32 *) (arg0 + 0x1C), (f32 *) (arg0 + 0x38), (f32 *) ((o != 0 && *(u32 *)(o + 0x74) != 0) ? *(u32 *)(o + 0x74) : 0));
     }
 }
 
 void jobjMakeMtx(O10BAC *self) {
-    extern void axisToEuler(void *, void *);
     extern void PSMTXConcat(void *, void *, void *);
     extern void PSMTXMultVec(void *, void *, void *);
-    extern void HSD_MtxSRT(void *, void *, void *, void *, void *);
-    extern void HSD_MtxSRTQuat(void *, void *, void *, void *, void *);
-    extern void *HSD_VecAlloc(void);
-    extern void HSD_VecFree(s32);
     S10BAC2 *s;
     void *dst;
     V10BAC *scale;
@@ -607,7 +610,7 @@ void jobjMakeMtx(O10BAC *self) {
         if (s->flags & 8) {
             dst = s->mA4->mCC;
             if (!(s->flags & 2)) {
-                if (!(s->flags & 4)) axisToEuler(&s->m34, s->m24);
+                if (!(s->flags & 4)) axisToEuler((f32 *) &s->m34, (f32 *) s->m24);
                 self->m1C.x = s->m34.x;
                 self->m1C.y = s->m34.y;
                 self->m1C.z = s->m34.z;
@@ -631,12 +634,12 @@ void jobjMakeMtx(O10BAC *self) {
                 } else {
                     scale = NULL;
                 }
-                HSD_MtxSRT(dst, &self->m2C, &self->m1C, &self->m38, scale);
+                HSD_MtxSRT(dst, (f32 *) &self->m2C, (f32 *) &self->m1C, (f32 *) &self->m38, (f32 *) scale);
             }
             PSMTXConcat(s->mA4->m9C, s->mA4->mCC, self->m44);
         } else {
             if (!(s->flags & 2)) {
-                if (!(s->flags & 4)) axisToEuler(&s->m34, s->m24);
+                if (!(s->flags & 4)) axisToEuler((f32 *) &s->m34, (f32 *) s->m24);
                 self->m1C.x = s->m34.x;
                 self->m1C.y = s->m34.y;
                 self->m1C.z = s->m34.z;
@@ -660,7 +663,7 @@ void jobjMakeMtx(O10BAC *self) {
                 } else {
                     scale = NULL;
                 }
-                HSD_MtxSRT(self->m44, &self->m2C, &self->m1C, &self->m38, scale);
+                HSD_MtxSRT((f32 *) self->m44, (f32 *) &self->m2C, (f32 *) &self->m1C, (f32 *) &self->m38, (f32 *) scale);
             }
         }
         if (!(s->flags & 2) && (s->flags & 0x20)) {
@@ -703,9 +706,9 @@ void jobjMakeMtx(O10BAC *self) {
             }
         }
         if (self->flags & 0x20000) {
-            HSD_MtxSRTQuat(self->m44, &self->m2C, &self->m1C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
+            HSD_MtxSRTQuat((f32 *) self->m44, (f32 *) &self->m2C, &self->m1C, (f32 *) &self->m38, (f32 *) (jobjHasScale(self->parent) ? self->parent->m74 : NULL));
         } else {
-            HSD_MtxSRT(self->m44, &self->m2C, &self->m1C, &self->m38, jobjHasScale(self->parent) ? self->parent->m74 : NULL);
+            HSD_MtxSRT((f32 *) self->m44, (f32 *) &self->m2C, (f32 *) &self->m1C, (f32 *) &self->m38, (f32 *) (jobjHasScale(self->parent) ? self->parent->m74 : NULL));
         }
         if (self->parent != NULL) {
             PSMTXConcat(self->parent->m44, self->m44, self->m44);
@@ -779,7 +782,7 @@ void modelInitJoints(void *a0, s32 unused) {
                     PSMTXIdentity(*(char **)(arg0 + 0x38) + i * 0xB4 + 0x74);
                 } else {
                     *(u32 *)(*(char **)(arg0 + 0x38) + i * 0xB4) |= 0x20;
-                    HSD_MtxSRT(*(char **)(arg0 + 0x38) + i * 0xB4 + 0x74, p + 0x20, p + 0x14, p + 0x2C, 0);
+                    HSD_MtxSRT((f32 *) (*(char **)(arg0 + 0x38) + i * 0xB4 + 0x74), (f32 *) (p + 0x20), (f32 *) (p + 0x14), (f32 *) (p + 0x2C), 0);
                 }
             }
         }
@@ -941,7 +944,7 @@ void modelUpdateRootMtx(void *a0, s32 arg1) {
         if (!(s->flags & 6)) {
             axisToMtxSRT(dst, (f32 *)s->m24, &obj->m2C.x, &obj->m38.x, (u32)(jobjHasScale(obj->parent) ? obj->parent->m74 : NULL));
         } else {
-            HSD_MtxSRT(dst, &obj->m2C, &obj->m1C, &obj->m38, (u32)(jobjHasScale(obj->parent) ? obj->parent->m74 : NULL));
+            HSD_MtxSRT(dst, (f32 *) &obj->m2C, (f32 *) &obj->m1C, (f32 *) &obj->m38, (f32 *) ((u32)(jobjHasScale(obj->parent) ? obj->parent->m74 : NULL)));
         }
     }
     if (s->flags & 8) {
@@ -1120,8 +1123,6 @@ void modelRotate(char *o, int angle) {
     }
 }
 
-extern void modelGetPos(void *, f32 *);
-extern void jointMakeMtx(void *, void *, void *);
 void modelSetPos(u8 *o, f32 *arg1) {
     f32 v[3];
     if (*(u32 *)o & 0x400) {
@@ -1153,7 +1154,6 @@ void modelMove(u8 *arg0, f32 *arg1) {
     }
 }
 
-void jointMakeMtx(void *, void *, void *);
 s32 modelGetAngle(void *arg0) {
     u8 *a = arg0;
     u8 *p = *(u8 **)(a + 0x38);
@@ -1244,7 +1244,6 @@ void jobjShiftPos(f32 *o) {
     jobjFindIndex++;
 }
 
-extern void jobjShiftPos(f32 *);
 void modelShiftJoints(char *arg0) {
     char *p = *(char **)(arg0 + 0x38);
     f32 *t = jobjShiftMtx;
@@ -1351,10 +1350,7 @@ static inline u32 getJObj(E14Obj *gobj) {
 }
 
 void modelDrawFlat(void *arg0, u8 r, u8 g, u8 b, u8 a, s32 mode) {
-    extern void HSD_StateInitTev(void);
     extern void HSD_SetupTevStageAll(void *);
-    extern void HSD_StateSetNumTexGens(void);
-    extern void HSD_SetupPEMode(int, void *);
     extern void HSD_SetupChannelAll(void *);
     extern void HSD_JObjDispAll(u32, int, int, int);
     E14Obj *gobj = arg0;
@@ -1365,17 +1361,17 @@ void modelDrawFlat(void *arg0, u8 r, u8 g, u8 b, u8 a, s32 mode) {
     HSD_StateSetNumTexGens();
     switch (mode & 0xF0) {
     case 0:
-        HSD_SetupPEMode(0, &blend_pe);
+        HSD_SetupPEMode(0, (s32) &blend_pe);
         break;
     case 0x10:
-        HSD_SetupPEMode(0, &blend_noz_pe);
+        HSD_SetupPEMode(0, (s32) &blend_noz_pe);
         break;
     case 0x20:
-        HSD_SetupPEMode(0, &add_pe);
+        HSD_SetupPEMode(0, (s32) &add_pe);
         break;
     default:
     case 0x30:
-        HSD_SetupPEMode(0, &add_noz_pe);
+        HSD_SetupPEMode(0, (s32) &add_noz_pe);
         break;
     }
     switch (mode & 0xF00) {
@@ -1433,10 +1429,6 @@ void modelDrawGroup(E14Grp *grp, E14Obj *gobj, u32 pass) {
     }
 }
 
-extern void modelShowDObj(void *, s32, s32);
-extern void modelShowOtherDObjs(void *, s32, s32);
-extern void fogOn(void);
-extern void fogOff(void);
 extern s32 gobjGetRenderPass(s32);
 void modelGXProc(void *arg0, u32 arg1) {
     extern u8 videoConfig[];
@@ -1485,14 +1477,8 @@ void modelFreeUserData(void) {
 
 }
 
-extern void modelFreeUserData(void);
-extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
-extern void HSD_DObjSetFlags(void *, s32);
-extern void HSD_DObjClearFlags(void *, s32);
-extern void *HSD_JObjGetDObj(void);
 extern void *modelShowExceptObj;
 extern s32 modelShowMode;
-void jobjShowOtherDObjs(void);
 void modelSetGObjData(void *arg0, void *arg1) {
     GObj_InitUserData(arg0, 1, modelFreeUserData, arg1);
 }
@@ -1516,7 +1502,7 @@ void modelShowDObj(void *arg0, s32 idx, s32 mode) {
 
 void jobjShowOtherDObjs(void) {
     char pad[0x18];
-    void *p = HSD_JObjGetDObj();
+    void *p = (void *) HSD_JObjGetDObj();
     while (p != NULL) {
         if (p == modelShowExceptObj) {
             p = p != NULL ? *(void **)((char *)p + 4) : NULL;
@@ -1544,10 +1530,8 @@ void modelShowOtherDObjs(void *arg0, s32 idx, s32 mode) {
     HSD_JObjWalkTree(*(void **)((char *)arg0 + 0x30), jobjShowOtherDObjs, 0);
 }
 
-s32 camCreate(void *arg0) {
+s32 camCreate(s32 arg0, s32 unused1) {
     extern void HSD_CObjSetAspect(f32);
-    extern s32 HSD_CObjLoadDesc(s32);
-    extern void psSetCamera(s32);
     s32 pad[2];
     s32 *temp_r3_2;
     s32 temp_r31;
@@ -1561,17 +1545,14 @@ s32 camCreate(void *arg0) {
     if (temp_r3_2 == NULL) {
         return 0;
     }
-    temp_r31 = HSD_CObjLoadDesc(*temp_r3_2);
+    temp_r31 = (s32) HSD_CObjLoadDesc((void **) *temp_r3_2);
     HSD_CObjSetAspect(1.27f);
     psSetCamera(temp_r31);
     return temp_r31;
 }
 
 s32 camLoad(s32 arg0, s32 arg1) {
-    extern void *assetLoad(s32, s32);
     extern void HSD_CObjSetAspect(f32);
-    extern s32 HSD_CObjLoadDesc(s32);
-    extern void psSetCamera(s32);
     s32 pad[2];
     s32 *temp_r3_2;
     s32 temp_r31;
@@ -1585,19 +1566,18 @@ s32 camLoad(s32 arg0, s32 arg1) {
     if (temp_r3_2 == NULL) {
         return 0;
     }
-    temp_r31 = HSD_CObjLoadDesc(*temp_r3_2);
+    temp_r31 = (s32) HSD_CObjLoadDesc((void **) *temp_r3_2);
     HSD_CObjSetAspect(1.27f);
     psSetCamera(temp_r31);
     return temp_r31;
 }
 
-s32 fn_80013258(void) {
+s32 fn_80013258(u32 unused0) {
     return 0;
 }
 
 s32 camFreeAll(void) {
     extern void *gobjFind(s32);
-    extern void psSetCamera(s32);
     extern void HSD_GObjFree(void *);
     s32 n = 0;
     u8 *p;
@@ -1613,25 +1593,16 @@ s32 camFreeAll(void) {
 }
 
 void camGXProc(u8 *arg0) {
-    extern void HSD_StateInvalidate(s32);
-    extern s32 HSD_CObjSetCurrent(s32);
-    extern void gobjRunGXLinks(void *, s32);
-    extern void zlistSetMode(s32, s32);
-    extern void HSD_CObjEndCurrent();
-    extern void fn_800C9E48(void *);
-    extern void parDraw(void *);
-    extern void primRender(void *);
-    extern void HSD_LObjDeleteCurrentAll(s32);
     extern void HSD_FogSet(s32);
     extern u8 videoConfig[];
     HSD_StateInvalidate(-1);
-    if (HSD_CObjSetCurrent(*(s32 *)(arg0 + 0x28)) != 0) {
-        gobjRunGXLinks(arg0, 7);
+    if (HSD_CObjSetCurrent((char *) (*(s32 *)(arg0 + 0x28))) != 0) {
+        gobjRunGXLinks((char *) arg0, 7);
         zlistSetMode(*(s32 *)(videoConfig + 0x34), *(s32 *)(videoConfig + 0x38));
         HSD_CObjEndCurrent();
         fn_800C9E48(arg0);
-        parDraw(arg0);
-        primRender(arg0);
+        parDraw((char *) arg0);
+        primRender((char *) arg0);
         HSD_LObjDeleteCurrentAll(0);
         HSD_FogSet(0);
     }

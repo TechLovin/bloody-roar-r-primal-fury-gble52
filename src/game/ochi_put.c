@@ -1,5 +1,37 @@
 /* 0x800915B8-0x80096184. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8000D294.h"
+#include "auto/text_8000EBC4.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80013358.h"
+#include "auto/text_80013C70.h"
+#include "auto/text_80013F24.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_80022F58.h"
+#include "auto/text_8002E124.h"
+#include "auto/text_80036D40.h"
+#include "auto/text_8003B800.h"
+#include "auto/text_80096184.h"
+#include "auto/text_800B083C.h"
+#include "game/d_put.h"
+#include "game/gl_tex.h"
+#include "game/ochi_put.h"
+#include "game/saho_par.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/controller.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/gobjuserdata.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/lobj.h"
+#include "sysdolphin/baselib/random.h"
+#include "sysdolphin/baselib/state.h"
 
 extern u8 gobjKindJObj;
 extern f32 PSVECMag(void *);
@@ -12,7 +44,6 @@ static inline void vecScale_80092294(f32 *v, f32 s) {
 }
 
 extern f32 PSVECMag(void *);
-extern char HSD_GObj_JObjCallback[];
 extern void PSMTXConcat(void *, void *, void *);
 extern f32 PSVECMag(void *);
 typedef struct F915A { s32 f0; u16 f4; u16 f6; s32 f8; } F915A;
@@ -95,23 +126,13 @@ static inline void GXColor4u8_(u8 r, u8 g, u8 b, u8 a) {
     GXWGFifoF.u8 = a;
 }
 
-s32 taskSendAll(s32 n);
-s32 viewRun(s32 arg0);
-s32 fightTestRun(u32 arg0);
 int OSDisableInterrupts();
 int OSRestoreInterrupts();
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u8 gobjKindLObj;
-extern void lightGXProc(void *, u32);
-extern s32 lightLoad(void *, s32, s32);
-extern s32 HSD_LObjLoadDesc(void *);
-extern s32 GObj_Create(s32, s32, s32);
-extern void gobjSetObj(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern s32 txgLoad(s32, s32);
 extern u32 padAll[];
-extern void *assetLoad(s32, s32);
 extern void strcpy(void *, u32 *);
 extern void HSD_JObjWalkTree(void *, void *, int);
 extern char mainHeap[];
@@ -128,7 +149,6 @@ typedef struct ObjA3 {
     u8 padC[4];
     void *f10;
 } ObjA3;
-extern s32 dbgPrintf(const char *, ...);
 typedef struct SysWork {
     u8 pad0[0x3C];
     u32 padCount;
@@ -140,15 +160,13 @@ typedef struct SysWork {
 extern s16 optionData[];
 extern s16 pauseState[];
 extern void PSMTXIdentity(void *);
-extern void __assert(void *, int, void *);
-extern void HSD_JObjSetupMatrixSub(void *);
-extern void HSD_JObjSetMtxDirtySub(void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct Quat_93714 { f32 x, y, z, w; } Quat_93714;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; Quat_93714 rotate; V3_92294 scale; V3_92294 translate; f32 mtx[3][4]; u8 pad74[0xC]; void *robj; void *id; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
 typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
-extern char lbl_801FEAF8, lbl_801FEB00;
+extern char lbl_801FEAF8;
+extern char lbl_801FEB00;
 
 static inline s32 eobj_check4(EObj *o) {
     s32 r;
@@ -191,122 +209,40 @@ typedef struct Obj14 {
     s32 unk38;
     u8 pad3C[4];
 } Obj14;
-s32 mathAtan2(f32 x, f32 y);
 extern s16 dbgOptions[];
-void frameLoopBegin(void);
-void frameLoopEnd(void);
-u8 frameWait(void);
-void frameRender(void);
-void framePresent(void);
-void frameDraw(void);
-void frameInit(void);
-void frameExit(void);
 void heapFree();
 int heapAlloc();
-void taskRunAll(void);
-void taskRunLists(s32 a, s32 b);
-s32 taskSendAll(s32 arg0);
-s32 dbgPrintf(const char *fmt, ...);
-void padUpdate(void);
-void dbgMenuInit(void *arg0, s32 arg1, s8 arg2);
 void dbgMenuRun(ObjA3 *o);
-s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
-void pauseInit(s32 arg0);
-void pauseExit(void);
-s32 pauseUpdate(void *arg);
 extern void DVDClose(void *, s32);
 extern void heapFree(void *, s32);
-s32 fileUpdate(void);
-s32 assetFreeByFlags(u32 arg0, u32 arg1);
-u32 *assetGetNth(u32 arg0, u32 arg1, s32 arg2);
-s32 assetGetCount(u32 arg0, u32 arg1);
-void *assetLoad(s32 arg0, s32 flags);
-void assetReport(s32 arg0);
-s32 modelGetCount(void);
-u32 modelGetNth(s32 arg0);
 
 struct EOwner;
 void modelHookJoints(struct EOwner *, s32);
-void *modelCreate(void *arg0, s32 arg1, s32 arg2);
 void modelHookJoints(EOwner *, s32);
-void modelFreeAll(void);
-void *modelCreate(void *, s32, s32);
 void modelHookJoints(EOwner *p, s32 mode);
 void modelUpdate(EOwner *p);
-void modelRotate(s32 arg0, s32 arg1);
-extern void modelGetPos(void *, f32 *);
-void modelMove(u8 *arg0, f32 *arg1);
-s32 modelGetAngle(void *arg0);
-void modelGetPos(void *arg0, f32 *arg1);
-extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
-void camGXProc(u8 *arg0);
-s32 lightLoad(void *arg0, s32 arg1, s32 arg2);
-s32 lightFreeAll(void);
-void lightGXProc(void *arg0, u32 arg1);
-s32 modelAddAnim(void *a0, s32 arg1);
 void PSMTXIdentity(void *);
 
 Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2);
 void motSetBank(Obj14 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 motStart(Obj14 *arg0, s32 arg1, f32 farg0);
-s32 motBindTracks(void *arg);
 s32 motUpdate(u8 *o);
-void motDebugPrint(void *arg0);
-s32 txgLoad(s32 arg0, s32 arg1);
-s32 texGetSize(u32 fmt, s32 w, s32 h);
 void texPrintInfo(s32 *a, s16 b, s16 c, s16 d, s32 e);
 void texDrawPreview(u32 **arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern s16 optionData[];
 extern s16 dbgOptions[];
-void gameApplyOptions(u8 *arg0);
-void gameApplyDebugMenu(u8 *arg0);
-void gamePreload(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
-extern void fightCreate(void);
-extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
-extern void fightCreate();
 extern u8 padStates[];
-extern s32 taskSendAll(s32);
-void fightCreate(void);
-extern void fadeStart(s16, u16);
-extern void fadeFromTo(u32, f32, f32, f32);
-void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5);
 extern f32 PSVECMag(void *);
-void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void PSVECSubtract(s32, void *, void *);
 void PSVECNormalize(void *, void *);
 f32 PSVECMag(void *);
 void PSVECScale(void *, void *, f32);
-extern f32 HSD_CObjGetFov();
-extern void *HSD_CObjGetInvViewingMtxPtr();
-s32 HSD_CObjAlloc();
-void HSD_CObjSetFlags(s32, s32);
-void HSD_CObjSetProjectionType(s32, s32);
 void HSD_CObjGetViewportf(s32, void *);
 void HSD_CObjGetScissor(s32, void *);
-void HSD_CObjSetViewportfx4(s32, f32, f32, f32, f32);
-void HSD_CObjSetScissorx4(s32, s32, s32, s32, s32);
-void HSD_CObjSetEyePosition(s32, f32 *);
-void HSD_CObjSetInterest(s32, f32 *);
-void HSD_CObjSetRoll(s32, f32);
-void HSD_CObjSetNear(s32, f32);
-void HSD_CObjSetFar(s32, f32);
-void HSD_CObjSetOrtho(s32, f32, f32, f32, f32);
-void HSD_CObjSetPerspective(s32, f32, f32);
-extern void *HSD_CObjGetInvViewingMtxPtr(s32);
-extern s32 menuAdjustValue(s16 *, s16, s16, s32);
-extern void *assetLoad(s32, s32);
 extern u8 gobjKindJObj;
 extern u8 gobjKindLObj;
 extern u8 gobjKindCObj;
-void camGXProc(u8 *);
-extern void lightGXProc(void *, u32);
 extern void strcpy(void *, u32 *);
-extern s32 txgLoad(s32, s32);
-void HSD_CObjGetEyePosition(s32, f32 *);
-void HSD_CObjGetInterest(s32, f32 *);
-f32 HSD_CObjGetRoll(s32);
-f32 HSD_CObjGetFov(s32);
-void HSD_CObjSetFov(s32, f32);
 extern void DVDStopStreamAtEndAsync(void *, int);
 extern void DVDGetStreamPlayAddrAsync(void *, void *);
 extern void AIResetStreamSampleCount(void);
@@ -342,11 +278,7 @@ void viewDrawTexture(F915Obj *obj) {
     extern void GXLoadPosMtxImm();
     extern void GXSetCurrentMtx();
     extern void GXLoadTexMtxImm();
-    extern void __assert();
     extern void GXSetZMode();
-    extern void HSD_StateInvalidate();
-    extern void *HSD_CObjGetCurrent();
-    extern void HSD_CObjGetViewingMtx();
     f32 vmtx[3][4];
     char tlut[12];
     char tex[0x20];
@@ -406,7 +338,6 @@ void viewDrawTexture(F915Obj *obj) {
 void viewDrawJoint(void *arg0) {
     extern void PSMTXConcat(void *, void *, void *);
     extern void GXLoadPosMtxImm(void *, s32);
-    extern void HSD_JObjSetupMatrixSub(void *);
     u8 sp14[0x30];
     s32 sp8[1];
     EObj *p = arg0;
@@ -482,7 +413,6 @@ void viewDrawAxes(void) {
     PV_80091CEC(0.0f, 0.0f, 5.0f, 0, 0, 0xFF, 0xFF)
 }
 
-void HSD_StateSetZMode(s32, s32, s32);
 void viewDrawGrid(void) {
     f32 lim = 200.0f;
     u8 sp8[0x30];
@@ -606,7 +536,7 @@ void viewCamApply(s32 arg0, f32 *arg1) {
     f32 d[3];
 
     dp = d;
-    HSD_CObjGetEyePosition(arg0, a);
+    HSD_CObjGetEyePosition((void *) arg0, (s32) a);
     dp[0] = arg1[2] - a[0];
     dp[1] = arg1[3] - a[1];
     dp[2] = arg1[4] - a[2];
@@ -614,8 +544,8 @@ void viewCamApply(s32 arg0, f32 *arg1) {
     a[0] += dp[0];
     a[1] += dp[1];
     a[2] += dp[2];
-    HSD_CObjSetEyePosition(arg0, a);
-    HSD_CObjGetInterest(arg0, b);
+    HSD_CObjSetEyePosition((void *) arg0, (s32) a);
+    HSD_CObjGetInterest((void *) arg0, (s32) b);
     dp[0] = arg1[5] - b[0];
     dp[1] = arg1[6] - b[1];
     dp[2] = arg1[7] - b[2];
@@ -623,11 +553,11 @@ void viewCamApply(s32 arg0, f32 *arg1) {
     b[0] += dp[0];
     b[1] += dp[1];
     b[2] += dp[2];
-    HSD_CObjSetInterest(arg0, b);
-    t = HSD_CObjGetRoll(arg0);
-    HSD_CObjSetRoll(arg0, arg1[8] * (arg1[10] - t) + t);
-    t = HSD_CObjGetFov(arg0);
-    HSD_CObjSetFov(arg0, arg1[8] * (arg1[9] - t) + t);
+    HSD_CObjSetInterest((void *) arg0, (s32) b);
+    t = HSD_CObjGetRoll((u32 *) arg0);
+    HSD_CObjSetRoll((void *) arg0, arg1[8] * (arg1[10] - t) + t);
+    t = HSD_CObjGetFov((void *) arg0);
+    HSD_CObjSetFov((void *) arg0, arg1[8] * (arg1[9] - t) + t);
 }
 
 typedef struct DebugCam {
@@ -724,7 +654,7 @@ static inline void debugCam_roll(DebugCam *cam, f32 amount) {
 
 /* Heading as a binary angle (0x10000 = full turn). */
 static inline s32 debugCam_getHeading(s32 cobj) {
-    f32 *mtx = HSD_CObjGetInvViewingMtxPtr(cobj);
+    f32 *mtx = HSD_CObjGetInvViewingMtxPtr((void *) cobj);
     return -mathAtan2(mtx[8], mtx[10]);
 }
 
@@ -733,7 +663,6 @@ void viewCamUpdate(s32 arg0) {
     f32 acosf(f32);
     f32 PSVECDotProduct(void *, void *);
     void PSVECCrossProduct(void *, void *, void *);
-    void HSD_CObjGetEyeVector(s32, void *);
     DebugCam *cam;
     s32 cobj;
 #define STICK_X (*(f32 *)(padStates + 0xC))
@@ -798,19 +727,19 @@ void viewCamUpdate(s32 arg0) {
         f32 angY;
         f32 angX;
         f32 heading;
-        HSD_CObjGetEyeVector(cobj, &eyeVec);
+        HSD_CObjGetEyeVector((u32 *) cobj, &eyeVec);
         angY = 57.295780181884766f * acosf(PSVECDotProduct(&eyeVec, &axisY)) - 90.0f;
         PSVECCrossProduct(&axisY, &eyeVec, &v);
         PSVECNormalize(&v, &v);
         angX = acosf(PSVECDotProduct(&v, &axisX));
-        HSD_CObjGetEyePosition(cobj, &v.x);
+        HSD_CObjGetEyePosition((void *) cobj, (s32) &v.x);
         dbgPrintf("Eye");
         dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", v.x, v.y, v.z);
-        HSD_CObjGetInterest(cobj, &v.x);
+        HSD_CObjGetInterest((void *) cobj, (s32) &v.x);
         dbgPrintf("Int");
         dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", v.x, v.y, v.z);
-        fov = HSD_CObjGetFov(cobj);
-        roll = HSD_CObjGetRoll(cobj);
+        fov = HSD_CObjGetFov((void *) cobj);
+        roll = HSD_CObjGetRoll((u32 *) cobj);
         dbgPrintf("fov%4.2f roll%4.2f\n", fov, 57.295780181884766f * roll);
         heading = 0.0054931640625f * debugCam_getHeading(cobj);
         dbgPrintf("Ang(Y%4.2f,X%4.2f)\n", angY, heading);
@@ -824,9 +753,8 @@ void viewCamFreeData(s32 arg0) {
 }
 
 static inline void setupCameraGObj(s32 obj, u8 kind, s32 cobj) {
-    extern void gobjSetObj(s32, u8, s32);
     void GObj_SetupGXLinkMax(s32, void *, s32);
-    gobjSetObj(obj, kind, cobj);
+    gobjSetObj((u8 *) obj, kind, cobj);
     GObj_SetupGXLinkMax(obj, camGXProc, 0xA);
     *(u32 *)(obj + 0x24) = 0x40100401;
     *(s32 *)(obj + 0x20) = 0;
@@ -839,36 +767,33 @@ static inline s32 createDebugCObj(void) {
     f32 *p;
     s32 cobj;
 
-    cobj = HSD_CObjAlloc();
-    HSD_CObjSetFlags(cobj, 0);
-    HSD_CObjSetProjectionType(cobj, 1);
+    cobj = (s32) HSD_CObjAlloc();
+    HSD_CObjSetFlags((void *) cobj, 0);
+    HSD_CObjSetProjectionType((void *) cobj, 1);
     HSD_CObjGetViewportf(cobj, viewport);
     HSD_CObjGetScissor(cobj, scissor);
-    HSD_CObjSetViewportfx4(cobj, 0.0f, 640.0f, 0.0f, 480.0f);
-    HSD_CObjSetScissorx4(cobj, 0, 0x280, 0, 0x1E0);
+    HSD_CObjSetViewportfx4((void *) cobj, 0.0f, 640.0f, 0.0f, 480.0f);
+    HSD_CObjSetScissorx4((void *) cobj, 0, 0x280, 0, 0x1E0);
     p = v;
     p[0] = 0.0f;
     p[1] = 10.0f;
     p[2] = 40.0f;
-    HSD_CObjSetEyePosition(cobj, p);
+    HSD_CObjSetEyePosition((void *) cobj, (s32) p);
     p[0] = 0.0f;
     p[1] = 10.0f;
     p[2] = 0.0f;
-    HSD_CObjSetInterest(cobj, p);
-    HSD_CObjSetRoll(cobj, 0.0f);
-    HSD_CObjSetNear(cobj, 0.1f);
-    HSD_CObjSetFar(cobj, 32768.0f);
-    HSD_CObjSetOrtho(cobj, 0.0f, 480.0f, 0.0f, 640.0f);
-    HSD_CObjSetPerspective(cobj, 25.0f, 1.27f);
+    HSD_CObjSetInterest((void *) cobj, (s32) p);
+    HSD_CObjSetRoll((void *) cobj, 0.0f);
+    HSD_CObjSetNear((void *) cobj, 0.1f);
+    HSD_CObjSetFar((void *) cobj, 32768.0f);
+    HSD_CObjSetOrtho((void *) cobj, 0.0f, 480.0f, 0.0f, 640.0f);
+    HSD_CObjSetPerspective((void *) cobj, 25.0f, 1.27f);
     return cobj;
 }
 
 void viewCamCreate(void) {
     void HSD_GObj_SetupProc(s32, void *, s32);
-    void GObj_InitUserData(s32, s32, void *, void *);
-    f32 HSD_CObjGetFov(s32);
     extern void *heapAlloc(void *, s32);
-    extern void viewCamUpdate(void);
     s32 cobj;
     DebugCam *cam;
     s32 obj;
@@ -878,13 +803,13 @@ void viewCamCreate(void) {
     setupCameraGObj(obj, gobjKindCObj, cobj);
     HSD_GObj_SetupProc(obj, viewCamUpdate, 0);
     cam = heapAlloc(mainHeap, sizeof(DebugCam));
-    GObj_InitUserData(obj, 0, viewCamFreeData, cam);
+    GObj_InitUserData((u8 *) obj, 0, viewCamFreeData, cam);
     cam->unk0 = 0;
     cam->mode = 0;
-    HSD_CObjGetEyePosition(cobj, &cam->eye.x);
-    HSD_CObjGetInterest(cobj, &cam->interest.x);
-    cam->fov = HSD_CObjGetFov(cobj);
-    cam->roll = HSD_CObjGetRoll(cobj);
+    HSD_CObjGetEyePosition((void *) cobj, (s32) &cam->eye.x);
+    HSD_CObjGetInterest((void *) cobj, (s32) &cam->interest.x);
+    cam->fov = HSD_CObjGetFov((void *) cobj);
+    cam->roll = HSD_CObjGetRoll((u32 *) cobj);
     cam->speed = 0.1f;
 }
 
@@ -928,19 +853,18 @@ void viewLightCreate(void *arg0) {
             r = lightLoad(arg0, i, 0);
             if (r == 0) break;
             h = GObj_Create(0x6000, 10, 0x80);
-            gobjSetObj(h, gobjKindLObj, r);
+            gobjSetObj((u8 *) h, gobjKindLObj, r);
             GObj_SetupGXLink(h, (void *)lightGXProc, 0, 0x80);
         }
     } else {
         h2 = GObj_Create(0x6000, 10, 0x80);
-        s = HSD_LObjLoadDesc(&viewAmbientDesc);
-        gobjSetObj(h2, gobjKindLObj, s);
+        s = (s32) HSD_LObjLoadDesc((void **) &viewAmbientDesc);
+        gobjSetObj((u8 *) h2, gobjKindLObj, s);
         GObj_SetupGXLink(h2, (void *)lightGXProc, 0, 0x80);
     }
 }
 
 void viewLightFree(void) {
-    M2C_UNK lightFreeAll();
     lightFreeAll();
 }
 
@@ -951,7 +875,6 @@ void viewModelFreeData(u8 *arg0) {
     heapFree(mainHeap, (s32)arg0);
 }
 
-extern void motDebugPrint(void *);
 void viewModelUpdate(F92E04 *self) {
     F92E04A *a = self->a;
     F92E04B *b = self->b;
@@ -1008,10 +931,11 @@ void viewModelUpdate(F92E04 *self) {
 }
 
 void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
-    extern char lbl_801FEB14, lbl_801FEB18, lbl_801FEB1C, lbl_80188F84[];
+    extern char lbl_801FEB14;
+    extern char lbl_801FEB18;
+    extern char lbl_801FEB1C;
+    extern char lbl_80188F84[];
     extern s32 viewModelGrid[3];
-    extern s32 modelAddAnim(void *, s32, s32);
-    extern f32 HSD_Randf(void);
     char *strchr(const char *, int);
     V3_92294 pos;
     char name[0x100];
@@ -1038,7 +962,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
         obj[0] |= 0x20;
         *(s32 *)((char *)obj + 0x2C) = GObj_Create(0x8000, 0x1E, 0x80);
         r = *(s32 *)((char *)obj + 0x2C);
-        gobjSetObj(r, gobjKindJObj, (s32)p);
+        gobjSetObj((u8 *) r, gobjKindJObj, (s32)p);
         GObj_SetupGXLink(r, (void *)HSD_GObj_JObjCallback, 0x14, 0x80);
         HSD_GObj_SetupProc(r, (void *)viewModelUpdate, 0);
         switch (arg2) {
@@ -1095,8 +1019,6 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void viewLoad(void) {
-    extern void assetMakePath(void *, s32, s32, s32, s32, void *);
-    extern void viewModelLoad(void *, s32, s32);
     extern void viewLightCreate(void *, s32, s32);
     extern s16 dbgOptions[];
     extern s32 viewModelGrid[];
@@ -1109,24 +1031,24 @@ void viewLoad(void) {
     viewModelGrid[2] = 0;
     switch (viewPad) {
     case 0:
-        assetMakePath(sp8, dbgOptions[0x56 / 2], dbgOptions[0x58 / 2], dbgOptions[0x5C / 2], dbgOptions[0x5A / 2], &lbl_801FEB24);
+        assetMakePath((char *) sp8, dbgOptions[0x56 / 2], dbgOptions[0x58 / 2], dbgOptions[0x5C / 2], dbgOptions[0x5A / 2], (char *) &lbl_801FEB24);
         viewModelLoad(sp8, -1, 0);
         viewLightCreate(sp8, -1, 0);
         break;
     case 1:
-        assetMakePath(sp8, dbgOptions[0x56 / 2], dbgOptions[0x58 / 2], dbgOptions[0x5C / 2], dbgOptions[0x5A / 2], &lbl_801FEB24);
+        assetMakePath((char *) sp8, dbgOptions[0x56 / 2], dbgOptions[0x58 / 2], dbgOptions[0x5C / 2], dbgOptions[0x5A / 2], (char *) &lbl_801FEB24);
         viewModelLoad(sp8, -1, 1);
         viewLightCreate(sp8, -1, 0);
         break;
     case 2:
-        assetMakePath(sp8, 1, dbgOptions[0x36 / 2], dbgOptions[0x3E / 2], 0, &lbl_801FEB24);
+        assetMakePath((char *) sp8, 1, dbgOptions[0x36 / 2], dbgOptions[0x3E / 2], 0, (char *) &lbl_801FEB24);
         viewModelLoad(sp8, -1, 0);
         viewLightCreate(sp8, -1, 0);
-        assetMakePath(sp8, 1, dbgOptions[0x38 / 2], dbgOptions[0x40 / 2], 0, &lbl_801FEB24);
+        assetMakePath((char *) sp8, 1, dbgOptions[0x38 / 2], dbgOptions[0x40 / 2], 0, (char *) &lbl_801FEB24);
         viewModelLoad(sp8, -1, 0);
-        assetMakePath(sp8, 1, dbgOptions[0x3A / 2], dbgOptions[0x42 / 2], 0, &lbl_801FEB24);
+        assetMakePath((char *) sp8, 1, dbgOptions[0x3A / 2], dbgOptions[0x42 / 2], 0, (char *) &lbl_801FEB24);
         viewModelLoad(sp8, -1, 0);
-        assetMakePath(sp8, 1, dbgOptions[0x3C / 2], dbgOptions[0x44 / 2], 0, &lbl_801FEB24);
+        assetMakePath((char *) sp8, 1, dbgOptions[0x3C / 2], dbgOptions[0x44 / 2], 0, (char *) &lbl_801FEB24);
         viewModelLoad(sp8, -1, 0);
         break;
     case -1:
@@ -1305,13 +1227,22 @@ static inline void adjustModelSlot(Obj94B6C *menu, Model *model, f32 *value, f32
 s32 viewMenuModel(void *arg0, u16 arg1) {
     extern s16 dbgOptions[];
     extern s32 viewPad;
-    extern char lbl_801FEB24, lbl_801FEB2C, lbl_801FEB34, lbl_801FEB3C, lbl_801FEB44, lbl_801FEB4C, lbl_801FEB54;
-    extern char lbl_801FEB58, lbl_801FEB5C, lbl_801FEB60, lbl_801FEB64, lbl_801FEB6C, lbl_801FEB70, lbl_801FEB78;
-    extern void *HSD_JObjGetDObj(EObj *);
-    extern u32 HSD_JObjGetFlags(EObj *);
+    extern char lbl_801FEB24;
+    extern char lbl_801FEB2C;
+    extern char lbl_801FEB34;
+    extern char lbl_801FEB3C;
+    extern char lbl_801FEB44;
+    extern char lbl_801FEB4C;
+    extern char lbl_801FEB54;
+    extern char lbl_801FEB58;
+    extern char lbl_801FEB5C;
+    extern char lbl_801FEB60;
+    extern char lbl_801FEB64;
+    extern char lbl_801FEB6C;
+    extern char lbl_801FEB70;
+    extern char lbl_801FEB78;
     extern void HSD_JObjClearFlagsAll(EObj *, u32);
     extern void HSD_JObjSetFlagsAll(EObj *, u32);
-    extern void modelFreeTree(u32);
     Obj94B6C *menu = arg0;
     Model *model;
     EObj *jobj;
@@ -1709,10 +1640,10 @@ void viewMenuUpdate(u8 *arg0) {
                     modelMove(p, sp24);
                 }
                 if (*in & 0x40) {
-                    modelRotate((s32)p, 0x38E);
+                    modelRotate((char *) ((s32)p), 0x38E);
                 }
                 if (*in & 0x20) {
-                    modelRotate((s32)p, -0x38E);
+                    modelRotate((char *) ((s32)p), -0x38E);
                 }
                 modelGetPos(p, sp18);
                 n = modelGetAngle(p);
@@ -1740,21 +1671,11 @@ void viewMenuUpdate(u8 *arg0) {
 #pragma pop
 
 void viewMenuCreate(void) {
-    extern void *GObj_Create(s32, s32, s32);
     extern void HSD_GObj_SetupProc(void *, void *, s32);
     extern void GObj_SetupGXLink(void *, void *, s32, s32);
     extern void *heapAlloc(void *, s32);
-    extern void GObj_InitUserData(void *, s32, void *, void *);
-    extern void dbgMenuInit(void *, void *, s32);
-    extern void viewMenuUpdate(void);
-    extern void viewMenuDraw(void);
-    extern void viewMenuFree(void);
-    extern void viewMenuModel(void);
-    extern void viewMenuMotion(void);
-    extern void viewMenuTexture(void);
-    extern void viewMenuTxg(void);
     extern s32 viewPad;
-    void *h = GObj_Create(0x9000, 0x14, 0x80);
+    void *h = (void *) GObj_Create(0x9000, 0x14, 0x80);
     Obj94B6C *p;
 
     HSD_GObj_SetupProc(h, viewMenuUpdate, 0);
@@ -1807,12 +1728,8 @@ void viewMenuCreate(void) {
 
 void viewMenuDraw(u8 *arg0, u32 arg1) {
     extern s32 viewPad;
-        void viewDrawJoint(void *);
-    void viewDrawGrid(void);
-    void viewDrawAxes(void);
     void viewDrawTexture(void *);
     void texDrawPreview(void *, s32, s32, s32, s32);
-    void HSD_CObjGetInterest(s32, f32 *);
     void *gobjFind(s32);
     u8 *p;
     f32 sp[3];
@@ -1820,7 +1737,7 @@ void viewMenuDraw(u8 *arg0, u32 arg1) {
     if (arg1 == 0) {
         p = *(u8 **)(arg0 + 0x2C);
         if (viewPad != -1 && viewPad >= -1 && viewPad < 4) {
-            HSD_CObjGetInterest(*(s32 *)((u8 *)gobjFind(0) + 0x28), sp);
+            HSD_CObjGetInterest((void *) (*(s32 *)((u8 *)gobjFind(0) + 0x28)), (s32) sp);
             viewDrawCross(sp, 0x80, 0x80, 0x80, 0x80);
             if (*(void **)(p + 0xAC) != NULL) {
                 viewDrawJoint(*(void **)(p + 0xAC));
@@ -2111,8 +2028,6 @@ s32 viewMenuTexture(char *arg0, u16 arg1) {
     return 0;
 }
 extern void texPrintInfo(s32 *, s16, s16, s16, s32);
-u32 *assetGetNth(u32 arg0, u32 arg1, s32 arg2);
-s32 assetGetCount(u32 arg0, u32 arg1);
 s32 viewMenuTxg(u8 *p, u16 cmd) {
     s32 n;
     *(s32 *)(p + 0xB8) = 0;
@@ -2181,18 +2096,9 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
 s32 viewRun(s32 arg0) {
     extern s32 viewPad;
     extern SysWork sysWork;
-    extern void viewSpeedTest(s32);
     extern void viewCamCreate(void);
     extern void HSD_GObjFree(void *);
     extern void *gobjFind(s32);
-    extern void frameInit(s32);
-    extern void drawInit(s32, s32);
-    extern u8 HSD_PadGetRawQueueCount(void);
-    extern void fileUpdate(s32);
-    extern void fn_800C9A68(void);
-    extern void HSD_GObj_RunProcs(void);
-    extern void drawExit(void);
-    extern void fn_800C9A6C(void);
     char path[0x100];
     void *gobj;
 
@@ -2271,15 +2177,6 @@ s32 viewRun(s32 arg0) {
 s32 fightTestRun(u32 arg0) {
     extern s32 viewPad;
     extern SysWork sysWork;
-    extern void frameInit(s32);
-    extern void drawInit(s32, s32);
-    extern void fightCreate(s32);
-    extern u8 HSD_PadGetRawQueueCount(void);
-    extern void fileUpdate(s32);
-    extern void fn_800C9A68(void);
-    extern void HSD_GObj_RunProcs(void);
-    extern void drawExit(void);
-    extern void fn_800C9A6C(void);
 
     viewPad = -1;
     fn_800C9A68();

@@ -1,5 +1,10 @@
 /* 0x801458F8-0x8014683C. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/aobj.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/fobj.h"
+#include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/spline.h"
 typedef struct Node145A40 {
     struct Node145A40 *next;
     s32 ad;
@@ -18,8 +23,6 @@ typedef struct Node145A40 {
     f32 d0;
     f32 d1;
 } Node145A40;
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
 typedef struct {
     u8 pad0[0x10];
     u8 flags;
@@ -34,15 +37,7 @@ typedef struct {
     f32 d;
     f32 e;
 } Fn145DDC;
-extern void HSD_FObjStopAnimAll(void *, s32, s32, f32);
-extern void HSD_FObjInterpretAnimAll(void *, s32, s32, f32);
-extern void __assert(void *, int, void *);
-void *HSD_ObjAlloc(void *);
-extern s32 HSD_AObjLoadDesc(s32);
-extern void *HSD_FObjAlloc(void);
-void __assert(void *, int, void *);
 void HSD_AObjRemove(void *);
-void HSD_ObjAllocInit(void *, int, int);
 typedef struct Obj8013F8EC {
     char pad[0x14];
     void *unk14;
@@ -51,10 +46,6 @@ typedef struct Obj8013F8EC {
 void HSD_AObjRemove(void *);
 void HSD_AObjRemove(void *);
 void HSD_AObjRemove();
-s32 HSD_AObjLoadDesc(s32);
-void HSD_AObjReqAnim(void *, f32);
-void HSD_AObjReqAnim(void *arg0, f32 farg0);
-s32 HSD_AObjLoadDesc(s32 a0);
 typedef struct N8014683C {
     s32 unk0;
     struct N8014683C *next;
@@ -72,7 +63,6 @@ void *HSD_FObjGetAllocData(void) {
 }
 void HSD_FObjInitAllocData(void) {
     extern char fobjAllocData[];
-    void HSD_ObjAllocInit(void *, int, int);
     HSD_ObjAllocInit(fobjAllocData, 0x30, 4);
 }
 typedef struct HSD_FObj {
@@ -153,7 +143,6 @@ void HSD_FObjReqAnimAll(Node145A40 *p, f32 arg) {
     }
 }
 void HSD_FObjStopAnimAll(void *arg0, s32 arg1, s32 arg2, f32 farg0) {
-    extern void HSD_FObjInterpretAnim(void *, s32, s32, f32);
 
     for (; arg0 != NULL; arg0 = *(void **)arg0) {
         if (arg0 != NULL) {
@@ -240,7 +229,6 @@ void FObjLaunchKeyData(void *arg0) {
     p[0x10] |= 0x80;
     *(f32 *)(p + 0x20) = *(f32 *)(p + 0x24);
 }
-extern f32 splGetHelmite(f32, f32, f32, f32, f32, f32);
 void FObjUpdateAnim(Fn145DDC *p, s32 arg1, void (*cb)(s32, u8, f32 *)) {
     f32 w[2];
     f32 v;
@@ -471,7 +459,6 @@ void *HSD_FObjAlloc(void) {
     return new;
 }
 extern char fobjAllocData[];
-void HSD_ObjFree(void *, s32);
 void HSD_FObjFree(HSD_FObj *fobj) {
     HSD_ObjFree(fobjAllocData, (s32)fobj);
 }

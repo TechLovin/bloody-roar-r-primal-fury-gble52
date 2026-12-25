@@ -1,5 +1,12 @@
 /* 0x80036D40-0x800393D8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_80022F58.h"
+#include "auto/text_80036D40.h"
+#include "auto/text_8008DFB4.h"
+#include "sysdolphin/baselib/gobj.h"
 
 typedef struct { u8 pad[0x1C]; s32 state; s32 f20; s32 f24; } Fn37358Obj;
 
@@ -10,8 +17,6 @@ typedef struct { u8 pad[0x1C]; s32 state; s32 f20; s32 f24; } Fn37358Obj;
 #define B_(o) (optionData[(o) / 2])
 
 typedef struct { u8 pad[0x18]; s32 tbl[18]; } Fn36D40Str;
-void padSetDefaultConfig(u8 *arg0);
-s32 sndRequest(s32, s32, s32, s32);
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u32 padAll[];
@@ -36,37 +41,14 @@ typedef struct ObjA3 {
     u8 padC[4];
     void *f10;
 } ObjA3;
-extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
 extern s16 optionData[];
 extern s16 dbgOptions[];
-void frameLoopBegin(void);
-void frameLoopEnd(void);
-u8 frameWait(void);
-void frameDraw(void);
-void frameInit(void);
-void frameExit(void);
-void taskRunLists(s32 a, s32 b);
-s32 dbgPrintf(const char *fmt, ...);
 extern u8 padConfig[];
-u8 *padSetConfig(u8 *arg0);
-void padSetDefaultConfig(u8 *arg0);
-void padSetDefaultConfig(u8 *arg0);
 extern u8 padConfig[];
-void padSetDefaultConfig(u8 *arg0);
-u8 *padSetConfig(u8 *arg0);
-void padUpdate(void);
-void dbgPrintPad(char *arg0);
-void padRumbleSet(u8 arg0, s32 arg1);
-void dbgMenuInit(void *arg0, s32 arg1, s8 arg2);
 void dbgMenuRun(ObjA3 *o);
-s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
-s32 menuAdjustNumber(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 extern s16 optionData[];
 extern s16 dbgOptions[];
-void gameApplyOptions(u8 *arg0);
-void gameApplyDebugMenu(u8 *arg0);
-void packMakePath(char *, int, int, int, int, char *);
 extern u8 padStates[];
 s32 sprintf(char *s, const char *fmt, ...);
 extern char lbl_8017E538[];
@@ -194,16 +176,7 @@ void dbgInitGameMenu(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 s32 dbgRunGameMenu(s32 arg0) {
-    extern s32 frameWait();
-    extern void frameInit(s32);
-    extern void frameLoopBegin(void);
-    extern void frameDraw(void);
-    extern void frameLoopEnd(void);
-    extern void frameExit(void);
-    extern void taskRunLists(s32, s32);
-    extern void padUpdate(void);
     extern void dbgGameMenu(void *, s32);
-    extern void HSD_GObj_RunProcs(void);
     struct { s32 w[7]; s32 a; s32 b; s32 tail[21]; } s;
 
     s.a = 0;
@@ -229,8 +202,6 @@ s32 dbgRunGameMenu(s32 arg0) {
     return *(s32 *)(sysWork + 0x4C);
 }
 
-extern s32 dbgGameMenu0(void *arg0, u16 arg1);
-extern s32 dbgGameMenu1(u8 *arg0, u16 arg1);
 s32 dbgGameMenu(Fn37358Obj *arg0, u32 arg1) {
     void *p = arg0;
     if (arg1 != 0) {
@@ -240,9 +211,9 @@ s32 dbgGameMenu(Fn37358Obj *arg0, u32 arg1) {
     case 0:
         arg0->f24 = 0;
         if (arg0->f20 == 0) {
-            dbgMenuInit(p, (s32)dbgGameMenu0, 0xC);
+            dbgMenuInit(p, (void *) ((s32)dbgGameMenu0), 0xC);
         } else {
-            dbgMenuInit(p, (s32)dbgGameMenu1, 0x10);
+            dbgMenuInit(p, (void *) ((s32)dbgGameMenu1), 0x10);
         }
         O_(0x28) = A_(0x36);
         O_(0x2A) = A_(0x3E);
@@ -410,7 +381,15 @@ s32 dbgGameMenu0(void *arg0, u16 arg1) {
     return 0;
 }
 
-extern char lbl_801FE06C, lbl_801FE070, lbl_801FE078, lbl_801FE080, lbl_801FE088, lbl_801FE090, lbl_801FE098, lbl_801FE0A0, lbl_801FE0A8;
+extern char lbl_801FE06C;
+extern char lbl_801FE070;
+extern char lbl_801FE078;
+extern char lbl_801FE080;
+extern char lbl_801FE088;
+extern char lbl_801FE090;
+extern char lbl_801FE098;
+extern char lbl_801FE0A0;
+extern char lbl_801FE0A8;
 s32 dbgGameMenu1(u8 *arg0, u16 arg1) {
     char *s = lbl_8017E538;
     s16 *p = (s16 *)arg0;
@@ -568,16 +547,6 @@ void dbgInitViewerMenu() {
 }
 
 s32 dbgRunViewerMenu(s32 arg0) {
-    extern s32 frameWait();
-    extern void frameInit(s32);
-    extern void frameLoopBegin(void);
-    extern void frameDraw(void);
-    extern void frameLoopEnd(void);
-    extern void frameExit(void);
-    extern void taskRunLists(s32, s32);
-    extern void padUpdate(void);
-    extern void dbgViewerMenu(void *, s32);
-    extern void HSD_GObj_RunProcs(void);
     S384B0 s;
 
     s.a = 0;
@@ -590,7 +559,7 @@ s32 dbgRunViewerMenu(s32 arg0) {
         *(s32 *)(sysWork + 0x3C) = frameWait();
         while (*(u32 *)(sysWork + 0x3C) != 0) {
             padUpdate();
-            dbgViewerMenu(&s, 0);
+            dbgViewerMenu((u8 *) &s, 0);
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
@@ -603,7 +572,6 @@ s32 dbgRunViewerMenu(s32 arg0) {
     return *(s32 *)(sysWork + 0x4C);
 }
 
-s32 dbgViewerMenuItem(char *p, u16 cmd);
 s32 dbgViewerMenu(u8 *arg0, u32 arg1) {
     void *p = arg0;
     if (arg1 != 0) {
@@ -614,13 +582,13 @@ s32 dbgViewerMenu(u8 *arg0, u32 arg1) {
         *(s32 *)(arg0 + 0x24) = 0;
         switch (*(s32 *)(arg0 + 0x20)) {
         case 0:
-            dbgMenuInit(p, (s32)dbgViewerMenuItem, 4);
+            dbgMenuInit(p, (void *) ((s32)dbgViewerMenuItem), 4);
             break;
         case 1:
-            dbgMenuInit(p, (s32)dbgViewerMenuItem, 5);
+            dbgMenuInit(p, (void *) ((s32)dbgViewerMenuItem), 5);
             break;
         case 2:
-            dbgMenuInit(p, (s32)dbgViewerMenuItem, 4);
+            dbgMenuInit(p, (void *) ((s32)dbgViewerMenuItem), 4);
             break;
         }
         *(s16 *)(arg0 + 0x28) = dbgOptions[0x2B];
@@ -656,7 +624,13 @@ s32 dbgViewerMenu(u8 *arg0, u32 arg1) {
     return 0;
 }
 
-extern char lbl_801FE06C, lbl_801FE0B0, lbl_801FE0B8, lbl_801FE0C0, lbl_801FE0C4, lbl_801FE0CC, lbl_801FE0D4;
+extern char lbl_801FE06C;
+extern char lbl_801FE0B0;
+extern char lbl_801FE0B8;
+extern char lbl_801FE0C0;
+extern char lbl_801FE0C4;
+extern char lbl_801FE0CC;
+extern char lbl_801FE0D4;
 s32 dbgViewerMenuItem(char *p, u16 cmd) {
     char buf[264];
     char *s = lbl_8017E538;
@@ -758,16 +732,7 @@ s32 dbgViewerMenuItem(char *p, u16 cmd) {
 }
 
 s32 dbgRunPadMenu(s32 arg0) {
-    extern s32 frameWait();
-    extern void frameInit(s32);
-    extern void frameLoopBegin(void);
-    extern void frameDraw(void);
-    extern void frameLoopEnd(void);
-    extern void frameExit(void);
-    extern void taskRunLists(s32, s32);
-    extern void padUpdate(void);
     extern void dbgPadMenu(void *, s32);
-    extern void HSD_GObj_RunProcs(void);
     S38A74 s;
 
     s.a = 0;
@@ -793,7 +758,6 @@ s32 dbgRunPadMenu(s32 arg0) {
     return *(s32 *)(sysWork + 0x4C);
 }
 
-extern s32 dbgPadMenuItem(u8 *, u16);
 s32 dbgPadMenu(Obj38B48 *arg0, u32 arg1) {
     f32 f;
     void *p = arg0;
@@ -803,7 +767,7 @@ s32 dbgPadMenu(Obj38B48 *arg0, u32 arg1) {
     switch (arg0->state) {
     case 0:
         arg0->f24 = 0;
-        dbgMenuInit(p, (s32)dbgPadMenuItem, 0xF);
+        dbgMenuInit(p, (void *) ((s32)dbgPadMenuItem), 0xF);
         arg0->repeatStart = *(s32 *)(padConfig + 0);
         arg0->repeatInterval = *(s32 *)(padConfig + 4);
         arg0->adcType = padConfig[8];

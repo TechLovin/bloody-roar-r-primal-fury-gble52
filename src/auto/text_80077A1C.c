@@ -1,5 +1,23 @@
 /* 0x80077A1C-0x80078A50. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_8000EBC4.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80013C70.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_8002A980.h"
+#include "auto/text_80042844.h"
+#include "auto/text_80046AE8.h"
+#include "auto/text_8006BEF8.h"
+#include "auto/text_800C5380.h"
+#include "auto/text_800CA500.h"
+#include "game/eft_main.h"
+#include "game/saho_par.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/generator.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/particle.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
@@ -8,13 +26,10 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-extern void *assetLoad(s32, s32);
 extern char mainHeap[];
 extern int heapAlloc();
 void *memset(void *, int, unsigned long);
 int heapAlloc();
-void *assetLoad(s32 arg0, s32 flags);
 void *memcpy(void *, const void *, unsigned long);
 void *memcpy(void *, const void *, unsigned long);
 extern void *memset(void *, int, u32);
@@ -23,12 +38,6 @@ extern void *memset(void *, int, u32);
 
 #undef memcpy
 
-extern void *assetLoad(s32, s32);
-u32 *scrGetOperand(void *arg0, void *arg1, s32 **arg2, u32 *arg3);
-u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4);
-extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-extern void mtxFromYDir(f32 *, f32 *);
 
 typedef struct Vec77A1C {
     f32 x, y, z;
@@ -118,7 +127,6 @@ static inline void vecSet(Vec77A1C *v, f32 x, f32 y, f32 z) {
 
 u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
     extern f32 (*modelGetMappedJointMtx(void *, void *, s32))[4];
-    extern void modelSetPos(void *, f32 *);
     extern void modelUpdate(void *);
     s32 *p54;
     s32 *p50;
@@ -210,7 +218,7 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
         w->y = mtx[1][3];
         w->z = mtx[2][3];
         vecAdd(&dir, &base);
-        modelSetPos(model, &dir.x);
+        modelSetPos((u8 *) model, &dir.x);
         modelUpdate(model);
         break;
     }
@@ -259,32 +267,9 @@ typedef struct ModelSet77E88 {
 
 u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     extern u32 *fxStart(void *, s32, s32, s32, s32, u32 *);
-    extern void chrTrailColored(void *, s32, s32, s32, s32, s32);
-    extern void chrTrailPlain(void *, s32, s32, s32, s32, s32);
     extern void chrTrailClaw(void *, s32, s32, s32, s32, s32);
-    extern void chrTrailBolt(void *, s32, s32, s32, s32, s32);
-    extern void chrTrailParticle(void *, s32, s32, s32, s32, s32);
-    extern void chrTrailGlow(void *, s32, s32, s32, s32, s32);
-    extern void fxInit(void);
-    extern void fxExit(void);
-    extern void fxPoolInit(void);
-    extern void fxPoolFree(void);
-    extern void *modelCreate(void *, s32, s32);
-    extern Obj77E88 *modelGetChild(s32, s32);
-    extern void *GObj_Create(s32, s32, s32);
-    extern void gobjSetObj(void *, u8, s32);
-    extern void modelSetGObjData(void *, void *);
-    extern void modelAddAnim(void *, s32, s32);
-    extern s32 fxCreateModels(s32, void *, s32, s32, s32);
-    extern s32 fxCreate(void *, s32, s32, s32);
     extern s32 fxSetModel(void *, s32, u32);
-    extern void modelGXProc(void *, u32);
     extern void GObj_SetupGXLink(s32, void *, u8, u8);
-    extern s32 txgLoad(s32, s32);
-    extern s32 taskSendAll(s32);
-    extern s32 taskSendAllMax(s32, s32);
-    extern void fightCamShake(s32, s32);
-    extern void fn_800470B0(s32, s32);
     extern s32 scrVar0;
     extern s32 scrVar1;
     extern s32 scrVar2;
@@ -408,13 +393,13 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
             n = *p54;
         }
         while (1) {
-            if (modelGetChild(*p58, n) == NULL) {
+            if (modelGetChild((s32 *) *p58, n) == NULL) {
                 break;
             }
-            o = modelGetChild(*p58, n);
+            o = (Obj77E88 *) modelGetChild((s32 *) *p58, n);
             o->flags |= c[0];
             o->flags &= ~c[1];
-            o->gobj = GObj_Create(0x8000, 0x1E, 0);
+            o->gobj = (void *) GObj_Create(0x8000, 0x1E, 0);
             link = gobjKindJObj;
             gobjSetObj(o->gobj, link, o->id);
             modelSetGObjData(o->gobj, o);
@@ -437,13 +422,13 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
             n = *p54;
         }
         while (1) {
-            o = modelGetChild(*p58, n);
+            o = (Obj77E88 *) modelGetChild((s32 *) *p58, n);
             if (o == NULL) {
                 break;
             }
             o->flags |= c[0];
             o->flags &= ~c[1];
-            o->gobj = GObj_Create(0x8000, 0x1E, 0);
+            o->gobj = (void *) GObj_Create(0x8000, 0x1E, 0);
             link = gobjKindJObj;
             gobjSetObj(o->gobj, link, o->id);
             modelSetGObjData(o->gobj, o);
@@ -466,7 +451,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         break;
     case 15:
         c = scrGetOperand(a, b, &p58, c);
-        r = fxCreateModels(*p58, scriptPtr(a, c[0]), c[1], c[2], c[3]);
+        r = (s32) (fxCreateModels(*p58, scriptPtr(a, c[0]), c[1], c[2], c[3]));
         *(s32 *)(b + 0x4C) = r;
         *(s32 *)(b + 0x54) = r;
         c += 4;
@@ -509,7 +494,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         break;
     }
     case 19:
-        r = fxCreate(scriptPtr(a, c[1]), c[2], c[3], c[4]);
+        r = (s32) (fxCreate(scriptPtr(a, c[1]), c[2], c[3], c[4]));
         *(s32 *)(b + 0x4C) = r;
         *(s32 *)(b + 0x54) = r;
         c += 5;
@@ -620,14 +605,6 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
 
 u32 *scrOpParticle(void *arg0, u8 *arg1, u32 *arg2) {
     void *heapAlloc(void *, s32);
-    u8 *assetLoad(u32 *, u32);
-    u32 *scrGetOperand(void *, u8 *, s32 **, u32 *);
-    u32 *scrGetTwoOperands(void *, u8 *, s32 **, void ***, u32 *);
-    void *HSD_CObjGetCurrent(void);
-    void psInitDataBank(s32, void *, s32, s32, s32);
-    void psKillAllParticles(void);
-    void psKillAllGenerators(void);
-    void psSetCamera(void *);
     s32 *sp18;
     void **sp14;
     s32 r;
@@ -637,7 +614,7 @@ u32 *scrOpParticle(void *arg0, u8 *arg1, u32 *arg2) {
     switch ((*arg2 >> 16) & 0xFF) {
     case 0:
         arg2 = scrGetOperand(arg0, arg1, &sp18, arg2);
-        t = assetLoad(arg2, *sp18 | 4);
+        t = assetLoad((s32) arg2, *sp18 | 4);
         if (t == 0) {
             r = 0;
         } else {
@@ -656,15 +633,15 @@ u32 *scrOpParticle(void *arg0, u8 *arg1, u32 *arg2) {
         arg2++;
         break;
     case 1:
-        arg2 = scrGetTwoOperands(arg0, arg1, &sp18, &sp14, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, &sp18, (s32 **) &sp14, arg2);
         q = (s32 *)*sp14;
-        psInitDataBank(*sp18, (void *)q[0], q[1], q[2], 0);
+        psInitDataBank(*sp18, (s32) q[0], q[1], q[2], 0);
         break;
     case 2:
         arg2 = scrGetOperand(arg0, arg1, &sp18, arg2);
         q = (s32 *)*sp18;
         o = (void *)q[0];
-        psInitDataBank(*(u16 *)((u8 *)o + 2), o, q[1], q[2], 0);
+        psInitDataBank(*(u16 *)((u8 *)o + 2), (s32) o, q[1], q[2], 0);
         break;
     case 3:
         psKillAllParticles();
@@ -674,10 +651,10 @@ u32 *scrOpParticle(void *arg0, u8 *arg1, u32 *arg2) {
     case 4:
         if (arg2[1] != 0) {
             o = heapAlloc(mainHeap, 0x8C);
-            memcpy(o, HSD_CObjGetCurrent(), 0x8C);
+            memcpy(o, (const void *) HSD_CObjGetCurrent(), 0x8C);
             memset(o, 0, 8);
             *(s32 *)((u8 *)o + 0x84) = 0;
-            psSetCamera(o);
+            psSetCamera((int) o);
         } else {
             psSetCamera(0);
         }

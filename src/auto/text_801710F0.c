@@ -1,5 +1,6 @@
 /* 0x801710F0-0x8017882C. Hudson HVQM4 video decoder (function names in docs/game_functions.tsv); file name unknown. */
 #include "common.h"
+#include "auto/text_801710F0.h"
 
 #define GX1(M1, M2, n, o) v[n] = p[o]; M1 |= 1 << p[o]; M2 |= 0x80000000 >> p[o];
 
@@ -175,7 +176,6 @@ typedef struct {
     u16 stride;
     u8 pad[0x38 - 0xE];
 } Fn171B14Ch;
-s32 getBit(void *);
 s32 decodeHuff(BitReader *);
 typedef struct HTree {
     s32 count;
@@ -1033,7 +1033,6 @@ s32 GetAotSum(BasisCtx *ctx, s32 *out, u8 count, u8 *base, s32 stride, s32 idx) 
     return (out[0] + out[1] + out[2] + out[3] + out[4] + out[5] + out[6] + out[7] + out[8] + out[9] + out[10] + out[11] + out[12] + out[13] + out[14] + out[15]) >> 4;
 }
 #pragma pop
-extern s32 getBit(void *);
 void ipicOrgBlock(u8 *base, u8 *dst, s32 stride, u8 *st) {
     u32 d, c, b, a;
     u32 **pp = (u32 **)(base + *(s32 *)st * 16 + 0x61DC);
@@ -1065,7 +1064,6 @@ typedef struct {
 } Fn80173784St;
 typedef void (*Fn80173784Fn)(void *, u8 *, s32, void *);
 extern Fn80173784Fn ipicLineDecFuncs[];
-void IpicLineDec(void *a, u8 *dst, s32 stride, void *st, s32 w);
 void ipicDcBlock(s32 a, u8 *dst, s32 stride, u8 *st) {
     u8 *p = dst + stride;
     u32 v = st[0x12];
@@ -2158,7 +2156,6 @@ static inline void setBorder(BlockData *block) {
     block->type = 0xFF;
 }
 
-void setHVQPlaneDesc(void **arg0, s32 arg1, u8 arg2, u8 arg3);
 void HVQM4SetBuffer(Fn7F8Src *arg0, u8 *arg1) {
     BasisCtx *ctx = (BasisCtx *)arg1;
     BlockData *end;
@@ -2266,11 +2263,9 @@ void HVQM4DecodeIpic(u8 **arg0, u8 *arg1, u8 *arg2) {
 }
 
 void HVQM4DecodePpic(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    M2C_UNK HVQM4DecodeBpic(s32, s32, s32, s32, s32);
-    HVQM4DecodeBpic(arg0, arg1, arg2, arg3, arg2);
+    HVQM4DecodeBpic((u8 **) arg0, (u8 *) arg1, arg2, arg3, arg2);
 }
 
-extern void BpicPlaneDec(void *, s32, s32, s32);
 void HVQM4DecodeBpic(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 *ctx = *arg0;
     u32 hdr = (u32)arg1 + 0x4c;

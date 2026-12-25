@@ -1,6 +1,8 @@
 /* 0x80006680-0x8000709C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "dolphin/mtx.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000B108.h"
 
 static inline f32 sqrt_80006BC8(f32 d) {
     volatile f32 y;
@@ -57,7 +59,6 @@ void sysInitOS(void) {
 }
 
 void mainReset(void) {
-    M2C_UNK sysReset();
     sysReset();
 }
 
@@ -127,8 +128,7 @@ s32 mathAtan2(f32 x, f32 y) {
     return atan_tbl(x / y) - 0x8000;
 }
 
-void vecGetYaw(void *arg0) {
-    M2C_UNK mathAtan2(f32, f32);
+s32 vecGetYaw(void *arg0) {
     mathAtan2(M2C_FIELD(arg0, f32 *, 8), M2C_FIELD(arg0, f32 *, 0));
 }
 
@@ -180,7 +180,6 @@ static f32 angle_toDegrees(f32 angle) {
 }
 
 void axisToEuler(f32 *arg0, f32 *arg1) {
-    extern s32 mathAtan2(f32, f32);
     f32 d;
     arg0[2] = 0.017453292f * 0.0054931640625f * (f32) mathAtan2(arg1[1], arg1[0]);
     d = arg1[1] * arg1[1];
@@ -199,7 +198,6 @@ void axisToEuler(f32 *arg0, f32 *arg1) {
 }
 
 void mathAxisToRot(f32 *arg0, f32 *arg1) {
-    extern s32 mathAtan2(f32, f32);
     f32 y = arg1[1];
     f32 d;
     arg0[1] = 0.0054931640625f * (f32) mathAtan2(arg1[2], y);

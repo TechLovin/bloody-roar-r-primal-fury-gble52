@@ -1,5 +1,9 @@
 /* 0x80163B40-0x80164754. File name from function sizes that match Melee's sysdolphin. GUESS */
 #include "common.h"
+#include "auto/text_80163B40.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/pobj.h"
+#include "sysdolphin/baselib/state.h"
 
 extern void GXBegin(int, int, int);
 extern f32 perfGlyphW;
@@ -37,13 +41,6 @@ static inline void DrawGlyphLine163(u8 a, u8 b, u8 *col, f32 px, f32 py) {
 
 typedef struct { u8 r, g, b, a; } Col801643D8;
 typedef struct { f32 t; u8 c[4]; } Key801643D8;
-void HSD_SetupRenderMode(s32 arg0);
-void HSD_StateSetLineWidth(u8 arg0, s32 arg1);
-void HSD_StateSetCullMode(s32 arg0);
-void HSD_StateSetPointSize(u8 arg0, s32 arg1);
-void HSD_CObjGetViewingMtx(s32 arg0, s32 arg1);
-s32 HSD_CObjGetCurrent(void);
-void HSD_ClearVtxDesc(void);
 extern void GXSetVtxDesc(s32, s32);
 extern void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
 extern void GXLoadPosMtxImm(s32, s32);

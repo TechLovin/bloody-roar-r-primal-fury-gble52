@@ -1,7 +1,8 @@
 /* 0x80159278-0x8015933C. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
+#include "sysdolphin/baselib/random.h"
 
-u32 HSD_Rand(void) {
+s32 HSD_Rand(void) {
     extern u32 *hsdRandSeedPtr;
     *hsdRandSeedPtr = (*hsdRandSeedPtr * 0x343FD) + 0x269EC3;
     return (u32) *hsdRandSeedPtr >> 0x10U;

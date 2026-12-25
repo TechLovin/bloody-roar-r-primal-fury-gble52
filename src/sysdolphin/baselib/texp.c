@@ -1,6 +1,12 @@
 /* 0x8015B534-0x8015E0D0. File name from an assert. */
 #include "common.h"
 #include <dolphin/gx/GXStruct.h>
+#include "sysdolphin/baselib/class.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/state.h"
+#include "sysdolphin/baselib/tev.h"
+#include "sysdolphin/baselib/texp.h"
+#include "sysdolphin/baselib/texpdag.h"
 
 typedef struct ClrNode { s32 type; struct ClrNode *next; void *data; u8 kind; u8 fmt; u8 idx; u8 chan; } ClrNode;
 extern f32 lbl_80201E20;
@@ -9,7 +15,6 @@ extern void GXSetTevColor(s32, GXColor);
 extern void GXSetTevKColor(s32, GXColor);
 #define CLAMP_U8(v) ((v) > 0xFF ? 0xFF : (v) < 0 ? 0 : (v))
 typedef struct Node8015 { int type; struct Node8015 *next; int c_ref; int c_dst; u8 c_scale; u8 pad[3]; int a_ref; } Node8015;
-void hsdFreeMemPiece(void *, int);
 
 #define unlink2_8015(pp, kind_) do { \
     Node8015 *next_ = n->next; \
@@ -23,29 +28,19 @@ void hsdFreeMemPiece(void *, int);
     *(pp) = next_; \
 } while (0)
 
-extern void __assert(void *, int, void *);
 typedef struct Pair { u8 st; u8 b; u8 pad[2]; void *ptr; } Pair;
 typedef struct Hold3 { u8 p0[0x20]; u8 g20; u8 g21; u8 p22[2]; Pair a; u8 p2C[0x18]; Pair b; } Hold3;
-extern void __assert(void *, int, void *);
 typedef struct { u8 pad[0xC]; u8 type; u8 pad2; u8 a; u8 b; } CC78Slot;
 typedef struct { u8 cnt; u8 flag; } CC78Pair;
 typedef struct { u8 pad[0xC]; CC78Pair p[4]; } CC78Pairs;
 typedef struct { u8 pad[0x24C]; s32 a[4][4]; s32 b[4]; } CC78Tab;
 typedef struct { u8 type; u8 pad; u8 arg; u8 pad2; CC78Slot *p; } CC78Ent;
 typedef struct { u8 pad[0x20]; u8 v; u8 pad2[3]; CC78Ent e[1]; } CC78Obj;
-extern void HSD_Panic(void *, s32, void *);
-extern void __assert(void *, int, void *);
 typedef struct { u8 pad[0xE]; u8 a; u8 b; } E98Ent;
 typedef struct { u8 a; u8 pad; u8 b; u8 pad2; E98Ent *e; } E98Slot;
 typedef struct { u8 pad[0x21]; u8 v; u8 pad2[0x22]; E98Slot s[1]; } E98Obj;
 typedef struct { u8 pad[0x29C]; u32 t[4][4]; } E98T;
 typedef struct Pair5CA4C { u8 pad0[0xC]; struct { u8 a; u8 b; } e[8]; } Pair5CA4C;
-void __assert(void *, int, void *);
-extern void HSD_Panic(void *, s32, void *);
-void hsdFreeMemPiece(void *, int);
-s32 HSD_TExpCompile(void *, void *, void *);
-void HSD_TExpFreeTevDesc(void *);
-void *HSD_TExpFreeList(void *, int, int);
 typedef struct {
     s32 pad0; u32 f4; s32 f8, fC, f10, f14, f18, f1C, f20, f24, f28, f2C, f30;
     u8 f34; u8 pad35[3];
@@ -53,11 +48,7 @@ typedef struct {
     u8 f58; u8 pad59[3];
     s32 f5C, pad60, f64, f68, f6C, f70;
 } S_8013D7D8;
-s32 HSD_Index2TevStage(u32);
-s32 HSD_StateAssignTev(void);
 void HSD_SetupTevStage(S_8013D7D8 *);
-void hsdFreeMemPiece(void *, int);
-void HSD_StateInvalidate(s32 arg0);
 extern s32 lbl_801A7A04[];
 extern s32 lbl_801FF370;
 extern s32 lbl_801FF378;
@@ -76,16 +67,8 @@ typedef struct S8015D458Dst {
     s32 next, flags, stage; s32 coord, map, color, clr_op, clr_a, clr_b, clr_c, clr_d, clr_scale, clr_bias; u8 clr_clamp; u8 pad35[3]; s32 clr_out_reg;
     s32 alpha_op, alpha_a, alpha_b, alpha_c, alpha_d, alpha_scale, alpha_bias; u8 alpha_clamp; u8 pad59[3]; s32 alpha_out_reg, mode, ras_swap, tex_swap, kcsel, kasel, tobj;
 } S8015D458Dst;
-s32 HSD_StateAssignTev(void);
 void HSD_SetupTevStage(S_8013D7D8 *a);
-s32 HSD_Index2TevStage(u32 arg0);
-void HSD_TExpFreeTevDesc(void *);
-void HSD_TExpFreeTevDesc(void *);
 typedef struct N15B { s32 type; struct N15B *next; u32 key; u8 a; u8 b; u8 c; u8 d; u8 e; u8 f; } N15B;
-void HSD_StateInvalidate(s32);
-void HSD_StateInvalidate(s32);
-void *hsdAllocMemPiece(int arg0);
-void hsdFreeMemPiece(void *arg0, int arg1);
 s32 HSD_TExpGetType(s32 *arg0) {
     if (arg0 == 0) {
         return 0;
@@ -1141,11 +1124,6 @@ void HSD_TExpSetupTev(void *arg0, ClrNode *arg1) {
     }
 }
 
-extern s32 HSD_TExpSimplify(s32);
-extern s32 HSD_TExpSimplify2(Hold3 *);
-extern void TExp2TevDesc(void *, void *, s32 *, s32 *);
-extern s32 HSD_TExpMakeDag(void *, void *);
-extern void HSD_TExpSchedule(s32, u8 *, u8 **, u8 *);
 extern s32 lbl_801FF38C;
 extern u8 lbl_801A7AA4[];
 typedef struct F15DDEC_A { s32 w[0x140]; } F15DDEC_A;
@@ -1182,7 +1160,7 @@ s32 HSD_TExpCompile(void *arg0, void *arg1, void *arg2) {
     for (i = 0; i < n; i++) {
         if (TExpAssignReg(sp51C[i], sp59C) < 0) __assert(&lbl_801FF370, 0x671, lbl_801A7AA4);
     }
-    for (i = n - 1; i >= 0; i--) HSD_TExpSimplify2(sp51C[i]);
+    for (i = n - 1; i >= 0; i--) HSD_TExpSimplify2((s32) sp51C[i]);
     n = HSD_TExpMakeDag(arg0, &sp1C);
     HSD_TExpSchedule(n, (u8 *)&sp1C, (u8 **)sp51C, sp59C);
     *(void **)arg1 = NULL;
@@ -1199,7 +1177,6 @@ s32 HSD_TExpCompile(void *arg0, void *arg1, void *arg2) {
 }
 
 void HSD_TExpFreeTevDesc(void *p) {
-    extern void hsdFreeMemPiece(void *, s32);
     while (p != NULL) {
         void *next = *(void **)p;
         hsdFreeMemPiece(p, 0x78);

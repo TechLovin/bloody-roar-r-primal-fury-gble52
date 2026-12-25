@@ -1,6 +1,24 @@
 /* 0x8014683C-0x80149B84. File name from an assert. */
 #include "common.h"
 #include "dolphin/gx/GXVert.h"
+#include "sysdolphin/baselib/aobj.h"
+#include "sysdolphin/baselib/class.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/displayfunc.h"
+#include "sysdolphin/baselib/fobj.h"
+#include "sysdolphin/baselib/id.h"
+#include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/list.h"
+#include "sysdolphin/baselib/memory.h"
+#include "sysdolphin/baselib/mtx.h"
+#include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/perf.h"
+#include "sysdolphin/baselib/pobj.h"
+#include "sysdolphin/baselib/spline.h"
+#include "sysdolphin/baselib/state.h"
+#include "sysdolphin/baselib/tobj.h"
+#include "sysdolphin/baselib/util.h"
 
 typedef struct Node145A40 {
     struct Node145A40 *next;
@@ -20,7 +38,6 @@ typedef struct Node145A40 {
     f32 f28;
     f32 f2C;
 } Node145A40;
-extern void __assert(void *, int, void *);
 typedef struct {
     u8 pad0[0x10];
     u8 flags;
@@ -35,20 +52,13 @@ typedef struct {
     f32 d;
     f32 e;
 } Fn145DDC;
-extern void HSD_FObjStopAnimAll(void *, s32, s32, f32);
-extern void HSD_FObjInterpretAnimAll(void *, s32, s32, f32);
-void *HSD_ObjAlloc(void *);
-extern s32 HSD_AObjLoadDesc(s32);
 typedef struct CpySrc { struct CpySrc *child; s32 f4; f32 f8; u8 c, d, e, padF; s32 f10; } CpySrc;
 typedef struct CpyDst { struct CpyDst *child; s32 pad4; s32 f8; s32 fC; u8 f10; u8 pad11[2]; u8 f13, f14, f15; u8 pad16[2]; s16 f18; } CpyDst;
-extern void *HSD_FObjAlloc(void);
-void HSD_ObjAllocInit(void *, int, int);
 typedef struct Obj8013F8EC {
     char pad[0x14];
     void *unk14;
     void *unk18;
 } Obj8013F8EC;
-void HSD_AObjReqAnim(void *, f32);
 typedef struct N8014683C {
     s32 unk0;
     struct N8014683C *next;
@@ -59,13 +69,11 @@ typedef struct M8014683C {
     struct M8014683C *next;
     s32 aobjdesc;
 } M8014683C;
-extern f32 splGetHelmite(f32, f32, f32, f32, f32, f32);
 extern f32 lbl_80201B78;
 #pragma push
 #pragma dont_inline on
 #pragma pop
 extern char fobjAllocData[];
-void HSD_ObjFree(void *, s32);
 void HSD_PObjAddAnimAll(N8014683C *a, M8014683C *b) {
     extern void HSD_AObjRemove(void *);
     N8014683C *p;
@@ -131,7 +139,6 @@ typedef struct {
 typedef struct GXVtxEnt148 { s32 attr; s32 type; s32 unk8; s32 fmt; s32 unk10; s32 unk14; } GXVtxEnt148;
 typedef struct GXVtxDesc148 { u8 pad0[8]; GXVtxEnt148 *ents; u16 pad0C; u16 count; u8 *data; } GXVtxDesc148;
 extern void GXBegin(int, int, u16);
-void hsdFreeMemPiece(void *, int);
 typedef struct FnEnt {
     s32 type;
     s32 a;
@@ -147,7 +154,6 @@ typedef struct FnNode {
     u16 size;
     u8* data;
 } FnNode;
-extern void HSD_JObjSetupMatrixSub(void *);
 typedef struct { u32 a; u32 b; u32 c; u32 d; } G9A28;
 typedef struct {
     u8 pad[0x14];
@@ -161,7 +167,6 @@ typedef struct { u8 pad[0x14]; u32 *f14; } O91E0;
 extern u8 lbl_801FF130;
 extern u8 lbl_801FF138;
 extern void PSMTXConcat(void *, void *, void *);
-extern void HSD_Panic(void *, s32, void *);
 extern void OSReport(const char *, ...);
 typedef struct F980Obj {
     struct F980Vt { u8 pad0[0x40]; void (*setup_mtx)(struct F980Obj *, s32, s32, s32); } *vt;
@@ -172,7 +177,6 @@ typedef struct F980Obj {
     s32 display;
     u32 f14;
 } F980Obj;
-extern s32 HSD_MemAlloc(s32);
 extern void *memcpy(void *, const void *, u32);
 typedef struct E146 { u32 id; u32 pad; } E146;
 typedef struct R146 { u16 pad0[3]; u16 cnt; } R146;
@@ -180,12 +184,6 @@ typedef struct N146 { struct N146 *next; R146 *res; } N146;
 typedef struct O146 { struct O146 *next; N146 *list; } O146;
 typedef struct { s32 id; s32 a; s32 b; s32 c; u8 d; u8 pad[7]; } Ent147468;
 extern char hsdClass[];
-void HSD_Free(void *);
-void hsdInvalidateCache(s32 arg0);
-void hsdInitClassInfo(void *, void *, void *, void *, int, int);
-void HSD_PObjRemoveAll(void *);
-u32 *_HSD_TObjGetCurrentByType(u32 *arg0, u32 arg1);
-void HSD_StateSetCullMode(s32 arg0);
 void PObjUpdateFunc(void *arg0, s32 arg1, f32 *arg2) {
     char *p;
     if (arg0 != NULL && (*(u16 *)((char *)arg0 + 0xC) & 0x3000) == 0x1000) {
@@ -201,7 +199,6 @@ void PObjUpdateFunc(void *arg0, s32 arg1, f32 *arg2) {
 }
 
 void HSD_PObjAnimAll(void *arg0) {
-    extern void HSD_AObjInterpretAnim();
     void *p;
 
     if (arg0 != NULL) {
@@ -214,11 +211,8 @@ void HSD_PObjAnimAll(void *arg0) {
 }
 
 void *loadEnvelopeDesc(void **arg0) {
-    extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     extern M2C_UNK lbl_801FF120;
     extern char lbl_801A6314[];
-    extern void *hsdAllocMemPiece(int);
-    extern void *HSD_SListAlloc(void);
     void *n;
     void *result = NULL;
     void **tail = &result;
@@ -251,11 +245,8 @@ void *loadEnvelopeDesc(void **arg0) {
 }
 
 void *loadShapeSetDesc(u16 *arg0) {
-    extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     extern M2C_UNK lbl_801FF120;
     extern char lbl_801A6320[];
-    extern void *hsdAllocMemPiece(int);
-    extern void *HSD_MemAlloc(int);
     u16 *n;
     int i;
     n = hsdAllocMemPiece(0x20);
@@ -272,7 +263,7 @@ void *loadShapeSetDesc(u16 *arg0) {
     *(u32 *)(n + 10) = *(u32 *)(arg0 + 10);
     *(u32 *)(n + 12) = *(u32 *)(arg0 + 12);
     if (n[0] & 2) {
-        *(f32 **)(n + 14) = HSD_MemAlloc(n[1] * 4);
+        *(f32 **)(n + 14) = (f32 *) HSD_MemAlloc(n[1] * 4);
         for (i = 0; i < n[1]; i++) {
             (*(f32 **)(n + 14))[i] = 0.0f;
         }
@@ -283,13 +274,8 @@ void *loadShapeSetDesc(u16 *arg0) {
 }
 
 s32 PObjLoad(u8 *arg0, u8 *arg1) {
-    extern M2C_UNK HSD_Panic(M2C_UNK *, M2C_UNK, M2C_UNK *);
     extern M2C_UNK lbl_801FF120;
     extern char lbl_801A632C[];
-    extern void *HSD_PObjLoadDesc(void *);
-    extern void *loadShapeSetDesc(void *);
-    extern void *loadEnvelopeDesc(void *);
-    extern void hsdInvalidateCache(s32);
     *(void **)(arg0 + 4) = HSD_PObjLoadDesc(*(void **)(arg1 + 4));
     *(u32 *)(arg0 + 8) = *(u32 *)(arg1 + 8);
     *(u16 *)(arg0 + 0xC) = *(u16 *)(arg1 + 0xC);
@@ -313,19 +299,15 @@ s32 PObjLoad(u8 *arg0, u8 *arg1) {
 }
 
 void **HSD_PObjLoadDesc(void **arg0) {
-    extern u32 hsdSearchClassInfo();
-    extern void **hsdNew();
-    extern void **HSD_PObjAlloc();
-    extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     extern M2C_UNK lbl_801FF120;
     extern M2C_UNK lbl_801FF128;
     void **var_r31;
 
     if (arg0 != NULL) {
-        if ((*arg0 == NULL) || (hsdSearchClassInfo(*arg0) == 0U)) {
+        if ((*arg0 == NULL) || (hsdSearchClassInfo((s32) *arg0) == 0U)) {
             var_r31 = HSD_PObjAlloc();
         } else {
-            var_r31 = hsdNew();
+            var_r31 = (void **) hsdNew();
             if (var_r31 == NULL) {
                 __assert(&lbl_801FF120, 0x247, &lbl_801FF128);
             }
@@ -349,15 +331,13 @@ void HSD_PObjRemoveAll(void *arg0) {
 }
 
 void *HSD_PObjAlloc(void) {
-    extern void *hsdNew();
-    extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     extern char hsdPObj[];
     extern M2C_UNK lbl_801FF120;
     extern M2C_UNK lbl_801FF128;
     extern char *pobjDefaultClass;
     void *var_r31;
 
-    var_r31 = hsdNew(pobjDefaultClass ? pobjDefaultClass : hsdPObj);
+    var_r31 = (void *) hsdNew(pobjDefaultClass ? pobjDefaultClass : hsdPObj);
     if (var_r31 == NULL) {
         __assert(&lbl_801FF120, 0x2A9, &lbl_801FF128);
     }
@@ -373,9 +353,6 @@ typedef struct S146 {
     u32 res;
 } S146;
 void resolveEnvelope(O146 *arg0, E146 **arg1) {
-    extern void HSD_JObjUnrefThis(void *);
-    extern void *HSD_IDGetDataFromTable(int, u32, int);
-    extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     extern char hsdPObj[];
     extern M2C_UNK lbl_801FF120;
     char *base = hsdPObj;
@@ -390,7 +367,7 @@ void resolveEnvelope(O146 *arg0, E146 **arg1) {
     for (; arg0 != NULL && *arg1 != NULL; arg0 = arg0->next, arg1++) {
         for (n = arg0->list, e = *arg1; n != NULL && e->id != 0; n = n->next, e++) {
             HSD_JObjUnrefThis(n->res);
-            n->res = HSD_IDGetDataFromTable(0, e->id, 0);
+            n->res = HSD_IDGetDataFromTable(0, (void *) e->id, 0);
             if (n->res == NULL) {
                 __assert(&lbl_801FF120, 0x2CA, (M2C_UNK *)(base + 0xA0));
             }
@@ -407,9 +384,6 @@ void resolveEnvelope(O146 *arg0, E146 **arg1) {
 
 void HSD_PObjResolveRefsAll(S146 *arg0, S146 *arg1) {
     extern void resolveEnvelope(u32, u32);
-    extern void HSD_JObjUnrefThis(u32);
-    extern u32 HSD_IDGetDataFromTable(int, u32, int);
-    extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     extern char hsdPObj[];
     extern M2C_UNK lbl_801FF120;
     char *base = hsdPObj;
@@ -422,10 +396,10 @@ void HSD_PObjResolveRefsAll(S146 *arg0, S146 *arg1) {
                 resolveEnvelope(arg0->res, arg1->res);
                 break;
             case 0:
-                HSD_JObjUnrefThis(arg0->res);
+                HSD_JObjUnrefThis((void *) arg0->res);
                 arg0->res = 0;
                 if (arg1->res != 0) {
-                    arg0->res = HSD_IDGetDataFromTable(0, arg1->res, 0);
+                    arg0->res = (u32) HSD_IDGetDataFromTable(0, (void *) arg1->res, 0);
                     if (arg0->res == 0) {
                         __assert(&lbl_801FF120, 0x2E5, (M2C_UNK *)(base + 0xE0));
                     }
@@ -665,8 +639,6 @@ void get_shape_vertex_xyz(Fn80147538Obj *obj, int a, int b, f32 *out) {
     extern char lbl_801FF120;
     extern u8 lbl_801A63B8[];
     extern u8 lbl_801A63E8[];
-    extern void __assert(void *, int, void *);
-    extern void HSD_Panic(void *, s32, void *);
     Fn80147538Idx *idx = obj->info;
     u8 *tbl = (u8 *)obj->tables[a];
     u32 i;
@@ -771,8 +743,6 @@ void get_shape_normal_xyz(VtxSrc478C4 *src, int a, int b, f32 *out) {
 }
 
 void get_shape_nbt_xyz(void *arg0, int arg1, int arg2, f32 *arg3) {
-    extern void __assert(void *, int, void *);
-    extern void HSD_Panic(void *, int, void *);
     extern void *memcpy(void *, const void *, unsigned long);
     extern char lbl_801FF120;
     extern char hsdPObj[];
@@ -953,8 +923,6 @@ void interpretShapeAnimDisplayList(GXVtxDesc148 *desc, f32 *pos, f32 *nrm) {
 }
 
 void drawShapeAnim(void *arg0) {
-    extern s32 HSD_MemAlloc(s32);
-    extern void __assert(void *, int, void *);
     extern char hsdPObj[];
     extern char lbl_801FF120;
     extern f32 *pobjShapePositions;
@@ -1103,8 +1071,6 @@ extern void GXLoadPosMtxImm(s32, s32);
 extern void GXLoadNrmMtxImm(void *, s32);
 extern void GXSetCurrentMtx(s32);
 extern void GXLoadTexMtxImm(void *, s32, s32);
-extern void HSD_MtxInverseTranspose(s32, void *);
-extern s32 HSD_JObjGetCurrent(void);
 static inline BOOL HasTObjOfType(u32 type) {
     return _HSD_TObjGetCurrentByType(NULL, type) != NULL;
 }
@@ -1118,7 +1084,6 @@ static inline s32 GetSetupFlags(O91E0b *jobj) {
 }
 
 void SetupRigidModelMtx(s32 arg0, s32 arg1, s32 arg2) {
-    extern u32 HSD_JObjGetCurrent(void);
     extern s32 perfStat[];
     char sp20[0x30];
     s32 var_r30;
@@ -1252,11 +1217,6 @@ typedef struct PObj {
     void *aobj;
 } PObj;
 
-extern void *_HSD_mkEnvelopeModelNodeMtx(void *, void *);
-extern s32 HSD_Index2PosNrmMtx(s32);
-extern s32 HSD_Index2TexMtx(s32);
-extern void HSD_MtxScaledAdd(f32 a[3][4], f32 b[3][4], f32 c[3][4], f32 t);
-extern void HSD_PerfCountEnvelopeBlending(int);
 
 extern s32 perfStat[];
 
@@ -1296,7 +1256,7 @@ void SetupEnvelopeModelMtx(PObj *pobj, f32 (*vmtx)[4]) {
     jobj = (O91E0b *)HSD_JObjGetCurrent();
     HSD_PObjClearMtxMark(NULL, 2);
     flags = GetSetupFlags(jobj);
-    right = _HSD_mkEnvelopeModelNodeMtx(jobj, node_mtx);
+    right = _HSD_mkEnvelopeModelNodeMtx((char *) jobj, node_mtx);
     for (i = 0, list = pobj->u.envelope_list; i < 10 && list != NULL; list = list->next, i++) {
         Envelope *env = list->data;
         s32 mtx_id = HSD_Index2PosNrmMtx(i);
@@ -1438,8 +1398,6 @@ static inline void removeShapeSet(ShapeSet *shape_set) {
 }
 
 static inline void removeEnvelopeList(EnvelopeList *list) {
-    extern void HSD_JObjUnrefThis(void *);
-    extern void *HSD_SListRemove(void *);
     Envelope *next;
     Envelope *env;
 
@@ -1451,13 +1409,12 @@ static inline void removeEnvelopeList(EnvelopeList *list) {
             freeEnvelope(env);
             env = next;
         }
-        list = HSD_SListRemove(list);
+        list = HSD_SListRemove((s32 *) list);
     }
 }
 
 void PObjRelease(PObj *pobj) {
     extern void HSD_AObjRemove(void *);
-    extern void HSD_JObjUnrefThis(void *);
     extern char hsdPObj[];
 
     if (pobj->aobj != NULL) {
@@ -1503,12 +1460,8 @@ void PObjAmnesia(void *self) {
 void PObjInfoInit(void) {
     extern char hsdPObj[];
     extern char hsdClass[];
-    void hsdInitClassInfo(void *, void *, void *, void *, int, int);
     extern void PObjRelease(void);
     extern void HSD_PObjDisp(void);
-    extern void PObjSetupMtx(void);
-    extern void PObjLoad(void);
-    extern void PObjUpdateFunc(void);
     hsdInitClassInfo(hsdPObj, hsdClass, hsdPObj + 0x318, hsdPObj + 0x330, 0x4C, 0x1C);
     *(void **)(hsdPObj + 0x30) = PObjRelease;
     *(void **)(hsdPObj + 0x38) = PObjAmnesia;

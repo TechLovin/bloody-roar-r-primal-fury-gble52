@@ -1,5 +1,6 @@
 /* 0x8016FCF4-0x8017050C. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
+#include "sysdolphin/baselib/psdisptev.h"
 
 void GXSetTevOp(s32, s32);
 void GXSetTevColorIn(s32, s32, s32, s32, s32);

@@ -1,8 +1,9 @@
 /* 0x801616E4-0x80161C7C. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/audio.h"
+#include "sysdolphin/baselib/debug.h"
 
 extern void OSReport(const char *, ...);
-extern void __assert(void *, int, void *);
 typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
 extern Node161 *audioSounds;
 extern Node161 *audioFreeSounds;
@@ -28,7 +29,6 @@ void HSD_AudioFree(void *ptr) {
     OSFreeToHeap(hsdAudioHeap, ptr);
 }
 
-void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize);
 void audioInit(u8 voices, u8 music, u8 sfx, u32 aramSize) {
     audioInitSub(voices, music, sfx, aramSize);
 }
@@ -115,7 +115,6 @@ void audioStopAllSounds(void) {
 }
 
 void audioSetVolume(s8 arg0, s32 arg1) {
-    M2C_UNK audioApplyVolume(s32);
     extern s8 audioVolume;
     audioVolume = arg0;
     audioApplyVolume(arg1);

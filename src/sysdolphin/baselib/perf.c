@@ -1,10 +1,8 @@
 /* 0x80157650-0x80157890. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/perf.h"
 
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-void __assert(void *, int, void *);
 void HSD_PerfInitStat(void) {
     struct B90 { char b[0x90]; };
     extern struct B90 perfLastStat[];

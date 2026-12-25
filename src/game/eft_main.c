@@ -1,5 +1,8 @@
 /* 0x800C9C24-0x800CA500. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "game/eft_main.h"
+#include "sysdolphin/baselib/debug.h"
 
 typedef struct S9E4C {
     s32 count;
@@ -13,17 +16,14 @@ typedef struct S9E4C {
 typedef struct S9E4C *A9E4C;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern char mainHeap[];
-extern void __assert(void *, int, void *);
 void heapFree();
 s32 poolCreate(s32 arg0, s32 arg1);
-void taskPoolCreate(s32 arg0, s32 arg1);
 extern void heapFree(void *, s32);
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void GXInitTexObj(void *, s32, u16, u16, u16, s32, s32, s32);
 extern void GXLoadTexObj(void *, s32);
 void fxPoolInit(void) {
     s32 poolCreate(M2C_UNK, M2C_UNK);
-    s32 taskPoolCreate(M2C_UNK, M2C_UNK);
     extern s32 fxHitPool;
     extern s32 parFollowPool;
     extern s32 fxAnimPool;
@@ -63,7 +63,23 @@ void fxPoolInit(void) {
 void fxPoolFree(void) {
     M2C_UNK heapFree(void *, s32);
     extern char mainHeap[];
-    extern s32 fxHitPool, parFollowPool, fxAnimPool, fxOpModelPool, fxModelPool, fxScriptPool, fxSparkPool, fxBoltPool, fxBoltEntryPool, fxBoltTaskPool, fxSparkTaskPool, fxTrailBoltTaskPool, fxTrailGlowTaskPool, fxTrailClawTaskPool, fxTrailMultiTaskPool, fxTrailTaskPool, fxTaskPool;
+    extern s32 fxHitPool;
+    extern s32 parFollowPool;
+    extern s32 fxAnimPool;
+    extern s32 fxOpModelPool;
+    extern s32 fxModelPool;
+    extern s32 fxScriptPool;
+    extern s32 fxSparkPool;
+    extern s32 fxBoltPool;
+    extern s32 fxBoltEntryPool;
+    extern s32 fxBoltTaskPool;
+    extern s32 fxSparkTaskPool;
+    extern s32 fxTrailBoltTaskPool;
+    extern s32 fxTrailGlowTaskPool;
+    extern s32 fxTrailClawTaskPool;
+    extern s32 fxTrailMultiTaskPool;
+    extern s32 fxTrailTaskPool;
+    extern s32 fxTaskPool;
     heapFree(mainHeap, fxTaskPool);
     heapFree(mainHeap, fxTrailTaskPool);
     heapFree(mainHeap, fxTrailMultiTaskPool);
@@ -83,7 +99,7 @@ void fxPoolFree(void) {
     heapFree(mainHeap, fxHitPool);
 }
 
-void fn_800C9E48(void) {
+void fn_800C9E48(void *unused0) {
 
 }
 
@@ -142,10 +158,7 @@ void fxTexLoad(S9E4C *arg0, s32 arg1, s32 arg2, s32 arg3) {
     GXLoadTexObj(sp20, arg3);
 }
 
-extern void fxPackViewport(void *, void *);
 extern void GXProject(void *, void *, void *, void *, void *, void *, f32, f32, f32);
-s32 fxMakeProjection(char *p, s32 arg1);
-void fxPackProjection(f32 *d, f32 *s, s32 n);
 void fxProject(char *a, char *b, f32 *c) {
     char sp94[0x30];
     char sp54[0x40];
@@ -179,7 +192,6 @@ s32 fxMakeProjection(char *p, s32 arg1) {
     return r;
 }
 
-extern void fxPackViewport(void *, void *);
 extern void GXProject(void *, void *, void *, void *, void *, void *, f32, f32, f32);
 void fxPackProjection(f32 *d, f32 *s, s32 n) {
     switch (n) {

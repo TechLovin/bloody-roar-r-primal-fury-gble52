@@ -1,10 +1,9 @@
 /* 0x80161C7C-0x80162114. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/gobjproc.h"
+#include "sysdolphin/baselib/objalloc.h"
 
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-void *HSD_ObjAlloc(void *);
 typedef struct Obj161F10 {
     u8 pad[0xC];
     u8 s_link;
@@ -22,11 +21,6 @@ struct Ty161 { u8 pad0[2]; u8 idx; u8 pad3[9]; Ty161 *parent; u8 pad10[8]; Nd161
 typedef struct Fl161 { u8 a:1; u8 b:1; u8 c:1; u8 rest:5; } Fl161;
 
 struct Nd161 { Nd161 *next0; Nd161 *next; Nd161 *prev; u8 lvl; u8 pad2[3]; Ty161 *type; };
-void __assert(void *, int, void *);
-void HSD_ObjFree(void *, s32);
-void *HSD_ObjAlloc(void *a0);
-void HSD_ObjFree(void *a0, s32 a1);
-void __assert(void *a, int b, void *c);
 
 #define HSD_ASSERT(line, cond) ((cond) ? ((void)0) : __assert("gobjproc.c", line, #cond))
 
@@ -133,7 +127,7 @@ void HSD_GObjProc_UnlinkProcFromGObj(Nd161 *n) {
     }
 }
 
-void *HSD_GObj_SetupProc(s32 arg0, s32 arg1, u8 pri) {
+void *HSD_GObj_SetupProc(void *arg0, void *arg1, u8 pri) {
     extern u8 HSD_GObjLibInitData;
     Obj161F10 *gproc = GObjProcAlloc();
     if (pri > (&HSD_GObjLibInitData)[2]) {
@@ -142,8 +136,8 @@ void *HSD_GObj_SetupProc(s32 arg0, s32 arg1, u8 pri) {
     gproc->s_link = pri;
     gproc->a = gproc->b = 0;
     gproc->c = 3;
-    gproc->gobj = arg0;
-    gproc->on_invoke = arg1;
+    gproc->gobj = (s32) arg0;
+    gproc->on_invoke = (s32) arg1;
     HSD_GObjProc_QueueProc((Nd161 *)gproc);
     return gproc;
 }

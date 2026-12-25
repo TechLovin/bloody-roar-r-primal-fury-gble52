@@ -1,5 +1,12 @@
 /* 0x8004A0F4-0x8004A6F8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_80013358.h"
+#include "auto/text_8004A0F4.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/lobj.h"
 
 typedef struct LightSlot {
     /* 0x00 */ u32 flags;
@@ -20,22 +27,10 @@ typedef struct LightSet {
 } LightSet;
 
 extern u8 gobjKindLObj;
-extern void lightGXProc(void *, u32);
-extern s32 GObj_Create(s32, s32, s32);
-extern void gobjSetObj(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern s16 pauseState[];
-s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-void taskDelete();
-void lightGXProc(void *arg0, u32 arg1);
-void HSD_LObjSetPosition(void *, s32 *);
-extern void *fightLightCreate(u8 *, s32);
-extern s32 camGetCObj();
-extern void *HSD_CObjGetInvViewingMtxPtr();
-s32 camGetCObj();
 extern void fightLightUpdate();
 void *fightLightCreate(u8 *arg0, s32 arg1) {
-    extern void fightLightTask();
     extern void fightLightInit();
     s32 *p = taskCreate(0xF, fightLightTask, 0xC);
     if (p == NULL) {
@@ -167,8 +162,8 @@ static void set_slot_color(LightSlot *slot) {
     HSD_LObjSetColor(slot->lobj, color);
 }
 
-extern void *HSD_CObjGetInvViewingMtxPtr(s32);
 void fightLightUpdate(LightSet *set, s32 arg1) {
+    extern s32 camGetCObj(); /* used differently here than in its header */
     extern void PSMTXMultVec(void *, f32 *, f32 *);
     f32 pos[3];
     s32 i;
@@ -178,12 +173,12 @@ void fightLightUpdate(LightSet *set, s32 arg1) {
     for (i = 0; i < 4; i++) {
         if (set->slots[i].flags & 1) {
             if (set->slots[i].flags & 0x40) {
-                void *mtx = HSD_CObjGetInvViewingMtxPtr(cobj);
+                void *mtx = HSD_CObjGetInvViewingMtxPtr((void *) cobj);
                 pos[0] = 0.1 * set->slots[i].pos[0];
                 pos[1] = 0.1 * set->slots[i].pos[1];
                 pos[2] = 0.1 * set->slots[i].pos[2];
                 PSMTXMultVec(mtx, pos, pos);
-                HSD_LObjSetPosition((void *)set->slots[i].lobj, (s32 *)pos);
+                HSD_LObjSetPosition((void *)set->slots[i].lobj, (s32) pos);
             }
             lightUpdateBlend(set, &set->slots[i], arg1);
             if (!(set->slots[i].flags & 0x20)) {
@@ -195,7 +190,6 @@ void fightLightUpdate(LightSet *set, s32 arg1) {
 
 void *fightLightSet(LightSet *set, u32 lobj, s32 i) {
     extern void HSD_GObjFree(s32);
-    extern void gobjSetObj(s32, u8, s32);
     LightSlot *slot;
     s32 gobj;
 
@@ -207,7 +201,7 @@ void *fightLightSet(LightSet *set, u32 lobj, s32 i) {
         return NULL;
     }
     gobj = GObj_Create(0x6000, 0xA, 0x80);
-    gobjSetObj(gobj, gobjKindLObj, lobj);
+    gobjSetObj((u8 *) gobj, gobjKindLObj, lobj);
     GObj_SetupGXLink(gobj, lightGXProc, 0, 0x80);
     set->slots[i].flags = 0;
     set->slots[i].x4 = 0;

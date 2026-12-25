@@ -1,10 +1,17 @@
 /* 0x8008FAB4-0x80090D44. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8000D294.h"
+#include "auto/text_8000DDBC.h"
+#include "auto/text_8000E92C.h"
+#include "auto/text_8008DFB4.h"
+#include "auto/text_8008FAB4.h"
+#include "game/d_put.h"
+#include "sysdolphin/baselib/gobj.h"
 
-s32 sndBankUnload(void);
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-s32 sndRequest(s32, s32, s32, s32);
-s32 sndMenuRun();
 extern u32 padAll[];
 typedef struct ObjA3 {
     u8 pad0[2];
@@ -20,30 +27,13 @@ typedef struct ObjA3 {
 } ObjA3;
 extern u8 sysWork[];
 extern s16 optionData[];
-void frameLoopBegin(void);
-void frameLoopEnd(void);
-u8 frameWait(void);
-void frameDraw(void);
-void frameInit(void);
-void frameExit(void);
-void taskRunLists(s32 a, s32 b);
-void padUpdate(void);
-void dbgMenuInit(void *arg0, s32 arg1, s8 arg2);
 void dbgMenuRun(ObjA3 *o);
-void bgmCheckDiscError(void);
-s32 fileUpdate(void);
-u32 discErrorCheck(s32 arg0);
 extern s16 optionData[];
-s32 sndBankUnload(void);
-void sndReverbOff(void);
 extern s32 DTKGetState(void);
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-s32 sndBankUnload(void);
-int bgmStop(void);
 extern s32 DTKGetState(void);
 extern s32 DTKGetCurrentTrack(void);
 extern s32 DVDGetDriveStatus(void);
-s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void bgmCheckDiscError(void) {
     if (DTKGetState() != 0U) {
         DTKGetCurrentTrack();
@@ -52,19 +42,6 @@ void bgmCheckDiscError(void) {
 }
 
 s32 sndMenuRun() {
-    extern s32 frameWait();
-    extern void frameInit(s32);
-    extern void frameLoopBegin(void);
-    extern void frameDraw(void);
-    extern void frameLoopEnd(void);
-    extern void frameExit(void);
-    extern void taskRunLists(s32, s32);
-    extern void padUpdate(void);
-    extern void fileUpdate(s32);
-    extern void sndMenuUpdate(void *, s32);
-    extern void drawInit(s32, s32);
-    extern void drawExit(void);
-    extern void HSD_GObj_RunProcs(void);
     struct { s32 w[7]; s32 a; s32 tail[10]; } s;
     s32 pad;
 
@@ -80,7 +57,7 @@ s32 sndMenuRun() {
         fileUpdate(0);
         while (*(u32 *)(sysWork + 0x3C) != 0) {
             padUpdate();
-            sndMenuUpdate(&s, 0);
+            sndMenuUpdate((u8 *) &s, 0);
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
@@ -118,9 +95,6 @@ typedef struct SoundMenu {
 } SoundMenu;
 s32 sndMenuProc(SoundMenu *menu, u16 msg);
 
-s32 packLoad(void *arg0, s32 flags);
-s32 packClose(s32 arg0);
-s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2);
 
 /* Load a sound bank from a pack file and count it as loaded. */
 static inline void loadBank(SoundMenu *menu, char *name, s32 bankNo, s32 kind) {
@@ -146,7 +120,7 @@ s32 sndMenuUpdate(u8 *arg0, u32 arg1) {
     case 0:
         *(s32 *)(arg0 + 0x20) = 0;
         bgmStop();
-        dbgMenuInit(arg0, (s32)sndMenuProc, 0xE);
+        dbgMenuInit(arg0, (void *) ((s32)sndMenuProc), 0xE);
         *(s16 *)(arg0 + 0x24) = 0;
         *(s16 *)(arg0 + 0x26) = 0;
         *(s16 *)(arg0 + 0x28) = 0;
@@ -191,18 +165,6 @@ s32 sndMenuUpdate(u8 *arg0, u32 arg1) {
     return 0;
 }
 
-extern s32 dbgPrintf(const char *fmt, ...);
-extern s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
-extern s32 packLoad(void *arg0, s32 flags);
-extern s32 packClose(s32 arg0);
-extern void sndReverbSetMode(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern int bgmSetVolume(int v);
-extern int seSetVolume(int v);
-extern void sndSetStereo(s32 arg0);
-extern s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2);
-extern s32 bgmPause(void);
-extern s32 bgmResume(void);
-extern s32 bgmFadeOut(void);
 s32 sndMenuProc(SoundMenu *menu, u16 msg) {
     switch (msg) {
     case 0x100:

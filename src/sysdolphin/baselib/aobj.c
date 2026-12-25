@@ -1,7 +1,12 @@
 /* 0x8013F4C8-0x8014070C. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/aobj.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/fobj.h"
+#include "sysdolphin/baselib/id.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/objalloc.h"
 
-extern void HSD_AObjInterpretAnim();
 typedef struct N8013FD34 N8013FD34;
 
 struct N8013FD34 {
@@ -14,9 +19,6 @@ static inline int visible_8013FD34(N8013FD34 *n) {
     return 1;
 }
 
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern void HSD_Panic(void *, s32, void *);
 typedef struct AnimCtl {
     u32 flags;
     f32 cur;
@@ -25,9 +27,6 @@ typedef struct AnimCtl {
     f32 speed;
     void *handle;
 } AnimCtl;
-extern f32 aobjFmod(f32, f32);
-extern void HSD_FObjStopAnimAll(void *, s32, s32, f32);
-extern void HSD_FObjInterpretAnimAll(void *, s32, s32, f32);
 extern s32 aobjEndedCount;
 extern s32 aobjRunningCount;
 typedef struct __va_list_struct {
@@ -44,8 +43,6 @@ extern void *__va_arg(va_list, int);
 
 #define va_arg(ap, t) (*((t *)__va_arg(ap, _var_arg_typeof(t))))
 
-extern void __assert(void *, int, void *);
-void *HSD_ObjAlloc(void *);
 typedef struct FBNode {
     u8 pad0[4];
     struct FBNode *next;
@@ -57,16 +54,10 @@ typedef struct FBNode {
     u8 pad1c[0x64 - 0x1C];
     void *f64;
 } FBNode;
-extern void callbackForeachFunc(void *, void *, s32, s32, s32, s32);
-extern s32 HSD_AObjLoadDesc(s32);
-void __assert(void *, int, void *);
-extern void HSD_Panic(void *, s32, void *);
 typedef struct Obj14167C { void *vt; u16 cnt; u16 pad; u16 pad8; u16 prio; } Obj14167C;
 typedef struct S13F7BC { u32 flags; f32 end_frame; void *fobjdesc; void *obj_id; } S13F7BC;
 typedef struct D13F7BC { u32 flags; u8 pad4[0x10]; void *fobj; void *hsd_obj; } D13F7BC;
-void HSD_AObjFree(s32 arg0);
 void HSD_AObjRemove(void *);
-void HSD_ObjAllocInit(void *, int, int);
 typedef struct Obj8013F8EC {
     char pad[0x14];
     void *unk14;
@@ -75,10 +66,7 @@ typedef struct Obj8013F8EC {
 void HSD_AObjRemove(void *);
 void HSD_AObjRemove(void *);
 void HSD_AObjRemove();
-s32 HSD_AObjLoadDesc(s32);
-void HSD_AObjReqAnim(void *, f32);
 void HSD_AObjInitAllocData(void) {
-    M2C_UNK HSD_ObjAllocInit(void *, M2C_UNK, M2C_UNK);
     extern char aobjAllocData[];
     HSD_ObjAllocInit(aobjAllocData, 0x1C, 4);
 }
@@ -174,7 +162,8 @@ f32 aobjFmod(f32 x, f32 m) {
 }
 
 extern f32 lbl_80201AF0;
-extern u8 lbl_801A5EF0[], lbl_801A5EFC[];
+extern u8 lbl_801A5EF0[];
+extern u8 lbl_801A5EFC[];
 
 static inline void HSD_AObjSetFlags(D13F7BC *aobj, u32 flags) {
     if (aobj != NULL) {
@@ -194,14 +183,7 @@ static inline void HSD_AObjSetFObj(D13F7BC *aobj, void *fobj) {
 }
 
 s32 HSD_AObjLoadDesc(s32 a0) {
-    extern void *HSD_AObjAlloc(void);
-    extern void HSD_AObjSetRewindFrame(void *, f32);
-    extern void HSD_AObjSetEndFrame(void *, f32);
     extern void *HSD_FObjLoadDesc(void *);
-    extern void HSD_JObjUnref(void *);
-    extern void *HSD_JObjLoadJoint(void *);
-    extern void *HSD_IDGetDataFromTable(int, void *, int);
-    extern void __assert(void *, int, void *);
     S13F7BC *arg0 = (S13F7BC *)a0;
     D13F7BC *d;
     void *r;
@@ -242,7 +224,6 @@ s32 HSD_AObjLoadDesc(s32 a0) {
 
 void HSD_AObjRemove(Obj8013F8EC *arg0) {
     void HSD_FObjRemoveAll(void *);
-    void HSD_JObjUnref(void *);
     if (arg0 != NULL) {
         if (arg0 != NULL) {
             if (arg0->unk14 != NULL) {
@@ -261,7 +242,6 @@ void HSD_AObjRemove(Obj8013F8EC *arg0) {
 }
 
 void *HSD_AObjAlloc(void) {
-    void *HSD_ObjAlloc(void *);
     extern char aobjAllocData[];
     extern M2C_UNK lbl_801FF0C0;
     extern M2C_UNK lbl_801FF0C8;
@@ -277,7 +257,6 @@ void *HSD_AObjAlloc(void) {
 }
 
 void HSD_AObjFree(s32 arg0) {
-    void HSD_ObjFree(void *, s32);
     extern char aobjAllocData[];
     if (arg0 != 0) {
         HSD_ObjFree(aobjAllocData, arg0);
@@ -304,7 +283,8 @@ void callbackForeachFunc(void *a, void *b, s32 c, s32 fn, s32 idx, s32 args) {
 }
 #pragma pop
 
-extern char lbl_801FF0C0, lbl_801FF0CC;
+extern char lbl_801FF0C0;
+extern char lbl_801FF0CC;
 
 void TObjForeachAnim(FBNode *tobj, s32 mask, s32 func, s32 type, s32 arg) {
     for (; tobj != NULL; tobj = tobj->child) {

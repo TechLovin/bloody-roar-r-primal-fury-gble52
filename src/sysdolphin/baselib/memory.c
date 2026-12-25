@@ -1,14 +1,9 @@
 /* 0x80157B9C-0x80157C30. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/memory.h"
 
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern s32 HSD_MemAlloc(s32);
-void __assert(void *, int, void *);
-void HSD_Free(void *);
-void HSD_Free(void *);
-s32 HSD_GetHeap(void);
 void HSD_Free(void *arg0) {
     OSFreeToHeap(HSD_GetHeap(), arg0);
 }

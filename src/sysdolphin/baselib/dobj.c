@@ -1,15 +1,13 @@
 /* 0x801391C8-0x801398E0. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/aobj.h"
+#include "sysdolphin/baselib/class.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/dobj.h"
+#include "sysdolphin/baselib/mobj.h"
+#include "sysdolphin/baselib/pobj.h"
 
-extern void HSD_AObjInterpretAnim();
-extern void HSD_DObjAnimAll();
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern void HSD_Panic(void *, s32, void *);
 extern void OSReport(const char *, ...);
-extern void __assert(void *, int, void *);
-void __assert(void *, int, void *);
-extern void HSD_Panic(void *, s32, void *);
 typedef struct Obj80139708 {
     void **vt;
     struct Obj80139708 *next;
@@ -58,7 +56,6 @@ void HSD_DObjAddAnimAll(void *a, void *b, void *c) {
 
 void HSD_DObjReqAnimAllByFlags(void *a, s32 arg1, f32 farg0) {
     void HSD_PObjReqAnimAllByFlags(s32, s32, f32);
-    void HSD_MObjReqAnimByFlags(s32, s32, f32);
     void *p;
     if (a == NULL) {
         return;
@@ -66,15 +63,12 @@ void HSD_DObjReqAnimAllByFlags(void *a, s32 arg1, f32 farg0) {
     for (p = a; p != NULL; p = M2C_FIELD(p, void **, 4)) {
         if (p != NULL) {
             HSD_PObjReqAnimAllByFlags(M2C_FIELD(p, s32 *, 0xC), arg1, farg0);
-            HSD_MObjReqAnimByFlags(M2C_FIELD(p, s32 *, 8), arg1, farg0);
+            HSD_MObjReqAnimByFlags((void *) M2C_FIELD(p, s32 *, 8), arg1, farg0);
         }
     }
 }
 
 void HSD_DObjAnimAll(void *arg0) {
-    extern void HSD_AObjInterpretAnim(s32, void *, s32);
-    extern void HSD_PObjAnimAll(void *);
-    extern void HSD_MObjAnim(void *);
     void *p;
     if (arg0 != NULL) {
         for (p = arg0; p != NULL; p = ((void **)p)[1]) {
@@ -109,10 +103,6 @@ static inline void DObjModifyFlags(DObj *dobj, u32 flags, u32 mask) {
 
 s32 DObjLoad(u8 *arg0, u8 *arg1) {
     extern void OSReport(const char *, ...);
-    extern void HSD_Panic(void *, s32, void *);
-    extern void **HSD_DObjLoadDesc(void **);
-    extern void **HSD_MObjLoadDesc(void **);
-    extern void **HSD_PObjLoadDesc(void **);
     extern char lbl_801A53E8[];
     extern M2C_UNK lbl_801FF030;
     extern M2C_UNK lbl_801FF038;
@@ -142,10 +132,6 @@ s32 DObjLoad(u8 *arg0, u8 *arg1) {
 }
 
 void **HSD_DObjLoadDesc(void **arg0) {
-    extern u32 hsdSearchClassInfo();
-    extern void **hsdNew();
-    extern void **HSD_DObjAlloc();
-    extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     extern M2C_UNK lbl_801FF030;
     extern M2C_UNK lbl_801FF03C;
     void **var_r31;
@@ -153,10 +139,10 @@ void **HSD_DObjLoadDesc(void **arg0) {
     if (arg0 == NULL) {
         return NULL;
     }
-    if ((*arg0 == NULL) || (hsdSearchClassInfo(*arg0) == 0U)) {
+    if ((*arg0 == NULL) || (hsdSearchClassInfo((s32) *arg0) == 0U)) {
         var_r31 = HSD_DObjAlloc();
     } else {
-        var_r31 = hsdNew();
+        var_r31 = (void **) hsdNew();
         if (var_r31 == NULL) {
             __assert(&lbl_801FF030, 0x181, &lbl_801FF03C);
         }
@@ -178,15 +164,13 @@ void HSD_DObjRemoveAll(void **arg0) {
 }
 
 void *HSD_DObjAlloc(void) {
-    extern void *hsdNew();
-    extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     extern char hsdDObj[];
     extern M2C_UNK lbl_801FF030;
     extern M2C_UNK lbl_801FF03C;
     extern char *dobjDefaultClass;
     void *var_r31;
 
-    var_r31 = hsdNew(dobjDefaultClass ? dobjDefaultClass : hsdDObj);
+    var_r31 = (void *) hsdNew(dobjDefaultClass ? dobjDefaultClass : hsdDObj);
     if (var_r31 == NULL) {
         __assert(&lbl_801FF030, 0x214, &lbl_801FF03C);
     }
@@ -205,7 +189,6 @@ void HSD_DObjResolveRefsAll(void **arg0, void **arg1) {
 }
 
 void dobjCountPolygons(void *arg0, s32 *arg1, s32 *arg2) {
-    extern void pobjCountPolygons(s32, s32 *, s32 *);
     s32 sp18;
     s32 sp14;
     s32 a = 0;
@@ -227,15 +210,7 @@ void dobjCountPolygons(void *arg0, s32 *arg1, s32 *arg2) {
 extern char hsdDObj[];
 extern char hsdClass[];
 extern u32 dobjDefaultClass;
-void hsdInitClassInfo(void *, void *, void *, void *, int, int);
-void HSD_MObjRemove(void **);
-void HSD_PObjRemoveAll(void *);
 void HSD_AObjRemove(void *);
-void HSD_MObjSetCurrent(s32);
-s32 DObjLoad(u8 *, u8 *);
-void HSD_DObjDisp(void *self, int a, int b, u32 c);
-void DObjRelease(void *self);
-void DObjAmnesia(u32 self);
 void HSD_DObjDisp(void *arg, int a, int b, u32 c) {
     Node80139708 *self = arg;
     Obj80139708 *p;
@@ -265,9 +240,6 @@ void DObjRelease(void *self) {
 
 extern char hsdDObj[];
 extern u32 dobjDefaultClass;
-void HSD_DObjDisp(void *self, int a, int b, u32 c);
-void DObjRelease(void *self);
-void DObjAmnesia(u32 self);
 void DObjAmnesia(u32 self) {
     if (self == dobjDefaultClass) {
         dobjDefaultClass = 0;

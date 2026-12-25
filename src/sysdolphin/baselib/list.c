@@ -1,26 +1,17 @@
 /* 0x80157890-0x80157B58. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/list.h"
+#include "sysdolphin/baselib/objalloc.h"
 
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-void *HSD_ObjAlloc(void *);
-extern int HSD_SListAppendList(int *arg0, int *arg1);
-void __assert(void *, int, void *);
 typedef struct ListNode80164 {
     struct ListNode80164 *next;
     u32 *data;
 } ListNode80164;
 extern ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *, void *);
-void HSD_ObjAllocInit(void *, int, int);
-void HSD_ObjFree(void *, s32);
-void *HSD_ObjAlloc(void *a0);
-void HSD_ObjFree(void *a0, s32 a1);
-void HSD_ObjAllocInit(void *arg0, int arg1, int arg2);
 void HSD_ListInitAllocData(void) {
     extern char slistAllocData[];
     extern char dlistAllocData[];
-    void HSD_ObjAllocInit(void *, int, int);
     HSD_ObjAllocInit(slistAllocData, 8, 4);
     HSD_ObjAllocInit(dlistAllocData, 0xC, 4);
 }
@@ -53,7 +44,6 @@ int HSD_SListAllocAndAppend(void *arg0, int arg1) {
     return HSD_SListAppendList(arg0, (int *)list);
 }
 
-s32 *HSD_SListPrependList(s32 arg0, s32 *arg1);
 
 ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *arg0, void *arg1) {
     extern char slistAllocData[];
@@ -96,14 +86,13 @@ s32 *HSD_SListPrependList(s32 arg0, s32 *arg1) {
     return arg1;
 }
 
-s32 HSD_SListRemove(s32 *arg0) {
+void *HSD_SListRemove(s32 *arg0) {
     extern char slistAllocData[];
-    void HSD_ObjFree(void *, s32);
     s32 v;
     if (arg0 != NULL) {
         v = *arg0;
         HSD_ObjFree(slistAllocData, (s32)arg0);
-        return v;
+        return (void *) v;
     }
     return 0;
 }

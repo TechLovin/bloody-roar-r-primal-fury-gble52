@@ -1,7 +1,13 @@
 /* 0x800D8D78-0x800DB7BC. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_800C5380.h"
+#include "auto/text_800DB7BC.h"
+#include "sysdolphin/baselib/psappsrt.h"
+#include "sysdolphin/baselib/psinterpret.h"
+#include "sysdolphin/baselib/random.h"
 
-extern u32 HSD_Rand();
 typedef struct E59AC_Node { struct E59AC_Node *unk0; struct E59AC_Node *unk4; void *unk8; void *unkC; } E59AC_Node;
 typedef struct E59AC {
     s32 unk0; s32 unk4; s32 unk8; E59AC_Node *unkC; E59AC_Node *unk10; s32 unk14; s32 *unk18; s32 unk1C;
@@ -33,23 +39,15 @@ typedef struct { u8 pad[0x38]; E_DAA08 *e; } B_DAA08;
 typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
 typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-extern s32 txgLoad(s32, s32);
 extern f32 *sinTable;
 extern u8 sysWork[];
 extern s16 optionData[];
 extern f32 *sinTable;
 extern f32 *sinTable;
 extern s16 dbgOptions[];
-s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
-s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 optionData[];
 extern s16 dbgOptions[];
-extern u32 HSD_Rand();
-extern u32 HSD_Rand();
-extern s32 txgLoad(s32, s32);
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-void vecFromPolar(f32 *out, s32 x, s32 y);
-void vecFromPolarX(f32 *out, s32 x, s32 y);
 s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
 extern void (*fxStartFuncs[])(s32, s32, s32);
 
@@ -183,7 +181,6 @@ s32 *fxSendJointNumber(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 3;
 }
 
-extern void vecFromPolarX(f32 *, s32, s32);
 u8 *fxSendJointAlpha(void *arg0, u8 *arg1, u8 *arg2) {
     u8 *g;
     s32 t;
@@ -328,7 +325,6 @@ void *fxStartTrail(void *unused, u8 *arg0, u8 *arg1) {
     return arg1 + 0x38;
 }
 
-extern void *fxFlareCreate();
 void *fxStartFlare(void *arg0, s32 arg1, void *arg2) {
     s32 *p = (s32 *)(*(s32 *)((u8 *)*(void **)((u8 *)arg0 + 0x10) + 0x5c) + *(s32 *)arg2);
     u8 *o;
@@ -374,7 +370,6 @@ void *fxStartFlare(void *arg0, s32 arg1, void *arg2) {
     return (u8 *)arg2 + 0x10;
 }
 
-extern void *fxTrailMultiCreate(void *, s32, s32, s32, s32, s32);
 /* effect made of several parts (created by fxTrailMultiCreate) and its description in the data */
 typedef struct EffPartDef {
     s32 joint;
@@ -691,7 +686,6 @@ s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
     return p;
 }
 
-extern u8 *fxTrailBoltCreate(s32, s32, u8 *, s32, s32, s32);
 
 #pragma push
 #pragma inline_depth(0)
@@ -1037,8 +1031,6 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
     extern s32 modelGetMappedPart(void *, void *, s32);
     extern u8 *psStartGenerator(s32, s32, s32);
     extern u8 *psStartGeneratorJObj(s32, s32, s32, s32);
-    extern u8 *psAddGeneratorAppSRT_begin(u8 *, s32);
-    extern void psSetUserFunc(u8 *, u32);
     extern void PSMTXMultVecSR(u8 *, f32 *, f32 *);
     extern u32 parUserFuncs[];
     u8 *mtx;
@@ -1163,16 +1155,16 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
         appGen = psStartGenerator(0, p[2], p[3]);
         switch (sub) {
         case 0:
-            srt = psAddGeneratorAppSRT_begin(appGen, 1);
+            srt = (u8 *) psAddGeneratorAppSRT_begin(appGen, 1);
             break;
         case 1:
-            srt = psAddGeneratorAppSRT_begin(appGen, 0);
+            srt = (u8 *) psAddGeneratorAppSRT_begin(appGen, 0);
             break;
         case 2:
-            srt = psAddGeneratorAppSRT_begin(appGen, 0);
+            srt = (u8 *) psAddGeneratorAppSRT_begin(appGen, 0);
             break;
         case 3:
-            srt = psAddGeneratorAppSRT_begin(appGen, 1);
+            srt = (u8 *) psAddGeneratorAppSRT_begin(appGen, 1);
             break;
         }
         *(f32 *)(srt + 8) = *(f32 *)(mtx + 0xC);
@@ -1266,7 +1258,6 @@ s32 *fxSendJointFour(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 5;
 }
 
-void *fxTrailParticleCreate(char *, s32, s32, s32);
 void *fxStartTrailParticle(void *unused, char *arg0, s32 *arg1) {
     s32 kind = arg1[0];
     s32 *p = arg1 + 1;

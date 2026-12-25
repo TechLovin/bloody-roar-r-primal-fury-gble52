@@ -1,18 +1,16 @@
 /* 0x80036294-0x80036D40. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_80036294.h"
+#include "auto/text_8008DFB4.h"
+#include "game/gl_shad.h"
 
-s32 sndRequest(s32, s32, s32, s32);
-void gaugeSetMax(char *, int);
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
 extern s16 optionData[];
-s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
-s32 dbgPrintf(const char *fmt, ...);
-void chrRumble(void *arg0, int arg1, int arg2);
 extern s16 optionData[];
-void lifeRecover(char *arg0, s32 arg1);
 void gaugeAdd(u8 *arg0, s32 arg1) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
     s32 cur;
@@ -200,7 +198,7 @@ s32 lifeUpdate(u8 *arg0, s32 arg1) {
     return ret;
 }
 
-void gaugeAddMiss(char *arg0) {
+void gaugeAddMiss(char *arg0, s32 unused1) {
     s32 flags = *(s32 *)(arg0 + 0x134);
     if ((flags & 0x800) && !(*(s32 *)(arg0 + 0x20) & 0xF0) && !(flags & 0x8000)) {
         *(s32 *)(arg0 + 0x264) += (*(s32 *)(arg0 + 0x27C) * 0x3C) / 8;

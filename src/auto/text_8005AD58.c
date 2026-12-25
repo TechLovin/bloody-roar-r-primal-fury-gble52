@@ -1,16 +1,33 @@
 /* 0x8005AD58-0x8005C244. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "dolphin/os.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8000B108.h"
+#include "auto/text_8000C1BC.h"
+#include "auto/text_8000D294.h"
+#include "auto/text_8000DDBC.h"
+#include "auto/text_8000EBC4.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_80022F58.h"
+#include "auto/text_8002E124.h"
+#include "auto/text_8003B800.h"
+#include "auto/text_8005A7A4.h"
+#include "auto/text_8005AD58.h"
+#include "auto/text_8005C244.h"
+#include "auto/text_8006BDA8.h"
+#include "auto/text_8006BEF8.h"
+#include "auto/text_8008DFB4.h"
+#include "auto/text_800B083C.h"
+#include "auto/text_800E7A18.h"
+#include "game/d_put.h"
+#include "game/mc_main.h"
+#include "game/saho_par.h"
+#include "sysdolphin/baselib/controller.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/random.h"
 
-extern s32 mcRunSave(s32);
-extern u32 HSD_Rand();
-extern void textPutPos(s16, s16);
-extern void textPutColor(u32);
-s32 taskSendAll(s32 n);
-s32 bootRun(s32 arg0);
-s32 titleRun(s32 arg0);
-s32 gameRun(s32 arg0);
-s32 movieGetState(void);
 extern u8 lbl_80180DC8[];
 extern char lbl_801FE530;
 typedef struct DebugMenu {
@@ -24,80 +41,42 @@ typedef struct DebugMenu {
 } DebugMenu;
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-extern s32 txgLoad(s32, s32);
-extern s32 sndLoadCommonBanks();
-extern void mcLoadTexture(s32, s32);
 extern u32 padAll[];
-extern s32 packOpen(void *, s32);
-extern s32 packClose(s32);
-s32 *taskCreate(s32, void *, s32);
 extern u8 sysWork[];
 extern s16 optionData[];
-void frameLoopBegin(void);
-void frameLoopEnd(void);
-u8 frameWait(void);
-void frameRender(void);
-void framePresent(void);
-void frameInit(void);
-void frameExit(void);
-s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-void taskRunAll(void);
-void taskRunLists(s32 a, s32 b);
-s32 taskSendAll(s32 arg0);
-void taskDelete();
-void padUpdate(void);
-void pauseInit(s32 arg0);
-void pauseExit(void);
-void dbgReportStats(s32 arg0);
-s32 fileUpdate(void);
-s32 fileReqLoadAram(s32 arg0, s32 arg1);
-s32 packLoad(void *arg0, s32 flags);
-s32 packOpen(void *arg0, s32 flags);
-s32 packClose(s32 arg0);
-s32 assetFreeByFlags(u32 arg0, u32 arg1);
-s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 optionData[];
-void gamePreload(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
-extern void fightCreate(void);
-extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
-extern void fightCreate();
-void gameStartSelect(s32 a, s32 b);
-extern s32 taskSendAll(s32);
-extern void textPutPos(s16, s16);
-extern void textPutColor(u32);
-void fightCreate(void);
-extern void fadeStart(s16, u16);
-extern void fadeFromTo(u32, f32, f32, f32);
-void textPutFlagsOr(u32);
-void textPutColor(u32);
-void textPutSize(u8, u8);
-void textPutPos(s16, s16);
-void textPutString(const char *);
-void textPutFlagsAnd(u32);
-void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-extern u32 HSD_Rand();
-extern u32 HSD_Rand();
-extern s32 packOpen(void *, s32);
 extern char mainHeap[];
 extern u8 padStates[][0x40];
 extern s16 dbgOptions[];
-extern char lbl_801FE488, lbl_801FE490, lbl_801FE498, lbl_801FE4A0, lbl_801FE4A8, lbl_801FE4B0;
-extern char lbl_801FE4B8, lbl_801FE4C0, lbl_801FE4C8, lbl_801FE4D0, lbl_801FE4D8, lbl_801FE4E0;
-extern char lbl_801FE4E8, lbl_801FE4F0, lbl_801FE4F8, lbl_801FE500, lbl_801FE508, lbl_801FE510;
-extern char lbl_801FE518, lbl_801FE520, lbl_801FE528, lbl_801FE534, lbl_801FE53C;
-extern char lbl_801FE544, lbl_801FE54C;
-s32 dbgPrintf(const char *fmt, ...);
-s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
+extern char lbl_801FE488;
+extern char lbl_801FE490;
+extern char lbl_801FE498;
+extern char lbl_801FE4A0;
+extern char lbl_801FE4A8;
+extern char lbl_801FE4B0;
+extern char lbl_801FE4B8;
+extern char lbl_801FE4C0;
+extern char lbl_801FE4C8;
+extern char lbl_801FE4D0;
+extern char lbl_801FE4D8;
+extern char lbl_801FE4E0;
+extern char lbl_801FE4E8;
+extern char lbl_801FE4F0;
+extern char lbl_801FE4F8;
+extern char lbl_801FE500;
+extern char lbl_801FE508;
+extern char lbl_801FE510;
+extern char lbl_801FE518;
+extern char lbl_801FE520;
+extern char lbl_801FE528;
+extern char lbl_801FE534;
+extern char lbl_801FE53C;
+extern char lbl_801FE544;
+extern char lbl_801FE54C;
 void optionsInit();
-void optionsApply();
-void fcacheClear(void);
 void F_SetMode(s32 arg0);
-void dbgPrintMemory(void);
 s32 heapCountFree(void *arg0);
 s32 heapCountUsed(s32 arg0);
-int taskGetCount(void);
-s32 fcacheGetCount(void);
-void dbgPrintPad(char *arg0);
 typedef struct SysWork {
     u8 pad0[0x3C];
     u32 padCount;
@@ -110,7 +89,7 @@ typedef struct SysWork {
 static inline void setCountry(s32 country) {
     *(s32 *)(sysWork + 0x1364) = country;
     optionsInit(optionData);
-    optionsApply(optionData);
+    optionsApply((u8 *) optionData);
 }
 
 static inline void setLanguage(s32 language) {
@@ -392,24 +371,6 @@ s32 bootLoadTask(s32 *w, u32 arg1) {
 }
 
 s32 bootRun(s32 arg0) {
-    extern void bootLoadTask(void);
-    extern void frameLoopBegin(void);
-    extern void frameLoopEnd(void);
-    extern void frameWait(void);
-    extern void frameRender(void);
-    extern void framePresent(void);
-    extern void frameInit(s32);
-    extern void frameExit(void);
-    extern void taskRunAll(void);
-    extern void taskRunLists(s32, s32);
-    extern void taskSendAll(s32);
-    extern void padUpdate(void);
-    extern void fileUpdate(s32);
-    extern void assetFreeByFlags(s32, s32);
-    extern void drawInit(s32, s32);
-    extern void drawExit(void);
-    extern u8 HSD_PadGetRawQueueCount(void);
-    extern void HSD_GObj_RunProcs(void);
 
     switch (arg0) {
     case 1:
@@ -463,9 +424,6 @@ s32 demoTask(s32 *p, u32 arg1) {
     s32 s0, s1, s2;
     s32 t;
     u8 *g;
-    extern void fightCreate();
-    extern void fadeSetHold(s16);
-    extern u8 fadeGetDone(void);
     if (arg1 != 0) {
         if (arg1 & 1) {
             p[0] = 0xD;
@@ -568,33 +526,6 @@ s32 demoTask(s32 *p, u32 arg1) {
 }
 
 s32 titleRun(s32 arg0) {
-    extern void dbgReportStats(s32);
-    extern void fn_800C9A68(void);
-    extern void drawInit(s32, s32);
-    extern void pauseInit(s32);
-    extern void frameInit(s32);
-    extern void frameLoopBegin(void);
-    extern void *titleCreate(s32);
-    extern void demoTask(void);
-    extern s32 *taskCreate(s32, void *, s32);
-    extern void rankViewCreate(s32);
-    extern s32 movieGetState(void);
-    extern u8 HSD_PadGetRawQueueCount(void);
-    extern void padUpdate(void);
-    extern void taskRunLists(s32, s32);
-    extern void HSD_GObj_RunProcs(void);
-    extern void frameWait(void);
-    extern void fileUpdate(s32);
-    extern void frameRender(void);
-    extern void framePresent(void);
-    extern void taskSendAll(s32);
-    extern void taskRunAll(void);
-    extern void frameLoopEnd(void);
-    extern void frameExit(void);
-    extern void pauseExit(void);
-    extern void drawExit(void);
-    extern void fn_800C9A6C(void);
-    extern void assetFreeByFlags(s32, s32);
     s32 *p;
 
     dbgReportStats(0);
@@ -649,32 +580,6 @@ s32 titleRun(s32 arg0) {
 }
 
 s32 gameRun(s32 arg0) {
-    extern void frameInit(s32);
-    extern void dbgReportStats(s32);
-    extern void fn_800C9A68(void);
-    extern void drawInit(s32, s32);
-    extern void pauseInit(s32);
-    extern void frameLoopBegin(void);
-    extern void gameStartSelect(s32, s32);
-    extern s32 movieGetState(void);
-    extern u8 HSD_PadGetRawQueueCount(void);
-    extern void padUpdate(void);
-    extern void taskRunLists(s32, s32);
-    extern void HSD_GObj_RunProcs(void);
-    extern void frameWait(void);
-    extern void fileUpdate(s32);
-    extern void frameRender(void);
-    extern void framePresent(void);
-    extern void taskSendAll(s32);
-    extern void taskRunAll(void);
-    extern void unlockRun(s32);
-    extern void mcRunSave(s32);
-    extern void frameLoopEnd(void);
-    extern void frameExit(void);
-    extern void pauseExit(void);
-    extern void drawExit(void);
-    extern void fn_800C9A6C(void);
-    extern void assetFreeByFlags(s32, s32);
     u8 *g;
 
     dbgReportStats(0);

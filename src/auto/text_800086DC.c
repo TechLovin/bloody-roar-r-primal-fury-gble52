@@ -2,6 +2,10 @@
 #include "common.h"
 #include <dolphin/gx/GXStruct.h>
 #include <dolphin/gx/GXVert.h>
+#include "auto/text_800086DC.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/pobj.h"
+#include "sysdolphin/baselib/state.h"
 
 void GXBegin(u32, u32, u16);
 typedef struct {
@@ -14,7 +18,6 @@ typedef struct {
 
 #define va_start_(ap, fmt) __builtin_va_info(&ap)
 
-extern void dbgTextExit(void);
 typedef struct Obj8958 { int flags; int b; int count; int max; int entries; int next; f32 cursorX; f32 cursorY; f32 marginX; f32 offsetY; f32 charWidth; f32 charHeight; u8 lineWidth; u8 red; u8 green; u8 blue; u8 alpha; } Obj8958;
 extern char mainHeap[];
 Obj8958 dbgText;
@@ -22,7 +25,10 @@ typedef struct Ent8D70 { s32 next, kind, x, y, color; f32 charWidth, charHeight;
 extern int heapAlloc();
 extern void vsprintf(void *, const char *, void *);
 typedef struct EN8EC4 { struct EN8EC4 *next; int kind; int x; int y; int color; } EN8EC4;
-extern f32 dbgSavedX, dbgSavedY, dbgSavedMarginX, dbgSavedOffsetY;
+extern f32 dbgSavedX;
+extern f32 dbgSavedY;
+extern f32 dbgSavedMarginX;
+extern f32 dbgSavedOffsetY;
 extern int dbgTextColors[];
 
 static inline int hexnib(u8 c) {
@@ -40,9 +46,6 @@ static inline int hexnib(u8 c) {
 
 typedef struct { char pad[0x18]; f32 lh; } A2_9420;
 s32 dbgDrawString(char *str, GXColor col, Ent8D70 *e);
-void dbgSetupGX(void);
-extern s32 dbgPrintf(const char *, ...);
-extern void dbgTextExit(void);
 void heapFree();
 int heapAlloc();
 
@@ -264,12 +267,6 @@ void dbgSetupGX(void) {
     M2C_UNK GXSetVtxAttrFmt(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK GXLoadPosMtxImm(M2C_UNK *, M2C_UNK);
     M2C_UNK GXSetCurrentMtx(M2C_UNK);
-    M2C_UNK HSD_SetupRenderMode(M2C_UNK);
-    M2C_UNK HSD_StateSetLineWidth(u8, M2C_UNK);
-    M2C_UNK HSD_StateSetPointSize(u8, M2C_UNK);
-    M2C_UNK HSD_CObjGetViewingMtx(M2C_UNK, M2C_UNK *);
-    M2C_UNK HSD_CObjGetCurrent();
-    M2C_UNK HSD_ClearVtxDesc();
     M2C_UNK sp8[12];
 
     HSD_ClearVtxDesc();

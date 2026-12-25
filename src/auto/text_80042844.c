@@ -1,11 +1,22 @@
 /* 0x80042844-0x80046AE8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_80010120.h"
+#include "auto/text_8003D61C.h"
+#include "auto/text_80042844.h"
+#include "auto/text_80046AE8.h"
+#include "game/d_put.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/random.h"
 
 extern f32 lbl_8020070C;
 extern f64 lbl_80200728;
 extern f64 lbl_80200730;
 extern f32 PSVECMag(void *);
-extern u32 HSD_Rand();
 
 #define CG(o) M2C_FIELD(padStates, f32 *, o)
 
@@ -33,7 +44,6 @@ static inline void fightCamGetTargetMtx_cross(Vec_E1D48 *a, Vec_E1D48 *b, Vec_E1
     o->z = a->x * b->y - a->y * b->x;
 }
 
-extern void fightCamShake(s32, s32);
 
 #define F43(o) (*(f32 *)(p + (o)))
 
@@ -44,7 +54,6 @@ extern f32 lbl_80200708;
 extern f32 lbl_8020070C;
 extern f32 PSVECMag(void *);
 extern f32 PSVECDistance(f32 *, f32 *);
-s32 taskSendAll(s32 n);
 typedef struct Fn4463C {
     u32 flags;
     char pad04[0x34];
@@ -56,33 +65,17 @@ extern f32 lbl_80200708;
 extern f32 lbl_8020070C;
 extern f32 lbl_80200710;
 extern f32 lbl_80200714;
-extern s32 GObj_Create(s32, s32, s32);
-extern void gobjSetObj(s32, s32, s32);
 extern f32 *sinTable;
-extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
 extern s16 pauseState[];
 extern void PSMTXIdentity(void *);
-s32 mathAtan2(f32 x, f32 y);
-void vecGetYaw(void *arg0);
-void vecGetPitch(void *arg0);
 extern f32 *sinTable;
-void vecFromAnglesScaled(f32 *out, s32 x, s32 y, f32 scale);
 extern f32 *sinTable;
 extern s16 dbgOptions[];
-s32 taskSendAll(s32 arg0);
-s32 dbgPrintf(const char *fmt, ...);
-void camGXProc(u8 *arg0);
 void PSMTXIdentity(void *);
 extern s16 dbgOptions[];
 extern u8 padStates[];
-extern s32 taskSendAll(s32);
 extern f32 PSVECMag(void *);
-extern f32 stageGetGroundY(s32);
-s32 chrFindOther(s32 a0, s32 arg1);
-s32 chrCount(s32 unused);
-extern u32 HSD_Rand();
-extern u32 HSD_Rand();
 extern f32 PSVECDistance(f32 *, f32 *);
 void fightCamInit(s32 *p) {
     f32 *f = (f32 *)p;
@@ -138,11 +131,7 @@ void PSVECSubtract(s32, void *, void *);
 void PSVECNormalize(void *, void *);
 f32 PSVECMag(void *);
 void PSVECScale(void *, void *, f32);
-s32 chrCount(s32);
-s32 chrFindOther(s32, s32);
 void fightCamFindTargets(s32 arg0) {
-    s32 chrCount(s32);
-    s32 chrFindOther(s32, s32);
     s32 *p;
     s32 i;
     *(s32 *)(arg0 + 0x7C) = chrCount(0);
@@ -403,7 +392,6 @@ static inline void camPan(Camera430E8 *cam, f32 x, f32 y) {
 }
 
 void fightCamDebugMove(Camera430E8 *cam) {
-    void fightCamOrbit(s32, f32, f32);
 
     if (!(cam->flags & 0x20)) {
         camZoom(cam, CAM_PADS[1].stickY);
@@ -551,9 +539,8 @@ void fightCamInterp(f32 *out, f32 *a, f32 *b, s32 t0, s32 t1, s32 mode, s32 t)
     }
 }
 
-void fightCamUpdateScript(char *p) {
+void fightCamUpdateScript(char *p, s32 unused1) {
     extern void fightCamGetTargetMtx(void *, s32, s32, s32, s32);
-    extern void fightCamInterp(void *, void *, void *, s32, s32, s32, s32);
     extern void PSMTXMultVec(void *, void *, void *);
     extern f32 lbl_80200754;
     if (W43(0x50) & 0x100) {
@@ -584,7 +571,7 @@ void fightCamUpdateScript(char *p) {
             }
         }
         if (W43(0x50) & 2) {
-            fightCamInterp(p + 0xa4, p + 0xe0, p + 0xf8, W43(0x5c), W43(0x64), W43(0x6c), W43(0x74));
+            fightCamInterp((f32 *) (p + 0xa4), (f32 *) (p + 0xe0), (f32 *) (p + 0xf8), W43(0x5c), W43(0x64), W43(0x6c), W43(0x74));
             if (W43(0x74) < W43(0x64)) {
                 W43(0x74) = W43(0x74) + 1;
             } else {
@@ -619,7 +606,7 @@ void fightCamUpdateScript(char *p) {
             }
         }
         if (W43(0x50) & 0x20) {
-            fightCamInterp(p + 0xb0, p + 0xec, p + 0x104, W43(0x60), W43(0x68), W43(0x70), W43(0x78));
+            fightCamInterp((f32 *) (p + 0xb0), (f32 *) (p + 0xec), (f32 *) (p + 0x104), W43(0x60), W43(0x68), W43(0x70), W43(0x78));
             if (W43(0x78) < W43(0x68)) {
                 W43(0x78) = W43(0x78) + 1;
             } else {
@@ -658,8 +645,6 @@ typedef struct CamDebug {
 
 /* Print the direction and distance of a point seen from the camera's matrix. */
 static inline void camPrintDir(CamDebug *cam, CamVec *v, char *fmt) {
-    extern s32 vecGetYaw(void *);
-    extern s32 vecGetPitch(void *);
     extern void PSMTXTranspose(void *, void *);
     extern void PSMTXMultVecSR(void *, void *, void *);
     CamVec d;
@@ -682,8 +667,6 @@ static inline void camPrintDir(CamDebug *cam, CamVec *v, char *fmt) {
 
 void fightCamDebugDraw(CamDebug *cam, s32 arg1) {
     extern char jumptable_8017F3D0[];
-    extern void dbgDrawAxes(void *, void *, f32);
-    extern void primAddLine(f32 *, f32 *, s32, s32, s8, s32);
     char *s = jumptable_8017F3D0;
     f32 a[3];
     f32 b[3];
@@ -718,7 +701,6 @@ void fightCamDebugDraw(CamDebug *cam, s32 arg1) {
 
 s32 fightCamCheckTargets(Fn4463C *a, char *b, char *c) {
     extern void fightCamReset(void *, s32);
-    extern u32 HSD_Rand();
     extern f32 lbl_80200758;
     extern f32 lbl_80200760;
     extern f32 lbl_8020076C;
@@ -1090,7 +1072,6 @@ void fightCamSetMode(void *arg0, s32 arg1) {
 
 void fightCamRun(s32 *p, s32 arg1) {
     extern void fightCamDebugMove(void *, s32);
-    extern void fightCamUpdateScript(void *, s32);
     extern void fightCamDebugDraw(void *, s32);
     extern void fightCamUpdate(void *, s32);
     extern void fightCamReset(void *, s32);
@@ -1137,7 +1118,7 @@ void fightCamRun(s32 *p, s32 arg1) {
             fightCamDebugMove(p, arg1);
             break;
         case 2:
-            fightCamUpdateScript(p, arg1);
+            fightCamUpdateScript((char *) p, arg1);
             break;
         case 3:
             fightCamUpdate(p, arg1);
@@ -1147,20 +1128,12 @@ void fightCamRun(s32 *p, s32 arg1) {
 }
 
 void fightCamApply(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 farg0) {
-    void HSD_CObjGetInterest(void *, V3_455E8 *);
-    void HSD_CObjSetInterest(void *, V3_455E8 *);
-    void HSD_CObjGetEyePosition(void *, V3_455E8 *);
-    void HSD_CObjSetEyePosition(void *, V3_455E8 *);
-    f32 HSD_CObjGetRoll(void *);
-    void HSD_CObjSetRoll(void *, f32);
-    f32 HSD_CObjGetFov(void *);
-    void HSD_CObjSetFov(void *, f32);
     f32 t;
     V3_455E8 *dp;
     V3_455E8 b, a, d;
 
     dp = &d;
-    HSD_CObjGetEyePosition(arg0, &a);
+    HSD_CObjGetEyePosition(arg0, (s32) &a);
     dp->x = ((V3_455E8 *)arg1)->x - a.x;
     dp->y = ((V3_455E8 *)arg1)->y - a.y;
     dp->z = ((V3_455E8 *)arg1)->z - a.z;
@@ -1170,7 +1143,7 @@ void fightCamApply(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 f
     a.x += dp->x;
     a.y += dp->y;
     a.z += dp->z;
-    HSD_CObjGetInterest(arg0, &b);
+    HSD_CObjGetInterest(arg0, (s32) &b);
     dp->x = ((V3_455E8 *)arg2)->x - b.x;
     dp->y = ((V3_455E8 *)arg2)->y - b.y;
     dp->z = ((V3_455E8 *)arg2)->z - b.z;
@@ -1183,8 +1156,8 @@ void fightCamApply(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 f
     if (a.x == b.x && a.y == b.y && a.z == b.z) {
         a.y += 0.010000000149011612;
     }
-    HSD_CObjSetEyePosition(arg0, &a);
-    HSD_CObjSetInterest(arg0, &b);
+    HSD_CObjSetEyePosition(arg0, (s32) &a);
+    HSD_CObjSetInterest(arg0, (s32) &b);
     t = HSD_CObjGetRoll(arg0);
     HSD_CObjSetRoll(arg0, farg0 * (9.58738019107841e-05f * arg3 - t) + t);
     t = HSD_CObjGetFov(arg0);
@@ -1192,14 +1165,6 @@ void fightCamApply(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 f
 }
 
 void fightCamApplyZoom(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 farg0) {
-    void HSD_CObjGetInterest(void *, V3_455E8 *);
-    void HSD_CObjSetInterest(void *, V3_455E8 *);
-    void HSD_CObjGetEyePosition(void *, V3_455E8 *);
-    void HSD_CObjSetEyePosition(void *, V3_455E8 *);
-    f32 HSD_CObjGetRoll(void *);
-    void HSD_CObjSetRoll(void *, f32);
-    f32 HSD_CObjGetFov(void *);
-    void HSD_CObjSetFov(void *, f32);
     f32 t;
     f32 dist;
     f32 r;
@@ -1207,7 +1172,7 @@ void fightCamApplyZoom(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f
     V3_455E8 b, a, d;
 
     dp = &d;
-    HSD_CObjGetEyePosition(arg0, &a);
+    HSD_CObjGetEyePosition(arg0, (s32) &a);
     dp->x = ((V3_455E8 *)arg1)->x - a.x;
     dp->y = ((V3_455E8 *)arg1)->y - a.y;
     dp->z = ((V3_455E8 *)arg1)->z - a.z;
@@ -1217,7 +1182,7 @@ void fightCamApplyZoom(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f
     a.x += dp->x;
     a.y += dp->y;
     a.z += dp->z;
-    HSD_CObjGetInterest(arg0, &b);
+    HSD_CObjGetInterest(arg0, (s32) &b);
     dp->x = ((V3_455E8 *)arg2)->x - b.x;
     dp->y = ((V3_455E8 *)arg2)->y - b.y;
     dp->z = ((V3_455E8 *)arg2)->z - b.z;
@@ -1230,8 +1195,8 @@ void fightCamApplyZoom(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f
     if (a.x == b.x && a.y == b.y && a.z == b.z) {
         a.y += 0.010000000149011612;
     }
-    HSD_CObjSetEyePosition(arg0, &a);
-    HSD_CObjSetInterest(arg0, &b);
+    HSD_CObjSetEyePosition(arg0, (s32) &a);
+    HSD_CObjSetInterest(arg0, (s32) &b);
     t = HSD_CObjGetRoll(arg0);
     HSD_CObjSetRoll(arg0, farg0 * (9.58738019107841e-05f * arg3 - t) + t);
     dist = PSVECDistance((f32 *)arg1, (f32 *)arg2);
@@ -1249,10 +1214,6 @@ void fightCamApplyZoom(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f
 }
 
 extern f32 lbl_80200834;
-void fightCamApply(void *, void *, void *, s32, s32, f32);
-void fightCamApplyZoom(void *, void *, void *, s32, s32, f32);
-s32 HSD_CObjMtxIsDirty(void *);
-void HSD_CObjSetupViewingMtx(void *);
 void fightCamApplyAll(char *p, char *q) {
     f32 f = *(f32 *)(p + 0x54);
     f32 s;
@@ -1285,15 +1246,11 @@ void fightCamApplyAll(char *p, char *q) {
 
 extern char jumptable_8017F3D0[];
 extern f32 lbl_80200764;
-extern s32 camGetAngleY();
 extern s32 camGetCObj();
-extern f32 HSD_CObjGetFov();
-extern void *HSD_CObjGetViewingMtxPtr();
-extern void *HSD_CObjGetInvViewingMtxPtr();
 
 #pragma push
 #pragma opt_common_subs off
-void fightCamPrint(u8 *arg0) {
+void fightCamPrint(u8 *arg0, s32 unused1) {
     char *s = jumptable_8017F3D0;
     if (arg0 != NULL) {
         s32 h;
@@ -1304,14 +1261,14 @@ void fightCamPrint(u8 *arg0) {
         dbgPrintf(s + 0x110, *(f32 *)(arg0 + 0xA4), *(f32 *)(arg0 + 0xA8), *(f32 *)(arg0 + 0xAC));
         dbgPrintf(s + 0x128, *(f32 *)(arg0 + 0xB0), *(f32 *)(arg0 + 0xB4), *(f32 *)(arg0 + 0xB8));
         h = camGetCObj(0);
-        f = HSD_CObjGetFov();
+        f = HSD_CObjGetFov((void *) h);
         dbgPrintf(s + 0x140);
         p = HSD_CObjGetViewingMtxPtr(h);
         dbgPrintf(s + 0x14C, p[0], p[1], p[2], p[3]);
         dbgPrintf(s + 0x14C, p[4], p[5], p[6], p[7]);
         dbgPrintf(s + 0x14C, p[8], p[9], p[10], p[11]);
         dbgPrintf(s + 0x168);
-        p = HSD_CObjGetInvViewingMtxPtr(h);
+        p = HSD_CObjGetInvViewingMtxPtr((void *) h);
         dbgPrintf(s + 0x14C, p[0], p[1], p[2], p[3]);
         dbgPrintf(s + 0x14C, p[4], p[5], p[6], p[7]);
         dbgPrintf(s + 0x14C, p[8], p[9], p[10], p[11]);
@@ -1321,7 +1278,6 @@ void fightCamPrint(u8 *arg0) {
 #pragma pop
 
 void fightCamShake(s32 arg0, s32 arg1) {
-    extern void taskSendAll(s32);
     extern f32 lbl_8020070C;
     extern f64 lbl_80200838;
     s32 v = arg0;
@@ -1525,20 +1481,8 @@ extern f32 lbl_80200848;
 extern f32 lbl_8020084C;
 extern f32 lbl_80200850;
 extern f32 lbl_80200854;
-s32 HSD_CObjAlloc();
-void HSD_CObjSetFlags(s32, s32);
-void HSD_CObjSetProjectionType(s32, s32);
 void HSD_CObjGetViewportf(s32, void *);
 void HSD_CObjGetScissor(s32, void *);
-void HSD_CObjSetViewportfx4(s32, f32, f32, f32, f32);
-void HSD_CObjSetScissorx4(s32, s32, s32, s32, s32);
-void HSD_CObjSetEyePosition(s32, f32 *);
-void HSD_CObjSetInterest(s32, f32 *);
-void HSD_CObjSetRoll(s32, f32);
-void HSD_CObjSetNear(s32, f32);
-void HSD_CObjSetFar(s32, f32);
-void HSD_CObjSetOrtho(s32, f32, f32, f32, f32);
-void HSD_CObjSetPerspective(s32, f32, f32);
 s32 mirrorCamInit(void) {
     u8 sp24[12];
     u8 sp14[16];
@@ -1546,34 +1490,32 @@ s32 mirrorCamInit(void) {
     f32 *p;
     s32 o;
 
-    o = HSD_CObjAlloc();
-    HSD_CObjSetFlags(o, 0);
-    HSD_CObjSetProjectionType(o, 1);
+    o = (s32) HSD_CObjAlloc();
+    HSD_CObjSetFlags((void *) o, 0);
+    HSD_CObjSetProjectionType((void *) o, 1);
     HSD_CObjGetViewportf(o, sp14);
     HSD_CObjGetScissor(o, sp24);
-    HSD_CObjSetViewportfx4(o, 0.0f, 640.0f, 0.0f, 480.0f);
-    HSD_CObjSetScissorx4(o, 0, 0x280, 0, 0x1E0);
+    HSD_CObjSetViewportfx4((void *) o, 0.0f, 640.0f, 0.0f, 480.0f);
+    HSD_CObjSetScissorx4((void *) o, 0, 0x280, 0, 0x1E0);
     p = v;
     p[0] = 0.0f;
     p[1] = 10.0f;
     p[2] = 40.0f;
-    HSD_CObjSetEyePosition(o, p);
+    HSD_CObjSetEyePosition((void *) o, (s32) p);
     p[0] = 0.0f;
     p[1] = 10.0f;
     p[2] = 0.0f;
-    HSD_CObjSetInterest(o, p);
-    HSD_CObjSetRoll(o, 0.0f);
-    HSD_CObjSetNear(o, 0.1f);
-    HSD_CObjSetFar(o, 32768.0f);
-    HSD_CObjSetOrtho(o, 0.0f, 480.0f, 0.0f, 640.0f);
-    HSD_CObjSetPerspective(o, 40.0f, 1.27f);
+    HSD_CObjSetInterest((void *) o, (s32) p);
+    HSD_CObjSetRoll((void *) o, 0.0f);
+    HSD_CObjSetNear((void *) o, 0.1f);
+    HSD_CObjSetFar((void *) o, 32768.0f);
+    HSD_CObjSetOrtho((void *) o, 0.0f, 480.0f, 0.0f, 640.0f);
+    HSD_CObjSetPerspective((void *) o, 40.0f, 1.27f);
     return o;
 }
 
 static inline void camInitGObj(u8 *n, s32 id) {
     extern u8 gobjKindCObj;
-    extern void camGXProc(u8 *);
-    void gobjSetObj(void *, u8, s32);
     void GObj_SetupGXLinkMax(void *, void *, s32);
     gobjSetObj(n, gobjKindCObj, id);
     GObj_SetupGXLinkMax(n, camGXProc, 0xA);
@@ -1582,9 +1524,7 @@ static inline void camInitGObj(u8 *n, s32 id) {
 }
 
 static inline u8 *camCreateGObj(s32 a, s32 b, s32 c) {
-    extern s32 mirrorCamInit(void);
-    void *GObj_Create(s32, s32, s32);
-    u8 *n = GObj_Create(a, b, c);
+    u8 *n = (u8 *) GObj_Create(a, b, c);
     camInitGObj(n, mirrorCamInit());
     return n;
 }
@@ -1604,8 +1544,6 @@ s32 camGetCObj() {
 }
 
 s32 camGetAngleY(s32 unused) {
-    extern s32 mathAtan2(f32, f32);
-    void *HSD_CObjGetInvViewingMtxPtr(s32);
     void *gobjFind(s32);
     f32 pad[8];
     u8 *h = gobjFind(0);
@@ -1613,18 +1551,14 @@ s32 camGetAngleY(s32 unused) {
     if (h == NULL) {
         h = camCreateGObj(0, 0, 0x80);
     }
-    t = HSD_CObjGetInvViewingMtxPtr(*(s32 *)(h + 0x28));
+    t = HSD_CObjGetInvViewingMtxPtr((void *) (*(s32 *)(h + 0x28)));
     return -mathAtan2(*(f32 *)(t + 0x20), *(f32 *)(t + 0x28));
 }
 
 f32 stageGetFighterDepth(void *arg0) {
-    extern s32 fightCamGetTargetPos(void *, void *, f32 *);
     extern void PSMTXMultVec(void *, f32 *, f32 *);
-    extern void *GObj_Create(s32, s32, s32);
     extern void GObj_SetupGXLinkMax(void *, void *, s32);
     extern void *gobjFind(s32);
-    extern void gobjSetObj(void *, u8, s32);
-    extern void camGXProc(u8 *);
     extern u8 gobjKindCObj;
     f32 a[3];
     f32 b[3];
@@ -1638,9 +1572,9 @@ f32 stageGetFighterDepth(void *arg0) {
 
     r = gobjFind(0);
     if (r == 0) {
-        r = GObj_Create(0, 0, 0x80);
+        r = (char *) GObj_Create(0, 0, 0x80);
         id = mirrorCamInit();
-        gobjSetObj(r, gobjKindCObj, id);
+        gobjSetObj((u8 *) r, gobjKindCObj, id);
         GObj_SetupGXLinkMax(r, camGXProc, 10);
         *(int *)(r + 0x24) = 0x40100401;
         *(int *)(r + 0x20) = 0;

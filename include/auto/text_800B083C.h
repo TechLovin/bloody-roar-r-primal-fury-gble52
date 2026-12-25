@@ -1,0 +1,71 @@
+#ifndef AUTO_TEXT_800B083C_H
+#define AUTO_TEXT_800B083C_H
+
+#include "common.h"
+
+void vecZero(f32 *v);
+void vec4Zero(f32 *v);
+void vec4SetUnitX(f32 *v);
+void vec4SetUnitY(f32 *v);
+void mtxIdentity(f32 *p);
+void mtxGetAxis(void *arg0, u8 arg1, void *arg2);
+void vecClamp(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
+void vecClampYZ(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
+void vecTruncDecimals(void *arg0, s32 arg1, void *arg2);
+void mtxGetTrans(void *arg0, void *arg1);
+void mtxClearTrans(f32 *arg0);
+void mtxSetTransVec(void *arg0, void *arg1);
+void mtxSetTrans(void *arg0, f32 farg0, f32 farg1, f32 farg2);
+void mtxCopyTrans(void *arg0, void *arg1);
+void mtxSwapAxes(void *arg0, void *arg1);
+f32 truncDecimals(u32 arg0, f32 farg0);
+void mtxMultVec(f32 *out, void *a, f32 *v);
+void mtxMultVecSR(); /* no parameter list: callers pass different arguments */
+s32 vecNormalize(f32 *arg0, f32 *arg1, u8 arg2);
+f32 vecGetYawDeg(void *arg0);
+void vecDirToAngleDeg(f32 *arg0, f32 *arg1);
+void vecAngleToDirDeg(f32 *out, f32 *in);
+s32 jobjGetMtx(s32 arg0);
+void fn_800B1104(void);
+void gobjAnimAll(u8 *p);
+void jobjCountReset(void);
+s32 jobjCountGet(s32 arg0);
+s32 gobjFreeList(u8 arg0);
+s32 gobjFreeByClass(s32 arg0);
+void strcatFlagNames(s32 arg0, s32 *arg1, u32 arg2);
+void testMenuInit(s32 *p, void *arg1, s16 arg2, s16 arg3);
+s32 padAdjustWrapV(s32 *arg0, s32 arg1, s32 arg2);
+s32 padAdjustClampH(s32 *arg0, s32 arg1, s32 arg2);
+s32 padAdjustWrapH(s32 *arg0, s32 arg1, s32 arg2);
+s32 padAdjustClampHF(f32 *p, f32 a, f32 b);
+s32 padSetFlagOnPress(u32 *p, u32 m, u32 v);
+s32 padClearFlagOnPress(u32 *p, u32 m, u32 v);
+s32 padToggleFlagOnPress(u32 *p, u32 m, u32 v);
+s32 testMenuDraw(u8 *arg0);
+void fadeStart(s16 arg0, u16 arg1);
+void fadeSetHold(s16 arg0);
+void fadeTo(u32 arg0, f32 farg0, f32 farg1);
+void fadeFromTo(u32 arg0, f32 farg0, f32 farg1, f32 farg2);
+void fadeSetLayer(u8 arg0);
+void fadeSetFlags(s16 arg0);
+void fadeFlagsOr(s16 arg0);
+void fadeFlagsAnd(s16 arg0);
+s32 fadeFlagsTest(u16 arg0);
+u8 fadeGetDone(void);
+u16 fadeGetHold(void);
+void fadeRun(void);
+void testCamSetTarget(void *arg0, void *arg1);
+void testCamControl(s32 arg0, s32 arg1);
+void keyRecFlagsAnd(s32 *arg0, s32 arg1);
+s32 keyRecGetPercent(void *arg0, s32 arg1);
+void testCamGXProc(char *arg0);
+void testLightGXProc(char *arg0, u32 arg1);
+void objListClear(void);
+s32 objListLoadCObj(char *arg0, s32 arg1, s32 arg2);
+s32 objListLoadLObj(void *unused0);
+void lightDescSet(void *arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 objListLoadJObj(s32 unused0);
+u8 testFrameWait(void);
+void testFrameStart(); /* no parameter list: callers pass different arguments */
+
+#endif

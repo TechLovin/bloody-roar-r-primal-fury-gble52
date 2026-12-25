@@ -1,16 +1,16 @@
 /* 0x801560B8-0x80156E5C. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/aobj.h"
+#include "sysdolphin/baselib/class.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/robj.h"
+#include "sysdolphin/baselib/spline.h"
+#include "sysdolphin/baselib/wobj.h"
 
-extern void HSD_RObjAnimAll(void *);
-extern void HSD_AObjInterpretAnim();
-extern void HSD_JObjSetupMatrixSub(void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
 typedef struct F170C { u8 pad[0x18]; u32 f18; } F170C;
 typedef struct F170B { u8 pad[0x18]; F170C *f18; } F170B;
 typedef struct F170A { u8 pad0[8]; u32 flags; u8 padC[0xC]; F170B *aobj; } F170A;
-extern s32 HSD_AObjLoadDesc(s32);
 typedef struct N801546C0 {
     struct N801546C0 *next;
     int unk4;
@@ -20,7 +20,6 @@ typedef struct N801546C0 {
     int unk14;
     void *unk18;
 } N801546C0;
-void __assert(void *, int, void *);
 typedef struct HdTgt { char pad[0x18]; struct Nd *node; } HdTgt;
 typedef struct Hd { char pad0[8]; u32 flags; f32 val; char pad1[8]; HdTgt *tgt; } Hd;
 typedef struct { char pad[4]; char a[0xC]; s32 robjdesc; } Src80156308;
@@ -32,30 +31,13 @@ typedef struct Obj8013F8EC {
     void *unk14;
     void *unk18;
 } Obj8013F8EC;
-void hsdInitClassInfo(void *, void *, void *, void *, int, int);
 void HSD_AObjRemove(void *);
 void HSD_AObjRemove(void *);
 void HSD_AObjRemove();
-s32 HSD_AObjLoadDesc(s32);
-void HSD_AObjReqAnim(void *, f32);
-void HSD_AObjReqAnim(void *arg0, f32 farg0);
-void HSD_AObjInterpretAnim(s32 arg0, void *arg1, s32 arg2);
-s32 HSD_AObjLoadDesc(s32 a0);
 void HSD_AObjRemove(Obj8013F8EC *arg0);
-void HSD_WObjInterpretAnim(void *);
 extern void HSD_WObjGetPosition();
-extern u32 HSD_RObjLoadDesc(s32);
-void HSD_JObjSetupMatrixSub(void *arg0);
-extern void HSD_JObjSetupMatrixSub(void *);
-void splArcLengthPoint(s32 arg0, s32 arg1);
-void HSD_RObjAnimAll(void *arg0);
-void HSD_RObjReqAnimAll(void *arg0, f32 farg0);
 void HSD_RObjAddAnimAll(N801546C0 *a, N801546C0 *b);
-void HSD_RObjResolveRefsAll(u32 arg0, s32 arg1);
-u32 HSD_RObjLoadDesc(s32 a0);
-void HSD_RObjRemoveAll(u32 arg0);
 typedef struct V3_6480 { s32 a, b, c; } V3_6480;
-void HSD_RObjReqAnimAll(void *, f32);
 void HSD_WObjReqAnim(void *arg0, f32 farg0) {
     if (arg0 != NULL) {
         HSD_AObjReqAnim(M2C_FIELD(arg0, void **, 0x18), farg0);
@@ -64,7 +46,6 @@ void HSD_WObjReqAnim(void *arg0, f32 farg0) {
 }
 
 void HSD_WObjAddAnim(u32 *arg0, s32 *arg1) {
-    u32 HSD_AObjLoadDesc(s32);
     void HSD_AObjRemove();
     void HSD_RObjAddAnimAll(s32, s32);
     if (arg0 != NULL && arg1 != NULL) {
@@ -77,8 +58,6 @@ void HSD_WObjAddAnim(u32 *arg0, s32 *arg1) {
 }
 
 void WObjUpdateFunc(F170A *arg0, s32 arg1, f32 *arg2) {
-    extern void splArcLengthPoint(void *, u32, f32);
-    extern void HSD_WObjSetPosition(void *, void *);
     extern void HSD_WObjSetPositionX(void *, f32);
     extern void HSD_WObjSetPositionY(void *, f32);
     extern void HSD_WObjSetPositionZ(void *, f32);
@@ -111,7 +90,7 @@ void WObjUpdateFunc(F170A *arg0, s32 arg1, f32 *arg2) {
                 __assert(&lbl_801FF298, 0x9B, lbl_801A6F20);
             }
             splArcLengthPoint(sp14, temp->f18, *val);
-            HSD_WObjSetPosition(self, sp14);
+            HSD_WObjSetPosition(self, (s32) sp14);
             self->flags |= 1;
             break;
         case 5:
@@ -128,16 +107,12 @@ void WObjUpdateFunc(F170A *arg0, s32 arg1, f32 *arg2) {
 }
 
 void HSD_WObjInterpretAnim(void *arg0) {
-    M2C_UNK HSD_RObjAnimAll(s32);
     if (arg0 != NULL) {
         HSD_AObjInterpretAnim(M2C_FIELD(arg0, s32 *, 0x18), arg0, M2C_FIELD(M2C_FIELD(arg0, void **, 0), s32 *, 0x40));
-        HSD_RObjAnimAll(M2C_FIELD(arg0, s32 *, 0x1C));
+        HSD_RObjAnimAll((void *) M2C_FIELD(arg0, s32 *, 0x1C));
     }
 }
 
-void HSD_RObjRemoveAll(u32);
-void HSD_RObjResolveRefsAll(u32, s32);
-extern void HSD_WObjSetPosition(void *, s32);
 s32 WObjLoad(Dst80156308 *arg0, Src80156308 *arg1) {
     HSD_WObjSetPosition(arg0, (s32)arg1->a);
     if (arg0->robj != 0) {
@@ -161,19 +136,15 @@ void HSD_WObjInit(Dst80156308 *arg0, Src80156308 *arg1) {
 }
 
 void **HSD_WObjLoadDesc(void **arg0) {
-    extern u32 hsdSearchClassInfo();
-    extern void **hsdNew();
-    extern void **HSD_WObjAlloc();
-    extern void __assert(void *, int, void *);
     extern char lbl_801FF298;
     extern char lbl_801FF2A4;
     void **var_r31;
 
     if (arg0 != NULL) {
-        if ((*arg0 == NULL) || (hsdSearchClassInfo(*arg0) == 0U)) {
-            var_r31 = HSD_WObjAlloc();
+        if ((*arg0 == NULL) || (hsdSearchClassInfo((s32) *arg0) == 0U)) {
+            var_r31 = (void **) HSD_WObjAlloc();
         } else {
-            var_r31 = hsdNew();
+            var_r31 = (void **) hsdNew();
             if (var_r31 == NULL) {
                 __assert(&lbl_801FF298, 0x104, &lbl_801FF2A4);
             }
@@ -194,9 +165,9 @@ void HSD_WObjSetPosition(void *arg0, s32 arg1_) {
     M2C_FIELD(arg0, u32 *, 8) &= ~1;
 }
 
-extern char lbl_801FF2AC, lbl_801FF2B4;
+extern char lbl_801FF2AC;
+extern char lbl_801FF2B4;
 typedef V3_6480 V3_6744;
-extern void HSD_JObjSetupMatrixSub(void *);
 extern void PSMTXMultVec(void *, void *, void *);
 void HSD_WObjSetPositionX(Hd *h, f32 farg0) {
     Nd *o;
@@ -456,15 +427,13 @@ void wobjAddPositionZ(Hd *h, f32 farg0) {
 }
 
 s32 HSD_WObjAlloc(void) {
-    extern void *hsdNew();
-    extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     extern char hsdWObj[];
     extern M2C_UNK lbl_801FF298;
     extern M2C_UNK lbl_801FF2A4;
     extern char *wobjDefaultClass;
     void *var_r31;
 
-    var_r31 = hsdNew(wobjDefaultClass ? wobjDefaultClass : hsdWObj);
+    var_r31 = (void *) hsdNew(wobjDefaultClass ? wobjDefaultClass : hsdWObj);
     if (var_r31 == NULL) {
         __assert(&lbl_801FF298, 0x257, &lbl_801FF2A4);
     }
@@ -473,15 +442,13 @@ s32 HSD_WObjAlloc(void) {
 
 void WObjRelease(void *self) {
     extern char hsdWObj[];
-    extern void HSD_RObjRemoveAll(void *);
-    HSD_RObjRemoveAll(*(void **)((char *)self + 0x1C));
+    HSD_RObjRemoveAll((u32) (*(void **)((char *)self + 0x1C)));
     HSD_AObjRemove(*(void **)((char *)self + 0x18));
     (*(void (**)(void *))(*(char **)(hsdWObj + 0x14) + 0x30))(self);
 }
 
 extern char hsdWObj[];
 extern u32 wobjDefaultClass;
-void WObjAmnesia(u32 self);
 void WObjAmnesia(u32 self) {
     if (self == wobjDefaultClass) {
         wobjDefaultClass = 0;
@@ -492,9 +459,6 @@ void WObjAmnesia(u32 self) {
 void WObjInfoInit(void) {
     extern char hsdWObj[];
     extern char hsdObj[];
-    void hsdInitClassInfo(void *, void *, void *, void *, int, int);
-    void WObjRelease(void *);
-    void WObjAmnesia(void *);
     void WObjLoad(void *);
     void WObjUpdateFunc(void *);
     hsdInitClassInfo(hsdWObj, hsdObj, hsdWObj + 0x84, hsdWObj + 0x9C, 0x44, 0x20);

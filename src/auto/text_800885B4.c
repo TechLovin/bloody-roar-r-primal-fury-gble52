@@ -1,28 +1,22 @@
 /* 0x800885B4-0x8008B190. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_8000C85C.h"
+#include "auto/text_8000DDBC.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_800885B4.h"
+#include "auto/text_8008DFB4.h"
+#include "game/d_put.h"
+#include "game/mc_main.h"
 
 void primAddSprite(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
 extern void *memcpy(void *, const void *, unsigned long);
-extern void textPutPos(s16, s16);
-extern void textPutSizeDepth(u8, u8, u8);
-extern void textPutColor(u32);
-extern void textPutStringPtr(u32);
-extern void textPutNumber(s32, s32);
-extern void spriteCurSetColor(s32);
 extern void *memcpy(void *, const void *, u32);
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-s32 sndBankUnload(void);
-s32 sndRequest(s32, s32, s32, s32);
-void spriteBegin(s32, s32);
-void spriteBeginCentered(s16 arg0, s32 arg1);
-void spriteCurSetTex(s8 a, s8 b, s8 c);
-void spriteCurSetPos(s16 arg0, s16 arg1);
-void spriteCurSetSize(s16 arg0, s16 arg1);
-void spriteCurClear(void);
 typedef struct Obj8008AF5C {
     s32 state;
     s32 flags;
@@ -99,62 +93,26 @@ typedef struct Glob800897FC {
     Slot800897FC *slot;
 } Glob800897FC;
 extern Glob800897FC gameWork;
-s32 taskSendAll(s32 arg0);
-extern s32 txgLoad(s32, s32);
 extern u32 padAll[];
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
-extern s32 packClose(s32);
-extern s32 texIdSet(s32, s32);
-s32 *taskCreate(s32, void *, s32);
 extern u8 sysWork[];
 extern s16 pauseState[];
 extern s16 dbgOptions[];
 void *memset(void *, int, unsigned long);
-s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2);
-s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-void taskDelete();
-s32 aramFileSetCacheFlags(s32 arg0);
-s32 packLoad(void *arg0, s32 flags);
-s32 packOpen(void *arg0, s32 flags);
-s32 packClose(s32 arg0);
-s32 txgLoad(s32 arg0, s32 arg1);
 void *memcpy(void *, const void *, unsigned long);
 extern s16 dbgOptions[];
 void *memcpy(void *, const void *, unsigned long);
 extern void *memset(void *, int, u32);
-extern void textPutPos(s16, s16);
-extern void textPutSizeDepth(u8, u8, u8);
-extern void textPutColor(u32);
-extern void textPutStringPtr(u32);
-void textPutFlagsOr(u32);
-void textPutColor(u32);
-void textPutSize(u8, u8);
-void textPutPos(s16, s16);
-void textPutString(const char *);
-void textPutFlagsAnd(u32);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
 #undef memcpy
 
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
-s32 *taskCreateFirst(s32, void *, s32);
-extern s32 txgLoad(s32, s32);
-s32 *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 sndTestCreate(void);
-s32 messageTestCreate(s32);
-s32 sndTestCreate();
 s32 sndTestCreate(void) {
-    extern char sndTestTask[];
     s32 *p = taskCreate(5, sndTestTask, 0x10);
     *p = 0;
     return 0;
 }
 
-s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2);
-s32 sndBankUnload(void);
 s32 sndTestTask(s32 *arg0, u32 arg1) {
     extern char lbl_801876AC[];
     if (arg1 != 0) {
@@ -199,8 +157,6 @@ s32 sndTestTask(s32 *arg0, u32 arg1) {
 }
 
 s32 messageTestCreate(s32 arg0) {
-    extern char messageTestUnlockTask[];
-    extern char messageTestCardTask[];
     extern char lbl_801876C4[];
     extern char lbl_801876D8[];
     s32 t;
@@ -226,19 +182,6 @@ s32 messageTestCreate(s32 arg0) {
 
 extern u8 lbl_80187508[];
 s32 messageTestUnlockTask(s32 *arg0, u32 arg1) {
-    extern void taskDelete(s32 *);
-    extern void spriteBeginCentered(s32, s32);
-    extern void spriteCurSetTex(s32, s32, s32);
-    extern void spriteCurSetPos(s32, s32);
-    extern void spriteCurSetSize(s32, s32);
-    extern void spriteCurSetColor(u32);
-    extern void spriteCurClear(void);
-    extern void textPutString(u8 *);
-    extern void textPutSize(s32, s32);
-    extern void textPutColor(s32);
-    extern void textPutPos(s32, s32);
-    extern void textPutFlagsAnd(s32);
-    extern void textPutFlagsOr(s32);
     u8 *base = lbl_80187508;
     u8 *str = NULL;
     if (arg1 != 0) {
@@ -304,18 +247,18 @@ s32 messageTestUnlockTask(s32 *arg0, u32 arg1) {
         textPutSize(0x18, 0x18);
         textPutPos(0x10, 0x96);
         if (str != NULL) {
-            textPutString(str);
+            textPutString((const char *) str);
         }
         if (arg0[3] == 0) {
             textPutSize(0x18, 0x18);
             textPutPos(0x10, 0x12C);
-            textPutString(base + 0xc74);
+            textPutString((const char *) (base + 0xc74));
             textPutFlagsAnd(-4);
             textPutFlagsAnd(-0x31);
         } else {
             textPutSize(0x18, 0x18);
             textPutPos(0x10, 0x12C);
-            textPutString(base + 0xc90);
+            textPutString((const char *) (base + 0xc90));
             textPutFlagsAnd(-4);
             textPutFlagsAnd(-0x31);
         }
@@ -338,8 +281,6 @@ s32 messageTestUnlockTask(s32 *arg0, u32 arg1) {
 }
 
 s32 messageTestCardTask(s32 *arg0, u32 arg1) {
-    extern void mcDrawMessage(s32, s32, s32);
-    extern void taskDelete(void);
     s32 saved;
     s32 pad[2];
     if (arg1 != 0) {
@@ -441,7 +382,6 @@ s32 messageTestCardTask(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-s32 obj2dTask(s32 *arg0, u32 arg1);
 s32 *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 *d;
     f32 *sf = (f32 *)arg0;
@@ -531,7 +471,6 @@ s32 *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 void obj2dUpdate();
-extern void obj2dDraw(void *);
 
 /* Debug report, compiled out in the release build: only the arguments are evaluated. */
 #define STATE_REPORT (void)
@@ -1119,26 +1058,7 @@ void obj2dUpdate(Obj8008AF5C *arg0) {
 
 void obj2dDraw(void *p) {
     Obj8008AF5C *arg0 = p;
-    extern void spriteBegin(u16, s32);
-    extern void spriteBeginCentered(u16, s32);
-    extern void spriteCurSetTex(u8, u8, u8);
-    extern void spriteCurFlagsOr(s32);
-    extern void spriteCurSetTexFlags(u8);
-    extern void spriteCurSetPos(s16, s16);
-    extern void spriteCurSetZ(s16);
-    extern void spriteCurSetSize(s16, s16);
-    extern void spriteCurSetColor(s32);
-    extern void spriteCurSetScale(f32);
     extern void spriteCurSetRot(f32, s32);
-    extern void spriteCurSetUV(void *);
-    extern void spriteCurClear(void);
-    extern void textPutStringPtr(s32);
-    extern void textPutNumber(s32, s32);
-    extern void textPutSizeDepth(u8, u8, s8);
-    extern void textPutColor(s32);
-    extern void textPutPos(s16, s16);
-    extern void textPutFlagsAnd(s32);
-    extern void textPutFlagsOr(s32);
     extern void primAddSprite(u16, void *, void *, s32, s32, s32, void *, u16, f32);
     switch (arg0->flags & 0x7F) {
     case 1:

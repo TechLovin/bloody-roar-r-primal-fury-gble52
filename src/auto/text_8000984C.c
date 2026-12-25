@@ -1,6 +1,23 @@
 /* 0x8000984C-0x8000B108. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "math.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8004A6F8.h"
+#include "auto/text_8008DFB4.h"
+#include "sysdolphin/baselib/aobj.h"
+#include "sysdolphin/baselib/controller.h"
+#include "sysdolphin/baselib/displayfunc.h"
+#include "sysdolphin/baselib/fobj.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/id.h"
+#include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/list.h"
+#include "sysdolphin/baselib/mtx.h"
+#include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/robj.h"
+#include "sysdolphin/baselib/rumble.h"
+#include "sysdolphin/baselib/shadow.h"
 
 extern f32 lbl_802001D0;
 extern f64 lbl_802001D8;
@@ -10,12 +27,7 @@ u8 padQueue[0x284];
 u8 padConfig[0x20];
 u32 padAll[0x10];
 typedef struct Blk32 { s32 w[8]; } Blk32;
-void HSD_PadInit(s32, void *, s32, void *);
-void rumbleSetMax(s32);
-void padSetDefaultConfig(u8 *arg0);
-void padClear(void);
 void OSGetResetCode(void);
-s32 sndRequest(s32, s32, s32, s32);
 extern u32 padAll[];
 extern char mainHeap[];
 typedef struct ObjA3 {
@@ -30,7 +42,6 @@ typedef struct ObjA3 {
     u8 padC[4];
     void *arg;
 } ObjA3;
-extern s32 dbgPrintf(const char *, ...);
 extern char lbl_801FD888;
 extern char lbl_801FD890;
 extern char lbl_801FD898;
@@ -43,7 +54,6 @@ extern u8 sysWork[];
 extern s16 optionData[];
 extern s16 pauseState[];
 extern void PSMTXIdentity(void *);
-extern void HSD_PadRumbleAdd();
 void dbgMenuDraw(ObjA3 *);
 void dbgMenuPrintCursor(ObjA3 *);
 void dbgMenuPrintBlank(ObjA3 *);
@@ -51,10 +61,8 @@ void dbgMenuMove(ObjA3 *);
 extern s16 dbgOptions[];
 void *memset(void *, int, unsigned long);
 void heapFree();
-s32 dbgPrintf(const char *fmt, ...);
-void dbgTextReset(void);
 void padInit(void) {
-    HSD_PadInit(5, padQueue, 0xC, padQueue + 0x104);
+    HSD_PadInit(5, (s32) padQueue, 0xC, (s32) (padQueue + 0x104));
     rumbleSetMax(3);
     *(Blk32 *)(padQueue + 0x284) = *(Blk32 *)lbl_8017B838;
     padSetDefaultConfig((u8 *)1);
@@ -62,8 +70,7 @@ void padInit(void) {
     OSGetResetCode();
 }
 
-void padRetraceCallback(void) {
-    extern void HSD_PadRenewRawStatus(s32, void *);
+void padRetraceCallback(s32 unused0) {
     s32 v = *(s32 *)(sysWork + 0x30);
     *(s32 *)(sysWork + 0x30) = v + 1;
     HSD_PadRenewRawStatus(v, sysWork);
@@ -76,9 +83,6 @@ extern u8 padQueue[];
 extern u8 HSD_PadLibData[];
 extern u8 *padConfigCur;
 extern u8 *padConfigDefault;
-u8 *padSetConfig(u8 *arg0);
-void padSetDefaultConfig(u8 *arg0);
-void padClear(void);
 void padSetDefaultConfig(u8 *arg0) {
     if (arg0 == (u8 *)1) {
         arg0 = lbl_8017B838;
@@ -98,7 +102,6 @@ extern u8 padConfig[];
 extern u8 HSD_PadLibData[];
 extern u8 *padConfigCur;
 extern u8 *padConfigDefault;
-void padClear(void);
 u8 *padSetConfig(u8 *arg0) {
     u8 *prev = padConfigCur;
     if (arg0 == NULL) {
@@ -150,7 +153,6 @@ u8 *padSetConfig(u8 *arg0) {
 }
 
 void padFlush() {
-    M2C_UNK HSD_PadFlushQueue(M2C_UNK);
     HSD_PadFlushQueue(1);
 }
 
@@ -391,10 +393,6 @@ static inline void clearPad(PadInput *pad) {
 }
 
 void padUpdate(void) {
-    extern void sndRequestRun(void);
-    extern void dbgTextReset(void);
-    extern void HSD_PadRenewMasterStatus(void);
-    extern void HSD_PadRenewCopyStatus(void);
     extern s32 OSGetResetSwitchState(void);
     u8 *sys = sysWork;
     PadInput *pad;
@@ -467,7 +465,6 @@ void padUpdate(void) {
 }
 
 extern char lbl_8017B818[];
-extern void HSD_PadRumbleRemove();
 void dbgPrintPad(char *arg0) {
     char *s = lbl_8017B818;
     dbgPrintf(s + 0x60, *(s32 *)(arg0 + 0x24), *(s32 *)(arg0 + 0x28), *(s32 *)(arg0 + 0x2C), *(s32 *)(arg0 + 0x20), *(s32 *)(arg0 + 0x38));
@@ -477,6 +474,8 @@ void dbgPrintPad(char *arg0) {
 }
 
 void padRumbleSet(u8 arg0, s32 arg1) {
+    extern void HSD_PadRumbleAdd(); /* used differently here than in its header */
+    extern void HSD_PadRumbleRemove(); /* used differently here than in its header */
     switch (arg1) {
     case 3:
         HSD_PadRumbleAdd(arg0, 0, 0xA, 0, &lbl_801FD868);
@@ -489,11 +488,11 @@ void padRumbleSet(u8 arg0, s32 arg1) {
 }
 
 void padRumbleStopAll(void) {
-    M2C_UNK HSD_PadRumbleRemoveAll();
     HSD_PadRumbleRemoveAll();
 }
 
-void padRumblePlay(s32 a, s32 b) {
+void padRumblePlay(s32 a, s32 b, s32 unused2) {
+    extern void HSD_PadRumbleAdd(); /* used differently here than in its header */
     s32 u;
     if (optionData[a + 0x24] != 0) {
         switch (b) {
@@ -513,13 +512,13 @@ void padRumblePlay(s32 a, s32 b) {
     }
 }
 
-void dbgMenuInit(void *arg0, s32 arg1, s8 arg2) {
+void dbgMenuInit(void *arg0, void *arg1, s8 arg2) {
     M2C_FIELD(arg0, s16 *, 0) = 0;
     M2C_FIELD(arg0, s8 *, 2) = 0;
     M2C_FIELD(arg0, s8 *, 3) = 0;
     M2C_FIELD(arg0, s8 *, 4) = 0;
     M2C_FIELD(arg0, s8 *, 5) = 0;
-    M2C_FIELD(arg0, s32 *, 8) = arg1;
+    M2C_FIELD(arg0, s32 *, 8) = (s32) arg1;
     M2C_FIELD(arg0, s8 *, 6) = arg2;
     M2C_FIELD(arg0, s8 *, 7) = 1;
     M2C_FIELD(arg0, void **, 0x10) = arg0;
@@ -831,9 +830,6 @@ void pauseHold(s32 arg0) {
 }
 
 void pauseInit(s32 arg0) {
-    extern void pauseDebugInit(void);
-    extern void pauseMenuInit(void);
-    extern void trainingMenuInit(void);
     extern s16 dbgOptions[];
     pauseState[0] = 0;
     pauseState[1] = 0;
@@ -871,8 +867,6 @@ void pauseExit(void) {
     *p = 0;
 }
 
-s32 bgmPause(void);
-s32 bgmResume(void);
 s32 pauseUpdate(void *arg) {
     extern char lbl_801FD8A0;
     u32 *a = arg;
@@ -942,25 +936,8 @@ void sysInitHSD(void) {
     extern char GXNtsc480IntDf[];
     extern char gobjAllocData[];
     extern struct { u8 pad[0x3C]; s32 f3c; } videoConfig;
-    extern s32 HSD_SetInitParameter(s32, ...);
-    extern s32 *HSD_AllocateXFB(s32, void *);
-    extern void *HSD_AllocateFifo(s32);
     extern void GXInit(void *, s32);
-    extern void HSD_GXSetFifoObj(void);
-    extern void HSD_InitComponent(void);
-    extern void zlistSetMode(s32, s32);
-    extern void gobjGetInitDefaults(void *);
     extern void HSD_GObjInit(void *);
-    extern void *HSD_ObjAllocAddFree(void *, s32);
-    extern void *HSD_AObjGetAllocData(void);
-    extern void *HSD_FObjGetAllocData(void);
-    extern void *HSD_IDGetAllocData(void);
-    extern void *HSD_SListGetAllocData(void);
-    extern void *HSD_VecGetAllocData(void);
-    extern void *HSD_MtxGetAllocData(void);
-    extern void *HSD_RObjGetAllocData(void);
-    extern void *HSD_RvalueObjGetAllocData(void);
-    extern void *HSD_ShadowGetAllocData(void);
     u8 sp[4];
     char *p = GXNtsc480IntDf;
     HSD_SetInitParameter(0, 0x40000);
@@ -969,7 +946,7 @@ void sysInitHSD(void) {
     HSD_SetInitParameter(3, 0x80000);
     HSD_SetInitParameter(4, p);
     videoConfig.f3c = *HSD_AllocateXFB(2, p);
-    GXInit(HSD_AllocateFifo(0x40000), 0x40000);
+    GXInit((void *) HSD_AllocateFifo(0x40000), 0x40000);
     HSD_GXSetFifoObj();
     HSD_InitComponent();
     zlistSetMode(0, 0);

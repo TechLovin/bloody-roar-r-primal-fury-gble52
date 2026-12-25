@@ -1,20 +1,32 @@
 /* 0x8001E430-0x80022F58. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80013F24.h"
+#include "auto/text_8001BE98.h"
+#include "auto/text_8001E430.h"
+#include "auto/text_80026218.h"
+#include "auto/text_8002A980.h"
+#include "auto/text_800315DC.h"
+#include "auto/text_80036D40.h"
+#include "auto/text_800393D8.h"
+#include "auto/text_8003AA6C.h"
+#include "auto/text_8003DD68.h"
+#include "auto/text_80046AE8.h"
+#include "auto/text_8005A7A4.h"
+#include "auto/text_8006BEF8.h"
+#include "auto/text_8008DFB4.h"
+#include "sysdolphin/baselib/random.h"
 
-extern u32 HSD_Rand();
 
 #define F5A4(t, o) (*(t *)(a + (o)))
 
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
 typedef struct S1FCFC { u8 pad0[0x120]; u32 actionFlags; u32 stateFlags; u8 pad128[0xC]; u32 effectFlags; u8 pad138[0xE0]; s32 rate; u8 pad21C[0x7C]; s32 downTime; u8 pad29C[0xD2]; u16 padHeld; u16 padPressed; u16 pad372; u16 pad374; u16 padRecent; } S1FCFC;
-extern s32 chrNextAction, chrNextCommand, cmdDirHeld;
-void chrSetForm(void *, s32);
-void chrClearThrow(void *);
-void chrClearJpAtk(void *);
-void cmdClear(s16 *);
-void fxSendBeastEnd();
-void chrClearSpAtk(u8 *);
+extern s32 chrNextAction;
+extern s32 chrNextCommand;
+extern s32 cmdDirHeld;
 
 #define PF(o, t) (*(t *)(p + (o)))
 
@@ -26,29 +38,13 @@ void chrClearSpAtk(u8 *);
 
 #define Q30_(o) (*(u32 *)(q + (o)))
 
-void fn_8002B078();
-s32 sndRequest(s32, s32, s32, s32);
-void optionsApply(u8 *arg0);
-void saveDataInitHeader(void *arg0);
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 typedef struct LcgObj { s32 pad0[4]; s32 seed; } LcgObj;
 typedef struct E64 { u8 pad[0x24]; s32 held; u8 pad2[0x18]; } E64;
-void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
-extern s32 dbgPrintf(const char *, ...);
 extern s16 optionData[];
 extern s16 dbgOptions[];
-s32 dbgPrintf(const char *fmt, ...);
-void modelCopyPose(u8 *dst, u8 *src, s32 count);
-void motCopy(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void colSetEnable(s32 a0, s32 arg1);
-void cmdClearStates(s16 *p);
-void fn_8001C1B8(void *, s32, s32);
-void fn_8001C1B8(void *arg0, s32 arg1, s32 arg2);
-s32 chrStartHyper(void *arg0, int arg1);
-s32 chrStartHyper(void *, int);
-void chrRequestForm(char *self, int arg);
-void chrRequestForm(char *, int);
 void chrSetForm(void *arg0, s32 arg1) {
     char *q;
     u8 *src;
@@ -195,8 +191,6 @@ void chrEndBeast(u8 *p, s32 a, s32 b) {
 }
 
 s32 chrCanAutoGuard(u8 *arg0) {
-    extern s32 inputCheckGuard(void *, s32);
-    extern void inputResetGuard(void *);
     extern s16 dbgOptions[];
     extern s32 chrAutoGuardCount;
     s32 r;
@@ -386,7 +380,6 @@ s32 chrChooseDamage(u8 *arg0, s32 arg1) {
     extern void hitSpeedKoro(u8 *, u8 *);
     extern void hitSpeedButt(u8 *, u8 *);
     extern void hitSpeedTata(u8 *, u8 *);
-    extern s32 gaugeExists(void *);
     u32 *w = (u32 *)arg0;
     if (!(w[0x124 / 4] & 0x4000000)) {
         return -2;
@@ -557,12 +550,7 @@ s32 chrChooseGuardReaction(u8 *a, s32 arg1) {
     extern s32 chrNextAction;
     extern s32 cmdDirHeld;
     extern s16 dbgOptions[];
-    extern s32 chrStartHyper(void *, s32);
-    extern s32 chrCanAutoGuard(void *);
-    extern void chrUpdateGuardFlags(void *);
     extern s32 chrChooseGuard(void *);
-    extern void cmdClear(void *);
-    extern void chrClearSpAtk(void *);
     u8 *t;
     s32 r;
     if (!(F5A4(u32, 0x120) & 0x80000000)) {
@@ -654,7 +642,7 @@ s32 chrChooseGuardReaction(u8 *a, s32 arg1) {
         F5A4(u32, 0x124) &= 0xFDFFFFFB;
         if (F5A4(s32, 0x238) > F5A4(s32, 0x218) * 2 && chrStartHyper(a, 0) != 0) {
             chrClearSpAtk(a);
-            cmdClear(a);
+            cmdClear((s16 *) a);
             return 0xBE;
         }
         if ((F5A4(u32, 0x818) & 0x20) && F5A4(s32, 0x238) == F5A4(s32, 0x218) * 5) {
@@ -949,11 +937,6 @@ s32 chrChooseQuick(void *arg0, s32 arg1) {
 
 s32 chrChooseNeutral(u8 *arg0, s32 arg1) {
     extern s32 chrChooseGuard();
-    extern s32 chrStartHyper();
-    extern void chrRequestForm();
-    extern s32 gaugeIsReady();
-    extern void chrClearSpAtk();
-    extern void cmdClear();
     extern s32 chrNextAction;
     extern s32 cmdDirHeld;
     extern s32 cmdDirRepeat;
@@ -984,14 +967,14 @@ s32 chrChooseNeutral(u8 *arg0, s32 arg1) {
     if (*(u16 *)(p + 0x36E) & 0x200) {
         if (chrStartHyper(p, 0) != 0) {
             chrClearSpAtk(p);
-            cmdClear(p);
+            cmdClear((s16 *) p);
             return 0xBE;
         }
         if ((*(u16 *)(p + 0x376) & 0x40) && !(*(u32 *)(p + 0x20) & 0xF0)) {
             if (gaugeIsReady(p, 0) != 0) {
                 chrClearSpAtk(p);
-                cmdClear(p);
-                chrRequestForm(p, 4);
+                cmdClear((s16 *) p);
+                chrRequestForm((char *) p, 4);
                 return 0xBE;
             }
             return 0xBD;
@@ -1093,7 +1076,6 @@ extern s32 cmdRecent;
 
 /* Leaves stance 3 when the fighter is free to act; TRUE if it did. */
 static inline s32 leaveStance3(u8 *p) {
-    extern s32 gaugeExists(void *);
     s32 ret = 0;
     s32 stance;
     if (PF(0x128, u32) & 0x810001) {
@@ -1116,13 +1098,11 @@ static inline s32 leaveStance3(u8 *p) {
 
 /* Starts the queued special attack; its action, or negative if there is none. */
 static inline s32 startQueuedAttack(u8 *p) {
-    extern s32 chrTakeCommand(u8 *);
     chrNextCommand = chrTakeCommand(p);
     return chrNextCommand;
 }
 
 int chrChooseAttack(char *p, int arg1) {
-    extern s32 gaugeIsReady(void *, s32);
     s32 canAct = 0;
     s32 canChain = 0;
     s32 action;
@@ -1408,9 +1388,9 @@ standing:
 }
 
 extern s32 chrNextCommand;
-extern void inputClear(void *);
-extern s32 cmdRecent, cmdDirRepeat, cmdPressed;
-s32 fn_80047FFC(s32);
+extern s32 cmdRecent;
+extern s32 cmdDirRepeat;
+extern s32 cmdPressed;
 
 static inline s32 checkPendingAttack(u8 *p) {
     extern s32 chrChooseGuard();
@@ -2040,7 +2020,6 @@ typedef struct CmdObj {
 
 
 void cmdUpdate(void *arg0, int arg1) {
-    extern s32 gaugeIsReady(void *, s32);
     u16 *p;
     s32 cur;
     s32 i;
@@ -2239,7 +2218,10 @@ void cmdUpdate(void *arg0, int arg1) {
 
 extern char lbl_8017D418[];
 extern char lbl_8017D434[];
-extern char lbl_801FDE70, lbl_801FDE74, lbl_801FDE7C, lbl_801FDE80;
+extern char lbl_801FDE70;
+extern char lbl_801FDE74;
+extern char lbl_801FDE7C;
+extern char lbl_801FDE80;
 void cmdDebugPrint(u8 *arg0, s32 unused) {
     s32 i;
     dbgPrintf(lbl_8017D418, *(s16 *)(arg0 + 0x7D2) + 1, *(s16 *)(arg0 + 0x7D4) + 1, *(s16 *)(arg0 + 0x790));
@@ -2254,10 +2236,7 @@ void cmdDebugPrint(u8 *arg0, s32 unused) {
     dbgPrintf(&lbl_801FDE80);
 }
 
-void *cpuCreate(s32 *arg0) {
-    extern void assetMakePath(void *, s32, s32, s32, s32, void *);
-    extern void *scrCreate(void *, s32, s32);
-    extern u32 HSD_Rand();
+void *cpuCreate(s32 *arg0, s32 unused1) {
     extern char lbl_801FDE88;
     f64 sp10[0x20];
     s32 *p;
@@ -2267,8 +2246,8 @@ void *cpuCreate(s32 *arg0) {
     }
     if (!(arg0[0] & 4)) {
         arg0[0xF] = 0;
-        assetMakePath(sp10, 1, arg0[6], 0, 0xA, &lbl_801FDE88);
-        p = scrCreate(sp10, 0xB, 0);
+        assetMakePath((char *) sp10, 1, arg0[6], 0, 0xA, &lbl_801FDE88);
+        p = scrCreate((s32) sp10, 0xB, 0);
         if (p == NULL) {
             return p;
         }

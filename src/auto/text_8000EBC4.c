@@ -1,9 +1,11 @@
 /* 0x8000EBC4-0x80010120. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000B108.h"
+#include "auto/text_8000EBC4.h"
+#include "auto/text_80013F24.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
-extern void *assetLoad(s32, s32);
 typedef struct PNode { u32 *item; void *prev; struct PNode *next; } PNode;
 typedef struct PHead { u32 unk0; s16 count; u32 *pool; u32 unkC; PNode *unk10; PNode *unk14; } PHead;
 typedef struct PLnk { u32 unk0; struct PLnk **unk4; } PLnk;
@@ -15,21 +17,14 @@ extern PHead assetList;
 /* Debug reports are compiled out; their arguments are still evaluated. */
 #define SCENE_REPORT (void)
 
-void assetCopyName(void *, const char *);
 extern void strcpy(void *, u32 *);
 extern s32 strlen(const char *);
-extern u32 assetFree(u32 *);
-extern s32 assetCompareName();
 extern char mainHeap[];
 extern int heapAlloc();
 void heapFree();
 int heapAlloc();
 void *heapAllocEnd(char *heap, s32 size);
 s32 poolCreate(s32 arg0, s32 arg1);
-s32 fileLoadAlloc(s32 arg0);
-s32 fileLoadAllocEnd(s32 arg0);
-s32 F_IsFile(s32 arg0);
-extern s32 fileLoadAlloc(s32);
 extern void heapFree(void *, s32);
 void assetInit(s32 arg0) {
     s32 poolCreate(M2C_UNK, M2C_UNK);
@@ -86,7 +81,7 @@ s32 assetFreeByName(s32 arg0, u32 arg1, u32 arg2) {
     while ((v = (u32)n->item) != 1) {
         next = n->next;
         it = (u32 *)v;
-        if (assetCompareName(it + 5, arg0) == 0 && (arg1 == 0 || (*it & arg1)) && !(*it & arg2)) {
+        if (assetCompareName((const char *) (it + 5), (const char *) arg0) == 0 && (arg1 == 0 || (*it & arg1)) && !(*it & arg2)) {
             assetFree(it);
             i++;
         }
@@ -120,7 +115,6 @@ s32 assetFreeByFlags(u32 arg0, u32 arg1) {
 u32 assetFree(u32 *arg0) {
     extern char mainHeap[];
     void heapFree(void *, void *);
-    void assetFreeArchive(u8 *);
     PEnt *e = (PEnt *)arg0;
     PNode *ret;
     PNode *b;
@@ -352,16 +346,10 @@ static inline void setExtension(char *path, const char *name, char *newExt) {
     strcat(path, newExt);
 }
 
-void *assetLoad(s32 arg0, s32 flags) {
-    extern void *assetLoadArchive(void *, u32);
+u8 *assetLoad(s32 arg0, s32 flags) {
     extern void *HSD_ArchiveGetPublicAddress(void *, void *);
-    extern void assetFreeArchive(void *);
-    extern s32 F_IsFile(void *);
-    extern void *assetLoadFile(void *, u32);
-    extern void *assetAlloc(s32, u32);
     extern void GXInvalidateVtxCache(void);
     extern void GXInvalidateTexAll(void);
-    extern void motRelocate(void *);
     extern void txgRelocate(void *, s32);
     extern void heapFree(void *, void *);
     char path[0x100];
@@ -390,7 +378,7 @@ void *assetLoad(s32 arg0, s32 flags) {
     if (!(flags & 0x2000)) {
         ent = findEntry(path);
         if (ent != NULL) {
-            return ent;
+            return (u8 *) ent;
         }
     }
     if ((flags & 0x1FU) == 0) {
@@ -398,7 +386,7 @@ void *assetLoad(s32 arg0, s32 flags) {
     }
     if (flags & 1) {
         void *scene;
-        data = assetLoadArchive(path, flags & 0x800);
+        data = assetLoadArchive((s32) path, flags & 0x800);
         if (data == NULL) {
             return NULL;
         }
@@ -413,7 +401,7 @@ void *assetLoad(s32 arg0, s32 flags) {
         ent->flags = flags;
         ent->jcv = 0;
         setExtension(path, (const char *)arg0, ".jcv");
-        if (F_IsFile(path) == 0) {
+        if (F_IsFile((s32) path) == 0) {
             s32 i;
             s32 cnt = 0;
             ent->jcv = (u32)assetLoadFile(path, flags & 0x800);
@@ -440,7 +428,7 @@ void *assetLoad(s32 arg0, s32 flags) {
         ent->flags = flags;
     }
     if (flags & 4) {
-        u32 *ptl = assetAlloc(0x10, flags & 0x800);
+        u32 *ptl = assetAlloc((void *) 0x10, flags & 0x800);
         if (ptl == NULL) {
             return NULL;
         }
@@ -491,19 +479,14 @@ void *assetLoad(s32 arg0, s32 flags) {
         ent->unk3C = (u32)data;
         ent->flags = flags;
     }
-    return ent;
+    return (u8 *) ent;
 }
 
-extern void *assetParseArchive(s32, u32);
 extern void *HSD_ArchiveGetExtern(void *, s32);
 extern void HSD_ArchiveLocateExtern(void *, void *, s32);
 extern void archiveLoadFile(void);
 extern void archiveLoadExterns(void *, s32, void *, s32);
 extern void archiveLinkExterns(void *, s32);
-void assetReportScene(u32 **a);
-void assetReportArchive();
-void assetReportMot();
-void assetReportPtl();
 void *assetLoadArchive(s32 a, u32 flags) {
     s32 i;
     void *p = assetParseArchive(a, flags & 0x800);
@@ -600,7 +583,7 @@ void assetReportMot(void *motion) {
 void assetReportPtl(void *particle) {
 }
 
-void assetAlloc(void *arg0, u32 arg1) {
+void *assetAlloc(void *arg0, u32 arg1) {
     void heapAlloc(void *, void *);
     void heapAllocEnd(void *, void *);
     extern char mainHeap[];
@@ -611,9 +594,7 @@ void assetAlloc(void *arg0, u32 arg1) {
     }
 }
 
-void assetLoadFile(void *arg0, u32 arg1) {
-    void fileLoadAlloc();
-    void fileLoadAllocEnd();
+void *assetLoadFile(void *arg0, u32 arg1) {
     if (arg1 == 0U) {
         fileLoadAlloc();
     } else {
@@ -640,8 +621,6 @@ void assetFreeArchive(u8 *p) {
 }
 
 void *assetParseArchive(s32 arg0, u32 arg1) {
-    extern u32 fileLoadAlloc();
-    extern u32 fileLoadAllocEnd();
     extern void *heapAllocEnd();
     extern s32 HSD_ArchiveParse();
     extern void *memcpy(void *, const void *, unsigned long);

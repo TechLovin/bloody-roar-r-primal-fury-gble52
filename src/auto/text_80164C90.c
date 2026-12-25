@@ -1,11 +1,20 @@
 /* 0x80164C90-0x80165028. File name from function sizes that match Melee's sysdolphin. GUESS */
 #include "common.h"
+#include "auto/text_80164C90.h"
 
 extern f32 perfLastStat[3];
-extern f32 perfCurCPU, perfCurDraw, perfCurTotal;
-extern f32 perfMaxCPU, perfMaxDraw, perfMaxTotal;
-extern s32 perfMaxCPUHold, perfMaxDrawHold, perfMaxTotalHold;
-extern f32 perfPeakCPU, perfPeakDraw, perfPeakTotal;
+extern f32 perfCurCPU;
+extern f32 perfCurDraw;
+extern f32 perfCurTotal;
+extern f32 perfMaxCPU;
+extern f32 perfMaxDraw;
+extern f32 perfMaxTotal;
+extern s32 perfMaxCPUHold;
+extern s32 perfMaxDrawHold;
+extern s32 perfMaxTotalHold;
+extern f32 perfPeakCPU;
+extern f32 perfPeakDraw;
+extern f32 perfPeakTotal;
 void perfUpdateMax(void) {
     perfCurCPU = perfLastStat[0];
     perfCurDraw = perfLastStat[1];
@@ -66,8 +75,14 @@ StatNode perfGraphItems[6];
 void *perfGetGraph(void) {
     extern char lbl_801A8038[];
     extern char lbl_801A8090[];
-    extern s32 lbl_801FF3F0, lbl_801FF3F4;
-    extern StatColor lbl_801FF3F8, lbl_801FF3FC, lbl_801FF400, lbl_801FF404, lbl_801FF408, lbl_801FF40C;
+    extern s32 lbl_801FF3F0;
+    extern s32 lbl_801FF3F4;
+    extern StatColor lbl_801FF3F8;
+    extern StatColor lbl_801FF3FC;
+    extern StatColor lbl_801FF400;
+    extern StatColor lbl_801FF404;
+    extern StatColor lbl_801FF408;
+    extern StatColor lbl_801FF40C;
     extern s32 perfPeakOn;
     extern s32 sprintf(char *, char *, ...);
     s32 n = 0;

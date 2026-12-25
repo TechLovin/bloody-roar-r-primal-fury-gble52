@@ -1,5 +1,7 @@
 /* 0x80013F24-0x80016DE4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_80013F24.h"
 
 extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
@@ -12,8 +14,6 @@ typedef struct ArObj {
     s16 *map24; s16 *map28; s32 count;
     f32 *mtx30; s32 *banks; s32 n38; u8 *model;
 } ArObj;
-extern void motLerpKey(f32 *, void *, s32, f32);
-extern void fn_800160D0(void);
 
 #define AN_ZERO(p) do { (p)->w0 = 0; (p)->w4 = 0; (p)->f8 = z; (p)->pC = 0; (p)->fn20 = 0; (p)->n24 = 0; } while (0)
 
@@ -118,7 +118,9 @@ typedef struct { s32 hdr; u8 *ents; u8 *srcs; u8 pad[0x20]; s32 n; } EntList;
 extern f32 lbl_802002C4;
 extern f32 lbl_8017C1B4[];
 extern u32 lbl_8017C3EC[];
-extern char lbl_801FD9D4, lbl_801FD9DC, lbl_801FD92C;
+extern char lbl_801FD9D4;
+extern char lbl_801FD9DC;
+extern char lbl_801FD92C;
 typedef struct { char pad0[4]; s16 a; s16 count; char pad8[8]; f32 *vals; } AnimTbl;
 typedef struct { char pad0[4]; AnimTbl *tbl; } AnimInner;
 typedef struct { char pad0[0x1c]; AnimInner *inner; } AnimObj;
@@ -126,7 +128,6 @@ typedef struct { u32 flags; char pad[0xc]; f32 v[4]; char pad2[8]; f32 *out; } B
 typedef struct Obj80013F24 { u32 flags; f32 f[16]; } Obj80013F24;
 extern char mainHeap[];
 extern int heapAlloc();
-extern s32 dbgPrintf(const char *, ...);
 extern void PSMTXIdentity(void *);
 typedef struct Obj14 {
     u32 flags;
@@ -144,7 +145,6 @@ s32 motBankCheck(Obj14 *, s32, s32);
 s32 motBankStart(Obj14 *, s32, s32, f32);
 void heapFree();
 int heapAlloc();
-s32 dbgPrintf(const char *fmt, ...);
 extern void heapFree(void *, s32);
 extern void jointInit();
 f32 lbl_8017C1A8[3] = { 1.0f, 0.0f, 0.0f };
@@ -387,8 +387,6 @@ s32 motCopyOne(ArObj *a, ArObj *b, s32 n) {
     return 1;
 }
 
-extern void motLerpKey(f32 *, void *, s32, f32);
-extern void fn_800160D0(void);
 extern s32 motCopyOne(ArObj *, ArObj *, s32);
 void motCopy(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 i;
@@ -397,7 +395,6 @@ void motCopy(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-u32 motBankGet(s32 *arg0, s32 arg1);
 s32 motExists(s32 *arg0, s32 arg1) {
     s32 i;
     for (i = 0; i < arg0[0x38 / 4]; i++) {
@@ -434,7 +431,6 @@ void motInitJointGroups(Fn14BF0 *a) {
     }
 }
 
-u32 motBankGet(s32 *arg0, s32 arg1);
 u32 motBankGet(s32 *arg0, s32 arg1) {
     s16 a;
     if (arg0 == 0) {
@@ -466,7 +462,6 @@ s32 motBankCheck(Obj14 *arg0, s32 arg1, s32 arg2) {
 
 s32 motBankStart(Obj14 *arg0, s32 arg1, s32 arg2, f32 farg0) {
     extern void motBeginBlend(void *, s32);
-    extern s32 motBindTracks(void *);
     typedef struct {
         u32 flags;
         u8 pad4[0x10];
@@ -781,7 +776,6 @@ void motClear(ArObj *a) {
     }
 }
 
-extern void motEvalTrack(void *, f32, f32, f32);
 extern void motBlendToRest(BlendObj *, s32, f32, f32, f32);
 static inline void scaleAboutV(f32 *v, f32 *y, f32 *z, f32 *center, f32 scale) {
     v[0] = scale * (v[0] - center[0]) + center[0];
@@ -1070,7 +1064,6 @@ f32 motKeyToTime(AnimObj *obj, s32 idx) {
     return lbl_802002A0;
 }
 
-extern void motPrintFlags(u32 *p);
 extern char lbl_8017C3A4[];
 extern char lbl_8017C3CC[];
 extern char lbl_801FD928;

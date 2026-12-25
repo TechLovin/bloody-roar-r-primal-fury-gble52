@@ -1,18 +1,15 @@
 /* 0x801708F0-0x801710F0. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/memory.h"
+#include "sysdolphin/baselib/pslist.h"
 
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern s32 HSD_MemAlloc(s32);
 extern char lbl_801A84F0[];
 extern char lbl_801A8534[];
 extern s32 psParticleLists[];
-void __assert(void *, int, void *);
 extern u16 psParticlePeak;
 extern u16 psParticleCount;
 extern void *psParticleFree;
-s32 psGetParticleList(s32 arg0);
 typedef struct PoolObj {
     struct PoolObj *next;
     s32 unk4;
@@ -25,21 +22,13 @@ typedef struct PoolObj {
     s16 unkA0;
     u8 unkA2;
 } PoolObj;
-void HSD_Free(void *);
 typedef struct PoolNode {
     char pad0[4];
     struct PoolNode *unk4;
     int unk8;
     int unkC;
 } PoolNode;
-void HSD_Free(void *);
-void HSD_Free(void *arg0);
-s32 HSD_MemAlloc(s32 arg0);
-void __assert(void *a, int b, void *c);
 
-extern void HSD_Free(void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
 static u32 psListChanged[16];
 static u32 lbl_801FCD88[16];
 s32 psParticleLists[16];

@@ -1,10 +1,8 @@
 /* 0x8015B374-0x8015B534. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/hash.h"
 
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-void __assert(void *, int, void *);
 void *HashSearchEntry(void *arg0, u32 arg1, s32 arg2, void ***arg3) {
     void **p;
     void **q;

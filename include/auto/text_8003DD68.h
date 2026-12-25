@@ -1,0 +1,50 @@
+#ifndef AUTO_TEXT_8003DD68_H
+#define AUTO_TEXT_8003DD68_H
+
+#include "common.h"
+
+void rankingInitTable(void *arg0, s32 arg1);
+void rankingInit(s32 arg0);
+s32 rankingFind(); /* no parameter list: callers pass different arguments */
+void rankingInsert(s32 idx, u8 *a, u8 *b, s32 kind);
+s32 fn_8003E2E0(void *arg0);
+void *rankingGetEntry(s32 arg0, s32 arg1);
+void replayInit(s32 *arg0, s32 arg1);
+void replayFree(s32 arg0);
+s32 fn_8003E648(s32 arg0);
+s32 replayTask(s32 *arg0, u32 arg1);
+void replaySaveState(s32 idx, s32 a, s32 unused, s32 b);
+s32 replayLoadState(s32 idx, s32 unused);
+void replaySaveAll(s32 idx, s32 a, s32 unused, s32 b);
+s32 replayLoadAll(s32 arg0, s32 arg1);
+void replayUpdate(s32 arg0);
+u16 replayInput(s32 a, u16 v, s32 unused2);
+void replayPrepare(s32 arg0);
+void replayRecord(s32 arg0);
+void replayPause(s32 arg0);
+void replayStop(s32 arg0);
+void replayStart(s32 arg0, s32 arg1);
+void replayRestart(s32 arg0, s32 arg1);
+void fn_8003FF2C(s32 arg0);
+void replayEnd(); /* no parameter list: callers pass different arguments */
+s32 replayState(); /* no parameter list: callers pass different arguments */
+s32 fn_8003FFA8(s32 arg0);
+void *replayGetWork(void);
+s32 fn_8003FFD4(); /* no parameter list: callers pass different arguments */
+void opponentsInitArcade(void *arg);
+void opponentsInitSurvival(void *arg, s32 unused1);
+void opponentsInitTimeAttack(void *arg);
+void opponentsInitOther(void *arg);
+void randShuffle(); /* no parameter list: callers pass different arguments */
+void opponentsSetCurrent(s32 arg0);
+int opponentsNext(s32 arg0);
+void cpuInitLevel(s32 unused0);
+void cpuUpdateLevel(s32 arg0, s32 arg1);
+void cpuAddLevel(s32 arg0, s32 arg1);
+void cmdResetStates(s16 *p);
+void chrClearSpAtk(u8 *a);
+void chrClearThrow(void *arg0);
+void chrClearJpAtk(void *arg0);
+void cmdSetList(void *arg0, s32 arg1);
+
+#endif

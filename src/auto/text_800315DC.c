@@ -1,5 +1,20 @@
 /* 0x800315DC-0x80036294. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_8002A980.h"
+#include "auto/text_800315DC.h"
+#include "auto/text_80036294.h"
+#include "auto/text_80042844.h"
+#include "auto/text_80046AE8.h"
+#include "auto/text_8008DFB4.h"
+#include "auto/text_80096D34.h"
+#include "auto/text_800B083C.h"
+#include "game/d_put.h"
+#include "game/gl_shad.h"
 
 typedef struct HitTimer { u8 pad0[0x60]; s32 active; s32 time; s32 unk68; } HitTimer;
 
@@ -39,8 +54,6 @@ extern f32 PSVECMag(void *);
 extern void PSMTXConcat(void *, void *, void *);
 extern f32 PSVECMag(void *);
 typedef struct BtlObj { u8 pad0[0x38]; struct BtlObj *other; u8 pad3C[0xE4]; u32 actionFlags; u32 stateFlags; u8 pad128[4]; u32 attackFlags; s32 damageFlags; u8 pad134[0x10]; s16 hitCount; s16 addedHits; u8 pad148[0x134]; s32 attackPower; } BtlObj;
-extern void fightCamShake(s32, s32);
-extern void *hitMarkCreate(s32, f32 *, f32 *, f32, f32, f32);
 
 static inline s32 hitAddShape2_idx(s16 *p, s32 i) {
     s32 r;
@@ -62,11 +75,9 @@ static inline void *getJointMtx(u8 *model, s32 idx) {
 
 extern void PSMTXConcat(void *, void *, void *);
 extern f32 PSVECMag(void *);
-extern s32 colTestSet(void *, s32, s32 *);
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
-void chrDisableAttack(void *);
 typedef struct F7Ent {
     u32 flags;
     void *ptr;
@@ -84,8 +95,6 @@ typedef struct F7JObj { u8 pad0[0x44]; f32 mtx[12]; } F7JObj;
 typedef struct F7Joint { u8 pad0[0xA8]; F7JObj *jobj; u8 padAC[8]; } F7Joint;
 typedef struct { char pad[0x12C]; u32 attackFlags; } Unk31AF4A;
 typedef struct { char pad0[0x120]; u32 actionFlags; u32 stateFlags; char pad1[0x8]; u32 damageFlags; char pad2[0x138]; s32 attackEnd; s32 attackDelay; } Unk31AF4B;
-s32 taskSendAll(s32 n);
-s32 sndRequest(s32, s32, s32, s32);
 extern char btlHitWork[];
 typedef struct GStStage { u8 pad0[0x48]; struct F7Set *sets[2]; } GStStage;
 typedef struct GStRoom { u8 pad0[0x2C]; GStStage *stage; } GStRoom;
@@ -93,17 +102,11 @@ typedef struct GStPlayer { u8 pad0[0x2E]; s16 keptDamage; s16 keptForm; s16 kept
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; u8 pad58[0x4C]; GStPlayer players[4]; GStRoom *room; u8 pad668[0x24]; s32 debugOn; } GSt;
 extern GSt gameWork;
 extern f32 *sinTable;
-extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
 extern s16 optionData[];
-void vecGetYaw(void *arg0);
 extern f32 *sinTable;
 extern f32 *sinTable;
 extern s16 dbgOptions[];
-s32 taskSendAll(s32 arg0);
-s32 dbgPrintf(const char *fmt, ...);
-void modelMove(u8 *arg0, f32 *arg1);
-void modelShiftJoints(char *arg0);
 void colSetEnable(s32 a0, s32 arg1);
 void colSetChangeFlags(F7Set *a, s32 mode, s32 mask);
 void colSetDraw(LstEnt *p0, s32 arg1);
@@ -111,12 +114,9 @@ void colListDraw(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3);
 f32 colFindDeepest(LstHead *arg0, void *arg1);
 f32 colSumPush(LstHead *arg0);
 void *colTestShape(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
-s32 colTestSet(void *list_, s32 arg1, s32 *a2);
-void chrRumble(void *arg0, int arg1, int arg2);
 extern s32 hitHasJoint();
 extern s16 optionData[];
 extern s16 dbgOptions[];
-extern s32 taskSendAll(s32);
 
 static inline F7Ent *getHitEnt(u8 *obj, s32 i) {
     return &(*(F7Set **)(obj + 0x148))->ents[i];
@@ -676,11 +676,6 @@ s32 hitTest(u8 *arg0, u8 *arg1, f32 *arg2) {
     return 0;
 }
 
-extern void lifeRecover(char *, s32);
-extern void hitEffectGuard(void *, f32 *, s32, s32, s32);
-extern void hitEffectCreate(void *, f32 *, s32, s32, s32);
-extern void hitEffectSpark(void *, f32 *, s32, s32, s32);
-extern void fn_8002AFE0(void *, f32 *, s32, s32, s32);
 
 s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
     s32 damage;
@@ -1028,7 +1023,7 @@ s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
         if (react & 0x100000) {
             hitEffectGuard(b, hitPos, b->damageDir, a->attackAngle, power);
         } else {
-            hitEffectCreate(b, hitPos, b->damageDir, a->attackAngle, power);
+            hitEffectCreate((u8 *) b, hitPos, b->damageDir, a->attackAngle, power);
         }
         result |= 8;
     } else {
@@ -1175,8 +1170,6 @@ void chrDisableAttack(void *arg0) {
     colSetEnable(M2C_FIELD(arg0, s32 *, 0x148), 2);
 }
 
-extern s32 wallPush(void *, f32 *);
-extern s32 wallPushRingOut(void *);
 
 #define F32_(p, o) (*(f32 *)((u8 *)(p) + (o)))
 
@@ -1357,8 +1350,7 @@ typedef struct BtlObjD {
     u8 pad188[0x694];
     s32 weight;
 } BtlObjD;
-void chrInitHit(void *arg0) {
-    f32 stageGetGroundY(M2C_UNK);
+void chrInitHit(void *arg0, s32 unused1) {
     M2C_FIELD(arg0, s32 *, 0x13C) = -1;
     M2C_FIELD(arg0, s32 *, 0x140) = 0;
     M2C_FIELD(arg0, s16 *, 0x144) = 0;
@@ -1492,7 +1484,7 @@ void chrEnableCollision(u8 *arg0, s32 arg1) {
     *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x150) + 0x3C) + 0x100) |= 1;
 }
 
-f32 bodyFindOverlap(char *arg0) {
+f32 bodyFindOverlap(char *arg0, s32 unused1) {
     extern char btlHitWork[];
     s32 i;
     s32 flags = 0;
@@ -1521,9 +1513,6 @@ f32 bodyFindOverlap(char *arg0) {
 }
 
 void bodyPushApart(void *a_, s32 arg1) {
-    extern f32 bodyFindOverlap(void *, s32);
-    extern void modelMove(void *, f32 *);
-    extern void modelShiftJoints(char *);
     BtlObjD *o;
     BtlObjD *a = a_;
     f32 dist;
@@ -1572,7 +1561,7 @@ void bodyPushApart(void *a_, s32 arg1) {
         wo = o->weight;
     }
     total = wo + wa;
-    dist = bodyFindOverlap(a, 0);
+    dist = bodyFindOverlap((char *) a, 0);
     if (dist > 0.0f) {
         v[0] = a->pos[0] - o->pos[0];
         v[1] = a->pos[1] - o->pos[1];
@@ -1607,7 +1596,6 @@ void bodyPushApart(void *a_, s32 arg1) {
 }
 
 s32 wallPush(void *arg, f32 *v) {
-    extern s32 vecGetYaw(void *);
     s32 blocked = 0;
     s32 grounded = 0;
     f32 *dir = v;
@@ -1767,9 +1755,6 @@ s32 wallPush(void *arg, f32 *v) {
 }
 
 s32 wallPushRingOut(void *arg) {
-    extern s32 vecGetYaw(void *);
-    extern void modelMove(void *, void *);
-    extern void modelShiftJoints(void *);
     u8 *p = arg;
     BtlHitInfo *info;
     BtlHitWork *work;
@@ -1868,7 +1853,7 @@ s32 wallPushRingOut(void *arg) {
             }
             *(s32 *)(p + 0x178) = ((vecGetYaw(p + 0x168) + 0x8000 - vecGetYaw(&face)) << 16) >> 16;
         }
-        modelMove(*(void **)(p + 0x108), &dir);
+        modelMove(*(void **)(p + 0x108), (f32 *) &dir);
         modelShiftJoints(*(void **)(p + 0x108));
         return 1;
     }
@@ -1996,12 +1981,6 @@ void chrPrintHit(char *arg0, s32 unused) {
 void chrDrawCollision(u8 *arg0) {
     extern void PSMTXRotRad(void *, s32, f32);
     extern void PSMTXConcat(void *, void *, void *);
-    extern void dbgDrawQuad(s32, void *, void *, f32, f32);
-    extern void dbgDrawTriangle(s32, void *, void *, f32, f32);
-    extern void dbgDrawDisc(s32, void *, s32, s32, f32);
-    extern void mtxCopyTrans(void *, void *);
-    extern void mtxSwapAxes(void *, void *);
-    extern f32 truncDecimals(u32, f32);
     u8 sp70[0x30];
     u8 sp40[0x30];
     u8 sp10[0x30];
@@ -2112,7 +2091,7 @@ void lifeReset(u8 *p, s32 mode) {
     }
 }
 
-void lifeInit(void *arg0) {
+void lifeInit(void *arg0, s32 unused1) {
     M2C_UNK lifeReset();
     M2C_FIELD(arg0, s32 *, 0x24C) = 0;
     M2C_FIELD(arg0, s32 *, 0x254) = 0;
@@ -2122,7 +2101,7 @@ void lifeInit(void *arg0) {
     lifeReset();
 }
 
-s32 gaugeIsReady(void *arg0) {
+s32 gaugeIsReady(void *arg0, s32 unused1) {
     return M2C_FIELD(arg0, s32 *, 0x260) >= 0x1E00;
 }
 

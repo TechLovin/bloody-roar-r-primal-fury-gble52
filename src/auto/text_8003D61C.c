@@ -1,5 +1,20 @@
 /* 0x8003D61C-0x8003DD68. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80013F24.h"
+#include "auto/text_8001BE98.h"
+#include "auto/text_8001E430.h"
+#include "auto/text_80022F58.h"
+#include "auto/text_8002E124.h"
+#include "auto/text_800315DC.h"
+#include "auto/text_80036294.h"
+#include "auto/text_800393D8.h"
+#include "auto/text_8003AA6C.h"
+#include "auto/text_8003D61C.h"
+#include "auto/text_800415EC.h"
+#include "auto/text_80042844.h"
+#include "auto/text_800B3848.h"
 
 typedef struct D8A4_Sub { u8 pad0[0x28]; u32 unk28; } D8A4_Sub;
 typedef struct D8A4_Part { u32 model; u8 pad4[4]; void *formData; u8 *hitSetA; u8 *hitSetB; u8 *bodySet; u8 pad18[0x18]; } D8A4_Part;
@@ -9,43 +24,13 @@ extern char btlHitWork[];
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern char mainHeap[];
-extern s32 dbgPrintf(const char *, ...);
 extern s16 dbgOptions[];
 void heapFree();
-s32 dbgPrintf(const char *fmt, ...);
 extern void heapFree(void *, s32);
-void modelFreeTree(u32 arg0);
-extern void modelFreeTree(u32);
-extern void motPrintFlags(u32 *p);
-void motDebugPrint(void *arg0);
-void motPrintFlags(u32 *p);
 void colSetFree(u8 *arg0, u8 *arg1);
-void chrPrintAction(char *arg0, s32 unused);
-void chrPrintAttack(char *arg0, s32 unused);
-void chrPrintTimers(char *arg0, s32 unused);
-void chrPrintFlags(u8 *arg0, s32 arg1);
-void chrPrintCombo(void *arg0);
 extern s16 dbgOptions[];
-void cmdDebugPrint(u8 *arg0, s32 unused);
-void fn_80022EEC(void *arg0, s32 unused);
-s32 gameGetChr(s32 arg0);
-void fightPrint(s32 *arg0, s32 unused);
-void fn_80034204(void *arg0);
-void chrPrintHit(char *arg0, s32 unused);
-void lifePrint(char *arg0, s32 unused);
-void movePrintPos(void *arg0, s32 unused);
-void movePrintSpeed(void *arg0, s32 unused);
-void movePrintMtx(u8 *arg0, s32 unused);
-void inputPrint(void *arg0, s32 unused);
-void inputPrintHistory(u8 *arg0, s32 unused);
 void chrDebugPrint(void *arg0) {
     extern s16 dbgOptions[];
-    extern void chrPrintFlags();
-    extern void fightCamPrint();
-    extern void chrPrintCombo();
-    extern void chrPrintSpAtk();
-    extern void chrPrintThrow();
-    extern void chrPrintJpAtk();
     s32 *p = arg0;
     u32 v = 0;
     if (p[1] == 0) {
@@ -127,8 +112,6 @@ void chrDebugPrint(void *arg0) {
 void chrFree(D8A4_Work *obj) {
     extern char btlHitWork[];
     void heapFree(void *, void *);
-    void boneFree(u8 *);
-    void modelFreeTree(u32);
     int i;
     if (obj->parts[0].model == obj->parts[3].model) {
         obj->parts[3].model = 0;

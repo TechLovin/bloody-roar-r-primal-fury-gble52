@@ -1,5 +1,7 @@
 /* 0x801507F8-0x80151BBC. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
+#include "sysdolphin/baselib/controller.h"
+#include "sysdolphin/baselib/rumble.h"
 
 typedef struct PadEnt150 {
     u16 bits;
@@ -53,7 +55,6 @@ u8 HSD_PadGetRawQueueCount(void) {
     return v;
 }
 
-extern void HSD_PadRumbleInterpret(void);
 extern s32 PADRead(PadSet150 *);
 extern void PADReset(u32);
 extern s32 OSGetResetSwitchState(void);
@@ -498,7 +499,6 @@ typedef struct E151 {
 extern S34_80151974 lbl_801A6CAC;
 extern S44_80151974 lbl_801A6C68;
 void PADInit(void);
-void HSD_PadRumbleInit(u16, s32);
 typedef struct PadLib {
     S34_80151974 info;
     S44_80151974 master[4]; /* 0x34 */

@@ -1,8 +1,13 @@
 /* 0x800B3848-0x800BBB4C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_800B083C.h"
+#include "auto/text_800B3848.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/random.h"
+#include "sysdolphin/baselib/robj.h"
 
 extern f32 PSVECMag(void *);
-extern u32 HSD_Rand();
 typedef struct { u32 flags; s16 a; s16 b; f32 c; f32 d; } SrcEnt;
 extern f32 PSVECMag(void *);
 extern void PSMTXConcat(void *, void *, void *);
@@ -35,7 +40,6 @@ typedef struct O16 {
     s32 pad2[2];
     s32 cnt;
 } O16;
-void rotToAxis(f32 *out, f32 *in);
 
 static inline f32 fabs_bits(f32 v) {
     *(u32 *)&v &= 0x7FFFFFFF;
@@ -170,18 +174,15 @@ static inline f32 limitCmdRot(f32 a, BoneCmd *cmd) {
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern char btlHitWork[];
-void bonePartEnable(s32 *arg0);
 typedef struct Chan80 { s32 a; s32 b; char pad[0x78]; } Chan80;
 extern f32 *sinTable;
 extern char mainHeap[];
 extern int heapAlloc();
 extern u8 sysWork[];
 extern void PSMTXIdentity(void *);
-extern void __assert(void *, int, void *);
 extern void PSMTXCopy(void *, void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
-s32 mathAtan2(f32 x, f32 y);
 extern f32 *sinTable;
 extern f32 *sinTable;
 void heapFree();
@@ -195,52 +196,16 @@ void colSetFree(u8 *arg0, u8 *arg1);
 f32 colSumPush(LstHead *arg0);
 void *colTestShape(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
 extern f32 PSVECMag(void *);
-extern u32 HSD_Rand();
-extern u32 HSD_Rand();
 f32 PSVECMag(void *);
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 void jobjSetupDirtyMtx(EObj *o);
-extern void mtxGetTrans(void *, void *);
-extern s32 jobjGetMtx(s32);
-extern void boneOptionsOr(s32);
-extern void boneFlagsOr(void *, s32, s32);
-extern void boneFlagsClear(void *, s32, s32);
-extern void poseFromJoint(void *, void *);
-void mtxGetAxis(void *, u8, void *);
-extern void vecZero(f32 *);
-void vecZero(f32 *v);
-void vec4Zero(f32 *v);
-void vec4SetUnitX(f32 *v);
-void mtxGetAxis(void *arg0, u8 arg1, void *arg2);
-void vecClamp(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
-void mtxGetTrans(void *arg0, void *arg1);
-void mtxClearTrans(f32 *arg0);
-void mtxSetTrans(void *arg0, f32 farg0, f32 farg1, f32 farg2);
-void mtxMultVec(f32 *out, void *a, f32 *v);
-s32 vecNormalize(f32 *arg0, f32 *arg1, u8 arg2);
-s32 jobjGetMtx(s32 arg0);
-f32 vecGetRollDeg(void *arg0);
-void vecFromRollDeg(f32 *out, f32 x);
-s32 boneCountDown(f32 *a, f32 *b, f32 f);
-void vecLerp(f32 *a, f32 *b, f32 *c, f32 t);
-void vec4Lerp(f32 *a, f32 *b, f32 *c, f32 t);
-void axisToRot(f32 *arg0, f32 *arg1);
-void axisToMtx(f32 *in, f32 *out);
-void poseToJoint(void *arg0, void *arg1);
-s32 boneCountUp(f32 *a, f32 f1, f32 f2);
-void poseBlendJoint(f32 *o, f32 *s, f32 t);
-void vec4SetUnitY(f32 *v);
-void mtxSetTransVec(void *arg0, void *arg1);
-void mtxMultVecSR(f32 *out, f32 *m, f32 *v);
-void vecDirToAngleDeg(f32 *arg0, f32 *arg1);
-void vecAngleToDirDeg(f32 *out, f32 *in);
-extern void *camGetCObj(s32);
-extern void HSD_CObjGetEyePosition(void *, void *);
 extern void PSMTXInverse(void *, void *);
 extern f32 lbl_80197548[4];
 
 /* vector from the bone to its target joint, or to the camera when it has none */
 static inline void boneLookVec(BoneEnt *q, BoneSlot *p, f32 *v, f32 *w) {
+    extern void *camGetCObj(s32); /* used differently here than in its header */
+    extern void HSD_CObjGetEyePosition(void *, void *); /* used differently here than in its header */
     extern s32 boneOptions;
     if (!(boneOptions & 1) && p->target != 0) {
         mtxGetTrans((void *)jobjGetMtx(q->jobj), v);
@@ -254,6 +219,8 @@ static inline void boneLookVec(BoneEnt *q, BoneSlot *p, f32 *v, f32 *w) {
 }
 
 void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
+    extern void *camGetCObj(s32); /* used differently here than in its header */
+    extern void HSD_CObjGetEyePosition(void *, void *); /* used differently here than in its header */
     extern s32 boneOptions;
     extern u8 *boneChr;
     extern f32 boneGroundY;
@@ -1375,7 +1342,6 @@ void boneSetInt(u8 *obj, s32 i, s32 k, s32 v) {
     }
 }
 
-u32 boneFindParent(s32, u8 *);
 void boneSetFloat(u8 *obj, s32 i, s32 k, f32 v) {
     BoneSlot *p = *(BoneSlot **)(obj + 0x100);
     if (p != NULL) {
@@ -1419,11 +1385,6 @@ void vecFromRollDeg(f32 *out, f32 x) {
 }
 
 s32 boneClearRObj(B6F9C_Ctx *arg0, s32 arg1, s32 arg2) {
-    extern void fn_801544DC(void *);
-    extern void HSD_RObjSetFlags(void *, u32);
-    extern void fn_8015450C(void *, u32);
-    extern void HSD_RObjRemoveAll(void *);
-    extern void __assert(void *, int, void *);
     extern char lbl_801FED58;
     extern char lbl_801FED60;
     B6F9C_Obj *q;
@@ -1457,7 +1418,7 @@ s32 boneClearRObj(B6F9C_Ctx *arg0, s32 arg1, s32 arg2) {
                         fn_8015450C(q, 0x80000000);
                     }
                 } else {
-                    HSD_RObjRemoveAll(q);
+                    HSD_RObjRemoveAll((u32) q);
                     p->obj = NULL;
                 }
                 return 1;
@@ -1591,10 +1552,9 @@ void boneInitSlots(char *p, s32 n, s32 unused) {
 }
 #pragma pop
 
-extern f32 lbl_802011F8, lbl_80201218, lbl_80201248;
-void vec4SetUnitX(f32 *);
-void vecZero(f32 *);
-void axisToMtx(f32 *, f32 *);
+extern f32 lbl_802011F8;
+extern f32 lbl_80201218;
+extern f32 lbl_80201248;
 void boneStartSwing(char *arg0, char *arg1, s32 arg2, s32 arg3) {
     BoneModel *model = (BoneModel *)arg0;
     HitEnt *hit = (HitEnt *)arg1;
@@ -1668,7 +1628,8 @@ void boneFindParents(u8 *obj) {
 }
 
 u32 boneFindParent(s32 a0, u8 *a1) {
-    extern char lbl_801FED58, lbl_801FED60;
+    extern char lbl_801FED58;
+    extern char lbl_801FED60;
     s32 pad[4];
     u32 v;
     if (a0 != 0) {
@@ -1731,7 +1692,6 @@ static inline f32 sqrtf_800B7AA0(f32 x) {
 }
 
 void axisToRot(f32 *arg0, f32 *arg1) {
-    extern s32 mathAtan2(f32, f32);
     f32 y = arg1[1];
     arg0[1] = 0.0054931640625f * (f32)mathAtan2(arg1[2], y);
     arg0[0] = 0.0054931640625f * (f32)mathAtan2(sqrtf_800B7AA0(y * y + arg1[2] * arg1[2]), arg1[0]);
@@ -1758,8 +1718,11 @@ void rotToAxis(f32 *out, f32 *in) {
     out[3] = in[3];
 }
 
-extern f32 lbl_802011F8, lbl_80201200, lbl_8020128C;
-extern f64 lbl_80201290, lbl_80201298;
+extern f32 lbl_802011F8;
+extern f32 lbl_80201200;
+extern f32 lbl_8020128C;
+extern f64 lbl_80201290;
+extern f64 lbl_80201298;
 
 void axisToMtx(f32 *in, f32 *out) {
     f32 m[3][4];
@@ -1994,7 +1957,6 @@ void boneAddSpread(u8 *arg0, B8288Ent *arg1, s32 arg2, f32 *arg3) {
 }
 
 void boneLimitToJoint(u8 *arg0, B8288Ent *arg1, s32 arg2) {
-    extern s32 mathAtan2(f32, f32);
     extern f32 lbl_802011F8;
     extern f32 lbl_80201218;
     extern f32 lbl_80201248;
@@ -2085,7 +2047,6 @@ static inline void dirToAngle(f32 *out, f32 *in) {
 void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     extern void *colTestShape(char *, s32, s32, s32, LstHead *);
     extern f32 colSumPush(LstHead *);
-    extern void mtxMultVec(f32 *, void *, f32 *);
     extern f32 PSVECMag(void *);
     extern char btlHitWork[];
     extern u8 sysWork[];
@@ -2228,7 +2189,6 @@ extern f32 lbl_8020123C;
 extern f32 lbl_802012C4;
 extern f32 lbl_802012C8;
 extern f32 lbl_802012CC;
-void vecClamp(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
 typedef struct B8CBC_Cfg {
     u32 flags;
     f32 unk4;
@@ -2596,10 +2556,8 @@ void boneLimitAngles(B8CBC_Bone *p, void *bones, s32 idx, void *dirs) {
 }
 
 extern f32 lbl_80197558[4];
-extern f32 lbl_802012E0, lbl_802012E4;
-void vecClampYZ(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
-void vecTruncDecimals(void *arg0, s32 arg1, void *arg2);
-void axisToMtx(f32 *, f32 *);
+extern f32 lbl_802012E0;
+extern f32 lbl_802012E4;
 
 /* the current bone's direction in the work area */
 #define BONE_DIR ((f32 *)(sysWork + 0xFE0))
@@ -2903,7 +2861,6 @@ void boneEnableShapes(char *arg0, s32 arg1) {
 }
 
 void boneUpdate(char *arg0, char *arg1) {
-    extern s32 HSD_Rand();
     extern void boneUpdatePart(void *, void *, s32, s32);
     extern void *boneChr;
     extern f32 boneGroundY;
@@ -3149,6 +3106,6 @@ void boneRequestReset(u8 *arg0) {
     }
 }
 
-void fn_800BBB48(void) {
+void fn_800BBB48(s32 unused0) {
 
 }

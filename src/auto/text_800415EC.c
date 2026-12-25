@@ -1,10 +1,10 @@
 /* 0x800415EC-0x80041CD8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_800315DC.h"
+#include "auto/text_800415EC.h"
 
-extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
-s32 dbgPrintf(const char *fmt, ...);
-s32 gaugeIsReady(void *arg0);
 
 /* One step of a command: the input it wants and for how long. */
 typedef struct CmdStep {
@@ -88,7 +88,6 @@ typedef struct CmdGame {
 } CmdGame;
 
 void spAtkUpdate(CmdPlayer *p, int arg1) {
-    extern s32 gaugeIsReady();
     CmdStep *n;
     int i;
     u16 inp;
@@ -272,14 +271,14 @@ void spAtkUpdate(CmdPlayer *p, int arg1) {
     }
 }
 
-void chrPrintSpAtk(char *arg0) {
+void chrPrintSpAtk(char *arg0, s32 unused1) {
     dbgPrintf("SPATK(%04X,%02X,%d)\n", *(s32 *)(arg0 + 0x500), *(s16 *)(arg0 + 0x504), *(s16 *)(arg0 + 0x506));
 }
 
-void chrPrintJpAtk(char *arg0) {
+void chrPrintJpAtk(char *arg0, s32 unused1) {
     dbgPrintf("JPATK(%04X,%02X,%d)\n", *(s32 *)(arg0 + 0x7E8), *(s16 *)(arg0 + 0x7EC), *(s16 *)(arg0 + 0x7EE));
 }
 
-void chrPrintThrow(char *arg0) {
+void chrPrintThrow(char *arg0, s32 unused1) {
     dbgPrintf("THROW(%04X,%02X,%d) CNT%x\n", *(s32 *)(arg0 + 0x7D8), *(s16 *)(arg0 + 0x7DC), *(s16 *)(arg0 + 0x7DE), *(s32 *)(arg0 + 0x2B0));
 }

@@ -1,10 +1,14 @@
 /* 0x80166074-0x80169FBC. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/mtx.h"
+#include "sysdolphin/baselib/particle.h"
+#include "sysdolphin/baselib/psinterpret.h"
+#include "sysdolphin/baselib/pslist.h"
+#include "sysdolphin/baselib/random.h"
 
 extern f32 atan2(f32, f32);
-extern void HSD_JObjSetupMatrixSub(void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
 extern f32 lbl_80201EF0;
 extern f32 lbl_80201EF4;
 extern f32 lbl_80201EF8;
@@ -13,7 +17,6 @@ extern f64 lbl_80201F00;
 extern f64 lbl_80201F08;
 extern f64 lbl_80201F10;
 extern f64 lbl_80201F18;
-extern void __assert(void *, int, void *);
 typedef f32 Mtx[3][4];
 typedef struct Vec {
     f32 x, y, z;
@@ -163,10 +166,8 @@ typedef struct HSD_psTexGroup {
 } HSD_psTexGroup;
 
 extern HSD_JObj *psPointJObjs[8];
-void __assert(void *, int, void *);
 extern char lbl_801A838C[];
 extern char lbl_801FF420;
-s32 psGetParticleList(s32 arg0);
 typedef struct VT58 { s32 pad0; void (*cb)(void *); } VT58;
 typedef struct Own { u8 pad0[0x50]; s32 cnt; u8 pad54[4]; VT58 *vt; } Own;
 typedef struct E2 { struct E2 *next; u32 flags; u8 pad8[0x11]; u8 id; u8 pad1a[2]; u16 x1c; u16 x1e; u8 pad20[0x68]; Own *own; void *x8c; } E2;
@@ -176,21 +177,14 @@ typedef struct PoolNode {
     int unk8;
     int unkC;
 } PoolNode;
-void HSD_JObjUnref(void *arg0);
-void HSD_JObjSetupMatrixSub(void *arg0);
-extern void HSD_JObjSetupMatrixSub(void *);
 f32 cos(f32);
 f32 sin(f32);
-extern void HSD_JObjSetupMatrixSub(void *);
-f32 HSD_Randf(void);
-void __assert(void *a, int b, void *c);
 
 static inline E2 *psNextParticle(E2 *pp) {
     return pp->next;
 }
 
 void psKillGeneratorParticles(E2 *arg0) {
-    extern E2 *psGetParticleList(u8);
     extern void psRemoveParticleAppSRT(void *);
     extern void psRemoveParticle(void *, void *);
     E2 *prev = NULL;
@@ -198,7 +192,7 @@ void psKillGeneratorParticles(E2 *arg0) {
     u16 key;
     u8 id = arg0->id;
     key = arg0->x1c;
-    cur = psGetParticleList(id);
+    cur = (E2 *) psGetParticleList(id);
     while (cur != NULL) {
         E2 *next = psNextParticle(cur);
         if (cur->x1e == key && cur->own != NULL && cur->own == (Own *)arg0) {
@@ -237,7 +231,6 @@ void psSetUserFunc(void *arg0, s32 arg1) {
 
 extern char lbl_801FF410[8];
 extern char lbl_801FF418[8];
-void HSD_JObjSetupMatrixSub(void *);
 void psUpdateParticleJObj(void *arg0) {
     char *p = arg0;
     char *o;
@@ -346,13 +339,9 @@ extern s32 *lbl_801FC678[64];               /* reference numbers of each bank */
 extern HSD_psTexGroup **psTexBanks[64];
 
 extern f32 tanf(f32);
-extern void *HSD_JObjAlloc(void);
-extern void HSD_JObjSetMtxDirtySub(void *);
-extern void HSD_MtxSRT(void *, void *, void *, void *, void *);
 extern void *psStartParticleSub(void *, s32, s32, s32, s32);
 extern void *psStartGenerator(s32, s32, s32);
 extern void psSetPointJObj(s32, void *);
-extern void psClearPointJObj(void *);
 extern s32 psAttachParticleAppSRT(void *, void *);
 extern s32 psAttachGeneratorAppSRT(void *, void *);
 extern s32 psRemoveParticleAppSRT(void *);
@@ -501,7 +490,7 @@ static inline void psInterpolate(u8 *value, u8 cur, u8 target, s32 t) {
 
 /* The matrix of a joint's scale, rotation and translation. */
 static inline void psMakeMtxSRT(Mtx mtx, Vec *scale, f32 *rot, Vec *translate) {
-    HSD_MtxSRT(mtx, scale, rot, translate, NULL);
+    HSD_MtxSRT((f32 *) mtx, (f32 *) scale, rot, (f32 *) translate, NULL);
 }
 
 /* Moves one color channel, staying in range. */
@@ -540,7 +529,7 @@ static inline void psTurnToJObj(HSD_Particle *pp, HSD_JObj *jobj) {
 static inline void psLeaveJObj(HSD_Particle *pp) {
     if (pp->appsrt != NULL && pp->appsrt->billboard == 0) {
         psUpdateParticleJObj(pp->appsrt->gp);
-        HSD_MtxSRT(pp->appsrt->mtx, &pp->appsrt->scale, pp->appsrt->rot, &pp->appsrt->translate, NULL);
+        HSD_MtxSRT((f32 *) pp->appsrt->mtx, (f32 *) &pp->appsrt->scale, pp->appsrt->rot, (f32 *) &pp->appsrt->translate, NULL);
         pp->pos.x = pp->appsrt->mtx[0][3] +
                     (pp->appsrt->mtx[0][0] * pp->pos.x + pp->appsrt->mtx[0][1] * pp->pos.y +
                      pp->appsrt->mtx[0][2] * pp->pos.z);
@@ -1523,7 +1512,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
             (HSD_Particle *) psGetParticleList(pp->linkNo) != next) {
             next = (HSD_Particle *) psGetParticleList(pp->linkNo);
         }
-        psClearPointJObj(pp);
+        psClearPointJObj((u8 *) pp);
         psRemoveParticle(pp, prev);
         return next;
     }
@@ -1565,7 +1554,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
     if (pp->kind & 0x8000) {
         s32 no = (pp->kind & 0x7000) >> 12;
         if (psPointJObjs[no] == NULL) {
-            HSD_JObj *jobj = HSD_JObjAlloc();
+            HSD_JObj *jobj = (HSD_JObj *) HSD_JObjAlloc();
             if (jobj != NULL) {
                 psSetPointJObj(no + 1, jobj);
                 HSD_JObjUnref(jobj);

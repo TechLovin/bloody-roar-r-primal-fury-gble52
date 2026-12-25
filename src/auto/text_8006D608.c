@@ -1,7 +1,11 @@
 /* 0x8006D608-0x80072544. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_80026218.h"
+#include "auto/text_8006BEF8.h"
+#include "sysdolphin/baselib/random.h"
 
-extern u32 HSD_Rand();
 
 /* one script task: registers, resume address and stack pointer */
 typedef struct SeqTask {
@@ -25,42 +29,17 @@ typedef struct SeqCtx {
 
 extern void PSMTXConcat(void *, void *, void *);
 extern void PSMTXConcat(void *, void *, void *);
-extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-s32 taskSendAll(s32 n);
-void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
 extern f32 *sinTable;
 extern void PSMTXIdentity(void *);
 extern void PSMTXCopy(void *, void *);
-s32 mathAtan2(f32 x, f32 y);
 extern f32 *sinTable;
 extern f32 *sinTable;
 void *memset(void *, int, unsigned long);
-void taskRun(void *arg0);
-s32 taskReply(void);
-s32 taskSendAll(s32 arg0);
-s32 taskSendAllMax(s32 arg0, s32 arg1);
-s32 taskSend(void *arg0);
-s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 extern void PSMTXCopy(void *dst, void *src);
 void PSMTXIdentity(void *);
-void editAttackFlags(u8 *arg0, void *arg1, u32 *arg2);
-extern s32 taskSendAll(s32);
 extern void *memset(void *, int, u32);
 s32 sprintf(char *s, const char *fmt, ...);
-extern u32 HSD_Rand();
-extern u32 HSD_Rand();
-void *scrCreateFrom(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void *scrCreateFromFirst(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
-void *scrCreateFirst(s32 arg0, s32 arg1, s32 arg2);
-void scrDebugPrint(void *arg0, s32 arg1);
-void fn_8006CB4C(void);
-void fn_8006CB50(void);
-u32 *scrGetOperand(void *arg0, void *arg1, s32 **arg2, u32 *arg3);
-u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4);
 extern char lbl_801857C8[];
-extern void fn_8006CB4C();
-extern void fn_8006CB50();
 u32 *scrOpSys(s32 *ctx, u8 *p2, u32 *p) {
     char buf[0x100];
     s32 off;
@@ -147,7 +126,6 @@ static inline s32 SeqOffset(SeqCtx *ctx, s32 addr) {
 }
 
 u32 *scrOpFlow(SeqCtx *ctx, SeqTask *task, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     s32 *a;
     s32 idx;
     s32 n;
@@ -371,9 +349,6 @@ u32 *scrOpFlow(SeqCtx *ctx, SeqTask *task, u32 *p) {
 }
 
 u32 *scrOpTask(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern void taskSend(s32, s32);
     s32 *a;
     s32 *b;
     s32 r;
@@ -490,8 +465,6 @@ u32 *scrOpTask(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpStack(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     s32 *a;
     s32 *b;
     s32 t;
@@ -533,12 +506,7 @@ u32 *scrOpStack(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpInt(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern void editAttackFlags(void *, void *, u32 *);
-    extern void scrDebugPrint(void *, char *);
     extern int sprintf(char *, char *, ...);
-    extern u32 HSD_Rand(void);
     extern char lbl_8018599C[];
     s32 *a;
     s32 *b;
@@ -549,7 +517,7 @@ u32 *scrOpInt(void *a0, u8 *a1, u32 *p) {
         p = scrGetOperand(a0, a1, &a, p);
         v = *a;
         sprintf((char *)buf, lbl_8018599C, v, v);
-        scrDebugPrint(a0, (char *)buf);
+        scrDebugPrint(a0, (s32) buf);
         break;
     }
     case 1:
@@ -674,118 +642,114 @@ u32 *scrOpInt(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpChar(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, void *, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, void *, void *, u32 *);
-    extern void scrDebugPrint(void *, char *);
     extern int sprintf(char *, char *, ...);
-    extern u32 HSD_Rand(void);
     extern char lbl_8018599C[];
     s8 *a;
     s8 *b;
     switch ((*p >> 16) & 0xFF) {
     case 0: {
         char buf[0x100];
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         sprintf(buf, lbl_8018599C, *a, *a);
-        scrDebugPrint(a0, buf);
+        scrDebugPrint(a0, (s32) buf);
         break;
     }
     case 1:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *(f32 *)a = (f32)*b;
         break;
     case 2:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a = *b;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 3:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *(s32 *)(a1 + 0x54) = *a & *b;
         break;
     case 4:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a &= ~*b;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 5:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         *a += 1;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 6:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         *a -= 1;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 7:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a += *b;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 8:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a -= *b;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 9:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a *= *b;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 10:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a /= *b;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 11:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a <<= *b;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 12:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a >>= *b;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 13:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a &= *b;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 14:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a |= *b;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 15:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a ^= *b;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 16:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a = ~*b;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 17:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *(s32 *)(a1 + 0x54) = *a - *b;
         break;
     case 18:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a = -*b;
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 19:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a = ((*b << 16) >> 16);
         *(s32 *)(a1 + 0x54) = *a;
         break;
     case 20: {
         s32 x, y, v;
         s32 *st;
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         x = *a;
         y = *b;
         st = *(s32 **)(a1 + 0x5C);
@@ -805,7 +769,7 @@ u32 *scrOpChar(void *a0, u8 *a1, u32 *p) {
         s8 x;
         s32 *st;
         s8 r;
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         st = *(s32 **)(a1 + 0x5C);
         x = *b;
         r = x + (((*st - x) * (u16)HSD_Rand()) / 65536);
@@ -816,7 +780,7 @@ u32 *scrOpChar(void *a0, u8 *a1, u32 *p) {
     }
     case 22: {
         s32 *c;
-        p = scrGetTwoOperands(a0, a1, &c, &b, p);
+        p = scrGetTwoOperands(a0, a1, &c, (s32 **) &b, p);
         *c = *b;
         *(s32 *)(a1 + 0x54) = *c;
         break;
@@ -828,8 +792,6 @@ u32 *scrOpChar(void *a0, u8 *a1, u32 *p) {
 u32 *scrOpShort(void *arg0, u8 *arg1, u32 *arg2) {
     extern int sprintf(char *, char *, ...);
     extern char lbl_8018599C[];
-    u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    void scrDebugPrint(void *, char *);
     s32 *a;
     s32 *b;
     char buf[0x100];
@@ -839,7 +801,7 @@ u32 *scrOpShort(void *arg0, u8 *arg1, u32 *arg2) {
     case 0:
         arg2 = scrGetOperand(arg0, arg1, &a, arg2);
         n = sprintf(buf, lbl_8018599C, *(s16 *)a, *(s16 *)a);
-        scrDebugPrint(arg0, buf);
+        scrDebugPrint(arg0, (s32) buf);
         break;
     case 1:
         arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
@@ -974,10 +936,7 @@ u32 *scrOpShort(void *arg0, u8 *arg1, u32 *arg2) {
 }
 
 u32 *scrOpInt64(void *arg0, u8 *arg1, u32 *arg2) {
-    extern u32 *scrGetOperand(void *, void *, void *, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, void *, void *, u32 *);
     extern int sprintf(char *, char *, ...);
-    extern void scrDebugPrint(void *, char *);
     extern char lbl_8018599C[];
     s64 *a;
     s64 *b;
@@ -986,105 +945,105 @@ u32 *scrOpInt64(void *arg0, u8 *arg1, u32 *arg2) {
 
     switch ((*arg2 >> 16) & 0xFF) {
     case 0:
-        arg2 = scrGetOperand(arg0, arg1, &a, arg2);
+        arg2 = scrGetOperand(arg0, arg1, (s32 **) &a, arg2);
         n = sprintf(buf, lbl_8018599C, *a, *a);
-        scrDebugPrint(arg0, buf);
+        scrDebugPrint(arg0, (s32) buf);
         break;
     case 1:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         *(f32 *)a = (s32)*b;
         break;
     case 2:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         *a = *b;
         *(s32 *)(arg1 + 0x54) = *a ? 1 : 0;
         break;
     case 3:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         *(s32 *)(arg1 + 0x54) = (*a & *b) ? 1 : 0;
         break;
     case 4:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         *a &= ~*b;
         *(s32 *)(arg1 + 0x54) = *a ? 1 : 0;
         break;
     case 5:
-        arg2 = scrGetOperand(arg0, arg1, &a, arg2);
+        arg2 = scrGetOperand(arg0, arg1, (s32 **) &a, arg2);
         *a += 1;
         *(s32 *)(arg1 + 0x54) = *a;
         break;
     case 6:
-        arg2 = scrGetOperand(arg0, arg1, &a, arg2);
+        arg2 = scrGetOperand(arg0, arg1, (s32 **) &a, arg2);
         *a -= 1;
         *(s32 *)(arg1 + 0x54) = *a;
         break;
     case 7:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         *a += *b;
         *(s32 *)(arg1 + 0x54) = *a;
         break;
     case 8:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         *a -= *b;
         *(s32 *)(arg1 + 0x54) = *a;
         break;
     case 9:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         *a *= *b;
         *(s32 *)(arg1 + 0x54) = *a;
         break;
     case 10:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         *a /= *b;
         *(s32 *)(arg1 + 0x54) = *a;
         break;
     case 11:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         *a <<= *b;
         *(s32 *)(arg1 + 0x54) = *a;
         break;
     case 12:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         *a >>= *b;
         *(s32 *)(arg1 + 0x54) = *a;
         break;
     case 13:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         *a &= *b;
         *(s32 *)(arg1 + 0x54) = *a;
         break;
     case 14:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         *a |= *b;
         *(s32 *)(arg1 + 0x54) = *a;
         break;
     case 15:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         *a ^= *b;
         *(s32 *)(arg1 + 0x54) = *a;
         break;
     case 16:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         *a = ~*b;
         *(s32 *)(arg1 + 0x54) = *a;
         break;
     case 17:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         *(s32 *)(arg1 + 0x54) = *a - *b;
         break;
     case 18:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         *a = -*b;
         *(s32 *)(arg1 + 0x54) = *a;
         break;
     case 19:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         break;
     case 20:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         break;
     case 21:
-        arg2 = scrGetTwoOperands(arg0, arg1, &a, &b, arg2);
+        arg2 = scrGetTwoOperands(arg0, arg1, (s32 **) &a, (s32 **) &b, arg2);
         break;
     case 22:
         break;
@@ -1106,12 +1065,7 @@ static inline f32 fsqrt_80200B8C(f32 x) {
 }
 
 u32 *scrOpFloat(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, void *, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, void *, void *, u32 *);
     extern int sprintf(char *, char *, ...);
-    extern void scrDebugPrint(void *, char *);
-    extern s32 mathAtan2(f32, f32);
-    extern s32 HSD_Rand();
     extern char lbl_801FE6A8;
     extern f32 *sinTable;
     f32 *a;
@@ -1120,40 +1074,40 @@ u32 *scrOpFloat(void *a0, u8 *a1, u32 *p) {
     u32 op = (*p >> 16) & 0xFF;
     switch (op) {
     case 0:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         sprintf(buf, &lbl_801FE6A8, *a);
-        scrDebugPrint(a0, buf);
+        scrDebugPrint(a0, (s32) buf);
         break;
     case 1: {
         s32 *ia;
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         ia = (s32 *)a;
         *ia = (s32)*b;
         *(s32 *)(a1 + 0x54) = *ia;
         break;
     }
     case 2:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a = *b;
         break;
     case 3:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a = *a + *b;
         break;
     case 4:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a = *a - *b;
         break;
     case 5:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a = *a * *b;
         break;
     case 6:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a = *a / *b;
         break;
     case 7:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         if (*a - *b > 0.0001f) {
             *(s32 *)(a1 + 0x54) = 1;
         } else if (*b - *a > 0.0001f) {
@@ -1163,34 +1117,34 @@ u32 *scrOpFloat(void *a0, u8 *a1, u32 *p) {
         }
         break;
     case 8:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a = -*b;
         break;
     case 9:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a = fsqrt_80200B8C(*b);
         break;
     case 10:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         *a = fsqrt_80200B8C(1.0f / *b);
         break;
     case 11: {
         s32 t;
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         t = (*(s32 *)b + 2) >> 2;
         *a = sinTable[t & 0x3FFF];
         break;
     }
     case 12: {
         s32 t;
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         t = (*(s32 *)b + 2) >> 2;
         *a = sinTable[(t + 0x1000) & 0x3FFF];
         break;
     }
     case 13: {
         s32 t;
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         t = (*(s32 *)b + 2) >> 2;
         *a = sinTable[t & 0x3FFF] / sinTable[(t + 0x1000) & 0x3FFF];
         break;
@@ -1198,14 +1152,14 @@ u32 *scrOpFloat(void *a0, u8 *a1, u32 *p) {
     case 14: {
         f32 *q = *(f32 **)(a1 + 0x5c);
         s32 *c;
-        p = scrGetTwoOperands(a0, a1, &c, &b, p);
+        p = scrGetTwoOperands(a0, a1, &c, (s32 **) &b, p);
         *c = mathAtan2(*b, *q);
         *(u8 **)(a1 + 0x5c) += 4;
         break;
     }
     case 15: {
         f32 *max;
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         max = *(f32 **)(a1 + 0x5c);
         *a = *a < *b ? *b : (*a > *max ? *max : *a);
         *(u8 **)(a1 + 0x5c) += 4;
@@ -1214,7 +1168,7 @@ u32 *scrOpFloat(void *a0, u8 *a1, u32 *p) {
     case 16: {
         f32 *q;
         f32 lo;
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         q = *(f32 **)(a1 + 0x5c);
         lo = *b;
         *a = lo + ((*q - lo) * (f32)HSD_Rand()) / 65536.0f;
@@ -1226,8 +1180,6 @@ u32 *scrOpFloat(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpPointer(SeqCtx *ctx, SeqTask *task, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern char lbl_801FE6B0;
     s32 *a;
     s32 *b;
@@ -1398,8 +1350,6 @@ u32 *scrOpPointer(SeqCtx *ctx, SeqTask *task, u32 *p) {
 }
 
 u32 *scrOpIntVec(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern char lbl_80185BF4[];
     s32 *a;
     s32 *b;
@@ -1638,11 +1588,7 @@ static inline f32 SeqPopF(SeqTask *task) {
 }
 
 u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, void *, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, void *, void *, u32 *);
     extern int sprintf(char *, char *, ...);
-    extern void scrDebugPrint(void *, char *);
-    extern s32 HSD_Rand();
     extern char lbl_801857C8[];
     char *data = lbl_801857C8;
     SeqVec *a;
@@ -1652,23 +1598,23 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
 
     switch (op) {
     case 0:
-        p = scrGetOperand(ctx, task, &a, p);
+        p = scrGetOperand(ctx, task, (s32 **) &a, p);
         sprintf(buf, data + 0x470, a->x, a->y, a->z);
-        scrDebugPrint(ctx, buf);
+        scrDebugPrint(ctx, (s32) buf);
         break;
     case 1:
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         ((s32 *)a)[0] = (s32)((f32 *)b)[0];
         ((s32 *)a)[4] = (s32)((f32 *)b)[4];
         ((s32 *)a)[8] = (s32)((f32 *)b)[8];
         break;
     case 2:
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         SeqVecCopy(b, a);
         break;
     case 3: {
         SeqVec **args;
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         args = (SeqVec **)task->sp;
         SeqVecAdd(b, *args, a);
         task->sp += 1;
@@ -1676,7 +1622,7 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
     }
     case 4: {
         SeqVec **args;
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         args = (SeqVec **)task->sp;
         SeqVecSub(b, *args, a);
         task->sp += 1;
@@ -1684,7 +1630,7 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
     }
     case 5: {
         SeqVec **args;
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         args = (SeqVec **)task->sp;
         SeqVecMul(b, *args, a);
         task->sp += 1;
@@ -1692,7 +1638,7 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
     }
     case 6: {
         SeqVec *v;
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         v = (SeqVec *)task->sp;
         SeqVecDiv(b, v, a);
         task->sp += 1;
@@ -1700,7 +1646,7 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
     }
     case 7: {
         f32 *args;
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         args = (f32 *)task->sp;
         SeqVecScale(b, a, *args);
         task->sp += 1;
@@ -1708,7 +1654,7 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
     }
     case 8: {
         f32 diff[3];
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         SeqVecSub(a, b, (SeqVec *)diff);
         if (diff[0] < 0.0001f && diff[1] < 0.0001f && diff[2] < 0.0001f) {
             task->flag = 0;
@@ -1718,50 +1664,50 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
         break;
     }
     case 9:
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         SeqVecScale(b, a, -1.0f);
         break;
     case 10: {
         f32 *v;
-        p = scrGetOperand(ctx, task, &a, p);
+        p = scrGetOperand(ctx, task, (s32 **) &a, p);
         v = (f32 *)task->sp;
         SeqVecUnstack(v, a);
         task->sp += 3;
         break;
     }
     case 11:
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         SeqVecNormalize(a, b);
         break;
     case 12: {
         f32 *out;
-        p = scrGetTwoOperands(ctx, task, &out, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &out, (s32 **) &b, p);
         *out = SeqVecSquareMag(b);
     }
     case 13: {
         f32 *out;
-        p = scrGetTwoOperands(ctx, task, &out, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &out, (s32 **) &b, p);
         *out = SeqVecMag(b);
         break;
     }
     case 14: {
         SeqVec **args = (SeqVec **)task->sp;
         f32 *out;
-        p = scrGetTwoOperands(ctx, task, &out, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &out, (s32 **) &b, p);
         *out = SeqVecSquareDistance(b, *args);
         task->sp += 1;
     }
     case 15: {
         SeqVec **args = (SeqVec **)task->sp;
         f32 *out;
-        p = scrGetTwoOperands(ctx, task, &out, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &out, (s32 **) &b, p);
         *out = SeqVecDistance(b, *args);
         task->sp += 1;
         break;
     }
     case 16: {
         SeqVec **args = (SeqVec **)task->sp;
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         SeqVecCross(b, *args, a);
         task->sp += 1;
         break;
@@ -1769,7 +1715,7 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
     case 17: {
         SeqVec **args = (SeqVec **)task->sp;
         f32 *out;
-        p = scrGetTwoOperands(ctx, task, &out, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &out, (s32 **) &b, p);
         *out = SeqVecDot(b, *args);
         task->sp += 1;
         break;
@@ -1777,7 +1723,7 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
     case 18: {
         f32 *t = (f32 *)task->sp;
         SeqVec **args;
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         args = (SeqVec **)(t + 1);
         SeqVecLerp(b, *args, a, *t);
         task->sp += 2;
@@ -1786,7 +1732,7 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
     case 19: {
         SeqVec **args = (SeqVec **)task->sp;
         void *m;
-        p = scrGetTwoOperands(ctx, task, &a, &m, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &m, p);
         SeqMtxMultVec(a, m, *args);
         task->sp += 1;
         break;
@@ -1794,7 +1740,7 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
     case 20: {
         f32 *max = (f32 *)task->sp;
         f32 *min;
-        p = scrGetTwoOperands(ctx, task, &a, &min, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &min, p);
         SeqVecClamp(a, *min, *max);
         task->sp += 1;
         break;
@@ -1803,7 +1749,7 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
         f32 *max = (f32 *)task->sp;
         f32 *min;
         f32 lo;
-        p = scrGetTwoOperands(ctx, task, &a, &min, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &min, p);
         lo = *min;
         a->x = lo + ((*max - lo) * (f32)HSD_Rand()) / 65536.0f;
         lo = *min;
@@ -1817,14 +1763,14 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
     case 23:
         break;
     case 24:
-        p = scrGetOperand(ctx, task, &a, p);
+        p = scrGetOperand(ctx, task, (s32 **) &a, p);
         SeqPushF(task, ((f32 *)a)[0]);
         SeqPushF(task, ((f32 *)a)[1]);
         SeqPushF(task, ((f32 *)a)[2]);
         SeqPushF(task, ((f32 *)a)[3]);
         break;
     case 25:
-        p = scrGetOperand(ctx, task, &a, p);
+        p = scrGetOperand(ctx, task, (s32 **) &a, p);
         ((f32 *)a)[3] = SeqPopF(task);
         ((f32 *)a)[2] = SeqPopF(task);
         ((f32 *)a)[1] = SeqPopF(task);
@@ -1834,7 +1780,7 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
         break;
     case 27: {
         f32 *args = (f32 *)task->sp;
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         SeqVecLerp(b, (SeqVec *)(data + 0x464), a, *args);
         task->sp += 1;
         break;
@@ -1844,10 +1790,7 @@ u32 *scrOpVec(SeqCtx *ctx, SeqTask *task, u32 *p) {
 }
 
 u32 *scrOpMtx(SeqCtx *ctx, SeqTask *task, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, void *, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, void *, void *, u32 *);
     extern int sprintf(char *, char *, ...);
-    extern void scrDebugPrint(void *, char *);
     extern char lbl_801857C8[];
     char *data = lbl_801857C8;
     f32 (*a)[4];
@@ -1857,47 +1800,47 @@ u32 *scrOpMtx(SeqCtx *ctx, SeqTask *task, u32 *p) {
 
     switch (op) {
     case 0:
-        p = scrGetOperand(ctx, task, &a, p);
+        p = scrGetOperand(ctx, task, (s32 **) &a, p);
         sprintf(buf, data + 0x4F4, a[0][0], a[0][1], a[0][2], a[0][3]);
-        scrDebugPrint(ctx, buf);
+        scrDebugPrint(ctx, (s32) buf);
         sprintf(buf, data + 0x4F4, a[1][0], a[1][1], a[1][2], a[1][3]);
-        scrDebugPrint(ctx, buf);
+        scrDebugPrint(ctx, (s32) buf);
         sprintf(buf, data + 0x4F4, a[2][0], a[2][1], a[2][2], a[2][3]);
-        scrDebugPrint(ctx, buf);
+        scrDebugPrint(ctx, (s32) buf);
         break;
     case 1:
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         SeqMtxCopy(b, a);
         break;
     case 2: {
         f32 (**args)[4] = (f32 (**)[4])task->sp;
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         SeqMtxConcat(a, b, *args);
         task->sp += 1;
         break;
     }
     case 3:
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         SeqMtxTranspose(b, a);
         break;
     case 4:
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         SeqMtxInverse(b, a);
         break;
     case 5: {
         SeqVec **args = (SeqVec **)task->sp;
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         SeqMtxTranslate(a, b, *args);
         task->sp += 1;
         break;
     }
     case 6:
-        p = scrGetOperand(ctx, task, &a, p);
+        p = scrGetOperand(ctx, task, (s32 **) &a, p);
         SeqMtxIdentity(a);
         break;
     case 7: {
         s32 i, j;
-        p = scrGetOperand(ctx, task, &a, p);
+        p = scrGetOperand(ctx, task, (s32 **) &a, p);
         for (i = 0; i < 3; i++) {
             for (j = 0; j < 4; j++) {
                 SeqPushF(task, a[i][j]);
@@ -1907,7 +1850,7 @@ u32 *scrOpMtx(SeqCtx *ctx, SeqTask *task, u32 *p) {
     }
     case 8: {
         s32 i, j;
-        p = scrGetOperand(ctx, task, &a, p);
+        p = scrGetOperand(ctx, task, (s32 **) &a, p);
         for (i = 2; i >= 0; i--) {
             for (j = 3; j >= 0; j--) {
                 u32 raw = *(f32 *)task->sp;
@@ -1925,7 +1868,7 @@ u32 *scrOpMtx(SeqCtx *ctx, SeqTask *task, u32 *p) {
         f32 **args = (f32 **)task->sp;
         s32 i;
         f32 m[3][4];
-        p = scrGetTwoOperands(ctx, task, &a, &b, p);
+        p = scrGetTwoOperands(ctx, task, (s32 **) &a, (s32 **) &b, p);
         SeqMtxIdentity(m);
         for (i = 0; i < 3; i++) {
             m[i][i] = (*args)[i];

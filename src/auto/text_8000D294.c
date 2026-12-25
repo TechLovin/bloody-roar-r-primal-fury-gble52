@@ -1,5 +1,17 @@
 /* 0x8000B108-0x8000E92C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8000B108.h"
+#include "auto/text_8000C85C.h"
+#include "auto/text_8000D294.h"
+#include "auto/text_8000DDBC.h"
+#include "auto/text_8000E92C.h"
+#include "auto/text_8008DFB4.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/objalloc.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
@@ -48,10 +60,6 @@ typedef struct {
 } Unk801AA3A8;
 extern Unk801AA3A8 fileCache;
 extern s32 osHeapBlockCount;
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
-extern s32 packClose(s32);
-extern void *dbgInitMemGraph(void);
 typedef struct PNode { u32 *item; void *prev; struct PNode *next; } PNode;
 typedef struct FileReq {
     u32 flags;
@@ -110,52 +118,28 @@ extern E88 *packTable;
 extern E88 *packFound;
 extern char mainHeap[];
 extern int heapAlloc();
-extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
-extern void __assert(void *, int, void *);
 extern u8 *hsdRandSeedPtr;
 extern s16 dbgOptions[];
-u8 frameWait(void);
-void frameDraw(void);
 void heapFree();
 int heapAlloc();
 void *heapAllocEnd(char *heap, s32 size);
 void heapReport(void *arg0);
 s32 heapCountFree(void *arg0);
 s32 heapCountUsed(s32 arg0);
-s32 heapGetBlockSize(void *arg0, s32 arg1);
 s32 poolCreate(s32 arg0, s32 arg1);
-int taskGetCount(void);
-s32 dbgPrintf(const char *fmt, ...);
-void padUpdate(void);
-void padRumbleStopAll(void);
 extern void hsdDumpClassStat(int, int, int);
-extern void objHeapGetInfo(void *, void *);
-extern void objAllocGetTotal(void);
-extern void objHeapGetFree(void);
-extern void objAllocGetUsed(void);
-extern void objAllocGetFree(void);
-extern void HSD_ObjDumpStat(void);
-extern void dbgReportMemory(void);
-extern void aramFileReport(s32);
-extern void packReport(s32);
 extern char lbl_8017B8B8[];
 extern char gobjAllocData[];
 extern char lbl_801FD8B8;
 
 s32 fileUpdate(void) {
     extern char lbl_801AA414[];
-    extern void fileReqTask(void *, s32);
-    extern void discErrorPrint(s32, s32);
-    extern s32 frameWait(void);
-    extern void sndRequestRun(void);
-    extern void frameDraw(void);
-    extern void padUpdate(void);
     s32 ret = 0;
     u8 *g;
     u32 *flags;
     s32 pad[2];
-    fileReqTask(lbl_801AA414, 0);
+    fileReqTask((u32 *) lbl_801AA414, 0);
     bgmCheckDiscError();
     movieCheckDiscError();
     g = sysWork;
@@ -170,7 +154,7 @@ s32 fileUpdate(void) {
             padUpdate();
             if (!(*flags & 2)) {
                 *flags |= 4;
-                fileReqTask(lbl_801AA414, 0);
+                fileReqTask((u32 *) lbl_801AA414, 0);
                 sndRequestRun();
                 bgmCheckDiscError();
                 movieCheckDiscError();
@@ -185,7 +169,6 @@ s32 fileUpdate(void) {
 s32 fileReqTask(u32 *arg0, u32 arg1) {
     extern char mainHeap[];
     extern FileReqList fileReqs;
-    s32 sysCheckReset();
     s32 discErrorCheck();
     s32 DVDGetCommandBlockStatus(void *);
     s32 DVDConvertPathToEntrynum(void *);
@@ -195,7 +178,6 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
     s32 heapAlloc(void *, u32);
     s32 heapAllocEnd(void *, u32);
     s32 osHeapAlloc(u32);
-    void aramFileAdd(void *, u32, u32, u32);
     void heapFree(void *, u32);
     u32 *r31;
     u32 *r4;
@@ -305,7 +287,7 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
                 }
             case 5:
                 if (r31[0] & 0x20) {
-                    aramFileAdd(&r31[25], r31[4], r31[7], r31[9]);
+                    aramFileAdd((const char *) &r31[25], (void *) r31[4], r31[7], r31[9]);
                 }
                 if (r31[0] & 0x20) {
                     heapFree(mainHeap, r31[4]);
@@ -339,14 +321,12 @@ int fileReqGetCount() {
 
 s32 fileReqLoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fileReqFree();
-    void *fileReqNew(s32);
-    void *fileReqFind();
     s32 temp_r31;
     s32 temp_r4;
     void *temp_r3;
     void *temp_r3_2;
 
-    temp_r3 = fileReqFind();
+    temp_r3 = (void *) fileReqFind((char *) arg0);
     if (temp_r3 != NULL) {
         temp_r4 = M2C_FIELD(temp_r3, s32 *, 0);
         if (temp_r4 & 0x200) {
@@ -359,7 +339,7 @@ s32 fileReqLoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         fileReqFree();
         return temp_r31;
     }
-    temp_r3_2 = fileReqNew(arg0);
+    temp_r3_2 = fileReqNew((const char *) arg0);
     M2C_FIELD(temp_r3_2, s32 *, 0) = 1;
     M2C_FIELD(temp_r3_2, s32 *, 0x14) = 2;
     M2C_FIELD(temp_r3_2, s32 *, 0x10) = arg1;
@@ -371,14 +351,12 @@ s32 fileReqLoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 s32 fileReqLoadAlloc(s32 arg0) {
     M2C_UNK fileReqFree();
-    void *fileReqNew(s32);
-    void *fileReqFind();
     s32 temp_r31;
     s32 temp_r4;
     void *temp_r3;
     void *temp_r3_2;
 
-    temp_r3 = fileReqFind();
+    temp_r3 = (void *) fileReqFind((char *) arg0);
     if (temp_r3 != NULL) {
         temp_r4 = M2C_FIELD(temp_r3, s32 *, 0);
         if (temp_r4 & 0x200) {
@@ -391,7 +369,7 @@ s32 fileReqLoadAlloc(s32 arg0) {
         fileReqFree();
         return temp_r31;
     }
-    temp_r3_2 = fileReqNew(arg0);
+    temp_r3_2 = fileReqNew((const char *) arg0);
     M2C_FIELD(temp_r3_2, s32 *, 0) = 2;
     M2C_FIELD(temp_r3_2, s32 *, 0x14) = 2;
     M2C_FIELD(temp_r3_2, s32 *, 0x10) = 0;
@@ -403,14 +381,12 @@ s32 fileReqLoadAlloc(s32 arg0) {
 
 s32 fileReqLoadAllocEnd(s32 arg0) {
     M2C_UNK fileReqFree();
-    void *fileReqNew(s32);
-    void *fileReqFind();
     s32 temp_r31;
     s32 temp_r4;
     void *temp_r3;
     void *temp_r3_2;
 
-    temp_r3 = fileReqFind();
+    temp_r3 = (void *) fileReqFind((char *) arg0);
     if (temp_r3 != NULL) {
         temp_r4 = M2C_FIELD(temp_r3, s32 *, 0);
         if (temp_r4 & 0x200) {
@@ -423,7 +399,7 @@ s32 fileReqLoadAllocEnd(s32 arg0) {
         fileReqFree();
         return temp_r31;
     }
-    temp_r3_2 = fileReqNew(arg0);
+    temp_r3_2 = fileReqNew((const char *) arg0);
     M2C_FIELD(temp_r3_2, s32 *, 0) = 4;
     M2C_FIELD(temp_r3_2, s32 *, 0x14) = 2;
     M2C_FIELD(temp_r3_2, s32 *, 0x10) = 0;
@@ -435,14 +411,12 @@ s32 fileReqLoadAllocEnd(s32 arg0) {
 
 s32 fileReqLoadOSAlloc(s32 arg0) {
     M2C_UNK fileReqFree();
-    void *fileReqNew(s32);
-    void *fileReqFind();
     s32 temp_r31;
     s32 temp_r4;
     void *temp_r3;
     void *temp_r3_2;
 
-    temp_r3 = fileReqFind();
+    temp_r3 = (void *) fileReqFind((char *) arg0);
     if (temp_r3 != NULL) {
         temp_r4 = M2C_FIELD(temp_r3, s32 *, 0);
         if (temp_r4 & 0x200) {
@@ -455,7 +429,7 @@ s32 fileReqLoadOSAlloc(s32 arg0) {
         fileReqFree();
         return temp_r31;
     }
-    temp_r3_2 = fileReqNew(arg0);
+    temp_r3_2 = fileReqNew((const char *) arg0);
     M2C_FIELD(temp_r3_2, s32 *, 0) = 8;
     M2C_FIELD(temp_r3_2, s32 *, 0x14) = 2;
     M2C_FIELD(temp_r3_2, s32 *, 0x10) = 0;
@@ -467,16 +441,13 @@ s32 fileReqLoadOSAlloc(s32 arg0) {
 
 s32 fileReqLoadAram(s32 arg0, s32 arg1) {
     M2C_UNK fileReqFree();
-    void *aramFileFind(s32);
-    void *fileReqNew(s32);
-    void *fileReqFind();
     s32 temp_r31;
     s32 temp_r4;
     void *temp_r3;
     void *temp_r3_2;
     void *temp_r3_3;
 
-    temp_r3_2 = fileReqFind();
+    temp_r3_2 = (void *) fileReqFind((char *) arg0);
     if (temp_r3_2 != NULL) {
         temp_r4 = M2C_FIELD(temp_r3_2, s32 *, 0);
         if (temp_r4 & 0x200) {
@@ -493,7 +464,7 @@ s32 fileReqLoadAram(s32 arg0, s32 arg1) {
     if (temp_r3 != NULL) {
         return M2C_FIELD(temp_r3, s32 *, 0x14);
     }
-    temp_r3_3 = fileReqNew(arg0);
+    temp_r3_3 = fileReqNew((const char *) arg0);
     M2C_FIELD(temp_r3_3, s32 *, 0) = 0x20;
     M2C_FIELD(temp_r3_3, s32 *, 0x14) = 2;
     M2C_FIELD(temp_r3_3, s32 *, 0x10) = 0;

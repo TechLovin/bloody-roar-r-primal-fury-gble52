@@ -1,11 +1,12 @@
 /* 0x8013D2A0-0x8013DFC0. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/tev.h"
 
 extern s32 lbl_801A5AF0[];
 extern s32 tevAmbReload[2];
 extern s32 tevMatReload[2];
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
 typedef struct { s32 a; s32 b; } Pair8;
 typedef struct { s32 a; s32 b; s32 flag; } Ent12;
 typedef struct {
@@ -44,9 +45,7 @@ static inline s32 HSD_SetTevRegAll_map(s32 i) {
     return 1;
 }
 
-void __assert(void *, int, void *);
 extern void *memcpy(void *, const void *, u32);
-void HSD_ObjAllocInit(void *, int, int);
 typedef struct {
     s32 pad0; u32 flags; s32 stage, coord, map, color, clr_op, clr_a, clr_b, clr_c, clr_d, clr_scale, clr_bias;
     u8 clr_clamp; u8 pad35[3];
@@ -54,14 +53,7 @@ typedef struct {
     u8 alpha_clamp; u8 pad59[3];
     s32 alpha_out_reg, pad60, ras_swap, tex_swap, kcsel, kasel;
 } S_8013D7D8;
-s32 HSD_Index2TevStage(u32);
-s32 HSD_TexCoordID2Num();
-void HSD_StateSetNumTexGens(void);
-s32 HSD_StateGetNumTevStages(void);
-s32 HSD_StateAssignTev(void);
-void HSD_StateSetNumTevStages(void);
 void HSD_SetupTevStage(S_8013D7D8 *);
-void HSD_SetTevRegAll(void);
 typedef struct Node8013 {
     struct Node8013 *next;
     s32 chan;
@@ -69,9 +61,7 @@ typedef struct Node8013 {
 } Node8013;
 extern s32 stateNumTexGens;
 extern s32 stateNumTevStages;
-extern void HSD_SetupChannel(void *);
 void HSD_RenderInitAllocData(void) {
-    extern void HSD_ObjAllocInit(void *, s32, s32);
     extern char renderAllocData[];
     HSD_ObjAllocInit(renderAllocData, 0x1C, 4);
     HSD_ObjAllocInit(renderAllocData + 0x2C, 0x14, 4);
@@ -202,7 +192,6 @@ void HSD_StateSetNumChans(s32 arg0) {
 
 void HSD_SetupChannelAll(Node8013 *arg0) {
     extern s32 stateNumChans;
-    extern s32 HSD_Channel2Num(s32);
     s32 max = 0;
     Node8013 *p = arg0;
     while (p != NULL) {
@@ -220,8 +209,8 @@ void HSD_SetupChannelAll(Node8013 *arg0) {
     }
 }
 
-void HSD_StateRegisterTexGen(void) {
-    s32 v = HSD_TexCoordID2Num();
+void HSD_StateRegisterTexGen(s32 unused0) {
+    s32 v = HSD_TexCoordID2Num(v);
     if (v > stateNumTexGens) {
         stateNumTexGens = v;
     }
@@ -279,7 +268,6 @@ void HSD_SetupTevStage(S_8013D7D8 *a) {
     GXSetTevKAlphaSel(a->stage, a->kasel);
 }
 
-extern s32 HSD_TevStage2Num(u32);
 
 #pragma push
 #pragma dont_inline on

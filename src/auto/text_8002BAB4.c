@@ -1,5 +1,11 @@
 /* 0x8002BAB4-0x8002E124. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_8002BAB4.h"
+#include "auto/text_80036294.h"
+#include "auto/text_800393D8.h"
+#include "auto/text_8003DD68.h"
+#include "game/d_put.h"
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 
@@ -44,12 +50,6 @@ typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; HudGauge g
 
 typedef struct { u8 pad[0x24]; s32 maxHits; u8 pad2[4]; s32 damage; u8 pad3[4]; s32 comboDamage; s32 maxComboDamage; s32 totalDamage; } trainingInfoDraw_Ent;
 extern s32 lbl_8017E328[];
-extern void textPutPos(s16, s16);
-extern void textPutSizeDepth(u8, u8, u8);
-extern void textPutColor(u32);
-extern void textPutStringPtr(u32);
-extern void textPutNumber(s32, s32);
-extern void spriteCurSetColor(s32);
 typedef struct S8002BD0C {
     s32 state;
     s32 unk4;
@@ -64,23 +64,12 @@ typedef struct S8002BD0C {
     s32 unk1B4, unk1B8;
     u8 unk1BC[0x64];
 } S8002BD0C;
-extern u16 inputMapButtons(void *, s32);
-void spriteBegin(s32, s32);
-void spriteCurSetTex(s8 a, s8 b, s8 c);
-void spriteCurSetPos(s16 arg0, s16 arg1);
-void spriteCurSetSize(s16 arg0, s16 arg1);
-void spriteCurClear(void);
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u32 padAll[];
-s32 *taskCreate(s32, void *, s32);
-s32 hudTask(s32 *arg0, u32 arg1);
 s32 hudTaskTraining(S8002BD0C *p, u32 arg);
 extern s16 pauseState[];
 void *memset(void *, int, unsigned long);
-s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2);
-s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-void taskDelete();
 extern u8 saveData[];
 extern u8 saveData[];
 /* One controller's input this frame. */
@@ -122,12 +111,15 @@ void *hudCreate(s32 arg0, s32 arg1) {
 
 #define CHK5(o) if (*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8) != 5) FLD(o, 4, u32) &= ~0x10000
 
-extern f32 lbl_802004B0, lbl_802004BC, lbl_802004C0, lbl_802004D0, lbl_802004D4, lbl_802004D8, lbl_802004DC, lbl_802004E0;
+extern f32 lbl_802004B0;
+extern f32 lbl_802004BC;
+extern f32 lbl_802004C0;
+extern f32 lbl_802004D0;
+extern f32 lbl_802004D4;
+extern f32 lbl_802004D8;
+extern f32 lbl_802004DC;
+extern f32 lbl_802004E0;
 extern f64 lbl_802004E8;
-extern void hudUpdateLife(void *);
-extern void hudUpdateBeast(void *);
-extern void hudUpdateCombo(void *);
-extern s32 fn_8003FFA8(s32);
 s32 hudTask(s32 *arg0, u32 arg1) {
     s32 v = *(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8);
     if (arg1 != 0) {
@@ -172,7 +164,6 @@ s32 hudTask(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-void lifeRecover(char *arg0, s32 arg1);
 
 static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32 flag)
 {
@@ -629,8 +620,6 @@ typedef struct KeyLog {
 } KeyLog;
 
 void keyLogUpdate(u8 *arg0) {
-    extern void keyLogPush(void *, s32);
-    extern void keyLogDraw(void *);
     u32 held;
     s32 mask = 0xF0F7F;
     KeyLog *log = (KeyLog *)(arg0 + 0x140);
@@ -668,23 +657,23 @@ void keyLogUpdate(u8 *arg0) {
         flags = (cnt >= 2) ? 0x80000000 : 0;
         flags |= dir;
         if (flags & 0x7FFFFFFF) {
-            keyLogPush(log, flags);
+            keyLogPush((s32 *) log, flags);
             flags = 0;
         }
         if (b10 != 0) {
-            keyLogPush(log, flags | 0x10);
+            keyLogPush((s32 *) log, flags | 0x10);
             flags = 0;
         }
         if (b20 != 0) {
-            keyLogPush(log, flags | 0x20);
+            keyLogPush((s32 *) log, flags | 0x20);
             flags = 0;
         }
         if (b40 != 0) {
-            keyLogPush(log, flags | 0x40);
+            keyLogPush((s32 *) log, flags | 0x40);
             flags = 0;
         }
         if (b80 != 0) {
-            keyLogPush(log, flags | 0x80);
+            keyLogPush((s32 *) log, flags | 0x80);
         }
         if (cnt >= 2) {
             if (log->count == 0x19) {
@@ -695,7 +684,7 @@ void keyLogUpdate(u8 *arg0) {
         }
         log->held = held;
     }
-    keyLogDraw(log);
+    keyLogDraw((u32 *) log);
 }
 
 void keyLogPush(s32 *a, s32 v) {
@@ -790,8 +779,6 @@ typedef struct InputLog {
     s32 idleTime;
     u32 buttons[0x19];
 } InputLog;
-extern void attackLogPush(s32 *, s32);
-extern void attackLogDraw(void *);
 extern void *memset(void *, int, u32);
 void attackLogUpdate(void *arg0) {
     s32 temp_r3;

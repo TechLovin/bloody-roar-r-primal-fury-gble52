@@ -1,5 +1,11 @@
 /* 0x800BBB4C-0x800BD7EC. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_800B083C.h"
+#include "auto/text_800BBB4C.h"
+#include "game/d_put.h"
 
 static inline s32 hostCheck_a(void) {
     extern s32 hostConnected;
@@ -44,22 +50,12 @@ typedef struct FNode { struct FNode *next; void *data; } FNode;
 extern void strcpy(void *, u32 *);
 extern char mainHeap[];
 extern int heapAlloc();
-extern s32 dbgPrintf(const char *, ...);
-void frameDraw(void);
 void heapFree();
 int heapAlloc();
-void dbgSetY(s32 arg0);
-void dbgSetPos(s32 arg0, s32 arg1, s32 arg2);
-s32 dbgPrintf(const char *fmt, ...);
-s32 dbgPrintfColorSize(s32 arg0, const char *fmt, f32 x, f32 y, ...);
-void padUpdate(void);
 extern void heapFree(void *, s32);
 extern u32 OSGetTick();
 extern void strcpy(void *, u32 *);
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-extern void fileSelectFree(void);
-void textPutSprite(u16 arg0, s16 arg1, s16 arg2, u32 arg3, s16 arg4, s16 arg5, u32 arg6);
-u8 testFrameWait(void);
 extern s32 hostEvents[];
 s32 hostEnumCallback(s32 arg0) {
     extern s32 hostDevice;
@@ -89,13 +85,11 @@ void hostPushEvent(s32 arg0) {
 }
 
 void hostInit(void) {
-    M2C_UNK hostCheck(M2C_UNK);
-    M2C_UNK hostOpen(M2C_UNK);
     hostOpen(-1);
     hostCheck(0);
 }
 
-void hostCheck(void) {
+void hostCheck(s32 unused0) {
     if (hostCheck_b(hostCheck_a()) != 0) {
         return;
     }
@@ -105,7 +99,6 @@ s32 hostOpen(s32 arg0) {
     extern s32 MCCInit(s32, s32, void *);
     extern void MCCEnumDevices(void *);
     extern void MCCGetLastError(void);
-    extern s32 hostEnumCallback(s32);
     extern s32 hostPushEvent(s32);
     extern s32 hostDevice;
     extern s32 hostExiChannel;
@@ -300,7 +293,6 @@ s32 hostSaveFile(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
     extern u32 FIOGetAsyncBufferSize();
     extern s32 FIOFwriteAsync(s32, s32, u32);
     extern s32 FIOCheckAsyncDone(u32 *);
-    extern void hostUpdate();
     u32 sp18;
     u32 i;
     s32 v, r;
@@ -380,12 +372,15 @@ s32 hostSaveFile(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
 
 s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
     extern BcNode *hostDirRoot;
-    extern char lbl_801FED6C, lbl_801FED70, lbl_801FED74, lbl_801FED78, lbl_801FED7C;
-    extern char lbl_80197A40[], lbl_80197A5C[];
+    extern char lbl_801FED6C;
+    extern char lbl_801FED70;
+    extern char lbl_801FED74;
+    extern char lbl_801FED78;
+    extern char lbl_801FED7C;
+    extern char lbl_80197A40[];
+    extern char lbl_80197A5C[];
     extern BcNode *hostReadDir(char *, s32, s32);
-    extern void testFrameWait(void);
     extern void hostFreeDir(BcNode *);
-    extern void hostForgetDir(void);
     extern char *strrchr(char *, s32);
     extern s32 strcmp(const char *, const char *);
     extern void strcat(char *, const char *);
@@ -485,7 +480,10 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
 BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
     typedef struct { u32 flags; char pad4[0x20]; char name[0x100]; } Ent;
     extern char mainHeap[];
-    extern char lbl_801FED74, lbl_801FED78, lbl_801FED7C, lbl_801FED80;
+    extern char lbl_801FED74;
+    extern char lbl_801FED78;
+    extern char lbl_801FED7C;
+    extern char lbl_801FED80;
     extern Ent *hostDirEntries;
     extern BcNode *hostDirTail;
     extern char *strrchr(void *, s32);
@@ -601,14 +599,7 @@ void hostFreeDir(FNode *arg0) {
 }
 
 s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
-    extern void frameDraw(void);
-    extern void dbgSetY(s32);
-    extern void dbgSetPos(s32, s32, s32);
-    extern void padUpdate(void);
-    extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
-    extern void testFrameWait(void);
     extern MenuNode *dvdReadDir(const char *, s32, s32);
-    extern void dvdForgetDir(void);
     extern void dvdFreeDir(MenuNode *);
     extern char *strrchr(char *, s32);
     extern s32 strcmp(const char *, const char *);
@@ -719,7 +710,9 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
     typedef struct { char d[0x2c]; } Raw;
     typedef struct { s32 a; s32 b; char *name; } Dirent;
     extern char mainHeap[];
-    extern char lbl_801FED74, lbl_801FED78, lbl_801FED7C;
+    extern char lbl_801FED74;
+    extern char lbl_801FED78;
+    extern char lbl_801FED7C;
     extern Ent *dvdDirEntries;
     extern MenuNode *dvdDirTail;
     extern s32 DVDOpenDir(void *, void *);

@@ -1,5 +1,16 @@
 /* 0x8005C244-0x8006BEF8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_8000C85C.h"
+#include "auto/text_8000DDBC.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_8005C244.h"
+#include "auto/text_8006BDA8.h"
+#include "auto/text_8006BEF8.h"
+#include "auto/text_8008DFB4.h"
+#include "auto/text_800E7A18.h"
+#include "game/d_put.h"
+#include "game/mc_main.h"
 
 typedef struct { u16 f[25]; } Rec64130;
 typedef struct O65 { u8 pad0[4]; u32 flags; u32 animFlags; u8 pad0C[0x18]; s32 posTime; s32 colorTime; u8 pad2C[0x10]; s32 sizeTime; s32 uvTime; u8 pad44[8]; s32 x; s32 destX; s32 y; s32 destY; s32 color; s32 destColor; s32 w; s32 destW; s32 h; s32 destH; u8 pad74[0x40]; f32 destU0; f32 destV0; f32 destU1; f32 destV1; f32 destU2; f32 destV2; f32 destU3; f32 destV3; u8 padD4[8]; char *text; u8 padE0[9]; u8 image; } O65;
@@ -15,7 +26,6 @@ typedef struct RecordText {
     char titleFmt[0x28]; char rowFmt[0x24]; char timeFmt[0x24];
 } RecordText;
 typedef struct B65 { u8 pad0[0x28]; O65 *a28[23]; u8 pad84[8]; O65 *a8C[18]; O65 *aD4[18]; u8 pad11C[8]; O65 *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; O65 *a148[18][18]; } B65;
-extern s32 mcRunSave(s32);
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 
@@ -71,8 +81,8 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 struct G801A8D78 { char pad[0x60]; int unk60; };
 typedef struct O67554 { u8 pad0[4]; u32 unk4; u32 unk8; u8 padC[0xC]; s32 unk18; u8 pad1C[0x40]; u32 unk5C; u8 pad60[0x2C]; f32 unk8C; u8 pad90[0x60]; f32 unkF0; } O67554;
 typedef struct P67554 { u8 pad0[0x2C]; O67554 *objs[8]; O67554 *unk4C; O67554 *unk50; O67554 *unk54; O67554 *unk58; u8 pad5C[0x44]; s32 unkA0; } P67554;
-extern f32 lbl_80200B44, lbl_80200B58;
-s32 sndBankUnload(void);
+extern f32 lbl_80200B44;
+extern f32 lbl_80200B58;
 typedef struct PageRange {
     s16 start, end;
 } PageRange;
@@ -108,14 +118,6 @@ typedef struct SelMenuB {
     s32 page;
     s32 sel[2];
 } SelMenuB;
-s32 taskSendAll(s32 n);
-s32 sndRequest(s32, s32, s32, s32);
-void spriteBegin(s32, s32);
-void spriteCurSetTex(s8 a, s8 b, s8 c);
-void spriteCurSetPos(s16 arg0, s16 arg1);
-void spriteCurSetSize(s16 arg0, s16 arg1);
-void spriteCurClear(void);
-s32 movieGetState(void);
 typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Obj6C;
 typedef struct GStPlayer { u8 pad0[0x4C]; u16 f4C; u8 pad4E[0x170 - 0x4E]; } GStPlayer;
 typedef struct GStObj { u8 pad0[0x10]; s32 f10; } GStObj;
@@ -143,22 +145,11 @@ typedef struct SelMenu2P {
 typedef struct F68E90Pair { u32 a, b; } F68E90Pair;
 extern F68E90Pair lbl_80200B5C;
 s32 padConfigHide();
-s32 padConfigShow();
-extern s32 txgLoad(s32, s32);
 extern u8 lbl_80181170[];
 extern s32 titleSelection;
 extern u32 padAll[];
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
-extern s32 packClose(s32);
-extern s32 texIdSet(s32, s32);
-s32 titleSkipLogo();
-extern s32 titleReopenMenu(u8 *, s32);
 extern u8 lbl_8018508C[];
 extern s32 titleMenuCount;
-s32 titleStartLogo();
-void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
-s32 rankViewStart(void *arg0, s32 arg1);
 extern u8 sysWork[];
 extern s16 optionData[];
 
@@ -238,20 +229,13 @@ static inline s32 placeSlots(O65 **items, s32 first, Lbl80178CE8 *tbl) {
 }
 
 extern s16 dbgOptions[];
-s32 taskSendAll(s32 arg0);
-s32 aramFileSetCacheFlags(s32 arg0);
-s32 packOpen(void *arg0, s32 flags);
-s32 packClose(s32 arg0);
-s32 txgLoad(s32 arg0, s32 arg1);
 extern u8 saveData[];
 void *memcpy(void *, const void *, unsigned long);
 extern u8 saveData[];
 extern s16 optionData[];
 extern s16 dbgOptions[];
 void *memcpy(void *, const void *, unsigned long);
-extern void *movieStart(s32, s32);
 extern u8 padStates[];
-extern s32 taskSendAll(s32);
 s32 sprintf(char *s, const char *fmt, ...);
 extern char *chrNames[];
 
@@ -274,8 +258,6 @@ static inline void formatRankTime(RecordText *text, char **line, char **rank, Ra
 
 #undef memcpy
 
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
 
 void *rankViewCreate(s32 arg0) {
     s32 t;
@@ -293,7 +275,7 @@ void *rankViewCreate(s32 arg0) {
     return p;
 }
 
-s32 rankViewInit(void *arg0) {
+s32 rankViewInit(s32 arg0, s32 unused1) {
     M2C_FIELD(arg0, s32 *, 0x7C) = 0;
     M2C_FIELD(arg0, s32 *, 0x80) = 0;
     M2C_FIELD(arg0, s32 *, 0x84) = 0;
@@ -301,21 +283,21 @@ s32 rankViewInit(void *arg0) {
     return 0;
 }
 
-s32 rankViewUpdate(void *a) {
+s32 rankViewUpdate(s32 a, s32 unused1) {
     extern s32 rankViewPage;
     if (!(*(u32 *)&gameWork & 0x81)) {
-        rankViewStart(a, rankViewPage);
+        rankViewStart((void *) a, rankViewPage);
         rankViewPage += 1;
         return 0;
     }
     return 1;
 }
 
-s32 fn_8006BEAC(void) {
+s32 fn_8006BEAC(s32 unused0, s32 unused1) {
     return 0;
 }
 
-s32 fn_8006BEB4(void) {
+s32 fn_8006BEB4(s32 unused0, s32 unused1) {
     return 0;
 }
 

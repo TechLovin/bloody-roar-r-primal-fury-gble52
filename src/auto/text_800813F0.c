@@ -1,5 +1,14 @@
 /* 0x800813F0-0x800876F8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_800315DC.h"
+#include "auto/text_80036294.h"
+#include "auto/text_80041CD8.h"
+#include "auto/text_8006BEF8.h"
+#include "auto/text_800813F0.h"
+#include "auto/text_800B083C.h"
 
 typedef struct B87130_E { u32 cpuFlags; u32 autoFlags; u8 p8[3]; u8 escapeCount; u8 pC[8]; s32 keys; u8 p18[2]; s16 frames; } B87130_E;
 typedef struct B87130_O {
@@ -29,14 +38,8 @@ typedef struct LcgObj { s32 pad0[4]; s32 seed; } LcgObj;
 extern s16 pauseState[];
 extern u32 padAll[];
 extern u32 cpuDebugFlags;
-void dbgSetPos(s32 arg0, s32 arg1, s32 arg2);
-void dbgSetColor(u8 a, u8 b, u8 c, u8 d);
-void dbgSetCharSize(f32 a, f32 b);
-s32 dbgPrintf(const char *fmt, ...);
 s32 cpuDebugMenuRun();
 s32 lcgNext(LcgObj *arg0);
-s32 gaugeIsReady(void *arg0);
-void gaugeAdd(u8 *arg0, s32 arg1);
 
 s32 cpuRandRange(LcgObj *arg0, s32 arg1, s32 arg2);
 void *cpuGetRate(S836 *a, s32 mode);
@@ -45,18 +48,12 @@ void cpuDecide(B87130_A *ctx, SeqTask *task);
 typedef struct WaitRange { u16 min; u16 max; } WaitRange;
 /* tables of the CPU opponent, reached from the file's first .data object */
 typedef struct CpuTables { u8 p0[0x3C4]; u16 airKeys[8]; u16 wakeKeys[8]; s32 actFlags[25]; } CpuTables;
-void cpuInitTask(void *a, char *p);
-void cpuInitTables(void *unused, void **p);
 void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2);
-extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-extern f32 throwGetDistance(char *arg0, char *arg1);
 extern void heapFree(void *, void *);
 extern void keyRecClear(SeqBuf *s);
 extern void keyRecAlloc(SeqBuf *s, s32 size, u32 flags, s32 alloc);
-extern void keyRecFlagsAnd(SeqBuf *s, s32 arg1);
 extern s32 keyRecWrite(SeqBuf *s, u16 val);
 extern s32 keyRecFinish(SeqBuf *s);
-extern s32 keyRecGetPercent(SeqBuf *s, s32 arg1);
 extern u32 keyRecRead(SeqBuf *s);
 extern char mainHeap[];
 
@@ -123,7 +120,6 @@ static inline s32 cpuGetInputBits(B87130_O *p) {
 /* Runs one word of a CPU opponent's script; returns the next one, or NULL to wait for the next frame. */
 u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
     extern u32 inputMapMirror();
-    extern s32 gaugeIsReady();
     u32 op = *p;
     S836 *e = (S836 *)ctx->f14;
     B87130_O *me = ctx->f10->o;
@@ -1078,7 +1074,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
     }
     case 0xE9:
         if ((u8)op == 2) {
-            keyRecFlagsAnd(buf, 0xEFFFFFFF);
+            keyRecFlagsAnd((s32 *) buf, 0xEFFFFFFF);
         } else if ((u8)op != 0) {
             keyRecFinish(buf);
         } else if (SEQ_ARG(op) != 0) {
@@ -2429,20 +2425,12 @@ void cpuDebugMenuDraw(DbgMenu *m)
     dbgSetPos(0, 0, 1);
 }
 
-extern void testMenuInit(void *, void (*)(), s32, s32);
-extern s32 padAdjustWrapV(void *, s32, s32);
-extern s32 padAdjustClampH(void *, s32, s32);
-extern s32 padAdjustWrapH(void *, s32, s32);
-extern s32 padSetFlagOnPress(void *, u32, u32);
-extern s32 padClearFlagOnPress(void *, u32, u32);
-extern s32 padToggleFlagOnPress(void *, u32, u32);
-extern s32 testMenuDraw(void *);
 
 /* One frame of the debug menu: page selection, or editing the open page. */
 static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
     if (!(m->flags & 1)) {
-        testMenuDraw(m);
-        if (padAdjustWrapV(&m->page, 1, 0x10) != 0) {
+        testMenuDraw((u8 *) m);
+        if (padAdjustWrapV((s32 *) &m->page, 1, 0x10) != 0) {
             m->row = 0;
             m->col = 0;
             m->flags &= ~2;
@@ -2585,14 +2573,12 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
             m->page = -1;
             break;
         }
-        testMenuDraw(m);
+        testMenuDraw((u8 *) m);
     }
 }
 
 s32 cpuDebugMenuRun(B87130_A *arg0) {
-    extern void frameDraw(void);
-    extern u8 frameWait(void);
-    extern void padUpdate(void);
+    extern void testMenuInit(void *, void (*)(), s32, s32); /* used differently here than in its header */
     DbgMenu menu;
     DbgMenu *m = &menu;
     B87130_O *o = arg0->f10->o;
@@ -2615,7 +2601,6 @@ s32 cpuDebugMenuRun(B87130_A *arg0) {
 
 void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2) {
     extern u32 inputMapMirror();
-    extern s32 gaugeIsReady();
     extern u16 cpuKeyTable[];
     extern f64 lbl_80200D38;
     extern f64 lbl_80200D50;

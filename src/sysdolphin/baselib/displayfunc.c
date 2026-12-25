@@ -1,9 +1,17 @@
 /* 0x8014DDDC-0x8014F034. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/displayfunc.h"
+#include "sysdolphin/baselib/dobj.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/lobj.h"
+#include "sysdolphin/baselib/mtx.h"
+#include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/pobj.h"
+#include "sysdolphin/baselib/state.h"
+#include "sysdolphin/baselib/tev.h"
 
-extern void HSD_JObjSetupMatrixSub(void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
 extern void PSVECCrossProduct(void *, void *, void *);
 typedef struct Vec {
     f32 x, y, z;
@@ -32,22 +40,10 @@ typedef struct EA20Node {
 } EA20Node;
 extern char lbl_801A6A04[];
 extern char lbl_801A6A14[];
-f32 dispSqrtf(f32 d);
 extern void PSMTXConcat(void *, void *, void *);
 extern void PSMTXRotRad(void *, s32, f32);
 extern void PSMTXScale(f32 m[3][4], f32 x, f32 y, f32 z);
-extern void mkVBillBoardMtx(void *, f32 *, f32 *);
-extern void mkHBillBoardMtx(void *, f32 *, f32 *);
-extern void mkBillBoardMtx(void *, f32 *, f32 *);
-extern void HSD_Panic(void *, s32, void *);
-extern void __assert(void *, int, void *);
-void *HSD_ObjAlloc(void *);
-void HSD_LObjSetupSpecularInit(s32);
-void HSD_JObjSetCurrent(void *);
-s32 zlist_sort(s32, s32, s32);
-void _HSD_ZListClear(void);
 typedef struct Obj58 { void **vt; struct Obj58 *next; u8 pad[0xC]; u32 flags; struct Obj58 *child; } Obj58;
-void __assert(void *, int, void *);
 typedef struct N8014EF5C {
     struct N8014EF5C *next;
     u32 w;
@@ -57,34 +53,19 @@ typedef struct O8014EF5C {
     u32 flags;
     N8014EF5C *list;
 } O8014EF5C;
-extern void HSD_Panic(void *, s32, void *);
 typedef struct N8014EEB0 {
     u8 pad0[0x30];
     s32 vmtx;
     u8 pad34[0x10];
     struct N8014EEB0 *next;
 } N8014EEB0;
-void HSD_ObjAllocInit(void *, int, int);
-void HSD_DObjSetCurrent(s32 arg0);
-void HSD_SetupRenderMode(s32 arg0);
-void HSD_StateInitTev(void);
-void HSD_LObjSetupSpecularInit(s32 arg);
 
 M2C_UNK PSMTXCopy(s32, s32);
-void *HSD_MtxAlloc(void);
 extern void PSMTXInverse(void *, void *);
-s32 HSD_CObjGetCurrent(void);
-void HSD_ObjFree(void *, s32);
-void HSD_ClearVtxDesc(void);
 extern void GXSetVtxDesc(s32, s32);
 extern void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
-void HSD_PObjClearMtxMark(s32 arg0, s32 arg1);
 extern void GXSetCurrentMtx(s32);
-void HSD_JObjSetCurrent(void *arg0);
-void HSD_JObjSetupMatrixSub(void *arg0);
 extern char zlistAllocData[];
-void HSD_MtxFree(s32);
-void HSD_JObjMakePositionMtx(u8 *, f32 *, f32 *);
 void HSD_JObjDispSub(Obj58 *, s32, s32, s32, u32);
 void HSD_ZListInitAllocData(void) {
     HSD_ObjAllocInit(zlistAllocData, 0x48, 4);
@@ -299,7 +280,6 @@ extern char lbl_801A6A04[];
 extern u8 lbl_801FF18C;
 extern u8 lbl_801FF194;
 extern void PSMTXConcat(void *, void *, void *);
-extern void HSD_MtxInverseConcat(void *, void *, void *);
 
 static inline char *_HSD_mkEnvelopeModelNodeMtx_find(char *p) {
     if (p == 0) {
@@ -327,15 +307,14 @@ void *_HSD_mkEnvelopeModelNodeMtx(char *a, void *b) {
     if (p == a) {
         PSMTXInverse(*(void **)(p + 0x78), b);
     } else if (*(unsigned *)(p + 0x14) & 2) {
-        HSD_MtxInverseConcat(p + 0x44, a + 0x44, b);
+        HSD_MtxInverseConcat((f32 *) (p + 0x44), (f32 *) (a + 0x44), b);
     } else {
         PSMTXConcat(p + 0x44, *(void **)(p + 0x78), tmp);
-        HSD_MtxInverseConcat(tmp, a + 0x44, b);
+        HSD_MtxInverseConcat((f32 *) tmp, (f32 *) (a + 0x44), b);
     }
     return b;
 }
 
-extern void HSD_JObjSetupMatrixSub(void *);
 extern u8 lbl_801FF198;
 
 static inline void HSD_JObjDispDObj_check(EA20Obj *o) {
@@ -375,8 +354,12 @@ void HSD_JObjDispSub(Obj58 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
 
 void HSD_JObjDispDObj(EA20Obj *o, char *p, int a, int arg) {
     extern char zlistAllocData[];
-    extern s32 zlistEnabled, zlistTexEdgeCount, zlistXluCount;
-    extern void **zlistBottom, **zlistTexEdgeBottom, **zlistXluBottom;
+    extern s32 zlistEnabled;
+    extern s32 zlistTexEdgeCount;
+    extern s32 zlistXluCount;
+    extern void **zlistBottom;
+    extern void **zlistTexEdgeBottom;
+    extern void **zlistXluBottom;
     char sp[0x30];
     char tmp[0xc];
     unsigned f = o->flags;
@@ -469,7 +452,11 @@ s32 zlist_sort(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void _HSD_ZListSort(void) {
-    extern s32 zlistSortEnabled, zlistTexEdgeTop, zlistTexEdgeCount, zlistXluTop, zlistXluCount;
+    extern s32 zlistSortEnabled;
+    extern s32 zlistTexEdgeTop;
+    extern s32 zlistTexEdgeCount;
+    extern s32 zlistXluTop;
+    extern s32 zlistXluCount;
     if (zlistSortEnabled != 0) {
         zlistTexEdgeTop = zlist_sort(zlistTexEdgeTop, zlistTexEdgeCount, 0x3C);
         zlistXluTop = zlist_sort(zlistXluTop, zlistXluCount, 0x40);
@@ -477,7 +464,8 @@ void _HSD_ZListSort(void) {
 }
 
 void _HSD_ZListDisp(void) {
-    extern s32 zlistTexEdgeTop, zlistXluTop;
+    extern s32 zlistTexEdgeTop;
+    extern s32 zlistXluTop;
     s32 pad[2];
     u8 *base = (u8 *)HSD_CObjGetCurrent() + 0x54;
     u8 *p;
@@ -494,12 +482,15 @@ void _HSD_ZListDisp(void) {
 #pragma push
 #pragma dont_inline off
 void _HSD_ZListClear(void) {
-    extern void HSD_MtxFree(u32);
-    extern void HSD_ObjFree(void *, void *);
     extern char zlistAllocData[];
     extern N8014EEB0 *zlistTop;
-    extern void *zlistBottom, *zlistTexEdgeBottom, *zlistXluBottom;
-    extern s32 zlistTexEdgeTop, zlistTexEdgeCount, zlistXluTop, zlistXluCount;
+    extern void *zlistBottom;
+    extern void *zlistTexEdgeBottom;
+    extern void *zlistXluBottom;
+    extern s32 zlistTexEdgeTop;
+    extern s32 zlistTexEdgeCount;
+    extern s32 zlistXluTop;
+    extern s32 zlistXluCount;
     N8014EEB0 *n = zlistTop;
     N8014EEB0 *next;
     while (n != NULL) {
@@ -507,7 +498,7 @@ void _HSD_ZListClear(void) {
         if ((u32)n->vmtx != 0) {
             HSD_MtxFree(n->vmtx);
         }
-        HSD_ObjFree(zlistAllocData, n);
+        HSD_ObjFree(zlistAllocData, (s32) n);
         n = next;
     }
     zlistTop = NULL;

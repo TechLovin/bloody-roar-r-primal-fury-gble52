@@ -1,13 +1,27 @@
 /* 0x80078A50-0x8007C6D4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000C85C.h"
+#include "auto/text_8000DDBC.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_80022F58.h"
+#include "auto/text_8002BAB4.h"
+#include "auto/text_8002E124.h"
+#include "auto/text_8002FD08.h"
+#include "auto/text_800315DC.h"
+#include "auto/text_8003AA6C.h"
+#include "auto/text_8003B800.h"
+#include "auto/text_8003D61C.h"
+#include "auto/text_8003DD68.h"
+#include "auto/text_8004A6F8.h"
+#include "auto/text_80051E30.h"
+#include "auto/text_8005C244.h"
+#include "auto/text_8006BDA8.h"
+#include "auto/text_8006BEF8.h"
+#include "auto/text_800885B4.h"
+#include "game/d_put.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
-extern void textPutPos(s16, s16);
-extern void textPutSizeDepth(u8, u8, u8);
-extern void textPutColor(u32);
-extern void textPutStringPtr(u32);
-extern void textPutNumber(s32, s32);
-extern void spriteCurSetColor(s32);
 extern void *memcpy(void *, const void *, u32);
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
@@ -16,78 +30,19 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 
 typedef struct D8A4_Sub { u8 pad0[0x28]; u32 unk28; } D8A4_Sub;
 typedef struct D8A4_Obj { u8 pad0[4]; s32 unk4; u8 pad8[0x24]; D8A4_Sub *unk2C; u8 pad30[0x18]; u32 unk48; u8 pad4C[0x8C]; u32 unkD8; u8 padDC[4]; u32 unkE0, unkE4, unkE8, unkEC; u8 padF0[0x58]; void *unk148; } D8A4_Obj;
-extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-void spriteBegin(s32, s32);
-void spriteBeginCentered(s16 arg0, s32 arg1);
-void spriteCurSetTex(s8 a, s8 b, s8 c);
-void spriteCurSetPos(s16 arg0, s16 arg1);
-void spriteCurSetSize(s16 arg0, s16 arg1);
-void spriteCurClear(void);
 void *memcpy(void *, const void *, unsigned long);
 void *memcpy(void *, const void *, unsigned long);
-void gameClear(s32 arg0);
-s32 gameGetChr(s32 arg0);
-s32 gameStartNameEntry(s32 arg0);
-s32 fn_800240B4(void);
-s32 fn_800240BC(void);
-s32 gameGetContinueCount(void);
-s32 gameSkipPressed(s32 arg0);
-void gameSend(s32 arg0);
-extern void gameUpdate();
 extern void playerUpdate();
-void fn_80025060(void);
-s32 fn_80025064(void);
-void gameUpdate(void);
-extern void textPutPos(s16, s16);
-extern void textPutSizeDepth(u8, u8, u8);
-extern void textPutColor(u32);
-extern void textPutStringPtr(u32);
-extern s32 roundInit(u8 *, s32);
-s32 roundInit(u8 *arg, s32 b);
-void fightInit(u8 *arg0, s32 arg1);
-s32 fightCheckRound(s32 *arg0);
-void fn_8002FD90(u32 *arg0, u8 *arg1);
-s32 fightJudge(u8 *arg0);
-s32 fightScoreRound(u32 *arg0, s32 arg1);
-s32 fightCancelTime(u32 *arg0);
-s32 fightNextRound(s32 *arg0);
-s32 fightEnd(u8 *arg0);
-s32 fightLoserLeaves(s32 *arg0, s32 arg1);
-void chrDrawCollision(u8 *arg0);
-void playerInit(void *arg0, s32 arg1, s32 arg2);
-void textPutFlagsOr(u32);
-void textPutColor(u32);
-void textPutSize(u8, u8);
-void textPutPos(s16, s16);
-void textPutFlagsAnd(u32);
 void playerUpdate(u16 *arg);
-void chrInitRound(u8 *p, s32 arg1);
-void chrUpdateInput(u8 *arg0);
-void chrUpdateAction(void *arg0);
-void chrUpdateMotion(u32 *arg0);
-void chrUpdateModel(void *p, s32 arg1);
-void chrUpdateContact(u8 *a);
-void fn_8003D618(void);
-void chrDebugPrint(void *arg0);
 void chrFree(D8A4_Obj *obj);
-s32 chrFindOther(s32 a0, s32 arg1);
-s32 chrFindAttacker(u32 arg0, s32 arg1);
-void chrSetEnemy(void *arg0, void *arg1);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
 #undef memcpy
 
 void opponentsForPlayer(void *arg, s32 arg1);
-s32 chrFindOther(s32, s32);
 s32 dbgSelectInit(s32 *arg0);
-s32 fn_8005082C(void);
 s32 dbgSelectUpdate(s32 *arg0, s32 arg1);
-s32 dbgSelectDraw(int *p, s32 arg1);
-u32 *scrGetOperand(void *arg0, void *arg1, s32 **arg2, u32 *arg3);
-u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4);
-extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
 
 /* Address of script data at an offset. */
 static inline u32 *scriptPtr(void *vm, u32 offset) {
@@ -95,36 +50,6 @@ static inline u32 *scriptPtr(void *vm, u32 offset) {
 }
 
 u32 *scrOpText(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern void textPutStringPtr(u32);
-    extern void textPutNumber(s32, s32);
-    extern void textPutSizeDepth(s32, s32, s32);
-    extern void textPutSize(s32, s32);
-    extern void textPutDepth(s32);
-    extern void textPutFontDef(s8, u32, u32, u32);
-    extern void textPutColor(s32);
-    extern void textPutRGB(s32, s32, s32);
-    extern void textPutAlpha(s32);
-    extern void textPutFont(s32);
-    extern void textPutFontTex(s32, s32, s32);
-    extern void textPutPos(s32, s32);
-    extern void textPutMoveX(s32);
-    extern void textPutMoveY(s32);
-    extern void textPutRenderMode(s32);
-    extern void textPutFlags(s32);
-    extern void textPutFlagsAnd(s32);
-    extern void textPutFlagsOr(s32);
-    extern void textPutCamViewport(s32, s32, s32, s32);
-    extern void textPutCamPos(s32, s16, s16);
-    extern void textPutCamFlags(s32, s32);
-    extern void textPutCamFlagsOr(s32, s32);
-    extern void textPutCamFlagsAnd(s32, s32);
-    extern void textPutViewport(s32, s32, s32, s32);
-    extern void textPutScissor(s32, s32, s32, s32);
-    extern void textPutPushPos(s32, s32);
-    extern void textPutPopPos(void);
-    extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
     s32 *a;
     s32 *b;
     s32 *t;
@@ -312,17 +237,7 @@ static f32 scrPrimUV[4][2];
 
 /* Sets the whole draw state from a block in the script data. */
 static inline void applyDrawState(u32 *d, u32 indexed) {
-    extern void spriteBegin(u16, s32);
-    extern void spriteBeginCentered(u16, s32);
     extern void spriteCurSetTex(u8, u8, u8);
-    extern void spriteCurSetFlags(s32);
-    extern void spriteCurSetPos(s16, s16);
-    extern void spriteCurSetSize(s16, s16);
-    extern void spriteCurSetColor(s32);
-    extern void spriteCurSetScale(f32);
-    extern void spriteCurSetRotZ(f32);
-    extern void spriteCurSetUV(void *);
-    extern void spriteCurClear(void);
 
     if (indexed != 0) {
         spriteBeginCentered(d[0], d[1]);
@@ -337,38 +252,13 @@ static inline void applyDrawState(u32 *d, u32 indexed) {
     spriteCurSetRotZ(((f32 *)d)[11]);
     spriteCurSetFlags(d[12]);
     if (d[12] & 0x1000) {
-        spriteCurSetUV(d + 13);
+        spriteCurSetUV((f32 *) (d + 13));
     }
     spriteCurClear();
 }
 
 u32 *scrOpSprite(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, u32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, u32 **, u32 **, u32 *);
-    extern void spriteBegin(s32, s32);
-    extern void spriteBeginCentered(s32, s32);
     extern void spriteCurSetTex(s32, s32, s32);
-    extern void spriteCurSetTexFlags(s32);
-    extern void spriteCurSetFlags(s32);
-    extern void spriteCurFlagsOr(s32);
-    extern void spriteCurFlagsAnd(s32);
-    extern void spriteCurSetPos(s32, s32);
-    extern void spriteCurSetZ(s32);
-    extern void spriteCurSetSize(s32, s32);
-    extern void spriteCurSetColor(s32);
-    extern void spriteCurSetRGB(s32, s32, s32);
-    extern void spriteCurSetAlpha(s32);
-    extern void spriteCurSetScale(f32);
-    extern void spriteCurSetRotZ(f32);
-    extern void spriteCurSetRot(s32, f32);
-    extern void spriteCurSetUV(void *);
-    extern void spriteCurClear(void);
-    extern void spriteClearLayer(s32);
-    extern void spriteClearLayers(void);
-    extern void spriteListCreate(s32, s32, u32, s32);
-    extern void spriteListEnd(void);
-    extern void spriteListBegin(s32);
-    extern void spriteListBeginCentered(s32);
     extern void *memcpy(void *, const void *, u32);
     u32 *q;
     u32 *t;
@@ -376,94 +266,94 @@ u32 *scrOpSprite(void *a0, u8 *a1, u32 *p) {
     u32 *b;
     switch ((u8)(*p >> 16)) {
     case 0:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         spriteBegin((u16)a[0], b[0]);
         break;
     case 1:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         spriteBeginCentered((u16)a[0], b[0]);
         break;
     case 2:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         t = *(u32 **)(a1 + 0x5C);
         spriteCurSetTex((u8)a[0], (u8)b[0], (u8)t[0]);
         *(u32 **)(a1 + 0x5C) += 1;
         break;
     case 3:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         spriteCurSetTexFlags((u8)a[0]);
         break;
     case 4:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         spriteCurSetFlags(a[0]);
         break;
     case 5:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         spriteCurFlagsOr(a[0]);
         break;
     case 6:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         spriteCurFlagsAnd(a[0]);
         break;
     case 7:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         spriteCurSetPos((s16)a[0], (s16)b[0]);
         break;
     case 8:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         spriteCurSetZ((s16)a[0]);
         break;
     case 9:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         spriteCurSetSize((s16)a[0], (s16)b[0]);
         break;
     case 10:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         spriteCurSetColor(a[0]);
         break;
     case 11:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         t = *(u32 **)(a1 + 0x5C);
         spriteCurSetRGB((u8)a[0], (u8)b[0], (u8)t[0]);
         *(u32 **)(a1 + 0x5C) += 1;
         break;
     case 12:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         spriteCurSetAlpha((u8)a[0]);
         break;
     case 13:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         spriteCurSetScale(((f32 *)a)[0]);
         break;
     case 14:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         spriteCurSetRotZ(((f32 *)a)[0]);
         break;
     case 15: {
         f32 fa;
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         fa = ((f32 *)a)[0];
         spriteCurSetRot(b[0], fa);
         break;
     }
     case 16:
-        q = scrGetTwoOperands(a0, a1, &a, &b, p);
+        q = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         scrPrimUV[*q][0] = ((f32 *)a)[0];
         scrPrimUV[*q][1] = ((f32 *)b)[0];
-        spriteCurSetUV(scrPrimUV);
+        spriteCurSetUV((f32 *) scrPrimUV);
         p = q + 1;
         break;
     case 17:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         memcpy(scrPrimUV, a, sizeof(scrPrimUV));
-        spriteCurSetUV(scrPrimUV);
+        spriteCurSetUV((f32 *) scrPrimUV);
         break;
     case 18:
         spriteCurClear();
         p += 1;
         break;
     case 19:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         spriteClearLayer(a[0]);
         break;
     case 20:
@@ -474,7 +364,7 @@ u32 *scrOpSprite(void *a0, u8 *a1, u32 *p) {
         u16 size;
         u32 count;
         u32 vtxFmt;
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         t = *(u32 **)(a1 + 0x5C);
         size = t[0];
         vtxFmt = a[0];
@@ -488,15 +378,15 @@ u32 *scrOpSprite(void *a0, u8 *a1, u32 *p) {
         p += 1;
         break;
     case 23:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         spriteListBegin((u16)a[0]);
         break;
     case 24:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         spriteListBeginCentered((u16)a[0]);
         break;
     case 25:
-        q = scrGetOperand(a0, a1, &a, p);
+        q = scrGetOperand(a0, a1, (s32 **) &a, p);
         applyDrawState(scriptPtr(a0, *q), a[0]);
         p = q + 1;
         break;
@@ -527,19 +417,13 @@ static inline void SetPrimColor(u32 i, u8 r, u8 g, u8 b) {
 }
 
 u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, u32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, u32 **, u32 **, u32 *);
     extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, s32);
     extern u32 primAddLine(PrimVec *, PrimVec *, u32, u32, u8, u16);
-    extern u32 primAddLineStrip(PrimVec *, u32 *, u8, u8, u16);
     extern u32 primAddSprite(u16, PrimVec *, f32 *, u32, u32, u32, void *, f32, u16);
     extern u32 primAddTriStrip(PrimVec *, u32 *, void *, void *, void *, u8, u32, u32, u16);
-    extern u32 primAddTriFan(PrimVec *, u32 *, void *, void *, void *, u8, u32, u32, u16);
     extern u32 primAddCircle(PrimVec *, u32, f32, u8, u8, u16);
     extern u32 primAddDisc(PrimVec *, u32 *, void *, f32, f32, u8, u32, u32, u16);
-    extern void primFree(u32 *);
-    extern void primClear(void);
     u32 *d;
     u32 *q;
     u32 *t;
@@ -549,7 +433,7 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
 
     switch ((u8)(*p >> 16)) {
     case 0:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         switch ((s32)*b) {
         case 0:
             if (scrPrimPos != NULL) {
@@ -568,7 +452,7 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
         }
         break;
     case 1:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         switch ((s32)*a) {
         case 0:
             if (scrPrimPos != NULL) {
@@ -585,7 +469,7 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
         }
         break;
     case 2:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         switch ((s32)*a) {
         case 0:
             scrPrimPos = NULL;
@@ -596,19 +480,19 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
         }
         break;
     case 3:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         scrPrimTex = *a;
         break;
     case 4:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         scrPrimTexFlags = *a;
         break;
     case 5:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         scrPrimPos = (PrimVec *)a;
         break;
     case 6:
-        q = scrGetTwoOperands(a0, a1, &a, &b, p);
+        q = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         t = *(u32 **)(a1 + 0x5C);
         scrPrimPos[*q].x = *(f32 *)a;
         scrPrimPos[*q].y = *(f32 *)b;
@@ -617,67 +501,67 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
         p = q + 1;
         break;
     case 7:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         scrPrimColors = a;
         break;
     case 8:
-        q = scrGetOperand(a0, a1, &a, p);
+        q = scrGetOperand(a0, a1, (s32 **) &a, p);
         scrPrimColors[*q] = *a;
         p = q + 1;
         break;
     case 9:
-        q = scrGetTwoOperands(a0, a1, &a, &b, p);
+        q = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         t = *(u32 **)(a1 + 0x5C);
         SetPrimColor(*q, *a, *b, *t);
         *(u32 **)(a1 + 0x5C) += 1;
         p = q + 1;
         break;
     case 10:
-        q = scrGetOperand(a0, a1, &a, p);
+        q = scrGetOperand(a0, a1, (s32 **) &a, p);
         scrPrimColors[*q] = (scrPrimColors[*q] & 0xFFFFFF00) | (*a & 0xFF);
         p = q + 1;
         break;
     case 11:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         scrPrimCount = *a;
         break;
     case 12:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         scrPrimWidth = *a;
         break;
     case 13:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         memcpy(scrPrimSize, a, sizeof(scrPrimSize));
         break;
     case 14:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         scrPrimSize[0] = *(f32 *)a;
         scrPrimSize[1] = *(f32 *)b;
         break;
     case 15:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         memcpy(scrPrimUV, a, sizeof(scrPrimUV));
         break;
     case 16:
-        q = scrGetTwoOperands(a0, a1, &a, &b, p);
+        q = scrGetTwoOperands(a0, a1, (s32 **) &a, (s32 **) &b, p);
         scrPrimUV[*q][0] = *(f32 *)a;
         scrPrimUV[*q][1] = *(f32 *)b;
         p = q + 1;
         break;
     case 17:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         scrPrimAngle = *(f32 *)a;
         break;
     case 18:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         scrPrimRadius = *(f32 *)a;
         break;
     case 19:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         scrPrimFlags = *a;
         break;
     case 20:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         lbl_801FF5E6 = *a;
         break;
     case 21:
@@ -685,7 +569,7 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
         p++;
         break;
     case 22:
-        *(u32 *)(a1 + 0x4C) = primAddLineStrip(scrPrimPos, scrPrimColors, scrPrimCount, scrPrimWidth, scrPrimFlags);
+        *(u32 *)(a1 + 0x4C) = primAddLineStrip((f32 *) scrPrimPos, scrPrimColors, scrPrimCount, scrPrimWidth, scrPrimFlags);
         p++;
         break;
     case 23:
@@ -709,16 +593,16 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
         p++;
         break;
     case 28:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         t = a;
-        primFree(t);
+        primFree((s32) t);
         break;
     case 29:
         primClear();
         p++;
         break;
     case 30:
-        p = scrGetOperand(a0, a1, &a, p);
+        p = scrGetOperand(a0, a1, (s32 **) &a, p);
         d = scriptPtr(a0, *p);
         switch (*a) {
         case 0:
@@ -733,7 +617,7 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
             scrPrimColors = d + size + 1;
             scrPrimWidth = *(d + size + scrPrimCount + 1);
             scrPrimFlags = *(d + size + scrPrimCount + 2);
-            *(u32 *)(a1 + 0x4C) = primAddLineStrip(scrPrimPos, scrPrimColors, scrPrimCount, scrPrimWidth, scrPrimFlags);
+            *(u32 *)(a1 + 0x4C) = primAddLineStrip((f32 *) scrPrimPos, scrPrimColors, scrPrimCount, scrPrimWidth, scrPrimFlags);
             scrPrimPos = NULL;
             scrPrimColors = NULL;
             break;
@@ -802,7 +686,6 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
     return p;
 }
 
-s32 *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 
 typedef struct A804_Table { u8 pad0[0x148]; s32 unk148[18][18]; } A804_Table;
 
@@ -818,11 +701,7 @@ static inline s32 digitRow(u32 kind) {
 }
 
 u32 *scrOpMenu2D(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, u32 **, u32 *);
     extern void obj2dUpdate(void *);
-    extern void drawInit(s32, s32);
-    extern void drawExit(void);
     s32 *a;
     u32 *b;
     s32 r;
@@ -832,7 +711,7 @@ u32 *scrOpMenu2D(void *a0, u8 *a1, u32 *p) {
     u8 *e8;
     switch ((u8)(*p >> 16)) {
     case 0:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, (s32 **) &b, p);
         t = (s32 *)scriptPtr(a0, *p);
         r = (s32)obj2dCreate(t, (s32)a0, (s32)a, *b);
         *a = r;
@@ -840,7 +719,7 @@ u32 *scrOpMenu2D(void *a0, u8 *a1, u32 *p) {
         p++;
         break;
     case 1:
-        p = scrGetTwoOperands(a0, a1, &a, &b, p);
+        p = scrGetTwoOperands(a0, a1, &a, (s32 **) &b, p);
         t = (s32 *)*a;
         r = (s32)scriptPtr(a0, *p);
         t[5] = r;
@@ -860,7 +739,7 @@ u32 *scrOpMenu2D(void *a0, u8 *a1, u32 *p) {
         *(s32 *)*a = 0xF0;
         break;
     case 4:
-        q = scrGetTwoOperands(a0, a1, &a, &b, p);
+        q = scrGetTwoOperands(a0, a1, &a, (s32 **) &b, p);
         e = (u32 *)*a;
         switch (*q) {
         case 0: e[1] = *b; break;
@@ -870,7 +749,7 @@ u32 *scrOpMenu2D(void *a0, u8 *a1, u32 *p) {
         p = q + 1;
         break;
     case 5:
-        q = scrGetTwoOperands(a0, a1, &a, &b, p);
+        q = scrGetTwoOperands(a0, a1, &a, (s32 **) &b, p);
         e = (u32 *)*a;
         switch (*q) {
         case 0: e[1] |= *b; break;
@@ -880,7 +759,7 @@ u32 *scrOpMenu2D(void *a0, u8 *a1, u32 *p) {
         p = q + 1;
         break;
     case 6:
-        q = scrGetTwoOperands(a0, a1, &a, &b, p);
+        q = scrGetTwoOperands(a0, a1, &a, (s32 **) &b, p);
         e = (u32 *)*a;
         switch (*q) {
         case 0: e[1] &= *b; break;
@@ -890,7 +769,7 @@ u32 *scrOpMenu2D(void *a0, u8 *a1, u32 *p) {
         p = q + 1;
         break;
     case 7:
-        q = scrGetTwoOperands(a0, a1, &a, &b, p);
+        q = scrGetTwoOperands(a0, a1, &a, (s32 **) &b, p);
         e = (u32 *)*a;
         switch (*q) {
         case 0: e[1] &= ~*b; break;
@@ -956,58 +835,14 @@ static inline void setSpriteDigit(u8 *obj, u8 digit, u8 row) {
 
 /* Load a texture group file and register it under a group number. */
 static inline s32 loadTexGroup(char *name, s32 group) {
-    extern s32 txgLoad(void *, s32);
-    extern s32 texIdSet(s32, s32);
-    s32 tex = txgLoad(name, 0x800);
+    s32 tex = txgLoad((s32) name, 0x800);
     texIdSet(tex, group);
     return tex;
 }
 
 u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern s32 dbgPrintf(const char *, ...);
-    extern s32 aramFileSetCacheFlags(s32);
-    extern s32 packOpen(void *, s32);
-    extern s32 packClose(s32);
-    extern s32 txgLoad(void *, s32);
-    extern s32 texIdSet(s32, s32);
-    extern s32 fn_8003FFA8(s32);
-    extern s32 hudCreate(s32, s32);
-    extern void keyLogUpdate(s32);
-    extern void attackLogUpdate(s32);
-    extern void trainingInfoDraw(s32);
-    extern s32 titleInit(s32, s32);
-    extern s32 titleUpdateLogo(s32, s32);
-    extern s32 titleUpdateStart(s32, s32);
-    extern s32 titleUpdateMenu(s32, s32);
-    extern s32 optionsUpdate(s32, s32);
-    extern s32 moviePlayerUpdate(s32, s32);
-    extern s32 cheatsUpdate(s32, s32);
-    extern s32 titleDrawHelp(s32, s32);
-    extern s32 titleEnd(s32, s32);
     extern s32 selectInit(s32, s32, s32);
-    extern s32 selectUpdate(s32, s32, s32);
-    extern s32 selectDrawHelp(s32, s32, s32);
-    extern s32 fn_80053D18(s32, s32, s32);
-    extern s32 rankViewInit(s32, s32);
-    extern s32 rankViewUpdate(s32, s32);
-    extern s32 fn_8006BEAC(s32, s32);
-    extern s32 fn_8006BEB4(s32, s32);
-    extern s32 nameEntryInit(s32, s32);
-    extern s32 nameEntryUpdate(s32, s32);
-    extern s32 nameEntryDrawHelp(s32, s32);
-    extern s32 fn_8002EA94(s32, s32);
-    extern s32 howToLoad(s32);
-    extern s32 howToInit(s32, s32);
-    extern s32 fn_8005A718(s32, s32);
-    extern s32 fn_8005A720(s32, s32);
-    extern s32 howToFree(s32, s32);
-    extern s32 padConfigInit(s32, s32);
     extern s32 padConfigUpdate(s32, s32);
-    extern s32 fn_80069380(s32, s32);
-    extern s32 padConfigEnd(s32, s32);
-    extern void fightSend(s32);
     s32 *a;
     s32 *b;
     s32 r;
@@ -1023,7 +858,7 @@ u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
     switch (op) {
     case 0:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = txgLoad(p, *a);
+        r = txgLoad((s32) p, *a);
         texIdSet(r, (u16)*b);
         *(s32 *)(a1 + 0x4C) = r;
         for (;;) {
@@ -1056,7 +891,7 @@ u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
         break;
     case 4:
         q = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = hudCreate(*b, *q);
+        r = (s32) hudCreate(*b, *q);
         *a = r;
         *(s32 *)(a1 + 0x4C) = r;
         p = q + 1;
@@ -1161,43 +996,43 @@ u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
         break;
     case 9:
         p = scrGetOperand(a0, a1, &a, p);
-        keyLogUpdate(*a);
+        keyLogUpdate((u8 *) *a);
         break;
     case 10:
         p = scrGetOperand(a0, a1, &a, p);
-        attackLogUpdate(*a);
+        attackLogUpdate((void *) *a);
         break;
     case 11:
         p = scrGetOperand(a0, a1, &a, p);
-        trainingInfoDraw(*a);
+        trainingInfoDraw((u8 *) *a);
         break;
     case 20:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = titleInit(*a, *b);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = titleInit((u8 *) *a, *b);
         break;
     case 21:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = titleUpdateLogo(*a, *b);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = titleUpdateLogo((u8 *) *a, *b);
         break;
     case 22:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = titleUpdateStart(*a, *b);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = titleUpdateStart((u8 *) *a, *b);
         break;
     case 23:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = titleUpdateMenu(*a, *b);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = titleUpdateMenu((s32 *) *a, *b);
         break;
     case 24:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = optionsUpdate(*a, *b);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = optionsUpdate((u8 *) *a, (void *) *b);
         break;
     case 25:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = moviePlayerUpdate(*a, *b);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = moviePlayerUpdate((u8 *) *a, (void *) *b);
         break;
     case 26:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = cheatsUpdate(*a, *b);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = cheatsUpdate((u8 *) *a, (void *) *b);
         break;
     case 27:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -1216,7 +1051,7 @@ u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
     case 31:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = selectUpdate(*a, *b, *t);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = selectUpdate((s32 *) *a, (u8 *) *b, *t);
         *(s32 **)(a1 + 0x5C) += 1;
         break;
     case 32:
@@ -1249,11 +1084,11 @@ u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
         break;
     case 50:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = nameEntryInit(*a, *b);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = nameEntryInit((u8 *) *a, (u8 *) *b);
         break;
     case 51:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = nameEntryUpdate(*a, *b);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = nameEntryUpdate((u8 *) *a, *b);
         break;
     case 52:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -1285,7 +1120,7 @@ u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
         break;
     case 70:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = padConfigInit(*a, *b);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = padConfigInit((u8 *) *a, *b);
         break;
     case 71:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -1409,23 +1244,8 @@ s32 fn_8007BD9C(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 u32 *scrOpGame(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern void gameClear(s32);
-    extern void gameUpdate(s32);
-    extern s32 gameGetChr(s32);
-    extern void gameSend(s32);
-    extern s32 fn_800240BC(s32);
-    extern s32 gameStartNameEntry(s32);
-    extern s32 fn_800240B4(s32);
-    extern void fn_80025060(s32, s32);
-    extern s32 fn_80025064(void);
-    extern s32 gameGetContinueCount(s32);
-    extern s32 gameSkipPressed(s32);
     extern s32 dbgSelectInit(s32, s32);
     extern s32 dbgSelectUpdate(s32, s32);
-    extern s32 dbgSelectDraw(s32, s32);
-    extern s32 fn_8005082C(s32, s32);
     s32 *a;
     s32 *b;
     s32 r;
@@ -1502,7 +1322,7 @@ u32 *scrOpGame(void *a0, u8 *a1, u32 *p) {
         break;
     case 22:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = dbgSelectDraw(*a, *b);
+        r = dbgSelectDraw((int *) *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -1517,8 +1337,6 @@ u32 *scrOpGame(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpPlayer(void *x, void *y, u32 *p) {
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern void playerInit(s32, s32, s32);
     extern void playerUpdate(s32, s32);
     extern void opponentsForPlayer(s32, s32);
     s32 *a;
@@ -1526,7 +1344,7 @@ u32 *scrOpPlayer(void *x, void *y, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(x, y, &a, &b, p);
-        playerInit(*a, *b, 0);
+        playerInit((void *) *a, *b, 0);
         break;
     case 1:
         p = scrGetTwoOperands(x, y, &a, &b, p);
@@ -1543,28 +1361,17 @@ u32 *scrOpPlayer(void *x, void *y, u32 *p) {
 }
 
 u32 *scrOpFight(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern void fightInit(s32, s32);
-    extern s32 fightCheckRound(s32, s32);
-    extern s32 fightEnd(s32, s32);
-    extern s32 fightNextRound(s32, s32);
-    extern s32 fightJudge(s32, s32);
-    extern s32 fightScoreRound(s32, s32);
-    extern s32 roundInit(s32, s32);
-    extern s32 fightLoserLeaves(s32, s32);
-    extern s32 fn_8002FD90(s32, s32);
-    extern s32 fightCancelTime(s32, s32);
     s32 *a;
     s32 *b;
     s32 r;
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fightInit(*a, *b);
+        fightInit((u8 *) *a, *b);
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fightCheckRound(*a, *b);
+        r = fightCheckRound((s32 *) *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -1576,7 +1383,7 @@ u32 *scrOpFight(void *a0, u8 *a1, u32 *p) {
         break;
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fightNextRound(*a, *b);
+        r = fightNextRound((s32 *) *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -1588,19 +1395,19 @@ u32 *scrOpFight(void *a0, u8 *a1, u32 *p) {
         break;
     case 5:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fightScoreRound(*a, *b);
+        r = fightScoreRound((u32 *) *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 6:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = roundInit(*a, *b);
+        r = roundInit((u8 *) *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 7:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fightLoserLeaves(*a, *b);
+        r = fightLoserLeaves((s32 *) *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         if (*(s32 *)(a1 + 0x54) != 0) {
@@ -1609,13 +1416,13 @@ u32 *scrOpFight(void *a0, u8 *a1, u32 *p) {
         break;
     case 8:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_8002FD90(*a, *b);
+        r = fn_8002FD90((u32 *) *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 9:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fightCancelTime(*a, *b);
+        r = fightCancelTime((u32 *) *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -1626,28 +1433,14 @@ u32 *scrOpFight(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpChr(void *a0, u8 *a1, u32 *p) {
-    extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern void chrInitRound();
-    extern void chrUpdateInput();
-    extern void chrUpdateAction();
-    extern void chrUpdateMotion();
-    extern void chrUpdateModel();
-    extern void chrUpdateContact();
-    extern void fn_8003D618();
     extern void chrFree();
-    extern void chrDebugPrint();
-    extern s32 chrFindOther();
-    extern s32 chrFindAttacker();
-    extern void chrSetEnemy();
-    extern void chrDrawCollision();
     s32 *a;
     s32 *b;
     s32 r;
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        chrInitRound(*a, *b);
+        chrInitRound((u8 *) *a, *b);
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -1663,7 +1456,7 @@ u32 *scrOpChr(void *a0, u8 *a1, u32 *p) {
         break;
     case 4:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        chrUpdateModel(*a, *b);
+        chrUpdateModel((void *) *a, *b);
         break;
     case 5:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -1695,7 +1488,7 @@ u32 *scrOpChr(void *a0, u8 *a1, u32 *p) {
         break;
     case 11:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        chrSetEnemy(*a, *b);
+        chrSetEnemy((void *) *a, (void *) *b);
         break;
     case 12:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);

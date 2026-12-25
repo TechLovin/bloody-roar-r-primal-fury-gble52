@@ -1,10 +1,15 @@
 /* 0x80026218-0x8002A980. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8001BE98.h"
+#include "auto/text_80026218.h"
+#include "auto/text_8006BEF8.h"
+#include "auto/text_800B083C.h"
 
-void fxSendBeastEnd();
 typedef struct Ent80026 { u8 pad0[0x12C]; s32 attackFlags; u8 pad130[0xEC]; s32 action; u8 pad220[0x10]; s32 attack; } Ent80026;
 typedef struct St80026 { s32 f0; s32 f4; s32 chrIndex; s32 flags; s32 attack; s32 action; s32 keyCount; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 wait; u8 *f524; } St80026;
-extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 
 static inline s32 chk80029284(St80026 *s, u32 *in10) {
     s32 r;
@@ -65,24 +70,12 @@ static inline void appendText80026(St80026 *s, char *buf) {
     }
 }
 
-s32 taskSendAll(s32 n);
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u32 padAll[];
 extern void strcpy(void *, u32 *);
 extern s32 strlen(const char *);
-extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
-u8 frameWait(void);
-void frameDraw(void);
-s32 taskSendAll(s32 arg0);
-s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
-void dbgSetPos(s32 arg0, s32 arg1, s32 arg2);
-void dbgSetColor(u8 a, u8 b, u8 c, u8 d);
-void dbgSetCharSize(f32 a, f32 b);
-s32 dbgPrintf(const char *fmt, ...);
-void padUpdate(void);
-s32 chrGetAttackFlagName(s32 arg0);
 typedef EntryList80026 Set80026;
 
 /* debug parameter editor state (editWork) */
@@ -123,7 +116,6 @@ static inline s32 stateFindEntry(EditState *s, u32 *arg0) {
 }
 
 static inline u8 *editAddEntry(u32 *entry) {
-    extern s32 editAddKey(u32);
     s32 i = editAddKey((u32)entry);
     return (u8 *)&editState + i;
 }
@@ -156,7 +148,6 @@ static inline s16 getFrameCmdTo(FrameCmd *entry) {
 }
 
 static inline s32 editAddIndex(u32 *entry) {
-    extern s32 editAddKey(u32);
     s32 i = editAddKey((u32)entry);
     return i;
 }
@@ -223,7 +214,6 @@ static inline void packHalves2(u32 *entry, s32 *v) {
 }
 
 extern St80026 editWork;
-void editWaitFrames(void);
 s32 editAddKey(u32 arg0) {
     EditState *s = &editState;
     u32 v;
@@ -279,7 +269,6 @@ void editBeginAction(void) {
 
 void editWaitFrames(void) {
     extern St80026 editWork;
-    extern void frameWait();
     St80026 *s = &editWork;
     while (s->wait < 0) {
         s->wait++;
@@ -359,7 +348,6 @@ static inline s32 roundToInt(f32 x) {
 #define fixedToPercent(v) roundToInt(100.0f * (f32)(s16)(v) / 256.0f)
 
 static inline u8 *editEntryBase(u32 *entry) {
-    extern s32 editAddKey(u32);
     return (u8 *)&editState + editAddKey((u32)entry);
 }
 
@@ -1683,8 +1671,6 @@ void editZan(u8 *arg0, void *arg1, u32 *arg2) {
 }
 
 void editAttackFlags(u8 *arg0, void *arg1, u32 *arg2) {
-    u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    void editAttackFlagsPrint(s32 *, u32, u32, u32 *);
     s32 *dst;
     s32 *src;
     Ent80026 *p = *(Ent80026 **)(*(u8 **)(arg0 + 0x10) + 0x38);
@@ -1711,7 +1697,6 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
     extern f32 lbl_80200424;
     extern void strcat(u8 *, char *);
     extern int sprintf(char *, char *, ...);
-    extern void padAdjustWrapH(s32 *, s32, s32);
     char *f;
     EditState *s;
     s32 sel;
@@ -1925,13 +1910,12 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
     }
 }
 
-extern s32 taskSendAll(s32);
 void fxSendClear(void) {
     *(s32 *)(sysWork + 0x58) = 0x3E9;
     taskSendAll(0x800);
 }
 
-void fxSendBeastEnd(u8 *arg0) {
+void fxSendBeastEnd(u8 *arg0, s32 unused1) {
     s32 modelGetMappedJointMtx(void *, void *, s32);
     *(void **)(sysWork + 0x860) = arg0;
     *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);

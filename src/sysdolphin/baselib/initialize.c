@@ -1,11 +1,22 @@
 /* 0x8014F034-0x8014F9A8. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/aobj.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/displayfunc.h"
+#include "sysdolphin/baselib/fobj.h"
+#include "sysdolphin/baselib/id.h"
+#include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/list.h"
+#include "sysdolphin/baselib/lobj.h"
+#include "sysdolphin/baselib/mtx.h"
+#include "sysdolphin/baselib/objalloc.h"
+#include "sysdolphin/baselib/robj.h"
+#include "sysdolphin/baselib/shadow.h"
+#include "sysdolphin/baselib/state.h"
+#include "sysdolphin/baselib/tev.h"
 
 extern s32 *tbl;
-extern void __assert(void *, int, void *);
 typedef struct Ent { u8 st; u8 b; u8 p[2]; void *ptr; } Ent;
-extern void __assert(void *, int, void *);
-extern void HSD_Panic(void *, s32, void *);
 typedef struct __va_list_struct {
     char gpr;
     char fpr;
@@ -23,8 +34,6 @@ extern void *__va_arg(va_list, int);
 #define va_end(ap) ((void)0)
 
 extern void OSReport(const char *, ...);
-extern void __assert(void *, int, void *);
-void __assert(void *, int, void *);
 typedef struct { u8 p0[0xc]; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } St801F9A68;
 typedef struct { u8 p0[8]; u16 xfbHeight; u8 pA[6]; u16 viHeight; u8 p12[6]; u8 field_rendering; u8 aa; } St801FAEA0;
 typedef struct HSD_MemReport {
@@ -36,14 +45,6 @@ typedef struct HSD_MemReport {
 } HSD_MemReport;
 static u32 FrameBuffer[3];     /* lbl_801F9A68 */
 static HSD_MemReport MemReport; /* lbl_801F9A74 */
-extern void HSD_Panic(void *, s32, void *);
-void hsdInvalidateCache(s32 arg0);
-void HSD_StateInvalidate(s32 arg0);
-void HSD_RenderInitAllocData(void);
-void HSD_AObjInitAllocData(void);
-s32 HSD_Index2LightID(u32 arg0);
-void HSD_FObjInitAllocData(void);
-void HSD_ZListInitAllocData(void);
 void HSD_InitComponent(void) {
     struct Base { s32 w[15]; };
     struct Cfg {
@@ -60,13 +61,8 @@ void HSD_InitComponent(void) {
     extern s32 lbl_801F9A68[];
     extern struct Base *lbl_801FF1A4;
     extern s32 hsdInitDone;
-    void HSD_OSInit();
     void HSD_VIInit(void *, s32, s32, s32);
-    void HSD_GXInit(void);
-    void HSD_DVDInit(void);
-    void HSD_IDSetup(void);
     void VIWaitForRetrace(void);
-    void HSD_ObjInit(void);
     s32 *p = lbl_801F9A68;
 
     HSD_OSInit();
@@ -105,7 +101,6 @@ u32 *HSD_AllocateXFB(s32 arg0, void *arg1) {
     extern s32 OSGetArenaHi(void);
     extern void OSSetArenaLo(s32);
     extern u32 OSAllocFromHeap(s32, s32);
-    extern void HSD_Panic(void *, s32, void *);
     extern s32 __OSCurrHeap;
     u32 lo;
     u32 hi;
@@ -143,7 +138,6 @@ u32 HSD_AllocateFifo(s32 arg0) {
     extern s32 OSGetArenaHi(void);
     extern void OSSetArenaLo(s32);
     extern u32 OSAllocFromHeap(s32, s32);
-    extern void HSD_Panic(void *, s32, void *);
     extern s32 __OSCurrHeap;
     u32 ret;
     u32 lo;
@@ -175,7 +169,6 @@ void GXInitLightPos(void *, f32, f32, f32);
 void GXInitLightDir(void *, f32, f32, f32);
 void GXInitLightColor(void *, s32 *);
 void GXLoadLightObjImm(void *, s32);
-void HSD_StateInvalidate(s32);
 void HSD_GXInit(void) {
     u8 spC[0x40];
     s32 sp8;
@@ -196,7 +189,12 @@ void HSD_GXInit(void) {
 }
 
 extern St801F9A68 lbl_801F9A68;
-extern s32 hsdHeap, hsdHeapMaxNum, hsdAudioHeapSize, hsdAudioHeap, hsdHeapStart, hsdHeapEnd;
+extern s32 hsdHeap;
+extern s32 hsdHeapMaxNum;
+extern s32 hsdAudioHeapSize;
+extern s32 hsdAudioHeap;
+extern s32 hsdHeapStart;
+extern s32 hsdHeapEnd;
 extern s32 OSGetArenaLo(void);
 extern s32 OSGetArenaHi(void);
 extern void OSSetArenaLo(s32);
@@ -204,7 +202,6 @@ extern void OSSetCurrentHeap(s32);
 extern s32 OSInitAlloc(s32, s32, s32);
 extern s32 OSCreateHeap(s32, s32);
 extern s32 OSGetPhysicalMemSize(void);
-void HSD_ObjSetHeap(s32, s32);
 void HSD_OSInit(void) {
     s32 a, lo, b, hi;
     s32 *g = (s32 *)&lbl_801F9A68;
@@ -227,9 +224,9 @@ void HSD_OSInit(void) {
     OSSetArenaLo(b);
 }
 
-s32 HSD_GetHeap(void) {
+void *HSD_GetHeap(void) {
     extern s32 hsdHeap;
-    return hsdHeap;
+    return (void *) hsdHeap;
 }
 
 void *hsdGetMemReport(void) {
@@ -292,16 +289,6 @@ void hsdInvalidateCache(s32 arg0) {
 }
 
 void HSD_ObjInit(void) {
-    M2C_UNK HSD_RenderInitAllocData();
-    M2C_UNK HSD_AObjInitAllocData();
-    M2C_UNK HSD_FObjInitAllocData();
-    M2C_UNK HSD_ZListInitAllocData();
-    M2C_UNK HSD_VecInitAllocData();
-    M2C_UNK HSD_MtxInitAllocData();
-    M2C_UNK HSD_RObjInitAllocData();
-    M2C_UNK HSD_IDInitAllocData();
-    M2C_UNK HSD_ListInitAllocData();
-    M2C_UNK HSD_ShadowInitAllocData();
     HSD_ListInitAllocData();
     HSD_AObjInitAllocData();
     HSD_FObjInitAllocData();
@@ -344,9 +331,14 @@ void HSD_ObjDumpStat(void) {
 
 s32 HSD_SetInitParameter(s32 kind, ...) {
     extern void OSReport(const char *, ...);
-    extern s32 hsdInitDone, hsdInitWarned;
+    extern s32 hsdInitDone;
+    extern s32 hsdInitWarned;
     extern char lbl_801A6BA4[];
-    extern s32 lbl_801FF1A4, hsdFifoSize, lbl_801FF1B0, hsdHeapMaxNum, hsdAudioHeapSize;
+    extern s32 lbl_801FF1A4;
+    extern s32 hsdFifoSize;
+    extern s32 lbl_801FF1B0;
+    extern s32 hsdHeapMaxNum;
+    extern s32 hsdAudioHeapSize;
     va_list args;
     s32 ret = 0;
     u32 v;

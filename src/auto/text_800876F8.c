@@ -1,78 +1,30 @@
 /* 0x800876F8-0x800885B4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8000C85C.h"
+#include "auto/text_8000DDBC.h"
+#include "auto/text_8000EBC4.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_8002E124.h"
+#include "auto/text_80051E30.h"
+#include "auto/text_8005C244.h"
+#include "auto/text_8006BDA8.h"
+#include "auto/text_800876F8.h"
+#include "auto/text_800885B4.h"
+#include "auto/text_8008B190.h"
+#include "game/d_put.h"
+#include "game/saho_par.h"
+#include "sysdolphin/baselib/controller.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/random.h"
 
-extern u32 HSD_Rand();
-s32 taskSendAll(s32 n);
-s32 menuTestRun();
-extern s32 txgLoad(s32, s32);
 extern u32 padAll[];
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
-extern s32 packClose(s32);
-extern s32 texIdSet(s32, s32);
-s32 *taskCreate(s32, void *, s32);
 extern u8 sysWork[];
-void frameLoopBegin(void);
-void frameLoopEnd(void);
-u8 frameWait(void);
-void frameDraw(void);
-void frameInit(void);
-void frameExit(void);
 void *memset(void *, int, unsigned long);
-s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-void taskRunAll(void);
-void taskRunLists(s32 a, s32 b);
-s32 taskSendAll(s32 arg0);
-void padUpdate(void);
-void pauseInit(s32 arg0);
-void pauseExit(void);
-s32 pauseUpdate(void *arg);
-s32 aramFileSetCacheFlags(s32 arg0);
-s32 packOpen(void *arg0, s32 flags);
-s32 packClose(s32 arg0);
-s32 assetFreeByFlags(u32 arg0, u32 arg1);
-void assetReport(s32 arg0);
-void modelFreeAll(void);
-s32 txgLoad(s32 arg0, s32 arg1);
-extern void nameEntryCreate(void *, s32);
-void selectCreate(s32);
-extern s32 taskSendAll(s32);
 extern void *memset(void *, int, u32);
-void nameEntryCreate(void *arg0, s32 arg1);
-extern u32 HSD_Rand();
-extern u32 HSD_Rand();
-void selectCreate(s32 arg0);
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
-s32 howToLoad(void);
-void *padConfigCreate(s32 arg0);
-void rankViewCreate(s32 arg0);
-extern s32 txgLoad(s32, s32);
 s32 menuTestRun() {
-    extern void assetReport(s32);
-    extern void fn_800C9A68(void);
-    extern void pauseInit(s32);
-    extern void frameInit(s32);
-    extern void frameLoopBegin(void);
-    extern void drawInit(s32, s32);
-    extern void menuTestOpen(s32);
-    extern u8 HSD_PadGetRawQueueCount(void);
-    extern void padUpdate(void);
-    extern s32 pauseUpdate(void *);
-    extern void taskSendAll(s32);
-    extern void taskRunLists(s32, s32);
-    extern void HSD_GObj_RunProcs(void);
-    extern void frameWait(void);
-    extern void frameDraw(void);
-    extern void taskRunAll(void);
-    extern void frameLoopEnd(void);
-    extern void frameExit(void);
-    extern void pauseExit(void);
-    extern void drawExit(void);
-    extern void fn_800C9A6C(void);
-    extern void menuTestClose(s32);
-    extern void modelFreeAll(void);
-    extern void assetFreeByFlags(s32, s32);
     u8 *g;
     s32 *cnt;
     s32 *res;
@@ -130,14 +82,6 @@ s32 menuTestRun() {
 
 extern u8 lbl_801874A8[];
 extern u8 lbl_801AC8F0[];
-void drawTestCreate(void);
-void versusTestInit(void);
-void rankViewCreate(s32);
-s32 howToLoad(void);
-s32 sndTestCreate(void);
-s32 messageTestCreate(s32);
-s32 howToLoad();
-s32 sndTestCreate();
 void menuTestOpen(u32 arg0) {
     u8 *b = lbl_801874A8;
     s32 h;
@@ -187,7 +131,6 @@ void menuTestOpen(u32 arg0) {
     }
 }
 
-void versusTestExit(void);
 void menuTestClose(s32 arg0) {
     switch (arg0) {
     case 0:
@@ -200,7 +143,6 @@ void menuTestClose(s32 arg0) {
 }
 
 void drawTestCreate(void) {
-    extern char drawTestTask[];
     extern char lbl_80187508[];
     s32 *temp_r3;
 
@@ -214,47 +156,11 @@ void drawTestCreate(void) {
 
 extern s16 pauseState[];
 extern f32 drawTestScroll;
-extern s32 taskDelete(void *);
-extern void textPutPos(s16, s16);
-extern void textPutSizeDepth(u8, u8, u8);
-extern void textPutColor(u32);
-extern void textPutNumber(s32, s32);
-extern void textPutStringPtr(const char *);
-extern void textPutSize(u8, u8);
-extern void textPutMoveX(u8);
-extern void textPutFlagsOr(u32);
-extern void textPutFlagsAnd(u32);
-extern void spriteBeginCentered(s16, s32);
-extern void spriteCurSetTex(s8, s8, s8);
-extern void spriteCurSetPos(s16, s16);
-extern void spriteCurSetColor(s32);
-extern void spriteCurFlagsOr(s32);
-extern void spriteCurClear(void);
-extern void primAddLine(f32 *, f32 *, s32, s32, s8, s32);
-extern void primAddLineStrip(f32 *, u32 *, u16, u8, u16);
 extern void primAddSprite(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
 extern void primAddTriStrip(void *, void *, void *, void *, void *, u16, u32, s32, u16);
-extern void primAddTriFan(void *, void *, void *, void *, void *, u16, u32, s32, u16);
 extern void PSMTXRotRad(f32 (*)[4], char, f32);
-extern void dbgDrawBox(s32, void *, f32 *, f32 *, u32, u32);
-extern void dbgDrawAxes(void *, void *, f32);
-extern void primAddCircle(f32 *, s32, s8, s8, s16, f32);
-extern void dbgDrawCross(void *, f32 *, s32, f32);
-extern void dbgDrawCircle(s32, f32 *, s32, f32);
-extern void primAddDisc(f32 *, u32 *, f32 *, f32, f32, u8, u32, s32, u16);
-extern void spriteCurSetSize(s16, s16);
-extern void spriteCurSetAlpha(u8);
-extern void textPutCamViewport(s16, s16, s16, s16);
-extern void textPutFontDef(u32, u32, u32, u32);
-extern void textPutScissor(s16, s16, s16, s16);
-extern void textPutPushPos(s16, s16);
-extern void textPutPopPos(void);
-extern void spriteListBeginCentered(s16);
-extern void spriteListCreate(s32, s32, u32, s32);
-extern void spriteListEnd(void);
-extern void spriteCurSetTexFlags(s8);
-extern void textPutSprite(u16, s16, s16, u32, s16, s16, u32);
 s32 drawTestTask(s32 *arg0, u32 arg1) {
+    extern void primAddDisc(f32 *, u32 *, f32 *, f32, f32, u8, u32, s32, u16); /* used differently here than in its header */
     extern char lbl_80187508[];
     char *str = lbl_80187508;
     if (arg1 != 0) {

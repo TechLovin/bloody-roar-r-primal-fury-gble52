@@ -1,8 +1,26 @@
 /* 0x8004A6F8-0x80051E30. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include <dolphin/gx.h>
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8000EBC4.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80013358.h"
+#include "auto/text_8001E430.h"
+#include "auto/text_80022F58.h"
+#include "auto/text_8003B800.h"
+#include "auto/text_8004A6F8.h"
+#include "auto/text_8005C244.h"
+#include "auto/text_8006BEF8.h"
+#include "auto/text_8008DFB4.h"
+#include "auto/text_800B083C.h"
+#include "game/d_put.h"
+#include "game/ochi_put.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/video.h"
 
-extern u32 HSD_Rand();
 
 #define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 
@@ -31,9 +49,6 @@ typedef struct BRPad {
     u8 pad2c[0xc];
     s32 err;
 } BRPad;
-extern void textPutPos(s16, s16);
-extern void textPutColor(u32);
-extern void textPutStringPtr(u32);
 typedef struct Fn50F90Ent { u8 pad0[0x20]; u32 repeat; u32 held; u32 pressed; u8 pad2C[0x14]; } Fn50F90Ent;
 typedef struct Fn50F90Obj {
     u32 workFlags;
@@ -80,8 +95,6 @@ typedef struct SelectLoader {
     s32 script[4];
 } SelectLoader;
 typedef struct Fn8004BEF4Obj { s32 state; s32 unk4; s32 timer; u8 *unkC; } Fn8004BEF4Obj;
-s32 taskSendAll(s32 n);
-s32 sndRequest(s32, s32, s32, s32);
 typedef struct {
     char gpr;
     char fpr;
@@ -120,12 +133,10 @@ typedef struct GSt {
 } GSt;
 extern GSt gameWork;
 extern u32 padAll[];
-void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
 extern s32 strlen(const char *);
 extern char mainHeap[];
 extern int heapAlloc();
 extern void vsprintf(void *, const char *, void *);
-s32 *taskCreate(s32, void *, s32);
 typedef struct ObjA3 {
     u8 pad0[2];
     u8 f2;
@@ -138,34 +149,19 @@ typedef struct ObjA3 {
     u8 padC[4];
     void *f10;
 } ObjA3;
-extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
 extern s16 pauseState[];
-extern void __assert(void *, int, void *);
 extern s16 dbgOptions[];
 extern u8 HSD_VIData[];
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 void heapReport(void *arg0);
-s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2);
-s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-s32 taskSendAll(s32 arg0);
-void taskDelete();
-void taskReport(void);
-s32 dbgPrintf(const char *fmt, ...);
 extern void vsprintf(void *, const char *, void *);
-u8 *padSetConfig(u8 *arg0);
-u8 *padSetConfig(u8 *arg0);
-void padRumbleStopAll(void);
-void dbgMenuInit(void *arg0, s32 arg1, s8 arg2);
 void dbgMenuRun(ObjA3 *o);
-s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
-void dbgPrintOnOff(s32 unused, s32 a);
 typedef struct A4C328 { u8 p0[2]; u8 state; u8 locked; u8 cursorKind; u8 f5; u8 itemCount; u8 cursor; u8 p8[8]; void *arg; u8 p14[8]; s32 step; s32 f20; s32 f24; s32 f28; } A4C328;
 typedef struct B4C328 { u8 p0[0x20]; s32 repeat; s32 held; s32 pressed; u8 p2C[0xC]; s32 err; s32 f3C; } B4C328;
 extern void hsdDumpClassStat(int, int, int);
-extern void HSD_ObjDumpStat(void);
 
 /* objalloc.h */
 typedef struct ObjAllocData4A748 { u32 flags; void *freehead; u32 used; u32 free; u32 peak; } ObjAllocData4A748;
@@ -188,34 +184,10 @@ static inline u32 ObjAllocGetPeak_8004A748(ObjAllocData4A748 *data) {
     return data->peak;
 }
 extern void heapFree(void *, s32);
-s32 assetFreeByFlags(u32 arg0, u32 arg1);
-void assetReport(s32 arg0);
-void modelReport(s32 arg0);
-s32 lightShowAll(s32 unused);
-s32 lightHideAll(s32 unused);
-void recordAddUse(void *arg, s32 b);
 extern s16 dbgOptions[];
-void gamePreload(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
-extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
-s32 gameCountActive(s32 unused);
 extern Fn50F90Ent padStates[];
-extern s32 taskSendAll(s32);
 extern void *memset(void *, int, u32);
-extern void textPutPos(s16, s16);
-extern void textPutColor(u32);
-extern void textPutStringPtr(u32);
 s32 sprintf(char *s, const char *fmt, ...);
-extern void fadeStart(s16, u16);
-extern void fadeFromTo(u32, f32, f32, f32);
-void textPutFlagsOr(u32);
-void textPutColor(u32);
-void textPutSize(u8, u8);
-void textPutPos(s16, s16);
-void textPutString(const char *);
-void textPutFlagsAnd(u32);
-void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-extern u32 HSD_Rand();
-extern u32 HSD_Rand();
 s32 pauseDebugInit(void) {
     extern void *heapAlloc(void *, s32);
     extern void pauseDebugUpdate(void);
@@ -230,11 +202,7 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
     extern char mainHeap[];
     extern u8 sysWork[];
     extern ObjAllocData4A748 gobjProcAllocData;
-    extern void pauseDebugItem(void);
-    extern void dbgMenuInit(void *, void *, s32);
     extern void dbgMenuRun(void *);
-    extern void pauseScreenOpen(void *);
-    extern void pauseGameOpen(void *);
     extern void heapFree(void *, void *);
     A4C328 *a = arg0;
     u32 t;
@@ -299,10 +267,10 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
                     a->state = 0xF8;
                     switch (a->cursor) {
                     case 2:
-                        pauseScreenOpen(a);
+                        pauseScreenOpen((s32) a);
                         break;
                     case 3:
-                        pauseGameOpen(a);
+                        pauseGameOpen((s32) a);
                         break;
                     case 4:
                         heapReport(mainHeap);
@@ -368,7 +336,6 @@ s32 pauseDebugItem(s32 arg0, u16 arg1) {
 }
 
 s32 pauseScreenOpen(s32 arg0) {
-    extern s32 pauseScreenTask(u8 *, u32);
     s32 *p = taskCreateFirst(0xA, pauseScreenTask, 0x30);
     p[7] = 0;
     p[3] = arg0;
@@ -376,7 +343,6 @@ s32 pauseScreenOpen(s32 arg0) {
 }
 
 s32 pauseScreenTask(u8 *arg0, u32 arg1) {
-    extern s32 pauseScreenItem(s16 *, u16);
     extern u8 videoConfig[];
     u8 *t;
     if (arg1 != 0) {
@@ -385,7 +351,7 @@ s32 pauseScreenTask(u8 *arg0, u32 arg1) {
     switch (*(s32 *)(arg0 + 0x1C)) {
     case 0:
         *(s32 *)(arg0 + 0x20) = 0;
-        dbgMenuInit(arg0, (s32)pauseScreenItem, 6);
+        dbgMenuInit(arg0, (void *) ((s32)pauseScreenItem), 6);
         arg0[5] = 1;
         *(void **)(arg0 + 0x10) = arg0;
         *(s16 *)(arg0 + 0x24) = *(s32 *)(videoConfig + 0);
@@ -433,9 +399,6 @@ typedef struct ScreenMenu {
     s16 zSort;
 } ScreenMenu;
 
-extern s32 menuAdjustValue(s16 *, s16, s16, s32);
-extern void dbgPrintOnOff(s32, s32);
-extern void HSD_VISetConfigure(s32);
 s32 pauseScreenItem(void *arg0, u32 arg1) {
     extern u8 videoConfig[];
     static GXRenderModeObj *renderModes[] = {
@@ -475,7 +438,7 @@ s32 pauseScreenItem(void *arg0, u32 arg1) {
     case 1:
         if (!(padAll[9] & 0xF) && menuAdjustValue(&menu->resolution, 0, 8, 1)) {
             *(s32 *)videoConfig = menu->resolution;
-            HSD_VISetConfigure((s32)renderModes[menu->resolution]);
+            HSD_VISetConfigure((void *) ((s32)renderModes[menu->resolution]));
         }
         break;
     case 0x101:
@@ -581,14 +544,12 @@ void pauseGameStore(s16 *arg0) {
 }
 
 s32 pauseGameOpen(s32 arg0) {
-    extern void pauseGameTask(void);
     s32 *p = taskCreateFirst(0xA, pauseGameTask, 0x40);
     p[7] = 0;
     p[3] = arg0;
     return 0;
 }
 
-extern s32 pauseGameItem(s16 *, u16);
 s32 pauseGameTask(u8 *arg0, u32 arg1) {
     u32 *flags;
     u8 *t;
@@ -598,7 +559,7 @@ s32 pauseGameTask(u8 *arg0, u32 arg1) {
     switch (*(s32 *)(arg0 + 0x1C)) {
     case 0:
         *(s32 *)(arg0 + 0x20) = 0;
-        dbgMenuInit(arg0, (s32)pauseGameItem, 0xD);
+        dbgMenuInit(arg0, (void *) ((s32)pauseGameItem), 0xD);
         arg0[5] = 1;
         *(void **)(arg0 + 0x10) = arg0;
         *(s16 *)(arg0 + 0x24) = dbgOptions[0x17];
@@ -644,10 +605,39 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
     extern char lbl_8017F578[];
     extern u32 padAll[];
     extern s16 dbgOptions[];
-    extern char lbl_801FE174, lbl_801FE17C, lbl_801FE184;
-    extern char lbl_801FE18C, lbl_801FE194, lbl_801FE19C, lbl_801FE1A4, lbl_801FE1AC, lbl_801FE1B4, lbl_801FE1BC, lbl_801FE1C4, lbl_801FE1CC, lbl_801FE1D4, lbl_801FE1DC, lbl_801FE1E4, lbl_801FE1EC, lbl_801FE1F4, lbl_801FE1FC;
-    extern char lbl_801FE204, lbl_801FE20C, lbl_801FE214, lbl_801FE21C, lbl_801FE224, lbl_801FE22C, lbl_801FE234, lbl_801FE23C;
-    extern char lbl_801FE244, lbl_801FE24C, lbl_801FE254, lbl_801FE25C, lbl_801FE264, lbl_801FE26C, lbl_801FE274;
+    extern char lbl_801FE174;
+    extern char lbl_801FE17C;
+    extern char lbl_801FE184;
+    extern char lbl_801FE18C;
+    extern char lbl_801FE194;
+    extern char lbl_801FE19C;
+    extern char lbl_801FE1A4;
+    extern char lbl_801FE1AC;
+    extern char lbl_801FE1B4;
+    extern char lbl_801FE1BC;
+    extern char lbl_801FE1C4;
+    extern char lbl_801FE1CC;
+    extern char lbl_801FE1D4;
+    extern char lbl_801FE1DC;
+    extern char lbl_801FE1E4;
+    extern char lbl_801FE1EC;
+    extern char lbl_801FE1F4;
+    extern char lbl_801FE1FC;
+    extern char lbl_801FE204;
+    extern char lbl_801FE20C;
+    extern char lbl_801FE214;
+    extern char lbl_801FE21C;
+    extern char lbl_801FE224;
+    extern char lbl_801FE22C;
+    extern char lbl_801FE234;
+    extern char lbl_801FE23C;
+    extern char lbl_801FE244;
+    extern char lbl_801FE24C;
+    extern char lbl_801FE254;
+    extern char lbl_801FE25C;
+    extern char lbl_801FE264;
+    extern char lbl_801FE26C;
+    extern char lbl_801FE274;
     char *s = lbl_8017F578;
 #define FLG_ (*(u32 *)((u8 *)dbgOptions + 4))
     pauseGameLoad(p);
@@ -839,7 +829,6 @@ typedef struct Fn4C014 {
     Fn4C014Pad *pad;
     s16 sel;
 } Fn4C014;
-void *padConfigCreate(s32);
 s32 pausePadConfigTask(Fn8004BEF4Obj *arg0, u32 arg1) {
     if (arg1 != 0) {
         return 0;
@@ -878,12 +867,11 @@ s32 pausePadConfigTask(Fn8004BEF4Obj *arg0, u32 arg1) {
 }
 
 s32 pauseQuitTask(Fn4C014 *p, u32 arg1) {
-    extern char lbl_801FE27C, lbl_801FE284, lbl_801FE28C, lbl_801FE294;
+    extern char lbl_801FE27C;
+    extern char lbl_801FE284;
+    extern char lbl_801FE28C;
+    extern char lbl_801FE294;
     extern u8 sysWork[];
-    extern f32 textMeasureString(char *, s32, s32, s32, s32, void *);
-    extern void textPutFlagsOr(s32);
-    extern void textPutSize(s32, s32);
-    extern void textPutFlagsAnd(s32);
     extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
     extern int strlen(const char *);
     char buf[0x50];
@@ -905,7 +893,7 @@ s32 pauseQuitTask(Fn4C014 *p, u32 arg1) {
     case 1:
         sprintf(buf, &lbl_801FE27C);
         len = strlen(buf);
-        textPutSprite(0, (s32)(textMeasureString(buf, 0x12, 0x12, 0, 0, sp10) - 9.0f), 0x58, 0xA0, (len + 1) * 0x12, 0x3A, 0);
+        textPutSprite(0, (s32)(textMeasureString(buf, 0x12, 0x12, 0, 0, (f32 *) sp10) - 9.0f), 0x58, 0xA0, (len + 1) * 0x12, 0x3A, 0);
         textPutFlagsOr(2);
         textPutColor(-1);
         textPutSize(0x12, 0x12);
@@ -974,20 +962,15 @@ s32 pauseMenuInit(void) {
 s16 pauseMenuUpdate(A4C328 *a, B4C328 *b) {
     extern u8 sysWork[];
     extern char mainHeap[];
-    extern void pauseMenuItem(void);
     extern void pausePadConfigTask(void);
     extern void pauseQuitTask(void);
     extern void heapFree(void *, void *);
-    extern void bgmSetVolume(s32);
-    extern void fadeFromTo(s32, f32, f32, f32);
-    extern void fadeSetHold(s32);
-    extern void fadeStart(s32, s32);
     ObjA3 *menu = (ObjA3 *)a;
 
     switch (a->step) {
     case 0:
         a->f24 = 0;
-        dbgMenuInit(menu, (s32)pauseMenuItem, 3);
+        dbgMenuInit(menu, (void *) ((s32)pauseMenuItem), 3);
         a->cursorKind = 0xFF;
         a->f5 = 0;
         a->arg = a;
@@ -1109,13 +1092,7 @@ decide:
 }
 
 s32 pauseMenuItem(void *arg0, u16 arg1) {
-    M2C_UNK textPutStringPtr(M2C_UNK *);
-    M2C_UNK textPutSize(M2C_UNK, M2C_UNK);
-    M2C_UNK textPutColor(M2C_UNK);
-    M2C_UNK textPutPos(s16, s16);
-    M2C_UNK textPutFlagsAnd(M2C_UNK);
     M2C_UNK textPutSprite(M2C_UNK, s32, s32, M2C_UNK, s32, M2C_UNK, M2C_UNK);
-    f32 textMeasureString(char *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK *);
     s32 strlen(char *);
     extern char lbl_8017F854[];
     extern M2C_UNK lbl_8017F870[];
@@ -1149,7 +1126,7 @@ s32 pauseMenuItem(void *arg0, u16 arg1) {
     case 0x100:
         sprintf(buf, lbl_8017F854);
         len = strlen(buf);
-        textPutSprite(0, (s32) (textMeasureString(buf, 0x12, 0x12, 0, 0, size) - 9.0f), y - 9, 0xA0, (len + 1) * 0x12, 0x5E, 0);
+        textPutSprite(0, (s32) (textMeasureString(buf, 0x12, 0x12, 0, 0, (f32 *) size) - 9.0f), y - 9, 0xA0, (len + 1) * 0x12, 0x5E, 0);
         textPutFlagsOr(2);
         textPutColor(-1);
         textPutStringPtr(&lbl_801FE29C);
@@ -1207,15 +1184,13 @@ s16 trainingMenuUpdate(BRCtx *a0, BRPad *a1)
     extern u8 sysWork[];
     extern char mainHeap[];
     extern void trainingMenuItem(void);
-    extern void bgmSetVolume(s32);
-    extern void fadeSetHold(s32);
     extern void heapFree(void *, void *);
     ObjA3 *menu = (ObjA3 *)a0;
 
     switch (a0->step) {
     case 0:
         a0->result = 0;
-        dbgMenuInit(menu, (s32)trainingMenuItem, 0xF);
+        dbgMenuInit(menu, (void *) ((s32)trainingMenuItem), 0xF);
         a0->cursorKind = 0xFF;
         a0->b5 = 0;
         a0->arg = (s32)a0;
@@ -1540,22 +1515,20 @@ decide:
 s32 trainingMenuItem(BRCtx *a, u16 arg1) {
     typedef struct StageWork { u8 pad0[0x10]; s32 stage; } StageWork;
     extern s32 lbl_8017F578[];
-    extern char lbl_801FE284[8], lbl_801FE2A4[8], lbl_801FE2E8[8], lbl_801FE300[8];
-    extern char lbl_801FE2F0[4], lbl_801FE2F4[4], lbl_801FE2F8[4], lbl_801FE2FC[4];
+    extern char lbl_801FE284[8];
+    extern char lbl_801FE2A4[8];
+    extern char lbl_801FE2E8[8];
+    extern char lbl_801FE300[8];
+    extern char lbl_801FE2F0[4];
+    extern char lbl_801FE2F4[4];
+    extern char lbl_801FE2F8[4];
+    extern char lbl_801FE2FC[4];
     extern u32 lbl_801FE2B4[2];
     extern f32 trainingLabelWidth;
     extern f32 trainingValueX;
     extern s32 trainingArrowAnim;
     extern u16 trainingLastItem;
-    extern s32 menuAdjustValueDir(s16 *, s16, s16, s32);
-    extern void trainingMenuHelp(void *, s16, s32);
-    extern f32 textMeasureString(char *, s32, s32, s32, s32, f32 *);
     extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
-    extern void textPutPushPos(s32, s32);
-    extern void textPutPopPos(void);
-    extern void textPutMoveY(s32);
-    extern void textPutMoveX(s32);
-    extern void textPutX(s32);
     extern char *strcpy(char *, const char *);
     extern char *strcat(char *, const char *);
     char buf[0x100];
@@ -1892,9 +1865,7 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
 void trainingMenuHelp(u8 *arg0, s32 arg1, s32 arg2) {
     extern char lbl_8017F578[];
     extern char *strcat(char *, const char *);
-    extern void textPutPushPos(s32, s32);
     extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
-    extern void textPutPopPos(void);
     char *str = lbl_8017F578;
     u32 color = 0xC0C0C0FF;
     char buf[512];
@@ -2015,10 +1986,6 @@ void trainingMenuHelp(u8 *arg0, s32 arg1, s32 arg2) {
 s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
     extern void viewCamCreate();
     extern void viewLightCreate();
-    extern void viewCamFree();
-    extern void viewLightFree();
-    extern s32 gamePreload();
-    extern s32 chrCreate();
     extern void *memset();
     extern u8 lbl_8018031C[];
     SelectLoader *loader = (SelectLoader *)self;
@@ -2105,7 +2072,7 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
                     loader->step[i]++;
                     break;
                 case 5:
-                    loader->script[i] = chrCreate(i, 0, loader->chr[i], loader->color[i], 0, 0x64, 2);
+                    loader->script[i] = (s32) chrCreate(i, 0, loader->chr[i], loader->color[i], 0, 0x64, 2);
                     loader->step[i]++;
                     break;
                 case 6:
@@ -2241,7 +2208,7 @@ s32 dbgSelectInit(Fn50F90Obj *obj) {
     return 0;
 }
 
-s32 fn_8005082C(void) {
+s32 fn_8005082C(s32 unused0, s32 unused1) {
     return 0;
 }
 
@@ -2601,11 +2568,6 @@ s32 dbgSelectUpdate(Fn50F90Obj *obj, s32 arg1) {
 
 void textPrintf(u32 a, u32 b, s32 c, s32 fmt, ...) {
     extern void vsprintf(void *, s32, void *);
-    extern void textPutColor(s32);
-    extern void textPutSize(u8, u8);
-    extern void textPutFlagsOr(s32);
-    extern void textPutString(void *);
-    extern void textPutFlagsAnd(s32);
     struct { char b[0x100]; } buf;
     struct { VaList ap; } v;
     va_start_(v.ap, fmt);
@@ -2613,11 +2575,17 @@ void textPrintf(u32 a, u32 b, s32 c, s32 fmt, ...) {
     textPutColor(c);
     textPutSize(a, b);
     textPutFlagsOr(1);
-    textPutString(&buf);
+    textPutString((const char *) &buf);
     textPutFlagsAnd(-2);
 }
 
-extern char lbl_801FE3E4, lbl_801FE3EC, lbl_801FE3F0, lbl_801FE3F8, lbl_801FE3FC, lbl_801FE404, lbl_801FE40C;
+extern char lbl_801FE3E4;
+extern char lbl_801FE3EC;
+extern char lbl_801FE3F0;
+extern char lbl_801FE3F8;
+extern char lbl_801FE3FC;
+extern char lbl_801FE404;
+extern char lbl_801FE40C;
 void dbgSelectDrawCursor(int *p, int n, s32 unused) {
     int *r;
     int *q = p + n;
@@ -2664,9 +2632,11 @@ void dbgSelectDrawCursor(int *p, int n, s32 unused) {
 }
 
 extern char lbl_801801E8[];
-extern char lbl_801FE3D4, lbl_801FE3D8, lbl_801FE3E0, lbl_801FE410;
+extern char lbl_801FE3D4;
+extern char lbl_801FE3D8;
+extern char lbl_801FE3E0;
+extern char lbl_801FE410;
 static inline void dbgSelectDraw_chars(int *p, s32 arg1, char *b) {
-    extern void textPutPos(s32, s32);
     int i;
     textPutPos(0x32, 0x64);
     textPrintf(12, 12, -1, (s32)(b + 0x1D4));
@@ -2687,7 +2657,6 @@ static inline void dbgSelectDraw_chars(int *p, s32 arg1, char *b) {
 }
 
 static inline void dbgSelectDraw_stages(int *p, char *b) {
-    extern void textPutPos(s32, s32);
     int j, i;
     textPutPos(0x190, 0x64);
     textPrintf(12, 12, -1, (s32)(b + 0x1E8));
@@ -2716,7 +2685,6 @@ static inline void dbgSelectDraw_stages(int *p, char *b) {
 }
 
 s32 dbgSelectDraw(int *p, s32 arg1) {
-    extern void textPutPos(s32, s32);
     char *b = lbl_801801E8;
     if (p[0] & 1) {
         textPutPos(0x190, 0x190);

@@ -1,5 +1,18 @@
 /* 0x8005C244-0x8006BEF8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8000C85C.h"
+#include "auto/text_8000DDBC.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_8003DD68.h"
+#include "auto/text_8005C244.h"
+#include "auto/text_8006BDA8.h"
+#include "auto/text_8006BEF8.h"
+#include "auto/text_8008DFB4.h"
+#include "auto/text_800E7A18.h"
+#include "game/d_put.h"
+#include "game/mc_main.h"
 
 typedef struct { u16 f[25]; } Rec64130;
 typedef struct O65 { u8 pad0[4]; u32 flags; u32 animFlags; u8 pad0C[0x18]; s32 posTime; s32 colorTime; u8 pad2C[0x10]; s32 sizeTime; s32 uvTime; u8 pad44[8]; s32 x; s32 destX; s32 y; s32 destY; s32 color; s32 destColor; s32 w; s32 destW; s32 h; s32 destH; u8 pad74[0x40]; f32 destU0; f32 destV0; f32 destU1; f32 destV1; f32 destU2; f32 destV2; f32 destU3; f32 destV3; u8 padD4[8]; char *text; u8 padE0[9]; u8 image; } O65;
@@ -16,7 +29,6 @@ typedef struct RecordText {
     char winsFmt[0x1C]; char winFmt[0x1C]; /* plural and singular */
 } RecordText;
 typedef struct B65 { u8 pad0[0x28]; O65 *a28[23]; u8 pad84[8]; O65 *a8C[18]; O65 *aD4[18]; u8 pad11C[8]; O65 *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; O65 *a148[18][18]; } B65;
-extern s32 mcRunSave(s32);
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 
@@ -72,8 +84,8 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 struct G801A8D78 { char pad[0x60]; int msgArg0; };
 typedef struct O67554 { u8 pad0[4]; u32 flags; u32 animFlags; u8 padC[0xC]; s32 wait; u8 pad1C[0x40]; u32 color; u8 pad60[0x2C]; f32 rotZ; u8 pad90[0x60]; f32 scale; } O67554;
 typedef struct Q67554 { u8 pad0[0x2C]; O67554 *objs[2][4]; O67554 *unk4C[2]; O67554 *unk54; O67554 *unk58; u8 pad5C[0x44]; s32 unkA0; } Q67554;
-extern f32 lbl_80200B44, lbl_80200B58;
-s32 sndBankUnload(void);
+extern f32 lbl_80200B44;
+extern f32 lbl_80200B58;
 typedef struct PageRange {
     s16 start, end;
 } PageRange;
@@ -114,14 +126,6 @@ typedef struct SelMenuB {
     s32 page;
     s32 sel[2];
 } SelMenuB;
-s32 taskSendAll(s32 n);
-s32 sndRequest(s32, s32, s32, s32);
-void spriteBegin(s32, s32);
-void spriteCurSetTex(s8 a, s8 b, s8 c);
-void spriteCurSetPos(s16 arg0, s16 arg1);
-void spriteCurSetSize(s16 arg0, s16 arg1);
-void spriteCurClear(void);
-s32 movieGetState(void);
 typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Obj6C;
 typedef struct GStPlayer { u8 pad0[0x4C]; u16 flags; u8 pad4E[0x170 - 0x4E]; } GStPlayer;
 typedef struct GStObj { u8 pad0[0x10]; s32 control; } GStObj;
@@ -149,22 +153,11 @@ typedef struct SelMenu2P {
 typedef struct F68E90Pair { u32 a, b; } F68E90Pair;
 extern F68E90Pair lbl_80200B5C;
 s32 padConfigHide();
-s32 padConfigShow();
-extern s32 txgLoad(s32, s32);
 extern u8 lbl_80181170[];
 extern s32 titleSelection;
 extern u32 padAll[];
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
-extern s32 packClose(s32);
-extern s32 texIdSet(s32, s32);
-s32 titleSkipLogo();
-extern s32 titleReopenMenu(u8 *, s32);
 extern u8 lbl_8018508C[];
 extern s32 titleMenuCount;
-s32 titleStartLogo();
-void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
-s32 rankViewStart(void *arg0, s32 arg1);
 extern u8 sysWork[];
 extern s16 optionData[];
 
@@ -277,20 +270,13 @@ static inline void placeIcons(O65 **items, s32 *sel, Lbl80178CE8 *tbl) {
 }
 
 extern s16 dbgOptions[];
-s32 taskSendAll(s32 arg0);
-s32 aramFileSetCacheFlags(s32 arg0);
-s32 packOpen(void *arg0, s32 flags);
-s32 packClose(s32 arg0);
-s32 txgLoad(s32 arg0, s32 arg1);
 extern u8 saveData[];
 void *memcpy(void *, const void *, unsigned long);
 extern u8 saveData[];
 extern s16 optionData[];
 extern s16 dbgOptions[];
 void *memcpy(void *, const void *, unsigned long);
-extern void *movieStart(s32, s32);
 extern u8 padStates[];
-extern s32 taskSendAll(s32);
 s32 sprintf(char *s, const char *fmt, ...);
 extern char *chrNames[];
 
@@ -373,8 +359,6 @@ static inline void showNextRankRow(B65 *b, Lbl80178CE8 *tbl, RecordText *text, i
 #undef memcpy
 
 
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
 void *titleCreate(s32 arg0) {
     u8 *b = lbl_80181170;
     s32 h;
@@ -463,13 +447,6 @@ s32 titleUpdateStart(u8 *p, s32 arg1) {
 }
 
 s32 titleUpdateMenu(s32 *p, s32 arg) {
-    extern s32 moviePlayerOpen(s32 *, s32);
-    extern s32 cheatsOpen(s32 *, s32);
-    extern s32 titleOpenOptions(s32 *, s32);
-    extern s32 titleMoveMenu(s32 *, s32);
-    extern s32 titleMenuWait(s32 *, s32);
-    extern s32 titleStartMode(s32 *, s32);
-    extern s32 bgmStop();
     typedef struct H12C { u8 pad[0x28]; u32 unlocks2; u32 f2C; } H12C;
 #define H ((H12C *)optionData)
     s32 ret = 5;
@@ -488,7 +465,7 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
             ret = 4;
             break;
         case 10:
-            titleOpenOptions(p, arg);
+            titleOpenOptions((u8 *) p, arg);
             ret = 1;
             break;
         }
@@ -508,7 +485,7 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
             } while ((v == 7 && !(H->f2C & 2)) ||
                      (v == 8 && !(H->f2C & 1)) ||
                      (v == 9 && H->unlocks2 == 0));
-            titleMoveMenu(p, arg);
+            titleMoveMenu((u8 *) p, arg);
         } else if (padAll[8] & 0x20004) {
             s32 v;
             sndRequest(0x300, 0, 0x7F00, 0);
@@ -521,7 +498,7 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
             } while ((v == 7 && !(H->f2C & 2)) ||
                      (v == 8 && !(H->f2C & 1)) ||
                      (v == 9 && H->unlocks2 == 0));
-            titleMoveMenu(p, arg);
+            titleMoveMenu((u8 *) p, arg);
         }
     } else {
         p[0x29]--;
@@ -624,24 +601,7 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
     return ret;
 }
 
-s32 optionsUpdateMain();
-s32 optionsSwitchAudio(void *, s32);
-s32 optionsSwitchStats(void *, s32);
-s32 optionsSwitchCard(void *, s32);
-s32 menuStorePage(s32);
-s32 mcFlagsAnd(s32);
-s32 optionsUpdateGame();
-s32 optionsSwitchGame(void *, s32);
-s32 menuUpdateArrows();
-s32 menuChangeValue(void *, s32, void *, s32, s32);
-s32 menuSetLabels(void *, s32, s32, s32);
 
-s32 menuSetValues(void *, s32, s32, s32);
-s32 optionsUpdateAudio();
-s32 optionsUpdateStats();
-s32 optionsUpdateCard();
-s32 titleCloseOptions(void *, s32);
-s32 optionsSwitchPad(void *, s32);
 s32 optionsUpdate(u8 *arg0, void *arg1) {
     u8 *p = arg0 + 0xac;
     s32 ret = 1;
@@ -664,7 +624,7 @@ s32 optionsUpdate(u8 *arg0, void *arg1) {
         }
         break;
     case 3:
-        ret = optionsUpdateAudio(arg0, arg1);
+        ret = optionsUpdateAudio(arg0, (s32) arg1);
         break;
     case 4:
         ret = optionsUpdateStats(arg0, arg1);
@@ -878,8 +838,6 @@ typedef struct PadCfg { s16 f0[0x16]; PadRow rows[4]; } PadCfg;
     } \
     o->text = text->table[row][PAD_VALUE(n)]
 
-extern void padRumblePlay(s32, s32, s32);
-extern void padRumbleSet(s32, s32);
 
 typedef struct PadMap { s16 v[8]; } PadMap;
 typedef struct PadSave { u8 pad0[0x914]; PadMap maps[4]; } PadSave;
@@ -1261,8 +1219,6 @@ typedef struct GameOptions {
 } GameOptions;
 
 extern s16 menuWork[];
-int bgmSetVolume(int v);
-int seSetVolume(int v);
 
 static inline void resetButtonConfig(ButtonConfig *config) {
     config->button[1] = 0;
@@ -1724,12 +1680,7 @@ s32 menuSetArrows(u8 *arg0, u8 *arg1, s32 mode, s32 val, s32 idx) {
     return 0;
 }
 
-s32 menuUpdateArrows(arg0, arg1, c, i)
-u8 *arg0;
-u8 *arg1;
-s32 c;
-s32 i;
-{
+s32 menuUpdateArrows(u8 *arg0, u8 *arg1, s32 c, s32 i) {
     SelInner *menu;
     SelMenuB *menu2 = (SelMenuB *)arg1;
     s32 *cursor;
@@ -1896,14 +1847,8 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
 #define VALUE(n) (menuWork[n])
 #define EXTRA(n) (lbl_801AC798[n])
     extern s16 moviePlayerSel;
-    extern void sndSetStereo(s32);
-    extern void padRumblePlay(s32, s32, s32);
     extern void padRumbleSet(s32, s32);
-    extern s32 statsShowPage(void *, void *);
     extern s32 statsShowVersus(void *, s32, void *);
-    extern s32 statsMoveMatrix(void *, s32, void *);
-    extern s32 moviePlayerIsUnlocked(s32);
-    extern s32 cheatsSetColors(void *, s32);
     MenuValues *text = (MenuValues *)lbl_80181170;
     SelMenuA *menu = (SelMenuA *)a;
     SelMenuB *menu2 = (SelMenuB *)b;
@@ -2042,7 +1987,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
             } else {
                 items->items[12]->flags |= 0x10000;
             }
-            statsShowPage(a, arg2);
+            statsShowPage(a, (s32) arg2);
             break;
         case 2:
             flags = UNLOCK_FLAGS->unlockedChrs;
@@ -2186,8 +2131,6 @@ s32 menuHighlightItem(SelMenuA *a, SelMenuB *b, void *c) {
 #pragma push
 #pragma opt_strength_reduction off
 s32 optionsShowMain(u8 *arg0, s32 arg1) {
-    extern void menuSetValues(void *, s32, s32, s32);
-    extern void menuSetLabels(void *, s32, s32, s32);
     u8 *base = arg0 + 0xAC;
     Item60 **list = (Item60 **)base;
     Item60 **q;
@@ -2352,8 +2295,6 @@ s32 optionsUpdateMain(u8 *arg0, void *arg1) {
 #pragma pop
 
 s32 optionsShowGame(u8 *arg0, s32 arg1) {
-    extern void menuSetValues(void *, s32, s32, s32);
-    extern void menuSetLabels(void *, s32, s32, s32);
     Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
     Item60 *it;
     int i;
@@ -2496,8 +2437,6 @@ s32 optionsUpdateGame(u8 *arg0, void *arg1) {
 }
 
 s32 optionsShowAudio(u8 *arg0, s32 arg1) {
-    extern void menuSetValues(void *, s32, s32, s32);
-    extern void menuSetLabels(void *, s32, s32, s32);
     Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
     Item60 *it;
     int i;
@@ -2552,8 +2491,6 @@ s32 optionsShowAudio(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-extern s32 packLoad(void *arg0, s32 flags);
-extern s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2);
 
 /* GUESS: file names of the sound test's voice banks, at lbl_80181170 */
 typedef struct BankText {
@@ -2710,11 +2647,7 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
     SelA *p = (SelA *)((u8 *)arg0 + 0xAC);
     u8 *rt = (u8 *)&menuWork;
     s32 sel;
-    extern s32 optionsLoadVoices(void *, s32);
-    extern s32 optionsSwitchAudio(void *, s32);
     extern s32 menuHighlightItem(void *, s32, s32);
-    extern s32 menuSetDefaults(s32, s32);
-    extern s32 bgmStop(void);
     if (FLD(arg0, 0x1DC, u32) & 1) {
         optionsLoadVoices(arg0, arg1);
         return 1;
@@ -2977,7 +2910,7 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-s32 statsMoveMatrix(u8 *arg0, s32 arg1) {
+s32 statsMoveMatrix(u8 *arg0, s32 arg1, void *unused2) {
     Lbl80178CE8 *tbl = &lbl_80178CE8;
     B65 *b = (B65 *)(arg0 + 0xAC);
     O65 *o;
@@ -3198,7 +3131,6 @@ s32 statsShowVersus(u8 *arg0, s32 arg1) {
 }
 
 s32 statsShowPage(u8 *arg0, s32 arg1) {
-    extern void *rankingGetEntry(s32, s32);
     extern s32 statsShowOverall(u8 *, s32);
     extern s32 statsShowVersus(u8 *, s32, s32);
     extern s32 statsShowMatrix(u8 *, s32, s32);
@@ -3284,8 +3216,6 @@ s32 statsShowPage(u8 *arg0, s32 arg1) {
 }
 
 s32 optionsShowStats(void *arg0, s32 arg1) {
-    extern void menuSetValues(void *, s32, s32, s32);
-    extern void statsShowPage(void *, s32);
     B65 *b = (B65 *)((u8 *)arg0 + 0xAC);
     O65 *o;
     int i;
@@ -3377,7 +3307,6 @@ s32 optionsShowStats(void *arg0, s32 arg1) {
     return 0;
 }
 
-s32 optionsSwitchStats(void *, s32);
 s32 optionsUpdateStats(u8 *arg0, void *arg1) {
     u8 *p = arg0 + 0xac;
     u8 *q;
@@ -3454,10 +3383,6 @@ s32 optionsUpdateStats(u8 *arg0, void *arg1) {
 }
 
 s32 optionsShowCard(u8 *arg0, s32 arg1) {
-    extern void menuSetValues(void *, s32, s32, s32);
-    extern void menuSetLabels(void *, s32, s32, s32);
-    extern void bgmStop(void);
-    extern void sndRequest(s32, s32, s32, s32);
     Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
     Item60 *it;
     int i;
@@ -3516,9 +3441,6 @@ s32 optionsShowCard(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-s32 mcFlagsTest(s32);
-void mcStartLoad(s32);
-void mcStartSave(s32);
 
 /* Fade a menu item to a colour over the given number of frames. */
 static inline void fadeItemColor(O65 *item, s32 color, s32 frames) {
@@ -3645,7 +3567,7 @@ s32 optionsUpdateCard(u8 *arg0, void *arg1) {
     return 1;
 }
 
-s32 titleDrawHelp(void) {
+s32 titleDrawHelp(s32 unused0, s32 unused1) {
     if (movieGetState() == 0) {
         spriteBegin(0x69, 5);
         spriteCurSetTex(0xB, 0, 0);
@@ -3661,12 +3583,12 @@ s32 titleDrawHelp(void) {
     return 0;
 }
 
-s32 titleEnd(void) {
+s32 titleEnd(s32 unused0, s32 unused1) {
     *(s32 *)(sysWork + 0x4C) = -1;
     return 0;
 }
 
-s32 titleStartLogo(void *arg0) {
+s32 titleStartLogo(void *arg0, s32 unused1) {
     *(s32 *)((u8 *)arg0 + 0xA0) = 0x78;
     *(s32 *)(sysWork + 0x60) = 0;
     taskSendAll(0x100000);
@@ -3899,7 +3821,7 @@ int titleOpenMenu(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-s32 titleMenuWait(void *arg0) {
+s32 titleMenuWait(void *arg0, s32 unused1) {
     *(s32 *)((u8 *)arg0 + 0xA0) = 0xC;
     *(s32 *)(sysWork + 0x60) = 0xE;
     taskSendAll(0x100000);
@@ -3982,7 +3904,7 @@ typedef struct Menu8006811C {
     Spr8006811C *unk0[23];
     Spr8006811C *unk5C[12];
 } Menu8006811C;
-s32 titleMoveMenu(u8 *arg0) {
+s32 titleMoveMenu(u8 *arg0, s32 unused1) {
     u8 *tbl = (u8 *)&lbl_80178CE8;
     u8 *s = (u8 *)menuWork;
     u32 c;
@@ -4035,7 +3957,7 @@ s32 titleMoveMenu(u8 *arg0) {
     return 0;
 }
 
-s32 titleOpenOptions(u8 *arg0) {
+s32 titleOpenOptions(u8 *arg0, s32 unused1) {
     O65 **items = (O65 **)arg0;
     SelA *menu = (SelA *)(arg0 + 0xAC);
     menu->flags = 0;
@@ -4163,7 +4085,7 @@ s32 titleCloseOptions(void *a0, s32 arg1) {
     return 0;
 }
 
-s32 titleStartMode(void *arg0) {
+s32 titleStartMode(void *arg0, s32 unused1) {
     *(s32 *)((u8 *)arg0 + 0xA0) = 0xF0;
     *(s32 *)(sysWork + 0x60) = 6;
     taskSendAll(0x100000);
@@ -4192,7 +4114,6 @@ s32 optionsSwitchGame(void *arg0, s32 arg1) {
     return 0;
 }
 
-extern void *padConfigCreate(s32);
 s32 optionsSwitchPad(void *arg0, s32 arg1) {
     u8 *p = (u8 *)arg0 + 0xAC;
     u8 *q;
@@ -4371,7 +4292,7 @@ s32 padConfigUpdate(SelMenu2P *menu, void *arg1) {
                     }
                 } while (menu->sel[i] == 9);
                 menuHighlightItem(0, (SelMenuB *)menu, arg1);
-                menuUpdateArrows(0, (s32)menu, 2, i);
+                menuUpdateArrows(0, (u8 *) ((s32)menu), 2, i);
                 menuSetLabels(0, (s32)menu, 1, i);
             } else if (PLAYER_INPUT[i].repeat & 0x20004) {
                 do {
@@ -4381,18 +4302,18 @@ s32 padConfigUpdate(SelMenu2P *menu, void *arg1) {
                     }
                 } while (menu->sel[i] == 9);
                 menuHighlightItem(0, (SelMenuB *)menu, arg1);
-                menuUpdateArrows(0, (s32)menu, 2, i);
+                menuUpdateArrows(0, (u8 *) ((s32)menu), 2, i);
                 menuSetLabels(0, (s32)menu, 1, i);
             } else if (PLAYER_INPUT[i].repeat & 0x40001) {
                 if (menuChangeValue(0, (s32)menu, arg1, -1, i) != 0) {
-                    menuUpdateArrows(0, (s32)menu, 3, i);
+                    menuUpdateArrows(0, (u8 *) ((s32)menu), 3, i);
                     if (menu->sel[i] != 10) {
                         menuSetLabels(0, (s32)menu, 1, i);
                     }
                 }
             } else if (PLAYER_INPUT[i].repeat & 0x80002) {
                 if (menuChangeValue(0, (s32)menu, arg1, 1, i) != 0) {
-                    menuUpdateArrows(0, (s32)menu, 4, i);
+                    menuUpdateArrows(0, (u8 *) ((s32)menu), 4, i);
                     if (menu->sel[i] != 10) {
                         menuSetLabels(0, (s32)menu, 1, i);
                     }
@@ -4405,7 +4326,7 @@ s32 padConfigUpdate(SelMenu2P *menu, void *arg1) {
             sndRequest(0x300, 5, 0x7F00, 0);
             menu->sel[i] = 12;
             menuHighlightItem(0, (SelMenuB *)menu, arg1);
-            menuUpdateArrows(0, (s32)menu, 2, i);
+            menuUpdateArrows(0, (u8 *) ((s32)menu), 2, i);
             menuSetLabels(0, (s32)menu, 1, i);
             closeMenu2P(menu, i);
         } else if (PLAYER_INPUT[i].pressed & 0x500) {
@@ -4436,27 +4357,23 @@ s32 padConfigUpdate(SelMenu2P *menu, void *arg1) {
     return 1;
 }
 
-s32 fn_80069380(void) {
+s32 fn_80069380(s32 unused0, s32 unused1) {
     return 0;
 }
 
-s32 padConfigEnd(void) {
+s32 padConfigEnd(s32 unused0, s32 unused1) {
     *(s32 *)(sysWork + 0x5C) = 1;
     menuStorePage(2);
     return 0;
 }
 
-s32 padConfigShow(u8 *arg0) {
+s32 padConfigShow(u8 *arg0, s32 unused1) {
     extern s32 lbl_80179B3C[];
     extern s32 lbl_801850C4[];
     extern u32 lbl_80200B64;
     extern u32 lbl_80200B68;
     extern u8 padStates[];
     extern u8 sysWork[];
-    extern void menuSetValues(s32, u8 *, s32, s32);
-    extern void menuSetArrows(s32, u8 *, s32, s32, s32);
-    extern void menuUpdateArrows(s32, u8 *, s32, s32);
-    extern void menuSetLabels(s32, u8 *, s32, s32);
     Item60 *it;
     u8 *b = arg0;
     u8 *pl = arg0;
@@ -4494,7 +4411,7 @@ s32 padConfigShow(u8 *arg0) {
                 it->color = 0x808080FF;
             }
         }
-        menuSetValues(0, arg0, 2, i);
+        menuSetValues(0, (s32) arg0, 2, i);
         x = 0x152;
         b += 0x34;
         pl += 4;
@@ -4536,8 +4453,8 @@ s32 padConfigShow(u8 *arg0) {
     menuSetArrows(0, arg0, 0, 0, 1);
     menuUpdateArrows(0, arg0, 5, 0);
     menuUpdateArrows(0, arg0, 5, 1);
-    menuSetLabels(0, arg0, 1, 0);
-    menuSetLabels(0, arg0, 1, 1);
+    menuSetLabels(0, (s32) arg0, 1, 0);
+    menuSetLabels(0, (s32) arg0, 1, 1);
     if (*(s32 *)((u8 *)&gameWork + 0x10) == 0) {
         for (i = 0; i < 2; i++) {
             it = ((Item60 **)arg0)[0xF8 / 4 + i];
@@ -4781,7 +4698,6 @@ s32 moviePlayerUpdate(u8 *arg0, void *arg1) {
     extern s32 moviePlayerWait;
     extern s16 moviePlayerSel;
     extern const s16 moviePlayerIds[];
-    extern s32 movieGetFlags(void);
     u8 *p = arg0 + 0xac;
     u8 *q;
     s32 v;
@@ -4892,7 +4808,6 @@ s32 moviePlayerUpdate(u8 *arg0, void *arg1) {
 }
 
 s32 cheatsShow(u8 *arg0, s32 arg1) {
-    extern s32 cheatsSetColors(u8 *, s32);
     extern s16 lbl_801AC798[];
     Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
     Item60 *it;
@@ -4960,7 +4875,6 @@ s32 cheatsShow(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-extern s32 cheatsShow(u8 *, s32);
 s32 cheatsOpen(void *arg0) {
     u8 *p = (u8 *)arg0 + 0xAC;
     s32 i;

@@ -1,20 +1,11 @@
 /* 0x80155E18-0x801560B8. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/id.h"
+#include "sysdolphin/baselib/objalloc.h"
 
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-void *HSD_ObjAlloc(void *);
-void __assert(void *, int, void *);
 typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
-void HSD_ObjAllocInit(void *, int, int);
-void HSD_ObjFree(void *, s32);
 extern void HSD_IDInsertToTable(struct N155 **, unsigned, int);
-void *HSD_IDGetDataFromTable(int, void *, int);
-void HSD_IDRemoveByIDFromTable(int, void *);
-void *HSD_ObjAlloc(void *a0);
-void HSD_ObjFree(void *a0, s32 a1);
-void HSD_ObjAllocInit(void *arg0, int arg1, int arg2);
 void *HSD_IDGetAllocData(void) {
     extern char idAllocData[];
     return idAllocData;

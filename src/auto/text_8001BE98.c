@@ -1,45 +1,40 @@
 /* 0x8001BE98-0x8001E430. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8001BE98.h"
+#include "auto/text_8001E430.h"
+#include "auto/text_8002A980.h"
+#include "auto/text_800315DC.h"
+#include "auto/text_80036294.h"
+#include "auto/text_8003AA6C.h"
+#include "auto/text_8003DD68.h"
+#include "auto/text_8008DFB4.h"
+#include "game/gl_shad.h"
+#include "sysdolphin/baselib/random.h"
 
-extern u32 HSD_Rand();
 
 #define F5A4(t, o) (*(t *)(a + (o)))
 
-void chrClearThrow(void *);
-void cmdClear(s16 *);
-void chrClearSpAtk(u8 *);
 extern f32 lbl_80200380;
 extern f32 lbl_80200384;
 extern f32 lbl_80200390;
 typedef struct Own8001C { u8 pad0[0x120]; u32 actionFlags; u8 pad124[0x10]; u32 effectFlags; } Own8001C;
 typedef struct Chr8001C { u8 pad0[4]; s32 index; u8 pad8[0x30]; Own8001C *enemy; u8 pad3C[4]; struct { u8 pad[0x18]; u32 f18; u32 f1C; } *voices; u8 pad44[0xC8]; u32 *motion; u8 pad110[0x24]; u32 effectFlags; u8 pad138[4]; s32 attackActive; u8 pad140[0x12C]; s32 attackEnd; s32 attackDelay; s32 attackAfter; s32 attackDir; u8 pad27C[4]; s32 attackAngle; u8 pad284[0x590]; s32 attackVoiceTime; } Chr8001C;
-void fn_8002B078();
-void chrDisableAttack(void *);
 typedef struct Ent8001BF44 {
     u32 chrState; u8 pad4[0x1C]; s32 form; u8 pad24[0xFC]; u32 actionFlags; u32 stateFlags; u32 moveSetFlags; u8 pad12C[8]; u32 effectFlags; u8 pad138[4]; s32 attackActive; s32 damageActive; u8 pad144[0x70]; f32 moveSpeed; f32 moveAccel; u8 pad1BC[0x60]; s32 action; s32 oldAction; u8 pad224[4]; s32 pendingAction; u8 pad22C[4]; s32 attack; u8 pad234[4]; s32 actionTime; u8 pad23C[0x2C]; s32 attackTime; s32 attackEnd; s32 attackDelay; s32 attackAfter; u8 pad278[0x14]; s32 reversalDelay; s32 reversalTime;
 } Ent8001BF44;
 typedef struct Slot8001C1B8 { char pad[0x34]; s32 a, b, c, d; } Slot8001C1B8;
 typedef struct Glob8001C1B8 { char pad[0x664]; Slot8001C1B8 *slot; } Glob8001C1B8;
-s32 taskSendAll(s32 n);
-s32 sndRequest(s32, s32, s32, s32);
 typedef struct Obj8001C104 { char pad[0x110]; f32 a, b, c; char pad2[8]; u32 flags; } Obj8001C104;
-void gaugeSetMax(char *, int);
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
 extern s16 optionData[];
 extern s16 pauseState[];
 extern s16 dbgOptions[];
-s32 taskSendAll(s32 arg0);
-s32 dbgPrintf(const char *fmt, ...);
-void chrRumble(void *arg0, int arg1, int arg2);
-void fn_8001C1B8(void *, s32, s32);
 void chrDecideAction(void *arg0) {
     struct S { u8 pad[0x124]; u32 flags; u8 pad2[0x21C - 0x128]; s32 val; };
-    s32 chrChooseAction(void *, s32);
-    s32 inputCheckGuard(void *, s32);
-    void inputResetGuard(void *);
     extern s32 chrAutoGuardCount;
     struct S *s = arg0;
     s32 temp_r31;
@@ -61,7 +56,6 @@ void chrDecideAction(void *arg0) {
     }
 }
 
-void chrClearMotionRate();
 s32 chrStartAction(Ent8001BF44 *o) {
     f32 z;
     if (o->form / 16 != 3 || !(o->actionFlags & 0x1000000)) {
@@ -112,7 +106,7 @@ s32 chrStartAction(Ent8001BF44 *o) {
 
 extern f32 lbl_80200380;
 extern f32 lbl_80200384;
-void chrClearMotionRate(void *arg0) {
+void chrClearMotionRate(void *arg0, s32 unused1) {
     f32 z = 0.0f;
     *(f32 *)((char *)arg0 + 0x110) = z;
     *(f32 *)((char *)arg0 + 0x114) = z;
@@ -246,7 +240,7 @@ void chrSetRate(void *arg0, s32 arg1) {
     M2C_FIELD(M2C_FIELD(M2C_FIELD(arg0, void **, 0x30), void **, 0x18), s32 *, 0x2C) = var_r6;
 }
 
-void chrUpdateTimers(u8 *p) {
+void chrUpdateTimers(u8 *p, s32 unused1) {
     s32 *w = (s32 *)p;
     f32 *f = (f32 *)p;
     u8 *q;
@@ -444,14 +438,8 @@ void chrClearTrail(void *arg0) {
 
 extern u32 chrTrailLastType;
 extern void *chrTrailLastChr;
-extern void chrTrailColored();
 extern void chrTrailClaw();
-extern void chrTrailBolt();
-extern void chrTrailPlain();
-extern void chrTrailParticle();
-extern void chrTrailGlow();
 extern s32 hitHasJoint();
-extern void chrJointEffect();
 void chrMakeTrail(u8 *a, s32 b, s32 c) {
     s32 x, y, z;
     if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) return;
@@ -622,7 +610,6 @@ void chrPlayHyperVoice(Chr8001C *o) {
 }
 
 s32 chrMapVoice(u8 *p, s32 arg1) {
-    extern u32 HSD_Rand();
 
     if (!(*(s32 *)(p + 0x20) & 0xF)) {
         switch (arg1) {
@@ -1101,28 +1088,26 @@ void chrUpdateLookTarget(void *arg0) {
 }
 
 s32 chrTakeCommand(u8 *p) {
-    extern void cmdClear(void *);
-    extern void chrClearSpAtk(void *);
     s16 t;
     if (*(u32 *)(p + 0x500) & 0x100000) {
         *(u32 *)(p + 0x134) |= 0x100;
     }
     if ((*(u32 *)(p + 0x124) & 0x800) && (*(u32 *)(p + 0x500) & 0x10)) {
-        t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; chrClearSpAtk(p); cmdClear(p); return t + 0x90;
+        t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; chrClearSpAtk(p); cmdClear((s16 *) p); return t + 0x90;
     }
     if (*(u32 *)(p + 0x120) & 0x800) {
         if (*(u32 *)(p + 0x500) & 4) {
-            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; chrClearSpAtk(p); cmdClear(p); return t + 0x90;
+            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; chrClearSpAtk(p); cmdClear((s16 *) p); return t + 0x90;
         }
         if (*(u32 *)(p + 0x500) & 8) {
-            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; chrClearSpAtk(p); cmdClear(p); return t + 0x90;
+            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; chrClearSpAtk(p); cmdClear((s16 *) p); return t + 0x90;
         }
     } else if (*(u32 *)(p + 0x120) & 0x10) {
         if (*(u32 *)(p + 0x500) & 2) {
-            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; chrClearSpAtk(p); cmdClear(p); return t + 0x90;
+            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; chrClearSpAtk(p); cmdClear((s16 *) p); return t + 0x90;
         }
     } else if (*(u32 *)(p + 0x500) & 1) {
-        t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; chrClearSpAtk(p); cmdClear(p); return t + 0x90;
+        t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; chrClearSpAtk(p); cmdClear((s16 *) p); return t + 0x90;
     }
     *(u32 *)(p + 0x134) &= ~0x100;
     return -1;
@@ -1176,7 +1161,6 @@ s32 chrStartHyper(void *arg0, int arg1) {
 }
 #pragma pop
 
-s32 chrStartHyper(void *, int);
 void chrRequestForm(char *self, int arg) {
     u16 h;
     u32 f;

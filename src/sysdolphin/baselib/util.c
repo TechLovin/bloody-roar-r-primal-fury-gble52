@@ -1,10 +1,8 @@
 /* 0x80153CE0-0x80153EAC. File name from an assert. */
 #include "common.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/util.h"
 
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-extern void __assert(void *, int, void *);
-void __assert(void *, int, void *);
 void HSD_MulColor(u8 *a, u8 *b, u8 *c) {
     c[0] = (u32)(a[0] * b[0]) / 255;
     c[1] = (u32)(a[1] * b[1]) / 255;
@@ -24,7 +22,6 @@ s32 HSD_GetNbBits(u32 arg0) {
 }
 
 s32 HSD_Index2PosNrmMtx(u32 arg0) {
-    extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     extern M2C_UNK lbl_801FF240;
     extern M2C_UNK lbl_801FF248;
     switch (arg0) {

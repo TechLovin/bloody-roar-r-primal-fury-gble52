@@ -1,5 +1,18 @@
 /* 0x8001AD70-0x8001BE98. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_80010120.h"
+#include "auto/text_8001BE98.h"
+#include "auto/text_8001E430.h"
+#include "auto/text_8003DD68.h"
+#include "auto/text_80046AE8.h"
+#include "game/gl_shad.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/mtx.h"
+#include "sysdolphin/baselib/shadow.h"
 
 typedef struct F2A8 { s32 *unk0; void *camera; u8 pad8[0x18]; u8 intensity; u8 pad21[3]; struct F2AC *unk24; } F2A8;
 typedef struct F2AC { u8 pad[8]; u16 unk8; u8 padA[6]; u8 unk10, unk11, unk12; } F2AC;
@@ -10,7 +23,6 @@ static inline f32 fabs_bits(f32 v) {
     return v;
 }
 
-s32 taskSendAll(s32 n);
 typedef struct LNode { struct LNode *prev; struct LNode *next; struct LObj *obj; } LNode;
 typedef struct LObj { int unk0; u32 flags; } LObj;
 typedef struct LOwner { char pad[0x14]; u32 flags; LNode *list; } LOwner;
@@ -18,13 +30,6 @@ typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSu
 typedef struct ZNode { u16 id; u8 pad2[6]; struct ZNode *next; u8 padC[0x1C]; ZSub *sub; } ZNode;
 extern void HSD_JObjWalkTree(void *, void *, int);
 extern u8 sysWork[];
-extern void __assert(void *, int, void *);
-s32 taskSendAll(s32 arg0);
-void padRumblePlay(s32 a, s32 b);
-extern void modelShowDObj(void *, s32, s32);
-extern void modelShowOtherDObjs(void *, s32, s32);
-void modelShowDObj(void *arg0, s32 idx, s32 mode);
-void modelShowOtherDObjs(void *arg0, s32 idx, s32 mode);
 void shadowRender();
 
 /* shadow.h accessors */
@@ -121,12 +126,6 @@ void modelSetShadowActive(u8 *arg0, s32 arg1) {
 int shadowCreate(arg0)
 u8 *arg0;
 {
-    extern void *HSD_ShadowAlloc();
-    extern void __assert(void *, int, void *);
-    extern void HSD_CObjSetProjectionType(void *, s32);
-    extern void HSD_ShadowSetSize(void *, s32, s32);
-    extern void HSD_CObjSetNear(void *, f32);
-    extern void HSD_CObjSetFar(void *, f32);
     u8 *p = HSD_ShadowAlloc();
     if (p == NULL) {
         __assert("shadow.h", 0x73, "shadow");
@@ -152,14 +151,7 @@ u8 *arg0;
 
 void shadowSetFrustum(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     extern void atan2(f32, f32);
-    extern f32 HSD_CObjGetEyeDistance(s32);
     extern void HSD_CObjSetFov(s32);
-    extern void HSD_CObjSetAspect(s32, f32);
-    extern f32 HSD_CObjGetNear(s32);
-    extern s32 HSD_CObjGetProjectionType(s32);
-    extern void HSD_CObjSetFrustum(s32, f32, f32, f32, f32);
-    extern void HSD_CObjSetOrtho(s32, f32, f32, f32, f32);
-    extern void __assert(void *, s32, void *);
     s32 obj;
     f32 var_f2;
     f32 var_f31;
@@ -170,14 +162,14 @@ void shadowSetFrustum(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
         __assert("gl_shad.c", 0x13D, "shadow");
     }
     obj = ((s32 *)arg0)[1];
-    var_f31 = HSD_CObjGetEyeDistance(obj);
+    var_f31 = HSD_CObjGetEyeDistance((u32 *) obj);
     if (!(var_f31 > 0.0f)) {
         var_f31 = 0.01f;
     }
     if (!(var_f31 > 0.0f)) {
         __assert("gl_shad.c", 0x14E, "distance > 0.0F");
     }
-    switch (HSD_CObjGetProjectionType(obj)) {
+    switch (HSD_CObjGetProjectionType((void *) obj)) {
     case 1:
         if (fabs_bits(farg0) > fabs_bits(farg1)) {
             var_f2 = fabs_bits(farg0);
@@ -189,19 +181,19 @@ void shadowSetFrustum(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
         } else {
             var_f30 = fabs_bits(farg3);
         }
-        HSD_CObjSetAspect(obj, var_f30 / var_f2);
+        HSD_CObjSetAspect((void *) obj, var_f30 / var_f2);
         atan2(var_f30, var_f31);
         HSD_CObjSetFov(obj);
         return;
     case 3:
-        HSD_CObjSetOrtho(obj, farg0, farg1, farg2, farg3);
+        HSD_CObjSetOrtho((void *) obj, farg0, farg1, farg2, farg3);
         return;
     case 2:
-        var_f29 = HSD_CObjGetNear(obj) / var_f31;
+        var_f29 = HSD_CObjGetNear((void *) obj) / var_f31;
         if (!(var_f29 > 0.0f)) {
             __assert("gl_shad.c", 0x16B, "scale > 0.0F");
         }
-        HSD_CObjSetFrustum(obj, var_f29 * farg0, var_f29 * farg1, var_f29 * farg2, var_f29 * farg3);
+        HSD_CObjSetFrustum((void *) obj, var_f29 * farg0, var_f29 * farg1, var_f29 * farg2, var_f29 * farg3);
         return;
     default:
         __assert("gl_shad.c", 0x173, "0");
@@ -214,18 +206,8 @@ F2A8 *arg0;
 u32 arg1;
 s32 arg2;
 {
-    extern void HSD_MtxGetTranslate(s32, void *);
-    extern void HSD_CObjSetInterest(void *, void *);
-    extern void HSD_CObjGetEyePosition(void *, void *);
-    extern void shadowSetupCamera(void *, void *, f32);
-    extern void HSD_CObjGetUpVector(void *, void *);
     extern void HSD_ViewingRectInit(void *, void *, void *, void *, s32);
-    extern void shadowSetFrustum(void *, f32, f32, f32, f32);
-    extern void HSD_StartRender(s32);
-    extern void HSD_ShadowInit(void *);
     extern void HSD_ShadowStartRender(void *);
-    extern void HSD_ShadowEndRender(void *);
-    extern void hsdEndRender(void);
     F2V sp8C;
     char sp38[0x54];
     F2V sp2C;
@@ -238,10 +220,10 @@ s32 arg2;
         if (arg1 == 0) {
             arg1 = arg0->unk0[1];
         }
-        HSD_MtxGetTranslate(arg1 + 0x44, &sp8C);
-        HSD_CObjSetInterest(arg0->camera, &sp8C);
-        HSD_CObjGetEyePosition(arg0->camera, &sp2C);
-        shadowSetupCamera(arg0, p, 100.0f);
+        HSD_MtxGetTranslate((void *) (arg1 + 0x44), &sp8C);
+        HSD_CObjSetInterest(arg0->camera, (s32) &sp8C);
+        HSD_CObjGetEyePosition(arg0->camera, (s32) &sp2C);
+        shadowSetupCamera((s32 *) arg0, p, 100.0f);
         HSD_CObjGetUpVector(arg0->camera, &sp20);
         HSD_ViewingRectInit(sp38, &sp2C, &sp8C, &sp20, getLightType(p) == 1 ? 0 : 1);
         shadowSetFrustum(arg0, 15.0f, -12.0f, -10.0f, 10.0f);
@@ -349,9 +331,7 @@ void modelDisablePartShadow(void *arg0, int arg1) {
     }
 }
 
-void chrClearStatusFlags(void *, s32);
-void chrClearState(int *p) {
-    f32 stageGetGroundY(M2C_UNK);
+void chrClearState(int *p, s32 unused1) {
     p[0x48] = 0;
     p[0x49] = 0;
     p[0x4A] = 0;
@@ -397,8 +377,6 @@ void chrClearState(int *p) {
 }
 
 void chrRumble(void *arg0, int arg1, int arg2) {
-    void padRumblePlay(s32, s32, s32);
-    s32 replayState(s32);
     switch (replayState(-1)) {
     case 3:
     case 4:
@@ -413,7 +391,6 @@ void chrRumble(void *arg0, int arg1, int arg2) {
     }
 }
 
-void cmdClearStates(s16 *p);
 void chrUpdateInputTimers(void *arg0, int unused) {
     u8 *a = arg0;
     if (*(s16 *)(a + 0x506) != 0) {
@@ -455,7 +432,6 @@ void chrClearStatusFlags(void *arg0, s32 arg1) {
     *(unsigned *)((char *)arg0 + 0x124) &= 0x7FF7FFFF;
 }
 
-void fn_8001C1B8(void *, s32, s32);
 
 static inline void getObjPos(char *obj, F2V *v) {
     F2V *pos = (F2V *)(obj + 0x17C);
@@ -486,8 +462,6 @@ static inline void sendEvent(char *p, s32 arg) {
 }
 
 s32 chrCheckGround(char *p) {
-    s32 stageFindGround(F2V *, f32 *, s32);
-    f32 stageGetGroundY(M2C_UNK);
     s32 res;
     s32 ret = 0;
     s32 was;
@@ -501,7 +475,7 @@ s32 chrCheckGround(char *p) {
     *(u32 *)(p + 0x124) &= ~0x80000;
     getJointPos(*(char **)(p + 0x108), 5, &v);
     v.y += 10.0;
-    if (!stageFindGround(&v, &out, 0)) {
+    if (!stageFindGround((f32 *) &v, &out, 0)) {
         ok = 0;
         *(f32 *)(p + 0x154) = out;
     } else {
@@ -509,7 +483,7 @@ s32 chrCheckGround(char *p) {
     }
     getJointPos(*(char **)(p + 0x108), 3, &v);
     v.y += 10.0;
-    if (!stageFindGround(&v, &out, 0)) {
+    if (!stageFindGround((f32 *) &v, &out, 0)) {
         ok = 0;
         *(f32 *)(p + 0x154) = out;
     } else {
@@ -517,7 +491,7 @@ s32 chrCheckGround(char *p) {
     }
     getObjPos(p, &v);
     v.y += 10.0;
-    res = stageFindGround(&v, &out, 1);
+    res = stageFindGround((f32 *) &v, &out, 1);
     if (!(res & 1)) {
         ok = 0;
         *(f32 *)(p + 0x154) = out;

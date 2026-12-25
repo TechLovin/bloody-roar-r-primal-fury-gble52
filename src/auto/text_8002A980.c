@@ -1,5 +1,13 @@
 /* 0x8002A980-0x8002BAB4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_80013358.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_8002A980.h"
+#include "auto/text_800DB7BC.h"
+#include "game/mc_main.h"
+#include "sysdolphin/baselib/lobj.h"
+#include "sysdolphin/baselib/psappsrt.h"
 
 typedef struct F2B2E4V3 { f32 x, y, z; } F2B2E4V3;
 typedef struct F2B2E4Tbl {
@@ -31,27 +39,14 @@ typedef struct F2B2E4Obj {
     s32 model;
     s32 motion;
 } F2B2E4Obj;
-void fn_8002B078();
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-extern s32 txgLoad(s32, s32);
 extern u8 sysWork[];
 extern s16 optionData[];
 extern s16 dbgOptions[];
-s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
-void HSD_LObjSetPosition(void *, s32 *);
-s32 lightCreatePoint(s32 arg0, s32 arg1);
-s32 txgLoad(s32 arg0, s32 arg1);
-extern void chrTrailColored();
 extern void chrTrailClaw();
-extern void chrTrailBolt();
-extern void chrTrailPlain();
-extern void chrTrailParticle();
-extern void chrTrailGlow();
-extern void chrJointEffect();
 extern s16 optionData[];
 extern s16 dbgOptions[];
-void vecFromLatLong(f32 *out, s32 x, s32 y);
 
 static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
     dst[0] = *x;
@@ -60,10 +55,8 @@ static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
 }
 
 void hitEffectGuard(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
-    extern s32 lightCreatePoint();
     extern void *fightLightSet();
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
-    extern void HSD_LObjSetPosition();
     s32 r30;
     s32 r29;
     s32 zero;
@@ -83,7 +76,7 @@ void hitEffectGuard(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
         taskSendList(0x10, 0x800, 1);
         r30 = *(s32 *)((u8 *)&gameWork + 0x664);
         r29 = lightCreatePoint(0, 0);
-        HSD_LObjSetPosition(r29, arg1);
+        HSD_LObjSetPosition((void *) r29, (s32) arg1);
         HSD_LObjSetDistAttn(r29, 3, 20.0f, 0.1f);
         t = fightLightSet(r30, r29, 0, 0);
         *(s32 *)(t + 0) = 1;
@@ -100,11 +93,8 @@ void hitEffectGuard(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
 }
 
 void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
-    extern s32 lightCreatePoint();
-    extern void HSD_LObjSetPosition();
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
     extern void *fightLightSet();
-    extern void vecFromLatLong(f32 *out, s32 x, s32 y);
     extern u8 *psStartGenerator(s32, s32, s32);
     f32 *y;
     f32 *z;
@@ -179,7 +169,7 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
         gobj = *(s32 *)((u8 *)&gameWork + 0x664);
         lobj = lightCreatePoint(0, 0);
-        HSD_LObjSetPosition(lobj, arg1);
+        HSD_LObjSetPosition((void *) lobj, (s32) arg1);
         HSD_LObjSetDistAttn(lobj, 3, 20.0f, 0.1f);
         t = fightLightSet(gobj, lobj, 0, 0);
         *(s32 *)t = 1;
@@ -195,13 +185,9 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-void hitEffectSpark(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
-    extern void taskSendList();
-    extern s32 lightCreatePoint();
+void hitEffectSpark(void *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 unused4) {
     extern void *fightLightSet();
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
-    extern void HSD_LObjSetPosition();
-    extern void vecFromLatLong(f32 *out, s32 x, s32 y);
     extern u8 *psStartGenerator(s32, s32, s32);
     f32 *y;
     f32 *z;
@@ -238,7 +224,7 @@ void hitEffectSpark(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
         } else {
             gobj = *(s32 *)((u8 *)&gameWork + 0x664);
             lobj = lightCreatePoint(0, 0);
-            HSD_LObjSetPosition(lobj, pos);
+            HSD_LObjSetPosition((void *) lobj, (s32) pos);
             HSD_LObjSetDistAttn(lobj, 3, 20.0f, 0.1f);
             t = fightLightSet(gobj, lobj, 0, 0);
             *(s32 *)t = 1;
@@ -255,7 +241,7 @@ void hitEffectSpark(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void fn_8002AFE0(void) {
+void fn_8002AFE0(void *unused0, f32 *unused1, s32 unused2, s32 unused3, s32 unused4) {
 
 }
 
@@ -276,17 +262,16 @@ void chrJointEffect(u8 *arg0, s32 arg1) {
     }
 }
 
-void fn_8002B078(void) {
+void fn_8002B078(void *unused0) {
 
 }
 
-void chrTrailColored(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void chrTrailColored(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5) {
     extern u8 lbl_8017E240[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019C1B0[];
     s32 modelGetMappedJointMtx(void *, void *, s32);
     u8 *fxTrailCreate(u8 *, s32, s32, s32, s32);
-    u8 *fxTrailBoltCreate(s32, s32, u8 *, s32, s32, s32);
     u8 *r = fxTrailCreate(arg0, modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1), 9, 8, 5);
     if (r != NULL) {
         f32 *f;
@@ -364,14 +349,12 @@ void chrTrailColored(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 void chrTrailClaw(F2B2E4Obj *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    extern s32 txgLoad(void *, s32);
     extern s32 modelGetMappedJointMtx(s32, s32, s32);
-    extern F2B2E4Fx *fxTrailClawCreate(s32, void *, s32, s32, s32, s16);
     extern char fxTrailTexNames[];
     extern s16 lbl_8019BACC[][2];
     extern F2B2E4Tbl lbl_8019BCA0[];
     extern F2B2E4Tbl lbl_8019BF28[];
-    s32 h = txgLoad(fxTrailTexNames + arg0->cls * 16, 0);
+    s32 h = txgLoad((s32) (fxTrailTexNames + arg0->cls * 16), 0);
     s32 x = modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
     F2B2E4Fx *r;
     F2B2E4V3 *s;
@@ -379,7 +362,7 @@ void chrTrailClaw(F2B2E4Obj *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     switch (arg1) {
     case 0xE:
     case 0xA:
-        r = fxTrailClawCreate(h, arg0, x, 3, 8, lbl_8019BACC[arg0->cls][0]);
+        r = (F2B2E4Fx *) fxTrailClawCreate(h, (s32 *) arg0, x, 3, 8, lbl_8019BACC[arg0->cls][0]);
         if (r == 0) return;
         s = &lbl_8019BCA0[arg0->cls].a;
         r->p0.x = s->x; r->p0.y = s->y; r->p0.z = s->z;
@@ -390,7 +373,7 @@ void chrTrailClaw(F2B2E4Obj *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         break;
     case 0x2D:
     case 0x33:
-        r = fxTrailClawCreate(h, arg0, x, 3, 8, lbl_8019BACC[arg0->cls][1]);
+        r = (F2B2E4Fx *) fxTrailClawCreate(h, (s32 *) arg0, x, 3, 8, lbl_8019BACC[arg0->cls][1]);
         if (r == 0) return;
         s = &lbl_8019BF28[arg0->cls].a;
         r->p0.x = s->x; r->p0.y = s->y; r->p0.z = s->z;
@@ -412,13 +395,12 @@ void chrTrailClaw(F2B2E4Obj *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     r->f114 = arg4;
 }
 
-void chrTrailBolt(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void chrTrailBolt(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5) {
     extern u8 lbl_8017E240[];
     extern u8 lbl_8019BB14[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019BF28[];
     s32 modelGetMappedJointMtx(void *, void *, s32);
-    u8 *fxTrailBoltCreate(s32, s32, u8 *, s32, s32, s32);
     u8 *r = fxTrailBoltCreate(9, txgLoad((s32)lbl_8017E240, 0), arg0, 3, 0x10, 2);
     if (r != NULL) {
         u8 *p;
@@ -460,7 +442,7 @@ void chrTrailBolt(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-void chrTrailPlain(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void chrTrailPlain(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5) {
     extern u8 lbl_8019B120[];
     extern u8 lbl_8019BCA0[];
     s32 modelGetMappedJointMtx(void *, void *, s32);
@@ -491,7 +473,7 @@ void chrTrailPlain(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-void chrTrailGlow(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void chrTrailGlow(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 unused5) {
     extern u8 fxTrailTexNames[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019BF28[];
@@ -542,9 +524,7 @@ void chrTrailParticle(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019BF28[];
     s32 modelGetMappedJointMtx(s32, s32, s32);
-    u8 *fxTrailParticleCreate(u8 *, s32, s32, s32);
     u8 *psStartGenerator(s32, s32, s32);
-    s32 psAddGeneratorAppSRT_begin(u8 *, s32);
     s32 pad[2];
     s16 *e;
     u8 *r;
@@ -554,7 +534,7 @@ void chrTrailParticle(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     } else {
         e = (s16 *)(lbl_8019BB38 + *(s32 *)(arg0 + 0x18) * 10);
     }
-    r = fxTrailParticleCreate(arg0, 0, e[1], e[2]);
+    r = fxTrailParticleCreate((char *) arg0, 0, e[1], e[2]);
     if (r != NULL) {
         *(s32 *)(r + 0x14) = modelGetMappedJointMtx(*(s32 *)(arg0 + 0x10C), *(s32 *)(arg0 + 0x108), arg1);
         if (e[0] == 0) {

@@ -1,17 +1,27 @@
 /* 0x8003B800-0x8003D61C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000EBC4.h"
+#include "auto/text_8001BE98.h"
+#include "auto/text_8001E430.h"
+#include "auto/text_80022F58.h"
+#include "auto/text_800315DC.h"
+#include "auto/text_80036294.h"
+#include "auto/text_80036D40.h"
+#include "auto/text_800393D8.h"
+#include "auto/text_8003AA6C.h"
+#include "auto/text_8003B800.h"
+#include "auto/text_8003DD68.h"
+#include "auto/text_80041CD8.h"
+#include "auto/text_8006BEF8.h"
+#include "auto/text_8008DFB4.h"
+#include "game/d_put.h"
+#include "game/gl_shad.h"
 
 typedef struct { u8 pad0[0x18]; s32 f18; } T18;
-extern void textPutPos(s16, s16);
-extern void textPutColor(u32);
-void chrSetForm(void *, s32);
 extern void opponentsInit();
 typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 field18; } Unk8003C55C;
-void playerLeave();
-s32 sndRequest(s32, s32, s32, s32);
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
-void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
 extern u8 sysWork[];
 extern s16 optionData[];
 extern s16 pauseState[];
@@ -21,68 +31,18 @@ typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
 typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
 extern s16 dbgOptions[];
 void *memset(void *, int, unsigned long);
-s32 assetSetDefaultFlags(s32 arg0);
 
 struct EOwner;
 void modelUpdate(EOwner *p);
-void chrClearState(int *p);
-void chrUpdateInputTimers(void *arg0, int unused);
-s32 chrCheckGround(void *arg0);
-s32 chrCheckRingOut(void *arg0, s32 arg1);
-void chrUpdateEnemyFlags(void *arg0, s32 arg1);
-void chrDecideAction(void *arg0);
-void chrUpdateTimers(u8 *p);
-void chrPlayDamageVoice(void *arg0, s32 arg1, s32 arg2);
-void chrUpdateLookTarget(void *arg0);
-void chrSetForm(void *arg0, s32 arg1);
-void chrEndBeast(u8 *p, s32 a, s32 b);
-void fn_80021D74(void *unused, s32 unused2);
-void recordEndGame(void *arg0, s32 arg1);
-void recordAddUse(void *arg, s32 b);
 extern s16 optionData[];
 extern s16 dbgOptions[];
-void cmdSetScript(void *arg0, s32 arg1);
-void cmdUpdate(void *arg0, int arg1);
-void *cpuCreate(s32 *arg0);
-s32 chrGetPadHeld(void *arg0, s32 arg1);
-void gameApplyOptions(u8 *arg0);
-extern s32 rankingFind(void *, s32);
-extern void rankingInsert();
-extern void gameEnd(s32);
-extern void *chrCreateForPlayer(s16 *, s32);
-extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
-s32 gameCountPlayers(s32);
-void gameGotoSelect(s32 a, s32 b);
-void gameGotoGameOver(s32 arg0);
-void gameEnd(s32 unused);
-s32 opponentIsFinal(void);
-s32 opponentIsSpecial(void);
-s32 opponentsAreFinished(void);
-s32 gameCountPlayers(s32 arg0);
-s32 gameCountContinue(s32 unused);
 typedef struct PadInput8003B800 { u8 pad0[0x28]; u32 pressed; u8 pad2C[0x14]; } PadInput8003B800;
 extern PadInput8003B800 padStates[];
 typedef struct Player8003B800 { u16 flags; s16 f2; s16 index; s16 state; s32 f8; s32 color; s32 f10; s32 playTime; s32 stateTime; u8 pad1C[0x154]; } Player8003B800;
 typedef struct Game8003B800 { s32 flags; u8 pad4[8]; s32 phase; s32 mode; u8 pad14[0x90]; Player8003B800 players[4]; } Game8003B800;
-s32 gameCountJoined(s32 arg0);
-void gameSetWinner(u16 *arg0, s32 arg1);
-void playerDraw(void *arg0, int arg1);
 extern void playerUpdate();
 extern void *memset(void *, int, u32);
-extern void textPutPos(s16, s16);
-extern void textPutColor(u32);
 s32 sprintf(char *s, const char *fmt, ...);
-extern void playerLose(s32, s32);
-void chrInitHit(void *arg0);
-s32 hitUpdate(void *arg0_, s32 arg1);
-void chrEnableCollision(u8 *arg0, s32 arg1);
-void bodyPushApart(void *a_, s32 arg1);
-void wallUpdate(void *a_, s32 arg1);
-void lifeInit(void *arg0);
-s32 lifeUpdate(void *arg0, s32 arg1);
-void gaugeAddMiss(char *arg0);
-void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5);
-void moveInit(u8 *arg0);
 typedef struct F3A254Sub { char pad[0x2C4]; char *unk2C4; } F3A254Sub;
 typedef struct F3A254Obj {
     char pad0[0x38]; F3A254Sub *unk38; char pad3C[0x6C]; f32 a8; char padAC[0xC]; f32 b8; char padBC[0xC]; f32 c8;
@@ -91,19 +51,7 @@ typedef struct F3A254Peer { char pad[0x108]; F3A254Obj *unk108; } F3A254Peer;
 typedef struct F3A254 {
     char pad0[0x38]; F3A254Peer *unk38; char pad3C[0xCC]; F3A254Obj *unk108; char pad10C[0x28]; s32 unk134;
 } F3A254;
-void moveApply(s32 arg0);
-void moveStoreDelta(void *arg0);
-void moveUpdatePos(char *arg0, s32 arg1);
-void moveUpdateTarget(void *self, int unused);
-void moveUpdateTurn(void *arg0, s32 arg1);
-void moveUpdateJump(void *arg0);
-void moveCheckLanding(u8 *arg0, s32 arg1);
-void moveUpdateSpeed(void *arg0);
 void moveSnapToEnemy(F3A254 *arg0);
-void inputInit(u8 *arg0);
-void inputUpdateTimers(void *arg0, int arg1);
-void inputUpdateHistory(void *p, int unused);
-void inputUpdate(void *arg0, int arg1);
 void playerStartGame(void *arg0, int arg1) {
     char *p = arg0;
     *(s32 *)(p + 0x14) = 0;
@@ -133,12 +81,6 @@ void playerStartGame(void *arg0, int arg1) {
 extern char lbl_8017ED68[];
 extern char lbl_8017EF04[];
 extern char lbl_8017EF1C[];
-void textPutFlagsOr(u32);
-void textPutColor(u32);
-void textPutSize(u8, u8);
-void textPutPos(s16, s16);
-void textPutString(const char *);
-void textPutFlagsAnd(u32);
 void playerDrawWins(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     char buf[256];
     char *str = lbl_8017ED68;
@@ -475,7 +417,6 @@ void playerJoin(void *arg0, int arg1) {
     }
 }
 
-void cpuAddLevel(s32, s32);
 void playerContinue(void *arg0, s32 arg1) {
     char *p = arg0;
     s32 *g = (s32 *)&gameWork;
@@ -510,7 +451,6 @@ void playerContinue(void *arg0, s32 arg1) {
 }
 
 extern char lbl_801FE108;
-void gameGotoGameOver(s32);
 void playerLose(s32 arg0, s32 arg1) {
     s32 r;
     s16 st = *(s16 *)(arg0 + 6);
@@ -521,10 +461,10 @@ void playerLose(s32 arg0, s32 arg1) {
             r = rankingFind((void *)arg0, 1);
             if (*(s8 *)optionData == 0) {
                 if (r >= 0) {
-                    rankingInsert(r, arg0, &lbl_801FE108, 1);
+                    rankingInsert(r, (u8 *) arg0, (u8 *) &lbl_801FE108, 1);
                 }
             } else if (r >= 0) {
-                rankingInsert(r, arg0, optionData, 1);
+                rankingInsert(r, (u8 *) arg0, (u8 *) optionData, 1);
             }
             /* fallthrough */
         case 6:
@@ -750,7 +690,7 @@ void playerUpdate(Player8003B800 *p) {
     }
 }
 
-void chrInitWork(s32 *p, s16 *q, s32 arg2) {
+void chrInitWork(s32 *p, s16 *q, s32 arg2, s32 unused3) {
     p[0] = 1;
     p[2] = 0;
     p[3] = 0;
@@ -803,16 +743,12 @@ void chrInitWork(s32 *p, s16 *q, s32 arg2) {
 }
 
 void *chrCreateForPlayer(s16 *arg0, s32 arg1) {
-    extern void assetSetDefaultFlags(s32);
-    extern void assetMakePath(void *, s32, s32, s32, s32, void *);
-    extern void chrInitWork(void *, void *, void *, s32);
-    extern void *scrCreate(void *, s32, s32);
     extern void *memset(void *, int, u32);
     extern s32 lbl_801FE110;
     u8 sp10[0x100];
     u8 *r31;
     u8 *r30;
-    assetMakePath(sp10, 1, arg0[5], 0, 0, &lbl_801FE110);
+    assetMakePath((char *) sp10, 1, arg0[5], 0, 0, (char *) &lbl_801FE110);
     if (arg0[5] == 0) {
         return NULL;
     }
@@ -830,7 +766,7 @@ void *chrCreateForPlayer(s16 *arg0, s32 arg1) {
         assetSetDefaultFlags(0x20002000);
         break;
     }
-    r30 = scrCreate(sp10, 0xD, 0);
+    r30 = scrCreate((s32) sp10, 0xD, 0);
     assetSetDefaultFlags(0);
     if (r30 == NULL) {
         return r30;
@@ -839,20 +775,17 @@ void *chrCreateForPlayer(s16 *arg0, s32 arg1) {
     memset(r31, 0, 0x82C);
     ((u8 **)((u8 *)&gameWork + 0x668))[arg0[2]] = r31;
     *(u8 **)((u8 *)arg0 + 0x28) = r31;
-    chrInitWork(r31, arg0, r30, arg1);
+    chrInitWork((s32 *) r31, arg0, (s32) r30, arg1);
     return r30;
 }
 
 void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    extern void assetMakePath(void *, s32, s32, s32, s32, void *);
-    extern void *scrCreate(void *, s32, s32);
-    extern void chrInitWork(void *, s32, void *, s32);
     extern s32 lbl_801FE110;
     extern void *memset(void *, int, u32);
     u8 sp24[0x100];
     u8 *r24;
     u8 *r23;
-    assetMakePath(sp24, 1, arg2, 0, 0, &lbl_801FE110);
+    assetMakePath((char *) sp24, 1, arg2, 0, 0, (char *) &lbl_801FE110);
     if (arg2 == 0) {
         return NULL;
     }
@@ -870,7 +803,7 @@ void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 
         assetSetDefaultFlags(0x20002000);
         break;
     }
-    r23 = scrCreate(sp24, 0xD, 0);
+    r23 = scrCreate((s32) sp24, 0xD, 0);
     assetSetDefaultFlags(0);
     if (r23 == NULL) {
         return r23;
@@ -878,7 +811,7 @@ void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 
     r24 = *(u8 **)(*(u8 **)(r23 + 0x18) + 0x50);
     memset(r24, 0, 0x82C);
     ((u8 **)((u8 *)&gameWork + 0x668))[arg0] = r24;
-    chrInitWork(r24, 0, r23, 0);
+    chrInitWork((s32 *) r24, 0, (s32) r23, 0);
     *(s32 *)(r24 + 4) = arg0;
     *(s32 *)(r24 + 0xC) = arg6;
     *(s32 *)(r24 + 0x10) = arg1;
@@ -891,15 +824,6 @@ void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 
 }
 
 void chrInitRound(u8 *p, s32 arg1) {
-    void inputInit(u8 *, s32);
-    void chrClearState(u8 *, s32);
-    void lifeInit(u8 *, s32);
-    void chrInitHit(u8 *, s32);
-    void cpuCreate(u8 *, s32);
-    void cmdSetScript(u8 *, s32);
-    void cmdSetList(u8 *, s32);
-    void moveInit(u8 *, s32);
-    void chrSetForm(u8 *, s32);
     if (arg1 == 0) {
         *(s32 *)(p + 0x20) = 0;
     } else if (*(u32 *)(p + 0x134) & 0x8000) {
@@ -913,10 +837,10 @@ void chrInitRound(u8 *p, s32 arg1) {
     }
     *(u32 *)p &= 0x206007;
     inputInit(p, arg1);
-    chrClearState(p, arg1);
+    chrClearState((int *) p, arg1);
     lifeInit(p, arg1);
     chrInitHit(p, arg1);
-    cpuCreate(p, arg1);
+    cpuCreate((s32 *) p, arg1);
     if (!(*(u32 *)p & 4)) {
         cmdSetScript(p, 0);
         cmdSetList(p, 0);
@@ -949,14 +873,7 @@ void chrInitRound(u8 *p, s32 arg1) {
     *(u32 *)p |= 4;
 }
 
-extern void moveUpdateTarget(void *, int);
-extern void inputUpdate(void *, int);
-extern void inputUpdateTimers(void *, int);
-extern void inputUpdateHistory(void *, int);
-extern void chrUpdateInputTimers(void *, int);
-extern void cmdUpdate(void *, int);
 extern void spAtkUpdate(void *, int);
-extern s32 chrCheckGround();
 void chrUpdateInput(u8 *arg0) {
     u32 *p;
     int i;
@@ -977,16 +894,7 @@ void chrUpdateInput(u8 *arg0) {
     *(u32 *)arg0 &= ~0x200;
 }
 
-extern void chrPlayDamageVoice(void *, s32, s32);
-extern s32 lifeUpdate(void *, s32);
-extern void moveUpdateTurn(void *, s32);
-extern void throwUpdate(void *, s32);
 void chrUpdateAction(void *arg0) {
-    M2C_UNK chrDecideAction(void *, M2C_UNK);
-    M2C_UNK chrPlayDamageVoice(void *, s32, s32);
-    s32 lifeUpdate(void *, M2C_UNK);
-    M2C_UNK moveUpdateTurn(void *, M2C_UNK);
-    M2C_UNK throwUpdate(void *, M2C_UNK);
     s32 temp_r31;
     s32 temp_r30;
 
@@ -1001,16 +909,11 @@ void chrUpdateAction(void *arg0) {
 }
 
 void chrUpdateMotion(u32 *arg0) {
-    extern void chrUpdateTimers(u32 *, s32);
-    extern void gaugeAddMiss(u32 *, s32);
-    extern void moveApply(u32 *, s32);
-    extern void moveUpdateJump(u32 *, s32);
-    extern void moveUpdateSpeed(u32 *, s32);
-    chrUpdateTimers(arg0, 0);
-    gaugeAddMiss(arg0, 0);
+    chrUpdateTimers((u8 *) arg0, 0);
+    gaugeAddMiss((char *) arg0, 0);
     moveUpdateSpeed(arg0, 0);
     moveUpdateJump(arg0, 0);
-    moveApply(arg0, 0);
+    moveApply((s32) arg0, 0);
     *arg0 &= ~0x400;
 }
 
@@ -1018,7 +921,6 @@ void chrUpdateModel(void *p, s32 arg1) {
     typedef struct F3D3A4 {
         char pad0[4]; s32 index; char pad8[0x100]; u32 *model; char pad10C[0x1C]; u32 moveSetFlags; char pad12C[8]; u32 effectFlags;
     } F3D3A4;
-    extern void moveStoreDelta();
     F3D3A4 *arg0 = p;
     s16 var_r4;
     if (arg1 == 0) {
@@ -1046,9 +948,6 @@ void chrUpdateModel(void *p, s32 arg1) {
     }
 }
 
-extern s32 hitUpdate(void *, s32);
-extern void bodyPushApart(void *, s32);
-extern void wallUpdate(void *, s32);
 void chrUpdateContact(u8 *a) {
     extern void moveSnapToEnemy();
     u8 *b = *(u8 **)(a + 0x38);

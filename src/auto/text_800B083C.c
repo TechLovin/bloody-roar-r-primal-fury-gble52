@@ -1,5 +1,18 @@
 /* 0x800B083C-0x800B3848. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_80017E34.h"
+#include "auto/text_800393D8.h"
+#include "auto/text_80042844.h"
+#include "auto/text_800B083C.h"
+#include "auto/text_800BBB4C.h"
+#include "game/d_put.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/lobj.h"
+#include "sysdolphin/baselib/perf.h"
 
 extern u8 gobjKindJObj;
 extern f32 PSVECMag(void *);
@@ -24,53 +37,31 @@ static inline f32 fabs_bits(f32 v) {
     return v;
 }
 
-extern u16 inputMapButtons(void *, s32);
 typedef struct BufState { u32 flags; u32 *data; s32 count; u16 hi; u16 lo; s32 pos; s32 rem; } BufState;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 typedef struct LblEnt { f32 v0, v1, v2, v3; } LblEnt;
 typedef struct LblObj { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8 layer; s16 delay; u16 hold; LblEnt e[4]; } LblObj;
 typedef struct LblObjB { s32 state; s16 active; u16 flags; u16 unk8; u8 done; u8 layer; u16 delay; u16 hold; LblEnt e[4]; } LblObjB;
 typedef struct Node800B { u8 pad0[8]; struct Node800B *next; u8 padC[4]; struct Node800B *child; } Node800B;
-void spriteBeginCentered(s16 arg0, s32 arg1);
-void spriteCurSetPos(s16 arg0, s16 arg1);
-void spriteCurSetSize(s16 arg0, s16 arg1);
-void spriteCurClear(void);
 typedef struct Seq800B { u32 flags; u32 *data; s32 count; u16 wait; u16 val; s32 last; s32 idx; } Seq800B;
 typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 extern u8 gobjKindLObj;
-extern s32 HSD_LObjLoadDesc(void *);
 extern u32 padAll[];
 extern f32 *sinTable;
 extern char mainHeap[];
 extern int heapAlloc();
 extern s16 pauseState[];
-extern void HSD_JObjAnimAll(void *);
-s32 mathAtan2(f32 x, f32 y);
 extern f32 *sinTable;
 extern f32 *sinTable;
 extern s16 dbgOptions[];
-void frameDraw(void);
 int heapAlloc();
-void taskRun(void *arg0);
-void taskDelete();
-void padUpdate(void);
-extern s32 HSD_JObjLoadJoint(s32);
-extern void *HSD_JObjGetDObj(void);
 extern u8 saveData[];
 extern u8 saveData[];
 extern s16 dbgOptions[];
-extern void fadeSetFlags(s16);
 extern u8 padStates[];
-extern void fadeStart(s16, u16);
-extern void fadeFromTo(u32, f32, f32, f32);
 extern f32 PSVECMag(void *);
-u16 inputMapButtons(void *p, s32 arg1);
 f32 PSVECMag(void *);
-void fightCamOrbit(s32 arg0, f32 farg0, f32 farg1);
-void fightCamDolly(s32 arg0, f32 farg0, f32 farg1);
 void fightCamPan(s32 arg0, f32 farg0, f32 farg1);
-extern s32 camGetAngleY();
-s32 camGetAngleY(s32 unused);
 typedef struct RunBuf {
     u32 flags;
     u32 *data;
@@ -83,49 +74,6 @@ typedef struct RunBuf {
 extern u8 gobjKindJObj;
 extern u8 gobjKindLObj;
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-void spriteBeginCentered(s16 arg0, s32 arg1);
-void spriteCurFlagsOr(s32 a);
-void spriteCurSetScale(f32 farg0);
-void spriteCurSetRotZ(f32 farg0);
-extern s32 objListLoadJObj();
-extern void taskDelete();
-void fadeStart(s16, u16);
-void fadeSetHold(s16);
-void fadeTo(u32, f32, f32);
-void fadeFromTo(u32, f32, f32, f32);
-void fadeSetLayer(s8);
-void fadeFlagsOr(s32);
-u8 fadeGetDone(void);
-u16 fadeGetHold(void);
-extern void mtxGetTrans(void *, void *);
-extern s32 jobjGetMtx(s32);
-extern s32 padAdjustWrapV(s32 *, s32, s32);
-extern s32 padSetFlagOnPress(u32 *, u32, u32);
-extern s32 padClearFlagOnPress(u32 *, u32, u32);
-extern s32 testMenuDraw(u8 *);
-extern void testCamSetTarget(void *, void *);
-extern void testCamControl(s32, s32);
-extern void testMenuInit(s32 *, s32, s16, s16);
-extern s32 padAdjustWrapH(s32 *, s32, s32);
-extern s32 gobjFreeByClass(s32);
-extern void fadeRun(void);
-void spriteBeginCentered(s16 arg0, s32 arg1);
-void spriteCurFlagsOr(s32 a);
-void spriteCurSetTexFlags(s8 arg0);
-void spriteCurSetPos(s16 arg0, s16 arg1);
-void spriteCurSetSize(s16 arg0, s16 arg1);
-void spriteCurSetRGB(u8 arg0, u8 arg1, u8 arg2);
-void spriteCurSetAlpha(u8 arg0);
-void spriteCurSetScale(f32 farg0);
-void spriteCurSetRotZ(f32 farg0);
-void spriteCurClear(void);
-void textFlagsAnd(u32 arg0);
-void textFlagsOr(u32 arg0);
-extern void fn_800B1104(void);
-extern s32 objListLoadCObj(char *, s32, s32);
-void primRender(char *arg0);
-void mtxGetAxis(void *, u8, void *);
-extern void vecZero(f32 *);
 extern void PSMTXMultVec(void *, f32 *, f32 *);
 void vecZero(f32 *v) {
     v[0] = v[1] = v[2] = 0.0f;
@@ -210,7 +158,6 @@ void vecClampYZ(f32 *arg0, f32 *arg1, f32 lo, f32 hi) {
 }
 
 void vecTruncDecimals(void *arg0, s32 arg1, void *arg2) {
-    f32 truncDecimals(s32, f32);
     M2C_FIELD(arg2, f32 *, 0) = truncDecimals(arg1, M2C_FIELD(arg0, f32 *, 0));
     M2C_FIELD(arg2, f32 *, 4) = truncDecimals(arg1, M2C_FIELD(arg0, f32 *, 4));
     M2C_FIELD(arg2, f32 *, 8) = truncDecimals(arg1, M2C_FIELD(arg0, f32 *, 8));
@@ -352,7 +299,6 @@ static inline f32 sqrtf_inline(f32 d) {
 }
 
 void vecDirToAngleDeg(f32 *arg0, f32 *arg1) {
-    extern s32 mathAtan2(f32, f32);
     f32 y = arg1[1];
     arg0[1] = 0.0054931640625f * (f32) mathAtan2(arg1[2], y);
     arg0[0] = 0.0054931640625f * (f32) mathAtan2(arg1[0], sqrtf_inline(y * y + arg1[2] * arg1[2]));
@@ -508,12 +454,11 @@ static inline void reportRefCount(void *o) {
 }
 
 static inline void countMObjs(N12B8 *jobj) {
-    extern N12B8 *HSD_JObjGetDObj(void *);
     extern s32 jobjCountDObjs;
     extern s32 jobjCountMObjs;
     N12B8 *dobj;
 
-    for (dobj = HSD_JObjGetDObj(jobj); dobj != NULL; dobj = HSD_DObjGetNext(dobj)) {
+    for (dobj = (N12B8 *) HSD_JObjGetDObj(jobj); dobj != NULL; dobj = HSD_DObjGetNext(dobj)) {
         N12B8 *mobj;
 
         jobjCountDObjs += 1;
@@ -525,9 +470,8 @@ static inline void countMObjs(N12B8 *jobj) {
 }
 
 static inline void countDObjs(N12B8 *jobj) {
-    extern N12B8 *HSD_JObjGetDObj(void *);
     extern s32 jobjCountDObjs;
-    N12B8 *dobj = HSD_JObjGetDObj(jobj);
+    N12B8 *dobj = (N12B8 *) HSD_JObjGetDObj(jobj);
 
     if (dobj != NULL) {
         jobjCountDObjs += 1;
@@ -538,8 +482,6 @@ static inline void countDObjs(N12B8 *jobj) {
 }
 
 void jobjCountTree(N12B8 *arg0, s32 arg1) {
-    extern s32 HSD_JObjGetFlags(void *);
-    extern void strcatFlagNames(void *, s32, s32);
     extern s32 lbl_80197350[];
     typedef struct { u8 d[0x100]; } Blk;
     extern Blk lbl_8017A208;
@@ -568,7 +510,7 @@ void jobjCountTree(N12B8 *arg0, s32 arg1) {
         s32 names;
         countDObjs(arg0);
         names = lbl_80197350[0];
-        strcatFlagNames(&buf, names, HSD_JObjGetFlags(arg0));
+        strcatFlagNames((s32) &buf, (s32 *) names, HSD_JObjGetFlags(arg0));
         break;
     }
     case 0xFF:
@@ -624,7 +566,7 @@ void strcatFlagNames(s32 arg0, s32 *arg1, u32 arg2) {
     }
 }
 
-void testMenuInit(s32 *p, s32 arg1, s16 arg2, s16 arg3) {
+void testMenuInit(s32 *p, void *arg1, s16 arg2, s16 arg3) {
     extern f32 lbl_802011B8;
     f32 f;
     *(s16 *)((char *)p + 8) = arg2;
@@ -641,7 +583,7 @@ void testMenuInit(s32 *p, s32 arg1, s16 arg2, s16 arg3) {
     ((f32 *)p)[32] = f;
     p[33] = 0; p[34] = 0; p[35] = 0; p[36] = 0;
     p[37] = 0; p[38] = 0; p[39] = 0; p[40] = 0;
-    p[41] = arg1;
+    p[41] = (s32) arg1;
 }
 
 s32 padAdjustWrapV(s32 *arg0, s32 arg1, s32 arg2) {
@@ -802,7 +744,7 @@ void fadeFromTo(u32 arg0, f32 farg0, f32 farg1, f32 farg2) {
     }
 }
 
-void fadeSetLayer(s8 arg0) {
+void fadeSetLayer(u8 arg0) {
     extern u8 *fadeCur;
     u8 *p = fadeCur;
     if (p != NULL) {
@@ -818,7 +760,7 @@ void fadeSetFlags(s16 arg0) {
     }
 }
 
-void fadeFlagsOr(s32 arg0) {
+void fadeFlagsOr(s16 arg0) {
     extern u8 *fadeCur;
     u8 *p = fadeCur;
     if (p != NULL) {
@@ -826,7 +768,7 @@ void fadeFlagsOr(s32 arg0) {
     }
 }
 
-void fadeFlagsAnd(s32 arg0) {
+void fadeFlagsAnd(s16 arg0) {
     extern u8 *fadeCur;
     u8 *p = fadeCur;
     if (p != NULL) {
@@ -853,7 +795,6 @@ u8 fadeGetDone(void) {
 }
 
 extern u8 *fadeCur;
-void taskRun();
 u16 fadeGetHold(void) {
     u8 *p = fadeCur;
     if (p != NULL) {
@@ -863,9 +804,7 @@ u16 fadeGetHold(void) {
 }
 
 extern u8 *fadeCur;
-void taskRun(void);
 void fadeRun(void) {
-    extern void taskRun(u8 *);
     extern u8 *fadeCur;
     if (fadeCur != NULL) {
         taskRun(fadeCur);
@@ -988,7 +927,6 @@ void testCamSetTarget(void *arg0, void *arg1) {
 }
 
 void testCamControl(s32 arg0, s32 arg1) {
-    extern void fightCamOrbit(s32, f32, f32);
     extern void fightCamDolly(s32, void *, f32, f32, f32);
     extern void fightCamPan(s32, f32, f32);
     s32 obj = arg0;
@@ -1063,26 +1001,10 @@ extern char lbl_801FED48[4];
 extern char lbl_801FED4C[4];
 extern char lbl_801FED50[4];
 extern u8 sysWork[];
-s32 dbgPrintf(const char *fmt, ...);
-s32 dbgPrintfColor(s32 arg0, const char *fmt, ...);
-void dbgSetPos(s32 arg0, s32 arg1, s32 arg2);
-void spriteBegin(s32 arg0, s32 arg1);
-void spriteCurSetColor(s32 arg0);
-void spriteCurSetUV(f32 *arg0);
-s32 texIdAdd(u32 arg0, u16 arg1);
-s32 txgLoad(char *arg0, s32 arg1);
-s32 hostSelectFile(char *arg0, char *arg1, s32 arg2);
-s32 dvdSelectFile(char *arg0, char *arg1, s32 arg2);
-void fileSelectFree(void);
 
 s32 testTxgTask(TexTest *obj, u32 arg1) {
     extern u32 *texIdFind(u16);
-    extern TexInfo *texIdGetTexture(u16, u32);
-    extern void spriteBeginCentered(u16, s32);
     extern void spriteCurSetTex(u8, u8, u8);
-    extern void spriteCurSetTexFlags(s32);
-    extern void spriteCurSetPos(s32, s32);
-    extern void spriteCurSetSize(s32, s32);
     char *str = lbl_80196DD0;
     u16 *no = &obj->no;
     s16 *idx = &obj->idx;
@@ -1211,7 +1133,7 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
             }
         }
         if (tex != NULL) {
-            info = texIdGetTexture(*no, *idx);
+            info = (TexInfo *) texIdGetTexture(*no, *idx);
             s0 = (f32)uv->x / (f32)info->width;
             t0 = (f32)uv->y / (f32)info->height;
             s1 = (f32)(uv->x + size->x) / (f32)info->width;
@@ -1292,8 +1214,8 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
             if (padAll[9] & 0x100) {
                 if (padAll[10] & 0x400) {
                     *timer = 0xB4;
-                    if (dvdSelectFile(name, lbl_801FED50, 0x10) != 0) {
-                        file = txgLoad(name, 0x800);
+                    if (dvdSelectFile(name, (s32) lbl_801FED50, 0x10) != 0) {
+                        file = txgLoad((s32) name, 0x800);
                         if (file != 0) {
                             for (*no = 1; texIdAdd(file, *no) == 2; (*no)++) {
                             }
@@ -1304,8 +1226,8 @@ s32 testTxgTask(TexTest *obj, u32 arg1) {
                     }
                 } else if (padAll[10] & 0x200) {
                     *timer = 0xB4;
-                    if (hostSelectFile(name, lbl_801FED50, 0x10) != 0) {
-                        file = txgLoad(name, 0x800);
+                    if (hostSelectFile(name, (s32) lbl_801FED50, 0x10) != 0) {
+                        file = txgLoad((s32) name, 0x800);
                         if (file != 0) {
                             for (*no = 1; texIdAdd(file, *no) == 2; (*no)++) {
                             }
@@ -1596,7 +1518,6 @@ u32 keyRecRead(Seq800B *s) {
     return ret;
 }
 
-extern u16 inputMapButtons(void *, s32);
 u32 inputMapMirror(BufState *s, char *arg1, s32 arg2) {
     s32 pad[2];
     s32 neg = 0;
@@ -1672,9 +1593,9 @@ s32 objListLoadCObj(char *arg0, s32 arg1, s32 arg2) {
     return r;
 }
 
-s32 objListLoadLObj(void) {
+s32 objListLoadLObj(void *unused0) {
     void *u;
-    s32 r = HSD_LObjLoadDesc(u);
+    s32 r = (s32) HSD_LObjLoadDesc(u);
     if ((&objListCounts)[1] < 0x80) {
         objLists[0x100 + (&objListCounts)[1]] = r;
         (&objListCounts)[1]++;
@@ -1688,9 +1609,8 @@ void lightDescSet(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_FIELD(arg0, s32 *, 0x18) = arg3;
 }
 
-s32 objListLoadJObj(void) {
-    s32 HSD_JObjLoadJoint();
-    s32 r = HSD_JObjLoadJoint();
+s32 objListLoadJObj(s32 unused0) {
+    s32 r = (s32) HSD_JObjLoadJoint();
     if ((&objListCounts)[2] < 0x80) {
         objLists[0x200 + (&objListCounts)[2]] = r;
         (&objListCounts)[2]++;
@@ -1700,10 +1620,6 @@ s32 objListLoadJObj(void) {
 
 u8 testFrameWait(void) {
     s32 HSD_PadGetRawQueueCount();
-    void HSD_PerfInitStat();
-    void HSD_PerfSetStartTime();
-    void HSD_PerfSetTotalTime();
-    void hostUpdate();
     extern s16 dbgOptions[];
     u8 r;
 
@@ -1725,12 +1641,6 @@ u8 testFrameWait(void) {
 
 void testFrameStart(void) {
     s32 HSD_PadGetRawQueueCount();
-    void HSD_PerfInitStat();
-    void HSD_PerfSetStartTime();
-    void HSD_PerfSetTotalTime();
-    void hostUpdate();
-    void padUpdate();
-    void frameDraw();
     extern s16 dbgOptions[];
 
     if (dbgOptions[0] != 0) {

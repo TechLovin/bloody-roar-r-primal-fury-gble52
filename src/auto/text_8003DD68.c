@@ -1,9 +1,15 @@
 /* 0x8003DD68-0x800415EC. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_80013C70.h"
+#include "auto/text_80022F58.h"
+#include "auto/text_8003B800.h"
+#include "auto/text_8003DD68.h"
+#include "auto/text_8008DFB4.h"
+#include "sysdolphin/baselib/random.h"
 
 typedef struct E800410A0 { s16 w[6]; } E800410A0;
 typedef struct C800410A0 { u8 pad0[0x10]; s16 f10; u8 pad1[0x22]; s16 idx; u8 pad2[0x18]; s32 f50; u8 pad3[0x58]; E800410A0 e[1]; } C800410A0;
-extern u32 HSD_Rand();
 
 #define FN_CP(d, s, n) do { u32 _n = (n); void *_s = (s); memcpy((d), _s, _n); } while (0)
 
@@ -55,21 +61,13 @@ static inline void cp8003F018r(void *dst, void *src, u32 n) {
 
 #define RP(p, o) (*(u8 **)((u8 *)(p) + (o)))
 
-void chrClearThrow(void *);
-void chrClearJpAtk(void *);
-void chrClearSpAtk(u8 *);
-void seSetModelSounds(s32 arg0);
 typedef struct { u8 pad0[0x48]; void *model0; u8 pad1[0x2C]; void *model1; u8 pad2[0x2C]; void *model2; u8 pad3[0x2C]; void *model3; } FnObjA;
 typedef struct { u8 pad0[0x10]; void *model0; void *model1; void *model2; void *model3; void *model4; void *model5; u8 pad1[0x84]; f32 animFrame; } FnObjB;
 typedef struct { u8 pad[0xA0]; struct { u32 v, b, c; } ent[1]; } R_8004082C;
 typedef struct E40EF0 { s32 a; s16 b[4]; } E40EF0;
 typedef struct O40EF0 { u8 pad[0xac]; E40EF0 e[8]; } O40EF0;
 extern void opponentsInit();
-extern void opponentsInitArcade(void *);
-extern void opponentsInitSurvival(void *);
-extern void opponentsInitTimeAttack(void *);
 extern void opponentsInitTeamBattle();
-extern void opponentsInitOther(void *);
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 typedef struct S8003E6FCSrc {
@@ -98,7 +96,6 @@ typedef struct PlSt { u8 pad0[4]; s16 index; u8 pad6[4]; s16 chr; u8 padC[0x10];
 typedef struct GMode { u8 pad0[0x10]; s32 mode; u8 pad14[0x2C]; s32 opponentCount; u8 pad44[0x18]; s32 f5C; u8 pad60[0x14]; s32 f74[16]; u8 padB4[0x5D8]; s32 debugOn; } GMode;
 typedef struct StageTbl { s16 a[8]; s16 b[8]; s16 c[12]; s16 d[14]; s16 e[16]; s16 f[12]; s16 g[12]; s16 h[12]; s16 i[12]; } StageTbl;
 typedef struct PadSys { u8 pad0[0x28]; u32 unlocks2; } PadSys;
-void opponentsSetCurrent();
 extern StageTbl lbl_8017F0A0;
 static s16 sTbl_8017F0A0[7] = { 1, 2, 3, 4, 5, 6, 7 };
 static s16 sTbl_8017F0B0[8] = { 1, 2, 3, 4, 5, 6, 7, 8 };
@@ -120,11 +117,9 @@ static s16 sTbl_8017F18C[8][16] = {
     { 3, 6, 8, 9, 10, 11, 12, 14, 15, 15, 15 },
     { 4, 8, 10, 12, 14, 15, 15, 15, 15, 15, 15 },
 };
-extern void gameFixOpponent();
 extern void strcpy(void *, u32 *);
 extern char mainHeap[];
 extern int heapAlloc();
-s32 *taskCreate(s32, void *, s32);
 extern s16 optionData[];
 extern s16 pauseState[];
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
@@ -134,40 +129,17 @@ typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *s
 void heapFree();
 int heapAlloc();
 void *heapAllocEnd(char *heap, s32 size);
-s32 heapGetBlockSize(void *arg0, s32 arg1);
-s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-void taskDelete();
-void padFlush();
-extern s32 heapGetBlockSize(void *, s32);
 extern void heapFree(void *, s32);
 
 struct EOwner;
 void modelUpdateAll(EOwner *p);
-s32 modelReqAnimAt(void *arg0, f32 arg1);
 void colSetEnable(s32 a0, s32 arg1);
 extern u8 saveData[];
 void *memcpy(void *, const void *, unsigned long);
 extern u8 saveData[];
 extern s16 optionData[];
 void *memcpy(void *, const void *, unsigned long);
-extern void cpuInitLevel();
-extern s32 fn_80024928();
-void gameFixOpponent();
-extern s32 rankingFind(void *, s32);
-extern void rankingInsert();
-s32 opponentIsFinal(void);
-s32 fn_80024928(void);
 extern u8 padStates[];
-extern s32 fn_8003FFA8(s32);
-extern s32 fn_8003E2E0(void *);
-extern void cpuUpdateLevel(s32, s32);
-s32 fn_8003FFA8(s32 arg0);
-s32 fn_8003FFD4(void);
-s32 fn_8003FFD4();
-extern void replayStart(s32, s32);
-extern s32 replayState(s32);
-void cpuAddLevel(s32, s32);
-void chrUpdateModel(void *p, s32 arg1);
 void rankingInitTable(void *arg0, s32 arg1) {
     extern s32 rankingCount;
     extern u32 lbl_801FE120;
@@ -198,7 +170,6 @@ void rankingInitTable(void *arg0, s32 arg1) {
 void rankingInit(s32 arg0) {
     extern s32 rankingCount;
     extern s32 rankingFirst;
-    extern void rankingInitTable(void *, s32);
     rankingCount = 0xA;
     rankingFirst = 0;
     rankingInitTable(saveData + 0xEC, 0);
@@ -359,7 +330,6 @@ typedef struct {
 } E3E358Work;
 
 
-extern s32 replayTask(s32 *, u32);
 
 void replayInit(s32 *arg0, s32 arg1) {
     extern E3E358Work replayData;
@@ -447,7 +417,6 @@ s32 fn_8003E648(s32 arg0) {
     return 0;
 }
 
-extern void replayUpdate(s32);
 s32 replayTask(s32 *arg0, u32 arg1) {
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -843,7 +812,6 @@ s32 replayAlloc(void) {
     return 0;
 }
 
-void replaySaveState(s32, s32, s32, s32);
 void replayUpdate(s32 arg0) {
     extern s32 replayCtrl[];
     s32 *p = replayCtrl;
@@ -884,7 +852,7 @@ void replayUpdate(s32 arg0) {
     }
 }
 
-u16 replayInput(s32 a, u16 v) {
+u16 replayInput(s32 a, u16 v, s32 unused2) {
     extern s32 replayCtrl[];
     extern u16 *replayBuffers[2];
     s32 *p = replayCtrl;
@@ -932,7 +900,6 @@ u16 replayInput(s32 a, u16 v) {
 
 void replayPrepare(s32 arg0) {
     extern s32 replayData[];
-    extern void replaySaveAll(s32, s32, s32, s32);
     extern void replayAlloc(s32, void *);
     s32 *p = replayData + 0x104;
     s32 a, b;
@@ -965,9 +932,8 @@ void replayStop(s32 arg0) {
 }
 
 void replayStart(s32 arg0, s32 arg1) {
+    extern void padFlush(); /* used differently here than in its header */
     extern u8 replayData[];
-    extern void replaySaveAll(s32, s32, s32, s32);
-    extern s32 replayLoadState(s32, s32);
     u8 *b = replayData;
     s32 *g = (s32 *)(b + 0x410);
     g[0] = 3;
@@ -1004,16 +970,13 @@ void replayStart(s32 arg0, s32 arg1) {
     padFlush(0);
 }
 
-extern s32 replayLoadAll(s32, s32);
-extern s32 replayLoadState(s32, s32);
-extern u32 HSD_Rand();
 extern s16 lbl_8017F0F4[16];
-void randShuffle();
 
 E3E358Entry replayData[5];
 E3E358Ctrl replayCtrl;
 
 void replayRestart(s32 arg0, s32 arg1) {
+    extern void padFlush(); /* used differently here than in its header */
     E3E358Entry *entries = replayData;
     E3E358Ctrl *ctrl = &replayCtrl;
     ctrl->unk0[0] = 3;
@@ -1054,6 +1017,7 @@ void fn_8003FF2C(s32 arg0) {
 }
 
 void replayEnd(void) {
+    extern void padFlush(); /* used differently here than in its header */
     s32 pad[2];
     replayCtrl.unk0[0] = 0;
     replayCtrl.unk0[3] = replayLoadAll(4, 0);
@@ -1277,7 +1241,7 @@ void opponentsInitArcade(void *arg) {
     a->ent[g->opponentCount - 1].flags |= 6;
 }
 
-void opponentsInitSurvival(void *arg) {
+void opponentsInitSurvival(void *arg, s32 unused1) {
     PlSt *a = arg;
     GMode *g = (GMode *)&gameWork;
     u32 num = 7;
@@ -1336,7 +1300,6 @@ void opponentsInitTimeAttack(void *arg) {
     a->ent[g->opponentCount - 1].flags |= 6;
 }
 
-void randShuffle();
 void opponentsInitTeam(u8 *arg0) {
     s32 *g = (s32 *)&gameWork;
     u32 *w = (u32 *)(arg0 + 0xAC) + *(s16 *)(arg0 + 0x34) * 3;
@@ -1419,7 +1382,6 @@ void opponentsInitOther(void *arg) {
     }
 }
 
-extern u32 HSD_Rand();
 void randShuffle(s16 *arg0, s32 arg1) {
     s16 *p = arg0;
     s32 i;
@@ -1451,7 +1413,7 @@ void opponentsInit(PlSt *arg0, s32 arg1) {
     }
     switch (g->mode) {
     case 2: opponentsInitArcade(arg0); break;
-    case 5: opponentsInitSurvival(arg0); break;
+    case 5: opponentsInitSurvival(arg0, arg1); break;
     case 6: opponentsInitTimeAttack(arg0); break;
     case 9: opponentsInitTeamBattle(arg0, arg1); break;
     case 0: case 1: case 3: case 4: case 7: case 8: case 10: case 11: case 12: case 13:
@@ -1460,6 +1422,7 @@ void opponentsInit(PlSt *arg0, s32 arg1) {
 }
 
 void opponentsSetCurrent(s32 arg0) {
+    extern void gameFixOpponent(); /* used differently here than in its header */
     u8 *g = (u8 *)&gameWork;
     C800410A0 *p;
     s32 cur;
@@ -1478,9 +1441,6 @@ void opponentsSetCurrent(s32 arg0) {
 }
 
 int opponentsNext(s32 arg0) {
-    extern s32 opponentIsFinal(void);
-    extern s32 fn_80024928(void);
-    extern void opponentsInitSurvival(C800410A0 *, s32);
     extern void opponentsInitTeam(C800410A0 *, s32);
     extern s16 optionData[];
     u8 *g = (u8 *)&gameWork;
@@ -1521,7 +1481,7 @@ int opponentsNext(s32 arg0) {
     return 0;
 }
 
-void cpuInitLevel(void) {
+void cpuInitLevel(s32 unused0) {
     s32 *g = (s32 *)&gameWork;
     if (g[4] == 5) {
         g[0x50 / 4] = g[0x48 / 4] * 12;

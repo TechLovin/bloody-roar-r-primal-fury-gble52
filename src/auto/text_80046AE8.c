@@ -1,5 +1,16 @@
 /* 0x80046AE8-0x80048C78. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80013C70.h"
+#include "auto/text_80042844.h"
+#include "auto/text_80046AE8.h"
+#include "auto/text_80048C78.h"
+#include "auto/text_8008DFB4.h"
+#include "game/gl_shad.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/jobj.h"
 
 extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
@@ -27,8 +38,6 @@ typedef struct OutA { s32 pad; void *mtx; } OutA;
 typedef struct LstHead { s32 pad0; s32 pad4; struct LstNode *list; struct LstEnt *res; s32 cnt; } LstHead;
 typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } LstNode;
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
-s32 taskSendAll(s32 n);
-s32 sndRequest(s32, s32, s32, s32);
 extern char btlHitWork[];
 typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
@@ -36,11 +45,10 @@ extern u8 sysWork[];
 extern s16 optionData[];
 extern s16 pauseState[];
 extern void PSMTXIdentity(void *);
-extern void __assert(void *, int, void *);
-extern void HSD_JObjSetupMatrixSub(void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
-extern char lbl_801FE128, lbl_801FE130;
+extern char lbl_801FE128;
+extern char lbl_801FE130;
 
 static inline s32 eobj_check2(EObj *o) {
     s32 r;
@@ -68,30 +76,15 @@ static inline void *cam_pos_slot(u8 **pp) {
     return p + 0x7C;
 }
 
-void vecGetYaw(void *arg0);
-s32 taskSendAll(s32 arg0);
-void modelFreeTree(u32 arg0);
-extern void modelFreeTree(u32);
 void PSMTXIdentity(void *);
-s32 modelGetAnimFrame(void *arg0, f32 *arg1, f32 *arg2);
 void colSetFree(u8 *arg0, u8 *arg1);
 void colSetEnable(s32 a0, s32 arg1);
 f32 colFindGround(char *arg0, Node17 *arg1, f32 lim);
 void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
-void modelEnableJointShadow(char *arg0, int arg1);
 extern s16 optionData[];
-extern s32 taskSendAll(s32);
-extern void *stageGetCenterMtx(void);
 extern f32 PSVECMag(void *);
-extern f32 stageGetGroundY(s32);
-extern void *stageGetCenterMtx();
 f32 PSVECMag(void *);
-extern s32 camGetAngleY();
-extern s32 camGetCObj();
-s32 camGetCObj();
-s32 camGetAngleY(s32 unused);
-f32 stageGetFighterDepth(void *arg0, s32 arg1);
-void stageInit(s32 *p) {
+void stageInit(s32 *p, s32 unused1) {
     s32 pad[4];
     p[0] = 0;
     p[1] = 0;
@@ -128,7 +121,6 @@ void stageInit(s32 *p) {
 
 void stageFree(u32 *p) {
     extern char btlHitWork[];
-    extern void modelFreeTree(u32);
     extern void colSetFree(u8 *, u8 *);
     int i;
     if (p[4] != 0) { modelFreeTree(p[4]); }
@@ -190,13 +182,12 @@ static inline void release80046D0C(char *p, Entry46D0C *e) {
 }
 
 void stageSetWalls(u8 *obj, s32 mode) {
-    extern void stageFindGround(f32 *, void *, s32);
     extern s16 optionData[];
     s32 i;
     if (*(u32 *)(obj + 0x44) != 0) {
         f32 v[3];
         set80046D0C(v, *(f32 *)(obj + 0x88), 1000.0f, *(f32 *)(obj + 0xA8));
-        stageFindGround(v, obj + 0x68, 0);
+        stageFindGround(v, (f32 *) (obj + 0x68), 0);
         *(u32 *)obj &= ~3;
         if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 8)) {
             mode = 3;
@@ -290,7 +281,7 @@ void stageShake(s32 arg0) {
     taskSendAll(0x200);
 }
 
-void fn_800470B0(s32 arg0) {
+void fn_800470B0(s32 arg0, s32 unused1) {
     *(s32 *)(sysWork + 0x60) = 6;
     *(s32 *)(sysWork + 0x64) = arg0;
     taskSendAll(0x200);
@@ -397,12 +388,12 @@ f32 stageGetGroundY(s32 unused) {
     return *(f32 *)(p + 0x68);
 }
 
-void *stageGetCenterMtx(void) {
+f32 *stageGetCenterMtx(s32 unused0) {
     u8 *p = *(u8 **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x2C);
     if (p == NULL) {
-        return sysWork;
+        return (f32 *) sysWork;
     }
-    return p + 0x7C;
+    return (f32 *) (p + 0x7C);
 }
 
 typedef struct Vec474AC { f32 x, y, z; } Vec474AC;
@@ -624,11 +615,10 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
 }
 
 void stageUpdateWalls(u8 *o, s32 arg1) {
+    extern s32 camGetCObj(); /* used differently here than in its header */
     extern s32 stageCamCObj;
     extern s32 stageCamAngle;
     extern f32 stageFighterDepth;
-    extern s32 stageBreakCreate(s32, s32 *, f32 *);
-    extern s32 stageFindGround(f32 *, f32 *, s32);
     ArO *ar = (ArO *)o;
     f32 pos[3];
     f32 a, b;
@@ -715,7 +705,7 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
         mid[0] = 0.5f * (*(f32 *)(p1 + 0x17C) - *(f32 *)(p2 + 0x17C)) + *(f32 *)(p2 + 0x17C);
         mid[1] = 0.5f * (*(f32 *)(p1 + 0x180) - *(f32 *)(p2 + 0x180)) + *(f32 *)(p2 + 0x180);
         mid[2] = 0.5f * (*(f32 *)(p1 + 0x184) - *(f32 *)(p2 + 0x184)) + *(f32 *)(p2 + 0x184);
-        stageBreakCreate((s32)o, *(s32 **)(o + 0x14), mid);
+        stageBreakCreate((char *) ((s32)o), *(s32 **)(o + 0x14), mid);
         if (r1 != 0 && r2 != 0) {
             ar->flags |= 0x10;
             ar->flags |= 0x60000;
@@ -728,7 +718,7 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
     stageFindGround(pos, (f32 *)(o + 0x68), 0);
 }
 
-void fn_80047FB8(s32 *p, s32 arg1) {
+s32 fn_80047FB8(s32 *p, s32 arg1) {
     u32 flags = p[0];
     if (flags & 0x20) {
         return;
@@ -744,7 +734,7 @@ void fn_80047FB8(s32 *p, s32 arg1) {
     }
 }
 
-s32 fn_80047FFC(void) {
+s32 fn_80047FFC(s32 unused0) {
     s32 *p = *(s32 **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x2C);
     s32 f;
     if (p == NULL) {
@@ -763,7 +753,7 @@ s32 fn_80047FFC(void) {
     return 1;
 }
 
-void fn_80048058(void) {
+void fn_80048058(s32 unused0, s32 unused1) {
 
 }
 
@@ -858,7 +848,6 @@ static inline void getCamPosArray(f32 *v) {
 }
 
 static inline s32 getDirAngle(f32 *dir) {
-    extern s32 vecGetYaw(void *);
     return ((-vecGetYaw(dir) + 0x4000) << 16) >> 16;
 }
 
@@ -983,7 +972,6 @@ s32 stageCheckWall(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern char *stageCamCObj;
     extern s32 stageCamAngle;
     extern f32 stageFighterDepth;
-    extern s32 vecGetYaw(void *);
     f32 m[3][4];
     f32 limit;
     f32 pos[3];

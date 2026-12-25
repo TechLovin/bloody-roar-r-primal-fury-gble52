@@ -1,5 +1,14 @@
 /* 0x8000B108-0x8000E92C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8000B108.h"
+#include "auto/text_8000C85C.h"
+#include "auto/text_8000DDBC.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/objalloc.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
@@ -48,10 +57,6 @@ typedef struct {
 } Unk801AA3A8;
 extern Unk801AA3A8 fileCache;
 extern s32 osHeapBlockCount;
-extern s32 aramFileSetCacheFlags(s32);
-extern s32 packOpen(void *, s32);
-extern s32 packClose(s32);
-extern void *dbgInitMemGraph(void);
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct FileReq {
     u32 flags;
@@ -84,35 +89,17 @@ extern E88 *packTable;
 extern E88 *packFound;
 extern char mainHeap[];
 extern int heapAlloc();
-extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
-extern void __assert(void *, int, void *);
 extern u8 *hsdRandSeedPtr;
 extern s16 dbgOptions[];
-u8 frameWait(void);
-void frameDraw(void);
 void heapFree();
 int heapAlloc();
 void *heapAllocEnd(char *heap, s32 size);
 void heapReport(void *arg0);
 s32 heapCountFree(void *arg0);
 s32 heapCountUsed(s32 arg0);
-s32 heapGetBlockSize(void *arg0, s32 arg1);
 s32 poolCreate(s32 arg0, s32 arg1);
-int taskGetCount(void);
-s32 dbgPrintf(const char *fmt, ...);
-void padUpdate(void);
-void padRumbleStopAll(void);
 extern void hsdDumpClassStat(int, int, int);
-extern void objHeapGetInfo(void *, void *);
-extern void objAllocGetTotal(void);
-extern void objHeapGetFree(void);
-extern void objAllocGetUsed(void);
-extern void objAllocGetFree(void);
-extern void HSD_ObjDumpStat(void);
-extern void dbgReportMemory(void);
-extern void aramFileReport(s32);
-extern void packReport(s32);
 extern char lbl_8017B8B8[];
 extern char gobjAllocData[];
 extern char lbl_801FD8B8;
@@ -161,7 +148,6 @@ void aramFileInit(s32 arg0) {
 }
 
 s32 aramFileFreeByFlags(u32 arg0, u32 arg1) {
-    extern void aramFileFree();
     extern PHead2 aramFiles;
     PNode *n;
     PNode *next;
@@ -212,15 +198,11 @@ s32 aramFileFree(u32 *arg0) {
 }
 
 s32 aramFileLoad(s32 arg0, s32 arg1) {
-    extern char *aramFileFind();
-    extern s32 fileLoadAlloc(s32);
-    extern s32 heapGetBlockSize(void *, s32);
-    extern s32 aramFileAdd(s32, s32, s32, s32);
     extern void heapFree(void *, s32);
     s32 res;
     s32 blk;
     u32 r;
-    r = (u32)aramFileFind();
+    r = (u32)aramFileFind(arg0);
     if (r != 0) {
         return r;
     }
@@ -228,7 +210,7 @@ s32 aramFileLoad(s32 arg0, s32 arg1) {
     if (blk == 0) {
         return 0;
     }
-    res = aramFileAdd(arg0, blk, heapGetBlockSize(mainHeap, blk), arg1);
+    res = aramFileAdd((const char *) arg0, (void *) blk, heapGetBlockSize(mainHeap, blk), arg1);
     heapFree(mainHeap, blk);
     return res;
 }
@@ -242,13 +224,12 @@ s32 aramFileSetCacheFlags(s32 arg0) {
 
 s32 aramFileCache(s32 a, s32 b, s32 c) {
     extern char aramFiles[];
-    extern s32 aramFileAdd(s32, s32, s32, s32);
     u32 d;
 
     if ((d = *(u32 *)(aramFiles + 8)) == 0) {
         return 0;
     }
-    return aramFileAdd(a, b, c, d);
+    return aramFileAdd((const char *) a, (void *) b, c, d);
 }
 
 typedef struct AramFiles {
@@ -293,7 +274,6 @@ static inline void advancePos(s32 size) {
 /* Appends size bytes to the ARAM file area and makes the entry for them. */
 static inline s32 addFile(const char *name, void *buf, s32 size, s32 flags) {
     extern u32 aramFileAreaSize;
-    extern void *aramFileNew(s32, const char *);
     s32 *entry;
     u32 offset;
 
@@ -369,7 +349,7 @@ static inline s32 compareEntryName(char *entryName, s32 name) {
     return strcmp((s32)entryName, name);
 }
 
-char *aramFileFind(char *name) {
+char *aramFileFind(s32 name) {
     extern AramFiles aramFiles;
     char *e;
     char **p;

@@ -1,10 +1,19 @@
 /* 0x80048C78-0x8004A0F4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80046AE8.h"
+#include "auto/text_80048C78.h"
+#include "auto/text_8008DFB4.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/psinterpret.h"
+#include "sysdolphin/baselib/random.h"
 
 extern u8 gobjKindJObj;
 
 extern f32 PSVECMag(void *);
-extern u32 HSD_Rand();
 extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
@@ -13,13 +22,8 @@ typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } L
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
 typedef struct F7NodeA { s32 unk0; struct F7NodeA *prev; struct F7NodeA *next; s32 unkC; f32 f10, f14, f18, f1C; s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; } F7NodeA;
 typedef struct F7ListA { s32 unk0; s32 unk4; F7NodeA *tail; s32 unkC; s32 unk10; s32 count; } F7ListA;
-s32 taskSendAll(s32 n);
-s32 sndRequest(s32, s32, s32, s32);
 extern char btlHitWork[];
-extern s32 GObj_Create(s32, s32, s32);
-extern void gobjSetObj(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-s32 *taskCreate(s32, void *, s32);
 extern u8 sysWork[];
 extern s16 pauseState[];
 extern void HSD_JObjSetFlags(void *, int);
@@ -29,31 +33,17 @@ typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
 typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
-void vecBounce(f32 *v, f32 *w, f32 k);
-s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-s32 taskSendAll(s32 arg0);
-s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
-void taskDelete();
-void *taskFind(u32 arg0);
 
 struct EOwner;
-s32 *modelGetChild(s32 *arg0, s32 arg1);
 void modelUpdate(EOwner *p);
 extern void PSMTXCopy(void *dst, void *src);
-void modelGXProc(void *arg0, u32 arg1);
-void modelSetGObjData(void *arg0, void *arg1);
 void colSetEnable(s32 a0, s32 arg1);
 void colSetLink(F7NodeA *a, F7ListA *b);
 void colSetUnlink(F7NodeA *a, F7ListA *b);
 f32 colSumPush(LstHead *arg0);
 void *colTestShape(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
-extern s32 taskSendAll(s32);
 extern f32 PSVECMag(void *);
-extern u32 HSD_Rand();
-extern u32 HSD_Rand();
 f32 PSVECMag(void *);
-void stageShake(s32 arg0);
-void stagePlayWallSound(void *arg0, s32 arg1);
 extern s32 shardTask();
 typedef struct {
     f32 x, y, z;
@@ -221,7 +211,7 @@ s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type) {
     if (model->gobj == 0) {
         model->gobj = GObj_Create(0x8000, 0x1E, 0x80);
         link = gobjKindJObj;
-        gobjSetObj(model->gobj, link, (s32)model->root);
+        gobjSetObj((u8 *) model->gobj, link, (s32)model->root);
         GObj_SetupGXLink(model->gobj, (void *)modelGXProc, 0x14, 0x80);
         modelSetGObjData((void *)model->gobj, model);
     }
@@ -339,13 +329,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
     extern f32 colSumPush(LstHead *);
     extern void PSMTXInverse(void *, void *);
     extern void PSMTXMultVecSR(void *, ShardVec *, ShardVec *);
-    extern void vecBounce(f32 *, f32 *, f32);
-    extern void stagePlayWallSound(s32, s32);
-    extern void stageShake(s32);
     extern void *psStartGenerator(s32, s32, s32);
-    extern void psSetUserFunc(s32, u32);
-    extern void taskSendList(s32, s32, s32);
-    extern void taskDelete(void *);
     extern void modelUpdate(void *);
     s32 state;
     f32 mtx[3][4];
@@ -419,7 +403,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                             part->pos.z += push.z;
                             if (dir.y > 0.8f) {
                                 if ((n == 1 || n == 4) && work->bounces[n] < 4) {
-                                    stagePlayWallSound(work->unk20, 3);
+                                    stagePlayWallSound((void *) work->unk20, 3);
                                 }
                                 work->bounces[n]++;
                             }
@@ -433,7 +417,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                             *(f32 *)(e + 0x28) = *(f32 *)(bone + 0x60);
                             *(f32 *)(e + 0x2C) = *(f32 *)(bone + 0x70);
                             *(f32 *)(e + 8) = -6.0f;
-                            psSetUserFunc((s32)e, parUserFuncs[1]);
+                            psSetUserFunc((void *) ((s32)e), parUserFuncs[1]);
                             game->msgTarget = 0;
                             game->msg = 0x16;
                             game->unk864 = bone + 0x44;

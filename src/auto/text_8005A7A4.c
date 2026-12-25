@@ -1,5 +1,26 @@
 /* 0x8005A7A4-0x8005AD58. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_8000B108.h"
+#include "auto/text_8000C1BC.h"
+#include "auto/text_8000C85C.h"
+#include "auto/text_8000D294.h"
+#include "auto/text_8000DDBC.h"
+#include "auto/text_8000EBC4.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80022F58.h"
+#include "auto/text_80036D40.h"
+#include "auto/text_800393D8.h"
+#include "auto/text_8003DD68.h"
+#include "auto/text_8005A7A4.h"
+#include "auto/text_8005AD58.h"
+#include "auto/text_8008DFB4.h"
+#include "auto/text_80096D34.h"
+#include "auto/text_800E7A18.h"
+#include "game/d_put.h"
+#include "game/ochi_put.h"
 
 typedef struct Fn8005AB14Obj {
     u8 unk0, unk1, unk2, unk3;
@@ -10,65 +31,25 @@ typedef struct Fn8005AB14Obj {
     s32 debugFlags;
     s16 unk58, unk5A;
 } Fn8005AB14Obj;
-void sndSetStereo(s32 arg0);
 s32 OSGetSoundMode(void);
 typedef struct Node24 { s32 a; struct Node24 *b; struct Node24 *c; s32 d; s32 e; s32 f; } Node24;
-void optionsApply(u8 *arg0);
-void saveDataInitHeader(void *arg0);
 void optionsInit(Fn8005AB14Obj *arg0);
 extern char btlHitWork[];
 extern s32 attractMovieToggle;
-extern s32 moviePlay(s32, s32, s32);
-extern s32 testRun(s32);
-s32 bootRun(s32 arg0);
-s32 titleRun(s32 arg0);
-s32 gameRun(s32 arg0);
-s32 fxViewRun();
-s32 menuTestRun();
-s32 sndMenuRun();
-s32 movieMenuRun();
-s32 viewRun(s32 arg0);
-s32 fightTestRun(u32 arg0);
-s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 sndFlagsSet(s32 arg0);
-void textRomSetFlags(s32 arg0);
-void romFontLoad(s32 arg0);
 extern u8 sysWork[];
 extern s16 optionData[];
-void sysInitOS(void);
-void mainReset(void);
-void sysHeapInit(s32 arg0);
-void mathInitTables(void);
 extern s16 dbgOptions[];
-void taskInit(void);
-void padInit(void);
-u8 *padSetConfig(u8 *arg0);
-u8 *padSetConfig(u8 *arg0);
-void padRumbleSet(u8 arg0, s32 arg1);
-void sysClearState(void);
-void sysInitHSD(void);
-void randSeed(s32 arg0);
-void fileInit();
-void fcacheInit(s32 arg0, s32 arg1);
-void aramFileInit(s32 arg0);
-void fileReqInit(s32 arg0);
-void packInit(s32 n);
-void assetInit(s32 arg0);
-void modelListInit(void);
 void colListInit(Node24 *p, int n);
 extern s16 optionData[];
 extern s16 dbgOptions[];
-void gameInit(s32 arg0);
-void gameApplyOptions(u8 *arg0);
-void dbgInitGameMenu(s32 arg0, s32 arg1, s32 arg2);
-s32 dbgRunGameMenu(s32 arg0);
-void dbgInitViewerMenu();
-s32 dbgRunViewerMenu(s32 arg0);
-void inputResetConfig(s32 arg0);
-void rankingInit(s32 arg0);
-void replayInit(s32 *arg0, s32 arg1);
 extern u32 OSGetTick();
 void main(void) {
+    extern s32 fxViewRun(); /* used differently here than in its header */
+    extern s32 menuTestRun(); /* used differently here than in its header */
+    extern s32 movieMenuRun(); /* used differently here than in its header */
+    extern s32 sndMenuRun(); /* used differently here than in its header */
+    extern void dbgInitViewerMenu(); /* used differently here than in its header */
+    extern void fileInit(); /* used differently here than in its header */
     s32 *state;
     u8 *g;
     s16 *p;
@@ -256,7 +237,6 @@ void optionsInit(Fn8005AB14Obj *arg0) {
     sndSetStereo(arg0->stereo);
 }
 
-void sndSetStereo(s32 arg0);
 void optionsApply(u8 *arg0) {
     s32 OSGetSoundMode(void);
     gameApplyOptions(arg0);

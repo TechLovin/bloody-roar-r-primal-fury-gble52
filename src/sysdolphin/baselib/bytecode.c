@@ -1,6 +1,10 @@
 /* 0x8015933C-0x8015A92C. File name from an assert. */
 #include "common.h"
 #include <math.h>
+#include "sysdolphin/baselib/bytecode.h"
+#include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/list.h"
+#include "sysdolphin/baselib/random.h"
 
 #define DEG_TO_RAD (M_PI / 180)
 #define RAD_TO_DEG (180 / M_PI)
@@ -24,12 +28,7 @@ typedef struct ByteCodeStack {
 } ByteCodeStack;
 
 extern void OSReport(const char *, ...);
-extern void __assert(const char *, int, const char *);
-extern void HSD_Panic(const char *, int, const char *);
 extern ByteCodeStack *HSD_SListAllocAndPrepend(ByteCodeStack *, s32);
-extern ByteCodeStack *HSD_SListRemove(ByteCodeStack *);
-extern s32 HSD_Randi(s32);
-extern f32 HSD_Randf(void);
 extern f32 sin(f32);
 extern f32 cos(f32);
 extern f32 asinf(f32);
@@ -87,7 +86,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
                 case 0x05: {
                     u32 n;
                     for (n = 0; n < operand; n++) {
-                        stack = HSD_SListRemove(stack);
+                        stack = HSD_SListRemove((s32 *) stack);
                     }
                     break;
                 }
@@ -108,7 +107,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
                     if (stack->data.d != 0) {
                         bytecode += operand;
                     }
-                    stack = HSD_SListRemove(stack);
+                    stack = HSD_SListRemove((s32 *) stack);
                     break;
                 case 0x04:
                     bytecode += operand;
@@ -133,7 +132,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             HSD_ASSERT(0x153, stack);
             top = stack->data.f;
             while (stack != NULL) {
-                stack = HSD_SListRemove(stack);
+                stack = HSD_SListRemove((s32 *) stack);
             }
             return top;
         case 0x05:
@@ -250,35 +249,35 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
         case 0x17:
             HSD_ASSERT2(0x1F5);
             top = stack->data.f;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             val = stack->data.f + top;
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x18:
             HSD_ASSERT2(0x1FB);
             top = stack->data.f;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             val = stack->data.f - top;
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x19:
             HSD_ASSERT2(0x201);
             top = stack->data.f;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             val = stack->data.f * top;
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x1A:
             HSD_ASSERT2(0x207);
             top = stack->data.f;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             val = stack->data.f / top;
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x1B:
             HSD_ASSERT2(0x20D);
             top = stack->data.f;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             val = bc_fmodf(top, stack->data.f);
             stack->data.d = FLOAT_BITS(val);
             break;
@@ -286,7 +285,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x213);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.d + d;
             break;
         }
@@ -294,7 +293,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x218);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.d - d;
             break;
         }
@@ -302,7 +301,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x21D);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.d * d;
             break;
         }
@@ -310,7 +309,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x222);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.d / d;
             break;
         }
@@ -318,21 +317,21 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x227);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.d % d;
             break;
         }
         case 0x21:
             HSD_ASSERT2(0x22C);
             top = stack->data.f;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             val = powf(stack->data.f, top);
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x22:
             HSD_ASSERT2(0x232);
             top = stack->data.f;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             if (stack->data.f > top) {
                 stack->data.d = FLOAT_BITS(top);
             }
@@ -340,7 +339,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
         case 0x23:
             HSD_ASSERT2(0x239);
             top = stack->data.f;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             if (stack->data.f < top) {
                 stack->data.d = FLOAT_BITS(top);
             }
@@ -349,7 +348,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x240);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             if (stack->data.d > d) {
                 stack->data.d = d;
             }
@@ -359,7 +358,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x247);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             if (stack->data.d < d) {
                 stack->data.d = d;
             }
@@ -368,51 +367,51 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
         case 0x26:
             HSD_ASSERT2(0x24E);
             top = stack->data.f;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             val = RadToDeg(atan2f(stack->data.f, top));
             stack->data.d = FLOAT_BITS(val);
             break;
         case 0x33:
             HSD_ASSERT2(0x254);
             top = stack->data.f;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.f < top;
             break;
         case 0x34:
             HSD_ASSERT2(0x259);
             top = stack->data.f;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.f > top;
             break;
         case 0x35:
             HSD_ASSERT2(0x25E);
             top = stack->data.f;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.f <= top;
             break;
         case 0x36:
             HSD_ASSERT2(0x263);
             top = stack->data.f;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.f >= top;
             break;
         case 0x37:
             HSD_ASSERT2(0x268);
             top = stack->data.f;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.f == top;
             break;
         case 0x38:
             HSD_ASSERT2(0x26D);
             top = stack->data.f;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.f != top;
             break;
         case 0x29: {
             s32 d;
             HSD_ASSERT2(0x272);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.d < d;
             break;
         }
@@ -420,7 +419,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x277);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.d > d;
             break;
         }
@@ -428,7 +427,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x27C);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.d <= d;
             break;
         }
@@ -436,7 +435,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x281);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.d >= d;
             break;
         }
@@ -444,7 +443,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x286);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.d == d;
             break;
         }
@@ -452,7 +451,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x28B);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.d != d;
             break;
         }
@@ -460,7 +459,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x290);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.d && d;
             break;
         }
@@ -468,7 +467,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x295);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.d || d;
             break;
         }
@@ -476,7 +475,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x29A);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = (!stack->data.d && d) || (stack->data.d && !d);
             break;
         }
@@ -484,7 +483,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x29F);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.d & d;
             break;
         }
@@ -492,7 +491,7 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x2A4);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.d | d;
             break;
         }
@@ -500,14 +499,14 @@ f32 HSD_ByteCodeEval(u8 *bytecode, f32 *args, u32 nb_args) {
             s32 d;
             HSD_ASSERT2(0x2A9);
             d = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             stack->data.d = stack->data.d ^ d;
             break;
         }
         case 0x27:
             HSD_ASSERT2(0x2AF);
             hi = stack->data.d;
-            stack = HSD_SListRemove(stack);
+            stack = HSD_SListRemove((s32 *) stack);
             lo = stack->data.d;
             stack->data.d = lo + HSD_Randi(hi - lo + 1);
             break;

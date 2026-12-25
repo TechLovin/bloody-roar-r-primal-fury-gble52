@@ -1,7 +1,22 @@
 /* 0x800C9390-0x800C9C24. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "game/eft_main.h"
+#include "game/saho_par.h"
+#include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/displayfunc.h"
+#include "sysdolphin/baselib/generator.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
+#include "sysdolphin/baselib/gobjuserdata.h"
+#include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/particle.h"
+#include "sysdolphin/baselib/psappsrt.h"
+#include "sysdolphin/baselib/psdisp.h"
+#include "sysdolphin/baselib/psinterpret.h"
+#include "sysdolphin/baselib/state.h"
 
-extern u32 HSD_Rand();
 typedef struct PoolEnt { s32 a; f32 *p; f32 x, y, z; } PoolEnt;
 typedef struct ParVec { f32 x, y, z; } ParVec;
 typedef struct FollowEnt { s32 time; f32 (*mtx)[4]; ParVec pos; } FollowEnt;
@@ -14,55 +29,34 @@ typedef struct BndA { u8 p0[0x30]; f32 f30; u8 p34[0x10]; f32 f44; } BndA;
 typedef struct BndB { u8 p0[0x154]; f32 f154; } BndB;
 typedef struct BndD { u8 p0[0x28]; f32 *f28; } BndD;
 typedef struct BndC { u8 p0[0x20]; u8 *f20; u8 p24[0x64]; BndD *f88; u8 p8c[4]; f32 *f90; } BndC;
-extern s32 GObj_Create(s32, s32, s32);
-extern void gobjSetObj(s32, s32, s32);
 extern char mainHeap[];
 extern int heapAlloc();
-s32 *taskCreate(s32, void *, s32);
-extern void parTaskFree(void);
-void parKillGame(void);
 typedef struct { int pad; int state; } St588;
 extern u8 sysWork[];
 extern s16 pauseState[];
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
-s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
-void taskDelete();
 extern void heapFree(void *, s32);
-extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 extern void *memset(void *, int, u32);
-extern u32 HSD_Rand();
-extern u32 HSD_Rand();
 extern u8 gobjKindCObj;
-extern void taskDelete();
-extern s32 *taskCreate(s32, void *, s32);
 void parInit(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 parActive;
     extern s32 *parTaskWork;
     extern char parCallbackTable[];
-    M2C_UNK psInit();
-    M2C_UNK psInitGenerators(s32);
-    M2C_UNK psInitAppSRT(s32, s32);
-    M2C_UNK psSetCallbackTable(void *);
-    M2C_UNK HSD_JObjSetSPtclCallback(void *);
-    M2C_UNK HSD_JObjSetDPtclCallback(void *);
-    M2C_UNK jobjSetPtclTargetCallback(void *);
     M2C_UNK psStartGeneratorJObjDelayed();
     M2C_UNK psStartGeneratorJObj();
     M2C_UNK psSetTargetJObj();
     M2C_UNK parTask();
-    void *taskCreate(s32, void *, s32);
     void *memset(void *, s32, u32);
     parActive = 1;
-    psInit();
+    psInit(arg0);
     psInitGenerators(arg1);
     psInitAppSRT(arg2, 0xA4);
-    psSetCallbackTable(parCallbackTable);
-    HSD_JObjSetSPtclCallback(psStartGeneratorJObjDelayed);
-    HSD_JObjSetDPtclCallback(psStartGeneratorJObj);
-    jobjSetPtclTargetCallback(psSetTargetJObj);
+    psSetCallbackTable((s32) parCallbackTable);
+    HSD_JObjSetSPtclCallback((s32) psStartGeneratorJObjDelayed);
+    HSD_JObjSetDPtclCallback((s32) psStartGeneratorJObj);
+    jobjSetPtclTargetCallback((s32) psSetTargetJObj);
     parTaskWork = taskCreate(0x10, parTask, 0x14);
     memset(parTaskWork, 0, 0x14);
     parTaskWork[0] = 1;
@@ -71,7 +65,6 @@ void parInit(s32 arg0, s32 arg1, s32 arg2) {
 
 void parDraw(char *arg0) {
     extern s32 parActive;
-    extern void psDispParticles(int, int);
     if (parActive != 0 && (*(unsigned long long *)(arg0 + 0x20) & 0x40000000ULL) != 0) {
         psDispParticles(0xFFFF, 0);
         psDispParticles(0xFFFF, 1);
@@ -81,12 +74,6 @@ void parDraw(char *arg0) {
 
 void parExit(void) {
     extern s32 parTaskWork;
-    M2C_UNK parTaskFree(s32);
-    M2C_UNK psKillAllParticles();
-    M2C_UNK psKillAllGenerators();
-    M2C_UNK psExit();
-    M2C_UNK psFreeGenerators();
-    M2C_UNK psFreeAppSRT();
     parTaskFree(parTaskWork);
     psKillAllParticles();
     psKillAllGenerators();
@@ -138,7 +125,7 @@ s32 parTask(St588 *arg0, u32 arg1) {
         break;
     case 0xF0:
     case 0xF1:
-        parTaskFree();
+        parTaskFree((s32) arg0);
         break;
     }
     return 0;
@@ -147,8 +134,6 @@ s32 parTask(St588 *arg0, u32 arg1) {
 extern void *psParticleLists[];
 extern void *psGenerators;
 extern void psKillParticle();
-extern void psKillGenerator();
-extern void parTaskFree(void);
 void parKillGame(void) {
     void *next;
     void *nextGen;
@@ -171,8 +156,7 @@ void parKillGame(void) {
     }
 }
 
-void parTaskFree(void) {
-    M2C_UNK taskDelete();
+void parTaskFree(s32 unused0) {
     extern s32 parActive;
     if ((s32) parActive != 0) {
         taskDelete();
@@ -335,8 +319,6 @@ void fn_800C9A6C(void) {
 
 void fxInit(void) {
     M2C_UNK parInit(M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK fxCamCreate();
-    M2C_UNK fxPoolInit();
     fxPoolInit();
     parInit(0x4B0, 0x78, 0x78);
     fxCamCreate();
@@ -344,7 +326,6 @@ void fxInit(void) {
 
 void fxExit(void) {
     M2C_UNK parExit();
-    M2C_UNK fxPoolFree();
     extern void *fxCam;
     HSD_GObjFree(M2C_FIELD(fxCam, s32 *, 4));
     parExit();
@@ -359,39 +340,29 @@ void fxCamCreate(void) {
     s32 *a;
     s32 *b;
     s32 n;
-    void *GObj_Create(s32, s32, s32);
-    s32 HSD_CObjLoadDesc(void *);
-    M2C_UNK gobjSetObj(void *, u8, s32);
     M2C_UNK GObj_SetupGXLinkMax(void *, void *, s32);
-    M2C_UNK fxCamGXProc();
-    M2C_UNK fxCamFree();
     void *heapAlloc(void *, s32);
-    M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
     void *memset(void *, s32, u32);
-    a = GObj_Create(0xA06E, 0xA, 0);
-    n = HSD_CObjLoadDesc(fxCamDesc);
-    gobjSetObj(a, gobjKindCObj, n);
+    a = (s32 *) GObj_Create(0xA06E, 0xA, 0);
+    n = (s32) HSD_CObjLoadDesc((void **) fxCamDesc);
+    gobjSetObj((u8 *) a, gobjKindCObj, n);
     GObj_SetupGXLinkMax(a, fxCamGXProc, 0xE);
     a[9] = 0;
     a[8] = 0x1000;
     b = heapAlloc(mainHeap, 8);
     memset(b, 0, 8);
     b[1] = (s32)a;
-    GObj_InitUserData(a, 0x14, fxCamFree, b);
+    GObj_InitUserData((u8 *) a, 0x14, fxCamFree, b);
     fxCam = b;
 }
 
 void fxCamGXProc(void *arg0) {
-    M2C_UNK HSD_StateInvalidate(M2C_UNK);
-    s32 HSD_CObjSetCurrent(s32);
-    M2C_UNK HSD_CObjEndCurrent();
-    M2C_UNK gobjRunGXLinks(void *, M2C_UNK);
     s32 temp_r31;
     s32 pad[2];
 
     temp_r31 = M2C_FIELD(arg0, s32 *, 0x28);
     HSD_StateInvalidate(-1);
-    if (HSD_CObjSetCurrent(temp_r31) != 0) {
+    if (HSD_CObjSetCurrent((char *) temp_r31) != 0) {
         gobjRunGXLinks(arg0, 7);
         HSD_CObjEndCurrent();
     }
