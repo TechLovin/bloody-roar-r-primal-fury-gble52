@@ -7,6 +7,7 @@
 #include "auto/text_80013C70.h"
 #include "auto/text_80016DE4.h"
 #include "auto/text_80022F58.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_80042844.h"
 #include "auto/text_80046AE8.h"
 #include "auto/text_80048C78.h"
@@ -155,13 +156,13 @@ void stageSetWalls(u8 *obj, s32 mode) {
         set80046D0C(v, *(f32 *)(obj + 0x88), 1000.0f, *(f32 *)(obj + 0xA8));
         stageFindGround(v, (f32 *) (obj + 0x68), 0);
         *(u32 *)obj &= ~3;
-        if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 8)) {
+        if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 8)) {
             mode = 3;
         }
-        if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x10)) {
+        if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x10)) {
             mode = 0;
         }
-        if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x20)) {
+        if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x20)) {
             mode = 2;
         }
         switch (mode) {
@@ -635,8 +636,8 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
         }
     }
     if (pauseState[0] == 0 && !(ar->flags & 0x10) && *(s32 *)(o + 0x5C) >= 0x7D0) {
-        u8 *p1 = *(u8 **)((u8 *)&gameWork + 0x668);
-        u8 *p2 = *(u8 **)((u8 *)&gameWork + 0x66C);
+        Chr *p1 = gameWork.chrs[0];
+        Chr *p2 = gameWork.chrs[1];
         s32 r1 = 0;
         s32 r2 = 0;
         f32 mid[3];
@@ -646,27 +647,27 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
         if (p2 == NULL) {
             return;
         }
-        if (!(*(u32 *)(p1 + 0x120) & 0x40100000) && ((*(u32 *)(p1 + 0x124) & 0x10000000) || (*(u32 *)(p1 + 0x124) & 0x80) || (*(u32 *)(p1 + 0x120) & 0x8000))) {
+        if (!(p1->actionFlags & 0x40100000) && ((p1->stateFlags & 0x10000000) || (p1->stateFlags & 0x80) || (p1->actionFlags & 0x8000))) {
             r1 = 1;
         }
-        if (!(*(u32 *)(p2 + 0x120) & 0x40100000) && ((*(u32 *)(p2 + 0x124) & 0x10000000) || (*(u32 *)(p2 + 0x124) & 0x80) || (*(u32 *)(p2 + 0x120) & 0x8000))) {
+        if (!(p2->actionFlags & 0x40100000) && ((p2->stateFlags & 0x10000000) || (p2->stateFlags & 0x80) || (p2->actionFlags & 0x8000))) {
             r2 = 1;
         }
-        if (*(u32 *)(p1 + 0x128) & 0x810000) {
+        if (p1->moveSetFlags & 0x810000) {
             r1 = 0;
         }
-        if (*(u32 *)(p2 + 0x128) & 0x810000) {
+        if (p2->moveSetFlags & 0x810000) {
             r2 = 0;
         }
-        if (*(u32 *)(p1 + 0x124) & 0x80000) {
+        if (p1->stateFlags & 0x80000) {
             r1 = 0;
         }
-        if (*(u32 *)(p2 + 0x124) & 0x80000) {
+        if (p2->stateFlags & 0x80000) {
             r2 = 0;
         }
-        mid[0] = 0.5f * (*(f32 *)(p1 + 0x17C) - *(f32 *)(p2 + 0x17C)) + *(f32 *)(p2 + 0x17C);
-        mid[1] = 0.5f * (*(f32 *)(p1 + 0x180) - *(f32 *)(p2 + 0x180)) + *(f32 *)(p2 + 0x180);
-        mid[2] = 0.5f * (*(f32 *)(p1 + 0x184) - *(f32 *)(p2 + 0x184)) + *(f32 *)(p2 + 0x184);
+        mid[0] = 0.5f * (p1->pos[0] - p2->pos[0]) + p2->pos[0];
+        mid[1] = 0.5f * (p1->pos[1] - p2->pos[1]) + p2->pos[1];
+        mid[2] = 0.5f * (p1->pos[2] - p2->pos[2]) + p2->pos[2];
         stageBreakCreate((char *) ((s32)o), *(Model **)(o + 0x14), mid);
         if (r1 != 0 && r2 != 0) {
             ar->flags |= 0x10;

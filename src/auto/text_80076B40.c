@@ -1,6 +1,8 @@
 /* 0x80076B40-0x80077A1C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80013F24.h"
 #include "auto/text_8001BE98.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_800B083C.h"
 #include "auto/text_800B3848.h"
@@ -36,34 +38,10 @@ typedef struct ScrMat {
     f32 *unk7C;
 } ScrMat;
 
-typedef struct ScrPlayer {
-    u8 pad0[4];
-    s32 index;
-    u8 pad8[0x30];
-    struct ScrPlayer *opponent;
-    u8 pad3C[0xCC];
-    Model *model;
-    u32 *motion;
-    u8 pad110[0x34];
-    s16 hitCount;
-    s16 addedHits;
-    u8 pad148[0xC];
-    f32 groundY;
-    u8 pad158[0x44];
-    s32 angleDiff;
-    u8 pad1A0[0xA0];
-    s32 damage;
-    s32 fixedDamage;
-    u8 pad248[8];
-    s32 maxLife;
-    u8 pad254[8];
-    s32 lastDamage;
-    s32 beast;
-} ScrPlayer;
 
 typedef struct ScrOwner {
     u8 pad0[0x38];
-    ScrPlayer *player;
+    Chr *player;
     u8 pad3C[0x20];
     s32 data;
 } ScrOwner;
@@ -138,7 +116,7 @@ u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
         break;
     case 3:
         p = scrGetTwoOperands(vm, thread, &a, &b, p);
-        boneUpdate((Model *) *a, (char *) *b);
+        boneUpdate((Model *) *a, (Chr *) *b);
         break;
     case 4:
         p = scrGetOperand(vm, thread, &a, p);
@@ -339,15 +317,15 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
     extern s32 fadeFlagsTest(s16);
     extern s32 scrAttackPower[2];
     extern u32 *lbl_801FF5A8;
-    ScrPlayer *self;
-    ScrPlayer *other;
+    Chr *self;
+    Chr *other;
     u32 w;
     s32 *b;
     s32 *a;
 
     w = *p;
     self = vm->owner->player;
-    other = self->opponent;
+    other = self->enemy;
     switch ((u8)(w >> 16)) {
     case 0x00:
         p += 3;
@@ -376,13 +354,13 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
         break;
     case 0x81:
         if ((u8)w) {
-            if (*other->motion & 4) {
+            if (other->motion->flags & 4) {
                 thread->result = 1;
             } else {
                 thread->result = 0;
             }
         } else {
-            if (*self->motion & 4) {
+            if (self->motion->flags & 4) {
                 thread->result = 1;
             } else {
                 thread->result = 0;
@@ -480,7 +458,7 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
     }
     case 0xE0: {
         s32 rate = (s8)w;
-        ScrPlayer *target;
+        Chr *target;
         if (F8) {
             target = other;
         } else {
@@ -513,7 +491,7 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
         } else {
             scrAttackPower[self->index] += n;
         }
-        chrSetAttackPower((u8 *)self, (s8)*p, scrAttackPower[self->index], scrAttackPower[self->index]);
+        chrSetAttackPower(self, (s8)*p, scrAttackPower[self->index], scrAttackPower[self->index]);
         p += 1;
         break;
     }

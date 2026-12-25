@@ -666,61 +666,61 @@ void playerUpdate(Player8003B800 *p) {
     }
 }
 
-void chrInitWork(s32 *p, s16 *q, s32 arg2, s32 unused3) {
-    p[0] = 1;
-    p[2] = 0;
-    p[3] = 0;
-    p[8] = 0;
-    p[10] = 0x64;
-    p[11] = 0;
-    p[12] = arg2;
-    p[13] = 0;
-    p[14] = 0;
-    p[15] = 0;
+void chrInitWork(Chr *p, s16 *q, u8 *script, s32 unused3) {
+    p->chrState = 1;
+    p->step = 0;
+    p->mode = 0;
+    p->form = 0;
+    p->unk28 = 0x64;
+    p->player = NULL;
+    p->script = script;
+    p->enemyScript = NULL;
+    p->enemy = NULL;
+    p->cpu = NULL;
     if (q != NULL) {
-        p[1] = q[2];
-        p[3] = q[4];
-        p[4] = q[7];
-        p[5] = q[2];
-        p[6] = q[5];
-        p[7] = q[6];
-        p[0x47] = *(s32 *)((char *)q + 0x1C);
-        p[10] = q[0x16];
-        p[11] = (s32)q;
+        p->index = q[2];
+        p->mode = q[4];
+        p->control = q[7];
+        p->playerId = q[2];
+        p->type = q[5];
+        p->body = q[6];
+        p->chrFlags = *(s32 *)((char *)q + 0x1C);
+        p->unk28 = q[0x16];
+        p->player = (GStPlayer *) q;
     }
-    p[0x12] = 0;
-    p[0x15] = 0;
-    p[0x16] = 0;
-    p[0x17] = 0;
-    p[0x13] = 0;
-    p[0x14] = 0;
-    p[0x1E] = 0;
-    p[0x21] = 0;
-    p[0x22] = 0;
-    p[0x23] = 0;
-    p[0x1F] = 0;
-    p[0x20] = 0;
-    p[0x2A] = 0;
-    p[0x2D] = 0;
-    p[0x2E] = 0;
-    p[0x2F] = 0;
-    p[0x2B] = 0;
-    p[0x2C] = 0;
-    p[0x36] = 0;
-    p[0x39] = 0;
-    p[0x3A] = 0;
-    p[0x3B] = 0;
-    p[0x37] = 0;
-    p[0x38] = 0;
-    p[0x206] = 0;
-    p[0x41] = 0;
-    p[0x42] = 0;
-    p[0x43] = 0;
+    p->forms[0].model = NULL;
+    p->forms[0].hitSetA = NULL;
+    p->forms[0].hitSetB = NULL;
+    p->forms[0].bodySet = NULL;
+    p->forms[0].unk8 = 0;
+    p->forms[0].motion = NULL;
+    p->forms[1].model = NULL;
+    p->forms[1].hitSetA = NULL;
+    p->forms[1].hitSetB = NULL;
+    p->forms[1].bodySet = NULL;
+    p->forms[1].unk8 = 0;
+    p->forms[1].motion = NULL;
+    p->forms[2].model = NULL;
+    p->forms[2].hitSetA = NULL;
+    p->forms[2].hitSetB = NULL;
+    p->forms[2].bodySet = NULL;
+    p->forms[2].unk8 = 0;
+    p->forms[2].motion = NULL;
+    p->forms[3].model = NULL;
+    p->forms[3].hitSetA = NULL;
+    p->forms[3].hitSetB = NULL;
+    p->forms[3].bodySet = NULL;
+    p->forms[3].unk8 = 0;
+    p->forms[3].motion = NULL;
+    p->formFlags = 0;
+    p->curForm = NULL;
+    p->model = NULL;
+    p->motion = NULL;
 }
 
 void *chrCreateForPlayer(s16 *arg0, s32 arg1) {
     u8 sp10[0x100];
-    u8 *r31;
+    Chr *r31;
     u8 *r30;
     assetMakePath((char *) sp10, 1, arg0[5], 0, 0, (char *) &lbl_801FE110);
     if (arg0[5] == 0) {
@@ -745,17 +745,17 @@ void *chrCreateForPlayer(s16 *arg0, s32 arg1) {
     if (r30 == NULL) {
         return r30;
     }
-    r31 = *(u8 **)(*(u8 **)(r30 + 0x18) + 0x50);
-    memset(r31, 0, 0x82C);
-    ((u8 **)((u8 *)&gameWork + 0x668))[arg0[2]] = r31;
-    *(u8 **)((u8 *)arg0 + 0x28) = r31;
-    chrInitWork((s32 *) r31, arg0, (s32) r30, arg1);
+    r31 = *(Chr **)(*(u8 **)(r30 + 0x18) + 0x50);
+    memset(r31, 0, sizeof(Chr));
+    gameWork.chrs[arg0[2]] = r31;
+    *(Chr **)((u8 *)arg0 + 0x28) = r31;
+    chrInitWork(r31, arg0, r30, arg1);
     return r30;
 }
 
 void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     u8 sp24[0x100];
-    u8 *r24;
+    Chr *r24;
     u8 *r23;
     assetMakePath((char *) sp24, 1, arg2, 0, 0, (char *) &lbl_801FE110);
     if (arg2 == 0) {
@@ -780,78 +780,78 @@ void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 
     if (r23 == NULL) {
         return r23;
     }
-    r24 = *(u8 **)(*(u8 **)(r23 + 0x18) + 0x50);
-    memset(r24, 0, 0x82C);
-    ((u8 **)((u8 *)&gameWork + 0x668))[arg0] = r24;
-    chrInitWork((s32 *) r24, 0, (s32) r23, 0);
-    *(s32 *)(r24 + 4) = arg0;
-    *(s32 *)(r24 + 0xC) = arg6;
-    *(s32 *)(r24 + 0x10) = arg1;
-    *(s32 *)(r24 + 0x14) = arg0;
-    *(s32 *)(r24 + 0x18) = arg2;
-    *(s32 *)(r24 + 0x1C) = arg3;
-    *(s32 *)(r24 + 0x11C) = arg4;
-    *(s32 *)(r24 + 0x28) = arg5;
+    r24 = *(Chr **)(*(u8 **)(r23 + 0x18) + 0x50);
+    memset(r24, 0, sizeof(Chr));
+    gameWork.chrs[arg0] = r24;
+    chrInitWork(r24, 0, r23, 0);
+    r24->index = arg0;
+    r24->mode = arg6;
+    r24->control = arg1;
+    r24->playerId = arg0;
+    r24->type = arg2;
+    r24->body = arg3;
+    r24->chrFlags = arg4;
+    r24->unk28 = arg5;
     return r23;
 }
 
-void chrInitRound(u8 *p, s32 arg1) {
+void chrInitRound(Chr *p, s32 arg1) {
     if (arg1 == 0) {
-        *(s32 *)(p + 0x20) = 0;
-    } else if (*(u32 *)(p + 0x134) & 0x8000) {
-        if (*(s32 *)(p + 0x20) / 16 == 3) {
+        p->form = 0;
+    } else if (p->effectFlags & 0x8000) {
+        if (p->form / 16 == 3) {
             chrEndBeast(p, 0x33, 0);
         } else {
-            *(s32 *)(p + 0x264) = 0;
-            *(s32 *)(p + 0x260) = 0;
-            *(s32 *)(p + 0x20) = 0;
+            p->pendingBeast = 0;
+            p->beast = 0;
+            p->form = 0;
         }
     }
-    *(u32 *)p &= 0x206007;
+    p->chrState &= 0x206007;
     inputInit(p, arg1);
-    chrClearState((int *) p, arg1);
+    chrClearState(p, arg1);
     lifeInit(p, arg1);
     chrInitHit(p, arg1);
-    cpuCreate((s32 *) p, arg1);
-    if (!(*(u32 *)p & 4)) {
+    cpuCreate(p, arg1);
+    if (!(p->chrState & 4)) {
         cmdSetScript(p, 0);
         cmdSetList(p, 0);
-        *(s32 *)(p + 0x24) = 0;
+        p->loseCount = 0;
         if (gameWork.mode == 8 || gameWork.mode == 9) {
-            *(s32 *)(p + 0x24) = ((s32 *)((u8 *)&gameWork + 0x104))[*(s32 *)(p + 4) * 0x5C];
+            p->loseCount = ((s32 *)((u8 *)&gameWork + 0x104))[p->index * 0x5C];
         }
     }
     moveInit(p, arg1);
-    if (*(s32 *)(p + 0x20) / 16 == 3) {
+    if (p->form / 16 == 3) {
         chrEndBeast(p, 0x33, 0);
     } else {
         chrSetForm(p, -1);
     }
-    if (*(s32 *)(p + 0x24) + 1 >= *(s32 *)((u8 *)&gameWork + 0x58)) {
-        *(u32 *)p |= 0x4000;
+    if (p->loseCount + 1 >= *(s32 *)((u8 *)&gameWork + 0x58)) {
+        p->chrState |= 0x4000;
     }
-    *(f32 *)(p + 0x110) = 0.0f;
-    *(f32 *)(p + 0x114) = 0.0f;
-    *(f32 *)(p + 0x118) = 0.0f;
-    *(s32 *)(p + 0x7F4) = -1;
-    *(s32 *)(p + 0x7F8) = -1;
-    *(s32 *)(p + 0x7FC) = -1;
-    *(s32 *)(p + 0x800) = -1;
-    *(s32 *)(p + 0x804) = -1;
-    *(s32 *)(p + 0x808) = -1;
-    *(s32 *)(p + 0x80C) = -1;
-    *(s32 *)(p + 0x810) = -1;
-    *(s32 *)(p + 0x814) = 0;
-    *(u32 *)p |= 4;
+    p->rateFrom = 0.0f;
+    p->rateTo = 0.0f;
+    p->rateScale = 0.0f;
+    p->trailKind = -1;
+    p->trailStart = -1;
+    p->trailEnd = -1;
+    p->trailLength = -1;
+    p->voice = -1;
+    p->voiceTime = -1;
+    p->damageVoice = -1;
+    p->attackVoice = -1;
+    p->attackVoiceTime = 0;
+    p->chrState |= 4;
 }
 
-void chrUpdateInput(u8 *arg0) {
-    u32 *p;
+void chrUpdateInput(Chr *arg0) {
+    Model *p;
     int i;
     for (i = 0; i < 4; i++) {
-        p = *(u32 **)(arg0 + i * 0x30 + 0x48);
+        p = arg0->forms[i].model;
         if (p != NULL) {
-            *p |= 1;
+            p->flags |= 1;
         }
     }
     moveUpdateTarget(arg0, 0);
@@ -860,16 +860,16 @@ void chrUpdateInput(u8 *arg0) {
     inputUpdateHistory(arg0, 0);
     chrUpdateInputTimers(arg0, 0);
     cmdUpdate(arg0, 0);
-    spAtkUpdate((CmdPlayer *) arg0, 0);
+    spAtkUpdate(arg0, 0);
     chrCheckGround(arg0, 0);
-    *(u32 *)arg0 &= ~0x200;
+    arg0->chrState &= ~0x200;
 }
 
-void chrUpdateAction(void *arg0) {
+void chrUpdateAction(Chr *arg0) {
     s32 temp_r31;
     s32 temp_r30;
 
-    temp_r30 = M2C_FIELD(arg0, s32 *, 0x124);
+    temp_r30 = arg0->stateFlags;
     chrCheckRingOut(arg0, 0);
     throwUpdate(arg0, 0);
     temp_r31 = lifeUpdate(arg0, 0);
@@ -879,77 +879,73 @@ void chrUpdateAction(void *arg0) {
     chrPlayDamageVoice(arg0, temp_r30, temp_r31);
 }
 
-void chrUpdateMotion(u32 *arg0) {
-    chrUpdateTimers((u8 *) arg0, 0);
-    gaugeAddMiss((char *) arg0, 0);
+void chrUpdateMotion(Chr *arg0) {
+    chrUpdateTimers(arg0, 0);
+    gaugeAddMiss(arg0, 0);
     moveUpdateSpeed(arg0, 0);
     moveUpdateJump(arg0, 0);
-    moveApply((s32) arg0, 0);
-    *arg0 &= ~0x400;
+    moveApply(arg0, 0);
+    arg0->chrState &= ~0x400;
 }
 
-void chrUpdateModel(void *p, s32 arg1) {
-    typedef struct F3D3A4 {
-        char pad0[4]; s32 index; char pad8[0x100]; u32 *model; char pad10C[0x1C]; u32 moveSetFlags; char pad12C[8]; u32 effectFlags;
-    } F3D3A4;
-    F3D3A4 *arg0 = p;
+void chrUpdateModel(Chr *p, s32 arg1) {
     s16 var_r4;
     if (arg1 == 0) {
-        modelUpdate((Model *) arg0->model);
+        modelUpdate(p->model);
         moveStoreDelta(p, 0);
         chrEnableCollision(p, 0);
     } else {
-        *arg0->model &= ~1;
+        *(u32 *) p->model &= ~1;
         var_r4 = 0;
-        switch (arg0->index) {
+        switch (p->index) {
         case 0: var_r4 = dbgOptions[0x14 / 2]; break;
         case 1: var_r4 = dbgOptions[0x16 / 2]; break;
         case 2: var_r4 = dbgOptions[0x18 / 2]; break;
         case 3: var_r4 = dbgOptions[0x1A / 2]; break;
         }
         if (!(var_r4 & 1)) {
-            *arg0->model |= 1;
+            *(u32 *) p->model |= 1;
         }
-        if (arg0->moveSetFlags & 2) {
-            *arg0->model |= 1;
+        if (p->moveSetFlags & 2) {
+            *(u32 *) p->model |= 1;
         }
-        if (arg0->effectFlags & 0x400) {
-            *arg0->model |= 1;
+        if (p->effectFlags & 0x400) {
+            *(u32 *) p->model |= 1;
         }
     }
 }
 
-void chrUpdateContact(u8 *a) {
+void chrUpdateContact(Chr *a) {
     extern void moveSnapToEnemy();
-    u8 *b = *(u8 **)(a + 0x38);
-    if (b != 0 && *(u32 *)(b + 0x108) != 0) {
-        if (!(*(u32 *)a & 0x400) && !(*(u32 *)b & 0x400)) {
-            *(u32 *)a |= 0x400;
-            *(u32 *)*(u8 **)(a + 0x38) |= 0x400;
+    Chr *b = a->enemy;
+    if (b != 0 && b->model != NULL) {
+        if (!(a->chrState & 0x400) && !(b->chrState & 0x400)) {
+            a->chrState |= 0x400;
+            a->enemy->chrState |= 0x400;
             moveCheckLanding(a, 0);
-            moveCheckLanding(*(u8 **)(a + 0x38), 0);
+            moveCheckLanding(a->enemy, 0);
             moveSnapToEnemy(a, 0);
-            moveSnapToEnemy(*(u8 **)(a + 0x38), 0);
+            moveSnapToEnemy(a->enemy, 0);
             hitUpdate(a, 0);
             bodyPushApart(a, 0);
             wallUpdate(a, 0);
-            if (*(u32 *)(a + 0x120) & 0x100) {
-                if (!(*(u32 *)(a + 0x130) & 0x80000000)) {
-                    *(u32 *)(a + 0x130) |= 0x80000000;
+            if (a->actionFlags & 0x100) {
+                if (!(a->damageFlags & 0x80000000)) {
+                    a->damageFlags |= 0x80000000;
                 }
-            } else if (*(u32 *)(a + 0x130) & 0x80000000) {
-                *(u32 *)(a + 0x130) &= 0x7FFFFFFF;
+            } else if (a->damageFlags & 0x80000000) {
+                a->damageFlags &= 0x7FFFFFFF;
             }
-            if (*(u32 *)(*(u8 **)(a + 0x38) + 0x120) & 0x100) {
-                if (!(*(u32 *)(*(u8 **)(a + 0x38) + 0x130) & 0x80000000)) {
-                    *(u32 *)(*(u8 **)(a + 0x38) + 0x130) |= 0x80000000;
+            if (a->enemy->actionFlags & 0x100) {
+                if (!(a->enemy->damageFlags & 0x80000000)) {
+                    a->enemy->damageFlags |= 0x80000000;
                 }
-            } else if (*(u32 *)(*(u8 **)(a + 0x38) + 0x130) & 0x80000000) {
-                *(u32 *)(*(u8 **)(a + 0x38) + 0x130) &= 0x7FFFFFFF;
+            } else if (a->enemy->damageFlags & 0x80000000) {
+                a->enemy->damageFlags &= 0x7FFFFFFF;
             }
         }
     }
-    moveUpdatePos((char *)a, 0);
+    moveUpdatePos(a, 0);
     chrUpdateLookTarget(a);
 }
 

@@ -5,6 +5,7 @@
 #include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/robj.h"
 #include "auto/text_80010120.h"
+#include "auto/text_8003B800.h"
 
 typedef struct { u32 flags; s16 a; s16 b; f32 c; f32 d; } SrcEnt;
 typedef struct G16800B3848 {
@@ -89,7 +90,7 @@ void poseToJoint(void *arg0, void *arg1);
 void poseFromJoint(void *arg0, void *arg1);
 s32 boneCountUp(f32 *a, f32 f1, f32 f2);
 void poseBlendJoint(f32 *o, f32 *s, f32 t);
-void boneUpdate(Model *model, char *arg1);
+void boneUpdate(Model *model, Chr *arg1);
 s32 boneCreateShapes(Model *model, G16800B3848 **out, SrcEnt *src, u32 flags);
 void boneAlloc(Model *model);
 void boneFree(Model *model);

@@ -6,65 +6,59 @@
 #include "auto/text_80010120.h"
 #include "auto/text_8001E430.h"
 #include "auto/text_800393D8.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_80046AE8.h"
 #include "dolphin/mtx.h"
 
 extern char lbl_8017EBA8[];
 
-typedef struct Fn3999CTgt { char pad0[0x120]; s32 actionFlags; char pad124[0x4]; s32 moveSetFlags; } Fn3999CTgt;
 typedef struct Fn3999CInfo { char pad0[0x30]; f32 f30; } Fn3999CInfo;
 typedef struct Fn3999CMid { char pad0[0x38]; Fn3999CInfo *f38; } Fn3999CMid;
-typedef struct Fn3999C {
-    char pad0[0x38]; Fn3999CTgt *enemy; char pad3C[0xCC];
-    Fn3999CMid *model; char pad10C[0x18]; s32 stateFlags; s32 moveSetFlags; char pad12C[0x70];
-    s32 angleDiff; char pad1A0[0xC]; s32 moveFlags; char pad1B0[0x2C]; s32 turnDir; char pad1E0[8];
-    s32 turnTime; char pad1EC[0x20]; s32 turnDelta; char pad210[8]; s32 rate;
-} Fn3999C;
-void moveInit(u8 *arg0, s32 unused1) {
+void moveInit(Chr *arg0, s32 unused1) {
     f32 z;
-    *(s32 *)(arg0 + 0x1AC) = 0;
-    *(s32 *)(arg0 + 0x1B0) = 0;
+    arg0->moveFlags = 0;
+    arg0->moveDir = 0;
     z = 0.0f;
-    *(f32 *)(arg0 + 0x1B4) = z;
-    *(f32 *)(arg0 + 0x1B8) = z;
-    *(f32 *)(arg0 + 0x1BC) = z;
-    *(f32 *)(arg0 + 0x1C0) = z;
-    *(s32 *)(arg0 + 0x1C4) = 0;
-    *(f32 *)(arg0 + 0x1C8) = z;
-    *(f32 *)(arg0 + 0x1CC) = z;
-    *(s32 *)(arg0 + 0x1D0) = 0;
-    *(f32 *)(arg0 + 0x1D4) = z;
-    *(f32 *)(arg0 + 0x1D8) = z;
-    *(s32 *)(arg0 + 0x1DC) = 0;
-    *(f32 *)(arg0 + 0x1E0) = z;
-    *(f32 *)(arg0 + 0x1E4) = z;
-    *(s32 *)(arg0 + 0x1E8) = 0;
-    *(f32 *)(arg0 + 0x1EC) = z;
-    *(f32 *)(arg0 + 0x1F0) = z;
-    *(f32 *)(arg0 + 0x1F4) = z;
-    *(f32 *)(arg0 + 0x1F8) = z;
-    *(f32 *)(arg0 + 0x1FC) = z;
-    *(f32 *)(arg0 + 0x200) = z;
-    *(f32 *)(arg0 + 0x204) = z;
-    *(f32 *)(arg0 + 0x208) = z;
-    *(s32 *)(arg0 + 0x20C) = 0;
+    arg0->moveSpeed = z;
+    arg0->moveAccel = z;
+    arg0->speedY = z;
+    arg0->accelY = z;
+    arg0->jumpDir = 0;
+    arg0->jumpSpeed = z;
+    arg0->jumpAccel = z;
+    arg0->damageDir = 0;
+    arg0->damageSpeed = z;
+    arg0->damageBrake = z;
+    arg0->turnDir = 0;
+    arg0->turnSpeed = z;
+    arg0->unk1E4 = z;
+    arg0->turnTime = 0;
+    arg0->move[0] = z;
+    arg0->move[1] = z;
+    arg0->move[2] = z;
+    arg0->unk1F8 = z;
+    arg0->lastMove[0] = z;
+    arg0->lastMove[1] = z;
+    arg0->lastMove[2] = z;
+    arg0->unk208 = z;
+    arg0->turnDelta = 0;
 }
 
 typedef struct F3A254Tbl {
     char pad[0xC]; f32 c; char pad2[0x1C]; f32 x2c;
 } F3A254Tbl;
-void moveApply(s32 arg0, s32 unused1) {
-    modelMove(*(void **)(arg0 + 0x108), (f32 *)(arg0 + 0x1EC));
-    modelRotate((Model *) *(s32 *)(arg0 + 0x108), *(s32 *)(arg0 + 0x20C));
+void moveApply(Chr *arg0, s32 unused1) {
+    modelMove(arg0->model, (f32 *)((s32) arg0 + 0x1EC));
+    modelRotate(arg0->model, arg0->turnDelta);
 }
 
-void moveStoreDelta(void *arg0) {
+void moveStoreDelta(Chr *arg0) {
     f32 v[3];
     f32 a;
-    modelGetPos(*(void **)((char *)arg0 + 0x108), v);
-    *(f32 *)((char *)arg0 + 0x1FC) = v[0] - *(f32 *)((char *)arg0 + 0x17C);
-    *(f32 *)((char *)arg0 + 0x200) = v[1] - *(f32 *)((char *)arg0 + 0x180);
-    *(f32 *)((char *)arg0 + 0x204) = v[2] - *(f32 *)((char *)arg0 + 0x184);
+    modelGetPos(arg0->model, v);
+    arg0->lastMove[0] = v[0] - arg0->pos[0];
+    arg0->lastMove[1] = v[1] - arg0->pos[1];
+    arg0->lastMove[2] = v[2] - arg0->pos[2];
 }
 
 typedef struct { f32 x, y, z; } V3_394;
@@ -112,7 +106,7 @@ static inline void modelGetJointPos(Model *model, int joint, V3_394 *pos) {
 /* World height of a joint: the Y translation of its matrix at 0x44. */
 static inline f32 jointGetPosY(HSD_JObj *jobj) { return ((f32 *) jobj->mtx)[7]; }
 
-void moveUpdatePos(char *arg0, s32 arg1) {
+void moveUpdatePos(Chr *arg0, s32 arg1) {
     f32 d[3];
     f32 v[3];
     ModelJoint *joints;
@@ -122,29 +116,29 @@ void moveUpdatePos(char *arg0, s32 arg1) {
     v[0] = *(f32 *)((char *)stageGetCenterMtx(0) + 0xC);
     v[1] = stageGetGroundY(0);
     v[2] = *(f32 *)((char *)stageGetCenterMtx(0) + 0x2C);
-    modelGetPos(*(Model **)(arg0 + 0x108), (f32 *)(arg0 + 0x17C));
-    *(s32 *)(arg0 + 0x190) = modelGetAngle(*(Model **)(arg0 + 0x108));
-    *(s32 *)(arg0 + 0x18C) = moveAngleToDir(arg0, *(s32 *)(arg0 + 0x190));
-    V3_394_sub((V3_394 *)d, (V3_394 *)(arg0 + 0x17C), (V3_394 *)v);
-    *(s32 *)(arg0 + 0x194) = ((mathAtan2(d[0], -d[2]) - *(s32 *)(arg0 + 0x190)) << 16) >> 16;
-    *(f32 *)(arg0 + 0x198) = PSVECMag((Vec *) d);
-    joints = (*(Model **)(arg0 + 0x108))->joints;
+    modelGetPos(arg0->model, (f32 *)arg0->pos);
+    arg0->modelAngle = modelGetAngle(arg0->model);
+    arg0->angle = moveAngleToDir(arg0, arg0->modelAngle);
+    V3_394_sub((V3_394 *)d, (V3_394 *)arg0->pos, (V3_394 *)v);
+    arg0->centerAngle = ((mathAtan2(d[0], -d[2]) - arg0->modelAngle) << 16) >> 16;
+    arg0->centerDist = PSVECMag((Vec *) d);
+    joints = arg0->model->joints;
     a = jointGetPosY(joints[3].jobj);
     b = jointGetPosY(joints[20].jobj);
     c = jointGetPosY(joints[17].jobj);
-    t = *(f32 *)(arg0 + 0x154);
-    *(u32 *)(arg0 + 0x124) &= ~0x40000;
+    t = arg0->groundY;
+    arg0->stateFlags &= ~0x40000;
     if (a > 4.0 + t && b > 4.0 + t && c > 4.0 + t) {
-        *(u32 *)(arg0 + 0x124) |= 0x40000;
+        arg0->stateFlags |= 0x40000;
     }
 }
 
-s32 moveAngleToDir(void *arg0, s32 arg1) {
-    return ((arg1 + (s32) (182.04445f * (*(Model **)((char *)arg0 + 0x108))->joints[0].quat.w)) << 16) >> 16;
+s32 moveAngleToDir(Chr *arg0, s32 arg1) {
+    return ((arg1 + (s32) (182.04445f * arg0->model->joints[0].quat.w)) << 16) >> 16;
 }
 
-s32 moveDirToAngle(void *arg0, s32 arg1) {
-    return ((arg1 - (s32) (182.04445f * (*(Model **)((char *)arg0 + 0x108))->joints[0].quat.w)) << 16) >> 16;
+s32 moveDirToAngle(Chr *arg0, s32 arg1) {
+    return ((arg1 - (s32) (182.04445f * arg0->model->joints[0].quat.w)) << 16) >> 16;
 }
 
 /* Heading of a vector in the ground plane. */
@@ -158,7 +152,7 @@ static inline void flattenPoints(f32 *a, f32 *b) {
 }
 
 
-void moveUpdateTarget(void *self, int unused) {
+void moveUpdateTarget(Chr *self, int unused) {
     f32 a[3];
     f32 b[3];
     f32 mid1[3];
@@ -166,39 +160,39 @@ void moveUpdateTarget(void *self, int unused) {
     f32 tgt[3];
     f32 pos[3];
     f32 d[3];
-    u8 *arg0 = self;
-    u8 *p;
+    Chr *arg0 = self;
+    Chr *p;
 
-    p = *(u8 **)(arg0 + 0x38);
-    if (p != NULL && *(u32 *)(p + 0x108) == 0) {
+    p = arg0->enemy;
+    if (p != NULL && p->model == NULL) {
         p = NULL;
     }
-    *(u32 *)(arg0 + 0x1AC) &= ~3;
-    *(u32 *)(arg0 + 0x20C) = 0;
-    *(f32 *)(arg0 + 0x1EC) = 0.0f;
-    *(f32 *)(arg0 + 0x1F0) = 0.0f;
-    *(f32 *)(arg0 + 0x1F4) = 0.0f;
+    arg0->moveFlags &= ~3;
+    arg0->turnDelta = 0;
+    arg0->move[0] = 0.0f;
+    arg0->move[1] = 0.0f;
+    arg0->move[2] = 0.0f;
     pos[0] = *(f32 *)((u8 *)stageGetCenterMtx(0) + 0xC);
     pos[1] = stageGetGroundY(0);
     pos[2] = *(f32 *)((u8 *)stageGetCenterMtx(0) + 0x2C);
     if (p != NULL) {
-        modelGetJointPos(*(Model **)(p + 0x108), 6, (V3_394 *)a);
-        modelGetJointPos(*(Model **)(p + 0x108), 3, (V3_394 *)b);
+        modelGetJointPos(p->model, 6, (V3_394 *)a);
+        modelGetJointPos(p->model, 3, (V3_394 *)b);
         V3_394_lerp((V3_394 *)mid0, (V3_394 *)b, (V3_394 *)a, 0.5f);
-        V3_394_copy((V3_394 *)tgt, (V3_394 *)(p + 0x17C));
+        V3_394_copy((V3_394 *)tgt, (V3_394 *)p->pos);
     } else {
         V3_394_copy((V3_394 *)mid0, (V3_394 *)pos);
         V3_394_copy((V3_394 *)tgt, (V3_394 *)pos);
     }
-    modelGetJointPos(*(Model **)(arg0 + 0x108), 6, (V3_394 *)a);
-    modelGetJointPos(*(Model **)(arg0 + 0x108), 3, (V3_394 *)b);
+    modelGetJointPos(arg0->model, 6, (V3_394 *)a);
+    modelGetJointPos(arg0->model, 3, (V3_394 *)b);
     V3_394_lerp((V3_394 *)mid1, (V3_394 *)b, (V3_394 *)a, 0.5f);
-    V3_394_sub((V3_394 *)d, (V3_394 *)(arg0 + 0x17C), (V3_394 *)tgt);
-    *(s32 *)(arg0 + 0x19C) = ((V3_394_yaw((V3_394 *)d) - *(s32 *)(arg0 + 0x190)) << 16) >> 16;
-    *(s32 *)(arg0 + 0x1A0) = mathAtan2(d[1], sqrtf_80039694(d[0] * d[0] + d[2] * d[2]));
-    *(f32 *)(arg0 + 0x1A8) = *(f32 *)(arg0 + 0x180) - tgt[1];
+    V3_394_sub((V3_394 *)d, (V3_394 *)arg0->pos, (V3_394 *)tgt);
+    arg0->angleDiff = ((V3_394_yaw((V3_394 *)d) - arg0->modelAngle) << 16) >> 16;
+    arg0->enemyPitch = mathAtan2(d[1], sqrtf_80039694(d[0] * d[0] + d[2] * d[2]));
+    arg0->heightDiff = arg0->pos[1] - tgt[1];
     flattenPoints(mid0, mid1);
-    *(f32 *)(arg0 + 0x1A4) = PSVECDistance((Vec *) mid1, (Vec *) mid0);
+    arg0->enemyDist = PSVECDistance((Vec *) mid1, (Vec *) mid0);
 }
 
 /* Limits an angle to -lim..lim. */
@@ -206,12 +200,11 @@ static inline s32 clampAngle(s32 ang, s32 lim) {
     return (ang < -lim) ? -lim : ((ang > lim) ? lim : ang);
 }
 
-void moveUpdateTurn(void *arg0, s32 arg1) {
-    Fn3999C *p = arg0;
+void moveUpdateTurn(Chr *p, s32 arg1) {
     s32 ang;
     s32 out;
     s32 lim;
-    Fn3999CTgt *obj;
+    Chr *obj;
 
     ang = p->angleDiff;
     p->stateFlags &= 0xFFAFFBFF;
@@ -219,7 +212,7 @@ void moveUpdateTurn(void *arg0, s32 arg1) {
     if (__abs(ang) > 0x4000) {
         p->stateFlags |= 0x400000;
     }
-    ang = ((p->angleDiff - (s32) (182.04445f * p->model->f38->f30)) << 16) >> 16;
+    ang = ((p->angleDiff - (s32) (182.04445f * ((Fn3999CMid *) p->model)->f38->f30)) << 16) >> 16;
     if (__abs(ang) > 0x3555) {
         p->stateFlags |= 0x400;
     }
@@ -281,97 +274,94 @@ static inline f32 tbl_cos(s32 angle) {
     return sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
 }
 
-void moveUpdateJump(void *arg0) {
-    f32 *p = (f32 *)arg0;
-    s32 *q = (s32 *)arg0;
+void moveUpdateJump(Chr *arg0) {
     f32 r;
     f32 a;
     f32 b;
     f32 d;
     s32 angle;
 
-    d = p[0x60] - p[0x55];
-    a = p[0x6F];
-    b = p[0x70];
+    d = arg0->pos[1] - arg0->groundY;
+    a = arg0->speedY;
+    b = arg0->accelY;
     r = 0.0f;
     if (!(d < 0.05) || !(d > -0.05) || b != 0.0f || a != 0.0f) {
-        if (!(q[0x4A] & 0x2000) && (a != 0.0f || b != 0.0f)) {
-            angle = q[0x71] + (q[0x63] + q[0x83]);
-            p[0x7B] += p[0x72] * -tbl_sin(angle);
-            p[0x7D] += p[0x72] * tbl_cos(angle);
-            q[0x6B] |= 1;
-            if (p[0x72] > 0.0f) {
-                p[0x72] += p[0x73];
-                p[0x72] = (p[0x72] < -100.0) ? -100.0 : (p[0x72] > 100.0) ? 100.0 : p[0x72];
-                if (p[0x72] < 0.0f) {
-                    p[0x72] = p[0x73] = 0.0f;
+        if (!(arg0->moveSetFlags & 0x2000) && (a != 0.0f || b != 0.0f)) {
+            angle = arg0->jumpDir + (arg0->angle + arg0->turnDelta);
+            arg0->move[0] += arg0->jumpSpeed * -tbl_sin(angle);
+            arg0->move[2] += arg0->jumpSpeed * tbl_cos(angle);
+            arg0->moveFlags |= 1;
+            if (arg0->jumpSpeed > 0.0f) {
+                arg0->jumpSpeed += arg0->jumpAccel;
+                arg0->jumpSpeed = (arg0->jumpSpeed < -100.0) ? -100.0 : (arg0->jumpSpeed > 100.0) ? 100.0 : arg0->jumpSpeed;
+                if (arg0->jumpSpeed < 0.0f) {
+                    arg0->jumpSpeed = arg0->jumpAccel = 0.0f;
                 }
-            } else if (p[0x72] > 0.0f) {
-                p[0x72] += p[0x73];
-                p[0x72] = (p[0x72] < -100.0) ? -100.0 : (p[0x72] > 100.0) ? 100.0 : p[0x72];
-                if (p[0x72] > 0.0f) {
-                    p[0x72] = p[0x73] = 0.0f;
+            } else if (arg0->jumpSpeed > 0.0f) {
+                arg0->jumpSpeed += arg0->jumpAccel;
+                arg0->jumpSpeed = (arg0->jumpSpeed < -100.0) ? -100.0 : (arg0->jumpSpeed > 100.0) ? 100.0 : arg0->jumpSpeed;
+                if (arg0->jumpSpeed > 0.0f) {
+                    arg0->jumpSpeed = arg0->jumpAccel = 0.0f;
                 }
             }
         }
-        if (!(q[0x4A] & 0x800) && a <= 0.0f) {
+        if (!(arg0->moveSetFlags & 0x800) && a <= 0.0f) {
             r = a;
-            b *= q[0x86];
+            b *= arg0->rate;
             a += b / 256.0f;
-            p[0x6F] = a;
-        } else if (!(q[0x4A] & 0x1000) && a > 0.0f) {
+            arg0->speedY = a;
+        } else if (!(arg0->moveSetFlags & 0x1000) && a > 0.0f) {
             r = a;
-            b *= q[0x86];
+            b *= arg0->rate;
             a += b / 256.0f;
             if (a > 100.0) {
                 a = 100.0f;
             }
-            p[0x6F] = a;
+            arg0->speedY = a;
         }
         if (r != 0.0f) {
-            p[0x7C] += r;
-            q[0x6B] |= 1;
+            arg0->move[1] += r;
+            arg0->moveFlags |= 1;
         }
     }
 }
 
-void moveCheckLanding(u8 *arg0, s32 arg1) {
+void moveCheckLanding(Chr *arg0, s32 arg1) {
     union { f64 d[2]; f32 f[4]; } sp;
     f32 f2, f3, f4, f31;
 
-    f2 = *(f32 *)(arg0 + 0x180);
-    f31 = *(f32 *)(arg0 + 0x154);
-    f3 = *(f32 *)(arg0 + 0x1BC);
-    f4 = *(f32 *)(arg0 + 0x1C0);
-    *(s32 *)(arg0 + 0x124) &= 0xFFFFFE7F;
+    f2 = arg0->pos[1];
+    f31 = arg0->groundY;
+    f3 = arg0->speedY;
+    f4 = arg0->accelY;
+    arg0->stateFlags &= 0xFFFFFE7F;
     if (!((f2 - f31) < 0.05) || !((f2 - f31) > -0.05) || (0.0f != f4) || (0.0f != f3)) {
-        *(s32 *)(arg0 + 0x124) |= 0x80;
-        if (((f2 + f3) - 0.0001f < f31) && !(*(s32 *)(arg0 + 0x120) & 0x01000000)) {
-            *(s32 *)(arg0 + 0x124) &= 0xFFFFFF7F;
-            *(s32 *)(arg0 + 0x134) |= 0x80000;
-            *(f32 *)(arg0 + 0x1BC) = *(f32 *)(arg0 + 0x1C0) = 0.0f;
-            modelGetPos(*(void **)(arg0 + 0x108), sp.f);
+        arg0->stateFlags |= 0x80;
+        if (((f2 + f3) - 0.0001f < f31) && !(arg0->actionFlags & 0x01000000)) {
+            arg0->stateFlags &= 0xFFFFFF7F;
+            arg0->effectFlags |= 0x80000;
+            arg0->speedY = arg0->accelY = 0.0f;
+            modelGetPos(arg0->model, sp.f);
             sp.f[1] = f31;
-            modelSetPos(*(void **)(arg0 + 0x108), sp.f);
-            modelShiftJoints((Model *) *(char **)(arg0 + 0x108));
+            modelSetPos(arg0->model, sp.f);
+            modelShiftJoints(arg0->model);
             return;
         }
         if (f3 < 0.0f) {
-            *(s32 *)(arg0 + 0x124) |= 0x100;
+            arg0->stateFlags |= 0x100;
         }
     }
 }
 
-void moveUpdateSpeed(void *arg0, s32 unused1) {
+void moveUpdateSpeed(Chr *arg0, s32 unused1) {
     f32 *p = (f32 *)arg0;
-    s32 *q = (s32 *)arg0;
     f32 t = p[0x6D];
-    s32 idx = q[0x63] + q[0x6C];
+    s32 idx = arg0->angle + arg0->moveDir;
     if (t > 0.0f) {
         s32 k = (idx + 2) >> 2;
         p[0x7B] = t * -sinTable[k & 0x3FFF] + p[0x7B];
         p[0x7D] = p[0x6D] * sinTable[(k + 0x1000) & 0x3FFF] + p[0x7D];
-        q[0x6B] |= 1;
+        arg0->moveFlags |= 1;
         p[0x6D] = p[0x6D] + p[0x6E];
         p[0x6D] = (p[0x6D] < -100.0) ? -100.0 : (p[0x6D] > 100.0) ? 100.0 : p[0x6D];
         if (p[0x6D] < 0.0f) {
@@ -382,7 +372,7 @@ void moveUpdateSpeed(void *arg0, s32 unused1) {
         s32 k = (idx + 2) >> 2;
         p[0x7B] = t * -sinTable[k & 0x3FFF] + p[0x7B];
         p[0x7D] = p[0x6D] * sinTable[(k + 0x1000) & 0x3FFF] + p[0x7D];
-        q[0x6B] |= 1;
+        arg0->moveFlags |= 1;
         p[0x6D] = p[0x6D] + p[0x6E];
         p[0x6D] = (p[0x6D] < -100.0) ? -100.0 : (p[0x6D] > 100.0) ? 100.0 : p[0x6D];
         if (p[0x6D] > 0.0f) {
@@ -392,15 +382,15 @@ void moveUpdateSpeed(void *arg0, s32 unused1) {
     }
     t = p[0x75];
     if (t > 0.0f) {
-        p[0x7B] = t * -*(f32 *)((char *)sinTable + ((q[0x74] + 2) & 0xFFFC)) + p[0x7B];
-        p[0x7D] = p[0x75] * sinTable[(((q[0x74] + 2) >> 2) + 0x1000) & 0x3FFF] + p[0x7D];
-        q[0x6B] |= 1;
+        p[0x7B] = t * -*(f32 *)((char *)sinTable + ((arg0->damageDir + 2) & 0xFFFC)) + p[0x7B];
+        p[0x7D] = p[0x75] * sinTable[(((arg0->damageDir + 2) >> 2) + 0x1000) & 0x3FFF] + p[0x7D];
+        arg0->moveFlags |= 1;
         p[0x75] = p[0x75] * p[0x76];
         p[0x75] = (p[0x75] < -100.0) ? -100.0 : (p[0x75] > 100.0) ? 100.0 : p[0x75];
     }
 }
 
-void moveSnapToEnemy(F3A254 *arg0) {
+void moveSnapToEnemy(Chr *arg0) {
     f32 v[3];
     f32 w[4];
     f32 t[3];
@@ -408,47 +398,46 @@ void moveSnapToEnemy(F3A254 *arg0) {
     s32 f;
     if (arg0->effectFlags & 0x60000) {
         arg0->effectFlags &= 0xFFFDFFFF;
-        v[0] = arg0->enemy->model->c8 - arg0->model->c8;
-        v[1] = arg0->enemy->model->a8 - arg0->model->a8;
-        v[2] = arg0->enemy->model->b8 - arg0->model->b8;
-        modelMove((Model *) arg0->model, v);
-        modelShiftJoints((Model *) arg0->model);
+        v[0] = ((F3A254Obj *) arg0->enemy->model)->c8 - ((F3A254Obj *) arg0->model)->c8;
+        v[1] = ((F3A254Obj *) arg0->enemy->model)->a8 - ((F3A254Obj *) arg0->model)->a8;
+        v[2] = ((F3A254Obj *) arg0->enemy->model)->b8 - ((F3A254Obj *) arg0->model)->b8;
+        modelMove(arg0->model, v);
+        modelShiftJoints(arg0->model);
     }
     f = arg0->effectFlags;
     if (f & 0x80) {
-        p = (F3A254Tbl *)(arg0->enemy->model->unk38->unk2C4 + 0x44);
+        p = (F3A254Tbl *)(((F3A254Obj *) arg0->enemy->model)->unk38->unk2C4 + 0x44);
         arg0->effectFlags = f & 0xFFFFFF7F;
-        w[0] = p->c - arg0->model->c8;
-        w[2] = p->x2c - arg0->model->b8;
+        w[0] = p->c - ((F3A254Obj *) arg0->model)->c8;
+        w[2] = p->x2c - ((F3A254Obj *) arg0->model)->b8;
         w[1] = 0.0f;
-        modelMove((Model *) arg0->model, w);
-        modelShiftJoints((Model *) arg0->model);
+        modelMove(arg0->model, w);
+        modelShiftJoints(arg0->model);
     }
 }
 
 /* Angle units to degrees: 360 / 65536. */
 #define ANGLE_TO_DEG 0.0054931640625f
-void movePrintPos(void *arg0, s32 unused) {
-    dbgPrintf(lbl_8017EBA8, *(f32 *)((char *)arg0 + 0x17C), *(f32 *)((char *)arg0 + 0x180), *(f32 *)((char *)arg0 + 0x184), ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x18C), ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x190));
-    dbgPrintf(lbl_8017EBA8 + 0x2C, *(f32 *)((char *)arg0 + 0x154), stageGetGroundY(0));
-    dbgPrintf(lbl_8017EBA8 + 0x4C, ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x19C), ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x1A0), *(f32 *)((char *)arg0 + 0x1A4), *(f32 *)((char *)arg0 + 0x1A8));
-    dbgPrintf(lbl_8017EBA8 + 0x70, ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x194), *(f32 *)((char *)arg0 + 0x198));
+void movePrintPos(Chr *arg0, s32 unused) {
+    dbgPrintf(lbl_8017EBA8, arg0->pos[0], arg0->pos[1], arg0->pos[2], ANGLE_TO_DEG * arg0->angle, ANGLE_TO_DEG * arg0->modelAngle);
+    dbgPrintf(lbl_8017EBA8 + 0x2C, arg0->groundY, stageGetGroundY(0));
+    dbgPrintf(lbl_8017EBA8 + 0x4C, ANGLE_TO_DEG * arg0->angleDiff, ANGLE_TO_DEG * arg0->enemyPitch, arg0->enemyDist, arg0->heightDiff);
+    dbgPrintf(lbl_8017EBA8 + 0x70, ANGLE_TO_DEG * arg0->centerAngle, arg0->centerDist);
 }
 
 extern char lbl_801FE0D8;
-void movePrintSpeed(void *arg0, s32 unused) {
-    char *a = (char *)arg0;
+void movePrintSpeed(Chr *a, s32 unused) {
     char *s = lbl_8017EBA8;
-    dbgPrintf(&lbl_801FE0D8, *(s32 *)(a + 0x1AC));
-    dbgPrintf(s + 0x88, ANGLE_TO_DEG * *(s32 *)(a + 0x1B0), *(f32 *)(a + 0x1B4), *(f32 *)(a + 0x1B8));
-    dbgPrintf(s + 0xA8, ANGLE_TO_DEG * *(s32 *)(a + 0x1D0), *(f32 *)(a + 0x1D4), *(f32 *)(a + 0x1D8));
-    dbgPrintf(s + 0xC8, ANGLE_TO_DEG * *(s32 *)(a + 0x1C4), *(f32 *)(a + 0x1C8), *(f32 *)(a + 0x1CC));
-    dbgPrintf(s + 0xE8, *(f32 *)(a + 0x1BC), *(f32 *)(a + 0x1C0));
-    dbgPrintf(s + 0x100, ANGLE_TO_DEG * *(s32 *)(a + 0x1DC), ANGLE_TO_DEG * *(f32 *)(a + 0x1E0), *(s32 *)(a + 0x1E8));
-    dbgPrintf(s + 0x11C, ANGLE_TO_DEG * *(s32 *)(a + 0x20C), *(f32 *)(a + 0x1EC), *(f32 *)(a + 0x1F0), *(f32 *)(a + 0x1F4));
+    dbgPrintf(&lbl_801FE0D8, a->moveFlags);
+    dbgPrintf(s + 0x88, ANGLE_TO_DEG * a->moveDir, a->moveSpeed, a->moveAccel);
+    dbgPrintf(s + 0xA8, ANGLE_TO_DEG * a->damageDir, a->damageSpeed, a->damageBrake);
+    dbgPrintf(s + 0xC8, ANGLE_TO_DEG * a->jumpDir, a->jumpSpeed, a->jumpAccel);
+    dbgPrintf(s + 0xE8, a->speedY, a->accelY);
+    dbgPrintf(s + 0x100, ANGLE_TO_DEG * a->turnDir, ANGLE_TO_DEG * a->turnSpeed, a->turnTime);
+    dbgPrintf(s + 0x11C, ANGLE_TO_DEG * a->turnDelta, a->move[0], a->move[1], a->move[2]);
 }
 
-void movePrintMtx(u8 *arg0, s32 unused) {
+void movePrintMtx(Chr *arg0, s32 unused) {
     extern char lbl_801FE0E0;
     extern char lbl_801FE0E4;
     extern char lbl_801FE0EC;
@@ -457,28 +446,28 @@ void movePrintMtx(u8 *arg0, s32 unused) {
     f32 *p;
     f32 tmp[6];
     dbgPrintf(&lbl_801FE0E0);
-    p = (*(Model **)(arg0 + 0x108))->mtx[0];
+    p = arg0->model->mtx[0];
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     dbgPrintf(&lbl_801FE0E4);
-    p = (*(Model **)(arg0 + 0x108))->poseMtx[0];
+    p = arg0->model->poseMtx[0];
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     dbgPrintf(&lbl_801FE0EC);
-    p = (*(Model **)(arg0 + 0x108))->joints[0].jobj->mtx[0];
+    p = arg0->model->joints[0].jobj->mtx[0];
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     dbgPrintf(&lbl_801FE0F4);
-    p = (*(Model **)(arg0 + 0x108))->joints[3].jobj->mtx[0];
+    p = arg0->model->joints[3].jobj->mtx[0];
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
@@ -521,13 +510,13 @@ u16 inputMapButtons(void *p, s32 arg1) {
     return var_r0;
 }
 
-void inputClear(void *arg0) {
-    M2C_FIELD(arg0, s16 *, 0x36C) = 0;
-    M2C_FIELD(arg0, s16 *, 0x36E) = 0;
-    M2C_FIELD(arg0, s16 *, 0x370) = 0;
-    M2C_FIELD(arg0, s16 *, 0x372) = 0;
-    M2C_FIELD(arg0, s16 *, 0x374) = 0;
-    M2C_FIELD(arg0, s16 *, 0x376) = 0;
-    M2C_FIELD(arg0, s16 *, 0x378) = 0;
-    M2C_FIELD(arg0, s16 *, 0x37A) = 0;
+void inputClear(Chr *arg0) {
+    arg0->padPrev = 0;
+    arg0->padHeld = 0;
+    arg0->padPressed = 0;
+    arg0->padNew = 0;
+    arg0->padReleased = 0;
+    arg0->padRecent = 0;
+    arg0->padRepeat = 0;
+    arg0->padHolding = 0;
 }

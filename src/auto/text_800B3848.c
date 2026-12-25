@@ -5,6 +5,7 @@
 #include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80016DE4.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_80042844.h"
 #include "auto/text_800B083C.h"
 #include "auto/text_800B3848.h"
@@ -28,7 +29,7 @@ extern f32 lbl_8020128C;
 extern f64 lbl_80201290;
 extern f64 lbl_80201298;
 extern s32 boneOptions;
-extern u8 *boneChr;
+extern Chr *boneChr;
 
 
 static inline f32 fabs_bits(f32 v) {
@@ -209,7 +210,7 @@ void boneRunCommands(Model *model, BoneSlot *bones, ModelJoint *ents, s32 idx) {
                 mtxMultVec(v, m, v);
                 vecDirToAngleDeg(v, v);
                 y = v[1];
-                if (p->h5C[0] == 0 && __abs(*(s32 *)(boneChr + 0x19C)) < 0x1000 && fabs_bits(y) > 110.0f) {
+                if (p->h5C[0] == 0 && __abs(boneChr->angleDiff) < 0x1000 && fabs_bits(y) > 110.0f) {
                     if (y < 0.0f) {
                         y = 0.25f * (-180.0f - y);
                     } else {
@@ -234,7 +235,7 @@ void boneRunCommands(Model *model, BoneSlot *bones, ModelJoint *ents, s32 idx) {
                 v[3] = y;
                 Vec4Add((Vec4F *)v, (Vec4F *)v, (Vec4F *)&g[4]);
                 Vec4Scale((Vec4F *)v, 0.5f);
-                if (*(u32 *)(boneChr + 0x124) & 0x40000000) {
+                if (boneChr->stateFlags & 0x40000000) {
                     copyVec4(&q->quat.x, v);
                 } else {
                     Vec4Sub((Vec4F *)v, (Vec4F *)v, (Vec4F *)&q->quat);
@@ -1915,7 +1916,7 @@ void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     s32 b;
 
     if (*(u32 *)(arg0 + 0x104) != 0 && (*(u32 *)(arg1 + 4) & 0x40000000)) {
-        flags = *(u32 *)(boneChr + 0x120);
+        flags = boneChr->actionFlags;
         if ((flags & 0x30000) == 0 || (flags & 0x08000000)) {
             q = (char *)&btlHitWork[7];
             p = (s16 *)(arg1 + 6);
@@ -2664,7 +2665,7 @@ void boneEnableShapes(char *arg0, s32 arg1) {
     }
 }
 
-void boneUpdate(Model *model, char *arg1) {
+void boneUpdate(Model *model, Chr *arg1) {
     extern void boneUpdatePart(void *, void *, s32, s32);
     f32 *src = lbl_80197548;
     f32 *p1;
@@ -2677,9 +2678,9 @@ void boneUpdate(Model *model, char *arg1) {
     s32 n;
     f32 v;
     if (arg1 != NULL && chan != NULL) {
-        boneChr = (u8 *) arg1;
+        boneChr = arg1;
         if (arg1 != NULL) {
-            boneGroundY = *(f32 *)(arg1 + 0x154);
+            boneGroundY = arg1->groundY;
         } else {
             boneGroundY = 0.0f;
         }
@@ -2687,7 +2688,7 @@ void boneUpdate(Model *model, char *arg1) {
         if (r < 8) {
             p1 = src + 1;
             p2 = src + 2;
-            for (i = *(s32 *)(arg1 + 4) * 4; i < (*(s32 *)(arg1 + 4) + 1) * 4; i++) {
+            for (i = arg1->index * 4; i < (arg1->index + 1) * 4; i++) {
                 v = src[0];
                 if (v > 0.0f) {
                     ((Vec4F *)boneWind)[i].x = (src[0] * (f32)HSD_Rand()) / 65536.0f;
@@ -2719,7 +2720,7 @@ void boneUpdate(Model *model, char *arg1) {
         for (n = 0; n < model->count; n++) {
             if (*(u32 *)(c + 4) & 1) {
                 if (r < 8 && (*(u32 *)c & 1)) {
-                    s32 wind = (s16)(*(s32 *)(arg1 + 4) * 4 + ((s32)((u16)HSD_Rand() * 4) / 65536));
+                    s32 wind = (s16)(arg1->index * 4 + ((s32)((u16)HSD_Rand() * 4) / 65536));
                     *(s16 *)(c + 0x58) = wind;
                 }
                 boneUpdatePart(model, chan, s, n);

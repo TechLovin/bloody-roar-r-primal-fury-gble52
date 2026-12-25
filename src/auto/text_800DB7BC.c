@@ -4,6 +4,7 @@
 #include "auto/text_8000709C.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80013358.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_80042844.h"
 #include "auto/text_800C5380.h"
 #include "auto/text_800DB7BC.h"
@@ -85,19 +86,13 @@ typedef struct E10D8Node {
     s32 pad4;
     struct E10D8Node *next;
 } E10D8Node;
-typedef struct E10D8Owner {
-    char pad[0x108];
-    u32 model;
-    char pad2[0x120 - 0x10C];
-    u32 actionFlags;
-} E10D8Owner;
 typedef struct E10D8Obj {
     u32 flags;
     s32 state;
     char pad8[8];
     E10D8Node *list;
     char pad14[0x10];
-    E10D8Owner *owner;
+    Chr *owner;
     s32 targetNo;
     u32 ownerModel;
     HSD_GObj *gobj;
@@ -109,14 +104,14 @@ typedef struct E10D8Obj {
     f32 alpha;
 } E10D8Obj;
 typedef struct DB918Obj {
-    u32 flags; s32 state; struct { char pad[0x108]; u32 f108; char pad2[0x14]; u32 f120; } *owner; u32 ownerModel;
+    u32 flags; s32 state; Chr *owner; u32 ownerModel;
     HSD_GObj *gobj; f32 cur[3]; f32 prev[3]; char pad2C[8]; s32 mtx; char pos[0x20];
     s16 head; s16 pad5A; s16 delay; s16 life; s32 *stop; char pad64[0xC]; f32 alpha; s32 fadeTime;
 } DB918Obj;
 typedef struct { char pad[0x54]; s32 msgTarget; s32 msg; } DB918Glob;
 typedef struct D67CElem { char pad0[4]; s32 mtx; f32 pos[3]; f32 cur[3]; f32 prev[3]; char pad2C[8]; } D67CElem;
 typedef struct D67CObj {
-    u32 flags; s32 state; struct { char pad[0x14]; s32 f14; char pad18[0xF0]; u32 f108; char pad10C[0x14]; u32 f120; } *owner; u32 ownerModel;
+    u32 flags; s32 state; Chr *owner; u32 ownerModel;
     HSD_GObj *gobj; D67CElem *items; s16 count; s16 maxPoints; s16 pointCount; s16 head; s16 steps; s16 pad22; s16 delay; s16 life; u32 stopMsg; char pad2C[4]; f32 alpha; s32 fadeTime;
 } D67CObj;
 typedef struct E2718 {
@@ -130,14 +125,13 @@ typedef struct E2718 {
     u32 n;
     f32 step;
 } E2718;
-typedef struct E2434Ref { u8 pad0[0x108]; u32 model; u8 pad10C[0x120-0x10C]; u32 actionFlags; } E2434Ref;
 typedef struct E2434Out { u8 pad0[8]; f32 x; f32 y; f32 z; } E2434Out;
 typedef struct E2434Flag { u8 pad[0x14]; s16 f14; } E2434Flag;
 typedef struct E2434Glob { char pad[0x54]; s32 msgTarget; s32 msg; } E2434Glob;
 typedef struct E2434Obj {
     u32 flags;
     s32 state;
-    E2434Ref *ref;
+    Chr *ref;
     s32 targetNo;
     u32 ownerModel;
     void *mtx;
@@ -168,17 +162,13 @@ typedef struct E007CItem {
     f32 prevY;
     f32 prevZ;
 } E007CItem;
-typedef struct E007CRef {
-    char pad[0x108];
-    u32 model;
-} E007CRef;
 typedef struct E007CObj {
     u32 flags;
     s32 state;
     char pad8[8];
     E007CNode *list;
     char pad14[4];
-    E007CRef *owner;
+    Chr *owner;
     s32 targetNo;
     u32 ownerModel;
     HSD_GObj *gobj;
@@ -259,7 +249,7 @@ typedef struct Fn800DD4D4Obj {
 typedef struct E0F10_Node { struct E0F10_Node *self; s32 unk4; struct E0F10_Node *unk8; struct E0F10 *effect; u8 pad10[0x28]; struct E0F10_Node *points; u8 pad3C[4]; } E0F10_Node;
 typedef struct E0F10 {
     u32 flags; s32 state; s32 unk8; s32 *unkC; E0F10_Node *unk10; s32 unk14; u8 pad18[0xC];
-    u8 *owner; s32 targetNo; s32 ownerModel; HSD_GObj *gobj; E0F10_Node *items; s16 max; s16 steps; u8 pad3C[8];
+    Chr *owner; s32 targetNo; s32 ownerModel; HSD_GObj *gobj; E0F10_Node *items; s16 max; s16 steps; u8 pad3C[8];
     s32 fadeTime; f32 alpha; u8 pad4C[4]; f32 segLength; f32 jitter;
 } E0F10;
 typedef struct F9A4_Obj8 { int pad0; int unk4; } F9A4_Obj8;
@@ -311,7 +301,7 @@ static inline E7BC *E7BC_setBuffers(E7BC *p, s32 items) {
     return p;
 }
 
-E7BC *fxTrailCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+E7BC *fxTrailCreate(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void fxTrailTask(void);
     HSD_GObj *h;
     f32 z;
@@ -327,8 +317,8 @@ E7BC *fxTrailCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     p->flags = arg2;
     p->state = 0;
     if (arg0 != NULL) {
-        p->owner = (E7BC *)arg0;
-        p->ownerModel = arg0[0x108 / 4];
+        p->owner = arg0;
+        p->ownerModel = (s32) arg0->model;
     }
     p->gobj = h;
     p->mtx = arg1;
@@ -404,11 +394,11 @@ s32 fxTrailTask(DB918Obj *arg0, u32 arg1) {
         if (pauseState[0] != 0) {
             return 0;
         }
-        if (!(arg0->flags & 4) && arg0->ownerModel != arg0->owner->f108) {
+        if (!(arg0->flags & 4) && arg0->ownerModel != (u32) arg0->owner->model) {
             arg0->state = 0xF0;
             arg0->life = arg0->fadeTime;
         }
-        if ((arg0->flags & 8) && !(arg0->owner->f120 & 0xC0000000)) {
+        if ((arg0->flags & 8) && !(arg0->owner->actionFlags & 0xC0000000)) {
             arg0->state = 0xF0;
             arg0->life = arg0->fadeTime;
         }
@@ -866,7 +856,7 @@ s32 fxTrailMultiTask(D67CObj *arg0, u32 arg1) {
                 taskReply();
                 return 1;
             }
-            if (G->msgTarget == arg0->owner->f14 + 1 && (u32)G->msg == arg0->stopMsg) {
+            if (G->msgTarget == arg0->owner->playerId + 1 && (u32)G->msg == arg0->stopMsg) {
                 arg0->state = 0xEF;
                 taskReply();
                 return 1;
@@ -880,10 +870,10 @@ s32 fxTrailMultiTask(D67CObj *arg0, u32 arg1) {
         if (pauseState[0] != 0) {
             return 0;
         }
-        if (!(arg0->flags & 4) && arg0->ownerModel != arg0->owner->f108) {
+        if (!(arg0->flags & 4) && arg0->ownerModel != (u32) arg0->owner->model) {
             arg0->state = 0xEF;
         }
-        if ((arg0->flags & 8) && !(arg0->owner->f120 & 0xC0000000)) {
+        if ((arg0->flags & 8) && !(arg0->owner->actionFlags & 0xC0000000)) {
             arg0->state = 0xEF;
         }
         break;
@@ -1218,7 +1208,7 @@ typedef struct TrailObj {
     u32 flags;
     s32 state;
     s32 s8;
-    u8 *owner;
+    Chr *owner;
     u32 ownerModel;
     s32 id;
     f32 (*mtx)[4];
@@ -1245,7 +1235,7 @@ static inline Vec_E1D48 *Trail_AllocBuffers(s32 count, s32 points, s32 steps) {
 }
 
 #pragma scheduling on
-s32 *fxTrailClawCreate(s32 arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+s32 *fxTrailClawCreate(s32 arg0, Chr *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     extern void fxTrailClawGXProc();
     Vec_E1D48 *buf;
     Vec_E1D48 *next;
@@ -1266,9 +1256,9 @@ s32 *fxTrailClawCreate(s32 arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 ar
     o->state = 0;
     o->id = (s32) id;
     o->s8 = arg0;
-    o->owner = (u8 *)arg1;
+    o->owner = arg1;
     if (arg1 != 0) {
-        o->ownerModel = FLD(arg1, 0x108, u32);
+        o->ownerModel = (u32) arg1->model;
     }
     o->cnt = arg3;
     o->max = arg4 * arg5;
@@ -1316,7 +1306,7 @@ s32 fxTrailClawTask(u8 *p, u32 flags) {
     case 0:
     case 1:
         if (pauseState[0] != 0) return 0;
-        if (!(o->flags & 4) && o->ownerModel != FLD(o->owner, 0x108, u32)) {
+        if (!(o->flags & 4) && o->ownerModel != (u32) o->owner->model) {
             o->state = 0xF0;
             o->life = o->fadeTime;
         }
@@ -1582,7 +1572,7 @@ void fxTrailClawFree(void *data) {
     taskDelete(data);
 }
 
-E0 *fxTrailGlowCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+E0 *fxTrailGlowCreate(Chr *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void fxTrailGlowTask(void);
     E1 *n;
     HSD_GObj *h;
@@ -1607,8 +1597,8 @@ E0 *fxTrailGlowCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     p->unk14 = arg1;
     p->owner = arg0;
     if (arg0 != NULL) {
-        p->targetNo = arg0[5] + 1;
-        p->ownerModel = arg0[0x108 / 4];
+        p->targetNo = arg0->playerId + 1;
+        p->ownerModel = (s32) arg0->model;
     }
     p->gobj = h;
     p->items = n;
@@ -1669,7 +1659,7 @@ s32 fxTrailGlowTask(E007CObj *arg0, u32 arg1) {
         if (pauseState[0] != 0) {
             return 0;
         }
-        if (!(arg0->flags & 4) && arg0->ownerModel != arg0->owner->model) {
+        if (!(arg0->flags & 4) && arg0->ownerModel != (u32) arg0->owner->model) {
             arg0->state = 0xEF;
         }
         break;
@@ -1912,7 +1902,7 @@ void fxTrailGlowFree(void *data) {
     taskDelete(data);
 }
 
-u8 *fxTrailBoltCreate(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5) {
+u8 *fxTrailBoltCreate(s32 arg0, s32 arg1, Chr *arg2, s32 arg3, s32 arg4, s32 arg5) {
     extern void fxTrailBoltTask(void);
     E0F10_Node *n;
     HSD_GObj *h;
@@ -1937,8 +1927,8 @@ u8 *fxTrailBoltCreate(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5
     p->unk14 = arg1;
     p->owner = arg2;
     if (arg2 != NULL) {
-        p->targetNo = *(s32 *)(arg2 + 0x14) + 1;
-        p->ownerModel = *(s32 *)(arg2 + 0x108);
+        p->targetNo = arg2->playerId + 1;
+        p->ownerModel = (s32) arg2->model;
     }
     p->gobj = h;
     p->items = n;
@@ -2002,7 +1992,7 @@ s32 fxTrailBoltTask(E10D8Obj *arg0, u32 arg1) {
         if (pauseState[0] != 0) {
             return 0;
         }
-        if (!(arg0->flags & 4) && arg0->ownerModel != arg0->owner->model) {
+        if (!(arg0->flags & 4) && arg0->ownerModel != (u32) arg0->owner->model) {
             arg0->state = 0xEF;
         }
         if ((arg0->flags & 8) && !(arg0->owner->actionFlags & 0xC0000000)) {
@@ -2333,18 +2323,18 @@ void fxTrailBoltFree(void *data) {
     taskDelete(data);
 }
 
-void *fxTrailParticleCreate(char *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void *fxTrailParticleCreate(Chr *arg0, s32 arg1, s32 arg2, s32 arg3) {
     char *r = (char *)taskCreate(0x10, fxTrailParticleTask, 0x64);
     if (r == NULL) {
         return NULL;
     }
     memset(r, 0, 0x64);
     *(s32 *)(r + 4) = 0;
-    *(char **)(r + 8) = arg0;
+    (*(Chr **) (char **)(r + 8)) = arg0;
     if (arg0 != NULL) {
-        *(s32 *)(r + 0xC) = *(s32 *)(arg0 + 0x14) + 1;
+        *(s32 *)(r + 0xC) = arg0->playerId + 1;
     }
-    *(s32 *)(r + 0x10) = *(s32 *)(arg0 + 0x108);
+    *(s32 *)(r + 0x10) = (s32) arg0->model;
     *(s32 *)(r + 0x48) = 8;
     *(s16 *)(r + 0x50) = arg1;
     *(s16 *)(r + 0x52) = arg2;
@@ -2378,11 +2368,11 @@ s32 fxTrailParticleTask(E2434Obj *o, u32 arg1) {
         if (pauseState[0] != 0) {
             return 0;
         }
-        if (!(o->flags & 4) && o->ownerModel != o->ref->model) {
+        if (!(o->flags & 4) && o->ownerModel != (u32) o->ref->model) {
             o->state = 0xF1;
         }
         if (o->flags & 8) {
-            E2434Ref *r = o->ref;
+            Chr *r = o->ref;
             if (r != 0 && !(r->actionFlags & 0xC0000000)) {
                 o->state = 0xF1;
             }

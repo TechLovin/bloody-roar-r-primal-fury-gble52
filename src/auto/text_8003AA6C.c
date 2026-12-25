@@ -6,27 +6,27 @@
 #include "auto/text_80022F58.h"
 #include "auto/text_800393D8.h"
 #include "auto/text_8003AA6C.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_80042844.h"
 
-typedef struct { u8 pad[0x88]; u16 buf[16]; s16 head; s16 tail; s16 idle; } InputHist;
-typedef struct { u32 on[16]; u32 off[16]; u32 idle; u32 count; } InputTimer;
 
-static inline void InputHist_Init(u8 *p) {
-    InputHist *h = (InputHist *)(p + 0x2BC);
+static inline void inputClearHistory(Chr *p) {
+    ChrInput *h = &p->input;
     int i;
     h->head = 0;
     h->tail = 0;
-    h->idle = 0;
+    h->bufIdle = 0;
     for (i = 0; i < 16; i++) {
         h->buf[i] = 0;
     }
 }
 
-void inputInit(u8 *arg0, s32 unused) {
-    InputTimer *t = (InputTimer *)(arg0 + 0x2BC);
-    s16 *h = (s16 *)(arg0 + 0x2BC);
+void inputInit(Chr *arg0, s32 unused) {
+    ChrInput *t = &arg0->input;
+    s16 *h = (s16 *)&arg0->input;
     int i;
+    /* needs h: padPrev to padHolding by name change one instruction */
     h[0x58] = 0;
     h[0x59] = 0;
     h[0x5A] = 0;
@@ -41,78 +41,76 @@ void inputInit(u8 *arg0, s32 unused) {
     }
     t->idle = 0;
     t->count = 0;
-    InputHist_Init(arg0);
-    cmdClear((s16 *)arg0);
-    cmdClearStates((s16 *)(arg0 + 0x508));
+    inputClearHistory(arg0);
+    cmdClear(arg0);
+    cmdClearStates(arg0->comboStates);
     chrClearSpAtk(arg0);
-    cmdResetStates((s16 *) (arg0 + 0x37C));
+    cmdResetStates(arg0->cmdStates);
     chrClearThrow(arg0);
     chrClearJpAtk(arg0);
 }
 
-s32 inputCheckGuard(void *arg0, s32 arg1) {
-    char *p = arg0;
-    char *q = p + 0x2BC;
+s32 inputCheckGuard(Chr *p, s32 arg1) {
+    ChrInput *in = &p->input;
     s32 r = 0;
     u16 t;
-    if (*(u32 *)(p + 0x120) & 0x800) {
-        t = *(u16 *)(p + 0x36E);
-        if (((t & 0xF) == 0 || (t & 0xC)) && (*(u16 *)(p + 0x376) & 0x200)) {
+    if (p->actionFlags & 0x800) {
+        t = p->padHeld;
+        if (((t & 0xF) == 0 || (t & 0xC)) && (p->padRecent & 0x200)) {
             r = 1;
-            if (*(u32 *)(q + 0x84) >= (u32)dbgOptions[0x30]) {
+            if (in->count >= (u32)dbgOptions[0x30]) {
                 r = 2;
             }
         }
     }
-    t = *(u16 *)(p + 0x36E);
-    if (((t & 0xF) == 0 || (t & 8)) && (*(u16 *)(p + 0x376) & 0x200)) {
+    t = p->padHeld;
+    if (((t & 0xF) == 0 || (t & 8)) && (p->padRecent & 0x200)) {
         r = 1;
-        if (*(u32 *)(q + 0x84) >= (u32)dbgOptions[0x30]) {
+        if (in->count >= (u32)dbgOptions[0x30]) {
             r = 2;
         }
     }
     return r;
 }
 
-void inputResetGuard(void *arg0) {
-    char *p = arg0;
-    char *q = p + 0x2BC;
-    s32 flags = *(s32 *)(p + 0x120);
+void inputResetGuard(Chr *p) {
+    char *q = (char *) &p->input;
+    s32 flags = p->actionFlags;
     if (!(flags & 0x400000)) {
         *(s32 *)(q + 0x84) = 0;
     }
 }
 
-void inputUpdateTimers(u8 *arg0, s32 unused) {
-    InputTimer *t = (InputTimer *)(arg0 + 0x2BC);
+void inputUpdateTimers(Chr *arg0, s32 unused) {
+    ChrInput *t = &arg0->input;
     u16 repeat = 0;
     u16 recent = 0;
     u16 held = 0;
     int i;
 
-    if (*(u32 *)arg0 & 0x10) {
-        *(u16 *)(arg0 + 0x370) = 0;
-        *(u16 *)(arg0 + 0x374) = 0;
-        *(u16 *)(arg0 + 0x372) = 0;
-        *(u16 *)(arg0 + 0x36E) = 0;
-        *(u16 *)(arg0 + 0x36C) = 0;
-        *(u16 *)(arg0 + 0x378) = 0;
-        *(u16 *)(arg0 + 0x376) = 0;
-        *(u16 *)(arg0 + 0x37A) = 0;
+    if (arg0->chrState & 0x10) {
+        arg0->padPressed = 0;
+        arg0->padReleased = 0;
+        arg0->padNew = 0;
+        arg0->padHeld = 0;
+        arg0->padPrev = 0;
+        arg0->padRepeat = 0;
+        arg0->padRecent = 0;
+        arg0->padHolding = 0;
         return;
     }
     for (i = 0; i < 16; i++) {
         int mask = 1 << i;
-        if (*(u16 *)(arg0 + 0x370) & mask) {
+        if (arg0->padPressed & mask) {
             if (t->off[i] <= t->idle && t->off[i] < 12) {
                 repeat |= mask;
             }
             t->off[i] = 0;
             t->on[i] = 0;
         } else {
-            if (*(u16 *)(arg0 + 0x36E) & mask) {
+            if (arg0->padHeld & mask) {
                 t->on[i]++;
-                if (t->on[i] <= 16 && (*(u16 *)(arg0 + 0x378) & mask)) {
+                if (t->on[i] <= 16 && (arg0->padRepeat & mask)) {
                     repeat |= mask;
                 }
             } else {
@@ -131,36 +129,35 @@ void inputUpdateTimers(u8 *arg0, s32 unused) {
         t->count++;
     }
     inputCheckGuard(arg0, 0);
-    if (*(u16 *)(arg0 + 0x370) != 0) {
+    if (arg0->padPressed != 0) {
         t->idle = 0;
     } else {
         t->idle++;
     }
-    *(u16 *)(arg0 + 0x37A) = held;
-    *(u16 *)(arg0 + 0x376) = recent;
-    *(u16 *)(arg0 + 0x378) = repeat;
+    arg0->padHolding = held;
+    arg0->padRecent = recent;
+    arg0->padRepeat = repeat;
 }
 
-void inputUpdateHistory(void *p, int unused) {
-    u8 *obj = p;
-    InputHist *h = (InputHist *)(obj + 0x2BC);
-    u16 cur = *(u16 *)(obj + 0x36E) & 0x27F;
-    u16 prev = *(u16 *)(obj + 0x370) & 0x27F;
+void inputUpdateHistory(Chr *obj, int unused) {
+    ChrInput *h = &obj->input;
+    u16 cur = obj->padHeld & 0x27F;
+    u16 prev = obj->padPressed & 0x27F;
     s32 n;
     int i;
 
-    if (*(s16 *)(obj + 0x368) >= 0x3C && prev != 0) {
+    if (h->bufIdle >= 0x3C && prev != 0) {
         h->head = 0;
         h->tail = 0;
-        h->idle = 0;
+        h->bufIdle = 0;
         for (i = 0; i < 16; i++) {
             h->buf[i] = 0;
         }
     }
     if (prev != 0) {
-        h->idle = 0;
-    } else if (h->idle <= 0x3C) {
-        h->idle++;
+        h->bufIdle = 0;
+    } else if (h->bufIdle <= 0x3C) {
+        h->bufIdle++;
     }
     h->head %= 16;
     h->tail %= 16;
@@ -184,17 +181,17 @@ static inline s32 isAngleFront(s32 angle) {
 }
 
 /* Store this frame's pad word with its pressed and released edges. */
-static inline void updatePad(u8 *p, s32 pad) {
+static inline void updatePad(Chr *p, s32 pad) {
     u16 prev;
-    *(u16 *)(p + 0x36C) = *(u16 *)(p + 0x36E);
-    *(u16 *)(p + 0x36E) = pad;
-    *(u16 *)(p + 0x372) = pad & (pad ^ *(u16 *)(p + 0x36C));
-    prev = *(u16 *)(p + 0x36C);
-    *(u16 *)(p + 0x374) = prev & (pad ^ prev);
-    *(u16 *)(p + 0x370) = *(u16 *)(p + 0x372);
+    p->padPrev = p->padHeld;
+    p->padHeld = pad;
+    p->padNew = pad & (pad ^ p->padPrev);
+    prev = p->padPrev;
+    p->padReleased = prev & (pad ^ prev);
+    p->padPressed = p->padNew;
 }
 
-void inputUpdate(void *arg0, int arg1) {
+void inputUpdate(Chr *arg0, int arg1) {
     s32 *temp_r4;
     s32 base;
     s32 angle;
@@ -206,19 +203,19 @@ void inputUpdate(void *arg0, int arg1) {
     front = 0;
     pad = 0;
     base = camGetAngleY(0);
-    if (!(M2C_FIELD(arg0, s32 *, 0) & 0x10)) {
+    if (!(arg0->chrState & 0x10)) {
         pad = arg1;
-        if ((M2C_FIELD(arg0, s32 *, 0x124) & 0x40) || (M2C_FIELD(arg0, s32 *, 0x128) & 0x10)) {
-            angle = base + M2C_FIELD(arg0, s32 *, 0x18C);
+        if ((arg0->stateFlags & 0x40) || (arg0->moveSetFlags & 0x10)) {
+            angle = base + arg0->angle;
         } else {
-            angle = base + M2C_FIELD(arg0, s32 *, 0x190);
+            angle = base + arg0->modelAngle;
         }
         front = isAngleFront(angle);
-        if (M2C_FIELD(arg0, s32 *, 0x134) & 0x2000) {
+        if (arg0->effectFlags & 0x2000) {
             front = !front;
         }
-        if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
-            pad = inputMapButtons((u8 *)&saveData + (M2C_FIELD(arg0, s32 *, 4) * 0x10) + 0x914, arg1);
+        if (arg0->control == 0) {
+            pad = inputMapButtons((u8 *)&saveData + (arg0->index * 0x10) + 0x914, arg1);
             if (front != 0) {
                 /* Mirror: swap the left and right bits. */
                 arg1 = pad & ~3;
@@ -230,15 +227,15 @@ void inputUpdate(void *arg0, int arg1) {
                 }
                 pad = arg1;
             }
-            if (!(M2C_FIELD(arg0, s32 *, 0x128) & 0x400000) && ((M2C_FIELD(arg0, s32 *, 0x11C) & 1) || (pad & 0x80))) {
+            if (!(arg0->moveSetFlags & 0x400000) && ((arg0->chrFlags & 1) || (pad & 0x80))) {
                 pad |= 0x400;
             }
         }
     }
-    if ((M2C_FIELD(arg0, s32 *, 0x11C) & 1) && (pad & 2)) {
+    if ((arg0->chrFlags & 1) && (pad & 2)) {
         pad |= 0x80;
     }
-    flags = M2C_FIELD(arg0, s32 *, 0x128);
+    flags = arg0->moveSetFlags;
     if (flags & 0x80000000) {
         pad &= ~0x3A0F;
     }
@@ -248,8 +245,8 @@ void inputUpdate(void *arg0, int arg1) {
     if (front != 0) {
         pad |= 0x100;
     }
-    cur = replayInput(M2C_FIELD(arg0, s32 *, 4), pad, 0);
-    temp_r4 = M2C_FIELD(arg0, s32 **, 0x3C);
+    cur = replayInput(arg0->index, pad, 0);
+    temp_r4 = (s32 *) arg0->cpu;
     if (temp_r4 != NULL && (*temp_r4 & 0x40000)) {
         *temp_r4 &= ~0x40000;
         cur &= ~0x3A7F;
@@ -257,21 +254,20 @@ void inputUpdate(void *arg0, int arg1) {
     updatePad(arg0, cur);
 }
 
-void inputPrint(void *arg0, s32 unused) {
-    char *p = arg0;
-    dbgPrintf("%04x %04x %04x %04x %04x %04x\n", *(u16 *)(p + 0x36E), *(u16 *)(p + 0x370), *(u16 *)(p + 0x374), *(u16 *)(p + 0x376), *(u16 *)(p + 0x378), *(u16 *)(p + 0x37A));
+void inputPrint(Chr *p, s32 unused) {
+    dbgPrintf("%04x %04x %04x %04x %04x %04x\n", p->padHeld, p->padPressed, p->padReleased, p->padRecent, p->padRepeat, p->padHolding);
 }
 
-void inputPrintHistory(u8 *arg0, s32 unused) {
-    u8 *base = arg0 + 0x2bc;
+void inputPrintHistory(Chr *arg0, s32 unused) {
+    ChrInput *in = &arg0->input;
     u8 buf2[8];
     u8 buf[8];
     s32 idx;
     s32 i = 0;
-    idx = *(s16 *)(arg0 + 0x364) + 1;
+    idx = in->head + 1;
     idx = idx % 16;
     for (; i < 16; i++) {
-        u16 *e = (u16 *)(base + idx * 2 + 0x88);
+        u16 *e = &in->buf[idx];
         switch (*e & 0xF) {
         case 0: buf[0] = '-'; break;
         case 1: buf[0] = '6'; break;
@@ -367,13 +363,13 @@ void playerInitSelection(void *p, s32 unused) {
     w[0x18 / 4] = 0;
     w[0x58 / 4] = 0;
     w[0x1C / 4] &= 0xF;
-    if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 1)) {
+    if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 1)) {
         w[0x1C / 4] |= 0x10;
     }
-    if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 2)) {
+    if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 2)) {
         w[0x1C / 4] |= 0x20;
     }
-    if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 4)) {
+    if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 4)) {
         w[0x1C / 4] |= 0x40;
     }
 }

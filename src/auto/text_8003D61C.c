@@ -15,26 +15,26 @@
 #include "auto/text_80036294.h"
 #include "auto/text_800393D8.h"
 #include "auto/text_8003AA6C.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_8003D61C.h"
 #include "auto/text_800415EC.h"
 #include "auto/text_80042844.h"
 #include "auto/text_800B3848.h"
 
-void chrDebugPrint(void *arg0) {
-    s32 *p = arg0;
+void chrDebugPrint(Chr *arg0) {
     u32 v = 0;
-    if (p[1] == 0) {
+    if (arg0->index == 0) {
         v = dbgOptions[0x12];
     }
-    if (p[1] == 1) {
+    if (arg0->index == 1) {
         v = dbgOptions[0x13];
     }
     switch (v) {
     case 1:
-        if (p[1] == 0) {
+        if (arg0->index == 0) {
             fightPrint(*(void **)((u8 *)&gameWork + 0x664), 0);
         }
-        if (p[1] == 1) {
+        if (arg0->index == 1) {
             fightCamPrint(*(void **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x30), 0);
         }
         break;
@@ -63,15 +63,15 @@ void chrDebugPrint(void *arg0) {
         chrPrintFlags(arg0, 3);
         chrPrintFlags(arg0, 4);
         chrPrintFlags(arg0, 5);
-        dbgPrintf("PLRF%x ", p[0]);
-        motPrintFlags((u32 *)p[0x43]);
+        dbgPrintf("PLRF%x ", arg0->chrState);
+        motPrintFlags((u32 *) arg0->motion);
         break;
     case 8:
         chrPrintAction(arg0, 0);
         chrPrintTimers(arg0, 0);
-        dbgPrintf("flag%x id%d step%d mode%d cpu%x\n", p[0], p[1], p[2], p[3], p[4]);
-        dbgPrintf("plr_id%d type%d body%d beast%x lose%d\n", p[5], p[6], p[7], p[8], p[9]);
-        dbgPrintf("hflag%x weight%x mrate%x prate%x drate%x\n", p[0x206], p[0x207], p[0x208], p[0x209], p[0x20A]);
+        dbgPrintf("flag%x id%d step%d mode%d cpu%x\n", arg0->chrState, arg0->index, arg0->step, arg0->mode, arg0->control);
+        dbgPrintf("plr_id%d type%d body%d beast%x lose%d\n", arg0->playerId, arg0->type, arg0->body, arg0->form, arg0->loseCount);
+        dbgPrintf("hflag%x weight%x mrate%x prate%x drate%x\n", arg0->formFlags, arg0->weight, arg0->motionRate, arg0->attackScale, arg0->damageScale);
         break;
     case 9:
         chrPrintAttack(arg0, 0);
@@ -86,7 +86,7 @@ void chrDebugPrint(void *arg0) {
         fn_80022EEC(arg0, 0);
         break;
     case 13:
-        motDebugPrint((void *)p[0x43]);
+        motDebugPrint(arg0->motion);
         break;
     case 14:
         chrPrintCombo(arg0, 0);
@@ -99,41 +99,41 @@ void chrDebugPrint(void *arg0) {
     }
 }
 
-void chrFree(D8A4_Work *obj) {
+void chrFree(Chr *obj) {
     int i;
-    if (obj->parts[0].model == obj->parts[3].model) {
-        obj->parts[3].model = 0;
-        obj->parts[3].formData = 0;
-        obj->parts[3].hitSetA = 0;
-        obj->parts[3].hitSetB = 0;
-        obj->parts[3].bodySet = 0;
+    if (obj->forms[0].model == obj->forms[3].model) {
+        obj->forms[3].model = 0;
+        obj->forms[3].motion = 0;
+        obj->forms[3].hitSetA = 0;
+        obj->forms[3].hitSetB = 0;
+        obj->forms[3].bodySet = 0;
     }
     for (i = 0; i < 4; i++) {
-        if (obj->parts[i].model != 0) {
-            boneFree((Model *) obj->parts[i].model);
-            modelFreeTree((Model *) obj->parts[i].model);
+        if (obj->forms[i].model != 0) {
+            boneFree((Model *) obj->forms[i].model);
+            modelFreeTree((Model *) obj->forms[i].model);
         }
-        if (obj->parts[i].formData != 0) {
-            heapFree((Blk **) mainHeap, obj->parts[i].formData);
+        if (obj->forms[i].motion != 0) {
+            heapFree((Blk **) mainHeap, (Blk *) obj->forms[i].motion);
         }
-        if (obj->parts[i].hitSetA != 0) {
-            colSetFree((G16 *) obj->parts[i].hitSetA, (O16 *) &btlHitWork[2]);
+        if (obj->forms[i].hitSetA != 0) {
+            colSetFree((G16 *) obj->forms[i].hitSetA, (O16 *) &btlHitWork[2]);
         }
-        if (obj->parts[i].hitSetB != 0) {
-            colSetFree((G16 *) obj->parts[i].hitSetB, (O16 *) &btlHitWork[2]);
+        if (obj->forms[i].hitSetB != 0) {
+            colSetFree((G16 *) obj->forms[i].hitSetB, (O16 *) &btlHitWork[2]);
         }
-        if (obj->parts[i].bodySet != 0) {
-            colSetFree((G16 *) obj->parts[i].bodySet, (O16 *) &btlHitWork[0]);
+        if (obj->forms[i].bodySet != 0) {
+            colSetFree((G16 *) obj->forms[i].bodySet, (O16 *) &btlHitWork[0]);
         }
     }
     fn_80034204(obj);
-    if (obj->hitSetA != 0) {
+    if (obj->hitSetA != NULL) {
         colSetFree((G16 *) obj->hitSetA, (O16 *) &btlHitWork[2]);
     }
-    if (obj->unk2C != 0) {
-        obj->unk2C->unk28 = 0;
+    if ((D8A4_Sub *) obj->player != 0) {
+        ((D8A4_Sub *) obj->player)->unk28 = 0;
     }
-    ((u32 *)((u8 *)&gameWork + 0x668))[obj->index] = 0;
+    gameWork.chrs[obj->index] = NULL;
 }
 
 /* gameGetChr (another file) is expanded in place here, so it was probably an inline in a header. GUESS */
@@ -141,14 +141,13 @@ static inline s32 gameGetChrInline(s32 arg0) {
     return ((s32 *)((u8 *)&gameWork + 0x668))[arg0];
 }
 
-s32 chrFindOther(s32 a0, s32 arg1) {
-    u32 arg0 = a0;
+s32 chrFindOther(Chr *arg0, s32 arg1) {
     s32 res = 0;
     s32 cnt = 0;
     s32 i;
     for (i = 0; i < 4; i++) {
         u32 p = ((u32 *)&gameWork)[0x19A + i];
-        if (p != 0 && arg0 != p && (*(u32 *)p & 1)) {
+        if (p != 0 && (u32) arg0 != p && (*(u32 *)p & 1)) {
             if (arg1 == 0 || ++cnt >= arg1) {
                 res = gameGetChrInline(i);
                 break;
@@ -158,13 +157,13 @@ s32 chrFindOther(s32 a0, s32 arg1) {
     return res;
 }
 
-s32 chrFindAttacker(u32 arg0, s32 arg1) {
+s32 chrFindAttacker(Chr *arg0, s32 arg1) {
     s32 res = 0;
     s32 cnt = 0;
     s32 i;
     for (i = 0; i < 4; i++) {
         u32 p = ((u32 *)&gameWork)[0x19A + i];
-        if (p != 0 && arg0 != p && (*(u32 *)p & 1) && arg0 == ((u32 *)p)[0x38 / 4]) {
+        if (p != 0 && (u32) arg0 != p && (*(u32 *)p & 1) && (u32) arg0 == ((u32 *)p)[0x38 / 4]) {
             if (arg1 == 0 || ++cnt >= arg1) {
                 res = gameGetChrInline(i);
                 break;
@@ -174,13 +173,13 @@ s32 chrFindAttacker(u32 arg0, s32 arg1) {
     return res;
 }
 
-void chrSetEnemy(void *arg0, void *arg1) {
-    M2C_FIELD(arg0, void **, 0x38) = arg1;
+void chrSetEnemy(Chr *arg0, Chr *arg1) {
+    arg0->enemy = arg1;
     if (arg1 == NULL) {
-        M2C_FIELD(arg0, s32 *, 0x34) = 0;
+        arg0->enemyScript = NULL;
         return;
     }
-    M2C_FIELD(arg0, s32 *, 0x34) = (s32) M2C_FIELD(arg1, s32 *, 0x30);
+    arg0->enemyScript = (u8 *) (s32) arg1->script;
 }
 
 s32 chrCount(s32 unused) {

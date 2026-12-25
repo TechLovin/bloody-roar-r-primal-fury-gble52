@@ -4,6 +4,7 @@
 #include "auto/text_8000709C.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80017E34.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_800C5380.h"
 #include "auto/text_800DB7BC.h"
 #include "auto/text_800E4388.h"
@@ -253,12 +254,12 @@ u8 *fxStartSpark(s32 unused, s32 *arg0, s32 *arg1) {
     return p;
 }
 
-void *fxStartTrail(void *unused, u8 *arg0, u8 *arg1) {
+void *fxStartTrail(void *unused, Chr *arg0, u8 *arg1) {
     u8 *r;
     if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
         return arg1 + 0x38;
     }
-    r = (u8 *) (fxTrailCreate((s32 *) arg0, modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), *(s32 *)arg1), *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC)));
+    r = (u8 *) (fxTrailCreate(arg0, modelGetMappedJointMtx(arg0->motion, arg0->model, *(s32 *)arg1), *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC)));
     if (r != NULL) {
         u32 v;
         *(f32 *)(r + 0x38) = *(f32 *)(arg1 + 0x10);
@@ -646,7 +647,7 @@ s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
 
 #pragma push
 #pragma inline_depth(0)
-u8 *fxStartTrailBolt(u8 *arg0, u8 *arg1, s32 *arg2) {
+u8 *fxStartTrailBolt(u8 *arg0, Chr *arg1, s32 *arg2) {
     u8 *n;
     u8 *e;
     u8 *r;
@@ -694,7 +695,7 @@ u8 *fxStartTrailBolt(u8 *arg0, u8 *arg1, s32 *arg2) {
         *(f32 *)(r + 0x54) = *(f32 *)(e + 0x28);
         n = *(u8 **)(r + 0x10);
         for (i = 0, j = 0; (e = *(u8 **)n) != (u8 *)1; i++, j++, n = *(u8 **)(n + 8)) {
-            *(s32 *)(e + 0x10) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *(s32 *)(base + i * 16 + 0x2C));
+            *(s32 *)(e + 0x10) = modelGetMappedJointMtx(arg1->motion, arg1->model, *(s32 *)(base + i * 16 + 0x2C));
             *(f32 *)(e + 0x14) = *(f32 *)(q + j * 16 + 4);
             *(f32 *)(e + 0x18) = *(f32 *)(q + j * 16 + 8);
             *(f32 *)(e + 0x1C) = *(f32 *)(q + j * 16 + 0xC);
@@ -906,7 +907,7 @@ void *fxStartTrailPart(void *unused, void *unused2, u8 *arg1) {
     if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
         return arg1 + 0x38;
     }
-    r = (u8 *) (fxTrailCreate((s32 *) 0, (s32) base->joints[*(s32 *)arg1].jobj->mtx, *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC)));
+    r = (u8 *) (fxTrailCreate(NULL, (s32) base->joints[*(s32 *)arg1].jobj->mtx, *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC)));
     if (r != NULL) {
         *(f32 *)(r + 0x38) = *(f32 *)(arg1 + 0x10);
         *(f32 *)(r + 0x3C) = *(f32 *)(arg1 + 0x14);
@@ -1200,7 +1201,7 @@ s32 *fxSendJointFour(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 5;
 }
 
-void *fxStartTrailParticle(void *unused, char *arg0, s32 *arg1) {
+void *fxStartTrailParticle(void *unused, Chr *arg0, s32 *arg1) {
     s32 kind = arg1[0];
     s32 *p = arg1 + 1;
     u8 *r;
@@ -1214,7 +1215,7 @@ void *fxStartTrailParticle(void *unused, char *arg0, s32 *arg1) {
     }
     r = fxTrailParticleCreate(arg0, 0, p[2], p[3]);
     if (r != NULL) {
-        *(s32 *)(r + 0x14) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), p[0]);
+        *(s32 *)(r + 0x14) = modelGetMappedJointMtx(arg0->motion, arg0->model, p[0]);
         switch (p[1]) {
         case 0: *(s32 *)r = 0x10008; break;
         case 1: *(s32 *)r = 0x20008; break;

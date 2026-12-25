@@ -4,6 +4,7 @@
 #include "auto/text_8000709C.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80013358.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_800C5380.h"
 #include "auto/text_800E4388.h"
 #include "game/eft_main.h"
@@ -48,25 +49,11 @@ typedef struct E5Node {
     s16 count;
 } E5Node;
 typedef struct E5List { E5Node *node; u8 pad[4]; struct E5List *next; } E5List;
-typedef struct E5Src {
-    u8 pad[0x18];
-    s32 f18;
-    u8 pad1c[0x2C];
-    u32 model0;
-    u8 pad4c[0x2C];
-    u32 model1;
-    u8 pad7c[0x5C];
-    u32 model3;
-    u8 padDC[0x30];
-    s32 motion;
-    u8 pad110[0x708];
-    u32 formFlags;
-} E5Src;
 typedef struct E5Owner {
     u8 pad[0x10];
     E5List *list;
     u8 pad14[4];
-    E5Src *src;
+    Chr *src;
     u8 pad1c[4];
     u32 ownerModel;
     u8 pad24[0x10];
@@ -1026,21 +1013,21 @@ void fxSparkInitPath(E5Owner *arg0) {
     it = arg0->list;
     walkNodes_E5F70(arg0, &it, p);
     if (arg0->src->formFlags & 1) {
-        v = arg0->src->model0;
-        scale = lbl_8019B4CC[arg0->src->f18];
+        v = (u32) arg0->src->forms[0].model;
+        scale = lbl_8019B4CC[arg0->src->type];
     } else if (arg0->src->formFlags & 6) {
-        v = arg0->src->model1;
-        scale = lbl_8019B514[arg0->src->f18];
+        v = (u32) arg0->src->forms[1].model;
+        scale = lbl_8019B514[arg0->src->type];
     } else {
-        if (arg0->src->model3 != 0) {
-            v = arg0->src->model3;
+        if (arg0->src->forms[3].model != NULL) {
+            v = (u32) arg0->src->forms[3].model;
         } else {
-            v = arg0->src->model1;
+            v = (u32) arg0->src->forms[1].model;
         }
-        scale = lbl_8019B514[arg0->src->f18];
+        scale = lbl_8019B514[arg0->src->type];
     }
     arg0->ownerModel = v;
-    h = arg0->src->motion;
+    h = (s32) arg0->src->motion;
     sp = arg0->f4C;
     sp++;
     for (ofs = 0; *sp > 0; ofs += sizeof(f32)) {

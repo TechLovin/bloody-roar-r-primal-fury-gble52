@@ -2,15 +2,16 @@
 #define AUTO_TEXT_8003AA6C_H
 
 #include "common.h"
+#include "auto/text_8003B800.h"
 
-void inputInit(u8 *arg0, s32 unused);
-s32 inputCheckGuard(void *arg0, s32 arg1);
-void inputResetGuard(void *arg0);
-void inputUpdateTimers(u8 *arg0, s32 unused);
-void inputUpdateHistory(void *p, int unused);
-void inputUpdate(void *arg0, int arg1);
-void inputPrint(void *arg0, s32 unused);
-void inputPrintHistory(u8 *arg0, s32 unused);
+void inputInit(Chr *arg0, s32 unused);
+s32 inputCheckGuard(Chr *arg0, s32 arg1);
+void inputResetGuard(Chr *arg0);
+void inputUpdateTimers(Chr *arg0, s32 unused);
+void inputUpdateHistory(Chr *p, int unused);
+void inputUpdate(Chr *arg0, int arg1);
+void inputPrint(Chr *arg0, s32 unused);
+void inputPrintHistory(Chr *arg0, s32 unused);
 void playerInit(void *arg0, s32 arg1, s32 arg2);
 void playerInitSelection(void *p, s32 unused);
 void fn_8003B7E0(u8 *arg0, s32 arg1);

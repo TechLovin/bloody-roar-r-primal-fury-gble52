@@ -5,6 +5,7 @@
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/lobj.h"
+#include "auto/text_8003B800.h"
 
 typedef struct BufState { u32 flags; u32 *data; s32 count; u16 hi; u16 lo; s32 pos; s32 rem; } BufState;
 typedef struct LblEnt { f32 v0, v1, v2, v3; } LblEnt;
@@ -105,7 +106,7 @@ s32 keyRecWrite(RunBuf *buf, u16 val);
 s32 keyRecFinish(BufState *s);
 s32 keyRecGetPercent(void *arg0, s32 arg1);
 u32 keyRecRead(Seq800B *s);
-u32 inputMapMirror(BufState *s, char *arg1, s32 arg2);
+u32 inputMapMirror(Chr *s, Chr *arg1, s32 arg2);
 void testCamGXProc(HSD_GObj *gobj, u32 unused1);
 void testLightGXProc(HSD_GObj *gobj, u32 pass);
 void objListClear(void);

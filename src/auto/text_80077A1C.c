@@ -8,6 +8,7 @@
 #include "auto/text_80013C70.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_8002A980.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_80042844.h"
 #include "auto/text_80046AE8.h"
 #include "auto/text_8006BEF8.h"
@@ -221,7 +222,7 @@ typedef struct ModelSet77E88 {
 
 u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     extern u32 *fxStart(void *, s32, s32, s32, s32, u32 *);
-    extern void chrTrailClaw(void *, s32, s32, s32, s32, s32);
+    extern void chrTrailClaw(Chr *, s32, s32, s32, s32, s32);
     extern s32 scrVar0;
     extern s32 scrVar1;
     extern s32 scrVar2;
@@ -268,13 +269,13 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         break;
     }
     case 6: {
-        u8 *obj;
+        Chr *obj;
         s32 kind;
         s32 x;
         s32 y;
         s32 z;
         c = scrGetOperand(a, b, &p58, c);
-        obj = (u8 *)*p58;
+        obj = (Chr *) *p58;
         if (!(*(s32 *)((u8 *)dbgOptions + 4) & 8)) {
             return c += 5;
         }
@@ -282,19 +283,19 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         y = c[3];
         z = c[4];
         if (x < 0) {
-            x = *(s32 *)(obj + 0x270) / *(s32 *)(obj + 0x218) - 4;
+            x = obj->attackDelay / obj->rate - 4;
         } else {
-            x = (x << 8) / *(s32 *)(obj + 0x218);
+            x = (x << 8) / obj->rate;
         }
         if (y < 0) {
-            y = *(s32 *)(obj + 0x26C) / *(s32 *)(obj + 0x218);
+            y = obj->attackEnd / obj->rate;
         } else {
-            y = (y << 8) / *(s32 *)(obj + 0x218);
+            y = (y << 8) / obj->rate;
         }
         if (z < 0) {
             z = 4;
         } else {
-            z = (z << 8) / *(s32 *)(obj + 0x218);
+            z = (z << 8) / obj->rate;
         }
         kind = c[0];
         switch (kind) {
@@ -420,7 +421,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         break;
     }
     case 17: {
-        u8 *obj;
+        Chr *obj;
         c = scrGetOperand(a, b, &p58, c);
         if (sysWork.msg > 1000) {
             return scriptPtr(a, c[0]);
@@ -428,8 +429,8 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         if (*(u32 *)((u8 *)&sysWork + 0x54) != *p58) {
             return scriptPtr(a, c[0]);
         }
-        obj = *(u8 **)((u8 *)&sysWork + 0x860);
-        if (obj != NULL && (*(u32 *)(obj + 0x128) & 2)) {
+        obj = (Chr *) *(u8 **)((u8 *)&sysWork + 0x860);
+        if (obj != NULL && (obj->moveSetFlags & 2)) {
             return scriptPtr(a, c[0]);
         }
         c++;
@@ -514,12 +515,12 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         break;
     }
     case 25: {
-        u8 *obj;
+        Chr *obj;
         s32 time;
         c = scrGetOperand(a, b, &p58, c);
-        obj = *(u8 **)p58;
+        obj = (Chr *) *(u8 **)p58;
         if (obj != NULL) {
-            sysWork.msgTarget = *(s32 *)(obj + 0x14) + 1;
+            sysWork.msgTarget = obj->playerId + 1;
         } else {
             sysWork.msgTarget = 0;
         }

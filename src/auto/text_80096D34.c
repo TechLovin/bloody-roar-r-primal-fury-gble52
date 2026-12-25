@@ -1170,8 +1170,7 @@ s32 testTextTask(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-typedef struct { u8 pad0[0x48]; Model *model0; u8 pad4C[0x2C]; Model *model1; u8 pad7C[0x8C]; Model *model; } Player99AF8;
-typedef struct { s32 state; s32 unk4; u32 unk8; Player99AF8 *chrA; Player99AF8 *chrB; s32 joint; s32 unk18, unk1C, unk20, unk24; } Work99AF8;
+typedef struct { s32 state; s32 unk4; u32 unk8; Chr *chrA; Chr *chrB; s32 joint; s32 unk18, unk1C, unk20, unk24; } Work99AF8;
 
 static inline HSD_JObj *JObj_GetChild(HSD_JObj *jobj) {
     return jobj == NULL ? NULL : jobj->child;
@@ -1232,20 +1231,20 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
         arg0->joint = 5;
         arg0->state++;
     case 1:
-        if ((arg0->chrA = *(Player99AF8 **)((u8 *)&gameWork + 0x668)) == NULL) {
+        if ((arg0->chrA = gameWork.chrs[0]) == NULL) {
             break;
         }
         arg0->unk8 = 2;
-        if (arg0->chrA->model0 != NULL) {
-            if (arg0->chrA->model0->count != 0) {
-                MODEL_REPORT("%d %x\n", arg0->chrA->model0->count, arg0->chrA->model0->joints);
+        if (arg0->chrA->forms[0].model != NULL) {
+            if (arg0->chrA->forms[0].model->count != 0) {
+                MODEL_REPORT("%d %x\n", arg0->chrA->forms[0].model->count, arg0->chrA->forms[0].model->joints);
             }
         } else {
             arg0->unk8--;
         }
-        if (arg0->chrA->model1 != NULL) {
-            if (arg0->chrA->model1->count != 0) {
-                MODEL_REPORT("%d %x\n", arg0->chrA->model1->count, arg0->chrA->model1->joints);
+        if (arg0->chrA->forms[1].model != NULL) {
+            if (arg0->chrA->forms[1].model->count != 0) {
+                MODEL_REPORT("%d %x\n", arg0->chrA->forms[1].model->count, arg0->chrA->forms[1].model->joints);
             }
         } else {
             arg0->unk8--;
@@ -1253,9 +1252,9 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
         if (arg0->unk8 < 2) {
             break;
         }
-        if ((arg0->chrB = *(Player99AF8 **)((u8 *)&gameWork + 0x66C)) != NULL) {
-            Model *model = arg0->chrA->model0;
-            Model *otherModel = arg0->chrB->model0;
+        if ((arg0->chrB = gameWork.chrs[1]) != NULL) {
+            Model *model = arg0->chrA->forms[0].model;
+            Model *otherModel = arg0->chrB->forms[0].model;
             BoneSlot *bone = &model->bones[6];
             ModelJoint *joint = &otherModel->joints[6];
             bone->target = joint->jobj;
@@ -1272,7 +1271,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
             arg0->unk4 ^= 1;
         }
         if (pauseState[0] != 0 && arg0->unk4 != 0) {
-            boneUpdate(model, (char *) arg0->chrA);
+            boneUpdate(model, arg0->chrA);
         }
         if (model->count == 0) {
             break;
@@ -3776,7 +3775,7 @@ void faceEditDraw(u8 *arg0) {
     extern f32 lbl_80200FDC;
     char *s = lbl_80189460;
     Menu_800A0128 *m = (Menu_800A0128 *)arg0;
-    u8 *o = *(u8 **)(*(u8 **)((u8 *)&gameWork + 0x668) + 0x108);
+    u8 *o = (u8 *) gameWork.chrs[0]->model;
     u8 *e;
     s32 i;
     f32 v[4];
@@ -4005,9 +4004,9 @@ void faceEditUpdate(void *arg0) {
     extern f32 testSavedRotY;
     PoseEditor *m = arg0;
     char *s = lbl_80189460;
-    u8 *chr = *(u8 **)((u8 *)&gameWork + 0x668);
+    Chr *chr = gameWork.chrs[0];
     JointPose *poses = m->poses;
-    u8 *obj = *(u8 **)(chr + 0x108);
+    u8 *obj = (u8 *) chr->model;
     JointPose tmp[13];
     JointPose *file;
     char path[0x100];
@@ -4289,31 +4288,31 @@ void faceEditUpdate(void *arg0) {
     case 1:
         if (m->flags & 2) {
             if (m->unk34 != 0) {
-                if (*(s32 *)(chr + 0x20) != 0) {
+                if (chr->form != 0) {
                     costume = 10;
                 } else {
                     costume = 0;
                 }
-                switch (*(s32 *)(chr + 0x18)) {
+                switch (chr->type) {
                 case 0:
                 case 5:
-                default: sprintf(path, s + 0xCEE4, *(s32 *)(chr + 0x1C), costume); break;
-                case 1: sprintf(path, s + 0xCF04, *(s32 *)(chr + 0x1C), costume); break;
-                case 2: sprintf(path, s + 0xCF24, *(s32 *)(chr + 0x1C), costume); break;
-                case 3: sprintf(path, s + 0xCF44, *(s32 *)(chr + 0x1C), costume); break;
-                case 4: sprintf(path, s + 0xCF64, *(s32 *)(chr + 0x1C), costume); break;
-                case 6: sprintf(path, s + 0xCF84, *(s32 *)(chr + 0x1C), costume); break;
-                case 7: sprintf(path, s + 0xCFA4, *(s32 *)(chr + 0x1C), costume); break;
-                case 8: sprintf(path, s + 0xCFC4, *(s32 *)(chr + 0x1C), costume); break;
-                case 9: sprintf(path, s + 0xCFE4, *(s32 *)(chr + 0x1C), costume); break;
-                case 10: sprintf(path, s + 0xD004, *(s32 *)(chr + 0x1C), costume); break;
-                case 11: sprintf(path, s + 0xD024, *(s32 *)(chr + 0x1C), costume); break;
-                case 12: sprintf(path, s + 0xD044, *(s32 *)(chr + 0x1C), costume); break;
-                case 13: sprintf(path, s + 0xD064, *(s32 *)(chr + 0x1C), costume); break;
-                case 14: sprintf(path, s + 0xD084, *(s32 *)(chr + 0x1C), costume); break;
-                case 15: sprintf(path, s + 0xD0A4, *(s32 *)(chr + 0x1C), costume); break;
-                case 16: sprintf(path, s + 0xD0C4, *(s32 *)(chr + 0x1C), costume); break;
-                case 17: sprintf(path, s + 0xD0E4, *(s32 *)(chr + 0x1C), costume); break;
+                default: sprintf(path, s + 0xCEE4, chr->body, costume); break;
+                case 1: sprintf(path, s + 0xCF04, chr->body, costume); break;
+                case 2: sprintf(path, s + 0xCF24, chr->body, costume); break;
+                case 3: sprintf(path, s + 0xCF44, chr->body, costume); break;
+                case 4: sprintf(path, s + 0xCF64, chr->body, costume); break;
+                case 6: sprintf(path, s + 0xCF84, chr->body, costume); break;
+                case 7: sprintf(path, s + 0xCFA4, chr->body, costume); break;
+                case 8: sprintf(path, s + 0xCFC4, chr->body, costume); break;
+                case 9: sprintf(path, s + 0xCFE4, chr->body, costume); break;
+                case 10: sprintf(path, s + 0xD004, chr->body, costume); break;
+                case 11: sprintf(path, s + 0xD024, chr->body, costume); break;
+                case 12: sprintf(path, s + 0xD044, chr->body, costume); break;
+                case 13: sprintf(path, s + 0xD064, chr->body, costume); break;
+                case 14: sprintf(path, s + 0xD084, chr->body, costume); break;
+                case 15: sprintf(path, s + 0xD0A4, chr->body, costume); break;
+                case 16: sprintf(path, s + 0xD0C4, chr->body, costume); break;
+                case 17: sprintf(path, s + 0xD0E4, chr->body, costume); break;
                 }
                 if (hostLoadFile(path, (void **)&file, NULL) == 0) {
                     for (j = 0; j < 16; j++) {
@@ -4329,7 +4328,7 @@ void faceEditUpdate(void *arg0) {
             m->flags &= ~2;
         } else {
             padAdjustWrapH(&m->unk34, 1, 2);
-            if (*(s32 *)(chr + 0x20) != 0) {
+            if (chr->form != 0) {
                 m->loadNo = 10;
             } else {
                 m->loadNo = 0;
@@ -4344,7 +4343,7 @@ void faceEditUpdate(void *arg0) {
                 s32 costume;
                 char *buf;
                 char *line;
-                if (*(s32 *)(chr + 0x20) != 0) {
+                if (chr->form != 0) {
                     costume = 10;
                 } else {
                     costume = 0;
@@ -4352,26 +4351,26 @@ void faceEditUpdate(void *arg0) {
                 buf = (char *)heapAlloc((Blk **) mainHeap, 0xA000);
                 line = (char *)heapAlloc((Blk **) mainHeap, 0x100);
                 if (buf != NULL && line != NULL) {
-                    switch (*(s32 *)(chr + 0x18)) {
+                    switch (chr->type) {
                     case 0:
                     case 5:
-                    default: sprintf(buf, s + 0xCEE4, *(s32 *)(chr + 0x1C), costume); break;
-                    case 1: sprintf(buf, s + 0xCF04, *(s32 *)(chr + 0x1C), costume); break;
-                    case 2: sprintf(buf, s + 0xCF24, *(s32 *)(chr + 0x1C), costume); break;
-                    case 3: sprintf(buf, s + 0xCF44, *(s32 *)(chr + 0x1C), costume); break;
-                    case 4: sprintf(buf, s + 0xCF64, *(s32 *)(chr + 0x1C), costume); break;
-                    case 6: sprintf(buf, s + 0xCF84, *(s32 *)(chr + 0x1C), costume); break;
-                    case 7: sprintf(buf, s + 0xCFA4, *(s32 *)(chr + 0x1C), costume); break;
-                    case 8: sprintf(buf, s + 0xCFC4, *(s32 *)(chr + 0x1C), costume); break;
-                    case 9: sprintf(buf, s + 0xCFE4, *(s32 *)(chr + 0x1C), costume); break;
-                    case 10: sprintf(buf, s + 0xD004, *(s32 *)(chr + 0x1C), costume); break;
-                    case 11: sprintf(buf, s + 0xD024, *(s32 *)(chr + 0x1C), costume); break;
-                    case 12: sprintf(buf, s + 0xD044, *(s32 *)(chr + 0x1C), costume); break;
-                    case 13: sprintf(buf, s + 0xD064, *(s32 *)(chr + 0x1C), costume); break;
-                    case 14: sprintf(buf, s + 0xD084, *(s32 *)(chr + 0x1C), costume); break;
-                    case 15: sprintf(buf, s + 0xD0A4, *(s32 *)(chr + 0x1C), costume); break;
-                    case 16: sprintf(buf, s + 0xD0C4, *(s32 *)(chr + 0x1C), costume); break;
-                    case 17: sprintf(buf, s + 0xD0E4, *(s32 *)(chr + 0x1C), costume); break;
+                    default: sprintf(buf, s + 0xCEE4, chr->body, costume); break;
+                    case 1: sprintf(buf, s + 0xCF04, chr->body, costume); break;
+                    case 2: sprintf(buf, s + 0xCF24, chr->body, costume); break;
+                    case 3: sprintf(buf, s + 0xCF44, chr->body, costume); break;
+                    case 4: sprintf(buf, s + 0xCF64, chr->body, costume); break;
+                    case 6: sprintf(buf, s + 0xCF84, chr->body, costume); break;
+                    case 7: sprintf(buf, s + 0xCFA4, chr->body, costume); break;
+                    case 8: sprintf(buf, s + 0xCFC4, chr->body, costume); break;
+                    case 9: sprintf(buf, s + 0xCFE4, chr->body, costume); break;
+                    case 10: sprintf(buf, s + 0xD004, chr->body, costume); break;
+                    case 11: sprintf(buf, s + 0xD024, chr->body, costume); break;
+                    case 12: sprintf(buf, s + 0xD044, chr->body, costume); break;
+                    case 13: sprintf(buf, s + 0xD064, chr->body, costume); break;
+                    case 14: sprintf(buf, s + 0xD084, chr->body, costume); break;
+                    case 15: sprintf(buf, s + 0xD0A4, chr->body, costume); break;
+                    case 16: sprintf(buf, s + 0xD0C4, chr->body, costume); break;
+                    case 17: sprintf(buf, s + 0xD0E4, chr->body, costume); break;
                     }
                     if (hostSaveFile((u8 *) buf, (s32) NULL, 0, 0) == 0) {
                         out = (JointPose *)heapAlloc((Blk **) mainHeap, 0x2700);
@@ -4383,29 +4382,29 @@ void faceEditUpdate(void *arg0) {
                         hostSaveFile(NULL, (s32) out, 0x2700, 1);
                         hostSaveFile(NULL, (s32) NULL, 0, 4);
                     }
-                    switch (*(s32 *)(chr + 0x18)) {
+                    switch (chr->type) {
                     case 0:
                     case 5:
-                    default: sprintf(buf, s + 0xD104, *(s32 *)(chr + 0x1C), costume); break;
-                    case 1: sprintf(buf, s + 0xD120, *(s32 *)(chr + 0x1C), costume); break;
-                    case 2: sprintf(buf, s + 0xD13C, *(s32 *)(chr + 0x1C), costume); break;
-                    case 3: sprintf(buf, s + 0xD158, *(s32 *)(chr + 0x1C), costume); break;
-                    case 4: sprintf(buf, s + 0xD174, *(s32 *)(chr + 0x1C), costume); break;
-                    case 6: sprintf(buf, s + 0xD190, *(s32 *)(chr + 0x1C), costume); break;
-                    case 7: sprintf(buf, s + 0xD1AC, *(s32 *)(chr + 0x1C), costume); break;
-                    case 8: sprintf(buf, s + 0xD1C8, *(s32 *)(chr + 0x1C), costume); break;
-                    case 9: sprintf(buf, s + 0xD1E4, *(s32 *)(chr + 0x1C), costume); break;
-                    case 10: sprintf(buf, s + 0xD200, *(s32 *)(chr + 0x1C), costume); break;
-                    case 11: sprintf(buf, s + 0xD21C, *(s32 *)(chr + 0x1C), costume); break;
-                    case 12: sprintf(buf, s + 0xD238, *(s32 *)(chr + 0x1C), costume); break;
-                    case 13: sprintf(buf, s + 0xD254, *(s32 *)(chr + 0x1C), costume); break;
-                    case 14: sprintf(buf, s + 0xD270, *(s32 *)(chr + 0x1C), costume); break;
-                    case 15: sprintf(buf, s + 0xD28C, *(s32 *)(chr + 0x1C), costume); break;
-                    case 16: sprintf(buf, s + 0xD2A8, *(s32 *)(chr + 0x1C), costume); break;
-                    case 17: sprintf(buf, s + 0xD2C4, *(s32 *)(chr + 0x1C), costume); break;
+                    default: sprintf(buf, s + 0xD104, chr->body, costume); break;
+                    case 1: sprintf(buf, s + 0xD120, chr->body, costume); break;
+                    case 2: sprintf(buf, s + 0xD13C, chr->body, costume); break;
+                    case 3: sprintf(buf, s + 0xD158, chr->body, costume); break;
+                    case 4: sprintf(buf, s + 0xD174, chr->body, costume); break;
+                    case 6: sprintf(buf, s + 0xD190, chr->body, costume); break;
+                    case 7: sprintf(buf, s + 0xD1AC, chr->body, costume); break;
+                    case 8: sprintf(buf, s + 0xD1C8, chr->body, costume); break;
+                    case 9: sprintf(buf, s + 0xD1E4, chr->body, costume); break;
+                    case 10: sprintf(buf, s + 0xD200, chr->body, costume); break;
+                    case 11: sprintf(buf, s + 0xD21C, chr->body, costume); break;
+                    case 12: sprintf(buf, s + 0xD238, chr->body, costume); break;
+                    case 13: sprintf(buf, s + 0xD254, chr->body, costume); break;
+                    case 14: sprintf(buf, s + 0xD270, chr->body, costume); break;
+                    case 15: sprintf(buf, s + 0xD28C, chr->body, costume); break;
+                    case 16: sprintf(buf, s + 0xD2A8, chr->body, costume); break;
+                    case 17: sprintf(buf, s + 0xD2C4, chr->body, costume); break;
                     }
                     if (hostSaveFile((u8 *) buf, (s32) NULL, 0, 0) == 0) {
-                        sprintf(buf, s + 0xD2E0, *(s32 *)(chr + 0x1C), costume);
+                        sprintf(buf, s + 0xD2E0, chr->body, costume);
                         for (j = 0; j < 16; j++) {
                             sprintf(line, s + 0xD2F4, j);
                             strcat(buf, line);
@@ -4492,7 +4491,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
     }
     switch (m->state) {
     case 0:
-        if ((initObj = *(u8 **)(*(u8 **)((u8 *)&gameWork + 0x668) + 0x108)) != NULL) {
+        if ((initObj = (u8 *) gameWork.chrs[0]->model) != NULL) {
             m->cur = (JointPose *)heapAlloc((Blk **) mainHeap, 0x270);
             m->moveTo = 0xF;
             m->motTime = lbl_80200FA8;
@@ -4506,7 +4505,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
         }
         break;
     case 1:
-        if ((obj = *(u8 **)(*(u8 **)((u8 *)&gameWork + 0x668) + 0x108)) != NULL) {
+        if ((obj = (u8 *) gameWork.chrs[0]->model) != NULL) {
             boneOptionsOr(1);
             if (m->flags & 0x100) {
                 if (*(u8 **)((u8 *)&gameWork + 0x664) != NULL && pauseState[0] == 0) {
@@ -4712,7 +4711,7 @@ extern s32 seqEditIndex;
 extern char lbl_801FECC4[4];
 extern char lbl_801FECCC[4];
 s32 seqEditTask(s32 *arg0, u32 arg1) {
-    u8 *g = *(u8 **)((u8 *)&gameWork + 0x668);
+    Chr *g = gameWork.chrs[0];
     char *b = lbl_80189460;
     St80026 *s = &editWork;
     if (arg1 != 0) {
@@ -4752,7 +4751,7 @@ s32 seqEditTask(s32 *arg0, u32 arg1) {
                             if (padAll.pressed & 0x200) {
                                 editSelect(seqEditIndex);
                             } else if (padAll.pressed & 0x400) {
-                                seqEditIndex = *(s32 *)(g + 0x230);
+                                seqEditIndex = g->attack;
                                 editSelect(seqEditIndex);
                             }
                         } else if (padAll.pressed & 0x200) {
@@ -4785,7 +4784,7 @@ s32 seqEditTask(s32 *arg0, u32 arg1) {
                 }
                 dbgPrintf(lbl_801FEC18);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                dbgPrintf(b + 0xD4B0, *(s32 *)(g + 0x230), *(s32 *)(g + 0x21C));
+                dbgPrintf(b + 0xD4B0, g->attack, g->action);
                 editPrintText(0);
                 dbgMoveTo(0x10, 0x18);
             }

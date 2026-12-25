@@ -3,6 +3,7 @@
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_800315DC.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_800415EC.h"
 
 /* One step of a command: the input it wants and for how long. */
@@ -14,9 +15,7 @@ typedef struct CmdStep {
     /* 0x8 */ u16 value;
 } CmdStep;
 
-/* Progress of one command. */
-
-void spAtkUpdate(CmdPlayer *p, int arg1) {
+void spAtkUpdate(Chr *p, int arg1) {
     CmdStep *n;
     int i;
     u16 inp;
@@ -37,7 +36,7 @@ void spAtkUpdate(CmdPlayer *p, int arg1) {
         idx = s->step - 1;
         if (idx < 0) idx = 0;
         offset = e->steps + idx * sizeof(CmdStep);
-        vm = &p->script->vm;
+        vm = &((CmdOwner *) p->script)->vm;
         if (offset == 0) {
             n = NULL;
         } else {
@@ -200,14 +199,14 @@ void spAtkUpdate(CmdPlayer *p, int arg1) {
     }
 }
 
-void chrPrintSpAtk(char *arg0, s32 unused1) {
-    dbgPrintf("SPATK(%04X,%02X,%d)\n", *(s32 *)(arg0 + 0x500), *(s16 *)(arg0 + 0x504), *(s16 *)(arg0 + 0x506));
+void chrPrintSpAtk(Chr *arg0, s32 unused1) {
+    dbgPrintf("SPATK(%04X,%02X,%d)\n", arg0->spAtkFlags, arg0->spAtkPriority, arg0->spAtkTime);
 }
 
-void chrPrintJpAtk(char *arg0, s32 unused1) {
-    dbgPrintf("JPATK(%04X,%02X,%d)\n", *(s32 *)(arg0 + 0x7E8), *(s16 *)(arg0 + 0x7EC), *(s16 *)(arg0 + 0x7EE));
+void chrPrintJpAtk(Chr *arg0, s32 unused1) {
+    dbgPrintf("JPATK(%04X,%02X,%d)\n", arg0->jpAtkFlags, arg0->jpAtkPriority, arg0->jpAtkTime);
 }
 
-void chrPrintThrow(char *arg0, s32 unused1) {
-    dbgPrintf("THROW(%04X,%02X,%d) CNT%x\n", *(s32 *)(arg0 + 0x7D8), *(s16 *)(arg0 + 0x7DC), *(s16 *)(arg0 + 0x7DE), *(s32 *)(arg0 + 0x2B0));
+void chrPrintThrow(Chr *arg0, s32 unused1) {
+    dbgPrintf("THROW(%04X,%02X,%d) CNT%x\n", arg0->throwFlags, arg0->throwPriority, arg0->throwInputTime, arg0->throwTime);
 }

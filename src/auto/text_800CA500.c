@@ -9,6 +9,7 @@
 #include "auto/text_80017E34.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_800315DC.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_80042844.h"
 #include "auto/text_800C5380.h"
 #include "auto/text_800CA500.h"
@@ -2346,8 +2347,7 @@ typedef struct D4Joint {
 } D4Joint;
 typedef struct D4Model { u8 pad0[0x34]; s32 count; D4Joint *joints; } D4Model;
 typedef struct D4Slot { s32 used; D4Model *model; D4Model *src; } D4Slot;
-typedef struct D4Owner { u8 pad0[0x108]; D4Model *model; void *motion; u8 pad110[0x44]; f32 groundY; } D4Owner;
-typedef struct D4Obj { u8 pad0[8]; D4Owner *owner; u8 padC[0x28]; D4Slot *slots[8]; s32 count; FxList anims; } D4Obj;
+typedef struct D4Obj { u8 pad0[8]; Chr *owner; u8 padC[0x28]; D4Slot *slots[8]; s32 count; FxList anims; } D4Obj;
 
 static inline void d4_vec_copy(D4Vec *d, D4Vec *s) {
     d->x = s->x;
@@ -2873,11 +2873,11 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
         }
         if (q[2] == 0) {
             for (; i < end; i++) {
-                d4_mtx_copy(obj->slots[i]->model->joints[q[0]].mtx, d4_jobj_get_mtx(obj->owner->model->joints[q[1]].jobj));
+                d4_mtx_copy(obj->slots[i]->model->joints[q[0]].mtx, d4_jobj_get_mtx(((D4Model *) obj->owner->model)->joints[q[1]].jobj));
             }
         } else {
             s32 j;
-            d4_model_get_joint_pos(obj->owner->model, q[1], (D4Vec *)pos);
+            d4_model_get_joint_pos((D4Model *) obj->owner->model, q[1], (D4Vec *)pos);
             for (j = i; j < end; j++) {
                 PSMTXTrans(obj->slots[j]->model->joints[q[0]].mtx, pos[0], pos[1], pos[2]);
             }
@@ -3217,7 +3217,7 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
         } else {
             end = i + 1;
         }
-        mtx = (f32 *)modelGetMappedJointMtx(obj->owner->motion, (Model *)obj->owner->model, *(s32 *)b);
+        mtx = (f32 *)modelGetMappedJointMtx(obj->owner->motion, (Model *) obj->owner->model, *(s32 *)b);
         for (; i < end; i++) {
             d4_mtx_copy_col(obj->slots[i]->model->joints[q[0]].mtx, dstCol, (f32 (*)[4])mtx, srcCol);
         }
@@ -3339,18 +3339,6 @@ typedef struct D8Face {
     D4Vec min; f32 pad3C;
 } D8Face;
 typedef struct D8FaceList { u8 pad0[0x34]; s32 count; u8 pad38[4]; D8Face *faces; } D8FaceList;
-typedef struct D8Fighter {
-    u8 pad0[0x38];
-    struct D8Fighter *other;
-    u8 pad3C[0xE4];
-    u32 actionFlags; u32 stateFlags; u8 pad128[4]; u32 attackFlags;
-    u8 pad130[0x18];
-    D8FaceList *hitSetA; u8 *hitSetB;
-    u8 pad150[0x80];
-    s32 damageDir;
-    u8 pad1D4[0xAC];
-    s32 attackAngle;
-} D8Fighter;
 
 static inline D8Hit *d8_hit_alloc(s32 **head) {
     s32 *n = *head;
@@ -4647,15 +4635,15 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
         break;
     case 2:
         r = fxGetOperand((s32 *)arg1, &a, arg2);
-        chrEnableCollision((u8 *)*a, r[0]);
+        chrEnableCollision((Chr *) *a, r[0]);
         wallUpdate((void *)*a, r[0]);
         arg2 = r + 1;
         break;
     case 3: {
         s32 *c;
         s32 *d;
-        D8Fighter *atk;
-        D8Fighter *def;
+        Chr *atk;
+        Chr *def;
         u32 invincible;
         u32 guard;
         D8Face *face;
@@ -4663,25 +4651,25 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         arg2 = fxGetOperand((s32 *)arg1, &c, arg2);
         arg2 = fxGetOperand((s32 *)arg1, &d, arg2);
-        def = (D8Fighter *)*c;
-        atk = (D8Fighter *)*d;
+        def = (Chr *) *c;
+        atk = (Chr *) *d;
         invincible = D8_IS_INVINCIBLE(atk);
         guard = def->attackFlags & 0x1000;
         if (invincible && !guard) {
             return arg2;
         }
         *(s32 *)(arg1 + 0x58) = 0;
-        for (i = 0; i < def->hitSetA->count; i++) {
-            face = &def->hitSetA->faces[i];
-            if (!(face->flags & 3) && colTestSet(atk->hitSetB, (s32)def->hitSetA, (s32 *)face)) {
+        for (i = 0; i < ((D8FaceList *) def->hitSetA)->count; i++) {
+            face = &((D8FaceList *) def->hitSetA)->faces[i];
+            if (!(face->flags & 3) && colTestSet((u8 *) atk->hitSetB, (s32)(D8FaceList *) def->hitSetA, (s32 *)face)) {
                 D4Vec mid;
                 D4Vec pos;
                 v = &mid;
                 d4_vec_middle(&face->min, &face->max, v);
-                hitGetCenter(atk->hitSetB, (f32 *)&pos);
+                hitGetCenter((u8 *) atk->hitSetB, (f32 *)&pos);
                 w = &pos;
                 d4_vec_middle(w, v, (D4Vec *)a);
-                vecFromAngles((f32 *)b, -(def->other->damageDir + 0x4000), -(def->attackAngle + 0x4000));
+                vecFromAngles((f32 *)b, -(def->enemy->damageDir + 0x4000), -(def->attackAngle + 0x4000));
                 *(s32 *)(arg1 + 0x58) = 1;
                 break;
             }
@@ -4733,7 +4721,7 @@ static f32 boltUnk18[8] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f };
 static f32 boltUnk1C[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
 u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
-    extern D8Trail *fxTrailCreate(void *, u8 *, s32, s32, s32);
+    extern D8Trail *fxTrailCreate(Chr *, u8 *, s32, s32, s32);
     extern D8Bolt *fxBoltCreate(s32, s32 *, s32, u8 *, u32);
     s32 *a;
     s32 *b;

@@ -7,6 +7,7 @@
 #include "auto/text_80017E34.h"
 #include "auto/text_8001E430.h"
 #include "auto/text_800393D8.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_80042844.h"
 #include "auto/text_800B083C.h"
 #include "auto/text_800BBB4C.h"
@@ -1422,18 +1423,18 @@ u32 keyRecRead(Seq800B *s) {
     return ret;
 }
 
-u32 inputMapMirror(BufState *s, char *arg1, s32 arg2) {
+u32 inputMapMirror(Chr *s, Chr *arg1, s32 arg2) {
     s32 pad[2];
     s32 neg = 0;
     u32 ret = 0;
     s32 t = camGetAngleY(0);
-    if (!(s->flags & 0x10)) {
-        if ((((t + *(s32 *)(arg1 + 0x18C)) << 16) >> 16) < 0) {
+    if (!(s->chrState & 0x10)) {
+        if ((((t + arg1->angle) << 16) >> 16) < 0) {
             neg = 0;
         } else {
             neg = 1;
         }
-        ret = inputMapButtons((u8 *)&saveData + *(s32 *)((char *)s + 4) * 16 + 0x914, arg2);
+        ret = inputMapButtons((u8 *)&saveData + s->index * 16 + 0x914, arg2);
         if (neg != 0) {
             arg2 = ret & ~3;
             if (ret & 2) arg2 |= 1;

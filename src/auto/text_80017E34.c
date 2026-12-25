@@ -34,10 +34,10 @@ typedef struct ColObj {
     f32 end[3];
     u8 pad3C[4];
 } ColObj;
-typedef struct ColList { u8 pad0[0x34]; s32 count; u8 pad38[4]; ColObj *objs; } ColList;
+typedef struct ColObjList { u8 pad0[0x34]; s32 count; u8 pad38[4]; ColObj *objs; } ColObjList;
 extern void colProjectPointSide();
 s32 colTestSet(void *list_, s32 arg1, s32 *a2) {
-    ColList *arg0 = (ColList *)list_;
+    ColObjList *arg0 = (ColObjList *)list_;
     s32 count = 0;
     ColObj *p = arg0->objs;
     s32 n = arg0->count;

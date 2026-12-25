@@ -410,20 +410,22 @@ boneSwing	24	rotPitch	f20.y	boneStartSwing makes the start rotation from it
 boneSwing	28	rotYaw	f20.z	boneStartSwing makes the start rotation from it
 chr	0	chrState	f0/flags0	bits: 1 exists, 0x10 locked, 0x800 and 0x1000 start the pending action, 0x4000 keeps the form
 chr	4	index	f4/unk4	chrCreate stores the player number
+chr	8	step	-	printed as step by chrDebugPrint
+chr	C	mode	-	printed as mode by chrDebugPrint; last argument of chrCreate
 chr	10	control	f10/unk10	chrCreate; 0 reads the player's pad (chrGetPadHeld, inputUpdate), otherwise the computer plays
+chr	14	playerId	-	printed as plr_id by chrDebugPrint; selects the pad
+chr	18	type	-	printed as type by chrDebugPrint; character number, from chrCreate
+chr	1C	body	-	printed as body by chrDebugPrint; costume, from chrCreate
 chr	20	form	f20/flags20/unk20	high digit: 0 human, 2 beast, 3 hyper beast; chrSetForm stores it
+chr	24	loseCount	-	printed as lose by chrDebugPrint; fightJudge adds one for the loser of a round
+chr	2C	player	-	chrInitWork stores the entry of gameWork.players the fighter was created from
 chr	30	script	f30/unk30	chrInitWork stores the result of scrCreate
+chr	34	enemyScript	-	chrSetEnemy stores the enemy's script
 chr	38	enemy	f38/unk38	chrSetEnemy
 chr	3C	cpu	f3C	work of cpuDecide and cpuMakeKeys; chrGetPadHeld reads the computer's keys from it
 chr	40	voices	f40	chrPlayDamageVoice and chrPlayHyperVoice take the sound numbers from it
-chr	48	model0	f48/p48/unk48	model of the first of four forms; chrFree frees all four
-chr	50	formData0	f50/unk50	freed with model0 by chrFree
-chr	70	damageScale0	unk70	chrSetForm copies the damageScale of the first form from here
-chr	78	model1	f78/p78/unk78	model of the second form
-chr	80	formData1	f80/unk80	freed with model1
-chr	A8	model2	pA8	model of the third form
-chr	D8	model3	fD8/fd8/pD8/unkD8	model of the fourth form
-chr	E0	formData3	fe0/unkE0	freed with model3
+chr	44	forms	-	chrSetForm chooses one of four by the low bits of formFlags; chrFree frees all four
+chr	104	curForm	-	chrSetForm stores the chosen entry of forms
 chr	108	model	f108/unk108	current model; moveApply and moveUpdatePos move it
 chr	10C	motion	f10C/unk10C	current motion: time, rate and end time
 chr	110	rateFrom	unk110	chrSetMotionRate; chrUpdateTimers applies rateScale from this motion time
@@ -444,10 +446,16 @@ chr	148	hitSetA	f148/unk148	first of the two hit sets; the replay copies it
 chr	14C	hitSetB	unk14C	GUESS: second set for colSetEnable, beside hitSet
 chr	150	bodySet	unk150	bodyPushApart walks its shapes
 chr	154	groundY	unk154	printed as FLOOR by movePrintPos; stageGetGroundY
+chr	158	wallPos	-	wallPush: position after the push away from the wall
+chr	168	wallDir	-	wallPush: unit vector of the push away from the wall
+chr	178	wallAngle	-	wallPush: angle between wallDir and lastMove
+chr	17C	pos	-	first three values printed by movePrintPos
+chr	18C	angle	-	fourth value printed by movePrintPos, before modelAngle
 chr	190	modelAngle	unk190	moveUpdatePos: modelGetAngle; printed as ROT
 chr	194	centerAngle	enemyAngle	printed as CDIR by movePrintPos; moveUpdatePos takes the angle to the middle of the stage
 chr	198	centerDist	enemyDist	printed as the second DIST by movePrintPos; distance to the middle of the stage
 chr	19C	angleDiff	f19C/unk19C	printed as TDIR by movePrintPos; angle to the enemy
+chr	1A0	enemyPitch	-	second value of TDIR in movePrintPos; moveUpdateTarget: up or down angle to the enemy
 chr	1A4	enemyDist	f1A4/unk1A4	printed as DIST by movePrintPos; distance to the enemy
 chr	1A8	heightDiff	f1A8	moveUpdateTarget: own height minus the enemy's
 chr	1AC	moveFlags	f1AC/unk1AC	printed as FLAG by movePrintSpeed; 1 moved, 2 turned
@@ -458,20 +466,29 @@ chr	1BC	speedY	unk1BC	printed as Y(SPD by movePrintSpeed
 chr	1C0	accelY	unk1C0	printed as Y(ACL by movePrintSpeed
 chr	1C4	jumpDir	unk1C4	printed as J(DIR by movePrintSpeed
 chr	1C8	jumpSpeed	unk1C8	printed as J(SPD by movePrintSpeed
+chr	1CC	jumpAccel	-	printed as J(ACL by movePrintSpeed
 chr	1D0	damageDir	unk1D0	printed as D(DIR by movePrintSpeed; hitApply sets it away from the attacker
 chr	1D4	damageSpeed	unk1D4	printed as D(SPD by movePrintSpeed
 chr	1D8	damageBrake	unk1D8	printed as D(ACL by movePrintSpeed; moveUpdateSpeed multiplies damageSpeed by it
 chr	1DC	turnDir	f1DC/unk1DC	printed as R(DIR by movePrintSpeed
+chr	1E0	turnSpeed	-	printed as R(SPD by movePrintSpeed
 chr	1E8	turnTime	f1E8/unk1E8	printed as R(CNT by movePrintSpeed; moveUpdateTurn counts it down
+chr	1EC	move	-	last three values printed by movePrintSpeed; the speeds of a frame are added to it
+chr	1FC	lastMove	-	new position of the model minus pos
 chr	20C	turnDelta	f20C	printed as ROLL by movePrintSpeed; moveApply passes it to modelRotate
 chr	218	rate	f218/unk218	printed as RATE by chrPrintAction; 0x100 is normal speed, every timer steps by it
 chr	21C	action	f21C	same offset as in the other views
 chr	220	oldAction	f220	printed as O by chrPrintAction; chrStartAction compares it with action
+chr	224	nextAction	-	printed as N by chrPrintAction
 chr	228	pendingAction	f228	chrStartAction takes it as the next action
+chr	22C	throwAction	-	printed as T by chrPrintAction
 chr	230	attack	f230	copied to the editor by editBeginAction
 chr	238	actionTime	f238	printed as ACT by chrPrintTimers; counted by chrUpdateTimers
+chr	23C	shownDamage	-	printed as REMAIN by lifePrint; lifeUpdate lets it follow fixedDamage by one a frame
 chr	240	damage	f240/unk240	printed as TOTAL by lifePrint; the life bar shows maxLife minus it
 chr	244	fixedDamage	unk244	printed as REC by lifePrint; beasts recover down to it (lifeUpdate)
+chr	248	recoverRate	-	fourth value of the first line of lifePrint (REC); lifeUpdate adds it to recoverCount
+chr	24C	recoverCount	-	fifth value of the first line of lifePrint (REC); each 0x100 takes one from damage
 chr	250	maxLife	f250/unk250	printed as MAX by lifePrint
 chr	254	pendingDamage	unk254	printed as DMG by lifePrint; lifeUpdate adds it to damage
 chr	258	addedDamage	unk258	printed as the second DMG by lifePrint; scrOpAction adds it to the damage of a throw
@@ -493,19 +510,31 @@ chr	294	guardTime	unk294	printed as GURD by chrPrintTimers
 chr	298	downTime	f298/unk298	printed as DOWN by chrPrintTimers
 chr	29C	damageTime	unk29C	printed as DMG by chrPrintTimers
 chr	2A0	ukemiTime	f2A0/unk2A0	printed as UKEMI by chrPrintTimers
+chr	2A4	cancelTime	-	printed as CAN by chrPrintTimers
 chr	2A8	getTime	unk2A8	printed as GET by chrPrintTimers
 chr	2AC	leverTime	f2AC/unk2AC	printed as LEV by chrPrintTimers
 chr	2B0	throwTime	f2B0/unk2B0	printed as THROW by chrPrintTimers and CNT by chrPrintThrow
+chr	2B4	etcTime	-	printed as ETC by chrPrintTimers
+chr	2B8	guardCount	-	chrChooseGuard counts it when a hit is guarded; above 0 the automatic guard goes on
+chr	2BC	input	-	work of inputInit and the other input functions
+chr	36C	padPrev	-	inputUpdate copies padHeld to it before it reads the new buttons
 chr	36E	padHeld	f36E/unk36E	inputUpdate stores the buttons after mapping and mirroring
 chr	370	padPressed	unk370	inputUpdate: buttons pressed in this frame
+chr	372	padNew	-	inputUpdate: buttons pressed in this frame, copied to padPressed
+chr	374	padReleased	-	inputUpdate: buttons let go in this frame
 chr	376	padRecent	unk376	inputUpdateTimers: pressed in the last few frames
 chr	378	padRepeat	unk378	inputUpdateTimers: pressed twice in a short time
 chr	37A	padHolding	unk37A	inputUpdateTimers: held for some time
+chr	37C	cmdStates	-	spAtkUpdate walks it together with cmds
+chr	4FC	cmds	-	spAtkUpdate: the special attacks of the form
 chr	500	spAtkFlags	unk500	first value of SPATK in chrPrintSpAtk
 chr	504	spAtkPriority	unk504	second value of SPATK in chrPrintSpAtk; spAtkUpdate keeps the entry with the highest
 chr	506	spAtkTime	unk506	third value of SPATK in chrPrintSpAtk; counted down by chrUpdateInputTimers
+chr	508	comboStates	-	cmdUpdate: progress of each command of the combo script
 chr	788	cmdScript	script	cmdSetScript; cmdUpdate runs it
 chr	790	comboPower	unk790	printed as POWER by cmdDebugPrint
+chr	792	history	-	cmdDebugPrint prints the first comboCount entries: the attacks of the combo so far
+chr	7B2	values	-	cmdUpdate stores one next to each entry of history
 chr	7D2	comboStep	unk7D2	printed as the first COMBO value by cmdDebugPrint
 chr	7D4	comboCount	unk7D4	printed as the second COMBO value by cmdDebugPrint; index in history
 chr	7D6	bufferedStep	unk7D6	printed as SENKOU (input in advance) by cmdDebugPrint
@@ -514,10 +543,15 @@ chr	7DC	throwPriority	unk7DC	second value of THROW in chrPrintThrow
 chr	7DE	throwInputTime	unk7DE	third value of THROW in chrPrintThrow; counted down by chrUpdateInputTimers
 chr	7E0	throwDist	unk7E0	spAtkUpdate: reach of the throw, from the command entry
 chr	7E4	throwIndex	unk7E4	spAtkUpdate: command entry of the throw
+chr	7E6	caughtBy	-	throwUpdate stores the enemy's throwPriority
 chr	7E8	jpAtkFlags	unk7E8	first value of JPATK in chrPrintJpAtk
 chr	7EC	jpAtkPriority	unk7EC	second value of JPATK in chrPrintJpAtk
 chr	7EE	jpAtkTime	unk7EE	third value of JPATK in chrPrintJpAtk; counted down by chrUpdateInputTimers
 chr	7F0	jpAtkDist	unk7F0	spAtkUpdate: from the same value of the command entry as throwDist
+chr	7F4	trailKind	-	chrMakeTrail switches on it; -1 none
+chr	7F8	trailStart	-	chrMakeTrail: first frame of the trail, -1 follows attackDelay
+chr	7FC	trailEnd	-	chrMakeTrail: next to trailStart, -1 follows attackEnd
+chr	800	trailLength	-	chrMakeTrail: length of the trail in frames, -1 means 4
 chr	804	voice	unk804	chrUpdateTimers requests this sound when voiceTime runs out
 chr	808	voiceTime	unk808	chrUpdateTimers counts it down
 chr	80C	damageVoice	unk80C	chrSetAttackPower sets the enemy's, by the kind of attack
@@ -525,13 +559,28 @@ chr	810	attackVoice	unk810	chrSetAttackPower chooses 0x110, 0x111 or 0x112 by th
 chr	814	attackVoiceTime	f814/unk814	chrUpdateTimers requests attackVoice when it runs out
 chr	818	formFlags	f818/flags818/unk818	chrSetForm and chrRequestForm: 1 human, 4 beast, 8 hyper; higher bits change the attacks
 chr	81C	weight	unk81C	hitApply and hitSpeed*: divides the speed of a character that is hit
+chr	820	motionRate	-	printed as mrate by chrDebugPrint; chrSetRate copies it to rate
 chr	824	attackScale	unk824	hitApply: damage dealt, 256 is normal
 chr	828	damageScale	unk828	hitApply: damage taken, 256 is normal
-chrForm	4	model	unk0	chrFree: modelFreeTree
-chrForm	C	formData	unk8	chrFree: heapFree
+chrForm	0	flags	-	chrSetForm adds them to formFlags
+chrForm	4	model	model0-3/unk0	chrFree: modelFreeTree
+chrForm	C	motion	formData/formData0-3/unk8	chrSetForm copies it to motion of the fighter
 chrForm	10	hitSetA	unkC	chrFree: colSetFree with the hit list
 chrForm	14	hitSetB	unk10	chrFree: colSetFree with the hit list
 chrForm	18	bodySet	unk14	chrFree: colSetFree with the body list
+chrForm	1C	recovery	-	chrSetForm: recoverRate is 0x100 divided by it
+chrForm	20	weight	-	chrSetForm copies it to weight of the fighter
+chrForm	24	motionRate	-	chrSetForm copies it to motionRate of the fighter
+chrForm	28	attackScale	-	chrSetForm copies it to attackScale of the fighter
+chrForm	2C	damageScale	damageScale0	chrSetForm copies it to damageScale of the fighter
+chrInput	0	on	-	inputUpdateTimers: frames each button is held
+chrInput	40	off	-	inputUpdateTimers: frames since each button was pressed
+chrInput	80	idle	-	inputUpdateTimers: frames without a new button
+chrInput	84	count	-	inputUpdateTimers counts it to 1000; inputCheckGuard compares it with a debug option
+chrInput	88	buf	-	inputUpdateHistory: ring of the last 16 inputs, printed by inputPrintHistory
+chrInput	A8	head	-	oldest entry of buf
+chrInput	AA	tail	-	newest entry of buf
+chrInput	AC	bufIdle	idle	inputUpdateHistory: frames without a new input; at 60 the next input clears buf
 chrMotion	C	time	unkC	chrSyncMotionToEnemy: timeToFrame gives the frame
 chrMotion	1C	end	unk1C	end marker: its time is the length of the motion
 cmdEntry	4	priority	unk4	spAtkUpdate stores it as spAtkPriority, throwPriority or jpAtkPriority

@@ -13,6 +13,7 @@
 #include "auto/text_800315DC.h"
 #include "auto/text_80036294.h"
 #include "auto/text_800393D8.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_80042844.h"
 #include "auto/text_80046AE8.h"
@@ -59,113 +60,12 @@ typedef struct ScrObj {
     s32 unk5C;
 } ScrObj;
 
-typedef struct ScrChr {
-    u32 flags;
-    s32 player;
-    u8 pad8[0x10 - 0x8];
-    s32 control;
-    u8 pad14[0x20 - 0x14];
-    s32 stance;
-    u8 pad24[0x30 - 0x24];
-    ScrObj *script;
-    u8 pad34[0x38 - 0x34];
-    struct ScrChr *enemy;
-    u8 pad3C[0x108 - 0x3C];
-    Model *model;
-    ScrAnim *anim;
-    u8 pad110[0x11C - 0x110];
-    u32 chrFlags;
-    u32 actionFlags;
-    u32 stateFlags;
-    u32 moveSetFlags;
-    u32 attackFlags;
-    u32 damageFlags;
-    u32 effectFlags;
-    u32 flags138;
-    u8 pad13C[0x150 - 0x13C];
-    ScrEffect *effect;
-    f32 groundY;
-    f32 prevPos[3];
-    u8 pad164[0x168 - 0x164];
-    f32 dir[3];
-    u8 pad174[0x17C - 0x174];
-    f32 pos[3];
-    u8 pad188[0x18C - 0x188];
-    s32 angle;
-    s32 modelAngle;
-    s32 centerAngle;
-    f32 centerDist;
-    s32 angleDiff;
-    u8 pad1A0[0x1A4 - 0x1A0];
-    f32 enemyDist;
-    u8 pad1A8[0x1AC - 0x1A8];
-    u32 moveFlags;
-    s32 moveDir;
-    f32 moveSpeed;
-    f32 moveAccel;
-    f32 speedY;
-    f32 accelY;
-    s32 jumpDir;
-    f32 jumpSpeed;
-    u8 pad1CC[0x1D0 - 0x1CC];
-    s32 damageDir;
-    f32 damageSpeed;
-    f32 damageBrake;
-    s32 turnDir;
-    u8 pad1E0[0x1E8 - 0x1E0];
-    s32 turnTime;
-    u8 pad1EC[0x218 - 0x1EC];
-    s32 rate;
-    s32 action;
-    u8 pad220[0x240 - 0x220];
-    s32 damage;
-    u8 pad244[0x250 - 0x244];
-    s32 maxLife;
-    s32 pendingDamage;
-    s32 addedDamage;
-    s32 lastDamage;
-    u8 pad260[0x264 - 0x260];
-    s32 pendingBeast;
-    u8 pad268[0x26C - 0x268];
-    s32 attackEnd;
-    s32 attackDelay;
-    s32 attackAfter;
-    u8 pad278[0x27C - 0x278];
-    s32 attackPower;
-    u8 pad280[0x294 - 0x280];
-    s32 guardTime;
-    s32 downTime;
-    s32 damageTime;
-    s32 ukemiTime;
-    s32 unk2A4;
-    s32 getTime;
-    s32 leverTime;
-    s32 throwTime;
-    u8 pad2B4[0x790 - 0x2B4];
-    s16 comboPower[0x22];
-    s16 comboCount;
-    u8 pad7D6[0x7F4 - 0x7D6];
-    s32 unk7F4;
-    s32 unk7F8;
-    s32 unk7FC;
-    s32 unk800;
-    s32 voice;
-    s32 voiceTime;
-    s32 damageVoice;
-    s32 attackVoice;
-    s32 attackVoiceTime;
-    u32 formFlags;
-    s32 weight;
-    u8 pad820[0x824 - 0x820];
-    s32 attackScale;
-    s32 damageScale;
-} ScrChr;
 
 typedef struct ScrData {
     u8 pad0[0x8];
     u32 unk8;
     u8 padC[0x38 - 0xC];
-    ScrChr *chr;
+    Chr *chr;
     u8 pad3C[0x5C - 0x3C];
     u8 *base;
 } ScrData;
@@ -265,29 +165,29 @@ static inline void scrDrawFade(s32 **arg, s32 n) {
 }
 
 u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
-    extern s32 chrStartAction(void *, s32);
+    extern s32 chrStartAction(Chr *, s32);
     u32 cmd = *p;
-    ScrChr **obj;
+    Chr **obj;
     s32 *arg;
     s32 op;
 
     switch ((u8)(cmd >> 16)) {
     case 0:
         p = scrGetTwoOperands(owner, thread, (s32 **) &obj, &arg, p);
-        scrSetResult(thread, chrStartAction(*obj, *arg));
+        scrSetResult(thread, chrStartAction((Chr *) *obj, *arg));
         break;
     case 1:
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        cmdClear((s16 *) *obj);
+        cmdClear(*(Chr **) obj);
         break;
     case 2:
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrClearSpAtk((u8 *) *obj);
+        chrClearSpAtk(*(Chr **) obj);
         break;
     case 3:
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrClearThrow(*obj);
-        chrClearJpAtk(*obj);
+        chrClearThrow(*(Chr **) obj);
+        chrClearJpAtk(*(Chr **) obj);
         break;
     case 4: {
         f32 pos[4];
@@ -296,7 +196,7 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
         op = (s8)(*p >> 8);
         q = scrGetOperand(owner, thread, (s32 **) &obj, p);
         scrSetHeightPos(pos, SCR_LO(q[0]));
-        chrMakeTrail((u8 *) *obj, hitAddShape((u8 *) *obj, op, SCR_HI(q[0]), pos), q[1]);
+        chrMakeTrail(*(Chr **) obj, hitAddShape(*(Chr **) obj, op, SCR_HI(q[0]), pos), q[1]);
         p = q + 2;
         break;
     }
@@ -305,13 +205,13 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
         editAtkPow((u8 *) owner, thread, (FrameCmd *) p);
         op = (s8)(*p >> 8);
         q = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrSetAttackPower((u8 *) *obj, op, SCR_HI(q[0]), SCR_LO(q[0]));
+        chrSetAttackPower(*(Chr **) obj, op, SCR_HI(q[0]), SCR_LO(q[0]));
         p = q + 1;
         break;
     }
     case 6: {
         u32 *q = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrSetAttackAngle((Chr8001C *) *obj, SCR_HI(q[0]), -SCR_LO(q[0]));
+        chrSetAttackAngle(*(Chr **) obj, SCR_HI(q[0]), -SCR_LO(q[0]));
         p = q + 1;
         break;
     }
@@ -320,63 +220,63 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
         editAtkTime((u8 *) owner, thread, p);
         op = (s8)(*p >> 8);
         q = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrSetAttackTime((Chr8001C *) *obj, op, SCR_HI(q[0]), SCR_LO(q[0]));
-        chrClearTrail(*obj);
+        chrSetAttackTime(*(Chr **) obj, op, SCR_HI(q[0]), SCR_LO(q[0]));
+        chrClearTrail(*(Chr **) obj);
         p = q + 1;
         break;
     }
     case 8:
         op = (s8)(cmd >> 8);
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        if ((*obj)->stance / 16 != 3 || (op & 0xF0)) {
-            chrSetForm(*obj, op);
+        if ((*(Chr **) obj)->form / 16 != 3 || (op & 0xF0)) {
+            chrSetForm(*(Chr **) obj, op);
         }
         break;
     case 9:
         op = (s8)(cmd >> 8);
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrEndBeast((u8 *) *obj, op, 1);
+        chrEndBeast(*(Chr **) obj, op, 1);
         break;
     case 10:
         op = (s8)(cmd >> 8);
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrRequestForm((char *) *obj, op);
+        chrRequestForm(*(Chr **) obj, op);
         break;
     case 11:
         op = (s8)(cmd >> 8);
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrSyncMotionToEnemy((Chr8001C294 *) *obj, op);
+        chrSyncMotionToEnemy(*(Chr **) obj, op);
         break;
     case 12: {
         u32 *q;
         editReversal((u8 *) owner, thread, p);
         q = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrSetReversalDelay(*obj, SCR_HI(q[0]));
-        chrSetReversalTime(*obj, SCR_LO(q[0]));
+        chrSetReversalDelay(*(Chr **) obj, SCR_HI(q[0]));
+        chrSetReversalTime(*(Chr **) obj, SCR_LO(q[0]));
         p = q + 1;
         break;
     }
     case 13:
         op = scrGetSignedArg(cmd);
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrSetReversalDelay(*obj, op);
+        chrSetReversalDelay(*(Chr **) obj, op);
         break;
     case 14:
         op = scrGetSignedArg(cmd);
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chrSetReversalTime(*obj, op);
+        chrSetReversalTime(*(Chr **) obj, op);
         break;
     case 15: {
-        ScrChr *chr;
+        Chr *chr;
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chr = *obj;
+        chr = *(Chr **) obj;
         owner->data->unk8 |= 0x10;
-        chr->script->unk18->unk5C = chr->enemy->script->unk28;
+        ((ScrObj *) chr->script)->unk18->unk5C = ((ScrObj *) chr->enemy->script)->unk28;
         break;
     }
     case 16:
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        fxSendClear(*obj);
+        fxSendClear(*(Chr **) obj);
         break;
     case 17: {
         f32 pos[4];
@@ -390,13 +290,13 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
         pos[1] = SCR_POS(SCR_HI(q[1]));
         pos[2] = SCR_POS(SCR_LO(q[1]));
         pos[3] = scrGetHeight(SCR_HI(q[2]));
-        chrMakeTrail((u8 *) *obj, hitAddShape((u8 *) *obj, op, id, pos), q[3]);
+        chrMakeTrail(*(Chr **) obj, hitAddShape(*(Chr **) obj, op, id, pos), q[3]);
         p = q + 4;
         break;
     }
     case 18:
         p = scrGetTwoOperands(owner, thread, (s32 **) &obj, &arg, p);
-        chrSetRate(*obj, *arg);
+        chrSetRate(*(Chr **) obj, *arg);
         break;
     case 19: {
         f32 pos[4];
@@ -404,18 +304,18 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
         op = scrGetSignedArg(cmd);
         q = scrGetOperand(owner, thread, (s32 **) &obj, p);
         scrSetHeightPos(pos, SCR_LO(q[0]));
-        chrMakeTrail((u8 *) *obj, hitAddShape2((u8 *) *obj, op, SCR_HI(q[0]), pos, SCR_HI(q[2]), *(f32 *)&q[3]), q[1]);
+        chrMakeTrail(*(Chr **) obj, hitAddShape2(*(Chr **) obj, op, SCR_HI(q[0]), pos, SCR_HI(q[2]), *(f32 *)&q[3]), q[1]);
         p = q + 4;
         break;
     }
     case 20:
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        lbl_801FF5E8 = (u32)*obj;
+        lbl_801FF5E8 = (u32)(*(Chr **) obj);
         break;
     case 21: {
         int i;
         p = scrGetTwoOperands(owner, thread, (s32 **) &obj, &arg, p);
-        scrDiscColors[0] = (u32)*obj;
+        scrDiscColors[0] = (u32)(*(Chr **) obj);
         for (i = 0; i < 17; i++) {
             scrDiscColors[i + 1] = *arg;
         }
@@ -431,14 +331,14 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
     }
     case 23: {
         u32 *colors = scrDiscColors;
-        ScrChr *chr;
+        Chr *chr;
         HSD_JObj *joint;
         u32 *q;
         u32 flags;
         f32(*mtx)[4];
         f32 pos[3];
         q = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        chr = *obj;
+        chr = *(Chr **) obj;
         flags = lbl_801FF5E8 | (u16)(q[0] >> 16);
         joint = chr->model->joints[SCR_LO(q[0])].jobj;
         mtx = joint->mtx;
@@ -475,33 +375,33 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
         break;
     }
     case 24: {
-        ScrChr *chr;
+        Chr *chr;
         p = scrGetTwoOperands(owner, thread, (s32 **) &obj, &arg, p);
-        chr = *obj;
+        chr = *(Chr **) obj;
         scrSetResult(thread, 0);
         if (*arg < 0) {
-            if (chr->flags & 4) {
-                chr->flags &= ~0xC00;
-                chr->flags |= 0x400;
+            if (chr->chrState & 4) {
+                chr->chrState &= ~0xC00;
+                chr->chrState |= 0x400;
                 scrSetResult(thread, 1);
             }
         } else {
-            if (!(chr->flags & 4)) {
-                chr->flags &= ~0xC00;
-                chr->flags |= 0x800;
+            if (!(chr->chrState & 4)) {
+                chr->chrState &= ~0xC00;
+                chr->chrState |= 0x800;
                 scrSetResult(thread, 1);
             }
         }
         break;
     }
     case 25: {
-        ScrChr *chr;
+        Chr *chr;
         s32 n;
         p = scrGetTwoOperands(owner, thread, (s32 **) &obj, &arg, p);
-        chr = *obj;
+        chr = *(Chr **) obj;
         n = __abs(*arg);
         if (n >= 0x200) {
-            chr->flags &= ~0xC00;
+            chr->chrState &= ~0xC00;
             scrSetResult(thread, 1);
         } else {
             scrDrawFade(&arg, n);
@@ -510,9 +410,9 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
         break;
     }
     case 26: {
-        ScrChr *chr;
+        Chr *chr;
         p = scrGetTwoOperands(owner, thread, (s32 **) &obj, &arg, p);
-        chr = *obj;
+        chr = *(Chr **) obj;
         chr->control = *arg;
         sysWork.msgArg0 = 0;
         sysWork.msgArg1 = chr->control;
@@ -522,14 +422,14 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
     }
     case 27: {
         u32 *q = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        gaugeAdd((u8 *) *obj, SCR_HI(q[0]));
+        gaugeAdd(*(Chr **) obj, SCR_HI(q[0]));
         p = q + 1;
         break;
     }
     case 28:
         op = scrGetSignedArg(cmd);
         p = scrGetOperand(owner, thread, (s32 **) &obj, p);
-        scrSetResult(thread, hitHasJoint((Fighter *) *obj, op));
+        scrSetResult(thread, hitHasJoint(*(Chr **) obj, op));
         break;
     }
     return p;
@@ -818,8 +718,8 @@ u32 *scrOpStage(void *a0, u8 *a1, u32 *p) {
         f32 best;
         f32 d;
         u8 *n;
-        u8 *bestObj;
-        u8 *c;
+        Chr *bestObj;
+        Chr *c;
         Model *o;
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         n = *(u8 **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x30);
@@ -829,17 +729,17 @@ u32 *scrOpStage(void *a0, u8 *a1, u32 *p) {
         w[2] = o->joints[*b].jobj->mtx[2][3];
         best = 1000.0f;
         bestObj = 0;
-        c = *(u8 **)((u8 *)&gameWork + 0x668);
+        c = gameWork.chrs[0];
         if (c != 0) {
-            d = PSVECDistance((Vec *) w, (Vec *) (c + 0x17C));
+            d = PSVECDistance((Vec *) w, (Vec *) c->pos);
             if (best > d) {
                 best = d;
                 bestObj = c;
             }
         }
-        c = *(u8 **)((u8 *)&gameWork + 0x66C);
+        c = gameWork.chrs[1];
         if (c != 0) {
-            d = PSVECDistance((Vec *) w, (Vec *) (c + 0x17C));
+            d = PSVECDistance((Vec *) w, (Vec *) c->pos);
             if (best > d) {
                 best = d;
                 bestObj = c;
@@ -857,7 +757,7 @@ u32 *scrOpStage(void *a0, u8 *a1, u32 *p) {
             }
         }
         *(f32 *)(a1 + 0x4C) = best;
-        *(u8 **)(a1 + 0x54) = bestObj;
+        *(Chr **)(a1 + 0x54) = bestObj;
         break;
     }
     }
@@ -867,7 +767,7 @@ u32 *scrOpStage(void *a0, u8 *a1, u32 *p) {
 
 #define PLAY_VOICE(chr, id, delay) \
     if (((id) & 0xF00) == 0x200) { \
-        sndRequest(0x300, (id) + ((chr)->player << 8), 0x7F00, delay); \
+        sndRequest(0x300, (id) + ((chr)->index << 8), 0x7F00, delay); \
     } else { \
         sndRequest(0x300, id, 0x7F00, delay); \
     }
@@ -938,12 +838,12 @@ static inline s32 scrRandByte(void) {
     return (HSD_Rand() >> 8) & 0xFF;
 }
 
-static inline s32 scrTurnAngle(ScrChr *chr, s32 angle) {
+static inline s32 scrTurnAngle(Chr *chr, s32 angle) {
     return moveDirToAngle(chr, angle);
 }
 
 /* Turn to an angle: over mode frames, or (mode 0) towards the enemy. */
-static inline void scrCmdTurn(ScrChr *chr, s32 mode, s32 dir, s32 val) {
+static inline void scrCmdTurn(Chr *chr, s32 mode, s32 dir, s32 val) {
     int angle = val * 16;
     int speed;
 
@@ -984,7 +884,7 @@ static inline void scrCmdTurn(ScrChr *chr, s32 mode, s32 dir, s32 val) {
 }
 
 /* An angle relative to the direction of the enemy. */
-static inline s32 scrEnemyAngle(ScrChr *chr, s32 angle) {
+static inline s32 scrEnemyAngle(Chr *chr, s32 angle) {
     return chr->modelAngle + chr->centerAngle + angle;
 }
 
@@ -1008,8 +908,8 @@ static inline s32 scrSecToFrame(f32 time) {
 }
 
 /* The frame the animation is on. */
-static inline s32 scrCurFrame(ScrChr *chr) {
-    s32 cur = scrSecToFrame(chr->anim->time);
+static inline s32 scrCurFrame(Chr *chr) {
+    s32 cur = scrSecToFrame(((ScrAnim *) chr->motion)->time);
     s32 frame = cur - 1;
     if (cur - 1 < 0) {
         frame = 0;
@@ -1017,30 +917,30 @@ static inline s32 scrCurFrame(ScrChr *chr) {
     return frame;
 }
 
-static inline s32 scrAnimFrame(ScrChr *chr) {
+static inline s32 scrAnimFrame(Chr *chr) {
     extern s32 motTimeToKey(void *, f32); /* used differently here than in its header */
-    return motTimeToKey(chr->anim, chr->anim->time);
+    return motTimeToKey((ScrAnim *) chr->motion, ((ScrAnim *) chr->motion)->time);
 }
 
 /* The time of the frame after the one the animation is on. */
-static inline f32 scrNextTime(ScrChr *chr) {
-    return motKeyToTime((AnimObj *) chr->anim, scrAnimFrame(chr) + 1);
+static inline f32 scrNextTime(Chr *chr) {
+    return motKeyToTime((AnimObj *) chr->motion, scrAnimFrame(chr) + 1);
 }
 
 /* Turn the model so that the character faces angle. */
-static inline void scrSetModelAngle(ScrChr *chr, s32 angle) {
-    modelSetAngle((Model *) chr->model, angle - (chr->modelAngle - chr->angle));
+static inline void scrSetModelAngle(Chr *chr, s32 angle) {
+    modelSetAngle(chr->model, angle - (chr->modelAngle - chr->angle));
 }
 
-static inline s32 scrIsWaiting(ScrChr *t) {
+static inline s32 scrIsWaiting(Chr *t) {
     return (t->actionFlags & 0x80000000) && t->attackDelay == 0;
 }
 
 u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
     extern s32 motTimeToKey(void *, f32);
     u32 cmd = *p;
-    ScrChr *chr = owner->data->chr;
-    ScrChr *enemy = chr->enemy;
+    Chr *chr = owner->data->chr;
+    Chr *enemy = chr->enemy;
     s32 *arg;
     s32 target;
 
@@ -1094,16 +994,16 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         editBra((u8 *) owner, thread, p);
         switch (scrGetArg(*p)) {
         case 0:
-            if (!(chr->stance & 0xF0)) skip = (u8)*p;
+            if (!(chr->form & 0xF0)) skip = (u8)*p;
             break;
         case 1:
-            if (chr->stance & 0xF0) skip = (u8)*p;
+            if (chr->form & 0xF0) skip = (u8)*p;
             break;
         case 2:
-            if (!(chr->enemy->stance & 0xF0)) skip = (u8)*p;
+            if (!(chr->enemy->form & 0xF0)) skip = (u8)*p;
             break;
         case 3:
-            if (chr->enemy->stance & 0xF0) skip = (u8)*p;
+            if (chr->enemy->form & 0xF0) skip = (u8)*p;
             break;
         case 4:
             skip = (u8)*p;
@@ -1115,52 +1015,52 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             if (thread->cond != 0) skip = (u8)*p;
             break;
         case 7:
-            if (!(chr->stance & 0xF)) skip = (u8)*p;
+            if (!(chr->form & 0xF)) skip = (u8)*p;
             break;
         case 8:
-            if (chr->stance & 0xF) skip = (u8)*p;
+            if (chr->form & 0xF) skip = (u8)*p;
             break;
         case 9:
-            if (!(chr->enemy->stance & 0xF)) skip = (u8)*p;
+            if (!(chr->enemy->form & 0xF)) skip = (u8)*p;
             break;
         case 10:
-            if (chr->enemy->stance & 0xF) skip = (u8)*p;
+            if (chr->enemy->form & 0xF) skip = (u8)*p;
             break;
         case 11:
-            if (chr->stance / 16 == 3) skip = (u8)*p;
+            if (chr->form / 16 == 3) skip = (u8)*p;
             break;
         case 12:
-            if (chr->enemy->stance / 16 == 3) skip = (u8)*p;
+            if (chr->enemy->form / 16 == 3) skip = (u8)*p;
             break;
         case 13:
-            if (chr->stance / 16 != 3) skip = (u8)*p;
+            if (chr->form / 16 != 3) skip = (u8)*p;
             break;
         case 14:
-            if (chr->enemy->stance / 16 != 3) skip = (u8)*p;
+            if (chr->enemy->form / 16 != 3) skip = (u8)*p;
             break;
         case 15:
-            if (chr->stance / 16 == 3) skip = (u8)*p;
+            if (chr->form / 16 == 3) skip = (u8)*p;
             break;
         case 16:
-            if (chr->enemy->stance / 16 == 3) skip = (u8)*p;
+            if (chr->enemy->form / 16 == 3) skip = (u8)*p;
             break;
         case 17:
-            if (chr->stance / 16 != 3) skip = (u8)*p;
+            if (chr->form / 16 != 3) skip = (u8)*p;
             break;
         case 18:
-            if (chr->enemy->stance / 16 != 3) skip = (u8)*p;
+            if (chr->enemy->form / 16 != 3) skip = (u8)*p;
             break;
         case 19:
-            if (chr->stance / 16 == 3 || !(chr->stance & 0xF)) skip = (u8)*p;
+            if (chr->form / 16 == 3 || !(chr->form & 0xF)) skip = (u8)*p;
             break;
         case 20:
-            if (chr->enemy->stance / 16 == 3 || !(chr->enemy->stance & 0xF)) skip = (u8)*p;
+            if (chr->enemy->form / 16 == 3 || !(chr->enemy->form & 0xF)) skip = (u8)*p;
             break;
         case 21:
-            if ((chr->stance & 0xF0) && chr->stance / 16 != 3) skip = (u8)*p;
+            if ((chr->form & 0xF0) && chr->form / 16 != 3) skip = (u8)*p;
             break;
         case 22:
-            if ((chr->enemy->stance & 0xF0) && chr->enemy->stance / 16 != 3) skip = (u8)*p;
+            if ((chr->enemy->form & 0xF0) && chr->enemy->form / 16 != 3) skip = (u8)*p;
             break;
         }
         p = (u32 *)((u8 *)p + skip);
@@ -1177,13 +1077,13 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             if (chr->enemy->stateFlags & 0x80) p = NULL;
             break;
         case 2:
-            if (!(chr->stateFlags & 0x28) && !(chr->anim->flags & 2)) p = NULL;
+            if (!(chr->stateFlags & 0x28) && !(((ScrAnim *) chr->motion)->flags & 2)) p = NULL;
             break;
         case 3:
             if (!(chr->groundY - chr->model->joints[3].jobj->mtx[1][3] <= 9.0 + chr->groundY)) p = NULL;
             break;
         case 4:
-            if (chr->leverTime != 0 && !(chr->anim->flags & 2)) p = NULL;
+            if (chr->leverTime != 0 && !(((ScrAnim *) chr->motion)->flags & 2)) p = NULL;
             break;
         case 5:
             if (!(chr->stateFlags & 0x28) && chr->attackAfter <= 0) p = NULL;
@@ -1203,22 +1103,22 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             pos[0] = x + stageGetCenterMtx(0)[3];
             pos[1] = stageGetGroundY(0);
             pos[2] = y + stageGetCenterMtx(0)[11];
-            modelSetPos((Model *) chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         case 1:
             pos[0] = x;
             pos[2] = y;
             scrVecAdd(pos, chr->pos, pos);
-            modelSetPos((Model *) chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         case 2:
             pos[0] = x;
             pos[2] = y;
             scrVecAdd(pos, chr->enemy->pos, pos);
-            modelSetPos((Model *) enemy->model, pos);
+            modelSetPos(enemy->model, pos);
             break;
         case 3:
-            y *= chr->anim->model->scale;
+            y *= ((ScrAnim *) chr->motion)->model->scale;
             pos[0] = chr->model->joints[3].jobj->mtx[0][3];
             pos[1] = y + chr->model->joints[3].jobj->mtx[1][3];
             pos[2] = chr->model->joints[3].jobj->mtx[2][3];
@@ -1228,54 +1128,54 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             chr->model->joints[3].translate.x = 0.0f;
             chr->model->joints[3].translate.y = 0.0f;
             chr->model->joints[3].translate.z = 0.0f;
-            chr->anim->model->offset[0] = 0.0f;
-            chr->anim->model->offset[1] = 0.0f;
-            chr->anim->model->offset[2] = 10.0 + y;
-            chr->anim->model->prevOffset[0] = 0.0f;
-            chr->anim->model->prevOffset[1] = 0.0f;
-            chr->anim->model->prevOffset[2] = 0.0f;
-            modelSetPos((Model *) chr->model, pos);
+            ((ScrAnim *) chr->motion)->model->offset[0] = 0.0f;
+            ((ScrAnim *) chr->motion)->model->offset[1] = 0.0f;
+            ((ScrAnim *) chr->motion)->model->offset[2] = 10.0 + y;
+            ((ScrAnim *) chr->motion)->model->prevOffset[0] = 0.0f;
+            ((ScrAnim *) chr->motion)->model->prevOffset[1] = 0.0f;
+            ((ScrAnim *) chr->motion)->model->prevOffset[2] = 0.0f;
+            modelSetPos(chr->model, pos);
             break;
         case 4:
             scrVecCopy(pos, chr->pos);
             if (0.0001f + (chr->pos[1] - chr->groundY) < -x) {
                 pos[1] = chr->groundY - x;
-                modelSetPos((Model *) chr->model, pos);
+                modelSetPos(chr->model, pos);
             }
             break;
         case 5:
             if (chr->pos[1] - chr->groundY > 2.5) break;
             scrVecCopy(pos, chr->pos);
             pos[1] = chr->groundY - x;
-            modelSetPos((Model *) chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         case 6:
-            scrVecCopy(pos, chr->prevPos);
+            scrVecCopy(pos, chr->wallPos);
             pos[1] -= x;
-            modelSetPos((Model *) chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         case 7:
             scrVecCopy(pos, chr->pos);
             pos[0] = chr->model->joints[3].jobj->mtx[0][3];
             pos[2] = chr->model->joints[3].jobj->mtx[2][3];
-            modelSetPos((Model *) chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         case 8:
             pos[0] = y * tbl_cos(-(chr->modelAngle + SCR_HI(p[1]) * 16));
             pos[2] = y * -tbl_sin(-(chr->modelAngle + SCR_HI(p[1]) * 16));
             scrVecAdd(pos, chr->pos, pos);
-            modelSetPos((Model *) chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         case 9:
             scrVecCopy(pos, chr->pos);
             pos[1] = chr->groundY - x;
-            modelSetPos((Model *) chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         case 10:
             pos[0] = y * -tbl_sin(scrEnemyAngle(chr, SCR_HI(p[1]) * 16));
             pos[2] = y * tbl_cos(scrEnemyAngle(chr, SCR_HI(p[1]) * 16));
             scrVecAdd(pos, chr->pos, pos);
-            modelSetPos((Model *) chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         }
         modelGetPos(chr->model, chr->pos);
@@ -1309,7 +1209,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             scrSetModelAngle(chr, chr->modelAngle + chr->centerAngle - angle);
             break;
         case 6:
-            scrSetModelAngle(chr, -0x4000 + vecGetYaw(chr->dir) + angle);
+            scrSetModelAngle(chr, -0x4000 + vecGetYaw(chr->wallDir) + angle);
             break;
         case 7:
             if (!(chr->stateFlags & 0x100000)) {
@@ -1329,7 +1229,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             pos[0] = chr->model->joints[3].jobj->mtx[0][3];
             pos[1] = chr->pos[1];
             pos[2] = chr->model->joints[3].jobj->mtx[2][3];
-            modelSetPos((Model *) chr->model, pos);
+            modelSetPos(chr->model, pos);
             modelGetPos(chr->model, chr->pos);
             scrSetModelAngle(chr, chr->damageDir + 0x8000 - angle);
             break;
@@ -1338,7 +1238,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             scrSetModelAngle(chr, target);
             break;
         case 11:
-            modelRotate((Model *) chr->model, angle);
+            modelRotate(chr->model, angle);
             break;
         }
         chr->modelAngle = modelGetAngle(chr->model);
@@ -1350,9 +1250,9 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         p++;
         switch (scrGetSignedArg(cmd)) {
         case -3:
-            chr->anim->flags &= ~0x204;
-            chr->anim->flags |= chr->enemy->anim->flags & 0x204;
-            motBindTracks(chr->anim);
+            ((ScrAnim *) chr->motion)->flags &= ~0x204;
+            ((ScrAnim *) chr->motion)->flags |= ((ScrAnim *) chr->enemy->motion)->flags & 0x204;
+            motBindTracks((ScrAnim *) chr->motion);
             break;
         }
         break;
@@ -1431,16 +1331,16 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             }
             chr->ukemiTime = 0;
             chr->pendingDamage += val;
-            if (!(enemy->stance & 0xF0) && !(chr->effectFlags & 0x8000)) {
+            if (!(enemy->form & 0xF0) && !(chr->effectFlags & 0x8000)) {
                 enemy->pendingBeast += val * 60 / 2;
             }
-            if (!(chr->stance & 0xF0)) {
+            if (!(chr->form & 0xF0)) {
                 chr->pendingBeast += val * 60 / 3;
             } else {
                 chr->pendingBeast -= val * 120;
             }
             if (enemy->formFlags & 0x80000) {
-                lifeRecover((char *) enemy, val / 3);
+                lifeRecover(enemy, val / 3);
             }
             break;
         case 3:
@@ -1450,13 +1350,13 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             chr->ukemiTime = 0;
             chr->pendingDamage += val;
             if (enemy->formFlags & 0x80000) {
-                lifeRecover((char *) enemy, val / 3);
+                lifeRecover(enemy, val / 3);
             }
             break;
         }
-        if (chr->stance & 0xF0) {
-            if (((chr->flags & 0x10) && (chr->flags & 0x4000)) || !gaugeExists(chr)) {
-                chrEndBeast((u8 *) chr, 0, 0);
+        if (chr->form & 0xF0) {
+            if (((chr->chrState & 0x10) && (chr->chrState & 0x4000)) || !gaugeExists(chr)) {
+                chrEndBeast(chr, 0, 0);
             }
         }
         p += 2;
@@ -1497,7 +1397,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         break;
     }
     case 15: {
-        ScrChr *t = chr;
+        Chr *t = chr;
         s32 op = scrGetSignedArg(cmd);
         s32 val;
         if (scrIsEnemy(cmd)) {
@@ -1515,7 +1415,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             thread->cond = t->action - val;
             break;
         case 3:
-            thread->cond = t->anim->id - val;
+            thread->cond = ((ScrAnim *) t->motion)->id - val;
             break;
         case 4:
             thread->cond = *(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x18) - val;
@@ -1524,7 +1424,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             thread->cond = TO_FIXED(t->jumpSpeed - SCR_SPEED(val));
             break;
         case 7:
-            thread->cond = t->anim->flags & 4;
+            thread->cond = ((ScrAnim *) t->motion)->flags & 4;
             break;
         case 8:
             thread->cond = t->leverTime - val;
@@ -1537,7 +1437,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         break;
     }
     case 16: {
-        ScrChr *t = chr;
+        Chr *t = chr;
         s32 op = scrGetSignedArg(cmd);
         if (scrIsEnemy(cmd)) {
             t = enemy;
@@ -1595,14 +1495,14 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         break;
     }
     case 18:
-        if (!(chr->stance & 0xF0) && !gaugeIsReady(chr, 0)) {
+        if (!(chr->form & 0xF0) && !gaugeIsReady(chr, 0)) {
             p += 2;
         } else {
             p = scrGetData(owner, p[1]);
         }
         break;
     case 19:
-        chr->comboPower[chr->comboCount] = scrGetArg(cmd);
+        (&chr->comboPower)[chr->comboCount] = scrGetArg(cmd);
         p++;
         break;
     case 20: {
@@ -1673,52 +1573,52 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         p += 2;
         switch (scrGetSignedArg(cmd)) {
         case 0:
-            chr->anim->endTime = val / 60.0f;
+            ((ScrAnim *) chr->motion)->endTime = val / 60.0f;
             break;
         case 1:
-            time = motKeyToTime((AnimObj *) chr->anim, val);
-            chr->anim->flags |= 0x40;
-            if (!(chr->anim->flags & 0x80)) {
-                motBeginBlend((ArObj *) chr->anim, 0);
+            time = motKeyToTime((AnimObj *) chr->motion, val);
+            ((ScrAnim *) chr->motion)->flags |= 0x40;
+            if (!(((ScrAnim *) chr->motion)->flags & 0x80)) {
+                motBeginBlend((ArObj *) chr->motion, 0);
             }
-            motBindTracks(chr->anim);
-            chr->anim->time = time - 0.016666667f;
-            chr->anim->prevTime = time - 0.016666667f;
-            chr->anim->endTime = motKeyToTime((AnimObj *) chr->anim, val + 1);
+            motBindTracks((ScrAnim *) chr->motion);
+            ((ScrAnim *) chr->motion)->time = time - 0.016666667f;
+            ((ScrAnim *) chr->motion)->prevTime = time - 0.016666667f;
+            ((ScrAnim *) chr->motion)->endTime = motKeyToTime((AnimObj *) chr->motion, val + 1);
             break;
         case 2:
             n = chr->guardTime;
-            chrSetMotionRate((Obj8001C104 *) chr, n, chr->anim->time, scrNextTime(chr));
+            chrSetMotionRate(chr, n, ((ScrAnim *) chr->motion)->time, scrNextTime(chr));
             break;
         case 3:
             frame = scrAnimFrame(chr);
-            time = motKeyToTime((AnimObj *) chr->anim, frame + 2);
-            chrSetMotionRateAdd((Obj8001C104 *) chr, val, motKeyToTime((AnimObj *) chr->anim, frame + 1), time);
+            time = motKeyToTime((AnimObj *) chr->motion, frame + 2);
+            chrSetMotionRateAdd(chr, val, motKeyToTime((AnimObj *) chr->motion, frame + 1), time);
             break;
         case 4:
             n = chr->damageSpeed / 200.0f + val;
             if (n > 15) {
                 n = 15;
             }
-            chrSetMotionRate((Obj8001C104 *) chr, n, chr->anim->time, scrNextTime(chr));
+            chrSetMotionRate(chr, n, ((ScrAnim *) chr->motion)->time, scrNextTime(chr));
             break;
         case 5:
             n = chr->damageTime;
             frame = scrAnimFrame(chr);
-            time = motKeyToTime((AnimObj *) chr->anim, frame + 2);
-            chrSetMotionRateAdd((Obj8001C104 *) chr, n, motKeyToTime((AnimObj *) chr->anim, frame + 1), time);
+            time = motKeyToTime((AnimObj *) chr->motion, frame + 2);
+            chrSetMotionRateAdd(chr, n, motKeyToTime((AnimObj *) chr->motion, frame + 1), time);
             break;
         case 6:
             n = chr->guardTime;
             frame = scrAnimFrame(chr);
-            time = motKeyToTime((AnimObj *) chr->anim, frame + 2);
-            chrSetMotionRateAdd((Obj8001C104 *) chr, n, motKeyToTime((AnimObj *) chr->anim, frame + 1), time);
+            time = motKeyToTime((AnimObj *) chr->motion, frame + 2);
+            chrSetMotionRateAdd(chr, n, motKeyToTime((AnimObj *) chr->motion, frame + 1), time);
             break;
         case 7:
-            chrSetMotionRate((Obj8001C104 *) chr, val, chr->anim->time, scrNextTime(chr));
+            chrSetMotionRate(chr, val, ((ScrAnim *) chr->motion)->time, scrNextTime(chr));
             break;
         case 8:
-            if (0.0001f + chr->anim->time < motKeyToTime((AnimObj *) chr->anim, val)) p = NULL;
+            if (0.0001f + ((ScrAnim *) chr->motion)->time < motKeyToTime((AnimObj *) chr->motion, val)) p = NULL;
             break;
         case 9:
             if (scrCurFrame(chr) < val) p = NULL;
@@ -1741,28 +1641,28 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         p += 3;
         switch (op) {
         case 0:
-            chr->unk7F4 = v0;
+            chr->trailKind = v0;
             break;
         case 1:
-            chr->unk7F8 = v0;
+            chr->trailStart = v0;
             break;
         case 2:
-            chr->unk7FC = v0;
+            chr->trailEnd = v0;
             break;
         case 3:
-            chr->unk800 = v0;
+            chr->trailLength = v0;
             break;
         case 4:
-            chr->unk7F4 = v0;
-            chr->unk7F8 = v1;
-            chr->unk7FC = v2;
-            chr->unk800 = v3;
+            chr->trailKind = v0;
+            chr->trailStart = v1;
+            chr->trailEnd = v2;
+            chr->trailLength = v3;
             break;
         }
         break;
     }
     case 23: {
-        ScrChr *t = chr;
+        Chr *t = chr;
         s32 op = scrGetSignedArg(cmd);
         s32 hi, lo;
         s32 id;
@@ -1822,7 +1722,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             t->attackVoiceTime = lo << 8;
             break;
         case 5:
-            if (chr->flags & 0x80000) {
+            if (chr->chrState & 0x80000) {
                 stageShake(6);
             } else {
                 id = fn_8001D07C(t);
@@ -1839,7 +1739,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             }
             break;
         case 8:
-            if (chr->flags & 0x80000) {
+            if (chr->chrState & 0x80000) {
                 stageShake(6);
             } else {
                 id = fn_8001D0BC(t);
@@ -1868,7 +1768,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             break;
         case 11:
             if (!(chr->moveSetFlags & 2)) {
-                id = chrMapVoice((u8 *) t, hi);
+                id = chrMapVoice(t, hi);
                 if (id >= 0) {
                     t->voice = id;
                     t->voiceTime = lo << 8;
@@ -1889,8 +1789,8 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
                 break;
             case 1:
                 if (!(chr->stateFlags & 0x80000)) {
-                    *chr->effect->flags &= ~1;
-                    if (colTestShape((char *) chr->effect, 0, 0x1000, 0, (LstHead *) &btlHitWork[1]) != NULL) {
+                    *((ScrEffect *) chr->bodySet)->flags &= ~1;
+                    if (colTestShape((char *) chr->bodySet, 0, 0x1000, 0, (LstHead *) &btlHitWork[1]) != NULL) {
                         sysWork.msgArg0 = 1;
                         sysWork.msgArg1 = chr->weight / 50;
                         sysWork.msgArg2 = 2;
@@ -1914,7 +1814,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
                     fightCamShake(chr->weight, -1);
                     fn_800470B0(chr->weight, -1);
                 }
-                if ((!(chr->flags & 0x20000) && (chr->flags & 0x40000)) || (chr->flags & 0x80000)) {
+                if ((!(chr->chrState & 0x20000) && (chr->chrState & 0x40000)) || (chr->chrState & 0x80000)) {
                     stageShake(4);
                 } else {
                     stageShake(0);
@@ -1942,7 +1842,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             }
             break;
         case 2:
-            if (fn_8001C210((Chr8001C *) chr) != 0) break;
+            if (fn_8001C210(chr) != 0) break;
         case 1:
             fn_8001C1B8(chr, (__abs(hi) + 0xFF) / hi, lo);
             break;
@@ -1953,20 +1853,20 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         s32 who = scrGetArg2(cmd);
         s32 op = scrGetArg(cmd);
         u32 mask = p[1];
-        ScrChr *t;
+        Chr *t;
         s32 r;
         p += 2;
         switch (who) {
         case 0:
             break;
         case 1:
-            if (chr->stance & 0xF) goto end;
+            if (chr->form & 0xF) goto end;
             break;
         case 2:
-            if (!(chr->stance & 0xF)) goto end;
+            if (!(chr->form & 0xF)) goto end;
             break;
         case 3:
-            if (chr->stance / 16 != 3) goto end;
+            if (chr->form / 16 != 3) goto end;
             break;
         }
         switch (who >> 4) {

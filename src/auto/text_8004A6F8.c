@@ -1417,7 +1417,6 @@ decide:
     }
 
 s32 trainingMenuItem(BRCtx *a, u16 arg1) {
-    typedef struct StageWork { u8 pad0[0x10]; s32 stage; } StageWork;
     extern char lbl_801FE2E8[8];
     extern char lbl_801FE300[8];
     extern char lbl_801FE2F0[4];
@@ -1500,11 +1499,11 @@ s32 trainingMenuItem(BRCtx *a, u16 arg1) {
         if (dir != 0) {
             s32 *stage;
             trainingArrowAnim = dir * 6;
-            stage = &(*(StageWork **)((u8 *)&gameWork + 0x668))->stage;
+            stage = &gameWork.chrs[0]->control;
             if (*stage != 0) {
                 *stage = a->action + 0x11;
             } else {
-                stage = &(*(StageWork **)((u8 *)&gameWork + 0x66C))->stage;
+                stage = &gameWork.chrs[1]->control;
                 if (*stage != 0) {
                     *stage = a->action + 0x11;
                 }

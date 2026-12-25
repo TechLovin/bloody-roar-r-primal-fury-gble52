@@ -14,6 +14,7 @@
 #include "auto/text_80036D40.h"
 #include "auto/text_800393D8.h"
 #include "auto/text_8003AA6C.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_80046AE8.h"
 #include "auto/text_8005A7A4.h"
@@ -28,138 +29,122 @@ extern s32 cmdDirHeld;
 extern s32 cmdDirRepeat;
 extern s32 cmdRecent;
 
-
-#define F5A4(t, o) (*(t *)(a + (o)))
-
-typedef struct S1FCFC { u8 pad0[0x120]; u32 actionFlags; u32 stateFlags; u8 pad128[0xC]; u32 effectFlags; u8 pad138[0xE0]; s32 rate; u8 pad21C[0x7C]; s32 downTime; u8 pad29C[0xD2]; u16 padHeld; u16 padPressed; u16 pad372; u16 pad374; u16 padRecent; } S1FCFC;
-
-#define PF(o, t) (*(t *)(p + (o)))
-
-#define G30_(o) (*(s32 *)((u8 *)&gameWork + (o)))
-
-#define H30_(o) (*(u32 *)((u8 *)optionData + (o)))
-
-#define P30_(o) (*(u32 *)(self + (o)))
-
-#define Q30_(o) (*(u32 *)(q + (o)))
-
-void chrSetForm(void *arg0, s32 arg1) {
-    char *q;
-    u8 *src;
-    u8 *dst;
+void chrSetForm(Chr *self, s32 arg1) {
+    ChrForm *form;
+    Model *oldModel;
+    ArObj *oldMotion;
     s32 sel;
-    char *self = arg0;
-    char *a;
+    F7Set *a;
     sel = 0;
-    src = (u8 *)P30_(0x108);
-    dst = (u8 *)P30_(0x10C);
+    oldModel = self->model;
+    oldMotion = self->motion;
     if (arg1 >= 0) {
-        P30_(0x20) = arg1;
+        self->form = arg1;
     } else {
-        u32 t = P30_(0x20) & 0xF0;
+        u32 t = self->form & 0xF0;
         if (t != 0) {
-            P30_(0x20) = t | 1;
-            P30_(0x818) = 4;
+            self->form = t | 1;
+            self->formFlags = 4;
         } else {
-            P30_(0x20) = t;
-            P30_(0x818) = 1;
+            self->form = t;
+            self->formFlags = 1;
         }
     }
-    if (!(P30_(0x128) & 0x810001)) {
-        if (G30_(0x68C) != 0 && (H30_(0x54) & 0x1000) && G30_(0xC) != 6) {
-            P30_(0x260) = 0x3BFF;
-            P30_(0x818) = 4;
-            P30_(0x20) = 0x11;
+    if (!(self->moveSetFlags & 0x810001)) {
+        if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x1000) && gameWork.phase != 6) {
+            self->beast = 0x3BFF;
+            self->formFlags = 4;
+            self->form = 0x11;
         }
-        if (G30_(0x68C) != 0 && (H30_(0x54) & 0x2000) && G30_(0xC) != 6) {
-            P30_(0x260) = 0x3BFF;
-            P30_(0x818) = 8;
-            P30_(0x20) = 0x11;
+        if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x2000) && gameWork.phase != 6) {
+            self->beast = 0x3BFF;
+            self->formFlags = 8;
+            self->form = 0x11;
         }
     }
-    if (P30_(0x20) & 0xF0) {
-        if (P30_(0x818) & 1) {
+    if (self->form & 0xF0) {
+        if (self->formFlags & 1) {
             chrRequestForm(self, 0);
         }
-    } else if (!(P30_(0x818) & 1)) {
-        P30_(0x818) = 1;
+    } else if (!(self->formFlags & 1)) {
+        self->formFlags = 1;
     }
-    if (P30_(0x818) & 1) {
-        q = self + 0x44;
+    if (self->formFlags & 1) {
+        form = &self->forms[0];
         sel = 0;
     }
-    if (P30_(0x818) & 2) {
-        q = self + 0x74;
+    if (self->formFlags & 2) {
+        form = &self->forms[1];
         sel = 0x10;
     }
-    if (P30_(0x818) & 4) {
-        q = self + 0xA4;
+    if (self->formFlags & 4) {
+        form = &self->forms[2];
         sel = 0x20;
     }
-    if (P30_(0x818) & 8) {
-        q = self + 0xD4;
+    if (self->formFlags & 8) {
+        form = &self->forms[3];
         sel = 0x30;
     }
-    P30_(0x20) = (P30_(0x20) & 0xF) | sel;
-    P30_(0x104) = (u32)q;
-    P30_(0x818) = (P30_(0x818) & 0xF) | Q30_(0);
-    P30_(0x248) = 0x100 / (s32)Q30_(0x1C) + 1;
-    P30_(0x81C) = Q30_(0x20);
-    P30_(0x820) = Q30_(0x24);
-    P30_(0x824) = Q30_(0x28);
-    P30_(0x828) = Q30_(0x2C);
-    if (G30_(0x68C) != 0 && (H30_(0x54) & 0x80)) {
-        P30_(0x820) = (s32)(1.5 * (f64)(s32)Q30_(0x24));
+    self->form = (self->form & 0xF) | sel;
+    self->curForm = form;
+    self->formFlags = (self->formFlags & 0xF) | form->flags;
+    self->recoverRate = 0x100 / form->recovery + 1;
+    self->weight = form->weight;
+    self->motionRate = form->motionRate;
+    self->attackScale = form->attackScale;
+    self->damageScale = form->damageScale;
+    if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x80)) {
+        self->motionRate = (s32)(1.5 * form->motionRate);
     }
-    if (G30_(0x68C) != 0 && (H30_(0x54) & 0x40) && (s32)P30_(0x820) > 1) {
-        P30_(0x820) = (s32)(0.75 * (f64)(s32)Q30_(0x24));
+    if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x40) && self->motionRate > 1) {
+        self->motionRate = (s32)(0.75 * form->motionRate);
     }
-    if (!(P30_(0x20) & 0xF)) {
-        q = self + 0x44;
+    if (!(self->form & 0xF)) {
+        form = &self->forms[0];
     }
-    if (Q30_(4) == 0) {
-        q = self + 0x74;
+    if (form->model == NULL) {
+        form = &self->forms[1];
     }
-    if ((a = *(char **)(self + 0x14C)) != 0) {
-        colSetEnable((F7Set *) ((s32)a), 0);
+    if ((a = self->hitSetB) != NULL) {
+        colSetEnable(a, 0);
     }
-    a = *(char **)(self + 0x150);
-    if (a != 0) {
-        colSetEnable((F7Set *) ((s32)a), 0);
+    a = self->bodySet;
+    if (a != NULL) {
+        colSetEnable(a, 0);
     }
-    P30_(0x108) = Q30_(4);
-    P30_(0x14C) = Q30_(0x14);
-    P30_(0x150) = Q30_(0x18);
-    P30_(0x10C) = Q30_(0xC);
-    *(u32 *)(*(u8 **)(*(u8 **)(self + 0x30) + 0x18) + 0x28) = P30_(0x104);
-    *(u32 *)(*(u8 **)(*(u8 **)(self + 0x30) + 0x18) + 0x24) = Q30_(4);
-    *(u32 *)(*(u8 **)(*(u8 **)(self + 0x30) + 0x18) + 0x20) = Q30_(0xC);
-    a = *(char **)(self + 0x14C);
-    if (a != 0) {
-        colSetEnable((F7Set *) ((s32)a), 1);
+    self->model = form->model;
+    self->hitSetB = form->hitSetB;
+    self->bodySet = form->bodySet;
+    self->motion = form->motion;
+    *(ChrForm **)(*(u8 **)(self->script + 0x18) + 0x28) = self->curForm;
+    *(Model **)(*(u8 **)(self->script + 0x18) + 0x24) = form->model;
+    *(ArObj **)(*(u8 **)(self->script + 0x18) + 0x20) = form->motion;
+    a = self->hitSetB;
+    if (a != NULL) {
+        colSetEnable(a, 1);
     }
-    a = *(char **)(self + 0x150);
-    if (a != 0) {
-        colSetEnable((F7Set *) ((s32)a), 1);
+    a = self->bodySet;
+    if (a != NULL) {
+        colSetEnable(a, 1);
     }
-    if (src != 0) {
-        modelCopyPose((Model *) P30_(0x108), (Model *) src, 4);
-        motCopy(P30_(0x10C), (s32)dst, 4, 8, 0x15);
+    if (oldModel != NULL) {
+        modelCopyPose(self->model, oldModel, 4);
+        motCopy((u32) self->motion, (s32) oldMotion, 4, 8, 0x15);
     }
 }
 
-void chrEndBeast(u8 *p, s32 a, s32 b) {
+void chrEndBeast(Chr *p, s32 a, s32 b) {
     u32 f20;
     if (a < 0) {
-        *(s32 *)(p + 0x818) = 1;
+        p->formFlags = 1;
         chrSetForm(p, 0);
-        if (*(s32 *)(p + 0x260) < 0x1E00) {
-            *(s32 *)(p + 0x260) = 0x1E00;
+        if (p->beast < 0x1E00) {
+            p->beast = 0x1E00;
         }
     } else {
-        *(u32 *)(p + 0x134) &= 0xFFFF7FFF;
-        f20 = *(u32 *)(p + 0x20);
-        if ((f20 & 0xF0) && ((a & 0x10) || ((*(s32 *)((u8 *)&gameWork + 0x68C) == 0 || !(*(u32 *)((u8 *)optionData + 0x54) & 0x1000) || (*(u32 *)(p + 0x128) & 0x810001)) && (((s32)f20 / 16 != 3) || ((*(u32 *)(p + 0x128) & 0x810001) && !(*(u32 *)(p + 0x120) & 0x80000000)))))) {
+        p->effectFlags &= 0xFFFF7FFF;
+        f20 = p->form;
+        if ((f20 & 0xF0) && ((a & 0x10) || ((gameWork.debugOn == 0 || !(*(u32 *)((u8 *)optionData + 0x54) & 0x1000) || (p->moveSetFlags & 0x810001)) && (((s32)f20 / 16 != 3) || ((p->moveSetFlags & 0x810001) && !(p->actionFlags & 0x80000000)))))) {
             if (!(a & 2) && (f20 & 0xF)) {
                 if (b == 0) {
                     sndRequest(0x300, 0x12A, 0x7F00, 0);
@@ -167,20 +152,20 @@ void chrEndBeast(u8 *p, s32 a, s32 b) {
                     sndRequest(0x300, 0x12B, 0x7F00, 0);
                 }
             }
-            if (!(a & 1) && (*(u32 *)(p + 0x20) & 0xF)) {
+            if (!(a & 1) && (p->form & 0xF)) {
                 fxSendBeastEnd(p, 0);
             }
-            *(s32 *)(p + 0x244) = *(s32 *)(p + 0x240);
+            p->fixedDamage = p->damage;
             if (!(a & 4)) {
-                *(s32 *)(p + 0x260) = 0;
+                p->beast = 0;
             }
-            if (!(a & 0x20) && (*(u32 *)(p + 0x818) & 0x200000)) {
+            if (!(a & 0x20) && (p->formFlags & 0x200000)) {
                 fn_8001C1B8(p, -0x20, 0);
             }
-            *(s32 *)(p + 0x818) = 1;
-            *(s32 *)(p + 0x264) = 0;
+            p->formFlags = 1;
+            p->pendingBeast = 0;
             chrSetForm(p, 0);
-            cmdClear((s16 *)p);
+            cmdClear(p);
             chrClearSpAtk(p);
             chrClearThrow(p);
             chrClearJpAtk(p);
@@ -188,30 +173,30 @@ void chrEndBeast(u8 *p, s32 a, s32 b) {
     }
 }
 
-s32 chrCanAutoGuard(u8 *arg0) {
+s32 chrCanAutoGuard(Chr *arg0) {
     s32 r;
-    u8 *p;
+    Chr *p;
     s32 v;
-    if (*(u32 *)(arg0 + 0x124) & 0x02000000) {
+    if (arg0->stateFlags & 0x02000000) {
         return -1;
     }
-    if (!(*(u32 *)(arg0 + 0x120) & 0x400000) && ((*(u32 *)(arg0 + 0x120) & 0x10000000) || (*(u32 *)(arg0 + 0x124) & 0x40000000))) {
+    if (!(arg0->actionFlags & 0x400000) && ((arg0->actionFlags & 0x10000000) || (arg0->stateFlags & 0x40000000))) {
         return -1;
     }
     chrAutoGuardCount++;
     r = inputCheckGuard(arg0, 0);
     if (r != 0) {
-        p = *(u8 **)(arg0 + 0x38);
-        if ((*(u32 *)(p + 0x120) & 0x80000000) &&
-            (v = *(s32 *)(p + 0x270)) >= 0 &&
-            v < dbgOptions[0x31] * *(s32 *)(p + 0x218) &&
-            *(s32 *)(p + 0x274) <= 0 &&
-            (*(f32 *)(arg0 + 0x1A4) < 35.0 || (*(u32 *)(p + 0x12C) & 0x02000000))) {
-            if (!(*(u32 *)(arg0 + 0x120) & 0x400000) && r != 2) {
+        p = arg0->enemy;
+        if ((p->actionFlags & 0x80000000) &&
+            (v = p->attackDelay) >= 0 &&
+            v < dbgOptions[0x31] * p->rate &&
+            p->attackAfter <= 0 &&
+            (arg0->enemyDist < 35.0 || (p->attackFlags & 0x02000000))) {
+            if (!(arg0->actionFlags & 0x400000) && r != 2) {
                 inputResetGuard(arg0);
                 return -1;
             }
-            if (*(s32 *)(p + 0x27C) == 0) {
+            if (p->attackPower == 0) {
                 return -1;
             }
             return 0;
@@ -221,147 +206,147 @@ s32 chrCanAutoGuard(u8 *arg0) {
     return -1;
 }
 
-void chrUpdateGuardFlags(u8 *arg0) {
-    if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0) {
+void chrUpdateGuardFlags(Chr *arg0) {
+    if (gameWork.debugOn != 0) {
         if (*(u32 *)((u8 *)optionData + 0x54) & 0x100) return;
     }
-    if (!(*(u16 *)(arg0 + 0x36E) & 0x400)) return;
-    if (*(u32 *)(arg0 + 0x128) & 0x01000000) return;
-    if (!(*(u32 *)(arg0 + 0x124) & 0x1000)) return;
-    if (*(u32 *)(arg0 + 0x124) & 0x400) return;
-    if (*(u16 *)(arg0 + 0x36E) & 0x80) {
-        if ((*(u32 *)(arg0 + 0x11C) & 1) || (cmdDirHeld & 2)) {
-            *(u32 *)(arg0 + 0x124) |= 2;
+    if (!(arg0->padHeld & 0x400)) return;
+    if (arg0->moveSetFlags & 0x01000000) return;
+    if (!(arg0->stateFlags & 0x1000)) return;
+    if (arg0->stateFlags & 0x400) return;
+    if (arg0->padHeld & 0x80) {
+        if ((arg0->chrFlags & 1) || (cmdDirHeld & 2)) {
+            arg0->stateFlags |= 2;
         }
-        *(u32 *)(arg0 + 0x124) |= 1;
+        arg0->stateFlags |= 1;
         return;
     }
     if (!(cmdDirHeld & 1)) {
-        *(u32 *)(arg0 + 0x124) |= 1;
+        arg0->stateFlags |= 1;
     }
 }
 
-s32 chrChooseGuard(u8 *arg0) {
+s32 chrChooseGuard(Chr *arg0) {
     s32 v;
-    u8 *p;
+    Chr *p;
     s32 *q;
     s32 r;
     chrUpdateGuardFlags(arg0);
     v = chrCanAutoGuard(arg0);
     if (v == 0) {
-        *(u32 *)(arg0 + 0x134) &= ~0x20;
-        *(s32 *)(arg0 + 0x2B8) = 0;
-        if (*(u32 *)(*(u8 **)(arg0 + 0x38) + 0x134) & 0x800) {
-            *(s32 *)(arg0 + 0x2B8) = *(s32 *)(arg0 + 0x2B8) + 1;
+        arg0->effectFlags &= ~0x20;
+        arg0->guardCount = 0;
+        if (arg0->enemy->effectFlags & 0x800) {
+            arg0->guardCount = arg0->guardCount + 1;
         }
-        q = (s32 *)(*(u8 **)(arg0 + 0x38) + 0x13C);
+        q = (s32 *)&arg0->enemy->attackActive;
         if (*q >= 0) {
             *q = -1;
         }
-        p = *(u8 **)(arg0 + 0x38);
-        if (*(s32 *)(p + 0x278) != 0) {
-            *(u32 *)(arg0 + 0x134) |= 8;
+        p = arg0->enemy;
+        if (p->attackDir != 0) {
+            arg0->effectFlags |= 8;
         } else {
-            r = *(s32 *)(p + 0x280);
+            r = p->attackAngle;
             if (__abs(r) <= 0x2AAA || __abs(r) >= 0x5555) {
-                *(u32 *)(arg0 + 0x134) &= ~8;
+                arg0->effectFlags &= ~8;
             }
         }
-        if (*(u32 *)(arg0 + 0x120) & 0x800) {
-            if (!*(f32 *)(arg0 + 0x1C0)) {
-                *(f32 *)(arg0 + 0x1C0) = -0.048828125f;
+        if (arg0->actionFlags & 0x800) {
+            if (!arg0->accelY) {
+                arg0->accelY = -0.048828125f;
             }
             v = 0x25;
         } else {
             v = 0x24;
         }
-        if (!(*(u32 *)(arg0 + 0x20) & 0xF) && *(s32 *)(arg0 + 0x21C) != v) {
-            *(s32 *)(arg0 + 0x264) += 0x168;
+        if (!(arg0->form & 0xF) && arg0->action != v) {
+            arg0->pendingBeast += 0x168;
         }
     }
     return v;
 }
 
-s32 chrChooseThrow(u8 *p, s32 arg1) {
-    if (PF(0x134, u32) & 0x400000) {
-        PF(0x134, u32) &= ~0x400000;
-        PF(0x134, u32) &= ~0x81000;
-        PF(0x124, u32) &= ~0x2000004;
-        chrNextCommand = PF(0x7DC, s16);
-        PF(0x7DC, s16) = -1;
-        PF(0x7E4, s16) = -1;
+s32 chrChooseThrow(Chr *p, s32 arg1) {
+    if (p->effectFlags & 0x400000) {
+        p->effectFlags &= ~0x400000;
+        p->effectFlags &= ~0x81000;
+        p->stateFlags &= ~0x2000004;
+        chrNextCommand = p->throwPriority;
+        p->throwPriority = -1;
+        p->throwIndex = -1;
         chrClearSpAtk(p);
-        cmdClear((s16 *)p);
+        cmdClear(p);
         return chrNextCommand + 0x2090;
     }
-    if (PF(0x134, u32) & 0x800000) {
-        PF(0x2AC, s32) = 0;
-        PF(0x2B0, s32) = 0;
-        PF(0x134, u32) &= ~0x800000;
-        PF(0x134, u32) &= ~0x81000;
-        if (PF(0x134, u32) & 0x8000) {
+    if (p->effectFlags & 0x800000) {
+        p->leverTime = 0;
+        p->throwTime = 0;
+        p->effectFlags &= ~0x800000;
+        p->effectFlags &= ~0x81000;
+        if (p->effectFlags & 0x8000) {
             chrEndBeast(p, 0, 0);
         } else {
             chrClearSpAtk(p);
-            cmdClear((s16 *)p);
+            cmdClear(p);
         }
         fn_8001C1B8(p, -10, 0);
-        return PF(0x7E6, s16) + 0x10E0;
+        return p->caughtBy + 0x10E0;
     }
-    if (PF(0x120, u32) & 0x40000000) {
-        if (PF(0x134, u32) & 0x4000000) {
-            PF(0x134, u32) &= ~0x4000000;
-            PF(0x2A4, s32) = PF(0x218, s32) * 0x26;
+    if (p->actionFlags & 0x40000000) {
+        if (p->effectFlags & 0x4000000) {
+            p->effectFlags &= ~0x4000000;
+            p->cancelTime = p->rate * 0x26;
             chrClearSpAtk(p);
             chrClearThrow(p);
             chrClearJpAtk(p);
             return 0x7F;
         }
-        if (PF(0x134, u32) & 0x80000) {
-            PF(0x134, u32) &= ~0x80000;
-            chrNextAction = PF(0x22C, s32);
+        if (p->effectFlags & 0x80000) {
+            p->effectFlags &= ~0x80000;
+            chrNextAction = p->throwAction;
             return chrNextAction;
         }
-        if (!(*(u32 *)(*(u8 **)(p + 0x38) + 0x120) & 0x100000) && (PF(0x124, u32) & 0x4000000)) {
+        if (!(p->enemy->actionFlags & 0x100000) && (p->stateFlags & 0x4000000)) {
             return -2;
         }
-        PF(0x124, u32) &= ~0x4000000;
-        return PF(0x21C, s32);
+        p->stateFlags &= ~0x4000000;
+        return p->action;
     }
-    if (PF(0x120, u32) & 0x100000) {
-        if (PF(0x2B0, s32) != 0) {
-            PF(0x2B0, s32) -= 0x100;
-            if (PF(0x2B0, s32) < 0) {
-                PF(0x2B0, s32) = 0;
+    if (p->actionFlags & 0x100000) {
+        if (p->throwTime != 0) {
+            p->throwTime -= 0x100;
+            if (p->throwTime < 0) {
+                p->throwTime = 0;
             }
         }
-        if (PF(0x134, u32) & 0x4000000) {
-            PF(0x134, u32) &= ~0x4000000;
-            PF(0x2A4, s32) = PF(0x218, s32) * 0x26;
+        if (p->effectFlags & 0x4000000) {
+            p->effectFlags &= ~0x4000000;
+            p->cancelTime = p->rate * 0x26;
             chrClearSpAtk(p);
             chrClearThrow(p);
             chrClearJpAtk(p);
             return 0x7E;
         }
-        if (PF(0x134, u32) & 0x80000) {
-            PF(0x134, u32) &= ~0x80000;
-            chrNextAction = PF(0x22C, s32);
+        if (p->effectFlags & 0x80000) {
+            p->effectFlags &= ~0x80000;
+            chrNextAction = p->throwAction;
             return chrNextAction;
         }
-        if (PF(0x124, u32) & 0x4000000) {
-            if (!(PF(0x130, u32) & 0x80000)) {
-                PF(0x124, u32) &= ~0x4000000;
+        if (p->stateFlags & 0x4000000) {
+            if (!(p->damageFlags & 0x80000)) {
+                p->stateFlags &= ~0x4000000;
             } else {
-                PF(0x120, u32) &= ~0x100000;
+                p->actionFlags &= ~0x100000;
                 return -2;
             }
         }
-        return PF(0x21C, s32);
+        return p->action;
     }
-    if (PF(0x818, u32) & 0x1000000) {
-        if (PF(0x124, u32) & 0x4000000) {
-            if (!(PF(0x130, u32) & 0x80000)) {
-                PF(0x124, u32) &= ~0x4000000;
+    if (p->formFlags & 0x1000000) {
+        if (p->stateFlags & 0x4000000) {
+            if (!(p->damageFlags & 0x80000)) {
+                p->stateFlags &= ~0x4000000;
             } else {
                 return -2;
             }
@@ -370,165 +355,164 @@ s32 chrChooseThrow(u8 *p, s32 arg1) {
     return -2;
 }
 
-s32 chrChooseDamage(u8 *arg0, s32 arg1) {
-    u32 *w = (u32 *)arg0;
-    if (!(w[0x124 / 4] & 0x4000000)) {
+s32 chrChooseDamage(Chr *arg0, s32 arg1) {
+    if (!(arg0->stateFlags & 0x4000000)) {
         return -2;
     }
-    w[0x124 / 4] &= ~0x4000000;
-    w[0x134 / 4] &= 0xFFF7EFFF;
-    w[0x220 / 4] = -1;
+    arg0->stateFlags &= ~0x4000000;
+    arg0->effectFlags &= 0xFFF7EFFF;
+    arg0->oldAction = -1;
     fn_8002B078(arg0);
-    if (w[0x134 / 4] & 0x8000) {
+    if (arg0->effectFlags & 0x8000) {
         chrEndBeast(arg0, 0, 0);
     } else {
         chrClearSpAtk(arg0);
     }
     fn_8001C1B8(arg0, -0x100, 0);
-    if (w[0x130 / 4] & 0x200000) {
-        if (w[0x120 / 4] & 0x20000) {
+    if (arg0->damageFlags & 0x200000) {
+        if (arg0->actionFlags & 0x20000) {
             chrNextAction = 0x69;
             return 0x69;
         }
-        if (w[0x120 / 4] & 0x10000) {
+        if (arg0->actionFlags & 0x10000) {
             chrNextAction = 0x6A;
             return 0x6A;
         }
     }
-    if (w[0] & 0x10) {
-        w[0x124 / 4] &= ~0x200000;
-        if (w[0x130 / 4] & 0x800) {
-            w[0x130 / 4] |= 0x80000;
-            hitSpeedUki((Fighter *) ((u8 *)w[0x38 / 4]), (Fighter *) arg0);
-        } else if (w[0x130 / 4] & 0x100) {
-            w[0x130 / 4] |= 0x80000;
-            hitSpeedUki((Fighter *) ((u8 *)w[0x38 / 4]), (Fighter *) arg0);
-        } else if (w[0x130 / 4] & 0x2000) {
-            w[0x130 / 4] |= 0x80000;
-            hitSpeedKoro((Fighter *) ((u8 *)w[0x38 / 4]), (Fighter *) arg0);
-        } else if (w[0x130 / 4] & 0x400) {
-            w[0x130 / 4] |= 0x80000;
-            hitSpeedButt((Fighter *) ((u8 *)w[0x38 / 4]), (Fighter *) arg0);
-        } else if (w[0x130 / 4] & 0x4000) {
-            w[0x130 / 4] |= 0x80000;
-            hitSpeedTata((Fighter *) ((u8 *)w[0x38 / 4]), (Fighter *) arg0);
+    if (arg0->chrState & 0x10) {
+        arg0->stateFlags &= ~0x200000;
+        if (arg0->damageFlags & 0x800) {
+            arg0->damageFlags |= 0x80000;
+            hitSpeedUki(arg0->enemy, arg0);
+        } else if (arg0->damageFlags & 0x100) {
+            arg0->damageFlags |= 0x80000;
+            hitSpeedUki(arg0->enemy, arg0);
+        } else if (arg0->damageFlags & 0x2000) {
+            arg0->damageFlags |= 0x80000;
+            hitSpeedKoro(arg0->enemy, arg0);
+        } else if (arg0->damageFlags & 0x400) {
+            arg0->damageFlags |= 0x80000;
+            hitSpeedButt(arg0->enemy, arg0);
+        } else if (arg0->damageFlags & 0x4000) {
+            arg0->damageFlags |= 0x80000;
+            hitSpeedTata(arg0->enemy, arg0);
         } else {
-            if ((w[0x20 / 4] & 0xF0)
-                && ((w[0] & 0x4000) || gaugeExists(arg0) == 0 || (s32)w[0x20 / 4] / 16 == 3)
-                && (*(s32 *)((u8 *)&gameWork + 0x68C) == 0 || !(*(u32 *)((u8 *)optionData + 0x54) & 0x3000))) {
+            if ((arg0->form & 0xF0)
+                && ((arg0->chrState & 0x4000) || gaugeExists(arg0) == 0 || (s32)arg0->form / 16 == 3)
+                && (gameWork.debugOn == 0 || !(*(u32 *)((u8 *)optionData + 0x54) & 0x3000))) {
                 chrEndBeast(arg0, 0x10, 0);
             }
-            w[0x220 / 4] = -1;
+            arg0->oldAction = -1;
             chrNextAction = 0x6C;
             return 0x6C;
         }
     }
-    if (((w[0x130 / 4] & 0x200000) || ((w[0x130 / 4] & 0x80000) && (w[0x130 / 4] & 0x6D00)) || (w[0x130 / 4] & 0x400))
-        && (w[0x20 / 4] & 0xF0) && gaugeExists(arg0) == 0) {
+    if (((arg0->damageFlags & 0x200000) || ((arg0->damageFlags & 0x80000) && (arg0->damageFlags & 0x6D00)) || (arg0->damageFlags & 0x400))
+        && (arg0->form & 0xF0) && gaugeExists(arg0) == 0) {
         chrEndBeast(arg0, 0, 0);
     }
-    if (w[0x130 / 4] & 0x100000) {
+    if (arg0->damageFlags & 0x100000) {
         chrNextAction = 0x6B;
         return 0x6B;
     }
-    if ((w[0x130 / 4] & 3) == 2 && !(*(u16 *)(arg0 + 0x37A) & 0x80)) {
+    if ((arg0->damageFlags & 3) == 2 && !(arg0->padHolding & 0x80)) {
         chrNextAction = 0x45;
-    } else if (w[0x120 / 4] & 0x30) {
-        if (w[0x130 / 4] & 0x10000) {
+    } else if (arg0->actionFlags & 0x30) {
+        if (arg0->damageFlags & 0x10000) {
             chrNextAction = 0x44;
-        } else if (w[0x130 / 4] & 0x60000) {
+        } else if (arg0->damageFlags & 0x60000) {
             chrNextAction = 0x43;
         }
-    } else if (w[0x130 / 4] & 0x10000) {
+    } else if (arg0->damageFlags & 0x10000) {
         chrNextAction = 0x42;
-    } else if (w[0x130 / 4] & 0x20000) {
+    } else if (arg0->damageFlags & 0x20000) {
         chrNextAction = 0x41;
-    } else if (w[0x130 / 4] & 0x40000) {
+    } else if (arg0->damageFlags & 0x40000) {
         chrNextAction = 0x40;
     }
-    if (w[0x130 / 4] & 0x100) {
-        if (w[0x124 / 4] & 0x100000) {
-            switch (w[0x130 / 4] & 0xC) {
+    if (arg0->damageFlags & 0x100) {
+        if (arg0->stateFlags & 0x100000) {
+            switch (arg0->damageFlags & 0xC) {
             case 8: chrNextAction = 0x59; break;
             case 4: chrNextAction = 0x58; break;
             }
         } else {
-            switch (w[0x130 / 4] & 0xC) {
+            switch (arg0->damageFlags & 0xC) {
             case 4: chrNextAction = 0x59; break;
             case 8: chrNextAction = 0x58; break;
             }
         }
     }
-    if (w[0x130 / 4] & 0x200) {
-        switch ((s32)(w[0x130 / 4] & 3)) {
+    if (arg0->damageFlags & 0x200) {
+        switch ((s32)(arg0->damageFlags & 3)) {
         case 2: chrNextAction = 0x53; break;
         default: chrNextAction = 0x4F; break;
         }
     }
-    if (w[0x130 / 4] & 0x400) {
-        if (w[0x130 / 4] & 0x80000) {
-            switch ((s32)(w[0x130 / 4] & 3)) {
+    if (arg0->damageFlags & 0x400) {
+        if (arg0->damageFlags & 0x80000) {
+            switch ((s32)(arg0->damageFlags & 3)) {
             case 2: chrNextAction = 0x51; break;
             default: chrNextAction = 0x50; break;
             }
         } else {
-            switch (w[0x130 / 4] & 0xC) {
+            switch (arg0->damageFlags & 0xC) {
             case 4: chrNextAction = 0x84; break;
             case 8: chrNextAction = 0x85; break;
             }
-            switch (w[0x130 / 4] & 3) {
+            switch (arg0->damageFlags & 3) {
             case 1: chrNextAction = 0x88; break;
             case 2: chrNextAction = 0x89; break;
             }
         }
     }
-    if (w[0x130 / 4] & 0x800) {
-        if (w[0x130 / 4] & 0x80000) {
+    if (arg0->damageFlags & 0x800) {
+        if (arg0->damageFlags & 0x80000) {
             chrNextAction = 0x5B;
         } else {
-            switch ((s32)(w[0x130 / 4] & 3)) {
+            switch ((s32)(arg0->damageFlags & 3)) {
             case 2: chrNextAction = 0x82; break;
             default: chrNextAction = 0x80; break;
             }
         }
     }
-    if (w[0x130 / 4] & 0x1000) {
-        switch (w[0x130 / 4] & 0xC) {
+    if (arg0->damageFlags & 0x1000) {
+        switch (arg0->damageFlags & 0xC) {
         case 4: chrNextAction = 0x5F; break;
         case 8: chrNextAction = 0x5E; break;
         }
-        if (w[0x124 / 4] & 0x100000) {
+        if (arg0->stateFlags & 0x100000) {
             chrNextAction = 0x53;
         }
     }
-    if (w[0x130 / 4] & 0x2000) {
-        if (w[0x130 / 4] & 0x80000) {
-            switch (w[0x130 / 4] & 0xC) {
+    if (arg0->damageFlags & 0x2000) {
+        if (arg0->damageFlags & 0x80000) {
+            switch (arg0->damageFlags & 0xC) {
             case 4: chrNextAction = 0x55; break;
             case 8: chrNextAction = 0x56; break;
             }
-            switch ((s32)(w[0x130 / 4] & 3)) {
+            switch ((s32)(arg0->damageFlags & 3)) {
             case 1: chrNextAction = 0x60; break;
             }
         } else {
-            switch (w[0x130 / 4] & 0xC) {
+            switch (arg0->damageFlags & 0xC) {
             case 4: chrNextAction = 0x87; break;
             case 8: chrNextAction = 0x86; break;
             }
-            switch (w[0x130 / 4] & 3) {
+            switch (arg0->damageFlags & 3) {
             case 1: chrNextAction = 0x8C; break;
             case 2: chrNextAction = 0x8D; break;
             }
         }
     }
-    if (w[0x130 / 4] & 0x4000) {
-        if (w[0x130 / 4] & 0x80000) {
-            switch ((s32)(w[0x130 / 4] & 3)) {
+    if (arg0->damageFlags & 0x4000) {
+        if (arg0->damageFlags & 0x80000) {
+            switch ((s32)(arg0->damageFlags & 3)) {
             case 2: chrNextAction = 0x57; break;
             default: chrNextAction = 0x54; break;
             }
         } else {
-            switch ((s32)(w[0x130 / 4] & 3)) {
+            switch ((s32)(arg0->damageFlags & 3)) {
             case 2: chrNextAction = 0x83; break;
             default: chrNextAction = 0x81; break;
             }
@@ -537,78 +521,78 @@ s32 chrChooseDamage(u8 *arg0, s32 arg1) {
     return chrNextAction;
 }
 
-s32 chrChooseGuardReaction(u8 *a, s32 arg1) {
-    extern s32 chrChooseGuard(void *);
-    u8 *t;
+s32 chrChooseGuardReaction(Chr *a, s32 arg1) {
+    extern s32 chrChooseGuard(Chr *);
+    Chr *t;
     s32 r;
-    if (!(F5A4(u32, 0x120) & 0x80000000)) {
-        if (F5A4(u32, 0x124) & 0x02000000) {
-            F5A4(s32, 0x21C) = 0x30;
-            F5A4(s32, 0x220) = -1;
-            F5A4(s32, 0x2A0) = 0;
-            if (F5A4(u32, 0x120) & 0x800) {
-                if (!F5A4(f32, 0x1C0)) {
-                    F5A4(f32, 0x1C0) = -0.048828125f;
+    if (!(a->actionFlags & 0x80000000)) {
+        if (a->stateFlags & 0x02000000) {
+            a->action = 0x30;
+            a->oldAction = -1;
+            a->ukemiTime = 0;
+            if (a->actionFlags & 0x800) {
+                if (!a->accelY) {
+                    a->accelY = -0.048828125f;
                 }
-                if (F5A4(u32, 0x124) & 4) {
+                if (a->stateFlags & 4) {
                     chrNextAction = 0x34;
                 } else {
                     chrNextAction = 0x33;
                 }
-            } else if (F5A4(u32, 0x124) & 4) {
-                if (F5A4(u32, 0x120) & 0x10) {
+            } else if (a->stateFlags & 4) {
+                if (a->actionFlags & 0x10) {
                     chrNextAction = 0x38;
-                } else if (F5A4(u32, 0x130) & 0x40000) {
+                } else if (a->damageFlags & 0x40000) {
                     chrNextAction = 0x36;
                 } else {
                     chrNextAction = 0x37;
                 }
-            } else if (F5A4(u32, 0x120) & 0x10) {
+            } else if (a->actionFlags & 0x10) {
                 chrNextAction = 0x32;
-            } else if (F5A4(u32, 0x130) & 0x40000) {
+            } else if (a->damageFlags & 0x40000) {
                 chrNextAction = 0x30;
             } else {
                 chrNextAction = 0x31;
             }
-        } else if (F5A4(u32, 0x120) & 0x400000) {
-            if (F5A4(s32, 0x238) >= F5A4(s32, 0x218) * 4) {
-                if (F5A4(s32, 0x2B8) > 0 && chrCanAutoGuard(a) >= 0) {
-                    F5A4(u32, 0x134) |= 0x20;
+        } else if (a->actionFlags & 0x400000) {
+            if (a->actionTime >= a->rate * 4) {
+                if (a->guardCount > 0 && chrCanAutoGuard(a) >= 0) {
+                    a->effectFlags |= 0x20;
                 }
-                t = F5A4(u8 *, 0x38);
-                if (*(u32 *)(t + 0x134) & 0x800) {
-                    if ((F5A4(u32, 0x134) & 0x20) && *(s32 *)(t + 0x27C) != 0) {
-                        F5A4(u32, 0x134) &= ~0x20;
-                        if (*(s32 *)(F5A4(u8 *, 0x38) + 0x13C) >= 0) {
-                            *(s32 *)(F5A4(u8 *, 0x38) + 0x13C) = -1;
+                t = a->enemy;
+                if (t->effectFlags & 0x800) {
+                    if ((a->effectFlags & 0x20) && t->attackPower != 0) {
+                        a->effectFlags &= ~0x20;
+                        if (a->enemy->attackActive >= 0) {
+                            a->enemy->attackActive = -1;
                         }
-                        if (!(F5A4(u32, 0x20) & 0xF)) {
-                            F5A4(s32, 0x264) += 0x168;
+                        if (!(a->form & 0xF)) {
+                            a->pendingBeast += 0x168;
                         }
-                        F5A4(s32, 0x220) = -1;
+                        a->oldAction = -1;
                         chrNextAction = 0x24;
                         return 0x24;
                     }
                 }
             }
-            t = F5A4(u8 *, 0x38);
-            if (*(u32 *)(t + 0x134) & 0x800) {
-                if (F5A4(s32, 0x238) < dbgOptions[0x32] * F5A4(s32, 0x218) && F5A4(s32, 0x2B8) > 0 && *(s32 *)(t + 0x27C) != 0) {
-                    F5A4(u32, 0x134) &= ~0x20;
-                    if (*(s32 *)(F5A4(u8 *, 0x38) + 0x13C) >= 0) {
-                        *(s32 *)(F5A4(u8 *, 0x38) + 0x13C) = -1;
+            t = a->enemy;
+            if (t->effectFlags & 0x800) {
+                if (a->actionTime < dbgOptions[0x32] * a->rate && a->guardCount > 0 && t->attackPower != 0) {
+                    a->effectFlags &= ~0x20;
+                    if (a->enemy->attackActive >= 0) {
+                        a->enemy->attackActive = -1;
                     }
-                    F5A4(s32, 0x220) = -1;
+                    a->oldAction = -1;
                     chrNextAction = 0x24;
                     return 0x24;
                 }
-                F5A4(s32, 0x2B8) += 1;
+                a->guardCount += 1;
             }
-            if (F5A4(s32, 0x238) >= dbgOptions[0x32] * F5A4(s32, 0x218)) {
-                F5A4(s32, 0x140) = 0;
+            if (a->actionTime >= dbgOptions[0x32] * a->rate) {
+                a->damageActive = 0;
             }
-            if (F5A4(s32, 0x238) >= dbgOptions[0x33] * F5A4(s32, 0x218)) {
-                if (!(F5A4(u32, 0x120) & 0x800)) {
+            if (a->actionTime >= dbgOptions[0x33] * a->rate) {
+                if (!(a->actionFlags & 0x800)) {
                     chrUpdateGuardFlags(a);
                     if (cmdDirHeld & 4) {
                         return 1;
@@ -627,72 +611,72 @@ s32 chrChooseGuardReaction(u8 *a, s32 arg1) {
             }
             return -1;
         }
-        F5A4(u32, 0x124) &= 0xFDFFFFFB;
-        if (F5A4(s32, 0x238) > F5A4(s32, 0x218) * 2 && chrStartHyper(a, 0) != 0) {
+        a->stateFlags &= 0xFDFFFFFB;
+        if (a->actionTime > a->rate * 2 && chrStartHyper(a, 0) != 0) {
             chrClearSpAtk(a);
-            cmdClear((s16 *) a);
+            cmdClear(a);
             return 0xBE;
         }
-        if ((F5A4(u32, 0x818) & 0x20) && F5A4(s32, 0x238) == F5A4(s32, 0x218) * 5) {
-            if (F5A4(u32, 0x120) & 0x10) {
+        if ((a->formFlags & 0x20) && a->actionTime == a->rate * 5) {
+            if (a->actionFlags & 0x10) {
                 chrNextAction = 0xB;
             } else {
                 chrNextAction = 1;
             }
             return chrNextAction;
         }
-        F5A4(s32, 0x2A0) += F5A4(s32, 0x218);
-        if (F5A4(s32, 0x21C) != 0x35 && F5A4(s32, 0x21C) != 0x3F) {
+        a->ukemiTime += a->rate;
+        if (a->action != 0x35 && a->action != 0x3F) {
             r = chrChooseGuard(a);
             if (r >= 0) {
                 chrNextAction = r;
             }
             return chrNextAction;
         }
-        if (F5A4(u32, 0x128) & 0x04000000) {
-            F5A4(u32, 0x124) |= 1;
+        if (a->moveSetFlags & 0x04000000) {
+            a->stateFlags |= 1;
             return chrNextAction;
         }
         goto done;
     }
-    F5A4(u32, 0x124) &= 0xFDFFFFFB;
-    F5A4(u32, 0x124) |= 1;
+    a->stateFlags &= 0xFDFFFFFB;
+    a->stateFlags |= 1;
 done:
     return -2;
 }
 
-s32 chrChooseUki(u8 *p, s32 arg1) {
+s32 chrChooseUki(Chr *p, s32 arg1) {
     ModelJoint *joints;
     f64 d;
     s32 v;
-    if (!(PF(0x120, u32) & 0x800)) {
+    if (!(p->actionFlags & 0x800)) {
         return chrNextAction;
     }
-    if (PF(0x1BC, f32) < -0.5 && (PF(0x120, u32) & 0x20000)) {
-        joints = (*(Model **)(p + 0x108))->joints;
-        d = 4.0 + PF(0x154, f32);
+    if (p->speedY < -0.5 && (p->actionFlags & 0x20000)) {
+        joints = p->model->joints;
+        d = 4.0 + p->groundY;
         if (joints[17].jobj->mtx[1][3] < d || joints[20].jobj->mtx[1][3] < d) {
-            if (PF(0x120, u32) & 0x4000000) {
-                v = PF(0x22C, s32);
+            if (p->actionFlags & 0x4000000) {
+                v = p->throwAction;
                 chrNextAction = v;
                 return v;
             }
-            if (PF(0x21C, s32) != 0x5A) {
+            if (p->action != 0x5A) {
                 chrNextAction = 0x5A;
                 return 0x5A;
             }
         }
     }
-    if (PF(0x2A0, s32) > 0) {
-        PF(0x2A0, s32) = PF(0x2A0, s32) - PF(0x218, s32);
-        if (PF(0x2A0, s32) < 0) {
-            PF(0x2A0, s32) = 0;
+    if (p->ukemiTime > 0) {
+        p->ukemiTime = p->ukemiTime - p->rate;
+        if (p->ukemiTime < 0) {
+            p->ukemiTime = 0;
         }
     }
-    if (PF(0x124, u32) & 0x80000) {
-        if ((PF(0x124, u32) & 0x1000000) && !(PF(0x128, u32) & 0x20000000)) {
-            if ((*(Model **)(p + 0x108))->joints[3].jobj->mtx[1][3] > 10.0 + PF(0x154, f32)) {
-                if (PF(0x1C4, s32) == 0x800) {
+    if (p->stateFlags & 0x80000) {
+        if ((p->stateFlags & 0x1000000) && !(p->moveSetFlags & 0x20000000)) {
+            if ((p->model)->joints[3].jobj->mtx[1][3] > 10.0 + p->groundY) {
+                if (p->jumpDir == 0x800) {
                     chrNextAction = 0x61;
                 } else {
                     chrNextAction = 0x62;
@@ -704,10 +688,10 @@ s32 chrChooseUki(u8 *p, s32 arg1) {
         }
         return -2;
     }
-    if (PF(0x120, u32) & 0x4000000) {
-        if ((PF(0x124, u32) & 0x1000000) && !(PF(0x128, u32) & 0x20000000) && (!(PF(0, u32) & 0x10) || !(PF(0, u32) & 0x4000))) {
-            if ((*(Model **)(p + 0x108))->joints[3].jobj->mtx[1][3] > 10.0 + PF(0x154, f32)) {
-                if (PF(0x1C4, s32) == 0x800) {
+    if (p->actionFlags & 0x4000000) {
+        if ((p->stateFlags & 0x1000000) && !(p->moveSetFlags & 0x20000000) && (!(p->chrState & 0x10) || !(p->chrState & 0x4000))) {
+            if ((p->model)->joints[3].jobj->mtx[1][3] > 10.0 + p->groundY) {
+                if (p->jumpDir == 0x800) {
                     chrNextAction = 0x61;
                 } else {
                     chrNextAction = 0x62;
@@ -717,9 +701,9 @@ s32 chrChooseUki(u8 *p, s32 arg1) {
             }
             return chrNextAction;
         }
-    } else if (PF(0x21C, s32) != 0x22 && (0.0f != PF(0x1D4, f32) || __fabs(PF(0x1C8, f32)) >= 0.3125) && (PF(0x124, u32) & 0x1000000) && !(PF(0x128, u32) & 0x20000000)) {
-        if ((*(Model **)(p + 0x108))->joints[3].jobj->mtx[1][3] > 10.0 + PF(0x154, f32)) {
-            if (PF(0x1C4, s32) == 0x800) {
+    } else if (p->action != 0x22 && (0.0f != p->damageSpeed || __fabs(p->jumpSpeed) >= 0.3125) && (p->stateFlags & 0x1000000) && !(p->moveSetFlags & 0x20000000)) {
+        if ((p->model)->joints[3].jobj->mtx[1][3] > 10.0 + p->groundY) {
+            if (p->jumpDir == 0x800) {
                 chrNextAction = 0x61;
             } else {
                 chrNextAction = 0x62;
@@ -729,21 +713,21 @@ s32 chrChooseUki(u8 *p, s32 arg1) {
         }
         return chrNextAction;
     }
-    if (PF(0x2A0, s32) == 0 && !(PF(0x124, u32) & 0x80000)) {
+    if (p->ukemiTime == 0 && !(p->stateFlags & 0x80000)) {
         u16 h;
         s32 m;
-        if (PF(0x298, s32) > 0) {
-            PF(0x298, s32) = 0;
+        if (p->downTime > 0) {
+            p->downTime = 0;
         }
-        h = PF(0x370, u16);
+        h = p->padPressed;
         m = h & 0x270;
         if (m != 0) {
-            if ((*(Model **)(p + 0x108))->joints[3].jobj->mtx[1][3] < 9.0 + PF(0x154, f32)) {
+            if ((p->model)->joints[3].jobj->mtx[1][3] < 9.0 + p->groundY) {
                 chrNextAction = 0x3E;
                 return 0x3E;
             }
             if (cmdDirHeld != 0 && (h & 0x200)) {
-                PF(0x1BC, f32) = 0.390625f;
+                p->speedY = 0.390625f;
                 chrNextAction = 0x3F;
                 return 0x3F;
             }
@@ -756,7 +740,7 @@ s32 chrChooseUki(u8 *p, s32 arg1) {
     return -2;
 }
 
-s32 chrChooseGetUp(S1FCFC *arg0, s32 arg1) {
+s32 chrChooseGetUp(Chr *arg0, s32 arg1) {
     s32 var_r5;
     if (arg0->actionFlags & 0x08000000) {
         return chrNextAction;
@@ -816,16 +800,16 @@ s32 chrChooseGetUp(S1FCFC *arg0, s32 arg1) {
     return -2;
 }
 
-s32 chrChooseJump(u8 *arg0, s32 arg1) {
+s32 chrChooseJump(Chr *arg0, s32 arg1) {
     extern s32 chrChooseGuard();
-    u32 f = *(u32 *)(arg0 + 0x120);
+    u32 f = arg0->actionFlags;
     if (!(f & 0x40)) {
         switch (f & 0x2800) {
         case 0:
-            *(u32 *)(arg0 + 0x124) |= 0x4000;
+            arg0->stateFlags |= 0x4000;
             break;
         case 0x2000:
-            *(u32 *)(arg0 + 0x124) |= 0x4000;
+            arg0->stateFlags |= 0x4000;
             {
                 s32 r = chrChooseGuard();
                 if (r >= 0) return r;
@@ -835,7 +819,7 @@ s32 chrChooseJump(u8 *arg0, s32 arg1) {
         case 0x2800:
             if (!(f & 0x4000)) {
                 s32 r;
-                *(u32 *)(arg0 + 0x124) |= 0x4000;
+                arg0->stateFlags |= 0x4000;
                 r = chrChooseGuard();
                 if (r >= 0) return r;
             }
@@ -845,42 +829,41 @@ s32 chrChooseJump(u8 *arg0, s32 arg1) {
     return -2;
 }
 
-s32 chrChooseSlant(u8 *arg0) {
+s32 chrChooseSlant(Chr *arg0) {
     extern s32 chrChooseGuard();
     s32 r;
     u32 f;
     f32 z;
-    u32 *fp = (u32 *)(arg0 + 0x124);
-    u8 *p = arg0;
+    u32 *fp = (u32 *)&arg0->stateFlags;
     *fp |= 0x10000000;
     *fp |= 0x4000;
     r = chrChooseGuard();
     if (r >= 0) return r;
-    if (*(u16 *)(p + 0x370) & 0x200) return 1;
-    f = *(u16 *)(p + 0x36E);
+    if (arg0->padPressed & 0x200) return 1;
+    f = arg0->padHeld;
     if (!(f & 0x1800) && (!(f & 0x200) || !(f & 0x70))) return 1;
     if ((f & 0x200) && (f & 0x70) && !(cmdDirHeld & 0xC)) {
         chrNextAction = 0x39;
         return 0x39;
     }
-    *(s32 *)(p + 0x1D0) = ((*(s32 *)(p + 0x190) + *(s32 *)(p + 0x19C)) << 16) >> 16;
-    *(f32 *)(p + 0x1D8) = z = 0.0f;
-    *(f32 *)(p + 0x1D4) = z;
-    if (cmdDirHeld & 3) *(f32 *)(p + 0x1D4) = 0.15f;
-    if (cmdDirHeld & 2) *(s32 *)(p + 0x1D0) += 0x8000;
-    if (cmdDirHeld & 0x100) *(s32 *)(p + 0x1D0) += 0x8000;
-    r = *(s32 *)(p + 0x21C);
-    if (r == 0x1F && (*(u16 *)(p + 0x370) & 0x1000)) return 0x1E;
-    if (r == 0x1E && (*(u16 *)(p + 0x370) & 0x800)) return 0x1F;
+    arg0->damageDir = ((arg0->modelAngle + arg0->angleDiff) << 16) >> 16;
+    arg0->damageBrake = z = 0.0f;
+    arg0->damageSpeed = z;
+    if (cmdDirHeld & 3) arg0->damageSpeed = 0.15f;
+    if (cmdDirHeld & 2) arg0->damageDir += 0x8000;
+    if (cmdDirHeld & 0x100) arg0->damageDir += 0x8000;
+    r = arg0->action;
+    if (r == 0x1F && (arg0->padPressed & 0x1000)) return 0x1E;
+    if (r == 0x1E && (arg0->padPressed & 0x800)) return 0x1F;
     return -2;
 }
 
-s32 chrChooseQuick(void *arg0, s32 arg1) {
+s32 chrChooseQuick(Chr *arg0, s32 arg1) {
     s32 chrChooseGuard();
     s32 temp_r3;
     s32 temp_r4;
 
-    temp_r4 = M2C_FIELD(arg0, s32 *, 0x120);
+    temp_r4 = arg0->actionFlags;
     if (temp_r4 & 8) {
         if (temp_r4 & 2) {
             switch ((s32) cmdDirHeld) {           /* irregular */
@@ -899,18 +882,18 @@ s32 chrChooseQuick(void *arg0, s32 arg1) {
                 chrNextAction = 6;
                 break;
             }
-            if (M2C_FIELD(arg0, s32 *, 0x124) & 0x01000000) {
+            if (arg0->stateFlags & 0x01000000) {
                 chrNextAction = 6;
             }
         }
-        M2C_FIELD(arg0, s32 *, 0x124) = (s32) (M2C_FIELD(arg0, s32 *, 0x124) | 0x4000);
+        arg0->stateFlags = (s32) (arg0->stateFlags | 0x4000);
     } else if ((s32) cmdDirHeld != 1) {
-        M2C_FIELD(arg0, s32 *, 0x224) = 6;
+        arg0->nextAction = 6;
     }
-    if (M2C_FIELD(arg0, u16 *, 0x370) & 0x200) {
+    if (arg0->padPressed & 0x200) {
         chrNextAction = 0x3C;
     }
-    if ((s32) M2C_FIELD(arg0, s32 *, 0x21C) == 6) {
+    if ((s32) arg0->action == 6) {
         temp_r3 = chrChooseGuard();
         if (temp_r3 >= 0) {
             return temp_r3;
@@ -919,68 +902,67 @@ s32 chrChooseQuick(void *arg0, s32 arg1) {
     return -2;
 }
 
-s32 chrChooseNeutral(u8 *arg0, s32 arg1) {
+s32 chrChooseNeutral(Chr *p, s32 arg1) {
     extern s32 chrChooseGuard();
-    u8 *p = arg0;
     s32 r;
-    *(u32 *)(p + 0x124) |= 0x10000000;
-    if (*(u32 *)(p + 0x128) & 1) {
+    p->stateFlags |= 0x10000000;
+    if (p->moveSetFlags & 1) {
         return -2;
     }
-    if (*(f32 *)(p + 0x180) - *(f32 *)(p + 0x154) > 1.0 && !(*(u32 *)(p + 0x120) & 0x40101800)) {
-        *(u32 *)(p + 0x124) &= ~0x10000000;
-        *(s32 *)(p + 0x21C) = 0x22;
-        *(s32 *)(p + 0x220) = -1;
+    if (p->pos[1] - p->groundY > 1.0 && !(p->actionFlags & 0x40101800)) {
+        p->stateFlags &= ~0x10000000;
+        p->action = 0x22;
+        p->oldAction = -1;
         return chrNextAction;
     }
     chrNextAction = 1;
-    if (*(s32 *)(p + 0x2A4) > 0) {
+    if (p->cancelTime > 0) {
         return 1;
     }
-    if (*(s32 *)(p + 0x298) > 0) {
-        *(s32 *)(p + 0x298) = 0;
+    if (p->downTime > 0) {
+        p->downTime = 0;
     }
-    *(u32 *)(p + 0x124) |= 0x4000;
+    p->stateFlags |= 0x4000;
     r = chrChooseGuard(p);
     if (r >= 0) {
         return r;
     }
-    if (*(u16 *)(p + 0x36E) & 0x200) {
+    if (p->padHeld & 0x200) {
         if (chrStartHyper(p, 0) != 0) {
             chrClearSpAtk(p);
-            cmdClear((s16 *) p);
+            cmdClear(p);
             return 0xBE;
         }
-        if ((*(u16 *)(p + 0x376) & 0x40) && !(*(u32 *)(p + 0x20) & 0xF0)) {
+        if ((p->padRecent & 0x40) && !(p->form & 0xF0)) {
             if (gaugeIsReady(p, 0) != 0) {
                 chrClearSpAtk(p);
-                cmdClear((s16 *) p);
-                chrRequestForm((char *) p, 4);
+                cmdClear(p);
+                chrRequestForm(p, 4);
                 return 0xBE;
             }
             return 0xBD;
         }
     }
-    if (*(u16 *)(p + 0x36E) & 0x80) {
-        u8 *o = *(u8 **)(p + 0x38);
-        if (o != NULL && ((*(u32 *)(p + 0x11C) & 1) || (cmdDirHeld & 2))) {
-            if ((*(u32 *)(o + 0x120) & 0x80000000) && *(s32 *)(o + 0x270) < *(s32 *)(o + 0x218) * 10 && *(s32 *)(o + 0x274) <= 0) {
-                if (*(f32 *)(o + 0x1A4) <= 2500.0) {
+    if (p->padHeld & 0x80) {
+        Chr *o = p->enemy;
+        if (o != NULL && ((p->chrFlags & 1) || (cmdDirHeld & 2))) {
+            if ((o->actionFlags & 0x80000000) && o->attackDelay < o->rate * 10 && o->attackAfter <= 0) {
+                if (o->enemyDist <= 2500.0) {
                     if (cmdDirHeld & 8) {
                         chrNextAction = 0x3B;
-                    } else if (*(u32 *)(o + 0x12C) & 0x100) {
+                    } else if (o->attackFlags & 0x100) {
                         chrNextAction = 0x39;
                     } else {
                         chrNextAction = 0x3A;
                     }
-                    if (*(u16 *)(p + 0x36E) & 0x200) {
+                    if (p->padHeld & 0x200) {
                         return chrNextAction;
                     }
                     goto skip;
                 }
             }
-            if (*(u16 *)(p + 0x36E) & 0x200) {
-                *(s32 *)(p + 0x220) = -1;
+            if (p->padHeld & 0x200) {
+                p->oldAction = -1;
                 if (cmdDirHeld & 8) {
                     chrNextAction = 0x3B;
                 } else {
@@ -999,8 +981,8 @@ skip:
         chrNextAction = 2;
         break;
     case 2:
-        if (*(u32 *)(p + 0x124) & 0x100000) {
-            *(s32 *)(p + 0x220) = -1;
+        if (p->stateFlags & 0x100000) {
+            p->oldAction = -1;
         }
         chrNextAction = 3;
         break;
@@ -1011,8 +993,8 @@ skip:
         chrNextAction = 0xD;
         break;
     case 10:
-        if (*(u32 *)(p + 0x124) & 0x100000) {
-            *(s32 *)(p + 0x220) = -1;
+        if (p->stateFlags & 0x100000) {
+            p->oldAction = -1;
         }
         chrNextAction = 0xE;
         break;
@@ -1020,7 +1002,7 @@ skip:
     switch (cmdDirRepeat) {
     case 1:
         chrNextAction = 4;
-        *(s32 *)(p + 0x224) = 5;
+        p->nextAction = 5;
         break;
     case 2:
         chrNextAction = 7;
@@ -1042,11 +1024,11 @@ skip:
             return 0x13;
         }
     }
-    if (*(u16 *)(p + 0x36E) & 0x1000) {
+    if (p->padHeld & 0x1000) {
         chrNextAction = 0x1E;
         return 0x1E;
     }
-    if (*(u16 *)(p + 0x36E) & 0x800) {
+    if (p->padHeld & 0x800) {
         chrNextAction = 0x1F;
         return 0x1F;
     }
@@ -1055,19 +1037,19 @@ skip:
 
 
 /* Leaves stance 3 when the fighter is free to act; TRUE if it did. */
-static inline s32 leaveStance3(u8 *p) {
+static inline s32 leaveStance3(Chr *p) {
     s32 ret = 0;
     s32 stance;
-    if (PF(0x128, u32) & 0x810001) {
+    if (p->moveSetFlags & 0x810001) {
         return ret;
     }
     if (gaugeExists(p) != 0) {
         return ret;
     }
-    if (PF(0x120, u32) & 0x80000000) {
+    if (p->actionFlags & 0x80000000) {
         return ret;
     }
-    stance = PF(0x20, s32) / 16;
+    stance = p->form / 16;
     if (stance == 3) {
         ret = 1;
         fn_8001C1B8(p, -0x20, 0);
@@ -1077,163 +1059,163 @@ static inline s32 leaveStance3(u8 *p) {
 }
 
 /* Starts the queued special attack; its action, or negative if there is none. */
-static inline s32 startQueuedAttack(u8 *p) {
+static inline s32 startQueuedAttack(Chr *p) {
     chrNextCommand = chrTakeCommand(p);
     return chrNextCommand;
 }
 
-int chrChooseAttack(char *p, int arg1) {
+int chrChooseAttack(Chr *p, int arg1) {
     s32 canAct = 0;
     s32 canChain = 0;
     s32 action;
 
-    if ((PF(0x120, u32) & 0x80000000) && PF(0x274, s32) == PF(0x218, s32) && !(PF(0x12C, u32) & 2) && !(PF(0x134, u32) & 0x8000)) {
+    if ((p->actionFlags & 0x80000000) && p->attackAfter == p->rate && !(p->attackFlags & 2) && !(p->effectFlags & 0x8000)) {
         canAct = 1;
-        if (PF(0x12C, u32) & 0x80000000) {
+        if (p->attackFlags & 0x80000000) {
             canChain = 1;
         }
-        if (PF(0x818, u32) & 0x10) {
+        if (p->formFlags & 0x10) {
             canChain = 1;
         }
-        if ((PF(0x818, u32) & 0x800) && !(PF(0x12C, u32) & 0x2000)) {
+        if ((p->formFlags & 0x800) && !(p->attackFlags & 0x2000)) {
             canChain = 1;
         }
     }
-    if (((PF(0x20, s32) & 0xF0) || (PF(0x818, u32) & 0x100)) && (PF(0x120, u32) & 0x80000000) && PF(0x274, s32) >= PF(0x218, s32)
-        && !(PF(0x124, u32) & 0x80) && !(PF(0x120, u32) & 0x800) && (*(u32 *)(PF(0x38, u8 *) + 0x120) & 0x2000080)
-        && !(PF(0x120, u32) & 0x1000000) && !(PF(0x12C, u32) & 2) && !(PF(0x134, u32) & 0x8000) && (PF(0x370, u16) & 4)) {
+    if (((p->form & 0xF0) || (p->formFlags & 0x100)) && (p->actionFlags & 0x80000000) && p->attackAfter >= p->rate
+        && !(p->stateFlags & 0x80) && !(p->actionFlags & 0x800) && (p->enemy->actionFlags & 0x2000080)
+        && !(p->actionFlags & 0x1000000) && !(p->attackFlags & 2) && !(p->effectFlags & 0x8000) && (p->padPressed & 4)) {
         fn_8001C1B8(p, -0x20, 0);
         chrNextAction = 0x21;
         return 0x21;
     }
-    if (PF(0x120, u32) & 0x40000) {
+    if (p->actionFlags & 0x40000) {
         return -2;
     }
-    if (PF(0x120, u32) & 0x40) {
+    if (p->actionFlags & 0x40) {
         return -2;
     }
-    if (PF(0x120, u32) & 0x8000) {
+    if (p->actionFlags & 0x8000) {
         return -2;
     }
-    if ((PF(0x120, u32) & 0x80000) && !(PF(0x120, u32) & 0x80000000)) {
+    if ((p->actionFlags & 0x80000) && !(p->actionFlags & 0x80000000)) {
         return -2;
     }
-    if ((PF(0x120, u32) & 0x200) && (PF(0x120, u32) & 8)) {
+    if ((p->actionFlags & 0x200) && (p->actionFlags & 8)) {
         return -2;
     }
-    if (PF(0x120, u32) & 0x1000000) {
+    if (p->actionFlags & 0x1000000) {
         return -2;
     }
-    if (PF(0x120, u32) & 0x80000000) {
+    if (p->actionFlags & 0x80000000) {
         if (canAct && chrStartHyper(p, 0) != 0) {
-            chrClearSpAtk((u8 *)p);
-            cmdClear((s16 *)p);
+            chrClearSpAtk(p);
+            cmdClear(p);
             return 0xBE;
         }
         if (canChain) {
-            if (((PF(0x376, u16) & 0x270) == 0x70 || (PF(0x376, u16) & 0x270) == 0x260 || (PF(0x376, u16) & 0x270) == 0x250) && !(PF(0x20, s32) & 0xF0)) {
-                chrClearSpAtk((u8 *)p);
-                cmdClear((s16 *)p);
+            if (((p->padRecent & 0x270) == 0x70 || (p->padRecent & 0x270) == 0x260 || (p->padRecent & 0x270) == 0x250) && !(p->form & 0xF0)) {
+                chrClearSpAtk(p);
+                cmdClear(p);
                 if (gaugeIsReady(p, 0) != 0) {
                     chrRequestForm(p, 4);
                     return 0xBE;
                 }
                 return 0xBD;
             }
-            if (PF(0x504, s16) >= 0 && (PF(0x500, u32) & 0x20)) {
-                if (leaveStance3((u8 *)p)) {
+            if (p->spAtkPriority >= 0 && (p->spAtkFlags & 0x20)) {
+                if (leaveStance3(p)) {
                     return -2;
                 }
-                action = startQueuedAttack((u8 *)p);
+                action = startQueuedAttack(p);
                 if (action >= 0) {
                     return action;
                 }
             }
         }
-        if (PF(0x7D2, s16) != PF(0x7D4, s16) && PF(0x274, s32) > 0 && PF(0x274, s32) >= ((s16 *)(p + 0x7B2))[PF(0x7D2, s16)]) {
-            if (leaveStance3((u8 *)p)) {
+        if (p->comboStep != p->comboCount && p->attackAfter > 0 && p->attackAfter >= ((s16 *)p->values)[p->comboStep]) {
+            if (leaveStance3(p)) {
                 return -2;
             }
-            chrNextCommand = ((s16 *)(p + 0x792))[PF(0x7D2, s16)];
-            if (PF(0x7D2, s16) == PF(0x7D6, s16)) {
-                PF(0x7D6, s16) = -1;
+            chrNextCommand = p->history[p->comboStep];
+            if (p->comboStep == p->bufferedStep) {
+                p->bufferedStep = -1;
             }
-            PF(0x7D2, s16) = (PF(0x7D2, s16) + 1) % 16;
-            PF(0x220, s32) = -1;
+            p->comboStep = (p->comboStep + 1) % 16;
+            p->oldAction = -1;
             return chrNextCommand + 0x8090;
         }
-        if (PF(0x270, s32) > 0 && !(PF(0x124, u32) & 0x40080) && (PF(0x12C, u32) & 0x40000000) && (PF(0x12C, u32) & 0x2000) && (PF(0x370, u16) & 0x200)) {
-            if (PF(0x134, u32) & 0x8000) {
-                chrEndBeast((u8 *)p, 0, 0);
+        if (p->attackDelay > 0 && !(p->stateFlags & 0x40080) && (p->attackFlags & 0x40000000) && (p->attackFlags & 0x2000) && (p->padPressed & 0x200)) {
+            if (p->effectFlags & 0x8000) {
+                chrEndBeast(p, 0, 0);
             } else {
-                cmdClear((s16 *)p);
-                chrClearSpAtk((u8 *)p);
+                cmdClear(p);
+                chrClearSpAtk(p);
                 chrClearThrow(p);
                 chrClearJpAtk(p);
             }
-            if (PF(0x120, u32) & 0x10) {
+            if (p->actionFlags & 0x10) {
                 fn_8002B078(p);
                 fn_8001C1B8(p, -0x20, 0);
-                PF(0x2A4, s32) = 0xA00;
+                p->cancelTime = 0xA00;
                 chrNextAction = 0xB;
             } else {
                 fn_8002B078(p);
                 fn_8001C1B8(p, -0x20, 0);
-                PF(0x2A4, s32) = 0xA00;
+                p->cancelTime = 0xA00;
                 chrNextAction = 1;
             }
         }
-    } else if (PF(0x120, u32) & 0x1000) {
-        if (!(PF(0x120, u32) & 0x40)) {
-            if (!(PF(0x120, u32) & 0x2800) && PF(0x504, s16) >= 0) {
-                if (leaveStance3((u8 *)p)) {
+    } else if (p->actionFlags & 0x1000) {
+        if (!(p->actionFlags & 0x40)) {
+            if (!(p->actionFlags & 0x2800) && p->spAtkPriority >= 0) {
+                if (leaveStance3(p)) {
                     return -2;
                 }
-                action = startQueuedAttack((u8 *)p);
+                action = startQueuedAttack(p);
                 if (action >= 0) {
                     return action;
                 }
             }
-            if (PF(0x7E8, u32) & 0x20000) {
-                if (!(PF(0x120, u32) & 0x2800)) {
-                    chrNextCommand = PF(0x7EC, s16);
-                    PF(0x7EC, s16) = -1;
+            if (p->jpAtkFlags & 0x20000) {
+                if (!(p->actionFlags & 0x2800)) {
+                    chrNextCommand = p->jpAtkPriority;
+                    p->jpAtkPriority = -1;
                 }
-            } else if (PF(0x7E8, u32) & 0x40000) {
-                if ((PF(0x120, u32) & 0x2800) == 0x2000) {
-                    PF(0x7EC, s16) = -1;
+            } else if (p->jpAtkFlags & 0x40000) {
+                if ((p->actionFlags & 0x2800) == 0x2000) {
+                    p->jpAtkPriority = -1;
                 }
-            } else if (PF(0x120, u32) & 0x800) {
-                if (*(f32 *)(*(u8 **)(*(u8 **)(PF(0x108, u8 *) + 0x38) + 0x2C4) + 0x60) > PF(0x154, f32) + PF(0x7F0, f32)) {
-                    chrNextCommand = PF(0x7EC, s16);
-                    PF(0x7EC, s16) = -1;
+            } else if (p->actionFlags & 0x800) {
+                if (*(f32 *)(*(u8 **)(*(u8 **)((u8 *) p->model + 0x38) + 0x2C4) + 0x60) > p->groundY + p->jpAtkDist) {
+                    chrNextCommand = p->jpAtkPriority;
+                    p->jpAtkPriority = -1;
                 }
             }
-            switch ((s32)(PF(0x120, u32) & 0x2800)) {
+            switch ((s32)(p->actionFlags & 0x2800)) {
             case 0:
                 break;
             case 0x2000:
                 break;
             case 0x800:
             case 0x2800:
-                if ((PF(0x376, u16) & 0x40) && gaugeIsReady(p, 0) != 0 && !(PF(0x20, s32) & 0xF0)) {
+                if ((p->padRecent & 0x40) && gaugeIsReady(p, 0) != 0 && !(p->form & 0xF0)) {
                     chrRequestForm(p, 4);
                     return 0xBE;
                 }
                 break;
             }
         }
-    } else if (PF(0x120, u32) & 0x400) {
-        if (PF(0x120, u32) & 8) {
-            if (!(PF(0x120, u32) & 2) || !(cmdDirHeld & 1)) {
+    } else if (p->actionFlags & 0x400) {
+        if (p->actionFlags & 8) {
+            if (!(p->actionFlags & 2) || !(cmdDirHeld & 1)) {
                 goto standing;
             }
             if (cmdRecent & 0x10) {
                 chrNextCommand = 7;
             } else if (cmdRecent & 0x20) {
                 chrNextCommand = 0x17;
-            } else if (PF(0x376, u16) & 0x40) {
-                if (!(PF(0x20, s32) & 0xF0)) {
+            } else if (p->padRecent & 0x40) {
+                if (!(p->form & 0xF0)) {
                     if (gaugeIsReady(p, 0) != 0) {
                         chrRequestForm(p, 4);
                         chrNextCommand = 0x27;
@@ -1243,7 +1225,7 @@ int chrChooseAttack(char *p, int arg1) {
                     chrNextCommand = 0x27;
                 }
             }
-        } else if (PF(0x120, u32) & 2) {
+        } else if (p->actionFlags & 2) {
             if (cmdRecent & 0x10) {
                 chrNextCommand = 6;
             } else if (cmdRecent & 0x20) {
@@ -1252,7 +1234,7 @@ int chrChooseAttack(char *p, int arg1) {
                 chrNextCommand = 0x26;
             }
         }
-    } else if (PF(0x120, u32) & 0x20) {
+    } else if (p->actionFlags & 0x20) {
         if (cmdRecent & 0x10) {
             chrNextCommand = 0xA;
         } else if (cmdRecent & 0x20) {
@@ -1262,17 +1244,17 @@ int chrChooseAttack(char *p, int arg1) {
         }
     } else {
 standing:
-        if (PF(0x504, s16) >= 0) {
-            if (leaveStance3((u8 *)p)) {
+        if (p->spAtkPriority >= 0) {
+            if (leaveStance3(p)) {
                 return -2;
             }
-            action = startQueuedAttack((u8 *)p);
+            action = startQueuedAttack(p);
             if (action >= 0) {
                 return action;
             }
         }
         if (cmdDirHeld & 8) {
-            if (PF(0x124, u32) & 0x400000) {
+            if (p->stateFlags & 0x400000) {
                 if (cmdRecent & 0x10) {
                     chrNextCommand = 0xC;
                 } else if (cmdRecent & 0x20) {
@@ -1305,7 +1287,7 @@ standing:
                     chrNextCommand = 0x23;
                 }
             }
-            if ((PF(0x124, u32) & 0x800) && PF(0x1A4, f32) < 25.0 && (PF(0x376, u16) & 8)) {
+            if ((p->stateFlags & 0x800) && p->enemyDist < 25.0 && (p->padRecent & 8)) {
                 if (cmdRecent & 0x10) {
                     chrNextCommand = 0x30;
                 } else if (cmdRecent & 0x20) {
@@ -1315,7 +1297,7 @@ standing:
                 }
             }
         } else {
-            if (PF(0x124, u32) & 0x400000) {
+            if (p->stateFlags & 0x400000) {
                 if (cmdRecent & 0x10) {
                     chrNextCommand = 0xB;
                 } else if (cmdRecent & 0x20) {
@@ -1350,13 +1332,13 @@ standing:
             }
         }
         if (chrStartHyper(p, 0) != 0) {
-            chrClearSpAtk((u8 *)p);
-            cmdClear((s16 *)p);
+            chrClearSpAtk(p);
+            cmdClear(p);
             return 0xBE;
         }
-        if ((PF(0x376, u16) & 0x40) && !(PF(0x20, s32) & 0xF0)) {
-            chrClearSpAtk((u8 *)p);
-            cmdClear((s16 *)p);
+        if ((p->padRecent & 0x40) && !(p->form & 0xF0)) {
+            chrClearSpAtk(p);
+            cmdClear(p);
             if (gaugeIsReady(p, 0) != 0) {
                 chrRequestForm(p, 4);
                 return 0xBE;
@@ -1369,25 +1351,25 @@ standing:
 
 extern s32 cmdPressed;
 
-static inline s32 checkPendingAttack(u8 *p) {
+static inline s32 checkPendingAttack(Chr *p) {
     extern s32 chrChooseGuard();
     s32 r;
-    if (!(PF(0x134, u32) & 0x80000)) {
+    if (!(p->effectFlags & 0x80000)) {
         return -2;
     }
-    PF(0x134, u32) &= ~0x80000;
-    if ((PF(0x120, u32) & 0x3000) == 0x3000) {
-        PF(0x124, u32) |= 0x4000;
+    p->effectFlags &= ~0x80000;
+    if ((p->actionFlags & 0x3000) == 0x3000) {
+        p->stateFlags |= 0x4000;
         r = chrChooseGuard(p);
         if (r >= 0) {
             return r;
         }
     }
-    return PF(0x22C, s32);
+    return p->throwAction;
 }
 
-static inline f32 getHeightAboveGround(u8 *p) {
-    return PF(0x180, f32) - PF(0x154, f32);
+static inline f32 getHeightAboveGround(Chr *p) {
+    return p->pos[1] - p->groundY;
 }
 
 static inline s32 getNextAction(void) {
@@ -1397,42 +1379,41 @@ static inline s32 getNextAction(void) {
     return chrNextAction;
 }
 
-s32 chrChooseAction(void *arg0, s32 arg1) {
+s32 chrChooseAction(Chr *p, s32 arg1) {
     extern s32 chrChooseSlant();
-    u8 *p = (u8 *)arg0;
     s32 r;
     u32 f;
 
     chrNextAction = -1;
     chrNextCommand = -1;
-    if (PF(0, u32) & 8) {
+    if (p->chrState & 8) {
         chrClearSpAtk(p);
-        cmdClear((s16 *)p);
+        cmdClear(p);
         chrClearJpAtk(p);
         inputClear(p);
     }
-    cmdDirHeld = PF(0x36E, u16) & 0xF;
-    cmdDirRepeat = PF(0x378, u16) & 0xF;
-    if (PF(0x20, u32) & 0xF0) {
-        cmdRecent = PF(0x376, u16) & 0x2F0;
-        cmdPressed = PF(0x370, u16) & 0x2F0;
+    cmdDirHeld = p->padHeld & 0xF;
+    cmdDirRepeat = p->padRepeat & 0xF;
+    if (p->form & 0xF0) {
+        cmdRecent = p->padRecent & 0x2F0;
+        cmdPressed = p->padPressed & 0x2F0;
     } else {
-        cmdRecent = PF(0x376, u16) & 0x2B0;
-        cmdPressed = PF(0x370, u16) & 0x2B0;
+        cmdRecent = p->padRecent & 0x2B0;
+        cmdPressed = p->padPressed & 0x2B0;
     }
-    if (!(PF(0x20, u32) & 0xF0)) {
+    if (!(p->form & 0xF0)) {
         cmdRecent &= ~0x40;
         cmdPressed &= ~0x40;
     }
-    if (PF(0x2A4, s32) > 0) {
-        PF(0x2A4, s32) -= PF(0x218, s32);
-        if (PF(0x2A4, s32) < 0) {
-            PF(0x2A4, s32) = 0;
+    if (p->cancelTime > 0) {
+        p->cancelTime -= p->rate;
+        if (p->cancelTime < 0) {
+            p->cancelTime = 0;
         }
     }
     if (fn_80047FFC(0) != 0) {
         chrClearSpAtk(p);
-        cmdClear((s16 *)p);
+        cmdClear(p);
         chrClearJpAtk(p);
     }
     r = chrChooseThrow(p, 0);
@@ -1448,8 +1429,8 @@ s32 chrChooseAction(void *arg0, s32 arg1) {
         return r;
     }
 
-    f = PF(0x120, u32);
-    if ((f & 0x10000000) || (PF(0x124, u32) & 0x02000000)) {
+    f = p->actionFlags;
+    if ((f & 0x10000000) || (p->stateFlags & 0x02000000)) {
         leaveStance3(p);
         r = chrChooseGuardReaction(p, 0);
         if (r >= -1) {
@@ -1459,41 +1440,41 @@ s32 chrChooseAction(void *arg0, s32 arg1) {
         leaveStance3(p);
         if (chrStartHyper(p, 0) != 0) {
             chrClearSpAtk(p);
-            cmdClear((s16 *)p);
+            cmdClear(p);
             return 0xBE;
         }
     } else if (f & 0x40) {
         leaveStance3(p);
         if (chrStartHyper(p, 0) != 0) {
             chrClearSpAtk(p);
-            cmdClear((s16 *)p);
+            cmdClear(p);
             return 0xBE;
         }
     } else if (f & 0x06000000) {
         leaveStance3(p);
-        if (PF(0x238, s32) > PF(0x218, s32) * 2 && chrStartHyper(p, 0) != 0) {
+        if (p->actionTime > p->rate * 2 && chrStartHyper(p, 0) != 0) {
             chrClearSpAtk(p);
-            cmdClear((s16 *)p);
+            cmdClear(p);
             return 0xBE;
         }
         r = chrChooseUki(p, 0);
         if (r >= -1) {
             return r;
         }
-    } else if ((f & 0x30000) && !(PF(0x128, u32) & 0x20)) {
+    } else if ((f & 0x30000) && !(p->moveSetFlags & 0x20)) {
         leaveStance3(p);
-        if (PF(0x238, s32) > PF(0x218, s32) * 2 && chrStartHyper(p, 0) != 0) {
+        if (p->actionTime > p->rate * 2 && chrStartHyper(p, 0) != 0) {
             chrClearSpAtk(p);
-            cmdClear((s16 *)p);
+            cmdClear(p);
             return 0xBE;
         }
-        if (getHeightAboveGround(p) > 1.0 && !(PF(0x120, u32) & 0xC0101840)) {
-            PF(0x124, u32) &= ~0x10000000;
-            PF(0x21C, s32) = 0x22;
-            PF(0x220, s32) = -1;
+        if (getHeightAboveGround(p) > 1.0 && !(p->actionFlags & 0xC0101840)) {
+            p->stateFlags &= ~0x10000000;
+            p->action = 0x22;
+            p->oldAction = -1;
             return chrNextAction;
         }
-        r = chrChooseGetUp((S1FCFC *)p, 0);
+        r = chrChooseGetUp(p, 0);
         if (r >= -1) {
             return r;
         }
@@ -1501,18 +1482,18 @@ s32 chrChooseAction(void *arg0, s32 arg1) {
         leaveStance3(p);
     } else if (f & 0x8000) {
         leaveStance3(p);
-        if (!(*(u32 *)(PF(0x38, u8 *) + 0x120) & 0x40000000)) {
-            if (PF(0x238, s32) > PF(0x218, s32) * 2 && chrStartHyper(p, 0) != 0) {
+        if (!(p->enemy->actionFlags & 0x40000000)) {
+            if (p->actionTime > p->rate * 2 && chrStartHyper(p, 0) != 0) {
                 chrClearSpAtk(p);
-                cmdClear((s16 *)p);
+                cmdClear(p);
                 return 0xBE;
             }
-            if ((PF(0x818, u32) & 0x1000080) && (PF(0x120, u32) & 0x100) && PF(0x238, s32) == dbgOptions[0x34] * PF(0x218, s32)) {
+            if ((p->formFlags & 0x1000080) && (p->actionFlags & 0x100) && p->actionTime == dbgOptions[0x34] * p->rate) {
                 chrNextAction = 0x3E;
                 return 0x3E;
             }
-            if ((PF(0x818, u32) & 0x1000040) && (PF(0x120, u32) & 0x11) && PF(0x238, s32) == dbgOptions[0x34] * PF(0x218, s32)) {
-                if (PF(0x120, u32) & 0x10) {
+            if ((p->formFlags & 0x1000040) && (p->actionFlags & 0x11) && p->actionTime == dbgOptions[0x34] * p->rate) {
+                if (p->actionFlags & 0x10) {
                     chrNextAction = chrNextAction = 0xB;
                 } else {
                     chrNextAction = chrNextAction = 1;
@@ -1522,9 +1503,9 @@ s32 chrChooseAction(void *arg0, s32 arg1) {
         }
     } else if (f & 0x80000) {
         leaveStance3(p);
-        if (!(PF(0x120, u32) & 0x80000000) && chrStartHyper(p, 0) != 0) {
+        if (!(p->actionFlags & 0x80000000) && chrStartHyper(p, 0) != 0) {
             chrClearSpAtk(p);
-            cmdClear((s16 *)p);
+            cmdClear(p);
             return 0xBE;
         }
     } else if (!(f & 0x01000000) && !(f & 0x80000000)) {
@@ -1537,9 +1518,9 @@ s32 chrChooseAction(void *arg0, s32 arg1) {
                     break;
                 case 0x800:
                 case 0x2800:
-                    if (PF(0x220, s32) != 0xBE && chrStartHyper(p, 0) != 0) {
+                    if (p->oldAction != 0xBE && chrStartHyper(p, 0) != 0) {
                         chrClearSpAtk(p);
-                        cmdClear((s16 *)p);
+                        cmdClear(p);
                         return 0xBE;
                     }
                     break;
@@ -1551,11 +1532,11 @@ s32 chrChooseAction(void *arg0, s32 arg1) {
             }
         } else if (f & 0x200) {
             if (leaveStance3(p) != 0) {
-                PF(0x220, s32) = -1;
+                p->oldAction = -1;
             }
             if (chrStartHyper(p, 0) != 0) {
                 chrClearSpAtk(p);
-                cmdClear((s16 *)p);
+                cmdClear(p);
                 return 0xBE;
             }
             r = chrChooseSlant(p, 0);
@@ -1565,7 +1546,7 @@ s32 chrChooseAction(void *arg0, s32 arg1) {
         } else if (f & 0x400) {
             if (chrStartHyper(p, 0) != 0) {
                 chrClearSpAtk(p);
-                cmdClear((s16 *)p);
+                cmdClear(p);
                 return 0xBE;
             }
             r = chrChooseQuick(p, 0);
@@ -1575,17 +1556,17 @@ s32 chrChooseAction(void *arg0, s32 arg1) {
         } else if (f & 0x20) {
             if (chrStartHyper(p, 0) != 0) {
                 chrClearSpAtk(p);
-                cmdClear((s16 *)p);
+                cmdClear(p);
                 return 0xBE;
             }
-            if (!(PF(0x36E, u16) & 8)) {
+            if (!(p->padHeld & 8)) {
                 chrNextAction = 1;
             }
         } else if (f & 0x200000) {
             return chrNextAction;
         } else {
             if (leaveStance3(p) != 0) {
-                PF(0x220, s32) = -1;
+                p->oldAction = -1;
             }
             r = chrChooseNeutral(p, 0);
             if (r >= -1) {
@@ -1594,19 +1575,19 @@ s32 chrChooseAction(void *arg0, s32 arg1) {
         }
     }
 
-    if (getHeightAboveGround(p) > 1.0 && !(PF(0x120, u32) & 0xC0101840)) {
-        PF(0x124, u32) &= ~0x10000000;
-        PF(0x21C, s32) = 0x22;
-        PF(0x220, s32) = -1;
+    if (getHeightAboveGround(p) > 1.0 && !(p->actionFlags & 0xC0101840)) {
+        p->stateFlags &= ~0x10000000;
+        p->action = 0x22;
+        p->oldAction = -1;
         return chrNextAction;
     }
-    if (PF(0x128, u32) & 0x10000) {
+    if (p->moveSetFlags & 0x10000) {
         return getNextAction();
     }
-    if (PF(0x2A4, s32) > 0) {
+    if (p->cancelTime > 0) {
         return chrNextAction;
     }
-    r = chrChooseAttack((char *)p, 0);
+    r = chrChooseAttack(p, 0);
     if (r >= -1) {
         return r;
     }
@@ -1884,46 +1865,39 @@ void saveDataApply(void *arg0) {
     }
 }
 
-void cmdClearStates(s16 *p) {
+void cmdClearStates(ComboState *p) {
     int i, j;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 16; j++) {
-            p[j * 5 + 0] = 0;
-            p[j * 5 + 1] = 0;
-            p[j * 5 + 2] = 0;
+            p[j].pos = 0;
+            p[j].count = 0;
+            p[j].input = 0;
         }
-        p += 0x50;
+        p += 16;
     }
 }
 
-void cmdClear(s16 *base) {
-    s16 *p;
+void cmdClear(Chr *base) {
+    Chr *p;
     int i, j;
-    base[0x7D4 / 2] = 0;
-    base[0x7D2 / 2] = 0;
-    base[0x7D6 / 2] = -1;
+    base->comboCount = 0;
+    base->comboStep = 0;
+    base->bufferedStep = -1;
     p = base;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 16; j++) {
-            p[0x284 + j * 5 + 0] = 0;
-            p[0x284 + j * 5 + 1] = 0;
-            p[0x284 + j * 5 + 2] = 0;
+            ((s16 *) p)[0x284 + j * 5 + 0] = 0;
+            ((s16 *) p)[0x284 + j * 5 + 1] = 0;
+            ((s16 *) p)[0x284 + j * 5 + 2] = 0;
         }
-        p += 0x50;
+        (s16 *) p += 0x50;
     }
 }
 
-void cmdSetScript(void *arg0, s32 arg1) {
-    M2C_FIELD(arg0, s32 *, 0x788) = arg1;
+void cmdSetScript(Chr *arg0, s32 arg1) {
+    arg0->cmdScript = (u32 *) arg1;
 }
 
-typedef struct CmdState {
-    s16 pos;
-    s16 count;
-    s16 input;
-    s16 limit;
-    s16 value;
-} CmdState;
 
 typedef struct CmdData {
     u8 pad0[0x5C];
@@ -1940,61 +1914,24 @@ typedef struct CmdOwner {
     CmdVm vm;
 } CmdOwner;
 
-typedef struct CmdObj {
-    u8 pad0[0x20];
-    u32 form;
-    u8 pad24[0xC];
-    CmdOwner *script;
-    u8 pad34[0xEC];
-    u32 actionFlags;
-    u32 stateFlags;
-    u32 moveSetFlags;
-    u8 pad12C[8];
-    u32 effectFlags;
-    u8 pad138[0xF8];
-    s32 attack;
-    u8 pad234[0x40];
-    s32 attackAfter;
-    u8 pad278[4];
-    s32 attackPower;
-    u8 pad280[0xEE];
-    u16 padHeld;
-    u16 padPressed;
-    u8 pad372[4];
-    u16 padRecent;
-    u16 padRepeat;
-    u16 padHolding;
-    u8 pad37C[0x18C];
-    CmdState cmd[64];
-    u32 *cmdScript;
-    u8 pad78C[4];
-    s16 comboPower;
-    s16 history[16];
-    s16 values[16];
-    s16 comboStep;
-    s16 comboCount;
-    s16 bufferedStep;
-} CmdObj;
-
-
-void cmdUpdate(void *arg0, int arg1) {
+void cmdUpdate(Chr *arg0, int arg1) {
     u16 *p;
     s32 cur;
     s32 i;
     u16 mask;
-    CmdState *st;
+    ComboState *st;
     s16 best;
     s16 value;
     u32 *script;
     s32 clear;
-    CmdObj *obj = arg0;
+    Chr *obj = arg0;
     CmdVm *vm;
     s32 n;
     s32 k;
     u16 v;
     s16 input;
 
-    st = obj->cmd;
+    st = obj->comboStates;
     best = -1;
     value = 0;
     script = obj->cmdScript;
@@ -2016,7 +1953,7 @@ void cmdUpdate(void *arg0, int arg1) {
             if (*script == 0) {
                 break;
             }
-            vm = &obj->script->vm;
+            vm = &((CmdOwner *) obj->script)->vm;
             if (*script == 0) {
                 p = NULL;
             } else {
@@ -2157,7 +2094,7 @@ void cmdUpdate(void *arg0, int arg1) {
             st++;
         }
         if (clear) {
-            st = obj->cmd;
+            st = obj->comboStates;
             for (i = 0; i < 64; i++, st++) {
                 st->pos = 0;
             }
@@ -2180,60 +2117,60 @@ extern char lbl_801FDE70;
 extern char lbl_801FDE74;
 extern char lbl_801FDE7C;
 extern char lbl_801FDE80;
-void cmdDebugPrint(u8 *arg0, s32 unused) {
+void cmdDebugPrint(Chr *arg0, s32 unused) {
     s32 i;
-    dbgPrintf(lbl_8017D418, *(s16 *)(arg0 + 0x7D2) + 1, *(s16 *)(arg0 + 0x7D4) + 1, *(s16 *)(arg0 + 0x790));
-    dbgPrintf(lbl_8017D434, *(s16 *)(arg0 + 0x7D6));
-    if (*(u32 *)(arg0 + 0x124) & 0x40) {
+    dbgPrintf(lbl_8017D418, arg0->comboStep + 1, arg0->comboCount + 1, arg0->comboPower);
+    dbgPrintf(lbl_8017D434, arg0->bufferedStep);
+    if (arg0->stateFlags & 0x40) {
         dbgPrintf(&lbl_801FDE70);
-        for (i = 0; i < *(s16 *)(arg0 + 0x7D4); i++) {
-            dbgPrintf(&lbl_801FDE74, *(s16 *)(arg0 + 0x792 + i * 2));
+        for (i = 0; i < arg0->comboCount; i++) {
+            dbgPrintf(&lbl_801FDE74, arg0->history[i]);
         }
         dbgPrintf(&lbl_801FDE7C);
     }
     dbgPrintf(&lbl_801FDE80);
 }
 
-void *cpuCreate(s32 *arg0, s32 unused1) {
+void *cpuCreate(Chr *arg0, s32 unused1) {
     extern char lbl_801FDE88;
     f64 sp10[0x20];
     s32 *p;
 
-    if (arg0[3] != 0) {
+    if (arg0->mode != 0) {
         return NULL;
     }
-    if (!(arg0[0] & 4)) {
-        arg0[0xF] = 0;
-        assetMakePath((char *) sp10, 1, arg0[6], 0, 0xA, &lbl_801FDE88);
+    if (!(arg0->chrState & 4)) {
+        arg0->cpu = NULL;
+        assetMakePath((char *) sp10, 1, arg0->type, 0, 0xA, &lbl_801FDE88);
         p = scrCreate((s32) sp10, 0xB, 0);
         if (p == NULL) {
             return p;
         }
         ((s32 *)p[6])[0x1A] = (s32)arg0;
-        arg0[0xF] = ((s32 *)p[6])[0x14];
-        ((s32 *)arg0[0xF])[4] = (s32)HSD_Rand() >> 8;
+        arg0->cpu = (struct B87130_E *) (((s32 *)p[6])[0x14]);
+        (((s32 *) arg0->cpu))[4] = (s32)HSD_Rand() >> 8;
     }
-    if (arg0[4] != 0) {
-        arg0[0] |= 2;
+    if (arg0->control != 0) {
+        arg0->chrState |= 2;
     }
-    return (void *)arg0[0xF];
+    return arg0->cpu;
 }
 
-s32 chrGetPadHeld(void *arg0, s32 arg1) {
-    void *temp_r4 = *(void **)((u8 *)arg0 + 0x3C);
+s32 chrGetPadHeld(Chr *arg0, s32 arg1) {
+    void *temp_r4 = arg0->cpu;
     if (temp_r4 == NULL) {
-        return padStates[*(s32 *)((u8 *)arg0 + 0x14)].held;
+        return padStates[arg0->playerId].held;
     }
-    if (*(s32 *)((u8 *)arg0 + 0x10) == 0) {
+    if (arg0->control == 0) {
         return *(s32 *)((u8 *)temp_r4 + 0x14);
     }
-    if (*(s32 *)arg0 & 0x200000) {
+    if (arg0->chrState & 0x200000) {
         return 0;
     }
     return *(s32 *)((u8 *)temp_r4 + 0x14);
 }
 
-void fn_80022EEC(void *arg0, s32 unused) {
+void fn_80022EEC(Chr *arg0, s32 unused) {
 
 }
 

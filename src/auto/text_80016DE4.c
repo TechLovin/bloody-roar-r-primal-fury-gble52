@@ -5,6 +5,7 @@
 #include "auto/text_8000984C.h"
 #include "auto/text_80016DE4.h"
 #include "auto/text_80017E34.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_800B083C.h"
 #include "game/d_put.h"
 #include "dolphin/mtx.h"
@@ -340,7 +341,7 @@ void colListDraw(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3) {
     }
 }
 
-f32 colFindDeepest(LstHead *arg0, void *arg1) {
+f32 colFindDeepest(LstHead *arg0, Chr *arg1) {
     f32 best = -1.0f;
     struct { u8 pad[0x860]; void *grp; void *slot; } *g = (void *)&sysWork;
     s32 i;

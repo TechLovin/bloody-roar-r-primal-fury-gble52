@@ -292,9 +292,9 @@ s32 motCopyOne(ArObj *a, ArObj *b, s32 n) {
         }
     }
     if (a->flags & 4) {
-        map = a->map28;
+        map = a->mirrorMap;
     } else {
-        map = a->map24;
+        map = a->map;
     }
     node = a->hdr->nodes;
     for (k = 0; k < a->hdr->count; k++, node++) {
@@ -481,9 +481,9 @@ s32 motBindTracks(void *arg) {
         return 0;
     }
     if (a->flags & 4) {
-        map = a->map28;
+        map = a->mirrorMap;
     } else {
-        map = a->map24;
+        map = a->map;
     }
     node = hdr->nodes;
     for (k = 0; k < a->hdr->count; k++, node++) {

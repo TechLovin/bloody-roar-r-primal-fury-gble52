@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "auto/text_80010120.h"
+#include "auto/text_8003B800.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/shadow.h"
 
@@ -17,12 +18,12 @@ void modelEnableJointShadow(Model *model, int index);
 void modelDisableJointShadow(Model *model, int index);
 void modelEnablePartShadow(Model *model, int index);
 void modelDisablePartShadow(Model *model, int index);
-void chrClearState(int *p, s32 unused1);
-void chrRumble(void *arg0, int arg1, int arg2);
-void chrUpdateInputTimers(void *arg0, int unused);
-void chrClearStatusFlags(void *arg0, s32 arg1);
+void chrClearState(Chr *p, s32 unused1);
+void chrRumble(Chr *arg0, int arg1, int arg2);
+void chrUpdateInputTimers(Chr *arg0, int unused);
+void chrClearStatusFlags(Chr *arg0, s32 arg1);
 s32 chrCheckGround(); /* no parameter list: callers pass different arguments */
-s32 chrCheckRingOut(void *arg0, s32 arg1);
-void chrUpdateEnemyFlags(void *arg0, s32 arg1);
+s32 chrCheckRingOut(Chr *arg0, s32 arg1);
+void chrUpdateEnemyFlags(Chr *arg0, s32 arg1);
 
 #endif

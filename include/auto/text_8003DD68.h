@@ -2,6 +2,7 @@
 #define AUTO_TEXT_8003DD68_H
 
 #include "common.h"
+#include "auto/text_8003B800.h"
 
 typedef struct PlEnt { u32 flags; s16 stage; s16 chr; s16 f8; s16 fA; } PlEnt;
 typedef struct PlSt { u8 pad0[4]; s16 index; u8 pad6[4]; s16 chr; u8 padC[0x10]; u32 chrFlags; u8 pad20[0x8C]; PlEnt ent[16]; s32 f16C; } PlSt;
@@ -46,10 +47,10 @@ int opponentsNext(s32 arg0);
 void cpuInitLevel(s32 unused0);
 void cpuUpdateLevel(s32 arg0, s32 arg1);
 void cpuAddLevel(s32 arg0, s32 arg1);
-void cmdResetStates(s16 *p);
-void chrClearSpAtk(u8 *a);
-void chrClearThrow(void *arg0);
-void chrClearJpAtk(void *arg0);
-void cmdSetList(void *arg0, s32 arg1);
+void cmdResetStates(CmdState *p);
+void chrClearSpAtk(Chr *a);
+void chrClearThrow(Chr *arg0);
+void chrClearJpAtk(Chr *arg0);
+void cmdSetList(Chr *arg0, s32 arg1);
 
 #endif

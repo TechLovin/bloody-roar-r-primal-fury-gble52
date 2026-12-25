@@ -100,7 +100,7 @@ void fightCamFindTargets(s32 arg0) {
     *(s32 *)(arg0 + 0x7C) = chrCount(0);
     p = (s32 *)arg0;
     for (i = 0; i < *(s32 *)(arg0 + 0x7C); i++) {
-        p[0x21] = chrFindOther(0, i + 1);
+        p[0x21] = chrFindOther(NULL, i + 1);
         p++;
     }
 }

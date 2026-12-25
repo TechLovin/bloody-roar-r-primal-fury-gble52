@@ -12,8 +12,8 @@ void cpuAdjustLevel(s32 *arg0, s32 unused1);
 s32 fightScoreRound(u32 *arg0, s32 arg1);
 s32 fightCancelTime(u32 *arg0, s32 unused1);
 s32 fightNextRound(s32 *arg0, s32 unused1);
-void fightRecordWin(s32 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4);
-void fightRecordLoss(s32 a, u8 *arg1, s32 b, s32 arg3);
+void fightRecordWin(s32 *arg0, u8 *arg1, struct Chr *arg2, struct Chr *arg3, s32 arg4);
+void fightRecordLoss(s32 a, u8 *arg1, struct Chr *b, s32 arg3);
 s32 fightEnd(); /* no parameter list: callers pass different arguments */
 s32 fightLoserLeaves(s32 *arg0, s32 arg1);
 

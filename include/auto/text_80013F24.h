@@ -10,7 +10,7 @@ typedef struct ArNode { u32 flags; s16 idx; u8 pad6[0x1A]; } ArNode;
 typedef struct ArHdr { s16 pad0; s16 count; ArNode *nodes; } ArHdr;
 typedef struct ArObj {
     u32 flags; ArEnt *ents; ModelJoint *joints; f32 time, timeStep, blendEnd, f18; ArHdr *hdr; s32 actNo;
-    s16 *map24; s16 *map28; s32 count;
+    s16 *map; s16 *mirrorMap; s32 count;
     f32 *mtx30; s32 *banks; s32 n38; Model *model;
 } ArObj;
 typedef struct Fn14010Elem {

@@ -6,6 +6,7 @@
 #include "auto/text_8001BE98.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_80026218.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_800B083C.h"
 #include "auto/text_800C5380.h"
@@ -23,7 +24,6 @@ extern f32 lbl_80200420;
 extern f32 lbl_80200424;
 extern s32 editFoundIndex;
 
-typedef struct Ent80026 { u8 pad0[0x12C]; s32 attackFlags; u8 pad130[0xEC]; s32 action; u8 pad220[0x10]; s32 attack; } Ent80026;
 
 static inline s32 chk80029284(St80026 *s, u32 *in10) {
     s32 r;
@@ -214,7 +214,7 @@ s32 editAddKey(u32 arg0) {
 
 void editCheckAction(void) {
     EditState *s = &editState;
-    Ent80026 *p = ((Ent80026 **)((char *)&gameWork + 0x668))[s->chrIndex];
+    Chr *p = gameWork.chrs[s->chrIndex];
     if ((s->flags & 0x40) && p != NULL && s->action != p->action) {
         s->flags &= ~0x40;
     }
@@ -224,7 +224,7 @@ void editCheckAction(void) {
 #pragma dont_inline on
 void editBeginAction(void) {
     EditState *s = &editState;
-    Ent80026 *p = ((Ent80026 **)((char *)&gameWork + 0x668))[s->chrIndex];
+    Chr *p = gameWork.chrs[s->chrIndex];
     if (s->flags & 0x81) {
         if ((s->flags & 0x20) && (s->flags & 0x40) && s->attack != p->attack) {
             s->flags &= ~0x40;
@@ -1576,14 +1576,14 @@ void editZan(u8 *arg0, void *arg1, u32 *arg2) {
 void editAttackFlags(u8 *arg0, void *arg1, u32 *arg2) {
     s32 *dst;
     s32 *src;
-    Ent80026 *p = *(Ent80026 **)(*(u8 **)(arg0 + 0x10) + 0x38);
+    Chr *p = *(Chr **)(*(u8 **)(arg0 + 0x10) + 0x38);
     EditState *s = &editState;
     s32 op;
 
     if (stateIsPlayerSelected(s, (u8 *)p)) {
         scrGetTwoOperands(arg0, arg1, &dst, &src, arg2);
         op = (u8)(*arg2 >> 16);
-        if (dst == &p->attackFlags) {
+        if (dst == (s32 *) &p->attackFlags) {
             editAttackFlagsPrint(src, *src, op, arg2);
         }
     }
@@ -1813,9 +1813,9 @@ void fxSendClear(void) {
     taskSendAll(0x800);
 }
 
-void fxSendBeastEnd(u8 *arg0, s32 unused1) {
+void fxSendBeastEnd(Chr *arg0, s32 unused1) {
     *(void **)((u8 *)&sysWork + 0x860) = arg0;
-    *(s32 *)((u8 *)&sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
+    *(s32 *)((u8 *)&sysWork + 0x864) = modelGetMappedJointMtx(arg0->motion, arg0->model, 5);
     sysWork.msgTarget = 0;
     sysWork.msg = 0x10;
     taskSendList(0x10, 0x800, 1);

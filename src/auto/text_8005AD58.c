@@ -444,8 +444,8 @@ s32 demoTask(s32 *p, u32 arg1) {
         *(s32 *)(g + 0x44) = s0;
         chrCreate(0, 0x10, s1, 0, 0, 0x4B, 0);
         chrCreate(1, 0x10, s2, 1, 0, 0x4B, 0);
-        *(u32 *)(*(u8 **)(g + 0x668) + 0x11C) |= 2;
-        *(u32 *)(*(u8 **)(g + 0x66C) + 0x11C) |= 2;
+        ((GSt *) g)->chrs[0]->chrFlags |= 2;
+        ((GSt *) g)->chrs[1]->chrFlags |= 2;
         fadeFromTo(0, 255.0f, 0.0f, 60.0f);
         fadeFromTo(1, 0.0f, 0.0f, 0.0f);
         fadeStart(0, 4);

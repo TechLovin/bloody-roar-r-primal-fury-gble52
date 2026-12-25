@@ -1247,7 +1247,7 @@ u32 *scrOpGame(void *a0, u8 *a1, u32 *p) {
         break;
     case 2:
         p = scrGetOperand(a0, a1, &a, p);
-        r = gameGetChr(*a);
+        r = (s32) gameGetChr(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -1427,19 +1427,19 @@ u32 *scrOpChr(void *a0, u8 *a1, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        chrInitRound((u8 *) *a, *b);
+        chrInitRound((Chr *) *a, *b);
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        chrUpdateInput(*a, *b);
+        chrUpdateInput((Chr *) *a, *b);
         break;
     case 2:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        chrUpdateAction(*a, *b);
+        chrUpdateAction((Chr *) *a, *b);
         break;
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        chrUpdateMotion(*a, *b);
+        chrUpdateMotion((Chr *) *a, *b);
         break;
     case 4:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -1447,7 +1447,7 @@ u32 *scrOpChr(void *a0, u8 *a1, u32 *p) {
         break;
     case 5:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        chrUpdateContact(*a, *b);
+        chrUpdateContact((Chr *) *a, *b);
         break;
     case 6:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -1455,21 +1455,21 @@ u32 *scrOpChr(void *a0, u8 *a1, u32 *p) {
         break;
     case 7:
         p = scrGetOperand(a0, a1, &a, p);
-        chrFree(*a);
+        chrFree((Chr *) *a);
         break;
     case 8:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        chrDebugPrint(*a, *b);
+        chrDebugPrint((Chr *) *a, *b);
         break;
     case 9:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = chrFindOther(*a, *b);
+        r = chrFindOther((Chr *) *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 10:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = chrFindAttacker(*a, *b);
+        r = chrFindAttacker((Chr *) *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -1479,7 +1479,7 @@ u32 *scrOpChr(void *a0, u8 *a1, u32 *p) {
         break;
     case 12:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        chrDrawCollision(*a, *b);
+        chrDrawCollision((Chr *) *a, *b);
         break;
     }
     return p;

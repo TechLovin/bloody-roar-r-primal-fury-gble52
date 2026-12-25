@@ -2,6 +2,7 @@
 #define AUTO_TEXT_80026218_H
 
 #include "common.h"
+#include "auto/text_8003B800.h"
 
 typedef struct FrameCmd {
     u32 cmd;
@@ -29,6 +30,6 @@ void editZan(u8 *arg0, void *arg1, u32 *arg2);
 void editAttackFlags(u8 *arg0, void *arg1, u32 *arg2);
 void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3);
 void fxSendClear(); /* no parameter list: callers pass different arguments */
-void fxSendBeastEnd(u8 *arg0, s32 unused1);
+void fxSendBeastEnd(Chr *arg0, s32 unused1);
 
 #endif

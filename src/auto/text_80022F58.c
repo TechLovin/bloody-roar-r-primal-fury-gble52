@@ -131,8 +131,8 @@ void gameClear(s32 arg0) {
         playerInit(g + i * 0x170 + 0xA4, i, arg0);
     }
     *(s32 *)(g + 0x664) = 0;
-    *(s32 *)(g + 0x668) = 0;
-    *(s32 *)(g + 0x66C) = 0;
+    gameWork.chrs[0] = 0;
+    gameWork.chrs[1] = 0;
     *(s32 *)(g + 0x670) = 0;
     *(s32 *)(g + 0x674) = 0;
     *(s32 *)(g + 0x690) = 0;
@@ -187,8 +187,8 @@ void gameStart(s32 arg0) {
     for (; i < *(s32 *)(g + 0x54); i++) {
         playerInitSelection(g + i * 0x170 + 0xA4, 0);
     }
-    *(s32 *)(g + 0x668) = 0;
-    *(s32 *)(g + 0x66C) = 0;
+    gameWork.chrs[0] = 0;
+    gameWork.chrs[1] = 0;
     *(s32 *)(g + 0x670) = 0;
     *(s32 *)(g + 0x674) = 0;
     gameSetLife(optionData);
@@ -467,8 +467,8 @@ void gameCreateFighters(s32 arg0) {
     }
     switch (*(s32 *)(g + 0x10)) {
     case 4:
-        *(u32 *)(*(u8 **)(g + 0x668) + 0x11C) |= 2;
-        *(u32 *)(*(u8 **)(g + 0x66C) + 0x11C) |= 2;
+        gameWork.chrs[0]->chrFlags |= 2;
+        gameWork.chrs[1]->chrFlags |= 2;
         break;
     case 0: case 1: case 2: case 3:
         break;
@@ -480,8 +480,8 @@ void gameCreateFighters(s32 arg0) {
 }
 
 extern char lbl_801FDE90;
-s32 gameGetChr(s32 arg0) {
-    return ((s32 *)((u8 *)&gameWork + 0x668))[arg0];
+Chr *gameGetChr(s32 arg0) {
+    return gameWork.chrs[arg0];
 }
 
 s32 gameStartNameEntry(s32 arg0) {
@@ -577,8 +577,8 @@ s32 fn_800240BC(s32 unused) {
     } else {
         chrCreate(1, 0x10, b, d, 0, 0x4B, 0);
     }
-    *(u32 *)(*(u8 **)(g + 0x668) + 0x11C) |= 2;
-    *(u32 *)(*(u8 **)(g + 0x66C) + 0x11C) |= 2;
+    gameWork.chrs[0]->chrFlags |= 2;
+    gameWork.chrs[1]->chrFlags |= 2;
     return 0;
 }
 

@@ -928,7 +928,7 @@ s32 menuStorePage(s32 arg0) {
         optionData[0xE] = rt[0x14];
         break;
     case 9:
-        *(s32 *)((u8 *)&gameWork + 0x68C) = rt[0x75];
+        gameWork.debugOn = rt[0x75];
         f = (u32 *)((u8 *)optionData + 0x54);
         *f &= ~7;
         switch (rt[0x76]) {

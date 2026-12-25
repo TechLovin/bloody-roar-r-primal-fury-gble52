@@ -47,13 +47,6 @@ typedef struct GStPlayer {
     u8 padAC[0xC4];
 } GStPlayer;
 
-/* The parts of a character that are read through gameWork. */
-typedef struct GStChar {
-    u8 pad0[0x10];
-    s32 control;
-    u8 pad14[0x114];
-    u32 moveSetFlags;
-} GStChar;
 
 /* State of the game: mode, players, rounds. */
 typedef struct GSt {
@@ -82,7 +75,7 @@ typedef struct GSt {
     u8 padA0[4];
     GStPlayer players[4];
     FightWork *fight;
-    GStChar *chrs[4];
+    struct Chr *chrs[4];
     u8 pad678[0xC];
     s32 f684;
     u8 pad688[4];
@@ -102,7 +95,7 @@ void gamePreload(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
 void gameFixOpponent(void);
 void gamePreloadFight(s32 arg0);
 void gameCreateFighters(s32 arg0);
-s32 gameGetChr(s32 arg0);
+struct Chr *gameGetChr(s32 arg0);
 s32 gameStartNameEntry(s32 arg0);
 s32 gameSaveRanking(s32 arg0, u8 *arg1);
 s32 fn_800240B4(s32 unused0);

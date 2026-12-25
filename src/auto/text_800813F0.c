@@ -8,21 +8,14 @@
 #include "auto/text_80022F58.h"
 #include "auto/text_800315DC.h"
 #include "auto/text_80036294.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_80041CD8.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_800813F0.h"
 #include "auto/text_800B083C.h"
 
 typedef struct B87130_E { u32 cpuFlags; u32 autoFlags; u8 p8[3]; u8 escapeCount; u8 pC[8]; s32 keys; u8 p18[2]; s16 frames; } B87130_E;
-typedef struct B87130_O {
-    s32 chrState; s32 index; u8 p8[0x18]; s32 form; u8 p24[0x14]; struct B87130_O *enemy; struct B87130_E *cpu;
-    u8 p40[0xDC]; u32 chrFlags; u32 actionFlags; u32 stateFlags; u32 moveSetFlags; u32 attackFlags; u32 damageFlags; u32 effectFlags;
-    u8 p138[0xC]; s16 hitCount; s16 addedHits; u8 p148[0x54]; s32 angleDiff; u8 p1A0[4]; f32 enemyDist; f32 heightDiff; u8 p1AC[0x6C];
-    s32 rate; s32 action; u8 p220[0x10]; s32 attack; u8 p234[0xC]; s32 damage; u8 p244[0xC]; s32 maxLife; u8 p254[0xC]; s32 beast;
-    u8 p264[4]; s32 attackTime; s32 attackEnd; s32 attackDelay; s32 attackAfter; u8 p278[4]; s32 attackPower; u8 p280[0x18]; s32 downTime; u8 p29C[4]; s32 ukemiTime;
-    u8 p2A4[8]; s32 leverTime; s32 throwTime; u8 p2B4[0xBA]; u16 padHeld;
-} B87130_O;
-typedef struct B87130_A { u8 p0[0x10]; struct { u8 p[0x38]; B87130_O *o; u8 p3C[0x20]; u32 f5C; u8 p60[0xB8]; u32 f118; } *f10; B87130_E *f14; } B87130_A;
+typedef struct B87130_A { u8 p0[0x10]; struct { u8 p[0x38]; Chr *o; u8 p3C[0x20]; u32 f5C; u8 p60[0xB8]; u32 f118; } *f10; B87130_E *f14; } B87130_A;
 /* Script thread: f54 is the last condition result, f5C its return stack. */
 typedef struct SeqTask { u8 p0[8]; s32 f8; u8 pC[0x40]; s32 f4C; s32 f50; s32 f54; s32 f58; u32 **sp; } SeqTask;
 /* One branch of a random or level choice: weight in bits 8-15, target offset. */
@@ -93,7 +86,7 @@ static inline u32 *seqGetAddr(B87130_A *ctx, u32 ofs) {
     }
 
 /* Keys the character's own input flags stand for. */
-static inline s32 cpuGetInputBits(B87130_O *p) {
+static inline s32 cpuGetInputBits(Chr *p) {
     s32 bits = 0;
     if (p->damageFlags & 0x400000) {
         bits = 0x200;
@@ -109,8 +102,8 @@ static inline s32 cpuGetInputBits(B87130_O *p) {
 u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
     u32 op = *p;
     S836 *e = (S836 *)ctx->f14;
-    B87130_O *me = ctx->f10->o;
-    B87130_O *you = me->enemy;
+    Chr *me = ctx->f10->o;
+    Chr *you = me->enemy;
     SeqBuf *buf = &e->keyRec;
     s32 *val;
     s32 *arg;
@@ -932,7 +925,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         f32 d;
         p = scrGetOperand(ctx, task, &arg, p);
         dist = 0.1 * *(f32 *)arg;
-        d = throwGetDistance((char *)me, (char *)you);
+        d = throwGetDistance(me, you);
         if (d - dist > 0.0001f) {
             task->f54 = 1;
         } else if (dist - d > 0.0001f) {
@@ -1093,9 +1086,9 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         B87130_E *other = you->cpu;
         if (other != NULL) {
             if (SEQ_ARG(op) != 0) {
-                e->keys = inputMapMirror((BufState *) me, (char *) me, e->keys);
+                e->keys = inputMapMirror(me, me, e->keys);
             } else {
-                e->keys = inputMapMirror((BufState *) you, (char *) me, other->keys);
+                e->keys = inputMapMirror(you, me, other->keys);
             }
             if (*p & 0xFF) {
                 other->cpuFlags |= 0x40000;
@@ -1174,38 +1167,38 @@ void *cpuGetRate(S836 *a, s32 mode) {
     switch (mode) {
     case 1:
         if (a->tableFlags & 1) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->reactTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        return (void *)a->reactTable[gameWork.fight->difficulty >> 4];
     case 2:
         if (a->tableFlags & 2) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->guardTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        return (void *)a->guardTable[gameWork.fight->difficulty >> 4];
     case 4:
         if (a->tableFlags & 4) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->hguardTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        return (void *)a->hguardTable[gameWork.fight->difficulty >> 4];
     case 8:
         if (a->tableFlags & 8) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->ukemiTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        return (void *)a->ukemiTable[gameWork.fight->difficulty >> 4];
     case 0x10:
         if (a->tableFlags & 0x10) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->escapeTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        return (void *)a->escapeTable[gameWork.fight->difficulty >> 4];
     case 0x20:
         if (a->tableFlags & 0x20) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->fescapeTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        return (void *)a->fescapeTable[gameWork.fight->difficulty >> 4];
     case 0x40:
         if (a->tableFlags & 0x40) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->leverTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        return (void *)a->leverTable[gameWork.fight->difficulty >> 4];
     case 0x80:
         if (a->tableFlags & 0x80) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->throwTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        return (void *)a->throwTable[gameWork.fight->difficulty >> 4];
     case 0x100:
         if (a->tableFlags & 0x100) { if (a->cpuFlags & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->ukemiAtkTable[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
+        return (void *)a->ukemiAtkTable[gameWork.fight->difficulty >> 4];
     }
     return a;
 }
 
 void cpuDecide(B87130_A *ctx, SeqTask *task) {
-    B87130_O *me = ctx->f10->o;
-    B87130_O *you = me->enemy;
+    Chr *me = ctx->f10->o;
+    Chr *you = me->enemy;
     S836 *e = (S836 *)ctx->f14;
     CpuTables *tbl = (CpuTables *)jumptable_80186C28;
     s32 *acts;
@@ -1783,7 +1776,7 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
 
 void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
     char *text = jumptable_80186C28;
-    B87130_O *o = arg0->f10->o;
+    Chr *o = arg0->f10->o;
     S836 *e = (S836 *)arg0->f14;
     s32 i;
     s32 cur;
@@ -2566,7 +2559,7 @@ s32 cpuDebugMenuRun(B87130_A *arg0) {
     extern void testMenuInit(void *, void (*)(), s32, s32); /* used differently here than in its header */
     DbgMenu menu;
     DbgMenu *m = &menu;
-    B87130_O *o = arg0->f10->o;
+    Chr *o = arg0->f10->o;
     S836 *e = (S836 *)arg0->f14;
     s32 side = o->index;
     s32 x = side * 0x140 + 8;
@@ -2588,8 +2581,8 @@ void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2) {
     extern u16 cpuKeyTable[];
     extern f64 lbl_80200D38;
     extern f64 lbl_80200D50;
-    B87130_O *p = arg0->f10->o;
-    B87130_O *c = p->enemy;
+    Chr *p = arg0->f10->o;
+    Chr *c = p->enemy;
     B87130_E *e = arg0->f14;
     s32 var;
     s32 cnt;
@@ -2602,7 +2595,7 @@ void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2) {
         }
         if (!(p->actionFlags & 0xC0000000)) {
             if ((c->padHeld & 0x1A00) == 0x1A00) {
-                var |= inputMapMirror((BufState *) c, (char *) p, c->cpu->keys) & 3;
+                var |= inputMapMirror(c, p, c->cpu->keys) & 3;
             }
             if (p->actionFlags & 0x8000) {
                 if (!(p->actionFlags & 0x08000000) && (p->actionFlags & 0x30000) && (e->autoFlags & 0x40)) {
@@ -2672,14 +2665,14 @@ void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2) {
         if (e->autoFlags & 0xC000) {
             switch (e->autoFlags & 0xC000) {
             case 0x4000:
-                if (c->form == 0) gaugeAdd((u8 *)c, 0x1E0);
+                if (c->form == 0) gaugeAdd(c, 0x1E0);
                 break;
             case 0x8000:
-                if (p->form == 0) gaugeAdd((u8 *)p, 0x1E0);
+                if (p->form == 0) gaugeAdd(p, 0x1E0);
                 break;
             case 0xC000:
-                if (p->form == 0) gaugeAdd((u8 *)p, 0x1E0);
-                if (c->form == 0) gaugeAdd((u8 *)c, 0x1E0);
+                if (p->form == 0) gaugeAdd(p, 0x1E0);
+                if (c->form == 0) gaugeAdd(c, 0x1E0);
                 break;
             }
         }

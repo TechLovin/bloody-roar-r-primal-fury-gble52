@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "auto/text_80010120.h"
+#include "auto/text_8003B800.h"
 
 typedef struct G16 {
     struct G16 *self;
@@ -46,7 +47,7 @@ void colSetLink(F7NodeA *a, F7ListA *b);
 void colSetUnlink(G16 *a, O16 *b);
 void colSetDraw(LstEnt *p0, s32 arg1);
 void colListDraw(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3);
-f32 colFindDeepest(LstHead *arg0, void *arg1);
+f32 colFindDeepest(LstHead *arg0, Chr *arg1);
 f32 colSumPush(LstHead *arg0);
 f32 colProjectPoint(s32 arg0, Node17 *arg1);
 f32 colFindNearest(s32 arg0, Node17 *arg1);

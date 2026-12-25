@@ -2,38 +2,39 @@
 #include "common.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013F24.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_80041CD8.h"
 #include "auto/text_80046AE8.h"
 #include "dolphin/mtx.h"
 #include "math.h"
 
-static inline int throwUpdate_chk3(u8 *s, u8 *t, u8 *o);
+static inline int throwUpdate_chk3(Chr *s, Chr *t, Chr *o);
 
-static inline int throwUpdate_chk3(u8 *s, u8 *t, u8 *o) {
+static inline int throwUpdate_chk3(Chr *s, Chr *t, Chr *o) {
     int r = 0;
-    if ((*(u32 *)(o + 0x124) & 0x80000) || *(f32 *)(s + 0x154) != *(f32 *)(t + 0x154)) {
+    if ((o->stateFlags & 0x80000) || s->groundY != t->groundY) {
         r = 1;
-    } else if (*(u32 *)(o + 0x818) & 0x200) {
+    } else if (o->formFlags & 0x200) {
         r = 1;
-    } else if (*(s32 *)(o + 0x2B0) > 0) {
+    } else if (o->throwTime > 0) {
                   u32 f;
-        if ((*(u32 *)(o + 0x130) & 0x40000F) == 0x40000F) {
+        if ((o->damageFlags & 0x40000F) == 0x40000F) {
             r = 1;
-        } else if (*(u16 *)(o + 0x370) & 0x270) {
-            *(s32 *)(o + 0x2B0) = 0;
-            f = *(u32 *)(o + 0x130);
+        } else if (o->padPressed & 0x270) {
+            o->throwTime = 0;
+            f = o->damageFlags;
             if (f & 0x400000) {
                 if (f & 1) {
-                    if (*(u16 *)(o + 0x36E) & 1) r = 1;
+                    if (o->padHeld & 1) r = 1;
                 } else if (f & 2) {
-                    if (*(u16 *)(o + 0x36E) & 2) r = 1;
+                    if (o->padHeld & 2) r = 1;
                 } else if (f & 4) {
-                    if (*(u16 *)(o + 0x36E) & 4) r = 1;
+                    if (o->padHeld & 4) r = 1;
                 } else if (f & 8) {
-                    if (*(u16 *)(o + 0x36E) & 8) r = 1;
+                    if (o->padHeld & 8) r = 1;
                 } else {
-                    if (!(*(u16 *)(o + 0x36E) & 0xF)) r = 1;
+                    if (!(o->padHeld & 0xF)) r = 1;
                 }
             }
         }
@@ -43,10 +44,6 @@ static inline int throwUpdate_chk3(u8 *s, u8 *t, u8 *o) {
 
 typedef struct { f32 x, y, z; } V3_39694;
 
-typedef struct Chara41CD8 {
-    u8 pad0[0x108];
-    Model *model;
-} Chara41CD8;
 
 static inline f32 (*modelGetJointMtx(Model *model, int joint))[4] {
     return model->joints[joint].jobj->mtx;
@@ -59,17 +56,16 @@ static inline void mtxGetPos(f32 (*mtx)[4], V3_39694 *pos) {
 }
 
 
-f32 throwGetDistance(char *arg0, char *arg1) {
-    Chara41CD8 *self = (Chara41CD8 *)arg0;
-    Chara41CD8 *other = (Chara41CD8 *)arg1;
+f32 throwGetDistance(Chr *arg0, Chr *arg1) {
+    Chr *self = arg0;
     f32 d1, d2;
     f32 a[3];
     f32 b[3];
     f32 c[3];
 
     mtxGetPos(modelGetJointMtx(self->model, 6), (V3_39694 *)a);
-    mtxGetPos(modelGetJointMtx(other->model, 6), (V3_39694 *)b);
-    mtxGetPos(modelGetJointMtx(other->model, 3), (V3_39694 *)c);
+    mtxGetPos(modelGetJointMtx(arg1->model, 6), (V3_39694 *)b);
+    mtxGetPos(modelGetJointMtx(arg1->model, 3), (V3_39694 *)c);
     c[1] = b[1] = a[1] = 0.0f;
     d1 = PSVECDistance((Vec *) a, (Vec *) b);
     d2 = PSVECDistance((Vec *) a, (Vec *) c);
@@ -80,165 +76,163 @@ f32 throwGetDistance(char *arg0, char *arg1) {
 }
 
 /* World height of one of the character's joints. */
-static inline f32 charaGetJointPosY(u8 *chara, int joint) {
-    return ((Chara41CD8 *)chara)->model->joints[joint].jobj->mtx[1][3];
+static inline f32 charaGetJointPosY(Chr *chara, int joint) {
+    return chara->model->joints[joint].jobj->mtx[1][3];
 }
 
-static f32 charaGetReachBonus(u8 *chara) {
-    if (*(u32 *)(chara + 0x818) & 0x2000000) return 1.0f;
-    if (*(u32 *)(chara + 0x818) & 0x4000000) return 2.0f;
-    if (*(u32 *)(chara + 0x818) & 0x8000000) return 4.0f;
+static f32 charaGetReachBonus(Chr *chara) {
+    if (chara->formFlags & 0x2000000) return 1.0f;
+    if (chara->formFlags & 0x4000000) return 2.0f;
+    if (chara->formFlags & 0x8000000) return 4.0f;
     return 0.0f;
 }
 
-s32 throwCheck(void *self, void *other) {
-    u8 *a = self;
-    u8 *b = other;
-    if (*(s16 *)(a + 0x7DC) < 0) return 0;
-    if (*(u32 *)(a + 0x7D8) == 0) return 0;
-    if (*(s32 *)(a + 0x2A4) > 0) return 0;
-    if (!(*(u16 *)(a + 0x370) & 0x200) && (*(u16 *)(a + 0x36E) & 0x200)) return 0;
-    if (!(*(u32 *)(a + 0x124) & 0x80000) && (*(u32 *)(b + 0x124) & 0x80000)) return 0;
-    if ((*(u32 *)(b + 0x120) & 0x10000000) && !(*(u32 *)(b + 0x124) & 0x40000) && !(*(u32 *)(b + 0x12C) & 0x8000)) return 0;
-    if (*(u32 *)(a + 0x120) & 0x1040000) return 0;
-    if (*(u32 *)(a + 0x120) & 0x400) return 0;
-    if (*(u32 *)(a + 0x124) & 0x40) return 0;
-    if (*(u32 *)(a + 0x7D8) & 0x100) {
-        f64 height = 15.0 + *(f32 *)(a + 0x154);
+s32 throwCheck(Chr *a, Chr *other) {
+    Chr *b = other;
+    if (a->throwPriority < 0) return 0;
+    if (a->throwFlags == 0) return 0;
+    if (a->cancelTime > 0) return 0;
+    if (!(a->padPressed & 0x200) && (a->padHeld & 0x200)) return 0;
+    if (!(a->stateFlags & 0x80000) && (b->stateFlags & 0x80000)) return 0;
+    if ((b->actionFlags & 0x10000000) && !(b->stateFlags & 0x40000) && !(b->attackFlags & 0x8000)) return 0;
+    if (a->actionFlags & 0x1040000) return 0;
+    if (a->actionFlags & 0x400) return 0;
+    if (a->stateFlags & 0x40) return 0;
+    if (a->throwFlags & 0x100) {
+        f64 height = 15.0 + a->groundY;
         if (charaGetJointPosY(a, 3) < height) return 0;
         if (charaGetJointPosY(b, 3) < height) return 0;
-        if (fabs(*(f32 *)(a + 0x1A8)) > *(f32 *)(a + 0x7E0) + charaGetReachBonus(b)) return 0;
-        if (!(*(u32 *)(a + 0x124) & 0x80)) return 0;
-        if (!(*(u32 *)(a + 0x120) & 0x1000)) return 0;
-        if (*(u32 *)(a + 0x120) & 0x4000) return 0;
+        if (fabs(a->heightDiff) > a->throwDist + charaGetReachBonus(b)) return 0;
+        if (!(a->stateFlags & 0x80)) return 0;
+        if (!(a->actionFlags & 0x1000)) return 0;
+        if (a->actionFlags & 0x4000) return 0;
     }
-    if (*(u32 *)(a + 0x7D8) & 0x80) {
-        if (fabs(*(f32 *)(a + 0x1A8)) > 5.0) return 0;
-        if (*(u32 *)(a + 0x120) & 0x1000) {
-            if (*(u32 *)(a + 0x120) & 0x2800) return 0;
-        } else if (*(u32 *)(a + 0x120) & 0x800) return 0;
+    if (a->throwFlags & 0x80) {
+        if (fabs(a->heightDiff) > 5.0) return 0;
+        if (a->actionFlags & 0x1000) {
+            if (a->actionFlags & 0x2800) return 0;
+        } else if (a->actionFlags & 0x800) return 0;
     }
-    if ((*(u32 *)(a + 0x120) & 0x80000000) && (*(u32 *)(a + 0x120) & 0x20000000)) return 0;
-    if (!(*(u32 *)(a + 0x124) & 0x4000)) return 0;
-    if (*(s32 *)(b + 0x2A8) != 0) return -1;
-    if (*(u32 *)(b + 0x128) & 0x40000000) return -1;
-    if ((!(*(u32 *)(b + 0x124) & 0x400000) || ((*(u32 *)(b + 0x120) & 0x80000000) && (*(u32 *)(b + 0x120) & 0x80000)))
-        && (!(*(u32 *)(b + 0x120) & 0x80000000) || !(*(u32 *)(b + 0x12C) & 0x8000))
-        && (*(u32 *)(b + 0x120) & 0x80000000) && *(s32 *)(b + 0x274) <= 0) return -1;
-    if (throwGetDistance((char *)a, (char *)b) > *(f32 *)(a + 0x7E0) + charaGetReachBonus(b)) return -1;
-    if (*(s32 *)(a + 0x19C) < -0xAAA || *(s32 *)(a + 0x19C) > 0xAAA) return -1;
-    if ((!(*(u32 *)(a + 0x7D8) & 0x1000) || (*(u32 *)(b + 0x124) & 0x400000)) && (!(*(u32 *)(a + 0x7D8) & 0x2000) || !(*(u32 *)(b + 0x124) & 0x400000))) return -1;
-    if (*(u32 *)(a + 0x7D8) & 0x200) {
-        if (*(u32 *)(b + 0x124) & 0x40000) return -1;
-        if (*(u32 *)(b + 0x120) & 1) return 1;
+    if ((a->actionFlags & 0x80000000) && (a->actionFlags & 0x20000000)) return 0;
+    if (!(a->stateFlags & 0x4000)) return 0;
+    if (b->getTime != 0) return -1;
+    if (b->moveSetFlags & 0x40000000) return -1;
+    if ((!(b->stateFlags & 0x400000) || ((b->actionFlags & 0x80000000) && (b->actionFlags & 0x80000)))
+        && (!(b->actionFlags & 0x80000000) || !(b->attackFlags & 0x8000))
+        && (b->actionFlags & 0x80000000) && b->attackAfter <= 0) return -1;
+    if (throwGetDistance(a, b) > a->throwDist + charaGetReachBonus(b)) return -1;
+    if (a->angleDiff < -0xAAA || a->angleDiff > 0xAAA) return -1;
+    if ((!(a->throwFlags & 0x1000) || (b->stateFlags & 0x400000)) && (!(a->throwFlags & 0x2000) || !(b->stateFlags & 0x400000))) return -1;
+    if (a->throwFlags & 0x200) {
+        if (b->stateFlags & 0x40000) return -1;
+        if (b->actionFlags & 1) return 1;
     }
-    if (*(u32 *)(a + 0x7D8) & 0x400) {
-        if (*(u32 *)(b + 0x124) & 0x40000) return -1;
-        if (*(u32 *)(b + 0x120) & 0x30) return 1;
+    if (a->throwFlags & 0x400) {
+        if (b->stateFlags & 0x40000) return -1;
+        if (b->actionFlags & 0x30) return 1;
     }
-    if ((*(u32 *)(a + 0x7D8) & 0x800) && (*(u32 *)(b + 0x124) & 0x40000)) return 1;
+    if ((a->throwFlags & 0x800) && (b->stateFlags & 0x40000)) return 1;
     return -1;
 }
 
-void throwUpdate(void *self, s32 unused) {
+void throwUpdate(Chr *a, s32 unused) {
     s32 ra, rb;
-    u8 *b;
-    u8 *a = self;
-    b = *(u8 **)(a + 0x38);
+    Chr *b;
+    b = a->enemy;
 
-    if (b != NULL && *(u32 *)(b + 0x108) != 0) {
-        if (!(*(u32 *)a & 0x200) && !(*(u32 *)b & 0x200)) {
-            *(u32 *)a |= 0x200;
-            *(u32 *)b |= 0x200;
+    if (b != NULL && b->model != NULL) {
+        if (!(a->chrState & 0x200) && !(b->chrState & 0x200)) {
+            a->chrState |= 0x200;
+            b->chrState |= 0x200;
             if (fn_80047FFC(0) != 0) {
-                if (!(*(u32 *)(a + 0x7D8) & 0x8000)) chrClearThrow(a);
-                if (!(*(u32 *)(b + 0x7D8) & 0x8000)) chrClearThrow(b);
+                if (!(a->throwFlags & 0x8000)) chrClearThrow(a);
+                if (!(b->throwFlags & 0x8000)) chrClearThrow(b);
             }
-            if (*(u32 *)(a + 0x7D8) & 0x8000) {
-                *(u32 *)(a + 0x7D8) = 0;
-                *(u32 *)(a + 0x134) |= 0x400000;
-                *(u32 *)(b + 0x134) |= 0x800000;
-                *(s16 *)(b + 0x7E6) = *(s16 *)(a + 0x7DC);
-                motApplyFlip((s32 *) (*(s32 *)(a + 0x10C)));
-                motApplyFlip((s32 *) (*(s32 *)(b + 0x10C)));
+            if (a->throwFlags & 0x8000) {
+                a->throwFlags = 0;
+                a->effectFlags |= 0x400000;
+                b->effectFlags |= 0x800000;
+                b->caughtBy = a->throwPriority;
+                motApplyFlip((s32 *) a->motion);
+                motApplyFlip((s32 *) b->motion);
                 return;
             }
-            if (*(u32 *)(b + 0x7D8) & 0x8000) {
-                *(u32 *)(b + 0x7D8) = 0;
-                *(u32 *)(b + 0x134) |= 0x400000;
-                *(u32 *)(a + 0x134) |= 0x800000;
-                *(s16 *)(a + 0x7E6) = *(s16 *)(b + 0x7DC);
-                motApplyFlip((s32 *) (*(s32 *)(a + 0x10C)));
-                motApplyFlip((s32 *) (*(s32 *)(b + 0x10C)));
+            if (b->throwFlags & 0x8000) {
+                b->throwFlags = 0;
+                b->effectFlags |= 0x400000;
+                a->effectFlags |= 0x800000;
+                a->caughtBy = b->throwPriority;
+                motApplyFlip((s32 *) a->motion);
+                motApplyFlip((s32 *) b->motion);
                 return;
             }
-            if (!(*(u32 *)(a + 0x128) & 0x10000)) {
-                u32 fl = *(u32 *)(a + 0x120);
-                if (!(fl & 0x40100000) && !(*(u32 *)(b + 0x120) & 0x40100000)) {
-                    if (!(*(u32 *)(a + 0x124) & 0x6000000) && !(*(u32 *)(b + 0x124) & 0x6000000)) {
+            if (!(a->moveSetFlags & 0x10000)) {
+                u32 fl = a->actionFlags;
+                if (!(fl & 0x40100000) && !(b->actionFlags & 0x40100000)) {
+                    if (!(a->stateFlags & 0x6000000) && !(b->stateFlags & 0x6000000)) {
                         ra = throwCheck(a, b);
                         rb = throwCheck(b, a);
                         if ((ra | rb) != 0) {
                             if (ra == rb) {
-                                if (*(u32 *)(a + 0x7D8) & 0x4000) *(u32 *)(a + 0x134) |= 0x600000;
-                                if (*(u32 *)(b + 0x7D8) & 0x4000) *(u32 *)(b + 0x134) |= 0x600000;
-                                *(u32 *)(a + 0x7D8) = 0;
-                                *(u32 *)(b + 0x7D8) = 0;
+                                if (a->throwFlags & 0x4000) a->effectFlags |= 0x600000;
+                                if (b->throwFlags & 0x4000) b->effectFlags |= 0x600000;
+                                a->throwFlags = 0;
+                                b->throwFlags = 0;
                                 return;
                             }
                             switch (ra) {
                             case 0:
                                 break;
                             case -1:
-                                if (*(u32 *)(a + 0x7D8) & 0x4000) *(u32 *)(a + 0x134) |= 0x600000;
-                                *(u32 *)(a + 0x7D8) = 0;
+                                if (a->throwFlags & 0x4000) a->effectFlags |= 0x600000;
+                                a->throwFlags = 0;
                                 break;
                             case 1:
-                                if (*(u32 *)(a + 0x7D8) & 0x100000) *(u32 *)(a + 0x134) |= 0x100;
-                                *(u32 *)(a + 0x134) |= 0x400000;
-                                *(u32 *)(b + 0x134) |= 0x800000;
-                                *(s16 *)(b + 0x7E6) = *(s16 *)(a + 0x7DC);
-                                *(u32 *)(a + 0x7D8) = 0;
-                                motApplyFlip((s32 *) (*(s32 *)(a + 0x10C)));
-                                motApplyFlip((s32 *) (*(s32 *)(b + 0x10C)));
+                                if (a->throwFlags & 0x100000) a->effectFlags |= 0x100;
+                                a->effectFlags |= 0x400000;
+                                b->effectFlags |= 0x800000;
+                                b->caughtBy = a->throwPriority;
+                                a->throwFlags = 0;
+                                motApplyFlip((s32 *) a->motion);
+                                motApplyFlip((s32 *) b->motion);
                                 break;
                             }
                             switch (rb) {
                             case 0:
                                 break;
                             case -1:
-                                if (*(u32 *)(b + 0x7D8) & 0x4000) *(u32 *)(b + 0x134) |= 0x600000;
-                                *(u32 *)(b + 0x7D8) = 0;
+                                if (b->throwFlags & 0x4000) b->effectFlags |= 0x600000;
+                                b->throwFlags = 0;
                                 break;
                             case 1:
-                                if (*(u32 *)(b + 0x7D8) & 0x100000) *(u32 *)(b + 0x134) |= 0x100;
-                                *(u32 *)(b + 0x134) |= 0x400000;
-                                *(u32 *)(a + 0x134) |= 0x800000;
-                                *(s16 *)(a + 0x7E6) = *(s16 *)(b + 0x7DC);
-                                *(u32 *)(b + 0x7D8) = 0;
-                                motApplyFlip((s32 *) (*(s32 *)(a + 0x10C)));
-                                motApplyFlip((s32 *) (*(s32 *)(b + 0x10C)));
+                                if (b->throwFlags & 0x100000) b->effectFlags |= 0x100;
+                                b->effectFlags |= 0x400000;
+                                a->effectFlags |= 0x800000;
+                                a->caughtBy = b->throwPriority;
+                                b->throwFlags = 0;
+                                motApplyFlip((s32 *) a->motion);
+                                motApplyFlip((s32 *) b->motion);
                                 break;
                             }
                         }
                     }
                     return;
                 }
-                if ((fl & 0x40000000) && (*(u32 *)(b + 0x120) & 0x100000)) {
+                if ((fl & 0x40000000) && (b->actionFlags & 0x100000)) {
                     if (throwUpdate_chk3(a, b, b)) {
-                        *(s32 *)(b + 0x2AC) = 0;
-                        *(s32 *)(b + 0x2B0) = 0;
-                        *(u32 *)(a + 0x134) |= 0x4000000;
-                        *(u32 *)(b + 0x134) |= 0x4000000;
+                        b->leverTime = 0;
+                        b->throwTime = 0;
+                        a->effectFlags |= 0x4000000;
+                        b->effectFlags |= 0x4000000;
                     }
                     return;
                 }
-                if ((*(u32 *)(b + 0x120) & 0x40000000) && (fl & 0x100000)) {
+                if ((b->actionFlags & 0x40000000) && (fl & 0x100000)) {
                     if (throwUpdate_chk3(a, b, a)) {
-                        *(s32 *)(a + 0x2AC) = 0;
-                        *(s32 *)(a + 0x2B0) = 0;
-                        *(u32 *)(b + 0x134) |= 0x4000000;
-                        *(u32 *)(a + 0x134) |= 0x4000000;
+                        a->leverTime = 0;
+                        a->throwTime = 0;
+                        b->effectFlags |= 0x4000000;
+                        a->effectFlags |= 0x4000000;
                     }
                 }
             }

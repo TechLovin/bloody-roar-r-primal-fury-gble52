@@ -7,6 +7,7 @@
 #include "auto/text_8002BAB4.h"
 #include "auto/text_80036294.h"
 #include "auto/text_800393D8.h"
+#include "auto/text_8003B800.h"
 #include "auto/text_8003DD68.h"
 #include "game/d_put.h"
 #include "string.h"
@@ -18,7 +19,6 @@ typedef struct HudCtr {
     HudIcon *a; HudIcon *b; HudIcon *c; s32 cmdHide; s32 cmdUnits; s32 cmdTens; s32 cmdLabel; s32 unk1C;
     s32 tens; s32 maxHits; s32 hits; s32 damage; s32 unk30; s32 comboDamage; s32 maxComboDamage; s32 totalDamage; s32 showTime;
 } HudCtr;
-typedef struct HudSrc { u8 pad0[0x20]; s32 form; u8 pad24[0xfc]; u32 actionFlags; u32 stateFlags; u8 pad128[0x1c]; s16 hitCount; s16 addedHits; u8 pad148[0xf8]; s32 damage; s32 fixedDamage; u8 pad248[8]; s32 maxLife; s32 pendingDamage; u8 pad258[8]; s32 beast; } HudSrc;
 typedef struct HudBar {
     u8 pad0[4]; u32 flags; s32 animFlags; u8 padC[4]; s32 cmdStart; s32 cmd; s32 wait; u8 pad1C[8]; s32 posTime; u8 pad28[0x14]; s32 sizeTime; s32 uvTime; u8 pad44[8];
     s32 x; s32 destX; u8 pad54[4]; s32 destY; u8 pad5C[8]; s32 w; s32 destW; u8 pad6C[4]; s32 destH;
@@ -31,7 +31,7 @@ typedef struct HudBeast {
     HudBar *bar; HudBar *b; HudBar *c; s32 unkC; s32 cmdHalf; s32 cmdFull; s32 cmdBeast; s32 unk1C;
     s32 unk20; s32 unk24; s32 cmdEmpty; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40;
 } HudBeast;
-typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; HudGauge g0; HudGauge g1; HudBeast beast0; HudBeast beast1; HudCtr c1; } HudSelf;
+typedef struct HudSelf { u8 pad0[4]; u32 flags; Chr *x; Chr *y; HudGauge g0; HudGauge g1; HudBeast beast0; HudBeast beast1; HudCtr c1; } HudSelf;
 
 /* Restart the HUD object in the variable `obj` on animation `anim`. */
 #define HUD_SET_ANIM(obj, anim) \
@@ -57,8 +57,8 @@ extern s32 lbl_8017E328[];
 typedef struct S8002BD0C {
     s32 state;
     s32 unk4;
-    void *chrA;
-    void *chrB;
+    Chr *chrA;
+    Chr *chrB;
     u8 pad10[0xC8];
     s32 tensA, maxHitsA, hitsA, damageA, unkE8, comboDamageA, maxComboDamageA, totalDamageA, showTimeA;
     u8 padFC[0x20];
@@ -90,8 +90,8 @@ void *hudCreate(s32 arg0, s32 arg1) {
     }
     if (r != NULL) {
         memset(r, 0, 0x220);
-        ((s32 *)r)[2] = *(s32 *)((u8 *)&gameWork + 0x668);
-        ((s32 *)r)[3] = *(s32 *)((u8 *)&gameWork + 0x66C);
+        ((S8002BD0C *) r)->chrA = gameWork.chrs[0];
+        ((S8002BD0C *) r)->chrB = gameWork.chrs[1];
         return r;
     }
     return NULL;
@@ -145,7 +145,7 @@ s32 hudTask(s32 *arg0, u32 arg1) {
 }
 
 
-static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32 flag)
+static inline void hudUpdate(HudSelf *self, Chr *A, Chr *B, HudCtr *p, u32 flag)
 {
     s32 hp = B->hitCount + B->addedHits;
     if (A->pendingDamage > 0) {
@@ -234,7 +234,7 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
     if (G51F[4] == 4) {
         if (B->actionFlags & 0x40000000) p->showTime = 60;
         if (p->showTime != 0) p->showTime--;
-        if (p->showTime == 0) lifeRecover((char *)A, 0xC8);
+        if (p->showTime == 0) lifeRecover(A, 0xC8);
     }
 }
 
@@ -271,7 +271,7 @@ static inline void hudReset(S8002BD0C *p) {
 }
 
 s32 hudTaskTraining(S8002BD0C *p, u32 arg) {
-    u32 *player;
+    Chr *player;
     if (arg != 0) {
         if (arg & 1) {
             p->state = 0xF0;
@@ -287,8 +287,8 @@ s32 hudTaskTraining(S8002BD0C *p, u32 arg) {
         p->state = 1;
         break;
     case 1:
-        player = *(u32 **)((char *)&gameWork + 0x668);
-        p->unk140 = player[0] & 2 ? 1 : 0;
+        player = gameWork.chrs[0];
+        p->unk140 = player->chrState & 2 ? 1 : 0;
         p->state = 2;
         break;
     case 2:
@@ -317,8 +317,8 @@ void hudUpdateLife(void *arg) {
 
     {
         HudGauge *p = &self->g0;
-        HudSrc *A = self->x;
-        HudSrc *B = self->y;
+        Chr *A = self->x;
+        Chr *B = self->y;
         HudBar *a = p->a;
         HudBar *b = p->b;
         HudBar *c = p->c;
@@ -372,8 +372,8 @@ void hudUpdateLife(void *arg) {
     }
     {
         HudGauge *p = &self->g1;
-        HudSrc *A = self->y;
-        HudSrc *B = self->x;
+        Chr *A = self->y;
+        Chr *B = self->x;
         HudBar *a = p->a;
         HudBar *b = p->b;
         HudBar *c = p->c;
@@ -432,7 +432,7 @@ void hudUpdateBeast(void *arg) {
 
     {
         HudBeast *p = &self->beast0;
-        HudSrc *A = self->x;
+        Chr *A = self->x;
         HudBar *bar = p->bar;
         f32 t;
         f32 x;
@@ -506,7 +506,7 @@ void hudUpdateBeast(void *arg) {
     }
     {
         HudBeast *p = &self->beast1;
-        HudSrc *A = self->y;
+        Chr *A = self->y;
         HudBar *bar = p->bar;
         f32 t;
         f32 x;

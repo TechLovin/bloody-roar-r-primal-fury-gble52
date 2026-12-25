@@ -2,12 +2,13 @@
 #define AUTO_TEXT_80036294_H
 
 #include "common.h"
+#include "auto/text_8003B800.h"
 
-void gaugeAdd(u8 *arg0, s32 arg1);
-s32 lifeUpdate(u8 *arg0, s32 arg1);
-void gaugeAddMiss(char *arg0, s32 unused1);
-void gaugeSetMax(char *arg0, int arg1);
-void lifeRecover(char *arg0, s32 arg1);
-void lifePrint(char *arg0, s32 unused);
+void gaugeAdd(Chr *arg0, s32 arg1);
+s32 lifeUpdate(Chr *arg0, s32 arg1);
+void gaugeAddMiss(Chr *arg0, s32 unused1);
+void gaugeSetMax(Chr *arg0, int arg1);
+void lifeRecover(Chr *arg0, s32 arg1);
+void lifePrint(Chr *arg0, s32 unused);
 
 #endif

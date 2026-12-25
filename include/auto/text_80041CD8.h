@@ -2,8 +2,9 @@
 #define AUTO_TEXT_80041CD8_H
 
 #include "common.h"
+#include "auto/text_8003B800.h"
 
-f32 throwGetDistance(char *arg0, char *arg1);
-void throwUpdate(void *self, s32 unused);
+f32 throwGetDistance(Chr *arg0, Chr *arg1);
+void throwUpdate(Chr *self, s32 unused);
 
 #endif
