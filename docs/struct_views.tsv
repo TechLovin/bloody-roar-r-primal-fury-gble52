@@ -153,7 +153,9 @@ cpuDebugMenu	DbgMenu	src/auto/text_800813F0.c	0
 dbgMenu	A4C328	src/auto/text_8004A6F8.c	0
 dbgMenu	BRCtx	src/auto/text_8004A6F8.c	0
 dbgMenu	ObjA3	src/auto/text_8000984C.c	0
-dbgText	EN8EC4	src/auto/text_800086DC.c	0
+dbgText	Obj8958	src/auto/text_800086DC.c	0
+dbgTextEntry	EN8EC4	src/auto/text_800086DC.c	0
+dbgTextEntry	Ent8D70	src/auto/text_800086DC.c	0
 edit	St80026	src/auto/text_80022F58.c	0
 edit	St80026	src/auto/text_80026218.c	0
 faceEdit	Menu_800A0128	src/auto/text_80096D34.c	0
@@ -177,6 +179,7 @@ fxSparkItem	E5B4C_It	src/auto/text_800E4388.c	0
 fxSparkItem	E5Node	src/auto/text_800E4388.c	0
 fxSparkItem	FxSegB	src/auto/text_800E4388.c	0
 fxTrail	DB918Obj	src/auto/text_800DB7BC.c	0
+fxTrail	E7BC	src/auto/text_800DB7BC.c	0
 fxTrail	Trail800D	src/auto/text_800DB7BC.c	0
 fxTrail	TrailStrip	src/auto/text_800DB7BC.c	0
 fxTrailBolt	E0F10	src/auto/text_800DB7BC.c	0

@@ -562,10 +562,30 @@ dbgMenu	6	itemCount	f6/p6	the drawing loop runs from 1 to it
 dbgMenu	7	cursor	b7/f7	number of the selected item
 dbgMenu	8	drawItem	f8	called with the argument and the item number
 dbgMenu	10	arg	f10/w10	first argument of drawItem
-dbgText	4	kind	unk4	switch of the drawing loop: text, colour, size and position entries
-dbgText	8	charWidth	unk8	compared with the current character width before it is set
-dbgText	C	charHeight	unkC	compared with the current character height before it is set
-dbgText	10	color	unk10	passed to dbgDrawString as the colour
+dbgText	0	flags	a	dbgTextInit clears it; not read
+dbgText	8	count	c	number of entries; the printf functions stop at max - 1
+dbgText	C	max	d	dbgTextInit allocates this many entries
+dbgText	10	entries	e	the allocated entries, freed by dbgTextExit
+dbgText	14	next	f	the printf functions write the next entry here
+dbgText	18	cursorX	k	dbgMoveTo; moved by each character drawn
+dbgText	1C	cursorY	l	dbgMoveTo, dbgSetY; moved by a new line
+dbgText	20	marginX	g	cursorX returns to it at a new line
+dbgText	24	offsetY	h	added to cursorY for every character
+dbgText	28	charWidth	i	dbgSetCharSize
+dbgText	2C	charHeight	j	dbgSetCharSize
+dbgText	30	lineWidth	m	dbgSetupGX passes it to HSD_StateSetLineWidth
+dbgText	31	red	n	dbgSetColor
+dbgText	32	green	o	dbgSetColor
+dbgText	33	blue	p	dbgSetColor
+dbgText	34	alpha	q	dbgSetColor
+dbgTextEntry	0	next	a	dbgTextDraw follows it to the next entry
+dbgTextEntry	4	kind	b/unk4	switch of the drawing loop; only 0, text, is made
+dbgTextEntry	8	x	c/charWidth/unk8	becomes the cursor's x and the left margin; 10000 keeps the current one
+dbgTextEntry	C	y	charHeight/d/unkC	becomes the cursor's y; 10000 keeps the current one
+dbgTextEntry	10	color	e/unk10	passed to dbgDrawString as the colour
+dbgTextEntry	14	charWidth	x	dbgDrawChar scales the glyph by it and moves the cursor by it
+dbgTextEntry	18	charHeight	y	dbgDrawChar scales the glyph by it; a new line moves down by it
+dbgTextEntry	1C	text	buf	the formatted text
 edit	8	chrIndex	f8	index into gameWork.chrs
 edit	C	flags	fC	bits: 1 on, 0x20 per attack, 0x40 action running
 edit	10	attack	f10	copy of the character's attack at editBeginAction
@@ -633,20 +653,26 @@ fxSparkItem	14	speed	f14/unk14	random, half to all of maxSpeed
 fxSparkItem	3C	maxPoints	f3C/unk3C	size of the ring buffers
 fxSparkItem	3E	count	f3E/s3E/unk3E	points in use
 fxSparkItem	40	head	head/s40/unk40	index of the newest point
-fxTrail	0	flags	f0	fxTrailCreate argument; bit 4 no owner
-fxTrail	8	owner	f8	the character
-fxTrail	C	ownerModel	fC	the effect ends when the owner's model is no longer this one
-fxTrail	10	gobj	f10	freed by fxTrailTask
+fxTrail	0	flags	f0/unk0	fxTrailCreate argument; bit 4 no owner
+fxTrail	4	state	unk4	fxTrailCreate starts it at 0; fxTrailTask runs by it
+fxTrail	8	owner	f8/unk8	the character
+fxTrail	C	ownerModel	fC/unkC	the effect ends when the owner's model is no longer this one
+fxTrail	10	gobj	f10/unk10	freed by fxTrailTask
 fxTrail	14	cur	f14	position of this frame, from the matrix and the offset
 fxTrail	20	prev	f20	position of the frame before
-fxTrail	34	mtx	f34	matrix of the joint the trail starts at
+fxTrail	34	mtx	f34/unk34	matrix of the joint the trail starts at
 fxTrail	38	pos	f38	offset from the joint
+fxTrail	44	points	unk44	buffer of max positions, allocated by fxTrailCreate
+fxTrail	48	ids	unk48	one number per point, behind the positions in the same buffer
+fxTrail	54	max	unk54	number of points: fxTrailCreate multiplies its length and step arguments
 fxTrail	58	head	f58/head	index of the newest point
+fxTrail	5A	steps	unk5A	points added per frame
 fxTrail	5C	delay	f5C	frames until the first point
 fxTrail	5E	life	f5E	frames left; then the trail fades
-fxTrail	60	stop	f60	the trail fades when the value here is not 0
-fxTrail	70	alpha	f70	life / fadeTime while fading
-fxTrail	74	fadeTime	f74	life is set to it when the trail starts to fade
+fxTrail	60	stop	f60/unk60	the trail fades when the value here is not 0
+fxTrail	6C	taper	unk6C	the drawing code reads it with the width
+fxTrail	70	alpha	f70/unk70	life / fadeTime while fading
+fxTrail	74	fadeTime	f74/unk74	life is set to it when the trail starts to fade
 fxTrailBolt	0	flags	f0/unk0	fxTrailBoltCreate argument; bit 4 no owner
 fxTrailBolt	4	state	unk4	switch of fxTrailBoltTask
 fxTrailBolt	24	owner	f24/unk24	the character
@@ -691,7 +717,15 @@ fxTrailItem	0	self	unk0	node of the owner's list: points to the trail
 fxTrailItem	C	effect	unkC	the effect the trail belongs to
 fxTrailItem	10	mtx	f10	matrix of the joint
 fxTrailItem	14	pos	f14	offset from the joint
+fxTrailItem	20	curX	f20	PSMTXMultVec writes this frame's position here
+fxTrailItem	24	curY	f24	PSMTXMultVec writes this frame's position here
+fxTrailItem	28	curZ	f28	PSMTXMultVec writes this frame's position here
+fxTrailItem	2C	prevX	f2C	the current position is copied here for the next frame
+fxTrailItem	30	prevY	f30	the current position is copied here for the next frame
+fxTrailItem	34	prevZ	f34	the current position is copied here for the next frame
 fxTrailItem	38	points	f38/unk38	ring buffer of positions
+fxTrailItem	3C	count	f3C	counted up with every point added, up to the maximum
+fxTrailItem	3E	head	f3E	index of the newest point
 fxTrailMulti	0	flags	f0	fxTrailMultiCreate argument; bit 4 no owner
 fxTrailMulti	4	state	unk4	switch of fxTrailMultiTask
 fxTrailMulti	8	owner	f8	the character
@@ -949,6 +983,13 @@ options	C	bgmVolume	unkC	value of the menu row that calls bgmSetVolume
 options	20	moviesSeen	unk20	bit of the movie number, set after a movie
 options	24	unlockedChrs	f24/unk24	bits tested for the hidden characters
 options	28	unlocks2	f28/unk28	bits tested for what is unlocked
+options	30	life	unk30	gameSetLife turns 0 to 7 into the fighters' life
+options	32	winsNeeded	unk32	gameApplyOptions copies it to gameWork.winsNeeded
+options	36	roundTime	unk36	gameApplyOptions copies it to gameWork + 0x60; roundInit turns 0 to 4 into 1200, 2400, 3600, 5400 frames and no limit
+options	3E	chrFlags0	unk3E	gameApplyOptions copies it to player 1's chrFlags
+options	40	chrFlags1	unk40	gameApplyOptions copies it to player 2's chrFlags
+options	42	chrFlags2	unk42	gameApplyOptions copies it to player 3's chrFlags
+options	44	chrFlags3	unk44	gameApplyOptions copies it to player 4's chrFlags
 options	48	rumble0	unk48	nonzero lets controller 1 rumble
 options	4A	rumble1	unk4A	nonzero lets controller 2 rumble
 options	4C	rumble2	unk4C	nonzero lets controller 3 rumble

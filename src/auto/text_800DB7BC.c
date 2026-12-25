@@ -85,11 +85,11 @@ typedef struct E10D8Item {
     char pad0[0x10];
     s32 mtx;
     f32 pos[3];
-    f32 f20, f24, f28;
-    f32 f2C, f30, f34;
+    f32 curX, curY, curZ;
+    f32 prevX, prevY, prevZ;
     f32 *points;
-    s16 f3C;
-    s16 f3E;
+    s16 count;
+    s16 head;
 } E10D8Item;
 typedef struct E10D8Node {
     E10D8Item *item;
@@ -172,12 +172,12 @@ typedef struct E007CItem {
     char pad0[0x10];
     s32 mtx;
     char pos[0xC];
-    f32 f20;
-    f32 f24;
-    f32 f28;
-    f32 f2C;
-    f32 f30;
-    f32 f34;
+    f32 curX;
+    f32 curY;
+    f32 curZ;
+    f32 prevX;
+    f32 prevY;
+    f32 prevZ;
 } E007CItem;
 typedef struct E007CRef {
     char pad[0x108];
@@ -435,17 +435,17 @@ extern void *fxTrailMultiCreate(void *, s32, s32, s32, s32, s32);
 extern u8 *fxTrailBoltCreate(s32, s32, u8 *, s32, s32, s32);
 void *fxTrailParticleCreate(char *, s32, s32, s32);
 typedef struct E7BC {
-    s32 unk0; s32 unk4; struct E7BC *unk8; s32 unkC; s32 unk10;
-    u8 pad14[0x20]; s32 unk34; u8 pad38[0xC]; s32 unk44; s32 unk48;
-    u8 pad4C[8]; s16 unk54; u8 pad56[4]; s16 unk5A; u8 pad5C[4];
-    void *unk60; u8 pad64[8]; f32 unk6C; f32 unk70; s32 unk74;
+    s32 flags; s32 state; struct E7BC *owner; s32 ownerModel; s32 gobj;
+    u8 pad14[0x20]; s32 mtx; u8 pad38[0xC]; s32 points; s32 ids;
+    u8 pad4C[8]; s16 max; u8 pad56[4]; s16 steps; u8 pad5C[4];
+    void *stop; u8 pad64[8]; f32 taper; f32 alpha; s32 fadeTime;
 } E7BC;
 
 static inline E7BC *E7BC_setBuffers(E7BC *p, s32 items) {
     s32 end = items;
-    end += p->unk54 * 0xC;
-    p->unk44 = items;
-    p->unk48 = end;
+    end += p->max * 0xC;
+    p->points = items;
+    p->ids = end;
     return p;
 }
 
@@ -471,26 +471,26 @@ E7BC *fxTrailCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     GObj_SetupGXLink(h, (void *)fxTrailGXProc, 0x14, 0xFF);
     GObj_InitUserData(h, 0x70, (void *)fxTrailFree, p);
     memset(p, 0, 0x78);
-    p->unk0 = arg2;
-    p->unk4 = 0;
+    p->flags = arg2;
+    p->state = 0;
     if (arg0 != NULL) {
-        p->unk8 = (E7BC *)arg0;
-        p->unkC = arg0[0x108 / 4];
+        p->owner = (E7BC *)arg0;
+        p->ownerModel = arg0[0x108 / 4];
     }
-    p->unk10 = h;
-    p->unk34 = arg1;
-    p->unk54 = arg3 * arg4;
-    p->unk5A = arg4;
+    p->gobj = h;
+    p->mtx = arg1;
+    p->max = arg3 * arg4;
+    p->steps = arg4;
     z = 1.0f;
-    p->unk6C = z;
-    p->unk74 = p->unk54;
-    p->unk70 = z;
-    p->unk60 = (u8 *)p + 0x64;
-    if (p->unk8 == NULL) {
-        p->unk0 |= 4;
-        p->unk0 &= ~8;
+    p->taper = z;
+    p->fadeTime = p->max;
+    p->alpha = z;
+    p->stop = (u8 *)p + 0x64;
+    if (p->owner == NULL) {
+        p->flags |= 4;
+        p->flags &= ~8;
     }
-    return E7BC_setBuffers(p, heapAlloc(mainHeap, p->unk54 * 0x10));
+    return E7BC_setBuffers(p, heapAlloc(mainHeap, p->max * 0x10));
 }
 
 static void Trail_VecNormalize(Vec_E1D48 *v, Vec_E1D48 *o) {
@@ -1934,9 +1934,9 @@ s32 fxTrailGlowTask(E007CObj *arg0, u32 arg1) {
     case 1:
         for (n = arg0->list; (u32)n->f0 != 1; n = n->next) {
             E007CItem *it = (E007CItem *)n->f0;
-            it->f2C = it->f20;
-            it->f30 = it->f24;
-            it->f34 = it->f28;
+            it->prevX = it->curX;
+            it->prevY = it->curY;
+            it->prevZ = it->curZ;
             PSMTXMultVec(it->mtx, it->pos, (char *)it + 0x20);
         }
         if (--arg0->delay <= 0) {
@@ -2294,22 +2294,22 @@ s32 fxTrailBoltTask(E10D8Obj *arg0, u32 arg1) {
     switch (arg0->state) {
     case 0:
         for (n0 = arg0->list; (u32)(it = n0->item) != 1; n0 = n0->next) {
-            PSMTXMultVec(it->mtx, it->pos, &it->f20);
-            it->f3C++;
-            it->f3E++;
+            PSMTXMultVec(it->mtx, it->pos, &it->curX);
+            it->count++;
+            it->head++;
         }
         arg0->state = 1;
     case 1:
         for (n1 = arg0->list; (u32)(it = n1->item) != 1; n1 = n1->next) {
             f32 *dst;
-            py = &it->f24;
-            pz = &it->f28;
-            it->f2C = it->f20;
-            it->f30 = *py;
-            it->f34 = *pz;
-            PSMTXMultVec(it->mtx, it->pos, &it->f20);
+            py = &it->curY;
+            pz = &it->curZ;
+            it->prevX = it->curX;
+            it->prevY = *py;
+            it->prevZ = *pz;
+            PSMTXMultVec(it->mtx, it->pos, &it->curX);
             dst = it->points;
-            dst[0] = it->f20;
+            dst[0] = it->curX;
             dst[1] = *py;
             dst[2] = *pz;
         }
@@ -2322,10 +2322,10 @@ s32 fxTrailBoltTask(E10D8Obj *arg0, u32 arg1) {
         E10D8Node *n2;
         for (n2 = arg0->list; (u32)(it2 = n2->item) != 1; n2 = n2->next) {
             fxTrailBoltAddPoint(arg0, it2);
-            it2->f2C = it2->f20;
-            it2->f30 = it2->f24;
-            it2->f34 = it2->f28;
-            PSMTXMultVec(it2->mtx, it2->pos, &it2->f20);
+            it2->prevX = it2->curX;
+            it2->prevY = it2->curY;
+            it2->prevZ = it2->curZ;
+            PSMTXMultVec(it2->mtx, it2->pos, &it2->curX);
         }
         if (arg0->life > -1) {
             if (--arg0->life <= 0) {
