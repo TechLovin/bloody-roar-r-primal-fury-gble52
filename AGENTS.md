@@ -119,7 +119,7 @@ After about four compiles without improvement, release the function with a note:
 | `dolphin/os/OSFont.c`, `dolphin/os/OSMessage.c`, `dolphin/gx/GXDisplayList.c` | whole files now; a few functions left in each |
 | `dolphin/gx/GXLight.c`, `dolphin/gx/GXTexture.c` | whole and linked; their first functions still use raw offsets |
 | `dolphin/mcc/mcc.c`, `dolphin/mcc/fio.c` | written for this game, not imported |
-| in imported files | `DBQueryData`, `OSCheckActiveThreads`, `VIGetNextField`, `PSVECDistance`, `__GXSaveCPUFifoAux`, `GXSetTexCopyDst`, `GXProject`: written for this game, 91–99.99% |
+| in imported files | `DBQueryData`, `OSCheckActiveThreads`, `VIGetNextField`, `__GXSaveCPUFifoAux`, `GXSetTexCopyDst`, `GXProject`: written for this game, 91–99.99% |
 
 To link a finished unit: `Matching` in `configure.py`, then `ninja` must print `OK`. An imported file may hold functions this game lacks; the linker drops them.
 

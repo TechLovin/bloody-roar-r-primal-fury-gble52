@@ -161,8 +161,6 @@ asm f32 PSVECSquareDistance(register Vec* a, register Vec* b) {
 }
 
 f32 PSVECDistance(register Vec* a, register Vec* b) {
-    register f32 half;
-    register f32 three;
     register f32 v0_yz;
     register f32 v1_yz;
     register f32 v0_xy;
@@ -172,6 +170,8 @@ f32 PSVECDistance(register Vec* a, register Vec* b) {
     register f32 rsqrt;
     register f32 n_0;
     register f32 n_1;
+    register f32 half;
+    register f32 three;
 
     asm {
         psq_l v0_yz, 4(a), 0, qr0
@@ -195,7 +195,7 @@ f32 PSVECDistance(register Vec* a, register Vec* b) {
         fnmsubs n_0, n_0, sq_dist, three
         fmuls rsqrt, n_0, n_1
         fsel rsqrt, rsqrt, rsqrt, sq_dist
-        fmuls sq_dist, sq_dist, rsqrt
+        fmuls rsqrt, sq_dist, rsqrt
     }
-    return sq_dist;
+    return rsqrt;
 }
