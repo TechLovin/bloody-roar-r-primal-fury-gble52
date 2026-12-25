@@ -14,14 +14,13 @@
 #include "auto/text_80006680.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/random.h"
+#include "dolphin/arq.h"
 extern char aramRequest[];
 extern s32 aramFileBase;
 extern u32 aramFileAreaSize;
 extern volatile s32 aramFileBusy;
 
-extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
-extern void *memcpy(void *, const void *, u32);
 
 #define LZ_GETBIT(bit) \
     do { \
@@ -244,11 +243,10 @@ char aramRequest[0x20];
 
 /* Copies size bytes from main memory to offset in the ARAM file area and waits for the transfer. */
 static inline void writeAram(void *buf, u32 offset, u32 size) {
-    extern void ARQPostRequest(char *, u32, u32, u32, u32, u32, u32, void (*)(void));
     void *src = buf;
     aramFileBusy = 1;
     DCFlushRange(src, (size + 0x1F) & ~0x1F);
-    ARQPostRequest(aramRequest, 0, 0, 1, (u32)src, aramFileBase + offset, size, aramFileTransferDone);
+    ARQPostRequest((ARQRequest *) aramRequest, 0, 0, 1, (u32)src, aramFileBase + offset, size, (ARQCallback) aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
 }
@@ -411,10 +409,9 @@ static inline char *lookupEntry(char *name) {
 static inline void readEntry(char *e, s32 dst) {
     s32 size = *(s32 *)(e + 0x14);
     s32 offset = *(s32 *)(e + 0x10);
-    extern void ARQPostRequest(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
     aramFileBusy = 1;
     DCInvalidateRange((void *) dst, size);
-    ARQPostRequest(aramRequest, 0, 1, 1, aramFileBase + offset, dst, size, aramFileTransferDone);
+    ARQPostRequest((ARQRequest *) aramRequest, 0, 1, 1, aramFileBase + offset, dst, size, (ARQCallback) aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
 }
@@ -430,10 +427,9 @@ u32 aramFileRead(char *name, s32 dst) {
 
 /* Copies size bytes at offset in the ARAM file area to main memory and waits for the transfer. */
 static inline void readAram(s32 offset, s32 dst, s32 size) {
-    extern void ARQPostRequest(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
     aramFileBusy = 1;
     DCInvalidateRange((void *) dst, size);
-    ARQPostRequest(aramRequest, 0, 1, 1, aramFileBase + offset, dst, size, aramFileTransferDone);
+    ARQPostRequest((ARQRequest *) aramRequest, 0, 1, 1, aramFileBase + offset, dst, size, (ARQCallback) aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
 }
@@ -449,20 +445,18 @@ s32 aramFileReadSize(s32 arg, s32 arg1, s32 arg2, s32 arg3) {
 
 /* Copies size bytes from main memory to offset in the ARAM file area and waits for the transfer. */
 static inline void writeAramReq(char *req, s32 offset, s32 src, s32 size) {
-    extern void ARQPostRequest(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
     aramFileBusy = 1;
     DCFlushRange((void *) src, (size + 0x1F) & ~0x1F);
-    ARQPostRequest(req, 0, 0, 1, src, aramFileBase + offset, size, aramFileTransferDone);
+    ARQPostRequest((ARQRequest *) req, 0, 0, 1, src, aramFileBase + offset, size, (ARQCallback) aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
 }
 
 /* readAram with the caller's ARQ request. */
 static inline void readAramReq(char *req, s32 offset, s32 dst, s32 size) {
-    extern void ARQPostRequest(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
     aramFileBusy = 1;
     DCInvalidateRange((void *) dst, size);
-    ARQPostRequest(req, 0, 1, 1, aramFileBase + offset, dst, size, aramFileTransferDone);
+    ARQPostRequest((ARQRequest *) req, 0, 1, 1, aramFileBase + offset, dst, size, (ARQCallback) aramFileTransferDone);
     while (aramFileBusy != 0) {
     }
 }

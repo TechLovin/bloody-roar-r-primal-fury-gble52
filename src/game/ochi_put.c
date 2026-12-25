@@ -428,7 +428,6 @@ void viewCamGetUp(s32 arg0, void *arg1) {
 void viewCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
     typedef struct { f32 x, y, z; } V3f;
     extern V3f viewCamUp;
-    f32 acosf(f32);
     f32 mtx[3][4];
     V3f dir;
     V3f axis;
@@ -589,7 +588,6 @@ static inline s32 debugCam_getHeading(s32 cobj) {
 }
 
 void viewCamUpdate(s32 arg0) {
-    f32 acosf(f32);
     DebugCam *cam;
     s32 cobj;
 #define STICK_X (*(f32 *)(padStates + 0xC))

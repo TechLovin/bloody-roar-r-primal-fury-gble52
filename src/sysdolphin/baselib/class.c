@@ -5,6 +5,7 @@
 #include "sysdolphin/baselib/hash.h"
 #include "sysdolphin/baselib/memory.h"
 #include "dolphin/os.h"
+#include "string.h"
 extern s32 classMemoryTableSize;
 extern void **classMemoryTable;
 
@@ -28,7 +29,6 @@ typedef struct PoolHdr {
 } PoolHdr;
 typedef struct S5AF0C { u8 pad[0x10]; s16 id; u8 pad2[0xE]; u32 cur; u32 max; } S5AF0C;
 extern s32 *tbl;
-extern void *memcpy(void *, const void *, u32);
 typedef struct F8015 { void (**vt)(void); u32 flags; void *library_name; void *class_name; s16 obj_size; s16 info_size; struct F8015 *parent; struct F8015 *next; struct F8015 *child; int nb_exist; int nb_peak; } F8015;
 
 typedef struct HSD_ClassInfo {
@@ -47,7 +47,6 @@ extern u8 lbl_801FF358;
 extern char lbl_801A7728[];
 extern char lbl_801A765C[];
 extern char lbl_801A7694[];
-extern void *memcpy(void *, const void *, unsigned long);
 void hsdInitClassInfo(void *arg0, void *arg1, void *a, void *b, int w, int h) {
     F8015 *parent = arg1;
     F8015 *self = arg0;

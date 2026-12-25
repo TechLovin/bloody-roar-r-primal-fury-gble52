@@ -61,6 +61,7 @@ void* OSGetArenaHi(void);
 void* OSGetArenaLo(void);
 void OSSetArenaHi(void* newHi);
 void OSSetArenaLo(void* newLo);
+void* OSAllocFromArenaLo(u32 size, u32 align);
 
 /* OSMemory.c */
 u32 OSGetPhysicalMemSize(void);
@@ -101,6 +102,7 @@ void OSPanic(const char* file, int line, const char* msg, ...);
 #include <dolphin/os/OSException.h>
 #include <dolphin/os/OSFont.h>
 #include <dolphin/os/OSInterrupt.h>
+#include <dolphin/os/OSMessage.h>
 #include <dolphin/os/OSReset.h>
 #include <dolphin/os/OSResetSW.h>
 #include <dolphin/os/OSRtc.h>

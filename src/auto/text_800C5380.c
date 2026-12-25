@@ -29,6 +29,7 @@
 #include "stdio.h"
 #include "string.h"
 #include "auto/text_80006680.h"
+#include "math.h"
 extern char lbl_80198EC0[];
 extern char lbl_801FEE6C[4];
 extern char lbl_801FEE84[4];
@@ -55,8 +56,6 @@ static inline void unlink_node_85D0(void **p)
     next[1] = prev;
 }
 
-extern f32 cos(f32);
-extern f32 sin(f32);
 typedef struct C91Item { u32 flags; u8 pad4[0x34]; void *arg; void (*func)(void *); } C91Item;
 typedef struct C91Node { C91Item *item; void *unk4; struct C91Node *next; } C91Node;
 typedef struct C91List { u8 pad0[0xC]; C91Node *head; s32 count; s32 cur; } C91List;
@@ -160,7 +159,6 @@ static inline s32 eobj_check3(EObj *o) {
     return r;
 }
 
-void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 s32 poolCreate(s32 arg0, s32 arg1);
@@ -182,7 +180,6 @@ typedef struct Obj75D4 {
 } Obj75D4;
 void modelUpdate(EOwner *p);
 extern s32 gobjGetRenderPass(s32);
-extern void *memset(void *, int, u32);
 extern s32 *gobjPLinkHeads;
 extern f32 lbl_80201300;
 typedef struct PadEntry {
@@ -832,8 +829,6 @@ HSD_CObjDesc fxViewCamDesc = {
 };
 
 extern char lbl_801FEE10;
-extern f32 cos(f32);
-extern f32 sin(f32);
 extern f32 lbl_80201320;
 extern f32 lbl_80201324;
 void fxViewCamCreate(void) {
@@ -883,8 +878,6 @@ void fxViewCamUpdate(u8 *arg0) {
     extern f32 lbl_80201368;
     extern f32 lbl_8020136C;
     extern f64 pow(f32, f64);
-    extern f32 cos(f32);
-    extern f32 sin(f32);
     f32 v[3];
     f32 pad[5];
     f32 speed;
@@ -1114,7 +1107,6 @@ void fxViewFileCreate(void) {
     extern char lbl_80199848[];
     extern char lbl_801FEE38;
     void *heapAlloc(void *, s32);
-    void *memset(void *, s32, u32);
     s32 fxViewFileUpdate();
     char *p = heapAlloc(mainHeap, 0x2D0);
     fxViewAddControl(0, "EFFECT_VIEW", p, fxViewFileUpdate, fxViewFileFree);
@@ -1134,9 +1126,6 @@ s32 fxViewFileUpdate(FileMenu *menu) {
     extern char lbl_801FEE58[8];
     extern char lbl_801FEE60[4];
     extern f64 pow(f64, f64);
-    extern s32 DVDOpenDir(void *, void *);
-    extern s32 DVDReadDir(void *, void *);
-    extern void DVDCloseDir(void *);
     DVDDir dir;
     DVDDirEntry entry;
     char path[0x78];

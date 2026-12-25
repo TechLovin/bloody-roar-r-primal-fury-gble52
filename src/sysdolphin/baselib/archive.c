@@ -42,7 +42,6 @@ typedef struct RelocFile {
     u32 flags;
     u8 *base;
 } RelocFile;
-extern void *memcpy(void *, const void *, u32);
 typedef struct PoolEnt { s32 id; s32 off; } PoolEnt;
 typedef struct PoolA {
     u8 pad0[4];

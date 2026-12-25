@@ -97,6 +97,14 @@ static inline double fabs(double f)
 double frexp(double x, int* exponent);
 float fabsf__Ff(float);
 float tanf(float x);
+/* This MSL names the float versions of these without an f. */
+float sin(float x);
+float cos(float x);
+float atan(float x);
+float atan2(float y, float x);
+float asinf(float x);
+float acosf(float x);
+float expf(float x);
 float cos__Ff(float x);
 float sin__Ff(float x);
 float cosf(float x);

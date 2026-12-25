@@ -9,10 +9,9 @@
 #include "game/d_put.h"
 #include "game/mc_main.h"
 #include "auto/text_8000984C.h"
+#include "string.h"
 
 void primAddSprite(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
-extern void *memcpy(void *, const void *, unsigned long);
-extern void *memcpy(void *, const void *, u32);
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
@@ -96,10 +95,6 @@ typedef struct Glob800897FC {
 extern Glob800897FC gameWork;
 extern u32 padAll[];
 extern u8 sysWork[];
-void *memset(void *, int, unsigned long);
-void *memcpy(void *, const void *, unsigned long);
-void *memcpy(void *, const void *, unsigned long);
-extern void *memset(void *, int, u32);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 

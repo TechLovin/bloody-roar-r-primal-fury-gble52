@@ -7,6 +7,7 @@
 #include "sysdolphin/baselib/random.h"
 #include "stdlib.h"
 #include "auto/text_80006680.h"
+#include "math.h"
 
 u32 mtState[624 + 1];
 extern s32 mtLeft;
@@ -75,7 +76,6 @@ u32 reloadMT(void) {
     return s1 ^ (s1 >> 18);
 }
 
-extern f32 sin(f32);
 
 void viewSpeedTest(void) {
     s32 i;

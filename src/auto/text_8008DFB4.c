@@ -120,7 +120,6 @@ void seSetModelSounds(s32 arg0) {
 }
 
 s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 ARAlloc(s32);
     extern char sndAramBlocks[];
     extern u8 lbl_801ACD50[0x100];
     extern s32 sndFlags;

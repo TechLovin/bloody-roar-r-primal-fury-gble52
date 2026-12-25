@@ -13,6 +13,7 @@
 #include "auto/text_800B083C.h"
 #include "game/d_put.h"
 #include "auto/text_80006680.h"
+#include "string.h"
 extern u8 scrHandlers[];
 
 typedef struct Fn6D1D8Slot {
@@ -51,12 +52,10 @@ extern void scrInit(Obj6D *, s32, s32, s32);
 extern s32 scrTask();
 extern int heapAlloc();
 extern u8 sysWork[];
-void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
 extern u8 padStates[];
-extern void *memset(void *, int, u32);
 extern u8 videoConfig[];
 s32 unlockRun(s32 unused0) {
     u8 *gp = (u8 *)&gameWork;

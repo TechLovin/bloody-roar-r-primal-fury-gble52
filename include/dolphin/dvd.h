@@ -151,6 +151,10 @@ BOOL DVDCancelAllAsync(DVDCBCallback callback);
 DVDDiskID* DVDGetCurrentDiskID(void);
 BOOL DVDCheckDisk(void);
 
+BOOL DVDOpenDir(char* dirName, DVDDir* dir);
+BOOL DVDReadDir(DVDDir* dir, DVDDirEntry* dirent);
+BOOL DVDCloseDir(DVDDir* dir);
+
 #ifdef __cplusplus
 }
 #endif

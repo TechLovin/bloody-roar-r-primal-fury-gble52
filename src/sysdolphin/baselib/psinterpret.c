@@ -8,8 +8,10 @@
 #include "sysdolphin/baselib/pslist.h"
 #include "sysdolphin/baselib/random.h"
 extern f32 lbl_80201EF4;
+#include "dolphin/gx.h"
+#include "dolphin/mtx.h"
+#include "math.h"
 
-extern f32 atan2(f32, f32);
 extern f32 lbl_80201EF0;
 extern f32 lbl_80201EF8;
 extern f32 lbl_80201EFC;
@@ -17,13 +19,6 @@ extern f64 lbl_80201F00;
 extern f64 lbl_80201F08;
 extern f64 lbl_80201F10;
 extern f64 lbl_80201F18;
-typedef f32 Mtx[3][4];
-typedef struct Vec {
-    f32 x, y, z;
-} Vec;
-typedef struct GXColor {
-    u8 r, g, b, a;
-} GXColor;
 
 typedef struct HSD_JObj {
     void *class_info;
@@ -177,8 +172,6 @@ typedef struct PoolNode {
     int unk8;
     int unkC;
 } PoolNode;
-f32 cos(f32);
-f32 sin(f32);
 
 static inline E2 *psNextParticle(E2 *pp) {
     return pp->next;
@@ -262,14 +255,12 @@ void psUpdateParticleJObj(void *arg0) {
 
 extern double __frsqrte(double);
 
-#define M_PI 3.141592653589793
-
 static inline f32 ps_fabsf(f32 v) {
     *(u32 *)&v &= 0x7FFFFFFF;
     return v;
 }
 
-static inline f32 sqrtf(f32 x) {
+static inline f32 ps_sqrtf(f32 x) {
     volatile f32 y;
     if (x > 0.0f) {
         f64 guess = __frsqrte((f64) x);
@@ -313,7 +304,7 @@ void psSpreadVelocity(HSD_Particle *pp, f32 angle) {
     }
     sy = sin(ry);
     cy = cos(ry);
-    speed = sqrtf(vx * vx + vy * vy + vz * vz);
+    speed = ps_sqrtf(vx * vx + vy * vy + vz * vz);
     vz = 2.0 * (M_PI * HSD_Randf());
     theta = angle;
     r = speed * sin(theta);
@@ -336,8 +327,6 @@ extern psFloatBuf psReadBuffer;
                     /* user callbacks */
 extern s32 *lbl_801FC678[64];               /* reference numbers of each bank */
 extern HSD_psTexGroup **psTexBanks[64];
-
-extern f32 tanf(f32);
 extern void *psStartParticleSub(void *, s32, s32, s32, s32);
 extern void *psStartGenerator(s32, s32, s32);
 extern void psSetPointJObj(s32, void *);
@@ -513,12 +502,12 @@ static inline void psTurnToJObj(HSD_Particle *pp, HSD_JObj *jobj) {
     xx = pp->vel.x * pp->vel.x;
     yy = pp->vel.y * pp->vel.y;
     zz = pp->vel.z * pp->vel.z;
-    speed = sqrtf(xx + yy + zz);
+    speed = ps_sqrtf(xx + yy + zz);
     dist = dx * dx + dy * dy + dz * dz;
     if (0.0f == dist) {
         return;
     }
-    speed /= sqrtf(dist);
+    speed /= ps_sqrtf(dist);
     pp->vel.x = dx * speed;
     pp->vel.y = dy * speed;
     pp->vel.z = dz * speed;
@@ -1176,7 +1165,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     xx = pp->vel.x * pp->vel.x;
                     yy = pp->vel.y * pp->vel.y;
                     zz = pp->vel.z * pp->vel.z;
-                    len = sqrtf(xx + yy + zz);
+                    len = ps_sqrtf(xx + yy + zz);
                     if (len > 1e-10f) {
                         speed /= len;
                         pp->vel.x *= speed;

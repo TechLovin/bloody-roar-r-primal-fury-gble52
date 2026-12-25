@@ -7,8 +7,6 @@
 #include "auto/text_80006680.h"
 #include "game/hvqm_player.h"
 
-extern void *memcpy(void *, const void *, unsigned long);
-extern void *memcpy(void *, const void *, u32);
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
@@ -36,17 +34,15 @@ static char hvqmReadName[0x40];
 
 void hvqmReadDone(s32 arg0) {
     extern char hvqmReadDoneQueue[];
-    void OSSendMessage(char *, s32, s32);
     if (arg0 == -1) {
-        OSSendMessage(hvqmReadDoneQueue, 4, 0);
+        OSSendMessage((OSMessageQueue *) hvqmReadDoneQueue, (OSMessage) 4, 0);
     } else {
-        OSSendMessage(hvqmReadDoneQueue, 1, 0);
+        OSSendMessage((OSMessageQueue *) hvqmReadDoneQueue, (OSMessage) 1, 0);
     }
 }
 
 s32 hvqmReadCopy(void *dst, s32 off, s32 size) {
     extern char hvqmReadOSThread[];
-    void *memcpy(void *, const void *, u32);
     char *b = hvqmReadOSThread;
     u8 *base = hvqmWork;
     u8 *e;
@@ -71,7 +67,6 @@ s32 hvqmReadCopy(void *dst, s32 off, s32 size) {
 s32 hvqmReadRelease(s32 arg0) {
     extern char hvqmReadOSThread[];
     extern s32 hvqmReadPos;
-    void OSSendMessage(void *, s32, s32);
     char *b = hvqmReadOSThread;
     u8 *base = hvqmWork;
     u8 *e;
@@ -85,7 +80,7 @@ s32 hvqmReadRelease(s32 arg0) {
             *(u16 *)(e + 0x10) = 0;
             hvqmReadPos += arg0;
             OSUnlockMutex((OSMutex *) (b + 0x1370));
-            OSSendMessage(b + 0x1310, 3, 1);
+            OSSendMessage((OSMessageQueue *) (b + 0x1310), (OSMessage) 3, 1);
             return 1;
         }
     }
@@ -103,8 +98,6 @@ void hvqmReadThread(void) {
     extern s32 hvqmReadNext;
     extern s32 hvqmReadLength;
     extern u8 *hvqmReadFile;
-    void OSSendMessage();
-    s32 OSReceiveMessage(void *, void *, s32);
     char *b = hvqmReadOSThread;
     u8 *p = hvqmWork;
     s32 sp;
@@ -131,10 +124,10 @@ void hvqmReadThread(void) {
     OSUnlockMutex((OSMutex *) (b + 0x1370));
     r28 = hvqmReadLength;
     r27 = (hvqmReadLength + 0x1F) & ~0x1F;
-    OSSendMessage(b + 0x1310, 0, 1);
+    OSSendMessage((OSMessageQueue *) (b + 0x1310), 0, 1);
     r26 = 0;
     for (;;) {
-        OSReceiveMessage(b + 0x1310, &sp, 1);
+        OSReceiveMessage((OSMessageQueue *) (b + 0x1310), (OSMessage *) &sp, 1);
         switch (sp) {
         case 3:
             break;
@@ -143,7 +136,7 @@ void hvqmReadThread(void) {
             *(u16 *)(p + 0x158) = *(u16 *)(p + 0x158) + 1;
             r28 = hvqmReadLength;
             r27 = (hvqmReadLength + 0x1F) & ~0x1F;
-            OSSendMessage(b + 0x1310, 0, 1);
+            OSSendMessage((OSMessageQueue *) (b + 0x1310), 0, 1);
             break;
         case 0:
             OSLockMutex((OSMutex *) (b + 0x1370));
@@ -155,7 +148,7 @@ void hvqmReadThread(void) {
                 *(u16 *)(e + 0x10) = 1;
                 *(u16 *)(e + 0x12) = *(u16 *)(p + 0x158);
             } else {
-                OSSendMessage(b + 0x1310, 2, 1);
+                OSSendMessage((OSMessageQueue *) (b + 0x1310), (OSMessage) 2, 1);
             }
             OSUnlockMutex((OSMutex *) (b + 0x1370));
             break;
@@ -169,19 +162,19 @@ void hvqmReadThread(void) {
             *(u16 *)(e + 0x10) = 2;
             OSUnlockMutex((OSMutex *) (b + 0x1370));
             if (r28 <= 0) {
-                OSSendMessage(b + 0x1310, 5, 1);
+                OSSendMessage((OSMessageQueue *) (b + 0x1310), (OSMessage) 5, 1);
             } else {
-                OSSendMessage(b + 0x1310, 0, 1);
+                OSSendMessage((OSMessageQueue *) (b + 0x1310), 0, 1);
             }
             break;
         case 2:
-            OSReceiveMessage(b + 0x1310, &sp, 1);
+            OSReceiveMessage((OSMessageQueue *) (b + 0x1310), (OSMessage *) &sp, 1);
             if (sp == 3) sp = 0;
-            OSSendMessage(b + 0x1310, sp, 1);
+            OSSendMessage((OSMessageQueue *) (b + 0x1310), (OSMessage) sp, 1);
             break;
         case 4:
             hvqmReadStatus = 1;
-            while (OSReceiveMessage(b + 0x1310, &sp, 1) != 0) {}
+            while (OSReceiveMessage((OSMessageQueue *) (b + 0x1310), (OSMessage *) &sp, 1) != 0) {}
             break;
         default:
             OSPanic(lbl_8019E298, 0x195, lbl_8019E2A8);
@@ -207,7 +200,6 @@ s32 hvqmRead(u8 *arg0, s32 arg1) {
     extern s32 hvqmReadNext;
     extern s32 hvqmReadPos;
     extern s32 hvqmReadLength;
-    void OSSendMessage(void *, s32, s32);
     char *b = hvqmReadOSThread;
     u8 *p = hvqmWork;
     s32 left, n, off;
@@ -226,7 +218,7 @@ s32 hvqmRead(u8 *arg0, s32 arg1) {
             e += 0x14;
         }
         OSUnlockMutex((OSMutex *) (b + 0x1370));
-        OSSendMessage(b + 0x1310, 3, 1);
+        OSSendMessage((OSMessageQueue *) (b + 0x1310), (OSMessage) 3, 1);
     }
     left = arg1;
     off = hvqmReadNext;
@@ -252,7 +244,6 @@ s32 hvqmReadStop(void) {
     void OSCancelThread();
     void DVDClose(s32);
     void heapFree(void *, s32);
-    s32 OSReceiveMessage(void *, void *, s32);
     s32 sp, pad;
     if (hvqmWork == 0) {
         return 0;
@@ -263,14 +254,13 @@ s32 hvqmReadStop(void) {
     hvqmReadBlocks = 0;
     hvqmReadBuffer = 0;
     hvqmReadFile = 0;
-    while (OSReceiveMessage(hvqmReadDoneQueue, &sp, 0) != 0) {}
+    while (OSReceiveMessage((OSMessageQueue *) hvqmReadDoneQueue, (OSMessage *) &sp, 0) != 0) {}
     return 1;
 }
 
 void *hvqmReadStart(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void heapFree(void *, u32);
     extern void *heapAlloc(void *, s32);
-    extern s32 OSReceiveMessage(void *, void *, s32);
     extern s32 DVDOpen(s32, s32);
     extern u32 hvqmReadBuffer;
     extern s32 hvqmReadBlockSize;
@@ -301,7 +291,7 @@ void *hvqmReadStart(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
         hvqmReadBuffer = 0;
         return 0;
     }
-    while (OSReceiveMessage(hvqmReadDoneQueue, &msg, 0) != 0) {
+    while (OSReceiveMessage((OSMessageQueue *) hvqmReadDoneQueue, (OSMessage *) &msg, 0) != 0) {
     }
     *(s16 *)((char *)arg0 + 0x158) = 0;
     hvqmReadStatus = 0;
@@ -317,14 +307,13 @@ void *hvqmReadStart(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 void hvqmReadInit(void) {
-    void OSInitMessageQueue(void *, void *, s32);
     extern char hvqmReadOSThread[];
     extern s32 hvqmReadBuffer;
     extern s32 hvqmReadFile;
     hvqmReadBuffer = 0;
     hvqmReadBlocks = 0;
     hvqmReadFile = 0;
-    OSInitMessageQueue(hvqmReadOSThread + 0x1310, hvqmReadOSThread + 0x1330, 0x10);
+    OSInitMessageQueue((OSMessageQueue *) (hvqmReadOSThread + 0x1310), (OSMessage *) (hvqmReadOSThread + 0x1330), 0x10);
     OSInitMutex((OSMutex *) (hvqmReadOSThread + 0x1370));
 }
 

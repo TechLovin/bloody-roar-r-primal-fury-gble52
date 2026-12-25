@@ -18,6 +18,7 @@
 #include "game/gl_shad.h"
 #include "stdio.h"
 #include "auto/text_8000984C.h"
+#include "string.h"
 extern s32 lbl_801FE110;
 
 typedef struct { u8 pad0[0x18]; s32 f18; } T18;
@@ -30,7 +31,6 @@ typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
 typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
-void *memset(void *, int, unsigned long);
 
 struct EOwner;
 void modelUpdate(EOwner *p);
@@ -39,7 +39,6 @@ extern PadInput8003B800 padStates[];
 typedef struct Player8003B800 { u16 flags; s16 f2; s16 index; s16 state; s32 f8; s32 color; s32 f10; s32 playTime; s32 stateTime; u8 pad1C[0x154]; } Player8003B800;
 typedef struct Game8003B800 { s32 flags; u8 pad4[8]; s32 phase; s32 mode; u8 pad14[0x90]; Player8003B800 players[4]; } Game8003B800;
 extern void playerUpdate();
-extern void *memset(void *, int, u32);
 typedef struct F3A254Sub { char pad[0x2C4]; char *unk2C4; } F3A254Sub;
 typedef struct F3A254Obj {
     char pad0[0x38]; F3A254Sub *unk38; char pad3C[0x6C]; f32 a8; char padAC[0xC]; f32 b8; char padBC[0xC]; f32 c8;
@@ -740,7 +739,6 @@ void chrInitWork(s32 *p, s16 *q, s32 arg2, s32 unused3) {
 }
 
 void *chrCreateForPlayer(s16 *arg0, s32 arg1) {
-    extern void *memset(void *, int, u32);
     u8 sp10[0x100];
     u8 *r31;
     u8 *r30;
@@ -776,7 +774,6 @@ void *chrCreateForPlayer(s16 *arg0, s32 arg1) {
 }
 
 void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    extern void *memset(void *, int, u32);
     u8 sp24[0x100];
     u8 *r24;
     u8 *r23;

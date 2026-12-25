@@ -28,9 +28,7 @@ extern s16 fileAccessMode;
 extern s32 lbl_801FF4A8;
 extern u32 randState;
 
-extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
-extern void *memcpy(void *, const void *, u32);
 
 #define LZ_GETBIT(bit) \
     do { \

@@ -14,6 +14,7 @@
 #include "stdio.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8004A6F8.h"
+#include "string.h"
 extern u8 saveData[];
 
 typedef struct { u16 f[25]; } Rec64130;
@@ -75,8 +76,6 @@ typedef struct Menu69DF4 {
     char pad84[0x134 - 0x84];
     s32 sel134;
 } Menu69DF4;
-extern void *memcpy(void *, const void *, unsigned long);
-extern void *memcpy(void *, const void *, u32);
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
@@ -229,8 +228,6 @@ static inline s32 placeSlots(O65 **items, s32 first, Lbl80178CE8 *tbl) {
     return 0;
 }
 
-void *memcpy(void *, const void *, unsigned long);
-void *memcpy(void *, const void *, unsigned long);
 extern u8 padStates[];
 
 /* one line of a time ranking: rank, name, character, minutes, seconds, hundredths */

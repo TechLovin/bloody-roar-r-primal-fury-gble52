@@ -167,7 +167,6 @@ void fightCamGetUp(s32 arg0, void *arg1) {
 void fightCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
     typedef struct { f32 x, y, z; } V3f;
     extern V3f fightCamUp;
-    f32 acosf(f32);
     f32 mtx[3][4];
     V3f dir;
     V3f axis;

@@ -14,6 +14,8 @@
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
 #include "sysdolphin/baselib/object.h"
+#include "math.h"
+#include "string.h"
 extern char hsdJObj[];
 extern char lbl_801A67E8[];
 extern char lbl_801A681C[];
@@ -45,7 +47,6 @@ static inline u8 *findChild8014C83C(u8 *self, u32 kind) {
     return NULL;
 }
 
-extern f32 acosf(f32);
 extern f32 lbl_80201C18;
 extern f32 lbl_80201C1C;
 extern u8 lbl_8017B300[];
@@ -257,7 +258,6 @@ typedef struct Obj58 { void **vt; struct Obj58 *next; u8 pad[0xC]; u32 flags; st
 typedef struct R858 { char pad0[4]; u16 cnt; } R858;
 typedef struct O858 { char pad0[0x10]; R858 *res; u32 flags; s32 dobj; char pad1[0x64]; s32 robj; } O858;
 typedef struct E858 { char pad0[8]; u32 id; s32 next; s32 dobjdesc; char pad1[0x28]; s32 robjdesc; } E858;
-extern void *memcpy(void *, const void *, u32);
 typedef struct N155 { struct N155 *next; unsigned key; int val; } N155;
 extern u8 lbl_801A68DC[];
 typedef struct Nd { u8 pad0[8]; struct Nd *next; struct Nd *parent; struct Nd *child; u32 flags; s32 val; } Nd;

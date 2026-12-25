@@ -13,8 +13,6 @@
 #include "dolphin/os.h"
 #include "math.h"
 
-f32 cos(f32);
-f32 sin(f32);
 void setVtxDesc(s32 arg0) {
     GXClearVtxDesc();
     switch (arg0) {                                 /* irregular */
@@ -54,9 +52,6 @@ static inline f32 absf(f32 x) {
 }
 
 void calcTornadoLastPos(u8 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
-    f32 tanf(f32);
-    f32 cos(f32);
-    f32 sin(f32);
     f32 dz, mag, sx, dy, c0, c1, s0, s1, b, t5, t6;
     u8 *p;
 
@@ -268,8 +263,6 @@ extern GXColor psTevColor1;  /* TEVREG1 */
 extern GXColor psTevColor2;  /* TEVREG2 */
 extern GXPosNrmMtx psCurrentMtx; /* current matrix */
 
-extern f32 atan2(f32, f32);
-extern double __frsqrte(double);
 extern void particleSort(s32, HSD_Particle **, HSD_Particle **);
 extern void HSD_FogSet(void *);
 extern u8 *HSD_LObjGetActiveByID(s32);

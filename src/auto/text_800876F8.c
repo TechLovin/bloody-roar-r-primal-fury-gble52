@@ -20,12 +20,11 @@
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/mtx.h"
+#include "string.h"
 extern char lbl_80187508[];
 
 extern u32 padAll[];
 extern u8 sysWork[];
-void *memset(void *, int, unsigned long);
-extern void *memset(void *, int, u32);
 s32 menuTestRun() {
     u8 *g;
     s32 *cnt;

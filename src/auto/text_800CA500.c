@@ -19,6 +19,7 @@
 #include "dolphin/mtx.h"
 #include "auto/text_8000984C.h"
 #include "game/eft_main.h"
+#include "string.h"
 extern char btlHitWork[];
 extern s32 **fxModelPool;
 extern s32 **fxScriptPool;
@@ -51,8 +52,6 @@ static inline void fl_push(s32 **head, s32 *n) {
 
 typedef struct D7DE4Obj { u8 pad0[0x20]; u8 *f20; } D7DE4Obj;
 
-extern void *memcpy(void *, const void *, unsigned long);
-extern void *memcpy(void *, const void *, u32);
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
@@ -185,13 +184,9 @@ extern GSt gameWork;
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern u32 padAll[];
 extern u8 sysWork[];
-void *memset(void *, int, unsigned long);
 s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
 f32 colFindDeepest(LstHead *arg0, void *arg1);
 void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
-void *memcpy(void *, const void *, unsigned long);
-void *memcpy(void *, const void *, unsigned long);
-extern void *memset(void *, int, u32);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
@@ -201,8 +196,6 @@ s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
 extern void psStartParticle(s32, s32, s32);
 u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void *taskCreateFromPool(s32, void *, s32);
-    extern void *memset(void *, int, u32);
-    extern void *memcpy(void *, const void *, u32);
     extern char lbl_8019A940[];
     FxTree *trees[8];
     FxOwner *obj;
@@ -273,7 +266,6 @@ fail:
 
 u8 *fxCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void *taskCreateFromPool(s32, void *, s32);
-    extern void *memset(void *, s32, u32);
     s32 i;
     FxOwner *obj;
 
@@ -317,7 +309,6 @@ fail:
 
 s32 fxSetModel(FxOwner *obj, s32 arg1, u32 arg2) {
     extern char lbl_8019A940[];
-    extern void *memcpy(void *, const void *, u32);
     FxTree *tree;
     s32 i;
 

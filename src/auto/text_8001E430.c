@@ -18,6 +18,7 @@
 #include "auto/text_8008DFB4.h"
 #include "sysdolphin/baselib/random.h"
 #include "auto/text_8000984C.h"
+#include "string.h"
 extern s32 chrNextAction;
 extern s32 chrNextCommand;
 extern s32 cmdDirHeld;
@@ -27,8 +28,6 @@ extern s32 cmdRecent;
 
 #define F5A4(t, o) (*(t *)(a + (o)))
 
-extern void *memcpy(void *, const void *, unsigned long);
-extern void *memcpy(void *, const void *, u32);
 typedef struct S1FCFC { u8 pad0[0x120]; u32 actionFlags; u32 stateFlags; u8 pad128[0xC]; u32 effectFlags; u8 pad138[0xE0]; s32 rate; u8 pad21C[0x7C]; s32 downTime; u8 pad29C[0xD2]; u16 padHeld; u16 padPressed; u16 pad372; u16 pad374; u16 padRecent; } S1FCFC;
 
 #define PF(o, t) (*(t *)(p + (o)))

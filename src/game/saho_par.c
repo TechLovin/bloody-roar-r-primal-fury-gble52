@@ -18,6 +18,7 @@
 #include "sysdolphin/baselib/state.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000984C.h"
+#include "string.h"
 
 typedef struct PoolEnt { s32 a; f32 *p; f32 x, y, z; } PoolEnt;
 typedef struct ParVec { f32 x, y, z; } ParVec;
@@ -34,11 +35,9 @@ typedef struct BndC { u8 p0[0x20]; u8 *f20; u8 p24[0x64]; BndD *f88; u8 p8c[4]; 
 extern int heapAlloc();
 typedef struct { int pad; int state; } St588;
 extern u8 sysWork[];
-void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
-extern void *memset(void *, int, u32);
 void parInit(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 parActive;
     extern s32 *parTaskWork;
@@ -47,7 +46,6 @@ void parInit(s32 arg0, s32 arg1, s32 arg2) {
     M2C_UNK psStartGeneratorJObj();
     M2C_UNK psSetTargetJObj();
     M2C_UNK parTask();
-    void *memset(void *, s32, u32);
     parActive = 1;
     psInit(arg0);
     psInitGenerators(arg1);
@@ -336,7 +334,6 @@ void fxCamCreate(void) {
     s32 n;
     M2C_UNK GObj_SetupGXLinkMax(void *, void *, s32);
     void *heapAlloc(void *, s32);
-    void *memset(void *, s32, u32);
     a = (s32 *) GObj_Create(0xA06E, 0xA, 0);
     n = (s32) HSD_CObjLoadDesc((void **) fxCamDesc);
     gobjSetObj((u8 *) a, gobjKindCObj, n);

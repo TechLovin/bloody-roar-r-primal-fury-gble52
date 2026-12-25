@@ -24,8 +24,6 @@ extern void *mcBuffer;
 
 typedef struct Ctx2FE4 { s32 state; s32 unk4; s16 sel; s16 pad; } Ctx2FE4;
 typedef struct SaveCtx { s32 state; s32 pad4; s16 timer; s16 padA; s32 padC[3]; s32 count; } SaveCtx;
-extern void *memcpy(void *, const void *, unsigned long);
-extern void *memcpy(void *, const void *, u32);
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
@@ -41,13 +39,9 @@ typedef struct RelocPair { RelocA *a; RelocB *b; } RelocPair;
 typedef struct RelocHdr2 { u32 magic; u32 count; RelocPair *table; } RelocHdr2;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern int heapAlloc();
-void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
-void *memcpy(void *, const void *, unsigned long);
-void *memcpy(void *, const void *, unsigned long);
-extern void *memset(void *, int, u32);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
@@ -202,7 +196,6 @@ void *mcGetStat(s32 arg0) {
 }
 
 s32 mcMount(s32 arg0) {
-    extern s32 CARDMountAsync(s32, u32, s32, s32);
     extern s32 mcDetachCallbacks[2];
     extern s32 mcSlotState[2];
     extern s32 mcErrors[2];
@@ -216,7 +209,7 @@ s32 mcMount(s32 arg0) {
     if (mcWorkAreas[arg0] != 0U) {
         do {
             if (var_r25 != 0) {
-                var_r26 = CARDMountAsync(arg0, mcWorkAreas[arg0], mcDetachCallbacks[arg0], 0);
+                var_r26 = CARDMountAsync(arg0, (void *) mcWorkAreas[arg0], (CARDCallback) mcDetachCallbacks[arg0], 0);
             } else {
                 var_r26 = CARDGetResultCode(arg0);
             }
@@ -1296,7 +1289,6 @@ int mcRunStartup(s32 arg0) {
     extern s32 mcStepSave(void *, s32, s32 *, void *);
     extern s32 mcStepCreate(void *, s32, s32 *, void *);
     extern s32 mcStepStartupError(void *, s32, s32 *);
-    extern void *memset(void *, int, u32);
     typedef struct { s32 state; s32 pad; s16 cnt; } St;
     St *st;
     s32 spC;
@@ -1517,7 +1509,6 @@ s32 mcLoadTask(s32 *arg0, u32 arg1) {
     extern s32 mcStepFormat(void *, s32, s32 *);
     extern s32 mcStepLoad(void *, s32, s32 *, void *);
     extern s32 mcStepLoadError(void *, s32, s32 *);
-    extern void *memset(void *, int, u32);
     s32 *p = arg0 + 9;
     s32 r;
     u8 *q;

@@ -19,6 +19,7 @@
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
 #include "auto/text_80006680.h"
+#include "string.h"
 extern char movieReadBuffer[];
 extern s32 movieBufferLeft;
 extern s32 movieBufferRight;
@@ -44,15 +45,11 @@ typedef struct ObjA3 {
     u8 padC[4];
     void *f10;
 } ObjA3;
-void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 void dbgMenuRun(ObjA3 *o);
 extern void heapFree(void *, s32);
-extern void *memset(void *, int, u32);
-extern void *memset(void *, int, unsigned long);
 s32 movieAudioStreamLeft(u16 *arg0, u32 arg1) {
-    void *memset(void *, int, u32);
     void sndStreamARAMUpdate(s32, u32, int, int, int);
     u16 *buf;
     u32 off;
@@ -69,7 +66,6 @@ s32 movieAudioStreamLeft(u16 *arg0, u32 arg1) {
 }
 
 s32 movieAudioStreamRight(u16 *arg0, u32 arg1) {
-    void *memset(void *, int, u32);
     void sndStreamARAMUpdate(s32, u32, int, int, int);
     u16 *buf;
     u32 off;

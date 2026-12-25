@@ -21,20 +21,15 @@
 #include "auto/text_80006680.h"
 #include "auto/text_8000984C.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "string.h"
 
-extern void *memcpy(void *, const void *, unsigned long);
-extern void *memcpy(void *, const void *, u32);
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
 extern int heapAlloc();
-void *memset(void *, int, unsigned long);
 int heapAlloc();
-void *memcpy(void *, const void *, unsigned long);
-void *memcpy(void *, const void *, unsigned long);
-extern void *memset(void *, int, u32);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 

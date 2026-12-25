@@ -172,8 +172,6 @@ static inline void initTextCtxFont(S800B0598 *ctx, s8 sx, s8 sy, u32 flags, u8 f
     ctx->font = font;
 }
 
-extern f32 cos(f32);
-extern f32 sin(f32);
 
 static inline f32 sqrtf_800A4460(f32 x) {
     volatile f32 y;
@@ -528,11 +526,9 @@ typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern int heapAlloc();
 typedef struct { f32 x, y, z; } Vec3_;
-void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
-extern void *memset(void *, int, u32);
 void drawInit(s32 arg0, s32 arg1) {
     extern char lbl_801AEEC0[];
     extern s32 heapAlloc(void *, s32);
@@ -1690,7 +1686,6 @@ void textObjInit(SndO68D8 *arg0, s32 arg1) {
     extern S800B0598 *textCur;
     extern u8 lbl_80196B74[];
     extern void *heapAlloc(void *, s32);
-    extern void *memset(void *, int, u32);
     f32 z;
     textCur = (S800B0598 *)arg0;
     if (arg1 != 0) {
@@ -4614,8 +4609,6 @@ void textRomSetFlags(s32 arg0) {
 
 void romFontLoad(s32 arg0) {
     extern s32 romFontTexelsSize;
-    extern void OSLoadFont(void *, void *);
-    extern s32 OSInitFont(void *);
     void *var_r30;
 
     romFontFree();
@@ -4755,9 +4748,6 @@ static inline f32 textGetWidthRatio(S800B0598 *ctx) {
 void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2) {
     extern s32 romFontSlot;
     extern S8Vec2 lbl_801FECEC[4];
-    extern u8 *OSGetFontTexel(u8 *, u8 *, s32, s32, s32 *);
-    extern u8 *OSGetFontTexture(u8 *, s32 *, s32 *, s32 *, s32 *);
-    extern void *memset(void *, s32, u32);
     u8 first;
     S8Vec2 *tex;
     s32 width;
@@ -4799,7 +4789,7 @@ void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2) {
                 if (textRomFlags & 0xF) {
                     if (romFontTexels != NULL) {
                         memset(romFontTexels + romFontGlyphSize * (u8)romFontSlot, 0, romFontGlyphSize);
-                        s = OSGetFontTexel(s, romFontTexels + romFontGlyphSize * (u8)romFontSlot, 0, 6, &width);
+                        s = OSGetFontTexel(s, romFontTexels + romFontGlyphSize * (u8)romFontSlot, 0, 6, (u32 *) &width);
                         textRomSetup(romFontTexels + romFontGlyphSize * (u8)romFontSlot, 0);
                         DCFlushRange(romFontTexels + romFontGlyphSize * (u8)romFontSlot, romFontGlyphSize);
                         tex = NULL;
@@ -4807,7 +4797,7 @@ void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2) {
                     }
                 } else {
                     f32 u, v, w, h;
-                    s = OSGetFontTexture(s, &image, &x, &y, &width);
+                    s = OSGetFontTexture(s, &image, &x, &y, (u32 *) &width);
                     u = 128.0f * ((f32)x / (f32)*(u16 *)(romFontData + 0x1E));
                     v = 128.0f * ((f32)y / (f32)*(u16 *)(romFontData + 0x20));
                     w = 128.0f * ((f32)*(u16 *)(romFontData + 0x10) / (f32)*(u16 *)(romFontData + 0x1E));
@@ -4862,7 +4852,6 @@ void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2) {
     }
 }
 
-u8 *OSGetFontWidth(u8 *, s32 *);
 f32 textMeasureRomString(u8 *arg0, u8 arg1, u8 arg2, u32 arg3, f32 *arg4) {
     extern S800B0598 *textCur;
     S800B0598 s;
@@ -4902,7 +4891,7 @@ f32 textMeasureRomString(u8 *arg0, u8 arg1, u8 arg2, u32 arg3, f32 *arg4) {
             arg0++;
             break;
         default:
-            arg0 = OSGetFontWidth(arg0, &tmp);
+            arg0 = OSGetFontWidth(arg0, (u32 *) &tmp);
             if (ctx->flags & 1) {
                 adv = (f32) tmp * ratio;
             } else {

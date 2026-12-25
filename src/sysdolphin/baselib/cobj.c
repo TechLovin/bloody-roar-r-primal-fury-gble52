@@ -228,7 +228,6 @@ static inline f32 sqrt_80143A90(f32 d) {
     return d;
 }
 
-extern f32 atan2(f32, f32);
 typedef struct RcObj8014567C {
     void **vt;
     u16 cnt;
@@ -810,7 +809,6 @@ void HSD_CObjSetUpVector(u32 *arg0, void *arg1_) {
 }
 
 f32 cobjAtan2(f32 x, f32 y) {
-    f32 atan2(f32, f32);
     if (0.0f == y) {
         if (x >= 0.0f) {
             return 1.5707964f;

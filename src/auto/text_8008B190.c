@@ -17,6 +17,7 @@
 #include "math.h"
 #include "auto/text_80006680.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "string.h"
 extern char lbl_801885FC[];
 extern char lbl_8018863C[];
 extern f32 lbl_80200DB0;
@@ -88,11 +89,9 @@ extern f32 lbl_80200E38;
 extern f32 lbl_80200E3C;
 extern f32 lbl_80200E40;
 extern int heapAlloc();
-void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
-extern void *memset(void *, int, u32);
 void HSD_CObjGetViewportf(s32, void *);
 void HSD_CObjGetScissor(s32, void *);
 
@@ -160,7 +159,6 @@ void versusTestExit(void) {
 }
 
 void versusTestCreate(void) {
-    void *memset(void *, s32, s32);
     s32 *temp_r3;
 
     temp_r3 = taskCreate(0xF, versusTestTask, 8);
@@ -391,7 +389,6 @@ void versusTestCamUpdate(void *arg0) {
 }
 
 void versusTestCamOrbit(s32 arg0, DebugCam *cam, f32 dx, f32 dy) {
-    f32 acosf(f32);
     extern DebugCamVec versusTestCamUp;
     DebugCamVec dir;
     DebugCamVec axis;

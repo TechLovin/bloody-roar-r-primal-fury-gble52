@@ -22,6 +22,7 @@
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
+#include "string.h"
 extern char hsdClass[];
 extern char hsdPObj[];
 extern f32 *pobjShapeNormals;
@@ -187,7 +188,6 @@ typedef struct F980Obj {
     s32 display;
     u32 f14;
 } F980Obj;
-extern void *memcpy(void *, const void *, u32);
 typedef struct E146 { u32 id; u32 pad; } E146;
 typedef struct R146 { u16 pad0[3]; u16 cnt; } R146;
 typedef struct N146 { struct N146 *next; R146 *res; } N146;
@@ -726,7 +726,6 @@ void get_shape_normal_xyz(VtxSrc478C4 *src, int a, int b, f32 *out) {
 }
 
 void get_shape_nbt_xyz(void *arg0, int arg1, int arg2, f32 *arg3) {
-    extern void *memcpy(void *, const void *, unsigned long);
     typedef struct { s32 f0; s32 attr_type; s32 comp_cnt; s32 comp_type; u8 frac; u8 pad11; u16 stride; u8 *vertex; } Fmt;
     typedef struct { char pad[0x14]; Fmt *f14; u8 **aobj; } Obj;
     Obj *obj = (Obj *)arg0;

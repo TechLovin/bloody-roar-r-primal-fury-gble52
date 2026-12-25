@@ -15,9 +15,7 @@
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/random.h"
 
-extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
-extern void *memcpy(void *, const void *, u32);
 
 #define LZ_GETBIT(bit) \
     do { \

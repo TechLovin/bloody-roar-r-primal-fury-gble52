@@ -314,7 +314,6 @@ void HSD_LObjSetup(u8* self, u8* col, f32 val) {
     }
 }
 void HSD_LObjSetupSpecularInit(s32 arg) {
-    extern void GXInitLightDir(void *, f32, f32, f32);
     f32 *pmtx = (f32 *)arg;
     s32 i;
     s32 num;
@@ -347,7 +346,7 @@ void HSD_LObjSetupSpecularInit(s32 arg) {
                 break;
             }
             PSVECNormalize((Vec *) half, (Vec *) half);
-            GXInitLightDir(lobj->spec_lightobj, half[0], half[1], half[2]);
+            GXInitLightDir((GXLightObj *) lobj->spec_lightobj, half[0], half[1], half[2]);
             lobj->flags |= 0x100;
         }
     }
@@ -430,7 +429,6 @@ void setup_spot_lightobj(u8 *arg0, void *arg1) {
     extern void GXInitLightAttn(void *, f32, f32, f32, f32, f32, f32);
     extern void GXInitLightSpot(void *, s32, f32);
     extern void GXInitLightDistAttn(void *, s32, f32, f32);
-    extern void GXInitLightDir(void *, f32, f32, f32);
     f32 v[3];
     f32 w[3];
     V3i sp1C;
@@ -449,7 +447,7 @@ void setup_spot_lightobj(u8 *arg0, void *arg1) {
     PSVECNormalize((Vec *) w, (Vec *) w);
     GXInitLightPos((GXLightObj *) (arg0 + 0x50), v[0], v[1], v[2]);
     GXInitLightPos((GXLightObj *) (arg0 + 0x94), v[0], v[1], v[2]);
-    GXInitLightDir(arg0 + 0x50, w[0], w[1], w[2]);
+    GXInitLightDir((GXLightObj *) (arg0 + 0x50), w[0], w[1], w[2]);
     if (*(u16 *)(arg0 + 8) & 0x40) {
         GXInitLightAttn(arg0 + 0x50, *(f32 *)(arg0 + 0x20), *(f32 *)(arg0 + 0x24), *(f32 *)(arg0 + 0x28), *(f32 *)(arg0 + 0x2C), *(f32 *)(arg0 + 0x30), *(f32 *)(arg0 + 0x34));
     } else {

@@ -18,12 +18,11 @@
 #include "dolphin/gx.h"
 #include "auto/text_80006680.h"
 #include "sysdolphin/baselib/random.h"
+#include "string.h"
 extern s32 taskReplyCount;
 extern u8 HSD_VIData[];
 extern void **dbgScreenCObj;
 
-extern void *memcpy(void *, const void *, unsigned long);
-extern void *memcpy(void *, const void *, u32);
 typedef struct Fn7BB0Node { struct Fn7BB0Node *next; s32 unk4; u32 size; s32 used; } Fn7BB0Node;
 typedef struct HeapBlk { struct HeapBlk *next; struct HeapBlk *prev; u32 size; s32 used; } HeapBlk;
 typedef struct Heap { HeapBlk *cur; HeapBlk list; } Heap;
@@ -289,7 +288,6 @@ void frameDrawDebug(s32 arg0) {
     }
 }
 
-void *memset(void *, int, unsigned long);
 void heapInit(Hdr *arg0, Blk *arg1, s32 arg2) {
     memset(arg1, 0, arg2);
     arg0->e = 1;
@@ -403,7 +401,6 @@ void *heapAllocEnd(Heap *heap, s32 size) {
 void *heapRealloc(void *arg0, void *arg1, int arg2) {
     extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, u32);
-    extern void *memcpy(void *, const void *, u32);
     void *r;
     u32 sz = (arg2 + 0x1F) & ~0x1F;
     if (arg1 == 0) {

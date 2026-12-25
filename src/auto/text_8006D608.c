@@ -7,6 +7,7 @@
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/mtx.h"
 #include "stdio.h"
+#include "string.h"
 extern char lbl_801857C8[];
 extern char lbl_8018599C[];
 
@@ -31,8 +32,6 @@ typedef struct SeqCtx {
     s32 *stacks;
 } SeqCtx;
 
-void *memset(void *, int, unsigned long);
-extern void *memset(void *, int, u32);
 u32 *scrOpSys(s32 *ctx, u8 *p2, u32 *p) {
     char buf[0x100];
     s32 off;

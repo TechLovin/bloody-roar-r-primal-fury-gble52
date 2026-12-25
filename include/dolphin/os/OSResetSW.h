@@ -10,6 +10,7 @@ extern "C" {
 typedef void (*OSResetCallback)(void);
 
 BOOL OSGetResetButtonState(void);
+BOOL OSGetResetSwitchState(void);
 
 #ifdef __cplusplus
 }

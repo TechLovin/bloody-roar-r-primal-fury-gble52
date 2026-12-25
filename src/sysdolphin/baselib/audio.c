@@ -4,6 +4,7 @@
 #include "sysdolphin/baselib/debug.h"
 #include "dolphin/ai.h"
 #include "dolphin/os.h"
+#include "dolphin/ar.h"
 extern u8 audioVolume;
 
 typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
@@ -38,7 +39,6 @@ typedef struct SND_HOOKS {
     void (*free)(void *ptr);
 } SND_HOOKS;
 extern void sndSetHooks(SND_HOOKS *hooks);
-extern u32 ARAlloc(u32 length);
 extern s32 sndInit(u8 voices, u8 music, u8 sfx, u8 studios, u32 flags, u32 aramSize);
 extern void sndVolume(u8 volume, u16 time, u8 volGroup);
 extern s32 lbl_801FC0E0[0x80];

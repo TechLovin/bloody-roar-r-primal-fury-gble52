@@ -29,13 +29,6 @@ typedef struct ByteCodeStack {
 } ByteCodeStack;
 
 extern ByteCodeStack *HSD_SListAllocAndPrepend(ByteCodeStack *, s32);
-extern f32 sin(f32);
-extern f32 cos(f32);
-extern f32 asinf(f32);
-extern f32 acosf(f32);
-extern f32 atan(f32);
-extern f32 atan2(f32, f32);
-extern f32 expf(f32);
 
 static inline f32 atan2f(f32 y, f32 x) {
     if (x == 0.0f) {

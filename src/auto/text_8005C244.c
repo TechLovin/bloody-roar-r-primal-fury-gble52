@@ -15,6 +15,7 @@
 #include "game/mc_main.h"
 #include "stdio.h"
 #include "auto/text_8004A6F8.h"
+#include "string.h"
 extern s16 menuWork[];
 extern s16 moviePlayerSel;
 extern s32 menuBarAlpha[];
@@ -83,8 +84,6 @@ typedef struct Menu69DF4 {
     char pad84[0x134 - 0x84];
     s32 sel134;
 } Menu69DF4;
-extern void *memcpy(void *, const void *, unsigned long);
-extern void *memcpy(void *, const void *, u32);
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
@@ -273,8 +272,6 @@ static inline void placeIcons(O65 **items, s32 *sel, Lbl80178CE8 *tbl) {
     }
 }
 
-void *memcpy(void *, const void *, unsigned long);
-void *memcpy(void *, const void *, unsigned long);
 
 /* one line of the win count ranking: rank, name, character, wins */
 static inline void formatRankWins(RecordText *text, char **line, char **rank, RankEntry *e) {

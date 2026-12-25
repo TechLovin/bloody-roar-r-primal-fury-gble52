@@ -38,7 +38,6 @@ typedef struct FnA { char pad0[0x668]; FnObj *chrA; FnObj *chrB; } FnA;
 typedef struct FnEnt { char pad0[4]; s16 frame; s16 fightTime; void *scriptA; u32 scriptASize; void *model0A; void *model1A; void *model3A; u32 model0ASize; u32 model1ASize; u32 model3ASize; void *formData0A; void *formData1A; void *formData3A; u32 formData0ASize; u32 formData1ASize; u32 formData3ASize; void *hitSetA; char pad44[8]; u32 hitSetASize; char pad50[8]; void *scriptB; u32 scriptBSize; void *model0B; void *model1B; void *model3B; u32 model0BSize; u32 model1BSize; u32 model3BSize; void *formData0B; void *formData1B; void *formData3B; u32 formData0BSize; u32 formData1BSize; u32 formData3BSize; void *hitSetB; char pad94[8]; u32 hitSetBSize; char padA0[8]; void *stageScript; u32 stageScriptSize; void *walls; void *chunks; u32 wallsSize; u32 chunksSize; void *stageHitSetA; void *stageHitSetB; u32 stageHitSetASize; u32 stageHitSetBSize; } FnEnt;
 typedef struct FnC { char pad0[0x30]; struct { char pad[0x10]; s32 unk10; } *unk30; } FnC;
 typedef struct FnD { char pad0[0x440]; struct { char pad[0x2C]; FnSub2C *unk2C; } *unk440; } FnD;
-extern void *memcpy(void *, const void *, unsigned long);
 typedef struct S8003F018Sub { u8 pad0[0x18]; void *work; } S8003F018Sub;
 typedef struct S8003F018Src {
     u8 pad0[0x30]; S8003F018Sub *script; u8 pad34[0x14]; void *model0; u8 pad4c[4]; void *formData0;
@@ -52,7 +51,6 @@ typedef struct S8003F018Dst {
     void *formData0B; void *formData1B; void *formData3B; u32 formData0BSize; u32 formData1BSize; u32 formData3BSize; void *hitSetB; u8 pad94[8]; u32 hitSetBSize;
     u8 padA0[8]; void *stageScript; u32 stageScriptSize; void *walls; void *chunks; u32 wallsSize; u32 chunksSize; void *stageHitSetA; void *stageHitSetB; u32 stageHitSetASize; u32 stageHitSetBSize;
 } S8003F018Dst;
-extern void *memcpy(void *, const void *, u32);
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
@@ -137,8 +135,6 @@ extern void heapFree(void *, s32);
 struct EOwner;
 void modelUpdateAll(EOwner *p);
 void colSetEnable(s32 a0, s32 arg1);
-void *memcpy(void *, const void *, unsigned long);
-void *memcpy(void *, const void *, unsigned long);
 extern u8 padStates[];
 void rankingInitTable(void *arg0, s32 arg1) {
     extern u32 lbl_801FE120;

@@ -16,6 +16,7 @@
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 #include "auto/text_8000984C.h"
+#include "string.h"
 
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
@@ -375,12 +376,10 @@ static inline void vadd3(f32 *r, f32 *a, f32 *b) {
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern int heapAlloc();
 extern u8 sysWork[];
-void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
 extern void heapFree(void *, s32);
-extern void *memset(void *, int, u32);
 extern int abs(int);
 extern void psStartParticle(s32, s32, s32);
 void fxTexInitObj(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3);
@@ -1687,7 +1686,6 @@ void fxTrailClawDraw(F9A4_Ctx *ctx) {
     }
 }
 
-extern void *memset(void *, int, unsigned long);
 s32 fxTrailParticleTask(E2434Obj *o, u32 arg1);
 void fxTrailClawFree(char *arg0) {
     heapFree(mainHeap, *(s32 *)(arg0 + 0x60));
@@ -1699,7 +1697,6 @@ E0 *fxTrailGlowCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern f32 lbl_80201478;
     extern void *heapAlloc(void *, s32);
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
-    extern void *memset(void *, int, unsigned long);
     E1 *n;
     s32 h;
     E0 *p;

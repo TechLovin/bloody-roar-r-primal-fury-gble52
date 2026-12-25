@@ -10,6 +10,9 @@
 #include "dolphin/os.h"
 #include "string.h"
 #include "auto/text_80006680.h"
+#include "dolphin/dvd.h"
+#include "dolphin/mcc/fio.h"
+#include "dolphin/mcc/mcc.h"
 extern char lbl_801FED6C[4];
 extern char lbl_801FED70[4];
 extern char lbl_801FED74[4];
@@ -26,7 +29,6 @@ extern s32 hostFioPending;
 extern u32 padAll[];
 
 static inline s32 hostCheck_a(void) {
-    extern s32 FIOQuery();
     if (hostConnected == 0) {
         return 1;
     }
@@ -102,8 +104,6 @@ void hostCheck(s32 unused0) {
 
 s32 hostOpen(s32 arg0) {
     extern s32 MCCInit(s32, s32, void *);
-    extern void MCCEnumDevices(void *);
-    extern void MCCGetLastError(void);
     extern s32 hostPushEvent(s32);
     extern s32 lbl_801FF7B4;
     s32 var_r3;
@@ -112,7 +112,7 @@ s32 hostOpen(s32 arg0) {
     var_r3 = arg0;
     if (var_r3 < 0) {
         hostDevice = -1;
-        MCCEnumDevices(&hostEnumCallback);
+        MCCEnumDevices((u32) &hostEnumCallback);
         var_r3 = hostDevice;
         if (var_r3 < 0) {
             var_r3 = 0;
@@ -134,8 +134,6 @@ s32 hostOpen(s32 arg0) {
 
 extern BcNode *hostDirRoot;
 void hostExit(void) {
-    extern void MCCExit(void);
-    extern void FIOExit(void);
     hostDirRoot = 0;
     hostConnected = 0;
     hostEventCount = 0;
@@ -147,10 +145,6 @@ void hostExit(void) {
 
 s32 hostUpdate(void) {
     s32 MCCInit(s32, M2C_UNK, void (*)(s32));
-    M2C_UNK MCCExit();
-    M2C_UNK MCCGetLastError();
-    s32 FIOInit(s32, M2C_UNK, M2C_UNK);
-    M2C_UNK FIOExit();
     extern s32 hostReinit;
     s32 cmd;
     s32 pos;
@@ -205,11 +199,6 @@ s32 hostLoadFile(char *arg0, void **arg1, u32 *arg2) {
     extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, s32);
     extern void hostPushEvent(s32);
-    extern s32 FIOQuery();
-    extern s32 FIOFopen(char *, s32);
-    extern void FIOFclose(s32);
-    extern u32 FIOFread(s32, void *, u32);
-    extern s32 FIOFstat(s32, void *);
     s32 start;
     s32 fd;
     u32 size;
@@ -268,14 +257,7 @@ s32 hostLoadFile(char *arg0, void **arg1, u32 *arg2) {
 
 s32 hostSaveFile(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
     extern s32 hostFile;
-    extern s32 FIOQuery();
     extern void hostPushEvent(s32);
-    extern s32 FIOFopen(u8 *, s32);
-    extern void FIOFclose(s32);
-    extern u32 FIOFwrite(s32, s32, u32);
-    extern u32 FIOGetAsyncBufferSize();
-    extern s32 FIOFwriteAsync(s32, s32, u32);
-    extern s32 FIOCheckAsyncDone(u32 *);
     u32 sp18;
     u32 i;
     s32 v, r;
@@ -303,7 +285,7 @@ s32 hostSaveFile(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
         if ((s32)*arg0 == 0x2F) {
             arg0++;
         }
-        hostFile = FIOFopen(arg0, 0x203);
+        hostFile = FIOFopen((char *) arg0, 0x203);
         if ((u32)(hostFile + 0x10000) == 0xFFFF) {
             return -1;
         }
@@ -327,7 +309,7 @@ s32 hostSaveFile(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
             return -3;
         }
         if (FIOFwriteAsync(hostFile, arg1, arg2) == 1) {
-            for (i = 0; FIOCheckAsyncDone(&sp18) == 0; ) {
+            for (i = 0; FIOCheckAsyncDone((s32 *) &sp18) == 0; ) {
                 hostUpdate();
                 i++;
                 if (i > 0x10000000) break;
@@ -358,7 +340,6 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
     extern char lbl_80197A5C[];
     extern BcNode *hostReadDir(char *, s32, s32);
     extern void hostFreeDir(BcNode *);
-    extern char *strrchr(char *, s32);
     typedef struct {
         u32 flags;
         char pad[0x20];
@@ -456,9 +437,6 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
     extern char lbl_801FED80;
     extern Ent *hostDirEntries;
     extern BcNode *hostDirTail;
-    extern char *strrchr(void *, s32);
-    extern s32 FIOFindFirst(void *, void *);
-    extern s32 FIOFindNext(void *);
     extern void *heapAlloc(void *, s32);
     extern void heapFree(void *, void *);
     char path[0x80];
@@ -567,7 +545,6 @@ extern MenuNode *dvdDirRoot;
 s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
     extern MenuNode *dvdReadDir(const char *, s32, s32);
     extern void dvdFreeDir(MenuNode *);
-    extern char *strrchr(char *, s32);
     extern char lbl_80197A78[];
     extern char lbl_80197A88[];
     typedef struct {
@@ -669,9 +646,6 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
     typedef struct { s32 a; s32 b; char *name; } Dirent;
     extern Ent *dvdDirEntries;
     extern MenuNode *dvdDirTail;
-    extern s32 DVDOpenDir(void *, void *);
-    extern s32 DVDReadDir(void *, void *);
-    extern char *strrchr(void *, s32);
     extern void *heapAlloc(void *, s32);
     extern void heapFree(void *, void *);
     char spA4[0xc];
@@ -691,7 +665,7 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
     }
     strcpy(sp18, arg0);
     strcat(sp18, (const char *) &lbl_801FED74);
-    if (DVDOpenDir(sp18, spA4) == 1) {
+    if (DVDOpenDir(sp18, (DVDDir *) spA4) == 1) {
         *(s32 *)dvdDirEntries = -1;
         n++;
         *(s32 *)((char *)dvdDirEntries + 4) = n;
@@ -700,7 +674,7 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
         *(s32 *)((char *)dvdDirEntries + 0x30) = n;
         strcpy((char *)dvdDirEntries + n * 0x2c + 8, (const char *) &lbl_801FED78);
         n++;
-        while (DVDReadDir(spA4, &d) == 1) {
+        while (DVDReadDir((DVDDir *) spA4, (DVDDirEntry *) &d) == 1) {
             if (d.b != 1 && arg1 != NULL) {
                 dot = strrchr(d.name, 0x2E);
                 if (dot == NULL || strcmp(dot + 1, arg1) != 0) {

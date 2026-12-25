@@ -21,9 +21,8 @@
 #include "auto/text_800885B4.h"
 #include "game/d_put.h"
 #include "auto/text_80006680.h"
+#include "string.h"
 
-extern void *memcpy(void *, const void *, unsigned long);
-extern void *memcpy(void *, const void *, u32);
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
@@ -31,8 +30,6 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 
 typedef struct D8A4_Sub { u8 pad0[0x28]; u32 unk28; } D8A4_Sub;
 typedef struct D8A4_Obj { u8 pad0[4]; s32 unk4; u8 pad8[0x24]; D8A4_Sub *unk2C; u8 pad30[0x18]; u32 unk48; u8 pad4C[0x8C]; u32 unkD8; u8 padDC[4]; u32 unkE0, unkE4, unkE8, unkEC; u8 padF0[0x58]; void *unk148; } D8A4_Obj;
-void *memcpy(void *, const void *, unsigned long);
-void *memcpy(void *, const void *, unsigned long);
 extern void playerUpdate();
 void playerUpdate(u16 *arg);
 void chrFree(D8A4_Obj *obj);
@@ -260,7 +257,6 @@ static inline void applyDrawState(u32 *d, u32 indexed) {
 
 u32 *scrOpSprite(void *a0, u8 *a1, u32 *p) {
     extern void spriteCurSetTex(s32, s32, s32);
-    extern void *memcpy(void *, const void *, u32);
     u32 *q;
     u32 *t;
     u32 *a;

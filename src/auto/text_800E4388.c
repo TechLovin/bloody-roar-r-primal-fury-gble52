@@ -14,6 +14,7 @@
 #include "auto/text_80006680.h"
 #include "auto/text_8000984C.h"
 #include "game/eft_main.h"
+#include "string.h"
 extern f32 lbl_80201504;
 extern f32 lbl_80201508;
 extern s32 **fxSparkPool;
@@ -128,18 +129,15 @@ typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 u
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern int heapAlloc();
-void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
 extern void heapFree(void *, s32);
-extern void *memset(void *, int, u32);
 s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
 void fxTexLoad(s32 a0, s32 arg1, s32 arg2, s32 arg3);
 extern E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern E4388 *fxBoltCreate(s32, s32 *, s32, u32, u32);
 extern void fxTexLoad(s32, s32, s32, s32);
-extern void *memset(void *, int, unsigned long);
 
 typedef struct BoltVec { f32 x, y, z; } BoltVec;
 typedef struct BoltPoint { struct BoltPoint *self; struct BoltPoint *prev; struct BoltPoint *next; BoltVec pos; } BoltPoint;
@@ -940,7 +938,6 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
     extern void fxSparkInitPath(void *);
     extern void fxSparkMove(void *, void *);
     extern void HSD_GObjFree(void *);
-    extern void *memset(void *, int, unsigned long);
     s32 i;
     if (arg1 != 0) {
         if (arg1 & 1) {

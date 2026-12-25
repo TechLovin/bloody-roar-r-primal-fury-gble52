@@ -8,6 +8,7 @@
 #include "sysdolphin/baselib/tev.h"
 #include "sysdolphin/baselib/texp.h"
 #include "sysdolphin/baselib/tobj.h"
+#include "string.h"
 extern char hsdClass[];
 extern char hsdMObj[];
 extern char lbl_801FF098;
@@ -24,7 +25,6 @@ typedef struct N8013A6DC { u8 pad0[8]; struct N8013A6DC *next; s32 fC; s32 f10; 
 typedef struct N8013EFDC { u8 pad0[8]; struct N8013EFDC *next; u8 pad0C[0x58 - 0xC]; u32 imagedesc; } N8013EFDC;
 typedef struct { s32 ambient; s32 diffuse; s32 specular; f32 alpha; f32 shininess; } B8013EFDC;
 typedef struct { void **vt; u32 flags; N8013EFDC *list; B8013EFDC *blk; s32 pe; } O8013EFDC;
-extern void *memcpy(void *, const void *, u32);
 void HSD_AObjRemove(void *);
 
 typedef struct N8013EE44 {

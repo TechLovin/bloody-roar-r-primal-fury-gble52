@@ -20,6 +20,7 @@
 #include "auto/text_80006680.h"
 #include "auto/text_8000984C.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "string.h"
 extern char lbl_80180428[];
 extern s32 lbl_80180CA8[];
 extern s32 selectOption;
@@ -106,12 +107,10 @@ extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern u32 padAll[];
 extern int heapAlloc();
 extern u8 sysWork[];
-void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
 extern Fn50F90Ent padStates[];
-extern void *memset(void *, int, u32);
 void opponentsForPlayer(void *arg, s32 arg1);
 void HSD_CObjGetViewportf(s32, void *);
 void HSD_CObjGetScissor(s32, void *);

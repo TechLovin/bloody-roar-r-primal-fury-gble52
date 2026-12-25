@@ -8,9 +8,9 @@
 #include "sysdolphin/baselib/fog.h"
 #include "dolphin/gx.h"
 #include "sysdolphin/baselib/object.h"
+#include "string.h"
 extern char lbl_801FF2C0;
 
-extern void *memcpy(void *, const void *, u32);
 void HSD_AObjRemove(void *);
 typedef struct Obj8013F8EC {
     char pad[0x14];

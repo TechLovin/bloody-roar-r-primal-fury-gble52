@@ -24,8 +24,6 @@
 #include "auto/text_80006680.h"
 #include "sysdolphin/baselib/gobj.h"
 
-extern void *memcpy(void *, const void *, unsigned long);
-extern void *memcpy(void *, const void *, u32);
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
@@ -34,7 +32,6 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
 extern int heapAlloc();
-void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 void *heapAllocEnd(char *heap, s32 size);
@@ -43,9 +40,6 @@ void heapReport(void *arg0);
 extern void heapFree(void *, s32);
 
 ZSub *lightGetNth(s32 arg0);
-void *memcpy(void *, const void *, unsigned long);
-void *memcpy(void *, const void *, unsigned long);
-extern void *memset(void *, int, u32);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 

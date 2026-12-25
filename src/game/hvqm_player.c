@@ -10,8 +10,6 @@
 #include "string.h"
 #include "auto/text_80006680.h"
 
-extern void *memcpy(void *, const void *, unsigned long);
-extern void *memcpy(void *, const void *, u32);
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
@@ -127,19 +125,14 @@ typedef struct RingOut {
     s32 bytesLeft;
 } RingOut;
 extern int heapAlloc();
-void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
-void *memcpy(void *, const void *, unsigned long);
-void *memcpy(void *, const void *, unsigned long);
-extern void *memset(void *, int, u32);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
 #undef memcpy
 
-extern void *memset(void *, int, unsigned long);
 
 #pragma push
 #pragma inline_depth(1000)
@@ -239,7 +232,7 @@ void hvqmDecodeVideo(u8 *arg0, u16 arg1, s32 arg2) {
     base = *p;
     data = p + 1;
     while ((idx = hvqmGetFreeFrame(arg0, (u8 *)list, *(u32 *)(arg0 + 0x118))) < 0) {
-        OSReceiveMessage(hvqmDecodeWakeQueue, &sp14, 1);
+        OSReceiveMessage((OSMessageQueue *) hvqmDecodeWakeQueue, (OSMessage *) &sp14, 1);
     }
     switch (arg1) {
     case 0x10:
@@ -289,7 +282,7 @@ void hvqmDecodeAudio(R9328 *arg0, u16 arg1, s32 arg2) {
     samples = *arg0->readBuf;
     data = arg0->readBuf + 1;
     while (hvqmAudioHasRoom(arg0, samples) == 0) {
-        OSReceiveMessage(hvqmDecodeWakeQueue, &msg, 1);
+        OSReceiveMessage((OSMessageQueue *) hvqmDecodeWakeQueue, (OSMessage *) &msg, 1);
     }
     hvqm4DecodeAudio(data, arg0->audioWrite, arg0->m3C, arg1, samples, (u8 *)arg0 + 0xC0);
     cur = arg0->ent[arg0->m3C].p;
@@ -322,15 +315,13 @@ void hvqmDecodeAudio(R9328 *arg0, u16 arg1, s32 arg2) {
 
 void hvqmDecodeThread(void) {
     extern u8 hvqmDecodeOSThread[];
-    void OSSendMessage();
-    void OSReceiveMessage();
     void hvqmDecodeAudio();
     u8 *b = hvqmDecodeOSThread;
     u8 *p = hvqmWork;
     s32 sp;
-    OSSendMessage(b + 0x2310, 5, 1);
+    OSSendMessage((OSMessageQueue *) (b + 0x2310), (OSMessage) 5, 1);
     for (;;) {
-        OSReceiveMessage(b + 0x2310, &sp, 1);
+        OSReceiveMessage((OSMessageQueue *) (b + 0x2310), (OSMessage *) &sp, 1);
         switch (sp) {
         case 4: {
             u16 t = *(u16 *)(p + 0x15A);
@@ -363,20 +354,19 @@ void hvqmDecodeThread(void) {
             *(u32 *)(p + 0x124) = 0;
             *(u32 *)(p + 0x128) = 0;
             if (*(u32 *)(p + 0x120) < *(u32 *)(p + 0x18)) {
-                OSSendMessage(b + 0x2310, 5, 1);
+                OSSendMessage((OSMessageQueue *) (b + 0x2310), (OSMessage) 5, 1);
             } else {
-                OSSendMessage(b + 0x2310, 4, 1);
+                OSSendMessage((OSMessageQueue *) (b + 0x2310), (OSMessage) 4, 1);
             }
         } else {
-            OSSendMessage(b + 0x2310, 6, 1);
+            OSSendMessage((OSMessageQueue *) (b + 0x2310), (OSMessage) 6, 1);
         }
     }
 }
 
 void hvqmDecodeWake(void) {
     extern char hvqmDecodeWakeQueue[];
-    void OSSendMessage(char *, s32, s32);
-    OSSendMessage(hvqmDecodeWakeQueue, 1, 0);
+    OSSendMessage((OSMessageQueue *) hvqmDecodeWakeQueue, (OSMessage) 1, 0);
 }
 
 s32 hvqmDecodeStop() {
@@ -384,23 +374,20 @@ s32 hvqmDecodeStop() {
     extern char hvqmDecodeWakeQueue[];
     void OSCancelThread();
     void heapFree(void *, s32);
-    s32 OSReceiveMessage(void *, void *, s32);
     s32 sp, pad;
     if (hvqmWork == 0) {
         return 0;
     }
     OSCancelThread();
     heapFree(mainHeap, *(s32 *)(hvqmWork + 0xF0));
-    while (OSReceiveMessage(hvqmDecodeQueue, &sp, 0) != 0) {}
-    while (OSReceiveMessage(hvqmDecodeWakeQueue, &sp, 0) != 0) {}
+    while (OSReceiveMessage((OSMessageQueue *) hvqmDecodeQueue, (OSMessage *) &sp, 0) != 0) {}
+    while (OSReceiveMessage((OSMessageQueue *) hvqmDecodeWakeQueue, (OSMessage *) &sp, 0) != 0) {}
     return 1;
 }
 
 u8 *hvqmDecodeStart(u8 *p, u32 n) {
     extern void *heapAlloc(void *, s32);
-    extern s32 OSReceiveMessage(void *, void *, s32);
     extern void HVQM4SetBuffer(void *, s32, s32);
-    extern void *memset(void *, int, u32);
     u8 sp10[4];
     u32 c, total, d, size;
     s32 cur;
@@ -476,9 +463,9 @@ u8 *hvqmDecodeStart(u8 *p, u32 n) {
     *(u16 *)(p + 0x15E) = 0;
     *(u16 *)(p + 0x160) = 0;
     HVQM4SetBuffer(p + 0xA0, *(u32 *)(p + 0xF8) + ROUND_UP_32(*(u32 *)(p + 0x130) * 0x10), *(u32 *)(p + 0xF8));
-    while (OSReceiveMessage(hvqmDecodeQueue, sp10, 0) != 0) {
+    while (OSReceiveMessage((OSMessageQueue *) hvqmDecodeQueue, (OSMessage *) sp10, 0) != 0) {
     }
-    while (OSReceiveMessage(hvqmDecodeWakeQueue, sp10, 0) != 0) {
+    while (OSReceiveMessage((OSMessageQueue *) hvqmDecodeWakeQueue, (OSMessage *) sp10, 0) != 0) {
     }
     if (OSCreateThread((OSThread *) hvqmDecodeOSThread, (void *(*)(void *)) hvqmDecodeThread, 0, hvqmDecodeStack + 0x2000, 0x2000, 0x18, 1) == 0) {
         return NULL;
@@ -488,9 +475,8 @@ u8 *hvqmDecodeStart(u8 *p, u32 n) {
 }
 
 void hvqmDecodeInit(void) {
-    void OSInitMessageQueue(void *, void *, int);
-    OSInitMessageQueue(hvqmDecodeQueue, hvqmDecodeMsgs, 0x10);
-    OSInitMessageQueue(hvqmDecodeWakeQueue, hvqmDecodeWakeMsgs, 0x10);
+    OSInitMessageQueue((OSMessageQueue *) hvqmDecodeQueue, hvqmDecodeMsgs, 0x10);
+    OSInitMessageQueue((OSMessageQueue *) hvqmDecodeWakeQueue, hvqmDecodeWakeMsgs, 0x10);
 }
 
 s32 hvqmAudioCheck(RingBuf *arg0, u32 arg1) {

@@ -22,6 +22,7 @@
 #include "dolphin/os.h"
 #include "auto/text_80006680.h"
 #include "sysdolphin/baselib/gobjplink.h"
+#include "string.h"
 extern f32 lbl_802001D0;
 extern f64 lbl_802001D8;
 extern f64 lbl_802001E0;
@@ -62,7 +63,6 @@ void dbgMenuDraw(ObjA3 *);
 void dbgMenuPrintCursor(ObjA3 *);
 void dbgMenuPrintBlank(ObjA3 *);
 void dbgMenuMove(ObjA3 *);
-void *memset(void *, int, unsigned long);
 void heapFree();
 void padInit(void) {
     HSD_PadInit(5, (s32) padQueue, 0xC, (s32) (padQueue + 0x104));
@@ -226,7 +226,6 @@ void padClear(void) {
 }
 
 void padUpdateStickDir(u8 *arg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
-    f32 atan2(f32, f32);
     f32 len, ang, t, diff;
     len = sqrtf(farg3 * farg3 + farg4 * farg4);
     if (0.0f == farg3) {
@@ -381,7 +380,6 @@ static inline void clearPad(PadInput *pad) {
 }
 
 void padUpdate(void) {
-    extern s32 OSGetResetSwitchState(void);
     u8 *sys = sysWork;
     PadInput *pad;
     PadStatus *status;

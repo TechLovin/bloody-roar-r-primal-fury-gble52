@@ -16,6 +16,7 @@
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
 #include "sysdolphin/baselib/object.h"
+#include "string.h"
 extern char lbl_801FF064;
 extern s32 lbl_801FF048;
 extern s32 lbl_801FF060;
@@ -49,7 +50,6 @@ typedef struct S9E0Src { struct S9E0Src *next; s32 id; s32 aobjdesc; s32 imagetb
 typedef struct S9E0 { u8 pad0[0xC]; s32 id; u8 pad10[0x64 - 0x10]; s32 aobj; s32 imagetbl; s32 *tluttbl; u8 tlut_no; } S9E0;
 typedef struct N8013A6DC { u8 pad0[8]; struct N8013A6DC *next; s32 id; s32 src; s32 mtxid; u8 pad18[0x4C - 0x18]; u32 flags; u8 pad50[0xA4 - 0x50]; s32 coord; } N8013A6DC;
 typedef struct { s32 a; s32 b; } Pair8;
-extern void *memcpy(void *, const void *, u32);
 void HSD_AObjRemove(void *);
 void TObjUpdateFunc(Obj139AF4 *, int, f32 *);
 typedef struct { u8 p0[4]; s32 next, id, src; f32 rotX, rotY, rotZ; s32 scale, f20, scaleZ, translate, f2C, transZ, wrap_s, wrap_t; u8 repeat_s, repeat_t; u8 p3E[2]; s32 flags; f32 blending; s32 magFilt, imagedesc, tlutdesc, lod, tevdesc; } Src80139EC4;
@@ -1104,14 +1104,13 @@ void HSD_TObjFree(void **arg0) {
 }
 
 s32 HSD_TlutAlloc(void) {
-    M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
     s32 temp_r3;
 
     temp_r3 = (s32) hsdAllocMemPiece(0x10);
     if (temp_r3 == 0) {
         __assert(&lbl_801FF048, 0x820, &lbl_801FF064);
     }
-    memset(temp_r3, 0, 0x10);
+    memset((void *) temp_r3, 0, 0x10);
     return temp_r3;
 }
 
@@ -1122,7 +1121,6 @@ void HSD_TlutRemove(u32 arg0) {
 }
 
 s32 HSD_TObjTevAlloc(void) {
-    M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
     extern M2C_UNK lbl_801FF074;
     s32 temp_r3;
 
@@ -1130,12 +1128,11 @@ s32 HSD_TObjTevAlloc(void) {
     if (temp_r3 == 0) {
         __assert(&lbl_801FF048, 0x84B, &lbl_801FF074);
     }
-    memset(temp_r3, 0, 0x20);
+    memset((void *) temp_r3, 0, 0x20);
     return temp_r3;
 }
 
 s32 HSD_ImageDescAlloc(void) {
-    M2C_UNK memset(s32, M2C_UNK, M2C_UNK);
     extern M2C_UNK lbl_801FF078;
     s32 temp_r3;
 
@@ -1143,7 +1140,7 @@ s32 HSD_ImageDescAlloc(void) {
     if (temp_r3 == 0) {
         __assert(&lbl_801FF048, 0x876, &lbl_801FF078);
     }
-    memset(temp_r3, 0, 0x18);
+    memset((void *) temp_r3, 0, 0x18);
     return temp_r3;
 }
 

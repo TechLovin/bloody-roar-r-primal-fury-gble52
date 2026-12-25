@@ -13,6 +13,7 @@
 #include "sysdolphin/baselib/initialize.h"
 #include "sysdolphin/baselib/mtx.h"
 #include "sysdolphin/baselib/shadow.h"
+#include "math.h"
 
 typedef struct F2A8 { s32 *unk0; void *camera; u8 pad8[0x18]; u8 intensity; u8 pad21[3]; struct F2AC *unk24; } F2A8;
 typedef struct F2AC { u8 pad[8]; u16 unk8; u8 padA[6]; u8 unk10, unk11, unk12; } F2AC;
@@ -150,7 +151,6 @@ u8 *arg0;
 }
 
 void shadowSetFrustum(void *arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
-    extern void atan2(f32, f32);
     extern void HSD_CObjSetFov(s32);
     s32 obj;
     f32 var_f2;

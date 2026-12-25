@@ -17,9 +17,7 @@
 extern char lbl_801FD8C0;
 extern s32 packCount;
 
-extern void *memcpy(void *, const void *, unsigned long);
 typedef struct { u8 r, g, b, a; } Col8B380;
-extern void *memcpy(void *, const void *, u32);
 
 #define LZ_GETBIT(bit) \
     do { \
@@ -395,7 +393,6 @@ u32 packLoadFile(const char *name, void *dst) {
 #pragma push
 #pragma opt_lifetimes off
 u32 lzDecode(u8 *arg0, u8 *arg1, u32 arg2, u32 arg3) {
-    extern void *memcpy(void *, const void *, u32);
     u8 *dst = arg0;
     u8 *src = arg1;
     s32 bit;

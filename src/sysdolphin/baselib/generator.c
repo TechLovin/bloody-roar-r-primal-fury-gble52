@@ -15,7 +15,6 @@ extern char lbl_801A83FC[];
 extern char lbl_801A8408[];
 extern u16 psNextID;
 
-extern f32 atan2(f32, f32);
 extern char lbl_801FF42C;
 extern char lbl_801FF434;
 typedef Vec A2FC_V;
@@ -81,7 +80,6 @@ typedef struct PoolNode {
 } PoolNode;
 
 void psKillGeneratorParticles(E2 *arg0);
-extern f32 atan2(f32, f32);
 u16 psGetNewIDNum(void) {
     psNextID += 1;
     if ((u16) psNextID < 0x100U) {
@@ -289,8 +287,6 @@ void *psAllocGenerator(void) {
     return n;
 }
 
-extern f32 sin(f32);
-extern f32 cos(f32);
 f32 psEmitParticles(void *arg)
 {
     extern char lbl_801A83A0[];

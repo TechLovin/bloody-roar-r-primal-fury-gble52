@@ -7,6 +7,7 @@
 #include "sysdolphin/baselib/tev.h"
 #include "sysdolphin/baselib/texp.h"
 #include "sysdolphin/baselib/texpdag.h"
+#include "dolphin/gx.h"
 
 typedef struct ClrNode { s32 type; struct ClrNode *next; void *data; u8 kind; u8 fmt; u8 idx; u8 chan; } ClrNode;
 extern f32 lbl_80201E20;
@@ -995,8 +996,8 @@ void TExp2TevDesc(void *src, void *dst, s32 *a2, s32 *a3) {
 }
 
 void HSD_TExpSetReg(ClrNode *clist) {
-    extern void GXSetTevColor(s32, GXColor); /* used differently here than in its header */
-    extern void GXSetTevKColor(s32, GXColor); /* used differently here than in its header */
+     /* used differently here than in its header */
+     /* used differently here than in its header */
     static s32 kcolor_id[4] = { 0, 1, 2, 3 };
     static s32 tevreg_id[3] = { 1, 2, 3 };
     GXColor out[8];

@@ -2313,7 +2313,6 @@ s32 testCardTask(CardMenu *m, u32 arg1) {
     extern void *testCardBuffer;
     extern s32 mcDelete(s32, char *);
     extern s32 mcWriteStat(s32);
-    extern void *memset(void *, int, u32);
     s32 size;
     CalendarTime98 td;
     char *b = lbl_80189460;

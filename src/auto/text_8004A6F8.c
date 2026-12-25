@@ -159,7 +159,6 @@ typedef struct ObjA3 {
     void *f10;
 } ObjA3;
 extern u8 HSD_VIData[];
-void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 void heapReport(void *arg0);
@@ -190,7 +189,6 @@ static inline u32 ObjAllocGetPeak_8004A748(ObjAllocData4A748 *data) {
 }
 extern void heapFree(void *, s32);
 extern Fn50F90Ent padStates[];
-extern void *memset(void *, int, u32);
 s32 pauseDebugInit(void) {
     extern void *heapAlloc(void *, s32);
     extern void pauseDebugUpdate(void);
@@ -1964,7 +1962,6 @@ void trainingMenuHelp(u8 *arg0, s32 arg1, s32 arg2) {
 s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
     extern void viewCamCreate();
     extern void viewLightCreate();
-    extern void *memset();
     extern u8 lbl_8018031C[];
     SelectLoader *loader = (SelectLoader *)self;
     s32 i;

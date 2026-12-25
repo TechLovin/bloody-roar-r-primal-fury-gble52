@@ -8,8 +8,6 @@
 #include "string.h"
 #include "auto/text_80006680.h"
 
-extern void *memcpy(void *, const void *, unsigned long);
-extern void *memcpy(void *, const void *, u32);
 typedef struct PNode { u32 *item; void *prev; struct PNode *next; } PNode;
 typedef struct PHead { u32 unk0; s16 count; u32 *pool; u32 unkC; PNode *unk10; PNode *unk14; } PHead;
 typedef struct PLnk { u32 unk0; struct PLnk **unk4; } PLnk;
@@ -615,7 +613,6 @@ void assetFreeArchive(u8 *p) {
 void *assetParseArchive(s32 arg0, u32 arg1) {
     extern void *heapAllocEnd();
     extern s32 HSD_ArchiveParse();
-    extern void *memcpy(void *, const void *, unsigned long);
     u32 var_r31;
     u32 var_r3;
     u8 pad[8];

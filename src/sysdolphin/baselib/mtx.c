@@ -4,6 +4,7 @@
 #include "sysdolphin/baselib/mtx.h"
 #include "sysdolphin/baselib/objalloc.h"
 #include "dolphin/mtx.h"
+#include "math.h"
 extern char mtxAllocData[];
 extern char vecAllocData[];
 extern s32 lbl_801FF230;
@@ -21,7 +22,6 @@ static inline f32 sqrt_80143A90(f32 d) {
     return d;
 }
 
-extern f32 atan2(f32, f32);
 
 static inline f32 atan2_801531F0(f32 y, f32 x) {
     if (0.0f == x) {
@@ -33,7 +33,6 @@ static inline f32 atan2_801531F0(f32 y, f32 x) {
     return atan2(y, x);
 }
 
-extern f32 asinf(f32);
 
 static inline f32 asin_801531F0(f32 x) {
     if (x >= 1.0f) {
@@ -129,7 +128,6 @@ void HSD_MtxInverseTranspose(s32 arg0, void *arg1) {
 }
 
 void HSD_MtxGetRotation(f32 *m, f32 *out) {
-    f32 cos(f32);
     f32 lx, ly, lz;
     lx = sqrt_80143A90(m[0] * m[0] + m[4] * m[4] + m[8] * m[8]);
     if (!(lx < 1.17549435e-38f)) {
@@ -200,8 +198,6 @@ void HSD_MtxGetScale(f32 *arg0, f32 *arg1) {
     }
 }
 
-f32 cos(f32);
-f32 sin(f32);
 
 void HSD_MkRotationMtx(f32 *dst, f32 *ang) {
     f32 sx = sin(ang[0]);

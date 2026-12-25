@@ -4,6 +4,7 @@
 #include "sysdolphin/baselib/objalloc.h"
 #include "sysdolphin/baselib/tev.h"
 #include "dolphin/gx.h"
+#include "string.h"
 extern char renderAllocData[];
 extern s32 stateNumChans;
 extern s32 stateNumTevStages;
@@ -49,7 +50,6 @@ static inline s32 HSD_SetTevRegAll_map(s32 i) {
     return 1;
 }
 
-extern void *memcpy(void *, const void *, u32);
 typedef struct {
     s32 pad0; u32 flags; s32 stage, coord, map, color, clr_op, clr_a, clr_b, clr_c, clr_d, clr_scale, clr_bias;
     u8 clr_clamp; u8 pad35[3];
