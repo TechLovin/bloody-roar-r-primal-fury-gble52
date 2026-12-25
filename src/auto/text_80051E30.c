@@ -15,30 +15,30 @@ static s32 lbl_801AC2B0[4];
 static s32 lbl_801AC2C0[4];
 
 typedef struct { u8 pad[0x18]; s32 *list; } Fn52580Obj;
-typedef struct A23CSlot { u8 pad0[0xE9]; u8 unkE9; } A23CSlot;
+typedef struct A23CSlot { u8 pad0[0xE9]; u8 image; } A23CSlot;
 typedef struct A23CObj { u8 pad0[0xC4]; A23CSlot *s0[5]; A23CSlot *s1[1]; u8 pad_DC[0x6C]; u32 flags; } A23CObj;
-typedef struct F5470Obj { u32 unk0; s32 unk4; s32 unk8; u8 padC[4]; s32 unk10; s32 *unk14; u32 *unk18; s32 unk1C; s32 unk20; s32 unk24; s32 unk28; u8 pad2C[8]; s32 unk34; s32 flags[4]; s32 unk48[4]; s32 unk58[4]; s32 unk68[4]; s32 unk78[4]; s32 unk88[4][9]; s32 unk118[4][9]; } F5470Obj;
-typedef struct F5470Par { u8 pad0[0x148]; u32 unk148; u8 pad14C[8]; s32 unk154; s32 unk158; s32 unk15C; s32 unk160; s32 unk164; s32 unk168; s32 unk16C; s32 unk170; } F5470Par;
-typedef struct Fn50F90Ent { u8 pad0[0x20]; u32 unk20; u32 unk24; u32 unk28; u8 pad2C[0x14]; } Fn50F90Ent;
-typedef struct Sub5A0A0 { char p0[8]; unsigned unk8; char p1[0x18]; int unk24; int unk28; char p2[0x20]; int unk4C; int unk50; int unk54; int unk58; int unk5C; int unk60; char p3[0x78]; int unkDC; char p4[8]; unsigned char unkE8, unkE9, unkEA; } Sub5A0A0;
-typedef struct B5A0A0 { char pad0[0xF0]; Sub5A0A0 *unkF0[2]; char pad1[0x140 - 0xF8]; Sub5A0A0 *unk140; char pad2[4]; unsigned unk148; char pad3[0x164 - 0x14C]; int unk164; } B5A0A0;
+typedef struct F5470Obj { u32 workFlags; s32 unk4; s32 state; u8 padC[4]; s32 busyCount; s32 *stages; u32 *chars; s32 stageCount; s32 charCount; s32 stage; s32 unk28; u8 pad2C[8]; s32 decider; s32 flags[4]; s32 decided[4]; s32 cursor[4]; s32 color[4]; s32 memberCount[4]; s32 members[4][9]; s32 memberColors[4][9]; } F5470Obj;
+typedef struct F5470Par { u8 pad0[0x148]; u32 flags; u8 pad14C[8]; s32 leftPlayer; s32 rightPlayer; s32 unk15C; s32 unk160; s32 leftWait; s32 rightWait; s32 leftMoveWait; s32 rightMoveWait; } F5470Par;
+typedef struct Fn50F90Ent { u8 pad0[0x20]; u32 repeat; u32 held; u32 pressed; u8 pad2C[0x14]; } Fn50F90Ent;
+typedef struct Sub5A0A0 { char p0[8]; unsigned animFlags; char p1[0x18]; int posTime; int colorTime; char p2[0x20]; int x; int destX; int y; int destY; int color; int destColor; char p3[0x78]; int text; char p4[8]; unsigned char tex, image, palette; } Sub5A0A0;
+typedef struct B5A0A0 { char pad0[0xF0]; Sub5A0A0 *unkF0[2]; char pad1[0x140 - 0xF8]; Sub5A0A0 *unk140; char pad2[4]; unsigned flags; char pad3[0x164 - 0x14C]; int leftWait; } B5A0A0;
 typedef struct A5A0A0 { char pad[0x24]; int unk24; } A5A0A0;
 
 typedef struct MenuSprite {
-    u32 unk0;
-    u32 unk4;
-    u32 unk8;
+    u32 state;
+    u32 flags;
+    u32 animFlags;
     u8 padC[0x1C];
-    s32 unk28;
+    s32 colorTime;
     u8 pad2C[0x20];
     s32 x;
-    s32 unk50;
+    s32 destX;
     s32 y;
-    s32 unk58;
+    s32 destY;
     u32 color0;
     u32 color1;
     s32 w;
-    s32 unk68;
+    s32 destW;
     s32 h;
     u8 pad70[0x6C];
     s32 text;
@@ -77,14 +77,14 @@ void spriteCurSetTex(s8 a, s8 b, s8 c);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
-typedef struct SelectLoader { s32 flags; s32 unk_4; s32 state; F5470Obj *source; F5470Par *parent; s32 unk_14[4]; s32 unk_24[4]; s32 unk_34[4]; s32 unk_44[4]; s32 unk_54[4]; s32 unk_64[4]; } SelectLoader;
-typedef struct GStPlayer { u16 f0; u8 pad2[4]; s16 f6; u8 pad8[2]; s16 fA; s16 fC; u8 padE[0xE]; s32 f1C; u8 pad20[0x44]; s32 f64[9]; s32 f88[9]; u8 padAC[0xC4]; } GStPlayer;
+typedef struct SelectLoader { s32 flags; s32 unk_4; s32 state; F5470Obj *source; F5470Par *parent; s32 chr[4]; s32 color[4]; s32 unk_34[4]; s32 step[4]; s32 unk_54[4]; s32 script[4]; } SelectLoader;
+typedef struct GStPlayer { u16 flags; u8 pad2[4]; s16 state; u8 pad8[2]; s16 chr; s16 color; u8 padE[0xE]; s32 chrFlags; u8 pad20[0x44]; s32 members[9]; s32 memberColors[9]; u8 padAC[0xC4]; } GStPlayer;
 typedef struct GStChar { u8 pad0[0x128]; u32 f128; } GStChar;
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x1C]; s32 f30; s32 f34; u8 pad38[0x10]; s32 f48; u8 pad4C[8]; s32 f54; s32 f58; u8 pad5C[0x48]; GStPlayer players[4]; s32 *f664; GStChar *f668[4]; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x1C]; s32 cpuChr; s32 cpuColor; u8 pad38[0x10]; s32 rematchCount; u8 pad4C[8]; s32 playerMax; s32 winsNeeded; u8 pad5C[0x48]; GStPlayer players[4]; s32 *fight; GStChar *chrs[4]; } GSt;
 extern GSt gameWork;
-typedef struct A53DAC { u8 pad0[0x18]; s32 *tbl; u8 pad1C[8]; s32 f24; u8 pad28[0xC]; s32 f34; s32 f38[8]; s32 f58[4]; s32 f68[4]; s32 f78[4]; s32 f88[4][9]; s32 f118[4][9]; } A53DAC;
-typedef struct P53DAC { s32 f0; u32 f4; } P53DAC;
-typedef struct B53DAC { u8 pad0[0x138]; P53DAC *f138; P53DAC *f13C; u8 pad140[8]; u32 f148; u8 pad14C[8]; s32 f154; s32 f158; } B53DAC;
+typedef struct A53DAC { u8 pad0[0x18]; s32 *tbl; u8 pad1C[8]; s32 stage; u8 pad28[0xC]; s32 decider; s32 playerFlags[8]; s32 cursor[4]; s32 color[4]; s32 memberCount[4]; s32 members[4][9]; s32 memberColors[4][9]; } A53DAC;
+typedef struct P53DAC { s32 state; u32 flags; } P53DAC;
+typedef struct B53DAC { u8 pad0[0x138]; P53DAC *f138; P53DAC *f13C; u8 pad140[8]; u32 flags; u8 pad14C[8]; s32 leftPlayer; s32 rightPlayer; } B53DAC;
 extern s32 lbl_80178B48[];
 typedef struct E54 { u8 pad0[0x38]; u32 f38; u8 pad3C[0xc]; s32 f48; } E54;
 extern u8 gobjKindLObj;
@@ -198,33 +198,33 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
         void *r;
         selectCamCreate();
         selectLightCreate(0, 0, 0);
-        gameWork.f664 = (s32 *)heapAlloc(mainHeap, 0x148);
-        memset(gameWork.f664, 0, 0x148);
+        gameWork.fight = (s32 *)heapAlloc(mainHeap, 0x148);
+        memset(gameWork.fight, 0, 0x148);
         r = scrCreate((s32)lbl_80180530, 0xC, 0);
         if (r != 0) {
-            *(s32 **)(*(s32 *)((u8 *)r + 0x18) + 0x68) = gameWork.f664;
+            *(s32 **)(*(s32 *)((u8 *)r + 0x18) + 0x68) = gameWork.fight;
         }
-        for (i = 0; i < gameWork.f54; i++) {
-            loader->unk_14[i] = -1;
-            loader->unk_24[i] = -1;
+        for (i = 0; i < gameWork.playerMax; i++) {
+            loader->chr[i] = -1;
+            loader->color[i] = -1;
             loader->unk_34[i] = 0;
-            loader->unk_44[i] = 0;
-            loader->unk_64[i] = 0;
+            loader->step[i] = 0;
+            loader->script[i] = 0;
         }
         loader->state++;
         break;
     }
     case 1:
     case 0xF0:
-        source->unk0 |= 0x20;
+        source->workFlags |= 0x20;
         if (D51F[0x54 / 4] == 0 && D51F[0x58 / 4] == 0) {
-            source->unk0 &= ~0x20;
-            for (i = 0; i < gameWork.f54; i++) {
+            source->workFlags &= ~0x20;
+            for (i = 0; i < gameWork.playerMax; i++) {
                 s32 status = source->flags[i];
                 s32 a;
                 s32 b;
-                if (status == 0 || source->unk48[i] < 0) continue;
-                switch (gameWork.f10) {
+                if (status == 0 || source->decided[i] < 0) continue;
+                switch (gameWork.mode) {
                 case 2:
                 case 5:
                 case 6:
@@ -232,55 +232,55 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
                     if (status & 2) continue;
                     break;
                 }
-                switch (loader->unk_44[i]) {
+                switch (loader->step[i]) {
                 case 0:
-                    if (i == parent->unk154) {
+                    if (i == parent->leftPlayer) {
                         if (parent->unk15C != 0) {
                             parent->unk15C--;
                             break;
                         }
-                        if (parent->unk148 & 0x1000000) {
-                            loader->unk_14[i] = 0;
-                            loader->unk_44[i]++;
+                        if (parent->flags & 0x1000000) {
+                            loader->chr[i] = 0;
+                            loader->step[i]++;
                             break;
                         }
-                    } else if (i == parent->unk158) {
+                    } else if (i == parent->rightPlayer) {
                         if (parent->unk160 != 0) {
                             parent->unk160--;
                             break;
                         }
-                        if (parent->unk148 & 0x2000000) {
-                            loader->unk_14[i] = 0;
-                            loader->unk_44[i]++;
+                        if (parent->flags & 0x2000000) {
+                            loader->chr[i] = 0;
+                            loader->step[i]++;
                             break;
                         }
                     }
-                    a = source->unk18[source->unk58[i]] & 0xFF;
-                    b = source->unk68[i];
+                    a = source->chars[source->cursor[i]] & 0xFF;
+                    b = source->color[i];
                     if (status & 0x20) break;
-                    if (loader->unk_14[i] != a || loader->unk_24[i] != b) {
-                        if (i == parent->unk154) {
-                            parent->unk148 |= 0x400;
-                        } else if (i == parent->unk158) {
-                            parent->unk148 |= 0x800;
+                    if (loader->chr[i] != a || loader->color[i] != b) {
+                        if (i == parent->leftPlayer) {
+                            parent->flags |= 0x400;
+                        } else if (i == parent->rightPlayer) {
+                            parent->flags |= 0x800;
                         }
                         loader->unk_34[i] = 0;
-                        loader->unk_14[i] = a;
-                        loader->unk_24[i] = b;
-                        loader->unk_44[i]++;
+                        loader->chr[i] = a;
+                        loader->color[i] = b;
+                        loader->step[i]++;
                         lbl_801AC2B0[i] = a;
-                    } else if (gameWork.f668[i] != 0) {
-                        gameWork.f668[i]->f128 &= ~2;
+                    } else if (gameWork.chrs[i] != 0) {
+                        gameWork.chrs[i]->f128 &= ~2;
                     }
                     break;
                 case 1:
-                    gameWork.f664[0x34 / 4] = 0x17;
-                    gameWork.f664[0x38 / 4] = i;
+                    gameWork.fight[0x34 / 4] = 0x17;
+                    gameWork.fight[0x38 / 4] = i;
                     taskSendAll(0x100);
-                    loader->unk_44[i]++;
+                    loader->step[i]++;
                     break;
                 case 2:
-                    loader->unk_44[i]++;
+                    loader->step[i]++;
                     break;
                 case 3:
                     switch (i) {
@@ -289,17 +289,17 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
                     case 2: assetFreeByFlags(0x10000000, 0x30000); break;
                     case 3: assetFreeByFlags(0x20000000, 0x30000); break;
                     }
-                    loader->unk_64[i] = 0;
-                    loader->unk_44[i]++;
-                    if (loader->unk_14[i] == 0 || loader->unk_14[i] == 0x12 ||
-                        (loader->unk_14[i] != 5 && (source->unk18[source->unk58[i]] & 0x1000))) {
-                        loader->unk_44[i] = 0;
-                        if (i == parent->unk154) {
-                            parent->unk148 &= ~0x400;
-                            if (parent->unk148 & 0x1000000) loader->unk_44[i] = -1;
-                        } else if (i == parent->unk158) {
-                            parent->unk148 &= ~0x800;
-                            if (parent->unk148 & 0x2000000) loader->unk_44[i] = -1;
+                    loader->script[i] = 0;
+                    loader->step[i]++;
+                    if (loader->chr[i] == 0 || loader->chr[i] == 0x12 ||
+                        (loader->chr[i] != 5 && (source->chars[source->cursor[i]] & 0x1000))) {
+                        loader->step[i] = 0;
+                        if (i == parent->leftPlayer) {
+                            parent->flags &= ~0x400;
+                            if (parent->flags & 0x1000000) loader->step[i] = -1;
+                        } else if (i == parent->rightPlayer) {
+                            parent->flags &= ~0x800;
+                            if (parent->flags & 0x2000000) loader->step[i] = -1;
                         }
                     }
                     break;
@@ -307,32 +307,32 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
                     switch (i) {
                     case 2:
                         break;
-                    case 0: gamePreload(-1, loader->unk_14[i], loader->unk_24[i], -1, -1, 1); break;
-                    case 1: gamePreload(-1, -1, -1, loader->unk_14[i], loader->unk_24[i], 1); break;
+                    case 0: gamePreload(-1, loader->chr[i], loader->color[i], -1, -1, 1); break;
+                    case 1: gamePreload(-1, -1, -1, loader->chr[i], loader->color[i], 1); break;
                     }
-                    loader->unk_44[i]++;
+                    loader->step[i]++;
                     break;
                 case 5:
-                    loader->unk_64[i] = (s32)chrCreate(i, 0, loader->unk_14[i], loader->unk_24[i],
-                                                         gameWork.players[i].f1C, parent->unk148, 2);
-                    loader->unk_44[i]++;
+                    loader->script[i] = (s32)chrCreate(i, 0, loader->chr[i], loader->color[i],
+                                                         gameWork.players[i].chrFlags, parent->flags, 2);
+                    loader->step[i]++;
                     break;
                 case 6:
-                    loader->unk_44[i]++;
+                    loader->step[i]++;
                     break;
                 case 7:
-                    if (loader->unk_14[i] == (s32)(source->unk18[source->unk58[i]] & 0xFF)) {
-                        gameWork.f668[i]->f128 &= ~2;
+                    if (loader->chr[i] == (s32)(source->chars[source->cursor[i]] & 0xFF)) {
+                        gameWork.chrs[i]->f128 &= ~2;
                     }
-                    if (i == parent->unk154) {
-                        parent->unk148 &= ~0x400;
-                    } else if (i == parent->unk158) {
-                        parent->unk148 &= ~0x800;
+                    if (i == parent->leftPlayer) {
+                        parent->flags &= ~0x400;
+                    } else if (i == parent->rightPlayer) {
+                        parent->flags &= ~0x800;
                     }
-                    loader->unk_44[i] = 0;
+                    loader->step[i] = 0;
                     break;
                 }
-                if (loader->unk_44[i] > 0) source->unk0 |= 0x20;
+                if (loader->step[i] > 0) source->workFlags |= 0x20;
             }
         }
         break;
@@ -346,7 +346,7 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
     case 0xF1:
         selectCamFree();
         selectLightFree();
-        heapFree(mainHeap, (s32)gameWork.f664);
+        heapFree(mainHeap, (s32)gameWork.fight);
         taskDelete(loader);
         break;
     }
@@ -383,13 +383,13 @@ static inline int findChara(F5470Obj *obj, int id) {
         return 5;
     }
     for (i = 0; i < 18; i++) {
-        int chara = obj->unk18[i];
+        int chara = obj->chars[i];
         if (id == chara) {
             return i;
         }
     }
     for (i = 0; i < 18; i++) {
-        if (!(obj->unk18[i] & 0x1000)) {
+        if (!(obj->chars[i] & 0x1000)) {
             return i;
         }
     }
@@ -400,13 +400,13 @@ static inline int findChara(F5470Obj *obj, int id) {
 static inline int findStage(F5470Obj *obj, int stage) {
     int i;
     for (i = 0; i < 11; i++) {
-        int entry = obj->unk14[i];
+        int entry = obj->stages[i];
         if (stage == entry) {
             return i;
         }
     }
     for (i = 1; i < 11; i++) {
-        if (!(obj->unk14[i] & 0x1000)) {
+        if (!(obj->stages[i] & 0x1000)) {
             return i;
         }
     }
@@ -437,14 +437,14 @@ s32 selectInit(F5470Obj *obj, F5470Par *par, s32 arg2) {
         selectStage = 0;
     } else {
         for (i = 0; i < 4; i++) {
-            if (gameWork.players[i].f0 & 0x40) {
+            if (gameWork.players[i].flags & 0x40) {
                 if (lbl_801AC2C0[i] != 0) {
                     selectChrs[i] = lbl_801AC2C0[i];
                 }
             } else if (lbl_801AC2C0[i] != 0) {
                 selectChrs[i] = 0;
             }
-            if ((selectChrs[i] == 5 || selectChrs[i] == 0x1005) && !(gameWork.players[i].f0 & 0x40)) {
+            if ((selectChrs[i] == 5 || selectChrs[i] == 0x1005) && !(gameWork.players[i].flags & 0x40)) {
                 selectChrs[i] = 0x11;
                 selectColors[i] = lbl_802009D8[i];
             }
@@ -456,71 +456,71 @@ s32 selectInit(F5470Obj *obj, F5470Par *par, s32 arg2) {
             }
         }
     }
-    obj->unk0 = 0;
-    obj->unk8 = 0;
+    obj->workFlags = 0;
+    obj->state = 0;
     obj->unk4 = 0;
-    obj->unk14 = lbl_80180428;
-    obj->unk18 = lbl_80180454;
-    obj->unk1C = 11;
-    obj->unk20 = 19;
-    obj->unk24 = findStage(obj, selectStage);
+    obj->stages = lbl_80180428;
+    obj->chars = lbl_80180454;
+    obj->stageCount = 11;
+    obj->charCount = 19;
+    obj->stage = findStage(obj, selectStage);
     obj->unk28 = 0;
-    obj->unk34 = -1;
-    for (i = 0; i < gameWork.f54; i++) {
+    obj->decider = -1;
+    for (i = 0; i < gameWork.playerMax; i++) {
         obj->flags[i] = 0;
-        obj->unk48[i] = -1;
-        if (gameWork.players[i].f0 & 1) {
+        obj->decided[i] = -1;
+        if (gameWork.players[i].flags & 1) {
             for (j = 0; j < 9; j++) {
-                obj->unk78[i] = 0;
-                obj->unk88[i][j] = -1;
-                obj->unk118[i][j] = -1;
+                obj->memberCount[i] = 0;
+                obj->members[i][j] = -1;
+                obj->memberColors[i][j] = -1;
             }
-            if (gameWork.players[i].f6 == 2) {
+            if (gameWork.players[i].state == 2) {
                 obj->flags[i] = 1;
-                obj->unk48[i] = 0;
-                obj->unk58[i] = findChara(obj, selectChrs[i]);
-                obj->unk68[i] = selectColors[i];
-                if (gameWork.players[i].f0 & 0x40) {
-                    obj->unk48[i] = 1;
-                    obj->unk34 = i;
+                obj->decided[i] = 0;
+                obj->cursor[i] = findChara(obj, selectChrs[i]);
+                obj->color[i] = selectColors[i];
+                if (gameWork.players[i].flags & 0x40) {
+                    obj->decided[i] = 1;
+                    obj->decider = i;
                 }
-                if (gameWork.f10 == 8) {
+                if (gameWork.mode == 8) {
                     obj->flags[i] |= 0x10;
-                    obj->unk58[i] = findChara(obj, lbl_801AC190[i][0]);
-                    obj->unk68[i] = lbl_801AC220[i][0];
+                    obj->cursor[i] = findChara(obj, lbl_801AC190[i][0]);
+                    obj->color[i] = lbl_801AC220[i][0];
                 }
-                if (gameWork.f10 == 9) {
+                if (gameWork.mode == 9) {
                     obj->flags[i] |= 0x40;
-                    obj->unk58[i] = findChara(obj, lbl_801AC190[i][0]);
-                    obj->unk68[i] = lbl_801AC220[i][0];
+                    obj->cursor[i] = findChara(obj, lbl_801AC190[i][0]);
+                    obj->color[i] = lbl_801AC220[i][0];
                 }
             } else {
                 obj->flags[i] = 2;
-                obj->unk48[i] = -1;
-                obj->unk58[i] = findChara(obj, selectChrs[i]);
-                obj->unk68[i] = gameWork.f34;
-                if (gameWork.f10 == 4) {
+                obj->decided[i] = -1;
+                obj->cursor[i] = findChara(obj, selectChrs[i]);
+                obj->color[i] = gameWork.cpuColor;
+                if (gameWork.mode == 4) {
                     obj->flags[i] |= 4;
-                    obj->unk58[i] = findChara(obj, selectChrs[i]);
-                    obj->unk68[i] = selectColors[i];
+                    obj->cursor[i] = findChara(obj, selectChrs[i]);
+                    obj->color[i] = selectColors[i];
                 }
-                if (gameWork.f10 == 7) {
+                if (gameWork.mode == 7) {
                     obj->flags[i] |= 8;
-                    obj->unk58[i] = findChara(obj, selectChrs[i]);
-                    obj->unk68[i] = selectColors[i];
+                    obj->cursor[i] = findChara(obj, selectChrs[i]);
+                    obj->color[i] = selectColors[i];
                 }
-                if (gameWork.f10 == 9) {
+                if (gameWork.mode == 9) {
                     obj->flags[i] |= 0x40;
-                    obj->unk58[i] = findChara(obj, lbl_801AC190[i][0]);
-                    obj->unk68[i] = lbl_801AC220[i][0];
+                    obj->cursor[i] = findChara(obj, lbl_801AC190[i][0]);
+                    obj->color[i] = lbl_801AC220[i][0];
                 }
             }
         }
     }
     D51F[0x54 / 4] = 0;
     D51F[0x58 / 4] = 0;
-    obj->unk0 |= 0x10;
-    if (obj->unk0 & 0x10) {
+    obj->workFlags |= 0x10;
+    if (obj->workFlags & 0x10) {
         SelectLoader *loader = (SelectLoader *)taskCreate(5, selectPreviewTask, sizeof(SelectLoader));
         loader->state = 0;
         loader->source = obj;
@@ -529,11 +529,11 @@ s32 selectInit(F5470Obj *obj, F5470Par *par, s32 arg2) {
     selectClearWork((char *)par);
     selectInitIcons((u8 *)obj);
     selectInitSprites(obj, par, arg2);
-    if (gameWork.f10 == 2 && gameWork.f48 != 0) {
-        obj->unk0 |= 0x40;
-        obj->unk0 &= ~1;
+    if (gameWork.mode == 2 && gameWork.rematchCount != 0) {
+        obj->workFlags |= 0x40;
+        obj->workFlags &= ~1;
     } else {
-        obj->unk0 |= 1;
+        obj->workFlags |= 1;
     }
     lbl_801FF568 = 0;
     lbl_801FF56C++;
@@ -551,7 +551,7 @@ extern char lbl_80180D48[];
 extern char lbl_80180D5C[];
 extern s32 howToTexture;
 s32 fn_80053D20(void) {
-    switch (gameWork.f10) {
+    switch (gameWork.mode) {
     case 5:
     case 6:
         gameCountActive(0);
@@ -580,39 +580,39 @@ s32 fn_80053D20(void) {
 }
 
 void selectMarkSame(A53DAC *a, B53DAC *b, s32 c) {
-    s32 r0 = a->tbl[a->f58[b->f154]];
-    s32 r8 = a->tbl[a->f58[b->f158]];
-    s32 r9 = a->f68[b->f154];
-    s32 r10 = a->f68[b->f158];
+    s32 r0 = a->tbl[a->cursor[b->leftPlayer]];
+    s32 r8 = a->tbl[a->cursor[b->rightPlayer]];
+    s32 r9 = a->color[b->leftPlayer];
+    s32 r10 = a->color[b->rightPlayer];
     s32 i, j;
-    if (a->f38[c] & 0x50) {
-        if (!(b->f148 & 0x4000)) {
+    if (a->playerFlags[c] & 0x50) {
+        if (!(b->flags & 0x4000)) {
             P53DAC *p = b->f138;
-            p->f4 |= 0x10000;
-            b->f148 &= ~0x10000;
-            for (i = 0; i < gameWork.f54; i++) {
-                if (a->f38[i] != 0) {
-                    for (j = 0; j < a->f78[i]; j++) {
-                        if (r0 == a->tbl[a->f88[i][j]]
-                            && (i == b->f154 || a->f118[i][j] == r9)) {
-                            p->f4 &= ~0x10000;
-                            b->f148 |= 0x10000;
+            p->flags |= 0x10000;
+            b->flags &= ~0x10000;
+            for (i = 0; i < gameWork.playerMax; i++) {
+                if (a->playerFlags[i] != 0) {
+                    for (j = 0; j < a->memberCount[i]; j++) {
+                        if (r0 == a->tbl[a->members[i][j]]
+                            && (i == b->leftPlayer || a->memberColors[i][j] == r9)) {
+                            p->flags &= ~0x10000;
+                            b->flags |= 0x10000;
                         }
                     }
                 }
             }
         }
-        if (!(b->f148 & 0x8000)) {
+        if (!(b->flags & 0x8000)) {
             P53DAC *p = b->f13C;
-            p->f4 |= 0x10000;
-            b->f148 &= ~0x20000;
-            for (i = 0; i < gameWork.f54; i++) {
-                if (a->f38[i] != 0) {
-                    for (j = 0; j < a->f78[i]; j++) {
-                        if (r8 == a->tbl[a->f88[i][j]]
-                            && (i == b->f158 || a->f118[i][j] == r10)) {
-                            p->f4 &= ~0x10000;
-                            b->f148 |= 0x20000;
+            p->flags |= 0x10000;
+            b->flags &= ~0x20000;
+            for (i = 0; i < gameWork.playerMax; i++) {
+                if (a->playerFlags[i] != 0) {
+                    for (j = 0; j < a->memberCount[i]; j++) {
+                        if (r8 == a->tbl[a->members[i][j]]
+                            && (i == b->rightPlayer || a->memberColors[i][j] == r10)) {
+                            p->flags &= ~0x10000;
+                            b->flags |= 0x20000;
                         }
                     }
                 }
@@ -620,22 +620,22 @@ void selectMarkSame(A53DAC *a, B53DAC *b, s32 c) {
         }
         return;
     }
-    if (b->f148 & 0x8000) {
+    if (b->flags & 0x8000) {
         P53DAC *p = b->f138;
-        p->f4 |= 0x10000;
-        b->f148 &= ~0x10000;
+        p->flags |= 0x10000;
+        b->flags &= ~0x10000;
         if (r0 == r8 && r9 == r10) {
-            p->f4 &= ~0x10000;
-            b->f148 |= 0x10000;
+            p->flags &= ~0x10000;
+            b->flags |= 0x10000;
         }
     }
-    if (b->f148 & 0x4000) {
+    if (b->flags & 0x4000) {
         P53DAC *p = b->f13C;
-        p->f4 |= 0x10000;
-        b->f148 &= ~0x20000;
+        p->flags |= 0x10000;
+        b->flags &= ~0x20000;
         if (r0 == r8 && r9 == r10) {
-            p->f4 &= ~0x10000;
-            b->f148 |= 0x20000;
+            p->flags &= ~0x10000;
+            b->flags |= 0x20000;
         }
     }
 }
@@ -643,19 +643,19 @@ void selectMarkSame(A53DAC *a, B53DAC *b, s32 c) {
 void selectNextPlayer(F5470Obj *obj) {
     s32 i;
     s32 flags;
-    for (i = 0; i < gameWork.f54; i++) {
+    for (i = 0; i < gameWork.playerMax; i++) {
         flags = obj->flags[i];
-        if (flags != 0 && obj->unk48[i] < 0) {
+        if (flags != 0 && obj->decided[i] < 0) {
             if (flags & 2) {
-                obj->unk48[i] = 1;
+                obj->decided[i] = 1;
             }
             flags = obj->flags[i];
             if (flags & 4) {
-                obj->unk48[i] = 0;
+                obj->decided[i] = 0;
                 return;
             }
             if (flags & 8) {
-                obj->unk48[i] = 0;
+                obj->decided[i] = 0;
                 return;
             }
         }
@@ -664,8 +664,8 @@ void selectNextPlayer(F5470Obj *obj) {
 
 static inline s32 isTeamPick(F5470Obj *obj, s32 slot, s32 idx) {
     s32 j;
-    for (j = 0; j < obj->unk78[slot]; j++) {
-        if (obj->unk88[slot][j] == idx) {
+    for (j = 0; j < obj->memberCount[slot]; j++) {
+        if (obj->members[slot][j] == idx) {
             return 1;
         }
     }
@@ -674,7 +674,7 @@ static inline s32 isTeamPick(F5470Obj *obj, s32 slot, s32 idx) {
 
 /* Character id of one entry in the select list. */
 static inline s32 getCharaId(F5470Obj *obj, s32 idx) {
-    return obj->unk18[idx] & 0xFF;
+    return obj->chars[idx] & 0xFF;
 }
 
 s32 selectDecide(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
@@ -685,22 +685,22 @@ s32 selectDecide(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     s32 sp[2] = { 0x10000, 0x20000 };
     u32 random = 0;
 
-    v = obj->unk18[obj->unk58[slot]];
+    v = obj->chars[obj->cursor[slot]];
     if ((v & 0xFF) == 0) {
         random = 1;
         do {
             do {
-                idx = ((obj->unk20 - 2) * HSD_Rand()) / 65536 + 1;
-                v = obj->unk18[idx];
+                idx = ((obj->charCount - 2) * HSD_Rand()) / 65536 + 1;
+                v = obj->chars[idx];
             } while ((v & 0xFF) == 0 || (v & 0xFF) == 0x12 || (v & 0x1000));
         } while (isTeamPick(obj, slot, idx));
-        obj->unk58[slot] = idx;
-        v = obj->unk18[obj->unk58[slot]];
+        obj->cursor[slot] = idx;
+        v = obj->chars[obj->cursor[slot]];
         if (obj->flags[slot] & 0x50) {
-            for (i = 0; i < gameWork.f54; i++) {
+            for (i = 0; i < gameWork.playerMax; i++) {
                 if (obj->flags[i] != 0 && i != slot) {
-                    for (j = 0; j < obj->unk78[i]; j++) {
-                        if (v == (u8)obj->unk18[obj->unk88[i][j]] && obj->unk118[i][j] == color) {
+                    for (j = 0; j < obj->memberCount[i]; j++) {
+                        if (v == (u8)obj->chars[obj->members[i][j]] && obj->memberColors[i][j] == color) {
                             if (color == 0) {
                                 color++;
                             } else {
@@ -712,8 +712,8 @@ s32 selectDecide(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
                 }
             }
         } else {
-            for (i = 0; i < gameWork.f54; i++) {
-                if (obj->flags[i] != 0 && obj->unk48[i] > 0 && v == (u8)obj->unk18[obj->unk58[i]] && obj->unk68[i] == color) {
+            for (i = 0; i < gameWork.playerMax; i++) {
+                if (obj->flags[i] != 0 && obj->decided[i] > 0 && v == (u8)obj->chars[obj->cursor[i]] && obj->color[i] == color) {
                     if (color == 0) {
                         color++;
                     } else {
@@ -726,51 +726,51 @@ s32 selectDecide(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
     } else if (v == 0x12) {
         sndRequest(0x300, 3, 0x7F00, 0);
         return 0;
-    } else if (par->unk148 & sp[slot]) {
+    } else if (par->flags & sp[slot]) {
         sndRequest(0x300, 3, 0x7F00, 0);
         return 0;
     }
-    v = obj->unk18[obj->unk58[slot]] & 0xFF;
+    v = obj->chars[obj->cursor[slot]] & 0xFF;
     if (obj->flags[slot] & 0x50) {
         sndRequest(0x300, 1, 0x7F00, 0);
-        if (!(obj->unk0 & 8)) {
+        if (!(obj->workFlags & 8)) {
             if (slot == 0) {
-                sndRequest(0x300, ((s16 *)(b + 0x78))[obj->unk58[slot]], 0x7F00, 5);
+                sndRequest(0x300, ((s16 *)(b + 0x78))[obj->cursor[slot]], 0x7F00, 5);
             } else if (slot == 1) {
-                sndRequest(0x300, ((s16 *)(b + 0x78))[obj->unk58[slot]] + 0x30, 0x7F00, 5);
+                sndRequest(0x300, ((s16 *)(b + 0x78))[obj->cursor[slot]] + 0x30, 0x7F00, 5);
             }
         }
         if (random) {
-            lbl_801AC190[slot][obj->unk78[slot]] = 0;
+            lbl_801AC190[slot][obj->memberCount[slot]] = 0;
         } else {
-            lbl_801AC190[slot][obj->unk78[slot]] = v;
+            lbl_801AC190[slot][obj->memberCount[slot]] = v;
         }
-        lbl_801AC220[slot][obj->unk78[slot]] = color;
-        gameWork.players[slot].f64[obj->unk78[slot]] = v;
-        gameWork.players[slot].f88[obj->unk78[slot]] = color;
-        obj->unk88[slot][obj->unk78[slot]] = obj->unk58[slot];
-        obj->unk118[slot][obj->unk78[slot]] = color;
-        obj->unk78[slot]++;
-        gameWork.players[slot].fA = v;
+        lbl_801AC220[slot][obj->memberCount[slot]] = color;
+        gameWork.players[slot].members[obj->memberCount[slot]] = v;
+        gameWork.players[slot].memberColors[obj->memberCount[slot]] = color;
+        obj->members[slot][obj->memberCount[slot]] = obj->cursor[slot];
+        obj->memberColors[slot][obj->memberCount[slot]] = color;
+        obj->memberCount[slot]++;
+        gameWork.players[slot].chr = v;
         opponentsForPlayer(&gameWork.players[slot], 0);
-        if (obj->unk78[slot] >= gameWork.f58) {
+        if (obj->memberCount[slot] >= gameWork.winsNeeded) {
             if (obj->flags[slot] & 0x10) {
-                gameWork.players[slot].f0 |= 0x40;
+                gameWork.players[slot].flags |= 0x40;
             }
-            if (obj->unk34 < 0) {
-                obj->unk34 = slot;
+            if (obj->decider < 0) {
+                obj->decider = slot;
             }
-            obj->unk58[slot] = v;
-            obj->unk68[slot] = color;
-            obj->unk48[slot] = 1;
+            obj->cursor[slot] = v;
+            obj->color[slot] = color;
+            obj->decided[slot] = 1;
         } else {
             if (random) {
-                obj->unk58[slot] = 0;
-                lbl_801AC190[slot][obj->unk78[slot]] = 0;
+                obj->cursor[slot] = 0;
+                lbl_801AC190[slot][obj->memberCount[slot]] = 0;
             } else {
-                lbl_801AC190[slot][obj->unk78[slot]] = v;
+                lbl_801AC190[slot][obj->memberCount[slot]] = v;
             }
-            obj->unk10++;
+            obj->busyCount++;
         }
     } else {
         if (random) {
@@ -782,30 +782,30 @@ s32 selectDecide(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         }
         selectColors[slot] = color;
         sndRequest(0x300, 1, 0x7F00, 0);
-        if (!(obj->unk0 & 8)) {
+        if (!(obj->workFlags & 8)) {
             if (slot == 0) {
-                sndRequest(0x300, ((s16 *)(b + 0x78))[obj->unk58[slot]], 0x7F00, 5);
+                sndRequest(0x300, ((s16 *)(b + 0x78))[obj->cursor[slot]], 0x7F00, 5);
             } else if (slot == 1) {
-                sndRequest(0x300, ((s16 *)(b + 0x78))[obj->unk58[slot]] + 0x30, 0x7F00, 5);
+                sndRequest(0x300, ((s16 *)(b + 0x78))[obj->cursor[slot]] + 0x30, 0x7F00, 5);
             }
         }
-        if (obj->unk34 < 0) {
-            obj->unk34 = slot;
+        if (obj->decider < 0) {
+            obj->decider = slot;
         }
-        obj->unk68[slot] = color;
-        obj->unk48[slot] = 1;
+        obj->color[slot] = color;
+        obj->decided[slot] = 1;
         if (obj->flags[slot] & 4) {
-            gameWork.f30 = v;
-            gameWork.f34 = color;
+            gameWork.cpuChr = v;
+            gameWork.cpuColor = color;
             opponentsForPlayer(&gameWork.players[slot], 0);
         } else if (obj->flags[slot] & 8) {
-            gameWork.players[slot].fA = v;
-            gameWork.players[slot].fC = color;
+            gameWork.players[slot].chr = v;
+            gameWork.players[slot].color = color;
             opponentsForPlayer(&gameWork.players[slot], 0);
         } else {
-            gameWork.players[slot].f0 |= 0x40;
-            gameWork.players[slot].fA = v;
-            gameWork.players[slot].fC = color;
+            gameWork.players[slot].flags |= 0x40;
+            gameWork.players[slot].chr = v;
+            gameWork.players[slot].color = color;
             opponentsForPlayer(&gameWork.players[slot], 0);
         }
     }
@@ -816,15 +816,15 @@ extern s32 selectMoveLeft();
 extern s32 selectNextMember();
 /* Input words of one entry in the pad table. */
 static inline u32 padEntry_unk20(s32 i) {
-    return padStates[i].unk20;
+    return padStates[i].repeat;
 }
 
 static inline u32 padEntry_unk24(s32 i) {
-    return padStates[i].unk24;
+    return padStates[i].held;
 }
 
 static inline u32 padEntry_unk28(s32 i) {
-    return padStates[i].unk28;
+    return padStates[i].pressed;
 }
 
 /* Moves unk58[idx] to the previous or next usable entry; the buttons depend on the side. */
@@ -832,16 +832,16 @@ static inline void moveCursor(F5470Obj *obj, F5470Par *par, s32 idx, s32 port) {
     s32 next, prev;
     u32 pad;
 
-    if (idx == par->unk154) {
-        if (par->unk148 & 1) {
+    if (idx == par->leftPlayer) {
+        if (par->flags & 1) {
             prev = 0x50009;
             next = 0xA0006;
         } else {
             prev = 0x60005;
             next = 0x9000A;
         }
-    } else if (idx == par->unk158) {
-        if (par->unk148 & 1) {
+    } else if (idx == par->rightPlayer) {
+        if (par->flags & 1) {
             prev = 0x9000A;
             next = 0x60005;
         } else {
@@ -853,21 +853,21 @@ static inline void moveCursor(F5470Obj *obj, F5470Par *par, s32 idx, s32 port) {
     if (prev & pad) {
         sndRequest(0x300, 0, 0x7F00, 0);
         do {
-            obj->unk58[idx]--;
-            if (obj->unk58[idx] < 0) {
-                obj->unk58[idx] = obj->unk20 - 1;
+            obj->cursor[idx]--;
+            if (obj->cursor[idx] < 0) {
+                obj->cursor[idx] = obj->charCount - 1;
             }
-        } while (obj->unk18[obj->unk58[idx]] & 0x1000);
+        } while (obj->chars[obj->cursor[idx]] & 0x1000);
         selectMoveLeft(obj, par, idx, prev);
         selectMarkSame((A53DAC *)obj, (B53DAC *)par, idx);
     } else if (next & pad) {
         sndRequest(0x300, 0, 0x7F00, 0);
         do {
-            obj->unk58[idx]++;
-            if (obj->unk58[idx] >= obj->unk20) {
-                obj->unk58[idx] = 0;
+            obj->cursor[idx]++;
+            if (obj->cursor[idx] >= obj->charCount) {
+                obj->cursor[idx] = 0;
             }
-        } while (obj->unk18[obj->unk58[idx]] & 0x1000);
+        } while (obj->chars[obj->cursor[idx]] & 0x1000);
         selectMoveLeft(obj, par, idx, next);
         selectMarkSame((A53DAC *)obj, (B53DAC *)par, idx);
     }
@@ -879,44 +879,44 @@ s32 selectPlayer(F5470Obj *obj, F5470Par *par, s32 idx, s32 unused) {
         return -1;
     }
     obj->flags[idx] &= ~0x20;
-    if (obj->unk48[idx] < 0) {
-        obj->unk10++;
+    if (obj->decided[idx] < 0) {
+        obj->busyCount++;
         return 0;
     }
-    if (obj->unk48[idx] != 0) {
+    if (obj->decided[idx] != 0) {
         return 0;
     }
-    if (idx == par->unk154 && par->unk164 != 0) {
-        par->unk164--;
-        obj->unk10++;
+    if (idx == par->leftPlayer && par->leftWait != 0) {
+        par->leftWait--;
+        obj->busyCount++;
         return 0;
     }
-    if (idx == par->unk158 && par->unk168 != 0) {
-        par->unk168--;
-        obj->unk10++;
+    if (idx == par->rightPlayer && par->rightWait != 0) {
+        par->rightWait--;
+        obj->busyCount++;
         return 0;
     }
     if (obj->flags[idx] & 0xC) {
-        i = obj->unk34;
+        i = obj->decider;
     }
-    if (idx == par->unk154 && par->unk16C != 0) {
-        par->unk16C--;
-    } else if (idx == par->unk158 && par->unk170 != 0) {
-        par->unk170--;
+    if (idx == par->leftPlayer && par->leftMoveWait != 0) {
+        par->leftMoveWait--;
+    } else if (idx == par->rightPlayer && par->rightMoveWait != 0) {
+        par->rightMoveWait--;
     } else {
         moveCursor(obj, par, idx, i);
     }
-    if (idx == par->unk154) {
-        if (par->unk148 & 0x400) {
+    if (idx == par->leftPlayer) {
+        if (par->flags & 0x400) {
             goto end;
         }
-    } else if (idx == par->unk158) {
-        if (par->unk148 & 0x800) {
+    } else if (idx == par->rightPlayer) {
+        if (par->flags & 0x800) {
             goto end;
         }
     }
     if (padEntry_unk28(i) & 0x100) {
-        if (selectDecide(obj, par, idx, obj->unk68[idx]) != 0) {
+        if (selectDecide(obj, par, idx, obj->color[idx]) != 0) {
             selectNextMember(obj, par, idx);
             selectMarkSame((A53DAC *)obj, (B53DAC *)par, idx);
             return 1;
@@ -924,10 +924,10 @@ s32 selectPlayer(F5470Obj *obj, F5470Par *par, s32 idx, s32 unused) {
         selectMarkSame((A53DAC *)obj, (B53DAC *)par, idx);
     }
     if (padEntry_unk28(i) & 0x800) {
-        if (obj->unk68[idx] == 0) {
-            obj->unk68[idx] = 1;
-        } else if (obj->unk68[idx] == 1) {
-            obj->unk68[idx] = 0;
+        if (obj->color[idx] == 0) {
+            obj->color[idx] = 1;
+        } else if (obj->color[idx] == 1) {
+            obj->color[idx] = 0;
         }
         selectMarkSame((A53DAC *)obj, (B53DAC *)par, idx);
     }
@@ -935,7 +935,7 @@ end:
     if (padEntry_unk24(i) & 0xF000F) {
         obj->flags[idx] |= 0x20;
     }
-    obj->unk10++;
+    obj->busyCount++;
     return 0;
 }
 
@@ -970,7 +970,7 @@ s32 selectDecideStage(s32 *arg0) {
 
 s32 selectOptionShown(void *arg0, s32 idx) {
     s32 *p = lbl_80178B48;
-    switch (gameWork.f10) {
+    switch (gameWork.mode) {
     case 2:
         if (*(u32 *)((char *)arg0 + 0x148) & 1) {
             return (p + 0x38)[idx];
@@ -1034,8 +1034,8 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         MENU_SPRITE_ROW(p, 0);
         p->color0 = 0xFF802000;
         p->color1 = 0xFF8020FF;
-        p->unk28 = 0x28;
-        p->unk8 |= 4;
+        p->colorTime = 0x28;
+        p->animFlags |= 4;
         p->text = lbl_801FE420;
 
         p = menu->arrow[0];
@@ -1048,7 +1048,7 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         }
         p->color0 = 0xFF8020FF;
         p->text = lbl_801FE45C;
-        p->unk4 |= 0x10000;
+        p->flags |= 0x10000;
 
         p = menu->arrow[1];
         p->x = (x + p->w * 9) << 16;
@@ -1059,14 +1059,14 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         }
         p->color0 = 0xFF8020FF;
         p->text = lbl_801FE45C;
-        p->unk4 |= 0x10000;
+        p->flags |= 0x10000;
         break;
     case 20:
         p = menu->label[0];
         p->color0 = 0xFFFFFFFF;
         p->color1 = 0x808080FF;
-        p->unk28 = 0x1E;
-        p->unk8 |= 4;
+        p->colorTime = 0x1E;
+        p->animFlags |= 4;
         break;
     case 11:
         if (selectOptionShown(menu, 1)) {
@@ -1079,8 +1079,8 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         MENU_SPRITE_ROW(p, 1);
         p->color0 = color - 0xFF;
         p->color1 = color;
-        p->unk28 = 0x28;
-        p->unk8 |= 4;
+        p->colorTime = 0x28;
+        p->animFlags |= 4;
         p->text = ((s32 *)(b + 0x294))[*(s32 *)((u8 *)arg0 + 0x24)];
         break;
     case 1:
@@ -1112,8 +1112,8 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         MENU_SPRITE_ROW(p, 2);
         p->color0 = color - 0xFF;
         p->color1 = color;
-        p->unk28 = 0x28;
-        p->unk8 |= 4;
+        p->colorTime = 0x28;
+        p->animFlags |= 4;
         p->text = lbl_801FE424;
 
         left = selectOption;
@@ -1123,8 +1123,8 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         MENU_SPRITE_ROW(p, 2);
         p->color0 = color1 - 0xFF;
         p->color1 = color1;
-        p->unk28 = 0x28;
-        p->unk8 |= 4;
+        p->colorTime = 0x28;
+        p->animFlags |= 4;
         p->text = ((s32 *)(b + 0x3C4))[left];
 
         p = menu->gauge[1];
@@ -1132,8 +1132,8 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         MENU_SPRITE_ROW(p, 2);
         p->color0 = color2 - 0xFF;
         p->color1 = color2;
-        p->unk28 = 0x28;
-        p->unk8 |= 4;
+        p->colorTime = 0x28;
+        p->animFlags |= 4;
         p->text = ((s32 *)(b + 0x3C4))[right];
         break;
     case 2:
@@ -1156,8 +1156,8 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         MENU_SPRITE_ROW(p, 3);
         p->color0 = color - 0xFF;
         p->color1 = color;
-        p->unk28 = 0x28;
-        p->unk8 |= 4;
+        p->colorTime = 0x28;
+        p->animFlags |= 4;
         p->text = ((s32 *)(b + 0x320))[*(s32 *)((u8 *)&gameWork + 0x60)];
         break;
     case 3:
@@ -1175,13 +1175,13 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         MENU_SPRITE_ROW(p, 4);
         p->color0 = color - 0xFF;
         p->color1 = color;
-        p->unk28 = 0x28;
-        p->unk8 |= 4;
-        p->text = ((s32 *)(b + 0x394))[gameWork.f58];
+        p->colorTime = 0x28;
+        p->animFlags |= 4;
+        p->text = ((s32 *)(b + 0x394))[gameWork.winsNeeded];
         break;
     case 4:
         p = menu->label[4];
-        p->text = ((s32 *)(b + 0x394))[gameWork.f58];
+        p->text = ((s32 *)(b + 0x394))[gameWork.winsNeeded];
         break;
     }
     return 0;
@@ -1354,7 +1354,7 @@ static inline s32 checkAbort55BD0(s32 *a, u8 *b) {
     if (a[0] & 0x20) {
         return 0;
     }
-    if (gameWork.f10 == 2 && *(s32 *)(b + 0x150) != 0) {
+    if (gameWork.mode == 2 && *(s32 *)(b + 0x150) != 0) {
         return 0;
     }
     if (padAll[10] & 0x200) {
@@ -1368,7 +1368,7 @@ static inline s32 checkAbort55BD0(s32 *a, u8 *b) {
 
 static inline void updateEntries55BD0(s32 *a, u8 *b) {
     s32 i;
-    for (i = 0; i < gameWork.f54; i++) {
+    for (i = 0; i < gameWork.playerMax; i++) {
         u8 *s = (u8 *)&gameWork + i * 0x170;
         if ((*(u16 *)(s + 0xA4) & 1) && a[0xE + i] == 2 && *(s16 *)(s + 0xAA) == 2) {
             a[0xE + i] = 1;
@@ -1381,7 +1381,7 @@ static inline void updateEntries55BD0(s32 *a, u8 *b) {
 }
 
 static inline s32 hasNextScene55BD0(void) {
-    switch (gameWork.f10) {
+    switch (gameWork.mode) {
     case 5:
     case 6:
         gameCountActive(0);
@@ -1420,7 +1420,7 @@ s32 selectUpdate(s32 *a, u8 *b, s32 c) {
     case 0:
         a[4] = 0;
         n = 0;
-        for (j = 0; j < gameWork.f54; j++) {
+        for (j = 0; j < gameWork.playerMax; j++) {
             if (selectPlayer((void *)a, (void *)b, j, c) > 0) {
                 n++;
             }
@@ -1462,17 +1462,17 @@ s32 selectUpdate(s32 *a, u8 *b, s32 c) {
             *(s32 *)(b + 0x164) -= 1;
         } else {
             for (n = 0; n < 2; n++) {
-                gameWork.f664[0xD] = 12;
-                gameWork.f664[0xE] = ((s32 *)(b + 0x154))[n];
-                gameWork.f664[0x11] = 0x10000000;
+                gameWork.fight[0xD] = 12;
+                gameWork.fight[0xE] = ((s32 *)(b + 0x154))[n];
+                gameWork.fight[0x11] = 0x10000000;
                 taskSendAll(0x100);
-                gameWork.f664[0xD] = 11;
-                gameWork.f664[0xE] = ((s32 *)(b + 0x154))[n];
-                gameWork.f664[0x11] = 0x20000000;
+                gameWork.fight[0xD] = 11;
+                gameWork.fight[0xE] = ((s32 *)(b + 0x154))[n];
+                gameWork.fight[0x11] = 0x20000000;
                 taskSendAll(0x100);
-                gameWork.f664[0xD] = 0x18;
-                gameWork.f664[0xE] = ((s32 *)(b + 0x154))[n];
-                gameWork.f664[0xF] = 0x26;
+                gameWork.fight[0xD] = 0x18;
+                gameWork.fight[0xE] = ((s32 *)(b + 0x154))[n];
+                gameWork.fight[0xF] = 0x26;
                 taskSendAll(0x100);
             }
             if (hasNextScene55BD0()) {
@@ -1541,7 +1541,7 @@ s32 selectDrawHelp(s32 *arg0) {
         }
         break;
     default:
-        if (gameWork.f10 != 5 && gameWork.f10 != 6) {
+        if (gameWork.mode != 5 && gameWork.mode != 6) {
             if (arg0[0] & 1) {
                 spriteBegin(0x69, 4);
                 spriteCurSetTex(0xB, 0, 0);
@@ -1800,39 +1800,39 @@ void selectInitIcons(u8 *arg0) {
 }
 
 typedef struct Icon57A80 {
-    s32 unk0;
-    u32 unk4;
-    u32 unk8;
+    s32 state;
+    u32 flags;
+    u32 animFlags;
     u8 padC[0x18];
-    s32 unk24;
-    s32 unk28;
+    s32 posTime;
+    s32 colorTime;
     u8 pad2C[0xC];
-    s32 unk38;
+    s32 scaleTime;
     u8 pad3C[0x10];
-    s32 unk4C;
-    s32 unk50;
-    s32 unk54;
-    s32 unk58;
-    s32 unk5C;
-    u32 unk60;
-    s32 unk64;
+    s32 x;
+    s32 destX;
+    s32 y;
+    s32 destY;
+    s32 color;
+    u32 destColor;
+    s32 w;
     u8 pad68[4];
-    s32 unk6C;
+    s32 h;
     u8 pad70[0x6C];
-    s32 unkDC;
+    s32 text;
     u8 padE0[8];
-    u8 unkE8;
-    u8 unkE9;
-    u8 unkEA;
+    u8 tex;
+    u8 image;
+    u8 palette;
     u8 padEB[5];
-    f32 unkF0;
-    f32 unkF4;
+    f32 scale;
+    f32 destScale;
     u8 padF8[4];
-    Vec5664C unkFC;
-    Vec5664C unk108;
-    f32 unk114;
+    Vec5664C pos3d;
+    Vec5664C destPos3d;
+    f32 width3d;
     u8 pad118[0x10];
-    s32 unk128;
+    s32 primImage;
 } Icon57A80;
 
 typedef struct Par57A80 {
@@ -1867,7 +1867,7 @@ typedef struct Par57A80 {
     u8 pad10C[0x2C];
     Icon57A80 *unk138[2];
     u8 pad140[8];
-    u32 unk148;
+    u32 flags;
     u8 pad14C[8];
     union {
         struct {
@@ -1878,10 +1878,10 @@ typedef struct Par57A80 {
     };
     s32 unk15C;
     s32 unk160;
-    s32 unk164;
-    s32 unk168;
-    s32 unk16C;
-    s32 unk170;
+    s32 leftWait;
+    s32 rightWait;
+    s32 leftMoveWait;
+    s32 rightMoveWait;
 } Par57A80;
 
 /* Copies a position. */
@@ -1909,7 +1909,7 @@ static inline s32 ringPrev(s32 idx) {
 
 /* The character's id in both of the icon's low bytes. */
 static inline void setIconChara(Icon57A80 *icon, u16 id) {
-    icon->unk128 = id | (id << 8);
+    icon->primImage = id | (id << 8);
 }
 
 /* Sprite frames of each ring entry: ring icon, picked portrait and name. */
@@ -1942,30 +1942,30 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
     Icon57A80 *other;
     s32 sel[4];
 
-    switch (gameWork.f10) {
+    switch (gameWork.mode) {
     case 0:
     case 1:
         break;
     case 2:
         count = 0;
-        for (i = 0; i < gameWork.f54; i++) {
-            if (obj->f38[i] != 0 && (obj->f38[i] & 1)) {
+        for (i = 0; i < gameWork.playerMax; i++) {
+            if (obj->playerFlags[i] != 0 && (obj->playerFlags[i] & 1)) {
                 count++;
             }
         }
         if (count >= 2) {
-            par->unk148 |= 1;
+            par->flags |= 1;
             ring = lbl_801AC3B4;
         } else {
             ring = lbl_801AC2D0;
         }
         break;
     case 3:
-        par->unk148 |= 1;
+        par->flags |= 1;
         ring = lbl_801AC3B4;
         break;
     case 4:
-        par->unk148 |= 1;
+        par->flags |= 1;
         ring = lbl_801AC3B4;
         break;
     case 5:
@@ -1975,11 +1975,11 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
         ring = lbl_801AC2D0;
         break;
     case 7:
-        par->unk148 |= 1;
+        par->flags |= 1;
         ring = lbl_801AC3B4;
         break;
     case 8:
-        par->unk148 |= 1;
+        par->flags |= 1;
         ring = lbl_801AC3B4;
         break;
     case 9:
@@ -1994,71 +1994,71 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
 
     par->unk154 = par->unk158 = a = -1;
     b = -1;
-    for (i = 0; i < gameWork.f54; i++) {
-        if (obj->f38[i] != 0) {
+    for (i = 0; i < gameWork.playerMax; i++) {
+        if (obj->playerFlags[i] != 0) {
             if (par->unk154 == -1) {
                 par->unk154 = i;
             } else {
                 par->unk158 = i;
             }
-            if (obj->f38[i] & 1) {
+            if (obj->playerFlags[i] & 1) {
                 a = i;
-            } else if (obj->f38[i] & 2) {
+            } else if (obj->playerFlags[i] & 2) {
                 b = i;
             }
         }
     }
-    if (par->unk148 & 1) {
-        switch (gameWork.f10) {
+    if (par->flags & 1) {
+        switch (gameWork.mode) {
         case 4:
         case 7:
-            if (!(obj->f38[par->unk154] & 1)) {
-                par->unk148 |= 0x800000;
+            if (!(obj->playerFlags[par->unk154] & 1)) {
+                par->flags |= 0x800000;
             } else {
-                par->unk148 |= 0x400000;
+                par->flags |= 0x400000;
             }
             break;
         }
     } else if (b != -1 && a > b) {
-        par->unk148 |= 2;
+        par->flags |= 2;
     }
 
-    sel[0] = obj->f58[par->unk154];
-    sel[1] = obj->f58[par->unk158];
-    if (gameWork.players[par->unk154].f0 & 0x40) {
-        par->unk148 |= 0x4000;
+    sel[0] = obj->cursor[par->unk154];
+    sel[1] = obj->cursor[par->unk158];
+    if (gameWork.players[par->unk154].flags & 0x40) {
+        par->flags |= 0x4000;
     } else if (obj->tbl[sel[0]] == 0) {
-        par->unk148 |= 0x10;
+        par->flags |= 0x10;
     }
-    if (gameWork.players[par->unk158].f0 & 0x40) {
-        par->unk148 |= 0x8000;
+    if (gameWork.players[par->unk158].flags & 0x40) {
+        par->flags |= 0x8000;
     } else if (obj->tbl[sel[1]] == 0) {
-        par->unk148 |= 0x20;
+        par->flags |= 0x20;
     }
 
     {
         u32 mask[2] = {0x4000, 0x8000};
         for (side = 0; side < 2; side++) {
-            if (par->unk148 & mask[side]) {
+            if (par->flags & mask[side]) {
                 for (j = 0; j < 3; j++) {
-                    par->random[side][j]->unk4 |= 0x10000;
+                    par->random[side][j]->flags |= 0x10000;
                 }
                 for (j = 0; j < 19; j++) {
-                    par->icons[side][j]->unk4 |= 0x10000;
+                    par->icons[side][j]->flags |= 0x10000;
                 }
             } else {
                 for (j = 0; j < 3; j++) {
                     icon = par->random[side][j];
-                    copyPos(&ring[0], &icon->unkFC);
+                    copyPos(&ring[0], &icon->pos3d);
                     if (j == 1) {
-                        icon->unk114 = -icon->unk114;
-                        icon->unkFC.x -= 2.5f;
+                        icon->width3d = -icon->width3d;
+                        icon->pos3d.x -= 2.5f;
                     }
                     if (j == 2) {
-                        icon->unkFC.x += 2.5f;
+                        icon->pos3d.x += 2.5f;
                     }
                 }
-                if (par->unk148 & 1) {
+                if (par->flags & 1) {
                     for (j = 0, n = 0; j < 19; j++, n++) {
                         idx = ringNext(j + sel[side]);
                         if (obj->tbl[idx] & 0x1000) {
@@ -2066,8 +2066,8 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
                         } else {
                             icon = par->icons[side][idx];
                             setIconChara(icon, chars[idx]);
-                            copyPos(&ring[n], &icon->unkFC);
-                            icon->unk5C = lbl_801AC660[n];
+                            copyPos(&ring[n], &icon->pos3d);
+                            icon->color = lbl_801AC660[n];
                         }
                     }
                 } else {
@@ -2078,8 +2078,8 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
                         } else {
                             icon = par->icons[side][idx];
                             setIconChara(icon, chars[idx]);
-                            copyPos(&ring[n], &icon->unkFC);
-                            icon->unk5C = lbl_801AC660[n];
+                            copyPos(&ring[n], &icon->pos3d);
+                            icon->color = lbl_801AC660[n];
                         }
                     }
                 }
@@ -2087,96 +2087,96 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
         }
     }
 
-    if (par->unk148 & 1) {
+    if (par->flags & 1) {
         for (i = 0; i < 3; i++) {
             icon = par->rightRandom[i];
-            icon->unkFC.x = -icon->unkFC.x;
+            icon->pos3d.x = -icon->pos3d.x;
             if (i == 0) {
-                icon->unk114 = -icon->unk114;
+                icon->width3d = -icon->width3d;
             }
         }
         icon = par->rightRandom[1];
         other = par->rightRandom[2];
-        x = icon->unkFC.x;
-        icon->unkFC.x = other->unkFC.x;
-        other->unkFC.x = x;
+        x = icon->pos3d.x;
+        icon->pos3d.x = other->pos3d.x;
+        other->pos3d.x = x;
         for (i = 0; i < 19; i++) {
             icon = par->right[i];
-            icon->unkFC.x = -icon->unkFC.x;
+            icon->pos3d.x = -icon->pos3d.x;
             if (i == 0) {
-                icon->unk128 = 0x1313;
+                icon->primImage = 0x1313;
             } else {
-                icon->unk114 = -icon->unk114;
+                icon->width3d = -icon->width3d;
             }
         }
     } else {
         for (i = 0; i < 3; i++) {
             icon = par->leftRandom[i];
-            icon->unkFC.x = -icon->unkFC.x;
+            icon->pos3d.x = -icon->pos3d.x;
             if (i == 0) {
-                icon->unk114 = -icon->unk114;
+                icon->width3d = -icon->width3d;
             }
         }
         icon = par->leftRandom[1];
         other = par->leftRandom[2];
-        x = icon->unkFC.x;
-        icon->unkFC.x = other->unkFC.x;
-        other->unkFC.x = x;
+        x = icon->pos3d.x;
+        icon->pos3d.x = other->pos3d.x;
+        other->pos3d.x = x;
         for (i = 0; i < 19; i++) {
             icon = par->left[i];
-            icon->unkFC.x = -icon->unkFC.x;
+            icon->pos3d.x = -icon->pos3d.x;
             if (i == 0) {
-                icon->unk128 = 0x1313;
+                icon->primImage = 0x1313;
             } else {
-                icon->unk114 = -icon->unk114;
+                icon->width3d = -icon->width3d;
             }
         }
     }
 
     icon = par->unkB4[0];
-    icon->unk4C = 0;
+    icon->x = 0;
     icon = par->unkB4[1];
-    icon->unk4C = 0x2800000;
-    icon->unk64 = -icon->unk64;
+    icon->x = 0x2800000;
+    icon->w = -icon->w;
     icon = par->unkB0;
-    if (par->unk148 & 1) {
-        icon->unk4C = (0x140 - icon->unk64 / 2) << 16;
-    } else if (par->unk148 & 2) {
-        icon->unk4C = 0;
-        icon->unk64 = icon->unk64 * 3 + 0x18;
+    if (par->flags & 1) {
+        icon->x = (0x140 - icon->w / 2) << 16;
+    } else if (par->flags & 2) {
+        icon->x = 0;
+        icon->w = icon->w * 3 + 0x18;
     } else {
-        icon->unk4C = (0x140 - icon->unk64 / 2) << 16;
-        icon->unk64 = icon->unk64 * 3 + 0x18;
+        icon->x = (0x140 - icon->w / 2) << 16;
+        icon->w = icon->w * 3 + 0x18;
     }
 
     icon = par->unkEC;
-    switch (gameWork.f10) {
+    switch (gameWork.mode) {
     case 0:
     case 1:
         break;
     case 2:
-        icon->unkDC = *(s32 *)(str + 0x73C);
+        icon->text = *(s32 *)(str + 0x73C);
         break;
     case 3:
-        icon->unkDC = *(s32 *)(str + 0x740);
+        icon->text = *(s32 *)(str + 0x740);
         break;
     case 4:
-        icon->unkDC = *(s32 *)(str + 0x744);
+        icon->text = *(s32 *)(str + 0x744);
         break;
     case 5:
-        icon->unkDC = *(s32 *)(str + 0x748);
+        icon->text = *(s32 *)(str + 0x748);
         break;
     case 6:
-        icon->unkDC = *(s32 *)(str + 0x74C);
+        icon->text = *(s32 *)(str + 0x74C);
         break;
     case 7:
-        icon->unkDC = *(s32 *)(str + 0x750);
+        icon->text = *(s32 *)(str + 0x750);
         break;
     case 9:
-        icon->unkDC = *(s32 *)(str + 0x754);
+        icon->text = *(s32 *)(str + 0x754);
         break;
     case 8:
-        icon->unkDC = *(s32 *)(str + 0x758);
+        icon->text = *(s32 *)(str + 0x758);
         break;
     case 10:
     case 11:
@@ -2189,20 +2189,20 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
         u32 mask[2] = {0x4000, 0x8000};
         for (i = 0; i < 2; i++) {
             icon = par->name[i];
-            icon->unkE9 = charNames[sel[i]];
-            icon->unkEA = charNames[sel[i]];
-            if (par->unk148 & mask[i]) {
-                icon->unk4 |= 0x10000;
+            icon->image = charNames[sel[i]];
+            icon->palette = charNames[sel[i]];
+            if (par->flags & mask[i]) {
+                icon->flags |= 0x10000;
             }
         }
         icon = par->name[1];
-        icon->unk4C = 0x2800000;
-        icon->unk64 = -icon->unk64;
-        if (par->unk148 & 0x20) {
-            icon->unkE9 = 0x11;
-            icon->unkEA = 0x11;
-            icon->unk64 = 0x100;
-            icon->unk4C = 0x1800000;
+        icon->x = 0x2800000;
+        icon->w = -icon->w;
+        if (par->flags & 0x20) {
+            icon->image = 0x11;
+            icon->palette = 0x11;
+            icon->w = 0x100;
+            icon->x = 0x1800000;
         }
     }
     {
@@ -2211,17 +2211,17 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
         s32 hiddenX[2] = {0x780000, 0x2080000};
         for (i = 0; i < 2; i++) {
             icon = par->unk104[i];
-            if (par->unk148 & mask[i]) {
-                icon->unk4C = hiddenX[i];
+            if (par->flags & mask[i]) {
+                icon->x = hiddenX[i];
             } else {
-                icon->unk4C = shownX[i];
+                icon->x = shownX[i];
             }
-            icon->unk54 = 0x1A40000;
-            if (par->unk148 & 1) {
-                icon->unk54 = 0x1950000;
-                icon->unkF0 = 0.75f;
+            icon->y = 0x1A40000;
+            if (par->flags & 1) {
+                icon->y = 0x1950000;
+                icon->scale = 0.75f;
             } else {
-                icon->unk54 = 0x1860000;
+                icon->y = 0x1860000;
             }
         }
     }
@@ -2234,7 +2234,7 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
         f32 scale;
         s32 *px;
         s32 *py;
-        if (par->unk148 & 1) {
+        if (par->flags & 1) {
             scale = 0.75f;
             px = x1;
             py = &y[1];
@@ -2246,17 +2246,17 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
         for (i = 0; i < 5; i++) {
             for (j = 0; j < 2; j++) {
                 icon = par->picks[j][i];
-                icon->unkE9 = charPicks[sel[j]];
-                icon->unk4C = (px[j] + 0x140) << 16;
-                icon->unk54 = (*py + 0xF0) << 16;
-                icon->unkF0 = scale;
+                icon->image = charPicks[sel[j]];
+                icon->x = (px[j] + 0x140) << 16;
+                icon->y = (*py + 0xF0) << 16;
+                icon->scale = scale;
             }
         }
         for (i = 0; i < 2; i++) {
-            if (par->unk148 & mask[i]) {
+            if (par->flags & mask[i]) {
                 icon = par->picks[i][0];
-                icon->unk4C = hiddenX[i];
-                icon->unk54 = 0x1950000;
+                icon->x = hiddenX[i];
+                icon->y = 0x1950000;
             }
         }
     }
@@ -2264,7 +2264,7 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
         s32 cursorX[2] = {0x500000, 0x1B00000};
         for (i = 0; i < 2; i++) {
             icon = par->unk138[i];
-            icon->unk4C = cursorX[i];
+            icon->x = cursorX[i];
             selectMarkSame(obj, (B53DAC *)par, par->slots[i]);
         }
     }
@@ -2273,31 +2273,31 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
         s32 labelX[2] = {0x200000, 0x2000000};
         for (i = 0; i < 2; i++) {
             icon = par->unkFC[i];
-            icon->unk4C = labelX[i];
-            switch (gameWork.f10) {
+            icon->x = labelX[i];
+            switch (gameWork.mode) {
             case 7:
-                icon->unkDC = ((s32 *)(str + 0x774))[2];
+                icon->text = ((s32 *)(str + 0x774))[2];
                 if (i == 0) {
-                    icon->unk4C += 0x3C0000;
+                    icon->x += 0x3C0000;
                 }
                 break;
             case 3:
             case 8:
-                icon->unkDC = ((s32 *)(str + 0x774))[i];
+                icon->text = ((s32 *)(str + 0x774))[i];
                 break;
             default:
-                if (obj->f38[i] & 1) {
-                    icon->unkDC = ((s32 *)(str + 0x774))[i];
+                if (obj->playerFlags[i] & 1) {
+                    icon->text = ((s32 *)(str + 0x774))[i];
                 } else {
-                    icon->unkDC = ((s32 *)(str + 0x774))[2];
+                    icon->text = ((s32 *)(str + 0x774))[2];
                     if (i == 0) {
-                        icon->unk4C += 0x3C0000;
+                        icon->x += 0x3C0000;
                     }
                 }
                 break;
             }
-            if (par->unk148 & mask[i]) {
-                icon->unk4 |= 0x10000;
+            if (par->flags & mask[i]) {
+                icon->flags |= 0x10000;
             }
         }
     }
@@ -2313,44 +2313,44 @@ s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
     s32 sel, idx;
     Icon57A80 *icon;
 
-    if (par->unk148 & 1) {
+    if (par->flags & 1) {
         ring = lbl_801AC3B4;
     } else {
         ring = lbl_801AC2D0;
     }
     if (slot == par->unk154) {
-        sel = obj->f58[slot];
+        sel = obj->cursor[slot];
         if (obj->tbl[sel] == 0) {
-            par->unk148 |= 0x10;
+            par->flags |= 0x10;
         } else {
-            par->unk148 &= ~0x10;
+            par->flags &= ~0x10;
         }
         if (obj->tbl[sel] == 0x12) {
-            par->unk148 |= 0x4000000;
-        } else if (par->unk148 & 0x4000000) {
+            par->flags |= 0x4000000;
+        } else if (par->flags & 0x4000000) {
             icon = par->left[18];
-            icon->unk128 = 0x1111;
-            icon->unk5C = -1;
-            icon->unk8 &= ~4;
-            par->unk148 &= ~0x4000000;
+            icon->primImage = 0x1111;
+            icon->color = -1;
+            icon->animFlags &= ~4;
+            par->flags &= ~0x4000000;
         }
-        if (par->unk148 & 1) {
+        if (par->flags & 1) {
             for (i = 0, n = 0; i < 19; i++, n++) {
                 idx = ringNext(sel + i);
                 if (obj->tbl[idx] & 0x1000) {
                     n--;
                 } else {
                     icon = par->left[idx];
-                    if (par->unk148 & 1) {
-                        icon->unk108.x = ring[n].x;
+                    if (par->flags & 1) {
+                        icon->destPos3d.x = ring[n].x;
                     } else {
-                        icon->unk108.x = -ring[n].x;
+                        icon->destPos3d.x = -ring[n].x;
                     }
-                    icon->unk108.y = ring[n].y;
-                    icon->unk108.z = ring[n].z;
-                    icon->unk60 = lbl_801AC660[n];
-                    icon->unk24 = icon->unk28 = 10;
-                    icon->unk8 |= 0x1004;
+                    icon->destPos3d.y = ring[n].y;
+                    icon->destPos3d.z = ring[n].z;
+                    icon->destColor = lbl_801AC660[n];
+                    icon->posTime = icon->colorTime = 10;
+                    icon->animFlags |= 0x1004;
                 }
             }
         } else {
@@ -2360,74 +2360,74 @@ s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
                     n--;
                 } else {
                     icon = par->left[idx];
-                    if (par->unk148 & 1) {
-                        icon->unk108.x = ring[n].x;
+                    if (par->flags & 1) {
+                        icon->destPos3d.x = ring[n].x;
                     } else {
-                        icon->unk108.x = -ring[n].x;
+                        icon->destPos3d.x = -ring[n].x;
                     }
-                    icon->unk108.y = ring[n].y;
-                    icon->unk108.z = ring[n].z;
-                    icon->unk60 = lbl_801AC660[n];
-                    icon->unk24 = icon->unk28 = 10;
-                    icon->unk8 |= 0x1004;
+                    icon->destPos3d.y = ring[n].y;
+                    icon->destPos3d.z = ring[n].z;
+                    icon->destColor = lbl_801AC660[n];
+                    icon->posTime = icon->colorTime = 10;
+                    icon->animFlags |= 0x1004;
                 }
             }
         }
         icon = par->name[0];
-        icon->unkE9 = chars[sel + 0x28];
-        icon->unkEA = chars[sel + 0x28];
+        icon->image = chars[sel + 0x28];
+        icon->palette = chars[sel + 0x28];
         if (sel == 0x12) {
-            icon->unk4 |= 0x10000;
+            icon->flags |= 0x10000;
         } else {
-            icon->unk4 &= ~0x10000;
+            icon->flags &= ~0x10000;
         }
-        icon = par->leftPick[obj->f78[slot]];
-        if (!(par->unk148 & 0x10)) {
-            icon->unkE9 = chars[sel + 0x14];
+        icon = par->leftPick[obj->memberCount[slot]];
+        if (!(par->flags & 0x10)) {
+            icon->image = chars[sel + 0x14];
         }
-        if (gameWork.f668[slot] != 0) {
-            gameWork.f668[slot]->f128 |= 2;
+        if (gameWork.chrs[slot] != 0) {
+            gameWork.chrs[slot]->f128 |= 2;
         }
         if (pad & 0x40001) {
-            par->unk148 |= 0x40000;
+            par->flags |= 0x40000;
         } else if (pad & 0x80002) {
-            par->unk148 |= 0x80000;
+            par->flags |= 0x80000;
         }
         par->unk15C = 0x32;
-        par->unk16C = 10;
+        par->leftMoveWait = 10;
     } else if (slot == par->unk158) {
-        sel = obj->f58[slot];
+        sel = obj->cursor[slot];
         if (obj->tbl[sel] == 0) {
-            par->unk148 |= 0x20;
+            par->flags |= 0x20;
         } else {
-            par->unk148 &= ~0x20;
+            par->flags &= ~0x20;
         }
         if (obj->tbl[sel] == 0x12) {
-            par->unk148 |= 0x8000000;
-        } else if (par->unk148 & 0x8000000) {
+            par->flags |= 0x8000000;
+        } else if (par->flags & 0x8000000) {
             icon = par->right[18];
-            icon->unk128 = 0x1111;
-            icon->unk5C = -1;
-            icon->unk8 &= ~4;
-            par->unk148 &= ~0x8000000;
+            icon->primImage = 0x1111;
+            icon->color = -1;
+            icon->animFlags &= ~4;
+            par->flags &= ~0x8000000;
         }
-        if (par->unk148 & 1) {
+        if (par->flags & 1) {
             for (i = 0, n = 0; i < 19; i++, n++) {
                 idx = ringNext(sel + i);
                 if (obj->tbl[idx] & 0x1000) {
                     n--;
                 } else {
                     icon = par->right[idx];
-                    if (par->unk148 & 1) {
-                        icon->unk108.x = -ring[n].x;
+                    if (par->flags & 1) {
+                        icon->destPos3d.x = -ring[n].x;
                     } else {
-                        icon->unk108.x = ring[n].x;
+                        icon->destPos3d.x = ring[n].x;
                     }
-                    icon->unk108.y = ring[n].y;
-                    icon->unk108.z = ring[n].z;
-                    icon->unk60 = lbl_801AC660[n];
-                    icon->unk24 = icon->unk28 = 10;
-                    icon->unk8 |= 0x1004;
+                    icon->destPos3d.y = ring[n].y;
+                    icon->destPos3d.z = ring[n].z;
+                    icon->destColor = lbl_801AC660[n];
+                    icon->posTime = icon->colorTime = 10;
+                    icon->animFlags |= 0x1004;
                 }
             }
         } else {
@@ -2437,49 +2437,49 @@ s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
                     n--;
                 } else {
                     icon = par->right[idx];
-                    if (par->unk148 & 1) {
-                        icon->unk108.x = -ring[n].x;
+                    if (par->flags & 1) {
+                        icon->destPos3d.x = -ring[n].x;
                     } else {
-                        icon->unk108.x = ring[n].x;
+                        icon->destPos3d.x = ring[n].x;
                     }
-                    icon->unk108.y = ring[n].y;
-                    icon->unk108.z = ring[n].z;
-                    icon->unk60 = lbl_801AC660[n];
-                    icon->unk24 = icon->unk28 = 10;
-                    icon->unk8 |= 0x1004;
+                    icon->destPos3d.y = ring[n].y;
+                    icon->destPos3d.z = ring[n].z;
+                    icon->destColor = lbl_801AC660[n];
+                    icon->posTime = icon->colorTime = 10;
+                    icon->animFlags |= 0x1004;
                 }
             }
         }
         icon = par->name[1];
-        if (par->unk148 & 0x20) {
-            icon->unkEA = icon->unkE9 = 0x11;
-            icon->unk64 = 0x100;
-            icon->unk4C = 0x1800000;
+        if (par->flags & 0x20) {
+            icon->palette = icon->image = 0x11;
+            icon->w = 0x100;
+            icon->x = 0x1800000;
         } else {
-            icon->unkE9 = chars[sel];
-            icon->unkEA = chars[sel];
-            icon->unk64 = -0x100;
-            icon->unk4C = 0x2800000;
+            icon->image = chars[sel];
+            icon->palette = chars[sel];
+            icon->w = -0x100;
+            icon->x = 0x2800000;
         }
         if (sel == 0x12) {
-            icon->unk4 |= 0x10000;
+            icon->flags |= 0x10000;
         } else {
-            icon->unk4 &= ~0x10000;
+            icon->flags &= ~0x10000;
         }
-        icon = par->rightPick[obj->f78[slot]];
-        if (!(par->unk148 & 0x20)) {
-            icon->unkE9 = chars[sel + 0x14];
+        icon = par->rightPick[obj->memberCount[slot]];
+        if (!(par->flags & 0x20)) {
+            icon->image = chars[sel + 0x14];
         }
-        if (gameWork.f668[slot] != 0) {
-            gameWork.f668[slot]->f128 |= 2;
+        if (gameWork.chrs[slot] != 0) {
+            gameWork.chrs[slot]->f128 |= 2;
         }
         if (pad & 0x40001) {
-            par->unk148 |= 0x100000;
+            par->flags |= 0x100000;
         } else if (pad & 0x80002) {
-            par->unk148 |= 0x200000;
+            par->flags |= 0x200000;
         }
         par->unk160 = 0x32;
-        par->unk170 = 10;
+        par->rightMoveWait = 10;
     }
     ((struct G801A8D78 *)sysWork)->unk60 = 1;
     taskSendAll(0x40000);
@@ -2494,27 +2494,27 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
     u8 *chars = (u8 *)lbl_80178B48;
     s32 sel, n, idx;
 
-    if (par->unk148 & 2) {
-        idx = obj->f58[par->unk158];
+    if (par->flags & 2) {
+        idx = obj->cursor[par->unk158];
         sel = idx;
         if (idx == 5) {
             sel = 0x11;
         }
         for (i = 0; i < 3; i++) {
             icon = par->rightRandom[i];
-            icon->unk108.x = -lbl_801AC3B4[0].x;
-            icon->unk108.y = lbl_801AC3B4[0].y;
-            icon->unk108.z = lbl_801AC3B4[0].z;
-            icon->unk24 = 0x28;
-            icon->unk8 |= 0x1000;
+            icon->destPos3d.x = -lbl_801AC3B4[0].x;
+            icon->destPos3d.y = lbl_801AC3B4[0].y;
+            icon->destPos3d.z = lbl_801AC3B4[0].z;
+            icon->posTime = 0x28;
+            icon->animFlags |= 0x1000;
             if (i == 0) {
-                icon->unk114 = -3.0f;
+                icon->width3d = -3.0f;
             }
             if (i == 1) {
-                icon->unk108.x -= 2.5f;
+                icon->destPos3d.x -= 2.5f;
             }
             if (i == 2) {
-                icon->unk108.x += 2.5f;
+                icon->destPos3d.x += 2.5f;
             }
         }
         for (i = 0, n = 0; i < 19; i++, n++) {
@@ -2523,52 +2523,52 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
                 n--;
             } else {
                 icon = par->right[idx];
-                icon->unk108.x = -lbl_801AC3B4[n].x;
-                icon->unk108.y = lbl_801AC3B4[n].y;
-                icon->unk108.z = lbl_801AC3B4[n].z;
-                icon->unk24 = 0x28;
-                icon->unk8 |= 0x1000;
+                icon->destPos3d.x = -lbl_801AC3B4[n].x;
+                icon->destPos3d.y = lbl_801AC3B4[n].y;
+                icon->destPos3d.z = lbl_801AC3B4[n].z;
+                icon->posTime = 0x28;
+                icon->animFlags |= 0x1000;
                 if (idx == 0) {
-                    icon->unk128 = 0x1313;
+                    icon->primImage = 0x1313;
                 } else {
-                    icon->unk114 = -3.0f;
+                    icon->width3d = -3.0f;
                 }
             }
         }
         icon = par->unk104[1];
-        icon->unk54 = 0x1A40000;
-        icon->unkF0 = 0.75f;
-        icon = par->rightPick[obj->f78[slot]];
-        icon->unk50 = 0x1A00000;
-        icon->unk58 = 0x1380000;
-        icon->unkF4 = 0.75f;
-        icon->unk24 = icon->unk38 = 0x28;
-        icon->unk8 |= 0x12;
+        icon->y = 0x1A40000;
+        icon->scale = 0.75f;
+        icon = par->rightPick[obj->memberCount[slot]];
+        icon->destX = 0x1A00000;
+        icon->destY = 0x1380000;
+        icon->destScale = 0.75f;
+        icon->posTime = icon->scaleTime = 0x28;
+        icon->animFlags |= 0x12;
 
-        sel = obj->f58[slot];
+        sel = obj->cursor[slot];
         if (obj->tbl[sel] == 0) {
-            par->unk148 |= 0x10;
+            par->flags |= 0x10;
         } else {
-            par->unk148 &= ~0x10;
+            par->flags &= ~0x10;
         }
         for (i = 0; i < 3; i++) {
             icon = par->leftRandom[i];
-            icon->unkFC.x = -9.5f;
-            icon->unkFC.y = 4.5f;
-            icon->unkFC.z = -22.0f;
-            icon->unk108.x = lbl_801AC3B4[0].x;
-            icon->unk108.y = lbl_801AC3B4[0].y;
-            icon->unk108.z = lbl_801AC3B4[0].z;
-            icon->unk24 = 0x28;
-            icon->unk8 |= 0x1000;
+            icon->pos3d.x = -9.5f;
+            icon->pos3d.y = 4.5f;
+            icon->pos3d.z = -22.0f;
+            icon->destPos3d.x = lbl_801AC3B4[0].x;
+            icon->destPos3d.y = lbl_801AC3B4[0].y;
+            icon->destPos3d.z = lbl_801AC3B4[0].z;
+            icon->posTime = 0x28;
+            icon->animFlags |= 0x1000;
             if (i == 0) {
-                icon->unk114 = 3.0f;
+                icon->width3d = 3.0f;
             }
             if (i == 1) {
-                icon->unk108.x -= 2.5f;
+                icon->destPos3d.x -= 2.5f;
             }
             if (i == 2) {
-                icon->unk108.x += 2.5f;
+                icon->destPos3d.x += 2.5f;
             }
         }
         for (i = 0, n = 0; i < 19; i++, n++) {
@@ -2578,73 +2578,73 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
             } else {
                 icon = par->left[idx];
                 setIconChara(icon, chars[idx]);
-                icon->unkFC.x = -9.5f;
-                icon->unkFC.y = 4.5f;
-                icon->unkFC.z = -22.0f;
-                icon->unk108.x = lbl_801AC3B4[n].x;
-                icon->unk108.y = lbl_801AC3B4[n].y;
-                icon->unk108.z = lbl_801AC3B4[n].z;
-                icon->unk5C = lbl_801AC660[n];
-                icon->unk114 = 3.0f;
-                icon->unk24 = 0x28;
-                icon->unk8 |= 0x1000;
+                icon->pos3d.x = -9.5f;
+                icon->pos3d.y = 4.5f;
+                icon->pos3d.z = -22.0f;
+                icon->destPos3d.x = lbl_801AC3B4[n].x;
+                icon->destPos3d.y = lbl_801AC3B4[n].y;
+                icon->destPos3d.z = lbl_801AC3B4[n].z;
+                icon->color = lbl_801AC660[n];
+                icon->width3d = 3.0f;
+                icon->posTime = 0x28;
+                icon->animFlags |= 0x1000;
             }
         }
         icon = par->unkB4[0];
-        icon->unk4C = -icon->unk64 << 16;
-        icon->unk50 = 0;
-        icon->unk58 = icon->unk54;
-        icon->unk24 = 0x28;
-        icon->unk8 |= 2;
+        icon->x = -icon->w << 16;
+        icon->destX = 0;
+        icon->destY = icon->y;
+        icon->posTime = 0x28;
+        icon->animFlags |= 2;
         icon = par->name[0];
-        icon->unkE9 = chars[sel + 0x28];
-        icon->unkEA = chars[sel + 0x28];
-        icon->unk4C = -icon->unk64 << 16;
-        icon->unk50 = 0;
-        icon->unk58 = icon->unk54;
-        icon->unk24 = 0x28;
-        icon->unk8 |= 2;
+        icon->image = chars[sel + 0x28];
+        icon->palette = chars[sel + 0x28];
+        icon->x = -icon->w << 16;
+        icon->destX = 0;
+        icon->destY = icon->y;
+        icon->posTime = 0x28;
+        icon->animFlags |= 2;
         icon = par->unk104[0];
-        icon->unk54 = 0x1A40000;
-        icon->unkF0 = 0.75f;
-        icon = par->leftPick[obj->f78[slot]];
-        icon->unkE9 = chars[sel + 0x14];
-        icon->unk4C = 0xE00000;
-        icon->unk54 = 0x1380000;
-        icon->unk5C = 0;
-        icon->unk60 = -1;
-        icon->unkF0 = 0.75f;
-        icon->unk28 = 0x28;
-        icon->unk8 |= 4;
+        icon->y = 0x1A40000;
+        icon->scale = 0.75f;
+        icon = par->leftPick[obj->memberCount[slot]];
+        icon->image = chars[sel + 0x14];
+        icon->x = 0xE00000;
+        icon->y = 0x1380000;
+        icon->color = 0;
+        icon->destColor = -1;
+        icon->scale = 0.75f;
+        icon->colorTime = 0x28;
+        icon->animFlags |= 4;
         icon = par->unkFC[0];
-        icon->unk4C = 0xFF900000;
-        icon->unk50 = 0x200000;
-        icon->unk58 = icon->unk54;
-        icon->unkDC = lbl_80180B9C[0];
-        icon->unk24 = 0x28;
-        icon->unk8 |= 2;
+        icon->x = 0xFF900000;
+        icon->destX = 0x200000;
+        icon->destY = icon->y;
+        icon->text = lbl_80180B9C[0];
+        icon->posTime = 0x28;
+        icon->animFlags |= 2;
         ((struct G801A8D78 *)sysWork)->unk60 = 2;
         taskSendAll(0x40000);
     } else {
-        sel = obj->f58[par->unk154];
+        sel = obj->cursor[par->unk154];
         if (sel == 5) {
             sel = 0x11;
         }
         for (i = 0; i < 3; i++) {
             icon = par->leftRandom[i];
-            icon->unk108.x = lbl_801AC3B4[0].x;
-            icon->unk108.y = lbl_801AC3B4[0].y;
-            icon->unk108.z = lbl_801AC3B4[0].z;
-            icon->unk24 = 0x28;
-            icon->unk8 |= 0x1000;
+            icon->destPos3d.x = lbl_801AC3B4[0].x;
+            icon->destPos3d.y = lbl_801AC3B4[0].y;
+            icon->destPos3d.z = lbl_801AC3B4[0].z;
+            icon->posTime = 0x28;
+            icon->animFlags |= 0x1000;
             if (i == 0) {
-                icon->unk114 = 3.0f;
+                icon->width3d = 3.0f;
             }
             if (i == 1) {
-                icon->unk108.x -= 2.5f;
+                icon->destPos3d.x -= 2.5f;
             }
             if (i == 2) {
-                icon->unk108.x += 2.5f;
+                icon->destPos3d.x += 2.5f;
             }
         }
         for (i = 0, n = 0; i < 19; i++, n++) {
@@ -2653,52 +2653,52 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
                 n--;
             } else {
                 icon = par->left[idx];
-                icon->unk108.x = lbl_801AC3B4[n].x;
-                icon->unk108.y = lbl_801AC3B4[n].y;
-                icon->unk108.z = lbl_801AC3B4[n].z;
-                icon->unk24 = 0x28;
-                icon->unk8 |= 0x1000;
+                icon->destPos3d.x = lbl_801AC3B4[n].x;
+                icon->destPos3d.y = lbl_801AC3B4[n].y;
+                icon->destPos3d.z = lbl_801AC3B4[n].z;
+                icon->posTime = 0x28;
+                icon->animFlags |= 0x1000;
                 if (idx == 0) {
-                    icon->unk128 = 0x1010;
+                    icon->primImage = 0x1010;
                 } else {
-                    icon->unk114 = 3.0f;
+                    icon->width3d = 3.0f;
                 }
             }
         }
         icon = par->unk104[0];
-        icon->unk54 = 0x1A40000;
-        icon->unkF0 = 0.75f;
-        icon = par->leftPick[obj->f78[slot]];
-        icon->unk50 = 0xE00000;
-        icon->unk58 = 0x1380000;
-        icon->unkF4 = 0.75f;
-        icon->unk24 = icon->unk38 = 0x28;
-        icon->unk8 |= 0x12;
+        icon->y = 0x1A40000;
+        icon->scale = 0.75f;
+        icon = par->leftPick[obj->memberCount[slot]];
+        icon->destX = 0xE00000;
+        icon->destY = 0x1380000;
+        icon->destScale = 0.75f;
+        icon->posTime = icon->scaleTime = 0x28;
+        icon->animFlags |= 0x12;
 
-        sel = obj->f58[slot];
+        sel = obj->cursor[slot];
         if (obj->tbl[sel] == 0) {
-            par->unk148 |= 0x20;
+            par->flags |= 0x20;
         } else {
-            par->unk148 &= ~0x20;
+            par->flags &= ~0x20;
         }
         for (i = 0; i < 3; i++) {
             icon = par->rightRandom[i];
-            icon->unkFC.x = 9.5f;
-            icon->unkFC.y = 4.5f;
-            icon->unkFC.z = -22.0f;
-            icon->unk108.x = -lbl_801AC3B4[0].x;
-            icon->unk108.y = lbl_801AC3B4[0].y;
-            icon->unk108.z = lbl_801AC3B4[0].z;
-            icon->unk24 = 0x28;
-            icon->unk8 |= 0x1000;
+            icon->pos3d.x = 9.5f;
+            icon->pos3d.y = 4.5f;
+            icon->pos3d.z = -22.0f;
+            icon->destPos3d.x = -lbl_801AC3B4[0].x;
+            icon->destPos3d.y = lbl_801AC3B4[0].y;
+            icon->destPos3d.z = lbl_801AC3B4[0].z;
+            icon->posTime = 0x28;
+            icon->animFlags |= 0x1000;
             if (i == 0) {
-                icon->unk114 = -3.0f;
+                icon->width3d = -3.0f;
             }
             if (i == 1) {
-                icon->unk108.x -= 2.5f;
+                icon->destPos3d.x -= 2.5f;
             }
             if (i == 2) {
-                icon->unk108.x += 2.5f;
+                icon->destPos3d.x += 2.5f;
             }
         }
         for (i = 0, n = 0; i < 19; i++, n++) {
@@ -2708,70 +2708,70 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
             } else {
                 icon = par->right[idx];
                 setIconChara(icon, chars[idx]);
-                icon->unkFC.x = 9.5f;
-                icon->unkFC.y = 4.5f;
-                icon->unkFC.z = -22.0f;
-                icon->unk108.x = -lbl_801AC3B4[n].x;
-                icon->unk108.y = lbl_801AC3B4[n].y;
-                icon->unk108.z = lbl_801AC3B4[n].z;
-                icon->unk5C = lbl_801AC660[n];
-                icon->unk24 = 0x28;
-                icon->unk8 |= 0x1000;
+                icon->pos3d.x = 9.5f;
+                icon->pos3d.y = 4.5f;
+                icon->pos3d.z = -22.0f;
+                icon->destPos3d.x = -lbl_801AC3B4[n].x;
+                icon->destPos3d.y = lbl_801AC3B4[n].y;
+                icon->destPos3d.z = lbl_801AC3B4[n].z;
+                icon->color = lbl_801AC660[n];
+                icon->posTime = 0x28;
+                icon->animFlags |= 0x1000;
                 if (idx == 0) {
-                    icon->unk128 = 0x1313;
+                    icon->primImage = 0x1313;
                 } else {
-                    icon->unk114 = -3.0f;
+                    icon->width3d = -3.0f;
                 }
             }
         }
         icon = par->unkB4[1];
-        icon->unk4C = (0x280 - icon->unk64) << 16;
-        icon->unk50 = 0x2800000;
-        icon->unk58 = icon->unk54;
-        icon->unk24 = 0x28;
-        icon->unk8 |= 2;
+        icon->x = (0x280 - icon->w) << 16;
+        icon->destX = 0x2800000;
+        icon->destY = icon->y;
+        icon->posTime = 0x28;
+        icon->animFlags |= 2;
         icon = par->name[1];
-        icon->unkE9 = chars[sel + 0x28];
-        icon->unkEA = chars[sel + 0x28];
-        icon->unk4C = (0x280 - icon->unk64) << 16;
-        icon->unk50 = 0x2800000;
-        icon->unk58 = icon->unk54;
-        icon->unk24 = 0x28;
-        icon->unk8 |= 2;
-        if (par->unk148 & 0x20) {
-            icon->unkE9 = 0x11;
-            icon->unkEA = 0x11;
-            icon->unk64 = 0x100;
-            icon->unk4C = 0x2800000;
-            icon->unk50 = 0x1800000;
+        icon->image = chars[sel + 0x28];
+        icon->palette = chars[sel + 0x28];
+        icon->x = (0x280 - icon->w) << 16;
+        icon->destX = 0x2800000;
+        icon->destY = icon->y;
+        icon->posTime = 0x28;
+        icon->animFlags |= 2;
+        if (par->flags & 0x20) {
+            icon->image = 0x11;
+            icon->palette = 0x11;
+            icon->w = 0x100;
+            icon->x = 0x2800000;
+            icon->destX = 0x1800000;
         }
         icon = par->unk104[1];
-        icon->unk54 = 0x1A40000;
-        icon->unkF0 = 0.75f;
-        icon = par->rightPick[obj->f78[slot]];
-        icon->unkE9 = chars[sel + 0x14];
-        icon->unk4C = 0x1A00000;
-        icon->unk54 = 0x1380000;
-        icon->unk5C = 0;
-        icon->unk60 = -1;
-        icon->unkF0 = 0.75f;
-        icon->unk28 = 0x28;
-        icon->unk8 |= 4;
+        icon->y = 0x1A40000;
+        icon->scale = 0.75f;
+        icon = par->rightPick[obj->memberCount[slot]];
+        icon->image = chars[sel + 0x14];
+        icon->x = 0x1A00000;
+        icon->y = 0x1380000;
+        icon->color = 0;
+        icon->destColor = -1;
+        icon->scale = 0.75f;
+        icon->colorTime = 0x28;
+        icon->animFlags |= 4;
         icon = par->unkFC[1];
-        icon->unk4C = 0x2800000;
-        icon->unk50 = 0x2000000;
-        icon->unk58 = icon->unk54;
-        icon->unkDC = lbl_80180B9C[1];
-        icon->unk24 = 0x28;
-        icon->unk8 |= 2;
+        icon->x = 0x2800000;
+        icon->destX = 0x2000000;
+        icon->destY = icon->y;
+        icon->text = lbl_80180B9C[1];
+        icon->posTime = 0x28;
+        icon->animFlags |= 2;
         ((struct G801A8D78 *)sysWork)->unk60 = 3;
         taskSendAll(0x40000);
     }
-    par->unk148 |= 1;
+    par->flags |= 1;
     par->unk15C = 0x28;
     par->unk160 = 0x28;
-    par->unk164 = 0x28;
-    par->unk168 = 0x28;
+    par->leftWait = 0x28;
+    par->rightWait = 0x28;
     return 0;
 }
 
@@ -2783,9 +2783,9 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
     s32 sel, idx, id;
 
     if (slot == par->unk154) {
-        if ((gameWork.f10 == 8 && obj->f78[slot] < gameWork.f58) ||
-            (gameWork.f10 == 9 && obj->f78[slot] < gameWork.f58)) {
-            idx = lbl_801AC190[slot][obj->f78[slot]];
+        if ((gameWork.mode == 8 && obj->memberCount[slot] < gameWork.winsNeeded) ||
+            (gameWork.mode == 9 && obj->memberCount[slot] < gameWork.winsNeeded)) {
+            idx = lbl_801AC190[slot][obj->memberCount[slot]];
             id = idx;
             if (idx == 5) {
                 id = 0x11;
@@ -2797,11 +2797,11 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                 }
             }
             if (obj->tbl[sel] == 0) {
-                par->unk148 |= 0x10;
+                par->flags |= 0x10;
             } else {
-                par->unk148 &= ~0x10;
+                par->flags &= ~0x10;
             }
-            if (gameWork.f10 == 8) {
+            if (gameWork.mode == 8) {
                 ring = lbl_801AC3B4;
                 for (i = 0, n = 0; i < 19; i++, n++) {
                     idx = ringNext(sel + i);
@@ -2809,15 +2809,15 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                         n--;
                     } else {
                         icon = par->left[idx];
-                        icon->unk108.x = ring[n].x;
-                        icon->unk108.y = ring[n].y;
-                        icon->unk108.z = ring[n].z;
-                        icon->unk60 = lbl_801AC660[n];
-                        icon->unk24 = icon->unk28 = 10;
-                        icon->unk8 |= 0x1004;
+                        icon->destPos3d.x = ring[n].x;
+                        icon->destPos3d.y = ring[n].y;
+                        icon->destPos3d.z = ring[n].z;
+                        icon->destColor = lbl_801AC660[n];
+                        icon->posTime = icon->colorTime = 10;
+                        icon->animFlags |= 0x1004;
                     }
                 }
-            } else if (gameWork.f10 == 9) {
+            } else if (gameWork.mode == 9) {
                 ring = lbl_801AC2D0;
                 for (i = 0, n = 0; i < 19; i++, n++) {
                     idx = ringPrev(sel - i);
@@ -2825,44 +2825,44 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                         n--;
                     } else {
                         icon = par->left[idx];
-                        icon->unk108.x = -ring[n].x;
-                        icon->unk108.y = ring[n].y;
-                        icon->unk108.z = ring[n].z;
-                        icon->unk60 = lbl_801AC660[n];
-                        icon->unk24 = icon->unk28 = 10;
-                        icon->unk8 |= 0x1004;
+                        icon->destPos3d.x = -ring[n].x;
+                        icon->destPos3d.y = ring[n].y;
+                        icon->destPos3d.z = ring[n].z;
+                        icon->destColor = lbl_801AC660[n];
+                        icon->posTime = icon->colorTime = 10;
+                        icon->animFlags |= 0x1004;
                     }
                 }
             }
             icon = par->name[0];
-            icon->unkE9 = chars[sel + 0x28];
-            icon->unkEA = chars[sel + 0x28];
-            sel = obj->f88[slot][obj->f78[slot] - 1];
-            icon = par->leftPick[obj->f78[slot] - 1];
-            icon->unkE8 = 0x6A;
-            icon->unkE9 = chars[sel];
-            icon->unkEA = chars[sel];
-            icon->unk50 = (0x140 - ((s32 *)(chars + 0x140))[obj->f78[slot]]) << 16;
-            icon->unk58 = ((s32 *)(chars + 0x154))[obj->f78[slot]];
-            icon->unk64 = 0x60;
-            icon->unk6C = 0x80;
-            icon->unk24 = 10;
-            icon->unk8 |= 2;
-            if (gameWork.f10 == 9) {
-                icon->unkF4 = 0.75f;
-                icon->unk38 = 10;
-                icon->unk8 |= 0x10;
+            icon->image = chars[sel + 0x28];
+            icon->palette = chars[sel + 0x28];
+            sel = obj->members[slot][obj->memberCount[slot] - 1];
+            icon = par->leftPick[obj->memberCount[slot] - 1];
+            icon->tex = 0x6A;
+            icon->image = chars[sel];
+            icon->palette = chars[sel];
+            icon->destX = (0x140 - ((s32 *)(chars + 0x140))[obj->memberCount[slot]]) << 16;
+            icon->destY = ((s32 *)(chars + 0x154))[obj->memberCount[slot]];
+            icon->w = 0x60;
+            icon->h = 0x80;
+            icon->posTime = 10;
+            icon->animFlags |= 2;
+            if (gameWork.mode == 9) {
+                icon->destScale = 0.75f;
+                icon->scaleTime = 10;
+                icon->animFlags |= 0x10;
             }
-            icon = par->leftPick[obj->f78[slot]];
-            icon->unkE9 = chars[obj->f88[slot][obj->f78[slot] - 1] + 0x14];
-            icon->unk4 &= ~0x10000;
-            par->unk15C = par->unk164 = 10;
-            par->unk148 |= 0x100;
+            icon = par->leftPick[obj->memberCount[slot]];
+            icon->image = chars[obj->members[slot][obj->memberCount[slot] - 1] + 0x14];
+            icon->flags &= ~0x10000;
+            par->unk15C = par->leftWait = 10;
+            par->flags |= 0x100;
             ((struct G801A8D78 *)sysWork)->unk60 = 8;
             taskSendAll(0x40000);
         } else {
-            sel = obj->f58[par->unk154];
-            if (par->unk148 & 1) {
+            sel = obj->cursor[par->unk154];
+            if (par->flags & 1) {
                 ring = lbl_801AC57C;
                 for (i = 0, n = 0; i < 19; i++, n++) {
                     idx = ringNext(sel + i);
@@ -2870,15 +2870,15 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                         n--;
                     } else {
                         icon = par->left[idx];
-                        if (par->unk148 & 1) {
-                            icon->unk108.x = ring[n].x;
+                        if (par->flags & 1) {
+                            icon->destPos3d.x = ring[n].x;
                         } else {
-                            icon->unk108.x = -ring[n].x;
+                            icon->destPos3d.x = -ring[n].x;
                         }
-                        icon->unk108.y = ring[n].y;
-                        icon->unk108.z = ring[n].z;
-                        icon->unk24 = 0x1E;
-                        icon->unk8 |= 0x1000;
+                        icon->destPos3d.y = ring[n].y;
+                        icon->destPos3d.z = ring[n].z;
+                        icon->posTime = 0x1E;
+                        icon->animFlags |= 0x1000;
                     }
                 }
             } else {
@@ -2889,85 +2889,85 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                         n--;
                     } else {
                         icon = par->left[idx];
-                        if (par->unk148 & 1) {
-                            icon->unk108.x = ring[n].x;
+                        if (par->flags & 1) {
+                            icon->destPos3d.x = ring[n].x;
                         } else {
-                            icon->unk108.x = -ring[n].x;
+                            icon->destPos3d.x = -ring[n].x;
                         }
-                        icon->unk108.y = ring[n].y;
-                        icon->unk108.z = ring[n].z;
-                        icon->unk24 = 0x1E;
-                        icon->unk8 |= 0x1000;
+                        icon->destPos3d.y = ring[n].y;
+                        icon->destPos3d.z = ring[n].z;
+                        icon->posTime = 0x1E;
+                        icon->animFlags |= 0x1000;
                     }
                 }
             }
-            if (par->unk148 & 0x10) {
-                sel = obj->f58[slot];
+            if (par->flags & 0x10) {
+                sel = obj->cursor[slot];
                 icon = par->name[0];
-                icon->unkE9 = chars[sel + 0x28];
-                icon->unkEA = chars[sel + 0x28];
-                icon->unk4 &= ~0x10000;
-                if (gameWork.f10 == 8 || gameWork.f10 == 9) {
-                    sel = obj->f88[slot][obj->f78[slot] - 1];
-                    icon = par->leftPick[obj->f78[slot] - 1];
-                    icon->unkE8 = 0x6A;
-                    icon->unkE9 = chars[sel];
-                    icon->unkEA = chars[sel];
-                    icon->unk50 = (0x140 - ((s32 *)(chars + 0x140))[obj->f78[slot]]) << 16;
-                    icon->unk58 = ((s32 *)(chars + 0x154))[obj->f78[slot]];
-                    icon->unk64 = 0x60;
-                    icon->unk6C = 0x80;
-                    icon->unkF4 = 0.75f;
-                    icon->unk24 = icon->unk38 = 10;
-                    icon->unk8 |= 0x12;
+                icon->image = chars[sel + 0x28];
+                icon->palette = chars[sel + 0x28];
+                icon->flags &= ~0x10000;
+                if (gameWork.mode == 8 || gameWork.mode == 9) {
+                    sel = obj->members[slot][obj->memberCount[slot] - 1];
+                    icon = par->leftPick[obj->memberCount[slot] - 1];
+                    icon->tex = 0x6A;
+                    icon->image = chars[sel];
+                    icon->palette = chars[sel];
+                    icon->destX = (0x140 - ((s32 *)(chars + 0x140))[obj->memberCount[slot]]) << 16;
+                    icon->destY = ((s32 *)(chars + 0x154))[obj->memberCount[slot]];
+                    icon->w = 0x60;
+                    icon->h = 0x80;
+                    icon->destScale = 0.75f;
+                    icon->posTime = icon->scaleTime = 10;
+                    icon->animFlags |= 0x12;
                 } else {
-                    icon = par->leftPick[obj->f78[slot]];
-                    icon->unkE9 = chars[sel + 0x14];
+                    icon = par->leftPick[obj->memberCount[slot]];
+                    icon->image = chars[sel + 0x14];
                 }
-                par->unk148 &= ~0x10;
-            } else if (gameWork.f10 == 8 || gameWork.f10 == 9) {
-                sel = obj->f88[slot][obj->f78[slot] - 1];
-                icon = par->leftPick[obj->f78[slot] - 1];
-                icon->unkE8 = 0x6A;
-                icon->unkE9 = chars[sel];
-                icon->unkEA = chars[sel];
-                icon->unk50 = (0x140 - ((s32 *)(chars + 0x140))[obj->f78[slot]]) << 16;
-                icon->unk58 = ((s32 *)(chars + 0x154))[obj->f78[slot]];
-                icon->unk64 = 0x60;
-                icon->unk6C = 0x80;
-                icon->unkF4 = 0.75f;
-                icon->unk24 = icon->unk38 = 10;
-                icon->unk8 |= 0x12;
+                par->flags &= ~0x10;
+            } else if (gameWork.mode == 8 || gameWork.mode == 9) {
+                sel = obj->members[slot][obj->memberCount[slot] - 1];
+                icon = par->leftPick[obj->memberCount[slot] - 1];
+                icon->tex = 0x6A;
+                icon->image = chars[sel];
+                icon->palette = chars[sel];
+                icon->destX = (0x140 - ((s32 *)(chars + 0x140))[obj->memberCount[slot]]) << 16;
+                icon->destY = ((s32 *)(chars + 0x154))[obj->memberCount[slot]];
+                icon->w = 0x60;
+                icon->h = 0x80;
+                icon->destScale = 0.75f;
+                icon->posTime = icon->scaleTime = 10;
+                icon->animFlags |= 0x12;
             }
-            if (gameWork.f10 == 8 || gameWork.f10 == 9) {
-                par->unk148 |= 0x1000000;
+            if (gameWork.mode == 8 || gameWork.mode == 9) {
+                par->flags |= 0x1000000;
             } else {
-                if (lbl_801AC2B0[slot] == (obj->tbl[obj->f58[slot]] & 0xFF)) {
-                    gameWork.f664[0x34 / 4] = 0xB;
-                    gameWork.f664[0x38 / 4] = par->unk154;
-                    gameWork.f664[0x44 / 4] = 0x10000000;
+                if (lbl_801AC2B0[slot] == (obj->tbl[obj->cursor[slot]] & 0xFF)) {
+                    gameWork.fight[0x34 / 4] = 0xB;
+                    gameWork.fight[0x38 / 4] = par->unk154;
+                    gameWork.fight[0x44 / 4] = 0x10000000;
                     taskSendAll(0x100);
-                    gameWork.f664[0x34 / 4] = 0x18;
-                    gameWork.f664[0x38 / 4] = par->unk154;
-                    gameWork.f664[0x3C / 4] = 0x26;
+                    gameWork.fight[0x34 / 4] = 0x18;
+                    gameWork.fight[0x38 / 4] = par->unk154;
+                    gameWork.fight[0x3C / 4] = 0x26;
                     taskSendAll(0x100);
                 } else {
-                    par->unk148 |= 0x400;
+                    par->flags |= 0x400;
                 }
                 par->unk15C = 0x1E;
-                if (gameWork.f10 == 4 || gameWork.f10 == 7) {
-                    par->unk168 = par->unk160 = 0x1E;
+                if (gameWork.mode == 4 || gameWork.mode == 7) {
+                    par->rightWait = par->unk160 = 0x1E;
                 }
             }
-            par->unk164 = 0x1E;
-            par->unk148 |= 0x4100;
+            par->leftWait = 0x1E;
+            par->flags |= 0x4100;
             ((struct G801A8D78 *)sysWork)->unk60 = 4;
             taskSendAll(0x40000);
         }
     } else if (slot == par->unk158) {
-        if ((gameWork.f10 == 8 && obj->f78[slot] < gameWork.f58) ||
-            (gameWork.f10 == 9 && obj->f78[slot] < gameWork.f58)) {
-            idx = lbl_801AC190[slot][obj->f78[slot]];
+        if ((gameWork.mode == 8 && obj->memberCount[slot] < gameWork.winsNeeded) ||
+            (gameWork.mode == 9 && obj->memberCount[slot] < gameWork.winsNeeded)) {
+            idx = lbl_801AC190[slot][obj->memberCount[slot]];
             id = idx;
             if (idx == 5) {
                 id = 0x11;
@@ -2979,11 +2979,11 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                 }
             }
             if (obj->tbl[sel] == 0) {
-                par->unk148 |= 0x20;
+                par->flags |= 0x20;
             } else {
-                par->unk148 &= ~0x20;
+                par->flags &= ~0x20;
             }
-            if (gameWork.f10 == 8) {
+            if (gameWork.mode == 8) {
                 ring = lbl_801AC3B4;
                 for (i = 0, n = 0; i < 19; i++, n++) {
                     idx = ringNext(sel + i);
@@ -2991,15 +2991,15 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                         n--;
                     } else {
                         icon = par->right[idx];
-                        icon->unk108.x = -ring[n].x;
-                        icon->unk108.y = ring[n].y;
-                        icon->unk108.z = ring[n].z;
-                        icon->unk60 = lbl_801AC660[n];
-                        icon->unk24 = icon->unk28 = 10;
-                        icon->unk8 |= 0x1004;
+                        icon->destPos3d.x = -ring[n].x;
+                        icon->destPos3d.y = ring[n].y;
+                        icon->destPos3d.z = ring[n].z;
+                        icon->destColor = lbl_801AC660[n];
+                        icon->posTime = icon->colorTime = 10;
+                        icon->animFlags |= 0x1004;
                     }
                 }
-            } else if (gameWork.f10 == 9) {
+            } else if (gameWork.mode == 9) {
                 ring = lbl_801AC2D0;
                 for (i = 0, n = 0; i < 19; i++, n++) {
                     idx = ringPrev(sel - i);
@@ -3007,52 +3007,52 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                         n--;
                     } else {
                         icon = par->right[idx];
-                        icon->unk108.x = ring[n].x;
-                        icon->unk108.y = ring[n].y;
-                        icon->unk108.z = ring[n].z;
-                        icon->unk60 = lbl_801AC660[n];
-                        icon->unk24 = icon->unk28 = 10;
-                        icon->unk8 |= 0x1004;
+                        icon->destPos3d.x = ring[n].x;
+                        icon->destPos3d.y = ring[n].y;
+                        icon->destPos3d.z = ring[n].z;
+                        icon->destColor = lbl_801AC660[n];
+                        icon->posTime = icon->colorTime = 10;
+                        icon->animFlags |= 0x1004;
                     }
                 }
             }
             icon = par->name[1];
-            if (par->unk148 & 0x20) {
-                icon->unkEA = icon->unkE9 = 0x11;
-                icon->unk64 = 0x100;
-                icon->unk4C = 0x1800000;
+            if (par->flags & 0x20) {
+                icon->palette = icon->image = 0x11;
+                icon->w = 0x100;
+                icon->x = 0x1800000;
             } else {
-                icon->unkE9 = chars[sel + 0x28];
-                icon->unkEA = chars[sel + 0x28];
-                icon->unk64 = -0x100;
-                icon->unk4C = 0x2800000;
+                icon->image = chars[sel + 0x28];
+                icon->palette = chars[sel + 0x28];
+                icon->w = -0x100;
+                icon->x = 0x2800000;
             }
-            sel = obj->f88[slot][obj->f78[slot] - 1];
-            icon = par->rightPick[obj->f78[slot] - 1];
-            icon->unkE8 = 0x6A;
-            icon->unkE9 = chars[sel];
-            icon->unkEA = chars[sel];
-            icon->unk50 = (((s32 *)(chars + 0x140))[obj->f78[slot]] + 0x140) << 16;
-            icon->unk58 = ((s32 *)(chars + 0x154))[obj->f78[slot]];
-            icon->unk64 = -0x60;
-            icon->unk6C = 0x80;
-            icon->unk24 = 10;
-            icon->unk8 |= 2;
-            if (gameWork.f10 == 9) {
-                icon->unkF4 = 0.75f;
-                icon->unk38 = 10;
-                icon->unk8 |= 0x10;
+            sel = obj->members[slot][obj->memberCount[slot] - 1];
+            icon = par->rightPick[obj->memberCount[slot] - 1];
+            icon->tex = 0x6A;
+            icon->image = chars[sel];
+            icon->palette = chars[sel];
+            icon->destX = (((s32 *)(chars + 0x140))[obj->memberCount[slot]] + 0x140) << 16;
+            icon->destY = ((s32 *)(chars + 0x154))[obj->memberCount[slot]];
+            icon->w = -0x60;
+            icon->h = 0x80;
+            icon->posTime = 10;
+            icon->animFlags |= 2;
+            if (gameWork.mode == 9) {
+                icon->destScale = 0.75f;
+                icon->scaleTime = 10;
+                icon->animFlags |= 0x10;
             }
-            icon = par->rightPick[obj->f78[slot]];
-            icon->unkE9 = chars[obj->f88[slot][obj->f78[slot] - 1] + 0x14];
-            icon->unk4 &= ~0x10000;
-            par->unk160 = par->unk168 = 10;
-            par->unk148 |= 0x200;
+            icon = par->rightPick[obj->memberCount[slot]];
+            icon->image = chars[obj->members[slot][obj->memberCount[slot] - 1] + 0x14];
+            icon->flags &= ~0x10000;
+            par->unk160 = par->rightWait = 10;
+            par->flags |= 0x200;
             ((struct G801A8D78 *)sysWork)->unk60 = 8;
             taskSendAll(0x40000);
         } else {
-            sel = obj->f58[par->unk158];
-            if (par->unk148 & 1) {
+            sel = obj->cursor[par->unk158];
+            if (par->flags & 1) {
                 ring = lbl_801AC57C;
                 for (i = 0, n = 0; i < 19; i++, n++) {
                     idx = ringNext(sel + i);
@@ -3060,15 +3060,15 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                         n--;
                     } else {
                         icon = par->right[idx];
-                        if (par->unk148 & 1) {
-                            icon->unk108.x = -ring[n].x;
+                        if (par->flags & 1) {
+                            icon->destPos3d.x = -ring[n].x;
                         } else {
-                            icon->unk108.x = ring[n].x;
+                            icon->destPos3d.x = ring[n].x;
                         }
-                        icon->unk108.y = ring[n].y;
-                        icon->unk108.z = ring[n].z;
-                        icon->unk24 = 0x1E;
-                        icon->unk8 |= 0x1000;
+                        icon->destPos3d.y = ring[n].y;
+                        icon->destPos3d.z = ring[n].z;
+                        icon->posTime = 0x1E;
+                        icon->animFlags |= 0x1000;
                     }
                 }
             } else {
@@ -3079,80 +3079,80 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                         n--;
                     } else {
                         icon = par->right[idx];
-                        if (par->unk148 & 1) {
-                            icon->unk108.x = -ring[n].x;
+                        if (par->flags & 1) {
+                            icon->destPos3d.x = -ring[n].x;
                         } else {
-                            icon->unk108.x = ring[n].x;
+                            icon->destPos3d.x = ring[n].x;
                         }
-                        icon->unk108.y = ring[n].y;
-                        icon->unk108.z = ring[n].z;
-                        icon->unk24 = 0x1E;
-                        icon->unk8 |= 0x1000;
+                        icon->destPos3d.y = ring[n].y;
+                        icon->destPos3d.z = ring[n].z;
+                        icon->posTime = 0x1E;
+                        icon->animFlags |= 0x1000;
                     }
                 }
             }
-            if (par->unk148 & 0x20) {
-                sel = obj->f58[slot];
+            if (par->flags & 0x20) {
+                sel = obj->cursor[slot];
                 icon = par->name[1];
-                icon->unkE9 = chars[sel + 0x28];
-                icon->unkEA = chars[sel + 0x28];
-                icon->unk64 = -0x100;
-                icon->unk4C = 0x2800000;
-                icon->unk4 &= ~0x10000;
-                if (gameWork.f10 == 8 || gameWork.f10 == 9) {
-                    sel = obj->f88[slot][obj->f78[slot] - 1];
-                    icon = par->rightPick[obj->f78[slot] - 1];
-                    icon->unkE8 = 0x6A;
-                    icon->unkE9 = chars[sel];
-                    icon->unkEA = chars[sel];
-                    icon->unk50 = (((s32 *)(chars + 0x140))[obj->f78[slot]] + 0x140) << 16;
-                    icon->unk58 = ((s32 *)(chars + 0x154))[obj->f78[slot]];
-                    icon->unk64 = -0x60;
-                    icon->unk6C = 0x80;
-                    icon->unkF4 = 0.75f;
-                    icon->unk24 = icon->unk38 = 10;
-                    icon->unk8 |= 0x12;
+                icon->image = chars[sel + 0x28];
+                icon->palette = chars[sel + 0x28];
+                icon->w = -0x100;
+                icon->x = 0x2800000;
+                icon->flags &= ~0x10000;
+                if (gameWork.mode == 8 || gameWork.mode == 9) {
+                    sel = obj->members[slot][obj->memberCount[slot] - 1];
+                    icon = par->rightPick[obj->memberCount[slot] - 1];
+                    icon->tex = 0x6A;
+                    icon->image = chars[sel];
+                    icon->palette = chars[sel];
+                    icon->destX = (((s32 *)(chars + 0x140))[obj->memberCount[slot]] + 0x140) << 16;
+                    icon->destY = ((s32 *)(chars + 0x154))[obj->memberCount[slot]];
+                    icon->w = -0x60;
+                    icon->h = 0x80;
+                    icon->destScale = 0.75f;
+                    icon->posTime = icon->scaleTime = 10;
+                    icon->animFlags |= 0x12;
                 } else {
-                    icon = par->rightPick[obj->f78[slot]];
-                    icon->unkE9 = chars[sel + 0x14];
+                    icon = par->rightPick[obj->memberCount[slot]];
+                    icon->image = chars[sel + 0x14];
                 }
-                par->unk148 &= ~0x20;
-            } else if (gameWork.f10 == 8 || gameWork.f10 == 9) {
-                sel = obj->f88[slot][obj->f78[slot] - 1];
-                icon = par->rightPick[obj->f78[slot] - 1];
-                icon->unkE8 = 0x6A;
-                icon->unkE9 = chars[sel];
-                icon->unkEA = chars[sel];
-                icon->unk50 = (((s32 *)(chars + 0x140))[obj->f78[slot]] + 0x140) << 16;
-                icon->unk58 = ((s32 *)(chars + 0x154))[obj->f78[slot]];
-                icon->unk64 = -0x60;
-                icon->unk6C = 0x80;
-                icon->unkF4 = 0.75f;
-                icon->unk24 = icon->unk38 = 10;
-                icon->unk8 |= 0x12;
+                par->flags &= ~0x20;
+            } else if (gameWork.mode == 8 || gameWork.mode == 9) {
+                sel = obj->members[slot][obj->memberCount[slot] - 1];
+                icon = par->rightPick[obj->memberCount[slot] - 1];
+                icon->tex = 0x6A;
+                icon->image = chars[sel];
+                icon->palette = chars[sel];
+                icon->destX = (((s32 *)(chars + 0x140))[obj->memberCount[slot]] + 0x140) << 16;
+                icon->destY = ((s32 *)(chars + 0x154))[obj->memberCount[slot]];
+                icon->w = -0x60;
+                icon->h = 0x80;
+                icon->destScale = 0.75f;
+                icon->posTime = icon->scaleTime = 10;
+                icon->animFlags |= 0x12;
             }
-            if (gameWork.f10 == 8 || gameWork.f10 == 9) {
-                par->unk148 |= 0x2000000;
+            if (gameWork.mode == 8 || gameWork.mode == 9) {
+                par->flags |= 0x2000000;
             } else {
-                if (lbl_801AC2B0[slot] == (obj->tbl[obj->f58[slot]] & 0xFF)) {
-                    gameWork.f664[0x34 / 4] = 0xB;
-                    gameWork.f664[0x38 / 4] = par->unk158;
-                    gameWork.f664[0x44 / 4] = 0x10000000;
+                if (lbl_801AC2B0[slot] == (obj->tbl[obj->cursor[slot]] & 0xFF)) {
+                    gameWork.fight[0x34 / 4] = 0xB;
+                    gameWork.fight[0x38 / 4] = par->unk158;
+                    gameWork.fight[0x44 / 4] = 0x10000000;
                     taskSendAll(0x100);
-                    gameWork.f664[0x34 / 4] = 0x18;
-                    gameWork.f664[0x38 / 4] = par->unk158;
-                    gameWork.f664[0x3C / 4] = 0x26;
+                    gameWork.fight[0x34 / 4] = 0x18;
+                    gameWork.fight[0x38 / 4] = par->unk158;
+                    gameWork.fight[0x3C / 4] = 0x26;
                     taskSendAll(0x100);
                 } else {
-                    par->unk148 |= 0x800;
+                    par->flags |= 0x800;
                 }
                 par->unk160 = 0x1E;
-                if (gameWork.f10 == 4 || gameWork.f10 == 7) {
-                    par->unk164 = par->unk15C = 0x1E;
+                if (gameWork.mode == 4 || gameWork.mode == 7) {
+                    par->leftWait = par->unk15C = 0x1E;
                 }
             }
-            par->unk168 = 0x1E;
-            par->unk148 |= 0x8200;
+            par->rightWait = 0x1E;
+            par->flags |= 0x8200;
             ((struct G801A8D78 *)sysWork)->unk60 = 4;
             taskSendAll(0x40000);
         }
@@ -3170,26 +3170,26 @@ s32 selectOpenOptions(F5470Obj *obj, B5A0A0 *par) {
     Sub5A0A0 *t;
     s32 i;
 
-    if (par->unk148 & 1) {
+    if (par->flags & 1) {
         t = par->unkF0[1];
-        t->unkE9 = chars[obj->unk24 + 0x16C];
-        t->unkEA = chars[obj->unk24 + 0x16C];
-        t->unk4C = 0x01400000;
-        t->unk54 = 0xA00000;
+        t->image = chars[obj->stage + 0x16C];
+        t->palette = chars[obj->stage + 0x16C];
+        t->x = 0x01400000;
+        t->y = 0xA00000;
         t = par->unkF0[2];
-        t->unkE9 = chars[obj->unk24 + 0x16C];
-        t->unkEA = chars[obj->unk24 + 0x16C];
-        t->unk4C = 0x03C00000;
-        t->unk54 = 0xA00000;
+        t->image = chars[obj->stage + 0x16C];
+        t->palette = chars[obj->stage + 0x16C];
+        t->x = 0x03C00000;
+        t->y = 0xA00000;
     } else {
-        obj->unk24 = 0;
+        obj->stage = 0;
     }
-    par->unk140->unkDC = lbl_80180CA8[obj->unk24];
-    ((MenuSprite **)par)[0x144 / 4]->text = lbl_80180D34[obj->unk34];
+    par->unk140->text = lbl_80180CA8[obj->stage];
+    ((MenuSprite **)par)[0x144 / 4]->text = lbl_80180D34[obj->decider];
     for (i = 0; i < 5; i++) {
         selectSetOptions(obj, par, i + 0xA);
     }
-    par->unk164 = 0x28;
+    par->leftWait = 0x28;
     ((struct G801A8D78 *)sysWork)->unk60 = 5;
     taskSendAll(0x40000);
     return 0;
@@ -3208,8 +3208,8 @@ s32 selectMoveOption(void *unused, MenuSprites *menu) {
             u32 color = (i == menu->cursor) ? 0xFF8020FF : 0x808080FF;
             p = menu->label[i];
             p->color1 = color;
-            p->unk28 = 4;
-            p->unk8 |= 4;
+            p->colorTime = 4;
+            p->animFlags |= 4;
         }
     }
     if (menu->cursor != 0) {
@@ -3224,13 +3224,13 @@ s32 selectMoveOption(void *unused, MenuSprites *menu) {
         }
         p = menu->arrow[0];
         p->y = (y + p->h * row - 12 + gap * row) << 16;
-        p->unk4 &= ~0x10000;
+        p->flags &= ~0x10000;
         p = menu->arrow[1];
         p->y = (y + p->h * row - 12 + gap * row) << 16;
-        p->unk4 &= ~0x10000;
+        p->flags &= ~0x10000;
     } else {
-        menu->arrow[0]->unk4 |= 0x10000;
-        menu->arrow[1]->unk4 |= 0x10000;
+        menu->arrow[0]->flags |= 0x10000;
+        menu->arrow[1]->flags |= 0x10000;
     }
     menu->unk164 = 4;
     *(s32 *)(sysWork + 0x60) = 0xA;
@@ -3244,41 +3244,41 @@ int selectSlideStage(A5A0A0* arg0, B5A0A0* arg1, int arg2) {
     Sub5A0A0* a;
     Sub5A0A0* b;
 
-    if (arg1->unk148 & 0x2000) {
+    if (arg1->flags & 0x2000) {
         sp1C[0] = 2;
         sp1C[1] = 1;
-        arg1->unk148 &= ~0x2000;
+        arg1->flags &= ~0x2000;
     } else {
-        arg1->unk148 |= 0x2000;
+        arg1->flags |= 0x2000;
     }
     if (arg2 == 1) {
         sp14[0] = -0x140;
         sp14[1] = 0x140;
     }
     a = arg1->unk140;
-    a->unk5C = 0;
-    a->unk60 = -1;
-    a->unkDC = lbl_80180CA8[arg0->unk24];
-    a->unk28 = 0x14;
-    a->unk8 |= 4;
+    a->color = 0;
+    a->destColor = -1;
+    a->text = lbl_80180CA8[arg0->unk24];
+    a->colorTime = 0x14;
+    a->animFlags |= 4;
     a = arg1->unkF0[sp1C[0]];
-    a->unk4C = 0x1400000;
-    a->unk54 = 0xA00000;
-    a->unk50 = (sp14[0] + 0x140) << 16;
-    a->unk58 = 0xA00000;
-    a->unk24 = 0x14;
-    a->unk8 |= 0x2000000;
+    a->x = 0x1400000;
+    a->y = 0xA00000;
+    a->destX = (sp14[0] + 0x140) << 16;
+    a->destY = 0xA00000;
+    a->posTime = 0x14;
+    a->animFlags |= 0x2000000;
     b = arg1->unkF0[sp1C[1]];
-    b->unkE8 = 4;
-    b->unkE9 = lbl_80178CB4[arg0->unk24];
-    b->unkEA = lbl_80178CB4[arg0->unk24];
-    b->unk4C = (sp14[1] + 0x140) << 16;
-    b->unk54 = 0xA00000;
-    b->unk50 = 0x1400000;
-    b->unk58 = 0xA00000;
-    b->unk24 = 0x14;
-    b->unk8 |= 0x2000000;
-    arg1->unk164 = 0x14;
+    b->tex = 4;
+    b->image = lbl_80178CB4[arg0->unk24];
+    b->palette = lbl_80178CB4[arg0->unk24];
+    b->x = (sp14[1] + 0x140) << 16;
+    b->y = 0xA00000;
+    b->destX = 0x1400000;
+    b->destY = 0xA00000;
+    b->posTime = 0x14;
+    b->animFlags |= 0x2000000;
+    arg1->leftWait = 0x14;
     ((struct G801A8D78*)sysWork)->unk60 = 6;
     taskSendAll(0x40000);
     return 0;
@@ -3290,15 +3290,15 @@ s32 selectAnimRandom(F5470Obj *obj, A23CObj *par) {
 
     if (par->flags & 0x10) {
         s32 cnt, i, target;
-        target = ((obj->unk20 - 1) * (s32)HSD_Rand()) / 65536 + 1;
+        target = ((obj->charCount - 1) * (s32)HSD_Rand()) / 65536 + 1;
         cnt = 0;
         i = 0;
         for (;;) {
-            if (i >= obj->unk20) i = 0;
-            if (getCharaId(obj, i) != 0 && !(obj->unk18[i] & 0x1000) && getCharaId(obj, i) != 0x12) {
+            if (i >= obj->charCount) i = 0;
+            if (getCharaId(obj, i) != 0 && !(obj->chars[i] & 0x1000) && getCharaId(obj, i) != 0x12) {
                 if (!isTeamPick(obj, 0, i)) {
                     if (cnt == target) {
-                        par->s0[obj->unk78[0]]->unkE9 = lbl_80178B5C[i];
+                        par->s0[obj->memberCount[0]]->image = lbl_80178B5C[i];
                         break;
                     }
                     cnt++;
@@ -3309,15 +3309,15 @@ s32 selectAnimRandom(F5470Obj *obj, A23CObj *par) {
     }
     if (par->flags & 0x20) {
         s32 target, cnt, i;
-        target = ((obj->unk20 - 1) * (s32)HSD_Rand()) / 65536 + 1;
+        target = ((obj->charCount - 1) * (s32)HSD_Rand()) / 65536 + 1;
         cnt = 0;
         i = 0;
         for (;;) {
-            if (i >= obj->unk20) i = 0;
-            if ((obj->unk18[i] & 0xFF) != 0 && !(obj->unk18[i] & 0x1000)) {
+            if (i >= obj->charCount) i = 0;
+            if ((obj->chars[i] & 0xFF) != 0 && !(obj->chars[i] & 0x1000)) {
                 if (!isTeamPick(obj, 1, i)) {
                     if (cnt == target) {
-                        par->s1[obj->unk78[1]]->unkE9 = lbl_80178B5C[i];
+                        par->s1[obj->memberCount[1]]->image = lbl_80178B5C[i];
                         break;
                     }
                     cnt++;
@@ -3399,7 +3399,7 @@ s32 selectAnimHidden(void *unused, char *arg) {
 s32 howToLoad(void) {
     s32 h;
     s32 pad[2];
-    if (gameWork.f10 != 1) {
+    if (gameWork.mode != 1) {
         aramFileSetCacheFlags(0x2000);
         h = packOpen(lbl_80180D48, 0);
         howToTexture = txgLoad((s32)lbl_80180D5C, 0x800);
@@ -3429,7 +3429,7 @@ s32 fn_8005A720(void) {
 }
 
 s32 howToFree(void) {
-    if (gameWork.f10 != 1) {
+    if (gameWork.mode != 1) {
         assetFreeByData(howToTexture, 8);
     }
     return 0;

@@ -66,7 +66,7 @@ static inline void appendText80026(St80026 *s, char *buf) {
 }
 
 s32 taskSendAll(s32 n);
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u32 padAll[];
 extern void strcpy(void *, u32 *);

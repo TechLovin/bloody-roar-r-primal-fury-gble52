@@ -70,7 +70,7 @@ extern void opponentsInitSurvival(void *);
 extern void opponentsInitTimeAttack(void *);
 extern void opponentsInitTeamBattle();
 extern void opponentsInitOther(void *);
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 typedef struct S8003E6FCSrc {
     u8 pad0[0x20];
@@ -92,10 +92,10 @@ typedef struct S8003E6FCSrc {
     u8 pad10C[0x3C];
     u32 f148;
 } S8003E6FCSrc;
-typedef struct PadSt { u8 pad0[0x24]; u32 f24; u8 pad28[0x18]; } PadSt;
-typedef struct PlEnt { u32 flags; s16 f4; s16 f6; s16 f8; s16 fA; } PlEnt;
-typedef struct PlSt { u8 pad0[4]; s16 f4; u8 pad6[4]; s16 fA; u8 padC[0x10]; u32 f1C; u8 pad20[0x8C]; PlEnt ent[16]; s32 f16C; } PlSt;
-typedef struct GMode { u8 pad0[0x10]; s32 f10; u8 pad14[0x2C]; s32 f40; u8 pad44[0x18]; s32 f5C; u8 pad60[0x14]; s32 f74[16]; u8 padB4[0x5D8]; s32 f68C; } GMode;
+typedef struct PadSt { u8 pad0[0x24]; u32 held; u8 pad28[0x18]; } PadSt;
+typedef struct PlEnt { u32 flags; s16 stage; s16 chr; s16 f8; s16 fA; } PlEnt;
+typedef struct PlSt { u8 pad0[4]; s16 index; u8 pad6[4]; s16 chr; u8 padC[0x10]; u32 chrFlags; u8 pad20[0x8C]; PlEnt ent[16]; s32 f16C; } PlSt;
+typedef struct GMode { u8 pad0[0x10]; s32 mode; u8 pad14[0x2C]; s32 opponentCount; u8 pad44[0x18]; s32 f5C; u8 pad60[0x14]; s32 f74[16]; u8 padB4[0x5D8]; s32 debugOn; } GMode;
 typedef struct StageTbl { s16 a[8]; s16 b[8]; s16 c[12]; s16 d[14]; s16 e[16]; s16 f[12]; s16 g[12]; s16 h[12]; s16 i[12]; } StageTbl;
 typedef struct PadSys { u8 pad0[0x28]; u32 f28; } PadSys;
 void opponentsSetCurrent();
@@ -287,7 +287,7 @@ void rankingInsert(s32 idx, u8 *a, u8 *b, s32 kind) {
     ((u8 *)e)[3] = b[3];
     *(s16 *)((u8 *)e + 0x18) = *(s16 *)(a + 0xA);
     *(s32 *)((u8 *)e + 8) = *(s32 *)(a + 0x24);
-    *(s16 *)((u8 *)e + 0x1A) = g->f10;
+    *(s16 *)((u8 *)e + 0x1A) = g->mode;
     *(s32 *)((u8 *)e + 0xC) = *(s32 *)(a + 0x58);
     *(s32 *)((u8 *)e + 0x10) = *(s32 *)(a + 0x3C);
     *(s32 *)((u8 *)e + 0x14) = *(s32 *)(a + 0x48);
@@ -1101,71 +1101,71 @@ void opponentsForPlayer(PlSt *a, s32 arg1) {
     GMode *g = (GMode *)&gameWork;
     PadSt *pad;
     s32 i;
-    if (g->f10 != 4 && g->f10 != 7 && g->f68C != 0) {
+    if (g->mode != 4 && g->mode != 7 && g->debugOn != 0) {
         if (((PadSys *)optionData)->f28 & 1) {
             pad = (PadSt *)padStates;
-            if (pad[a->f4].f24 & 0x40) {
-                a->f1C &= 0xF;
-                a->f1C |= 0x10;
+            if (pad[a->index].held & 0x40) {
+                a->chrFlags &= 0xF;
+                a->chrFlags |= 0x10;
             }
         }
         if (((PadSys *)optionData)->f28 & 2) {
             pad = (PadSt *)padStates;
-            if (pad[a->f4].f24 & 0x20) {
-                a->f1C &= 0xF;
-                a->f1C |= 0x20;
+            if (pad[a->index].held & 0x20) {
+                a->chrFlags &= 0xF;
+                a->chrFlags |= 0x20;
             }
         }
         if (((PadSys *)optionData)->f28 & 4) {
             pad = (PadSt *)padStates;
-            if ((pad[a->f4].f24 & 0x40) && (pad[a->f4].f24 & 0x20)) {
-                a->f1C &= 0xF;
-                a->f1C |= 0x40;
+            if ((pad[a->index].held & 0x40) && (pad[a->index].held & 0x20)) {
+                a->chrFlags &= 0xF;
+                a->chrFlags |= 0x40;
             }
         }
     }
-    if (g->f10 == 2) {
+    if (g->mode == 2) {
         randShuffle(sTbl_8017F0A0, 7, 0);
         randShuffle(sTbl_8017F0B0, 8, 0);
-        switch (a->fA) {
+        switch (a->chr) {
         case 1: case 2: case 12:
-            for (i = 0; i < g->f40; i++) {
-                if (i == g->f40 - 1) {
-                    a->ent[i].f4 = 8;
+            for (i = 0; i < g->opponentCount; i++) {
+                if (i == g->opponentCount - 1) {
+                    a->ent[i].stage = 8;
                 } else {
-                    a->ent[i].f4 = sTbl_8017F0A0[i];
+                    a->ent[i].stage = sTbl_8017F0A0[i];
                 }
             }
             break;
         case 7:
-            for (i = 0; i < g->f40; i++) {
-                if (i == g->f40 - 1) {
-                    a->ent[i].f4 = 9;
+            for (i = 0; i < g->opponentCount; i++) {
+                if (i == g->opponentCount - 1) {
+                    a->ent[i].stage = 9;
                 } else {
-                    a->ent[i].f4 = sTbl_8017F0B0[i];
+                    a->ent[i].stage = sTbl_8017F0B0[i];
                 }
             }
             break;
         case 4: case 13: case 15:
-            for (i = 0; i < g->f40; i++) {
-                if (i == g->f40 - 1) {
-                    a->ent[i].f4 = 10;
-                } else if (i == g->f40 - 2) {
-                    a->ent[i].f4 = 8;
+            for (i = 0; i < g->opponentCount; i++) {
+                if (i == g->opponentCount - 1) {
+                    a->ent[i].stage = 10;
+                } else if (i == g->opponentCount - 2) {
+                    a->ent[i].stage = 8;
                 } else {
-                    a->ent[i].f4 = sTbl_8017F0A0[i];
+                    a->ent[i].stage = sTbl_8017F0A0[i];
                 }
             }
             break;
         case 0: case 3: case 5: case 6: case 8: case 9: case 10: case 11: case 14: case 16: case 17:
         default:
-            for (i = 0; i < g->f40; i++) {
-                if (i == g->f40 - 1) {
-                    a->ent[i].f4 = 9;
-                } else if (i == g->f40 - 2) {
-                    a->ent[i].f4 = 8;
+            for (i = 0; i < g->opponentCount; i++) {
+                if (i == g->opponentCount - 1) {
+                    a->ent[i].stage = 9;
+                } else if (i == g->opponentCount - 2) {
+                    a->ent[i].stage = 8;
                 } else {
-                    a->ent[i].f4 = sTbl_8017F0A0[i];
+                    a->ent[i].stage = sTbl_8017F0A0[i];
                 }
             }
             break;
@@ -1173,73 +1173,73 @@ void opponentsForPlayer(PlSt *a, s32 arg1) {
         randShuffle(sTbl_8017F0C0, 12, 0);
         a->f16C = sTbl_8017F0C0[11];
         a->ent[0].flags |= 1;
-        a->ent[g->f40 - 2].flags |= 2;
-        a->ent[g->f40 - 1].flags |= 6;
-        switch (a->fA) {
+        a->ent[g->opponentCount - 2].flags |= 2;
+        a->ent[g->opponentCount - 1].flags |= 6;
+        switch (a->chr) {
         case 1:
             randShuffle(sTbl_8017F114, 11, 0);
             a->f16C = sTbl_8017F114[10];
-            for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = sTbl_8017F114[i];
+            for (i = 0; i < g->opponentCount; i++) {
+                a->ent[i].chr = sTbl_8017F114[i];
             }
-            a->ent[g->f40 - 2].f6 = 7;
-            a->ent[g->f40 - 1].f6 = 10;
+            a->ent[g->opponentCount - 2].chr = 7;
+            a->ent[g->opponentCount - 1].chr = 10;
             break;
         case 2:
             randShuffle(sTbl_8017F12C, 11, 0);
             a->f16C = sTbl_8017F12C[10];
-            for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = sTbl_8017F12C[i];
+            for (i = 0; i < g->opponentCount; i++) {
+                a->ent[i].chr = sTbl_8017F12C[i];
             }
-            a->ent[g->f40 - 2].f6 = 7;
-            a->ent[g->f40 - 1].f6 = 17;
+            a->ent[g->opponentCount - 2].chr = 7;
+            a->ent[g->opponentCount - 1].chr = 17;
             break;
         case 3:
             randShuffle(sTbl_8017F144, 11, 0);
             a->f16C = sTbl_8017F144[10];
-            for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = sTbl_8017F144[i];
+            for (i = 0; i < g->opponentCount; i++) {
+                a->ent[i].chr = sTbl_8017F144[i];
             }
-            a->ent[g->f40 - 2].f6 = 7;
-            a->ent[g->f40 - 1].f6 = 13;
+            a->ent[g->opponentCount - 2].chr = 7;
+            a->ent[g->opponentCount - 1].chr = 13;
             break;
         case 8:
             randShuffle(sTbl_8017F15C, 11, 0);
             a->f16C = sTbl_8017F15C[10];
-            for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = sTbl_8017F15C[i];
+            for (i = 0; i < g->opponentCount; i++) {
+                a->ent[i].chr = sTbl_8017F15C[i];
             }
-            a->ent[g->f40 - 2].f6 = 7;
-            a->ent[g->f40 - 1].f6 = 6;
+            a->ent[g->opponentCount - 2].chr = 7;
+            a->ent[g->opponentCount - 1].chr = 6;
             break;
         case 7:
-            for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = sTbl_8017F0C0[i];
+            for (i = 0; i < g->opponentCount; i++) {
+                a->ent[i].chr = sTbl_8017F0C0[i];
             }
-            a->ent[g->f40 - 1].f6 = 4;
-            a->ent[g->f40 - 2].flags &= ~2;
+            a->ent[g->opponentCount - 1].chr = 4;
+            a->ent[g->opponentCount - 2].flags &= ~2;
             break;
         case 4: case 13: case 15:
-            for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = sTbl_8017F0C0[i];
+            for (i = 0; i < g->opponentCount; i++) {
+                a->ent[i].chr = sTbl_8017F0C0[i];
             }
-            a->ent[g->f40 - 2].f6 = 7;
-            a->ent[g->f40 - 1].f6 = 15;
+            a->ent[g->opponentCount - 2].chr = 7;
+            a->ent[g->opponentCount - 1].chr = 15;
             break;
         case 9:
-            for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = sTbl_8017F0C0[i];
+            for (i = 0; i < g->opponentCount; i++) {
+                a->ent[i].chr = sTbl_8017F0C0[i];
             }
-            a->ent[g->f40 - 2].f6 = 7;
-            a->ent[g->f40 - 1].f6 = 15;
+            a->ent[g->opponentCount - 2].chr = 7;
+            a->ent[g->opponentCount - 1].chr = 15;
             break;
         case 0: case 5: case 6: case 10: case 11: case 12: case 14: case 16: case 17:
         default:
-            for (i = 0; i < g->f40; i++) {
-                a->ent[i].f6 = sTbl_8017F0C0[i];
+            for (i = 0; i < g->opponentCount; i++) {
+                a->ent[i].chr = sTbl_8017F0C0[i];
             }
-            a->ent[g->f40 - 2].f6 = 7;
-            a->ent[g->f40 - 1].f6 = 4;
+            a->ent[g->opponentCount - 2].chr = 7;
+            a->ent[g->opponentCount - 1].chr = 4;
             break;
         }
         opponentsSetCurrent(arg1);
@@ -1251,30 +1251,30 @@ void opponentsInitArcade(void *arg) {
     GMode *g = (GMode *)&gameWork;
     s16 sel = optionData[2];
     s32 i;
-    if (g->f40 == 0) {
-        g->f40 = 2;
+    if (g->opponentCount == 0) {
+        g->opponentCount = 2;
     } else {
-        g->f40 = 8;
+        g->opponentCount = 8;
     }
     randShuffle(sTbl_8017F0A0, 7, 0);
     randShuffle(sTbl_8017F0C0, 12, 0);
     a->f16C = sTbl_8017F0C0[11];
-    for (i = 0; i < g->f40; i++) {
-        if (i == g->f40 - 1) {
-            a->ent[i].f4 = 9;
-            a->ent[i].f6 = 4;
-        } else if (i == g->f40 - 2) {
-            a->ent[i].f4 = 8;
-            a->ent[i].f6 = 7;
+    for (i = 0; i < g->opponentCount; i++) {
+        if (i == g->opponentCount - 1) {
+            a->ent[i].stage = 9;
+            a->ent[i].chr = 4;
+        } else if (i == g->opponentCount - 2) {
+            a->ent[i].stage = 8;
+            a->ent[i].chr = 7;
         } else {
-            a->ent[i].f4 = sTbl_8017F0A0[i];
-            a->ent[i].f6 = sTbl_8017F0C0[i];
+            a->ent[i].stage = sTbl_8017F0A0[i];
+            a->ent[i].chr = sTbl_8017F0C0[i];
         }
         a->ent[i].f8 = sTbl_8017F18C[sel][i] << 4;
     }
     a->ent[0].flags |= 1;
-    a->ent[g->f40 - 2].flags |= 2;
-    a->ent[g->f40 - 1].flags |= 6;
+    a->ent[g->opponentCount - 2].flags |= 2;
+    a->ent[g->opponentCount - 1].flags |= 6;
 }
 
 void opponentsInitSurvival(void *arg) {
@@ -1283,27 +1283,27 @@ void opponentsInitSurvival(void *arg) {
     u32 num = 7;
     s32 i;
 
-    if (g->f40 == 0) {
-        g->f40 = 2;
+    if (g->opponentCount == 0) {
+        g->opponentCount = 2;
     } else {
-        g->f40 = 16;
+        g->opponentCount = 16;
     }
     randShuffle(sTbl_8017F0B0, 8, 0);
     randShuffle(sTbl_8017F0D8, 14, 0);
-    for (i = 0; i < g->f40; i++) {
-        if (i == g->f40 - 1) {
-            a->ent[i].f4 = 10;
-            a->ent[i].f6 = 15;
-        } else if (i == g->f40 - 2) {
-            a->ent[i].f4 = 9;
-            a->ent[i].f6 = 4;
+    for (i = 0; i < g->opponentCount; i++) {
+        if (i == g->opponentCount - 1) {
+            a->ent[i].stage = 10;
+            a->ent[i].chr = 15;
+        } else if (i == g->opponentCount - 2) {
+            a->ent[i].stage = 9;
+            a->ent[i].chr = 4;
         } else {
-            a->ent[i].f4 = sTbl_8017F0B0[i % num];
-            a->ent[i].f6 = sTbl_8017F0D8[i];
+            a->ent[i].stage = sTbl_8017F0B0[i % num];
+            a->ent[i].chr = sTbl_8017F0D8[i];
         }
     }
     a->ent[0].flags |= 1;
-    a->ent[g->f40 - 1].flags |= 2;
+    a->ent[g->opponentCount - 1].flags |= 2;
 }
 
 void opponentsInitTimeAttack(void *arg) {
@@ -1311,29 +1311,29 @@ void opponentsInitTimeAttack(void *arg) {
     GMode *g = (GMode *)&gameWork;
     s16 sel = 4;
     s32 i;
-    if (g->f40 == 0) {
-        g->f40 = 2;
+    if (g->opponentCount == 0) {
+        g->opponentCount = 2;
     } else {
-        g->f40 = 10;
+        g->opponentCount = 10;
     }
     randShuffle(sTbl_8017F0B0, 8, 0);
     randShuffle(sTbl_8017F0D8, 14, 0);
-    for (i = 0; i < g->f40; i++) {
-        if (i == g->f40 - 1) {
-            a->ent[i].f4 = 10;
-            a->ent[i].f6 = 15;
-        } else if (i == g->f40 - 2) {
-            a->ent[i].f4 = 9;
-            a->ent[i].f6 = 4;
+    for (i = 0; i < g->opponentCount; i++) {
+        if (i == g->opponentCount - 1) {
+            a->ent[i].stage = 10;
+            a->ent[i].chr = 15;
+        } else if (i == g->opponentCount - 2) {
+            a->ent[i].stage = 9;
+            a->ent[i].chr = 4;
         } else {
-            a->ent[i].f4 = sTbl_8017F0B0[i];
-            a->ent[i].f6 = sTbl_8017F0D8[i];
+            a->ent[i].stage = sTbl_8017F0B0[i];
+            a->ent[i].chr = sTbl_8017F0D8[i];
         }
         a->ent[i].f8 = sTbl_8017F18C[sel][i] << 4;
     }
     a->ent[0].flags |= 1;
-    a->ent[g->f40 - 2].flags |= 2;
-    a->ent[g->f40 - 1].flags |= 6;
+    a->ent[g->opponentCount - 2].flags |= 2;
+    a->ent[g->opponentCount - 1].flags |= 6;
 }
 
 void randShuffle();
@@ -1369,28 +1369,28 @@ void opponentsInitTeamBattle(PlSt *a, s32 arg1) {
     GMode *g = (GMode *)&gameWork;
     s16 sel = optionData[2];
     s32 i;
-    if (g->f40 == 0) {
-        g->f40 = 2;
+    if (g->opponentCount == 0) {
+        g->opponentCount = 2;
     } else {
-        g->f40 = 9;
+        g->opponentCount = 9;
     }
     randShuffle(sTbl_8017F0A0, 7, 0);
     randShuffle(sTbl_8017F0D8, 14, 0);
-    for (i = 0; i < g->f40; i++) {
-        if (i == g->f40 - 1) {
-            a->ent[i].f4 = 10;
-            a->ent[i].f6 = 4;
-        } else if (i == g->f40 - 2) {
-            a->ent[i].f4 = 8;
-            a->ent[i].f6 = 7;
+    for (i = 0; i < g->opponentCount; i++) {
+        if (i == g->opponentCount - 1) {
+            a->ent[i].stage = 10;
+            a->ent[i].chr = 4;
+        } else if (i == g->opponentCount - 2) {
+            a->ent[i].stage = 8;
+            a->ent[i].chr = 7;
         } else {
-            a->ent[i].f4 = sTbl_8017F0A0[i];
-            a->ent[i].f6 = sTbl_8017F0D8[i];
+            a->ent[i].stage = sTbl_8017F0A0[i];
+            a->ent[i].chr = sTbl_8017F0D8[i];
         }
         a->ent[i].f8 = sTbl_8017F18C[sel][i] << 4;
     }
     a->ent[0].flags |= 1;
-    a->ent[g->f40 - 1].flags |= 6;
+    a->ent[g->opponentCount - 1].flags |= 6;
     opponentsInitTeam(a, arg1);
 }
 
@@ -1399,21 +1399,21 @@ void opponentsInitOther(void *arg) {
     GMode *g = (GMode *)&gameWork;
     s16 sel = optionData[2];
     s32 i;
-    if (g->f40 == 0) {
-        g->f40 = 2;
+    if (g->opponentCount == 0) {
+        g->opponentCount = 2;
     } else {
-        g->f40 = 6;
+        g->opponentCount = 6;
     }
     randShuffle(sTbl_8017F0A0, 7, 0);
     randShuffle(sTbl_8017F0C0, 12, 0);
     a->f16C = sTbl_8017F0C0[11];
-    for (i = 0; i < g->f40; i++) {
-        a->ent[i].f4 = sTbl_8017F0A0[i];
-        a->ent[i].f6 = sTbl_8017F0C0[i];
+    for (i = 0; i < g->opponentCount; i++) {
+        a->ent[i].stage = sTbl_8017F0A0[i];
+        a->ent[i].chr = sTbl_8017F0C0[i];
         a->ent[i].f8 = sTbl_8017F18C[sel][i] << 4;
     }
     a->ent[0].flags |= 1;
-    a->ent[g->f40 - 1].flags |= 6;
+    a->ent[g->opponentCount - 1].flags |= 6;
     for (i = 0; i < g->f5C; i++) {
         g->f74[i] = sTbl_8017F0C0[i];
     }
@@ -1449,7 +1449,7 @@ void opponentsInit(PlSt *arg0, s32 arg1) {
         }
         p = (O40EF0 *)((u8 *)p + 0x60);
     }
-    switch (g->f10) {
+    switch (g->mode) {
     case 2: opponentsInitArcade(arg0); break;
     case 5: opponentsInitSurvival(arg0); break;
     case 6: opponentsInitTimeAttack(arg0); break;

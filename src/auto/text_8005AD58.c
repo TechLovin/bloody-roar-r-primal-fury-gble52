@@ -22,7 +22,7 @@ typedef struct DebugMenu {
     s16 fileMode;
     s16 debug;
 } DebugMenu;
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern s32 txgLoad(s32, s32);
 extern s32 sndLoadCommonBanks();
@@ -680,7 +680,7 @@ s32 gameRun(s32 arg0) {
     dbgReportStats(0);
     *(s32 *)&gameWork = 1;
     if (arg0 >= 0) {
-        gameWork.f10 = arg0;
+        gameWork.mode = arg0;
     }
     g = (u8 *)&gameWork;
     *(s32 *)(g + 0x14) = 4;

@@ -6,7 +6,7 @@ typedef struct D8A4_Part { u32 unk0; u8 pad4[4]; void *unk8; u8 *unkC; u8 *unk10
 typedef struct D8A4_Work { u8 pad0[4]; s32 unk4; u8 pad8[0x24]; D8A4_Sub *unk2C; u8 pad30[0x18]; D8A4_Part parts[4]; u8 pad108[0x40]; u8 *unk148; } D8A4_Work;
 typedef struct D8A4_List { u8 pad0[0x18]; } D8A4_List;
 extern char btlHitWork[];
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern char mainHeap[];
 extern s32 dbgPrintf(const char *, ...);

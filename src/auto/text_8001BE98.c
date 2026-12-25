@@ -24,7 +24,7 @@ s32 taskSendAll(s32 n);
 s32 sndRequest(s32, s32, s32, s32);
 typedef struct Obj8001C104 { char pad[0x110]; f32 a, b, c; char pad2[8]; u32 flags; } Obj8001C104;
 void gaugeSetMax(char *, int);
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
@@ -823,7 +823,7 @@ typedef struct Chr8001D684 {
 
 typedef struct Pad8001D684 {
     u8 pad0[0x28];
-    u32 unk28;
+    u32 pressed;
     u8 pad2C[0x14];
 } Pad8001D684;
 
@@ -985,7 +985,7 @@ void chrPrintCombo(void *arg0, s32 unused) {
     s32 w, h;
 
     if (chr->unk108 != NULL && chr->unk10C != NULL && chr->unk10C->unk1C != NULL) {
-        if (pauseState[0] != 0 && (padStates[id].unk28 & 0x800)) {
+        if (pauseState[0] != 0 && (padStates[id].pressed & 0x800)) {
             comboPage[id]++;
         }
         if (pauseState[0] == 0) {

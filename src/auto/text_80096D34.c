@@ -175,7 +175,7 @@ typedef struct CardMenu {
     /* 0x88 */ CardStat98 *files;
 } CardMenu;
 typedef struct CalendarTime98 { s32 sec, min, hour, mday, mon, year, wday, yday, msec, usec; } CalendarTime98; /* OSCalendarTime */
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u8 gobjKindLObj;
 extern s32 GObj_Create(s32, s32, s32);

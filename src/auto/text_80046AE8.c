@@ -30,7 +30,7 @@ typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 fla
 s32 taskSendAll(s32 n);
 s32 sndRequest(s32, s32, s32, s32);
 extern char btlHitWork[];
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u8 sysWork[];
 extern s16 optionData[];
@@ -227,15 +227,15 @@ void stageSetWalls(u8 *obj, s32 mode) {
             *(u32 *)obj |= 0x1000;
             break;
         }
-        if (gameWork.f10 == 4) {
+        if (gameWork.mode == 4) {
             *(u32 *)obj = 0x1000;
             mode = 1;
         }
-        if (gameWork.f10 == 1) {
+        if (gameWork.mode == 1) {
             *(u32 *)obj = 0x1000;
             mode = 1;
         }
-        if (gameWork.f10 == 8 || gameWork.f10 == 9) {
+        if (gameWork.mode == 8 || gameWork.mode == 9) {
             if (**(u32 **)((u8 *)&gameWork + 0x664) & 0x100000) {
                 *(u32 *)obj = 3;
             } else {

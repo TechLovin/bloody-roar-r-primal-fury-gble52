@@ -89,8 +89,8 @@ s32 sndRequest(s32, s32, s32, s32);
 extern char btlHitWork[];
 typedef struct GStStage { u8 pad0[0x48]; struct F7Set *sets[2]; } GStStage;
 typedef struct GStRoom { u8 pad0[0x2C]; GStStage *stage; } GStRoom;
-typedef struct GStPlayer { u8 pad0[0x2E]; s16 unk2E; s16 unk30; s16 unk32; u8 pad34[0x13C]; } GStPlayer;
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; u8 pad58[0x4C]; GStPlayer players[4]; GStRoom *room; u8 pad668[0x24]; s32 f68C; } GSt;
+typedef struct GStPlayer { u8 pad0[0x2E]; s16 keptDamage; s16 keptForm; s16 keptBeast; u8 pad34[0x13C]; } GStPlayer;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; u8 pad58[0x4C]; GStPlayer players[4]; GStRoom *room; u8 pad668[0x24]; s32 debugOn; } GSt;
 extern GSt gameWork;
 extern f32 *sinTable;
 extern s32 dbgPrintf(const char *, ...);
@@ -702,7 +702,7 @@ s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
         attack |= 0x80000;
         launch = 1;
     }
-    if (gameWork.f68C != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x400)) {
+    if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x400)) {
         attack |= 0x200020;
     }
     if ((hit & 0xF) == 4) {
@@ -2066,7 +2066,7 @@ void lifeReset(u8 *p, s32 mode) {
     switch (mode) {
     case 0:
         *(s32 *)(p + 0x260) = 0x1E00;
-        if (gameWork.f10 == 4) {
+        if (gameWork.mode == 4) {
             *(s32 *)(p + 0x260) = 0x3BFF;
         }
     case 1:
@@ -2074,18 +2074,18 @@ void lifeReset(u8 *p, s32 mode) {
         *(s32 *)(p + 0x240) = 0;
         *(s32 *)(p + 0x23C) = 0;
         *(s32 *)(p + 0x244) = 0;
-        v = gameWork.players[*(s32 *)(p + 4)].unk2E;
+        v = gameWork.players[*(s32 *)(p + 4)].keptDamage;
         if (v != 0) {
             *(s32 *)(p + 0x240) = v;
             *(s32 *)(p + 0x23C) = v;
             *(s32 *)(p + 0x244) = v;
-            gameWork.players[*(s32 *)(p + 4)].unk2E = 0;
+            gameWork.players[*(s32 *)(p + 4)].keptDamage = 0;
         }
-        if (gameWork.f10 == 8 || gameWork.f10 == 9) {
-            *(s32 *)(p + 0x20) = gameWork.players[*(s32 *)(p + 4)].unk30;
-            *(s32 *)(p + 0x260) = gameWork.players[*(s32 *)(p + 4)].unk32;
-            gameWork.players[*(s32 *)(p + 4)].unk30 = 0;
-            gameWork.players[*(s32 *)(p + 4)].unk32 = 0x1E00;
+        if (gameWork.mode == 8 || gameWork.mode == 9) {
+            *(s32 *)(p + 0x20) = gameWork.players[*(s32 *)(p + 4)].keptForm;
+            *(s32 *)(p + 0x260) = gameWork.players[*(s32 *)(p + 4)].keptBeast;
+            gameWork.players[*(s32 *)(p + 4)].keptForm = 0;
+            gameWork.players[*(s32 *)(p + 4)].keptBeast = 0x1E00;
         }
         *(s32 *)(p + 0x250) = *(s32 *)(p + 0x250) * mul / 100;
         if (*(s32 *)(p + 0x260) == -1) {
@@ -2104,10 +2104,10 @@ void lifeReset(u8 *p, s32 mode) {
         *(u32 *)(p + 0x124) |= 0x200000;
         break;
     }
-    if (gameWork.f68C != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x800)) {
+    if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x800)) {
         *(s32 *)(p + 0x260) = -2;
     }
-    if (gameWork.f68C != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x3000)) {
+    if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x3000)) {
         *(s32 *)(p + 0x260) = 0x3BFF;
     }
 }

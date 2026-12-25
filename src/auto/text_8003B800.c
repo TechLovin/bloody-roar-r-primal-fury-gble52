@@ -9,7 +9,7 @@ extern void opponentsInit();
 typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 field18; } Unk8003C55C;
 void playerLeave();
 s32 sndRequest(s32, s32, s32, s32);
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
 extern u8 sysWork[];
@@ -60,10 +60,10 @@ s32 opponentIsSpecial(void);
 s32 opponentsAreFinished(void);
 s32 gameCountPlayers(s32 arg0);
 s32 gameCountContinue(s32 unused);
-typedef struct PadInput8003B800 { u8 pad0[0x28]; u32 f28; u8 pad2C[0x14]; } PadInput8003B800;
+typedef struct PadInput8003B800 { u8 pad0[0x28]; u32 pressed; u8 pad2C[0x14]; } PadInput8003B800;
 extern PadInput8003B800 padStates[];
-typedef struct Player8003B800 { u16 f0; s16 f2; s16 f4; s16 f6; s32 f8; s32 fc; s32 f10; s32 f14; s32 f18; u8 pad1C[0x154]; } Player8003B800;
-typedef struct Game8003B800 { s32 f0; u8 pad4[8]; s32 fC; s32 f10; u8 pad14[0x90]; Player8003B800 players[4]; } Game8003B800;
+typedef struct Player8003B800 { u16 flags; s16 f2; s16 index; s16 state; s32 f8; s32 fc; s32 f10; s32 playTime; s32 stateTime; u8 pad1C[0x154]; } Player8003B800;
+typedef struct Game8003B800 { s32 flags; u8 pad4[8]; s32 phase; s32 mode; u8 pad14[0x90]; Player8003B800 players[4]; } Game8003B800;
 s32 gameCountJoined(s32 arg0);
 void gameSetWinner(u16 *arg0, s32 arg1);
 void playerDraw(void *arg0, int arg1);
@@ -147,7 +147,7 @@ void playerDrawWins(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u16 flags = arg0[0];
     if (!(flags & 0x20)) {
         if (!(flags & 4)) {
-            if (gameWork.f10 == 2) {
+            if (gameWork.mode == 2) {
                 textPutFlagsOr(1);
                 textPutColor(0xFF8020FF);
                 textPutSize(0xE, 0xE);
@@ -208,7 +208,7 @@ void playerDrawStage(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     case 12:
         return;
     }
-    switch (gameWork.f10) {
+    switch (gameWork.mode) {
     case 2:
     case 6:
     case 9:
@@ -279,13 +279,13 @@ void playerDrawTime(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (opponentIsSpecial()) {
         return;
     }
-    if (gameWork.f10 == 2) {
+    if (gameWork.mode == 2) {
         return;
     }
-    if (gameWork.f10 == 5) {
+    if (gameWork.mode == 5) {
         return;
     }
-    if (gameWork.f10 == 9) {
+    if (gameWork.mode == 9) {
         return;
     }
     p = *(u8 **)((u8 *)&gameWork + 0x664);
@@ -516,7 +516,7 @@ void playerLose(s32 arg0, s32 arg1) {
     s16 st = *(s16 *)(arg0 + 6);
     GSt *g = &gameWork;
     if (st != 0 && st != 3) {
-        switch (g->f10) {
+        switch (g->mode) {
         case 2:
             r = rankingFind((void *)arg0, 1);
             if (*(s8 *)optionData == 0) {
@@ -555,19 +555,19 @@ void playerLose(s32 arg0, s32 arg1) {
 }
 
 static inline void clearEntry8003B800(Player8003B800 *p) {
-    p->f0 &= 1;
-    p->f6 = 0;
-    p->f18 = 0;
+    p->flags &= 1;
+    p->state = 0;
+    p->stateTime = 0;
 }
 
 static inline void resetEntry8003B800(void *arg0, s32 flag) {
     Player8003B800 *p = arg0;
-    if (p->f6 != 0) {
+    if (p->state != 0) {
         recordAddUse(p, flag);
         recordEndGame(p, flag);
         clearEntry8003B800(p);
         if (flag != 0) {
-            p->f0 |= 0x10;
+            p->flags |= 0x10;
             if (gameCountJoined(0) == 0) {
                 gameGotoGameOver(1);
             }
@@ -608,20 +608,20 @@ void playerDraw(void *arg0, int arg1) {
 
 void playerUpdate(Player8003B800 *p) {
     Game8003B800 *g = (Game8003B800 *)&gameWork;
-    s32 idx = p->f4;
+    s32 idx = p->index;
     u16 fl;
 
-    if (!(p->f0 & 1)) {
+    if (!(p->flags & 1)) {
         return;
     }
-    if (g->f0 & 0x40) {
+    if (g->flags & 0x40) {
         return;
     }
-    switch (p->f6) {
+    switch (p->state) {
     case 0:
-        p->f18++;
-        if ((p->f0 & 0x10) && p->f18 >= 0xB4) {
-            p->f0 &= ~0x10;
+        p->stateTime++;
+        if ((p->flags & 0x10) && p->stateTime >= 0xB4) {
+            p->flags &= ~0x10;
         }
         if (gameCountContinue(0) == 1) {
             return;
@@ -629,20 +629,20 @@ void playerUpdate(Player8003B800 *p) {
         if (pauseState[0] != 0) {
             return;
         }
-        if (g->f0 & 1) {
+        if (g->flags & 1) {
             return;
         }
-        if (g->fC == 0) {
-            if (!(padStates[idx].f28 & 0x1100)) {
+        if (g->phase == 0) {
+            if (!(padStates[idx].pressed & 0x1100)) {
                 return;
             }
             gameApplyOptions((u8 *)optionData);
         } else {
-            if (!(padStates[idx].f28 & 0x1000)) {
+            if (!(padStates[idx].pressed & 0x1000)) {
                 return;
             }
         }
-        switch (g->f10) {
+        switch (g->mode) {
         case 2:
             if (opponentIsSpecial() == 0 && opponentsAreFinished() == 0) {
                 playerJoin(p, 0);
@@ -650,34 +650,34 @@ void playerUpdate(Player8003B800 *p) {
             break;
         case 3:
             playerJoin(p, 0);
-            playerJoin(&g->players[p->f4 ^ 1], 1);
+            playerJoin(&g->players[p->index ^ 1], 1);
             break;
         case 4:
-            if (g->fC == 0) {
+            if (g->phase == 0) {
                 playerJoin(p, 0);
             }
             break;
         case 5:
-            if (g->fC == 0) {
+            if (g->phase == 0) {
                 playerJoin(p, 0);
             }
             break;
         case 6:
-            if (g->fC == 0) {
+            if (g->phase == 0) {
                 playerJoin(p, 0);
             }
             break;
         case 7:
-            if (g->fC == 0) {
+            if (g->phase == 0) {
                 playerJoin(p, 0);
             }
             break;
         case 8:
             playerJoin(p, 0);
-            playerJoin(&g->players[p->f4 ^ 1], 1);
+            playerJoin(&g->players[p->index ^ 1], 1);
             break;
         case 9:
-            if (g->fC == 0) {
+            if (g->phase == 0) {
                 playerJoin(p, 0);
             }
             break;
@@ -694,19 +694,19 @@ void playerUpdate(Player8003B800 *p) {
         }
         break;
     case 1:
-        if (g->f0 & 2) {
-            p->f18++;
+        if (g->flags & 2) {
+            p->stateTime++;
             break;
         }
-        p->f6 = 2;
+        p->state = 2;
     case 2:
-        if (g->fC == 3) {
-            p->f14++;
+        if (g->phase == 3) {
+            p->playTime++;
         }
-        p->f18++;
+        p->stateTime++;
         break;
     case 3:
-        if (g->f10 != 2 && g->f10 != 6 && g->f10 != 9) {
+        if (g->mode != 2 && g->mode != 6 && g->mode != 9) {
             resetEntry8003B800(p, 1);
             break;
         }
@@ -714,36 +714,36 @@ void playerUpdate(Player8003B800 *p) {
             resetEntry8003B800(p, 1);
             break;
         }
-        if (p->f18 < 0) {
+        if (p->stateTime < 0) {
             break;
         }
         if (pauseState[0] != 0) {
             break;
         }
-        if (g->f0 & 1) {
+        if (g->flags & 1) {
             break;
         }
-        fl = padStates[idx].f28;
+        fl = padStates[idx].pressed;
         if (fl & 0x100) {
-            p->f18 = p->f18 / 0x72 * 0x72;
+            p->stateTime = p->stateTime / 0x72 * 0x72;
         }
-        if (p->f18 < 0x460 && (fl & 0x1000)) {
+        if (p->stateTime < 0x460 && (fl & 0x1000)) {
             playerContinue(p, 0);
             break;
         }
-        if (p->f18 != 0) {
-            p->f18--;
+        if (p->stateTime != 0) {
+            p->stateTime--;
         }
-        if (p->f18 % 0x72 == 0x71) {
+        if (p->stateTime % 0x72 == 0x71) {
             sndRequest(0x300, 4, 0x7F00, 0);
         }
-        if (p->f18 == 0) {
+        if (p->stateTime == 0) {
             resetEntry8003B800(p, 1);
         }
         break;
     case 4:
-        p->f18--;
-        if (p->f18 == 0) {
+        p->stateTime--;
+        if (p->stateTime == 0) {
             resetEntry8003B800(p, 0);
         }
         break;
@@ -921,7 +921,7 @@ void chrInitRound(u8 *p, s32 arg1) {
         cmdSetScript(p, 0);
         cmdSetList(p, 0);
         *(s32 *)(p + 0x24) = 0;
-        if (gameWork.f10 == 8 || gameWork.f10 == 9) {
+        if (gameWork.mode == 8 || gameWork.mode == 9) {
             *(s32 *)(p + 0x24) = ((s32 *)((u8 *)&gameWork + 0x104))[*(s32 *)(p + 4) * 0x5C];
         }
     }

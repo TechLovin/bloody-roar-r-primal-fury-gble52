@@ -100,7 +100,7 @@ s32 viewRun(s32 arg0);
 s32 fightTestRun(u32 arg0);
 int OSDisableInterrupts();
 int OSRestoreInterrupts();
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u8 gobjKindLObj;
 extern void lightGXProc(void *, u32);

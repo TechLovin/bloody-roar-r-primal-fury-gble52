@@ -32,7 +32,7 @@ typedef struct F2B2E4Obj {
     s32 f10C;
 } F2B2E4Obj;
 void fn_8002B078();
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern s32 txgLoad(s32, s32);
 extern u8 sysWork[];

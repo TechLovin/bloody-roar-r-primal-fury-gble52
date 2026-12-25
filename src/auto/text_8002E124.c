@@ -7,20 +7,20 @@ extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
 typedef struct UnkE {
     char pad0[0x8];
-    int u8;
+    int animFlags;
     char pad1[0x10];
-    int u1C;
-    int u20;
-    int u24;
+    int animDelay;
+    int loopCount;
+    int posTime;
     char pad2[0x24];
-    int u4C;
-    int u50;
-    int u54;
-    int u58;
+    int x;
+    int destX;
+    int y;
+    int destY;
     char pad3[0x8];
-    int u64;
+    int w;
     char pad4[4];
-    int u6C;
+    int h;
 } UnkE;
 typedef struct UnkD {
     char pad[0x88];
@@ -35,7 +35,7 @@ typedef struct F164Ctx { u8 pad0[0x10]; u8 *ents[0x17]; u8 pad6C[0xC4 - 0x6C]; u
 typedef struct TblEnt8C { u8 pad[0x30]; u8 a, b, c, d; } TblEnt8C;
 s32 taskSendAll(s32 n);
 s32 sndRequest(s32, s32, s32, s32);
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern s32 txgLoad(s32, s32);
 extern s32 aramFileSetCacheFlags(s32);
@@ -109,33 +109,33 @@ s32 nameEntryInit(u8 *arg0, u8 *arg1) {
 
 typedef struct ResultEnt {
     u8 pad0[4];
-    u32 flags4;
-    u32 flags8;
+    u32 flags;
+    u32 animFlags;
     u8 padC[0x10];
-    s32 f1C;
+    s32 animDelay;
     u8 pad20[4];
-    s32 f24;
-    s32 f28;
+    s32 posTime;
+    s32 colorTime;
     u8 pad2C[0xC];
-    s32 f38;
+    s32 scaleTime;
     u8 pad3C[0x10];
-    s32 f4C;
-    s32 f50;
+    s32 x;
+    s32 destX;
     u8 pad54[4];
-    s32 f58;
-    s32 f5C;
-    s32 f60;
-    s32 f64;
+    s32 destY;
+    s32 color;
+    s32 destColor;
+    s32 w;
     u8 pad68[0x74];
-    s32 fDC;
-    s16 fE0;
+    s32 text;
+    s16 texId;
     u8 padE2[6];
-    u8 fE8;
-    u8 fE9;
-    u8 fEA;
+    u8 tex;
+    u8 image;
+    u8 palette;
     u8 padEB[5];
-    f32 fF0;
-    f32 fF4;
+    f32 scale;
+    f32 destScale;
 } ResultEnt;
 typedef struct ResultCtx {
     ResultEnt *a;
@@ -211,24 +211,24 @@ s32 nameEntryScroll(ResultCtx *arg0) {
                 idx -= 0x17;
             }
             o = arg0->list[idx];
-            o->f50 = (o->f64 * i - o->f64) << 16;
-            o->f58 = 0x018C0000;
-            o->f60 = nameSlotZ[i];
-            o->fF4 = nameSlotScale[i];
-            o->f38 = 3;
-            o->f28 = 3;
-            o->f24 = 3;
-            o->flags8 |= 0x16;
+            o->destX = (o->w * i - o->w) << 16;
+            o->destY = 0x018C0000;
+            o->destColor = nameSlotZ[i];
+            o->destScale = nameSlotScale[i];
+            o->scaleTime = 3;
+            o->colorTime = 3;
+            o->posTime = 3;
+            o->animFlags |= 0x16;
             if (i == 0) {
                 idx = arg0->start;
-                o->fE0 = nameGlyphs[idx].r;
-                o->fE8 = nameGlyphs[idx].g;
-                o->fE9 = nameGlyphs[idx].b;
-                o->fEA = nameGlyphs[idx].a;
-                if (o->fE9 == 0xFF) {
-                    o->flags4 |= 0x10000;
+                o->texId = nameGlyphs[idx].r;
+                o->tex = nameGlyphs[idx].g;
+                o->image = nameGlyphs[idx].b;
+                o->palette = nameGlyphs[idx].a;
+                if (o->image == 0xFF) {
+                    o->flags |= 0x10000;
                 } else {
-                    o->flags4 &= ~0x10000;
+                    o->flags &= ~0x10000;
                 }
             }
         }
@@ -254,24 +254,24 @@ s32 nameEntryScroll(ResultCtx *arg0) {
                 idx -= 0x17;
             }
             o = arg0->list[idx];
-            o->f50 = (o->f64 * i - o->f64) << 16;
-            o->f58 = 0x018C0000;
-            o->f60 = nameSlotZ[i];
-            o->fF4 = nameSlotScale[i];
-            o->f38 = 3;
-            o->f28 = 3;
-            o->f24 = 3;
-            o->flags8 |= 0x16;
+            o->destX = (o->w * i - o->w) << 16;
+            o->destY = 0x018C0000;
+            o->destColor = nameSlotZ[i];
+            o->destScale = nameSlotScale[i];
+            o->scaleTime = 3;
+            o->colorTime = 3;
+            o->posTime = 3;
+            o->animFlags |= 0x16;
             if (i == 0x16) {
                 idx = WHEEL_LETTER(arg0->start, 0x16);
-                o->fE0 = nameGlyphs[idx].r;
-                o->fE8 = nameGlyphs[idx].g;
-                o->fE9 = nameGlyphs[idx].b;
-                o->fEA = nameGlyphs[idx].a;
-                if (o->fE9 == 0xFF) {
-                    o->flags4 |= 0x10000;
+                o->texId = nameGlyphs[idx].r;
+                o->tex = nameGlyphs[idx].g;
+                o->image = nameGlyphs[idx].b;
+                o->palette = nameGlyphs[idx].a;
+                if (o->image == 0xFF) {
+                    o->flags |= 0x10000;
                 } else {
-                    o->flags4 &= ~0x10000;
+                    o->flags &= ~0x10000;
                 }
             }
         }
@@ -512,98 +512,98 @@ int nameEntrySetSizes(UnkD* p, int idx) {
     int m;
     n = (strlen(lbl_8017E39C[idx]) / 2) << 5;
     e = p->a;
-    e->u64 = n;
-    e->u6C = 0x20;
-    e->u4C = ((e->u64 / 2) + 0x20) << 16;
-    e->u54 = 0xFFE00000;
-    e->u50 = e->u4C;
-    e->u58 = 0x300000;
-    e->u24 = 0x32;
-    e->u8 |= 0x02000000;
-    e->u1C = 0x32;
+    e->w = n;
+    e->h = 0x20;
+    e->x = ((e->w / 2) + 0x20) << 16;
+    e->y = 0xFFE00000;
+    e->destX = e->x;
+    e->destY = 0x300000;
+    e->posTime = 0x32;
+    e->animFlags |= 0x02000000;
+    e->animDelay = 0x32;
     e = p->b;
-    e->u64 = -n;
-    e->u6C = 0x20;
-    m = e->u64;
-    e->u4C = (((-m / 2) - m) + 0x20) << 16;
-    e->u54 = 0xFFE00000;
-    e->u50 = e->u4C;
-    e->u58 = 0x300000;
-    e->u24 = 0x32;
-    e->u8 |= 0x02000000;
-    e->u1C = 0x32;
+    e->w = -n;
+    e->h = 0x20;
+    m = e->w;
+    e->x = (((-m / 2) - m) + 0x20) << 16;
+    e->y = 0xFFE00000;
+    e->destX = e->x;
+    e->destY = 0x300000;
+    e->posTime = 0x32;
+    e->animFlags |= 0x02000000;
+    e->animDelay = 0x32;
     e = p->c;
-    e->u64 = 0x48;
-    e->u6C = 0x20;
-    e->u4C = ((e->u64 / 2) + 0x20) << 16;
-    e->u54 = 0xFFE00000;
-    e->u50 = e->u4C;
-    e->u58 = 0x600000;
-    e->u24 = 0x32;
-    e->u8 |= 0x02000000;
-    e->u1C = 0x32;
+    e->w = 0x48;
+    e->h = 0x20;
+    e->x = ((e->w / 2) + 0x20) << 16;
+    e->y = 0xFFE00000;
+    e->destX = e->x;
+    e->destY = 0x600000;
+    e->posTime = 0x32;
+    e->animFlags |= 0x02000000;
+    e->animDelay = 0x32;
     e = p->d;
-    e->u64 = -0x48;
-    e->u6C = 0x20;
-    m = e->u64;
-    e->u4C = (((-m / 2) - m) + 0x20) << 16;
-    e->u54 = 0xFFE00000;
-    e->u50 = e->u4C;
-    e->u58 = 0x600000;
-    e->u24 = 0x32;
-    e->u8 |= 0x02000000;
-    e->u1C = 0x32;
+    e->w = -0x48;
+    e->h = 0x20;
+    m = e->w;
+    e->x = (((-m / 2) - m) + 0x20) << 16;
+    e->y = 0xFFE00000;
+    e->destX = e->x;
+    e->destY = 0x600000;
+    e->posTime = 0x32;
+    e->animFlags |= 0x02000000;
+    e->animDelay = 0x32;
     n = (strlen(lbl_8017E3D8[idx]) / 2) * 0xC;
     e = p->e;
-    e->u64 = n;
-    e->u6C = 0x20;
-    e->u4C = ((e->u64 / 2) + 0x20) << 16;
-    e->u54 = 0xFFE00000;
-    e->u50 = e->u4C;
-    e->u58 = 0xB00000;
-    e->u24 = 0x32;
-    e->u8 |= 0x02000000;
-    e->u1C = 0x32;
+    e->w = n;
+    e->h = 0x20;
+    e->x = ((e->w / 2) + 0x20) << 16;
+    e->y = 0xFFE00000;
+    e->destX = e->x;
+    e->destY = 0xB00000;
+    e->posTime = 0x32;
+    e->animFlags |= 0x02000000;
+    e->animDelay = 0x32;
     e = p->f;
-    e->u64 = -n;
-    e->u6C = 0x20;
-    m = e->u64;
-    e->u4C = (((-m / 2) - m) + 0x20) << 16;
-    e->u54 = 0xFFE00000;
-    e->u50 = e->u4C;
-    e->u58 = 0xB00000;
-    e->u24 = 0x32;
-    e->u8 |= 0x02000000;
-    e->u1C = 0x32;
+    e->w = -n;
+    e->h = 0x20;
+    m = e->w;
+    e->x = (((-m / 2) - m) + 0x20) << 16;
+    e->y = 0xFFE00000;
+    e->destX = e->x;
+    e->destY = 0xB00000;
+    e->posTime = 0x32;
+    e->animFlags |= 0x02000000;
+    e->animDelay = 0x32;
     return 0;
 }
 
 typedef struct EE2CEnt {
     u8 pad0[4];
-    u32 flags4;
-    u32 flags8;
+    u32 flags;
+    u32 animFlags;
     u8 padC[0x10];
-    s32 f1C;
+    s32 animDelay;
     u8 pad20[8];
-    s32 f28;
+    s32 colorTime;
     u8 pad2C[0xC];
-    s32 f38;
+    s32 scaleTime;
     u8 pad3C[0x10];
-    s32 f4C;
+    s32 x;
     u8 pad50[0xC];
-    s32 f5C;
-    s32 f60;
-    s32 f64;
+    s32 color;
+    s32 destColor;
+    s32 w;
     u8 pad68[0x74];
-    s32 fDC;
-    s16 fE0;
+    s32 text;
+    s16 texId;
     u8 padE2[6];
-    u8 fE8;
-    u8 fE9;
-    u8 fEA;
+    u8 tex;
+    u8 image;
+    u8 palette;
     u8 padEB[5];
-    f32 fF0;
-    f32 fF4;
+    f32 scale;
+    f32 destScale;
 } EE2CEnt;
 typedef struct EE2CCtx {
     EE2CEnt *a;
@@ -648,8 +648,8 @@ static inline s32 getSlotLetter(EE2CCtx *ctx, s32 slot) {
 /* centres a text on x, half of x further right */
 static inline void setTextPosX(EE2CEnt *e, s32 x) {
     x += x / 2;
-    x += e->f64;
-    e->f4C = (x + 0x20) << 16;
+    x += e->w;
+    e->x = (x + 0x20) << 16;
 }
 
 #pragma push
@@ -661,45 +661,45 @@ s32 nameEntryInitSprites(EE2CCtx *arg0, s32 arg1) {
     int k;
 
     e = arg0->a;
-    e->fDC = (s32)lbl_8017E39C[arg1];
+    e->text = (s32)lbl_8017E39C[arg1];
     e = arg0->b;
-    e->fDC = (s32)lbl_8017E3E8[arg0->fF4];
+    e->text = (s32)lbl_8017E3E8[arg0->fF4];
     e = arg0->c;
-    e->fDC = (s32)lbl_8017E3D8[arg1];
+    e->text = (s32)lbl_8017E3D8[arg1];
     e = arg0->d;
-    e->fDC = (s32)nameEntryFormatResult(arg0, arg1);
+    e->text = (s32)nameEntryFormatResult(arg0, arg1);
     {
         EE2CEnt *o;
         int i;
         for (i = 0; i < 0x17; i++) {
             idx = getSlotLetter(arg0, i);
             o = arg0->list[i];
-            o->f4C = (o->f64 * i - o->f64) << 16;
-            o->f5C = 0;
-            o->f60 = nameSlotZ[i];
-            o->fF0 = 1.0f;
-            o->fF4 = nameSlotScale[i];
-            o->fE0 = nameGlyphs[idx].r;
-            o->fE8 = nameGlyphs[idx].g;
-            o->fE9 = nameGlyphs[idx].b;
-            o->fEA = nameGlyphs[idx].a;
-            o->f38 = 0x32;
-            o->f28 = 0x32;
-            o->flags8 |= 0x14;
-            o->f1C = 0x32;
-            if (o->fE9 == 0xFF) {
-                o->flags4 |= 0x10000;
+            o->x = (o->w * i - o->w) << 16;
+            o->color = 0;
+            o->destColor = nameSlotZ[i];
+            o->scale = 1.0f;
+            o->destScale = nameSlotScale[i];
+            o->texId = nameGlyphs[idx].r;
+            o->tex = nameGlyphs[idx].g;
+            o->image = nameGlyphs[idx].b;
+            o->palette = nameGlyphs[idx].a;
+            o->scaleTime = 0x32;
+            o->colorTime = 0x32;
+            o->animFlags |= 0x14;
+            o->animDelay = 0x32;
+            if (o->image == 0xFF) {
+                o->flags |= 0x10000;
             } else {
-                o->flags4 &= ~0x10000;
+                o->flags &= ~0x10000;
             }
         }
     }
     e = arg0->g;
-    e->f4C = (e->f64 + 0x20) << 16;
+    e->x = (e->w + 0x20) << 16;
     e = arg0->h;
-    setTextPosX(e, e->f64);
+    setTextPosX(e, e->w);
     e = arg0->i;
-    setTextPosX(e, e->f64 * 2);
+    setTextPosX(e, e->w * 2);
     for (k = 0; k < 3; k++) {
         if (k == arg0->fF8) {
             w = -1;
@@ -707,11 +707,11 @@ s32 nameEntryInitSprites(EE2CCtx *arg0, s32 arg1) {
             w = -0xE0;
         }
         e = arg0->j[k];
-        setTextPosX(e, e->f64 * k);
-        e->f60 = w;
-        e->f28 = 0x32;
-        e->flags8 |= 4;
-        e->f1C = 0x32;
+        setTextPosX(e, e->w * k);
+        e->destColor = w;
+        e->colorTime = 0x32;
+        e->animFlags |= 4;
+        e->animDelay = 0x32;
     }
     nameEntrySetSizes((UnkD *)arg0, arg1);
     arg0->fE0 = 0x64;
@@ -816,9 +816,9 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
                 w = -0xE0;
             }
             e = arg0->j[i];
-            e->f60 = w;
-            e->f28 = 0x12;
-            e->flags8 |= 4;
+            e->destColor = w;
+            e->colorTime = 0x12;
+            e->animFlags |= 4;
         }
         v = arg0->start + 0x10;
         if (v > 0x2C) {
@@ -827,21 +827,21 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
             idx = v;
         }
         e = (&arg0->g)[arg0->fF8 - 1];
-        e->fE0 = tbl->col[idx].r;
-        e->fE8 = tbl->col[idx].g;
-        e->fE9 = tbl->col[idx].b;
-        e->fEA = tbl->col[idx].a;
-        e->f5C = -0x100;
-        e->f60 = -1;
-        e->fF0 = 2.5f;
-        e->fF4 = 1.2f;
-        e->f38 = 0x12;
-        e->f28 = 0x12;
-        e->flags8 |= 0x14;
-        if (e->fE9 == 0xFF) {
-            e->flags4 |= 0x10000;
+        e->texId = tbl->col[idx].r;
+        e->tex = tbl->col[idx].g;
+        e->image = tbl->col[idx].b;
+        e->palette = tbl->col[idx].a;
+        e->color = -0x100;
+        e->destColor = -1;
+        e->scale = 2.5f;
+        e->destScale = 1.2f;
+        e->scaleTime = 0x12;
+        e->colorTime = 0x12;
+        e->animFlags |= 0x14;
+        if (e->image == 0xFF) {
+            e->flags |= 0x10000;
         } else {
-            e->flags4 &= ~0x10000;
+            e->flags &= ~0x10000;
         }
         arg0->fFC[arg0->fF8 - 1] = tbl->pad0[idx];
         arg0->fE0 = 6;
@@ -855,14 +855,14 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
                 w = -0xE0;
             }
             e = arg0->j[i];
-            e->f60 = w;
-            e->f28 = 0x12;
-            e->flags8 |= 4;
+            e->destColor = w;
+            e->colorTime = 0x12;
+            e->animFlags |= 4;
         }
         e = (&arg0->g)[arg0->fF8];
-        e->f60 = -0x100;
-        e->f28 = 0x12;
-        e->flags8 |= 4;
+        e->destColor = -0x100;
+        e->colorTime = 0x12;
+        e->animFlags |= 4;
         arg0->fFC[arg0->fF8] = 0x20;
         arg0->fE0 = 6;
         *(s32 *)(sysWork + 0x60) = 3;
@@ -926,7 +926,7 @@ extern void cpuUpdateLevel(s32, s32);
 extern void fn_8003B7E0(u8 *, s32);
 s32 roundInit(u8 *arg, s32 b) {
     u32 *a = (u32 *)arg;
-    s32 *st = &gameWork.f10;
+    s32 *st = &gameWork.mode;
     s32 *p68c;
     s32 m;
     s32 s0, s1;
@@ -1010,7 +1010,7 @@ void fightInit(u8 *arg0, s32 arg1) {
     *(s32 *)(arg0 + 0x14) = *(s32 *)((u8 *)&gameWork + 0x48);
     *(s32 *)(arg0 + 0x18) = 0;
     *(s32 *)(arg0 + 0x24) = 0;
-    if (gameWork.f10 == 8 || gameWork.f10 == 9) {
+    if (gameWork.mode == 8 || gameWork.mode == 9) {
         *(s32 *)(arg0 + 0x18) = *(s32 *)((u8 *)&gameWork + 0x70);
         if (*(s32 *)(arg0 + 0x18) < 0) {
             *(s32 *)(arg0 + 0x24) = 3;

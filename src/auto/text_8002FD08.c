@@ -7,7 +7,7 @@ extern u32 HSD_Rand();
 
 s32 taskSendAll(s32 n);
 s32 sndRequest(s32, s32, s32, s32);
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 void opponentsSetCurrent();
 extern u32 padAll[];
@@ -527,7 +527,7 @@ void fightKeepState(u8 *arg0, u8 *arg1) {
     s16 v;
     p = (s16 *)(g + *(s32 *)(arg1 + 4) * 0x170 + 0xA4);
     n = *(s32 *)(arg0 + 0x10);
-    if (gameWork.f10 != 5 && gameWork.f10 != 8 && gameWork.f10 != 9) {
+    if (gameWork.mode != 5 && gameWork.mode != 8 && gameWork.mode != 9) {
         return;
     }
     if (n < 0) {
@@ -609,7 +609,7 @@ s32 fightNextRound(s32 *arg0) {
         arg0[6] = arg0[6] + 1;
     }
     *(s32 *)((u8 *)&gameWork + 0x70) = arg0[6];
-    if (gameWork.f10 == 8 || gameWork.f10 == 9) {
+    if (gameWork.mode == 8 || gameWork.mode == 9) {
         u8 *x = (u8 *)&gameWork + 0xA4;
         u8 *y = (u8 *)&gameWork + 0x214;
         if (arg0[6] >= 0) {
@@ -629,7 +629,7 @@ s32 fightNextRound(s32 *arg0) {
 void fightRecordWin(s32 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4) {
     s32 temp_r3;
 
-    if (gameWork.f10 != 7) {
+    if (gameWork.mode != 7) {
         if (opponentIsSpecial() != 0) {
             *(s32 *)(arg1 + 0x58) = *(s32 *)(arg1 + 0x58) - *(s32 *)(arg1 + 0x5C);
         }
@@ -645,16 +645,16 @@ void fightRecordWin(s32 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4) {
                 *(s32 *)(arg1 + 0x50) = *(s32 *)(arg1 + 0x50) + 1;
             }
             *(s32 *)(arg1 + 0x44) = *(s32 *)(arg1 + 0x44) + 1;
-            if (gameWork.f10 == 2 && *(s32 *)(arg3 + 0x18) == 7) {
+            if (gameWork.mode == 2 && *(s32 *)(arg3 + 0x18) == 7) {
                 *(s32 *)((u8 *)&gameWork + 0x688) |= 2;
             }
-            if ((gameWork.f10 == 2 || (u32)(gameWork.f10 - 5) <= 1U) && *(s32 *)(arg3 + 0x18) == 4) {
+            if ((gameWork.mode == 2 || (u32)(gameWork.mode - 5) <= 1U) && *(s32 *)(arg3 + 0x18) == 4) {
                 *(s32 *)((u8 *)&gameWork + 0x688) |= 4;
             }
-            if (gameWork.f10 == 2 && *(s32 *)(arg3 + 0x18) == 9) {
+            if (gameWork.mode == 2 && *(s32 *)(arg3 + 0x18) == 9) {
                 *(s32 *)((u8 *)&gameWork + 0x688) |= 8;
             }
-            if (gameWork.f10 == 5 && *(s32 *)(arg3 + 0x18) == 0xF) {
+            if (gameWork.mode == 5 && *(s32 *)(arg3 + 0x18) == 0xF) {
                 *(s32 *)((u8 *)&gameWork + 0x688) |= 0x10;
             }
         }
@@ -677,7 +677,7 @@ void fightRecordLoss(s32 a, u8 *arg1, s32 b, s32 arg3) {
     extern void playerLose(u8 *, s32);
     extern void opponentsNext(s32);
     extern void recordAddLoss(u8 *, s32);
-    s32 *st = &gameWork.f10;
+    s32 *st = &gameWork.mode;
     if (*st != 7) {
         if (opponentIsSpecial() != 0) {
             *(s32 *)(arg1 + 0x58) = *(s32 *)(arg1 + 0x58) - *(s32 *)(arg1 + 0x5C);
@@ -773,10 +773,10 @@ s32 fightLoserLeaves(s32 *arg0, s32 arg1) {
     r = 0;
     a = *(s32 *)(*(u8 **)((u8 *)&gameWork + 0x668) + 0x2C);
     b = *(s32 *)(*(u8 **)((u8 *)&gameWork + 0x66C) + 0x2C);
-    if (gameWork.f10 == 7) {
+    if (gameWork.mode == 7) {
         return 0;
     }
-    if (gameWork.f10 == 2 && opponentIsSpecial() != 0) {
+    if (gameWork.mode == 2 && opponentIsSpecial() != 0) {
         return 0;
     }
     gameCheckContinue(0);
@@ -784,7 +784,7 @@ s32 fightLoserLeaves(s32 *arg0, s32 arg1) {
         switch (arg1) {
         case 0:
             if (*arg0 & 0x40) {
-                if (gameWork.f10 != 2 && gameWork.f10 != 6 && gameWork.f10 != 9) {
+                if (gameWork.mode != 2 && gameWork.mode != 6 && gameWork.mode != 9) {
                     playerLose(b, 0);
                 }
                 r = 1;
@@ -792,7 +792,7 @@ s32 fightLoserLeaves(s32 *arg0, s32 arg1) {
             break;
         case 1:
             if (*arg0 & 0x20) {
-                if (gameWork.f10 != 2 && gameWork.f10 != 6 && gameWork.f10 != 9) {
+                if (gameWork.mode != 2 && gameWork.mode != 6 && gameWork.mode != 9) {
                     playerLose(a, 0);
                 }
                 r = 1;

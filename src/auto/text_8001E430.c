@@ -30,10 +30,10 @@ void fn_8002B078();
 s32 sndRequest(s32, s32, s32, s32);
 void optionsApply(u8 *arg0);
 void saveDataInitHeader(void *arg0);
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 typedef struct LcgObj { s32 pad0[4]; s32 seed; } LcgObj;
-typedef struct E64 { u8 pad[0x24]; s32 f24; u8 pad2[0x18]; } E64;
+typedef struct E64 { u8 pad[0x24]; s32 held; u8 pad2[0x18]; } E64;
 void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
 extern s32 dbgPrintf(const char *, ...);
 extern s16 optionData[];
@@ -1682,11 +1682,11 @@ void saveDataClearDirty() {
 }
 
 void fn_80021D74(void *unused, s32 unused2) {
-    if (gameWork.f10 == 2) {
+    if (gameWork.mode == 2) {
         return;
-    } else if (gameWork.f10 >= 2) {
+    } else if (gameWork.mode >= 2) {
         return;
-    } else if (gameWork.f10 < 2) {
+    } else if (gameWork.mode < 2) {
         return;
     }
 }
@@ -1694,7 +1694,7 @@ void fn_80021D74(void *unused, s32 unused2) {
 void recordEndGame(void *arg0, s32 arg1) {
     u8 *s = (u8 *)&saveData;
     s16 *a = arg0;
-    switch (gameWork.f10) {
+    switch (gameWork.mode) {
     case 2:
         switch (arg1) {
         case 0:
@@ -1771,7 +1771,7 @@ void recordEndGame(void *arg0, s32 arg1) {
 
 void recordAddWin(s32 *a, s32 b) {
     u16 *p = (u16 *)((u8 *)&saveData + 0x54c + *(s16 *)((u8 *)a + 0xA) * 0x32);
-    switch (gameWork.f10) {
+    switch (gameWork.mode) {
     case 0:
     case 1:
     case 4:
@@ -1806,7 +1806,7 @@ void recordAddWin(s32 *a, s32 b) {
 
 void recordAddLoss(s32 *a, s32 b) {
     u16 *p = (u16 *)((u8 *)&saveData + 0x54c + *(s16 *)((u8 *)a + 0xA) * 0x32);
-    switch (gameWork.f10) {
+    switch (gameWork.mode) {
     case 0:
     case 1:
     case 4:
@@ -2286,7 +2286,7 @@ s32 chrGetPadHeld(void *arg0, s32 arg1) {
     extern E64 padStates[];
     void *temp_r4 = *(void **)((u8 *)arg0 + 0x3C);
     if (temp_r4 == NULL) {
-        return padStates[*(s32 *)((u8 *)arg0 + 0x14)].f24;
+        return padStates[*(s32 *)((u8 *)arg0 + 0x14)].held;
     }
     if (*(s32 *)((u8 *)arg0 + 0x10) == 0) {
         return *(s32 *)((u8 *)temp_r4 + 0x14);

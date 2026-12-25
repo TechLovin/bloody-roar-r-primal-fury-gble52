@@ -1,0 +1,134 @@
+object	offset	name	old_names	evidence
+gameWork	0	flags	f0	gameStartFight and gameNextState test and set bits
+gameWork	C	phase	fC	gameNextState switches on it: 3 fight, 4 select, 6 opening movie, 7 end
+gameWork	10	mode	f10	game mode, tested everywhere; see gameNextState
+gameWork	18	playerCount	f18	gameUpdatePlayers counts the players joined
+gameWork	30	cpuChr	f30	gameCreateFighters: character of the computer's fighter
+gameWork	34	cpuColor	f34	gameCreateFighters: costume of the computer's fighter
+gameWork	40	opponentCount	f40	opponentsInit*: number of opponents set up
+gameWork	44	stage	f44	dbgSelectInit and selectInit read the stage from it
+gameWork	48	rematchCount	f48	gameNextState counts it when the players choose again
+gameWork	54	playerMax	f54	gameClear sets 4; every loop over the players ends at it
+gameWork	58	winsNeeded	f58	rounds to win, from the options; in the team modes also the team size
+gameWork	98	startStage	f98	gameNextState keeps the stage of the first fight here
+gameWork	664	fight	f664	work of the running fight or select screen
+gameWork	668	chrs	f668	chrCreate stores the character of each player
+gameWork	68C	debugOn	f68C	enables the debug flags in optionData + 0x54; set by the title screen
+hudLifeGauge	C	damage	unkC	hudUpdateLife: the character's damage the bar was last drawn for
+obj2d	0	state	f0/unk0	obj2dTask switches on it; 0xF0 deletes the task
+obj2d	4	flags	f4/flags4/unk4	obj2dTask: low 7 bits are the kind, 0x8000 stops the commands, 0x10000 hides the object
+obj2d	8	animFlags	f8/flags8/u8/unk8	obj2dUpdate: one bit for each running interpolation
+obj2d	C	script	unkC	obj2dCreate stores the calling script; jumps are offsets into its data
+obj2d	10	cmdStart	f10/unk10	the menu script opcode 1 and the menus set it with cmd to the start of a command list
+obj2d	14	cmd	f14/unk14	obj2dUpdate reads the command words here
+obj2d	18	wait	f18/unk18	command 1 loads it; counted down before the next command is read
+obj2d	1C	animDelay	f1C/u1C/unk1C	obj2dUpdate counts it down before the interpolations run
+obj2d	20	loopCount	u20/unk20	command 0x100000 loads it, 0x100 counts it down and jumps
+obj2d	24	posTime	f24/u24/unk24	frames left of the position interpolation
+obj2d	28	colorTime	f28/unk28	frames left of the colour interpolation
+obj2d	2C	rotXTime	unk2C	frames left of the rotX interpolation
+obj2d	30	rotYTime	unk30	frames left of the rotY interpolation
+obj2d	34	rotZTime	unk34	frames left of the rotZ interpolation
+obj2d	38	scaleTime	f38/unk38	frames left of the scale interpolation
+obj2d	3C	sizeTime	f3C/unk3C	frames left of the size interpolation
+obj2d	40	uvTime	f40/unk40	frames left of the texture coordinate interpolation
+obj2d	44	handle	unk44	obj2dCreate stores the caller's variable; obj2dTask clears it when the object is deleted
+obj2d	48	drawFlags	unk48	obj2dDraw passes it to textPutFlagsOr, spriteCurFlagsOr and primAddSprite
+obj2d	4C	x	f4C/u4C/unk4C	obj2dDraw: position, 16.16 fixed point
+obj2d	50	destX	f50/u50/unk50	target of x
+obj2d	54	y	f54/u54/unk54	obj2dDraw: position, 16.16 fixed point
+obj2d	58	destY	f58/u58/unk58	target of y
+obj2d	5C	color	f5C/unk5C	obj2dDraw passes it to textPutColor and spriteCurSetColor
+obj2d	60	destColor	f60/unk60	target of color
+obj2d	64	w	f64/u64/unk64	obj2dDraw passes it to textPutSizeDepth and spriteCurSetSize
+obj2d	68	destW	f68/unk68	target of w
+obj2d	6C	h	f6C/u6C/unk6C	obj2dDraw passes it to textPutSizeDepth and spriteCurSetSize
+obj2d	70	destH	f70/unk70	target of h
+obj2d	74	depth	unk74	third argument of textPutSizeDepth
+obj2d	78	destDepth	unk78	target of depth
+obj2d	7C	rotX	unk7C	spriteCurSetRot with 0x200, which spriteDraw rotates around x
+obj2d	80	destRotX	unk80	target of rotX
+obj2d	84	rotY	unk84	spriteCurSetRot with 0x400, which spriteDraw rotates around y
+obj2d	88	destRotY	unk88	target of rotY
+obj2d	8C	rotZ	unk8C	spriteCurSetRot with 0x800, which spriteDraw rotates around z
+obj2d	90	destRotZ	unk90	target of rotZ
+obj2d	94	u0	unk94	first coordinate of spriteCurSetUV
+obj2d	AC	u3	unkAC	seventh value of spriteCurSetUV (u of the fourth corner)
+obj2d	B4	destU0	fB4/unkB4	target of the texture coordinates, first corner
+obj2d	B8	destV0	fB8/unkB8	target of the texture coordinates, first corner
+obj2d	BC	destU1	fBC/unkBC	target of the texture coordinates, second corner
+obj2d	C0	destV1	fC0/unkC0	target of the texture coordinates, second corner
+obj2d	C4	destU2	fC4/unkC4	target of the texture coordinates, third corner
+obj2d	C8	destV2	fC8/unkC8	target of the texture coordinates, third corner
+obj2d	CC	destU3	fCC/unkCC	target of the texture coordinates, fourth corner
+obj2d	D0	destV3	fD0/unkD0	target of the texture coordinates, fourth corner
+obj2d	D4	number	unkD4	obj2dDraw passes it to textPutNumber
+obj2d	D8	digits	unkD8	second argument of textPutNumber, the width
+obj2d	DC	text	fDC/unkDC	obj2dDraw passes it to textPutStringPtr
+obj2d	E0	texId	fE0/unkE0	first argument of spriteBegin; spriteDraw looks the texture group up by it
+obj2d	E4	layer	fE4/unkE4	second argument of spriteBegin, the draw list
+obj2d	E8	tex	fE8/unkE8	spriteCurSetTex; texLoad: texture in the group
+obj2d	E9	image	fE9/unkE9	spriteCurSetTex; texLoad: image of the texture
+obj2d	EA	palette	fEA/unkEA	spriteCurSetTex; texLoad: palette of the texture
+obj2d	EB	texFlags	unkEB	spriteCurSetTexFlags
+obj2d	EC	z	unkEC	spriteCurSetZ
+obj2d	F0	scale	fF0/unkF0	spriteCurSetScale
+obj2d	F4	destScale	fF4/unkF4	target of scale
+obj2d	F8	primFlags	unkF8	first argument of primAddSprite
+obj2d	FC	pos3d	unkFC	position argument of primAddSprite
+obj2d	108	destPos3d	unk108	target of pos3d
+obj2d	114	width3d	unk114	first size argument of primAddSprite
+obj2d	11C	destSize3d	unk11C	target of size3d
+obj2d	124	primTex	unk124	fifth argument of primAddSprite: texture group and flags
+obj2d	128	primImage	unk128	sixth argument of primAddSprite: texture, image and palette bytes for texLoad
+obj2d	12C	values	unk12C	obj2dUpdate sends them to the tasks with the number
+obj2d	13C	destValues	unk13C	target of values
+opponent	4	stage	f4	opponentsForPlayer and opponentsInit*: stages 8, 9 and 10 for the last ones
+opponent	6	chr	f6	opponentsInit*: character number
+padState	20	repeat	f20/unk0/unk20/w20	padUpdate copies the pad's repeat
+padState	24	held	f24/unk24/unk4/w24	padUpdate copies the pad's buttons
+padState	28	pressed	f28/unk28/unk8/w28	padUpdate copies the pad's trigger
+padState	2C	released	f2C	padUpdate copies the pad's release
+padState	38	err	f38/w38	padUpdate: getPadError, below 0 when the controller is missing
+player	0	flags	f0/f4C/s0	bits: 1 exists, 2 joined, 4 winner, 0x40 character chosen
+player	4	index	f4	playerInit stores the player number
+player	6	state	f6/s6	playerUpdate switches on it: 0 absent, 1 joining, 2 playing, 3 continue
+player	A	chr	fA	gamePreload and chrCreateForPlayer take the character from it
+player	C	color	fC	costume, next to chr
+player	14	playTime	f14	playerUpdate counts it during a fight
+player	18	stateTime	f18	playerUpdate counts it in every state
+player	1C	chrFlags	f1C	gameCreateFighters passes it to chrCreate, which stores it at 0x11C of the character
+player	2E	keptDamage	unk2E	lifeReset moves it to the character's damage
+player	30	keptForm	unk30	lifeReset moves it to the character's form
+player	32	keptBeast	unk32	lifeReset moves it to the character's beast gauge
+player	64	members	f64	characters of the team, from dbgSelectDecide
+player	88	memberColors	f88	costumes of the team, from dbgSelectDecide
+selectLoader	14	chr	unk_14	per player: character of the preview, passed to chrCreate
+selectLoader	24	color	unk_24	per player: costume of the preview, passed to chrCreate
+selectLoader	44	step	unk_44	per player: loading step, dbgSelectPreviewTask switches on it
+selectLoader	64	script	unk_64	per player: result of chrCreate
+selectView	34	msg	unk_34	set to the message number before taskSendAll(0x100)
+selectView	38	msgArg	unk_38	argument of the message, the player
+selectView	148	flags	f148/unk148	bits: 0x400 and 0x800 the left and right preview is loading
+selectView	154	leftPlayer	f154/unk154	selectPlayer: the player shown on the left
+selectView	158	rightPlayer	f158/unk158	selectPlayer: the player shown on the right
+selectView	164	leftWait	unk164	selectPlayer: frames the left player must wait
+selectView	168	rightWait	unk168	selectPlayer: frames the right player must wait
+selectView	16C	leftMoveWait	unk16C	selectPlayer: frames until the left cursor moves again
+selectView	170	rightMoveWait	unk170	selectPlayer: frames until the right cursor moves again
+selectWork	0	workFlags	unk0	bits: 8 no voice, 0x10 started, 0x20 preview loading
+selectWork	8	state	unk8	dbgSelectUpdate switches on it: characters, stage, done
+selectWork	10	busyCount	unk10	dbgSelectPlayer counts the players still choosing; 0 goes on
+selectWork	14	stages	unk14	table searched by SelectFindStage
+selectWork	18	chars	unk18/unk_18	table searched by SelectFindChara
+selectWork	1C	stageCount	unk1C	the stage cursor wraps at it
+selectWork	20	charCount	unk20	the character cursor wraps at it
+selectWork	24	stage	f24/unk24	cursor, from SelectFindStage
+selectWork	34	decider	f34/unk34	first player who decided; chooses the stage and the computer's character
+selectWork	38	playerFlags	f38/unk_38	per player: 1 human, 0x10 team, 0x20 a button is held
+selectWork	48	decided	unk48/unk_48	per player: -1 not taking part, 0 choosing, 1 decided
+selectWork	58	cursor	f58/unk58/unk_58	per player: index in chars, from SelectFindChara
+selectWork	68	color	f68/unk68/unk_68	per player: costume, changed by button X
+selectWork	78	memberCount	f78/unk78	per player: team members chosen so far, compared with the team size
+selectWork	88	members	f88/unk88	per player: characters of the team members chosen
+selectWork	118	memberColors	f118/unk118	per player: costumes of the team members chosen

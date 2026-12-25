@@ -7,7 +7,7 @@ void cmdClear(s16 *);
 void chrClearSpAtk(u8 *);
 typedef struct { u8 pad[0x88]; u16 buf[16]; s16 head; s16 tail; s16 idle; } InputHist;
 extern u16 inputMapButtons(void *, s32);
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern s32 dbgPrintf(const char *, ...);
 extern s16 optionData[];

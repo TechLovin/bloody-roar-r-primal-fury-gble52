@@ -51,9 +51,9 @@ typedef struct PadState {
     f32 subX, subY;
     f32 trigL, trigR;
     s32 unk1C;
-    u32 unk20;
+    u32 repeat;
     u32 held;
-    u32 unk28;
+    u32 pressed;
     u8 pad2C[0x14];
 } PadState;
 
@@ -250,7 +250,7 @@ typedef struct PadEntry {
     f32 unk14;
     f32 unk18;
     u8 pad1C[4];
-    u32 unk20;
+    u32 repeat;
     u8 pad24[0x1C];
 } PadEntry;
 
@@ -1289,10 +1289,10 @@ s32 fxViewFileUpdate(FileMenu *menu) {
     color = menu->cursor == 0 ? 0xFF4040FF : -1;
     if (menu->depth != 0) {
         dbgPrintfColor(color, lbl_801FEE48);
-        if (menu->cursor == 0 && (((PadEntry *)padStates)->unk20 & 0x100)) {
+        if (menu->cursor == 0 && (((PadEntry *)padStates)->repeat & 0x100)) {
             menu->depth--;
         }
-        if (((PadEntry *)padStates)->unk20 & 0x200) {
+        if (((PadEntry *)padStates)->repeat & 0x200) {
             menu->depth--;
             menu->cursor = 0;
         }
@@ -1303,24 +1303,24 @@ s32 fxViewFileUpdate(FileMenu *menu) {
         color = n == menu->cursor ? 0xFF4040FF : -1;
         if (entry.isDir == 1) {
             dbgPrintfColor(color, lbl_801FEE58, entry.name);
-            if (n == menu->cursor && (((PadEntry *)padStates)->unk20 & 0x100)) {
+            if (n == menu->cursor && (((PadEntry *)padStates)->repeat & 0x100)) {
                 menu->cursor = 0;
                 menu->depth++;
                 strcpy(menu->names[menu->depth], entry.name);
             }
         } else {
             dbgPrintfColor(color, lbl_801FEE60, entry.name);
-            if (n == menu->cursor && (((PadEntry *)padStates)->unk20 & 0x100)) {
+            if (n == menu->cursor && (((PadEntry *)padStates)->repeat & 0x100)) {
                 menu->selected = 1;
                 str_join(menu->path, path, entry.name);
             }
         }
     }
     menu->count = n - 1;
-    if (((PadEntry *)padStates)->unk20 & 8) {
+    if (((PadEntry *)padStates)->repeat & 8) {
         menu->cursor--;
     }
-    if (((PadEntry *)padStates)->unk20 & 4) {
+    if (((PadEntry *)padStates)->repeat & 4) {
         menu->cursor++;
     }
     if (menu->cursor < 0) {
@@ -1329,10 +1329,10 @@ s32 fxViewFileUpdate(FileMenu *menu) {
     if (menu->cursor > menu->count) {
         menu->cursor = 0;
     }
-    if (((PadEntry *)padStates)->unk20 & 1) {
+    if (((PadEntry *)padStates)->repeat & 1) {
         menu->mode--;
     }
-    if (((PadEntry *)padStates)->unk20 & 2) {
+    if (((PadEntry *)padStates)->repeat & 2) {
         menu->mode++;
     }
     if (menu->mode < 0) {
@@ -1507,7 +1507,7 @@ void fxViewModelUpdate(JointViewer *arg0) {
     extern void fxViewRemoveControl(s32);
     extern void modelUpdate(void *);
     char *s = lbl_80198EC0;
-    u32 *fl = &PAD0.unk20;
+    u32 *fl = &PAD0.repeat;
     s32 cnt;
     s32 *idx;
     JointSlot *e;

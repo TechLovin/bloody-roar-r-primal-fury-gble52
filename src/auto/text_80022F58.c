@@ -5,9 +5,9 @@ void playerLeave(void *arg0, s32 arg1);
 typedef struct St80026 { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 f520; u8 *f524; } St80026;
 s32 taskSendAll(s32 n);
 typedef struct GSt {
-    s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; s32 f20;
-    u8 pad24[0x44 - 0x24]; s32 f44; s32 f48; u8 pad4C[0x54 - 0x4C]; s32 f54;
-    u8 pad58[0x98 - 0x58]; s32 f98; s32 f9C; u8 padA0[0x684 - 0xA0]; s32 f684;
+    s32 flags; s32 f4; s32 f8; s32 phase; s32 mode; s32 f14; s32 playerCount; s32 f1C; s32 f20;
+    u8 pad24[0x44 - 0x24]; s32 stage; s32 rematchCount; u8 pad4C[0x54 - 0x4C]; s32 playerMax;
+    u8 pad58[0x98 - 0x58]; s32 startStage; s32 f9C; u8 padA0[0x684 - 0xA0]; s32 f684;
       u8 pad688[0x6B8 - 0x688];
 } GSt;
 GSt gameWork;
@@ -15,7 +15,7 @@ void opponentsSetCurrent();
 typedef struct { u8 pad0[0x64]; s32 x[9]; s32 y[9]; u8 pad1[0x16C - 0xAC]; s32 z; } P800239;
 extern void gameFixOpponent();
 typedef struct SelE { s16 pad0; s16 f2; s16 f4; s16 f6; s16 f8; s16 fA; } SelE;
-typedef struct PadState { u8 pad0[0x20]; u32 f20; u32 f24; u32 f28; u32 f2C; u8 pad30[8]; s32 f38; u8 pad3C[4]; } PadState;
+typedef struct PadState { u8 pad0[0x20]; u32 repeat; u32 held; u32 pressed; u32 released; u8 pad30[8]; s32 err; u8 pad3C[4]; } PadState;
 extern PadState padAll[];
 s32 *taskCreate(s32, void *, s32);
 extern u8 sysWork[];
@@ -47,11 +47,11 @@ void gameInit(s32 arg0) {
         taskRun();
         break;
     case 1:
-        gameWork.f10 = 0;
+        gameWork.mode = 0;
         break;
     case 2:
         gameSend(0);
-        gameWork.f10 = 0;
+        gameWork.mode = 0;
         break;
     }
 }
@@ -557,7 +557,7 @@ s32 gameSaveRanking(s32 arg0, u8 *arg1) {
     ((u8 *)optionData)[0] = arg1[0];
     ((u8 *)optionData)[1] = arg1[1];
     ((u8 *)optionData)[2] = arg1[2];
-    switch (gameWork.f10) {
+    switch (gameWork.mode) {
     case 2:
         r = rankingFind((void *)arg0, 0);
         if (r >= 0) {
@@ -866,7 +866,7 @@ void gameEnd(s32 unused) {
 
 void gameRemovePlayers(s32 arg0) {
     s32 i;
-    for (i = 0; i < gameWork.f54; i++) {
+    for (i = 0; i < gameWork.playerMax; i++) {
         if (*(u16 *)((u8 *)&gameWork + i * 0x170 + 0xA4) & 1) {
             playerLeave((u8 *)&gameWork + i * 0x170 + 0xA4, arg0);
         }
@@ -992,7 +992,7 @@ void gameCheckContinue(void) {
     s32 n;
     s32 tmp[4];
     e = e2 = (u8 *)g + 0xA4;
-    switch (gameWork.f10) {
+    switch (gameWork.mode) {
     case 0: case 1: case 3: case 4: case 5: case 7: case 8:
     case 10: case 11: case 12: case 13:
         break;
@@ -1053,7 +1053,7 @@ void gameSetWinner(u16 *arg0, s32 arg1) {
     s32 i;
     switch (arg1) {
     case 0:
-        for (i = 0; i < gameWork.f54; i++) {
+        for (i = 0; i < gameWork.playerMax; i++) {
             if (*(u16 *)((u8 *)&gameWork + i * 0x170 + 0xA4) & 4) {
                 n++;
             }
@@ -1063,7 +1063,7 @@ void gameSetWinner(u16 *arg0, s32 arg1) {
         }
         break;
     case 1:
-        for (i = 0; i < gameWork.f54; i++) {
+        for (i = 0; i < gameWork.playerMax; i++) {
             *(u16 *)((u8 *)&gameWork + i * 0x170 + 0xA4) &= ~4;
         }
         *arg0 |= 4;
@@ -1116,7 +1116,7 @@ extern void gameUpdatePlayers();
 extern void gameUpdatePause();
 void playerDraw(void *arg0, int arg1);
 extern void playerUpdate();
-typedef struct { u16 s0; u8 pad2[0x4]; s16 s6; u8 pad8[0x14 - 8]; s32 f14; s32 f18; u8 pad1C[0x170 - 0x1C]; } E24D94;
+typedef struct { u16 flags; u8 pad2[0x4]; s16 state; u8 pad8[0x14 - 8]; s32 playTime; s32 stateTime; u8 pad1C[0x170 - 0x1C]; } E24D94;
 typedef struct { s32 f0, f4, f8, fC, f10, f14, f18, f1C, f20; u8 pad24[0x54 - 0x24]; s32 n; u8 pad58[0xA4 - 0x58]; E24D94 e[1]; } G24D94;
 
 s32 gameTask(s32 *arg0, u32 arg1) {
@@ -1162,7 +1162,7 @@ s32 gameTask(s32 *arg0, u32 arg1) {
         n = 0;
         p = g->e;
         for (i = 0; i < g->n; i++) {
-            if (p->s6 == 2) {
+            if (p->state == 2) {
                 n++;
             }
             p++;
@@ -1208,7 +1208,7 @@ void gameUpdatePlayers(void) {
     if (*(s32 *)(sysWork + 0x44) == 9) {
         return;
     }
-    switch (gameWork.fC) {
+    switch (gameWork.phase) {
     case 0:
     case 4:
         break;
@@ -1219,8 +1219,8 @@ void gameUpdatePlayers(void) {
     case 6:
     case 7:
         cnt = 0;
-        for (i = 0; i < gameWork.f54; i++) {
-            long t = p->s6;
+        for (i = 0; i < gameWork.playerMax; i++) {
+            long t = p->state;
             if (t == 2) {
                 cnt++;
             }
@@ -1229,20 +1229,20 @@ void gameUpdatePlayers(void) {
             }
             p += 1;
         }
-        gameWork.f18 = cnt;
+        gameWork.playerCount = cnt;
         if (!cnt) {
             break;
         }
-        padAll->f24 = padAll->f28 = padAll->f20 = padAll->f2C = 0;
-        padAll->f38 = 0;
-        for (j = 0; j < gameWork.f54; j++) {
-            if (e[j].s6 == 2 && e[j].f18 > 10) {
-                padAll->f24 |= ((PadState *)padStates)[j].f24;
-                padAll->f28 |= ((PadState *)padStates)[j].f28;
-                padAll->f20 |= ((PadState *)padStates)[j].f20;
-                padAll->f2C |= ((PadState *)padStates)[j].f2C;
-                if (((PadState *)padStates)[j].f38 < 0) {
-                    padAll->f38 = -1 - j;
+        padAll->held = padAll->pressed = padAll->repeat = padAll->released = 0;
+        padAll->err = 0;
+        for (j = 0; j < gameWork.playerMax; j++) {
+            if (e[j].state == 2 && e[j].stateTime > 10) {
+                padAll->held |= ((PadState *)padStates)[j].held;
+                padAll->pressed |= ((PadState *)padStates)[j].pressed;
+                padAll->repeat |= ((PadState *)padStates)[j].repeat;
+                padAll->released |= ((PadState *)padStates)[j].released;
+                if (((PadState *)padStates)[j].err < 0) {
+                    padAll->err = -1 - j;
                 }
             }
         }
@@ -1284,8 +1284,8 @@ static inline void ResetPlayers(void) {
     s32 i;
     for (i = 0; i < g->n; i++) {
         recordAddUse(&p[i], 0);
-        p[i].f14 = 0;
-        p[i].s0 &= ~0x40;
+        p[i].playTime = 0;
+        p[i].flags &= ~0x40;
     }
 }
 
@@ -1338,12 +1338,12 @@ void gameNextState(s32 unused) {
     s32 t = taskGetCount();
 
     heapCountUsed((s32)mainHeap);
-    if (g->f10 == 0) {
+    if (g->mode == 0) {
         gameEnd(0);
     } else if (t <= 3) {
         padRumbleStopAll();
-        g->f0 &= ~0x40;
-        switch (g->fC) {
+        g->flags &= ~0x40;
+        switch (g->phase) {
         case 0:
         case 5:
             break;
@@ -1354,7 +1354,7 @@ void gameNextState(s32 unused) {
             s32 n = 0;
             u8 *p = (u8 *)g;
             s32 i;
-            for (i = 0; i < g->f54; i++) {
+            for (i = 0; i < g->playerMax; i++) {
                 s16 v = *(s16 *)(p + 0xAA);
                 if ((v == 2 || v == 3) && !(*(u16 *)(p + 0xA4) & 0x40)) {
                     n++;
@@ -1363,7 +1363,7 @@ void gameNextState(s32 unused) {
             }
             if (n == 0) {
                 g->f14 = 4;
-                g->f44 = g->f98;
+                g->stage = g->startStage;
                 gameStartFight(8);
             } else {
                 gameStartSelect(8, 0);
@@ -1371,7 +1371,7 @@ void gameNextState(s32 unused) {
             break;
         }
         case 7:
-            switch (g->f10) {
+            switch (g->mode) {
             case 2:
                 switch (g->f684) {
                 case 0:
@@ -1392,7 +1392,7 @@ void gameNextState(s32 unused) {
             }
             break;
         case 3:
-            switch (g->f10) {
+            switch (g->mode) {
             case 0: case 1: case 10: case 11: case 12: case 13:
                 break;
             case 2:
@@ -1404,7 +1404,7 @@ void gameNextState(s32 unused) {
                 NextRound();
                 break;
             case 9:
-                if (g->f0 & 0x100) {
+                if (g->flags & 0x100) {
                     g->f14 = 4;
                     gameStartFight(8);
                 } else {
@@ -1415,11 +1415,11 @@ void gameNextState(s32 unused) {
             case 3:
             case 7:
             case 8:
-                if (g->f0 & 0x100) {
+                if (g->flags & 0x100) {
                     g->f14 = 4;
                     gameStartFight(8);
                 } else {
-                    g->f48++;
+                    g->rematchCount++;
                     ResetRound();
                     ResetPlayers();
                     gameStartSelect(8, 0);
@@ -1432,7 +1432,7 @@ void gameNextState(s32 unused) {
             }
             break;
         case 1:
-            switch (g->f10) {
+            switch (g->mode) {
             case 2:
             case 6:
                 g->f14 = 4;
@@ -1454,7 +1454,7 @@ void gameNextState(s32 unused) {
             if (gameStartOpeningMovie(0) == 0) {
                 g->f14 = 4;
                 gameStartFight(8);
-                g->f98 = g->f44;
+                g->startStage = g->stage;
             }
             break;
         }

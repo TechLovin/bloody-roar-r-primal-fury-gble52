@@ -8,7 +8,7 @@ extern f32 PSVECDistance(f32 *, f32 *);
 typedef struct { char pad[0xA8]; char *obj; char pad2[8]; } Fn48764Ent;
 typedef struct { char pad[0x38]; Fn48764Ent *ents; } Fn48764Ctx;
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 void vecFromAnglesScaled(f32 *out, s32 x, s32 y, f32 scale);
 void editSetCamRot(void *arg0, void *arg1, f32 *arg2);

@@ -25,46 +25,46 @@ typedef struct BRCtx {
 } BRCtx;
 typedef struct BRPad {
     u8 pad0[0x20];
-    s32 w20;
-    s32 w24;
-    s32 w28;
+    s32 repeat;
+    s32 held;
+    s32 pressed;
     u8 pad2c[0xc];
-    s32 w38;
+    s32 err;
 } BRPad;
 extern void textPutPos(s16, s16);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
-typedef struct Fn50F90Ent { u8 pad0[0x20]; u32 unk20; u32 unk24; u32 unk28; u8 pad2C[0x14]; } Fn50F90Ent;
+typedef struct Fn50F90Ent { u8 pad0[0x20]; u32 repeat; u32 held; u32 pressed; u8 pad2C[0x14]; } Fn50F90Ent;
 typedef struct Fn50F90Obj {
-    u32 unk0;
+    u32 workFlags;
     s32 unk4;
-    s32 unk8;
+    s32 state;
     u8 padC[4];
-    s32 unk10;
-    s32 *unk14;
-    s32 *unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
+    s32 busyCount;
+    s32 *stages;
+    s32 *chars;
+    s32 stageCount;
+    s32 charCount;
+    s32 stage;
     s32 unk28;
     u8 pad2C[8];
-    s32 unk34;
+    s32 decider;
     s32 flags[4];
-    s32 unk48[4];
-    s32 unk58[4];
-    s32 unk68[4];
-    s32 unk78[4];
-    s32 unk88[4][9];
-    s32 unk118[4][9];
+    s32 decided[4];
+    s32 cursor[4];
+    s32 color[4];
+    s32 memberCount[4];
+    s32 members[4][9];
+    s32 memberColors[4][9];
 } Fn50F90Obj;
 typedef struct SelectSource {
     u8 pad_0[0x18];
-    u32 *unk_18;
+    u32 *chars;
     u8 pad_1C[0x1C];
-    s32 unk_38[4];
-    s32 unk_48[4];
-    s32 unk_58[4];
-    s32 unk_68[4];
+    s32 playerFlags[4];
+    s32 decided[4];
+    s32 cursor[4];
+    s32 color[4];
 } SelectSource;
 typedef struct SelectLoader {
     s32 flags;
@@ -72,12 +72,12 @@ typedef struct SelectLoader {
     s32 state;
     SelectSource *source;
     s32 unk_10;
-    s32 unk_14[4];
-    s32 unk_24[4];
+    s32 chr[4];
+    s32 color[4];
     s32 unk_34[4];
-    s32 unk_44[4];
+    s32 step[4];
     s32 unk_54[4];
-    s32 unk_64[4];
+    s32 script[4];
 } SelectLoader;
 typedef struct Fn8004BEF4Obj { s32 state; s32 unk4; s32 timer; u8 *unkC; } Fn8004BEF4Obj;
 s32 taskSendAll(s32 n);
@@ -92,31 +92,31 @@ typedef struct {
 
 #define va_start_(ap, fmt) __builtin_va_info(&ap)
 
-typedef struct SelectWork { u32 flags; u8 pad4[0x30]; s32 unk_34; s32 unk_38; u8 pad3C[0x10C]; } SelectWork;
+typedef struct SelectWork { u32 flags; u8 pad4[0x30]; s32 msg; s32 msgArg; u8 pad3C[0x10C]; } SelectWork;
 typedef struct GStPlayer {
     u16 flags;
     u8 pad2[4];
-    s16 f6;
+    s16 state;
     u8 pad8[2];
-    s16 fA;
-    s16 fC;
+    s16 chr;
+    s16 color;
     u8 padE[0x56];
-    s32 f64[9];
-    s32 f88[9];
+    s32 members[9];
+    s32 memberColors[9];
     u8 padAC[0xC4];
 } GStPlayer;
 typedef struct GSt {
     s32 pad0[4];
-    s32 f10;
+    s32 mode;
     u8 pad14[0x1C];
-    s32 f30;
-    s32 f34;
+    s32 cpuChr;
+    s32 cpuColor;
     u8 pad38[0x1C];
-    s32 f54;
-    s32 f58;
+    s32 playerMax;
+    s32 winsNeeded;
     u8 pad5C[0x48];
     GStPlayer players[4];
-    SelectWork *f664;
+    SelectWork *fight;
 } GSt;
 extern GSt gameWork;
 extern u32 padAll[];
@@ -163,7 +163,7 @@ void dbgMenuRun(ObjA3 *o);
 s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 void dbgPrintOnOff(s32 unused, s32 a);
 typedef struct A4C328 { u8 p0[2]; u8 f2; u8 p3; u8 f4; u8 f5; u8 p6; u8 f7; u8 p8[8]; void *f10; u8 p14[8]; s32 f1C; s32 f20; s32 f24; s32 f28; } A4C328;
-typedef struct B4C328 { u8 p0[0x20]; s32 f20; s32 f24; s32 f28; u8 p2C[0xC]; s32 f38; s32 f3C; } B4C328;
+typedef struct B4C328 { u8 p0[0x20]; s32 repeat; s32 held; s32 pressed; u8 p2C[0xC]; s32 err; s32 f3C; } B4C328;
 extern void hsdDumpClassStat(int, int, int);
 extern void HSD_ObjDumpStat(void);
 
@@ -249,37 +249,37 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
         break;
     case 1:
         if (pauseState[1] == 0) {
-            if ((b->f28 & 0x1000) || b->f38 < 0) {
+            if ((b->pressed & 0x1000) || b->err < 0) {
                 sndRequest(0x300, 2, 0x7F00, 0);
                 pauseState[1] = 0xF;
                 pauseState[2] = 0;
                 a->f7 = 1;
                 a->f2 = 0;
-                if (((B4C328 *)padStates)[1].f28 & 0x1000) {
+                if (((B4C328 *)padStates)[1].pressed & 0x1000) {
                     a->f24 = 1;
                 }
-                if (((B4C328 *)padStates)[0].f28 & 0x1000) {
+                if (((B4C328 *)padStates)[0].pressed & 0x1000) {
                     a->f24 = 0;
                 }
-                if (b->f38 < 0) {
-                    a->f24 = -1 - b->f38;
+                if (b->err < 0) {
+                    a->f24 = -1 - b->err;
                 }
             }
             pauseState[0] = pauseState[1] ^ pauseState[2];
         } else if (pauseState[1] > 0) {
             if (a->f24 >= 0) {
                 B4C328 *pads = (B4C328 *)padStates;
-                b->f28 = pads[a->f24].f28;
-                b->f20 = pads[a->f24].f20;
-                b->f24 = pads[a->f24].f24;
+                b->pressed = pads[a->f24].pressed;
+                b->repeat = pads[a->f24].repeat;
+                b->held = pads[a->f24].held;
             }
             pauseState[2] = 0;
             if (a->f2 != 0xF8) {
-                if (!(b->f24 & 0x60)) {
+                if (!(b->held & 0x60)) {
                     dbgMenuRun(a);
                 }
-                t = b->f28 & 0x1000;
-                if (t != 0 && (b->f24 & 0x10)) {
+                t = b->pressed & 0x1000;
+                if (t != 0 && (b->held & 0x10)) {
                     sndRequest(0x300, 5, 0x7F00, 0);
                     a->f1C = 0xF0;
                 } else if (a->f7 == 1) {
@@ -289,7 +289,7 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
                         pauseState[2] = 0;
                         pauseState[0] = 0xF;
                     } else {
-                        if (b->f20 & 0x10) {
+                        if (b->repeat & 0x10) {
                             pauseState[2] = 0xF;
                         }
                         pauseState[0] = pauseState[1] ^ pauseState[2];
@@ -831,7 +831,7 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
     return 0;
 }
 
-typedef struct Fn4C014Pad { u8 pad[0x20]; u32 f20; u32 pad24; u32 f28; } Fn4C014Pad;
+typedef struct Fn4C014Pad { u8 pad[0x20]; u32 repeat; u32 pad24; u32 pressed; } Fn4C014Pad;
 typedef struct Fn4C014 {
     s32 state;
     s32 f4;
@@ -926,15 +926,15 @@ s32 pauseQuitTask(Fn4C014 *p, u32 arg1) {
         textPutPos(0x113, 0x76);
         textPutStringPtr((u32)&lbl_801FE294);
         textPutFlagsAnd(-3);
-        if (p->pad->f20 & 0xC0003) {
+        if (p->pad->repeat & 0xC0003) {
             sndRequest(0x300, 8, 0x7F00, 0);
             p->sel ^= 1;
         }
-        if (p->pad->f28 & 0x100) {
+        if (p->pad->pressed & 0x100) {
             p->f4 = p->sel;
             p->state = 0xF0;
         }
-        if (p->pad->f28 & 0x200) {
+        if (p->pad->pressed & 0x200) {
             p->f4 = 2;
             p->state = 0xF0;
         }
@@ -995,7 +995,7 @@ s16 pauseMenuUpdate(A4C328 *a, B4C328 *b) {
         break;
     case 1:
         if (pauseState[1] == 0) {
-            if ((b->f28 & 0x1000) || b->f38 < 0) {
+            if ((b->pressed & 0x1000) || b->err < 0) {
                 sndRequest(0x300, 2, 0x7F00, 0);
                 padRumbleStopAll();
                 pauseState[1] = 0xF;
@@ -1004,23 +1004,23 @@ s16 pauseMenuUpdate(A4C328 *a, B4C328 *b) {
                 a->f2 = 0;
                 bgmSetVolume(0);
                 *(u8 **)((char *)pauseState + 0x10) = padSetConfig((u8 *)1);
-                if (((B4C328 *)padStates)[1].f28 & 0x1000) {
+                if (((B4C328 *)padStates)[1].pressed & 0x1000) {
                     a->f28 = 1;
                 }
-                if (((B4C328 *)padStates)[0].f28 & 0x1000) {
+                if (((B4C328 *)padStates)[0].pressed & 0x1000) {
                     a->f28 = 0;
                 }
-                if (b->f38 < 0) {
-                    a->f28 = -1 - b->f38;
+                if (b->err < 0) {
+                    a->f28 = -1 - b->err;
                 }
             }
             pauseState[0] = pauseState[1] ^ pauseState[2];
         } else if (pauseState[1] > 0) {
             if (a->f28 >= 0) {
                 B4C328 *pads = (B4C328 *)padStates;
-                b->f28 = pads[a->f28].f28;
-                b->f20 = pads[a->f28].f20;
-                b->f24 = pads[a->f28].f24;
+                b->pressed = pads[a->f28].pressed;
+                b->repeat = pads[a->f28].repeat;
+                b->held = pads[a->f28].held;
             }
             pauseState[2] = 0;
             if (a->f2 == 0xF9) {
@@ -1037,14 +1037,14 @@ s16 pauseMenuUpdate(A4C328 *a, B4C328 *b) {
                 }
             }
             if (a->f2 != 0xF8) {
-                if (!(b->f24 & 0x60)) {
+                if (!(b->held & 0x60)) {
                     dbgMenuRun(menu);
                 }
-                if ((b->f28 & 0x200) || (b->f28 & 0x1000)) {
+                if ((b->pressed & 0x200) || (b->pressed & 0x1000)) {
                     goto decide;
                 }
                 if (a->f7 == 1) {
-                    if (b->f28 & 0x100) {
+                    if (b->pressed & 0x100) {
 decide:
                         sndRequest(0x300, 4, 0x7F00, 0);
                         pauseState[1] = -10;
@@ -1053,7 +1053,7 @@ decide:
                     } else {
                         pauseState[0] = pauseState[1] ^ pauseState[2];
                     }
-                } else if (b->f28 & 0x100) {
+                } else if (b->pressed & 0x100) {
                     s32 *q;
                     a->f2 = 0xF8;
                     switch (a->f7) {
@@ -1223,20 +1223,20 @@ s16 trainingMenuUpdate(BRCtx *a0, BRPad *a1)
         break;
     case 1:
         if (a0->h2c == 0xB || a0->h2c == 0xC) {
-            if (gameWork.f664->flags & 0x01000000) {
-                gameWork.f664->flags |= 0x800000;
+            if (gameWork.fight->flags & 0x01000000) {
+                gameWork.fight->flags |= 0x800000;
             } else if (a0->h32 != 0) {
-                gameWork.f664->flags &= ~0x800000;
+                gameWork.fight->flags &= ~0x800000;
             } else {
-                gameWork.f664->flags |= 0x800000;
+                gameWork.fight->flags |= 0x800000;
             }
         } else if (a0->h32 != 0) {
-            gameWork.f664->flags &= ~0x800000;
+            gameWork.fight->flags &= ~0x800000;
         } else {
-            gameWork.f664->flags |= 0x800000;
+            gameWork.fight->flags |= 0x800000;
         }
         if (pauseState[1] == 0) {
-            if ((a1->w28 & 0x1000) || a1->w38 < 0) {
+            if ((a1->pressed & 0x1000) || a1->err < 0) {
                 sndRequest(0x300, 2, 0x7F00, 0);
                 padRumbleStopAll();
                 pauseState[1] = 0xF;
@@ -1245,23 +1245,23 @@ s16 trainingMenuUpdate(BRCtx *a0, BRPad *a1)
                 a0->b2 = 0;
                 bgmSetVolume(0);
                 *(u8 **)((char *)pauseState + 0x10) = padSetConfig((u8 *)1);
-                if (((B4C328 *)padStates)[1].f28 & 0x1000) {
+                if (((B4C328 *)padStates)[1].pressed & 0x1000) {
                     a0->w28 = 1;
                 }
-                if (((B4C328 *)padStates)[0].f28 & 0x1000) {
+                if (((B4C328 *)padStates)[0].pressed & 0x1000) {
                     a0->w28 = 0;
                 }
-                if (a1->w38 < 0) {
-                    a0->w28 = -1 - a1->w38;
+                if (a1->err < 0) {
+                    a0->w28 = -1 - a1->err;
                 }
             }
             pauseState[0] = pauseState[1] ^ pauseState[2];
         } else if (pauseState[1] > 0) {
             if (a0->w28 >= 0) {
                 B4C328 *pads = (B4C328 *)padStates;
-                a1->w28 = pads[a0->w28].f28;
-                a1->w20 = pads[a0->w28].f20;
-                a1->w24 = pads[a0->w28].f24;
+                a1->pressed = pads[a0->w28].pressed;
+                a1->repeat = pads[a0->w28].repeat;
+                a1->held = pads[a0->w28].held;
             }
             pauseState[2] = 0;
             if (a0->b2 == 0xF9) {
@@ -1286,20 +1286,20 @@ s16 trainingMenuUpdate(BRCtx *a0, BRPad *a1)
                 }
             }
             if (a0->b2 != 0xF8) {
-                if (!(a1->w24 & 0x60)) {
+                if (!(a1->held & 0x60)) {
                     dbgMenuRun(menu);
                 }
-                if ((a1->w28 & 0x200) || (a1->w28 & 0x1000)) {
+                if ((a1->pressed & 0x200) || (a1->pressed & 0x1000)) {
                     goto decide;
                 }
                 if (a0->b7 == 1) {
-                    if (a1->w28 & 0x100) {
+                    if (a1->pressed & 0x100) {
 decide:
                         sndRequest(0x300, 4, 0x7F00, 0);
                         pauseState[1] = -10;
                         pauseState[2] = 0;
                         pauseState[0] = 0xF;
-                        gameWork.f664->flags &= ~0x01800000;
+                        gameWork.fight->flags &= ~0x01800000;
                         Q32(sysWork, 0x60) = 0;
                         Q32(sysWork, 0x64) = a0->h2c + 0x11;
                         Q32(sysWork, 0x68) = 0;
@@ -1352,15 +1352,15 @@ decide:
                             }
                         }
                         if (a0->h2e != 0) {
-                            gameWork.f664->flags &= ~0x400000;
+                            gameWork.fight->flags &= ~0x400000;
                         } else {
-                            gameWork.f664->flags |= 0x400000;
+                            gameWork.fight->flags |= 0x400000;
                         }
                         taskSendAll(0x8000);
                     } else {
                         pauseState[0] = pauseState[1] ^ pauseState[2];
                     }
-                } else if (a1->w28 & 0x100) {
+                } else if (a1->pressed & 0x100) {
                     s32 *n;
                     a0->b2 = 0xF8;
                     switch (a0->b7) {
@@ -2038,18 +2038,18 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
         void *r;
         viewCamCreate();
         viewLightCreate(0, 0, 0);
-        gameWork.f664 = (SelectWork *)heapAlloc(mainHeap, sizeof(SelectWork));
-        memset(gameWork.f664, 0, sizeof(SelectWork));
+        gameWork.fight = (SelectWork *)heapAlloc(mainHeap, sizeof(SelectWork));
+        memset(gameWork.fight, 0, sizeof(SelectWork));
         r = scrCreate((s32)lbl_8018031C, 0xC, 0);
         if (r != 0) {
-            *(SelectWork **)(*(s32 *)((u8 *)r + 0x18) + 0x68) = gameWork.f664;
+            *(SelectWork **)(*(s32 *)((u8 *)r + 0x18) + 0x68) = gameWork.fight;
         }
-        for (i = 0; i < gameWork.f54; i++) {
-            loader->unk_14[i] = -1;
-            loader->unk_24[i] = -1;
+        for (i = 0; i < gameWork.playerMax; i++) {
+            loader->chr[i] = -1;
+            loader->color[i] = -1;
             loader->unk_34[i] = 0;
-            loader->unk_44[i] = 0;
-            loader->unk_64[i] = 0;
+            loader->step[i] = 0;
+            loader->script[i] = 0;
         }
         loader->state++;
         break;
@@ -2059,30 +2059,30 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
         loader->flags |= 0x20;
         if (((s32 *)sysWork)[0x54 / 4] == 0 && ((s32 *)sysWork)[0x58 / 4] == 0) {
             loader->flags &= ~0x20;
-            for (i = 0; i < gameWork.f54; i++) {
-                s32 status = loader->source->unk_38[i];
+            for (i = 0; i < gameWork.playerMax; i++) {
+                s32 status = loader->source->playerFlags[i];
                 s32 a;
                 s32 b;
-                if (status == 0 || loader->source->unk_48[i] < 0) continue;
-                switch (loader->unk_44[i]) {
+                if (status == 0 || loader->source->decided[i] < 0) continue;
+                switch (loader->step[i]) {
                 case 0:
-                    a = loader->source->unk_18[loader->source->unk_58[i]] & 0xFF;
-                    b = loader->source->unk_68[i];
+                    a = loader->source->chars[loader->source->cursor[i]] & 0xFF;
+                    b = loader->source->color[i];
                     if (status & 0x20) break;
-                    if (loader->unk_14[i] == a && loader->unk_24[i] == b) break;
+                    if (loader->chr[i] == a && loader->color[i] == b) break;
                     loader->unk_34[i] = 0;
-                    loader->unk_14[i] = a;
-                    loader->unk_24[i] = b;
-                    loader->unk_44[i]++;
+                    loader->chr[i] = a;
+                    loader->color[i] = b;
+                    loader->step[i]++;
                     break;
                 case 1:
-                    gameWork.f664->unk_34 = 0x17;
-                    gameWork.f664->unk_38 = i;
+                    gameWork.fight->msg = 0x17;
+                    gameWork.fight->msgArg = i;
                     taskSendAll(0x100);
-                    loader->unk_44[i]++;
+                    loader->step[i]++;
                     break;
                 case 2:
-                    loader->unk_44[i]++;
+                    loader->step[i]++;
                     break;
                 case 3:
                     switch (i) {
@@ -2091,31 +2091,31 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
                     case 2: assetFreeByFlags(0x10000000, 0x30000); break;
                     case 3: assetFreeByFlags(0x20000000, 0x30000); break;
                     }
-                    loader->unk_64[i] = 0;
-                    loader->unk_44[i]++;
-                    if (loader->unk_14[i] == 0) loader->unk_44[i] = 0;
+                    loader->script[i] = 0;
+                    loader->step[i]++;
+                    if (loader->chr[i] == 0) loader->step[i] = 0;
                     break;
                 case 4:
                     switch (i) {
                     case 2:
                         break;
-                    case 0: gamePreload(-1, loader->unk_14[i], loader->unk_24[i], -1, -1, 1); break;
-                    case 1: gamePreload(-1, -1, -1, loader->unk_14[i], loader->unk_24[i], 1); break;
+                    case 0: gamePreload(-1, loader->chr[i], loader->color[i], -1, -1, 1); break;
+                    case 1: gamePreload(-1, -1, -1, loader->chr[i], loader->color[i], 1); break;
                     }
-                    loader->unk_44[i]++;
+                    loader->step[i]++;
                     break;
                 case 5:
-                    loader->unk_64[i] = chrCreate(i, 0, loader->unk_14[i], loader->unk_24[i], 0, 0x64, 2);
-                    loader->unk_44[i]++;
+                    loader->script[i] = chrCreate(i, 0, loader->chr[i], loader->color[i], 0, 0x64, 2);
+                    loader->step[i]++;
                     break;
                 case 6:
-                    loader->unk_44[i]++;
+                    loader->step[i]++;
                     break;
                 case 7:
-                    loader->unk_44[i] = 0;
+                    loader->step[i] = 0;
                     break;
                 }
-                if (loader->unk_44[i] != 0) loader->flags |= 0x20;
+                if (loader->step[i] != 0) loader->flags |= 0x20;
             }
         }
         break;
@@ -2129,7 +2129,7 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
     case 0xF1:
         viewCamFree();
         viewLightFree();
-        heapFree(mainHeap, (s32)gameWork.f664);
+        heapFree(mainHeap, (s32)gameWork.fight);
         taskDelete(self);
         break;
     }
@@ -2139,7 +2139,7 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
 static inline s32 SelectFindStage(Fn50F90Obj *obj, s32 id) {
     s32 i;
     for (i = 0; i < 11; i++) {
-        if (id != (obj->unk14[i] & 0xFF)) continue;
+        if (id != (obj->stages[i] & 0xFF)) continue;
         return i;
     }
     return 0;
@@ -2148,7 +2148,7 @@ static inline s32 SelectFindStage(Fn50F90Obj *obj, s32 id) {
 static inline s32 SelectFindChara(Fn50F90Obj *obj, s32 id) {
     s32 i;
     for (i = 0; i < 18; i++) {
-        s32 entry = obj->unk18[i];
+        s32 entry = obj->chars[i];
         s32 chara = entry & 0xFF;
         if (id != chara) continue;
         return i;
@@ -2185,59 +2185,59 @@ s32 dbgSelectInit(Fn50F90Obj *obj) {
             lbl_801AC0E0[0][j] = 0;
         }
     }
-    obj->unk0 = 0;
-    obj->unk8 = 0;
+    obj->workFlags = 0;
+    obj->state = 0;
     obj->unk4 = 0;
-    obj->unk14 = (s32 *)lbl_801801E8;
-    obj->unk18 = (s32 *)lbl_80180214;
-    obj->unk1C = 11;
-    obj->unk20 = 18;
-    obj->unk24 = SelectFindStage(obj, dbgSelectStage);
+    obj->stages = (s32 *)lbl_801801E8;
+    obj->chars = (s32 *)lbl_80180214;
+    obj->stageCount = 11;
+    obj->charCount = 18;
+    obj->stage = SelectFindStage(obj, dbgSelectStage);
     obj->unk28 = 0;
-    obj->unk34 = -1;
-    for (i = 0; i < gameWork.f54; i++) {
+    obj->decider = -1;
+    for (i = 0; i < gameWork.playerMax; i++) {
         obj->flags[i] = 0;
-        obj->unk48[i] = -1;
+        obj->decided[i] = -1;
         if (!(gameWork.players[i].flags & 1)) continue;
         for (j = 0; j < 9; j++) {
-            obj->unk78[i] = 0;
-            obj->unk88[i][j] = -1;
-            obj->unk118[i][j] = -1;
+            obj->memberCount[i] = 0;
+            obj->members[i][j] = -1;
+            obj->memberColors[i][j] = -1;
         }
-        if (gameWork.players[i].f6 == 2) {
+        if (gameWork.players[i].state == 2) {
             obj->flags[i] = 1;
-            obj->unk48[i] = 0;
-            obj->unk58[i] = SelectFindChara(obj, dbgSelectChrs[i]);
-            obj->unk68[i] = dbgSelectColors[i];
+            obj->decided[i] = 0;
+            obj->cursor[i] = SelectFindChara(obj, dbgSelectChrs[i]);
+            obj->color[i] = dbgSelectColors[i];
             if (gameWork.players[i].flags & 0x40) {
-                obj->unk48[i] = 1;
-                obj->unk34 = i;
+                obj->decided[i] = 1;
+                obj->decider = i;
             }
-            if (gameWork.f10 == 8) {
+            if (gameWork.mode == 8) {
                 obj->flags[i] = 0x10;
-                obj->unk58[i] = SelectFindChara(obj, lbl_801AC050[i][0]);
-                obj->unk68[i] = lbl_801AC0E0[i][0];
+                obj->cursor[i] = SelectFindChara(obj, lbl_801AC050[i][0]);
+                obj->color[i] = lbl_801AC0E0[i][0];
             }
         } else {
             obj->flags[i] = 2;
-            obj->unk48[i] = -1;
-            obj->unk58[i] = SelectFindChara(obj, gameWork.f30);
-            obj->unk68[i] = gameWork.f34;
-            if (gameWork.f10 == 4) {
+            obj->decided[i] = -1;
+            obj->cursor[i] = SelectFindChara(obj, gameWork.cpuChr);
+            obj->color[i] = gameWork.cpuColor;
+            if (gameWork.mode == 4) {
                 obj->flags[i] = 4;
-                obj->unk58[i] = SelectFindChara(obj, dbgSelectChrs[i]);
-                obj->unk68[i] = dbgSelectColors[i];
+                obj->cursor[i] = SelectFindChara(obj, dbgSelectChrs[i]);
+                obj->color[i] = dbgSelectColors[i];
             }
-            if (gameWork.f10 == 7) {
+            if (gameWork.mode == 7) {
                 obj->flags[i] = 8;
-                obj->unk58[i] = SelectFindChara(obj, dbgSelectChrs[i]);
-                obj->unk68[i] = dbgSelectColors[i];
+                obj->cursor[i] = SelectFindChara(obj, dbgSelectChrs[i]);
+                obj->color[i] = dbgSelectColors[i];
             }
         }
     }
     ((s32 *)sysWork)[0x54 / 4] = 0;
     ((s32 *)sysWork)[0x58 / 4] = 0;
-    obj->unk0 |= 0x10;
+    obj->workFlags |= 0x10;
     return 0;
 }
 
@@ -2246,7 +2246,7 @@ s32 fn_8005082C(void) {
 }
 
 s32 dbgSelectHasStage(void) {
-    switch (gameWork.f10) {
+    switch (gameWork.mode) {
     case 2:
     case 5:
     case 6:
@@ -2276,36 +2276,36 @@ void dbgSelectFixColors(Fn50F90Obj *obj) {
     s32 i;
     s32 j;
 
-    count = gameWork.f54;
+    count = gameWork.playerMax;
     for (i = 0; i < count; i++) {
         flags = obj->flags[i];
-        if (flags != 0 && obj->unk48[i] < 0) {
+        if (flags != 0 && obj->decided[i] < 0) {
             if (flags & 2) {
                 for (j = 0; j < count; j++) {
-                    if (obj->flags[j] != 0 && obj->unk48[j] > 0
-                        && (obj->unk18[obj->unk58[j]] & 0xFF) == (obj->unk18[obj->unk58[i]] & 0xFF)
-                        && obj->unk68[j] == obj->unk68[i]) {
-                        if (obj->unk68[i] == 0) {
-                            obj->unk68[i]++;
+                    if (obj->flags[j] != 0 && obj->decided[j] > 0
+                        && (obj->chars[obj->cursor[j]] & 0xFF) == (obj->chars[obj->cursor[i]] & 0xFF)
+                        && obj->color[j] == obj->color[i]) {
+                        if (obj->color[i] == 0) {
+                            obj->color[i]++;
                         } else {
-                            obj->unk68[i] = 0;
+                            obj->color[i] = 0;
                         }
-                        gameWork.f34 = obj->unk68[i];
+                        gameWork.cpuColor = obj->color[i];
                         break;
                     }
                 }
-                obj->unk48[i] = 1;
-                if (!(obj->unk0 & 8)) {
-                    sndRequest(0x300, dbgSelectVoices[obj->unk18[obj->unk58[i]] & 0xFF], 0x7F00, 0xF);
+                obj->decided[i] = 1;
+                if (!(obj->workFlags & 8)) {
+                    sndRequest(0x300, dbgSelectVoices[obj->chars[obj->cursor[i]] & 0xFF], 0x7F00, 0xF);
                 }
                 return;
             }
             if (flags & 4) {
-                obj->unk48[i] = 0;
+                obj->decided[i] = 0;
                 return;
             }
             if (flags & 8) {
-                obj->unk48[i] = 0;
+                obj->decided[i] = 0;
                 return;
             }
         }
@@ -2314,8 +2314,8 @@ void dbgSelectFixColors(Fn50F90Obj *obj) {
 
 static inline s32 SelectIsTaken(Fn50F90Obj *obj, s32 idx, s32 cursor) {
     s32 i;
-    for (i = 0; i < obj->unk78[idx]; i++) {
-        if (obj->unk88[idx][i] == cursor) {
+    for (i = 0; i < obj->memberCount[idx]; i++) {
+        if (obj->members[idx][i] == cursor) {
             return 1;
         }
     }
@@ -2325,7 +2325,7 @@ static inline s32 SelectIsTaken(Fn50F90Obj *obj, s32 idx, s32 cursor) {
 static inline s32 SelectFindCursor(Fn50F90Obj *obj, s32 id) {
     s32 i;
     for (i = 0; i < 18; i++) {
-        if (id == (obj->unk18[i] & 0xFF)) {
+        if (id == (obj->chars[i] & 0xFF)) {
             return i;
         }
     }
@@ -2339,31 +2339,31 @@ s32 dbgSelectDecide(Fn50F90Obj *obj, s32 idx, s32 color) {
     s32 i, cnt, target;
     s32 chr;
 
-    if (obj->unk18[obj->unk58[idx]] & 0x1000) {
+    if (obj->chars[obj->cursor[idx]] & 0x1000) {
         sndRequest(0x300, 3, 0x7F00, 0);
         return 0;
     }
     if (obj->flags[idx] & 0x10) {
-        if (SelectIsTaken(obj, idx, obj->unk58[idx])) {
+        if (SelectIsTaken(obj, idx, obj->cursor[idx])) {
             sndRequest(0x300, 3, 0x7F00, 0);
             return 0;
         }
     }
     sndRequest(0x300, 1, 0x7F00, 0);
-    if (!(obj->unk0 & 8)) {
+    if (!(obj->workFlags & 8)) {
         sndRequest(0x300, dbgSelectVoices[id], 0x7F00, 5);
     }
-    if ((obj->unk18[obj->unk58[idx]] & 0xFF) == 0) {
-        target = ((obj->unk20 - 1) * (s32)HSD_Rand()) / 65536 + 1;
+    if ((obj->chars[obj->cursor[idx]] & 0xFF) == 0) {
+        target = ((obj->charCount - 1) * (s32)HSD_Rand()) / 65536 + 1;
         id = 0;
         cnt = 0;
         i = 0;
         for (;;) {
-            if (i >= obj->unk20) i = 0;
-            if ((obj->unk18[i] & 0xFF) != 0 && !(obj->unk18[i] & 0x1000)) {
+            if (i >= obj->charCount) i = 0;
+            if ((obj->chars[i] & 0xFF) != 0 && !(obj->chars[i] & 0x1000)) {
                 if (!SelectIsTaken(obj, idx, i)) {
                     if (cnt == target) {
-                        obj->unk58[idx] = i;
+                        obj->cursor[idx] = i;
                         break;
                     }
                     cnt++;
@@ -2373,33 +2373,33 @@ s32 dbgSelectDecide(Fn50F90Obj *obj, s32 idx, s32 color) {
         }
     }
     if (id < 0) {
-        id = obj->unk18[obj->unk58[idx]] & 0xFF;
+        id = obj->chars[obj->cursor[idx]] & 0xFF;
     }
     if (obj->flags[idx] & 0x10) {
-        lbl_801AC050[idx][obj->unk78[idx]] = id;
-        chr = obj->unk18[obj->unk58[idx]] & 0xFF;
-        obj->unk88[idx][obj->unk78[idx]] = chr;
-        obj->unk118[idx][obj->unk78[idx]] = color;
-        gameWork.players[idx].f64[obj->unk78[idx]] = chr;
-        gameWork.players[idx].f88[obj->unk78[idx]] = color;
-        obj->unk78[idx]++;
-        if (obj->unk78[idx] >= gameWork.f58) {
+        lbl_801AC050[idx][obj->memberCount[idx]] = id;
+        chr = obj->chars[obj->cursor[idx]] & 0xFF;
+        obj->members[idx][obj->memberCount[idx]] = chr;
+        obj->memberColors[idx][obj->memberCount[idx]] = color;
+        gameWork.players[idx].members[obj->memberCount[idx]] = chr;
+        gameWork.players[idx].memberColors[obj->memberCount[idx]] = color;
+        obj->memberCount[idx]++;
+        if (obj->memberCount[idx] >= gameWork.winsNeeded) {
             gameWork.players[idx].flags |= 0x40;
-            if (obj->unk34 < 0) {
-                obj->unk34 = idx;
+            if (obj->decider < 0) {
+                obj->decider = idx;
             }
-            obj->unk48[idx] = 1;
+            obj->decided[idx] = 1;
         } else {
-            obj->unk58[idx] = SelectFindCursor(obj, lbl_801AC050[idx][obj->unk78[idx]]);
-            obj->unk68[idx] = lbl_801AC0E0[idx][obj->unk78[idx]];
-            obj->unk10++;
+            obj->cursor[idx] = SelectFindCursor(obj, lbl_801AC050[idx][obj->memberCount[idx]]);
+            obj->color[idx] = lbl_801AC0E0[idx][obj->memberCount[idx]];
+            obj->busyCount++;
         }
         return 1;
     }
     dbgSelectChrs[idx] = id;
-    chr = obj->unk18[obj->unk58[idx]] & 0xFF;
-    for (i = 0; i < gameWork.f54; i++) {
-        if (obj->flags[i] != 0 && obj->unk48[i] > 0 && chr == (obj->unk18[obj->unk58[i]] & 0xFF) && obj->unk68[i] == color) {
+    chr = obj->chars[obj->cursor[idx]] & 0xFF;
+    for (i = 0; i < gameWork.playerMax; i++) {
+        if (obj->flags[i] != 0 && obj->decided[i] > 0 && chr == (obj->chars[obj->cursor[i]] & 0xFF) && obj->color[i] == color) {
             if (color == 0) {
                 color++;
             } else {
@@ -2408,19 +2408,19 @@ s32 dbgSelectDecide(Fn50F90Obj *obj, s32 idx, s32 color) {
             break;
         }
     }
-    if (obj->unk34 < 0) {
-        obj->unk34 = idx;
+    if (obj->decider < 0) {
+        obj->decider = idx;
     }
-    obj->unk68[idx] = color;
-    obj->unk48[idx] = 1;
+    obj->color[idx] = color;
+    obj->decided[idx] = 1;
     if (obj->flags[idx] & 4) {
-        gameWork.f30 = chr;
-        gameWork.f34 = color;
+        gameWork.cpuChr = chr;
+        gameWork.cpuColor = color;
     } else {
         gameWork.players[idx].flags |= 0x40;
         recordAddUse(&gameWork.players[idx], 0);
-        gameWork.players[idx].fA = chr;
-        gameWork.players[idx].fC = color;
+        gameWork.players[idx].chr = chr;
+        gameWork.players[idx].color = color;
     }
     return 1;
 }
@@ -2431,40 +2431,40 @@ s32 dbgSelectPlayer(Fn50F90Obj *obj, s32 idx, s32 unused) {
         return -1;
     }
     obj->flags[idx] &= ~0x20;
-    if (obj->unk48[idx] < 0) {
-        obj->unk10++;
+    if (obj->decided[idx] < 0) {
+        obj->busyCount++;
         return 0;
     }
-    if (obj->unk48[idx] != 0) {
+    if (obj->decided[idx] != 0) {
         return 0;
     }
     if (obj->flags[idx] & 0xC) {
-        i = obj->unk34;
+        i = obj->decider;
     }
-    if (padStates[i].unk20 & 0x10008) {
+    if (padStates[i].repeat & 0x10008) {
         sndRequest(0x300, 0, 0x7F00, 0);
-        obj->unk58[idx]--;
+        obj->cursor[idx]--;
     }
-    if (padStates[i].unk20 & 0x20004) {
+    if (padStates[i].repeat & 0x20004) {
         sndRequest(0x300, 0, 0x7F00, 0);
-        obj->unk58[idx]++;
+        obj->cursor[idx]++;
     }
-    if (obj->unk58[idx] < 0) {
-        obj->unk58[idx] = obj->unk20 - 1;
+    if (obj->cursor[idx] < 0) {
+        obj->cursor[idx] = obj->charCount - 1;
     }
-    if (obj->unk58[idx] >= obj->unk20) {
-        obj->unk58[idx] = 0;
+    if (obj->cursor[idx] >= obj->charCount) {
+        obj->cursor[idx] = 0;
     }
-    if ((padStates[i].unk28 & 0x100) && dbgSelectDecide(obj, idx, 0) != 0) {
+    if ((padStates[i].pressed & 0x100) && dbgSelectDecide(obj, idx, 0) != 0) {
         return 1;
     }
-    if ((padStates[i].unk28 & 0x200) && dbgSelectDecide(obj, idx, 1) != 0) {
+    if ((padStates[i].pressed & 0x200) && dbgSelectDecide(obj, idx, 1) != 0) {
         return 1;
     }
-    if (padStates[i].unk24 & 0xF000F) {
+    if (padStates[i].held & 0xF000F) {
         obj->flags[idx] |= 0x20;
     }
-    obj->unk10++;
+    obj->busyCount++;
     return 0;
 }
 
@@ -2511,7 +2511,7 @@ s32 dbgSelectDecideStage(s32 *arg0) {
 
 static inline s32 checkCancel_800512BC(s32 *arg0) {
     arg0[0] &= ~1;
-    if (gameWork.f10 == 2 && *(s32 *)((u8 *)&gameWork + 0x48) != 0) {
+    if (gameWork.mode == 2 && *(s32 *)((u8 *)&gameWork + 0x48) != 0) {
         return 0;
     }
     arg0[0] |= 1;
@@ -2525,17 +2525,17 @@ static inline s32 checkCancel_800512BC(s32 *arg0) {
 
 static inline void SelectJoinPlayers(Fn50F90Obj *obj) {
     s32 i;
-    for (i = 0; i < gameWork.f54; i++) {
-        if ((gameWork.players[i].flags & 1) && (obj->flags[i] & 2) && gameWork.players[i].f6 == 2) {
+    for (i = 0; i < gameWork.playerMax; i++) {
+        if ((gameWork.players[i].flags & 1) && (obj->flags[i] & 2) && gameWork.players[i].state == 2) {
             obj->flags[i] = 1;
-            obj->unk48[i] = 0;
-            obj->unk58[i] = SelectFindCursor(obj, dbgSelectChrs[i]);
-            obj->unk68[i] = dbgSelectColors[i];
+            obj->decided[i] = 0;
+            obj->cursor[i] = SelectFindCursor(obj, dbgSelectChrs[i]);
+            obj->color[i] = dbgSelectColors[i];
         }
     }
 }
 
-typedef struct PadEnt_800512BC { u32 unk0; u32 unk4; u32 unk8; u8 padC[0x34]; } PadEnt_800512BC;
+typedef struct PadEnt_800512BC { u32 repeat; u32 held; u32 pressed; u8 padC[0x34]; } PadEnt_800512BC;
 typedef struct PadTable_800512BC { u8 pad0[0x20]; PadEnt_800512BC pads[4]; } PadTable_800512BC;
 
 s32 dbgSelectUpdate(Fn50F90Obj *obj, s32 arg1) {
@@ -2547,11 +2547,11 @@ s32 dbgSelectUpdate(Fn50F90Obj *obj, s32 arg1) {
         return -1;
     }
     SelectJoinPlayers(obj);
-    switch (obj->unk8) {
+    switch (obj->state) {
     case 0:
-        obj->unk10 = 0;
+        obj->busyCount = 0;
         cnt = 0;
-        for (i = 0; i < gameWork.f54; i++) {
+        for (i = 0; i < gameWork.playerMax; i++) {
             if (dbgSelectPlayer(obj, i, arg1) > 0) {
                 cnt++;
             }
@@ -2559,38 +2559,38 @@ s32 dbgSelectUpdate(Fn50F90Obj *obj, s32 arg1) {
         if (cnt != 0) {
             dbgSelectFixColors(obj);
         }
-        if (obj->unk10 == 0) {
+        if (obj->busyCount == 0) {
             *(u32 *)&gameWork |= 1;
             if (dbgSelectHasStage()) {
-                obj->unk8++;
+                obj->state++;
             } else {
-                obj->unk8 = 0xF0;
+                obj->state = 0xF0;
             }
         }
         break;
     case 1:
         pads = ((PadTable_800512BC *)padStates)->pads;
-        if (pads[obj->unk34].unk0 & 0x10008) {
+        if (pads[obj->decider].repeat & 0x10008) {
             sndRequest(0x300, 0, 0x7F00, 0);
-            obj->unk24--;
+            obj->stage--;
         }
-        if (pads[obj->unk34].unk0 & 0x20004) {
+        if (pads[obj->decider].repeat & 0x20004) {
             sndRequest(0x300, 0, 0x7F00, 0);
-            obj->unk24++;
+            obj->stage++;
         }
-        if (obj->unk24 < 0) {
-            obj->unk24 = obj->unk1C - 1;
+        if (obj->stage < 0) {
+            obj->stage = obj->stageCount - 1;
         }
-        if (obj->unk24 >= obj->unk1C) {
-            obj->unk24 = 0;
+        if (obj->stage >= obj->stageCount) {
+            obj->stage = 0;
         }
-        if ((padStates[obj->unk34].unk28 & 0x300) && dbgSelectDecideStage((s32 *)obj) != 0) {
+        if ((padStates[obj->decider].pressed & 0x300) && dbgSelectDecideStage((s32 *)obj) != 0) {
             done = 1;
         } else {
             done = 0;
         }
         if (done > 0) {
-            obj->unk8 = 0xF0;
+            obj->state = 0xF0;
         }
         break;
     case 0xF0:

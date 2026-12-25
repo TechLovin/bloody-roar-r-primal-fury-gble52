@@ -17,7 +17,7 @@ typedef struct SeqTask { u8 p0[8]; s32 f8; u8 pC[0x40]; s32 f4C; s32 f50; s32 f5
 typedef struct SeqBranch { u32 weight; u32 ofs; } SeqBranch;
 typedef struct SeqBuf { u32 f0; void *f4; s32 f8; } SeqBuf;
 typedef struct GSt664 { u8 pad0[0x1C]; s32 f1C; } GSt664;
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; u8 pad58[0x60C]; GSt664 *f664; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; u8 pad58[0x60C]; GSt664 *fight; } GSt;
 extern GSt gameWork;
 /* Debug menu state, set up by testMenuInit and drawn by its callback. */
 typedef struct DbgMenu {
@@ -97,13 +97,13 @@ static inline u32 *seqGetAddr(B87130_A *ctx, u32 ofs) {
         bonus = 0;                                  \
         break;                                      \
     case 4:                                         \
-        bonus = gameWork.f664->f1C >> 6;        \
+        bonus = gameWork.fight->f1C >> 6;        \
         break;                                      \
     case 8:                                         \
-        bonus = gameWork.f664->f1C >> 5;        \
+        bonus = gameWork.fight->f1C >> 5;        \
         break;                                      \
     case 0x10:                                      \
-        bonus = gameWork.f664->f1C >> 4;        \
+        bonus = gameWork.fight->f1C >> 4;        \
         break;                                      \
     }
 
@@ -186,7 +186,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         int i;
         p++;
         for (i = 0; i < n; i++) {
-            if (gameWork.f664->f1C <= SEQ_ARG(p[i * 2])) {
+            if (gameWork.fight->f1C <= SEQ_ARG(p[i * 2])) {
                 if (p[i * 2 + 1] != 0) {
                     p = SEQ_ADDR(p[i * 2 + 1]);
                 } else {
@@ -284,7 +284,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p++;
         SEQ_PUSH(&((SeqBranch *)p)[n]);
         for (i = 0; i < n; i++) {
-            if (gameWork.f664->f1C <= SEQ_ARG(p[i * 2])) {
+            if (gameWork.fight->f1C <= SEQ_ARG(p[i * 2])) {
                 if (p[i * 2 + 1] != 0) {
                     p = SEQ_ADDR(p[i * 2 + 1]);
                 } else {
@@ -388,7 +388,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         break;
     case 0x22:
         if (e->f18 == 0) {
-            int lack = 0x100 - gameWork.f664->f1C;
+            int lack = 0x100 - gameWork.fight->f1C;
             int r = lcgNext((LcgObj *)e) & 0xFF;
             r += lcgNext((LcgObj *)e) & 0xFF;
             r += lcgNext((LcgObj *)e) & 0xFF;
@@ -467,7 +467,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         break;
     case 0x32:
         if (e->f18 == 0) {
-            int lack = 0x100 - gameWork.f664->f1C;
+            int lack = 0x100 - gameWork.fight->f1C;
             int r = lcgNext((LcgObj *)e) & 0xFF;
             r += lcgNext((LcgObj *)e) & 0xFF;
             r += lcgNext((LcgObj *)e) & 0xFF;
@@ -500,7 +500,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
     }
     case 0x35:
         if (e->f18 == 0) {
-            e->f18 = (s16)((((gameWork.f664->f1C >> 4) * (lcgNext((LcgObj *)e) & 0xF)) >> 4) * SEQ_ARG(op) >> 4);
+            e->f18 = (s16)((((gameWork.fight->f1C >> 4) * (lcgNext((LcgObj *)e) & 0xF)) >> 4) * SEQ_ARG(op) >> 4);
         }
         if (--e->f18 <= 0) {
             e->f18 = 0;
@@ -927,7 +927,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p++;
         break;
     case 0xC3:
-        task->f54 = seqGetArg(op) - gameWork.f664->f1C;
+        task->f54 = seqGetArg(op) - gameWork.fight->f1C;
         p++;
         break;
     case 0xC4: {
@@ -1247,7 +1247,7 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
     case 0:
         {
             WaitRange *wait = (WaitRange *)e->f34;
-            int level = gameWork.f664->f1C >> 4;
+            int level = gameWork.fight->f1C >> 4;
             int min = wait[level].min;
             i = min + (wait[level].max - min + 1) * (u8)lcgNext((LcgObj *)e) / 256;
             e->f1C = i;
@@ -1482,7 +1482,7 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
                         keys = 0x208;
                     }
                 } else if (you->f270 > you->f218 * 5) {
-                    if (gameWork.f664->f1C / 12 > (u8)lcgNext((LcgObj *)e)) {
+                    if (gameWork.fight->f1C / 12 > (u8)lcgNext((LcgObj *)e)) {
                         e->f0 |= 0x400;
                         keys = 0x208;
                     }
@@ -1557,7 +1557,7 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
         }
         e->f22 = i;
         {
-            int lack = 0x100 - gameWork.f664->f1C;
+            int lack = 0x100 - gameWork.fight->f1C;
             int sum = lcgNext((LcgObj *)e) & 0xFF;
             sum += lcgNext((LcgObj *)e) & 0xFF;
             e->f1C = lack * sum / 0x2000;
@@ -1721,10 +1721,10 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
         } else {
             r = (u8)lcgNext((LcgObj *)e);
             if ((e->f0 & 4) && me->f1A4 < 40.0) {
-                if ((gameWork.f664->f1C + 0x80) / 2 > r) {
+                if ((gameWork.fight->f1C + 0x80) / 2 > r) {
                     keys = 0x20;
                 }
-            } else if ((gameWork.f664->f1C + 0x20) / 2 > r) {
+            } else if ((gameWork.fight->f1C + 0x20) / 2 > r) {
                 if (r & 1) {
                     keys = 2;
                 } else {
@@ -1780,7 +1780,7 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
         }
         break;
     }
-    if ((!(e->f0 & 0x80) && e->f1A > 90) || gameWork.f664->f1C < 0xC0) {
+    if ((!(e->f0 & 0x80) && e->f1A > 90) || gameWork.fight->f1C < 0xC0) {
         e->f0 |= 0x80;
     }
     if (e->f0 & 1) {
@@ -1827,7 +1827,7 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
         dbgPrintf(text + 0x5CC, e->f30[0], e->f30[1], e->f30[2]);
 
-        cur = gameWork.f664->f1C >> 4;
+        cur = gameWork.fight->f1C >> 4;
         dbgPrintf(text + 0x5E0);
         for (i = 0; i < 0x10; i++) {
             if (e->f24 & 1) {
@@ -1918,7 +1918,7 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
             dbgPrintf("%d", e->fA);
             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             dbgPrintf(text + 0x610);
-            cur = gameWork.f664->f1C >> 4;
+            cur = gameWork.fight->f1C >> 4;
             for (i = 0; i < 0x10; i++) {
                 if ((!(o->f124 & 0x80) && (e->f24 & 0x10)) || ((o->f124 & 0x80) && (e->f24 & 0x20))) {
                     if (e->f0 & 0x2000) {
@@ -2122,7 +2122,7 @@ void cpuDebugMenuDraw(DbgMenu *m)
                             } else {
                                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                             }
-                        } else if (gameWork.f664->f1C >> 4 == i) {
+                        } else if (gameWork.fight->f1C >> 4 == i) {
                             dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                         } else {
                             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -2135,7 +2135,7 @@ void cpuDebugMenuDraw(DbgMenu *m)
                             } else {
                                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                             }
-                        } else if (gameWork.f664->f1C >> 4 == i) {
+                        } else if (gameWork.fight->f1C >> 4 == i) {
                             dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                         } else {
                             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -2185,7 +2185,7 @@ void cpuDebugMenuDraw(DbgMenu *m)
                         } else {
                             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                         }
-                    } else if (gameWork.f664->f1C >> 4 == i) {
+                    } else if (gameWork.fight->f1C >> 4 == i) {
                         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -2198,7 +2198,7 @@ void cpuDebugMenuDraw(DbgMenu *m)
                         } else {
                             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                         }
-                    } else if (gameWork.f664->f1C >> 4 == i) {
+                    } else if (gameWork.fight->f1C >> 4 == i) {
                         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -2561,9 +2561,9 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
             padClearFlagOnPress(&m->flags, 0x200, 1);
             break;
         case 13:
-            m->value = gameWork.f664->f1C;
+            m->value = gameWork.fight->f1C;
             padAdjustWrapH(&m->value, 1, 0x100);
-            gameWork.f664->f1C = m->value;
+            gameWork.fight->f1C = m->value;
             padClearFlagOnPress(&m->flags, 0x300, 1);
             break;
         case 14:

@@ -12,7 +12,7 @@ typedef struct { u8 pad[0x1C]; s32 state; s32 f20; s32 f24; } Fn37358Obj;
 typedef struct { u8 pad[0x18]; s32 tbl[18]; } Fn36D40Str;
 void padSetDefaultConfig(u8 *arg0);
 s32 sndRequest(s32, s32, s32, s32);
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u32 padAll[];
 typedef struct { s32 w[7]; s32 a; s32 b; s32 tail[3]; } S384B0;

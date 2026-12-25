@@ -3,19 +3,19 @@
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 
-typedef struct HudIcon { u8 pad0[4]; u32 flags; u8 pad8[8]; s32 unk10; s32 unk14; s32 unk18; u8 pad1C[0x40]; s32 unk5C; u8 pad60[0x89]; u8 unkE9; } HudIcon;
+typedef struct HudIcon { u8 pad0[4]; u32 flags; u8 pad8[8]; s32 cmdStart; s32 cmd; s32 wait; u8 pad1C[0x40]; s32 color; u8 pad60[0x89]; u8 image; } HudIcon;
 typedef struct HudCtr {
     HudIcon *a; HudIcon *b; HudIcon *c; s32 unkC; s32 unk10; s32 unk14; s32 unk18; s32 unk1C;
     s32 unk20; s32 unk24; s32 unk28; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40;
 } HudCtr;
 typedef struct HudSrc { u8 pad0[0x20]; s32 unk20; u8 pad24[0xfc]; u32 unk120; u32 unk124; u8 pad128[0x1c]; s16 unk144; s16 unk146; u8 pad148[0xf8]; s32 unk240; s32 unk244; u8 pad248[8]; s32 unk250; s32 unk254; u8 pad258[8]; s32 unk260; } HudSrc;
 typedef struct HudBar {
-    u8 pad0[4]; u32 flags; s32 unk8; u8 padC[4]; s32 unk10; s32 unk14; s32 unk18; u8 pad1C[8]; s32 unk24; u8 pad28[0x14]; s32 unk3C; s32 unk40; u8 pad44[8];
-    s32 unk4C; s32 unk50; u8 pad54[4]; s32 unk58; u8 pad5C[8]; s32 unk64; s32 unk68; u8 pad6C[4]; s32 unk70;
-    u8 pad74[0x20]; f32 unk94; u8 pad98[0x14]; f32 unkAC; u8 padB0[4]; f32 unkB4; f32 unkB8; f32 unkBC; f32 unkC0;
-    f32 unkC4; f32 unkC8; f32 unkCC; f32 unkD0;
+    u8 pad0[4]; u32 flags; s32 animFlags; u8 padC[4]; s32 cmdStart; s32 cmd; s32 wait; u8 pad1C[8]; s32 posTime; u8 pad28[0x14]; s32 sizeTime; s32 uvTime; u8 pad44[8];
+    s32 x; s32 destX; u8 pad54[4]; s32 destY; u8 pad5C[8]; s32 w; s32 destW; u8 pad6C[4]; s32 destH;
+    u8 pad74[0x20]; f32 u0; u8 pad98[0x14]; f32 u3; u8 padB0[4]; f32 destU0; f32 destV0; f32 destU1; f32 destV1;
+    f32 destU2; f32 destV2; f32 destU3; f32 destV3;
 } HudBar;
-typedef struct HudGauge { HudBar *a; HudBar *b; HudBar *c; s32 unkC; } HudGauge;
+typedef struct HudGauge { HudBar *a; HudBar *b; HudBar *c; s32 damage; } HudGauge;
 /* Beast gauge: the bar, its two icons and the animations they switch between. */
 typedef struct HudBeast {
     HudBar *bar; HudBar *b; HudBar *c; s32 unkC; s32 unk10; s32 unk14; s32 unk18; s32 unk1C;
@@ -27,8 +27,8 @@ typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; HudGauge g
 #define HUD_SET_ANIM(obj, anim) \
     do { \
         (obj)->flags &= ~0x8000; \
-        (obj)->unk10 = (obj)->unk14 = (anim); \
-        (obj)->unk18 = 0; \
+        (obj)->cmdStart = (obj)->cmd = (anim); \
+        (obj)->wait = 0; \
     } while (0)
 
 /* The same for an object that has to be loaded first. */
@@ -70,7 +70,7 @@ void spriteCurSetTex(s8 a, s8 b, s8 c);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern u32 padAll[];
 s32 *taskCreate(s32, void *, s32);
@@ -191,30 +191,30 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
             if (hp > 99) v = 99; else v = hp;
             if (p->unk28 != hp) {
                 i = p->b;
-                i->unkE9 = v % 10;
+                i->image = v % 10;
                 i->flags &= ~0x8000;
-                i->unk10 = i->unk14 = p->unk10;
-                i->unk18 = 0;
+                i->cmdStart = i->cmd = p->unk10;
+                i->wait = 0;
             }
             t = v / 10;
             if (t != 0 && p->unk20 != t) {
                 i = p->c;
-                i->unkE9 = t;
+                i->image = t;
                 i->flags &= ~0x8000;
-                i->unk10 = i->unk14 = p->unk14;
-                i->unk18 = 0;
+                i->cmdStart = i->cmd = p->unk14;
+                i->wait = 0;
                 p->unk20 = t;
             }
             if ((hp == 2 && hp != p->unk28) || (hp - p->unk28 != 1 && hp != p->unk28)) {
                 HudIcon *i = p->a;
                 i->flags &= ~0x8000;
-                i->unk10 = i->unk14 = p->unk18;
-                i->unk18 = 0;
+                i->cmdStart = i->cmd = p->unk18;
+                i->wait = 0;
                 self->flags |= flag;
             }
             if (!(self->flags & flag)) {
                 HudIcon *i = p->a;
-                i->unk5C = -1;
+                i->color = -1;
                 i->flags &= ~0x10000;
                 i = p->b;
                 i->flags &= ~0x10000;
@@ -243,19 +243,19 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
     if ((self->flags & flag) && hp == 0) {
         HudIcon *i = p->b;
         i->flags &= ~0x8000;
-        i->unk10 = i->unk14 = p->unkC;
-        i->unk18 = 0;
+        i->cmdStart = i->cmd = p->unkC;
+        i->wait = 0;
         if (p->unk20 != 0) {
             i = p->c;
             i->flags &= ~0x8000;
-            i->unk10 = i->unk14 = p->unkC;
-            i->unk18 = 0;
+            i->cmdStart = i->cmd = p->unkC;
+            i->wait = 0;
             p->unk20 = 0;
         }
         i = p->a;
         i->flags &= ~0x8000;
-        i->unk10 = i->unk14 = p->unkC;
-        i->unk18 = 0;
+        i->cmdStart = i->cmd = p->unkC;
+        i->wait = 0;
         self->flags &= ~flag;
         p->unk40 = 60;
     }
@@ -356,47 +356,47 @@ void hudUpdateLife(void *arg) {
         f32 x;
 
         if (A->unk240 != -1) {
-            if (p->unkC != A->unk240) {
+            if (p->damage != A->unk240) {
                 t = BE_SC(A->unk240, A->unk250);
                 x = 240.0f - 2.4f * (100.0f * t);
-                a->unk94 = a->unkAC = t;
-                a->unk64 = x;
-                a->unk4C = (0x107 - (s32)x) << 16;
-                p->unkC = A->unk240;
+                a->u0 = a->u3 = t;
+                a->w = x;
+                a->x = (0x107 - (s32)x) << 16;
+                p->damage = A->unk240;
             }
             t = BE_SC(A->unk244, A->unk250);
             x = 240.0f - 2.4f * (100.0f * t);
-            c->unk94 = c->unkAC = t;
-            c->unk64 = x;
-            c->unk4C = (0x107 - (s32)x) << 16;
+            c->u0 = c->u3 = t;
+            c->w = x;
+            c->x = (0x107 - (s32)x) << 16;
             if (hp == 0) {
                 if (*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8) == 1) {
                     t = BE_SC(A->unk240, A->unk250);
                     x = 240.0f - 2.4f * (100.0f * t);
-                    b->unk94 = b->unkAC = t;
-                    b->unk64 = x;
-                    b->unk4C = (0x107 - (s32)x) << 16;
+                    b->u0 = b->u3 = t;
+                    b->w = x;
+                    b->x = (0x107 - (s32)x) << 16;
                 } else {
                     t = BE_SC(A->unk240, A->unk250);
                     x = 240.0f - 2.4f * (100.0f * t);
-                    b->unkB4 = b->unkCC = t;
-                    b->unkBC = b->unkC4 = b->unkC8 = b->unkD0 = 1.0f;
-                    b->unkB8 = b->unkC0 = 0.0f;
-                    b->unk68 = x;
-                    b->unk70 = 0x10;
-                    b->unk50 = (0x107 - (s32)x) << 16;
-                    b->unk58 = 0x320000;
-                    b->unk40 = b->unk3C = b->unk24 = (b->unk64 - (s32)x) >> 1;
-                    b->unk8 |= 0x62;
+                    b->destU0 = b->destU3 = t;
+                    b->destU1 = b->destU2 = b->destV2 = b->destV3 = 1.0f;
+                    b->destV0 = b->destV1 = 0.0f;
+                    b->destW = x;
+                    b->destH = 0x10;
+                    b->destX = (0x107 - (s32)x) << 16;
+                    b->destY = 0x320000;
+                    b->uvTime = b->sizeTime = b->posTime = (b->w - (s32)x) >> 1;
+                    b->animFlags |= 0x62;
                 }
             }
         } else {
-            a->unk64 = 0;
-            b->unk64 = 0;
-            c->unk64 = 0;
-            a->unk8 = 0;
-            b->unk8 = 0;
-            c->unk8 = 0;
+            a->w = 0;
+            b->w = 0;
+            c->w = 0;
+            a->animFlags = 0;
+            b->animFlags = 0;
+            c->animFlags = 0;
         }
     }
     {
@@ -411,47 +411,47 @@ void hudUpdateLife(void *arg) {
         f32 x;
 
         if (A->unk240 != -1) {
-            if (p->unkC != A->unk240) {
+            if (p->damage != A->unk240) {
                 t = BE_SC(A->unk240, A->unk250);
                 x = 2.4f * (100.0f * t) + -240.0f;
-                a->unk94 = a->unkAC = t;
-                a->unk64 = x;
-                a->unk4C = (0x179 - (s32)x) << 16;
-                p->unkC = A->unk240;
+                a->u0 = a->u3 = t;
+                a->w = x;
+                a->x = (0x179 - (s32)x) << 16;
+                p->damage = A->unk240;
             }
             t = BE_SC(A->unk244, A->unk250);
             x = 2.4f * (100.0f * t) + -240.0f;
-            c->unk94 = c->unkAC = t;
-            c->unk64 = x;
-            c->unk4C = (0x179 - (s32)x) << 16;
+            c->u0 = c->u3 = t;
+            c->w = x;
+            c->x = (0x179 - (s32)x) << 16;
             if (hp == 0) {
                 if (*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8) == 1) {
                     t = BE_SC(A->unk240, A->unk250);
                     x = 2.4f * (100.0f * t) + -240.0f;
-                    b->unk94 = b->unkAC = t;
-                    b->unk64 = x;
-                    b->unk4C = (0x179 - (s32)x) << 16;
+                    b->u0 = b->u3 = t;
+                    b->w = x;
+                    b->x = (0x179 - (s32)x) << 16;
                 } else {
                     t = BE_SC(A->unk240, A->unk250);
                     x = 2.4f * (100.0f * t) + -240.0f;
-                    b->unkB4 = b->unkCC = t;
-                    b->unkBC = b->unkC4 = b->unkC8 = b->unkD0 = 1.0f;
-                    b->unkB8 = b->unkC0 = 0.0f;
-                    b->unk68 = x;
-                    b->unk70 = 0x10;
-                    b->unk50 = (0x179 - (s32)x) << 16;
-                    b->unk58 = 0x320000;
-                    b->unk40 = b->unk3C = b->unk24 = -(b->unk64 - (s32)x) >> 1;
-                    b->unk8 |= 0x62;
+                    b->destU0 = b->destU3 = t;
+                    b->destU1 = b->destU2 = b->destV2 = b->destV3 = 1.0f;
+                    b->destV0 = b->destV1 = 0.0f;
+                    b->destW = x;
+                    b->destH = 0x10;
+                    b->destX = (0x179 - (s32)x) << 16;
+                    b->destY = 0x320000;
+                    b->uvTime = b->sizeTime = b->posTime = -(b->w - (s32)x) >> 1;
+                    b->animFlags |= 0x62;
                 }
             }
         } else {
-            a->unk64 = 0;
-            b->unk64 = 0;
-            c->unk64 = 0;
-            a->unk8 = 0;
-            b->unk8 = 0;
-            c->unk8 = 0;
+            a->w = 0;
+            b->w = 0;
+            c->w = 0;
+            a->animFlags = 0;
+            b->animFlags = 0;
+            c->animFlags = 0;
         }
     }
 }
@@ -470,9 +470,9 @@ void hudUpdateBeast(void *arg) {
             if (A->unk20 != 0) {
                 t = (1.0f / 15359.0f) * (f32)A->unk260;
                 x = 1.2f * (100.0f * t);
-                bar->unk94 = bar->unkAC = 1.0f - t;
-                bar->unk64 = x;
-                bar->unk4C = (0x8F - (s32)x) << 16;
+                bar->u0 = bar->u3 = 1.0f - t;
+                bar->w = x;
+                bar->x = (0x8F - (s32)x) << 16;
                 if (A->unk20 == 0x31 && !(self->flags & 8)) {
                     HUD_SET_ICON_ANIM(p->b, p->unk18);
                     HUD_SET_ANIM(bar, p->unk1C);
@@ -487,9 +487,9 @@ void hudUpdateBeast(void *arg) {
                 if (A->unk260 <= 0x1E00) {
                     t = BE_SC(A->unk260, 7680);
                     x = 1.2f * (100.0f * t);
-                    bar->unk94 = bar->unkAC = 1.0f - t;
-                    bar->unk64 = x;
-                    bar->unk4C = (0x8F - (s32)x) << 16;
+                    bar->u0 = bar->u3 = 1.0f - t;
+                    bar->w = x;
+                    bar->x = (0x8F - (s32)x) << 16;
                     if (self->flags & 3) {
                         HUD_SET_ICON_ANIM(p->b, p->unk28);
                         HUD_SET_ANIM(bar, p->unk34);
@@ -498,9 +498,9 @@ void hudUpdateBeast(void *arg) {
                 } else if (A->unk260 < 0x3BFF) {
                     t = (1.0f / 7679.0f) * (f32)(A->unk260 - 0x1E00);
                     x = 1.2f * (100.0f * t);
-                    bar->unk94 = bar->unkAC = 1.0f - t;
-                    bar->unk64 = x;
-                    bar->unk4C = (0x8F - (s32)x) << 16;
+                    bar->u0 = bar->u3 = 1.0f - t;
+                    bar->w = x;
+                    bar->x = (0x8F - (s32)x) << 16;
                     if (!(self->flags & 1)) {
                         HudBar *o = p->b;
                         HUD_SET_ANIM(o, p->unk10);
@@ -521,9 +521,9 @@ void hudUpdateBeast(void *arg) {
                     CHK5(o);
                     HUD_SET_ICON_ANIM(p->c, p->unk20);
                     HUD_SET_ANIM(bar, p->unk3C);
-                    bar->unk94 = bar->unkAC = 0.0f;
-                    bar->unk64 = 0x78;
-                    bar->unk4C = 0x17 << 16;
+                    bar->u0 = bar->u3 = 0.0f;
+                    bar->w = 0x78;
+                    bar->x = 0x17 << 16;
                     self->flags |= 2;
                 }
                 if (self->flags & 0xC) {
@@ -544,9 +544,9 @@ void hudUpdateBeast(void *arg) {
             if (A->unk20 != 0) {
                 t = (1.0f / 15359.0f) * (f32)A->unk260;
                 x = -1.2f * (100.0f * t);
-                bar->unk94 = bar->unkAC = 1.0 - t;
-                bar->unk64 = x;
-                bar->unk4C = (0x1F1 - (s32)x) << 16;
+                bar->u0 = bar->u3 = 1.0 - t;
+                bar->w = x;
+                bar->x = (0x1F1 - (s32)x) << 16;
                 if (A->unk20 == 0x31 && !(self->flags & 0x200)) {
                     HUD_SET_ICON_ANIM(p->b, p->unk18);
                     HUD_SET_ANIM(bar, p->unk1C);
@@ -561,9 +561,9 @@ void hudUpdateBeast(void *arg) {
                 if (A->unk260 <= 0x1E00) {
                     t = BE_SC(A->unk260, 7680);
                     x = -1.2f * (100.0f * t);
-                    bar->unk94 = bar->unkAC = 1.0 - t;
-                    bar->unk64 = x;
-                    bar->unk4C = (0x1F1 - (s32)x) << 16;
+                    bar->u0 = bar->u3 = 1.0 - t;
+                    bar->w = x;
+                    bar->x = (0x1F1 - (s32)x) << 16;
                     if (self->flags & 0xC0) {
                         HUD_SET_ICON_ANIM(p->b, p->unk28);
                         HUD_SET_ANIM(bar, p->unk34);
@@ -572,9 +572,9 @@ void hudUpdateBeast(void *arg) {
                 } else if (A->unk260 < 0x3BFF) {
                     t = (1.0f / 7679.0f) * (f32)(A->unk260 - 0x1E00);
                     x = -1.2f * (100.0f * t);
-                    bar->unk94 = bar->unkAC = 1.0 - t;
-                    bar->unk64 = x;
-                    bar->unk4C = (0x1F1 - (s32)x) << 16;
+                    bar->u0 = bar->u3 = 1.0 - t;
+                    bar->w = x;
+                    bar->x = (0x1F1 - (s32)x) << 16;
                     if (!(self->flags & 0x40)) {
                         HudBar *o = p->b;
                         HUD_SET_ANIM(o, p->unk10);
@@ -595,9 +595,9 @@ void hudUpdateBeast(void *arg) {
                     CHK5(o);
                     HUD_SET_ICON_ANIM(p->c, p->unk20);
                     HUD_SET_ANIM(bar, p->unk3C);
-                    bar->unk94 = bar->unkAC = 0.0f;
-                    bar->unk64 = -0x78;
-                    bar->unk4C = 0x269 << 16;
+                    bar->u0 = bar->u3 = 0.0f;
+                    bar->w = -0x78;
+                    bar->x = 0x269 << 16;
                     self->flags |= 0x80;
                 }
                 if (self->flags & 0x300) {

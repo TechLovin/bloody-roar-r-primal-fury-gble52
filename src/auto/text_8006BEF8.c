@@ -40,7 +40,7 @@ void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
 typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; s32 f1C; s32 f20; } Obj6C;
 typedef struct Obj6D { s32 f0; s32 f4; Obj6C ctx; } Obj6D;
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern s32 txgLoad(s32, s32);
 extern u32 padAll[];

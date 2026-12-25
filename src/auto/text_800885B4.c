@@ -24,68 +24,68 @@ void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
 typedef struct Obj8008AF5C {
-    s32 unk0;
-    s32 unk4;
-    u32 unk8; /* running interpolations, one bit each */
-    struct { u8 pad0[0x10]; struct { u8 pad0[0x5C]; s32 unk5C; } *unk10; } *unkC;
+    s32 state;
+    s32 flags;
+    u32 animFlags; /* running interpolations, one bit each */
+    struct { u8 pad0[0x10]; struct { u8 pad0[0x5C]; s32 unk5C; } *unk10; } *script;
     u8 pad10[4];
-    s32 *unk14; /* script position */
-    s32 unk18;
-    s32 unk1C;
-    s32 unk20;
-    s32 unk24;
-    s32 unk28;
-    s32 unk2C;
-    s32 unk30;
-    s32 unk34;
-    s32 unk38;
-    s32 unk3C;
-    s32 unk40;
-    s32 *unk44;
-    s32 unk48;
-    s32 unk4C;
-    s32 unk50;
-    s32 unk54;
-    s32 unk58;
-    s32 unk5C;
-    s32 unk60;
-    s32 unk64;
-    s32 unk68;
-    s32 unk6C;
-    s32 unk70;
-    s32 unk74;
-    s32 unk78;
-    f32 unk7C;
-    f32 unk80;
-    f32 unk84;
-    f32 unk88;
-    f32 unk8C;
-    f32 unk90;
-    f32 unk94[8];
-    f32 unkB4[8];
-    s32 unkD4;
-    s32 unkD8;
-    s32 unkDC;
-    u16 unkE0;
+    s32 *cmd; /* script position */
+    s32 wait;
+    s32 animDelay;
+    s32 loopCount;
+    s32 posTime;
+    s32 colorTime;
+    s32 rotXTime;
+    s32 rotYTime;
+    s32 rotZTime;
+    s32 scaleTime;
+    s32 sizeTime;
+    s32 uvTime;
+    s32 *handle;
+    s32 drawFlags;
+    s32 x;
+    s32 destX;
+    s32 y;
+    s32 destY;
+    s32 color;
+    s32 destColor;
+    s32 w;
+    s32 destW;
+    s32 h;
+    s32 destH;
+    s32 depth;
+    s32 destDepth;
+    f32 rotX;
+    f32 destRotX;
+    f32 rotY;
+    f32 destRotY;
+    f32 rotZ;
+    f32 destRotZ;
+    f32 uv[8];
+    f32 destUv[8];
+    s32 number;
+    s32 digits;
+    s32 text;
+    u16 texId;
     u8 padE2[2];
-    s32 unkE4;
-    u8 unkE8;
-    u8 unkE9;
-    u8 unkEA;
-    u8 unkEB;
-    s32 unkEC;
-    f32 unkF0;
-    f32 unkF4;
-    u16 unkF8;
+    s32 layer;
+    u8 tex;
+    u8 image;
+    u8 palette;
+    u8 texFlags;
+    s32 z;
+    f32 scale;
+    f32 destScale;
+    u16 primFlags;
     u8 padFA[2];
-    f32 unkFC[3];
-    f32 unk108[3];
-    f32 unk114[2];
-    f32 unk11C[2];
-    s32 unk124;
-    s32 unk128;
-    f32 unk12C[4];
-    f32 unk13C[4];
+    f32 pos3d[3];
+    f32 destPos3d[3];
+    f32 size3d[2];
+    f32 destSize3d[2];
+    s32 primTex;
+    s32 primImage;
+    f32 values[4];
+    f32 destValues[4];
 } Obj8008AF5C;
 typedef struct Slot800897FC {
     u8 pad0[0x34];
@@ -540,20 +540,20 @@ s32 obj2dTask(s32 *arg0, u32 arg1) {
     Obj8008AF5C *obj = (Obj8008AF5C *)arg0;
     if (arg1 != 0) {
         if (arg1 & 1) {
-            obj->unk0 = 0xF0;
+            obj->state = 0xF0;
             return 1;
         }
         if (arg1 & 0x40000000) {
-            obj->unk0 = 0xF8;
+            obj->state = 0xF8;
             return 1;
         }
         if (arg1 & 0x80000000) {
-            obj->unk0 = 1;
+            obj->state = 1;
             return 1;
         }
         return 0;
     }
-    switch (obj->unk0) {
+    switch (obj->state) {
     case 0xF2:
     case 0xF3:
     case 0xF4:
@@ -562,42 +562,42 @@ s32 obj2dTask(s32 *arg0, u32 arg1) {
     case 0xF7:
         /* GUESS: needs a statement that compiles to nothing, probably a debug report:
            without it this case's own branch to the exit goes. The argument is unknown. */
-        STATE_REPORT(obj->unk0);
+        STATE_REPORT(obj->state);
         break;
     case 0:
-        obj->unk0 = 1;
+        obj->state = 1;
         break;
     case 1:
-        if (obj->unk14 == NULL) {
+        if (obj->cmd == NULL) {
             return 0;
         }
-        if (pauseState[0] == 0 || (obj->unk4 & 0x100)) {
+        if (pauseState[0] == 0 || (obj->flags & 0x100)) {
             obj2dUpdate(arg0);
         }
-        if (obj->unk4 & 0x10) {
+        if (obj->flags & 0x10) {
             if (!(*(u32 *)((u8 *)dbgOptions + 4) & 4)) {
                 return 0;
             }
-        } else if (obj->unk4 & 0x20) {
+        } else if (obj->flags & 0x20) {
             if (!(*(u32 *)((u8 *)dbgOptions + 4) & 0x10)) {
                 return 0;
             }
         }
-        if (obj->unk4 & 0x10000) {
+        if (obj->flags & 0x10000) {
             return 0;
         }
-        if (obj->unk64 == 0 || obj->unk6C == 0) {
-            if (0.0f == obj->unk114[0] || 0.0f == obj->unk114[1]) {
+        if (obj->w == 0 || obj->h == 0) {
+            if (0.0f == obj->size3d[0] || 0.0f == obj->size3d[1]) {
                 return 0;
             }
         }
         obj2dDraw(arg0);
         break;
     case 0xF0:
-        obj->unk0 = 0xF1;
+        obj->state = 0xF1;
     case 0xF1:
-        *obj->unk44 = 0;
-        obj->unk0 = -1;
+        *obj->handle = 0;
+        obj->state = -1;
         taskDelete(arg0);
         break;
     }
@@ -613,14 +613,14 @@ static inline void setVec4_800897FC(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 
 static inline void send_800897FC(Obj8008AF5C *arg0) {
     gameWork.slot->unk34 = 0xE;
-    gameWork.slot->unk38 = arg0->unkD4;
-    setVec4_800897FC(gameWork.slot->unk48, arg0->unk12C[0], arg0->unk12C[1], arg0->unk12C[2], arg0->unk12C[3]);
+    gameWork.slot->unk38 = arg0->number;
+    setVec4_800897FC(gameWork.slot->unk48, arg0->values[0], arg0->values[1], arg0->values[2], arg0->values[3]);
     taskSendAll(0x100);
 }
 
 /* Where the current jump command leads: its operand is an offset into the script data. */
 static inline s32 *jumpTarget_800897FC(Obj8008AF5C *arg0) {
-    return (s32 *)(arg0->unkC->unk10->unk5C + arg0->unk14[1]);
+    return (s32 *)(arg0->script->unk10->unk5C + arg0->cmd[1]);
 }
 
 /* Half the remaining frames. */
@@ -675,248 +675,248 @@ typedef struct TexCoord800897FC {
 void obj2dUpdate(Obj8008AF5C *arg0) {
     s32 done = 0;
 
-    if (!(arg0->unk4 & 0x8000)) {
-        if (arg0->unk18 == 0) {
+    if (!(arg0->flags & 0x8000)) {
+        if (arg0->wait == 0) {
             while (done == 0) {
-                switch (arg0->unk14[0]) {
+                switch (arg0->cmd[0]) {
                 case 1:
-                    arg0->unk18 = arg0->unk14[1];
-                    arg0->unk14 += 2;
+                    arg0->wait = arg0->cmd[1];
+                    arg0->cmd += 2;
                     done = 1;
                     break;
                 case 8:
-                    arg0->unkEC = arg0->unk14[1];
-                    arg0->unk14 += 2;
+                    arg0->z = arg0->cmd[1];
+                    arg0->cmd += 2;
                     break;
                 case 2:
-                    arg0->unk24 = arg0->unk14[1];
-                    arg0->unk50 = arg0->unk14[2];
-                    arg0->unk58 = arg0->unk14[3];
-                    if (arg0->unk24 == 0) {
-                        arg0->unk4C = arg0->unk50;
-                        arg0->unk54 = arg0->unk58;
+                    arg0->posTime = arg0->cmd[1];
+                    arg0->destX = arg0->cmd[2];
+                    arg0->destY = arg0->cmd[3];
+                    if (arg0->posTime == 0) {
+                        arg0->x = arg0->destX;
+                        arg0->y = arg0->destY;
                     } else {
-                        arg0->unk8 |= 2;
+                        arg0->animFlags |= 2;
                     }
-                    arg0->unk14 += 4;
+                    arg0->cmd += 4;
                     break;
                 case 0x2000000:
-                    arg0->unk24 = arg0->unk14[1];
-                    arg0->unk50 = arg0->unk14[2];
-                    arg0->unk58 = arg0->unk14[3];
-                    if (arg0->unk24 == 0) {
-                        arg0->unk4C = arg0->unk50;
-                        arg0->unk54 = arg0->unk58;
+                    arg0->posTime = arg0->cmd[1];
+                    arg0->destX = arg0->cmd[2];
+                    arg0->destY = arg0->cmd[3];
+                    if (arg0->posTime == 0) {
+                        arg0->x = arg0->destX;
+                        arg0->y = arg0->destY;
                     } else {
-                        arg0->unk8 |= 0x2000000;
+                        arg0->animFlags |= 0x2000000;
                     }
-                    arg0->unk14 += 4;
+                    arg0->cmd += 4;
                     break;
                 case 0x1000:
-                    arg0->unk24 = arg0->unk14[1];
-                    arg0->unk108[0] = ((f32 *)arg0->unk14)[2];
-                    arg0->unk108[1] = ((f32 *)arg0->unk14)[3];
-                    arg0->unk108[2] = ((f32 *)arg0->unk14)[4];
-                    if (arg0->unk24 == 0) {
-                        arg0->unkFC[0] = arg0->unk108[0];
-                        arg0->unkFC[1] = arg0->unk108[1];
-                        arg0->unkFC[2] = arg0->unk108[2];
+                    arg0->posTime = arg0->cmd[1];
+                    arg0->destPos3d[0] = ((f32 *)arg0->cmd)[2];
+                    arg0->destPos3d[1] = ((f32 *)arg0->cmd)[3];
+                    arg0->destPos3d[2] = ((f32 *)arg0->cmd)[4];
+                    if (arg0->posTime == 0) {
+                        arg0->pos3d[0] = arg0->destPos3d[0];
+                        arg0->pos3d[1] = arg0->destPos3d[1];
+                        arg0->pos3d[2] = arg0->destPos3d[2];
                     } else {
-                        arg0->unk8 |= 0x1000;
+                        arg0->animFlags |= 0x1000;
                     }
-                    arg0->unk14 += 5;
+                    arg0->cmd += 5;
                     break;
                 case 0x4000:
-                    arg0->unk24 = arg0->unk14[1];
-                    arg0->unk13C[0] = ((f32 *)arg0->unk14)[2];
-                    arg0->unk13C[1] = ((f32 *)arg0->unk14)[3];
-                    arg0->unk13C[2] = ((f32 *)arg0->unk14)[4];
-                    arg0->unk13C[3] = ((f32 *)arg0->unk14)[5];
-                    if (arg0->unk24 == 0) {
-                        setVec4_800897FC(arg0->unk12C, arg0->unk13C[0], arg0->unk13C[1], arg0->unk13C[2], arg0->unk13C[3]);
+                    arg0->posTime = arg0->cmd[1];
+                    arg0->destValues[0] = ((f32 *)arg0->cmd)[2];
+                    arg0->destValues[1] = ((f32 *)arg0->cmd)[3];
+                    arg0->destValues[2] = ((f32 *)arg0->cmd)[4];
+                    arg0->destValues[3] = ((f32 *)arg0->cmd)[5];
+                    if (arg0->posTime == 0) {
+                        setVec4_800897FC(arg0->values, arg0->destValues[0], arg0->destValues[1], arg0->destValues[2], arg0->destValues[3]);
                         send_800897FC(arg0);
                     } else {
-                        arg0->unk8 |= 0x4000;
+                        arg0->animFlags |= 0x4000;
                     }
-                    arg0->unk14 += 6;
+                    arg0->cmd += 6;
                     break;
                 case 4:
-                    arg0->unk28 = arg0->unk14[1];
-                    arg0->unk60 = arg0->unk14[2];
-                    if (arg0->unk28 == 0) {
-                        arg0->unk5C = arg0->unk60;
+                    arg0->colorTime = arg0->cmd[1];
+                    arg0->destColor = arg0->cmd[2];
+                    if (arg0->colorTime == 0) {
+                        arg0->color = arg0->destColor;
                     } else {
-                        arg0->unk8 |= 4;
+                        arg0->animFlags |= 4;
                     }
-                    arg0->unk14 += 3;
+                    arg0->cmd += 3;
                     break;
                 case 0x8000:
-                    arg0->unk28 = arg0->unk14[1];
-                    arg0->unk60 = (arg0->unk5C & ~0xFF) + (arg0->unk14[2] & 0xFF);
-                    if (arg0->unk28 == 0) {
-                        arg0->unk5C = arg0->unk60;
+                    arg0->colorTime = arg0->cmd[1];
+                    arg0->destColor = (arg0->color & ~0xFF) + (arg0->cmd[2] & 0xFF);
+                    if (arg0->colorTime == 0) {
+                        arg0->color = arg0->destColor;
                     } else {
-                        arg0->unk8 |= 4;
+                        arg0->animFlags |= 4;
                     }
-                    arg0->unk14 += 3;
+                    arg0->cmd += 3;
                     break;
                 case 0x400000:
-                    arg0->unk2C = arg0->unk14[1];
-                    arg0->unk80 = ((f32 *)arg0->unk14)[2];
-                    if (arg0->unk2C == 0) {
-                        arg0->unk7C = arg0->unk80;
+                    arg0->rotXTime = arg0->cmd[1];
+                    arg0->destRotX = ((f32 *)arg0->cmd)[2];
+                    if (arg0->rotXTime == 0) {
+                        arg0->rotX = arg0->destRotX;
                     } else {
-                        arg0->unk8 |= 0x400000;
+                        arg0->animFlags |= 0x400000;
                     }
-                    arg0->unk14 += 3;
+                    arg0->cmd += 3;
                     break;
                 case 0x800000:
-                    arg0->unk30 = arg0->unk14[1];
-                    arg0->unk88 = ((f32 *)arg0->unk14)[2];
-                    if (arg0->unk30 == 0) {
-                        arg0->unk84 = arg0->unk88;
+                    arg0->rotYTime = arg0->cmd[1];
+                    arg0->destRotY = ((f32 *)arg0->cmd)[2];
+                    if (arg0->rotYTime == 0) {
+                        arg0->rotY = arg0->destRotY;
                     } else {
-                        arg0->unk8 |= 0x800000;
+                        arg0->animFlags |= 0x800000;
                     }
-                    arg0->unk14 += 3;
+                    arg0->cmd += 3;
                     break;
                 case 0x1000000:
-                    arg0->unk34 = arg0->unk14[1];
-                    arg0->unk90 = ((f32 *)arg0->unk14)[2];
-                    if (arg0->unk34 == 0) {
-                        arg0->unk8C = arg0->unk90;
+                    arg0->rotZTime = arg0->cmd[1];
+                    arg0->destRotZ = ((f32 *)arg0->cmd)[2];
+                    if (arg0->rotZTime == 0) {
+                        arg0->rotZ = arg0->destRotZ;
                     } else {
-                        arg0->unk8 |= 0x1000000;
+                        arg0->animFlags |= 0x1000000;
                     }
-                    arg0->unk14 += 3;
+                    arg0->cmd += 3;
                     break;
                 case 0x10:
-                    arg0->unk38 = arg0->unk14[1];
-                    arg0->unkF4 = ((f32 *)arg0->unk14)[2];
-                    if (arg0->unk38 == 0) {
-                        arg0->unkF0 = arg0->unkF4;
+                    arg0->scaleTime = arg0->cmd[1];
+                    arg0->destScale = ((f32 *)arg0->cmd)[2];
+                    if (arg0->scaleTime == 0) {
+                        arg0->scale = arg0->destScale;
                     } else {
-                        arg0->unk8 |= 0x10;
+                        arg0->animFlags |= 0x10;
                     }
-                    arg0->unk14 += 3;
+                    arg0->cmd += 3;
                     break;
                 case 0x20:
-                    arg0->unk3C = arg0->unk14[1];
-                    arg0->unk68 = arg0->unk14[2];
-                    arg0->unk70 = arg0->unk14[3];
-                    arg0->unk78 = arg0->unk14[4];
-                    if (arg0->unk3C == 0) {
-                        arg0->unk64 = arg0->unk68;
-                        arg0->unk6C = arg0->unk70;
-                        arg0->unk74 = arg0->unk78;
+                    arg0->sizeTime = arg0->cmd[1];
+                    arg0->destW = arg0->cmd[2];
+                    arg0->destH = arg0->cmd[3];
+                    arg0->destDepth = arg0->cmd[4];
+                    if (arg0->sizeTime == 0) {
+                        arg0->w = arg0->destW;
+                        arg0->h = arg0->destH;
+                        arg0->depth = arg0->destDepth;
                     } else {
-                        arg0->unk8 |= 0x20;
+                        arg0->animFlags |= 0x20;
                     }
-                    arg0->unk14 += 5;
+                    arg0->cmd += 5;
                     break;
                 case 0x2000:
-                    arg0->unk3C = arg0->unk14[1];
-                    arg0->unk11C[0] = ((f32 *)arg0->unk14)[2];
-                    arg0->unk11C[1] = ((f32 *)arg0->unk14)[3];
-                    if (arg0->unk3C == 0) {
-                        arg0->unk114[0] = arg0->unk11C[0];
-                        arg0->unk114[1] = arg0->unk11C[1];
+                    arg0->sizeTime = arg0->cmd[1];
+                    arg0->destSize3d[0] = ((f32 *)arg0->cmd)[2];
+                    arg0->destSize3d[1] = ((f32 *)arg0->cmd)[3];
+                    if (arg0->sizeTime == 0) {
+                        arg0->size3d[0] = arg0->destSize3d[0];
+                        arg0->size3d[1] = arg0->destSize3d[1];
                     } else {
-                        arg0->unk8 |= 0x2000;
+                        arg0->animFlags |= 0x2000;
                     }
-                    arg0->unk14 += 4;
+                    arg0->cmd += 4;
                     break;
                 case 0x40:
-                    arg0->unk40 = arg0->unk14[1];
-                    arg0->unkB4[0] = ((f32 *)arg0->unk14)[2];
-                    arg0->unkB4[1] = ((f32 *)arg0->unk14)[3];
-                    arg0->unkB4[2] = ((f32 *)arg0->unk14)[4];
-                    arg0->unkB4[3] = ((f32 *)arg0->unk14)[5];
-                    arg0->unkB4[4] = ((f32 *)arg0->unk14)[6];
-                    arg0->unkB4[5] = ((f32 *)arg0->unk14)[7];
-                    arg0->unkB4[6] = ((f32 *)arg0->unk14)[8];
-                    arg0->unkB4[7] = ((f32 *)arg0->unk14)[9];
-                    if (arg0->unk40 == 0) {
-                        arg0->unk94[0] = arg0->unkB4[0];
-                        arg0->unk94[1] = arg0->unkB4[1];
-                        arg0->unk94[2] = arg0->unkB4[2];
-                        arg0->unk94[3] = arg0->unkB4[3];
-                        arg0->unk94[4] = arg0->unkB4[4];
-                        arg0->unk94[5] = arg0->unkB4[5];
-                        arg0->unk94[6] = arg0->unkB4[6];
-                        arg0->unk94[7] = arg0->unkB4[7];
+                    arg0->uvTime = arg0->cmd[1];
+                    arg0->destUv[0] = ((f32 *)arg0->cmd)[2];
+                    arg0->destUv[1] = ((f32 *)arg0->cmd)[3];
+                    arg0->destUv[2] = ((f32 *)arg0->cmd)[4];
+                    arg0->destUv[3] = ((f32 *)arg0->cmd)[5];
+                    arg0->destUv[4] = ((f32 *)arg0->cmd)[6];
+                    arg0->destUv[5] = ((f32 *)arg0->cmd)[7];
+                    arg0->destUv[6] = ((f32 *)arg0->cmd)[8];
+                    arg0->destUv[7] = ((f32 *)arg0->cmd)[9];
+                    if (arg0->uvTime == 0) {
+                        arg0->uv[0] = arg0->destUv[0];
+                        arg0->uv[1] = arg0->destUv[1];
+                        arg0->uv[2] = arg0->destUv[2];
+                        arg0->uv[3] = arg0->destUv[3];
+                        arg0->uv[4] = arg0->destUv[4];
+                        arg0->uv[5] = arg0->destUv[5];
+                        arg0->uv[6] = arg0->destUv[6];
+                        arg0->uv[7] = arg0->destUv[7];
                     } else {
-                        arg0->unk8 |= 0x40;
+                        arg0->animFlags |= 0x40;
                     }
-                    arg0->unk48 |= 0x1000;
-                    arg0->unk14 += 10;
+                    arg0->drawFlags |= 0x1000;
+                    arg0->cmd += 10;
                     break;
                 case 0x80:
-                    arg0->unk14++;
-                    arg0->unkDC = (s32)arg0->unk14;
+                    arg0->cmd++;
+                    arg0->text = (s32)arg0->cmd;
                     while (1) {
-                        if (!(*arg0->unk14 & 0xFF) || !(*arg0->unk14 & 0xFF00) || !(*arg0->unk14 & 0xFF0000) || !(*arg0->unk14 & 0xFF000000)) {
+                        if (!(*arg0->cmd & 0xFF) || !(*arg0->cmd & 0xFF00) || !(*arg0->cmd & 0xFF0000) || !(*arg0->cmd & 0xFF000000)) {
                             break;
                         }
-                        arg0->unk14++;
+                        arg0->cmd++;
                     }
-                    arg0->unk14++;
+                    arg0->cmd++;
                     break;
                 case 0x100:
-                    if (--arg0->unk20 <= 0) {
-                        arg0->unk14 += 2;
+                    if (--arg0->loopCount <= 0) {
+                        arg0->cmd += 2;
                     } else {
-                        arg0->unk14 = jumpTarget_800897FC(arg0);
+                        arg0->cmd = jumpTarget_800897FC(arg0);
                     }
                     break;
                 case 0x200:
-                    arg0->unkE4 = arg0->unk14[1];
-                    arg0->unk14 += 2;
+                    arg0->layer = arg0->cmd[1];
+                    arg0->cmd += 2;
                     break;
                 case 0x400:
-                    arg0->unkE8 = arg0->unk14[1];
-                    arg0->unkE9 = arg0->unk14[2];
-                    arg0->unkEA = arg0->unk14[3];
-                    arg0->unk14 += 4;
+                    arg0->tex = arg0->cmd[1];
+                    arg0->image = arg0->cmd[2];
+                    arg0->palette = arg0->cmd[3];
+                    arg0->cmd += 4;
                     break;
                 case 0x800:
-                    arg0->unkEB = arg0->unk14[1];
-                    arg0->unk14 += 2;
+                    arg0->texFlags = arg0->cmd[1];
+                    arg0->cmd += 2;
                     break;
                 case 0x10000:
-                    arg0->unk4 |= arg0->unk14[1];
-                    arg0->unk14 += 2;
+                    arg0->flags |= arg0->cmd[1];
+                    arg0->cmd += 2;
                     break;
                 case 0x20000:
-                    arg0->unk4 &= ~arg0->unk14[1];
-                    arg0->unk14 += 2;
+                    arg0->flags &= ~arg0->cmd[1];
+                    arg0->cmd += 2;
                     break;
                 case 0x40000:
-                    arg0->unk48 |= arg0->unk14[1];
-                    arg0->unk14 += 2;
+                    arg0->drawFlags |= arg0->cmd[1];
+                    arg0->cmd += 2;
                     break;
                 case 0x80000:
-                    arg0->unk48 &= ~arg0->unk14[1];
-                    arg0->unk14 += 2;
+                    arg0->drawFlags &= ~arg0->cmd[1];
+                    arg0->cmd += 2;
                     break;
                 case 0x100000:
-                    arg0->unk20 = arg0->unk14[1];
-                    arg0->unk14 += 2;
+                    arg0->loopCount = arg0->cmd[1];
+                    arg0->cmd += 2;
                     break;
                 case 0x200000:
-                    arg0->unk14 = jumpTarget_800897FC(arg0);
+                    arg0->cmd = jumpTarget_800897FC(arg0);
                     break;
                 case 0x4000000:
-                    sndRequest(0x300, arg0->unk14[1], 0x7F00, arg0->unk14[2]);
-                    arg0->unk14 += 3;
+                    sndRequest(0x300, arg0->cmd[1], 0x7F00, arg0->cmd[2]);
+                    arg0->cmd += 3;
                     break;
                 case 0x40000000:
-                    arg0->unk4 |= 0x8000;
-                    arg0->unk14++;
+                    arg0->flags |= 0x8000;
+                    arg0->cmd++;
                     done = 1;
                     break;
                 case 0x80000000:
-                    arg0->unk0 = 0xF0;
+                    arg0->state = 0xF0;
                     done = 1;
                     break;
                 default:
@@ -925,69 +925,69 @@ void obj2dUpdate(Obj8008AF5C *arg0) {
                 }
             }
         } else {
-            arg0->unk18--;
+            arg0->wait--;
         }
     }
 
-    if (arg0->unk8 == 0) {
+    if (arg0->animFlags == 0) {
         return;
     }
-    if (arg0->unk1C != 0) {
-        arg0->unk1C--;
+    if (arg0->animDelay != 0) {
+        arg0->animDelay--;
         return;
     }
-    if (arg0->unk8 & 2) {
+    if (arg0->animFlags & 2) {
         s32 i;
-        s32 *v = &arg0->unk4C;
+        s32 *v = &arg0->x;
         for (i = 0; i < 2; i++) {
             s32 *cur = v;
             s32 *dst = v + 1;
-            STEP_800897FC(cur, dst, arg0->unk24);
+            STEP_800897FC(cur, dst, arg0->posTime);
             v += 2;
         }
-        arg0->unk24--;
-        if (arg0->unk24 <= 0) {
-            arg0->unk4C = arg0->unk50;
-            arg0->unk54 = arg0->unk58;
-            arg0->unk8 &= ~2;
+        arg0->posTime--;
+        if (arg0->posTime <= 0) {
+            arg0->x = arg0->destX;
+            arg0->y = arg0->destY;
+            arg0->animFlags &= ~2;
         }
     }
-    if (arg0->unk8 & 0x2000000) {
+    if (arg0->animFlags & 0x2000000) {
         s32 i;
-        s32 *v = &arg0->unk4C;
+        s32 *v = &arg0->x;
         for (i = 0; i < 2; i++) {
             s32 *cur = v;
             s32 *dst = v + 1;
-            stepHalf_800897FC(cur, dst, arg0->unk24);
+            stepHalf_800897FC(cur, dst, arg0->posTime);
             v += 2;
         }
-        arg0->unk24--;
-        if (arg0->unk24 <= 0) {
-            arg0->unk4C = arg0->unk50;
-            arg0->unk54 = arg0->unk58;
-            arg0->unk8 &= ~0x2000000;
+        arg0->posTime--;
+        if (arg0->posTime <= 0) {
+            arg0->x = arg0->destX;
+            arg0->y = arg0->destY;
+            arg0->animFlags &= ~0x2000000;
         }
     }
-    if (arg0->unk8 & 0x1000) {
+    if (arg0->animFlags & 0x1000) {
         s32 i;
-        f32 *v = arg0->unkFC;
+        f32 *v = arg0->pos3d;
         for (i = 0; i < 3; i++) {
             f32 *cur = v;
             f32 *dst = v + 3;
             cur += i;
             dst += i;
-            STEP_TO(f32, cur, dst, arg0->unk24);
+            STEP_TO(f32, cur, dst, arg0->posTime);
         }
-        arg0->unk24--;
-        if (arg0->unk24 <= 0) {
-            arg0->unkFC[0] = arg0->unk108[0];
-            arg0->unkFC[1] = arg0->unk108[1];
-            arg0->unkFC[2] = arg0->unk108[2];
-            arg0->unk8 &= ~0x1000;
+        arg0->posTime--;
+        if (arg0->posTime <= 0) {
+            arg0->pos3d[0] = arg0->destPos3d[0];
+            arg0->pos3d[1] = arg0->destPos3d[1];
+            arg0->pos3d[2] = arg0->destPos3d[2];
+            arg0->animFlags &= ~0x1000;
         }
     }
-    if (arg0->unk8 & 0x4000) {
-        f32 *v = arg0->unk12C;
+    if (arg0->animFlags & 0x4000) {
+        f32 *v = arg0->values;
         f32 *cur;
         f32 *dst;
         s32 i;
@@ -996,123 +996,123 @@ void obj2dUpdate(Obj8008AF5C *arg0) {
             dst = v + 4;
             cur += i;
             dst += i;
-            STEP_TO(f32, cur, dst, arg0->unk24);
+            STEP_TO(f32, cur, dst, arg0->posTime);
         }
-        arg0->unk24--;
-        if (arg0->unk24 <= 0) {
-            setVec4_800897FC(arg0->unk12C, arg0->unk13C[0], arg0->unk13C[1], arg0->unk13C[2], arg0->unk13C[3]);
-            arg0->unk8 &= ~0x4000;
+        arg0->posTime--;
+        if (arg0->posTime <= 0) {
+            setVec4_800897FC(arg0->values, arg0->destValues[0], arg0->destValues[1], arg0->destValues[2], arg0->destValues[3]);
+            arg0->animFlags &= ~0x4000;
         }
         send_800897FC(arg0);
     }
-    if (arg0->unk8 & 4) {
+    if (arg0->animFlags & 4) {
         s32 i;
-        u8 *cur = (u8 *)&arg0->unk5C;
-        u8 *dst = (u8 *)&arg0->unk60;
+        u8 *cur = (u8 *)&arg0->color;
+        u8 *dst = (u8 *)&arg0->destColor;
         for (i = 0; i < 4; i++) {
-            STEP_800897FC(&cur[i], &dst[i], arg0->unk28);
+            STEP_800897FC(&cur[i], &dst[i], arg0->colorTime);
         }
-        arg0->unk28--;
-        if (arg0->unk28 <= 0) {
-            arg0->unk5C = arg0->unk60;
-            arg0->unk8 &= ~4;
-        }
-    }
-    if (arg0->unk8 & 0x400000) {
-        f32 *cur = &arg0->unk7C;
-        f32 *dst = &arg0->unk80;
-        STEP_800897FC(cur, dst, arg0->unk2C);
-        arg0->unk2C--;
-        if (arg0->unk2C <= 0) {
-            arg0->unk7C = arg0->unk80;
-            arg0->unk8 &= ~0x400000;
+        arg0->colorTime--;
+        if (arg0->colorTime <= 0) {
+            arg0->color = arg0->destColor;
+            arg0->animFlags &= ~4;
         }
     }
-    if (arg0->unk8 & 0x800000) {
-        f32 *cur = &arg0->unk84;
-        f32 *dst = &arg0->unk88;
-        STEP_800897FC(cur, dst, arg0->unk30);
-        arg0->unk30--;
-        if (arg0->unk30 <= 0) {
-            arg0->unk84 = arg0->unk88;
-            arg0->unk8 &= ~0x800000;
+    if (arg0->animFlags & 0x400000) {
+        f32 *cur = &arg0->rotX;
+        f32 *dst = &arg0->destRotX;
+        STEP_800897FC(cur, dst, arg0->rotXTime);
+        arg0->rotXTime--;
+        if (arg0->rotXTime <= 0) {
+            arg0->rotX = arg0->destRotX;
+            arg0->animFlags &= ~0x400000;
         }
     }
-    if (arg0->unk8 & 0x1000000) {
-        f32 *cur = &arg0->unk8C;
-        f32 *dst = &arg0->unk90;
-        STEP_800897FC(cur, dst, arg0->unk34);
-        arg0->unk34--;
-        if (arg0->unk34 <= 0) {
-            arg0->unk8C = arg0->unk90;
-            arg0->unk8 &= ~0x1000000;
+    if (arg0->animFlags & 0x800000) {
+        f32 *cur = &arg0->rotY;
+        f32 *dst = &arg0->destRotY;
+        STEP_800897FC(cur, dst, arg0->rotYTime);
+        arg0->rotYTime--;
+        if (arg0->rotYTime <= 0) {
+            arg0->rotY = arg0->destRotY;
+            arg0->animFlags &= ~0x800000;
         }
     }
-    if (arg0->unk8 & 0x10) {
-        f32 *cur = &arg0->unkF0;
-        f32 *dst = &arg0->unkF4;
-        STEP_800897FC(cur, dst, arg0->unk38);
-        arg0->unk38--;
-        if (arg0->unk38 <= 0) {
-            arg0->unkF0 = arg0->unkF4;
-            arg0->unk8 &= ~0x10;
+    if (arg0->animFlags & 0x1000000) {
+        f32 *cur = &arg0->rotZ;
+        f32 *dst = &arg0->destRotZ;
+        STEP_800897FC(cur, dst, arg0->rotZTime);
+        arg0->rotZTime--;
+        if (arg0->rotZTime <= 0) {
+            arg0->rotZ = arg0->destRotZ;
+            arg0->animFlags &= ~0x1000000;
         }
     }
-    if (arg0->unk8 & 0x20) {
+    if (arg0->animFlags & 0x10) {
+        f32 *cur = &arg0->scale;
+        f32 *dst = &arg0->destScale;
+        STEP_800897FC(cur, dst, arg0->scaleTime);
+        arg0->scaleTime--;
+        if (arg0->scaleTime <= 0) {
+            arg0->scale = arg0->destScale;
+            arg0->animFlags &= ~0x10;
+        }
+    }
+    if (arg0->animFlags & 0x20) {
         s32 i;
-        s32 *v = &arg0->unk64;
+        s32 *v = &arg0->w;
         for (i = 0; i < 3; i++) {
             s32 *cur = v;
             s32 *dst = v + 1;
-            STEP_800897FC(cur, dst, arg0->unk3C);
+            STEP_800897FC(cur, dst, arg0->sizeTime);
             v += 2;
         }
-        arg0->unk3C--;
-        if (arg0->unk3C <= 0) {
-            arg0->unk64 = arg0->unk68;
-            arg0->unk6C = arg0->unk70;
-            arg0->unk74 = arg0->unk78;
-            arg0->unk8 &= ~0x20;
+        arg0->sizeTime--;
+        if (arg0->sizeTime <= 0) {
+            arg0->w = arg0->destW;
+            arg0->h = arg0->destH;
+            arg0->depth = arg0->destDepth;
+            arg0->animFlags &= ~0x20;
         }
     }
-    if (arg0->unk8 & 0x2000) {
+    if (arg0->animFlags & 0x2000) {
         s32 i;
-        f32 *v = arg0->unk114;
+        f32 *v = arg0->size3d;
         for (i = 0; i < 2; i++) {
             f32 *cur = v;
             f32 *dst = v + 2;
             cur += i;
             dst += i;
-            STEP_TO(f32, cur, dst, arg0->unk3C);
+            STEP_TO(f32, cur, dst, arg0->sizeTime);
         }
-        arg0->unk3C--;
-        if (arg0->unk3C <= 0) {
-            arg0->unk114[0] = arg0->unk11C[0];
-            arg0->unk114[1] = arg0->unk11C[1];
-            arg0->unk8 &= ~0x2000;
+        arg0->sizeTime--;
+        if (arg0->sizeTime <= 0) {
+            arg0->size3d[0] = arg0->destSize3d[0];
+            arg0->size3d[1] = arg0->destSize3d[1];
+            arg0->animFlags &= ~0x2000;
         }
     }
-    if (arg0->unk8 & 0x40) {
+    if (arg0->animFlags & 0x40) {
         s32 i;
-        TexCoord800897FC *cur = (TexCoord800897FC *)arg0->unk94;
-        TexCoord800897FC *dst = (TexCoord800897FC *)arg0->unkB4;
+        TexCoord800897FC *cur = (TexCoord800897FC *)arg0->uv;
+        TexCoord800897FC *dst = (TexCoord800897FC *)arg0->destUv;
         for (i = 0; i < 4; i++) {
-            STEP_800897FC(&cur->u, &dst->u, arg0->unk40);
-            STEP_800897FC(&cur->v, &dst->v, arg0->unk40);
+            STEP_800897FC(&cur->u, &dst->u, arg0->uvTime);
+            STEP_800897FC(&cur->v, &dst->v, arg0->uvTime);
             cur++;
             dst++;
         }
-        arg0->unk40--;
-        if (arg0->unk40 <= 0) {
-            arg0->unk94[0] = arg0->unkB4[0];
-            arg0->unk94[1] = arg0->unkB4[1];
-            arg0->unk94[2] = arg0->unkB4[2];
-            arg0->unk94[3] = arg0->unkB4[3];
-            arg0->unk94[4] = arg0->unkB4[4];
-            arg0->unk94[5] = arg0->unkB4[5];
-            arg0->unk94[6] = arg0->unkB4[6];
-            arg0->unk94[7] = arg0->unkB4[7];
-            arg0->unk8 &= ~0x40;
+        arg0->uvTime--;
+        if (arg0->uvTime <= 0) {
+            arg0->uv[0] = arg0->destUv[0];
+            arg0->uv[1] = arg0->destUv[1];
+            arg0->uv[2] = arg0->destUv[2];
+            arg0->uv[3] = arg0->destUv[3];
+            arg0->uv[4] = arg0->destUv[4];
+            arg0->uv[5] = arg0->destUv[5];
+            arg0->uv[6] = arg0->destUv[6];
+            arg0->uv[7] = arg0->destUv[7];
+            arg0->animFlags &= ~0x40;
         }
     }
 }
@@ -1140,48 +1140,48 @@ void obj2dDraw(void *p) {
     extern void textPutFlagsAnd(s32);
     extern void textPutFlagsOr(s32);
     extern void primAddSprite(u16, void *, void *, s32, s32, s32, void *, u16, f32);
-    switch (arg0->unk4 & 0x7F) {
+    switch (arg0->flags & 0x7F) {
     case 1:
-        textPutPos(arg0->unk4C >> 16, arg0->unk54 >> 16);
-        textPutSizeDepth(arg0->unk64, arg0->unk6C, arg0->unk74);
-        textPutColor(arg0->unk5C);
-        textPutFlagsOr(arg0->unk48);
-        textPutStringPtr(arg0->unkDC);
-        textPutFlagsAnd(~arg0->unk48);
+        textPutPos(arg0->x >> 16, arg0->y >> 16);
+        textPutSizeDepth(arg0->w, arg0->h, arg0->depth);
+        textPutColor(arg0->color);
+        textPutFlagsOr(arg0->drawFlags);
+        textPutStringPtr(arg0->text);
+        textPutFlagsAnd(~arg0->drawFlags);
         break;
     case 2:
-        textPutPos(arg0->unk4C >> 16, arg0->unk54 >> 16);
-        textPutSizeDepth(arg0->unk64, arg0->unk6C, arg0->unk74);
-        textPutColor(arg0->unk5C);
-        textPutFlagsOr(arg0->unk48);
-        textPutNumber(arg0->unkD4, arg0->unkD8);
-        textPutFlagsAnd(~arg0->unk48);
+        textPutPos(arg0->x >> 16, arg0->y >> 16);
+        textPutSizeDepth(arg0->w, arg0->h, arg0->depth);
+        textPutColor(arg0->color);
+        textPutFlagsOr(arg0->drawFlags);
+        textPutNumber(arg0->number, arg0->digits);
+        textPutFlagsAnd(~arg0->drawFlags);
         break;
     case 0x80:
         break;
     case 0x10:
     case 0x20:
-        if (arg0->unk4 & 0x20000) {
-            spriteBeginCentered(arg0->unkE0, arg0->unkE4);
+        if (arg0->flags & 0x20000) {
+            spriteBeginCentered(arg0->texId, arg0->layer);
         } else {
-            spriteBegin(arg0->unkE0, arg0->unkE4);
+            spriteBegin(arg0->texId, arg0->layer);
         }
-        spriteCurSetTex(arg0->unkE8, arg0->unkE9, arg0->unkEA);
-        spriteCurSetTexFlags(arg0->unkEB);
-        spriteCurSetPos(arg0->unk4C / 65536, arg0->unk54 / 65536);
-        spriteCurSetSize(arg0->unk64, arg0->unk6C);
-        spriteCurSetZ(arg0->unkEC);
-        spriteCurSetColor(arg0->unk5C);
-        spriteCurSetScale(arg0->unkF0);
-        spriteCurSetRot(arg0->unk7C, 0x200);
-        spriteCurSetRot(arg0->unk84, 0x400);
-        spriteCurSetRot(arg0->unk8C, 0x800);
-        spriteCurSetUV(arg0->unk94);
-        spriteCurFlagsOr(arg0->unk48);
+        spriteCurSetTex(arg0->tex, arg0->image, arg0->palette);
+        spriteCurSetTexFlags(arg0->texFlags);
+        spriteCurSetPos(arg0->x / 65536, arg0->y / 65536);
+        spriteCurSetSize(arg0->w, arg0->h);
+        spriteCurSetZ(arg0->z);
+        spriteCurSetColor(arg0->color);
+        spriteCurSetScale(arg0->scale);
+        spriteCurSetRot(arg0->rotX, 0x200);
+        spriteCurSetRot(arg0->rotY, 0x400);
+        spriteCurSetRot(arg0->rotZ, 0x800);
+        spriteCurSetUV(arg0->uv);
+        spriteCurFlagsOr(arg0->drawFlags);
         spriteCurClear();
         break;
     case 0x40:
-        primAddSprite(arg0->unkF8, arg0->unkFC, arg0->unk114, arg0->unk5C, arg0->unk124, arg0->unk128, arg0->unk94, arg0->unk48, arg0->unk8C);
+        primAddSprite(arg0->primFlags, arg0->pos3d, arg0->size3d, arg0->color, arg0->primTex, arg0->primImage, arg0->uv, arg0->drawFlags, arg0->rotZ);
         break;
     }
 }

@@ -2,7 +2,7 @@
 #include "common.h"
 
 typedef struct { u16 f[25]; } Rec64130;
-typedef struct O65 { u8 pad0[4]; u32 f4; u32 f8; u8 pad0C[0x18]; s32 f24; s32 f28; u8 pad2C[0x10]; s32 f3C; s32 f40; u8 pad44[8]; s32 f4C; s32 f50; s32 f54; s32 f58; s32 f5C; s32 f60; s32 f64; s32 f68; s32 f6C; s32 f70; u8 pad74[0x40]; f32 fB4; f32 fB8; f32 fBC; f32 fC0; f32 fC4; f32 fC8; f32 fCC; f32 fD0; u8 padD4[8]; char *fDC; u8 padE0[9]; u8 fE9; } O65;
+typedef struct O65 { u8 pad0[4]; u32 flags; u32 animFlags; u8 pad0C[0x18]; s32 posTime; s32 colorTime; u8 pad2C[0x10]; s32 sizeTime; s32 uvTime; u8 pad44[8]; s32 x; s32 destX; s32 y; s32 destY; s32 color; s32 destColor; s32 w; s32 destW; s32 h; s32 destH; u8 pad74[0x40]; f32 destU0; f32 destV0; f32 destU1; f32 destV1; f32 destU2; f32 destV2; f32 destU3; f32 destV3; u8 padD4[8]; char *text; u8 padE0[9]; u8 image; } O65;
 /* per-character record: wins[n] counts the wins against character n */
 typedef struct CharRecord { u16 unk0[7]; u16 wins[18]; } CharRecord;
 /* one row of a ranking table (rankingGetEntry) */
@@ -120,9 +120,9 @@ typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Ob
 typedef struct GStPlayer { u8 pad0[0x4C]; u16 f4C; u8 pad4E[0x170 - 0x4E]; } GStPlayer;
 typedef struct GStObj { u8 pad0[0x10]; s32 f10; } GStObj;
 typedef struct GSt {
-    s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54;
+    s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax;
     GStPlayer players[2]; /* start is a GUESS, stride 0x170 is not */
-    u8 pad338[0x668 - 0x338]; GStObj *f668[2];
+    u8 pad338[0x668 - 0x338]; GStObj *chrs[2];
 } GSt;
 extern GSt gameWork;
 /* one entry per player */
@@ -194,8 +194,8 @@ static inline void swapRecords(CharRecord *rec, int a, int b) {
 
 /* set an item's text and show it */
 static inline void setItemText(O65 *o, char *str) {
-    o->fDC = str;
-    o->f4 &= ~0x10000;
+    o->text = str;
+    o->flags &= ~0x10000;
 }
 
 
@@ -223,15 +223,15 @@ static inline s32 placeSlots(O65 **items, s32 first, Lbl80178CE8 *tbl) {
         sel = wrapSlot(sel);
         if (sel == 0 || SLOT_HIDDEN(sel, UNLOCKS)) continue;
         o = items[sel];
-        o->f50 = *pos;
-        o->f58 = o->f54;
-        o->f60 = (o->f5C & ~0xFF) + *alpha;
-        o->f24 = o->f28 = 4;
-        o->f8 |= 6;
+        o->destX = *pos;
+        o->destY = o->y;
+        o->destColor = (o->color & ~0xFF) + *alpha;
+        o->posTime = o->colorTime = 4;
+        o->animFlags |= 6;
         if (*show != 0) {
-            o->f4 &= ~0x10000;
+            o->flags &= ~0x10000;
         } else {
-            o->f4 |= 0x10000;
+            o->flags |= 0x10000;
         }
     }
     return 0;

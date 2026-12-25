@@ -3,7 +3,7 @@
 
 s32 sndRequest(s32, s32, s32, s32);
 void gaugeSetMax(char *, int);
-typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
+typedef struct GSt { s32 pad0[4]; s32 mode; u8 pad14[0x40]; s32 playerMax; } GSt;
 extern GSt gameWork;
 extern s32 dbgPrintf(const char *, ...);
 extern u8 sysWork[];
