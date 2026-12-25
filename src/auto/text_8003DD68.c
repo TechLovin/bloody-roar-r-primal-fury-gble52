@@ -58,7 +58,7 @@ static inline void cp8003F018r(void *dst, void *src, u32 n) {
 void fn_800415A8(void *);
 void fn_800415C4(void *);
 void fn_80041500(u8 *);
-void fn_8008E238(s32 arg0);
+void seSetModelSounds(s32 arg0);
 typedef struct { u8 pad0[0x48]; void *p48; u8 pad1[0x2C]; void *p78; u8 pad2[0x2C]; void *pA8; u8 pad3[0x2C]; void *pD8; } FnObjA;
 typedef struct { u8 pad0[0x10]; void *p10; void *p14; void *p18; void *p1C; void *p20; void *p24; u8 pad1[0x84]; f32 fAC; } FnObjB;
 typedef struct { u8 pad[0xA0]; struct { u32 v, b, c; } ent[1]; } R_8004082C;
@@ -528,7 +528,7 @@ void fn_8003E6FC(s32 idx, s32 a, s32 unused, s32 b) {
 #undef memcpy
 
 void fn_8003E984(FnObjA *a, FnObjA *b, FnObjB *c) {
-    fn_8008E238(-1);
+    seSetModelSounds(-1);
     if (a != NULL) {
         if (a->p48 != NULL) fn_80011864(a->p48);
         if (a->p78 != NULL) fn_80011864(a->p78);
@@ -554,7 +554,7 @@ void fn_8003E984(FnObjA *a, FnObjA *b, FnObjB *c) {
         if (c->p20 != NULL) fn_80011864(c->p20);
         if (c->p24 != NULL) fn_80011864(c->p24);
     }
-    fn_8008E238(0);
+    seSetModelSounds(0);
 }
 
 s32 fn_8003EAFC(s32 idx, s32 unused) {

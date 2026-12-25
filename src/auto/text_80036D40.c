@@ -77,7 +77,7 @@ extern char lbl_801FE05C;
 
 #define lbl_801FE05C (&lbl_801FE05C)
 
-void fn_80036D40(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5) {
+void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5) {
     extern s32 sprintf(char *s, const char *fmt, ...);
     extern void strcat(char *, char *);
     char *str = lbl_8017E538;
@@ -748,7 +748,7 @@ s32 fn_80038740(char *p, u16 cmd) {
         }
         break;
     case 0x1ff:
-        fn_80036D40(buf, *(s16 *)(p + 0x28), *(s16 *)(p + 0x2a), *(s16 *)(p + 0x2e), *(s16 *)(p + 0x2c), &lbl_801FE0D4);
+        assetMakePath(buf, *(s16 *)(p + 0x28), *(s16 *)(p + 0x2a), *(s16 *)(p + 0x2e), *(s16 *)(p + 0x2c), &lbl_801FE0D4);
         dbgPrintf(s + 0x4f4, buf);
         break;
     default:

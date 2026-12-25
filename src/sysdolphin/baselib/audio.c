@@ -28,9 +28,9 @@ void HSD_AudioFree(void *ptr) {
     OSFreeToHeap(lbl_801FF3B0, ptr);
 }
 
-void fn_80161788(u8 voices, u8 music, u8 sfx, u32 aramSize);
-void fn_80161768(u8 voices, u8 music, u8 sfx, u32 aramSize) {
-    fn_80161788(voices, music, sfx, aramSize);
+void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize);
+void audioInit(u8 voices, u8 music, u8 sfx, u32 aramSize) {
+    audioInitSub(voices, music, sfx, aramSize);
 }
 
 /* As in musyx/musyx.h. */
@@ -45,7 +45,7 @@ extern void sndVolume(u8 volume, u16 time, u8 volGroup);
 extern void AISetDSPSampleRate(u32 rate);
 extern s32 lbl_801FC0E0[0x80];
 
-void fn_80161788(u8 voices, u8 music, u8 sfx, u32 aramSize) {
+void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize) {
     SND_HOOKS hooks = { HSD_AudioMalloc, HSD_AudioFree };
     Node161 *list;
     int i;
@@ -68,7 +68,7 @@ void fn_80161788(u8 voices, u8 music, u8 sfx, u32 aramSize) {
     AISetDSPSampleRate(0);
 }
 
-void fn_80161AA0(u16 arg0) {
+void audioStopSound(u16 arg0) {
     Node161 *n = lbl_801FFFC4->next;
     while (n != NULL) {
         Node161 *next = n->next;
@@ -92,7 +92,7 @@ void fn_80161AA0(u16 arg0) {
     }
 }
 
-void fn_80161B58(void) {
+void audioStopAllSounds(void) {
     Node161 *n = lbl_801FFFC4->next;
     while (n != NULL) {
         Node161 *next = n->next;
@@ -114,16 +114,16 @@ void fn_80161B58(void) {
     }
 }
 
-void fn_80161BF8(s8 arg0, s32 arg1) {
-    M2C_UNK fn_80161C20(s32);
+void audioSetVolume(s8 arg0, s32 arg1) {
+    M2C_UNK audioApplyVolume(s32);
     extern s8 lbl_801FF3C4;
     lbl_801FF3C4 = arg0;
-    fn_80161C20(arg1);
+    audioApplyVolume(arg1);
 }
 
 extern u8 lbl_801FF3C4;
 extern f32 lbl_801FF3C0;
 extern void sndMasterVolume(int, int, int, int);
-void fn_80161C20(int arg) {
+void audioApplyVolume(int arg) {
     sndMasterVolume((int)(lbl_801FF3C4 * lbl_801FF3C0), arg, 0, 1);
 }

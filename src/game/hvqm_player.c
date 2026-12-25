@@ -144,7 +144,7 @@ extern void *memset(void *, int, u32);
 #undef memcpy
 
 extern void strcpy(void *, u32 *);
-extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
+extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void OSPanic(char *, int, char *, ...);
 extern void *memset(void *, int, unsigned long);
 s32 hvqmGetState(void);

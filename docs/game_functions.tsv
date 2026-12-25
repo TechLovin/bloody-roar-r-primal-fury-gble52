@@ -170,9 +170,43 @@ address	symbol	old_symbol	evidence
 0x80022344	saveDataCollect	fn_80022344	copies the current rules and options into the save data; called before each write
 0x8002239C	saveDataApply	fn_8002239C	copies a loaded file into the save data, rules and options; called after its checksum matched
 0x80022EF0	lcgNext	fn_80022EF0	seed * 0x41C64E6D + 0x3039, returns bits 16-30: the C library example rand() on a seed in the object
+0x80036D40	assetMakePath	fn_80036D40	makes names such as chr/ali/0000 and stg/001/0000 from a kind and numbers
 0x8006CC18	scrGetOperand	fn_8006CC18	decodes one operand of an object script command (register, memory, global, literal) to a pointer, returns the next word
 0x8006CDC0	scrGetTwoOperands	fn_8006CDC0	the same for two operands, from bits 8-15 and then the next byte
-0x8008F5E8	sndRequest	fn_8008F5E8	puts a sound command, id, volume and delay in the 64-entry queue that fn_8008F900 runs each frame; command 0 clears it
+0x8008DFB4	sndLoadGroup	fn_8008DFB4	loads a group's .poo, .pro, .sdi and .sam files and calls sndPushGroup
+0x8008E0FC	seFreeFinished	fn_8008E0FC	returns the entries of sounds that have ended to the free list
+0x8008E190	sePlayFromModel	fn_8008E190	callback for jobjSetSoundCallback, starts a sound of the common bank
+0x8008E238	seSetModelSounds	fn_8008E238	turns the sounds of model animations on, or off with a negative number
+0x8008E274	sndSystemInit	fn_8008E274	starts ARAM, AI, MusyX and DTK and sets the volumes; called once by main
+0x8008E470	sndLoadCommonBanks	fn_8008E470	loads banks 0, 1 and 5 and starts the reverb
+0x8008E4C8	sndReverbInit	fn_8008E4C8	prepares MusyX's reverb and delay effects
+0x8008E5B0	sndReverbOff	fn_8008E5B0	clears both effect volumes
+0x8008E5C0	sndReverbSetMode	fn_8008E5C0	the sound menu's "REV. MODE": off, small, mid1, mid2, long
+0x8008E740	bgmSetVolume	fn_8008E740	the sound menu's "BGM  VOL"; sets the DTK volume
+0x8008E7AC	seSetVolume	fn_8008E7AC	the sound menu's "SE   VOL"; sets the MusyX volume
+0x8008E818	sndSetStereo	fn_8008E818	the sound menu's "STEREO"; sndOutputMode and OSSetSoundMode
+0x8008E870	sndBankReset	fn_8008E870	clears the table of loaded banks
+0x8008E8B8	sndBankGetName	fn_8008E8B8	makes the file name of a bank from its kind and number
+0x8008ECA8	sndBankLoad	fn_8008ECA8	sndBankGetName, then sndLoadGroup
+0x8008ED30	sndBankUnload	fn_8008ED30	sndPopGroup, then frees the group's files
+0x8008EDC0	bgmPlay	fn_8008EDC0	queues audio/bgm/m01.trk to m24.trk as a DTK track and runs it
+0x8008F00C	bgmStop	fn_8008F00C	flushes the DTK track; returns 1 once it has stopped
+0x8008F05C	bgmPause	fn_8008F05C	the sound menu's "BGM  PAUSE"
+0x8008F084	bgmResume	fn_8008F084	the sound menu's "BGM  CONTINUE"
+0x8008F0AC	bgmFadeOut	fn_8008F0AC	the sound menu's "BGM  FADE  OUT"; does nothing
+0x8008F0B4	sePlay	fn_8008F0B4	starts a sound of a bank with one of four effect settings
+0x8008F318	seCommand	fn_8008F318	sndRequestRun calls it for the 0x300 requests: play, stop
+0x8008F4F0	bgmRequestStage	fn_8008F4F0	requests the music for a number from 1 to 10, the range of the stage banks (GUESS); called by a script command
+0x8008F5B4	sndFlagsSet	fn_8008F5B4	sets the flags that allow music and sounds
+0x8008F5C0	sndFlagsOr	fn_8008F5C0	sets some of the flags of sndFlagsSet
+0x8008F5D4	sndFlagsClear	fn_8008F5D4	clears some of the flags of sndFlagsSet
+0x8008F5E8	sndRequest	fn_8008F5E8	puts a sound command, id, volume and delay in the 64-entry queue that sndRequestRun runs each frame; command 0 clears it
+0x8008F7F0	sndRequestClear	fn_8008F7F0	empties the queue of sndRequest
+0x8008F900	sndRequestRun	fn_8008F900	runs the queue of sndRequest once a frame
+0x8008FAB4	bgmCheckDiscError	fn_8008FAB4	checks the drive for errors while music is playing; fileUpdate calls it
+0x8008FAE8	sndMenuRun	fn_8008FAE8	main loop of the debug screen "SOUND MENU"
+0x8008FBD0	sndMenuUpdate	fn_8008FBD0	state machine of the debug screen "SOUND MENU"
+0x8008FD74	sndMenuProc	fn_8008FD74	menu callback that prints "SOUND MENU" and its items
 0x800A3E4C	drawFrameReset	fn_800A3E4C	empties the frame heap, sprite layers and text buffer; end of each frame
 0x800A3EA8	drawExit	fn_800A3EA8	frees what the drawing system's init allocated
 0x800A497C	texLoad	fn_800A497C	sets up one image of a texture group (arguments: group, flags, texture, image, palette) and loads it in GX
@@ -397,6 +431,13 @@ address	symbol	old_symbol	evidence
 0x800EB8EC	hvqmReadInit	fn_800EB8EC	initialises the read thread's message queue and mutex
 0x800EB940	hvqmDrawXFB	fn_800EB940	output callback: writes a picture to the 640 pixel wide frame buffer as YUYV
 0x800EBB0C	hvqmDrawTexture	fn_800EBB0C	output callback: writes a picture as an I8 and an IA8 texture
+0x8014D92C	jobjSetSoundCallback	fn_8014D92C	sets the function that jobj.c calls for sound keys in an animation; the original HSD name is not known
+0x80161768	audioInit	fn_80161768	starts MusyX with a number of voices and an ARAM size; the original HSD name is not known
+0x80161788	audioInitSub	fn_80161788	body of audioInit: sndSetHooks, sndInit and the list of playing sounds
+0x80161AA0	audioStopSound	fn_80161AA0	sndFXKeyOff for every playing instance of one sound
+0x80161B58	audioStopAllSounds	fn_80161B58	sndFXKeyOff for every playing sound
+0x80161BF8	audioSetVolume	fn_80161BF8	keeps the volume and sets it over a time
+0x80161C20	audioApplyVolume	fn_80161C20	sndMasterVolume with the volume of audioSetVolume
 0x801710F0	hvqm4InitTables	fn_801710F0	fills the clamp and division tables of the video decoder
 0x80171450	setHVQPlaneDesc	fn_80171450	same code as setHVQPlaneDesc in the public HVQM4 decoder github.com/Tilka/hvqm4; not in its list of original symbols, so possibly its own name (GUESS)
 0x8017156C	getByte	fn_8017156C	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): reads 8 bits

@@ -141,7 +141,7 @@ extern u32 HSD_Rand();
 extern u32 HSD_Rand();
 f32 PSVECMag(void *);
 extern void fn_800C56D0(f32 *, f32 *);
-extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
+extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void taskDelete();
 extern void GXSetCullMode(s32);
 extern void GXClearVtxDesc(void);

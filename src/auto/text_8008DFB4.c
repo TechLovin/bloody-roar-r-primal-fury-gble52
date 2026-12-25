@@ -1,41 +1,41 @@
 /* 0x8008DFB4-0x8008FAB4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-s32 fn_8008ED30(void);
-void fn_8008E238(s32 arg0);
-void fn_8008E818(s32 arg0);
+s32 sndBankUnload(void);
+void seSetModelSounds(s32 arg0);
+void sndSetStereo(s32 arg0);
 typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
 extern s32 lbl_801FF634;
 s32 sndFXStartPara(s32, ...);
-void fn_8014D92C(void *);
+void jobjSetSoundCallback(void *);
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 s32 sndRequest(s32, s32, s32, s32);
 extern s32 lbl_801FF610;
-void fn_8008F7F0(void);
-s32 fn_8008E274(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 fn_8008F5B4(s32 arg0);
-extern s32 fn_8008E470();
+void sndRequestClear(void);
+s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 sndFlagsSet(s32 arg0);
+extern s32 sndLoadCommonBanks();
 extern char lbl_801A8760[];
 extern s16 lbl_801AA12C[];
 void heapFree();
-s32 fn_8008F05C(void);
-s32 fn_8008F084(void);
+s32 bgmPause(void);
+s32 bgmResume(void);
 s32 fileLoadAlloc(s32 arg0);
 s32 fileLoadAudioAlloc(char *arg0);
 void aramFileSetArea(s32 arg0, s32 arg1);
 extern s32 fileLoadAlloc(s32);
 extern void heapFree(void *, s32);
 extern s16 lbl_801AA12C[];
-s32 fn_8008F5C0(s32 arg0);
-s32 fn_8008F5D4(s32 arg0);
+s32 sndFlagsOr(s32 arg0);
+s32 sndFlagsClear(s32 arg0);
 s32 sprintf(char *s, const char *fmt, ...);
-void fn_80036D40(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5);
-void fn_8008E818(s32 arg0);
-int fn_8008E740(int v);
-int fn_8008E7AC(int v);
-s32 fn_8008ECA8(s32 arg0, s32 arg1, s32 arg2);
-s32 fn_8008ED30(void);
-s32 fn_8008DFB4(s32 arg0, s32 arg1) {
+void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5);
+void sndSetStereo(s32 arg0);
+int bgmSetVolume(int v);
+int seSetVolume(int v);
+s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2);
+s32 sndBankUnload(void);
+s32 sndLoadGroup(s32 arg0, s32 arg1) {
     extern char lbl_801A8760[];
     extern char lbl_801FEA40[8], lbl_801FEA48[8], lbl_801FEA50[8], lbl_801FEA58[8];
     extern s32 *lbl_801FF63C;
@@ -82,7 +82,7 @@ s32 fn_8008DFB4(s32 arg0, s32 arg1) {
 extern Node161 **lbl_801FFFC4;
 extern Node161 *lbl_801FFFC0;
 s32 sndFXCheck(s32);
-void fn_8008E0FC(void) {
+void seFreeFinished(void) {
     Node161 *n = *lbl_801FFFC4;
     while (n != NULL) {
         Node161 *next = n->next;
@@ -102,9 +102,9 @@ void fn_8008E0FC(void) {
     }
 }
 
-void fn_8008E190(s32 arg0) {
+void sePlayFromModel(s32 arg0) {
     s32 r = sndFXStartPara(arg0 + 0x80, 0xFF, 0x40, 0, 2, 0x5B, lbl_801FF634, 0x5D, 0);
-    if (lbl_801FFFC0 != NULL || (fn_8008E0FC(), lbl_801FFFC0 != NULL)) {
+    if (lbl_801FFFC0 != NULL || (seFreeFinished(), lbl_801FFFC0 != NULL)) {
         Node161 *t = lbl_801FFFC0;
         lbl_801FFFC0 = t->next;
         t->id = r;
@@ -114,25 +114,25 @@ void fn_8008E190(s32 arg0) {
     }
 }
 
-void fn_8008E238(s32 arg0) {
+void seSetModelSounds(s32 arg0) {
     if (arg0 < 0) {
-        fn_8014D92C(NULL);
+        jobjSetSoundCallback(NULL);
         return;
     }
-    fn_8014D92C(fn_8008E190);
+    jobjSetSoundCallback(sePlayFromModel);
 }
 
-s32 fn_8008E274(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void ARInit(void *, s32);
     extern void ARQInit(void);
     extern void AIInit(s32);
     extern s32 ARAlloc(s32);
-    extern void fn_80161768(s32, s32, s32, s32);
-    extern s32 fn_8008E870(void);
-    extern void fn_8008F7F0(void);
-    extern void fn_80091180(void);
-    extern int fn_8008E740(int);
-    extern int fn_8008E7AC(int);
+    extern void audioInit(s32, s32, s32, s32);
+    extern s32 sndBankReset(void);
+    extern void sndRequestClear(void);
+    extern void DTKInit(void);
+    extern int bgmSetVolume(int);
+    extern int seSetVolume(int);
     extern char lbl_801ACE50[];
     extern u8 lbl_801ACD50[0x100];
     extern s32 lbl_801FF614, lbl_801FF618, lbl_801FF61C, lbl_801FF620;
@@ -149,8 +149,8 @@ s32 fn_8008E274(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             aramFileSetArea(base, 0x1000000 - base);
         }
     }
-    fn_80161768(0x20, 0, 0x20, 0x500000);
-    fn_80091180();
+    audioInit(0x20, 0, 0x20, 0x500000);
+    DTKInit();
     lbl_801FF618 = 0;
     lbl_801FF61C = 0;
     lbl_801FF620 = -1;
@@ -158,26 +158,26 @@ s32 fn_8008E274(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     lbl_801FF62C = 0x2000;
     lbl_801FF630 = 0;
     lbl_801FF614 = 0;
-    fn_8008E740(arg1);
-    fn_8008E7AC(arg2);
-    fn_8008E870();
-    fn_8008F7F0();
-    fn_8014D92C(fn_8008E190);
+    bgmSetVolume(arg1);
+    seSetVolume(arg2);
+    sndBankReset();
+    sndRequestClear();
+    jobjSetSoundCallback(sePlayFromModel);
     for (i = 0; i < 0x100; i++) {
         lbl_801ACD50[i] = 0;
     }
     return 0;
 }
 
-s32 fn_8008E470(void) {
-    M2C_UNK fn_8008E4C8();
-    M2C_UNK fn_8008E870();
-    M2C_UNK fn_8008ECA8(M2C_UNK, M2C_UNK, M2C_UNK);
-    fn_8008E870();
-    fn_8008ECA8(0, 0, 0);
-    fn_8008ECA8(0, 1, 0);
-    fn_8008ECA8(0, 5, 0);
-    fn_8008E4C8();
+s32 sndLoadCommonBanks(void) {
+    M2C_UNK sndReverbInit();
+    M2C_UNK sndBankReset();
+    M2C_UNK sndBankLoad(M2C_UNK, M2C_UNK, M2C_UNK);
+    sndBankReset();
+    sndBankLoad(0, 0, 0);
+    sndBankLoad(0, 1, 0);
+    sndBankLoad(0, 5, 0);
+    sndReverbInit();
     return 0;
 }
 
@@ -187,9 +187,9 @@ extern void sndAuxCallbackPrepareDelay(void *);
 extern void sndAuxCallbackReverbHI(void);
 extern void sndAuxCallbackDelay(void);
 extern void sndSetAuxProcessingCallbacks(s32, void *, void *, s32, s32, void *, void *, s32, s32);
-extern void fn_80091570(u8, u8);
-extern void fn_80161BF8(u8, s32);
-void fn_8008E4C8(void) {
+extern void DTKSetVolume(u8, u8);
+extern void audioSetVolume(u8, s32);
+void sndReverbInit(void) {
     extern s32 lbl_801FF638;
     char *p = lbl_801AC908;
     lbl_801FF634 = 0;
@@ -215,7 +215,7 @@ void fn_8008E4C8(void) {
     sndSetAuxProcessingCallbacks(0, sndAuxCallbackReverbHI, p + 0x568, 0xFF, 0, sndAuxCallbackDelay, p + 0x938, 0xFF, 0);
 }
 
-void fn_8008E5B0(void) {
+void sndReverbOff(void) {
     extern s32 lbl_801FF634;
     extern s32 lbl_801FF638;
     lbl_801FF634 = 0;
@@ -223,7 +223,7 @@ void fn_8008E5B0(void) {
 }
 
 extern void sndAuxCallbackUpdateSettingsReverbHI(void *);
-void fn_8008E5C0(s32 arg0, s32 arg1, s32 arg2) {
+void sndReverbSetMode(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 lbl_801FF638;
     char *p = lbl_801AC908;
     f32 t;
@@ -284,24 +284,24 @@ void fn_8008E5C0(s32 arg0, s32 arg1, s32 arg2) {
     lbl_801FF638 = arg2;
 }
 
-int fn_8008E740(int v) {
+int bgmSetVolume(int v) {
     if (v < 0) {
         v = lbl_801AA12C[6];
     }
     v = (((v * 0x64) / 100) * 0x78) / 100;
-    fn_80091570((u8)v, (u8)v);
+    DTKSetVolume((u8)v, (u8)v);
 }
 
-extern void fn_80161BF8(u8, s32);
-int fn_8008E7AC(int v) {
+extern void audioSetVolume(u8, s32);
+int seSetVolume(int v) {
     if (v < 0) {
         v = lbl_801AA12C[5];
     }
     v = (((v * 0x64) / 100) * 0x7A) / 100;
-    fn_80161BF8((u8)v, 0);
+    audioSetVolume((u8)v, 0);
 }
 
-void fn_8008E818(s32 arg0) {
+void sndSetStereo(s32 arg0) {
     M2C_UNK OSSetSoundMode(M2C_UNK);
     M2C_UNK sndOutputMode(M2C_UNK);
     switch (arg0) {                                 /* irregular */
@@ -316,7 +316,7 @@ void fn_8008E818(s32 arg0) {
     }
 }
 
-s32 fn_8008E870(void) {
+s32 sndBankReset(void) {
     s32 *p = (s32 *)lbl_801AC908;
     p[0x430 / 4] = -1;
     p[0x434 / 4] = -1;
@@ -333,8 +333,8 @@ s32 fn_8008E870(void) {
     return 0;
 }
 
-s32 fn_8008E8B8(void *arg0, s32 arg1, s32 arg2) {
-    extern void fn_80036D40(void *, s32, s32, s32, s32, void *);
+s32 sndBankGetName(void *arg0, s32 arg1, s32 arg2) {
+    extern void assetMakePath(void *, s32, s32, s32, s32, void *);
     extern char lbl_801AC908[];
     extern s32 lbl_801FF648;
     extern char lbl_801FEA60;
@@ -349,21 +349,21 @@ s32 fn_8008E8B8(void *arg0, s32 arg1, s32 arg2) {
         case 0:
             lbl_801FF648 = 0;
             off = 0;
-            fn_80036D40(arg0, 0, 0, 0x1e, 0, &lbl_801FEA60);
+            assetMakePath(arg0, 0, 0, 0x1e, 0, &lbl_801FEA60);
             break;
         }
         break;
     case 5:
         lbl_801FF648 = 1;
         off = 0x10;
-        fn_80036D40(arg0, 4, 0, 0x1e, 1, &lbl_801FEA60);
+        assetMakePath(arg0, 4, 0, 0x1e, 1, &lbl_801FEA60);
         break;
     case 1:
         switch (arg1) {
         case 0:
             lbl_801FF648 = 2;
             off = 0xc0;
-            fn_80036D40(arg0, 4, 0, 0x1e, 0, &lbl_801FEA60);
+            assetMakePath(arg0, 4, 0, 0x1e, 0, &lbl_801FEA60);
             break;
         }
         break;
@@ -383,7 +383,7 @@ s32 fn_8008E8B8(void *arg0, s32 arg1, s32 arg2) {
         case 0:
         default: lbl_801FF648 = 0x1c; off = 0xa80; x = 9; break;
         }
-        fn_80036D40(arg0, 2, x, 0x1e, 0, &lbl_801FEA60);
+        assetMakePath(arg0, 2, x, 0x1e, 0, &lbl_801FEA60);
         break;
     }
     case 2:
@@ -410,7 +410,7 @@ s32 fn_8008E8B8(void *arg0, s32 arg1, s32 arg2) {
         case 0:
         default: lbl_801FF648 = 7; off = 0x300; x = 0x11; break;
         }
-        fn_80036D40(arg0, 1, x, 0x1e, 0, &lbl_801FEA60);
+        assetMakePath(arg0, 1, x, 0x1e, 0, &lbl_801FEA60);
         break;
     }
     }
@@ -422,22 +422,22 @@ s32 fn_8008E8B8(void *arg0, s32 arg1, s32 arg2) {
     return 1;
 }
 
-s32 fn_8008ECA8(s32 arg0, s32 arg1, s32 arg2) {
-    s32 fn_8008DFB4(void *, u16);
-    s32 fn_8008E8B8(void *, s32, s32, s32);
+s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2) {
+    s32 sndLoadGroup(void *, u16);
+    s32 sndBankGetName(void *, s32, s32, s32);
     extern s32 lbl_801FF630;
     extern s32 lbl_801FF648;
     char sp14[0x100];
     s32 temp_r3;
 
-    temp_r3 = fn_8008E8B8(&sp14, arg0, arg1, arg2);
+    temp_r3 = sndBankGetName(&sp14, arg0, arg1, arg2);
     if (temp_r3 < 0) {
         return arg1;
     }
     if (temp_r3 == 0) {
         return -1;
     }
-    if (fn_8008DFB4(&sp14, (u16) lbl_801FF648) == 0) {
+    if (sndLoadGroup(&sp14, (u16) lbl_801FF648) == 0) {
         return 0;
     }
     lbl_801FF630 += 1;
@@ -449,12 +449,12 @@ extern void HSD_AudioFree(void *);
 extern s32 lbl_801FF630;
 extern void **lbl_801FF63C;
 extern s32 lbl_801FF640;
-extern void fn_80091314(s32);
-extern void fn_80091378(s32);
-extern s32 fn_80091380(s32);
-extern s32 fn_80091560(void);
-extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-s32 fn_8008ED30(void) {
+extern void DTKFlushTracks(s32);
+extern void DTKSetRepeatMode(s32);
+extern s32 DTKSetState(s32);
+extern s32 DTKGetState(void);
+extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
+s32 sndBankUnload(void) {
     extern s32 sndPopGroup(s32);
     extern void HSD_AudioFree(void *);
     extern s32 lbl_801FF630;
@@ -477,7 +477,7 @@ s32 fn_8008ED30(void) {
     return r;
 }
 
-s32 fn_8008EDC0(u32 arg0) {
+s32 bgmPlay(u32 arg0) {
     extern char lbl_801FEA64[4], lbl_801FEA68[4], lbl_801FEA6C[4], lbl_801FEA70[4], lbl_801FEA74[4], lbl_801FEA78[4];
     extern char lbl_801FEA7C[4], lbl_801FEA80[4], lbl_801FEA84[4], lbl_801FEA88[4], lbl_801FEA8C[4], lbl_801FEA90[4];
     extern char lbl_801FEA94[4], lbl_801FEA98[4], lbl_801FEA9C[4], lbl_801FEAA0[4], lbl_801FEAA4[4], lbl_801FEAA8[4];
@@ -490,11 +490,11 @@ s32 fn_8008EDC0(u32 arg0) {
     char pad[4];
     char *name = NULL;
 
-    if ((u32)fn_80091560() == 3U) {
+    if ((u32)DTKGetState() == 3U) {
         return 0;
     }
-    if ((u32)fn_80091560() != 0U) {
-        fn_80091314(0);
+    if ((u32)DTKGetState() != 0U) {
+        DTKFlushTracks(0);
         return 0;
     }
     lbl_801FF620 = arg0;
@@ -529,51 +529,51 @@ s32 fn_8008EDC0(u32 arg0) {
     }
     if (name != NULL) {
         sprintf(buf, lbl_801886EC, name);
-        fn_800911F8((s32)buf, lbl_801AD2A0, 0, 0);
+        DTKQueueTrack((s32)buf, lbl_801AD2A0, 0, 0);
         if (lbl_801FF624 == 0) {
-            fn_80091378(0);
+            DTKSetRepeatMode(0);
         } else {
-            fn_80091378(2);
+            DTKSetRepeatMode(2);
         }
-        fn_80091380(1);
+        DTKSetState(1);
     }
     return 1;
 }
 
-extern void fn_80091314(s32);
-extern s32 fn_80091380(s32);
-int fn_8008F00C(void) {
-    u32 fn_80091560();
-    void fn_80091314(s32);
-    if (fn_80091560() == 0U) {
+extern void DTKFlushTracks(s32);
+extern s32 DTKSetState(s32);
+int bgmStop(void) {
+    u32 DTKGetState();
+    void DTKFlushTracks(s32);
+    if (DTKGetState() == 0U) {
         return 1;
     }
-    if (fn_80091560() == 3U) {
+    if (DTKGetState() == 3U) {
         return 0;
     }
-    fn_80091314(0);
+    DTKFlushTracks(0);
     return 0;
 }
 
-s32 fn_8008F05C(void) {
-    M2C_UNK fn_80091380(M2C_UNK);
-    fn_80091380(0);
+s32 bgmPause(void) {
+    M2C_UNK DTKSetState(M2C_UNK);
+    DTKSetState(0);
     return 1;
 }
 
-s32 fn_8008F084(void) {
-    fn_80091380(1);
+s32 bgmResume(void) {
+    DTKSetState(1);
     return 1;
 }
 
 extern u32 lbl_801ACD20[];
 extern s32 lbl_801FF634;
 extern s32 lbl_801FF638;
-s32 fn_8008F0AC(void) {
+s32 bgmFadeOut(void) {
     return 1;
 }
 
-s32 fn_8008F0B4(s32 arg0, s32 arg1) {
+s32 sePlay(s32 arg0, s32 arg1) {
     u32 base = lbl_801ACD20[arg0 >> 8];
     u32 key = arg0 & 0xFF;
     s32 id;
@@ -582,7 +582,7 @@ s32 fn_8008F0B4(s32 arg0, s32 arg1) {
     switch (arg1) {
     case 0:
         id = sndFXStartPara((u16)key, 0xFF, 0x40, 0, 2, 0x5B, lbl_801FF634, 0x5D, 0);
-        if (lbl_801FFFC0 != NULL || (fn_8008E0FC(), lbl_801FFFC0 != NULL)) {
+        if (lbl_801FFFC0 != NULL || (seFreeFinished(), lbl_801FFFC0 != NULL)) {
             t = lbl_801FFFC0;
             lbl_801FFFC0 = t->next;
             t->id = id;
@@ -593,7 +593,7 @@ s32 fn_8008F0B4(s32 arg0, s32 arg1) {
         break;
     case 1:
         id = sndFXStartPara((u16)key, 0xFF, 0x40, 0, 2, 0x5B, lbl_801FF634, 0x5D, lbl_801FF638);
-        if (lbl_801FFFC0 != NULL || (fn_8008E0FC(), lbl_801FFFC0 != NULL)) {
+        if (lbl_801FFFC0 != NULL || (seFreeFinished(), lbl_801FFFC0 != NULL)) {
             t = lbl_801FFFC0;
             lbl_801FFFC0 = t->next;
             t->id = id;
@@ -604,7 +604,7 @@ s32 fn_8008F0B4(s32 arg0, s32 arg1) {
         break;
     case 2:
         id = sndFXStartPara((u16)key, 0xFF, 0x40, 0, 2, 0x5B, lbl_801FF634, 0x5D, 0);
-        if (lbl_801FFFC0 != NULL || (fn_8008E0FC(), lbl_801FFFC0 != NULL)) {
+        if (lbl_801FFFC0 != NULL || (seFreeFinished(), lbl_801FFFC0 != NULL)) {
             t = lbl_801FFFC0;
             lbl_801FFFC0 = t->next;
             t->id = id;
@@ -615,7 +615,7 @@ s32 fn_8008F0B4(s32 arg0, s32 arg1) {
         break;
     case 3:
         id = sndFXStartPara((u16)key, 0xFF, 0x40, 0, 2, 0x5B, 0, 0x5D, lbl_801FF638);
-        if (lbl_801FFFC0 != NULL || (fn_8008E0FC(), lbl_801FFFC0 != NULL)) {
+        if (lbl_801FFFC0 != NULL || (seFreeFinished(), lbl_801FFFC0 != NULL)) {
             t = lbl_801FFFC0;
             lbl_801FFFC0 = t->next;
             t->id = id;
@@ -628,10 +628,10 @@ s32 fn_8008F0B4(s32 arg0, s32 arg1) {
     return 1;
 }
 
-s32 fn_8008F0B4(s32, s32);
-s32 fn_8008F318(u32 op, s32 arg, s32 a, s32 b) {
+s32 sePlay(s32, s32);
+s32 seCommand(u32 op, s32 arg, s32 a, s32 b) {
     extern s32 lbl_801FF614;
-    extern void fn_80161AA0(s32);
+    extern void audioStopSound(s32);
     s32 hi;
     switch (op) {
     case 0:
@@ -639,13 +639,13 @@ s32 fn_8008F318(u32 op, s32 arg, s32 a, s32 b) {
         hi = arg / 256;
         if (hi != 0 && !(lbl_801FF614 & 2)) return 1;
         if (hi == 0 && !(lbl_801FF614 & 1)) return 1;
-        fn_8008F0B4(arg, 0);
+        sePlay(arg, 0);
         break;
     case 3:
         if (arg < 0) {
-            fn_80161B58();
+            audioStopAllSounds();
         } else {
-            fn_80161AA0((u16)((arg & 0xFF) + lbl_801ACD20[arg >> 8]));
+            audioStopSound((u16)((arg & 0xFF) + lbl_801ACD20[arg >> 8]));
         }
         break;
     case 8:
@@ -653,28 +653,28 @@ s32 fn_8008F318(u32 op, s32 arg, s32 a, s32 b) {
         hi = arg / 256;
         if (hi != 0 && !(lbl_801FF614 & 2)) return 1;
         if (hi == 0 && !(lbl_801FF614 & 1)) return 1;
-        fn_8008F0B4(arg, 1);
+        sePlay(arg, 1);
         break;
     case 9:
         if (lbl_801FF614 & 4) return 1;
         hi = arg / 256;
         if (hi != 0 && !(lbl_801FF614 & 2)) return 1;
         if (hi == 0 && !(lbl_801FF614 & 1)) return 1;
-        fn_8008F0B4(arg, 2);
+        sePlay(arg, 2);
         break;
     case 10:
         if (lbl_801FF614 & 4) return 1;
         hi = arg / 256;
         if (hi != 0 && !(lbl_801FF614 & 2)) return 1;
         if (hi == 0 && !(lbl_801FF614 & 1)) return 1;
-        fn_8008F0B4(arg, 3);
+        sePlay(arg, 3);
         break;
     }
     return 1;
 }
 
-extern s32 fn_80091560(void);
-s32 fn_8008F4F0(u32 arg0) {
+extern s32 DTKGetState(void);
+s32 bgmRequestStage(u32 arg0) {
     s32 v;
     switch (arg0) {
     case 1: v = 6; break;
@@ -695,19 +695,19 @@ s32 fn_8008F4F0(u32 arg0) {
     return 1;
 }
 
-s32 fn_8008F5B4(s32 arg0) {
+s32 sndFlagsSet(s32 arg0) {
     extern volatile s32 lbl_801FF614;
     lbl_801FF614 = arg0;
     return lbl_801FF614;
 }
 
-s32 fn_8008F5C0(s32 arg0) {
+s32 sndFlagsOr(s32 arg0) {
     extern s32 lbl_801FF614;
     lbl_801FF614 |= arg0;
     return lbl_801FF614;
 }
 
-s32 fn_8008F5D4(s32 arg0) {
+s32 sndFlagsClear(s32 arg0) {
     extern volatile s32 lbl_801FF614;
     lbl_801FF614 &= (u32)~arg0;
     return lbl_801FF614;
@@ -721,7 +721,7 @@ s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         return 0;
     }
     if (arg0 == 0) {
-        fn_8008F7F0();
+        sndRequestClear();
     } else if (arg0 & 0x1000) {
         key = arg0 & 0xFFF;
         p = (s16 *)lbl_801AC908;
@@ -747,7 +747,7 @@ s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 extern s32 lbl_801FF610;
 extern s32 lbl_801FF614;
-void fn_8008F7F0(void) {
+void sndRequestClear(void) {
     s16 *p = (s16 *)lbl_801AC908;
     lbl_801FF610 = 0;
     p[0x000] = 0; p[0x008] = 0; p[0x010] = 0; p[0x018] = 0;
@@ -768,7 +768,7 @@ void fn_8008F7F0(void) {
     p[0x1E0] = 0; p[0x1E8] = 0; p[0x1F0] = 0; p[0x1F8] = 0;
 }
 
-extern s32 fn_8008EDC0();
+extern s32 bgmPlay();
 static inline s32 execStreamCommand(s32 op, s32 arg) {
     switch (op) {
     case 0:
@@ -778,15 +778,15 @@ static inline s32 execStreamCommand(s32 op, s32 arg) {
         if (!(lbl_801FF614 & 0x10)) {
             return 1;
         }
-        return fn_8008EDC0(arg);
+        return bgmPlay(arg);
     case 1:
-        return fn_8008F05C();
+        return bgmPause();
     case 2:
-        return fn_8008F084();
+        return bgmResume();
     case 3:
-        return fn_8008F00C();
+        return bgmStop();
     case 4:
-        return fn_8008F0AC();
+        return bgmFadeOut();
     case 5:
     case 6:
     case 7:
@@ -795,7 +795,7 @@ static inline s32 execStreamCommand(s32 op, s32 arg) {
     return 1;
 }
 
-void fn_8008F900(void) {
+void sndRequestRun(void) {
     s32 i;
     s32 done = 0;
     s16* e = (s16*)lbl_801AC908;
@@ -822,7 +822,7 @@ void fn_8008F900(void) {
                 continue;
             }
             done++;
-            r = fn_8008F318(e[0] & 0xFF, e[1], 0, 0);
+            r = seCommand(e[0] & 0xFF, e[1], 0, 0);
             break;
         }
         if (r != 0) {

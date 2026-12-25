@@ -73,7 +73,7 @@ struct G801A8D78 { char pad[0x60]; int unk60; };
 typedef struct O67554 { u8 pad0[4]; u32 unk4; u32 unk8; u8 padC[0xC]; s32 unk18; u8 pad1C[0x40]; u32 unk5C; u8 pad60[0x2C]; f32 unk8C; u8 pad90[0x60]; f32 unkF0; } O67554;
 typedef struct Q67554 { u8 pad0[0x2C]; O67554 *objs[2][4]; O67554 *unk4C[2]; O67554 *unk54; O67554 *unk58; u8 pad5C[0x44]; s32 unkA0; } Q67554;
 extern f32 lbl_80200B44, lbl_80200B58;
-s32 fn_8008ED30(void);
+s32 sndBankUnload(void);
 typedef struct PageRange {
     s16 start, end;
 } PageRange;
@@ -469,7 +469,7 @@ s32 fn_8005C57C(s32 *p, s32 arg) {
     extern s32 fn_8006811C(s32 *, s32);
     extern s32 fn_80067E90(s32 *, s32);
     extern s32 fn_800688D4(s32 *, s32);
-    extern s32 fn_8008F00C();
+    extern s32 bgmStop();
     typedef struct H12C { u8 pad[0x28]; u32 f28; u32 f2C; } H12C;
 #define H ((H12C *)lbl_801AA12C)
     s32 ret = 5;
@@ -607,7 +607,7 @@ s32 fn_8005C57C(s32 *p, s32 arg) {
     }
     GS[0] = 0;
     if (lbl_801A8C34[10] & 0x200) {
-        fn_8008F00C();
+        bgmStop();
         p[0x2A] = 0;
         p[0x28] = 12;
         GS[4] = 1;
@@ -615,7 +615,7 @@ s32 fn_8005C57C(s32 *p, s32 arg) {
         return 3;
     }
     if (GS[3] != 0) {
-        fn_8008F00C();
+        bgmStop();
         *(s32 *)(lbl_801A8D78 + 0x44) = 6;
         ret = 0;
         lbl_801FE584 = p[0x27];
@@ -1261,8 +1261,8 @@ typedef struct GameOptions {
 } GameOptions;
 
 extern s16 lbl_801AC6B0[];
-int fn_8008E740(int v);
-int fn_8008E7AC(int v);
+int bgmSetVolume(int v);
+int seSetVolume(int v);
 
 static inline void resetButtonConfig(ButtonConfig *config) {
     config->button[1] = 0;
@@ -1306,11 +1306,11 @@ s32 fn_8005DF9C(u32 arg0, s32 arg1) {
         options->opt[15] = 0;
         options->opt[16] = 0;
         while (*wait != 0) {
-            fn_8008ED30();
+            sndBankUnload();
             *wait -= 1;
         }
-        fn_8008E740(*volumeB);
-        fn_8008E7AC(*volumeA);
+        bgmSetVolume(*volumeB);
+        seSetVolume(*volumeA);
         break;
     }
     case 4:
@@ -1896,7 +1896,7 @@ s32 fn_8005FA34(void *a, s32 b, void *arg2, s32 delta, s32 player) {
 #define VALUE(n) (lbl_801AC6B0[n])
 #define EXTRA(n) (lbl_801AC798[n])
     extern s16 lbl_801FF588;
-    extern void fn_8008E818(s32);
+    extern void sndSetStereo(s32);
     extern void fn_8000A244(s32, s32, s32);
     extern void fn_8000A1C4(s32, s32);
     extern s32 fn_80065130(void *, void *);
@@ -1978,17 +1978,17 @@ s32 fn_8005FA34(void *a, s32 b, void *arg2, s32 delta, s32 player) {
         switch (row) {
         case 1:
             STEP_ROW(VALUE(8), page3);
-            fn_8008E818(VALUE(8));
+            sndSetStereo(VALUE(8));
             break;
         case 2:
             stepValue(&VALUE(10), delta, start, end);
             sprintf(text->page3[2][0], text->fmt2, VALUE(10));
-            fn_8008E740(VALUE(10));
+            bgmSetVolume(VALUE(10));
             break;
         case 3:
             stepValue(&VALUE(9), delta, start, end);
             sprintf(text->page3[3][0], text->fmt3, VALUE(9));
-            fn_8008E7AC(VALUE(9));
+            seSetVolume(VALUE(9));
             break;
         case 4:
             flags = UNLOCK_FLAGS->f24;
@@ -2288,7 +2288,7 @@ s32 fn_80061018(u8 *arg0, void *arg1) {
                     *(s32 *)((u8 *)lbl_801AA6A0 + 0x20) = 1;
                 }
                 if (*(s32 *)((u8 *)lbl_801AA6A0 + 0x20) != 0) {
-                    fn_8008F00C();
+                    bgmStop();
                     *(u32 *)(p + 0x130) |= 8;
                     mcRunSave(1);
                     sndRequest(0x203, 10, 0, 0);
@@ -2553,7 +2553,7 @@ s32 fn_80061C10(u8 *arg0, s32 arg1) {
 }
 
 extern s32 packLoad(void *arg0, s32 flags);
-extern s32 fn_8008ECA8(s32 arg0, s32 arg1, s32 arg2);
+extern s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2);
 
 /* GUESS: file names of the sound test's voice banks, at lbl_80181170 */
 typedef struct BankText {
@@ -2564,7 +2564,7 @@ typedef struct BankText {
 /* release the banks loaded so far */
 static inline void freeVoiceBanks(void) {
     while (lbl_801AC6B0[17] != 0) {
-        fn_8008ED30();
+        sndBankUnload();
         lbl_801AC6B0[17]--;
     }
 }
@@ -2573,7 +2573,7 @@ static inline void freeVoiceBanks(void) {
 static inline s32 loadVoiceBank(char *name, s32 bank, s32 group) {
     lbl_801AC6B0[15] = packLoad(name, 0);
     if (lbl_801AC6B0[15] >= 0) {
-        lbl_801AC6B0[16] = fn_8008ECA8(bank, group, 0);
+        lbl_801AC6B0[16] = sndBankLoad(bank, group, 0);
         lbl_801AC6B0[17]++;
         packClose(lbl_801AC6B0[15]);
         return 1;
@@ -2714,7 +2714,7 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
     extern s32 fn_80068AD4(void *, s32);
     extern s32 fn_80060B00(void *, s32, s32);
     extern s32 fn_8005DF9C(s32, s32);
-    extern s32 fn_8008F00C(void);
+    extern s32 bgmStop(void);
     if (FLD(arg0, 0x1DC, u32) & 1) {
         fn_800621B4(arg0, arg1);
         return 1;
@@ -2794,7 +2794,7 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
         switch (sel) {
         case 8: {
             SelB *q;
-            fn_8008F00C();
+            bgmStop();
             sndRequest(0x303, -1, 0x7F00, 0);
             sndRequest(0x300, 6, 0x7F00, 0);
             fn_8005DF9C(3, 0);
@@ -2810,7 +2810,7 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
             SelB *q;
             sndRequest(0x300, 6, 0x7F00, 0);
             while (FLD(rt, 0x22, s16) != 0) {
-                fn_8008ED30();
+                sndBankUnload();
                 FLD(rt, 0x22, s16) = FLD(rt, 0x22, s16) - 1;
             }
             q = p->f4C;
@@ -2827,7 +2827,7 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
         switch (sel) {
         case 4: {
             SelB *q;
-            fn_8008F00C();
+            bgmStop();
             sndRequest(0x203, tbl->charOrder[FLD(rt, 0x16, s16)], 0, 0);
             sndRequest(0x200, tbl->charOrder[FLD(rt, 0x16, s16)], 0, 0);
             q = p->f38;
@@ -2855,7 +2855,7 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
         case 8:
             break;
         case 4:
-            fn_8008F00C();
+            bgmStop();
             break;
         case 7:
             sndRequest(0x303, -1, 0x7F00, 0);
@@ -3456,7 +3456,7 @@ s32 fn_8006685C(u8 *arg0, void *arg1) {
 s32 fn_80066B70(u8 *arg0, s32 arg1) {
     extern void fn_8005D61C(void *, s32, s32, s32);
     extern void fn_8005E2F4(void *, s32, s32, s32);
-    extern void fn_8008F00C(void);
+    extern void bgmStop(void);
     extern void sndRequest(s32, s32, s32, s32);
     Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
     Item60 *it;
@@ -3498,7 +3498,7 @@ s32 fn_80066B70(u8 *arg0, s32 arg1) {
         }
         fn_8005D61C(arg0, 0, 5, 0);
         fn_8005E2F4(arg0, 0, 1, 0);
-        fn_8008F00C();
+        bgmStop();
         break;
     case 0:
         for (i = 0; i < 5; i++) {
@@ -4227,14 +4227,14 @@ s32 fn_80068AD4(void *arg0, s32 arg1) {
         fn_80060C48(arg0, 0);
         fn_8005EAA8(arg0, 0, 0, 0, 0);
         fn_8005EF58(arg0, 0, 5, 0);
-        fn_8008F00C();
+        bgmStop();
         break;
     case 0:
         fn_8005D224(3);
         fn_80061C10(arg0, 0);
         fn_80060C48(arg0, 1);
         fn_8005EAA8(arg0, 0, 1, 0, 0);
-        fn_8008F00C();
+        bgmStop();
         sndRequest(0x203, 0xA, 0, 0);
         sndRequest(0x200, 0xA, 0, 0);
         break;
@@ -4878,7 +4878,7 @@ s32 fn_8006A7F4(u8 *arg0, void *arg1) {
                 switch (*(s32 *)(p + 0x134)) {
                 case 1:
                     if (lbl_801FF590 == 0 && movieStart(lbl_801798D0[lbl_801FF588], 3) != 0) {
-                        fn_8008F00C();
+                        bgmStop();
                         sndRequest(0x300, 6, 0x7F00, 0);
                         taskSendAll(0x40000000);
                         *(u32 *)(p + 0x130) |= 0x10;

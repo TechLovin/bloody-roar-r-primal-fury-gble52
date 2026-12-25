@@ -76,8 +76,8 @@ void fn_80022FE8(s16 *arg0, s32 arg1, s32 arg2) {
 }
 
 extern void fn_80022FE8();
-s32 fn_8008F5C0(s32 arg0);
-s32 fn_8008F5D4(s32 arg0);
+s32 sndFlagsOr(s32 arg0);
+s32 sndFlagsClear(s32 arg0);
 void fn_8002306C(u8 *arg0) {
     *(s32 *)((u8 *)&lbl_801AAFF8 + 0x60) = *(s16 *)(arg0 + 0x36);
     *(s32 *)((u8 *)&lbl_801AAFF8 + 0x58) = *(s16 *)(arg0 + 0x32);
@@ -90,16 +90,16 @@ void fn_8002306C(u8 *arg0) {
     *(s32 *)((u8 *)&lbl_801AAFF8 + 0x3A0) = *(s16 *)(arg0 + 0x42);
     *(s32 *)((u8 *)&lbl_801AAFF8 + 0x510) = *(s16 *)(arg0 + 0x44);
     fn_80022FE8(arg0);
-    fn_8008F5D4(0x24);
+    sndFlagsClear(0x24);
     switch (*(s16 *)(arg0 + 0x38)) {
     case 0:
-        fn_8008F5C0(0x24);
+        sndFlagsOr(0x24);
         break;
     case 1:
-        fn_8008F5C0(0x20);
+        sndFlagsOr(0x20);
         break;
     case 2:
-        fn_8008F5C0(4);
+        sndFlagsOr(4);
         break;
     case 3:
         break;

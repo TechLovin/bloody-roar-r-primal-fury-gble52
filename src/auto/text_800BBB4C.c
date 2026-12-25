@@ -56,7 +56,7 @@ void padUpdate(void);
 extern void heapFree(void *, s32);
 extern u32 OSGetTick();
 extern void strcpy(void *, u32 *);
-extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
+extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void fn_800BD6EC(void);
 void textPutSprite(u16 arg0, s16 arg1, s16 arg2, u32 arg3, s16 arg4, s16 arg5, u32 arg6);
 u8 fn_800B3764(void);

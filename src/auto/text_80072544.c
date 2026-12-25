@@ -9,7 +9,7 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-s32 fn_8008ED30(void);
+s32 sndBankUnload(void);
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 s32 sndRequest(s32, s32, s32, s32);
 extern u8 lbl_8020000A;
@@ -51,8 +51,8 @@ void padFlush();
 void fn_8000AC5C(s32 arg0);
 void fn_8000AC94(s32 arg0);
 void fn_8000AD30(void);
-s32 fn_8008F05C(void);
-s32 fn_8008F084(void);
+s32 bgmPause(void);
+s32 bgmResume(void);
 s32 fn_8000AD80(void *arg);
 void dbgPanic(void *fmt, ...);
 u32 F_Load(s32 arg0, s32 arg1);
@@ -111,7 +111,7 @@ void *memcpy(void *, const void *, unsigned long);
 void *memcpy(void *, const void *, unsigned long);
 void fn_80036F84(char *, int, int, int, int, char *);
 extern void *memset(void *, int, u32);
-void fn_80036D40(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5);
+void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5);
 void fn_80036F84(char *buf, int mode, int idx, int a, int b, char *name);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
@@ -217,7 +217,7 @@ u32 *fn_80072814(void *a0, u8 *a1, u32 *p) {
     extern s32 fileLoadAlloc(s32);
     extern s32 fileLoadAllocEnd(s32);
     extern s32 F_IsFile(s32);
-    extern void fn_80036D40(s32, s32, s32, s32, s32, void *);
+    extern void assetMakePath(s32, s32, s32, s32, s32, void *);
     extern void fn_80036F84(s32, s32, s32, s32, s32, s32);
     extern void aramFileLoad(s32, s32);
     extern s32 aramFileSetCacheFlags(s32);
@@ -337,7 +337,7 @@ u32 *fn_80072814(void *a0, u8 *a1, u32 *p) {
     case 10:
         q = *(s32 **)(a1 + 0x5C);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_80036D40(*a, *b, q[2], q[1], q[0], &lbl_801FE6B8);
+        assetMakePath(*a, *b, q[2], q[1], q[0], &lbl_801FE6B8);
         *(s32 *)(a1 + 0x5C) += 0xC;
         break;
     case 11:
@@ -1751,12 +1751,12 @@ u32 *fn_800757E0(void *a0, u8 *a1, u32 *p) {
 u32 *fn_80075920(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern void fn_8008E4C8(void);
-    extern void fn_8008E5B0(void);
-    extern void fn_8008E5C0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-    extern s32 fn_8008F0AC(void);
-    extern s32 fn_8008F4F0(u32 arg0);
-    extern s32 fn_8008ECA8(s32 arg0, s32 arg1, s32 arg2);
+    extern void sndReverbInit(void);
+    extern void sndReverbOff(void);
+    extern void sndReverbSetMode(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+    extern s32 bgmFadeOut(void);
+    extern s32 bgmRequestStage(u32 arg0);
+    extern s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2);
     s32 *a;
     s32 *b;
     s32 r;
@@ -1767,10 +1767,10 @@ u32 *fn_80075920(void *a0, u8 *a1, u32 *p) {
         sndRequest(0x203, *a, 0, 0);
         sndRequest(0x200, *a, 0, 0);
         break;
-    case 1: p += 1; fn_8008F00C(); break;
-    case 2: p += 1; fn_8008F0AC(); break;
-    case 3: p += 1; fn_8008F05C(); break;
-    case 4: p += 1; fn_8008F084(); break;
+    case 1: p += 1; bgmStop(); break;
+    case 2: p += 1; bgmFadeOut(); break;
+    case 3: p += 1; bgmPause(); break;
+    case 4: p += 1; bgmResume(); break;
     case 5:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         sndRequest(0x300, *a, 0x7f00, *b);
@@ -1781,19 +1781,19 @@ u32 *fn_80075920(void *a0, u8 *a1, u32 *p) {
         break;
     case 7:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_8008F4F0(*a);
+        r = bgmRequestStage(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 8:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_8008ECA8(*a, *b, 0);
+        r = sndBankLoad(*a, *b, 0);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 9:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_8008ECA8(*a, *b + 2, 0);
+        r = sndBankLoad(*a, *b + 2, 0);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -1805,16 +1805,16 @@ u32 *fn_80075920(void *a0, u8 *a1, u32 *p) {
         break;
     case 11:
         p += 1;
-        fn_8008E4C8();
+        sndReverbInit();
         break;
     case 12:
         q = *(u32 **)(a1 + 0x5C);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_8008E5C0(*a, *b, q[1], q[0]);
+        sndReverbSetMode(*a, *b, q[1], q[0]);
         *(u32 **)(a1 + 0x5C) += 2;
         break;
-    case 13: p += 1; fn_8008E5B0(); break;
-    case 14: p += 1; fn_8008ED30(); break;
+    case 13: p += 1; sndReverbOff(); break;
+    case 14: p += 1; sndBankUnload(); break;
     }
     return p;
 }

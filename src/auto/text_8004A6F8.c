@@ -978,7 +978,7 @@ s16 fn_8004C328(A4C328 *a, B4C328 *b) {
     extern void fn_8004BEF4(void);
     extern void fn_8004C014(void);
     extern void heapFree(void *, void *);
-    extern void fn_8008E740(s32);
+    extern void bgmSetVolume(s32);
     extern void fn_800B1B6C(s32, f32, f32, f32);
     extern void fn_800B1ACC(s32);
     extern void fn_800B1A68(s32, s32);
@@ -1002,7 +1002,7 @@ s16 fn_8004C328(A4C328 *a, B4C328 *b) {
                 lbl_801AA1F8[2] = 0;
                 a->f7 = 1;
                 a->f2 = 0;
-                fn_8008E740(0);
+                bgmSetVolume(0);
                 *(u8 **)((char *)lbl_801AA1F8 + 0x10) = fn_80009974((u8 *)1);
                 if (((B4C328 *)lbl_801A8C74)[1].f28 & 0x1000) {
                     a->f28 = 1;
@@ -1030,7 +1030,7 @@ s16 fn_8004C328(A4C328 *a, B4C328 *b) {
                     fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
                     fn_800B1ACC(0);
                     fn_800B1A68(0, 0);
-                    fn_8008E740(-1);
+                    bgmSetVolume(-1);
                     a->f20 = 0;
                     a->f1C++;
                     break;
@@ -1083,7 +1083,7 @@ decide:
                 lbl_801AA1F8[1]++;
             }
             if (lbl_801AA1F8[1] == 0) {
-                fn_8008E740(-1);
+                bgmSetVolume(-1);
                 fn_80009974(*(u8 **)((char *)lbl_801AA1F8 + 0x10));
             }
             lbl_801AA1F8[0] = 0xF;
@@ -1207,7 +1207,7 @@ s16 fn_8004CA04(BRCtx *a0, BRPad *a1)
     extern u8 lbl_801A8D78[];
     extern char lbl_801A8760[];
     extern void fn_8004D300(void);
-    extern void fn_8008E740(s32);
+    extern void bgmSetVolume(s32);
     extern void fn_800B1ACC(s32);
     extern void heapFree(void *, void *);
     ObjA3 *menu = (ObjA3 *)a0;
@@ -1243,7 +1243,7 @@ s16 fn_8004CA04(BRCtx *a0, BRPad *a1)
                 lbl_801AA1F8[2] = 0;
                 a0->b7 = 1;
                 a0->b2 = 0;
-                fn_8008E740(0);
+                bgmSetVolume(0);
                 *(u8 **)((char *)lbl_801AA1F8 + 0x10) = fn_80009974((u8 *)1);
                 if (((B4C328 *)lbl_801A8C74)[1].f28 & 0x1000) {
                     a0->w28 = 1;
@@ -1279,7 +1279,7 @@ s16 fn_8004CA04(BRCtx *a0, BRPad *a1)
                     fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
                     fn_800B1ACC(0);
                     fn_800B1A68(0, 0);
-                    fn_8008E740(-1);
+                    bgmSetVolume(-1);
                     a0->w20 = 0;
                     a0->w1c++;
                     break;
@@ -1370,7 +1370,7 @@ decide:
                         fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
                         fn_800B1ACC(0);
                         fn_800B1A68(0, 0);
-                        fn_8008E740(-1);
+                        bgmSetVolume(-1);
                         a0->w20 = 0;
                         a0->w1c++;
                         break;
@@ -1400,7 +1400,7 @@ decide:
                 lbl_801AA1F8[1]++;
             }
             if (lbl_801AA1F8[1] == 0) {
-                fn_8008E740(-1);
+                bgmSetVolume(-1);
                 fn_80009974(*(u8 **)((char *)lbl_801AA1F8 + 0x10));
             }
             lbl_801AA1F8[0] = 0xF;
@@ -1449,7 +1449,7 @@ decide:
             fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
             fn_800B1ACC(0);
             fn_800B1A68(0, 0);
-            fn_8008E740(-1);
+            bgmSetVolume(-1);
             taskSendAll(1);
             lbl_801AA1F8[1] = 0;
             lbl_801AA1F8[0] = 0xF;

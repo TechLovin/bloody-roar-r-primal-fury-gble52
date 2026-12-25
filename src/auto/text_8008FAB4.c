@@ -1,10 +1,10 @@
 /* 0x8008FAB4-0x80090D44. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-s32 fn_8008ED30(void);
+s32 sndBankUnload(void);
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 s32 sndRequest(s32, s32, s32, s32);
-s32 fn_8008FAE8();
+s32 sndMenuRun();
 extern u32 lbl_801A8C34[];
 typedef struct ObjA3 {
     u8 pad0[2];
@@ -30,28 +30,28 @@ void taskRunLists(s32 a, s32 b);
 void padUpdate(void);
 void fn_8000A300(void *arg0, s32 arg1, s8 arg2);
 void fn_8000A33C(ObjA3 *o);
-void fn_8008FAB4(void);
+void bgmCheckDiscError(void);
 s32 fileUpdate(void);
 u32 discErrorCheck(s32 arg0);
 extern s16 lbl_801AA12C[];
-s32 fn_8008ED30(void);
-void fn_8008E5B0(void);
-extern s32 fn_80091560(void);
-extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-s32 fn_8008ED30(void);
-int fn_8008F00C(void);
-extern s32 fn_80091560(void);
-extern s32 fn_80091568(void);
+s32 sndBankUnload(void);
+void sndReverbOff(void);
+extern s32 DTKGetState(void);
+extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
+s32 sndBankUnload(void);
+int bgmStop(void);
+extern s32 DTKGetState(void);
+extern s32 DTKGetCurrentTrack(void);
 extern s32 DVDGetDriveStatus(void);
 s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void fn_8008FAB4(void) {
-    if (fn_80091560() != 0U) {
-        fn_80091568();
+void bgmCheckDiscError(void) {
+    if (DTKGetState() != 0U) {
+        DTKGetCurrentTrack();
         discErrorCheck(DVDGetDriveStatus());
     }
 }
 
-s32 fn_8008FAE8() {
+s32 sndMenuRun() {
     extern s32 frameWait();
     extern void frameInit(s32);
     extern void frameLoopBegin(void);
@@ -61,7 +61,7 @@ s32 fn_8008FAE8() {
     extern void taskRunLists(s32, s32);
     extern void padUpdate(void);
     extern void fileUpdate(s32);
-    extern void fn_8008FBD0(void *, s32);
+    extern void sndMenuUpdate(void *, s32);
     extern void fn_800A3C58(s32, s32);
     extern void drawExit(void);
     extern void HSD_GObj_RunProcs(void);
@@ -80,7 +80,7 @@ s32 fn_8008FAE8() {
         fileUpdate(0);
         while (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
             padUpdate();
-            fn_8008FBD0(&s, 0);
+            sndMenuUpdate(&s, 0);
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
@@ -94,7 +94,7 @@ s32 fn_8008FAE8() {
     return *(s32 *)(lbl_801A8D78 + 0x4C);
 }
 
-/* The sound test's menu object; fn_8008FBD0 runs it, fn_8008FD74 handles its items. */
+/* The sound test's menu object; sndMenuUpdate runs it, sndMenuProc handles its items. */
 typedef struct SoundMenu {
     u8 pad0[0x1C];
     s32 state;       /* 0x1C */
@@ -116,17 +116,17 @@ typedef struct SoundMenu {
     s16 group;       /* 0x44 */
     s16 loadedBanks; /* 0x46 */
 } SoundMenu;
-s32 fn_8008FD74(SoundMenu *menu, u16 msg);
+s32 sndMenuProc(SoundMenu *menu, u16 msg);
 
 s32 packLoad(void *arg0, s32 flags);
 s32 packClose(s32 arg0);
-s32 fn_8008ECA8(s32 arg0, s32 arg1, s32 arg2);
+s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2);
 
 /* Load a sound bank from a pack file and count it as loaded. */
 static inline void loadBank(SoundMenu *menu, char *name, s32 bankNo, s32 kind) {
     s32 file = packLoad(name, 0);
 
-    menu->group = fn_8008ECA8(bankNo, kind, 0);
+    menu->group = sndBankLoad(bankNo, kind, 0);
     menu->loadedBanks++;
     packClose(file);
 }
@@ -138,15 +138,15 @@ static inline void setMovieVolume(s32 volume) {
     lbl_801FEEE0 = volume;
 }
 
-s32 fn_8008FBD0(u8 *arg0, u32 arg1) {
+s32 sndMenuUpdate(u8 *arg0, u32 arg1) {
     if (arg1 != 0) {
         return 0;
     }
     switch (*(s32 *)(arg0 + 0x1C)) {
     case 0:
         *(s32 *)(arg0 + 0x20) = 0;
-        fn_8008F00C();
-        fn_8000A300(arg0, (s32)fn_8008FD74, 0xE);
+        bgmStop();
+        fn_8000A300(arg0, (s32)sndMenuProc, 0xE);
         *(s16 *)(arg0 + 0x24) = 0;
         *(s16 *)(arg0 + 0x26) = 0;
         *(s16 *)(arg0 + 0x28) = 0;
@@ -175,10 +175,10 @@ s32 fn_8008FBD0(u8 *arg0, u32 arg1) {
         fn_8000A33C((ObjA3 *)arg0);
         break;
     case 0xF0:
-        fn_8008E5B0();
+        sndReverbOff();
         while (*(s16 *)(arg0 + 0x46)) {
             (*(s16 *)(arg0 + 0x46))--;
-            fn_8008ED30();
+            sndBankUnload();
         }
         lbl_801AA12C[4] = *(s16 *)(arg0 + 0x3A);
         lbl_801AA12C[6] = *(s16 *)(arg0 + 0x3C);
@@ -195,15 +195,15 @@ extern s32 dbgPrintf(const char *fmt, ...);
 extern s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 extern s32 packLoad(void *arg0, s32 flags);
 extern s32 packClose(s32 arg0);
-extern void fn_8008E5C0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern int fn_8008E740(int v);
-extern int fn_8008E7AC(int v);
-extern void fn_8008E818(s32 arg0);
-extern s32 fn_8008ECA8(s32 arg0, s32 arg1, s32 arg2);
-extern s32 fn_8008F05C(void);
-extern s32 fn_8008F084(void);
-extern s32 fn_8008F0AC(void);
-s32 fn_8008FD74(SoundMenu *menu, u16 msg) {
+extern void sndReverbSetMode(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern int bgmSetVolume(int v);
+extern int seSetVolume(int v);
+extern void sndSetStereo(s32 arg0);
+extern s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2);
+extern s32 bgmPause(void);
+extern s32 bgmResume(void);
+extern s32 bgmFadeOut(void);
+s32 sndMenuProc(SoundMenu *menu, u16 msg) {
     switch (msg) {
     case 0x100:
         dbgPrintf("    SOUND MENU\n\n");
@@ -217,7 +217,7 @@ s32 fn_8008FD74(SoundMenu *menu, u16 msg) {
         break;
     case 2:
         if (menuAdjustValue(&menu->bgmVol, 0, 100, 1)) {
-            fn_8008E740(menu->bgmVol);
+            bgmSetVolume(menu->bgmVol);
         }
         break;
     case 0x102:
@@ -225,7 +225,7 @@ s32 fn_8008FD74(SoundMenu *menu, u16 msg) {
         break;
     case 3:
         if (menuAdjustValue(&menu->seVol, 0, 100, 1)) {
-            fn_8008E7AC(menu->seVol);
+            seSetVolume(menu->seVol);
         }
         break;
     case 0x103:
@@ -233,7 +233,7 @@ s32 fn_8008FD74(SoundMenu *menu, u16 msg) {
         break;
     case 4:
         if (menuAdjustValue(&menu->stereo, 0, 1, 1)) {
-            fn_8008E818(menu->stereo);
+            sndSetStereo(menu->stereo);
         }
         break;
     case 0x104:
@@ -247,7 +247,7 @@ s32 fn_8008FD74(SoundMenu *menu, u16 msg) {
             menu->bgmPaused = 0;
         }
         if (lbl_801A8C34[10] & 0x200) {
-            fn_8008F00C();
+            bgmStop();
             menu->bgmPaused = 0;
         }
         break;
@@ -259,11 +259,11 @@ s32 fn_8008FD74(SoundMenu *menu, u16 msg) {
             switch (menu->bgmPaused) {
             case 0:
                 menu->bgmPaused = 1;
-                fn_8008F05C();
+                bgmPause();
                 break;
             case 1:
                 menu->bgmPaused = 0;
-                fn_8008F084();
+                bgmResume();
                 break;
             }
         }
@@ -280,7 +280,7 @@ s32 fn_8008FD74(SoundMenu *menu, u16 msg) {
         break;
     case 7:
         if (lbl_801A8C34[10] & 0x100) {
-            fn_8008F0AC();
+            bgmFadeOut();
         }
         break;
     case 0x107:
@@ -291,7 +291,7 @@ s32 fn_8008FD74(SoundMenu *menu, u16 msg) {
         if (lbl_801A8C34[10] & 0x100) {
             while (menu->loadedBanks) {
                 menu->loadedBanks--;
-                fn_8008ED30();
+                sndBankUnload();
             }
             switch (menu->bank) {
             case 0: menu->group = 0; break;
@@ -393,7 +393,7 @@ s32 fn_8008FD74(SoundMenu *menu, u16 msg) {
         break;
     case 11:
         if (menuAdjustValue(&menu->revMode, 0, 4, 1)) {
-            fn_8008E5C0(menu->revMode, menu->revVol[0], menu->revVol[1], menu->revVol[2]);
+            sndReverbSetMode(menu->revMode, menu->revVol[0], menu->revVol[1], menu->revVol[2]);
         }
         break;
     case 0x10B:
@@ -408,7 +408,7 @@ s32 fn_8008FD74(SoundMenu *menu, u16 msg) {
         break;
     case 12:
         if (menuAdjustValue(&menu->revVol[0], 0, 0x7F, 1)) {
-            fn_8008E5C0(menu->revMode, menu->revVol[0], menu->revVol[1], menu->revVol[2]);
+            sndReverbSetMode(menu->revMode, menu->revVol[0], menu->revVol[1], menu->revVol[2]);
         }
         break;
     case 0x10C:
@@ -416,7 +416,7 @@ s32 fn_8008FD74(SoundMenu *menu, u16 msg) {
         break;
     case 13:
         if (menuAdjustValue(&menu->revVol[1], 0, 0x7F, 1)) {
-            fn_8008E5C0(menu->revMode, menu->revVol[0], menu->revVol[1], menu->revVol[2]);
+            sndReverbSetMode(menu->revMode, menu->revVol[0], menu->revVol[1], menu->revVol[2]);
         }
         break;
     case 0x10D:

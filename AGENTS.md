@@ -57,7 +57,7 @@ decomp.wtf helper agents edit `src/` and commit straight to `main`, often severa
 
 `configure.py` has one library per row above; the game, sysdolphin and video decoder units share the `game` library (GC/1.2.5, `cflags_base`), where the decoder sets its own `mw_version`.
 
-`docs/library_functions.tsv` maps 1,674 functions to library names and files. Column `evidence`:
+`docs/library_functions.tsv` maps 1,689 functions to library names and files. Column `evidence`:
 - `code`: same instructions as the library's source compiled with this project's compiler, relocations ignored (GDL, doldecomp/melee or MusyX). Where several functions share the same instructions, the position in the file or the callees decided.
 - `near`: at least 90% the same instructions, at the same position in the same file.
 - `context`: less alike, or no compiled source to compare; named by callers, callees, assert lines or position. Check these first if something looks wrong.
@@ -66,6 +66,8 @@ All are applied in `symbols.txt` and the source. Functions the libraries' public
 `docs/game_functions.tsv` lists the game functions named so far, with the old symbol and the evidence. The names are descriptive (`GUESS`: the originals are not known), in camelCase with the subsystem first (`taskCreate`, `sndRequest`). Exceptions: `F_SetMode`, `F_Load`, `F_LoadSize`, `F_IsFile` and `F_GetLength` are original names, from their error strings; so are the 31 HVQM4 decoder names marked in the table. Add a row for each new one.
 
 Where an assert string names a function's file, it agrees with the table in 113 of 114 cases. The exception: `0x800C5158` is GDL's `UnpackTexPalette` (`gc/texPalette.c`), but here it was compiled as part of `mc_main.c`.
+
+`0x80090D44–0x800915B8` is the SDK's disc music library, `dolphin/dtk/dtk.c` (15 functions; the string `__DTKCallbackForStop()` and the same order and structure as in github.com/doldecomp/dolsdk2001). It still sits at the start of `game/ochi_put.c` and needs its own unit.
 
 ## 4. Matching
 

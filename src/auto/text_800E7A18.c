@@ -65,15 +65,15 @@ extern u8 lbl_801A8C74[];
 void fn_80024D64(s32 arg0);
 extern void *memset(void *, int, u32);
 extern s32 menuAdjustValue(s16 *, s16, s16, s32);
-int fn_8008E740(int v);
-int fn_8008E7AC(int v);
-int fn_8008E740(int v);
-int fn_8008E7AC(int v);
-extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
+int bgmSetVolume(int v);
+int seSetVolume(int v);
+int bgmSetVolume(int v);
+int seSetVolume(int v);
+extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 void spriteBeginCentered(s16 arg0, s32 arg1);
 void spriteCurFlagsOr(s32 a);
 void spriteCurSetColor(s32 arg0);
-int fn_8008F00C(void);
+int bgmStop(void);
 s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern s32 lbl_801FEEE0;
 extern void taskDelete();
@@ -294,8 +294,8 @@ static inline void stopMovieAudio(void) {
     ints = OSDisableInterrupts();
     AIRegisterDMACallback((void *)lbl_801FF88C);
     OSRestoreInterrupts(ints);
-    fn_8008E740(-1);
-    fn_8008E7AC(-1);
+    bgmSetVolume(-1);
+    seSetVolume(-1);
 }
 
 /* Pauses or resumes the movie while the system is halted. */
@@ -321,7 +321,7 @@ static inline void waitMovieFile(char *name) {
     extern s32 fileReqLoadSize();
 
     for (;;) {
-        fn_8008F00C();
+        bgmStop();
         frameWait();
         padUpdate();
         fileUpdate(0);
@@ -393,7 +393,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
     for (;;) {
         s32 result;
 
-        fn_8008F00C();
+        bgmStop();
         result = hvqmUpdate(currentBuffer(fb));
         hvqmReadGetStatus();
         if (discErrorCheck() != 0) {
@@ -611,9 +611,9 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
     extern u16 lbl_801FF890, lbl_801FF892;
     extern void padRetraceCallback();
     extern void movieRetraceCallback();
-    extern void fn_8008F00C(), HSD_VISetUserPostRetraceCallback(), VISetBlack(), movieAudioInit(), hvqmResume();
+    extern void bgmStop(), HSD_VISetUserPostRetraceCallback(), VISetBlack(), movieAudioInit(), hvqmResume();
     extern void hvqmSetVolume(), hvqmPause(), hvqmClose(), hvqmInit(), fn_800EAD6C();
-    extern void sndStreamFree(), heapFree(), fn_8008E740(), fn_8008E7AC();
+    extern void sndStreamFree(), heapFree(), bgmSetVolume(), seSetVolume();
     extern void AIRegisterDMACallback(s32);
     extern void sndRequest(), fn_80024D64(), taskDelete();
     extern s32 fileReqLoadSize(), hvqmUpdate(), hvqmGetState(), heapAlloc();
@@ -636,7 +636,7 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
         }
         return 0;
     }
-    fn_8008F00C();
+    bgmStop();
     switch (p->state) {
     case 0:
         if (fileReqLoadSize(base + p->idx, lbl_801C6390, 0, 0x4000) < 0) {
@@ -785,8 +785,8 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
         gf = (u32 *)OSDisableInterrupts();
         AIRegisterDMACallback(lbl_801FF88C);
         OSRestoreInterrupts((u32)gf);
-        fn_8008E740(-1);
-        fn_8008E7AC(-1);
+        bgmSetVolume(-1);
+        seSetVolume(-1);
         HSD_VISetUserPostRetraceCallback(padRetraceCallback);
         if (lbl_801FEEE4[0] != 0) {
             heapFree(lbl_801A8760, lbl_801FEEE4[0]);
@@ -948,7 +948,7 @@ s32 movieMenuRun() {
 s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
     extern u32 lbl_801A8C34[];
     extern void movieMenuProc(void);
-    void fn_8008F00C();
+    void bgmStop();
     s32 sndRequest(s32, s32, s32, s32);
     if (arg1 != 0) {
         return 0;
@@ -956,7 +956,7 @@ s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
     switch (*(s32 *)(arg0 + 0x1C)) {
     case 0:
         *(s32 *)(arg0 + 0x20) = 0;
-        fn_8008F00C();
+        bgmStop();
         fn_8000A300(arg0, (s32)movieMenuProc, 1);
         *(s16 *)(arg0 + 0x24) = 0;
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
@@ -990,7 +990,7 @@ s32 movieMenuProc(Arg800E8F4C *arg0, u16 arg1) {
     extern void menuAdjustValue(void *, s32, s32, s32);
     extern s32 moviePlay(s32, s32, s32);
     extern s32 sndRequest(s32, s32, s32, s32);
-    extern void fn_8008F00C(void);
+    extern void bgmStop(void);
     s32 pad[2];
     switch (arg1) {
     case 0x100:
@@ -1008,7 +1008,7 @@ s32 movieMenuProc(Arg800E8F4C *arg0, u16 arg1) {
             sndRequest(0x200, arg0->id, 0, 0);
         }
         if (lbl_801A8C34[10] & 0x800) {
-            fn_8008F00C();
+            bgmStop();
         }
         break;
     case 0x101:

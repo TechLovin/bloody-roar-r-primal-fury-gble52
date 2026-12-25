@@ -404,7 +404,7 @@ extern u32 HSD_Rand();
 f32 PSVECMag(void *);
 extern s32 fn_80046868();
 s32 fn_80046868();
-extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
+extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void taskDelete();
 extern s32 *taskCreate(s32, void *, s32);
 extern void *fn_800A51E4(s32);

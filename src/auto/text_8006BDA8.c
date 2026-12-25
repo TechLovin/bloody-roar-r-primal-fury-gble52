@@ -72,7 +72,7 @@ struct G801A8D78 { char pad[0x60]; int unk60; };
 typedef struct O67554 { u8 pad0[4]; u32 unk4; u32 unk8; u8 padC[0xC]; s32 unk18; u8 pad1C[0x40]; u32 unk5C; u8 pad60[0x2C]; f32 unk8C; u8 pad90[0x60]; f32 unkF0; } O67554;
 typedef struct P67554 { u8 pad0[0x2C]; O67554 *objs[8]; O67554 *unk4C; O67554 *unk50; O67554 *unk54; O67554 *unk58; u8 pad5C[0x44]; s32 unkA0; } P67554;
 extern f32 lbl_80200B44, lbl_80200B58;
-s32 fn_8008ED30(void);
+s32 sndBankUnload(void);
 typedef struct PageRange {
     s16 start, end;
 } PageRange;

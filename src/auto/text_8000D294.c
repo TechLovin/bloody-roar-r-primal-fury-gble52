@@ -148,7 +148,7 @@ s32 fileUpdate(void) {
     extern void fileReqTask(void *, s32);
     extern void discErrorPrint(s32, s32);
     extern s32 frameWait(void);
-    extern void fn_8008F900(void);
+    extern void sndRequestRun(void);
     extern void frameDraw(void);
     extern void padUpdate(void);
     s32 ret = 0;
@@ -156,7 +156,7 @@ s32 fileUpdate(void) {
     u32 *flags;
     s32 pad[2];
     fileReqTask(lbl_801AA414, 0);
-    fn_8008FAB4();
+    bgmCheckDiscError();
     movieCheckDiscError();
     g = lbl_801A8D78;
     flags = (u32 *)(g + 0x1370);
@@ -171,8 +171,8 @@ s32 fileUpdate(void) {
             if (!(*flags & 2)) {
                 *flags |= 4;
                 fileReqTask(lbl_801AA414, 0);
-                fn_8008F900();
-                fn_8008FAB4();
+                sndRequestRun();
+                bgmCheckDiscError();
                 movieCheckDiscError();
             }
         } while (*flags & 0xC3);

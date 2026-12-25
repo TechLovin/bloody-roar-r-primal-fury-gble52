@@ -47,7 +47,7 @@ extern s16 lbl_801AA188[];
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
 extern s32 txgLoad(s32, s32);
-extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
+extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 void fn_800C540C(f32 *out, s32 x, s32 y);
 void fn_800C546C(f32 *out, s32 x, s32 y);
 s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);

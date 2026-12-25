@@ -391,7 +391,7 @@ static inline void clearPad(PadInput *pad) {
 }
 
 void padUpdate(void) {
-    extern void fn_8008F900(void);
+    extern void sndRequestRun(void);
     extern void dbgTextReset(void);
     extern void HSD_PadRenewMasterStatus(void);
     extern void HSD_PadRenewCopyStatus(void);
@@ -402,7 +402,7 @@ void padUpdate(void) {
     s32 i;
 
     (*(s32 *)(sys + 0x34))++;
-    fn_8008F900();
+    sndRequestRun();
     dbgTextReset();
     HSD_PadRenewMasterStatus();
     HSD_PadRenewCopyStatus();
@@ -871,8 +871,8 @@ void fn_8000AD30(void) {
     *p = 0;
 }
 
-s32 fn_8008F05C(void);
-s32 fn_8008F084(void);
+s32 bgmPause(void);
+s32 bgmResume(void);
 s32 fn_8000AD80(void *arg) {
     extern char lbl_801FD8A0;
     u32 *a = arg;
@@ -902,7 +902,7 @@ s32 fn_8000AD80(void *arg) {
             sndRequest(0x300, 2, 0x7F00, 0);
             lbl_801AA1F8[1] = 0xF;
             lbl_801AA1F8[2] = 0;
-            fn_8008F05C();
+            bgmPause();
             *(u8 **)&p[8] = fn_80009974((u8 *)1);
         }
         *p = lbl_801AA1F8[1] ^ lbl_801AA1F8[2];
@@ -915,14 +915,14 @@ s32 fn_8000AD80(void *arg) {
             fn_80009974(*(u8 **)&p[8]);
             if (a[9] & 0x10) {
                 sndRequest(0x300, 5, 0x7F00, 0);
-                fn_8008F084();
+                bgmResume();
                 return -1;
             }
             sndRequest(0x300, 4, 0x7F00, 0);
             lbl_801AA1F8[1] = -4;
             lbl_801AA1F8[2] = 0;
             *p = 0xF;
-            fn_8008F084();
+            bgmResume();
         } else {
             if (a[8] & 0x10) {
                 lbl_801AA1F8[2] = 0xF;

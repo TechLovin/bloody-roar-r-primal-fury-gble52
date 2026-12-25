@@ -25,7 +25,7 @@ typedef struct DebugMenu {
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
 extern s32 txgLoad(s32, s32);
-extern s32 fn_8008E470();
+extern s32 sndLoadCommonBanks();
 extern void mcLoadTexture(s32, s32);
 extern u32 lbl_801A8C34[];
 extern s32 packOpen(void *, s32);
@@ -276,7 +276,7 @@ s32 fn_8005B34C(s32 *w, u32 arg1) {
             if (packLoad(b + 0x188, 2) >= 0) w[3]++;
             break;
         case 3:
-            fn_8008E470(0, 0);
+            sndLoadCommonBanks(0, 0);
             txgLoad((s32)(b + 0x19C), 0x10800);
             mcLoadTexture((s32)(b + 0x1A8), 0);
             mcLoadTexture((s32)(b + 0x1B8), 1);
@@ -359,8 +359,8 @@ s32 fn_8005B34C(s32 *w, u32 arg1) {
             *(s32 *)(lbl_801A8D78 + 0x4C) = -1;
             w[0] = 0xF1;
     case 0xF1:
-            fn_8008F00C();
-            fn_8008E740(-1);
+            bgmStop();
+            bgmSetVolume(-1);
             taskDelete(w);
         }
         break;

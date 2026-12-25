@@ -10,7 +10,7 @@ typedef struct Fn8005AB14Obj {
     s32 unk54;
     s16 unk58, unk5A;
 } Fn8005AB14Obj;
-void fn_8008E818(s32 arg0);
+void sndSetStereo(s32 arg0);
 s32 OSGetSoundMode(void);
 typedef struct Node24 { s32 a; struct Node24 *b; struct Node24 *c; s32 d; s32 e; s32 f; } Node24;
 void fn_8005AC58(u8 *arg0);
@@ -25,12 +25,12 @@ s32 fn_8005BEE8(s32 arg0);
 s32 fn_8005C084(s32 arg0);
 s32 fn_800C5ED8();
 s32 fn_800876F8();
-s32 fn_8008FAE8();
+s32 sndMenuRun();
 s32 movieMenuRun();
 s32 fn_80095BF8(s32 arg0);
 s32 fn_80095E40(u32 arg0);
-s32 fn_8008E274(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 fn_8008F5B4(s32 arg0);
+s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 sndFlagsSet(s32 arg0);
 void fn_800AFAA4(s32 arg0);
 void romFontLoad(s32 arg0);
 extern u8 lbl_801A8D78[];
@@ -86,7 +86,7 @@ void main(void) {
     packInit(8);
     aramFileInit(200);
     fileReqInit(0x10);
-    fn_8008E274(1, 100, 100, 0);
+    sndSystemInit(1, 100, 100, 0);
     assetInit(200);
     fn_80010120();
     fn_80016CD0((void *)lbl_801AA480, 8);
@@ -95,7 +95,7 @@ void main(void) {
     fn_80038488(0);
     fn_800371D8(4, 0x11, 0xB);
     fn_8003E358(0, 0);
-    fn_8008F5B4(0x13);
+    sndFlagsSet(0x13);
     romFontLoad(0);
     fn_800AFAA4(0x100);
     p = lbl_801AA188;
@@ -187,7 +187,7 @@ void main(void) {
                 fn_80009974(0);
                 break;
             case 10:
-                fn_8008FAE8(0);
+                sndMenuRun(0);
                 movieMenuRun(0);
                 break;
             }
@@ -253,17 +253,17 @@ void fn_8005AB14(Fn8005AB14Obj *arg0) {
         arg0->unk6 = 1;
         break;
     }
-    fn_8008E818(arg0->unk6);
+    sndSetStereo(arg0->unk6);
 }
 
-void fn_8008E818(s32 arg0);
+void sndSetStereo(s32 arg0);
 void fn_8005AC58(u8 *arg0) {
     s32 OSGetSoundMode(void);
     fn_8002306C(arg0);
     fn_8000A1C4(0, *(s16 *)(arg0 + 0x48));
     fn_8000A1C4(1, *(s16 *)(arg0 + 0x4A));
-    fn_8008E740(*(s16 *)(arg0 + 0xC));
-    fn_8008E7AC(*(s16 *)(arg0 + 0xA));
+    bgmSetVolume(*(s16 *)(arg0 + 0xC));
+    seSetVolume(*(s16 *)(arg0 + 0xA));
     *(s16 *)(arg0 + 6) = OSGetSoundMode();
     switch (*(s16 *)(arg0 + 6)) {
     case 0:
@@ -273,7 +273,7 @@ void fn_8005AC58(u8 *arg0) {
         *(s16 *)(arg0 + 6) = 1;
         break;
     }
-    fn_8008E818(*(s16 *)(arg0 + 6));
+    sndSetStereo(*(s16 *)(arg0 + 6));
 }
 
 void fn_8005ACF0(void *arg0) {

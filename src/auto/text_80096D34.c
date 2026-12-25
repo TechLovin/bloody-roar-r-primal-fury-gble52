@@ -279,11 +279,11 @@ extern u8 lbl_80200009;
 extern u8 lbl_8020000A;
 extern u8 lbl_8020000B;
 extern s32 txgLoad(s32, s32);
-extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
+extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 void spriteBeginCentered(s16 arg0, s32 arg1);
 void spriteCurFlagsOr(s32 a);
 void spriteCurSetColor(s32 arg0);
-int fn_8008F00C(void);
+int bgmStop(void);
 s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void fn_80096F38(void *a, s32 b);
 void fn_80096D9C(void *a);
@@ -3141,7 +3141,7 @@ s32 fn_8009E1A0(s32 *arg0, u32 arg1) {
     extern s32 hvqmGetState();
     extern void *movieGetInfo(s32);
     extern void movieStart(s32, s32);
-    extern void fn_8008F00C();
+    extern void bgmStop();
     extern void taskDelete(void *);
     void *r;
 
@@ -3171,7 +3171,7 @@ s32 fn_8009E1A0(s32 *arg0, u32 arg1) {
                     sndRequest(0x203, arg0[6], 0, 0);
                     sndRequest(0x200, arg0[6], 0, 0);
                 } else if (lbl_801A8C34[10] & 0x800) {
-                    fn_8008F00C();
+                    bgmStop();
                 }
             }
             if (arg0[6] < 0xC) {

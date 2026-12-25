@@ -81,7 +81,7 @@ void fn_800358AC(void *a_, s32 arg1);
 void fn_80036224(void *arg0);
 s32 fn_80036564(void *arg0, s32 arg1);
 void fn_80036B00(char *arg0);
-void fn_80036D40(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5);
+void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5);
 void fn_800393D8(u8 *arg0);
 typedef struct F3A254Sub { char pad[0x2C4]; char *unk2C4; } F3A254Sub;
 typedef struct F3A254Obj {
@@ -804,7 +804,7 @@ void fn_8003CC08(s32 *p, s16 *q, s32 arg2) {
 
 void *fn_8003CD00(s16 *arg0, s32 arg1) {
     extern void assetSetDefaultFlags(s32);
-    extern void fn_80036D40(void *, s32, s32, s32, s32, void *);
+    extern void assetMakePath(void *, s32, s32, s32, s32, void *);
     extern void fn_8003CC08(void *, void *, void *, s32);
     extern void *fn_8006C780(void *, s32, s32);
     extern void *memset(void *, int, u32);
@@ -812,7 +812,7 @@ void *fn_8003CD00(s16 *arg0, s32 arg1) {
     u8 sp10[0x100];
     u8 *r31;
     u8 *r30;
-    fn_80036D40(sp10, 1, arg0[5], 0, 0, &lbl_801FE110);
+    assetMakePath(sp10, 1, arg0[5], 0, 0, &lbl_801FE110);
     if (arg0[5] == 0) {
         return NULL;
     }
@@ -844,7 +844,7 @@ void *fn_8003CD00(s16 *arg0, s32 arg1) {
 }
 
 void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    extern void fn_80036D40(void *, s32, s32, s32, s32, void *);
+    extern void assetMakePath(void *, s32, s32, s32, s32, void *);
     extern void *fn_8006C780(void *, s32, s32);
     extern void fn_8003CC08(void *, s32, void *, s32);
     extern s32 lbl_801FE110;
@@ -852,7 +852,7 @@ void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     u8 sp24[0x100];
     u8 *r24;
     u8 *r23;
-    fn_80036D40(sp24, 1, arg2, 0, 0, &lbl_801FE110);
+    assetMakePath(sp24, 1, arg2, 0, 0, &lbl_801FE110);
     if (arg2 == 0) {
         return NULL;
     }

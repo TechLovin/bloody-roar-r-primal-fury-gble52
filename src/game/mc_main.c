@@ -65,7 +65,7 @@ s32 mcFlagsAnd(s32);
 s32 mcFlagsTest(s32);
 void mcStartLoad(s32);
 void mcStartSave(s32);
-extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
+extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void taskDelete();
 extern s32 *taskCreate(s32, void *, s32);
 void mcDetachCallbackA(void) {

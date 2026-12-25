@@ -15,7 +15,7 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-s32 fn_8008ED30(void);
+s32 sndBankUnload(void);
 s32 sndRequest(s32, s32, s32, s32);
 void spriteBegin(s32, s32);
 void spriteBeginCentered(s16 arg0, s32 arg1);
@@ -153,8 +153,8 @@ s32 fn_800885B4(void) {
     return 0;
 }
 
-s32 fn_8008ECA8(s32 arg0, s32 arg1, s32 arg2);
-s32 fn_8008ED30(void);
+s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2);
+s32 sndBankUnload(void);
 s32 fn_800885F0(s32 *arg0, u32 arg1) {
     extern char lbl_801876AC[];
     if (arg1 != 0) {
@@ -170,7 +170,7 @@ s32 fn_800885F0(s32 *arg0, u32 arg1) {
     case 1:
         arg0[3] = packLoad(lbl_801876AC, 0);
         if (arg0[3] >= 0) {
-            arg0[1] = fn_8008ECA8(0x11, 2, 0);
+            arg0[1] = sndBankLoad(0x11, 2, 0);
             arg0[2] = arg0[2] + 1;
             packClose(arg0[3]);
             arg0[0] = 2;
@@ -185,7 +185,7 @@ s32 fn_800885F0(s32 *arg0, u32 arg1) {
         break;
     case 0xF0:
         while (arg0[2] != 0) {
-            fn_8008ED30();
+            sndBankUnload();
             arg0[2] = arg0[2] - 1;
         }
         arg0[0] = 0xF1;

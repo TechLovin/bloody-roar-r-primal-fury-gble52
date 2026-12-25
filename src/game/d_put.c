@@ -576,7 +576,7 @@ extern void *HSD_CObjGetViewingMtxPtr();
 extern u8 lbl_8020000B;
 extern void strcpy(void *, u32 *);
 extern s32 txgLoad(s32, s32);
-extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
+extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 void spriteBeginCentered(s16 arg0, s32 arg1);
 void spriteCurFlagsOr(s32 a);
 void spriteCurSetColor(s32 arg0);

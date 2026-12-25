@@ -2255,7 +2255,7 @@ void fn_80022CF8(u8 *arg0, s32 unused) {
 }
 
 void *fn_80022DCC(s32 *arg0) {
-    extern void fn_80036D40(void *, s32, s32, s32, s32, void *);
+    extern void assetMakePath(void *, s32, s32, s32, s32, void *);
     extern void *fn_8006C780(void *, s32, s32);
     extern u32 HSD_Rand();
     extern char lbl_801FDE88;
@@ -2267,7 +2267,7 @@ void *fn_80022DCC(s32 *arg0) {
     }
     if (!(arg0[0] & 4)) {
         arg0[0xF] = 0;
-        fn_80036D40(sp10, 1, arg0[6], 0, 0xA, &lbl_801FDE88);
+        assetMakePath(sp10, 1, arg0[6], 0, 0xA, &lbl_801FDE88);
         p = fn_8006C780(sp10, 0xB, 0);
         if (p == NULL) {
             return p;

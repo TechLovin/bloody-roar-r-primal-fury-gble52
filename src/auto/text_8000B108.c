@@ -170,8 +170,8 @@ void sysCheckReset(void) {
     M2C_UNK frameDraw();
     u32 flags = *(u32 *)(lbl_801A8D78 + 0x1370);
     if ((flags & 0x10) && !(flags & 4)) {
-        fn_80161B58();
-        fn_8008F00C();
+        audioStopAllSounds();
+        bgmStop();
         if (fileReqGetCount() == 0 && OSGetResetSwitchState() == 0) {
             fn_8000A224();
             HSD_VISetUserPreRetraceCallback(0);
@@ -716,6 +716,6 @@ extern s32 fcacheAdd(s32);
 
 void discErrorBegin(void);
 void discErrorEnd(void);
-void fn_8008FAB4(void);
+void bgmCheckDiscError(void);
 void movieCheckDiscError(void);
 

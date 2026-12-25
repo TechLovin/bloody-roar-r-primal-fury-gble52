@@ -18,7 +18,7 @@ void heapFree();
 s32 poolCreate(s32 arg0, s32 arg1);
 void taskPoolCreate(s32 arg0, s32 arg1);
 extern void heapFree(void *, s32);
-extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
+extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void GXInitTexObj(void *, s32, u16, u16, u16, s32, s32, s32);
 extern void GXLoadTexObj(void *, s32);
 void fn_800C9C24(void) {

@@ -272,7 +272,7 @@ extern s32 taskSendAll(s32);
 void fn_8002FBC8(void);
 extern void fn_800B1A68(s16, u16);
 extern void fn_800B1B6C(u32, f32, f32, f32);
-void fn_80036D40(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5);
+void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5);
 extern f32 PSVECMag(void *);
 void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void PSVECSubtract(s32, void *, void *);
@@ -310,17 +310,17 @@ void HSD_CObjGetInterest(s32, f32 *);
 f32 fn_801446C4(s32);
 f32 HSD_CObjGetFov(s32);
 void HSD_CObjSetFov(s32, f32);
-extern void fn_80091570(u8, u8);
-extern void fn_80091570(u8, u8);
-extern void fn_80091314(s32);
-extern void fn_80091378(s32);
-extern s32 fn_80091380(s32);
-extern s32 fn_80091560(void);
-extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-extern void fn_80091314(s32);
-extern s32 fn_80091380(s32);
-extern s32 fn_80091560(void);
-extern s32 fn_80091568(void);
+extern void DTKSetVolume(u8, u8);
+extern void DTKSetVolume(u8, u8);
+extern void DTKFlushTracks(s32);
+extern void DTKSetRepeatMode(s32);
+extern s32 DTKSetState(s32);
+extern s32 DTKGetState(void);
+extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
+extern void DTKFlushTracks(s32);
+extern s32 DTKSetState(s32);
+extern s32 DTKGetState(void);
+extern s32 DTKGetCurrentTrack(void);
 extern void DVDStopStreamAtEndAsync(void *, int);
 extern void DVDGetStreamPlayAddrAsync(void *, void *);
 extern void AIResetStreamSampleCount(void);
@@ -328,11 +328,11 @@ extern void AISetStreamTrigger(s32);
 extern void AISetStreamPlayState(int);
 extern void AISetStreamVolLeft(u8);
 extern void AISetStreamVolRight(u8);
-extern void fn_80090E5C(s32);
+extern void __DTKCallbackForPlaylist(s32);
 
 #pragma push
 #pragma scheduling off
-void fn_80090D44(u8 arg0) {
+void __DTKCallbackForStreamStatus(u8 arg0) {
     extern s32 lbl_801FF664;
     extern s32 lbl_801FF674;
     if (arg0 == 0) {
@@ -342,7 +342,7 @@ void fn_80090D44(u8 arg0) {
 }
 #pragma pop
 
-s32 fn_80090D60(void) {
+s32 __DTKCallbackForRun(void) {
     extern char lbl_801AD2F0[];
     extern s32 lbl_801FF650;
     extern s32 lbl_801FF65C;
@@ -369,7 +369,7 @@ s32 fn_80090D60(void) {
     return r;
 }
 
-s32 fn_80090DE4(void) {
+s32 __DTKCallbackForPreparePaused(void) {
     extern char lbl_801AD320[];
     extern s32 lbl_801FF650;
     extern s32 lbl_801FF65C;
@@ -391,7 +391,7 @@ s32 fn_80090DE4(void) {
     return r;
 }
 
-void fn_80090E5C(s32 arg0) {
+void __DTKCallbackForPlaylist(s32 arg0) {
     extern Unk90E5C *lbl_801FF650;
     extern Unk90E5C *lbl_801FF654;
     extern volatile s32 lbl_801FF65C;
@@ -399,7 +399,7 @@ void fn_80090E5C(s32 arg0) {
     extern volatile s32 lbl_801FF664;
     extern volatile u32 lbl_801FF674;
     extern char lbl_801AD350[];
-    extern s32 fn_80090D60(void);
+    extern s32 __DTKCallbackForRun(void);
     extern void DVDPrepareStreamAsync(void *, s32, s32, void *);
     extern s32 DVDGetStreamErrorStatusAsync(void *, void *);
     Unk90E5C *p;
@@ -421,7 +421,7 @@ void fn_80090E5C(s32 arg0) {
                     AISetStreamVolLeft(0);
                     AISetStreamVolRight(0);
                     AISetStreamPlayState(0);
-                    DVDPrepareStreamAsync((u8 *)lbl_801FF650 + 0x14, 0, 0, fn_80090D60);
+                    DVDPrepareStreamAsync((u8 *)lbl_801FF650 + 0x14, 0, 0, __DTKCallbackForRun);
                 } else {
                     lbl_801FF650 = lbl_801FF654;
                     AISetStreamVolLeft(0);
@@ -439,13 +439,13 @@ void fn_80090E5C(s32 arg0) {
                     AISetStreamVolLeft(0);
                     AISetStreamVolRight(0);
                     AISetStreamPlayState(0);
-                    DVDPrepareStreamAsync((u8 *)lbl_801FF650 + 0x14, 0, 0, fn_80090D60);
+                    DVDPrepareStreamAsync((u8 *)lbl_801FF650 + 0x14, 0, 0, __DTKCallbackForRun);
                 } else {
                     lbl_801FF650 = lbl_801FF654;
                     AISetStreamVolLeft(0);
                     AISetStreamVolRight(0);
                     AISetStreamPlayState(0);
-                    DVDPrepareStreamAsync((u8 *)lbl_801FF650 + 0x14, 0, 0, fn_80090D60);
+                    DVDPrepareStreamAsync((u8 *)lbl_801FF650 + 0x14, 0, 0, __DTKCallbackForRun);
                 }
             }
             break;
@@ -454,26 +454,26 @@ void fn_80090E5C(s32 arg0) {
                 AISetStreamVolLeft(0);
                 AISetStreamVolRight(0);
                 AISetStreamPlayState(0);
-                DVDPrepareStreamAsync((u8 *)lbl_801FF650 + 0x14, 0, 0, fn_80090D60);
+                DVDPrepareStreamAsync((u8 *)lbl_801FF650 + 0x14, 0, 0, __DTKCallbackForRun);
             }
             break;
         }
     } else {
-        DVDGetStreamErrorStatusAsync(lbl_801AD350, fn_80090D44);
+        DVDGetStreamErrorStatusAsync(lbl_801AD350, __DTKCallbackForStreamStatus);
     }
 }
 
-void fn_80091058(s32 arg0) {
+void __DTKCallbackForAIInterrupt(s32 arg0) {
     extern char lbl_801AD380[];
     extern u32 lbl_801FF650;
     extern s32 lbl_801FF668;
     AISetStreamTrigger(arg0 + lbl_801FF668);
     if (lbl_801FF650 != 0) {
-        DVDGetStreamPlayAddrAsync(lbl_801AD380, fn_80090E5C);
+        DVDGetStreamPlayAddrAsync(lbl_801AD380, __DTKCallbackForPlaylist);
     }
 }
 
-void fn_800910A0(int a, int b) {
+void __DTKCallbackForFlush(int a, int b) {
     extern void DVDClose(void *);
     extern void AISetStreamPlayState(int);
     extern s32 lbl_801FF650;
@@ -503,7 +503,7 @@ void fn_800910A0(int a, int b) {
 }
 
 extern void OSReport(const char *, ...);
-s32 fn_80091120(void) {
+s32 __DTKCallbackForStop(void) {
     extern char lbl_80188DC8[];
     extern Unk90D60 *lbl_801FF650;
     extern s32 lbl_801FF65C;
@@ -522,7 +522,7 @@ s32 fn_80091120(void) {
     return r;
 }
 
-void fn_80091180(void) {
+void DTKInit(void) {
     extern s32 lbl_801FF650, lbl_801FF654, lbl_801FF658, lbl_801FF65C, lbl_801FF660, lbl_801FF664, lbl_801FF668;
     extern u8 lbl_801FF66C, lbl_801FF66D;
     lbl_801FF65C = 0;
@@ -536,14 +536,14 @@ void fn_80091180(void) {
     lbl_801FF66D = 0xFF;
     AISetStreamVolLeft(0);
     AISetStreamVolRight(0);
-    AIRegisterStreamCallback(fn_80091058);
+    AIRegisterStreamCallback(__DTKCallbackForAIInterrupt);
     AIResetStreamSampleCount();
     AISetStreamPlayState(0);
 }
 
-s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void)) {
+s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void)) {
     extern s32 DVDOpen(s32, void *);
-    extern s32 fn_80090D60(void);
+    extern s32 __DTKCallbackForRun(void);
     extern void DVDPrepareStreamAsync(void *, s32, s32, void *);
     extern s32 OSDisableInterrupts(void);
     extern void OSRestoreInterrupts(s32);
@@ -584,14 +584,14 @@ s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void)) {
     }
     if (start != 0) {
         lbl_801FF65C = 3;
-        DVDPrepareStreamAsync((u8 *)lbl_801FF650 + 0x14, 0, 0, fn_80090D60);
+        DVDPrepareStreamAsync((u8 *)lbl_801FF650 + 0x14, 0, 0, __DTKCallbackForRun);
     }
     return 0;
 }
 
-extern void fn_800910A0(int, int);
+extern void __DTKCallbackForFlush(int, int);
 extern void DVDCancelStreamAsync(void *, void (*)(int, int));
-void fn_80091314(s32 arg0) {
+void DTKFlushTracks(s32 arg0) {
     extern char lbl_801AD3B0[];
     extern u32 lbl_801FF65C;
     extern s32 lbl_801FF678;
@@ -600,19 +600,19 @@ void fn_80091314(s32 arg0) {
         lbl_801FF678 = arg0;
         lbl_801FF65C = 3;
         if (prev == 1) {
-            DVDCancelStreamAsync(lbl_801AD3B0, fn_800910A0);
+            DVDCancelStreamAsync(lbl_801AD3B0, __DTKCallbackForFlush);
         } else {
-            fn_800910A0(0, 0);
+            __DTKCallbackForFlush(0, 0);
         }
     }
 }
 
-void fn_80091378(s32 arg0) {
+void DTKSetRepeatMode(s32 arg0) {
     extern s32 lbl_801FF660;
     lbl_801FF660 = arg0;
 }
 
-s32 fn_80091380(s32 arg0) {
+s32 DTKSetState(s32 arg0) {
     extern char lbl_801AD3E0[];
     extern Unk90D60 *lbl_801FF650;
     extern volatile u32 lbl_801FF65C;
@@ -620,9 +620,9 @@ s32 fn_80091380(s32 arg0) {
     extern u8 lbl_801FF66C;
     extern u8 lbl_801FF66D;
     extern s32 lbl_801FF674;
-    extern s32 fn_80090D60(void);
-    extern s32 fn_80090DE4(void);
-    extern s32 fn_80091120(void);
+    extern s32 __DTKCallbackForRun(void);
+    extern s32 __DTKCallbackForPreparePaused(void);
+    extern s32 __DTKCallbackForStop(void);
     extern s32 DVDPrepareStreamAsync(void *, s32, s32, void *);
     extern s32 DVDCancelStreamAsync(void *, void *);
     Unk90D60 *p;
@@ -638,7 +638,7 @@ s32 fn_80091380(s32 arg0) {
                 AISetStreamVolLeft(0);
                 AISetStreamVolRight(0);
                 AISetStreamPlayState(0);
-                return DVDCancelStreamAsync(lbl_801AD3E0, fn_80091120);
+                return DVDCancelStreamAsync(lbl_801AD3E0, __DTKCallbackForStop);
             }
             break;
         case 1:
@@ -659,7 +659,7 @@ s32 fn_80091380(s32 arg0) {
                 }
             } else if (lbl_801FF650 != 0) {
                 lbl_801FF65C = 3;
-                r = DVDPrepareStreamAsync((u8 *)lbl_801FF650 + 0x14, 0, 0, fn_80090D60);
+                r = DVDPrepareStreamAsync((u8 *)lbl_801FF650 + 0x14, 0, 0, __DTKCallbackForRun);
             } else {
                 lbl_801FF65C = 1;
             }
@@ -670,7 +670,7 @@ s32 fn_80091380(s32 arg0) {
                 p = lbl_801FF650;
                 if (p != 0) {
                     lbl_801FF65C = 3;
-                    r = DVDPrepareStreamAsync((u8 *)p + 0x14, 0, 0, fn_80090DE4);
+                    r = DVDPrepareStreamAsync((u8 *)p + 0x14, 0, 0, __DTKCallbackForPreparePaused);
                 }
                 lbl_801FF674 = 0;
             }
@@ -694,19 +694,19 @@ s32 fn_80091380(s32 arg0) {
     return r;
 }
 
-s32 fn_80091560(void) {
+s32 DTKGetState(void) {
     extern s32 lbl_801FF65C;
     return lbl_801FF65C;
 }
 
-s32 fn_80091568(void) {
+s32 DTKGetCurrentTrack(void) {
     extern s32 lbl_801FF650;
     return lbl_801FF650;
 }
 
 #pragma push
 #pragma scheduling off
-void fn_80091570(u8 arg0, u8 arg1) {
+void DTKSetVolume(u8 arg0, u8 arg1) {
     extern void AISetStreamVolLeft(void);
     extern void AISetStreamVolRight(u8);
     extern u32 lbl_801FF65C;
@@ -1477,7 +1477,7 @@ void fn_80093034(void *arg0, s32 arg1, s32 arg2) {
             break;
         }
         case 1:
-            fn_80036D40(name, 3, lbl_801AA188[0x2F], 0, 0, &lbl_801FEB1C);
+            assetMakePath(name, 3, lbl_801AA188[0x2F], 0, 0, &lbl_801FEB1C);
             q = (u32 *)assetLoad((s32)name, 0x800);
             if (q != NULL) fn_80014324((Obj14 *)w->f34, 4, 0, q[0x30 / 4]);
             q = (u32 *)assetLoad((s32)"chr/cmn/0000.mot", 0x800);
@@ -1501,7 +1501,7 @@ void fn_80093034(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void fn_80093494(void) {
-    extern void fn_80036D40(void *, s32, s32, s32, s32, void *);
+    extern void assetMakePath(void *, s32, s32, s32, s32, void *);
     extern void fn_80093034(void *, s32, s32);
     extern void fn_80092CBC(void *, s32, s32);
     extern s16 lbl_801AA188[];
@@ -1515,24 +1515,24 @@ void fn_80093494(void) {
     lbl_801AD410[2] = 0;
     switch (lbl_801FF680) {
     case 0:
-        fn_80036D40(sp8, lbl_801AA188[0x56 / 2], lbl_801AA188[0x58 / 2], lbl_801AA188[0x5C / 2], lbl_801AA188[0x5A / 2], &lbl_801FEB24);
+        assetMakePath(sp8, lbl_801AA188[0x56 / 2], lbl_801AA188[0x58 / 2], lbl_801AA188[0x5C / 2], lbl_801AA188[0x5A / 2], &lbl_801FEB24);
         fn_80093034(sp8, -1, 0);
         fn_80092CBC(sp8, -1, 0);
         break;
     case 1:
-        fn_80036D40(sp8, lbl_801AA188[0x56 / 2], lbl_801AA188[0x58 / 2], lbl_801AA188[0x5C / 2], lbl_801AA188[0x5A / 2], &lbl_801FEB24);
+        assetMakePath(sp8, lbl_801AA188[0x56 / 2], lbl_801AA188[0x58 / 2], lbl_801AA188[0x5C / 2], lbl_801AA188[0x5A / 2], &lbl_801FEB24);
         fn_80093034(sp8, -1, 1);
         fn_80092CBC(sp8, -1, 0);
         break;
     case 2:
-        fn_80036D40(sp8, 1, lbl_801AA188[0x36 / 2], lbl_801AA188[0x3E / 2], 0, &lbl_801FEB24);
+        assetMakePath(sp8, 1, lbl_801AA188[0x36 / 2], lbl_801AA188[0x3E / 2], 0, &lbl_801FEB24);
         fn_80093034(sp8, -1, 0);
         fn_80092CBC(sp8, -1, 0);
-        fn_80036D40(sp8, 1, lbl_801AA188[0x38 / 2], lbl_801AA188[0x40 / 2], 0, &lbl_801FEB24);
+        assetMakePath(sp8, 1, lbl_801AA188[0x38 / 2], lbl_801AA188[0x40 / 2], 0, &lbl_801FEB24);
         fn_80093034(sp8, -1, 0);
-        fn_80036D40(sp8, 1, lbl_801AA188[0x3A / 2], lbl_801AA188[0x42 / 2], 0, &lbl_801FEB24);
+        assetMakePath(sp8, 1, lbl_801AA188[0x3A / 2], lbl_801AA188[0x42 / 2], 0, &lbl_801FEB24);
         fn_80093034(sp8, -1, 0);
-        fn_80036D40(sp8, 1, lbl_801AA188[0x3C / 2], lbl_801AA188[0x44 / 2], 0, &lbl_801FEB24);
+        assetMakePath(sp8, 1, lbl_801AA188[0x3C / 2], lbl_801AA188[0x44 / 2], 0, &lbl_801FEB24);
         fn_80093034(sp8, -1, 0);
         break;
     case -1:
@@ -1780,12 +1780,12 @@ s32 fn_80093714(void *arg0, u16 arg1) {
             case 3:
                 if (lbl_801A8C34[8] & 0x800) {
                     char name[0x100];
-                    fn_80036D40(name, 1, lbl_801AA188[0x1D], lbl_801AA188[0x21], 0, &lbl_801FEB24);
+                    assetMakePath(name, 1, lbl_801AA188[0x1D], lbl_801AA188[0x21], 0, &lbl_801FEB24);
                     fn_80093034(name, -1, 0);
                 }
                 if (lbl_801A8C34[8] & 0x400) {
                     char name[0x100];
-                    fn_80036D40(name, 1, lbl_801AA188[0x1E], lbl_801AA188[0x22], 0, &lbl_801FEB24);
+                    assetMakePath(name, 1, lbl_801AA188[0x1E], lbl_801AA188[0x22], 0, &lbl_801FEB24);
                     fn_80093034(name, -1, 0);
                 }
                 if (lbl_801A8C34[8] & 0x200) {
@@ -2610,7 +2610,7 @@ s32 fn_80095BF8(s32 arg0) {
     case 2:
         break;
     case 3:
-        fn_80036D40(path, lbl_801AA188[0x2B], lbl_801AA188[0x2C], lbl_801AA188[0x2E], lbl_801AA188[0x2D], ".txg");
+        assetMakePath(path, lbl_801AA188[0x2B], lbl_801AA188[0x2C], lbl_801AA188[0x2E], lbl_801AA188[0x2D], ".txg");
         txgLoad((s32)path, 0x800);
         break;
     }
