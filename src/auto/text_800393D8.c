@@ -16,12 +16,12 @@ typedef struct Fn3999C {
 extern f32 PSVECMag(void *);
 extern f32 PSVECDistance(f32 *, f32 *);
 extern u16 inputMapButtons(void *, s32);
-extern f32 *lbl_801FF46C;
+extern f32 *sinTable;
 extern s32 dbgPrintf(const char *, ...);
 s32 mathAtan2(f32 x, f32 y);
-extern f32 *lbl_801FF46C;
-extern f32 *lbl_801FF46C;
-extern s16 lbl_801AA188[];
+extern f32 *sinTable;
+extern f32 *sinTable;
+extern s16 dbgOptions[];
 s32 dbgPrintf(const char *fmt, ...);
 void modelRotate(s32 arg0, s32 arg1);
 extern void modelGetPos(void *, f32 *);
@@ -31,9 +31,9 @@ s32 modelGetAngle(void *arg0);
 void modelGetPos(void *arg0, f32 *arg1);
 void modelShiftJoints(char *arg0);
 extern void inputClear(void *);
-extern u8 lbl_801AA6A0[];
-extern u8 lbl_801AA6A0[];
-extern s16 lbl_801AA188[];
+extern u8 saveData[];
+extern u8 saveData[];
+extern s16 dbgOptions[];
 void moveInit(u8 *arg0) {
     f32 z;
     *(s32 *)(arg0 + 0x1AC) = 0;
@@ -329,11 +329,11 @@ void moveUpdateTurn(void *arg0, s32 arg1) {
 }
 
 static inline f32 tbl_sin(s32 angle) {
-    return lbl_801FF46C[((angle + 2) >> 2) & 0x3FFF];
+    return sinTable[((angle + 2) >> 2) & 0x3FFF];
 }
 
 static inline f32 tbl_cos(s32 angle) {
-    return lbl_801FF46C[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+    return sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
 }
 
 void moveUpdateJump(void *arg0) {
@@ -429,8 +429,8 @@ void moveUpdateSpeed(void *arg0) {
     s32 idx = q[0x63] + q[0x6C];
     if (t > 0.0f) {
         s32 k = (idx + 2) >> 2;
-        p[0x7B] = t * -lbl_801FF46C[k & 0x3FFF] + p[0x7B];
-        p[0x7D] = p[0x6D] * lbl_801FF46C[(k + 0x1000) & 0x3FFF] + p[0x7D];
+        p[0x7B] = t * -sinTable[k & 0x3FFF] + p[0x7B];
+        p[0x7D] = p[0x6D] * sinTable[(k + 0x1000) & 0x3FFF] + p[0x7D];
         q[0x6B] |= 1;
         p[0x6D] = p[0x6D] + p[0x6E];
         p[0x6D] = (p[0x6D] < -100.0) ? -100.0 : (p[0x6D] > 100.0) ? 100.0 : p[0x6D];
@@ -440,8 +440,8 @@ void moveUpdateSpeed(void *arg0) {
         }
     } else if (t < 0.0f) {
         s32 k = (idx + 2) >> 2;
-        p[0x7B] = t * -lbl_801FF46C[k & 0x3FFF] + p[0x7B];
-        p[0x7D] = p[0x6D] * lbl_801FF46C[(k + 0x1000) & 0x3FFF] + p[0x7D];
+        p[0x7B] = t * -sinTable[k & 0x3FFF] + p[0x7B];
+        p[0x7D] = p[0x6D] * sinTable[(k + 0x1000) & 0x3FFF] + p[0x7D];
         q[0x6B] |= 1;
         p[0x6D] = p[0x6D] + p[0x6E];
         p[0x6D] = (p[0x6D] < -100.0) ? -100.0 : (p[0x6D] > 100.0) ? 100.0 : p[0x6D];
@@ -452,8 +452,8 @@ void moveUpdateSpeed(void *arg0) {
     }
     t = p[0x75];
     if (t > 0.0f) {
-        p[0x7B] = t * -*(f32 *)((char *)lbl_801FF46C + ((q[0x74] + 2) & 0xFFFC)) + p[0x7B];
-        p[0x7D] = p[0x75] * lbl_801FF46C[(((q[0x74] + 2) >> 2) + 0x1000) & 0x3FFF] + p[0x7D];
+        p[0x7B] = t * -*(f32 *)((char *)sinTable + ((q[0x74] + 2) & 0xFFFC)) + p[0x7B];
+        p[0x7D] = p[0x75] * sinTable[(((q[0x74] + 2) >> 2) + 0x1000) & 0x3FFF] + p[0x7D];
         q[0x6B] |= 1;
         p[0x75] = p[0x75] * p[0x76];
         p[0x75] = (p[0x75] < -100.0) ? -100.0 : (p[0x75] > 100.0) ? 100.0 : p[0x75];
@@ -550,7 +550,7 @@ void movePrintMtx(u8 *arg0, s32 unused) {
 extern u16 lbl_8017ED08[8];
 void inputResetConfig(s32 arg0) {
     u16 *s = lbl_8017ED08;
-    u16 *d = (u16 *)lbl_801AA6A0;
+    u16 *d = (u16 *)saveData;
     int j;
     for (j = 0; j < 8; j++) d[0x48A + j] = s[j];
     for (j = 0; j < 8; j++) d[0x492 + j] = s[j];
@@ -561,7 +561,7 @@ void inputResetConfig(s32 arg0) {
 u16 inputMapButtons(void *p, s32 arg1) {
     u16 *arg0 = p;
     u16 var_r0 = 0;
-    if (lbl_801AA188[0] != 0) {
+    if (dbgOptions[0] != 0) {
         if (arg1 & 0x80000) var_r0 |= 1;
         if (arg1 & 0x40000) var_r0 |= 2;
         if (arg1 & 0x10000) var_r0 |= 4;

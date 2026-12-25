@@ -46,9 +46,8 @@ typedef struct { s32 a; s32 b; } Pair8;
 void __assert(void *, int, void *);
 extern void *memcpy(void *, const void *, u32);
 extern void HSD_Panic(void *, s32, void *);
-extern char lbl_801A54C0[];
-extern u32 lbl_801FFE50;
-extern u32 lbl_801FFE54;
+extern u32 tobjDefaultClass;
+extern u32 tobjCurrentList;
 void hsdFreeMemPiece(void *, int);
 void HSD_Free(void *);
 void HSD_AObjRemove(void *);
@@ -352,7 +351,7 @@ extern char lbl_801A5580[];
 u32 *_HSD_TObjGetCurrentByType(u32 *arg0, u32 arg1) {
     u32 *n;
     if (arg0 == NULL) {
-        n = (u32 *)lbl_801FFE54;
+        n = (u32 *)tobjCurrentList;
     } else {
         n = (u32 *)arg0[2];
     }
@@ -940,7 +939,7 @@ void HSD_TObjSetup(DrawNode *node) {
     extern char lbl_801FF048;
     extern char lbl_801FF060;
     extern char lbl_801FF064;
-    extern u32 lbl_801FFE54;
+    extern u32 tobjCurrentList;
     extern s32 HSD_Index2TexCoord(u32);
     extern void HSD_StateRegisterTexGen(s32);
     extern void TObjSetupMtx(void *);
@@ -957,10 +956,10 @@ void HSD_TObjSetup(DrawNode *node) {
     s32 count = 0;
     s32 idxA = 0;
     s32 idxB = 0x10;
-    char *base = lbl_801A54C0;
+    char *base = ((char *)&hsdTObj);
     s32 n;
 
-    lbl_801FFE54 = (u32)node;
+    tobjCurrentList = (u32)node;
     if (node == 0) return;
     n = HSD_TObjAssignResources((N8013B9C0 *)node);
     if (n > 0) {
@@ -1185,11 +1184,10 @@ void HSD_TObjRemoveAll(void *arg0) {
 void *HSD_TObjAlloc(void) {
     extern void *hsdNew();
     extern void __assert(void *, int, void *);
-    extern char lbl_801A54C0[];
-    extern u32 lbl_801FFE50;
+    extern u32 tobjDefaultClass;
     extern char lbl_801FF048;
     extern char lbl_801FF070;
-    void *var_r31 = hsdNew(lbl_801FFE50 ? (char *)lbl_801FFE50 : lbl_801A54C0);
+    void *var_r31 = hsdNew(tobjDefaultClass ? (char *)tobjDefaultClass : ((char *)&hsdTObj));
     if (var_r31 == NULL) {
         __assert(&lbl_801FF048, 0x803, &lbl_801FF070);
     }
@@ -1280,30 +1278,29 @@ void TObjRelease(void *self) {
         }
         HSD_Free(*(void **)(p + 0x6C));
     }
-    (*(void (**)(void *))(*(char **)(lbl_801A54C0 + 0x14) + 0x30))(self);
+    (*(void (**)(void *))(*(char **)(((char *)&hsdTObj) + 0x14) + 0x30))(self);
 }
 
-extern char lbl_801A54C0[];
-extern u32 lbl_801FFE50;
-extern u32 lbl_801FFE54;
+extern u32 tobjDefaultClass;
+extern u32 tobjCurrentList;
 void TObjAmnesia(void *self) {
-    if ((u32)self == lbl_801FFE50) {
-        lbl_801FFE50 = 0;
+    if ((u32)self == tobjDefaultClass) {
+        tobjDefaultClass = 0;
     }
-    if ((u32)self == (u32)lbl_801A54C0) {
-        lbl_801FFE54 = 0;
+    if ((u32)self == (u32)((char *)&hsdTObj)) {
+        tobjCurrentList = 0;
     }
-    (*(void (**)(void *))(*(char **)(lbl_801A54C0 + 0x14) + 0x38))(self);
+    (*(void (**)(void *))(*(char **)(((char *)&hsdTObj) + 0x14) + 0x38))(self);
 }
 
 void TObjInfoInit(void) {
-    extern char lbl_801A71B0[];
+    extern char hsdObj[];
     void hsdInitClassInfo(void *, void *, void *, void *, int, int);
-    hsdInitClassInfo(lbl_801A54C0, lbl_801A71B0, lbl_801A54C0 + 0x4A8, lbl_801A54C0 + 0x4C0, 0x4C, 0xAC);
-    *(void **)(lbl_801A54C0 + 0x30) = TObjRelease;
-    *(void **)(lbl_801A54C0 + 0x38) = TObjAmnesia;
-    *(void **)(lbl_801A54C0 + 0x40) = TObjLoad;
-    *(void **)(lbl_801A54C0 + 0x44) = TObjMakeTExp;
-    *(void **)(lbl_801A54C0 + 0x3C) = MakeTextureMtx;
-    *(void **)(lbl_801A54C0 + 0x48) = TObjUpdateFunc;
+    hsdInitClassInfo(((char *)&hsdTObj), hsdObj, ((char *)&hsdTObj) + 0x4A8, ((char *)&hsdTObj) + 0x4C0, 0x4C, 0xAC);
+    *(void **)(((char *)&hsdTObj) + 0x30) = TObjRelease;
+    *(void **)(((char *)&hsdTObj) + 0x38) = TObjAmnesia;
+    *(void **)(((char *)&hsdTObj) + 0x40) = TObjLoad;
+    *(void **)(((char *)&hsdTObj) + 0x44) = TObjMakeTExp;
+    *(void **)(((char *)&hsdTObj) + 0x3C) = MakeTextureMtx;
+    *(void **)(((char *)&hsdTObj) + 0x48) = TObjUpdateFunc;
 }

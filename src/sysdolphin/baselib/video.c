@@ -32,8 +32,6 @@ u8 HSD_StateSetAlphaUpdate(s32);
 u8 HSD_StateSetZMode(s32 arg0, s32 arg1, s32 arg2);
 u8 HSD_StateSetColorUpdate(s32 arg0);
 u8 HSD_StateSetAlphaUpdate(s32 arg0);
-extern u8 lbl_801FAEA0[];
-extern u8 lbl_801FAEA0[];
 extern u8 lbl_801F9AA0[];
 extern void HSD_VICopyEFB2XFBPtr(void *, s32, s32);
 typedef struct { u8 pad[0x1400]; Ent5C ent[3]; u8 pad2[0x1578 - 0x1400 - 3 * 0x60]; s32 f1578; u8 f157C[0x60]; } G5C;
@@ -83,7 +81,7 @@ typedef struct _HSD_VIInfo {
 } HSD_VIInfo;
 
 static u8 garbage[0x1400];    /* lbl_801F9AA0 */
-static HSD_VIInfo HSD_VIData; /* lbl_801FAEA0 */
+static HSD_VIInfo HSD_VIData;
 
 static inline s32 HSD_VISearchXFBByStatus(HSD_VIInfo *info, s32 status) {
     s32 i;
@@ -117,20 +115,19 @@ static inline s32 find5CE(Ent5C *e, s32 st) {
 s32 HSD_VISetUserPreRetraceCallback(s32 arg0) {
     s32 old;
     s32 en;
-    old = *(s32 *)(lbl_801FAEA0 + 0x1D8);
+    old = *(s32 *)(((u8 *)&HSD_VIData) + 0x1D8);
     en = OSDisableInterrupts();
-    *(s32 *)(lbl_801FAEA0 + 0x1D8) = arg0;
+    *(s32 *)(((u8 *)&HSD_VIData) + 0x1D8) = arg0;
     OSRestoreInterrupts(en);
     return old;
 }
 
 s32 HSD_VISetUserPostRetraceCallback(s32 arg0) {
-    extern u8 lbl_801FAEA0[];
     s32 old;
     s32 en;
-    old = *(s32 *)(lbl_801FAEA0 + 0x1DC);
+    old = *(s32 *)(((u8 *)&HSD_VIData) + 0x1DC);
     en = OSDisableInterrupts();
-    *(s32 *)(lbl_801FAEA0 + 0x1DC) = arg0;
+    *(s32 *)(((u8 *)&HSD_VIData) + 0x1DC) = arg0;
     OSRestoreInterrupts(en);
     return old;
 }
@@ -231,7 +228,7 @@ extern s32 HSD_VIGetDrawDoneWaitingFlag(void);
 #pragma push
 #pragma dont_inline on
 s32 HSD_VIGetDrawDoneWaitingFlag(void) {
-    return *(s32 *)(lbl_801FAEA0 + 0x1E0);
+    return *(s32 *)(((u8 *)&HSD_VIData) + 0x1E0);
 }
 #pragma pop
 
@@ -396,7 +393,7 @@ s32 fn_80150484(void) {
     s32 en;
     s32 pad[2];
     en = OSDisableInterrupts();
-    if (*(s32 *)(lbl_801FAEA0 + 0x178) == 0) {
+    if (*(s32 *)(((u8 *)&HSD_VIData) + 0x178) == 0) {
         r = 1;
     } else {
         r = 0;
@@ -431,13 +428,13 @@ void viDrawDoneSingle(void) {
 
 void HSD_VISetConfigure(void *arg0) {
     typedef struct { s32 w[15]; } S3C;
-    *(S3C *)lbl_801FAEA0 = *(S3C *)arg0;
-    lbl_801FAEA0[0x54] = 1;
+    *(S3C *)((u8 *)&HSD_VIData) = *(S3C *)arg0;
+    ((u8 *)&HSD_VIData)[0x54] = 1;
 }
 
 void HSD_VISetBlack(s32 arg0) {
-    *(s32 *)(lbl_801FAEA0 + 0x3C) = arg0;
-    lbl_801FAEA0[0x54] = 1;
+    *(s32 *)(((u8 *)&HSD_VIData) + 0x3C) = arg0;
+    ((u8 *)&HSD_VIData)[0x54] = 1;
 }
 
 extern void VIInit(void *);

@@ -22,16 +22,16 @@ typedef struct RelocPair { RelocA *a; RelocB *b; } RelocPair;
 typedef struct RelocHdr2 { u32 magic; u32 count; RelocPair *table; } RelocHdr2;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern void mcLoadTexture(s32, s32);
-extern u32 lbl_801A8C34[];
-extern f32 *lbl_801FF46C;
-extern char lbl_801A8760[];
+extern u32 padAll[];
+extern f32 *sinTable;
+extern char mainHeap[];
 extern int heapAlloc();
-extern s32 lbl_80197DB8[];
+extern s32 mcTextures[];
 extern s32 mcLoadTask(s32 *, u32);
 s32 *taskCreate(s32, void *, s32);
-extern u8 lbl_801A8D78[];
-extern f32 *lbl_801FF46C;
-extern f32 *lbl_801FF46C;
+extern u8 sysWork[];
+extern f32 *sinTable;
+extern f32 *sinTable;
 void frameLoopBegin(void);
 void frameLoopEnd(void);
 u8 frameWait(void);
@@ -47,12 +47,12 @@ void padUpdate(void);
 s32 fileLoadAllocEnd(s32 arg0);
 extern void heapFree(void *, s32);
 s32 fileUpdate(void);
-extern u8 lbl_801AA6A0[];
+extern u8 saveData[];
 void saveDataClearDirty();
 void *memcpy(void *, const void *, unsigned long);
 void *saveDataCollect(void);
 void saveDataApply(void *arg0);
-extern u8 lbl_801AA6A0[];
+extern u8 saveData[];
 void *memcpy(void *, const void *, unsigned long);
 void vecFromLatLong(f32 *out, s32 x, s32 y);
 extern void *memset(void *, int, u32);
@@ -69,59 +69,59 @@ extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void taskDelete();
 extern s32 *taskCreate(s32, void *, s32);
 void mcDetachCallbackA(void) {
-    extern s32 lbl_801FF7C8;
-    extern s32 lbl_801FF7F8;
-    if (lbl_801FF7C8 & 4) {
-        lbl_801FF7F8 = 0x18;
-    } else if (lbl_801FF7C8 & 2) {
-        lbl_801FF7F8 = 0x17;
+    extern s32 mcSlotState;
+    extern s32 mcErrors;
+    if (mcSlotState & 4) {
+        mcErrors = 0x18;
+    } else if (mcSlotState & 2) {
+        mcErrors = 0x17;
     } else {
-        lbl_801FF7F8 = 0x16;
+        mcErrors = 0x16;
     }
-    lbl_801FF7C8 = 0;
+    mcSlotState = 0;
 }
 
 void mcDetachCallbackB(void) {
-    extern s32 lbl_801FF7C8[2];
-    extern s32 lbl_801FF7F8[2];
-    if (lbl_801FF7C8[1] & 4) {
-        lbl_801FF7F8[1] = 0x18;
-    } else if (lbl_801FF7C8[1] & 2) {
-        lbl_801FF7F8[1] = 0x17;
+    extern s32 mcSlotState[2];
+    extern s32 mcErrors[2];
+    if (mcSlotState[1] & 4) {
+        mcErrors[1] = 0x18;
+    } else if (mcSlotState[1] & 2) {
+        mcErrors[1] = 0x17;
     } else {
-        lbl_801FF7F8[1] = 0x16;
+        mcErrors[1] = 0x16;
     }
-    lbl_801FF7C8[1] = 0;
+    mcSlotState[1] = 0;
 }
 
 void mcInit(s32 arg0) {
     extern void CARDInit(void);
     extern s32 lbl_801FED90;
-    extern char lbl_801B21E0[];
-    extern s32 lbl_801FF7C8[2];
-    extern s16 lbl_801FF7D0[2];
-    extern s32 lbl_801FF7D4[2];
-    extern char *lbl_801FF7DC[2];
-    extern u16 lbl_801FF7E4[2];
-    extern s32 lbl_801FF7E8[2];
+    extern char mcWorkBuffer[];
+    extern s32 mcSlotState[2];
+    extern s16 mcMemSizes[2];
+    extern s32 mcSectorSizes[2];
+    extern char *mcWorkAreas[2];
+    extern u16 mcEncodings[2];
+    extern s32 mcFileNos[2];
     extern s32 lbl_801FF7F0[2];
-    extern s32 lbl_801FF7F8[2];
+    extern s32 mcErrors[2];
     s32 i;
     char *p;
     if (arg0 != 0 && lbl_801FED90 != 0) {
         CARDInit();
         lbl_801FED90 = 0;
     }
-    p = lbl_801B21E0;
+    p = mcWorkBuffer;
     for (i = 0; i < 2; i++) {
-        lbl_801FF7D4[i] = 0;
-        lbl_801FF7D0[i] = 0;
-        lbl_801FF7C8[i] = 0;
-        lbl_801FF7DC[i] = p;
-        lbl_801FF7E4[i] = 0xFFFF;
-        lbl_801FF7E8[i] = -1;
+        mcSectorSizes[i] = 0;
+        mcMemSizes[i] = 0;
+        mcSlotState[i] = 0;
+        mcWorkAreas[i] = p;
+        mcEncodings[i] = 0xFFFF;
+        mcFileNos[i] = -1;
         lbl_801FF7F0[i] = 0;
-        lbl_801FF7F8[i] = 0;
+        mcErrors[i] = 0;
         p += 0xA000;
     }
 }
@@ -130,44 +130,44 @@ s32 CARDProbe(void);
 s32 mcClose(s32);
 s32 CARDUnmount(s32);
 s32 mcProbe(s32 arg0) {
-    extern s32 lbl_801FF7C8[2];
-    extern s32 lbl_801FF7F8[2];
+    extern s32 mcSlotState[2];
+    extern s32 mcErrors[2];
     s32 r = CARDProbe();
     if (r == 1) {
-        lbl_801FF7C8[arg0] = 1;
-        lbl_801FF7F8[arg0] = 0;
+        mcSlotState[arg0] = 1;
+        mcErrors[arg0] = 0;
     } else {
-        lbl_801FF7C8[arg0] = 0;
-        lbl_801FF7F8[arg0] = 1;
+        mcSlotState[arg0] = 0;
+        mcErrors[arg0] = 1;
     }
     return r;
 }
 
 s32 mcProbeUpdate(s32 arg0) {
     extern s32 mcUnmount(s32);
-    extern s32 lbl_801FF7C8[2];
-    extern s32 lbl_801FF7F8[2];
+    extern s32 mcSlotState[2];
+    extern s32 mcErrors[2];
     s32 *temp_r31;
     s32 temp_r3;
 
     temp_r3 = CARDProbe();
     if (temp_r3 == 1) {
-        lbl_801FF7C8[arg0] |= 1;
-        lbl_801FF7F8[arg0] = 0;
+        mcSlotState[arg0] |= 1;
+        mcErrors[arg0] = 0;
     } else {
-        temp_r31 = &lbl_801FF7C8[arg0];
+        temp_r31 = &mcSlotState[arg0];
         if (*temp_r31 & 2) {
             mcUnmount(arg0);
         }
         *temp_r31 = 0;
-        lbl_801FF7F8[arg0] = 1;
+        mcErrors[arg0] = 1;
     }
     return temp_r3;
 }
 
 s32 mcIsAbsent(s32 arg0) {
-    extern u32 lbl_801FF7C8[2];
-    if (lbl_801FF7C8[arg0] & 1) {
+    extern u32 mcSlotState[2];
+    if (mcSlotState[arg0] & 1) {
         return 0;
     }
     return 1;
@@ -190,40 +190,40 @@ s32 mcCheckRemoved(s32 arg0) {
 }
 
 s32 mcIsUnmounted(s32 arg0) {
-    extern u32 lbl_801FF7C8[2];
-    if (lbl_801FF7C8[arg0] & 2) {
+    extern u32 mcSlotState[2];
+    if (mcSlotState[arg0] & 2) {
         return 0;
     }
     return 1;
 }
 
-extern char lbl_801C61E0[];
+extern char mcStats[];
 
 #pragma push
 #pragma dont_inline on
 s32 mcGetError(s32 arg0) {
-    extern M2C_UNK lbl_801FF7F8;
-    return *(s32 *)(&lbl_801FF7F8 + arg0);
+    extern M2C_UNK mcErrors;
+    return *(s32 *)(&mcErrors + arg0);
 }
 #pragma pop
 
 u16 mcGetMemSize(s32 arg0) {
-    extern M2C_UNK lbl_801FF7D0;
-    return *(u16 *)((char *)&lbl_801FF7D0 + (arg0 * 2));
+    extern M2C_UNK mcMemSizes;
+    return *(u16 *)((char *)&mcMemSizes + (arg0 * 2));
 }
 
 s32 mcGetSectorSize(s32 arg0) {
-    extern M2C_UNK lbl_801FF7D4;
-    return *(s32 *)(&lbl_801FF7D4 + arg0);
+    extern M2C_UNK mcSectorSizes;
+    return *(s32 *)(&mcSectorSizes + arg0);
 }
 
 u16 mcGetEncoding(s32 arg0) {
-    extern M2C_UNK lbl_801FF7E4;
-    return *(u16 *)((char *)&lbl_801FF7E4 + (arg0 * 2));
+    extern M2C_UNK mcEncodings;
+    return *(u16 *)((char *)&mcEncodings + (arg0 * 2));
 }
 
 void *mcGetStat(s32 arg0) {
-    return lbl_801C61E0 + arg0 * 0x6C;
+    return mcStats + arg0 * 0x6C;
 }
 
 s32 mcMount(s32 arg0) {
@@ -231,10 +231,10 @@ s32 mcMount(s32 arg0) {
     extern void mcQueryEncoding(s32);
     extern s32 CARDGetResultCode(s32);
     extern s32 CARDMountAsync(s32, u32, s32, s32);
-    extern s32 lbl_801FED88[2];
-    extern s32 lbl_801FF7C8[2];
-    extern u32 lbl_801FF7DC[2];
-    extern s32 lbl_801FF7F8[2];
+    extern s32 mcDetachCallbacks[2];
+    extern s32 mcSlotState[2];
+    extern u32 mcWorkAreas[2];
+    extern s32 mcErrors[2];
     s32 var_r26;
     s32 var_r25;
     s32 var_r24;
@@ -242,10 +242,10 @@ s32 mcMount(s32 arg0) {
 
     var_r24 = 0x7FFFFFFF;
     var_r25 = 1;
-    if (lbl_801FF7DC[arg0] != 0U) {
+    if (mcWorkAreas[arg0] != 0U) {
         do {
             if (var_r25 != 0) {
-                var_r26 = CARDMountAsync(arg0, lbl_801FF7DC[arg0], lbl_801FED88[arg0], 0);
+                var_r26 = CARDMountAsync(arg0, mcWorkAreas[arg0], mcDetachCallbacks[arg0], 0);
             } else {
                 var_r26 = CARDGetResultCode(arg0);
             }
@@ -258,155 +258,155 @@ s32 mcMount(s32 arg0) {
                     goto zero;
                 }
                 var_r24 = 0;
-                lbl_801FF7C8[arg0] |= 2;
+                mcSlotState[arg0] |= 2;
                 mcQueryEncoding(arg0);
                 mcQuerySize(arg0, 1);
-                if (lbl_801FF7F8[arg0] != 0) {
-                    lbl_801FF7F8[arg0] = 8;
+                if (mcErrors[arg0] != 0) {
+                    mcErrors[arg0] = 8;
                 } else {
                     mcQuerySize(arg0, 0);
-                    temp_r0 = lbl_801FF7F8[arg0];
+                    temp_r0 = mcErrors[arg0];
                     if (temp_r0 != 0) {
                         if (temp_r0 == 4) {
-                            lbl_801FF7F8[arg0] = 9;
+                            mcErrors[arg0] = 9;
                         } else {
-                            lbl_801FF7F8[arg0] = 0xA;
+                            mcErrors[arg0] = 0xA;
                         }
                     } else {
 zero:
-                        lbl_801FF7F8[arg0] = 0;
+                        mcErrors[arg0] = 0;
                     }
                 }
                 break;
             case -6:
-                lbl_801FF7C8[arg0] |= 0x10;
+                mcSlotState[arg0] |= 0x10;
             case -13:
                 var_r24 = 0;
-                lbl_801FF7C8[arg0] |= 2;
+                mcSlotState[arg0] |= 2;
                 mcQuerySize(arg0, 0);
-                temp_r0 = lbl_801FF7F8[arg0];
+                temp_r0 = mcErrors[arg0];
                 if (temp_r0 != 0) {
                     if (temp_r0 == 4) {
-                        lbl_801FF7F8[arg0] = 0xB;
+                        mcErrors[arg0] = 0xB;
                     } else {
-                        lbl_801FF7F8[arg0] = 0xC;
+                        mcErrors[arg0] = 0xC;
                     }
                 } else {
-                    lbl_801FF7F8[arg0] = 1;
+                    mcErrors[arg0] = 1;
                 }
                 break;
             case -1:
-                lbl_801FF7F8[arg0] = 2;
+                mcErrors[arg0] = 2;
                 break;
             case -5:
-                lbl_801FF7C8[arg0] |= 0x10;
+                mcSlotState[arg0] |= 0x10;
             case -4:
             case -128:
             default:
                 var_r24 = 0;
-                lbl_801FF7C8[arg0] &= ~2;
-                lbl_801FF7F8[arg0] = 1;
+                mcSlotState[arg0] &= ~2;
+                mcErrors[arg0] = 1;
                 break;
             }
         } while (var_r24 != 0);
     } else {
-        lbl_801FF7C8[arg0] &= ~2;
+        mcSlotState[arg0] &= ~2;
         var_r26 = 0;
-        lbl_801FF7F8[arg0] = 7;
+        mcErrors[arg0] = 7;
     }
     return var_r26;
 }
 
 u32 mcQuerySize(s32 arg0, s32 arg1) {
-    extern u16 lbl_801FF7D0[2];
-    extern u32 lbl_801FF7D4[2];
-    extern s32 lbl_801FF7F8[2];
+    extern u16 mcMemSizes[2];
+    extern u32 mcSectorSizes[2];
+    extern s32 mcErrors[2];
     extern s32 CARDGetMemSize(s32, u16 *);
     extern s32 CARDGetSectorSize(s32, u32 *);
     s32 n = 0x7FFFFFFF;
     if (arg1 != 0) {
         do {
             n--;
-            switch (CARDGetMemSize(arg0, lbl_801FF7D0 + arg0)) {
+            switch (CARDGetMemSize(arg0, mcMemSizes + arg0)) {
             case 0:
-                lbl_801FF7F8[arg0] = 0;
+                mcErrors[arg0] = 0;
                 n = 0;
                 break;
             case -1:
-                lbl_801FF7F8[arg0] = 2;
+                mcErrors[arg0] = 2;
                 break;
             case -3:
             case -128:
             default:
-                lbl_801FF7F8[arg0] = 3;
+                mcErrors[arg0] = 3;
                 n = 0;
                 break;
             }
         } while (n != 0);
-        return lbl_801FF7D0[arg0];
+        return mcMemSizes[arg0];
     } else {
         do {
             n--;
-            switch (CARDGetSectorSize(arg0, lbl_801FF7D4 + arg0)) {
+            switch (CARDGetSectorSize(arg0, mcSectorSizes + arg0)) {
             case 0:
                 n = 0;
-                if (lbl_801FF7D4[arg0] != 0x2000) {
-                    lbl_801FF7F8[arg0] = 5;
+                if (mcSectorSizes[arg0] != 0x2000) {
+                    mcErrors[arg0] = 5;
                 } else {
-                    lbl_801FF7F8[arg0] = 0;
+                    mcErrors[arg0] = 0;
                 }
                 break;
             case -1:
-                lbl_801FF7F8[arg0] = 2;
+                mcErrors[arg0] = 2;
                 break;
             case -3:
             case -128:
             default:
-                lbl_801FF7F8[arg0] = 4;
+                mcErrors[arg0] = 4;
                 n = 0;
                 break;
             }
         } while (n != 0);
-        return lbl_801FF7D4[arg0];
+        return mcSectorSizes[arg0];
     }
 }
 
 u16 mcQueryEncoding(s32 arg0) {
-    extern u16 lbl_801FF7E4[2];
-    extern s32 lbl_801FF7F8[2];
+    extern u16 mcEncodings[2];
+    extern s32 mcErrors[2];
     extern s32 CARDGetEncoding(s32, u16 *);
     s32 n = 0x7FFFFFFF;
 
     do {
         n--;
-        switch (CARDGetEncoding(arg0, lbl_801FF7E4 + arg0)) {
+        switch (CARDGetEncoding(arg0, mcEncodings + arg0)) {
         case 0:
-            lbl_801FF7F8[arg0] = 0;
+            mcErrors[arg0] = 0;
             n = 0;
             break;
         case -1:
-            lbl_801FF7F8[arg0] = 2;
+            mcErrors[arg0] = 2;
             break;
         case -3:
         case -128:
         default:
-            lbl_801FF7E4[arg0] = 0xFFFF;
-            lbl_801FF7F8[arg0] = 6;
+            mcEncodings[arg0] = 0xFFFF;
+            mcErrors[arg0] = 6;
             n = 0;
             break;
         }
     } while (n != 0);
-    return lbl_801FF7E4[arg0];
+    return mcEncodings[arg0];
 }
 
 s32 mcUnmount(s32 arg0) {
-    extern s32 lbl_801FF7C8[2];
-    extern s32 lbl_801FF7F8[2];
+    extern s32 mcSlotState[2];
+    extern s32 mcErrors[2];
     s32 var_r28;
     s32 var_r3;
 
     var_r28 = 0x7FFFFFFF;
-    if (lbl_801FF7C8[arg0] & 4) {
+    if (mcSlotState[arg0] & 4) {
         mcClose(arg0);
     }
     do {
@@ -416,16 +416,16 @@ s32 mcUnmount(s32 arg0) {
         case 0:
         case -3:
             var_r28 = 0;
-            lbl_801FF7C8[arg0] &= ~2;
-            lbl_801FF7F8[arg0] = 0;
+            mcSlotState[arg0] &= ~2;
+            mcErrors[arg0] = 0;
             break;
         case -1:
-            lbl_801FF7F8[arg0] = 2;
+            mcErrors[arg0] = 2;
             break;
         default:
         case -2:
         case -128:
-            lbl_801FF7F8[arg0] = 1;
+            mcErrors[arg0] = 1;
             var_r28 = 0;
             break;
         }
@@ -437,8 +437,8 @@ s32 mcFormat(s32 arg0) {
     extern s32 CARDFormatAsync(s32, s32);
     extern s32 CARDGetResultCode(s32);
     extern void mcQuerySize(s32, s32);
-    extern s32 lbl_801FF7C8[2];
-    extern s32 lbl_801FF7F8[2];
+    extern s32 mcSlotState[2];
+    extern s32 mcErrors[2];
     s32 t;
     s32 *temp_r30;
     s32 *temp_r29;
@@ -447,8 +447,8 @@ s32 mcFormat(s32 arg0) {
     s32 var_r26;
 
     var_r26 = 0x7FFFFFFF;
-    temp_r30 = &lbl_801FF7F8[arg0];
-    temp_r29 = &lbl_801FF7C8[arg0];
+    temp_r30 = &mcErrors[arg0];
+    temp_r29 = &mcSlotState[arg0];
     var_r27 = 1;
     do {
         if (var_r27 != 0) {
@@ -503,8 +503,8 @@ clear:
 void mcCheck(s32 arg0) {
     extern s32 CARDGetResultCode(s32);
     extern s32 CARDCheckAsync(s32, s32);
-    extern s32 lbl_801FF7C8[2];
-    extern s32 lbl_801FF7F8[2];
+    extern s32 mcSlotState[2];
+    extern s32 mcErrors[2];
     s32 *temp_r30;
     s32 *temp_r29;
     s32 var_r28;
@@ -512,8 +512,8 @@ void mcCheck(s32 arg0) {
     s32 var_r3;
 
     var_r27 = 0x7FFFFFFF;
-    temp_r30 = &lbl_801FF7F8[arg0];
-    temp_r29 = &lbl_801FF7C8[arg0];
+    temp_r30 = &mcErrors[arg0];
+    temp_r29 = &mcSlotState[arg0];
     var_r28 = 1;
     do {
         if (var_r28 != 0) {
@@ -550,40 +550,40 @@ void mcCheck(s32 arg0) {
 
 s32 mcOpen(s32 arg0, s32 arg1) {
     extern s32 CARDOpen(s32, s32, void *);
-    extern s32 lbl_801C62B8[][5];
-    extern s32 lbl_801FF7C8[2];
-    extern s32 lbl_801FF7E8[2];
-    extern s32 lbl_801FF7F8[2];
+    extern s32 mcFileInfos[][5];
+    extern s32 mcSlotState[2];
+    extern s32 mcFileNos[2];
+    extern s32 mcErrors[2];
     s32 retry = 0x7FFFFFFF;
     s32 result;
     s32 fileNo;
 
     do {
         retry -= 1;
-        result = CARDOpen(arg0, arg1, lbl_801C62B8[arg0]);
+        result = CARDOpen(arg0, arg1, mcFileInfos[arg0]);
         switch (result) {
         case -4:
-            lbl_801FF7F8[arg0] = 0x10;
+            mcErrors[arg0] = 0x10;
             retry = 0;
             break;
         case 0:
-            fileNo = lbl_801C62B8[arg0][1];
-            lbl_801FF7E8[arg0] = fileNo;
-            lbl_801FF7C8[arg0] |= 4;
-            lbl_801FF7F8[arg0] = 0;
+            fileNo = mcFileInfos[arg0][1];
+            mcFileNos[arg0] = fileNo;
+            mcSlotState[arg0] |= 4;
+            mcErrors[arg0] = 0;
             retry = 0;
             break;
         case -1:
-            lbl_801FF7F8[arg0] = 2;
+            mcErrors[arg0] = 2;
             break;
         case -6:
-            lbl_801FF7C8[arg0] |= 0x10;
+            mcSlotState[arg0] |= 0x10;
         default:
         case -2:
         case -10:
         case -13:
         case -128:
-            lbl_801FF7F8[arg0] = 1;
+            mcErrors[arg0] = 1;
             retry = 0;
             break;
         }
@@ -592,8 +592,8 @@ s32 mcOpen(s32 arg0, s32 arg1) {
 }
 
 s32 mcCheckFree(s32 arg0, s32 arg1) {
-    extern s32 lbl_801FF7C8[2];
-    extern s32 lbl_801FF7F8[2];
+    extern s32 mcSlotState[2];
+    extern s32 mcErrors[2];
     s32 CARDFreeBlocks(s32, u32 *, s32 *);
     u32 sp14;
     s32 sp10;
@@ -604,8 +604,8 @@ s32 mcCheckFree(s32 arg0, s32 arg1) {
     s32 result;
 
     var_r28 = 0x7FFFFFFF;
-    temp_r31 = &lbl_801FF7C8[arg0];
-    temp_r30 = &lbl_801FF7F8[arg0];
+    temp_r31 = &mcSlotState[arg0];
+    temp_r30 = &mcErrors[arg0];
     lim = arg1 << 13;
     do {
         var_r28 -= 1;
@@ -642,11 +642,11 @@ s32 mcCheckFree(s32 arg0, s32 arg1) {
 s32 mcCreate(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 CARDGetResultCode(s32);
     extern s32 CARDCreateAsync(s32, s32, s32, void *, s32);
-    extern u8 lbl_801C62B8[];
-    extern s32 lbl_801FF7C8[2];
-    extern s32 lbl_801FF7D4[2];
-    extern s32 lbl_801FF7E8[2];
-    extern s32 lbl_801FF7F8[2];
+    extern u8 mcFileInfos[];
+    extern s32 mcSlotState[2];
+    extern s32 mcSectorSizes[2];
+    extern s32 mcFileNos[2];
+    extern s32 mcErrors[2];
     u8 *temp_r30;
     s32 *temp_r29;
     s32 *temp_r28;
@@ -657,11 +657,11 @@ s32 mcCreate(s32 arg0, s32 arg1, s32 arg2) {
     s32 var_r3;
 
     var_r24 = 0x7FFFFFFF;
-    temp_r30 = lbl_801C62B8 + arg0 * 0x14;
-    temp_r29 = &lbl_801FF7D4[arg0];
-    temp_r28 = &lbl_801FF7E8[arg0];
-    temp_r27 = &lbl_801FF7C8[arg0];
-    temp_r26 = &lbl_801FF7F8[arg0];
+    temp_r30 = mcFileInfos + arg0 * 0x14;
+    temp_r29 = &mcSectorSizes[arg0];
+    temp_r28 = &mcFileNos[arg0];
+    temp_r27 = &mcSlotState[arg0];
+    temp_r26 = &mcErrors[arg0];
     var_r25 = 1;
     do {
         if (var_r25 != 0) {
@@ -704,10 +704,10 @@ s32 mcCreate(s32 arg0, s32 arg1, s32 arg2) {
 
 s32 mcClose(s32 arg0) {
     extern s32 CARDClose(void *);
-    extern s32 lbl_801C62B8[];
-    extern s32 lbl_801FF7C8[2];
-    extern s32 lbl_801FF7E8[2];
-    extern s32 lbl_801FF7F8[2];
+    extern s32 mcFileInfos[];
+    extern s32 mcSlotState[2];
+    extern s32 mcFileNos[2];
+    extern s32 mcErrors[2];
     s32 *temp_r31;
     void *temp_r30;
     s32 *temp_r29;
@@ -715,15 +715,15 @@ s32 mcClose(s32 arg0) {
     s32 var_r27;
     s32 temp_r3;
 
-    temp_r31 = &lbl_801FF7C8[arg0];
+    temp_r31 = &mcSlotState[arg0];
     var_r27 = 0x7FFFFFFF;
     if (!(*temp_r31 & 4)) {
-        lbl_801FF7F8[arg0] = 0x13;
+        mcErrors[arg0] = 0x13;
         return 0;
     }
-    temp_r30 = (char *)lbl_801C62B8 + arg0 * 0x14;
-    temp_r29 = &lbl_801FF7E8[arg0];
-    temp_r28 = &lbl_801FF7F8[arg0];
+    temp_r30 = (char *)mcFileInfos + arg0 * 0x14;
+    temp_r29 = &mcFileNos[arg0];
+    temp_r28 = &mcErrors[arg0];
     do {
         var_r27 -= 1;
         temp_r3 = CARDClose(temp_r30);
@@ -751,14 +751,14 @@ s32 mcClose(s32 arg0) {
 void mcDelete(s32 arg0, s32 arg1) {
     extern s32 CARDGetResultCode(s32);
     extern s32 CARDDeleteAsync(s32, s32, s32);
-    extern s32 lbl_801FF7F8[2];
+    extern s32 mcErrors[2];
     s32 *temp_r30;
     s32 var_r29;
     s32 var_r28;
     s32 var_r3;
 
     var_r28 = 0x7FFFFFFF;
-    temp_r30 = &lbl_801FF7F8[arg0];
+    temp_r30 = &mcErrors[arg0];
     var_r29 = 1;
     do {
         if (var_r29 != 0) {
@@ -792,10 +792,10 @@ void mcDelete(s32 arg0, s32 arg1) {
     } while (var_r28 != 0);
 }
 
-extern char lbl_801C62B8[];
-extern M2C_UNK lbl_801FF7C8;
-extern M2C_UNK lbl_801FF7D4;
-extern M2C_UNK lbl_801FF7F8;
+extern char mcFileInfos[];
+extern M2C_UNK mcSlotState;
+extern M2C_UNK mcSectorSizes;
+extern M2C_UNK mcErrors;
 s32 CARDGetResultCode(s32);
 s32 CARDFreeBlocks(s32, s32, s32);
 void mcFillHeader();
@@ -814,7 +814,7 @@ static inline void FillField2(u16 *f, s32 sh, s32 mask) {
 }
 
 s32 CARDSetStatusAsync(s32, s32, void *, s32);
-extern M2C_UNK lbl_801FF7E8;
+extern M2C_UNK mcFileNos;
 s32 CARDReadAsync(void *, s32, s32, s32, s32);
 s32 mcRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 temp_r30;
@@ -831,16 +831,16 @@ s32 mcRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     var_r24 = 0x7FFFFFFF;
     var_r25 = 1;
     if (arg1 & 0x1F) {
-        *(s32 *)(&lbl_801FF7F8 + arg0) = 0x14;
+        *(s32 *)(&mcErrors + arg0) = 0x14;
         return 0;
     }
-    temp_r22 = arg2 * *(s32 *)(&lbl_801FF7D4 + arg0);
-    temp_r23 = arg3 * *(s32 *)(&lbl_801FF7D4 + arg0);
-    ptr = lbl_801C62B8 + arg0 * 0x14;
+    temp_r22 = arg2 * *(s32 *)(&mcSectorSizes + arg0);
+    temp_r23 = arg3 * *(s32 *)(&mcSectorSizes + arg0);
+    ptr = mcFileInfos + arg0 * 0x14;
     temp_r30 = arg4 & 1;
     temp_r28 = arg4 & 2;
-    temp_r27 = (s32 *)(&lbl_801FF7F8 + arg0);
-    temp_r26 = (s32 *)(&lbl_801FF7C8 + arg0);
+    temp_r27 = (s32 *)(&mcErrors + arg0);
+    temp_r26 = (s32 *)(&mcSlotState + arg0);
     do {
         if ((temp_r30 != 0) || (var_r25 == 0)) {
             var_r3 = CARDGetResultCode(arg0);
@@ -896,16 +896,16 @@ s32 mcWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     var_r24 = 0x7FFFFFFF;
     var_r25 = 1;
     if (arg1 & 0x1F) {
-        *(s32 *)(&lbl_801FF7F8 + arg0) = 0x14;
+        *(s32 *)(&mcErrors + arg0) = 0x14;
         return 0;
     }
-    temp_r22 = arg2 * *(s32 *)(&lbl_801FF7D4 + arg0);
-    temp_r23 = arg3 * *(s32 *)(&lbl_801FF7D4 + arg0);
-    ptr = lbl_801C62B8 + arg0 * 0x14;
+    temp_r22 = arg2 * *(s32 *)(&mcSectorSizes + arg0);
+    temp_r23 = arg3 * *(s32 *)(&mcSectorSizes + arg0);
+    ptr = mcFileInfos + arg0 * 0x14;
     temp_r30 = arg4 & 1;
     temp_r28 = arg4 & 2;
-    temp_r27 = (s32 *)(&lbl_801FF7F8 + arg0);
-    temp_r26 = (s32 *)(&lbl_801FF7C8 + arg0);
+    temp_r27 = (s32 *)(&mcErrors + arg0);
+    temp_r26 = (s32 *)(&mcSlotState + arg0);
     do {
         if ((temp_r30 != 0) || (var_r25 == 0)) {
             var_r3 = CARDGetResultCode(arg0);
@@ -948,34 +948,34 @@ s32 mcWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 s32 mcReadStat(s32 arg0) {
     extern s32 CARDGetStatus(s32, s32, void *);
-    extern M2C_UNK lbl_801FF7C8;
-    extern M2C_UNK lbl_801FF7E8;
-    extern M2C_UNK lbl_801FF7F8;
+    extern M2C_UNK mcSlotState;
+    extern M2C_UNK mcFileNos;
+    extern M2C_UNK mcErrors;
     s32 temp_r3;
     s32 var_r27;
 
     var_r27 = 0x7FFFFFFF;
-    if (!((&lbl_801FF7C8)[arg0] & 4) || (&lbl_801FF7E8)[arg0] == -1) {
-        (&lbl_801FF7F8)[arg0] = 0x15;
+    if (!((&mcSlotState)[arg0] & 4) || (&mcFileNos)[arg0] == -1) {
+        (&mcErrors)[arg0] = 0x15;
         return 0;
     }
     do {
         var_r27 -= 1;
-        temp_r3 = CARDGetStatus(arg0, (&lbl_801FF7E8)[arg0], lbl_801C61E0 + arg0 * 0x6C);
+        temp_r3 = CARDGetStatus(arg0, (&mcFileNos)[arg0], mcStats + arg0 * 0x6C);
         switch (temp_r3) {
         case 0:
-            (&lbl_801FF7F8)[arg0] = 0;
+            (&mcErrors)[arg0] = 0;
             var_r27 = 0;
             break;
         case -1:
-            (&lbl_801FF7F8)[arg0] = 2;
+            (&mcErrors)[arg0] = 2;
             break;
         case -4:
         case -3:
         default:
         case -10:
         case -128:
-            (&lbl_801FF7F8)[arg0] = 1;
+            (&mcErrors)[arg0] = 1;
             var_r27 = 0;
             break;
         }
@@ -992,11 +992,11 @@ void mcWriteStat(s32 arg0) {
 
     var_r26 = 0x7FFFFFFF;
     var_r27 = 1;
-    temp_r29 = (s32 *)(&lbl_801FF7E8 + arg0);
-    temp_r28 = (s32 *)(&lbl_801FF7F8 + arg0);
+    temp_r29 = (s32 *)(&mcFileNos + arg0);
+    temp_r28 = (s32 *)(&mcErrors + arg0);
     do {
         if (var_r27 != 0) {
-            var_r3 = CARDSetStatusAsync(arg0, *temp_r29, lbl_801C61E0 + arg0 * 0x6C, 0);
+            var_r3 = CARDSetStatusAsync(arg0, *temp_r29, mcStats + arg0 * 0x6C, 0);
         } else {
             var_r3 = CARDGetResultCode(arg0);
         }
@@ -1118,7 +1118,7 @@ s32 mcBuildHeader(s32 arg0, void *arg1, u32 arg2, s32 arg3, s32 arg4) {
     if (var_r8 > arg4) {
         return var_r8 - arg4;
     }
-    mcFillHeader((u8 *)lbl_801C61E0 + arg0 * 0x6C, (u8 *)arg1, arg2, (u8 *)arg3);
+    mcFillHeader((u8 *)mcStats + arg0 * 0x6C, (u8 *)arg1, arg2, (u8 *)arg3);
     return 0;
 }
 
@@ -1128,8 +1128,8 @@ void mcGetFree(s32 arg0, s32 arg1, s32 arg2) {
     s32 var_r29;
 
     var_r29 = 0x7FFFFFFF;
-    temp_r31 = (s32 *)(&lbl_801FF7F8 + arg0);
-    temp_r30 = (s32 *)(&lbl_801FF7C8 + arg0);
+    temp_r31 = (s32 *)(&mcErrors + arg0);
+    temp_r30 = (s32 *)(&mcSlotState + arg0);
     do {
         var_r29 -= 1;
         switch (CARDFreeBlocks(arg0, arg1, arg2)) {
@@ -1153,14 +1153,14 @@ void mcGetFree(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 s32 mcFlagsAnd(s32 arg0) {
-    extern s32 lbl_801FED98;
-    lbl_801FED98 &= arg0;
-    return lbl_801FED98;
+    extern s32 mcFlags;
+    mcFlags &= arg0;
+    return mcFlags;
 }
 
 s32 mcFlagsTest(s32 arg0) {
-    extern s32 lbl_801FED98;
-    return lbl_801FED98 & arg0;
+    extern s32 mcFlags;
+    return mcFlags & arg0;
 }
 
 typedef struct CardHeader {
@@ -1187,7 +1187,7 @@ static char cardGameName[0x20] = "BLOODY ROAR";
 static s32 cardTextures[4] = { 0, 0, 0, 0 };
 
 typedef struct { u8 p[0x320]; u32 h[4]; u8 q[0x6C]; } Tbl80197A98;
-extern Tbl80197A98 lbl_80197A98;
+extern Tbl80197A98 mcMessages;
 void mcLoadTexture(s32 arg0, s32 arg1);
 s32 TEXGet(void *arg0, s32 arg1);
 u32 mcGetHeaderBlocks(s32 arg0) {
@@ -1317,12 +1317,12 @@ s32 mcLoadIcons(u8 *arg0) {
 
 void TEXGetPalette(s32 *, s32);
 void mcLoadTexture(s32 arg0, s32 arg1) {
-    if (arg1 < 4 && (u32) lbl_80197DB8[arg1] == 0) {
-        TEXGetPalette(&lbl_80197DB8[arg1], arg0);
+    if (arg1 < 4 && (u32) mcTextures[arg1] == 0) {
+        TEXGetPalette(&mcTextures[arg1], arg0);
     }
 }
 
-extern s32 lbl_80197DB8[];
+extern s32 mcTextures[];
 void TEXReleasePalette(s32 *, s32);
 static inline void releaseCardTexture(s32 id) {
     TEXReleasePalette(&cardTextures[id], id);
@@ -1343,11 +1343,11 @@ void mcFreeTextures(void) {
 }
 
 int mcRunStartup(s32 arg0) {
-    extern char lbl_801A8760[];
-    extern u8 lbl_801A8D78[];
-    extern struct { u32 a; s32 b; } lbl_801FED98;
-    extern void *lbl_801FF800;
-    extern s32 lbl_801FF804;
+    extern char mainHeap[];
+    extern u8 sysWork[];
+    extern struct { u32 a; s32 b; } mcFlags;
+    extern void *mcBuffer;
+    extern s32 mcStartupDone;
     extern void frameLoopBegin(void);
     extern void frameLoopEnd(void);
     extern void frameWait(void);
@@ -1382,30 +1382,30 @@ int mcRunStartup(s32 arg0) {
     s32 spC;
     s32 r;
 
-    if (lbl_801FF804 != 0) {
+    if (mcStartupDone != 0) {
         return 0;
     }
-    lbl_801FF804 = 1;
-    st = (St *)heapAlloc(lbl_801A8760, 0x38);
+    mcStartupDone = 1;
+    st = (St *)heapAlloc(mainHeap, 0x38);
     st->state = 0;
     if (arg0 == 0) {
         frameInit(0);
         frameLoopBegin();
     }
     while (st != NULL) {
-        ((u32 *)lbl_801A8D78)[0xF] = 0;
+        ((u32 *)sysWork)[0xF] = 0;
         frameWait();
         fileUpdate(0);
         padUpdate();
         switch (st->state) {
         case 0:
             mcInit(1);
-            lbl_801FED98.a = 0;
-            lbl_801FED98.b = 0;
+            mcFlags.a = 0;
+            mcFlags.b = 0;
             st->cnt = 0x1E;
-            lbl_801FF800 = heapAlloc(lbl_801A8760, 0x2000);
-            memset(lbl_801FF800, 0xFF, 0x2000);
-            if (lbl_801FF800 == NULL) {
+            mcBuffer = heapAlloc(mainHeap, 0x2000);
+            memset(mcBuffer, 0xFF, 0x2000);
+            if (mcBuffer == NULL) {
                 spC = 0x1A;
                 st->cnt = 0x3C;
                 st->state = 0xD0;
@@ -1465,7 +1465,7 @@ int mcRunStartup(s32 arg0) {
                 st->cnt = 0;
                 st->state = 0xC1;
             } else {
-                if ((spC = mcOpenMsg(0, &lbl_80197A98, 3)) != 0) {
+                if ((spC = mcOpenMsg(0, &mcMessages, 3)) != 0) {
                     if (spC == 0x23) {
                         st->state = 0x51;
                     } else {
@@ -1496,7 +1496,7 @@ int mcRunStartup(s32 arg0) {
                         st->cnt = 0x78;
                         st->state = 0xCE;
                     } else {
-                        lbl_801FED98.b = *(s32 *)(p + 0x24);
+                        mcFlags.b = *(s32 *)(p + 0x24);
                         st->state++;
                     }
                 }
@@ -1513,7 +1513,7 @@ int mcRunStartup(s32 arg0) {
             break;
         default:
             if (st->state >= 0x51 && st->state < 0x61) {
-                r = mcStepCreate(st, st->state - 0x51, &spC, lbl_801FF800);
+                r = mcStepCreate(st, st->state - 0x51, &spC, mcBuffer);
                 if (r != 0) {
                     if (r < 0) {
                         if (r == -1) {
@@ -1529,12 +1529,12 @@ int mcRunStartup(s32 arg0) {
                     }
                 }
             } else if (st->state >= 0x61 && st->state < 0x71) {
-                r = mcStepLoad(st, st->state - 0x61, &spC, lbl_801FF800);
+                r = mcStepLoad(st, st->state - 0x61, &spC, mcBuffer);
                 if (r != 0) {
                     st->state = r + 0xC0;
                 }
             } else if (st->state >= 0x71 && st->state < 0x81) {
-                r = mcStepSave(st, st->state - 0x71, &spC, lbl_801FF800);
+                r = mcStepSave(st, st->state - 0x71, &spC, mcBuffer);
                 if (r != 0) {
                     st->state = r + 0xC0;
                 }
@@ -1569,15 +1569,15 @@ int mcRunStartup(s32 arg0) {
             }
             st->state = 0xF1;
         case 0xF1:
-            if (lbl_801FF800 != NULL) {
-                heapFree(lbl_801A8760, lbl_801FF800);
-                lbl_801FF800 = NULL;
+            if (mcBuffer != NULL) {
+                heapFree(mainHeap, mcBuffer);
+                mcBuffer = NULL;
             }
             if (st != NULL) {
-                heapFree(lbl_801A8760, st);
+                heapFree(mainHeap, st);
                 st = NULL;
             }
-            ((u32 *)lbl_801A8D78)[0x4DC] &= ~4;
+            ((u32 *)sysWork)[0x4DC] &= ~4;
             break;
         }
         frameDraw();
@@ -1590,11 +1590,11 @@ int mcRunStartup(s32 arg0) {
 }
 
 s32 mcLoadTask(s32 *arg0, u32 arg1) {
-    extern u32 lbl_801FED98;
-    extern void *lbl_801FF800;
-    extern char lbl_801A8760[];
-    extern u32 lbl_801A8C34[];
-    extern u8 lbl_801A8D78[];
+    extern u32 mcFlags;
+    extern void *mcBuffer;
+    extern char mainHeap[];
+    extern u32 padAll[];
+    extern u8 sysWork[];
     extern void *heapAlloc(void *, s32);
     extern void heapFree(void *, void *);
     extern void taskDelete(void *);
@@ -1624,19 +1624,19 @@ s32 mcLoadTask(s32 *arg0, u32 arg1) {
     }
     switch (arg0[0]) {
     case 0:
-        if (lbl_801FED98 & 2) {
+        if (mcFlags & 2) {
             arg0[0] = 0xF1;
             break;
         }
-        lbl_801FF800 = heapAlloc(lbl_801A8760, 0x2000);
-        if (lbl_801FF800 == 0) {
+        mcBuffer = heapAlloc(mainHeap, 0x2000);
+        if (mcBuffer == 0) {
             arg0[0] = 0xF1;
             break;
         }
-        memset(lbl_801FF800, 0xFF, 0x2000);
+        memset(mcBuffer, 0xFF, 0x2000);
         mcInit(1);
-        lbl_801FED98 |= 3;
-        lbl_801FED98 &= ~0x14;
+        mcFlags |= 3;
+        mcFlags &= ~0x14;
         *(s16 *)(arg0 + 2) = 0;
         arg0[0]++;
         break;
@@ -1647,18 +1647,18 @@ s32 mcLoadTask(s32 *arg0, u32 arg1) {
         } else {
             mcDrawMessage(0, 3, 0);
         }
-        if (lbl_801A8C34[10] & 0x40001) {
+        if (padAll[10] & 0x40001) {
             *(s16 *)(arg0 + 2) = 1;
-        } else if (lbl_801A8C34[10] & 0x80002) {
+        } else if (padAll[10] & 0x80002) {
             *(s16 *)(arg0 + 2) = 0;
-        } else if (lbl_801A8C34[10] & 0x100) {
+        } else if (padAll[10] & 0x100) {
             if (*(s16 *)(arg0 + 2) != 0) {
                 *(s16 *)(arg0 + 2) = 0x1E;
                 arg0[0]++;
             } else {
                 arg0[0] = 0xF0;
             }
-        } else if (lbl_801A8C34[10] & 0x200) {
+        } else if (padAll[10] & 0x200) {
             if (*(s16 *)(arg0 + 2) != 0) {
                 *(s16 *)(arg0 + 2) = 0;
             } else {
@@ -1722,7 +1722,7 @@ s32 mcLoadTask(s32 *arg0, u32 arg1) {
             *(s16 *)(arg0 + 2) = 0;
             arg0[0] = 0xC1;
         } else {
-            r = mcOpenMsg(0, &lbl_80197A98, 3);
+            r = mcOpenMsg(0, &mcMessages, 3);
             *p = r;
             if (r != 0) {
                 if (*p == 0x23) {
@@ -1753,7 +1753,7 @@ s32 mcLoadTask(s32 *arg0, u32 arg1) {
                     *(s16 *)(arg0 + 2) = 0x78;
                     arg0[0] = 0xCE;
                 } else {
-                    *(s32 *)((u8 *)&lbl_801FED98 + 4) = *(s32 *)(q + 0x24);
+                    *(s32 *)((u8 *)&mcFlags + 4) = *(s32 *)(q + 0x24);
                     arg0[0]++;
                 }
             }
@@ -1770,7 +1770,7 @@ s32 mcLoadTask(s32 *arg0, u32 arg1) {
         break;
     default:
         if (arg0[0] >= 0x61 && arg0[0] < 0x71) {
-            r = mcStepLoad(arg0, arg0[0] - 0x61, p, lbl_801FF800);
+            r = mcStepLoad(arg0, arg0[0] - 0x61, p, mcBuffer);
             if (r != 0) {
                 arg0[0] = r + 0xC0;
             }
@@ -1797,12 +1797,12 @@ s32 mcLoadTask(s32 *arg0, u32 arg1) {
         if (mcIsUnmounted(0) == 0) {
             mcUnmount(0);
         }
-        *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
-        lbl_801FED98 &= ~3;
-        lbl_801FED98 |= 4;
-        if (lbl_801FF800 != 0) {
-            heapFree(lbl_801A8760, lbl_801FF800);
-            lbl_801FF800 = 0;
+        *(u32 *)(sysWork + 0x1370) &= ~4;
+        mcFlags &= ~3;
+        mcFlags |= 4;
+        if (mcBuffer != 0) {
+            heapFree(mainHeap, mcBuffer);
+            mcBuffer = 0;
         }
         arg0[0] = 0xF1;
     case 0xF1:
@@ -1819,10 +1819,10 @@ void mcStartLoad(s32 arg0) {
 }
 
 s32 mcRunSave(s32 arg0) {
-    extern char lbl_801A8760[];
-    extern u8 lbl_801A8D78[];
-    extern struct { u32 a; s32 b; } lbl_801FED98;
-    extern s32 *lbl_801FF800;
+    extern char mainHeap[];
+    extern u8 sysWork[];
+    extern struct { u32 a; s32 b; } mcFlags;
+    extern s32 *mcBuffer;
     extern void frameWait(void);
     extern void frameDraw(void);
     extern void heapFree(void *, void *);
@@ -1853,32 +1853,32 @@ s32 mcRunSave(s32 arg0) {
     s32 t32;
     s16 t16;
 
-    if ((lbl_801FED98.a & 2) || (arg0 != 0 && *(s32 *)(lbl_801AA6A0 + 0x20) == 0)) {
+    if ((mcFlags.a & 2) || (arg0 != 0 && *(s32 *)(saveData + 0x20) == 0)) {
         return 0;
     }
-    lbl_801FF800 = heapAlloc(lbl_801A8760, 0x2000);
-    if (lbl_801FF800 == NULL) {
+    mcBuffer = heapAlloc(mainHeap, 0x2000);
+    if (mcBuffer == NULL) {
         return 0;
     }
-    p = heapAlloc(lbl_801A8760, 0x38);
+    p = heapAlloc(mainHeap, 0x38);
     *p = 0;
     while (p != NULL) {
-        ((u32 *)lbl_801A8D78)[0xF] = 0;
+        ((u32 *)sysWork)[0xF] = 0;
         frameWait();
         fileUpdate(0);
         padUpdate();
         switch (*p) {
         case 0:
-            memset(lbl_801FF800, 0xFF, 0x2000);
+            memset(mcBuffer, 0xFF, 0x2000);
             mcInit(1);
             if (arg0 != 0) {
-                lbl_801FED98.a |= 0x10;
+                mcFlags.a |= 0x10;
             } else {
-                lbl_801FED98.a &= ~0x10;
+                mcFlags.a &= ~0x10;
             }
             r24 = p + 8;
-            lbl_801FED98.a |= 2;
-            lbl_801FED98.a &= ~4;
+            mcFlags.a |= 2;
+            mcFlags.a &= ~4;
             p[1] = arg0;
             *(s16 *)&p[2] = 0x1E;
             *p += 1;
@@ -1941,7 +1941,7 @@ s32 mcRunSave(s32 arg0) {
                 *(s16 *)&p[2] = 0;
                 *p = 0xC1;
             } else {
-                t32 = mcOpenMsg(0, &lbl_80197A98, 3);
+                t32 = mcOpenMsg(0, &mcMessages, 3);
                 spC = t32;
                 if (t32 != 0) {
                     if (spC == 0x23) {
@@ -1974,7 +1974,7 @@ s32 mcRunSave(s32 arg0) {
                     } else {
                         *r24 = 0;
                     }
-                    if ((u32)lbl_801FED98.b != *(u32 *)(t + 0x24)) {
+                    if ((u32)mcFlags.b != *(u32 *)(t + 0x24)) {
                         *p = 9;
                     } else {
                         *p += 1;
@@ -1984,20 +1984,20 @@ s32 mcRunSave(s32 arg0) {
             }
             break;
         case 7:
-            if (p[1] == 0 || (p[1] != 0 && !(lbl_801FED98.a & 8))) {
+            if (p[1] == 0 || (p[1] != 0 && !(mcFlags.a & 8))) {
                 mcDrawMessage(0, 0x21, 8);
                 if (mcCheckRemoved(0) != 0) {
                     *(s16 *)&p[2] = 0;
                     *p = 0xC1;
                 } else {
                     if (*(s16 *)&p[2] != 0) mcDrawMessage(0, 2, 0); else mcDrawMessage(0, 3, 0);
-                    if (lbl_801A8C34[10] & 0x40001) {
+                    if (padAll[10] & 0x40001) {
                         *(s16 *)&p[2] = 1;
-                    } else if (lbl_801A8C34[10] & 0x80002) {
+                    } else if (padAll[10] & 0x80002) {
                         *(s16 *)&p[2] = 0;
-                    } else if (lbl_801A8C34[10] & 0x100) {
+                    } else if (padAll[10] & 0x100) {
                         if (*(s16 *)&p[2] != 0) *p = 0x11; else *p = 0xF0;
-                    } else if (lbl_801A8C34[10] & 0x200) {
+                    } else if (padAll[10] & 0x200) {
                         if (*(s16 *)&p[2] != 0) *(s16 *)&p[2] = 0; else *p = 0xF0;
                     }
                 }
@@ -2013,11 +2013,11 @@ s32 mcRunSave(s32 arg0) {
             } else {
                 mcDrawMessage(0, 0x21, 0);
                 if (*(s16 *)&p[2] != 0) mcDrawMessage(0, 2, 0); else mcDrawMessage(0, 3, 0);
-                if (lbl_801A8C34[10] & 0x40001) {
+                if (padAll[10] & 0x40001) {
                     *(s16 *)&p[2] = 1;
-                } else if (lbl_801A8C34[10] & 0x80002) {
+                } else if (padAll[10] & 0x80002) {
                     *(s16 *)&p[2] = 0;
-                } else if (lbl_801A8C34[10] & 0x100) {
+                } else if (padAll[10] & 0x100) {
                     if (*(s16 *)&p[2] != 0) {
                         *p = 0x11;
                     } else {
@@ -2025,7 +2025,7 @@ s32 mcRunSave(s32 arg0) {
                         *(s16 *)&p[2] = 0xF0;
                         *p = 0xD0;
                     }
-                } else if (lbl_801A8C34[10] & 0x200) {
+                } else if (padAll[10] & 0x200) {
                     if (*(s16 *)&p[2] != 0) {
                         *(s16 *)&p[2] = 0;
                     } else {
@@ -2047,7 +2047,7 @@ s32 mcRunSave(s32 arg0) {
             break;
         default:
             if (*p >= 0x51 && *p < 0x61) {
-                t32 = mcStepCreate(p, *p - 0x51, &spC, lbl_801FF800);
+                t32 = mcStepCreate(p, *p - 0x51, &spC, mcBuffer);
                 if (t32 != 0) {
                     if (t32 < 0) {
                         if (t32 == -1) *p = 1; else *p = 0xF0;
@@ -2061,10 +2061,10 @@ s32 mcRunSave(s32 arg0) {
                 }
             } else if (*p >= 0x71 && *p < 0x81) {
                 if (*r24 != 0 || p[1] == 0) {
-                    t32 = mcStepSaveAll((SaveCtx *)p, *p - 0x71, &spC, (u8 *)lbl_801FF800);
+                    t32 = mcStepSaveAll((SaveCtx *)p, *p - 0x71, &spC, (u8 *)mcBuffer);
                     if (t32 != 0) *p = t32 + 0xC0;
                 } else {
-                    t32 = mcStepSave((SaveCtx *)p, *p - 0x71, &spC, (u8 *)lbl_801FF800);
+                    t32 = mcStepSave((SaveCtx *)p, *p - 0x71, &spC, (u8 *)mcBuffer);
                     if (t32 != 0) *p = t32 + 0xC0;
                 }
             } else if (*p >= 0x81 && *p < 0x91) {
@@ -2085,17 +2085,17 @@ s32 mcRunSave(s32 arg0) {
             break;
         case 0xF0:
             if (mcIsUnmounted(0) == 0) mcUnmount(0);
-            ((u32 *)lbl_801A8D78)[0x4DC] &= ~4;
-            lbl_801FED98.a &= ~2;
-            lbl_801FED98.a |= 4;
-            if (lbl_801FF800 != NULL) {
-                heapFree(lbl_801A8760, lbl_801FF800);
-                lbl_801FF800 = NULL;
+            ((u32 *)sysWork)[0x4DC] &= ~4;
+            mcFlags.a &= ~2;
+            mcFlags.a |= 4;
+            if (mcBuffer != NULL) {
+                heapFree(mainHeap, mcBuffer);
+                mcBuffer = NULL;
             }
             *p = 0xF1;
         case 0xF1:
             if (p != NULL) {
-                heapFree(lbl_801A8760, p);
+                heapFree(mainHeap, p);
                 p = NULL;
             }
             break;
@@ -2129,12 +2129,12 @@ s32 mcSaveTask(void *p, u32 arg1) {
     extern s32 mcCheckMsg(s32);
     extern s32 mcOpenMsg(s32, void *, s32);
     extern void mcDrawMessage(s32, s32, s32);
-    extern char lbl_801A8760[];
-    extern u32 lbl_801A8C34[];
-    extern u8 lbl_801A8D78[];
-    extern u8 lbl_801AA6A0[];
-    extern struct { u32 a; s32 b; } lbl_801FED98;
-    extern void *lbl_801FF800;
+    extern char mainHeap[];
+    extern u32 padAll[];
+    extern u8 sysWork[];
+    extern u8 saveData[];
+    extern struct { u32 a; s32 b; } mcFlags;
+    extern void *mcBuffer;
     s32 *r31;
     struct S *arg0;
     s32 *r29;
@@ -2148,19 +2148,19 @@ s32 mcSaveTask(void *p, u32 arg1) {
     st = arg0->state;
     switch (st) {
     case 0:
-        if ((lbl_801FED98.a & 2) || (arg0->unk4 != 0 && *(s32 *)(lbl_801AA6A0 + 0x20) == 0)) {
+        if ((mcFlags.a & 2) || (arg0->unk4 != 0 && *(s32 *)(saveData + 0x20) == 0)) {
             arg0->state = 0xF1;
         } else {
-            lbl_801FF800 = heapAlloc(lbl_801A8760, 0x2000);
-            if (lbl_801FF800 == NULL) {
+            mcBuffer = heapAlloc(mainHeap, 0x2000);
+            if (mcBuffer == NULL) {
                 arg0->state = 0xF1;
             } else {
-                memset(lbl_801FF800, 0xFF, 0x2000);
+                memset(mcBuffer, 0xFF, 0x2000);
                 mcInit(1);
-                if (arg0->unk4 != 0) lbl_801FED98.a |= 0x10;
-                else lbl_801FED98.a &= ~0x10;
-                lbl_801FED98.a |= 3;
-                lbl_801FED98.a &= ~4;
+                if (arg0->unk4 != 0) mcFlags.a |= 0x10;
+                else mcFlags.a &= ~0x10;
+                mcFlags.a |= 3;
+                mcFlags.a &= ~4;
                 arg0->unk18 = 0;
                 arg0->unk8 = 0x1E;
                 arg0->state++;
@@ -2227,7 +2227,7 @@ c4:
             arg0->unk8 = 0;
             arg0->state = 0xC1;
         } else {
-            r = mcOpenMsg(0, (void *)&lbl_80197A98, 3);
+            r = mcOpenMsg(0, (void *)&mcMessages, 3);
             *r31 = r;
             if (r != 0) {
                 if (*r31 == 0x23) {
@@ -2256,14 +2256,14 @@ c4:
                 struct Q *q = mcGetStat(0);
                 if (q->u38 == 0xFFFFFFFF) *r29 = 1;
                 else *r29 = 0;
-                if (lbl_801FED98.b != q->u24) arg0->state = 9;
+                if (mcFlags.b != q->u24) arg0->state = 9;
                 else arg0->state++;
                 arg0->unk8 = 0;
             }
         }
         break;
     case 7:
-        if (arg0->unk4 == 0 || (arg0->unk4 != 0 && !(lbl_801FED98.a & 8))) {
+        if (arg0->unk4 == 0 || (arg0->unk4 != 0 && !(mcFlags.a & 8))) {
             mcDrawMessage(0, 0x21, 8);
             if (mcCheckRemoved(0) != 0) {
                 arg0->unk8 = 0;
@@ -2271,14 +2271,14 @@ c4:
             } else {
                 if (arg0->unk8 != 0) mcDrawMessage(0, 2, 0);
                 else mcDrawMessage(0, 3, 0);
-                if (lbl_801A8C34[10] & 0x40001) {
+                if (padAll[10] & 0x40001) {
                     arg0->unk8 = 1;
-                } else if (lbl_801A8C34[10] & 0x80002) {
+                } else if (padAll[10] & 0x80002) {
                     arg0->unk8 = 0;
-                } else if (lbl_801A8C34[10] & 0x100) {
+                } else if (padAll[10] & 0x100) {
                     if (arg0->unk8 != 0) arg0->state = 0x11;
                     else arg0->state = 0xF0;
-                } else if (lbl_801A8C34[10] & 0x200) {
+                } else if (padAll[10] & 0x200) {
                     if (arg0->unk8 != 0) arg0->unk8 = 0;
                     else arg0->state = 0xF0;
                 }
@@ -2296,11 +2296,11 @@ c4:
             mcDrawMessage(0, 0x21, 0);
             if (arg0->unk8 != 0) mcDrawMessage(0, 2, 0);
             else mcDrawMessage(0, 3, 0);
-            if (lbl_801A8C34[10] & 0x40001) {
+            if (padAll[10] & 0x40001) {
                 arg0->unk8 = 1;
-            } else if (lbl_801A8C34[10] & 0x80002) {
+            } else if (padAll[10] & 0x80002) {
                 arg0->unk8 = 0;
-            } else if (lbl_801A8C34[10] & 0x100) {
+            } else if (padAll[10] & 0x100) {
                 if (arg0->unk8 != 0) {
                     arg0->state = 0x11;
                 } else {
@@ -2308,7 +2308,7 @@ c4:
                     arg0->unk8 = 0xF0;
                     arg0->state = 0xD0;
                 }
-            } else if (lbl_801A8C34[10] & 0x200) {
+            } else if (padAll[10] & 0x200) {
                 if (arg0->unk8 != 0) {
                     arg0->unk8 = 0;
                 } else {
@@ -2330,7 +2330,7 @@ c4:
         break;
     default:
         if (arg0->state >= 0x51 && arg0->state < 0x61) {
-            r = mcStepCreate(arg0, st - 0x51, (s32)r31, lbl_801FF800);
+            r = mcStepCreate(arg0, st - 0x51, (s32)r31, mcBuffer);
             if (r != 0) {
                 if (r < 0) {
                     if (r == -1) arg0->state = 1;
@@ -2345,10 +2345,10 @@ c4:
             }
         } else if (arg0->state >= 0x71 && arg0->state < 0x81) {
             if (*r29 != 0 || arg0->unk4 == 0) {
-                r = mcStepSaveAll(arg0, st - 0x71, (s32)r31, lbl_801FF800);
+                r = mcStepSaveAll(arg0, st - 0x71, (s32)r31, mcBuffer);
                 if (r != 0) arg0->state = r + 0xC0;
             } else {
-                r = mcStepSave(arg0, st - 0x71, (s32)r31, lbl_801FF800);
+                r = mcStepSave(arg0, st - 0x71, (s32)r31, mcBuffer);
                 if (r != 0) arg0->state = r + 0xC0;
             }
         } else if (arg0->state >= 0x81 && arg0->state < 0x91) {
@@ -2371,12 +2371,12 @@ c4:
         break;
     case 0xF0:
         if (mcIsUnmounted(0) == 0) mcUnmount(0);
-        *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
-        lbl_801FED98.a &= ~3;
-        lbl_801FED98.a |= 4;
-        if (lbl_801FF800 != NULL) {
-            heapFree(lbl_801A8760, lbl_801FF800);
-            lbl_801FF800 = NULL;
+        *(u32 *)(sysWork + 0x1370) &= ~4;
+        mcFlags.a &= ~3;
+        mcFlags.a |= 4;
+        if (mcBuffer != NULL) {
+            heapFree(mainHeap, mcBuffer);
+            mcBuffer = NULL;
         }
         arg0->state = 0xF1;
     case 0xF1:
@@ -2482,8 +2482,8 @@ s32 mcStepFormat(S800C16C0 *s, u32 cmd, s32 *p) {
 }
 #pragma pop
 
-extern s32 lbl_801FF808;
-extern u32 lbl_801FED98;
+extern s32 mcLoadBuffer;
+extern u32 mcFlags;
 extern s32 mcGetError(s32);
 extern s32 mcGetSectorSize(s32);
 extern s32 mcClose(s32);
@@ -2499,10 +2499,10 @@ s32 mcStepLoad(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     s32 r;
     switch (arg1) {
     case 0:
-        *(u32 *)(lbl_801A8D78 + 0x1370) |= 4;
-        lbl_801FF808 = heapAlloc(lbl_801A8760, mcGetSectorSize(0));
-        if ((u32)lbl_801FF808 != 0) {
-            memset((void *)lbl_801FF808, 0, mcGetSectorSize(0));
+        *(u32 *)(sysWork + 0x1370) |= 4;
+        mcLoadBuffer = heapAlloc(mainHeap, mcGetSectorSize(0));
+        if ((u32)mcLoadBuffer != 0) {
+            memset((void *)mcLoadBuffer, 0, mcGetSectorSize(0));
             arg0->timer = 0x1E;
             arg0->state++;
         } else {
@@ -2523,15 +2523,15 @@ s32 mcStepLoad(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     case 2:
 c2:
         if (mcCheckRemoved(0) != 0) {
-            heapFree(lbl_801A8760, lbl_801FF808);
+            heapFree(mainHeap, mcLoadBuffer);
             arg0->timer = 0;
             return 1;
         }
         mcDrawMessage(0, 0x17, 8);
         mcDrawMessage(0, 0x15, 0);
-        *arg2 = mcReadStart(0, lbl_801FF808, 1, 2);
+        *arg2 = mcReadStart(0, mcLoadBuffer, 1, 2);
         if (mcGetError(0) != 0) {
-            heapFree(lbl_801A8760, lbl_801FF808);
+            heapFree(mainHeap, mcLoadBuffer);
             mcClose(0);
             mcUnmount(0);
             arg0->timer = 0x78;
@@ -2541,34 +2541,34 @@ c2:
         arg0->state++;
     case 3:
         if (mcCheckRemoved(0) != 0) {
-            heapFree(lbl_801A8760, lbl_801FF808);
+            heapFree(mainHeap, mcLoadBuffer);
             arg0->timer = 0;
             return 1;
         }
         mcDrawMessage(0, 0x17, 8);
         mcDrawMessage(0, 0x15, 0);
-        r = mcReadPoll(0, lbl_801FF808, 1, 2);
+        r = mcReadPoll(0, mcLoadBuffer, 1, 2);
         *arg2 = r;
         if (r != 0) {
             if (*arg2 == 0x16) {
                 if (--arg0->count > 0) break;
-                heapFree(lbl_801A8760, lbl_801FF808);
+                heapFree(mainHeap, mcLoadBuffer);
                 mcClose(0);
                 mcUnmount(0);
                 arg0->timer = 0x78;
                 return 0x10;
             }
-            heapFree(lbl_801A8760, lbl_801FF808);
+            heapFree(mainHeap, mcLoadBuffer);
             mcClose(0);
             mcUnmount(0);
             arg0->timer = 0x78;
             return 0x10;
         }
-        memcpy(arg3, (void *)lbl_801FF808, mcGetSectorSize(0));
+        memcpy(arg3, (void *)mcLoadBuffer, mcGetSectorSize(0));
         DCStoreRange(arg3, mcGetSectorSize(0));
         b = mcChecksum(arg3, mcGetSectorSize(0) - 4);
         a = *(u32 *)(arg3 + 0x1FFC);
-        heapFree(lbl_801A8760, lbl_801FF808);
+        heapFree(mainHeap, mcLoadBuffer);
         if (b != a) {
             *arg2 = 0x3F;
             arg0->timer = 0x78;
@@ -2577,7 +2577,7 @@ c2:
         mcClose(0);
         mcUnmount(0);
         saveDataApply(arg3);
-        lbl_801FED98 &= ~8;
+        mcFlags &= ~8;
         arg0->timer = 0x3C;
         arg0->state += 5;
         break;
@@ -2592,7 +2592,7 @@ c2:
 }
 #pragma pop
 
-extern s32 lbl_801FF80C;
+extern s32 mcSaveBuffer;
 extern s32 mcWriteStart(s32, s32, s32, s32);
 extern s32 mcWritePoll(s32, s32, s32, s32);
 
@@ -2602,17 +2602,17 @@ s32 mcStepSave(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     s32 r;
     switch (arg1) {
     case 0:
-        *(u32 *)(lbl_801A8D78 + 0x1370) |= 4;
-        lbl_801FF80C = heapAlloc(lbl_801A8760, mcGetSectorSize(0));
-        if ((u32)lbl_801FF80C != 0) {
-            memset((void *)lbl_801FF80C, 0, mcGetSectorSize(0));
+        *(u32 *)(sysWork + 0x1370) |= 4;
+        mcSaveBuffer = heapAlloc(mainHeap, mcGetSectorSize(0));
+        if ((u32)mcSaveBuffer != 0) {
+            memset((void *)mcSaveBuffer, 0, mcGetSectorSize(0));
             saveDataCollect();
-            memcpy(arg3, lbl_801AA6A0, 0x954);
+            memcpy(arg3, saveData, 0x954);
             DCStoreRange(arg3, 0x954);
-            memcpy((void *)lbl_801FF80C, arg3, mcGetSectorSize(0));
-            *(s32 *)(lbl_801FF80C + 0x1FFC) = mcChecksum((u8 *)lbl_801FF80C, mcGetSectorSize(0) - 4);
-            DCStoreRange((void *)lbl_801FF80C, mcGetSectorSize(0));
-            if (lbl_801FED98 & 0x10) {
+            memcpy((void *)mcSaveBuffer, arg3, mcGetSectorSize(0));
+            *(s32 *)(mcSaveBuffer + 0x1FFC) = mcChecksum((u8 *)mcSaveBuffer, mcGetSectorSize(0) - 4);
+            DCStoreRange((void *)mcSaveBuffer, mcGetSectorSize(0));
+            if (mcFlags & 0x10) {
                 arg0->timer = 0xA;
             } else {
                 arg0->timer = 0x1E;
@@ -2636,15 +2636,15 @@ s32 mcStepSave(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     case 2:
 c2:
         if (mcCheckRemoved(0) != 0) {
-            heapFree(lbl_801A8760, lbl_801FF80C);
+            heapFree(mainHeap, mcSaveBuffer);
             arg0->timer = 0;
             return 1;
         }
         mcDrawMessage(0, 0x1C, 8);
         mcDrawMessage(0, 0x15, 0);
-        *arg2 = mcWriteStart(0, lbl_801FF80C, 1, 2);
+        *arg2 = mcWriteStart(0, mcSaveBuffer, 1, 2);
         if (mcGetError(0) != 0) {
-            heapFree(lbl_801A8760, lbl_801FF80C);
+            heapFree(mainHeap, mcSaveBuffer);
             mcClose(0);
             mcUnmount(0);
             arg0->timer = 0x78;
@@ -2654,35 +2654,35 @@ c2:
         arg0->state++;
     case 3:
         if (mcCheckRemoved(0) != 0) {
-            heapFree(lbl_801A8760, lbl_801FF80C);
+            heapFree(mainHeap, mcSaveBuffer);
             arg0->timer = 0;
             return 1;
         }
         mcDrawMessage(0, 0x1C, 8);
         mcDrawMessage(0, 0x15, 0);
-        r = mcWritePoll(0, lbl_801FF80C, 1, 2);
+        r = mcWritePoll(0, mcSaveBuffer, 1, 2);
         *arg2 = r;
         if (r != 0) {
             if (*arg2 == 0x16) {
                 if (--arg0->count > 0) break;
-                heapFree(lbl_801A8760, lbl_801FF80C);
+                heapFree(mainHeap, mcSaveBuffer);
                 mcClose(0);
                 mcUnmount(0);
                 arg0->timer = 0x78;
                 return 0x10;
             }
-            heapFree(lbl_801A8760, lbl_801FF80C);
+            heapFree(mainHeap, mcSaveBuffer);
             mcClose(0);
             mcUnmount(0);
             arg0->timer = 0x78;
             return 0x10;
         }
-        heapFree(lbl_801A8760, lbl_801FF80C);
+        heapFree(mainHeap, mcSaveBuffer);
         mcReadStat(0);
-        *(s32 *)((u8 *)&lbl_801FED98 + 4) = *(s32 *)((u8 *)mcGetStat(0) + 0x24);
+        *(s32 *)((u8 *)&mcFlags + 4) = *(s32 *)((u8 *)mcGetStat(0) + 0x24);
         mcClose(0);
         mcUnmount(0);
-        if (lbl_801FED98 & 0x10) {
+        if (mcFlags & 0x10) {
             arg0->timer = 0xA;
         } else {
             arg0->timer = 0x3C;
@@ -2704,31 +2704,31 @@ c2:
 #pragma push
 #pragma auto_inline off
 s32 mcStepSaveAll(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
-    extern s32 lbl_801FF810;
+    extern s32 mcSaveAllBuffer;
     s32 r;
     switch (arg1) {
     case 0:
-        *(u32 *)(lbl_801A8D78 + 0x1370) |= 4;
+        *(u32 *)(sysWork + 0x1370) |= 4;
         mcDrawMessage(0, 0x1C, 8);
         mcDrawMessage(0, 0x15, 0);
         if (mcCheckRemoved(0) != 0) {
             arg0->timer = 0;
             return 1;
         }
-        lbl_801FF810 = heapAlloc(lbl_801A8760, mcGetSectorSize(0) * 3);
-        if ((u32)lbl_801FF810 != 0) {
-            memset((void *)lbl_801FF810, 0, mcGetSectorSize(0) * 3);
-            if (*(s32 *)(lbl_801A8D78 + 0x1364) == 0) {
+        mcSaveAllBuffer = heapAlloc(mainHeap, mcGetSectorSize(0) * 3);
+        if ((u32)mcSaveAllBuffer != 0) {
+            memset((void *)mcSaveAllBuffer, 0, mcGetSectorSize(0) * 3);
+            if (*(s32 *)(sysWork + 0x1364) == 0) {
                 r = mcLoadIcons((u8 *)&cardHeaderExtreme);
-                *arg2 = mcBuildHeader(0, &cardHeaderExtreme, r, lbl_801FF810, mcGetSectorSize(0) * 2);
+                *arg2 = mcBuildHeader(0, &cardHeaderExtreme, r, mcSaveAllBuffer, mcGetSectorSize(0) * 2);
                 releaseCardTextures();
             } else {
                 r = mcLoadIcons((u8 *)&cardHeaderPrimalFury);
-                *arg2 = mcBuildHeader(0, &cardHeaderPrimalFury, r, lbl_801FF810, mcGetSectorSize(0) * 2);
+                *arg2 = mcBuildHeader(0, &cardHeaderPrimalFury, r, mcSaveAllBuffer, mcGetSectorSize(0) * 2);
                 releaseCardTextures();
             }
             if (*arg2 != 0) {
-                heapFree(lbl_801A8760, lbl_801FF810);
+                heapFree(mainHeap, mcSaveAllBuffer);
                 mcClose(0);
                 mcUnmount(0);
                 *arg2 = 0x42;
@@ -2748,21 +2748,21 @@ s32 mcStepSaveAll(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         mcDrawMessage(0, 0x1C, 8);
         mcDrawMessage(0, 0x15, 0);
         if (mcCheckRemoved(0) != 0) {
-            heapFree(lbl_801A8760, lbl_801FF810);
+            heapFree(mainHeap, mcSaveAllBuffer);
             arg0->timer = 0;
             return 1;
         }
-        r = lbl_801FF810 + mcGetSectorSize(0) * 2;
+        r = mcSaveAllBuffer + mcGetSectorSize(0) * 2;
         memset((void *)r, 0, mcGetSectorSize(0));
         saveDataCollect();
-        memcpy(arg3, lbl_801AA6A0, 0x954);
+        memcpy(arg3, saveData, 0x954);
         DCStoreRange(arg3, 0x954);
         memcpy((void *)r, arg3, mcGetSectorSize(0));
         *(s32 *)(r + 0x1FFC) = mcChecksum((u8 *)r, mcGetSectorSize(0) - 4);
         DCStoreRange((void *)r, mcGetSectorSize(0));
-        *arg2 = mcWriteStart(0, lbl_801FF810, 3, 0);
+        *arg2 = mcWriteStart(0, mcSaveAllBuffer, 3, 0);
         if (mcGetError(0) != 0) {
-            heapFree(lbl_801A8760, lbl_801FF810);
+            heapFree(mainHeap, mcSaveAllBuffer);
             mcClose(0);
             mcUnmount(0);
             arg0->timer = 0x78;
@@ -2773,30 +2773,30 @@ s32 mcStepSaveAll(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         break;
     case 2:
         if (mcCheckRemoved(0) != 0) {
-            heapFree(lbl_801A8760, lbl_801FF810);
+            heapFree(mainHeap, mcSaveAllBuffer);
             arg0->timer = 0;
             return 1;
         }
         mcDrawMessage(0, 0x1C, 8);
         mcDrawMessage(0, 0x15, 0);
-        r = mcWritePoll(0, lbl_801FF810, 3, 0);
+        r = mcWritePoll(0, mcSaveAllBuffer, 3, 0);
         *arg2 = r;
         if (r != 0) {
             if (*arg2 == 0x16) {
                 if (--arg0->count > 0) break;
-                heapFree(lbl_801A8760, lbl_801FF810);
+                heapFree(mainHeap, mcSaveAllBuffer);
                 mcClose(0);
                 mcUnmount(0);
                 arg0->timer = 0x78;
                 return 0x10;
             }
-            heapFree(lbl_801A8760, lbl_801FF810);
+            heapFree(mainHeap, mcSaveAllBuffer);
             mcClose(0);
             mcUnmount(0);
             arg0->timer = 0x78;
             return 0x10;
         }
-        heapFree(lbl_801A8760, lbl_801FF810);
+        heapFree(mainHeap, mcSaveAllBuffer);
         arg0->state++;
         break;
     case 3:
@@ -2816,7 +2816,7 @@ s32 mcStepSaveAll(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
                 return 0x10;
             }
             mcReadStat(0);
-            *(s32 *)((u8 *)&lbl_801FED98 + 4) = *(s32 *)((u8 *)mcGetStat(0) + 0x24);
+            *(s32 *)((u8 *)&mcFlags + 4) = *(s32 *)((u8 *)mcGetStat(0) + 0x24);
             mcClose(0);
             mcUnmount(0);
             saveDataClearDirty(0);
@@ -2825,7 +2825,7 @@ s32 mcStepSaveAll(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
             break;
         }
         mcReadStat(0);
-        *(s32 *)((u8 *)&lbl_801FED98 + 4) = *(s32 *)((u8 *)mcGetStat(0) + 0x24);
+        *(s32 *)((u8 *)&mcFlags + 4) = *(s32 *)((u8 *)mcGetStat(0) + 0x24);
         mcClose(0);
         mcUnmount(0);
         saveDataClearDirty(0);
@@ -2845,7 +2845,7 @@ s32 mcStepSaveAll(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
 #pragma push
 #pragma auto_inline off
 s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
-    extern s32 lbl_801FF814;
+    extern s32 mcCreateBuffer;
     extern s32 mcCreateMsg();
     extern u32 mcGetEncoding(s32);
     extern void mcDelete(s32, void *);
@@ -2853,7 +2853,7 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
     u32 btn;
     switch (arg1) {
     case 0:
-        *(u32 *)(lbl_801A8D78 + 0x1370) |= 4;
+        *(u32 *)(sysWork + 0x1370) |= 4;
         mcDrawMessage(0, 0xE, 8);
         if (mcCheckRemoved(0) != 0) {
             arg0->timer = 0;
@@ -2894,7 +2894,7 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         } else {
             mcDrawMessage(0, 3, 0);
         }
-        btn = lbl_801A8C34[10];
+        btn = padAll[10];
         if (btn & 0x40001) {
             arg0->timer = 1;
         } else if (btn & 0x80002) {
@@ -2972,20 +2972,20 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
             arg0->timer = 0;
             return 1;
         }
-        lbl_801FF814 = heapAlloc(lbl_801A8760, mcGetSectorSize(0) * 3);
-        if ((u32)lbl_801FF814 != 0) {
-            memset((void *)lbl_801FF814, 0, mcGetSectorSize(0) * 3);
+        mcCreateBuffer = heapAlloc(mainHeap, mcGetSectorSize(0) * 3);
+        if ((u32)mcCreateBuffer != 0) {
+            memset((void *)mcCreateBuffer, 0, mcGetSectorSize(0) * 3);
             if (mcGetEncoding(0) == 1) {
                 r = mcLoadIcons((u8 *)&cardHeaderExtreme);
-                *arg2 = mcBuildHeader(0, &cardHeaderExtreme, r, lbl_801FF814, mcGetSectorSize(0) * 2);
+                *arg2 = mcBuildHeader(0, &cardHeaderExtreme, r, mcCreateBuffer, mcGetSectorSize(0) * 2);
                 releaseCardTextures();
             } else {
                 r = mcLoadIcons((u8 *)&cardHeaderPrimalFury);
-                *arg2 = mcBuildHeader(0, &cardHeaderPrimalFury, r, lbl_801FF814, mcGetSectorSize(0) * 2);
+                *arg2 = mcBuildHeader(0, &cardHeaderPrimalFury, r, mcCreateBuffer, mcGetSectorSize(0) * 2);
                 releaseCardTextures();
             }
             if (*arg2 != 0) {
-                heapFree(lbl_801A8760, lbl_801FF814);
+                heapFree(mainHeap, mcCreateBuffer);
                 arg0->state += 7;
             } else {
                 arg0->state++;
@@ -2998,21 +2998,21 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         mcDrawMessage(0, 0x1C, 8);
         mcDrawMessage(0, 0x15, 0);
         if (mcCheckRemoved(0) != 0) {
-            heapFree(lbl_801A8760, lbl_801FF814);
+            heapFree(mainHeap, mcCreateBuffer);
             arg0->timer = 0;
             return 1;
         }
-        r = lbl_801FF814 + mcGetSectorSize(0) * 2;
+        r = mcCreateBuffer + mcGetSectorSize(0) * 2;
         memset((void *)r, 0, mcGetSectorSize(0));
         saveDataCollect();
-        memcpy(arg3, lbl_801AA6A0, 0x954);
+        memcpy(arg3, saveData, 0x954);
         DCStoreRange(arg3, 0x954);
         memcpy((void *)r, arg3, mcGetSectorSize(0));
         *(s32 *)(r + 0x1FFC) = mcChecksum((u8 *)r, mcGetSectorSize(0) - 4);
         DCStoreRange((void *)r, mcGetSectorSize(0));
-        *arg2 = mcWriteStart(0, lbl_801FF814, 3, 0);
+        *arg2 = mcWriteStart(0, mcCreateBuffer, 3, 0);
         if (mcGetError(0) != 0) {
-            heapFree(lbl_801A8760, lbl_801FF814);
+            heapFree(mainHeap, mcCreateBuffer);
             arg0->state += 6;
         } else {
             arg0->count = 0x258;
@@ -3021,25 +3021,25 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         break;
     case 8:
         if (mcCheckRemoved(0) != 0) {
-            heapFree(lbl_801A8760, lbl_801FF814);
+            heapFree(mainHeap, mcCreateBuffer);
             arg0->timer = 0;
             return 1;
         }
         mcDrawMessage(0, 0x1C, 8);
         mcDrawMessage(0, 0x15, 0);
-        r = mcWritePoll(0, lbl_801FF814, 3, 0);
+        r = mcWritePoll(0, mcCreateBuffer, 3, 0);
         *arg2 = r;
         if (r != 0) {
             if (*arg2 == 0x16) {
                 if (--arg0->count > 0) break;
-                heapFree(lbl_801A8760, lbl_801FF814);
+                heapFree(mainHeap, mcCreateBuffer);
                 arg0->state += 5;
             } else {
-                heapFree(lbl_801A8760, lbl_801FF814);
+                heapFree(mainHeap, mcCreateBuffer);
                 arg0->state += 5;
             }
         } else {
-            heapFree(lbl_801A8760, lbl_801FF814);
+            heapFree(mainHeap, mcCreateBuffer);
             arg0->state++;
         }
         break;
@@ -3055,7 +3055,7 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
             arg0->state += 4;
         } else {
             mcReadStat(0);
-            *(s32 *)((u8 *)&lbl_801FED98 + 4) = *(s32 *)((u8 *)mcGetStat(0) + 0x24);
+            *(s32 *)((u8 *)&mcFlags + 4) = *(s32 *)((u8 *)mcGetStat(0) + 0x24);
             mcClose(0);
             mcUnmount(0);
             saveDataClearDirty(0);
@@ -3094,7 +3094,7 @@ s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
     extern void OSResetSystem(s32, s32, s32);
     u32 p;
     s32 s;
-    *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
+    *(u32 *)(sysWork + 0x1370) &= ~4;
     switch (arg1) {
     case 0:
         if (!mcProbeFailed(0)) {
@@ -3104,7 +3104,7 @@ s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
         mcDrawMessage(0, 0x10, 8);
         mcDrawMessage(0, 0x37, 0);
         mcDrawMessage(0, 0xC, 0);
-        if (lbl_801A8C34[10] & 0x100) {
+        if (padAll[10] & 0x100) {
             ctx->state = 0xF0;
         }
         break;
@@ -3126,7 +3126,7 @@ s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
             } else {
                 mcDrawMessage(0, 0xB, 0);
             }
-            p = lbl_801A8C34[10];
+            p = padAll[10];
             if (p & 0x40001) {
                 ctx->sel = 1;
             } else if (p & 0x80002) {
@@ -3150,7 +3150,7 @@ s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
             } else {
                 mcDrawMessage(0, 4, 0);
             }
-            p = lbl_801A8C34[10];
+            p = padAll[10];
             if (p & 0x40001) {
                 ctx->sel = 0;
             } else if (p & 0x80002) {
@@ -3170,7 +3170,7 @@ s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
         case 0x47:
             mcDrawMessage(0, 0x36, 0);
             mcDrawMessage(0, 0xC, 0);
-            if (lbl_801A8C34[10] & 0x100) {
+            if (padAll[10] & 0x100) {
                 ctx->state = 0xF0;
             }
             break;
@@ -3181,7 +3181,7 @@ s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
             } else {
                 mcDrawMessage(0, 9, 0);
             }
-            p = lbl_801A8C34[10];
+            p = padAll[10];
             if (p & 0x40001) {
                 ctx->sel = 1;
             } else if (p & 0x80002) {
@@ -3211,7 +3211,7 @@ s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
         } else {
             mcDrawMessage(0, 4, 0);
         }
-        p = lbl_801A8C34[10];
+        p = padAll[10];
         if (p & 0x40001) {
             ctx->sel = 0;
         } else if (p & 0x80002) {
@@ -3234,8 +3234,8 @@ s32 mcStepStartupError(Ctx2FE4 *ctx, s32 arg1, s32 *cmd) {
         mcDrawMessage(0, *cmd, 8);
         mcDrawMessage(0, 0x35, 0);
         mcDrawMessage(0, 0xD, 0);
-        if (lbl_801A8C34[10] & 0x100) {
-            mcDelete(0, &lbl_80197A98);
+        if (padAll[10] & 0x100) {
+            mcDelete(0, &mcMessages);
             mcUnmount(0);
             ctx->state = 1;
         }
@@ -3276,7 +3276,7 @@ s32 mcStepLoadError(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
     extern void mcDrawMessage(s32, s32, s32);
     extern void mcDelete(s32, void *);
     extern void mcUnmount(s32);
-    *(u32 *)(lbl_801A8D78 + 0x1370) &= 0xFFFFFFFB;
+    *(u32 *)(sysWork + 0x1370) &= 0xFFFFFFFB;
     switch (arg1) {
     case 0:
         if (mcProbeFailed(0) == 0) {
@@ -3304,8 +3304,8 @@ s32 mcStepLoadError(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
         mcDrawMessage(0, *arg2, 8);
         mcDrawMessage(0, 0x35, 0);
         mcDrawMessage(0, 0xD, 0);
-        if (lbl_801A8C34[10] & 0x100) {
-            mcDelete(0, &lbl_80197A98);
+        if (padAll[10] & 0x100) {
+            mcDelete(0, &mcMessages);
             mcUnmount(0);
             arg0->f0 = 0xF0;
         }
@@ -3348,7 +3348,7 @@ s32 mcStepSaveError(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
     extern void mcDrawMessage(s32, s32, s32);
     extern void mcDelete(s32, void *);
     extern void mcUnmount(s32);
-    *(u32 *)(lbl_801A8D78 + 0x1370) &= 0xFFFFFFFB;
+    *(u32 *)(sysWork + 0x1370) &= 0xFFFFFFFB;
     switch (arg1) {
     case 0:
         if (mcProbeFailed(0) == 0) {
@@ -3378,16 +3378,16 @@ s32 mcStepSaveError(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             } else {
                 mcDrawMessage(0, 9, 0);
             }
-            if (lbl_801A8C34[10] & 0x40001) {
+            if (padAll[10] & 0x40001) {
                 arg0->f8 = 1;
-            } else if (lbl_801A8C34[10] & 0x80002) {
+            } else if (padAll[10] & 0x80002) {
                 arg0->f8 = 0;
-            } else if (lbl_801A8C34[10] & 0x100) {
+            } else if (padAll[10] & 0x100) {
                 if (arg0->f8 != 0) {
                     return -2;
                 }
                 arg0->f0 = 0xF0;
-            } else if (lbl_801A8C34[10] & 0x200) {
+            } else if (padAll[10] & 0x200) {
                 if (arg0->f8 != 0) {
                     arg0->f8 = 0;
                 } else {
@@ -3414,16 +3414,16 @@ s32 mcStepSaveError(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             } else {
                 mcDrawMessage(0, 0xB, 0);
             }
-            if (lbl_801A8C34[10] & 0x40001) {
+            if (padAll[10] & 0x40001) {
                 arg0->f8 = 1;
-            } else if (lbl_801A8C34[10] & 0x80002) {
+            } else if (padAll[10] & 0x80002) {
                 arg0->f8 = 0;
-            } else if (lbl_801A8C34[10] & 0x100) {
+            } else if (padAll[10] & 0x100) {
                 if (arg0->f8 != 0) {
                     return -2;
                 }
                 *arg2 = 0x40;
-            } else if (lbl_801A8C34[10] & 0x200) {
+            } else if (padAll[10] & 0x200) {
                 if (arg0->f8 != 0) {
                     arg0->f8 = 0;
                 } else {
@@ -3449,8 +3449,8 @@ s32 mcStepSaveError(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
         mcDrawMessage(0, *arg2, 8);
         mcDrawMessage(0, 0x35, 0);
         mcDrawMessage(0, 0xD, 0);
-        if (lbl_801A8C34[10] & 0x100) {
-            mcDelete(0, &lbl_80197A98);
+        if (padAll[10] & 0x100) {
+            mcDelete(0, &mcMessages);
             mcUnmount(0);
             arg0->f0 = 0xF0;
         }
@@ -3462,7 +3462,7 @@ s32 mcStepSaveError(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
         }
         mcDrawMessage(0, *arg2, 8);
         mcDrawMessage(0, 0xC, 0);
-        if (lbl_801A8C34[10] & 0x100) {
+        if (padAll[10] & 0x100) {
             arg0->f0 = 0xF0;
         }
         break;
@@ -3481,7 +3481,7 @@ s32 mcStepSaveError(S800C16C0 *arg0, s32 arg1, s32 *arg2) {
             break;
         }
         mcDrawMessage(0, 0xC, 0);
-        if (lbl_801A8C34[10] & 0x100) {
+        if (padAll[10] & 0x100) {
             arg0->f0 = 0xF0;
         }
         break;
@@ -3790,7 +3790,7 @@ s32 mcWritePoll(s32 a, s32 b, s32 c, s32 d) {
 }
 
 void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
-    extern u32 lbl_801FED98;
+    extern u32 mcFlags;
     extern int sprintf(char *, const char *, ...);
     extern char *strcat(char *, const char *);
     extern s32 CARDFreeBlocks(s32, s32 *, s32 *);
@@ -3824,7 +3824,7 @@ void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
     if (msg == 0) {
         return;
     }
-    if (*(s32 *)(lbl_801A8D78 + 0x1368) == 0) {
+    if (*(s32 *)(sysWork + 0x1368) == 0) {
         flags = arg2 | 1;
         x = 0x10;
         y = 0xB4;
@@ -4216,7 +4216,7 @@ void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
         spriteBegin(0, 5);
         spriteCurSetPos(0, 0);
         spriteCurSetSize(0x280, 0x1E0);
-        if (lbl_801FED98 & 1) {
+        if (mcFlags & 1) {
             spriteCurSetColor(0x80);
         } else {
             spriteCurSetColor(0xFF);
@@ -4327,16 +4327,16 @@ s32 TEXGet(void *arg0, s32 arg1) {
 }
 
 void TEXReleasePalette(s32 *arg0, s32 arg1) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     void heapFree(void *, s32);
     if ((u32)*arg0 != 0) {
-        heapFree(lbl_801A8760, *arg0);
+        heapFree(mainHeap, *arg0);
         *arg0 = 0;
     }
 }
 
 void vecFromLatLong(f32 *out, s32 x, s32 y) {
-    out[0] = lbl_801FF46C[(((x + 2) >> 2) + 0x1000) & 0x3FFF] * lbl_801FF46C[(((y + 2) >> 2) + 0x1000) & 0x3FFF];
-    out[1] = lbl_801FF46C[((x + 2) >> 2) & 0x3FFF];
-    out[2] = lbl_801FF46C[(((x + 2) >> 2) + 0x1000) & 0x3FFF] * lbl_801FF46C[((y + 2) >> 2) & 0x3FFF];
+    out[0] = sinTable[(((x + 2) >> 2) + 0x1000) & 0x3FFF] * sinTable[(((y + 2) >> 2) + 0x1000) & 0x3FFF];
+    out[1] = sinTable[((x + 2) >> 2) & 0x3FFF];
+    out[2] = sinTable[(((x + 2) >> 2) + 0x1000) & 0x3FFF] * sinTable[((y + 2) >> 2) & 0x3FFF];
 }

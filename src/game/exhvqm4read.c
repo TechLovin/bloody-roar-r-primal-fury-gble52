@@ -1,4 +1,4 @@
-/* 0x800EB0AC-0x800EBEF4. HVQM4 read thread and its buffers. The assert in hvqmReadThread names this file; the start comes from its own .bss block (lbl_801CC760). */
+/* 0x800EB0AC-0x800EBEF4. HVQM4 read thread and its buffers. The assert in hvqmReadThread names this file; the start comes from its own .bss block (hvqmReadOSThread). */
 #include "common.h"
 
 extern void DCStoreRange(void *, s32);
@@ -13,49 +13,49 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 
 /* First read buffer in the given state. */
 static inline u8 *findBuffer(u16 state) {
-    extern u32 lbl_801FF8C8;
-    extern u8 *lbl_801FF8D0;
-    u8 *e = lbl_801FF8D0;
+    extern u32 hvqmReadBlockCount;
+    extern u8 *hvqmReadBlocks;
+    u8 *e = hvqmReadBlocks;
     u32 i;
-    for (i = 0; i < lbl_801FF8C8; i++, e += 0x14) {
+    for (i = 0; i < hvqmReadBlockCount; i++, e += 0x14) {
         if (*(u16 *)(e + 0x10) == state) return e;
     }
     return 0;
 }
 
 /* Read thread, its stack, its message queue and buffer, the buffer list's mutex and the open file's name. */
-static char lbl_801CC760[0x310];
+static char hvqmReadOSThread[0x310];
 static char lbl_801CCA70[0x1000];
-static char lbl_801CDA70[0x20];
+static char hvqmReadDoneQueue[0x20];
 static void *lbl_801CDA90[0x10];
 static char lbl_801CDAD0[0x18];
 static char lbl_801CDAE8[0x40];
 
 void hvqmReadDone(s32 arg0) {
-    extern char lbl_801CDA70[];
+    extern char hvqmReadDoneQueue[];
     void OSSendMessage(char *, s32, s32);
     if (arg0 == -1) {
-        OSSendMessage(lbl_801CDA70, 4, 0);
+        OSSendMessage(hvqmReadDoneQueue, 4, 0);
     } else {
-        OSSendMessage(lbl_801CDA70, 1, 0);
+        OSSendMessage(hvqmReadDoneQueue, 1, 0);
     }
 }
 
 s32 hvqmReadCopy(void *dst, s32 off, s32 size) {
-    extern char lbl_801CC760[];
-    extern u8 *lbl_801FF8B8;
-    extern u32 lbl_801FF8C8;
-    extern u8 *lbl_801FF8D0;
+    extern char hvqmReadOSThread[];
+    extern u8 *hvqmWork;
+    extern u32 hvqmReadBlockCount;
+    extern u8 *hvqmReadBlocks;
     void OSLockMutex(void *);
     void OSUnlockMutex(void *);
     void *memcpy(void *, const void *, u32);
-    char *b = lbl_801CC760;
-    u8 *base = lbl_801FF8B8;
+    char *b = hvqmReadOSThread;
+    u8 *base = hvqmWork;
     u8 *e;
     u32 i;
     OSLockMutex(b + 0x1370);
-    e = lbl_801FF8D0;
-    for (i = 0; i < lbl_801FF8C8; i++, e += 0x14) {
+    e = hvqmReadBlocks;
+    for (i = 0; i < hvqmReadBlockCount; i++, e += 0x14) {
         if (*(u16 *)(e + 0x12) == *(u16 *)(base + 0x15A) && *(u16 *)(e + 0x10) == 2
             && *(s32 *)(e + 8) <= off && off < *(s32 *)(e + 0xC)) {
             if (off + size > *(s32 *)(e + 0xC)) {
@@ -71,26 +71,26 @@ s32 hvqmReadCopy(void *dst, s32 off, s32 size) {
 }
 
 s32 hvqmReadRelease(s32 arg0) {
-    extern char lbl_801CC760[];
-    extern u8 *lbl_801FF8B8;
-    extern u32 lbl_801FF8C8;
-    extern u8 *lbl_801FF8D0;
-    extern s32 lbl_801FF8D8;
+    extern char hvqmReadOSThread[];
+    extern u8 *hvqmWork;
+    extern u32 hvqmReadBlockCount;
+    extern u8 *hvqmReadBlocks;
+    extern s32 hvqmReadPos;
     void OSLockMutex(void *);
     void OSUnlockMutex(void *);
     void OSSendMessage(void *, s32, s32);
-    char *b = lbl_801CC760;
-    u8 *base = lbl_801FF8B8;
+    char *b = hvqmReadOSThread;
+    u8 *base = hvqmWork;
     u8 *e;
     u32 i;
     OSLockMutex(b + 0x1370);
-    e = lbl_801FF8D0;
-    for (i = 0; i < lbl_801FF8C8; i++, e += 0x14) {
+    e = hvqmReadBlocks;
+    for (i = 0; i < hvqmReadBlockCount; i++, e += 0x14) {
         if (*(u16 *)(e + 0x12) == *(u16 *)(base + 0x15A) && *(u16 *)(e + 0x10) == 2
-            && *(s32 *)(e + 8) <= lbl_801FF8D8 && lbl_801FF8D8 < *(s32 *)(e + 0xC)
-            && *(s32 *)(e + 0xC) <= lbl_801FF8D8 + arg0) {
+            && *(s32 *)(e + 8) <= hvqmReadPos && hvqmReadPos < *(s32 *)(e + 0xC)
+            && *(s32 *)(e + 0xC) <= hvqmReadPos + arg0) {
             *(u16 *)(e + 0x10) = 0;
-            lbl_801FF8D8 += arg0;
+            hvqmReadPos += arg0;
             OSUnlockMutex(b + 0x1370);
             OSSendMessage(b + 0x1310, 3, 1);
             return 1;
@@ -101,18 +101,18 @@ s32 hvqmReadRelease(s32 arg0) {
 }
 
 void hvqmReadThread(void) {
-    extern char lbl_801CC760[];
+    extern char hvqmReadOSThread[];
     extern char lbl_8019E298[];
     extern char lbl_8019E2A8[];
-    extern u8 *lbl_801FF8B8;
-    extern s32 lbl_801FF8C0;
-    extern u32 lbl_801FF8C4;
-    extern u32 lbl_801FF8C8;
-    extern s32 lbl_801FF8CC;
-    extern u8 *lbl_801FF8D0;
+    extern u8 *hvqmWork;
+    extern s32 hvqmReadBuffer;
+    extern u32 hvqmReadBlockSize;
+    extern u32 hvqmReadBlockCount;
+    extern s32 hvqmReadStatus;
+    extern u8 *hvqmReadBlocks;
     extern s32 lbl_801FF8D4;
-    extern s32 lbl_801FF8DC;
-    extern u8 *lbl_801FF8E0;
+    extern s32 hvqmReadLength;
+    extern u8 *hvqmReadFile;
     extern void hvqmReadDone();
     void OSPanic(char *, int, char *, ...);
     void OSSendMessage();
@@ -120,8 +120,8 @@ void hvqmReadThread(void) {
     void OSLockMutex(void *);
     void OSUnlockMutex(void *);
     void DVDReadAsyncPrio();
-    char *b = lbl_801CC760;
-    u8 *p = lbl_801FF8B8;
+    char *b = hvqmReadOSThread;
+    u8 *p = hvqmWork;
     s32 sp;
     s32 pad;
     s32 r28;
@@ -131,21 +131,21 @@ void hvqmReadThread(void) {
     u8 *e;
     u32 i;
 
-    lbl_801FF8DC = *(s32 *)(lbl_801FF8E0 + 0x34);
+    hvqmReadLength = *(s32 *)(hvqmReadFile + 0x34);
     lbl_801FF8D4 = 0;
     *(u16 *)(p + 0x158) = 0;
     OSLockMutex(b + 0x1370);
-    e = lbl_801FF8D0;
-    for (i = 0; i < lbl_801FF8C8; i++) {
-        *(s32 *)e = lbl_801FF8C0 + lbl_801FF8C4 * i;
-        *(s32 *)(e + 4) = lbl_801FF8C4;
+    e = hvqmReadBlocks;
+    for (i = 0; i < hvqmReadBlockCount; i++) {
+        *(s32 *)e = hvqmReadBuffer + hvqmReadBlockSize * i;
+        *(s32 *)(e + 4) = hvqmReadBlockSize;
         *(u16 *)(e + 0x10) = 0;
         *(u16 *)(e + 0x12) = *(u16 *)(p + 0x158);
         e += 0x14;
     }
     OSUnlockMutex(b + 0x1370);
-    r28 = lbl_801FF8DC;
-    r27 = (lbl_801FF8DC + 0x1F) & ~0x1F;
+    r28 = hvqmReadLength;
+    r27 = (hvqmReadLength + 0x1F) & ~0x1F;
     OSSendMessage(b + 0x1310, 0, 1);
     r26 = 0;
     for (;;) {
@@ -156,16 +156,16 @@ void hvqmReadThread(void) {
         case 5:
             r26 = 0;
             *(u16 *)(p + 0x158) = *(u16 *)(p + 0x158) + 1;
-            r28 = lbl_801FF8DC;
-            r27 = (lbl_801FF8DC + 0x1F) & ~0x1F;
+            r28 = hvqmReadLength;
+            r27 = (hvqmReadLength + 0x1F) & ~0x1F;
             OSSendMessage(b + 0x1310, 0, 1);
             break;
         case 0:
             OSLockMutex(b + 0x1370);
             e = findBuffer(0);
             if (e != 0) {
-                r25 = r27 < lbl_801FF8C4 ? r27 : lbl_801FF8C4;
-                DVDReadAsyncPrio(lbl_801FF8E0, *(s32 *)e, r25, r26, hvqmReadDone, 2);
+                r25 = r27 < hvqmReadBlockSize ? r27 : hvqmReadBlockSize;
+                DVDReadAsyncPrio(hvqmReadFile, *(s32 *)e, r25, r26, hvqmReadDone, 2);
                 *(s32 *)(e + 8) = r26;
                 *(u16 *)(e + 0x10) = 1;
                 *(u16 *)(e + 0x12) = *(u16 *)(p + 0x158);
@@ -195,7 +195,7 @@ void hvqmReadThread(void) {
             OSSendMessage(b + 0x1310, sp, 1);
             break;
         case 4:
-            lbl_801FF8CC = 1;
+            hvqmReadStatus = 1;
             while (OSReceiveMessage(b + 0x1310, &sp, 1) != 0) {}
             break;
         default:
@@ -207,38 +207,38 @@ void hvqmReadThread(void) {
 
 s32 hvqmReadGetStatus(void) {
     s32 DVDGetCommandBlockStatus(void *);
-    extern u32 lbl_801FF8CC;
-    extern void *lbl_801FF8E0;
-    if (lbl_801FF8E0 != NULL) {
-        if (lbl_801FF8CC != 0) {
+    extern u32 hvqmReadStatus;
+    extern void *hvqmReadFile;
+    if (hvqmReadFile != NULL) {
+        if (hvqmReadStatus != 0) {
             return -1;
         }
-        return DVDGetCommandBlockStatus(lbl_801FF8E0);
+        return DVDGetCommandBlockStatus(hvqmReadFile);
     }
     return -1;
 }
 
 s32 hvqmRead(u8 *arg0, s32 arg1) {
-    extern char lbl_801CC760[];
-    extern u8 *lbl_801FF8B8;
-    extern u32 lbl_801FF8C8;
-    extern u8 *lbl_801FF8D0;
+    extern char hvqmReadOSThread[];
+    extern u8 *hvqmWork;
+    extern u32 hvqmReadBlockCount;
+    extern u8 *hvqmReadBlocks;
     extern s32 lbl_801FF8D4;
-    extern s32 lbl_801FF8D8;
-    extern s32 lbl_801FF8DC;
+    extern s32 hvqmReadPos;
+    extern s32 hvqmReadLength;
     void OSSendMessage(void *, s32, s32);
     void OSLockMutex(void *);
     void OSUnlockMutex(void *);
-    char *b = lbl_801CC760;
-    u8 *p = lbl_801FF8B8;
+    char *b = hvqmReadOSThread;
+    u8 *p = hvqmWork;
     s32 left, n, off;
     u8 *e;
     u32 i;
-    if (lbl_801FF8DC < lbl_801FF8D4 + arg1) {
+    if (hvqmReadLength < lbl_801FF8D4 + arg1) {
         lbl_801FF8D4 = 0;
         OSLockMutex(b + 0x1370);
-        e = lbl_801FF8D0;
-        for (i = 0; i < lbl_801FF8C8; i++) {
+        e = hvqmReadBlocks;
+        for (i = 0; i < hvqmReadBlockCount; i++) {
             u16 a = *(u16 *)(e + 0x12);
             u16 c = *(u16 *)(p + 0x15A);
             if (a != c && (u16)(a - c) > 0x8000) {
@@ -260,34 +260,34 @@ s32 hvqmRead(u8 *arg0, s32 arg1) {
         if (left <= 0) break;
     }
     off = lbl_801FF8D4;
-    lbl_801FF8D8 = off;
+    hvqmReadPos = off;
     lbl_801FF8D4 = off + arg1;
     hvqmReadRelease(arg1);
     return arg1;
 }
 
 s32 hvqmReadStop(void) {
-    extern char lbl_801A8760[];
-    extern char lbl_801CDA70[];
-    extern u32 lbl_801FF8B8;
-    extern s32 lbl_801FF8C0;
-    extern s32 lbl_801FF8D0;
-    extern s32 lbl_801FF8E0;
+    extern char mainHeap[];
+    extern char hvqmReadDoneQueue[];
+    extern u32 hvqmWork;
+    extern s32 hvqmReadBuffer;
+    extern s32 hvqmReadBlocks;
+    extern s32 hvqmReadFile;
     void OSCancelThread();
     void DVDClose(s32);
     void heapFree(void *, s32);
     s32 OSReceiveMessage(void *, void *, s32);
     s32 sp, pad;
-    if (lbl_801FF8B8 == 0) {
+    if (hvqmWork == 0) {
         return 0;
     }
     OSCancelThread();
-    DVDClose(lbl_801FF8E0);
-    heapFree(lbl_801A8760, lbl_801FF8C0);
-    lbl_801FF8D0 = 0;
-    lbl_801FF8C0 = 0;
-    lbl_801FF8E0 = 0;
-    while (OSReceiveMessage(lbl_801CDA70, &sp, 0) != 0) {}
+    DVDClose(hvqmReadFile);
+    heapFree(mainHeap, hvqmReadBuffer);
+    hvqmReadBlocks = 0;
+    hvqmReadBuffer = 0;
+    hvqmReadFile = 0;
+    while (OSReceiveMessage(hvqmReadDoneQueue, &sp, 0) != 0) {}
     return 1;
 }
 
@@ -300,65 +300,65 @@ void *hvqmReadStart(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void OSResumeThread(void *);
     extern s32 DVDOpen(s32, s32);
     extern void hvqmReadThread(void);
-    extern char lbl_801A8760[];
-    extern u32 lbl_801FF8C0;
-    extern s32 lbl_801FF8C4;
-    extern s32 lbl_801FF8C8;
-    extern s32 lbl_801FF8CC;
-    extern s32 lbl_801FF8D0;
-    extern s32 lbl_801FF8E0;
+    extern char mainHeap[];
+    extern u32 hvqmReadBuffer;
+    extern s32 hvqmReadBlockSize;
+    extern s32 hvqmReadBlockCount;
+    extern s32 hvqmReadStatus;
+    extern s32 hvqmReadBlocks;
+    extern s32 hvqmReadFile;
     s32 msg;
     s32 size;
 
-    if (lbl_801FF8C0 != 0) {
+    if (hvqmReadBuffer != 0) {
         return 0;
     }
-    lbl_801FF8C4 = arg2;
-    lbl_801FF8C8 = arg3;
+    hvqmReadBlockSize = arg2;
+    hvqmReadBlockCount = arg3;
     size = ROUND_UP_32(arg2 * arg3);
     size += ROUND_UP_32(arg3 * 0x14);
     size += 0x40;
-    lbl_801FF8C0 = (u32)heapAlloc(lbl_801A8760, size);
-    if (lbl_801FF8C0 == 0) {
+    hvqmReadBuffer = (u32)heapAlloc(mainHeap, size);
+    if (hvqmReadBuffer == 0) {
         return 0;
     }
-    lbl_801FF8D0 = lbl_801FF8C0 + ROUND_UP_32(arg2 * arg3);
-    lbl_801FF8E0 = lbl_801FF8D0 + ROUND_UP_32(arg3 * 0x14);
+    hvqmReadBlocks = hvqmReadBuffer + ROUND_UP_32(arg2 * arg3);
+    hvqmReadFile = hvqmReadBlocks + ROUND_UP_32(arg3 * 0x14);
     strcpy(lbl_801CDAE8, arg1);
-    if (DVDOpen(arg1, lbl_801FF8E0) == 0) {
-        heapFree(lbl_801A8760, lbl_801FF8C0);
-        lbl_801FF8E0 = 0;
-        lbl_801FF8D0 = 0;
-        lbl_801FF8C0 = 0;
+    if (DVDOpen(arg1, hvqmReadFile) == 0) {
+        heapFree(mainHeap, hvqmReadBuffer);
+        hvqmReadFile = 0;
+        hvqmReadBlocks = 0;
+        hvqmReadBuffer = 0;
         return 0;
     }
-    while (OSReceiveMessage(lbl_801CDA70, &msg, 0) != 0) {
+    while (OSReceiveMessage(hvqmReadDoneQueue, &msg, 0) != 0) {
     }
     *(s16 *)((char *)arg0 + 0x158) = 0;
-    lbl_801FF8CC = 0;
-    if (OSCreateThread(lbl_801CC760, hvqmReadThread, arg1, lbl_801CCA70 + sizeof(lbl_801CCA70), sizeof(lbl_801CCA70), 8, 1) == 0) {
-        heapFree(lbl_801A8760, lbl_801FF8C0);
-        lbl_801FF8E0 = 0;
-        lbl_801FF8D0 = 0;
-        lbl_801FF8C0 = 0;
+    hvqmReadStatus = 0;
+    if (OSCreateThread(hvqmReadOSThread, hvqmReadThread, arg1, lbl_801CCA70 + sizeof(lbl_801CCA70), sizeof(lbl_801CCA70), 8, 1) == 0) {
+        heapFree(mainHeap, hvqmReadBuffer);
+        hvqmReadFile = 0;
+        hvqmReadBlocks = 0;
+        hvqmReadBuffer = 0;
         return 0;
     }
-    OSResumeThread(lbl_801CC760);
-    return lbl_801CC760;
+    OSResumeThread(hvqmReadOSThread);
+    return hvqmReadOSThread;
 }
 
 void hvqmReadInit(void) {
     void OSInitMessageQueue(void *, void *, s32);
     void OSInitMutex(void *);
-    extern char lbl_801CC760[];
-    extern s32 lbl_801FF8C0;
-    extern s32 lbl_801FF8D0;
-    extern s32 lbl_801FF8E0;
-    lbl_801FF8C0 = 0;
-    lbl_801FF8D0 = 0;
-    lbl_801FF8E0 = 0;
-    OSInitMessageQueue(lbl_801CC760 + 0x1310, lbl_801CC760 + 0x1330, 0x10);
-    OSInitMutex(lbl_801CC760 + 0x1370);
+    extern char hvqmReadOSThread[];
+    extern s32 hvqmReadBuffer;
+    extern s32 hvqmReadBlocks;
+    extern s32 hvqmReadFile;
+    hvqmReadBuffer = 0;
+    hvqmReadBlocks = 0;
+    hvqmReadFile = 0;
+    OSInitMessageQueue(hvqmReadOSThread + 0x1310, hvqmReadOSThread + 0x1330, 0x10);
+    OSInitMutex(hvqmReadOSThread + 0x1370);
 }
 
 void hvqmDrawXFB(char *arg0, u8 *arg1, u8 *arg2) {

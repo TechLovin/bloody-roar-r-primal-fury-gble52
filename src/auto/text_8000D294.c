@@ -46,8 +46,8 @@ typedef struct {
     s32 unk10;
     s32 unk14;
 } Unk801AA3A8;
-extern Unk801AA3A8 lbl_801AA3A8;
-extern s32 lbl_801FF4A4;
+extern Unk801AA3A8 fileCache;
+extern s32 osHeapBlockCount;
 extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 extern s32 packClose(s32);
@@ -72,18 +72,18 @@ typedef struct FileReqList {
     u32 unk20;
     u32 unk24;
 } FileReqList;
-FileReqList lbl_801AA400;
+FileReqList fileReqs;
 
 /* Unlinks a request from the list and returns its slot to the pool. */
 static inline void releaseFileReq(FileReq *item) {
-    extern FileReqList lbl_801AA400;
+    extern FileReqList fileReqs;
     u32 *link;
     PNode *prev;
     PNode *next;
     u32 *pool;
     if (item != NULL) {
         link = (u32 *)item - 1;
-        lbl_801AA400.count--;
+        fileReqs.count--;
         item->flags = 0;
         item->state = 0;
         item->name[0] = 0;
@@ -92,7 +92,7 @@ static inline void releaseFileReq(FileReq *item) {
         next = item->node.next;
         prev->next = next;
         next->unk4 = prev;
-        pool = (u32 *)lbl_801AA400.pool;
+        pool = (u32 *)fileReqs.pool;
         *link = *pool;
         *pool = (u32)link;
     }
@@ -105,16 +105,16 @@ typedef struct { s32 f0; s32 f4; E20 *f8; } E4;
 typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
 extern s32 strlen(const char *);
-extern s32 lbl_801FF4C0;
-extern E88 *lbl_801FF4C8;
-extern E88 *lbl_801FF4CC;
-extern char lbl_801A8760[];
+extern s32 packMax;
+extern E88 *packTable;
+extern E88 *packFound;
+extern char mainHeap[];
 extern int heapAlloc();
 extern s32 dbgPrintf(const char *, ...);
-extern u8 lbl_801A8D78[];
+extern u8 sysWork[];
 extern void __assert(void *, int, void *);
-extern u8 *lbl_801FF340;
-extern s16 lbl_801AA188[];
+extern u8 *hsdRandSeedPtr;
+extern s16 dbgOptions[];
 u8 frameWait(void);
 void frameDraw(void);
 void heapFree();
@@ -140,7 +140,7 @@ extern void dbgReportMemory(void);
 extern void aramFileReport(s32);
 extern void packReport(s32);
 extern char lbl_8017B8B8[];
-extern char lbl_801FC2E0[];
+extern char gobjAllocData[];
 extern char lbl_801FD8B8;
 
 s32 fileUpdate(void) {
@@ -158,7 +158,7 @@ s32 fileUpdate(void) {
     fileReqTask(lbl_801AA414, 0);
     bgmCheckDiscError();
     movieCheckDiscError();
-    g = lbl_801A8D78;
+    g = sysWork;
     flags = (u32 *)(g + 0x1370);
     if (*(u32 *)(g + 0x1370) & 1) {
         discErrorBegin();
@@ -183,8 +183,8 @@ s32 fileUpdate(void) {
 }
 
 s32 fileReqTask(u32 *arg0, u32 arg1) {
-    extern char lbl_801A8760[];
-    extern FileReqList lbl_801AA400;
+    extern char mainHeap[];
+    extern FileReqList fileReqs;
     s32 sysCheckReset();
     s32 discErrorCheck();
     s32 DVDGetCommandBlockStatus(void *);
@@ -205,12 +205,12 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
         return 0;
     }
     sysCheckReset();
-    if (((u32 *)&lbl_801AA400)[1] == 0) {
+    if (((u32 *)&fileReqs)[1] == 0) {
         return 0;
     }
     r31 = (u32 *)arg0[4];
     if (r31 == 0) {
-        r4 = (u32 *)((u32 *)&lbl_801AA400)[4];
+        r4 = (u32 *)((u32 *)&fileReqs)[4];
         while (r4[0] != 1) {
             r31 = (u32 *)r4[0];
             if (!(r31[0] & 0x100)) {
@@ -278,10 +278,10 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
                         r31[7] = (r31[23] + 0x1F) & ~0x1F;
                     }
                     if (r31[0] & 0x22) {
-                        r31[4] = heapAlloc(lbl_801A8760, r31[7]);
+                        r31[4] = heapAlloc(mainHeap, r31[7]);
                     }
                     if (r31[0] & 4) {
-                        r31[4] = heapAllocEnd(lbl_801A8760, r31[7]);
+                        r31[4] = heapAllocEnd(mainHeap, r31[7]);
                     }
                     if (r31[0] & 8) {
                         r31[4] = osHeapAlloc(r31[7]);
@@ -308,7 +308,7 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
                     aramFileAdd(&r31[25], r31[4], r31[7], r31[9]);
                 }
                 if (r31[0] & 0x20) {
-                    heapFree(lbl_801A8760, r31[4]);
+                    heapFree(mainHeap, r31[4]);
                     r31[4] = 0;
                 }
                 r31[0] |= 0x100;
@@ -321,13 +321,13 @@ s32 fileReqTask(u32 *arg0, u32 arg1) {
 }
 
 int fileReqGetCount() {
-    extern FileReqList lbl_801AA400;
+    extern FileReqList fileReqs;
     PNode *n;
     s32 i = 0;
-    if (lbl_801AA400.pool == NULL) {
+    if (fileReqs.pool == NULL) {
         return 0;
     }
-    n = lbl_801AA400.head.next;
+    n = fileReqs.head.next;
     while ((u32)n->item != 1) {
         if (!(*n->item & 0x100)) {
             i++;
@@ -506,8 +506,8 @@ s32 fileReqLoadAram(s32 arg0, s32 arg1) {
 
 void fileReqInit(s32 arg0) {
     extern s32 poolCreate(s16, s32);
-    extern FileReqList lbl_801AA400;
-    char *p = (char *)&lbl_801AA400;
+    extern FileReqList fileReqs;
+    char *p = (char *)&fileReqs;
     char *n;
     if (arg0 == 0) {
         *(s16 *)(p + 0) = 0;
@@ -536,8 +536,8 @@ void fileReqInit(s32 arg0) {
 }
 
 s32 fileReqFree(u32 *arg0) {
-    extern FileReqList lbl_801AA400;
-    char *p = (char *)&lbl_801AA400;
+    extern FileReqList fileReqs;
+    char *p = (char *)&fileReqs;
     u32 *prev;
     u32 *next;
     u32 *link;
@@ -566,24 +566,24 @@ s32 fileReqFree(u32 *arg0) {
 void fileReqFreeAll(void) {
     PNode *n;
     PNode *next;
-    if (lbl_801AA400.pool == NULL) {
+    if (fileReqs.pool == NULL) {
         return;
     }
-    n = lbl_801AA400.head.next;
+    n = fileReqs.head.next;
     while ((u32)n->item != 1) {
         next = n->next;
         releaseFileReq((FileReq *)n->item);
         n = next;
     }
-    if (lbl_801AA400.count != 0) {
+    if (fileReqs.count != 0) {
         *(s32 *)1 = 0;
     }
 }
 
 void *fileReqNew(const char *arg1) {
-    extern FileReqList lbl_801AA400;
+    extern FileReqList fileReqs;
     extern void strcpy(void *, const char *);
-    char *p = (char *)&lbl_801AA400;
+    char *p = (char *)&fileReqs;
     s32 *node;
     s32 *head;
     s32 len;
@@ -610,12 +610,12 @@ void *fileReqNew(const char *arg1) {
 }
 
 s32 fileReqFind(char *name) {
-    extern FileReqList lbl_801AA400;
+    extern FileReqList fileReqs;
     s32 s;
     char *e;
     char **p;
     s32 len;
-    for (p = (char **)lbl_801AA400.head.next; (e = *p) != (char *)1; p = (char **)p[2]) {
+    for (p = (char **)fileReqs.head.next; (e = *p) != (char *)1; p = (char **)p[2]) {
         s = (s32)name;
         len = strlen((char *)s);
         if (len > 0x3F) {

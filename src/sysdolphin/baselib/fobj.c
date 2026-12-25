@@ -67,13 +67,13 @@ typedef struct M8014683C {
 } M8014683C;
 void HSD_AObjRemove(Obj8013F8EC *arg0);
 void *HSD_FObjGetAllocData(void) {
-    extern char lbl_801F99F8[];
-    return lbl_801F99F8;
+    extern char fobjAllocData[];
+    return fobjAllocData;
 }
 void HSD_FObjInitAllocData(void) {
-    extern char lbl_801F99F8[];
+    extern char fobjAllocData[];
     void HSD_ObjAllocInit(void *, int, int);
-    HSD_ObjAllocInit(lbl_801F99F8, 0x30, 4);
+    HSD_ObjAllocInit(fobjAllocData, 0x30, 4);
 }
 typedef struct HSD_FObj {
     struct HSD_FObj *next;
@@ -464,14 +464,14 @@ HSD_FObj *HSD_FObjLoadDesc(HSD_FObjDesc *desc) {
     return NULL;
 }
 void *HSD_FObjAlloc(void) {
-    extern char lbl_801F99F8[];
-    void *new = HSD_ObjAlloc(lbl_801F99F8);
+    extern char fobjAllocData[];
+    void *new = HSD_ObjAlloc(fobjAllocData);
     HSD_ASSERT(0x2F3, new);
     memset(new, 0, sizeof(HSD_FObj));
     return new;
 }
-extern char lbl_801F99F8[];
+extern char fobjAllocData[];
 void HSD_ObjFree(void *, s32);
 void HSD_FObjFree(HSD_FObj *fobj) {
-    HSD_ObjFree(lbl_801F99F8, (s32)fobj);
+    HSD_ObjFree(fobjAllocData, (s32)fobj);
 }

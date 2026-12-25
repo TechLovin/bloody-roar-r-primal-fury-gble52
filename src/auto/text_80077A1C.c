@@ -10,7 +10,7 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 extern void *assetLoad(s32, s32);
-extern char lbl_801A8760[];
+extern char mainHeap[];
 extern int heapAlloc();
 void *memset(void *, int, unsigned long);
 int heapAlloc();
@@ -234,10 +234,10 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
     return c;
 }
 
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA188[];
-extern u32 *(*lbl_8019AF10[])(void *, s32, u32 *);
-extern u8 lbl_80200009;
+extern u8 sysWork[];
+extern s16 dbgOptions[];
+extern u32 *(*fxStartFuncs[])(void *, s32, u32 *);
+extern u8 gobjKindJObj;
 
 static inline u32 *scriptPtr(void *vm, u32 offset) {
     return (u32 *)(*(s32 *)(*(u8 **)((u8 *)vm + 0x10) + 0x5C) + offset);
@@ -305,29 +305,29 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     case 1: {
         u16 index;
         c = scrGetOperand(a, b, &p58, c);
-        *(s32 *)(lbl_801A8D78 + 0x868) = *p58;
+        *(s32 *)(sysWork + 0x868) = *p58;
         index = c[0];
-        c = lbl_8019AF10[index](a, 0, c + 1);
+        c = fxStartFuncs[index](a, 0, c + 1);
         break;
     }
     case 2: {
         u16 index;
         c = scrGetTwoOperands(a, b, &p58, &p54, c);
-        *(s32 *)(lbl_801A8D78 + 0x868) = *p58;
-        *(s32 *)(lbl_801A8D78 + 0x86C) = *p54;
+        *(s32 *)(sysWork + 0x868) = *p58;
+        *(s32 *)(sysWork + 0x86C) = *p54;
         index = c[0];
-        c = lbl_8019AF10[index](a, 0, c + 1);
+        c = fxStartFuncs[index](a, 0, c + 1);
         break;
     }
     case 3: {
         u16 index;
         c = scrGetTwoOperands(a, b, &p58, &p54, c);
-        *(s32 *)(lbl_801A8D78 + 0x868) = *p58;
-        *(s32 *)(lbl_801A8D78 + 0x86C) = *p54;
+        *(s32 *)(sysWork + 0x868) = *p58;
+        *(s32 *)(sysWork + 0x86C) = *p54;
         c = scrGetOperand(a, b, &p58, c);
-        *(s32 *)(lbl_801A8D78 + 0x870) = *p58;
+        *(s32 *)(sysWork + 0x870) = *p58;
         index = c[0];
-        c = lbl_8019AF10[index](a, 0, c + 1);
+        c = fxStartFuncs[index](a, 0, c + 1);
         break;
     }
     case 6: {
@@ -338,7 +338,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         s32 z;
         c = scrGetOperand(a, b, &p58, c);
         obj = (u8 *)*p58;
-        if (!(*(s32 *)((u8 *)lbl_801AA188 + 4) & 8)) {
+        if (!(*(s32 *)((u8 *)dbgOptions + 4) & 8)) {
             return c += 5;
         }
         x = c[2];
@@ -415,7 +415,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
             o->flags |= c[0];
             o->flags &= ~c[1];
             o->gobj = GObj_Create(0x8000, 0x1E, 0);
-            link = lbl_80200009;
+            link = gobjKindJObj;
             gobjSetObj(o->gobj, link, o->id);
             modelSetGObjData(o->gobj, o);
             if (*p54 > 0) {
@@ -444,7 +444,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
             o->flags |= c[0];
             o->flags &= ~c[1];
             o->gobj = GObj_Create(0x8000, 0x1E, 0);
-            link = lbl_80200009;
+            link = gobjKindJObj;
             gobjSetObj(o->gobj, link, o->id);
             modelSetGObjData(o->gobj, o);
             modelAddAnim(o, c[2], c[3]);
@@ -485,13 +485,13 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     case 17: {
         u8 *obj;
         c = scrGetOperand(a, b, &p58, c);
-        if (*(s32 *)(lbl_801A8D78 + 0x58) > 1000) {
+        if (*(s32 *)(sysWork + 0x58) > 1000) {
             return scriptPtr(a, c[0]);
         }
-        if (*(u32 *)(lbl_801A8D78 + 0x54) != *p58) {
+        if (*(u32 *)(sysWork + 0x54) != *p58) {
             return scriptPtr(a, c[0]);
         }
-        obj = *(u8 **)(lbl_801A8D78 + 0x860);
+        obj = *(u8 **)(sysWork + 0x860);
         if (obj != NULL && (*(u32 *)(obj + 0x128) & 2)) {
             return scriptPtr(a, c[0]);
         }
@@ -582,11 +582,11 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         c = scrGetOperand(a, b, &p58, c);
         obj = *(u8 **)p58;
         if (obj != NULL) {
-            *(s32 *)(lbl_801A8D78 + 0x54) = *(s32 *)(obj + 0x14) + 1;
+            *(s32 *)(sysWork + 0x54) = *(s32 *)(obj + 0x14) + 1;
         } else {
-            *(s32 *)(lbl_801A8D78 + 0x54) = 0;
+            *(s32 *)(sysWork + 0x54) = 0;
         }
-        *(s32 *)(lbl_801A8D78 + 0x58) = c[0];
+        *(s32 *)(sysWork + 0x58) = c[0];
         time = c[1];
         if (time <= 0) {
             taskSendAll(0x800);
@@ -673,7 +673,7 @@ u32 *scrOpParticle(void *arg0, u8 *arg1, u32 *arg2) {
         break;
     case 4:
         if (arg2[1] != 0) {
-            o = heapAlloc(lbl_801A8760, 0x8C);
+            o = heapAlloc(mainHeap, 0x8C);
             memcpy(o, HSD_CObjGetCurrent(), 0x8C);
             memset(o, 0, 8);
             *(s32 *)((u8 *)o + 0x84) = 0;

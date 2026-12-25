@@ -36,7 +36,7 @@ typedef struct TblEnt8C { u8 pad[0x30]; u8 a, b, c, d; } TblEnt8C;
 s32 taskSendAll(s32 n);
 s32 sndRequest(s32, s32, s32, s32);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
-extern GSt lbl_801AAFF8;
+extern GSt gameWork;
 extern s32 txgLoad(s32, s32);
 extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
@@ -45,8 +45,8 @@ extern s32 texIdSet(s32, s32);
 void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
 extern s32 strlen(const char *);
 extern s32 dbgPrintf(const char *, ...);
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA12C[];
+extern u8 sysWork[];
+extern s16 optionData[];
 extern char lbl_8017E350[];
 void taskRun(void *arg0);
 s32 taskSendAll(s32 arg0);
@@ -55,17 +55,17 @@ s32 aramFileSetCacheFlags(s32 arg0);
 s32 packOpen(void *arg0, s32 flags);
 s32 packClose(s32 arg0);
 s32 txgLoad(s32 arg0, s32 arg1);
-extern s16 lbl_801AA12C[];
+extern s16 optionData[];
 extern s32 rankingFind(void *, s32);
 void *scrCreate(s32, s32, s32);
 s32 gameSaveRanking(s32 arg0, u8 *arg1);
 extern void fightCreate(void);
 extern void fightCreate();
 void fightSend(s32);
-extern u8 lbl_801A8C74[];
+extern u8 padStates[];
 extern s32 taskSendAll(s32);
 void *nameEntryCreate(void *arg0, s32 arg1) {
-    extern s32 lbl_801FF530;
+    extern s32 nameEntryCur;
     s32 t;
     u8 *p;
 
@@ -78,14 +78,14 @@ void *nameEntryCreate(void *arg0, s32 arg1) {
     if (p != NULL) {
         *(s32 *)(*(u8 **)(p + 0x18) + 0x68) = arg1;
     }
-    lbl_801FF530 = (s32)arg0;
+    nameEntryCur = (s32)arg0;
     return p;
 }
 
 s32 nameEntryInit(u8 *arg0, u8 *arg1) {
     extern s32 rankingFind(void *);
     extern void nameEntryInitSprites(void *, u8 *);
-    extern u8 *lbl_801FF530;
+    extern u8 *nameEntryCur;
     u8 *p = arg1;
     *(s32 *)(arg0 + 0xCC) = 0;
     *(s32 *)(arg0 + 0xD0) = 0;
@@ -99,10 +99,10 @@ s32 nameEntryInit(u8 *arg0, u8 *arg1) {
     arg0[0xFD] = 0x20;
     arg0[0xFE] = 0x20;
     arg0[0xFF] = 0;
-    *(s32 *)(arg0 + 0xE8) = *(s32 *)(lbl_801FF530 + 0x3C);
-    *(s32 *)(arg0 + 0xEC) = *(s32 *)(lbl_801FF530 + 0x48);
-    *(s32 *)(arg0 + 0xF0) = *(s32 *)(lbl_801FF530 + 0x58);
-    *(s32 *)(arg0 + 0xF4) = rankingFind(lbl_801FF530);
+    *(s32 *)(arg0 + 0xE8) = *(s32 *)(nameEntryCur + 0x3C);
+    *(s32 *)(arg0 + 0xEC) = *(s32 *)(nameEntryCur + 0x48);
+    *(s32 *)(arg0 + 0xF0) = *(s32 *)(nameEntryCur + 0x58);
+    *(s32 *)(arg0 + 0xF4) = rankingFind(nameEntryCur);
     nameEntryInitSprites(arg0, p + 0);
     return 0;
 }
@@ -233,7 +233,7 @@ s32 nameEntryScroll(ResultCtx *arg0) {
             }
         }
         arg0->fE0 = 3;
-        *(s32 *)(lbl_801A8D78 + 0x60) = 4;
+        *(s32 *)(sysWork + 0x60) = 4;
         taskSendAll(0x10000);
     } else if (arg0->fCC & 2) {
         arg0->fDC++;
@@ -276,13 +276,13 @@ s32 nameEntryScroll(ResultCtx *arg0) {
             }
         }
         arg0->fE0 = 3;
-        *(s32 *)(lbl_801A8D78 + 0x60) = 5;
+        *(s32 *)(sysWork + 0x60) = 5;
         taskSendAll(0x10000);
     }
     return 0;
 }
 
-extern s32 lbl_801FF530;
+extern s32 nameEntryCur;
 extern void *fightLightCreate(u8 *, s32);
 extern s32 nameEntryInput();
 extern s32 nameEntryFinish(u8 *);
@@ -304,7 +304,7 @@ s32 nameEntryPutLetter(u8 *arg0, s32 arg1) {
     }
     if (v == 0x2C) {
         nameEntryFinish(arg0);
-        gameSaveRanking(lbl_801FF530, arg0 + 0xFC);
+        gameSaveRanking(nameEntryCur, arg0 + 0xFC);
         return 1;
     }
     if (*(s32 *)(arg0 + 0xF8) == 3) {
@@ -333,14 +333,14 @@ s32 nameEntryInput(u8 *arg0, s32 arg1) {
     u32 flags = *(u32 *)(arg0 + 0xCC);
     u32 in;
 
-    idx = *(s16 *)((u8 *)lbl_801FF530 + 4);
+    idx = *(s16 *)((u8 *)nameEntryCur + 4);
     if (flags & 3) {
         nameEntryScroll(arg0, arg1);
         return 0;
     }
     if (!(flags & 4)) {
         if (*(s32 *)(arg0 + 0xE4) == 0) {
-            pad = (PadInput8002E64C *)lbl_801A8C74;
+            pad = (PadInput8002E64C *)padStates;
             pad += idx;
             in = pad->repeat;
             if (in & 0x40001) {
@@ -370,7 +370,7 @@ s32 nameEntryInput(u8 *arg0, s32 arg1) {
             *(s32 *)(arg0 + 0xE4) = *(s32 *)(arg0 + 0xE4) - 1;
         }
     }
-    pad = (PadInput8002E64C *)lbl_801A8C74;
+    pad = (PadInput8002E64C *)padStates;
     pad += idx;
     in = pad->pressed;
     if (in & 0x100) {
@@ -715,14 +715,14 @@ s32 nameEntryInitSprites(EE2CCtx *arg0, s32 arg1) {
     }
     nameEntrySetSizes((UnkD *)arg0, arg1);
     arg0->fE0 = 0x64;
-    *(s32 *)(lbl_801A8D78 + 0x60) = 0;
+    *(s32 *)(sysWork + 0x60) = 0;
     taskSendAll(0x10000);
     return 0;
 }
 #pragma pop
 s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
     extern u8 lbl_801788C8[];
-    extern u8 lbl_801A8D78[];
+    extern u8 sysWork[];
     extern void taskSendAll(s32);
     s32 *var_r6 = (s32 *)(lbl_801788C8 + 0xE4);
     f32 *var_r7 = (f32 *)(lbl_801788C8 + 0x140);
@@ -794,7 +794,7 @@ s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
         *(s32 *)(a + 8) |= 0x20;
     }
     arg0->fE4 = 6;
-    *(s32 *)(lbl_801A8D78 + 0x60) = 1;
+    *(s32 *)(sysWork + 0x60) = 1;
     taskSendAll(0x10000);
     return 0;
 }
@@ -845,7 +845,7 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
         }
         arg0->fFC[arg0->fF8 - 1] = tbl->pad0[idx];
         arg0->fE0 = 6;
-        *(s32 *)(lbl_801A8D78 + 0x60) = 2;
+        *(s32 *)(sysWork + 0x60) = 2;
         taskSendAll(0x10000);
     } else {
         for (i = 0; i < 3; i++) {
@@ -865,7 +865,7 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
         e->flags8 |= 4;
         arg0->fFC[arg0->fF8] = 0x20;
         arg0->fE0 = 6;
-        *(s32 *)(lbl_801A8D78 + 0x60) = 3;
+        *(s32 *)(sysWork + 0x60) = 3;
         taskSendAll(0x10000);
     }
     return 0;
@@ -909,7 +909,7 @@ s32 nameEntryFinish(u8 *o) {
         }
     }
     *(s32 *)(o + 0xE0) = 0x12;
-    *(s32 *)(lbl_801A8D78 + 0x60) = 6;
+    *(s32 *)(sysWork + 0x60) = 6;
     taskSendAll(0x10000);
     return 0;
 }
@@ -917,7 +917,7 @@ s32 nameEntryFinish(u8 *o) {
 extern s32 roundInit(u8 *, s32);
 s32 nameEntryClose(u8 *arg0) {
     *(s32 *)(arg0 + 0xE0) = 0x32;
-    *(s32 *)(lbl_801A8D78 + 0x60) = 7;
+    *(s32 *)(sysWork + 0x60) = 7;
     taskSendAll(0x10000);
     return 0;
 }
@@ -926,16 +926,16 @@ extern void cpuUpdateLevel(s32, s32);
 extern void fn_8003B7E0(u8 *, s32);
 s32 roundInit(u8 *arg, s32 b) {
     u32 *a = (u32 *)arg;
-    s32 *st = &lbl_801AAFF8.f10;
+    s32 *st = &gameWork.f10;
     s32 *p68c;
     s32 m;
     s32 s0, s1;
     if (*st == 2 || *st == 9 || (u32)(*st - 5) <= 2) {
         cpuUpdateLevel(0, a[6]);
     }
-    p68c = (s32 *)((u8 *)&lbl_801AAFF8 + 0x68C);
-    if (*p68c != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x200)) {
-        *(s32 *)((u8 *)&lbl_801AAFF8 + 0x50) = 0xFF;
+    p68c = (s32 *)((u8 *)&gameWork + 0x68C);
+    if (*p68c != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x200)) {
+        *(s32 *)((u8 *)&gameWork + 0x50) = 0xFF;
     }
     m = a[0] & 0x400000;
     a[0] = 0;
@@ -945,9 +945,9 @@ s32 roundInit(u8 *arg, s32 b) {
     if (*st == 7) {
         a[0] |= 0x80000;
     } else {
-        s0 = (*(s16 *)((u8 *)&lbl_801AAFF8 + 0xAA) == 2);
-        s1 = (*(s16 *)((u8 *)&lbl_801AAFF8 + 0x21A) == 2);
-        if (*(s16 *)((u8 *)&lbl_801AAFF8 + 0xAA) == 2) {
+        s0 = (*(s16 *)((u8 *)&gameWork + 0xAA) == 2);
+        s1 = (*(s16 *)((u8 *)&gameWork + 0x21A) == 2);
+        if (*(s16 *)((u8 *)&gameWork + 0xAA) == 2) {
             a[0] |= 0x20;
         }
         if (s1) {
@@ -966,19 +966,19 @@ s32 roundInit(u8 *arg, s32 b) {
             a[0] |= 0x80000;
         }
     }
-    if ((s32)(a[6] + 1) >= *(s32 *)((u8 *)&lbl_801AAFF8 + 0x58) * 2 - 1) {
+    if ((s32)(a[6] + 1) >= *(s32 *)((u8 *)&gameWork + 0x58) * 2 - 1) {
         a[0] |= 0x100000;
     }
     if ((s32)a[6] < 0) {
         a[0] |= 0x200000;
     }
     if (s0) {
-        fn_8003B7E0((u8 *)&lbl_801AAFF8 + 0xA4, 0);
+        fn_8003B7E0((u8 *)&gameWork + 0xA4, 0);
     }
     if (s1) {
-        fn_8003B7E0((u8 *)&lbl_801AAFF8 + 0x214, 0);
+        fn_8003B7E0((u8 *)&gameWork + 0x214, 0);
     }
-    switch (*(u32 *)((u8 *)&lbl_801AAFF8 + 0x60)) {
+    switch (*(u32 *)((u8 *)&gameWork + 0x60)) {
     case 0: a[4] = 0x4B0; break;
     case 1: a[4] = 0x960; break;
     case 2: a[4] = 0xE10; break;
@@ -990,13 +990,13 @@ s32 roundInit(u8 *arg, s32 b) {
     if (*st == 5) {
         a[4] = 0xE10;
     }
-    if (*p68c != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x2000)) {
+    if (*p68c != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x2000)) {
         a[4] = -1;
     }
     if (*st != 4) {
-        a[7] = *(u32 *)((u8 *)&lbl_801AAFF8 + 0x50);
+        a[7] = *(u32 *)((u8 *)&gameWork + 0x50);
     }
-    a[8] = *(u32 *)((u8 *)&lbl_801AAFF8 + 0x68);
+    a[8] = *(u32 *)((u8 *)&gameWork + 0x68);
     if (*st == 6) {
         a[4] = 0xE10;
     }
@@ -1007,11 +1007,11 @@ void fightInit(u8 *arg0, s32 arg1) {
     *(s32 *)(arg0 + 4) = 0;
     *(s32 *)(arg0 + 8) = 0;
     *(s32 *)(arg0 + 0xC) = 0;
-    *(s32 *)(arg0 + 0x14) = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x48);
+    *(s32 *)(arg0 + 0x14) = *(s32 *)((u8 *)&gameWork + 0x48);
     *(s32 *)(arg0 + 0x18) = 0;
     *(s32 *)(arg0 + 0x24) = 0;
-    if (lbl_801AAFF8.f10 == 8 || lbl_801AAFF8.f10 == 9) {
-        *(s32 *)(arg0 + 0x18) = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x70);
+    if (gameWork.f10 == 8 || gameWork.f10 == 9) {
+        *(s32 *)(arg0 + 0x18) = *(s32 *)((u8 *)&gameWork + 0x70);
         if (*(s32 *)(arg0 + 0x18) < 0) {
             *(s32 *)(arg0 + 0x24) = 3;
         }
@@ -1019,19 +1019,19 @@ void fightInit(u8 *arg0, s32 arg1) {
     roundInit(arg0, arg1);
     *(s32 *)(arg0 + 0x2C) = 0;
     *(s32 *)(arg0 + 0x30) = 0;
-    *(s32 *)(arg0 + 0x28) = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x6C);
+    *(s32 *)(arg0 + 0x28) = *(s32 *)((u8 *)&gameWork + 0x6C);
     fightLightCreate(arg0, arg1);
 }
 
 void fightCreate(void) {
     extern void *scrCreate(void *, s32, s32);
     extern char lbl_8017E454[];
-    *(u32 *)&lbl_801AAFF8 |= 0x80;
+    *(u32 *)&gameWork |= 0x80;
     taskRun(scrCreate(lbl_8017E454, 3, 0));
 }
 
 void fightSend(s32 arg0) {
-    *(s32 *)(lbl_801A8D78 + 0x60) = arg0;
+    *(s32 *)(sysWork + 0x60) = arg0;
     taskSendAll(0x4000);
 }
 

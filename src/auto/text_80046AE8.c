@@ -29,12 +29,12 @@ typedef struct LstNode { struct LstEnt *ent; s32 pad4; struct LstNode *next; } L
 typedef struct LstEnt { s32 pad0[3]; struct LstEnt *chain; s32 pad10[8]; s32 flags; } LstEnt;
 s32 taskSendAll(s32 n);
 s32 sndRequest(s32, s32, s32, s32);
-extern char lbl_801AA480[];
+extern char btlHitWork[];
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
-extern GSt lbl_801AAFF8;
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA1F8[];
+extern GSt gameWork;
+extern u8 sysWork[];
+extern s16 optionData[];
+extern s16 pauseState[];
 extern void PSMTXIdentity(void *);
 extern void __assert(void *, int, void *);
 extern void HSD_JObjSetupMatrixSub(void *);
@@ -63,7 +63,7 @@ static inline void eobj_setup_matrix(EObj *o) {
 static inline void *cam_pos_slot(u8 **pp) {
     u8 *p = *pp;
     if (p == NULL) {
-        return lbl_801A8D78;
+        return sysWork;
     }
     return p + 0x7C;
 }
@@ -79,7 +79,7 @@ void colSetEnable(s32 a0, s32 arg1);
 f32 colFindGround(char *arg0, Node17 *arg1, f32 lim);
 void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
 void modelEnableJointShadow(char *arg0, int arg1);
-extern s16 lbl_801AA12C[];
+extern s16 optionData[];
 extern s32 taskSendAll(s32);
 extern void *stageGetCenterMtx(void);
 extern f32 PSVECMag(void *);
@@ -127,7 +127,7 @@ void stageInit(s32 *p) {
 }
 
 void stageFree(u32 *p) {
-    extern char lbl_801AA480[];
+    extern char btlHitWork[];
     extern void modelFreeTree(u32);
     extern void colSetFree(u8 *, u8 *);
     int i;
@@ -147,11 +147,11 @@ void stageFree(u32 *p) {
         modelFreeTree(p[10 + i]);
         p[10 + i] = 0;
     }
-    if (p[18] != 0) { colSetFree((u8 *)p[18], (u8 *)lbl_801AA480 + 0x18); }
+    if (p[18] != 0) { colSetFree((u8 *)p[18], (u8 *)btlHitWork + 0x18); }
     p[18] = 0;
-    if (p[19] != 0) { colSetFree((u8 *)p[19], (u8 *)lbl_801AA480 + 0x18); }
+    if (p[19] != 0) { colSetFree((u8 *)p[19], (u8 *)btlHitWork + 0x18); }
     p[19] = 0;
-    if (p[20] != 0) { colSetFree((u8 *)p[20], (u8 *)lbl_801AA480 + 0x18); }
+    if (p[20] != 0) { colSetFree((u8 *)p[20], (u8 *)btlHitWork + 0x18); }
     p[20] = 0;
 }
 
@@ -191,20 +191,20 @@ static inline void release80046D0C(char *p, Entry46D0C *e) {
 
 void stageSetWalls(u8 *obj, s32 mode) {
     extern void stageFindGround(f32 *, void *, s32);
-    extern s16 lbl_801AA12C[];
+    extern s16 optionData[];
     s32 i;
     if (*(u32 *)(obj + 0x44) != 0) {
         f32 v[3];
         set80046D0C(v, *(f32 *)(obj + 0x88), 1000.0f, *(f32 *)(obj + 0xA8));
         stageFindGround(v, obj + 0x68, 0);
         *(u32 *)obj &= ~3;
-        if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 8)) {
+        if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 8)) {
             mode = 3;
         }
-        if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x10)) {
+        if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x10)) {
             mode = 0;
         }
-        if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x20)) {
+        if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x20)) {
             mode = 2;
         }
         switch (mode) {
@@ -227,16 +227,16 @@ void stageSetWalls(u8 *obj, s32 mode) {
             *(u32 *)obj |= 0x1000;
             break;
         }
-        if (lbl_801AAFF8.f10 == 4) {
+        if (gameWork.f10 == 4) {
             *(u32 *)obj = 0x1000;
             mode = 1;
         }
-        if (lbl_801AAFF8.f10 == 1) {
+        if (gameWork.f10 == 1) {
             *(u32 *)obj = 0x1000;
             mode = 1;
         }
-        if (lbl_801AAFF8.f10 == 8 || lbl_801AAFF8.f10 == 9) {
-            if (**(u32 **)((u8 *)&lbl_801AAFF8 + 0x664) & 0x100000) {
+        if (gameWork.f10 == 8 || gameWork.f10 == 9) {
+            if (**(u32 **)((u8 *)&gameWork + 0x664) & 0x100000) {
                 *(u32 *)obj = 3;
             } else {
                 *(u32 *)obj = 0x2000;
@@ -285,14 +285,14 @@ void stageSetWalls(u8 *obj, s32 mode) {
 }
 
 void stageShake(s32 arg0) {
-    *(s32 *)(lbl_801A8D78 + 0x60) = 7;
-    *(s32 *)(lbl_801A8D78 + 0x64) = arg0;
+    *(s32 *)(sysWork + 0x60) = 7;
+    *(s32 *)(sysWork + 0x64) = arg0;
     taskSendAll(0x200);
 }
 
 void fn_800470B0(s32 arg0) {
-    *(s32 *)(lbl_801A8D78 + 0x60) = 6;
-    *(s32 *)(lbl_801A8D78 + 0x64) = arg0;
+    *(s32 *)(sysWork + 0x60) = 6;
+    *(s32 *)(sysWork + 0x64) = arg0;
     taskSendAll(0x200);
 }
 
@@ -390,7 +390,7 @@ void stageShowWall(OwnA *o, InA *in, OutA *out, s32 unused_arg) {
 }
 
 f32 stageGetGroundY(s32 unused) {
-    u8 *p = *(u8 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x2C);
+    u8 *p = *(u8 **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x2C);
     if (p == NULL) {
         return 0.0f;
     }
@@ -398,9 +398,9 @@ f32 stageGetGroundY(s32 unused) {
 }
 
 void *stageGetCenterMtx(void) {
-    u8 *p = *(u8 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x2C);
+    u8 *p = *(u8 **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x2C);
     if (p == NULL) {
-        return lbl_801A8D78;
+        return sysWork;
     }
     return p + 0x7C;
 }
@@ -423,17 +423,17 @@ static inline void copyVec800474AC(Vec474AC *dst, Vec474AC *src) {
 }
 
 s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
-    extern char lbl_801AA480[];
+    extern char btlHitWork[];
     Hit474AC hit;
     Hit474AC *p;
     s32 r = 0;
-    if (*(u32 *)(*(char **)((char *)&lbl_801AAFF8 + 0x664) + 0x2C) == 0) {
+    if (*(u32 *)(*(char **)((char *)&gameWork + 0x664) + 0x2C) == 0) {
         return 0;
     }
     p = &hit;
     p->flags = 8;
-    p->unk4 = lbl_801A8D78;
-    p->unkC = lbl_801A8D78;
+    p->unk4 = sysWork;
+    p->unkC = sysWork;
     copyVec800474AC((Vec474AC *)hit.top, (Vec474AC *)arg0);
     copyVec800474AC((Vec474AC *)hit.bottom, (Vec474AC *)arg0);
     hit.top[1] = -1000.0f;
@@ -441,19 +441,19 @@ s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
     hit.top[3] = 0.0f;
     hit.bottom[3] = 0.0f;
     *arg1 = 0.0f;
-    if (colTestShapeList((s32 *)&hit, 2, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
-        if (colFindGround((char *)arg0, (Node17 *)(lbl_801AA480 + 0x18), 1000.0f) > 0.0f) {
+    if (colTestShapeList((s32 *)&hit, 2, 0, (LstHead *)(btlHitWork + 0x18)) != NULL) {
+        if (colFindGround((char *)arg0, (Node17 *)(btlHitWork + 0x18), 1000.0f) > 0.0f) {
             r = 0;
-            *arg1 = *(f32 *)(*(char **)(lbl_801A8D78 + 0x864) + 0x14);
+            *arg1 = *(f32 *)(*(char **)(sysWork + 0x864) + 0x14);
         }
-    } else if (colTestShapeList((s32 *)&hit, 4, 0, (LstHead *)(lbl_801AA480 + 0x18)) != NULL) {
-        if (colFindGround((char *)arg0, (Node17 *)(lbl_801AA480 + 0x18), arg0[1]) > 0.0f) {
+    } else if (colTestShapeList((s32 *)&hit, 4, 0, (LstHead *)(btlHitWork + 0x18)) != NULL) {
+        if (colFindGround((char *)arg0, (Node17 *)(btlHitWork + 0x18), arg0[1]) > 0.0f) {
             r = 1;
-            *arg1 = *(f32 *)(*(char **)(lbl_801A8D78 + 0x864) + 0x14);
+            *arg1 = *(f32 *)(*(char **)(sysWork + 0x864) + 0x14);
         }
     }
     if (arg2 != 0) {
-        Node17 *n = *(Node17 **)(lbl_801AA480 + 0x24);
+        Node17 *n = *(Node17 **)(btlHitWork + 0x24);
         for (; n != NULL; n = n->next) {
             Sub17 *s = n->items;
             s32 i;
@@ -624,9 +624,9 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
 }
 
 void stageUpdateWalls(u8 *o, s32 arg1) {
-    extern s32 lbl_801FF54C;
-    extern s32 lbl_801FF548;
-    extern f32 lbl_801FF550;
+    extern s32 stageCamCObj;
+    extern s32 stageCamAngle;
+    extern f32 stageFighterDepth;
     extern s32 stageBreakCreate(s32, s32 *, f32 *);
     extern s32 stageFindGround(f32 *, f32 *, s32);
     ArO *ar = (ArO *)o;
@@ -642,9 +642,9 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
         modelGetAnimFrame(*(void **)(o + 0x10), &a, &b);
         *(f32 *)(o + 0xAC) = a;
     }
-    lbl_801FF54C = camGetCObj(0);
-    lbl_801FF548 = camGetAngleY(0);
-    if (lbl_801AA1F8[0] == 0) {
+    stageCamCObj = camGetCObj(0);
+    stageCamAngle = camGetAngleY(0);
+    if (pauseState[0] == 0) {
         if (*(s32 *)(o + 0x58) == 0) {
             *(s32 *)(o + 0x58) = *(s32 *)(o + 0x54);
             for (i = 0; i < ar->count; i++) {
@@ -667,7 +667,7 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
             *(s32 *)(o + 0x58) -= 1;
         }
     }
-    lbl_801FF550 = stageGetFighterDepth(*(void **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x30), arg1);
+    stageFighterDepth = stageGetFighterDepth(*(void **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x30), arg1);
     for (i = 0; i < ar->count; i++) {
         ArE *e = &ar->ents[i];
         Sub17 *f = &((Sub17 *)ar->t4C->p3C)[i];
@@ -682,9 +682,9 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
             }
         }
     }
-    if (lbl_801AA1F8[0] == 0 && !(ar->flags & 0x10) && *(s32 *)(o + 0x5C) >= 0x7D0) {
-        u8 *p1 = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x668);
-        u8 *p2 = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x66C);
+    if (pauseState[0] == 0 && !(ar->flags & 0x10) && *(s32 *)(o + 0x5C) >= 0x7D0) {
+        u8 *p1 = *(u8 **)((u8 *)&gameWork + 0x668);
+        u8 *p2 = *(u8 **)((u8 *)&gameWork + 0x66C);
         s32 r1 = 0;
         s32 r2 = 0;
         f32 mid[3];
@@ -745,7 +745,7 @@ void fn_80047FB8(s32 *p, s32 arg1) {
 }
 
 s32 fn_80047FFC(void) {
-    s32 *p = *(s32 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x2C);
+    s32 *p = *(s32 **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x2C);
     s32 f;
     if (p == NULL) {
         return 0;
@@ -768,7 +768,7 @@ void fn_80048058(void) {
 }
 
 s32 stageCheckBehindFlag(Fn48764Ctx *arg0, s32 arg1) {
-    extern char *lbl_801FF54C;
+    extern char *stageCamCObj;
     f32 buf[16];
     s32 var_r31;
     char *p;
@@ -779,7 +779,7 @@ s32 stageCheckBehindFlag(Fn48764Ctx *arg0, s32 arg1) {
     }
     eobj_setup_matrix((EObj *)arg0->ents[arg1].obj);
     p = arg0->ents[arg1].obj + 0x44;
-    PSMTXConcat(lbl_801FF54C + 0x54, p, &buf[3]);
+    PSMTXConcat(stageCamCObj + 0x54, p, &buf[3]);
     if (buf[14] >= 0.0f) {
         var_r31 = 1;
     }
@@ -794,7 +794,7 @@ s32 stageCheckBehindFlag(Fn48764Ctx *arg0, s32 arg1) {
 s32 stageCheckBehind(Fn48764Ctx *arg0, s32 arg1) {
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void HSD_JObjClearFlagsAll(void *, s32);
-    extern char *lbl_801FF54C;
+    extern char *stageCamCObj;
     f32 buf[16];
     s32 var_r30;
     EObj *o;
@@ -810,7 +810,7 @@ s32 stageCheckBehind(Fn48764Ctx *arg0, s32 arg1) {
         }
     }
     p = arg0->ents[arg1].obj + 0x44;
-    PSMTXConcat(lbl_801FF54C + 0x54, p, &buf[3]);
+    PSMTXConcat(stageCamCObj + 0x54, p, &buf[3]);
     if (buf[14] >= 0.0f) {
         var_r30 = 1;
     }
@@ -850,7 +850,7 @@ static inline void getObjPos(char *obj, Vec474AC *pos) {
 }
 
 static inline void getCamPosArray(f32 *v) {
-    u8 *stage = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x664);
+    u8 *stage = *(u8 **)((u8 *)&gameWork + 0x664);
     u8 **pp = (u8 **)(stage + 0x2C);
     v[0] = *(f32 *)((u8 *)cam_pos_slot(pp) + 0xC);
     v[1] = 0.0f;
@@ -868,8 +868,8 @@ static inline s32 angle_diff(s32 a, s32 b) {
 }
 
 s32 stageCheckAngleFlag(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
-    extern char *lbl_801FF54C;
-    extern s32 lbl_801FF548;
+    extern char *stageCamCObj;
+    extern s32 stageCamAngle;
     f32 m[3][4];
     f32 pos[3];
     f32 cam[3];
@@ -883,7 +883,7 @@ s32 stageCheckAngleFlag(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     }
     eobj_setup_matrix((EObj *)arg0->ents[arg1].obj);
     mtx = getObjMtx(arg0->ents[arg1].obj);
-    PSMTXConcat(lbl_801FF54C + 0x54, mtx, m);
+    PSMTXConcat(stageCamCObj + 0x54, mtx, m);
     if (m[2][3] >= 0.0f) {
         var_r30 = 1;
     }
@@ -896,7 +896,7 @@ s32 stageCheckAngleFlag(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
         subVec80048284((Vec474AC *)pos, (Vec474AC *)pos, (Vec474AC *)cam);
         normalizeVec((Vec474AC *)pos);
         angle = getDirAngle(pos);
-        if (angle_diff(angle, lbl_801FF548) < arg2) {
+        if (angle_diff(angle, stageCamAngle) < arg2) {
             var_r30 = 1;
         }
     }
@@ -911,8 +911,8 @@ s32 stageCheckAngleFlag(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
 s32 stageCheckAngle(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void HSD_JObjClearFlagsAll(void *, s32);
-    extern char *lbl_801FF54C;
-    extern s32 lbl_801FF548;
+    extern char *stageCamCObj;
+    extern s32 stageCamAngle;
     f32 m[3][4];
     f32 pos[3];
     f32 cam[3];
@@ -926,7 +926,7 @@ s32 stageCheckAngle(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
     }
     eobj_setup_matrix((EObj *)arg0->ents[arg1].obj);
     mtx = getObjMtx(arg0->ents[arg1].obj);
-    PSMTXConcat(lbl_801FF54C + 0x54, mtx, m);
+    PSMTXConcat(stageCamCObj + 0x54, mtx, m);
     if (m[2][3] >= 0.0f) {
         var_r30 = 1;
     }
@@ -939,7 +939,7 @@ s32 stageCheckAngle(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
         subVec80048284((Vec474AC *)pos, (Vec474AC *)pos, (Vec474AC *)cam);
         normalizeVec((Vec474AC *)pos);
         angle = getDirAngle(pos);
-        if (angle_diff(angle, lbl_801FF548) < arg2) {
+        if (angle_diff(angle, stageCamAngle) < arg2) {
             var_r30 = 1;
         }
     }
@@ -954,7 +954,7 @@ s32 stageCheckAngle(Fn48764Ctx *arg0, s32 arg1, s32 arg2) {
 s32 stageCheckDir(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void HSD_JObjClearFlagsAll(void *, s32);
-    extern s32 lbl_801FF548;
+    extern s32 stageCamAngle;
     s32 var_r30 = 0;
     EObj *o;
 
@@ -966,7 +966,7 @@ s32 stageCheckDir(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
             HSD_JObjSetupMatrixSub(o);
         }
     }
-    if (angle_diff(((arg2 + 0x4000) << 16) >> 16, lbl_801FF548) < arg3) {
+    if (angle_diff(((arg2 + 0x4000) << 16) >> 16, stageCamAngle) < arg3) {
         var_r30 = 1;
     }
     if (var_r30 != 0) {
@@ -980,9 +980,9 @@ s32 stageCheckDir(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
 s32 stageCheckWall(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void HSD_JObjClearFlagsAll(void *, s32);
-    extern char *lbl_801FF54C;
-    extern s32 lbl_801FF548;
-    extern f32 lbl_801FF550;
+    extern char *stageCamCObj;
+    extern s32 stageCamAngle;
+    extern f32 stageFighterDepth;
     extern s32 vecGetYaw(void *);
     f32 m[3][4];
     f32 limit;
@@ -1001,7 +1001,7 @@ s32 stageCheckWall(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     eobj_setup_matrix((EObj *)arg0->ents[arg1].obj);
     mtx = getObjMtx(arg0->ents[arg1].obj);
-    PSMTXConcat(lbl_801FF54C + 0x54, mtx, m);
+    PSMTXConcat(stageCamCObj + 0x54, mtx, m);
     if (m[2][3] >= 0.0f) {
         var_r30 = 1;
     }
@@ -1021,12 +1021,12 @@ s32 stageCheckWall(Fn48764Ctx *arg0, s32 arg1, s32 arg2, s32 arg3) {
             pos[2] = getObjMtx(arg0->ents[arg1].obj)[10];
             angle = ((-vecGetYaw(pos) - 0x4000) << 16) >> 16;
         }
-        diff = angle_diff(angle, lbl_801FF548);
+        diff = angle_diff(angle, stageCamAngle);
         if (diff < arg2) {
             var_r29 = 1;
         }
         if (!(arg3 & 1)) {
-            limit = lbl_801FF550 - 10.0f;
+            limit = stageFighterDepth - 10.0f;
             if (m[2][3] < limit) {
                 var_r29 = 0;
             }

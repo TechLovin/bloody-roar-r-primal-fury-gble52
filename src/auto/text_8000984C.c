@@ -6,9 +6,9 @@ extern f32 lbl_802001D0;
 extern f64 lbl_802001D8;
 extern f64 lbl_802001E0;
 extern u8 lbl_8017B838[];
-u8 lbl_801A8990[0x284];
-u8 lbl_801A8C14[0x20];
-u32 lbl_801A8C34[0x10];
+u8 padQueue[0x284];
+u8 padConfig[0x20];
+u32 padAll[0x10];
 typedef struct Blk32 { s32 w[8]; } Blk32;
 void HSD_PadInit(s32, void *, s32, void *);
 void rumbleSetMax(s32);
@@ -16,8 +16,8 @@ void padSetDefaultConfig(u8 *arg0);
 void padClear(void);
 void OSGetResetCode(void);
 s32 sndRequest(s32, s32, s32, s32);
-extern u32 lbl_801A8C34[];
-extern char lbl_801A8760[];
+extern u32 padAll[];
+extern char mainHeap[];
 typedef struct ObjA3 {
     u8 pad0[2];
     u8 f2;
@@ -39,24 +39,24 @@ extern char lbl_801FD868;
 extern char lbl_801FD870;
 extern char lbl_801FD878;
 extern char lbl_801FD880;
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA1F8[];
+extern u8 sysWork[];
+extern s16 optionData[];
+extern s16 pauseState[];
 extern void PSMTXIdentity(void *);
 extern void HSD_PadRumbleAdd();
 void dbgMenuDraw(ObjA3 *);
 void dbgMenuPrintCursor(ObjA3 *);
 void dbgMenuPrintBlank(ObjA3 *);
 void dbgMenuMove(ObjA3 *);
-extern s16 lbl_801AA188[];
+extern s16 dbgOptions[];
 void *memset(void *, int, unsigned long);
 void heapFree();
 s32 dbgPrintf(const char *fmt, ...);
 void dbgTextReset(void);
 void padInit(void) {
-    HSD_PadInit(5, lbl_801A8990, 0xC, lbl_801A8990 + 0x104);
+    HSD_PadInit(5, padQueue, 0xC, padQueue + 0x104);
     rumbleSetMax(3);
-    *(Blk32 *)(lbl_801A8990 + 0x284) = *(Blk32 *)lbl_8017B838;
+    *(Blk32 *)(padQueue + 0x284) = *(Blk32 *)lbl_8017B838;
     padSetDefaultConfig((u8 *)1);
     padClear();
     OSGetResetCode();
@@ -64,18 +64,18 @@ void padInit(void) {
 
 void padRetraceCallback(void) {
     extern void HSD_PadRenewRawStatus(s32, void *);
-    s32 v = *(s32 *)(lbl_801A8D78 + 0x30);
-    *(s32 *)(lbl_801A8D78 + 0x30) = v + 1;
-    HSD_PadRenewRawStatus(v, lbl_801A8D78);
+    s32 v = *(s32 *)(sysWork + 0x30);
+    *(s32 *)(sysWork + 0x30) = v + 1;
+    HSD_PadRenewRawStatus(v, sysWork);
 }
 
 extern u8 lbl_8017B838[];
 extern u8 lbl_8017B858[];
-extern u8 lbl_801A8C14[];
-extern u8 lbl_801A8990[];
-extern u8 lbl_801FB098[];
-extern u8 *lbl_801FF490;
-extern u8 *lbl_801FF494;
+extern u8 padConfig[];
+extern u8 padQueue[];
+extern u8 HSD_PadLibData[];
+extern u8 *padConfigCur;
+extern u8 *padConfigDefault;
 u8 *padSetConfig(u8 *arg0);
 void padSetDefaultConfig(u8 *arg0);
 void padClear(void);
@@ -87,22 +87,22 @@ void padSetDefaultConfig(u8 *arg0) {
         arg0 = lbl_8017B858;
     }
     if (arg0 == (u8 *)3) {
-        arg0 = lbl_801A8C14;
+        arg0 = padConfig;
     }
-    lbl_801FF494 = arg0;
+    padConfigDefault = arg0;
     padSetConfig(arg0);
 }
 
 extern u8 lbl_8017B858[];
-extern u8 lbl_801A8C14[];
-extern u8 lbl_801FB098[];
-extern u8 *lbl_801FF490;
-extern u8 *lbl_801FF494;
+extern u8 padConfig[];
+extern u8 HSD_PadLibData[];
+extern u8 *padConfigCur;
+extern u8 *padConfigDefault;
 void padClear(void);
 u8 *padSetConfig(u8 *arg0) {
-    u8 *prev = lbl_801FF490;
+    u8 *prev = padConfigCur;
     if (arg0 == NULL) {
-        arg0 = lbl_801FF494;
+        arg0 = padConfigDefault;
     }
     if (arg0 == (u8 *)1) {
         arg0 = lbl_8017B838;
@@ -111,41 +111,41 @@ u8 *padSetConfig(u8 *arg0) {
         arg0 = lbl_8017B858;
     }
     if (arg0 == (u8 *)3) {
-        arg0 = lbl_801A8C14;
+        arg0 = padConfig;
     }
-    lbl_801FF490 = arg0;
+    padConfigCur = arg0;
     {
         s32 x = *(s32 *)(arg0 + 0);
         s32 y = *(s32 *)(arg0 + 4);
-        *(s32 *)(lbl_801FB098 + 0xC) = x;
-        *(s32 *)(lbl_801FB098 + 0x10) = y;
+        *(s32 *)(HSD_PadLibData + 0xC) = x;
+        *(s32 *)(HSD_PadLibData + 0x10) = y;
     }
     {
         f32 f = *(f32 *)(arg0 + 0xC);
         u8 c = arg0[8];
         u8 d = arg0[9];
-        lbl_801FB098[0x14] = c;
-        lbl_801FB098[0x15] = d;
-        *(f32 *)(lbl_801FB098 + 0x18) = f;
+        HSD_PadLibData[0x14] = c;
+        HSD_PadLibData[0x15] = d;
+        *(f32 *)(HSD_PadLibData + 0x18) = f;
     }
     {
         u8 a, b, c, d;
         d = arg0[0x13]; c = arg0[0x12]; b = arg0[0x11]; a = arg0[0x10];
-        lbl_801FB098[0x1C] = a;
-        lbl_801FB098[0x1D] = b;
-        lbl_801FB098[0x1E] = c;
-        lbl_801FB098[0x1F] = d;
+        HSD_PadLibData[0x1C] = a;
+        HSD_PadLibData[0x1D] = b;
+        HSD_PadLibData[0x1E] = c;
+        HSD_PadLibData[0x1F] = d;
     }
-    lbl_801FB098[0x26] = arg0[0x14];
+    HSD_PadLibData[0x26] = arg0[0x14];
     {
         u8 a, b, c;
         c = arg0[0x1B]; b = arg0[0x1A]; a = arg0[0x19];
-        lbl_801FB098[0x20] = a;
-        lbl_801FB098[0x21] = b;
-        lbl_801FB098[0x22] = c;
+        HSD_PadLibData[0x20] = a;
+        HSD_PadLibData[0x21] = b;
+        HSD_PadLibData[0x22] = c;
     }
-    lbl_801FB098[0x27] = arg0[0x1C];
-    lbl_801FB098[0x29] = arg0[0x1D];
+    HSD_PadLibData[0x27] = arg0[0x1C];
+    HSD_PadLibData[0x29] = arg0[0x1D];
     return prev;
 }
 
@@ -156,7 +156,7 @@ void padFlush() {
 
 extern f32 lbl_802001D0;
 void padClear(void) {
-    s32 *p = (s32 *)lbl_801A8990;
+    s32 *p = (s32 *)padQueue;
     f32 f;
     p[0x2D0 / 4] = 0;
     p[0x2C8 / 4] = 0;
@@ -343,21 +343,21 @@ typedef struct PadInput {
     s32 resetTimer;
 } PadInput;
 
-PadInput lbl_801A8C74[4];
+PadInput padStates[4];
 
 /* the buttons of all controllers together */
-#define ALL_PADS ((PadInput *)lbl_801A8C34)
-#define SYS_FLAGS (*(u32 *)(lbl_801A8D78 + 0x1370))
+#define ALL_PADS ((PadInput *)padAll)
+#define SYS_FLAGS (*(u32 *)(sysWork + 0x1370))
 
-extern u8 lbl_801FB0CC[];
-extern u8 lbl_801FB1DC[];
+extern u8 HSD_PadMasterStatus[];
+extern u8 HSD_PadCopyStatus[];
 
 static inline void addButtons(u32 *all, u32 buttons) {
     *all |= buttons;
 }
 
 static inline void updateStick(PadInput *pad, s8 x, s8 y) {
-    padUpdateStickDir((u8 *)pad, ((PadLib *)lbl_801FB098)->adc_th, ((PadLib *)lbl_801FB098)->adc_angle, x, y);
+    padUpdateStickDir((u8 *)pad, ((PadLib *)HSD_PadLibData)->adc_th, ((PadLib *)HSD_PadLibData)->adc_angle, x, y);
 }
 
 static inline u32 getPressed(u32 last, u32 held) {
@@ -369,7 +369,7 @@ static inline u32 getReleased(u32 held, u32 last) {
 }
 
 static inline s32 getPadError(u8 no) {
-    return ((PadStatus *)lbl_801FB0CC)[no].err;
+    return ((PadStatus *)HSD_PadMasterStatus)[no].err;
 }
 
 static inline void clearPad(PadInput *pad) {
@@ -396,7 +396,7 @@ void padUpdate(void) {
     extern void HSD_PadRenewMasterStatus(void);
     extern void HSD_PadRenewCopyStatus(void);
     extern s32 OSGetResetSwitchState(void);
-    u8 *sys = lbl_801A8D78;
+    u8 *sys = sysWork;
     PadInput *pad;
     PadStatus *status;
     s32 i;
@@ -412,10 +412,10 @@ void padUpdate(void) {
     ALL_PADS->repeat = 0;
     ALL_PADS->err = 0;
     for (i = 0; i < 2; i++) {
-        pad = &lbl_801A8C74[i];
+        pad = &padStates[i];
         pad->err = getPadError(i);
         if (pad->err == 0) {
-            status = &((PadStatus *)lbl_801FB1DC)[(u8)i];
+            status = &((PadStatus *)HSD_PadCopyStatus)[(u8)i];
             pad->repeat = status->repeat;
             pad->last = pad->held;
             pad->held = status->button;
@@ -495,7 +495,7 @@ void padRumbleStopAll(void) {
 
 void padRumblePlay(s32 a, s32 b) {
     s32 u;
-    if (lbl_801AA12C[a + 0x24] != 0) {
+    if (optionData[a + 0x24] != 0) {
         switch (b) {
         case 0:
             HSD_PadRumbleAdd((u8)a, 0, u, 0, &lbl_801FD868);
@@ -561,7 +561,7 @@ void dbgMenuDraw(ObjA3 *o) {
 
 void dbgMenuMove(ObjA3 *arg0) {
     u8 *o = (u8 *)arg0;
-    u32 *in = lbl_801A8C34;
+    u32 *in = padAll;
     u32 *pad;
 
     if ((pad = *(u32 **)(o + 0x18)) != NULL) {
@@ -655,13 +655,13 @@ s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
     if (*arg0 > arg2) {
         *arg0 = arg2;
     }
-    if (lbl_801A8C34[9] & 0xFFF0FFF0) {
+    if (padAll[9] & 0xFFF0FFF0) {
         return 0;
     }
     if (arg3 & 0xF0) {
-        var_r26 = lbl_801A8C34[9];
+        var_r26 = padAll[9];
     } else {
-        var_r26 = lbl_801A8C34[8];
+        var_r26 = padAll[8];
     }
     if (var_r26 & 0x80002) {
         if (arg3 & 0xF) {
@@ -699,16 +699,16 @@ s32 menuAdjustNumber(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
     if (*arg0 > arg2) {
         *arg0 = arg2;
     }
-    if (lbl_801A8C34[9] & 0xFF90FFF0) {
+    if (padAll[9] & 0xFF90FFF0) {
         return 0;
     }
-    if (lbl_801A8C34[9] & 0x40) {
+    if (padAll[9] & 0x40) {
         var_r30 = 0xA;
     }
-    if (lbl_801A8C34[9] & 0x20) {
+    if (padAll[9] & 0x20) {
         var_r30 = 0x64;
     }
-    if (lbl_801A8C34[8] & 0x80002) {
+    if (padAll[8] & 0x80002) {
         if (arg3 & 0xF) {
             sndRequest(0x300, 8, 0x7F00, 0);
         }
@@ -717,7 +717,7 @@ s32 menuAdjustNumber(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
             *arg0 = arg1;
         }
     }
-    if (lbl_801A8C34[8] & 0x40001) {
+    if (padAll[8] & 0x40001) {
         if (arg3 & 0xF) {
             sndRequest(0x300, 8, 0x7F00, 0);
         }
@@ -741,13 +741,13 @@ s32 menuAdjustValueDir(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
     if (*arg0 > arg2) {
         *arg0 = arg2;
     }
-    if (lbl_801A8C34[9] & 0xFFF3FFFC) {
+    if (padAll[9] & 0xFFF3FFFC) {
         return 0;
     }
     if (arg3 & 0xF0) {
-        var_r4 = lbl_801A8C34[9];
+        var_r4 = padAll[9];
     } else {
-        var_r4 = lbl_801A8C34[8];
+        var_r4 = padAll[8];
     }
     if (var_r4 & 0x80002) {
         if (arg3 & 0xF) {
@@ -784,7 +784,7 @@ void dbgPrintOnOff(s32 unused, s32 a) {
 }
 
 void sysClearState(void) {
-    u8 *p = lbl_801A8D78;
+    u8 *p = sysWork;
     memset(p, 0, 0x1374);
     memset(p + 0x1374, 0, 0x40);
     PSMTXIdentity(p);
@@ -801,17 +801,17 @@ void sysClearState(void) {
 }
 
 s16 fn_8000ABE8(s32 a) {
-    s16 *p = lbl_801AA1F8;
-    if (lbl_801AA1F8[2] < 0) {
+    s16 *p = pauseState;
+    if (pauseState[2] < 0) {
         *p = 0;
         return 0;
     }
-    if (lbl_801AA1F8[3] != 0) {
-        lbl_801AA1F8[3]--;
-        *p = lbl_801AA1F8[1];
-        if (lbl_801AA1F8[3] == 0) {
+    if (pauseState[3] != 0) {
+        pauseState[3]--;
+        *p = pauseState[1];
+        if (pauseState[3] == 0) {
             *p = 0;
-            lbl_801AA1F8[1] = 0;
+            pauseState[1] = 0;
         }
     } else {
         *p = a;
@@ -820,12 +820,12 @@ s16 fn_8000ABE8(s32 a) {
 }
 
 void pauseHold(s32 arg0) {
-    s16 *p = &lbl_801AA1F8[1];
+    s16 *p = &pauseState[1];
     s16 v = arg0;
     *p = 8;
-    lbl_801AA1F8[3] = v;
-    if (lbl_801AA1F8[3] == 0) {
-        lbl_801AA1F8[0] = 0;
+    pauseState[3] = v;
+    if (pauseState[3] == 0) {
+        pauseState[0] = 0;
         *p = 0;
     }
 }
@@ -834,21 +834,21 @@ void pauseInit(s32 arg0) {
     extern void pauseDebugInit(void);
     extern void pauseMenuInit(void);
     extern void trainingMenuInit(void);
-    extern s16 lbl_801AA188[];
-    lbl_801AA1F8[0] = 0;
-    lbl_801AA1F8[1] = 0;
-    lbl_801AA1F8[2] = 0;
-    *(u32 *)((char *)lbl_801AA1F8 + 8) = 0;
-    *(u32 *)((char *)lbl_801AA1F8 + 0xC) = 0;
-    lbl_801AA1F8[3] = 0;
+    extern s16 dbgOptions[];
+    pauseState[0] = 0;
+    pauseState[1] = 0;
+    pauseState[2] = 0;
+    *(u32 *)((char *)pauseState + 8) = 0;
+    *(u32 *)((char *)pauseState + 0xC) = 0;
+    pauseState[3] = 0;
     if (arg0 < 0) {
-        lbl_801AA1F8[2] = -1;
+        pauseState[2] = -1;
     }
     switch (arg0) {
     case 0:
         break;
     case 1:
-        if (lbl_801AA188[0] != 0) {
+        if (dbgOptions[0] != 0) {
             pauseDebugInit();
         }
         break;
@@ -862,11 +862,11 @@ void pauseInit(s32 arg0) {
 }
 
 void pauseExit(void) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     extern void heapFree(void *, u32);
-    u32 *p = (u32 *)((char *)lbl_801AA1F8 + 0xC);
+    u32 *p = (u32 *)((char *)pauseState + 0xC);
     if (*p != 0) {
-        heapFree(lbl_801A8760, *p);
+        heapFree(mainHeap, *p);
     }
     *p = 0;
 }
@@ -876,38 +876,38 @@ s32 bgmResume(void);
 s32 pauseUpdate(void *arg) {
     extern char lbl_801FD8A0;
     u32 *a = arg;
-    s16 *p = lbl_801AA1F8;
+    s16 *p = pauseState;
 
-    if (lbl_801AA1F8[2] < 0) {
+    if (pauseState[2] < 0) {
         *p = 0;
         return 0;
     }
-    if (lbl_801AA1F8[3] != 0) {
-        lbl_801AA1F8[3]--;
-        *p = lbl_801AA1F8[1];
-        if (lbl_801AA1F8[3] == 0) {
+    if (pauseState[3] != 0) {
+        pauseState[3]--;
+        *p = pauseState[1];
+        if (pauseState[3] == 0) {
             *p = 0;
-            lbl_801AA1F8[1] = 0;
+            pauseState[1] = 0;
         }
         return *p;
     }
-    if (lbl_801AA12C[0xC] == 0) {
+    if (optionData[0xC] == 0) {
         return *p;
     }
-    if (*(s32 (**)(u32, void *))&lbl_801AA1F8[4] != NULL) {
-        return (*(s32 (**)(u32, void *))&lbl_801AA1F8[4])(*(u32 *)&lbl_801AA1F8[6], arg);
+    if (*(s32 (**)(u32, void *))&pauseState[4] != NULL) {
+        return (*(s32 (**)(u32, void *))&pauseState[4])(*(u32 *)&pauseState[6], arg);
     }
-    if (lbl_801AA1F8[1] == 0) {
+    if (pauseState[1] == 0) {
         if (a[10] & 0x1000) {
             sndRequest(0x300, 2, 0x7F00, 0);
-            lbl_801AA1F8[1] = 0xF;
-            lbl_801AA1F8[2] = 0;
+            pauseState[1] = 0xF;
+            pauseState[2] = 0;
             bgmPause();
             *(u8 **)&p[8] = padSetConfig((u8 *)1);
         }
-        *p = lbl_801AA1F8[1] ^ lbl_801AA1F8[2];
-    } else if (lbl_801AA1F8[1] > 0) {
-        lbl_801AA1F8[2] = 0;
+        *p = pauseState[1] ^ pauseState[2];
+    } else if (pauseState[1] > 0) {
+        pauseState[2] = 0;
         if (!(a[9] & 0x60)) {
             dbgPrintf(&lbl_801FD8A0);
         }
@@ -919,19 +919,19 @@ s32 pauseUpdate(void *arg) {
                 return -1;
             }
             sndRequest(0x300, 4, 0x7F00, 0);
-            lbl_801AA1F8[1] = -4;
-            lbl_801AA1F8[2] = 0;
+            pauseState[1] = -4;
+            pauseState[2] = 0;
             *p = 0xF;
             bgmResume();
         } else {
             if (a[8] & 0x10) {
-                lbl_801AA1F8[2] = 0xF;
+                pauseState[2] = 0xF;
             }
-            *p = lbl_801AA1F8[1] ^ lbl_801AA1F8[2];
+            *p = pauseState[1] ^ pauseState[2];
         }
     } else {
-        if (lbl_801AA1F8[1] < 0) {
-            lbl_801AA1F8[1]++;
+        if (pauseState[1] < 0) {
+            pauseState[1]++;
         }
         *p = 0xF;
     }
@@ -940,8 +940,8 @@ s32 pauseUpdate(void *arg) {
 
 void sysInitHSD(void) {
     extern char GXNtsc480IntDf[];
-    extern char lbl_801FC2E0[];
-    extern struct { u8 pad[0x3C]; s32 f3c; } lbl_801AA0EC;
+    extern char gobjAllocData[];
+    extern struct { u8 pad[0x3C]; s32 f3c; } videoConfig;
     extern s32 HSD_SetInitParameter(s32, ...);
     extern s32 *HSD_AllocateXFB(s32, void *);
     extern void *HSD_AllocateFifo(s32);
@@ -968,7 +968,7 @@ void sysInitHSD(void) {
     HSD_SetInitParameter(2, 2);
     HSD_SetInitParameter(3, 0x80000);
     HSD_SetInitParameter(4, p);
-    lbl_801AA0EC.f3c = *HSD_AllocateXFB(2, p);
+    videoConfig.f3c = *HSD_AllocateXFB(2, p);
     GXInit(HSD_AllocateFifo(0x40000), 0x40000);
     HSD_GXSetFifoObj();
     HSD_InitComponent();
@@ -977,7 +977,7 @@ void sysInitHSD(void) {
     sp[0] = 0x3F;
     sp[2] = 3;
     HSD_GObjInit(sp);
-    HSD_ObjAllocAddFree(lbl_801FC2E0, 0x226);
+    HSD_ObjAllocAddFree(gobjAllocData, 0x226);
     HSD_ObjAllocAddFree(HSD_AObjGetAllocData(), 0x28A);
     HSD_ObjAllocAddFree(HSD_FObjGetAllocData(), 0xBB8);
     HSD_ObjAllocAddFree(HSD_IDGetAllocData(), 0x578);

@@ -250,31 +250,31 @@ typedef union {
 } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
-extern HSD_psTexGroup **lbl_801FC878[];
-extern HSD_psFormGroup **lbl_801FC978[];
+extern HSD_psTexGroup **psTexBanks[];
+extern HSD_psFormGroup **psFormBanks[];
 extern const MtxCopy lbl_8017B3B8;
-extern u8 lbl_801FF440;       /* frame count */
-extern void *lbl_80200088;    /* fog */
-extern s32 lbl_8020008C;      /* point size */
-extern s32 lbl_80200090;      /* line width */
+extern u8 psFrame;       /* frame count */
+extern void *psFog;    /* fog */
+extern s32 psPointSize;      /* point size */
+extern s32 psLineWidth;      /* line width */
 extern f32 lbl_80200094;      /* billboard corners */
 extern f32 lbl_80200098;
 extern f32 lbl_8020009C;
 extern f32 lbl_802000A0;
 extern f32 lbl_802000A4;
 extern f32 lbl_802000A8;
-extern s32 lbl_802000AC;      /* blend mode */
-extern s32 lbl_802000B0;      /* lighting mode */
-extern GXColor lbl_802000B4;  /* material */
-extern GXColor lbl_802000B8;  /* ambient */
-extern GXColor lbl_802000BC;  /* TEVREG0 */
-extern GXColor lbl_802000C0;  /* TEVREG1 */
-extern GXColor lbl_802000C4;  /* TEVREG2 */
+extern s32 psBlendMode;      /* blend mode */
+extern s32 psLightMode;      /* lighting mode */
+extern GXColor psMatColor;  /* material */
+extern GXColor psAmbColor;  /* ambient */
+extern GXColor psTevColor0;  /* TEVREG0 */
+extern GXColor psTevColor1;  /* TEVREG1 */
+extern GXColor psTevColor2;  /* TEVREG2 */
 typedef enum GXPosNrmMtx {
     GX_PNMTX0 = 0,
     GX_PNMTX1 = 3
 } GXPosNrmMtx;
-extern GXPosNrmMtx lbl_802000C8; /* current matrix */
+extern GXPosNrmMtx psCurrentMtx; /* current matrix */
 
 extern f32 atan2(f32, f32);
 extern double __frsqrte(double);
@@ -396,22 +396,22 @@ static inline f32 squareLength(f32 x, f32 y, f32 z) {
 }
 
 static inline void setCurrentMtx(s32 id) {
-    if (lbl_802000C8 != id) {
-        lbl_802000C8 = id;
+    if (psCurrentMtx != id) {
+        psCurrentMtx = id;
         GXSetCurrentMtx(id);
     }
 }
 
 static inline void setLineWidth(u8 width) {
-    if (lbl_80200090 != width) {
-        lbl_80200090 = width;
+    if (psLineWidth != width) {
+        psLineWidth = width;
         GXSetLineWidth(width, 5);
     }
 }
 
 static inline void setPointSize(u8 size) {
-    if (lbl_8020008C != size) {
-        lbl_8020008C = size;
+    if (psPointSize != size) {
+        psPointSize = size;
         GXSetPointSize(size, 5);
     }
 }
@@ -493,8 +493,8 @@ static inline void setupChanColor(HSD_Particle *p) {
             amb.g = (amb.g * prim.g) >> 8;
             amb.b = (amb.b * prim.b) >> 8;
         }
-        if (COLOR_RGB_NE(prim, lbl_802000B4)) {
-            lbl_802000B4 = prim;
+        if (COLOR_RGB_NE(prim, psMatColor)) {
+            psMatColor = prim;
             GXSetChanMatColor(0, prim);
         }
         lobj = HSD_LObjGetActiveByID(0x100);
@@ -503,8 +503,8 @@ static inline void setupChanColor(HSD_Particle *p) {
         } else {
             amb.r = amb.g = amb.b = 0;
         }
-        if (COLOR_RGB_NE(amb, lbl_802000B8)) {
-            lbl_802000B8 = amb;
+        if (COLOR_RGB_NE(amb, psAmbColor)) {
+            psAmbColor = amb;
             GXSetChanAmbColor(0, amb);
         }
     }
@@ -518,31 +518,31 @@ static inline void setupTevColor(HSD_Particle *p) {
 
     getColorPrimEnv((u8 *) p, (u8 *) &prim, (u8 *) &env);
     if ((p->kind & 0x80) || (!(p->kind & 0x80000000) && !(p->kind & 0x100000))) {
-        if (COLOR_NE(lbl_802000BC, prim)) {
-            lbl_802000BC = prim;
+        if (COLOR_NE(psTevColor0, prim)) {
+            psTevColor0 = prim;
             GXSetTevColor(1, prim);
         }
         if (p->kind & 0x80) {
-            if (COLOR_NE(lbl_802000C0, env)) {
-                lbl_802000C0 = env;
+            if (COLOR_NE(psTevColor1, env)) {
+                psTevColor1 = env;
                 GXSetTevColor(2, env);
             }
-        } else if (lbl_802000C0.r != 0 || lbl_802000C0.g != 0 || lbl_802000C0.b != 0 || lbl_802000C0.a != 0) {
-            lbl_802000C0.r = lbl_802000C0.g = lbl_802000C0.b = lbl_802000C0.a = 0;
-            GXSetTevColor(2, lbl_802000C0);
+        } else if (psTevColor1.r != 0 || psTevColor1.g != 0 || psTevColor1.b != 0 || psTevColor1.a != 0) {
+            psTevColor1.r = psTevColor1.g = psTevColor1.b = psTevColor1.a = 0;
+            GXSetTevColor(2, psTevColor1);
         }
     }
     if (p->kind & 0x80000000) {
         getColorMatAmb(p, &mat, &amb);
         if (p->kind & 0x80) {
-            if (COLOR_NE(lbl_802000C4, mat)) {
-                lbl_802000C4 = mat;
+            if (COLOR_NE(psTevColor2, mat)) {
+                psTevColor2 = mat;
                 GXSetTevColor(3, mat);
             }
         } else {
             mat.a = (mat.a * prim.a) >> 8;
-            if (COLOR_NE(lbl_802000C4, mat)) {
-                lbl_802000C4 = mat;
+            if (COLOR_NE(psTevColor2, mat)) {
+                psTevColor2 = mat;
                 GXSetTevColor(3, mat);
             }
         }
@@ -564,10 +564,10 @@ static inline void dispPointAppSRT(HSD_Particle *p) {
 
     setCurrentMtx(3);
           if (p->appsrt != NULL) {
-          if (p->appsrt->frame != lbl_801FF440) {
+          if (p->appsrt->frame != psFrame) {
               UPDATE_APPSRT(p, m, scale);
           }
-          p->appsrt->frame = lbl_801FF440;
+          p->appsrt->frame = psFrame;
       }
     x = p->appsrt->mmtx[0][0] * p->pos.x + p->appsrt->mmtx[0][1] * p->pos.y + p->appsrt->mmtx[0][2] * p->pos.z + p->appsrt->mmtx[0][3];
     y = p->appsrt->mmtx[1][0] * p->pos.x + p->appsrt->mmtx[1][1] * p->pos.y + p->appsrt->mmtx[1][2] * p->pos.z + p->appsrt->mmtx[1][3];
@@ -590,8 +590,8 @@ static inline void dispPointAppSRT(HSD_Particle *p) {
     size = width;
     if (p->kind & 0x100000) {
                                         s32 lineWidth = size;
-            if (lbl_80200090 != lineWidth) {
-                lbl_80200090 = lineWidth;
+            if (psLineWidth != lineWidth) {
+                psLineWidth = lineWidth;
                 GXSetLineWidth(size, 5);
             }
             getVtxColor(p, &color);
@@ -614,8 +614,8 @@ static inline void dispPointAppSRT(HSD_Particle *p) {
         }
           } else {
                       s32 pointSize = size;
-            if (lbl_8020008C != pointSize) {
-                lbl_8020008C = pointSize;
+            if (psPointSize != pointSize) {
+                psPointSize = pointSize;
                 GXSetPointSize(size, 5);
           }
         if (p->kind & 0x400) {
@@ -705,9 +705,9 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
       f32 x, y, z;
       f32 px, py, pz;
   
-      if (p->appsrt->frame != lbl_801FF440) {
+      if (p->appsrt->frame != psFrame) {
         UPDATE_APPSRT(p, m, scale);
-        p->appsrt->frame = lbl_801FF440;
+        p->appsrt->frame = psFrame;
     }
           PSMTXCopy(p->appsrt->mmtx, m);
       x = m[0][0] * p->pos.x + m[0][1] * p->pos.y + m[0][2] * p->pos.z + m[0][3];
@@ -1256,10 +1256,10 @@ void psDispParticles(int arg0, unsigned int arg1) {
     void *lastTlut;
 
     if (arg1 == 0) {
-        if (lbl_801FF440 < 0xFF) {
-            lbl_801FF440++;
+        if (psFrame < 0xFF) {
+            psFrame++;
         } else {
-            lbl_801FF440 = 1;
+            psFrame = 1;
         }
         return;
     }
@@ -1293,40 +1293,40 @@ void psDispParticles(int arg0, unsigned int arg1) {
             if (first) {
                 MtxCopy identity;
 
-                lbl_8020008C = -1;
-                lbl_80200090 = -1;
+                psPointSize = -1;
+                psLineWidth = -1;
                 lastImage = NULL;
                 lastTlut = NULL;
-                lbl_802000B0 = -1;
+                psLightMode = -1;
                 psSetupTevInvalidState();
                 lastFlip = -1;
                 lastKind &= ~0x01000000;
                 lastZMode = -1;
                 HSD_FogSet(NULL);
 
-                lbl_802000B4.r = lbl_802000B4.g = lbl_802000B4.b = 0xFF;
-                lbl_802000B8.r = lbl_802000B8.g = lbl_802000B8.b = 0xFF;
-                lbl_802000B4.a = lbl_802000B8.a = 0xFF;
-                GXSetChanMatColor(4, lbl_802000B4);
-                GXSetChanAmbColor(4, lbl_802000B8);
+                psMatColor.r = psMatColor.g = psMatColor.b = 0xFF;
+                psAmbColor.r = psAmbColor.g = psAmbColor.b = 0xFF;
+                psMatColor.a = psAmbColor.a = 0xFF;
+                GXSetChanMatColor(4, psMatColor);
+                GXSetChanAmbColor(4, psAmbColor);
                 psSetupTevInvalidState();
                 psSetupTevCommon();
-                lbl_802000BC.r = 0xFF;
-                lbl_802000BC.g = 0xFF;
-                lbl_802000BC.b = 0xFF;
-                lbl_802000BC.a = 0xFF;
-                lbl_802000C0.r = 0;
-                lbl_802000C0.g = 0;
-                lbl_802000C0.b = 0;
-                lbl_802000C0.a = 0;
-                lbl_802000C4.r = 0xFF;
-                lbl_802000C4.g = 0xFF;
-                lbl_802000C4.b = 0xFF;
-                lbl_802000C4.a = 0xFF;
-                GXSetTevColor(1, lbl_802000BC);
-                GXSetTevColor(2, lbl_802000C0);
-                GXSetTevColor(3, lbl_802000C4);
-                lbl_802000AC = -1;
+                psTevColor0.r = 0xFF;
+                psTevColor0.g = 0xFF;
+                psTevColor0.b = 0xFF;
+                psTevColor0.a = 0xFF;
+                psTevColor1.r = 0;
+                psTevColor1.g = 0;
+                psTevColor1.b = 0;
+                psTevColor1.a = 0;
+                psTevColor2.r = 0xFF;
+                psTevColor2.g = 0xFF;
+                psTevColor2.b = 0xFF;
+                psTevColor2.a = 0xFF;
+                GXSetTevColor(1, psTevColor0);
+                GXSetTevColor(2, psTevColor1);
+                GXSetTevColor(3, psTevColor2);
+                psBlendMode = -1;
                 GXSetZCompLoc(0);
 
                 HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), viewMtx);
@@ -1361,7 +1361,7 @@ void psDispParticles(int arg0, unsigned int arg1) {
                 GXLoadPosMtxImm(viewMtx, 0);
                 identity = lbl_8017B3B8;
                 GXLoadPosMtxImm(identity.m, 3);
-                lbl_802000C8 = 3;
+                psCurrentMtx = 3;
                 setCurrentMtx(0);
                 GXEnableTexOffsets(0, 1, 1);
                 GXSetCullMode(2);
@@ -1384,8 +1384,8 @@ void psDispParticles(int arg0, unsigned int arg1) {
 
             {
                 s32 blend = (p->kind >> 22) & 3;
-                if (lbl_802000AC != blend) {
-                    lbl_802000AC = blend;
+                if (psBlendMode != blend) {
+                    psBlendMode = blend;
                     switch (blend) {
                     case 0:
                         GXSetBlendMode(1, 4, 5, 0);
@@ -1423,10 +1423,10 @@ void psDispParticles(int arg0, unsigned int arg1) {
 
             {
                 u32 lighting = p->kind & 0x80100000;
-                if (lighting != lbl_802000B0) {
-                    lbl_802000B0 = lighting;
+                if (lighting != psLightMode) {
+                    psLightMode = lighting;
                     GXSetNumChans(1);
-                    switch (lbl_802000B0) {
+                    switch (psLightMode) {
                     case 0x100000:
                         GXSetChanCtrl(4, 0, 1, 1, 0, 0, 2);
                         break;
@@ -1459,14 +1459,14 @@ void psDispParticles(int arg0, unsigned int arg1) {
 
             if ((p->kind ^ lastKind) & 0x01000000) {
                 if (p->kind & 0x01000000) {
-                    HSD_FogSet(lbl_80200088);
+                    HSD_FogSet(psFog);
                 } else {
                     HSD_FogSet(NULL);
                 }
             }
 
             {
-                HSD_psFormGroup **bank = lbl_801FC978[p->bank];
+                HSD_psFormGroup **bank = psFormBanks[p->bank];
                 if (bank != NULL && bank[p->texGroup] != NULL && bank[p->texGroup]->formTable != NULL) {
                     u32 poseNum = p->poseNum;
                     form = bank[p->texGroup]->formTable[poseNum];
@@ -1517,7 +1517,7 @@ void psDispParticles(int arg0, unsigned int arg1) {
                     GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
                 }
 
-                bank = lbl_801FC878[p->bank];
+                bank = psTexBanks[p->bank];
                 group = bank[p->texGroup];
                 if (group != NULL) {
                     fmt = group->fmt;

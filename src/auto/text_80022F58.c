@@ -10,17 +10,17 @@ typedef struct GSt {
     u8 pad58[0x98 - 0x58]; s32 f98; s32 f9C; u8 padA0[0x684 - 0xA0]; s32 f684;
       u8 pad688[0x6B8 - 0x688];
 } GSt;
-GSt lbl_801AAFF8;
+GSt gameWork;
 void opponentsSetCurrent();
 typedef struct { u8 pad0[0x64]; s32 x[9]; s32 y[9]; u8 pad1[0x16C - 0xAC]; s32 z; } P800239;
 extern void gameFixOpponent();
 typedef struct SelE { s16 pad0; s16 f2; s16 f4; s16 f6; s16 f8; s16 fA; } SelE;
 typedef struct PadState { u8 pad0[0x20]; u32 f20; u32 f24; u32 f28; u32 f2C; u8 pad30[8]; s32 f38; u8 pad3C[4]; } PadState;
-extern PadState lbl_801A8C34[];
+extern PadState padAll[];
 s32 *taskCreate(s32, void *, s32);
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA188[];
+extern u8 sysWork[];
+extern s16 optionData[];
+extern s16 dbgOptions[];
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void taskRun(void *arg0);
 s32 taskSendAll(s32 arg0);
@@ -32,8 +32,8 @@ s32 aramFileLoad(s32 arg0, s32 arg1);
 void aramFileCompact(void);
 s32 fileReqLoadAram(s32 arg0, s32 arg1);
 void recordAddTime(s32 arg0);
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA188[];
+extern s16 optionData[];
+extern s16 dbgOptions[];
 void gameInit(s32 arg0) {
     s32 *taskCreate(s32, void *, s32);
     void taskRun(void);
@@ -47,17 +47,17 @@ void gameInit(s32 arg0) {
         taskRun();
         break;
     case 1:
-        lbl_801AAFF8.f10 = 0;
+        gameWork.f10 = 0;
         break;
     case 2:
         gameSend(0);
-        lbl_801AAFF8.f10 = 0;
+        gameWork.f10 = 0;
         break;
     }
 }
 
 void gameSetLife(s16 *arg0, s32 arg1, s32 arg2) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     switch (arg0[0x30 / 2]) {
     case 0: arg2 = 0x7D; break;
     case 1: arg2 = 0x73; break;
@@ -79,16 +79,16 @@ extern void gameSetLife();
 s32 sndFlagsOr(s32 arg0);
 s32 sndFlagsClear(s32 arg0);
 void gameApplyOptions(u8 *arg0) {
-    *(s32 *)((u8 *)&lbl_801AAFF8 + 0x60) = *(s16 *)(arg0 + 0x36);
-    *(s32 *)((u8 *)&lbl_801AAFF8 + 0x58) = *(s16 *)(arg0 + 0x32);
-    *(s32 *)((u8 *)&lbl_801AAFF8 + 0x5C) = *(s16 *)(arg0 + 0x34);
-    *(s32 *)((u8 *)&lbl_801AAFF8 + 0x64) = *(s16 *)(arg0 + 0x38);
-    *(s32 *)((u8 *)&lbl_801AAFF8 + 0x68) = *(s16 *)(arg0 + 0x3A);
-    *(s32 *)((u8 *)&lbl_801AAFF8 + 0x6C) = *(s16 *)(arg0 + 0x3C);
-    *(s32 *)((u8 *)&lbl_801AAFF8 + 0xC0) = *(s16 *)(arg0 + 0x3E);
-    *(s32 *)((u8 *)&lbl_801AAFF8 + 0x230) = *(s16 *)(arg0 + 0x40);
-    *(s32 *)((u8 *)&lbl_801AAFF8 + 0x3A0) = *(s16 *)(arg0 + 0x42);
-    *(s32 *)((u8 *)&lbl_801AAFF8 + 0x510) = *(s16 *)(arg0 + 0x44);
+    *(s32 *)((u8 *)&gameWork + 0x60) = *(s16 *)(arg0 + 0x36);
+    *(s32 *)((u8 *)&gameWork + 0x58) = *(s16 *)(arg0 + 0x32);
+    *(s32 *)((u8 *)&gameWork + 0x5C) = *(s16 *)(arg0 + 0x34);
+    *(s32 *)((u8 *)&gameWork + 0x64) = *(s16 *)(arg0 + 0x38);
+    *(s32 *)((u8 *)&gameWork + 0x68) = *(s16 *)(arg0 + 0x3A);
+    *(s32 *)((u8 *)&gameWork + 0x6C) = *(s16 *)(arg0 + 0x3C);
+    *(s32 *)((u8 *)&gameWork + 0xC0) = *(s16 *)(arg0 + 0x3E);
+    *(s32 *)((u8 *)&gameWork + 0x230) = *(s16 *)(arg0 + 0x40);
+    *(s32 *)((u8 *)&gameWork + 0x3A0) = *(s16 *)(arg0 + 0x42);
+    *(s32 *)((u8 *)&gameWork + 0x510) = *(s16 *)(arg0 + 0x44);
     gameSetLife(arg0);
     sndFlagsClear(0x24);
     switch (*(s16 *)(arg0 + 0x38)) {
@@ -107,7 +107,7 @@ void gameApplyOptions(u8 *arg0) {
 }
 
 void gameApplyDebugMenu(u8 *arg0) {
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *g = (u8 *)&gameWork;
     *(s32 *)(g + 0x50) = *(s16 *)(arg0 + 0x34);
     *(s32 *)(g + 0xC0) = *(s16 *)(arg0 + 0xC);
     *(s32 *)(g + 0x230) = *(s16 *)(arg0 + 0xE);
@@ -121,7 +121,7 @@ void gameApplyDebugMenu(u8 *arg0) {
 
 void gameClear(s32 arg0) {
     extern void playerInit(void *, s32, s32);
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *g = (u8 *)&gameWork;
     s32 i;
     s32 pad[4];
     *(s32 *)(g + 0x0) = 0;
@@ -177,14 +177,14 @@ void gameClear(s32 arg0) {
 extern void playerInitSelection();
 extern void cpuInitLevel();
 void gameStart(s32 arg0) {
-    extern s16 lbl_801AA188[];
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    extern s16 dbgOptions[];
+    u8 *g = (u8 *)&gameWork;
     s32 pad[4];
     s32 *q;
     s32 i;
     pad[0] = 0;
-    if (*(s32 *)(lbl_801A8D78 + 0x44) == 9) {
-        u8 *a = (u8 *)lbl_801AA188;
+    if (*(s32 *)(sysWork + 0x44) == 9) {
+        u8 *a = (u8 *)dbgOptions;
         *(s32 *)(g + 0x50) = *(s16 *)(a + 0x34);
         *(s32 *)(g + 0xC0) = *(s16 *)(a + 0xC);
         *(s32 *)(g + 0x230) = *(s16 *)(a + 0xE);
@@ -215,7 +215,7 @@ void gameStart(s32 arg0) {
     *(s32 *)(g + 0x66C) = 0;
     *(s32 *)(g + 0x670) = 0;
     *(s32 *)(g + 0x674) = 0;
-    gameSetLife(lbl_801AA12C);
+    gameSetLife(optionData);
     *(s32 *)(g + 0x70) = 0;
     *(s32 *)(g + 0x104) = 0;
     *(s16 *)(g + 0xD2) = 0;
@@ -242,13 +242,13 @@ void gameStart(s32 arg0) {
     *(s32 *)(g + 0x684) = 0;
     *(s32 *)(g + 0x688) = 0;
     *(u32 *)(g + 0x38) &= 0xF;
-    if (*q != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 1)) {
+    if (*q != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 1)) {
         *(u32 *)(g + 0x38) |= 0x10;
     }
-    if (*q != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 2)) {
+    if (*q != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 2)) {
         *(u32 *)(g + 0x38) |= 0x20;
     }
-    if (*q != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 4)) {
+    if (*q != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 4)) {
         *(u32 *)(g + 0x38) |= 0x40;
     }
 }
@@ -257,7 +257,7 @@ void packMakePath(char *, int, int, int, int, char *);
 void gamePreload(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
     void aramFileCompact();
     char buf[0x100];
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *g = (u8 *)&gameWork;
     if (a0 > 0 && *(s32 *)(g + 0x694) != a0) {
         *(s32 *)(g + 0x694) = a0;
         aramFileFreeByFlags(0x10000, 0);
@@ -350,7 +350,7 @@ void gamePreload(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
 
 extern s32 fn_80024928();
 void gameFixOpponent() {
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *g = (u8 *)&gameWork;
     P800239 *p;
     s32 a = -1;
     s32 b = -1;
@@ -411,7 +411,7 @@ void gameFixOpponent() {
 void gamePreloadFight(s32 arg0) {
     void gameFixOpponent(s32);
     void gamePreload(s32, s32, s32, s32, s32, s32);
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *g = (u8 *)&gameWork;
     s32 a = -1;
     s32 b = -1;
     s32 c = -1;
@@ -464,7 +464,7 @@ void gameCreateFighters(s32 arg0) {
     extern void playerStartFight(void *, s32);
     extern void *chrCreateForPlayer(void *, s32);
     extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *g = (u8 *)&gameWork;
     s32 v = *(s32 *)(g + 0x2C);
     s32 t;
     if (*(s32 *)(g + 0x10) == 4) {
@@ -522,11 +522,11 @@ extern void gameEnd(s32);
 extern char lbl_801FDE90;
 s32 gameStartEndingMovie();
 s32 gameGetChr(s32 arg0) {
-    return ((s32 *)((u8 *)&lbl_801AAFF8 + 0x668))[arg0];
+    return ((s32 *)((u8 *)&gameWork + 0x668))[arg0];
 }
 
 s32 gameStartNameEntry(s32 arg0) {
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *g = (u8 *)&gameWork;
     u8 *sel;
     s32 r;
     s32 r2;
@@ -540,12 +540,12 @@ s32 gameStartNameEntry(s32 arg0) {
         nameEntryCreate(sel, arg0);
     } else if (arg0 == 0) {
         r2 = rankingFind(sel, 1);
-        if (*(s8 *)lbl_801AA12C == 0) {
+        if (*(s8 *)optionData == 0) {
             if (r2 >= 0) {
                 rankingInsert(r2, sel, &lbl_801FDE90, 1);
             }
         } else if (r2 >= 0) {
-            rankingInsert(r2, sel, lbl_801AA12C, 1);
+            rankingInsert(r2, sel, optionData, 1);
         }
     }
     return r;
@@ -554,30 +554,30 @@ s32 gameStartNameEntry(s32 arg0) {
 s32 gameSaveRanking(s32 arg0, u8 *arg1) {
     s32 r;
     s32 pad[2];
-    ((u8 *)lbl_801AA12C)[0] = arg1[0];
-    ((u8 *)lbl_801AA12C)[1] = arg1[1];
-    ((u8 *)lbl_801AA12C)[2] = arg1[2];
-    switch (lbl_801AAFF8.f10) {
+    ((u8 *)optionData)[0] = arg1[0];
+    ((u8 *)optionData)[1] = arg1[1];
+    ((u8 *)optionData)[2] = arg1[2];
+    switch (gameWork.f10) {
     case 2:
         r = rankingFind((void *)arg0, 0);
         if (r >= 0) {
-            rankingInsert(r, arg0, lbl_801AA12C, 0);
+            rankingInsert(r, arg0, optionData, 0);
         }
         r = rankingFind((void *)arg0, 1);
         if (r >= 0) {
-            rankingInsert(r, arg0, lbl_801AA12C, 1);
+            rankingInsert(r, arg0, optionData, 1);
         }
         break;
     case 5:
         r = rankingFind((void *)arg0, 2);
         if (r >= 0) {
-            rankingInsert(r, arg0, lbl_801AA12C, 2);
+            rankingInsert(r, arg0, optionData, 2);
         }
         break;
     case 6:
         r = rankingFind((void *)arg0, 3);
         if (r >= 0) {
-            rankingInsert(r, arg0, lbl_801AA12C, 3);
+            rankingInsert(r, arg0, optionData, 3);
         }
         break;
     case 0: case 1:
@@ -596,7 +596,7 @@ extern void *chrCreateForPlayer(void *, s32);
 extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
 extern void fightCreate();
 s32 fn_800240BC(s32 unused) {
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *g = (u8 *)&gameWork;
     void *p;
     s32 flag = 0;
     s32 a, b, c, d;
@@ -629,7 +629,7 @@ s32 fn_800240BC(s32 unused) {
 
 s32 gameCountPlayers(s32);
 s32 gameStartOpeningMovie(s32 unused) {
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *g = (u8 *)&gameWork;
     SelE *sel;
     s32 v;
     if (*(s16 *)(g + 0xAA) == 2) {
@@ -672,7 +672,7 @@ s32 gameStartOpeningMovie(s32 unused) {
 }
 
 s32 gameStartEndingMovie(s32 arg0) {
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *g = (u8 *)&gameWork;
     SelE *sel;
     s32 v;
     if (*(s16 *)(g + 0xAA) != 0) {
@@ -684,7 +684,7 @@ s32 gameStartEndingMovie(s32 arg0) {
     fadeSetFlags(1);
     *(s32 *)(g + 0x684) = 2;
     v = 1;
-    if (*(u32 *)((u8 *)lbl_801AA12C + 0x20) != 0) {
+    if (*(u32 *)((u8 *)optionData + 0x20) != 0) {
         if (sel->f4 == 0) {
             v = 0x10;
         } else {
@@ -704,7 +704,7 @@ s32 gameStartEndingMovie(s32 arg0) {
 }
 
 s32 gameStartChrMovie(s32 unused) {
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *g = (u8 *)&gameWork;
     SelE *sel;
     s32 v;
     if (*(s16 *)(g + 0xAA) != 0) {
@@ -718,7 +718,7 @@ s32 gameStartChrMovie(s32 unused) {
     }
     gameSetMoviePhase();
     fadeSetFlags(1);
-    if ((*(u32 *)((u8 *)lbl_801AA12C + 0x20) & (1 << sel->fA)) == 0) {
+    if ((*(u32 *)((u8 *)optionData + 0x20) & (1 << sel->fA)) == 0) {
         v = 1;
     } else if (sel->f4 == 0) {
         v = 0x10;
@@ -743,12 +743,12 @@ void selectCreate(s32);
 void gamePreloadFight(s32);
 void gameCreateFighters(s32);
 s32 gameSetMoviePhase(void) {
-    ((s32 *)&lbl_801AAFF8)[5] = 7;
+    ((s32 *)&gameWork)[5] = 7;
     return 0;
 }
 
 void gameGotoSelect(s32 a, s32 b) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     switch (g[3]) {
     case 0:
         gameStart(0);
@@ -784,7 +784,7 @@ void gameGotoSelect(s32 a, s32 b) {
 }
 
 void gameStartSelect(s32 a, s32 b) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     s32 *state = &g[3];
     switch (*state) {
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
@@ -798,7 +798,7 @@ void gameStartSelect(s32 a, s32 b) {
 }
 
 void gameStartFight(s32 a) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     s32 *state = &g[3];
     switch (*state) {
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
@@ -812,7 +812,7 @@ void gameStartFight(s32 a) {
 }
 
 void gameGotoGameOver(s32 arg0) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     switch (g[3]) {
     case 2:
     case 7:
@@ -849,15 +849,15 @@ void gameGotoGameOver(s32 arg0) {
 
 void gameRemovePlayers(s32 arg0);
 void gameEnd(s32 unused) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     s32 *state = &g[3];
     switch (*state) {
     case 0: case 1: case 2: case 3: case 4: case 5: case 6:
         gameRemovePlayers(0); break;
     case 7: gameRemovePlayers(2); break;
     }
-    *(s32 *)(lbl_801A8D78 + 0x4C) = -1;
-    *(s32 *)(lbl_801A8D78 + 0x44) = 3;
+    *(s32 *)(sysWork + 0x4C) = -1;
+    *(s32 *)(sysWork + 0x44) = 3;
     g[0] = 0;
     g[3] = 0;
     g[8] = 0;
@@ -866,15 +866,15 @@ void gameEnd(s32 unused) {
 
 void gameRemovePlayers(s32 arg0) {
     s32 i;
-    for (i = 0; i < lbl_801AAFF8.f54; i++) {
-        if (*(u16 *)((u8 *)&lbl_801AAFF8 + i * 0x170 + 0xA4) & 1) {
-            playerLeave((u8 *)&lbl_801AAFF8 + i * 0x170 + 0xA4, arg0);
+    for (i = 0; i < gameWork.f54; i++) {
+        if (*(u16 *)((u8 *)&gameWork + i * 0x170 + 0xA4) & 1) {
+            playerLeave((u8 *)&gameWork + i * 0x170 + 0xA4, arg0);
         }
     }
 }
 
 s32 opponentIsFinal(void) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     if (g[3] == 0) {
         return 0;
     }
@@ -888,7 +888,7 @@ s32 opponentIsFinal(void) {
 }
 
 s32 opponentIsSpecial(void) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     if (g[3] == 0) {
         return 0;
     }
@@ -899,7 +899,7 @@ s32 opponentIsSpecial(void) {
 }
 
 s32 opponentsAreFinished(void) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     if (g[3] == 0) {
         return 0;
     }
@@ -910,7 +910,7 @@ s32 opponentsAreFinished(void) {
 }
 
 s32 fn_80024928(void) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     if (**(s32 **)((u8 *)g + 0xA0) & 2) {
         return 1;
     }
@@ -918,7 +918,7 @@ s32 fn_80024928(void) {
 }
 
 s32 gameCountPlayers(s32 arg0) {
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *g = (u8 *)&gameWork;
     s16 *p = (s16 *)(g + 0xA4);
     s32 n = 0;
     s32 i;
@@ -951,11 +951,11 @@ static inline s32 CountActive(u8 *g) {
 }
 
 s32 gameCountActive(s32 unused) {
-    return CountActive((u8 *)&lbl_801AAFF8);
+    return CountActive((u8 *)&gameWork);
 }
 
 s32 gameCountContinue(s32 unused) {
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *g = (u8 *)&gameWork;
     s16 *p = (s16 *)(g + 0xA4);
     s32 n = 0;
     s32 i;
@@ -969,7 +969,7 @@ s32 gameCountContinue(s32 unused) {
 }
 
 s32 gameGetContinueCount(void) {
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *g = (u8 *)&gameWork;
     u8 *b = g + 0xA4;
     s16 *p = (s16 *)(g + 0xA4);
     s32 i;
@@ -985,14 +985,14 @@ s32 gameGetContinueCount(void) {
 
 void gameCheckContinue(void) {
     extern void fightSend(s32);
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     u8 *e;
     u8 *e2;
     s32 i;
     s32 n;
     s32 tmp[4];
     e = e2 = (u8 *)g + 0xA4;
-    switch (lbl_801AAFF8.f10) {
+    switch (gameWork.f10) {
     case 0: case 1: case 3: case 4: case 5: case 7: case 8:
     case 10: case 11: case 12: case 13:
         break;
@@ -1029,9 +1029,9 @@ void gameCheckContinue(void) {
     }
 }
 
-extern u8 lbl_801A8C74[];
+extern u8 padStates[];
 s32 gameCountJoined(s32 arg0) {
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *g = (u8 *)&gameWork;
     s16 *p = (s16 *)(g + 0xA4);
     s32 n = 0;
     s32 i;
@@ -1053,8 +1053,8 @@ void gameSetWinner(u16 *arg0, s32 arg1) {
     s32 i;
     switch (arg1) {
     case 0:
-        for (i = 0; i < lbl_801AAFF8.f54; i++) {
-            if (*(u16 *)((u8 *)&lbl_801AAFF8 + i * 0x170 + 0xA4) & 4) {
+        for (i = 0; i < gameWork.f54; i++) {
+            if (*(u16 *)((u8 *)&gameWork + i * 0x170 + 0xA4) & 4) {
                 n++;
             }
         }
@@ -1063,8 +1063,8 @@ void gameSetWinner(u16 *arg0, s32 arg1) {
         }
         break;
     case 1:
-        for (i = 0; i < lbl_801AAFF8.f54; i++) {
-            *(u16 *)((u8 *)&lbl_801AAFF8 + i * 0x170 + 0xA4) &= ~4;
+        for (i = 0; i < gameWork.f54; i++) {
+            *(u16 *)((u8 *)&gameWork + i * 0x170 + 0xA4) &= ~4;
         }
         *arg0 |= 4;
         break;
@@ -1072,8 +1072,8 @@ void gameSetWinner(u16 *arg0, s32 arg1) {
 }
 
 s32 gameSkipPressed(s32 arg0) {
-    u8 *g = (u8 *)&lbl_801AAFF8;
-    u8 *q = lbl_801A8C74;
+    u8 *g = (u8 *)&gameWork;
+    u8 *q = padStates;
     u8 *e = g + 0xA4;
     s32 i;
     for (i = 0; i < *(s32 *)(g + 0x54); i++) {
@@ -1107,7 +1107,7 @@ s32 gameSkipPressed(s32 arg0) {
 }
 
 void gameSend(s32 arg0) {
-    *(s32 *)((u8 *)&lbl_801AAFF8 + 4) = arg0;
+    *(s32 *)((u8 *)&gameWork + 4) = arg0;
     taskSendAll(2);
 }
 
@@ -1120,7 +1120,7 @@ typedef struct { u16 s0; u8 pad2[0x4]; s16 s6; u8 pad8[0x14 - 8]; s32 f14; s32 f
 typedef struct { s32 f0, f4, f8, fC, f10, f14, f18, f1C, f20; u8 pad24[0x54 - 0x24]; s32 n; u8 pad58[0xA4 - 0x58]; E24D94 e[1]; } G24D94;
 
 s32 gameTask(s32 *arg0, u32 arg1) {
-    G24D94 *g = (G24D94 *)&lbl_801AAFF8;
+    G24D94 *g = (G24D94 *)&gameWork;
     s32 *mode;
     s32 i;
     s32 n;
@@ -1151,7 +1151,7 @@ s32 gameTask(s32 *arg0, u32 arg1) {
         gameClear(0);
         *arg0 += 1;
     case 1:
-        mode = (s32 *)(lbl_801A8D78 + 0x44);
+        mode = (s32 *)(sysWork + 0x44);
         if (*mode == 7) {
             break;
         }
@@ -1204,11 +1204,11 @@ void gameUpdatePlayers(void) {
     E24D94 *p;
     E24D94 *e;
 
-    e = p = ((G24D94 *)&lbl_801AAFF8)->e;
-    if (*(s32 *)(lbl_801A8D78 + 0x44) == 9) {
+    e = p = ((G24D94 *)&gameWork)->e;
+    if (*(s32 *)(sysWork + 0x44) == 9) {
         return;
     }
-    switch (lbl_801AAFF8.fC) {
+    switch (gameWork.fC) {
     case 0:
     case 4:
         break;
@@ -1219,7 +1219,7 @@ void gameUpdatePlayers(void) {
     case 6:
     case 7:
         cnt = 0;
-        for (i = 0; i < lbl_801AAFF8.f54; i++) {
+        for (i = 0; i < gameWork.f54; i++) {
             long t = p->s6;
             if (t == 2) {
                 cnt++;
@@ -1229,20 +1229,20 @@ void gameUpdatePlayers(void) {
             }
             p += 1;
         }
-        lbl_801AAFF8.f18 = cnt;
+        gameWork.f18 = cnt;
         if (!cnt) {
             break;
         }
-        lbl_801A8C34->f24 = lbl_801A8C34->f28 = lbl_801A8C34->f20 = lbl_801A8C34->f2C = 0;
-        lbl_801A8C34->f38 = 0;
-        for (j = 0; j < lbl_801AAFF8.f54; j++) {
+        padAll->f24 = padAll->f28 = padAll->f20 = padAll->f2C = 0;
+        padAll->f38 = 0;
+        for (j = 0; j < gameWork.f54; j++) {
             if (e[j].s6 == 2 && e[j].f18 > 10) {
-                lbl_801A8C34->f24 |= ((PadState *)lbl_801A8C74)[j].f24;
-                lbl_801A8C34->f28 |= ((PadState *)lbl_801A8C74)[j].f28;
-                lbl_801A8C34->f20 |= ((PadState *)lbl_801A8C74)[j].f20;
-                lbl_801A8C34->f2C |= ((PadState *)lbl_801A8C74)[j].f2C;
-                if (((PadState *)lbl_801A8C74)[j].f38 < 0) {
-                    lbl_801A8C34->f38 = -1 - j;
+                padAll->f24 |= ((PadState *)padStates)[j].f24;
+                padAll->f28 |= ((PadState *)padStates)[j].f28;
+                padAll->f20 |= ((PadState *)padStates)[j].f20;
+                padAll->f2C |= ((PadState *)padStates)[j].f2C;
+                if (((PadState *)padStates)[j].f38 < 0) {
+                    padAll->f38 = -1 - j;
                 }
             }
         }
@@ -1250,15 +1250,15 @@ void gameUpdatePlayers(void) {
     }
 }
 
-extern char lbl_801A8760[];
+extern char mainHeap[];
 int taskGetCount(void);
 s32 heapCountUsed(s32 arg0);
 void padRumbleStopAll(void);
 void recordAddUse(void *arg, s32 b);
 
 static inline void ResetRound(void) {
-    u8 *g = (u8 *)&lbl_801AAFF8;
-    gameSetLife(lbl_801AA12C);
+    u8 *g = (u8 *)&gameWork;
+    gameSetLife(optionData);
     *(s32 *)(g + 0x70) = 0;
     *(s32 *)(g + 0x104) = 0;
     *(s16 *)(g + 0xD2) = 0;
@@ -1279,7 +1279,7 @@ static inline void ResetRound(void) {
 }
 
 static inline void ResetPlayers(void) {
-    G24D94 *g = (G24D94 *)&lbl_801AAFF8;
+    G24D94 *g = (G24D94 *)&gameWork;
     E24D94 *p = g->e;
     s32 i;
     for (i = 0; i < g->n; i++) {
@@ -1290,7 +1290,7 @@ static inline void ResetPlayers(void) {
 }
 
 static inline void NextRound(void) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     s32 *state = &g[3];
     switch (*state) {
     case 0: case 1: case 2:
@@ -1312,14 +1312,14 @@ static inline void NextRound(void) {
 void gameUpdatePause(void) {
     s16 fn_8000ABE8(s32);
     s32 pauseUpdate(void *);
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
 
     switch (g[3]) {
     case 0:
         break;
     case 1: case 2: case 3: case 5: case 6: case 7:
         if (g[0] & 0x20) {
-            if (pauseUpdate(lbl_801A8C34) < 0) {
+            if (pauseUpdate(padAll) < 0) {
                 taskSendAll(1);
                 gameEnd(0);
             }
@@ -1334,10 +1334,10 @@ void gameUpdatePause(void) {
 }
 
 void gameNextState(s32 unused) {
-    GSt *g = &lbl_801AAFF8;
+    GSt *g = &gameWork;
     s32 t = taskGetCount();
 
-    heapCountUsed((s32)lbl_801A8760);
+    heapCountUsed((s32)mainHeap);
     if (g->f10 == 0) {
         gameEnd(0);
     } else if (t <= 3) {
@@ -1463,7 +1463,7 @@ void gameNextState(s32 unused) {
 extern void gameNextState(s32);
 extern void recordAddTime(s32);
 void gameUpdate(void) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     s32 v;
     if (g[0] & 0x40) {
         gameNextState(0);
@@ -1480,8 +1480,8 @@ void gameUpdate(void) {
 }
 
 void editClear(void) {
-    extern St80026 lbl_801AB6B0;
-    St80026 *s = &lbl_801AB6B0;
+    extern St80026 editWork;
+    St80026 *s = &editWork;
     int i;
     s->f0 = 0;
     s->f4 = 0;
@@ -1500,8 +1500,8 @@ void editClear(void) {
 }
 
 void editOpen(u8 *arg0, s32 arg1) {
-    extern St80026 lbl_801AB6B0;
-    St80026 *s = &lbl_801AB6B0;
+    extern St80026 editWork;
+    St80026 *s = &editWork;
     int i;
     s->f0 = 0;
     s->f4 = 0;
@@ -1523,8 +1523,8 @@ void editOpen(u8 *arg0, s32 arg1) {
 }
 
 void editSelect(s32 arg0) {
-    extern St80026 lbl_801AB6B0;
-    St80026 *s = &lbl_801AB6B0;
+    extern St80026 editWork;
+    St80026 *s = &editWork;
     int i;
     if (!(s->fC & 8) && (s->fC & 1) && s->f10 >= 0) {
         s->fC |= 8;
@@ -1546,11 +1546,11 @@ void editSelect(s32 arg0) {
 }
 
 void editClearFlags(s32 arg0) {
-    extern s32 lbl_801AB6B0[];
-    lbl_801AB6B0[3] &= ~arg0;
+    extern s32 editWork[];
+    editWork[3] &= ~arg0;
 }
 
 void editToggleFlags(s32 arg0) {
-    extern s32 lbl_801AB6B0[];
-    lbl_801AB6B0[3] ^= arg0;
+    extern s32 editWork[];
+    editWork[3] ^= arg0;
 }

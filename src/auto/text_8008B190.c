@@ -4,11 +4,11 @@
 extern f32 lbl_80200DB4;
 extern f64 lbl_80200E10;
 extern f64 lbl_80200E18;
-extern f32 lbl_801FEA2C;
-extern f32 lbl_801FEA30;
-extern f32 lbl_801FEA34;
-extern f32 lbl_801FEA38;
-extern f32 lbl_801FEA3C;
+extern f32 versusTestPlate2X;
+extern f32 versusTestPlate2Y;
+extern f32 versusTestPlate2Z;
+extern f32 versusTestPlate2W;
+extern f32 versusTestPlate2H;
 extern f32 lbl_80200DB0;
 extern f32 lbl_80200DF4;
 extern f32 lbl_80200E44;
@@ -40,22 +40,22 @@ extern s32 GObj_Create(s32, s32, s32);
 extern void gobjSetObj(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern s32 txgLoad(s32, s32);
-extern u32 lbl_801A8C34[];
+extern u32 padAll[];
 extern u8 lbl_80188450[];
-extern f32 lbl_801FE9A8, lbl_801FE9AC, lbl_801FE9B0, lbl_801FE9B4, lbl_801FE9B8, lbl_801FE9BC, lbl_801FE9C0, lbl_801FE9C4, lbl_801FE9C8;
-extern f32 lbl_801FE9CC, lbl_801FE9D0, lbl_801FE9D4, lbl_801FE9D8, lbl_801FE9DC, lbl_801FE9E0, lbl_801FE9E4, lbl_801FE9E8, lbl_801FE9EC;
+extern f32 versusTestChr1X, versusTestChr1Y, versusTestChr1Z, versusTestChr1W, versusTestChr1H, versusTestChr1RotX, versusTestChr1RotY, versusTestChr1RotZ, versusTestChr1Angle;
+extern f32 versusTestChr2X, versusTestChr2Y, versusTestChr2Z, versusTestChr2W, versusTestChr2H, versusTestChr2RotX, versusTestChr2RotY, versusTestChr2RotZ, versusTestChr2Angle;
 extern f32 lbl_80200E48, lbl_80200E4C;
 extern f32 lbl_80200DC0, lbl_80200DE0, lbl_80200DE8, lbl_80200E24, lbl_80200E38, lbl_80200E3C, lbl_80200E40, lbl_80200E44;
 extern s32 texIdSet(s32, s32);
-extern f32 *lbl_801FF46C;
-extern char lbl_801A8760[];
+extern f32 *sinTable;
+extern char mainHeap[];
 extern int heapAlloc();
 void versusTestCreate(void);
 void versusTestGridCreate(void);
 s32 *taskCreate(s32, void *, s32);
 extern s32 dbgPrintf(const char *, ...);
-extern f32 *lbl_801FF46C;
-extern f32 *lbl_801FF46C;
+extern f32 *sinTable;
+extern f32 *sinTable;
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
@@ -67,7 +67,7 @@ extern void heapFree(void *, s32);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 void camGXProc(u8 *arg0);
 s32 txgLoad(s32 arg0, s32 arg1);
-extern u8 lbl_801A8C74[];
+extern u8 padStates[];
 extern void *memset(void *, int, u32);
 extern f32 PSVECMag(void *);
 void PSVECSubtract(s32, void *, void *);
@@ -89,7 +89,7 @@ void HSD_CObjSetNear(s32, f32);
 void HSD_CObjSetFar(s32, f32);
 void HSD_CObjSetOrtho(s32, f32, f32, f32, f32);
 void HSD_CObjSetPerspective(s32, f32, f32);
-extern u8 lbl_8020000B;
+extern u8 gobjKindCObj;
 void camGXProc(u8 *);
 extern s32 txgLoad(s32, s32);
 void versusTestInit(void);
@@ -102,8 +102,8 @@ static inline void vecScale_8008C154(f32 *v, f32 s) {
 }
 
 /* Sine table lookups, angle in degrees. */
-#define SIN_DEG(deg) (lbl_801FF46C[(((s32)(182.04445f * (deg)) + 2) >> 2) & 0x3FFF])
-#define COS_DEG(deg) (lbl_801FF46C[((((s32)(182.04445f * (deg)) + 2) >> 2) + 0x1000) & 0x3FFF])
+#define SIN_DEG(deg) (sinTable[(((s32)(182.04445f * (deg)) + 2) >> 2) & 0x3FFF])
+#define COS_DEG(deg) (sinTable[((((s32)(182.04445f * (deg)) + 2) >> 2) + 0x1000) & 0x3FFF])
 
 typedef struct DebugCamVec {
     f32 x, y, z;
@@ -178,7 +178,7 @@ void versusTestCreate(void) {
 }
 
 s32 versusTestTask(s32 *arg0, u32 arg1) {
-    extern s32 lbl_801FF608;
+    extern s32 versusTestGridFrame;
     extern u8 lbl_80188450[];
     extern void dbgPrintf(const char *, ...);
     extern void taskDelete(void);
@@ -210,10 +210,10 @@ s32 versusTestTask(s32 *arg0, u32 arg1) {
         *arg0 = 2;
         break;
     case 2:
-        if (lbl_801A8C34[10] & 0x10) {
-            lbl_801FF608 = (lbl_801FF608 >= 10) ? 0 : lbl_801FF608 + 1;
+        if (padAll[10] & 0x10) {
+            versusTestGridFrame = (versusTestGridFrame >= 10) ? 0 : versusTestGridFrame + 1;
         }
-        switch (lbl_801FF608) {
+        switch (versusTestGridFrame) {
         case 0: dbgPrintf(s + 0x30); break;
         case 2: dbgPrintf(s + 0x40); break;
         case 3: dbgPrintf(s + 0x54); break;
@@ -225,7 +225,7 @@ s32 versusTestTask(s32 *arg0, u32 arg1) {
         case 9: dbgPrintf(s + 0xC4); break;
         case 10: dbgPrintf(s + 0xD4); break;
         }
-        switch (lbl_801FF608) {
+        switch (versusTestGridFrame) {
         case 0: versusTestEditChr1(); break;
         case 2: versusTestEditChr2(); break;
         case 3: versusTestEditName1(); break;
@@ -234,7 +234,7 @@ s32 versusTestTask(s32 *arg0, u32 arg1) {
         case 8: versusTestEditPlate2(); break;
         case 9: break;
         }
-        switch (lbl_801FF608) {
+        switch (versusTestGridFrame) {
         case 0:
             versusTestDrawChr(0);
             versusTestDrawBack(0);
@@ -312,9 +312,9 @@ void fn_8008B5EC(void) {
 }
 
 void versusTestCamCreate(void) {
-    extern u8 lbl_8020000B;
+    extern u8 gobjKindCObj;
     extern f32 lbl_80200DB0;
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     extern void camGXProc(u8 *);
     extern void versusTestCamUpdate();
     extern void versusTestCamFreeData();
@@ -332,12 +332,12 @@ void versusTestCamCreate(void) {
     u8 *n = GObj_Create(0, 0, 0x80);
     s32 o = versusTestCamLoad();
     f32 *p;
-    gobjSetObj(n, lbl_8020000B, o);
+    gobjSetObj(n, gobjKindCObj, o);
     GObj_SetupGXLinkMax(n, camGXProc, 0xA);
     *(s32 *)(n + 0x24) = 0x40100001;
     *(s32 *)(n + 0x20) = 0;
     HSD_GObj_SetupProc(n, versusTestCamUpdate, 0);
-    p = heapAlloc(lbl_801A8760, 0x2C);
+    p = heapAlloc(mainHeap, 0x2C);
     memset(p, 0, 0x2C);
     HSD_CObjGetInterest(o, p + 5);
     HSD_CObjGetEyePosition(o, p + 2);
@@ -384,35 +384,35 @@ void versusTestCamUpdate(void *arg0) {
     extern void versusTestCamDolly(int, void *, f32, f32);
     extern void versusTestCamApply(int, void *);
     extern u8 lbl_80188450[];
-    extern u8 lbl_801A8C74[];
+    extern u8 padStates[];
     extern u8 lbl_801FE9A0;
     DebugCam *cam = *(DebugCam **)((char *)arg0 + 0x2C);
     int a = *(int *)((char *)arg0 + 0x28);
     u8 *s = lbl_80188450;
     s16 v;
     int x;
-    if (*(u32 *)(lbl_801A8C74 + 0x28) & 1) {
+    if (*(u32 *)(padStates + 0x28) & 1) {
         v = cam->mode;
         x = (0 >= v) ? (0) : (v - 1);
         cam->mode = x;
     }
-    if (*(u32 *)(lbl_801A8C74 + 0x28) & 2) {
+    if (*(u32 *)(padStates + 0x28) & 2) {
         v = cam->mode;
         if (3 <= v) x = 3; else x = v + 1;
         cam->mode = x;
     }
     switch (cam->mode) {
     case 0:
-        versusTestCamOrbit(a, cam, *(f32 *)(lbl_801A8C74 + 0xC), *(f32 *)(lbl_801A8C74 + 0x10));
+        versusTestCamOrbit(a, cam, *(f32 *)(padStates + 0xC), *(f32 *)(padStates + 0x10));
         break;
     case 1:
-        versusTestCamTrack(a, cam, *(f32 *)(lbl_801A8C74 + 0xC), *(f32 *)(lbl_801A8C74 + 0x10));
+        versusTestCamTrack(a, cam, *(f32 *)(padStates + 0xC), *(f32 *)(padStates + 0x10));
         break;
     case 2:
-        versusTestCamDolly(a, cam, *(f32 *)(lbl_801A8C74 + 0xC), *(f32 *)(lbl_801A8C74 + 0x10));
+        versusTestCamDolly(a, cam, *(f32 *)(padStates + 0xC), *(f32 *)(padStates + 0x10));
         break;
     case 3:
-        if (0.0f != *(f32 *)(lbl_801A8C74 + 0xC) || 0.0f != *(f32 *)(lbl_801A8C74 + 0x10)) {
+        if (0.0f != *(f32 *)(padStates + 0xC) || 0.0f != *(f32 *)(padStates + 0x10)) {
             cam->eye.x = 0.0f;
             cam->eye.y = 11.0f;
             cam->eye.z = 30.0f;
@@ -444,10 +444,10 @@ void versusTestCamOrbit(s32 arg0, DebugCam *cam, f32 dx, f32 dy) {
     void PSVECNormalize(void *, void *);
     f32 PSVECDotProduct(void *, void *);
     void PSVECCrossProduct(void *, void *, void *);
-    extern DebugCamVec lbl_80179D20;
+    extern DebugCamVec versusTestCamUp;
     DebugCamVec dir;
     DebugCamVec axis;
-    DebugCamVec up = lbl_80179D20;
+    DebugCamVec up = versusTestCamUp;
     f32 mtx[3][4];
     f32 angle;
     f32 delta;
@@ -611,17 +611,17 @@ void versusTestCamApply(s32 o, f32 *p) {
 }
 
 void *versusTestCamFree(void) {
-    extern void **lbl_801FFFEC;
-    while (*lbl_801FFFEC != 0) {
+    extern void **gobjPLinkHeads;
+    while (*gobjPLinkHeads != 0) {
         HSD_GObjFree();
     }
-    return *lbl_801FFFEC;
+    return *gobjPLinkHeads;
 }
 
 void versusTestCamFreeData(s32 arg0) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     void heapFree(void *, s32);
-    heapFree(lbl_801A8760, arg0);
+    heapFree(mainHeap, arg0);
 }
 
 void versusTestGridCreate(void) {
@@ -640,7 +640,7 @@ void fn_8008C3C8(void) {
 }
 
 void versusTestGridDraw(void) {
-    extern s32 lbl_801FF608;
+    extern s32 versusTestGridFrame;
     extern f32 lbl_80200DB4;
     extern f32 lbl_80200DC0;
     extern f32 lbl_80200E20;
@@ -651,7 +651,7 @@ void versusTestGridDraw(void) {
     s32 pad[3];
     s32 i;
     f32 lim, nlim, x;
-    if (lbl_801FF608 > 10) {
+    if (versusTestGridFrame > 10) {
         HSD_StateInitDirect(0, 2);
         HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (void *)sp14);
         GXLoadPosMtxImm(sp14, 0);
@@ -682,328 +682,328 @@ void versusTestGridDraw(void) {
 }
 
 void *versusTestGridFree(void) {
-    extern struct { u8 pad[0xA0]; void *unkA0; } *lbl_801FFFEC;
-    while (lbl_801FFFEC->unkA0 != 0) {
+    extern struct { u8 pad[0xA0]; void *unkA0; } *gobjPLinkHeads;
+    while (gobjPLinkHeads->unkA0 != 0) {
         HSD_GObjFree();
     }
-    return lbl_801FFFEC->unkA0;
+    return gobjPLinkHeads->unkA0;
 }
 
 void versusTestEditChr1(void) {
     char *s = (char *)lbl_80188450;
-    if (lbl_801A8C34[9] & 0x40) {
-        if (lbl_801A8C34[10] & 0x80000) {
-            lbl_801FE9BC += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x40000) {
-            lbl_801FE9BC -= 1.0f;
+    if (padAll[9] & 0x40) {
+        if (padAll[10] & 0x80000) {
+            versusTestChr1RotX += 1.0f;
+        } else if (padAll[10] & 0x40000) {
+            versusTestChr1RotX -= 1.0f;
         }
-        if (lbl_801A8C34[10] & 0x10000) {
-            lbl_801FE9C0 += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x20000) {
-            lbl_801FE9C0 -= 1.0f;
+        if (padAll[10] & 0x10000) {
+            versusTestChr1RotY += 1.0f;
+        } else if (padAll[10] & 0x20000) {
+            versusTestChr1RotY -= 1.0f;
         }
-        if (lbl_801A8C34[10] & 0x100) {
-            lbl_801FE9C4 += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x200) {
-            lbl_801FE9C4 -= 1.0f;
+        if (padAll[10] & 0x100) {
+            versusTestChr1RotZ += 1.0f;
+        } else if (padAll[10] & 0x200) {
+            versusTestChr1RotZ -= 1.0f;
         }
-        if (lbl_801A8C34[10] & 0x800) {
-            lbl_801FE9C8 += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x400) {
-            lbl_801FE9C8 -= 1.0f;
+        if (padAll[10] & 0x800) {
+            versusTestChr1Angle += 1.0f;
+        } else if (padAll[10] & 0x400) {
+            versusTestChr1Angle -= 1.0f;
         }
-    } else if (lbl_801A8C34[9] & 0x20) {
-        if (lbl_801A8C34[10] & 0x80000) {
-            lbl_801FE9B4 += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x40000) {
-            lbl_801FE9B4 -= 1.0f;
+    } else if (padAll[9] & 0x20) {
+        if (padAll[10] & 0x80000) {
+            versusTestChr1W += 1.0f;
+        } else if (padAll[10] & 0x40000) {
+            versusTestChr1W -= 1.0f;
         }
-        if (lbl_801A8C34[10] & 0x10000) {
-            lbl_801FE9B8 += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x20000) {
-            lbl_801FE9B8 -= 1.0f;
+        if (padAll[10] & 0x10000) {
+            versusTestChr1H += 1.0f;
+        } else if (padAll[10] & 0x20000) {
+            versusTestChr1H -= 1.0f;
         }
     } else {
-        if (lbl_801A8C34[10] & 0x80000) {
-            lbl_801FE9A8 += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x40000) {
-            lbl_801FE9A8 -= 1.0f;
+        if (padAll[10] & 0x80000) {
+            versusTestChr1X += 1.0f;
+        } else if (padAll[10] & 0x40000) {
+            versusTestChr1X -= 1.0f;
         }
-        if (lbl_801A8C34[10] & 0x10000) {
-            lbl_801FE9AC += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x20000) {
-            lbl_801FE9AC -= 1.0f;
+        if (padAll[10] & 0x10000) {
+            versusTestChr1Y += 1.0f;
+        } else if (padAll[10] & 0x20000) {
+            versusTestChr1Y -= 1.0f;
         }
-        if (lbl_801A8C34[10] & 0x100) {
-            lbl_801FE9B0 += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x200) {
-            lbl_801FE9B0 -= 1.0f;
+        if (padAll[10] & 0x100) {
+            versusTestChr1Z += 1.0f;
+        } else if (padAll[10] & 0x200) {
+            versusTestChr1Z -= 1.0f;
         }
     }
-    if (lbl_801A8C34[10] & 0x1000) {
-        lbl_801FE9A8 = -4.0f;
-        lbl_801FE9AC = 10.0f;
-        lbl_801FE9B0 = -1.0f;
-        lbl_801FE9B4 = 3.0f;
-        lbl_801FE9B8 = 4.0f;
-        lbl_801FE9BC = 6.0f;
-        lbl_801FE9C0 = 5.0f;
-        lbl_801FE9C4 = 10.0f;
-        lbl_801FE9C8 = 1.0f;
+    if (padAll[10] & 0x1000) {
+        versusTestChr1X = -4.0f;
+        versusTestChr1Y = 10.0f;
+        versusTestChr1Z = -1.0f;
+        versusTestChr1W = 3.0f;
+        versusTestChr1H = 4.0f;
+        versusTestChr1RotX = 6.0f;
+        versusTestChr1RotY = 5.0f;
+        versusTestChr1RotZ = 10.0f;
+        versusTestChr1Angle = 1.0f;
     }
-    dbgPrintf(s + 0x190, lbl_801FE9A8, lbl_801FE9AC, lbl_801FE9B0);
-    dbgPrintf(s + 0x1AC, lbl_801FE9B4, lbl_801FE9B8);
-    dbgPrintf(s + 0x1C0, lbl_801FE9BC, lbl_801FE9C0, lbl_801FE9C4);
-    dbgPrintf(s + 0x1DC, lbl_801FE9C8);
+    dbgPrintf(s + 0x190, versusTestChr1X, versusTestChr1Y, versusTestChr1Z);
+    dbgPrintf(s + 0x1AC, versusTestChr1W, versusTestChr1H);
+    dbgPrintf(s + 0x1C0, versusTestChr1RotX, versusTestChr1RotY, versusTestChr1RotZ);
+    dbgPrintf(s + 0x1DC, versusTestChr1Angle);
 }
 
 void versusTestEditChr2(void) {
     char *s = (char *)lbl_80188450;
-    if (lbl_801A8C34[9] & 0x40) {
-        if (lbl_801A8C34[10] & 0x80000) {
-            lbl_801FE9E0 += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x40000) {
-            lbl_801FE9E0 -= 1.0f;
+    if (padAll[9] & 0x40) {
+        if (padAll[10] & 0x80000) {
+            versusTestChr2RotX += 1.0f;
+        } else if (padAll[10] & 0x40000) {
+            versusTestChr2RotX -= 1.0f;
         }
-        if (lbl_801A8C34[10] & 0x10000) {
-            lbl_801FE9E4 += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x20000) {
-            lbl_801FE9E4 -= 1.0f;
+        if (padAll[10] & 0x10000) {
+            versusTestChr2RotY += 1.0f;
+        } else if (padAll[10] & 0x20000) {
+            versusTestChr2RotY -= 1.0f;
         }
-        if (lbl_801A8C34[10] & 0x100) {
-            lbl_801FE9E8 += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x200) {
-            lbl_801FE9E8 -= 1.0f;
+        if (padAll[10] & 0x100) {
+            versusTestChr2RotZ += 1.0f;
+        } else if (padAll[10] & 0x200) {
+            versusTestChr2RotZ -= 1.0f;
         }
-        if (lbl_801A8C34[10] & 0x800) {
-            lbl_801FE9EC += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x400) {
-            lbl_801FE9EC -= 1.0f;
+        if (padAll[10] & 0x800) {
+            versusTestChr2Angle += 1.0f;
+        } else if (padAll[10] & 0x400) {
+            versusTestChr2Angle -= 1.0f;
         }
-    } else if (lbl_801A8C34[9] & 0x20) {
-        if (lbl_801A8C34[10] & 0x80000) {
-            lbl_801FE9D8 += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x40000) {
-            lbl_801FE9D8 -= 1.0f;
+    } else if (padAll[9] & 0x20) {
+        if (padAll[10] & 0x80000) {
+            versusTestChr2W += 1.0f;
+        } else if (padAll[10] & 0x40000) {
+            versusTestChr2W -= 1.0f;
         }
-        if (lbl_801A8C34[10] & 0x10000) {
-            lbl_801FE9DC += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x20000) {
-            lbl_801FE9DC -= 1.0f;
+        if (padAll[10] & 0x10000) {
+            versusTestChr2H += 1.0f;
+        } else if (padAll[10] & 0x20000) {
+            versusTestChr2H -= 1.0f;
         }
     } else {
-        if (lbl_801A8C34[10] & 0x80000) {
-            lbl_801FE9CC += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x40000) {
-            lbl_801FE9CC -= 1.0f;
+        if (padAll[10] & 0x80000) {
+            versusTestChr2X += 1.0f;
+        } else if (padAll[10] & 0x40000) {
+            versusTestChr2X -= 1.0f;
         }
-        if (lbl_801A8C34[10] & 0x10000) {
-            lbl_801FE9D0 += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x20000) {
-            lbl_801FE9D0 -= 1.0f;
+        if (padAll[10] & 0x10000) {
+            versusTestChr2Y += 1.0f;
+        } else if (padAll[10] & 0x20000) {
+            versusTestChr2Y -= 1.0f;
         }
-        if (lbl_801A8C34[10] & 0x100) {
-            lbl_801FE9D4 += 1.0f;
-        } else if (lbl_801A8C34[10] & 0x200) {
-            lbl_801FE9D4 -= 1.0f;
+        if (padAll[10] & 0x100) {
+            versusTestChr2Z += 1.0f;
+        } else if (padAll[10] & 0x200) {
+            versusTestChr2Z -= 1.0f;
         }
     }
-    if (lbl_801A8C34[10] & 0x1000) {
-        lbl_801FE9CC = -9.0f;
-        lbl_801FE9D0 = 6.0f;
-        lbl_801FE9D4 = -11.0f;
-        lbl_801FE9D8 = 3.0f;
-        lbl_801FE9DC = 4.0f;
-        lbl_801FE9E0 = 6.0f;
-        lbl_801FE9E4 = 5.0f;
-        lbl_801FE9E8 = 10.0f;
-        lbl_801FE9EC = 1.0f;
+    if (padAll[10] & 0x1000) {
+        versusTestChr2X = -9.0f;
+        versusTestChr2Y = 6.0f;
+        versusTestChr2Z = -11.0f;
+        versusTestChr2W = 3.0f;
+        versusTestChr2H = 4.0f;
+        versusTestChr2RotX = 6.0f;
+        versusTestChr2RotY = 5.0f;
+        versusTestChr2RotZ = 10.0f;
+        versusTestChr2Angle = 1.0f;
     }
-    dbgPrintf(s + 0x190, lbl_801FE9CC, lbl_801FE9D0, lbl_801FE9D4);
-    dbgPrintf(s + 0x1AC, lbl_801FE9D8, lbl_801FE9DC);
-    dbgPrintf(s + 0x1C0, lbl_801FE9E0, lbl_801FE9E4, lbl_801FE9E8);
-    dbgPrintf(s + 0x1DC, lbl_801FE9EC);
+    dbgPrintf(s + 0x190, versusTestChr2X, versusTestChr2Y, versusTestChr2Z);
+    dbgPrintf(s + 0x1AC, versusTestChr2W, versusTestChr2H);
+    dbgPrintf(s + 0x1C0, versusTestChr2RotX, versusTestChr2RotY, versusTestChr2RotZ);
+    dbgPrintf(s + 0x1DC, versusTestChr2Angle);
 }
 
 void versusTestEditName1(void) {
-    extern u32 lbl_801A8C34[];
+    extern u32 padAll[];
     extern char lbl_801885FC[], lbl_8018863C[];
-    extern f32 lbl_801FE9F0, lbl_801FE9F4, lbl_801FE9F8, lbl_801FE9FC, lbl_801FEA00;
-    if (!(lbl_801A8C34[9] & 0x40)) {
-        if (lbl_801A8C34[9] & 0x20) {
-            if (lbl_801A8C34[10] & 0x80000) {
-                lbl_801FE9FC += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x40000) {
-                lbl_801FE9FC -= 0.1f;
+    extern f32 versusTestName1X, versusTestName1Y, versusTestName1Z, versusTestName1W, versusTestName1H;
+    if (!(padAll[9] & 0x40)) {
+        if (padAll[9] & 0x20) {
+            if (padAll[10] & 0x80000) {
+                versusTestName1W += 0.1f;
+            } else if (padAll[10] & 0x40000) {
+                versusTestName1W -= 0.1f;
             }
-            if (lbl_801A8C34[10] & 0x10000) {
-                lbl_801FEA00 += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x20000) {
-                lbl_801FEA00 -= 0.1f;
+            if (padAll[10] & 0x10000) {
+                versusTestName1H += 0.1f;
+            } else if (padAll[10] & 0x20000) {
+                versusTestName1H -= 0.1f;
             }
         } else {
-            if (lbl_801A8C34[10] & 0x80000) {
-                lbl_801FE9F0 += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x40000) {
-                lbl_801FE9F0 -= 0.1f;
+            if (padAll[10] & 0x80000) {
+                versusTestName1X += 0.1f;
+            } else if (padAll[10] & 0x40000) {
+                versusTestName1X -= 0.1f;
             }
-            if (lbl_801A8C34[10] & 0x10000) {
-                lbl_801FE9F4 += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x20000) {
-                lbl_801FE9F4 -= 0.1f;
+            if (padAll[10] & 0x10000) {
+                versusTestName1Y += 0.1f;
+            } else if (padAll[10] & 0x20000) {
+                versusTestName1Y -= 0.1f;
             }
-            if (lbl_801A8C34[10] & 0x100) {
-                lbl_801FE9F8 += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x200) {
-                lbl_801FE9F8 -= 0.1f;
+            if (padAll[10] & 0x100) {
+                versusTestName1Z += 0.1f;
+            } else if (padAll[10] & 0x200) {
+                versusTestName1Z -= 0.1f;
             }
         }
     }
-    if (lbl_801A8C34[10] & 0x1000) {
-        lbl_801FE9F0 = -5.0f;
-        lbl_801FE9F4 = 6.0f;
-        lbl_801FE9F8 = 9.0f;
-        lbl_801FE9FC = 6.0f;
-        lbl_801FEA00 = 2.0f;
+    if (padAll[10] & 0x1000) {
+        versusTestName1X = -5.0f;
+        versusTestName1Y = 6.0f;
+        versusTestName1Z = 9.0f;
+        versusTestName1W = 6.0f;
+        versusTestName1H = 2.0f;
     }
-    dbgPrintf(lbl_8018863C, lbl_801FE9F0, lbl_801FE9F4, lbl_801FE9F8);
-    dbgPrintf(lbl_801885FC, lbl_801FE9FC, lbl_801FEA00);
+    dbgPrintf(lbl_8018863C, versusTestName1X, versusTestName1Y, versusTestName1Z);
+    dbgPrintf(lbl_801885FC, versusTestName1W, versusTestName1H);
 }
 
 void versusTestEditName2(void) {
-    extern u32 lbl_801A8C34[];
+    extern u32 padAll[];
     extern char lbl_801885FC[], lbl_8018863C[];
-    extern f32 lbl_801FEA04, lbl_801FEA08, lbl_801FEA0C, lbl_801FEA10, lbl_801FEA14;
-    if (!(lbl_801A8C34[9] & 0x40)) {
-        if (lbl_801A8C34[9] & 0x20) {
-            if (lbl_801A8C34[10] & 0x80000) {
-                lbl_801FEA10 += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x40000) {
-                lbl_801FEA10 -= 0.1f;
+    extern f32 versusTestName2X, versusTestName2Y, versusTestName2Z, versusTestName2W, versusTestName2H;
+    if (!(padAll[9] & 0x40)) {
+        if (padAll[9] & 0x20) {
+            if (padAll[10] & 0x80000) {
+                versusTestName2W += 0.1f;
+            } else if (padAll[10] & 0x40000) {
+                versusTestName2W -= 0.1f;
             }
-            if (lbl_801A8C34[10] & 0x10000) {
-                lbl_801FEA14 += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x20000) {
-                lbl_801FEA14 -= 0.1f;
+            if (padAll[10] & 0x10000) {
+                versusTestName2H += 0.1f;
+            } else if (padAll[10] & 0x20000) {
+                versusTestName2H -= 0.1f;
             }
         } else {
-            if (lbl_801A8C34[10] & 0x80000) {
-                lbl_801FEA04 += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x40000) {
-                lbl_801FEA04 -= 0.1f;
+            if (padAll[10] & 0x80000) {
+                versusTestName2X += 0.1f;
+            } else if (padAll[10] & 0x40000) {
+                versusTestName2X -= 0.1f;
             }
-            if (lbl_801A8C34[10] & 0x10000) {
-                lbl_801FEA08 += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x20000) {
-                lbl_801FEA08 -= 0.1f;
+            if (padAll[10] & 0x10000) {
+                versusTestName2Y += 0.1f;
+            } else if (padAll[10] & 0x20000) {
+                versusTestName2Y -= 0.1f;
             }
-            if (lbl_801A8C34[10] & 0x100) {
-                lbl_801FEA0C += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x200) {
-                lbl_801FEA0C -= 0.1f;
+            if (padAll[10] & 0x100) {
+                versusTestName2Z += 0.1f;
+            } else if (padAll[10] & 0x200) {
+                versusTestName2Z -= 0.1f;
             }
         }
     }
-    if (lbl_801A8C34[10] & 0x1000) {
-        lbl_801FEA04 = -3.0f;
-        lbl_801FEA08 = 6.0f;
-        lbl_801FEA0C = 9.0f;
-        lbl_801FEA10 = 6.0f;
-        lbl_801FEA14 = 2.0f;
+    if (padAll[10] & 0x1000) {
+        versusTestName2X = -3.0f;
+        versusTestName2Y = 6.0f;
+        versusTestName2Z = 9.0f;
+        versusTestName2W = 6.0f;
+        versusTestName2H = 2.0f;
     }
-    dbgPrintf(lbl_8018863C, lbl_801FEA04, lbl_801FEA08, lbl_801FEA0C);
-    dbgPrintf(lbl_801885FC, lbl_801FEA10, lbl_801FEA14);
+    dbgPrintf(lbl_8018863C, versusTestName2X, versusTestName2Y, versusTestName2Z);
+    dbgPrintf(lbl_801885FC, versusTestName2W, versusTestName2H);
 }
 
 void versusTestEditPlate1(void) {
-    extern u32 lbl_801A8C34[];
+    extern u32 padAll[];
     extern char lbl_801885FC[], lbl_8018863C[];
-    extern f32 lbl_801FEA18, lbl_801FEA1C, lbl_801FEA20, lbl_801FEA24, lbl_801FEA28;
-    if (!(lbl_801A8C34[9] & 0x40)) {
-        if (lbl_801A8C34[9] & 0x20) {
-            if (lbl_801A8C34[10] & 0x80000) {
-                lbl_801FEA24 += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x40000) {
-                lbl_801FEA24 -= 0.1f;
+    extern f32 versusTestPlate1X, versusTestPlate1Y, versusTestPlate1Z, versusTestPlate1W, versusTestPlate1H;
+    if (!(padAll[9] & 0x40)) {
+        if (padAll[9] & 0x20) {
+            if (padAll[10] & 0x80000) {
+                versusTestPlate1W += 0.1f;
+            } else if (padAll[10] & 0x40000) {
+                versusTestPlate1W -= 0.1f;
             }
-            if (lbl_801A8C34[10] & 0x10000) {
-                lbl_801FEA28 += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x20000) {
-                lbl_801FEA28 -= 0.1f;
+            if (padAll[10] & 0x10000) {
+                versusTestPlate1H += 0.1f;
+            } else if (padAll[10] & 0x20000) {
+                versusTestPlate1H -= 0.1f;
             }
         } else {
-            if (lbl_801A8C34[10] & 0x80000) {
-                lbl_801FEA18 += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x40000) {
-                lbl_801FEA18 -= 0.1f;
+            if (padAll[10] & 0x80000) {
+                versusTestPlate1X += 0.1f;
+            } else if (padAll[10] & 0x40000) {
+                versusTestPlate1X -= 0.1f;
             }
-            if (lbl_801A8C34[10] & 0x10000) {
-                lbl_801FEA1C += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x20000) {
-                lbl_801FEA1C -= 0.1f;
+            if (padAll[10] & 0x10000) {
+                versusTestPlate1Y += 0.1f;
+            } else if (padAll[10] & 0x20000) {
+                versusTestPlate1Y -= 0.1f;
             }
-            if (lbl_801A8C34[10] & 0x100) {
-                lbl_801FEA20 += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x200) {
-                lbl_801FEA20 -= 0.1f;
+            if (padAll[10] & 0x100) {
+                versusTestPlate1Z += 0.1f;
+            } else if (padAll[10] & 0x200) {
+                versusTestPlate1Z -= 0.1f;
             }
         }
     }
-    if (lbl_801A8C34[10] & 0x1000) {
-        lbl_801FEA18 = -5.0f;
-        lbl_801FEA1C = 6.0f;
-        lbl_801FEA20 = 9.0f;
-        lbl_801FEA24 = 6.0f;
-        lbl_801FEA28 = 2.0f;
+    if (padAll[10] & 0x1000) {
+        versusTestPlate1X = -5.0f;
+        versusTestPlate1Y = 6.0f;
+        versusTestPlate1Z = 9.0f;
+        versusTestPlate1W = 6.0f;
+        versusTestPlate1H = 2.0f;
     }
-    dbgPrintf(lbl_8018863C, lbl_801FEA18, lbl_801FEA1C, lbl_801FEA20);
-    dbgPrintf(lbl_801885FC, lbl_801FEA24, lbl_801FEA28);
+    dbgPrintf(lbl_8018863C, versusTestPlate1X, versusTestPlate1Y, versusTestPlate1Z);
+    dbgPrintf(lbl_801885FC, versusTestPlate1W, versusTestPlate1H);
 }
 
 void versusTestEditPlate2(void) {
-    if (!(lbl_801A8C34[9] & 0x40)) {
-        if (lbl_801A8C34[9] & 0x20) {
-            if (lbl_801A8C34[10] & 0x80000) {
-                lbl_801FEA38 += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x40000) {
-                lbl_801FEA38 -= 0.1f;
+    if (!(padAll[9] & 0x40)) {
+        if (padAll[9] & 0x20) {
+            if (padAll[10] & 0x80000) {
+                versusTestPlate2W += 0.1f;
+            } else if (padAll[10] & 0x40000) {
+                versusTestPlate2W -= 0.1f;
             }
-            if (lbl_801A8C34[10] & 0x10000) {
-                lbl_801FEA3C += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x20000) {
-                lbl_801FEA3C -= 0.1f;
+            if (padAll[10] & 0x10000) {
+                versusTestPlate2H += 0.1f;
+            } else if (padAll[10] & 0x20000) {
+                versusTestPlate2H -= 0.1f;
             }
         } else {
-            if (lbl_801A8C34[10] & 0x80000) {
-                lbl_801FEA2C += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x40000) {
-                lbl_801FEA2C -= 0.1f;
+            if (padAll[10] & 0x80000) {
+                versusTestPlate2X += 0.1f;
+            } else if (padAll[10] & 0x40000) {
+                versusTestPlate2X -= 0.1f;
             }
-            if (lbl_801A8C34[10] & 0x10000) {
-                lbl_801FEA30 += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x20000) {
-                lbl_801FEA30 -= 0.1f;
+            if (padAll[10] & 0x10000) {
+                versusTestPlate2Y += 0.1f;
+            } else if (padAll[10] & 0x20000) {
+                versusTestPlate2Y -= 0.1f;
             }
-            if (lbl_801A8C34[10] & 0x100) {
-                lbl_801FEA34 += 0.1f;
-            } else if (lbl_801A8C34[10] & 0x200) {
-                lbl_801FEA34 -= 0.1f;
+            if (padAll[10] & 0x100) {
+                versusTestPlate2Z += 0.1f;
+            } else if (padAll[10] & 0x200) {
+                versusTestPlate2Z -= 0.1f;
             }
         }
     }
-    if (lbl_801A8C34[10] & 0x1000) {
-        lbl_801FEA2C = -3.0f;
-        lbl_801FEA30 = 6.0f;
-        lbl_801FEA34 = 9.0f;
-        lbl_801FEA38 = 6.0f;
-        lbl_801FEA3C = 2.0f;
+    if (padAll[10] & 0x1000) {
+        versusTestPlate2X = -3.0f;
+        versusTestPlate2Y = 6.0f;
+        versusTestPlate2Z = 9.0f;
+        versusTestPlate2W = 6.0f;
+        versusTestPlate2H = 2.0f;
     }
-    dbgPrintf(lbl_8018863C, lbl_801FEA2C, lbl_801FEA30, lbl_801FEA34);
-    dbgPrintf(lbl_801885FC, lbl_801FEA38, lbl_801FEA3C);
+    dbgPrintf(lbl_8018863C, versusTestPlate2X, versusTestPlate2Y, versusTestPlate2Z);
+    dbgPrintf(lbl_801885FC, versusTestPlate2W, versusTestPlate2H);
 }
 
-extern f32 lbl_801FE9A8, lbl_801FE9AC, lbl_801FE9B0, lbl_801FE9B4, lbl_801FE9B8, lbl_801FE9BC, lbl_801FE9C0, lbl_801FE9C4, lbl_801FE9C8;
-extern f32 lbl_801FE9CC, lbl_801FE9D0, lbl_801FE9D4, lbl_801FE9D8, lbl_801FE9DC, lbl_801FE9E0, lbl_801FE9E4, lbl_801FE9E8, lbl_801FE9EC;
+extern f32 versusTestChr1X, versusTestChr1Y, versusTestChr1Z, versusTestChr1W, versusTestChr1H, versusTestChr1RotX, versusTestChr1RotY, versusTestChr1RotZ, versusTestChr1Angle;
+extern f32 versusTestChr2X, versusTestChr2Y, versusTestChr2Z, versusTestChr2W, versusTestChr2H, versusTestChr2RotX, versusTestChr2RotY, versusTestChr2RotZ, versusTestChr2Angle;
 extern f32 lbl_80200DB4, lbl_80200DC0, lbl_80200E58, lbl_80200E5C, lbl_80200E60;
 void versusTestDrawChr(s32 arg0) {
     f32 pos[18][3];
@@ -1015,21 +1015,21 @@ void versusTestDrawChr(s32 arg0) {
     s32 i;
 
     if (arg0 != 0) {
-        x = lbl_801FE9CC; y = lbl_801FE9D0; z = lbl_801FE9D4;
-        e0 = lbl_801FE9D8; e1 = lbl_801FE9DC;
-        sx = lbl_801FE9E0; sy = lbl_801FE9E4; sz = lbl_801FE9E8; sw = lbl_801FE9EC;
+        x = versusTestChr2X; y = versusTestChr2Y; z = versusTestChr2Z;
+        e0 = versusTestChr2W; e1 = versusTestChr2H;
+        sx = versusTestChr2RotX; sy = versusTestChr2RotY; sz = versusTestChr2RotZ; sw = versusTestChr2Angle;
     } else {
-        x = lbl_801FE9A8; y = lbl_801FE9AC; z = lbl_801FE9B0;
-        e0 = lbl_801FE9B4; e1 = lbl_801FE9B8;
-        sx = lbl_801FE9BC; sy = lbl_801FE9C0; sz = lbl_801FE9C4; sw = lbl_801FE9C8;
+        x = versusTestChr1X; y = versusTestChr1Y; z = versusTestChr1Z;
+        e0 = versusTestChr1W; e1 = versusTestChr1H;
+        sx = versusTestChr1RotX; sy = versusTestChr1RotY; sz = versusTestChr1RotZ; sw = versusTestChr1Angle;
     }
     for (i = 0; i < 18; i++) {
         s32 angle;
         pos[i][0] = sx * SIN_DEG(20.0f * i - 10.0f);
         pos[i][1] = sy * SIN_DEG(180.0f + 20.0f * i);
         angle = 182.04445f * (20.0f * i);
-        pos[i][2] = sz * lbl_801FF46C[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
-        dy[i] = sw * lbl_801FF46C[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+        pos[i][2] = sz * sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+        dy[i] = sw * sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
     }
     a[0] = e0;
     a[1] = e1;
@@ -1054,21 +1054,21 @@ void versusTestDrawChrMirror(s32 arg0) {
     s32 i;
 
     if (arg0 != 0) {
-        x = lbl_801FE9CC; y = lbl_801FE9D0; z = lbl_801FE9D4;
-        e0 = -lbl_801FE9D8; e1 = lbl_801FE9DC;
-        sx = lbl_801FE9E0; sy = lbl_801FE9E4; sz = lbl_801FE9E8; sw = lbl_801FE9EC;
+        x = versusTestChr2X; y = versusTestChr2Y; z = versusTestChr2Z;
+        e0 = -versusTestChr2W; e1 = versusTestChr2H;
+        sx = versusTestChr2RotX; sy = versusTestChr2RotY; sz = versusTestChr2RotZ; sw = versusTestChr2Angle;
     } else {
-        x = lbl_801FE9A8; y = lbl_801FE9AC; z = lbl_801FE9B0;
-        e0 = -lbl_801FE9B4; e1 = lbl_801FE9B8;
-        sx = lbl_801FE9BC; sy = lbl_801FE9C0; sz = lbl_801FE9C4; sw = lbl_801FE9C8;
+        x = versusTestChr1X; y = versusTestChr1Y; z = versusTestChr1Z;
+        e0 = -versusTestChr1W; e1 = versusTestChr1H;
+        sx = versusTestChr1RotX; sy = versusTestChr1RotY; sz = versusTestChr1RotZ; sw = versusTestChr1Angle;
     }
     for (i = 0; i < 18; i++) {
         s32 angle;
         pos[i][0] = sx * SIN_DEG(20.0f * i - 10.0f);
         pos[i][1] = sy * SIN_DEG(180.0f + 20.0f * i);
         angle = 182.04445f * (20.0f * i);
-        pos[i][2] = sz * lbl_801FF46C[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
-        dy[i] = sw * lbl_801FF46C[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+        pos[i][2] = sz * sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+        dy[i] = sw * sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
     }
     a[0] = e0;
     a[1] = e1;
@@ -1085,92 +1085,92 @@ void versusTestDrawChrMirror(s32 arg0) {
 
 void versusTestDrawName(s32 arg0) {
     extern void primAddSprite(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
-    extern f32 lbl_801FE9F0, lbl_801FE9F4, lbl_801FE9F8, lbl_801FE9FC, lbl_801FEA00;
-    extern f32 lbl_801FEA04, lbl_801FEA08, lbl_801FEA0C, lbl_801FEA10, lbl_801FEA14;
+    extern f32 versusTestName1X, versusTestName1Y, versusTestName1Z, versusTestName1W, versusTestName1H;
+    extern f32 versusTestName2X, versusTestName2Y, versusTestName2Z, versusTestName2W, versusTestName2H;
     extern f32 lbl_80200DB4;
     f32 b[2];
     f32 a[3];
     if (arg0 != 0) {
-        a[0] = lbl_801FEA04;
-        a[1] = lbl_801FEA08;
-        a[2] = lbl_801FEA0C;
-        b[0] = lbl_801FEA10;
-        b[1] = lbl_801FEA14;
+        a[0] = versusTestName2X;
+        a[1] = versusTestName2Y;
+        a[2] = versusTestName2Z;
+        b[0] = versusTestName2W;
+        b[1] = versusTestName2H;
     } else {
-        a[0] = lbl_801FE9F0;
-        a[1] = lbl_801FE9F4;
-        a[2] = lbl_801FE9F8;
-        b[0] = lbl_801FE9FC;
-        b[1] = lbl_801FEA00;
+        a[0] = versusTestName1X;
+        a[1] = versusTestName1Y;
+        a[2] = versusTestName1Z;
+        b[0] = versusTestName1W;
+        b[1] = versusTestName1H;
     }
     primAddSprite(0x61, a, b, -1, 0x6A, 0x10000, 0, 0x214, lbl_80200DB4);
 }
 
 void versusTestDrawNameMirror(s32 arg0) {
     extern void primAddSprite(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
-    extern f32 lbl_801FE9F0, lbl_801FE9F4, lbl_801FE9F8, lbl_801FE9FC, lbl_801FEA00;
-    extern f32 lbl_801FEA04, lbl_801FEA08, lbl_801FEA0C, lbl_801FEA10, lbl_801FEA14;
+    extern f32 versusTestName1X, versusTestName1Y, versusTestName1Z, versusTestName1W, versusTestName1H;
+    extern f32 versusTestName2X, versusTestName2Y, versusTestName2Z, versusTestName2W, versusTestName2H;
     extern f32 lbl_80200DB4;
     f32 b[2];
     f32 a[3];
     if (arg0 != 0) {
-        a[0] = -lbl_801FEA04;
-        a[1] = lbl_801FEA08;
-        a[2] = lbl_801FEA0C;
-        b[0] = lbl_801FEA10;
-        b[1] = lbl_801FEA14;
+        a[0] = -versusTestName2X;
+        a[1] = versusTestName2Y;
+        a[2] = versusTestName2Z;
+        b[0] = versusTestName2W;
+        b[1] = versusTestName2H;
     } else {
-        a[0] = -lbl_801FE9F0;
-        a[1] = lbl_801FE9F4;
-        a[2] = lbl_801FE9F8;
-        b[0] = lbl_801FE9FC;
-        b[1] = lbl_801FEA00;
+        a[0] = -versusTestName1X;
+        a[1] = versusTestName1Y;
+        a[2] = versusTestName1Z;
+        b[0] = versusTestName1W;
+        b[1] = versusTestName1H;
     }
     primAddSprite(0x61, a, b, -1, 0x6A, 0x11010, 0, 0x214, lbl_80200DB4);
 }
 
 void versusTestDrawPlate(s32 arg0) {
     extern void primAddSprite(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
-    extern f32 lbl_801FEA18, lbl_801FEA1C, lbl_801FEA20, lbl_801FEA24, lbl_801FEA28;
-    extern f32 lbl_801FEA2C, lbl_801FEA30, lbl_801FEA34, lbl_801FEA38, lbl_801FEA3C;
+    extern f32 versusTestPlate1X, versusTestPlate1Y, versusTestPlate1Z, versusTestPlate1W, versusTestPlate1H;
+    extern f32 versusTestPlate2X, versusTestPlate2Y, versusTestPlate2Z, versusTestPlate2W, versusTestPlate2H;
     extern f32 lbl_80200DB4;
     f32 b[2];
     f32 a[3];
     if (arg0 != 0) {
-        a[0] = lbl_801FEA2C;
-        a[1] = lbl_801FEA30;
-        a[2] = lbl_801FEA34;
-        b[0] = lbl_801FEA38;
-        b[1] = lbl_801FEA3C;
+        a[0] = versusTestPlate2X;
+        a[1] = versusTestPlate2Y;
+        a[2] = versusTestPlate2Z;
+        b[0] = versusTestPlate2W;
+        b[1] = versusTestPlate2H;
     } else {
-        a[0] = lbl_801FEA18;
-        a[1] = lbl_801FEA1C;
-        a[2] = lbl_801FEA20;
-        b[0] = lbl_801FEA24;
-        b[1] = lbl_801FEA28;
+        a[0] = versusTestPlate1X;
+        a[1] = versusTestPlate1Y;
+        a[2] = versusTestPlate1Z;
+        b[0] = versusTestPlate1W;
+        b[1] = versusTestPlate1H;
     }
     primAddSprite(0x61, a, b, -1, 0x6A, 0x30000, 0, 0x214, lbl_80200DB4);
 }
 
 void versusTestDrawPlateMirror(s32 arg0) {
     extern void primAddSprite(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
-    extern f32 lbl_801FEA18, lbl_801FEA1C, lbl_801FEA20, lbl_801FEA24, lbl_801FEA28;
-    extern f32 lbl_801FEA2C, lbl_801FEA30, lbl_801FEA34, lbl_801FEA38, lbl_801FEA3C;
+    extern f32 versusTestPlate1X, versusTestPlate1Y, versusTestPlate1Z, versusTestPlate1W, versusTestPlate1H;
+    extern f32 versusTestPlate2X, versusTestPlate2Y, versusTestPlate2Z, versusTestPlate2W, versusTestPlate2H;
     extern f32 lbl_80200DB4;
     f32 b[2];
     f32 a[3];
     if (arg0 != 0) {
-        a[0] = -lbl_801FEA2C;
-        a[1] = lbl_801FEA30;
-        a[2] = lbl_801FEA34;
-        b[0] = -lbl_801FEA38;
-        b[1] = lbl_801FEA3C;
+        a[0] = -versusTestPlate2X;
+        a[1] = versusTestPlate2Y;
+        a[2] = versusTestPlate2Z;
+        b[0] = -versusTestPlate2W;
+        b[1] = versusTestPlate2H;
     } else {
-        a[0] = -lbl_801FEA18;
-        a[1] = lbl_801FEA1C;
-        a[2] = lbl_801FEA20;
-        b[0] = -lbl_801FEA24;
-        b[1] = lbl_801FEA28;
+        a[0] = -versusTestPlate1X;
+        a[1] = versusTestPlate1Y;
+        a[2] = versusTestPlate1Z;
+        b[0] = -versusTestPlate1W;
+        b[1] = versusTestPlate1H;
     }
     primAddSprite(0x61, a, b, -1, 0x6A, 0x30000, 0, 0x214, lbl_80200DB4);
 }

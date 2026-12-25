@@ -86,20 +86,20 @@ typedef struct { char pad[0x12C]; u32 f12C; } Unk31AF4A;
 typedef struct { char pad0[0x120]; u32 f120; u32 f124; char pad1[0x8]; u32 f130; char pad2[0x138]; s32 f26C; s32 f270; } Unk31AF4B;
 s32 taskSendAll(s32 n);
 s32 sndRequest(s32, s32, s32, s32);
-extern char lbl_801AA480[];
+extern char btlHitWork[];
 typedef struct GStStage { u8 pad0[0x48]; struct F7Set *sets[2]; } GStStage;
 typedef struct GStRoom { u8 pad0[0x2C]; GStStage *stage; } GStRoom;
 typedef struct GStPlayer { u8 pad0[0x2E]; s16 unk2E; s16 unk30; s16 unk32; u8 pad34[0x13C]; } GStPlayer;
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; u8 pad58[0x4C]; GStPlayer players[4]; GStRoom *room; u8 pad668[0x24]; s32 f68C; } GSt;
-extern GSt lbl_801AAFF8;
-extern f32 *lbl_801FF46C;
+extern GSt gameWork;
+extern f32 *sinTable;
 extern s32 dbgPrintf(const char *, ...);
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA12C[];
+extern u8 sysWork[];
+extern s16 optionData[];
 void vecGetYaw(void *arg0);
-extern f32 *lbl_801FF46C;
-extern f32 *lbl_801FF46C;
-extern s16 lbl_801AA188[];
+extern f32 *sinTable;
+extern f32 *sinTable;
+extern s16 dbgOptions[];
 s32 taskSendAll(s32 arg0);
 s32 dbgPrintf(const char *fmt, ...);
 void modelMove(u8 *arg0, f32 *arg1);
@@ -114,8 +114,8 @@ void *colTestShape(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
 s32 colTestSet(void *list_, s32 arg1, s32 *a2);
 void chrRumble(void *arg0, int arg1, int arg2);
 extern s32 hitHasJoint();
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA188[];
+extern s16 optionData[];
+extern s16 dbgOptions[];
 extern s32 taskSendAll(s32);
 
 static inline F7Ent *getHitEnt(u8 *obj, s32 i) {
@@ -142,11 +142,11 @@ static inline u8 *getModel(u8 *obj) {
 
 /* Quarter-wave table lookups; the angle is in table steps. */
 static inline f32 Btl_Sin(s32 angle) {
-    return lbl_801FF46C[angle & 0x3FFF];
+    return sinTable[angle & 0x3FFF];
 }
 
 static inline f32 Btl_Cos(s32 angle) {
-    return lbl_801FF46C[(angle + 0x1000) & 0x3FFF];
+    return sinTable[(angle + 0x1000) & 0x3FFF];
 }
 
 /* The fighter fields that resolving a hit reads and writes. */
@@ -217,8 +217,8 @@ void hitSpeedUki(Fighter *a, Fighter *b) {
     b->unk1D8 = 0.9375f;
     b->unk1D4 = 0.0f;
     b->unk1C0 = -0.048828125f;
-    b->unk1BC = 1.015625 * -lbl_801FF46C[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
-    b->unk1C8 = 0.390625 * -lbl_801FF46C[((angle + 2) >> 2) & 0x3FFF];
+    b->unk1BC = 1.015625 * -sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+    b->unk1C8 = 0.390625 * -sinTable[((angle + 2) >> 2) & 0x3FFF];
     if ((a->flags20 & 0xF0) && (a->flags12C & 0x480000)) {
         b->unk1BC = 320.0f * b->unk1BC / 256.0f;
     }
@@ -236,7 +236,7 @@ void hitSpeedKoro(Fighter *a, Fighter *b) {
     b->unk1D4 = 0.0f;
     b->unk1C0 = -0.048828125f;
     idx = (idx + 2) >> 2;
-    b->unk1BC = 0.625 * -lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
+    b->unk1BC = 0.625 * -sinTable[(idx + 0x1000) & 0x3FFF];
     b->unk1BC = (4800.0f * b->unk1BC) / (f32)(b->unk81C + 0xFA0);
     b->unk1C8 = 0.0f;
 }
@@ -249,8 +249,8 @@ void hitSpeedButt(Fighter *a, Fighter *b) {
     b->unk1D8 = 0.9375f;
     b->unk1D4 = 0.0f;
     b->unk1C0 = -0.048828125f;
-    b->unk1BC = 1.25 * -lbl_801FF46C[(u16)(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
-    b->unk1C8 = 2.5 * -lbl_801FF46C[(u16)((angle + 2) >> 2) & 0x3FFF];
+    b->unk1BC = 1.25 * -sinTable[(u16)(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+    b->unk1C8 = 2.5 * -sinTable[(u16)((angle + 2) >> 2) & 0x3FFF];
     if (a->flags20 & 0xF0) {
         b->unk1C8 = b->unk1C8 - 2.5;
     }
@@ -267,8 +267,8 @@ void hitSpeedTata(Fighter *a, Fighter *b) {
     b->unk1D4 = 0.0f;
     b->unk1C0 = -0.048828125f;
     idx = (angle + 2) >> 2;
-    b->unk1BC = 1.25 * -lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
-    b->unk1C8 = 1.25 * -lbl_801FF46C[idx & 0x3FFF];
+    b->unk1BC = 1.25 * -sinTable[(idx + 0x1000) & 0x3FFF];
+    b->unk1C8 = 1.25 * -sinTable[idx & 0x3FFF];
     b->unk1BC = (4800.0f * b->unk1BC) / (f32)(b->unk81C + 0xFA0);
     b->unk1C8 = (4800.0f * b->unk1C8) / (f32)(b->unk81C + 0xFA0);
 }
@@ -433,7 +433,7 @@ s32 hitAddShape(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3) {
                 } else {
                     e->flags = 8;
                 }
-                e->ptr = lbl_801A8D78;
+                e->ptr = sysWork;
                 e->unkC = 0;
                 offset = e->offset;
                 offset[0] = arg3[0];
@@ -500,7 +500,7 @@ s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
                 if (idx2 >= 0) {
                     if (arg1 != 0) {
                         e->flags = 0x1004;
-                        e->ptr = lbl_801A8D78;
+                        e->ptr = sysWork;
                         e->unkC = 0;
                         offset = e->offset;
                         offset[0] = arg3[0];
@@ -520,7 +520,7 @@ s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
                         break;
                     } else {
                         e->flags = 0x20000008;
-                        e->ptr = lbl_801A8D78;
+                        e->ptr = sysWork;
                         e->unkC = idx2;
                         offset = e->offset;
                         offset[0] = arg3[0];
@@ -644,11 +644,11 @@ s32 hitTest(u8 *arg0, u8 *arg1, f32 *arg2) {
             continue;
         }
         if (e->flags & 0x1000) {
-            if (colTestShape((char *)set, i, 0x1000, 0, (LstHead *)(lbl_801AA480 + 0x18))) {
-                ((HitTimer *)lbl_801A8D78)->active = 1;
-                ((HitTimer *)lbl_801A8D78)->time = *(s32 *)(arg0 + 0x81C) / 20;
-                ((HitTimer *)lbl_801A8D78)->unk68 = 1;
-                if (((HitTimer *)lbl_801A8D78)->time != 0) {
+            if (colTestShape((char *)set, i, 0x1000, 0, (LstHead *)(btlHitWork + 0x18))) {
+                ((HitTimer *)sysWork)->active = 1;
+                ((HitTimer *)sysWork)->time = *(s32 *)(arg0 + 0x81C) / 20;
+                ((HitTimer *)sysWork)->unk68 = 1;
+                if (((HitTimer *)sysWork)->time != 0) {
                     taskSendAll(0x200);
                 }
             }
@@ -702,7 +702,7 @@ s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
         attack |= 0x80000;
         launch = 1;
     }
-    if (lbl_801AAFF8.f68C != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x400)) {
+    if (gameWork.f68C != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x400)) {
         attack |= 0x200020;
     }
     if ((hit & 0xF) == 4) {
@@ -1224,13 +1224,13 @@ static inline f64 Btl_Abs(f64 x) {
     return __fabs(x);
 }
 
-/* lbl_801AA480 */
+/* btlHitWork */
 typedef struct BtlHitWork {
     u8 pad0[0x18];
     LstHead hits;
 } BtlHitWork;
 
-/* lbl_801A8D78 */
+/* sysWork */
 typedef struct BtlHitInfo {
     u8 pad0[0x60];
     s32 unk60;
@@ -1255,11 +1255,11 @@ static inline f32 Btl_GetRootZ(u8 *p) {
 }
 
 static inline BtlHitInfo *Btl_GetHitInfo(void) {
-    return (BtlHitInfo *)lbl_801A8D78;
+    return (BtlHitInfo *)sysWork;
 }
 
 static inline LstHead *Btl_GetHits(void) {
-    return &((BtlHitWork *)lbl_801AA480)->hits;
+    return &((BtlHitWork *)btlHitWork)->hits;
 }
 
 static inline void BtlVec_Add(BtlVec *a, BtlVec *b, BtlVec *dst) {
@@ -1299,7 +1299,7 @@ static inline void BtlVec_NormalizeTo(BtlVec *src, BtlVec *dst) {
 /* Clears a body part's hit flag and looks its hits up again. */
 static inline void *Btl_FindHits(u8 *p, s32 part, s32 mask) {
     *(u32 *)(*(u8 **)(*(u8 **)(p + 0x150) + 0x3C) + (part << 6)) &= ~1;
-    return colTestShape(*(char **)(p + 0x150), part, mask, 0, (LstHead *)(lbl_801AA480 + 0x18));
+    return colTestShape(*(char **)(p + 0x150), part, mask, 0, (LstHead *)(btlHitWork + 0x18));
 }
 
 /* Btl_FindHits, with the work area that holds the hit list as an argument. */
@@ -1312,7 +1312,7 @@ static inline void *Btl_FindWorkHits(u8 *p, s32 part, s32 mask, BtlHitWork *work
 
 /* Sets the hit masks of both of the stage's hit sets. */
 static inline void Btl_SetStageHitMasks(s32 a, s32 b) {
-    GStRoom **room = &lbl_801AAFF8.room;
+    GStRoom **room = &gameWork.room;
 
     colSetChangeFlags((*room)->stage->sets[0], a, 0x4000);
     colSetChangeFlags((*room)->stage->sets[0], b, 0x8000);
@@ -1493,7 +1493,7 @@ void chrEnableCollision(u8 *arg0, s32 arg1) {
 }
 
 f32 bodyFindOverlap(char *arg0) {
-    extern char lbl_801AA480[];
+    extern char btlHitWork[];
     s32 i;
     s32 flags = 0;
     f32 max = 0.0f;
@@ -1505,13 +1505,13 @@ f32 bodyFindOverlap(char *arg0) {
         flags = 0x400;
     }
     for (i = 0; i < *(s32 *)(*(char **)(arg0 + 0x150) + 0x34); i++) {
-        if (colTestShape(*(char **)(arg0 + 0x150), i, 0x40, flags, (LstHead *)lbl_801AA480) != NULL) {
+        if (colTestShape(*(char **)(arg0 + 0x150), i, 0x40, flags, (LstHead *)btlHitWork) != NULL) {
             f32 d;
             char *other;
             *(u32 *)(arg0 + 0x124) |= 0x800000;
             other = *(char **)(arg0 + 0x38);
             *(u32 *)(other + 0x124) |= 0x800000;
-            d = colFindDeepest((LstHead *)lbl_801AA480, other);
+            d = colFindDeepest((LstHead *)btlHitWork, other);
             if (max < d) {
                 max = d;
             }
@@ -1650,8 +1650,8 @@ s32 wallPush(void *arg, f32 *v) {
         Btl_SetStageHitMasks(2, 3);
     }
     if (Btl_FindHits(p, 4, 2) != NULL) {
-        colSumPush((LstHead *)(lbl_801AA480 + 0x18));
-        info = (BtlHitInfo *)lbl_801A8D78;
+        colSumPush((LstHead *)(btlHitWork + 0x18));
+        info = (BtlHitInfo *)sysWork;
         if (!(Btl_Abs(info->hitDir.x) < BTL_VEC_EPSILON) || !(Btl_Abs(info->hitDir.z) < BTL_VEC_EPSILON)) {
             *(u32 *)(p + 0x134) |= 2;
         }
@@ -1673,33 +1673,33 @@ s32 wallPush(void *arg, f32 *v) {
         if (*(u32 *)(p + 0x120) & 0x80008000) {
             if (*(u32 *)(p + 0x120) & 0x4000000) {
                 if ((*(u32 *)p & 0x10) && (*(u32 *)p & 0x4000)) {
-                    *(s32 *)(lbl_801A8D78 + 0x60) = 1;
-                    *(s32 *)(lbl_801A8D78 + 0x64) = 1000;
-                    *(s32 *)(lbl_801A8D78 + 0x68) = 3;
+                    *(s32 *)(sysWork + 0x60) = 1;
+                    *(s32 *)(sysWork + 0x64) = 1000;
+                    *(s32 *)(sysWork + 0x68) = 3;
                     taskSendAll(0x200);
                 } else {
-                    *(s32 *)(lbl_801A8D78 + 0x60) = 1;
-                    *(s32 *)(lbl_801A8D78 + 0x64) = *(s32 *)(p + 0x81C) / 20;
-                    *(s32 *)(lbl_801A8D78 + 0x68) = 2;
-                    if (*(s32 *)(lbl_801A8D78 + 0x64) < 5) {
-                        *(s32 *)(lbl_801A8D78 + 0x64) = 5;
+                    *(s32 *)(sysWork + 0x60) = 1;
+                    *(s32 *)(sysWork + 0x64) = *(s32 *)(p + 0x81C) / 20;
+                    *(s32 *)(sysWork + 0x68) = 2;
+                    if (*(s32 *)(sysWork + 0x64) < 5) {
+                        *(s32 *)(sysWork + 0x64) = 5;
                     }
                     taskSendAll(0x200);
                 }
             } else if (*(u32 *)(p + 0x120) & 0x800) {
                 len = PSVECMag(p + 0x1FC);
-                *(s32 *)(lbl_801A8D78 + 0x60) = 1;
-                *(s32 *)(lbl_801A8D78 + 0x64) = 0.01f * (*(s32 *)(p + 0x81C) * len);
-                *(s32 *)(lbl_801A8D78 + 0x68) = 1;
-                if (*(s32 *)(lbl_801A8D78 + 0x64) != 0) {
+                *(s32 *)(sysWork + 0x60) = 1;
+                *(s32 *)(sysWork + 0x64) = 0.01f * (*(s32 *)(p + 0x81C) * len);
+                *(s32 *)(sysWork + 0x68) = 1;
+                if (*(s32 *)(sysWork + 0x64) != 0) {
                     taskSendAll(0x200);
                 }
             } else {
                 len = PSVECMag(p + 0x1FC);
-                *(s32 *)(lbl_801A8D78 + 0x60) = 1;
-                *(s32 *)(lbl_801A8D78 + 0x64) = 0.01f * (*(s32 *)(p + 0x81C) * len);
-                *(s32 *)(lbl_801A8D78 + 0x68) = 0;
-                if (*(s32 *)(lbl_801A8D78 + 0x64) != 0) {
+                *(s32 *)(sysWork + 0x60) = 1;
+                *(s32 *)(sysWork + 0x64) = 0.01f * (*(s32 *)(p + 0x81C) * len);
+                *(s32 *)(sysWork + 0x68) = 0;
+                if (*(s32 *)(sysWork + 0x64) != 0) {
                     taskSendAll(0x200);
                 }
             }
@@ -1716,10 +1716,10 @@ s32 wallPush(void *arg, f32 *v) {
         last = 4;
     }
     for (; part < last; part++) {
-        info = (BtlHitInfo *)lbl_801A8D78;
+        info = (BtlHitInfo *)sysWork;
         hitDir = &info->hitDir;
         if (Btl_FindHits(p, part, 2) != NULL) {
-            colSumPush((LstHead *)(lbl_801AA480 + 0x18));
+            colSumPush((LstHead *)(btlHitWork + 0x18));
             info->hitDir.y = 0.0f;
             if (!(__fabs(hitDir->x) < BTL_VEC_EPSILON) || !(__fabs(info->hitDir.z) < BTL_VEC_EPSILON)) {
                 len = PSVECMag(hitDir);
@@ -1795,9 +1795,9 @@ s32 wallPushRingOut(void *arg) {
     pushVec->x = 0.0f;
     pushVec->y = 0.0f;
     pushVec->z = 0.0f;
-    work = (BtlHitWork *)lbl_801AA480;
+    work = (BtlHitWork *)btlHitWork;
     for (i = 0; i < 1; i++) {
-        info = (BtlHitInfo *)lbl_801A8D78;
+        info = (BtlHitInfo *)sysWork;
         hitDir = &info->hitDir;
         if (Btl_FindWorkHits(p, i, 4, work) == NULL) {
             continue;
@@ -1890,7 +1890,7 @@ void wallUpdate(void *a_, s32 arg1) {
     a->flags134 &= ~7;
     b->flags124 &= ~0x1000000;
     b->flags134 &= ~7;
-    if (*(u32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x2C) != 0) {
+    if (*(u32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x2C) != 0) {
         r31 = 0;
         r30 = 0;
         v1[0] = 0.0f;
@@ -2009,19 +2009,19 @@ void chrDrawCollision(u8 *arg0) {
     s32 var_r31 = 0;
     s32 mode = *(s32 *)(arg0 + 4);
 
-    if (mode == 0) var_r31 = lbl_801AA188[0xE];
-    if (mode == 1) var_r31 = lbl_801AA188[0xF];
-    if (mode == 2) var_r31 = lbl_801AA188[0x10];
-    if (mode == 3) var_r31 = lbl_801AA188[0x11];
+    if (mode == 0) var_r31 = dbgOptions[0xE];
+    if (mode == 1) var_r31 = dbgOptions[0xF];
+    if (mode == 2) var_r31 = dbgOptions[0x10];
+    if (mode == 3) var_r31 = dbgOptions[0x11];
     if (mode == 0) {
-        if (lbl_801AA188[0x18] & 1) {
-            colListDraw(2, 0, 0x408080C8, (LstHead *)(lbl_801AA480 + 0x18));
+        if (dbgOptions[0x18] & 1) {
+            colListDraw(2, 0, 0x408080C8, (LstHead *)(btlHitWork + 0x18));
         }
-        if (lbl_801AA188[0x18] & 2) {
-            colListDraw(0x1000, 0, 0x808040C8, (LstHead *)(lbl_801AA480 + 0x18));
+        if (dbgOptions[0x18] & 2) {
+            colListDraw(0x1000, 0, 0x808040C8, (LstHead *)(btlHitWork + 0x18));
         }
-        if (lbl_801AA188[0x18] & 4) {
-            colListDraw(4, 0, 0x808080C8, (LstHead *)(lbl_801AA480 + 0x18));
+        if (dbgOptions[0x18] & 4) {
+            colListDraw(4, 0, 0x808080C8, (LstHead *)(btlHitWork + 0x18));
         }
     }
     if (var_r31 != 0) {
@@ -2066,7 +2066,7 @@ void lifeReset(u8 *p, s32 mode) {
     switch (mode) {
     case 0:
         *(s32 *)(p + 0x260) = 0x1E00;
-        if (lbl_801AAFF8.f10 == 4) {
+        if (gameWork.f10 == 4) {
             *(s32 *)(p + 0x260) = 0x3BFF;
         }
     case 1:
@@ -2074,18 +2074,18 @@ void lifeReset(u8 *p, s32 mode) {
         *(s32 *)(p + 0x240) = 0;
         *(s32 *)(p + 0x23C) = 0;
         *(s32 *)(p + 0x244) = 0;
-        v = lbl_801AAFF8.players[*(s32 *)(p + 4)].unk2E;
+        v = gameWork.players[*(s32 *)(p + 4)].unk2E;
         if (v != 0) {
             *(s32 *)(p + 0x240) = v;
             *(s32 *)(p + 0x23C) = v;
             *(s32 *)(p + 0x244) = v;
-            lbl_801AAFF8.players[*(s32 *)(p + 4)].unk2E = 0;
+            gameWork.players[*(s32 *)(p + 4)].unk2E = 0;
         }
-        if (lbl_801AAFF8.f10 == 8 || lbl_801AAFF8.f10 == 9) {
-            *(s32 *)(p + 0x20) = lbl_801AAFF8.players[*(s32 *)(p + 4)].unk30;
-            *(s32 *)(p + 0x260) = lbl_801AAFF8.players[*(s32 *)(p + 4)].unk32;
-            lbl_801AAFF8.players[*(s32 *)(p + 4)].unk30 = 0;
-            lbl_801AAFF8.players[*(s32 *)(p + 4)].unk32 = 0x1E00;
+        if (gameWork.f10 == 8 || gameWork.f10 == 9) {
+            *(s32 *)(p + 0x20) = gameWork.players[*(s32 *)(p + 4)].unk30;
+            *(s32 *)(p + 0x260) = gameWork.players[*(s32 *)(p + 4)].unk32;
+            gameWork.players[*(s32 *)(p + 4)].unk30 = 0;
+            gameWork.players[*(s32 *)(p + 4)].unk32 = 0x1E00;
         }
         *(s32 *)(p + 0x250) = *(s32 *)(p + 0x250) * mul / 100;
         if (*(s32 *)(p + 0x260) == -1) {
@@ -2104,10 +2104,10 @@ void lifeReset(u8 *p, s32 mode) {
         *(u32 *)(p + 0x124) |= 0x200000;
         break;
     }
-    if (lbl_801AAFF8.f68C != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x800)) {
+    if (gameWork.f68C != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x800)) {
         *(s32 *)(p + 0x260) = -2;
     }
-    if (lbl_801AAFF8.f68C != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x3000)) {
+    if (gameWork.f68C != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x3000)) {
         *(s32 *)(p + 0x260) = 0x3BFF;
     }
 }

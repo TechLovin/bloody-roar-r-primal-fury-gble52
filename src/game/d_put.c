@@ -203,22 +203,22 @@ static inline void EffVecCopy(f32 *dst, f32 *src) {
 }
 
 static inline void Q800AB8D0_append(Obj800AB8D0 *o) {
-    extern Q800AB8D0 *lbl_801FF70C;
-    if (lbl_801FF70C != NULL && o != NULL) {
-        if (lbl_801FF70C->flags & 1) {
-            if (lbl_801FF70C->shead != NULL) {
-                *(Obj800AB8D0 **)lbl_801FF70C->stail = o;
-                lbl_801FF70C->stail = o;
+    extern Q800AB8D0 *primCur;
+    if (primCur != NULL && o != NULL) {
+        if (primCur->flags & 1) {
+            if (primCur->shead != NULL) {
+                *(Obj800AB8D0 **)primCur->stail = o;
+                primCur->stail = o;
             } else {
-                lbl_801FF70C->stail = o;
-                lbl_801FF70C->shead = o;
+                primCur->stail = o;
+                primCur->shead = o;
             }
-        } else if (lbl_801FF70C->head != NULL) {
-            *(Obj800AB8D0 **)lbl_801FF70C->tail = o;
-            lbl_801FF70C->tail = o;
+        } else if (primCur->head != NULL) {
+            *(Obj800AB8D0 **)primCur->tail = o;
+            primCur->tail = o;
         } else {
-            lbl_801FF70C->tail = o;
-            lbl_801FF70C->head = o;
+            primCur->tail = o;
+            primCur->head = o;
         }
     }
 }
@@ -274,18 +274,18 @@ static inline u32 IdTable800A_find(IdTable800A *t, u16 id) {
     return ret;
 }
 
-extern f32 *lbl_801FF46C;
+extern f32 *sinTable;
 
 static inline f32 sinDeg(s32 deg) {
-    return lbl_801FF46C[(((s32)(182.04445f * deg) + 2) >> 2) & 0x3FFF];
+    return sinTable[(((s32)(182.04445f * deg) + 2) >> 2) & 0x3FFF];
 }
 
 static inline f32 cosDeg(s32 deg) {
-    return lbl_801FF46C[((((s32)(182.04445f * deg) + 2) >> 2) + 0x1000) & 0x3FFF];
+    return sinTable[((((s32)(182.04445f * deg) + 2) >> 2) + 0x1000) & 0x3FFF];
 }
 
-#define SIN_DEG(deg) (lbl_801FF46C[(((s32)(182.04445f * (deg)) + 2) >> 2) & 0x3FFF])
-#define COS_DEG(deg) (lbl_801FF46C[((((s32)(182.04445f * (deg)) + 2) >> 2) + 0x1000) & 0x3FFF])
+#define SIN_DEG(deg) (sinTable[(((s32)(182.04445f * (deg)) + 2) >> 2) & 0x3FFF])
+#define COS_DEG(deg) (sinTable[((((s32)(182.04445f * (deg)) + 2) >> 2) + 0x1000) & 0x3FFF])
 
 static inline void projectPoint(void *mtx, f32 x, f32 y, f32 z, f32 *sx, f32 *sy, f32 *sz) {
     void GXGetProjectionv(void *);
@@ -381,32 +381,32 @@ static inline void setVtxDescList(s32 *list) {
 }
 
 static inline void EffListAppend(void *arg0) {
-    extern EffList *lbl_801FF70C;
+    extern EffList *primCur;
     EffNode *node = arg0;
-    if (lbl_801FF70C != NULL && node != NULL) {
-        if (lbl_801FF70C->flags & 1) {
-            if (lbl_801FF70C->head1 != NULL) {
-                lbl_801FF70C->tail1->next = node;
-                lbl_801FF70C->tail1 = node;
+    if (primCur != NULL && node != NULL) {
+        if (primCur->flags & 1) {
+            if (primCur->head1 != NULL) {
+                primCur->tail1->next = node;
+                primCur->tail1 = node;
             } else {
-                lbl_801FF70C->tail1 = node;
-                lbl_801FF70C->head1 = node;
+                primCur->tail1 = node;
+                primCur->head1 = node;
             }
         } else {
-            if (lbl_801FF70C->head0 != NULL) {
-                lbl_801FF70C->tail0->next = node;
-                lbl_801FF70C->tail0 = node;
+            if (primCur->head0 != NULL) {
+                primCur->tail0->next = node;
+                primCur->tail0 = node;
             } else {
-                lbl_801FF70C->tail0 = node;
-                lbl_801FF70C->head0 = node;
+                primCur->tail0 = node;
+                primCur->head0 = node;
             }
         }
     }
 }
 
 static inline s32 effUsesSecondList(void) {
-    extern EffList *lbl_801FF70C;
-    return lbl_801FF70C != NULL ? (lbl_801FF70C->flags & 1) : 0;
+    extern EffList *primCur;
+    return primCur != NULL ? (primCur->flags & 1) : 0;
 }
 
 static inline void effLineSetup(u8 prev) {
@@ -530,20 +530,20 @@ extern void gobjSetObj(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern s32 txgLoad(s32, s32);
 extern s32 texIdSet(s32, s32);
-extern f32 *lbl_801FF46C;
+extern f32 *sinTable;
 extern void strcpy(void *, u32 *);
 extern s32 strlen(const char *);
-extern char lbl_801A8760[];
+extern char mainHeap[];
 extern int heapAlloc();
 s32 *taskCreate(s32, void *, s32);
 typedef struct { f32 x, y, z; } Vec3_;
-extern u8 lbl_801A8D78[];
+extern u8 sysWork[];
 extern void PSMTXIdentity(void *);
 extern void __assert(void *, int, void *);
 extern void PSMTXCopy(void *, void *);
-extern f32 *lbl_801FF46C;
-extern f32 *lbl_801FF46C;
-extern u8 lbl_801FAEA0[];
+extern f32 *sinTable;
+extern f32 *sinTable;
+extern u8 HSD_VIData[];
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
@@ -573,7 +573,7 @@ void textPutFlagsAnd(u32);
 void PSVECScale(void *, void *, f32);
 void HSD_CObjSetupViewingMtx(void *);
 extern void *HSD_CObjGetViewingMtxPtr();
-extern u8 lbl_8020000B;
+extern u8 gobjKindCObj;
 extern void strcpy(void *, u32 *);
 extern s32 txgLoad(s32, s32);
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
@@ -586,7 +586,7 @@ void dbgDrawAxes(void *, void *, f32);
 extern s32 *taskCreate(s32, void *, s32);
 void drawInit(s32 arg0, s32 arg1) {
     extern char lbl_80196940[];
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     extern char lbl_801AEEC0[];
     extern void objListClear(void);
     extern s32 heapAlloc(void *, s32);
@@ -614,7 +614,7 @@ void drawInit(s32 arg0, s32 arg1) {
     s32 i;
     s32 t;
     objListClear();
-    t = heapAlloc(lbl_801A8760, 0x40000);
+    t = heapAlloc(mainHeap, 0x40000);
     *(s32 *)(h + 0x68) = t;
     *(s32 *)(h + 0x64) = t;
     *(s32 *)(h + 0x6C) = 0;
@@ -670,7 +670,7 @@ void drawInit(s32 arg0, s32 arg1) {
 void drawFrameReset(void) {
     extern s32 lbl_801AEEC0[];
     extern s32 lbl_80196AF4[];
-    extern s32 lbl_801FF708;
+    extern s32 spriteListCur;
     extern void spriteClearLayers(void);
     extern void textReset(void);
     extern void primClear(void);
@@ -679,7 +679,7 @@ void drawFrameReset(void) {
     lbl_801AEEC0[0x1C] = 0;
     spriteClearLayers();
     textReset();
-    lbl_801FF708 = 0;
+    spriteListCur = 0;
     primClear();
     lbl_80196AF4[3] = 0;
 }
@@ -697,7 +697,7 @@ void drawExit(void) {
     s32 *b = lbl_80196940;
     s32 i;
     if (sEffHeap.base != NULL) {
-        heapFree(lbl_801A8760, (s32)sEffHeap.base);
+        heapFree(mainHeap, (s32)sEffHeap.base);
     }
     sEffHeap.base = sEffHeap.cur = NULL;
     sEffHeap.used = 0;
@@ -810,7 +810,7 @@ void texSetTevYuv(void) {
     lbl_801FF700 |= 0x20;
 }
 
-extern u8 lbl_801AEF60[];
+extern u8 texRippleData[];
 extern f32 lbl_80201140, lbl_80201144, lbl_80201148, lbl_8020114C, lbl_80201160, lbl_80201164, lbl_80201168, lbl_8020116C;
 extern f64 lbl_80201150, lbl_80201158;
 void texMakeRipple(u8 arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
@@ -839,20 +839,20 @@ void texMakeRipple(u8 arg0, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
                 dist = 0.1f * inv;
             }
             s = sin(dist * farg1 + farg0);
-            p = &lbl_801AEF60[(((y >> 2) << 8) | (((y & 3) << 2) | (((x >> 2) << 4) | (x & 3)))) * 2];
+            p = &texRippleData[(((y >> 2) << 8) | (((y & 3) << 2) | (((x >> 2) << 4) | (x & 3)))) * 2];
             p[0] = (s8)(128.0f + 127.0f * (farg2 * (fx * s)));
             p[1] = (s8)(128.0f + 127.0f * (farg2 * (fy * s)));
         }
     }
-    DCFlushRange(lbl_801AEF60, 0x1E00);
+    DCFlushRange(texRippleData, 0x1E00);
 }
 
 void texSetIndirect(s32 arg0) {
     extern char lbl_801AEEC0[];
     extern char lbl_80196940[];
-    extern u8 lbl_801A8D78[];
+    extern u8 sysWork[];
     extern s32 lbl_801FF700;
-    extern f32 lbl_801FF72C;
+    extern f32 texRipplePhase;
     extern u32 lbl_801FF730;
     extern f32 lbl_80201178, lbl_8020117C;
     extern void texMakeRipple(s32, f32, f32, f32, f32);
@@ -879,7 +879,7 @@ void texSetIndirect(s32 arg0) {
     GXInitTexObjLOD(a + 0x74, 1, 1, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
     GXLoadTexObj(a + 0x74, 1);
     p = (f32 *)(b + 0x384);
-    texMakeRipple((s32) *(f32 *)(b + 0x348), lbl_801FF72C, *(f32 *)(b + 0x370), *p, *(f32 *)(b + 0x3AC));
+    texMakeRipple((s32) *(f32 *)(b + 0x348), texRipplePhase, *(f32 *)(b + 0x370), *p, *(f32 *)(b + 0x3AC));
     GXSetNumIndStages(1);
     GXSetIndTexOrder(0, 0, 1);
     GXSetIndTexCoordScale(0, 3, 3);
@@ -902,8 +902,8 @@ void texSetIndirect(s32 arg0) {
         PSMTXIdentity(m);
     }
     GXLoadTexMtxImm(m, 0x1E, 0);
-    lbl_801FF72C -= 0.06f;
-    if ((*(u32 *)(lbl_801A8D78 + 0x34) >> 2) & 1) {
+    texRipplePhase -= 0.06f;
+    if ((*(u32 *)(sysWork + 0x34) >> 2) & 1) {
         if (lbl_801FF730 & 1) {
             *p = *p + *(f32 *)(b + 0x390);
             if (lbl_8020114C != *(f32 *)(b + 0x38C) && *p > *(f32 *)(b + 0x38C)) {
@@ -1101,8 +1101,8 @@ s32 texIdGetTexture(u16 arg0, u32 arg1) {
     return 0;
 }
 
-extern void *lbl_801FF734;
-extern void *lbl_801FF738;
+extern void *drawScreenTex565;
+extern void *drawScreenTexI4;
 extern void *GXGetTexBufferSize();
 extern void GXSetTexCopySrc();
 extern void GXSetTexCopyDst();
@@ -1111,7 +1111,7 @@ extern void GXPixModeSync();
 /* Allocates a 640x480 texture buffer of the given format. */
 static inline void allocTexTo(void **tex, s32 format) {
     s32 size = (s32)GXGetTexBufferSize(0x280, 0x1E0, format, 0, 0);
-    *tex = (void *)heapAlloc(lbl_801A8760, size);
+    *tex = (void *)heapAlloc(mainHeap, size);
 }
 
 /* Copies the EFB to a 640x480 texture. */
@@ -1125,7 +1125,7 @@ static inline void copyScreenTex(void **tex, s32 format) {
 
 static inline void freeScreenTex(void **tex) {
     if (*tex != 0) {
-        heapFree(lbl_801A8760, (s32)*tex);
+        heapFree(mainHeap, (s32)*tex);
         *tex = 0;
     }
 }
@@ -1135,32 +1135,32 @@ void *drawScreenCopy(s32 arg0) {
     switch (arg0) {
     case 0:
     case 4:
-        allocTexTo(&lbl_801FF734, 4);
-        allocTexTo(&lbl_801FF738, 0);
+        allocTexTo(&drawScreenTex565, 4);
+        allocTexTo(&drawScreenTexI4, 0);
         break;
     case 6:
     case 7:
-        copyScreenTex(&lbl_801FF734, 4);
-        ret = lbl_801FF734;
+        copyScreenTex(&drawScreenTex565, 4);
+        ret = drawScreenTex565;
         break;
     case 8:
-        copyScreenTex(&lbl_801FF738, 0);
-        ret = lbl_801FF738;
+        copyScreenTex(&drawScreenTexI4, 0);
+        ret = drawScreenTexI4;
         break;
     case 9:
         GXPixModeSync();
         break;
     case 10:
     case 11:
-        ret = lbl_801FF734;
+        ret = drawScreenTex565;
         break;
     case 12:
-        ret = lbl_801FF738;
+        ret = drawScreenTexI4;
         break;
     case 14:
     case 15:
-        freeScreenTex(&lbl_801FF734);
-        freeScreenTex(&lbl_801FF738);
+        freeScreenTex(&drawScreenTex565);
+        freeScreenTex(&drawScreenTexI4);
         break;
     }
     return ret;
@@ -1304,8 +1304,8 @@ void texIdTableInit(S800A58DC *p, u16 n) {
     s32 pad[4];
     p->unk0 = n;
     p->unk2 = 0;
-    p->unk4 = (void *)heapAlloc(lbl_801A8760, n << 2);
-    p->unk8 = (void *)heapAlloc(lbl_801A8760, n << 1);
+    p->unk4 = (void *)heapAlloc(mainHeap, n << 2);
+    p->unk8 = (void *)heapAlloc(mainHeap, n << 1);
     p->unk2C = 0;
     *(s32 *)&p->unkC = 0;
     p->unk30 = 0;
@@ -1325,10 +1325,10 @@ void texIdTableInit(S800A58DC *p, u16 n) {
 }
 
 void texIdTableFree(u8 *p) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     extern void heapFree(void *, s32);
-    heapFree(lbl_801A8760, *(s32 *)(p + 4));
-    heapFree(lbl_801A8760, *(s32 *)(p + 8));
+    heapFree(mainHeap, *(s32 *)(p + 4));
+    heapFree(mainHeap, *(s32 *)(p + 8));
     *(u16 *)(p + 0) = 0;
     *(u16 *)(p + 2) = 0;
     *(s32 *)(p + 4) = 0;
@@ -1418,11 +1418,11 @@ void fn_800A5C18(void) {
 }
 
 u8 *spriteAlloc(u32 arg0, u32 arg1) {
-    extern u8 lbl_801A8D78[];
+    extern u8 sysWork[];
     extern f32 lbl_80201160;
     extern f32 lbl_8020114C;
     Ent800A5C *e;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
+    if (*(u32 *)(sysWork + 0x3C) != 0) {
         return NULL;
     }
     if (arg0 > 7) {
@@ -1485,31 +1485,31 @@ void spriteClearLayers(void) {
 }
 
 void spriteBegin(s32 arg0, s32 arg1) {
-    extern u8 *lbl_801FF704;
-    lbl_801FF704 = spriteAlloc(arg1, 0);
-    if (lbl_801FF704 != NULL) {
-        *(u16 *)(lbl_801FF704 + 0xE) = arg0;
+    extern u8 *spriteCur;
+    spriteCur = spriteAlloc(arg1, 0);
+    if (spriteCur != NULL) {
+        *(u16 *)(spriteCur + 0xE) = arg0;
     }
-    if (lbl_801FF704 != NULL) {
-        *(s16 *)(lbl_801FF704 + 4) = 0;
+    if (spriteCur != NULL) {
+        *(s16 *)(spriteCur + 4) = 0;
     }
 }
 
 extern u8 *spriteAlloc(u32, u32);
 void spriteBeginCentered(s16 arg0, s32 arg1) {
-    extern u8 *lbl_801FF704;
-    lbl_801FF704 = spriteAlloc(arg1, 0);
-    if (lbl_801FF704 != NULL) {
-        *(s16 *)(lbl_801FF704 + 0xE) = arg0;
+    extern u8 *spriteCur;
+    spriteCur = spriteAlloc(arg1, 0);
+    if (spriteCur != NULL) {
+        *(s16 *)(spriteCur + 0xE) = arg0;
     }
-    if (lbl_801FF704 != NULL) {
-        *(s16 *)(lbl_801FF704 + 4) = 0x100;
+    if (spriteCur != NULL) {
+        *(s16 *)(spriteCur + 4) = 0x100;
     }
 }
 
 void spriteCurSetTex(s8 a, s8 b, s8 c) {
-    extern Unk800A5 *lbl_801FF704;
-    Unk800A5 *p = lbl_801FF704;
+    extern Unk800A5 *spriteCur;
+    Unk800A5 *p = spriteCur;
     if (p != NULL) {
         p->unk1D = a;
         p->unk1E = b;
@@ -1518,36 +1518,36 @@ void spriteCurSetTex(s8 a, s8 b, s8 c) {
 }
 
 void spriteCurSetFlags(s16 a) {
-    extern Unk800A5 *lbl_801FF704;
-    if (lbl_801FF704 != NULL) {
-        lbl_801FF704->flags = a;
+    extern Unk800A5 *spriteCur;
+    if (spriteCur != NULL) {
+        spriteCur->flags = a;
     }
 }
 
 void spriteCurFlagsAnd(s32 a) {
-    extern Unk800A5 *lbl_801FF704;
-    if (lbl_801FF704 != NULL) {
-        lbl_801FF704->flags &= a;
+    extern Unk800A5 *spriteCur;
+    if (spriteCur != NULL) {
+        spriteCur->flags &= a;
     }
 }
 
 void spriteCurFlagsOr(s32 a) {
-    extern Unk800A5 *lbl_801FF704;
-    if (lbl_801FF704 != NULL) {
-        lbl_801FF704->flags |= a;
+    extern Unk800A5 *spriteCur;
+    if (spriteCur != NULL) {
+        spriteCur->flags |= a;
     }
 }
 
 void spriteCurSetTexFlags(s8 arg0) {
-    extern void *lbl_801FF704;
-    if (lbl_801FF704 != NULL) {
-        *(s8 *)((u8 *)lbl_801FF704 + 7) = arg0;
+    extern void *spriteCur;
+    if (spriteCur != NULL) {
+        *(s8 *)((u8 *)spriteCur + 7) = arg0;
     }
 }
 
 void spriteCurSetPos(s16 arg0, s16 arg1) {
-    extern u8 *lbl_801FF704;
-    u8 *p = lbl_801FF704;
+    extern u8 *spriteCur;
+    u8 *p = spriteCur;
     if (p != NULL) {
         *(s16 *)(p + 8) = arg0;
         *(s16 *)(p + 0xA) = arg1;
@@ -1555,15 +1555,15 @@ void spriteCurSetPos(s16 arg0, s16 arg1) {
 }
 
 void spriteCurSetZ(s16 arg0) {
-    extern void *lbl_801FF704;
-    if (lbl_801FF704 != NULL) {
-        *(s16 *)((u8 *)lbl_801FF704 + 0xC) = arg0;
+    extern void *spriteCur;
+    if (spriteCur != NULL) {
+        *(s16 *)((u8 *)spriteCur + 0xC) = arg0;
     }
 }
 
 void spriteCurSetSize(s16 arg0, s16 arg1) {
-    extern u8 *lbl_801FF704;
-    u8 *p = lbl_801FF704;
+    extern u8 *spriteCur;
+    u8 *p = spriteCur;
     if (p != NULL) {
         *(s16 *)(p + 0x10) = arg0;
         *(s16 *)(p + 0x12) = arg1;
@@ -1571,15 +1571,15 @@ void spriteCurSetSize(s16 arg0, s16 arg1) {
 }
 
 void spriteCurSetColor(s32 arg0) {
-    extern void *lbl_801FF704;
-    if (lbl_801FF704 != NULL) {
-        *(s32 *)((u8 *)lbl_801FF704 + 0x14) = arg0;
+    extern void *spriteCur;
+    if (spriteCur != NULL) {
+        *(s32 *)((u8 *)spriteCur + 0x14) = arg0;
     }
 }
 
 void spriteCurSetRGB(u8 arg0, u8 arg1, u8 arg2) {
-    extern UnkObj800A6 *lbl_801FF704;
-    UnkObj800A6 *o = lbl_801FF704;
+    extern UnkObj800A6 *spriteCur;
+    UnkObj800A6 *o = spriteCur;
     if (o != NULL) {
         u32 c = o->color;
         o->color = (arg0 << 24) | (arg1 << 16) | (arg2 << 8) | (c & 0xFF);
@@ -1587,8 +1587,8 @@ void spriteCurSetRGB(u8 arg0, u8 arg1, u8 arg2) {
 }
 
 void spriteCurSetAlpha(u8 arg0) {
-    extern UnkObj800A6 *lbl_801FF704;
-    UnkObj800A6 *o = lbl_801FF704;
+    extern UnkObj800A6 *spriteCur;
+    UnkObj800A6 *o = spriteCur;
     if (o != NULL) {
         u32 c = o->color;
         o->color = (c & ~0xFF) | arg0;
@@ -1596,42 +1596,42 @@ void spriteCurSetAlpha(u8 arg0) {
 }
 
 void spriteCurSetScale(f32 farg0) {
-    extern void *lbl_801FF704;
-    if (lbl_801FF704 != NULL) {
-        *(f32 *)((u8 *)lbl_801FF704 + 0x20) = farg0;
+    extern void *spriteCur;
+    if (spriteCur != NULL) {
+        *(f32 *)((u8 *)spriteCur + 0x20) = farg0;
     }
 }
 
 void spriteCurSetRotZ(f32 farg0) {
-    extern u8 *lbl_801FF704;
-    if (lbl_801FF704 != NULL) {
-        *(f32 *)(lbl_801FF704 + 0x2C) = farg0;
+    extern u8 *spriteCur;
+    if (spriteCur != NULL) {
+        *(f32 *)(spriteCur + 0x2C) = farg0;
     }
-    if (lbl_801FF704 != NULL) {
-        *(u16 *)(lbl_801FF704 + 4) |= 0x800;
+    if (spriteCur != NULL) {
+        *(u16 *)(spriteCur + 4) |= 0x800;
     }
 }
 
 void spriteCurSetRot(s32 arg0, f32 farg0) {
-    extern u8 *lbl_801FF704;
-    if (lbl_801FF704 != NULL) {
-        *(u16 *)(lbl_801FF704 + 4) |= arg0;
+    extern u8 *spriteCur;
+    if (spriteCur != NULL) {
+        *(u16 *)(spriteCur + 4) |= arg0;
     }
-    if ((arg0 & 0x200) && lbl_801FF704 != NULL) {
-        *(f32 *)(lbl_801FF704 + 0x24) = farg0;
+    if ((arg0 & 0x200) && spriteCur != NULL) {
+        *(f32 *)(spriteCur + 0x24) = farg0;
     }
-    if ((arg0 & 0x400) && lbl_801FF704 != NULL) {
-        *(f32 *)(lbl_801FF704 + 0x28) = farg0;
+    if ((arg0 & 0x400) && spriteCur != NULL) {
+        *(f32 *)(spriteCur + 0x28) = farg0;
     }
-    if ((arg0 & 0x800) && lbl_801FF704 != NULL) {
-        *(f32 *)(lbl_801FF704 + 0x2C) = farg0;
+    if ((arg0 & 0x800) && spriteCur != NULL) {
+        *(f32 *)(spriteCur + 0x2C) = farg0;
     }
 }
 
 void spriteCurSetUV(f32 *arg0) {
-    extern u8 *lbl_801FF704;
+    extern u8 *spriteCur;
     void *frameHeapAlloc(s32, s32);
-    u8 *p = lbl_801FF704;
+    u8 *p = spriteCur;
     f32 pad[2];
     if (p != NULL) {
         if (*(u16 *)(p + 4) & 0x2000) {
@@ -1653,8 +1653,8 @@ void spriteCurSetUV(f32 *arg0) {
 }
 
 void spriteCurClear(void) {
-    extern s32 lbl_801FF704;
-    lbl_801FF704 = 0;
+    extern s32 spriteCur;
+    spriteCur = 0;
 }
 
 void spriteDraw(void *arg0, u32 arg1) {
@@ -1775,20 +1775,20 @@ void spriteDraw(void *arg0, u32 arg1) {
 }
 
 void textInit(void) {
-    extern s32 lbl_801FF710;
-    lbl_801FF710 = 0;
+    extern s32 textCur;
+    textCur = 0;
 }
 
 void textExit(void) {
-    extern s32 lbl_801FF710;
-    lbl_801FF710 = 0;
+    extern s32 textCur;
+    textCur = 0;
 }
 
 void textPutEnd(void);
 void textReset(void) {
-    extern SndObj *lbl_801FF710;
-    #define P ((S800A58DC *)lbl_801FF710)
-    if (lbl_801FF710 != NULL) {
+    extern SndObj *textCur;
+    #define P ((S800A58DC *)textCur)
+    if (textCur != NULL) {
         P->unk2C = P->unk28;
         P->unkC = *(f32 *)&P->unk14;
         P->unk10 = *(f32 *)&P->unk18;
@@ -1799,8 +1799,8 @@ void textReset(void) {
 }
 
 void textDefineFont(u8 arg0, s32 arg1, u32 arg2, s32 arg3) {
-    extern SndObj *lbl_801FF710;
-    if (lbl_801FF710 != NULL) {
+    extern SndObj *textCur;
+    if (textCur != NULL) {
         u8 perRow;
         if (arg0 >= 2) {
             arg0 = 0;
@@ -1816,50 +1816,50 @@ void textDefineFont(u8 arg0, s32 arg1, u32 arg2, s32 arg3) {
 }
 
 /* the text object being written or drawn */
-extern S800B0598 *lbl_801FF710;
+extern S800B0598 *textCur;
 
 void textFlagsAnd(u32 arg0) {
-    if (lbl_801FF710 != NULL) {
-        if (lbl_801FF710->flags & 0x30) {
-            lbl_801FF710->flags &= arg0;
-            if (!(lbl_801FF710->flags & 0x30)) {
-                textSetFont(lbl_801FF710->c4F);
+    if (textCur != NULL) {
+        if (textCur->flags & 0x30) {
+            textCur->flags &= arg0;
+            if (!(textCur->flags & 0x30)) {
+                textSetFont(textCur->c4F);
             }
         } else {
-            lbl_801FF710->flags &= arg0;
+            textCur->flags &= arg0;
         }
     }
 }
 
 void textFlagsOr(u32 arg0) {
-    extern SndObj *lbl_801FF710;
-    if (lbl_801FF710 != NULL) {
-        lbl_801FF710->flags |= arg0;
+    extern SndObj *textCur;
+    if (textCur != NULL) {
+        textCur->flags |= arg0;
     }
 }
 
 void textSetFont(u8 arg0) {
-    extern s32 lbl_801FF728;
-    if (lbl_801FF710 != NULL) {
+    extern s32 textRomTexture;
+    if (textCur != NULL) {
         if (arg0 >= 2) {
             arg0 = 0;
         }
-        lbl_801FF710->c4F = arg0;
-        texLoad(sEffFonts.tex[arg0], 0x10, lbl_801FF710->c51, lbl_801FF710->c52, lbl_801FF710->c53);
-        lbl_801FF728 = 0;
+        textCur->c4F = arg0;
+        texLoad(sEffFonts.tex[arg0], 0x10, textCur->c51, textCur->c52, textCur->c53);
+        textRomTexture = 0;
     }
 }
 
 void textObjInit(SndO68D8 *arg0, s32 arg1) {
-    extern S800B0598 *lbl_801FF710;
+    extern S800B0598 *textCur;
     extern u8 lbl_80196940[], lbl_80196B74[];
     extern f32 lbl_8020114C;
     extern void *heapAlloc(void *, s32);
     extern void *memset(void *, int, u32);
     f32 z;
-    lbl_801FF710 = (S800B0598 *)arg0;
+    textCur = (S800B0598 *)arg0;
     if (arg1 != 0) {
-        arg0->unk0 = heapAlloc(lbl_801A8760, arg1);
+        arg0->unk0 = heapAlloc(mainHeap, arg1);
         arg0->unk4 = arg1;
         arg0->unk28 = arg0->unk0;
         arg0->unk2C = arg0->unk28;
@@ -1883,8 +1883,8 @@ void textObjInit(SndO68D8 *arg0, s32 arg1) {
     arg0->unk37 = 0;
     arg0->unk36 = 0;
     arg0->unk35 = 0;
-#define TEXT ((SndO68D8 *)lbl_801FF710)
-    if (lbl_801FF710 != NULL) {
+#define TEXT ((SndO68D8 *)textCur)
+    if (textCur != NULL) {
         if (TEXT->unk20 != NULL) {
             TEXT->unk20->b4 = 0x10;
             TEXT->unk20->b2 = 0x10;
@@ -1895,7 +1895,7 @@ void textObjInit(SndO68D8 *arg0, s32 arg1) {
         TEXT->unk31 = 0x10;
         TEXT->unk32 = 0;
     }
-    if (lbl_801FF710 != NULL) {
+    if (textCur != NULL) {
         if (TEXT->unk20 != NULL) {
             TEXT->unk20->w8 = -1;
         }
@@ -1904,12 +1904,12 @@ void textObjInit(SndO68D8 *arg0, s32 arg1) {
 }
 
 void textObjFree(u32 *p) {
-    extern S800B0598 *lbl_801FF710;
-    lbl_801FF710 = NULL;
+    extern S800B0598 *textCur;
+    textCur = NULL;
     if (*p != 0) {
-        heapFree(lbl_801A8760, *p);
+        heapFree(mainHeap, *p);
     }
-    heapFree(lbl_801A8760, (s32)p);
+    heapFree(mainHeap, (s32)p);
 }
 
 s32 readBytesBE(u8 *arg0, u8 arg1) {
@@ -1930,31 +1930,31 @@ s32 readBytesBE(u8 *arg0, u8 arg1) {
 }
 
 void textPutEnd(void) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur = 0;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur = 0;
         }
     }
 }
 
 void textPutStringPtr(u32 arg0) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x81;
-            q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x81;
+            q = textCur->cur;
             for (i = 3; i >= 0; i--) {
                 q[i] = arg0;
                 arg0 >>= 8;
             }
-            lbl_801FF710->cur = q + 4;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+            textCur->cur = q + 4;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -1964,30 +1964,30 @@ void textPutStringPtr(u32 arg0) {
 }
 
 void textPutString(const char *arg0) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *str;
 
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
-        str = SndBuf711_putString(&lbl_801FF710, arg0);
-        *lbl_801FF710->cur++ = 0x81;
-        SndBuf711_putWord(&lbl_801FF710, (u32)str);
-        if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur = 0;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL && textCur->cur != NULL) {
+        str = SndBuf711_putString(&textCur, arg0);
+        *textCur->cur++ = 0x81;
+        SndBuf711_putWord(&textCur, (u32)str);
+        if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL && textCur->cur != NULL) {
+            *textCur->cur = 0;
         }
     }
 }
 
 void textPutNumber(s32 arg0, s32 arg1) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u32 t;
     u32 n;
     s32 k;
     u32 w;
     u32 i;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL && lbl_801FF710->cur != NULL) {
-        *lbl_801FF710->cur++ = 0x82;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL && textCur->cur != NULL) {
+        *textCur->cur++ = 0x82;
         t = arg0;
         n = 0;
         do {
@@ -1997,12 +1997,12 @@ void textPutNumber(s32 arg0, s32 arg1) {
             n++;
         } while (t != 0);
         if ((w = arg1 & 0xF) != 0) {
-            *lbl_801FF710->cur++ = w;
+            *textCur->cur++ = w;
             for (i = 0; i != w; i++) {
                 if (arg1 & 0x10) {
-                    *lbl_801FF710->cur++ = 0x30;
+                    *textCur->cur++ = 0x30;
                 } else {
-                    *lbl_801FF710->cur++ = 0x20;
+                    *textCur->cur++ = 0x20;
                 }
             }
             if (n > w) {
@@ -2012,36 +2012,36 @@ void textPutNumber(s32 arg0, s32 arg1) {
                 }
             }
         } else {
-            *lbl_801FF710->cur++ = n;
-            lbl_801FF710->cur += n;
+            *textCur->cur++ = n;
+            textCur->cur += n;
         }
         k = 1;
         for (i = 0; i != n; i++) {
-            lbl_801FF710->cur[-k] = arg0 % 10 + 0x30;
+            textCur->cur[-k] = arg0 % 10 + 0x30;
             arg0 /= 10;
             k++;
         }
-        *lbl_801FF710->cur++ = 0;
-        if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-            if (lbl_801FF710->cur != NULL) {
-                *lbl_801FF710->cur = 0;
+        *textCur->cur++ = 0;
+        if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+            if (textCur->cur != NULL) {
+                *textCur->cur = 0;
             }
         }
     }
 }
 
 void textPutSizeDepth(u8 arg0, u8 arg1, u8 arg2) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x83;
-            *lbl_801FF710->cur++ = arg0;
-            *lbl_801FF710->cur++ = arg1;
-            *lbl_801FF710->cur++ = arg2;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x83;
+            *textCur->cur++ = arg0;
+            *textCur->cur++ = arg1;
+            *textCur->cur++ = arg2;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2051,16 +2051,16 @@ void textPutSizeDepth(u8 arg0, u8 arg1, u8 arg2) {
 }
 
 void textPutSize(u8 arg0, u8 arg1) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x84;
-            *lbl_801FF710->cur++ = arg0;
-            *lbl_801FF710->cur++ = arg1;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x84;
+            *textCur->cur++ = arg0;
+            *textCur->cur++ = arg1;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2070,15 +2070,15 @@ void textPutSize(u8 arg0, u8 arg1) {
 }
 
 void textPutDepth(u8 arg0) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x85;
-            *lbl_801FF710->cur++ = arg0;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x85;
+            *textCur->cur++ = arg0;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2088,18 +2088,18 @@ void textPutDepth(u8 arg0) {
 }
 
 void textPutFontDef(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x86;
-            SndBuf711_putWord(&lbl_801FF710, arg1);
-            *(u32 *)lbl_801FF710->cur = arg2;
-            lbl_801FF710->cur += 4;
-            SndBuf711_putWord(&lbl_801FF710, arg3);
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x86;
+            SndBuf711_putWord(&textCur, arg1);
+            *(u32 *)textCur->cur = arg2;
+            textCur->cur += 4;
+            SndBuf711_putWord(&textCur, arg3);
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2109,21 +2109,21 @@ void textPutFontDef(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
 }
 
 void textPutColor(u32 arg0) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x87;
-            q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x87;
+            q = textCur->cur;
             for (i = 3; i >= 0; i--) {
                 q[i] = arg0;
                 arg0 >>= 8;
             }
-            lbl_801FF710->cur = q + 4;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+            textCur->cur = q + 4;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2133,17 +2133,17 @@ void textPutColor(u32 arg0) {
 }
 
 void textPutRGB(u8 arg0, u8 arg1, u8 arg2) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x88;
-            *lbl_801FF710->cur++ = arg0;
-            *lbl_801FF710->cur++ = arg1;
-            *lbl_801FF710->cur++ = arg2;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x88;
+            *textCur->cur++ = arg0;
+            *textCur->cur++ = arg1;
+            *textCur->cur++ = arg2;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2153,15 +2153,15 @@ void textPutRGB(u8 arg0, u8 arg1, u8 arg2) {
 }
 
 void textPutAlpha(u8 arg0) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x89;
-            *lbl_801FF710->cur++ = arg0;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x89;
+            *textCur->cur++ = arg0;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2171,15 +2171,15 @@ void textPutAlpha(u8 arg0) {
 }
 
 void textPutFont(u8 arg0) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x8A;
-            *lbl_801FF710->cur++ = arg0;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x8A;
+            *textCur->cur++ = arg0;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2189,17 +2189,17 @@ void textPutFont(u8 arg0) {
 }
 
 void textPutFontTex(u8 arg0, u8 arg1, u8 arg2) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x92;
-            *lbl_801FF710->cur++ = arg0;
-            *lbl_801FF710->cur++ = arg1;
-            *lbl_801FF710->cur++ = arg2;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x92;
+            *textCur->cur++ = arg0;
+            *textCur->cur++ = arg1;
+            *textCur->cur++ = arg2;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2209,16 +2209,16 @@ void textPutFontTex(u8 arg0, u8 arg1, u8 arg2) {
 }
 
 void textPutPos(s16 arg0, s16 arg1) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x8B;
-            SndBuf711_put16be(&lbl_801FF710, arg0);
-            SndBuf711_put16be(&lbl_801FF710, arg1);
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x8B;
+            SndBuf711_put16be(&textCur, arg0);
+            SndBuf711_put16be(&textCur, arg1);
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2228,23 +2228,23 @@ void textPutPos(s16 arg0, s16 arg1) {
 }
 
 void textPutX(s16 arg0) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
     u32 v;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x9E;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x9E;
             v = arg0;
-            q = lbl_801FF710->cur;
+            q = textCur->cur;
             for (i = 1; i >= 0; i--) {
                 q[i] = v & 0xFF;
                 v >>= 8;
             }
-            lbl_801FF710->cur = q + 2;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+            textCur->cur = q + 2;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2254,15 +2254,15 @@ void textPutX(s16 arg0) {
 }
 
 void textPutMoveX(u8 arg0) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x8C;
-            *lbl_801FF710->cur++ = arg0;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x8C;
+            *textCur->cur++ = arg0;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2272,15 +2272,15 @@ void textPutMoveX(u8 arg0) {
 }
 
 void textPutMoveY(u8 arg0) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x8D;
-            *lbl_801FF710->cur++ = arg0;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x8D;
+            *textCur->cur++ = arg0;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2290,15 +2290,15 @@ void textPutMoveY(u8 arg0) {
 }
 
 void textPutRenderMode(u8 arg0) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x8E;
-            *lbl_801FF710->cur++ = arg0;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x8E;
+            *textCur->cur++ = arg0;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2308,21 +2308,21 @@ void textPutRenderMode(u8 arg0) {
 }
 
 void textPutFlags(u32 arg0) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x8F;
-            q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x8F;
+            q = textCur->cur;
             for (i = 3; i >= 0; i--) {
                 q[i] = arg0;
                 arg0 >>= 8;
             }
-            lbl_801FF710->cur = q + 4;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+            textCur->cur = q + 4;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2332,21 +2332,21 @@ void textPutFlags(u32 arg0) {
 }
 
 void textPutFlagsAnd(u32 arg0) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x90;
-            q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x90;
+            q = textCur->cur;
             for (i = 3; i >= 0; i--) {
                 q[i] = arg0;
                 arg0 >>= 8;
             }
-            lbl_801FF710->cur = q + 4;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+            textCur->cur = q + 4;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2356,21 +2356,21 @@ void textPutFlagsAnd(u32 arg0) {
 }
 
 void textPutFlagsOr(u32 arg0) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x91;
-            q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x91;
+            q = textCur->cur;
             for (i = 3; i >= 0; i--) {
                 q[i] = arg0;
                 arg0 >>= 8;
             }
-            lbl_801FF710->cur = q + 4;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+            textCur->cur = q + 4;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2380,18 +2380,18 @@ void textPutFlagsOr(u32 arg0) {
 }
 
 void textPutCamViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x93;
-            SndBuf711_put16be(&lbl_801FF710, arg0);
-            SndBuf711_put16be(&lbl_801FF710, arg1);
-            SndBuf711_put16be(&lbl_801FF710, arg2);
-            SndBuf711_put16be(&lbl_801FF710, arg3);
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x93;
+            SndBuf711_put16be(&textCur, arg0);
+            SndBuf711_put16be(&textCur, arg1);
+            SndBuf711_put16be(&textCur, arg2);
+            SndBuf711_put16be(&textCur, arg3);
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2401,17 +2401,17 @@ void textPutCamViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
 }
 
 void textPutCamPos(u32 arg0, s16 arg1, s16 arg2) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x94;
-            SndBuf711_put32(&lbl_801FF710, arg0);
-            SndBuf711_put16(&lbl_801FF710, arg1);
-            SndBuf711_put16(&lbl_801FF710, arg2);
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x94;
+            SndBuf711_put32(&textCur, arg0);
+            SndBuf711_put16(&textCur, arg1);
+            SndBuf711_put16(&textCur, arg2);
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2421,27 +2421,27 @@ void textPutCamPos(u32 arg0, s16 arg1, s16 arg2) {
 }
 
 void textPutCamFlags(u32 arg0, u32 arg1) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x95;
-            q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x95;
+            q = textCur->cur;
             for (i = 3; i >= 0; i--) {
                 q[i] = arg0;
                 arg0 >>= 8;
             }
-            lbl_801FF710->cur = q + 4;
-            q = lbl_801FF710->cur;
+            textCur->cur = q + 4;
+            q = textCur->cur;
             for (i = 3; i >= 0; i--) {
                 q[i] = arg1;
                 arg1 >>= 8;
             }
-            lbl_801FF710->cur = q + 4;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+            textCur->cur = q + 4;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2451,27 +2451,27 @@ void textPutCamFlags(u32 arg0, u32 arg1) {
 }
 
 void textPutCamFlagsOr(u32 arg0, u32 arg1) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x96;
-            q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x96;
+            q = textCur->cur;
             for (i = 3; i >= 0; i--) {
                 q[i] = arg0;
                 arg0 >>= 8;
             }
-            lbl_801FF710->cur = q + 4;
-            q = lbl_801FF710->cur;
+            textCur->cur = q + 4;
+            q = textCur->cur;
             for (i = 3; i >= 0; i--) {
                 q[i] = arg1;
                 arg1 >>= 8;
             }
-            lbl_801FF710->cur = q + 4;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+            textCur->cur = q + 4;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2481,27 +2481,27 @@ void textPutCamFlagsOr(u32 arg0, u32 arg1) {
 }
 
 void textPutCamFlagsAnd(u32 arg0, u32 arg1) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
     s32 i;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x97;
-            q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x97;
+            q = textCur->cur;
             for (i = 3; i >= 0; i--) {
                 q[i] = arg0;
                 arg0 >>= 8;
             }
-            lbl_801FF710->cur = q + 4;
-            q = lbl_801FF710->cur;
+            textCur->cur = q + 4;
+            q = textCur->cur;
             for (i = 3; i >= 0; i--) {
                 q[i] = arg1;
                 arg1 >>= 8;
             }
-            lbl_801FF710->cur = q + 4;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+            textCur->cur = q + 4;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2511,18 +2511,18 @@ void textPutCamFlagsAnd(u32 arg0, u32 arg1) {
 }
 
 void textPutViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x98;
-            SndBuf711_put16be(&lbl_801FF710, arg0);
-            SndBuf711_put16be(&lbl_801FF710, arg1);
-            SndBuf711_put16be(&lbl_801FF710, arg2);
-            SndBuf711_put16be(&lbl_801FF710, arg3);
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x98;
+            SndBuf711_put16be(&textCur, arg0);
+            SndBuf711_put16be(&textCur, arg1);
+            SndBuf711_put16be(&textCur, arg2);
+            SndBuf711_put16be(&textCur, arg3);
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2532,20 +2532,20 @@ void textPutViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
 }
 
 void textPutScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x99;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x99;
             if (arg0 < 0) arg0 = 0;
             if (arg2 < 0) arg2 = 0;
-            SndBuf711_putHalf(&lbl_801FF710, arg0);
-            SndBuf711_putHalf(&lbl_801FF710, arg1);
-            SndBuf711_putHalf(&lbl_801FF710, arg2);
-            SndBuf711_putHalf(&lbl_801FF710, arg3);
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                if (lbl_801FF710->cur != NULL) {
-                    *lbl_801FF710->cur = 0;
+            SndBuf711_putHalf(&textCur, arg0);
+            SndBuf711_putHalf(&textCur, arg1);
+            SndBuf711_putHalf(&textCur, arg2);
+            SndBuf711_putHalf(&textCur, arg3);
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                if (textCur->cur != NULL) {
+                    *textCur->cur = 0;
                 }
             }
         }
@@ -2553,17 +2553,17 @@ void textPutScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
 }
 
 void textPutPushPos(s16 arg0, s16 arg1) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x9A;
-            SndBuf711_putHalf(&lbl_801FF710, arg0);
-            SndBuf711_putHalf(&lbl_801FF710, arg1);
-            lbl_801FF710->cur += 0x14;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                if (lbl_801FF710->cur != NULL) {
-                    *lbl_801FF710->cur = 0;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x9A;
+            SndBuf711_putHalf(&textCur, arg0);
+            SndBuf711_putHalf(&textCur, arg1);
+            textCur->cur += 0x14;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                if (textCur->cur != NULL) {
+                    *textCur->cur = 0;
                 }
             }
         }
@@ -2571,14 +2571,14 @@ void textPutPushPos(s16 arg0, s16 arg1) {
 }
 
 void textPutPopPos(void) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x9B;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x9B;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2588,24 +2588,24 @@ void textPutPopPos(void) {
 }
 
 void textPutSprite(u16 arg0, s16 arg1, s16 arg2, u32 arg3, s16 arg4, s16 arg5, u32 arg6) {
-    extern u8 lbl_801A8D78[];
-    extern SndBuf711 *lbl_801FF710;
+    extern u8 sysWork[];
+    extern SndBuf711 *textCur;
     u8 *q;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-        if (lbl_801FF710->cur != NULL) {
-            *lbl_801FF710->cur++ = 0x9C;
-            SndBuf711_put16(&lbl_801FF710, arg0);
-            SndBuf711_put16(&lbl_801FF710, arg1);
-            SndBuf711_put16(&lbl_801FF710, arg2);
-            q = lbl_801FF710->cur;
-            SndBuf711_put32At(&lbl_801FF710, q, arg3);
-            SndBuf711_put16(&lbl_801FF710, arg4);
-            SndBuf711_put16(&lbl_801FF710, arg5);
-            *lbl_801FF710->cur++ = arg6 >> 16;
-            *lbl_801FF710->cur++ = arg6 >> 8;
-            *lbl_801FF710->cur++ = arg6;
-            if (*(u32 *)(lbl_801A8D78 + 0x3C) == 0 && lbl_801FF710 != NULL) {
-                q = lbl_801FF710->cur;
+    if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+        if (textCur->cur != NULL) {
+            *textCur->cur++ = 0x9C;
+            SndBuf711_put16(&textCur, arg0);
+            SndBuf711_put16(&textCur, arg1);
+            SndBuf711_put16(&textCur, arg2);
+            q = textCur->cur;
+            SndBuf711_put32At(&textCur, q, arg3);
+            SndBuf711_put16(&textCur, arg4);
+            SndBuf711_put16(&textCur, arg5);
+            *textCur->cur++ = arg6 >> 16;
+            *textCur->cur++ = arg6 >> 8;
+            *textCur->cur++ = arg6;
+            if (*(u32 *)(sysWork + 0x3C) == 0 && textCur != NULL) {
+                q = textCur->cur;
                 if (q != NULL) {
                     *q = 0;
                 }
@@ -2615,41 +2615,41 @@ void textPutSprite(u16 arg0, s16 arg1, s16 arg2, u32 arg3, s16 arg4, s16 arg5, u
 }
 
 static inline void textSetSize(u8 w, u8 h) {
-    if (lbl_801FF710 != NULL) {
-        if (lbl_801FF710->i3C != NULL) {
-            lbl_801FF710->i3C->pos[2].x = w;
-            lbl_801FF710->i3C->pos[1].x = w;
-            lbl_801FF710->i3C->pos[3].y = h;
-            lbl_801FF710->i3C->pos[2].y = h;
+    if (textCur != NULL) {
+        if (textCur->i3C != NULL) {
+            textCur->i3C->pos[2].x = w;
+            textCur->i3C->pos[1].x = w;
+            textCur->i3C->pos[3].y = h;
+            textCur->i3C->pos[2].y = h;
         }
-        lbl_801FF710->c4C = w;
-        lbl_801FF710->c4D = h;
+        textCur->c4C = w;
+        textCur->c4D = h;
     }
 }
 
 static inline void textSetSizeDepth(u8 w, u8 h, u8 z) {
-    if (lbl_801FF710 != NULL) {
-        if (lbl_801FF710->i3C != NULL) {
-            lbl_801FF710->i3C->pos[2].x = w;
-            lbl_801FF710->i3C->pos[1].x = w;
-            lbl_801FF710->i3C->pos[3].y = h;
-            lbl_801FF710->i3C->pos[2].y = h;
+    if (textCur != NULL) {
+        if (textCur->i3C != NULL) {
+            textCur->i3C->pos[2].x = w;
+            textCur->i3C->pos[1].x = w;
+            textCur->i3C->pos[3].y = h;
+            textCur->i3C->pos[2].y = h;
         }
-        lbl_801FF710->c4C = w;
-        lbl_801FF710->c4D = h;
-        lbl_801FF710->c4E = z;
+        textCur->c4C = w;
+        textCur->c4D = h;
+        textCur->c4E = z;
     }
 }
 
 static inline void textSetDepth(u8 z) {
-    if (lbl_801FF710 != NULL) {
-        lbl_801FF710->c4E = z;
+    if (textCur != NULL) {
+        textCur->c4E = z;
     }
 }
 
 static inline void textSetColor(u32 color) {
-    if (lbl_801FF710 != NULL && lbl_801FF710->i3C != NULL) {
-        lbl_801FF710->i3C->color = color;
+    if (textCur != NULL && textCur->i3C != NULL) {
+        textCur->i3C->color = color;
     }
 }
 
@@ -2668,35 +2668,35 @@ static inline void glyphSetAlpha(Glyph *glyph, u8 a) {
 }
 
 static inline void textSetRGB(u8 r, u8 g, u8 b) {
-    if (lbl_801FF710 != NULL) {
-        glyphSetRGB(lbl_801FF710->i3C, r, g, b);
+    if (textCur != NULL) {
+        glyphSetRGB(textCur->i3C, r, g, b);
     }
 }
 
 static inline void textSetAlpha(u8 a) {
-    if (lbl_801FF710 != NULL) {
-        glyphSetAlpha(lbl_801FF710->i3C, a);
+    if (textCur != NULL) {
+        glyphSetAlpha(textCur->i3C, a);
     }
 }
 
 static inline void textSetFlags(u32 flags) {
-    if (lbl_801FF710 != NULL) {
-        if (lbl_801FF710->flags & 0x30) {
-            lbl_801FF710->flags = flags;
-            if (!(lbl_801FF710->flags & 0x30)) {
-                textSetFont(lbl_801FF710->c4F);
+    if (textCur != NULL) {
+        if (textCur->flags & 0x30) {
+            textCur->flags = flags;
+            if (!(textCur->flags & 0x30)) {
+                textSetFont(textCur->c4F);
             }
         } else {
-            lbl_801FF710->flags = flags;
+            textCur->flags = flags;
         }
     }
 }
 
 static inline void textSetTexArgs(u8 a, u8 b, u8 c) {
-    if (lbl_801FF710 != NULL) {
-        lbl_801FF710->c51 = a;
-        lbl_801FF710->c52 = b;
-        lbl_801FF710->c53 = c;
+    if (textCur != NULL) {
+        textCur->c51 = a;
+        textCur->c52 = b;
+        textCur->c53 = c;
     }
 }
 
@@ -2756,7 +2756,7 @@ void textDrawString(S800B0598 *ctx, u8 *str, s32 cobj);
 
 /* run one command of a text object's buffer, returns the next one */
 u8 *textRunCommand(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
-    extern u32 lbl_801FF714;
+    extern u32 textRomFlags;
     extern void fn_800AFCDC(void);
     extern s32 romFontFree(void);
     extern void drawCamSetFlags(void *, s32, s32);
@@ -2768,7 +2768,7 @@ u8 *textRunCommand(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
     extern void drawSetScissor(s16, s16, s16, s16);
     u8 *p;
 
-    if ((ctx->unk8 & 0x30) && !(lbl_801FF714 & 0x30)) {
+    if ((ctx->unk8 & 0x30) && !(textRomFlags & 0x30)) {
         if (ctx->unk8 & 0x10) {
             romFontLoad(0);
         } else {
@@ -2776,7 +2776,7 @@ u8 *textRunCommand(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         }
         fn_800AFCDC();
     }
-    if ((ctx->unk8 & 0x80) && (lbl_801FF714 & 0x30)) {
+    if ((ctx->unk8 & 0x80) && (textRomFlags & 0x30)) {
         if (romFontFree() != 0) {
             ctx->unk8 &= ~0x80;
         } else {
@@ -2998,8 +2998,8 @@ u8 *textRunCommand(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
 }
 
 void textDrawString(S800B0598 *ctx, u8 *str, s32 cobj) {
-    extern S800B0598 *lbl_801FF710;
-    extern u16 lbl_80196A34[];
+    extern S800B0598 *textCur;
+    extern u16 fontGlyphTable[];
     extern f32 textMeasureString(u8 *, s8, s8, u32, u8, f32 *);
     extern void GXLoadPosMtxImm(void *, s32);
     extern void HSD_CObjGetViewingMtx(s32, void *);
@@ -3032,22 +3032,22 @@ void textDrawString(S800B0598 *ctx, u8 *str, s32 cobj) {
             ctx->y += (f32)ctx->c4D;
             break;
         default:
-            idx = lbl_80196A34[c - 0x20];
+            idx = fontGlyphTable[c - 0x20];
             if (c > 0x20) {
-                if (lbl_801FF710 != NULL && lbl_801FF710->i3C != NULL) {
-                    if (sEffFonts.cell[(u8)lbl_801FF710->c4F][3] != 0) {
-                        lbl_801FF710->i3C->uv[0].x = lbl_801FF710->i3C->uv[3].x = 0;
-                        lbl_801FF710->i3C->uv[0].y = lbl_801FF710->i3C->uv[1].y = 0;
-                        lbl_801FF710->i3C->uv[1].x = lbl_801FF710->i3C->uv[2].x = 0x80;
-                        lbl_801FF710->i3C->uv[2].y = lbl_801FF710->i3C->uv[3].y = 0x80;
-                        texLoad(sEffFonts.tex[(u8)lbl_801FF710->c4F], 0x10, lbl_801FF710->c51, (u8)idx, lbl_801FF710->c53);
+                if (textCur != NULL && textCur->i3C != NULL) {
+                    if (sEffFonts.cell[(u8)textCur->c4F][3] != 0) {
+                        textCur->i3C->uv[0].x = textCur->i3C->uv[3].x = 0;
+                        textCur->i3C->uv[0].y = textCur->i3C->uv[1].y = 0;
+                        textCur->i3C->uv[1].x = textCur->i3C->uv[2].x = 0x80;
+                        textCur->i3C->uv[2].y = textCur->i3C->uv[3].y = 0x80;
+                        texLoad(sEffFonts.tex[(u8)textCur->c4F], 0x10, textCur->c51, (u8)idx, textCur->c53);
                     } else {
-                        u8 col = (u8)idx % sEffFonts.cell[(u8)lbl_801FF710->c4F][2];
-                        u8 row = (u8)idx / sEffFonts.cell[(u8)lbl_801FF710->c4F][2];
-                        lbl_801FF710->i3C->uv[0].x = lbl_801FF710->i3C->uv[3].x = col * sEffFonts.cell[(u8)lbl_801FF710->c4F][0];
-                        lbl_801FF710->i3C->uv[1].x = lbl_801FF710->i3C->uv[2].x = (col + 1) * sEffFonts.cell[(u8)lbl_801FF710->c4F][0];
-                        lbl_801FF710->i3C->uv[0].y = lbl_801FF710->i3C->uv[1].y = row * sEffFonts.cell[(u8)lbl_801FF710->c4F][1];
-                        lbl_801FF710->i3C->uv[2].y = lbl_801FF710->i3C->uv[3].y = (row + 1) * sEffFonts.cell[(u8)lbl_801FF710->c4F][1];
+                        u8 col = (u8)idx % sEffFonts.cell[(u8)textCur->c4F][2];
+                        u8 row = (u8)idx / sEffFonts.cell[(u8)textCur->c4F][2];
+                        textCur->i3C->uv[0].x = textCur->i3C->uv[3].x = col * sEffFonts.cell[(u8)textCur->c4F][0];
+                        textCur->i3C->uv[1].x = textCur->i3C->uv[2].x = (col + 1) * sEffFonts.cell[(u8)textCur->c4F][0];
+                        textCur->i3C->uv[0].y = textCur->i3C->uv[1].y = row * sEffFonts.cell[(u8)textCur->c4F][1];
+                        textCur->i3C->uv[2].y = textCur->i3C->uv[3].y = (row + 1) * sEffFonts.cell[(u8)textCur->c4F][1];
                     }
                 }
                 if ((ctx->flags & 1) && sEffFonts.widths[(u8)ctx->c4F] != NULL) {
@@ -3083,12 +3083,12 @@ void textDrawString(S800B0598 *ctx, u8 *str, s32 cobj) {
 f32 textMeasureString(u8 *str, s8 sx, s8 sy, u32 flags, u8 font, f32 *out) {
     typedef struct { f32 left; f32 right; } GlyphWidth;
     typedef struct { u32 tex[2]; u8 cell[2][4]; GlyphWidth *widths[2]; } FontTable;
-    extern S800B0598 *lbl_801FF710;
-    extern u16 lbl_80196A34[];
-    extern FontTable lbl_801AEF0C;
+    extern S800B0598 *textCur;
+    extern u16 fontGlyphTable[];
+    extern FontTable fontTable;
     S800B0598 s;
     s32 more = 1;
-    S800B0598 *saved = lbl_801FF710;
+    S800B0598 *saved = textCur;
     S800B0598 *ctx = &s;
     f32 maxW;
     f32 maxH;
@@ -3098,7 +3098,7 @@ f32 textMeasureString(u8 *str, s8 sx, s8 sy, u32 flags, u8 font, f32 *out) {
 
     maxW = maxH = 0.0f;
     initTextCtxFont(ctx, sx, sy, flags, font);
-    lbl_801FF710 = ctx;
+    textCur = ctx;
     while ((c = *str) != 0 && more != 0) {
         if (maxW < ctx->w) {
             maxW = ctx->w;
@@ -3120,12 +3120,12 @@ f32 textMeasureString(u8 *str, s8 sx, s8 sy, u32 flags, u8 font, f32 *out) {
             more = 0;
             break;
         default:
-            glyph = lbl_80196A34[c - 0x20];
-            if (c > 0x20 && (ctx->flags & 1) && lbl_801AEF0C.widths[(u8) ctx->c4F] != NULL) {
-                ctx->w -= (f32) ctx->c4C * lbl_801AEF0C.widths[(u8) ctx->c4F][(glyph >> 8) & 0xFF].left;
+            glyph = fontGlyphTable[c - 0x20];
+            if (c > 0x20 && (ctx->flags & 1) && fontTable.widths[(u8) ctx->c4F] != NULL) {
+                ctx->w -= (f32) ctx->c4C * fontTable.widths[(u8) ctx->c4F][(glyph >> 8) & 0xFF].left;
             }
-            if ((ctx->flags & 1) && lbl_801AEF0C.widths[(u8) ctx->c4F] != NULL) {
-                ctx->w += (f32) ctx->c4C * lbl_801AEF0C.widths[(u8) ctx->c4F][(glyph >> 8) & 0xFF].right;
+            if ((ctx->flags & 1) && fontTable.widths[(u8) ctx->c4F] != NULL) {
+                ctx->w += (f32) ctx->c4C * fontTable.widths[(u8) ctx->c4F][(glyph >> 8) & 0xFF].right;
             } else {
                 ctx->w += (f32) ctx->c4C;
             }
@@ -3144,7 +3144,7 @@ f32 textMeasureString(u8 *str, s8 sx, s8 sy, u32 flags, u8 font, f32 *out) {
     if (maxW < ctx->w) {
         maxW = ctx->w;
     }
-    lbl_801FF710 = saved;
+    textCur = saved;
     out[0] = maxW;
     out[1] = maxH;
     return (640.0f - maxW) / 2.0f;
@@ -3218,7 +3218,7 @@ void drawSpritesAndText(char *arg0, unsigned int arg1) {
 }
 
 void textCreate(s32 arg0) {
-    extern S800B0598 *lbl_801FF710;
+    extern S800B0598 *textCur;
     extern s32 GObj_Create(s32, s32, s32);
     extern void textObjInit(s32, s32);
     extern void GObj_InitUserData(s32, s32, void *, s32);
@@ -3227,9 +3227,9 @@ void textCreate(s32 arg0) {
     extern void drawSpritesAndText(char *, unsigned int);
 extern char fn_800B1104[];
     s32 b, a;
-    if (lbl_801FF710 == 0) {
+    if (textCur == 0) {
         a = GObj_Create(0xB000, 0x28, 0xFF);
-        b = heapAlloc(lbl_801A8760, 0x38);
+        b = heapAlloc(mainHeap, 0x38);
         textObjInit(b, arg0);
         GObj_InitUserData(a, 0xE3, (void *)textObjFree, b);
         GObj_SetupGXLink(a, (void *)drawSpritesAndText, 0x3C, 0xF7);
@@ -3290,9 +3290,9 @@ void drawCamSetViewport(u8 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
 
 /* size of the embedded frame buffer relative to the screen */
 static inline void getEfbScale(f32 *sx, f32 *sy) {
-    extern u8 lbl_801FAEA0[];
-    *sx = (f32)*(u16 *)(lbl_801FAEA0 + 4) / (f32)*(u16 *)(lbl_801FAEA0 + 0xE);
-    *sy = (f32)*(u16 *)(lbl_801FAEA0 + 6) / (f32)*(u16 *)(lbl_801FAEA0 + 0x10);
+    extern u8 HSD_VIData[];
+    *sx = (f32)*(u16 *)(HSD_VIData + 4) / (f32)*(u16 *)(HSD_VIData + 0xE);
+    *sy = (f32)*(u16 *)(HSD_VIData + 6) / (f32)*(u16 *)(HSD_VIData + 0x10);
 }
 
 /* screen edges to a scaled position and size */
@@ -3311,12 +3311,12 @@ void drawSetViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern u32 VIGetNextField(void);
     extern void GXSetViewportJitter(f32, f32, f32, f32, f32, f32, u32);
     extern void GXSetViewport(f32, f32, f32, f32, f32, f32);
-    extern u8 lbl_801FAEA0[];
+    extern u8 HSD_VIData[];
     f32 y, x, w, h;
     f32 sx, sy;
     getEfbScale(&sx, &sy);
     scaleRect(sx, sy, arg0, arg1, arg2, arg3, &x, &y, &w, &h);
-    if (lbl_801FAEA0[0x18] != 0) {
+    if (HSD_VIData[0x18] != 0) {
         GXSetViewportJitter(x, y, w, h, 0.0f, 1.0f, VIGetNextField());
     } else {
         GXSetViewport(x, y, w, h, 0.0f, 1.0f);
@@ -3329,30 +3329,30 @@ void drawSetScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern void GXSetScissor(s32, s32, s32, s32);
     extern void GXGetScissor(s32 *, s32 *, s32 *, s32 *);
     extern s32 __cvt_fp2unsigned(f32);
-    extern u8 lbl_801FAEA0[];
-    extern s32 lbl_801FF73C, lbl_801FF740, lbl_801FF744, lbl_801FF748;
+    extern u8 HSD_VIData[];
+    extern s32 drawSavedScissorX, drawSavedScissorY, drawSavedScissorW, drawSavedScissorH;
     f32 sx, sy, y, x, w, h, w2, h2;
     s32 pad[2];
     if (arg1 == 0) {
-        GXSetScissor(lbl_801FF73C, lbl_801FF740, lbl_801FF744, lbl_801FF748);
+        GXSetScissor(drawSavedScissorX, drawSavedScissorY, drawSavedScissorW, drawSavedScissorH);
         return;
     }
-    sx = (f32)*(u16 *)(lbl_801FAEA0 + 4) / (f32)*(u16 *)(lbl_801FAEA0 + 0xE);
-    sy = (f32)*(u16 *)(lbl_801FAEA0 + 6) / (f32)*(u16 *)(lbl_801FAEA0 + 0x10);
+    sx = (f32)*(u16 *)(HSD_VIData + 4) / (f32)*(u16 *)(HSD_VIData + 0xE);
+    sy = (f32)*(u16 *)(HSD_VIData + 6) / (f32)*(u16 *)(HSD_VIData + 0x10);
     x = (f32)arg0 * sx;
     w = (f32)arg1 * sx;
     y = (f32)arg2 * sy;
     h = (f32)arg3 * sy;
     w2 = w - x;
     h2 = h - y;
-    GXGetScissor(&lbl_801FF73C, &lbl_801FF740, &lbl_801FF744, &lbl_801FF748);
+    GXGetScissor(&drawSavedScissorX, &drawSavedScissorY, &drawSavedScissorW, &drawSavedScissorH);
     GXSetScissor(__cvt_fp2unsigned(x), __cvt_fp2unsigned(y), __cvt_fp2unsigned(w2), __cvt_fp2unsigned(h2));
 }
 
 void drawCamFreeData(s32 arg0) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     void heapFree(void *, s32);
-    heapFree(lbl_801A8760, arg0);
+    heapFree(mainHeap, arg0);
 }
 
 void drawCamRender(u8 *arg0) {
@@ -3379,8 +3379,8 @@ s32 drawCamCreate(s32 arg0) {
     s32 *p;
     s32 *h = (s32 *)GObj_Create(0x4000, 0, 0);
     s32 r = objListLoadCObj((char *)c, (s32)a, (s32)b);
-    gobjSetObj((s32)h, lbl_8020000B, r);
-    p = (s32 *)heapAlloc(lbl_801A8760, 0xC);
+    gobjSetObj((s32)h, gobjKindCObj, r);
+    p = (s32 *)heapAlloc(mainHeap, 0xC);
     p[0] = 0;
     p[1] = arg0;
     ((s16 *)p)[5] = 0;
@@ -3397,34 +3397,34 @@ typedef struct Pool800AA { u8 pad[0x64]; u8 *start; u8 *cur; s32 used; s32 count
 typedef struct Hdr800AA { u8 pad[0xC]; u8 *head; u8 **tail; } Hdr800AA;
 typedef struct Ent800AA { u8 *next; s16 a; u8 b; u8 c; s16 d8; s16 dA; s16 dC; s16 dE; s16 d10; s16 d12; s32 d14; s32 d18; u8 d1C; u8 d1D; u8 d1E; u8 d1F; f32 f20; f32 f24; f32 f28; f32 f2C; } Ent800AA;
 void spriteListReset(void) {
-    extern s32 lbl_801FF704;
-    extern s32 lbl_801FF708;
-    lbl_801FF704 = 0;
-    lbl_801FF708 = 0;
+    extern s32 spriteCur;
+    extern s32 spriteListCur;
+    spriteCur = 0;
+    spriteListCur = 0;
 }
 
 void spriteListFree(s32 arg0) {
-    extern char lbl_801A8760[];
-    extern s32 lbl_801FF708;
+    extern char mainHeap[];
+    extern s32 spriteListCur;
     extern void heapFree(void *, s32);
-    lbl_801FF708 = 0;
-    heapFree(lbl_801A8760, arg0);
+    spriteListCur = 0;
+    heapFree(mainHeap, arg0);
 }
 
 u8 *spriteListAdd(u32 arg0) {
-    extern u8 lbl_801A8D78[];
-    extern Hdr800AA *lbl_801FF708;
+    extern u8 sysWork[];
+    extern Hdr800AA *spriteListCur;
     Ent800AA *e;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
+    if (*(u32 *)(sysWork + 0x3C) != 0) {
         return NULL;
     }
-    if (lbl_801FF708->tail != NULL) {
-        *lbl_801FF708->tail = (u8 *)(e = frameHeapAlloc(sizeof(Ent800AA), 1));
+    if (spriteListCur->tail != NULL) {
+        *spriteListCur->tail = (u8 *)(e = frameHeapAlloc(sizeof(Ent800AA), 1));
     } else {
-        lbl_801FF708->head = (u8 *)(e = frameHeapAlloc(sizeof(Ent800AA), 1));
+        spriteListCur->head = (u8 *)(e = frameHeapAlloc(sizeof(Ent800AA), 1));
     }
     if (e != NULL) {
-        lbl_801FF708->tail = (u8 **)e;
+        spriteListCur->tail = (u8 **)e;
         e->next = NULL;
         e->a = 0;
         e->b = 0;
@@ -3451,26 +3451,26 @@ u8 *spriteListAdd(u32 arg0) {
 }
 
 void spriteListBegin(s16 arg0) {
-    extern u8 *lbl_801FF704;
+    extern u8 *spriteCur;
     extern u8 *spriteListAdd();
-    lbl_801FF704 = spriteListAdd(0);
-    if (lbl_801FF704 != NULL) {
-        *(s16 *)(lbl_801FF704 + 0xE) = arg0;
+    spriteCur = spriteListAdd(0);
+    if (spriteCur != NULL) {
+        *(s16 *)(spriteCur + 0xE) = arg0;
     }
-    if (lbl_801FF704 != NULL) {
-        *(s16 *)(lbl_801FF704 + 4) = 0;
+    if (spriteCur != NULL) {
+        *(s16 *)(spriteCur + 4) = 0;
     }
 }
 
 void spriteListBeginCentered(s16 arg0) {
-    extern u8 *lbl_801FF704;
+    extern u8 *spriteCur;
     extern u8 *spriteListAdd();
-    lbl_801FF704 = spriteListAdd(0);
-    if (lbl_801FF704 != NULL) {
-        *(s16 *)(lbl_801FF704 + 0xE) = arg0;
+    spriteCur = spriteListAdd(0);
+    if (spriteCur != NULL) {
+        *(s16 *)(spriteCur + 0xE) = arg0;
     }
-    if (lbl_801FF704 != NULL) {
-        *(s16 *)(lbl_801FF704 + 4) = 0x100;
+    if (spriteCur != NULL) {
+        *(s16 *)(spriteCur + 4) = 0x100;
     }
 }
 
@@ -3503,8 +3503,8 @@ s32 camSetupScaled(u8 *arg0) {
     extern void GXSetViewportJitter(f32, f32, f32, f32, f32, f32, u32);
     extern void GXSetViewport(f32, f32, f32, f32, f32, f32);
     extern void GXSetScissor(s32, s32, s32, s32);
-    extern u8 lbl_801FAEA0[];
-    u8 *g = lbl_801FAEA0;
+    extern u8 HSD_VIData[];
+    u8 *g = HSD_VIData;
     f32 mtx[4][4];
     f32 sx, sy, top, left, w, right;
 
@@ -3565,7 +3565,7 @@ void spriteListGXProc(void *arg0, u32 arg1) {
     extern int HSD_CObjGetCurrent();
     extern Blk lbl_80196940;
     extern s32 lbl_801FF700;
-    extern s32 lbl_801FF74C;
+    extern s32 spriteListCObj;
     Blk *b = &lbl_80196940;
     Ent *e;
     s32 temp_r26;
@@ -3586,7 +3586,7 @@ void spriteListGXProc(void *arg0, u32 arg1) {
                 s = o->sub;
                 if (c->id == -1 || s->key == c->id) {
                 fogOff();
-                lbl_801FF74C = HSD_CObjGetCurrent();
+                spriteListCObj = HSD_CObjGetCurrent();
                 temp_r26 = (*var_r29)->v28;
                 camSetupScaled(temp_r26);
                 if (b->ents != NULL) {
@@ -3616,7 +3616,7 @@ void spriteListGXProc(void *arg0, u32 arg1) {
                     lbl_801FF700 &= ~0x40;
                 }
                 fogOn();
-                camSetupScaled(lbl_801FF74C);
+                camSetupScaled(spriteListCObj);
                 }
             }
         }
@@ -3633,7 +3633,7 @@ void spriteListProc(void *arg0) {
 }
 
 void spriteListCreate(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
-    extern u32 *lbl_801FF708;
+    extern u32 *spriteListCur;
     extern void spriteListFree();
     extern void spriteListGXProc();
     extern void GObj_InitUserData();
@@ -3641,8 +3641,8 @@ void spriteListCreate(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
     extern void HSD_GObjFree();
     s32 h;
     u32 *p;
-    if (lbl_801FF708 == NULL && (h = GObj_Create(0xB000, 0x28, 0xFF)) != 0) {
-        p = (u32 *)heapAlloc(lbl_801A8760, 0x14);
+    if (spriteListCur == NULL && (h = GObj_Create(0xB000, 0x28, 0xFF)) != 0) {
+        p = (u32 *)heapAlloc(mainHeap, 0x14);
         if (p != NULL) {
             p[0] = arg3;
             p[1] = 0;
@@ -3653,7 +3653,7 @@ void spriteListCreate(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
             }
             p[4] = 0;
             p[3] = 0;
-            lbl_801FF708 = p;
+            spriteListCur = p;
             GObj_InitUserData(h, 0xE0, spriteListFree, p);
             GObj_SetupGXLink(h, spriteListGXProc, arg0, arg1);
             HSD_GObj_SetupProc(h, spriteListProc, 0);
@@ -3664,14 +3664,14 @@ void spriteListCreate(s32 arg0, s32 arg1, u32 arg2, s32 arg3) {
 }
 
 void spriteListEnd(void) {
-    extern s32 lbl_801FF708;
-    lbl_801FF708 = 0;
+    extern s32 spriteListCur;
+    spriteListCur = 0;
 }
 
 void primReset(void) {
     extern char lbl_80196940[];
-    extern s32 lbl_801FF70C;
-    lbl_801FF70C = 0;
+    extern s32 primCur;
+    primCur = 0;
     *(s32 *)(lbl_80196940 + 0x1B4) = 0;
     *(s32 *)(lbl_80196940 + 0x1B8) = 0;
     *(s32 *)(lbl_80196940 + 0x1BC) = 0;
@@ -3680,53 +3680,53 @@ void primReset(void) {
 
 void primFree(s32 arg0) {
     extern char lbl_80196940[];
-    extern char lbl_801A8760[];
-    extern s32 lbl_801FF70C;
+    extern char mainHeap[];
+    extern s32 primCur;
     void heapFree(void *, s32);
-    lbl_801FF70C = 0;
+    primCur = 0;
     *(s32 *)(lbl_80196940 + 0x1B4) = 0;
     *(s32 *)(lbl_80196940 + 0x1B8) = 0;
     *(s32 *)(lbl_80196940 + 0x1BC) = 0;
     *(s32 *)(lbl_80196940 + 0x1C0) = 0;
-    heapFree(lbl_801A8760, arg0);
+    heapFree(mainHeap, arg0);
 }
 
 void primClear(void) {
-    extern s32 *lbl_801FF70C;
-    if (lbl_801FF70C != NULL) {
-        lbl_801FF70C[2] = 0;
-        lbl_801FF70C[1] = 0;
-        lbl_801FF70C[4] = 0;
-        lbl_801FF70C[3] = 0;
-        lbl_801FF70C[0] &= ~1;
+    extern s32 *primCur;
+    if (primCur != NULL) {
+        primCur[2] = 0;
+        primCur[1] = 0;
+        primCur[4] = 0;
+        primCur[3] = 0;
+        primCur[0] &= ~1;
     }
 }
 
 s32 primFlagsOr(s32 arg0) {
-    extern s32 *lbl_801FF70C;
-    if ((s32 *) lbl_801FF70C != NULL) {
-        *lbl_801FF70C |= arg0;
-        return *lbl_801FF70C;
+    extern s32 *primCur;
+    if ((s32 *) primCur != NULL) {
+        *primCur |= arg0;
+        return *primCur;
     }
     return 0;
 }
 
 s32 primFlagsAnd(s32 arg0) {
-    extern s32 *lbl_801FF70C;
-    if ((s32 *) lbl_801FF70C != NULL) {
-        *lbl_801FF70C &= arg0;
-        return *lbl_801FF70C;
+    extern s32 *primCur;
+    if ((s32 *) primCur != NULL) {
+        *primCur &= arg0;
+        return *primCur;
     }
     return 0;
 }
 
 void *primAlloc(u8 type) {
-    extern EffList *lbl_801FF70C;
+    extern EffList *primCur;
     EffNode *p = NULL;
-    if (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
+    if (*(u32 *)(sysWork + 0x3C) != 0) {
         return NULL;
     }
-    if (lbl_801FF70C != NULL) {
+    if (primCur != NULL) {
         switch (type) {
         case 1: p = frameHeapAlloc(0x28, 1); break;
         case 2: p = frameHeapAlloc(0x14, 1); break;
@@ -3747,24 +3747,24 @@ void *primAlloc(u8 type) {
 }
 
 void primAppend(void *arg0) {
-    extern EffList *lbl_801FF70C;
+    extern EffList *primCur;
     EffNode *node = arg0;
-    if (lbl_801FF70C != NULL && node != NULL) {
-        if (lbl_801FF70C->flags & 1) {
-            if (lbl_801FF70C->head1 != NULL) {
-                lbl_801FF70C->tail1->next = node;
-                lbl_801FF70C->tail1 = node;
+    if (primCur != NULL && node != NULL) {
+        if (primCur->flags & 1) {
+            if (primCur->head1 != NULL) {
+                primCur->tail1->next = node;
+                primCur->tail1 = node;
             } else {
-                lbl_801FF70C->tail1 = node;
-                lbl_801FF70C->head1 = node;
+                primCur->tail1 = node;
+                primCur->head1 = node;
             }
         } else {
-            if (lbl_801FF70C->head0 != NULL) {
-                lbl_801FF70C->tail0->next = node;
-                lbl_801FF70C->tail0 = node;
+            if (primCur->head0 != NULL) {
+                primCur->tail0->next = node;
+                primCur->tail0 = node;
             } else {
-                lbl_801FF70C->tail0 = node;
-                lbl_801FF70C->head0 = node;
+                primCur->tail0 = node;
+                primCur->head0 = node;
             }
         }
     }
@@ -3772,7 +3772,7 @@ void primAppend(void *arg0) {
 
 void primAddLine(f32 *p, f32 *q, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     extern void *primAlloc(s32);
-    extern u32 *lbl_801FF70C;
+    extern u32 *primCur;
     u8 *r = (u8 *)primAlloc(1);
     if (r != 0) {
         *(f32 *)(r + 8) = p[0];
@@ -3785,24 +3785,24 @@ void primAddLine(f32 *p, f32 *q, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
         *(s32 *)(r + 0x24) = arg3;
         r[7] = arg4;
         *(s16 *)(r + 4) = arg5 & 0xFFFFFCFF;
-        if (lbl_801FF70C != NULL && r != NULL) {
-            if (lbl_801FF70C[0] & 1) {
-                if (lbl_801FF70C[3] != 0) {
-                    *(u32 *)lbl_801FF70C[4] = (u32)r;
-                    lbl_801FF70C[4] = (u32)r;
+        if (primCur != NULL && r != NULL) {
+            if (primCur[0] & 1) {
+                if (primCur[3] != 0) {
+                    *(u32 *)primCur[4] = (u32)r;
+                    primCur[4] = (u32)r;
                     return;
                 }
-                lbl_801FF70C[4] = (u32)r;
-                lbl_801FF70C[3] = (u32)r;
+                primCur[4] = (u32)r;
+                primCur[3] = (u32)r;
                 return;
             }
-            if (lbl_801FF70C[1] != 0) {
-                *(u32 *)lbl_801FF70C[2] = (u32)r;
-                lbl_801FF70C[2] = (u32)r;
+            if (primCur[1] != 0) {
+                *(u32 *)primCur[2] = (u32)r;
+                primCur[2] = (u32)r;
                 return;
             }
-            lbl_801FF70C[2] = (u32)r;
-            lbl_801FF70C[1] = (u32)r;
+            primCur[2] = (u32)r;
+            primCur[1] = (u32)r;
         }
     }
 }
@@ -4046,7 +4046,7 @@ void primAddTriFan(void *verts, void *colors, void *uv, void *rot, void *scale, 
 
 void primAddCircle(f32 *p, s32 arg1, s8 arg2, s8 arg3, s16 arg4, f32 a) {
     extern void *primAlloc(s32);
-    extern u32 *lbl_801FF70C;
+    extern u32 *primCur;
     u8 *r = (u8 *)primAlloc(6);
     if (r != 0) {
         *(f32 *)(r + 8) = p[0];
@@ -4059,30 +4059,30 @@ void primAddCircle(f32 *p, s32 arg1, s8 arg2, s8 arg3, s16 arg4, f32 a) {
         *(s16 *)(r + 4) = arg4;
         r[0x1D] = 0;
         *(s16 *)(r + 0x1E) = 0;
-        if (lbl_801FF70C != NULL && r != NULL) {
-            if (lbl_801FF70C[0] & 1) {
-                if (lbl_801FF70C[3] != 0) {
-                    *(u32 *)lbl_801FF70C[4] = (u32)r;
-                    lbl_801FF70C[4] = (u32)r;
+        if (primCur != NULL && r != NULL) {
+            if (primCur[0] & 1) {
+                if (primCur[3] != 0) {
+                    *(u32 *)primCur[4] = (u32)r;
+                    primCur[4] = (u32)r;
                     return;
                 }
-                lbl_801FF70C[4] = (u32)r;
-                lbl_801FF70C[3] = (u32)r;
+                primCur[4] = (u32)r;
+                primCur[3] = (u32)r;
                 return;
             }
-            if (lbl_801FF70C[1] != 0) {
-                *(u32 *)lbl_801FF70C[2] = (u32)r;
-                lbl_801FF70C[2] = (u32)r;
+            if (primCur[1] != 0) {
+                *(u32 *)primCur[2] = (u32)r;
+                primCur[2] = (u32)r;
                 return;
             }
-            lbl_801FF70C[2] = (u32)r;
-            lbl_801FF70C[1] = (u32)r;
+            primCur[2] = (u32)r;
+            primCur[1] = (u32)r;
         }
     }
 }
 
 void primAddDisc(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5, u16 flags, f32 f1, f32 f2) {
-    extern EffList *lbl_801FF70C;
+    extern EffList *primCur;
     EffNode *node;
     u32 i;
     u32 n;
@@ -4135,22 +4135,22 @@ void primAddDisc(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
     node->w28 = arg5;
     node->flags = flags;
     node->hi = arg4 >> 24;
-    if (lbl_801FF70C != NULL && node != NULL) {
-        if (lbl_801FF70C->flags & 1) {
-            if (lbl_801FF70C->head1 != NULL) {
-                lbl_801FF70C->tail1->next = node;
-                lbl_801FF70C->tail1 = node;
+    if (primCur != NULL && node != NULL) {
+        if (primCur->flags & 1) {
+            if (primCur->head1 != NULL) {
+                primCur->tail1->next = node;
+                primCur->tail1 = node;
             } else {
-                lbl_801FF70C->tail1 = node;
-                lbl_801FF70C->head1 = node;
+                primCur->tail1 = node;
+                primCur->head1 = node;
             }
         } else {
-            if (lbl_801FF70C->head0 != NULL) {
-                lbl_801FF70C->tail0->next = node;
-                lbl_801FF70C->tail0 = node;
+            if (primCur->head0 != NULL) {
+                primCur->tail0->next = node;
+                primCur->tail0 = node;
             } else {
-                lbl_801FF70C->tail0 = node;
-                lbl_801FF70C->head0 = node;
+                primCur->tail0 = node;
+                primCur->head0 = node;
             }
         }
     }
@@ -4510,8 +4510,8 @@ void primDrawDisc(u8 *arg0, void *arg1) {
         if (*(u16 *)(arg0 + 4) & 0x400) {
             if (i != 0) {
                 s32 k = ((s32)(182.04445f * (s32)g) + 2) >> 2;
-                u = a * lbl_801FF46C[k & 0x3FFF];
-                v = b * lbl_801FF46C[(k + 0x1000) & 0x3FFF];
+                u = a * sinTable[k & 0x3FFF];
+                v = b * sinTable[(k + 0x1000) & 0x3FFF];
                 g += step;
                 if (g >= 360.0f) {
                     g -= 360.0f;
@@ -4644,9 +4644,9 @@ void primGXProc(u8 *arg0, u32 arg1) {
 }
 
 void primInit(u32 arg0) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     extern char lbl_80196940[];
-    extern u32 lbl_801FF70C;
+    extern u32 primCur;
     extern void HSD_GObj_SetupProc(s32, void *, s32);
     extern void primGXProc(void);
     extern void fn_800B1104(void);
@@ -4654,15 +4654,15 @@ void primInit(u32 arg0) {
     char *b = lbl_80196940;
     s32 h;
     s32 *n;
-    if (lbl_801FF70C == 0) {
+    if (primCur == 0) {
         h = GObj_Create(0xB000, 0x28, 0xFF);
-        n = (s32 *)heapAlloc(lbl_801A8760, 0x14);
+        n = (s32 *)heapAlloc(mainHeap, 0x14);
         n[0] = 0;
         n[2] = 0;
         n[1] = 0;
         n[4] = 0;
         n[3] = 0;
-        lbl_801FF70C = (u32)n;
+        primCur = (u32)n;
         GObj_InitUserData((void *)h, 0xE2, (void *)primFree, n);
         if (arg0 != 0) {
             *(s32 *)(b + 0x1B4) = h;
@@ -4678,7 +4678,7 @@ void primInit(u32 arg0) {
 void primRender(char *arg0) {
     typedef struct { char pad[0x1B4]; u32 a; s32 b; s32 c; u32 d; } BlkEC;
     extern BlkEC lbl_80196940;
-    extern s32 *lbl_801FF70C;
+    extern s32 *primCur;
     extern void camSetupScaled(u32);
     extern void primGXProc(u32, s32);
     BlkEC *p = &lbl_80196940;
@@ -4691,7 +4691,7 @@ void primRender(char *arg0) {
         m = *(unsigned long long *)(arg0 + 0x20);
         for (i = 0; m != 0; i++, m >>= 1) {
             if ((m & 1) != 0) {
-                s32 f = lbl_801FF70C != 0 ? (*lbl_801FF70C & 1) : 0;
+                s32 f = primCur != 0 ? (*primCur & 1) : 0;
                 if (f != 0) {
                     if (i == p->c && *pd != 0) {
                         t = HSD_CObjGetCurrent();
@@ -4952,67 +4952,67 @@ void dbgDrawDisc(s32 a0, void *a1, s32 a2, s32 a3, f32 off) {
 }
 
 void textRomSetFlags(s32 arg0) {
-    extern s32 lbl_801FF714;
-    lbl_801FF714 = (lbl_801FF714 & 0x3F & ~0xFFFFFFC0) | (arg0 & 0xFFFFFFC0);
+    extern s32 textRomFlags;
+    textRomFlags = (textRomFlags & 0x3F & ~0xFFFFFFC0) | (arg0 & 0xFFFFFFC0);
 }
 
 void romFontLoad(s32 arg0) {
-    extern s32 lbl_801FF714;
-    extern u8 *lbl_801FF718;
-    extern void *lbl_801FF71C;
-    extern s32 lbl_801FF720;
-    extern s32 lbl_801FF724;
+    extern s32 textRomFlags;
+    extern u8 *romFontData;
+    extern void *romFontTexels;
+    extern s32 romFontTexelsSize;
+    extern s32 romFontGlyphSize;
     extern u16 OSGetFontEncode();
     extern void OSLoadFont(void *, void *);
     extern s32 OSInitFont(void *);
     void *var_r30;
 
     romFontFree();
-    if (!(lbl_801FF714 & 0x30)) {
-        lbl_801FF714 &= 0xFFFFFFF0;
-        lbl_801FF714 |= arg0;
+    if (!(textRomFlags & 0x30)) {
+        textRomFlags &= 0xFFFFFFF0;
+        textRomFlags |= arg0;
         if (arg0 != 0) {
             if (OSGetFontEncode() == 1) {
-                lbl_801FF718 = (u8 *)heapAlloc(lbl_801A8760, 0x90EE4);
-                var_r30 = (void *)heapAlloc(lbl_801A8760, 0x4D000);
+                romFontData = (u8 *)heapAlloc(mainHeap, 0x90EE4);
+                var_r30 = (void *)heapAlloc(mainHeap, 0x4D000);
             } else {
-                lbl_801FF718 = (u8 *)heapAlloc(lbl_801A8760, 0x10120);
-                var_r30 = (void *)heapAlloc(lbl_801A8760, 0x3000);
+                romFontData = (u8 *)heapAlloc(mainHeap, 0x10120);
+                var_r30 = (void *)heapAlloc(mainHeap, 0x3000);
             }
-            if ((lbl_801FF718 != NULL) && (var_r30 != NULL)) {
-                OSLoadFont(lbl_801FF718, var_r30);
-                lbl_801FF724 = ((s32) *(u16 *)(lbl_801FF718 + 0x10) / 2) * *(u16 *)(lbl_801FF718 + 0x12);
-                lbl_801FF720 = lbl_801FF724 << 8;
-                lbl_801FF71C = (void *)heapAlloc(lbl_801A8760, lbl_801FF720);
-                if (lbl_801FF71C == NULL) {
-                    heapFree(lbl_801A8760, (s32)lbl_801FF718);
-                    lbl_801FF718 = NULL;
+            if ((romFontData != NULL) && (var_r30 != NULL)) {
+                OSLoadFont(romFontData, var_r30);
+                romFontGlyphSize = ((s32) *(u16 *)(romFontData + 0x10) / 2) * *(u16 *)(romFontData + 0x12);
+                romFontTexelsSize = romFontGlyphSize << 8;
+                romFontTexels = (void *)heapAlloc(mainHeap, romFontTexelsSize);
+                if (romFontTexels == NULL) {
+                    heapFree(mainHeap, (s32)romFontData);
+                    romFontData = NULL;
                 } else {
-                    lbl_801FF714 |= 0x20;
+                    textRomFlags |= 0x20;
                 }
             }
             if (var_r30 == NULL) {
-                if (lbl_801FF718 != NULL) {
-                    heapFree(lbl_801A8760, (s32)lbl_801FF718);
-                    lbl_801FF718 = NULL;
+                if (romFontData != NULL) {
+                    heapFree(mainHeap, (s32)romFontData);
+                    romFontData = NULL;
                 }
             } else {
-                heapFree(lbl_801A8760, (s32)var_r30);
+                heapFree(mainHeap, (s32)var_r30);
             }
         } else {
-            lbl_801FF71C = NULL;
+            romFontTexels = NULL;
             if (OSGetFontEncode() == 1) {
-                lbl_801FF718 = (u8 *)heapAlloc(lbl_801A8760, 0x120F00);
+                romFontData = (u8 *)heapAlloc(mainHeap, 0x120F00);
             } else {
-                lbl_801FF718 = (u8 *)heapAlloc(lbl_801A8760, 0x20120);
+                romFontData = (u8 *)heapAlloc(mainHeap, 0x20120);
             }
-            if (lbl_801FF718 != NULL) {
-                if (OSInitFont(lbl_801FF718) == 0) {
-                    heapFree(lbl_801A8760, (s32)lbl_801FF718);
-                    lbl_801FF718 = NULL;
+            if (romFontData != NULL) {
+                if (OSInitFont(romFontData) == 0) {
+                    heapFree(mainHeap, (s32)romFontData);
+                    romFontData = NULL;
                     return;
                 }
-                lbl_801FF714 |= 0x10;
+                textRomFlags |= 0x10;
             }
         }
     }
@@ -5024,20 +5024,20 @@ void fn_800AFCDC(void) {
 
 s32 romFontFree(void) {
     extern void heapFree(void *, void *);
-    extern char lbl_801A8760[];
-    extern s32 lbl_801FF714;
-    extern void *lbl_801FF718;
-    extern void *lbl_801FF71C;
-    if (!(lbl_801FF714 & 0x100)) {
-        if (lbl_801FF718 != NULL) {
-            heapFree(lbl_801A8760, lbl_801FF718);
-            lbl_801FF718 = NULL;
+    extern char mainHeap[];
+    extern s32 textRomFlags;
+    extern void *romFontData;
+    extern void *romFontTexels;
+    if (!(textRomFlags & 0x100)) {
+        if (romFontData != NULL) {
+            heapFree(mainHeap, romFontData);
+            romFontData = NULL;
         }
-        if (lbl_801FF71C != NULL) {
-            heapFree(lbl_801A8760, lbl_801FF71C);
-            lbl_801FF71C = NULL;
+        if (romFontTexels != NULL) {
+            heapFree(mainHeap, romFontTexels);
+            romFontTexels = NULL;
         }
-        lbl_801FF714 &= 0xFFFFFFCF;
+        textRomFlags &= 0xFFFFFFCF;
         return 0;
     }
     return 1;
@@ -5052,17 +5052,17 @@ extern void GXLoadTexObj(void *, s32);
 extern void GXSetTevOrder(s32, s32, s32, s32);
 extern void GXSetNumTevStages(s32);
 extern void GXLoadTexMtxImm(void *, s32, s32);
-extern u8 *lbl_801FF718;
+extern u8 *romFontData;
 void textRomSetup(s32 arg0, s32 arg1) {
     u8 sp40[0x20];
     u8 sp10[0x30];
 
-    if (lbl_801FF718 != NULL) {
+    if (romFontData != NULL) {
         GXSetNumTexGens(1);
         PSMTXIdentity(&sp10);
         GXLoadTexMtxImm(&sp10, 0x1E, 1);
         GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
-        GXInitTexObj(&sp40, arg0, *(u16 *)(lbl_801FF718 + 0x10), *(u16 *)(lbl_801FF718 + 0x12), *(u16 *)(lbl_801FF718 + 0x18), 0, 0, 0);
+        GXInitTexObj(&sp40, arg0, *(u16 *)(romFontData + 0x10), *(u16 *)(romFontData + 0x12), *(u16 *)(romFontData + 0x18), 0, 0, 0);
         GXInitTexObjLOD(&sp40, 5, 1, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
         GXLoadTexObj(&sp40, 0);
         GXSetNumTevStages(1);
@@ -5076,19 +5076,19 @@ void textRomSetup(s32 arg0, s32 arg1) {
     texSetTevMode(0xF);
 }
 
-extern u32 lbl_801FF728;
+extern u32 textRomTexture;
 void textRomSetTexture(u32 arg0, s32 arg1) {
     u8 sp40[0x20];
     u8 sp10[0x30];
 
-    if (lbl_801FF728 != arg0) {
-        lbl_801FF728 = arg0;
-        if (lbl_801FF718 != NULL) {
+    if (textRomTexture != arg0) {
+        textRomTexture = arg0;
+        if (romFontData != NULL) {
             GXSetNumTexGens(1);
             PSMTXIdentity(&sp10);
             GXLoadTexMtxImm(&sp10, 0x1E, 1);
             GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
-            GXInitTexObj(&sp40, arg0, *(u16 *)(lbl_801FF718 + 0x1E), *(u16 *)(lbl_801FF718 + 0x20), *(u16 *)(lbl_801FF718 + 0x18), 0, 0, 0);
+            GXInitTexObj(&sp40, arg0, *(u16 *)(romFontData + 0x1E), *(u16 *)(romFontData + 0x20), *(u16 *)(romFontData + 0x18), 0, 0, 0);
             GXInitTexObjLOD(&sp40, 5, 1, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
             GXLoadTexObj(&sp40, 0);
             GXSetNumTevStages(1);
@@ -5109,15 +5109,15 @@ static inline Glyph *textGetGlyph(S800B0598 *ctx) {
 
 /* scale from the font's own cell width to the text's character width */
 static inline f32 textGetWidthRatio(S800B0598 *ctx) {
-    return (f32)ctx->c4C / (f32)*(u16 *)(lbl_801FF718 + 0xC);
+    return (f32)ctx->c4C / (f32)*(u16 *)(romFontData + 0xC);
 }
 
 void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2) {
-    extern u8 *lbl_801FF718;
-    extern u32 lbl_801FF714;
-    extern u8 *lbl_801FF71C;
-    extern s32 lbl_801FF724;
-    extern s32 lbl_801FF750;
+    extern u8 *romFontData;
+    extern u32 textRomFlags;
+    extern u8 *romFontTexels;
+    extern s32 romFontGlyphSize;
+    extern s32 romFontSlot;
     extern S8Vec2 lbl_801FECEC[4];
     extern void GXSetCurrentMtx(s32);
     extern void HSD_CObjGetViewingMtx(s32, void *);
@@ -5145,7 +5145,7 @@ void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2) {
     S8Vec2 *fullUv;
     u8 ch;
 
-    if (lbl_801FF718 != NULL) {
+    if (romFontData != NULL) {
         GXSetCurrentMtx(0);
         HSD_CObjGetViewingMtx(arg2, m);
         first = 1;
@@ -5168,22 +5168,22 @@ void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2) {
                 m[1][3] = ctx->y;
                 m[2][3] = (f32)ctx->c4E - 128.0f;
                 GXLoadPosMtxImm(m, 0);
-                if (lbl_801FF714 & 0xF) {
-                    if (lbl_801FF71C != NULL) {
-                        memset(lbl_801FF71C + lbl_801FF724 * (u8)lbl_801FF750, 0, lbl_801FF724);
-                        s = OSGetFontTexel(s, lbl_801FF71C + lbl_801FF724 * (u8)lbl_801FF750, 0, 6, &width);
-                        textRomSetup(lbl_801FF71C + lbl_801FF724 * (u8)lbl_801FF750, 0);
-                        DCFlushRange(lbl_801FF71C + lbl_801FF724 * (u8)lbl_801FF750, lbl_801FF724);
+                if (textRomFlags & 0xF) {
+                    if (romFontTexels != NULL) {
+                        memset(romFontTexels + romFontGlyphSize * (u8)romFontSlot, 0, romFontGlyphSize);
+                        s = OSGetFontTexel(s, romFontTexels + romFontGlyphSize * (u8)romFontSlot, 0, 6, &width);
+                        textRomSetup(romFontTexels + romFontGlyphSize * (u8)romFontSlot, 0);
+                        DCFlushRange(romFontTexels + romFontGlyphSize * (u8)romFontSlot, romFontGlyphSize);
                         tex = NULL;
-                        lbl_801FF750++;
+                        romFontSlot++;
                     }
                 } else {
                     f32 u, v, w, h;
                     s = OSGetFontTexture(s, &image, &x, &y, &width);
-                    u = 128.0f * ((f32)x / (f32)*(u16 *)(lbl_801FF718 + 0x1E));
-                    v = 128.0f * ((f32)y / (f32)*(u16 *)(lbl_801FF718 + 0x20));
-                    w = 128.0f * ((f32)*(u16 *)(lbl_801FF718 + 0x10) / (f32)*(u16 *)(lbl_801FF718 + 0x1E));
-                    h = 128.0f * ((f32)*(u16 *)(lbl_801FF718 + 0x12) / (f32)*(u16 *)(lbl_801FF718 + 0x20));
+                    u = 128.0f * ((f32)x / (f32)*(u16 *)(romFontData + 0x1E));
+                    v = 128.0f * ((f32)y / (f32)*(u16 *)(romFontData + 0x20));
+                    w = 128.0f * ((f32)*(u16 *)(romFontData + 0x10) / (f32)*(u16 *)(romFontData + 0x1E));
+                    h = 128.0f * ((f32)*(u16 *)(romFontData + 0x12) / (f32)*(u16 *)(romFontData + 0x20));
                     uv[0].x = u;
                     uv[0].y = v;
                     uv[1].x = u + w;
@@ -5198,7 +5198,7 @@ void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2) {
                 glyph = textGetGlyph(ctx);
                 GXBegin(0x80, 0, 4);
                 fullUv = lbl_801FECEC;
-                if (lbl_801FF714 & 0xF) {
+                if (textRomFlags & 0xF) {
                     int i;
                     for (i = 0; i < 4; i++, fullUv++) {
                         GXPosition2s8_(glyph->pos[i].x, glyph->pos[i].y);
@@ -5236,8 +5236,8 @@ void textDrawRomString(S800B0598 *ctx, u8 *s, s32 arg2) {
 
 u8 *OSGetFontWidth(u8 *, s32 *);
 f32 textMeasureRomString(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
-    extern S800B0598 *lbl_801FF710;
-    extern u8 *lbl_801FF718;
+    extern S800B0598 *textCur;
+    extern u8 *romFontData;
     S800B0598 s;
     s32 tmp;
     s32 more;
@@ -5249,16 +5249,16 @@ f32 textMeasureRomString(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     f32 z;
     s16 adv;
 
-    if (lbl_801FF718 == NULL) {
+    if (romFontData == NULL) {
         return 0.0f;
     }
     more = 1;
     ctx = &s;
     maxW = maxH = z = 0.0f;
     initTextCtxFont(ctx, arg1, arg2, arg3, 0);
-    saved = lbl_801FF710;
-    lbl_801FF710 = ctx;
-    ratio = (f32) ctx->c4C / (f32) *(u16 *)(lbl_801FF718 + 0xC);
+    saved = textCur;
+    textCur = ctx;
+    ratio = (f32) ctx->c4C / (f32) *(u16 *)(romFontData + 0xC);
     while (*arg0 != 0 && more != 0) {
         if (maxW < ctx->w) {
             maxW = ctx->w;
@@ -5297,7 +5297,7 @@ f32 textMeasureRomString(u8 *arg0, s8 arg1, s8 arg2, u32 arg3, f32 *arg4) {
     if (maxW < ctx->w) {
         maxW = ctx->w;
     }
-    lbl_801FF710 = saved;
+    textCur = saved;
     arg4[0] = maxW;
     arg4[1] = maxH;
     return (640.0f - maxW) / 2.0f;

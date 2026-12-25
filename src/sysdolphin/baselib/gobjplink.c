@@ -66,36 +66,36 @@ void HSD_ObjFree(void *a0, s32 a1);
 void __assert(void *a, int b, void *c);
 void HSD_GObjProc_QueueProc(Nd161 *n);
 void HSD_GObjProc_UnqueueProc(Nd161 *n);
-extern Fl161 lbl_801FC338[];
+extern Fl161 gobjRunState[];
 void HSD_GObjProc_RemoveAllProcs(Ty161 *t);
 void GObj_PReorder(N163 *n, N163 *p) {
-    extern N163 **lbl_801FFFE8;
-    extern N163 **lbl_801FFFEC;
+    extern N163 **gobjPLinkTails;
+    extern N163 **gobjPLinkHeads;
     u8 i = n->idx;
     n->prev = p;
     if (p != NULL) {
         n->next = p->next;
         p->next = n;
     } else {
-        n->next = lbl_801FFFEC[i];
-        lbl_801FFFEC[i] = n;
+        n->next = gobjPLinkHeads[i];
+        gobjPLinkHeads[i] = n;
     }
     if (n->next != NULL) {
         n->next->prev = n;
         return;
     }
-    lbl_801FFFE8[i] = n;
+    gobjPLinkTails[i] = n;
 }
 
 static inline Q170 *GObj_Alloc(void) {
-    extern u8 lbl_801FC2E0[];
-    Q170 *n = HSD_ObjAlloc(lbl_801FC2E0);
+    extern u8 gobjAllocData[];
+    Q170 *n = HSD_ObjAlloc(gobjAllocData);
     return n;
 }
 
 static inline void GObj_PLinkLast(Q170 *n) {
-    extern Q170 **lbl_801FFFE8;
-    Q170 *p = lbl_801FFFE8[n->idx];
+    extern Q170 **gobjPLinkTails;
+    Q170 *p = gobjPLinkTails[n->idx];
     while (p != NULL && p->pri > n->pri) {
         p = p->prev;
     }
@@ -103,16 +103,16 @@ static inline void GObj_PLinkLast(Q170 *n) {
 }
 
 static inline void GObj_PLinkFirst(Q170 *n) {
-    extern Q170 **lbl_801FFFE8;
-    extern Q170 **lbl_801FFFEC;
-    Q170 *p = lbl_801FFFEC[n->idx];
+    extern Q170 **gobjPLinkTails;
+    extern Q170 **gobjPLinkHeads;
+    Q170 *p = gobjPLinkHeads[n->idx];
     while (p != NULL && p->pri < n->pri) {
         p = p->next;
     }
     if (p != NULL) {
         p = p->prev;
     } else {
-        p = lbl_801FFFE8[n->idx];
+        p = gobjPLinkTails[n->idx];
     }
     GObj_PReorder((N163 *)n, (N163 *)p);
 }
@@ -126,10 +126,10 @@ Q170 *ref;
 {
     extern char lbl_801A7C68[];
     extern char lbl_801A7C74[];
-    extern u8 lbl_801FFFC8;
+    extern u8 HSD_GObjLibInitData;
     Q170 *n;
     Q170 *gobj;
-    if (idx > lbl_801FFFC8) {
+    if (idx > HSD_GObjLibInitData) {
         __assert(lbl_801A7C68, 0xA8, lbl_801A7C74);
     }
     gobj = n = GObj_Alloc();
@@ -187,15 +187,15 @@ void gobjCreateBefore(s32 arg0, void *arg1) {
 }
 
 void HSD_GObjFree(N163 *n) {
-    extern N163 *lbl_801FFFDC;
-    extern N163 **lbl_801FFFE8;
-    extern N163 **lbl_801FFFEC;
-    extern u8 lbl_801FC2E0[];
+    extern N163 *gobjProcCurrent;
+    extern N163 **gobjPLinkTails;
+    extern N163 **gobjPLinkHeads;
+    extern u8 gobjAllocData[];
     extern void GObj_RemoveUserData();
     extern void gobjFreeObj();
     extern int gobjRemoveGXLink();
-    if (!lbl_801FC338[0].a && n == lbl_801FFFDC) {
-        lbl_801FC338[0].b = 1;
+    if (!gobjRunState[0].a && n == gobjProcCurrent) {
+        gobjRunState[0].b = 1;
         return;
     }
     GObj_RemoveUserData(n);
@@ -207,37 +207,37 @@ void HSD_GObjFree(N163 *n) {
     if (n->prev != NULL) {
         n->prev->next = n->next;
     } else {
-        lbl_801FFFEC[n->idx] = n->next;
+        gobjPLinkHeads[n->idx] = n->next;
     }
     if (n->next != NULL) {
         n->next->prev = n->prev;
     } else {
-        lbl_801FFFE8[n->idx] = n->prev;
+        gobjPLinkTails[n->idx] = n->prev;
     }
-    HSD_ObjFree(lbl_801FC2E0, (s32)n);
+    HSD_ObjFree(gobjAllocData, (s32)n);
 }
 
 void gobjMovePLink(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
     extern char lbl_801A7C68[];
     extern char lbl_801A7C74[];
-    extern u8 lbl_801FFFC8;
-    extern Q568 *lbl_801FFFDC;
-    extern Q568 **lbl_801FFFE8;
-    extern Q568 **lbl_801FFFEC;
-    extern s32 lbl_801FFFFC;
+    extern u8 HSD_GObjLibInitData;
+    extern Q568 *gobjProcCurrent;
+    extern Q568 **gobjPLinkTails;
+    extern Q568 **gobjPLinkHeads;
+    extern s32 gobjProcStamp;
     extern void HSD_GObjProc_QueueProc(void *);
     extern void HSD_GObjProc_UnqueueProc(void *);
-#define FL ((Fl388 *)lbl_801FC338)
+#define FL ((Fl388 *)gobjRunState)
     GObjProc568 *head;
     GObjProc568 *p;
     GObjProc568 *nx;
     s32 old;
     s32 new_;
 
-    if (idx > lbl_801FFFC8) {
+    if (idx > HSD_GObjLibInitData) {
         __assert(lbl_801A7C68, 0x19F, lbl_801A7C74);
     }
-    if (!FL->a && n == lbl_801FFFDC) {
+    if (!FL->a && n == gobjProcCurrent) {
         FL->d = 1;
         FL->x4 = arg0;
         FL->x8 = idx;
@@ -258,12 +258,12 @@ void gobjMovePLink(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
     if (n->prev != NULL) {
         n->prev->next = n->next;
     } else {
-        lbl_801FFFEC[n->idx] = n->next;
+        gobjPLinkHeads[n->idx] = n->next;
     }
     if (n->next != NULL) {
         n->next->prev = n->prev;
     } else {
-        lbl_801FFFE8[n->idx] = n->prev;
+        gobjPLinkTails[n->idx] = n->prev;
     }
     n->idx = idx;
     n->pri = pri;
@@ -281,7 +281,7 @@ void gobjMovePLink(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
         GObj_PReorder((N163 *)n, (N163 *)ref->prev);
         break;
     }
-    new_ = GObj_PrevProcSlot(lbl_801FFFFC);
+    new_ = GObj_PrevProcSlot(gobjProcStamp);
     old = GObj_PrevProcSlot(new_);
     p = head;
     while (p != NULL) {

@@ -9,7 +9,7 @@ typedef struct { char pad[0xA8]; char *obj; char pad2[8]; } Fn48764Ent;
 typedef struct { char pad[0x38]; Fn48764Ent *ents; } Fn48764Ctx;
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
-extern GSt lbl_801AAFF8;
+extern GSt gameWork;
 void vecFromAnglesScaled(f32 *out, s32 x, s32 y, f32 scale);
 void editSetCamRot(void *arg0, void *arg1, f32 *arg2);
 void editSetTarRot(u8 *arg0, s32 arg1, f32 *arg2);
@@ -253,12 +253,12 @@ typedef struct SysWork {
     s32 unk68;
 } SysWork;
 
-extern SysWork lbl_801A8D78;
+extern SysWork sysWork;
 
 /* Colors of an effect: the first point, then the rest of the trail. */
-u32 lbl_801AC8A8[18];
+u32 scrDiscColors[18];
 extern u32 lbl_801FF5E8;
-extern f32 lbl_801FF5EC[2];
+extern f32 scrDiscSize[2];
 
 /* Height operand: 1 stands for the default, others are half a position. */
 static inline f32 scrGetHeight(s16 val) {
@@ -520,9 +520,9 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
     case 21: {
         int i;
         p = scrGetTwoOperands(owner, thread, &obj, &arg, p);
-        lbl_801AC8A8[0] = (u32)*obj;
+        scrDiscColors[0] = (u32)*obj;
         for (i = 0; i < 17; i++) {
-            lbl_801AC8A8[i + 1] = *arg;
+            scrDiscColors[i + 1] = *arg;
         }
         break;
     }
@@ -530,12 +530,12 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
         f32 *x;
         f32 *y;
         p = scrGetTwoOperands(owner, thread, &x, &y, p);
-        lbl_801FF5EC[0] = *x;
-        lbl_801FF5EC[1] = *y;
+        scrDiscSize[0] = *x;
+        scrDiscSize[1] = *y;
         break;
     }
     case 23: {
-        u32 *colors = lbl_801AC8A8;
+        u32 *colors = scrDiscColors;
         ScrChr *chr;
         ScrJoint *joint;
         u32 *q;
@@ -573,7 +573,7 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
             primAddDisc(pos, colors, NULL, 16, 0, 0, op, 0.1 * *(f32 *)&q[1], 0.0f);
             break;
         case 0x100:
-            primAddDisc(pos, colors, lbl_801FF5EC, 16, 0x10000000, 0, op | 0x400, 0.1 * *(f32 *)&q[1], 0.0f);
+            primAddDisc(pos, colors, scrDiscSize, 16, 0x10000000, 0, op | 0x400, 0.1 * *(f32 *)&q[1], 0.0f);
             break;
         }
         p = q + 2;
@@ -619,9 +619,9 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
         p = scrGetTwoOperands(owner, thread, &obj, &arg, p);
         chr = *obj;
         chr->unk10 = *arg;
-        lbl_801A8D78.unk60 = 0;
-        lbl_801A8D78.unk64 = chr->unk10;
-        lbl_801A8D78.unk68 = 0;
+        sysWork.unk60 = 0;
+        sysWork.unk64 = chr->unk10;
+        sysWork.unk68 = 0;
         taskSendAll(0x8000);
         break;
     }
@@ -959,14 +959,14 @@ u32 *scrOpStage(void *a0, u8 *a1, u32 *p) {
         u8 *c;
         E7D_Ob *o;
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        n = *(u8 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x30);
+        n = *(u8 **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x30);
         o = (E7D_Ob *)*a;
         w[0] = o->e[*b].x[0x50 / 4];
         w[1] = o->e[*b].x[0x60 / 4];
         w[2] = o->e[*b].x[0x70 / 4];
         best = 1000.0f;
         bestObj = 0;
-        c = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x668);
+        c = *(u8 **)((u8 *)&gameWork + 0x668);
         if (c != 0) {
             d = PSVECDistance(w, (f32 *)(c + 0x17C));
             if (best > d) {
@@ -974,7 +974,7 @@ u32 *scrOpStage(void *a0, u8 *a1, u32 *p) {
                 bestObj = c;
             }
         }
-        c = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x66C);
+        c = *(u8 **)((u8 *)&gameWork + 0x66C);
         if (c != 0) {
             d = PSVECDistance(w, (f32 *)(c + 0x17C));
             if (best > d) {
@@ -1001,8 +1001,8 @@ u32 *scrOpStage(void *a0, u8 *a1, u32 *p) {
     return p;
 }
 
-extern f32 *lbl_801FF46C;
-extern u8 lbl_801AA480[];
+extern f32 *sinTable;
+extern u8 btlHitWork[];
 s32 moveDirToAngle(void *arg0, s32 arg1);
 s32 moveAngleToDir(void *arg0, s32 arg1);
 f32 motKeyToTime(void *, s32);
@@ -1054,11 +1054,11 @@ u32 HSD_Rand(void);
         break;
 
 static inline f32 tbl_sin(int angle) {
-    return lbl_801FF46C[((angle + 2) >> 2) & 0x3FFF];
+    return sinTable[((angle + 2) >> 2) & 0x3FFF];
 }
 
 static inline f32 tbl_cos(int angle) {
-    return lbl_801FF46C[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+    return sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
 }
 
 static inline void scrVecCopy(f32 *dst, f32 *src) {
@@ -1694,7 +1694,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             thread->cond = t->anim->id - val;
             break;
         case 4:
-            thread->cond = *(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x18) - val;
+            thread->cond = *(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x18) - val;
             break;
         case 6:
             thread->cond = TO_FIXED(t->unk1C8 - SCR_SPEED(val));
@@ -2066,12 +2066,12 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             case 1:
                 if (!(chr->flags124 & 0x80000)) {
                     *chr->effect->flags &= ~1;
-                    if (colTestShape(chr->effect, 0, 0x1000, 0, lbl_801AA480 + 0x18) != NULL) {
-                        lbl_801A8D78.unk60 = 1;
-                        lbl_801A8D78.unk64 = chr->unk81C / 50;
-                        lbl_801A8D78.unk68 = 2;
-                        if (lbl_801A8D78.unk64 < 5) {
-                            lbl_801A8D78.unk64 = 5;
+                    if (colTestShape(chr->effect, 0, 0x1000, 0, btlHitWork + 0x18) != NULL) {
+                        sysWork.unk60 = 1;
+                        sysWork.unk64 = chr->unk81C / 50;
+                        sysWork.unk68 = 2;
+                        if (sysWork.unk64 < 5) {
+                            sysWork.unk64 = 5;
                         }
                         taskSendAll(0x200);
                     }
@@ -2108,12 +2108,12 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         switch (op) {
         case 0:
             if (hi == 0) {
-                lbl_801A8D78.unk60 = 5;
-                lbl_801A8D78.unk64 = -4;
+                sysWork.unk60 = 5;
+                sysWork.unk64 = -4;
                 taskSendAll(0x200);
             } else {
-                lbl_801A8D78.unk60 = 5;
-                lbl_801A8D78.unk64 = 8;
+                sysWork.unk60 = 5;
+                sysWork.unk64 = 8;
                 taskSendAll(0x200);
             }
             break;

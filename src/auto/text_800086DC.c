@@ -16,14 +16,14 @@ typedef struct {
 
 extern void dbgTextExit(void);
 typedef struct Obj8958 { int a; int b; int c; int d; int e; int f; f32 k; f32 l; f32 g; f32 h; f32 i; f32 j; u8 m; u8 n; u8 o; u8 p; u8 q; } Obj8958;
-extern char lbl_801A8760[];
-Obj8958 lbl_801A8958;
+extern char mainHeap[];
+Obj8958 dbgText;
 typedef struct Ent8D70 { s32 a, b, c, d, e; f32 x, y; char buf[0x80]; } Ent8D70;
 extern int heapAlloc();
 extern void vsprintf(void *, const char *, void *);
 typedef struct EN8EC4 { struct EN8EC4 *next; int unk4; int unk8; int unkC; int unk10; } EN8EC4;
-extern f32 lbl_801FF480, lbl_801FF484, lbl_801FF488, lbl_801FF48C;
-extern int lbl_8017B7F8[];
+extern f32 lbl_801FF480, lbl_801FF484, dbgSavedX, dbgSavedY;
+extern int dbgTextColors[];
 
 static inline int hexnib(u8 c) {
     switch (c) {
@@ -47,45 +47,45 @@ void heapFree();
 int heapAlloc();
 
 static inline void resetText(void) {
-    lbl_801A8958.f = lbl_801A8958.e;
-    lbl_801A8958.c = 0;
-    lbl_801A8958.k = 10000.0f;
-    lbl_801A8958.l = 10000.0f;
+    dbgText.f = dbgText.e;
+    dbgText.c = 0;
+    dbgText.k = 10000.0f;
+    dbgText.l = 10000.0f;
 }
 
 int dbgTextInit(int arg0, int arg1) {
-    lbl_801A8958.a = 0;
-    lbl_801A8958.b = arg0;
-    lbl_801A8958.d = arg1;
-    lbl_801A8958.e = heapAlloc(lbl_801A8760, arg1 * 0x9C);
-    lbl_801A8958.g = 0.0f;
-    lbl_801A8958.h = 24.0f;
-    lbl_801A8958.i = 12.0f;
-    lbl_801A8958.j = 12.0f;
-    lbl_801A8958.m = 0xC;
-    lbl_801A8958.n = 0xFF;
-    lbl_801A8958.o = 0xFF;
-    lbl_801A8958.p = 0xFF;
-    lbl_801A8958.q = 0xFF;
+    dbgText.a = 0;
+    dbgText.b = arg0;
+    dbgText.d = arg1;
+    dbgText.e = heapAlloc(mainHeap, arg1 * 0x9C);
+    dbgText.g = 0.0f;
+    dbgText.h = 24.0f;
+    dbgText.i = 12.0f;
+    dbgText.j = 12.0f;
+    dbgText.m = 0xC;
+    dbgText.n = 0xFF;
+    dbgText.o = 0xFF;
+    dbgText.p = 0xFF;
+    dbgText.q = 0xFF;
     resetText();
-    return lbl_801A8958.e;
+    return dbgText.e;
 }
 
 void dbgTextExit(void) {
     void heapFree(void *, u32);
-    if ((u32) lbl_801A8958.e != 0) {
-        heapFree(lbl_801A8760, lbl_801A8958.e);
+    if ((u32) dbgText.e != 0) {
+        heapFree(mainHeap, dbgText.e);
     }
-    lbl_801A8958.e = 0;
+    dbgText.e = 0;
 }
 
 void dbgMoveTo(s32 arg0, s32 arg1) {
-    lbl_801A8958.k = (f32) arg0;
-    lbl_801A8958.l = (f32) arg1;
+    dbgText.k = (f32) arg0;
+    dbgText.l = (f32) arg1;
 }
 
 void dbgSetY(s32 arg0) {
-    lbl_801A8958.l = (f32) arg0;
+    dbgText.l = (f32) arg0;
 }
 
 void dbgSetPos(s32 arg0, s32 arg1, s32 arg2) {
@@ -100,18 +100,18 @@ void dbgSetPos(s32 arg0, s32 arg1, s32 arg2) {
 #pragma push
 #pragma dont_inline on
 void dbgSetColor(u8 a, u8 b, u8 c, u8 d) {
-    lbl_801A8958.n = a;
-    lbl_801A8958.o = b;
-    lbl_801A8958.p = c;
-    lbl_801A8958.q = d;
+    dbgText.n = a;
+    dbgText.o = b;
+    dbgText.p = c;
+    dbgText.q = d;
 }
 #pragma pop
 
 #pragma push
 #pragma dont_inline on
 void dbgSetCharSize(f32 a, f32 b) {
-    lbl_801A8958.i = a;
-    lbl_801A8958.j = b;
+    dbgText.i = a;
+    dbgText.j = b;
 }
 #pragma pop
 
@@ -120,29 +120,29 @@ void dbgSetCharSize(f32 a, f32 b) {
 s32 dbgPrintf(const char *fmt, ...) {
     Ent8D70 *e;
     VaList ap;
-    if (lbl_801A8958.c >= lbl_801A8958.d - 1) {
+    if (dbgText.c >= dbgText.d - 1) {
         return -1;
     }
-    if (lbl_801A8958.c != 0) {
-        *(int *)(lbl_801A8958.f - 0x9C) = lbl_801A8958.f;
+    if (dbgText.c != 0) {
+        *(int *)(dbgText.f - 0x9C) = dbgText.f;
     }
-    e = (Ent8D70 *)lbl_801A8958.f;
+    e = (Ent8D70 *)dbgText.f;
     e->a = 0;
     e->b = 0;
-    e->c = (s32)lbl_801A8958.k;
-    e->d = (s32)lbl_801A8958.l;
-    *(u8 *)((char *)e + 0x10) = lbl_801A8958.n;
-    *(u8 *)((char *)e + 0x11) = lbl_801A8958.o;
-    *(u8 *)((char *)e + 0x12) = lbl_801A8958.p;
-    *(u8 *)((char *)e + 0x13) = lbl_801A8958.q;
-    e->x = lbl_801A8958.i;
-    e->y = lbl_801A8958.j;
+    e->c = (s32)dbgText.k;
+    e->d = (s32)dbgText.l;
+    *(u8 *)((char *)e + 0x10) = dbgText.n;
+    *(u8 *)((char *)e + 0x11) = dbgText.o;
+    *(u8 *)((char *)e + 0x12) = dbgText.p;
+    *(u8 *)((char *)e + 0x13) = dbgText.q;
+    e->x = dbgText.i;
+    e->y = dbgText.j;
     va_start_(ap, fmt);
     vsprintf(e->buf, fmt, ap);
-    lbl_801A8958.c++;
-    lbl_801A8958.f += 0x9C;
-    lbl_801A8958.k = 10000.0f;
-    lbl_801A8958.l = 10000.0f;
+    dbgText.c++;
+    dbgText.f += 0x9C;
+    dbgText.k = 10000.0f;
+    dbgText.l = 10000.0f;
     return 0;
 }
 #pragma pop
@@ -150,55 +150,55 @@ s32 dbgPrintf(const char *fmt, ...) {
 s32 dbgPrintfColor(s32 arg0, const char *fmt, ...) {
     VaList ap;
     Ent8D70 *e;
-    if (lbl_801A8958.c >= lbl_801A8958.d - 1) {
+    if (dbgText.c >= dbgText.d - 1) {
         return -1;
     }
-    if (lbl_801A8958.c != 0) {
-        *(int *)(lbl_801A8958.f - 0x9C) = lbl_801A8958.f;
+    if (dbgText.c != 0) {
+        *(int *)(dbgText.f - 0x9C) = dbgText.f;
     }
-    e = (Ent8D70 *)lbl_801A8958.f;
+    e = (Ent8D70 *)dbgText.f;
     e->a = 0;
     e->b = 0;
-    e->c = (s32)lbl_801A8958.k;
-    e->d = (s32)lbl_801A8958.l;
+    e->c = (s32)dbgText.k;
+    e->d = (s32)dbgText.l;
     e->e = arg0;
-    e->x = lbl_801A8958.i;
-    e->y = lbl_801A8958.j;
+    e->x = dbgText.i;
+    e->y = dbgText.j;
     va_start_(ap, fmt);
     vsprintf(e->buf, fmt, ap);
-    lbl_801A8958.c++;
-    lbl_801A8958.f += 0x9C;
-    lbl_801A8958.k = 10000.0f;
-    lbl_801A8958.l = 10000.0f;
+    dbgText.c++;
+    dbgText.f += 0x9C;
+    dbgText.k = 10000.0f;
+    dbgText.l = 10000.0f;
     return 0;
 }
 
 s32 dbgPrintfSize(const char *fmt, f32 x, f32 y, ...) {
     VaList ap;
     Ent8D70 *e;
-    if (lbl_801A8958.c >= lbl_801A8958.d - 1) {
+    if (dbgText.c >= dbgText.d - 1) {
         return -1;
     }
-    if (lbl_801A8958.c != 0) {
-        *(int *)(lbl_801A8958.f - 0x9C) = lbl_801A8958.f;
+    if (dbgText.c != 0) {
+        *(int *)(dbgText.f - 0x9C) = dbgText.f;
     }
-    e = (Ent8D70 *)lbl_801A8958.f;
+    e = (Ent8D70 *)dbgText.f;
     e->a = 0;
     e->b = 0;
-    e->c = (s32)lbl_801A8958.k;
-    e->d = (s32)lbl_801A8958.l;
-    ((u8 *)&e->e)[0] = lbl_801A8958.n;
-    ((u8 *)&e->e)[1] = lbl_801A8958.o;
-    ((u8 *)&e->e)[2] = lbl_801A8958.p;
-    ((u8 *)&e->e)[3] = lbl_801A8958.q;
+    e->c = (s32)dbgText.k;
+    e->d = (s32)dbgText.l;
+    ((u8 *)&e->e)[0] = dbgText.n;
+    ((u8 *)&e->e)[1] = dbgText.o;
+    ((u8 *)&e->e)[2] = dbgText.p;
+    ((u8 *)&e->e)[3] = dbgText.q;
     e->x = x;
     e->y = y;
     va_start_(ap, fmt);
     vsprintf(e->buf, fmt, ap);
-    lbl_801A8958.c++;
-    lbl_801A8958.f += 0x9C;
-    lbl_801A8958.k = 10000.0f;
-    lbl_801A8958.l = 10000.0f;
+    dbgText.c++;
+    dbgText.f += 0x9C;
+    dbgText.k = 10000.0f;
+    dbgText.l = 10000.0f;
     return 0;
 }
 
@@ -206,46 +206,46 @@ extern void vsprintf(void *, const char *, void *);
 s32 dbgPrintfColorSize(s32 arg0, const char *fmt, f32 x, f32 y, ...) {
     VaList ap;
     Ent8D70 *e;
-    if (lbl_801A8958.c >= lbl_801A8958.d - 1) {
+    if (dbgText.c >= dbgText.d - 1) {
         return -1;
     }
-    if (lbl_801A8958.c != 0) {
-        ((Ent8D70 **)lbl_801A8958.f)[-0x9C / 4] = (Ent8D70 *)lbl_801A8958.f;
+    if (dbgText.c != 0) {
+        ((Ent8D70 **)dbgText.f)[-0x9C / 4] = (Ent8D70 *)dbgText.f;
     }
-    e = (Ent8D70 *)lbl_801A8958.f;
+    e = (Ent8D70 *)dbgText.f;
     e->a = 0;
     e->b = 0;
-    e->c = (s32)lbl_801A8958.k;
-    e->d = (s32)lbl_801A8958.l;
+    e->c = (s32)dbgText.k;
+    e->d = (s32)dbgText.l;
     e->e = arg0;
     e->x = x;
     e->y = y;
     va_start_(ap, fmt);
     vsprintf(e->buf, fmt, ap);
-    lbl_801A8958.c++;
-    lbl_801A8958.f += 0x9C;
-    lbl_801A8958.k = 10000.0f;
-    lbl_801A8958.l = 10000.0f;
+    dbgText.c++;
+    dbgText.f += 0x9C;
+    dbgText.k = 10000.0f;
+    dbgText.l = 10000.0f;
     return 0;
 }
 
 void dbgTextDraw(void) {
     EN8EC4 *p;
     f32 k;
-    lbl_801A8958.g = 0.0f;
-    lbl_801A8958.k = 0.0f;
-    lbl_801A8958.l = 0.0f;
-    if (lbl_801A8958.c != 0) {
-        p = (EN8EC4 *)lbl_801A8958.e;
+    dbgText.g = 0.0f;
+    dbgText.k = 0.0f;
+    dbgText.l = 0.0f;
+    if (dbgText.c != 0) {
+        p = (EN8EC4 *)dbgText.e;
         k = 10000.0f;
         for (; p != 0; p = p->next) {
             switch (p->unk4) {
             case 0:
                 if (k != (f32)p->unk8) {
-                    lbl_801A8958.k = lbl_801A8958.g = (f32)p->unk8;
+                    dbgText.k = dbgText.g = (f32)p->unk8;
                 }
                 if (k != (f32)p->unkC) {
-                    lbl_801A8958.l = (f32)p->unkC;
+                    dbgText.l = (f32)p->unkC;
                 }
                 dbgSetupGX();
                 dbgDrawString((char *)p + 0x1C, *(GXColor *)&p->unk10, (Ent8D70 *)p);
@@ -276,8 +276,8 @@ void dbgSetupGX(void) {
     GXSetCurrentMtx(0);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), sp8);
     GXLoadPosMtxImm(sp8, 0);
-    HSD_StateSetLineWidth(lbl_801A8958.m, 5);
-    HSD_StateSetPointSize(lbl_801A8958.m, 5);
+    HSD_StateSetLineWidth(dbgText.m, 5);
+    HSD_StateSetPointSize(dbgText.m, 5);
     HSD_SetupRenderMode(0x68000002);
     GXSetVtxAttrFmt(0, 9, 0, 4, 0);
     GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
@@ -285,7 +285,7 @@ void dbgSetupGX(void) {
     GXSetVtxDesc(0xB, 1);
 }
 
-extern u8 lbl_8017B400[];
+extern u8 dbgFont[];
 
 f32 dbgDrawChar(int c, GXColor col, Ent8D70 *o, f32 x, f32 y) {
     u8 *g;
@@ -328,7 +328,7 @@ f32 dbgDrawChar(int c, GXColor col, Ent8D70 *o, f32 x, f32 y) {
         default: return o->x;
         }
     }
-    g = lbl_8017B400 + idx * 13;
+    g = dbgFont + idx * 13;
     for (i = 0; i < 0x29 && g[i] != 0xFF;) {
         u8 a = g[i++];
         u8 b = g[i++];
@@ -346,7 +346,7 @@ f32 dbgDrawChar(int c, GXColor col, Ent8D70 *o, f32 x, f32 y) {
 }
 
 s32 dbgDrawString(char *str, GXColor col, Ent8D70 *e) {
-    Obj8958 *o = &lbl_801A8958;
+    Obj8958 *o = &dbgText;
     int i;
     if (str == 0) {
         return (s32)o->k;
@@ -359,17 +359,17 @@ s32 dbgDrawString(char *str, GXColor col, Ent8D70 *e) {
             case 'l':
                 o->k = lbl_801FF480;
                 o->l = lbl_801FF484;
-                o->g = lbl_801FF488;
-                o->h = lbl_801FF48C;
+                o->g = dbgSavedX;
+                o->h = dbgSavedY;
                 break;
             case 's':
                 lbl_801FF480 = o->k;
                 lbl_801FF484 = o->l;
-                lbl_801FF488 = o->g;
-                lbl_801FF48C = o->h;
+                dbgSavedX = o->g;
+                dbgSavedY = o->h;
                 break;
             default:
-                *(int *)&col = lbl_8017B7F8[str[i] & 7];
+                *(int *)&col = dbgTextColors[str[i] & 7];
                 break;
             }
             continue;
@@ -393,7 +393,7 @@ s32 dbgDrawString(char *str, GXColor col, Ent8D70 *e) {
                 break;
             }
         default:
-            lbl_801A8958.k += dbgDrawChar(str[i], col, e, lbl_801A8958.k, lbl_801A8958.l + lbl_801A8958.h);
+            dbgText.k += dbgDrawChar(str[i], col, e, dbgText.k, dbgText.l + dbgText.h);
             break;
         }
     }

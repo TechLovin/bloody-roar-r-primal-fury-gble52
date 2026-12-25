@@ -30,7 +30,7 @@ typedef struct S8 { s32 x0, x1; P8 p[3]; } S8;
     outv += r_; \
     if (outv >= lim_) outv -= lim_ * 2; else if (outv < -lim_) outv += lim_ * 2; }
 
-extern u32 lbl_801FD008[];
+extern u32 hvqm4DivTable[];
 
 #define NIB(o, off) { u32 t = (src[off] >> 4) & 0xF; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t; }
 
@@ -147,9 +147,9 @@ static inline s16 AdpcmDecodeLow(AdpcmState *st, u8 code) {
 }
 
 /* Lookup tables filled by hvqm4InitTables: pixel clamp, basis scale and reciprocals */
-u8 lbl_801FCE08[0x200];
-u32 lbl_801FD008[16];
-s32 lbl_801FD048[512];
+u8 hvqm4ClipTable[0x200];
+u32 hvqm4DivTable[16];
+s32 hvqm4McdivTable[512];
 typedef struct { u8 pad0[4]; u16 w; u16 h; } Fn171450Src;
 typedef struct {
     u8 pad0[4];
@@ -312,9 +312,9 @@ typedef struct PoolNode {
     int unk8;
     int unkC;
 } PoolNode;
-extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
+extern void (*motionCompFuncs[4])(s32, s32, s32, s32);
 extern void (*lbl_801A85A8[])(s32 *, s32 *, s32 *, s32, s32);
-extern s32 lbl_801FD048[];
+extern s32 hvqm4McdivTable[];
 extern s32 GetMCAotBasis(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx);
 typedef struct { u8 pad0[0x8]; u8 *f8; u8 pad1[0x8]; s32 f14; s32 f18; u8 pad2[0x18]; } In34;
 typedef struct { u8 pad0[0xC]; u16 fC; u16 fE; u16 f10[4]; s32 f18[4]; u16 f28; u8 pad2[6]; u8 f30; u8 f31; u8 pad3[2]; u8 f34; u8 pad4[3]; } Pl38;
@@ -345,7 +345,7 @@ typedef struct BlockData {
 
 
 void hvqm4InitTables(void) {
-    u8 *tables = lbl_801FCE08;
+    u8 *tables = hvqm4ClipTable;
     u8 *clip = tables;
     int i;
     int value;
@@ -411,8 +411,8 @@ s32 getByte(BitReader *r) {
     return v;
 }
 
-extern s32 lbl_802000E8;
-extern s32 lbl_802000EC;
+extern s32 readTreeSigned;
+extern s32 readTreeScale;
 inline s32 _readTree(s32 *t, void *arg1) {
     HuffTree *tree = (HuffTree *)t;
     BitReader *r = arg1;
@@ -438,10 +438,10 @@ inline s32 _readTree(s32 *t, void *arg1) {
     }
     leaf = getByte(arg1);
     value = leaf;
-    if (lbl_802000E8 != 0 && leaf > 0x7F) {
+    if (readTreeSigned != 0 && leaf > 0x7F) {
         value -= 0x100;
     }
-    tree->child[0][leaf] = value << lbl_802000EC;
+    tree->child[0][leaf] = value << readTreeScale;
     return leaf;
 }
 
@@ -779,11 +779,11 @@ void ipicWeightImBlock(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     u8 top = st->above->type & 0x77 ? value : st->above->value;
     u8 bottom = st->below->type & 0x77 ? value : st->below->value;
     u8 right = st->next.type & 0x77 ? value : st->next.value;
-    InterpolateBlock(lbl_801FCE08, dst, stride, value, top, bottom, st->prevValue, right);
+    InterpolateBlock(hvqm4ClipTable, dst, stride, value, top, bottom, st->prevValue, right);
     st->prevValue = value;
 }
 
-extern u8 lbl_801FCE08[];
+extern u8 hvqm4ClipTable[];
 extern s32 GetAot1();
 void ipicAot1Block(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     s32 sp[16];
@@ -794,7 +794,7 @@ void ipicAot1Block(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     u8 b = arg3[0x12];
     u8 shift = arg0[0x6CD0];
     a = (b << shift) - GetAot1(arg0, sp, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), w);
-    t = lbl_801FCE08 + 0x80;
+    t = hvqm4ClipTable + 0x80;
     p = dst;
     p[0] = t[(sp[0] + a) >> shift]; p[1] = t[(sp[1] + a) >> shift]; p[2] = t[(sp[2] + a) >> shift]; p[3] = t[(sp[3] + a) >> shift];
     p = dst + stride;
@@ -874,9 +874,9 @@ s32 GetAot1(BasisCtx *ctx, s32 *out, u8 *base, s32 stride, s32 idx) {
     dc = *(s32 *)(node + 8);
     code = v;
     if (v & 0x8000) {
-        m = (dc + ((code >> 13) & 3)) * -(s32)lbl_801FD008[b - a];
+        m = (dc + ((code >> 13) & 3)) * -(s32)hvqm4DivTable[b - a];
     } else {
-        m = (dc + ((code >> 13) & 3)) * (s32)lbl_801FD008[b - a];
+        m = (dc + ((code >> 13) & 3)) * (s32)hvqm4DivTable[b - a];
     }
     val = m * buf[0]; out[0] = val; s = val;
     val = m * buf[1]; out[1] = val; s += val;
@@ -956,9 +956,9 @@ static inline s32 ReadNextBasis(BasisCtx *ctx, u8 *buf, s32 *sum, u8 *base, s32 
     *sum += *(s32 *)(node + 8);
     code = v;
     if (v & 0x8000) {
-        return (*sum + ((code >> 13) & 3)) * -(s32)lbl_801FD008[b - a];
+        return (*sum + ((code >> 13) & 3)) * -(s32)hvqm4DivTable[b - a];
     } else {
-        return (*sum + ((code >> 13) & 3)) * (s32)lbl_801FD008[b - a];
+        return (*sum + ((code >> 13) & 3)) * (s32)hvqm4DivTable[b - a];
     }
 }
 
@@ -973,7 +973,7 @@ void ipicAotSumBlock(u8 *arg0, u8 *dst, s32 stride, u8 *arg3) {
     u8 c = arg3[0x13];
     u8 shift = arg0[0x6CD0];
     a = (b << shift) - GetAotSum(arg0, sp, c, arg0 + 0x6261, *(u16 *)(arg0 + 0x625C), w);
-    t = lbl_801FCE08 + 0x80;
+    t = hvqm4ClipTable + 0x80;
     p = dst;
     p[0] = t[(sp[0] + a) >> shift]; p[1] = t[(sp[1] + a) >> shift]; p[2] = t[(sp[2] + a) >> shift]; p[3] = t[(sp[3] + a) >> shift];
     p = dst + stride;
@@ -1065,7 +1065,7 @@ typedef struct {
     u8 f14;
 } Fn80173784St;
 typedef void (*Fn80173784Fn)(void *, u8 *, s32, void *);
-extern Fn80173784Fn lbl_801A8558[];
+extern Fn80173784Fn ipicLineDecFuncs[];
 void IpicLineDec(void *a, u8 *dst, s32 stride, void *st, s32 w);
 void ipicDcBlock(s32 a, u8 *dst, s32 stride, u8 *st) {
     u8 *p = dst + stride;
@@ -1092,7 +1092,7 @@ void IpicLineDec(void *a, u8 *dst, s32 stride, void *p, s32 w) {
         q = st->f8 + 1;
         st->f8 = q;
         st->f10 = *q;
-        lbl_801A8558[*((u8 *)&st->f12 + 1)](a, dst, stride, st);
+        ipicLineDecFuncs[*((u8 *)&st->f12 + 1)](a, dst, stride, st);
         dst += 4;
         n--;
         st->f4 += 2;
@@ -1100,7 +1100,7 @@ void IpicLineDec(void *a, u8 *dst, s32 stride, void *p, s32 w) {
     }
     st->f12 = st->f10;
     st->f8 += 3;
-    lbl_801A8558[*((u8 *)&st->f12 + 1)](a, dst, stride, st);
+    ipicLineDecFuncs[*((u8 *)&st->f12 + 1)](a, dst, stride, st);
     st->f4 += 2;
     st->fC += 2;
     st->f4 += 4;
@@ -1364,7 +1364,7 @@ void motionCompStats11(s32* out, s32* avg, s32* range, u8* a, s32 stride) {
     *range = mx - mn;
 }
 
-extern void (*lbl_801A8598[4])(s32, s32, s32, s32);
+extern void (*motionCompFuncs[4])(s32, s32, s32, s32);
 typedef struct PlaneA {
     u8 pad0[0x18];
     s32 offs[4];
@@ -1397,7 +1397,7 @@ static inline s32 MotionCompSource(PlaneA *a, PlaneB *b, s32 x, s32 y) {
 
 
 void MotionComp(PlaneA *planes, PlaneB *mcplanes, s32 dx, s32 dy) {
-    MotionCompFunc *fn = (MotionCompFunc *)&lbl_801A8598[((dx & 1) << 1) | (dy & 1)];
+    MotionCompFunc *fn = (MotionCompFunc *)&motionCompFuncs[((dx & 1) << 1) | (dy & 1)];
     s32 plane;
 
     for (plane = 0; plane < 3; plane++) {
@@ -1504,10 +1504,10 @@ void prediAotBlock0(DcCtx *ctx, u8 *dst, s32 src, s32 stride, s32 unused1, u16 u
     lbl_801A85A8[sel](q, &b, &c, src, stride);
     shift = ctx->dcShift;
     base = BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale << shift;
-    scale = lbl_801FD048[c] * (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale);
+    scale = hvqm4McdivTable[c] * (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale);
     base -= scale * b;
     scale += 1 << shift;
-    t = lbl_801FCE08 + 0x80;
+    t = hvqm4ClipTable + 0x80;
     dst[0] = t[(base + scale * q[0]) >> shift];
     dst[1] = t[(base + scale * q[1]) >> shift];
     dst[2] = t[(base + scale * q[2]) >> shift];
@@ -1608,10 +1608,10 @@ void PrediAotBlock(DcCtx *ctx, u8 *dst, s32 src, s32 stride, s32 cnt, u8 *nest, 
     lbl_801A85A8[sel](q, &b, &c, src, stride);
     shift = ctx->dcShift;
     base = (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale << shift) - avg;
-    scale = lbl_801FD048[c] * (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale);
+    scale = hvqm4McdivTable[c] * (BitReader_DecodeOverflow(&ctx->dcValues[plane], ctx->dcMin, ctx->dcMax) >> ctx->dcScale);
     base -= scale * b;
     scale += 1 << shift;
-    t = lbl_801FCE08 + 0x80;
+    t = hvqm4ClipTable + 0x80;
     dst[0] = t[(w[0] + base + scale * q[0]) >> shift];
     dst[1] = t[(w[1] + base + scale * q[1]) >> shift];
     dst[2] = t[(w[2] + base + scale * q[2]) >> shift];
@@ -1634,7 +1634,7 @@ void PrediAotBlock(DcCtx *ctx, u8 *dst, s32 src, s32 stride, s32 cnt, u8 *nest, 
 }
 #pragma pop
 
-extern u32 lbl_801FD008[];
+extern u32 hvqm4DivTable[];
 
 #pragma push
 #pragma global_optimizer off
@@ -1716,9 +1716,9 @@ s32 GetMCAotBasis(u8 *ctx, u8 *out, s32 *acc, u8 *base, s32 stride, s32 idx) {
     *acc = sum;
     code = v;
     if (v & 0x8000) {
-        return (*acc + ((code >> 13) & 3)) * -(s32)lbl_801FD008[b - a];
+        return (*acc + ((code >> 13) & 3)) * -(s32)hvqm4DivTable[b - a];
     } else {
-        return (*acc + ((code >> 13) & 3)) * (s32)lbl_801FD008[b - a];
+        return (*acc + ((code >> 13) & 3)) * (s32)hvqm4DivTable[b - a];
     }
 }
 #pragma pop
@@ -1759,7 +1759,7 @@ void MCBlockDecMCNest(BasisCtx *ctx, In34 *mcplanes, s32 dx, s32 dy) {
 
     nest = mcplane->f18 + ((dx >> 1) - 32) + ((dy >> 1) - 16) * ctx->pl[0].f28;
     sel = ((dx & 1) << 1) | (dy & 1);
-    fn = (MotionCompFunc *)&lbl_801A8598[sel];
+    fn = (MotionCompFunc *)&motionCompFuncs[sel];
     for (plane = 0; plane < 3; plane++) {
         blockIdx = pl->f10;
         offsets = pl->f18;
@@ -1833,7 +1833,7 @@ static inline void SingleBasisBlock(BasisCtx *ctx, u8 *table, u8 *dst, s32 strid
 }
 
 void MCBlockDecDCNest(BasisCtx *ctx, In34 *mcplanes) {
-    u8 *table = lbl_801FCE08;
+    u8 *table = hvqm4ClipTable;
     s32 plane;
 
     for (plane = 0; plane < 3; plane++) {
@@ -2227,8 +2227,8 @@ void HVQM4SetBuffer(Fn7F8Src *arg0, u8 *arg1) {
 static inline void BitReader_ReadTree(BitReader *reader, s32 isSigned, s32 scale) {
     HuffTree *tree = (HuffTree *)reader->tree;
     BitReader *r;
-    lbl_802000E8 = isSigned;
-    lbl_802000EC = scale;
+    readTreeSigned = isSigned;
+    readTreeScale = scale;
     tree->count = 0x100;
     r = reader;
     if (r->unk4 != 0) {

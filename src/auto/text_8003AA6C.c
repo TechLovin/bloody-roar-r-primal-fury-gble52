@@ -8,17 +8,17 @@ void chrClearSpAtk(u8 *);
 typedef struct { u8 pad[0x88]; u16 buf[16]; s16 head; s16 tail; s16 idle; } InputHist;
 extern u16 inputMapButtons(void *, s32);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
-extern GSt lbl_801AAFF8;
+extern GSt gameWork;
 extern s32 dbgPrintf(const char *, ...);
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA188[];
+extern s16 optionData[];
+extern s16 dbgOptions[];
 s32 dbgPrintf(const char *fmt, ...);
 void cmdClearStates(s16 *p);
-extern u8 lbl_801AA6A0[];
+extern u8 saveData[];
 void cmdClearStates(s16 *p);
-extern u8 lbl_801AA6A0[];
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA188[];
+extern u8 saveData[];
+extern s16 optionData[];
+extern s16 dbgOptions[];
 void cmdClear(s16 *base);
 extern void playerInitSelection();
 extern void fn_8003B7E0(u8 *, s32);
@@ -73,7 +73,7 @@ s32 inputCheckGuard(void *arg0, s32 arg1) {
         t = *(u16 *)(p + 0x36E);
         if (((t & 0xF) == 0 || (t & 0xC)) && (*(u16 *)(p + 0x376) & 0x200)) {
             r = 1;
-            if (*(u32 *)(q + 0x84) >= (u32)lbl_801AA188[0x30]) {
+            if (*(u32 *)(q + 0x84) >= (u32)dbgOptions[0x30]) {
                 r = 2;
             }
         }
@@ -81,7 +81,7 @@ s32 inputCheckGuard(void *arg0, s32 arg1) {
     t = *(u16 *)(p + 0x36E);
     if (((t & 0xF) == 0 || (t & 8)) && (*(u16 *)(p + 0x376) & 0x200)) {
         r = 1;
-        if (*(u32 *)(q + 0x84) >= (u32)lbl_801AA188[0x30]) {
+        if (*(u32 *)(q + 0x84) >= (u32)dbgOptions[0x30]) {
             r = 2;
         }
     }
@@ -236,7 +236,7 @@ void inputUpdate(void *arg0, int arg1) {
             front = !front;
         }
         if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
-            pad = inputMapButtons(lbl_801AA6A0 + (M2C_FIELD(arg0, s32 *, 4) * 0x10) + 0x914, arg1);
+            pad = inputMapButtons(saveData + (M2C_FIELD(arg0, s32 *, 4) * 0x10) + 0x914, arg1);
             if (front != 0) {
                 /* Mirror: swap the left and right bits. */
                 arg1 = pad & ~3;
@@ -385,13 +385,13 @@ void playerInitSelection(void *p, s32 unused) {
     w[0x18 / 4] = 0;
     w[0x58 / 4] = 0;
     w[0x1C / 4] &= 0xF;
-    if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 1)) {
+    if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 1)) {
         w[0x1C / 4] |= 0x10;
     }
-    if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 2)) {
+    if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 2)) {
         w[0x1C / 4] |= 0x20;
     }
-    if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 4)) {
+    if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 4)) {
         w[0x1C / 4] |= 0x40;
     }
 }

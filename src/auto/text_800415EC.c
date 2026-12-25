@@ -2,7 +2,7 @@
 #include "common.h"
 
 extern s32 dbgPrintf(const char *, ...);
-extern u8 lbl_801A8D78[];
+extern u8 sysWork[];
 s32 dbgPrintf(const char *fmt, ...);
 s32 gaugeIsReady(void *arg0);
 
@@ -104,7 +104,7 @@ void spAtkUpdate(CmdPlayer *p, int arg1) {
 
     for (i = 0; i < 48; i++, s++, e++) {
         if (e->flags == 0) break;
-        if ((e->flags & 0x100000) && ((CmdGame *)lbl_801A8D78)->unk1364 == 0) continue;
+        if ((e->flags & 0x100000) && ((CmdGame *)sysWork)->unk1364 == 0) continue;
     retry:
         idx = s->step - 1;
         if (idx < 0) idx = 0;

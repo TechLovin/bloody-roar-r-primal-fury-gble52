@@ -25,12 +25,12 @@ s32 sndRequest(s32, s32, s32, s32);
 typedef struct Obj8001C104 { char pad[0x110]; f32 a, b, c; char pad2[8]; u32 flags; } Obj8001C104;
 void gaugeSetMax(char *, int);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
-extern GSt lbl_801AAFF8;
+extern GSt gameWork;
 extern s32 dbgPrintf(const char *, ...);
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA1F8[];
-extern s16 lbl_801AA188[];
+extern u8 sysWork[];
+extern s16 optionData[];
+extern s16 pauseState[];
+extern s16 dbgOptions[];
 s32 taskSendAll(s32 arg0);
 s32 dbgPrintf(const char *fmt, ...);
 void chrRumble(void *arg0, int arg1, int arg2);
@@ -40,14 +40,14 @@ void chrDecideAction(void *arg0) {
     s32 chrChooseAction(void *, s32);
     s32 inputCheckGuard(void *, s32);
     void inputResetGuard(void *);
-    extern s32 lbl_801FF510;
+    extern s32 chrAutoGuardCount;
     struct S *s = arg0;
     s32 temp_r31;
     s32 temp_r3;
 
-    lbl_801FF510 = 0;
+    chrAutoGuardCount = 0;
     temp_r31 = chrChooseAction(arg0, 0);
-    if (lbl_801FF510 == 0 && inputCheckGuard(arg0, 0) != 0) {
+    if (chrAutoGuardCount == 0 && inputCheckGuard(arg0, 0) != 0) {
         inputResetGuard(arg0);
     }
     temp_r3 = temp_r31 & 0x3FFF;
@@ -136,7 +136,7 @@ void chrSetMotionRateAdd(Obj8001C104 *o, s32 arg1, f32 farg0, f32 farg1) {
 }
 
 void fn_8001C1B8(void *arg0, s32 arg1, s32 arg2) {
-    Slot8001C1B8 **p = &((Glob8001C1B8 *)&lbl_801AAFF8)->slot;
+    Slot8001C1B8 **p = &((Glob8001C1B8 *)&gameWork)->slot;
     (*p)->a = 0x14;
     (*p)->b = *(s32 *)((char *)arg0 + 4);
     (*p)->c = arg1;
@@ -145,7 +145,7 @@ void fn_8001C1B8(void *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 fn_8001C210(Chr8001C *o) {
-    Slot8001C1B8 **p = &((Glob8001C1B8 *)&lbl_801AAFF8)->slot;
+    Slot8001C1B8 **p = &((Glob8001C1B8 *)&gameWork)->slot;
     (*p)->a = 0x15;
     (*p)->b = o->f4;
     taskSendAll(0x100);
@@ -442,8 +442,8 @@ void chrClearTrail(void *arg0) {
     M2C_FIELD(arg0, s32 *, 0x800) = -1;
 }
 
-extern u32 lbl_801FF4FC;
-extern void *lbl_801FF4F8;
+extern u32 chrTrailLastType;
+extern void *chrTrailLastChr;
 extern void chrTrailColored();
 extern void chrTrailClaw();
 extern void chrTrailBolt();
@@ -454,7 +454,7 @@ extern s32 hitHasJoint();
 extern void chrJointEffect();
 void chrMakeTrail(u8 *a, s32 b, s32 c) {
     s32 x, y, z;
-    if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) return;
+    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) return;
     if (F5A4(s32, 0x7F8) < 0) x = F5A4(s32, 0x270) / F5A4(s32, 0x218) - 4;
     else x = (F5A4(s32, 0x7F8) << 8) / F5A4(s32, 0x218);
     if (F5A4(s32, 0x7FC) < 0) y = F5A4(s32, 0x26C) / F5A4(s32, 0x218);
@@ -524,10 +524,10 @@ void chrMakeTrail(u8 *a, s32 b, s32 c) {
     if ((F5A4(u32, 0x12C) & 0x20000) && F5A4(s32, 0x21C) != 0x11F && !(F5A4(u32, 0x128) & 0x80)) {
         u32 t;
         chrJointEffect(a, b, 0, 0, 0);
-        t = *(u32 *)(lbl_801A8D78 + 0x34);
-        if (t == lbl_801FF4FC && a == lbl_801FF4F8) return;
-        lbl_801FF4FC = t;
-        lbl_801FF4F8 = a;
+        t = *(u32 *)(sysWork + 0x34);
+        if (t == chrTrailLastType && a == chrTrailLastChr) return;
+        chrTrailLastType = t;
+        chrTrailLastChr = a;
         sndRequest(0x300, 0x124, 0x7F00, 0);
     }
 }
@@ -970,7 +970,7 @@ static ComboHit8001D684 comboHits[2][11];
 static u32 comboFlags[2][11];
 
 void chrPrintCombo(void *arg0, s32 unused) {
-    extern Pad8001D684 lbl_801A8C74[];
+    extern Pad8001D684 padStates[];
     static s16 comboPage[2];
     static s16 comboMode[2];
     static ComboCount comboCount[2];
@@ -985,10 +985,10 @@ void chrPrintCombo(void *arg0, s32 unused) {
     s32 w, h;
 
     if (chr->unk108 != NULL && chr->unk10C != NULL && chr->unk10C->unk1C != NULL) {
-        if (lbl_801AA1F8[0] != 0 && (lbl_801A8C74[id].unk28 & 0x800)) {
+        if (pauseState[0] != 0 && (padStates[id].unk28 & 0x800)) {
             comboPage[id]++;
         }
-        if (lbl_801AA1F8[0] == 0) {
+        if (pauseState[0] == 0) {
             comboCount[id].wait++;
         }
         mode = &comboMode[id];
@@ -1136,10 +1136,10 @@ s32 chrStartHyper(void *arg0, int arg1) {
     if (*(s32 *)p & 0x10) {
         return 0;
     }
-    if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(s32 *)((u8 *)lbl_801AA12C + 0x54) & 0x800)) {
+    if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && (*(s32 *)((u8 *)optionData + 0x54) & 0x800)) {
         return 0;
     }
-    if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(s32 *)((u8 *)lbl_801AA12C + 0x54) & 0x1000)) {
+    if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && (*(s32 *)((u8 *)optionData + 0x54) & 0x1000)) {
         return 0;
     }
     q = *(u8 **)(p + 0x38);

@@ -4,11 +4,11 @@
 extern void OSReport(const char *, ...);
 extern void __assert(void *, int, void *);
 typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
-extern Node161 *lbl_801FFFC4;
-extern Node161 *lbl_801FFFC0;
+extern Node161 *audioSounds;
+extern Node161 *audioFreeSounds;
 s32 sndFXKeyOff(s32);
 s32 sndFXCheck(s32);
-extern s32 lbl_801FF3B0;
+extern s32 hsdAudioHeap;
 extern M2C_UNK lbl_801FF3B4;
 extern M2C_UNK lbl_801FF3BC;
 extern char lbl_801A7C18[];
@@ -16,7 +16,7 @@ extern void *OSAllocFromHeap(int heap, u32 size);
 extern void OSFreeToHeap(int heap, void *ptr);
 
 void *HSD_AudioMalloc(u32 size) {
-    void *p = OSAllocFromHeap(lbl_801FF3B0, size);
+    void *p = OSAllocFromHeap(hsdAudioHeap, size);
     if (p == NULL) {
         OSReport(lbl_801A7C18);
         __assert(&lbl_801FF3B4, 0x37, &lbl_801FF3BC);
@@ -25,7 +25,7 @@ void *HSD_AudioMalloc(u32 size) {
 }
 
 void HSD_AudioFree(void *ptr) {
-    OSFreeToHeap(lbl_801FF3B0, ptr);
+    OSFreeToHeap(hsdAudioHeap, ptr);
 }
 
 void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize);
@@ -55,13 +55,13 @@ void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize) {
     sndInit(voices, music, sfx, 8, 0, aramSize);
     sndVolume(0x7F, 0, 0xFF);
     list = HSD_AudioMalloc((sfx + 2) * sizeof(Node161));
-    lbl_801FFFC4 = list;
+    audioSounds = list;
     list->next = NULL;
-    lbl_801FFFC0 = &lbl_801FFFC4[1];
+    audioFreeSounds = &audioSounds[1];
     for (i = 1; i <= sfx; i++) {
-        lbl_801FFFC4[i].next = &lbl_801FFFC4[i] + 1;
+        audioSounds[i].next = &audioSounds[i] + 1;
     }
-    lbl_801FFFC4[i].next = NULL;
+    audioSounds[i].next = NULL;
     for (i = 0; i < 0x80; i++) {
         lbl_801FC0E0[i] = 0;
     }
@@ -69,17 +69,17 @@ void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize) {
 }
 
 void audioStopSound(u16 arg0) {
-    Node161 *n = lbl_801FFFC4->next;
+    Node161 *n = audioSounds->next;
     while (n != NULL) {
         Node161 *next = n->next;
         if (n->key == arg0) {
             if ((u32)(sndFXCheck(n->id) + 0x10000) == 0xffff) {
-                Node161 **pp = &lbl_801FFFC4->next;
+                Node161 **pp = &audioSounds->next;
                 while (*pp != NULL) {
                     if (*pp == n) {
                         *pp = n->next;
-                        n->next = lbl_801FFFC0;
-                        lbl_801FFFC0 = n;
+                        n->next = audioFreeSounds;
+                        audioFreeSounds = n;
                         break;
                     }
                     pp = &(*pp)->next;
@@ -93,16 +93,16 @@ void audioStopSound(u16 arg0) {
 }
 
 void audioStopAllSounds(void) {
-    Node161 *n = lbl_801FFFC4->next;
+    Node161 *n = audioSounds->next;
     while (n != NULL) {
         Node161 *next = n->next;
         if ((u32)(sndFXCheck(n->id) + 0x10000) == 0xffff) {
-            Node161 **pp = &lbl_801FFFC4->next;
+            Node161 **pp = &audioSounds->next;
             while (*pp != NULL) {
                 if (*pp == n) {
                     *pp = n->next;
-                    n->next = lbl_801FFFC0;
-                    lbl_801FFFC0 = n;
+                    n->next = audioFreeSounds;
+                    audioFreeSounds = n;
                     break;
                 }
                 pp = &(*pp)->next;
@@ -116,14 +116,14 @@ void audioStopAllSounds(void) {
 
 void audioSetVolume(s8 arg0, s32 arg1) {
     M2C_UNK audioApplyVolume(s32);
-    extern s8 lbl_801FF3C4;
-    lbl_801FF3C4 = arg0;
+    extern s8 audioVolume;
+    audioVolume = arg0;
     audioApplyVolume(arg1);
 }
 
-extern u8 lbl_801FF3C4;
-extern f32 lbl_801FF3C0;
+extern u8 audioVolume;
+extern f32 audioVolumeScale;
 extern void sndMasterVolume(int, int, int, int);
 void audioApplyVolume(int arg) {
-    sndMasterVolume((int)(lbl_801FF3C4 * lbl_801FF3C0), arg, 0, 1);
+    sndMasterVolume((int)(audioVolume * audioVolumeScale), arg, 0, 1);
 }

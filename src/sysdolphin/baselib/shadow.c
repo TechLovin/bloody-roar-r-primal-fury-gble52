@@ -93,13 +93,13 @@ s32 HSD_SListRemove(s32 *arg0);
 void HSD_Free(void *arg0);
 s32 HSD_MemAlloc(s32 arg0);
 void *HSD_ShadowGetAllocData(void) {
-    extern char lbl_801FB5E8[];
-    return lbl_801FB5E8;
+    extern char shadowAllocData[];
+    return shadowAllocData;
 }
 
 void HSD_ShadowInitAllocData(void) {
-    extern char lbl_801FB5E8[];
-    HSD_ObjAllocInit(lbl_801FB5E8, 0x28, 4);
+    extern char shadowAllocData[];
+    HSD_ObjAllocInit(shadowAllocData, 0x28, 4);
 }
 
 static inline void *shadowTObjAlloc(void) {
@@ -113,8 +113,8 @@ static inline void *shadowTObjAlloc(void) {
 }
 
 void *HSD_ShadowAlloc(void) {
-    extern char lbl_801FB5E8[];
-    char *p = HSD_ObjAlloc(lbl_801FB5E8);
+    extern char shadowAllocData[];
+    char *p = HSD_ObjAlloc(shadowAllocData);
     memset(p, 0, 0x28);
     *(void **)(p + 4) = HSD_CObjAlloc();
     *(void **)(p + 8) = shadowTObjAlloc();
@@ -138,7 +138,7 @@ void HSD_ShadowRemove(void *arg0) {
     extern void HSD_ObjFree(char *, void *);
     extern void HSD_Free(u32);
     extern void HSD_ShadowDeleteObject(void *, int);
-    extern char lbl_801FB5E8[];
+    extern char shadowAllocData[];
     u8 *self = arg0;
     u32 *q;
     void **o;
@@ -171,7 +171,7 @@ void HSD_ShadowRemove(void *arg0) {
         o = *(void ***)(self + 8);
         HSD_ImageDescFree(*(u32 **)((u8 *)o + 0x58));
         HSD_TObjFree(o);
-        HSD_ObjFree(lbl_801FB5E8, self);
+        HSD_ObjFree(shadowAllocData, self);
     }
 }
 
@@ -221,7 +221,7 @@ void HSD_ShadowSetSize(void *arg0, u16 w, u16 h) {
 void drawBackgroundRect(void *arg0) {
     extern char lbl_801A6CF0[];
     struct S7120 { s32 a; s32 b; s32 c; s32 d; };
-    extern struct S7120 lbl_801A7120;
+    extern struct S7120 perfStat;
     extern void HSD_ClearVtxDesc(void);
     extern void GXSetVtxDesc(s32, s32);
     extern void GXSetVtxAttrFmt(s32, s32, s32, s32, s32);
@@ -234,7 +234,7 @@ void drawBackgroundRect(void *arg0) {
     void *obj = *(void **)((u8 *)arg0 + 4);
     f32 a, b, c, d, e;
     GXLoadPosMtxImm((s32)lbl_801A6CF0, 0);
-    lbl_801A7120.d++;
+    perfStat.d++;
     GXSetCurrentMtx(0);
     HSD_ClearVtxDesc();
     GXSetVtxDesc(9, 1);

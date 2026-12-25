@@ -119,10 +119,10 @@ typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 u
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern s32 GObj_Create(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern char lbl_801A8760[];
+extern char mainHeap[];
 extern int heapAlloc();
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA1F8[];
+extern u8 sysWork[];
+extern s16 pauseState[];
 extern void PSMTXIdentity(void *);
 void *memset(void *, int, unsigned long);
 void heapFree();
@@ -390,8 +390,8 @@ static inline void randSpread_E4C50(u8 *owner, f32 *ang) {
 
 /* Unlink a bolt and all of its points and free them. */
 static inline void releaseBolt_E4C50(void **bolt) {
-    extern void **lbl_801FF850;
-    extern void **lbl_801FF854;
+    extern void **fxBoltPool;
+    extern void **fxBoltEntryPool;
     void **ent;
     void **prev;
     void **e;
@@ -404,7 +404,7 @@ static inline void releaseBolt_E4C50(void **bolt) {
         next = (void **)e[2];
         prev[2] = next;
         next[1] = prev;
-        poolFree_E4C50(lbl_801FF854, e);
+        poolFree_E4C50(fxBoltEntryPool, e);
         n = (void **)n[2];
     }
     {
@@ -413,7 +413,7 @@ static inline void releaseBolt_E4C50(void **bolt) {
         ent = bolt - 1;
         boltPrev[2] = boltNext;
         boltNext[1] = boltPrev;
-        h = lbl_801FF850;
+        h = fxBoltPool;
         ent[0] = *h;
         *h = ent;
     }
@@ -423,12 +423,12 @@ E4388 *fxBoltCreate(s32 arg0, s32 *arg1, s32 arg2, u32 arg3, u32 arg4) {
     extern void fxBoltTask(void);
     extern void fxBoltGXProc(void);
     extern void fxBoltFree(void);
-    extern s32 lbl_801FF858;
+    extern s32 fxBoltTaskPool;
     extern f32 lbl_80201500;
     extern s32 GObj_Create(s32, s32, s32);
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
     s32 h;
-    E4388 *p = (E4388 *)taskCreateFromPool(0x10, (s32)fxBoltTask, (AllocNode **)lbl_801FF858);
+    E4388 *p = (E4388 *)taskCreateFromPool(0x10, (s32)fxBoltTask, (AllocNode **)fxBoltTaskPool);
     if (p == NULL) {
         return NULL;
     }
@@ -472,7 +472,7 @@ s32 fxBoltTask(u8 *p, u32 flags) {
             return 1;
         }
         if (flags & 0x800) {
-            s32 *g = (s32 *)lbl_801A8D78;
+            s32 *g = (s32 *)sysWork;
             if (g[0x16] == 0x3E9) {
                 HSD_GObjFree(*(void **)(p + 0x20));
                 taskReply();
@@ -486,7 +486,7 @@ s32 fxBoltTask(u8 *p, u32 flags) {
         }
         return 0;
     }
-    if (lbl_801AA1F8[0] != 0) {
+    if (pauseState[0] != 0) {
         return 0;
     }
     if (!(*(u32 *)p & 0x10000)) {
@@ -551,8 +551,8 @@ s32 fxBoltTask(u8 *p, u32 flags) {
 void *fxBoltAddBranch(u8 *owner, Bolt *parent, BoltParam *param) {
     extern void PSMTXMultVecSR(void *, void *, void *);
     extern void fxBoltRemoveBranch(void *);
-    extern void **lbl_801FF850;
-    extern void **lbl_801FF854;
+    extern void **fxBoltPool;
+    extern void **fxBoltEntryPool;
     Bolt *bolt;
     BoltPoint *ent;
     s32 i;
@@ -562,7 +562,7 @@ void *fxBoltAddBranch(u8 *owner, Bolt *parent, BoltParam *param) {
     s32 n;
     BoltPoint *pt;
 
-    bolt = poolAlloc_E4768(lbl_801FF850);
+    bolt = poolAlloc_E4768(fxBoltPool);
     if (bolt == NULL) {
         return NULL;
     }
@@ -592,7 +592,7 @@ void *fxBoltAddBranch(u8 *owner, Bolt *parent, BoltParam *param) {
         bolt->param.length = param->length;
         bolt->param.branchRate = param->branchRate;
         for (i = 0; i < bolt->param.max;) {
-            ent = poolAlloc_E4768(lbl_801FF854);
+            ent = poolAlloc_E4768(fxBoltEntryPool);
             if (ent == NULL) {
                 bolt->param.max = i;
                 break;
@@ -632,7 +632,7 @@ void *fxBoltAddBranch(u8 *owner, Bolt *parent, BoltParam *param) {
         bolt->param.length = randRange_E4C50(param->length, param->length / 4.0f);
         bolt->param.branchRate = 0.6f * param->branchRate;
         for (i = 0; i < bolt->param.max;) {
-            ent = poolAlloc_E4768(lbl_801FF854);
+            ent = poolAlloc_E4768(fxBoltEntryPool);
             if (ent == NULL) {
                 bolt->param.max = i;
                 break;
@@ -667,8 +667,8 @@ void *fxBoltAddBranch(u8 *owner, Bolt *parent, BoltParam *param) {
 }
 
 void fxBoltRemoveBranch(void *arg0) {
-    extern void **lbl_801FF850;
-    extern void **lbl_801FF854;
+    extern void **fxBoltPool;
+    extern void **fxBoltEntryPool;
     void **e;
     void **prev;
     void **ent;
@@ -682,7 +682,7 @@ void fxBoltRemoveBranch(void *arg0) {
         ent = e - 1;
         prev[2] = next;
         next[1] = prev;
-        h = lbl_801FF854;
+        h = fxBoltEntryPool;
         ent[0] = *h;
         *h = ent;
         n = (void **)n[2];
@@ -692,7 +692,7 @@ void fxBoltRemoveBranch(void *arg0) {
     ent = (void **)arg0 - 1;
     prev[2] = next;
     next[1] = prev;
-    h = lbl_801FF850;
+    h = fxBoltPool;
     ent[0] = *h;
     *h = ent;
 }
@@ -931,14 +931,14 @@ extern void fxSparkGXProc(u8 *, u32);
 extern void fxSparkFree(void *);
 
 E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    extern s32 **lbl_801FF84C;
-    extern s32 lbl_801FF85C;
+    extern s32 **fxSparkPool;
+    extern s32 fxSparkTaskPool;
     void *head;
     E59AC *p;
     s32 i;
     E59AC_Node *n;
     s32 h;
-    p = (E59AC *)taskCreateFromPool(0x10, (s32)fxSparkTask, (AllocNode **)lbl_801FF85C);
+    p = (E59AC *)taskCreateFromPool(0x10, (s32)fxSparkTask, (AllocNode **)fxSparkTaskPool);
     if (p == NULL) {
         return NULL;
     }
@@ -961,7 +961,7 @@ E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     p->unk4A = arg4;
     p->unk68 = -1;
     for (i = 0; i < arg3; i++) {
-        s32 **l = lbl_801FF84C;
+        s32 **l = fxSparkPool;
         s32 *t = *l;
         void *m;
         if (t == NULL) {
@@ -987,8 +987,8 @@ E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
-    extern u8 lbl_801A8D78[];
-    extern s16 lbl_801AA1F8[];
+    extern u8 sysWork[];
+    extern s16 pauseState[];
     extern void taskReply(void);
     extern void fxSparkInitPath(void *);
     extern void fxSparkMove(void *, void *);
@@ -1002,7 +1002,7 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
             return 1;
         }
         if (arg1 & 0x800) {
-            E5B4C_G *g = (E5B4C_G *)lbl_801A8D78;
+            E5B4C_G *g = (E5B4C_G *)sysWork;
             if ((s32)g->u58 == 0x3E9) {
                 this->state = 0xF1;
                 taskReply();
@@ -1020,7 +1020,7 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
     case 1:
     case 2:
     case 0xF0:
-        if (lbl_801AA1F8[0] != 0) {
+        if (pauseState[0] != 0) {
             return 0;
         }
         if (!(this->flags & 4) && this->u20 != this->o18->v108) {
@@ -1142,7 +1142,7 @@ void fxSparkInitPath(E5Owner *arg0) {
     f32 scale;
 
     sz = arg0->f44 * sizeof(s32) + arg0->f44 * sizeof(f32) + arg0->f44 * sizeof(f32) + arg0->f48 * (arg0->f46 * sizeof(f32)) + arg0->f48 * (arg0->f46 * sizeof(f32)) + arg0->f48 * (arg0->f46 * sizeof(f32)) + arg0->f48 * (arg0->f46 * sizeof(s16));
-    p = (u8 *)heapAlloc(lbl_801A8760, sz);
+    p = (u8 *)heapAlloc(mainHeap, sz);
     memset(p, 0, sz);
     arg0->f34 = p;
     p = assignArray_E5F70((void **)&arg0->f38, p, arg0->f44, sizeof(s32));
@@ -1498,21 +1498,21 @@ void fxSparkDraw(FxSegB *seg, BoltVec *dir) {
 }
 
 void fxSparkFree(void *a) {
-    extern s32 **lbl_801FF84C;
-    extern char lbl_801A8760[];
+    extern s32 **fxSparkPool;
+    extern char mainHeap[];
     void heapFree(void *, s32);
     void taskDelete(void *);
     u8 *arg0 = a;
     s32 **node = *(s32 ***)(arg0 + 0x10);
     while (*node != (s32 *)1) {
         s32 *p = *node;
-        s32 **l = lbl_801FF84C;
+        s32 **l = fxSparkPool;
         *--p = (s32)*l;
         *l = p;
         node = (s32 **)node[2];
     }
     if (*(u32 *)(arg0 + 0x34) != 0) {
-        heapFree(lbl_801A8760, *(u32 *)(arg0 + 0x34));
+        heapFree(mainHeap, *(u32 *)(arg0 + 0x34));
     }
     taskDelete(arg0);
 }

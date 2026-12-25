@@ -57,9 +57,9 @@ typedef struct ColShape {
 } ColShape;
 typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
 typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
-extern char lbl_801A8760[];
+extern char mainHeap[];
 extern int heapAlloc();
-extern u8 lbl_801A8D78[];
+extern u8 sysWork[];
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
@@ -154,11 +154,11 @@ static inline void init_node(G16 *p, G16 *h, s32 *cnt) {
 }
 
 G16 *colSetCreate(s32 arg0, O16 *arg1) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     extern void *heapAlloc(void *, s32);
     G16 *p;
     s32 i;
-    p = heapAlloc(lbl_801A8760, (arg0 << 6) + 0x40);
+    p = heapAlloc(mainHeap, (arg0 << 6) + 0x40);
     if (p == NULL) return NULL;
     init_node(p, (G16 *)arg1, &arg1->cnt);
     p->count = arg0;
@@ -174,11 +174,11 @@ G16 *colSetCreate(s32 arg0, O16 *arg1) {
 }
 
 G16 *colSetCreateIn(s32 arg0, L16 *arg1) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     extern void *heapAlloc(void *, s32);
     G16 *p;
     s32 i;
-    p = heapAlloc(lbl_801A8760, (arg0 << 6) + 0x40);
+    p = heapAlloc(mainHeap, (arg0 << 6) + 0x40);
     if (p == NULL) return NULL;
     p->unk20 = 0;
     p->unk28 = 0;
@@ -200,10 +200,10 @@ G16 *colSetCreateIn(s32 arg0, L16 *arg1) {
 }
 
 void colSetFree(G16 *arg0, O16 *arg1) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     void heapFree(void *, void *);
     unlink_node(arg0, &arg1->cnt);
-    heapFree(lbl_801A8760, arg0);
+    heapFree(mainHeap, arg0);
 }
 
 void colSetEnable(F7Set *set, s32 mode) {
@@ -241,7 +241,7 @@ void colSetBindJoints(F7Set *a, F7Src *b) {
             s32 idx = f->id;
             r = NULL;
             if (idx < 0) {
-                r = lbl_801A8D78;
+                r = sysWork;
             } else {
                 char *t = b->recs[idx].p;
                 if (t != NULL) r = t + 0x44;
@@ -302,7 +302,7 @@ extern void dbgDrawBox(s32, void *, f32 *, f32 *, u32, u32);
 /* draw a box, in world space when it has no matrix */
 static inline void draw_box(void *mtx, f32 *min, f32 *max, u32 color, u32 flags) {
     if (mtx == NULL) {
-        dbgDrawBox(0, lbl_801A8D78, min, max, color, flags);
+        dbgDrawBox(0, sysWork, min, max, color, flags);
     } else {
         dbgDrawBox(0, mtx, min, max, color, flags);
     }
@@ -393,7 +393,7 @@ void colListDraw(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3) {
 
 f32 colFindDeepest(LstHead *arg0, void *arg1) {
     f32 best = -1.0f;
-    struct { u8 pad[0x860]; void *grp; void *slot; } *g = (void *)lbl_801A8D78;
+    struct { u8 pad[0x860]; void *grp; void *slot; } *g = (void *)sysWork;
     s32 i;
     char *a = *(char **)((char *)arg0 + 0xC);
     char *b;
@@ -418,7 +418,7 @@ f32 colFindDeepest(LstHead *arg0, void *arg1) {
 extern f32 lbl_802002D8;
 f32 colSumPush(LstHead *arg0) {
     f32 d[4];
-    struct { u8 pad[0x860]; Node17 *grp; Sub17 *slot; u8 pad868[0x6F8]; f32 sum[4]; } *g = (void *)lbl_801A8D78;
+    struct { u8 pad[0x860]; Node17 *grp; Sub17 *slot; u8 pad868[0x6F8]; f32 sum[4]; } *g = (void *)sysWork;
     f32 *x = &g->sum[0];
     f32 *y;
     f32 *z;
@@ -458,7 +458,7 @@ f32 colSumPush(LstHead *arg0) {
 extern void colProjectPointSide();
 extern void fn_8001A3A4();
 f32 colProjectPoint(s32 arg0, Node17 *arg1) {
-    V4_17 *dst = (V4_17 *)(lbl_801A8D78 + 0xF60);
+    V4_17 *dst = (V4_17 *)(sysWork + 0xF60);
     V4_17 *src = (V4_17 *)&arg0;
     f32 ret;
     s32 i;
@@ -481,7 +481,7 @@ f32 colProjectPoint(s32 arg0, Node17 *arg1) {
 }
 
 f32 colFindNearest(s32 arg0, Node17 *arg1) {
-    u8 *g = lbl_801A8D78;
+    u8 *g = sysWork;
     Sub17 **ps = (Sub17 **)(g + 0x864);
     s32 *pi = (s32 *)(g + 0x60);
     f32 best = 100000.0f;
@@ -524,7 +524,7 @@ static inline void get_trans(f32 *v, f32 *m) {
 
 
 f32 colFindGround(char *arg0, Node17 *arg1, f32 lim) {
-    u8 *g = lbl_801A8D78;
+    u8 *g = sysWork;
     Sub17 **ps = (Sub17 **)(g + 0x864);
     s32 *pi = (s32 *)(g + 0x60);
     f32 best = 100000.0f;

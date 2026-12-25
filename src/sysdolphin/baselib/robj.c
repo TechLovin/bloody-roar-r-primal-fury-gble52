@@ -188,20 +188,20 @@ void *HSD_ObjAlloc(void *a0);
 void HSD_ObjFree(void *a0, s32 a1);
 void HSD_ObjAllocInit(void *arg0, int arg1, int arg2);
 void HSD_RObjInitAllocData(void) {
-    extern char lbl_801FB378[];
-    extern char lbl_801FB3A4[];
-    HSD_ObjAllocInit(lbl_801FB378, 0x1C, 4);
-    HSD_ObjAllocInit(lbl_801FB3A4, 0xC, 4);
+    extern char robjAllocData[];
+    extern char rvalueAllocData[];
+    HSD_ObjAllocInit(robjAllocData, 0x1C, 4);
+    HSD_ObjAllocInit(rvalueAllocData, 0xC, 4);
 }
 
 void *HSD_RObjGetAllocData(void) {
-    extern char lbl_801FB378[];
-    return lbl_801FB378;
+    extern char robjAllocData[];
+    return robjAllocData;
 }
 
 void *HSD_RvalueObjGetAllocData(void) {
-    extern char lbl_801FB3A4[];
-    return lbl_801FB3A4;
+    extern char rvalueAllocData[];
+    return rvalueAllocData;
 }
 
 s32 fn_801544DC(void *arg0) {
@@ -718,10 +718,10 @@ void HSD_RObjRemoveAll(u32 arg0) {
 }
 
 void *HSD_RObjAlloc(void) {
-    extern char lbl_801FB378[];
+    extern char robjAllocData[];
     extern char lbl_801FF258;
     extern char lbl_801FF274;
-    void *p = (void *)HSD_ObjAlloc(lbl_801FB378);
+    void *p = (void *)HSD_ObjAlloc(robjAllocData);
     if (p == 0) {
         __assert(&lbl_801FF258, 0x3C5, &lbl_801FF274);
     }
@@ -729,16 +729,16 @@ void *HSD_RObjAlloc(void) {
     return p;
 }
 
-extern char lbl_801FB378[];
+extern char robjAllocData[];
 void HSD_RObjFree(s32 arg0) {
-    extern char lbl_801FB378[];
+    extern char robjAllocData[];
     void HSD_ObjFree(void *, s32);
-    HSD_ObjFree(lbl_801FB378, arg0);
+    HSD_ObjFree(robjAllocData, arg0);
 }
 
 void expEvaluate(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
-    extern f32 *lbl_801FFF90;
-    extern u32 lbl_801FFF94;
+    extern f32 *robjExpArgs;
+    extern u32 robjExpArgsMax;
     extern char lbl_801A6E2C[];
     extern M2C_UNK lbl_801FF258;
     extern M2C_UNK lbl_801FF278;
@@ -762,17 +762,17 @@ void expEvaluate(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
         }
         h->count = cnt;
     }
-    if (lbl_801FFF90 == NULL) {
-        if (lbl_801FFF94 == 0) {
-            lbl_801FFF94 = 100;
+    if (robjExpArgs == NULL) {
+        if (robjExpArgsMax == 0) {
+            robjExpArgsMax = 100;
         }
-        lbl_801FFF90 = (f32 *)HSD_MemAlloc(lbl_801FFF94 * 4);
+        robjExpArgs = (f32 *)HSD_MemAlloc(robjExpArgsMax * 4);
     }
-    if (lbl_801FFF94 < h->count) {
-        OSReport(lbl_801A6E2C, h->count, lbl_801FFF94);
+    if (robjExpArgsMax < h->count) {
+        OSReport(lbl_801A6E2C, h->count, robjExpArgsMax);
         HSD_Panic(&lbl_801FF258, 0x41B, &lbl_801FF278);
     }
-    dst = lbl_801FFF90;
+    dst = robjExpArgs;
     n = h->head;
     for (; n != NULL; n = n->next) {
         p = n->obj;
@@ -807,9 +807,9 @@ void expEvaluate(void *arg0, s32 arg1, s32 arg2, Cb801551AC arg3) {
         }
     }
     if (h->flag != 0) {
-        sp1C[0] = HSD_ByteCodeEval(h->fn, lbl_801FFF90, h->count);
+        sp1C[0] = HSD_ByteCodeEval(h->fn, robjExpArgs, h->count);
     } else {
-        sp1C[0] = h->fn(lbl_801FFF90);
+        sp1C[0] = h->fn(robjExpArgs);
     }
     if ((u32)(arg1 - 1) <= 2) {
         sp1C[0] = 0.017453292f * sp1C[0];
@@ -823,14 +823,14 @@ f32 dummy_func(void) {
 
 void HSD_RvalueRemoveAll(void **arg0) {
     extern void HSD_JObjUnrefThis(s32);
-    extern char lbl_801FB3A4[];
+    extern char rvalueAllocData[];
     void **next;
     void **p = arg0;
     while (p != NULL) {
         next = *p;
         if (p != NULL) {
             HSD_JObjUnrefThis((s32)p[2]);
-            HSD_ObjFree(lbl_801FB3A4, (s32)p);
+            HSD_ObjFree(rvalueAllocData, (s32)p);
         }
         p = next;
     }
@@ -839,10 +839,10 @@ void HSD_RvalueRemoveAll(void **arg0) {
 static inline void *HSD_RvalueAlloc(void) {
     extern void *HSD_ObjAlloc(void *);
     extern void __assert(void *, int, void *);
-    extern char lbl_801FB3A4[];
+    extern char rvalueAllocData[];
     extern char lbl_801FF258;
     extern char lbl_801FF27C;
-    void *n = HSD_ObjAlloc(lbl_801FB3A4);
+    void *n = HSD_ObjAlloc(rvalueAllocData);
     if (n == NULL) {
         __assert(&lbl_801FF258, 0x485, &lbl_801FF27C);
     }

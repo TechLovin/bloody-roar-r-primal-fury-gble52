@@ -169,21 +169,21 @@ static inline f32 limitCmdRot(f32 a, BoneCmd *cmd) {
 #define randRangeInt(lo, hi) ((lo) + ((hi) - (lo)) * (u16)HSD_Rand() / 65536)
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-extern char lbl_801AA480[];
+extern char btlHitWork[];
 void bonePartEnable(s32 *arg0);
 typedef struct Chan80 { s32 a; s32 b; char pad[0x78]; } Chan80;
-extern f32 *lbl_801FF46C;
-extern char lbl_801A8760[];
+extern f32 *sinTable;
+extern char mainHeap[];
 extern int heapAlloc();
-extern u8 lbl_801A8D78[];
+extern u8 sysWork[];
 extern void PSMTXIdentity(void *);
 extern void __assert(void *, int, void *);
 extern void PSMTXCopy(void *, void *);
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
 s32 mathAtan2(f32 x, f32 y);
-extern f32 *lbl_801FF46C;
-extern f32 *lbl_801FF46C;
+extern f32 *sinTable;
+extern f32 *sinTable;
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
@@ -241,8 +241,8 @@ extern f32 lbl_80197548[4];
 
 /* vector from the bone to its target joint, or to the camera when it has none */
 static inline void boneLookVec(BoneEnt *q, BoneSlot *p, f32 *v, f32 *w) {
-    extern s32 lbl_801FF780;
-    if (!(lbl_801FF780 & 1) && p->f10 != 0) {
+    extern s32 boneOptions;
+    if (!(boneOptions & 1) && p->f10 != 0) {
         mtxGetTrans((void *)jobjGetMtx(q->jobj), v);
         mtxGetTrans((void *)jobjGetMtx(p->f10), w);
         Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
@@ -254,9 +254,9 @@ static inline void boneLookVec(BoneEnt *q, BoneSlot *p, f32 *v, f32 *w) {
 }
 
 void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
-    extern s32 lbl_801FF780;
-    extern u8 *lbl_801FF778;
-    extern f32 lbl_801FF77C;
+    extern s32 boneOptions;
+    extern u8 *boneChr;
+    extern f32 boneGroundY;
     s16 *ids;
     f32 ang[4];
     f32 dir[4];
@@ -267,7 +267,7 @@ void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) 
     BoneSlot *p = &bones[idx];
     BoneCmd *cmd = (BoneCmd *)p->f8;
     s32 done = 0;
-    f32 *mtx0 = (f32 *)(lbl_801A8D78 + 0xC60);
+    f32 *mtx0 = (f32 *)(sysWork + 0xC60);
     s32 last = -1;
 
     for (;; cmd++) {
@@ -327,7 +327,7 @@ void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) 
                 void *mtx;
                 f32 y;
                 f32 k;
-                if (!(lbl_801FF780 & 1) && p->f10 != 0) {
+                if (!(boneOptions & 1) && p->f10 != 0) {
                     mtxGetTrans((void *)jobjGetMtx(q->jobj), v);
                     mtxGetTrans((void *)jobjGetMtx(p->f10), w);
                     Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
@@ -351,7 +351,7 @@ void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) 
                 mtxMultVec(v, m, v);
                 vecDirToAngleDeg(v, v);
                 y = v[1];
-                if (p->h5C[0] == 0 && __abs(*(s32 *)(lbl_801FF778 + 0x19C)) < 0x1000 && fabs_bits(y) > 110.0f) {
+                if (p->h5C[0] == 0 && __abs(*(s32 *)(boneChr + 0x19C)) < 0x1000 && fabs_bits(y) > 110.0f) {
                     if (y < 0.0f) {
                         y = 0.25f * (-180.0f - y);
                     } else {
@@ -376,7 +376,7 @@ void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) 
                 v[3] = y;
                 Vec4Add((Vec4F *)v, (Vec4F *)v, (Vec4F *)&g[4]);
                 Vec4Scale((Vec4F *)v, 0.5f);
-                if (*(u32 *)(lbl_801FF778 + 0x124) & 0x40000000) {
+                if (*(u32 *)(boneChr + 0x124) & 0x40000000) {
                     copyVec4(q->pos, v);
                 } else {
                     Vec4Sub((Vec4F *)v, (Vec4F *)v, (Vec4F *)q->pos);
@@ -399,7 +399,7 @@ void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) 
             }
             mtxSetTrans(m2, h, 0.0f, 0.0f);
             PSMTXConcat(m, m2, m2);
-            if (m2[7] < lbl_801FF77C) {
+            if (m2[7] < boneGroundY) {
                 void *mtx = (void *)jobjGetMtx(q->jobj);
                 PSMTXIdentity(m);
                 mtxSetTrans(m, h, 0.0f, 0.0f);
@@ -409,7 +409,7 @@ void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) 
                 mtxClearTrans(m2);
                 mtxGetTrans(mtx, v);
                 mtxGetTrans(m, w);
-                v[1] = w[1] = (f32)(f64)lbl_801FF77C;
+                v[1] = w[1] = (f32)(f64)boneGroundY;
                 Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
                 vecNormalize(v, v, 0x78);
                 mtxMultVec(v, m2, v);
@@ -432,7 +432,7 @@ void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) 
             break;
         }
         case 5:
-            if ((q->flags & 1) && !(p->flags & 0x10000) && !(bones[(s32)cmd->z].flags & 0x90000) && !(lbl_801FF780 & 2)) {
+            if ((q->flags & 1) && !(p->flags & 0x10000) && !(bones[(s32)cmd->z].flags & 0x90000) && !(boneOptions & 2)) {
                 if (p->f0 & 0x400) {
                     switch (p->f5A) {
                     case 0:
@@ -482,7 +482,7 @@ void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) 
             }
             break;
         case 6:
-            if (!(p->flags & 0x20000) && !(lbl_801FF780 & 2)) {
+            if (!(p->flags & 0x20000) && !(boneOptions & 2)) {
                 if (cmd->idx >= 0 || !(bones[__abs(cmd->idx)].flags & 0x20000)) {
                     if (p->f0 & 0x800) {
                         p->f6C[0] += 0.5f * (p->f6C[1] - p->f6C[0]);
@@ -549,7 +549,7 @@ void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) 
                     Vec3Scale((Vec3F *)v, 0.75f);
                     Vec3Add((Vec3F *)q->pos, (Vec3F *)q->pos, (Vec3F *)v);
                 } else {
-                    if (!(lbl_801FF780 & 1) && p->f10 != 0) {
+                    if (!(boneOptions & 1) && p->f10 != 0) {
                         mtxGetTrans((void *)jobjGetMtx(q->jobj), v);
                         mtxGetTrans((void *)jobjGetMtx(p->f10), w);
                         Vec3Sub((Vec3F *)v, (Vec3F *)w, (Vec3F *)v);
@@ -1413,8 +1413,8 @@ void vecFromRollDeg(f32 *out, f32 x) {
     extern f32 lbl_8020128C;
     extern f32 lbl_802011F8;
     s32 a;
-    out[0] = lbl_801FF46C[((a = ((s32)(lbl_8020128C * x) + 2) >> 2) + 0x1000) & 0x3FFF];
-    out[1] = lbl_801FF46C[a & 0x3FFF];
+    out[0] = sinTable[((a = ((s32)(lbl_8020128C * x) + 2) >> 2) + 0x1000) & 0x3FFF];
+    out[1] = sinTable[a & 0x3FFF];
     out[2] = out[3] = lbl_802011F8;
 }
 
@@ -1496,18 +1496,18 @@ void bonePartEnable(s32 *arg0) {
 }
 
 void boneSetOptions(s32 arg0) {
-    extern s32 lbl_801FF780;
-    lbl_801FF780 = arg0;
+    extern s32 boneOptions;
+    boneOptions = arg0;
 }
 
 void boneOptionsOr(s32 arg0) {
-    extern s32 lbl_801FF780;
-    lbl_801FF780 |= arg0;
+    extern s32 boneOptions;
+    boneOptions |= arg0;
 }
 
 void boneOptionsClear(s32 arg0) {
-    extern s32 lbl_801FF780;
-    lbl_801FF780 &= ~arg0;
+    extern s32 boneOptions;
+    boneOptions &= ~arg0;
 }
 
 void boneFlagsOr(void *arg0, s32 arg1, s32 arg2) {
@@ -1533,10 +1533,10 @@ void boneModeClear(void *arg0, s32 arg1, s32 arg2) {
 }
 
 extern f32 lbl_80197548[4];
-extern Vec4F lbl_801B1D60[8];
+extern Vec4F boneWind[8];
 
 void boneSetWind(f32 x, f32 y, f32 z) {
-    Vec4F *wind = lbl_801B1D60;
+    Vec4F *wind = boneWind;
     int i;
 
     lbl_80197548[0] = x;
@@ -1747,7 +1747,7 @@ void rotToAxis(f32 *out, f32 *in) {
     f32 c, d, e, f;
     a = ((s32)(lbl_8020128C * in[0]) + 2) >> 2;
     b = ((s32)(lbl_8020128C * in[1]) + 2) >> 2;
-    tbl = lbl_801FF46C;
+    tbl = sinTable;
     c = tbl[a & 0x3FFF];
     d = tbl[(a + 0x1000) & 0x3FFF];
     e = tbl[(b + 0x1000) & 0x3FFF];
@@ -1783,8 +1783,8 @@ void axisToMtx(f32 *in, f32 *out) {
         out[10] = bb * k + out[0];
         if (0.0f != in[3]) {
             a = ((s32)(182.04444885253906f * in[3]) + 2) >> 2;
-            sn = lbl_801FF46C[a & 0x3FFF];
-            cs = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+            sn = sinTable[a & 0x3FFF];
+            cs = sinTable[(a + 0x1000) & 0x3FFF];
             m[0][0] = 1.0f;
             m[0][1] = 0.0f;
             m[0][2] = 0.0f;
@@ -1798,8 +1798,8 @@ void axisToMtx(f32 *in, f32 *out) {
         }
     } else {
         a = ((s32)(182.04444885253906f * in[3]) + 2) >> 2;
-        sn = lbl_801FF46C[a & 0x3FFF];
-        cs = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+        sn = sinTable[a & 0x3FFF];
+        cs = sinTable[(a + 0x1000) & 0x3FFF];
         out[1] = 0.0f;
         out[2] = 0.0f;
         out[5] = cs;
@@ -1904,11 +1904,11 @@ void boneSetupParentMtx(u8 *arg0, u8 *arg1) {
 
     r31 = *(u8 **)(arg0 + 0xC);
     if (*(u32 *)(arg0 + 0x50) != 0) {
-        PSMTXConcat((void *)jobjGetMtx(*(s32 *)(arg0 + 0x50)), arg1 + 0x74, lbl_801A8D78 + 0xC60);
+        PSMTXConcat((void *)jobjGetMtx(*(s32 *)(arg0 + 0x50)), arg1 + 0x74, sysWork + 0xC60);
     } else {
-        PSMTXCopy(arg1 + 0x74, lbl_801A8D78 + 0xC60);
+        PSMTXCopy(arg1 + 0x74, sysWork + 0xC60);
     }
-    g = lbl_801A8D78;
+    g = sysWork;
     m1 = g + 0xC60;
     m2 = g + 0xC90;
     PSMTXInverse(m1, m2);
@@ -1942,7 +1942,7 @@ void boneSetupParentMtx(u8 *arg0, u8 *arg1) {
     }
     f = lbl_802012A8 * *(f32 *)(r31 + 8);
     {
-        f32 *c = (f32 *)(lbl_801A8D78 + 0xFE0);
+        f32 *c = (f32 *)(sysWork + 0xFE0);
         c[0] = c[0] * f;
         c[1] = c[1] * f;
         c[2] = c[2] * f;
@@ -2018,7 +2018,7 @@ void boneLimitToJoint(u8 *arg0, B8288Ent *arg1, s32 arg2) {
             v[1] -= w[1];
             v[2] -= w[2];
             vecNormalize(v, v, 0x78);
-            mtxMultVec(v, lbl_801A8D78 + 0xC90, v);
+            mtxMultVec(v, sysWork + 0xC90, v);
             y = v[1];
             v[1] = lbl_80201288 * (f32) mathAtan2(v[2], y);
             d = y * y + v[2] * v[2];
@@ -2048,10 +2048,10 @@ void boneLimitToJoint(u8 *arg0, B8288Ent *arg1, s32 arg2) {
 }
 
 static inline void angleToDir(f32 *out, s32 a, s32 b) {
-    f32 sa = lbl_801FF46C[a & 0x3FFF];
-    f32 ca = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
-    f32 cb = lbl_801FF46C[(b + 0x1000) & 0x3FFF];
-    f32 sb = lbl_801FF46C[b & 0x3FFF];
+    f32 sa = sinTable[a & 0x3FFF];
+    f32 ca = sinTable[(a + 0x1000) & 0x3FFF];
+    f32 cb = sinTable[(b + 0x1000) & 0x3FFF];
+    f32 sb = sinTable[b & 0x3FFF];
     out[0] = ca;
     out[1] = sa * cb;
     out[2] = sa * sb;
@@ -2087,9 +2087,9 @@ void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     extern f32 colSumPush(LstHead *);
     extern void mtxMultVec(f32 *, void *, f32 *);
     extern f32 PSVECMag(void *);
-    extern char lbl_801AA480[];
-    extern u8 lbl_801A8D78[];
-    extern char *lbl_801FF778;
+    extern char btlHitWork[];
+    extern u8 sysWork[];
+    extern char *boneChr;
     extern f32 lbl_802011F8;
     extern f32 lbl_80201200;
     extern f32 lbl_8020128C;
@@ -2110,9 +2110,9 @@ void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     s32 b;
 
     if (*(u32 *)(arg0 + 0x104) != 0 && (*(u32 *)(arg1 + 4) & 0x40000000)) {
-        flags = *(u32 *)(lbl_801FF778 + 0x120);
+        flags = *(u32 *)(boneChr + 0x120);
         if ((flags & 0x30000) == 0 || (flags & 0x08000000)) {
-            q = lbl_801AA480 + 0xA8;
+            q = btlHitWork + 0xA8;
             p = (s16 *)(arg1 + 6);
             found = 0;
             for (i = 3; i < 8; i++, p++) {
@@ -2122,8 +2122,8 @@ void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
                 if (colTestShape(*(char **)(arg0 + 0x104), p[0x2E], 0x4000, 0, (LstHead *)q) != 0) {
                     f32 *g;
                     colSumPush((LstHead *)q);
-                    g = (f32 *)(lbl_801A8D78 + 0xF60);
-                    m = (char *)lbl_801A8D78 + 0xC60;
+                    g = (f32 *)(sysWork + 0xF60);
+                    m = (char *)sysWork + 0xC60;
                     w[0] = g[0] * lbl_80201200;
                     w[1] = g[1] * lbl_80201200;
                     w[2] = g[2] * lbl_80201200;
@@ -2171,7 +2171,7 @@ void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
 }
 
 void boneKeepAboveGround(u8 *arg0, u8 *arg1, f32 *arg2) {
-    extern f32 lbl_801FF77C;
+    extern f32 boneGroundY;
     f32 thr;
     f32 d;
     f32 t;
@@ -2187,7 +2187,7 @@ void boneKeepAboveGround(u8 *arg0, u8 *arg1, f32 *arg2) {
         PSMTXIdentity(m);
         mtxSetTrans(m, 1.5f, 0.0f, 0.0f);
         PSMTXConcat(p, m, m);
-        thr = (*(u32 *)(arg0 + 4) & 0x40) ? (f32)(0.5 + lbl_801FF77C) : (f32)(f64)lbl_801FF77C;
+        thr = (*(u32 *)(arg0 + 4) & 0x40) ? (f32)(0.5 + boneGroundY) : (f32)(f64)boneGroundY;
         if (m[7] < thr || p[7] < thr) {
             d = thr;
             d -= m[7];
@@ -2213,7 +2213,7 @@ void boneKeepAboveGround(u8 *arg0, u8 *arg1, f32 *arg2) {
                 arg2[3] = w[3];
             } else {
                 vecNormalize(v, v, 0x78);
-                mtxMultVec(arg2, lbl_801A8D78 + 0xC90, v);
+                mtxMultVec(arg2, sysWork + 0xC90, v);
             }
             if (!(*(u32 *)(arg0 + 4) & 0x40)) {
                 *(u32 *)(arg0 + 4) |= 0x40;
@@ -2262,7 +2262,7 @@ typedef struct B8CBC_Bone {
 } B8CBC_Bone;
 typedef struct B8CBC_Ent { u32 flags; f32 rot[3]; u8 pad10[0x14]; f32 pos[4]; u8 pad34[0x74]; s32 unkA8; u8 padAC[8]; } B8CBC_Ent;
 static inline void angleToDir_B8CBC(f32 *out, s32 a, s32 b) {
-    f32 *tbl = lbl_801FF46C;
+    f32 *tbl = sinTable;
     f32 sa = tbl[a & 0x3FFF];
     f32 ca = tbl[(a + 0x1000) & 0x3FFF];
     f32 cb = tbl[(b + 0x1000) & 0x3FFF];
@@ -2602,7 +2602,7 @@ void vecTruncDecimals(void *arg0, s32 arg1, void *arg2);
 void axisToMtx(f32 *, f32 *);
 
 /* the current bone's direction in the work area */
-#define BONE_DIR ((f32 *)(lbl_801A8D78 + 0xFE0))
+#define BONE_DIR ((f32 *)(sysWork + 0xFE0))
 
 /* push the bone along its wind vector, less when it already points that way */
 static inline void addWind(B8CBC_Bone *p, B8CBC_Ent *q) {
@@ -2610,17 +2610,17 @@ static inline void addWind(B8CBC_Bone *p, B8CBC_Ent *q) {
     f32 w[3];
     f32 dir[3];
     if (p->flags & 1) {
-        if ((u32)vecNormalize(w, &((Vec4F *)lbl_801B1D60)[p->wind].x, 0x78) != 0) {
+        if ((u32)vecNormalize(w, &((Vec4F *)boneWind)[p->wind].x, 0x78) != 0) {
             f32 s;
             f32 power;
             f32 push;
-            mtxMultVec(dir, lbl_801A8D78 + 0xC60, q->pos);
+            mtxMultVec(dir, sysWork + 0xC60, q->pos);
             s = w[0] * dir[0] + w[1] * dir[1] + w[2] * dir[2];
             power = 0.5f * (cfg->unk4 + cfg->unkC);
             s = 1.0f + -0.5f * (s - 1.0f);
             power = cfg->unk10 * power;
             push = s * power;
-            V3_B8CBC_scaleTo((V3_B8CBC *)w, (V3_B8CBC *)&((Vec4F *)lbl_801B1D60)[p->wind], push);
+            V3_B8CBC_scaleTo((V3_B8CBC *)w, (V3_B8CBC *)&((Vec4F *)boneWind)[p->wind], push);
             V3_B8CBC_add((V3_B8CBC *)BONE_DIR, (V3_B8CBC *)BONE_DIR, (V3_B8CBC *)w);
         }
     }
@@ -2631,7 +2631,7 @@ static inline void buildBoneMtx(B8CBC_Ent *q, f32 *dir) {
     f32 m[12];
     void *mtx = (void *)jobjGetMtx(q->unkA8);
     axisToMtx(dir, m);
-    PSMTXConcat(lbl_801A8D78 + 0xCC0, m, mtx);
+    PSMTXConcat(sysWork + 0xCC0, m, mtx);
 }
 
 void boneSwing(u8 *arg0, B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx) {
@@ -2649,10 +2649,10 @@ void boneSwing(u8 *arg0, B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx) {
     q->flags |= 0x1C0;
     if (cfg->flags & 0x3000000) {
         boneSetupParentMtx((u8 *)p, (u8 *)&ents[cfg->parent]);
-        mtxMultVec(v, lbl_801A8D78 + 0xC60, lbl_80197558);
+        mtxMultVec(v, sysWork + 0xC60, lbl_80197558);
         V3_B8CBC_scale((V3_B8CBC *)v, cfg->unkC);
         V3_B8CBC_add((V3_B8CBC *)BONE_DIR, (V3_B8CBC *)BONE_DIR, (V3_B8CBC *)v);
-        mtxMultVec(BONE_DIR, lbl_801A8D78 + 0xC90, BONE_DIR);
+        mtxMultVec(BONE_DIR, sysWork + 0xC90, BONE_DIR);
         vecNormalize(BONE_DIR, BONE_DIR, 0x78);
         vecTruncDecimals(BONE_DIR, 2, BONE_DIR);
         V3_B8CBC_scale((V3_B8CBC *)q->rot, 0.75f);
@@ -2690,21 +2690,21 @@ void boneSwing(u8 *arg0, B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx) {
         boneSetupParentMtx((u8 *)p, (u8 *)q);
         addWind(p, q);
         if (p->flags & 2) {
-            *(f32 *)(lbl_801A8D78 + 0xFE4) += cfg->unk4;
+            *(f32 *)(sysWork + 0xFE4) += cfg->unk4;
         } else {
-            *(f32 *)(lbl_801A8D78 + 0xFE4) -= cfg->unk4;
+            *(f32 *)(sysWork + 0xFE4) -= cfg->unk4;
         }
         boneAddSpread((u8 *)p, (B8288Ent *)ents, idx, BONE_DIR);
         boneLimitToJoint((u8 *)p, (B8288Ent *)ents, idx);
         bonePushOut((char *)arg0, (char *)p, (s32)ents, BONE_DIR);
-        mtxMultVec(v, lbl_801A8D78 + 0xC60, lbl_80197558);
+        mtxMultVec(v, sysWork + 0xC60, lbl_80197558);
         if (p->state & 0x100) {
             V3_B8CBC_scale((V3_B8CBC *)v, 0.5f * cfg->unkC);
         } else {
             V3_B8CBC_scale((V3_B8CBC *)v, cfg->unkC);
         }
         V3_B8CBC_add((V3_B8CBC *)BONE_DIR, (V3_B8CBC *)BONE_DIR, (V3_B8CBC *)v);
-        mtxMultVec(BONE_DIR, lbl_801A8D78 + 0xC90, BONE_DIR);
+        mtxMultVec(BONE_DIR, sysWork + 0xC90, BONE_DIR);
         vecNormalize(BONE_DIR, BONE_DIR, 0x78);
         boneMove(bones, ents, idx, BONE_DIR);
         boneLimitAngles(p, (char *)ents, idx, (char *)BONE_DIR);
@@ -2747,7 +2747,7 @@ void boneSwing(u8 *arg0, B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx) {
                 p->state |= 0x80000000;
             }
         }
-        PSMTXCopy((void *)jobjGetMtx(q->unkA8), lbl_801A8D78 + 0xD20);
+        PSMTXCopy((void *)jobjGetMtx(q->unkA8), sysWork + 0xD20);
         buildBoneMtx(q, p->pos);
         boneKeepAboveGround((u8 *)p, (u8 *)q, BONE_DIR);
         if (p->state & 0x40) {
@@ -2759,7 +2759,7 @@ void boneSwing(u8 *arg0, B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx) {
             V3_B8CBC_scale((V3_B8CBC *)v, 0.5f);
             V3_B8CBC_add((V3_B8CBC *)q->pos, (V3_B8CBC *)q->pos, (V3_B8CBC *)v);
         }
-        PSMTXCopy(lbl_801A8D78 + 0xD20, (void *)jobjGetMtx(q->unkA8));
+        PSMTXCopy(sysWork + 0xD20, (void *)jobjGetMtx(q->unkA8));
     }
     mtxGetTrans((void *)jobjGetMtx(q->unkA8), p->unk44);
 }
@@ -2905,8 +2905,8 @@ void boneEnableShapes(char *arg0, s32 arg1) {
 void boneUpdate(char *arg0, char *arg1) {
     extern s32 HSD_Rand();
     extern void boneUpdatePart(void *, void *, s32, s32);
-    extern void *lbl_801FF778;
-    extern f32 lbl_801FF77C;
+    extern void *boneChr;
+    extern f32 boneGroundY;
     f32 *src = lbl_80197548;
     f32 *p1;
     f32 *p2;
@@ -2918,11 +2918,11 @@ void boneUpdate(char *arg0, char *arg1) {
     s32 n;
     f32 v;
     if (arg1 != NULL && chan != NULL) {
-        lbl_801FF778 = arg1;
+        boneChr = arg1;
         if (arg1 != NULL) {
-            lbl_801FF77C = *(f32 *)(arg1 + 0x154);
+            boneGroundY = *(f32 *)(arg1 + 0x154);
         } else {
-            lbl_801FF77C = 0.0f;
+            boneGroundY = 0.0f;
         }
         r = ((s32)(u16)HSD_Rand() * 16) / 65536;
         if (r < 8) {
@@ -2931,27 +2931,27 @@ void boneUpdate(char *arg0, char *arg1) {
             for (i = *(s32 *)(arg1 + 4) * 4; i < (*(s32 *)(arg1 + 4) + 1) * 4; i++) {
                 v = src[0];
                 if (v > 0.0f) {
-                    ((Vec4F *)lbl_801B1D60)[i].x = (src[0] * (f32)HSD_Rand()) / 65536.0f;
+                    ((Vec4F *)boneWind)[i].x = (src[0] * (f32)HSD_Rand()) / 65536.0f;
                 } else if (v < 0.0f) {
-                    ((Vec4F *)lbl_801B1D60)[i].x = v + ((-v * (f32)HSD_Rand()) / 65536.0f);
+                    ((Vec4F *)boneWind)[i].x = v + ((-v * (f32)HSD_Rand()) / 65536.0f);
                 } else {
-                    ((Vec4F *)lbl_801B1D60)[i].x = 0.0f;
+                    ((Vec4F *)boneWind)[i].x = 0.0f;
                 }
                 v = *p1;
                 if (v > 0.0f) {
-                    ((Vec4F *)lbl_801B1D60)[i].y = (*p1 * (f32)HSD_Rand()) / 65536.0f;
+                    ((Vec4F *)boneWind)[i].y = (*p1 * (f32)HSD_Rand()) / 65536.0f;
                 } else if (v < 0.0f) {
-                    ((Vec4F *)lbl_801B1D60)[i].y = v + ((-v * (f32)HSD_Rand()) / 65536.0f);
+                    ((Vec4F *)boneWind)[i].y = v + ((-v * (f32)HSD_Rand()) / 65536.0f);
                 } else {
-                    ((Vec4F *)lbl_801B1D60)[i].y = 0.0f;
+                    ((Vec4F *)boneWind)[i].y = 0.0f;
                 }
                 v = *p2;
                 if (v > 0.0f) {
-                    ((Vec4F *)lbl_801B1D60)[i].z = (*p2 * (f32)HSD_Rand()) / 65536.0f;
+                    ((Vec4F *)boneWind)[i].z = (*p2 * (f32)HSD_Rand()) / 65536.0f;
                 } else if (v < 0.0f) {
-                    ((Vec4F *)lbl_801B1D60)[i].z = v + ((-v * (f32)HSD_Rand()) / 65536.0f);
+                    ((Vec4F *)boneWind)[i].z = v + ((-v * (f32)HSD_Rand()) / 65536.0f);
                 } else {
-                    ((Vec4F *)lbl_801B1D60)[i].z = 0.0f;
+                    ((Vec4F *)boneWind)[i].z = 0.0f;
                 }
             }
         }
@@ -2995,7 +2995,7 @@ s32 boneCreateShapes(BoneModel *model, G16 **out, SrcEnt *src, u32 flags) {
             count++;
         }
         if (count != 0) {
-            set = colSetCreate(count, (O16 *)(lbl_801AA480 + 0xA8));
+            set = colSetCreate(count, (O16 *)(btlHitWork + 0xA8));
             if (flags & 0x10000) {
                 set->unk2C |= 0x40000000;
             }
@@ -3096,7 +3096,7 @@ s32 boneCreateShapes(BoneModel *model, G16 **out, SrcEnt *src, u32 flags) {
 void boneAlloc(char *arg0) {
     if (*(u32 *)(arg0 + 0x100) == 0) {
         if (*(s32 *)(arg0 + 0x34) != 0) {
-            *(void **)(arg0 + 0x100) = (void *)heapAlloc(lbl_801A8760, *(s32 *)(arg0 + 0x34) << 7);
+            *(void **)(arg0 + 0x100) = (void *)heapAlloc(mainHeap, *(s32 *)(arg0 + 0x34) << 7);
             boneInitSlots(*(char **)(arg0 + 0x100), *(s32 *)(arg0 + 0x34), 0);
         } else {
             *(u32 *)(arg0 + 0x100) = 0;
@@ -3109,18 +3109,18 @@ void boneAlloc(char *arg0) {
 void boneFree(u8 *arg0) {
     extern void heapFree(void *, void *);
     extern void colSetFree(void *, void *);
-    extern char lbl_801A8760[];
-    extern char lbl_801AA480[];
+    extern char mainHeap[];
+    extern char btlHitWork[];
     if (*(void **)(arg0 + 0x100) != NULL) {
         if (*(void **)(arg0 + 0x104) != NULL) {
-            colSetFree(*(void **)(arg0 + 0x104), lbl_801AA480 + 0xA8);
+            colSetFree(*(void **)(arg0 + 0x104), btlHitWork + 0xA8);
             *(void **)(arg0 + 0x104) = NULL;
         }
         if (*(void **)(arg0 + 0x108) != NULL) {
-            colSetFree(*(void **)(arg0 + 0x108), lbl_801AA480 + 0xA8);
+            colSetFree(*(void **)(arg0 + 0x108), btlHitWork + 0xA8);
             *(void **)(arg0 + 0x108) = NULL;
         }
-        heapFree(lbl_801A8760, *(void **)(arg0 + 0x100));
+        heapFree(mainHeap, *(void **)(arg0 + 0x100));
         *(void **)(arg0 + 0x100) = NULL;
     }
 }

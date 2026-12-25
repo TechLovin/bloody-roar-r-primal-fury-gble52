@@ -29,12 +29,12 @@ void HSD_Panic(void *a, s32 b, void *c) {
     extern void OSPanic(void *, s32, void *, ...);
     extern void dbgSaveContext(void);
     extern char lbl_801A7C00[];
-    extern char lbl_801FBE18[];
-    extern void (*lbl_801FFFB8)(const char *, ...);
-    if (lbl_801FFFB8 != NULL) {
+    extern char dbgContext[];
+    extern void (*dbgPanicCallback)(const char *, ...);
+    if (dbgPanicCallback != NULL) {
         dbgSaveContext();
         OSReport(lbl_801A7C00, c, a, b);
-        lbl_801FFFB8(lbl_801FBE18);
+        dbgPanicCallback(dbgContext);
     }
     OSPanic(a, b, c);
 }

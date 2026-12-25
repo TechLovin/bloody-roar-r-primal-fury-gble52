@@ -15,7 +15,7 @@ typedef struct SeqState {
     u8 *cur;
     u8 *start;
 } SeqState;
-extern u8 lbl_801FB098[];
+extern u8 HSD_PadLibData[];
 extern void HSD_PadRumbleFree();
 typedef struct QNode {
     struct QNode *next;
@@ -41,7 +41,7 @@ typedef struct QList {
     u16 pad6;
     QNode *head;
 } QList;
-QList lbl_801FB2F0[4];
+QList padRumbleLists[4];
 extern QList lbl_801A6CE0;
 typedef struct N151 {
     struct N151 *next;
@@ -55,8 +55,8 @@ typedef struct E151 {
     u8 pad6[2];
     N151 *list;
 } E151;
-extern u8 lbl_801FB098[];
-extern u8 lbl_801FB098[];
+extern u8 HSD_PadLibData[];
+extern u8 HSD_PadLibData[];
 extern void HSD_PadRumbleInterpret(void);
 extern S34_80151974 lbl_801A6CAC;
 extern S44_80151974 lbl_801A6C68;
@@ -65,7 +65,7 @@ void HSD_PadRumbleInit(u16, s32);
 #pragma push
 #pragma dont_inline on
 void HSD_PadRumbleFree(QList *q, QNode *n) {
-    QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
+    QPool *pool = (QPool *)(HSD_PadLibData + 0x2C);
     QNode **pp = &q->head;
     while (*pp != n) {
         pp = &(*pp)->next;
@@ -77,14 +77,14 @@ void HSD_PadRumbleFree(QList *q, QNode *n) {
 }
 #pragma pop
 void HSD_PadRumbleRemove(u8 arg0) {
-    QList *q = &((QList *)lbl_801FB2F0)[arg0];
+    QList *q = &((QList *)padRumbleLists)[arg0];
     QPool *pool;
     QNode *next;
     QNode *n;
     QNode **pp;
     BOOL en = OSDisableInterrupts();
     n = q->head;
-    pool = (QPool *)(lbl_801FB098 + 0x2C);
+    pool = (QPool *)(HSD_PadLibData + 0x2C);
     while (n != NULL) {
         next = n->next;
         pp = &q->head;
@@ -100,7 +100,7 @@ void HSD_PadRumbleRemove(u8 arg0) {
     OSRestoreInterrupts(en);
 }
 static inline void removeAllNodes(u8 no) {
-    QList *q = &((QList *)lbl_801FB2F0)[no];
+    QList *q = &((QList *)padRumbleLists)[no];
     BOOL en = OSDisableInterrupts();
     QNode *n;
     QNode *next;
@@ -130,8 +130,8 @@ static inline void insertNode(QList *q, QNode *n) {
     q->count++;
 }
 s32 HSD_PadRumbleAdd(u8 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
-    QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
-    QList *q = &((QList *)lbl_801FB2F0)[arg0];
+    QPool *pool = (QPool *)(HSD_PadLibData + 0x2C);
+    QList *q = &((QList *)padRumbleLists)[arg0];
     s32 ret = 0;
     QNode *n;
     BOOL en = OSDisableInterrupts();
@@ -156,7 +156,7 @@ s32 HSD_PadRumbleAdd(u8 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
 }
 void rumbleSetMax(s16 arg0) {
     s32 en = OSDisableInterrupts();
-    *(s16 *)(lbl_801FB098 + 0x2C) = arg0;
+    *(s16 *)(HSD_PadLibData + 0x2C) = arg0;
     OSRestoreInterrupts(en);
 }
 s32 HSD_PadRumbleInterpret1(SeqState *s, u8 *out) {
@@ -212,7 +212,7 @@ s32 HSD_PadRumbleInterpret1(SeqState *s, u8 *out) {
 void HSD_PadRumbleInterpret(void) {
     extern void PADControlMotor(s32, s32);
     extern s32 HSD_PadRumbleInterpret1(N151 *, u8 *);
-    extern u8 lbl_801FB098[];
+    extern u8 HSD_PadLibData[];
     N151 **pool;
     E151 *e;
     N151 *n;
@@ -220,8 +220,8 @@ void HSD_PadRumbleInterpret(void) {
     N151 *q;
     s32 i;
     s32 pad[2];
-    e = (E151 *)lbl_801FB2F0;
-    pool = (N151 **)(lbl_801FB098 + 0x2C);
+    e = (E151 *)padRumbleLists;
+    pool = (N151 **)(HSD_PadLibData + 0x2C);
     for (i = 0; i < 4; i++, e++) {
         e->prev = e->raw;
         for (n = e->list; n != NULL; n = next) {
@@ -254,7 +254,7 @@ void HSD_PadRumbleInterpret(void) {
     }
 }
 void HSD_PadRumbleInit(u16 arg0, s32 arg1) {
-    QPool *pool = (QPool *)(lbl_801FB098 + 0x2C);
+    QPool *pool = (QPool *)(HSD_PadLibData + 0x2C);
     int i;
     pool->max = arg0;
     pool->free = (QNode *)arg1;
@@ -265,6 +265,6 @@ void HSD_PadRumbleInit(u16 arg0, s32 arg1) {
         pool->free[i].next = NULL;
     }
     for (i = 0; i < 4; i++) {
-        lbl_801FB2F0[i] = lbl_801A6CE0;
+        padRumbleLists[i] = lbl_801A6CE0;
     }
 }

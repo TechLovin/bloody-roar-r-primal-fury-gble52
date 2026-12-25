@@ -2,9 +2,9 @@
 #include "common.h"
 
 static inline s32 hostCheck_a(void) {
-    extern s32 lbl_801FF7AC;
+    extern s32 hostConnected;
     extern s32 FIOQuery();
-    if (lbl_801FF7AC == 0) {
+    if (hostConnected == 0) {
         return 1;
     }
     if (FIOQuery() == 0) {
@@ -39,10 +39,10 @@ typedef struct BcNode {
     char name[1];
 } BcNode;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-extern u32 lbl_801A8C34[];
+extern u32 padAll[];
 typedef struct FNode { struct FNode *next; void *data; } FNode;
 extern void strcpy(void *, u32 *);
-extern char lbl_801A8760[];
+extern char mainHeap[];
 extern int heapAlloc();
 extern s32 dbgPrintf(const char *, ...);
 void frameDraw(void);
@@ -60,31 +60,31 @@ extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void fileSelectFree(void);
 void textPutSprite(u16 arg0, s16 arg1, s16 arg2, u32 arg3, s16 arg4, s16 arg5, u32 arg6);
 u8 testFrameWait(void);
-extern s32 lbl_801B1DE0[];
+extern s32 hostEvents[];
 s32 hostEnumCallback(s32 arg0) {
-    extern s32 lbl_801FF798;
-    lbl_801FF798 = arg0;
+    extern s32 hostDevice;
+    hostDevice = arg0;
     return 0;
 }
 
 void hostPushEvent(s32 arg0) {
-    extern s32 lbl_801B1DE0[];
-    extern s32 lbl_801FF7A0;
-    extern s32 lbl_801FF7A4;
+    extern s32 hostEvents[];
+    extern s32 hostEventCount;
+    extern s32 hostEventPos;
     extern s32 lbl_801FF7A8;
-    s32 n = lbl_801FF7A0;
+    s32 n = hostEventCount;
     if (n <= 0x100) {
         if (arg0 == 5 && n != 0) {
             s32 idx = n;
-            idx += lbl_801FF7A4;
+            idx += hostEventPos;
             idx--;
-            if (lbl_801B1DE0[idx % 256] == 5) {
+            if (hostEvents[idx % 256] == 5) {
                 lbl_801FF7A8++;
                 return;
             }
         }
-        lbl_801B1DE0[(lbl_801FF7A4 + n) % 256] = arg0;
-        lbl_801FF7A0++;
+        hostEvents[(hostEventPos + n) % 256] = arg0;
+        hostEventCount++;
     }
 }
 
@@ -107,55 +107,55 @@ s32 hostOpen(s32 arg0) {
     extern void MCCGetLastError(void);
     extern s32 hostEnumCallback(s32);
     extern s32 hostPushEvent(s32);
-    extern s32 lbl_801FF798;
-    extern s32 lbl_801FF79C;
-    extern s32 lbl_801FF7A0;
-    extern s32 lbl_801FF7A4;
+    extern s32 hostDevice;
+    extern s32 hostExiChannel;
+    extern s32 hostEventCount;
+    extern s32 hostEventPos;
     extern s32 lbl_801FF7A8;
-    extern s32 lbl_801FF7AC;
-    extern s32 lbl_801FF7B0;
+    extern s32 hostConnected;
+    extern s32 hostFioPending;
     extern s32 lbl_801FF7B4;
     s32 var_r3;
     s32 pad[2];
 
     var_r3 = arg0;
     if (var_r3 < 0) {
-        lbl_801FF798 = -1;
+        hostDevice = -1;
         MCCEnumDevices(&hostEnumCallback);
-        var_r3 = lbl_801FF798;
+        var_r3 = hostDevice;
         if (var_r3 < 0) {
             var_r3 = 0;
         }
     }
-    lbl_801FF79C = var_r3;
+    hostExiChannel = var_r3;
     lbl_801FF7B4 = 1;
-    lbl_801FF7AC = 0;
+    hostConnected = 0;
     lbl_801FF7A8 = 0;
-    lbl_801FF7A0 = 0;
-    lbl_801FF7A4 = 0;
-    if (MCCInit(lbl_801FF79C, 0, &hostPushEvent) == 0) {
+    hostEventCount = 0;
+    hostEventPos = 0;
+    if (MCCInit(hostExiChannel, 0, &hostPushEvent) == 0) {
         MCCGetLastError();
         return 0;
     }
-    lbl_801FF7B0 = 1;
+    hostFioPending = 1;
     return 1;
 }
 
 void hostExit(void) {
-    extern s32 lbl_801FF790;
-    extern s32 lbl_801FF7A0;
-    extern s32 lbl_801FF7A4;
-    extern s32 lbl_801FF7AC;
-    extern s32 lbl_801FF7B0;
+    extern s32 hostDirRoot;
+    extern s32 hostEventCount;
+    extern s32 hostEventPos;
+    extern s32 hostConnected;
+    extern s32 hostFioPending;
     extern void MCCExit(void);
     extern void FIOExit(void);
-    lbl_801FF790 = 0;
-    lbl_801FF7AC = 0;
-    lbl_801FF7A0 = 0;
-    lbl_801FF7A4 = 0;
+    hostDirRoot = 0;
+    hostConnected = 0;
+    hostEventCount = 0;
+    hostEventPos = 0;
     FIOExit();
     MCCExit();
-    lbl_801FF7B0 = 0;
+    hostFioPending = 0;
 }
 
 s32 hostUpdate(void) {
@@ -164,41 +164,41 @@ s32 hostUpdate(void) {
     M2C_UNK MCCGetLastError();
     s32 FIOInit(s32, M2C_UNK, M2C_UNK);
     M2C_UNK FIOExit();
-    extern s32 lbl_801B1DE0[];
-    extern s32 lbl_801FF79C;
-    extern s32 lbl_801FF7A0;
-    extern s32 lbl_801FF7A4;
+    extern s32 hostEvents[];
+    extern s32 hostExiChannel;
+    extern s32 hostEventCount;
+    extern s32 hostEventPos;
     extern s32 lbl_801FF7A8;
-    extern s32 lbl_801FF7AC;
-    extern s32 lbl_801FF7B0;
+    extern s32 hostConnected;
+    extern s32 hostFioPending;
     extern s32 lbl_801FF7B8;
     s32 cmd;
     s32 pos;
-    while (lbl_801FF7A0 != 0) {
-        pos = lbl_801FF7A4;
-        cmd = lbl_801B1DE0[pos];
-        lbl_801FF7A0 -= 1;
-        lbl_801FF7A4 = (pos + 1) % 256;
+    while (hostEventCount != 0) {
+        pos = hostEventPos;
+        cmd = hostEvents[pos];
+        hostEventCount -= 1;
+        hostEventPos = (pos + 1) % 256;
         switch (cmd) {
         case 2:
-            if (lbl_801FF7B0 != 0 && FIOInit(lbl_801FF79C, 1, 10) != 0) {
-                lbl_801FF7AC = 1;
+            if (hostFioPending != 0 && FIOInit(hostExiChannel, 1, 10) != 0) {
+                hostConnected = 1;
                 lbl_801FF7B8 = 0;
             }
             break;
         case 1:
             if (lbl_801FF7B8 != 0) {
-                lbl_801FF7AC = 0;
-                lbl_801FF7A0 = 0;
-                lbl_801FF7A4 = 0;
+                hostConnected = 0;
+                hostEventCount = 0;
+                hostEventPos = 0;
                 FIOExit();
                 MCCExit();
-                lbl_801FF7B0 = 0;
-                if (MCCInit(lbl_801FF79C, 0, hostPushEvent) == 0) {
+                hostFioPending = 0;
+                if (MCCInit(hostExiChannel, 0, hostPushEvent) == 0) {
                     MCCGetLastError();
                     return 0;
                 }
-                lbl_801FF7B0 = 1;
+                hostFioPending = 1;
             } else {
                 lbl_801FF7B8 = 1;
             }
@@ -222,8 +222,8 @@ s32 hostUpdate(void) {
 }
 
 s32 hostLoadFile(char *arg0, void **arg1, u32 *arg2) {
-    extern s32 lbl_801FF7AC;
-    extern char lbl_801A8760[];
+    extern s32 hostConnected;
+    extern char mainHeap[];
     extern u32 OSGetTick();
     extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, s32);
@@ -239,7 +239,7 @@ s32 hostLoadFile(char *arg0, void **arg1, u32 *arg2) {
     struct { u8 pad[0x1C]; u32 f1c; u32 f20; } info;
     s32 bad;
     *arg1 = (void *)(start = 0);
-    if (lbl_801FF7AC == 0) {
+    if (hostConnected == 0) {
         start = 1;
     } else if (FIOQuery() == 0) {
         start = 3;
@@ -270,14 +270,14 @@ s32 hostLoadFile(char *arg0, void **arg1, u32 *arg2) {
         return -5;
     }
     size = info.f20;
-    *arg1 = heapAlloc(lbl_801A8760, (size + 0x1FFF) & ~0x1FFF);
+    *arg1 = heapAlloc(mainHeap, (size + 0x1FFF) & ~0x1FFF);
     if (*arg1 == 0) {
         FIOFclose(fd);
         return -2;
     }
     if (size != FIOFread(fd, *arg1, size)) {
         FIOFclose(fd);
-        heapFree(lbl_801A8760, *arg1);
+        heapFree(mainHeap, *arg1);
         *arg1 = 0;
         return -3;
     }
@@ -290,8 +290,8 @@ s32 hostLoadFile(char *arg0, void **arg1, u32 *arg2) {
 }
 
 s32 hostSaveFile(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
-    extern s32 lbl_801FED68;
-    extern s32 lbl_801FF7AC;
+    extern s32 hostFile;
+    extern s32 hostConnected;
     extern s32 FIOQuery();
     extern void hostPushEvent(s32);
     extern s32 FIOFopen(u8 *, s32);
@@ -305,7 +305,7 @@ s32 hostSaveFile(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
     u32 i;
     s32 v, r;
 
-    if (lbl_801FF7AC == 0) {
+    if (hostConnected == 0) {
         v = 1;
     } else if (FIOQuery() == 0) {
         v = 3;
@@ -328,58 +328,58 @@ s32 hostSaveFile(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
         if ((s32)*arg0 == 0x2F) {
             arg0++;
         }
-        lbl_801FED68 = FIOFopen(arg0, 0x203);
-        if ((u32)(lbl_801FED68 + 0x10000) == 0xFFFF) {
+        hostFile = FIOFopen(arg0, 0x203);
+        if ((u32)(hostFile + 0x10000) == 0xFFFF) {
             return -1;
         }
         break;
     case 1:
     case 2:
-        if ((u32)(lbl_801FED68 + 0x10000) == 0xFFFF) {
+        if ((u32)(hostFile + 0x10000) == 0xFFFF) {
             return -1;
         }
-        if (arg2 != FIOFwrite(lbl_801FED68, arg1, arg2)) {
-            FIOFclose(lbl_801FED68);
-            lbl_801FED68 = -1;
+        if (arg2 != FIOFwrite(hostFile, arg1, arg2)) {
+            FIOFclose(hostFile);
+            hostFile = -1;
             return -3;
         }
         break;
     case 3:
-        if ((u32)(lbl_801FED68 + 0x10000) == 0xFFFF) {
+        if ((u32)(hostFile + 0x10000) == 0xFFFF) {
             return -1;
         }
         if (arg2 > FIOGetAsyncBufferSize()) {
             return -3;
         }
-        if (FIOFwriteAsync(lbl_801FED68, arg1, arg2) == 1) {
+        if (FIOFwriteAsync(hostFile, arg1, arg2) == 1) {
             for (i = 0; FIOCheckAsyncDone(&sp18) == 0; ) {
                 hostUpdate();
                 i++;
                 if (i > 0x10000000) break;
             }
             if (sp18 != arg2) {
-                FIOFclose(lbl_801FED68);
-                lbl_801FED68 = -1;
+                FIOFclose(hostFile);
+                hostFile = -1;
                 return -3;
             }
         } else {
-            FIOFclose(lbl_801FED68);
-            lbl_801FED68 = -1;
+            FIOFclose(hostFile);
+            hostFile = -1;
             return -3;
         }
         break;
     case 4:
-        if ((u32)(lbl_801FED68 + 0x10000) == 0xFFFF) {
+        if ((u32)(hostFile + 0x10000) == 0xFFFF) {
             return -1;
         }
-        FIOFclose(lbl_801FED68);
+        FIOFclose(hostFile);
         break;
     }
     return 0;
 }
 
 s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
-    extern BcNode *lbl_801FF790;
+    extern BcNode *hostDirRoot;
     extern char lbl_801FED6C, lbl_801FED70, lbl_801FED74, lbl_801FED78, lbl_801FED7C;
     extern char lbl_80197A40[], lbl_80197A5C[];
     extern BcNode *hostReadDir(char *, s32, s32);
@@ -401,19 +401,19 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
     s32 y, i;
     char *c;
     char buf[0x100];
-    if (lbl_801FF790 == NULL && !(arg2 & 1)) {
-        lbl_801FF790 = hostReadDir(&lbl_801FED6C, arg1, 0);
+    if (hostDirRoot == NULL && !(arg2 & 1)) {
+        hostDirRoot = hostReadDir(&lbl_801FED6C, arg1, 0);
     }
-    node = lbl_801FF790;
+    node = hostDirRoot;
     y = 0x1C;
-    while (lbl_801FF790 != NULL) {
+    while (hostDirRoot != NULL) {
         frameDraw();
         testFrameWait();
         padUpdate();
         entries = (BcEntry *)node->entries;
         textPutSprite(0, 0, 0, 0x80, 0x280, 0x1E0, 0);
         dbgSetPos(0x10, 0x10, 0);
-        if (lbl_801FF790 == node) {
+        if (hostDirRoot == node) {
             dbgPrintf(lbl_80197A40);
         } else {
             dbgPrintf(lbl_80197A5C);
@@ -427,21 +427,21 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
             }
         }
         dbgSetPos(0, 0, 1);
-        if (lbl_801A8C34[8] & 8) {
+        if (padAll[8] & 8) {
             node->sel--;
             if (node->sel < 0) node->sel = node->count - 1;
-        } else if (lbl_801A8C34[8] & 4) {
+        } else if (padAll[8] & 4) {
             node->sel++;
             if (node->sel >= node->count) node->sel = 0;
-        } else if (lbl_801A8C34[8] & 1) {
+        } else if (padAll[8] & 1) {
             y += 4;
-        } else if (lbl_801A8C34[8] & 2) {
+        } else if (padAll[8] & 2) {
             y -= 4;
-        } else if (lbl_801A8C34[10] & 0x100) {
+        } else if (padAll[10] & 0x100) {
             if (entries[node->sel].flags & 1) {
                 if (strcmp(entries[node->sel].name, &lbl_801FED74) != 0) {
                     if (strcmp(entries[node->sel].name, &lbl_801FED78) == 0) {
-                        if (node != lbl_801FF790) {
+                        if (node != hostDirRoot) {
                         up:
                             strcpy(buf, node->name);
                             c = strrchr(buf, 0x2F);
@@ -449,18 +449,18 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
                             c = strrchr(buf, 0x2F);
                             if (c != NULL) {
                                 c[1] = 0;
-                                t = lbl_801FF790;
+                                t = hostDirRoot;
                                 while (strcmp(t->name, buf) != 0) t = t->next;
                                 node = t;
                             } else {
-                                node = lbl_801FF790;
+                                node = hostDirRoot;
                             }
                         }
                     } else {
                         strcpy(buf, node->name);
                         strcat(buf, entries[node->sel].name);
                         strcat(buf, &lbl_801FED7C);
-                        t = lbl_801FF790;
+                        t = hostDirRoot;
                         while (strcmp(t->name, buf) != 0) t = t->next;
                         node = t;
                     }
@@ -469,13 +469,13 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
                 strcpy(arg0, node->name);
                 strcat(arg0, entries[node->sel].name);
                 if (!(arg2 & 0x10)) {
-                    hostFreeDir(lbl_801FF790);
+                    hostFreeDir(hostDirRoot);
                     hostForgetDir();
                 }
                 return 1;
             }
-        } else if (lbl_801A8C34[10] & 0x200) {
-            if (node == lbl_801FF790) return 0;
+        } else if (padAll[10] & 0x200) {
+            if (node == hostDirRoot) return 0;
             goto up;
         }
     }
@@ -484,10 +484,10 @@ s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
 
 BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
     typedef struct { u32 flags; char pad4[0x20]; char name[0x100]; } Ent;
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     extern char lbl_801FED74, lbl_801FED78, lbl_801FED7C, lbl_801FED80;
-    extern Ent *lbl_801FF794;
-    extern BcNode *lbl_801FF7BC;
+    extern Ent *hostDirEntries;
+    extern BcNode *hostDirTail;
     extern char *strrchr(void *, s32);
     extern s32 strcmp(const char *, const char *);
     extern void strcat(void *, const char *);
@@ -507,25 +507,25 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
         return NULL;
     }
     if (arg2 == 0) {
-        lbl_801FF7BC = NULL;
-        if (lbl_801FF794 == NULL) {
-            lbl_801FF794 = heapAlloc(lbl_801A8760, 0x12400);
+        hostDirTail = NULL;
+        if (hostDirEntries == NULL) {
+            hostDirEntries = heapAlloc(mainHeap, 0x12400);
         }
     }
     strcpy(path, arg0);
     strcat(path, &lbl_801FED80);
-    if (FIOFindFirst(path, &lbl_801FF794[n]) == 1) {
-        if (arg1 != NULL && !(lbl_801FF794->flags & 1)) {
-            dot = strrchr(lbl_801FF794[n].name, '.');
+    if (FIOFindFirst(path, &hostDirEntries[n]) == 1) {
+        if (arg1 != NULL && !(hostDirEntries->flags & 1)) {
+            dot = strrchr(hostDirEntries[n].name, '.');
             if (dot != NULL && strcmp(dot + 1, arg1) == 0) {
                 n++;
             }
         } else {
             n++;
         }
-        while (FIOFindNext(&lbl_801FF794[n]) == 1) {
-            if (arg1 != NULL && !(lbl_801FF794[n].flags & 1)) {
-                dot = strrchr(lbl_801FF794[n].name, '.');
+        while (FIOFindNext(&hostDirEntries[n]) == 1) {
+            if (arg1 != NULL && !(hostDirEntries[n].flags & 1)) {
+                dot = strrchr(hostDirEntries[n].name, '.');
                 if (dot != NULL && strcmp(dot + 1, arg1) == 0) {
                     n++;
                 }
@@ -536,8 +536,8 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
                 break;
             }
         }
-        node = heapAlloc(lbl_801A8760, 0x80);
-        ents = heapAlloc(lbl_801A8760, n * sizeof(Ent));
+        node = heapAlloc(mainHeap, 0x80);
+        ents = heapAlloc(mainHeap, n * sizeof(Ent));
         if (ents != NULL && node != NULL) {
             node->next = NULL;
             node->entries = (char *)ents;
@@ -545,10 +545,10 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
             node->sel = 0;
             strcpy(node->name, arg0);
             for (i = 0; i < n; i++) {
-                ents[i] = lbl_801FF794[i];
+                ents[i] = hostDirEntries[i];
             }
-            if (lbl_801FF7BC == NULL) {
-                lbl_801FF7BC = node;
+            if (hostDirTail == NULL) {
+                hostDirTail = node;
             }
             for (i = 0; i < n; i++) {
                 if ((ents->flags & 1) && strcmp(ents->name, &lbl_801FED74) != 0
@@ -558,17 +558,17 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
                     strcat(path, ents->name);
                     strcat(path, &lbl_801FED7C);
                     child = hostReadDir(path, arg1, 1);
-                    lbl_801FF7BC->next = child;
-                    lbl_801FF7BC = child;
+                    hostDirTail->next = child;
+                    hostDirTail = child;
                 }
                 ents++;
             }
         } else {
             if (ents != NULL) {
-                heapFree(lbl_801A8760, ents);
+                heapFree(mainHeap, ents);
             }
             if (node != NULL) {
-                heapFree(lbl_801A8760, node);
+                heapFree(mainHeap, node);
             }
             node = NULL;
         }
@@ -577,26 +577,26 @@ BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
 }
 
 void hostForgetDir(void) {
-    extern s32 lbl_801FF790;
-    lbl_801FF790 = 0;
+    extern s32 hostDirRoot;
+    hostDirRoot = 0;
 }
 
 void hostFreeDir(FNode *arg0) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     extern void heapFree(void *, void *);
-    extern u32 lbl_801FF794;
+    extern u32 hostDirEntries;
     FNode *n;
-    if (lbl_801FF794 != 0) {
-        heapFree(lbl_801A8760, (void *)lbl_801FF794);
-        lbl_801FF794 = 0;
+    if (hostDirEntries != 0) {
+        heapFree(mainHeap, (void *)hostDirEntries);
+        hostDirEntries = 0;
     }
     while (arg0 != NULL) {
         n = arg0;
         arg0 = arg0->next;
         if (n->data != NULL) {
-            heapFree(lbl_801A8760, n->data);
+            heapFree(mainHeap, n->data);
         }
-        heapFree(lbl_801A8760, n);
+        heapFree(mainHeap, n);
     }
 }
 
@@ -614,13 +614,13 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
     extern s32 strcmp(const char *, const char *);
     extern char lbl_80197A78[];
     extern char lbl_80197A88[];
-    extern u32 lbl_801A8C34[];
+    extern u32 padAll[];
     extern char lbl_801FED6C[4];
     extern char lbl_801FED70[4];
     extern char lbl_801FED74[4];
     extern char lbl_801FED78[4];
     extern char lbl_801FED7C[4];
-    extern MenuNode *lbl_801FF788;
+    extern MenuNode *dvdDirRoot;
     typedef struct {
         s32 unk0;
         s32 type;
@@ -633,19 +633,19 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
     char *c;
     char buf[0x100];
 
-    if (lbl_801FF788 == NULL && !(flags & 1)) {
-        lbl_801FF788 = dvdReadDir(lbl_801FED6C, unused, 0);
+    if (dvdDirRoot == NULL && !(flags & 1)) {
+        dvdDirRoot = dvdReadDir(lbl_801FED6C, unused, 0);
     }
-    node = lbl_801FF788;
+    node = dvdDirRoot;
     y = 0x1c;
-    while (lbl_801FF788 != NULL) {
+    while (dvdDirRoot != NULL) {
         frameDraw();
         testFrameWait();
         padUpdate();
         entries = (MenuEntry *)node->entries;
         textPutSprite(0, 0, 0, 0x80, 0x280, 0x1e0, 0);
         dbgSetPos(0x10, 0x10, 0);
-        if (lbl_801FF788 == node) {
+        if (dvdDirRoot == node) {
             dbgPrintf(lbl_80197A78);
         } else {
             dbgPrintf(lbl_80197A88);
@@ -659,21 +659,21 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
             }
         }
         dbgSetPos(0, 0, 1);
-        if (lbl_801A8C34[8] & 8) {
+        if (padAll[8] & 8) {
             node->sel--;
             if (node->sel < 0) node->sel = node->count - 1;
-        } else if (lbl_801A8C34[8] & 4) {
+        } else if (padAll[8] & 4) {
             node->sel++;
             if (node->sel >= node->count) node->sel = 0;
-        } else if (lbl_801A8C34[8] & 1) {
+        } else if (padAll[8] & 1) {
             y += 4;
-        } else if (lbl_801A8C34[8] & 2) {
+        } else if (padAll[8] & 2) {
             y -= 4;
-        } else if (lbl_801A8C34[10] & 0x100) {
+        } else if (padAll[10] & 0x100) {
             if (entries[node->sel].type == 1) {
                 if (strcmp(entries[node->sel].name, lbl_801FED74) != 0) {
                     if (strcmp(entries[node->sel].name, lbl_801FED78) == 0) {
-                        if (node != lbl_801FF788) {
+                        if (node != dvdDirRoot) {
                         up:
                             strcpy(buf, (u32 *)node->path);
                             c = strrchr(buf, 0x2f);
@@ -681,18 +681,18 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
                             c = strrchr(buf, 0x2f);
                             if (c != NULL) {
                                 c[1] = 0;
-                                t = lbl_801FF788;
+                                t = dvdDirRoot;
                                 while (strcmp(t->path, buf) != 0) t = t->next;
                                 node = t;
                             } else {
-                                node = lbl_801FF788;
+                                node = dvdDirRoot;
                             }
                         }
                     } else {
                         strcpy(buf, (u32 *)node->path);
                         strcat(buf, entries[node->sel].name);
                         strcat(buf, lbl_801FED7C);
-                        t = lbl_801FF788;
+                        t = dvdDirRoot;
                         while (strcmp(t->path, buf) != 0) t = t->next;
                         node = t;
                     }
@@ -701,13 +701,13 @@ s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
                 strcpy(out, (u32 *)node->path);
                 strcat(out, entries[node->sel].name);
                 if (!(flags & 0x10)) {
-                    dvdFreeDir(lbl_801FF788);
+                    dvdFreeDir(dvdDirRoot);
                     dvdForgetDir();
                 }
                 return 1;
             }
-        } else if (lbl_801A8C34[10] & 0x200) {
-            if (node == lbl_801FF788) return 0;
+        } else if (padAll[10] & 0x200) {
+            if (node == dvdDirRoot) return 0;
             goto up;
         }
     }
@@ -718,10 +718,10 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
     typedef struct { s32 a; s32 b; char name[0x24]; } Ent;
     typedef struct { char d[0x2c]; } Raw;
     typedef struct { s32 a; s32 b; char *name; } Dirent;
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     extern char lbl_801FED74, lbl_801FED78, lbl_801FED7C;
-    extern Ent *lbl_801FF78C;
-    extern MenuNode *lbl_801FF7C0;
+    extern Ent *dvdDirEntries;
+    extern MenuNode *dvdDirTail;
     extern s32 DVDOpenDir(void *, void *);
     extern s32 DVDReadDir(void *, void *);
     extern char *strrchr(void *, s32);
@@ -740,21 +740,21 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
     s32 n = 0;
 
     if (arg2 == 0) {
-        lbl_801FF7C0 = NULL;
-        if (lbl_801FF78C == NULL) {
-            lbl_801FF78C = heapAlloc(lbl_801A8760, 0x2C00);
+        dvdDirTail = NULL;
+        if (dvdDirEntries == NULL) {
+            dvdDirEntries = heapAlloc(mainHeap, 0x2C00);
         }
     }
     strcpy(sp18, arg0);
     strcat(sp18, &lbl_801FED74);
     if (DVDOpenDir(sp18, spA4) == 1) {
-        *(s32 *)lbl_801FF78C = -1;
+        *(s32 *)dvdDirEntries = -1;
         n++;
-        *(s32 *)((char *)lbl_801FF78C + 4) = n;
-        strcpy((char *)lbl_801FF78C + (n - 1) * 0x2c + 8, &lbl_801FED74);
-        *(s32 *)((char *)lbl_801FF78C + 0x2c) = -2;
-        *(s32 *)((char *)lbl_801FF78C + 0x30) = n;
-        strcpy((char *)lbl_801FF78C + n * 0x2c + 8, &lbl_801FED78);
+        *(s32 *)((char *)dvdDirEntries + 4) = n;
+        strcpy((char *)dvdDirEntries + (n - 1) * 0x2c + 8, &lbl_801FED74);
+        *(s32 *)((char *)dvdDirEntries + 0x2c) = -2;
+        *(s32 *)((char *)dvdDirEntries + 0x30) = n;
+        strcpy((char *)dvdDirEntries + n * 0x2c + 8, &lbl_801FED78);
         n++;
         while (DVDReadDir(spA4, &d) == 1) {
             if (d.b != 1 && arg1 != NULL) {
@@ -763,15 +763,15 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
                     continue;
                 }
             }
-            *(s32 *)((char *)lbl_801FF78C + n * 0x2c) = d.a;
-            *(s32 *)((char *)lbl_801FF78C + n * 0x2c + 4) = d.b;
-            strcpy((char *)lbl_801FF78C + n * 0x2c + 8, d.name);
+            *(s32 *)((char *)dvdDirEntries + n * 0x2c) = d.a;
+            *(s32 *)((char *)dvdDirEntries + n * 0x2c + 4) = d.b;
+            strcpy((char *)dvdDirEntries + n * 0x2c + 8, d.name);
             n++;
             if (n >= 0x100) break;
         }
         if (n != 0) {
-            r30 = heapAlloc(lbl_801A8760, 0x80);
-            ents = heapAlloc(lbl_801A8760, n * 0x2c);
+            r30 = heapAlloc(mainHeap, 0x80);
+            ents = heapAlloc(mainHeap, n * 0x2c);
             if (ents != NULL && r30 != NULL) {
                 r30->next = NULL;
                 r30->entries = (u8 *)ents;
@@ -779,10 +779,10 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
                 r30->sel = 0;
                 strcpy(r30->path, arg0);
                 for (i = 0; i < n; i++) {
-                    ((Raw *)ents)[i] = ((Raw *)lbl_801FF78C)[i];
+                    ((Raw *)ents)[i] = ((Raw *)dvdDirEntries)[i];
                 }
-                if (lbl_801FF7C0 == NULL) {
-                    lbl_801FF7C0 = r30;
+                if (dvdDirTail == NULL) {
+                    dvdDirTail = r30;
                 }
                 for (i = 0; i < n; i++) {
                     if (ents->b == 1 && strcmp(ents->name, &lbl_801FED74) != 0
@@ -792,17 +792,17 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
                         strcat(sp18, ents->name);
                         strcat(sp18, &lbl_801FED7C);
                         t = dvdReadDir(sp18, arg1, 1);
-                        lbl_801FF7C0->next = t;
-                        lbl_801FF7C0 = t;
+                        dvdDirTail->next = t;
+                        dvdDirTail = t;
                     }
                     ents++;
                 }
             } else {
                 if (ents != NULL) {
-                    heapFree(lbl_801A8760, ents);
+                    heapFree(mainHeap, ents);
                 }
                 if (r30 != NULL) {
-                    heapFree(lbl_801A8760, r30);
+                    heapFree(mainHeap, r30);
                 }
                 r30 = NULL;
             }
@@ -812,63 +812,63 @@ MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
 }
 
 void dvdForgetDir(void) {
-    extern s32 lbl_801FF788;
-    lbl_801FF788 = 0;
+    extern s32 dvdDirRoot;
+    dvdDirRoot = 0;
 }
 
 void dvdFreeDir(FNode *arg0) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     extern void heapFree(void *, void *);
-    extern u32 lbl_801FF78C;
+    extern u32 dvdDirEntries;
     FNode *n;
-    if (lbl_801FF78C != 0) {
-        heapFree(lbl_801A8760, (void *)lbl_801FF78C);
-        lbl_801FF78C = 0;
+    if (dvdDirEntries != 0) {
+        heapFree(mainHeap, (void *)dvdDirEntries);
+        dvdDirEntries = 0;
     }
     while (arg0 != NULL) {
         n = arg0;
         arg0 = arg0->next;
         if (n->data != NULL) {
-            heapFree(lbl_801A8760, n->data);
+            heapFree(mainHeap, n->data);
         }
-        heapFree(lbl_801A8760, n);
+        heapFree(mainHeap, n);
     }
 }
 
 void fileSelectFree(void) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     extern void heapFree(void *, void *);
-    extern FNode *lbl_801FF788;
-    extern u32 lbl_801FF78C;
-    extern FNode *lbl_801FF790;
-    extern u32 lbl_801FF794;
-    FNode *a = lbl_801FF788;
+    extern FNode *dvdDirRoot;
+    extern u32 dvdDirEntries;
+    extern FNode *hostDirRoot;
+    extern u32 hostDirEntries;
+    FNode *a = dvdDirRoot;
     FNode *n;
-    if (lbl_801FF78C != 0) {
-        heapFree(lbl_801A8760, (void *)lbl_801FF78C);
-        lbl_801FF78C = 0;
+    if (dvdDirEntries != 0) {
+        heapFree(mainHeap, (void *)dvdDirEntries);
+        dvdDirEntries = 0;
     }
     while (a != NULL) {
         n = a;
         a = a->next;
         if (n->data != NULL) {
-            heapFree(lbl_801A8760, n->data);
+            heapFree(mainHeap, n->data);
         }
-        heapFree(lbl_801A8760, n);
+        heapFree(mainHeap, n);
     }
-    lbl_801FF788 = NULL;
-    a = lbl_801FF790;
-    if (lbl_801FF794 != 0) {
-        heapFree(lbl_801A8760, (void *)lbl_801FF794);
-        lbl_801FF794 = 0;
+    dvdDirRoot = NULL;
+    a = hostDirRoot;
+    if (hostDirEntries != 0) {
+        heapFree(mainHeap, (void *)hostDirEntries);
+        hostDirEntries = 0;
     }
     while (a != NULL) {
         n = a;
         a = a->next;
         if (n->data != NULL) {
-            heapFree(lbl_801A8760, n->data);
+            heapFree(mainHeap, n->data);
         }
-        heapFree(lbl_801A8760, n);
+        heapFree(mainHeap, n);
     }
-    lbl_801FF790 = NULL;
+    hostDirRoot = NULL;
 }

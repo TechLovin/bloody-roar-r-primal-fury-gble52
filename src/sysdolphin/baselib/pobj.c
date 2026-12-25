@@ -64,7 +64,7 @@ extern f32 lbl_80201B78;
 #pragma push
 #pragma dont_inline on
 #pragma pop
-extern char lbl_801F99F8[];
+extern char fobjAllocData[];
 void HSD_ObjFree(void *, s32);
 void HSD_PObjAddAnimAll(N8014683C *a, M8014683C *b) {
     extern void HSD_AObjRemove(void *);
@@ -179,7 +179,7 @@ typedef struct R146 { u16 pad0[3]; u16 cnt; } R146;
 typedef struct N146 { struct N146 *next; R146 *res; } N146;
 typedef struct O146 { struct O146 *next; N146 *list; } O146;
 typedef struct { s32 id; s32 a; s32 b; s32 c; u8 d; u8 pad[7]; } Ent147468;
-extern char lbl_801A7620[];
+extern char hsdClass[];
 void HSD_Free(void *);
 void hsdInvalidateCache(s32 arg0);
 void hsdInitClassInfo(void *, void *, void *, void *, int, int);
@@ -351,13 +351,13 @@ void HSD_PObjRemoveAll(void *arg0) {
 void *HSD_PObjAlloc(void) {
     extern void *hsdNew();
     extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
-    extern char lbl_801A62C8[];
+    extern char hsdPObj[];
     extern M2C_UNK lbl_801FF120;
     extern M2C_UNK lbl_801FF128;
-    extern char *lbl_801FFF08;
+    extern char *pobjDefaultClass;
     void *var_r31;
 
-    var_r31 = hsdNew(lbl_801FFF08 ? lbl_801FFF08 : lbl_801A62C8);
+    var_r31 = hsdNew(pobjDefaultClass ? pobjDefaultClass : hsdPObj);
     if (var_r31 == NULL) {
         __assert(&lbl_801FF120, 0x2A9, &lbl_801FF128);
     }
@@ -376,9 +376,9 @@ void resolveEnvelope(O146 *arg0, E146 **arg1) {
     extern void HSD_JObjUnrefThis(void *);
     extern void *HSD_IDGetDataFromTable(int, u32, int);
     extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
-    extern char lbl_801A62C8[];
+    extern char hsdPObj[];
     extern M2C_UNK lbl_801FF120;
-    char *base = lbl_801A62C8;
+    char *base = hsdPObj;
     N146 *n;
     E146 *e;
     u16 *p;
@@ -410,9 +410,9 @@ void HSD_PObjResolveRefsAll(S146 *arg0, S146 *arg1) {
     extern void HSD_JObjUnrefThis(u32);
     extern u32 HSD_IDGetDataFromTable(int, u32, int);
     extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
-    extern char lbl_801A62C8[];
+    extern char hsdPObj[];
     extern M2C_UNK lbl_801FF120;
-    char *base = lbl_801A62C8;
+    char *base = hsdPObj;
     u16 *p;
     s32 pad[2];
     while (arg0 != NULL && arg1 != NULL) {
@@ -579,18 +579,18 @@ void pobjCountPolygons(s32 arg, s32* out0, s32* out1) {
 
 void HSD_ClearVtxDesc(void) {
     M2C_UNK GXClearVtxDesc();
-    extern s32 lbl_801FFF1C;
-    extern s32 lbl_801FFF20;
+    extern s32 pobjArrayDesc;
+    extern s32 pobjVtxDesc;
     GXClearVtxDesc();
-    lbl_801FFF1C = 0;
-    lbl_801FFF20 = 0;
+    pobjArrayDesc = 0;
+    pobjVtxDesc = 0;
 }
 
 void setupArrayDesc(u8 *arg0) {
     extern void GXSetArray(s32, s32, u8);
-    extern u8 *lbl_801FFF1C;
+    extern u8 *pobjArrayDesc;
     u8 *p;
-    if (lbl_801FFF1C != arg0) {
+    if (pobjArrayDesc != arg0) {
         p = arg0;
         while (*(s32 *)p != 0xFF) {
             if (*(s32 *)(p + 4) != 1) {
@@ -598,7 +598,7 @@ void setupArrayDesc(u8 *arg0) {
             }
             p += 0x18;
         }
-        lbl_801FFF1C = arg0;
+        pobjArrayDesc = arg0;
     }
 }
 
@@ -606,9 +606,9 @@ extern void GXSetVtxDesc(s32, s32);
 extern void GXClearVtxDesc(void);
 extern void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
 void setupVtxDesc(u8 *arg0) {
-    extern u8 *lbl_801FFF20;
+    extern u8 *pobjVtxDesc;
     s32 *p;
-    if (lbl_801FFF20 != *(u8 **)(arg0 + 8)) {
+    if (pobjVtxDesc != *(u8 **)(arg0 + 8)) {
         GXClearVtxDesc();
         p = *(s32 **)(arg0 + 8);
         while (p[0] != 0xFF) {
@@ -618,24 +618,24 @@ void setupVtxDesc(u8 *arg0) {
             }
             p += 6;
         }
-        lbl_801FFF20 = *(u8 **)(arg0 + 8);
+        pobjVtxDesc = *(u8 **)(arg0 + 8);
     }
 }
 
 void setupShapeAnimArrayDesc(s32 *p) {
     extern void GXSetArray(s32, s32, u8);
-    extern s32 lbl_801FFF1C;
+    extern s32 pobjArrayDesc;
     while (p[0] != 0xFF) {
         if (p[1] != 1 && p[0] != 0x19 && (p[0] >= 0x19 || p[0] >= 0xB || p[0] < 9)) {
             GXSetArray(p[0], p[5], (u8)*(u16 *)((u8 *)p + 0x12));
         }
         p += 6;
     }
-    lbl_801FFF1C = 0;
+    pobjArrayDesc = 0;
 }
 
 void setupShapeAnimVtxDesc(void *arg0) {
-    extern u8 *lbl_801FFF20;
+    extern u8 *pobjVtxDesc;
     Ent147468 *e;
     s32 id;
     GXClearVtxDesc();
@@ -658,7 +658,7 @@ void setupShapeAnimVtxDesc(void *arg0) {
         }
         e++;
     }
-    lbl_801FFF20 = 0;
+    pobjVtxDesc = 0;
 }
 
 void get_shape_vertex_xyz(Fn80147538Obj *obj, int a, int b, f32 *out) {
@@ -775,11 +775,11 @@ void get_shape_nbt_xyz(void *arg0, int arg1, int arg2, f32 *arg3) {
     extern void HSD_Panic(void *, int, void *);
     extern void *memcpy(void *, const void *, unsigned long);
     extern char lbl_801FF120;
-    extern char lbl_801A62C8[];
+    extern char hsdPObj[];
     typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; u8 f10; u8 pad11; u16 f12; u8 *f14; } Fmt;
     typedef struct { char pad[0x14]; Fmt *f14; u8 **f18; } Obj;
     Obj *obj = (Obj *)arg0;
-    char *tbl = lbl_801A62C8;
+    char *tbl = hsdPObj;
     u8 *base = obj->f18[arg1];
     Fmt *fmt;
     s32 type;
@@ -955,42 +955,42 @@ void interpretShapeAnimDisplayList(GXVtxDesc148 *desc, f32 *pos, f32 *nrm) {
 void drawShapeAnim(void *arg0) {
     extern s32 HSD_MemAlloc(s32);
     extern void __assert(void *, int, void *);
-    extern char lbl_801A62C8[];
+    extern char hsdPObj[];
     extern char lbl_801FF120;
-    extern f32 *lbl_801FFF0C;
-    extern f32 *lbl_801FFF10;
-    extern u32 lbl_801FFF14;
-    extern u32 lbl_801FFF18;
+    extern f32 *pobjShapePositions;
+    extern f32 *pobjShapeNormals;
+    extern u32 pobjShapePositionsMax;
+    extern u32 pobjShapeNormalsMax;
     F48848Obj *o = *(F48848Obj **)((char *)arg0 + 0x14);
     int i;
     int j;
     int k;
     int mode;
-    char *str = lbl_801A62C8;
+    char *str = hsdPObj;
 #define IPOS(x) ((int)(x) < 0 ? 0 : (int)(x))
 #define FPOS(x) (0.0 > (x) ? 0.0 : (x))
 #define FCLAMP(x) (FPOS(x) < 1.0 ? FPOS(x) : 1.0)
 #define IMIN(a, b) ((a) < (b) ? (a) : (b))
 
-    if (lbl_801FFF14 == 0) {
-        lbl_801FFF14 = 0x7D0;
-        lbl_801FFF0C = (f32 *)HSD_MemAlloc(lbl_801FFF14 * 0xC);
+    if (pobjShapePositionsMax == 0) {
+        pobjShapePositionsMax = 0x7D0;
+        pobjShapePositions = (f32 *)HSD_MemAlloc(pobjShapePositionsMax * 0xC);
     }
-    if (lbl_801FFF14 < (u32)o->rows) {
+    if (pobjShapePositionsMax < (u32)o->rows) {
         __assert(&lbl_801FF120, 0x569, str + 0x244);
     }
-    if (o->aux != 0 && lbl_801FFF18 == 0) {
-        lbl_801FFF18 = 0x7D0;
-        lbl_801FFF10 = (f32 *)HSD_MemAlloc(lbl_801FFF18 * 0xC);
+    if (o->aux != 0 && pobjShapeNormalsMax == 0) {
+        pobjShapeNormalsMax = 0x7D0;
+        pobjShapeNormals = (f32 *)HSD_MemAlloc(pobjShapeNormalsMax * 0xC);
     }
     if (o->aux != 0) {
         if (*o->aux == 10) {
-            if (lbl_801FFF18 < (u32)o->n2) {
+            if (pobjShapeNormalsMax < (u32)o->n2) {
                 __assert(&lbl_801FF120, 0x572, str + 0x278);
             }
             mode = 0;
         } else {
-            if (lbl_801FFF18 < (u32)(o->n2 * 3)) {
+            if (pobjShapeNormalsMax < (u32)(o->n2 * 3)) {
                 __assert(&lbl_801FF120, 0x575, str + 0x2AC);
             }
             mode = 1;
@@ -1004,9 +1004,9 @@ void drawShapeAnim(void *arg0) {
             f32 p[3], q[3];
             get_shape_vertex_xyz((void *)o, i, k, p);
             get_shape_vertex_xyz((void *)o, IMIN(i + 1, o->cols - 1), k, q);
-            (lbl_801FFF0C + k * 3)[0] = fr * (q[0] - p[0]) + p[0];
-            (lbl_801FFF0C + k * 3)[1] = fr * (q[1] - p[1]) + p[1];
-            (lbl_801FFF0C + k * 3)[2] = fr * (q[2] - p[2]) + p[2];
+            (pobjShapePositions + k * 3)[0] = fr * (q[0] - p[0]) + p[0];
+            (pobjShapePositions + k * 3)[1] = fr * (q[1] - p[1]) + p[1];
+            (pobjShapePositions + k * 3)[2] = fr * (q[2] - p[2]) + p[2];
         }
         if (o->n2 != 0) {
             if (mode != 0) {
@@ -1017,7 +1017,7 @@ void drawShapeAnim(void *arg0) {
                     get_shape_nbt_xyz(o, i, k, a);
                     get_shape_nbt_xyz(o, IMIN(i + 1, o->cols - 1), k, b);
                     for (m = 0; m < 9; m++) {
-                        (lbl_801FFF10 + row)[m] = fr * (b[m] - a[m]) + a[m];
+                        (pobjShapeNormals + row)[m] = fr * (b[m] - a[m]) + a[m];
                     }
                 }
             } else {
@@ -1025,56 +1025,56 @@ void drawShapeAnim(void *arg0) {
                     f32 p[3], q[3];
                     get_shape_normal_xyz((void *)o, i, k, p);
                     get_shape_normal_xyz((void *)o, IMIN(i + 1, o->cols - 1), k, q);
-                    (lbl_801FFF10 + k * 3)[0] = fr * (q[0] - p[0]) + p[0];
-                    (lbl_801FFF10 + k * 3)[1] = fr * (q[1] - p[1]) + p[1];
-                    (lbl_801FFF10 + k * 3)[2] = fr * (q[2] - p[2]) + p[2];
+                    (pobjShapeNormals + k * 3)[0] = fr * (q[0] - p[0]) + p[0];
+                    (pobjShapeNormals + k * 3)[1] = fr * (q[1] - p[1]) + p[1];
+                    (pobjShapeNormals + k * 3)[2] = fr * (q[2] - p[2]) + p[2];
                 }
             }
         }
     } else {
         f32 *wt = o->u.w;
         for (i = 0; i < o->rows; i++) {
-            get_shape_vertex_xyz((void *)o, 0, i, lbl_801FFF0C + i * 3);
+            get_shape_vertex_xyz((void *)o, 0, i, pobjShapePositions + i * 3);
             for (j = 0; j < o->cols; j++) {
                 f32 p[3];
                 f32 w = FPOS(wt[j]);
                 get_shape_vertex_xyz((void *)o, j + 1, i, p);
-                (lbl_801FFF0C + i * 3)[0] += p[0] * w;
-                (lbl_801FFF0C + i * 3)[1] += p[1] * w;
-                (lbl_801FFF0C + i * 3)[2] += p[2] * w;
+                (pobjShapePositions + i * 3)[0] += p[0] * w;
+                (pobjShapePositions + i * 3)[1] += p[1] * w;
+                (pobjShapePositions + i * 3)[2] += p[2] * w;
             }
         }
         if (o->n2 != 0) {
             if (mode != 0) {
                 for (i = 0; i < o->n2; i++) {
                     int row = i * 9;
-                    get_shape_nbt_xyz(o, 0, i, lbl_801FFF10 + row);
+                    get_shape_nbt_xyz(o, 0, i, pobjShapeNormals + row);
                     for (j = 0; j < o->cols; j++) {
                         f32 a[9];
                         int m;
                         f32 w = FPOS(wt[j]);
                         get_shape_nbt_xyz(o, j + 1, i, a);
                         for (m = 0; m < 9; m++) {
-                            (lbl_801FFF10 + row)[m] += w * a[m];
+                            (pobjShapeNormals + row)[m] += w * a[m];
                         }
                     }
                 }
             } else {
                 for (i = 0; i < o->n2; i++) {
-                    get_shape_normal_xyz((void *)o, 0, i, lbl_801FFF10 + i * 3);
+                    get_shape_normal_xyz((void *)o, 0, i, pobjShapeNormals + i * 3);
                     for (j = 0; j < o->cols; j++) {
                         f32 p[3];
                         f32 w = FPOS(wt[j]);
                         get_shape_normal_xyz((void *)o, j + 1, i, p);
-                        (lbl_801FFF10 + i * 3)[0] += p[0] * w;
-                        (lbl_801FFF10 + i * 3)[1] += p[1] * w;
-                        (lbl_801FFF10 + i * 3)[2] += p[2] * w;
+                        (pobjShapeNormals + i * 3)[0] += p[0] * w;
+                        (pobjShapeNormals + i * 3)[1] += p[1] * w;
+                        (pobjShapeNormals + i * 3)[2] += p[2] * w;
                     }
                 }
             }
         }
     }
-    interpretShapeAnimDisplayList((GXVtxDesc148 *)arg0, lbl_801FFF0C, lbl_801FFF10);
+    interpretShapeAnimDisplayList((GXVtxDesc148 *)arg0, pobjShapePositions, pobjShapeNormals);
 }
 
 typedef struct MtxMark {
@@ -1119,7 +1119,7 @@ static inline s32 GetSetupFlags(O91E0b *jobj) {
 
 void SetupRigidModelMtx(s32 arg0, s32 arg1, s32 arg2) {
     extern u32 HSD_JObjGetCurrent(void);
-    extern s32 lbl_801A7120[];
+    extern s32 perfStat[];
     char sp20[0x30];
     s32 var_r30;
     void *obj;
@@ -1129,17 +1129,17 @@ void SetupRigidModelMtx(s32 arg0, s32 arg1, s32 arg2) {
     if (obj != p || mark != 1) {
         GXSetCurrentMtx(0);
         GXLoadPosMtxImm(arg2, 0);
-        lbl_801A7120[3]++;
+        perfStat[3]++;
         var_r30 = GetSetupFlags((O91E0b *)p);
         if (var_r30 & 1) {
             HSD_MtxInverseTranspose(arg2, sp20);
             if (p[5] & 0x80) {
                 GXLoadNrmMtxImm(sp20, 0);
-                lbl_801A7120[3]++;
+                perfStat[3]++;
             }
             if (var_r30 & 6) {
                 GXLoadTexMtxImm(sp20, 0x1E, 0);
-                lbl_801A7120[3]++;
+                perfStat[3]++;
             }
         }
     }
@@ -1162,7 +1162,7 @@ static inline void HSD_JObjSetupMatrix(O91E0b *jobj) {
 }
 
 void SetupSharedVtxModelMtx(O91E0 *arg0, void *arg1, s32 arg2) {
-    extern s32 lbl_801A7120[];
+    extern s32 perfStat[];
     char sp84[0x30];
     char sp54[0x30];
     char sp24[0x30];
@@ -1183,16 +1183,16 @@ void SetupSharedVtxModelMtx(O91E0 *arg0, void *arg1, s32 arg2) {
         if ((var_r30 | 1) != 0) {
             GXSetCurrentMtx(0);
             GXLoadPosMtxImm(arg2, 0);
-            lbl_801A7120[3] = lbl_801A7120[3] + 1;
+            perfStat[3] = perfStat[3] + 1;
             if (var_r30 & 1) {
                 HSD_MtxInverseTranspose(arg2, sp84);
                 if (p[5] & 0x80) {
                     GXLoadNrmMtxImm(sp84, 0);
-                    lbl_801A7120[3] = lbl_801A7120[3] + 1;
+                    perfStat[3] = perfStat[3] + 1;
                 }
                 if (var_r30 & 6) {
                     GXLoadTexMtxImm(sp84, 0x1E, 0);
-                    lbl_801A7120[3] = lbl_801A7120[3] + 1;
+                    perfStat[3] = perfStat[3] + 1;
                 }
             }
         }
@@ -1200,16 +1200,16 @@ void SetupSharedVtxModelMtx(O91E0 *arg0, void *arg1, s32 arg2) {
             HSD_JObjSetupMatrix((O91E0b *)arg0->f14);
             PSMTXConcat(arg1, (char *)arg0->f14 + 0x44, sp24);
             GXLoadPosMtxImm((s32)sp24, 3);
-            lbl_801A7120[3] = lbl_801A7120[3] + 1;
+            perfStat[3] = perfStat[3] + 1;
             if (var_r30 & 1) {
                 HSD_MtxInverseTranspose((s32)sp24, sp54);
                 if (p[5] & 0x80) {
                     GXLoadNrmMtxImm(sp54, 3);
-                    lbl_801A7120[3] = lbl_801A7120[3] + 1;
+                    perfStat[3] = perfStat[3] + 1;
                 }
                 if (var_r30 & 6) {
                     GXLoadTexMtxImm(sp54, 0x21, 0);
-                    lbl_801A7120[3] = lbl_801A7120[3] + 1;
+                    perfStat[3] = perfStat[3] + 1;
                 }
             }
         }
@@ -1258,10 +1258,10 @@ extern s32 HSD_Index2TexMtx(s32);
 extern void HSD_MtxScaledAdd(f32 a[3][4], f32 b[3][4], f32 c[3][4], f32 t);
 extern void HSD_PerfCountEnvelopeBlending(int);
 
-extern s32 lbl_801A7120[];
+extern s32 perfStat[];
 
 static inline void HSD_PerfCountMtxLoad(int count) {
-    lbl_801A7120[3] += count;
+    perfStat[3] += count;
 }
 
 static inline void LoadPosMtx(void *mtx, s32 id) {
@@ -1280,10 +1280,10 @@ static inline void LoadTexMtx(void *mtx, s32 id, s32 type) {
 }
 
 void SetupEnvelopeModelMtx(PObj *pobj, f32 (*vmtx)[4]) {
-    extern char lbl_801A62C8[];
+    extern char hsdPObj[];
     extern u8 lbl_801FF120;
     extern u8 lbl_801FF140;
-    char *base = lbl_801A62C8;
+    char *base = hsdPObj;
     O91E0b *jobj;
     EnvelopeList *list;
     f32 node_mtx[3][4];
@@ -1458,7 +1458,7 @@ static inline void removeEnvelopeList(EnvelopeList *list) {
 void PObjRelease(PObj *pobj) {
     extern void HSD_AObjRemove(void *);
     extern void HSD_JObjUnrefThis(void *);
-    extern char lbl_801A62C8[];
+    extern char hsdPObj[];
 
     if (pobj->aobj != NULL) {
         HSD_AObjRemove(pobj->aobj);
@@ -1474,46 +1474,46 @@ void PObjRelease(PObj *pobj) {
         HSD_JObjUnrefThis(pobj->u.jobj);
         break;
     }
-    (*(void (**)(void *))(*(char **)(lbl_801A62C8 + 0x14) + 0x30))(pobj);
+    (*(void (**)(void *))(*(char **)(hsdPObj + 0x14) + 0x30))(pobj);
 }
 
 void PObjAmnesia(void *self) {
-    extern char lbl_801A62C8[];
-    extern u32 lbl_801FFF08;
-    extern s32 lbl_801FFF0C;
-    extern s32 lbl_801FFF10;
-    extern s32 lbl_801FFF14;
-    extern s32 lbl_801FFF18;
-    extern u8 *lbl_801FFF1C;
-    extern u8 *lbl_801FFF20;
-    if ((u32)self == lbl_801FFF08) {
-        lbl_801FFF08 = 0;
+    extern char hsdPObj[];
+    extern u32 pobjDefaultClass;
+    extern s32 pobjShapePositions;
+    extern s32 pobjShapeNormals;
+    extern s32 pobjShapePositionsMax;
+    extern s32 pobjShapeNormalsMax;
+    extern u8 *pobjArrayDesc;
+    extern u8 *pobjVtxDesc;
+    if ((u32)self == pobjDefaultClass) {
+        pobjDefaultClass = 0;
     }
-    if ((u32)self == (u32)lbl_801A62C8) {
-        lbl_801FFF0C = 0;
-        lbl_801FFF14 = 0;
-        lbl_801FFF10 = 0;
-        lbl_801FFF18 = 0;
-        lbl_801FFF1C = 0;
-        lbl_801FFF20 = 0;
+    if ((u32)self == (u32)hsdPObj) {
+        pobjShapePositions = 0;
+        pobjShapePositionsMax = 0;
+        pobjShapeNormals = 0;
+        pobjShapeNormalsMax = 0;
+        pobjArrayDesc = 0;
+        pobjVtxDesc = 0;
     }
-    (*(void (**)(void *))(*(char **)(lbl_801A62C8 + 0x14) + 0x38))(self);
+    (*(void (**)(void *))(*(char **)(hsdPObj + 0x14) + 0x38))(self);
 }
 
 void PObjInfoInit(void) {
-    extern char lbl_801A62C8[];
-    extern char lbl_801A7620[];
+    extern char hsdPObj[];
+    extern char hsdClass[];
     void hsdInitClassInfo(void *, void *, void *, void *, int, int);
     extern void PObjRelease(void);
     extern void HSD_PObjDisp(void);
     extern void PObjSetupMtx(void);
     extern void PObjLoad(void);
     extern void PObjUpdateFunc(void);
-    hsdInitClassInfo(lbl_801A62C8, lbl_801A7620, lbl_801A62C8 + 0x318, lbl_801A62C8 + 0x330, 0x4C, 0x1C);
-    *(void **)(lbl_801A62C8 + 0x30) = PObjRelease;
-    *(void **)(lbl_801A62C8 + 0x38) = PObjAmnesia;
-    *(void **)(lbl_801A62C8 + 0x3C) = HSD_PObjDisp;
-    *(void **)(lbl_801A62C8 + 0x40) = PObjSetupMtx;
-    *(void **)(lbl_801A62C8 + 0x44) = PObjLoad;
-    *(void **)(lbl_801A62C8 + 0x48) = PObjUpdateFunc;
+    hsdInitClassInfo(hsdPObj, hsdClass, hsdPObj + 0x318, hsdPObj + 0x330, 0x4C, 0x1C);
+    *(void **)(hsdPObj + 0x30) = PObjRelease;
+    *(void **)(hsdPObj + 0x38) = PObjAmnesia;
+    *(void **)(hsdPObj + 0x3C) = HSD_PObjDisp;
+    *(void **)(hsdPObj + 0x40) = PObjSetupMtx;
+    *(void **)(hsdPObj + 0x44) = PObjLoad;
+    *(void **)(hsdPObj + 0x48) = PObjUpdateFunc;
 }

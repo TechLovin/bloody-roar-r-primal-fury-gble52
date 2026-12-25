@@ -18,7 +18,7 @@ typedef struct SeqBranch { u32 weight; u32 ofs; } SeqBranch;
 typedef struct SeqBuf { u32 f0; void *f4; s32 f8; } SeqBuf;
 typedef struct GSt664 { u8 pad0[0x1C]; s32 f1C; } GSt664;
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; u8 pad58[0x60C]; GSt664 *f664; } GSt;
-extern GSt lbl_801AAFF8;
+extern GSt gameWork;
 /* Debug menu state, set up by testMenuInit and drawn by its callback. */
 typedef struct DbgMenu {
     u8 p0[8]; s16 x; s16 y; s32 fC; u32 page; u32 flags; s32 value; s32 col; s32 row; u8 p24[0x60];
@@ -26,9 +26,9 @@ typedef struct DbgMenu {
 } DbgMenu;
 typedef struct S836 { u32 f0; u32 f4; s16 f8; u8 fA; u8 padB[9]; u32 f14; s16 f18; s16 f1A; s16 f1C; s16 f1E; s16 f20; s16 f22; u16 f24; u8 pad26[0xA]; f32 *f30; s16 *f34; u8 *f38; u8 *f3c; u8 *f40; u8 *f44; u8 *f48; u8 *f4c; u8 *f50; u8 *f54; u8 *f58; SeqBuf f5C; } S836;
 typedef struct LcgObj { s32 pad0[4]; s32 seed; } LcgObj;
-extern s16 lbl_801AA1F8[];
-extern u32 lbl_801A8C34[];
-extern u32 lbl_801FF5F8;
+extern s16 pauseState[];
+extern u32 padAll[];
+extern u32 cpuDebugFlags;
 void dbgSetPos(s32 arg0, s32 arg1, s32 arg2);
 void dbgSetColor(u8 a, u8 b, u8 c, u8 d);
 void dbgSetCharSize(f32 a, f32 b);
@@ -58,7 +58,7 @@ extern s32 keyRecWrite(SeqBuf *s, u16 val);
 extern s32 keyRecFinish(SeqBuf *s);
 extern s32 keyRecGetPercent(SeqBuf *s, s32 arg1);
 extern u32 keyRecRead(SeqBuf *s);
-extern char lbl_801A8760[];
+extern char mainHeap[];
 
 /* Script words: opcode in bits 16-23, two byte operands below. */
 #define SEQ_OP(w) ((u8)((w) >> 16))
@@ -97,13 +97,13 @@ static inline u32 *seqGetAddr(B87130_A *ctx, u32 ofs) {
         bonus = 0;                                  \
         break;                                      \
     case 4:                                         \
-        bonus = lbl_801AAFF8.f664->f1C >> 6;        \
+        bonus = gameWork.f664->f1C >> 6;        \
         break;                                      \
     case 8:                                         \
-        bonus = lbl_801AAFF8.f664->f1C >> 5;        \
+        bonus = gameWork.f664->f1C >> 5;        \
         break;                                      \
     case 0x10:                                      \
-        bonus = lbl_801AAFF8.f664->f1C >> 4;        \
+        bonus = gameWork.f664->f1C >> 4;        \
         break;                                      \
     }
 
@@ -186,7 +186,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         int i;
         p++;
         for (i = 0; i < n; i++) {
-            if (lbl_801AAFF8.f664->f1C <= SEQ_ARG(p[i * 2])) {
+            if (gameWork.f664->f1C <= SEQ_ARG(p[i * 2])) {
                 if (p[i * 2 + 1] != 0) {
                     p = SEQ_ADDR(p[i * 2 + 1]);
                 } else {
@@ -284,7 +284,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p++;
         SEQ_PUSH(&((SeqBranch *)p)[n]);
         for (i = 0; i < n; i++) {
-            if (lbl_801AAFF8.f664->f1C <= SEQ_ARG(p[i * 2])) {
+            if (gameWork.f664->f1C <= SEQ_ARG(p[i * 2])) {
                 if (p[i * 2 + 1] != 0) {
                     p = SEQ_ADDR(p[i * 2 + 1]);
                 } else {
@@ -388,7 +388,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         break;
     case 0x22:
         if (e->f18 == 0) {
-            int lack = 0x100 - lbl_801AAFF8.f664->f1C;
+            int lack = 0x100 - gameWork.f664->f1C;
             int r = lcgNext((LcgObj *)e) & 0xFF;
             r += lcgNext((LcgObj *)e) & 0xFF;
             r += lcgNext((LcgObj *)e) & 0xFF;
@@ -467,7 +467,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         break;
     case 0x32:
         if (e->f18 == 0) {
-            int lack = 0x100 - lbl_801AAFF8.f664->f1C;
+            int lack = 0x100 - gameWork.f664->f1C;
             int r = lcgNext((LcgObj *)e) & 0xFF;
             r += lcgNext((LcgObj *)e) & 0xFF;
             r += lcgNext((LcgObj *)e) & 0xFF;
@@ -500,7 +500,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
     }
     case 0x35:
         if (e->f18 == 0) {
-            e->f18 = (s16)((((lbl_801AAFF8.f664->f1C >> 4) * (lcgNext((LcgObj *)e) & 0xF)) >> 4) * SEQ_ARG(op) >> 4);
+            e->f18 = (s16)((((gameWork.f664->f1C >> 4) * (lcgNext((LcgObj *)e) & 0xF)) >> 4) * SEQ_ARG(op) >> 4);
         }
         if (--e->f18 <= 0) {
             e->f18 = 0;
@@ -927,7 +927,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p++;
         break;
     case 0xC3:
-        task->f54 = seqGetArg(op) - lbl_801AAFF8.f664->f1C;
+        task->f54 = seqGetArg(op) - gameWork.f664->f1C;
         p++;
         break;
     case 0xC4: {
@@ -1066,7 +1066,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p = scrGetOperand(ctx, task, &val, p);
         if (mode == 2) {
             if (buf->f4 != NULL) {
-                heapFree(lbl_801A8760, buf->f4);
+                heapFree(mainHeap, buf->f4);
                 buf->f4 = NULL;
                 buf->f8 = 0;
             }
@@ -1188,31 +1188,31 @@ void *cpuGetRate(S836 *a, s32 mode) {
     switch (mode) {
     case 1:
         if (a->f24 & 1) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f38[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+        return (void *)a->f38[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     case 2:
         if (a->f24 & 2) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f3c[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+        return (void *)a->f3c[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     case 4:
         if (a->f24 & 4) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f40[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+        return (void *)a->f40[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     case 8:
         if (a->f24 & 8) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f44[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+        return (void *)a->f44[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     case 0x10:
         if (a->f24 & 0x10) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f48[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+        return (void *)a->f48[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     case 0x20:
         if (a->f24 & 0x20) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f4c[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+        return (void *)a->f4c[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     case 0x40:
         if (a->f24 & 0x40) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f50[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+        return (void *)a->f50[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     case 0x80:
         if (a->f24 & 0x80) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f54[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+        return (void *)a->f54[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     case 0x100:
         if (a->f24 & 0x100) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
-        return (void *)a->f58[*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x1c) >> 4];
+        return (void *)a->f58[*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x1c) >> 4];
     }
     return a;
 }
@@ -1229,7 +1229,7 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
     int r;
     int i;
 
-    if (lbl_801AA1F8[0] != 0) {
+    if (pauseState[0] != 0) {
         return;
     }
     if (me->f128 & 0x80018000) {
@@ -1247,7 +1247,7 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
     case 0:
         {
             WaitRange *wait = (WaitRange *)e->f34;
-            int level = lbl_801AAFF8.f664->f1C >> 4;
+            int level = gameWork.f664->f1C >> 4;
             int min = wait[level].min;
             i = min + (wait[level].max - min + 1) * (u8)lcgNext((LcgObj *)e) / 256;
             e->f1C = i;
@@ -1482,7 +1482,7 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
                         keys = 0x208;
                     }
                 } else if (you->f270 > you->f218 * 5) {
-                    if (lbl_801AAFF8.f664->f1C / 12 > (u8)lcgNext((LcgObj *)e)) {
+                    if (gameWork.f664->f1C / 12 > (u8)lcgNext((LcgObj *)e)) {
                         e->f0 |= 0x400;
                         keys = 0x208;
                     }
@@ -1557,7 +1557,7 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
         }
         e->f22 = i;
         {
-            int lack = 0x100 - lbl_801AAFF8.f664->f1C;
+            int lack = 0x100 - gameWork.f664->f1C;
             int sum = lcgNext((LcgObj *)e) & 0xFF;
             sum += lcgNext((LcgObj *)e) & 0xFF;
             e->f1C = lack * sum / 0x2000;
@@ -1721,10 +1721,10 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
         } else {
             r = (u8)lcgNext((LcgObj *)e);
             if ((e->f0 & 4) && me->f1A4 < 40.0) {
-                if ((lbl_801AAFF8.f664->f1C + 0x80) / 2 > r) {
+                if ((gameWork.f664->f1C + 0x80) / 2 > r) {
                     keys = 0x20;
                 }
-            } else if ((lbl_801AAFF8.f664->f1C + 0x20) / 2 > r) {
+            } else if ((gameWork.f664->f1C + 0x20) / 2 > r) {
                 if (r & 1) {
                     keys = 2;
                 } else {
@@ -1780,7 +1780,7 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
         }
         break;
     }
-    if ((!(e->f0 & 0x80) && e->f1A > 90) || lbl_801AAFF8.f664->f1C < 0xC0) {
+    if ((!(e->f0 & 0x80) && e->f1A > 90) || gameWork.f664->f1C < 0xC0) {
         e->f0 |= 0x80;
     }
     if (e->f0 & 1) {
@@ -1802,24 +1802,24 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
     s32 i;
     s32 cur;
 
-    if (((lbl_801FF5F8 & 0x10) && o->f4 == 0) || ((lbl_801FF5F8 & 0x1000) && o->f4 != 0)) {
+    if (((cpuDebugFlags & 0x10) && o->f4 == 0) || ((cpuDebugFlags & 0x1000) && o->f4 != 0)) {
         cpuDebugMenuRun(arg0, arg1);
-        lbl_801FF5F8 &= ~0x1010;
+        cpuDebugFlags &= ~0x1010;
     } else {
-        if (o->f4 == 0 && (lbl_801A8C34[9] & 0x800) && (lbl_801A8C34[10] & 0x200)) {
-            if (lbl_801FF5F8 & 2) {
-                lbl_801FF5F8 ^= 1;
+        if (o->f4 == 0 && (padAll[9] & 0x800) && (padAll[10] & 0x200)) {
+            if (cpuDebugFlags & 2) {
+                cpuDebugFlags ^= 1;
             }
-            lbl_801FF5F8 ^= 2;
+            cpuDebugFlags ^= 2;
         }
-        if (o->f4 != 0 && (lbl_801A8C34[9] & 0x800) && (lbl_801A8C34[10] & 0x400)) {
-            if (lbl_801FF5F8 & 0x200) {
-                lbl_801FF5F8 ^= 0x100;
+        if (o->f4 != 0 && (padAll[9] & 0x800) && (padAll[10] & 0x400)) {
+            if (cpuDebugFlags & 0x200) {
+                cpuDebugFlags ^= 0x100;
             }
-            lbl_801FF5F8 ^= 0x200;
+            cpuDebugFlags ^= 0x200;
         }
     }
-    if (((lbl_801FF5F8 & 1) && o->f4 == 0) || ((lbl_801FF5F8 & 0x100) && o->f4 != 0)) {
+    if (((cpuDebugFlags & 1) && o->f4 == 0) || ((cpuDebugFlags & 0x100) && o->f4 != 0)) {
         dbgSetPos(o->f4 * 0x140 + 8, 0xF0, 0);
         dbgSetCharSize(9.0f, 12.0f);
         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
@@ -1827,7 +1827,7 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
         dbgPrintf(text + 0x5CC, e->f30[0], e->f30[1], e->f30[2]);
 
-        cur = lbl_801AAFF8.f664->f1C >> 4;
+        cur = gameWork.f664->f1C >> 4;
         dbgPrintf(text + 0x5E0);
         for (i = 0; i < 0x10; i++) {
             if (e->f24 & 1) {
@@ -1918,7 +1918,7 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
             dbgPrintf("%d", e->fA);
             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
             dbgPrintf(text + 0x610);
-            cur = lbl_801AAFF8.f664->f1C >> 4;
+            cur = gameWork.f664->f1C >> 4;
             for (i = 0; i < 0x10; i++) {
                 if ((!(o->f124 & 0x80) && (e->f24 & 0x10)) || ((o->f124 & 0x80) && (e->f24 & 0x20))) {
                     if (e->f0 & 0x2000) {
@@ -2041,27 +2041,27 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
             break;
         }
         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-        if (((lbl_801FF5F8 & 2) && o->f4 == 0) || ((lbl_801FF5F8 & 0x200) && o->f4 != 0)) {
+        if (((cpuDebugFlags & 2) && o->f4 == 0) || ((cpuDebugFlags & 0x200) && o->f4 != 0)) {
             e->f14 &= ~0x480;
             dbgPrintf(text + 0x640);
         }
         dbgSetCharSize(12.0f, 12.0f);
         dbgSetPos(0, 0, 1);
     }
-    if (lbl_801AA1F8[0] != 0) {
-        if (o->f4 != 0 && !(lbl_801FF5F8 & 0x10) && (lbl_801A8C34[9] & 0x100) && (lbl_801A8C34[10] & 0x400)) {
-            lbl_801FF5F8 ^= 0x1000;
+    if (pauseState[0] != 0) {
+        if (o->f4 != 0 && !(cpuDebugFlags & 0x10) && (padAll[9] & 0x100) && (padAll[10] & 0x400)) {
+            cpuDebugFlags ^= 0x1000;
         }
-        if (o->f4 == 0 && !(lbl_801FF5F8 & 0x1000) && (lbl_801A8C34[9] & 0x100) && (lbl_801A8C34[10] & 0x200)) {
-            lbl_801FF5F8 ^= 0x10;
+        if (o->f4 == 0 && !(cpuDebugFlags & 0x1000) && (padAll[9] & 0x100) && (padAll[10] & 0x200)) {
+            cpuDebugFlags ^= 0x10;
         }
     }
 }
 
 typedef struct DbgWork { u8 p0[0x34]; u32 frame; } DbgWork;
-extern DbgWork lbl_801A8D78;
+extern DbgWork sysWork;
 /* on for half of the time, to blink the entry under the cursor */
-#define DBG_BLINK (lbl_801A8D78.frame & 8)
+#define DBG_BLINK (sysWork.frame & 8)
 
 /* names of the flags that are set, separated by | */
 #define DBG_FLAG_SEPARATOR(n)                   \
@@ -2122,7 +2122,7 @@ void cpuDebugMenuDraw(DbgMenu *m)
                             } else {
                                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                             }
-                        } else if (lbl_801AAFF8.f664->f1C >> 4 == i) {
+                        } else if (gameWork.f664->f1C >> 4 == i) {
                             dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                         } else {
                             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -2135,7 +2135,7 @@ void cpuDebugMenuDraw(DbgMenu *m)
                             } else {
                                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                             }
-                        } else if (lbl_801AAFF8.f664->f1C >> 4 == i) {
+                        } else if (gameWork.f664->f1C >> 4 == i) {
                             dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                         } else {
                             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -2185,7 +2185,7 @@ void cpuDebugMenuDraw(DbgMenu *m)
                         } else {
                             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                         }
-                    } else if (lbl_801AAFF8.f664->f1C >> 4 == i) {
+                    } else if (gameWork.f664->f1C >> 4 == i) {
                         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -2198,7 +2198,7 @@ void cpuDebugMenuDraw(DbgMenu *m)
                         } else {
                             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
                         }
-                    } else if (lbl_801AAFF8.f664->f1C >> 4 == i) {
+                    } else if (gameWork.f664->f1C >> 4 == i) {
                         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                     } else {
                         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -2513,11 +2513,11 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
                 m->bytes[m->col] = m->value;
                 padClearFlagOnPress(&m->flags, 0x200, 2);
             } else {
-                if (lbl_801A8C34[8] & 8) {
+                if (padAll[8] & 8) {
                     if (m->col >= 8) {
                         m->col -= 8;
                     }
-                } else if (lbl_801A8C34[8] & 4) {
+                } else if (padAll[8] & 4) {
                     if (m->col <= 7) {
                         m->col += 8;
                     }
@@ -2561,9 +2561,9 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
             padClearFlagOnPress(&m->flags, 0x200, 1);
             break;
         case 13:
-            m->value = lbl_801AAFF8.f664->f1C;
+            m->value = gameWork.f664->f1C;
             padAdjustWrapH(&m->value, 1, 0x100);
-            lbl_801AAFF8.f664->f1C = m->value;
+            gameWork.f664->f1C = m->value;
             padClearFlagOnPress(&m->flags, 0x300, 1);
             break;
         case 14:
@@ -2613,7 +2613,7 @@ s32 cpuDebugMenuRun(B87130_A *arg0) {
 void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2) {
     extern u32 inputMapMirror();
     extern s32 gaugeIsReady();
-    extern u16 lbl_80186FFC[];
+    extern u16 cpuKeyTable[];
     extern f64 lbl_80200D38;
     extern f64 lbl_80200D50;
     B87130_O *p = arg0->f10->o;
@@ -2622,7 +2622,7 @@ void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2) {
     s32 var;
     s32 cnt;
     s32 cond;
-    if (lbl_801AA1F8[0] == 0) {
+    if (pauseState[0] == 0) {
         if (arg2 != 0) {
             var = e->f14;
         } else {
@@ -2748,9 +2748,9 @@ void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2) {
                 if (p->f1A8 > lbl_80200D38) {
                     if (p->f1A8 < lbl_80200D50 && (p->f124 & 0x4000)) {
                         if (p->f20 != 0) {
-                            var = lbl_80186FFC[lcgNext((LcgObj *)e) & 7];
+                            var = cpuKeyTable[lcgNext((LcgObj *)e) & 7];
                         } else {
-                            var = lbl_80186FFC[lcgNext((LcgObj *)e) & 3];
+                            var = cpuKeyTable[lcgNext((LcgObj *)e) & 3];
                         }
                     }
                 } else {

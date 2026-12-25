@@ -38,7 +38,7 @@ typedef struct HudSelf { u8 pad0[4]; u32 flags; HudSrc *x; HudSrc *y; HudGauge g
         HUD_SET_ANIM(_icon, anim); \
     } while (0)
 
-#define G51F ((s32 *)&lbl_801AAFF8)
+#define G51F ((s32 *)&gameWork)
 
 #define BE_SC(n, d) ((f32)(n) * (100.0f / (f32)(d) / 100.0f))
 
@@ -71,18 +71,18 @@ void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
-extern GSt lbl_801AAFF8;
-extern u32 lbl_801A8C34[];
+extern GSt gameWork;
+extern u32 padAll[];
 s32 *taskCreate(s32, void *, s32);
 s32 hudTask(s32 *arg0, u32 arg1);
 s32 hudTaskTraining(S8002BD0C *p, u32 arg);
-extern s16 lbl_801AA1F8[];
+extern s16 pauseState[];
 void *memset(void *, int, unsigned long);
 s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2);
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void taskDelete();
-extern u8 lbl_801AA6A0[];
-extern u8 lbl_801AA6A0[];
+extern u8 saveData[];
+extern u8 saveData[];
 /* One controller's input this frame. */
 typedef struct PadInput {
     u8 pad0[0x24];
@@ -90,7 +90,7 @@ typedef struct PadInput {
     u32 pressed;
     u8 pad2C[0x14];
 } PadInput;
-extern PadInput lbl_801A8C74[];
+extern PadInput padStates[];
 void *hudCreate(s32 arg0, s32 arg1) {
     void *r;
     switch (arg0) {
@@ -111,8 +111,8 @@ void *hudCreate(s32 arg0, s32 arg1) {
     }
     if (r != NULL) {
         memset(r, 0, 0x220);
-        ((s32 *)r)[2] = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x668);
-        ((s32 *)r)[3] = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x66C);
+        ((s32 *)r)[2] = *(s32 *)((u8 *)&gameWork + 0x668);
+        ((s32 *)r)[3] = *(s32 *)((u8 *)&gameWork + 0x66C);
         return r;
     }
     return NULL;
@@ -120,7 +120,7 @@ void *hudCreate(s32 arg0, s32 arg1) {
 
 #define SETV(o, v) do { u8 *_o = (o); s32 _v; FLD(_o, 4, u32) &= ~0x8000; _v = (v); FLD(_o, 0x14, s32) = _v; FLD(_o, 0x10, s32) = _v; FLD(_o, 0x18, s32) = 0; } while (0)
 
-#define CHK5(o) if (*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 8) != 5) FLD(o, 4, u32) &= ~0x10000
+#define CHK5(o) if (*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8) != 5) FLD(o, 4, u32) &= ~0x10000
 
 extern f32 lbl_802004B0, lbl_802004BC, lbl_802004C0, lbl_802004D0, lbl_802004D4, lbl_802004D8, lbl_802004DC, lbl_802004E0;
 extern f64 lbl_802004E8;
@@ -129,7 +129,7 @@ extern void hudUpdateBeast(void *);
 extern void hudUpdateCombo(void *);
 extern s32 fn_8003FFA8(s32);
 s32 hudTask(s32 *arg0, u32 arg1) {
-    s32 v = *(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 8);
+    s32 v = *(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8);
     if (arg1 != 0) {
         if (arg1 & 1) {
             arg0[0] = 0xF0;
@@ -145,7 +145,7 @@ s32 hudTask(s32 *arg0, u32 arg1) {
         arg0[0] = 1;
         break;
     case 1:
-        if (lbl_801AA1F8[0] == 0) {
+        if (pauseState[0] == 0) {
             if (v >= 1 && v <= 5) {
                 hudUpdateLife(arg0);
             }
@@ -316,13 +316,13 @@ s32 hudTaskTraining(S8002BD0C *p, u32 arg) {
         p->state = 1;
         break;
     case 1:
-        player = *(u32 **)((char *)&lbl_801AAFF8 + 0x668);
+        player = *(u32 **)((char *)&gameWork + 0x668);
         p->unk140 = player[0] & 2 ? 1 : 0;
         p->state = 2;
         break;
     case 2:
-        if (lbl_801AA1F8[0] == 0) {
-            if (lbl_801A8C34[10] & 0x100000) {
+        if (pauseState[0] == 0) {
+            if (padAll[10] & 0x100000) {
                 hudReset(p);
             }
             hudUpdateLife(p);
@@ -370,7 +370,7 @@ void hudUpdateLife(void *arg) {
             c->unk64 = x;
             c->unk4C = (0x107 - (s32)x) << 16;
             if (hp == 0) {
-                if (*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 8) == 1) {
+                if (*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8) == 1) {
                     t = BE_SC(A->unk240, A->unk250);
                     x = 240.0f - 2.4f * (100.0f * t);
                     b->unk94 = b->unkAC = t;
@@ -425,7 +425,7 @@ void hudUpdateLife(void *arg) {
             c->unk64 = x;
             c->unk4C = (0x179 - (s32)x) << 16;
             if (hp == 0) {
-                if (*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 8) == 1) {
+                if (*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8) == 1) {
                     t = BE_SC(A->unk240, A->unk250);
                     x = 2.4f * (100.0f * t) + -240.0f;
                     b->unk94 = b->unkAC = t;
@@ -640,10 +640,10 @@ void keyLogUpdate(u8 *arg0) {
     u32 flags;
     u32 dir;
 
-    held = lbl_801A8C74[log->player].held & mask;
-    pressed = lbl_801A8C74[log->player].pressed & mask;
-    held = inputMapButtons(lbl_801AA6A0 + (log->player << 4) + 0x914, held);
-    pressed = inputMapButtons(lbl_801AA6A0 + (log->player << 4) + 0x914, pressed);
+    held = padStates[log->player].held & mask;
+    pressed = padStates[log->player].pressed & mask;
+    held = inputMapButtons(saveData + (log->player << 4) + 0x914, held);
+    pressed = inputMapButtons(saveData + (log->player << 4) + 0x914, pressed);
     if (log->idleTime >= 0x3C && pressed != 0) {
         memset(log->buttons, 0, sizeof(log->buttons));
         log->held = 0;

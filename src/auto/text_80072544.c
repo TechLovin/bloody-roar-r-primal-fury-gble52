@@ -1,7 +1,7 @@
 /* 0x80072544-0x80076B40. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-extern u8 lbl_80200009;
+extern u8 gobjKindJObj;
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
 
@@ -12,7 +12,7 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 s32 sndBankUnload(void);
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 s32 sndRequest(s32, s32, s32, s32);
-extern u8 lbl_8020000A;
+extern u8 gobjKindLObj;
 extern void lightGXProc(void *, u32);
 extern s32 lightLoad(void *, s32, s32);
 extern s32 GObj_Create(s32, s32, s32);
@@ -26,7 +26,7 @@ extern void *assetLoad(s32, s32);
 typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
 extern void strcpy(void *, u32 *);
 extern u32 assetFree(u32 *);
-extern char lbl_801A8760[];
+extern char mainHeap[];
 extern int heapAlloc();
 extern s32 dbgPrintf(const char *, ...);
 void *memset(void *, int, unsigned long);
@@ -141,32 +141,32 @@ u32 *scrOpHeap(void *a0, u8 *a1, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetOperand(a0, a1, &a, p);
-        r = heapAlloc(lbl_801A8760, *a);
+        r = heapAlloc(mainHeap, *a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 1:
         p = scrGetOperand(a0, a1, &a, p);
-        r = heapAllocEnd(lbl_801A8760, *a);
+        r = heapAllocEnd(mainHeap, *a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 2:
         p = scrGetOperand(a0, a1, &a, p);
-        r = heapAlloc(lbl_801A8760, heapGetLargestFree(lbl_801A8760));
+        r = heapAlloc(mainHeap, heapGetLargestFree(mainHeap));
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = heapRealloc(lbl_801A8760, *a, *b);
+        r = heapRealloc(mainHeap, *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 4:
         p = scrGetOperand(a0, a1, &a, p);
         if (*a != 0) {
-            heapFree(lbl_801A8760, *a);
+            heapFree(mainHeap, *a);
         }
         break;
     case 5:
@@ -183,7 +183,7 @@ u32 *scrOpHeap(void *a0, u8 *a1, u32 *p) {
         break;
     case 7:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_80007D6C(lbl_801A8760, *a, p);
+        r = fn_80007D6C(mainHeap, *a, p);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         for (;; p++) {
@@ -195,12 +195,12 @@ u32 *scrOpHeap(void *a0, u8 *a1, u32 *p) {
         break;
     case 8:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_80007D6C(lbl_801A8760, *a, (u32 *)*b);
+        r = fn_80007D6C(mainHeap, *a, (u32 *)*b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 9:
-        heapReport(lbl_801A8760);
+        heapReport(mainHeap);
         p++;
         break;
     case 10:
@@ -429,25 +429,25 @@ u32 *scrOpFile(void *a0, u8 *a1, u32 *p) {
 }
 
 void *gobjGetGXProc(u8 *arg0) {
-    extern u8 lbl_80200008;
-    extern u8 lbl_80200009;
-    extern u8 lbl_8020000A;
-    extern u8 lbl_8020000B;
+    extern u8 gobjKindFog;
+    extern u8 gobjKindJObj;
+    extern u8 gobjKindLObj;
+    extern u8 gobjKindCObj;
     extern void camGXProc(u8 *);
     extern void fogGXProc(u8 *);
     extern void modelGXProc(void *, u32);
     extern void lightGXProc(void *, u32);
     s32 t = arg0[6];
-    if (t == lbl_8020000B) {
+    if (t == gobjKindCObj) {
         return camGXProc;
     }
-    if (t == lbl_80200008) {
+    if (t == gobjKindFog) {
         return fogGXProc;
     }
-    if (t == lbl_80200009) {
+    if (t == gobjKindJObj) {
         return modelGXProc;
     }
-    if (t == lbl_8020000A) {
+    if (t == gobjKindLObj) {
         return lightGXProc;
     }
     return 0;
@@ -489,7 +489,7 @@ u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
     extern void gobjMoveGXLinkBefore(s32, s32);
     extern void gobjMoveGXLinkAfter(s32, s32);
     extern void gobjRemoveGXLink(s32);
-    extern u8 lbl_80200008, lbl_80200009, lbl_8020000A, lbl_8020000B;
+    extern u8 gobjKindFog, gobjKindJObj, gobjKindLObj, gobjKindCObj;
     s32 *a;
     s32 *b;
     s32 r;
@@ -530,19 +530,19 @@ u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
         break;
     case 5:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjSetObj(*a, lbl_8020000B, *b);
+        gobjSetObj(*a, gobjKindCObj, *b);
         break;
     case 6:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjSetObj(*a, lbl_80200008, *b);
+        gobjSetObj(*a, gobjKindFog, *b);
         break;
     case 7:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjSetObj(*a, lbl_80200009, *b);
+        gobjSetObj(*a, gobjKindJObj, *b);
         break;
     case 8:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        gobjSetObj(*a, lbl_8020000A, *b);
+        gobjSetObj(*a, gobjKindLObj, *b);
         break;
     case 9:
         p = scrGetOperand(a0, a1, &a, p);
@@ -1361,10 +1361,10 @@ typedef struct ColSet {
     ColShape *shapes;
 } ColSet;
 
-extern u8 lbl_801A8D78[];
+extern u8 sysWork[];
 
 static inline void *getIdentityMtx(void) {
-    return lbl_801A8D78;
+    return sysWork;
 }
 
 /* dst = matrix of the model's joint, the identity matrix for a negative number */
@@ -1446,7 +1446,7 @@ static inline void setColBox20(ColShape *shape, u32 flags, void *mtx, f32 x0, f3
 u32 *scrOpCol(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern ColList lbl_801AA480[];
+    extern ColList btlHitWork[];
     extern s32 colSetCreateIn(s32, ColList *);
     extern s32 colSetCreate(s32, ColList *);
     extern void colSetFree(s32, ColList *);
@@ -1466,25 +1466,25 @@ u32 *scrOpCol(void *a0, u8 *a1, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        n = colSetCreateIn(*a, &lbl_801AA480[*b]);
+        n = colSetCreateIn(*a, &btlHitWork[*b]);
         *(s32 *)(a1 + 0x4C) = n;
         *(s32 *)(a1 + 0x54) = n;
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        n = colSetCreate(*a, &lbl_801AA480[*b]);
+        n = colSetCreate(*a, &btlHitWork[*b]);
         *(s32 *)(a1 + 0x4C) = n;
         *(s32 *)(a1 + 0x54) = n;
         break;
     case 2:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         if (*a != 0) {
-            colSetFree(*a, &lbl_801AA480[*b]);
+            colSetFree(*a, &btlHitWork[*b]);
         }
         break;
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        colSetUnlink(*a, &lbl_801AA480[*b]);
+        colSetUnlink(*a, &btlHitWork[*b]);
         break;
     case 4: {
         ColSet *set;
@@ -1592,35 +1592,35 @@ u32 *scrOpCol(void *a0, u8 *a1, u32 *p) {
     case 12:
         q = *(s32 **)(a1 + 0x5C);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        colListDraw(*a, *b, q[1], &lbl_801AA480[q[0]]);
+        colListDraw(*a, *b, q[1], &btlHitWork[q[0]]);
         *(s32 *)(a1 + 0x5C) += 8;
         break;
     case 13:
         q = *(s32 **)(a1 + 0x5C);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        n = colTestShape(*a, *b, q[2], q[1], &lbl_801AA480[q[0]]);
+        n = colTestShape(*a, *b, q[2], q[1], &btlHitWork[q[0]]);
         *(s32 *)(a1 + 0x4C) = n;
         *(s32 *)(a1 + 0x54) = n;
         *(s32 *)(a1 + 0x5C) += 0xC;
         break;
     case 14:
         p = scrGetOperand(a0, a1, &a, p);
-        *(f32 *)(a1 + 0x4C) = colFindDeepest(&lbl_801AA480[*a]);
+        *(f32 *)(a1 + 0x4C) = colFindDeepest(&btlHitWork[*a]);
         *(s32 *)(a1 + 0x54) = *(f32 *)(a1 + 0x4C);
         break;
     case 15:
         p = scrGetOperand(a0, a1, &a, p);
-        *(f32 *)(a1 + 0x4C) = colSumPush(&lbl_801AA480[*a]);
+        *(f32 *)(a1 + 0x4C) = colSumPush(&btlHitWork[*a]);
         *(s32 *)(a1 + 0x54) = *(f32 *)(a1 + 0x4C);
         break;
     case 16:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(f32 *)(a1 + 0x4C) = colProjectPoint(a, &lbl_801AA480[*b]);
+        *(f32 *)(a1 + 0x4C) = colProjectPoint(a, &btlHitWork[*b]);
         *(s32 *)(a1 + 0x54) = *(f32 *)(a1 + 0x4C);
         break;
     case 17:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(f32 *)(a1 + 0x4C) = colFindNearest(a, &lbl_801AA480[*b]);
+        *(f32 *)(a1 + 0x4C) = colFindNearest(a, &btlHitWork[*b]);
         *(s32 *)(a1 + 0x54) = *(f32 *)(a1 + 0x4C);
         break;
     case 18:

@@ -387,7 +387,7 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
     extern s32 fadeFlagsTest(s16);
     extern u8 fadeGetDone(void);
     extern void fadeRun(void);
-    extern s32 lbl_801FF5A0[2];
+    extern s32 scrAttackPower[2];
     extern u32 *lbl_801FF5A8;
     ScrPlayer *self;
     ScrPlayer *other;
@@ -559,11 +559,11 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
         dmg *= 1.3f;
         n = dmg;
         if (other->unk144 + other->unk146 < 2) {
-            lbl_801FF5A0[self->index] = n;
+            scrAttackPower[self->index] = n;
         } else {
-            lbl_801FF5A0[self->index] += n;
+            scrAttackPower[self->index] += n;
         }
-        chrSetAttackPower((u8 *)self, (s8)*p, lbl_801FF5A0[self->index], lbl_801FF5A0[self->index]);
+        chrSetAttackPower((u8 *)self, (s8)*p, scrAttackPower[self->index], scrAttackPower[self->index]);
         p += 1;
         break;
     }

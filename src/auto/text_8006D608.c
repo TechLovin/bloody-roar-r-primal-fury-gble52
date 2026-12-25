@@ -28,12 +28,12 @@ extern void PSMTXConcat(void *, void *, void *);
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 s32 taskSendAll(s32 n);
 void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
-extern f32 *lbl_801FF46C;
+extern f32 *sinTable;
 extern void PSMTXIdentity(void *);
 extern void PSMTXCopy(void *, void *);
 s32 mathAtan2(f32 x, f32 y);
-extern f32 *lbl_801FF46C;
-extern f32 *lbl_801FF46C;
+extern f32 *sinTable;
+extern f32 *sinTable;
 void *memset(void *, int, unsigned long);
 void taskRun(void *arg0);
 s32 taskReply(void);
@@ -1113,7 +1113,7 @@ u32 *scrOpFloat(void *a0, u8 *a1, u32 *p) {
     extern s32 mathAtan2(f32, f32);
     extern s32 HSD_Rand();
     extern char lbl_801FE6A8;
-    extern f32 *lbl_801FF46C;
+    extern f32 *sinTable;
     f32 *a;
     f32 *b;
     char buf[0x100];
@@ -1178,21 +1178,21 @@ u32 *scrOpFloat(void *a0, u8 *a1, u32 *p) {
         s32 t;
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = (*(s32 *)b + 2) >> 2;
-        *a = lbl_801FF46C[t & 0x3FFF];
+        *a = sinTable[t & 0x3FFF];
         break;
     }
     case 12: {
         s32 t;
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = (*(s32 *)b + 2) >> 2;
-        *a = lbl_801FF46C[(t + 0x1000) & 0x3FFF];
+        *a = sinTable[(t + 0x1000) & 0x3FFF];
         break;
     }
     case 13: {
         s32 t;
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = (*(s32 *)b + 2) >> 2;
-        *a = lbl_801FF46C[t & 0x3FFF] / lbl_801FF46C[(t + 0x1000) & 0x3FFF];
+        *a = sinTable[t & 0x3FFF] / sinTable[(t + 0x1000) & 0x3FFF];
         break;
     }
     case 14: {

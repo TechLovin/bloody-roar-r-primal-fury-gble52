@@ -162,7 +162,7 @@ typedef struct HSD_psTexGroup {
     void *texTable[1];
 } HSD_psTexGroup;
 
-extern HSD_JObj *lbl_801FCC78[8];
+extern HSD_JObj *psPointJObjs[8];
 void __assert(void *, int, void *);
 extern char lbl_801A838C[];
 extern char lbl_801FF420;
@@ -210,9 +210,9 @@ void psKillGeneratorParticles(E2 *arg0) {
             }
             if (cur->flags & 0x8000) {
                 u32 no = (cur->flags >> 12) & 7;
-                if (lbl_801FCC78[no] != NULL) {
-                    HSD_JObjUnref(lbl_801FCC78[no]);
-                    lbl_801FCC78[no] = NULL;
+                if (psPointJObjs[no] != NULL) {
+                    HSD_JObjUnref(psPointJObjs[no]);
+                    psPointJObjs[no] = NULL;
                 }
             }
             psRemoveParticle(cur, prev);
@@ -227,8 +227,8 @@ void psKillGeneratorParticles(E2 *arg0) {
 }
 
 void psSetCallbackTable(s32 arg0) {
-    extern s32 lbl_80200050;
-    lbl_80200050 = arg0;
+    extern s32 psCallbackTable;
+    psCallbackTable = arg0;
 }
 
 void psSetUserFunc(void *arg0, s32 arg1) {
@@ -340,10 +340,10 @@ typedef union psFloatBuf {
     f32 f;
 } psFloatBuf;
 
-extern psFloatBuf lbl_80200060;
-extern s32 lbl_80200050;                    /* user callbacks */
+extern psFloatBuf psReadBuffer;
+extern s32 psCallbackTable;                    /* user callbacks */
 extern s32 *lbl_801FC678[64];               /* reference numbers of each bank */
-extern HSD_psTexGroup **lbl_801FC878[64];
+extern HSD_psTexGroup **psTexBanks[64];
 
 extern f32 tanf(f32);
 extern void *HSD_JObjAlloc(void);
@@ -430,19 +430,19 @@ static inline void psSetGeneratorJObj(HSD_Generator *gp, HSD_JObj *jobj) {
 }
 
 static inline u8 *psReadFloat(u8 *list) {
-    lbl_80200060.b[0] = *list++;
-    lbl_80200060.b[1] = *list++;
-    lbl_80200060.b[2] = *list++;
-    lbl_80200060.b[3] = *list++;
+    psReadBuffer.b[0] = *list++;
+    psReadBuffer.b[1] = *list++;
+    psReadBuffer.b[2] = *list++;
+    psReadBuffer.b[3] = *list++;
     return list;
 }
 
 static inline u8 *psReadFloatTo(u8 *list, f32 *value) {
-    lbl_80200060.b[0] = *list++;
-    lbl_80200060.b[1] = *list++;
-    lbl_80200060.b[2] = *list++;
-    lbl_80200060.b[3] = *list++;
-    *value = lbl_80200060.f;
+    psReadBuffer.b[0] = *list++;
+    psReadBuffer.b[1] = *list++;
+    psReadBuffer.b[2] = *list++;
+    psReadBuffer.b[3] = *list++;
+    *value = psReadBuffer.f;
     return list;
 }
 
@@ -556,9 +556,9 @@ static inline void psLeaveJObj(HSD_Particle *pp) {
 
 /* Turns on texturing if the particle's current texture exists. */
 static inline void psCheckTexture(HSD_Particle *pp) {
-    if (lbl_801FC878[pp->bank][pp->texGroup] != NULL &&
-        lbl_801FC878[pp->bank][pp->texGroup]->texTable != NULL &&
-        lbl_801FC878[pp->bank][pp->texGroup]->texTable[pp->poseNum] != NULL) {
+    if (psTexBanks[pp->bank][pp->texGroup] != NULL &&
+        psTexBanks[pp->bank][pp->texGroup]->texTable != NULL &&
+        psTexBanks[pp->bank][pp->texGroup]->texTable[pp->poseNum] != NULL) {
         pp->kind |= 0x400;
     }
 }
@@ -734,63 +734,63 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                 case 0x80: /* set position */
                     if (cmd & 1) {
                         list = psReadFloat(list);
-                        pp->pos.x = lbl_80200060.f;
+                        pp->pos.x = psReadBuffer.f;
                     }
                     if (cmd & 2) {
                         list = psReadFloat(list);
-                        pp->pos.y = lbl_80200060.f;
+                        pp->pos.y = psReadBuffer.f;
                     }
                     if (cmd & 4) {
                         list = psReadFloat(list);
-                        pp->pos.z = lbl_80200060.f;
+                        pp->pos.z = psReadBuffer.f;
                     }
                     break;
                 case 0x88: /* move */
                     if (cmd & 1) {
                         list = psReadFloat(list);
-                        pp->pos.x += lbl_80200060.f;
+                        pp->pos.x += psReadBuffer.f;
                     }
                     if (cmd & 2) {
                         list = psReadFloat(list);
-                        pp->pos.y += lbl_80200060.f;
+                        pp->pos.y += psReadBuffer.f;
                     }
                     if (cmd & 4) {
                         list = psReadFloat(list);
-                        pp->pos.z += lbl_80200060.f;
+                        pp->pos.z += psReadBuffer.f;
                     }
                     break;
                 case 0x90: /* set velocity */
                     if (cmd & 1) {
                         list = psReadFloat(list);
-                        pp->vel.x = lbl_80200060.f;
+                        pp->vel.x = psReadBuffer.f;
                     }
                     if (cmd & 2) {
                         list = psReadFloat(list);
-                        pp->vel.y = lbl_80200060.f;
+                        pp->vel.y = psReadBuffer.f;
                     }
                     if (cmd & 4) {
                         list = psReadFloat(list);
-                        pp->vel.z = lbl_80200060.f;
+                        pp->vel.z = psReadBuffer.f;
                     }
                     break;
                 case 0x98: /* accelerate */
                     if (cmd & 1) {
                         list = psReadFloat(list);
-                        pp->vel.x += lbl_80200060.f;
+                        pp->vel.x += psReadBuffer.f;
                     }
                     if (cmd & 2) {
                         list = psReadFloat(list);
-                        pp->vel.y += lbl_80200060.f;
+                        pp->vel.y += psReadBuffer.f;
                     }
                     if (cmd & 4) {
                         list = psReadFloat(list);
-                        pp->vel.z += lbl_80200060.f;
+                        pp->vel.z += psReadBuffer.f;
                     }
                     break;
                 case 0xA0: /* size */
                     list = psReadCount(list, &pp->sizeCount);
                     list = psReadFloat(list);
-                    pp->sizeTarget = lbl_80200060.f;
+                    pp->sizeTarget = psReadBuffer.f;
                     if (pp->sizeCount == 0) {
                         pp->size = pp->sizeTarget;
                     }
@@ -800,7 +800,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     break;
                 case 0xA2: /* gravity */
                     list = psReadFloat(list);
-                    pp->grav = lbl_80200060.f;
+                    pp->grav = psReadBuffer.f;
                     if (0.0f == pp->grav) {
                         pp->kind &= ~1;
                     } else {
@@ -809,7 +809,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     break;
                 case 0xA3: /* friction */
                     list = psReadFloat(list);
-                    pp->fric = lbl_80200060.f;
+                    pp->fric = psReadBuffer.f;
                     if (1.0f == pp->fric) {
                         pp->kind &= ~2;
                     } else {
@@ -939,19 +939,19 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                 case 0xA8: { /* random move */
                     f32 range;
                     list = psReadFloat(list);
-                    range = lbl_80200060.f;
+                    range = psReadBuffer.f;
                     pp->pos.x += 2.0f * range * HSD_Randf() - range;
                     list = psReadFloat(list);
-                    range = lbl_80200060.f;
+                    range = psReadBuffer.f;
                     pp->pos.y += 2.0f * range * HSD_Randf() - range;
                     list = psReadFloat(list);
-                    range = lbl_80200060.f;
+                    range = psReadBuffer.f;
                     pp->pos.z += 2.0f * range * HSD_Randf() - range;
                     break;
                 }
                 case 0xA9: /* random direction */
                     list = psReadFloat(list);
-                    psSpreadVelocity(pp, lbl_80200060.f);
+                    psSpreadVelocity(pp, psReadBuffer.f);
                     break;
                 case 0xAA: { /* new particle, random kind */
                     HSD_Particle *child;
@@ -984,7 +984,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                 case 0xAB: { /* scale velocity */
                     f32 scale;
                     list = psReadFloat(list);
-                    scale = lbl_80200060.f;
+                    scale = psReadBuffer.f;
                     pp->vel.x *= scale;
                     pp->vel.y *= scale;
                     pp->vel.z *= scale;
@@ -994,9 +994,9 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     f32 range;
                     list = psReadCount(list, &pp->sizeCount);
                     list = psReadFloat(list);
-                    pp->sizeTarget = lbl_80200060.f;
+                    pp->sizeTarget = psReadBuffer.f;
                     list = psReadFloat(list);
-                    range = lbl_80200060.f;
+                    range = psReadBuffer.f;
                     pp->sizeTarget += range * HSD_Randf();
                     if (pp->sizeCount == 0) {
                         pp->size = pp->sizeTarget;
@@ -1059,24 +1059,24 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                 case 0xB6: /* rotate */
                     list = psReadCount(list, &pp->rotateCount);
                     list = psReadFloat(list);
-                    pp->rotateTarget += lbl_80200060.f;
+                    pp->rotateTarget += psReadBuffer.f;
                     if (pp->rotateCount == 0) {
                         pp->rotate = pp->rotateTarget;
                     }
                     break;
                 case 0xB7: { /* turn towards a joint */
                     s32 no = *list++ + pp->pJObjOfs;
-                    psTurnToJObj(pp, lbl_801FCC78[no]);
+                    psTurnToJObj(pp, psPointJObjs[no]);
                     break;
                 }
                 case 0xB8: { /* pulled by a joint; dies when it gets there */
                     f32 force, radius;
                     s32 no = *list++ + pp->pJObjOfs;
                     list = psReadFloat(list);
-                    force = lbl_80200060.f;
+                    force = psReadBuffer.f;
                     list = psReadFloat(list);
-                    radius = lbl_80200060.f;
-                    if (applyForceJObj(pp, lbl_801FCC78[no], force, radius)) {
+                    radius = psReadBuffer.f;
+                    if (applyForceJObj(pp, psPointJObjs[no], force, radius)) {
                         pp->life = 1;
                         goto end;
                     }
@@ -1182,9 +1182,9 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     f32 xx, yy, zz;
                     f32 len;
                     list = psReadFloat(list);
-                    speed = lbl_80200060.f;
+                    speed = psReadBuffer.f;
                     list = psReadFloat(list);
-                    range = lbl_80200060.f;
+                    range = psReadBuffer.f;
                     speed += range * HSD_Randf();
                     xx = pp->vel.x * pp->vel.x;
                     yy = pp->vel.y * pp->vel.y;
@@ -1200,11 +1200,11 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                 }
                 case 0xBE: /* scale velocity by axis */
                     list = psReadFloat(list);
-                    pp->vel.x *= lbl_80200060.f;
+                    pp->vel.x *= psReadBuffer.f;
                     list = psReadFloat(list);
-                    pp->vel.y *= lbl_80200060.f;
+                    pp->vel.y *= psReadBuffer.f;
                     list = psReadFloat(list);
-                    pp->vel.z *= lbl_80200060.f;
+                    pp->vel.z *= psReadBuffer.f;
                     break;
                 case 0xBF: /* a joint follows the particle */
                     psFollowPointJObj(pp, *list++);
@@ -1345,7 +1345,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     if (no == 0) {
                         pp->callback = NULL;
                     } else {
-                        pp->callback = ((s32 (**)(HSD_Particle *)) lbl_80200050)[no - 1];
+                        pp->callback = ((s32 (**)(HSD_Particle *)) psCallbackTable)[no - 1];
                     }
                     break;
                 }
@@ -1353,7 +1353,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     f32 value;
                     s32 no = *list++;
                     list = psReadFloat(list);
-                    value = lbl_80200060.f;
+                    value = psReadBuffer.f;
                     if (pp->gen->userfunc != NULL && pp->gen->userfunc->setParam != NULL) {
                         pp->gen->userfunc->setParam(pp, no, value);
                     } else if (pp->userdata != NULL) {
@@ -1416,7 +1416,7 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                 case 0xE8: { /* trail; off when negative */
                     f32 trail;
                     list = psReadFloat(list);
-                    trail = lbl_80200060.f;
+                    trail = psReadBuffer.f;
                     if (trail < 0.0f) {
                         pp->kind &= ~0x100000;
                     } else {
@@ -1469,9 +1469,9 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
                     f32 angle, range;
                     s32 steps;
                     list = psReadFloat(list);
-                    angle = lbl_80200060.f;
+                    angle = psReadBuffer.f;
                     list = psReadFloat(list);
-                    range = lbl_80200060.f;
+                    range = psReadBuffer.f;
                     steps = *list++;
                     if (steps != 0) {
                         angle += range * (f32) (s32) ((steps + 1) * HSD_Randf()) / steps;
@@ -1564,18 +1564,18 @@ HSD_Particle *psInterpretParticle(HSD_Particle *pp, HSD_Particle *prev) {
 
     if (pp->kind & 0x8000) {
         s32 no = (pp->kind & 0x7000) >> 12;
-        if (lbl_801FCC78[no] == NULL) {
+        if (psPointJObjs[no] == NULL) {
             HSD_JObj *jobj = HSD_JObjAlloc();
             if (jobj != NULL) {
                 psSetPointJObj(no + 1, jobj);
                 HSD_JObjUnref(jobj);
             }
         }
-        if (lbl_801FCC78[no] != NULL) {
-            HSD_JObjSetupMatrix(lbl_801FCC78[no]);
-            HSD_JObjAddTranslationX(lbl_801FCC78[no], pp->pos.x - lbl_801FCC78[no]->mtx[0][3]);
-            HSD_JObjAddTranslationY(lbl_801FCC78[no], pp->pos.y - lbl_801FCC78[no]->mtx[1][3]);
-            HSD_JObjAddTranslationZ(lbl_801FCC78[no], pp->pos.z - lbl_801FCC78[no]->mtx[2][3]);
+        if (psPointJObjs[no] != NULL) {
+            HSD_JObjSetupMatrix(psPointJObjs[no]);
+            HSD_JObjAddTranslationX(psPointJObjs[no], pp->pos.x - psPointJObjs[no]->mtx[0][3]);
+            HSD_JObjAddTranslationY(psPointJObjs[no], pp->pos.y - psPointJObjs[no]->mtx[1][3]);
+            HSD_JObjAddTranslationZ(psPointJObjs[no], pp->pos.z - psPointJObjs[no]->mtx[2][3]);
         }
     }
 

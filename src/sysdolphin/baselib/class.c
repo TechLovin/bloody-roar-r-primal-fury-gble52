@@ -30,13 +30,9 @@ extern s32 HSD_MemAlloc(s32);
 void __assert(void *, int, void *);
 extern void *memcpy(void *, const void *, u32);
 typedef struct F8015 { void (**vt)(void); u32 flags; void *p8; void *pC; s16 s10; s16 s12; struct F8015 *parent; struct F8015 *next; struct F8015 *c1C; int i20; int i24; } F8015;
-extern char lbl_801A7620[];
 void hsdFreeMemPiece(void *, int);
-extern char lbl_801A7620[];
 void hsdInitClassInfo(void *, void *, void *, void *, int, int);
 void hsdFreeMemPiece(void *, int);
-extern char lbl_801A7620[];
-extern char lbl_801A7620[];
 s32 HSD_MemAlloc(s32 arg0);
 void _hsdClassInfoInit(void);
 
@@ -53,8 +49,8 @@ void ClassInfoInit(void *arg0) {
 }
 
 extern u8 lbl_801FF358;
-extern void **lbl_801FFFA8;
-extern s32 lbl_801FFFAC;
+extern void **classMemoryTable;
+extern s32 classMemoryTableSize;
 extern char lbl_801A7728[];
 extern char lbl_801A765C[], lbl_801A7694[];
 extern void *memcpy(void *, const void *, unsigned long);
@@ -115,21 +111,21 @@ char *GetMemoryEntry(s32 arg0) {
     if (arg0 < 0) {
         __assert("class.c", 0xAC, "idx >= 0");
     }
-    if (arg0 >= lbl_801FFFAC) {
-        if (lbl_801FFFAC == 0) {
+    if (arg0 >= classMemoryTableSize) {
+        if (classMemoryTableSize == 0) {
             n = 0x20;
             while (arg0 >= n) {
                 n *= 2;
             }
             sz = n * 4;
-            lbl_801FFFA8 = (void **)HSD_MemAlloc(sz);
-            if (lbl_801FFFA8 == NULL) {
+            classMemoryTable = (void **)HSD_MemAlloc(sz);
+            if (classMemoryTable == NULL) {
                 return NULL;
             }
-            memset(lbl_801FFFA8, 0, sz);
-            lbl_801FFFAC = n;
+            memset(classMemoryTable, 0, sz);
+            classMemoryTableSize = n;
         } else {
-            m = lbl_801FFFAC * 2;
+            m = classMemoryTableSize * 2;
             while (arg0 >= m) {
                 m *= 2;
             }
@@ -137,50 +133,50 @@ char *GetMemoryEntry(s32 arg0) {
             if (p == NULL) {
                 return NULL;
             }
-            memcpy(p, lbl_801FFFA8, lbl_801FFFAC * 4);
-            memset((char *)p + lbl_801FFFAC * 4, 0, (m - lbl_801FFFAC) * 4);
-            old = lbl_801FFFAC;
-            tbl = lbl_801FFFA8;
-            lbl_801FFFAC = m;
-            lbl_801FFFA8 = p;
+            memcpy(p, classMemoryTable, classMemoryTableSize * 4);
+            memset((char *)p + classMemoryTableSize * 4, 0, (m - classMemoryTableSize) * 4);
+            old = classMemoryTableSize;
+            tbl = classMemoryTable;
+            classMemoryTableSize = m;
+            classMemoryTable = p;
             i = (old * 4) & 0xFFFFFFE0;
             hsdFreeMemPiece(tbl, i);
-            node = (u32 *)lbl_801FFFA8[((u32)(i + 0x1F) >> 5) - 1];
+            node = (u32 *)classMemoryTable[((u32)(i + 0x1F) >> 5) - 1];
             node[1] += 1;
         }
     }
-    if (lbl_801FFFA8[arg0] == NULL) {
+    if (classMemoryTable[arg0] == NULL) {
         u32 *e = (u32 *)HSD_MemAlloc(0x14);
         if (e == NULL) {
             return NULL;
         }
         memset(e, 0, 0x14);
         e[0] = (arg0 + 1) << 5;
-        lbl_801FFFA8[arg0] = e;
+        classMemoryTable[arg0] = e;
         found = 0;
         for (i = arg0 - 1; i >= 0; i--) {
-            if (lbl_801FFFA8[i] != NULL) {
+            if (classMemoryTable[i] != NULL) {
                 found = 1;
-                e[4] = ((u32 *)lbl_801FFFA8[i])[4];
-                ((u32 *)lbl_801FFFA8[i])[4] = (u32)e;
+                e[4] = ((u32 *)classMemoryTable[i])[4];
+                ((u32 *)classMemoryTable[i])[4] = (u32)e;
                 break;
             }
         }
         if (found == 0) {
-            for (i = arg0 + 1; i < lbl_801FFFAC; i++) {
-                if (lbl_801FFFA8[i] != NULL) {
-                    e[4] = (u32)lbl_801FFFA8[i];
+            for (i = arg0 + 1; i < classMemoryTableSize; i++) {
+                if (classMemoryTable[i] != NULL) {
+                    e[4] = (u32)classMemoryTable[i];
                     break;
                 }
             }
         }
     }
-    return lbl_801FFFA8[arg0];
+    return classMemoryTable[arg0];
 }
 
 /* Index of the entry for what is left of a new block after a piece of entry idx. */
 static inline s32 restIndex(s32 idx) {
-    idx = lbl_801FFFAC - idx;
+    idx = classMemoryTableSize - idx;
     return idx - 2;
 }
 
@@ -226,7 +222,7 @@ void *hsdAllocMemPiece(int arg0) {
             return 0;
         }
     }
-    q = (void **)HSD_MemAlloc(lbl_801FFFAC << 5);
+    q = (void **)HSD_MemAlloc(classMemoryTableSize << 5);
     if (q == 0) {
         return 0;
     }
@@ -263,8 +259,8 @@ void *_hsdClassAlloc(S5AF0C *arg0) {
     return piece;
 }
 
-extern void **lbl_801FFFA8;
-extern s32 lbl_801FFFAC;
+extern void **classMemoryTable;
+extern s32 classMemoryTableSize;
 s32 _hsdClassInit(void) {
     return 0;
 }
@@ -289,16 +285,16 @@ void _hsdClassDestroy(void **arg0) {
     }
 }
 
-extern void **lbl_801FFFA8;
-extern s32 lbl_801FFFAC;
-extern s32 lbl_801FFFB0;
+extern void **classMemoryTable;
+extern s32 classMemoryTableSize;
+extern s32 classInfoHash;
 void _hsdClassAmnesia(void *arg0) {
     *(s32 *)((char *)arg0 + 0x20) = 0;
     *(s32 *)((char *)arg0 + 0x24) = 0;
-    if ((char *)arg0 == lbl_801A7620) {
-        lbl_801FFFAC = 0;
-        lbl_801FFFA8 = 0;
-        lbl_801FFFB0 = 0;
+    if ((char *)arg0 == ((char *)&hsdClass)) {
+        classMemoryTableSize = 0;
+        classMemoryTable = 0;
+        classInfoHash = 0;
     }
 }
 
@@ -350,8 +346,8 @@ int hsdNew(void *info) {
 
 s32 hsdSearchClassInfo(s32 arg0) {
     extern s32 HSD_HashSearch(s32, s32, s32);
-    if ((u32) lbl_801FFFB0 != 0U) {
-        return HSD_HashSearch(lbl_801FFFB0, arg0, 0);
+    if ((u32) classInfoHash != 0U) {
+        return HSD_HashSearch(classInfoHash, arg0, 0);
     }
     return 0;
 }

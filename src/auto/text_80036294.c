@@ -4,14 +4,14 @@
 s32 sndRequest(s32, s32, s32, s32);
 void gaugeSetMax(char *, int);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
-extern GSt lbl_801AAFF8;
+extern GSt gameWork;
 extern s32 dbgPrintf(const char *, ...);
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA12C[];
+extern u8 sysWork[];
+extern s16 optionData[];
 s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 s32 dbgPrintf(const char *fmt, ...);
 void chrRumble(void *arg0, int arg1, int arg2);
-extern s16 lbl_801AA12C[];
+extern s16 optionData[];
 void lifeDamage(char *arg0, s32 arg1);
 void gaugeAdd(u8 *arg0, s32 arg1) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
@@ -20,7 +20,7 @@ void gaugeAdd(u8 *arg0, s32 arg1) {
     s32 n;
     s32 m;
     cur = *(s32 *)(arg0 + 0x260);
-    if (cur >= 0 && (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) == 0 || !(*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x3000))) {
+    if (cur >= 0 && (*(s32 *)((u8 *)&gameWork + 0x68C) == 0 || !(*(u32 *)((u8 *)optionData + 0x54) & 0x3000))) {
         if (*(s32 *)(arg0 + 0x20) / 16 == 3) {
             v = (s32)((f32)cur + (f32)arg1);
         } else {
@@ -39,20 +39,20 @@ void gaugeAdd(u8 *arg0, s32 arg1) {
             }
             if (cur < 0x1E00 && v >= 0x1E00) {
                 sndRequest(0x300, 0x12C, 0x7F00, 0);
-                *(s32 *)(lbl_801A8D78 + 0x60) = 0;
-                *(u8 **)(lbl_801A8D78 + 0x860) = arg0;
-                *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
-                *(s32 *)(lbl_801A8D78 + 0x54) = 0;
-                *(s32 *)(lbl_801A8D78 + 0x58) = 0xF;
+                *(s32 *)(sysWork + 0x60) = 0;
+                *(u8 **)(sysWork + 0x860) = arg0;
+                *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
+                *(s32 *)(sysWork + 0x54) = 0;
+                *(s32 *)(sysWork + 0x58) = 0xF;
                 taskSendList(0x10, 0x800, 1);
             }
             if (*(s32 *)(arg0 + 0x260) < 0x3BFF && v >= 0x3BFF) {
                 sndRequest(0x300, 0x12C, 0x7F00, 0);
-                *(s32 *)(lbl_801A8D78 + 0x60) = 1;
-                *(u8 **)(lbl_801A8D78 + 0x860) = arg0;
-                *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
-                *(s32 *)(lbl_801A8D78 + 0x54) = 0;
-                *(s32 *)(lbl_801A8D78 + 0x58) = 0xF;
+                *(s32 *)(sysWork + 0x60) = 1;
+                *(u8 **)(sysWork + 0x860) = arg0;
+                *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
+                *(s32 *)(sysWork + 0x54) = 0;
+                *(s32 *)(sysWork + 0x58) = 0xF;
                 taskSendList(0x10, 0x800, 1);
             }
         }
@@ -69,7 +69,7 @@ void gaugeAdd(u8 *arg0, s32 arg1) {
 /* gaugeAdd's counterpart for negative amounts: no scaling, stops at -1 */
 static inline void drainGauge(u8 *arg0, s32 arg1) {
     s32 cur = *(s32 *)(arg0 + 0x260);
-    if (cur >= 0 && (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) == 0 || !(*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x3000))) {
+    if (cur >= 0 && (*(s32 *)((u8 *)&gameWork + 0x68C) == 0 || !(*(u32 *)((u8 *)optionData + 0x54) & 0x3000))) {
         s32 v = (s32)((f32)cur + (f32)arg1);
         if ((s32)((f32)cur + (f32)arg1) < 0) {
             v = -1;
@@ -113,14 +113,14 @@ s32 lifeUpdate(u8 *arg0, s32 arg1) {
                         *(s32 *)(arg0 + 0x260) = 0;
                     }
                 }
-            } else if (*(s32 *)(lbl_801A8D78 + 0x44) != 9 || !(*(u32 *)(arg0 + 0x11C) & 2)) {
+            } else if (*(s32 *)(sysWork + 0x44) != 9 || !(*(u32 *)(arg0 + 0x11C) & 2)) {
                 if (!(*(u32 *)(arg0 + 0x120) & 0x1000000)) {
                     *(s32 *)(arg0 + 0x260) = *(s32 *)(arg0 + 0x260) - 0x15;
                     if (*(s32 *)(arg0 + 0x260) < 0) {
                         *(s32 *)(arg0 + 0x260) = -2;
                     }
                 }
-                if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x2000)) {
+                if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x2000)) {
                     *(s32 *)(arg0 + 0x260) = *(s32 *)(arg0 + 0x260) + 0x15;
                 }
             }
@@ -140,11 +140,11 @@ s32 lifeUpdate(u8 *arg0, s32 arg1) {
                 }
             }
             if (*(s32 *)(arg0 + 0x254) != 0) {
-                s32 *debugOn = (s32 *)((u8 *)&lbl_801AAFF8 + 0x68C);
-                if (*debugOn != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x80)) {
+                s32 *debugOn = (s32 *)((u8 *)&gameWork + 0x68C);
+                if (*debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x80)) {
                     *(s32 *)(arg0 + 0x254) = (s32)(0.75f * (f32)*(s32 *)(arg0 + 0x254));
                 }
-                if (*debugOn != 0 && (*(u32 *)((u8 *)lbl_801AA12C + 0x54) & 0x40)) {
+                if (*debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x40)) {
                     *(s32 *)(arg0 + 0x254) = (s32)(1.5f * (f32)*(s32 *)(arg0 + 0x254));
                 }
             }

@@ -3,14 +3,14 @@
 #include <dolphin/os.h>
 #include <dolphin/hw_regs.h>
 
-extern u16 lbl_8019F420[];
-extern u16 lbl_8019F5A0[];
+extern u16 HankakuToCode[];
+extern u16 Zenkaku2Code[];
 u16 OSGetFontEncode(void);
 s32 GetFontCode(u16 c) {
     int row, lo;
     if (OSGetFontEncode() == 1) {
         if (c >= 0x20 && c <= 0xDF) {
-            return lbl_8019F420[c - 0x20];
+            return HankakuToCode[c - 0x20];
         }
         if (c > 0x889E && c <= 0x9872) {
             row = ((c >> 8) - 0x88) * 0xBC;
@@ -24,7 +24,7 @@ s32 GetFontCode(u16 c) {
             lo = (c & 0xFF) - 0x40;
             if (lo >= 0x40) lo--;
             if (lo >= 0xBC) return 0;
-            return lbl_8019F5A0[row + lo];
+            return Zenkaku2Code[row + lo];
         }
     } else if (c > 0x20 && c <= 0xFF) {
         return c - 0x20;
@@ -146,10 +146,10 @@ void ReadROM(s32 arg0, s32 arg1, s32 arg2) {
 
 #pragma push
 u32 OSLoadFont(u8 *fontData, u8 *temp) {
-    extern FontHdr2 *lbl_801FF970;
-    extern s32 lbl_801FF974;
-    extern u8 *lbl_801FF978;
-    extern s32 lbl_801FF97C;
+    extern FontHdr2 *FontData;
+    extern s32 SheetImage;
+    extern u8 *WidthTable;
+    extern s32 CharsInSheet;
     FontHdr2 *font;
     u32 size;
     s32 idx;
@@ -162,30 +162,30 @@ u32 OSLoadFont(u8 *fontData, u8 *temp) {
     s32 y;
     u8 *src;
 
-    lbl_801FF974 = 0;
+    SheetImage = 0;
     ReadFont(temp);
     size = GetFontSize(temp);
     if (size != 0) {
         Decode(temp, fontData);
         font = (FontHdr2 *)fontData;
-        lbl_801FF970 = font;
-        lbl_801FF978 = (u8 *)font + font->w22;
-        lbl_801FF97C = font->w1A * font->w1C;
+        FontData = font;
+        WidthTable = (u8 *)font + font->w22;
+        CharsInSheet = font->w1A * font->w1C;
         if (OSGetFontEncode() == 1) {
             u16 image[4] = { 0x2ABE, 0x003D, 0x003D, 0x003D };
 
             idx = GetFontCode(0x54);
-            sheet = idx / lbl_801FF97C;
-            num = idx - sheet * lbl_801FF97C;
-            row = num / lbl_801FF970->w1A;
-            column = num - row * lbl_801FF970->w1A;
-            row *= lbl_801FF970->h12;
-            column *= lbl_801FF970->w10;
-            imageSrc = (u8 *)lbl_801FF970 + lbl_801FF970->w24;
-            imageSrc += (sheet * lbl_801FF970->w14) >> 1;
+            sheet = idx / CharsInSheet;
+            num = idx - sheet * CharsInSheet;
+            row = num / FontData->w1A;
+            column = num - row * FontData->w1A;
+            row *= FontData->h12;
+            column *= FontData->w10;
+            imageSrc = (u8 *)FontData + FontData->w24;
+            imageSrc += (sheet * FontData->w14) >> 1;
             x = 0;
             for (y = 4; y < 8; y++) {
-                src = imageSrc + (((lbl_801FF970->w1E / 8) * 32) / 2) * ((row + y) / 8);
+                src = imageSrc + (((FontData->w1E / 8) * 32) / 2) * ((row + y) / 8);
                 src += ((column + x) / 8) * 16;
                 src += ((row + y) % 8) * 2;
                 src += ((column + x) % 8) / 4;
@@ -199,9 +199,9 @@ u32 OSLoadFont(u8 *fontData, u8 *temp) {
 
 #pragma pop
 u8 *OSGetFontTexel(u8 *s, u8 *image, s32 pos, s32 stride, u32 *out) {
-    extern FontHdr2 *lbl_801FF970;
-    extern u8 *lbl_801FF978;
-    extern s32 lbl_801FF97C;
+    extern FontHdr2 *FontData;
+    extern u8 *WidthTable;
+    extern s32 CharsInSheet;
     u16 c = *s;
     u8 d;
     u8 *src;
@@ -230,19 +230,19 @@ u8 *OSGetFontTexel(u8 *s, u8 *image, s32 pos, s32 stride, u32 *out) {
             }
         }
     }
-    colorIndex = (u8 *)lbl_801FF970 + 0x2C;
+    colorIndex = (u8 *)FontData + 0x2C;
     idx = GetFontCode(c);
-    sheet = idx / lbl_801FF97C;
-    num = idx - sheet * lbl_801FF97C;
-    row = num / lbl_801FF970->w1A;
-    column = num - row * lbl_801FF970->w1A;
-    row *= lbl_801FF970->h12;
-    column *= lbl_801FF970->w10;
-    imageSrc = (u8 *)lbl_801FF970 + lbl_801FF970->w24;
-    imageSrc += (sheet * lbl_801FF970->w14) >> 1;
-    for (y = 0; y < lbl_801FF970->h12; y++) {
-        for (x = 0; x < lbl_801FF970->w10; x++) {
-            src = imageSrc + (((lbl_801FF970->w1E / 8) * 32) / 2) * ((row + y) / 8);
+    sheet = idx / CharsInSheet;
+    num = idx - sheet * CharsInSheet;
+    row = num / FontData->w1A;
+    column = num - row * FontData->w1A;
+    row *= FontData->h12;
+    column *= FontData->w10;
+    imageSrc = (u8 *)FontData + FontData->w24;
+    imageSrc += (sheet * FontData->w14) >> 1;
+    for (y = 0; y < FontData->h12; y++) {
+        for (x = 0; x < FontData->w10; x++) {
+            src = imageSrc + (((FontData->w1E / 8) * 32) / 2) * ((row + y) / 8);
             src += ((column + x) / 8) * 16;
             src += ((row + y) % 8) * 2;
             src += ((column + x) % 8) / 4;
@@ -256,30 +256,30 @@ u8 *OSGetFontTexel(u8 *s, u8 *image, s32 pos, s32 stride, u32 *out) {
         }
     }
     if (out != 0) {
-        *out = lbl_801FF978[idx];
+        *out = WidthTable[idx];
     }
     return s;
 }
 
 void ExpandFontSheet(u8 *src, u8 *dst) {
-    extern u8 *lbl_801FF970;
-    u8 *pal = lbl_801FF970 + 0x2C;
+    extern u8 *FontData;
+    u8 *pal = FontData + 0x2C;
     s32 i;
 
-    if (*(u16 *)(lbl_801FF970 + 0x18) == 0) {
-        for (i = *(s32 *)(lbl_801FF970 + 0x28) / 2 - 1; i >= 0; i--) {
+    if (*(u16 *)(FontData + 0x18) == 0) {
+        for (i = *(s32 *)(FontData + 0x28) / 2 - 1; i >= 0; i--) {
             dst[i * 2 + 0] = (pal[(src[i] >> 6) & 3] & 0xF0) | (pal[(src[i] >> 4) & 3] & 0xF);
             dst[i * 2 + 1] = (pal[(src[i] >> 2) & 3] & 0xF0) | (pal[src[i] & 3] & 0xF);
         }
-    } else if (*(u16 *)(lbl_801FF970 + 0x18) == 2) {
-        for (i = *(s32 *)(lbl_801FF970 + 0x28) / 4 - 1; i >= 0; i--) {
+    } else if (*(u16 *)(FontData + 0x18) == 2) {
+        for (i = *(s32 *)(FontData + 0x28) / 4 - 1; i >= 0; i--) {
             dst[i * 4 + 0] = pal[(src[i] >> 6) & 3];
             dst[i * 4 + 1] = pal[(src[i] >> 4) & 3];
             dst[i * 4 + 2] = pal[(src[i] >> 2) & 3];
             dst[i * 4 + 3] = pal[src[i] & 3];
         }
     }
-    DCStoreRange(dst, *(s32 *)(lbl_801FF970 + 0x28));
+    DCStoreRange(dst, *(s32 *)(FontData + 0x28));
 }
 
 typedef struct FontHdr {
@@ -291,8 +291,8 @@ typedef struct FontHdr {
     u16 colCount;
 } FontHdr;
 s32 OSInitFont(u8 *arg0) {
-    extern u8 *lbl_801FF970;
-    extern u8 *lbl_801FF974;
+    extern u8 *FontData;
+    extern u8 *SheetImage;
     u8 *tmp;
     u8 *p;
     if (OSGetFontEncode() == 1) {
@@ -304,18 +304,18 @@ s32 OSInitFont(u8 *arg0) {
     if (OSLoadFont(arg0, tmp) == 0) {
         return 0;
     }
-    p = lbl_801FF970;
-    lbl_801FF974 = p + *(u32 *)(p + 0x24);
-    lbl_801FF974 = (u8 *)(((u32)lbl_801FF974 + 0x1F) & ~31);
-    ExpandFontSheet(p + *(u32 *)(p + 0x24), lbl_801FF974);
+    p = FontData;
+    SheetImage = p + *(u32 *)(p + 0x24);
+    SheetImage = (u8 *)(((u32)SheetImage + 0x1F) & ~31);
+    ExpandFontSheet(p + *(u32 *)(p + 0x24), SheetImage);
     return 1;
 }
 
 u8 *OSGetFontTexture(u8 *s, s32 *x, s32 *y, s32 *z, u32 *out) {
-    extern FontHdr *lbl_801FF970;
-    extern s32 lbl_801FF974;
-    extern u8 *lbl_801FF978;
-    extern s32 lbl_801FF97C;
+    extern FontHdr *FontData;
+    extern s32 SheetImage;
+    extern u8 *WidthTable;
+    extern s32 CharsInSheet;
     u16 c = *s;
     u8 d;
     s32 idx;
@@ -338,21 +338,21 @@ u8 *OSGetFontTexture(u8 *s, s32 *x, s32 *y, s32 *z, u32 *out) {
         }
     }
     idx = GetFontCode(c);
-    sheet = idx / lbl_801FF97C;
-    *x = lbl_801FF974 + lbl_801FF970->sheetSize * sheet;
-    num = idx - sheet * lbl_801FF97C;
-    row = num / lbl_801FF970->colCount;
-    column = num - row * lbl_801FF970->colCount;
-    *y = column * lbl_801FF970->cellW;
-    *z = row * lbl_801FF970->cellH;
+    sheet = idx / CharsInSheet;
+    *x = SheetImage + FontData->sheetSize * sheet;
+    num = idx - sheet * CharsInSheet;
+    row = num / FontData->colCount;
+    column = num - row * FontData->colCount;
+    *y = column * FontData->cellW;
+    *z = row * FontData->cellH;
     if (out != 0) {
-        *out = lbl_801FF978[idx];
+        *out = WidthTable[idx];
     }
     return s;
 }
 
 u8 *OSGetFontWidth(u8 *s, u32 *out) {
-    extern u8 *lbl_801FF978;
+    extern u8 *WidthTable;
     u16 c = *s;
     u8 d;
     if (c == 0) {
@@ -369,7 +369,7 @@ u8 *OSGetFontWidth(u8 *s, u32 *out) {
         }
     }
     if (out != 0) {
-        *out = lbl_801FF978[GetFontCode(c)];
+        *out = WidthTable[GetFontCode(c)];
     }
     return s;
 }

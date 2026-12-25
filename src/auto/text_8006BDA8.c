@@ -25,9 +25,9 @@ typedef struct SelA {
     u8 pad50[0xD8]; s32 f128; s32 f12C; u32 f130; s32 f134; s32 f138; s32 f13C; s32 f140; s32 f144;
 } SelA;
 
-#define GS ((s32 *)&lbl_801AAFF8)
+#define GS ((s32 *)&gameWork)
 
-#define RT ((s32 *)lbl_801AC6B0)
+#define RT ((s32 *)menuWork)
 
 typedef struct S69984Ent { u8 pad0[8]; u32 flags; u8 pad1[0x18]; s32 unk24; u8 pad2[0x30]; s32 unk58; u8 pad3[0x10]; s32 unk6C; } S69984Ent;
 typedef struct S69984Obj { S69984Ent *a[2][13]; S69984Ent *b[14]; S69984Ent *c[14]; } S69984Obj;
@@ -124,10 +124,10 @@ typedef struct GSt {
     GStPlayer players[2]; /* start is a GUESS, stride 0x170 is not */
     u8 pad338[0x668 - 0x338]; GStObj *f668[2];
 } GSt;
-extern GSt lbl_801AAFF8;
+extern GSt gameWork;
 /* one entry per player */
 typedef struct PadInput { u8 pad0[0x20]; u32 f20; u32 f24; u32 f28; u8 pad2C[0xC]; s32 f38; u8 pad3C[4]; } PadInput;
-#define PLAYER_INPUT ((PadInput *)lbl_801A8C74)
+#define PLAYER_INPUT ((PadInput *)padStates)
 /* two-player menu: same object as SelMenuB, one item list and cursor per player */
 typedef struct SelMenu2P {
     SelB *items[2][13];
@@ -146,8 +146,8 @@ s32 padConfigHide();
 s32 padConfigShow();
 extern s32 txgLoad(s32, s32);
 extern u8 lbl_80181170[];
-extern s32 lbl_801FE584;
-extern u32 lbl_801A8C34[];
+extern s32 titleSelection;
+extern u32 padAll[];
 extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 extern s32 packClose(s32);
@@ -155,15 +155,15 @@ extern s32 texIdSet(s32, s32);
 s32 titleSkipLogo();
 extern s32 titleReopenMenu(u8 *, s32);
 extern u8 lbl_8018508C[];
-extern s32 lbl_801FF58C;
+extern s32 titleMenuCount;
 s32 titleStartLogo();
 void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
 s32 rankViewStart(void *arg0, s32 arg1);
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA12C[];
+extern u8 sysWork[];
+extern s16 optionData[];
 
 typedef struct Unlocks12C { u8 pad0[0x24]; u32 f24; } Unlocks12C;
-#define UNLOCKS (((Unlocks12C *)lbl_801AA12C)->f24)
+#define UNLOCKS (((Unlocks12C *)optionData)->f24)
 /* slot 5 is never listed; 4, 7, 9 and 14 only once their bit is set */
 #define SLOT_HIDDEN(i, f) (((i) == 4 && !((f) & 8)) || (i) == 5 || ((i) == 7 && !((f) & 4)) || ((i) == 9 && !((f) & 1)) || ((i) == 14 && !((f) & 2)))
 
@@ -237,23 +237,23 @@ static inline s32 placeSlots(O65 **items, s32 first, Lbl80178CE8 *tbl) {
     return 0;
 }
 
-extern s16 lbl_801AA188[];
+extern s16 dbgOptions[];
 s32 taskSendAll(s32 arg0);
 s32 aramFileSetCacheFlags(s32 arg0);
 s32 packOpen(void *arg0, s32 flags);
 s32 packClose(s32 arg0);
 s32 txgLoad(s32 arg0, s32 arg1);
-extern u8 lbl_801AA6A0[];
+extern u8 saveData[];
 void *memcpy(void *, const void *, unsigned long);
-extern u8 lbl_801AA6A0[];
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA188[];
+extern u8 saveData[];
+extern s16 optionData[];
+extern s16 dbgOptions[];
 void *memcpy(void *, const void *, unsigned long);
 extern void *movieStart(s32, s32);
-extern u8 lbl_801A8C74[];
+extern u8 padStates[];
 extern s32 taskSendAll(s32);
 s32 sprintf(char *s, const char *fmt, ...);
-extern char *lbl_80180298[];
+extern char *chrNames[];
 
 /* one line of a time ranking: rank, name, character, minutes, seconds, hundredths */
 static inline void formatRankTime(RecordText *text, char **line, char **rank, RankEntry *e) {
@@ -267,7 +267,7 @@ static inline void formatRankTime(RecordText *text, char **line, char **rank, Ra
         min = 99;
         sec = 59;
     }
-    sprintf(*line, text->timeFmt, *rank, e->name, lbl_80180298[e->chr], min, sec, frac);
+    sprintf(*line, text->timeFmt, *rank, e->name, chrNames[e->chr], min, sec, frac);
 }
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
@@ -302,10 +302,10 @@ s32 rankViewInit(void *arg0) {
 }
 
 s32 rankViewUpdate(void *a) {
-    extern s32 lbl_801FF598;
-    if (!(*(u32 *)&lbl_801AAFF8 & 0x81)) {
-        rankViewStart(a, lbl_801FF598);
-        lbl_801FF598 += 1;
+    extern s32 rankViewPage;
+    if (!(*(u32 *)&gameWork & 0x81)) {
+        rankViewStart(a, rankViewPage);
+        rankViewPage += 1;
         return 0;
     }
     return 1;
@@ -321,7 +321,7 @@ s32 fn_8006BEB4(void) {
 
 s32 rankViewStart(void *arg0, s32 arg1) {
     *(s32 *)((u8 *)arg0 + 0x88) = 0;
-    *(s32 *)(lbl_801A8D78 + 0x60) = 0;
+    *(s32 *)(sysWork + 0x60) = 0;
     taskSendAll(0x10000);
     return 0;
 }

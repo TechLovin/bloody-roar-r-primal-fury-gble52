@@ -60,10 +60,10 @@ void objHeapGetInfo(s32 *arg0, s32 *arg1) {
     }
 }
 
-extern char *lbl_801FFF88;
+extern char *objAllocList;
 s32 objAllocGetTotal(void) {
     s32 sum = 0;
-    char *n = lbl_801FFF88;
+    char *n = objAllocList;
     while (n != NULL) {
         sum += *(s32 *)(n + 0x20) * (*(s32 *)(n + 8) + *(s32 *)(n + 0xC));
         n = *(char **)(n + 0x28);
@@ -81,7 +81,7 @@ s32 objHeapGetFree(void) {
 
 s32 objAllocGetUsed(void) {
     s32 sum = 0;
-    char *n = lbl_801FFF88;
+    char *n = objAllocList;
     while (n != NULL) {
         sum += *(s32 *)(n + 0x20) * *(s32 *)(n + 8);
         n = *(char **)(n + 0x28);
@@ -91,7 +91,7 @@ s32 objAllocGetUsed(void) {
 
 s32 objAllocGetFree(void) {
     s32 sum = 0;
-    char *n = lbl_801FFF88;
+    char *n = objAllocList;
     while (n != NULL) {
         sum += *(s32 *)(n + 0x20) * *(s32 *)(n + 0xC);
         n = *(char **)(n + 0x28);
@@ -207,7 +207,7 @@ void HSD_ObjAllocInit(void *arg0, int arg1, int arg2) {
         __assert("objalloc.c", 0x184, "data");
     }
     if (arg0 != 0) {
-        Pool **p = (Pool **)&lbl_801FFF88;
+        Pool **p = (Pool **)&objAllocList;
         Pool *n;
         while ((n = *p) != 0) {
             if ((void *)n == arg0) {
@@ -217,7 +217,7 @@ void HSD_ObjAllocInit(void *arg0, int arg1, int arg2) {
             }
         }
     } else {
-        lbl_801FFF88 = 0;
+        objAllocList = 0;
     }
     memset((s32)arg0, 0, 0x2C);
     q = arg0;
@@ -226,6 +226,6 @@ void HSD_ObjAllocInit(void *arg0, int arg1, int arg2) {
     q->unk1C = -1;
     q->unk24 = arg2 - 1;
     q->unk20 = (arg1 + q->unk24) & ~q->unk24;
-    q->unk28 = (Pool *)lbl_801FFF88;
-    lbl_801FFF88 = (char *)q;
+    q->unk28 = (Pool *)objAllocList;
+    objAllocList = (char *)q;
 }

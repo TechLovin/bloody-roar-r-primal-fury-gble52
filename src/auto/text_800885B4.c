@@ -98,18 +98,18 @@ typedef struct Glob800897FC {
     u8 pad0[0x664];
     Slot800897FC *slot;
 } Glob800897FC;
-extern Glob800897FC lbl_801AAFF8;
+extern Glob800897FC gameWork;
 s32 taskSendAll(s32 arg0);
 extern s32 txgLoad(s32, s32);
-extern u32 lbl_801A8C34[];
+extern u32 padAll[];
 extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 extern s32 packClose(s32);
 extern s32 texIdSet(s32, s32);
 s32 *taskCreate(s32, void *, s32);
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA1F8[];
-extern s16 lbl_801AA188[];
+extern u8 sysWork[];
+extern s16 pauseState[];
+extern s16 dbgOptions[];
 void *memset(void *, int, unsigned long);
 s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2);
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
@@ -120,7 +120,7 @@ s32 packOpen(void *arg0, s32 flags);
 s32 packClose(s32 arg0);
 s32 txgLoad(s32 arg0, s32 arg1);
 void *memcpy(void *, const void *, unsigned long);
-extern s16 lbl_801AA188[];
+extern s16 dbgOptions[];
 void *memcpy(void *, const void *, unsigned long);
 extern void *memset(void *, int, u32);
 extern void textPutPos(s16, s16);
@@ -177,9 +177,9 @@ s32 sndTestTask(s32 *arg0, u32 arg1) {
         }
         break;
     case 2:
-        if (*(u32 *)((u8 *)&lbl_801A8C34 + 0x28) & 0x100) {
+        if (*(u32 *)((u8 *)&padAll + 0x28) & 0x100) {
             sndRequest(0x300, 0x225, 0x7F00, 0);
-        } else if (*(u32 *)((u8 *)&lbl_801A8C34 + 0x28) & 0x200) {
+        } else if (*(u32 *)((u8 *)&padAll + 0x28) & 0x200) {
             arg0[0] = 0xF0;
         }
         break;
@@ -250,10 +250,10 @@ s32 messageTestUnlockTask(s32 *arg0, u32 arg1) {
         arg0[0] = 1;
         break;
     case 1:
-        if (lbl_801A8C34[10] & 0x100) {
+        if (padAll[10] & 0x100) {
             arg0[2] = arg0[2] >= 0x28 ? 0 : arg0[2] + 1;
         }
-        if (lbl_801A8C34[10] & 0x200) {
+        if (padAll[10] & 0x200) {
             arg0[2] = arg0[2] <= 0 ? 0x28 : arg0[2] - 1;
         }
         switch ((u32)arg0[2]) {
@@ -351,18 +351,18 @@ s32 messageTestCardTask(s32 *arg0, u32 arg1) {
         *arg0 = 1;
         break;
     case 1:
-        if (lbl_801A8C34[10] & 0x100) {
+        if (padAll[10] & 0x100) {
             arg0[2] = (arg0[2] >= 0x7D) ? 0 : arg0[2] + 1;
         }
-        if (lbl_801A8C34[10] & 0x200) {
+        if (padAll[10] & 0x200) {
             arg0[2] = (arg0[2] <= 0) ? 0x7D : arg0[2] - 1;
         }
         if ((arg0[2] & 1) == 0) {
-            saved = *(s32 *)(lbl_801A8D78 + 0x1368);
-            *(s32 *)(lbl_801A8D78 + 0x1368) = 0;
+            saved = *(s32 *)(sysWork + 0x1368);
+            *(s32 *)(sysWork + 0x1368) = 0;
         } else {
-            saved = *(s32 *)(lbl_801A8D78 + 0x1368);
-            *(s32 *)(lbl_801A8D78 + 0x1368) = 1;
+            saved = *(s32 *)(sysWork + 0x1368);
+            *(s32 *)(sysWork + 0x1368) = 1;
         }
         switch ((u32)arg0[2]) {
         case 0x0: case 0x1: mcDrawMessage(0, 0, 8); break;
@@ -428,7 +428,7 @@ s32 messageTestCardTask(s32 *arg0, u32 arg1) {
         case 0x7A: case 0x7B: mcDrawMessage(0, 0x46, 8); break;
         case 0x7C: case 0x7D: mcDrawMessage(0, 0x48, 8); break;
         }
-        *(s32 *)(lbl_801A8D78 + 0x1368) = saved;
+        *(s32 *)(sysWork + 0x1368) = saved;
         break;
     case 0xF0:
         *arg0 = 0xF1;
@@ -571,15 +571,15 @@ s32 obj2dTask(s32 *arg0, u32 arg1) {
         if (obj->unk14 == NULL) {
             return 0;
         }
-        if (lbl_801AA1F8[0] == 0 || (obj->unk4 & 0x100)) {
+        if (pauseState[0] == 0 || (obj->unk4 & 0x100)) {
             obj2dUpdate(arg0);
         }
         if (obj->unk4 & 0x10) {
-            if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 4)) {
+            if (!(*(u32 *)((u8 *)dbgOptions + 4) & 4)) {
                 return 0;
             }
         } else if (obj->unk4 & 0x20) {
-            if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x10)) {
+            if (!(*(u32 *)((u8 *)dbgOptions + 4) & 0x10)) {
                 return 0;
             }
         }
@@ -612,9 +612,9 @@ static inline void setVec4_800897FC(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 }
 
 static inline void send_800897FC(Obj8008AF5C *arg0) {
-    lbl_801AAFF8.slot->unk34 = 0xE;
-    lbl_801AAFF8.slot->unk38 = arg0->unkD4;
-    setVec4_800897FC(lbl_801AAFF8.slot->unk48, arg0->unk12C[0], arg0->unk12C[1], arg0->unk12C[2], arg0->unk12C[3]);
+    gameWork.slot->unk34 = 0xE;
+    gameWork.slot->unk38 = arg0->unkD4;
+    setVec4_800897FC(gameWork.slot->unk48, arg0->unk12C[0], arg0->unk12C[1], arg0->unk12C[2], arg0->unk12C[3]);
     taskSendAll(0x100);
 }
 

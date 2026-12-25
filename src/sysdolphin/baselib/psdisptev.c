@@ -28,24 +28,24 @@ void psSetupTevCommon(void) {
 }
 
 void psSetupTevInvalidState(void) {
-    extern s32 lbl_802000D0;
-    lbl_802000D0 = -1;
+    extern s32 psTevState;
+    psTevState = -1;
 }
 
 void psSetupTev(int *arg0) {
-    extern s32 lbl_802000D0;
+    extern s32 psTevState;
     extern void GXSetNumTevStages(int);
     extern void GXSetNumTexGens(int);
     extern void GXSetTevOrder(int, int, int, int);
     extern void GXSetTevColorIn(int, int, int, int, int);
     extern void GXSetTevAlphaIn(int, int, int, int, int);
     extern void GXSetTevOp(int, int);
-    if ((arg0[1] & 0x80100480) != lbl_802000D0) {
-    lbl_802000D0 = arg0[1] & 0x80100480;
-    switch (lbl_802000D0) {
+    if ((arg0[1] & 0x80100480) != psTevState) {
+    psTevState = arg0[1] & 0x80100480;
+    switch (psTevState) {
     case 0x80000080:
         arg0[1] &= ~0x80;
-        lbl_802000D0 &= ~0x80;
+        psTevState &= ~0x80;
     case 0x80000000:
         GXSetNumTevStages(2); GXSetNumTexGens(0); GXSetTevOrder(0, 0xff, 0xff, 4);
         GXSetTevColorIn(0, 0xf, 6, 0xa, 0xf); GXSetTevAlphaIn(0, 3, 7, 7, 7);
@@ -53,7 +53,7 @@ void psSetupTev(int *arg0) {
         break;
     case 0x80:
         arg0[1] &= ~0x80;
-        lbl_802000D0 &= ~0x80;
+        psTevState &= ~0x80;
     case 0:
         GXSetNumTevStages(1); GXSetNumTexGens(0); GXSetTevOrder(0, 0xff, 0xff, 4);
         GXSetTevColorIn(0, 2, 0xf, 0xf, 0xf); GXSetTevAlphaIn(0, 1, 7, 7, 7);
@@ -96,14 +96,14 @@ void psSetupTev(int *arg0) {
         break;
     case 0x100080:
         arg0[1] &= ~0x80;
-        lbl_802000D0 &= ~0x80;
+        psTevState &= ~0x80;
     case 0x100000:
         GXSetNumTevStages(1); GXSetNumTexGens(0); GXSetTevOrder(0, 0xff, 0xff, 4);
         GXSetTevColorIn(0, 0xa, 0xf, 0xf, 0xf); GXSetTevAlphaIn(0, 5, 7, 7, 7);
         break;
     case 0x80100080:
         arg0[1] &= ~0x80;
-        lbl_802000D0 &= ~0x80;
+        psTevState &= ~0x80;
     case 0x80100000:
         GXSetNumTevStages(2); GXSetNumTexGens(0); GXSetTevOrder(0, 0xff, 0xff, 4);
         GXSetTevColorIn(0, 0xf, 6, 0xa, 0xf); GXSetTevAlphaIn(0, 7, 3, 5, 7);

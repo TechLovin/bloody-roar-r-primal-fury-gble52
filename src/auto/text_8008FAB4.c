@@ -5,7 +5,7 @@ s32 sndBankUnload(void);
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 s32 sndRequest(s32, s32, s32, s32);
 s32 sndMenuRun();
-extern u32 lbl_801A8C34[];
+extern u32 padAll[];
 typedef struct ObjA3 {
     u8 pad0[2];
     u8 f2;
@@ -18,8 +18,8 @@ typedef struct ObjA3 {
     u8 padC[4];
     void *f10;
 } ObjA3;
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA12C[];
+extern u8 sysWork[];
+extern s16 optionData[];
 void frameLoopBegin(void);
 void frameLoopEnd(void);
 u8 frameWait(void);
@@ -33,7 +33,7 @@ void dbgMenuRun(ObjA3 *o);
 void bgmCheckDiscError(void);
 s32 fileUpdate(void);
 u32 discErrorCheck(s32 arg0);
-extern s16 lbl_801AA12C[];
+extern s16 optionData[];
 s32 sndBankUnload(void);
 void sndReverbOff(void);
 extern s32 DTKGetState(void);
@@ -73,25 +73,25 @@ s32 sndMenuRun() {
     drawInit(0x100, 0);
     frameInit(0);
     frameLoopBegin();
-    *(s32 *)(lbl_801A8D78 + 0x4C) = 0;
-    *(s32 *)(lbl_801A8D78 + 0x50) = 0;
-    while (*(s32 *)(lbl_801A8D78 + 0x4C) >= 0) {
-        *(s32 *)(lbl_801A8D78 + 0x3C) = frameWait();
+    *(s32 *)(sysWork + 0x4C) = 0;
+    *(s32 *)(sysWork + 0x50) = 0;
+    while (*(s32 *)(sysWork + 0x4C) >= 0) {
+        *(s32 *)(sysWork + 0x3C) = frameWait();
         fileUpdate(0);
-        while (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
+        while (*(u32 *)(sysWork + 0x3C) != 0) {
             padUpdate();
             sndMenuUpdate(&s, 0);
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
-            *(s32 *)(lbl_801A8D78 + 0x3C) = *(s32 *)(lbl_801A8D78 + 0x3C) - 1;
+            *(s32 *)(sysWork + 0x3C) = *(s32 *)(sysWork + 0x3C) - 1;
         }
         frameDraw();
     }
     frameLoopEnd();
     frameExit();
     drawExit();
-    return *(s32 *)(lbl_801A8D78 + 0x4C);
+    return *(s32 *)(sysWork + 0x4C);
 }
 
 /* The sound test's menu object; sndMenuUpdate runs it, sndMenuProc handles its items. */
@@ -132,10 +132,10 @@ static inline void loadBank(SoundMenu *menu, char *name, s32 bankNo, s32 kind) {
 }
 
 
-extern s32 lbl_801FEEE0;
+extern s32 movieVolume;
 
 static inline void setMovieVolume(s32 volume) {
-    lbl_801FEEE0 = volume;
+    movieVolume = volume;
 }
 
 s32 sndMenuUpdate(u8 *arg0, u32 arg1) {
@@ -158,16 +158,16 @@ s32 sndMenuUpdate(u8 *arg0, u32 arg1) {
         *(s16 *)(arg0 + 0x34) = 0;
         *(s16 *)(arg0 + 0x36) = 0;
         *(s16 *)(arg0 + 0x38) = 0;
-        *(s16 *)(arg0 + 0x3A) = lbl_801AA12C[4];
-        *(s16 *)(arg0 + 0x3C) = lbl_801AA12C[6];
-        *(s16 *)(arg0 + 0x3E) = lbl_801AA12C[5];
+        *(s16 *)(arg0 + 0x3A) = optionData[4];
+        *(s16 *)(arg0 + 0x3C) = optionData[6];
+        *(s16 *)(arg0 + 0x3E) = optionData[5];
         *(s16 *)(arg0 + 0x44) = 0;
         *(s16 *)(arg0 + 0x46) = 0;
-        *(s16 *)(arg0 + 0x42) = lbl_801FEEE0;
+        *(s16 *)(arg0 + 0x42) = movieVolume;
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
         break;
     case 1:
-        if (lbl_801A8C34[10] & 0x1000) {
+        if (padAll[10] & 0x1000) {
             sndRequest(0x300, 6, 0x7F00, 0);
             *(s32 *)(arg0 + 0x1C) = 0xF0;
             *(s32 *)(arg0 + 0x20) = 0;
@@ -180,12 +180,12 @@ s32 sndMenuUpdate(u8 *arg0, u32 arg1) {
             (*(s16 *)(arg0 + 0x46))--;
             sndBankUnload();
         }
-        lbl_801AA12C[4] = *(s16 *)(arg0 + 0x3A);
-        lbl_801AA12C[6] = *(s16 *)(arg0 + 0x3C);
-        lbl_801AA12C[5] = *(s16 *)(arg0 + 0x3E);
+        optionData[4] = *(s16 *)(arg0 + 0x3A);
+        optionData[6] = *(s16 *)(arg0 + 0x3C);
+        optionData[5] = *(s16 *)(arg0 + 0x3E);
         *(s32 *)(arg0 + 0x1C) = -1;
-        *(s32 *)(lbl_801A8D78 + 0x5C) = *(s32 *)(arg0 + 0x20);
-        *(s32 *)(lbl_801A8D78 + 0x4C) = -1;
+        *(s32 *)(sysWork + 0x5C) = *(s32 *)(arg0 + 0x20);
+        *(s32 *)(sysWork + 0x4C) = -1;
         break;
     }
     return 0;
@@ -241,12 +241,12 @@ s32 sndMenuProc(SoundMenu *menu, u16 msg) {
         break;
     case 5:
         menuAdjustValue(&menu->bgm, 0, 0xFF, 1);
-        if (lbl_801A8C34[10] & 0x100) {
+        if (padAll[10] & 0x100) {
             sndRequest(0x203, menu->bgm, 0, 0);
             sndRequest(0x200, menu->bgm, 0, 0);
             menu->bgmPaused = 0;
         }
-        if (lbl_801A8C34[10] & 0x200) {
+        if (padAll[10] & 0x200) {
             bgmStop();
             menu->bgmPaused = 0;
         }
@@ -255,7 +255,7 @@ s32 sndMenuProc(SoundMenu *menu, u16 msg) {
         dbgPrintf("BGM  PLAY  %02X\n", menu->bgm);
         break;
     case 6:
-        if (lbl_801A8C34[10] & 0x100) {
+        if (padAll[10] & 0x100) {
             switch (menu->bgmPaused) {
             case 0:
                 menu->bgmPaused = 1;
@@ -279,7 +279,7 @@ s32 sndMenuProc(SoundMenu *menu, u16 msg) {
         }
         break;
     case 7:
-        if (lbl_801A8C34[10] & 0x100) {
+        if (padAll[10] & 0x100) {
             bgmFadeOut();
         }
         break;
@@ -288,7 +288,7 @@ s32 sndMenuProc(SoundMenu *menu, u16 msg) {
         break;
     case 8:
         menuAdjustValue(&menu->bank, 0, 30, 0);
-        if (lbl_801A8C34[10] & 0x100) {
+        if (padAll[10] & 0x100) {
             while (menu->loadedBanks) {
                 menu->loadedBanks--;
                 sndBankUnload();
@@ -366,10 +366,10 @@ s32 sndMenuProc(SoundMenu *menu, u16 msg) {
         break;
     case 9:
         menuAdjustValue(&menu->sound, 0, 0xFF, 0);
-        if (lbl_801A8C34[8] & 0x100) {
+        if (padAll[8] & 0x100) {
             sndRequest(0x308, menu->sound + (menu->group << 8), 0x7F00, 0);
         }
-        if (lbl_801A8C34[10] & 0x200) {
+        if (padAll[10] & 0x200) {
             sndRequest(0x303, menu->sound + (menu->group << 8), 0x7F00, 0);
         }
         break;
@@ -378,13 +378,13 @@ s32 sndMenuProc(SoundMenu *menu, u16 msg) {
         break;
     case 10:
         menuAdjustValue(&menu->sound, 0, 0xFF, 0);
-        if (lbl_801A8C34[10] & 0x100) {
+        if (padAll[10] & 0x100) {
             sndRequest(0x306, menu->sound + (menu->group << 8), 0x7F00, 0);
         }
-        if (lbl_801A8C34[11] & 0x100) {
+        if (padAll[11] & 0x100) {
             sndRequest(0x307, menu->sound + (menu->group << 8), 0x7F00, 0);
         }
-        if (lbl_801A8C34[10] & 0x200) {
+        if (padAll[10] & 0x200) {
             sndRequest(0x303, -1, 0x7F00, 0);
         }
         break;

@@ -2,9 +2,9 @@
 #include "common.h"
 
 extern void GXBegin(int, int, int);
-extern f32 lbl_801FF3D8;
-extern f32 lbl_801FF3DC;
-extern u8 lbl_801A7DD0[][13];
+extern f32 perfGlyphW;
+extern f32 perfGlyphH;
+extern u8 perfFont[][13];
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
@@ -29,9 +29,9 @@ static inline f32 GlyphCoord163(int n) {
 
 static inline void DrawGlyphLine163(u8 a, u8 b, u8 *col, f32 px, f32 py) {
     GXBegin(0xA8, 0, 2);
-    GXPosition2f32_163(lbl_801FF3D8 * GlyphCoord163(a >> 4) + px, lbl_801FF3DC * GlyphCoord163(a & 15) + py);
+    GXPosition2f32_163(perfGlyphW * GlyphCoord163(a >> 4) + px, perfGlyphH * GlyphCoord163(a & 15) + py);
     GXColor4u8_163(col[0], col[1], col[2], col[3]);
-    GXPosition2f32_163(lbl_801FF3D8 * GlyphCoord163(b >> 4) + px, lbl_801FF3DC * GlyphCoord163(b & 15) + py);
+    GXPosition2f32_163(perfGlyphW * GlyphCoord163(b >> 4) + px, perfGlyphH * GlyphCoord163(b & 15) + py);
     GXColor4u8_163(col[0], col[1], col[2], col[3]);
 }
 
@@ -100,16 +100,16 @@ f32 DrawASCII(int ch, Col801643D8 col, f32 px, f32 py) {
         switch (ch) {
         case '.':
             GXBegin(0xB8, 0, 1);
-            GXPosition2f32_163(0.3 * lbl_801FF3D8 + px, 0.9 * lbl_801FF3DC + py);
+            GXPosition2f32_163(0.3 * perfGlyphW + px, 0.9 * perfGlyphH + py);
             GXColor4u8_163(col.r, col.g, col.b, col.a);
-            return lbl_801FF3D8;
+            return perfGlyphW;
         case ':':
             GXBegin(0xB8, 0, 2);
-            GXPosition2f32_163(0.3 * lbl_801FF3D8 + px, 0.3 * lbl_801FF3DC + py);
+            GXPosition2f32_163(0.3 * perfGlyphW + px, 0.3 * perfGlyphH + py);
             GXColor4u8_163(col.r, col.g, col.b, col.a);
-            GXPosition2f32_163(0.3 * lbl_801FF3D8 + px, 0.7 * lbl_801FF3DC + py);
+            GXPosition2f32_163(0.3 * perfGlyphW + px, 0.7 * perfGlyphH + py);
             GXColor4u8_163(col.r, col.g, col.b, col.a);
-            return lbl_801FF3D8;
+            return perfGlyphW;
         case '-': idx = 36; break;
         case '_': idx = 37; break;
         case '~': idx = 38; break;
@@ -122,33 +122,33 @@ f32 DrawASCII(int ch, Col801643D8 col, f32 px, f32 py) {
         case '+': idx = 45; break;
         case '$': idx = 46; break;
         default:
-            return lbl_801FF3D8;
+            return perfGlyphW;
         }
     }
-    g = lbl_801A7DD0[idx];
+    g = perfFont[idx];
     i = 0;
     while (i < 41 && g[i] != 0xFF) {
         u8 a = g[i++];
         u8 b = g[i++];
         DrawGlyphLine163(a, b, &col.r, px, py);
     }
-    return lbl_801FF3D8;
+    return perfGlyphW;
 }
 
-extern f32 lbl_801FF3D8;
-extern f32 lbl_801FF3DC;
-extern u8 lbl_801FF3E0;
+extern f32 perfGlyphW;
+extern f32 perfGlyphH;
+extern u8 perfLineWidth;
 void perfGraphSetup(u8 arg0, f32 farg0, f32 farg1) {
     s32 sp14[12];
-    lbl_801FF3D8 = farg0;
-    lbl_801FF3DC = farg1;
-    lbl_801FF3E0 = arg0;
+    perfGlyphW = farg0;
+    perfGlyphH = farg1;
+    perfLineWidth = arg0;
     HSD_ClearVtxDesc();
     GXSetCurrentMtx(0);
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), (s32)sp14);
     GXLoadPosMtxImm((s32)sp14, 0);
-    HSD_StateSetLineWidth(lbl_801FF3E0, 5);
-    HSD_StateSetPointSize((lbl_801FF3E0 & 0x7F) << 1, 5);
+    HSD_StateSetLineWidth(perfLineWidth, 5);
+    HSD_StateSetPointSize((perfLineWidth & 0x7F) << 1, 5);
     HSD_SetupRenderMode(0x68000002);
     GXSetVtxAttrFmt(0, 9, 0, 4, 0);
     GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);

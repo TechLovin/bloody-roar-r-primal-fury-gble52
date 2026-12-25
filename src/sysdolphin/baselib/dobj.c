@@ -19,12 +19,12 @@ typedef struct Node80139708 {
     Obj80139708 *obj;
     Obj80139708 *list;
 } Node80139708;
-extern char lbl_801A53A0[];
-extern char lbl_801A7620[];
+extern char hsdDObj[];
+extern char hsdClass[];
 void HSD_AObjRemove(void *);
 void HSD_DObjSetCurrent(s32 arg0) {
-    extern s32 lbl_801FFE4C;
-    lbl_801FFE4C = arg0;
+    extern s32 dobjCurrent;
+    dobjCurrent = arg0;
 }
 
 void HSD_DObjSetFlags(void *arg0, s32 arg1) {
@@ -180,13 +180,13 @@ void HSD_DObjRemoveAll(void **arg0) {
 void *HSD_DObjAlloc(void) {
     extern void *hsdNew();
     extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
-    extern char lbl_801A53A0[];
+    extern char hsdDObj[];
     extern M2C_UNK lbl_801FF030;
     extern M2C_UNK lbl_801FF03C;
-    extern char *lbl_801FFE48;
+    extern char *dobjDefaultClass;
     void *var_r31;
 
-    var_r31 = hsdNew(lbl_801FFE48 ? lbl_801FFE48 : lbl_801A53A0);
+    var_r31 = hsdNew(dobjDefaultClass ? dobjDefaultClass : hsdDObj);
     if (var_r31 == NULL) {
         __assert(&lbl_801FF030, 0x214, &lbl_801FF03C);
     }
@@ -224,9 +224,9 @@ void dobjCountPolygons(void *arg0, s32 *arg1, s32 *arg2) {
     }
 }
 
-extern char lbl_801A53A0[];
-extern char lbl_801A7620[];
-extern u32 lbl_801FFE48;
+extern char hsdDObj[];
+extern char hsdClass[];
+extern u32 dobjDefaultClass;
 void hsdInitClassInfo(void *, void *, void *, void *, int, int);
 void HSD_MObjRemove(void **);
 void HSD_PObjRemoveAll(void *);
@@ -260,25 +260,25 @@ void DObjRelease(void *self) {
     HSD_MObjRemove(*(void ***)((char *)self + 8));
     HSD_PObjRemoveAll(*(void **)((char *)self + 0xC));
     HSD_AObjRemove(*(void **)((char *)self + 0x10));
-    (*(void (**)(void *))(*(char **)(lbl_801A53A0 + 0x14) + 0x30))(self);
+    (*(void (**)(void *))(*(char **)(hsdDObj + 0x14) + 0x30))(self);
 }
 
-extern char lbl_801A53A0[];
-extern u32 lbl_801FFE48;
+extern char hsdDObj[];
+extern u32 dobjDefaultClass;
 void HSD_DObjDisp(void *self, int a, int b, u32 c);
 void DObjRelease(void *self);
 void DObjAmnesia(u32 self);
 void DObjAmnesia(u32 self) {
-    if (self == lbl_801FFE48) {
-        lbl_801FFE48 = 0;
+    if (self == dobjDefaultClass) {
+        dobjDefaultClass = 0;
     }
-    (*(void (**)(u32))(*(char **)(lbl_801A53A0 + 0x14) + 0x38))(self);
+    (*(void (**)(u32))(*(char **)(hsdDObj + 0x14) + 0x38))(self);
 }
 
 void DObjInfoInit(void) {
-    hsdInitClassInfo(lbl_801A53A0, lbl_801A7620, lbl_801A53A0 + 0xFC, lbl_801A53A0 + 0x114, 0x48, 0x18);
-    *(void **)(lbl_801A53A0 + 0x30) = DObjRelease;
-    *(void **)(lbl_801A53A0 + 0x38) = DObjAmnesia;
-    *(void **)(lbl_801A53A0 + 0x3C) = HSD_DObjDisp;
-    *(void **)(lbl_801A53A0 + 0x40) = DObjLoad;
+    hsdInitClassInfo(hsdDObj, hsdClass, hsdDObj + 0xFC, hsdDObj + 0x114, 0x48, 0x18);
+    *(void **)(hsdDObj + 0x30) = DObjRelease;
+    *(void **)(hsdDObj + 0x38) = DObjAmnesia;
+    *(void **)(hsdDObj + 0x3C) = HSD_DObjDisp;
+    *(void **)(hsdDObj + 0x40) = DObjLoad;
 }

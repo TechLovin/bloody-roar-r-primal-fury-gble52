@@ -8,7 +8,7 @@ typedef struct ListNode80164 {
     struct ListNode80164 *next;
     u32 *data;
 } ListNode80164;
-extern ListNode80164 *lbl_80200010;
+extern ListNode80164 *perfGraphs;
 extern ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *, void *);
 extern void perfGraphAddSorted(u32 arg0, s32 arg1);
 typedef struct Pair801648A8 { s32 cnt; s32 val; } Pair801648A8;
@@ -19,7 +19,7 @@ typedef struct Txt801648A8 {
 } Txt801648A8;
 typedef struct Obj801648A8 { void **vt; } Obj801648A8;
 typedef struct Lst801648A8 { struct Lst801648A8 *next; Obj801648A8 *obj; } Lst801648A8;
-extern u8 lbl_801FF3E8[4];
+extern u8 perfGraphBackColor[4];
 typedef struct ObjF801648A8 { struct Txt801648A8 *(*f)(void *); } ObjF801648A8;
 void HSD_Free(void *);
 void HSD_Free(void *);
@@ -33,7 +33,7 @@ void perfGraphSetup(u8 arg0, f32 farg0, f32 farg1);
 void perfGraphDrawBar(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1);
 void perfGraphAddSorted(u32 arg0, s32 arg1) {
     ListNode80164 *prev = NULL;
-    ListNode80164 *n = lbl_80200010;
+    ListNode80164 *n = perfGraphs;
     u32 *p;
     while (n != NULL) {
         u32 *d = n->data;
@@ -51,18 +51,18 @@ void perfGraphAddSorted(u32 arg0, s32 arg1) {
     if (prev != NULL) {
         HSD_SListAllocAndAppend(prev, (int)p);
     } else {
-        lbl_80200010 = HSD_SListAllocAndPrepend(lbl_80200010, p);
+        perfGraphs = HSD_SListAllocAndPrepend(perfGraphs, p);
     }
 }
 
-extern ListNode80164 *lbl_80200010;
+extern ListNode80164 *perfGraphs;
 extern void perfGraphAddSorted(u32 arg0, s32 arg1);
 void perfGraphAdd(u32 arg0) {
     perfGraphAddSorted(arg0, 0x80);
 }
 
 void perfGraphRemove(u32 arg0) {
-    ListNode80164 *n = lbl_80200010;
+    ListNode80164 *n = perfGraphs;
     ListNode80164 *prev = NULL;
     while (n != NULL) {
         u32 *d = n->data;
@@ -71,7 +71,7 @@ void perfGraphRemove(u32 arg0) {
             if (prev != NULL) {
                 prev->next = (ListNode80164 *)HSD_SListRemove((s32 *)n);
             } else {
-                lbl_80200010 = (ListNode80164 *)HSD_SListRemove((s32 *)n);
+                perfGraphs = (ListNode80164 *)HSD_SListRemove((s32 *)n);
             }
             return;
         }
@@ -129,13 +129,13 @@ void perfGraphDraw(void) {
     Lst801648A8 *l;
     y = 1.0f;
     step = y;
-    for (l = (Lst801648A8 *)lbl_80200010; l != NULL; l = l->next) {
+    for (l = (Lst801648A8 *)perfGraphs; l != NULL; l = l->next) {
         Txt801648A8 *t = ((ObjF801648A8 *)l->obj)->f(l->obj);
         for (; t != NULL; t = t->next) {
             if (first != 0) {
-                if (lbl_801FF3E8[3] != 0) {
+                if (perfGraphBackColor[3] != 0) {
                     perfGraphSetup(6, 10.0f, 10.0f);
-                    DrawRectangle(*(Col801643D8 *)lbl_801FF3E8, -10.0f, 5.0f, 620.0f, 10.0f);
+                    DrawRectangle(*(Col801643D8 *)perfGraphBackColor, -10.0f, 5.0f, 620.0f, 10.0f);
                 }
                 first = 0;
             }
@@ -145,8 +145,8 @@ void perfGraphDraw(void) {
                 if (col + n > 0x3C) {
                     y -= step;
                     col = 0;
-                    if (lbl_801FF3E8[3] != 0) {
-                        DrawRectangle(*(Col801643D8 *)lbl_801FF3E8, -10.0f, 10.0f * y - 5.0f, 620.0f, 10.0f);
+                    if (perfGraphBackColor[3] != 0) {
+                        DrawRectangle(*(Col801643D8 *)perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 10.0f);
                     }
                 }
                 perfGraphSetup(6, 10.0f, 10.0f);
@@ -159,8 +159,8 @@ void perfGraphDraw(void) {
                 f32 f;
                 if (col != 0) {
                     y = y - 0.5;
-                    if (lbl_801FF3E8[3] != 0) {
-                        DrawRectangle(*(Col801643D8 *)lbl_801FF3E8, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
+                    if (perfGraphBackColor[3] != 0) {
+                        DrawRectangle(*(Col801643D8 *)perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
                     }
                 }
                 perfGraphSetup(0x18, 10.0f, 10.0f);
@@ -177,8 +177,8 @@ void perfGraphDraw(void) {
                     s32 cnt;
                     if (col != 0) {
                         y = y - 0.5;
-                        if (lbl_801FF3E8[3] != 0) {
-                            DrawRectangle(*(Col801643D8 *)lbl_801FF3E8, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
+                        if (perfGraphBackColor[3] != 0) {
+                            DrawRectangle(*(Col801643D8 *)perfGraphBackColor, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
                         }
                     }
                     perfGraphSetup(0xC, 10.0f, 10.0f);

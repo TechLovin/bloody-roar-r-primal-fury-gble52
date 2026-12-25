@@ -2,8 +2,8 @@
 #include "common.h"
 
 extern s32 HSD_MemAlloc(s32);
-extern u16 lbl_8020005A;
-extern void *lbl_802000D8;
+extern u16 psAppSRTCount;
+extern void *psAppSRTFree;
 typedef struct PoolObj {
     struct PoolObj *next;
     s32 unk4;
@@ -43,15 +43,15 @@ s32 HSD_MemAlloc(s32 arg0);
 
 extern void HSD_Free(void *);
 s32 psRemoveGeneratorSRT(struct RcObj *);
-extern u16 lbl_80200054;
-extern u16 lbl_802000DC;
+extern u16 psAppSRTPeak;
+extern u16 psAppSRTSize;
 s32 psInitAppSRT(s32 arg0, s32 arg1) {
     s32 n = 0;
     PoolObj *p;
-    lbl_8020005A = 0;
-    lbl_80200054 = 0;
-    lbl_802000DC = arg1;
-    lbl_802000D8 = NULL;
+    psAppSRTCount = 0;
+    psAppSRTPeak = 0;
+    psAppSRTSize = arg1;
+    psAppSRTFree = NULL;
     while (n < arg0) {
         p = (PoolObj *)HSD_MemAlloc(arg1);
         if (p == NULL) {
@@ -59,34 +59,34 @@ s32 psInitAppSRT(s32 arg0, s32 arg1) {
         }
         memset(p, 0, arg1);
         n++;
-        p->next = lbl_802000D8;
-        lbl_802000D8 = p;
+        p->next = psAppSRTFree;
+        psAppSRTFree = p;
     }
     return n;
 }
 
 void psFreeAppSRT(void) {
-    PoolObj *p = lbl_802000D8;
+    PoolObj *p = psAppSRTFree;
     while (p != NULL) {
         PoolObj *next = p->next;
         HSD_Free(p);
         p = next;
     }
-    lbl_802000D8 = NULL;
+    psAppSRTFree = NULL;
 }
 
 PoolObj *psAddGeneratorAppSRT(s8 arg0, s16 arg1) {
     PoolObj *p;
     f32 v;
-    if (lbl_802000D8 == NULL) {
-        lbl_802000D8 = (void *)HSD_MemAlloc(lbl_802000DC);
-        if (lbl_802000D8 != NULL) {
-            memset(lbl_802000D8, 0, lbl_802000DC);
+    if (psAppSRTFree == NULL) {
+        psAppSRTFree = (void *)HSD_MemAlloc(psAppSRTSize);
+        if (psAppSRTFree != NULL) {
+            memset(psAppSRTFree, 0, psAppSRTSize);
         }
     }
-    p = lbl_802000D8;
+    p = psAppSRTFree;
     if (p != NULL) {
-        lbl_802000D8 = p->next;
+        psAppSRTFree = p->next;
         p->next = NULL;
         p->unk32 = 1;
         p->unk31 = 0;
@@ -99,9 +99,9 @@ PoolObj *psAddGeneratorAppSRT(s8 arg0, s16 arg1) {
         p->unkA2 = 0;
         p->unk4 = 0;
         p->unkA0 = arg1;
-        lbl_8020005A += 1;
-        if (lbl_8020005A > lbl_80200054) {
-            lbl_80200054 = lbl_8020005A;
+        psAppSRTCount += 1;
+        if (psAppSRTCount > psAppSRTPeak) {
+            psAppSRTPeak = psAppSRTCount;
         }
     }
     return p;
@@ -112,8 +112,8 @@ void psAddGeneratorAppSRT_begin(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x54) = psAddGeneratorAppSRT(arg1, M2C_FIELD(arg0, u16 *, 0x1C));
 }
 
-extern u16 lbl_8020005A;
-extern void *lbl_802000D8;
+extern u16 psAppSRTCount;
+extern void *psAppSRTFree;
 s32 psAttachParticleAppSRT(RcObj *arg0, RcObj *arg1) {
     if ((arg1 == NULL) || (arg0 == NULL) || (arg0->unk8C != NULL)) {
         return -1;
@@ -141,9 +141,9 @@ s32 psRemoveParticleAppSRT(RcObj *arg0) {
         if ((p = arg0->unk8C)->dtor != NULL) {
             p->dtor(p);
         }
-        p->next = lbl_802000D8;
-        lbl_802000D8 = p;
-        lbl_8020005A -= 1;
+        p->next = psAppSRTFree;
+        psAppSRTFree = p;
+        psAppSRTCount -= 1;
     }
     arg0->unk8C = NULL;
     return r;
@@ -163,9 +163,9 @@ s32 psRemoveGeneratorSRT(RcObj *arg0) {
         if ((p = arg0->unk54)->dtor != NULL) {
             p->dtor(p);
         }
-        p->next = lbl_802000D8;
-        lbl_802000D8 = p;
-        lbl_8020005A -= 1;
+        p->next = psAppSRTFree;
+        psAppSRTFree = p;
+        psAppSRTCount -= 1;
     }
     arg0->unk54 = NULL;
     return r;

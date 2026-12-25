@@ -16,7 +16,7 @@ typedef struct N8016 {
 typedef struct N164 { u8 pad0[3]; u8 idx; u8 pad4; u8 prio; u8 pad6[0xE]; struct N164 *link; u32 pad18; s32 val; } N164;
 typedef struct N163 { u16 id; u8 idx; u8 pad; struct N163 *next0; struct N163 *next; struct N163 *prev; } N163;
 typedef struct N162 { u16 id; u8 pad; u8 idx; int a; int b; int c; struct N162 *next; struct N162 *prev; } N162;
-extern u8 *lbl_801FFFE4;
+extern u8 *gobjGXLinkHeads;
 typedef struct N162C {
     u8 pad0[3];
     u8 b3;
@@ -26,10 +26,10 @@ typedef struct N162C {
     struct N162C *next;
     struct N162C *prev;
 } N162C;
-extern N163 **lbl_801FFFEC;
+extern N163 **gobjPLinkHeads;
 N163 *gobjFindInLink(u16 id, u8 idx) {
-    extern N163 **lbl_801FFFEC;
-    N163 *n = lbl_801FFFEC[idx];
+    extern N163 **gobjPLinkHeads;
+    N163 *n = gobjPLinkHeads[idx];
     while (n != 0) {
         if (n->id == id) {
             break;
@@ -40,12 +40,12 @@ N163 *gobjFindInLink(u16 id, u8 idx) {
 }
 
 N163 *gobjFind(u16 id) {
-    extern N163 **lbl_801FFFEC;
-    extern u8 lbl_801FFFC8;
+    extern N163 **gobjPLinkHeads;
+    extern u8 HSD_GObjLibInitData;
     s32 i;
     N163 *n;
-    for (i = 0; i <= (s32)lbl_801FFFC8; i++) {
-        n = lbl_801FFFEC[(u8)i];
+    for (i = 0; i <= (s32)HSD_GObjLibInitData; i++) {
+        n = gobjPLinkHeads[(u8)i];
         while (n) {
             if (n->id == id) {
                 return n;
@@ -70,10 +70,10 @@ void gobjSetObj(u8 *arg0, u8 arg1, s32 arg2) {
 }
 
 void gobjFreeObj(u8 *arg0) {
-    extern void **lbl_801FFFD0;
+    extern void **gobjRemoveFuncs;
     u8 idx = arg0[6];
     if (idx != 0xFF) {
-        ((void (*)(void *))lbl_801FFFD0[idx])(*(void **)(arg0 + 0x28));
+        ((void (*)(void *))gobjRemoveFuncs[idx])(*(void **)(arg0 + 0x28));
         arg0[6] = 0xFF;
         *(void **)(arg0 + 0x28) = NULL;
     }

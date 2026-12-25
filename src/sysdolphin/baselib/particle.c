@@ -58,8 +58,8 @@ typedef struct Par801657 {
     void (**u58)(void *);
 } Par801657;
 typedef struct RefObj { u8 pad[4]; u16 refs; } RefObj;
-extern u16 lbl_80200058;
-extern u16 lbl_8020005E;
+extern u16 psParticlePeak;
+extern u16 psParticleCount;
 s32 psGetParticleList(s32 arg0);
 typedef struct VT58 { s32 pad0; void (*cb)(void *); } VT58;
 typedef struct Own { u8 pad0[0x50]; s32 cnt; u8 pad54[4]; VT58 *vt; } Own;
@@ -71,11 +71,11 @@ extern void OSPanic(void *, int, void *, ...);
 /* The particle banks: reference numbers, texture groups, form groups and command lists of each. */
 s32 *lbl_801FC678[64];
 s32 lbl_801FC778[64];
-HSD_psTexGroup **lbl_801FC878[64];
-void **lbl_801FC978[64];
-s32 lbl_801FCA78[64];
-HSD_psCmdList **lbl_801FCB78[64];
-RefObj *lbl_801FCC78[8];
+HSD_psTexGroup **psTexBanks[64];
+void **psFormBanks[64];
+s32 psCmdCounts[64];
+HSD_psCmdList **psCmdBanks[64];
+RefObj *psPointJObjs[8];
 
 void psInitDataBankLoad(s32 arg0, u16 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
     if (arg4 != NULL && *arg4 != *arg2) {
@@ -83,21 +83,21 @@ void psInitDataBankLoad(s32 arg0, u16 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
     }
     lbl_801FC678[arg0] = arg3;
     lbl_801FC778[arg0] = *arg2;
-    lbl_801FC878[arg0] = (HSD_psTexGroup **)(arg2 + 1);
+    psTexBanks[arg0] = (HSD_psTexGroup **)(arg2 + 1);
     if (arg4 != NULL) {
-        lbl_801FC978[arg0] = (void **)(arg4 + 1);
+        psFormBanks[arg0] = (void **)(arg4 + 1);
     } else {
-        lbl_801FC978[arg0] = NULL;
+        psFormBanks[arg0] = NULL;
     }
     switch (*arg1) {
     case 0:
-        lbl_801FCA78[arg0] = ((s32 *)arg1)[1];
-        lbl_801FCB78[arg0] = (HSD_psCmdList **)((u8 *)arg1 + 8);
+        psCmdCounts[arg0] = ((s32 *)arg1)[1];
+        psCmdBanks[arg0] = (HSD_psCmdList **)((u8 *)arg1 + 8);
         break;
     case 0x40: case 0x41: case 0x42: case 0x43: {
         s32 a = ((s32 *)arg1)[1];
-        lbl_801FCA78[arg0] = ((s32 *)arg1)[2] + a;
-        lbl_801FCB78[arg0] = (HSD_psCmdList **)((u8 *)arg1 + 0xC - a * 4);
+        psCmdCounts[arg0] = ((s32 *)arg1)[2] + a;
+        psCmdBanks[arg0] = (HSD_psCmdList **)((u8 *)arg1 + 0xC - a * 4);
         break;
     }
     default:
@@ -214,23 +214,23 @@ void psInitDataBank(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 void psInit(s32 n) {
     extern s32 psInitParticleList(s32);
-    extern s32 lbl_80200050;
+    extern s32 psCallbackTable;
     int i;
     int j;
 
     psInitParticleList(n);
-    lbl_80200058 = lbl_8020005E = 0;
+    psParticlePeak = psParticleCount = 0;
     for (i = 0; i < 64; i++) {
-        lbl_801FCA78[i] = 0;
+        psCmdCounts[i] = 0;
         lbl_801FC778[i] = 0;
-        lbl_801FCB78[i] = NULL;
-        lbl_801FC878[i] = NULL;
-        lbl_801FC978[i] = NULL;
+        psCmdBanks[i] = NULL;
+        psTexBanks[i] = NULL;
+        psFormBanks[i] = NULL;
         lbl_801FC678[i] = NULL;
     }
-    lbl_80200050 = 0;
+    psCallbackTable = 0;
     for (j = 0; j < 8; j++) {
-        lbl_801FCC78[j] = NULL;
+        psPointJObjs[j] = NULL;
     }
 }
 
@@ -358,14 +358,14 @@ Obj801657 *psStartParticleSub(void **list, s32 linkNo, s32 bank, s32 id, s32 fla
     if (bank >= 64) {
         return NULL;
     }
-    if (id >= lbl_801FCA78[bank]) {
+    if (id >= psCmdCounts[bank]) {
         return NULL;
     }
-    cmd = lbl_801FCB78[bank][id];
+    cmd = psCmdBanks[bank][id];
     if (cmd == NULL) {
         return NULL;
     }
-    group = lbl_801FC878[bank][cmd->texGroup];
+    group = psTexBanks[bank][cmd->texGroup];
     if (group != NULL) {
         palnum = group->palnum;
     } else {
@@ -431,11 +431,11 @@ void psSetPointJObj(s32 idx, RefObj *obj) {
         return;
     }
     if (idx != 0) {
-        if (lbl_801FCC78[idx - 1] != obj) {
-            if (lbl_801FCC78[idx - 1] != NULL) {
+        if (psPointJObjs[idx - 1] != obj) {
+            if (psPointJObjs[idx - 1] != NULL) {
                 HSD_JObjUnref(obj);
             }
-            lbl_801FCC78[idx - 1] = obj;
+            psPointJObjs[idx - 1] = obj;
             if (obj != NULL) {
                 obj->refs++;
                 if (obj->refs == 0xFFFF) {
@@ -445,9 +445,9 @@ void psSetPointJObj(s32 idx, RefObj *obj) {
         }
     } else {
         for (i = 0; i < 8; i++) {
-            if (lbl_801FCC78[i] == obj) {
-                HSD_JObjUnref(lbl_801FCC78[i]);
-                lbl_801FCC78[i] = NULL;
+            if (psPointJObjs[i] == obj) {
+                HSD_JObjUnref(psPointJObjs[i]);
+                psPointJObjs[i] = NULL;
             }
         }
     }
@@ -459,13 +459,13 @@ void psSetTargetJObj(RefObj *obj, s32 idx) {
         return;
     }
     for (i = 0; i < 8; i++) {
-        if (lbl_801FCC78[i] == obj) {
-            HSD_JObjUnref(lbl_801FCC78[i]);
-            lbl_801FCC78[i] = NULL;
+        if (psPointJObjs[i] == obj) {
+            HSD_JObjUnref(psPointJObjs[i]);
+            psPointJObjs[i] = NULL;
         }
     }
     if (idx != 0) {
-        lbl_801FCC78[idx - 1] = obj;
+        psPointJObjs[idx - 1] = obj;
         if (obj != NULL) {
             obj->refs++;
             if (obj->refs == 0xFFFF) {
@@ -478,9 +478,9 @@ void psSetTargetJObj(RefObj *obj, s32 idx) {
 void psClearTargetJObjs(void) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        if (lbl_801FCC78[i] != NULL) {
-            HSD_JObjUnref(lbl_801FCC78[i]);
-            lbl_801FCC78[i] = NULL;
+        if (psPointJObjs[i] != NULL) {
+            HSD_JObjUnref(psPointJObjs[i]);
+            psPointJObjs[i] = NULL;
         }
     }
 }
@@ -488,7 +488,7 @@ void psClearTargetJObjs(void) {
 void psClearPointJObj(u8 *arg0) {
     u32 flags = *(u32 *)(arg0 + 4);
     if (flags & 0x8000) {
-        RefObj **slot = (RefObj **)((u8 *)lbl_801FCC78 + ((flags >> 10) & 0x1C));
+        RefObj **slot = (RefObj **)((u8 *)psPointJObjs + ((flags >> 10) & 0x1C));
         if (*slot != NULL) {
             HSD_JObjUnref(*slot);
             *slot = NULL;

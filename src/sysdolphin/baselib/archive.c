@@ -299,7 +299,7 @@ void archiveLoadDefault(void) {
     archiveLoadFile();
 }
 
-static char lbl_801FB618[0x400];
+static char archiveExternName[0x400];
 static char lbl_801FBA18[0x400];
 void strcpy();
 char *strchr(const char *, int);
@@ -322,20 +322,20 @@ void archiveLoadExterns(Pool9100 *arg0, Pool9100 *head, CreateArchiveFn create, 
     for (i = 0; i < arg0->f10; i++) {
         name = pool_name9100(arg0, i);
         if (name != 0) {
-            strcpy(lbl_801FB618, name);
-            c = strchr(lbl_801FB618, ':');
+            strcpy(archiveExternName, name);
+            c = strchr(archiveExternName, ':');
             if (c != NULL) {
                 *c = 0;
             }
             prev = NULL;
             for (cur = head; cur != NULL; cur = cur->next) {
-                if (strcmp(cur->name, (s32)lbl_801FB618) == 0) {
+                if (strcmp(cur->name, (s32)archiveExternName) == 0) {
                     break;
                 }
                 prev = cur;
             }
             if (cur == NULL) {
-                n = create(lbl_801FB618, ctx);
+                n = create(archiveExternName, ctx);
                 if (n != NULL) {
                     n->next = NULL;
                     if (prev != NULL) {

@@ -10,16 +10,16 @@ typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 fie
 void playerLeave();
 s32 sndRequest(s32, s32, s32, s32);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
-extern GSt lbl_801AAFF8;
+extern GSt gameWork;
 void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA1F8[];
+extern u8 sysWork[];
+extern s16 optionData[];
+extern s16 pauseState[];
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
 typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
-extern s16 lbl_801AA188[];
+extern s16 dbgOptions[];
 void *memset(void *, int, unsigned long);
 s32 assetSetDefaultFlags(s32 arg0);
 
@@ -39,8 +39,8 @@ void chrEndBeast(u8 *p, s32 a, s32 b);
 void fn_80021D74(void *unused, s32 unused2);
 void recordEndGame(void *arg0, s32 arg1);
 void recordAddUse(void *arg, s32 b);
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA188[];
+extern s16 optionData[];
+extern s16 dbgOptions[];
 void cmdSetScript(void *arg0, s32 arg1);
 void cmdUpdate(void *arg0, int arg1);
 void *cpuCreate(s32 *arg0);
@@ -61,7 +61,7 @@ s32 opponentsAreFinished(void);
 s32 gameCountPlayers(s32 arg0);
 s32 gameCountContinue(s32 unused);
 typedef struct PadInput8003B800 { u8 pad0[0x28]; u32 f28; u8 pad2C[0x14]; } PadInput8003B800;
-extern PadInput8003B800 lbl_801A8C74[];
+extern PadInput8003B800 padStates[];
 typedef struct Player8003B800 { u16 f0; s16 f2; s16 f4; s16 f6; s32 f8; s32 fc; s32 f10; s32 f14; s32 f18; u8 pad1C[0x154]; } Player8003B800;
 typedef struct Game8003B800 { s32 f0; u8 pad4[8]; s32 fC; s32 f10; u8 pad14[0x90]; Player8003B800 players[4]; } Game8003B800;
 s32 gameCountJoined(s32 arg0);
@@ -147,7 +147,7 @@ void playerDrawWins(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u16 flags = arg0[0];
     if (!(flags & 0x20)) {
         if (!(flags & 4)) {
-            if (lbl_801AAFF8.f10 == 2) {
+            if (gameWork.f10 == 2) {
                 textPutFlagsOr(1);
                 textPutColor(0xFF8020FF);
                 textPutSize(0xE, 0xE);
@@ -181,8 +181,8 @@ void playerDrawWins(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 void playerDrawStage(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     char buf[256];
     char *str = lbl_8017ED68;
-    s32 n = ((s32 *)&lbl_801AAFF8)[0x12] + 1;
-    u8 *p = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x664);
+    s32 n = ((s32 *)&gameWork)[0x12] + 1;
+    u8 *p = *(u8 **)((u8 *)&gameWork + 0x664);
     s32 st;
     if (p == NULL) {
         return;
@@ -208,7 +208,7 @@ void playerDrawStage(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     case 12:
         return;
     }
-    switch (lbl_801AAFF8.f10) {
+    switch (gameWork.f10) {
     case 2:
     case 6:
     case 9:
@@ -272,23 +272,23 @@ void playerDrawTime(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (*arg0 & 0x20) {
         return;
     }
-    if (((s32 *)&lbl_801AAFF8)[3] == 6) {
+    if (((s32 *)&gameWork)[3] == 6) {
         return;
     }
     playerDrawStage(arg0, arg1, arg2, 0);
     if (opponentIsSpecial()) {
         return;
     }
-    if (lbl_801AAFF8.f10 == 2) {
+    if (gameWork.f10 == 2) {
         return;
     }
-    if (lbl_801AAFF8.f10 == 5) {
+    if (gameWork.f10 == 5) {
         return;
     }
-    if (lbl_801AAFF8.f10 == 9) {
+    if (gameWork.f10 == 9) {
         return;
     }
-    p = *(u8 **)((u8 *)&lbl_801AAFF8 + 0x664);
+    p = *(u8 **)((u8 *)&gameWork + 0x664);
     if (p == NULL) {
         return;
     }
@@ -338,7 +338,7 @@ void playerDrawTime(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 #pragma opt_common_subs off
 void playerDrawStatus(void *arg0, int arg1, int arg2) {
     char *f = lbl_8017ED68;
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     char buf2[0x100];
     char buf[0x100];
     s32 x, y;
@@ -346,7 +346,7 @@ void playerDrawStatus(void *arg0, int arg1, int arg2) {
     s32 n;
     s32 late;
     s32 mode;
-    if (g[5] != 0 && lbl_801AA1F8[0] != 0xF) {
+    if (g[5] != 0 && pauseState[0] != 0xF) {
     if (*(s16 *)((char *)arg0 + 4) == 0) { x = 0x18; y = 0x1c; } else { x = 0x178; y = 0x1c; }
     mode = *(s16 *)((char *)arg0 + 6);
     if (arg1 != 0) {
@@ -452,7 +452,7 @@ void playerDrawStatus(void *arg0, int arg1, int arg2) {
 
 void playerJoin(void *arg0, int arg1) {
     char *p = arg0;
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     if (*(s16 *)(p + 6) != 2) {
         fn_80021D74(arg0, 0);
         *(u16 *)p |= 2;
@@ -478,7 +478,7 @@ void playerJoin(void *arg0, int arg1) {
 void cpuAddLevel(s32, s32);
 void playerContinue(void *arg0, s32 arg1) {
     char *p = arg0;
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     if (*(s16 *)(p + 6) != 2) {
         s32 t;
         fn_80021D74(arg0, 1);
@@ -514,17 +514,17 @@ void gameGotoGameOver(s32);
 void playerLose(s32 arg0, s32 arg1) {
     s32 r;
     s16 st = *(s16 *)(arg0 + 6);
-    GSt *g = &lbl_801AAFF8;
+    GSt *g = &gameWork;
     if (st != 0 && st != 3) {
         switch (g->f10) {
         case 2:
             r = rankingFind((void *)arg0, 1);
-            if (*(s8 *)lbl_801AA12C == 0) {
+            if (*(s8 *)optionData == 0) {
                 if (r >= 0) {
                     rankingInsert(r, arg0, &lbl_801FE108, 1);
                 }
             } else if (r >= 0) {
-                rankingInsert(r, arg0, lbl_801AA12C, 1);
+                rankingInsert(r, arg0, optionData, 1);
             }
             /* fallthrough */
         case 6:
@@ -595,7 +595,7 @@ void playerLeave(void *arg0, s32 arg1) {
 }
 
 void playerDraw(void *arg0, int arg1) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     s32 pad[2];
     if (*(u16 *)arg0 & 1) {
         if ((g[0] & 1) || ((*(s16 *)((char *)arg0 + 6) != 3) && (gameCountContinue(0) == 1)) || (opponentIsSpecial() != 0) || (opponentsAreFinished() != 0)) {
@@ -607,7 +607,7 @@ void playerDraw(void *arg0, int arg1) {
 }
 
 void playerUpdate(Player8003B800 *p) {
-    Game8003B800 *g = (Game8003B800 *)&lbl_801AAFF8;
+    Game8003B800 *g = (Game8003B800 *)&gameWork;
     s32 idx = p->f4;
     u16 fl;
 
@@ -626,19 +626,19 @@ void playerUpdate(Player8003B800 *p) {
         if (gameCountContinue(0) == 1) {
             return;
         }
-        if (lbl_801AA1F8[0] != 0) {
+        if (pauseState[0] != 0) {
             return;
         }
         if (g->f0 & 1) {
             return;
         }
         if (g->fC == 0) {
-            if (!(lbl_801A8C74[idx].f28 & 0x1100)) {
+            if (!(padStates[idx].f28 & 0x1100)) {
                 return;
             }
-            gameApplyOptions((u8 *)lbl_801AA12C);
+            gameApplyOptions((u8 *)optionData);
         } else {
-            if (!(lbl_801A8C74[idx].f28 & 0x1000)) {
+            if (!(padStates[idx].f28 & 0x1000)) {
                 return;
             }
         }
@@ -683,7 +683,7 @@ void playerUpdate(Player8003B800 *p) {
             break;
         case 13:
             gameEnd(0);
-            *(s32 *)(lbl_801A8D78 + 0x44) = 5;
+            *(s32 *)(sysWork + 0x44) = 5;
             break;
         case 0:
         case 1:
@@ -717,13 +717,13 @@ void playerUpdate(Player8003B800 *p) {
         if (p->f18 < 0) {
             break;
         }
-        if (lbl_801AA1F8[0] != 0) {
+        if (pauseState[0] != 0) {
             break;
         }
         if (g->f0 & 1) {
             break;
         }
-        fl = lbl_801A8C74[idx].f28;
+        fl = padStates[idx].f28;
         if (fl & 0x100) {
             p->f18 = p->f18 / 0x72 * 0x72;
         }
@@ -837,7 +837,7 @@ void *chrCreateForPlayer(s16 *arg0, s32 arg1) {
     }
     r31 = *(u8 **)(*(u8 **)(r30 + 0x18) + 0x50);
     memset(r31, 0, 0x82C);
-    ((u8 **)((u8 *)&lbl_801AAFF8 + 0x668))[arg0[2]] = r31;
+    ((u8 **)((u8 *)&gameWork + 0x668))[arg0[2]] = r31;
     *(u8 **)((u8 *)arg0 + 0x28) = r31;
     chrInitWork(r31, arg0, r30, arg1);
     return r30;
@@ -877,7 +877,7 @@ void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 
     }
     r24 = *(u8 **)(*(u8 **)(r23 + 0x18) + 0x50);
     memset(r24, 0, 0x82C);
-    ((u8 **)((u8 *)&lbl_801AAFF8 + 0x668))[arg0] = r24;
+    ((u8 **)((u8 *)&gameWork + 0x668))[arg0] = r24;
     chrInitWork(r24, 0, r23, 0);
     *(s32 *)(r24 + 4) = arg0;
     *(s32 *)(r24 + 0xC) = arg6;
@@ -921,8 +921,8 @@ void chrInitRound(u8 *p, s32 arg1) {
         cmdSetScript(p, 0);
         cmdSetList(p, 0);
         *(s32 *)(p + 0x24) = 0;
-        if (lbl_801AAFF8.f10 == 8 || lbl_801AAFF8.f10 == 9) {
-            *(s32 *)(p + 0x24) = ((s32 *)((u8 *)&lbl_801AAFF8 + 0x104))[*(s32 *)(p + 4) * 0x5C];
+        if (gameWork.f10 == 8 || gameWork.f10 == 9) {
+            *(s32 *)(p + 0x24) = ((s32 *)((u8 *)&gameWork + 0x104))[*(s32 *)(p + 4) * 0x5C];
         }
     }
     moveInit(p, arg1);
@@ -931,7 +931,7 @@ void chrInitRound(u8 *p, s32 arg1) {
     } else {
         chrSetForm(p, -1);
     }
-    if (*(s32 *)(p + 0x24) + 1 >= *(s32 *)((u8 *)&lbl_801AAFF8 + 0x58)) {
+    if (*(s32 *)(p + 0x24) + 1 >= *(s32 *)((u8 *)&gameWork + 0x58)) {
         *(u32 *)p |= 0x4000;
     }
     *(f32 *)(p + 0x110) = 0.0f;
@@ -1029,10 +1029,10 @@ void chrUpdateModel(void *p, s32 arg1) {
         *arg0->unk108 &= ~1;
         var_r4 = 0;
         switch (arg0->unk4) {
-        case 0: var_r4 = lbl_801AA188[0x14 / 2]; break;
-        case 1: var_r4 = lbl_801AA188[0x16 / 2]; break;
-        case 2: var_r4 = lbl_801AA188[0x18 / 2]; break;
-        case 3: var_r4 = lbl_801AA188[0x1A / 2]; break;
+        case 0: var_r4 = dbgOptions[0x14 / 2]; break;
+        case 1: var_r4 = dbgOptions[0x16 / 2]; break;
+        case 2: var_r4 = dbgOptions[0x18 / 2]; break;
+        case 3: var_r4 = dbgOptions[0x1A / 2]; break;
         }
         if (!(var_r4 & 1)) {
             *arg0->unk108 |= 1;

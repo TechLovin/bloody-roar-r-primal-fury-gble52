@@ -40,9 +40,9 @@ static inline s32 isCurrent80026(St80026 *s, u8 *arg0) {
 typedef struct EntryList80026 { s32 pad[6]; s32 n; s32 pad2; u32 a[1]; } EntryList80026;
 
 static inline s32 searchEntry80026(St80026 *s, u32 *arg0) {
-    extern s32 lbl_801FDE9C;
+    extern s32 editFoundIndex;
     s32 i;
-    if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
+    if (editFoundIndex >= 0 && (s->fC & 2)) {
         s->fC |= 4;
         for (i = 0; i < s->f18; i++) {
             if ((u32)s->w[0][i] == (u32)arg0) {
@@ -67,12 +67,12 @@ static inline void appendText80026(St80026 *s, char *buf) {
 
 s32 taskSendAll(s32 n);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
-extern GSt lbl_801AAFF8;
-extern u32 lbl_801A8C34[];
+extern GSt gameWork;
+extern u32 padAll[];
 extern void strcpy(void *, u32 *);
 extern s32 strlen(const char *);
 extern s32 dbgPrintf(const char *, ...);
-extern u8 lbl_801A8D78[];
+extern u8 sysWork[];
 u8 frameWait(void);
 void frameDraw(void);
 s32 taskSendAll(s32 arg0);
@@ -85,7 +85,7 @@ void padUpdate(void);
 s32 chrGetAttackFlagName(s32 arg0);
 typedef EntryList80026 Set80026;
 
-/* debug parameter editor state (lbl_801AB6B0) */
+/* debug parameter editor state (editWork) */
 typedef St80026 EditState;
 static EditState editState;
 
@@ -108,9 +108,9 @@ static inline s32 stateIsPlayerSelected(EditState *s, u8 *p) {
 }
 
 static inline s32 stateFindEntry(EditState *s, u32 *arg0) {
-    extern s32 lbl_801FDE9C;
+    extern s32 editFoundIndex;
     s32 i;
-    if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
+    if (editFoundIndex >= 0 && (s->fC & 2)) {
         s->fC |= 4;
         for (i = 0; i < s->f18; i++) {
             if ((u32)editState.w[0][i] == (u32)arg0) {
@@ -222,7 +222,7 @@ static inline void packHalves2(u32 *entry, s32 *v) {
     entry[0] = (v[0] << 16) | (u16)v[1];
 }
 
-extern St80026 lbl_801AB6B0;
+extern St80026 editWork;
 void editWaitFrames(void);
 s32 editAddKey(u32 arg0) {
     EditState *s = &editState;
@@ -250,7 +250,7 @@ s32 editAddKey(u32 arg0) {
 
 void editCheckAction(void) {
     EditState *s = &editState;
-    Ent80026 *p = ((Ent80026 **)((char *)&lbl_801AAFF8 + 0x668))[s->f8];
+    Ent80026 *p = ((Ent80026 **)((char *)&gameWork + 0x668))[s->f8];
     if ((s->fC & 0x40) && p != NULL && s->f14 != p->f21C) {
         s->fC &= ~0x40;
     }
@@ -260,7 +260,7 @@ void editCheckAction(void) {
 #pragma dont_inline on
 void editBeginAction(void) {
     EditState *s = &editState;
-    Ent80026 *p = ((Ent80026 **)((char *)&lbl_801AAFF8 + 0x668))[s->f8];
+    Ent80026 *p = ((Ent80026 **)((char *)&gameWork + 0x668))[s->f8];
     if (s->fC & 0x81) {
         if ((s->fC & 0x20) && (s->fC & 0x40) && s->f10 != p->f230) {
             s->fC &= ~0x40;
@@ -278,9 +278,9 @@ void editBeginAction(void) {
 #pragma pop
 
 void editWaitFrames(void) {
-    extern St80026 lbl_801AB6B0;
+    extern St80026 editWork;
     extern void frameWait();
-    St80026 *s = &lbl_801AB6B0;
+    St80026 *s = &editWork;
     while (s->f520 < 0) {
         s->f520++;
         frameDraw();
@@ -290,9 +290,9 @@ void editWaitFrames(void) {
 }
 
 void editPrintText(s32 arg0) {
-    extern St80026 lbl_801AB6B0;
+    extern St80026 editWork;
     extern s32 lbl_801FDE98;
-    St80026 *s = &lbl_801AB6B0;
+    St80026 *s = &editWork;
     if ((s->fC & 0x30) && s->f524 != NULL) {
         s32 i;
         u8 c;
@@ -318,26 +318,26 @@ void editPrintText(s32 arg0) {
 }
 
 void fn_80026594(void) {
-    extern St80026 lbl_801AB6B0;
-    extern s32 lbl_801FDE9C;
-    St80026 *p = &lbl_801AB6B0;
+    extern St80026 editWork;
+    extern s32 editFoundIndex;
+    St80026 *p = &editWork;
     if ((p->fC & 1) && p->f10 >= 0) {
-        lbl_801FDE9C = -1;
+        editFoundIndex = -1;
         return;
     }
     if (((s32 *)p)[3] & 0x80) {
-        lbl_801FDE9C = -1;
+        editFoundIndex = -1;
         return;
     }
-    lbl_801FDE9C = -1;
+    editFoundIndex = -1;
 }
 
 void editLeave(s32 arg0) {
-    extern s32 lbl_801FDE9C;
+    extern s32 editFoundIndex;
     EditState *s = &editState;
     u32 i;
 
-    if (!(s->fC & 0x40) && lbl_801FDE9C >= 0 && (s->fC & 2) && (s->fC & 4) && arg0 != 0) {
+    if (!(s->fC & 0x40) && editFoundIndex >= 0 && (s->fC & 2) && (s->fC & 4) && arg0 != 0) {
         s->f10 = -1;
         s->fC &= ~0x8F;
         s->f18 = 0;
@@ -385,10 +385,10 @@ static inline void editAppendText(char *buf) {
 }
 
 static inline s32 editFindEntry(u32 *entry) {
-    extern s32 lbl_801FDE9C;
+    extern s32 editFoundIndex;
     EditState *s = &editState;
     s32 i;
-    if (lbl_801FDE9C >= 0 && (s->fC & 2)) {
+    if (editFoundIndex >= 0 && (s->fC & 2)) {
         s->fC |= 4;
         for (i = 0; i < s->f18; i++) {
             if ((u32)s->w[0][i] == (u32)entry) {
@@ -457,13 +457,13 @@ void editAtkTouch(u8 *arg0, s32 arg1, u32 *arg2) {
             sel = 0;
             e = editEntryBase(arg2);
             orig = packAtkTouch(a, b);
-            while (chk80029284(s, &lbl_801A8C34[10])) {
+            while (chk80029284(s, &padAll[10])) {
                 dbgSetPos(0x10, 0x60, 0);
                 dbgSetCharSize(9.0f, 12.0f);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                if (lbl_801A8C34[9] & 0x100) {
-                    if (lbl_801A8C34[8] & 3) {
-                        if (lbl_801A8C34[8] & 1) {
+                if (padAll[9] & 0x100) {
+                    if (padAll[8] & 3) {
+                        if (padAll[8] & 1) {
                             if (sel) {
                                 b--;
                             } else {
@@ -479,9 +479,9 @@ void editAtkTouch(u8 *arg0, s32 arg1, u32 *arg2) {
                         arg2[1] = packAtkTouch(a, b);
                         e[0x420] |= 1;
                     }
-                } else if (lbl_801A8C34[10] & 3) {
+                } else if (padAll[10] & 3) {
                     sel ^= 1;
-                } else if (lbl_801A8C34[10] & 0x800) {
+                } else if (padAll[10] & 0x800) {
                     arg2[1] = orig;
                     a = a0;
                     b = b0;
@@ -557,13 +557,13 @@ void editAtkTouchOfs(u8 *arg0, void *arg1, u32 *arg2) {
             copyValues5(orig, v);
             sel = 0;
             e = editAddEntry(arg2);
-            while (chk80029284(s, &lbl_801A8C34[10])) {
+            while (chk80029284(s, &padAll[10])) {
                 dbgSetPos(0x10, 0x60, 0);
                 dbgSetCharSize(lbl_80200420, lbl_80200424);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                if (lbl_801A8C34[9] & 0x100) {
-                    if (lbl_801A8C34[8] & 3) {
-                        if (lbl_801A8C34[8] & 1) {
+                if (padAll[9] & 0x100) {
+                    if (padAll[8] & 3) {
+                        if (padAll[8] & 1) {
                             vp[sel]--;
                         } else {
                             vp[sel]++;
@@ -571,17 +571,17 @@ void editAtkTouchOfs(u8 *arg0, void *arg1, u32 *arg2) {
                         packValues5(arg2, v);
                         e[0x420] |= 1;
                     }
-                } else if (lbl_801A8C34[10] & 1) {
+                } else if (padAll[10] & 1) {
                     sel--;
                     if (sel < 0) {
                         sel = 4;
                     }
-                } else if (lbl_801A8C34[10] & 2) {
+                } else if (padAll[10] & 2) {
                     sel++;
                     if (sel >= 5) {
                         sel = 0;
                     }
-                } else if (lbl_801A8C34[10] & 0x800) {
+                } else if (padAll[10] & 0x800) {
                     copyValues5(v, orig);
                     packValues5(arg2, v);
                     e[0x420] &= ~1;
@@ -679,14 +679,14 @@ void editAtkTime(u8 *arg0, void *arg1, u32 *arg2) {
             sel = 0;
             e = editAddEntry(arg2);
             orig = packHalves(a - 1, b - 1);
-            in10 = &lbl_801A8C34[10];
+            in10 = &padAll[10];
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
                 dbgSetCharSize(lbl_80200420, lbl_80200424);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                if (lbl_801A8C34[9] & 0x100) {
-                    if (lbl_801A8C34[8] & 3) {
-                        if (lbl_801A8C34[8] & 1) {
+                if (padAll[9] & 0x100) {
+                    if (padAll[8] & 3) {
+                        if (padAll[8] & 1) {
                             if (sel) {
                                 b--;
                             } else {
@@ -828,7 +828,7 @@ void editAtkPow(u8 *arg0, void *arg1, FrameCmd *cmd) {
             r = editAddIndex((u32 *)cmd);
             orig = packHalves(a, b);
             e = editEntryAt(r);
-            in10 = &lbl_801A8C34[10];
+            in10 = &padAll[10];
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
                 dbgSetCharSize(lbl_80200420, lbl_80200424);
@@ -838,12 +838,12 @@ void editAtkPow(u8 *arg0, void *arg1, FrameCmd *cmd) {
                     a = a0;
                     b = b0;
                     e[0x420] &= ~1;
-                } else if (kind == 0 && a0 != b0 && !(lbl_801A8C34[9] & 0x100)) {
+                } else if (kind == 0 && a0 != b0 && !(padAll[9] & 0x100)) {
                     if (*in10 & 3) {
                         sel ^= 1;
                     }
-                } else if (lbl_801A8C34[8] & 3) {
-                    if (lbl_801A8C34[8] & 1) {
+                } else if (padAll[8] & 3) {
+                    if (padAll[8] & 1) {
                         if (sel) {
                             b--;
                         } else {
@@ -988,14 +988,14 @@ void editSetCamRot(u8 *arg0, void *arg1, f32 *arg2) {
             copyFloats3Both(orig, v, arg2);
             sel = 0;
             e = editEntryBase((u32 *)arg2);
-            in10 = &lbl_801A8C34[10];
+            in10 = &padAll[10];
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
                 dbgSetCharSize(lbl_80200420, lbl_80200424);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                if (lbl_801A8C34[9] & 0x100) {
-                    if (lbl_801A8C34[8] & 3) {
-                        if (lbl_801A8C34[8] & 1) {
+                if (padAll[9] & 0x100) {
+                    if (padAll[8] & 3) {
+                        if (padAll[8] & 1) {
                             vp[sel] -= 1.0f;
                         } else {
                             vp[sel] += 1.0f;
@@ -1096,14 +1096,14 @@ void editSetTarRot(u8 *arg0, void *arg1, f32 *arg2) {
             copyFloats3Both(orig, v, arg2);
             sel = 0;
             e = editEntryBase((u32 *)arg2);
-            in10 = &lbl_801A8C34[10];
+            in10 = &padAll[10];
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
                 dbgSetCharSize(lbl_80200420, lbl_80200424);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                if (lbl_801A8C34[9] & 0x100) {
-                    if (lbl_801A8C34[8] & 3) {
-                        if (lbl_801A8C34[8] & 1) {
+                if (padAll[9] & 0x100) {
+                    if (padAll[8] & 3) {
+                        if (padAll[8] & 1) {
                             vp[sel] -= 1.0f;
                         } else {
                             vp[sel] += 1.0f;
@@ -1205,14 +1205,14 @@ void editMoveCam(u8 *arg0, void *arg1, u32 *arg2) {
             copyValues4(orig, v);
             sel = 0;
             e = editAddEntry(arg2);
-            in10 = &lbl_801A8C34[10];
+            in10 = &padAll[10];
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
                 dbgSetCharSize(lbl_80200420, lbl_80200424);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                if (lbl_801A8C34[9] & 0x100) {
-                    if (lbl_801A8C34[8] & 3) {
-                        if (lbl_801A8C34[8] & 1) {
+                if (padAll[9] & 0x100) {
+                    if (padAll[8] & 3) {
+                        if (padAll[8] & 1) {
                             vp[sel]--;
                         } else {
                             vp[sel]++;
@@ -1315,14 +1315,14 @@ void editMoveTar(u8 *arg0, void *arg1, u32 *arg2) {
             copyValues4(orig, v);
             sel = 0;
             e = editAddEntry(arg2);
-            in10 = &lbl_801A8C34[10];
+            in10 = &padAll[10];
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
                 dbgSetCharSize(lbl_80200420, lbl_80200424);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                if (lbl_801A8C34[9] & 0x100) {
-                    if (lbl_801A8C34[8] & 3) {
-                        if (lbl_801A8C34[8] & 1) {
+                if (padAll[9] & 0x100) {
+                    if (padAll[8] & 3) {
+                        if (padAll[8] & 1) {
                             vp[sel]--;
                         } else {
                             vp[sel]++;
@@ -1425,14 +1425,14 @@ void editReversal(u8 *arg0, void *arg1, u32 *arg2) {
             copyValues2(orig, v);
             sel = 0;
             e = editAddEntry(arg2);
-            in10 = &lbl_801A8C34[10];
+            in10 = &padAll[10];
             while (chk80029284(s, in10)) {
                 dbgSetPos(0x10, 0x60, 0);
                 dbgSetCharSize(lbl_80200420, lbl_80200424);
                 dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-                if (lbl_801A8C34[9] & 0x100) {
-                    if (lbl_801A8C34[8] & 3) {
-                        if (lbl_801A8C34[8] & 1) {
+                if (padAll[9] & 0x100) {
+                    if (padAll[8] & 3) {
+                        if (padAll[8] & 1) {
                             vp[sel]--;
                         } else {
                             vp[sel]++;
@@ -1798,16 +1798,16 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
         sel = 0;
         orig = mask;
         idx = editAddIndex(arg3);
-        while (chk80029284(s, &lbl_801A8C34[10])) {
+        while (chk80029284(s, &padAll[10])) {
             dbgSetPos(0x10, 0x60, 0);
             dbgSetCharSize(lbl_80200420, lbl_80200424);
             dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-            if (lbl_801A8C34[8] & 8) {
+            if (padAll[8] & 8) {
                 sel -= 8;
                 if (sel < 0) {
                     sel += 32;
                 }
-            } else if (lbl_801A8C34[8] & 4) {
+            } else if (padAll[8] & 4) {
                 sel += 8;
                 if (sel >= 32) {
                     sel -= 32;
@@ -1815,11 +1815,11 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
             } else {
                 padAdjustWrapH(&sel, 1, 32);
             }
-            if (lbl_801A8C34[10] & 0x100) {
+            if (padAll[10] & 0x100) {
                 mask ^= 1 << sel;
                 *arg0 = mask;
                 editState.b[0][idx] |= 1;
-            } else if (lbl_801A8C34[10] & 0x800) {
+            } else if (padAll[10] & 0x800) {
                 *arg0 = orig;
                 mask = orig;
                 editState.b[0][idx] &= ~1;
@@ -1927,15 +1927,15 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
 
 extern s32 taskSendAll(s32);
 void fxSendClear(void) {
-    *(s32 *)(lbl_801A8D78 + 0x58) = 0x3E9;
+    *(s32 *)(sysWork + 0x58) = 0x3E9;
     taskSendAll(0x800);
 }
 
 void fxSendBeastEnd(u8 *arg0) {
     s32 modelGetMappedJointMtx(void *, void *, s32);
-    *(void **)(lbl_801A8D78 + 0x860) = arg0;
-    *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
-    *(s32 *)(lbl_801A8D78 + 0x54) = 0;
-    *(s32 *)(lbl_801A8D78 + 0x58) = 0x10;
+    *(void **)(sysWork + 0x860) = arg0;
+    *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
+    *(s32 *)(sysWork + 0x54) = 0;
+    *(s32 *)(sysWork + 0x58) = 0x10;
     taskSendList(0x10, 0x800, 1);
 }

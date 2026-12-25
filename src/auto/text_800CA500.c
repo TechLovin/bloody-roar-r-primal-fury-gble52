@@ -144,10 +144,10 @@ extern void PSMTXRotTrig(f32 (*m)[4], char axis, f32 sinA, f32 cosA);
 extern f32 lbl_80201404;
 
 /* sine table lookup, lbl_80201404 = 65536 / 360 */
-#define FX_SIN(angle) (lbl_801FF46C[(((angle) + 2) >> 2) & 0x3FFF])
-#define FX_COS(angle) (lbl_801FF46C[((((angle) + 2) >> 2) + 0x1000) & 0x3FFF])
+#define FX_SIN(angle) (sinTable[(((angle) + 2) >> 2) & 0x3FFF])
+#define FX_COS(angle) (sinTable[((((angle) + 2) >> 2) + 0x1000) & 0x3FFF])
 
-extern f32 *lbl_801FF46C;
+extern f32 *sinTable;
 static inline void fx_mtx_rot(f32 deg, f32 (*m)[4], char axis) {
     s32 angle = lbl_80201404 * deg;
     PSMTXRotTrig(m, axis, FX_SIN(angle), FX_COS(angle));
@@ -166,23 +166,23 @@ typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
 typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 typedef struct AllocNode { struct AllocNode *next; struct AllocNode *prev; s32 unk8; s32 unkC; } AllocNode;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-extern char lbl_801AA480[];
+extern char btlHitWork[];
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
-extern GSt lbl_801AAFF8;
+extern GSt gameWork;
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern u32 lbl_801A8C34[];
-extern f32 *lbl_801FF46C;
+extern u32 padAll[];
+extern f32 *sinTable;
 extern s32 dbgPrintf(const char *, ...);
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA1F8[];
+extern u8 sysWork[];
+extern s16 optionData[];
+extern s16 pauseState[];
 extern void PSMTXIdentity(void *);
 extern void PSMTXCopy(void *, void *);
 s32 mathAtan2(f32 x, f32 y);
 void vecFromAngles(f32 *out, s32 x, s32 y);
-extern f32 *lbl_801FF46C;
-extern f32 *lbl_801FF46C;
-extern s16 lbl_801AA188[];
+extern f32 *sinTable;
+extern f32 *sinTable;
+extern s16 dbgOptions[];
 void *memset(void *, int, unsigned long);
 s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
 void taskRun(void *arg0);
@@ -199,10 +199,10 @@ f32 colFindDeepest(LstHead *arg0, void *arg1);
 void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
 s32 colTestSet(void *list_, s32 arg1, s32 *a2);
 void *memcpy(void *, const void *, unsigned long);
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA188[];
+extern s16 optionData[];
+extern s16 dbgOptions[];
 void *memcpy(void *, const void *, unsigned long);
-extern u8 lbl_801A8C74[];
+extern u8 padStates[];
 extern void *memset(void *, int, u32);
 void hitGetCenter(u8 *arg0, f32 *arg1);
 void chrEnableCollision(u8 *arg0, s32 arg1);
@@ -219,7 +219,7 @@ extern u32 HSD_Rand();
 f32 PSVECMag(void *);
 extern s32 camGetCObj();
 s32 camGetCObj();
-extern u8 lbl_801AA0EC[];
+extern u8 videoConfig[];
 extern void modelGXProc(void *, u32);
 extern void mtxFromYDir(f32 *, f32 *);
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
@@ -227,7 +227,7 @@ extern void taskDelete();
 extern void PSMTXMultVec(void *, f32 *, f32 *);
 void taskRun();
 void taskRun(void);
-extern char lbl_801AA480[];
+extern char btlHitWork[];
 void mtxFromYDir(f32 *arg0, f32 *arg1);
 void mtxFromAxisDir(f32 *arg0, s32 arg1, f32 *arg2);
 s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
@@ -242,9 +242,9 @@ u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void *memcpy(void *, const void *, u32);
     extern char fxTask[];
     extern char lbl_8019A940[];
-    extern s32 **lbl_801FF844;
-    extern s32 **lbl_801FF848;
-    extern s32 lbl_801FF874;
+    extern s32 **fxModelPool;
+    extern s32 **fxScriptPool;
+    extern s32 fxTaskPool;
     FxTree *trees[8];
     FxOwner *obj;
     s32 i;
@@ -265,7 +265,7 @@ u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
         trees[i]->flags |= 0x20000;
         trees[i]->flags &= ~1;
     }
-    list = lbl_801FF874;
+    list = fxTaskPool;
     obj = taskCreateFromPool(arg4, fxTask, list);
     if (obj == 0) {
         fx_release_trees(trees, arg3);
@@ -273,14 +273,14 @@ u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
     memset(obj, 0, 0x70);
     for (i = 0; i < arg2 + 1; i++) {
-        if ((obj->scripts[i] = (FxScript *)fl_pop(lbl_801FF848)) == 0) goto fail;
+        if ((obj->scripts[i] = (FxScript *)fl_pop(fxScriptPool)) == 0) goto fail;
         memset(obj->scripts[i], 0, 0x70);
         *(FxOwner **)obj->scripts[i]->pad54 = obj;
         obj->scriptCount++;
     }
     obj->scripts[0]->pc = arg1;
     for (i = 0; i < arg3; i++) {
-        if ((obj->models[i] = (FxModel *)fl_pop(lbl_801FF844)) == 0) goto fail;
+        if ((obj->models[i] = (FxModel *)fl_pop(fxModelPool)) == 0) goto fail;
         obj->modelCount++;
         obj->models[i]->unk0 = 1;
         obj->models[i]->link = (FxLink *)trees[i];
@@ -302,10 +302,10 @@ u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     return (u8 *)obj;
 fail:
     for (i = 0; i < obj->scriptCount; i++) {
-        fl_push(lbl_801FF848, (s32 *)obj->scripts[i]);
+        fl_push(fxScriptPool, (s32 *)obj->scripts[i]);
     }
     for (i = 0; i < obj->modelCount; i++) {
-        fl_push(lbl_801FF844, (s32 *)obj->models[i]);
+        fl_push(fxModelPool, (s32 *)obj->models[i]);
     }
     fx_release_trees(trees, arg3);
     taskDelete(obj);
@@ -314,9 +314,9 @@ fail:
 
 extern s32 fxTask(u8 *arg0, u32 arg1);
 u8 *fxCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern s32 **lbl_801FF844;
-    extern s32 **lbl_801FF848;
-    extern s32 lbl_801FF874;
+    extern s32 **fxModelPool;
+    extern s32 **fxScriptPool;
+    extern s32 fxTaskPool;
     extern void *taskCreateFromPool(s32, void *, s32);
     extern void *memset(void *, s32, u32);
     extern void taskDelete(void *);
@@ -325,18 +325,18 @@ u8 *fxCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     if (arg1 > 8) return 0;
     if (arg2 > 8) return 0;
-    obj = taskCreateFromPool(arg3, (void *)fxTask, lbl_801FF874);
+    obj = taskCreateFromPool(arg3, (void *)fxTask, fxTaskPool);
     if (obj == 0) return 0;
     memset(obj, 0, 0x70);
     for (i = 0; i < arg1 + 1; i++) {
-        if ((obj->scripts[i] = (FxScript *)fl_pop(lbl_801FF848)) == 0) goto fail;
+        if ((obj->scripts[i] = (FxScript *)fl_pop(fxScriptPool)) == 0) goto fail;
         memset(obj->scripts[i], 0, 0x70);
         *(FxOwner **)obj->scripts[i]->pad54 = obj;
         obj->scriptCount++;
     }
     obj->scripts[0]->pc = arg0;
     for (i = 0; i < arg2; i++) {
-        if ((obj->models[i] = (FxModel *)fl_pop(lbl_801FF844)) == 0) goto fail;
+        if ((obj->models[i] = (FxModel *)fl_pop(fxModelPool)) == 0) goto fail;
         obj->modelCount++;
         obj->models[i]->unk0 = 0;
         obj->models[i]->unkC = 0;
@@ -352,10 +352,10 @@ u8 *fxCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return (u8 *)obj;
 fail:
     for (i = 0; i < obj->scriptCount; i++) {
-        fl_push(lbl_801FF848, (s32 *)obj->scripts[i]);
+        fl_push(fxScriptPool, (s32 *)obj->scripts[i]);
     }
     for (i = 0; i < obj->modelCount; i++) {
-        fl_push(lbl_801FF844, (s32 *)obj->models[i]);
+        fl_push(fxModelPool, (s32 *)obj->models[i]);
     }
     taskDelete(obj);
     return 0;
@@ -363,8 +363,8 @@ fail:
 
 s32 fxSetModel(FxOwner *obj, s32 arg1, u32 arg2) {
     extern char lbl_8019A940[];
-    extern s32 **lbl_801FF844;
-    extern s32 **lbl_801FF848;
+    extern s32 **fxModelPool;
+    extern s32 **fxScriptPool;
     extern FxTree *modelGetChild(s32, s32);
     extern void *memcpy(void *, const void *, u32);
     extern void PSMTXIdentity();
@@ -390,14 +390,14 @@ s32 fxSetModel(FxOwner *obj, s32 arg1, u32 arg2) {
         return 1;
     }
     for (i = 0; i < obj->scriptCount; i++) {
-        fx_pool_free(lbl_801FF848, obj->scripts[i]);
+        fx_pool_free(fxScriptPool, obj->scripts[i]);
     }
     for (i = 0; i < obj->modelCount; i++) {
         if (obj->models[i]->unk0 != 0) {
             ((FxTree *)obj->models[i]->link)->flags &= 0xFFFDFFFF;
             ((FxTree *)obj->models[i]->link)->flags |= 1;
         }
-        fx_pool_free(lbl_801FF844, obj->models[i]);
+        fx_pool_free(fxModelPool, obj->models[i]);
     }
     taskDelete(obj);
     return 0;
@@ -439,10 +439,10 @@ void fxCopyMaterials(FxOwner *obj) {
     }
 }
 
-extern s32 **lbl_801FF834;
-extern s32 **lbl_801FF83C;
-extern s32 **lbl_801FF844;
-extern s32 **lbl_801FF848;
+extern s32 **fxHitPool;
+extern s32 **fxAnimPool;
+extern s32 **fxModelPool;
+extern s32 **fxScriptPool;
 void fxFree(s32 *arg0) {
     s32 **p;
     s32 *m;
@@ -451,17 +451,17 @@ void fxFree(s32 *arg0) {
 
     p = (s32 **) arg0[0x60 / 4];
     while ((u32) *p != 1U) {
-        push_free(lbl_801FF83C, *p);
+        push_free(fxAnimPool, *p);
         p = (s32 **) p[2];
     }
     for (i = 0; i < arg0[0x30 / 4]; i++) {
-        push_free(lbl_801FF848, (s32 *) arg0[0x10 / 4 + i]);
+        push_free(fxScriptPool, (s32 *) arg0[0x10 / 4 + i]);
     }
     for (j = 0; j < arg0[0x54 / 4]; j++) {
-        push_free(lbl_801FF844, (s32 *) arg0[0x34 / 4 + j]);
+        push_free(fxModelPool, (s32 *) arg0[0x34 / 4 + j]);
         m = ((s32 **) arg0[0x34 / 4 + j])[0xc / 4];
         if (m != 0) {
-            push_free(lbl_801FF834, m);
+            push_free(fxHitPool, m);
         }
     }
     taskDelete();
@@ -513,7 +513,7 @@ static inline void release_entry(s32 *e) {
     s32 **head;
     prev[2] = (s32 *) next;
     next[1] = (s32 *) prev;
-    head = lbl_801FF83C;
+    head = fxAnimPool;
     push_free(head, e);
 }
 
@@ -551,7 +551,7 @@ FxTables lbl_8019A940 = {
         (FxOp)fxOpCamera,
     },
 };
-extern char lbl_8019A980[];
+extern char fxScriptOps[];
 void fxRunAnims(void *arg0)
 {
     s32 *e;
@@ -613,8 +613,8 @@ void fxRunAnims(void *arg0)
             FxAnimCircle *a = (FxAnimCircle *)e;
             a->angle += a->speed;
             a->speed += a->accel;
-            a->target[0][3] = a->radius * lbl_801FF46C[(((a->angle + 2) >> 2) + 0x1000) & 0x3FFF] + a->center.x;
-            a->target[2][3] = a->radius * *(f32 *)((char *)lbl_801FF46C + ((a->angle + 2) & 0xFFFC)) + a->center.z;
+            a->target[0][3] = a->radius * sinTable[(((a->angle + 2) >> 2) + 0x1000) & 0x3FFF] + a->center.x;
+            a->target[2][3] = a->radius * *(f32 *)((char *)sinTable + ((a->angle + 2) & 0xFFFC)) + a->center.z;
             if (--a->time == 0) release_entry(e);
             break;
         }
@@ -639,7 +639,7 @@ void fxRunAnims(void *arg0)
                     a->vel.y *= -a->bounce;
                 }
                 if ((pc = a->pc) != NULL) {
-                    while ((pc = (*(FxOp *)(lbl_8019A980 + (*pc >> 22 & 0x3FC)))(*(FxOwner **)a->script->pad54, a->script, pc)) != NULL) {
+                    while ((pc = (*(FxOp *)(fxScriptOps + (*pc >> 22 & 0x3FC)))(*(FxOwner **)a->script->pad54, a->script, pc)) != NULL) {
                     }
                 }
             }
@@ -666,12 +666,12 @@ s32 fxTask(u8 *arg0, u32 arg1) {
             return 1;
         }
         if (arg1 & 0x800) {
-            s32 *g = (s32 *)(lbl_801A8D78 + 0x58);
+            s32 *g = (s32 *)(sysWork + 0x58);
             if (*g == 0x3E9 && !(obj->unk0 & 2)) {
                 obj->state = 0xF0;
                 return 1;
             }
-            if (*(s32 *)(lbl_801A8D78 + 0x54) == obj->unkC) {
+            if (*(s32 *)(sysWork + 0x54) == obj->unkC) {
                 for (i = 0; i < obj->scriptCount; i++) {
                     script = obj->scripts[i];
                     if (*g == *(s32 *)((u8 *)script + 0x68)) {
@@ -689,12 +689,12 @@ s32 fxTask(u8 *arg0, u32 arg1) {
     case 0:
         obj->state = 1;
     case 1:
-        if (lbl_801AA1F8[0] == 0) {
+        if (pauseState[0] == 0) {
             fxRunAnims(&obj->list58);
         }
         for (i = 0; i < obj->scriptCount; i++) {
             script = obj->scripts[i];
-            if (lbl_801AA1F8[0] == 0) {
+            if (pauseState[0] == 0) {
                 if (script->wait == 0 || (script->wait >= 0 && (script->wait--, script->wait == 0))) {
                     if ((pc = script->pc) != NULL) {
                         while (1) {
@@ -730,17 +730,17 @@ s32 fxTask(u8 *arg0, u32 arg1) {
 }
 
 void fxGetGlobal(s32 c, s32 *out) {
-    extern u8 lbl_801A8C74[];
-    extern u8 lbl_801AA0EC[];
+    extern u8 padStates[];
+    extern u8 videoConfig[];
     switch (c) {
-    case 0x1D: *out = (s32)lbl_801A8D78; break;
-    case 0x1E: *out = (s32)lbl_801A8C74; break;
-    case 0x1F: *out = (s32)lbl_801A8C34; break;
-    case 0x20: *out = (s32)lbl_801AA0EC; break;
-    case 0x21: *out = (s32)lbl_801AA12C; break;
-    case 0x22: *out = (s32)lbl_801AA188; break;
-    case 0x23: *out = (s32)lbl_801AA1F8; break;
-    case 0x24: *out = (s32)&lbl_801AAFF8; break;
+    case 0x1D: *out = (s32)sysWork; break;
+    case 0x1E: *out = (s32)padStates; break;
+    case 0x1F: *out = (s32)padAll; break;
+    case 0x20: *out = (s32)videoConfig; break;
+    case 0x21: *out = (s32)optionData; break;
+    case 0x22: *out = (s32)dbgOptions; break;
+    case 0x23: *out = (s32)pauseState; break;
+    case 0x24: *out = (s32)&gameWork; break;
     }
 }
 
@@ -774,9 +774,9 @@ u32 *fxGetOperand(s32 *regs, s32 **out, u32 *p) {
             *(s32 *)out = q[1] + **out;
         }
     } else if ((s32)op == 0x28) {
-        *(f32 *)(lbl_801A8D78 + 0x780) = lbl_802013E0 * *(f32 *)(p + 1);
+        *(f32 *)(sysWork + 0x780) = lbl_802013E0 * *(f32 *)(p + 1);
         p += 2;
-        *out = (s32 *)(lbl_801A8D78 + 0x780);
+        *out = (s32 *)(sysWork + 0x780);
     }
     return p;
 }
@@ -809,9 +809,9 @@ u32 *fxGetTwoOperands(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
         }
         op = *p >> 24;
     } else if (op == 0x28) {
-        *(f32 *)(lbl_801A8D78 + 0x780) = lbl_802013E0 * *(f32 *)(p + 1);
+        *(f32 *)(sysWork + 0x780) = lbl_802013E0 * *(f32 *)(p + 1);
         p += 2;
-        *(s32 **)o1 = (s32 *)(lbl_801A8D78 + 0x780);
+        *(s32 **)o1 = (s32 *)(sysWork + 0x780);
         op = *p >> 24;
     }
     if (op < 0x1C) {
@@ -837,9 +837,9 @@ u32 *fxGetTwoOperands(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
             *(s32 *)o2 = q[1] + **(s32 **)o2;
         }
     } else if (op == 0x28) {
-        *(f32 *)(lbl_801A8D78 + 0x784) = lbl_802013E0 * *(f32 *)(p + 1);
+        *(f32 *)(sysWork + 0x784) = lbl_802013E0 * *(f32 *)(p + 1);
         p += 2;
-        *(s32 **)o2 = (s32 *)(lbl_801A8D78 + 0x784);
+        *(s32 **)o2 = (s32 *)(sysWork + 0x784);
     }
     return p;
 }
@@ -847,7 +847,7 @@ u32 *fxGetTwoOperands(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
 u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
     extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
     extern u32 *fxGetTwoOperands(void *, u32 ***, u32 **, u32 *);
-    extern s16 lbl_801AA1F8[];
+    extern s16 pauseState[];
     extern u32 HSD_Rand();
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
     extern void modelGXProc(void *, u32);
@@ -909,7 +909,7 @@ u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
         cnt = *y;
         if (cnt != 0) {
             for (i = n; i > 0; i--) {
-                p = (*(FxOp *)(lbl_8019A980 + (*p >> 22 & 0x3FC)))(a, b, p);
+                p = (*(FxOp *)(fxScriptOps + (*p >> 22 & 0x3FC)))(a, b, p);
                 if (b->loopStart == NULL) {
                     b->loopCount = 0;
                     return p;
@@ -927,7 +927,7 @@ u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
             while (b->loopCount > 0) {
                 p = r;
                 for (i = n; i > 0; i--) {
-                    p = (*(FxOp *)(lbl_8019A980 + (*p >> 22 & 0x3FC)))(a, b, p);
+                    p = (*(FxOp *)(fxScriptOps + (*p >> 22 & 0x3FC)))(a, b, p);
                 }
                 b->loopCount = b->loopCount - 1;
             }
@@ -953,7 +953,7 @@ u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
         p += 1;
         break;
     case 11:
-        v = lbl_801AA1F8[0];
+        v = pauseState[0];
         p += 1;
         b->value = v;
         b->cmp = v;
@@ -1564,11 +1564,11 @@ u32 *fxOpFloat(void *unused, s32 *ctx, u32 *ip) {
         break;
     case 12:
         ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
-        *a = *(f32 *)((char *)lbl_801FF46C + (((s32)(182.04445f * *b) + 2) & 0xFFFC));
+        *a = *(f32 *)((char *)sinTable + (((s32)(182.04445f * *b) + 2) & 0xFFFC));
         break;
     case 13:
         ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
-        *a = lbl_801FF46C[((((s32)(182.04445f * *b) + 2) >> 2) + 0x1000) & 0x3FFF];
+        *a = sinTable[((((s32)(182.04445f * *b) + 2) >> 2) + 0x1000) & 0x3FFF];
         break;
     case 14:
         ip = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, ip);
@@ -1961,7 +1961,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
     extern void modelShiftJoints(void *);
     extern void modelReqAnim(void *, f32);
     extern void modelSetupMtx(void *);
-    extern s32 **lbl_801FF840;
+    extern s32 **fxOpModelPool;
     s32 *a;
     s32 *b;
     u32 *q;
@@ -2031,7 +2031,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         break;
     }
     case 3: {
-        s32 **pool = lbl_801FF840;
+        s32 **pool = fxOpModelPool;
         s32 *head = *pool;
         FxSharedMat *shared;
         if (head == NULL) {
@@ -2613,11 +2613,11 @@ static inline void d4_vec4_random(D4Vec4 *d, f32 lo, f32 hi) {
 }
 
 static inline f32 tbl_sin(s32 angle) {
-    return lbl_801FF46C[((angle + 2) >> 2) & 0x3FFF];
+    return sinTable[((angle + 2) >> 2) & 0x3FFF];
 }
 
 static inline f32 tbl_cos(s32 angle) {
-    return lbl_801FF46C[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
+    return sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
 }
 
 static inline f32 (*d4_jobj_get_mtx(u8 *jobj))[4] {
@@ -3715,11 +3715,11 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
         FxAnimFloat *e2;
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         val = (D4Tev *)*b;
-        e1 = (FxAnimInt *)fl_pop(lbl_801FF83C);
+        e1 = (FxAnimInt *)fl_pop(fxAnimPool);
         if (e1 == NULL) {
             return arg2 += 2;
         }
-        e2 = (FxAnimFloat *)fl_pop(lbl_801FF83C);
+        e2 = (FxAnimFloat *)fl_pop(fxAnimPool);
         if (e2 == NULL) {
             return arg2 += 2;
         }
@@ -3771,7 +3771,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
                     if (dobj == NULL) {
                         continue;
                     }
-                    e = (FxAnimFloat *)fl_pop(lbl_801FF83C);
+                    e = (FxAnimFloat *)fl_pop(fxAnimPool);
                     if ((last = e) == NULL) {
                         return arg2 += 3;
                     }
@@ -3795,7 +3795,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
                 }
                 for (; j < jend; j++) {
                     for (dobj = obj->slots[i]->model->joints[j].dobj; dobj != NULL; dobj = dobj->next) {
-                        FxAnimFloat *e = (FxAnimFloat *)fl_pop(lbl_801FF83C);
+                        FxAnimFloat *e = (FxAnimFloat *)fl_pop(fxAnimPool);
                         if ((last = e) == NULL) {
                             return arg2 += 3;
                         }
@@ -3848,7 +3848,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
                     if (dobj == NULL) {
                         continue;
                     }
-                    e = (FxAnimColor *)fl_pop(lbl_801FF83C);
+                    e = (FxAnimColor *)fl_pop(fxAnimPool);
                     if ((last = e) == NULL) {
                         return arg2 += 3;
                     }
@@ -3875,7 +3875,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
                 }
                 for (; j < jend; j++) {
                     for (dobj = obj->slots[i]->model->joints[j].dobj; dobj != NULL; dobj = dobj->next) {
-                        FxAnimColor *e = (FxAnimColor *)fl_pop(lbl_801FF83C);
+                        FxAnimColor *e = (FxAnimColor *)fl_pop(fxAnimPool);
                         if ((last = e) == NULL) {
                             return arg2 += 3;
                         }
@@ -3910,7 +3910,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxAnimVec *e = (FxAnimVec *)fl_pop(lbl_801FF83C);
+            FxAnimVec *e = (FxAnimVec *)fl_pop(fxAnimPool);
             if ((last = e) == NULL) {
                 return arg2 += 4;
             }
@@ -3945,7 +3945,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxAnimVec *e = (FxAnimVec *)fl_pop(lbl_801FF83C);
+            FxAnimVec *e = (FxAnimVec *)fl_pop(fxAnimPool);
             if ((last = e) == NULL) {
                 return arg2;
             }
@@ -3987,7 +3987,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             d4_vec_normalize((FxVec *)arg2, (FxVec *)accel);
             fx_vec_scale((FxVec *)accel, (FxVec *)accel, ((f32 *)arg2)[3]);
             for (; i < end; i++) {
-                FxAnimVecAccel *e = (FxAnimVecAccel *)fl_pop(lbl_801FF83C);
+                FxAnimVecAccel *e = (FxAnimVecAccel *)fl_pop(fxAnimPool);
                 if ((last = e) == NULL) {
                     return arg2 += 4;
                 }
@@ -4030,7 +4030,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
                         if (!(mask & 4)) continue;
                         break;
                     }
-                    e = (FxAnimFloatAccel *)fl_pop(lbl_801FF83C);
+                    e = (FxAnimFloatAccel *)fl_pop(fxAnimPool);
                     if ((last = e) == NULL) {
                         return arg2 += 4;
                     }
@@ -4085,7 +4085,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             d4_vec_normalize((FxVec *)vel, (FxVec *)accel);
             fx_vec_scale((FxVec *)accel, (FxVec *)accel, *acc);
             for (; i < end; i++) {
-                FxAnimVecAccel *e = (FxAnimVecAccel *)fl_pop(lbl_801FF83C);
+                FxAnimVecAccel *e = (FxAnimVecAccel *)fl_pop(fxAnimPool);
                 if ((last = e) == NULL) {
                     return arg2;
                 }
@@ -4128,7 +4128,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
                         if (!(mask & 4)) continue;
                         break;
                     }
-                    e = (FxAnimFloatAccel *)fl_pop(lbl_801FF83C);
+                    e = (FxAnimFloatAccel *)fl_pop(fxAnimPool);
                     if ((last = e) == NULL) {
                         return arg2;
                     }
@@ -4159,7 +4159,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
     case 9: {
         FxAnimInt *e;
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
-        e = (FxAnimInt *)fl_pop(lbl_801FF83C);
+        e = (FxAnimInt *)fl_pop(fxAnimPool);
         if (e == NULL) {
             return arg2;
         }
@@ -4174,7 +4174,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
     case 10: {
         FxAnimFloat *e;
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
-        e = (FxAnimFloat *)fl_pop(lbl_801FF83C);
+        e = (FxAnimFloat *)fl_pop(fxAnimPool);
         if (e == NULL) {
             return arg2;
         }
@@ -4190,7 +4190,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
     case 11: {
         FxAnimIntAccel *e;
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
-        e = (FxAnimIntAccel *)fl_pop(lbl_801FF83C);
+        e = (FxAnimIntAccel *)fl_pop(fxAnimPool);
         if (e == NULL) {
             return arg2 += 2;
         }
@@ -4207,7 +4207,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
     case 12: {
         FxAnimFloatAccel *e;
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
-        e = (FxAnimFloatAccel *)fl_pop(lbl_801FF83C);
+        e = (FxAnimFloatAccel *)fl_pop(fxAnimPool);
         if (e == NULL) {
             return arg2 += 2;
         }
@@ -4252,7 +4252,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
                 *(s32 *)1 = 0;
             }
             tev = dobj->mobj->tobj->tev;
-            e = (FxAnimFloat *)fl_pop(lbl_801FF83C);
+            e = (FxAnimFloat *)fl_pop(fxAnimPool);
             if ((last = e) == NULL) {
                 return arg2 += 2;
             }
@@ -4318,7 +4318,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxAnimCircle *e = (FxAnimCircle *)fl_pop(lbl_801FF83C);
+            FxAnimCircle *e = (FxAnimCircle *)fl_pop(fxAnimPool);
             if ((last = e) == NULL) {
                 return arg2;
             }
@@ -4379,7 +4379,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
                     if (!(mask & 4)) continue;
                     break;
                 }
-                e = (FxAnimFloatAccel *)fl_pop(lbl_801FF83C);
+                e = (FxAnimFloatAccel *)fl_pop(fxAnimPool);
                 if ((last = e) == NULL) {
                     return arg2;
                 }
@@ -4431,7 +4431,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxAnimPos *e = (FxAnimPos *)fl_pop(lbl_801FF83C);
+            FxAnimPos *e = (FxAnimPos *)fl_pop(fxAnimPool);
             if ((last = e) == NULL) {
                 return arg2 += 4;
             }
@@ -4479,7 +4479,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxAnimPos *e = (FxAnimPos *)fl_pop(lbl_801FF83C);
+            FxAnimPos *e = (FxAnimPos *)fl_pop(fxAnimPool);
             if ((last = e) == NULL) {
                 return arg2;
             }
@@ -4525,7 +4525,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxAnimPos *e = (FxAnimPos *)fl_pop(lbl_801FF83C);
+            FxAnimPos *e = (FxAnimPos *)fl_pop(fxAnimPool);
             if ((last = e) == NULL) {
                 return (u32 *)(range + 2);
             }
@@ -4577,7 +4577,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxAnimBounce *e = (FxAnimBounce *)fl_pop(lbl_801FF83C);
+            FxAnimBounce *e = (FxAnimBounce *)fl_pop(fxAnimPool);
             if ((last = e) == NULL) {
                 return arg2 + 3;
             }
@@ -4626,7 +4626,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxAnimVec *e = (FxAnimVec *)fl_pop(lbl_801FF83C);
+            FxAnimVec *e = (FxAnimVec *)fl_pop(fxAnimPool);
             if ((last = e) == NULL) {
                 return arg2;
             }
@@ -4657,7 +4657,7 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
         FxAnimVec *e;
         f32 delta[3];
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
-        e = (FxAnimVec *)fl_pop(lbl_801FF83C);
+        e = (FxAnimVec *)fl_pop(fxAnimPool);
         if (e == NULL) {
             return arg2 += 3;
         }
@@ -4685,7 +4685,7 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
     extern void psClearTargetJObjs();
     extern void parKillRange();
     extern s32 psStartParticle();
-    extern u32 lbl_8019A858[];
+    extern u32 parUserFuncs[];
     D4Obj *obj = (D4Obj *)arg0;
     u32 kind = (*p >> 16) & 0xFF;
     D7DE4Obj *o;
@@ -4750,7 +4750,7 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
     case 5:
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         o = (D7DE4Obj *)*a;
-        psSetUserFunc(o, lbl_8019A858[*b]);
+        psSetUserFunc(o, parUserFuncs[*b]);
         break;
     case 6:
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
@@ -4808,7 +4808,7 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
         }
         for (; i < end; i++) {
             if (obj->slots[i]->hit == NULL) {
-                hit = d8_hit_alloc(lbl_801FF834);
+                hit = d8_hit_alloc(fxHitPool);
                 if (hit == NULL) {
                     return r + 2;
                 }
@@ -4827,9 +4827,9 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
         if ((hit = obj->slots[*b]->hit) == NULL) {
             return r + 5;
         }
-        if (colTestShapeList((s32 *)hit, r[1], r[2], (LstHead *)(lbl_801AA480 + r[3] * 0x18)) != NULL) {
-            f32 dist = colFindDeepest((LstHead *)(lbl_801AA480 + r[3] * 0x18));
-            u8 *o = *(u8 **)(lbl_801A8D78 + 0x864);
+        if (colTestShapeList((s32 *)hit, r[1], r[2], (LstHead *)(btlHitWork + r[3] * 0x18)) != NULL) {
+            f32 dist = colFindDeepest((LstHead *)(btlHitWork + r[3] * 0x18));
+            u8 *o = *(u8 **)(sysWork + 0x864);
             D4Vec dir;
             D4Vec pos;
             flags = r[4];
@@ -4841,7 +4841,7 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
             d4_vec_normalize((D4Vec *)(o + 0x10), (D4Vec *)a);
             d4_vec_mul((D4Vec *)a, v, dist);
             d4_mtx_get_pos(hit->mtx, w);
-            d4_vec_add(w, v, (D4Vec *)(lbl_801A8D78 + 0xF60));
+            d4_vec_add(w, v, (D4Vec *)(sysWork + 0xF60));
             *(s32 *)(arg1 + 0x58) = 1;
             *(f32 *)(arg1 + 0x5C) = dist;
         }
@@ -5078,15 +5078,15 @@ u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
 }
 
 void fxStart(s32 arg0, s32 arg1, s32 arg2, s32 *arg3, s32 arg4, s32 arg5) {
-    extern void (*lbl_8019AF10[])(s32, s32, s32);
+    extern void (*fxStartFuncs[])(s32, s32, s32);
     if (arg3 == NULL) {
-        *(s32 *)(lbl_801A8D78 + 0x54) = 0;
+        *(s32 *)(sysWork + 0x54) = 0;
     } else {
-        *(s32 *)(lbl_801A8D78 + 0x54) = arg3[5] + 1;
+        *(s32 *)(sysWork + 0x54) = arg3[5] + 1;
     }
-    *(s32 *)(lbl_801A8D78 + 0x58) = arg1;
-    *(s32 *)(lbl_801A8D78 + 0x860) = arg4;
-    lbl_8019AF10[arg2](arg0, arg4, arg5);
+    *(s32 *)(sysWork + 0x58) = arg1;
+    *(s32 *)(sysWork + 0x860) = arg4;
+    fxStartFuncs[arg2](arg0, arg4, arg5);
 }
 
 s32 fxSendNone(s32 a, s32 b, s32 arg2) {
@@ -5097,9 +5097,9 @@ s32 fxSendNone(s32 a, s32 b, s32 arg2) {
 s32 *fxSendJoint(s32 a, u8 *arg1, s32 *arg2) {
     extern u32 modelGetMappedJointMtx(void *, void *, s32);
     u32 r;
-    *(s32 *)(lbl_801A8D78 + 0x60) = *arg2;
+    *(s32 *)(sysWork + 0x60) = *arg2;
     r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
-    *(u32 *)(lbl_801A8D78 + 0x864) = r;
+    *(u32 *)(sysWork + 0x864) = r;
     if (r != 0) {
         taskSendList(0x10, 0x800, 1);
     }
@@ -5109,11 +5109,11 @@ s32 *fxSendJoint(s32 a, u8 *arg1, s32 *arg2) {
 s32 *fxSendJointValue(s32 a, u8 *arg1, s32 *arg2) {
     extern u32 modelGetMappedJointMtx(void *, void *, s32);
     u32 r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
-    *(u32 *)(lbl_801A8D78 + 0x864) = r;
+    *(u32 *)(sysWork + 0x864) = r;
     if (r != 0) {
-        *(s32 *)(lbl_801A8D78 + 0x60) = arg2[1];
-        *(f32 *)(lbl_801A8D78 + 0x460) = *(f32 *)&arg2[1];
-        *(s32 *)(lbl_801A8D78 + 0x64) = arg2[0];
+        *(s32 *)(sysWork + 0x60) = arg2[1];
+        *(f32 *)(sysWork + 0x460) = *(f32 *)&arg2[1];
+        *(s32 *)(sysWork + 0x64) = arg2[0];
         taskSendList(0x10, 0x800, 1);
     }
     return arg2 + 2;
@@ -5121,9 +5121,9 @@ s32 *fxSendJointValue(s32 a, u8 *arg1, s32 *arg2) {
 
 s32 *fxSendTwoJoints(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
-    *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    *(s32 *)(lbl_801A8D78 + 0x868) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[1]);
-    if (*(u32 *)(lbl_801A8D78 + 0x864) != 0 && *(u32 *)(lbl_801A8D78 + 0x868) != 0) {
+    *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
+    *(s32 *)(sysWork + 0x868) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[1]);
+    if (*(u32 *)(sysWork + 0x864) != 0 && *(u32 *)(sysWork + 0x868) != 0) {
         taskSendList(0x10, 0x800, 1);
     }
     return arg2 + 2;

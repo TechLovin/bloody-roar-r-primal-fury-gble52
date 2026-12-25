@@ -319,10 +319,10 @@ void HSD_MtxScaledAdd(f32 a[3][4], f32 b[3][4], f32 c[3][4], f32 t) {
 
 void *HSD_VecAlloc(void) {
     void *HSD_ObjAlloc(void *);
-    extern char lbl_801FB320[];
+    extern char vecAllocData[];
     extern M2C_UNK lbl_801FF230;
     extern M2C_UNK lbl_801FF238;
-    void *p = HSD_ObjAlloc(lbl_801FB320);
+    void *p = HSD_ObjAlloc(vecAllocData);
     if (p == NULL) {
         __assert(&lbl_801FF230, 0x325, &lbl_801FF238);
     }
@@ -331,18 +331,18 @@ void *HSD_VecAlloc(void) {
 
 void HSD_VecFree(s32 arg0) {
     void HSD_ObjFree(void *, s32);
-    extern char lbl_801FB320[];
+    extern char vecAllocData[];
     if (arg0 != 0) {
-        HSD_ObjFree(lbl_801FB320, arg0);
+        HSD_ObjFree(vecAllocData, arg0);
     }
 }
 
 void *HSD_MtxAlloc(void) {
     void *HSD_ObjAlloc(void *);
-    extern char lbl_801FB34C[];
+    extern char mtxAllocData[];
     extern M2C_UNK lbl_801FF230;
     extern M2C_UNK lbl_801FF23C;
-    void *p = HSD_ObjAlloc(lbl_801FB34C);
+    void *p = HSD_ObjAlloc(mtxAllocData);
     if (p == NULL) {
         __assert(&lbl_801FF230, 0x344, &lbl_801FF23C);
     }
@@ -351,29 +351,29 @@ void *HSD_MtxAlloc(void) {
 
 void HSD_MtxFree(s32 arg0) {
     void HSD_ObjFree(void *, s32);
-    extern char lbl_801FB34C[];
+    extern char mtxAllocData[];
     if (arg0 != 0) {
-        HSD_ObjFree(lbl_801FB34C, arg0);
+        HSD_ObjFree(mtxAllocData, arg0);
     }
 }
 
 void *HSD_VecGetAllocData(void) {
-    extern char lbl_801FB320[];
-    return lbl_801FB320;
+    extern char vecAllocData[];
+    return vecAllocData;
 }
 
 void HSD_VecInitAllocData(void) {
-    extern char lbl_801FB320[];
-    HSD_ObjAllocInit(lbl_801FB320, 0xC, 4);
+    extern char vecAllocData[];
+    HSD_ObjAllocInit(vecAllocData, 0xC, 4);
 }
 
 void *HSD_MtxGetAllocData(void) {
-    extern char lbl_801FB34C[];
-    return lbl_801FB34C;
+    extern char mtxAllocData[];
+    return mtxAllocData;
 }
 
 void HSD_MtxInitAllocData(void) {
-    extern char lbl_801FB34C[];
+    extern char mtxAllocData[];
     void HSD_ObjAllocInit(void *, int, int);
-    HSD_ObjAllocInit(lbl_801FB34C, 0x30, 4);
+    HSD_ObjAllocInit(mtxAllocData, 0x30, 4);
 }

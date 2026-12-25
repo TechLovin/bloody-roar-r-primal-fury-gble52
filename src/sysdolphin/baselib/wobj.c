@@ -458,13 +458,13 @@ void wobjAddPositionZ(Hd *h, f32 farg0) {
 s32 HSD_WObjAlloc(void) {
     extern void *hsdNew();
     extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
-    extern char lbl_801A6ED0[];
+    extern char hsdWObj[];
     extern M2C_UNK lbl_801FF298;
     extern M2C_UNK lbl_801FF2A4;
-    extern char *lbl_801FFF98;
+    extern char *wobjDefaultClass;
     void *var_r31;
 
-    var_r31 = hsdNew(lbl_801FFF98 ? lbl_801FFF98 : lbl_801A6ED0);
+    var_r31 = hsdNew(wobjDefaultClass ? wobjDefaultClass : hsdWObj);
     if (var_r31 == NULL) {
         __assert(&lbl_801FF298, 0x257, &lbl_801FF2A4);
     }
@@ -472,34 +472,34 @@ s32 HSD_WObjAlloc(void) {
 }
 
 void WObjRelease(void *self) {
-    extern char lbl_801A6ED0[];
+    extern char hsdWObj[];
     extern void HSD_RObjRemoveAll(void *);
     HSD_RObjRemoveAll(*(void **)((char *)self + 0x1C));
     HSD_AObjRemove(*(void **)((char *)self + 0x18));
-    (*(void (**)(void *))(*(char **)(lbl_801A6ED0 + 0x14) + 0x30))(self);
+    (*(void (**)(void *))(*(char **)(hsdWObj + 0x14) + 0x30))(self);
 }
 
-extern char lbl_801A6ED0[];
-extern u32 lbl_801FFF98;
+extern char hsdWObj[];
+extern u32 wobjDefaultClass;
 void WObjAmnesia(u32 self);
 void WObjAmnesia(u32 self) {
-    if (self == lbl_801FFF98) {
-        lbl_801FFF98 = 0;
+    if (self == wobjDefaultClass) {
+        wobjDefaultClass = 0;
     }
-    (*(void (**)(u32))(*(char **)(lbl_801A6ED0 + 0x14) + 0x38))(self);
+    (*(void (**)(u32))(*(char **)(hsdWObj + 0x14) + 0x38))(self);
 }
 
 void WObjInfoInit(void) {
-    extern char lbl_801A6ED0[];
-    extern char lbl_801A71B0[];
+    extern char hsdWObj[];
+    extern char hsdObj[];
     void hsdInitClassInfo(void *, void *, void *, void *, int, int);
     void WObjRelease(void *);
     void WObjAmnesia(void *);
     void WObjLoad(void *);
     void WObjUpdateFunc(void *);
-    hsdInitClassInfo(lbl_801A6ED0, lbl_801A71B0, lbl_801A6ED0 + 0x84, lbl_801A6ED0 + 0x9C, 0x44, 0x20);
-    *(void **)(lbl_801A6ED0 + 0x30) = WObjRelease;
-    *(void **)(lbl_801A6ED0 + 0x38) = WObjAmnesia;
-    *(void **)(lbl_801A6ED0 + 0x3C) = WObjLoad;
-    *(void **)(lbl_801A6ED0 + 0x40) = WObjUpdateFunc;
+    hsdInitClassInfo(hsdWObj, hsdObj, hsdWObj + 0x84, hsdWObj + 0x9C, 0x44, 0x20);
+    *(void **)(hsdWObj + 0x30) = WObjRelease;
+    *(void **)(hsdWObj + 0x38) = WObjAmnesia;
+    *(void **)(hsdWObj + 0x3C) = WObjLoad;
+    *(void **)(hsdWObj + 0x40) = WObjUpdateFunc;
 }

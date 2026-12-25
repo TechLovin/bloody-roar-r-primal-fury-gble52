@@ -5,13 +5,13 @@ extern u32 HSD_Rand();
 s32 taskSendAll(s32 n);
 s32 menuTestRun();
 extern s32 txgLoad(s32, s32);
-extern u32 lbl_801A8C34[];
+extern u32 padAll[];
 extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 extern s32 packClose(s32);
 extern s32 texIdSet(s32, s32);
 s32 *taskCreate(s32, void *, s32);
-extern u8 lbl_801A8D78[];
+extern u8 sysWork[];
 void frameLoopBegin(void);
 void frameLoopEnd(void);
 u8 frameWait(void);
@@ -84,7 +84,7 @@ s32 menuTestRun() {
     frameInit(0);
     frameLoopBegin();
     drawInit(0x100, 0);
-    g = lbl_801A8D78;
+    g = sysWork;
     res = (s32 *)(g + 0x4C);
     *res = 0;
     *(s32 *)(g + 0x50) = 0;
@@ -95,7 +95,7 @@ s32 menuTestRun() {
         neg = -1;
         while ((u32)*cnt != 0) {
             padUpdate();
-            if (pauseUpdate(lbl_801A8C34) < 0) {
+            if (pauseUpdate(padAll) < 0) {
                 taskSendAll(1);
                 *res = neg;
             }
@@ -107,7 +107,7 @@ s32 menuTestRun() {
         frameWait();
         *cnt = 0;
         padUpdate();
-        if (pauseUpdate(lbl_801A8C34) < 0) {
+        if (pauseUpdate(padAll) < 0) {
             taskSendAll(1);
             *res = -1;
         }
@@ -176,9 +176,9 @@ void menuTestOpen(u32 arg0) {
         sndTestCreate(0);
         break;
     case 9:
-        if (lbl_801A8C34[9] & 0x400) {
+        if (padAll[9] & 0x400) {
             messageTestCreate(1);
-        } else if (lbl_801A8C34[9] & 0x800) {
+        } else if (padAll[9] & 0x800) {
             messageTestCreate(0);
         } else {
             messageTestCreate(0);
@@ -212,8 +212,8 @@ void drawTestCreate(void) {
     }
 }
 
-extern s16 lbl_801AA1F8[];
-extern f32 lbl_801FF600;
+extern s16 pauseState[];
+extern f32 drawTestScroll;
 extern s32 taskDelete(void *);
 extern void textPutPos(s16, s16);
 extern void textPutSizeDepth(u8, u8, u8);
@@ -270,7 +270,7 @@ s32 drawTestTask(s32 *arg0, u32 arg1) {
         arg0[0] = 2;
         break;
     case 2:
-        if (lbl_801AA1F8[0] == 0) {
+        if (pauseState[0] == 0) {
             arg0[1]++;
         }
         textPutPos(0x20, 0xD8);
@@ -325,7 +325,7 @@ s32 drawTestTask(s32 *arg0, u32 arg1) {
         textPutFlagsAnd(~0x10);
         break;
     case 3:
-        if (lbl_801AA1F8[0] == 0) {
+        if (pauseState[0] == 0) {
             arg0[1]++;
         }
         spriteBeginCentered(0x69, 7);
@@ -336,7 +336,7 @@ s32 drawTestTask(s32 *arg0, u32 arg1) {
         spriteCurClear();
         break;
     case 4:
-        if (lbl_801AA1F8[0] == 0) {
+        if (pauseState[0] == 0) {
             arg0[1]++;
         }
         {
@@ -357,25 +357,25 @@ s32 drawTestTask(s32 *arg0, u32 arg1) {
             f32 size[2] = {32.0f, 32.0f};
             f32 uv[4][2] = {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}};
             primAddSprite(0x61, pos, size, 0xFFFFFF40, 0, 0, NULL, 0x216, 0.0f);
-            uv[0][1] += lbl_801FF600;
-            uv[1][1] += lbl_801FF600;
-            uv[2][1] += lbl_801FF600;
-            uv[3][1] += lbl_801FF600;
+            uv[0][1] += drawTestScroll;
+            uv[1][1] += drawTestScroll;
+            uv[2][1] += drawTestScroll;
+            uv[3][1] += drawTestScroll;
             pos[0] = 64.0f;
             primAddSprite(0x71, pos, size, 0xFFFFFF40, 1, 0x10400, uv[0], 0x216, 0.0f);
-            uv[0][0] += lbl_801FF600;
-            uv[1][0] += lbl_801FF600;
-            uv[2][0] += lbl_801FF600;
-            uv[3][0] += lbl_801FF600;
+            uv[0][0] += drawTestScroll;
+            uv[1][0] += drawTestScroll;
+            uv[2][0] += drawTestScroll;
+            uv[3][0] += drawTestScroll;
             pos[0] = 64.0f;
             primAddSprite(0x31, pos, size, 0xFFFFFF40, 1, 0x10400, uv[0], 0x216, 0.0f);
             pos[0] = -64.0f;
             primAddSprite(9, pos, size, 0xFFFFFF40, 1, 0x10400, NULL, 0x216, (arg0[1] * 8) % 360);
             pos[0] = 128.0f;
             primAddSprite(0x29, pos, size, 0xFFFFFF40, 1, 0x10400, NULL, 0x216, (arg0[1] * 8) % 360);
-            lbl_801FF600 += 0.01f;
-            if (lbl_801FF600 > 1.0f) {
-                lbl_801FF600 = 0.0f;
+            drawTestScroll += 0.01f;
+            if (drawTestScroll > 1.0f) {
+                drawTestScroll = 0.0f;
             }
         }
         {

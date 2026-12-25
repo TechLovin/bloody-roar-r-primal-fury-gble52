@@ -46,8 +46,8 @@ typedef struct {
     s32 unk10;
     s32 unk14;
 } Unk801AA3A8;
-extern Unk801AA3A8 lbl_801AA3A8;
-extern s32 lbl_801FF4A4;
+extern Unk801AA3A8 fileCache;
+extern s32 osHeapBlockCount;
 extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 extern s32 packClose(s32);
@@ -60,16 +60,16 @@ typedef struct { s32 f0; s32 f4; E20 *f8; } E4;
 typedef struct { s32 f0; E4 *f4; char pad8[0x80]; } E88;
 typedef struct { u8 pad0[0x14]; u32 f14; u32 f18; u32 f1c; } E5AC;
 extern s32 strlen(const char *);
-extern s32 lbl_801FF4C0;
-extern E88 *lbl_801FF4C8;
-extern E88 *lbl_801FF4CC;
-extern char lbl_801A8760[];
+extern s32 packMax;
+extern E88 *packTable;
+extern E88 *packFound;
+extern char mainHeap[];
 extern int heapAlloc();
 extern s32 dbgPrintf(const char *, ...);
-extern u8 lbl_801A8D78[];
+extern u8 sysWork[];
 extern void __assert(void *, int, void *);
-extern u8 *lbl_801FF340;
-extern s16 lbl_801AA188[];
+extern u8 *hsdRandSeedPtr;
+extern s16 dbgOptions[];
 u8 frameWait(void);
 void frameDraw(void);
 void heapFree();
@@ -95,32 +95,32 @@ extern void dbgReportMemory(void);
 extern void aramFileReport(s32);
 extern void packReport(s32);
 extern char lbl_8017B8B8[];
-extern char lbl_801FC2E0[];
+extern char gobjAllocData[];
 extern char lbl_801FD8B8;
 
 void packInit(s32 n) {
-    extern s32 lbl_801FF4C4;
-    extern char lbl_801A8760[];
+    extern s32 packCount;
+    extern char mainHeap[];
     extern void *heapAlloc(void *, s32);
     s32 i;
     if (n == 0) {
-        lbl_801FF4C0 = 0;
-        lbl_801FF4C4 = 0;
-        lbl_801FF4C8 = 0;
+        packMax = 0;
+        packCount = 0;
+        packTable = 0;
         return;
     }
-    lbl_801FF4C0 = n;
-    lbl_801FF4C4 = 0;
-    lbl_801FF4C8 = heapAlloc(lbl_801A8760, lbl_801FF4C0 * sizeof(E88));
-    for (i = 0; i < lbl_801FF4C0; i++) {
-        lbl_801FF4C8[i].f0 = 0;
-        lbl_801FF4C8[i].f4 = NULL;
-        lbl_801FF4C8[i].pad8[0] = 0;
+    packMax = n;
+    packCount = 0;
+    packTable = heapAlloc(mainHeap, packMax * sizeof(E88));
+    for (i = 0; i < packMax; i++) {
+        packTable[i].f0 = 0;
+        packTable[i].f4 = NULL;
+        packTable[i].pad8[0] = 0;
     }
 }
 
 s32 packLoad(void *arg0, s32 flags) {
-    extern s32 lbl_801FF4C4;
+    extern s32 packCount;
     extern char lbl_801FD8C0;
     extern char *strchr(const char *, int);
     extern void strcat(void *, void *);
@@ -139,7 +139,7 @@ s32 packLoad(void *arg0, s32 flags) {
         *dot = 0;
     }
     strcat(buf, &lbl_801FD8C0);
-    if (lbl_801FF4C4 + 1 > lbl_801FF4C0) {
+    if (packCount + 1 > packMax) {
         *(s32 *)1 = 0;
     }
     switch (flags & 0xF) {
@@ -184,17 +184,17 @@ s32 packLoad(void *arg0, s32 flags) {
         *(s32 *)(p + 0x14) += (s32)blk;
     }
     s = (s32)arg0;
-    lbl_801FF4C8[lbl_801FF4C4].f0 = flags;
-    lbl_801FF4C8[lbl_801FF4C4].f4 = (E4 *)blk;
-    dst = lbl_801FF4C8[lbl_801FF4C4].pad8;
+    packTable[packCount].f0 = flags;
+    packTable[packCount].f4 = (E4 *)blk;
+    dst = packTable[packCount].pad8;
     len = strlen((char *)s);
     if (len > 0x7F) {
         s = len + s;
         s -= 0x7F;
     }
     strcpy(dst, (u32 *)s);
-    lbl_801FF4C4 += 1;
-    return lbl_801FF4C4;
+    packCount += 1;
+    return packCount;
 }
 
 /* Archive names keep only the last 127 characters of a path. */
@@ -208,7 +208,7 @@ static inline void copyArchiveName(char *dst, s32 name) {
 }
 
 s32 packOpen(void *arg0, s32 flags) {
-    extern s32 lbl_801FF4C4;
+    extern s32 packCount;
     extern char lbl_801FD8C0;
     extern char *strchr(const char *, int);
     extern void strcat(void *, void *);
@@ -225,25 +225,25 @@ s32 packOpen(void *arg0, s32 flags) {
         *dot = 0;
     }
     strcat(buf, &lbl_801FD8C0);
-    if (lbl_801FF4C4 + 1 > lbl_801FF4C0) {
+    if (packCount + 1 > packMax) {
         *(s32 *)1 = 0;
     }
     if ((s32)F_GetLength((int)arg0) == 0) {
         return 0;
     }
-    blk = (s32 *)heapAlloc(lbl_801A8760, 0x20);
+    blk = (s32 *)heapAlloc(mainHeap, 0x20);
     F_LoadSize((s32)buf, (s32)blk, 0, 0x20);
     size = (blk[1] * 0x20 + 0x2F) & ~0x1F;
-    heapFree(lbl_801A8760, (s32)blk);
+    heapFree(mainHeap, (s32)blk);
     switch (flags & 0xF) {
     case 0:
         mem = (s32 *)osHeapAlloc(size);
         break;
     case 1:
-        mem = (s32 *)heapAlloc(lbl_801A8760, size);
+        mem = (s32 *)heapAlloc(mainHeap, size);
         break;
     case 4:
-        mem = (s32 *)heapAllocEnd(lbl_801A8760, size);
+        mem = (s32 *)heapAllocEnd(mainHeap, size);
         break;
     default:
         *(s32 *)1 = 0;
@@ -254,56 +254,56 @@ s32 packOpen(void *arg0, s32 flags) {
     }
     F_LoadSize((s32)buf, (s32)mem, 0, size);
     mem[2] += (s32)mem;
-    lbl_801FF4C8[lbl_801FF4C4].f0 = flags | 0x100;
-    lbl_801FF4C8[lbl_801FF4C4].f4 = (E4 *)mem;
-    copyArchiveName(lbl_801FF4C8[lbl_801FF4C4].pad8, (s32)arg0);
-    lbl_801FF4C4 += 1;
-    return lbl_801FF4C4;
+    packTable[packCount].f0 = flags | 0x100;
+    packTable[packCount].f4 = (E4 *)mem;
+    copyArchiveName(packTable[packCount].pad8, (s32)arg0);
+    packCount += 1;
+    return packCount;
 }
 
 s32 packFree(s32 arg0) {
-    if (lbl_801FF4C8[arg0].f4 != NULL) {
-        switch (lbl_801FF4C8[arg0].f0 & 0xF) {
+    if (packTable[arg0].f4 != NULL) {
+        switch (packTable[arg0].f0 & 0xF) {
         case 0:
-            osHeapRelease(lbl_801FF4C8[arg0].f4);
+            osHeapRelease(packTable[arg0].f4);
             break;
         case 1:
-            heapFree(lbl_801A8760, lbl_801FF4C8[arg0].f4);
+            heapFree(mainHeap, packTable[arg0].f4);
             break;
         case 2:
-            osHeapRelease(lbl_801FF4C8[arg0].f4);
+            osHeapRelease(packTable[arg0].f4);
             break;
         case 3:
-            heapFree(lbl_801A8760, lbl_801FF4C8[arg0].f4);
+            heapFree(mainHeap, packTable[arg0].f4);
             break;
         case 4:
-            heapFree(lbl_801A8760, lbl_801FF4C8[arg0].f4);
+            heapFree(mainHeap, packTable[arg0].f4);
             break;
         }
     }
-    lbl_801FF4C8[arg0].f4 = NULL;
-    lbl_801FF4C8[arg0].f0 = 0;
-    lbl_801FF4C8[arg0].pad8[0] = 0;
+    packTable[arg0].f4 = NULL;
+    packTable[arg0].f0 = 0;
+    packTable[arg0].pad8[0] = 0;
     return 0;
 }
 
 s32 packClose(s32 arg0) {
-    extern s32 lbl_801FF4C4;
+    extern s32 packCount;
     s32 i;
     if (arg0 == 0) {
         return 0;
     }
     if (arg0 < 0) {
-        for (i = 0; i < lbl_801FF4C0; i++) {
+        for (i = 0; i < packMax; i++) {
             packFree(i);
         }
-        lbl_801FF4C4 = 0;
+        packCount = 0;
         return 0;
     }
-    if (lbl_801FF4C4 <= 0) {
+    if (packCount <= 0) {
         *(s32 *)1 = 0;
     }
-    lbl_801FF4C4 = lbl_801FF4C4 - 1;
+    packCount = packCount - 1;
     packFree(arg0 - 1);
     return 0;
 }
@@ -322,9 +322,9 @@ void packReport(s32 arg0) {
     if (arg0 == 0) {
         return;
     }
-    for (i = 0; i < lbl_801FF4C0; i++) {
-        ARCHIVE_REPORT(lbl_801FF4C8[i]);
-        q = lbl_801FF4C8[i].f4;
+    for (i = 0; i < packMax; i++) {
+        ARCHIVE_REPORT(packTable[i]);
+        q = packTable[i].f4;
         if (q != NULL) {
             for (j = 0; j < q->f4; j++) {
                 FILE_REPORT(q->f8[j].f14);
@@ -351,9 +351,9 @@ const char *arg0;
     s32 i;
     s32 j;
     E20 *e;
-    for (i = 0; i < lbl_801FF4C0; i++) {
-        g = &lbl_801FF4C8[i];
-        lbl_801FF4CC = g;
+    for (i = 0; i < packMax; i++) {
+        g = &packTable[i];
+        packFound = g;
         p = g->f4;
         if (p != NULL) {
             for (j = 0; j < p->f4; j++) {
@@ -384,7 +384,7 @@ u32 packGetLength(void) {
 }
 
 u32 packLoadFile(const char *name, void *dst) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     extern s32 osHeapAlloc();
     extern void osHeapRelease();
     extern s32 heapAllocEnd();
@@ -399,23 +399,23 @@ u32 packLoadFile(const char *name, void *dst) {
     if (e == NULL) {
         return 0;
     }
-    if (lbl_801FF4CC->f0 & 0x100) {
+    if (packFound->f0 & 0x100) {
         heap = 0;
         buf = osHeapAlloc((e->f18 + 0x3F) & ~0x1F);
         if (buf == 0) {
             heap = 1;
-            buf = heapAllocEnd(lbl_801A8760, (e->f18 + 0x3F) & ~0x1F);
+            buf = heapAllocEnd(mainHeap, (e->f18 + 0x3F) & ~0x1F);
             if (buf == 0) {
                 *(s32 *)1 = 0;
             }
         }
-        F_LoadSize((u8 *)lbl_801FF4CC + 8, buf, e->f14 & ~0x1F, (e->f18 + 0x3F) & ~0x1F);
+        F_LoadSize((u8 *)packFound + 8, buf, e->f14 & ~0x1F, (e->f18 + 0x3F) & ~0x1F);
         n = lzDecode(dst, buf + (e->f14 & 0x1F), e->f18, e->f1c);
         DCFlushRange(dst, (n + 0x1F) & ~0x1F);
         if (heap == 0) {
             osHeapRelease(buf);
         } else {
-            heapFree(lbl_801A8760, buf);
+            heapFree(mainHeap, buf);
         }
         return ((n + 0x1F) >> 5) << 5;
     }

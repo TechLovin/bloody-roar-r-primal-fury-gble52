@@ -11,27 +11,27 @@ write_asm: true
 block_relocations:
 # the constant 0x80100080 in sysdolphin, not an address
 - source: .text:0x8016FECC
-# the flag mask 0x80008000 in fn_80034B90
+# the flag mask 0x80008000 in wallPush
 - source: .text:0x80034E20
 - source: .text:0x80034E28
-# the flag mask 0x80018000 in fn_8008399C
+# the flag mask 0x80018000 in cpuDecide
 - source: .text:0x800839D8
 - source: .text:0x800839E0
 # the masks 0x80100480 and 0x80100400 in psSetupTev
 - source: .text:0x8016FE34
 - source: .text:0x8016FE3C
 - source: .text:0x8016FEBC
-# fn_80067748 spills the upper half of the address, so dtk does not see the pair
+# titleInitRing spills the upper half of the address, so dtk does not see the pair
 add_relocations:
 - source: .text:0x80067880
   type: ha
-  target: lbl_801AA12C
+  target: optionData
 - source: .text:0x80067934
   type: l
-  target: lbl_801AA12C
+  target: optionData
 - source: .text:0x80067B34
   type: ha
-  target: lbl_801AA12C
+  target: optionData
 - source: .text:0x80067B40
   type: l
-  target: lbl_801AA12C
+  target: optionData

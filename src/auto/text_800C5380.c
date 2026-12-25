@@ -2,7 +2,7 @@
 #include "common.h"
 #include "dolphin/dvd.h"
 
-extern u8 lbl_80200009;
+extern u8 gobjKindJObj;
 
 static inline void fl_push(s32 **head, s32 *n) {
     *--n = (s32)*head;
@@ -44,7 +44,7 @@ static inline f32 fabs_bits(f32 v) {
     return v;
 }
 
-/* one controller's state (lbl_801A8C74) */
+/* one controller's state (padStates) */
 typedef struct PadState {
     s32 unk0;
     f32 stickX, stickY;
@@ -67,7 +67,7 @@ typedef struct DebugCam {
     f32 interest[3];
 } DebugCam;
 
-#define PAD0 (((PadState *)lbl_801A8C74)[0])
+#define PAD0 (((PadState *)padStates)[0])
 
 static inline void *gobj_get_user_data(u8 *gobj) {
     return *(void **)(gobj + 0x2C);
@@ -112,23 +112,23 @@ typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 s32 taskSendAll(s32 n);
 s32 fxViewRun();
 typedef struct { u8 pad0[0x98]; f32 f98; f32 f9C; f32 fA0; f32 fA4; f32 fA8; f32 fAC; } S7358B;
-extern u8 lbl_8020000A;
+extern u8 gobjKindLObj;
 extern s32 HSD_LObjLoadDesc(void *);
 extern s32 GObj_Create(s32, s32, s32);
 extern void gobjSetObj(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern s32 txgLoad(s32, s32);
-extern u32 lbl_801A8C34[];
-extern f32 *lbl_801FF46C;
+extern u32 padAll[];
+extern f32 *sinTable;
 extern void *assetLoad(s32, s32);
 extern void strcpy(void *, u32 *);
 extern s32 strlen(const char *);
 extern void HSD_JObjWalkTree(void *, void *, int);
-extern char lbl_801A8760[];
+extern char mainHeap[];
 extern int heapAlloc();
 extern s32 dbgPrintf(const char *, ...);
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA1F8[];
+extern u8 sysWork[];
+extern s16 pauseState[];
 extern void __assert(void *, int, void *);
 extern char lbl_801FD918, lbl_801FD920;
 extern void HSD_JObjSetupMatrixSub(void *);
@@ -167,8 +167,8 @@ static inline s32 eobj_check3(EObj *o) {
     return r;
 }
 
-extern f32 *lbl_801FF46C;
-extern f32 *lbl_801FF46C;
+extern f32 *sinTable;
+extern f32 *sinTable;
 void frameLoopBegin(void);
 void frameLoopEnd(void);
 u8 frameWait(void);
@@ -221,7 +221,7 @@ extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 s32 modelAddAnim(void *a0, s32 arg1);
 void modelReqAnim(void *arg0);
 s32 txgLoad(s32 arg0, s32 arg1);
-extern u8 lbl_801A8C74[];
+extern u8 padStates[];
 extern s32 taskSendAll(s32);
 extern void *memset(void *, int, u32);
 s32 sprintf(char *s, const char *fmt, ...);
@@ -231,9 +231,9 @@ void PSVECScale(void *, void *, f32);
 void HSD_CObjSetEyePosition(s32, f32 *);
 void HSD_CObjSetInterest(s32, f32 *);
 extern void *assetLoad(s32, s32);
-extern u8 lbl_80200009;
-extern u8 lbl_8020000A;
-extern u8 lbl_8020000B;
+extern u8 gobjKindJObj;
+extern u8 gobjKindLObj;
+extern u8 gobjKindCObj;
 extern void strcpy(void *, u32 *);
 extern s32 txgLoad(s32, s32);
 extern void mtxFromYDir(f32 *, f32 *);
@@ -243,7 +243,7 @@ extern void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
 extern void GXSetNumTexGens(s32);
 extern void GXSetTevOrder(s32, s32, s32, s32);
 extern void GXSetNumTevStages(s32);
-extern s32 *lbl_801FFFEC;
+extern s32 *gobjPLinkHeads;
 extern f32 lbl_80201300;
 typedef struct PadEntry {
     u8 pad0[0x14];
@@ -314,29 +314,29 @@ void vecFromPolarDeg(f32 *out, f32 x, f32 y) {
     s32 yi = (s32)(lbl_80201300 * y);
     s32 a = (xi + 2) >> 2;
     s32 b = (yi + 2) >> 2;
-    f32 s = lbl_801FF46C[a & 0x3FFF];
-    out[0] = -s * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
-    out[1] = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
-    out[2] = s * lbl_801FF46C[b & 0x3FFF];
+    f32 s = sinTable[a & 0x3FFF];
+    out[0] = -s * sinTable[(b + 0x1000) & 0x3FFF];
+    out[1] = sinTable[(a + 0x1000) & 0x3FFF];
+    out[2] = s * sinTable[b & 0x3FFF];
 }
 
 void vecFromPolar(f32 *out, s32 x, s32 y) {
     s32 a = (x + 2) >> 2;
     s32 b = (y + 2) >> 2;
-    f32 s = lbl_801FF46C[a & 0x3FFF];
-    out[0] = -s * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
-    out[1] = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
-    out[2] = s * lbl_801FF46C[b & 0x3FFF];
+    f32 s = sinTable[a & 0x3FFF];
+    out[0] = -s * sinTable[(b + 0x1000) & 0x3FFF];
+    out[1] = sinTable[(a + 0x1000) & 0x3FFF];
+    out[2] = s * sinTable[b & 0x3FFF];
 }
 
 void vecFromPolarX(f32 *out, s32 x, s32 y) {
     s32 a = (x + 2) >> 2;
-    f32 s = lbl_801FF46C[a & 0x3FFF];
+    f32 s = sinTable[a & 0x3FFF];
     s32 b;
-    out[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
+    out[0] = sinTable[(a + 0x1000) & 0x3FFF];
     b = (y + 2) >> 2;
-    out[1] = s * lbl_801FF46C[b & 0x3FFF];
-    out[2] = -s * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+    out[1] = s * sinTable[b & 0x3FFF];
+    out[2] = -s * sinTable[(b + 0x1000) & 0x3FFF];
 }
 
 void vec2Lerp(void *arg0, void *arg1, void *arg2, f32 farg0) {
@@ -551,7 +551,7 @@ void modelSetupMtx(EOwner *p) {
     EObj *o;
     ESlot *s;
     modelAnimJoints(p, 0);
-    if (lbl_801AA1F8[0] == 0 || !(p->flags & 0x08000000)) {
+    if (pauseState[0] == 0 || !(p->flags & 0x08000000)) {
         if (p->flags & 0x20) {
             HSD_JObjWalkTree(p->f30, jobjSetupDirtyMtxWalk, 0);
         } else if (p->flags & 0x10) {
@@ -582,7 +582,7 @@ void modelAnimJoints(EOwner *p, s32 arg1) {
     s32 off, i;
     ESlot *s;
     EObj *o;
-    if (lbl_801AA1F8[0] == 0 || !(p->flags & 0x08000000)) {
+    if (pauseState[0] == 0 || !(p->flags & 0x08000000)) {
         i = 0;
         off = 0;
         for (; i < p->count; i++) {
@@ -601,7 +601,7 @@ void modelAnimJoints(EOwner *p, s32 arg1) {
             off += 0xB4;
         }
     }
-    if (lbl_801AA1F8[0] == 0 || !(p->flags & 0x10000000)) {
+    if (pauseState[0] == 0 || !(p->flags & 0x10000000)) {
         if (p->flags & 0x40) {
             HSD_JObjAnimAll(p->f30);
         } else {
@@ -641,7 +641,7 @@ s32 fxViewRun() {
     frameInit(0);
     frameLoopBegin();
     fxViewInit();
-    g = lbl_801A8D78;
+    g = sysWork;
     res = (s32 *)(g + 0x4C);
     *res = 0;
     *(s32 *)(g + 0x50) = 0;
@@ -651,7 +651,7 @@ s32 fxViewRun() {
         neg = -1;
         while ((u32)*cnt != 0) {
             padUpdate();
-            if (pauseUpdate(lbl_801A8C34) < 0) {
+            if (pauseUpdate(padAll) < 0) {
                 taskSendAll(1);
                 *res = neg;
             }
@@ -663,7 +663,7 @@ s32 fxViewRun() {
         frameWait();
         *cnt = 0;
         padUpdate();
-        if (pauseUpdate(lbl_801A8C34) < 0) {
+        if (pauseUpdate(padAll) < 0) {
             taskSendAll(1);
             *res = -1;
         }
@@ -700,24 +700,24 @@ void fxViewFree(void) {
     u8 *p;
     void *q;
     s32 pad[6];
-    while ((q = (void *)lbl_801FFFEC[0x28 / 4]) != 0) {
+    while ((q = (void *)gobjPLinkHeads[0x28 / 4]) != 0) {
         HSD_GObjFree(q);
     }
-    while ((p = (u8 *)lbl_801FFFEC[0x2C / 4]) != 0) {
+    while ((p = (u8 *)gobjPLinkHeads[0x2C / 4]) != 0) {
         psSetCamera(0);
         p[6] = 0xFF;
         HSD_GObjFree(p);
     }
-    while ((q = (void *)lbl_801FFFEC[0x30 / 4]) != 0) {
+    while ((q = (void *)gobjPLinkHeads[0x30 / 4]) != 0) {
         HSD_GObjFree(q);
     }
-    while ((q = (void *)lbl_801FFFEC[0x34 / 4]) != 0) {
+    while ((q = (void *)gobjPLinkHeads[0x34 / 4]) != 0) {
         HSD_GObjFree(q);
     }
-    while ((q = (void *)lbl_801FFFEC[0x38 / 4]) != 0) {
+    while ((q = (void *)gobjPLinkHeads[0x38 / 4]) != 0) {
         HSD_GObjFree(q);
     }
-    while ((q = (void *)lbl_801FFFEC[0x40 / 4]) != 0) {
+    while ((q = (void *)gobjPLinkHeads[0x40 / 4]) != 0) {
         HSD_GObjFree(q);
     }
 }
@@ -913,7 +913,7 @@ HSD_JObjDesc lbl_80199748 = {
 
 HSD_WObjDesc lbl_80199788 = {NULL, {0, 0, 0}, NULL};
 HSD_WObjDesc lbl_8019979C = {NULL, {0, 0, 0}, NULL};
-HSD_CObjDesc lbl_801997B0 = {
+HSD_CObjDesc fxViewCamDesc = {
     NULL, 0, 1, {0, 640, 0, 480}, {0, 640, 0, 480}, &lbl_80199788, &lbl_8019979C, 0, NULL,
     0.1f, 32768.0f, 30.0f, 1.33f,
 };
@@ -931,10 +931,10 @@ void fxViewCamCreate(void) {
     char *p;
     int r;
     o = (char *)GObj_Create(0xC, 0xB, 0);
-    r = HSD_CObjLoadDesc((s32)&lbl_801997B0);
-    gobjSetObj((s32)o, lbl_8020000B, r);
+    r = HSD_CObjLoadDesc((s32)&fxViewCamDesc);
+    gobjSetObj((s32)o, gobjKindCObj, r);
     GObj_SetupGXLinkMax(o, fxViewCamGXProc, 0);
-    p = (char *)heapAlloc(lbl_801A8760, 0x2C);
+    p = (char *)heapAlloc(mainHeap, 0x2C);
     memset(p, 0, 0x2C);
     GObj_InitUserData(o, 4, fxViewCamFree, p);
     fxViewAddControl(1, &lbl_801FEE10, o, fxViewCamUpdate, 0);
@@ -1115,21 +1115,21 @@ void fxViewDrawTarget(void) {
 }
 
 void fxViewCamFree(s32 arg0) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     void heapFree(void *, s32);
-    heapFree(lbl_801A8760, arg0);
+    heapFree(mainHeap, arg0);
 }
 
 extern f32 lbl_801FEE34;
 HSD_WObjDesc lbl_801997E8 = {NULL, {200, 200, 200}, NULL};
 HSD_WObjDesc lbl_801997FC = {NULL, {0, 0, 0}, NULL};
-HSD_LObjDesc lbl_80199810 = {
+HSD_LObjDesc fxViewLightDesc = {
     NULL, NULL, 13, 0, {255, 255, 255, 255}, &lbl_801997E8, &lbl_801997FC, &lbl_801FEE34,
 };
-HSD_LObjDesc lbl_8019982C = {NULL, &lbl_80199810, 0, 0, {40, 40, 40, 255}, NULL, NULL, NULL};
+HSD_LObjDesc fxViewAmbientDesc = {NULL, &fxViewLightDesc, 0, 0, {40, 40, 40, 255}, NULL, NULL, NULL};
 
 void fxViewLightCreate(void) {
-    extern u8 lbl_8020000A;
+    extern u8 gobjKindLObj;
     void *GObj_Create(s32, s32, s32);
     s32 HSD_LObjLoadDesc(void *);
     void gobjSetObj(void *, u8, s32);
@@ -1139,8 +1139,8 @@ void fxViewLightCreate(void) {
     void *a;
     s32 n;
     a = GObj_Create(0xD, 0xC, 0);
-    n = HSD_LObjLoadDesc(&lbl_8019982C);
-    gobjSetObj(a, lbl_8020000A, n);
+    n = HSD_LObjLoadDesc(&fxViewAmbientDesc);
+    gobjSetObj(a, gobjKindLObj, n);
     GObj_SetupGXLink(a, HSD_GObj_LObjCallback, 0xA, 0);
     HSD_LObjSetCurrentAll(n);
 }
@@ -1221,7 +1221,7 @@ void fxViewToolsCreate(void) {
 }
 
 void fxViewFileCreate(void) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     extern char lbl_80199848[];
     extern char lbl_801FEE38;
     void *heapAlloc(void *, s32);
@@ -1230,7 +1230,7 @@ void fxViewFileCreate(void) {
     void *memset(void *, s32, u32);
     s32 fxViewFileUpdate();
     void fxViewFileFree();
-    char *p = heapAlloc(lbl_801A8760, 0x2D0);
+    char *p = heapAlloc(mainHeap, 0x2D0);
     fxViewAddControl(0, "EFFECT_VIEW", p, fxViewFileUpdate, fxViewFileFree);
     memset(p, 0, 0x2D0);
     strcpy(p + *(s32 *)(p + 0x240) * 0x18, &lbl_801FEE38);
@@ -1269,11 +1269,11 @@ s32 fxViewFileUpdate(FileMenu *menu) {
     }
     dbgMoveTo(0x140, 0x30);
     dbgPrintfColor(0xFFFF00FF, "action: %s\n\n", lbl_80199854[menu->mode]);
-    if (((PadEntry *)lbl_801A8C74)->unk14 > 0.0f) {
-        menu->y += 10.0 * pow(((PadEntry *)lbl_801A8C74)->unk14, lbl_801FEE3C);
+    if (((PadEntry *)padStates)->unk14 > 0.0f) {
+        menu->y += 10.0 * pow(((PadEntry *)padStates)->unk14, lbl_801FEE3C);
     }
-    if (((PadEntry *)lbl_801A8C74)->unk18 > 0.0f) {
-        menu->y -= 10.0 * pow(((PadEntry *)lbl_801A8C74)->unk18, lbl_801FEE40);
+    if (((PadEntry *)padStates)->unk18 > 0.0f) {
+        menu->y -= 10.0 * pow(((PadEntry *)padStates)->unk18, lbl_801FEE40);
     }
     dbgMoveTo(0x1E, (s32)menu->y);
     memset(path, 0, 0x78);
@@ -1289,10 +1289,10 @@ s32 fxViewFileUpdate(FileMenu *menu) {
     color = menu->cursor == 0 ? 0xFF4040FF : -1;
     if (menu->depth != 0) {
         dbgPrintfColor(color, lbl_801FEE48);
-        if (menu->cursor == 0 && (((PadEntry *)lbl_801A8C74)->unk20 & 0x100)) {
+        if (menu->cursor == 0 && (((PadEntry *)padStates)->unk20 & 0x100)) {
             menu->depth--;
         }
-        if (((PadEntry *)lbl_801A8C74)->unk20 & 0x200) {
+        if (((PadEntry *)padStates)->unk20 & 0x200) {
             menu->depth--;
             menu->cursor = 0;
         }
@@ -1303,24 +1303,24 @@ s32 fxViewFileUpdate(FileMenu *menu) {
         color = n == menu->cursor ? 0xFF4040FF : -1;
         if (entry.isDir == 1) {
             dbgPrintfColor(color, lbl_801FEE58, entry.name);
-            if (n == menu->cursor && (((PadEntry *)lbl_801A8C74)->unk20 & 0x100)) {
+            if (n == menu->cursor && (((PadEntry *)padStates)->unk20 & 0x100)) {
                 menu->cursor = 0;
                 menu->depth++;
                 strcpy(menu->names[menu->depth], entry.name);
             }
         } else {
             dbgPrintfColor(color, lbl_801FEE60, entry.name);
-            if (n == menu->cursor && (((PadEntry *)lbl_801A8C74)->unk20 & 0x100)) {
+            if (n == menu->cursor && (((PadEntry *)padStates)->unk20 & 0x100)) {
                 menu->selected = 1;
                 str_join(menu->path, path, entry.name);
             }
         }
     }
     menu->count = n - 1;
-    if (((PadEntry *)lbl_801A8C74)->unk20 & 8) {
+    if (((PadEntry *)padStates)->unk20 & 8) {
         menu->cursor--;
     }
-    if (((PadEntry *)lbl_801A8C74)->unk20 & 4) {
+    if (((PadEntry *)padStates)->unk20 & 4) {
         menu->cursor++;
     }
     if (menu->cursor < 0) {
@@ -1329,10 +1329,10 @@ s32 fxViewFileUpdate(FileMenu *menu) {
     if (menu->cursor > menu->count) {
         menu->cursor = 0;
     }
-    if (((PadEntry *)lbl_801A8C74)->unk20 & 1) {
+    if (((PadEntry *)padStates)->unk20 & 1) {
         menu->mode--;
     }
-    if (((PadEntry *)lbl_801A8C74)->unk20 & 2) {
+    if (((PadEntry *)padStates)->unk20 & 2) {
         menu->mode++;
     }
     if (menu->mode < 0) {
@@ -1345,9 +1345,9 @@ s32 fxViewFileUpdate(FileMenu *menu) {
 }
 
 void fxViewFileFree(s32 arg0) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     void heapFree(void *, s32);
-    heapFree(lbl_801A8760, arg0);
+    heapFree(mainHeap, arg0);
 }
 
 /* fxViewModelMenu's strings: as literals in the calls they cost its match (99.3%) */
@@ -1360,7 +1360,7 @@ char lbl_801998F8[] = "    Z  LCM(%f)\n";
 char lbl_80199908[] = " A:SET  B:BACK \n";
 
 void fxViewModelMenu(u8 *arg0) {
-    extern u8 lbl_801A8C74[];
+    extern u8 padStates[];
     extern u8 lbl_801C62E0[];
     extern u8 lbl_80198EC0[];
     extern s32 lbl_801FEE68;
@@ -1373,7 +1373,7 @@ void fxViewModelMenu(u8 *arg0) {
     extern void fxViewModelCreate(void *, s32, void *);
     S7358B *b = (S7358B *)lbl_801C62E0;
     char *s = (char *)lbl_80198EC0;
-    u32 *pad = (u32 *)(lbl_801A8C74 + 0x20);
+    u32 *pad = (u32 *)(padStates + 0x20);
     u32 flags = *pad;
     f32 *var;
     f32 *p1;
@@ -1416,7 +1416,7 @@ void fxViewModelMenu(u8 *arg0) {
         if (*pad & 2) {
             *var += lbl_80201350;
         }
-        *var += *(f32 *)(lbl_801A8C74 + 4);
+        *var += *(f32 *)(padStates + 4);
         break;
     }
     dbgMoveTo(0x28, 0x24);
@@ -1470,10 +1470,10 @@ void fxViewModelCreate(s32 arg0, s32 arg1, f32 *arg2) {
         o->flags |= 0x20000;
         o->flags &= ~1;
         o->unk2C = GObj_Create(0xE, 0xD, 0);
-        c = lbl_80200009;
+        c = gobjKindJObj;
         gobjSetObj(o->unk2C, c, o->unk30);
         GObj_SetupGXLink(o->unk2C, fxViewModelDraw, 0xB, 0);
-        p = (s32 *)heapAlloc(lbl_801A8760, 0x38);
+        p = (s32 *)heapAlloc(mainHeap, 0x38);
         memset(p, 0, 0x38);
         p[0] = (s32)o;
         p[1] = fxViewAddControl(2, (void *)(arg0 + 0x258), p, fxViewModelUpdate, fxViewModelFree);
@@ -1589,10 +1589,10 @@ void fxViewModelUpdate(JointViewer *arg0) {
                 {
                     s32 a = ((s32)(182.04445f * v[0]) + 2) >> 2;
                     s32 b = ((s32)(182.04445f * v[1]) + 2) >> 2;
-                    f32 sn = lbl_801FF46C[a & 0x3FFF];
-                    f32 x = sn * lbl_801FF46C[b & 0x3FFF];
-                    f32 y = lbl_801FF46C[(a + 0x1000) & 0x3FFF];
-                    f32 z = sn * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+                    f32 sn = sinTable[a & 0x3FFF];
+                    f32 x = sn * sinTable[b & 0x3FFF];
+                    f32 y = sinTable[(a + 0x1000) & 0x3FFF];
+                    f32 z = sn * sinTable[(b + 0x1000) & 0x3FFF];
                     arg0->axis[0] = x;
                     arg0->axis[1] = y;
                     arg0->axis[2] = z;
@@ -1626,7 +1626,7 @@ void fxViewModelUpdate(JointViewer *arg0) {
     if (*fl & 0x100) {
         modelReqAnim(arg0->model, 0.0f);
     }
-    if (lbl_801AA1F8[0] != 0) {
+    if (pauseState[0] != 0) {
         arg0->model->flags &= ~0x40;
     } else {
         arg0->model->flags |= 0x40;
@@ -1738,7 +1738,7 @@ void fxViewPrintMObj(u32 *p, s32 arg1, s32 *arg2) {
 
 void fxViewEditAObj(void *a, s32 arg1, s32 *arg2) {
     extern f32 lbl_80201350;
-    extern u8 lbl_801A8C74[];
+    extern u8 padStates[];
     extern char lbl_80198EC0[];
     u8 *arg0 = a;
     char *s = lbl_80198EC0;
@@ -1763,11 +1763,11 @@ void fxViewEditAObj(void *a, s32 arg1, s32 *arg2) {
     case 3:
     case 4:
     case 5:
-        *p += *(f32 *)(lbl_801A8C74 + 4);
-        if (*(u32 *)(lbl_801A8C74 + 0x20) & 2) {
+        *p += *(f32 *)(padStates + 4);
+        if (*(u32 *)(padStates + 0x20) & 2) {
             *p += lbl_80201350;
         }
-        if (*(u32 *)(lbl_801A8C74 + 0x20) & 1) {
+        if (*(u32 *)(padStates + 0x20) & 1) {
             *p -= lbl_80201350;
         }
         break;
@@ -1900,7 +1900,7 @@ void fxViewPrintTObj(void *a, s32 arg1, s32 *arg2) {
 void fxViewEditMaterial(u8 *arg0, s32 *arg1, s32 *arg2) {
     extern f32 lbl_80201350;
     extern f32 lbl_80201354;
-    extern u8 lbl_801A8C74[];
+    extern u8 padStates[];
     extern void fxViewEditColor(void *);
     char *s = lbl_80198EC0;
     switch (*arg1 - *arg2) {
@@ -1914,18 +1914,18 @@ void fxViewEditMaterial(u8 *arg0, s32 *arg1, s32 *arg2) {
         fxViewEditColor(arg0 + 8);
         break;
     case 4:
-        if (*(u32 *)(lbl_801A8C74 + 0x20) & 2) {
+        if (*(u32 *)(padStates + 0x20) & 2) {
             *(f32 *)(arg0 + 0xC) += lbl_80201354;
         }
-        if (*(u32 *)(lbl_801A8C74 + 0x20) & 1) {
+        if (*(u32 *)(padStates + 0x20) & 1) {
             *(f32 *)(arg0 + 0xC) -= lbl_80201354;
         }
         break;
     case 5:
-        if (*(u32 *)(lbl_801A8C74 + 0x20) & 2) {
+        if (*(u32 *)(padStates + 0x20) & 2) {
             *(f32 *)(arg0 + 0x10) += lbl_80201350;
         }
-        if (*(u32 *)(lbl_801A8C74 + 0x20) & 1) {
+        if (*(u32 *)(padStates + 0x20) & 1) {
             *(f32 *)(arg0 + 0x10) -= lbl_80201350;
         }
         break;
@@ -1949,38 +1949,38 @@ void fxViewEditColor(u8 *arg0) {
     extern f32 lbl_802013A0;
     f32 *p;
 
-    p = &((f32 *)lbl_801A8C74)[1];
-    if (((f32 *)lbl_801A8C74)[1] > lbl_8020139C) {
+    p = &((f32 *)padStates)[1];
+    if (((f32 *)padStates)[1] > lbl_8020139C) {
         arg0[0]++;
     }
     if (*p < lbl_802013A0) {
         arg0[0]--;
     }
-    p = &((f32 *)lbl_801A8C74)[2];
-    if (((f32 *)lbl_801A8C74)[2] > lbl_8020139C) {
+    p = &((f32 *)padStates)[2];
+    if (((f32 *)padStates)[2] > lbl_8020139C) {
         arg0[1]++;
     }
     if (*p < lbl_802013A0) {
         arg0[1]--;
     }
-    p = &((f32 *)lbl_801A8C74)[3];
-    if (((f32 *)lbl_801A8C74)[3] > lbl_8020139C) {
+    p = &((f32 *)padStates)[3];
+    if (((f32 *)padStates)[3] > lbl_8020139C) {
         arg0[2]++;
     }
     if (*p < lbl_802013A0) {
         arg0[2]--;
     }
-    p = &((f32 *)lbl_801A8C74)[4];
-    if (((f32 *)lbl_801A8C74)[4] > lbl_8020139C) {
+    p = &((f32 *)padStates)[4];
+    if (((f32 *)padStates)[4] > lbl_8020139C) {
         arg0[3]++;
     }
     if (*p < lbl_802013A0) {
         arg0[3]--;
     }
-    if (((s32 *)lbl_801A8C74)[8] & 2) {
+    if (((s32 *)padStates)[8] & 2) {
         *(s32 *)arg0 = -1;
     }
-    if (((s32 *)lbl_801A8C74)[8] & 1) {
+    if (((s32 *)padStates)[8] & 1) {
         *(s32 *)arg0 = 0;
     }
 }
@@ -2011,7 +2011,7 @@ extern void fn_800C89D8(void);
 extern void fxViewTxgFree(s32);
 void fxViewModelFree(s32 *arg0) {
     modelFreeTree(*arg0);
-    heapFree(lbl_801A8760, (s32)arg0);
+    heapFree(mainHeap, (s32)arg0);
 }
 
 void fxViewTxgMenu(char *arg0) {
@@ -2020,10 +2020,10 @@ void fxViewTxgMenu(char *arg0) {
     dbgPrintf(lbl_801FEE6C);
     dbgPrintf(lbl_801FEE6C);
     dbgPrintf(lbl_80199908);
-    if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100) {
+    if (*(u32 *)(padStates + 0x20) & 0x100) {
         *(s32 *)(arg0 + 0x250) = 0;
         fxViewTxgCreate(arg0);
-    } else if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x200) {
+    } else if (*(u32 *)(padStates + 0x20) & 0x200) {
         *(s32 *)(arg0 + 0x250) = 0;
     }
 }
@@ -2033,7 +2033,7 @@ int fxViewTxgCreate(char *arg0) {
     s32 *p;
     r = txgLoad((s32)(arg0 + 0x258), 0);
     if (r != 0) {
-        p = (s32 *)heapAlloc(lbl_801A8760, 0x2C);
+        p = (s32 *)heapAlloc(mainHeap, 0x2C);
         memset(p, 0, 0x2C);
         p[0] = r;
         p[1] = GObj_Create(0xA, 0xE, 0);
@@ -2051,18 +2051,18 @@ void fn_800C89D8(void) {
 }
 
 void fxViewTxgFree(s32 arg0) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     void heapFree(void *, s32);
-    heapFree(lbl_801A8760, arg0);
+    heapFree(mainHeap, arg0);
 }
 
 void fxViewParticleMenu(char *arg0) {
     dbgMoveTo(0x1E, 0x24);
     dbgPrintf("PARTICLE CONTROL:%s \n", arg0 + 0x258);
     dbgPrintf("   A:SET / B:BACK \n");
-    if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x200) {
+    if (*(u32 *)(padStates + 0x20) & 0x200) {
         *(s32 *)(arg0 + 0x250) = 0;
-    } else if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100) {
+    } else if (*(u32 *)(padStates + 0x20) & 0x100) {
         *(s32 *)(arg0 + 0x250) = 0;
     }
 }
@@ -2099,14 +2099,14 @@ void fxViewLoadParticles(void) {
 }
 
 void fxViewParticleCreate(void) {
-    extern char fxViewParticleDraw[], fxViewParticleUpdate[], fxViewParticleFree[], lbl_8019A70C[], lbl_801A8760[];
+    extern char fxViewParticleDraw[], fxViewParticleUpdate[], fxViewParticleFree[], lbl_8019A70C[], mainHeap[];
     void *heapAlloc(void *, s32);
     void fxViewAddControl(s32, void *, void *, void *, void *);
     void GObj_SetupGXLink(s32, void *, s32, s32);
     void *p;
     s32 h = GObj_Create(0x13, 0x10, 0);
     GObj_SetupGXLink(h, fxViewParticleDraw, 0xD, 0);
-    p = heapAlloc(lbl_801A8760, 0x18);
+    p = heapAlloc(mainHeap, 0x18);
     memset(p, 0, 0x18);
     fxViewAddControl(0, lbl_8019A70C, p, fxViewParticleUpdate, fxViewParticleFree);
 }
@@ -2114,9 +2114,9 @@ void fxViewParticleCreate(void) {
 extern void psStartParticle(s32, s32, s32);
 extern char lbl_801FEE84[4];
 void fxViewParticleUpdate(s32 *arg0) {
-    extern u8 lbl_801A8C74[];
+    extern u8 padStates[];
     s32 *p;
-    u32 *flags = (u32 *)(lbl_801A8C74 + 0x20);
+    u32 *flags = (u32 *)(padStates + 0x20);
     char *s = lbl_80198EC0;
 
     if (*flags & 8) {
@@ -2180,24 +2180,24 @@ void fxViewParticleDraw(void) {
 }
 
 void fxViewParticleFree(s32 arg0) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     void heapFree(void *, s32);
-    heapFree(lbl_801A8760, arg0);
+    heapFree(mainHeap, arg0);
 }
 
 void fxViewControlInit(void) {
-    extern char fxViewControlUpdate[], fxViewControlFree[], lbl_801A8760[];
-    extern s32 lbl_801FF820;
+    extern char fxViewControlUpdate[], fxViewControlFree[], mainHeap[];
+    extern s32 fxViewControlPool;
     s32 poolCreate(s32, s32);
     void HSD_GObj_SetupProc(s32, void *, s32);
     void GObj_InitUserData(s32, s32, void *, void *);
     void *heapAlloc(void *, s32);
     s32 h;
     s32 *p;
-    lbl_801FF820 = poolCreate(0x20, 0x44);
+    fxViewControlPool = poolCreate(0x20, 0x44);
     h = GObj_Create(0xB, 0xA, 0);
     HSD_GObj_SetupProc(h, fxViewControlUpdate, 0);
-    p = heapAlloc(lbl_801A8760, 0x18);
+    p = heapAlloc(mainHeap, 0x18);
     GObj_InitUserData(h, 5, fxViewControlFree, p);
     p[0] = 0x80;
     p[1] = 1;
@@ -2208,8 +2208,8 @@ void fxViewControlInit(void) {
 }
 
 void fxViewControlFree(char *arg0) {
-    extern char lbl_801A8760[];
-    extern s32 lbl_801FF820;
+    extern char mainHeap[];
+    extern s32 fxViewControlPool;
     char *n = *(char **)(arg0 + 0xC);
     char *b;
     char *a;
@@ -2224,8 +2224,8 @@ void fxViewControlFree(char *arg0) {
         }
         n = *(char **)(n + 8);
     }
-    heapFree(lbl_801A8760, lbl_801FF820);
-    heapFree(lbl_801A8760, (s32)arg0);
+    heapFree(mainHeap, fxViewControlPool);
+    heapFree(mainHeap, (s32)arg0);
 }
 
 extern s32 strcmp(const char *, void *);
@@ -2240,7 +2240,7 @@ static inline void linkItem(s32 *list, char *item) {
 }
 
 s32 fxViewAddControl(s32 arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
-    extern s32 **lbl_801FF820;
+    extern s32 **fxViewControlPool;
     extern char lbl_801FEE88;
     extern char *gobjFindInLink(s32, s32);
     extern void strcpy(void *, const char *);
@@ -2261,12 +2261,12 @@ s32 fxViewAddControl(s32 arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
         return 0;
     }
     list = *(s32 **)(gobj + 0x2C);
-    head = *lbl_801FF820;
+    head = *fxViewControlPool;
     if (head == NULL) {
         item = NULL;
     } else {
         item = (char *)(head + 1);
-        *lbl_801FF820 = (s32 *)*head;
+        *fxViewControlPool = (s32 *)*head;
     }
     if (item == NULL) {
         return 0;
@@ -2291,7 +2291,7 @@ s32 fxViewAddControl(s32 arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
 }
 
 extern char *gobjFindInLink(s32, s32);
-extern s32 **lbl_801FF820;
+extern s32 **fxViewControlPool;
 
 static inline s32 removeItem(char *item) {
     char *a;
@@ -2309,7 +2309,7 @@ static inline s32 removeItem(char *item) {
     if (*(void (**)(s32))(item + 0x40) != NULL) {
         (*(void (**)(s32))(item + 0x40))(*(s32 *)(item + 0x38));
     }
-    fl_push(lbl_801FF820, (s32 *)item);
+    fl_push(fxViewControlPool, (s32 *)item);
     list[4]--;
     return 1;
 }
@@ -2325,16 +2325,16 @@ void fxViewControlUpdate(C91List *l) {
     s32 pad[2];
     l = ((C91Arg *)l)->list;
     if (l->count != 0) {
-        if (((C91Glob *)lbl_801A8C74)->unk24 & 0x400) {
-            if (((C91Glob *)lbl_801A8C74)->unk20 & 8) {
+        if (((C91Glob *)padStates)->unk24 & 0x400) {
+            if (((C91Glob *)padStates)->unk20 & 8) {
                 i = 0;
                 for (n = l->head; (u32)n->item != 1; n = n->next) {
                     if (n->item->flags & 1) l->cur = i;
                     i++;
                 }
             } else {
-                if (((C91Glob *)lbl_801A8C74)->unk20 & 1) l->cur--;
-                if (((C91Glob *)lbl_801A8C74)->unk20 & 2) l->cur++;
+                if (((C91Glob *)padStates)->unk20 & 1) l->cur--;
+                if (((C91Glob *)padStates)->unk20 & 2) l->cur++;
                 if (l->cur < 0) l->cur = l->count - 1;
                 if (l->cur >= l->count) l->cur = 0;
             }
@@ -2352,7 +2352,7 @@ void fxViewControlUpdate(C91List *l) {
         it = n->item;
         dbgMoveTo(0x14, 0xC);
         dbgPrintf(lbl_8019A830, (char *)it + 0x10, (char *)it + 0x30);
-        if (!(((C91Glob *)lbl_801A8C74)->unk24 & 0x400)) {
+        if (!(((C91Glob *)padStates)->unk24 & 0x400)) {
             it->unk3C(it->unk38);
         }
     }

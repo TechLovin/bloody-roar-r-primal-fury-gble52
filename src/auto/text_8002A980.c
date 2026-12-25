@@ -33,11 +33,11 @@ typedef struct F2B2E4Obj {
 } F2B2E4Obj;
 void fn_8002B078();
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
-extern GSt lbl_801AAFF8;
+extern GSt gameWork;
 extern s32 txgLoad(s32, s32);
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA188[];
+extern u8 sysWork[];
+extern s16 optionData[];
+extern s16 dbgOptions[];
 s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 void HSD_LObjSetPosition(void *, s32 *);
 s32 lightCreatePoint(s32 arg0, s32 arg1);
@@ -49,8 +49,8 @@ extern void chrTrailPlain();
 extern void chrTrailParticle();
 extern void chrTrailGlow();
 extern void chrJointEffect();
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA188[];
+extern s16 optionData[];
+extern s16 dbgOptions[];
 void vecFromLatLong(f32 *out, s32 x, s32 y);
 
 static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
@@ -71,17 +71,17 @@ void hitEffectGuard(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     f32 one;
     f32 two;
     if (!(*(u32 *)(*(u8 **)((u8 *)arg0 + 0x38) + 0x128) & 0x40)) {
-        *(f32 *)(lbl_801A8D78 + 0xF60) = arg1[0];
-        *(f32 *)(lbl_801A8D78 + 0xF64) = arg1[1];
-        *(f32 *)(lbl_801A8D78 + 0xF68) = arg1[2];
-        vecFromLatLong((f32 *)(lbl_801A8D78 + 0xF70), arg3 - 0x4000, arg2 + 0x4000);
-        *(f32 *)(lbl_801A8D78 + 0x460) = -60.0f;
+        *(f32 *)(sysWork + 0xF60) = arg1[0];
+        *(f32 *)(sysWork + 0xF64) = arg1[1];
+        *(f32 *)(sysWork + 0xF68) = arg1[2];
+        vecFromLatLong((f32 *)(sysWork + 0xF70), arg3 - 0x4000, arg2 + 0x4000);
+        *(f32 *)(sysWork + 0x460) = -60.0f;
         zero = 0;
-        *(s32 *)(lbl_801A8D78 + 0x860) = zero;
-        *(s32 *)(lbl_801A8D78 + 0x54) = zero;
-        *(s32 *)(lbl_801A8D78 + 0x58) = 2;
+        *(s32 *)(sysWork + 0x860) = zero;
+        *(s32 *)(sysWork + 0x54) = zero;
+        *(s32 *)(sysWork + 0x58) = 2;
         taskSendList(0x10, 0x800, 1);
-        r30 = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664);
+        r30 = *(s32 *)((u8 *)&gameWork + 0x664);
         r29 = lightCreatePoint(0, 0);
         HSD_LObjSetPosition(r29, arg1);
         HSD_LObjSetDistAttn(r29, 3, 20.0f, 0.1f);
@@ -118,32 +118,32 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 gobj;
     s32 lobj;
     if (!(*(u32 *)(*(u8 **)(arg0 + 0x38) + 0x128) & 0x40)) {
-        setVector((f32 *)(lbl_801A8D78 + 0xF60), arg1, y = &arg1[1], z = &arg1[2]);
-        dir = (f32 *)(lbl_801A8D78 + 0xF70);
+        setVector((f32 *)(sysWork + 0xF60), arg1, y = &arg1[1], z = &arg1[2]);
+        dir = (f32 *)(sysWork + 0xF70);
         vecFromLatLong(dir, arg3 - 0x4000, arg2 + 0x4000);
         if (*(u32 *)(*(u8 **)(arg0 + 0x38) + 0x12C) & 0x20000) {
-            *(f32 *)(lbl_801A8D78 + 0x460) = -56.0f;
+            *(f32 *)(sysWork + 0x460) = -56.0f;
             v = 1.2f * (f32)arg4;
             v = v < 20.0f ? 20.0f : (v > 34.0f ? 34.0f : v);
-            *(s32 *)(lbl_801A8D78 + 0x60) = (s32)v;
-            *(s32 *)(lbl_801A8D78 + 0x860) = 0;
-            *(s32 *)(lbl_801A8D78 + 0x54) = 0;
-            *(s32 *)(lbl_801A8D78 + 0x58) = 5;
+            *(s32 *)(sysWork + 0x60) = (s32)v;
+            *(s32 *)(sysWork + 0x860) = 0;
+            *(s32 *)(sysWork + 0x54) = 0;
+            *(s32 *)(sysWork + 0x58) = 5;
             taskSendList(0x10, 0x800, 1);
         } else {
-            *(f32 *)(lbl_801A8D78 + 0x460) = -(1.5f * (f32)arg4 + 10.0f);
-            *(s32 *)(lbl_801A8D78 + 0x60) = arg4;
-            *(s32 *)(lbl_801A8D78 + 0x860) = 0;
-            *(s32 *)(lbl_801A8D78 + 0x54) = 0;
-            *(s32 *)(lbl_801A8D78 + 0x58) = 0;
+            *(f32 *)(sysWork + 0x460) = -(1.5f * (f32)arg4 + 10.0f);
+            *(s32 *)(sysWork + 0x60) = arg4;
+            *(s32 *)(sysWork + 0x860) = 0;
+            *(s32 *)(sysWork + 0x54) = 0;
+            *(s32 *)(sysWork + 0x58) = 0;
             taskSendList(0x10, 0x800, 1);
         }
-        if (*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x10) {
+        if (*(u32 *)((u8 *)dbgOptions + 4) & 0x10) {
             st = *(s32 *)(*(u8 **)(arg0 + 0x38) + 0x7F4);
-            if (lbl_801AA12C[0x1E] != 0 && (st == 0xC || st == 2 || st == 4)) {
+            if (optionData[0x1E] != 0 && (st == 0xC || st == 2 || st == 4)) {
                 t = psStartGenerator(0, 0, 2);
                 if (t != 0) {
-                    scale = (f32 *)(lbl_801A8D78 + 0x460);
+                    scale = (f32 *)(sysWork + 0x460);
                     dirY = &dir[1];
                     dirZ = &dir[2];
                     *(f32 *)(t + 8) = *scale / 2.0f;
@@ -167,7 +167,7 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
             } else {
                 t = psStartGenerator(0, 5, 0);
                 if (t != 0) {
-                    *(f32 *)(t + 8) = *(f32 *)(lbl_801A8D78 + 0x460);
+                    *(f32 *)(t + 8) = *(f32 *)(sysWork + 0x460);
                     *(f32 *)(t + 0x24) = arg1[0];
                     *(f32 *)(t + 0x28) = *y;
                     *(f32 *)(t + 0x2C) = *z;
@@ -177,7 +177,7 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
                 }
             }
         }
-        gobj = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664);
+        gobj = *(s32 *)((u8 *)&gameWork + 0x664);
         lobj = lightCreatePoint(0, 0);
         HSD_LObjSetPosition(lobj, arg1);
         HSD_LObjSetDistAttn(lobj, 3, 20.0f, 0.1f);
@@ -212,14 +212,14 @@ void hitEffectSpark(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     s32 gobj;
     s32 lobj;
     if (!(*(u32 *)(*(u8 **)(self + 0x38) + 0x128) & 0x40)) {
-        setVector((f32 *)(lbl_801A8D78 + 0xF60), pos, y = &pos[1], z = &pos[2]);
-        dir = (f32 *)(lbl_801A8D78 + 0xF70);
+        setVector((f32 *)(sysWork + 0xF60), pos, y = &pos[1], z = &pos[2]);
+        dir = (f32 *)(sysWork + 0xF70);
         vecFromLatLong(dir, arg3 + 0x4000, arg2 + 0x4000);
-        *(s32 *)(lbl_801A8D78 + 0x860) = 0;
-        *(s32 *)(lbl_801A8D78 + 0x54) = 0;
-        *(s32 *)(lbl_801A8D78 + 0x58) = 1;
+        *(s32 *)(sysWork + 0x860) = 0;
+        *(s32 *)(sysWork + 0x54) = 0;
+        *(s32 *)(sysWork + 0x58) = 1;
         if (*(u32 *)(*(u8 **)(self + 0x38) + 0x12C) & 0x20000) {
-            *(s32 *)(lbl_801A8D78 + 0x58) = 6;
+            *(s32 *)(sysWork + 0x58) = 6;
         }
         taskSendList(0x10, 0x800, 1);
         if (*(u32 *)(self + 0x120) & 0x80000000) {
@@ -236,7 +236,7 @@ void hitEffectSpark(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
                 t[1] = 1;
             }
         } else {
-            gobj = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664);
+            gobj = *(s32 *)((u8 *)&gameWork + 0x664);
             lobj = lightCreatePoint(0, 0);
             HSD_LObjSetPosition(lobj, pos);
             HSD_LObjSetDistAttn(lobj, 3, 20.0f, 0.1f);
@@ -264,10 +264,10 @@ void chrJointEffect(u8 *arg0, s32 arg1) {
     s32 pad[4];
     switch (arg1) {
     case 3: case 6: case 10: case 14: case 17: case 20:
-        *(void **)(lbl_801A8D78 + 0x860) = 0;
-        *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1);
-        *(s32 *)(lbl_801A8D78 + 0x54) = 0;
-        *(s32 *)(lbl_801A8D78 + 0x58) = 3;
+        *(void **)(sysWork + 0x860) = 0;
+        *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1);
+        *(s32 *)(sysWork + 0x54) = 0;
+        *(s32 *)(sysWork + 0x58) = 3;
         taskSendList(0x10, 0x800, 1);
         break;
     case 4: case 5: case 7: case 8: case 9: case 11: case 12: case 13:
@@ -367,11 +367,11 @@ void chrTrailClaw(F2B2E4Obj *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern s32 txgLoad(void *, s32);
     extern s32 modelGetMappedJointMtx(s32, s32, s32);
     extern F2B2E4Fx *fxTrailClawCreate(s32, void *, s32, s32, s32, s16);
-    extern char lbl_8019B9AC[];
+    extern char fxTrailTexNames[];
     extern s16 lbl_8019BACC[][2];
     extern F2B2E4Tbl lbl_8019BCA0[];
     extern F2B2E4Tbl lbl_8019BF28[];
-    s32 h = txgLoad(lbl_8019B9AC + arg0->cls * 16, 0);
+    s32 h = txgLoad(fxTrailTexNames + arg0->cls * 16, 0);
     s32 x = modelGetMappedJointMtx(arg0->f10C, arg0->f108, arg1);
     F2B2E4Fx *r;
     F2B2E4V3 *s;
@@ -492,12 +492,12 @@ void chrTrailPlain(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 void chrTrailGlow(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    extern u8 lbl_8019B9AC[];
+    extern u8 fxTrailTexNames[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019BF28[];
     s32 modelGetMappedJointMtx(void *, void *, s32);
     u8 *fxTrailGlowCreate(u8 *, s32, s32, s32, s32);
-    u8 *r = fxTrailGlowCreate(arg0, txgLoad((s32)(lbl_8019B9AC + *(s32 *)(arg0 + 0x18) * 0x10), 0), 1, 0xC, 5);
+    u8 *r = fxTrailGlowCreate(arg0, txgLoad((s32)(fxTrailTexNames + *(s32 *)(arg0 + 0x18) * 0x10), 0), 1, 0xC, 5);
     if (r != NULL) {
         s32 id;
         u8 *p;

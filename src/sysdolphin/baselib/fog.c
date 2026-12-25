@@ -139,14 +139,14 @@ void HSD_FogSet(HSD_Fog *fog) {
 }
 
 void *HSD_FogLoadDesc(void *arg0) {
-    extern char lbl_801A6F78[];
+    extern char hsdFog[];
     extern char lbl_801FF2C0;
     extern char lbl_801FF2C8;
     extern void *hsdNew();
     extern void *HSD_FogAdjLoadDesc(void *);
     extern void HSD_FogInit(void *, void *);
     s32 pad[2];
-    void *p = hsdNew(lbl_801A6F78);
+    void *p = hsdNew(hsdFog);
     if (p == NULL) {
         __assert(&lbl_801FF2C0, 0x98, &lbl_801FF2C8);
     }
@@ -185,11 +185,11 @@ void HSD_FogInit(void *a, void *b) {
 }
 
 void *HSD_FogAdjLoadDesc(void *arg0) {
-    extern u8 lbl_801A6FB8[];
+    extern u8 hsdFogAdj[];
     extern char lbl_801FF2C0;
     extern char lbl_801FF2CC;
     s32 pad[2];
-    void *p = (void *)hsdNew(lbl_801A6FB8);
+    void *p = (void *)hsdNew(hsdFogAdj);
     if (p == NULL) {
         __assert(&lbl_801FF2C0, 0xE2, &lbl_801FF2CC);
     }
@@ -302,28 +302,28 @@ static inline void HSD_FogAdjUnref(HSD_Obj *adj) {
 }
 
 void FogRelease(HSD_Obj *o) {
-    extern HSD_ObjInfo lbl_801A6F78;
+    extern HSD_ObjInfo hsdFog;
     HSD_Fog *fog = (HSD_Fog *)o;
 
     HSD_FogAdjUnref(fog->fog_adj);
     HSD_AObjRemove(fog->aobj);
-    lbl_801A6F78.parent->release(o);
+    hsdFog.parent->release(o);
 }
 
 void FogInfoInit(void) {
-    extern char lbl_801A6F78[];
-    extern char lbl_801A71B0[];
+    extern char hsdFog[];
+    extern char hsdObj[];
     extern char lbl_801FF2D0[4];
     void hsdInitClassInfo(void *, void *, void *, void *, int, int);
     void FogUpdateFunc(void *);
-    hsdInitClassInfo(lbl_801A6F78, lbl_801A71B0, lbl_801A6F78 + 0xF4, lbl_801FF2D0, 0x40, 0x20);
-    *(void **)(lbl_801A6F78 + 0x30) = FogRelease;
-    *(void **)(lbl_801A6F78 + 0x3C) = FogUpdateFunc;
+    hsdInitClassInfo(hsdFog, hsdObj, hsdFog + 0xF4, lbl_801FF2D0, 0x40, 0x20);
+    *(void **)(hsdFog + 0x30) = FogRelease;
+    *(void **)(hsdFog + 0x3C) = FogUpdateFunc;
 }
 
 void FogAdjInfoInit(void) {
-    extern char lbl_801A6F78[];
-    extern char lbl_801A71B0[];
+    extern char hsdFog[];
+    extern char hsdObj[];
     void hsdInitClassInfo(void *, void *, void *, void *, int, int);
-    hsdInitClassInfo(lbl_801A6F78 + 0x40, lbl_801A71B0, lbl_801A6F78 + 0xF4, lbl_801A6F78 + 0x10C, 0x3C, 0x54);
+    hsdInitClassInfo(hsdFog + 0x40, hsdObj, hsdFog + 0xF4, hsdFog + 0x10C, 0x3C, 0x54);
 }

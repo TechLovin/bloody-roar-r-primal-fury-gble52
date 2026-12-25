@@ -36,12 +36,12 @@ typedef struct Slot801D1120 {
     s32 unk10;
     s32 unk14;
 } Slot801D1120;
-extern Slot801D1120 lbl_801D1120[];
+extern Slot801D1120 mccChannels[];
 extern s32 MCCClose();
 extern s32 MCCOpen(s32, s32, void *);
 void callbackEventStream(s32, u32);
-extern u8 lbl_801FFC08;
-extern s32 lbl_801FFC0C;
+extern u8 mccLastError;
+extern s32 mccInitialized;
 extern u16 lbl_801FFC18;
 s32 LoadChannelInfo(void *);
 s32 FlushChannelInfo(u32 *);
@@ -106,7 +106,7 @@ extern s32 HIOEnumDevices();
 extern s32 LoadChannelInfo(void *);
 extern s32 NotifyCompulsorily(s32, s32, s32);
 extern s32 MCCGetConnectionStatus(s32, s32 *);
-extern s32 lbl_801FFC0C;
+extern s32 mccInitialized;
 s32 MCCCheckAsyncDone(void);
 #pragma push
 #pragma auto_inline on
@@ -125,16 +125,16 @@ s32 MCCCheckAsyncDone(void);
 #pragma pop
 void fioMccChannelEvent(s32 arg0, s32 arg1, u32 arg2) {
     extern s32 lbl_801FEFB4;
-    extern s32 lbl_801FFC24;
+    extern s32 fioChannel;
     extern s32 lbl_801FFC28;
     extern s32 lbl_801FFC30;
     extern s32 lbl_801FFC3C;
     switch (arg1) {
     case 1:
-        lbl_801FFC24 = arg0;
+        fioChannel = arg0;
         break;
     case 2:
-        lbl_801FFC24 = 0;
+        fioChannel = 0;
         break;
     case 0x100:
         switch (arg2 & 0xF00000) {
@@ -166,28 +166,28 @@ s32 FIOInit(s32 arg0, s32 arg1, s32 arg2) {
     extern u8 lbl_801FEFB1;
     extern volatile s32 lbl_801FEFB4;
     extern s32 lbl_801FFC20;
-    extern s32 lbl_801FFC24;
+    extern s32 fioChannel;
     extern s32 lbl_801FFC28;
     extern volatile s32 lbl_801FFC2C;
-    extern u8 lbl_801FFC34;
+    extern u8 fioLastError;
     extern s32 lbl_801FFC38;
     extern s32 lbl_801FFC3C;
-    extern s32 lbl_801FFC40;
+    extern s32 fioAsyncBuffer;
     if (MCCInit(arg0, 0xA, 0) == 0) {
-        lbl_801FFC34 = 0x87;
+        fioLastError = 0x87;
     } else if (MCCOpen(arg1, arg2, fioMccChannelEvent) == 0) {
-        lbl_801FFC34 = 0x87;
+        fioLastError = 0x87;
     } else {
-        lbl_801FFC24 = arg1;
+        fioChannel = arg1;
         lbl_801FFC20 = arg1;
         lbl_801FEFB1 = arg2;
         lbl_801FEFB0 = arg2;
         lbl_801FFC28 = 0;
         lbl_801FEFB4 = 1;
         lbl_801FFC2C = 0;
-        lbl_801FFC34 = 0;
+        fioLastError = 0;
         lbl_801FFC3C = 0;
-        lbl_801FFC40 = 0;
+        fioAsyncBuffer = 0;
         lbl_801FFC38 = 0;
         return 1;
     }
@@ -198,27 +198,27 @@ void FIOExit(void) {
     extern u8 lbl_801FEFB1;
     extern volatile s32 lbl_801FEFB4;
     extern s32 lbl_801FFC20;
-    extern s32 lbl_801FFC24;
+    extern s32 fioChannel;
     extern s32 lbl_801FFC28;
     extern volatile s32 lbl_801FFC2C;
-    extern u8 lbl_801FFC34;
+    extern u8 fioLastError;
     extern s32 lbl_801FFC38;
     extern s32 lbl_801FFC3C;
-    extern s32 lbl_801FFC40;
-    if (MCCClose(lbl_801FFC24) == 0) {
-        lbl_801FFC34 = 0x87;
+    extern s32 fioAsyncBuffer;
+    if (MCCClose(fioChannel) == 0) {
+        fioLastError = 0x87;
         return;
     }
-    lbl_801FFC24 = 0;
+    fioChannel = 0;
     lbl_801FEFB4 = 1;
     lbl_801FFC20 = 0;
     lbl_801FEFB1 = 1;
     lbl_801FEFB0 = 1;
     lbl_801FFC28 = 0;
     lbl_801FFC2C = 0;
-    lbl_801FFC34 = 0;
+    fioLastError = 0;
     lbl_801FFC3C = 0;
-    lbl_801FFC40 = 0;
+    fioAsyncBuffer = 0;
     lbl_801FFC38 = 0;
 }
 extern u32 __OSBusClock : 0x800000F8;
@@ -252,19 +252,19 @@ static inline s32 fioWaitPacketReady(u32 sec) {
 }
 s32 FIOQuery(void) {
     extern s32 MCCNotify(s32, s32);
-    extern s32 lbl_801FFC24;
+    extern s32 fioChannel;
     extern s32 lbl_801FFC28;
-    extern u8 lbl_801FFC34;
+    extern u8 fioLastError;
     u32 start;
 
-    if (lbl_801FFC24 != 0) {
+    if (fioChannel != 0) {
         lbl_801FFC28 = 0;
-        if (MCCNotify(lbl_801FFC24, 0x100120) == 0) {
-            lbl_801FFC34 = 0x87;
+        if (MCCNotify(fioChannel, 0x100120) == 0) {
+            fioLastError = 0x87;
         } else if (fioWaitQueryReply(10) == 0) {
-            lbl_801FFC34 = 0x88;
+            fioLastError = 0x88;
         } else {
-            lbl_801FFC34 = 0;
+            fioLastError = 0;
             return 1;
         }
     }
@@ -274,7 +274,7 @@ s32 FIOQuery(void) {
     return 0;
 }
 s32 FIOFopen(char *arg0, u32 arg1) {
-    extern u8 lbl_801FFC34;
+    extern u8 fioLastError;
     extern s32 lbl_801FFC3C;
     extern s32 fioPacketSendPacket();
     extern u32 *fioPacketMakeHeader(s32, s32, s32);
@@ -282,11 +282,11 @@ s32 FIOFopen(char *arg0, u32 arg1) {
     u32 *p;
     u32 *buf;
     if (arg0 == 0) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
     } else if (arg1 & ~0xE03) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
     } else if (lbl_801FFC3C != 0) {
-        lbl_801FFC34 = 0xA1;
+        fioLastError = 0xA1;
     } else {
         buf = fioPacketMakeHeader(0, strlen(arg0) + 5, 0);
         *buf = arg1;
@@ -295,9 +295,9 @@ s32 FIOFopen(char *arg0, u32 arg1) {
             p = fioPacketReceiveResult(1, 1);
             if (p != 0) {
                 if (*p != 0) {
-                    lbl_801FFC34 = *p;
+                    fioLastError = *p;
                 } else {
-                    lbl_801FFC34 = 0;
+                    fioLastError = 0;
                     return p[1];
                 }
             }
@@ -306,24 +306,24 @@ s32 FIOFopen(char *arg0, u32 arg1) {
     return -1;
 }
 s32 FIOFclose(s32 arg0) {
-    extern u8 lbl_801FFC34;
+    extern u8 fioLastError;
     extern s32 lbl_801FFC3C;
     extern s32 fioPacketSendPacket();
     extern s32 *fioPacketMakeHeader(s32, s32, s32);
     extern u32 *fioPacketReceiveResult(s32, s32);
     u32* p;
     if (arg0 == 0) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
     } else if (arg0 == -1) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
     } else if (lbl_801FFC3C != 0) {
-        lbl_801FFC34 = 0xA1;
+        fioLastError = 0xA1;
     } else {
         *fioPacketMakeHeader(2, 4, 0) = arg0;
         if (fioPacketSendPacket(1, 0) != 0) {
             p = fioPacketReceiveResult(3, 1);
             if (p != 0) {
-                lbl_801FFC34 = *p;
+                fioLastError = *p;
                 return 1;
             }
         }
@@ -335,65 +335,65 @@ static inline s32 fioGetAsyncState(void) {
     return lbl_801FFC3C;
 }
 s32 FIOFread(s32 arg0, void *arg1, u32 arg2) {
-    extern u8 lbl_801FFC34;
+    extern u8 fioLastError;
     extern s32 fioPacketRead(s32, void *, s32, s32);
     char *dest = arg1;
     volatile s32 remain = arg2;
     s32 r;
 
     if (arg0 == 0) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
     } else if (arg0 == -1) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
     } else if (dest == NULL) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
     } else if (arg2 == 0) {
         return 0;
     } else if (fioGetAsyncState() != 0) {
-        lbl_801FFC34 = 0xA1;
+        fioLastError = 0xA1;
     } else {
         r = fioPacketRead(arg0, dest, remain, 0);
         remain -= r;
         if (r < 0) {
-            lbl_801FFC34 = 0x84;
+            fioLastError = 0x84;
             return -1;
         }
-        lbl_801FFC34 = 0;
+        fioLastError = 0;
         return arg2 - remain;
     }
     return -1;
 }
 s32 FIOFwrite(s32 arg0, u32 arg1, u32 arg2) {
-    extern u8 lbl_801FFC34;
+    extern u8 fioLastError;
     extern s32 fioPacketWrite();
     volatile u32 sp18;
     s32 r;
 
     sp18 = arg2;
     if (arg0 == 0) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
     } else if (arg0 == -1) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
     } else if (arg1 == 0) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
     } else if (arg2 == 0) {
         return 0;
     } else if (fioGetAsyncState() != 0) {
-        lbl_801FFC34 = 0xA1;
+        fioLastError = 0xA1;
     } else {
         r = fioPacketWrite(arg0, arg1, sp18, 0);
         sp18 -= r;
         if (r < 0) {
-            lbl_801FFC34 = 0x83;
+            fioLastError = 0x83;
             return -1;
         }
-        lbl_801FFC34 = 0;
+        fioLastError = 0;
         return arg2 - sp18;
     }
     return -1;
 }
 s32 FIOFstat(s32 arg0, void *arg1) {
-    extern u8 lbl_801FFC34;
+    extern u8 fioLastError;
     extern s32 lbl_801FFC3C;
     extern s32 fioPacketSendPacket();
     extern s32 *fioPacketMakeHeader(s32, s32, s32);
@@ -402,19 +402,19 @@ s32 FIOFstat(s32 arg0, void *arg1) {
     u32 *p;
 
     if (arg0 == 0) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
         goto end;
     }
     if (arg0 == -1) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
         goto end;
     }
     if (arg1 == 0) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
         goto end;
     }
     if (lbl_801FFC3C != 0) {
-        lbl_801FFC34 = 0xA1;
+        fioLastError = 0xA1;
         goto end;
     }
     *fioPacketMakeHeader(0xC, 4, 0) = arg0;
@@ -425,10 +425,10 @@ s32 FIOFstat(s32 arg0, void *arg1) {
                 memcpy(arg1, p + 1, 0x24);
             }
             if (*p != 0) {
-                lbl_801FFC34 = *p;
+                fioLastError = *p;
                 goto end;
             }
-            lbl_801FFC34 = 0;
+            fioLastError = 0;
             return 1;
         }
     }
@@ -436,7 +436,7 @@ end:
     return 0;
 }
 s32 FIOFindFirst(char *arg0, void *arg1) {
-    extern u8 lbl_801FFC34;
+    extern u8 fioLastError;
     extern s32 lbl_801FFC3C;
     extern s32 fioPacketSendPacket();
     extern char *fioPacketMakeHeader(s32, s32, s32);
@@ -446,11 +446,11 @@ s32 FIOFindFirst(char *arg0, void *arg1) {
     extern char *strcpy(char *, const char *);
     u32 *r;
     if (arg0 == NULL) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
     } else if (arg1 == NULL) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
     } else if (lbl_801FFC3C != 0) {
-        lbl_801FFC34 = 0xA1;
+        fioLastError = 0xA1;
     } else {
         strcpy(fioPacketMakeHeader(0x10, strlen(arg0) + 1, 0), arg0);
         if (fioPacketSendPacket(1, 0) != 0) {
@@ -460,9 +460,9 @@ s32 FIOFindFirst(char *arg0, void *arg1) {
                     memcpy(arg1, r + 1, 0x124);
                 }
                 if (r[0] != 0) {
-                    lbl_801FFC34 = r[0];
+                    fioLastError = r[0];
                 } else {
-                    lbl_801FFC34 = 0;
+                    fioLastError = 0;
                     return 1;
                 }
             }
@@ -471,7 +471,7 @@ s32 FIOFindFirst(char *arg0, void *arg1) {
     return 0;
 }
 s32 FIOFindNext(void *arg0) {
-    extern u8 lbl_801FFC34;
+    extern u8 fioLastError;
     extern s32 lbl_801FFC3C;
     extern s32 fioPacketSendPacket();
     extern s32 *fioPacketMakeHeader();
@@ -479,9 +479,9 @@ s32 FIOFindNext(void *arg0) {
     extern void *memcpy(void *, const void *, u32);
     u32 *r;
     if (arg0 == 0) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
     } else if (lbl_801FFC3C != 0) {
-        lbl_801FFC34 = 0xA1;
+        fioLastError = 0xA1;
     } else {
         s32 *p = fioPacketMakeHeader(0x12, 4, 0);
         *p = 0;
@@ -492,9 +492,9 @@ s32 FIOFindNext(void *arg0) {
                     memcpy(arg0, r + 1, 0x124);
                 }
                 if (*r != 0) {
-                    lbl_801FFC34 = *r;
+                    fioLastError = *r;
                 } else {
-                    lbl_801FFC34 = 0;
+                    fioLastError = 0;
                     return 1;
                 }
             }
@@ -504,39 +504,39 @@ s32 FIOFindNext(void *arg0) {
 }
 s32 FIOGetAsyncBufferSize(void) {
     extern u8 lbl_801FEFB1;
-    extern s32 lbl_801FFC24;
-    if ((s32) lbl_801FFC24 == 0) {
+    extern s32 fioChannel;
+    if ((s32) fioChannel == 0) {
         return 0;
     }
     return (lbl_801FEFB1 << 0xD) - 0x18;
 }
 s32 FIOFwriteAsync(s32 arg0, u32 arg1, u32 arg2) {
-    extern u8 lbl_801FFC34;
-    extern s32 lbl_801FFC24;
+    extern u8 fioLastError;
+    extern s32 fioChannel;
     extern u8 lbl_801FEFB1;
     extern s32 lbl_801FFC38;
     extern s32 lbl_801FFC3C;
-    extern s32 lbl_801FFC40;
+    extern s32 fioAsyncBuffer;
     extern s32 fioPacketWrite();
     if (arg0 == 0) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
     } else if (arg0 == -1) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
     } else if (arg1 == 0) {
-        lbl_801FFC34 = 0xB0;
+        fioLastError = 0xB0;
     } else if (arg2 != 0) {
         u32 lim;
-        if (lbl_801FFC24 == 0) {
+        if (fioChannel == 0) {
             lim = 0;
         } else {
             lim = (lbl_801FEFB1 << 13) - 0x18;
         }
         if (arg2 > lim) {
-            lbl_801FFC34 = 0xA0;
+            fioLastError = 0xA0;
         } else if (lbl_801FFC3C != 0) {
-            lbl_801FFC34 = 0xA1;
+            fioLastError = 0xA1;
         } else {
-            lbl_801FFC40 = arg1;
+            fioAsyncBuffer = arg1;
             lbl_801FFC3C = 1;
             lbl_801FFC38 = 0;
             if (fioPacketWrite(arg0, arg1, arg2, 1) >= 0) {
@@ -551,15 +551,15 @@ s32 FIOCheckAsyncDone(s32 *arg0) {
     s32 fioPacketResultWrite(s32, s32);
     extern s32 lbl_801FFC38;
     extern s32 lbl_801FFC3C;
-    extern s32 lbl_801FFC40;
-    extern s32 lbl_801FFC44;
+    extern s32 fioAsyncBuffer;
+    extern s32 fioAsyncSize;
     if ((s32) lbl_801FFC3C != 0) {
         if ((s32) lbl_801FFC38 != 0) {
             if (arg0 != NULL) {
-                *arg0 = fioPacketResultRead(lbl_801FFC40, lbl_801FFC44);
+                *arg0 = fioPacketResultRead(fioAsyncBuffer, fioAsyncSize);
             }
         } else if (arg0 != NULL) {
-            *arg0 = fioPacketResultWrite(lbl_801FFC40, lbl_801FFC44);
+            *arg0 = fioPacketResultWrite(fioAsyncBuffer, fioAsyncSize);
         }
         lbl_801FFC3C = 0;
         return 1;
@@ -567,15 +567,15 @@ s32 FIOCheckAsyncDone(s32 *arg0) {
     return 0;
 }
 char *fioPacketMakeHeader(s32 arg0, s32 arg1, s32 arg2) {
-    extern char lbl_801D1340[];
-    extern s32 lbl_801FFC48;
-    FIOPacketHeader *packet = (FIOPacketHeader *)lbl_801D1340;
+    extern char fioPacket[];
+    extern s32 fioSerial;
+    FIOPacketHeader *packet = (FIOPacketHeader *)fioPacket;
     FIOCommandHeader *command = (FIOCommandHeader *)(packet + 1);
     char *data = (char *)(command + 1);
 
-    lbl_801FFC48++;
+    fioSerial++;
     command->code = arg0;
-    command->serial = lbl_801FFC48;
+    command->serial = fioSerial;
     packet->length = arg1 + 0x10;
     packet->result = 0;
     packet->protocol = 0x120;
@@ -589,11 +589,11 @@ char *fioPacketMakeHeader(s32 arg0, s32 arg1, s32 arg2) {
 }
 s32 fioPacketSendPacket(u8 arg0, char* arg1) {
     extern char lbl_801A1560[];
-    extern char lbl_801D1340[];
+    extern char fioPacket[];
     extern volatile s32 lbl_801FEFB4;
-    extern s32 lbl_801FFC24;
+    extern s32 fioChannel;
     extern volatile s32 lbl_801FFC2C;
-    extern u8 lbl_801FFC34;
+    extern u8 fioLastError;
     extern s32 MCCWrite();
     extern s32 MCCSetChannelEventMask();
     extern void OSReport(const char*, ...);
@@ -602,30 +602,30 @@ s32 fioPacketSendPacket(u8 arg0, char* arg1) {
     s32 temp;
     u8 i;
 
-    temp = MCCSetChannelEventMask(lbl_801FFC24, 0xA0);
+    temp = MCCSetChannelEventMask(fioChannel, 0xA0);
     while (lbl_801FFC2C != 0) {}
     while (lbl_801FEFB4 == 0) {}
     lbl_801FEFB4 = 0;
     lbl_801FFC2C = 1;
     for (i = 0; i < arg0; i++) {
-        if (MCCWrite(lbl_801FFC24, (u8)i << 13, lbl_801D1340, 0x2000, 0) == 0) {
-            lbl_801FFC34 = 0x83;
-            MCCSetChannelEventMask(lbl_801FFC24, temp);
+        if (MCCWrite(fioChannel, (u8)i << 13, fioPacket, 0x2000, 0) == 0) {
+            fioLastError = 0x83;
+            MCCSetChannelEventMask(fioChannel, temp);
             OSReport(str + 0x90, str + 0xA4);
             return 0;
         }
         if (arg0 > 1) {
-            memcpy(lbl_801D1340, arg1, 0x2000);
+            memcpy(fioPacket, arg1, 0x2000);
             arg1 += 0x2000;
         }
     }
-    MCCSetChannelEventMask(lbl_801FFC24, temp);
-    if (MCCNotify(lbl_801FFC24, 0xF00000) == 0) {
-        lbl_801FFC34 = 0x87;
+    MCCSetChannelEventMask(fioChannel, temp);
+    if (MCCNotify(fioChannel, 0xF00000) == 0) {
+        fioLastError = 0x87;
         OSReport(str + 0x90, str + 0xC4);
         return 0;
     }
-    lbl_801FFC34 = 0;
+    fioLastError = 0;
     return 1;
 }
 extern s32 MCCRead(s32, s32, void *, s32, s32);
@@ -635,10 +635,10 @@ void fioPacketReceiveDone(void);
 #pragma inline_depth(2)
 #pragma dont_inline off
 void *fioPacketReceiveResult(u32 arg0, s32 arg1) {
-    extern char lbl_801D1340[];
-    extern s32 lbl_801FFC24;
-    extern u8 lbl_801FFC34;
-    extern s32 lbl_801FFC48;
+    extern char fioPacket[];
+    extern s32 fioChannel;
+    extern u8 fioLastError;
+    extern s32 fioSerial;
     extern s32 MCCSetChannelEventMask();
     s32 mask;
     FIOPacketHeader *packet;
@@ -646,26 +646,26 @@ void *fioPacketReceiveResult(u32 arg0, s32 arg1) {
     char *data;
 
     if (fioWaitPacketReady(10) == 0) {
-        lbl_801FFC34 = 0x88;
+        fioLastError = 0x88;
     } else {
-        mask = MCCSetChannelEventMask(lbl_801FFC24, 0x50);
-        if (MCCRead(lbl_801FFC24, 0, lbl_801D1340, 0x2000, 0) == 0) {
-            lbl_801FFC34 = 0x84;
-            MCCSetChannelEventMask(lbl_801FFC24, mask);
+        mask = MCCSetChannelEventMask(fioChannel, 0x50);
+        if (MCCRead(fioChannel, 0, fioPacket, 0x2000, 0) == 0) {
+            fioLastError = 0x84;
+            MCCSetChannelEventMask(fioChannel, mask);
         } else {
-            packet = (FIOPacketHeader *)lbl_801D1340;
+            packet = (FIOPacketHeader *)fioPacket;
             command = (FIOCommandHeader *)(packet + 1);
             data = (char *)(command + 1);
-            MCCSetChannelEventMask(lbl_801FFC24, mask);
+            MCCSetChannelEventMask(fioChannel, mask);
             if (command->code != arg0) {
-                lbl_801FFC34 = 0x81;
-            } else if (command->serial != lbl_801FFC48) {
-                lbl_801FFC34 = 0x82;
+                fioLastError = 0x81;
+            } else if (command->serial != fioSerial) {
+                fioLastError = 0x82;
             } else {
                 if (arg1 != 0) {
                     fioPacketReceiveDone();
                 }
-                lbl_801FFC34 = 0;
+                fioLastError = 0;
                 return data;
             }
         }
@@ -682,7 +682,7 @@ s32 fioPacketRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 fioPacketSendPacket();
     extern s32 fioPacketResultRead(s32, s32);
     extern s32 lbl_801FFC30;
-    extern s32 lbl_801FFC44;
+    extern s32 fioAsyncSize;
     s32 *data;
 
     data = (s32 *)fioPacketMakeHeader(4, 8, 0);
@@ -693,7 +693,7 @@ s32 fioPacketRead(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         if (arg3 == 0) {
             return fioPacketResultRead(arg1, arg2);
         }
-        lbl_801FFC44 = arg2;
+        fioAsyncSize = arg2;
         return 0;
     }
     return -1;
@@ -702,7 +702,7 @@ s32 fioPacketWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 fioPacketSendPacket();
     extern s32 fioPacketResultWrite(s32, s32);
     extern s32 lbl_801FFC30;
-    extern s32 lbl_801FFC44;
+    extern s32 fioAsyncSize;
     s32 *data;
 
     data = (s32 *)fioPacketMakeHeader(6, 0xC, 0);
@@ -713,7 +713,7 @@ s32 fioPacketWrite(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         if (arg3 == 0) {
             return fioPacketResultWrite(arg1, arg2);
         }
-        lbl_801FFC44 = arg2;
+        fioAsyncSize = arg2;
         return 0;
     }
     return -1;
@@ -722,10 +722,10 @@ s32 fioPacketResultRead(s32 arg0, u32 arg1) {
     extern char lbl_801A1560[];
     extern u8 lbl_801FEFB0;
     extern s32 lbl_801FFC20;
-    extern s32 lbl_801FFC24;
+    extern s32 fioChannel;
     extern s32 lbl_801FFC2C;
     extern volatile u32 lbl_801FFC30;
-    extern u8 lbl_801FFC34;
+    extern u8 fioLastError;
     extern void fioMccChannelEvent(void);
     extern s32 MCCRead(s32, s32, s32, s32, s32);
     extern s32 MCCSetChannelEventMask(s32, s32);
@@ -801,17 +801,17 @@ s32 fioPacketResultRead(s32 arg0, u32 arg1) {
                 }
             }
         }
-        MCCSetChannelEventMask(lbl_801FFC24, t);
+        MCCSetChannelEventMask(fioChannel, t);
     }
     r = fioPacketReceiveResult(5, 0);
     if (r == 0) {
         ok = 0;
     } else {
         if (*r != 0) {
-            lbl_801FFC34 = *r;
+            fioLastError = *r;
             ok = 0;
         } else {
-            lbl_801FFC34 = 0;
+            fioLastError = 0;
         }
     }
     lbl_801FFC2C = 0;
@@ -828,8 +828,8 @@ s32 fioPacketResultWrite(s32 arg0, s32 arg1) {
     extern char lbl_801A1560[];
     extern u8 lbl_801FEFB0;
     extern s32 lbl_801FFC20;
-    extern s32 lbl_801FFC24;
-    extern u8 lbl_801FFC34;
+    extern s32 fioChannel;
+    extern u8 fioLastError;
     extern s32 MCCStreamWrite(s32, s32, u32);
     extern s32 MCCGetConnectionStatus(s32, s32 *);
     extern s32 MCCSetChannelEventMask();
@@ -874,13 +874,13 @@ s32 fioPacketResultWrite(s32 arg0, s32 arg1) {
             }
         }
     }
-    MCCSetChannelEventMask(lbl_801FFC24, t);
+    MCCSetChannelEventMask(fioChannel, t);
     p = fioPacketReceiveResult(7, 1);
     if (p != 0) {
         if (*p != 0) {
-            lbl_801FFC34 = *p;
+            fioLastError = *p;
         } else {
-            lbl_801FFC34 = 0;
+            fioLastError = 0;
             return p[1];
         }
     }

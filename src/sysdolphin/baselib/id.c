@@ -16,25 +16,25 @@ void *HSD_ObjAlloc(void *a0);
 void HSD_ObjFree(void *a0, s32 a1);
 void HSD_ObjAllocInit(void *arg0, int arg1, int arg2);
 void *HSD_IDGetAllocData(void) {
-    extern char lbl_801FB3D0[];
-    return lbl_801FB3D0;
+    extern char idAllocData[];
+    return idAllocData;
 }
 
 void HSD_IDInitAllocData(void) {
-    extern char lbl_801FB3D0[];
-    HSD_ObjAllocInit(lbl_801FB3D0, 0xC, 4);
+    extern char idAllocData[];
+    HSD_ObjAllocInit(idAllocData, 0xC, 4);
 }
 
-extern char lbl_801FB3FC[];
+extern char idDefaultTable[];
 extern M2C_UNK lbl_801FF288;
 extern M2C_UNK lbl_801FF290;
 void HSD_IDSetup(void) {
-    memset(lbl_801FB3FC, 0, 0x194);
+    memset(idDefaultTable, 0, 0x194);
 }
 
 static inline N155 *IDEntryAlloc(void) {
-    extern char lbl_801FB3D0[];
-    N155 *entry = (N155 *)HSD_ObjAlloc(lbl_801FB3D0);
+    extern char idAllocData[];
+    N155 *entry = (N155 *)HSD_ObjAlloc(idAllocData);
     if (entry == NULL) {
         __assert(&lbl_801FF288, 0x43, &lbl_801FF290);
     }
@@ -51,7 +51,7 @@ void HSD_IDInsertToTable(N155 **tab, unsigned key, int val) {
     N155 *entry;
     unsigned hash;
     if (tab == NULL) {
-        tab = (N155 **)lbl_801FB3FC;
+        tab = (N155 **)idDefaultTable;
     }
     hash = IDHash(key);
     for (n = tab[hash]; n != NULL; n = n->next) {
@@ -70,14 +70,14 @@ void HSD_IDInsertToTable(N155 **tab, unsigned key, int val) {
 }
 
 void HSD_IDRemoveByIDFromTable(int tabi, void *keyp) {
-    extern char lbl_801FB3D0[];
+    extern char idAllocData[];
     N155 **tab = (N155 **)tabi;
     unsigned key = (unsigned)keyp;
     N155 **slot;
     N155 *n;
     N155 *prev;
     if (tab == NULL) {
-        tab = (N155 **)lbl_801FB3FC;
+        tab = (N155 **)idDefaultTable;
     }
     slot = &tab[key % 0x65];
     n = *slot;
@@ -89,7 +89,7 @@ void HSD_IDRemoveByIDFromTable(int tabi, void *keyp) {
             } else {
                 *slot = n->next;
             }
-            HSD_ObjFree(lbl_801FB3D0, (s32)n);
+            HSD_ObjFree(idAllocData, (s32)n);
             return;
         }
         prev = n;
@@ -103,7 +103,7 @@ void *HSD_IDGetDataFromTable(int tabi, void *keyp, int found_) {
     s32 *found = (s32 *)found_;
     N155 *n;
     if (tab == NULL) {
-        tab = (N155 **)lbl_801FB3FC;
+        tab = (N155 **)idDefaultTable;
     }
     n = tab[key % 0x65];
     while (n != NULL) {

@@ -7,11 +7,11 @@ extern void __assert(void *, int, void *);
 extern s32 HSD_MemAlloc(s32);
 extern char lbl_801A84F0[];
 extern char lbl_801A8534[];
-extern s32 lbl_801FCDC8[];
+extern s32 psParticleLists[];
 void __assert(void *, int, void *);
-extern u16 lbl_80200058;
-extern u16 lbl_8020005E;
-extern void *lbl_802000E0;
+extern u16 psParticlePeak;
+extern u16 psParticleCount;
+extern void *psParticleFree;
 s32 psGetParticleList(s32 arg0);
 typedef struct PoolObj {
     struct PoolObj *next;
@@ -40,78 +40,78 @@ void __assert(void *a, int b, void *c);
 extern void HSD_Free(void *);
 extern void __assert(void *, int, void *);
 extern void __assert(void *, int, void *);
-static u32 lbl_801FCD48[16];
+static u32 psListChanged[16];
 static u32 lbl_801FCD88[16];
-s32 lbl_801FCDC8[16];
-extern void *lbl_802000E0;
+s32 psParticleLists[16];
+extern void *psParticleFree;
 s32 psInitParticleList(s32 n) {
     int i;
     s32 j;
     void **p;
     for (i = 0; i < 16; i++) {
-        lbl_801FCDC8[i] = 0;
-        lbl_801FCD48[i] = 0;
+        psParticleLists[i] = 0;
+        psListChanged[i] = 0;
         lbl_801FCD88[i] = 0;
     }
-    lbl_802000E0 = NULL;
+    psParticleFree = NULL;
     for (j = n - 1; j >= 0; j--) {
         p = (void **)HSD_MemAlloc(0x98);
         memset(p, 0, 0x98);
         if (p == NULL) {
             return -1;
         }
-        *p = lbl_802000E0;
-        lbl_802000E0 = p;
+        *p = psParticleFree;
+        psParticleFree = p;
     }
     return j;
 }
 
-extern u32 lbl_801FCD48[];
-extern void *lbl_802000E0;
+extern u32 psListChanged[];
+extern void *psParticleFree;
 void psFreeParticleList(void) {
     PoolObj *p;
     PoolObj *next;
     int i;
 
-    for (p = lbl_802000E0; p != NULL; p = next) {
+    for (p = psParticleFree; p != NULL; p = next) {
         next = p->next;
         HSD_Free(p);
     }
-    lbl_802000E0 = NULL;
+    psParticleFree = NULL;
     for (i = 0; i < 16; i++) {
-        for (p = (PoolObj *)lbl_801FCDC8[i]; p != NULL; p = next) {
+        for (p = (PoolObj *)psParticleLists[i]; p != NULL; p = next) {
             next = p->next;
             HSD_Free(p);
         }
-        lbl_801FCDC8[i] = 0;
-        lbl_801FCD48[i] = 0;
+        psParticleLists[i] = 0;
+        psListChanged[i] = 0;
         lbl_801FCD88[i] = 0;
     }
 }
 
 void **psAllocParticle(void **arg0, s32 arg1) {
     void **n;
-    if (lbl_802000E0 == NULL) {
-        lbl_802000E0 = (void *)HSD_MemAlloc(0x98);
-        memset(lbl_802000E0, 0, 0x98);
+    if (psParticleFree == NULL) {
+        psParticleFree = (void *)HSD_MemAlloc(0x98);
+        memset(psParticleFree, 0, 0x98);
     }
-    n = lbl_802000E0;
-    if (lbl_802000E0 == NULL) {
+    n = psParticleFree;
+    if (psParticleFree == NULL) {
         return NULL;
     }
-    lbl_8020005E += 1;
-    if (lbl_8020005E > lbl_80200058) {
-        lbl_80200058 = lbl_8020005E;
+    psParticleCount += 1;
+    if (psParticleCount > psParticlePeak) {
+        psParticlePeak = psParticleCount;
     }
-    lbl_802000E0 = *n;
+    psParticleFree = *n;
     if (arg0 == NULL) {
-        *n = (void *)lbl_801FCDC8[arg1];
-        lbl_801FCDC8[arg1] = (s32)n;
+        *n = (void *)psParticleLists[arg1];
+        psParticleLists[arg1] = (s32)n;
     } else {
         *n = *arg0;
         *arg0 = n;
     }
-    lbl_801FCD48[arg1] = 1;
+    psListChanged[arg1] = 1;
     return n;
 }
 
@@ -129,21 +129,21 @@ typedef struct SortLists {
     SortNode *head[16];
 } SortLists;
 void psRemoveParticle(HSD_Particle *pp, HSD_Particle *parent) {
-    lbl_801FCD48[pp->linkNo] = 1;
+    psListChanged[pp->linkNo] = 1;
     if (parent == NULL) {
-        if ((HSD_Particle *)lbl_801FCDC8[pp->linkNo] != pp) {
+        if ((HSD_Particle *)psParticleLists[pp->linkNo] != pp) {
             __assert("pslist.c", 0x8A, "activeParticle[pp->linkNo] == pp");
         }
-        lbl_801FCDC8[pp->linkNo] = (s32)pp->next;
+        psParticleLists[pp->linkNo] = (s32)pp->next;
     } else {
         if (parent->next != pp) {
             __assert("pslist.c", 0x8D, "parent->next == pp");
         }
         parent->next = pp->next;
     }
-    pp->next = lbl_802000E0;
-    lbl_802000E0 = pp;
-    lbl_8020005E -= 1;
+    pp->next = psParticleFree;
+    psParticleFree = pp;
+    psParticleCount -= 1;
 }
 
 s32 psGetParticleList(s32 arg0) {
@@ -154,13 +154,13 @@ s32 psGetParticleList(s32 arg0) {
     if (ok == 0) {
         __assert(lbl_801A84F0, 0x9A, lbl_801A8534);
     }
-    return lbl_801FCDC8[arg0];
+    return psParticleLists[arg0];
 }
 
 #pragma push
 #pragma dont_inline on
 SortNode *particleSort(s32 arg0, SortNode **arg1, SortNode **arg2) {
-    SortLists *t = (SortLists *)lbl_801FCD48;
+    SortLists *t = (SortLists *)psListChanged;
     SortBucket b[16];
     SortNode *cur;
     SortNode *nxt;

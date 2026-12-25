@@ -10,7 +10,7 @@ typedef struct PLnk { u32 unk0; struct PLnk **unk4; } PLnk;
 typedef struct PRing { u32 unk0; u32 unk4; PLnk *unk8; } PRing;
 typedef struct PFree { struct PFree *next; } PFree;
 typedef struct PEnt { u32 unk0; u32 unk4; void *unk8; void *unkC; void *unk10; char name[0x10]; u32 unk24; u32 unk28; u32 unk2C; u32 unk30; u32 unk34; u32 unk38; u32 unk3C; } PEnt;
-extern PHead lbl_801AA428;
+extern PHead assetList;
 
 /* Debug reports are compiled out; their arguments are still evaluated. */
 #define SCENE_REPORT (void)
@@ -20,7 +20,7 @@ extern void strcpy(void *, u32 *);
 extern s32 strlen(const char *);
 extern u32 assetFree(u32 *);
 extern s32 assetCompareName();
-extern char lbl_801A8760[];
+extern char mainHeap[];
 extern int heapAlloc();
 void heapFree();
 int heapAlloc();
@@ -33,7 +33,7 @@ extern s32 fileLoadAlloc(s32);
 extern void heapFree(void *, s32);
 void assetInit(s32 arg0) {
     s32 poolCreate(M2C_UNK, M2C_UNK);
-    PHead *h = &lbl_801AA428;
+    PHead *h = &assetList;
     if (arg0 == 0) {
         h->unk0 = 0;
         h->unk4 = 0;
@@ -57,10 +57,10 @@ s32 assetFreeByData(u32 arg0, u32 arg1) {
     PEnt *e;
     PNode *next;
     s32 i = 0;
-    if (lbl_801AA428.unk8 == NULL) {
+    if (assetList.unk8 == NULL) {
         return 0;
     }
-    n = lbl_801AA428.unk14;
+    n = assetList.unk14;
     while ((u32)n->item != 1) {
         next = n->next;
         e = (PEnt *)n->item;
@@ -79,10 +79,10 @@ s32 assetFreeByName(s32 arg0, u32 arg1, u32 arg2) {
     u32 *it;
     PNode *next;
     s32 i = 0;
-    if (lbl_801AA428.unk8 == NULL) {
+    if (assetList.unk8 == NULL) {
         return 0;
     }
-    n = lbl_801AA428.unk14;
+    n = assetList.unk14;
     while ((v = (u32)n->item) != 1) {
         next = n->next;
         it = (u32 *)v;
@@ -100,10 +100,10 @@ s32 assetFreeByFlags(u32 arg0, u32 arg1) {
     PNode *next;
     u32 v;
     s32 i = 0;
-    if (lbl_801AA428.unk8 == NULL) {
+    if (assetList.unk8 == NULL) {
         return 0;
     }
-    n = lbl_801AA428.unk14;
+    n = assetList.unk14;
     while ((v = (u32)n->item) != 1) {
         u32 *it;
         next = n->next;
@@ -118,7 +118,7 @@ s32 assetFreeByFlags(u32 arg0, u32 arg1) {
 }
 
 u32 assetFree(u32 *arg0) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     void heapFree(void *, void *);
     void assetFreeArchive(u8 *);
     PEnt *e = (PEnt *)arg0;
@@ -133,7 +133,7 @@ u32 assetFree(u32 *arg0) {
     if (e->unk0 == 0U) {
         return (u32)arg0;
     }
-    lbl_801AA428.unk4--;
+    assetList.unk4--;
     ret = (PNode *)e->unk10;
     e->unk0 = 0;
     e->unk4 = 0;
@@ -146,36 +146,36 @@ u32 assetFree(u32 *arg0) {
         e->unk28 = 0;
     }
     if (e->unk2C != 0U) {
-        heapFree(lbl_801A8760, (void *)e->unk2C);
+        heapFree(mainHeap, (void *)e->unk2C);
         e->unk2C = 0;
     }
     if (e->unk30 != 0U) {
-        heapFree(lbl_801A8760, (void *)e->unk30);
+        heapFree(mainHeap, (void *)e->unk30);
         e->unk30 = 0;
     }
     if (e->unk34 != 0U) {
         u32 *p = (u32 *)e->unk34;
         if (p[0] != 0U) {
-            heapFree(lbl_801A8760, (void *)p[0]);
+            heapFree(mainHeap, (void *)p[0]);
         }
         if (((u32 *)e->unk34)[1] != 0U) {
-            heapFree(lbl_801A8760, (void *)((u32 *)e->unk34)[1]);
+            heapFree(mainHeap, (void *)((u32 *)e->unk34)[1]);
         }
         if (((u32 *)e->unk34)[2] != 0U) {
-            heapFree(lbl_801A8760, (void *)((u32 *)e->unk34)[2]);
+            heapFree(mainHeap, (void *)((u32 *)e->unk34)[2]);
         }
         if (((u32 *)e->unk34)[3] != 0U) {
-            heapFree(lbl_801A8760, (void *)((u32 *)e->unk34)[3]);
+            heapFree(mainHeap, (void *)((u32 *)e->unk34)[3]);
         }
-        heapFree(lbl_801A8760, (void *)e->unk34);
+        heapFree(mainHeap, (void *)e->unk34);
         e->unk34 = 0;
     }
     if (e->unk38 != 0U) {
-        heapFree(lbl_801A8760, (void *)e->unk38);
+        heapFree(mainHeap, (void *)e->unk38);
         e->unk3C = 0;
     }
     if (e->unk3C != 0U) {
-        heapFree(lbl_801A8760, (void *)e->unk3C);
+        heapFree(mainHeap, (void *)e->unk3C);
         e->unk3C = 0;
     }
     a = (PNode *)e->unkC;
@@ -183,20 +183,20 @@ u32 assetFree(u32 *arg0) {
     a->next = b;
     b->unk4 = a;
     q = (u32 *)e - 1;
-    head = (u32 **)lbl_801AA428.unk8;
+    head = (u32 **)assetList.unk8;
     *q = (u32)*head;
     *head = q;
     return *(u32 *)ret;
 }
 
 s32 assetSetDefaultFlags(s32 arg0) {
-    s32 old = *(s32 *)&lbl_801AA428;
-    *(s32 *)&lbl_801AA428 = arg0;
+    s32 old = *(s32 *)&assetList;
+    *(s32 *)&assetList = arg0;
     return old;
 }
 
 PEnt *assetNew(const char *name) {
-    PHead *h = &lbl_801AA428;
+    PHead *h = &assetList;
     PEnt *e;
     PFree *f;
     PRing *r;
@@ -236,10 +236,10 @@ u32 *assetGetNth(u32 arg0, u32 arg1, s32 arg2) {
     u32 *it;
     PNode *n;
     s32 i = 0;
-    if (lbl_801AA428.unk8 == NULL) {
+    if (assetList.unk8 == NULL) {
         return NULL;
     }
-    n = lbl_801AA428.unk14;
+    n = assetList.unk14;
     while ((u32)(it = n->item) != 1) {
         f = *it;
         n = n->next;
@@ -256,10 +256,10 @@ u32 *assetGetNth(u32 arg0, u32 arg1, s32 arg2) {
 s32 assetGetCount(u32 arg0, u32 arg1) {
     PNode *n;
     s32 i = 0;
-    if (lbl_801AA428.unk8 == NULL) {
+    if (assetList.unk8 == NULL) {
         return 0;
     }
-    n = lbl_801AA428.unk14;
+    n = assetList.unk14;
     while ((u32)n->item != 1) {
         u32 f = *n->item;
         n = n->next;
@@ -314,7 +314,7 @@ s32 assetGetType(u8 *name) {
 }
 
 static inline PNode *firstEntry(void) {
-    return lbl_801AA428.unk14;
+    return assetList.unk14;
 }
 
 /* Entries only keep the last 15 characters of a name. */
@@ -368,7 +368,7 @@ void *assetLoad(s32 arg0, s32 flags) {
     PEnt *ent = NULL;
     void *data;
 
-    flags |= lbl_801AA428.unk0;
+    flags |= assetList.unk0;
     if (flags & 1) {
         setExtension(path, (const char *)arg0, ".dat");
     }
@@ -447,22 +447,22 @@ void *assetLoad(s32 arg0, s32 flags) {
         setExtension(path, (const char *)arg0, ".ptl");
         ptl[0] = (u32)assetLoadFile(path, flags & 0x800);
         if (ptl[0] == 0) {
-            heapFree(lbl_801A8760, ptl);
+            heapFree(mainHeap, ptl);
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".txg");
         ptl[1] = (u32)assetLoadFile(path, flags & 0x800);
         if (ptl[1] == 0) {
-            heapFree(lbl_801A8760, (void *)ptl[0]);
-            heapFree(lbl_801A8760, ptl);
+            heapFree(mainHeap, (void *)ptl[0]);
+            heapFree(mainHeap, ptl);
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".ref");
         ptl[2] = (u32)assetLoadFile(path, flags & 0x800);
         if (ptl[2] == 0) {
-            heapFree(lbl_801A8760, (void *)ptl[0]);
-            heapFree(lbl_801A8760, (void *)ptl[1]);
-            heapFree(lbl_801A8760, ptl);
+            heapFree(mainHeap, (void *)ptl[0]);
+            heapFree(mainHeap, (void *)ptl[1]);
+            heapFree(mainHeap, ptl);
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".txf");
@@ -525,7 +525,7 @@ void *assetLoadArchive(s32 a, u32 flags) {
 
 void assetReport(s32 arg0) {
     PEnt *e;
-    PNode *n = lbl_801AA428.unk14;
+    PNode *n = assetList.unk14;
     while ((u32)(e = (PEnt *)n->item) != 1) {
         if (e->unk24 != 0) {
             SCENE_REPORT(e->unk24);
@@ -603,11 +603,11 @@ void assetReportPtl(void *particle) {
 void assetAlloc(void *arg0, u32 arg1) {
     void heapAlloc(void *, void *);
     void heapAllocEnd(void *, void *);
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     if (arg1 == 0U) {
-        heapAlloc(lbl_801A8760, arg0);
+        heapAlloc(mainHeap, arg0);
     } else {
-        heapAllocEnd(lbl_801A8760, arg0);
+        heapAllocEnd(mainHeap, arg0);
     }
 }
 
@@ -623,19 +623,19 @@ void assetLoadFile(void *arg0, u32 arg1) {
 
 void assetFreeArchive(u8 *p) {
     void heapFree(void *, void *);
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     if (p != NULL) {
         if (!(*(u32 *)(p + 0x3c) & 1)) {
-            if (*(u32 *)(p + 0x20) != 0U) heapFree(lbl_801A8760, *(void **)(p + 0x20));
-            if (*(u32 *)(p + 0x24) != 0U) heapFree(lbl_801A8760, *(void **)(p + 0x24));
-            if (*(u32 *)(p + 0x28) != 0U) heapFree(lbl_801A8760, *(void **)(p + 0x28));
-            if (*(u32 *)(p + 0x2c) != 0U) heapFree(lbl_801A8760, *(void **)(p + 0x2c));
-            if (*(u32 *)(p + 0x30) != 0U) heapFree(lbl_801A8760, *(void **)(p + 0x30));
-            if (*(u32 *)(p + 0x38) != 0U) heapFree(lbl_801A8760, *(void **)(p + 0x38));
+            if (*(u32 *)(p + 0x20) != 0U) heapFree(mainHeap, *(void **)(p + 0x20));
+            if (*(u32 *)(p + 0x24) != 0U) heapFree(mainHeap, *(void **)(p + 0x24));
+            if (*(u32 *)(p + 0x28) != 0U) heapFree(mainHeap, *(void **)(p + 0x28));
+            if (*(u32 *)(p + 0x2c) != 0U) heapFree(mainHeap, *(void **)(p + 0x2c));
+            if (*(u32 *)(p + 0x30) != 0U) heapFree(mainHeap, *(void **)(p + 0x30));
+            if (*(u32 *)(p + 0x38) != 0U) heapFree(mainHeap, *(void **)(p + 0x38));
         } else {
-            heapFree(lbl_801A8760, (void *)(*(u32 *)(p + 0x20) - 0x20));
+            heapFree(mainHeap, (void *)(*(u32 *)(p + 0x20) - 0x20));
         }
-        heapFree(lbl_801A8760, p);
+        heapFree(mainHeap, p);
     }
 }
 
@@ -653,16 +653,16 @@ void *assetParseArchive(s32 arg0, u32 arg1) {
     if (var_r3 == 0) {
         return NULL;
     }
-    var_r31 = (arg1 == 0U) ? heapAlloc(lbl_801A8760, 0x44) : (u32)heapAllocEnd(lbl_801A8760, 0x44);
+    var_r31 = (arg1 == 0U) ? heapAlloc(mainHeap, 0x44) : (u32)heapAllocEnd(mainHeap, 0x44);
     arg1 = var_r31;
     if (var_r31 == 0) {
-        heapFree(lbl_801A8760, var_r3);
+        heapFree(mainHeap, var_r3);
         return NULL;
     }
     memcpy((void *)arg1, (void *)var_r3, 0x20);
     if (HSD_ArchiveParse(arg1, var_r3, *(s32 *)var_r31) != 0) {
-        heapFree(lbl_801A8760, arg1);
-        heapFree(lbl_801A8760, var_r3);
+        heapFree(mainHeap, arg1);
+        heapFree(mainHeap, var_r3);
         return NULL;
     }
     return (void *)var_r31;

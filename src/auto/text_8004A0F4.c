@@ -19,12 +19,12 @@ typedef struct LightSet {
     /* 0x58 */ LightSlot slots[4];
 } LightSet;
 
-extern u8 lbl_8020000A;
+extern u8 gobjKindLObj;
 extern void lightGXProc(void *, u32);
 extern s32 GObj_Create(s32, s32, s32);
 extern void gobjSetObj(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern s16 lbl_801AA1F8[];
+extern s16 pauseState[];
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void taskDelete();
 void lightGXProc(void *arg0, u32 arg1);
@@ -60,7 +60,7 @@ s32 fightLightTask(s32 *arg0, u32 arg1) {
     case 0:
         arg0[0]++;
     case 1:
-        if (lbl_801AA1F8[0] == 0) {
+        if (pauseState[0] == 0) {
             fightLightUpdate(arg0[2], arg0[1]);
         }
         break;
@@ -207,7 +207,7 @@ void *fightLightSet(LightSet *set, u32 lobj, s32 i) {
         return NULL;
     }
     gobj = GObj_Create(0x6000, 0xA, 0x80);
-    gobjSetObj(gobj, lbl_8020000A, lobj);
+    gobjSetObj(gobj, gobjKindLObj, lobj);
     GObj_SetupGXLink(gobj, lightGXProc, 0, 0x80);
     set->slots[i].flags = 0;
     set->slots[i].x4 = 0;

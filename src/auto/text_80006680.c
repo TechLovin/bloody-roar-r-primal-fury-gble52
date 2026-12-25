@@ -15,7 +15,7 @@ static inline f32 sqrt_80006BC8(f32 d) {
     return d;
 }
 
-extern s16 *lbl_801FF468;
+extern s16 *atanTable;
 
 static inline s32 atan_idx(f32 r) {
     f32 t = 2048.0f * r;
@@ -26,7 +26,7 @@ static inline s32 atan_idx(f32 r) {
 }
 
 static inline s32 atan_tbl(f32 r) {
-    return ((u16 *)lbl_801FF468)[atan_idx(r)];
+    return ((u16 *)atanTable)[atan_idx(r)];
 }
 
 static inline void vec_scaleXYZ(f32 *x, f32 *y, f32 *z, f32 scale) {
@@ -44,8 +44,8 @@ static inline void vec_reflect(Vec *vel, Vec *n, f32 dot) {
 }
 
 extern f32 sin(f32);
-extern f32 *lbl_801FF46C;
-extern char lbl_801A8760[];
+extern f32 *sinTable;
+extern char mainHeap[];
 extern int heapAlloc();
 void sysInitOS(void) {
     M2C_UNK OSInit();
@@ -62,35 +62,35 @@ void mainReset(void) {
 }
 
 void sysHeapInit(s32 arg0) {
-    extern char lbl_801A8760[];
-    extern s32 lbl_801FF460;
+    extern char mainHeap[];
+    extern s32 sysHeapStart;
     extern s32 OSAllocFromArenaLo(s32, s32);
     extern void heapInit(void *, s32, s32);
     extern void OSGetArenaLo(void);
     extern void OSGetArenaHi(void);
-    lbl_801FF460 = OSAllocFromArenaLo(arg0, 4);
-    heapInit(lbl_801A8760, lbl_801FF460, arg0);
+    sysHeapStart = OSAllocFromArenaLo(arg0, 4);
+    heapInit(mainHeap, sysHeapStart, arg0);
     OSGetArenaLo();
     OSGetArenaHi();
 }
 
 void mathInitTables(void) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     extern void *heapAlloc(void *, s32);
     extern f32 atan(f32);
     extern f32 sin(f32);
-    extern f32 *lbl_801FF46C;
-    extern s16 *lbl_801FF468;
+    extern f32 *sinTable;
+    extern s16 *atanTable;
     int i;
-    lbl_801FF46C = heapAlloc(lbl_801A8760, 0x10000);
-    lbl_801FF468 = heapAlloc(lbl_801A8760, 0x1002);
+    sinTable = heapAlloc(mainHeap, 0x10000);
+    atanTable = heapAlloc(mainHeap, 0x1002);
     for (i = 0; i < 0x4000; i++) {
-        lbl_801FF46C[i] = sin(0.017453292f * (360.0f * (f32)i / 16384.0f));
+        sinTable[i] = sin(0.017453292f * (360.0f * (f32)i / 16384.0f));
     }
     for (i = 0; i < 0x800; i++) {
-        lbl_801FF468[i] = (s16)(10430.378f * atan((f32)i / 2048.0f));
+        atanTable[i] = (s16)(10430.378f * atan((f32)i / 2048.0f));
     }
-    lbl_801FF468[0x800] = 0x2000;
+    atanTable[0x800] = 0x2000;
 }
 
 s32 mathAtan2(f32 x, f32 y) {
@@ -144,18 +144,18 @@ s32 vecGetPitch(void *arg0) {
 void vecFromAngles(f32 *out, s32 x, s32 y) {
     s32 a = (x + 2) >> 2;
     s32 b = (y + 2) >> 2;
-    out[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF] * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
-    out[1] = lbl_801FF46C[b & 0x3FFF];
-    out[2] = lbl_801FF46C[a & 0x3FFF] * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+    out[0] = sinTable[(a + 0x1000) & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
+    out[1] = sinTable[b & 0x3FFF];
+    out[2] = sinTable[a & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
 }
 
-extern f32 *lbl_801FF46C;
+extern f32 *sinTable;
 void vecFromAnglesScaled(f32 *out, s32 x, s32 y, f32 scale) {
     s32 a = (x + 2) >> 2;
     s32 b = (y + 2) >> 2;
-    out[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF] * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
-    out[1] = lbl_801FF46C[b & 0x3FFF];
-    out[2] = lbl_801FF46C[a & 0x3FFF] * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
+    out[0] = sinTable[(a + 0x1000) & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
+    out[1] = sinTable[b & 0x3FFF];
+    out[2] = sinTable[a & 0x3FFF] * sinTable[(b + 0x1000) & 0x3FFF];
     out[0] *= scale;
     out[1] *= scale;
     out[2] *= scale;
@@ -218,9 +218,9 @@ void mathAxisToRot(f32 *arg0, f32 *arg1) {
     arg0[3] = arg1[3];
 }
 
-extern f32 *lbl_801FF46C;
+extern f32 *sinTable;
 void mathRotToAxis(f32 *out, f32 *in) {
-    f32 *tbl = lbl_801FF46C;
+    f32 *tbl = sinTable;
     s32 a = ((s32)(182.04445f * in[0]) + 2) >> 2;
     s32 b = ((s32)(182.04445f * in[1]) + 2) >> 2;
     f32 c = tbl[a & 0x3FFF];

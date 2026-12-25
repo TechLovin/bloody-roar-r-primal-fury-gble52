@@ -32,15 +32,15 @@ typedef struct Slot801D1120 {
     s32 unk10;
     s32 unk14;
 } Slot801D1120;
-static Slot801D1120 lbl_801D1120[16];
+static Slot801D1120 mccChannels[16];
 static u32 lbl_801D12A0[8];
 static u8 lbl_801D12C0[0x20];
 static u8 lbl_801D12E0[0x20];
 static s32 lbl_801D1300[16];
 extern s32 MCCClose();
 void callbackEventStream(s32, u32);
-extern volatile u8 lbl_801FFC08;
-extern s32 lbl_801FFC0C;
+extern volatile u8 mccLastError;
+extern s32 mccInitialized;
 extern volatile u16 lbl_801FFC18;
 s32 LoadChannelInfo(void *);
 s32 FlushChannelInfo(u32 *);
@@ -81,72 +81,72 @@ extern s32 strlen(char *);
 extern volatile u32 __PIRegs[] : 0xCC003000;
 typedef void (*MCCCallback)(s32 chID, s32 event, s32 value);
 static inline s32 IsInitialized(void) {
-    return lbl_801FFC0C;
+    return mccInitialized;
 }
 static inline u32 SetChannelStatus(s32 chID, u32 status) {
-    return lbl_801D1120[chID].unk2 = status;
+    return mccChannels[chID].unk2 = status;
 }
 static inline MCCCallback SetChannelCallback(s32 chID, MCCCallback callback) {
-    lbl_801D1120[chID].pad4 = (s32)callback;
+    mccChannels[chID].pad4 = (s32)callback;
     return callback;
 }
 static inline u32 GetChannelStatus(s32 chID) {
-    return lbl_801D1120[chID].unk2;
+    return mccChannels[chID].unk2;
 }
 static inline u8 *GetChannelField(u8 *field, s32 chID) {
     return field + chID * (s32)sizeof(Slot801D1120);
 }
 static inline s32 IsChannelOpened(s32 chID) {
     if (chID <= 0 || chID >= 0x10) {
-        lbl_801FFC08 = 0xE;
+        mccLastError = 0xE;
     } else {
         return (GetChannelStatus(chID) & 2) ? 1 : 0;
     }
     return 0;
 }
 static inline u32 GetChannelLength(s32 chID) {
-    return lbl_801D1120[chID].unk1;
+    return mccChannels[chID].unk1;
 }
 static inline u32 GetChannelEventMask(s32 chID) {
-    return lbl_801D1120[chID].pad8;
+    return mccChannels[chID].pad8;
 }
 static inline u32 SetChannelEventMask(s32 chID, u32 eventMask) {
     u32 oldMask = GetChannelEventMask(chID);
-    lbl_801D1120[chID].pad8 = eventMask;
+    mccChannels[chID].pad8 = eventMask;
     return oldMask;
 }
 static inline u32 IsEventEnabled(u32 eventMask, u32 event) {
     return ~eventMask & event;
 }
 static inline MCCCallback GetChannelCallback(s32 chID) {
-    return (MCCCallback)lbl_801D1120[chID].pad4;
+    return (MCCCallback)mccChannels[chID].pad4;
 }
 static inline void SetChannelInfo(s32 chID, u32 firstBlock, u8 blockLength, u32 status, MCCCallback callback) {
-    lbl_801D1120[chID].unk0 = firstBlock;
-    lbl_801D1120[chID].unk1 = blockLength;
+    mccChannels[chID].unk0 = firstBlock;
+    mccChannels[chID].unk1 = blockLength;
     SetChannelStatus(chID, status);
-    lbl_801D1120[chID].pad3 = 0;
-    lbl_801D1120[chID].pad8 = 0;
+    mccChannels[chID].pad3 = 0;
+    mccChannels[chID].pad8 = 0;
     SetChannelCallback(chID, callback);
-    lbl_801D1120[chID].unkC = 0;
+    mccChannels[chID].unkC = 0;
 }
 static inline void SetChannelInfoI(int chID, u32 firstBlock, u8 blockLength, u32 status, MCCCallback callback) {
-    lbl_801D1120[chID].unk0 = firstBlock;
-    lbl_801D1120[chID].unk1 = blockLength;
-    lbl_801D1120[chID].unk2 = status;
-    lbl_801D1120[chID].pad3 = 0;
-    lbl_801D1120[chID].pad8 = 0;
-    lbl_801D1120[chID].pad4 = (s32)callback;
-    lbl_801D1120[chID].unkC = 0;
+    mccChannels[chID].unk0 = firstBlock;
+    mccChannels[chID].unk1 = blockLength;
+    mccChannels[chID].unk2 = status;
+    mccChannels[chID].pad3 = 0;
+    mccChannels[chID].pad8 = 0;
+    mccChannels[chID].pad4 = (s32)callback;
+    mccChannels[chID].unkC = 0;
 }
 static inline void SetChannelInfoP(int chID, u32 firstBlock, u8 blockLength, u32 status, MCCCallback callback) {
-    lbl_801D1120[chID].unk0 = firstBlock;
-    lbl_801D1120[chID].unk1 = blockLength;
-    *GetChannelField(&lbl_801D1120[0].unk2, chID) = status;
-    lbl_801D1120[chID].pad3 = 0;
-    lbl_801D1120[chID].pad8 = 0;
-    lbl_801D1120[chID].pad4 = (s32)callback;
-    lbl_801D1120[chID].unkC = 0;
+    mccChannels[chID].unk0 = firstBlock;
+    mccChannels[chID].unk1 = blockLength;
+    *GetChannelField(&mccChannels[0].unk2, chID) = status;
+    mccChannels[chID].pad3 = 0;
+    mccChannels[chID].pad8 = 0;
+    mccChannels[chID].pad4 = (s32)callback;
+    mccChannels[chID].unkC = 0;
 }
 static inline void ClearChannelInfo(void) {
     int i;
@@ -156,7 +156,7 @@ static inline void ClearChannelInfo(void) {
     }
 }
 void callbackEventStream(s32 arg0, u32 arg1) {
-    Slot801D1120 *s = lbl_801D1120;
+    Slot801D1120 *s = mccChannels;
     if (arg1 == 0x10) {
         s[arg0].unkC = 1;
     }
@@ -175,7 +175,7 @@ void callbackEventStream(s32 arg0, u32 arg1) {
 }
 s32 MCCStreamOpen(s32 arg0, u8 arg1) {
     extern s32 MCCOpen(s32, u8, void *);
-    Slot801D1120 *s = lbl_801D1120;
+    Slot801D1120 *s = mccChannels;
     s32 ret = 0;
     if (MCCOpen(arg0, arg1, callbackEventStream) != 0) {
         s[arg0].unk14 = 0;
@@ -187,12 +187,12 @@ s32 MCCStreamOpen(s32 arg0, u8 arg1) {
 }
 extern void *memset(void *, int, unsigned long);
 s32 MCCStreamClose(s32 arg0) {
-    Slot801D1120 *s = lbl_801D1120;
+    Slot801D1120 *s = mccChannels;
     s[arg0].unk14 = 0;
     return MCCClose(arg0);
 }
 s32 MCCStreamWrite(s32 arg0, u8 *arg1, u32 arg2) {
-    extern s32 lbl_801FFC0C;
+    extern s32 mccInitialized;
     extern s32 LoadChannelInfo(void *);
     extern s32 WaitAMinute(u32, s32 *, s32);
     extern s32 MCCNotify(s32, s32);
@@ -202,40 +202,40 @@ s32 MCCStreamWrite(s32 arg0, u8 *arg1, u32 arg2) {
     u8 *p;
     u32 n;
 
-    if (lbl_801FFC0C == 0) {
-        lbl_801FFC08 = 1;
+    if (mccInitialized == 0) {
+        mccLastError = 1;
     } else if (arg0 < 1 || arg0 >= 0x10) {
-        lbl_801FFC08 = 0xE;
-    } else if (LoadChannelInfo(lbl_801D1120) == 0) {
-        lbl_801FFC08 = 0xB;
+        mccLastError = 0xE;
+    } else if (LoadChannelInfo(mccChannels) == 0) {
+        mccLastError = 0xB;
     } else {
         n = arg2;
-        if (lbl_801D1120[arg0].unk14 != 1) {
-            lbl_801D1120[arg0].unk14 = 1;
+        if (mccChannels[arg0].unk14 != 1) {
+            mccChannels[arg0].unk14 = 1;
         } else {
             MCCNotify(arg0, 0);
         }
-        if (WaitAMinute(5, &lbl_801D1120[arg0].unk10, 1) == 0) {
-            lbl_801FFC08 = 2;
+        if (WaitAMinute(5, &mccChannels[arg0].unk10, 1) == 0) {
+            mccLastError = 2;
         } else {
-            lbl_801D1120[arg0].unk10 = 0;
+            mccChannels[arg0].unk10 = 0;
             if (MCCGetChannelInfo(arg0, sp14) != 0) {
                 lbl_801D12A0[0] = n;
                 if (MCCWrite(arg0, 0, lbl_801D12A0, 0x20, 0) != 0) {
-                    if (WaitAMinute(5, &lbl_801D1120[arg0].unkC, 1) == 0) {
-                        lbl_801FFC08 = 2;
+                    if (WaitAMinute(5, &mccChannels[arg0].unkC, 1) == 0) {
+                        mccLastError = 2;
                     } else {
-                        lbl_801D1120[arg0].unkC = 0;
+                        mccChannels[arg0].unkC = 0;
                         p = arg1;
                         while (n != 0) {
                             if (MCCWrite(arg0, 0, p, sp14[1] << 13, 0) == 0) {
                                 break;
                             }
-                            if (WaitAMinute(5, &lbl_801D1120[arg0].unkC, 1) == 0) {
-                                lbl_801FFC08 = 2;
+                            if (WaitAMinute(5, &mccChannels[arg0].unkC, 1) == 0) {
+                                mccLastError = 2;
                                 break;
                             }
-                            lbl_801D1120[arg0].unkC = 0;
+                            mccChannels[arg0].unkC = 0;
                             p += sp14[1] << 13;
                             if (n > sp14[1]) {
                                 n -= sp14[1];
@@ -253,7 +253,7 @@ s32 MCCStreamWrite(s32 arg0, u8 *arg1, u32 arg2) {
     return 0;
 }
 s32 MCCStreamRead(s32 arg0, u8 *arg1) {
-    extern s32 lbl_801FFC0C;
+    extern s32 mccInitialized;
     extern s32 LoadChannelInfo(void *);
     extern s32 WaitAMinute(u32, s32 *, s32);
     extern s32 MCCNotify(s32, s32);
@@ -265,36 +265,36 @@ s32 MCCStreamRead(s32 arg0, u8 *arg1) {
     u32 n;
     s32 size;
 
-    if (lbl_801FFC0C == 0) {
-        lbl_801FFC08 = 1;
+    if (mccInitialized == 0) {
+        mccLastError = 1;
     } else if (arg0 < 1 || arg0 >= 0x10) {
-        lbl_801FFC08 = 0xE;
-    } else if (LoadChannelInfo(lbl_801D1120) == 0) {
-        lbl_801FFC08 = 0xB;
+        mccLastError = 0xE;
+    } else if (LoadChannelInfo(mccChannels) == 0) {
+        mccLastError = 0xB;
     } else {
-        if (lbl_801D1120[arg0].unk14 != 1) {
-            lbl_801D1120[arg0].unk14 = 1;
+        if (mccChannels[arg0].unk14 != 1) {
+            mccChannels[arg0].unk14 = 1;
         } else {
             MCCNotify(arg0, 0);
         }
-        if (WaitAMinute(5, &lbl_801D1120[arg0].unk10, 1) == 0) {
-            lbl_801FFC08 = 2;
+        if (WaitAMinute(5, &mccChannels[arg0].unk10, 1) == 0) {
+            mccLastError = 2;
         } else {
-            lbl_801D1120[arg0].unk10 = 0;
+            mccChannels[arg0].unk10 = 0;
             if (MCCGetChannelInfo(arg0, sp10) != 0) {
-                if (WaitAMinute(5, &lbl_801D1120[arg0].unkC, 1) == 0) {
-                    lbl_801FFC08 = 2;
+                if (WaitAMinute(5, &mccChannels[arg0].unkC, 1) == 0) {
+                    mccLastError = 2;
                 } else {
-                    lbl_801D1120[arg0].unkC = 0;
+                    mccChannels[arg0].unkC = 0;
                     if (MCCRead(arg0, 0, lbl_801D12A0, 0x20, 0) != 0) {
                         p = arg1;
                         total = n = lbl_801D12A0[0];
                         while (n != 0) {
-                            if (WaitAMinute(5, &lbl_801D1120[arg0].unkC, 1) == 0) {
-                                lbl_801FFC08 = 2;
+                            if (WaitAMinute(5, &mccChannels[arg0].unkC, 1) == 0) {
+                                mccLastError = 2;
                                 break;
                             }
-                            lbl_801D1120[arg0].unkC = 0;
+                            mccChannels[arg0].unkC = 0;
                             if (n > sp10[1]) {
                                 size = sp10[1] << 13;
                             } else {
@@ -324,17 +324,17 @@ s32 MCCStreamRead(s32 arg0, u8 *arg1) {
 #pragma inline_depth(2)
 #pragma dont_inline on
 s32 LoadChannelInfo(void *arg0) {
-    extern volatile s32 lbl_801FEFA8;
+    extern volatile s32 mccChannelInfoDirty;
     extern s32 HIORead(s32, void *, s32);
     extern void DCInvalidateRange(void *, u32);
     volatile s32 ret;
     Slot801D1120 *info = arg0;
-    u8 *base = (u8 *)lbl_801D1120;
+    u8 *base = (u8 *)mccChannels;
     u8 tries;
     u8 i;
 
     ret = 0;
-    if (lbl_801FEFA8 == 0) {
+    if (mccChannelInfoDirty == 0) {
         ret = 1;
     } else {
         tries = 0;
@@ -359,8 +359,8 @@ s32 FlushChannelInfo(u32 *arg0) {
     volatile s32 sp8;
     u8 i;
     s32 r;
-    u32 *dst = (u32 *)((u8 *)lbl_801D1120 + 0x1E0);
-    u8 *base = (u8 *)lbl_801D1120;
+    u32 *dst = (u32 *)((u8 *)mccChannels + 0x1E0);
+    u8 *base = (u8 *)mccChannels;
     for (i = 0; i < 0x10; i += 8) {
         dst[0] = arg0[0];
         dst[1] = arg0[6];
@@ -388,20 +388,20 @@ first:
     return sp10;
 }
 void SetChannelInfoDirty(s32 arg0) {
-    extern volatile s32 lbl_801FEFA8;
-    lbl_801FEFA8 = arg0;
+    extern volatile s32 mccChannelInfoDirty;
+    mccChannelInfoDirty = arg0;
 }
 void MakeMemoryMap(u8 *arg0) {
     u8 i;
     u8 j;
     memset(arg0, 0, 0x10);
     for (i = 0; i < 0x10; i++) {
-        if (lbl_801D1120[i].unk2 != 0) {
-            for (j = 0; j < lbl_801D1120[i].unk1; j++) {
-                if (j + lbl_801D1120[i].unk0 < 0x10) {
-                    arg0[j + lbl_801D1120[i].unk0] = i + 1;
+        if (mccChannels[i].unk2 != 0) {
+            for (j = 0; j < mccChannels[i].unk1; j++) {
+                if (j + mccChannels[i].unk0 < 0x10) {
+                    arg0[j + mccChannels[i].unk0] = i + 1;
                 } else {
-                    lbl_801FFC08 = 0xD;
+                    mccLastError = 0xD;
                 }
             }
         }
@@ -480,7 +480,7 @@ s32 NotifyCompulsorily(s32 arg0, s32 arg1, s32 arg2) {
         break;
     } while (1);
     if (HIOWriteMailbox(cmd) == 0) {
-        lbl_801FFC08 = 6;
+        mccLastError = 6;
     } else {
         return 1;
     }
@@ -500,12 +500,12 @@ s32 WaitAMinute(u32 arg0, s32 *arg1, s32 arg2) {
     return 1;
 }
 void MailboxCheck(void) {
-    extern void (*volatile lbl_801FFC00)(s32);
+    extern void (*volatile mccSystemCallback)(s32);
     extern s32 lbl_801FFC04;
     extern s32 lbl_801FFC14;
-    extern s32 lbl_801FEFA8;
+    extern s32 mccChannelInfoDirty;
     extern s32 lbl_801FFC10;
-    extern s32 lbl_801FFC0C;
+    extern s32 mccInitialized;
     u32 mail = 0;
     u8 channel;
     s32 notify;
@@ -513,7 +513,7 @@ void MailboxCheck(void) {
     s32 value;
 
     if (HIOReadMailbox((s32 *)&mail) == 0) {
-        lbl_801FFC08 = 5;
+        mccLastError = 5;
         return;
     }
     notify = (mail & 0x10000000) != 0;
@@ -524,7 +524,7 @@ void MailboxCheck(void) {
         s32 call = 1;
         switch (value) {
         case 2:
-            lbl_801FFC0C = 1;
+            mccInitialized = 1;
             lbl_801FFC10 = 1;
             lbl_801FFC04 = 1;
             break;
@@ -541,7 +541,7 @@ void MailboxCheck(void) {
             lbl_801FFC14 = 0;
             break;
         case 5:
-            lbl_801FEFA8 = 1;
+            mccChannelInfoDirty = 1;
             break;
         default:
             if ((u32)value == 8) {
@@ -551,12 +551,12 @@ void MailboxCheck(void) {
             }
             break;
         }
-        if (call != 0 && lbl_801FFC00 != NULL) {
-            lbl_801FFC00(value);
+        if (call != 0 && mccSystemCallback != NULL) {
+            mccSystemCallback(value);
         }
     } else {
-        if (LoadChannelInfo(lbl_801D1120) == 0) {
-            lbl_801FFC08 = 0xB;
+        if (LoadChannelInfo(mccChannels) == 0) {
+            mccLastError = 0xB;
             return;
         }
         if (IsChannelOpened(chID)) {
@@ -649,15 +649,15 @@ s32 mccInitializeCheck(u8 arg0) {
     extern void strcpy(void *, void *);
     extern char lbl_801A1520[];
     extern s32 lbl_801FFC10;
-    extern void (*volatile lbl_801FFC00)(s32);
+    extern void (*volatile mccSystemCallback)(s32);
 
     if (CheckInitCode() == 0) {
-        if (lbl_801FFC0C != 0) {
+        if (mccInitialized != 0) {
             if (lbl_801FFC10 == 0) {
                 SetChannelInfoDirty(1);
                 ClearChannelInfo();
-                if (FlushChannelInfo((u32 *)lbl_801D1120) == 0) {
-                    lbl_801FFC08 = 0xA;
+                if (FlushChannelInfo((u32 *)mccChannels) == 0) {
+                    mccLastError = 0xA;
                     return 0;
                 }
             }
@@ -665,12 +665,12 @@ s32 mccInitializeCheck(u8 arg0) {
         }
         strcpy(lbl_801D12E0, lbl_801A1520);
         WriteInitCode();
-        if (FlushChannelInfo((u32 *)lbl_801D1120) == 0) {
-            lbl_801FFC08 = 0xA;
+        if (FlushChannelInfo((u32 *)mccChannels) == 0) {
+            mccLastError = 0xA;
         } else {
             if (arg0 != 0 && WaitForReply(arg0) == 0) {
                 ClearInitCode();
-                lbl_801FFC08 = 2;
+                mccLastError = 2;
                 return 0;
             }
             return 1;
@@ -678,12 +678,12 @@ s32 mccInitializeCheck(u8 arg0) {
     } else {
         ClearInitCode();
         if (NotifyCompulsorily(0, 2, 0) == 0) {
-            lbl_801FFC08 = 4;
+            mccLastError = 4;
         } else {
-            if (lbl_801FFC00 != NULL) {
-                lbl_801FFC00(2);
+            if (mccSystemCallback != NULL) {
+                mccSystemCallback(2);
             }
-            lbl_801FFC0C = 1;
+            mccInitialized = 1;
             lbl_801FFC10 = 1;
             return 1;
         }
@@ -740,7 +740,7 @@ static inline void DrainMailbox(void) {
 s32 MCCInit(u32 arg0, u8 arg1, void (*arg2)(s32)) {
     extern s32 HIOInit(s32, void (*)(void));
     extern s32 HIORead(s32, void *, s32);
-    extern void (*volatile lbl_801FFC00)(s32);
+    extern void (*volatile mccSystemCallback)(s32);
     u32 start;
     u32 seconds;
     u32 timeout = 1;
@@ -750,11 +750,11 @@ s32 MCCInit(u32 arg0, u8 arg1, void (*arg2)(s32)) {
         return mccInitializeCheck(arg1);
     }
     if (arg0 > 2) {
-        lbl_801FFC08 = 4;
+        mccLastError = 4;
         return 0;
     }
     if (HIOInit(arg0, MCCExiCallback) == 0) {
-        lbl_801FFC08 = 4;
+        mccLastError = 4;
     } else {
         ReadInitFlags();
         if (HIORead(0x680, lbl_801D12C0, 0x20) != 0) {
@@ -768,10 +768,10 @@ s32 MCCInit(u32 arg0, u8 arg1, void (*arg2)(s32)) {
             seconds = GetElapsedSeconds(start);
         } while (seconds < timeout);
         if (NotifyCompulsorily(0, 1, 0) == 0) {
-            lbl_801FFC08 = 4;
+            mccLastError = 4;
         } else {
-            lbl_801FFC00 = arg2;
-            lbl_801FFC08 = 0;
+            mccSystemCallback = arg2;
+            mccLastError = 0;
             SetChannelInfoDirty(1);
             ClearChannelInfo();
             lbl_801FFC18 = 0;
@@ -782,79 +782,79 @@ s32 MCCInit(u32 arg0, u8 arg1, void (*arg2)(s32)) {
 }
 #pragma pop
 void MCCExit(void) {
-    extern s32 lbl_801FFC0C;
+    extern s32 mccInitialized;
     extern s32 lbl_801FFC10;
     u8 i;
     s32 chID;
-    if (lbl_801FFC0C == 0) {
-        lbl_801FFC08 = 1;
+    if (mccInitialized == 0) {
+        mccLastError = 1;
     } else {
         for (i = 1; i < 0x10; i++) {
             if (IsChannelOpened(chID = i)) {
                 MCCClose(chID);
             }
         }
-        lbl_801FFC08 = 0;
+        mccLastError = 0;
     }
-    lbl_801FFC0C = 0;
+    mccInitialized = 0;
     lbl_801FFC10 = 0;
 }
 extern s32 HIOEnumDevices();
 s32 MCCEnumDevices(u32 arg0) {
     if (arg0 == 0) {
-        lbl_801FFC08 = 0xD;
+        mccLastError = 0xD;
     }
     if (HIOEnumDevices() == 0) {
-        lbl_801FFC08 = 0xD;
+        mccLastError = 0xD;
     } else {
-        lbl_801FFC08 = 0;
+        mccLastError = 0;
         return 1;
     }
     return 0;
 }
 u8 MCCGetLastError(void) {
-    return lbl_801FFC08;
+    return mccLastError;
 }
 s32 MCCGetChannelInfo(s32 arg0, u32 arg1) {
-    extern s32 lbl_801FFC0C;
+    extern s32 mccInitialized;
     extern s32 LoadChannelInfo(void *);
     u8 buf[16];
-    if (lbl_801FFC0C == 0) {
-        lbl_801FFC08 = 1;
+    if (mccInitialized == 0) {
+        mccLastError = 1;
     } else if (arg0 <= 0 || arg0 >= 0x10) {
-        lbl_801FFC08 = 0xE;
+        mccLastError = 0xE;
     } else if (arg1 == 0) {
-        lbl_801FFC08 = 0xD;
-    } else if (LoadChannelInfo(lbl_801D1120) == 0) {
-        lbl_801FFC08 = 0xB;
+        mccLastError = 0xD;
+    } else if (LoadChannelInfo(mccChannels) == 0) {
+        mccLastError = 0xB;
     } else {
-        memcpy((void *)arg1, (u8 *)lbl_801D1120 + arg0 * 0x18, 4);
-        lbl_801FFC08 = 0;
+        memcpy((void *)arg1, (u8 *)mccChannels + arg0 * 0x18, 4);
+        mccLastError = 0;
         return 1;
     }
     return 0;
 }
 s32 MCCGetConnectionStatus(s32 arg0, s32 *arg1) {
-    extern s32 lbl_801FFC0C;
+    extern s32 mccInitialized;
     extern s32 MCCGetChannelInfo(s32 id, u8 *buf);
     struct { u8 pad[8]; u8 buf[8]; } s;
-    if (lbl_801FFC0C == 0) {
-        lbl_801FFC08 = 1;
+    if (mccInitialized == 0) {
+        mccLastError = 1;
         return 0;
     }
     if (arg0 < 1 || arg0 >= 16) {
-        lbl_801FFC08 = 0xE;
+        mccLastError = 0xE;
         return 0;
     }
     if (lbl_801FFC18 & 0x1000) {
-        lbl_801FFC08 = 0x15;
+        mccLastError = 0x15;
         return 0;
     }
     if (arg1 == NULL) {
-        lbl_801FFC08 = 0xD;
+        mccLastError = 0xD;
     } else if (MCCGetChannelInfo(arg0, s.buf) != 0) {
         *arg1 = s.buf[2];
-        lbl_801FFC08 = 0;
+        mccLastError = 0;
         return 1;
     }
     return 0;
@@ -862,21 +862,21 @@ s32 MCCGetConnectionStatus(s32 arg0, s32 *arg1) {
 extern s32 LoadChannelInfo(void *);
 extern s32 NotifyCompulsorily(s32, s32, s32);
 extern s32 MCCGetConnectionStatus(s32, s32 *);
-extern s32 lbl_801FFC0C;
+extern s32 mccInitialized;
 s32 MCCNotify(s32 arg0, s32 arg1) {
     s32 sp1C;
     s32 pad[3];
 
-    if (lbl_801FFC0C == 0) {
-        lbl_801FFC08 = 1;
+    if (mccInitialized == 0) {
+        mccLastError = 1;
     } else if (arg0 <= 0 || arg0 >= 0x10) {
-        lbl_801FFC08 = 0xE;
-    } else if (LoadChannelInfo(lbl_801D1120) == 0) {
-        lbl_801FFC08 = 0xB;
+        mccLastError = 0xE;
+    } else if (LoadChannelInfo(mccChannels) == 0) {
+        mccLastError = 0xB;
     } else if (MCCGetConnectionStatus(arg0, &sp1C) == 0) {
-        lbl_801FFC08 = 9;
+        mccLastError = 9;
     } else if (sp1C != 3) {
-        lbl_801FFC08 = 0x12;
+        mccLastError = 0x12;
     } else {
         arg1 |= 0x10000000;
         return NotifyCompulsorily(arg0, arg1, 0xA);
@@ -885,14 +885,14 @@ s32 MCCNotify(s32 arg0, s32 arg1) {
 }
 s32 MCCSetChannelEventMask(s32 arg0, u16 arg1) {
     s32 ret = -1;
-    if (lbl_801FFC0C == 0) {
-        lbl_801FFC08 = 1;
+    if (mccInitialized == 0) {
+        mccLastError = 1;
     } else if (arg0 <= 0 || arg0 >= 0x10) {
-        lbl_801FFC08 = 0xE;
-    } else if (LoadChannelInfo(lbl_801D1120) == 0) {
-        lbl_801FFC08 = 0xB;
+        mccLastError = 0xE;
+    } else if (LoadChannelInfo(mccChannels) == 0) {
+        mccLastError = 0xB;
     } else if (!IsChannelOpened(arg0)) {
-        lbl_801FFC08 = 0x12;
+        mccLastError = 0x12;
     } else {
         ret = GetChannelEventMask(arg0);
         SetChannelEventMask(arg0, arg1);
@@ -902,47 +902,47 @@ s32 MCCSetChannelEventMask(s32 arg0, u16 arg1) {
 s32 MCCOpen(s32 arg0, u8 arg1, void *arg2) {
     u8 firstBlock;
 
-    if (lbl_801FFC0C == 0) {
-        lbl_801FFC08 = 1;
+    if (mccInitialized == 0) {
+        mccLastError = 1;
         return 0;
     }
     if (arg0 < 1 || arg0 >= 0x10) {
-        lbl_801FFC08 = 0xE;
+        mccLastError = 0xE;
         return 0;
     }
     if (lbl_801FFC18 & 0x1000) {
-        lbl_801FFC08 = 0x15;
+        mccLastError = 0x15;
         return 0;
     }
     if (arg1 == 0) {
-        lbl_801FFC08 = 0xF;
+        mccLastError = 0xF;
         return 0;
     }
     if (arg0 <= 0 || arg0 >= 0x10) {
-        lbl_801FFC08 = 0xE;
-    } else if (LoadChannelInfo(lbl_801D1120) == 0) {
-        lbl_801FFC08 = 0xB;
+        mccLastError = 0xE;
+    } else if (LoadChannelInfo(mccChannels) == 0) {
+        mccLastError = 0xB;
     } else if (GetChannelStatus(arg0) == 0) {
         if (arg1 > SearchFreeBlocks(1, (s8 *)&firstBlock)) {
-            lbl_801FFC08 = 0xC;
+            mccLastError = 0xC;
         } else {
             SetChannelInfo(arg0, firstBlock, arg1, 2, (MCCCallback)arg2);
-            if (FlushChannelInfo((u32 *)lbl_801D1120) == 0) {
-                lbl_801FFC08 = 0xA;
+            if (FlushChannelInfo((u32 *)mccChannels) == 0) {
+                mccLastError = 0xA;
             } else {
-                lbl_801FFC08 = 0;
+                mccLastError = 0;
                 return 1;
             }
         }
     } else if (GetChannelStatus(arg0) & 2) {
-        lbl_801FFC08 = 0x11;
+        mccLastError = 0x11;
     } else if (arg1 != GetChannelLength(arg0)) {
-        lbl_801FFC08 = 0xD;
+        mccLastError = 0xD;
     } else {
         SetChannelStatus(arg0, 3);
         SetChannelCallback(arg0, (MCCCallback)arg2);
-        if (FlushChannelInfo((u32 *)lbl_801D1120) == 0) {
-            lbl_801FFC08 = 0xA;
+        if (FlushChannelInfo((u32 *)mccChannels) == 0) {
+            mccLastError = 0xA;
         } else {
             if (IsEventEnabled(GetChannelEventMask(arg0), 1)) {
                 NotifyCompulsorily(arg0, 1, 0xA);
@@ -950,38 +950,38 @@ s32 MCCOpen(s32 arg0, u8 arg1, void *arg2) {
                     GetChannelCallback(arg0)(arg0, 1, 0);
                 }
             }
-            lbl_801FFC08 = 0;
+            mccLastError = 0;
             return 1;
         }
     }
     return 0;
 }
 s32 MCCClose(s32 arg0) {
-    if (lbl_801FFC0C == 0) {
-        lbl_801FFC08 = 1;
+    if (mccInitialized == 0) {
+        mccLastError = 1;
         return 0;
     }
     if (arg0 < 1 || arg0 >= 0x10) {
-        lbl_801FFC08 = 0xE;
+        mccLastError = 0xE;
         return 0;
     }
     if (lbl_801FFC18 & 0x1000) {
-        lbl_801FFC08 = 0x15;
+        mccLastError = 0x15;
         return 0;
     }
-    if (LoadChannelInfo(lbl_801D1120) == 0) {
-        lbl_801FFC08 = 0xB;
+    if (LoadChannelInfo(mccChannels) == 0) {
+        mccLastError = 0xB;
     } else if (!IsChannelOpened(arg0)) {
-        lbl_801FFC08 = 0x12;
+        mccLastError = 0x12;
     } else {
-        u8 *status = GetChannelField(&lbl_801D1120[0].unk2, arg0);
+        u8 *status = GetChannelField(&mccChannels[0].unk2, arg0);
 
         *status &= ~2;
         if (*status == 0) {
             SetChannelInfoP(arg0, 0, 0, 0, NULL);
         }
-        if (FlushChannelInfo((u32 *)lbl_801D1120) == 0) {
-            lbl_801FFC08 = 0xA;
+        if (FlushChannelInfo((u32 *)mccChannels) == 0) {
+            mccLastError = 0xA;
         } else {
             if (*status != 0 && IsEventEnabled(GetChannelEventMask(arg0), 2)) {
                 NotifyCompulsorily(arg0, 2, 0xA);
@@ -989,7 +989,7 @@ s32 MCCClose(s32 arg0) {
                     GetChannelCallback(arg0)(arg0, 2, 0);
                 }
             }
-            lbl_801FFC08 = 0;
+            mccLastError = 0;
             return 1;
         }
     }
@@ -997,10 +997,10 @@ s32 MCCClose(s32 arg0) {
 }
 s32 MCCCheckAsyncDone(void);
 static inline s32 NotifyChannelEvent(s32 chID, s32 event) {
-    if (LoadChannelInfo(lbl_801D1120) == 0) {
-        lbl_801FFC08 = 0xB;
+    if (LoadChannelInfo(mccChannels) == 0) {
+        mccLastError = 0xB;
     } else if (!IsChannelOpened(chID)) {
-        lbl_801FFC08 = 0x12;
+        mccLastError = 0x12;
     } else {
         return NotifyCompulsorily(chID, event, 0xA);
     }
@@ -1033,7 +1033,7 @@ static inline void FinishAsync(s32 chID, u32 dir) {
     }
 }
 static inline u32 GetChannelFirstBlock(s32 chID) {
-    return lbl_801D1120[chID].unk0;
+    return mccChannels[chID].unk0;
 }
 static inline u32 GetChannelOffset(s32 chID) {
     return GetChannelFirstBlock(chID) << 13;
@@ -1053,49 +1053,49 @@ static inline void SetAsyncStatus(s32 chID, u32 dir) {
 #pragma inline_depth(4)
 #pragma dont_inline off
 s32 MCCRead(s32 arg0, s32 off, void *buf, s32 len, s32 mode) {
-    if (lbl_801FFC0C == 0) {
-        lbl_801FFC08 = 1;
+    if (mccInitialized == 0) {
+        mccLastError = 1;
         return 0;
     }
     if (arg0 < 1 || arg0 >= 0x10) {
-        lbl_801FFC08 = 0xE;
+        mccLastError = 0xE;
         return 0;
     }
     if ((u32)mode > 1) {
-        lbl_801FFC08 = 0xD;
+        mccLastError = 0xD;
         return 0;
     }
     if ((off & 3) || ((s32)buf & 0x1F) || (len % 32 != 0)) {
-        lbl_801FFC08 = 0xD;
+        mccLastError = 0xD;
         return 0;
     }
     if (lbl_801FFC18 & 0x1000) {
-        lbl_801FFC08 = 0x15;
+        mccLastError = 0x15;
         return 0;
     }
-    if (LoadChannelInfo(lbl_801D1120) == 0) {
-        lbl_801FFC08 = 0xB;
+    if (LoadChannelInfo(mccChannels) == 0) {
+        mccLastError = 0xB;
     } else if (!IsChannelOpened(arg0)) {
-        lbl_801FFC08 = 0x12;
+        mccLastError = 0x12;
     } else if ((u32)off > GetChannelSize(arg0)) {
-        lbl_801FFC08 = 0x10;
+        mccLastError = 0x10;
     } else if ((u32)(off + len) > GetChannelSize(arg0)) {
-        lbl_801FFC08 = 0xF;
+        mccLastError = 0xF;
     } else if (mode == 1) {
         if (MCCCheckAsyncDone() == 0) {
-            lbl_801FFC08 = 0x15;
+            mccLastError = 0x15;
         } else {
             SetAsyncStatus(arg0, 0);
             if (HIOReadAsync(off + GetChannelOffset(arg0), (s32)buf, len, (s32)MCCRxCallback) == 0) {
-                lbl_801FFC08 = 7;
+                mccLastError = 7;
             } else {
                 DCInvalidateRange(buf, len);
-                lbl_801FFC08 = 0;
+                mccLastError = 0;
                 return 1;
             }
         }
     } else if (HIORead(off + GetChannelOffset(arg0), (s32)buf, len) == 0) {
-        lbl_801FFC08 = 7;
+        mccLastError = 7;
     } else {
         DCInvalidateRange(buf, len);
         if (IsEventEnabled(GetChannelEventMask(arg0), 0x10)) {
@@ -1106,7 +1106,7 @@ s32 MCCRead(s32 arg0, s32 off, void *buf, s32 len, s32 mode) {
                 GetChannelCallback(arg0)(arg0, 0x40, 0);
             }
         }
-        lbl_801FFC08 = 0;
+        mccLastError = 0;
         return 1;
     }
     return 0;
@@ -1117,53 +1117,53 @@ s32 MCCRead(s32 arg0, s32 off, void *buf, s32 len, s32 mode) {
 #pragma inline_depth(4)
 #pragma dont_inline off
 s32 MCCWrite(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4) {
-    if (lbl_801FFC0C == 0) {
-        lbl_801FFC08 = 1;
+    if (mccInitialized == 0) {
+        mccLastError = 1;
         return 0;
     }
     if (arg0 < 1 || arg0 >= 0x10) {
-        lbl_801FFC08 = 0xE;
+        mccLastError = 0xE;
         return 0;
     }
     if (arg4 > 1) {
-        lbl_801FFC08 = 0xD;
+        mccLastError = 0xD;
         return 0;
     }
     if ((arg1 & 3) || (arg2 & 0x1F) || (arg3 % 32 != 0)) {
-        lbl_801FFC08 = 0xD;
+        mccLastError = 0xD;
         return 0;
     }
     if (lbl_801FFC18 & 0x1000) {
-        lbl_801FFC08 = 0x15;
+        mccLastError = 0x15;
         return 0;
     }
-    if (LoadChannelInfo(lbl_801D1120) == 0) {
-        lbl_801FFC08 = 0xB;
+    if (LoadChannelInfo(mccChannels) == 0) {
+        mccLastError = 0xB;
     } else if (!IsChannelOpened(arg0)) {
-        lbl_801FFC08 = 0x12;
-    } else if (lbl_801D1120[arg0].pad3 == 1u) {
-        lbl_801FFC08 = 0x13;
+        mccLastError = 0x12;
+    } else if (mccChannels[arg0].pad3 == 1u) {
+        mccLastError = 0x13;
     } else if (arg1 > GetChannelSize(arg0)) {
-        lbl_801FFC08 = 0x10;
+        mccLastError = 0x10;
     } else if (arg1 + arg3 > GetChannelSize(arg0)) {
-        lbl_801FFC08 = 0xF;
+        mccLastError = 0xF;
     } else if ((s32)arg4 == 1) {
         if (MCCCheckAsyncDone() == 0) {
-            lbl_801FFC08 = 0x15;
+            mccLastError = 0x15;
         } else {
             SetAsyncStatus(arg0, 0x100);
             DCFlushRange((void *)arg2, arg3);
             if (HIOWriteAsync(arg1 + GetChannelOffset(arg0), arg2, arg3, (s32)MCCTxCallback) == 0) {
-                lbl_801FFC08 = 8;
+                mccLastError = 8;
             } else {
-                lbl_801FFC08 = 0;
+                mccLastError = 0;
                 return 1;
             }
         }
     } else {
         DCFlushRange((void *)arg2, arg3);
         if (HIOWrite(arg1 + GetChannelOffset(arg0), (void *)arg2, arg3) == 0) {
-            lbl_801FFC08 = 8;
+            mccLastError = 8;
         } else {
             if (IsEventEnabled(GetChannelEventMask(arg0), 0x20)) {
                 NotifyChannelEvent(arg0, 0x20);
@@ -1173,7 +1173,7 @@ s32 MCCWrite(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4) {
                     GetChannelCallback(arg0)(arg0, 0x80, 0);
                 }
             }
-            lbl_801FFC08 = 0;
+            mccLastError = 0;
             return 1;
         }
     }
@@ -1185,8 +1185,8 @@ s32 MCCWrite(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4) {
 s32 MCCCheckAsyncDone(void) {
     u32 st;
 
-    if (lbl_801FFC0C == 0) {
-        lbl_801FFC08 = 1;
+    if (mccInitialized == 0) {
+        mccLastError = 1;
         return 0;
     }
     st = lbl_801FFC18 & 0xF000;

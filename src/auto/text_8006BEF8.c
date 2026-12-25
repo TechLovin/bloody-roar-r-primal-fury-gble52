@@ -41,9 +41,9 @@ void spriteCurClear(void);
 typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; s32 f1C; s32 f20; } Obj6C;
 typedef struct Obj6D { s32 f0; s32 f4; Obj6C ctx; } Obj6D;
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
-extern GSt lbl_801AAFF8;
+extern GSt gameWork;
 extern s32 txgLoad(s32, s32);
-extern u32 lbl_801A8C34[];
+extern u32 padAll[];
 extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 extern s32 packClose(s32);
@@ -53,14 +53,14 @@ extern void scrInit(Obj6D *, s32, s32, s32);
 extern s32 scrTask();
 extern void *assetLoad(s32, s32);
 extern u32 assetFree(u32 *);
-extern char lbl_801A8760[];
+extern char mainHeap[];
 extern int heapAlloc();
 s32 *taskCreate(s32, void *, s32);
 extern s32 dbgPrintf(const char *, ...);
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA1F8[];
-extern s16 lbl_801AA188[];
+extern u8 sysWork[];
+extern s16 optionData[];
+extern s16 pauseState[];
+extern s16 dbgOptions[];
 u8 frameWait(void);
 void frameDraw(void);
 void *memset(void *, int, unsigned long);
@@ -80,9 +80,9 @@ s32 packClose(s32 arg0);
 u32 assetFree(u32 *arg0);
 void *assetLoad(s32 arg0, s32 flags);
 s32 txgLoad(s32 arg0, s32 arg1);
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA188[];
-extern u8 lbl_801A8C74[];
+extern s16 optionData[];
+extern s16 dbgOptions[];
+extern u8 padStates[];
 extern void *memset(void *, int, u32);
 extern void textPutPos(s16, s16);
 extern void textPutColor(u32);
@@ -96,12 +96,12 @@ void textPutString(const char *);
 void textPutFlagsAnd(u32);
 extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
-extern u8 lbl_801AA0EC[];
+extern u8 videoConfig[];
 s32 unlockRun(void)
 {
     extern u8 fadeGetDone(void);
     extern void fadeSetHold(s32);
-    u8 *gp = (u8 *)&lbl_801AAFF8;
+    u8 *gp = (u8 *)&gameWork;
     char *str = 0;
     s32 cnt = 0;
     s32 a = -1;
@@ -115,7 +115,7 @@ s32 unlockRun(void)
     if (in == 0) {
         return 0;
     }
-    fl = (u32 *)((u8 *)lbl_801AA12C + 0x24);
+    fl = (u32 *)((u8 *)optionData + 0x24);
     f = *fl;
     if (!(f & 4)) {
         if (in & 2) {
@@ -144,28 +144,28 @@ s32 unlockRun(void)
         }
     }
     if (in & 1) {
-        s16 *cp = (s16 *)((u8 *)lbl_801AA12C + 0x58);
+        s16 *cp = (s16 *)((u8 *)optionData + 0x58);
         s32 next;
         b = next = *cp;
         if (next >= 0) {
             (*cp)++;
             switch (b) {
-            case 0: *(u32 *)((u8 *)lbl_801AA12C + 0x2c) |= 1; break;
-            case 1: *(u32 *)((u8 *)lbl_801AA12C + 0x2c) |= 2; break;
-            case 2: *(u32 *)((u8 *)lbl_801AA12C + 0x28) |= 2; break;
-            case 3: *(u32 *)((u8 *)lbl_801AA12C + 0x28) |= 1; break;
-            case 4: *(u32 *)((u8 *)lbl_801AA12C + 0x28) |= 4; break;
-            case 5: *(u32 *)((u8 *)lbl_801AA12C + 0x28) |= 8; break;
-            case 6: *(u32 *)((u8 *)lbl_801AA12C + 0x28) |= 0x20; break;
-            case 7: *(u32 *)((u8 *)lbl_801AA12C + 0x28) |= 0x10; break;
-            case 8: *(u32 *)((u8 *)lbl_801AA12C + 0x28) |= 0x40; break;
-            case 9: *(u32 *)((u8 *)lbl_801AA12C + 0x28) |= 0x80; break;
-            case 10: *(u32 *)((u8 *)lbl_801AA12C + 0x28) |= 0x100; break;
-            case 11: *(u32 *)((u8 *)lbl_801AA12C + 0x28) |= 0x200; break;
-            case 12: *(u32 *)((u8 *)lbl_801AA12C + 0x28) |= 0x400; break;
-            case 13: *(u32 *)((u8 *)lbl_801AA12C + 0x28) |= 0x800; break;
-            case 14: *(u32 *)((u8 *)lbl_801AA12C + 0x28) |= 0x1000; break;
-            case 15: *(u32 *)((u8 *)lbl_801AA12C + 0x28) |= 0x2000; break;
+            case 0: *(u32 *)((u8 *)optionData + 0x2c) |= 1; break;
+            case 1: *(u32 *)((u8 *)optionData + 0x2c) |= 2; break;
+            case 2: *(u32 *)((u8 *)optionData + 0x28) |= 2; break;
+            case 3: *(u32 *)((u8 *)optionData + 0x28) |= 1; break;
+            case 4: *(u32 *)((u8 *)optionData + 0x28) |= 4; break;
+            case 5: *(u32 *)((u8 *)optionData + 0x28) |= 8; break;
+            case 6: *(u32 *)((u8 *)optionData + 0x28) |= 0x20; break;
+            case 7: *(u32 *)((u8 *)optionData + 0x28) |= 0x10; break;
+            case 8: *(u32 *)((u8 *)optionData + 0x28) |= 0x40; break;
+            case 9: *(u32 *)((u8 *)optionData + 0x28) |= 0x80; break;
+            case 10: *(u32 *)((u8 *)optionData + 0x28) |= 0x100; break;
+            case 11: *(u32 *)((u8 *)optionData + 0x28) |= 0x200; break;
+            case 12: *(u32 *)((u8 *)optionData + 0x28) |= 0x400; break;
+            case 13: *(u32 *)((u8 *)optionData + 0x28) |= 0x800; break;
+            case 14: *(u32 *)((u8 *)optionData + 0x28) |= 0x1000; break;
+            case 15: *(u32 *)((u8 *)optionData + 0x28) |= 0x2000; break;
             default:
                 *cp = -1;
                 b = -1;
@@ -184,7 +184,7 @@ s32 unlockRun(void)
         packClose(ioff);
     }
     aramFileSetCacheFlags(0);
-    d = lbl_801A8D78;
+    d = sysWork;
     state = (s32 *)(d + 0x4c);
     *(s32 *)(d + 0x4c) = 0;
     *(s32 *)(d + 0x50) = 0;
@@ -214,7 +214,7 @@ s32 unlockRun(void)
                     fadeFromTo(1, 0.0f, 0.0f, 0.0f);
                     fadeStart(0, 4);
                 }
-                if ((fadeGetDone() & 1) && (lbl_801A8C34[10] & 0x100)) {
+                if ((fadeGetDone() & 1) && (padAll[10] & 0x100)) {
                     sndRequest(0x300, 6, 0x7f00, 0);
                     *state = 2;
                     cnt = 0;
@@ -265,7 +265,7 @@ s32 unlockRun(void)
                     fadeFromTo(1, 0.0f, 0.0f, 0.0f);
                     fadeStart(0, 4);
                 }
-                if ((fadeGetDone() & 1) && (lbl_801A8C34[10] & 0x100)) {
+                if ((fadeGetDone() & 1) && (padAll[10] & 0x100)) {
                     sndRequest(0x300, 6, 0x7f00, 0);
                     *state = 0xc;
                     cnt = 0;
@@ -418,7 +418,7 @@ void scrAlloc(Obj6C *o, s32 a, s32 b, s32 c) {
     o->f8 = b;
     o->fC = c;
     o->f0 = o->f8 + ((u32)(o->f4 * 0x60) >> 2) + o->fC * (o->f4 - 1);
-    o->f10 = (void *)heapAlloc(lbl_801A8760, o->f0 << 2);
+    o->f10 = (void *)heapAlloc(mainHeap, o->f0 << 2);
     o->f14 = (char *)o->f10 + ((o->f4 * 0x60) & ~3);
     o->f18 = o->f14 + o->f8 * 4;
     memset(o->f10, 0, (o->f4 * 0x60) & ~3);
@@ -441,14 +441,14 @@ void fn_8006CB50(void) {
 
 s32 scrGetGlobal(s32 c, s32 *out, s32 r5) {
     switch (c) {
-    case 0x30: *out = (s32)lbl_801A8D78; break;
-    case 0x32: *out = (s32)lbl_801A8C74; break;
-    case 0x33: *out = (s32)lbl_801A8C34; break;
-    case 0x34: *out = (s32)lbl_801AA0EC; break;
-    case 0x39: *out = (s32)lbl_801AA12C; break;
-    case 0x3A: *out = (s32)lbl_801AA188; break;
-    case 0x3B: *out = (s32)lbl_801AA1F8; break;
-    case 0x3C: *out = (s32)&lbl_801AAFF8; break;
+    case 0x30: *out = (s32)sysWork; break;
+    case 0x32: *out = (s32)padStates; break;
+    case 0x33: *out = (s32)padAll; break;
+    case 0x34: *out = (s32)videoConfig; break;
+    case 0x39: *out = (s32)optionData; break;
+    case 0x3A: *out = (s32)dbgOptions; break;
+    case 0x3B: *out = (s32)pauseState; break;
+    case 0x3C: *out = (s32)&gameWork; break;
     case 0x3E: *out = r5 + 4; r5 += 8; break;
     case 0x3F: r5 += 4; *out = r5; break;
     }
@@ -623,7 +623,7 @@ s32 scrTask(O6D *p, s32 flags) {
         p->f24 = NULL;
         p->f28 = 0;
         if (p->f18 != NULL) {
-            heapFree(lbl_801A8760, (s32)p->f18);
+            heapFree(mainHeap, (s32)p->f18);
         }
         p->f18 = NULL;
         taskDelete(p);
@@ -633,9 +633,9 @@ s32 scrTask(O6D *p, s32 flags) {
 
 typedef u32 *(*Fn6D1D8Handler)(Fn6D1D8Obj *, Fn6D1D8Slot *, u32 *);
 int scrRun(Fn6D1D8Obj *obj) {
-    extern Fn6D1D8Handler lbl_801856A8[];
+    extern Fn6D1D8Handler scrHandlers[];
     Fn6D1D8Ctx *ctx = obj->unk10;
-    Fn6D1D8Handler *tbl = lbl_801856A8;
+    Fn6D1D8Handler *tbl = scrHandlers;
     Fn6D1D8Slot *slot;
     u32 *h;
     s32 i;
@@ -677,7 +677,7 @@ int scrRun(Fn6D1D8Obj *obj) {
     for (i = 1; i < obj->unk4; i++) {
         ctx = obj->unk10;
         slot = (Fn6D1D8Slot *)ctx + i;
-        if ((ctx->unk8 & 1) && lbl_801AA1F8[0] != 0) {
+        if ((ctx->unk8 & 1) && pauseState[0] != 0) {
             count++;
         } else {
             h = slot->unk58;
@@ -711,15 +711,15 @@ int scrRun(Fn6D1D8Obj *obj) {
 }
 
 static inline u32 *runCommands(Fn6D1D8Obj *obj, Fn6D1D8Slot *slot, u32 *cmd) {
-    extern u8 lbl_801856A8[];
+    extern u8 scrHandlers[];
     do {
-        cmd = (*(Fn6D1D8Handler *)(lbl_801856A8 + ((*cmd >> 22) & 0x3FC)))(obj, slot, cmd);
+        cmd = (*(Fn6D1D8Handler *)(scrHandlers + ((*cmd >> 22) & 0x3FC)))(obj, slot, cmd);
     } while (cmd != NULL);
     return cmd;
 }
 
 s32 scrSendMessage(u8 *arg0, s32 a1, u32 *arg2) {
-    extern u8 lbl_801856A8[];
+    extern u8 scrHandlers[];
     u8 *s = *(u8 **)(arg0 + 0x10);
     u8 *p;
     s32 saved;
@@ -738,7 +738,7 @@ s32 scrSendMessage(u8 *arg0, s32 a1, u32 *arg2) {
             saved = *sp;
             *sp = 0xFFFD0001;
             do {
-                arg2 = ((u32 *(*)(u8 *, u8 *, u32 *))*(u32 *)(lbl_801856A8 + ((*arg2 >> 22) & 0x3FC)))(arg0, p, arg2);
+                arg2 = ((u32 *(*)(u8 *, u8 *, u32 *))*(u32 *)(scrHandlers + ((*arg2 >> 22) & 0x3FC)))(arg0, p, arg2);
             } while (arg2 != NULL);
             *(s32 *)(*(u8 **)(arg0 + 0x10) + 4) = saved;
             return 1;

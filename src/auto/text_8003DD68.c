@@ -71,7 +71,7 @@ extern void opponentsInitTimeAttack(void *);
 extern void opponentsInitTeamBattle();
 extern void opponentsInitOther(void *);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
-extern GSt lbl_801AAFF8;
+extern GSt gameWork;
 typedef struct S8003E6FCSrc {
     u8 pad0[0x20];
     u32 f20;
@@ -122,11 +122,11 @@ static s16 sTbl_8017F18C[8][16] = {
 };
 extern void gameFixOpponent();
 extern void strcpy(void *, u32 *);
-extern char lbl_801A8760[];
+extern char mainHeap[];
 extern int heapAlloc();
 s32 *taskCreate(s32, void *, s32);
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA1F8[];
+extern s16 optionData[];
+extern s16 pauseState[];
 typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
@@ -145,10 +145,10 @@ struct EOwner;
 void modelUpdateAll(EOwner *p);
 s32 modelReqAnimAt(void *arg0, f32 arg1);
 void colSetEnable(s32 a0, s32 arg1);
-extern u8 lbl_801AA6A0[];
+extern u8 saveData[];
 void *memcpy(void *, const void *, unsigned long);
-extern u8 lbl_801AA6A0[];
-extern s16 lbl_801AA12C[];
+extern u8 saveData[];
+extern s16 optionData[];
 void *memcpy(void *, const void *, unsigned long);
 extern void cpuInitLevel();
 extern s32 fn_80024928();
@@ -157,7 +157,7 @@ extern s32 rankingFind(void *, s32);
 extern void rankingInsert();
 s32 opponentIsFinal(void);
 s32 fn_80024928(void);
-extern u8 lbl_801A8C74[];
+extern u8 padStates[];
 extern s32 fn_8003FFA8(s32);
 extern s32 fn_8003E2E0(void *);
 extern void cpuUpdateLevel(s32, s32);
@@ -169,26 +169,26 @@ extern s32 replayState(s32);
 void cpuAddLevel(s32, s32);
 void chrUpdateModel(void *p, s32 arg1);
 void rankingInitTable(void *arg0, s32 arg1) {
-    extern s32 lbl_801FF538;
+    extern s32 rankingCount;
     extern u32 lbl_801FE120;
-    extern s32 lbl_80178A70[];
+    extern s32 rankingDefaults[];
     s32 *p = arg0;
     s32 i;
-    for (i = 0; i < lbl_801FF538; p += 7, i++) {
-        unsigned idx = (i < lbl_801FF538) ? i : lbl_801FF538 - 1;
+    for (i = 0; i < rankingCount; p += 7, i++) {
+        unsigned idx = (i < rankingCount) ? i : rankingCount - 1;
         p[1] = 0;
         p[2] = 0;
         if (arg1 == 0) {
-            p[3] = lbl_80178A70[idx + 0x78 / 4];
+            p[3] = rankingDefaults[idx + 0x78 / 4];
         } else {
-            p[3] = lbl_80178A70[idx + 0xA0 / 4];
+            p[3] = rankingDefaults[idx + 0xA0 / 4];
         }
-        p[4] = lbl_80178A70[idx];
-        p[5] = lbl_80178A70[idx];
+        p[4] = rankingDefaults[idx];
+        p[5] = rankingDefaults[idx];
         if (arg1 == 0) {
-            *(s16 *)&p[6] = lbl_80178A70[idx + 0x28 / 4];
+            *(s16 *)&p[6] = rankingDefaults[idx + 0x28 / 4];
         } else {
-            *(s16 *)&p[6] = lbl_80178A70[idx + 0x50 / 4];
+            *(s16 *)&p[6] = rankingDefaults[idx + 0x50 / 4];
         }
         *((s16 *)&p[6] + 1) = 0;
         strcpy(p, &lbl_801FE120);
@@ -196,59 +196,59 @@ void rankingInitTable(void *arg0, s32 arg1) {
 }
 
 void rankingInit(s32 arg0) {
-    extern s32 lbl_801FF538;
-    extern s32 lbl_801FF53C;
+    extern s32 rankingCount;
+    extern s32 rankingFirst;
     extern void rankingInitTable(void *, s32);
-    lbl_801FF538 = 0xA;
-    lbl_801FF53C = 0;
-    rankingInitTable(lbl_801AA6A0 + 0xEC, 0);
-    rankingInitTable(lbl_801AA6A0 + 0x204, 1);
-    rankingInitTable(lbl_801AA6A0 + 0x31C, 0);
-    rankingInitTable(lbl_801AA6A0 + 0x434, 0);
+    rankingCount = 0xA;
+    rankingFirst = 0;
+    rankingInitTable(saveData + 0xEC, 0);
+    rankingInitTable(saveData + 0x204, 1);
+    rankingInitTable(saveData + 0x31C, 0);
+    rankingInitTable(saveData + 0x434, 0);
 }
 
 s32 rankingFind(void *a0, s32 arg1) {
     typedef struct { s32 w[7]; } E;
-    extern u8 lbl_801AA6A0[];
-    extern s32 lbl_801FF538;
-    extern s32 lbl_801FF53C;
+    extern u8 saveData[];
+    extern s32 rankingCount;
+    extern s32 rankingFirst;
     u8 *arg0 = a0;
     s32 end;
     s32 i;
     E *e;
-    if (*(s32 *)((u8 *)&lbl_801AAFF8 + 0x68C) != 0 && *(u32 *)((u8 *)lbl_801AA12C + 0x54) != 0) {
+    if (*(s32 *)((u8 *)&gameWork + 0x68C) != 0 && *(u32 *)((u8 *)optionData + 0x54) != 0) {
         return -1;
     }
     switch (arg1) {
     case 0:
-        end = lbl_801FF53C;
+        end = rankingFirst;
         i = end;
-        end = lbl_801FF538 + end;
-        e = (E *)(lbl_801AA6A0 + 0xEC);
+        end = rankingCount + end;
+        e = (E *)(saveData + 0xEC);
         for (; i < end; i++) {
             if (*(u32 *)(arg0 + 0x58) <= (u32)e[i].w[3]) return i;
         }
         break;
     case 1:
-        i = lbl_801FF53C;
-        end = lbl_801FF538 + lbl_801FF53C;
-        e = (E *)(lbl_801AA6A0 + 0x204);
+        i = rankingFirst;
+        end = rankingCount + rankingFirst;
+        e = (E *)(saveData + 0x204);
         for (; i < end; i++) {
             if (*(s32 *)(arg0 + 0x3C) >= e[i].w[4]) return i;
         }
         break;
     case 2:
-        i = lbl_801FF53C;
-        end = lbl_801FF538 + lbl_801FF53C;
-        e = (E *)(lbl_801AA6A0 + 0x434);
+        i = rankingFirst;
+        end = rankingCount + rankingFirst;
+        e = (E *)(saveData + 0x434);
         for (; i < end; i++) {
             if (*(s32 *)(arg0 + 0x48) >= e[i].w[5]) return i;
         }
         break;
     case 3:
-        i = lbl_801FF53C;
-        end = lbl_801FF538 + lbl_801FF53C;
-        e = (E *)(lbl_801AA6A0 + 0x31C);
+        i = rankingFirst;
+        end = rankingCount + rankingFirst;
+        e = (E *)(saveData + 0x31C);
         for (; i < end; i++) {
             if (*(u32 *)(arg0 + 0x58) <= (u32)e[i].w[3]) return i;
         }
@@ -259,24 +259,24 @@ s32 rankingFind(void *a0, s32 arg1) {
 
 void rankingInsert(s32 idx, u8 *a, u8 *b, s32 kind) {
     typedef struct { s32 w[7]; } Ent1C;
-    extern u8 lbl_801AA6A0[];
-    extern s32 lbl_801FF538;
-    extern s32 lbl_801FF53C;
-    GSt *g = &lbl_801AAFF8;
+    extern u8 saveData[];
+    extern s32 rankingCount;
+    extern s32 rankingFirst;
+    GSt *g = &gameWork;
     Ent1C *base;
     Ent1C *e;
     s32 lo;
     s32 n;
     s32 i;
     switch (kind) {
-    case 0: base = (Ent1C *)(lbl_801AA6A0 + 0xEC); break;
-    case 1: base = (Ent1C *)(lbl_801AA6A0 + 0x204); break;
-    case 2: base = (Ent1C *)(lbl_801AA6A0 + 0x434); break;
-    case 3: base = (Ent1C *)(lbl_801AA6A0 + 0x31C); break;
+    case 0: base = (Ent1C *)(saveData + 0xEC); break;
+    case 1: base = (Ent1C *)(saveData + 0x204); break;
+    case 2: base = (Ent1C *)(saveData + 0x434); break;
+    case 3: base = (Ent1C *)(saveData + 0x31C); break;
     }
     e = base + idx;
-    n = lbl_801FF538 + lbl_801FF53C;
-    lo = lbl_801FF53C;
+    n = rankingCount + rankingFirst;
+    lo = rankingFirst;
     if (idx >= n || idx < lo) return;
     for (i = n - 2; i >= idx; i--) {
         base[i + 1] = base[i];
@@ -301,16 +301,16 @@ void *rankingGetEntry(s32 arg0, s32 arg1) {
     u8 *p = (u8 *)arg1;
     switch (arg1) {
     case 0:
-        p = lbl_801AA6A0 + 0xEC;
+        p = saveData + 0xEC;
         break;
     case 1:
-        p = lbl_801AA6A0 + 0x204;
+        p = saveData + 0x204;
         break;
     case 2:
-        p = lbl_801AA6A0 + 0x434;
+        p = saveData + 0x434;
         break;
     case 3:
-        p = lbl_801AA6A0 + 0x31C;
+        p = saveData + 0x31C;
         break;
     }
     return p + arg0 * 0x1C;
@@ -362,19 +362,19 @@ typedef struct {
 extern s32 replayTask(s32 *, u32);
 
 void replayInit(s32 *arg0, s32 arg1) {
-    extern E3E358Work lbl_801ABBE8;
-    extern char lbl_801A8760[];
-    extern s32 *lbl_801FF540[2];
+    extern E3E358Work replayData;
+    extern char mainHeap[];
+    extern s32 *replayBuffers[2];
     s32 *task;
     E3E358Ctrl *ctrl;
     s32 i;
     s32 j;
 
     for (i = 0; i < 8; i++) {
-        lbl_801ABBE8.ctrl.unk0[i] = 0;
+        replayData.ctrl.unk0[i] = 0;
     }
-    lbl_801ABBE8.ctrl.unk30 = arg0;
-    ctrl = &lbl_801ABBE8.ctrl;
+    replayData.ctrl.unk30 = arg0;
+    ctrl = &replayData.ctrl;
     if (arg0 != 0) {
         task = taskCreate(0x13, replayTask, 8);
         task[0] = 0;
@@ -383,7 +383,7 @@ void replayInit(s32 *arg0, s32 arg1) {
         ctrl->unk24[1] = arg0[6];
         ctrl->unk24[2] = arg0[7];
         for (i = 0; i < 5; i++) {
-            E3E358Entry *entry = &lbl_801ABBE8.entries[i];
+            E3E358Entry *entry = &replayData.entries[i];
             entry->unk0 = 0;
             entry->unk4 = -1;
             entry->unkA8 = 0;
@@ -404,43 +404,43 @@ void replayInit(s32 *arg0, s32 arg1) {
                 entry->unk8[j].unk20[2] = 0;
             }
         }
-        lbl_801FF540[0] = (s32 *)heapAlloc(lbl_801A8760, 0xE10);
-        lbl_801FF540[1] = (s32 *)heapAlloc(lbl_801A8760, 0xE10);
+        replayBuffers[0] = (s32 *)heapAlloc(mainHeap, 0xE10);
+        replayBuffers[1] = (s32 *)heapAlloc(mainHeap, 0xE10);
     }
 }
 
 void replayFree(s32 arg0) {
-    extern char lbl_801A8760[];
-    extern E3E358Work lbl_801ABBE8;
-    extern s32 lbl_801ABFF8[];
-    extern s32 lbl_801FF540[2];
+    extern char mainHeap[];
+    extern E3E358Work replayData;
+    extern s32 replayCtrl[];
+    extern s32 replayBuffers[2];
     extern void heapFree(void *, s32);
-    E3E358Ctrl *ctrl = (E3E358Ctrl *)lbl_801ABFF8;
+    E3E358Ctrl *ctrl = (E3E358Ctrl *)replayCtrl;
     s32 i;
     s32 j;
     s32 k;
 
     ctrl->unk0[0] = 0;
     for (i = 0; i < 5; i++) {
-        E3E358Entry *entry = &lbl_801ABBE8.entries[i];
-        if ((u32)entry->unkA8 != 0) heapFree(lbl_801A8760, entry->unkA8);
-        if ((u32)entry->unkB0 != 0) heapFree(lbl_801A8760, entry->unkB0);
-        if ((u32)entry->unkB4 != 0) heapFree(lbl_801A8760, entry->unkB4);
-        if ((u32)entry->unkC0 != 0) heapFree(lbl_801A8760, entry->unkC0);
-        if ((u32)entry->unkC4 != 0) heapFree(lbl_801A8760, entry->unkC4);
+        E3E358Entry *entry = &replayData.entries[i];
+        if ((u32)entry->unkA8 != 0) heapFree(mainHeap, entry->unkA8);
+        if ((u32)entry->unkB0 != 0) heapFree(mainHeap, entry->unkB0);
+        if ((u32)entry->unkB4 != 0) heapFree(mainHeap, entry->unkB4);
+        if ((u32)entry->unkC0 != 0) heapFree(mainHeap, entry->unkC0);
+        if ((u32)entry->unkC4 != 0) heapFree(mainHeap, entry->unkC4);
         for (j = 0; j < 2; j++) {
-            if ((u32)entry->unk8[j].unk0 != 0) heapFree(lbl_801A8760, entry->unk8[j].unk0);
-            if ((u32)entry->unk8[j].unk38 != 0) heapFree(lbl_801A8760, entry->unk8[j].unk38);
-            if ((u32)entry->unk8[j].unk3C != 0) heapFree(lbl_801A8760, entry->unk8[j].unk3C);
-            if ((u32)entry->unk8[j].unk40 != 0) heapFree(lbl_801A8760, entry->unk8[j].unk40);
+            if ((u32)entry->unk8[j].unk0 != 0) heapFree(mainHeap, entry->unk8[j].unk0);
+            if ((u32)entry->unk8[j].unk38 != 0) heapFree(mainHeap, entry->unk8[j].unk38);
+            if ((u32)entry->unk8[j].unk3C != 0) heapFree(mainHeap, entry->unk8[j].unk3C);
+            if ((u32)entry->unk8[j].unk40 != 0) heapFree(mainHeap, entry->unk8[j].unk40);
             for (k = 0; k < 3; k++) {
-                if ((u32)entry->unk8[j].unk8[k] != 0) heapFree(lbl_801A8760, entry->unk8[j].unk8[k]);
-                if ((u32)entry->unk8[j].unk20[k] != 0) heapFree(lbl_801A8760, entry->unk8[j].unk20[k]);
+                if ((u32)entry->unk8[j].unk8[k] != 0) heapFree(mainHeap, entry->unk8[j].unk8[k]);
+                if ((u32)entry->unk8[j].unk20[k] != 0) heapFree(mainHeap, entry->unk8[j].unk20[k]);
             }
         }
     }
-    heapFree(lbl_801A8760, lbl_801FF540[0]);
-    heapFree(lbl_801A8760, lbl_801FF540[1]);
+    heapFree(mainHeap, replayBuffers[0]);
+    heapFree(mainHeap, replayBuffers[1]);
 }
 
 s32 fn_8003E648(s32 arg0) {
@@ -460,7 +460,7 @@ s32 replayTask(s32 *arg0, u32 arg1) {
     case 0:
         arg0[0]++;
     case 1:
-        if (lbl_801AA1F8[0] == 0) {
+        if (pauseState[0] == 0) {
             replayUpdate(arg0[1]);
         }
         break;
@@ -474,16 +474,16 @@ s32 replayTask(s32 *arg0, u32 arg1) {
 }
 
 void replaySaveState(s32 idx, s32 a, s32 unused, s32 b) {
-    extern u32 lbl_801ABBE8[];
-    extern u8 lbl_801ABFF8[];
-    u32 *e = (u32 *)((u8 *)lbl_801ABBE8 + idx * 0xD0);
-    S8003E6FCSrc *p0 = *(S8003E6FCSrc **)((u8 *)&lbl_801AAFF8 + 0x668);
-    S8003E6FCSrc *p1 = *(S8003E6FCSrc **)((u8 *)&lbl_801AAFF8 + 0x66c);
-    u8 *q = *(u8 **)(*(u8 **)(lbl_801ABFF8 + 0x30) + 0x2c);
+    extern u32 replayData[];
+    extern u8 replayCtrl[];
+    u32 *e = (u32 *)((u8 *)replayData + idx * 0xD0);
+    S8003E6FCSrc *p0 = *(S8003E6FCSrc **)((u8 *)&gameWork + 0x668);
+    S8003E6FCSrc *p1 = *(S8003E6FCSrc **)((u8 *)&gameWork + 0x66c);
+    u8 *q = *(u8 **)(*(u8 **)(replayCtrl + 0x30) + 0x2c);
     u8 pad[8];
     e[0] = b;
     *(s16 *)((u8 *)e + 4) = a;
-    *(s16 *)((u8 *)e + 6) = *(s32 *)(*(u8 **)(lbl_801ABFF8 + 0x30) + 0x10);
+    *(s16 *)((u8 *)e + 6) = *(s32 *)(*(u8 **)(replayCtrl + 0x30) + 0x10);
     CPR(e[3], *(void **)(*(u8 **)((u8 *)p0 + 0x30) + 0x18), (void *)e[2]);
     if ((p0->f20 & 0xF) == 0) {
         CPR(e[7], (void *)p0->f48, (void *)e[4]);
@@ -558,13 +558,13 @@ void replayUpdateModels(FnObjA *a, FnObjA *b, FnObjB *c) {
 }
 
 s32 replayLoadState(s32 idx, s32 unused) {
-    extern FnEnt lbl_801ABBE8[];
-    FnEnt *e = &lbl_801ABBE8[idx];
-    FnEnt *tbl = lbl_801ABBE8;
-    FnObj *b = ((FnA *)&lbl_801AAFF8)->unk66C;
-    FnObj *a = ((FnA *)&lbl_801AAFF8)->unk668;
-    FnSub2C *c = ((FnD *)lbl_801ABBE8)->unk440->unk2C;
-    FnC *p = (FnC *)((char *)lbl_801ABBE8 + 0x410);
+    extern FnEnt replayData[];
+    FnEnt *e = &replayData[idx];
+    FnEnt *tbl = replayData;
+    FnObj *b = ((FnA *)&gameWork)->unk66C;
+    FnObj *a = ((FnA *)&gameWork)->unk668;
+    FnSub2C *c = ((FnD *)replayData)->unk440->unk2C;
+    FnC *p = (FnC *)((char *)replayData + 0x410);
 
     if (a->unk14C) colSetEnable((s32)a->unk14C, 0);
     if (a->unk150) colSetEnable((s32)a->unk150, 0);
@@ -653,16 +653,16 @@ s32 replayLoadState(s32 idx, s32 unused) {
 }
 
 void replaySaveAll(s32 idx, s32 a, s32 unused, s32 b) {
-    extern S8003F018Dst lbl_801ABBE8[];
-    extern u8 lbl_801ABFF8[];
-    S8003F018Dst *e = &lbl_801ABBE8[idx];
-    S8003F018Src *p0 = (S8003F018Src *)RP((u8 *)&lbl_801AAFF8, 0x668);
-    S8003F018Src *p1 = (S8003F018Src *)RP((u8 *)&lbl_801AAFF8, 0x66c);
-    u8 *q = RP(RP(lbl_801ABFF8, 0x30), 0x2c);
+    extern S8003F018Dst replayData[];
+    extern u8 replayCtrl[];
+    S8003F018Dst *e = &replayData[idx];
+    S8003F018Src *p0 = (S8003F018Src *)RP((u8 *)&gameWork, 0x668);
+    S8003F018Src *p1 = (S8003F018Src *)RP((u8 *)&gameWork, 0x66c);
+    u8 *q = RP(RP(replayCtrl, 0x30), 0x2c);
     u8 pad[8];
     e->f0 = b;
     e->f4 = a;
-    e->f6 = *(s32 *)(RP(lbl_801ABFF8, 0x30) + 0x10);
+    e->f6 = *(s32 *)(RP(replayCtrl, 0x30) + 0x10);
     CPR(e->fc, p0->f30->f18, e->f8);
     CPR(e->f1c, p0->f48, e->f10);
     CPR(e->f20, p0->f78, e->f14);
@@ -697,12 +697,12 @@ void replaySaveAll(s32 idx, s32 a, s32 unused, s32 b) {
 }
 
 s32 replayLoadAll(s32 arg0, s32 arg1) {
-    extern s32 lbl_801ABBE8[];
-    FnEnt *e = (FnEnt *)((char *)lbl_801ABBE8 + arg0 * 0xD0);
-    FnObj *b = ((FnA *)&lbl_801AAFF8)->unk66C;
-    FnObj *a = ((FnA *)&lbl_801AAFF8)->unk668;
-    FnSub2C *c = ((FnD *)lbl_801ABBE8)->unk440->unk2C;
-    FnC *p = (FnC *)((char *)lbl_801ABBE8 + 0x410);
+    extern s32 replayData[];
+    FnEnt *e = (FnEnt *)((char *)replayData + arg0 * 0xD0);
+    FnObj *b = ((FnA *)&gameWork)->unk66C;
+    FnObj *a = ((FnA *)&gameWork)->unk668;
+    FnSub2C *c = ((FnD *)replayData)->unk440->unk2C;
+    FnC *p = (FnC *)((char *)replayData + 0x410);
     if (a->unk14C) colSetEnable((s32)a->unk14C, 0);
     if (a->unk150) colSetEnable((s32)a->unk150, 0);
     FN_CP(a->unk30->unk18, e->unk8, e->unkC);
@@ -740,103 +740,103 @@ s32 replayLoadAll(s32 arg0, s32 arg1) {
 }
 
 s32 replayAlloc(void) {
-    extern FnEnt lbl_801ABBE8[];
-    extern u8 lbl_801ABFF8[];
-    FnEnt *tbl = lbl_801ABBE8;
+    extern FnEnt replayData[];
+    extern u8 replayCtrl[];
+    FnEnt *tbl = replayData;
     FnEnt *e;
     s32 i;
-    u8 *p = *(u8 **)(lbl_801ABFF8 + 0x30);
-    FnObj *a = ((FnA *)&lbl_801AAFF8)->unk668;
-    FnObj *b = ((FnA *)&lbl_801AAFF8)->unk66C;
+    u8 *p = *(u8 **)(replayCtrl + 0x30);
+    FnObj *a = ((FnA *)&gameWork)->unk668;
+    FnObj *b = ((FnA *)&gameWork)->unk66C;
     FnSub2C *c = *(FnSub2C **)(p + 0x2C);
 
     for (i = 0; i < 5; i++) {
         e = &tbl[i];
         e->unk4 = -1;
         if (e->unk8 == NULL) {
-            e->unkC = heapGetBlockSize(lbl_801A8760, (s32)a->unk30->unk18);
-            e->unk8 = heapAllocEnd(lbl_801A8760, e->unkC);
+            e->unkC = heapGetBlockSize(mainHeap, (s32)a->unk30->unk18);
+            e->unk8 = heapAllocEnd(mainHeap, e->unkC);
         }
         if (e->unk10 == NULL) {
-            e->unk1C = heapGetBlockSize(lbl_801A8760, (s32)a->unk48);
-            e->unk10 = heapAllocEnd(lbl_801A8760, e->unk1C);
+            e->unk1C = heapGetBlockSize(mainHeap, (s32)a->unk48);
+            e->unk10 = heapAllocEnd(mainHeap, e->unk1C);
         }
         if (e->unk14 == NULL) {
-            e->unk20 = heapGetBlockSize(lbl_801A8760, (s32)a->unk78);
-            e->unk14 = heapAllocEnd(lbl_801A8760, e->unk20);
+            e->unk20 = heapGetBlockSize(mainHeap, (s32)a->unk78);
+            e->unk14 = heapAllocEnd(mainHeap, e->unk20);
         }
         if (e->unk18 == NULL && a->unkD8 != NULL && a->unkD8 != a->unk48) {
-            e->unk24 = heapGetBlockSize(lbl_801A8760, (s32)a->unkD8);
-            e->unk18 = heapAllocEnd(lbl_801A8760, e->unk24);
+            e->unk24 = heapGetBlockSize(mainHeap, (s32)a->unkD8);
+            e->unk18 = heapAllocEnd(mainHeap, e->unk24);
         }
         if (e->unk28 == NULL) {
-            e->unk34 = heapGetBlockSize(lbl_801A8760, (s32)a->unk50);
-            e->unk28 = heapAllocEnd(lbl_801A8760, e->unk34);
+            e->unk34 = heapGetBlockSize(mainHeap, (s32)a->unk50);
+            e->unk28 = heapAllocEnd(mainHeap, e->unk34);
         }
         if (e->unk2C == NULL) {
-            e->unk38 = heapGetBlockSize(lbl_801A8760, (s32)a->unk80);
-            e->unk2C = heapAllocEnd(lbl_801A8760, e->unk38);
+            e->unk38 = heapGetBlockSize(mainHeap, (s32)a->unk80);
+            e->unk2C = heapAllocEnd(mainHeap, e->unk38);
         }
         if (e->unk30 == NULL && a->unkE0 != NULL && a->unkE0 != a->unk50) {
-            e->unk3C = heapGetBlockSize(lbl_801A8760, (s32)a->unkE0);
-            e->unk30 = heapAllocEnd(lbl_801A8760, e->unk3C);
+            e->unk3C = heapGetBlockSize(mainHeap, (s32)a->unkE0);
+            e->unk30 = heapAllocEnd(mainHeap, e->unk3C);
         }
         if (e->unk40 == NULL) {
-            e->unk4C = heapGetBlockSize(lbl_801A8760, (s32)a->unk148);
-            e->unk40 = heapAllocEnd(lbl_801A8760, e->unk4C);
+            e->unk4C = heapGetBlockSize(mainHeap, (s32)a->unk148);
+            e->unk40 = heapAllocEnd(mainHeap, e->unk4C);
         }
         if (e->unk58 == NULL) {
-            e->unk5C = heapGetBlockSize(lbl_801A8760, (s32)b->unk30->unk18);
-            e->unk58 = heapAllocEnd(lbl_801A8760, e->unk5C);
+            e->unk5C = heapGetBlockSize(mainHeap, (s32)b->unk30->unk18);
+            e->unk58 = heapAllocEnd(mainHeap, e->unk5C);
         }
         if (e->unk60 == NULL) {
-            e->unk6C = heapGetBlockSize(lbl_801A8760, (s32)b->unk48);
-            e->unk60 = heapAllocEnd(lbl_801A8760, e->unk6C);
+            e->unk6C = heapGetBlockSize(mainHeap, (s32)b->unk48);
+            e->unk60 = heapAllocEnd(mainHeap, e->unk6C);
         }
         if (e->unk64 == NULL) {
-            e->unk70 = heapGetBlockSize(lbl_801A8760, (s32)b->unk78);
-            e->unk64 = heapAllocEnd(lbl_801A8760, e->unk70);
+            e->unk70 = heapGetBlockSize(mainHeap, (s32)b->unk78);
+            e->unk64 = heapAllocEnd(mainHeap, e->unk70);
         }
         if (e->unk68 == NULL && b->unkD8 != NULL && b->unkD8 != b->unk48) {
-            e->unk74 = heapGetBlockSize(lbl_801A8760, (s32)b->unkD8);
-            e->unk68 = heapAllocEnd(lbl_801A8760, e->unk74);
+            e->unk74 = heapGetBlockSize(mainHeap, (s32)b->unkD8);
+            e->unk68 = heapAllocEnd(mainHeap, e->unk74);
         }
         if (e->unk78 == NULL) {
-            e->unk84 = heapGetBlockSize(lbl_801A8760, (s32)b->unk50);
-            e->unk78 = heapAllocEnd(lbl_801A8760, e->unk84);
+            e->unk84 = heapGetBlockSize(mainHeap, (s32)b->unk50);
+            e->unk78 = heapAllocEnd(mainHeap, e->unk84);
         }
         if (e->unk7C == NULL) {
-            e->unk88 = heapGetBlockSize(lbl_801A8760, (s32)b->unk80);
-            e->unk7C = heapAllocEnd(lbl_801A8760, e->unk88);
+            e->unk88 = heapGetBlockSize(mainHeap, (s32)b->unk80);
+            e->unk7C = heapAllocEnd(mainHeap, e->unk88);
         }
         if (e->unk80 == NULL && b->unkE0 != NULL && b->unkE0 != b->unk50) {
-            e->unk8C = heapGetBlockSize(lbl_801A8760, (s32)b->unkE0);
-            e->unk80 = heapAllocEnd(lbl_801A8760, e->unk8C);
+            e->unk8C = heapGetBlockSize(mainHeap, (s32)b->unkE0);
+            e->unk80 = heapAllocEnd(mainHeap, e->unk8C);
         }
         if (e->unk90 == NULL) {
-            e->unk9C = heapGetBlockSize(lbl_801A8760, (s32)b->unk148);
-            e->unk90 = heapAllocEnd(lbl_801A8760, e->unk9C);
+            e->unk9C = heapGetBlockSize(mainHeap, (s32)b->unk148);
+            e->unk90 = heapAllocEnd(mainHeap, e->unk9C);
         }
         if (c != NULL) {
             if (e->unkA8 == NULL) {
-                e->unkAC = heapGetBlockSize(lbl_801A8760, (s32)c->unkC->unk18);
-                e->unkA8 = heapAllocEnd(lbl_801A8760, e->unkAC);
+                e->unkAC = heapGetBlockSize(mainHeap, (s32)c->unkC->unk18);
+                e->unkA8 = heapAllocEnd(mainHeap, e->unkAC);
             }
             if (e->unkB0 == NULL) {
                 e->unkB8 = c->unk38 * 0x10;
-                e->unkB0 = heapAllocEnd(lbl_801A8760, e->unkB8);
+                e->unkB0 = heapAllocEnd(mainHeap, e->unkB8);
             }
             if (e->unkB4 == NULL) {
                 e->unkBC = c->unk40 * 0x34;
-                e->unkB4 = heapAllocEnd(lbl_801A8760, e->unkBC);
+                e->unkB4 = heapAllocEnd(mainHeap, e->unkBC);
             }
             if (e->unkC0 == NULL) {
-                e->unkC8 = heapGetBlockSize(lbl_801A8760, (s32)c->unk48);
-                e->unkC0 = heapAllocEnd(lbl_801A8760, e->unkC8);
+                e->unkC8 = heapGetBlockSize(mainHeap, (s32)c->unk48);
+                e->unkC0 = heapAllocEnd(mainHeap, e->unkC8);
             }
             if (e->unkC4 == NULL) {
-                e->unkCC = heapGetBlockSize(lbl_801A8760, (s32)c->unk4C);
-                e->unkC4 = heapAllocEnd(lbl_801A8760, e->unkCC);
+                e->unkCC = heapGetBlockSize(mainHeap, (s32)c->unk4C);
+                e->unkC4 = heapAllocEnd(mainHeap, e->unkCC);
             }
         }
     }
@@ -845,8 +845,8 @@ s32 replayAlloc(void) {
 
 void replaySaveState(s32, s32, s32, s32);
 void replayUpdate(s32 arg0) {
-    extern s32 lbl_801ABFF8[];
-    s32 *p = lbl_801ABFF8;
+    extern s32 replayCtrl[];
+    s32 *p = replayCtrl;
     switch (p[0]) {
     case 0:
         break;
@@ -885,9 +885,9 @@ void replayUpdate(s32 arg0) {
 }
 
 u16 replayInput(s32 a, u16 v) {
-    extern s32 lbl_801ABFF8[];
-    extern u16 *lbl_801FF540[2];
-    s32 *p = lbl_801ABFF8;
+    extern s32 replayCtrl[];
+    extern u16 *replayBuffers[2];
+    s32 *p = replayCtrl;
     u16 r;
     if (a >= 2) {
         return v;
@@ -904,13 +904,13 @@ u16 replayInput(s32 a, u16 v) {
             p[3] = 0;
         }
         p[2] = p[3];
-        lbl_801FF540[a][p[3]] = v;
+        replayBuffers[a][p[3]] = v;
         return v;
     case 3:
         if (p[3] >= 0x708) {
             p[3] = 0;
         }
-        r = lbl_801FF540[a][p[3]];
+        r = replayBuffers[a][p[3]];
         if (p[3] != p[2]) {
             return r;
         }
@@ -921,7 +921,7 @@ u16 replayInput(s32 a, u16 v) {
         if (p[3] >= 0x708) {
             p[3] = 0;
         }
-        r = lbl_801FF540[a][p[3]];
+        r = replayBuffers[a][p[3]];
         if (p[3] != p[2]) {
             return r;
         }
@@ -931,10 +931,10 @@ u16 replayInput(s32 a, u16 v) {
 }
 
 void replayPrepare(s32 arg0) {
-    extern s32 lbl_801ABBE8[];
+    extern s32 replayData[];
     extern void replaySaveAll(s32, s32, s32, s32);
     extern void replayAlloc(s32, void *);
-    s32 *p = lbl_801ABBE8 + 0x104;
+    s32 *p = replayData + 0x104;
     s32 a, b;
     p[0] = 2;
     p[1] = 0;
@@ -944,31 +944,31 @@ void replayPrepare(s32 arg0) {
     p[5] = 0;
     p[6] = 0;
     p[7] = 0;
-    replayAlloc(0, lbl_801ABBE8);
+    replayAlloc(0, replayData);
     a = p[3];
     replaySaveAll(3, a, 0, 0);
 }
 
 void replayRecord(s32 arg0) {
-    extern s32 lbl_801ABFF8[];
-    lbl_801ABFF8[0] = 1;
+    extern s32 replayCtrl[];
+    replayCtrl[0] = 1;
 }
 
 void replayPause(s32 arg0) {
-    extern s32 lbl_801ABFF8[];
-    lbl_801ABFF8[0] = 2;
+    extern s32 replayCtrl[];
+    replayCtrl[0] = 2;
 }
 
 void replayStop(s32 arg0) {
-    extern s32 lbl_801ABFF8[];
-    lbl_801ABFF8[0] = 0;
+    extern s32 replayCtrl[];
+    replayCtrl[0] = 0;
 }
 
 void replayStart(s32 arg0, s32 arg1) {
-    extern u8 lbl_801ABBE8[];
+    extern u8 replayData[];
     extern void replaySaveAll(s32, s32, s32, s32);
     extern s32 replayLoadState(s32, s32);
-    u8 *b = lbl_801ABBE8;
+    u8 *b = replayData;
     s32 *g = (s32 *)(b + 0x410);
     g[0] = 3;
     replaySaveAll(4, *(s32 *)(b + 0x41c), 0, 0);
@@ -1010,12 +1010,12 @@ extern u32 HSD_Rand();
 extern s16 lbl_8017F0F4[16];
 void randShuffle();
 
-E3E358Entry lbl_801ABBE8[5];
-E3E358Ctrl lbl_801ABFF8;
+E3E358Entry replayData[5];
+E3E358Ctrl replayCtrl;
 
 void replayRestart(s32 arg0, s32 arg1) {
-    E3E358Entry *entries = lbl_801ABBE8;
-    E3E358Ctrl *ctrl = &lbl_801ABFF8;
+    E3E358Entry *entries = replayData;
+    E3E358Ctrl *ctrl = &replayCtrl;
     ctrl->unk0[0] = 3;
     if (arg0 < 0) {
         ctrl->unk0[3] = replayLoadState(3, 0);
@@ -1050,18 +1050,18 @@ void replayRestart(s32 arg0, s32 arg1) {
 }
 
 void fn_8003FF2C(s32 arg0) {
-    lbl_801ABFF8.unk0[0] = 0;
+    replayCtrl.unk0[0] = 0;
 }
 
 void replayEnd(void) {
     s32 pad[2];
-    lbl_801ABFF8.unk0[0] = 0;
-    lbl_801ABFF8.unk0[3] = replayLoadAll(4, 0);
+    replayCtrl.unk0[0] = 0;
+    replayCtrl.unk0[3] = replayLoadAll(4, 0);
     padFlush(0);
 }
 
 s32 replayState(s32 arg0) {
-    s32 *p = (s32 *)&lbl_801ABFF8;
+    s32 *p = (s32 *)&replayCtrl;
     if (arg0 < 0) {
         return p[0];
     }
@@ -1070,7 +1070,7 @@ s32 replayState(s32 arg0) {
 }
 
 s32 fn_8003FFA8(s32 arg0) {
-    s32 *p = (s32 *)&lbl_801ABFF8;
+    s32 *p = (s32 *)&replayCtrl;
     if (arg0 < 0) {
         return p[5];
     }
@@ -1079,11 +1079,11 @@ s32 fn_8003FFA8(s32 arg0) {
 }
 
 void *replayGetWork(void) {
-    return &lbl_801ABFF8;
+    return &replayCtrl;
 }
 
 s32 fn_8003FFD4(void) {
-    s32 *p = (s32 *)lbl_801ABBE8;
+    s32 *p = (s32 *)replayData;
     s32 r = 0;
     if (*p & 1) {
         r = 1;
@@ -1098,26 +1098,26 @@ s32 fn_8003FFD4(void) {
 }
 
 void opponentsForPlayer(PlSt *a, s32 arg1) {
-    GMode *g = (GMode *)&lbl_801AAFF8;
+    GMode *g = (GMode *)&gameWork;
     PadSt *pad;
     s32 i;
     if (g->f10 != 4 && g->f10 != 7 && g->f68C != 0) {
-        if (((PadSys *)lbl_801AA12C)->f28 & 1) {
-            pad = (PadSt *)lbl_801A8C74;
+        if (((PadSys *)optionData)->f28 & 1) {
+            pad = (PadSt *)padStates;
             if (pad[a->f4].f24 & 0x40) {
                 a->f1C &= 0xF;
                 a->f1C |= 0x10;
             }
         }
-        if (((PadSys *)lbl_801AA12C)->f28 & 2) {
-            pad = (PadSt *)lbl_801A8C74;
+        if (((PadSys *)optionData)->f28 & 2) {
+            pad = (PadSt *)padStates;
             if (pad[a->f4].f24 & 0x20) {
                 a->f1C &= 0xF;
                 a->f1C |= 0x20;
             }
         }
-        if (((PadSys *)lbl_801AA12C)->f28 & 4) {
-            pad = (PadSt *)lbl_801A8C74;
+        if (((PadSys *)optionData)->f28 & 4) {
+            pad = (PadSt *)padStates;
             if ((pad[a->f4].f24 & 0x40) && (pad[a->f4].f24 & 0x20)) {
                 a->f1C &= 0xF;
                 a->f1C |= 0x40;
@@ -1248,8 +1248,8 @@ void opponentsForPlayer(PlSt *a, s32 arg1) {
 
 void opponentsInitArcade(void *arg) {
     PlSt *a = arg;
-    GMode *g = (GMode *)&lbl_801AAFF8;
-    s16 sel = lbl_801AA12C[2];
+    GMode *g = (GMode *)&gameWork;
+    s16 sel = optionData[2];
     s32 i;
     if (g->f40 == 0) {
         g->f40 = 2;
@@ -1279,7 +1279,7 @@ void opponentsInitArcade(void *arg) {
 
 void opponentsInitSurvival(void *arg) {
     PlSt *a = arg;
-    GMode *g = (GMode *)&lbl_801AAFF8;
+    GMode *g = (GMode *)&gameWork;
     u32 num = 7;
     s32 i;
 
@@ -1308,7 +1308,7 @@ void opponentsInitSurvival(void *arg) {
 
 void opponentsInitTimeAttack(void *arg) {
     PlSt *a = arg;
-    GMode *g = (GMode *)&lbl_801AAFF8;
+    GMode *g = (GMode *)&gameWork;
     s16 sel = 4;
     s32 i;
     if (g->f40 == 0) {
@@ -1338,7 +1338,7 @@ void opponentsInitTimeAttack(void *arg) {
 
 void randShuffle();
 void opponentsInitTeam(u8 *arg0) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     u32 *w = (u32 *)(arg0 + 0xAC) + *(s16 *)(arg0 + 0x34) * 3;
     s32 i;
     if (*w & 4) {
@@ -1366,8 +1366,8 @@ void opponentsInitTeam(u8 *arg0) {
 
 void opponentsInitTeam();
 void opponentsInitTeamBattle(PlSt *a, s32 arg1) {
-    GMode *g = (GMode *)&lbl_801AAFF8;
-    s16 sel = lbl_801AA12C[2];
+    GMode *g = (GMode *)&gameWork;
+    s16 sel = optionData[2];
     s32 i;
     if (g->f40 == 0) {
         g->f40 = 2;
@@ -1396,8 +1396,8 @@ void opponentsInitTeamBattle(PlSt *a, s32 arg1) {
 
 void opponentsInitOther(void *arg) {
     PlSt *a = arg;
-    GMode *g = (GMode *)&lbl_801AAFF8;
-    s16 sel = lbl_801AA12C[2];
+    GMode *g = (GMode *)&gameWork;
+    s16 sel = optionData[2];
     s32 i;
     if (g->f40 == 0) {
         g->f40 = 2;
@@ -1436,7 +1436,7 @@ void randShuffle(s16 *arg0, s32 arg1) {
 
 void opponentsInit(PlSt *arg0, s32 arg1) {
     O40EF0 *p = (O40EF0 *)arg0;
-    GSt *g = &lbl_801AAFF8;
+    GSt *g = &gameWork;
     s32 i;
     s32 j;
     for (i = 0; i < 2; i++) {
@@ -1460,7 +1460,7 @@ void opponentsInit(PlSt *arg0, s32 arg1) {
 }
 
 void opponentsSetCurrent(s32 arg0) {
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    u8 *g = (u8 *)&gameWork;
     C800410A0 *p;
     s32 cur;
     if (*(s16 *)(g + 0xAA) == 2) {
@@ -1482,8 +1482,8 @@ int opponentsNext(s32 arg0) {
     extern s32 fn_80024928(void);
     extern void opponentsInitSurvival(C800410A0 *, s32);
     extern void opponentsInitTeam(C800410A0 *, s32);
-    extern s16 lbl_801AA12C[];
-    u8 *g = (u8 *)&lbl_801AAFF8;
+    extern s16 optionData[];
+    u8 *g = (u8 *)&gameWork;
     C800410A0 *c;
     if (*(s16 *)(g + 0xAA) == 2) {
         c = (C800410A0 *)(g + 0xA4);
@@ -1504,7 +1504,7 @@ int opponentsNext(s32 arg0) {
         return 0;
     }
     if (*(s32 *)(g + 0x10) == 2) {
-        if (c->idx == 3 && c->f50 >= 4 && c->f10 == 1 && (*(u32 *)((u8 *)lbl_801AA12C + 0x24) & 8)) {
+        if (c->idx == 3 && c->f50 >= 4 && c->f10 == 1 && (*(u32 *)((u8 *)optionData + 0x24) & 8)) {
             c->e[c->idx].w[9] = 9;
             c->e[c->idx].w[10] += 0x10;
         }
@@ -1522,7 +1522,7 @@ int opponentsNext(s32 arg0) {
 }
 
 void cpuInitLevel(void) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     if (g[4] == 5) {
         g[0x50 / 4] = g[0x48 / 4] * 12;
     } else {
@@ -1537,7 +1537,7 @@ void cpuInitLevel(void) {
 }
 
 void cpuUpdateLevel(s32 arg0, s32 arg1) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     if (g[4] == 5) {
         g[0x14] = g[0x12] * 12;
     } else if (g[4] == 7) {
@@ -1558,7 +1558,7 @@ void cpuUpdateLevel(s32 arg0, s32 arg1) {
 }
 
 void cpuAddLevel(s32 arg0, s32 arg1) {
-    s32 *g = (s32 *)&lbl_801AAFF8;
+    s32 *g = (s32 *)&gameWork;
     s32 t = g[0x14] + arg0;
     if (t < 0) {
         g[0x14] = 0;

@@ -17,7 +17,7 @@ typedef struct LOwner { char pad[0x14]; u32 flags; LNode *list; } LOwner;
 typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
 typedef struct ZNode { u16 id; u8 pad2[6]; struct ZNode *next; u8 padC[0x1C]; ZSub *sub; } ZNode;
 extern void HSD_JObjWalkTree(void *, void *, int);
-extern u8 lbl_801A8D78[];
+extern u8 sysWork[];
 extern void __assert(void *, int, void *);
 s32 taskSendAll(s32 arg0);
 void padRumblePlay(s32 a, s32 b);
@@ -79,15 +79,15 @@ void modelUpdateShadows(u8 *arg0, s32 arg1) {
 }
 
 ZSub *lightGetNth(s32 arg0) {
-    extern ZNode **lbl_801FFFEC;
-    extern u8 lbl_801FFFC8;
+    extern ZNode **gobjPLinkHeads;
+    extern u8 HSD_GObjLibInitData;
     s32 i;
     s32 cnt = -1;
     ZSub *s;
     ZNode *n;
     ZSub *next;
-    for (i = 0; i <= lbl_801FFFC8; i++) {
-        for (n = lbl_801FFFEC[i & 0xFF]; n != 0; n = n->next) {
+    for (i = 0; i <= HSD_GObjLibInitData; i++) {
+        for (n = gobjPLinkHeads[i & 0xFF]; n != 0; n = n->next) {
             if (n->id == 0x6000) {
                 if (n == 0) {
                     break;
@@ -478,7 +478,7 @@ static inline f32 getJointY(char *obj, s32 idx) {
 }
 
 static inline void sendEvent(char *p, s32 arg) {
-    u8 *work = lbl_801A8D78;
+    u8 *work = sysWork;
     *(s32 *)(work + 0x60) = 12;
     *(s32 *)(work + 0x64) = arg;
     *(s32 *)(work + 0x68) = *(s32 *)(p + 4);

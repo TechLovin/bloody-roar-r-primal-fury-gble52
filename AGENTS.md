@@ -65,6 +65,8 @@ All are applied in `symbols.txt` and the source. Functions the libraries' public
 
 `docs/game_functions.tsv` lists the functions named by reading the code (the game's, and the ones left over in sysdolphin), with the old symbol and the evidence. The names are descriptive (`GUESS`: the originals are not known), in camelCase with the subsystem first (`taskCreate`, `sndRequest`). Exceptions: `F_SetMode`, `F_Load`, `F_LoadSize`, `F_IsFile` and `F_GetLength` are original names, from their error strings; so are the 31 HVQM4 decoder names marked in the table. Add a row for each new one. Since 2026-12-25 only 74 functions keep `fn_`: empty ones, stubs, and ones whose purpose the code does not show. Name one only when new evidence turns up.
 
+`docs/game_variables.tsv` does the same for variables: old symbol, new name and evidence. They follow the functions' style (`mcFlags`, `fxTaskPool`); the `HSD_`/`hsd` names are Melee's, and `HSD_GObjLibInitData` and `psCamera` stand in asserts. `config.yml` also names symbols (relocation targets): rename there too. Not renamed: strings and float constants, which belong into the code as literals.
+
 Where an assert string names a function's file, it agrees with the table in 113 of 114 cases. The exception: `0x800C5158` is GDL's `UnpackTexPalette` (`gc/texPalette.c`), but here it was compiled as part of `mc_main.c`.
 
 `0x80090D44–0x800915B8` is the SDK's disc music library, `dolphin/dtk/dtk.c` (15 functions; the string `__DTKCallbackForStop()` and the same order and structure as in github.com/doldecomp/dolsdk2001). It is its own unit now and links from source (compiled with 1.2.5n like the rest of the SDK); it lies between two game files, outside the SDK's range.

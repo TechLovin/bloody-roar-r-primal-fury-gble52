@@ -3,19 +3,19 @@
 
 extern void textPutPos(s16, s16);
 extern void textPutColor(u32);
-extern u8 lbl_801A8D78[];
+extern u8 sysWork[];
 void discErrorBegin(void);
 void discErrorEnd(void);
 u32 discErrorCheck(s32 arg0) {
-    u32 *p = (u32 *)(lbl_801A8D78 + 0x1370);
+    u32 *p = (u32 *)(sysWork + 0x1370);
     *p &= ~0xC1;
     switch (arg0) {
     case 2: *p |= 0x80; break;
-    case 5: *(s32 *)(lbl_801A8D78 + 0x136C) = 0; *p |= 1; break;
-    case 4: *(s32 *)(lbl_801A8D78 + 0x136C) = 1; *p |= 1; break;
-    case 6: *(s32 *)(lbl_801A8D78 + 0x136C) = 2; *p |= 1; break;
-    case 11: *(s32 *)(lbl_801A8D78 + 0x136C) = 3; *p |= 1; break;
-    case -1: *(s32 *)(lbl_801A8D78 + 0x136C) = 4; *p |= 3; break;
+    case 5: *(s32 *)(sysWork + 0x136C) = 0; *p |= 1; break;
+    case 4: *(s32 *)(sysWork + 0x136C) = 1; *p |= 1; break;
+    case 6: *(s32 *)(sysWork + 0x136C) = 2; *p |= 1; break;
+    case 11: *(s32 *)(sysWork + 0x136C) = 3; *p |= 1; break;
+    case -1: *(s32 *)(sysWork + 0x136C) = 4; *p |= 3; break;
     case 0: case 1: case 3: case 7: case 8: case 9: case 10: break;
     }
     return *p & 1;
@@ -55,7 +55,7 @@ void discErrorPrint(s32 arg0, s32 arg1) {
     textPutPos(0x10, 0x96);
     textPutColor(-1);
     textPutFlagsOr(0x13);
-    if (*(s32 *)(lbl_801A8D78 + 0x1364) == 0) {
+    if (*(s32 *)(sysWork + 0x1364) == 0) {
         textPutSize(0x18, 0x18);
         p = base + arg0 * 0x18;
         textPutString(*(s32 *)(p + 0x4D0));

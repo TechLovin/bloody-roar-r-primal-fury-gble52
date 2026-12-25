@@ -7,9 +7,9 @@ extern f64 lbl_80200730;
 extern f32 PSVECMag(void *);
 extern u32 HSD_Rand();
 
-#define CG(o) M2C_FIELD(lbl_801A8C74, f32 *, o)
+#define CG(o) M2C_FIELD(padStates, f32 *, o)
 
-#define CGI(o) M2C_FIELD(lbl_801A8C74, u32 *, o)
+#define CGI(o) M2C_FIELD(padStates, u32 *, o)
 
 extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
@@ -58,24 +58,24 @@ extern f32 lbl_80200710;
 extern f32 lbl_80200714;
 extern s32 GObj_Create(s32, s32, s32);
 extern void gobjSetObj(s32, s32, s32);
-extern f32 *lbl_801FF46C;
+extern f32 *sinTable;
 extern s32 dbgPrintf(const char *, ...);
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA1F8[];
+extern u8 sysWork[];
+extern s16 pauseState[];
 extern void PSMTXIdentity(void *);
 s32 mathAtan2(f32 x, f32 y);
 void vecGetYaw(void *arg0);
 void vecGetPitch(void *arg0);
-extern f32 *lbl_801FF46C;
+extern f32 *sinTable;
 void vecFromAnglesScaled(f32 *out, s32 x, s32 y, f32 scale);
-extern f32 *lbl_801FF46C;
-extern s16 lbl_801AA188[];
+extern f32 *sinTable;
+extern s16 dbgOptions[];
 s32 taskSendAll(s32 arg0);
 s32 dbgPrintf(const char *fmt, ...);
 void camGXProc(u8 *arg0);
 void PSMTXIdentity(void *);
-extern s16 lbl_801AA188[];
-extern u8 lbl_801A8C74[];
+extern s16 dbgOptions[];
+extern u8 padStates[];
 extern s32 taskSendAll(s32);
 extern f32 PSVECMag(void *);
 extern f32 stageGetGroundY(s32);
@@ -200,7 +200,7 @@ void fightCamGetUp(s32 arg0, void *arg1) {
 
 void fightCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
     typedef struct { f32 x, y, z; } V3f;
-    extern V3f lbl_80178B38;
+    extern V3f fightCamUp;
     f32 acosf(f32);
     void PSMTXRotAxisRad(void *, void *, f32);
     void PSMTXMultVec(void *, void *, void *);
@@ -213,7 +213,7 @@ void fightCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
     f32 mtx[3][4];
     V3f dir;
     V3f axis;
-    V3f up = lbl_80178B38;
+    V3f up = fightCamUp;
     V3f diff;
     f32 sp14[1];
     f32 angle;
@@ -297,7 +297,7 @@ typedef struct CamPad {
     u8 pad28[0x18];
 } CamPad;
 
-#define CAM_PADS ((CamPad *)lbl_801A8C74)
+#define CAM_PADS ((CamPad *)padStates)
 
 static inline void camGetDir(Camera430E8 *cam, CamVec *dir) {
     PSVECSubtract((s32)&cam->at, &cam->eye, dir);
@@ -860,7 +860,7 @@ static inline void camVecCross(CamVec *out, CamVec *a, CamVec *b) {
 static inline void camMtxRotY(f32 *mtx, s32 angle) {
     void PSMTXRotTrig(void *, s32, f32, f32);
     s32 i = (angle + 2) >> 2;
-    PSMTXRotTrig(mtx, 'Y', lbl_801FF46C[i & 0x3FFF], lbl_801FF46C[(i + 0x1000) & 0x3FFF]);
+    PSMTXRotTrig(mtx, 'Y', sinTable[i & 0x3FFF], sinTable[(i + 0x1000) & 0x3FFF]);
 }
 
 static inline f32 camVecLength(CamVec *v) {
@@ -979,7 +979,7 @@ void fightCamUpdate(Camera430E8 *cam) {
         camMtxRotY(mtx, angle);
         PSMTXMultVec(mtx, dir, dir);
     }
-    if (lbl_801AA1F8[0] == 0 && cam->angleSpeed != 0) {
+    if (pauseState[0] == 0 && cam->angleSpeed != 0) {
         cam->angle += cam->angleSpeed;
     }
     len = dist;
@@ -1094,10 +1094,10 @@ void fightCamRun(s32 *p, s32 arg1) {
     extern void fightCamDebugDraw(void *, s32);
     extern void fightCamUpdate(void *, s32);
     extern void fightCamReset(void *, s32);
-    extern u8 lbl_801A8C74[];
-    extern s16 lbl_801AA188[];
-    extern s16 lbl_801AA1F8[];
-    if (lbl_801AA188[0] >= 3) {
+    extern u8 padStates[];
+    extern s16 dbgOptions[];
+    extern s16 pauseState[];
+    if (dbgOptions[0] >= 3) {
         switch (p[1]) {
         case 2:
             fightCamDebugDraw(p, arg1);
@@ -1108,17 +1108,17 @@ void fightCamRun(s32 *p, s32 arg1) {
             break;
         }
     }
-    if (lbl_801AA188[0] != 0) {
-        if (*(u32 *)(lbl_801A8C74 + 0x68) & 0x10) {
+    if (dbgOptions[0] != 0) {
+        if (*(u32 *)(padStates + 0x68) & 0x10) {
             p[0] ^= 0x20;
         }
-        if (lbl_801AA1F8[0] == 0xF || (p[0] & 0x20)) {
+        if (pauseState[0] == 0xF || (p[0] & 0x20)) {
             fightCamReset(p, 1);
             fightCamDebugMove(p, arg1);
             return;
         }
     }
-    if (lbl_801AA1F8[0] == 0) {
+    if (pauseState[0] == 0) {
         if (p[2] == 0 || (p[0] & 0x80)) {
             p[2]++;
             switch (p[1]) {
@@ -1327,23 +1327,23 @@ void fightCamShake(s32 arg0, s32 arg1) {
     s32 v = arg0;
     f32 z;
     f32 *p;
-    M2C_FIELD(lbl_801A8D78, s32 *, 0x60) = 2;
+    M2C_FIELD(sysWork, s32 *, 0x60) = 2;
     if (arg1 < 0) {
-        M2C_FIELD(lbl_801A8D78, s32 *, 0x64) = 2;
+        M2C_FIELD(sysWork, s32 *, 0x64) = 2;
         if (v >= 0x320) {
             v = 0x320;
         }
         z = lbl_8020070C;
-        p = (f32 *)(lbl_801A8D78 + 0xF60);
+        p = (f32 *)(sysWork + 0xF60);
         p[0] = z;
         p[1] = 0.1 * (f32) (v / 48);
         p[2] = z;
     } else {
-        M2C_FIELD(lbl_801A8D78, s32 *, 0x64) = 1;
-        M2C_FIELD(lbl_801A8D78, f32 *, 0xF60) = 0.1 * (f32) (arg0 / 3);
+        M2C_FIELD(sysWork, s32 *, 0x64) = 1;
+        M2C_FIELD(sysWork, f32 *, 0xF60) = 0.1 * (f32) (arg0 / 3);
         z = lbl_8020070C;
-        M2C_FIELD(lbl_801A8D78, f32 *, 0xF64) = z;
-        M2C_FIELD(lbl_801A8D78, f32 *, 0xF68) = z;
+        M2C_FIELD(sysWork, f32 *, 0xF64) = z;
+        M2C_FIELD(sysWork, f32 *, 0xF68) = z;
     }
     taskSendAll(0x400);
 }
@@ -1571,11 +1571,11 @@ s32 mirrorCamInit(void) {
 }
 
 static inline void camInitGObj(u8 *n, s32 id) {
-    extern u8 lbl_8020000B;
+    extern u8 gobjKindCObj;
     extern void camGXProc(u8 *);
     void gobjSetObj(void *, u8, s32);
     void GObj_SetupGXLinkMax(void *, void *, s32);
-    gobjSetObj(n, lbl_8020000B, id);
+    gobjSetObj(n, gobjKindCObj, id);
     GObj_SetupGXLinkMax(n, camGXProc, 0xA);
     *(s32 *)(n + 0x24) = 0x40100401;
     *(s32 *)(n + 0x20) = 0;
@@ -1625,7 +1625,7 @@ f32 stageGetFighterDepth(void *arg0) {
     extern void *gobjFind(s32);
     extern void gobjSetObj(void *, u8, s32);
     extern void camGXProc(u8 *);
-    extern u8 lbl_8020000B;
+    extern u8 gobjKindCObj;
     f32 a[3];
     f32 b[3];
     f32 pad[12];
@@ -1640,7 +1640,7 @@ f32 stageGetFighterDepth(void *arg0) {
     if (r == 0) {
         r = GObj_Create(0, 0, 0x80);
         id = mirrorCamInit();
-        gobjSetObj(r, lbl_8020000B, id);
+        gobjSetObj(r, gobjKindCObj, id);
         GObj_SetupGXLinkMax(r, camGXProc, 10);
         *(int *)(r + 0x24) = 0x40100401;
         *(int *)(r + 0x20) = 0;

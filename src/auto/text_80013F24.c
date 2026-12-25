@@ -124,7 +124,7 @@ typedef struct { char pad0[4]; AnimTbl *tbl; } AnimInner;
 typedef struct { char pad0[0x1c]; AnimInner *inner; } AnimObj;
 typedef struct { u32 flags; char pad[0xc]; f32 v[4]; char pad2[8]; f32 *out; } BlendObj;
 typedef struct Obj80013F24 { u32 flags; f32 f[16]; } Obj80013F24;
-extern char lbl_801A8760[];
+extern char mainHeap[];
 extern int heapAlloc();
 extern s32 dbgPrintf(const char *, ...);
 extern void PSMTXIdentity(void *);
@@ -171,7 +171,7 @@ void jointInit(Obj80013F24 *o) {
 }
 
 Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     extern void *heapAlloc(void *, u32);
     extern void motClear(void *, s32);
     extern void motInitJointGroups(void *, s32);
@@ -190,7 +190,7 @@ Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2) {
     off1 = arg1 * sizeof(Fn14010Elem);
     off2 = arg2 * sizeof(s32) + 0xF;
     off2 = (off1 + off2) & ~0xF;
-    r = heapAlloc(lbl_801A8760, size + off2);
+    r = heapAlloc(mainHeap, size + off2);
     p = r;
     q1 = (char *)r + off2;
     q2 = (s32 *)((char *)r + off1);
@@ -220,7 +220,7 @@ Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2) {
 
 void motFree(s32 arg0) {
     if (arg0 != 0) {
-        heapFree(lbl_801A8760, arg0);
+        heapFree(mainHeap, arg0);
     }
 }
 

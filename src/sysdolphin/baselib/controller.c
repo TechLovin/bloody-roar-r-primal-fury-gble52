@@ -42,13 +42,13 @@ typedef struct PadSlot {
     u8 pad40[2];
     u8 b42;
 } PadSlot;
-extern u8 lbl_801FB098[];
+extern u8 HSD_PadLibData[];
 u8 HSD_PadGetRawQueueCount(void) {
     s32 en;
     u8 v;
     s32 pad[2];
     en = OSDisableInterrupts();
-    v = lbl_801FB098[3];
+    v = HSD_PadLibData[3];
     OSRestoreInterrupts(en);
     return v;
 }
@@ -61,7 +61,7 @@ extern u32 lbl_8017B380[4];
 void HSD_PadRenewRawStatus(void) {
     PadSet150 cur;
     u8 spare[0x20];
-    PadHist150 *h = (PadHist150 *)lbl_801FB098;
+    PadHist150 *h = (PadHist150 *)HSD_PadLibData;
     PadSet150 *prev;
     u32 flags;
     int i;
@@ -119,7 +119,7 @@ skip:
 void HSD_PadFlushQueue(s32 arg0) {
     s32 en;
     s32 pad[4];
-    u8 *p = lbl_801FB098;
+    u8 *p = HSD_PadLibData;
     u8 *b;
     u8 *a;
     u8 v;
@@ -219,9 +219,9 @@ static inline f32 sqrt_150(f32 d) {
 }
 
 void HSD_PadADConvertCheck1(s32 *arg0, s8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    extern u8 lbl_801FB098[];
+    extern u8 HSD_PadLibData[];
     extern f32 atan2(f32, f32);
-    u8 *g = lbl_801FB098;
+    u8 *g = HSD_PadLibData;
     f32 len;
     f32 ang;
     f32 t;
@@ -257,7 +257,7 @@ void HSD_PadADConvertCheck1(s32 *arg0, s8 arg1, s8 arg2, s32 arg3, s32 arg4, s32
 
 void HSD_PadCrossDir(u8 *arg0) {
     u32 *flags = (u32 *)arg0;
-    switch (lbl_801FB098[0x29]) {
+    switch (HSD_PadLibData[0x29]) {
     case 0:
         break;
     case 1:
@@ -289,7 +289,7 @@ void HSD_PadCrossDir(u8 *arg0) {
 }
 
 static inline void HSD_PadClamp(PadSlot *mp) {
-    u8 *p = lbl_801FB098;
+    u8 *p = HSD_PadLibData;
     switch (p[0x1C]) {
     case 0:
         HSD_PadClampCheck3(&mp->b18[0], &mp->b18[1], p[0x1D], p[0x1F], p[0x1E]);
@@ -305,7 +305,7 @@ static inline void HSD_PadClamp(PadSlot *mp) {
 }
 
 static inline void HSD_PadADConvert(PadSlot *mp) {
-    u8 *p = lbl_801FB098;
+    u8 *p = HSD_PadLibData;
     switch (p[0x14]) {
     case 0:
         HSD_PadADConvertCheck1((s32 *)mp, mp->b18[0], mp->b18[1], 0x10000, 0x20000, 0x40000, 0x80000);
@@ -317,7 +317,7 @@ static inline void HSD_PadADConvert(PadSlot *mp) {
 }
 
 static inline void HSD_PadScale(PadSlot *mp) {
-    u8 *p = lbl_801FB098;
+    u8 *p = HSD_PadLibData;
     mp->f20[0] = (f32)(s8)mp->b18[0] / *(s8 *)(p + 0x26);
     mp->f20[1] = (f32)(s8)mp->b18[1] / *(s8 *)(p + 0x26);
     mp->f20[2] = (f32)(s8)mp->b18[2] / *(s8 *)(p + 0x26);
@@ -331,7 +331,7 @@ static inline void HSD_PadScale(PadSlot *mp) {
 #pragma push
 #pragma inline_depth(1)
 void HSD_PadRenewMasterStatus(void) {
-    PadHist150 *h = (PadHist150 *)lbl_801FB098;
+    PadHist150 *h = (PadHist150 *)HSD_PadLibData;
     PadSlot *slot = (PadSlot *)((u8 *)h + 0x34);
     PadEnt150 *src;
     s32 flags;
@@ -391,7 +391,7 @@ void HSD_PadRenewMasterStatus(void) {
 
 #pragma pop
 void HSD_PadRenewCopyStatus(void) {
-    u8 *base = lbl_801FB098;
+    u8 *base = HSD_PadLibData;
     PadSlot *src = (PadSlot *)(base + 0x34);
     PadSlot *dst = (PadSlot *)(base + 0x144);
     int i;
@@ -455,7 +455,7 @@ typedef struct SeqState {
     u8 *cur;
     u8 *start;
 } SeqState;
-extern u8 lbl_801FB2F0[];
+extern u8 padRumbleLists[];
 extern void HSD_PadRumbleFree();
 typedef struct QNode {
     struct QNode *next;
@@ -504,19 +504,19 @@ typedef struct PadLib {
     S44_80151974 master[4]; /* 0x34 */
     S44_80151974 copy[4];   /* 0x144 */
 } PadLib;
-u8 lbl_801FB098[0x34];
-S44_80151974 lbl_801FB0CC[4]; /* master status */
-S44_80151974 lbl_801FB1DC[4]; /* copy status */
+u8 HSD_PadLibData[0x34];
+S44_80151974 HSD_PadMasterStatus[4]; /* master status */
+S44_80151974 HSD_PadCopyStatus[4]; /* copy status */
 void HSD_PadInit(u8 arg0, s32 arg1, u16 arg2, s32 arg3) {
-    PadHist150 *h = (PadHist150 *)lbl_801FB098;
+    PadHist150 *h = (PadHist150 *)HSD_PadLibData;
     int i;
     *(S34_80151974 *)h = lbl_801A6CAC;
     h->count = arg0;
     h->buf = (PadSet150 *)arg1;
     HSD_PadRumbleInit(arg2, arg3);
     for (i = 0; i < 4; i++) {
-        S44_80151974 *mp = &lbl_801FB0CC[i];
-        S44_80151974 *cp = &lbl_801FB1DC[i];
+        S44_80151974 *mp = &HSD_PadMasterStatus[i];
+        S44_80151974 *cp = &HSD_PadCopyStatus[i];
         *mp = lbl_801A6C68;
         *cp = lbl_801A6C68;
     }

@@ -15,8 +15,8 @@ extern s32 HSD_LObjLoadDesc(void *);
 extern void *assetLoad(s32, s32);
 typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
 typedef struct ZNode { u16 id; u8 pad2[6]; struct ZNode *next; u8 padC[0x1C]; ZSub *sub; } ZNode;
-extern s16 lbl_801AA1F8[];
-extern s16 lbl_801AA188[];
+extern s16 pauseState[];
+extern s16 dbgOptions[];
 void *assetLoad(s32 arg0, s32 flags);
 extern void fogOn(void);
 extern void fogOff(void);
@@ -25,7 +25,7 @@ void *lightCreate(u8 *arg0, s32 arg1) {
     extern void *HSD_LObjAddAnimAll(void *, s32);
     extern void HSD_LObjReqAnimAll(void *, f32);
     extern void HSD_LObjSetFlags(void *, s32);
-    extern s16 lbl_801AA188[];
+    extern s16 dbgOptions[];
     u8 *t;
     s32 **ent;
     s32 *p;
@@ -53,7 +53,7 @@ void *lightCreate(u8 *arg0, s32 arg1) {
         HSD_LObjAddAnimAll(obj, 0);
     }
     HSD_LObjReqAnimAll(obj, 0.0f);
-    if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x80)) {
+    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 0x80)) {
         c = obj;
         while (c != NULL) {
             if (c == NULL) {
@@ -103,7 +103,7 @@ s32 lightLoad(void *arg0, s32 arg1, s32 arg2) {
         HSD_LObjAddAnimAll(obj, 0);
     }
     HSD_LObjReqAnimAll(obj, 0.0f);
-    if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x80)) {
+    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 0x80)) {
         c = obj;
         while (c != NULL) {
             if (c == NULL) {
@@ -139,7 +139,7 @@ loop_1:
 
 void lightGXProc(void *arg0, u32 arg1) {
     if (arg1 == 0) {
-        if (lbl_801AA1F8[0] == 0) {
+        if (pauseState[0] == 0) {
             HSD_LObjAnimAll(*(void **)((u8 *)arg0 + 0x28));
         }
         lobjAddCurrentAll(*(void **)((u8 *)arg0 + 0x28));
@@ -153,15 +153,15 @@ void *HSD_LObjAlloc(void);
 void HSD_LObjSetFlags(void *, s32);
 void HSD_LObjSetPosition(void *, s32 *);
 s32 lightShowAll(s32 unused) {
-    extern ZNode **lbl_801FFFEC;
-    extern u8 lbl_801FFFC8;
+    extern ZNode **gobjPLinkHeads;
+    extern u8 HSD_GObjLibInitData;
     s32 i;
     ZNode *n;
     ZSub *s;
     ZSub *next;
     u8 pad[8];
-    for (i = 0; i <= lbl_801FFFC8; i++) {
-        for (n = lbl_801FFFEC[i & 0xFF]; n != 0; n = n->next) {
+    for (i = 0; i <= HSD_GObjLibInitData; i++) {
+        for (n = gobjPLinkHeads[i & 0xFF]; n != 0; n = n->next) {
             if (n->id == 0x6000) {
                 if (n == 0) {
                     break;
@@ -179,15 +179,15 @@ s32 lightShowAll(s32 unused) {
 }
 
 s32 lightHideAll(s32 unused) {
-    extern ZNode **lbl_801FFFEC;
-    extern u8 lbl_801FFFC8;
+    extern ZNode **gobjPLinkHeads;
+    extern u8 HSD_GObjLibInitData;
     s32 i;
     ZNode *n;
     ZSub *s;
     ZSub *next;
     u8 pad[8];
-    for (i = 0; i <= lbl_801FFFC8; i++) {
-        for (n = lbl_801FFFEC[i & 0xFF]; n != 0; n = n->next) {
+    for (i = 0; i <= HSD_GObjLibInitData; i++) {
+        for (n = gobjPLinkHeads[i & 0xFF]; n != 0; n = n->next) {
             if (n->id == 0x6000) {
                 if (n == 0) {
                     break;
@@ -288,7 +288,7 @@ s32 lightCreateSpot(void) {
 
 void *fogCreate(u8 *arg0) {
     extern void *HSD_FogLoadDesc(s32);
-    extern s32 lbl_801FF4F0;
+    extern s32 fogCurrent;
     u8 *a = *(u8 **)(arg0 + 0x1c);
     s32 *b;
     u8 *r;
@@ -300,7 +300,7 @@ void *fogCreate(u8 *arg0) {
         return NULL;
     }
     r = HSD_FogLoadDesc(*b);
-    lbl_801FF4F0 = (s32)r;
+    fogCurrent = (s32)r;
     if (r != NULL) {
         *(s32 *)(r + 8) = 4;
     }
@@ -309,7 +309,7 @@ void *fogCreate(u8 *arg0) {
 
 void *fogLoad(s32 arg0, s32 arg1) {
     extern void *HSD_FogLoadDesc(s32);
-    extern s32 lbl_801FF4F0;
+    extern s32 fogCurrent;
     u8 *a = assetLoad(arg0, arg1 | 1);
     s32 *b;
     u8 *r;
@@ -321,7 +321,7 @@ void *fogLoad(s32 arg0, s32 arg1) {
         return NULL;
     }
     r = HSD_FogLoadDesc(*b);
-    lbl_801FF4F0 = (s32)r;
+    fogCurrent = (s32)r;
     if (r != NULL) {
         *(s32 *)(r + 8) = 4;
     }
@@ -333,7 +333,7 @@ s32 fn_80013AC4(void) {
 }
 
 s32 fogFreeAll(void) {
-    extern s32 lbl_801FF4F0;
+    extern s32 fogCurrent;
     s32 var_r31;
 
     var_r31 = 0;
@@ -344,31 +344,31 @@ loop_1:
         goto loop_1;
     }
     HSD_FogSet(0);
-    lbl_801FF4F0 = 0;
+    fogCurrent = 0;
     return var_r31;
 }
 
 void fogGXProc(u8 *arg0) {
-    extern s16 lbl_801AA188[];
-    extern s32 lbl_801FF4F0;
+    extern s16 dbgOptions[];
+    extern s32 fogCurrent;
     extern void HSD_FogSet(s32);
     s32 pad[2];
     s32 v = *(s32 *)(arg0 + 0x28);
-    if (*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x100) {
+    if (*(u32 *)((u8 *)dbgOptions + 4) & 0x100) {
         HSD_FogSet(v);
-        lbl_801FF4F0 = v;
+        fogCurrent = v;
         return;
     }
     HSD_FogSet(0);
-    lbl_801FF4F0 = 0;
+    fogCurrent = 0;
 }
 
 void fogOn(void) {
-    extern s16 lbl_801AA188[];
-    extern s32 lbl_801FF4F0;
+    extern s16 dbgOptions[];
+    extern s32 fogCurrent;
     extern void HSD_FogSet(s32);
-    if (*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x100) {
-        HSD_FogSet(lbl_801FF4F0);
+    if (*(u32 *)((u8 *)dbgOptions + 4) & 0x100) {
+        HSD_FogSet(fogCurrent);
     } else {
         HSD_FogSet(0);
     }

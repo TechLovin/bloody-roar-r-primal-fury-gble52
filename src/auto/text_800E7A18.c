@@ -13,7 +13,7 @@ void spriteCurClear(void);
 s32 movieGetState(void);
 int OSDisableInterrupts();
 int OSRestoreInterrupts();
-extern char lbl_801A8760[];
+extern char mainHeap[];
 extern int heapAlloc();
 s32 *taskCreate(s32, void *, s32);
 typedef struct ObjA3 {
@@ -29,8 +29,8 @@ typedef struct ObjA3 {
     void *f10;
 } ObjA3;
 extern s32 dbgPrintf(const char *, ...);
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA1F8[];
+extern s16 optionData[];
+extern s16 pauseState[];
 void frameLoopBegin(void);
 void frameLoopEnd(void);
 u8 frameWait(void);
@@ -59,9 +59,9 @@ s32 fileReqLoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 u32 discErrorCheck(s32 arg0);
 void discErrorPrint(s32 arg0, s32 arg1);
 void discErrorEnd(void);
-extern s16 lbl_801AA12C[];
+extern s16 optionData[];
 extern void *movieStart(s32, s32);
-extern u8 lbl_801A8C74[];
+extern u8 padStates[];
 void gameSend(s32 arg0);
 extern void *memset(void *, int, u32);
 extern s32 menuAdjustValue(s16 *, s16, s16, s32);
@@ -75,7 +75,7 @@ void spriteCurFlagsOr(s32 a);
 void spriteCurSetColor(s32 arg0);
 int bgmStop(void);
 s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern s32 lbl_801FEEE0;
+extern s32 movieVolume;
 extern void taskDelete();
 extern s32 *taskCreate(s32, void *, s32);
 void drawInit(s32 arg0, s32 arg1);
@@ -89,7 +89,7 @@ void spriteCurSetColor(s32 arg0);
 void spriteCurClear(void);
 extern void *memset(void *, int, unsigned long);
 s32 movieAudioStreamLeft(u16 *arg0, u32 arg1) {
-    extern s32 lbl_801FF87C;
+    extern s32 movieStreamLeft;
     void *memset(void *, int, u32);
     void hvqmAudioCopyLeft(void *, int);
     void sndStreamARAMUpdate(s32, u32, int, int, int);
@@ -103,12 +103,12 @@ s32 movieAudioStreamLeft(u16 *arg0, u32 arg1) {
     buf = arg0 + off;
     memset(buf, 0, 0x780);
     hvqmAudioCopyLeft(buf, 0x3C0);
-    sndStreamARAMUpdate(lbl_801FF87C, off, 0x3C0, 0, 0);
+    sndStreamARAMUpdate(movieStreamLeft, off, 0x3C0, 0, 0);
     return 0;
 }
 
 s32 movieAudioStreamRight(u16 *arg0, u32 arg1) {
-    extern s32 lbl_801FF880;
+    extern s32 movieStreamRight;
     void *memset(void *, int, u32);
     void hvqmAudioCopyRight(void *, int);
     void sndStreamARAMUpdate(s32, u32, int, int, int);
@@ -122,7 +122,7 @@ s32 movieAudioStreamRight(u16 *arg0, u32 arg1) {
     buf = arg0 + off;
     memset(buf, 0, 0x780);
     hvqmAudioCopyRight(buf, 0x3C0);
-    sndStreamARAMUpdate(lbl_801FF880, off, 0x3C0, 0, 0);
+    sndStreamARAMUpdate(movieStreamRight, off, 0x3C0, 0, 0);
     return 0;
 }
 
@@ -132,35 +132,35 @@ extern s32 sndStreamAllocEx(s32, void *, s32, s32, s32, u8, s32, s32, s32, s32, 
 extern void sndStreamMixParameterEx(s32, s32, u8, s32, s32, s32);
 void movieAudioDMACallback(void);
 void movieAudioInit(void) {
-    extern s32 lbl_801FF87C, lbl_801FF880;
-    extern void (*lbl_801FF88C)();
-    extern void *lbl_801FF884, *lbl_801FF888;
-    extern char lbl_801A8760[];
-    extern s16 lbl_801AA12C[];
+    extern s32 movieStreamLeft, movieStreamRight;
+    extern void (*movieOldDMACallback)();
+    extern void *movieBufferLeft, *movieBufferRight;
+    extern char mainHeap[];
+    extern s16 optionData[];
     s32 ints;
     s32 v2, v1;
     s32 i;
     ints = OSDisableInterrupts();
-    lbl_801FF88C = AIRegisterDMACallback(movieAudioDMACallback);
+    movieOldDMACallback = AIRegisterDMACallback(movieAudioDMACallback);
     OSRestoreInterrupts(ints);
-    lbl_801FF884 = (void *)heapAlloc(lbl_801A8760, 0x9600);
-    lbl_801FF888 = (void *)heapAlloc(lbl_801A8760, 0x9600);
-    memset(lbl_801FF884, 0, 0x9600);
-    memset(lbl_801FF888, 0, 0x9600);
-    if (lbl_801AA12C[3] != 0) { v1 = 0; v2 = 0x7F; } else { v1 = 0x40; v2 = 0x40; }
-    lbl_801FF87C = sndStreamAllocEx(0xFF, lbl_801FF884, 0x4B00, 0xBB80, 0, v1, 0, 0, 0, 0, 0x20000, movieAudioStreamLeft, 0, 0);
-    lbl_801FF880 = sndStreamAllocEx(0xFF, lbl_801FF888, 0x4B00, 0xBB80, 0, v2, 0, 0, 0, 0, 0x20000, movieAudioStreamRight, 1, 0);
+    movieBufferLeft = (void *)heapAlloc(mainHeap, 0x9600);
+    movieBufferRight = (void *)heapAlloc(mainHeap, 0x9600);
+    memset(movieBufferLeft, 0, 0x9600);
+    memset(movieBufferRight, 0, 0x9600);
+    if (optionData[3] != 0) { v1 = 0; v2 = 0x7F; } else { v1 = 0x40; v2 = 0x40; }
+    movieStreamLeft = sndStreamAllocEx(0xFF, movieBufferLeft, 0x4B00, 0xBB80, 0, v1, 0, 0, 0, 0, 0x20000, movieAudioStreamLeft, 0, 0);
+    movieStreamRight = sndStreamAllocEx(0xFF, movieBufferRight, 0x4B00, 0xBB80, 0, v2, 0, 0, 0, 0, 0x20000, movieAudioStreamRight, 1, 0);
     for (i = 0; i < 8; i++) VIWaitForRetrace();
-    sndStreamMixParameterEx(lbl_801FF87C, 0x7F, v1, 0, 0, 0);
-    sndStreamMixParameterEx(lbl_801FF880, 0x7F, v2, 0, 0, 0);
+    sndStreamMixParameterEx(movieStreamLeft, 0x7F, v1, 0, 0, 0);
+    sndStreamMixParameterEx(movieStreamRight, 0x7F, v2, 0, 0, 0);
 }
 
 void movieAudioDMACallback(void) {
     M2C_UNK hvqmAudioStartBlocks();
     M2C_UNK hvqmAudioFreeBlock();
-    extern M2C_UNK (*lbl_801FF88C)();
+    extern M2C_UNK (*movieOldDMACallback)();
     hvqmAudioFreeBlock();
-    lbl_801FF88C();
+    movieOldDMACallback();
     hvqmAudioStartBlocks();
 }
 
@@ -186,7 +186,7 @@ void hvqmDrawXFB(char *arg0, u8 *arg1, u8 *arg2);
 void hvqmDrawTexture(char *arg0, u8 *arg1, u8 *arg2);
 
 /* The 30 movies, twice: the second half uses the other callback. */
-MovieInfo lbl_8019C438[60] = {
+MovieInfo movieInfos[60] = {
     { "movie/HUDSON_CI_NGC100S0308_33367.H4M", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
     { "movie/alicesnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
     { "movie/bakusnd.h4m", 0x18000, 0x10, 0xC, hvqmDrawXFB, 0x10, 1, 2 },
@@ -277,22 +277,22 @@ typedef struct PadInput {
 } PadInput;
 
 static inline s32 currentBuffer(s32 *fb) {
-    extern s32 lbl_801FF894;
-    return fb[lbl_801FF894];
+    extern s32 movieFlags;
+    return fb[movieFlags];
 }
 
 /* Undoes movieAudioInit: frees the streams and their buffers, restores the DMA callback. */
 static inline void stopMovieAudio(void) {
-    extern s32 lbl_801FF87C, lbl_801FF880, lbl_801FF884, lbl_801FF888, lbl_801FF88C;
+    extern s32 movieStreamLeft, movieStreamRight, movieBufferLeft, movieBufferRight, movieOldDMACallback;
     extern void sndStreamFree();
     s32 ints;
 
-    sndStreamFree(lbl_801FF87C);
-    sndStreamFree(lbl_801FF880);
-    heapFree(lbl_801A8760, lbl_801FF884);
-    heapFree(lbl_801A8760, lbl_801FF888);
+    sndStreamFree(movieStreamLeft);
+    sndStreamFree(movieStreamRight);
+    heapFree(mainHeap, movieBufferLeft);
+    heapFree(mainHeap, movieBufferRight);
     ints = OSDisableInterrupts();
-    AIRegisterDMACallback((void *)lbl_801FF88C);
+    AIRegisterDMACallback((void *)movieOldDMACallback);
     OSRestoreInterrupts(ints);
     bgmSetVolume(-1);
     seSetVolume(-1);
@@ -316,7 +316,7 @@ static inline void updateMoviePause(u32 *flags) {
 
 /* Reads the start of the movie file, retrying every frame until the disc is ready. */
 static inline void waitMovieFile(char *name) {
-    extern char lbl_801C6390[];
+    extern char movieReadBuffer[];
     extern void fileUpdate();
     extern s32 fileReqLoadSize();
 
@@ -325,7 +325,7 @@ static inline void waitMovieFile(char *name) {
         frameWait();
         padUpdate();
         fileUpdate(0);
-        if (fileReqLoadSize(name, lbl_801C6390, 0, 0x4000) >= 0) {
+        if (fileReqLoadSize(name, movieReadBuffer, 0, 0x4000) >= 0) {
             break;
         }
         frameDraw();
@@ -337,11 +337,11 @@ static inline void waitMovieFile(char *name) {
 
 /* Plays a movie; returns 1 if the player skipped it. */
 s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
-    extern u8 lbl_801FAEA0[];
-    extern SysWork lbl_801A8D78;
-    extern PadInput lbl_801A8C34[];
-    extern s32 lbl_801FEEE4[2];
-    extern s32 lbl_801FF894;
+    extern u8 HSD_VIData[];
+    extern SysWork sysWork;
+    extern PadInput padAll[];
+    extern s32 movieFrameBuffers[2];
+    extern s32 movieFlags;
     extern void HSD_VISetBlack(), VISetBlack(), VISetNextFrameBuffer(), VIFlush(), HSD_GObj_RunProcs();
     extern void HSD_VISetUserPostRetraceCallback(), frameInit();
     extern void fn_800EAD6C(), hvqmResume(), hvqmSetVolume(), hvqmInit(), hvqmReadGetStatus();
@@ -364,32 +364,32 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
         frameLoopBegin();
     }
     HSD_VISetBlack(1);
-    movie = &lbl_8019C438[arg0];
+    movie = &movieInfos[arg0];
     waitMovieFile(movie->name);
     HSD_VISetBlack(0);
     HSD_VISetUserPostRetraceCallback(movieRetraceCallback);
     for (i = 0; i < 2; i++) {
-        fb[i] = *(s32 *)(lbl_801FAEA0 + i * 0x60 + 0x58);
+        fb[i] = *(s32 *)(HSD_VIData + i * 0x60 + 0x58);
     }
     hvqmInit();
     started = 0;
-    if (hvqmOpen(movie->name, lbl_8019C438[arg0].unk64, lbl_8019C438[arg0].unk68, lbl_8019C438[arg0].unk6C, lbl_8019C438[arg0].unk70, lbl_8019C438[arg0].unk74) == NULL) {
+    if (hvqmOpen(movie->name, movieInfos[arg0].unk64, movieInfos[arg0].unk68, movieInfos[arg0].unk6C, movieInfos[arg0].unk70, movieInfos[arg0].unk74) == NULL) {
         /* GUESS: a report compiled out of the release build; without it the guard's lone branch goes. */
         MOVIE_REPORT(movie->name);
         goto end;
     }
-    flip = lbl_8019C438[(int)arg0].unk78;
+    flip = movieInfos[(int)arg0].unk78;
     movieAudioInit();
     drops = 0;
-    lbl_801FEEE4[1] = 0;
-    lbl_801FEEE4[0] = 0;
+    movieFrameBuffers[1] = 0;
+    movieFrameBuffers[0] = 0;
     fn_800EAD6C();
     hvqmResume();
     {
-        f32 t = (((f32)lbl_801FEEE0 / 100.0f) * (f32)lbl_801AA12C[6]) / 100.0f;
+        f32 t = (((f32)movieVolume / 100.0f) * (f32)optionData[6]) / 100.0f;
         hvqmSetVolume(t, t);
     }
-    lbl_801FF894 = 0;
+    movieFlags = 0;
     for (;;) {
         s32 result;
 
@@ -400,27 +400,27 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
             do {
                 HSD_VISetBlack(0);
                 VISetBlack(0);
-                lbl_801A8D78.unk3C = 0;
-                discErrorPrint(lbl_801A8D78.unk136C, 0);
+                sysWork.unk3C = 0;
+                discErrorPrint(sysWork.unk136C, 0);
                 frameDraw();
                 frameWait();
                 padUpdate();
-                if (!(lbl_801A8D78.flags & 2)) {
+                if (!(sysWork.flags & 2)) {
                     hvqmReadGetStatus();
                     discErrorCheck();
-                    lbl_801A8D78.flags |= 4;
-                    if (lbl_801A8D78.flags & 0x10) {
+                    sysWork.flags |= 4;
+                    if (sysWork.flags & 0x10) {
                         if (hvqmGetState() == 0) {
                             hvqmPause();
                             goto resume;
                         } else if (hvqmGetState() == 1 || hvqmGetState() == 2) {
-                            lbl_801A8D78.flags &= ~4;
+                            sysWork.flags &= ~4;
                             goto resume;
                         }
                     }
                     sysCheckReset();
                 }
-            } while (lbl_801A8D78.flags & 3);
+            } while (sysWork.flags & 3);
             discErrorEnd();
         }
     resume:
@@ -429,7 +429,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
             VISetNextFrameBuffer(currentBuffer(fb));
             VIFlush();
             if (flip != 0) {
-                lbl_801FF894 ^= 1;
+                movieFlags ^= 1;
             }
             drops = 0;
             if (started != 0) {
@@ -449,8 +449,8 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
         }
         VIWaitForRetrace();
         frameWait();
-        updateMoviePause(&lbl_801A8D78.flags);
-        lbl_801A8D78.unk3C = 1;
+        updateMoviePause(&sysWork.flags);
+        sysWork.unk3C = 1;
         padUpdate();
         taskRunLists(0, 5);
         HSD_GObj_RunProcs();
@@ -462,7 +462,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
         if (frame > 10) {
             switch (arg1) {
             case 0:
-                if (lbl_801A8C34[0].pressed & 0x100) {
+                if (padAll[0].pressed & 0x100) {
                     if (hvqmGetState() == 0) {
                         hvqmPause();
                     } else if (hvqmGetState() == 1) {
@@ -470,7 +470,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
                         started = 0;
                     }
                 }
-                if (lbl_801A8C34[0].pressed & 0x1000) {
+                if (padAll[0].pressed & 0x1000) {
                     sndRequest(0x300, 6, 0x7F00, 0);
                     hvqmClose();
                     skipped = 1;
@@ -480,7 +480,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
             case 1:
                 break;
             case 2: {
-                PadInput *pad = lbl_801A8C34;
+                PadInput *pad = padAll;
                 if (pad->pressed & 0x1000) {
                     sndRequest(0x300, 6, 0x7F00, 0);
                     hvqmClose();
@@ -499,12 +499,12 @@ end:
     HSD_VISetUserPostRetraceCallback(padRetraceCallback);
     VIWaitForRetrace();
     frameWait();
-    lbl_801FF894 |= 0x200;
+    movieFlags |= 0x200;
     padUpdate();
     taskRunLists(0, 5);
     HSD_GObj_RunProcs();
     taskRunLists(5, 0x19);
-    lbl_801FF894 = 0;
+    movieFlags = 0;
     for (i = 0; i < 4; i++) {
         frameWait();
         padUpdate();
@@ -515,38 +515,38 @@ end:
         frameExit();
         drawExit();
     }
-    lbl_801A8D78.flags &= ~4;
+    sysWork.flags &= ~4;
     return skipped;
 }
-extern u8 lbl_801A8D78[];
-extern u32 lbl_801A8C34[];
+extern u8 sysWork[];
+extern u32 padAll[];
 
 void *movieGetFrame(void) {
-    extern void *lbl_801FEEE4[2];
-    extern s32 lbl_801FF894;
-    return lbl_801FEEE4[(lbl_801FF894 ^ 1) & 1];
+    extern void *movieFrameBuffers[2];
+    extern s32 movieFlags;
+    return movieFrameBuffers[(movieFlags ^ 1) & 1];
 }
 
 u16 movieGetWidth(void) {
-    extern u16 lbl_801FF892;
-    return lbl_801FF892;
+    extern u16 movieWidth;
+    return movieWidth;
 }
 
 u16 movieGetHeight(void) {
-    extern u16 lbl_801FF890;
-    return lbl_801FF890;
+    extern u16 movieHeight;
+    return movieHeight;
 }
 
 void *movieGetInfo(s32 arg0) {
-    extern MovieInfo lbl_8019C438[];
+    extern MovieInfo movieInfos[];
     if (arg0 < 0 || arg0 >= 0x3C) {
         return NULL;
     }
-    return &lbl_8019C438[arg0];
+    return &movieInfos[arg0];
 }
 
 s32 movieDrawTask(s32 *arg0, u32 arg1) {
-    extern s32 lbl_801FF894;
+    extern s32 movieFlags;
     s32 hvqmGetState();
     s32 r;
     if (arg1 != 0) {
@@ -556,7 +556,7 @@ s32 movieDrawTask(s32 *arg0, u32 arg1) {
         }
         return 0;
     }
-    if (arg0[0] < 0xF0 && (lbl_801FF894 & 0x200)) {
+    if (arg0[0] < 0xF0 && (movieFlags & 0x200)) {
         arg0[0] = 0xF0;
     }
     switch (arg0[0]) {
@@ -566,8 +566,8 @@ s32 movieDrawTask(s32 *arg0, u32 arg1) {
         break;
     case 1:
         r = hvqmGetState();
-        if (r != 2 && r != 5 && (lbl_801FF894 & 0x100)) {
-            if (lbl_801AA1F8[0] == 0) {
+        if (r != 2 && r != 5 && (movieFlags & 0x100)) {
+            if (pauseState[0] == 0) {
                 arg0[7] = arg0[7] + 1;
             }
             spriteBeginCentered(0, 0);
@@ -595,20 +595,20 @@ s32 movieDrawTask(s32 *arg0, u32 arg1) {
 s32 moviePlayTask(void *arg0, s32 arg1) {
     typedef struct S { s32 state; u32 flags; s16 h; s16 pad; s32 pad2[3]; s32 idx; s32 pad3; s32 c20; s32 c24; } S;
     typedef struct E { s32 w[32]; } E;
-    extern MovieInfo lbl_8019C438[];
-    extern char lbl_801C6390[];
-    extern u32 lbl_801FEEE4[2];
-    extern u8 lbl_801A8D78[];
-    extern u32 lbl_801A8C34[];
-    extern u8 lbl_801A8C74[];
-    extern s16 lbl_801AA1F8[];
-    extern char lbl_801A8760[];
-    extern s16 lbl_801AA12C[];
-    extern s32 lbl_801FEEE0;
-    extern s32 lbl_801FF894, lbl_801FF878;
-    extern s32 lbl_801FF87C, lbl_801FF880, lbl_801FF884, lbl_801FF888;
-    extern s32 lbl_801FF88C;
-    extern u16 lbl_801FF890, lbl_801FF892;
+    extern MovieInfo movieInfos[];
+    extern char movieReadBuffer[];
+    extern u32 movieFrameBuffers[2];
+    extern u8 sysWork[];
+    extern u32 padAll[];
+    extern u8 padStates[];
+    extern s16 pauseState[];
+    extern char mainHeap[];
+    extern s16 optionData[];
+    extern s32 movieVolume;
+    extern s32 movieFlags, moviePlaying;
+    extern s32 movieStreamLeft, movieStreamRight, movieBufferLeft, movieBufferRight;
+    extern s32 movieOldDMACallback;
+    extern u16 movieHeight, movieWidth;
     extern void padRetraceCallback();
     extern void movieRetraceCallback();
     extern void bgmStop(), HSD_VISetUserPostRetraceCallback(), VISetBlack(), movieAudioInit(), hvqmResume();
@@ -622,7 +622,7 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
     extern u32 OSDisableInterrupts(void);
     extern void OSRestoreInterrupts(u32);
     S *p = (S *)arg0;
-    E *base = (E *)lbl_8019C438;
+    E *base = (E *)movieInfos;
     E *e;
     u32 *gf;
     if ((u32)arg1 != 0) {
@@ -639,10 +639,10 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
     bgmStop();
     switch (p->state) {
     case 0:
-        if (fileReqLoadSize(base + p->idx, lbl_801C6390, 0, 0x4000) < 0) {
+        if (fileReqLoadSize(base + p->idx, movieReadBuffer, 0, 0x4000) < 0) {
             break;
         }
-        lbl_801FF878 = 1;
+        moviePlaying = 1;
         if (p->idx < 12) {
             p->state = -1;
             break;
@@ -656,23 +656,23 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
         p->state = 0xB;
     case 0xB:
         fn_800EAD6C();
-        lbl_801FF892 = hvqmGetWidth();
-        lbl_801FF890 = hvqmGetHeight();
-        if (lbl_801FEEE4[0] == 0) {
-            lbl_801FEEE4[0] = heapAlloc(lbl_801A8760, lbl_801FF892 * lbl_801FF890 + (lbl_801FF892 / 2) * (lbl_801FF890 / 2) * 2);
+        movieWidth = hvqmGetWidth();
+        movieHeight = hvqmGetHeight();
+        if (movieFrameBuffers[0] == 0) {
+            movieFrameBuffers[0] = heapAlloc(mainHeap, movieWidth * movieHeight + (movieWidth / 2) * (movieHeight / 2) * 2);
         }
-        if (lbl_801FEEE4[1] == 0) {
-            lbl_801FEEE4[1] = heapAlloc(lbl_801A8760, lbl_801FF892 * lbl_801FF890 + (lbl_801FF892 / 2) * (lbl_801FF890 / 2) * 2);
+        if (movieFrameBuffers[1] == 0) {
+            movieFrameBuffers[1] = heapAlloc(mainHeap, movieWidth * movieHeight + (movieWidth / 2) * (movieHeight / 2) * 2);
         }
         HSD_VISetUserPostRetraceCallback(movieRetraceCallback);
         VISetBlack(0);
         p->c20 = 0;
         p->c24 = 0;
-        lbl_801FF894 = 0;
+        movieFlags = 0;
         movieAudioInit();
         hvqmResume();
         {
-            f32 t = (((f32)lbl_801FEEE0 / 100.0f) * (f32)lbl_801AA12C[6]) / 100.0f;
+            f32 t = (((f32)movieVolume / 100.0f) * (f32)optionData[6]) / 100.0f;
             hvqmSetVolume(t, t);
         }
         p->h = base[p->idx].w[0x1B];
@@ -683,7 +683,7 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
         }
         p->state++;
     case 0xD:
-        gf = (u32 *)(lbl_801A8D78 + 0x1370);
+        gf = (u32 *)(sysWork + 0x1370);
         *gf |= 4;
         if (*gf & 0x10) {
             if (hvqmGetState() == 0) {
@@ -692,12 +692,12 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
                 *gf &= ~4;
             }
         }
-        switch (hvqmUpdate(lbl_801FEEE4[lbl_801FF894 & 1])) {
+        switch (hvqmUpdate(movieFrameBuffers[movieFlags & 1])) {
         case 1:
-            if (!(lbl_801FF894 & 0x100)) {
-                lbl_801FF894 |= 0x100;
+            if (!(movieFlags & 0x100)) {
+                movieFlags |= 0x100;
             }
-            lbl_801FF894 ^= 1;
+            movieFlags ^= 1;
             p->c20 = 0;
             break;
         case 0:
@@ -717,33 +717,33 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
         if (p->c24 > 10) {
             switch ((u8)p->flags) {
             default:
-                if (lbl_801AA1F8[0] == 0) {
+                if (pauseState[0] == 0) {
                     if (hvqmGetState() == 1) {
                         hvqmResume();
                     }
                 } else if (hvqmGetState() == 0 && p->c24 > 10 && !(p->c24 & 1)) {
                     hvqmPause();
                 }
-                if (lbl_801A8C34[10] & 0x200) {
+                if (padAll[10] & 0x200) {
                     p->state = 0xF0;
                     return 0;
                 }
                 break;
             case 2:
-                if (lbl_801A8C34[10] & 0x1000) {
+                if (padAll[10] & 0x1000) {
                     sndRequest(0x300, 6, 0x7F00, 0);
                     p->state = 0xF0;
                     return 0;
                 }
                 break;
             case 3:
-                if (lbl_801A8C34[10] & 0x800) {
+                if (padAll[10] & 0x800) {
                     p->state = 0xF0;
                     return 0;
                 }
                 break;
             case 4: {
-                u32 *q = &lbl_801A8C34[10];
+                u32 *q = &padAll[10];
                 if (*q & 0x1000) {
                     if (hvqmGetState() == 1) {
                         hvqmResume();
@@ -758,13 +758,13 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
                 break;
             }
             case 16:
-                if (*(u32 *)(lbl_801A8C74 + 0x28) & 0x1300) {
+                if (*(u32 *)(padStates + 0x28) & 0x1300) {
                     p->state = 0xF0;
                     return 0;
                 }
                 break;
             case 17:
-                if (*(u32 *)(lbl_801A8C74 + 0x68) & 0x1300) {
+                if (*(u32 *)(padStates + 0x68) & 0x1300) {
                     p->state = 0xF0;
                     return 0;
                 }
@@ -778,38 +778,38 @@ s32 moviePlayTask(void *arg0, s32 arg1) {
         }
         break;
     case 0xF0:
-        sndStreamFree(lbl_801FF87C);
-        sndStreamFree(lbl_801FF880);
-        heapFree(lbl_801A8760, lbl_801FF884);
-        heapFree(lbl_801A8760, lbl_801FF888);
+        sndStreamFree(movieStreamLeft);
+        sndStreamFree(movieStreamRight);
+        heapFree(mainHeap, movieBufferLeft);
+        heapFree(mainHeap, movieBufferRight);
         gf = (u32 *)OSDisableInterrupts();
-        AIRegisterDMACallback(lbl_801FF88C);
+        AIRegisterDMACallback(movieOldDMACallback);
         OSRestoreInterrupts((u32)gf);
         bgmSetVolume(-1);
         seSetVolume(-1);
         HSD_VISetUserPostRetraceCallback(padRetraceCallback);
-        if (lbl_801FEEE4[0] != 0) {
-            heapFree(lbl_801A8760, lbl_801FEEE4[0]);
-            lbl_801FEEE4[0] = 0;
+        if (movieFrameBuffers[0] != 0) {
+            heapFree(mainHeap, movieFrameBuffers[0]);
+            movieFrameBuffers[0] = 0;
         }
-        if (lbl_801FEEE4[1] != 0) {
-            heapFree(lbl_801A8760, lbl_801FEEE4[1]);
-            lbl_801FEEE4[1] = 0;
+        if (movieFrameBuffers[1] != 0) {
+            heapFree(mainHeap, movieFrameBuffers[1]);
+            movieFrameBuffers[1] = 0;
         }
         hvqmClose();
         p->state = 0xF1;
     case 0xF1:
-        if (!(lbl_801FF894 & 0x200)) {
-            *(u32 *)(lbl_801A8D78 + 0x1370) &= ~4;
-            lbl_801FF894 = 0x200;
+        if (!(movieFlags & 0x200)) {
+            *(u32 *)(sysWork + 0x1370) &= ~4;
+            movieFlags = 0x200;
         } else {
-            lbl_801FF894 = 0;
+            movieFlags = 0;
             if (p->flags & 0x100) {
                 gameSend(3);
             }
             taskDelete(p);
         }
-        lbl_801FF878 = 0;
+        moviePlaying = 0;
         break;
     }
     return 0;
@@ -833,8 +833,8 @@ s32 movieGetState(void) {
 }
 
 s32 movieGetFlags(void) {
-    extern s32 lbl_801FF894;
-    return lbl_801FF894;
+    extern s32 movieFlags;
+    return movieFlags;
 }
 
 void movieCheckDiscError(void) {
@@ -842,7 +842,7 @@ void movieCheckDiscError(void) {
     void hvqmPause();
     void hvqmReadGetStatus();
     s32 discErrorCheck();
-    if (movieGetState() != 0 && (hvqmReadGetStatus(), discErrorCheck() != 0) && (*(u32 *)(lbl_801A8D78 + 0x1370) & 0x10)) {
+    if (movieGetState() != 0 && (hvqmReadGetStatus(), discErrorCheck() != 0) && (*(u32 *)(sysWork + 0x1370) & 0x10)) {
         if (hvqmGetState() == 0) {
             hvqmPause();
             return;
@@ -918,20 +918,20 @@ s32 movieMenuRun() {
     drawInit(0x100, 0);
     frameInit(0);
     frameLoopBegin();
-    *(s32 *)(lbl_801A8D78 + 0x4C) = 0;
-    *(s32 *)(lbl_801A8D78 + 0x50) = 0;
-    while (*(s32 *)(lbl_801A8D78 + 0x4C) >= 0) {
-        *(s32 *)(lbl_801A8D78 + 0x3C) = HSD_PadGetRawQueueCount();
-        while (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
+    *(s32 *)(sysWork + 0x4C) = 0;
+    *(s32 *)(sysWork + 0x50) = 0;
+    while (*(s32 *)(sysWork + 0x4C) >= 0) {
+        *(s32 *)(sysWork + 0x3C) = HSD_PadGetRawQueueCount();
+        while (*(u32 *)(sysWork + 0x3C) != 0) {
             padUpdate();
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
-            *(s32 *)(lbl_801A8D78 + 0x3C) = *(s32 *)(lbl_801A8D78 + 0x3C) - 1;
+            *(s32 *)(sysWork + 0x3C) = *(s32 *)(sysWork + 0x3C) - 1;
         }
         frameWait();
         fileUpdate(0);
-        *(s32 *)(lbl_801A8D78 + 0x3C) = 0;
+        *(s32 *)(sysWork + 0x3C) = 0;
         padUpdate();
         movieMenuUpdate(&s, 0);
         taskRunLists(0, 5);
@@ -942,11 +942,11 @@ s32 movieMenuRun() {
     frameLoopEnd();
     frameExit();
     drawExit();
-    return *(s32 *)(lbl_801A8D78 + 0x4C);
+    return *(s32 *)(sysWork + 0x4C);
 }
 
 s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
-    extern u32 lbl_801A8C34[];
+    extern u32 padAll[];
     extern void movieMenuProc(void);
     void bgmStop();
     s32 sndRequest(s32, s32, s32, s32);
@@ -962,7 +962,7 @@ s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
         break;
     case 1:
-        if (lbl_801A8C34[10] & 0x1000) {
+        if (padAll[10] & 0x1000) {
             sndRequest(0x300, 6, 0x7F00, 0);
             *(s32 *)(arg0 + 0x1C) = 0xF0;
             *(s32 *)(arg0 + 0x20) = 0;
@@ -971,8 +971,8 @@ s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
         break;
     case 0xF0:
         *(s32 *)(arg0 + 0x1C) = -1;
-        *(s32 *)(lbl_801A8D78 + 0x5C) = *(s32 *)(arg0 + 0x20);
-        *(s32 *)(lbl_801A8D78 + 0x4C) = -1;
+        *(s32 *)(sysWork + 0x5C) = *(s32 *)(arg0 + 0x20);
+        *(s32 *)(sysWork + 0x4C) = -1;
         break;
     }
     return 0;
@@ -1000,14 +1000,14 @@ s32 movieMenuProc(Arg800E8F4C *arg0, u16 arg1) {
         break;
     case 1:
         menuAdjustValue(&arg0->id, 0, 0x63, 1);
-        if (lbl_801A8C34[10] & 0x100) {
+        if (padAll[10] & 0x100) {
             moviePlay(arg0->id, 0, 1);
         }
-        if (lbl_801A8C34[10] & 0x400) {
+        if (padAll[10] & 0x400) {
             sndRequest(0x203, arg0->id, 0, 0);
             sndRequest(0x200, arg0->id, 0, 0);
         }
-        if (lbl_801A8C34[10] & 0x800) {
+        if (padAll[10] & 0x800) {
             bgmStop();
         }
         break;

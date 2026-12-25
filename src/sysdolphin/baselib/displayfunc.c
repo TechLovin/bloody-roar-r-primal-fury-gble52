@@ -82,12 +82,12 @@ void HSD_PObjClearMtxMark(s32 arg0, s32 arg1);
 extern void GXSetCurrentMtx(s32);
 void HSD_JObjSetCurrent(void *arg0);
 void HSD_JObjSetupMatrixSub(void *arg0);
-extern char lbl_801F9A38[];
+extern char zlistAllocData[];
 void HSD_MtxFree(s32);
 void HSD_JObjMakePositionMtx(u8 *, f32 *, f32 *);
 void HSD_JObjDispSub(Obj58 *, s32, s32, s32, u32);
 void HSD_ZListInitAllocData(void) {
-    HSD_ObjAllocInit(lbl_801F9A38, 0x48, 4);
+    HSD_ObjAllocInit(zlistAllocData, 0x48, 4);
 }
 
 void HSD_StateInitDirect(s32 arg0, s32 arg1) {
@@ -374,9 +374,9 @@ void HSD_JObjDispSub(Obj58 *arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
 }
 
 void HSD_JObjDispDObj(EA20Obj *o, char *p, int a, int arg) {
-    extern char lbl_801F9A38[];
-    extern s32 lbl_801FFF44, lbl_801FFF54, lbl_801FFF5C;
-    extern void **lbl_801FF180, **lbl_801FF184, **lbl_801FF188;
+    extern char zlistAllocData[];
+    extern s32 zlistEnabled, zlistTexEdgeCount, zlistXluCount;
+    extern void **zlistBottom, **zlistTexEdgeBottom, **zlistXluBottom;
     char sp[0x30];
     char tmp[0xc];
     unsigned f = o->flags;
@@ -390,7 +390,7 @@ void HSD_JObjDispDObj(EA20Obj *o, char *p, int a, int arg) {
         if (m & 0x40000) {
             o->vt->f48(o, p, sp, 1, arg);
         }
-        if (lbl_801FFF44 == 0) {
+        if (zlistEnabled == 0) {
             if (m & 0x100000) {
                 o->vt->f48(o, p, sp, 4, arg);
             }
@@ -398,7 +398,7 @@ void HSD_JObjDispDObj(EA20Obj *o, char *p, int a, int arg) {
                 o->vt->f48(o, p, sp, 2, arg);
             }
         } else if (m & 0x180000) {
-            EA20Node *n = HSD_ObjAlloc(lbl_801F9A38);
+            EA20Node *n = HSD_ObjAlloc(zlistAllocData);
             s32 dst;
             memset((char *)n + 0x30, 0, 0x18);
             dst = (s32)n;
@@ -409,17 +409,17 @@ void HSD_JObjDispDObj(EA20Obj *o, char *p, int a, int arg) {
             }
             n->p34 = o;
             n->p38 = arg;
-            *lbl_801FF180 = n;
-            lbl_801FF180 = (void **)n->n44;
+            *zlistBottom = n;
+            zlistBottom = (void **)n->n44;
             if (m & 0x100000) {
-                *lbl_801FF184 = n;
-                lbl_801FF184 = &n->n3C;
-                lbl_801FFF54 += 1;
+                *zlistTexEdgeBottom = n;
+                zlistTexEdgeBottom = &n->n3C;
+                zlistTexEdgeCount += 1;
             }
             if (m & 0x80000) {
-                *lbl_801FF188 = n;
-                lbl_801FF188 = &n->n40;
-                lbl_801FFF5C += 1;
+                *zlistXluBottom = n;
+                zlistXluBottom = &n->n40;
+                zlistXluCount += 1;
             }
         }
     }
@@ -469,23 +469,23 @@ s32 zlist_sort(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void _HSD_ZListSort(void) {
-    extern s32 lbl_801FFF48, lbl_801FFF50, lbl_801FFF54, lbl_801FFF58, lbl_801FFF5C;
-    if (lbl_801FFF48 != 0) {
-        lbl_801FFF50 = zlist_sort(lbl_801FFF50, lbl_801FFF54, 0x3C);
-        lbl_801FFF58 = zlist_sort(lbl_801FFF58, lbl_801FFF5C, 0x40);
+    extern s32 zlistSortEnabled, zlistTexEdgeTop, zlistTexEdgeCount, zlistXluTop, zlistXluCount;
+    if (zlistSortEnabled != 0) {
+        zlistTexEdgeTop = zlist_sort(zlistTexEdgeTop, zlistTexEdgeCount, 0x3C);
+        zlistXluTop = zlist_sort(zlistXluTop, zlistXluCount, 0x40);
     }
 }
 
 void _HSD_ZListDisp(void) {
-    extern s32 lbl_801FFF50, lbl_801FFF58;
+    extern s32 zlistTexEdgeTop, zlistXluTop;
     s32 pad[2];
     u8 *base = (u8 *)HSD_CObjGetCurrent() + 0x54;
     u8 *p;
     u8 *q;
-    for (p = *(u8 **)&lbl_801FFF50; p != 0; p = *(u8 **)(p + 0x3C)) {
+    for (p = *(u8 **)&zlistTexEdgeTop; p != 0; p = *(u8 **)(p + 0x3C)) {
         (*(void (**)(void *, u8 *, u8 *, s32, s32))(**(u8 ***)(p + 0x34) + 0x48))(*(void **)(p + 0x34), *(u8 **)(p + 0x30) ? *(u8 **)(p + 0x30) : base, p, 4, *(s32 *)(p + 0x38));
     }
-    for (q = *(u8 **)&lbl_801FFF58; q != 0; q = *(u8 **)(q + 0x40)) {
+    for (q = *(u8 **)&zlistXluTop; q != 0; q = *(u8 **)(q + 0x40)) {
         (*(void (**)(void *, u8 *, u8 *, s32, s32))(**(u8 ***)(q + 0x34) + 0x48))(*(void **)(q + 0x34), *(u8 **)(q + 0x30) ? *(u8 **)(q + 0x30) : base, q, 2, *(s32 *)(q + 0x38));
     }
     _HSD_ZListClear();
@@ -496,36 +496,36 @@ void _HSD_ZListDisp(void) {
 void _HSD_ZListClear(void) {
     extern void HSD_MtxFree(u32);
     extern void HSD_ObjFree(void *, void *);
-    extern char lbl_801F9A38[];
-    extern N8014EEB0 *lbl_801FFF4C;
-    extern void *lbl_801FF180, *lbl_801FF184, *lbl_801FF188;
-    extern s32 lbl_801FFF50, lbl_801FFF54, lbl_801FFF58, lbl_801FFF5C;
-    N8014EEB0 *n = lbl_801FFF4C;
+    extern char zlistAllocData[];
+    extern N8014EEB0 *zlistTop;
+    extern void *zlistBottom, *zlistTexEdgeBottom, *zlistXluBottom;
+    extern s32 zlistTexEdgeTop, zlistTexEdgeCount, zlistXluTop, zlistXluCount;
+    N8014EEB0 *n = zlistTop;
     N8014EEB0 *next;
     while (n != NULL) {
         next = n->next;
         if ((u32)n->f30 != 0) {
             HSD_MtxFree(n->f30);
         }
-        HSD_ObjFree(lbl_801F9A38, n);
+        HSD_ObjFree(zlistAllocData, n);
         n = next;
     }
-    lbl_801FFF4C = NULL;
-    lbl_801FF180 = &lbl_801FFF4C;
-    lbl_801FFF50 = 0;
-    lbl_801FF184 = &lbl_801FFF50;
-    lbl_801FFF54 = 0;
-    lbl_801FFF58 = 0;
-    lbl_801FF188 = &lbl_801FFF58;
-    lbl_801FFF5C = 0;
+    zlistTop = NULL;
+    zlistBottom = &zlistTop;
+    zlistTexEdgeTop = 0;
+    zlistTexEdgeBottom = &zlistTexEdgeTop;
+    zlistTexEdgeCount = 0;
+    zlistXluTop = 0;
+    zlistXluBottom = &zlistXluTop;
+    zlistXluCount = 0;
 }
 #pragma pop
 
 void zlistSetMode(s32 arg0, s32 arg1) {
-    extern s32 lbl_801FFF44;
-    extern s32 lbl_801FFF48;
-    lbl_801FFF44 = arg0;
-    lbl_801FFF48 = arg1;
+    extern s32 zlistEnabled;
+    extern s32 zlistSortEnabled;
+    zlistEnabled = arg0;
+    zlistSortEnabled = arg1;
 }
 
 static inline BOOL HSD_JObjHasDObj(O8014EF5C *o) {
@@ -543,15 +543,15 @@ static inline BOOL HSD_JObjHasPtcl(O8014EF5C *o) {
 }
 
 static inline void HSD_JObjDispPtcl(O8014EF5C *o) {
-    extern void (*lbl_801FFF40)(s32, s32, s32, void *);
+    extern void (*jobjSPtclCallback)(s32, s32, s32, void *);
     N8014EF5C *n;
 
-    if (lbl_801FFF40 != NULL) {
+    if (jobjSPtclCallback != NULL) {
         for (n = o->list; n != NULL; n = n->next) {
             if (n->w & 0x80000000) {
                 s32 bank = n->w & 0x3F;
                 s32 offset = (n->w & 0x3FFFFFC0) >> 6;
-                lbl_801FFF40(0, bank, offset, o);
+                jobjSPtclCallback(0, bank, offset, o);
             }
             n->w &= 0x7FFFFFFF;
         }
@@ -569,6 +569,6 @@ void HSD_JObjDisp(O8014EF5C *o, char *vmtx, int mask, int rendermode) {
 }
 
 void HSD_JObjSetSPtclCallback(s32 arg0) {
-    extern s32 lbl_801FFF40;
-    lbl_801FFF40 = arg0;
+    extern s32 jobjSPtclCallback;
+    jobjSPtclCallback = arg0;
 }

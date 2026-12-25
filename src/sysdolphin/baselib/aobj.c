@@ -28,8 +28,8 @@ typedef struct AnimCtl {
 extern f32 aobjFmod(f32, f32);
 extern void HSD_FObjStopAnimAll(void *, s32, s32, f32);
 extern void HSD_FObjInterpretAnimAll(void *, s32, s32, f32);
-extern s32 lbl_801FFED4;
-extern s32 lbl_801FFED8;
+extern s32 aobjEndedCount;
+extern s32 aobjRunningCount;
 typedef struct __va_list_struct {
     char gpr;
     char fpr;
@@ -79,30 +79,30 @@ s32 HSD_AObjLoadDesc(s32);
 void HSD_AObjReqAnim(void *, f32);
 void HSD_AObjInitAllocData(void) {
     M2C_UNK HSD_ObjAllocInit(void *, M2C_UNK, M2C_UNK);
-    extern char lbl_801F99A0[];
-    HSD_ObjAllocInit(lbl_801F99A0, 0x1C, 4);
+    extern char aobjAllocData[];
+    HSD_ObjAllocInit(aobjAllocData, 0x1C, 4);
 }
 
 void *HSD_AObjGetAllocData(void) {
-    extern char lbl_801F99A0[];
-    return lbl_801F99A0;
+    extern char aobjAllocData[];
+    return aobjAllocData;
 }
 
 void HSD_AObjInitEndCallBack(void) {
-    extern s32 lbl_801FFED4;
-    extern s32 lbl_801FFED8;
-    lbl_801FFED4 = 0;
-    lbl_801FFED8 = 0;
+    extern s32 aobjEndedCount;
+    extern s32 aobjRunningCount;
+    aobjEndedCount = 0;
+    aobjRunningCount = 0;
 }
 
 void HSD_AObjInvokeCallBacks(void) {
-    extern void *lbl_801FFED0;
-    extern s32 lbl_801FFED4;
-    extern s32 lbl_801FFED8;
+    extern void *aobjCallbacks;
+    extern s32 aobjEndedCount;
+    extern s32 aobjRunningCount;
     void *n;
     void (*f)(void);
-    if (lbl_801FFED4 != 0 && lbl_801FFED8 == 0) {
-        for (n = lbl_801FFED0; n != NULL; n = M2C_FIELD(n, void **, 0)) {
+    if (aobjEndedCount != 0 && aobjRunningCount == 0) {
+        for (n = aobjCallbacks; n != NULL; n = M2C_FIELD(n, void **, 0)) {
             f = M2C_FIELD(n, void **, 4);
             f();
         }
@@ -158,9 +158,9 @@ void HSD_AObjInterpretAnim(s32 arg0, void *arg1, s32 arg2) {
         p->flags |= 0x40000000;
     }
     if (p->flags & 0x40000000) {
-        lbl_801FFED4++;
+        aobjEndedCount++;
     } else {
-        lbl_801FFED8++;
+        aobjRunningCount++;
     }
 }
 
@@ -262,11 +262,11 @@ void HSD_AObjRemove(Obj8013F8EC *arg0) {
 
 void *HSD_AObjAlloc(void) {
     void *HSD_ObjAlloc(void *);
-    extern char lbl_801F99A0[];
+    extern char aobjAllocData[];
     extern M2C_UNK lbl_801FF0C0;
     extern M2C_UNK lbl_801FF0C8;
     extern f32 lbl_80201AF4;
-    void *p = HSD_ObjAlloc(lbl_801F99A0);
+    void *p = HSD_ObjAlloc(aobjAllocData);
     if (p == NULL) {
         __assert(&lbl_801FF0C0, 0x1E9, &lbl_801FF0C8);
     }
@@ -278,9 +278,9 @@ void *HSD_AObjAlloc(void) {
 
 void HSD_AObjFree(s32 arg0) {
     void HSD_ObjFree(void *, s32);
-    extern char lbl_801F99A0[];
+    extern char aobjAllocData[];
     if (arg0 != 0) {
-        HSD_ObjFree(lbl_801F99A0, arg0);
+        HSD_ObjFree(aobjAllocData, arg0);
     }
 }
 

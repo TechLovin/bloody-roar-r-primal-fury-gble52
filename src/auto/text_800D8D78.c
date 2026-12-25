@@ -34,16 +34,16 @@ typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
 typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern s32 txgLoad(s32, s32);
-extern f32 *lbl_801FF46C;
-extern u8 lbl_801A8D78[];
-extern s16 lbl_801AA12C[];
-extern f32 *lbl_801FF46C;
-extern f32 *lbl_801FF46C;
-extern s16 lbl_801AA188[];
+extern f32 *sinTable;
+extern u8 sysWork[];
+extern s16 optionData[];
+extern f32 *sinTable;
+extern f32 *sinTable;
+extern s16 dbgOptions[];
 s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 s32 txgLoad(s32 arg0, s32 arg1);
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA188[];
+extern s16 optionData[];
+extern s16 dbgOptions[];
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
 extern s32 txgLoad(s32, s32);
@@ -51,13 +51,13 @@ extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 void vecFromPolar(f32 *out, s32 x, s32 y);
 void vecFromPolarX(f32 *out, s32 x, s32 y);
 s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
-extern void (*lbl_8019AF10[])(s32, s32, s32);
+extern void (*fxStartFuncs[])(s32, s32, s32);
 
 typedef struct EffVec {
     f32 x, y, z, w;
 } EffVec;
 
-/* effect parameters at lbl_801A8D78, read by taskSendList's generators */
+/* effect parameters at sysWork, read by taskSendList's generators */
 typedef struct EffParams {
     u8 pad0[0x60];
     s32 i[256];
@@ -77,8 +77,8 @@ static inline f32 *getJointMtx(F7Src *src, s32 joint) {
 
 /* the arguments' opcode word is in front of them */
 static inline void startEffect(s32 *args, void *obj) {
-    *(u32 *)(lbl_801A8D78 + 0x58) = (u32)args[-1] >> 16;
-    *(void **)(lbl_801A8D78 + 0x860) = obj;
+    *(u32 *)(sysWork + 0x58) = (u32)args[-1] >> 16;
+    *(void **)(sysWork + 0x860) = obj;
     taskSendList(0x10, 0x800, 1);
 }
 
@@ -98,39 +98,39 @@ u8 *fxSendPosDir(u8 *unused, u8 *a, u8 *b) {
     f32 *pos;
     f32 *t;
     u8 *o;
-    if (!(((EffFlags *)lbl_801AA188)->flags & 8)) {
+    if (!(((EffFlags *)dbgOptions)->flags & 8)) {
         return b + 0xC;
     }
     t = (f32 *)modelGetMappedJointMtx(*(void **)(a + 0x10C), *(void **)(a + 0x108), *(s32 *)b);
-    ((EffParams *)lbl_801A8D78)->v[0].x = t[3];
-    pos = &((EffParams *)lbl_801A8D78)->v[0].x;
+    ((EffParams *)sysWork)->v[0].x = t[3];
+    pos = &((EffParams *)sysWork)->v[0].x;
     *(y = &pos[1]) = t[7];
     *(z = &pos[2]) = t[11];
-    dir = &((EffParams *)lbl_801A8D78)->v[1].x;
+    dir = &((EffParams *)sysWork)->v[1].x;
     vecFromPolar(dir, -(*(s32 *)(a + 0x280) + 0x8000),
                 -((((*(s32 *)(a + 0x190) + *(s32 *)(a + 0x19C) + *(s32 *)(a + 0x278)) << 16) >> 16) - 0x4000));
-    ((EffParams *)lbl_801A8D78)->i[0] = *(s32 *)(b + 4);
-    ((EffParams *)lbl_801A8D78)->i[1] = *(s32 *)(b + 8);
-    ((EffParams *)lbl_801A8D78)->f[0] = -(1.5f * (f32)*(u32 *)(b + 4) + 10.0f);
+    ((EffParams *)sysWork)->i[0] = *(s32 *)(b + 4);
+    ((EffParams *)sysWork)->i[1] = *(s32 *)(b + 8);
+    ((EffParams *)sysWork)->f[0] = -(1.5f * (f32)*(u32 *)(b + 4) + 10.0f);
     taskSendList(0x10, 0x800, 1);
-    if (((EffFlags *)lbl_801AA188)->flags & 0x10) {
+    if (((EffFlags *)dbgOptions)->flags & 0x10) {
         s32 st;
-        if (lbl_801AA12C[0x1E] != 0 && ((st = *(s32 *)(a + 0x7F4)) == 0xC || st == 2)) {
+        if (optionData[0x1E] != 0 && ((st = *(s32 *)(a + 0x7F4)) == 0xC || st == 2)) {
             o = psStartGenerator(0, 0, 2);
             dirY = &dir[1];
             dirZ = &dir[2];
-            *(f32 *)(o + 8) = ((EffParams *)lbl_801A8D78)->f[0] / 2.0f;
+            *(f32 *)(o + 8) = ((EffParams *)sysWork)->f[0] / 2.0f;
             *(f32 *)(o + 8) *= 1.8f;
             setVector((f32 *)(o + 0x24), pos, y, z);
             setVector((f32 *)(o + 0x30), dir, dirY, dirZ);
             o = psStartGenerator(0, 0, 3);
-            *(f32 *)(o + 8) = ((EffParams *)lbl_801A8D78)->f[0];
+            *(f32 *)(o + 8) = ((EffParams *)sysWork)->f[0];
             *(f32 *)(o + 8) *= 1.2f;
             setVector((f32 *)(o + 0x24), pos, y, z);
             setVector((f32 *)(o + 0x30), dir, dirY, dirZ);
         } else {
             o = psStartGenerator(0, 5, 0);
-            *(f32 *)(o + 8) = ((EffParams *)lbl_801A8D78)->f[0];
+            *(f32 *)(o + 8) = ((EffParams *)sysWork)->f[0];
             setVector((f32 *)(o + 0x24), pos, y, z);
             setVector((f32 *)(o + 0x30), dir, &dir[1], &dir[2]);
         }
@@ -139,46 +139,46 @@ u8 *fxSendPosDir(u8 *unused, u8 *a, u8 *b) {
 }
 
 s32 *fxSendValues(s32 a, u8 *arg1, s32 *arg2) {
-    *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
-    *(s32 *)(lbl_801A8D78 + 0x64) = arg2[1];
-    *(s32 *)(lbl_801A8D78 + 0x68) = arg2[2];
-    *(f32 *)(lbl_801A8D78 + 0x460) = *(f32 *)&arg2[0];
-    *(f32 *)(lbl_801A8D78 + 0x464) = *(f32 *)&arg2[1];
-    *(f32 *)(lbl_801A8D78 + 0x468) = *(f32 *)&arg2[2];
+    *(s32 *)(sysWork + 0x60) = arg2[0];
+    *(s32 *)(sysWork + 0x64) = arg2[1];
+    *(s32 *)(sysWork + 0x68) = arg2[2];
+    *(f32 *)(sysWork + 0x460) = *(f32 *)&arg2[0];
+    *(f32 *)(sysWork + 0x464) = *(f32 *)&arg2[1];
+    *(f32 *)(sysWork + 0x468) = *(f32 *)&arg2[2];
     taskSendList(0x10, 0x800, 1);
     return arg2 + 3;
 }
 
 s32 *fxSendJointValues(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
-    *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
-    *(s32 *)(lbl_801A8D78 + 0x64) = arg2[1];
-    *(s32 *)(lbl_801A8D78 + 0x68) = arg2[2];
-    *(f32 *)(lbl_801A8D78 + 0x460) = *(f32 *)&arg2[1];
-    *(f32 *)(lbl_801A8D78 + 0x464) = *(f32 *)&arg2[2];
+    *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
+    *(s32 *)(sysWork + 0x60) = arg2[0];
+    *(s32 *)(sysWork + 0x64) = arg2[1];
+    *(s32 *)(sysWork + 0x68) = arg2[2];
+    *(f32 *)(sysWork + 0x460) = *(f32 *)&arg2[1];
+    *(f32 *)(sysWork + 0x464) = *(f32 *)&arg2[2];
     taskSendList(0x10, 0x800, 1);
     return arg2 + 3;
 }
 
 s32 *fxSendJointVec(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
-    *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
-    *(s32 *)(lbl_801A8D78 + 0x64) = arg2[1];
-    *(f32 *)(lbl_801A8D78 + 0x464) = *(f32 *)&arg2[1];
-    *(f32 *)(lbl_801A8D78 + 0xF60) = *(f32 *)&arg2[2];
-    *(f32 *)(lbl_801A8D78 + 0xF64) = *(f32 *)&arg2[3];
-    *(f32 *)(lbl_801A8D78 + 0xF68) = *(f32 *)&arg2[4];
+    *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
+    *(s32 *)(sysWork + 0x60) = arg2[0];
+    *(s32 *)(sysWork + 0x64) = arg2[1];
+    *(f32 *)(sysWork + 0x464) = *(f32 *)&arg2[1];
+    *(f32 *)(sysWork + 0xF60) = *(f32 *)&arg2[2];
+    *(f32 *)(sysWork + 0xF64) = *(f32 *)&arg2[3];
+    *(f32 *)(sysWork + 0xF68) = *(f32 *)&arg2[4];
     taskSendList(0x10, 0x800, 1);
     return arg2 + 5;
 }
 
 s32 *fxSendJointNumber(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
-    *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    *(s32 *)(lbl_801A8D78 + 0x60) = arg2[1];
-    *(f32 *)(lbl_801A8D78 + 0x460) = *(f32 *)&arg2[2];
+    *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
+    *(s32 *)(sysWork + 0x60) = arg2[1];
+    *(f32 *)(sysWork + 0x460) = *(f32 *)&arg2[2];
     taskSendList(0x10, 0x800, 1);
     return arg2 + 3;
 }
@@ -188,8 +188,8 @@ u8 *fxSendJointAlpha(void *arg0, u8 *arg1, u8 *arg2) {
     u8 *g;
     s32 t;
     f32 sp[2];
-    *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *(s32 *)arg2);
-    g = lbl_801A8D78;
+    *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *(s32 *)arg2);
+    g = sysWork;
     *(s32 *)(g + 0x60) = *(s32 *)(arg2 + 4);
     *(s32 *)(g + 0x64) = *(s32 *)(arg2 + 8);
     *(s32 *)(g + 0x68) = *(s32 *)(arg2 + 0xC);
@@ -216,16 +216,16 @@ u8 *fxSendJointAlpha(void *arg0, u8 *arg1, u8 *arg2) {
     return arg2;
 }
 
-extern s16 *lbl_8019B474[];
+extern s16 *fxSparkPaths[];
 extern E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 u8 *fxStartSpark(s32 unused, s32 *arg0, s32 *arg1) {
     s32 kind = arg1[0];
-    u8 *tb = (u8 *)lbl_8019AF10;
+    u8 *tb = (u8 *)fxStartFuncs;
     s32 h;
     s16 *s;
     u8 *p = (u8 *)arg1;
     u8 *r;
-    if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) {
+    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
         p += 4;
         switch (kind) {
         case 0: p += 0x28; break;
@@ -242,7 +242,7 @@ u8 *fxStartSpark(s32 unused, s32 *arg0, s32 *arg1) {
         if (idx >= 100) {
             idx -= 100;
         }
-        s = lbl_8019B474[idx];
+        s = fxSparkPaths[idx];
     }
     for (;;) {
         r = (u8 *)fxSparkCreate(arg0, h, *s, *(s32 *)(p + 8), *(s32 *)(p + 0xC));
@@ -296,11 +296,11 @@ u8 *fxStartSpark(s32 unused, s32 *arg0, s32 *arg1) {
 }
 
 void *fxStartTrail(void *unused, u8 *arg0, u8 *arg1) {
-    extern s16 lbl_801AA188[];
+    extern s16 dbgOptions[];
     s32 modelGetMappedJointMtx(void *, void *, s32);
     u8 *fxTrailCreate(u8 *, s32, s32, s32, s32);
     u8 *r;
-    if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) {
+    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
         return arg1 + 0x38;
     }
     r = fxTrailCreate(arg0, modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), *(s32 *)arg1), *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC));
@@ -339,7 +339,7 @@ void *fxStartFlare(void *arg0, s32 arg1, void *arg2) {
     void **n;
     s32 r;
     s32 pad[2];
-    if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) {
+    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
         return (u8 *)arg2 + 0x10;
     }
     r = txgLoad((s32)p, 0);
@@ -431,7 +431,7 @@ u8 *fxStartTrailMulti(u8 *arg0, u8 *arg1, s32 *arg2) {
     EffParts *r;
     int i;
 
-    if (!(((EffFlags *)lbl_801AA188)->flags & 8)) {
+    if (!(((EffFlags *)dbgOptions)->flags & 8)) {
         switch (arg2[0]) {
         case 0:
             arg2 += 2;
@@ -547,13 +547,13 @@ static inline void vecCopy(EffVec *in, EffVec *out) {
 
 s32 *fxStartBolt(s32 unused, u8 *arg0, s32 *arg1) {
     s32 r;
-    u8 *tbl = (u8 *)lbl_8019AF10;
+    u8 *tbl = (u8 *)fxStartFuncs;
     s32 kind = arg1[0];
     s32 a;
     s32 b;
     s32 *p = arg1 + 1;
     s32 d;
-    if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) {
+    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
         switch (kind) {
         case 0: p = (s32 *)((u8 *)p + 0x44); break;
         case 1: p = (s32 *)((u8 *)p + 0x48); break;
@@ -616,7 +616,7 @@ s32 *fxStartBolt(s32 unused, u8 *arg0, s32 *arg1) {
 s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
     EffObj *e;
     f32 *b;
-    u8 *tbl = (u8 *)lbl_8019AF10;
+    u8 *tbl = (u8 *)fxStartFuncs;
     u32 n;
     s32 *q;
     s32 kind = arg1[0];
@@ -625,7 +625,7 @@ s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
     s32 step;
     u32 i;
     s32 *p = arg1 + 1;
-    if (!(((EffFlags *)lbl_801AA188)->flags & 8)) {
+    if (!(((EffFlags *)dbgOptions)->flags & 8)) {
         switch (kind) {
         case 0: p += 0x11; break;
         case 1: p += 0x11; break;
@@ -656,9 +656,9 @@ s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
             mtxGetPos(b, (EffVec *)v);
             s = ((f32 *)p)[3] + (((f32 *)p)[4] - ((f32 *)p)[3]) * (f32)(s32)HSD_Rand() / 65536.0f;
             idx = angleToIndex(ang);
-            v[0] += s * lbl_801FF46C[(idx + 0x1000) & 0x3FFF];
+            v[0] += s * sinTable[(idx + 0x1000) & 0x3FFF];
             v[1] = *(f32 *)(arg0 + 0x154);
-            v[2] += s * lbl_801FF46C[idx & 0x3FFF];
+            v[2] += s * sinTable[idx & 0x3FFF];
             vecCopy((EffVec *)v, (EffVec *)e->pos);
             vecFromPolar(e->dir, 182.04445f * ((f32 *)q)[2], 0x18000 - ang);
             e->unk78 = 182.04445f * ((f32 *)p)[5];
@@ -699,13 +699,13 @@ u8 *fxStartTrailBolt(u8 *arg0, u8 *arg1, s32 *arg2) {
     u8 *n;
     u8 *e;
     u8 *r;
-    u8 *tbl = (u8 *)lbl_8019AF10;
+    u8 *tbl = (u8 *)fxStartFuncs;
     s32 i;
     s32 j;
     s32 id;
     s32 pad[2];
 
-    if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) {
+    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
         switch (*arg2) {
         case 0:
             arg2 += 0x10;
@@ -754,21 +754,21 @@ u8 *fxStartTrailBolt(u8 *arg0, u8 *arg1, s32 *arg2) {
 #pragma pop
 
 u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
-    extern u8 lbl_801A8D78[];
-    extern s16 lbl_801AA12C[];
-    extern s16 lbl_801AA188[];
+    extern u8 sysWork[];
+    extern s16 optionData[];
+    extern s16 dbgOptions[];
     extern u8 *psStartGenerator(s32, s32, s32);
     extern u8 *psStartGeneratorJObj(s32, s32, s32, s32);
     s32 t = *(s32 *)arg2;
-    u8 *c28 = *(u8 **)(lbl_801A8D78 + 0x868);
-    u8 *c31 = *(u8 **)(lbl_801A8D78 + 0x86C);
-    u8 *c29 = *(u8 **)(lbl_801A8D78 + 0x870);
+    u8 *c28 = *(u8 **)(sysWork + 0x868);
+    u8 *c31 = *(u8 **)(sysWork + 0x86C);
+    u8 *c29 = *(u8 **)(sysWork + 0x870);
     u8 *p = arg2 + 4;
     u8 *o;
     u8 *s;
     f32 sp20[3];
     f32 sp14[3];
-    if ((*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x18) != 0x18) {
+    if ((*(u32 *)((u8 *)dbgOptions + 4) & 0x18) != 0x18) {
         switch (t) {
         case 0: p += 4; break;
         case 1: p += 0x10; break;
@@ -776,7 +776,7 @@ u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
         }
         return p;
     }
-    if (lbl_801AA12C[0x1E] == 0) {
+    if (optionData[0x1E] == 0) {
         switch (t) {
         case 0: p += 4; break;
         case 1: p += 0x10; break;
@@ -854,9 +854,9 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
     p = (u8 *)(arg0 + 1);
     flag = 0;
     t = arg0[0];
-    a = *(u8 **)(lbl_801A8D78 + 0x868);
-    b = *(u8 **)(lbl_801A8D78 + 0x86C);
-    if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) {
+    a = *(u8 **)(sysWork + 0x868);
+    b = *(u8 **)(sysWork + 0x86C);
+    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
         switch (t) {
         case 0: p += 0xC; break;
         case 1:
@@ -865,9 +865,9 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
         return p;
     }
     m = (u8 *)modelGetMappedJointMtx(*(void **)(a + 0x10C), *(void **)(a + 0x108), *(s32 *)p);
-    ((f32 *)(lbl_801A8D78 + 0xF60))[0] = *(f32 *)(m + 0xC);
-    ((f32 *)(lbl_801A8D78 + 0xF60))[1] = *(f32 *)(m + 0x1C);
-    ((f32 *)(lbl_801A8D78 + 0xF60))[2] = *(f32 *)(m + 0x2C);
+    ((f32 *)(sysWork + 0xF60))[0] = *(f32 *)(m + 0xC);
+    ((f32 *)(sysWork + 0xF60))[1] = *(f32 *)(m + 0x1C);
+    ((f32 *)(sysWork + 0xF60))[2] = *(f32 *)(m + 0x2C);
     if (**(u32 **)(a + 0x10C) & 4) {
         s32 k = *(s32 *)(p + 0x10) * 16;
         r = k + ((0x8000 - k) * 2);
@@ -876,10 +876,10 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
     }
     switch (t) {
     case 0:
-        vecFromPolar((f32 *)(lbl_801A8D78 + 0xF70), -(*(s32 *)(b + 0x280) + 0x8000),
+        vecFromPolar((f32 *)(sysWork + 0xF70), -(*(s32 *)(b + 0x280) + 0x8000),
                     -((((*(s32 *)(b + 0x190) + *(s32 *)(b + 0x19C)) + *(s32 *)(b + 0x278)) << 16 >> 16) - 0x4000));
         v = *(s32 *)(b + 0x27C);
-        if (lbl_801AA12C[0x1E] != 0) {
+        if (optionData[0x1E] != 0) {
             s32 w = *(s32 *)(b + 0x7F4);
             if (w == 0xC || w == 2) flag = 1;
         }
@@ -887,59 +887,59 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
     case 1: {
         void *mat = *(u8 **)(*(u8 **)(*(u8 **)(b + 0x108) + 0x38) + 0xA8) + 0x44;
         vecFromPolarX(sp, -(*(s32 *)(p + 0xC) * 16 - 0x8000), r + 0x4000);
-        PSMTXMultVecSR(mat, sp, (f32 *)(lbl_801A8D78 + 0xF70));
+        PSMTXMultVecSR(mat, sp, (f32 *)(sysWork + 0xF70));
         v = *(s32 *)(p + 0x14);
-        if (lbl_801AA12C[0x1E] != 0 && *(u32 *)(p + 0x18) == 1) flag = 1;
+        if (optionData[0x1E] != 0 && *(u32 *)(p + 0x18) == 1) flag = 1;
         break;
     }
     case 2: {
         void *mat = *(u8 **)(*(u8 **)(*(u8 **)(a + 0x108) + 0x38) + 0xA8) + 0x44;
         vecFromPolarX(sp, -(*(s32 *)(p + 0xC) * 16 - 0x8000), r + 0x4000);
-        PSMTXMultVecSR(mat, sp, (f32 *)(lbl_801A8D78 + 0xF70));
+        PSMTXMultVecSR(mat, sp, (f32 *)(sysWork + 0xF70));
         v = *(s32 *)(p + 0x14);
-        if (lbl_801AA12C[0x1E] != 0 && *(u32 *)(p + 0x18) == 1) flag = 1;
+        if (optionData[0x1E] != 0 && *(u32 *)(p + 0x18) == 1) flag = 1;
         break;
     }
     }
-    *(s32 *)(lbl_801A8D78 + 0x54) = 0;
-    *(u8 **)(lbl_801A8D78 + 0x860) = a;
-    *(s32 *)(lbl_801A8D78 + 0x60) = v;
+    *(s32 *)(sysWork + 0x54) = 0;
+    *(u8 **)(sysWork + 0x860) = a;
+    *(s32 *)(sysWork + 0x60) = v;
     if (*(u32 *)(p + 4) == 0) {
-        *(s32 *)(lbl_801A8D78 + 0x58) = 0;
+        *(s32 *)(sysWork + 0x58) = 0;
     } else {
-        *(s32 *)(lbl_801A8D78 + 0x58) = 0xE;
-        *(s32 *)(lbl_801A8D78 + 0x64) = *(s32 *)(p + 8);
+        *(s32 *)(sysWork + 0x58) = 0xE;
+        *(s32 *)(sysWork + 0x64) = *(s32 *)(p + 8);
     }
     taskSendList(0x10, 0x800, 1);
-    if (*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x10) {
+    if (*(u32 *)((u8 *)dbgOptions + 4) & 0x10) {
         if (flag == 0) {
             q = (u8 *)psStartGenerator(0, 5, 0);
             *(f32 *)(q + 8) = -(1.5f * (f32)v + 10.0f);
-            *(f32 *)(q + 0x24) = ((f32 *)(lbl_801A8D78 + 0xF60))[0];
-            *(f32 *)(q + 0x28) = ((f32 *)(lbl_801A8D78 + 0xF60))[1];
-            *(f32 *)(q + 0x2C) = ((f32 *)(lbl_801A8D78 + 0xF60))[2];
-            *(f32 *)(q + 0x30) = ((f32 *)(lbl_801A8D78 + 0xF70))[0];
-            *(f32 *)(q + 0x34) = ((f32 *)(lbl_801A8D78 + 0xF70))[1];
-            *(f32 *)(q + 0x38) = ((f32 *)(lbl_801A8D78 + 0xF70))[2];
+            *(f32 *)(q + 0x24) = ((f32 *)(sysWork + 0xF60))[0];
+            *(f32 *)(q + 0x28) = ((f32 *)(sysWork + 0xF60))[1];
+            *(f32 *)(q + 0x2C) = ((f32 *)(sysWork + 0xF60))[2];
+            *(f32 *)(q + 0x30) = ((f32 *)(sysWork + 0xF70))[0];
+            *(f32 *)(q + 0x34) = ((f32 *)(sysWork + 0xF70))[1];
+            *(f32 *)(q + 0x38) = ((f32 *)(sysWork + 0xF70))[2];
         } else {
             q = (u8 *)psStartGenerator(0, 0, 2);
             *(f32 *)(q + 8) = -(8.0f + (f32)v);
             *(f32 *)(q + 8) *= 1.8f;
-            *(f32 *)(q + 0x24) = ((f32 *)(lbl_801A8D78 + 0xF60))[0];
-            *(f32 *)(q + 0x28) = ((f32 *)(lbl_801A8D78 + 0xF60))[1];
-            *(f32 *)(q + 0x2C) = ((f32 *)(lbl_801A8D78 + 0xF60))[2];
-            *(f32 *)(q + 0x30) = ((f32 *)(lbl_801A8D78 + 0xF70))[0];
-            *(f32 *)(q + 0x34) = ((f32 *)(lbl_801A8D78 + 0xF70))[1];
-            *(f32 *)(q + 0x38) = ((f32 *)(lbl_801A8D78 + 0xF70))[2];
+            *(f32 *)(q + 0x24) = ((f32 *)(sysWork + 0xF60))[0];
+            *(f32 *)(q + 0x28) = ((f32 *)(sysWork + 0xF60))[1];
+            *(f32 *)(q + 0x2C) = ((f32 *)(sysWork + 0xF60))[2];
+            *(f32 *)(q + 0x30) = ((f32 *)(sysWork + 0xF70))[0];
+            *(f32 *)(q + 0x34) = ((f32 *)(sysWork + 0xF70))[1];
+            *(f32 *)(q + 0x38) = ((f32 *)(sysWork + 0xF70))[2];
             q = (u8 *)psStartGenerator(0, 0, 3);
             *(f32 *)(q + 8) = -(1.5f * (f32)v + 10.0f);
             *(f32 *)(q + 8) *= 1.2f;
-            *(f32 *)(q + 0x24) = ((f32 *)(lbl_801A8D78 + 0xF60))[0];
-            *(f32 *)(q + 0x28) = ((f32 *)(lbl_801A8D78 + 0xF60))[1];
-            *(f32 *)(q + 0x2C) = ((f32 *)(lbl_801A8D78 + 0xF60))[2];
-            *(f32 *)(q + 0x30) = ((f32 *)(lbl_801A8D78 + 0xF70))[0];
-            *(f32 *)(q + 0x34) = ((f32 *)(lbl_801A8D78 + 0xF70))[1];
-            *(f32 *)(q + 0x38) = ((f32 *)(lbl_801A8D78 + 0xF70))[2];
+            *(f32 *)(q + 0x24) = ((f32 *)(sysWork + 0xF60))[0];
+            *(f32 *)(q + 0x28) = ((f32 *)(sysWork + 0xF60))[1];
+            *(f32 *)(q + 0x2C) = ((f32 *)(sysWork + 0xF60))[2];
+            *(f32 *)(q + 0x30) = ((f32 *)(sysWork + 0xF70))[0];
+            *(f32 *)(q + 0x34) = ((f32 *)(sysWork + 0xF70))[1];
+            *(f32 *)(q + 0x38) = ((f32 *)(sysWork + 0xF70))[2];
         }
     }
     switch (t) {
@@ -951,15 +951,15 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
 }
 
 void *fxStartTrailPart(void *unused, void *unused2, u8 *arg1) {
-    extern s16 lbl_801AA188[];
-    extern u8 lbl_801A8D78[];
+    extern s16 dbgOptions[];
+    extern u8 sysWork[];
     u8 *fxTrailCreate(u8 *, u8 *, s32, s32, s32);
     u8 *r;
     u32 v;
     u32 w;
     s32 pad[2];
-    B_DAA08 *base = *(B_DAA08 **)(lbl_801A8D78 + 0x868);
-    if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) {
+    B_DAA08 *base = *(B_DAA08 **)(sysWork + 0x868);
+    if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
         return arg1 + 0x38;
     }
     r = fxTrailCreate((u8 *)0, base->e[*(s32 *)arg1].p + 0x44, *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC));
@@ -989,10 +989,10 @@ void *fxStartTrailPart(void *unused, void *unused2, u8 *arg1) {
 s32 *fxSendEnemyJoint(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
     u8 *p = *(u8 **)(arg1 + 0x38);
-    *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    *(s32 *)(lbl_801A8D78 + 0x868) = modelGetMappedJointMtx(*(void **)(p + 0x10C), *(void **)(p + 0x108), arg2[1]);
-    *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
-    *(s32 *)(lbl_801A8D78 + 0x64) = arg2[1];
+    *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
+    *(s32 *)(sysWork + 0x868) = modelGetMappedJointMtx(*(void **)(p + 0x10C), *(void **)(p + 0x108), arg2[1]);
+    *(s32 *)(sysWork + 0x60) = arg2[0];
+    *(s32 *)(sysWork + 0x64) = arg2[1];
     taskSendList(0x10, 0x800, 1);
     return arg2 + 2;
 }
@@ -1040,7 +1040,7 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
     extern u8 *psAddGeneratorAppSRT_begin(u8 *, s32);
     extern void psSetUserFunc(u8 *, u32);
     extern void PSMTXMultVecSR(u8 *, f32 *, f32 *);
-    extern u32 lbl_8019A858[];
+    extern u32 parUserFuncs[];
     u8 *mtx;
     s32 n;
     u8 *appGen;
@@ -1050,7 +1050,7 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
     u8 *srt;
     u32 *p = args + 1;
     s32 event;
-    if ((*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x18) != 0x18) {
+    if ((*(u32 *)((u8 *)dbgOptions + 4) & 0x18) != 0x18) {
         SKIP_GENERATOR_ARGS(p, type);
         return p;
     }
@@ -1121,7 +1121,7 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
                     n = 7;
                     break;
                 }
-                psSetUserFunc(gen, lbl_8019A858[p[n]]);
+                psSetUserFunc(gen, parUserFuncs[p[n]]);
             }
         }
         n = 0;
@@ -1133,9 +1133,9 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
         case 12:
         case 13:
             if (sub == 2) {
-                *(u8 **)(lbl_801A8D78 + 0x864) = gen;
-                *(s32 *)(lbl_801A8D78 + 0x60) = p[0];
-                *(s32 *)(lbl_801A8D78 + 0x64) = sub;
+                *(u8 **)(sysWork + 0x864) = gen;
+                *(s32 *)(sysWork + 0x60) = p[0];
+                *(s32 *)(sysWork + 0x64) = sub;
                 taskSendList(0x10, 0x800, 1);
             }
             break;
@@ -1147,10 +1147,10 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
             event = n;
             event += sub;
             *(u16 *)(gen + 0x14) = 0;
-            *(u8 **)(lbl_801A8D78 + 0x864) = gen;
-            *(s32 *)(lbl_801A8D78 + 0x60) = p[0];
-            *(s32 *)(lbl_801A8D78 + 0x64) = event + 4;
-            *(s32 *)(lbl_801A8D78 + 0x68) = p[4];
+            *(u8 **)(sysWork + 0x864) = gen;
+            *(s32 *)(sysWork + 0x60) = p[0];
+            *(s32 *)(sysWork + 0x64) = event + 4;
+            *(s32 *)(sysWork + 0x68) = p[4];
             taskSendList(0x10, 0x800, 1);
             break;
         }
@@ -1199,11 +1199,11 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
         case 11:
         case 14:
             if (sub == 1 || sub == 2) {
-                *(u8 **)(lbl_801A8D78 + 0x864) = appGen;
-                *(u8 **)(lbl_801A8D78 + 0x868) = srt;
-                *(u8 **)(lbl_801A8D78 + 0x86C) = mtx;
-                *(s32 *)(lbl_801A8D78 + 0x60) = p[0];
-                *(s32 *)(lbl_801A8D78 + 0x64) = sub;
+                *(u8 **)(sysWork + 0x864) = appGen;
+                *(u8 **)(sysWork + 0x868) = srt;
+                *(u8 **)(sysWork + 0x86C) = mtx;
+                *(s32 *)(sysWork + 0x60) = p[0];
+                *(s32 *)(sysWork + 0x64) = sub;
                 taskSendList(0x10, 0x800, 1);
             }
             break;
@@ -1213,12 +1213,12 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
             event = n;
             event += sub;
             *(u16 *)(appGen + 0x14) = 0;
-            *(u8 **)(lbl_801A8D78 + 0x864) = appGen;
-            *(u8 **)(lbl_801A8D78 + 0x868) = srt;
-            *(u8 **)(lbl_801A8D78 + 0x86C) = mtx;
-            *(s32 *)(lbl_801A8D78 + 0x60) = p[0];
-            *(s32 *)(lbl_801A8D78 + 0x64) = event + 4;
-            *(s32 *)(lbl_801A8D78 + 0x68) = p[4];
+            *(u8 **)(sysWork + 0x864) = appGen;
+            *(u8 **)(sysWork + 0x868) = srt;
+            *(u8 **)(sysWork + 0x86C) = mtx;
+            *(s32 *)(sysWork + 0x60) = p[0];
+            *(s32 *)(sysWork + 0x64) = event + 4;
+            *(s32 *)(sysWork + 0x68) = p[4];
             taskSendList(0x10, 0x800, 1);
             break;
         }
@@ -1242,26 +1242,26 @@ s32 *fxSendJointDir(s32 a, u8 *arg1, s32 *arg2) {
         y = arg2[3] * 16;
     }
     vecFromPolarX(sp, -(arg2[2] * 16 - 0x8000), y + 0x4000);
-    PSMTXMultVecSR(r31, sp, lbl_801A8D78 + 0xF60);
-    *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
-    *(f32 *)(lbl_801A8D78 + 0x460) = *(f32 *)&arg2[4];
+    PSMTXMultVecSR(r31, sp, sysWork + 0xF60);
+    *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
+    *(s32 *)(sysWork + 0x60) = arg2[0];
+    *(f32 *)(sysWork + 0x460) = *(f32 *)&arg2[4];
     taskSendList(0x10, 0x800, 1);
     return arg2 + 5;
 }
 
 s32 *fxSendJointFour(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
-    *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
-    *(s32 *)(lbl_801A8D78 + 0x64) = arg2[1];
-    *(s32 *)(lbl_801A8D78 + 0x68) = arg2[2];
-    *(s32 *)(lbl_801A8D78 + 0x6C) = arg2[3];
-    *(s32 *)(lbl_801A8D78 + 0x70) = arg2[4];
-    *(f32 *)(lbl_801A8D78 + 0x464) = *(f32 *)&arg2[1];
-    *(f32 *)(lbl_801A8D78 + 0x468) = *(f32 *)&arg2[2];
-    *(f32 *)(lbl_801A8D78 + 0x46C) = *(f32 *)&arg2[3];
-    *(f32 *)(lbl_801A8D78 + 0x470) = *(f32 *)&arg2[4];
+    *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
+    *(s32 *)(sysWork + 0x60) = arg2[0];
+    *(s32 *)(sysWork + 0x64) = arg2[1];
+    *(s32 *)(sysWork + 0x68) = arg2[2];
+    *(s32 *)(sysWork + 0x6C) = arg2[3];
+    *(s32 *)(sysWork + 0x70) = arg2[4];
+    *(f32 *)(sysWork + 0x464) = *(f32 *)&arg2[1];
+    *(f32 *)(sysWork + 0x468) = *(f32 *)&arg2[2];
+    *(f32 *)(sysWork + 0x46C) = *(f32 *)&arg2[3];
+    *(f32 *)(sysWork + 0x470) = *(f32 *)&arg2[4];
     taskSendList(0x10, 0x800, 1);
     return arg2 + 5;
 }
@@ -1272,7 +1272,7 @@ void *fxStartTrailParticle(void *unused, char *arg0, s32 *arg1) {
     s32 *p = arg1 + 1;
     u8 *r;
 
-    if ((*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x18) != 0x18) {
+    if ((*(u32 *)((u8 *)dbgOptions + 4) & 0x18) != 0x18) {
         switch (kind) {
         case 0: p = (s32 *)((u8 *)p + 0x20); break;
         case 1: p = (s32 *)((u8 *)p + 0x2C); break;
@@ -1306,17 +1306,17 @@ void *fxStartTrailParticle(void *unused, char *arg0, s32 *arg1) {
 
 s32 *fxSendJointThreeVec(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
-    *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
-    *(s32 *)(lbl_801A8D78 + 0x64) = arg2[1];
-    *(s32 *)(lbl_801A8D78 + 0x68) = arg2[2];
-    *(s32 *)(lbl_801A8D78 + 0x6C) = arg2[3];
-    *(f32 *)(lbl_801A8D78 + 0x464) = *(f32 *)&arg2[1];
-    *(f32 *)(lbl_801A8D78 + 0x468) = *(f32 *)&arg2[2];
-    *(f32 *)(lbl_801A8D78 + 0x46C) = *(f32 *)&arg2[3];
-    *(f32 *)(lbl_801A8D78 + 0xF60) = *(f32 *)&arg2[4];
-    *(f32 *)(lbl_801A8D78 + 0xF64) = *(f32 *)&arg2[5];
-    *(f32 *)(lbl_801A8D78 + 0xF68) = *(f32 *)&arg2[6];
+    *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
+    *(s32 *)(sysWork + 0x60) = arg2[0];
+    *(s32 *)(sysWork + 0x64) = arg2[1];
+    *(s32 *)(sysWork + 0x68) = arg2[2];
+    *(s32 *)(sysWork + 0x6C) = arg2[3];
+    *(f32 *)(sysWork + 0x464) = *(f32 *)&arg2[1];
+    *(f32 *)(sysWork + 0x468) = *(f32 *)&arg2[2];
+    *(f32 *)(sysWork + 0x46C) = *(f32 *)&arg2[3];
+    *(f32 *)(sysWork + 0xF60) = *(f32 *)&arg2[4];
+    *(f32 *)(sysWork + 0xF64) = *(f32 *)&arg2[5];
+    *(f32 *)(sysWork + 0xF68) = *(f32 *)&arg2[6];
     taskSendList(0x10, 0x800, 1);
     return arg2 + 7;
 }
@@ -1335,21 +1335,21 @@ s32 *fxSendJointDirThree(s32 a, u8 *arg1, s32 *arg2) {
         y = arg2[3] * 16;
     }
     vecFromPolarX(sp, -(arg2[2] * 16 - 0x8000), y + 0x4000);
-    PSMTXMultVecSR(r31, sp, lbl_801A8D78 + 0xF60);
-    *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
-    *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
-    *(s32 *)(lbl_801A8D78 + 0x64) = arg2[4];
-    *(s32 *)(lbl_801A8D78 + 0x68) = arg2[5];
-    *(s32 *)(lbl_801A8D78 + 0x6C) = arg2[6];
-    *(f32 *)(lbl_801A8D78 + 0x464) = *(f32 *)&arg2[4];
-    *(f32 *)(lbl_801A8D78 + 0x468) = *(f32 *)&arg2[5];
-    *(f32 *)(lbl_801A8D78 + 0x46C) = *(f32 *)&arg2[6];
+    PSMTXMultVecSR(r31, sp, sysWork + 0xF60);
+    *(s32 *)(sysWork + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
+    *(s32 *)(sysWork + 0x60) = arg2[0];
+    *(s32 *)(sysWork + 0x64) = arg2[4];
+    *(s32 *)(sysWork + 0x68) = arg2[5];
+    *(s32 *)(sysWork + 0x6C) = arg2[6];
+    *(f32 *)(sysWork + 0x464) = *(f32 *)&arg2[4];
+    *(f32 *)(sysWork + 0x468) = *(f32 *)&arg2[5];
+    *(f32 *)(sysWork + 0x46C) = *(f32 *)&arg2[6];
     taskSendList(0x10, 0x800, 1);
     return arg2 + 7;
 }
 
 s32 *fxSendChildJoint(s32 a, s32 b, s32 *args) {
-    EffParams *params = (EffParams *)lbl_801A8D78;
+    EffParams *params = (EffParams *)sysWork;
     f32 *arg = (f32 *)&args[1];
     F7Src *src = params->p[4];
     s32 *node = params->p[2];
@@ -1379,7 +1379,7 @@ char *fxSendChildValues(s32 a0, s32 a1, char *arg2) {
     char *r29;
     s32 r28;
     char *t;
-    p = (char *)lbl_801A8D78;
+    p = (char *)sysWork;
     r29 = *(char **)(p + 0x86C);
     r28 = *(s32 *)(p + 0x870);
     r30 = *(char **)(p + 0x868);
@@ -1400,8 +1400,8 @@ char *fxSendChildValues(s32 a0, s32 a1, char *arg2) {
     } else {
         *(s32 *)(p + 0x54) = *(s32 *)(r30 + 0x14) + 1;
     }
-    *(u32 *)((char *)lbl_801A8D78 + 0x58) = *(u32 *)(arg2 - 4) >> 16;
-    *(char **)((char *)lbl_801A8D78 + 0x860) = r29;
+    *(u32 *)((char *)sysWork + 0x58) = *(u32 *)(arg2 - 4) >> 16;
+    *(char **)((char *)sysWork + 0x860) = r29;
     taskSendList(0x10, 0x800, 1);
     return arg2 + 0xC;
 }

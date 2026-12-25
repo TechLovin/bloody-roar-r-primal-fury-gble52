@@ -59,7 +59,7 @@ void HSD_InitComponent(void) {
     static const struct Color black = { 0, 0, 0, 0 };
     extern s32 lbl_801F9A68[];
     extern struct Base *lbl_801FF1A4;
-    extern s32 lbl_801FFF74;
+    extern s32 hsdInitDone;
     void HSD_OSInit();
     void HSD_VIInit(void *, s32, s32, s32);
     void HSD_GXInit(void);
@@ -85,15 +85,15 @@ void HSD_InitComponent(void) {
     HSD_IDSetup();
     VIWaitForRetrace();
     HSD_ObjInit();
-    lbl_801FFF74 = 1;
+    hsdInitDone = 1;
 }
 
 void HSD_GXSetFifoObj(s32 arg0) {
     extern s32 lbl_801F9A74[];
-    extern s32 lbl_801FF1AC;
-    extern s32 lbl_801FFF6C;
-    lbl_801F9A74[3] = lbl_801FF1AC;
-    lbl_801FFF6C = arg0;
+    extern s32 hsdFifoSize;
+    extern s32 hsdFifoObj;
+    lbl_801F9A74[3] = hsdFifoSize;
+    hsdFifoObj = arg0;
 }
 
 void HSD_DVDInit(void) {
@@ -166,7 +166,7 @@ u32 HSD_AllocateFifo(s32 arg0) {
     return ret;
 }
 
-extern u8 lbl_801FAEA0[];
+extern u8 HSD_VIData[];
 extern s32 lbl_801FF1BC;
 extern f32 lbl_80201C3C;
 extern f32 lbl_80201C40;
@@ -196,7 +196,7 @@ void HSD_GXInit(void) {
 }
 
 extern St801F9A68 lbl_801F9A68;
-extern s32 lbl_801FF1A0, lbl_801FF1B4, lbl_801FF1B8, lbl_801FF3B0, lbl_801FFF60, lbl_801FFF64;
+extern s32 hsdHeap, hsdHeapMaxNum, hsdAudioHeapSize, hsdAudioHeap, hsdHeapStart, hsdHeapEnd;
 extern s32 OSGetArenaLo(void);
 extern s32 OSGetArenaHi(void);
 extern void OSSetArenaLo(s32);
@@ -212,24 +212,24 @@ void HSD_OSInit(void) {
     hi = OSGetArenaHi();
     g[3] = OSGetPhysicalMemSize();
     g[4] = g[3] - OSGetArenaHi() + OSGetArenaLo() - g[5] - g[6];
-    a = OSInitAlloc(lo, hi, lbl_801FF1B4);
+    a = OSInitAlloc(lo, hi, hsdHeapMaxNum);
     OSSetArenaLo(a);
     a = (a + 0x1F) & ~0x1F;
     b = hi & ~0x1F;
-    lbl_801FF3B0 = OSCreateHeap(a, a + lbl_801FF1B8);
-    a += lbl_801FF1B8;
-    lbl_801FFF60 = a;
-    lbl_801FFF64 = b;
-    lbl_801FF1A0 = OSCreateHeap(a, b);
-    OSSetCurrentHeap(lbl_801FF1A0);
+    hsdAudioHeap = OSCreateHeap(a, a + hsdAudioHeapSize);
+    a += hsdAudioHeapSize;
+    hsdHeapStart = a;
+    hsdHeapEnd = b;
+    hsdHeap = OSCreateHeap(a, b);
+    OSSetCurrentHeap(hsdHeap);
     g[7] = b - a;
     HSD_ObjSetHeap(b - a, 0);
     OSSetArenaLo(b);
 }
 
 s32 HSD_GetHeap(void) {
-    extern s32 lbl_801FF1A0;
-    return lbl_801FF1A0;
+    extern s32 hsdHeap;
+    return hsdHeap;
 }
 
 void *hsdGetMemReport(void) {
@@ -240,46 +240,46 @@ void *hsdGetMemReport(void) {
 #pragma push
 #pragma dont_inline off
 s32 HSD_GetCurrentRenderPass(void) {
-    extern s32 lbl_801FFF68;
-    return lbl_801FFF68;
+    extern s32 hsdRenderPass;
+    return hsdRenderPass;
 }
 #pragma pop
 
-extern s32 lbl_801FFF68;
-extern s32 lbl_801FFF70;
-extern s32 lbl_801FFF7C;
-extern s32 lbl_801FF1A8;
-extern u8 lbl_801FAEA0[];
+extern s32 hsdRenderPass;
+extern s32 hsdPixelFormat;
+extern s32 hsdInvalidateFlags;
+extern s32 hsdZFormat;
+extern u8 HSD_VIData[];
 extern void GXSetPixelFmt(s32, s32);
 extern void GXSetFieldMode(u8, u32);
 extern void GXInvalidateVtxCache(void);
 extern void GXInvalidateTexAll(void);
 void HSD_StartRender(s32 arg0) {
-    extern s32 lbl_801FFF68;
-    St801FAEA0 *s = (St801FAEA0 *)lbl_801FAEA0;
-    lbl_801FFF68 = arg0;
+    extern s32 hsdRenderPass;
+    St801FAEA0 *s = (St801FAEA0 *)HSD_VIData;
+    hsdRenderPass = arg0;
     if (s->f19 != 0) {
-        GXSetPixelFmt(2, lbl_801FF1A8);
+        GXSetPixelFmt(2, hsdZFormat);
     } else {
-        GXSetPixelFmt(lbl_801FFF70, 0);
+        GXSetPixelFmt(hsdPixelFormat, 0);
     }
     GXSetFieldMode(s->f18, s->f8 < s->f10);
-    if (lbl_801FFF7C != 0) {
-        if (lbl_801FFF7C & 1) {
+    if (hsdInvalidateFlags != 0) {
+        if (hsdInvalidateFlags & 1) {
             GXInvalidateVtxCache();
         }
-        if (lbl_801FFF7C & 2) {
+        if (hsdInvalidateFlags & 2) {
             GXInvalidateTexAll();
         }
-        lbl_801FFF7C = 0;
+        hsdInvalidateFlags = 0;
     }
 }
 
 #pragma push
 #pragma optimization_level 0
 void hsdEndRender(void) {
-    extern s32 lbl_801FFF68;
-    switch (lbl_801FFF68) {
+    extern s32 hsdRenderPass;
+    switch (hsdRenderPass) {
     case 3:
         break;
     }
@@ -287,8 +287,8 @@ void hsdEndRender(void) {
 #pragma pop
 
 void hsdInvalidateCache(s32 arg0) {
-    extern s32 lbl_801FFF7C;
-    lbl_801FFF7C |= arg0;
+    extern s32 hsdInvalidateFlags;
+    hsdInvalidateFlags |= arg0;
 }
 
 void HSD_ObjInit(void) {
@@ -344,16 +344,16 @@ void HSD_ObjDumpStat(void) {
 
 s32 HSD_SetInitParameter(s32 kind, ...) {
     extern void OSReport(const char *, ...);
-    extern s32 lbl_801FFF74, lbl_801FFF78;
+    extern s32 hsdInitDone, hsdInitWarned;
     extern char lbl_801A6BA4[];
-    extern s32 lbl_801FF1A4, lbl_801FF1AC, lbl_801FF1B0, lbl_801FF1B4, lbl_801FF1B8;
+    extern s32 lbl_801FF1A4, hsdFifoSize, lbl_801FF1B0, hsdHeapMaxNum, hsdAudioHeapSize;
     va_list args;
     s32 ret = 0;
     u32 v;
-    if (lbl_801FFF74 != 0) {
-        if (lbl_801FFF78 == 0) {
+    if (hsdInitDone != 0) {
+        if (hsdInitWarned == 0) {
             OSReport(lbl_801A6BA4);
-            lbl_801FFF78 = 1;
+            hsdInitWarned = 1;
         }
         return 0;
     }
@@ -361,7 +361,7 @@ s32 HSD_SetInitParameter(s32 kind, ...) {
     switch (kind) {
     case 0:
         v = va_arg(args, u32);
-        if (v != 0) { lbl_801FF1AC = v; ret = 1; }
+        if (v != 0) { hsdFifoSize = v; ret = 1; }
         break;
     case 1:
         v = va_arg(args, u32);
@@ -369,11 +369,11 @@ s32 HSD_SetInitParameter(s32 kind, ...) {
         break;
     case 2:
         v = va_arg(args, u32);
-        if (v != 0) { lbl_801FF1B4 = v; ret = 1; }
+        if (v != 0) { hsdHeapMaxNum = v; ret = 1; }
         break;
     case 3:
         v = va_arg(args, u32);
-        if (v != 0) { lbl_801FF1B8 = v; ret = 1; }
+        if (v != 0) { hsdAudioHeapSize = v; ret = 1; }
         break;
     case 4:
         v = va_arg(args, u32);

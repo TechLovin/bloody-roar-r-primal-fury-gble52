@@ -2,9 +2,9 @@
 #include "common.h"
 #include "dolphin/os.h"
 
-u32 lbl_801AD420[624 + 1];
-extern s32 lbl_801FEB88;
-extern u32 *lbl_801FF690;
+u32 mtState[624 + 1];
+extern s32 mtLeft;
+extern u32 *mtNext;
 
 /* Mersenne Twister (MT19937), after Shawn Cokus' implementation */
 #define MT_N 624
@@ -20,11 +20,11 @@ u32 reloadMT(void);
 static inline u32 randomMT(void) {
     u32 y;
 
-    if (--lbl_801FEB88 < 0) {
+    if (--mtLeft < 0) {
         return reloadMT();
     }
 
-    y = *lbl_801FF690++;
+    y = *mtNext++;
     y ^= (y >> 11);
     y ^= (y << 7) & 0x9D2C5680U;
     y ^= (y << 15) & 0xEFC60000U;
@@ -33,10 +33,10 @@ static inline u32 randomMT(void) {
 
 static inline void seedMT(u32 seed) {
     register u32 x = (seed | 1U) & 0xFFFFFFFFU;
-    register u32 *s = lbl_801AD420;
+    register u32 *s = mtState;
     register int j;
 
-    for (lbl_801FEB88 = 0, *s++ = x, j = MT_N; --j; *s++ = (x *= 69069U) & 0xFFFFFFFFU) {
+    for (mtLeft = 0, *s++ = x, j = MT_N; --j; *s++ = (x *= 69069U) & 0xFFFFFFFFU) {
     }
 }
 
@@ -46,28 +46,28 @@ static inline void OSs16tof32(s16 *in, volatile f32 *out) {
 }
 
 u32 reloadMT(void) {
-    register u32 *p0 = lbl_801AD420;
-    register u32 *p2 = lbl_801AD420 + 2;
-    register u32 *pM = lbl_801AD420 + MT_M;
+    register u32 *p0 = mtState;
+    register u32 *p2 = mtState + 2;
+    register u32 *pM = mtState + MT_M;
     register u32 s0, s1;
     register int j;
 
-    if (lbl_801FEB88 < -1) {
+    if (mtLeft < -1) {
         seedMT(4357U);
     }
 
-    lbl_801FEB88 = MT_N - 1;
-    lbl_801FF690 = lbl_801AD420 + 1;
+    mtLeft = MT_N - 1;
+    mtNext = mtState + 1;
 
-    for (s0 = lbl_801AD420[0], s1 = lbl_801AD420[1], j = MT_N - MT_M + 1; --j; s0 = s1, s1 = *p2++) {
+    for (s0 = mtState[0], s1 = mtState[1], j = MT_N - MT_M + 1; --j; s0 = s1, s1 = *p2++) {
         *p0++ = *pM++ ^ (MT_MIXBITS(s0, s1) >> 1) ^ (MT_LOBIT(s1) ? MT_K : 0U);
     }
 
-    for (pM = lbl_801AD420, j = MT_M; --j; s0 = s1, s1 = *p2++) {
+    for (pM = mtState, j = MT_M; --j; s0 = s1, s1 = *p2++) {
         *p0++ = *pM++ ^ (MT_MIXBITS(s0, s1) >> 1) ^ (MT_LOBIT(s1) ? MT_K : 0U);
     }
 
-    s1 = lbl_801AD420[0];
+    s1 = mtState[0];
     *p0 = *pM ^ (MT_MIXBITS(s0, s1) >> 1) ^ (MT_LOBIT(s1) ? MT_K : 0U);
     s1 ^= (s1 >> 11);
     s1 ^= (s1 << 7) & 0x9D2C5680U;
@@ -79,7 +79,7 @@ extern f32 sin(f32);
 extern int rand(void);
 extern s32 randGet(void);
 extern s32 HSD_Rand(void);
-extern f32 *lbl_801FF46C;
+extern f32 *sinTable;
 
 #pragma push
 #pragma global_optimizer off
@@ -111,7 +111,7 @@ void viewSpeedTest(void) {
     sum = 0.0f;
     start = OSTicksToMicroseconds(OSGetTick());
     for (i = 0; i < 5000; i++) {
-        v = lbl_801FF46C[(u16)(i + 2) >> 2];
+        v = sinTable[(u16)(i + 2) >> 2];
         sum += v;
     }
     start = OSTicksToMicroseconds(OSGetTick()) - start;
@@ -119,7 +119,7 @@ void viewSpeedTest(void) {
     sum = 0.0f;
     start = OSTicksToMicroseconds(OSGetTick());
     for (i = 0; i < 10000; i++) {
-        v = lbl_801FF46C[(u16)(i + 2) >> 2];
+        v = sinTable[(u16)(i + 2) >> 2];
         sum += v;
     }
     start = OSTicksToMicroseconds(OSGetTick()) - start;

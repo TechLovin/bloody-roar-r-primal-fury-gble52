@@ -1,7 +1,7 @@
 /* 0x800915B8-0x80096184. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
 
-extern u8 lbl_80200009;
+extern u8 gobjKindJObj;
 extern f32 PSVECMag(void *);
 typedef struct { f32 x, y, z; } V3_92294;
 
@@ -101,8 +101,8 @@ s32 fightTestRun(u32 arg0);
 int OSDisableInterrupts();
 int OSRestoreInterrupts();
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
-extern GSt lbl_801AAFF8;
-extern u8 lbl_8020000A;
+extern GSt gameWork;
+extern u8 gobjKindLObj;
 extern void lightGXProc(void *, u32);
 extern s32 lightLoad(void *, s32, s32);
 extern s32 HSD_LObjLoadDesc(void *);
@@ -110,11 +110,11 @@ extern s32 GObj_Create(s32, s32, s32);
 extern void gobjSetObj(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern s32 txgLoad(s32, s32);
-extern u32 lbl_801A8C34[];
+extern u32 padAll[];
 extern void *assetLoad(s32, s32);
 extern void strcpy(void *, u32 *);
 extern void HSD_JObjWalkTree(void *, void *, int);
-extern char lbl_801A8760[];
+extern char mainHeap[];
 extern int heapAlloc();
 typedef struct ObjA3 {
     u8 pad0[2];
@@ -137,8 +137,8 @@ typedef struct SysWork {
     s32 unk50;
     s32 unk54;
 } SysWork;
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA1F8[];
+extern s16 optionData[];
+extern s16 pauseState[];
 extern void PSMTXIdentity(void *);
 extern void __assert(void *, int, void *);
 extern void HSD_JObjSetupMatrixSub(void *);
@@ -192,7 +192,7 @@ typedef struct Obj14 {
     u8 pad3C[4];
 } Obj14;
 s32 mathAtan2(f32 x, f32 y);
-extern s16 lbl_801AA188[];
+extern s16 dbgOptions[];
 void frameLoopBegin(void);
 void frameLoopEnd(void);
 u8 frameWait(void);
@@ -256,15 +256,15 @@ s32 txgLoad(s32 arg0, s32 arg1);
 s32 texGetSize(u32 fmt, s32 w, s32 h);
 void texPrintInfo(s32 *a, s16 b, s16 c, s16 d, s32 e);
 void texDrawPreview(u32 **arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern s16 lbl_801AA12C[];
-extern s16 lbl_801AA188[];
+extern s16 optionData[];
+extern s16 dbgOptions[];
 void gameApplyOptions(u8 *arg0);
 void gameApplyDebugMenu(u8 *arg0);
 void gamePreload(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
 extern void fightCreate(void);
 extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
 extern void fightCreate();
-extern u8 lbl_801A8C74[];
+extern u8 padStates[];
 extern s32 taskSendAll(s32);
 void fightCreate(void);
 extern void fadeStart(s16, u16);
@@ -295,9 +295,9 @@ void HSD_CObjSetPerspective(s32, f32, f32);
 extern void *HSD_CObjGetInvViewingMtxPtr(s32);
 extern s32 menuAdjustValue(s16 *, s16, s16, s32);
 extern void *assetLoad(s32, s32);
-extern u8 lbl_80200009;
-extern u8 lbl_8020000A;
-extern u8 lbl_8020000B;
+extern u8 gobjKindJObj;
+extern u8 gobjKindLObj;
+extern u8 gobjKindCObj;
 void camGXProc(u8 *);
 extern void lightGXProc(void *, u32);
 extern void strcpy(void *, u32 *);
@@ -553,7 +553,7 @@ void viewCamGetUp(s32 arg0, void *arg1) {
 
 void viewCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
     typedef struct { f32 x, y, z; } V3f;
-    extern V3f lbl_80179D70;
+    extern V3f viewCamUp;
     f32 acosf(f32);
     void PSMTXRotAxisRad(void *, void *, f32);
     void PSMTXMultVec(void *, void *, void *);
@@ -566,7 +566,7 @@ void viewCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
     f32 mtx[3][4];
     V3f dir;
     V3f axis;
-    V3f up = lbl_80179D70;
+    V3f up = viewCamUp;
     V3f diff;
     f32 sp14[1];
     f32 angle;
@@ -729,20 +729,20 @@ static inline s32 debugCam_getHeading(s32 cobj) {
 }
 
 void viewCamUpdate(s32 arg0) {
-    extern s32 lbl_801FF680;
+    extern s32 viewPad;
     f32 acosf(f32);
     f32 PSVECDotProduct(void *, void *);
     void PSVECCrossProduct(void *, void *, void *);
     void HSD_CObjGetEyeVector(s32, void *);
     DebugCam *cam;
     s32 cobj;
-#define STICK_X (*(f32 *)(lbl_801A8C74 + 0xC))
-#define STICK_Y (*(f32 *)(lbl_801A8C74 + 0x10))
+#define STICK_X (*(f32 *)(padStates + 0xC))
+#define STICK_Y (*(f32 *)(padStates + 0x10))
     cam = *(DebugCam **)(arg0 + 0x2C);
     cobj = *(s32 *)(arg0 + 0x28);
-    if (lbl_801FF680 != -1 && lbl_801FF680 >= -1 && lbl_801FF680 < 4) {
-        if (*(u32 *)(lbl_801A8C74 + 0x28) & 1) cam->mode--;
-        if (*(u32 *)(lbl_801A8C74 + 0x28) & 2) cam->mode++;
+    if (viewPad != -1 && viewPad >= -1 && viewPad < 4) {
+        if (*(u32 *)(padStates + 0x28) & 1) cam->mode--;
+        if (*(u32 *)(padStates + 0x28) & 2) cam->mode++;
         if (cam->mode < 0) cam->mode = 6;
         if (cam->mode > 6) cam->mode = 0;
     }
@@ -751,7 +751,7 @@ void viewCamUpdate(s32 arg0) {
         break;
     case 1:
         viewCamOrbit((s32)cam, STICK_X, STICK_Y);
-        debugCam_dolly(cam, *(f32 *)(lbl_801A8C74 + 0x18) - *(f32 *)(lbl_801A8C74 + 0x14));
+        debugCam_dolly(cam, *(f32 *)(padStates + 0x18) - *(f32 *)(padStates + 0x14));
         break;
     case 2:
         debugCam_track(cam, STICK_X, STICK_Y);
@@ -818,9 +818,9 @@ void viewCamUpdate(s32 arg0) {
 }
 
 void viewCamFreeData(s32 arg0) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     void heapFree(void *, s32);
-    heapFree(lbl_801A8760, arg0);
+    heapFree(mainHeap, arg0);
 }
 
 static inline void setupCameraGObj(s32 obj, u8 kind, s32 cobj) {
@@ -875,9 +875,9 @@ void viewCamCreate(void) {
 
     obj = GObj_Create(0, 0, 0x80);
     cobj = createDebugCObj();
-    setupCameraGObj(obj, lbl_8020000B, cobj);
+    setupCameraGObj(obj, gobjKindCObj, cobj);
     HSD_GObj_SetupProc(obj, viewCamUpdate, 0);
-    cam = heapAlloc(lbl_801A8760, sizeof(DebugCam));
+    cam = heapAlloc(mainHeap, sizeof(DebugCam));
     GObj_InitUserData(obj, 0, viewCamFreeData, cam);
     cam->unk0 = 0;
     cam->mode = 0;
@@ -912,9 +912,9 @@ typedef struct HSD_LObjDesc {
 } HSD_LObjDesc;
 
 extern f32 lbl_801FEB10;
-HSD_WObjDesc lbl_80188F38 = { NULL, { 0.57f, 0.57f, 0.57f }, NULL };
-HSD_LObjDesc lbl_80188F4C = { NULL, NULL, 0xD, 0, { 255, 255, 255, 255 }, &lbl_80188F38, NULL, &lbl_801FEB10 };
-HSD_LObjDesc lbl_80188F68 = { NULL, &lbl_80188F4C, 0, 0, { 255, 0, 0, 255 }, NULL, NULL, NULL };
+HSD_WObjDesc viewLightPos = { NULL, { 0.57f, 0.57f, 0.57f }, NULL };
+HSD_LObjDesc viewLightDesc = { NULL, NULL, 0xD, 0, { 255, 255, 255, 255 }, &viewLightPos, NULL, &lbl_801FEB10 };
+HSD_LObjDesc viewAmbientDesc = { NULL, &viewLightDesc, 0, 0, { 255, 0, 0, 255 }, NULL, NULL, NULL };
 
 void viewLightCreate(void *arg0) {
     s32 pad[2];
@@ -928,13 +928,13 @@ void viewLightCreate(void *arg0) {
             r = lightLoad(arg0, i, 0);
             if (r == 0) break;
             h = GObj_Create(0x6000, 10, 0x80);
-            gobjSetObj(h, lbl_8020000A, r);
+            gobjSetObj(h, gobjKindLObj, r);
             GObj_SetupGXLink(h, (void *)lightGXProc, 0, 0x80);
         }
     } else {
         h2 = GObj_Create(0x6000, 10, 0x80);
-        s = HSD_LObjLoadDesc(&lbl_80188F68);
-        gobjSetObj(h2, lbl_8020000A, s);
+        s = HSD_LObjLoadDesc(&viewAmbientDesc);
+        gobjSetObj(h2, gobjKindLObj, s);
         GObj_SetupGXLink(h2, (void *)lightGXProc, 0, 0x80);
     }
 }
@@ -946,9 +946,9 @@ void viewLightFree(void) {
 
 void viewModelFreeData(u8 *arg0) {
     if (*(u32 *)(arg0 + 0x34) != 0) {
-        heapFree(lbl_801A8760, *(u32 *)(arg0 + 0x34));
+        heapFree(mainHeap, *(u32 *)(arg0 + 0x34));
     }
-    heapFree(lbl_801A8760, (s32)arg0);
+    heapFree(mainHeap, (s32)arg0);
 }
 
 extern void motDebugPrint(void *);
@@ -957,7 +957,7 @@ void viewModelUpdate(F92E04 *self) {
     F92E04B *b = self->b;
     f32 f, x;
     s32 k[2];
-    if (lbl_801AA1F8[0] == 0) {
+    if (pauseState[0] == 0) {
         f = b->f28;
         if (a == NULL) {
             __assert(&lbl_801FEAF8, 0x40F, &lbl_801FEB00);
@@ -1038,7 +1038,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
         obj[0] |= 0x20;
         *(s32 *)((char *)obj + 0x2C) = GObj_Create(0x8000, 0x1E, 0x80);
         r = *(s32 *)((char *)obj + 0x2C);
-        gobjSetObj(r, lbl_80200009, (s32)p);
+        gobjSetObj(r, gobjKindJObj, (s32)p);
         GObj_SetupGXLink(r, (void *)HSD_GObj_JObjCallback, 0x14, 0x80);
         HSD_GObj_SetupProc(r, (void *)viewModelUpdate, 0);
         switch (arg2) {
@@ -1051,7 +1051,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
             }
             break;
         }
-        w = (F92E04B *)heapAlloc(lbl_801A8760, 0x38);
+        w = (F92E04B *)heapAlloc(mainHeap, 0x38);
         GObj_InitUserData((void *)r, 1, (void *)viewModelFreeData, w);
         w->f30 = obj;
         w->f34 = NULL;
@@ -1071,7 +1071,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
             break;
         }
         case 1:
-            assetMakePath(name, 3, lbl_801AA188[0x2F], 0, 0, &lbl_801FEB1C);
+            assetMakePath(name, 3, dbgOptions[0x2F], 0, 0, &lbl_801FEB1C);
             q = (u32 *)assetLoad((s32)name, 0x800);
             if (q != NULL) motSetBank((Obj14 *)w->f34, 4, 0, q[0x30 / 4]);
             q = (u32 *)assetLoad((s32)"chr/cmn/0000.mot", 0x800);
@@ -1098,35 +1098,35 @@ void viewLoad(void) {
     extern void assetMakePath(void *, s32, s32, s32, s32, void *);
     extern void viewModelLoad(void *, s32, s32);
     extern void viewLightCreate(void *, s32, s32);
-    extern s16 lbl_801AA188[];
+    extern s16 dbgOptions[];
     extern s32 lbl_801AD410[];
     extern u8 lbl_801FEB24;
-    extern s32 lbl_801FF680;
+    extern s32 viewPad;
     u8 sp8[0x100];
 
     lbl_801AD410[0] = 0;
     lbl_801AD410[1] = 0;
     lbl_801AD410[2] = 0;
-    switch (lbl_801FF680) {
+    switch (viewPad) {
     case 0:
-        assetMakePath(sp8, lbl_801AA188[0x56 / 2], lbl_801AA188[0x58 / 2], lbl_801AA188[0x5C / 2], lbl_801AA188[0x5A / 2], &lbl_801FEB24);
+        assetMakePath(sp8, dbgOptions[0x56 / 2], dbgOptions[0x58 / 2], dbgOptions[0x5C / 2], dbgOptions[0x5A / 2], &lbl_801FEB24);
         viewModelLoad(sp8, -1, 0);
         viewLightCreate(sp8, -1, 0);
         break;
     case 1:
-        assetMakePath(sp8, lbl_801AA188[0x56 / 2], lbl_801AA188[0x58 / 2], lbl_801AA188[0x5C / 2], lbl_801AA188[0x5A / 2], &lbl_801FEB24);
+        assetMakePath(sp8, dbgOptions[0x56 / 2], dbgOptions[0x58 / 2], dbgOptions[0x5C / 2], dbgOptions[0x5A / 2], &lbl_801FEB24);
         viewModelLoad(sp8, -1, 1);
         viewLightCreate(sp8, -1, 0);
         break;
     case 2:
-        assetMakePath(sp8, 1, lbl_801AA188[0x36 / 2], lbl_801AA188[0x3E / 2], 0, &lbl_801FEB24);
+        assetMakePath(sp8, 1, dbgOptions[0x36 / 2], dbgOptions[0x3E / 2], 0, &lbl_801FEB24);
         viewModelLoad(sp8, -1, 0);
         viewLightCreate(sp8, -1, 0);
-        assetMakePath(sp8, 1, lbl_801AA188[0x38 / 2], lbl_801AA188[0x40 / 2], 0, &lbl_801FEB24);
+        assetMakePath(sp8, 1, dbgOptions[0x38 / 2], dbgOptions[0x40 / 2], 0, &lbl_801FEB24);
         viewModelLoad(sp8, -1, 0);
-        assetMakePath(sp8, 1, lbl_801AA188[0x3A / 2], lbl_801AA188[0x42 / 2], 0, &lbl_801FEB24);
+        assetMakePath(sp8, 1, dbgOptions[0x3A / 2], dbgOptions[0x42 / 2], 0, &lbl_801FEB24);
         viewModelLoad(sp8, -1, 0);
-        assetMakePath(sp8, 1, lbl_801AA188[0x3C / 2], lbl_801AA188[0x44 / 2], 0, &lbl_801FEB24);
+        assetMakePath(sp8, 1, dbgOptions[0x3C / 2], dbgOptions[0x44 / 2], 0, &lbl_801FEB24);
         viewModelLoad(sp8, -1, 0);
         break;
     case -1:
@@ -1285,17 +1285,17 @@ static inline void getSlotValue(ModelSlot *slot, s32 mode, f32 *value) {
 
 static inline void adjustModelSlot(Obj94B6C *menu, Model *model, f32 *value, f32 *step, s32 axis) {
     if (menu->fC0 >= 0) {
-        if (lbl_801A8C34[10] & 0x100) {
+        if (padAll[10] & 0x100) {
             model->slots[menu->fC0].flags ^= 5;
         }
-        if (lbl_801A8C34[10] & 0x200) {
+        if (padAll[10] & 0x200) {
             model->slots[menu->fC0].flags ^= 2;
         }
-        if (lbl_801A8C34[8] & 0x80000) {
+        if (padAll[8] & 0x80000) {
             value[axis] += step[menu->fC2];
             viewPartSet((f32 *)&model->slots[menu->fC0], menu->fC2, value);
         }
-        if (lbl_801A8C34[8] & 0x40000) {
+        if (padAll[8] & 0x40000) {
             value[axis] -= step[menu->fC2];
             viewPartSet((f32 *)&model->slots[menu->fC0], menu->fC2, value);
         }
@@ -1303,8 +1303,8 @@ static inline void adjustModelSlot(Obj94B6C *menu, Model *model, f32 *value, f32
 }
 
 s32 viewMenuModel(void *arg0, u16 arg1) {
-    extern s16 lbl_801AA188[];
-    extern s32 lbl_801FF680;
+    extern s16 dbgOptions[];
+    extern s32 viewPad;
     extern char lbl_801FEB24, lbl_801FEB2C, lbl_801FEB34, lbl_801FEB3C, lbl_801FEB44, lbl_801FEB4C, lbl_801FEB54;
     extern char lbl_801FEB58, lbl_801FEB5C, lbl_801FEB60, lbl_801FEB64, lbl_801FEB6C, lbl_801FEB70, lbl_801FEB78;
     extern void *HSD_JObjGetDObj(EObj *);
@@ -1347,7 +1347,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         dbgPrintf("<MODEL MENU>\n");
         break;
     case 1:
-        if (!(lbl_801A8C34[9] & 0xF)) {
+        if (!(padAll[9] & 0xF)) {
             if (menuAdjustValue(&menu->fBE, 0, modelGetCount() - 1, 1) != 0) {
                 Model *next = (Model *)modelGetNth(menu->fBE);
                 if (next->count <= 0) {
@@ -1365,24 +1365,24 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
                     setCameraTarget(cam, eobj_getMtx(jobj));
                 }
             }
-            switch (lbl_801FF680) {
+            switch (viewPad) {
             case -1:
                 break;
             case 0:
             case 1:
             case 2:
             case 3:
-                if (lbl_801A8C34[8] & 0x800) {
+                if (padAll[8] & 0x800) {
                     char name[0x100];
-                    assetMakePath(name, 1, lbl_801AA188[0x1D], lbl_801AA188[0x21], 0, &lbl_801FEB24);
+                    assetMakePath(name, 1, dbgOptions[0x1D], dbgOptions[0x21], 0, &lbl_801FEB24);
                     viewModelLoad(name, -1, 0);
                 }
-                if (lbl_801A8C34[8] & 0x400) {
+                if (padAll[8] & 0x400) {
                     char name[0x100];
-                    assetMakePath(name, 1, lbl_801AA188[0x1E], lbl_801AA188[0x22], 0, &lbl_801FEB24);
+                    assetMakePath(name, 1, dbgOptions[0x1E], dbgOptions[0x22], 0, &lbl_801FEB24);
                     viewModelLoad(name, -1, 0);
                 }
-                if (lbl_801A8C34[8] & 0x200) {
+                if (padAll[8] & 0x200) {
                     modelFreeTree(modelGetNth(0));
                 }
                 break;
@@ -1393,7 +1393,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         dbgPrintf("MODEL    %d/%d\n", menu->fBE, modelGetCount());
         break;
     case 2:
-        if (!(lbl_801A8C34[9] & 0xF)) {
+        if (!(padAll[9] & 0xF)) {
             if (menu->fC0 >= 0 && menuAdjustValue(&menu->fC0, 0, (s32)(s16)(model->count - 1), 1) != 0) {
                 if (menu->fC0 >= 0) {
                     jobj = model->slots[menu->fC0].obj;
@@ -1402,10 +1402,10 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
                     setCameraTargetJObj(jobj);
                 }
             }
-            if (lbl_801A8C34[10] & 0x100) {
+            if (padAll[10] & 0x100) {
                 menu->fC4 ^= 1;
             }
-            if (lbl_801A8C34[10] & 0x800) {
+            if (padAll[10] & 0x800) {
                 if (jobj != NULL) {
                     if (jobj->f14 & 0x10) {
                         HSD_JObjClearFlagsAll(jobj, 0x10);
@@ -1414,7 +1414,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
                     }
                 }
             }
-            if (lbl_801A8C34[10] & 0x400) {
+            if (padAll[10] & 0x400) {
                 if (jobj != NULL) {
                     slot = &model->slots[menu->fC0];
                     if (slot->dobj != NULL) {
@@ -1438,9 +1438,9 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         break;
     }
     case 3:
-        if (!(lbl_801A8C34[9] & 0xF)) {
+        if (!(padAll[9] & 0xF)) {
             menuAdjustValue(&menu->fC2, 0, 2, 1);
-            if (lbl_801A8C34[10] & 0x100) {
+            if (padAll[10] & 0x100) {
                 model->slots[menu->fC0].flags ^= 5;
             }
         }
@@ -1562,7 +1562,7 @@ void jobjSetupDirtyMtx(EObj *o) {
 #define DR (*(char **)(DO + 0x5C))
 
 void viewCountPObj(EObj *o) {
-    extern s32 lbl_801FF684;
+    extern s32 viewPObjCount;
     typedef struct N3 { void *a; struct N3 *next; void *c; } N3;
     s32 ok;
     N3 *n;
@@ -1578,7 +1578,7 @@ void viewCountPObj(EObj *o) {
                 if (c != NULL && c[2] != NULL) {
                     u8 *q = c[2];
                     while (q != NULL) {
-                        lbl_801FF684++;
+                        viewPObjCount++;
                         q = *(u8 **)(q + 8);
                     }
                 }
@@ -1588,9 +1588,9 @@ void viewCountPObj(EObj *o) {
 }
 
 void viewFindPObj(EObj *o) {
-    extern s32 lbl_801FF684;
-    extern s32 lbl_801FF688;
-    extern void *lbl_801FF68C;
+    extern s32 viewPObjCount;
+    extern s32 viewPObjWanted;
+    extern void *viewPObjFound;
     typedef struct N3 { void *a; struct N3 *next; void *c; } N3;
     s32 ok;
     N3 *n;
@@ -1606,10 +1606,10 @@ void viewFindPObj(EObj *o) {
                 if (c != NULL && c[2] != NULL) {
                     u8 *q = c[2];
                     while (q != NULL) {
-                        if (lbl_801FF684 == lbl_801FF688) {
-                            lbl_801FF68C = q;
+                        if (viewPObjCount == viewPObjWanted) {
+                            viewPObjFound = q;
                         }
-                        lbl_801FF684++;
+                        viewPObjCount++;
                         q = *(u8 **)(q + 8);
                     }
                 }
@@ -1619,19 +1619,19 @@ void viewFindPObj(EObj *o) {
 }
 
 void viewMenuFree(s32 arg0) {
-    extern char lbl_801A8760[];
+    extern char mainHeap[];
     void heapFree(void *, s32);
-    heapFree(lbl_801A8760, arg0);
+    heapFree(mainHeap, arg0);
 }
 
 #pragma push
 #pragma dont_inline on
 #pragma opt_propagation off
 void viewMenuUpdate(u8 *arg0) {
-    extern s16 lbl_801AA188[];
-    extern s32 lbl_801FF680;
-    extern u8 lbl_801A8C74[];
-    extern u32 lbl_801A8C34[];
+    extern s16 dbgOptions[];
+    extern s32 viewPad;
+    extern u8 padStates[];
+    extern u32 padAll[];
     extern char lbl_801FEB78;
     f32 sp24[3];
     f32 sp18[3];
@@ -1642,15 +1642,15 @@ void viewMenuUpdate(u8 *arg0) {
     u32 *in;
 
     obj = *(u8 **)(arg0 + 0x2C);
-    if (lbl_801AA188[0] != 0) {
-        switch (lbl_801FF680) {
+    if (dbgOptions[0] != 0) {
+        switch (viewPad) {
         case 0:
         case 1:
         case 2:
-            if (*(u32 *)(lbl_801A8C74 + 0x28) & 8) {
+            if (*(u32 *)(padStates + 0x28) & 8) {
                 *(s16 *)(obj + 0xBC) = *(s16 *)(obj + 0xBC) - 1;
             }
-            if (*(u32 *)(lbl_801A8C74 + 0x28) & 4) {
+            if (*(u32 *)(padStates + 0x28) & 4) {
                 *(s16 *)(obj + 0xBC) = *(s16 *)(obj + 0xBC) + 1;
             }
             if (*(s16 *)(obj + 0xBC) < 0) {
@@ -1691,7 +1691,7 @@ void viewMenuUpdate(u8 *arg0) {
                 sp24[2] = 0.0f;
                 sp24[1] = 0.0f;
                 sp24[0] = 0.0f;
-                in = lbl_801A8C34 + 9;
+                in = padAll + 9;
                 if (*in & 0x10000) {
                     sp24[2] = -0.5f;
                     modelMove(p, sp24);
@@ -1753,17 +1753,17 @@ void viewMenuCreate(void) {
     extern void viewMenuMotion(void);
     extern void viewMenuTexture(void);
     extern void viewMenuTxg(void);
-    extern s32 lbl_801FF680;
+    extern s32 viewPad;
     void *h = GObj_Create(0x9000, 0x14, 0x80);
     Obj94B6C *p;
 
     HSD_GObj_SetupProc(h, viewMenuUpdate, 0);
     GObj_SetupGXLink(h, viewMenuDraw, 0x1E, 0x80);
-    p = heapAlloc(lbl_801A8760, 0xFC);
+    p = heapAlloc(mainHeap, 0xFC);
     GObj_InitUserData(h, 0, viewMenuFree, p);
     p->fA8 = 0;
     p->fBC = 0;
-    switch (lbl_801FF680) {
+    switch (viewPad) {
     case 3:
         p->fBC = 4;
         break;
@@ -1806,7 +1806,7 @@ void viewMenuCreate(void) {
 }
 
 void viewMenuDraw(u8 *arg0, u32 arg1) {
-    extern s32 lbl_801FF680;
+    extern s32 viewPad;
         void viewDrawJoint(void *);
     void viewDrawGrid(void);
     void viewDrawAxes(void);
@@ -1819,13 +1819,13 @@ void viewMenuDraw(u8 *arg0, u32 arg1) {
     s32 pad;
     if (arg1 == 0) {
         p = *(u8 **)(arg0 + 0x2C);
-        if (lbl_801FF680 != -1 && lbl_801FF680 >= -1 && lbl_801FF680 < 4) {
+        if (viewPad != -1 && viewPad >= -1 && viewPad < 4) {
             HSD_CObjGetInterest(*(s32 *)((u8 *)gobjFind(0) + 0x28), sp);
             viewDrawCross(sp, 0x80, 0x80, 0x80, 0x80);
             if (*(void **)(p + 0xAC) != NULL) {
                 viewDrawJoint(*(void **)(p + 0xAC));
             }
-            if (lbl_801AA188[0x17] & 2) {
+            if (dbgOptions[0x17] & 2) {
                 viewDrawGrid();
                 viewDrawAxes();
             }
@@ -1863,7 +1863,7 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
     }
     key = arg1;
     if (!(arg1 & 0x100)) {
-        in = lbl_801A8C34 + 10;
+        in = padAll + 10;
         if (in[0] & 0x100) {
             q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             f = *(u32 **)(q + 0x34);
@@ -1888,7 +1888,7 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         dbgPrintf("<MOTION MENU> (model%d)\n", *(s16 *)(arg0 + 0xbe));
         break;
     case 1:
-        if (!(lbl_801A8C34[9] & 0xF)) {
+        if (!(padAll[9] & 0xF)) {
             menuAdjustValue((s16 *)(arg0 + 0xc6), 0, 0x999, 1);
         }
         break;
@@ -1896,7 +1896,7 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         dbgPrintf("MOT NO    %03x\n", *(s16 *)(arg0 + 0xc6));
         break;
     case 2:
-        if (!(lbl_801A8C34[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xc8), 0, 1, 1) != 0) {
+        if (!(padAll[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xc8), 0, 1, 1) != 0) {
             u8 *q2 = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             if (*(u32 **)(q2 + 0x34) != 0) {
                 u32 *f2 = *(u32 **)(q2 + 0x34);
@@ -1914,7 +1914,7 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         dbgPrintf("MOT LOOP  %3d\n", *(s16 *)(arg0 + 0xc8));
         break;
     case 3:
-        if (!(lbl_801A8C34[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xca), 0, 1, 1) != 0) {
+        if (!(padAll[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xca), 0, 1, 1) != 0) {
             q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             f = *(u32 **)(q + 0x34);
             if (f != 0) {
@@ -1933,7 +1933,7 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         dbgPrintf("MOT REV   %3d\n", *(s16 *)(arg0 + 0xca));
         break;
     case 4:
-        if (!(lbl_801A8C34[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xcc), 0, 1, 1) != 0) {
+        if (!(padAll[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xcc), 0, 1, 1) != 0) {
             q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             f = *(u32 **)(q + 0x34);
             if (f != 0) {
@@ -1952,7 +1952,7 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         dbgPrintf("MOT MOVE  %3d\n", *(s16 *)(arg0 + 0xcc));
         break;
     case 5:
-        if (!(lbl_801A8C34[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xce), 0, 1, 1) != 0) {
+        if (!(padAll[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xce), 0, 1, 1) != 0) {
             u8 *q2 = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             if (*(u32 **)(q2 + 0x34) != 0) {
                 u32 *f2 = *(u32 **)(q2 + 0x34);
@@ -1970,7 +1970,7 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         dbgPrintf("MOT DEBUG %3d\n", *(s16 *)(arg0 + 0xce));
         break;
     case 6:
-        if (!(lbl_801A8C34[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xd0), -0x3e7, 0x3e7, 1) != 0) {
+        if (!(padAll[9] & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xd0), -0x3e7, 0x3e7, 1) != 0) {
             q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
             if (*(u8 **)(q + 0x34) != 0) {
                 *(f32 *)(*(u8 **)(q + 0x34) + 0x10) = ((1.0f / 60.0f) * (f32)*(s16 *)(arg0 + 0xd0)) / 100.0f;
@@ -1989,33 +1989,33 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
 }
 
 static inline s32 countJObj_800953E4(char *obj) {
-    extern s32 lbl_801FF684;
+    extern s32 viewPObjCount;
     void *jobj = *(void **)(obj + 0x30);
     if (jobj == 0) {
         return 0;
     }
-    lbl_801FF684 = 0;
+    viewPObjCount = 0;
     HSD_JObjWalkTree(jobj, viewCountPObj, 0);
-    return lbl_801FF684;
+    return viewPObjCount;
 }
 
 static inline s32 findJObj_800953E4(char *obj, s32 index) {
-    extern s32 lbl_801FF684;
-    extern s32 lbl_801FF688;
-    extern s32 lbl_801FF68C;
+    extern s32 viewPObjCount;
+    extern s32 viewPObjWanted;
+    extern s32 viewPObjFound;
     void *jobj = *(void **)(obj + 0x30);
     if (jobj == 0) {
         return 0;
     }
-    lbl_801FF688 = index;
-    lbl_801FF684 = 0;
-    lbl_801FF68C = 0;
+    viewPObjWanted = index;
+    viewPObjCount = 0;
+    viewPObjFound = 0;
     HSD_JObjWalkTree(jobj, viewFindPObj, 0);
-    return lbl_801FF68C;
+    return viewPObjFound;
 }
 
 s32 viewMenuTexture(char *arg0, u16 arg1) {
-    extern u32 lbl_801A8C34[];
+    extern u32 padAll[];
     extern char lbl_801FEB54[8];
     extern char lbl_801FEB7C[8];
     typedef struct {
@@ -2045,7 +2045,7 @@ s32 viewMenuTexture(char *arg0, u16 arg1) {
         dbgPrintf("<TEXTURE MENU> (model%d)\n", *(s16 *)(arg0 + 0xBE));
         break;
     case 1:
-        if (!(lbl_801A8C34[9] & 0xF)) {
+        if (!(padAll[9] & 0xF)) {
             menuAdjustValue((s16 *)(arg0 + 0xD2), 0, n - 1, 1);
             *(s32 *)(arg0 + 0xB4) = findJObj_800953E4(p, *(s16 *)(arg0 + 0xD2));
         }
@@ -2132,7 +2132,7 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
         dbgPrintf("<TXG MENU>\n");
         break;
     case 1:
-        if (!(lbl_801A8C34[9] & 0xF)) {
+        if (!(padAll[9] & 0xF)) {
             menuAdjustValue((s16 *)(p + 0xEA), 0, n - 1, 1);
             *(s32 *)(p + 0xB8) = assetGetNth(8, 0, *(s16 *)(p + 0xEA))[0xE];
             *(s16 *)(p + 0xEC) = 0;
@@ -2144,7 +2144,7 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
         dbgPrintf("TXG   NO    %d/%d\n", *(s16 *)(p + 0xEA), n);
         break;
     case 2:
-        if (!(lbl_801A8C34[9] & 0xF)) {
+        if (!(padAll[9] & 0xF)) {
             if (menuAdjustValue((s16 *)(p + 0xEC), 0, **(s32 **)(p + 0xB8) - 1, 1) != 0) {
                 *(s16 *)(p + 0xEE) = 0;
             }
@@ -2154,7 +2154,7 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
         dbgPrintf("GROUP NO    %d/%d\n", *(s16 *)(p + 0xEC), **(s32 **)(p + 0xB8));
         break;
     case 3:
-        if (!(lbl_801A8C34[9] & 0xF)) {
+        if (!(padAll[9] & 0xF)) {
             menuAdjustValue((s16 *)(p + 0xEE), 0, *(*(s32 ***)(p + 0xB8))[*(s16 *)(p + 0xEC) + 1] - 1, 1);
         }
         break;
@@ -2162,7 +2162,7 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
         dbgPrintf("TEX   NO    %d/%d\n", *(s16 *)(p + 0xEE), *(*(s32 ***)(p + 0xB8))[*(s16 *)(p + 0xEC) + 1]);
         break;
     case 4:
-        if (!(lbl_801A8C34[9] & 0xF)) {
+        if (!(padAll[9] & 0xF)) {
             menuAdjustValue((s16 *)(p + 0xF0), 0, 0x3E7, 1);
         }
         break;
@@ -2179,8 +2179,8 @@ s32 viewMenuTxg(u8 *p, u16 cmd) {
 }
 
 s32 viewRun(s32 arg0) {
-    extern s32 lbl_801FF680;
-    extern SysWork lbl_801A8D78;
+    extern s32 viewPad;
+    extern SysWork sysWork;
     extern void viewSpeedTest(s32);
     extern void viewCamCreate(void);
     extern void HSD_GObjFree(void *);
@@ -2196,15 +2196,15 @@ s32 viewRun(s32 arg0) {
     char path[0x100];
     void *gobj;
 
-    lbl_801FF680 = arg0;
+    viewPad = arg0;
     viewSpeedTest(0);
-    switch (lbl_801FF680) {
+    switch (viewPad) {
     case 0:
     case 1:
     case 2:
         break;
     case 3:
-        assetMakePath(path, lbl_801AA188[0x2B], lbl_801AA188[0x2C], lbl_801AA188[0x2E], lbl_801AA188[0x2D], ".txg");
+        assetMakePath(path, dbgOptions[0x2B], dbgOptions[0x2C], dbgOptions[0x2E], dbgOptions[0x2D], ".txg");
         txgLoad((s32)path, 0x800);
         break;
     }
@@ -2220,28 +2220,28 @@ s32 viewRun(s32 arg0) {
     fadeFromTo(0, 255.0f, 0.0f, 30.0f);
     fadeFromTo(1, 0.0f, 0.0f, 0.0f);
     fadeStart(0, 4);
-    lbl_801A8D78.result = 0;
-    lbl_801A8D78.unk50 = 0;
-    while (lbl_801A8D78.result >= 0) {
-        lbl_801A8D78.padCount = HSD_PadGetRawQueueCount();
-        while (lbl_801A8D78.padCount != 0) {
+    sysWork.result = 0;
+    sysWork.unk50 = 0;
+    while (sysWork.result >= 0) {
+        sysWork.padCount = HSD_PadGetRawQueueCount();
+        while (sysWork.padCount != 0) {
             padUpdate();
-            if (pauseUpdate(lbl_801A8C34) < 0) {
+            if (pauseUpdate(padAll) < 0) {
                 taskSendAll(1);
-                lbl_801A8D78.result = -1;
+                sysWork.result = -1;
             }
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
-            lbl_801A8D78.padCount--;
+            sysWork.padCount--;
         }
         frameWait();
         fileUpdate(0);
-        lbl_801A8D78.padCount = 0;
+        sysWork.padCount = 0;
         padUpdate();
-        if (pauseUpdate(lbl_801A8C34) < 0) {
+        if (pauseUpdate(padAll) < 0) {
             taskSendAll(1);
-            lbl_801A8D78.result = -1;
+            sysWork.result = -1;
         }
         taskRunLists(0, 5);
         HSD_GObj_RunProcs();
@@ -2265,12 +2265,12 @@ s32 viewRun(s32 arg0) {
         HSD_GObjFree(gobj);
     }
     assetFreeByFlags(0xFF, 0x10000);
-    return lbl_801A8D78.result;
+    return sysWork.result;
 }
 
 s32 fightTestRun(u32 arg0) {
-    extern s32 lbl_801FF680;
-    extern SysWork lbl_801A8D78;
+    extern s32 viewPad;
+    extern SysWork sysWork;
     extern void frameInit(s32);
     extern void drawInit(s32, s32);
     extern void fightCreate(s32);
@@ -2281,7 +2281,7 @@ s32 fightTestRun(u32 arg0) {
     extern void drawExit(void);
     extern void fn_800C9A6C(void);
 
-    lbl_801FF680 = -1;
+    viewPad = -1;
     fn_800C9A68();
     drawInit(0x100, 0);
     if (!(arg0 & 1)) {
@@ -2291,37 +2291,37 @@ s32 fightTestRun(u32 arg0) {
     }
     frameInit(0);
     frameLoopBegin();
-    gamePreload(lbl_801AA188[0x19], lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[0x1C], lbl_801AA188[0x20], 2);
-    *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44) = lbl_801AA188[0x19];
+    gamePreload(dbgOptions[0x19], dbgOptions[0x1B], dbgOptions[0x1F], dbgOptions[0x1C], dbgOptions[0x20], 2);
+    *(s32 *)((u8 *)&gameWork + 0x44) = dbgOptions[0x19];
     fightCreate(0);
-    chrCreate(0, lbl_801AA188[0x27], lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[6], lbl_801AA188[0x23], 0);
-    chrCreate(1, lbl_801AA188[0x28], lbl_801AA188[0x1C], lbl_801AA188[0x20], lbl_801AA188[7], lbl_801AA188[0x24], 0);
-    gameApplyOptions((u8 *)lbl_801AA12C);
-    gameApplyDebugMenu((u8 *)lbl_801AA188);
+    chrCreate(0, dbgOptions[0x27], dbgOptions[0x1B], dbgOptions[0x1F], dbgOptions[6], dbgOptions[0x23], 0);
+    chrCreate(1, dbgOptions[0x28], dbgOptions[0x1C], dbgOptions[0x20], dbgOptions[7], dbgOptions[0x24], 0);
+    gameApplyOptions((u8 *)optionData);
+    gameApplyDebugMenu((u8 *)dbgOptions);
     if (!(arg0 & 0x10)) {
-        lbl_801A8D78.result = 0;
-        lbl_801A8D78.unk50 = 0;
-        while (lbl_801A8D78.result >= 0) {
-            lbl_801A8D78.padCount = HSD_PadGetRawQueueCount();
-            while (lbl_801A8D78.padCount != 0) {
+        sysWork.result = 0;
+        sysWork.unk50 = 0;
+        while (sysWork.result >= 0) {
+            sysWork.padCount = HSD_PadGetRawQueueCount();
+            while (sysWork.padCount != 0) {
                 padUpdate();
-                if (pauseUpdate(lbl_801A8C34) < 0) {
+                if (pauseUpdate(padAll) < 0) {
                     taskSendAll(1);
-                    lbl_801A8D78.result = -1;
+                    sysWork.result = -1;
                 }
                 taskRunLists(0, 5);
                 HSD_GObj_RunProcs();
                 taskRunLists(5, 0x19);
-                lbl_801A8D78.padCount--;
+                sysWork.padCount--;
             }
             frameWait();
             fileUpdate(0);
             frameRender();
-            lbl_801A8D78.padCount = 0;
+            sysWork.padCount = 0;
             padUpdate();
-            if (pauseUpdate(lbl_801A8C34) < 0) {
+            if (pauseUpdate(padAll) < 0) {
                 taskSendAll(1);
-                lbl_801A8D78.result = -1;
+                sysWork.result = -1;
             }
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
@@ -2330,28 +2330,28 @@ s32 fightTestRun(u32 arg0) {
             taskSendAll(8);
         }
     } else {
-        lbl_801A8D78.result = 0;
-        lbl_801A8D78.unk50 = 0;
-        while (lbl_801A8D78.result >= 0) {
-            lbl_801A8D78.padCount = HSD_PadGetRawQueueCount();
-            while (lbl_801A8D78.padCount != 0) {
+        sysWork.result = 0;
+        sysWork.unk50 = 0;
+        while (sysWork.result >= 0) {
+            sysWork.padCount = HSD_PadGetRawQueueCount();
+            while (sysWork.padCount != 0) {
                 padUpdate();
-                if (pauseUpdate(lbl_801A8C34) < 0) {
+                if (pauseUpdate(padAll) < 0) {
                     taskSendAll(1);
-                    lbl_801A8D78.result = -1;
+                    sysWork.result = -1;
                 }
                 taskRunLists(0, 5);
                 HSD_GObj_RunProcs();
                 taskRunLists(5, 0x19);
-                lbl_801A8D78.padCount--;
+                sysWork.padCount--;
             }
             frameWait();
             fileUpdate(0);
-            lbl_801A8D78.padCount = 0;
+            sysWork.padCount = 0;
             padUpdate();
-            if (pauseUpdate(lbl_801A8C34) < 0) {
+            if (pauseUpdate(padAll) < 0) {
                 taskSendAll(1);
-                lbl_801A8D78.result = -1;
+                sysWork.result = -1;
             }
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
@@ -2367,5 +2367,5 @@ s32 fightTestRun(u32 arg0) {
     drawExit();
     fn_800C9A6C();
     assetFreeByFlags(0xFF, 0x10000);
-    return lbl_801A8D78.result;
+    return sysWork.result;
 }

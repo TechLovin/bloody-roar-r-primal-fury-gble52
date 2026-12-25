@@ -1,0 +1,587 @@
+address	symbol	old_symbol	evidence
+0x80178A70	rankingDefaults	lbl_80178A70	values rankingInitTable fills a table with
+0x80178B38	fightCamUp	lbl_80178B38	up vector of fightCamOrbit
+0x801798D0	moviePlayerIds	lbl_801798D0	movie number of each row of the movie player
+0x80179D20	versusTestCamUp	lbl_80179D20	up vector of versusTestCamOrbit
+0x80179D70	viewCamUp	lbl_80179D70	up vector of viewCamOrbit
+0x8017B400	dbgFont	lbl_8017B400	13 rows for each glyph of dbgDrawChar
+0x8017B7F8	dbgTextColors	lbl_8017B7F8	colours of dbgDrawString
+0x8018025C	dbgSelectVoices	lbl_8018025C	sound of each character in the debug select screen
+0x80180298	chrNames	lbl_80180298	character names in the rankings
+0x801856A8	scrHandlers	lbl_801856A8	function of each script command
+0x80186FFC	cpuKeyTable	lbl_80186FFC	key combinations cpuMakeKeys picks from
+0x80188F38	viewLightPos	lbl_80188F38	position of viewLightDesc
+0x80188F4C	viewLightDesc	lbl_80188F4C	light of the viewer
+0x80188F68	viewAmbientDesc	lbl_80188F68	ambient light of the viewer
+0x80195C84	testCardBannerVtx	lbl_80195C84	vertex description of testCardDrawBanner
+0x80195CE4	testCardIconVtx	lbl_80195CE4	vertex description of testCardDrawIcon
+0x80196A34	fontGlyphTable	lbl_80196A34	glyph of each character from space on
+0x801973F0	truncScales	lbl_801973F0	factor pairs of truncDecimals
+0x80197A98	mcMessages	lbl_80197A98	message tables given to mcOpenMsg
+0x80197DB8	mcTextures	lbl_80197DB8	palettes loaded by mcLoadTexture
+0x801997B0	fxViewCamDesc	lbl_801997B0	camera of the effect viewer
+0x80199810	fxViewLightDesc	lbl_80199810	light of the effect viewer
+0x8019982C	fxViewAmbientDesc	lbl_8019982C	ambient light of the effect viewer
+0x8019A858	parUserFuncs	lbl_8019A858	functions given to psSetUserFunc
+0x8019A860	parCallbackTable	lbl_8019A860	given to psSetCallbackTable
+0x8019A8F0	fxCamDesc	lbl_8019A8F0	camera of fxCamCreate
+0x8019A980	fxScriptOps	lbl_8019A980	function of each effect script command
+0x8019AF10	fxStartFuncs	lbl_8019AF10	function of each effect type
+0x8019B474	fxSparkPaths	lbl_8019B474	path of each spark type
+0x8019B9AC	fxTrailTexNames	lbl_8019B9AC	texture file of each character's trail
+0x8019C438	movieInfos	lbl_8019C438	table of movies returned by movieGetInfo
+0x8019F420	HankakuToCode	lbl_8019F420	single-byte table of GetFontCode; name as in the SDK's OSFont.c
+0x8019F5A0	Zenkaku2Code	lbl_8019F5A0	double-byte table of GetFontCode; name as in the SDK's OSFont.c
+0x801A53A0	hsdDObj	lbl_801A53A0	class info of HSD_DObj; name as in Melee
+0x801A54C0	hsdTObj	lbl_801A54C0	class info of HSD_TObj; name as in Melee
+0x801A5AB0	stateInvalidateTable	lbl_801A5AB0	mask and function pairs of HSD_StateInvalidate
+0x801A5D80	hsdMObj	lbl_801A5D80	class info of HSD_MObj; name as in Melee
+0x801A5FF8	hsdLObj	lbl_801A5FF8	class info of HSD_LObj; name as in Melee
+0x801A6158	hsdCObj	lbl_801A6158	class info of HSD_CObj; name as in Melee
+0x801A62C8	hsdPObj	lbl_801A62C8	class info of HSD_PObj; name as in Melee
+0x801A6608	hsdJObj	lbl_801A6608	class info of HSD_JObj; name as in Melee
+0x801A6ED0	hsdWObj	lbl_801A6ED0	class info of HSD_WObj; name as in Melee
+0x801A6F78	hsdFog	lbl_801A6F78	class info of HSD_Fog; name as in Melee
+0x801A6FB8	hsdFogAdj	lbl_801A6FB8	class info of HSD_FogAdj; name as in Melee
+0x801A7090	perfLastStat	lbl_801A7090	copy of perfStat of the frame before, made by HSD_PerfInitStat
+0x801A7120	perfStat	lbl_801A7120	written by the HSD_PerfSet and HSD_PerfCount functions
+0x801A71B0	hsdObj	lbl_801A71B0	class info of HSD_Obj, parent of the reference-counted classes; name as in Melee
+0x801A7620	hsdClass	lbl_801A7620	class info of HSD_Class, parent of the others; name as in Melee
+0x801A7DA0	gobjRenderPassTable	lbl_801A7DA0	returned by gobjGetRenderPass
+0x801A7DC0	gobjLibRemoveTable	lbl_801A7DC0	release table gobjInitObjKinds adds
+0x801A7DD0	perfFont	lbl_801A7DD0	glyph lines of DrawASCII
+0x801A8558	ipicLineDecFuncs	lbl_801A8558	decoders of IpicLineDec
+0x801A8598	motionCompFuncs	lbl_801A8598	functions of MotionComp by half-pixel position
+0x801A8760	mainHeap	lbl_801A8760	the heap sysHeapInit creates; nearly every heapAlloc uses it
+0x801A8778	taskLists	lbl_801A8778	the 30 list heads that taskCreate and taskSendList index
+0x801A8958	dbgText	lbl_801A8958	state of the debug text functions
+0x801A8990	padQueue	lbl_801A8990	raw pad queue and rumble nodes given to HSD_PadInit
+0x801A8C14	padConfig	lbl_801A8C14	pad settings filled by padSetConfig
+0x801A8C34	padAll	lbl_801A8C34	buttons of all pads together, made by padUpdate
+0x801A8C74	padStates	lbl_801A8C74	state of each pad, made by padUpdate
+0x801A8D78	sysWork	lbl_801A8D78	GUESS: the system's shared work area: frame counters, reset state and the message block at 0x54 that taskSendAll receivers read
+0x801AA0EC	videoConfig	lbl_801AA0EC	resolution, buffering, gamma and Z list settings of the pause menu's screen page
+0x801AA12C	optionData	lbl_801AA12C	options and unlocks: optionsInit, optionsApply and gameApplyOptions take it
+0x801AA188	dbgOptions	lbl_801AA188	debug settings: gameApplyDebugMenu takes it and the debug menus change it
+0x801AA1F8	pauseState	lbl_801AA1F8	state of pauseHold, pauseInit and pauseUpdate
+0x801AA210	dbgMemGraph	lbl_801AA210	graph data of dbgInitMemGraph
+0x801AA3A8	fileCache	lbl_801AA3A8	state of the fcache functions
+0x801AA3C0	aramFiles	lbl_801AA3C0	state of the aramFile functions
+0x801AA3DC	aramRequest	lbl_801AA3DC	ARQRequest of the blocking ARAM transfers
+0x801AA400	fileReqs	lbl_801AA400	list and pool of the file requests
+0x801AA428	assetList	lbl_801AA428	list and pool of the loaded assets
+0x801AA440	modelList	lbl_801AA440	list of the models
+0x801AA450	jobjShiftMtx	lbl_801AA450	matrix used by jobjShiftPos and modelShiftJoints
+0x801AA480	btlHitWork	lbl_801AA480	collision lists of the hit functions
+0x801AA6A0	saveData	lbl_801AA6A0	collected by saveDataCollect and written to the memory card
+0x801AAFF8	gameWork	lbl_801AAFF8	game state: mode, players, opponents, rounds
+0x801AB6B0	editWork	lbl_801AB6B0	state of the parameter editor
+0x801ABBE8	replayData	lbl_801ABBE8	recorded matches
+0x801ABFF8	replayCtrl	lbl_801ABFF8	recording and playback state, behind the matches
+0x801AC030	dbgSelectChrs	lbl_801AC030	character of each player in the debug select screen
+0x801AC040	dbgSelectColors	lbl_801AC040	colour of each player in the debug select screen
+0x801AC170	selectChrs	lbl_801AC170	character of each player in the select screen
+0x801AC180	selectColors	lbl_801AC180	colour of each player in the select screen
+0x801AC6B0	menuWork	lbl_801AC6B0	values, sprites and loaded files of the menus
+0x801AC7AC	menuTextAlpha	lbl_801AC7AC	text brightness of each row
+0x801AC85C	menuBarAlpha	lbl_801AC85C	bar brightness of each row
+0x801AC888	scrPrimUV	lbl_801AC888	texture coordinates for the primAdd functions
+0x801AC8A8	scrDiscColors	lbl_801AC8A8	colours scrOpAttack gives to primAddDisc
+0x801AC908	sndRequests	lbl_801AC908	the queue of sndRequest
+0x801ACD20	seGroupBase	lbl_801ACD20	first effect id of each effect group
+0x801ACE50	sndAramBlocks	lbl_801ACE50	block list given to ARInit
+0x801AD2A0	bgmTrackInfo	lbl_801AD2A0	DTK track given to DTKQueueTrack
+0x801AD420	mtState	lbl_801AD420	the 624 words of the Mersenne Twister
+0x801ADE0C	testCamAllocData	lbl_801ADE0C	object pool of testCamFreeData
+0x801ADE38	testMtxAllocData	lbl_801ADE38	object pool of testMtxFreeData
+0x801ADE64	testJointAllocData	lbl_801ADE64	object pool of testJointFreeData
+0x801ADE90	testModelAllocData	lbl_801ADE90	object pool of testModelFreeData
+0x801ADEBC	seqEditBuffer	lbl_801ADEBC	given to editOpen by seqEditTask
+0x801AEF0C	fontTable	lbl_801AEF0C	fonts defined with textDefineFont
+0x801AEF60	texRippleData	lbl_801AEF60	texture made by texMakeRipple
+0x801B0D60	objLists	lbl_801B0D60	cameras, lights and models loaded by the objListLoad functions, 256 a row
+0x801B1D60	boneWind	lbl_801B1D60	wind vectors made by boneSetWind
+0x801B1DE0	hostEvents	lbl_801B1DE0	ring of 256 events filled by hostPushEvent
+0x801B21E0	mcWorkBuffer	lbl_801B21E0	memory mcInit divides into mcWorkAreas
+0x801C61E0	mcStats	lbl_801C61E0	CARDStat of each slot
+0x801C62B8	mcFileInfos	lbl_801C62B8	CARDFileInfo of each slot
+0x801C6390	movieReadBuffer	lbl_801C6390	0x4000 bytes for fileReqLoadSize
+0x801CA390	hvqmDecodeOSThread	lbl_801CA390	OSThread of hvqmDecodeThread
+0x801CC700	hvqmDecodeWakeQueue	lbl_801CC700	message queue hvqmDecodeWake sends to
+0x801CC760	hvqmReadOSThread	lbl_801CC760	OSThread of hvqmReadThread, with its queues and mutex behind it
+0x801CDA70	hvqmReadDoneQueue	lbl_801CDA70	message queue hvqmReadDone sends to
+0x801D1120	mccChannels	lbl_801D1120	state of the MCC channels
+0x801D1340	fioPacket	lbl_801D1340	the 0x2000 bytes sent and received
+0x801F9918	renderAllocData	lbl_801F9918	pools set up by HSD_RenderInitAllocData
+0x801F9944	tevRegAllocData	lbl_801F9944	returned by HSD_TevRegGetAllocData
+0x801F9970	chanAllocData	lbl_801F9970	returned by HSD_ChanGetAllocData
+0x801F99A0	aobjAllocData	lbl_801F99A0	returned by HSD_AObjGetAllocData
+0x801F99D0	lobjActive	lbl_801F99D0	active lights, for HSD_LObjGetActiveByID and ByIndex
+0x801F99F8	fobjAllocData	lbl_801F99F8	returned by HSD_FObjGetAllocData
+0x801F9A38	zlistAllocData	lbl_801F9A38	pool set up by HSD_ZListInitAllocData
+0x801FAEA0	HSD_VIData	lbl_801FAEA0	state of the video library; name as in Melee, video.c defines it
+0x801FB098	HSD_PadLibData	lbl_801FB098	settings and queue of the pad library; name as in Melee
+0x801FB0CC	HSD_PadMasterStatus	lbl_801FB0CC	pad states HSD_PadRenewMasterStatus makes; name as in Melee
+0x801FB1DC	HSD_PadCopyStatus	lbl_801FB1DC	pad states of the frame; name as in Melee
+0x801FB2F0	padRumbleLists	lbl_801FB2F0	rumble list of each pad
+0x801FB320	vecAllocData	lbl_801FB320	returned by HSD_VecGetAllocData
+0x801FB34C	mtxAllocData	lbl_801FB34C	returned by HSD_MtxGetAllocData
+0x801FB378	robjAllocData	lbl_801FB378	returned by HSD_RObjGetAllocData
+0x801FB3A4	rvalueAllocData	lbl_801FB3A4	returned by HSD_RvalueObjGetAllocData
+0x801FB3D0	idAllocData	lbl_801FB3D0	returned by HSD_IDGetAllocData
+0x801FB3FC	idDefaultTable	lbl_801FB3FC	table used when the HSD_ID functions get none
+0x801FB590	slistAllocData	lbl_801FB590	returned by HSD_SListGetAllocData
+0x801FB5BC	dlistAllocData	lbl_801FB5BC	returned by HSD_DListGetAllocData
+0x801FB5E8	shadowAllocData	lbl_801FB5E8	returned by HSD_ShadowGetAllocData
+0x801FB618	archiveExternName	lbl_801FB618	part of the extern name before ':'
+0x801FBE18	dbgContext	lbl_801FBE18	registers saved by dbgSaveContext
+0x801FC2E0	gobjAllocData	lbl_801FC2E0	pool of GObj_Alloc
+0x801FC30C	gobjProcAllocData	lbl_801FC30C	pool of GObjProcAlloc
+0x801FC338	gobjRunState	lbl_801FC338	flags and the delayed change while HSD_GObj_RunProcs runs
+0x801FC348	perfGraphItems	lbl_801FC348	items perfGetGraph returns
+0x801FC878	psTexBanks	lbl_801FC878	texture groups of each particle bank
+0x801FC978	psFormBanks	lbl_801FC978	shape groups of each particle bank
+0x801FCA78	psCmdCounts	lbl_801FCA78	number of generators in each particle bank
+0x801FCB78	psCmdBanks	lbl_801FCB78	generator descriptions of each particle bank
+0x801FCC78	psPointJObjs	lbl_801FCC78	joints set by psSetPointJObj and psSetTargetJObj
+0x801FCD48	psListChanged	lbl_801FCD48	set when a particle list gets or loses its first entry
+0x801FCDC8	psParticleLists	lbl_801FCDC8	returned by psGetParticleList
+0x801FCE08	hvqm4ClipTable	lbl_801FCE08	clamps a sample to 0..255; read from its middle
+0x801FD008	hvqm4DivTable	lbl_801FD008	division factors by range, 16 entries
+0x801FD048	hvqm4McdivTable	lbl_801FD048	division factors by range, 512 entries, for motion compensation
+0x801FDE9C	editFoundIndex	lbl_801FDE9C	entry found by editFindEntry
+0x801FE3D0	dbgSelectStage	lbl_801FE3D0	stage chosen in the debug select screen
+0x801FE418	selectStage	lbl_801FE418	stage chosen in the select screen
+0x801FE41C	selectOption	lbl_801FE41C	row of the option window of the select screen
+0x801FE584	titleSelection	lbl_801FE584	title menu row kept between visits
+0x801FE9A8	versusTestChr1X	lbl_801FE9A8	"offset" in versusTestEditChr1
+0x801FE9AC	versusTestChr1Y	lbl_801FE9AC	"offset" in versusTestEditChr1
+0x801FE9B0	versusTestChr1Z	lbl_801FE9B0	"offset" in versusTestEditChr1
+0x801FE9B4	versusTestChr1W	lbl_801FE9B4	"size" in versusTestEditChr1
+0x801FE9B8	versusTestChr1H	lbl_801FE9B8	"size" in versusTestEditChr1
+0x801FE9BC	versusTestChr1RotX	lbl_801FE9BC	"r" in versusTestEditChr1
+0x801FE9C0	versusTestChr1RotY	lbl_801FE9C0	"r" in versusTestEditChr1
+0x801FE9C4	versusTestChr1RotZ	lbl_801FE9C4	"r" in versusTestEditChr1
+0x801FE9C8	versusTestChr1Angle	lbl_801FE9C8	"a" in versusTestEditChr1
+0x801FE9CC	versusTestChr2X	lbl_801FE9CC	"offset" in versusTestEditChr2
+0x801FE9D0	versusTestChr2Y	lbl_801FE9D0	"offset" in versusTestEditChr2
+0x801FE9D4	versusTestChr2Z	lbl_801FE9D4	"offset" in versusTestEditChr2
+0x801FE9D8	versusTestChr2W	lbl_801FE9D8	"size" in versusTestEditChr2
+0x801FE9DC	versusTestChr2H	lbl_801FE9DC	"size" in versusTestEditChr2
+0x801FE9E0	versusTestChr2RotX	lbl_801FE9E0	"r" in versusTestEditChr2
+0x801FE9E4	versusTestChr2RotY	lbl_801FE9E4	"r" in versusTestEditChr2
+0x801FE9E8	versusTestChr2RotZ	lbl_801FE9E8	"r" in versusTestEditChr2
+0x801FE9EC	versusTestChr2Angle	lbl_801FE9EC	"a" in versusTestEditChr2
+0x801FE9F0	versusTestName1X	lbl_801FE9F0	"pos" in versusTestEditName1
+0x801FE9F4	versusTestName1Y	lbl_801FE9F4	"pos" in versusTestEditName1
+0x801FE9F8	versusTestName1Z	lbl_801FE9F8	"pos" in versusTestEditName1
+0x801FE9FC	versusTestName1W	lbl_801FE9FC	"size" in versusTestEditName1
+0x801FEA00	versusTestName1H	lbl_801FEA00	"size" in versusTestEditName1
+0x801FEA04	versusTestName2X	lbl_801FEA04	"pos" in versusTestEditName2
+0x801FEA08	versusTestName2Y	lbl_801FEA08	"pos" in versusTestEditName2
+0x801FEA0C	versusTestName2Z	lbl_801FEA0C	"pos" in versusTestEditName2
+0x801FEA10	versusTestName2W	lbl_801FEA10	"size" in versusTestEditName2
+0x801FEA14	versusTestName2H	lbl_801FEA14	"size" in versusTestEditName2
+0x801FEA18	versusTestPlate1X	lbl_801FEA18	"pos" in versusTestEditPlate1
+0x801FEA1C	versusTestPlate1Y	lbl_801FEA1C	"pos" in versusTestEditPlate1
+0x801FEA20	versusTestPlate1Z	lbl_801FEA20	"pos" in versusTestEditPlate1
+0x801FEA24	versusTestPlate1W	lbl_801FEA24	"size" in versusTestEditPlate1
+0x801FEA28	versusTestPlate1H	lbl_801FEA28	"size" in versusTestEditPlate1
+0x801FEA2C	versusTestPlate2X	lbl_801FEA2C	"pos" in versusTestEditPlate2
+0x801FEA30	versusTestPlate2Y	lbl_801FEA30	"pos" in versusTestEditPlate2
+0x801FEA34	versusTestPlate2Z	lbl_801FEA34	"pos" in versusTestEditPlate2
+0x801FEA38	versusTestPlate2W	lbl_801FEA38	"size" in versusTestEditPlate2
+0x801FEA3C	versusTestPlate2H	lbl_801FEA3C	"size" in versusTestEditPlate2
+0x801FEB88	mtLeft	lbl_801FEB88	words left before reloadMT
+0x801FEB90	testCamSel	lbl_801FEB90	selected test camera
+0x801FEB98	testCamWindowX	lbl_801FEB98	centre of testCamProcWindow, moved with the stick
+0x801FEB9C	testCamWindowY	lbl_801FEB9C	centre of testCamProcWindow, moved with the stick
+0x801FEBA0	testPrimX	lbl_801FEBA0	sprite x of testPrimTask, moved with the stick
+0x801FEBA4	testPrimY	lbl_801FEBA4	sprite y of testPrimTask, moved with the stick
+0x801FEBA8	testPrimSize	lbl_801FEBA8	sprite size of testPrimTask
+0x801FED68	hostFile	lbl_801FED68	file handle of hostSaveFile
+0x801FED88	mcDetachCallbacks	lbl_801FED88	callback of each slot for CARDMountAsync
+0x801FED98	mcFlags	lbl_801FED98	changed by mcFlagsAnd, read by mcFlagsTest
+0x801FEEE0	movieVolume	lbl_801FEEE0	set by setMovieVolume, in percent
+0x801FEEE4	movieFrameBuffers	lbl_801FEEE4	the two YUV pictures moviePlayTask decodes to
+0x801FEFA0	hioChannel	lbl_801FEFA0	EXI channel from HIOInit, -1 for none
+0x801FEFA8	mccChannelInfoDirty	lbl_801FEFA8	set by SetChannelInfoDirty
+0x801FF180	zlistBottom	lbl_801FF180	end of the list at zlistTop
+0x801FF184	zlistTexEdgeBottom	lbl_801FF184	end of the list at zlistTexEdgeTop
+0x801FF188	zlistXluBottom	lbl_801FF188	end of the list at zlistXluTop
+0x801FF1A0	hsdHeap	lbl_801FF1A0	returned by HSD_GetHeap
+0x801FF1A8	hsdZFormat	lbl_801FF1A8	GXSetPixelFmt argument of HSD_StartRender
+0x801FF1AC	hsdFifoSize	lbl_801FF1AC	set by HSD_SetInitParameter, copied to the memory report
+0x801FF1B4	hsdHeapMaxNum	lbl_801FF1B4	OSInitAlloc argument, set by HSD_SetInitParameter
+0x801FF1B8	hsdAudioHeapSize	lbl_801FF1B8	size of hsdAudioHeap, set by HSD_SetInitParameter
+0x801FF338	frameRandSeed	lbl_801FF338	HSD_Rand seed outside of drawing, set by frameLoopBegin
+0x801FF33C	renderRandSeed	lbl_801FF33C	HSD_Rand seed while a frame is drawn
+0x801FF340	hsdRandSeedPtr	lbl_801FF340	seed HSD_Rand uses
+0x801FF3B0	hsdAudioHeap	lbl_801FF3B0	heap of HSD_AudioMalloc
+0x801FF3C0	audioVolumeScale	lbl_801FF3C0	factor of audioApplyVolume
+0x801FF3C4	audioVolume	lbl_801FF3C4	set by audioSetVolume
+0x801FF3D8	perfGlyphW	lbl_801FF3D8	character width of perfGraphSetup
+0x801FF3DC	perfGlyphH	lbl_801FF3DC	character height of perfGraphSetup
+0x801FF3E0	perfLineWidth	lbl_801FF3E0	line width of perfGraphSetup
+0x801FF3E8	perfGraphBackColor	lbl_801FF3E8	colour of the rectangles behind the graph
+0x801FF428	psNextID	lbl_801FF428	counter of psGetNewIDNum
+0x801FF440	psFrame	lbl_801FF440	frame count of psDispParticles
+0x801FF460	sysHeapStart	lbl_801FF460	memory sysHeapInit takes from the arena and gives to heapInit
+0x801FF468	atanTable	lbl_801FF468	filled by mathInitTables with atan(i / 2048)
+0x801FF46C	sinTable	lbl_801FF46C	filled by mathInitTables with 16384 steps of sin; cosine is read 0x1000 further
+0x801FF470	dbgScreenCObj	lbl_801FF470	camera created by createScreenCObj, used by frameDrawDebug
+0x801FF478	taskReplyCount	lbl_801FF478	reset by the taskSend functions, raised by taskReply
+0x801FF488	dbgSavedX	lbl_801FF488	dbgDrawString keeps the text x here while it draws
+0x801FF48C	dbgSavedY	lbl_801FF48C	dbgDrawString keeps the text y here while it draws
+0x801FF490	padConfigCur	lbl_801FF490	the configuration last given to padSetConfig
+0x801FF494	padConfigDefault	lbl_801FF494	set by padSetDefaultConfig; used when padSetConfig gets none
+0x801FF498	randState	lbl_801FF498	state of randGet and randSeed
+0x801FF4A0	fileAccessMode	lbl_801FF4A0	set by F_SetMode, returned by fileGetMode
+0x801FF4A4	osHeapBlockCount	lbl_801FF4A4	raised by osHeapAlloc, lowered by osHeapRelease
+0x801FF4B0	aramFilePeak	lbl_801FF4B0	highest aramFiles position so far
+0x801FF4B4	aramFileBase	lbl_801FF4B4	start of the ARAM area, from aramFileSetArea
+0x801FF4B8	aramFileAreaSize	lbl_801FF4B8	size of the ARAM area, from aramFileSetArea
+0x801FF4BC	aramFileBusy	lbl_801FF4BC	1 while an ARAM transfer runs; aramFileTransferDone clears it
+0x801FF4C0	packMax	lbl_801FF4C0	number of entries packInit allocates
+0x801FF4C4	packCount	lbl_801FF4C4	number of open packs
+0x801FF4C8	packTable	lbl_801FF4C8	table of open packs allocated by packInit
+0x801FF4CC	packFound	lbl_801FF4CC	the pack in which packFindFile found the file
+0x801FF4D0	jobjFindIndex	lbl_801FF4D0	joint counter of jobjFindJoint
+0x801FF4D4	jobjFindWanted	lbl_801FF4D4	joint number jobjFindJoint looks for
+0x801FF4D8	jobjFindResult	lbl_801FF4D8	joint found by jobjFindJoint
+0x801FF4DC	jobjFindDObjIndex	lbl_801FF4DC	DObj counter of jobjFindJoint
+0x801FF4E0	jobjFindDObjWanted	lbl_801FF4E0	DObj number jobjFindJoint looks for
+0x801FF4E4	jobjFindDObjResult	lbl_801FF4E4	DObj found by jobjFindJoint
+0x801FF4E8	modelShowExceptObj	lbl_801FF4E8	the part modelShowOtherDObjs leaves out
+0x801FF4EC	modelShowMode	lbl_801FF4EC	show or hide mode of modelShowOtherDObjs
+0x801FF4F0	fogCurrent	lbl_801FF4F0	the fog that fogOn sets
+0x801FF4F8	chrTrailLastChr	lbl_801FF4F8	last character of chrMakeTrail; stops a repeat
+0x801FF4FC	chrTrailLastType	lbl_801FF4FC	last trail type of chrMakeTrail; stops a repeat
+0x801FF510	chrAutoGuardCount	lbl_801FF510	reset by chrDecideAction, raised by chrCanAutoGuard
+0x801FF518	chrNextAction	lbl_801FF518	action number the chrChoose functions decide on
+0x801FF51C	chrNextCommand	lbl_801FF51C	command from chrTakeCommand while an action is chosen
+0x801FF530	nameEntryCur	lbl_801FF530	the name entry the letter functions work on
+0x801FF538	rankingCount	lbl_801FF538	number of ranking entries: 10
+0x801FF53C	rankingFirst	lbl_801FF53C	first entry of the ranking being searched
+0x801FF540	replayBuffers	lbl_801FF540	input recordings of the two players
+0x801FF548	stageCamAngle	lbl_801FF548	camGetAngleY kept for the wall checks
+0x801FF54C	stageCamCObj	lbl_801FF54C	camGetCObj kept for the wall checks
+0x801FF550	stageFighterDepth	lbl_801FF550	result of stageGetFighterDepth
+0x801FF558	trainingLabelWidth	lbl_801FF558	measured width of the training menu label
+0x801FF55C	trainingValueX	lbl_801FF55C	label width plus value width
+0x801FF560	trainingArrowAnim	lbl_801FF560	counts the arrow movement after a change back to 0
+0x801FF564	trainingLastItem	lbl_801FF564	last selected training menu item
+0x801FF570	selectHiddenTimers	lbl_801FF570	one countdown for each player in selectAnimHidden
+0x801FF578	howToTexture	lbl_801FF578	texture of the how-to-play screen
+0x801FF588	moviePlayerSel	lbl_801FF588	selected movie of the movie player
+0x801FF58C	titleMenuCount	lbl_801FF58C	number of rows in the title menu
+0x801FF590	moviePlayerWait	lbl_801FF590	countdown before the selected movie starts
+0x801FF598	rankViewPage	lbl_801FF598	page given to rankViewStart
+0x801FF5A0	scrAttackPower	lbl_801FF5A0	attack power of each character, set by the script
+0x801FF5C8	scrPrimPos	lbl_801FF5C8	corner positions for the primAdd functions
+0x801FF5CC	scrPrimColors	lbl_801FF5CC	corner colours for the primAdd functions
+0x801FF5D0	scrPrimCount	lbl_801FF5D0	corner count for the primAdd functions
+0x801FF5D4	scrPrimSize	lbl_801FF5D4	size argument of primAddSprite
+0x801FF5DC	scrPrimAngle	lbl_801FF5DC	angle argument of primAddSprite
+0x801FF5E0	scrPrimRadius	lbl_801FF5E0	radius argument of primAddCircle and primAddDisc
+0x801FF5E4	scrPrimFlags	lbl_801FF5E4	flags argument of the primAdd functions
+0x801FF5EC	scrDiscSize	lbl_801FF5EC	sizes scrOpAttack gives to primAddDisc
+0x801FF5F8	cpuDebugFlags	lbl_801FF5F8	flags of cpuDebugDraw, switched with the pad
+0x801FF600	drawTestScroll	lbl_801FF600	texture scroll of drawTestTask
+0x801FF608	versusTestGridFrame	lbl_801FF608	frame counter of the versus test grid
+0x801FF610	sndRequestCount	lbl_801FF610	number of queued sound requests
+0x801FF614	sndFlags	lbl_801FF614	set by sndFlagsSet, sndFlagsOr and sndFlagsClear
+0x801FF620	bgmTrack	lbl_801FF620	track number given to bgmPlay
+0x801FF630	sndBankCount	lbl_801FF630	raised by sndBankLoad, lowered by sndBankUnload
+0x801FF634	sndReverbLevel	lbl_801FF634	value given to sndFXStartPara for controller 0x5B, the reverb send
+0x801FF638	sndChorusLevel	lbl_801FF638	value given to sndFXStartPara for controller 0x5D, the chorus send
+0x801FF63C	sndGroupList	lbl_801FF63C	list of loaded sound groups
+0x801FF640	sndGroupCount	lbl_801FF640	raised by sndLoadGroup, lowered by sndPopGroup calls
+0x801FF680	viewPad	lbl_801FF680	pad that controls the viewer
+0x801FF684	viewPObjCount	lbl_801FF684	counter of viewCountPObj and viewFindPObj
+0x801FF688	viewPObjWanted	lbl_801FF688	number viewFindPObj looks for
+0x801FF68C	viewPObjFound	lbl_801FF68C	result of viewFindPObj
+0x801FF690	mtNext	lbl_801FF690	next word of mtState
+0x801FF698	testFrameCount	lbl_801FF698	frame counter of the test modes
+0x801FF69C	testCamCount	lbl_801FF69C	number of test cameras, from testCamAddCount
+0x801FF6A8	testGridVtxUncached	lbl_801FF6A8	uncached address of testGridVtx
+0x801FF6AC	testCubeDList	lbl_801FF6AC	display list of the test cube
+0x801FF6B0	testCubeDListSize	lbl_801FF6B0	its size from GXEndDisplayList
+0x801FF6B4	testGridDList	lbl_801FF6B4	display list of the test grid
+0x801FF6B8	testGridDListSize	lbl_801FF6B8	its size from GXEndDisplayList
+0x801FF6BC	testGridVtx	lbl_801FF6BC	corner positions of the test grid
+0x801FF6C0	testGridNormals	lbl_801FF6C0	GUESS: triples of 0, 1, 0 for the test grid, so the up direction
+0x801FF6C4	testGridColors	lbl_801FF6C4	corner colours of the test grid
+0x801FF6C8	testPrimFrame	lbl_801FF6C8	frame counter of testPrimTask
+0x801FF6CC	testPrimScroll	lbl_801FF6CC	texture scroll of testPrimTask
+0x801FF6D4	testTextFrame	lbl_801FF6D4	frame counter of testTextTask
+0x801FF6DC	testBoneFrame	lbl_801FF6DC	frame counter of testBoneTask
+0x801FF6E0	testBoneFlags	lbl_801FF6E0	switches of testBoneTask
+0x801FF6E8	testCardStats	lbl_801FF6E8	file list of testCardTask
+0x801FF6EC	testCardBuffer	lbl_801FF6EC	file buffer of testCardTask
+0x801FF6F0	testRunMode	lbl_801FF6F0	mode number that testRun switches on
+0x801FF6F8	seqEditIndex	lbl_801FF6F8	entry chosen in seqEditTask
+0x801FF704	spriteCur	lbl_801FF704	the sprite the spriteCurSet functions change
+0x801FF708	spriteListCur	lbl_801FF708	the sprite list being filled
+0x801FF70C	primCur	lbl_801FF70C	the primitive list being filled
+0x801FF710	textCur	lbl_801FF710	the text object the textSet functions change
+0x801FF714	textRomFlags	lbl_801FF714	set by textRomSetFlags
+0x801FF718	romFontData	lbl_801FF718	memory for the console's font
+0x801FF71C	romFontTexels	lbl_801FF71C	glyph textures made by OSGetFontTexel
+0x801FF720	romFontTexelsSize	lbl_801FF720	size of romFontTexels
+0x801FF724	romFontGlyphSize	lbl_801FF724	bytes of one glyph
+0x801FF728	textRomTexture	lbl_801FF728	texture set last by textRomSetTexture
+0x801FF72C	texRipplePhase	lbl_801FF72C	moves by -0.06 a frame; argument of texMakeRipple
+0x801FF734	drawScreenTex565	lbl_801FF734	screen copy with texture format 4, RGB565
+0x801FF738	drawScreenTexI4	lbl_801FF738	screen copy with texture format 0, I4
+0x801FF73C	drawSavedScissorX	lbl_801FF73C	GXGetScissor result, restored by drawSetScissor
+0x801FF740	drawSavedScissorY	lbl_801FF740	GXGetScissor result, restored by drawSetScissor
+0x801FF744	drawSavedScissorW	lbl_801FF744	GXGetScissor result, restored by drawSetScissor
+0x801FF748	drawSavedScissorH	lbl_801FF748	GXGetScissor result, restored by drawSetScissor
+0x801FF74C	spriteListCObj	lbl_801FF74C	camera that was current when spriteListGXProc began
+0x801FF750	romFontSlot	lbl_801FF750	glyph slot used next in romFontTexels
+0x801FF758	jobjCountJoints	lbl_801FF758	joint count of jobjCountTree
+0x801FF75C	jobjCountDObjs	lbl_801FF75C	DObj count of jobjCountTree
+0x801FF760	jobjCountMObjs	lbl_801FF760	MObj count of jobjCountTree
+0x801FF768	jobjFindNthResult	lbl_801FF768	joint found by jobjFindNth
+0x801FF76C	fadeCur	lbl_801FF76C	the fade the fade functions change
+0x801FF770	objListCounts	lbl_801FF770	number of objects in each row of objLists
+0x801FF778	boneChr	lbl_801FF778	the character boneUpdate works on
+0x801FF77C	boneGroundY	lbl_801FF77C	ground height of that character
+0x801FF780	boneOptions	lbl_801FF780	set by boneSetOptions, boneOptionsOr and boneOptionsClear
+0x801FF788	dvdDirRoot	lbl_801FF788	directory tree of dvdSelectFile
+0x801FF78C	dvdDirEntries	lbl_801FF78C	entry table of dvdReadDir
+0x801FF790	hostDirRoot	lbl_801FF790	directory tree of hostSelectFile
+0x801FF794	hostDirEntries	lbl_801FF794	entry table of hostReadDir
+0x801FF798	hostDevice	lbl_801FF798	device number hostEnumCallback received
+0x801FF79C	hostExiChannel	lbl_801FF79C	channel given to MCCInit and FIOInit
+0x801FF7A0	hostEventCount	lbl_801FF7A0	number of events in hostEvents
+0x801FF7A4	hostEventPos	lbl_801FF7A4	first event in hostEvents
+0x801FF7AC	hostConnected	lbl_801FF7AC	hostLoadFile and hostSaveFile need it
+0x801FF7B0	hostFioPending	lbl_801FF7B0	hostUpdate calls FIOInit while it is set
+0x801FF7BC	hostDirTail	lbl_801FF7BC	last node of the list hostReadDir builds
+0x801FF7C0	dvdDirTail	lbl_801FF7C0	last node of the list dvdReadDir builds
+0x801FF7C8	mcSlotState	lbl_801FF7C8	bits for each slot: 1 card present (mcIsAbsent), 2 mounted (mcIsUnmounted)
+0x801FF7D0	mcMemSizes	lbl_801FF7D0	from CARDGetMemSize
+0x801FF7D4	mcSectorSizes	lbl_801FF7D4	from CARDGetSectorSize
+0x801FF7DC	mcWorkAreas	lbl_801FF7DC	work area of each slot for CARDMountAsync
+0x801FF7E4	mcEncodings	lbl_801FF7E4	from CARDGetEncoding
+0x801FF7E8	mcFileNos	lbl_801FF7E8	open file number of each slot, -1 for none
+0x801FF7F8	mcErrors	lbl_801FF7F8	error code returned by mcGetError
+0x801FF800	mcBuffer	lbl_801FF800	0x2000 bytes for the load and save tasks
+0x801FF804	mcStartupDone	lbl_801FF804	mcRunStartup runs once
+0x801FF808	mcLoadBuffer	lbl_801FF808	sector buffer of mcStepLoad
+0x801FF80C	mcSaveBuffer	lbl_801FF80C	sector buffer of mcStepSave
+0x801FF810	mcSaveAllBuffer	lbl_801FF810	three-sector buffer of mcStepSaveAll
+0x801FF814	mcCreateBuffer	lbl_801FF814	three-sector buffer of mcStepCreate
+0x801FF820	fxViewControlPool	lbl_801FF820	pool of fxViewAddControl
+0x801FF828	parActive	lbl_801FF828	parDraw draws only while it is set
+0x801FF82C	parTaskWork	lbl_801FF82C	work area of parTask
+0x801FF830	fxCam	lbl_801FF830	camera of fxCamCreate, freed by fxExit
+0x801FF834	fxHitPool	lbl_801FF834	pool of fxOpHit
+0x801FF838	parFollowPool	lbl_801FF838	pool of parFollowInit
+0x801FF83C	fxAnimPool	lbl_801FF83C	pool of fxOpAnim
+0x801FF840	fxOpModelPool	lbl_801FF840	pool of fxOpModel
+0x801FF844	fxModelPool	lbl_801FF844	pool of the models of an effect
+0x801FF848	fxScriptPool	lbl_801FF848	pool of the scripts of an effect
+0x801FF84C	fxSparkPool	lbl_801FF84C	pool of fxSparkCreate
+0x801FF850	fxBoltPool	lbl_801FF850	pool of lightning branches
+0x801FF854	fxBoltEntryPool	lbl_801FF854	pool of the entries that link them to a bolt
+0x801FF858	fxBoltTaskPool	lbl_801FF858	task pool of fxBoltTask
+0x801FF85C	fxSparkTaskPool	lbl_801FF85C	task pool of fxSparkTask
+0x801FF860	fxTrailBoltTaskPool	lbl_801FF860	task pool of fxTrailBoltTask
+0x801FF864	fxTrailGlowTaskPool	lbl_801FF864	task pool of fxTrailGlowTask
+0x801FF868	fxTrailClawTaskPool	lbl_801FF868	task pool of fxTrailClawTask
+0x801FF86C	fxTrailMultiTaskPool	lbl_801FF86C	task pool of fxTrailMultiTask
+0x801FF870	fxTrailTaskPool	lbl_801FF870	task pool of fxTrailTask
+0x801FF874	fxTaskPool	lbl_801FF874	task pool of fxTask
+0x801FF878	moviePlaying	lbl_801FF878	1 while moviePlayTask plays a movie
+0x801FF87C	movieStreamLeft	lbl_801FF87C	sound stream of movieAudioStreamLeft
+0x801FF880	movieStreamRight	lbl_801FF880	sound stream of movieAudioStreamRight
+0x801FF884	movieBufferLeft	lbl_801FF884	sample buffer of movieStreamLeft
+0x801FF888	movieBufferRight	lbl_801FF888	sample buffer of movieStreamRight
+0x801FF88C	movieOldDMACallback	lbl_801FF88C	callback AIRegisterDMACallback returned, put back at the end
+0x801FF890	movieHeight	lbl_801FF890	from hvqmGetHeight
+0x801FF892	movieWidth	lbl_801FF892	from hvqmGetWidth
+0x801FF894	movieFlags	lbl_801FF894	returned by movieGetFlags; bit 0 is the frame buffer in use
+0x801FF898	hvqmAudioNodes	lbl_801FF898	audio block nodes in the player's memory
+0x801FF89C	hvqmAudioFreeQueue	lbl_801FF89C	blocks hvqmAudioFill can take; hvqmAudioFreeBlock returns them
+0x801FF8A0	hvqmAudioFilledQueue	lbl_801FF8A0	blocks filled by hvqmAudioFill, taken by hvqmAudioCopyLeft and Right
+0x801FF8A4	hvqmAudioPlayingQueue	lbl_801FF8A4	blocks started by hvqmAudioStartBlocks, ended by hvqmAudioFreeBlock
+0x801FF8A8	hvqmAudioReadyQueue	lbl_801FF8A8	copied blocks that hvqmAudioStartBlocks takes
+0x801FF8B0	hvqmVolumeLeft	lbl_801FF8B0	8.8 volume from hvqmSetVolume
+0x801FF8B2	hvqmVolumeRight	lbl_801FF8B2	8.8 volume from hvqmSetVolume
+0x801FF8B8	hvqmWork	lbl_801FF8B8	the player's memory from hvqmOpen
+0x801FF8C0	hvqmReadBuffer	lbl_801FF8C0	memory for the read blocks
+0x801FF8C4	hvqmReadBlockSize	lbl_801FF8C4	size of a read block, from hvqmReadStart
+0x801FF8C8	hvqmReadBlockCount	lbl_801FF8C8	number of read blocks, from hvqmReadStart
+0x801FF8CC	hvqmReadStatus	lbl_801FF8CC	returned by hvqmReadGetStatus
+0x801FF8D0	hvqmReadBlocks	lbl_801FF8D0	table of the read blocks
+0x801FF8D8	hvqmReadPos	lbl_801FF8D8	file position the player has reached
+0x801FF8DC	hvqmReadLength	lbl_801FF8DC	file length from DVDFileInfo
+0x801FF8E0	hvqmReadFile	lbl_801FF8E0	DVDFileInfo given to DVDReadAsyncPrio
+0x801FF970	FontData	lbl_801FF970	the loaded font; name as in the SDK's OSFont.c
+0x801FF974	SheetImage	lbl_801FF974	the unpacked font sheet; name as in the SDK's OSFont.c
+0x801FF978	WidthTable	lbl_801FF978	glyph widths; name as in the SDK's OSFont.c
+0x801FF97C	CharsInSheet	lbl_801FF97C	glyphs in a sheet; name as in the SDK's OSFont.c
+0x801FFBF0	hioDevice	lbl_801FFBF0	EXI device number found by HIOEnumDevices
+0x801FFBF4	hioExiCallback	lbl_801FFBF4	called by ExiHandler and DbgHandler
+0x801FFBF8	hioTxCallback	lbl_801FFBF8	called by TxHandler, set by HIOWriteAsync
+0x801FFBFC	hioRxCallback	lbl_801FFBFC	called by RxHandler, set by HIOReadAsync
+0x801FFC00	mccSystemCallback	lbl_801FFC00	callback given to MCCInit
+0x801FFC08	mccLastError	lbl_801FFC08	error code of the last MCC call
+0x801FFC0C	mccInitialized	lbl_801FFC0C	returned by IsInitialized
+0x801FFC24	fioChannel	lbl_801FFC24	MCC channel given to FIOInit
+0x801FFC34	fioLastError	lbl_801FFC34	error code of the last FIO call
+0x801FFC40	fioAsyncBuffer	lbl_801FFC40	buffer FIOCheckAsyncDone gives to the result functions
+0x801FFC44	fioAsyncSize	lbl_801FFC44	size FIOCheckAsyncDone gives to the result functions
+0x801FFC48	fioSerial	lbl_801FFC48	raised for each packet and compared with the reply
+0x801FFE48	dobjDefaultClass	lbl_801FFE48	class HSD_DObjAlloc uses instead of hsdDObj
+0x801FFE4C	dobjCurrent	lbl_801FFE4C	set by HSD_DObjSetCurrent
+0x801FFE50	tobjDefaultClass	lbl_801FFE50	class HSD_TObjAlloc uses instead of hsdTObj
+0x801FFE54	tobjCurrentList	lbl_801FFE54	textures of the last HSD_TObjSetup
+0x801FFE58	stateLineWidth	lbl_801FFE58	last value of HSD_StateSetLineWidth
+0x801FFE5C	stateLineTexOffset	lbl_801FFE5C	last texture offset of HSD_StateSetLineWidth
+0x801FFE60	statePointSize	lbl_801FFE60	last value of HSD_StateSetPointSize
+0x801FFE64	statePointTexOffset	lbl_801FFE64	last texture offset of HSD_StateSetPointSize
+0x801FFE68	stateCullMode	lbl_801FFE68	last value of HSD_StateSetCullMode
+0x801FFE6C	stateBlendType	lbl_801FFE6C	last type of HSD_StateSetBlendMode
+0x801FFE70	stateBlendSrc	lbl_801FFE70	last source factor of HSD_StateSetBlendMode
+0x801FFE74	stateBlendDst	lbl_801FFE74	last destination factor of HSD_StateSetBlendMode
+0x801FFE78	stateBlendOp	lbl_801FFE78	last logic operation of HSD_StateSetBlendMode
+0x801FFE7C	stateZEnable	lbl_801FFE7C	last enable of HSD_StateSetZMode
+0x801FFE80	stateZFunc	lbl_801FFE80	last function of HSD_StateSetZMode
+0x801FFE84	stateZUpdate	lbl_801FFE84	last update enable of HSD_StateSetZMode
+0x801FFE88	stateAlphaComp0	lbl_801FFE88	last first comparison of HSD_StateSetAlphaCompare
+0x801FFE8C	stateAlphaRef0	lbl_801FFE8C	last first reference of HSD_StateSetAlphaCompare
+0x801FFE90	stateAlphaOp	lbl_801FFE90	last operation of HSD_StateSetAlphaCompare
+0x801FFE94	stateAlphaComp1	lbl_801FFE94	last second comparison of HSD_StateSetAlphaCompare
+0x801FFE98	stateAlphaRef1	lbl_801FFE98	last second reference of HSD_StateSetAlphaCompare
+0x801FFE99	stateColorUpdate	lbl_801FFE99	last value of HSD_StateSetColorUpdate
+0x801FFE9A	stateAlphaUpdate	lbl_801FFE9A	last value of HSD_StateSetAlphaUpdate
+0x801FFE9B	stateDstAlphaEnable	lbl_801FFE9B	last enable of HSD_StateSetDstAlpha
+0x801FFE9C	stateDstAlpha	lbl_801FFE9C	last value of HSD_StateSetDstAlpha
+0x801FFE9D	stateZCompLoc	lbl_801FFE9D	last value of HSD_StateSetZCompLoc
+0x801FFE9E	stateDither	lbl_801FFE9E	last value of HSD_StateSetDither
+0x801FFEA0	stateNumTevStages	lbl_801FFEA0	returned by HSD_StateGetNumTevStages
+0x801FFEA4	stateNumTexGens	lbl_801FFEA4	last value of HSD_StateSetNumTexGens
+0x801FFEA8	stateNumChans	lbl_801FFEA8	last value of HSD_StateSetNumChans
+0x801FFEC0	mobjDefaultClass	lbl_801FFEC0	class HSD_MObjAlloc uses instead of hsdMObj
+0x801FFEC4	mobjCurrent	lbl_801FFEC4	set by HSD_MObjSetCurrent
+0x801FFEC8	mobjToonTObj	lbl_801FFEC8	texture used by materials with the toon flag 0x1000
+0x801FFECC	mobjShadowTObjs	lbl_801FFECC	list of HSD_MObjAddShadowTexture
+0x801FFED0	aobjCallbacks	lbl_801FFED0	list called by HSD_AObjInvokeCallBacks
+0x801FFED4	aobjEndedCount	lbl_801FFED4	animations that ended this frame
+0x801FFED8	aobjRunningCount	lbl_801FFED8	animations that ran this frame; callbacks need 0
+0x801FFEE0	lobjDefaultClass	lbl_801FFEE0	class HSD_LObjAlloc uses instead of hsdLObj
+0x801FFEE4	lobjCurrentList	lbl_801FFEE4	list of HSD_LObjAddCurrent
+0x801FFEE8	lobjActiveCount	lbl_801FFEE8	returned by HSD_LObjGetNbActive
+0x801FFEEC	lobjMaskDiffuse	lbl_801FFEEC	returned by HSD_LObjGetLightMaskDiffuse
+0x801FFEF0	lobjMaskSpecular	lbl_801FFEF0	returned by HSD_LObjGetLightMaskSpecular
+0x801FFEF4	lobjMaskAttnFunc	lbl_801FFEF4	returned by HSD_LObjGetLightMaskAttnFunc
+0x801FFEF8	lobjMaskAlpha	lbl_801FFEF8	returned by HSD_LObjGetLightMaskAlpha
+0x801FFF00	cobjDefaultClass	lbl_801FFF00	class HSD_CObjAlloc uses instead of hsdCObj
+0x801FFF04	cobjCurrent	lbl_801FFF04	returned by HSD_CObjGetCurrent
+0x801FFF08	pobjDefaultClass	lbl_801FFF08	class HSD_PObjAlloc uses instead of hsdPObj
+0x801FFF0C	pobjShapePositions	lbl_801FFF0C	blended positions of drawShapeAnim
+0x801FFF10	pobjShapeNormals	lbl_801FFF10	blended normals of drawShapeAnim
+0x801FFF14	pobjShapePositionsMax	lbl_801FFF14	size of pobjShapePositions in vectors
+0x801FFF18	pobjShapeNormalsMax	lbl_801FFF18	size of pobjShapeNormals in vectors
+0x801FFF1C	pobjArrayDesc	lbl_801FFF1C	arrays set last by setupArrayDesc
+0x801FFF20	pobjVtxDesc	lbl_801FFF20	vertex description set last by setupVtxDesc
+0x801FFF28	jobjDefaultClass	lbl_801FFF28	class HSD_JObjAlloc uses instead of hsdJObj
+0x801FFF2C	jobjUserCallbacks	lbl_801FFF2C	list searched by JObjUpdateFunc
+0x801FFF30	jobjDPtclCallback	lbl_801FFF30	set by HSD_JObjSetDPtclCallback
+0x801FFF34	jobjSoundCallback	lbl_801FFF34	set by jobjSetSoundCallback
+0x801FFF38	jobjPtclTargetCallback	lbl_801FFF38	set by jobjSetPtclTargetCallback
+0x801FFF3C	jobjCurrent	lbl_801FFF3C	returned by HSD_JObjGetCurrent
+0x801FFF40	jobjSPtclCallback	lbl_801FFF40	set by HSD_JObjSetSPtclCallback
+0x801FFF44	zlistEnabled	lbl_801FFF44	first argument of zlistSetMode: HSD_JObjDispDObj puts translucent parts in the Z list
+0x801FFF48	zlistSortEnabled	lbl_801FFF48	second argument of zlistSetMode: _HSD_ZListSort sorts
+0x801FFF4C	zlistTop	lbl_801FFF4C	first entry of the list of all entries
+0x801FFF50	zlistTexEdgeTop	lbl_801FFF50	first entry of the list drawn for render mode 4
+0x801FFF54	zlistTexEdgeCount	lbl_801FFF54	its length
+0x801FFF58	zlistXluTop	lbl_801FFF58	first entry of the list drawn for render mode 2
+0x801FFF5C	zlistXluCount	lbl_801FFF5C	its length
+0x801FFF60	hsdHeapStart	lbl_801FFF60	start given to OSCreateHeap by HSD_OSInit
+0x801FFF64	hsdHeapEnd	lbl_801FFF64	end given to OSCreateHeap by HSD_OSInit
+0x801FFF68	hsdRenderPass	lbl_801FFF68	returned by HSD_GetCurrentRenderPass
+0x801FFF6C	hsdFifoObj	lbl_801FFF6C	set by HSD_GXSetFifoObj
+0x801FFF70	hsdPixelFormat	lbl_801FFF70	GXSetPixelFmt argument of HSD_StartRender
+0x801FFF74	hsdInitDone	lbl_801FFF74	set by HSD_InitComponent
+0x801FFF78	hsdInitWarned	lbl_801FFF78	HSD_SetInitParameter reports a late call once
+0x801FFF7C	hsdInvalidateFlags	lbl_801FFF7C	set by hsdInvalidateCache, used by HSD_StartRender
+0x801FFF88	objAllocList	lbl_801FFF88	list of the pools HSD_ObjAllocInit made
+0x801FFF90	robjExpArgs	lbl_801FFF90	argument buffer of expEvaluate
+0x801FFF94	robjExpArgsMax	lbl_801FFF94	its size
+0x801FFF98	wobjDefaultClass	lbl_801FFF98	class HSD_WObjAlloc uses instead of hsdWObj
+0x801FFFA0	perfStartTime	lbl_801FFFA0	set by HSD_PerfSetStartTime
+0x801FFFA8	classMemoryTable	lbl_801FFFA8	table of GetMemoryEntry
+0x801FFFAC	classMemoryTableSize	lbl_801FFFAC	its size
+0x801FFFB0	classInfoHash	lbl_801FFFB0	hash table of hsdSearchClassInfo
+0x801FFFB8	dbgPanicCallback	lbl_801FFFB8	called by HSD_Panic with dbgContext
+0x801FFFC0	audioFreeSounds	lbl_801FFFC0	unused nodes made by audioInitSub
+0x801FFFC4	audioSounds	lbl_801FFFC4	list of the playing sounds
+0x801FFFC8	HSD_GObjLibInitData	lbl_801FFFC8	original name, in the assert gx_link <= HSD_GObjLibInitData.gx_link_max
+0x801FFFD0	gobjRemoveFuncs	lbl_801FFFD0	release function of each object kind
+0x801FFFD4	gobjDrawCurrent	lbl_801FFFD4	object whose draw function runs
+0x801FFFD8	gobjCameraCurrent	lbl_801FFFD8	camera object whose function runs
+0x801FFFDC	gobjProcCurrent	lbl_801FFFDC	object whose process runs
+0x801FFFE0	gobjGXLinkTails	lbl_801FFFE0	last object of each GX link
+0x801FFFE4	gobjGXLinkHeads	lbl_801FFFE4	first object of each GX link
+0x801FFFE8	gobjPLinkTails	lbl_801FFFE8	last object of each process link
+0x801FFFEC	gobjPLinkHeads	lbl_801FFFEC	first object of each process link
+0x801FFFF0	gobjProcNext	lbl_801FFFF0	process HSD_GObj_RunProcs runs next
+0x801FFFF4	gobjProcPriority	lbl_801FFFF4	priority HSD_GObj_RunProcs is at
+0x801FFFF8	gobjProcRunning	lbl_801FFFF8	process HSD_GObj_RunProcs is running
+0x801FFFFC	gobjProcStamp	lbl_801FFFFC	changes each HSD_GObj_RunProcs; a process runs once per stamp
+0x80200000	gobjProcHeads	lbl_80200000	first process of each priority
+0x80200004	gobjProcLinkTable	lbl_80200004	last process of each priority and process link
+0x80200008	gobjKindFog	lbl_80200008	object kind number from gobjInitObjKinds
+0x80200009	gobjKindJObj	lbl_80200009	object kind number from gobjInitObjKinds
+0x8020000A	gobjKindLObj	lbl_8020000A	object kind number from gobjInitObjKinds
+0x8020000B	gobjKindCObj	lbl_8020000B	object kind number from gobjInitObjKinds
+0x80200010	perfGraphs	lbl_80200010	list of perfGraphAdd
+0x80200018	perfCurCPU	lbl_80200018	perfLastStat CPU time
+0x8020001C	perfCurDraw	lbl_8020001C	perfLastStat drawing time
+0x80200020	perfCurTotal	lbl_80200020	perfLastStat total time
+0x80200024	perfMaxCPU	lbl_80200024	highest CPU time of the last 60 frames
+0x80200028	perfMaxDraw	lbl_80200028	highest drawing time of the last 60 frames
+0x8020002C	perfMaxTotal	lbl_8020002C	highest total time of the last 60 frames
+0x80200030	perfMaxCPUHold	lbl_80200030	frames before perfMaxCPU is replaced
+0x80200034	perfMaxDrawHold	lbl_80200034	frames before perfMaxDraw is replaced
+0x80200038	perfMaxTotalHold	lbl_80200038	frames before perfMaxTotal is replaced
+0x8020003C	perfPeakCPU	lbl_8020003C	highest CPU time so far
+0x80200040	perfPeakDraw	lbl_80200040	highest drawing time so far
+0x80200044	perfPeakTotal	lbl_80200044	highest total time so far
+0x80200048	perfPeakOn	lbl_80200048	third argument of perfSetGraph: shows the peaks and clears them
+0x80200050	psCallbackTable	lbl_80200050	set by psSetCallbackTable
+0x80200054	psAppSRTPeak	lbl_80200054	highest psAppSRTCount
+0x80200056	psGeneratorPeak	lbl_80200056	highest psGeneratorCount
+0x80200058	psParticlePeak	lbl_80200058	highest psParticleCount
+0x8020005A	psAppSRTCount	lbl_8020005A	AppSRTs in use
+0x8020005C	psGeneratorCount	lbl_8020005C	generators in use
+0x8020005E	psParticleCount	lbl_8020005E	particles in use
+0x80200060	psReadBuffer	lbl_80200060	bytes of a float while psReadFloat puts them together
+0x8020006C	psStartCallback	lbl_8020006C	called by psStartGenerator if set
+0x80200070	psCamera	lbl_80200070	original name, in an assert; set by psSetCamera
+0x80200074	psDelayedList	lbl_80200074	list of psStartGeneratorJObjDelayed
+0x8020007C	psGenerators	lbl_8020007C	first generator
+0x80200080	psGeneratorFree	lbl_80200080	unused generators
+0x80200088	psFog	lbl_80200088	fog set by psDispParticles
+0x8020008C	psPointSize	lbl_8020008C	current point size of the particle drawing
+0x80200090	psLineWidth	lbl_80200090	current line width of the particle drawing
+0x802000AC	psBlendMode	lbl_802000AC	current blend mode of the particle drawing
+0x802000B0	psLightMode	lbl_802000B0	current lighting mode of the particle drawing
+0x802000B4	psMatColor	lbl_802000B4	current material colour of the particle drawing
+0x802000B8	psAmbColor	lbl_802000B8	current ambient colour of the particle drawing
+0x802000BC	psTevColor0	lbl_802000BC	current TEV register 0 of the particle drawing
+0x802000C0	psTevColor1	lbl_802000C0	current TEV register 1 of the particle drawing
+0x802000C4	psTevColor2	lbl_802000C4	current TEV register 2 of the particle drawing
+0x802000C8	psCurrentMtx	lbl_802000C8	matrix set last by setCurrentMtx
+0x802000D0	psTevState	lbl_802000D0	flags of the last psSetupTev
+0x802000D8	psAppSRTFree	lbl_802000D8	unused AppSRTs
+0x802000DC	psAppSRTSize	lbl_802000DC	bytes of an AppSRT, from psInitAppSRT
+0x802000E0	psParticleFree	lbl_802000E0	unused particles
+0x802000E8	readTreeSigned	lbl_802000E8	argument BitReader_ReadTree keeps for _readTree
+0x802000EC	readTreeScale	lbl_802000EC	argument BitReader_ReadTree keeps for _readTree

@@ -94,14 +94,14 @@ typedef struct Obj8013F8EC {
 void hsdInitClassInfo(void *, void *, void *, void *, int, int);
 void HSD_AObjReqAnim(void *, f32);
 extern s32 HSD_LightID2Index();
-extern s32 lbl_801F99D0[];
+extern s32 lobjActive[];
 s32 HSD_LObjGetPositionWObj(void *);
 s32 HSD_LObjGetInterestWObj(void *);
 void HSD_WObjInterpretAnim(void *);
 extern void HSD_WObjGetPosition();
-extern char lbl_801A5FF8[];
-extern u32 lbl_801FFEE0;
-extern u32 lbl_801FFEE4;
+extern char hsdLObj[];
+extern u32 lobjDefaultClass;
+extern u32 lobjCurrentList;
 void LObjAmnesia(void *);
 void CObjUpdateFunc(void *obj, u32 cmd, f32 *val) {
     f32 v[3];
@@ -287,8 +287,8 @@ s32 setupNormalCamera(char *p) {
     extern void GXSetViewportJitter(f32, f32, f32, f32, f32, f32, u32);
     extern void GXSetViewport(f32, f32, f32, f32, f32, f32);
     extern void GXSetScissor(s32, s32, s32, s32);
-    extern u8 lbl_801FAEA0[];
-    u8 *g = lbl_801FAEA0;
+    extern u8 HSD_VIData[];
+    u8 *g = HSD_VIData;
     f32 mtx[4][4];
     f32 sx, sy, top, left, w;
     sx = (f32) * (u16 *)(g + 4) / (f32) * (u16 *)(g + 0xE);
@@ -331,11 +331,11 @@ s32 setupTopHalfCamera(char *p) {
     extern void GXSetProjection(void *, s32);
     extern void GXSetViewport(f32, f32, f32, f32, f32, f32);
     extern void GXSetScissor(s32, s32, s32, s32);
-    extern u16 lbl_801FAEA0[];
+    extern u16 HSD_VIData[];
     char sp[0x40];
     s32 mode;
     f32 top, left, w, right, bottom, h, t, scale;
-    u16 *g = lbl_801FAEA0;
+    u16 *g = HSD_VIData;
     if (*(f32 *)(p + 0x14) >= (f32)g[3]) {
         return 0;
     }
@@ -386,11 +386,11 @@ s32 setupBottomHalfCamera(char *p) {
     extern void GXSetProjection(void *, s32);
     extern void GXSetViewport(f32, f32, f32, f32, f32, f32);
     extern void GXSetScissor(s32, s32, s32, s32);
-    extern u16 lbl_801FAEA0[];
+    extern u16 HSD_VIData[];
     char sp[0x40];
     s32 mode;
     f32 top, left, w, right, bottom, h, t, scale;
-    u16 *g = lbl_801FAEA0;
+    u16 *g = HSD_VIData;
     u32 start = g[3] - 8;
     if (*(f32 *)(p + 0x18) < (f32)start) {
         return 0;
@@ -480,7 +480,7 @@ s32 HSD_CObjSetCurrent(char *p) {
     extern s32 setupNormalCamera(void *);
     extern s32 setupTopHalfCamera(void *);
     extern s32 setupBottomHalfCamera(void *);
-    extern void *lbl_801FFF04;
+    extern void *cobjCurrent;
     extern char lbl_801A61D0[];
     extern char lbl_801FF0F8;
     s32 r;
@@ -490,7 +490,7 @@ s32 HSD_CObjSetCurrent(char *p) {
     }
     t = HSD_GetCurrentRenderPass();
     _HSD_ZListClear();
-    lbl_801FFF04 = p;
+    cobjCurrent = p;
     switch (t) {
     case 3:
         r = setupOffscreenCamera(p);
@@ -870,9 +870,9 @@ void HSD_CObjSetUpVector(u32 *arg0, void *arg1_) {
     extern void HSD_WObjGetPosition();
     extern void PSVECSubtract();
     extern void PSVECNormalize();
-    extern char lbl_801A6158[];
+    extern char hsdCObj[];
     extern M2C_UNK lbl_801FF0F8, lbl_801FF100;
-    char *base = lbl_801A6158;
+    char *base = hsdCObj;
     f32 pad1[8];
     f32 sp48[3];
     f32 sp3C[3];
@@ -1078,8 +1078,8 @@ void *HSD_CObjGetInvViewingMtxPtr(void *arg0) {
 }
 
 f32 HSD_CObjGetRoll(u32 *arg0) {
-    extern char lbl_801A6158[];
-    char *base = lbl_801A6158;
+    extern char hsdCObj[];
+    char *base = hsdCObj;
     V144324 up;
     if (arg0 == NULL) {
         return 0.0f;
@@ -1127,9 +1127,9 @@ static inline void cobjSetUpVector(CObjUpView *cobj, CObjUp *up, char *base) {
 }
 
 void HSD_CObjSetRoll(void *self, f32 roll) {
-    extern char lbl_801A6158[];
+    extern char hsdCObj[];
     CObjUpView *cobj = self;
-    char *base = lbl_801A6158;
+    char *base = hsdCObj;
     CObjUp up;
     if (cobj != NULL) {
         if (cobj->flags & 1) {
@@ -1383,20 +1383,20 @@ void HSD_CObjClearFlags(void *arg0, s32 arg1) {
 
 #pragma pop
 s32 HSD_CObjGetCurrent(void) {
-    extern s32 lbl_801FFF04;
-    return lbl_801FFF04;
+    extern s32 cobjCurrent;
+    return cobjCurrent;
 }
 
 void *HSD_CObjAlloc(void) {
     extern void *hsdNew();
     extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
-    extern char lbl_801A6158[];
+    extern char hsdCObj[];
     extern M2C_UNK lbl_801FF0F8;
     extern M2C_UNK lbl_801FF100;
-    extern char *lbl_801FFF00;
+    extern char *cobjDefaultClass;
     void *var_r31;
 
-    var_r31 = hsdNew(lbl_801FFF00 ? lbl_801FFF00 : lbl_801A6158);
+    var_r31 = hsdNew(cobjDefaultClass ? cobjDefaultClass : hsdCObj);
     if (var_r31 == NULL) {
         __assert(&lbl_801FF0F8, 0x739, &lbl_801FF100);
     }
@@ -1409,9 +1409,9 @@ s32 CObjLoad(S4516C *o, D4516C *d) {
     extern void __assert(void *, int, void *);
     extern void roll2upvec(void *, void *);
     extern void HSD_CObjSetUpVector(void *, void *);
-    extern char lbl_801A6158[];
+    extern char hsdCObj[];
     extern M2C_UNK lbl_801FF0F8, lbl_801FF108;
-    char *base = lbl_801A6158;
+    char *base = hsdCObj;
     f32 up[3];
     o->f8 = d->f4;
     setflags_4516C(o, d->f4);
@@ -1470,16 +1470,16 @@ void **HSD_CObjLoadDesc(void **arg0) {
     extern u32 hsdSearchClassInfo();
     extern void **hsdNew();
     extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
-    extern char lbl_801A6158[];
+    extern char hsdCObj[];
     extern M2C_UNK lbl_801FF0F8;
     extern M2C_UNK lbl_801FF100;
-    extern char *lbl_801FFF00;
+    extern char *cobjDefaultClass;
     void **var_r31;
     s32 pad[2];
 
     if (arg0 != NULL) {
         if ((*arg0 == NULL) || (hsdSearchClassInfo(*arg0) == 0U)) {
-            var_r31 = hsdNew(lbl_801FFF00 ? lbl_801FFF00 : lbl_801A6158);
+            var_r31 = hsdNew(cobjDefaultClass ? cobjDefaultClass : hsdCObj);
             if (var_r31 == NULL) {
                 __assert(&lbl_801FF0F8, 0x739, &lbl_801FF100);
             }
@@ -1497,10 +1497,10 @@ void **HSD_CObjLoadDesc(void **arg0) {
 
 s32 CObjInit(void *arg0) {
     s32 HSD_WObjAlloc();
-    extern u8 lbl_801A6158[];
+    extern u8 hsdCObj[];
     s32 r;
 
-    r = (*(s32 (**)(void *))(*(u8 **)(lbl_801A6158 + 0x14) + 0x2C))(arg0);
+    r = (*(s32 (**)(void *))(*(u8 **)(hsdCObj + 0x14) + 0x2C))(arg0);
     if (r < 0) {
         return r;
     }
@@ -1518,7 +1518,7 @@ void CObjRelease(void *arg0) {
     extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
     extern M2C_UNK lbl_801FF0F8;
     extern M2C_UNK lbl_801FF100;
-    extern u8 lbl_801A6158[];
+    extern u8 hsdCObj[];
     RcObj8014567C *o;
     u16 *cp;
     u16 v;
@@ -1568,35 +1568,35 @@ void CObjRelease(void *arg0) {
     if (*(void **)((u8 *)arg0 + 0x88) != NULL) {
         HSD_MtxFree(*(void **)((u8 *)arg0 + 0x88));
     }
-    (*(void (**)(void *))(*(u8 **)(lbl_801A6158 + 0x14) + 0x30))(arg0);
+    (*(void (**)(void *))(*(u8 **)(hsdCObj + 0x14) + 0x30))(arg0);
 }
 
 void CObjAmnesia(void *self) {
-    extern char lbl_801A6158[];
-    extern u32 lbl_801FFF00;
-    extern s32 lbl_801FFF04;
-    if ((u32)self == lbl_801FFF00) {
-        lbl_801FFF00 = 0;
+    extern char hsdCObj[];
+    extern u32 cobjDefaultClass;
+    extern s32 cobjCurrent;
+    if ((u32)self == cobjDefaultClass) {
+        cobjDefaultClass = 0;
     }
-    if ((u32)self == (u32)lbl_801A6158) {
-        lbl_801FFF04 = 0;
+    if ((u32)self == (u32)hsdCObj) {
+        cobjCurrent = 0;
     }
-    (*(void (**)(void *))(*(char **)(lbl_801A6158 + 0x14) + 0x38))(self);
+    (*(void (**)(void *))(*(char **)(hsdCObj + 0x14) + 0x38))(self);
 }
 
 void CObjInfoInit(void) {
-    extern char lbl_801A6158[];
-    extern char lbl_801A71B0[];
+    extern char hsdCObj[];
+    extern char hsdObj[];
     void hsdInitClassInfo(void *, void *, void *, void *, int, int);
     void CObjInit(void);
     void CObjRelease(void);
     void CObjAmnesia(void);
     void CObjLoad(void);
     void CObjUpdateFunc(void);
-    hsdInitClassInfo(lbl_801A6158, lbl_801A71B0, lbl_801A6158 + 0x100, lbl_801A6158 + 0x118, 0x44, 0x8C);
-    *(void **)(lbl_801A6158 + 0x2C) = CObjInit;
-    *(void **)(lbl_801A6158 + 0x30) = CObjRelease;
-    *(void **)(lbl_801A6158 + 0x38) = CObjAmnesia;
-    *(void **)(lbl_801A6158 + 0x3C) = CObjLoad;
-    *(void **)(lbl_801A6158 + 0x40) = CObjUpdateFunc;
+    hsdInitClassInfo(hsdCObj, hsdObj, hsdCObj + 0x100, hsdCObj + 0x118, 0x44, 0x8C);
+    *(void **)(hsdCObj + 0x2C) = CObjInit;
+    *(void **)(hsdCObj + 0x30) = CObjRelease;
+    *(void **)(hsdCObj + 0x38) = CObjAmnesia;
+    *(void **)(hsdCObj + 0x3C) = CObjLoad;
+    *(void **)(hsdCObj + 0x40) = CObjUpdateFunc;
 }
