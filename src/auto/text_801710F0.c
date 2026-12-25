@@ -37,24 +37,7 @@ typedef struct Fn7F8Ent {
     u16 uE;
     u8 pad10[0x28];
 } Fn7F8Ent;
-typedef struct Fn7F8Src {
-    void *dst;
-    u16 w;
-    u16 h;
-    u8 a;
-    u8 b;
-} Fn7F8Src;
-/* IMA ADPCM channel state and tables */
-typedef struct AdpcmState {
-    u8 *src;
-    s16 *dst;
-    s16 pred;
-    u8 padA;
-    u8 index;
-    u8 padC[4];
-    s16 *buf;
-    s16 *end;
-} AdpcmState;
+/* IMA ADPCM tables */
 
 static s32 sAdpcmIndexTable[16] = {
     -1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, 2, 4, 6, 8,
@@ -1982,14 +1965,14 @@ void HVQM4InitDecoder(void) {
     hvqm4InitTables();
 }
 
-void HVQM4InitSeqObj(void *arg0, void *arg1) {
-    M2C_FIELD(arg0, u16 *, 4) = (u16) M2C_FIELD(arg1, u16 *, 0);
-    M2C_FIELD(arg0, u16 *, 6) = (u16) M2C_FIELD(arg1, u16 *, 2);
-    M2C_FIELD(arg0, u8 *, 8) = (u8) M2C_FIELD(arg1, u8 *, 4);
-    M2C_FIELD(arg0, u8 *, 9) = (u8) M2C_FIELD(arg1, u8 *, 5);
+void HVQM4InitSeqObj(SeqObj *obj, SeqInfo *info) {
+    obj->width = info->width;
+    obj->height = info->height;
+    obj->hSamp = info->hSamp;
+    obj->vSamp = info->vSamp;
 }
 
-s32 HVQM4BuffSize(void *arg0) {
+s32 HVQM4BuffSize(SeqObj *obj) {
     s32 var_r4;
     s32 var_r5;
     s32 temp_r6;
@@ -1997,16 +1980,16 @@ s32 HVQM4BuffSize(void *arg0) {
     s32 temp_r7;
     u16 temp_r4;
 
-    temp_r4 = M2C_FIELD(arg0, u16 *, 4);
+    temp_r4 = obj->width;
     temp_r6 = temp_r4 / 4;
-    if ((u8) M2C_FIELD(arg0, u8 *, 8) == 2) {
+    if (obj->hSamp == 2) {
         var_r4 = temp_r6 >> 1;
     } else {
         var_r4 = temp_r6;
     }
-    temp_r3 = M2C_FIELD(arg0, u16 *, 6);
+    temp_r3 = obj->height;
     temp_r7 = temp_r3 / 4;
-    if ((u8) M2C_FIELD(arg0, u8 *, 9) == 2) {
+    if (obj->vSamp == 2) {
         var_r5 = temp_r7 >> 1;
     } else {
         var_r5 = temp_r7;
@@ -2029,26 +2012,26 @@ static inline void setBorder(BlockData *block) {
     block->type = 0xFF;
 }
 
-void HVQM4SetBuffer(Fn7F8Src *arg0, u8 *arg1) {
-    BasisCtx *ctx = (BasisCtx *)arg1;
+void HVQM4SetBuffer(SeqObj *obj, u8 *work) {
+    BasisCtx *ctx = (BasisCtx *)work;
     BlockData *end;
     s32 i;
 
-    arg0->dst = arg1;
-    setHVQPlaneDesc((void **)arg0, 0, 1, 1);
-    setHVQPlaneDesc((void **)arg0, 1, arg0->a, arg0->b);
-    setHVQPlaneDesc((void **)arg0, 2, arg0->a, arg0->b);
-    if (ctx->landscape = (arg0->w >= arg0->h)) {
+    obj->work = work;
+    setHVQPlaneDesc((void **)obj, 0, 1, 1);
+    setHVQPlaneDesc((void **)obj, 1, obj->hSamp, obj->vSamp);
+    setHVQPlaneDesc((void **)obj, 2, obj->hSamp, obj->vSamp);
+    if (ctx->landscape = (obj->width >= obj->height)) {
         ctx->nestStride = 70;
         ctx->nestHeight = 38;
     } else {
         ctx->nestStride = 38;
         ctx->nestHeight = 70;
     }
-    setupStreams(arg1);
-    end = (BlockData *)(arg1 + 0x6CD8);
+    setupStreams(work);
+    end = (BlockData *)(work + 0x6CD8);
     for (i = 0; i < 3; i++) {
-        Fn7F8Ent *plane = &((Fn7F8Ent *)arg1)[i];
+        Fn7F8Ent *plane = &((Fn7F8Ent *)work)[i];
         BlockData *p;
         s32 j;
 
@@ -2096,8 +2079,8 @@ static inline void BitReader_ReadTree(BitReader *reader, s32 isSigned, s32 scale
     }
 }
 
-void HVQM4DecodeIpic(u8 **arg0, u8 *arg1, u8 *arg2) {
-    u8 *ctx = *arg0;
+void HVQM4DecodeIpic(SeqObj *obj, u8 *arg1, u8 *arg2) {
+    u8 *ctx = obj->work;
     u32 hdr = (u32)arg1 + 0x48;
     Fn171450Ent *planes;
     s32 i;
@@ -2135,12 +2118,12 @@ void HVQM4DecodeIpic(u8 **arg0, u8 *arg1, u8 *arg2) {
     }
 }
 
-void HVQM4DecodePpic(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    HVQM4DecodeBpic((u8 **) arg0, (u8 *) arg1, arg2, arg3, arg2);
+void HVQM4DecodePpic(SeqObj *obj, u8 *arg1, s32 arg2, s32 arg3) {
+    HVQM4DecodeBpic(obj, arg1, arg2, arg3, arg2);
 }
 
-void HVQM4DecodeBpic(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u8 *ctx = *arg0;
+void HVQM4DecodeBpic(SeqObj *obj, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u8 *ctx = obj->work;
     u32 hdr = (u32)arg1 + 0x4c;
     ctx[0x6cd0] = arg1[1];
     ctx[0x6cd1] = arg1[0];
@@ -2173,11 +2156,10 @@ void HVQM4DecodeBpic(u8 **arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     BitReader_ReadTree((BitReader *)(ctx + 0x6248), 0, 0);
     *(s32 *)(ctx + 0x6cc8) = 0x7f << arg1[0];
     *(s32 *)(ctx + 0x6ccc) = -0x80 << arg1[0];
-    BpicPlaneDec(arg0, arg2, arg3, arg4);
+    BpicPlaneDec(obj, arg2, arg3, arg4);
 }
 
-void hvqm4DecodeAudio(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, u8 *state) {
-    AdpcmState *st = (AdpcmState *)state;
+void hvqm4DecodeAudio(u8 *src, s16 *dst, s32 channels, u32 first, u32 count, AdpcmState *st) {
     s16 *buf;
     s16 *end;
     u8 code;

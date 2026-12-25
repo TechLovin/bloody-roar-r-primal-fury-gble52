@@ -1014,17 +1014,41 @@ motValue	10	value	f10/cur/v	motEvalTrack: value without the change from the moti
 motValue	20	interpolate	fn20/cb	motEvalTrack calls it between two keys
 motValue	24	keySize	n24/stride	motEvalTrack: bytes of a key
 motValue	28	out	p28	motEvalTrack writes the result there
-movieAudioPos	4	frameNo	unk4	picture number of the block
-movieAudioPos	8	bytesLeft	unk8	bytes until the next picture's sound starts, -1 if not in this block
+movieAudioNode	0	next	-	link of the sound queues, q_push and q_pop follow it
+movieAudioNode	4	frameNo	unk4	picture number of the block
+movieAudioNode	8	bytesLeft	unk8	bytes until the next picture's sound starts, -1 if not in this block
+movieAudioNode	C	samples	-	hvqmAudioFill writes 0x3C0 bytes of stereo sound here
+movieBlock	0	start	a	hvqmDecodeAudio: where the frame's sound starts in the ring buffer, 0x3C0 bytes back
+movieBlock	4	end	b/unk4	hvqmDecodeAudio: where it ends
+movieBlock	8	size	c	hvqmDecodeAudio: number of samples times 4
 movieBlock	C	frameNo	unkC	picture number the sound belongs to
 movieFrame	0	buf	unk0	picture memory
 movieFrame	4	frameNo	unk4	picture number, base plus the number in the file
 movieFrame	8	state	unk8	0 free, 1 decoded, 2 shown
 movieFrame	C	loopNo	unkC	copy of the count of loops when it was decoded
+movieInfo	64	readBlockSize	unk64	hvqmOpen passes it to hvqmReadStart, size of one read buffer
+movieInfo	68	readBlockCount	unk68	hvqmOpen passes it to hvqmReadStart, number of read buffers
+movieInfo	6C	frameMax	unk6C	hvqmOpen passes it to hvqmDecodeStart, number of decoded pictures kept
+movieInfo	70	output	unk70	hvqmOpen stores it in the player's output
+movieInfo	74	flags	unk74	hvqmOpen stores it in the player's flags
 movieInfo	78	flip	unk78	the player reads it into flip
-moviePlayer	1C	frameCount	unk1C	the picture number starts again at 0 when it reaches it
-moviePlayer	24	usecPerFrame	unk24	the time in microseconds is divided by it to get the picture number
+moviePlayer	18	header.blockCount	m18	hvqmDecodeThread starts the file again when blocksDone reaches it
+moviePlayer	1C	header.frameCount	unk1C	the picture number starts again at 0 when it reaches it
+moviePlayer	24	header.usecPerFrame	unk24	the time in microseconds is divided by it to get the picture number
+moviePlayer	28	header.maxVideoFrameSize	-	hvqmDecodeStart sizes readBuf for the larger of it and maxAudioFrameSize
+moviePlayer	30	header.maxAudioFrameSize	-	hvqmDecodeStart sizes readBuf for the larger of it and maxVideoFrameSize
+moviePlayer	34	header.seqInfo	-	argument of HVQM4InitSeqObj: size and chroma sampling of the pictures
+moviePlayer	3C	header.audioChannels	m3C	channels argument of hvqm4DecodeAudio; 0 means no sound
+moviePlayer	40	header.sampleRate	-	only 32028, 48042 and 0 are accepted; times usecPerFrame gives the samples of a frame
+moviePlayer	68	blockHeader.videoFrameCount	-	the block ends when videoFramesDone and audioFramesDone reach the counts
+moviePlayer	6C	blockHeader.audioFrameCount	m6C	the block ends when videoFramesDone and audioFramesDone reach the counts
+moviePlayer	80	frameHeader.type	-	hvqmDecodeThread: 0 calls hvqmDecodeAudio, 1 hvqmDecodeVideo
+moviePlayer	82	frameHeader.format	-	passed on: 0x10, 0x20 and 0x30 are I, P and B pictures
+moviePlayer	84	frameHeader.size	-	number of bytes hvqmDecodeVideo and hvqmDecodeAudio read
+moviePlayer	A0	seqObj	-	first argument of the HVQM4 functions
+moviePlayer	C0	adpcm	ent	state argument of hvqm4DecodeAudio, one per channel
 moviePlayer	F0	frames	unkF0	ring of decoded pictures, hvqmDecodeStart fills it
+moviePlayer	F4	frameList	-	pointers to frames; hvqmDecodeVideo puts the last two reference pictures first
 moviePlayer	F8	blocks	mF8	blocks of decoded sound, one entry each
 moviePlayer	FC	output	unkFC	callback that converts a picture, called by hvqmShowFrame
 moviePlayer	100	readBuf	m100	buffer a frame of the file is read into, sized for the largest frame
@@ -1032,17 +1056,37 @@ moviePlayer	104	audioBuf	m104/unk104	start of the ring buffer for sound
 moviePlayer	108	audioWrite	m108/unk108	where the next sound is decoded to
 moviePlayer	10C	audioRead	m10C/unk10C	hvqmAudioFill copies from it
 moviePlayer	110	audioEnd	m110/unk110	end of the ring buffer for sound
+moviePlayer	114	blockFrameNo	m114	hvqmDecodeThread adds the block's picture count after each block
 moviePlayer	118	frameNo	unk118	picture to be shown now
+moviePlayer	11C	audioFrameNo	-	hvqmRetrace takes it from the sound playing; hvqmUpdate shows that picture
+moviePlayer	120	blocksDone	m120	hvqmDecodeThread counts the blocks
+moviePlayer	124	videoFramesDone	-	hvqmDecodeVideo counts it, 0 at the start of a block
+moviePlayer	128	audioFramesDone	m128	hvqmDecodeAudio counts it, 0 at the start of a block
 moviePlayer	12C	frameMax	unk12C	number of entries of frames
 moviePlayer	130	blockMax	m130/unk130	number of entries of blocks
 moviePlayer	138	startTime	unk138	time the first picture was shown
 moviePlayer	140	time	unk140	OSGetTime of the last retrace
 moviePlayer	148	lastTime	unk148	OSGetTime of the retrace before
+moviePlayer	150	width	-	hvqmGetWidth returns it
+moviePlayer	152	height	-	hvqmGetHeight returns it
+moviePlayer	154	x	-	(640 - width) / 2, hvqmDrawXFB draws there
+moviePlayer	156	y	-	(480 - height) / 2, hvqmDrawXFB draws there
+moviePlayer	158	readLoopNo	-	hvqmReadThread adds one when it starts the file again
+moviePlayer	15A	decodeLoopNo	-	hvqmDecodeThread adds one when it starts the file again
 moviePlayer	15C	loopCount	unk15C	counted when the movie starts again
 moviePlayer	15E	blockWrite	m15E/unk15E	next entry of blocks to be filled
 moviePlayer	160	blockRead	m160/unk160	entry of blocks that is played now
 moviePlayer	162	flags	unk162	set by hvqmOpen and hvqmDecodeStart; bit 8 the movie has sound
 moviePlayer	164	state	unk164	bits of hvqmGetState: 1 waiting for pictures, 2 paused, 0x18 ended
+moviePlayer	168	decodeThread	-	result of hvqmDecodeStart, hvqmClose stops it
+moviePlayer	16C	readThread	-	result of hvqmReadStart, hvqmClose stops it
+moviePlayer	180	audioNodes	-	hvqmOpen puts the eight nodes into hvqmAudioFreeQueue
+movieReadBlock	0	buf	-	hvqmReadThread reads the file into it
+movieReadBlock	4	size	-	hvqmReadThread sets it to hvqmReadBlockSize
+movieReadBlock	8	start	-	position in the file of the first byte, hvqmReadCopy compares with it
+movieReadBlock	C	end	-	start plus the bytes read
+movieReadBlock	10	state	-	0 free, 1 being read, 2 filled
+movieReadBlock	12	loopNo	-	copy of readLoopNo when the read was started
 nameEntry	CC	flags	fCC	bit 1 while the wheel turns
 nameEntry	D8	start	fD8	letter at the start of the wheel
 nameEntry	DC	firstSlot	fDC	sprite of the wheel that is at the first place

@@ -11,11 +11,11 @@
 #define ROUND_UP_32(x) (((x) + 0x1F) & ~0x1F)
 
 /* First read buffer in the given state. */
-static inline u8 *findBuffer(u16 state) {
-    u8 *e = (u8 *) hvqmReadBlocks;
+static inline MovieReadBlock *findBuffer(u16 state) {
+    MovieReadBlock *e = hvqmReadBlocks;
     u32 i;
-    for (i = 0; i < hvqmReadBlockCount; i++, e += 0x14) {
-        if (*(u16 *)(e + 0x10) == state) return e;
+    for (i = 0; i < hvqmReadBlockCount; i++, e++) {
+        if (e->state == state) return e;
     }
     return 0;
 }
@@ -40,18 +40,18 @@ void hvqmReadDone(s32 arg0) {
 s32 hvqmReadCopy(void *dst, s32 off, s32 size) {
     extern char hvqmReadOSThread[];
     char *b = hvqmReadOSThread;
-    u8 *base = hvqmWork;
-    u8 *e;
+    MoviePlayer *base = hvqmWork;
+    MovieReadBlock *e;
     u32 i;
     OSLockMutex((OSMutex *) (b + 0x1370));
-    e = (u8 *) hvqmReadBlocks;
-    for (i = 0; i < hvqmReadBlockCount; i++, e += 0x14) {
-        if (*(u16 *)(e + 0x12) == *(u16 *)(base + 0x15A) && *(u16 *)(e + 0x10) == 2
-            && *(s32 *)(e + 8) <= off && off < *(s32 *)(e + 0xC)) {
-            if (off + size > *(s32 *)(e + 0xC)) {
-                size = *(s32 *)(e + 0xC) - off;
+    e = hvqmReadBlocks;
+    for (i = 0; i < hvqmReadBlockCount; i++, e++) {
+        if (e->loopNo == base->decodeLoopNo && e->state == 2
+            && e->start <= off && off < e->end) {
+            if (off + size > e->end) {
+                size = e->end - off;
             }
-            memcpy(dst, (u8 *)*(s32 *)e + off - *(s32 *)(e + 8), size);
+            memcpy(dst, e->buf + off - e->start, size);
             OSUnlockMutex((OSMutex *) (b + 0x1370));
             return size;
         }
@@ -64,16 +64,16 @@ s32 hvqmReadRelease(s32 arg0) {
     extern char hvqmReadOSThread[];
     extern s32 hvqmReadPos;
     char *b = hvqmReadOSThread;
-    u8 *base = hvqmWork;
-    u8 *e;
+    MoviePlayer *base = hvqmWork;
+    MovieReadBlock *e;
     u32 i;
     OSLockMutex((OSMutex *) (b + 0x1370));
-    e = (u8 *) hvqmReadBlocks;
-    for (i = 0; i < hvqmReadBlockCount; i++, e += 0x14) {
-        if (*(u16 *)(e + 0x12) == *(u16 *)(base + 0x15A) && *(u16 *)(e + 0x10) == 2
-            && *(s32 *)(e + 8) <= hvqmReadPos && hvqmReadPos < *(s32 *)(e + 0xC)
-            && *(s32 *)(e + 0xC) <= hvqmReadPos + arg0) {
-            *(u16 *)(e + 0x10) = 0;
+    e = hvqmReadBlocks;
+    for (i = 0; i < hvqmReadBlockCount; i++, e++) {
+        if (e->loopNo == base->decodeLoopNo && e->state == 2
+            && e->start <= hvqmReadPos && hvqmReadPos < e->end
+            && e->end <= hvqmReadPos + arg0) {
+            e->state = 0;
             hvqmReadPos += arg0;
             OSUnlockMutex((OSMutex *) (b + 0x1370));
             OSSendMessage((OSMessageQueue *) (b + 0x1310), (OSMessage) 3, 1);
@@ -88,34 +88,34 @@ void hvqmReadThread(void) {
     extern char hvqmReadOSThread[];
     extern char lbl_8019E298[];
     extern char lbl_8019E2A8[];
-    extern s32 hvqmReadBuffer;
+    extern u8 *hvqmReadBuffer;
     extern u32 hvqmReadBlockSize;
     extern s32 hvqmReadStatus;
     extern s32 hvqmReadNext;
     extern s32 hvqmReadLength;
-    extern u8 *hvqmReadFile;
+    extern DVDFileInfo *hvqmReadFile;
     char *b = hvqmReadOSThread;
-    u8 *p = hvqmWork;
+    MoviePlayer *p = hvqmWork;
     s32 sp;
     s32 pad;
     s32 r28;
     u32 r27;
     s32 r26;
     u32 r25;
-    u8 *e;
+    MovieReadBlock *e;
     u32 i;
 
-    hvqmReadLength = *(s32 *)(hvqmReadFile + 0x34);
+    hvqmReadLength = hvqmReadFile->length;
     hvqmReadNext = 0;
-    *(u16 *)(p + 0x158) = 0;
+    p->readLoopNo = 0;
     OSLockMutex((OSMutex *) (b + 0x1370));
-    e = (u8 *) hvqmReadBlocks;
+    e = hvqmReadBlocks;
     for (i = 0; i < hvqmReadBlockCount; i++) {
-        *(s32 *)e = hvqmReadBuffer + hvqmReadBlockSize * i;
-        *(s32 *)(e + 4) = hvqmReadBlockSize;
-        *(u16 *)(e + 0x10) = 0;
-        *(u16 *)(e + 0x12) = *(u16 *)(p + 0x158);
-        e += 0x14;
+        e->buf = hvqmReadBuffer + hvqmReadBlockSize * i;
+        e->size = hvqmReadBlockSize;
+        e->state = 0;
+        e->loopNo = p->readLoopNo;
+        e++;
     }
     OSUnlockMutex((OSMutex *) (b + 0x1370));
     r28 = hvqmReadLength;
@@ -129,7 +129,7 @@ void hvqmReadThread(void) {
             break;
         case 5:
             r26 = 0;
-            *(u16 *)(p + 0x158) = *(u16 *)(p + 0x158) + 1;
+            p->readLoopNo = p->readLoopNo + 1;
             r28 = hvqmReadLength;
             r27 = (hvqmReadLength + 0x1F) & ~0x1F;
             OSSendMessage((OSMessageQueue *) (b + 0x1310), 0, 1);
@@ -139,10 +139,10 @@ void hvqmReadThread(void) {
             e = findBuffer(0);
             if (e != 0) {
                 r25 = r27 < hvqmReadBlockSize ? r27 : hvqmReadBlockSize;
-                DVDReadAsyncPrio((DVDFileInfo *) hvqmReadFile, (void *) (*(s32 *)e), r25, r26, (DVDCallback) hvqmReadDone, 2);
-                *(s32 *)(e + 8) = r26;
-                *(u16 *)(e + 0x10) = 1;
-                *(u16 *)(e + 0x12) = *(u16 *)(p + 0x158);
+                DVDReadAsyncPrio(hvqmReadFile, e->buf, r25, r26, (DVDCallback) hvqmReadDone, 2);
+                e->start = r26;
+                e->state = 1;
+                e->loopNo = p->readLoopNo;
             } else {
                 OSSendMessage((OSMessageQueue *) (b + 0x1310), (OSMessage) 2, 1);
             }
@@ -151,11 +151,11 @@ void hvqmReadThread(void) {
         case 1:
             OSLockMutex((OSMutex *) (b + 0x1370));
             e = findBuffer(1);
-            *(s32 *)(e + 0xC) = *(s32 *)(e + 8) + r25;
+            e->end = e->start + r25;
             r26 += r25;
             r27 -= r25;
             r28 -= r25;
-            *(u16 *)(e + 0x10) = 2;
+            e->state = 2;
             OSUnlockMutex((OSMutex *) (b + 0x1370));
             if (r28 <= 0) {
                 OSSendMessage((OSMessageQueue *) (b + 0x1310), (OSMessage) 5, 1);
@@ -197,21 +197,21 @@ s32 hvqmRead(u8 *arg0, s32 arg1) {
     extern s32 hvqmReadPos;
     extern s32 hvqmReadLength;
     char *b = hvqmReadOSThread;
-    u8 *p = hvqmWork;
+    MoviePlayer *p = hvqmWork;
     s32 left, n, off;
-    u8 *e;
+    MovieReadBlock *e;
     u32 i;
     if (hvqmReadLength < hvqmReadNext + arg1) {
         hvqmReadNext = 0;
         OSLockMutex((OSMutex *) (b + 0x1370));
-        e = (u8 *) hvqmReadBlocks;
+        e = hvqmReadBlocks;
         for (i = 0; i < hvqmReadBlockCount; i++) {
-            u16 a = *(u16 *)(e + 0x12);
-            u16 c = *(u16 *)(p + 0x15A);
+            u16 a = e->loopNo;
+            u16 c = p->decodeLoopNo;
             if (a != c && (u16)(a - c) > 0x8000) {
-                *(u16 *)(e + 0x10) = 0;
+                e->state = 0;
             }
-            e += 0x14;
+            e++;
         }
         OSUnlockMutex((OSMutex *) (b + 0x1370));
         OSSendMessage((OSMessageQueue *) (b + 0x1310), (OSMessage) 3, 1);
@@ -233,18 +233,17 @@ s32 hvqmRead(u8 *arg0, s32 arg1) {
     return arg1;
 }
 
-s32 hvqmReadStop(void) {
+s32 hvqmReadStop(OSThread *thread) {
     extern char hvqmReadDoneQueue[];
-    extern s32 hvqmReadBuffer;
+    extern u8 *hvqmReadBuffer;
     extern s32 hvqmReadFile;
-    void OSCancelThread();
     void DVDClose(s32);
-    void heapFree(void *, s32);
-    s32 sp, pad;
+    void heapFree(void *, void *);
+    s32 sp;
     if (hvqmWork == 0) {
         return 0;
     }
-    OSCancelThread();
+    OSCancelThread(thread);
     DVDClose(hvqmReadFile);
     heapFree(mainHeap, hvqmReadBuffer);
     hvqmReadBlocks = 0;
@@ -254,32 +253,31 @@ s32 hvqmReadStop(void) {
     return 1;
 }
 
-void *hvqmReadStart(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern void heapFree(void *, u32);
-    extern s32 DVDOpen(s32, s32);
-    extern u32 hvqmReadBuffer;
+OSThread *hvqmReadStart(MoviePlayer *player, char *name, s32 blockSize, s32 blockCount) {
+    extern void heapFree(void *, void *);
+    extern u8 *hvqmReadBuffer;
     extern s32 hvqmReadBlockSize;
     extern s32 hvqmReadStatus;
-    extern s32 hvqmReadFile;
+    extern DVDFileInfo *hvqmReadFile;
     s32 msg;
     s32 size;
 
     if (hvqmReadBuffer != 0) {
         return 0;
     }
-    hvqmReadBlockSize = arg2;
-    hvqmReadBlockCount = arg3;
-    size = ROUND_UP_32(arg2 * arg3);
-    size += ROUND_UP_32(arg3 * 0x14);
+    hvqmReadBlockSize = blockSize;
+    hvqmReadBlockCount = blockCount;
+    size = ROUND_UP_32(blockSize * blockCount);
+    size += ROUND_UP_32(blockCount * sizeof(MovieReadBlock));
     size += 0x40;
-    hvqmReadBuffer = (u32)heapAlloc((Blk **) mainHeap, size);
+    hvqmReadBuffer = (u8 *) heapAlloc((Blk **) mainHeap, size);
     if (hvqmReadBuffer == 0) {
         return 0;
     }
-    hvqmReadBlocks = hvqmReadBuffer + ROUND_UP_32(arg2 * arg3);
-    hvqmReadFile = hvqmReadBlocks + ROUND_UP_32(arg3 * 0x14);
-    strcpy(hvqmReadName, (const char *) arg1);
-    if (DVDOpen(arg1, hvqmReadFile) == 0) {
+    hvqmReadBlocks = (MovieReadBlock *) (hvqmReadBuffer + ROUND_UP_32(blockSize * blockCount));
+    hvqmReadFile = (DVDFileInfo *) ((u8 *) hvqmReadBlocks + ROUND_UP_32(blockCount * sizeof(MovieReadBlock)));
+    strcpy(hvqmReadName, name);
+    if (DVDOpen(name, hvqmReadFile) == 0) {
         heapFree(mainHeap, hvqmReadBuffer);
         hvqmReadFile = 0;
         hvqmReadBlocks = 0;
@@ -288,9 +286,9 @@ void *hvqmReadStart(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     while (OSReceiveMessage((OSMessageQueue *) hvqmReadDoneQueue, (OSMessage *) &msg, 0) != 0) {
     }
-    *(s16 *)((char *)arg0 + 0x158) = 0;
+    player->readLoopNo = 0;
     hvqmReadStatus = 0;
-    if (OSCreateThread((OSThread *) hvqmReadOSThread, (void *(*)(void *)) hvqmReadThread, (void *) arg1, hvqmReadStack + sizeof(hvqmReadStack), sizeof(hvqmReadStack), 8, 1) == 0) {
+    if (OSCreateThread((OSThread *) hvqmReadOSThread, (void *(*)(void *)) hvqmReadThread, name, hvqmReadStack + sizeof(hvqmReadStack), sizeof(hvqmReadStack), 8, 1) == 0) {
         heapFree(mainHeap, hvqmReadBuffer);
         hvqmReadFile = 0;
         hvqmReadBlocks = 0;
@@ -298,12 +296,12 @@ void *hvqmReadStart(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
         return 0;
     }
     OSResumeThread((OSThread *) hvqmReadOSThread);
-    return hvqmReadOSThread;
+    return (OSThread *) hvqmReadOSThread;
 }
 
 void hvqmReadInit(void) {
     extern char hvqmReadOSThread[];
-    extern s32 hvqmReadBuffer;
+    extern u8 *hvqmReadBuffer;
     extern s32 hvqmReadFile;
     hvqmReadBuffer = 0;
     hvqmReadBlocks = 0;
@@ -312,8 +310,8 @@ void hvqmReadInit(void) {
     OSInitMutex((OSMutex *) (hvqmReadOSThread + 0x1370));
 }
 
-void hvqmDrawXFB(char *arg0, u8 *arg1, u8 *arg2) {
-    u32 *dst;
+void hvqmDrawXFB(MoviePlayer *player, u8 *src, u8 *dst) {
+    u32 *out;
     u8 *y0;
     u8 *y1;
     u8 *u;
@@ -324,45 +322,45 @@ void hvqmDrawXFB(char *arg0, u8 *arg1, u8 *arg2) {
     s32 x, y;
     u32 c;
 
-    w = *(u16 *)(arg0 + 0x150);
-    h = *(u16 *)(arg0 + 0x152);
+    w = player->width;
+    h = player->height;
     hw = w / 2;
-    y0 = arg1;
+    y0 = src;
     y1 = y0 + w;
     u = y0 + w * h;
     v = u + hw * (h / 2);
-    dst = (u32 *)(arg2 + *(u16 *)(arg0 + 0x156) * 0x500 + *(u16 *)(arg0 + 0x154) * 2);
+    out = (u32 *)(dst + player->y * 0x500 + player->x * 2);
 
     for (y = 0; y < h; y += 2) {
         for (x = 0; x < w; x += 8) {
             c = (u[0] << 16) | v[0];
-            dst[0] = (y0[0] << 24) | (y0[1] << 8) | c;
-            dst[0x140] = (y1[0] << 24) | (y1[1] << 8) | c;
+            out[0] = (y0[0] << 24) | (y0[1] << 8) | c;
+            out[0x140] = (y1[0] << 24) | (y1[1] << 8) | c;
             c = (u[1] << 16) | v[1];
-            dst[1] = (y0[2] << 24) | (y0[3] << 8) | c;
-            dst[0x141] = (y1[2] << 24) | (y1[3] << 8) | c;
+            out[1] = (y0[2] << 24) | (y0[3] << 8) | c;
+            out[0x141] = (y1[2] << 24) | (y1[3] << 8) | c;
             c = (u[2] << 16) | v[2];
-            dst[2] = (y0[4] << 24) | (y0[5] << 8) | c;
-            dst[0x142] = (y1[4] << 24) | (y1[5] << 8) | c;
+            out[2] = (y0[4] << 24) | (y0[5] << 8) | c;
+            out[0x142] = (y1[4] << 24) | (y1[5] << 8) | c;
             c = (u[3] << 16) | v[3];
-            dst[3] = (y0[6] << 24) | (y0[7] << 8) | c;
-            dst[0x143] = (y1[6] << 24) | (y1[7] << 8) | c;
+            out[3] = (y0[6] << 24) | (y0[7] << 8) | c;
+            out[0x143] = (y1[6] << 24) | (y1[7] << 8) | c;
             u += 4;
             v += 4;
             y0 += 8;
             y1 += 8;
-            dst += 4;
+            out += 4;
         }
         y0 = y1;
         y1 += w;
-        dst += 0x280 - hw;
+        out += 0x280 - hw;
     }
-    DCStoreRange(arg2, 0x96000);
+    DCStoreRange(dst, 0x96000);
 }
 
-void hvqmDrawTexture(char *arg0, u8 *arg1, u8 *arg2) {
-    s32 w = *(u16 *)(arg0 + 0x150);
-    s32 h = *(u16 *)(arg0 + 0x152);
+void hvqmDrawTexture(MoviePlayer *player, u8 *src, u8 *dst) {
+    s32 w = player->width;
+    s32 h = player->height;
     s32 q;
     u32 *o;
     s32 x, y;
@@ -371,12 +369,12 @@ void hvqmDrawTexture(char *arg0, u8 *arg1, u8 *arg2) {
     u32 *u0, *u1, *u2, *u3, *v0, *v1, *v2, *v3;
 
     q = w / 4;
-    y0 = (u32 *)arg1;
+    y0 = (u32 *)src;
     y1 = y0 + q;
     y2 = y1 + q;
     y3 = y2 + q;
     y = h;
-    o = (u32 *)arg2;
+    o = (u32 *)dst;
     for (; y > 0; y -= 4) {
         for (x = w; x > 0; x -= 8) {
             o[0] = y0[0];
@@ -400,7 +398,7 @@ void hvqmDrawTexture(char *arg0, u8 *arg1, u8 *arg2) {
     }
     wh = w * h;
     q = w / 8;
-    u0 = (u32 *)(arg1 + wh);
+    u0 = (u32 *)(src + wh);
     u1 = u0 + q;
     u2 = u1 + q;
     u3 = u2 + q;
@@ -408,7 +406,7 @@ void hvqmDrawTexture(char *arg0, u8 *arg1, u8 *arg2) {
     v1 = v0 + q;
     v2 = v1 + q;
     v3 = v2 + q;
-    o = (u32 *)(arg2 + wh);
+    o = (u32 *)(dst + wh);
     for (y = h / 2; y > 0; y -= 4) {
         for (x = w / 2; x > 0; x -= 4) {
             o[0] = (u0[0] & 0xFF000000) | ((v0[0] & 0xFF000000) >> 8) | ((u0[0] & 0xFF0000) >> 8) | ((v0[0] & 0xFF0000) >> 16);
@@ -438,5 +436,5 @@ void hvqmDrawTexture(char *arg0, u8 *arg1, u8 *arg2) {
         v2 = v1 + q;
         v3 = v2 + q;
     }
-    DCStoreRange(arg2, wh + (w / 2) * (h / 2) * 2);
+    DCStoreRange(dst, wh + (w / 2) * (h / 2) * 2);
 }

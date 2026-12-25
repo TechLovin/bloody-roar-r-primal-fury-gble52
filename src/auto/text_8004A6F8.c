@@ -285,7 +285,7 @@ s32 pauseScreenTask(u8 *arg0, u32 arg1) {
     case 0xF0:
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
     case 0xF1: {
-        SysWork *g = (void *)&sysWork;
+        SysWork *g = (void *)&sysWork; /* needs the cast: without it 8 bytes more frame */
         *(s32 *)(arg0 + 0x1C) = -1;
         g->menuResult = *(s32 *)(arg0 + 0x20);
         g->msgTarget = g->msgTarget + 1;
@@ -497,7 +497,7 @@ s32 pauseGameTask(u8 *arg0, u32 arg1) {
     case 0xF0:
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
     case 0xF1: {
-        SysWork *g = (void *)&sysWork;
+        SysWork *g = (void *)&sysWork; /* needs the cast: without it 8 bytes more frame */
         *(s32 *)(arg0 + 0x1C) = -1;
         g->menuResult = *(s32 *)(arg0 + 0x20);
         g->msgTarget = g->msgTarget + 1;
