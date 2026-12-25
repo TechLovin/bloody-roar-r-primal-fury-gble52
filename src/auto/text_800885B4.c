@@ -1,17 +1,16 @@
 /* 0x800885B4-0x8008B190. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
 #include "auto/text_80017E34.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_800885B4.h"
 #include "auto/text_8008DFB4.h"
 #include "game/d_put.h"
 #include "game/mc_main.h"
-#include "auto/text_8000984C.h"
 #include "string.h"
-
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);

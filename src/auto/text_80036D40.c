@@ -9,6 +9,7 @@
 #include "sysdolphin/baselib/gobj.h"
 #include "stdio.h"
 #include "string.h"
+
 extern char lbl_801FE06C;
 
 typedef struct { u8 pad[0x1C]; s32 state; s32 f20; s32 f24; } Fn37358Obj;

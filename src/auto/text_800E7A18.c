@@ -1,5 +1,6 @@
 /* 0x800E7A18-0x800E9068. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
@@ -18,8 +19,8 @@
 #include "dolphin/dtk.h"
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
-#include "auto/text_80006680.h"
 #include "string.h"
+
 extern char movieReadBuffer[];
 extern s32 movieBufferLeft;
 extern s32 movieBufferRight;

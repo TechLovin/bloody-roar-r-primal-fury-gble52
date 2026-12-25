@@ -21,6 +21,7 @@
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/mtx.h"
 #include "string.h"
+
 extern char lbl_80187508[];
 
 s32 menuTestRun() {

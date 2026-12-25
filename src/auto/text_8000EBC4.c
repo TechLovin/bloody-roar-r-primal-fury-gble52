@@ -1,14 +1,14 @@
 /* 0x8000EBC4-0x80010120. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
 #include "auto/text_8000B108.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80013F24.h"
-#include "ctype.h"
-#include "dolphin/gx.h"
-#include "string.h"
-#include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
 #include "sysdolphin/baselib/archive.h"
+#include "dolphin/gx.h"
+#include "ctype.h"
+#include "string.h"
 
 typedef struct PNode { u32 *item; void *prev; struct PNode *next; } PNode;
 typedef struct PHead { u32 unk0; s16 count; u32 *pool; u32 unkC; PNode *unk10; PNode *unk14; } PHead;

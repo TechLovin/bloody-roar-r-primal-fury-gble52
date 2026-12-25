@@ -171,7 +171,16 @@ sysdolphin source: doldecomp/melee publishes matching source for this library, b
 | `include/dolphin/`, `include/*.h` | SDK and C library headers, from GDL |
 | `src/auto/` | not yet identified; should only shrink |
 
-Headers from the start: GDL had to remove 4,987 pasted `extern` lines, and this project already has twice as many. In a split unit, declare another file's symbol by including its header, with the exact type and array size of the definition. Define each struct once, in the header of the file that creates the objects. No new inline bodies in shared headers unless the original had them there.
+Every game and sysdolphin file has its header since 2026-12-25 (126 of them). Declare another file's symbol by including its header, never by pasting an `extern`; put the exact type and array size of the definition there. Define each struct once, in the header of the file that creates the objects. No new inline bodies in shared headers unless the original had them there.
+
+Header conventions and what the cleanup taught:
+- Prototypes are in address order. A parameter the function ignores is `unusedN`. `f(); /* no parameter list: callers pass different arguments */` is for functions whose callers disagree. A type name with a file's suffix (`EObjOchiPut`, `F7Set800315DC`) is that file's different view of a struct that another header already names.
+- A declaration left inside a function has a reason: the comment `used differently here than in its header`, or the function is defined earlier in the same file, where a local declaration keeps MWCC from inlining it. Remove one only if the object stays the same.
+- In C, MWCC accepts a function redeclared inside a block with another type, but not a variable.
+- `gameWork` (`GSt`), `sysWork` (`SysWork`), `padAll` and `padStates` (`PadInput`), `saveData` and `editWork` are structs in the headers of the files that define them. Add a field there, not a new local view. `sysWork.padStatus + N` instead of `(u8 *)&sysWork + N` marks the few functions that match only with an array as the base.
+- Pass `GXColor` by value and drop the copy local. Write `GX_TRUE`/`GX_FALSE` where the parameter is a `GXBool`: `x ? 1 : 0` compiles differently.
+- Calls without the arguments (`HSD_GObjFree();` after `gobjFind(...)`) were lost arguments: pass the result.
+- Including a header is nearly free: of 517 unused declarations, types and `static inline`s, removing one (in `text_800E7A18.c`) changed the object. An `OK` with `ninja -k 0` can hide a file that no longer compiles: look for `FAILED`.
 
 ## 7. Pitfalls
 
@@ -205,8 +214,10 @@ grep -rhoE '\blbl_[0-9A-F]{8}\b' src | sort -u | wc -l
 grep -rn GUESS src | wc -l
 ls src/auto | wc -l
 ```
-2026-12-25: 9,029 externs, 1,653 pragma lines by the command above (1,214 of them came with the MetroTRK source), 1,475 `M2C_*` uses, 73 units in `src/auto`; 3,928 of 3,935 functions and 97.4% of code matched, 26.7% linked (189 of 329 units). Left: the seven functions in §4.5.
+2026-12-25, after the header cleanup: 2,587 externs (10,691 at the start, 9,029 before the cleanup), 1,653 pragma lines by the command above (1,214 of them came with the MetroTRK source), 747 `M2C_*` uses, 73 units in `src/auto`; 3,928 of 3,935 functions and 97.4% of code matched, 26.7% linked (189 of 329 units). Left: the seven functions in §4.5.
 
 ## 9. After 100%
+
+Started on 2026-12-25 with the headers; the seven open functions do not block it. Of the externs left, 2,169 are in the game and sysdolphin: 1,678 variables, nearly all of them data that only one file uses and that stays in the original object until `.data`, `.sdata`, `.sbss` and `.bss` are divided between the units (§5 S3), and 491 function declarations that a function needs as they are or that belong to one file. Next: `HSD_GObjLibInitData`, `gobjPLinkHeads`, `gobjGXLinkTails`, `lobjCurrentList` and `HSD_VIData`, which need one struct each for GObj, LObj and `HSD_VIInfo` (partial structs), and the host I/O sources in `src/dolphin/mcc` and `src/dolphin/hio`. decomp.wtf's copies of the functions predate the headers: resync before using it on them (§1).
 
 Clean up in GDL's order, one kind of change at a time, checking `OK` each time: headers and `extern`s → partial structs → raw offsets and `M2C_*` → names → pragmas (delete, then lift to flags, then rework) → padding → `volatile`. Procedures and lessons for each: §4 of `../gauntlet-dark-legacy-gune5d/AGENTS.md`.

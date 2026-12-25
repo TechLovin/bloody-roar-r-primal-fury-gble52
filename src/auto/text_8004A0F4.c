@@ -1,16 +1,16 @@
 /* 0x8004A0F4-0x8004A6F8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_80013358.h"
 #include "auto/text_8004A0F4.h"
 #include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "dolphin/mtx.h"
-#include "auto/text_8000984C.h"
-#include "sysdolphin/baselib/gobj.h"
-#include "sysdolphin/baselib/gobjgxlink.h"
 
  /* size 0x3C */
 

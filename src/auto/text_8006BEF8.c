@@ -1,6 +1,6 @@
 /* 0x8006BEF8-0x8006D608. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_80022F58.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
@@ -9,12 +9,13 @@
 #include "auto/text_8000DDBC.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80017E34.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_8008DFB4.h"
 #include "auto/text_800B083C.h"
 #include "game/d_put.h"
-#include "auto/text_80006680.h"
 #include "string.h"
+
 extern u8 scrHandlers[];
 
 typedef struct Fn6D1D8Slot {

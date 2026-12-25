@@ -1,13 +1,14 @@
 /* 0x8005C244-0x8006BEF8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8001E430.h"
-#include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
 #include "auto/text_80017E34.h"
+#include "auto/text_8001E430.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_8003DD68.h"
+#include "auto/text_8004A6F8.h"
 #include "auto/text_8005C244.h"
 #include "auto/text_8006BDA8.h"
 #include "auto/text_8006BEF8.h"
@@ -16,8 +17,8 @@
 #include "game/d_put.h"
 #include "game/mc_main.h"
 #include "stdio.h"
-#include "auto/text_8004A6F8.h"
 #include "string.h"
+
 extern s16 menuWork[];
 extern s16 moviePlayerSel;
 extern s32 menuBarAlpha[];

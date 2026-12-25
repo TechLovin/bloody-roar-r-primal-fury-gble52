@@ -1,13 +1,13 @@
 /* 0x80016DE4-0x80017E34. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_80016DE4.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_800B083C.h"
 #include "game/d_put.h"
 #include "dolphin/mtx.h"
-#include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
-#include "auto/text_80016DE4.h"
 
 typedef struct { f32 a, b, c, d; } V4_17;
 typedef struct { f32 x, y, z; } V3_17;

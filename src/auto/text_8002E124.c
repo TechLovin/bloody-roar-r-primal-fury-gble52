@@ -2,6 +2,7 @@
 #include "common.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
 #include "auto/text_80017E34.h"
@@ -14,7 +15,7 @@
 #include "auto/text_8008DFB4.h"
 #include "game/d_put.h"
 #include "stdio.h"
-#include "auto/text_8000984C.h"
+
 extern s32 nameEntryCur;
 extern u8 lbl_801788C8[];
 

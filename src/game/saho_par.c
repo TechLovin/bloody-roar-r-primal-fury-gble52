@@ -1,13 +1,16 @@
 /* 0x800C9390-0x800C9C24. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_80022F58.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_80022F58.h"
 #include "game/eft_main.h"
 #include "game/saho_par.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/displayfunc.h"
 #include "sysdolphin/baselib/generator.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/gobjuserdata.h"
@@ -17,10 +20,7 @@
 #include "sysdolphin/baselib/psdisp.h"
 #include "sysdolphin/baselib/psinterpret.h"
 #include "sysdolphin/baselib/state.h"
-#include "auto/text_80006680.h"
-#include "auto/text_8000984C.h"
 #include "string.h"
-#include "sysdolphin/baselib/gobjgxlink.h"
 
 typedef struct PoolEnt { s32 a; f32 *p; f32 x, y, z; } PoolEnt;
 typedef struct ParVec { f32 x, y, z; } ParVec;

@@ -1,7 +1,8 @@
 /* 0x80010120-0x80013358. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8000984C.h"
 #include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013358.h"
@@ -13,8 +14,11 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/displayfunc.h"
 #include "sysdolphin/baselib/dobj.h"
+#include "sysdolphin/baselib/fog.h"
 #include "sysdolphin/baselib/generator.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/gobjuserdata.h"
 #include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/lobj.h"
@@ -22,10 +26,6 @@
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/tev.h"
 #include "dolphin/mtx.h"
-#include "auto/text_8000709C.h"
-#include "sysdolphin/baselib/fog.h"
-#include "sysdolphin/baselib/gobjobject.h"
-#include "sysdolphin/baselib/gobjplink.h"
 
 static inline void unlink_node(void **x) {
     void **p = (void **)x[2];
@@ -1403,7 +1403,6 @@ void modelDrawGroup(E14Grp *grp, E14Obj *gobj, u32 pass) {
     }
 }
 
-extern s32 gobjGetRenderPass(s32);
 void modelGXProc(void *arg0, u32 arg1) {
     u32 *p;
     s32 v;

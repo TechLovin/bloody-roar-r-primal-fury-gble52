@@ -1,6 +1,6 @@
 /* 0x8005AD58-0x8005C244. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "dolphin/os.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
@@ -27,7 +27,8 @@
 #include "sysdolphin/baselib/controller.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/random.h"
-#include "auto/text_80006680.h"
+#include "dolphin/os.h"
+
 extern char lbl_801FE530;
 extern u8 lbl_80180DC8[];
 

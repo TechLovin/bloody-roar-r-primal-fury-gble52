@@ -7,6 +7,7 @@
 #include "sysdolphin/baselib/mobj.h"
 #include "sysdolphin/baselib/pobj.h"
 #include "dolphin/os.h"
+
 extern char hsdClass[];
 extern char hsdDObj[];
 extern s32 lbl_801FF030;
@@ -225,7 +226,6 @@ void DObjRelease(void *self) {
     (*(void (**)(void *))(*(char **)(hsdDObj + 0x14) + 0x30))(self);
 }
 
-extern u32 dobjDefaultClass;
 void DObjAmnesia(u32 self) {
     if (self == dobjDefaultClass) {
         dobjDefaultClass = 0;

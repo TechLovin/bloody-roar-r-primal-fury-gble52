@@ -1,13 +1,14 @@
 /* 0x80006680-0x8000709C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "dolphin/mtx.h"
 #include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
 #include "auto/text_8000B108.h"
 #include "dolphin/dvd.h"
+#include "dolphin/mtx.h"
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
 #include "math.h"
-#include "auto/text_8000709C.h"
+
 extern s16 *atanTable;
 
 static inline f32 sqrt_80006BC8(f32 d) {

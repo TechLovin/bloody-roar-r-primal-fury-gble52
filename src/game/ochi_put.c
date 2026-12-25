@@ -25,6 +25,7 @@
 #include "sysdolphin/baselib/controller.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/gobjuserdata.h"
@@ -39,7 +40,7 @@
 #include "dolphin/os.h"
 #include "math.h"
 #include "string.h"
-#include "sysdolphin/baselib/gobjgxlink.h"
+
 extern char lbl_801FEB54[8];
 extern char lbl_801FEB78;
 extern s32 viewModelGrid[3];

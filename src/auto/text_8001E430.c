@@ -1,11 +1,13 @@
 /* 0x8001E430-0x80022F58. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_80022F58.h"
 #include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013F24.h"
+#include "auto/text_80016DE4.h"
 #include "auto/text_8001BE98.h"
 #include "auto/text_8001E430.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_80026218.h"
 #include "auto/text_8002A980.h"
 #include "auto/text_800315DC.h"
@@ -18,9 +20,8 @@
 #include "auto/text_8006BEF8.h"
 #include "auto/text_8008DFB4.h"
 #include "sysdolphin/baselib/random.h"
-#include "auto/text_8000984C.h"
 #include "string.h"
-#include "auto/text_80016DE4.h"
+
 extern s32 chrNextAction;
 extern s32 chrNextCommand;
 extern s32 cmdDirHeld;
@@ -1611,9 +1612,6 @@ s32 chrChooseAction(void *arg0, s32 arg1) {
     }
     return getNextAction();
 }
-
-
-
 
 WinWork saveData;
 

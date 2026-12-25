@@ -1,16 +1,17 @@
 /* 0x8002A980-0x8002BAB4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_80013358.h"
 #include "auto/text_80017E34.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_8002A980.h"
+#include "auto/text_800C5380.h"
 #include "auto/text_800DB7BC.h"
 #include "game/mc_main.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/psappsrt.h"
-#include "auto/text_8000984C.h"
-#include "auto/text_800C5380.h"
+
 extern char fxTrailTexNames[];
 extern u8 lbl_8017E240[];
 

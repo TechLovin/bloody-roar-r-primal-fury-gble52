@@ -8,11 +8,11 @@
 #include "auto/text_8000E92C.h"
 #include "auto/text_8008DFB4.h"
 #include "auto/text_8008FAB4.h"
+#include "auto/text_800E7A18.h"
 #include "game/d_put.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "dolphin/dtk.h"
 #include "dolphin/dvd.h"
-#include "auto/text_800E7A18.h"
 
 void bgmCheckDiscError(void) {
     if (DTKGetState() != 0U) {

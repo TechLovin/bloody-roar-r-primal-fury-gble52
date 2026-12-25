@@ -1,6 +1,7 @@
 /* 0x8000984C-0x8000B108. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "math.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8004A6F8.h"
@@ -10,6 +11,7 @@
 #include "sysdolphin/baselib/displayfunc.h"
 #include "sysdolphin/baselib/fobj.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/id.h"
 #include "sysdolphin/baselib/initialize.h"
 #include "sysdolphin/baselib/list.h"
@@ -20,10 +22,9 @@
 #include "sysdolphin/baselib/shadow.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
-#include "auto/text_80006680.h"
-#include "sysdolphin/baselib/gobjplink.h"
+#include "math.h"
 #include "string.h"
-#include "auto/text_8000709C.h"
+
 extern u8 *padConfigCur;
 extern u8 *padConfigDefault;
 extern u8 lbl_8017B838[];

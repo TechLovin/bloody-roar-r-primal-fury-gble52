@@ -2,6 +2,7 @@
 #include "common.h"
 #include "sysdolphin/baselib/memory.h"
 #include "sysdolphin/baselib/psappsrt.h"
+
 extern u16 psAppSRTCount;
 extern void *psAppSRTFree;
 

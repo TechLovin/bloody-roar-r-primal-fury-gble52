@@ -2,8 +2,8 @@
 #include "common.h"
 #include "sysdolphin/baselib/controller.h"
 #include "sysdolphin/baselib/rumble.h"
-#include "dolphin/pad.h"
 #include "dolphin/os.h"
+#include "dolphin/pad.h"
 #include "math.h"
 
 typedef struct PadEnt150 {

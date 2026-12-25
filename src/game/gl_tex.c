@@ -9,9 +9,6 @@
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
 
-
-
-
 typedef struct GlTexColor {
     u8 r, g, b, a;
 } GlTexColor;

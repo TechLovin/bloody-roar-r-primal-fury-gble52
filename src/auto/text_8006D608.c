@@ -8,6 +8,7 @@
 #include "dolphin/mtx.h"
 #include "stdio.h"
 #include "string.h"
+
 extern char lbl_801857C8[];
 extern char lbl_8018599C[];
 

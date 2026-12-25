@@ -2,6 +2,7 @@
 #include "common.h"
 #include "sysdolphin/baselib/psdisptev.h"
 #include "dolphin/gx.h"
+
 extern s32 psTevState;
 
 void psSetupTevCommon(void) {

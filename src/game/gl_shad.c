@@ -11,10 +11,10 @@
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/mtx.h"
 #include "sysdolphin/baselib/shadow.h"
 #include "math.h"
-#include "sysdolphin/baselib/jobj.h"
 
 typedef struct F2A8 { s32 *unk0; void *camera; u8 pad8[0x18]; u8 intensity; u8 pad21[3]; struct F2AC *unk24; } F2A8;
 typedef struct F2AC { u8 pad[8]; u16 unk8; u8 padA[6]; u8 unk10, unk11, unk12; } F2AC;

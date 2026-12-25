@@ -5,6 +5,7 @@
 #include "sysdolphin/baselib/fobj.h"
 #include "sysdolphin/baselib/objalloc.h"
 #include "sysdolphin/baselib/spline.h"
+
 typedef struct {
     u8 pad0[0x10];
     u8 flags;

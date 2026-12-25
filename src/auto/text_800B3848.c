@@ -1,18 +1,19 @@
 /* 0x800B3848-0x800BBB4C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_80010120.h"
-#include "auto/text_8000984C.h"
 #include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_80010120.h"
+#include "auto/text_80016DE4.h"
 #include "auto/text_800B083C.h"
 #include "auto/text_800B3848.h"
+#include "game/ochi_put.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/random.h"
 #include "sysdolphin/baselib/robj.h"
 #include "dolphin/dtk.h"
 #include "dolphin/mtx.h"
-#include "auto/text_8000709C.h"
-#include "auto/text_80016DE4.h"
-#include "game/ochi_put.h"
+
 extern char lbl_801FED58;
 extern char lbl_801FED60;
 extern f32 boneGroundY;

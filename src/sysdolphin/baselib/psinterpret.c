@@ -5,15 +5,15 @@
 #include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/mtx.h"
 #include "sysdolphin/baselib/particle.h"
+#include "sysdolphin/baselib/psappsrt.h"
 #include "sysdolphin/baselib/psinterpret.h"
 #include "sysdolphin/baselib/pslist.h"
 #include "sysdolphin/baselib/random.h"
-extern f32 lbl_80201EF4;
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 #include "math.h"
-#include "sysdolphin/baselib/psappsrt.h"
 
+extern f32 lbl_80201EF4;
 typedef struct HSD_JObj {
     void *class_info;
     u16 ref_count;

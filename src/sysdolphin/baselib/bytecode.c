@@ -1,5 +1,6 @@
 /* 0x8015933C-0x8015A92C. File name from an assert. */
 #include "common.h"
+
 #include <math.h>
 #include "sysdolphin/baselib/bytecode.h"
 #include "sysdolphin/baselib/debug.h"

@@ -1,10 +1,12 @@
 /* 0x80046AE8-0x80048C78. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_80022F58.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013C70.h"
+#include "auto/text_80016DE4.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_80042844.h"
 #include "auto/text_80046AE8.h"
 #include "auto/text_80048C78.h"
@@ -14,8 +16,7 @@
 #include "sysdolphin/baselib/jobj.h"
 #include "dolphin/mtx.h"
 #include "math.h"
-#include "auto/text_8000984C.h"
-#include "auto/text_80016DE4.h"
+
 extern f32 stageFighterDepth;
 extern s32 stageCamAngle;
 

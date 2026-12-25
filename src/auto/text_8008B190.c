@@ -1,13 +1,16 @@
 /* 0x8008B190-0x8008DFB4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8000984C.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_8008B190.h"
 #include "game/d_put.h"
 #include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/gobjproc.h"
@@ -16,10 +19,8 @@
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 #include "math.h"
-#include "auto/text_80006680.h"
-#include "sysdolphin/baselib/gobj.h"
 #include "string.h"
-#include "sysdolphin/baselib/gobjgxlink.h"
+
 extern char lbl_801885FC[];
 extern char lbl_8018863C[];
 extern f32 lbl_80200DB4;

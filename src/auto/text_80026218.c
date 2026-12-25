@@ -1,16 +1,17 @@
 /* 0x80026218-0x8002A980. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8001BE98.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_80026218.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_800B083C.h"
+#include "auto/text_800C5380.h"
 #include "stdio.h"
 #include "string.h"
-#include "auto/text_800C5380.h"
+
 extern char lbl_8017D658[];
 extern char lbl_801FDEA8;
 extern char lbl_801FDEC0;

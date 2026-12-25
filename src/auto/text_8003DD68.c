@@ -1,18 +1,19 @@
 /* 0x8003DD68-0x800415EC. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8001E430.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_80010120.h"
 #include "auto/text_80013C70.h"
+#include "auto/text_80016DE4.h"
+#include "auto/text_8001E430.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_8003B800.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_8008DFB4.h"
 #include "sysdolphin/baselib/random.h"
 #include "string.h"
-#include "auto/text_80006680.h"
-#include "auto/text_8000984C.h"
-#include "auto/text_80010120.h"
-#include "auto/text_80016DE4.h"
+
 extern s32 rankingCount;
 extern s32 rankingFirst;
 extern u16 *replayBuffers[2];

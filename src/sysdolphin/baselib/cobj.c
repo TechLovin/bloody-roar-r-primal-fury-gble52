@@ -6,16 +6,17 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/displayfunc.h"
 #include "sysdolphin/baselib/initialize.h"
+#include "sysdolphin/baselib/list.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/mtx.h"
+#include "sysdolphin/baselib/object.h"
 #include "sysdolphin/baselib/wobj.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
 #include "math.h"
-#include "sysdolphin/baselib/object.h"
-#include "sysdolphin/baselib/list.h"
+
 extern char hsdCObj[];
 extern char lbl_801A61F0[];
 extern char lbl_801A6200[];

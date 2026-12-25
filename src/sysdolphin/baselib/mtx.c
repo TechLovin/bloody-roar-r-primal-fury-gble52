@@ -5,6 +5,7 @@
 #include "sysdolphin/baselib/objalloc.h"
 #include "dolphin/mtx.h"
 #include "math.h"
+
 extern char mtxAllocData[];
 extern char vecAllocData[];
 extern s32 lbl_801FF230;

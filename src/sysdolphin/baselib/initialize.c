@@ -1,6 +1,7 @@
 /* 0x8014F034-0x8014F9A8. File name from an assert. */
 #include "common.h"
 #include "sysdolphin/baselib/aobj.h"
+#include "sysdolphin/baselib/audio.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/displayfunc.h"
 #include "sysdolphin/baselib/fobj.h"
@@ -14,11 +15,11 @@
 #include "sysdolphin/baselib/shadow.h"
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/tev.h"
+#include "sysdolphin/baselib/video.h"
 #include "dolphin/gx.h"
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
-#include "sysdolphin/baselib/audio.h"
-#include "sysdolphin/baselib/video.h"
+
 extern s32 hsdAudioHeapSize;
 extern s32 hsdFifoSize;
 extern s32 hsdHeap;

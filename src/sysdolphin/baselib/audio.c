@@ -3,8 +3,9 @@
 #include "sysdolphin/baselib/audio.h"
 #include "sysdolphin/baselib/debug.h"
 #include "dolphin/ai.h"
-#include "dolphin/os.h"
 #include "dolphin/ar.h"
+#include "dolphin/os.h"
+
 extern u8 audioVolume;
 
 s32 sndFXKeyOff(s32);

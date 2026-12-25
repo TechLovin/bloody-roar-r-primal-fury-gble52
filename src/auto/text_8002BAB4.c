@@ -1,14 +1,14 @@
 /* 0x8002BAB4-0x8002E124. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_8001E430.h"
 #include "auto/text_80022F58.h"
-#include "auto/text_8000709C.h"
 #include "auto/text_8002BAB4.h"
 #include "auto/text_80036294.h"
 #include "auto/text_800393D8.h"
 #include "auto/text_8003DD68.h"
 #include "game/d_put.h"
-#include "auto/text_8000984C.h"
 #include "string.h"
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))

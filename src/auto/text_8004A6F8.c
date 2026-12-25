@@ -1,5 +1,6 @@
 /* 0x8004A6F8-0x80051E30. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+
 #include <dolphin/gx.h>
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"

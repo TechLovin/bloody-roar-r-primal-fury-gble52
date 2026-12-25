@@ -2,18 +2,18 @@
 #include "common.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/fog.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/mtx.h"
 #include "sysdolphin/baselib/psdisp.h"
 #include "sysdolphin/baselib/psdisptev.h"
+#include "sysdolphin/baselib/pslist.h"
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/util.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
 #include "math.h"
-#include "sysdolphin/baselib/fog.h"
-#include "sysdolphin/baselib/pslist.h"
 
 void setVtxDesc(s32 arg0) {
     GXClearVtxDesc();
@@ -282,10 +282,6 @@ static u8 texCoords[16][2] __attribute__((aligned(32))) = {
     { 0, 0 }, { 0, 1 }, { 1, 1 }, { 1, 0 },
     { 1, 0 }, { 1, 1 }, { 0, 1 }, { 0, 0 },
 };
-
-
-
-
 
 static inline f32 ps_sqrtf(f32 x) {
     volatile f32 y;
@@ -931,9 +927,6 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
               lw = -1.0f / (viewMtx[2][0] * lx + viewMtx[2][1] * ly + viewMtx[2][2] * lz + viewMtx[2][3]);
                             dx = w * (projView[0][0] * p->pos.x + projView[0][1] * p->pos.y + projView[0][2] * p->pos.z + projView[0][3]) - lw * (projView[0][0] * lx + projView[0][1] * ly + projView[0][2] * lz + projView[0][3]);
                 dy = w * (projView[1][0] * p->pos.x + projView[1][1] * p->pos.y + projView[1][2] * p->pos.z + projView[1][3]) - lw * (projView[1][0] * lx + projView[1][1] * ly + projView[1][2] * lz + projView[1][3]);
-
-
-
 
         } else if (p->kind & 4) {
             f32 lx, ly, lz;

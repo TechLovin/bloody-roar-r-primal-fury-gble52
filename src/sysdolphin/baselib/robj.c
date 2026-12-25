@@ -1,5 +1,6 @@
 /* 0x80154480-0x80155E18. File name from an assert. */
 #include "common.h"
+#include "game/ochi_put.h"
 #include "sysdolphin/baselib/aobj.h"
 #include "sysdolphin/baselib/bytecode.h"
 #include "sysdolphin/baselib/debug.h"
@@ -12,7 +13,7 @@
 #include "sysdolphin/baselib/util.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
-#include "game/ochi_put.h"
+
 extern char lbl_801A6D68[];
 extern char lbl_801FF258;
 extern char robjAllocData[];

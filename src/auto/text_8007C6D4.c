@@ -1,13 +1,14 @@
 /* 0x8007C6D4-0x800813F0. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8000984C.h"
-#include "auto/text_80022F58.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013F24.h"
+#include "auto/text_80016DE4.h"
 #include "auto/text_8001BE98.h"
 #include "auto/text_8001E430.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_80026218.h"
 #include "auto/text_800315DC.h"
 #include "auto/text_80036294.h"
@@ -20,7 +21,6 @@
 #include "game/d_put.h"
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/mtx.h"
-#include "auto/text_80016DE4.h"
 
 s32 replayAlloc(void);
 

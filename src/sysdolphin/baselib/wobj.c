@@ -4,11 +4,12 @@
 #include "sysdolphin/baselib/class.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/object.h"
 #include "sysdolphin/baselib/robj.h"
 #include "sysdolphin/baselib/spline.h"
 #include "sysdolphin/baselib/wobj.h"
 #include "dolphin/mtx.h"
-#include "sysdolphin/baselib/object.h"
+
 extern char hsdWObj[];
 extern char lbl_801FF298;
 extern char lbl_801FF2A4;

@@ -1,13 +1,13 @@
 /* 0x80036294-0x80036D40. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_80036294.h"
 #include "auto/text_8008DFB4.h"
-#include "game/gl_shad.h"
-#include "auto/text_8000984C.h"
 #include "auto/text_800C5380.h"
+#include "game/gl_shad.h"
 
 void gaugeAdd(u8 *arg0, s32 arg1) {
     s32 cur;

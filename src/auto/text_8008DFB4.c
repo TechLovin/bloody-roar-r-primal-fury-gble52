@@ -1,5 +1,8 @@
 /* 0x8008DFB4-0x8008FAB4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_8000B108.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_80036D40.h"
@@ -12,9 +15,7 @@
 #include "dolphin/dtk.h"
 #include "dolphin/os.h"
 #include "stdio.h"
-#include "auto/text_80006680.h"
-#include "auto/text_8000984C.h"
-#include "auto/text_8000709C.h"
+
 extern char sndRequests[];
 extern s32 bgmTrack;
 extern s32 lbl_801FF618;

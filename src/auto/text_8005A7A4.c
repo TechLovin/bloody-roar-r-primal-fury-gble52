@@ -10,6 +10,7 @@
 #include "auto/text_8000DDBC.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80010120.h"
+#include "auto/text_80013F24.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_80036D40.h"
 #include "auto/text_800393D8.h"
@@ -22,7 +23,6 @@
 #include "game/d_put.h"
 #include "game/ochi_put.h"
 #include "dolphin/os.h"
-#include "auto/text_80013F24.h"
 
 extern s32 attractMovieToggle;
 void main(void) {

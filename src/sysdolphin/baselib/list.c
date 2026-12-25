@@ -3,6 +3,7 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/list.h"
 #include "sysdolphin/baselib/objalloc.h"
+
 extern char dlistAllocData[];
 extern char lbl_801FF2E8;
 extern char lbl_801FF2F0;

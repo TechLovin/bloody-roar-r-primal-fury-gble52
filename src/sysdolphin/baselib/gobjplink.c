@@ -1,13 +1,13 @@
 /* 0x80162114-0x80162874. File name from an assert. */
 #include "common.h"
 #include "sysdolphin/baselib/debug.h"
-#include "sysdolphin/baselib/gobjobject.h"
-#include "sysdolphin/baselib/gobjplink.h"
-#include "sysdolphin/baselib/gobjuserdata.h"
-#include "sysdolphin/baselib/objalloc.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/gobjgxlink.h"
+#include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/gobjproc.h"
+#include "sysdolphin/baselib/gobjuserdata.h"
+#include "sysdolphin/baselib/objalloc.h"
 
 typedef struct Fl161 { u8 a:1; u8 b:1; u8 c:1; u8 rest:5; } Fl161;
 typedef struct Fl388 {

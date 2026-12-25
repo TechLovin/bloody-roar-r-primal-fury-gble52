@@ -1,6 +1,5 @@
 /* 0x801398E0-0x8013C7DC. File name from an assert. */
 #include "common.h"
-#include "dolphin/gx/GXEnum.h"
 #include "sysdolphin/baselib/aobj.h"
 #include "sysdolphin/baselib/class.h"
 #include "sysdolphin/baselib/cobj.h"
@@ -9,14 +8,16 @@
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/memory.h"
 #include "sysdolphin/baselib/mtx.h"
+#include "sysdolphin/baselib/object.h"
 #include "sysdolphin/baselib/tev.h"
 #include "sysdolphin/baselib/texp.h"
 #include "sysdolphin/baselib/tobj.h"
 #include "dolphin/gx.h"
+#include "dolphin/gx/GXEnum.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
-#include "sysdolphin/baselib/object.h"
 #include "string.h"
+
 extern char lbl_801FF064;
 extern s32 lbl_801FF048;
 extern s32 lbl_801FF060;

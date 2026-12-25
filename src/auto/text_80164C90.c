@@ -2,6 +2,7 @@
 #include "common.h"
 #include "auto/text_80164C90.h"
 #include "stdio.h"
+
 extern s32 lbl_801FF3F0;
 extern s32 lbl_801FF3F4;
 extern s32 perfPeakOn;

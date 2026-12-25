@@ -1,6 +1,7 @@
 /* 0x801710F0-0x8017882C. Hudson HVQM4 video decoder (function names in docs/game_functions.tsv); file name unknown. */
 #include "common.h"
 #include "auto/text_801710F0.h"
+
 extern u32 hvqm4DivTable[];
 
 #define NIB(o, off) { u32 t = (src[off] >> 4) & 0xF; out[o] = t; lo |= 1 << t; hi |= 0x80000000U >> t; }

@@ -1,21 +1,21 @@
 /* 0x800E4388-0x800E7A18. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_80013358.h"
 #include "auto/text_800C5380.h"
 #include "auto/text_800E4388.h"
+#include "game/eft_main.h"
 #include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/gobjuserdata.h"
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/dtk.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
-#include "auto/text_80006680.h"
-#include "auto/text_8000984C.h"
-#include "game/eft_main.h"
 #include "string.h"
-#include "sysdolphin/baselib/gobjgxlink.h"
 
 typedef struct FxSegA {
     u32 flags; u8 pad4[0x28]; f32 unk2C; u8 pad30[8]; f32 **nodes; f32 *unk3C; f32 *lens; s16 count; u8 pad46[4]; s16 unk4A; u8 pad4C[8]; f32 unk54; f32 unk58; f32 unk5C; f32 unk60;

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "sysdolphin/baselib/debug.h"
 #include "dolphin/os.h"
+
 extern char dbgContext[];
 
 extern char lbl_801FF3A8;

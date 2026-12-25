@@ -1,10 +1,11 @@
 /* 0x8001BE98-0x8001E430. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_8001BE98.h"
 #include "auto/text_8001E430.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_8002A980.h"
 #include "auto/text_800315DC.h"
 #include "auto/text_80036294.h"
@@ -13,7 +14,6 @@
 #include "auto/text_8008DFB4.h"
 #include "game/gl_shad.h"
 #include "sysdolphin/baselib/random.h"
-#include "auto/text_8000984C.h"
 
 #define F5A4(t, o) (*(t *)(a + (o)))
 

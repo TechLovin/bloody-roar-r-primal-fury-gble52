@@ -1,6 +1,6 @@
 /* 0x800C5380-0x800C9390. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "dolphin/dvd.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
@@ -15,6 +15,7 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/generator.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/gobjproc.h"
@@ -24,13 +25,13 @@
 #include "sysdolphin/baselib/particle.h"
 #include "sysdolphin/baselib/psdisp.h"
 #include "sysdolphin/baselib/state.h"
+#include "dolphin/dvd.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
+#include "math.h"
 #include "stdio.h"
 #include "string.h"
-#include "auto/text_80006680.h"
-#include "math.h"
-#include "sysdolphin/baselib/gobjgxlink.h"
+
 extern char lbl_80198EC0[];
 extern char lbl_801FEE6C[4];
 extern char lbl_801FEE84[4];

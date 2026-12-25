@@ -4,8 +4,8 @@
 #include "auto/text_8000E92C.h"
 #include "auto/text_800B083C.h"
 #include "game/d_put.h"
-#include "sysdolphin/baselib/video.h"
 #include "sysdolphin/baselib/gobjobject.h"
+#include "sysdolphin/baselib/video.h"
 
 u32 discErrorCheck(s32 arg0) {
     u32 *p = &sysWork.flags;

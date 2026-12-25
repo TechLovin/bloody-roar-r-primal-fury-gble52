@@ -15,6 +15,7 @@
 #include "sysdolphin/baselib/tobj.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
+
 extern char shadowAllocData[];
 
 

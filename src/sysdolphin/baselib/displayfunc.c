@@ -13,6 +13,7 @@
 #include "sysdolphin/baselib/tev.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
+
 extern char lbl_801A6A04[];
 extern char zlistAllocData[];
 extern f32 lbl_801A69E0[];

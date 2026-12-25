@@ -5,6 +5,7 @@
 #include "sysdolphin/baselib/video.h"
 #include "dolphin/gx.h"
 #include "dolphin/vi.h"
+
 extern u8 lbl_801F9AA0[];
 
 extern s32 viPerfCount;

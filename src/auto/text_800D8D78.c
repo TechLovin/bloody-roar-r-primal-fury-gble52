@@ -1,18 +1,18 @@
 /* 0x800D8D78-0x800DB7BC. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_800C5380.h"
 #include "auto/text_800DB7BC.h"
+#include "auto/text_800E4388.h"
+#include "sysdolphin/baselib/generator.h"
 #include "sysdolphin/baselib/psappsrt.h"
 #include "sysdolphin/baselib/psinterpret.h"
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/dtk.h"
 #include "dolphin/mtx.h"
-#include "auto/text_80006680.h"
-#include "auto/text_8000984C.h"
-#include "auto/text_800E4388.h"
-#include "sysdolphin/baselib/generator.h"
 
 typedef struct { u8 pad[0xA8]; u8 *p; u8 pad2[8]; } E_DAA08;
 typedef struct { u8 pad[0x38]; E_DAA08 *e; } B_DAA08;

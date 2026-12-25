@@ -1,10 +1,9 @@
 /* 0x800415EC-0x80041CD8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8000984C.h"
 #include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_800315DC.h"
 #include "auto/text_800415EC.h"
-
 
 /* One step of a command: the input it wants and for how long. */
 typedef struct CmdStep {
@@ -16,12 +15,6 @@ typedef struct CmdStep {
 } CmdStep;
 
 /* Progress of one command. */
-
-
-
-
-
-
 
 void spAtkUpdate(CmdPlayer *p, int arg1) {
     CmdStep *n;

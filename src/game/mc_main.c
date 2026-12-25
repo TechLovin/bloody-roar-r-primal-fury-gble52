@@ -1,5 +1,6 @@
 /* 0x800BD7EC-0x800C5380. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000B108.h"
@@ -12,7 +13,7 @@
 #include "dolphin/os.h"
 #include "stdio.h"
 #include "string.h"
-#include "auto/text_80006680.h"
+
 extern s32 mcTextures[];
 extern u16 mcEncodings[2];
 extern u16 mcMemSizes[2];

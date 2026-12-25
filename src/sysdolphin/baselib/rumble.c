@@ -3,6 +3,7 @@
 #include "sysdolphin/baselib/controller.h"
 #include "sysdolphin/baselib/rumble.h"
 #include "dolphin/pad.h"
+
 typedef struct SeqState {
     u8 pad0[8];
     u8 state;

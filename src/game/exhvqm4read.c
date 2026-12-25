@@ -1,12 +1,12 @@
 /* 0x800EB0AC-0x800EBEF4. HVQM4 read thread and its buffers. The assert in hvqmReadThread names this file; the start comes from its own .bss block (hvqmReadOSThread). */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
 #include "game/exhvqm4read.h"
+#include "game/hvqm_player.h"
 #include "dolphin/dvd.h"
 #include "dolphin/os.h"
 #include "string.h"
-#include "auto/text_80006680.h"
-#include "game/hvqm_player.h"
-#include "auto/text_8000709C.h"
 
 #define ROUND_UP_32(x) (((x) + 0x1F) & ~0x1F)
 

@@ -1,6 +1,8 @@
 /* 0x80051E30-0x8005A7A4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
 #include "auto/text_8000EBC4.h"
@@ -9,20 +11,19 @@
 #include "auto/text_80017E34.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_8003B800.h"
+#include "auto/text_8003DD68.h"
 #include "auto/text_80051E30.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_8008DFB4.h"
 #include "game/d_put.h"
 #include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/lobj.h"
-#include "auto/text_80006680.h"
-#include "auto/text_8000984C.h"
-#include "sysdolphin/baselib/gobj.h"
 #include "string.h"
-#include "auto/text_8003DD68.h"
-#include "sysdolphin/baselib/gobjgxlink.h"
+
 extern char lbl_80180428[];
 extern s32 lbl_80180CA8[];
 extern s32 selectOption;

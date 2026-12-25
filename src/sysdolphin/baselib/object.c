@@ -2,6 +2,7 @@
 #include "common.h"
 #include "sysdolphin/baselib/class.h"
 #include "sysdolphin/baselib/object.h"
+
 extern char hsdClass[];
 
 void ObjInfoInit(void) {

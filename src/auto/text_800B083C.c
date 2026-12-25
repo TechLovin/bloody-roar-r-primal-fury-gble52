@@ -1,23 +1,24 @@
 /* 0x800B083C-0x800B3848. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8001E430.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80017E34.h"
+#include "auto/text_8001E430.h"
 #include "auto/text_800393D8.h"
 #include "auto/text_80042844.h"
 #include "auto/text_800B083C.h"
 #include "auto/text_800BBB4C.h"
 #include "game/d_put.h"
+#include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/perf.h"
 #include "dolphin/dtk.h"
 #include "dolphin/mtx.h"
 #include "string.h"
-#include "sysdolphin/baselib/gobj.h"
+
 extern s32 *gobjPLinkHeads;
 extern s32 jobjCountDObjs;
 extern s32 jobjCountJoints;
@@ -733,7 +734,6 @@ u16 fadeGetHold(void) {
     return 0;
 }
 
-extern u8 *fadeCur;
 void fadeRun(void) {
     extern u8 *fadeCur;
     if (fadeCur != NULL) {

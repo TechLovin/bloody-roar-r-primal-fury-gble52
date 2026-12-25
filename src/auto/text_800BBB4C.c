@@ -1,5 +1,6 @@
 /* 0x800BBB4C-0x800BD7EC. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
@@ -7,12 +8,12 @@
 #include "auto/text_800BBB4C.h"
 #include "game/d_put.h"
 #include "dolphin/dtk.h"
-#include "dolphin/os.h"
-#include "string.h"
-#include "auto/text_80006680.h"
 #include "dolphin/dvd.h"
 #include "dolphin/mcc/fio.h"
 #include "dolphin/mcc/mcc.h"
+#include "dolphin/os.h"
+#include "string.h"
+
 extern char lbl_801FED6C[4];
 extern char lbl_801FED70[4];
 extern char lbl_801FED74[4];

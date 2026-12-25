@@ -2,8 +2,9 @@
 #include "common.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/memory.h"
-#include "sysdolphin/baselib/pslist.h"
 #include "sysdolphin/baselib/particle.h"
+#include "sysdolphin/baselib/pslist.h"
+
 extern void *psParticleFree;
 
 extern char lbl_801A84F0[];

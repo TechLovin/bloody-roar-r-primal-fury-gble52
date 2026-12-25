@@ -1,8 +1,8 @@
 /* 0x80163148-0x80163294. File name from an assert. */
 #include "common.h"
 #include "sysdolphin/baselib/debug.h"
-#include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjobject.h"
 
 extern N163 **gobjPLinkHeads;
 N163 *gobjFindInLink(u16 id, u8 idx) {

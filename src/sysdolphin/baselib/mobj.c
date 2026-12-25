@@ -9,6 +9,7 @@
 #include "sysdolphin/baselib/texp.h"
 #include "sysdolphin/baselib/tobj.h"
 #include "string.h"
+
 extern char hsdClass[];
 extern char hsdMObj[];
 extern char lbl_801FF098;
@@ -482,10 +483,6 @@ void MObjRelease(void *self) {
     (*(void (**)(void *))(*(char **)(hsdMObj + 0x14) + 0x30))(self);
 }
 
-extern u32 mobjDefaultClass;
-extern List8013F2B8 *mobjShadowTObjs;
-void HSD_MObjSetup(O8013EFDC *);
-void MObjUpdateFunc(FnE0C8Obj *, u32, f32 *);
 void MObjAmnesia(void *self) {
     if ((u32)self == mobjDefaultClass) {
         mobjDefaultClass = 0;

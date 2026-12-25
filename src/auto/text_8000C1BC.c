@@ -1,5 +1,6 @@
 /* 0x8000B108-0x8000E92C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
@@ -7,14 +8,13 @@
 #include "auto/text_8000C1BC.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
+#include "sysdolphin/baselib/class.h"
 #include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/initialize.h"
 #include "sysdolphin/baselib/objalloc.h"
-#include "string.h"
-#include "auto/text_80006680.h"
-#include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/random.h"
-#include "sysdolphin/baselib/class.h"
+#include "string.h"
 
 typedef struct {
     char gpr;

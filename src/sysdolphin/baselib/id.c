@@ -3,6 +3,7 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/id.h"
 #include "sysdolphin/baselib/objalloc.h"
+
 extern char idAllocData[];
 
 void *HSD_IDGetAllocData(void) {

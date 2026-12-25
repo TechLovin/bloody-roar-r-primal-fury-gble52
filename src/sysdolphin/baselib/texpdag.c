@@ -3,6 +3,7 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/texp.h"
 #include "sysdolphin/baselib/texpdag.h"
+
 extern u8 lbl_801A7B30[];
 
 typedef struct E8015 {

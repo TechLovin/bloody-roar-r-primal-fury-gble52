@@ -1,7 +1,8 @@
 /* 0x800A3C58-0x800B083C. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8000984C.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_80013358.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_800B083C.h"
@@ -23,7 +24,7 @@
 #include "dolphin/vi.h"
 #include "math.h"
 #include "string.h"
-#include "auto/text_80006680.h"
+
 extern char lbl_80196940[];
 extern f32 lbl_8020114C;
 extern f32 lbl_80201160;

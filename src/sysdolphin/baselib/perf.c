@@ -3,6 +3,7 @@
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/perf.h"
 #include "dolphin/os.h"
+
 extern char perfStat[];
 extern long long perfStartTime;
 

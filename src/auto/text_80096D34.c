@@ -1,6 +1,6 @@
 /* 0x80096D34-0x800A3C58. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "dolphin/gx/GXStruct.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
@@ -27,6 +27,7 @@
 #include "sysdolphin/baselib/controller.h"
 #include "sysdolphin/baselib/displayfunc.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/gobjproc.h"
@@ -36,16 +37,16 @@
 #include "sysdolphin/baselib/pobj.h"
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/tev.h"
+#include "sysdolphin/baselib/wobj.h"
 #include "dolphin/card.h"
 #include "dolphin/dtk.h"
 #include "dolphin/gx.h"
+#include "dolphin/gx/GXStruct.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
 #include "stdio.h"
 #include "string.h"
-#include "auto/text_80006680.h"
-#include "sysdolphin/baselib/gobjgxlink.h"
-#include "sysdolphin/baselib/wobj.h"
+
 extern char lbl_80189460[];
 extern char lbl_801FEBF4;
 extern char lbl_801FEBFC;

@@ -6,6 +6,7 @@
 #include "sysdolphin/baselib/memory.h"
 #include "dolphin/os.h"
 #include "string.h"
+
 extern s32 classMemoryTableSize;
 extern void **classMemoryTable;
 

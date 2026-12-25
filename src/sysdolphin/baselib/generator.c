@@ -1,5 +1,6 @@
 /* 0x80169FBC-0x8016C470. File name from an assert. */
 #include "common.h"
+
 #include <math.h>
 #include <dolphin/mtx.h>
 #include "sysdolphin/baselib/generator.h"

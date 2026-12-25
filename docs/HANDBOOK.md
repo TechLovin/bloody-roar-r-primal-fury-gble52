@@ -123,8 +123,8 @@ instruction by instruction, `near` almost identical, and `context` named by what
 2. **Import the shared libraries from Gauntlet.** Done. 45 functions in that range are left; `AGENTS.md` lists them.
 3. **Split the game and sysdolphin into original files.** Done. Error checks give file names and approximate positions.
    Each original file also has its own pool of constants, so a repeated constant marks a boundary.
-4. **Keep matching the game code,** now in files of sensible size with shared headers.
-5. **Clean up,** as Gauntlet did, once everything matches.
+4. **Match the game code.** Done except for seven functions, which `AGENTS.md` lists.
+5. **Clean up,** as Gauntlet did. Started: functions and shared variables are declared in headers. Next come the structs.
 
 Step 3 needs the agents stopped. Doing it early matters: every function matched under a wrong compiler or in
 a merged file brings pragmas and pasted declarations that have to be removed later.
@@ -144,11 +144,11 @@ src/auto/                    whatever is not identified yet
 
 "Matching" only means the bytes are right. The goal is source that the original programmers might have written.
 
-| Leftover | Gauntlet at 100% | Here, before the import |
-|---|---|---|
-| `extern` lines pasted into source files | 4987 | 10,691 |
-| Pragma lines | 3829 | 1253 |
-| `M2C_*` decompiler macros | 147 | 2116 |
+| Leftover | Gauntlet at 100% | Here, before the import | Here, 2026-12-25 |
+|---|---|---|---|
+| `extern` lines pasted into source files | 4987 | 10,691 | 2,587 |
+| Pragma lines | 3829 | 1253 | 1,653 (1,214 came with the MetroTRK source) |
+| `M2C_*` decompiler macros | 147 | 2116 | 747 |
 
 What Gauntlet learned while removing them:
 

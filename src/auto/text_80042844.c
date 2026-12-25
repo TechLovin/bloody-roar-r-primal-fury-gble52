@@ -3,20 +3,21 @@
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
 #include "auto/text_8003D61C.h"
 #include "auto/text_80042844.h"
 #include "auto/text_80046AE8.h"
 #include "game/d_put.h"
 #include "sysdolphin/baselib/cobj.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/random.h"
 #include "dolphin/mtx.h"
 #include "math.h"
-#include "auto/text_8000984C.h"
-#include "sysdolphin/baselib/gobj.h"
-#include "sysdolphin/baselib/gobjgxlink.h"
+
 extern char jumptable_8017F3D0[];
 extern f32 lbl_80200708;
 extern f32 lbl_8020070C;

@@ -1,17 +1,17 @@
 /* 0x800813F0-0x800876F8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_80022F58.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_8001E430.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_800315DC.h"
 #include "auto/text_80036294.h"
 #include "auto/text_80041CD8.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_800813F0.h"
 #include "auto/text_800B083C.h"
-#include "auto/text_80006680.h"
-#include "auto/text_8001E430.h"
 
 typedef struct B87130_E { u32 cpuFlags; u32 autoFlags; u8 p8[3]; u8 escapeCount; u8 pC[8]; s32 keys; u8 p18[2]; s16 frames; } B87130_E;
 typedef struct B87130_O {

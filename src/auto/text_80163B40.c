@@ -5,6 +5,7 @@
 #include "sysdolphin/baselib/pobj.h"
 #include "sysdolphin/baselib/state.h"
 #include "dolphin/gx.h"
+
 extern f32 perfGlyphH;
 extern f32 perfGlyphW;
 

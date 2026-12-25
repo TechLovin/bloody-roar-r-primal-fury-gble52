@@ -1,5 +1,6 @@
 /* 0x80022F58-0x80026218. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_8000C85C.h"
@@ -15,7 +16,6 @@
 #include "auto/text_8008DFB4.h"
 #include "auto/text_800B083C.h"
 #include "auto/text_800E7A18.h"
-#include "auto/text_80006680.h"
 
 GSt gameWork;
 typedef struct { u8 pad0[0x64]; s32 x[9]; s32 y[9]; u8 pad1[0x16C - 0xAC]; s32 z; } P800239;

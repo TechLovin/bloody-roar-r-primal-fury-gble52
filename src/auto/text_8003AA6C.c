@@ -1,13 +1,13 @@
 /* 0x8003AA6C-0x8003B800. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_80022F58.h"
 #include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_8001E430.h"
+#include "auto/text_80022F58.h"
 #include "auto/text_800393D8.h"
 #include "auto/text_8003AA6C.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_80042844.h"
-#include "auto/text_8000984C.h"
 
 typedef struct { u8 pad[0x88]; u16 buf[16]; s16 head; s16 tail; s16 idle; } InputHist;
 typedef struct { u32 on[16]; u32 off[16]; u32 idle; u32 count; } InputTimer;

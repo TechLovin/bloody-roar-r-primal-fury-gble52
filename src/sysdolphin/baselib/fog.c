@@ -1,20 +1,17 @@
 /* 0x80156E5C-0x80157650. File name from an assert. */
 #include "common.h"
-#include "dolphin/gx/GXGet.h"
-#include "dolphin/gx/GXPixel.h"
+#include "sysdolphin/baselib/aobj.h"
 #include "sysdolphin/baselib/class.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/fog.h"
-#include "dolphin/gx.h"
 #include "sysdolphin/baselib/object.h"
+#include "dolphin/gx.h"
+#include "dolphin/gx/GXGet.h"
+#include "dolphin/gx/GXPixel.h"
 #include "string.h"
-#include "sysdolphin/baselib/aobj.h"
+
 extern char lbl_801FF2C0;
-
-
-
-
 
 typedef struct HSD_FogAdj {
     /* 0x00 */ HSD_Obj object;
@@ -23,8 +20,6 @@ typedef struct HSD_FogAdj {
     /* 0x0E */ u16 width;
     /* 0x10 */ f32 mtx[4][4];
 } HSD_FogAdj;
-
-
 
 static inline void FogSetParams(HSD_Fog *fog) {
     extern char lbl_801A6FF4[];

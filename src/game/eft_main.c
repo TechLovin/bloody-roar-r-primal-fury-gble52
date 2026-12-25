@@ -1,12 +1,12 @@
 /* 0x800C9C24-0x800CA500. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "game/eft_main.h"
 #include "sysdolphin/baselib/debug.h"
 #include "dolphin/dtk.h"
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
-#include "auto/text_80006680.h"
 
 s32 poolCreate(s32 arg0, s32 arg1);
 void fxPoolInit(void) {

@@ -1,13 +1,14 @@
 /* 0x800393D8-0x8003AA6C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "auto/text_8001E430.h"
 #include "auto/text_80006680.h"
 #include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
+#include "auto/text_8001E430.h"
 #include "auto/text_800393D8.h"
 #include "auto/text_80046AE8.h"
 #include "dolphin/mtx.h"
-#include "auto/text_8000984C.h"
+
 extern char lbl_8017EBA8[];
 
 typedef struct Fn3999CTgt { char pad0[0x120]; s32 actionFlags; char pad124[0x4]; s32 moveSetFlags; } Fn3999CTgt;

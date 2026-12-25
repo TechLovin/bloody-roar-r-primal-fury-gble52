@@ -1,12 +1,13 @@
 /* 0x80013358-0x80013C70. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80013358.h"
 #include "auto/text_80096D34.h"
-#include "dolphin/gx.h"
 #include "sysdolphin/baselib/fog.h"
 #include "sysdolphin/baselib/lobj.h"
-#include "auto/text_8000984C.h"
+#include "dolphin/gx.h"
+
 extern s32 fogCurrent;
 extern u8 HSD_GObjLibInitData;
 

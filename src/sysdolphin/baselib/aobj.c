@@ -6,6 +6,7 @@
 #include "sysdolphin/baselib/id.h"
 #include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/objalloc.h"
+
 extern char aobjAllocData[];
 extern s32 aobjEndedCount;
 extern s32 aobjRunningCount;

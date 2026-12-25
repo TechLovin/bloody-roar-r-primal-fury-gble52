@@ -1,5 +1,6 @@
 /* 0x80078A50-0x8007C6D4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000C85C.h"
 #include "auto/text_8000DDBC.h"
@@ -20,7 +21,6 @@
 #include "auto/text_8006BEF8.h"
 #include "auto/text_800885B4.h"
 #include "game/d_put.h"
-#include "auto/text_80006680.h"
 #include "string.h"
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {

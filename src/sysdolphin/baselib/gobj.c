@@ -2,13 +2,13 @@
 #include "common.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
-#include "sysdolphin/baselib/lobj.h"
-#include "sysdolphin/baselib/memory.h"
-#include "sysdolphin/baselib/objalloc.h"
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/gobjproc.h"
 #include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/lobj.h"
+#include "sysdolphin/baselib/memory.h"
+#include "sysdolphin/baselib/objalloc.h"
 
 typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; s32 t0, t1; } P8;
 typedef struct L163Pair { u32 a, b; } L163Pair;
@@ -170,7 +170,6 @@ void HSD_GObj_JObjCallback(void *arg0, s32 arg1) {
 }
 
 extern s32 lbl_801FF3D0;
-extern void *gobjDrawCurrent;
 void gobjUnrefCObj(void *arg0) {
     s32 var_r0;
     u16 temp_r4;

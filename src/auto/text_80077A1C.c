@@ -1,6 +1,8 @@
 /* 0x80077A1C-0x80078A50. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013C70.h"
@@ -15,15 +17,12 @@
 #include "game/saho_par.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/generator.h"
+#include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/particle.h"
-#include "auto/text_80006680.h"
-#include "auto/text_8000984C.h"
-#include "sysdolphin/baselib/gobj.h"
 #include "string.h"
-#include "sysdolphin/baselib/gobjgxlink.h"
-
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);

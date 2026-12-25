@@ -1,13 +1,13 @@
 /* 0x80096184-0x80096D34. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "dolphin/os.h"
-#include "dolphin/os/OSFastCast.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000B108.h"
 #include "auto/text_80096184.h"
 #include "sysdolphin/baselib/random.h"
-#include "stdlib.h"
-#include "auto/text_80006680.h"
+#include "dolphin/os.h"
+#include "dolphin/os/OSFastCast.h"
 #include "math.h"
+#include "stdlib.h"
 
 u32 mtState[624 + 1];
 extern s32 mtLeft;

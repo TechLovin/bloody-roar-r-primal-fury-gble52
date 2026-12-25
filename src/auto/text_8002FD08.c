@@ -12,7 +12,6 @@
 #include "auto/text_800B083C.h"
 #include "sysdolphin/baselib/random.h"
 
-
 #define GS ((s32 *)&gameWork)
 
 s32 fightCheckRound(s32 *arg0, s32 unused1) {

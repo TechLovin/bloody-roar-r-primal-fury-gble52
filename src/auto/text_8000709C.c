@@ -1,5 +1,6 @@
 /* 0x8000709C-0x800086DC. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
@@ -13,12 +14,12 @@
 #include "sysdolphin/baselib/initialize.h"
 #include "sysdolphin/baselib/perf.h"
 #include "sysdolphin/baselib/pobj.h"
+#include "sysdolphin/baselib/random.h"
 #include "sysdolphin/baselib/state.h"
 #include "sysdolphin/baselib/video.h"
 #include "dolphin/gx.h"
-#include "auto/text_80006680.h"
-#include "sysdolphin/baselib/random.h"
 #include "string.h"
+
 extern s32 taskReplyCount;
 extern u8 HSD_VIData[];
 extern void **dbgScreenCObj;

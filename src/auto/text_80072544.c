@@ -1,5 +1,6 @@
 /* 0x80072544-0x80076B40. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
@@ -12,20 +13,19 @@
 #include "auto/text_80013358.h"
 #include "auto/text_80013C70.h"
 #include "auto/text_80013F24.h"
+#include "auto/text_80016DE4.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_80036D40.h"
 #include "auto/text_8006BEF8.h"
 #include "auto/text_8008DFB4.h"
 #include "auto/text_80096D34.h"
 #include "game/gl_shad.h"
+#include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobjobject.h"
-#include "string.h"
-#include "auto/text_80006680.h"
-#include "sysdolphin/baselib/gobj.h"
-#include "auto/text_80016DE4.h"
 #include "sysdolphin/baselib/gobjplink.h"
 #include "sysdolphin/baselib/jobj.h"
+#include "string.h"
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);

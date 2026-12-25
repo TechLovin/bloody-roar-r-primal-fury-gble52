@@ -1,5 +1,7 @@
 /* 0x800E9068-0x800EB0AC. HVQM4 player: decode thread, sound and output. The file name is a GUESS. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
 #include "auto/text_801710F0.h"
 #include "game/exhvqm4read.h"
 #include "game/hvqm_player.h"
@@ -8,8 +10,6 @@
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
 #include "string.h"
-#include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);

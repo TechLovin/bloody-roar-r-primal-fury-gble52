@@ -1,5 +1,6 @@
 /* 0x8014070C-0x80142A5C. File name from an assert. */
 #include "common.h"
+
 #include <dolphin/gx/GXStruct.h>
 #include "sysdolphin/baselib/aobj.h"
 #include "sysdolphin/baselib/class.h"

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "sysdolphin/baselib/debug.h"
 #include "sysdolphin/baselib/gobjuserdata.h"
+
 extern char lbl_801A7D40[];
 
 void GObj_InitUserData(u8 *arg0, u8 arg1, void *arg2, void *arg3) {

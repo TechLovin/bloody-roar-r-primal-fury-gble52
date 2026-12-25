@@ -9,13 +9,14 @@
 #include "sysdolphin/baselib/id.h"
 #include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/mtx.h"
+#include "sysdolphin/baselib/object.h"
 #include "sysdolphin/baselib/robj.h"
 #include "sysdolphin/baselib/spline.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
-#include "sysdolphin/baselib/object.h"
 #include "math.h"
 #include "string.h"
+
 extern char hsdJObj[];
 extern char lbl_801A67E8[];
 extern char lbl_801A681C[];

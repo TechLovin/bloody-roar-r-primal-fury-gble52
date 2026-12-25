@@ -1,8 +1,9 @@
 /* 0x80162874-0x80163148. File name from an assert. */
 #include "common.h"
 #include "sysdolphin/baselib/debug.h"
-#include "sysdolphin/baselib/gobjgxlink.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/gobjgxlink.h"
+
 extern char lbl_801A7CA0[];
 extern char lbl_801A7CB0[];
 typedef struct N163 { u16 id; u8 idx; u8 pad; struct N163 *next0; struct N163 *next; struct N163 *prev; } N163;

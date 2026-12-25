@@ -6,6 +6,7 @@
 #include "sysdolphin/baselib/tev.h"
 #include "sysdolphin/baselib/util.h"
 #include "dolphin/gx.h"
+
 extern s32 stateAlphaComp0;
 extern s32 stateAlphaComp1;
 extern s32 stateAlphaOp;

@@ -1,9 +1,10 @@
 /* 0x80161C7C-0x80162114. File name from an assert. */
 #include "common.h"
 #include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/gobjproc.h"
 #include "sysdolphin/baselib/objalloc.h"
-#include "sysdolphin/baselib/gobj.h"
+
 extern u8 HSD_GObjLibInitData;
 
 typedef struct Obj161F10 {

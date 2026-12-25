@@ -1,8 +1,12 @@
 /* 0x8003D61C-0x8003DD68. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013F24.h"
+#include "auto/text_80016DE4.h"
 #include "auto/text_8001BE98.h"
 #include "auto/text_8001E430.h"
 #include "auto/text_80022F58.h"
@@ -15,10 +19,6 @@
 #include "auto/text_800415EC.h"
 #include "auto/text_80042844.h"
 #include "auto/text_800B3848.h"
-#include "auto/text_80006680.h"
-#include "auto/text_8000984C.h"
-#include "auto/text_8000709C.h"
-#include "auto/text_80016DE4.h"
 
 void chrDebugPrint(void *arg0) {
     s32 *p = arg0;

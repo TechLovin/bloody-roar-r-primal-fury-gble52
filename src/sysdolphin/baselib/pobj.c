@@ -1,6 +1,5 @@
 /* 0x8014683C-0x80149B84. File name from an assert. */
 #include "common.h"
-#include "dolphin/gx/GXVert.h"
 #include "sysdolphin/baselib/aobj.h"
 #include "sysdolphin/baselib/class.h"
 #include "sysdolphin/baselib/debug.h"
@@ -20,9 +19,11 @@
 #include "sysdolphin/baselib/tobj.h"
 #include "sysdolphin/baselib/util.h"
 #include "dolphin/gx.h"
+#include "dolphin/gx/GXVert.h"
 #include "dolphin/mtx.h"
 #include "dolphin/os.h"
 #include "string.h"
+
 extern char hsdClass[];
 extern char hsdPObj[];
 extern f32 *pobjShapeNormals;

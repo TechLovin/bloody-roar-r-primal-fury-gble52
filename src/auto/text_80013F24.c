@@ -1,10 +1,11 @@
 /* 0x80013F24-0x80016DE4. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80006680.h"
+#include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_80013F24.h"
 #include "dolphin/mtx.h"
-#include "auto/text_80006680.h"
-#include "auto/text_8000709C.h"
+
 extern char lbl_801FD92C;
 extern f32 lbl_802002A0;
 

@@ -5,6 +5,7 @@
 #include "sysdolphin/baselib/tev.h"
 #include "dolphin/gx.h"
 #include "string.h"
+
 extern char renderAllocData[];
 extern s32 stateNumChans;
 extern s32 stateNumTevStages;

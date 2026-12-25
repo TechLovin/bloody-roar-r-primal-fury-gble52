@@ -1,13 +1,13 @@
 /* 0x80165028-0x80166074. File name from an assert. */
 #include "common.h"
-#include "sysdolphin/baselib/generator.h"
 #include "sysdolphin/baselib/debug.h"
+#include "sysdolphin/baselib/generator.h"
 #include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/particle.h"
-#include "sysdolphin/baselib/pslist.h"
-#include "dolphin/os.h"
 #include "sysdolphin/baselib/psappsrt.h"
 #include "sysdolphin/baselib/psinterpret.h"
+#include "sysdolphin/baselib/pslist.h"
+#include "dolphin/os.h"
 
 extern s32 *tbl;
 typedef struct RelocEnt {

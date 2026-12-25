@@ -1,11 +1,11 @@
 /* 0x80041CD8-0x80042844. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
-#include "math.h"
 #include "auto/text_80013F24.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_80041CD8.h"
 #include "auto/text_80046AE8.h"
 #include "dolphin/mtx.h"
+#include "math.h"
 
 static inline int throwUpdate_chk3(u8 *s, u8 *t, u8 *o);
 
