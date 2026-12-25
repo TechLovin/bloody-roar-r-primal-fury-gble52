@@ -15,15 +15,15 @@ typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u
 extern char lbl_801A8760[];
 extern void __assert(void *, int, void *);
 void heapFree();
-s32 fn_80007DC4(s32 arg0, s32 arg1);
-void fn_80008040(s32 arg0, s32 arg1);
+s32 poolCreate(s32 arg0, s32 arg1);
+void taskPoolCreate(s32 arg0, s32 arg1);
 extern void heapFree(void *, s32);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void GXInitTexObj(void *, s32, u16, u16, u16, s32, s32, s32);
 extern void GXLoadTexObj(void *, s32);
 void fn_800C9C24(void) {
-    s32 fn_80007DC4(M2C_UNK, M2C_UNK);
-    s32 fn_80008040(M2C_UNK, M2C_UNK);
+    s32 poolCreate(M2C_UNK, M2C_UNK);
+    s32 taskPoolCreate(M2C_UNK, M2C_UNK);
     extern s32 lbl_801FF834;
     extern s32 lbl_801FF838;
     extern s32 lbl_801FF83C;
@@ -41,23 +41,23 @@ void fn_800C9C24(void) {
     extern s32 lbl_801FF86C;
     extern s32 lbl_801FF870;
     extern s32 lbl_801FF874;
-    lbl_801FF874 = fn_80008040(0x3C, 0x70);
-    lbl_801FF870 = fn_80008040(0x18, 0x78);
-    lbl_801FF86C = fn_80008040(0x10, 0x38);
-    lbl_801FF868 = fn_80008040(0x10, 0x11C);
-    lbl_801FF864 = fn_80008040(0x10, 0x48);
-    lbl_801FF860 = fn_80008040(0x18, 0x58);
-    lbl_801FF85C = fn_80008040(0x18, 0x70);
-    lbl_801FF858 = fn_80008040(0x28, 0x90);
-    lbl_801FF854 = fn_80007DC4(0x320, 0x18);
-    lbl_801FF850 = fn_80007DC4(0x12C, 0x70);
-    lbl_801FF84C = fn_80007DC4(0x78, 0x44);
-    lbl_801FF848 = fn_80007DC4(0x8C, 0x70);
-    lbl_801FF844 = fn_80007DC4(0x8C, 0x10);
-    lbl_801FF840 = fn_80007DC4(0x78, 0xA4);
-    lbl_801FF83C = fn_80007DC4(0x190, 0x48);
-    lbl_801FF838 = fn_80007DC4(4, 0x14);
-    lbl_801FF834 = fn_80007DC4(0x20, 0x40);
+    lbl_801FF874 = taskPoolCreate(0x3C, 0x70);
+    lbl_801FF870 = taskPoolCreate(0x18, 0x78);
+    lbl_801FF86C = taskPoolCreate(0x10, 0x38);
+    lbl_801FF868 = taskPoolCreate(0x10, 0x11C);
+    lbl_801FF864 = taskPoolCreate(0x10, 0x48);
+    lbl_801FF860 = taskPoolCreate(0x18, 0x58);
+    lbl_801FF85C = taskPoolCreate(0x18, 0x70);
+    lbl_801FF858 = taskPoolCreate(0x28, 0x90);
+    lbl_801FF854 = poolCreate(0x320, 0x18);
+    lbl_801FF850 = poolCreate(0x12C, 0x70);
+    lbl_801FF84C = poolCreate(0x78, 0x44);
+    lbl_801FF848 = poolCreate(0x8C, 0x70);
+    lbl_801FF844 = poolCreate(0x8C, 0x10);
+    lbl_801FF840 = poolCreate(0x78, 0xA4);
+    lbl_801FF83C = poolCreate(0x190, 0x48);
+    lbl_801FF838 = poolCreate(4, 0x14);
+    lbl_801FF834 = poolCreate(0x20, 0x40);
 }
 
 void fn_800C9D50(void) {

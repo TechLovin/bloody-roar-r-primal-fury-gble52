@@ -61,14 +61,14 @@ extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA1F8[];
 extern s16 lbl_801AA188[];
-u8 fn_80007108(void);
-void fn_800072EC(void);
+u8 frameWait(void);
+void frameDraw(void);
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
-s32 *fn_80007EFC(s32 arg0, void *arg1, s32 arg2);
+s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2);
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-void fn_800082A8(void);
+void taskRunAll(void);
 void taskDelete();
 s32 dbgPrintf(const char *fmt, ...);
 void padUpdate(void);
@@ -190,7 +190,7 @@ s32 fn_8006BEF8(void)
     *(s32 *)(d + 0x50) = 0;
     while (*state >= 0) {
         *(s32 *)(d + 0x3c) = 0;
-        fn_80007108();
+        frameWait();
         fn_8000B278();
         padUpdate();
         switch (*state) {
@@ -312,8 +312,8 @@ s32 fn_8006BEF8(void)
             spriteCurSetSize(0x280, 0x1e0);
             spriteCurClear();
         }
-        fn_800082A8();
-        fn_800072EC();
+        taskRunAll();
+        frameDraw();
     }
     return 1;
 }
@@ -329,9 +329,9 @@ void *fn_8006C658(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return p;
 }
 
-s32 *fn_80007EFC(s32, void *, s32);
+s32 *taskCreateFirst(s32, void *, s32);
 void *fn_8006C6EC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Obj6D *p = (Obj6D *)fn_80007EFC(arg2, fn_8006D0BC, 0x2C);
+    Obj6D *p = (Obj6D *)taskCreateFirst(arg2, fn_8006D0BC, 0x2C);
     if (p == NULL) {
         return NULL;
     }
@@ -359,7 +359,7 @@ void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void *fn_8006C828(s32 arg0, s32 arg1, s32 arg2) {
-    Obj6D *p = (Obj6D *)fn_80007EFC(arg1, fn_8006D0BC, 0x2C);
+    Obj6D *p = (Obj6D *)taskCreateFirst(arg1, fn_8006D0BC, 0x2C);
     char *q;
     if (p == NULL) {
         return NULL;

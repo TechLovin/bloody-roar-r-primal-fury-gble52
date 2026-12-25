@@ -31,7 +31,7 @@ extern u32 lbl_801A8C34[];
 extern u32 lbl_801FF5F8;
 void dbgSetPos(s32 arg0, s32 arg1, s32 arg2);
 void dbgSetColor(u8 a, u8 b, u8 c, u8 d);
-void fn_80008910(f32 a, f32 b);
+void dbgSetCharSize(f32 a, f32 b);
 s32 dbgPrintf(const char *fmt, ...);
 s32 fn_80086AC4();
 s32 lcgNext(LcgObj *arg0);
@@ -1821,7 +1821,7 @@ void fn_80084D50(B87130_A *arg0, s32 arg1, s32 arg2) {
     }
     if (((lbl_801FF5F8 & 1) && o->f4 == 0) || ((lbl_801FF5F8 & 0x100) && o->f4 != 0)) {
         dbgSetPos(o->f4 * 0x140 + 8, 0xF0, 0);
-        fn_80008910(9.0f, 12.0f);
+        dbgSetCharSize(9.0f, 12.0f);
         dbgSetColor(0xFF, 0xFF, 0, 0xFF);
         dbgPrintf("RANGE :");
         dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
@@ -2045,7 +2045,7 @@ void fn_80084D50(B87130_A *arg0, s32 arg1, s32 arg2) {
             e->f14 &= ~0x480;
             dbgPrintf(text + 0x640);
         }
-        fn_80008910(12.0f, 12.0f);
+        dbgSetCharSize(12.0f, 12.0f);
         dbgSetPos(0, 0, 1);
     }
     if (lbl_801AA1F8[0] != 0) {
@@ -2080,7 +2080,7 @@ void fn_80085A34(DbgMenu *m)
     s32 n;
 
     dbgSetPos(m->x, m->y, 0);
-    fn_80008910(9.0f, 12.0f);
+    dbgSetCharSize(9.0f, 12.0f);
     dbgPrintf(text + 0x6D4);
     if (m->flags & 1) {
         switch (m->page) {
@@ -2422,7 +2422,7 @@ void fn_80085A34(DbgMenu *m)
         }
     }
     dbgSetColor(0xFF, 0xFF, 0xFF, 0xFF);
-    fn_80008910(12.0f, 12.0f);
+    dbgSetCharSize(12.0f, 12.0f);
     dbgSetPos(0, 0, 1);
 }
 
@@ -2587,8 +2587,8 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
 }
 
 s32 fn_80086AC4(B87130_A *arg0) {
-    extern void fn_800072EC(void);
-    extern u8 fn_80007108(void);
+    extern void frameDraw(void);
+    extern u8 frameWait(void);
     extern void padUpdate(void);
     DbgMenu menu;
     DbgMenu *m = &menu;
@@ -2601,11 +2601,11 @@ s32 fn_80086AC4(B87130_A *arg0) {
     m->f84 = e->f30;
     while (1) {
         DbgMenu_update(m, e);
-        fn_800072EC();
+        frameDraw();
         if (m->page == -1) {
             return 1;
         }
-        fn_80007108();
+        frameWait();
         padUpdate();
     }
 }

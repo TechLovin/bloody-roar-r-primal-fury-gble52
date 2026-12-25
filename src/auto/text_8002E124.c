@@ -48,7 +48,7 @@ extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 extern char lbl_8017E350[];
-void fn_800083A0(void *arg0);
+void taskRun(void *arg0);
 s32 taskSendAll(s32 arg0);
 s32 dbgPrintf(const char *fmt, ...);
 s32 fn_8000CAD4(s32 arg0);
@@ -1027,7 +1027,7 @@ void fn_8002FBC8(void) {
     extern void *fn_8006C780(void *, s32, s32);
     extern char lbl_8017E454[];
     *(u32 *)&lbl_801AAFF8 |= 0x80;
-    fn_800083A0(fn_8006C780(lbl_8017E454, 3, 0));
+    taskRun(fn_8006C780(lbl_8017E454, 3, 0));
 }
 
 void fn_8002FC10(s32 arg0) {

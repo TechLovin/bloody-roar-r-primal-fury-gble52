@@ -40,7 +40,7 @@ extern s16 lbl_801AA12C[];
 extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
 extern s16 lbl_801AA188[];
-s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2);
+s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 s32 fn_8001A3C4(s32 arg0, s32 arg1);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
@@ -57,7 +57,7 @@ typedef struct EffVec {
     f32 x, y, z, w;
 } EffVec;
 
-/* effect parameters at lbl_801A8D78, read by fn_80008544's generators */
+/* effect parameters at lbl_801A8D78, read by taskSendList's generators */
 typedef struct EffParams {
     u8 pad0[0x60];
     s32 i[256];
@@ -79,7 +79,7 @@ static inline f32 *getJointMtx(F7Src *src, s32 joint) {
 static inline void startEffect(s32 *args, void *obj) {
     *(u32 *)(lbl_801A8D78 + 0x58) = (u32)args[-1] >> 16;
     *(void **)(lbl_801A8D78 + 0x860) = obj;
-    fn_80008544(0x10, 0x800, 1);
+    taskSendList(0x10, 0x800, 1);
 }
 
 static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
@@ -112,7 +112,7 @@ u8 *fn_800D8D78(u8 *unused, u8 *a, u8 *b) {
     ((EffParams *)lbl_801A8D78)->i[0] = *(s32 *)(b + 4);
     ((EffParams *)lbl_801A8D78)->i[1] = *(s32 *)(b + 8);
     ((EffParams *)lbl_801A8D78)->f[0] = -(1.5f * (f32)*(u32 *)(b + 4) + 10.0f);
-    fn_80008544(0x10, 0x800, 1);
+    taskSendList(0x10, 0x800, 1);
     if (((EffFlags *)lbl_801AA188)->flags & 0x10) {
         s32 st;
         if (lbl_801AA12C[0x1E] != 0 && ((st = *(s32 *)(a + 0x7F4)) == 0xC || st == 2)) {
@@ -145,7 +145,7 @@ s32 *fn_800D8FD4(s32 a, u8 *arg1, s32 *arg2) {
     *(f32 *)(lbl_801A8D78 + 0x460) = *(f32 *)&arg2[0];
     *(f32 *)(lbl_801A8D78 + 0x464) = *(f32 *)&arg2[1];
     *(f32 *)(lbl_801A8D78 + 0x468) = *(f32 *)&arg2[2];
-    fn_80008544(0x10, 0x800, 1);
+    taskSendList(0x10, 0x800, 1);
     return arg2 + 3;
 }
 
@@ -157,7 +157,7 @@ s32 *fn_800D9048(s32 a, u8 *arg1, s32 *arg2) {
     *(s32 *)(lbl_801A8D78 + 0x68) = arg2[2];
     *(f32 *)(lbl_801A8D78 + 0x460) = *(f32 *)&arg2[1];
     *(f32 *)(lbl_801A8D78 + 0x464) = *(f32 *)&arg2[2];
-    fn_80008544(0x10, 0x800, 1);
+    taskSendList(0x10, 0x800, 1);
     return arg2 + 3;
 }
 
@@ -170,7 +170,7 @@ s32 *fn_800D90C8(s32 a, u8 *arg1, s32 *arg2) {
     *(f32 *)(lbl_801A8D78 + 0xF60) = *(f32 *)&arg2[2];
     *(f32 *)(lbl_801A8D78 + 0xF64) = *(f32 *)&arg2[3];
     *(f32 *)(lbl_801A8D78 + 0xF68) = *(f32 *)&arg2[4];
-    fn_80008544(0x10, 0x800, 1);
+    taskSendList(0x10, 0x800, 1);
     return arg2 + 5;
 }
 
@@ -179,7 +179,7 @@ s32 *fn_800D9150(s32 a, u8 *arg1, s32 *arg2) {
     *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(lbl_801A8D78 + 0x60) = arg2[1];
     *(f32 *)(lbl_801A8D78 + 0x460) = *(f32 *)&arg2[2];
-    fn_80008544(0x10, 0x800, 1);
+    taskSendList(0x10, 0x800, 1);
     return arg2 + 3;
 }
 
@@ -212,7 +212,7 @@ u8 *fn_800D91B8(void *arg0, u8 *arg1, u8 *arg2) {
         break;
     }
     }
-    fn_80008544(0x10, 0x800, 1);
+    taskSendList(0x10, 0x800, 1);
     return arg2;
 }
 
@@ -910,7 +910,7 @@ u8 *fn_800DA59C(s32 d0, s32 d1, s32 *arg0) {
         *(s32 *)(lbl_801A8D78 + 0x58) = 0xE;
         *(s32 *)(lbl_801A8D78 + 0x64) = *(s32 *)(p + 8);
     }
-    fn_80008544(0x10, 0x800, 1);
+    taskSendList(0x10, 0x800, 1);
     if (*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x10) {
         if (flag == 0) {
             q = (u8 *)fn_8016BC70(0, 5, 0);
@@ -993,7 +993,7 @@ s32 *fn_800DAB18(s32 a, u8 *arg1, s32 *arg2) {
     *(s32 *)(lbl_801A8D78 + 0x868) = modelGetMappedJointMtx(*(void **)(p + 0x10C), *(void **)(p + 0x108), arg2[1]);
     *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
     *(s32 *)(lbl_801A8D78 + 0x64) = arg2[1];
-    fn_80008544(0x10, 0x800, 1);
+    taskSendList(0x10, 0x800, 1);
     return arg2 + 2;
 }
 
@@ -1136,7 +1136,7 @@ u32 *fn_800DABA8(int unused, u8 *obj, u32 *args) {
                 *(u8 **)(lbl_801A8D78 + 0x864) = gen;
                 *(s32 *)(lbl_801A8D78 + 0x60) = p[0];
                 *(s32 *)(lbl_801A8D78 + 0x64) = sub;
-                fn_80008544(0x10, 0x800, 1);
+                taskSendList(0x10, 0x800, 1);
             }
             break;
         case 6:
@@ -1151,7 +1151,7 @@ u32 *fn_800DABA8(int unused, u8 *obj, u32 *args) {
             *(s32 *)(lbl_801A8D78 + 0x60) = p[0];
             *(s32 *)(lbl_801A8D78 + 0x64) = event + 4;
             *(s32 *)(lbl_801A8D78 + 0x68) = p[4];
-            fn_80008544(0x10, 0x800, 1);
+            taskSendList(0x10, 0x800, 1);
             break;
         }
         break;
@@ -1204,7 +1204,7 @@ u32 *fn_800DABA8(int unused, u8 *obj, u32 *args) {
                 *(u8 **)(lbl_801A8D78 + 0x86C) = mtx;
                 *(s32 *)(lbl_801A8D78 + 0x60) = p[0];
                 *(s32 *)(lbl_801A8D78 + 0x64) = sub;
-                fn_80008544(0x10, 0x800, 1);
+                taskSendList(0x10, 0x800, 1);
             }
             break;
         case 8:
@@ -1219,7 +1219,7 @@ u32 *fn_800DABA8(int unused, u8 *obj, u32 *args) {
             *(s32 *)(lbl_801A8D78 + 0x60) = p[0];
             *(s32 *)(lbl_801A8D78 + 0x64) = event + 4;
             *(s32 *)(lbl_801A8D78 + 0x68) = p[4];
-            fn_80008544(0x10, 0x800, 1);
+            taskSendList(0x10, 0x800, 1);
             break;
         }
         break;
@@ -1246,7 +1246,7 @@ s32 *fn_800DB118(s32 a, u8 *arg1, s32 *arg2) {
     *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
     *(f32 *)(lbl_801A8D78 + 0x460) = *(f32 *)&arg2[4];
-    fn_80008544(0x10, 0x800, 1);
+    taskSendList(0x10, 0x800, 1);
     return arg2 + 5;
 }
 
@@ -1262,7 +1262,7 @@ s32 *fn_800DB214(s32 a, u8 *arg1, s32 *arg2) {
     *(f32 *)(lbl_801A8D78 + 0x468) = *(f32 *)&arg2[2];
     *(f32 *)(lbl_801A8D78 + 0x46C) = *(f32 *)&arg2[3];
     *(f32 *)(lbl_801A8D78 + 0x470) = *(f32 *)&arg2[4];
-    fn_80008544(0x10, 0x800, 1);
+    taskSendList(0x10, 0x800, 1);
     return arg2 + 5;
 }
 
@@ -1317,7 +1317,7 @@ s32 *fn_800DB424(s32 a, u8 *arg1, s32 *arg2) {
     *(f32 *)(lbl_801A8D78 + 0xF60) = *(f32 *)&arg2[4];
     *(f32 *)(lbl_801A8D78 + 0xF64) = *(f32 *)&arg2[5];
     *(f32 *)(lbl_801A8D78 + 0xF68) = *(f32 *)&arg2[6];
-    fn_80008544(0x10, 0x800, 1);
+    taskSendList(0x10, 0x800, 1);
     return arg2 + 7;
 }
 
@@ -1344,7 +1344,7 @@ s32 *fn_800DB4CC(s32 a, u8 *arg1, s32 *arg2) {
     *(f32 *)(lbl_801A8D78 + 0x464) = *(f32 *)&arg2[4];
     *(f32 *)(lbl_801A8D78 + 0x468) = *(f32 *)&arg2[5];
     *(f32 *)(lbl_801A8D78 + 0x46C) = *(f32 *)&arg2[6];
-    fn_80008544(0x10, 0x800, 1);
+    taskSendList(0x10, 0x800, 1);
     return arg2 + 7;
 }
 
@@ -1402,6 +1402,6 @@ char *fn_800DB6D4(s32 a0, s32 a1, char *arg2) {
     }
     *(u32 *)((char *)lbl_801A8D78 + 0x58) = *(u32 *)(arg2 - 4) >> 16;
     *(char **)((char *)lbl_801A8D78 + 0x860) = r29;
-    fn_80008544(0x10, 0x800, 1);
+    taskSendList(0x10, 0x800, 1);
     return arg2 + 0xC;
 }

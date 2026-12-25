@@ -111,7 +111,7 @@ extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA1F8[];
 extern s16 lbl_801AA188[];
 void *memset(void *, int, unsigned long);
-s32 *fn_80007EFC(s32 arg0, void *arg1, s32 arg2);
+s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2);
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void taskDelete();
 s32 fn_8000CAD4(s32 arg0);
@@ -140,7 +140,7 @@ void textPutFlagsAnd(u32);
 
 extern s32 fn_8000CAD4(s32);
 extern s32 fn_8000E06C(void *, s32);
-s32 *fn_80007EFC(s32, void *, s32);
+s32 *taskCreateFirst(s32, void *, s32);
 extern s32 fn_8001A3C4(s32, s32);
 s32 *fn_80089318(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 fn_800885B4(void);
@@ -448,7 +448,7 @@ s32 *fn_80089318(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg3 == 0) {
         d = taskCreate(0x14, fn_8008962C, 0x14C);
     } else {
-        d = fn_80007EFC(0x14, fn_8008962C, 0x14C);
+        d = taskCreateFirst(0x14, fn_8008962C, 0x14C);
     }
     if (d != NULL) {
         f32 *df = (f32 *)d;

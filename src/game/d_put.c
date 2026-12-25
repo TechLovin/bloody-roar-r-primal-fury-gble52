@@ -548,7 +548,7 @@ void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-void fn_800083A0(void *arg0);
+void taskRun(void *arg0);
 extern void heapFree(void *, s32);
 extern void PSMTXCopy(void *dst, void *src);
 extern void fn_80013B80(void);
@@ -606,7 +606,7 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     extern void fn_800A51E4(s32);
     extern s32 *taskCreate(s32, void *, s32);
     extern void fn_800B1CEC(void);
-    extern void fn_800083A0(void);
+    extern void taskRun(void);
     extern void fn_800AFAB8(s32);
     char *h = lbl_801AEEC0;
     char *b = lbl_80196940;
@@ -657,7 +657,7 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
         s32 *q = taskCreate(0x13, fn_800B1CEC, 0x50);
         *q = 0;
     }
-    fn_800083A0();
+    taskRun();
     if (arg1 & 0x30) {
         if (arg1 & 0x10) {
             fn_800AFAB8(0);

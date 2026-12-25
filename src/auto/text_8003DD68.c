@@ -133,12 +133,12 @@ typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
 typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
 void heapFree();
 int heapAlloc();
-void *fn_8000790C(char *heap, s32 size);
-s32 fn_80007DA8(void *arg0, s32 arg1);
+void *heapAllocEnd(char *heap, s32 size);
+s32 heapGetBlockSize(void *arg0, s32 arg1);
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void taskDelete();
-void fn_80009A48();
-extern s32 fn_80007DA8(void *, s32);
+void padFlush();
+extern s32 heapGetBlockSize(void *, s32);
 extern void heapFree(void *, s32);
 
 struct EOwner;
@@ -754,89 +754,89 @@ s32 fn_8003F524(void) {
         e = &tbl[i];
         e->unk4 = -1;
         if (e->unk8 == NULL) {
-            e->unkC = fn_80007DA8(lbl_801A8760, (s32)a->unk30->unk18);
-            e->unk8 = fn_8000790C(lbl_801A8760, e->unkC);
+            e->unkC = heapGetBlockSize(lbl_801A8760, (s32)a->unk30->unk18);
+            e->unk8 = heapAllocEnd(lbl_801A8760, e->unkC);
         }
         if (e->unk10 == NULL) {
-            e->unk1C = fn_80007DA8(lbl_801A8760, (s32)a->unk48);
-            e->unk10 = fn_8000790C(lbl_801A8760, e->unk1C);
+            e->unk1C = heapGetBlockSize(lbl_801A8760, (s32)a->unk48);
+            e->unk10 = heapAllocEnd(lbl_801A8760, e->unk1C);
         }
         if (e->unk14 == NULL) {
-            e->unk20 = fn_80007DA8(lbl_801A8760, (s32)a->unk78);
-            e->unk14 = fn_8000790C(lbl_801A8760, e->unk20);
+            e->unk20 = heapGetBlockSize(lbl_801A8760, (s32)a->unk78);
+            e->unk14 = heapAllocEnd(lbl_801A8760, e->unk20);
         }
         if (e->unk18 == NULL && a->unkD8 != NULL && a->unkD8 != a->unk48) {
-            e->unk24 = fn_80007DA8(lbl_801A8760, (s32)a->unkD8);
-            e->unk18 = fn_8000790C(lbl_801A8760, e->unk24);
+            e->unk24 = heapGetBlockSize(lbl_801A8760, (s32)a->unkD8);
+            e->unk18 = heapAllocEnd(lbl_801A8760, e->unk24);
         }
         if (e->unk28 == NULL) {
-            e->unk34 = fn_80007DA8(lbl_801A8760, (s32)a->unk50);
-            e->unk28 = fn_8000790C(lbl_801A8760, e->unk34);
+            e->unk34 = heapGetBlockSize(lbl_801A8760, (s32)a->unk50);
+            e->unk28 = heapAllocEnd(lbl_801A8760, e->unk34);
         }
         if (e->unk2C == NULL) {
-            e->unk38 = fn_80007DA8(lbl_801A8760, (s32)a->unk80);
-            e->unk2C = fn_8000790C(lbl_801A8760, e->unk38);
+            e->unk38 = heapGetBlockSize(lbl_801A8760, (s32)a->unk80);
+            e->unk2C = heapAllocEnd(lbl_801A8760, e->unk38);
         }
         if (e->unk30 == NULL && a->unkE0 != NULL && a->unkE0 != a->unk50) {
-            e->unk3C = fn_80007DA8(lbl_801A8760, (s32)a->unkE0);
-            e->unk30 = fn_8000790C(lbl_801A8760, e->unk3C);
+            e->unk3C = heapGetBlockSize(lbl_801A8760, (s32)a->unkE0);
+            e->unk30 = heapAllocEnd(lbl_801A8760, e->unk3C);
         }
         if (e->unk40 == NULL) {
-            e->unk4C = fn_80007DA8(lbl_801A8760, (s32)a->unk148);
-            e->unk40 = fn_8000790C(lbl_801A8760, e->unk4C);
+            e->unk4C = heapGetBlockSize(lbl_801A8760, (s32)a->unk148);
+            e->unk40 = heapAllocEnd(lbl_801A8760, e->unk4C);
         }
         if (e->unk58 == NULL) {
-            e->unk5C = fn_80007DA8(lbl_801A8760, (s32)b->unk30->unk18);
-            e->unk58 = fn_8000790C(lbl_801A8760, e->unk5C);
+            e->unk5C = heapGetBlockSize(lbl_801A8760, (s32)b->unk30->unk18);
+            e->unk58 = heapAllocEnd(lbl_801A8760, e->unk5C);
         }
         if (e->unk60 == NULL) {
-            e->unk6C = fn_80007DA8(lbl_801A8760, (s32)b->unk48);
-            e->unk60 = fn_8000790C(lbl_801A8760, e->unk6C);
+            e->unk6C = heapGetBlockSize(lbl_801A8760, (s32)b->unk48);
+            e->unk60 = heapAllocEnd(lbl_801A8760, e->unk6C);
         }
         if (e->unk64 == NULL) {
-            e->unk70 = fn_80007DA8(lbl_801A8760, (s32)b->unk78);
-            e->unk64 = fn_8000790C(lbl_801A8760, e->unk70);
+            e->unk70 = heapGetBlockSize(lbl_801A8760, (s32)b->unk78);
+            e->unk64 = heapAllocEnd(lbl_801A8760, e->unk70);
         }
         if (e->unk68 == NULL && b->unkD8 != NULL && b->unkD8 != b->unk48) {
-            e->unk74 = fn_80007DA8(lbl_801A8760, (s32)b->unkD8);
-            e->unk68 = fn_8000790C(lbl_801A8760, e->unk74);
+            e->unk74 = heapGetBlockSize(lbl_801A8760, (s32)b->unkD8);
+            e->unk68 = heapAllocEnd(lbl_801A8760, e->unk74);
         }
         if (e->unk78 == NULL) {
-            e->unk84 = fn_80007DA8(lbl_801A8760, (s32)b->unk50);
-            e->unk78 = fn_8000790C(lbl_801A8760, e->unk84);
+            e->unk84 = heapGetBlockSize(lbl_801A8760, (s32)b->unk50);
+            e->unk78 = heapAllocEnd(lbl_801A8760, e->unk84);
         }
         if (e->unk7C == NULL) {
-            e->unk88 = fn_80007DA8(lbl_801A8760, (s32)b->unk80);
-            e->unk7C = fn_8000790C(lbl_801A8760, e->unk88);
+            e->unk88 = heapGetBlockSize(lbl_801A8760, (s32)b->unk80);
+            e->unk7C = heapAllocEnd(lbl_801A8760, e->unk88);
         }
         if (e->unk80 == NULL && b->unkE0 != NULL && b->unkE0 != b->unk50) {
-            e->unk8C = fn_80007DA8(lbl_801A8760, (s32)b->unkE0);
-            e->unk80 = fn_8000790C(lbl_801A8760, e->unk8C);
+            e->unk8C = heapGetBlockSize(lbl_801A8760, (s32)b->unkE0);
+            e->unk80 = heapAllocEnd(lbl_801A8760, e->unk8C);
         }
         if (e->unk90 == NULL) {
-            e->unk9C = fn_80007DA8(lbl_801A8760, (s32)b->unk148);
-            e->unk90 = fn_8000790C(lbl_801A8760, e->unk9C);
+            e->unk9C = heapGetBlockSize(lbl_801A8760, (s32)b->unk148);
+            e->unk90 = heapAllocEnd(lbl_801A8760, e->unk9C);
         }
         if (c != NULL) {
             if (e->unkA8 == NULL) {
-                e->unkAC = fn_80007DA8(lbl_801A8760, (s32)c->unkC->unk18);
-                e->unkA8 = fn_8000790C(lbl_801A8760, e->unkAC);
+                e->unkAC = heapGetBlockSize(lbl_801A8760, (s32)c->unkC->unk18);
+                e->unkA8 = heapAllocEnd(lbl_801A8760, e->unkAC);
             }
             if (e->unkB0 == NULL) {
                 e->unkB8 = c->unk38 * 0x10;
-                e->unkB0 = fn_8000790C(lbl_801A8760, e->unkB8);
+                e->unkB0 = heapAllocEnd(lbl_801A8760, e->unkB8);
             }
             if (e->unkB4 == NULL) {
                 e->unkBC = c->unk40 * 0x34;
-                e->unkB4 = fn_8000790C(lbl_801A8760, e->unkBC);
+                e->unkB4 = heapAllocEnd(lbl_801A8760, e->unkBC);
             }
             if (e->unkC0 == NULL) {
-                e->unkC8 = fn_80007DA8(lbl_801A8760, (s32)c->unk48);
-                e->unkC0 = fn_8000790C(lbl_801A8760, e->unkC8);
+                e->unkC8 = heapGetBlockSize(lbl_801A8760, (s32)c->unk48);
+                e->unkC0 = heapAllocEnd(lbl_801A8760, e->unkC8);
             }
             if (e->unkC4 == NULL) {
-                e->unkCC = fn_80007DA8(lbl_801A8760, (s32)c->unk4C);
-                e->unkC4 = fn_8000790C(lbl_801A8760, e->unkCC);
+                e->unkCC = heapGetBlockSize(lbl_801A8760, (s32)c->unk4C);
+                e->unkC4 = heapAllocEnd(lbl_801A8760, e->unkCC);
             }
         }
     }
@@ -1001,7 +1001,7 @@ void fn_8003FD24(s32 arg0, s32 arg1) {
             g[3] = 0x707;
         }
     }
-    fn_80009A48(0);
+    padFlush(0);
 }
 
 extern s32 fn_8003F258(s32, s32);
@@ -1046,7 +1046,7 @@ void fn_8003FE3C(s32 arg0, s32 arg1) {
             ctrl->unk0[3] = 0x707;
         }
     }
-    fn_80009A48(0);
+    padFlush(0);
 }
 
 void fn_8003FF2C(s32 arg0) {
@@ -1057,7 +1057,7 @@ void fn_8003FF3C(void) {
     s32 pad[2];
     lbl_801ABFF8.unk0[0] = 0;
     lbl_801ABFF8.unk0[3] = fn_8003F258(4, 0);
-    fn_80009A48(0);
+    padFlush(0);
 }
 
 s32 fn_8003FF88(s32 arg0) {

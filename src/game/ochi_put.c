@@ -196,17 +196,17 @@ typedef struct Obj14 {
 } Obj14;
 s32 fn_80006854(f32 x, f32 y);
 extern s16 lbl_801AA188[];
-void fn_8000709C(void);
-void fn_800070DC(void);
-u8 fn_80007108(void);
-void fn_80007178(void);
-void fn_8000726C(void);
-void fn_800072EC(void);
-void fn_80007420(void);
-void fn_80007564(void);
+void frameLoopBegin(void);
+void frameLoopEnd(void);
+u8 frameWait(void);
+void frameRender(void);
+void framePresent(void);
+void frameDraw(void);
+void frameInit(void);
+void frameExit(void);
 void heapFree();
 int heapAlloc();
-void fn_800082A8(void);
+void taskRunAll(void);
 void taskRunLists(s32 a, s32 b);
 s32 taskSendAll(s32 arg0);
 s32 dbgPrintf(const char *fmt, ...);
@@ -2591,7 +2591,7 @@ s32 fn_80095BF8(s32 arg0) {
     extern void fn_80092A88(void);
     extern void HSD_GObjFree(void *);
     extern void *fn_8016317C(s32);
-    extern void fn_80007420(s32);
+    extern void frameInit(s32);
     extern void fn_800A3C58(s32, s32);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void fn_8000D294(s32);
@@ -2621,8 +2621,8 @@ s32 fn_80095BF8(s32 arg0) {
     fn_800C9A68();
     fn_800A3C58(0x100, 0);
     fn_8000AC94(1);
-    fn_80007420(0);
-    fn_8000709C();
+    frameInit(0);
+    frameLoopBegin();
     fn_800B1B6C(0, 255.0f, 0.0f, 30.0f);
     fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
     fn_800B1A68(0, 4);
@@ -2641,7 +2641,7 @@ s32 fn_80095BF8(s32 arg0) {
             taskRunLists(5, 0x19);
             lbl_801A8D78.padCount--;
         }
-        fn_80007108();
+        frameWait();
         fn_8000D294(0);
         lbl_801A8D78.padCount = 0;
         padUpdate();
@@ -2652,11 +2652,11 @@ s32 fn_80095BF8(s32 arg0) {
         taskRunLists(0, 5);
         HSD_GObj_RunProcs();
         taskRunLists(5, 0x19);
-        fn_800072EC();
+        frameDraw();
     }
-    fn_800082A8();
-    fn_800070DC();
-    fn_80007564();
+    taskRunAll();
+    frameLoopEnd();
+    frameExit();
     fn_8000AD30();
     fn_800A3EA8();
     fn_800C9A6C();
@@ -2677,7 +2677,7 @@ s32 fn_80095BF8(s32 arg0) {
 s32 fn_80095E40(u32 arg0) {
     extern s32 lbl_801FF680;
     extern SysWork lbl_801A8D78;
-    extern void fn_80007420(s32);
+    extern void frameInit(s32);
     extern void fn_800A3C58(s32, s32);
     extern void fn_8002FBC8(s32);
     extern u8 HSD_PadGetRawQueueCount(void);
@@ -2695,8 +2695,8 @@ s32 fn_80095E40(u32 arg0) {
     } else {
         fn_8000AC94(2);
     }
-    fn_80007420(0);
-    fn_8000709C();
+    frameInit(0);
+    frameLoopBegin();
     fn_8002354C(lbl_801AA188[0x19], lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[0x1C], lbl_801AA188[0x20], 2);
     *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44) = lbl_801AA188[0x19];
     fn_8002FBC8(0);
@@ -2720,9 +2720,9 @@ s32 fn_80095E40(u32 arg0) {
                 taskRunLists(5, 0x19);
                 lbl_801A8D78.padCount--;
             }
-            fn_80007108();
+            frameWait();
             fn_8000D294(0);
-            fn_80007178();
+            frameRender();
             lbl_801A8D78.padCount = 0;
             padUpdate();
             if (fn_8000AD80(lbl_801A8C34) < 0) {
@@ -2732,7 +2732,7 @@ s32 fn_80095E40(u32 arg0) {
             taskRunLists(0, 5);
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
-            fn_8000726C();
+            framePresent();
             taskSendAll(8);
         }
     } else {
@@ -2751,7 +2751,7 @@ s32 fn_80095E40(u32 arg0) {
                 taskRunLists(5, 0x19);
                 lbl_801A8D78.padCount--;
             }
-            fn_80007108();
+            frameWait();
             fn_8000D294(0);
             lbl_801A8D78.padCount = 0;
             padUpdate();
@@ -2763,12 +2763,12 @@ s32 fn_80095E40(u32 arg0) {
             HSD_GObj_RunProcs();
             taskRunLists(5, 0x19);
             taskSendAll(8);
-            fn_800072EC();
+            frameDraw();
         }
     }
-    fn_800082A8();
-    fn_800070DC();
-    fn_80007564();
+    taskRunAll();
+    frameLoopEnd();
+    frameExit();
     fn_8000AD30();
     fn_800A3EA8();
     fn_800C9A6C();

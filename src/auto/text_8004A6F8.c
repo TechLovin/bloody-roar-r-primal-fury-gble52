@@ -148,7 +148,7 @@ void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 void fn_80007A84(void *arg0);
-s32 *fn_80007EFC(s32 arg0, void *arg1, s32 arg2);
+s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2);
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 s32 taskSendAll(s32 arg0);
 void taskDelete();
@@ -369,7 +369,7 @@ s32 fn_8004ABA0(s32 arg0, u16 arg1) {
 
 s32 fn_8004ACA0(s32 arg0) {
     extern s32 fn_8004ACEC(u8 *, u32);
-    s32 *p = fn_80007EFC(0xA, fn_8004ACEC, 0x30);
+    s32 *p = taskCreateFirst(0xA, fn_8004ACEC, 0x30);
     p[7] = 0;
     p[3] = arg0;
     return 0;
@@ -582,7 +582,7 @@ void fn_8004B244(s16 *arg0) {
 
 s32 fn_8004B300(s32 arg0) {
     extern void fn_8004B34C(void);
-    s32 *p = fn_80007EFC(0xA, fn_8004B34C, 0x40);
+    s32 *p = taskCreateFirst(0xA, fn_8004B34C, 0x40);
     p[7] = 0;
     p[3] = arg0;
     return 0;

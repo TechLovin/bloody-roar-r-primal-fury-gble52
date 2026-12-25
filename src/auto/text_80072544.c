@@ -32,22 +32,22 @@ extern s32 dbgPrintf(const char *, ...);
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
-void *fn_8000790C(char *heap, s32 size);
-void *fn_800079B4(void *arg0, void *arg1, int arg2);
-u32 fn_80007A48(char *arg0);
+void *heapAllocEnd(char *heap, s32 size);
+void *heapRealloc(void *arg0, void *arg1, int arg2);
+u32 heapGetLargestFree(char *arg0);
 void fn_80007A84(void *arg0);
 s32 fn_80007D6C(void *arg0, void *arg1, s32 arg2);
-void fn_800087DC(s32 arg0, s32 arg1);
+void dbgMoveTo(s32 arg0, s32 arg1);
 void dbgSetPos(s32 arg0, s32 arg1, s32 arg2);
 void dbgSetColor(u8 a, u8 b, u8 c, u8 d);
-void fn_80008910(f32 a, f32 b);
+void dbgSetCharSize(f32 a, f32 b);
 s32 dbgPrintf(const char *fmt, ...);
-s32 fn_80008AA0(s32 arg0, const char *fmt, ...);
-s32 fn_80008BFC(const char *fmt, f32 x, f32 y, ...);
-s32 fn_80008D70(s32 arg0, const char *fmt, f32 x, f32 y, ...);
+s32 dbgPrintfColor(s32 arg0, const char *fmt, ...);
+s32 dbgPrintfSize(const char *fmt, f32 x, f32 y, ...);
+s32 dbgPrintfColorSize(s32 arg0, const char *fmt, f32 x, f32 y, ...);
 u8 *fn_80009974(u8 *arg0);
 u8 *fn_80009974(u8 *arg0);
-void fn_80009A48();
+void padFlush();
 void fn_8000AC5C(s32 arg0);
 void fn_8000AC94(s32 arg0);
 void fn_8000AD30(void);
@@ -128,9 +128,9 @@ u32 *fn_80072544(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern s32 heapAlloc(void *, s32);
-    extern s32 fn_8000790C(void *, s32);
-    extern s32 fn_80007A48(void *);
-    extern s32 fn_800079B4(void *, s32, s32);
+    extern s32 heapAllocEnd(void *, s32);
+    extern s32 heapGetLargestFree(void *);
+    extern s32 heapRealloc(void *, s32, s32);
     extern void heapFree(void *, s32);
     extern s32 fn_80007D6C(void *, s32, u32 *);
     extern void fn_80007A84(void *);
@@ -147,19 +147,19 @@ u32 *fn_80072544(void *a0, u8 *a1, u32 *p) {
         break;
     case 1:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_8000790C(lbl_801A8760, *a);
+        r = heapAllocEnd(lbl_801A8760, *a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 2:
         p = scrGetOperand(a0, a1, &a, p);
-        r = heapAlloc(lbl_801A8760, fn_80007A48(lbl_801A8760));
+        r = heapAlloc(lbl_801A8760, heapGetLargestFree(lbl_801A8760));
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_800079B4(lbl_801A8760, *a, *b);
+        r = heapRealloc(lbl_801A8760, *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -1705,7 +1705,7 @@ u32 *fn_800757E0(void *a0, u8 *a1, u32 *p) {
     extern void fn_8000AD30(void);
     extern s32 fn_8000AD80(s32, s32 *);
     extern void fn_8000AC5C(s32, s32 *);
-    extern void fn_80009A48(s32, s32 *);
+    extern void padFlush(s32, s32 *);
     extern s32 fn_80009974(s32, s32 *);
     s32 *a;
     s32 r;
@@ -1736,7 +1736,7 @@ u32 *fn_800757E0(void *a0, u8 *a1, u32 *p) {
     case 9:
     case 10:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_80009A48(*a, a);
+        padFlush(*a, a);
         break;
     case 11:
         p = scrGetOperand(a0, a1, &a, p);
@@ -1906,7 +1906,7 @@ u32 *fn_80075D74(void *a0, void *a1, u32 *p) {
     case 0:
         switch ((u8)(*p >> 8)) {
         case 0:
-            fn_800087DC((s16)(p[1] >> 16), (s16)p[1]);
+            dbgMoveTo((s16)(p[1] >> 16), (s16)p[1]);
             p += 2;
             break;
         case 1:
@@ -1926,7 +1926,7 @@ u32 *fn_80075D74(void *a0, void *a1, u32 *p) {
         break;
     case 2:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_80008910(*(f32 *)a, *(f32 *)b);
+        dbgSetCharSize(*(f32 *)a, *(f32 *)b);
         break;
     case 3:
         switch ((u8)(*p >> 8)) {
@@ -1959,7 +1959,7 @@ u32 *fn_80075D74(void *a0, void *a1, u32 *p) {
             {
                 u32 v = p[1];
                 p += 2;
-                fn_80008AA0(v, (char *)p);
+                dbgPrintfColor(v, (char *)p);
             }
             for (;;) {
                 if (!(*p & 0xFF000000) || !(*p & 0xFF0000) || !(*p & 0xFF00) || !(*p & 0xFF)) break;
@@ -1969,17 +1969,17 @@ u32 *fn_80075D74(void *a0, void *a1, u32 *p) {
             break;
         case 1:
             p = scrGetOperand(a0, a1, &c, p);
-            fn_80008AA0(*p, &lbl_801FE6C8, *c);
+            dbgPrintfColor(*p, &lbl_801FE6C8, *c);
             p++;
             break;
         case 2:
             p = scrGetOperand(a0, a1, &c, p);
-            fn_80008AA0(*p, &lbl_801FE6C0, *c);
+            dbgPrintfColor(*p, &lbl_801FE6C0, *c);
             p++;
             break;
         case 3:
             p = scrGetOperand(a0, a1, &a, p);
-            fn_80008AA0(*p, &lbl_801FE6C4, *(f32 *)a);
+            dbgPrintfColor(*p, &lbl_801FE6C4, *(f32 *)a);
             p++;
             break;
         }
@@ -1991,7 +1991,7 @@ u32 *fn_80075D74(void *a0, void *a1, u32 *p) {
                 f32 x = ((f32 *)p)[1];
                 f32 y = ((f32 *)p)[2];
                 p += 3;
-                fn_80008BFC((char *)p, x, y);
+                dbgPrintfSize((char *)p, x, y);
             }
             for (;;) {
                 if (!(*p & 0xFF000000) || !(*p & 0xFF0000) || !(*p & 0xFF00) || !(*p & 0xFF)) break;
@@ -2001,17 +2001,17 @@ u32 *fn_80075D74(void *a0, void *a1, u32 *p) {
             break;
         case 1:
             p = scrGetOperand(a0, a1, &c, p);
-            fn_80008BFC(&lbl_801FE6C8, ((f32 *)p)[0], ((f32 *)p)[1], *c);
+            dbgPrintfSize(&lbl_801FE6C8, ((f32 *)p)[0], ((f32 *)p)[1], *c);
             p += 2;
             break;
         case 2:
             p = scrGetOperand(a0, a1, &c, p);
-            fn_80008BFC(&lbl_801FE6C0, ((f32 *)p)[0], ((f32 *)p)[1], *c);
+            dbgPrintfSize(&lbl_801FE6C0, ((f32 *)p)[0], ((f32 *)p)[1], *c);
             p += 2;
             break;
         case 3:
             p = scrGetOperand(a0, a1, &a, p);
-            fn_80008BFC(&lbl_801FE6C4, ((f32 *)p)[0], ((f32 *)p)[1], *(f32 *)a);
+            dbgPrintfSize(&lbl_801FE6C4, ((f32 *)p)[0], ((f32 *)p)[1], *(f32 *)a);
             p += 2;
             break;
         }
@@ -2024,7 +2024,7 @@ u32 *fn_80075D74(void *a0, void *a1, u32 *p) {
                 f32 y = ((f32 *)p)[3];
                 s32 v = p[1];
                 p += 4;
-                fn_80008D70(v, (char *)p, x, y);
+                dbgPrintfColorSize(v, (char *)p, x, y);
             }
             for (;;) {
                 if (!(*p & 0xFF000000) || !(*p & 0xFF0000) || !(*p & 0xFF00) || !(*p & 0xFF)) break;
@@ -2038,7 +2038,7 @@ u32 *fn_80075D74(void *a0, void *a1, u32 *p) {
                 p = scrGetOperand(a0, a1, &c, p);
                 x = ((f32 *)p)[1];
                 y = ((f32 *)p)[2];
-                fn_80008D70(p[0], &lbl_801FE6C8, x, y, *c);
+                dbgPrintfColorSize(p[0], &lbl_801FE6C8, x, y, *c);
                 p += 3;
             }
             break;
@@ -2048,7 +2048,7 @@ u32 *fn_80075D74(void *a0, void *a1, u32 *p) {
                 p = scrGetOperand(a0, a1, &c, p);
                 x = ((f32 *)p)[1];
                 y = ((f32 *)p)[2];
-                fn_80008D70(p[0], &lbl_801FE6C0, x, y, *c);
+                dbgPrintfColorSize(p[0], &lbl_801FE6C0, x, y, *c);
                 p += 3;
             }
             break;
@@ -2058,7 +2058,7 @@ u32 *fn_80075D74(void *a0, void *a1, u32 *p) {
                 p = scrGetOperand(a0, a1, &a, p);
                 x = ((f32 *)p)[1];
                 y = ((f32 *)p)[2];
-                fn_80008D70(p[0], &lbl_801FE6C4, x, y, *(f32 *)a);
+                dbgPrintfColorSize(p[0], &lbl_801FE6C4, x, y, *(f32 *)a);
                 p += 3;
             }
             break;

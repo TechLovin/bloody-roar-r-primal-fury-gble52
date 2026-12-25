@@ -169,22 +169,22 @@ static inline s32 eobj_check3(EObj *o) {
 
 extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
-void fn_8000709C(void);
-void fn_800070DC(void);
-u8 fn_80007108(void);
-void fn_800072EC(void);
-void fn_80007420(void);
-void fn_80007564(void);
+void frameLoopBegin(void);
+void frameLoopEnd(void);
+u8 frameWait(void);
+void frameDraw(void);
+void frameInit(void);
+void frameExit(void);
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
-s32 fn_80007DC4(s32 arg0, s32 arg1);
-void fn_800082A8(void);
+s32 poolCreate(s32 arg0, s32 arg1);
+void taskRunAll(void);
 void taskRunLists(s32 a, s32 b);
 s32 taskSendAll(s32 arg0);
-void fn_800087DC(s32 arg0, s32 arg1);
+void dbgMoveTo(s32 arg0, s32 arg1);
 s32 dbgPrintf(const char *fmt, ...);
-s32 fn_80008AA0(s32 arg0, const char *fmt, ...);
+s32 dbgPrintfColor(s32 arg0, const char *fmt, ...);
 void padUpdate(void);
 void fn_8000AC94(s32 arg0);
 void fn_8000AD30(void);
@@ -611,13 +611,13 @@ void fn_800C5DA4(EOwner *p, s32 arg1) {
 }
 
 s32 fn_800C5ED8() {
-    extern void fn_8000709C(void);
-    extern void fn_800070DC(void);
-    extern void fn_80007108(void);
-    extern void fn_800072EC(void);
-    extern void fn_80007420(s32);
-    extern void fn_80007564(void);
-    extern void fn_800082A8(void);
+    extern void frameLoopBegin(void);
+    extern void frameLoopEnd(void);
+    extern void frameWait(void);
+    extern void frameDraw(void);
+    extern void frameInit(s32);
+    extern void frameExit(void);
+    extern void taskRunAll(void);
     extern void taskRunLists(s32, s32);
     extern void taskSendAll(s32);
     extern void padUpdate(void);
@@ -638,8 +638,8 @@ s32 fn_800C5ED8() {
 
     fn_800C9A70();
     fn_8000AC94(0);
-    fn_80007420(0);
-    fn_8000709C();
+    frameInit(0);
+    frameLoopBegin();
     fn_800C6044();
     g = lbl_801A8D78;
     res = (s32 *)(g + 0x4C);
@@ -660,7 +660,7 @@ s32 fn_800C5ED8() {
             taskRunLists(5, 0x19);
             *cnt = *cnt - 1;
         }
-        fn_80007108();
+        frameWait();
         *cnt = 0;
         padUpdate();
         if (fn_8000AD80(lbl_801A8C34) < 0) {
@@ -670,12 +670,12 @@ s32 fn_800C5ED8() {
         taskRunLists(0, 5);
         HSD_GObj_RunProcs();
         taskRunLists(5, 0x19);
-        fn_800072EC();
+        frameDraw();
     }
     fn_800C6074();
-    fn_800082A8();
-    fn_800070DC();
-    fn_80007564();
+    taskRunAll();
+    frameLoopEnd();
+    frameExit();
     fn_8000AD30();
     fn_800C9AA4();
     fn_8000EDFC(0xFF, 0x10000);
@@ -970,7 +970,7 @@ void fn_800C631C(u8 *arg0) {
     extern void PSVECAdd(void *, void *, void *);
     extern void HSD_CObjSetEyePosition(s32, void *);
     extern void HSD_CObjSetInterest(s32, void *);
-    extern void fn_800087DC(s32, s32);
+    extern void dbgMoveTo(s32, s32);
     f32 v[3];
     f32 pad[5];
     f32 speed;
@@ -1034,7 +1034,7 @@ void fn_800C631C(u8 *arg0) {
     }
     HSD_CObjSetEyePosition(cobj, cam->eye);
     HSD_CObjSetInterest(cobj, cam->interest);
-    fn_800087DC(0x14, 0x24);
+    dbgMoveTo(0x14, 0x24);
 }
 
 void fn_800C679C(void *arg0) {
@@ -1267,15 +1267,15 @@ s32 fn_800C6F04(FileMenu *menu) {
         lbl_80199878[menu->mode](menu);
         return;
     }
-    fn_800087DC(0x140, 0x30);
-    fn_80008AA0(0xFFFF00FF, "action: %s\n\n", lbl_80199854[menu->mode]);
+    dbgMoveTo(0x140, 0x30);
+    dbgPrintfColor(0xFFFF00FF, "action: %s\n\n", lbl_80199854[menu->mode]);
     if (((PadEntry *)lbl_801A8C74)->unk14 > 0.0f) {
         menu->y += 10.0 * pow(((PadEntry *)lbl_801A8C74)->unk14, lbl_801FEE3C);
     }
     if (((PadEntry *)lbl_801A8C74)->unk18 > 0.0f) {
         menu->y -= 10.0 * pow(((PadEntry *)lbl_801A8C74)->unk18, lbl_801FEE40);
     }
-    fn_800087DC(0x1E, (s32)menu->y);
+    dbgMoveTo(0x1E, (s32)menu->y);
     memset(path, 0, 0x78);
     for (i = 1; i <= menu->depth; i++) {
         str_join(path, path, menu->names[i]);
@@ -1288,7 +1288,7 @@ s32 fn_800C6F04(FileMenu *menu) {
     }
     color = menu->cursor == 0 ? 0xFF4040FF : -1;
     if (menu->depth != 0) {
-        fn_80008AA0(color, lbl_801FEE48);
+        dbgPrintfColor(color, lbl_801FEE48);
         if (menu->cursor == 0 && (((PadEntry *)lbl_801A8C74)->unk20 & 0x100)) {
             menu->depth--;
         }
@@ -1297,19 +1297,19 @@ s32 fn_800C6F04(FileMenu *menu) {
             menu->cursor = 0;
         }
     } else {
-        fn_80008AA0(color, lbl_801FEE50);
+        dbgPrintfColor(color, lbl_801FEE50);
     }
     for (n = 1; DVDReadDir(&dir, &entry); n++) {
         color = n == menu->cursor ? 0xFF4040FF : -1;
         if (entry.isDir == 1) {
-            fn_80008AA0(color, lbl_801FEE58, entry.name);
+            dbgPrintfColor(color, lbl_801FEE58, entry.name);
             if (n == menu->cursor && (((PadEntry *)lbl_801A8C74)->unk20 & 0x100)) {
                 menu->cursor = 0;
                 menu->depth++;
                 strcpy(menu->names[menu->depth], entry.name);
             }
         } else {
-            fn_80008AA0(color, lbl_801FEE60, entry.name);
+            dbgPrintfColor(color, lbl_801FEE60, entry.name);
             if (n == menu->cursor && (((PadEntry *)lbl_801A8C74)->unk20 & 0x100)) {
                 menu->selected = 1;
                 str_join(menu->path, path, entry.name);
@@ -1419,7 +1419,7 @@ void fn_800C7358(u8 *arg0) {
         *var += *(f32 *)(lbl_801A8C74 + 4);
         break;
     }
-    fn_800087DC(0x28, 0x24);
+    dbgMoveTo(0x28, 0x24);
     dbgPrintf(s + 0x9EC, arg0 + 0x258);
     dbgPrintf(&lbl_801FEE6C);
     dbgPrintf(s + 0xA00);
@@ -1432,7 +1432,7 @@ void fn_800C7358(u8 *arg0) {
     dbgPrintf(s + 0xA38, *p2);
     dbgPrintf(&lbl_801FEE6C);
     dbgPrintf(s + 0xA48);
-    fn_800087DC(0x14, (lbl_801FF818 + 6) * 0xC);
+    dbgMoveTo(0x14, (lbl_801FF818 + 6) * 0xC);
     dbgPrintf(&lbl_801FEE78);
     if (*pad & 0x100) {
         f64 k;
@@ -1633,13 +1633,13 @@ void fn_800C77A8(JointViewer *arg0) {
     }
     fn_80011750(arg0->model);
     if (arg0->model->count == 0) {
-        fn_800087DC(0x28, arg0->y + 0x24);
+        dbgMoveTo(0x28, arg0->y + 0x24);
         dbgPrintf("TSR NONE \n");
         return;
     }
-    fn_800087DC(0x14, arg0->y + (arg0->cursor + 3) * 0xC);
+    dbgMoveTo(0x14, arg0->y + (arg0->cursor + 3) * 0xC);
     dbgPrintf(lbl_801FEE84);
-    fn_800087DC(0x28, arg0->y + 0x24);
+    dbgMoveTo(0x28, arg0->y + 0x24);
     dbgPrintf("TSR NO    %d \n", arg0->joint);
     dbgPrintf("TSR KIND  %s \n", lbl_8019991C[arg0->kind]);
     dbgPrintf("   X  %f(%8f) \n", v[0], arg0->axis[0], e->quat[0]);
@@ -2015,7 +2015,7 @@ void fn_800C882C(s32 *arg0) {
 }
 
 void fn_800C886C(char *arg0) {
-    fn_800087DC(0x28, 0x24);
+    dbgMoveTo(0x28, 0x24);
     dbgPrintf("TXG CONTROL: %s \n", arg0 + 0x258);
     dbgPrintf(lbl_801FEE6C);
     dbgPrintf(lbl_801FEE6C);
@@ -2057,7 +2057,7 @@ void fn_800C89DC(s32 arg0) {
 }
 
 void fn_800C8A08(char *arg0) {
-    fn_800087DC(0x1E, 0x24);
+    dbgMoveTo(0x1E, 0x24);
     dbgPrintf("PARTICLE CONTROL:%s \n", arg0 + 0x258);
     dbgPrintf("   A:SET / B:BACK \n");
     if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x200) {
@@ -2151,9 +2151,9 @@ void fn_800C8C20(s32 *arg0) {
     if (*p < 0) {
         *p = 0;
     }
-    fn_800087DC(0x14, (arg0[2] + 3) * 0xC);
+    dbgMoveTo(0x14, (arg0[2] + 3) * 0xC);
     dbgPrintf(lbl_801FEE84);
-    fn_800087DC(0x28, 0x24);
+    dbgMoveTo(0x28, 0x24);
     dbgPrintf(s + 0x185C, arg0[3]);
     dbgPrintf(s + 0x1868, arg0[4]);
     dbgPrintf(s + 0x1874, arg0[5]);
@@ -2188,13 +2188,13 @@ void fn_800C8E44(s32 arg0) {
 void fn_800C8E70(void) {
     extern char fn_800C91A4[], fn_800C8F24[], lbl_801A8760[];
     extern s32 lbl_801FF820;
-    s32 fn_80007DC4(s32, s32);
+    s32 poolCreate(s32, s32);
     void HSD_GObj_SetupProc(s32, void *, s32);
     void GObj_InitUserData(s32, s32, void *, void *);
     void *heapAlloc(void *, s32);
     s32 h;
     s32 *p;
-    lbl_801FF820 = fn_80007DC4(0x20, 0x44);
+    lbl_801FF820 = poolCreate(0x20, 0x44);
     h = GObj_Create(0xB, 0xA, 0);
     HSD_GObj_SetupProc(h, fn_800C91A4, 0);
     p = heapAlloc(lbl_801A8760, 0x18);
@@ -2350,7 +2350,7 @@ void fn_800C91A4(C91List *l) {
         n = l->head;
         for (i = 0; i < l->cur; i++) n = n->next;
         it = n->item;
-        fn_800087DC(0x14, 0xC);
+        dbgMoveTo(0x14, 0xC);
         dbgPrintf(lbl_8019A830, (char *)it + 0x10, (char *)it + 0x30);
         if (!(((C91Glob *)lbl_801A8C74)->unk24 & 0x400)) {
             it->unk3C(it->unk38);

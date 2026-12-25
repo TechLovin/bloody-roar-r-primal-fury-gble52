@@ -24,15 +24,15 @@ extern char lbl_801A8760[];
 extern int heapAlloc();
 void heapFree();
 int heapAlloc();
-void *fn_8000790C(char *heap, s32 size);
-s32 fn_80007DC4(s32 arg0, s32 arg1);
+void *heapAllocEnd(char *heap, s32 size);
+s32 poolCreate(s32 arg0, s32 arg1);
 s32 fn_8000BB98(s32 arg0);
 s32 fn_8000BC78(s32 arg0);
 s32 fn_8000BF08(s32 arg0);
 extern s32 fn_8000BB98(s32);
 extern void heapFree(void *, s32);
 void fn_8000EBC4(s32 arg0) {
-    s32 fn_80007DC4(M2C_UNK, M2C_UNK);
+    s32 poolCreate(M2C_UNK, M2C_UNK);
     PHead *h = &lbl_801AA428;
     if (arg0 == 0) {
         h->unk0 = 0;
@@ -44,7 +44,7 @@ void fn_8000EBC4(s32 arg0) {
         h->unk0 = 0;
         h->unk4 = 0;
         *(s16 *)((u8 *)h + 6) = arg0;
-        h->unk8 = (u32 *)fn_80007DC4(*(s16 *)((u8 *)h + 6), 0x40);
+        h->unk8 = (u32 *)poolCreate(*(s16 *)((u8 *)h + 6), 0x40);
         n = (PNode *)&h->unkC;
         n->item = (u32 *)1;
         h->unk10 = n;
@@ -602,12 +602,12 @@ void fn_8000FEA4(void *particle) {
 
 void fn_8000FEA8(void *arg0, u32 arg1) {
     void heapAlloc(void *, void *);
-    void fn_8000790C(void *, void *);
+    void heapAllocEnd(void *, void *);
     extern char lbl_801A8760[];
     if (arg1 == 0U) {
         heapAlloc(lbl_801A8760, arg0);
     } else {
-        fn_8000790C(lbl_801A8760, arg0);
+        heapAllocEnd(lbl_801A8760, arg0);
     }
 }
 
@@ -642,7 +642,7 @@ void fn_8000FF1C(u8 *p) {
 void *fn_8001000C(s32 arg0, u32 arg1) {
     extern u32 fn_8000BB98();
     extern u32 fn_8000BC78();
-    extern void *fn_8000790C();
+    extern void *heapAllocEnd();
     extern s32 HSD_ArchiveParse();
     extern void *memcpy(void *, const void *, unsigned long);
     u32 var_r31;
@@ -653,7 +653,7 @@ void *fn_8001000C(s32 arg0, u32 arg1) {
     if (var_r3 == 0) {
         return NULL;
     }
-    var_r31 = (arg1 == 0U) ? heapAlloc(lbl_801A8760, 0x44) : (u32)fn_8000790C(lbl_801A8760, 0x44);
+    var_r31 = (arg1 == 0U) ? heapAlloc(lbl_801A8760, 0x44) : (u32)heapAllocEnd(lbl_801A8760, 0x44);
     arg1 = var_r31;
     if (var_r31 == 0) {
         heapFree(lbl_801A8760, var_r3);

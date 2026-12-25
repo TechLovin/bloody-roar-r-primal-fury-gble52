@@ -32,12 +32,12 @@ s32 *taskCreate(s32, void *, s32);
 extern u8 lbl_801A8D78[];
 extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
-void fn_8000709C(void);
-void fn_800070DC(void);
-u8 fn_80007108(void);
-void fn_800072EC(void);
-void fn_80007420(void);
-void fn_80007564(void);
+void frameLoopBegin(void);
+void frameLoopEnd(void);
+u8 frameWait(void);
+void frameDraw(void);
+void frameInit(void);
+void frameExit(void);
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
@@ -1348,12 +1348,12 @@ int fn_800BF774(s32 arg0) {
     extern struct { u32 a; s32 b; } lbl_801FED98;
     extern void *lbl_801FF800;
     extern s32 lbl_801FF804;
-    extern void fn_8000709C(void);
-    extern void fn_800070DC(void);
-    extern void fn_80007108(void);
-    extern void fn_800072EC(void);
-    extern void fn_80007420(s32);
-    extern void fn_80007564(void);
+    extern void frameLoopBegin(void);
+    extern void frameLoopEnd(void);
+    extern void frameWait(void);
+    extern void frameDraw(void);
+    extern void frameInit(s32);
+    extern void frameExit(void);
     extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, s32);
     extern void padUpdate(void);
@@ -1389,12 +1389,12 @@ int fn_800BF774(s32 arg0) {
     st = (St *)heapAlloc(lbl_801A8760, 0x38);
     st->state = 0;
     if (arg0 == 0) {
-        fn_80007420(0);
-        fn_8000709C();
+        frameInit(0);
+        frameLoopBegin();
     }
     while (st != NULL) {
         ((u32 *)lbl_801A8D78)[0xF] = 0;
-        fn_80007108();
+        frameWait();
         fn_8000D294(0);
         padUpdate();
         switch (st->state) {
@@ -1580,11 +1580,11 @@ int fn_800BF774(s32 arg0) {
             ((u32 *)lbl_801A8D78)[0x4DC] &= ~4;
             break;
         }
-        fn_800072EC();
+        frameDraw();
     }
     if (arg0 == 0) {
-        fn_800070DC();
-        fn_80007564();
+        frameLoopEnd();
+        frameExit();
     }
     return 1;
 }
@@ -1823,8 +1823,8 @@ s32 fn_800C045C(s32 arg0) {
     extern u8 lbl_801A8D78[];
     extern struct { u32 a; s32 b; } lbl_801FED98;
     extern s32 *lbl_801FF800;
-    extern void fn_80007108(void);
-    extern void fn_800072EC(void);
+    extern void frameWait(void);
+    extern void frameDraw(void);
     extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, s32);
     extern void padUpdate(void);
@@ -1864,7 +1864,7 @@ s32 fn_800C045C(s32 arg0) {
     *p = 0;
     while (p != NULL) {
         ((u32 *)lbl_801A8D78)[0xF] = 0;
-        fn_80007108();
+        frameWait();
         fn_8000D294(0);
         padUpdate();
         switch (*p) {
@@ -2100,7 +2100,7 @@ s32 fn_800C045C(s32 arg0) {
             }
             break;
         }
-        fn_800072EC();
+        frameDraw();
     }
     return 1;
 }

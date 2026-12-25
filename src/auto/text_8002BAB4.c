@@ -78,7 +78,7 @@ s32 fn_8002BBA8(s32 *arg0, u32 arg1);
 s32 fn_8002BD0C(S8002BD0C *p, u32 arg);
 extern s16 lbl_801AA1F8[];
 void *memset(void *, int, unsigned long);
-s32 *fn_80007EFC(s32 arg0, void *arg1, s32 arg2);
+s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2);
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void taskDelete();
 extern u8 lbl_801AA6A0[];
@@ -98,14 +98,14 @@ void *fn_8002BAB4(s32 arg0, s32 arg1) {
         if (arg1 == 0) {
             r = taskCreate(9, fn_8002BBA8, 0x220);
         } else {
-            r = fn_80007EFC(9, fn_8002BBA8, 0x220);
+            r = taskCreateFirst(9, fn_8002BBA8, 0x220);
         }
         break;
     case 1:
         if (arg1 == 0) {
             r = taskCreate(9, fn_8002BD0C, 0x220);
         } else {
-            r = fn_80007EFC(9, fn_8002BD0C, 0x220);
+            r = taskCreateFirst(9, fn_8002BD0C, 0x220);
         }
         break;
     }

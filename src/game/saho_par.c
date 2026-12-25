@@ -28,7 +28,7 @@ void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2);
+s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 void taskDelete();
 extern void heapFree(void *, s32);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
@@ -318,7 +318,7 @@ s32 fn_800C99C0(f32 *arg0) {
             *(f32 *)(lbl_801A8D78 + 0xF60) = arg0[0x40 / 4];
             *(f32 *)(lbl_801A8D78 + 0xF64) = arg0[0x44 / 4];
             *(f32 *)(lbl_801A8D78 + 0xF68) = arg0[0x48 / 4];
-            fn_80008544(0x10, 0x800, 1);
+            taskSendList(0x10, 0x800, 1);
         }
         return -1;
     }

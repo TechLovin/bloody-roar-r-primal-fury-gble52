@@ -388,8 +388,8 @@ void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-s32 *fn_80008064(s32 arg0, s32 arg1, AllocNode **arg2);
-s32 fn_800083D4(void);
+s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
+s32 taskReply(void);
 void taskDelete();
 extern void heapFree(void *, s32);
 extern void fn_80013BC4(void);
@@ -458,12 +458,12 @@ E7BC *fn_800DB7BC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern s32 GObj_Create(s32, s32, s32);
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
     extern void GObj_InitUserData(s32, s32, void *, void *);
-    extern void *fn_80008064(s32, void *, s32);
+    extern void *taskCreateFromPool(s32, void *, s32);
     extern s32 heapAlloc(void *, s32);
     s32 h;
     f32 z;
     s32 pad[6];
-    E7BC *p = (E7BC *)fn_80008064(0x10, (void *)fn_800DB918, lbl_801FF870);
+    E7BC *p = (E7BC *)taskCreateFromPool(0x10, (void *)fn_800DB918, lbl_801FF870);
     if (p == NULL) {
         return NULL;
     }
@@ -521,7 +521,7 @@ static void Trail_SplinePoint(Vec_E1D48 *prev, Vec_E1D48 *cur, Vec_E1D48 *pos, V
 s32 fn_800DB918(DB918Obj *arg0, u32 arg1) {
     extern u8 lbl_801A8D78[];
     extern s16 lbl_801AA1F8[];
-    extern void fn_800083D4(void);
+    extern void taskReply(void);
     extern void fn_800DBC2C(void *);
     extern void PSMTXMultVec(s32, void *, void *);
     extern void HSD_GObjFree(s32);
@@ -536,7 +536,7 @@ s32 fn_800DB918(DB918Obj *arg0, u32 arg1) {
             f = arg0->f0;
             if (!(f & 0x100) && G->f58 == 0x3E9) {
                 arg0->state = 0xF1;
-                fn_800083D4();
+                taskReply();
                 return 1;
             }
             if ((f & 0x80) && (arg1 & 0x800) && G->f54 == 0) {
@@ -978,7 +978,7 @@ void *fn_800DD4D4(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) 
     s32 step;
     s32 pad[5];
 
-    obj = (Fn800DD4D4Obj *)fn_80008064(0x10, (s32)fn_800DD67C, lbl_801FF86C);
+    obj = (Fn800DD4D4Obj *)taskCreateFromPool(0x10, (s32)fn_800DD67C, lbl_801FF86C);
     if (obj == NULL) {
         return NULL;
     }
@@ -1024,7 +1024,7 @@ void *fn_800DD4D4(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) 
 s32 fn_800DD67C(D67CObj *arg0, u32 arg1) {
     extern u8 lbl_801A8D78[];
     extern s16 lbl_801AA1F8[];
-    extern void fn_800083D4(void);
+    extern void taskReply(void);
     extern void fn_800DDAB4(void *);
     extern void PSMTXMultVec(s32, void *, void *);
     extern void HSD_GObjFree(s32);
@@ -1041,12 +1041,12 @@ s32 fn_800DD67C(D67CObj *arg0, u32 arg1) {
         if (arg1 & 0x800) {
             if (G->f58 == 0x3E9) {
                 arg0->state = 0xF1;
-                fn_800083D4();
+                taskReply();
                 return 1;
             }
             if (G->f54 == arg0->f8->f14 + 1 && (u32)G->f58 == arg0->f28) {
                 arg0->state = 0xEF;
-                fn_800083D4();
+                taskReply();
                 return 1;
             }
         }
@@ -1473,7 +1473,7 @@ s32 *fn_800DE850(s32 arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     TrailObj *o;
     s32 i;
 
-    o = (TrailObj *)fn_80008064(0x10, (s32)fn_800DEB04, (AllocNode **)lbl_801FF868);
+    o = (TrailObj *)taskCreateFromPool(0x10, (s32)fn_800DEB04, (AllocNode **)lbl_801FF868);
     if (o == 0) {
         return 0;
     }
@@ -1832,7 +1832,7 @@ E0 *fn_800DFEB0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     E1 *next;
     s32 i;
     s32 pad[6];
-    p = (E0 *)fn_80008064(0x10, (s32)fn_800E007C, (AllocNode **)lbl_801FF864);
+    p = (E0 *)taskCreateFromPool(0x10, (s32)fn_800E007C, (AllocNode **)lbl_801FF864);
     if (p == NULL) {
         return NULL;
     }
@@ -1883,7 +1883,7 @@ E0 *fn_800DFEB0(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 s32 fn_800E007C(E007CObj *arg0, u32 arg1) {
     extern u8 lbl_801A8D78[];
     extern s16 lbl_801AA1F8[];
-    extern void fn_800083D4(void);
+    extern void taskReply(void);
     extern void fn_800E0348(void *, s32);
     extern void PSMTXMultVec(s32, void *, void *);
     extern void HSD_GObjFree(s32);
@@ -1902,7 +1902,7 @@ s32 fn_800E007C(E007CObj *arg0, u32 arg1) {
             }
             if (g->f54 == arg0->f1C && (u32)g->f58 == arg0->f34) {
                 arg0->state = 0xF1;
-                fn_800083D4();
+                taskReply();
                 return 1;
             }
         }
@@ -2189,7 +2189,7 @@ u8 *fn_800E0F10(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5) {
     E0F10_Node *next;
     s32 i;
     s32 pad[6];
-    p = (E0F10 *)fn_80008064(0x10, (s32)fn_800E10D8, (AllocNode **)lbl_801FF860);
+    p = (E0F10 *)taskCreateFromPool(0x10, (s32)fn_800E10D8, (AllocNode **)lbl_801FF860);
     if (p == NULL) {
         return NULL;
     }
@@ -2240,7 +2240,7 @@ u8 *fn_800E0F10(s32 arg0, s32 arg1, u8 *arg2, s32 arg3, s32 arg4, s32 arg5) {
 s32 fn_800E10D8(E10D8Obj *arg0, u32 arg1) {
     extern u8 lbl_801A8D78[];
     extern s16 lbl_801AA1F8[];
-    extern void fn_800083D4(void);
+    extern void taskReply(void);
     extern void fn_800E1428(void *, void *);
     extern void PSMTXMultVec(s32, void *, void *);
     extern void HSD_GObjFree(s32);
@@ -2262,7 +2262,7 @@ s32 fn_800E10D8(E10D8Obj *arg0, u32 arg1) {
                 return 1;
             }
             if (g->f54 == arg0->f28 && (u32)g->f58 == arg0->f40) {
-                fn_800083D4();
+                taskReply();
                 arg0->state = 0xEF;
                 return 1;
             }
@@ -2671,7 +2671,7 @@ s32 fn_800E2434(E2434Obj *o, u32 arg1) {
             }
             if (g->f54 == o->fC && g->f58 == o->f5A) {
                 o->state = 0xF1;
-                fn_800083D4();
+                taskReply();
                 return 1;
             }
         }

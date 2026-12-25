@@ -13,7 +13,7 @@ s32 taskSendAll(s32 n);
 typedef struct Node { struct Node *next; int unk4; u32 unk8; } Node;
 typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 typedef struct Hdr { Blk *a; Blk *b; Blk *c; s32 d; s32 e; s32 f; } Hdr;
-extern void fn_8000878C(void);
+extern void dbgTextExit(void);
 extern void fn_80164820(void *);
 extern void *fn_8000B380(void);
 extern void fn_80164D98(void);
@@ -39,24 +39,24 @@ extern u8 lbl_801FF338, lbl_801FF33C;
 extern u8 *lbl_801FF340;
 extern s16 lbl_801AA188[];
 extern u8 lbl_801FAEA0[];
-void fn_8000709C(void) {
-    void fn_80009A48();
+void frameLoopBegin(void) {
+    void padFlush();
     void HSD_VISetBlack();
     void HSD_VISetUserPostRetraceCallback(void *);
-    extern char fn_800098EC[];
-    fn_80009A48(0);
+    extern char padRetraceCallback[];
+    padFlush(0);
     HSD_VISetBlack(0);
-    HSD_VISetUserPostRetraceCallback(fn_800098EC);
+    HSD_VISetUserPostRetraceCallback(padRetraceCallback);
     lbl_801FF340 = &lbl_801FF338;
 }
 
-void fn_800070DC(void) {
+void frameLoopEnd(void) {
     M2C_UNK HSD_VISetUserPostRetraceCallback(M2C_UNK);
     HSD_VISetBlack(1);
     HSD_VISetUserPostRetraceCallback(0);
 }
 
-u8 fn_80007108(void) {
+u8 frameWait(void) {
     s32 HSD_PadGetRawQueueCount();
     void HSD_PerfInitStat();
     void HSD_PerfSetStartTime();
@@ -79,12 +79,12 @@ u8 fn_80007108(void) {
     return r;
 }
 
-void fn_80007178(void) {
+void frameRender(void) {
     s32 t = *(s32 *)(lbl_801A8D78 + 0x38);
     s32 fn_80150484();
     void fn_80007624();
     void HSD_StartRender();
-    void fn_80007628();
+    void frameDrawScene();
     void fn_8014F6A8();
     void HSD_PerfSetDrawTime();
     void fn_80150234();
@@ -96,18 +96,18 @@ void fn_80007178(void) {
         lbl_801FF340 = &lbl_801FF33C;
         if (*(u16 *)(lbl_801FAEA0 + 8) <= 0x108 || lbl_801FAEA0[0x19] == 0) {
             HSD_StartRender(0);
-            fn_80007628(0);
+            frameDrawScene(0);
             fn_8014F6A8();
             if (lbl_801AA188[0] != 0) {
                 HSD_PerfSetDrawTime();
             }
         } else {
             HSD_StartRender(1);
-            fn_80007628(0);
+            frameDrawScene(0);
             fn_8014F6A8();
             fn_80150234(1);
             HSD_StartRender(2);
-            fn_80007628(0);
+            frameDrawScene(0);
             fn_8014F6A8();
             if (lbl_801AA188[0] != 0) {
                 HSD_PerfSetDrawTime();
@@ -119,7 +119,7 @@ void fn_80007178(void) {
     fn_800A3E4C();
 }
 
-void fn_8000726C(void) {
+void framePresent(void) {
     void HSD_PerfSetCPUTime();
     s32 fn_80150484();
     void fn_801504D4();
@@ -143,7 +143,7 @@ void fn_8000726C(void) {
     }
 }
 
-void fn_800072EC(void) {
+void frameDraw(void) {
     void HSD_PerfSetCPUTime();
     s32 fn_80150484();
     void fn_801504D4();
@@ -151,7 +151,7 @@ void fn_800072EC(void) {
     void fn_801502DC();
     void fn_80007624();
     void HSD_StartRender();
-    void fn_80007628();
+    void frameDrawScene();
     void fn_8014F6A8();
     void HSD_PerfSetDrawTime();
     void taskRunLists();
@@ -168,7 +168,7 @@ void fn_800072EC(void) {
         lbl_801FF340 = &lbl_801FF33C;
         if (*(u16 *)(lbl_801FAEA0 + 8) <= 0x108 || lbl_801FAEA0[0x19] == 0) {
             HSD_StartRender(0);
-            fn_80007628(0);
+            frameDrawScene(0);
             fn_8014F6A8();
             if (lbl_801AA188[0] != 0) {
                 HSD_PerfSetDrawTime();
@@ -179,11 +179,11 @@ void fn_800072EC(void) {
             fn_801502DC();
         } else {
             HSD_StartRender(1);
-            fn_80007628(0);
+            frameDrawScene(0);
             fn_8014F6A8();
             fn_80150234(1);
             HSD_StartRender(2);
-            fn_80007628(0);
+            frameDrawScene(0);
             fn_8014F6A8();
             if (lbl_801AA188[0] != 0) {
                 HSD_PerfSetDrawTime();
@@ -242,30 +242,30 @@ static inline void createScreenCObj(void) {
     lbl_801FF470 = (void **)o;
 }
 
-void fn_80007420(void) {
+void frameInit(void) {
     void fn_80164D64(s32, s32, s32);
     void fn_801647FC(void *);
-    void fn_800086DC(s32, s32);
+    void dbgTextInit(s32, s32);
 
     createScreenCObj();
     fn_80164D64(2, 1, 0);
     fn_801647FC(&fn_8000B380);
     fn_801647FC(&fn_80164D98);
-    fn_800086DC(0, 0x100);
+    dbgTextInit(0, 0x100);
 }
 
-extern void fn_8000878C(void);
+extern void dbgTextExit(void);
 extern void fn_80164820(void *);
 extern void fn_80164D98(void);
 extern void **lbl_801FF470;
-void fn_80007564(void) {
+void frameExit(void) {
     void **temp_r31;
     s32 var_r0;
     u16 temp_r4;
     void *temp_r4_2;
     void *temp_r4_3;
 
-    fn_8000878C();
+    dbgTextExit();
     fn_80164820(&fn_8000B380);
     fn_80164820(&fn_80164D98);
     if ((temp_r31 = lbl_801FF470) != NULL) {
@@ -292,8 +292,8 @@ void fn_80007624() {
 
 }
 
-void fn_80007678(s32);
-void fn_80007628(s32 arg0) {
+void frameDrawDebug(s32);
+void frameDrawScene(s32 arg0) {
     void fn_8000E9FC();
     void fn_8016360C();
     if (*(u32 *)((u8 *)lbl_801A8D78 + 0x1370) & 1) {
@@ -301,12 +301,12 @@ void fn_80007628(s32 arg0) {
     } else {
         fn_8016360C();
     }
-    fn_80007678(arg0);
+    frameDrawDebug(arg0);
 }
 
-void fn_80007678(s32 arg0) {
-    M2C_UNK fn_80007BB0(char *, s32, s32);
-    M2C_UNK fn_80008EC4();
+void frameDrawDebug(s32 arg0) {
+    M2C_UNK heapDrawMap(char *, s32, s32);
+    M2C_UNK dbgTextDraw();
     M2C_UNK HSD_CObjEndCurrent();
     M2C_UNK HSD_CObjSetOrtho(void *, f32, f32, f32, f32);
     M2C_UNK fn_801648A8();
@@ -333,18 +333,18 @@ void fn_80007678(s32 arg0) {
     if (!(var_r31 & 2)) {
         HSD_CObjSetOrtho(lbl_801FF470, 0.0f, 480.0f, 0.0f, 640.0f);
         HSD_CObjSetCurrent(lbl_801FF470);
-        fn_80007BB0(lbl_801A8760, 0x14, 0x1C6);
+        heapDrawMap(lbl_801A8760, 0x14, 0x1C6);
     }
     if (!(var_r31 & 4)) {
         HSD_CObjSetOrtho(lbl_801FF470, 0.0f, 480.0f, 0.0f, 640.0f);
         HSD_CObjSetCurrent(lbl_801FF470);
-        fn_80008EC4();
+        dbgTextDraw();
         HSD_CObjEndCurrent();
     }
 }
 
 void *memset(void *, int, unsigned long);
-void fn_80007778(Hdr *arg0, Blk *arg1, s32 arg2) {
+void heapInit(Hdr *arg0, Blk *arg1, s32 arg2) {
     memset(arg1, 0, arg2);
     arg0->e = 1;
     arg0->c = arg1;
@@ -422,7 +422,7 @@ s32 arg1;
     return ret;
 }
 
-void *fn_8000790C(Heap *heap, s32 size) {
+void *heapAllocEnd(Heap *heap, s32 size) {
     HeapBlk *nb;
     HeapBlk *cur;
     u32 bestSize;
@@ -454,7 +454,7 @@ void *fn_8000790C(Heap *heap, s32 size) {
     return (char *)nb + 0x20;
 }
 
-void *fn_800079B4(void *arg0, void *arg1, int arg2) {
+void *heapRealloc(void *arg0, void *arg1, int arg2) {
     extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, u32);
     extern void *memcpy(void *, const void *, u32);
@@ -472,7 +472,7 @@ void *fn_800079B4(void *arg0, void *arg1, int arg2) {
     return r;
 }
 
-u32 fn_80007A48(Heap *heap) {
+u32 heapGetLargestFree(Heap *heap) {
     HeapBlk *blk = &heap->list;
     u32 best = 0;
     do {
@@ -506,11 +506,11 @@ void fn_80007A84(Heap *heap) {
         }
         blk = next;
     } while (blk != &heap->list);
-    fn_80007A48(heap);
-    fn_80007A48(heap);
+    heapGetLargestFree(heap);
+    heapGetLargestFree(heap);
 }
 
-s32 fn_80007B18(Heap *heap) {
+s32 heapCountFree(Heap *heap) {
     s32 freeCount = 0;
     s32 usedCount = 0;
     HeapBlk *blk = &heap->list;
@@ -531,7 +531,7 @@ s32 fn_80007B18(Heap *heap) {
     return freeCount;
 }
 
-s32 fn_80007B64(Heap *heap) {
+s32 heapCountUsed(Heap *heap) {
     s32 usedCount = 0;
     s32 freeCount = 0;
     HeapBlk *blk = &heap->list;
@@ -552,7 +552,7 @@ s32 fn_80007B64(Heap *heap) {
     return usedCount;
 }
 
-void fn_80007BB0(char *arg0, s32 arg1, s32 arg2) {
+void heapDrawMap(char *arg0, s32 arg1, s32 arg2) {
     void GXSetVtxDesc(s32, s32);
     void GXSetVtxAttrFmt(s32, s32, s32, s32, s32);
     void GXBegin(s32, s32, s32);
@@ -616,21 +616,21 @@ s32 fn_80007D6C(void *arg0, void *arg1, s32 arg2) {
     return fn_8000BB90(arg2, arg1, M2C_FIELD(arg1, s32 *, -0x18) - 0x20);
 }
 
-s32 fn_80007DA8(void *arg0, s32 arg1) {
+s32 heapGetBlockSize(void *arg0, s32 arg1) {
     if ((u32)arg1 == 0U) {
         return 0;
     }
     return *(s32 *)(arg1 - 0x18) - 0x20;
 }
 
-void fn_80007E34(Pool *arg0, u32 arg1, s32 arg2);
-s32 fn_80007DC4(s32 arg0, s32 arg1) {
+void poolInit(Pool *arg0, u32 arg1, s32 arg2);
+s32 poolCreate(s32 arg0, s32 arg1) {
     Pool *r = (Pool *)heapAlloc(lbl_801A8760, (((arg1 + 0x1F) & ~0x1F) + 4) * arg0 + 0x10);
-    fn_80007E34(r, arg0, arg1);
+    poolInit(r, arg0, arg1);
     return (s32)r;
 }
 
-void fn_80007E34(Pool *arg0, u32 arg1, s32 arg2) {
+void poolInit(Pool *arg0, u32 arg1, s32 arg2) {
     char *p;
     s32 size = (arg2 + 0x1F) & ~0x1F;
     s32 stride;
@@ -650,7 +650,7 @@ void fn_80007E34(Pool *arg0, u32 arg1, s32 arg2) {
     *(void **)p = NULL;
 }
 
-s32 *fn_80007EFC(s32 arg0, void *arg1, s32 arg2) {
+s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2) {
     AllocNode *n = (AllocNode *)heapAlloc(lbl_801A8760, arg2 + 0x10);
     AllocNode *next;
     AllocNode *head;
@@ -688,12 +688,12 @@ s32 *taskCreate(s32 arg0, void *arg1, s32 arg2) {
     return (s32 *)(n + 1);
 }
 
-void fn_80008040(s32 arg0, s32 arg1) {
-    void fn_80007DC4(s32, s32);
-    fn_80007DC4(arg0, arg1 + 0x10);
+void taskPoolCreate(s32 arg0, s32 arg1) {
+    void poolCreate(s32, s32);
+    poolCreate(arg0, arg1 + 0x10);
 }
 
-s32 *fn_80008064(s32 arg0, s32 arg1, AllocNode **arg2) {
+s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2) {
     AllocNode *n;
     AllocNode *tail;
     AllocNode *next;
@@ -748,13 +748,13 @@ static inline void InitNodeLists(void) {
     }
 }
 
-void fn_800080FC(void) {
+void taskInit(void) {
     extern s32 lbl_801FF478;
     lbl_801FF478 = 0;
     InitNodeLists();
 }
 
-void fn_800082A8(void) {
+void taskRunAll(void) {
     Node *p = (Node *)&lbl_801A8778;
     Node *next;
     s32 pad[2];
@@ -784,13 +784,13 @@ void taskRunLists(s32 a, s32 b) {
     }
 }
 
-void fn_800083A0(void *arg0) {
+void taskRun(void *arg0) {
     if (*(void (**)(void *, s32))((char *)arg0 - 8) != NULL) {
         (*(void (**)(void *, s32))((char *)arg0 - 8))(arg0, 0);
     }
 }
 
-s32 fn_800083D4(void) {
+s32 taskReply(void) {
     extern s32 lbl_801FF478;
     lbl_801FF478 += 1;
     return lbl_801FF478;
@@ -816,7 +816,7 @@ s32 taskSendAll(s32 arg0) {
     return r;
 }
 
-s32 fn_80008468(s32 arg0, s32 arg1) {
+s32 taskSendAllMax(s32 arg0, s32 arg1) {
     extern s32 lbl_801FF478;
     Node *p;
     Node *next;
@@ -839,7 +839,7 @@ s32 fn_80008468(s32 arg0, s32 arg1) {
     return r;
 }
 
-s32 fn_80008508(void *arg0) {
+s32 taskSend(void *arg0) {
     s32 r = -1;
     if (((s32 (**)(void *))arg0)[-2] != NULL) {
         r = ((s32 (**)(void *))arg0)[-2](arg0);
@@ -847,7 +847,7 @@ s32 fn_80008508(void *arg0) {
     return r;
 }
 
-s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2) {
+s32 taskSendList(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 lbl_801FF478;
     Node *p;
     s32 r;
@@ -890,7 +890,7 @@ void *arg0;
     }
 }
 
-void *fn_80008628(u32 arg0) {
+void *taskFind(u32 arg0) {
     Node *p = (Node *)&lbl_801A8778;
     for (;;) {
         p = p->next;
@@ -900,7 +900,7 @@ void *fn_80008628(u32 arg0) {
     return NULL;
 }
 
-int fn_8000865C(void) {
+int taskGetCount(void) {
     Node *p = (Node *)&lbl_801A8778;
     int n = 0;
     for (;;) {

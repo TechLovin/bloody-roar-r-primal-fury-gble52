@@ -74,17 +74,17 @@ extern u8 lbl_801A8D78[];
 extern void __assert(void *, int, void *);
 extern u8 *lbl_801FF340;
 extern s16 lbl_801AA188[];
-u8 fn_80007108(void);
-void fn_800072EC(void);
+u8 frameWait(void);
+void frameDraw(void);
 void heapFree();
 int heapAlloc();
-void *fn_8000790C(char *heap, s32 size);
+void *heapAllocEnd(char *heap, s32 size);
 void fn_80007A84(void *arg0);
-s32 fn_80007B18(void *arg0);
-s32 fn_80007B64(s32 arg0);
-s32 fn_80007DA8(void *arg0, s32 arg1);
-s32 fn_80007DC4(s32 arg0, s32 arg1);
-int fn_8000865C(void);
+s32 heapCountFree(void *arg0);
+s32 heapCountUsed(s32 arg0);
+s32 heapGetBlockSize(void *arg0, s32 arg1);
+s32 poolCreate(s32 arg0, s32 arg1);
+int taskGetCount(void);
 s32 dbgPrintf(const char *fmt, ...);
 void padUpdate(void);
 void fn_8000A224(void);
@@ -140,25 +140,25 @@ void fn_8000B108(s32 arg0) {
     }
     HSD_GetHeap();
     if (OSCheckHeap() > 0) {
-        fn_80007B64((s32)lbl_801A8760);
-        fn_80007B18(lbl_801A8760);
+        heapCountUsed((s32)lbl_801A8760);
+        heapCountFree(lbl_801A8760);
     }
-    fn_8000865C();
+    taskGetCount();
 }
 
 void fn_8000B22C(void) {
     M2C_UNK OSResetSystem(M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK fn_80007108();
-    M2C_UNK fn_800072EC();
+    M2C_UNK frameWait();
+    M2C_UNK frameDraw();
     M2C_UNK HSD_VISetUserPreRetraceCallback(M2C_UNK);
     fn_8000A224();
     HSD_VISetUserPreRetraceCallback(0);
     HSD_VISetUserPostRetraceCallback(0);
     HSD_VISetBlack(1);
-    fn_800072EC();
-    fn_80007108();
-    fn_800072EC();
-    fn_80007108();
+    frameDraw();
+    frameWait();
+    frameDraw();
+    frameWait();
     OSResetSystem(0, 1, 0);
 loop_1:
     goto loop_1;
@@ -166,8 +166,8 @@ loop_1:
 
 void fn_8000B278(void) {
     M2C_UNK OSResetSystem(M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK fn_80007108();
-    M2C_UNK fn_800072EC();
+    M2C_UNK frameWait();
+    M2C_UNK frameDraw();
     u32 flags = *(u32 *)(lbl_801A8D78 + 0x1370);
     if ((flags & 0x10) && !(flags & 4)) {
         fn_80161B58();
@@ -177,10 +177,10 @@ void fn_8000B278(void) {
             HSD_VISetUserPreRetraceCallback(0);
             HSD_VISetUserPostRetraceCallback(0);
             HSD_VISetBlack(1);
-            fn_800072EC();
-            fn_80007108();
-            fn_800072EC();
-            fn_80007108();
+            frameDraw();
+            frameWait();
+            frameDraw();
+            frameWait();
             OSResetSystem(0, 1, 0);
             while (1) {
             }
@@ -517,7 +517,7 @@ s32 fn_8000BB98(s32 arg0) {
 }
 
 s32 fn_8000BC78(s32 arg0) {
-    extern s32 fn_8000790C(void *, s32);
+    extern s32 heapAllocEnd(void *, s32);
     extern s32 fn_8000C010();
     extern char lbl_801A8760[];
     s32 name = arg0;
@@ -528,7 +528,7 @@ s32 fn_8000BC78(s32 arg0) {
     if (size == 0) {
         return 0;
     }
-    buf = fn_8000790C(lbl_801A8760, size);
+    buf = heapAllocEnd(lbl_801A8760, size);
     if (buf == 0) {
         return 0;
     }

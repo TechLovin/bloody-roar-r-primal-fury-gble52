@@ -45,13 +45,13 @@ extern void strcpy(void *, u32 *);
 extern char lbl_801A8760[];
 extern int heapAlloc();
 extern s32 dbgPrintf(const char *, ...);
-void fn_800072EC(void);
+void frameDraw(void);
 void heapFree();
 int heapAlloc();
-void fn_80008828(s32 arg0);
+void dbgSetY(s32 arg0);
 void dbgSetPos(s32 arg0, s32 arg1, s32 arg2);
 s32 dbgPrintf(const char *fmt, ...);
-s32 fn_80008D70(s32 arg0, const char *fmt, f32 x, f32 y, ...);
+s32 dbgPrintfColorSize(s32 arg0, const char *fmt, f32 x, f32 y, ...);
 void padUpdate(void);
 extern void heapFree(void *, s32);
 extern u32 OSGetTick();
@@ -407,7 +407,7 @@ s32 fn_800BC2DC(char *arg0, s32 arg1, s32 arg2) {
     node = lbl_801FF790;
     y = 0x1C;
     while (lbl_801FF790 != NULL) {
-        fn_800072EC();
+        frameDraw();
         fn_800B3764();
         padUpdate();
         entries = (BcEntry *)node->entries;
@@ -418,10 +418,10 @@ s32 fn_800BC2DC(char *arg0, s32 arg1, s32 arg2) {
         } else {
             dbgPrintf(lbl_80197A5C);
         }
-        fn_80008828(y);
+        dbgSetY(y);
         for (i = 0; i < node->count; i++) {
             if (i == node->sel) {
-                fn_80008D70(-0xFF01, &lbl_801FED70, 16.0f, 16.0f, entries[i].name);
+                dbgPrintfColorSize(-0xFF01, &lbl_801FED70, 16.0f, 16.0f, entries[i].name);
             } else {
                 dbgPrintf(&lbl_801FED70, entries[i].name);
             }
@@ -601,8 +601,8 @@ void fn_800BCBA0(FNode *arg0) {
 }
 
 s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
-    extern void fn_800072EC(void);
-    extern void fn_80008828(s32);
+    extern void frameDraw(void);
+    extern void dbgSetY(s32);
     extern void dbgSetPos(s32, s32, s32);
     extern void padUpdate(void);
     extern void fn_800A83C0(s32, s32, s32, s32, s32, s32, s32);
@@ -639,7 +639,7 @@ s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
     node = lbl_801FF788;
     y = 0x1c;
     while (lbl_801FF788 != NULL) {
-        fn_800072EC();
+        frameDraw();
         fn_800B3764();
         padUpdate();
         entries = (MenuEntry *)node->entries;
@@ -650,10 +650,10 @@ s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
         } else {
             dbgPrintf(lbl_80197A88);
         }
-        fn_80008828(y);
+        dbgSetY(y);
         for (i = 0; i < node->count; i++) {
             if (i == node->sel) {
-                fn_80008D70(0xFFFF00FF, lbl_801FED70, 16.0f, 16.0f, entries[i].name);
+                dbgPrintfColorSize(0xFFFF00FF, lbl_801FED70, 16.0f, 16.0f, entries[i].name);
             } else {
                 dbgPrintf(lbl_801FED70, entries[i].name);
             }

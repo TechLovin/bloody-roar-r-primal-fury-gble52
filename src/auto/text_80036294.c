@@ -8,7 +8,7 @@ extern GSt lbl_801AAFF8;
 extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
-s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2);
+s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 s32 dbgPrintf(const char *fmt, ...);
 void fn_8001B7A0(void *arg0, int arg1, int arg2);
 extern s16 lbl_801AA12C[];
@@ -44,7 +44,7 @@ void fn_80036294(u8 *arg0, s32 arg1) {
                 *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
                 *(s32 *)(lbl_801A8D78 + 0x54) = 0;
                 *(s32 *)(lbl_801A8D78 + 0x58) = 0xF;
-                fn_80008544(0x10, 0x800, 1);
+                taskSendList(0x10, 0x800, 1);
             }
             if (*(s32 *)(arg0 + 0x260) < 0x3BFF && v >= 0x3BFF) {
                 sndRequest(0x300, 0x12C, 0x7F00, 0);
@@ -53,7 +53,7 @@ void fn_80036294(u8 *arg0, s32 arg1) {
                 *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);
                 *(s32 *)(lbl_801A8D78 + 0x54) = 0;
                 *(s32 *)(lbl_801A8D78 + 0x58) = 0xF;
-                fn_80008544(0x10, 0x800, 1);
+                taskSendList(0x10, 0x800, 1);
             }
         }
         if (v > 0x3BFF) {

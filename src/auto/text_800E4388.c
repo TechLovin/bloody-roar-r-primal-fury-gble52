@@ -127,8 +127,8 @@ extern void PSMTXIdentity(void *);
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
-s32 *fn_80008064(s32 arg0, s32 arg1, AllocNode **arg2);
-s32 fn_800083D4(void);
+s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
+s32 taskReply(void);
 void taskDelete();
 extern void heapFree(void *, s32);
 extern void fn_80013BC4(void);
@@ -428,7 +428,7 @@ E4388 *fn_800E4388(s32 arg0, s32 *arg1, s32 arg2, u32 arg3, u32 arg4) {
     extern s32 GObj_Create(s32, s32, s32);
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
     s32 h;
-    E4388 *p = (E4388 *)fn_80008064(0x10, (s32)fn_800E44B4, (AllocNode **)lbl_801FF858);
+    E4388 *p = (E4388 *)taskCreateFromPool(0x10, (s32)fn_800E44B4, (AllocNode **)lbl_801FF858);
     if (p == NULL) {
         return NULL;
     }
@@ -468,14 +468,14 @@ s32 fn_800E44B4(u8 *p, u32 flags) {
     if (flags != 0) {
         if (flags & 1) {
             HSD_GObjFree(*(void **)(p + 0x20));
-            fn_800083D4();
+            taskReply();
             return 1;
         }
         if (flags & 0x800) {
             s32 *g = (s32 *)lbl_801A8D78;
             if (g[0x16] == 0x3E9) {
                 HSD_GObjFree(*(void **)(p + 0x20));
-                fn_800083D4();
+                taskReply();
                 return 1;
             }
             if (g[0x15] == *(s16 *)(p + 0x28) && g[0x16] == *(s16 *)(p + 0x2A)) {
@@ -938,7 +938,7 @@ E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 i;
     E59AC_Node *n;
     s32 h;
-    p = (E59AC *)fn_80008064(0x10, (s32)fn_800E5B4C, (AllocNode **)lbl_801FF85C);
+    p = (E59AC *)taskCreateFromPool(0x10, (s32)fn_800E5B4C, (AllocNode **)lbl_801FF85C);
     if (p == NULL) {
         return NULL;
     }
@@ -989,7 +989,7 @@ E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
     extern u8 lbl_801A8D78[];
     extern s16 lbl_801AA1F8[];
-    extern void fn_800083D4(void);
+    extern void taskReply(void);
     extern void fn_800E5F70(void *);
     extern void fn_800E61FC(void *, void *);
     extern u32 HSD_Rand();
@@ -1005,12 +1005,12 @@ s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
             E5B4C_G *g = (E5B4C_G *)lbl_801A8D78;
             if ((s32)g->u58 == 0x3E9) {
                 this->state = 0xF1;
-                fn_800083D4();
+                taskReply();
                 return 1;
             }
             if (g->i54 == this->i1C && g->u58 == this->u6c) {
                 this->state = 2;
-                fn_800083D4();
+                taskReply();
                 return 1;
             }
         }

@@ -32,9 +32,9 @@ typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *s
 void fn_80006D40(f32 *v, f32 *w, f32 k);
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 s32 taskSendAll(s32 arg0);
-s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2);
+s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 void taskDelete();
-void *fn_80008628(u32 arg0);
+void *taskFind(u32 arg0);
 
 struct EOwner;
 s32 *fn_80010700(s32 *arg0, s32 arg1);
@@ -344,7 +344,7 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
     extern void fn_80047078(s32);
     extern void *fn_8016BC70(s32, s32, s32);
     extern void psSetUserFunc(s32, u32);
-    extern void fn_80008544(s32, s32, s32);
+    extern void taskSendList(s32, s32, s32);
     extern void taskDelete(void *);
     extern void fn_80011750(void *);
     s32 state;
@@ -439,7 +439,7 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
                             game->unk864 = bone + 0x44;
                             game->unk64 = 3;
                             game->unk468 = 1.4f;
-                            fn_80008544(0x10, 0x800, 1);
+                            taskSendList(0x10, 0x800, 1);
                             if (n == 1 || n == 4) {
                                 fn_80047078(5);
                             }
@@ -564,7 +564,7 @@ s32 fn_800498EC(char *arg0, s32 *arg1, f32 *arg2) {
     Fx498EC *work;
     s32 i;
     s32 n;
-    void *t = fn_80008628((u32)fn_80049C80);
+    void *t = taskFind((u32)fn_80049C80);
 
     if (t != NULL) {
         **(s32 **)((char *)t + 0x18) &= ~0x100;

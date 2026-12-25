@@ -38,7 +38,7 @@ extern s32 fn_8001A3C4(s32, s32);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
-s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2);
+s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 void HSD_LObjSetPosition(void *, s32 *);
 s32 fn_80013858(s32 arg0, s32 arg1);
 s32 fn_8001A3C4(s32 arg0, s32 arg1);
@@ -80,7 +80,7 @@ void fn_8002A980(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
         *(s32 *)(lbl_801A8D78 + 0x860) = zero;
         *(s32 *)(lbl_801A8D78 + 0x54) = zero;
         *(s32 *)(lbl_801A8D78 + 0x58) = 2;
-        fn_80008544(0x10, 0x800, 1);
+        taskSendList(0x10, 0x800, 1);
         r30 = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664);
         r29 = fn_80013858(0, 0);
         HSD_LObjSetPosition(r29, arg1);
@@ -129,14 +129,14 @@ void fn_8002AAB8(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
             *(s32 *)(lbl_801A8D78 + 0x860) = 0;
             *(s32 *)(lbl_801A8D78 + 0x54) = 0;
             *(s32 *)(lbl_801A8D78 + 0x58) = 5;
-            fn_80008544(0x10, 0x800, 1);
+            taskSendList(0x10, 0x800, 1);
         } else {
             *(f32 *)(lbl_801A8D78 + 0x460) = -(1.5f * (f32)arg4 + 10.0f);
             *(s32 *)(lbl_801A8D78 + 0x60) = arg4;
             *(s32 *)(lbl_801A8D78 + 0x860) = 0;
             *(s32 *)(lbl_801A8D78 + 0x54) = 0;
             *(s32 *)(lbl_801A8D78 + 0x58) = 0;
-            fn_80008544(0x10, 0x800, 1);
+            taskSendList(0x10, 0x800, 1);
         }
         if (*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x10) {
             st = *(s32 *)(*(u8 **)(arg0 + 0x38) + 0x7F4);
@@ -196,7 +196,7 @@ void fn_8002AAB8(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 void fn_8002AE2C(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
-    extern void fn_80008544();
+    extern void taskSendList();
     extern s32 fn_80013858();
     extern void *fn_8004A618();
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
@@ -221,7 +221,7 @@ void fn_8002AE2C(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
         if (*(u32 *)(*(u8 **)(self + 0x38) + 0x12C) & 0x20000) {
             *(s32 *)(lbl_801A8D78 + 0x58) = 6;
         }
-        fn_80008544(0x10, 0x800, 1);
+        taskSendList(0x10, 0x800, 1);
         if (*(u32 *)(self + 0x120) & 0x80000000) {
             t = fn_8016BC70(0, 5, 8);
             if (t != 0) {
@@ -268,7 +268,7 @@ void fn_8002AFE4(u8 *arg0, s32 arg1) {
         *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1);
         *(s32 *)(lbl_801A8D78 + 0x54) = 0;
         *(s32 *)(lbl_801A8D78 + 0x58) = 3;
-        fn_80008544(0x10, 0x800, 1);
+        taskSendList(0x10, 0x800, 1);
         break;
     case 4: case 5: case 7: case 8: case 9: case 11: case 12: case 13:
     case 15: case 16: case 18: case 19:

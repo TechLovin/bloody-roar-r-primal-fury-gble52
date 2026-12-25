@@ -52,7 +52,7 @@ extern s16 lbl_801AA188[];
 void *memset(void *, int, unsigned long);
 void heapFree();
 s32 dbgPrintf(const char *fmt, ...);
-void fn_80008FE4(void);
+void dbgTextReset(void);
 void fn_8000984C(void) {
     HSD_PadInit(5, lbl_801A8990, 0xC, lbl_801A8990 + 0x104);
     fn_80151E08(3);
@@ -62,7 +62,7 @@ void fn_8000984C(void) {
     OSGetResetCode();
 }
 
-void fn_800098EC(void) {
+void padRetraceCallback(void) {
     extern void HSD_PadRenewRawStatus(s32, void *);
     s32 v = *(s32 *)(lbl_801A8D78 + 0x30);
     *(s32 *)(lbl_801A8D78 + 0x30) = v + 1;
@@ -149,7 +149,7 @@ u8 *fn_80009974(u8 *arg0) {
     return prev;
 }
 
-void fn_80009A48() {
+void padFlush() {
     M2C_UNK HSD_PadFlushQueue(M2C_UNK);
     HSD_PadFlushQueue(1);
 }
@@ -392,7 +392,7 @@ static inline void clearPad(PadInput *pad) {
 
 void padUpdate(void) {
     extern void fn_8008F900(void);
-    extern void fn_80008FE4(void);
+    extern void dbgTextReset(void);
     extern void HSD_PadRenewMasterStatus(void);
     extern void HSD_PadRenewCopyStatus(void);
     extern s32 OSGetResetSwitchState(void);
@@ -403,7 +403,7 @@ void padUpdate(void) {
 
     (*(s32 *)(sys + 0x34))++;
     fn_8008F900();
-    fn_80008FE4();
+    dbgTextReset();
     HSD_PadRenewMasterStatus();
     HSD_PadRenewCopyStatus();
     ALL_PADS->released = 0;
@@ -687,7 +687,7 @@ s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
     return 1;
 }
 
-s32 fn_8000A864(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
+s32 menuAdjustNumber(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
     s16 temp_r31;
     s32 var_r30;
 

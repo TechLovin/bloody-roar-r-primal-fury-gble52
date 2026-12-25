@@ -282,7 +282,7 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
     extern void GObj_SetupGXLink(s32, void *, u8, u8);
     extern s32 fn_8001A3C4(s32, s32);
     extern s32 taskSendAll(s32);
-    extern s32 fn_80008468(s32, s32);
+    extern s32 taskSendAllMax(s32, s32);
     extern void fn_80045DDC(s32, s32);
     extern void fn_800470B0(s32, s32);
     extern s32 lbl_801FF5B0;
@@ -591,7 +591,7 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
         if (time <= 0) {
             taskSendAll(0x800);
         } else {
-            fn_80008468(0x800, time);
+            taskSendAllMax(0x800, time);
         }
         c += 2;
         break;

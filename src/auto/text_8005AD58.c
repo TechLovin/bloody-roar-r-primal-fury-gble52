@@ -33,15 +33,15 @@ extern s32 fn_8000E338(s32);
 s32 *taskCreate(s32, void *, s32);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
-void fn_8000709C(void);
-void fn_800070DC(void);
-u8 fn_80007108(void);
-void fn_80007178(void);
-void fn_8000726C(void);
-void fn_80007420(void);
-void fn_80007564(void);
+void frameLoopBegin(void);
+void frameLoopEnd(void);
+u8 frameWait(void);
+void frameRender(void);
+void framePresent(void);
+void frameInit(void);
+void frameExit(void);
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-void fn_800082A8(void);
+void taskRunAll(void);
 void taskRunLists(s32 a, s32 b);
 s32 taskSendAll(s32 arg0);
 void taskDelete();
@@ -93,9 +93,9 @@ void fn_8005AC58();
 void fn_8000C424(void);
 void fn_8000B88C(s32 arg0);
 void fn_8000B5C8(void);
-s32 fn_80007B18(void *arg0);
-s32 fn_80007B64(s32 arg0);
-int fn_8000865C(void);
+s32 heapCountFree(void *arg0);
+s32 heapCountUsed(s32 arg0);
+int taskGetCount(void);
 s32 fn_8000C738(void);
 void fn_8000A130(char *arg0);
 typedef struct SysWork {
@@ -233,8 +233,8 @@ s32 fn_8005AD58(u8 *arg0, u16 arg1) {
     case 0x1FF:
         dbgPrintf(&lbl_801FE530);
         fn_8000B5C8();
-        dbgPrintf("MEMORY : %d %d\n", fn_80007B64((s32)lbl_801A8760), fn_80007B18(lbl_801A8760));
-        dbgPrintf("TASK   : %d\n", fn_8000865C());
+        dbgPrintf("MEMORY : %d %d\n", heapCountUsed((s32)lbl_801A8760), heapCountFree(lbl_801A8760));
+        dbgPrintf("TASK   : %d\n", taskGetCount());
         dbgPrintf("FCACHE : %d\n", fn_8000C738());
         for (i = 0; i < 4; i++) {
             fn_8000A130((char *)lbl_801A8C74[i]);
@@ -393,14 +393,14 @@ s32 fn_8005B34C(s32 *w, u32 arg1) {
 
 s32 fn_8005B840(s32 arg0) {
     extern void fn_8005B34C(void);
-    extern void fn_8000709C(void);
-    extern void fn_800070DC(void);
-    extern void fn_80007108(void);
-    extern void fn_80007178(void);
-    extern void fn_8000726C(void);
-    extern void fn_80007420(s32);
-    extern void fn_80007564(void);
-    extern void fn_800082A8(void);
+    extern void frameLoopBegin(void);
+    extern void frameLoopEnd(void);
+    extern void frameWait(void);
+    extern void frameRender(void);
+    extern void framePresent(void);
+    extern void frameInit(s32);
+    extern void frameExit(void);
+    extern void taskRunAll(void);
     extern void taskRunLists(s32, s32);
     extern void taskSendAll(s32);
     extern void padUpdate(void);
@@ -421,8 +421,8 @@ s32 fn_8005B840(s32 arg0) {
         break;
     }
     fn_800A3C58(0x100, 1);
-    fn_80007420(0);
-    fn_8000709C();
+    frameInit(0);
+    frameLoopBegin();
     ((SysWork *)lbl_801A8D78)->result = 0;
     ((SysWork *)lbl_801A8D78)->unk50 = 0;
     while (((SysWork *)lbl_801A8D78)->result >= 0) {
@@ -434,20 +434,20 @@ s32 fn_8005B840(s32 arg0) {
             taskRunLists(5, 0x19);
             ((SysWork *)lbl_801A8D78)->padCount--;
         }
-        fn_80007108();
+        frameWait();
         fn_8000D294(0);
-        fn_80007178();
+        frameRender();
         ((SysWork *)lbl_801A8D78)->padCount = 0;
         padUpdate();
         taskRunLists(0, 5);
         HSD_GObj_RunProcs();
         taskRunLists(5, 0x19);
-        fn_8000726C();
+        framePresent();
         taskSendAll(8);
     }
-    fn_800082A8();
-    fn_800070DC();
-    fn_80007564();
+    taskRunAll();
+    frameLoopEnd();
+    frameExit();
     fn_800A3EA8();
     fn_8000EDFC(0xFF, 0x10000);
     return ((SysWork *)lbl_801A8D78)->result;
@@ -572,8 +572,8 @@ s32 fn_8005BEE8(s32 arg0) {
     extern void fn_800C9A68(void);
     extern void fn_800A3C58(s32, s32);
     extern void fn_8000AC94(s32);
-    extern void fn_80007420(s32);
-    extern void fn_8000709C(void);
+    extern void frameInit(s32);
+    extern void frameLoopBegin(void);
     extern void *fn_8005C244(s32);
     extern void fn_8005B9A8(void);
     extern s32 *taskCreate(s32, void *, s32);
@@ -583,14 +583,14 @@ s32 fn_8005BEE8(s32 arg0) {
     extern void padUpdate(void);
     extern void taskRunLists(s32, s32);
     extern void HSD_GObj_RunProcs(void);
-    extern void fn_80007108(void);
+    extern void frameWait(void);
     extern void fn_8000D294(s32);
-    extern void fn_80007178(void);
-    extern void fn_8000726C(void);
+    extern void frameRender(void);
+    extern void framePresent(void);
     extern void taskSendAll(s32);
-    extern void fn_800082A8(void);
-    extern void fn_800070DC(void);
-    extern void fn_80007564(void);
+    extern void taskRunAll(void);
+    extern void frameLoopEnd(void);
+    extern void frameExit(void);
     extern void fn_8000AD30(void);
     extern void fn_800A3EA8(void);
     extern void fn_800C9A6C(void);
@@ -601,8 +601,8 @@ s32 fn_8005BEE8(s32 arg0) {
     fn_800C9A68();
     fn_800A3C58(0x100, 0);
     fn_8000AC94(1);
-    fn_80007420(0);
-    fn_8000709C();
+    frameInit(0);
+    frameLoopBegin();
     switch (arg0) {
     case 0:
         fn_8005C244(0);
@@ -626,21 +626,21 @@ s32 fn_8005BEE8(s32 arg0) {
                 ((SysWork *)lbl_801A8D78)->padCount--;
             }
         }
-        fn_80007108();
+        frameWait();
         fn_8000D294(0);
-        fn_80007178();
+        frameRender();
         ((SysWork *)lbl_801A8D78)->padCount = 0;
         padUpdate();
         taskRunLists(0, 5);
         HSD_GObj_RunProcs();
         taskRunLists(5, 0x19);
-        fn_8000726C();
+        framePresent();
         taskSendAll(8);
     }
-    fn_800082A8();
-    fn_800082A8();
-    fn_800070DC();
-    fn_80007564();
+    taskRunAll();
+    taskRunAll();
+    frameLoopEnd();
+    frameExit();
     fn_8000AD30();
     fn_800A3EA8();
     fn_800C9A6C();
@@ -649,28 +649,28 @@ s32 fn_8005BEE8(s32 arg0) {
 }
 
 s32 fn_8005C084(s32 arg0) {
-    extern void fn_80007420(s32);
+    extern void frameInit(s32);
     extern void fn_8000B108(s32);
     extern void fn_800C9A68(void);
     extern void fn_800A3C58(s32, s32);
     extern void fn_8000AC94(s32);
-    extern void fn_8000709C(void);
+    extern void frameLoopBegin(void);
     extern void fn_800245C0(s32, s32);
     extern s32 fn_800E8ADC(void);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void padUpdate(void);
     extern void taskRunLists(s32, s32);
     extern void HSD_GObj_RunProcs(void);
-    extern void fn_80007108(void);
+    extern void frameWait(void);
     extern void fn_8000D294(s32);
-    extern void fn_80007178(void);
-    extern void fn_8000726C(void);
+    extern void frameRender(void);
+    extern void framePresent(void);
     extern void taskSendAll(s32);
-    extern void fn_800082A8(void);
+    extern void taskRunAll(void);
     extern void fn_8006BEF8(s32);
     extern void fn_800C045C(s32);
-    extern void fn_800070DC(void);
-    extern void fn_80007564(void);
+    extern void frameLoopEnd(void);
+    extern void frameExit(void);
     extern void fn_8000AD30(void);
     extern void fn_800A3EA8(void);
     extern void fn_800C9A6C(void);
@@ -691,8 +691,8 @@ s32 fn_8005C084(s32 arg0) {
     } else {
         fn_8000AC94(2);
     }
-    fn_80007420(0);
-    fn_8000709C();
+    frameInit(0);
+    frameLoopBegin();
     fn_800245C0(8, 1);
     ((SysWork *)lbl_801A8D78)->result = 0;
     ((SysWork *)lbl_801A8D78)->unk50 = 0;
@@ -707,24 +707,24 @@ s32 fn_8005C084(s32 arg0) {
                 ((SysWork *)lbl_801A8D78)->padCount--;
             }
         }
-        fn_80007108();
+        frameWait();
         fn_8000D294(0);
-        fn_80007178();
+        frameRender();
         ((SysWork *)lbl_801A8D78)->padCount = 0;
         padUpdate();
         taskRunLists(0, 5);
         HSD_GObj_RunProcs();
         taskRunLists(5, 0x19);
-        fn_8000726C();
+        framePresent();
         taskSendAll(8);
     }
-    fn_800082A8();
+    taskRunAll();
     fn_8006BEF8(0);
     if (lbl_801AA12C[0xE] != 0) {
         fn_800C045C(1);
     }
-    fn_800070DC();
-    fn_80007564();
+    frameLoopEnd();
+    frameExit();
     fn_8000AD30();
     fn_800A3EA8();
     fn_800C9A6C();

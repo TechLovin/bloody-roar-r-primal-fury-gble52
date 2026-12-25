@@ -89,17 +89,17 @@ extern u8 lbl_801A8D78[];
 extern void __assert(void *, int, void *);
 extern u8 *lbl_801FF340;
 extern s16 lbl_801AA188[];
-u8 fn_80007108(void);
-void fn_800072EC(void);
+u8 frameWait(void);
+void frameDraw(void);
 void heapFree();
 int heapAlloc();
-void *fn_8000790C(char *heap, s32 size);
+void *heapAllocEnd(char *heap, s32 size);
 void fn_80007A84(void *arg0);
-s32 fn_80007B18(void *arg0);
-s32 fn_80007B64(s32 arg0);
-s32 fn_80007DA8(void *arg0, s32 arg1);
-s32 fn_80007DC4(s32 arg0, s32 arg1);
-int fn_8000865C(void);
+s32 heapCountFree(void *arg0);
+s32 heapCountUsed(s32 arg0);
+s32 heapGetBlockSize(void *arg0, s32 arg1);
+s32 poolCreate(s32 arg0, s32 arg1);
+int taskGetCount(void);
 s32 dbgPrintf(const char *fmt, ...);
 void padUpdate(void);
 void fn_8000A224(void);
@@ -130,7 +130,7 @@ void fn_8000C868(void) {
 }
 
 void fn_8000C874(s32 arg0) {
-    extern s32 fn_80007DC4(s16, s32);
+    extern s32 poolCreate(s16, s32);
     extern char lbl_801AA3C0[];
     char *p = lbl_801AA3C0;
     if (arg0 == 0) {
@@ -152,7 +152,7 @@ void fn_8000C874(s32 arg0) {
         *(s32 *)(p + 4) = 0;
         *(s16 *)(p + 0) = 0;
         *(s16 *)(p + 2) = arg0;
-        *(s32 *)(p + 0xC) = fn_80007DC4(*(s16 *)q, 0x2C);
+        *(s32 *)(p + 0xC) = poolCreate(*(s16 *)q, 0x2C);
         n = p + 0x10;
         *(s32 *)n = 1;
         *(char **)(p + 0x14) = n;
@@ -214,7 +214,7 @@ s32 fn_8000C9C8(u32 *arg0) {
 s32 fn_8000CA2C(s32 arg0, s32 arg1) {
     extern char *fn_8000CCF4();
     extern s32 fn_8000BB98(s32);
-    extern s32 fn_80007DA8(void *, s32);
+    extern s32 heapGetBlockSize(void *, s32);
     extern s32 fn_8000CB28(s32, s32, s32, s32);
     extern void heapFree(void *, s32);
     s32 res;
@@ -228,7 +228,7 @@ s32 fn_8000CA2C(s32 arg0, s32 arg1) {
     if (blk == 0) {
         return 0;
     }
-    res = fn_8000CB28(arg0, blk, fn_80007DA8(lbl_801A8760, blk), arg1);
+    res = fn_8000CB28(arg0, blk, heapGetBlockSize(lbl_801A8760, blk), arg1);
     heapFree(lbl_801A8760, blk);
     return res;
 }

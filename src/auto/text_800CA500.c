@@ -184,12 +184,12 @@ extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
 extern s16 lbl_801AA188[];
 void *memset(void *, int, unsigned long);
-s32 *fn_80008064(s32 arg0, s32 arg1, AllocNode **arg2);
-void fn_800083A0(void *arg0);
-s32 fn_800083D4(void);
-s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2);
+s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
+void taskRun(void *arg0);
+s32 taskReply(void);
+s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 void taskDelete();
-void fn_800087DC(s32 arg0, s32 arg1);
+void dbgMoveTo(s32 arg0, s32 arg1);
 s32 dbgPrintf(const char *fmt, ...);
 s32 *fn_80010700(s32 *arg0, s32 arg1);
 extern void PSMTXCopy(void *dst, void *src);
@@ -225,8 +225,8 @@ extern void fn_800C56D0(f32 *, f32 *);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void taskDelete();
 extern void PSMTXMultVec(void *, f32 *, f32 *);
-void fn_800083A0();
-void fn_800083A0(void);
+void taskRun();
+void taskRun(void);
 extern char lbl_801AA480[];
 void fn_800C56D0(f32 *arg0, f32 *arg1);
 void fn_800C58D4(f32 *arg0, s32 arg1, f32 *arg2);
@@ -234,7 +234,7 @@ s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
 extern void fn_80165BC8(s32, s32, s32);
 void fn_800C9510(u32 lo, u32 hi);
 u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
-    extern void *fn_80008064(s32, void *, s32);
+    extern void *taskCreateFromPool(s32, void *, s32);
     extern void taskDelete(void *);
     extern FxTree *fn_80010700(s32, s32);
     extern void PSMTXIdentity();
@@ -266,7 +266,7 @@ u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
         trees[i]->flags &= ~1;
     }
     list = lbl_801FF874;
-    obj = fn_80008064(arg4, fn_800CB8A4, list);
+    obj = taskCreateFromPool(arg4, fn_800CB8A4, list);
     if (obj == 0) {
         fx_release_trees(trees, arg3);
         return 0;
@@ -317,7 +317,7 @@ u8 *fn_800CAC80(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 **lbl_801FF844;
     extern s32 **lbl_801FF848;
     extern s32 lbl_801FF874;
-    extern void *fn_80008064(s32, void *, s32);
+    extern void *taskCreateFromPool(s32, void *, s32);
     extern void *memset(void *, s32, u32);
     extern void taskDelete(void *);
     s32 i;
@@ -325,7 +325,7 @@ u8 *fn_800CAC80(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     if (arg1 > 8) return 0;
     if (arg2 > 8) return 0;
-    obj = fn_80008064(arg3, (void *)fn_800CB8A4, lbl_801FF874);
+    obj = taskCreateFromPool(arg3, (void *)fn_800CB8A4, lbl_801FF874);
     if (obj == 0) return 0;
     memset(obj, 0, 0x70);
     for (i = 0; i < arg1 + 1; i++) {
@@ -678,7 +678,7 @@ s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
                         script->pc = *(u32 **)script->pad4C;
                         *(s32 *)((u8 *)script + 0x68) = 0;
                         script->wait = 0;
-                        fn_800083D4();
+                        taskReply();
                     }
                 }
             }
@@ -1115,7 +1115,7 @@ u32 *fn_800CC5CC(void *a, void *ctx, u32 *p) {
         break;
     case 12:
         cobj = fn_80046868(0);
-        fn_800087DC(0x1e, 0x30);
+        dbgMoveTo(0x1e, 0x30);
         dbgPrintf(&lbl_801FEE98);
         for (i = 0; i < 3; i++) {
             dbgPrintf("    { %8f %8f %8f %8f }\n", cobj->view_mtx[i][0], cobj->view_mtx[i][1], cobj->view_mtx[i][2], cobj->view_mtx[i][3]);
@@ -1146,7 +1146,7 @@ static inline void fx_set_reg(FxScript *script, u32 reg, void *src, u32 count) {
 }
 
 u32 *fn_800CC7B0(FxOwner *a, FxScript *b, u32 *p) {
-    extern void fn_800083A0(void *);
+    extern void taskRun(void *);
     s32 *x;
     s32 *y;
     FxOwner *obj;
@@ -1178,7 +1178,7 @@ u32 *fn_800CC7B0(FxOwner *a, FxScript *b, u32 *p) {
         break;
     case 3:
         p = fxGetOperand(b->regs, &x, p);
-        fn_800083A0((void *)*x);
+        taskRun((void *)*x);
         break;
     case 4:
         p = fxGetTwoOperands(b, (u32 ***)&x, (u32 **)&y, p);
@@ -5090,7 +5090,7 @@ void fn_800D8B2C(s32 arg0, s32 arg1, s32 arg2, s32 *arg3, s32 arg4, s32 arg5) {
 }
 
 s32 fn_800D8BAC(s32 a, s32 b, s32 arg2) {
-    fn_80008544(0x10, 0x800, 1);
+    taskSendList(0x10, 0x800, 1);
     return arg2;
 }
 
@@ -5101,7 +5101,7 @@ s32 *fn_800D8BE8(s32 a, u8 *arg1, s32 *arg2) {
     r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
     *(u32 *)(lbl_801A8D78 + 0x864) = r;
     if (r != 0) {
-        fn_80008544(0x10, 0x800, 1);
+        taskSendList(0x10, 0x800, 1);
     }
     return arg2 + 1;
 }
@@ -5114,7 +5114,7 @@ s32 *fn_800D8C58(s32 a, u8 *arg1, s32 *arg2) {
         *(s32 *)(lbl_801A8D78 + 0x60) = arg2[1];
         *(f32 *)(lbl_801A8D78 + 0x460) = *(f32 *)&arg2[1];
         *(s32 *)(lbl_801A8D78 + 0x64) = arg2[0];
-        fn_80008544(0x10, 0x800, 1);
+        taskSendList(0x10, 0x800, 1);
     }
     return arg2 + 2;
 }
@@ -5124,7 +5124,7 @@ s32 *fn_800D8CD0(s32 a, u8 *arg1, s32 *arg2) {
     *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(lbl_801A8D78 + 0x868) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[1]);
     if (*(u32 *)(lbl_801A8D78 + 0x864) != 0 && *(u32 *)(lbl_801A8D78 + 0x868) != 0) {
-        fn_80008544(0x10, 0x800, 1);
+        taskSendList(0x10, 0x800, 1);
     }
     return arg2 + 2;
 }

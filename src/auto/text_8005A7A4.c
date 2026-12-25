@@ -40,7 +40,7 @@ void fn_800066A8(void);
 void fn_800066C8(s32 arg0);
 void fn_80006718(void);
 extern s16 lbl_801AA188[];
-void fn_800080FC(void);
+void taskInit(void);
 void fn_8000984C(void);
 u8 *fn_80009974(u8 *arg0);
 u8 *fn_80009974(u8 *arg0);
@@ -80,7 +80,7 @@ void main(void) {
     fn_8000B80C(OSGetTick());
     fn_8000AB60();
     fn_80006718();
-    fn_800080FC();
+    taskInit();
     fn_8000B850(0);
     fn_8000C1BC(0, 0);
     fn_8000DDBC(8);

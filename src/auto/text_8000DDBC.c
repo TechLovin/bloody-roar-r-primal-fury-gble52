@@ -70,17 +70,17 @@ extern u8 lbl_801A8D78[];
 extern void __assert(void *, int, void *);
 extern u8 *lbl_801FF340;
 extern s16 lbl_801AA188[];
-u8 fn_80007108(void);
-void fn_800072EC(void);
+u8 frameWait(void);
+void frameDraw(void);
 void heapFree();
 int heapAlloc();
-void *fn_8000790C(char *heap, s32 size);
+void *heapAllocEnd(char *heap, s32 size);
 void fn_80007A84(void *arg0);
-s32 fn_80007B18(void *arg0);
-s32 fn_80007B64(s32 arg0);
-s32 fn_80007DA8(void *arg0, s32 arg1);
-s32 fn_80007DC4(s32 arg0, s32 arg1);
-int fn_8000865C(void);
+s32 heapCountFree(void *arg0);
+s32 heapCountUsed(s32 arg0);
+s32 heapGetBlockSize(void *arg0, s32 arg1);
+s32 poolCreate(s32 arg0, s32 arg1);
+int taskGetCount(void);
 s32 dbgPrintf(const char *fmt, ...);
 void padUpdate(void);
 void fn_8000A224(void);
@@ -243,7 +243,7 @@ s32 fn_8000E06C(void *arg0, s32 flags) {
         mem = (s32 *)heapAlloc(lbl_801A8760, size);
         break;
     case 4:
-        mem = (s32 *)fn_8000790C(lbl_801A8760, size);
+        mem = (s32 *)heapAllocEnd(lbl_801A8760, size);
         break;
     default:
         *(s32 *)1 = 0;
@@ -387,7 +387,7 @@ u32 fn_8000E5AC(const char *name, void *dst) {
     extern char lbl_801A8760[];
     extern s32 fn_8000C13C();
     extern void fn_8000C17C();
-    extern s32 fn_8000790C();
+    extern s32 heapAllocEnd();
     extern void heapFree();
     extern void fn_8000BA58();
     extern u32 fn_8000E704();
@@ -404,7 +404,7 @@ u32 fn_8000E5AC(const char *name, void *dst) {
         buf = fn_8000C13C((e->f18 + 0x3F) & ~0x1F);
         if (buf == 0) {
             heap = 1;
-            buf = fn_8000790C(lbl_801A8760, (e->f18 + 0x3F) & ~0x1F);
+            buf = heapAllocEnd(lbl_801A8760, (e->f18 + 0x3F) & ~0x1F);
             if (buf == 0) {
                 *(s32 *)1 = 0;
             }

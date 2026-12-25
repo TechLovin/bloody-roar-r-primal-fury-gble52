@@ -1,15 +1,63 @@
 address	symbol	old_symbol	evidence
+0x8000709C	frameLoopBegin	fn_8000709C	flushes the pad queue, turns the black screen off and installs the retrace callback; called before each main loop
+0x800070DC	frameLoopEnd	fn_800070DC	undoes frameLoopBegin: black screen on, retrace callback off; called after each main loop
+0x80007108	frameWait	fn_80007108	waits until the retrace callback has queued pad data, returns the queue count; first call of each main loop
+0x80007178	frameRender	fn_80007178	first half of frameDraw: renders the scene to the EFB, one or two passes, without showing it
+0x8000726C	framePresent	fn_8000726C	second half of frameDraw: waits for drawing and copies the EFB to the XFB
+0x800072EC	frameDraw	fn_800072EC	renders the scene and copies it to the XFB; last call of most main loops
+0x80007420	frameInit	fn_80007420	creates the 640x480 debug camera and the debug text buffer
+0x80007564	frameExit	fn_80007564	undoes frameInit
+0x80007628	frameDrawScene	fn_80007628	draws the scene's GObjs, then the debug overlay
+0x80007678	frameDrawDebug	fn_80007678	draws performance bars, heap map and debug text; bits 1, 2, 4 of arg0 turn each off
+0x80007778	heapInit	fn_80007778	makes arg1 (arg2 bytes) one free block of heap arg0
 0x800077F8	heapFree	fn_800077F8	marks the block free and merges it with free neighbours; arg0 is the heap, arg1 the block
 0x80007870	heapAlloc	fn_80007870	first-fit search for a free block of the size rounded up to 32, splits it, returns its data or 0
+0x8000790C	heapAllocEnd	fn_8000790C	allocates from the end of the largest free block
+0x800079B4	heapRealloc	fn_800079B4	frees the block, allocates arg2 bytes and copies the data if it moved; allocates if arg1 is NULL
+0x80007A48	heapGetLargestFree	fn_80007A48	returns the usable size of the largest free block
+0x80007B18	heapCountFree	fn_80007B18	returns the number of free blocks
+0x80007B64	heapCountUsed	fn_80007B64	returns the number of used blocks
+0x80007BB0	heapDrawMap	fn_80007BB0	draws each free block of the heap as a yellow line
+0x80007DA8	heapGetBlockSize	fn_80007DA8	returns the data size from the header before the block
+0x80007DC4	poolCreate	fn_80007DC4	allocates and initialises a pool of arg0 items of arg1 bytes
+0x80007E34	poolInit	fn_80007E34	links the items of a pool into its free list
+0x80007EFC	taskCreateFirst	fn_80007EFC	as taskCreate, but links the node at the start of the list
 0x80007F88	taskCreate	fn_80007F88	allocates a node plus arg2 bytes, links it at the end of list arg0 (of 30) with callback arg1, returns the data
+0x80008040	taskPoolCreate	fn_80008040	poolCreate with 0x10 bytes more per item, the size of a task's node
+0x80008064	taskCreateFromPool	fn_80008064	as taskCreate, but takes the node from pool arg2, where taskDelete returns it
+0x800080FC	taskInit	fn_800080FC	links the 30 list heads and clears the reply count
+0x800082A8	taskRunAll	fn_800082A8	calls every callback in all lists with message 0
 0x80008310	taskRunLists	fn_80008310	calls every callback in lists arg0 to arg1-1 with message 0 (the per-frame update)
+0x800083A0	taskRun	fn_800083A0	calls the callback of one task with message 0
+0x800083D4	taskReply	fn_800083D4	adds 1 to the count that taskSendList and taskSendAllMax compare with their limit; called by callbacks that handled a message
 0x800083E8	taskSendAll	fn_800083E8	calls every callback in all lists with message arg0, returns the last result
+0x80008468	taskSendAllMax	fn_80008468	as taskSendAll, but stops after arg1 replies
+0x80008508	taskSend	fn_80008508	calls the callback of one task with the caller's message (left in r4) and returns its result
+0x80008544	taskSendList	fn_80008544	calls the callbacks of list arg0 with message arg1, stops after arg2 replies
 0x800085D0	taskDelete	fn_800085D0	unlinks the node of a task's data and returns it to its pool, or to the heap
+0x80008628	taskFind	fn_80008628	returns the data of the first task with callback arg0
+0x8000865C	taskGetCount	fn_8000865C	returns the number of tasks in all lists
+0x800086DC	dbgTextInit	fn_800086DC	allocates arg1 debug text entries and sets the default size and color
+0x8000878C	dbgTextExit	fn_8000878C	frees the debug text entries
+0x800087DC	dbgMoveTo	fn_800087DC	sets the x, y of the next debug text entry
+0x80008828	dbgSetY	fn_80008828	sets only the y of the next debug text entry
 0x8000885C	dbgSetPos	fn_8000885C	sets the debug text cursor; arg2 != 0 restores the saved cursor ("#l"), else the old one is saved ("#s") first
 0x800088F4	dbgSetColor	fn_800088F4	stores the r, g, b, a that dbgPrintf copies into each entry
+0x80008910	dbgSetCharSize	fn_80008910	stores the character width and height that dbgPrintf copies into each entry
 0x80008924	dbgPrintf	fn_80008924	vsprintf into the next debug text entry; all callers pass debug menu text
+0x80008AA0	dbgPrintfColor	fn_80008AA0	as dbgPrintf, with the color as an argument
+0x80008BFC	dbgPrintfSize	fn_80008BFC	as dbgPrintf, with the character size as arguments
+0x80008D70	dbgPrintfColorSize	fn_80008D70	as dbgPrintf, with color and character size as arguments
+0x80008EC4	dbgTextDraw	fn_80008EC4	draws all debug text entries of the frame
+0x80008FE4	dbgTextReset	fn_80008FE4	empties the debug text entries; called once a frame by padUpdate
+0x8000900C	dbgSetupGX	fn_8000900C	sets matrix, render mode and vertex format for debug characters
+0x800090CC	dbgDrawChar	fn_800090CC	draws one character as lines, returns its width
+0x80009420	dbgDrawString	fn_80009420	draws a string, handles newlines, "#" cursor and color codes and "\c" colors
+0x800098EC	padRetraceCallback	fn_800098EC	reads the raw pad status at every retrace; installed by frameLoopBegin
+0x80009A48	padFlush	fn_80009A48	empties the HSD pad queue
 0x80009DF8	padUpdate	fn_80009DF8	renews the HSD pad status and fills held, pressed, released, repeat and sticks of both pads and their sum
 0x8000A720	menuAdjustValue	fn_8000A720	left/right on the pad steps *arg0 between arg1 and arg2 with wrap-around and a sound; returns 1 if it changed
+0x8000A864	menuAdjustNumber	fn_8000A864	as menuAdjustValue, with steps of 10 or 100 while a shoulder button is held
 0x80022EF0	lcgNext	fn_80022EF0	seed * 0x41C64E6D + 0x3039, returns bits 16-30: the C library example rand() on a seed in the object
 0x8006CC18	scrGetOperand	fn_8006CC18	decodes one operand of an object script command (register, memory, global, literal) to a pointer, returns the next word
 0x8006CDC0	scrGetTwoOperands	fn_8006CDC0	the same for two operands, from bits 8-15 and then the next byte

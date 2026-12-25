@@ -22,7 +22,7 @@ extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-void fn_800083A0(void *arg0);
+void taskRun(void *arg0);
 s32 taskSendAll(s32 arg0);
 void taskDelete();
 s16 fn_8000ABE8(s32 a);
@@ -36,7 +36,7 @@ extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 void fn_80022F58(s32 arg0) {
     s32 *taskCreate(s32, void *, s32);
-    void fn_800083A0(void);
+    void taskRun(void);
     void fn_80024D64(s32);
     extern u8 fn_80024D94[];
     s32 *h;
@@ -44,7 +44,7 @@ void fn_80022F58(s32 arg0) {
     case 0:
         h = taskCreate(2, fn_80024D94, 8);
         *h = 0;
-        fn_800083A0();
+        taskRun();
         break;
     case 1:
         lbl_801AAFF8.f10 = 0;
@@ -1251,8 +1251,8 @@ void fn_8002506C(void) {
 }
 
 extern char lbl_801A8760[];
-int fn_8000865C(void);
-s32 fn_80007B64(s32 arg0);
+int taskGetCount(void);
+s32 heapCountUsed(s32 arg0);
 void fn_8000A224(void);
 void fn_800220C8(void *arg, s32 b);
 
@@ -1335,9 +1335,9 @@ void fn_800251D4(void) {
 
 void fn_80025338(s32 unused) {
     GSt *g = &lbl_801AAFF8;
-    s32 t = fn_8000865C();
+    s32 t = taskGetCount();
 
-    fn_80007B64((s32)lbl_801A8760);
+    heapCountUsed((s32)lbl_801A8760);
     if (g->f10 == 0) {
         fn_80024750(0);
     } else if (t <= 3) {

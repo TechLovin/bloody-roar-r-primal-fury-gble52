@@ -65,11 +65,11 @@ void fn_800066C8(s32 arg0) {
     extern char lbl_801A8760[];
     extern s32 lbl_801FF460;
     extern s32 OSAllocFromArenaLo(s32, s32);
-    extern void fn_80007778(void *, s32, s32);
+    extern void heapInit(void *, s32, s32);
     extern void OSGetArenaLo(void);
     extern void OSGetArenaHi(void);
     lbl_801FF460 = OSAllocFromArenaLo(arg0, 4);
-    fn_80007778(lbl_801A8760, lbl_801FF460, arg0);
+    heapInit(lbl_801A8760, lbl_801FF460, arg0);
     OSGetArenaLo();
     OSGetArenaHi();
 }

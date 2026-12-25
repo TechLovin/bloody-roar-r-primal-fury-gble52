@@ -49,9 +49,9 @@ s32 fn_80006854(f32 x, f32 y);
 extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
 extern s16 lbl_801AA188[];
-void fn_800072EC(void);
+void frameDraw(void);
 int heapAlloc();
-void fn_800083A0(void *arg0);
+void taskRun(void *arg0);
 void taskDelete();
 void padUpdate(void);
 extern s32 HSD_JObjLoadJoint(s32);
@@ -853,7 +853,7 @@ u8 fn_800B1C88(void) {
 }
 
 extern u8 *lbl_801FF76C;
-void fn_800083A0();
+void taskRun();
 u16 fn_800B1CA4(void) {
     u8 *p = lbl_801FF76C;
     if (p != NULL) {
@@ -863,12 +863,12 @@ u16 fn_800B1CA4(void) {
 }
 
 extern u8 *lbl_801FF76C;
-void fn_800083A0(void);
+void taskRun(void);
 void fn_800B1CC0(void) {
-    extern void fn_800083A0(u8 *);
+    extern void taskRun(u8 *);
     extern u8 *lbl_801FF76C;
     if (lbl_801FF76C != NULL) {
-        fn_800083A0(lbl_801FF76C);
+        taskRun(lbl_801FF76C);
     }
 }
 
@@ -1064,7 +1064,7 @@ extern char lbl_801FED4C[4];
 extern char lbl_801FED50[4];
 extern u8 lbl_801A8D78[];
 s32 dbgPrintf(const char *fmt, ...);
-s32 fn_80008AA0(s32 arg0, const char *fmt, ...);
+s32 dbgPrintfColor(s32 arg0, const char *fmt, ...);
 void dbgSetPos(s32 arg0, s32 arg1, s32 arg2);
 void fn_800A5ED8(s32 arg0, s32 arg1);
 void fn_800A6050(s32 arg0);
@@ -1148,25 +1148,25 @@ s32 fn_800B21F8(TexTest *obj, u32 arg1) {
             }
             dbgPrintf(lbl_801FED2C);
             if (uv->x % 8 == 0) {
-                fn_80008AA0(0xFFFF00FF, lbl_801FED34, uv->x);
+                dbgPrintfColor(0xFFFF00FF, lbl_801FED34, uv->x);
             } else {
                 dbgPrintf(lbl_801FED34, uv->x);
             }
             dbgPrintf(lbl_801FED38);
             if (uv->y % 8 == 0) {
-                fn_80008AA0(0xFFFF00FF, lbl_801FED34, uv->y);
+                dbgPrintfColor(0xFFFF00FF, lbl_801FED34, uv->y);
             } else {
                 dbgPrintf(lbl_801FED34, uv->y);
             }
             dbgPrintf(lbl_801FED3C);
             if (size->x % 8 == 0) {
-                fn_80008AA0(0xFFFF00FF, lbl_801FED34, size->x);
+                dbgPrintfColor(0xFFFF00FF, lbl_801FED34, size->x);
             } else {
                 dbgPrintf(lbl_801FED34, size->x);
             }
             dbgPrintf(lbl_801FED38);
             if (size->y % 8 == 0) {
-                fn_80008AA0(0xFFFF00FF, lbl_801FED34, size->y);
+                dbgPrintfColor(0xFFFF00FF, lbl_801FED34, size->y);
             } else {
                 dbgPrintf(lbl_801FED34, size->y);
             }
@@ -1263,17 +1263,17 @@ s32 fn_800B21F8(TexTest *obj, u32 arg1) {
                     spriteCurClear();
                 }
                 if (*tex <= *idx) {
-                    fn_80008AA0(0xFF0000FF, lbl_801FED48, *tex);
+                    dbgPrintfColor(0xFF0000FF, lbl_801FED48, *tex);
                 } else {
                     dbgPrintf(lbl_801FED48, *tex);
                 }
                 if (info->unk0 <= *pal) {
-                    fn_80008AA0(0xFF0000FF, lbl_801FED48, info->unk0);
+                    dbgPrintfColor(0xFF0000FF, lbl_801FED48, info->unk0);
                 } else {
                     dbgPrintf(lbl_801FED48, info->unk0);
                 }
                 if (*lod != 0 && info->unk14 <= *lod) {
-                    fn_80008AA0(0xFF0000FF, lbl_801FED4C, info->unk14);
+                    dbgPrintfColor(0xFF0000FF, lbl_801FED4C, info->unk14);
                 } else {
                     dbgPrintf(lbl_801FED4C, info->unk14);
                 }
@@ -1730,7 +1730,7 @@ void fn_800B37D8(void) {
     void HSD_PerfSetTotalTime();
     void fn_800BBD78();
     void padUpdate();
-    void fn_800072EC();
+    void frameDraw();
     extern s16 lbl_801AA188[];
 
     if (lbl_801AA188[0] != 0) {
@@ -1746,5 +1746,5 @@ void fn_800B37D8(void) {
     }
     fn_800BBD78();
     padUpdate();
-    fn_800072EC();
+    frameDraw();
 }

@@ -12,15 +12,15 @@ extern s32 fn_8000E338(s32);
 extern s32 fn_800A5AC4(s32, s32);
 s32 *taskCreate(s32, void *, s32);
 extern u8 lbl_801A8D78[];
-void fn_8000709C(void);
-void fn_800070DC(void);
-u8 fn_80007108(void);
-void fn_800072EC(void);
-void fn_80007420(void);
-void fn_80007564(void);
+void frameLoopBegin(void);
+void frameLoopEnd(void);
+u8 frameWait(void);
+void frameDraw(void);
+void frameInit(void);
+void frameExit(void);
 void *memset(void *, int, unsigned long);
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
-void fn_800082A8(void);
+void taskRunAll(void);
 void taskRunLists(s32 a, s32 b);
 s32 taskSendAll(s32 arg0);
 void padUpdate(void);
@@ -52,8 +52,8 @@ s32 fn_800876F8() {
     extern void fn_8000FD54(s32);
     extern void fn_800C9A68(void);
     extern void fn_8000AC94(s32);
-    extern void fn_80007420(s32);
-    extern void fn_8000709C(void);
+    extern void frameInit(s32);
+    extern void frameLoopBegin(void);
     extern void fn_800A3C58(s32, s32);
     extern void fn_80087888(s32);
     extern u8 HSD_PadGetRawQueueCount(void);
@@ -62,11 +62,11 @@ s32 fn_800876F8() {
     extern void taskSendAll(s32);
     extern void taskRunLists(s32, s32);
     extern void HSD_GObj_RunProcs(void);
-    extern void fn_80007108(void);
-    extern void fn_800072EC(void);
-    extern void fn_800082A8(void);
-    extern void fn_800070DC(void);
-    extern void fn_80007564(void);
+    extern void frameWait(void);
+    extern void frameDraw(void);
+    extern void taskRunAll(void);
+    extern void frameLoopEnd(void);
+    extern void frameExit(void);
     extern void fn_8000AD30(void);
     extern void fn_800A3EA8(void);
     extern void fn_800C9A6C(void);
@@ -81,8 +81,8 @@ s32 fn_800876F8() {
     fn_8000FD54(0);
     fn_800C9A68();
     fn_8000AC94(1);
-    fn_80007420(0);
-    fn_8000709C();
+    frameInit(0);
+    frameLoopBegin();
     fn_800A3C58(0x100, 0);
     g = lbl_801A8D78;
     res = (s32 *)(g + 0x4C);
@@ -104,7 +104,7 @@ s32 fn_800876F8() {
             taskRunLists(5, 0x19);
             *cnt = *cnt - 1;
         }
-        fn_80007108();
+        frameWait();
         *cnt = 0;
         padUpdate();
         if (fn_8000AD80(lbl_801A8C34) < 0) {
@@ -114,11 +114,11 @@ s32 fn_800876F8() {
         taskRunLists(0, 5);
         HSD_GObj_RunProcs();
         taskRunLists(5, 0x19);
-        fn_800072EC();
+        frameDraw();
     }
-    fn_800082A8();
-    fn_800070DC();
-    fn_80007564();
+    taskRunAll();
+    frameLoopEnd();
+    frameExit();
     fn_8000AD30();
     fn_800A3EA8();
     fn_800C9A6C();

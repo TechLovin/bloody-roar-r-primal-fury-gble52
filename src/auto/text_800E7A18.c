@@ -31,21 +31,21 @@ typedef struct ObjA3 {
 extern s32 dbgPrintf(const char *, ...);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA1F8[];
-void fn_8000709C(void);
-void fn_800070DC(void);
-u8 fn_80007108(void);
-void fn_800072EC(void);
-void fn_80007420(void);
-void fn_80007564(void);
+void frameLoopBegin(void);
+void frameLoopEnd(void);
+u8 frameWait(void);
+void frameDraw(void);
+void frameInit(void);
+void frameExit(void);
 void *memset(void *, int, unsigned long);
 void heapFree();
 int heapAlloc();
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void taskRunLists(s32 a, s32 b);
 void taskDelete();
-void *fn_80008628(u32 arg0);
+void *taskFind(u32 arg0);
 s32 dbgPrintf(const char *fmt, ...);
-void fn_800098EC(void);
+void padRetraceCallback(void);
 void padUpdate(void);
 void fn_8000A300(void *arg0, s32 arg1, s8 arg2);
 void fn_8000A33C(ObjA3 *o);
@@ -165,10 +165,10 @@ void fn_800E7CE8(void) {
 }
 
 void fn_800E7D18(s32 arg0) {
-    M2C_UNK fn_800098EC(s32);
+    M2C_UNK padRetraceCallback(s32);
     M2C_UNK fn_800EAA08();
     fn_800EAA08();
-    fn_800098EC(arg0);
+    padRetraceCallback(arg0);
 }
 
 typedef struct MovieInfo {
@@ -322,13 +322,13 @@ static inline void waitMovieFile(char *name) {
 
     for (;;) {
         fn_8008F00C();
-        fn_80007108();
+        frameWait();
         padUpdate();
         fn_8000D294(0);
         if (fn_8000D770(name, lbl_801C6390, 0, 0x4000) >= 0) {
             break;
         }
-        fn_800072EC();
+        frameDraw();
     }
 }
 
@@ -343,7 +343,7 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 lbl_801FEEE4[2];
     extern s32 lbl_801FF894;
     extern void HSD_VISetBlack(), VISetBlack(), VISetNextFrameBuffer(), VIFlush(), HSD_GObj_RunProcs();
-    extern void HSD_VISetUserPostRetraceCallback(), fn_80007420();
+    extern void HSD_VISetUserPostRetraceCallback(), frameInit();
     extern void fn_800EAD6C(), fn_800EAD30(), fn_800EADC0(), fn_800EB07C(), fn_800EB5AC();
     extern void fn_800EAD50(), fn_800EAE44(), sndStreamFree();
     extern s32 fn_800EACF0(), fn_8000E92C(), fn_800EAA88();
@@ -360,8 +360,8 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
     skipped = 0;
     if (!(arg2 & 1)) {
         fn_800A3C58(0x100, 1);
-        fn_80007420(0);
-        fn_8000709C();
+        frameInit(0);
+        frameLoopBegin();
     }
     HSD_VISetBlack(1);
     movie = &lbl_8019C438[arg0];
@@ -402,8 +402,8 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
                 VISetBlack(0);
                 lbl_801A8D78.unk3C = 0;
                 fn_8000EA50(lbl_801A8D78.unk136C, 0);
-                fn_800072EC();
-                fn_80007108();
+                frameDraw();
+                frameWait();
                 padUpdate();
                 if (!(lbl_801A8D78.flags & 2)) {
                     fn_800EB5AC();
@@ -448,7 +448,7 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
             break;
         }
         VIWaitForRetrace();
-        fn_80007108();
+        frameWait();
         updateMoviePause(&lbl_801A8D78.flags);
         lbl_801A8D78.unk3C = 1;
         padUpdate();
@@ -496,9 +496,9 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
 stop:
     stopMovieAudio();
 end:
-    HSD_VISetUserPostRetraceCallback(fn_800098EC);
+    HSD_VISetUserPostRetraceCallback(padRetraceCallback);
     VIWaitForRetrace();
-    fn_80007108();
+    frameWait();
     lbl_801FF894 |= 0x200;
     padUpdate();
     taskRunLists(0, 5);
@@ -506,13 +506,13 @@ end:
     taskRunLists(5, 0x19);
     lbl_801FF894 = 0;
     for (i = 0; i < 4; i++) {
-        fn_80007108();
+        frameWait();
         padUpdate();
-        fn_800072EC();
+        frameDraw();
     }
     if (!(arg2 & 1)) {
-        fn_800070DC();
-        fn_80007564();
+        frameLoopEnd();
+        frameExit();
         fn_800A3EA8();
     }
     lbl_801A8D78.flags &= ~4;
@@ -609,7 +609,7 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
     extern s32 lbl_801FF87C, lbl_801FF880, lbl_801FF884, lbl_801FF888;
     extern s32 lbl_801FF88C;
     extern u16 lbl_801FF890, lbl_801FF892;
-    extern void fn_800098EC();
+    extern void padRetraceCallback();
     extern void fn_800E7D18();
     extern void fn_8008F00C(), HSD_VISetUserPostRetraceCallback(), VISetBlack(), fn_800E7B40(), fn_800EAD30();
     extern void fn_800EADC0(), fn_800EAD50(), fn_800EAE44(), fn_800EB07C(), fn_800EAD6C();
@@ -787,7 +787,7 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
         OSRestoreInterrupts((u32)gf);
         fn_8008E740(-1);
         fn_8008E7AC(-1);
-        HSD_VISetUserPostRetraceCallback(fn_800098EC);
+        HSD_VISetUserPostRetraceCallback(padRetraceCallback);
         if (lbl_801FEEE4[0] != 0) {
             heapFree(lbl_801A8760, lbl_801FEEE4[0]);
             lbl_801FEEE4[0] = 0;
@@ -853,7 +853,7 @@ void fn_800E8B54(void) {
     }
 }
 
-void *fn_80008628(u32);
+void *taskFind(u32);
 s32 fn_800EACF0(void);
 extern s32 fn_800E82E0(s32 *, u32);
 extern s32 fn_800E8448(void *, s32);
@@ -865,7 +865,7 @@ void *fn_800E8C14(s32 arg0, s32 arg1) {
     if (arg0 < 0x1E) {
         arg0 += 0x1E;
     }
-    if (fn_80008628((u32)fn_800E8448) != 0) {
+    if (taskFind((u32)fn_800E8448) != 0) {
         return NULL;
     }
     if (fn_800EACF0() == 5) {
@@ -896,12 +896,12 @@ void *fn_800E8C14(s32 arg0, s32 arg1) {
 }
 
 s32 fn_800E8D34() {
-    extern s32 fn_80007108();
-    extern void fn_80007420(s32);
-    extern void fn_8000709C(void);
-    extern void fn_800072EC(void);
-    extern void fn_800070DC(void);
-    extern void fn_80007564(void);
+    extern s32 frameWait();
+    extern void frameInit(s32);
+    extern void frameLoopBegin(void);
+    extern void frameDraw(void);
+    extern void frameLoopEnd(void);
+    extern void frameExit(void);
     extern void taskRunLists(s32, s32);
     extern void padUpdate(void);
     extern void fn_8000D294(s32);
@@ -916,8 +916,8 @@ s32 fn_800E8D34() {
     pad = 0;
     s.a = 0;
     fn_800A3C58(0x100, 0);
-    fn_80007420(0);
-    fn_8000709C();
+    frameInit(0);
+    frameLoopBegin();
     *(s32 *)(lbl_801A8D78 + 0x4C) = 0;
     *(s32 *)(lbl_801A8D78 + 0x50) = 0;
     while (*(s32 *)(lbl_801A8D78 + 0x4C) >= 0) {
@@ -929,7 +929,7 @@ s32 fn_800E8D34() {
             taskRunLists(5, 0x19);
             *(s32 *)(lbl_801A8D78 + 0x3C) = *(s32 *)(lbl_801A8D78 + 0x3C) - 1;
         }
-        fn_80007108();
+        frameWait();
         fn_8000D294(0);
         *(s32 *)(lbl_801A8D78 + 0x3C) = 0;
         padUpdate();
@@ -937,10 +937,10 @@ s32 fn_800E8D34() {
         taskRunLists(0, 5);
         HSD_GObj_RunProcs();
         taskRunLists(5, 0x19);
-        fn_800072EC();
+        frameDraw();
     }
-    fn_800070DC();
-    fn_80007564();
+    frameLoopEnd();
+    frameExit();
     fn_800A3EA8();
     return *(s32 *)(lbl_801A8D78 + 0x4C);
 }

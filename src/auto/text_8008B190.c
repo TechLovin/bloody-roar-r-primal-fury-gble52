@@ -61,7 +61,7 @@ void heapFree();
 int heapAlloc();
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void taskDelete();
-void fn_800087DC(s32 arg0, s32 arg1);
+void dbgMoveTo(s32 arg0, s32 arg1);
 s32 dbgPrintf(const char *fmt, ...);
 extern void heapFree(void *, s32);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
@@ -425,7 +425,7 @@ void fn_8008B824(void *arg0) {
         break;
     }
     fn_8008C154(a, cam);
-    fn_800087DC(0x30, 0x20);
+    dbgMoveTo(0x30, 0x20);
     switch (cam->mode) {
     case 0: dbgPrintf((char *)s + 0x160); return;
     case 1: dbgPrintf((char *)s + 0x170); return;

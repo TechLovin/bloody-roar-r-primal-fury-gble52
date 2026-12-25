@@ -20,12 +20,12 @@ typedef struct ObjA3 {
 } ObjA3;
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
-void fn_8000709C(void);
-void fn_800070DC(void);
-u8 fn_80007108(void);
-void fn_800072EC(void);
-void fn_80007420(void);
-void fn_80007564(void);
+void frameLoopBegin(void);
+void frameLoopEnd(void);
+u8 frameWait(void);
+void frameDraw(void);
+void frameInit(void);
+void frameExit(void);
 void taskRunLists(s32 a, s32 b);
 void padUpdate(void);
 void fn_8000A300(void *arg0, s32 arg1, s8 arg2);
@@ -52,12 +52,12 @@ void fn_8008FAB4(void) {
 }
 
 s32 fn_8008FAE8() {
-    extern s32 fn_80007108();
-    extern void fn_80007420(s32);
-    extern void fn_8000709C(void);
-    extern void fn_800072EC(void);
-    extern void fn_800070DC(void);
-    extern void fn_80007564(void);
+    extern s32 frameWait();
+    extern void frameInit(s32);
+    extern void frameLoopBegin(void);
+    extern void frameDraw(void);
+    extern void frameLoopEnd(void);
+    extern void frameExit(void);
     extern void taskRunLists(s32, s32);
     extern void padUpdate(void);
     extern void fn_8000D294(s32);
@@ -71,12 +71,12 @@ s32 fn_8008FAE8() {
     pad = 0;
     s.a = 0;
     fn_800A3C58(0x100, 0);
-    fn_80007420(0);
-    fn_8000709C();
+    frameInit(0);
+    frameLoopBegin();
     *(s32 *)(lbl_801A8D78 + 0x4C) = 0;
     *(s32 *)(lbl_801A8D78 + 0x50) = 0;
     while (*(s32 *)(lbl_801A8D78 + 0x4C) >= 0) {
-        *(s32 *)(lbl_801A8D78 + 0x3C) = fn_80007108();
+        *(s32 *)(lbl_801A8D78 + 0x3C) = frameWait();
         fn_8000D294(0);
         while (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
             padUpdate();
@@ -86,10 +86,10 @@ s32 fn_8008FAE8() {
             taskRunLists(5, 0x19);
             *(s32 *)(lbl_801A8D78 + 0x3C) = *(s32 *)(lbl_801A8D78 + 0x3C) - 1;
         }
-        fn_800072EC();
+        frameDraw();
     }
-    fn_800070DC();
-    fn_80007564();
+    frameLoopEnd();
+    frameExit();
     fn_800A3EA8();
     return *(s32 *)(lbl_801A8D78 + 0x4C);
 }

@@ -35,12 +35,12 @@ s32 fn_80006854(f32 x, f32 y);
 extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
 void *memset(void *, int, unsigned long);
-void fn_800083A0(void *arg0);
-s32 fn_800083D4(void);
+void taskRun(void *arg0);
+s32 taskReply(void);
 s32 taskSendAll(s32 arg0);
-s32 fn_80008468(s32 arg0, s32 arg1);
-s32 fn_80008508(void *arg0);
-s32 fn_80008544(s32 arg0, s32 arg1, s32 arg2);
+s32 taskSendAllMax(s32 arg0, s32 arg1);
+s32 taskSend(void *arg0);
+s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 extern void PSMTXCopy(void *dst, void *src);
 void PSMTXIdentity(void *);
 void fn_8002A064(u8 *arg0, void *arg1, u32 *arg2);
@@ -373,7 +373,7 @@ u32 *fn_8006D7D0(SeqCtx *ctx, SeqTask *task, u32 *p) {
 u32 *fn_8006E1B0(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern void fn_80008508(s32, s32);
+    extern void taskSend(s32, s32);
     s32 *a;
     s32 *b;
     s32 r;
@@ -441,7 +441,7 @@ u32 *fn_8006E1B0(void *a0, u8 *a1, u32 *p) {
         break;
     case 7:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800083A0((void *)*a);
+        taskRun((void *)*a);
         break;
     case 8:
         p = scrGetOperand(a0, a1, &a, p);
@@ -469,20 +469,20 @@ u32 *fn_8006E1B0(void *a0, u8 *a1, u32 *p) {
         break;
     case 12:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_80008468(*a, *b);
+        taskSendAllMax(*a, *b);
         break;
     case 13:
         p++;
-        fn_800083D4();
+        taskReply();
         break;
     case 14:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_80008508(*a, *b);
+        taskSend(*a, *b);
         break;
     case 15:
         t = *(s32 **)(a1 + 0x5C);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_80008544(*a, *b, *t);
+        taskSendList(*a, *b, *t);
         *(s32 **)(a1 + 0x5C) += 1;
         break;
     }

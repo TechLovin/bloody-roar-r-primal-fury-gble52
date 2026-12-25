@@ -40,12 +40,12 @@ extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
-void fn_8000709C(void);
-void fn_800070DC(void);
-u8 fn_80007108(void);
-void fn_800072EC(void);
-void fn_80007420(void);
-void fn_80007564(void);
+void frameLoopBegin(void);
+void frameLoopEnd(void);
+u8 frameWait(void);
+void frameDraw(void);
+void frameInit(void);
+void frameExit(void);
 void taskRunLists(s32 a, s32 b);
 s32 dbgPrintf(const char *fmt, ...);
 extern u8 lbl_801A8C14[];
@@ -61,7 +61,7 @@ void fn_8000A1C4(u8 arg0, s32 arg1);
 void fn_8000A300(void *arg0, s32 arg1, s8 arg2);
 void fn_8000A33C(ObjA3 *o);
 s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
-s32 fn_8000A864(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
+s32 menuAdjustNumber(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 void fn_8002306C(u8 *arg0);
@@ -194,12 +194,12 @@ void fn_800371D8(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 s32 fn_80037284(s32 arg0) {
-    extern s32 fn_80007108();
-    extern void fn_80007420(s32);
-    extern void fn_8000709C(void);
-    extern void fn_800072EC(void);
-    extern void fn_800070DC(void);
-    extern void fn_80007564(void);
+    extern s32 frameWait();
+    extern void frameInit(s32);
+    extern void frameLoopBegin(void);
+    extern void frameDraw(void);
+    extern void frameLoopEnd(void);
+    extern void frameExit(void);
     extern void taskRunLists(s32, s32);
     extern void padUpdate(void);
     extern void fn_80037358(void *, s32);
@@ -208,12 +208,12 @@ s32 fn_80037284(s32 arg0) {
 
     s.a = 0;
     s.b = arg0;
-    fn_80007420(0);
-    fn_8000709C();
+    frameInit(0);
+    frameLoopBegin();
     *(s32 *)(lbl_801A8D78 + 0x4C) = 0;
     *(s32 *)(lbl_801A8D78 + 0x50) = 0;
     while (*(s32 *)(lbl_801A8D78 + 0x4C) >= 0) {
-        *(s32 *)(lbl_801A8D78 + 0x3C) = fn_80007108();
+        *(s32 *)(lbl_801A8D78 + 0x3C) = frameWait();
         while (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
             padUpdate();
             fn_80037358(&s, 0);
@@ -222,10 +222,10 @@ s32 fn_80037284(s32 arg0) {
             taskRunLists(5, 0x19);
             *(u32 *)(lbl_801A8D78 + 0x3C) = *(u32 *)(lbl_801A8D78 + 0x3C) - 1;
         }
-        fn_800072EC();
+        frameDraw();
     }
-    fn_800070DC();
-    fn_80007564();
+    frameLoopEnd();
+    frameExit();
     return *(s32 *)(lbl_801A8D78 + 0x4C);
 }
 
@@ -568,12 +568,12 @@ void fn_80038488() {
 }
 
 s32 fn_800384B0(s32 arg0) {
-    extern s32 fn_80007108();
-    extern void fn_80007420(s32);
-    extern void fn_8000709C(void);
-    extern void fn_800072EC(void);
-    extern void fn_800070DC(void);
-    extern void fn_80007564(void);
+    extern s32 frameWait();
+    extern void frameInit(s32);
+    extern void frameLoopBegin(void);
+    extern void frameDraw(void);
+    extern void frameLoopEnd(void);
+    extern void frameExit(void);
     extern void taskRunLists(s32, s32);
     extern void padUpdate(void);
     extern void fn_80038584(void *, s32);
@@ -582,12 +582,12 @@ s32 fn_800384B0(s32 arg0) {
 
     s.a = 0;
     s.b = arg0;
-    fn_80007420(0);
-    fn_8000709C();
+    frameInit(0);
+    frameLoopBegin();
     *(s32 *)(lbl_801A8D78 + 0x4C) = 0;
     *(s32 *)(lbl_801A8D78 + 0x50) = 0;
     while (*(s32 *)(lbl_801A8D78 + 0x4C) >= 0) {
-        *(s32 *)(lbl_801A8D78 + 0x3C) = fn_80007108();
+        *(s32 *)(lbl_801A8D78 + 0x3C) = frameWait();
         while (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
             padUpdate();
             fn_80038584(&s, 0);
@@ -596,10 +596,10 @@ s32 fn_800384B0(s32 arg0) {
             taskRunLists(5, 0x19);
             *(u32 *)(lbl_801A8D78 + 0x3C) = *(u32 *)(lbl_801A8D78 + 0x3C) - 1;
         }
-        fn_800072EC();
+        frameDraw();
     }
-    fn_800070DC();
-    fn_80007564();
+    frameLoopEnd();
+    frameExit();
     return *(s32 *)(lbl_801A8D78 + 0x4C);
 }
 
@@ -729,7 +729,7 @@ s32 fn_80038740(char *p, u16 cmd) {
         }
         break;
     case 4:
-        fn_8000A864((s16 *)(p + 0x2c), 0, 0x3e7, 1);
+        menuAdjustNumber((s16 *)(p + 0x2c), 0, 0x3e7, 1);
         break;
     case 0x104:
         dbgPrintf(s + 0x4e8, *(s16 *)(p + 0x2c));
@@ -758,12 +758,12 @@ s32 fn_80038740(char *p, u16 cmd) {
 }
 
 s32 fn_80038A74(s32 arg0) {
-    extern s32 fn_80007108();
-    extern void fn_80007420(s32);
-    extern void fn_8000709C(void);
-    extern void fn_800072EC(void);
-    extern void fn_800070DC(void);
-    extern void fn_80007564(void);
+    extern s32 frameWait();
+    extern void frameInit(s32);
+    extern void frameLoopBegin(void);
+    extern void frameDraw(void);
+    extern void frameLoopEnd(void);
+    extern void frameExit(void);
     extern void taskRunLists(s32, s32);
     extern void padUpdate(void);
     extern void fn_80038B48(void *, s32);
@@ -772,12 +772,12 @@ s32 fn_80038A74(s32 arg0) {
 
     s.a = 0;
     s.b = arg0;
-    fn_80007420(0);
-    fn_8000709C();
+    frameInit(0);
+    frameLoopBegin();
     *(s32 *)(lbl_801A8D78 + 0x4C) = 0;
     *(s32 *)(lbl_801A8D78 + 0x50) = 0;
     while (*(s32 *)(lbl_801A8D78 + 0x4C) >= 0) {
-        *(s32 *)(lbl_801A8D78 + 0x3C) = fn_80007108();
+        *(s32 *)(lbl_801A8D78 + 0x3C) = frameWait();
         while (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
             padUpdate();
             fn_80038B48(&s, 0);
@@ -786,10 +786,10 @@ s32 fn_80038A74(s32 arg0) {
             taskRunLists(5, 0x19);
             *(u32 *)(lbl_801A8D78 + 0x3C) = *(u32 *)(lbl_801A8D78 + 0x3C) - 1;
         }
-        fn_800072EC();
+        frameDraw();
     }
-    fn_800070DC();
-    fn_80007564();
+    frameLoopEnd();
+    frameExit();
     return *(s32 *)(lbl_801A8D78 + 0x4C);
 }
 
