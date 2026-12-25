@@ -1185,8 +1185,7 @@ s32 selectChangeOption(S55558 *arg0, void *arg1, s32 arg2) {
 
 extern s32 selectMoveOption();
 s32 selectUpdateOptions(u8 *arg0, u8 *arg1, s32 arg2) {
-    u8 *tab = (u8 *)padStates + 0x20;
-    u32 a = *(u32 *)(tab + (*(s32 *)(arg0 + 0x34) << 6));
+    u32 a = padStates[*(s32 *)(arg0 + 0x34)].repeat;
     u32 b;
     if ((a & 0x10008) && !(a & 0xC0003)) {
         sndRequest(0x300, 7, 0x7F00, 0);
@@ -1213,7 +1212,7 @@ s32 selectUpdateOptions(u8 *arg0, u8 *arg1, s32 arg2) {
         } while (selectOptionShown(arg1, *(s32 *)(arg1 + 0x14C)) == 0);
         selectMoveOption(arg0, arg1, arg2);
     }
-    b = *(u32 *)(tab + (*(s32 *)(arg0 + 0x34) << 6));
+    b = padStates[*(s32 *)(arg0 + 0x34)].repeat;
     if ((b & 0x80002) && !(b & 0x3000C)) {
         if (selectChangeOption((S55558 *)arg0, arg1, 1) != 0) {
             return 1;
@@ -1226,7 +1225,7 @@ s32 selectUpdateOptions(u8 *arg0, u8 *arg1, s32 arg2) {
         }
         goto end;
     }
-    if (*(u32 *)((u8 *)padStates + (*(s32 *)(arg0 + 0x34) << 6) + 0x28) & 0x500) {
+    if (padStates[*(s32 *)(arg0 + 0x34)].pressed & 0x500) {
         if (*(u32 *)(arg1 + 0x148) & 1) {
             if (selectDecideStage((s32 *)arg0) != 0) {
                 sndRequest(0x300, 1, 0x7F00, 0);

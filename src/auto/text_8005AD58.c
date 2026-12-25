@@ -198,7 +198,7 @@ s32 dbgStartMenuItem(u8 *arg0, u16 arg1) {
         dbgPrintf("TASK   : %d\n", taskGetCount());
         dbgPrintf("FCACHE : %d\n", fcacheGetCount());
         for (i = 0; i < 4; i++) {
-            dbgPrintPad((char *)&padStates[i]);
+            dbgPrintPad(&padStates[i]);
         }
         dispCalendarTime();
         break;

@@ -97,7 +97,7 @@ s32 sndMenuUpdate(u8 *arg0, u32 arg1) {
     case 0:
         *(s32 *)(arg0 + 0x20) = 0;
         bgmStop();
-        dbgMenuInit(arg0, (void *) ((s32)sndMenuProc), 0xE);
+        dbgMenuInit((DbgMenu *) arg0, (void *) ((s32)sndMenuProc), 0xE);
         *(s16 *)(arg0 + 0x24) = 0;
         *(s16 *)(arg0 + 0x26) = 0;
         *(s16 *)(arg0 + 0x28) = 0;
@@ -123,7 +123,7 @@ s32 sndMenuUpdate(u8 *arg0, u32 arg1) {
             *(s32 *)(arg0 + 0x1C) = 0xF0;
             *(s32 *)(arg0 + 0x20) = 0;
         }
-        dbgMenuRun((ObjA3 *)arg0);
+        dbgMenuRun((DbgMenu *)arg0);
         break;
     case 0xF0:
         sndReverbOff();

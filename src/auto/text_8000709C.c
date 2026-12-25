@@ -27,7 +27,7 @@ typedef struct Fn7BB0Node { struct Fn7BB0Node *next; s32 unk4; u32 size; s32 use
 typedef struct Pool { void **head; void **first; s32 count; s32 size; } Pool;
 typedef struct Node { struct Node *next; int unk4; u32 func; } Node;
 extern AllocNode taskLists[30];
-typedef struct ObjA38000709C {
+typedef struct DbgMenu8000709C {
     u8 pad0[2];
     u8 f2;
     u8 f3;
@@ -38,7 +38,7 @@ typedef struct ObjA38000709C {
     void (*func)(void *, s32);
     u8 padC[4];
     void *f10;
-} ObjA38000709C;
+} DbgMenu8000709C;
 extern u8 frameRandSeed;
 extern u8 renderRandSeed;
 void frameLoopBegin(void) {
@@ -679,8 +679,8 @@ void taskRunAll(void) {
     s32 pad[2];
     for (;;) {
         next = p->next;
-        if (((ObjA38000709C *)p)->func != NULL) {
-            ((ObjA38000709C *)p)->func((char *)p + 0x10, 0);
+        if (((DbgMenu8000709C *)p)->func != NULL) {
+            ((DbgMenu8000709C *)p)->func((char *)p + 0x10, 0);
         }
         if (next == (Node *)&taskLists) break;
         p = next;
@@ -696,8 +696,8 @@ void taskRunLists(s32 a, s32 b) {
         q = p;
         for (;;) {
             q = q->next;
-            if (((ObjA38000709C *)q)->func == NULL) break;
-            ((ObjA38000709C *)q)->func((char *)q + 0x10, 0);
+            if (((DbgMenu8000709C *)q)->func == NULL) break;
+            ((DbgMenu8000709C *)q)->func((char *)q + 0x10, 0);
         }
         p = (Node *)((char *)p + 0x10);
     }
@@ -723,9 +723,9 @@ s32 taskSendAll(s32 arg0) {
     for (;;) {
         void *o;
         next = p->next;
-        if (((ObjA38000709C *)p)->func != NULL) {
+        if (((DbgMenu8000709C *)p)->func != NULL) {
             o = (char *)p + 0x10;
-            r = ((s32 (*)(void *, s32))((ObjA38000709C *)p)->func)(o, arg0);
+            r = ((s32 (*)(void *, s32))((DbgMenu8000709C *)p)->func)(o, arg0);
         }
         if (next == (Node *)&taskLists) break;
         p = next;
@@ -744,9 +744,9 @@ s32 taskSendAllMax(s32 arg0, s32 arg1) {
     for (;;) {
         void *o;
         next = p->next;
-        if (((ObjA38000709C *)p)->func != NULL) {
+        if (((DbgMenu8000709C *)p)->func != NULL) {
             o = (char *)p + 0x10;
-            r = ((s32 (*)(void *, s32))((ObjA38000709C *)p)->func)(o, arg0);
+            r = ((s32 (*)(void *, s32))((DbgMenu8000709C *)p)->func)(o, arg0);
             if (arg1 != 0 && taskReplyCount >= arg1) break;
         }
         if (next == (Node *)&taskLists) break;
@@ -773,9 +773,9 @@ s32 taskSendList(s32 arg0, s32 arg1, s32 arg2) {
     for (;;) {
         void *o;
         p = p->next;
-        if (((ObjA38000709C *)p)->func == NULL) break;
+        if (((DbgMenu8000709C *)p)->func == NULL) break;
         o = (char *)p + 0x10;
-        r = ((s32 (*)(void *, s32))((ObjA38000709C *)p)->func)(o, arg1);
+        r = ((s32 (*)(void *, s32))((DbgMenu8000709C *)p)->func)(o, arg1);
         if (arg2 != 0 && taskReplyCount >= arg2) break;
     }
     return r;

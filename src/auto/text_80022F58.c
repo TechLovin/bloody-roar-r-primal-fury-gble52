@@ -1019,7 +1019,7 @@ void gameSetWinner(u16 *arg0, s32 arg1) {
 
 s32 gameSkipPressed(s32 arg0) {
     u8 *g = (u8 *)&gameWork;
-    u8 *q = (u8 *)padStates;
+    PadInput *q = padStates;
     u8 *e = g + 0xA4;
     s32 i;
     for (i = 0; i < *(s32 *)(g + 0x54); i++) {
@@ -1033,19 +1033,19 @@ s32 gameSkipPressed(s32 arg0) {
         }
         if (f) {
             if (arg0 == 0) {
-                if (*(s32 *)(q + i * 0x40 + 0x28) & 0x1000) {
+                if (q[i].pressed & 0x1000) {
                     return 1;
                 }
             } else {
-                if (*(s32 *)(q + i * 0x40 + 0x28) & 0x100) {
+                if (q[i].pressed & 0x100) {
                     return 1;
                 }
-                if (*(s32 *)(q + i * 0x40 + 0x28) & 0x1000) {
+                if (q[i].pressed & 0x1000) {
                     return 1;
                 }
             }
         }
-        if (*(s32 *)(g + 0x10) == 10 && (*(s32 *)(q + i * 0x40 + 0x28) & 0x1000)) {
+        if (*(s32 *)(g + 0x10) == 10 && (q[i].pressed & 0x1000)) {
             return 1;
         }
     }
@@ -1254,7 +1254,7 @@ void gameUpdatePause(s32 unused0) {
         break;
     case 1: case 2: case 3: case 5: case 6: case 7:
         if (g[0] & 0x20) {
-            if (pauseUpdate((u32 *)&padAll) < 0) {
+            if (pauseUpdate(&padAll) < 0) {
                 taskSendAll(1);
                 gameEnd(0);
             }

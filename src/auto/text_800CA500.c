@@ -587,8 +587,8 @@ s32 fxTask(u8 *arg0, u32 arg1) {
 void fxGetGlobal(s32 c, s32 *out) {
     switch (c) {
     case 0x1D: *out = (s32)(u8 *)&sysWork; break;
-    case 0x1E: *out = (s32)(u8 *)padStates; break;
-    case 0x1F: *out = (s32)(u32 *)&padAll; break;
+    case 0x1E: *out = (s32)padStates; break;
+    case 0x1F: *out = (s32)&padAll; break;
     case 0x20: *out = (s32)videoConfig; break;
     case 0x21: *out = (s32)optionData; break;
     case 0x22: *out = (s32)dbgOptions; break;

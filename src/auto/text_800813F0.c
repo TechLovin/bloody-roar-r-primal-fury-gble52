@@ -22,10 +22,10 @@ typedef struct SeqTask { u8 p0[8]; s32 f8; u8 pC[0x40]; s32 f4C; s32 f50; s32 f5
 typedef struct SeqBranch { u32 weight; u32 ofs; } SeqBranch;
 typedef struct SeqBuf { u32 f0; void *f4; s32 f8; } SeqBuf;
 /* Debug menu state, set up by testMenuInit and drawn by its callback. */
-typedef struct DbgMenu {
+typedef struct CpuDebugMenu {
     u8 p0[8]; s16 x; s16 y; s32 fC; u32 page; u32 flags; s32 value; s32 col; s32 row; u8 p24[0x60];
     f32 *range; u8 p88[0xC]; u8 *bytes; s16 *shorts; void *params; f32 *floats; void (*draw)(int);
-} DbgMenu;
+} CpuDebugMenu;
 typedef struct S836 { u32 cpuFlags; u32 autoFlags; s16 state; u8 guardCount; u8 padB[9]; u32 keys; s16 keyTime; s16 frames; s16 waitTime; s16 waitHalf; s16 enemyAct; s16 rangeKind; u16 tableFlags; u8 pad26[0xA]; f32 *range; s16 *waitTable; u8 *reactTable; u8 *guardTable; u8 *hguardTable; u8 *ukemiTable; u8 *escapeTable; u8 *fescapeTable; u8 *leverTable; u8 *throwTable; u8 *ukemiAtkTable; SeqBuf keyRec; } S836;
 extern u32 cpuDebugFlags;
 s32 cpuDebugMenuRun();
@@ -2050,7 +2050,7 @@ void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
     dbgSetColor(0xFF, 0xFF, 0, 0xFF);           \
     dbgPrintf(name)
 
-void cpuDebugMenuDraw(DbgMenu *m)
+void cpuDebugMenuDraw(CpuDebugMenu *m)
 {
     char *text = jumptable_80186C28;
     s32 i;
@@ -2405,7 +2405,7 @@ void cpuDebugMenuDraw(DbgMenu *m)
 
 
 /* One frame of the debug menu: page selection, or editing the open page. */
-static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
+static inline void cpuDebugMenuUpdate(CpuDebugMenu *m, S836 *e) {
     if (!(m->flags & 1)) {
         testMenuDraw((u8 *) m);
         if (padAdjustWrapV((s32 *) &m->page, 1, 0x10) != 0) {
@@ -2557,8 +2557,8 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
 
 s32 cpuDebugMenuRun(B87130_A *arg0) {
     extern void testMenuInit(void *, void (*)(), s32, s32); /* used differently here than in its header */
-    DbgMenu menu;
-    DbgMenu *m = &menu;
+    CpuDebugMenu menu;
+    CpuDebugMenu *m = &menu;
     Chr *o = arg0->f10->o;
     S836 *e = (S836 *)arg0->f14;
     s32 side = o->index;
@@ -2567,7 +2567,7 @@ s32 cpuDebugMenuRun(B87130_A *arg0) {
     testMenuInit(m, cpuDebugMenuDraw, x, 0x3C);
     m->range = e->range;
     while (1) {
-        DbgMenu_update(m, e);
+        cpuDebugMenuUpdate(m, e);
         frameDraw();
         if (m->page == -1) {
             return 1;

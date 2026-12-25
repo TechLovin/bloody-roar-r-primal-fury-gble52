@@ -1433,7 +1433,7 @@ u32 *scrOpPause(void *a0, u8 *a1, u32 *p) {
         break;
     case 2:
         p = scrGetOperand(a0, a1, &a, p);
-        r = pauseUpdate(*a, a);
+        r = pauseUpdate((PadInput *) *a);
         *(s32 *)(a1 + 0x4C) = (s32) r;
         *(s32 *)(a1 + 0x54) = (s32) r;
         break;

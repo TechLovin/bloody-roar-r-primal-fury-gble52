@@ -107,7 +107,6 @@ typedef struct SelMenuB {
 } SelMenuB;
 typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Obj6C;
 /* one entry per player */
-#define PLAYER_INPUT padStates
 /* two-player menu: same object as SelMenuB, one item list and cursor per player */
 s32 padConfigHide();
 extern u8 lbl_80181170[];
@@ -4086,7 +4085,7 @@ s32 padConfigUpdate(SelMenu2P *menu, void *arg1) {
             }
             continue;
         }
-        if (PLAYER_INPUT[i].err == -1) {
+        if (padStates[i].err == -1) {
             if (menu->flags & masks[i]) {
                 menu->cursor[i]->layer = 5;
                 menu->flags &= ~masks[i];
@@ -4107,7 +4106,7 @@ s32 padConfigUpdate(SelMenu2P *menu, void *arg1) {
             return 0;
         }
         if (menu->lock[i] == 0) {
-            if (PLAYER_INPUT[i].repeat & 0x10008) {
+            if (padStates[i].repeat & 0x10008) {
                 do {
                     menu->sel[i]--;
                     if (menu->sel[i] < 2) {
@@ -4117,7 +4116,7 @@ s32 padConfigUpdate(SelMenu2P *menu, void *arg1) {
                 menuHighlightItem(0, (SelMenuB *)menu, arg1);
                 menuUpdateArrows(0, (u8 *) ((s32)menu), 2, i);
                 menuSetLabels(0, (s32)menu, 1, i);
-            } else if (PLAYER_INPUT[i].repeat & 0x20004) {
+            } else if (padStates[i].repeat & 0x20004) {
                 do {
                     menu->sel[i]++;
                     if (menu->sel[i] > 12) {
@@ -4127,14 +4126,14 @@ s32 padConfigUpdate(SelMenu2P *menu, void *arg1) {
                 menuHighlightItem(0, (SelMenuB *)menu, arg1);
                 menuUpdateArrows(0, (u8 *) ((s32)menu), 2, i);
                 menuSetLabels(0, (s32)menu, 1, i);
-            } else if (PLAYER_INPUT[i].repeat & 0x40001) {
+            } else if (padStates[i].repeat & 0x40001) {
                 if (menuChangeValue(0, (s32)menu, arg1, -1, i) != 0) {
                     menuUpdateArrows(0, (u8 *) ((s32)menu), 3, i);
                     if (menu->sel[i] != 10) {
                         menuSetLabels(0, (s32)menu, 1, i);
                     }
                 }
-            } else if (PLAYER_INPUT[i].repeat & 0x80002) {
+            } else if (padStates[i].repeat & 0x80002) {
                 if (menuChangeValue(0, (s32)menu, arg1, 1, i) != 0) {
                     menuUpdateArrows(0, (u8 *) ((s32)menu), 4, i);
                     if (menu->sel[i] != 10) {
@@ -4145,14 +4144,14 @@ s32 padConfigUpdate(SelMenu2P *menu, void *arg1) {
         } else {
             menu->lock[i]--;
         }
-        if (PLAYER_INPUT[i].pressed & 0x200) {
+        if (padStates[i].pressed & 0x200) {
             sndRequest(0x300, 5, 0x7F00, 0);
             menu->sel[i] = 12;
             menuHighlightItem(0, (SelMenuB *)menu, arg1);
             menuUpdateArrows(0, (u8 *) ((s32)menu), 2, i);
             menuSetLabels(0, (s32)menu, 1, i);
             closeMenu2P(menu, i);
-        } else if (PLAYER_INPUT[i].pressed & 0x500) {
+        } else if (padStates[i].pressed & 0x500) {
             sel = menu->sel[i];
             switch (sel) {
             case 11: {
@@ -4280,7 +4279,7 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
         for (i = 0; i < 2; i++) {
             it = ((Obj2d **)arg0)[0xF8 / 4 + i];
             it->x = (0xA2 + i * 0x140) << 16;
-            if (*(s32 *)((u8 *)padStates + i * 0x40 + 0x38) != -1) {
+            if (padStates[i].err != -1) {
                 *(u32 *)(arg0 + 0x108) |= u.mk[i];
                 it->layer = 4;
                 it->color = 0;

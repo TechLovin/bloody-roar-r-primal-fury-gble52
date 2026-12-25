@@ -18,10 +18,9 @@ cmdEntry	CmdEntry	include/auto/text_800415EC.h	0
 comboHit	ComboHit8001D684	src/auto/text_8001BE98.c	0
 cpu	B87130_E	src/auto/text_800813F0.c	0
 cpu	S836	src/auto/text_800813F0.c	0
-cpuDebugMenu	DbgMenu	src/auto/text_800813F0.c	0
 dbgMenu	A4C328	src/auto/text_8004A6F8.c	0
 dbgMenu	BRCtx	src/auto/text_8004A6F8.c	0
-dbgMenu	ObjA3	include/auto/text_8000984C.h	0
+dbgMenu	DbgMenu	include/auto/text_8000984C.h	0
 dbgText	Obj8958	src/auto/text_800086DC.c	0
 dbgTextEntry	EN8EC4	src/auto/text_800086DC.c	0
 dbgTextEntry	Ent8D70	src/auto/text_800086DC.c	0
@@ -120,12 +119,6 @@ packEntry	E20	src/auto/text_8000DDBC.c	0
 packEntry	E5AC	src/auto/text_8000DDBC.c	0
 packHeader	E4	src/auto/text_8000DDBC.c	0
 padMenu	Obj38B48	src/auto/text_80036D40.c	0
-padState	B4C328	src/auto/text_8004A6F8.c	0
-padState	BRPad	src/auto/text_8004A6F8.c	0
-padState	Blk_801A8C74	src/auto/text_800B083C.c	0
-padState	C91Glob	src/auto/text_800C5380.c	0
-padState	Fn4C014Pad	src/auto/text_8004A6F8.c	0
-padState	PadEnt_800512BC	src/auto/text_8004A6F8.c	20
 padState	PadInput	include/auto/text_8000984C.h	0
 pauseMenu	A4C328	src/auto/text_8004A6F8.c	0
 pauseMenu	BRCtx	src/auto/text_8004A6F8.c	0
@@ -183,7 +176,7 @@ sysWork	ShardGame	src/auto/text_80048C78.c	0
 sysWork	SysWork	include/auto/text_8000984C.h	0
 task	AllocNode	include/auto/text_8000709C.h	0
 task	Node	src/auto/text_8000709C.c	0
-task	ObjA3	include/auto/text_8000984C.h	0
+task	DbgMenu	include/auto/text_8000984C.h	0
 testBone	F9AA78	src/auto/text_80096D34.c	0
 testBoneWork	Work99AF8	src/auto/text_80096D34.c	0
 testCam	Fn96F38A	src/auto/text_80096D34.c	0

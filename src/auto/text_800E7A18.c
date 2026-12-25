@@ -785,7 +785,7 @@ s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
     case 0:
         *(s32 *)(arg0 + 0x20) = 0;
         bgmStop();
-        dbgMenuInit(arg0, (void *) ((s32)movieMenuProc), 1);
+        dbgMenuInit((DbgMenu *) arg0, (void *) ((s32)movieMenuProc), 1);
         *(s16 *)(arg0 + 0x24) = 0;
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
         break;
@@ -795,7 +795,7 @@ s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
             *(s32 *)(arg0 + 0x1C) = 0xF0;
             *(s32 *)(arg0 + 0x20) = 0;
         }
-        dbgMenuRun((ObjA3 *)arg0);
+        dbgMenuRun((DbgMenu *)arg0);
         break;
     case 0xF0:
         *(s32 *)(arg0 + 0x1C) = -1;

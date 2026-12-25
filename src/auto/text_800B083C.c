@@ -36,7 +36,6 @@ static inline f32 absBits(f32 x) {
     return x;
 }
 
-typedef struct { u8 pad0[4]; f32 stickX, stickY, subStickX, subStickY, analogL, analogR; u8 pad1c[8]; u32 held; u8 pad28[0x2C]; f32 f54, f58; } Blk_801A8C74;
 
 static inline f32 fabs_bits(f32 v) {
     *(u32 *)&v &= 0x7FFFFFFF;
@@ -852,33 +851,27 @@ void testCamSetTarget(void *arg0, void *arg1) {
 }
 
 void testCamControl(s32 arg0, s32 arg1) {
-    extern void fightCamDolly(s32, void *, f32, f32, f32);
     extern void fightCamPan(s32, f32, f32);
     s32 obj = arg0;
-#define B ((Blk_801A8C74 *)padStates)
-
     if (arg1 & 1) {
-        if (!(B->held & 0x10)) {
-            fightCamOrbit(obj, B->stickX, B->stickY);
+        if (!(padStates[0].held & 0x10)) {
+            fightCamOrbit(obj, padStates[0].stickX, padStates[0].stickY);
         } else {
-            fightCamPan(obj, 0.5 * B->stickX, 0.5 * B->stickY);
+            fightCamPan(obj, 0.5 * padStates[0].stickX, 0.5 * padStates[0].stickY);
         }
         if (!(arg1 & 0x10)) {
-            f32 t = B->analogR + B->f58;
-            fightCamDolly(obj, B, 0.0f, (t - B->analogL) - B->f54, t);
+            fightCamDolly(obj, 0.0f, padStates[0].analogR + padStates[1].analogR - padStates[0].analogL - padStates[1].analogL);
         }
     } else {
-        if (!(B->held & 0x10)) {
-            fightCamOrbit(obj, B->subStickX, B->subStickY);
+        if (!(padStates[0].held & 0x10)) {
+            fightCamOrbit(obj, padStates[0].subStickX, padStates[0].subStickY);
         } else {
-            fightCamPan(obj, 0.5 * B->subStickX, 0.5 * B->subStickY);
+            fightCamPan(obj, 0.5 * padStates[0].subStickX, 0.5 * padStates[0].subStickY);
         }
         if (!(arg1 & 0x10)) {
-            f32 t = B->analogR + B->f58;
-            fightCamDolly(obj, B, 0.0f, (t - B->analogL) - B->f54, t);
+            fightCamDolly(obj, 0.0f, padStates[0].analogR + padStates[1].analogR - padStates[0].analogL - padStates[1].analogL);
         }
     }
-#undef B
 }
 
 

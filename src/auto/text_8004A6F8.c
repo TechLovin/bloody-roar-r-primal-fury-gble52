@@ -53,14 +53,6 @@ typedef struct BRCtx {
     s32 pad;
     s16 action, allDisplay, block, inputDisplay, quickRecovery, airRecovery, counterHit, beastorize, evadeThrows, risingAttack, gaugeRecovery;
 } BRCtx;
-typedef struct BRPad {
-    u8 pad0[0x20];
-    s32 repeat;
-    s32 held;
-    s32 pressed;
-    u8 pad2c[0xc];
-    s32 err;
-} BRPad;
 typedef struct SelectSource {
     u8 pad_0[0x18];
     u32 *chars;
@@ -95,7 +87,6 @@ typedef struct {
 #define va_start_(ap, fmt) __builtin_va_info(&ap)
 
 typedef struct A4C328 { u8 p0[2]; u8 state; u8 locked; u8 cursorKind; u8 f5; u8 itemCount; u8 cursor; u8 p8[8]; void *arg; u8 p14[8]; s32 step; s32 f20; s32 f24; s32 f28; } A4C328;
-typedef struct B4C328 { u8 p0[0x20]; s32 repeat; s32 held; s32 pressed; u8 p2C[0xC]; s32 err; s32 f3C; } B4C328;
 
 /* objalloc.h */
 typedef struct ObjAllocData4A748 { u32 flags; void *freehead; u32 used; u32 free; u32 peak; } ObjAllocData4A748;
@@ -126,14 +117,14 @@ s32 pauseDebugInit(void) {
     return 0;
 }
 
-s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
+s16 pauseDebugUpdate(void *arg0, PadInput *b) {
     A4C328 *a = arg0;
     u32 t;
     switch (a->step) {
     case 0:
         a->f20 = 0;
         a->f24 = -1;
-        dbgMenuInit(a, (void *)pauseDebugItem, 6);
+        dbgMenuInit((DbgMenu *) a, (void *)pauseDebugItem, 6);
         a->f5 = 1;
         a->arg = a;
         a->step++;
@@ -146,10 +137,10 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
                 pauseState[2] = 0;
                 a->cursor = 1;
                 a->state = 0;
-                if (((B4C328 *)padStates)[1].pressed & 0x1000) {
+                if (padStates[1].pressed & 0x1000) {
                     a->f24 = 1;
                 }
-                if (((B4C328 *)padStates)[0].pressed & 0x1000) {
+                if (padStates[0].pressed & 0x1000) {
                     a->f24 = 0;
                 }
                 if (b->err < 0) {
@@ -159,15 +150,14 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
             pauseState[0] = pauseState[1] ^ pauseState[2];
         } else if (pauseState[1] > 0) {
             if (a->f24 >= 0) {
-                B4C328 *pads = (B4C328 *)padStates;
-                b->pressed = pads[a->f24].pressed;
-                b->repeat = pads[a->f24].repeat;
-                b->held = pads[a->f24].held;
+                b->pressed = padStates[a->f24].pressed;
+                b->repeat = padStates[a->f24].repeat;
+                b->held = padStates[a->f24].held;
             }
             pauseState[2] = 0;
             if (a->state != 0xF8) {
                 if (!(b->held & 0x60)) {
-                    dbgMenuRun((ObjA3 *) a);
+                    dbgMenuRun((DbgMenu *) a);
                 }
                 t = b->pressed & 0x1000;
                 if (t != 0 && (b->held & 0x10)) {
@@ -273,7 +263,7 @@ s32 pauseScreenTask(u8 *arg0, u32 arg1) {
     switch (*(s32 *)(arg0 + 0x1C)) {
     case 0:
         *(s32 *)(arg0 + 0x20) = 0;
-        dbgMenuInit(arg0, (void *) ((s32)pauseScreenItem), 6);
+        dbgMenuInit((DbgMenu *) arg0, (void *) ((s32)pauseScreenItem), 6);
         arg0[5] = 1;
         *(void **)(arg0 + 0x10) = arg0;
         *(s16 *)(arg0 + 0x24) = *(s32 *)(videoConfig + 0);
@@ -480,7 +470,7 @@ s32 pauseGameTask(u8 *arg0, u32 arg1) {
     switch (*(s32 *)(arg0 + 0x1C)) {
     case 0:
         *(s32 *)(arg0 + 0x20) = 0;
-        dbgMenuInit(arg0, (void *) ((s32)pauseGameItem), 0xD);
+        dbgMenuInit((DbgMenu *) arg0, (void *) ((s32)pauseGameItem), 0xD);
         arg0[5] = 1;
         *(void **)(arg0 + 0x10) = arg0;
         *(s16 *)(arg0 + 0x24) = dbgOptions[0x17];
@@ -739,12 +729,11 @@ s32 pauseGameItem(s16 *p, u16 arg1) {
     return 0;
 }
 
-typedef struct Fn4C014Pad { u8 pad[0x20]; u32 repeat; u32 pad24; u32 pressed; } Fn4C014Pad;
 typedef struct Fn4C014 {
     s32 state;
     s32 f4;
     u8 *f8;
-    Fn4C014Pad *pad;
+    PadInput *pad;
     s16 sel;
 } Fn4C014;
 s32 pausePadConfigTask(Fn8004BEF4Obj *arg0, u32 arg1) {
@@ -873,10 +862,10 @@ s32 pauseMenuInit(void) {
     return 0;
 }
 
-s16 pauseMenuUpdate(A4C328 *a, B4C328 *b) {
+s16 pauseMenuUpdate(A4C328 *a, PadInput *b) {
     extern void pausePadConfigTask(void);
     extern void pauseQuitTask(void);
-    ObjA3 *menu = (ObjA3 *)a;
+    DbgMenu *menu = (DbgMenu *)a;
 
     switch (a->step) {
     case 0:
@@ -898,10 +887,10 @@ s16 pauseMenuUpdate(A4C328 *a, B4C328 *b) {
                 a->state = 0;
                 bgmSetVolume(0);
                 *(u8 **)((char *)pauseState + 0x10) = padSetConfig((u8 *)1);
-                if (((B4C328 *)padStates)[1].pressed & 0x1000) {
+                if (padStates[1].pressed & 0x1000) {
                     a->f28 = 1;
                 }
-                if (((B4C328 *)padStates)[0].pressed & 0x1000) {
+                if (padStates[0].pressed & 0x1000) {
                     a->f28 = 0;
                 }
                 if (b->err < 0) {
@@ -911,10 +900,9 @@ s16 pauseMenuUpdate(A4C328 *a, B4C328 *b) {
             pauseState[0] = pauseState[1] ^ pauseState[2];
         } else if (pauseState[1] > 0) {
             if (a->f28 >= 0) {
-                B4C328 *pads = (B4C328 *)padStates;
-                b->pressed = pads[a->f28].pressed;
-                b->repeat = pads[a->f28].repeat;
-                b->held = pads[a->f28].held;
+                b->pressed = padStates[a->f28].pressed;
+                b->repeat = padStates[a->f28].repeat;
+                b->held = padStates[a->f28].held;
             }
             pauseState[2] = 0;
             if (a->state == 0xF9) {
@@ -1086,10 +1074,10 @@ s32 trainingMenuInit(void) {
     return 0;
 }
 
-s16 trainingMenuUpdate(BRCtx *a0, BRPad *a1)
+s16 trainingMenuUpdate(BRCtx *a0, PadInput *a1)
 {
     extern void trainingMenuItem(void);
-    ObjA3 *menu = (ObjA3 *)a0;
+    DbgMenu *menu = (DbgMenu *)a0;
 
     switch (a0->step) {
     case 0:
@@ -1124,10 +1112,10 @@ s16 trainingMenuUpdate(BRCtx *a0, BRPad *a1)
                 a0->state = 0;
                 bgmSetVolume(0);
                 *(u8 **)((char *)pauseState + 0x10) = padSetConfig((u8 *)1);
-                if (((B4C328 *)padStates)[1].pressed & 0x1000) {
+                if (padStates[1].pressed & 0x1000) {
                     a0->pad = 1;
                 }
-                if (((B4C328 *)padStates)[0].pressed & 0x1000) {
+                if (padStates[0].pressed & 0x1000) {
                     a0->pad = 0;
                 }
                 if (a1->err < 0) {
@@ -1137,10 +1125,9 @@ s16 trainingMenuUpdate(BRCtx *a0, BRPad *a1)
             pauseState[0] = pauseState[1] ^ pauseState[2];
         } else if (pauseState[1] > 0) {
             if (a0->pad >= 0) {
-                B4C328 *pads = (B4C328 *)padStates;
-                a1->pressed = pads[a0->pad].pressed;
-                a1->repeat = pads[a0->pad].repeat;
-                a1->held = pads[a0->pad].held;
+                a1->pressed = padStates[a0->pad].pressed;
+                a1->repeat = padStates[a0->pad].repeat;
+                a1->held = padStates[a0->pad].held;
             }
             pauseState[2] = 0;
             if (a0->state == 0xF9) {
@@ -2392,11 +2379,8 @@ static inline void SelectJoinPlayers(Fn50F90Obj *obj) {
     }
 }
 
-typedef struct PadEnt_800512BC { u32 repeat; u32 held; u32 pressed; u8 padC[0x34]; } PadEnt_800512BC;
-typedef struct PadTable_800512BC { u8 pad0[0x20]; PadEnt_800512BC pads[4]; } PadTable_800512BC;
 
 s32 dbgSelectUpdate(Fn50F90Obj *obj, s32 arg1) {
-    PadEnt_800512BC *pads;
     s32 i;
     s32 cnt;
     s32 done;
@@ -2426,12 +2410,11 @@ s32 dbgSelectUpdate(Fn50F90Obj *obj, s32 arg1) {
         }
         break;
     case 1:
-        pads = ((PadTable_800512BC *)padStates)->pads;
-        if (pads[obj->decider].repeat & 0x10008) {
+        if (padStates[obj->decider].repeat & 0x10008) {
             sndRequest(0x300, 0, 0x7F00, 0);
             obj->stage--;
         }
-        if (pads[obj->decider].repeat & 0x20004) {
+        if (padStates[obj->decider].repeat & 0x20004) {
             sndRequest(0x300, 0, 0x7F00, 0);
             obj->stage++;
         }

@@ -67,23 +67,8 @@ static u8 put_dlist[0x30] = { 0x80, 0x00, 0x04, 0x00, 0x00, 0x01, 0x01, 0x02, 0x
 extern TevColor915 lbl_801FEAF0;
 extern char lbl_801FEAF4;
 typedef struct Obj94B6C {
-    u8 pad0[5];
-    u8 f5;
-    u8 pad6[0x10 - 6];
-    void *f10;
-    u8 pad14[0x21 - 0x14];
-    u8 f21;
-    u8 pad22[0x2C - 0x22];
-    void *f2C;
-    u8 pad30[0x3D - 0x30];
-    u8 f3D;
-    u8 pad3E[0x48 - 0x3E];
-    void *f48;
-    u8 pad4C[0x59 - 0x4C];
-    u8 f59;
-    u8 pad5A[0x64 - 0x5A];
-    void *f64;
-    u8 pad68[0xA8 - 0x68];
+    DbgMenu menus[4]; /* model, motion, texture, texture animation */
+    u8 pad70[0xA8 - 0x70];
     s32 fA8;
     s32 fAC;
     HSD_JObj *jobj;
@@ -1379,16 +1364,16 @@ void viewMenuUpdate(HSD_GObj *gobj) {
     }
     switch (*(s16 *)(obj + 0xBC)) {
     case 1:
-        dbgMenuRun((ObjA3 *)obj);
+        dbgMenuRun(&((Obj94B6C *) obj)->menus[0]);
         break;
     case 2:
-        dbgMenuRun((ObjA3 *)(obj + 0x1C));
+        dbgMenuRun(&((Obj94B6C *) obj)->menus[1]);
         break;
     case 3:
-        dbgMenuRun((ObjA3 *)(obj + 0x38));
+        dbgMenuRun(&((Obj94B6C *) obj)->menus[2]);
         break;
     case 4:
-        dbgMenuRun((ObjA3 *)(obj + 0x54));
+        dbgMenuRun(&((Obj94B6C *) obj)->menus[3]);
         break;
     case 5:
         if (modelGetCount() == 0) {
@@ -1472,18 +1457,18 @@ void viewMenuCreate(void) {
     }
     p->fAC = 0;
     p->jobj = 0;
-    dbgMenuInit(p, viewMenuModel, 6);
-    p->f5 = 1;
-    p->f10 = p;
-    dbgMenuInit((u8 *)p + 0x1C, viewMenuMotion, 6);
-    p->f21 = 1;
-    p->f2C = p;
-    dbgMenuInit((u8 *)p + 0x38, viewMenuTexture, 1);
-    p->f3D = 1;
-    p->f48 = p;
-    dbgMenuInit((u8 *)p + 0x54, viewMenuTxg, 4);
-    p->f59 = 1;
-    p->f64 = p;
+    dbgMenuInit(&p->menus[0], viewMenuModel, 6);
+    p->menus[0].moveKind = 1;
+    p->menus[0].arg = p;
+    dbgMenuInit(&p->menus[1], viewMenuMotion, 6);
+    p->menus[1].moveKind = 1;
+    p->menus[1].arg = p;
+    dbgMenuInit(&p->menus[2], viewMenuTexture, 1);
+    p->menus[2].moveKind = 1;
+    p->menus[2].arg = p;
+    dbgMenuInit(&p->menus[3], viewMenuTxg, 4);
+    p->menus[3].moveKind = 1;
+    p->menus[3].arg = p;
     p->modelNo = 0;
     p->bone = -1;
     p->axis = 0;
@@ -1895,7 +1880,7 @@ s32 viewRun(s32 arg0) {
         sysWork.padCount = HSD_PadGetRawQueueCount();
         while (sysWork.padCount != 0) {
             padUpdate();
-            if (pauseUpdate((u32 *)&padAll) < 0) {
+            if (pauseUpdate(&padAll) < 0) {
                 taskSendAll(1);
                 sysWork.result = -1;
             }
@@ -1908,7 +1893,7 @@ s32 viewRun(s32 arg0) {
         fileUpdate(0);
         sysWork.padCount = 0;
         padUpdate();
-        if (pauseUpdate((u32 *)&padAll) < 0) {
+        if (pauseUpdate(&padAll) < 0) {
             taskSendAll(1);
             sysWork.result = -1;
         }
@@ -1963,7 +1948,7 @@ s32 fightTestRun(u32 arg0) {
             sysWork.padCount = HSD_PadGetRawQueueCount();
             while (sysWork.padCount != 0) {
                 padUpdate();
-                if (pauseUpdate((u32 *)&padAll) < 0) {
+                if (pauseUpdate(&padAll) < 0) {
                     taskSendAll(1);
                     sysWork.result = -1;
                 }
@@ -1977,7 +1962,7 @@ s32 fightTestRun(u32 arg0) {
             frameRender();
             sysWork.padCount = 0;
             padUpdate();
-            if (pauseUpdate((u32 *)&padAll) < 0) {
+            if (pauseUpdate(&padAll) < 0) {
                 taskSendAll(1);
                 sysWork.result = -1;
             }
@@ -1994,7 +1979,7 @@ s32 fightTestRun(u32 arg0) {
             sysWork.padCount = HSD_PadGetRawQueueCount();
             while (sysWork.padCount != 0) {
                 padUpdate();
-                if (pauseUpdate((u32 *)&padAll) < 0) {
+                if (pauseUpdate(&padAll) < 0) {
                     taskSendAll(1);
                     sysWork.result = -1;
                 }
@@ -2007,7 +1992,7 @@ s32 fightTestRun(u32 arg0) {
             fileUpdate(0);
             sysWork.padCount = 0;
             padUpdate();
-            if (pauseUpdate((u32 *)&padAll) < 0) {
+            if (pauseUpdate(&padAll) < 0) {
                 taskSendAll(1);
                 sysWork.result = -1;
             }

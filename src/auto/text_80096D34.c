@@ -3342,7 +3342,7 @@ s32 testNormal(void) {
         testFrameWait();
         sysCheckReset();
         padUpdate();
-        if (pauseUpdate((u32 *)&padAll) < 0) {
+        if (pauseUpdate(&padAll) < 0) {
             *st = -1;
         }
         taskRunLists(0, 5);
@@ -3360,7 +3360,7 @@ s32 testNormal(void) {
         *cnt = HSD_PadGetRawQueueCount();
         while (*cnt != 0) {
             padUpdate();
-            if (pauseUpdate((u32 *)&padAll) < 0) {
+            if (pauseUpdate(&padAll) < 0) {
                 *st = -1;
             }
             taskRunLists(0, 5);
@@ -3484,7 +3484,7 @@ s32 testGame(void) {
         *(cnt += 0xF) = 0;
         fn_800BBB48(0);
         padUpdate();
-        if (pauseUpdate((u32 *)&padAll) < 0) {
+        if (pauseUpdate(&padAll) < 0) {
             *state = -1;
         }
         taskRunLists(0, 5);
@@ -3496,7 +3496,7 @@ s32 testGame(void) {
         while (*cnt != 0) {
             fn_800BBB48(0);
             padUpdate();
-            if (pauseUpdate((u32 *)&padAll) < 0) {
+            if (pauseUpdate(&padAll) < 0) {
                 *state = -1;
             }
             taskRunLists(0, 5);
@@ -3576,7 +3576,7 @@ s32 testTxgViewer(void) {
         testFrameWait();
         sysCheckReset();
         padUpdate();
-        if (pauseUpdate((u32 *)&padAll) < 0) {
+        if (pauseUpdate(&padAll) < 0) {
             *st = -1;
         }
         taskRunLists(0, 5);
@@ -3587,7 +3587,7 @@ s32 testTxgViewer(void) {
         *cnt = HSD_PadGetRawQueueCount();
         while (*cnt != 0) {
             padUpdate();
-            if (pauseUpdate((u32 *)&padAll) < 0) {
+            if (pauseUpdate(&padAll) < 0) {
                 *st = -1;
             }
             taskRunLists(0, 5);
@@ -3641,7 +3641,7 @@ s32 testMemoryCard(void) {
         testFrameWait();
         sysCheckReset();
         padUpdate();
-        if (pauseUpdate((u32 *)&padAll) < 0) {
+        if (pauseUpdate(&padAll) < 0) {
             *st = -1;
         }
         taskRunLists(0, 5);
@@ -3651,7 +3651,7 @@ s32 testMemoryCard(void) {
         *cnt = HSD_PadGetRawQueueCount();
         while (*cnt != 0) {
             padUpdate();
-            if (pauseUpdate((u32 *)&padAll) < 0) {
+            if (pauseUpdate(&padAll) < 0) {
                 *st = -1;
             }
             taskRunLists(0, 5);
@@ -3703,7 +3703,7 @@ s32 testMovie(void) {
         frameWait();
         sysWork.padCount = 0;
         padUpdate();
-        if (pauseUpdate((u32 *)&padAll) < 0) {
+        if (pauseUpdate(&padAll) < 0) {
             *st = -1;
         }
         taskRunLists(0, 5);
@@ -4644,7 +4644,7 @@ s32 testFaceEdit(void) {
         *cnt = 0;
         fn_800BBB48(1);
         padUpdate();
-        if (pauseUpdate((u32 *)&padAll) < 0) {
+        if (pauseUpdate(&padAll) < 0) {
             *st = -1;
         }
         taskRunLists(0, 5);
@@ -4656,7 +4656,7 @@ s32 testFaceEdit(void) {
         while (*cnt != 0) {
             fn_800BBB48(1);
             padUpdate();
-            if (pauseUpdate((u32 *)&padAll) < 0) {
+            if (pauseUpdate(&padAll) < 0) {
                 *st = -1;
             }
             taskRunLists(0, 5);
@@ -4841,7 +4841,7 @@ s32 testSeqEdit(void) {
         *cnt = 0;
         fn_800BBB48(1);
         padUpdate();
-        if (pauseUpdate((u32 *)&padAll) < 0) {
+        if (pauseUpdate(&padAll) < 0) {
             *st = -1;
         }
         taskRunLists(0, 5);
@@ -4853,7 +4853,7 @@ s32 testSeqEdit(void) {
         while (*cnt != 0) {
             fn_800BBB48(1);
             padUpdate();
-            if (pauseUpdate((u32 *)&padAll) < 0) {
+            if (pauseUpdate(&padAll) < 0) {
                 *st = -1;
             }
             taskRunLists(0, 5);

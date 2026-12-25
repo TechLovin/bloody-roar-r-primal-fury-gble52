@@ -47,7 +47,7 @@ s32 menuTestRun() {
         neg = -1;
         while ((u32)*cnt != 0) {
             padUpdate();
-            if (pauseUpdate((u32 *)&padAll) < 0) {
+            if (pauseUpdate(&padAll) < 0) {
                 taskSendAll(1);
                 *res = neg;
             }
@@ -59,7 +59,7 @@ s32 menuTestRun() {
         frameWait();
         *cnt = 0;
         padUpdate();
-        if (pauseUpdate((u32 *)&padAll) < 0) {
+        if (pauseUpdate(&padAll) < 0) {
             taskSendAll(1);
             *res = -1;
         }

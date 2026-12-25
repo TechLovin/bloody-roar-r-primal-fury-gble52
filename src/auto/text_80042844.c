@@ -198,16 +198,6 @@ void fightCamDolly(s32 arg0, f32 farg0, f32 farg1) {
     }
 }
 
-typedef struct CamPad {
-    u8 pad0[0xC];
-    f32 stickX; f32 stickY;
-    f32 triggerL; f32 triggerR;
-    u8 pad1C[8];
-    u32 buttons;
-    u8 pad28[0x18];
-} CamPad;
-
-#define CAM_PADS ((CamPad *)padStates)
 
 static inline void camGetDir(Camera430E8 *cam, CamVec *dir) {
     PSVECSubtract((Vec *) ((s32)&cam->at), (Vec *) &cam->eye, (Vec *) dir);
@@ -310,14 +300,14 @@ static inline void camPan(Camera430E8 *cam, f32 x, f32 y) {
 void fightCamDebugMove(Camera430E8 *cam) {
 
     if (!(cam->flags & 0x20)) {
-        camZoom(cam, CAM_PADS[1].stickY);
+        camZoom(cam, padStates[1].subStickY);
     } else {
         f32 x, y;
         u32 buttons;
-        fightCamOrbit((s32)cam, CAM_PADS[1].stickX, CAM_PADS[1].stickY);
-        camDolly(cam, CAM_PADS[1].triggerR - CAM_PADS[1].triggerL);
+        fightCamOrbit((s32)cam, padStates[1].subStickX, padStates[1].subStickY);
+        camDolly(cam, padStates[1].analogR - padStates[1].analogL);
         y = x = 0.0f;
-        buttons = CAM_PADS[1].buttons;
+        buttons = padStates[1].held;
         if (buttons & 8) y += 0.5;
         if (buttons & 4) y -= 0.5;
         if (buttons & 1) x -= 0.5;
@@ -327,10 +317,10 @@ void fightCamDebugMove(Camera430E8 *cam) {
     {
         f32 x, y;
         u32 buttons;
-        fightCamOrbit((s32)cam, CAM_PADS[0].stickX, CAM_PADS[0].stickY);
-        camDolly(cam, CAM_PADS[0].triggerR - CAM_PADS[0].triggerL);
+        fightCamOrbit((s32)cam, padStates[0].subStickX, padStates[0].subStickY);
+        camDolly(cam, padStates[0].analogR - padStates[0].analogL);
         y = x = 0.0f;
-        buttons = CAM_PADS[0].buttons;
+        buttons = padStates[0].held;
         if (buttons & 8) y += 0.5;
         if (buttons & 4) y -= 0.5;
         if (buttons & 1) x -= 0.5;

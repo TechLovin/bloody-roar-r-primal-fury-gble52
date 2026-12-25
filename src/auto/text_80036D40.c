@@ -937,7 +937,7 @@ s32 dbgPadMenuItem(u8 *arg0, u16 arg1) {
     case 0x1FF:
         dbgPrintf(&lbl_801FE06C);
         for (i = 0; i < 4; i++) {
-            dbgPrintPad((char *)padStates + (i << 6));
+            dbgPrintPad(&padStates[i]);
             p = HSD_PadCopyStatus + (u8)i * 0x44;
             e = p[0x18];
             a = p[0x1A];

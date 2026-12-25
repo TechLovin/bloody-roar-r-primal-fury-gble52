@@ -617,10 +617,12 @@ cpuDebugMenu	84	range	f84	cpuDebugMenuRun stores the range table
 dbgMenu	2	state	b2/f2	the menu function counts it up from 0 after its setup
 dbgMenu	3	locked	f3/p3	input is only read while it is 0
 dbgMenu	4	cursorKind	b4/f4	switch that draws the cursor; 0xFF draws none
+dbgMenu	5	moveKind	b5/f5/pad5	dbgMenuMove: which directions move the cursor, 0 up and down, 2 left and right
 dbgMenu	6	itemCount	f6/p6	the drawing loop runs from 1 to it
 dbgMenu	7	cursor	b7/f7	number of the selected item
 dbgMenu	8	drawItem	f8	called with the argument and the item number
 dbgMenu	10	arg	f10/w10	first argument of drawItem
+dbgMenu	18	pad	-	dbgMenuMove reads it in place of padAll
 dbgText	0	flags	a	dbgTextInit clears it; not read
 dbgText	8	count	c	number of entries; the printf functions stop at max - 1
 dbgText	C	max	d	dbgTextInit allocates this many entries
@@ -1090,14 +1092,14 @@ padMenu	46	lrMax	h46	item LR_MAX, padConfig + 0x1A
 padMenu	48	lrMin	h48	item LR_MIN, padConfig + 0x1B
 padMenu	4A	lrScale	h4A	item LR_SCALE, padConfig + 0x1C
 padMenu	4C	crossDir	h4C	item CROSS_DIR, padConfig + 0x1D
-padState	4	stickX	f4	same offset as in the other views
-padState	8	stickY	f8	same offset as in the other views
-padState	C	subStickX	fC	same offset as in the other views
-padState	10	subStickY	f10	same offset as in the other views
-padState	14	analogL	f14/unk14	same offset as in the other views
-padState	18	analogR	f18/unk18	same offset as in the other views
+padState	4	stickX	f4	dbgPrintPad prints the pair; padUpdate copies nml_stickX
+padState	8	stickY	f8	padUpdate copies nml_stickY
+padState	C	subStickX	fC	padUpdate copies nml_subStickX
+padState	10	subStickY	f10	padUpdate copies nml_subStickY
+padState	14	analogL	f14/unk14	padUpdate copies nml_analogL
+padState	18	analogR	f18/unk18	padUpdate copies nml_analogR
 padState	20	repeat	f20/unk0/unk20/w20	padUpdate copies the pad's repeat
-padState	24	held	f24/unk24/unk4/w24	same offset as in the other views
+padState	24	held	f24/unk24/unk4/w24	padUpdate copies button; the triggers are added as 0x40 and 0x20
 padState	28	pressed	f28/unk28/unk8/w28	padUpdate copies the pad's trigger
 padState	2C	released	f2C	padUpdate copies the pad's release
 padState	38	err	f38/w38	padUpdate: getPadError, below 0 when the controller is missing

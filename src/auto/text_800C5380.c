@@ -54,7 +54,6 @@ static inline void fl_push(s32 **head, s32 *n) {
 typedef struct C91Item { u32 flags; u8 pad4[0x34]; void *arg; void (*func)(void *); } C91Item;
 typedef struct C91Node { C91Item *item; void *unk4; struct C91Node *next; } C91Node;
 typedef struct C91List { u8 pad0[0xC]; C91Node *head; s32 count; s32 cur; } C91List;
-typedef struct C91Glob { u8 pad[0x20]; u32 repeat; u32 held; } C91Glob;
 extern char lbl_8019A830[];
 typedef struct V3C5500 { f32 x, y, z; } V3C5500;
 
@@ -456,7 +455,7 @@ s32 fxViewRun() {
         neg = -1;
         while ((u32)*cnt != 0) {
             padUpdate();
-            if (pauseUpdate((u32 *)&padAll) < 0) {
+            if (pauseUpdate(&padAll) < 0) {
                 taskSendAll(1);
                 *res = neg;
             }
@@ -468,7 +467,7 @@ s32 fxViewRun() {
         frameWait();
         *cnt = 0;
         padUpdate();
-        if (pauseUpdate((u32 *)&padAll) < 0) {
+        if (pauseUpdate(&padAll) < 0) {
             taskSendAll(1);
             *res = -1;
         }
@@ -1916,16 +1915,16 @@ void fxViewControlUpdate(HSD_GObj *gobj) {
     C91Item *it;
     s32 i;
     if (list->count != 0) {
-        if (((C91Glob *)padStates)->held & 0x400) {
-            if (((C91Glob *)padStates)->repeat & 8) {
+        if (padStates[0].held & 0x400) {
+            if (padStates[0].repeat & 8) {
                 i = 0;
                 for (n = list->head; (u32)n->item != 1; n = n->next) {
                     if (n->item->flags & 1) list->cur = i;
                     i++;
                 }
             } else {
-                if (((C91Glob *)padStates)->repeat & 1) list->cur--;
-                if (((C91Glob *)padStates)->repeat & 2) list->cur++;
+                if (padStates[0].repeat & 1) list->cur--;
+                if (padStates[0].repeat & 2) list->cur++;
                 if (list->cur < 0) list->cur = list->count - 1;
                 if (list->cur >= list->count) list->cur = 0;
             }
@@ -1943,7 +1942,7 @@ void fxViewControlUpdate(HSD_GObj *gobj) {
         it = n->item;
         dbgMoveTo(0x14, 0xC);
         dbgPrintf(lbl_8019A830, (char *)it + 0x10, (char *)it + 0x30);
-        if (!(((C91Glob *)padStates)->held & 0x400)) {
+        if (!(padStates[0].held & 0x400)) {
             it->func(it->arg);
         }
     }
