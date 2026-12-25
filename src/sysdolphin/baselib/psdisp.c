@@ -386,15 +386,6 @@ static inline f32 fabsf(f32 x) {
     return x;
 }
 
-static inline f32 squareLength(f32 x, f32 y, f32 z) {
-    f32 sum;
-    x *= x;
-    y *= y;
-    z *= z;
-    sum = x + y + z;
-    return sum;
-}
-
 static inline void setCurrentMtx(s32 id) {
     if (psCurrentMtx != id) {
         psCurrentMtx = id;
@@ -896,6 +887,7 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
                         u = 1.0f - u;
                     }
                     v = vtx[1];
+                    vtx += 2;
                     a = 255.0f - v * fade;
                     alpha = a;
                     if ((s32) a < 0) {
@@ -908,7 +900,6 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
                     if (p->kind & 0x80000) {
                         v = 1.0f - v;
                     }
-                    vtx += 2;
                     GXPosition3f32(ax * fx + x + bx * fy, ay * fx + y + by * fy, z);
                     GXColor4u8(color.r, color.g, color.b, alpha);
                     if (p->kind & 0x400) {
@@ -965,11 +956,11 @@ static inline void dispFormAppSRT(HSD_Particle *p, u32 *form) {
                     u = 1.0f - u;
                 }
                 v = vtx[1];
+                vtx += 2;
                 fy = 2.0f * (v - 0.5f);
                 if (p->kind & 0x80000) {
                     v = 1.0f - v;
                 }
-                vtx += 2;
                 GXPosition3f32(ax * fx + x + bx * fy, ay * fx + y + by * fy, z);
                 if (p->kind & 0x400) {
                     GXTexCoord2f32(u, v);
@@ -991,10 +982,10 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
     z = p->pos.z;
     if (form != NULL) {
         ax = viewInv[0][0] * p->size;
-        ay = viewInv[1][0] * p->size;
-        az = viewInv[2][0] * p->size;
                   bx = -viewInv[0][1] * p->size;
+        ay = viewInv[1][0] * p->size;
           by = -viewInv[1][1] * p->size;
+        az = viewInv[2][0] * p->size;
           bz = -viewInv[2][1] * p->size;
     } else {
         ax = lbl_80200094 * p->size;
@@ -1059,18 +1050,18 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
             axis.y = az * bx - ax * bz;
             axis.z = ax * by - ay * bx;
             PSMTXRotAxisRad(rot, &axis, angle);
-            a.x = rot[0][0] * ax + rot[0][1] * ay + rot[0][2] * az;
-            a.y = rot[1][0] * ax + rot[1][1] * ay + rot[1][2] * az;
-            a.z = rot[2][0] * ax + rot[2][1] * ay + rot[2][2] * az;
-            b.x = rot[0][0] * bx + rot[0][1] * by + rot[0][2] * bz;
-            b.y = rot[1][0] * bx + rot[1][1] * by + rot[1][2] * bz;
-            b.z = rot[2][0] * bx + rot[2][1] * by + rot[2][2] * bz;
-            ax = a.x;
-            ay = a.y;
-            az = a.z;
-            bx = b.x;
-            by = b.y;
-            bz = b.z;
+            a.x = ax;
+            a.y = ay;
+            a.z = az;
+            b.x = bx;
+            b.y = by;
+            b.z = bz;
+            bx = rot[0][0] * b.x + rot[0][1] * b.y + rot[0][2] * b.z;
+            by = rot[1][0] * b.x + rot[1][1] * b.y + rot[1][2] * b.z;
+            bz = rot[2][0] * b.x + rot[2][1] * b.y + rot[2][2] * b.z;
+            ax = rot[0][0] * a.x + rot[0][1] * a.y + rot[0][2] * a.z;
+            ay = rot[1][0] * a.x + rot[1][1] * a.y + rot[1][2] * a.z;
+            az = rot[2][0] * a.x + rot[2][1] * a.y + rot[2][2] * a.z;
 
 
     }
@@ -1123,7 +1114,17 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
                 if (fabsf(len) < 1.17549435e-38f) {
                     return;
                 }
-                len = sqrtf(squareLength(x - lx, y - ly, z - lz)) / len;
+                {
+                    Vec diff;
+
+                    diff.x = x - lx;
+                    diff.y = y - ly;
+                    diff.z = z - lz;
+                    diff.x *= diff.x;
+                    diff.y *= diff.y;
+                    diff.z *= diff.z;
+                    len = sqrtf(diff.x + diff.y + diff.z) / len;
+                }
               if (len < 1.0f) {
                   len = 1.0f;
               }
@@ -1154,6 +1155,7 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
                           u = 1.0f - u;
                       }
                       v = vtx[1];
+                      vtx += 2;
                       a = 255.0f - v * fade;
                       alpha = a;
                       if ((s32) a < 0) {
@@ -1166,7 +1168,6 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
                       if (p->kind & 0x80000) {
                           v = 1.0f - v;
                       }
-                      vtx += 2;
                                             GXPosition3f32(ax * fx + x + bx * fy, ay * fx + y + by * fy, az * fx + z + bz * fy);
                       GXColor4u8(color.r, color.g, color.b, alpha);
                     if (p->kind & 0x400) {
@@ -1223,11 +1224,11 @@ static inline void dispForm(HSD_Particle *p, u32 *form) {
                     u = 1.0f - u;
                 }
                 v = vtx[1];
+                vtx += 2;
                 fy = 2.0f * (v - 0.5f);
                 if (p->kind & 0x80000) {
                     v = 1.0f - v;
                 }
-                vtx += 2;
                 GXPosition3f32(ax * fx + x + bx * fy, ay * fx + y + by * fy, az * fx + z + bz * fy);
                                   if (p->kind & 0x400) {
                       GXTexCoord2f32(u, v);
