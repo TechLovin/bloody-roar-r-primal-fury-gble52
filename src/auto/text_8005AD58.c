@@ -407,7 +407,7 @@ s32 fn_8005B840(s32 arg0) {
     extern void fn_8000D294(s32);
     extern void fn_8000EDFC(s32, s32);
     extern void fn_800A3C58(s32, s32);
-    extern void fn_800A3EA8(void);
+    extern void drawExit(void);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void HSD_GObj_RunProcs(void);
 
@@ -448,7 +448,7 @@ s32 fn_8005B840(s32 arg0) {
     taskRunAll();
     frameLoopEnd();
     frameExit();
-    fn_800A3EA8();
+    drawExit();
     fn_8000EDFC(0xFF, 0x10000);
     return ((SysWork *)lbl_801A8D78)->result;
 }
@@ -592,7 +592,7 @@ s32 fn_8005BEE8(s32 arg0) {
     extern void frameLoopEnd(void);
     extern void frameExit(void);
     extern void fn_8000AD30(void);
-    extern void fn_800A3EA8(void);
+    extern void drawExit(void);
     extern void fn_800C9A6C(void);
     extern void fn_8000EDFC(s32, s32);
     s32 *p;
@@ -642,7 +642,7 @@ s32 fn_8005BEE8(s32 arg0) {
     frameLoopEnd();
     frameExit();
     fn_8000AD30();
-    fn_800A3EA8();
+    drawExit();
     fn_800C9A6C();
     fn_8000EDFC(0xFF, 0x10000);
     return ((SysWork *)lbl_801A8D78)->result;
@@ -672,7 +672,7 @@ s32 fn_8005C084(s32 arg0) {
     extern void frameLoopEnd(void);
     extern void frameExit(void);
     extern void fn_8000AD30(void);
-    extern void fn_800A3EA8(void);
+    extern void drawExit(void);
     extern void fn_800C9A6C(void);
     extern void fn_8000EDFC(s32, s32);
     u8 *g;
@@ -726,7 +726,7 @@ s32 fn_8005C084(s32 arg0) {
     frameLoopEnd();
     frameExit();
     fn_8000AD30();
-    fn_800A3EA8();
+    drawExit();
     fn_800C9A6C();
     fn_8000EDFC(0xFF, 0x10000);
     return ((SysWork *)lbl_801A8D78)->result;

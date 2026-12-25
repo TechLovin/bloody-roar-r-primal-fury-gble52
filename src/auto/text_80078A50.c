@@ -7,7 +7,7 @@ extern void fn_800A711C(u8, u8, u8);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
 extern void fn_800A6CD8(s32, s32);
-extern void fn_800A6050(s32);
+extern void spriteCurSetColor(s32);
 extern void *memcpy(void *, const void *, u32);
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
@@ -17,9 +17,9 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 typedef struct D8A4_Sub { u8 pad0[0x28]; u32 unk28; } D8A4_Sub;
 typedef struct D8A4_Obj { u8 pad0[4]; s32 unk4; u8 pad8[0x24]; D8A4_Sub *unk2C; u8 pad30[0x18]; u32 unk48; u8 pad4C[0x8C]; u32 unkD8; u8 padDC[4]; u32 unkE0, unkE4, unkE8, unkEC; u8 padF0[0x58]; void *unk148; } D8A4_Obj;
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-void fn_800A5ED8(s32, s32);
-void fn_800A5F34(s16 arg0, s32 arg1);
-void fn_800A5F90(s8 a, s8 b, s8 c);
+void spriteBegin(s32, s32);
+void spriteBeginCentered(s16 arg0, s32 arg1);
+void spriteCurSetTex(s8 a, s8 b, s8 c);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
@@ -312,32 +312,32 @@ static f32 lbl_801AC888[4][2];
 
 /* Sets the whole draw state from a block in the script data. */
 static inline void applyDrawState(u32 *d, u32 indexed) {
-    extern void fn_800A5ED8(u16, s32);
-    extern void fn_800A5F34(u16, s32);
-    extern void fn_800A5F90(u8, u8, u8);
-    extern void fn_800A5FAC(s32);
+    extern void spriteBegin(u16, s32);
+    extern void spriteBeginCentered(u16, s32);
+    extern void spriteCurSetTex(u8, u8, u8);
+    extern void spriteCurSetFlags(s32);
     extern void spriteCurSetPos(s16, s16);
     extern void spriteCurSetSize(s16, s16);
-    extern void fn_800A6050(s32);
-    extern void fn_800A60AC(f32);
-    extern void fn_800A60C0(f32);
-    extern void fn_800A6150(void *);
+    extern void spriteCurSetColor(s32);
+    extern void spriteCurSetScale(f32);
+    extern void spriteCurSetRotZ(f32);
+    extern void spriteCurSetUV(void *);
     extern void spriteCurClear(void);
 
     if (indexed != 0) {
-        fn_800A5F34(d[0], d[1]);
+        spriteBeginCentered(d[0], d[1]);
     } else {
-        fn_800A5ED8(d[0], d[1]);
+        spriteBegin(d[0], d[1]);
     }
-    fn_800A5F90(d[2], d[3], d[4]);
+    spriteCurSetTex(d[2], d[3], d[4]);
     spriteCurSetPos(d[5], d[6]);
     spriteCurSetSize(d[7], d[8]);
-    fn_800A6050(d[9]);
-    fn_800A60AC(((f32 *)d)[10]);
-    fn_800A60C0(((f32 *)d)[11]);
-    fn_800A5FAC(d[12]);
+    spriteCurSetColor(d[9]);
+    spriteCurSetScale(((f32 *)d)[10]);
+    spriteCurSetRotZ(((f32 *)d)[11]);
+    spriteCurSetFlags(d[12]);
     if (d[12] & 0x1000) {
-        fn_800A6150(d + 13);
+        spriteCurSetUV(d + 13);
     }
     spriteCurClear();
 }
@@ -345,26 +345,26 @@ static inline void applyDrawState(u32 *d, u32 indexed) {
 u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, u32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, u32 **, u32 **, u32 *);
-    extern void fn_800A5ED8(s32, s32);
-    extern void fn_800A5F34(s32, s32);
-    extern void fn_800A5F90(s32, s32, s32);
-    extern void fn_800A5FF8(s32);
-    extern void fn_800A5FAC(s32);
-    extern void fn_800A5FDC(s32);
-    extern void fn_800A5FC0(s32);
+    extern void spriteBegin(s32, s32);
+    extern void spriteBeginCentered(s32, s32);
+    extern void spriteCurSetTex(s32, s32, s32);
+    extern void spriteCurSetTexFlags(s32);
+    extern void spriteCurSetFlags(s32);
+    extern void spriteCurFlagsOr(s32);
+    extern void spriteCurFlagsAnd(s32);
     extern void spriteCurSetPos(s32, s32);
-    extern void fn_800A6024(s32);
+    extern void spriteCurSetZ(s32);
     extern void spriteCurSetSize(s32, s32);
-    extern void fn_800A6050(s32);
-    extern void fn_800A6064(s32, s32, s32);
-    extern void fn_800A608C(s32);
-    extern void fn_800A60AC(f32);
-    extern void fn_800A60C0(f32);
-    extern void fn_800A60EC(s32, f32);
-    extern void fn_800A6150(void *);
+    extern void spriteCurSetColor(s32);
+    extern void spriteCurSetRGB(s32, s32, s32);
+    extern void spriteCurSetAlpha(s32);
+    extern void spriteCurSetScale(f32);
+    extern void spriteCurSetRotZ(f32);
+    extern void spriteCurSetRot(s32, f32);
+    extern void spriteCurSetUV(void *);
     extern void spriteCurClear(void);
-    extern void fn_800A5D7C(s32);
-    extern void fn_800A5DA8(void);
+    extern void spriteClearLayer(s32);
+    extern void spriteClearLayers(void);
     extern void fn_800AB298(s32, s32, u32, s32);
     extern void fn_800AB388(void);
     extern void fn_800AAD70(s32);
@@ -377,33 +377,33 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_800A5ED8((u16)a[0], b[0]);
+        spriteBegin((u16)a[0], b[0]);
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_800A5F34((u16)a[0], b[0]);
+        spriteBeginCentered((u16)a[0], b[0]);
         break;
     case 2:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(u32 **)(a1 + 0x5C);
-        fn_800A5F90((u8)a[0], (u8)b[0], (u8)t[0]);
+        spriteCurSetTex((u8)a[0], (u8)b[0], (u8)t[0]);
         *(u32 **)(a1 + 0x5C) += 1;
         break;
     case 3:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A5FF8((u8)a[0]);
+        spriteCurSetTexFlags((u8)a[0]);
         break;
     case 4:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A5FAC(a[0]);
+        spriteCurSetFlags(a[0]);
         break;
     case 5:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A5FDC(a[0]);
+        spriteCurFlagsOr(a[0]);
         break;
     case 6:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A5FC0(a[0]);
+        spriteCurFlagsAnd(a[0]);
         break;
     case 7:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -411,7 +411,7 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
         break;
     case 8:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A6024((s16)a[0]);
+        spriteCurSetZ((s16)a[0]);
         break;
     case 9:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -419,44 +419,44 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
         break;
     case 10:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A6050(a[0]);
+        spriteCurSetColor(a[0]);
         break;
     case 11:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(u32 **)(a1 + 0x5C);
-        fn_800A6064((u8)a[0], (u8)b[0], (u8)t[0]);
+        spriteCurSetRGB((u8)a[0], (u8)b[0], (u8)t[0]);
         *(u32 **)(a1 + 0x5C) += 1;
         break;
     case 12:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A608C((u8)a[0]);
+        spriteCurSetAlpha((u8)a[0]);
         break;
     case 13:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A60AC(((f32 *)a)[0]);
+        spriteCurSetScale(((f32 *)a)[0]);
         break;
     case 14:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A60C0(((f32 *)a)[0]);
+        spriteCurSetRotZ(((f32 *)a)[0]);
         break;
     case 15: {
         f32 fa;
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         fa = ((f32 *)a)[0];
-        fn_800A60EC(b[0], fa);
+        spriteCurSetRot(b[0], fa);
         break;
     }
     case 16:
         q = scrGetTwoOperands(a0, a1, &a, &b, p);
         lbl_801AC888[*q][0] = ((f32 *)a)[0];
         lbl_801AC888[*q][1] = ((f32 *)b)[0];
-        fn_800A6150(lbl_801AC888);
+        spriteCurSetUV(lbl_801AC888);
         p = q + 1;
         break;
     case 17:
         p = scrGetOperand(a0, a1, &a, p);
         memcpy(lbl_801AC888, a, sizeof(lbl_801AC888));
-        fn_800A6150(lbl_801AC888);
+        spriteCurSetUV(lbl_801AC888);
         break;
     case 18:
         spriteCurClear();
@@ -464,10 +464,10 @@ u32 *fn_80079284(void *a0, u8 *a1, u32 *p) {
         break;
     case 19:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A5D7C(a[0]);
+        spriteClearLayer(a[0]);
         break;
     case 20:
-        fn_800A5DA8();
+        spriteClearLayers();
         p += 1;
         break;
     case 21: {
@@ -822,7 +822,7 @@ u32 *fn_8007A388(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, u32 **, u32 *);
     extern void fn_800897FC(void *);
     extern void fn_800A3C58(s32, s32);
-    extern void fn_800A3EA8(void);
+    extern void drawExit(void);
     s32 *a;
     u32 *b;
     s32 r;
@@ -923,7 +923,7 @@ u32 *fn_8007A388(void *a0, u8 *a1, u32 *p) {
         fn_800A3C58((u16)*a, 0);
         break;
     case 11:
-        fn_800A3EA8();
+        drawExit();
         p++;
         break;
     }
@@ -957,9 +957,9 @@ static inline void setSpriteDigit(u8 *obj, u8 digit, u8 row) {
 /* Load a texture group file and register it under a group number. */
 static inline s32 loadTexGroup(char *name, s32 group) {
     extern s32 fn_8001A3C4(void *, s32);
-    extern s32 fn_800A5AC4(s32, s32);
+    extern s32 texIdSet(s32, s32);
     s32 tex = fn_8001A3C4(name, 0x800);
-    fn_800A5AC4(tex, group);
+    texIdSet(tex, group);
     return tex;
 }
 
@@ -971,7 +971,7 @@ u32 *fn_8007A804(void *a0, u8 *a1, u32 *p) {
     extern s32 fn_8000E06C(void *, s32);
     extern s32 fn_8000E338(s32);
     extern s32 fn_8001A3C4(void *, s32);
-    extern s32 fn_800A5AC4(s32, s32);
+    extern s32 texIdSet(s32, s32);
     extern s32 fn_8003FFA8(s32);
     extern s32 fn_8002BAB4(s32, s32);
     extern void fn_8002D4B8(s32);
@@ -1024,7 +1024,7 @@ u32 *fn_8007A804(void *a0, u8 *a1, u32 *p) {
     case 0:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         r = fn_8001A3C4(p, *a);
-        fn_800A5AC4(r, (u16)*b);
+        texIdSet(r, (u16)*b);
         *(s32 *)(a1 + 0x4C) = r;
         for (;;) {
             if (!(*p & 0xFF000000) || !(*p & 0xFF0000) || !(*p & 0xFF00) || !(*p & 0xFF)) {

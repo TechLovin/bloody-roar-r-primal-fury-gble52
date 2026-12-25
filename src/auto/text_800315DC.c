@@ -1999,7 +1999,7 @@ void fn_80035CF0(u8 *arg0) {
     extern void fn_800AF6D4(s32, void *, void *, f32, f32);
     extern void fn_800AF7A8(s32, void *, void *, f32, f32);
     extern void fn_800AF878(s32, void *, s32, s32, f32);
-    extern void fn_800B0AE8(void *, void *);
+    extern void mtxCopyTrans(void *, void *);
     extern void fn_800B0B04(void *, void *);
     extern f32 fn_800B0B30(u32, f32);
     u8 sp70[0x30];
@@ -2037,8 +2037,8 @@ void fn_80035CF0(u8 *arg0) {
             PSMTXRotRad(sp40, 0x79, 0.017453292f * fn_800B0B30(2, -a));
             PSMTXRotRad(sp10, 0x78, 0.017453292f * fn_800B0B30(2, (f32)(0x4000 - *(s32 *)(arg0 + 0x280)) / 182.04f));
             PSMTXConcat(sp40, sp10, sp10);
-            fn_800B0AE8(sp70, sp40);
-            fn_800B0AE8(sp70, sp10);
+            mtxCopyTrans(sp70, sp40);
+            mtxCopyTrans(sp70, sp10);
             fn_800AF6D4(0, sp40, (void *)0xFF00C8, 6.0f, 0.01f);
             {
                 f32 x = (f32)(0.1 * (f32)*(s32 *)(arg0 + 0x27C) + 5.0);

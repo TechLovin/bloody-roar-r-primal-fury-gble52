@@ -89,7 +89,7 @@ void frameRender(void) {
     void HSD_PerfSetDrawTime();
     void fn_80150234();
     void taskRunLists();
-    void fn_800A3E4C();
+    void drawFrameReset();
     *(s32 *)(lbl_801A8D78 + 0x38) = t + 1;
     fn_80007624(0, t, lbl_801A8D78);
     if (fn_80150484() != 0) {
@@ -116,7 +116,7 @@ void frameRender(void) {
         taskRunLists(0x19, 0x1E);
         lbl_801FF340 = &lbl_801FF338;
     }
-    fn_800A3E4C();
+    drawFrameReset();
 }
 
 void framePresent(void) {
@@ -155,7 +155,7 @@ void frameDraw(void) {
     void fn_8014F6A8();
     void HSD_PerfSetDrawTime();
     void taskRunLists();
-    void fn_800A3E4C();
+    void drawFrameReset();
     extern s16 lbl_801AA188[];
     extern u8 lbl_801FAEA0[];
     s32 *p = (s32 *)lbl_801A8D78;
@@ -195,7 +195,7 @@ void frameDraw(void) {
         }
         lbl_801FF340 = &lbl_801FF338;
     }
-    fn_800A3E4C();
+    drawFrameReset();
 }
 
 static inline f32 *setVec3(f32 *v, f32 x, f32 y, f32 z) {

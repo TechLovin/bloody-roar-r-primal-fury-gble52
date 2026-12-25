@@ -3794,10 +3794,10 @@ void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
     extern int sprintf(char *, const char *, ...);
     extern char *strcat(char *, const char *);
     extern s32 CARDFreeBlocks(s32, s32 *, s32 *);
-    extern void fn_800A5ED8(s32, s32);
+    extern void spriteBegin(s32, s32);
     extern void spriteCurSetPos(s16, s16);
     extern void spriteCurSetSize(s16, s16);
-    extern void fn_800A6050(s32);
+    extern void spriteCurSetColor(s32);
     extern void spriteCurClear(void);
     extern void textPutString(const char *);
     extern void textPutSize(u8, u8);
@@ -4213,13 +4213,13 @@ void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
     fn_800A7268(1);
     fn_800A7960(0x14);
     if (flags & 8) {
-        fn_800A5ED8(0, 5);
+        spriteBegin(0, 5);
         spriteCurSetPos(0, 0);
         spriteCurSetSize(0x280, 0x1E0);
         if (lbl_801FED98 & 1) {
-            fn_800A6050(0x80);
+            spriteCurSetColor(0x80);
         } else {
-            fn_800A6050(0xFF);
+            spriteCurSetColor(0xFF);
         }
         spriteCurClear();
         textPutPos(x, y);

@@ -31,7 +31,7 @@ typedef struct LblEnt { f32 v0, v1, v2, v3; } LblEnt;
 typedef struct LblObj { s32 state; s16 unk4; u16 flags; u16 unk8; u8 unkA; u8 unkB; s16 unkC; u16 unkE; LblEnt e[4]; } LblObj;
 typedef struct LblObjB { s32 state; s16 unk4; u16 flags; u16 unk8; u8 unkA; u8 unkB; u16 unkC; u16 unkE; LblEnt e[4]; } LblObjB;
 typedef struct Node800B { u8 pad0[8]; struct Node800B *next; u8 padC[4]; struct Node800B *child; } Node800B;
-void fn_800A5F34(s16 arg0, s32 arg1);
+void spriteBeginCentered(s16 arg0, s32 arg1);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
@@ -83,10 +83,10 @@ typedef struct RunBuf {
 extern u8 lbl_80200009;
 extern u8 lbl_8020000A;
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-void fn_800A5F34(s16 arg0, s32 arg1);
-void fn_800A5FDC(s32 a);
-void fn_800A60AC(f32 farg0);
-void fn_800A60C0(f32 farg0);
+void spriteBeginCentered(s16 arg0, s32 arg1);
+void spriteCurFlagsOr(s32 a);
+void spriteCurSetScale(f32 farg0);
+void spriteCurSetRotZ(f32 farg0);
 extern s32 fn_800B3714();
 extern void taskDelete();
 void fn_800B1A68(s16, u16);
@@ -109,15 +109,15 @@ extern void fn_800B16DC(s32 *, s32, s16, s16);
 extern s32 fn_800B1894(s32 *, s32, s32);
 extern s32 fn_800B15EC(s32);
 extern void fn_800B1CC0(void);
-void fn_800A5F34(s16 arg0, s32 arg1);
-void fn_800A5FDC(s32 a);
-void fn_800A5FF8(s8 arg0);
+void spriteBeginCentered(s16 arg0, s32 arg1);
+void spriteCurFlagsOr(s32 a);
+void spriteCurSetTexFlags(s8 arg0);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
-void fn_800A6064(u8 arg0, u8 arg1, u8 arg2);
-void fn_800A608C(u8 arg0);
-void fn_800A60AC(f32 farg0);
-void fn_800A60C0(f32 farg0);
+void spriteCurSetRGB(u8 arg0, u8 arg1, u8 arg2);
+void spriteCurSetAlpha(u8 arg0);
+void spriteCurSetScale(f32 farg0);
+void spriteCurSetRotZ(f32 farg0);
 void spriteCurClear(void);
 void fn_800A67E8(u32 arg0);
 void fn_800A684C(u32 arg0);
@@ -232,13 +232,13 @@ void fn_800B0ABC(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0x2C) = (f32) M2C_FIELD(arg0, f32 *, 8);
 }
 
-void fn_800B0AD8(void *arg0, f32 farg0, f32 farg1, f32 farg2) {
+void mtxSetTrans(void *arg0, f32 farg0, f32 farg1, f32 farg2) {
     M2C_FIELD(arg0, f32 *, 0xC) = farg0;
     M2C_FIELD(arg0, f32 *, 0x1C) = farg1;
     M2C_FIELD(arg0, f32 *, 0x2C) = farg2;
 }
 
-void fn_800B0AE8(void *arg0, void *arg1) {
+void mtxCopyTrans(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0xC) = (f32) M2C_FIELD(arg0, f32 *, 0xC);
     M2C_FIELD(arg1, f32 *, 0x1C) = (f32) M2C_FIELD(arg0, f32 *, 0x1C);
     M2C_FIELD(arg1, f32 *, 0x2C) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
@@ -947,27 +947,27 @@ s32 fn_800B1CEC(LblObjB *obj, u32 arg1) {
             obj->unk8 &= ~1;
             fn_800A67E8(-5);
         }
-        fn_800A5F34(0, obj->unkB);
+        spriteBeginCentered(0, obj->unkB);
         if (obj->flags & 0x80) {
-            fn_800A5FDC(0x26);
+            spriteCurFlagsOr(0x26);
         } else if (obj->flags & 0x100) {
-            fn_800A5FDC(0x36);
+            spriteCurFlagsOr(0x36);
         } else if (obj->flags & 0x200) {
-            fn_800A5FDC(0x46);
+            spriteCurFlagsOr(0x46);
         }
         spriteCurSetPos(0x140, 0xF0);
         spriteCurSetSize(0x280, 0x1E0);
         if (obj->flags & 8) {
-            fn_800A5FF8(0x10);
+            spriteCurSetTexFlags(0x10);
             if (obj->flags & 0x10) {
-                fn_800A60C0(obj->e[2].v3);
+                spriteCurSetRotZ(obj->e[2].v3);
             }
             if (obj->flags & 0x20) {
-                fn_800A60AC(obj->e[3].v3);
+                spriteCurSetScale(obj->e[3].v3);
             }
         }
-        fn_800A608C(obj->e[0].v3);
-        fn_800A6064(obj->e[1].v3, obj->e[1].v3, obj->e[1].v3);
+        spriteCurSetAlpha(obj->e[0].v3);
+        spriteCurSetRGB(obj->e[1].v3, obj->e[1].v3, obj->e[1].v3);
         spriteCurClear();
         break;
     case 0xF0:
@@ -1066,21 +1066,21 @@ extern u8 lbl_801A8D78[];
 s32 dbgPrintf(const char *fmt, ...);
 s32 dbgPrintfColor(s32 arg0, const char *fmt, ...);
 void dbgSetPos(s32 arg0, s32 arg1, s32 arg2);
-void fn_800A5ED8(s32 arg0, s32 arg1);
-void fn_800A6050(s32 arg0);
-void fn_800A6150(f32 *arg0);
-s32 fn_800A5A24(u32 arg0, u16 arg1);
+void spriteBegin(s32 arg0, s32 arg1);
+void spriteCurSetColor(s32 arg0);
+void spriteCurSetUV(f32 *arg0);
+s32 texIdAdd(u32 arg0, u16 arg1);
 s32 fn_8001A3C4(char *arg0, s32 arg1);
 s32 fn_800BC2DC(char *arg0, char *arg1, s32 arg2);
 s32 fn_800BCC34(char *arg0, char *arg1, s32 arg2);
 void fn_800BD6EC(void);
 
 s32 fn_800B21F8(TexTest *obj, u32 arg1) {
-    extern u32 *fn_800A5B60(u16);
-    extern TexInfo *fn_800A518C(u16, u32);
-    extern void fn_800A5F34(u16, s32);
-    extern void fn_800A5F90(u8, u8, u8);
-    extern void fn_800A5FF8(s32);
+    extern u32 *texIdFind(u16);
+    extern TexInfo *texIdGetTexture(u16, u32);
+    extern void spriteBeginCentered(u16, s32);
+    extern void spriteCurSetTex(u8, u8, u8);
+    extern void spriteCurSetTexFlags(s32);
     extern void spriteCurSetPos(s32, s32);
     extern void spriteCurSetSize(s32, s32);
     char *str = lbl_80196DD0;
@@ -1130,7 +1130,7 @@ s32 fn_800B21F8(TexTest *obj, u32 arg1) {
         obj->state++;
         break;
     case 1:
-        tex = fn_800A5B60(*no);
+        tex = texIdFind(*no);
         dbgSetPos(0x10, 0x158, 0);
         if (!(lbl_801A8C34[9] & 0x10)) {
             dbgPrintf(str + 0x660, *no, *idx, *pal, *lod);
@@ -1211,7 +1211,7 @@ s32 fn_800B21F8(TexTest *obj, u32 arg1) {
             }
         }
         if (tex != NULL) {
-            info = fn_800A518C(*no, *idx);
+            info = texIdGetTexture(*no, *idx);
             s0 = (f32)uv->x / (f32)info->width;
             t0 = (f32)uv->y / (f32)info->height;
             s1 = (f32)(uv->x + size->x) / (f32)info->width;
@@ -1225,39 +1225,39 @@ s32 fn_800B21F8(TexTest *obj, u32 arg1) {
             st[6] = s0;
             st[7] = t1;
             if (!(obj->flags & 4)) {
-                fn_800A5ED8(*no, 4);
-                fn_800A5F90(*idx, *pal, *lod);
+                spriteBegin(*no, 4);
+                spriteCurSetTex(*idx, *pal, *lod);
                 spriteCurSetPos(ofs->x, ofs->y);
                 if (!(obj->flags & 8)) {
-                    fn_800A5FF8(0x20);
+                    spriteCurSetTexFlags(0x20);
                 }
                 spriteCurClear();
             }
-            fn_800A5F34(*no, 4);
-            fn_800A5F90(*idx, *pal, *lod);
-            fn_800A5FDC(0x3000);
+            spriteBeginCentered(*no, 4);
+            spriteCurSetTex(*idx, *pal, *lod);
+            spriteCurFlagsOr(0x3000);
             if (!(obj->flags & 8)) {
                 if (obj->flags & 1) {
-                    fn_800A5FF8(0x60);
+                    spriteCurSetTexFlags(0x60);
                 } else {
-                    fn_800A5FF8(0x20);
+                    spriteCurSetTexFlags(0x20);
                 }
             } else if (obj->flags & 1) {
-                fn_800A5FF8(0x40);
+                spriteCurSetTexFlags(0x40);
             }
             spriteCurSetPos(pos->x, pos->y);
             spriteCurSetSize(size->x, size->y);
-            fn_800A6150(st);
-            fn_800A60AC(*rot);
+            spriteCurSetUV(st);
+            spriteCurSetScale(*rot);
             spriteCurClear();
             if (!(lbl_801A8C34[9] & 0x10)) {
                 if (!(obj->flags & 4)) {
-                    fn_800A5ED8(0, 4);
+                    spriteBegin(0, 4);
                     spriteCurSetPos(uv->x + ofs->x, uv->y + ofs->y);
                     if ((*(u32 *)(lbl_801A8D78 + 0x34) >> 4) & 1) {
-                        fn_800A6050(0x60);
+                        spriteCurSetColor(0x60);
                     } else {
-                        fn_800A6050(0xFFFFFF60);
+                        spriteCurSetColor(0xFFFFFF60);
                     }
                     spriteCurSetSize(size->x, size->y);
                     spriteCurClear();
@@ -1280,10 +1280,10 @@ s32 fn_800B21F8(TexTest *obj, u32 arg1) {
                 dbgPrintf(str + 0x6F4, pos->x, pos->y, s0, t0, s1, t1);
             }
             if (obj->flags & 2) {
-                fn_800A5ED8(0, 3);
+                spriteBegin(0, 3);
                 spriteCurSetPos(0, 0);
                 spriteCurSetSize(0x280, 0x1E0);
-                fn_800A6050(0xFF);
+                spriteCurSetColor(0xFF);
                 spriteCurClear();
             }
         }
@@ -1295,7 +1295,7 @@ s32 fn_800B21F8(TexTest *obj, u32 arg1) {
                     if (fn_800BCC34(name, lbl_801FED50, 0x10) != 0) {
                         file = fn_8001A3C4(name, 0x800);
                         if (file != 0) {
-                            for (*no = 1; fn_800A5A24(file, *no) == 2; (*no)++) {
+                            for (*no = 1; texIdAdd(file, *no) == 2; (*no)++) {
                             }
                             *msg = 0x10;
                         }
@@ -1307,7 +1307,7 @@ s32 fn_800B21F8(TexTest *obj, u32 arg1) {
                     if (fn_800BC2DC(name, lbl_801FED50, 0x10) != 0) {
                         file = fn_8001A3C4(name, 0x800);
                         if (file != 0) {
-                            for (*no = 1; fn_800A5A24(file, *no) == 2; (*no)++) {
+                            for (*no = 1; texIdAdd(file, *no) == 2; (*no)++) {
                             }
                             *msg = 0;
                         }
@@ -1409,12 +1409,12 @@ s32 fn_800B21F8(TexTest *obj, u32 arg1) {
             if (lbl_801A8C34[8] & 0x200) {
                 do {
                     (*no)--;
-                } while (fn_800A5B60(*no) == NULL);
+                } while (texIdFind(*no) == NULL);
             }
             if (lbl_801A8C34[8] & 0x400) {
                 do {
                     (*no)++;
-                } while (fn_800A5B60(*no) == NULL);
+                } while (texIdFind(*no) == NULL);
             }
         }
         break;

@@ -215,7 +215,7 @@ void fn_800B08DC(void *arg0, u8 arg1, void *arg2);
 void fn_800B0974(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
 void fn_800B0A8C(void *arg0, void *arg1);
 void fn_800B0AA8(f32 *arg0);
-void fn_800B0AD8(void *arg0, f32 farg0, f32 farg1, f32 farg2);
+void mtxSetTrans(void *arg0, f32 farg0, f32 farg1, f32 farg2);
 void fn_800B0BC8(f32 *out, void *a, f32 *v);
 s32 fn_800B0D54(f32 *arg0, f32 *arg1, u8 arg2);
 s32 fn_800B10FC(s32 arg0);
@@ -397,12 +397,12 @@ void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
             if (h < 0.1) {
                 h = 1.3f;
             }
-            fn_800B0AD8(m2, h, 0.0f, 0.0f);
+            mtxSetTrans(m2, h, 0.0f, 0.0f);
             PSMTXConcat(m, m2, m2);
             if (m2[7] < lbl_801FF77C) {
                 void *mtx = (void *)fn_800B10FC(q->jobj);
                 PSMTXIdentity(m);
-                fn_800B0AD8(m, h, 0.0f, 0.0f);
+                mtxSetTrans(m, h, 0.0f, 0.0f);
                 PSMTXConcat(mtx, m, m);
                 PSMTXConcat((void *)fn_800B10FC(p->f50), q->mtx, m2);
                 PSMTXInverse(m2, m2);
@@ -2185,7 +2185,7 @@ void fn_800B89FC(u8 *arg0, u8 *arg1, f32 *arg2) {
     if (**(u32 **)(arg0 + 0xC) & 0x40) {
         p = (f32 *)fn_800B10FC(*(s32 *)(arg1 + 0xA8));
         PSMTXIdentity(m);
-        fn_800B0AD8(m, 1.5f, 0.0f, 0.0f);
+        mtxSetTrans(m, 1.5f, 0.0f, 0.0f);
         PSMTXConcat(p, m, m);
         thr = (*(u32 *)(arg0 + 4) & 0x40) ? (f32)(0.5 + lbl_801FF77C) : (f32)(f64)lbl_801FF77C;
         if (m[7] < thr || p[7] < thr) {

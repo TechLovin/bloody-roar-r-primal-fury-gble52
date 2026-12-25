@@ -290,21 +290,21 @@ static inline void scrSetResult(ScrThread *thread, s32 val) {
 
 /* Draws one frame of the full-screen fade; the sign of the operand picks the style. */
 static inline void scrDrawFade(s32 **arg, s32 n) {
-    extern void fn_800A5F34(s16, s32);
-    extern void fn_800A5FDC(s32);
-    extern void fn_800A5FF8(s8);
+    extern void spriteBeginCentered(s16, s32);
+    extern void spriteCurFlagsOr(s32);
+    extern void spriteCurSetTexFlags(s8);
     extern void spriteCurSetPos(s16, s16);
     extern void spriteCurSetSize(s16, s16);
-    extern void fn_800A6064(u8, u8, u8);
-    extern void fn_800A608C(u8);
-    extern void fn_800A60AC(f32);
+    extern void spriteCurSetRGB(u8, u8, u8);
+    extern void spriteCurSetAlpha(u8);
+    extern void spriteCurSetScale(f32);
     extern void spriteCurClear(void);
     s32 alpha;
     s32 color;
     f32 scale;
     f32 t;
 
-    fn_800A5F34(0, 2);
+    spriteBeginCentered(0, 2);
     if (n < 0x100) {
         t = n / 256.0f;
         if (**arg < 0) {
@@ -312,7 +312,7 @@ static inline void scrDrawFade(s32 **arg, s32 n) {
             color = 0xF0;
             alpha = 64.0f + 128.0f * t;
         } else {
-            fn_800A5FDC(0x26);
+            spriteCurFlagsOr(0x26);
             scale = 1.0f + 0.15f * t;
             color = 0xF0;
             alpha = 64.0f + 128.0f * t;
@@ -324,7 +324,7 @@ static inline void scrDrawFade(s32 **arg, s32 n) {
             color = 0xF0;
             alpha = 192.0f * t;
         } else {
-            fn_800A5FDC(0x26);
+            spriteCurFlagsOr(0x26);
             scale = 1.0f + 0.15f * t;
             color = 0xF0;
             alpha = 192.0f * t;
@@ -332,10 +332,10 @@ static inline void scrDrawFade(s32 **arg, s32 n) {
     }
     spriteCurSetPos(0x140, 0xF0);
     spriteCurSetSize(0x280, 0x1E0);
-    fn_800A5FF8(0x10);
-    fn_800A60AC(scale);
-    fn_800A608C(alpha);
-    fn_800A6064(color, color, color);
+    spriteCurSetTexFlags(0x10);
+    spriteCurSetScale(scale);
+    spriteCurSetAlpha(alpha);
+    spriteCurSetRGB(color, color, color);
     spriteCurClear();
 }
 

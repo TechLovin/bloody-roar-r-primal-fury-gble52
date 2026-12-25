@@ -2597,7 +2597,7 @@ s32 fn_80095BF8(s32 arg0) {
     extern void fn_8000D294(s32);
     extern void fn_800C9A68(void);
     extern void HSD_GObj_RunProcs(void);
-    extern void fn_800A3EA8(void);
+    extern void drawExit(void);
     extern void fn_800C9A6C(void);
     char path[0x100];
     void *gobj;
@@ -2658,7 +2658,7 @@ s32 fn_80095BF8(s32 arg0) {
     frameLoopEnd();
     frameExit();
     fn_8000AD30();
-    fn_800A3EA8();
+    drawExit();
     fn_800C9A6C();
     fn_800105A8();
     gobj = fn_8016317C(0x9000);
@@ -2684,7 +2684,7 @@ s32 fn_80095E40(u32 arg0) {
     extern void fn_8000D294(s32);
     extern void fn_800C9A68(void);
     extern void HSD_GObj_RunProcs(void);
-    extern void fn_800A3EA8(void);
+    extern void drawExit(void);
     extern void fn_800C9A6C(void);
 
     lbl_801FF680 = -1;
@@ -2770,7 +2770,7 @@ s32 fn_80095E40(u32 arg0) {
     frameLoopEnd();
     frameExit();
     fn_8000AD30();
-    fn_800A3EA8();
+    drawExit();
     fn_800C9A6C();
     fn_8000EDFC(0xFF, 0x10000);
     return lbl_801A8D78.result;

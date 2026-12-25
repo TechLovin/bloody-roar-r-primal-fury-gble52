@@ -63,7 +63,7 @@ s32 fn_8008FAE8() {
     extern void fn_8000D294(s32);
     extern void fn_8008FBD0(void *, s32);
     extern void fn_800A3C58(s32, s32);
-    extern void fn_800A3EA8(void);
+    extern void drawExit(void);
     extern void HSD_GObj_RunProcs(void);
     struct { s32 w[7]; s32 a; s32 tail[10]; } s;
     s32 pad;
@@ -90,7 +90,7 @@ s32 fn_8008FAE8() {
     }
     frameLoopEnd();
     frameExit();
-    fn_800A3EA8();
+    drawExit();
     return *(s32 *)(lbl_801A8D78 + 0x4C);
 }
 

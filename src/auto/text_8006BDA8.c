@@ -110,8 +110,8 @@ typedef struct SelMenuB {
 } SelMenuB;
 s32 taskSendAll(s32 n);
 s32 sndRequest(s32, s32, s32, s32);
-void fn_800A5ED8(s32, s32);
-void fn_800A5F90(s8 a, s8 b, s8 c);
+void spriteBegin(s32, s32);
+void spriteCurSetTex(s8 a, s8 b, s8 c);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
@@ -151,7 +151,7 @@ extern u32 lbl_801A8C34[];
 extern s32 fn_8000CAD4(s32);
 extern s32 fn_8000E06C(void *, s32);
 extern s32 fn_8000E338(s32);
-extern s32 fn_800A5AC4(s32, s32);
+extern s32 texIdSet(s32, s32);
 s32 fn_80067554();
 extern s32 fn_80067ED0(u8 *, s32);
 extern u8 lbl_8018508C[];
@@ -283,7 +283,7 @@ void *fn_8006BDA8(s32 arg0) {
 
     fn_8000CAD4(0x2000);
     t = fn_8000E06C("fpack/game0003.fpk", 0);
-    fn_800A5AC4(fn_8001A3C4((s32)"game/0150.txg", 0x800), 0x6E);
+    texIdSet(fn_8001A3C4((s32)"game/0150.txg", 0x800), 0x6E);
     fn_8000E338(t);
     fn_8000CAD4(0);
     p = fn_8006C780((s32)"cmn/m_rank", 5, 0);

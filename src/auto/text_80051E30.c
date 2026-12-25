@@ -71,9 +71,9 @@ extern s32 lbl_80180CA8[];
 extern u8 lbl_80178CB4[];
 s32 taskSendAll(s32 n);
 s32 sndRequest(s32, s32, s32, s32);
-void fn_800A5ED8(s32, s32);
-void fn_800A5F34(s16 arg0, s32 arg1);
-void fn_800A5F90(s8 a, s8 b, s8 c);
+void spriteBegin(s32, s32);
+void spriteBeginCentered(s16 arg0, s32 arg1);
+void spriteCurSetTex(s8 a, s8 b, s8 c);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
@@ -100,7 +100,7 @@ extern u32 lbl_801A8C34[];
 extern s32 fn_8000CAD4(s32);
 extern s32 fn_8000E06C(void *, s32);
 extern s32 fn_8000E338(s32);
-extern s32 fn_800A5AC4(s32, s32);
+extern s32 texIdSet(s32, s32);
 void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
 extern f32 *lbl_801FF46C;
 extern char lbl_801A8760[];
@@ -157,13 +157,13 @@ char *fn_80051E30(s32 arg0) {
     char *r;
     fn_8000CAD4(0x2000);
     a = fn_8000E06C(b + 0xA0, 0);
-    fn_800A5AC4(fn_8001A3C4((s32)(b + 0xB4), 0x800), 0x6A);
+    texIdSet(fn_8001A3C4((s32)(b + 0xB4), 0x800), 0x6A);
     fn_8000E338(a);
     fn_8000CAD4(0);
     fn_8000CAD4(0x2000);
     a = fn_8000E06C(b + 0xC4, 0);
-    fn_800A5AC4(fn_8001A3C4((s32)(b + 0xD8), 0x800), 0x6B);
-    fn_800A5AC4(fn_8001A3C4((s32)(b + 0xE8), 0x800), 0x69);
+    texIdSet(fn_8001A3C4((s32)(b + 0xD8), 0x800), 0x6B);
+    texIdSet(fn_8001A3C4((s32)(b + 0xE8), 0x800), 0x69);
     fn_8000E338(a);
     fn_8000CAD4(0);
     r = fn_8006C780((s32)(b + 0xF8), 3, 0);
@@ -1510,30 +1510,30 @@ s32 fn_80056110(s32 *arg0) {
     switch (arg0[2]) {
     case 0:
         if (arg0[0] & 0x40) {
-            fn_800A5ED8(0x69, 4);
-            fn_800A5F90(0xB, 0, 0);
+            spriteBegin(0x69, 4);
+            spriteCurSetTex(0xB, 0, 0);
             spriteCurSetPos(0x60, 0x1AC);
             spriteCurSetSize(0x80, 0x10);
             spriteCurClear();
-            fn_800A5ED8(0x69, 4);
-            fn_800A5F90(0xD, 0, 0);
+            spriteBegin(0x69, 4);
+            spriteCurSetTex(0xD, 0, 0);
             spriteCurSetPos(0x110, 0x1AC);
             spriteCurSetSize(0x110, 0x10);
             spriteCurClear();
         } else {
-            fn_800A5ED8(0x69, 4);
-            fn_800A5F90(0xB, 0, 0);
+            spriteBegin(0x69, 4);
+            spriteCurSetTex(0xB, 0, 0);
             spriteCurSetPos(0x20, 0x1AC);
             spriteCurSetSize(0x80, 0x10);
             spriteCurClear();
-            fn_800A5F34(0x69, 4);
-            fn_800A5F90(0xD, 0, 0);
+            spriteBeginCentered(0x69, 4);
+            spriteCurSetTex(0xD, 0, 0);
             spriteCurSetPos(0x134, 0x1B4);
             spriteCurSetSize(0x110, 0x10);
             spriteCurClear();
             if (arg0[0] & 1) {
-                fn_800A5ED8(0x69, 4);
-                fn_800A5F90(0xC, 0, 0);
+                spriteBegin(0x69, 4);
+                spriteCurSetTex(0xC, 0, 0);
                 spriteCurSetPos(0x1C8, 0x1AC);
                 spriteCurSetSize(0x98, 0x10);
                 spriteCurClear();
@@ -1543,19 +1543,19 @@ s32 fn_80056110(s32 *arg0) {
     default:
         if (lbl_801AAFF8.f10 != 5 && lbl_801AAFF8.f10 != 6) {
             if (arg0[0] & 1) {
-                fn_800A5ED8(0x69, 4);
-                fn_800A5F90(0xB, 0, 0);
+                spriteBegin(0x69, 4);
+                spriteCurSetTex(0xB, 0, 0);
                 spriteCurSetPos(0x80, 0x1AC);
                 spriteCurSetSize(0x80, 0x10);
                 spriteCurClear();
-                fn_800A5ED8(0x69, 4);
-                fn_800A5F90(0xC, 0, 0);
+                spriteBegin(0x69, 4);
+                spriteCurSetTex(0xC, 0, 0);
                 spriteCurSetPos(0x168, 0x1AC);
                 spriteCurSetSize(0x98, 0x10);
                 spriteCurClear();
             } else {
-                fn_800A5F34(0x69, 4);
-                fn_800A5F90(0xB, 0, 0);
+                spriteBeginCentered(0x69, 4);
+                spriteCurSetTex(0xB, 0, 0);
                 spriteCurSetPos(0x140, 0x1B4);
                 spriteCurSetSize(0x80, 0x10);
                 spriteCurClear();
@@ -3403,7 +3403,7 @@ s32 fn_8005A654(void) {
         fn_8000CAD4(0x2000);
         h = fn_8000E06C(lbl_80180D48, 0);
         lbl_801FF578 = fn_8001A3C4((s32)lbl_80180D5C, 0x800);
-        fn_800A5AC4(lbl_801FF578, 0x6e);
+        texIdSet(lbl_801FF578, 0x6e);
         fn_8000E338(h);
         fn_8000CAD4(0);
     }

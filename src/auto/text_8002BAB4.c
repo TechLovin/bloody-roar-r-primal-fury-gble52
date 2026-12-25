@@ -49,7 +49,7 @@ extern void fn_800A711C(u8, u8, u8);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
 extern void fn_800A6CD8(s32, s32);
-extern void fn_800A6050(s32);
+extern void spriteCurSetColor(s32);
 typedef struct S8002BD0C {
     s32 state;
     s32 unk4;
@@ -65,8 +65,8 @@ typedef struct S8002BD0C {
     u8 unk1BC[0x64];
 } S8002BD0C;
 extern u16 fn_8003A930(void *, s32);
-void fn_800A5ED8(s32, s32);
-void fn_800A5F90(s8 a, s8 b, s8 c);
+void spriteBegin(s32, s32);
+void spriteCurSetTex(s8 a, s8 b, s8 c);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
@@ -735,11 +735,11 @@ void fn_8002D7B8(u32 *arg0) {
     s8 a, b, c;
     int i;
 
-    fn_800A5ED8(0, 4);
-    fn_800A5F90(0, 0, 0);
+    spriteBegin(0, 4);
+    spriteCurSetTex(0, 0, 0);
     spriteCurSetPos(0, 0x168);
     spriteCurSetSize(0x280, 0x18);
-    fn_800A6050(0x280F80);
+    spriteCurSetColor(0x280F80);
     spriteCurClear();
     for (i = 0; i < 0x19; i++) {
         switch (arg0[i + 4] & 0x3FFFFFFF) {
@@ -760,25 +760,25 @@ void fn_8002D7B8(u32 *arg0) {
         case 0x2000: a = 1; b = 3; c = 0; break;
         default: continue;
         }
-        fn_800A5ED8(0x68, 4);
-        fn_800A5F90(a, b, c);
+        spriteBegin(0x68, 4);
+        spriteCurSetTex(a, b, c);
         spriteCurSetPos(i * 0x18 + 0x14, 0x168);
         spriteCurSetSize(0x18, 0x18);
-        fn_800A6050(-1);
+        spriteCurSetColor(-1);
         spriteCurClear();
         if (arg0[i + 4] & 0x80000000) {
-            fn_800A5ED8(0x68, 4);
-            fn_800A5F90(3, 0, 0);
+            spriteBegin(0x68, 4);
+            spriteCurSetTex(3, 0, 0);
             spriteCurSetPos(i * 0x18 + 0x14, 0x168);
             spriteCurSetSize(0x10, 0x10);
-            fn_800A6050(0xFFFF00FF);
+            spriteCurSetColor(0xFFFF00FF);
             spriteCurClear();
         } else if (arg0[i + 4] & 0x40000000) {
-            fn_800A5ED8(0x68, 4);
-            fn_800A5F90(3, 1, 0);
+            spriteBegin(0x68, 4);
+            spriteCurSetTex(3, 1, 0);
             spriteCurSetPos(i * 0x18 + 0x1C, 0x170);
             spriteCurSetSize(0x10, 0x10);
-            fn_800A6050(0xFFFF00FF);
+            spriteCurSetColor(0xFFFF00FF);
             spriteCurClear();
         }
     }
@@ -869,43 +869,43 @@ void fn_8002DCC0(void *arg0) {
     InputLog *log = arg0;
     s32 i;
 
-    fn_800A5ED8(0, 4);
-    fn_800A5F90(0, 0, 0);
+    spriteBegin(0, 4);
+    spriteCurSetTex(0, 0, 0);
     spriteCurSetPos(0, 0x140);
     spriteCurSetSize(0x280, 0x28);
-    fn_800A6050(0xA1480);
+    spriteCurSetColor(0xA1480);
     spriteCurClear();
     for (i = 0; i < 0x19; i++) {
         if (log->buttons[i] & 8) {
-            fn_800A5ED8(0, 4);
-            fn_800A5F90(0, 0, 0);
+            spriteBegin(0, 4);
+            spriteCurSetTex(0, 0, 0);
             spriteCurSetPos(i * 0x18 + 0x14, 0x140);
             spriteCurSetSize(0x18, 0x28);
-            fn_800A6050(0xA0A0A080);
+            spriteCurSetColor(0xA0A0A080);
             spriteCurClear();
         }
         if (log->buttons[i] & 2) {
-            fn_800A5ED8(0x67, 4);
-            fn_800A5F90(0, 0x16, 1);
+            spriteBegin(0x67, 4);
+            spriteCurSetTex(0, 0x16, 1);
             spriteCurSetPos(i * 0x18 + 0x14, 0x148);
             spriteCurSetSize(0x18, 0x18);
-            fn_800A6050(-1);
+            spriteCurSetColor(-1);
             spriteCurClear();
         }
         if (log->buttons[i] & 1) {
-            fn_800A5ED8(0x67, 4);
-            fn_800A5F90(0, 0x11, 2);
+            spriteBegin(0x67, 4);
+            spriteCurSetTex(0, 0x11, 2);
             spriteCurSetPos(i * 0x18 + 0x14, 0x140);
             spriteCurSetSize(0x18, 0x18);
-            fn_800A6050(-1);
+            spriteCurSetColor(-1);
             spriteCurClear();
         }
         if (log->buttons[i] & 4) {
-            fn_800A5ED8(0x67, 4);
-            fn_800A5F90(0, 0x15, 3);
+            spriteBegin(0x67, 4);
+            spriteCurSetTex(0, 0x15, 3);
             spriteCurSetPos(i * 0x18 + 0x14, 0x150);
             spriteCurSetSize(0x18, 0x18);
-            fn_800A6050(-1);
+            spriteCurSetColor(-1);
             spriteCurClear();
         }
     }
@@ -927,11 +927,11 @@ void fn_8002DE9C(u8 *arg0) {
 
     a = 10;
     for (n = 0; n < 2; n++) {
-        fn_800A5ED8(0, 4);
-        fn_800A5F90(0, 0, 0);
+        spriteBegin(0, 4);
+        spriteCurSetTex(0, 0, 0);
         spriteCurSetPos(a, 0x7F);
         spriteCurSetSize(0xA8, 0xB0);
-        fn_800A6050(0x80);
+        spriteCurSetColor(0x80);
         spriteCurClear();
         a = 0x1CE;
     }

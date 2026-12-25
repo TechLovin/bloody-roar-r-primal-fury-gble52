@@ -1,12 +1,12 @@
 /* 0x800E7A18-0x800E9068. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-extern void fn_800A6050(s32);
+extern void spriteCurSetColor(s32);
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 s32 sndRequest(s32, s32, s32, s32);
 extern s32 fn_800E7D4C(s32, s32, s32);
 s32 fn_800E8D34();
-void fn_800A5F34(s16 arg0, s32 arg1);
+void spriteBeginCentered(s16 arg0, s32 arg1);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
@@ -70,22 +70,22 @@ int fn_8008E7AC(int v);
 int fn_8008E740(int v);
 int fn_8008E7AC(int v);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-void fn_800A5F34(s16 arg0, s32 arg1);
-void fn_800A5FDC(s32 a);
-void fn_800A6050(s32 arg0);
+void spriteBeginCentered(s16 arg0, s32 arg1);
+void spriteCurFlagsOr(s32 a);
+void spriteCurSetColor(s32 arg0);
 int fn_8008F00C(void);
 s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern s32 lbl_801FEEE0;
 extern void taskDelete();
 extern s32 *taskCreate(s32, void *, s32);
 void fn_800A3C58(s32 arg0, s32 arg1);
-void fn_800A3EA8(void);
-void fn_800A5F34(s16 arg0, s32 arg1);
-void fn_800A5FDC(s32 a);
-void fn_800A5FF8(s8 arg0);
+void drawExit(void);
+void spriteBeginCentered(s16 arg0, s32 arg1);
+void spriteCurFlagsOr(s32 a);
+void spriteCurSetTexFlags(s8 arg0);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
-void fn_800A6050(s32 arg0);
+void spriteCurSetColor(s32 arg0);
 void spriteCurClear(void);
 extern void *memset(void *, int, unsigned long);
 s32 fn_800E7A18(u16 *arg0, u32 arg1) {
@@ -513,7 +513,7 @@ end:
     if (!(arg2 & 1)) {
         frameLoopEnd();
         frameExit();
-        fn_800A3EA8();
+        drawExit();
     }
     lbl_801A8D78.flags &= ~4;
     return skipped;
@@ -570,15 +570,15 @@ s32 fn_800E82E0(s32 *arg0, u32 arg1) {
             if (lbl_801AA1F8[0] == 0) {
                 arg0[7] = arg0[7] + 1;
             }
-            fn_800A5F34(0, 0);
-            fn_800A5FDC(6);
+            spriteBeginCentered(0, 0);
+            spriteCurFlagsOr(6);
             spriteCurSetPos(0x140, 0xF0);
             spriteCurSetSize(0x280, 0x1E0);
-            fn_800A6050(-1);
+            spriteCurSetColor(-1);
             if (arg0[6] == 0) {
-                fn_800A5FF8(0x40);
+                spriteCurSetTexFlags(0x40);
             } else {
-                fn_800A5FF8(0x30);
+                spriteCurSetTexFlags(0x30);
             }
             spriteCurClear();
         }
@@ -908,7 +908,7 @@ s32 fn_800E8D34() {
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void fn_800E8E4C(void *, s32);
     extern void fn_800A3C58(s32, s32);
-    extern void fn_800A3EA8(void);
+    extern void drawExit(void);
     extern void HSD_GObj_RunProcs(void);
     struct { s32 w[7]; s32 a; s32 tail[2]; } s;
     s32 pad;
@@ -941,7 +941,7 @@ s32 fn_800E8D34() {
     }
     frameLoopEnd();
     frameExit();
-    fn_800A3EA8();
+    drawExit();
     return *(s32 *)(lbl_801A8D78 + 0x4C);
 }
 

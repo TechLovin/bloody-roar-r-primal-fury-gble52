@@ -24,7 +24,7 @@ typedef struct { s16 mode; s16 pad2; s16 s4; u16 flags; f32 f8; f32 fC; f32 f10;
 extern void textPutPos(s16, s16);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
-extern void fn_800A6050(s32);
+extern void spriteCurSetColor(s32);
 typedef struct { s32 w[5]; } W97BB4a;
 typedef struct { s32 w[7]; } W97BB4b;
 typedef struct { u32 *unk0; u32 **unk4; } E97E40;
@@ -123,7 +123,7 @@ typedef struct St80026 { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f
 s32 taskSendAll(s32 n);
 s32 sndRequest(s32, s32, s32, s32);
 extern s32 fn_8009E680(s32);
-void fn_800A5F34(s16 arg0, s32 arg1);
+void spriteBeginCentered(s16 arg0, s32 arg1);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
@@ -280,9 +280,9 @@ extern u8 lbl_8020000A;
 extern u8 lbl_8020000B;
 extern s32 fn_8001A3C4(s32, s32);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-void fn_800A5F34(s16 arg0, s32 arg1);
-void fn_800A5FDC(s32 a);
-void fn_800A6050(s32 arg0);
+void spriteBeginCentered(s16 arg0, s32 arg1);
+void spriteCurFlagsOr(s32 a);
+void spriteCurSetColor(s32 arg0);
 int fn_8008F00C(void);
 s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void fn_80096F38(void *a, s32 b);
@@ -1088,8 +1088,8 @@ typedef struct {
 extern void taskDelete();
 s32 fn_80098E58(s32 *arg0, u32 arg1) {
     extern void taskDelete(void);
-    extern void fn_800A5FF8(s8);
-    extern void fn_800A6150(f32 (*)[2]);
+    extern void spriteCurSetTexFlags(s8);
+    extern void spriteCurSetUV(f32 (*)[2]);
     extern void fn_800AB7C4(GridVtx *, GridVtx *, s32, s32, s8, s32);
     extern void fn_800AB8D0(GridVtx *, u32 *, u16, u8, u16);
     extern void fn_800ABDBC(u16, GridVtx *, f32 *, s32, u32, s32, void *, u16, f32);
@@ -1215,12 +1215,12 @@ s32 fn_80098E58(s32 *arg0, u32 arg1) {
         ((f32 (*)[2])(b + 0xC600))[2][1] = y + h;
         ((f32 (*)[2])(b + 0xC600))[3][0] = x;
         ((f32 (*)[2])(b + 0xC600))[3][1] = y + h;
-        fn_800A5F34(0, 4);
-        fn_800A5FDC(0x1000);
+        spriteBeginCentered(0, 4);
+        spriteCurFlagsOr(0x1000);
         spriteCurSetPos(lbl_801FEBA0, lbl_801FEBA4);
         spriteCurSetSize(lbl_801FEBA8, lbl_801FEBA8);
-        fn_800A5FF8(0x10);
-        fn_800A6150((f32 (*)[2])(b + 0xC600));
+        spriteCurSetTexFlags(0x10);
+        spriteCurSetUV((f32 (*)[2])(b + 0xC600));
         spriteCurClear();
         if (lbl_801AA1F8[0] == 0) {
             lbl_801FEBA0 += 4.0f * *(f32 *)(lbl_801A8C74 + 4);
@@ -1238,12 +1238,12 @@ s32 fn_80098E58(s32 *arg0, u32 arg1) {
 
 s32 fn_80099704(s32 *arg0, u32 arg1) {
     extern void taskDelete(void);
-    extern void fn_800A5F34(s32, s32);
-    extern void fn_800A5FDC(s32);
+    extern void spriteBeginCentered(s32, s32);
+    extern void spriteCurFlagsOr(s32);
     extern void spriteCurSetPos(s32, s32);
-    extern void fn_800A6024(s32);
+    extern void spriteCurSetZ(s32);
     extern void spriteCurSetSize(s32, s32);
-    extern void fn_800A60EC(s32, f32);
+    extern void spriteCurSetRot(s32, f32);
     extern void spriteCurClear(void);
     extern void textPutStringPtr(void *);
     extern void textPutSize(s32, s32);
@@ -1318,19 +1318,19 @@ s32 fn_80099704(s32 *arg0, u32 arg1) {
         fn_800A8158(0, 0x280, 0, 0x1E0);
         textPutStringPtr(&lbl_801FEBB4);
         textPutStringPtr(&lbl_801FEBD4);
-        fn_800A5F34(0x4000, 0);
+        spriteBeginCentered(0x4000, 0);
         spriteCurSetPos(0x140, 0xF0);
-        fn_800A5FDC(0x4000);
+        spriteCurFlagsOr(0x4000);
         spriteCurClear();
-        fn_800A5F34(0x9010, 4);
+        spriteBeginCentered(0x9010, 4);
         spriteCurSetPos(0x140, 0xF0);
         spriteCurSetSize(0x2D0, 0x2D0);
-        fn_800A6024(-0x2710);
+        spriteCurSetZ(-0x2710);
         {
             f32 t = lbl_802010C0;
-            fn_800A60EC(0x200, t);
+            spriteCurSetRot(0x200, t);
         }
-        fn_800A60EC(0x800, (f32)(lbl_801FF6D4 * 2));
+        spriteCurSetRot(0x800, (f32)(lbl_801FF6D4 * 2));
         spriteCurClear();
         if (lbl_801AA1F8[0] == 0) {
             f32 k = lbl_802010C4;
@@ -1413,10 +1413,10 @@ static inline f32 getMarkerAngle(s32 time) {
 }
 
 s32 fn_80099AF8(Work99AF8 *arg0, u32 arg1) {
-    extern void fn_800A5ED8(s32, s32);
-    extern void fn_800A5FF8(s8);
-    extern void fn_800A6064(u8, u8, u8);
-    extern void fn_800A608C(u8);
+    extern void spriteBegin(s32, s32);
+    extern void spriteCurSetTexFlags(s8);
+    extern void spriteCurSetRGB(u8, u8, u8);
+    extern void spriteCurSetAlpha(u8);
     extern void fn_800AB444(s32);
     extern void fn_800AB470(s32);
     extern void fn_800AC820(void *, s32, void *, void *, void *, u16, u32, s32, u16);
@@ -1654,28 +1654,28 @@ s32 fn_80099AF8(Work99AF8 *arg0, u32 arg1) {
                     dbgMoveTo(0x10, 0x168);
                     dbgPrintf(lbl_80195B90, getEffectAlpha(lbl_801FF6E4), lbl_801FF6E4);
                     dbgSetPos(0, 0, 1);
-                    fn_800A5ED8(0, 3);
+                    spriteBegin(0, 3);
                     blend = lbl_801FF6E4 & 0xF;
                     switch (blend) {
                     default:
                         lbl_801FF6E4 &= ~0xF;
                     case 0:
-                        fn_800A5FDC(6);
+                        spriteCurFlagsOr(6);
                         break;
                     case 1:
-                        fn_800A5FDC(0x16);
+                        spriteCurFlagsOr(0x16);
                         break;
                     case 2:
-                        fn_800A5FDC(0x26);
+                        spriteCurFlagsOr(0x26);
                         break;
                     case 3:
-                        fn_800A5FDC(0x36);
+                        spriteCurFlagsOr(0x36);
                         break;
                     case 4:
-                        fn_800A5FDC(0x46);
+                        spriteCurFlagsOr(0x46);
                         break;
                     case 5:
-                        fn_800A5FDC(0x56);
+                        spriteCurFlagsOr(0x56);
                         break;
                     }
                     if (lbl_801A8C34[9] & 0x100) {
@@ -1699,36 +1699,36 @@ s32 fn_80099AF8(Work99AF8 *arg0, u32 arg1) {
                     }
                     spriteCurSetPos(0, 0);
                     spriteCurSetSize(0x280, 0x1E0);
-                    fn_800A608C(getEffectAlpha(lbl_801FF6E4));
+                    spriteCurSetAlpha(getEffectAlpha(lbl_801FF6E4));
                     mode = getEffectMode(lbl_801FF6E4);
                     switch (mode) {
                     case 0:
-                        fn_800A5FF8(0x10);
+                        spriteCurSetTexFlags(0x10);
                         break;
                     case 0x10:
-                        fn_800A5FF8(0x20);
+                        spriteCurSetTexFlags(0x20);
                         break;
                     case 0x30:
-                        fn_800A5FF8(0x10);
-                        fn_800A6064(0, 0, 0);
+                        spriteCurSetTexFlags(0x10);
+                        spriteCurSetRGB(0, 0, 0);
                         break;
                     case 0x40:
-                        fn_800A5FF8(0x20);
-                        fn_800A6064(0, 0, 0);
+                        spriteCurSetTexFlags(0x20);
+                        spriteCurSetRGB(0, 0, 0);
                         break;
                     case 0x50:
-                        fn_800A6064(0, 0, 0);
+                        spriteCurSetRGB(0, 0, 0);
                         break;
                     case 0x60:
-                        fn_800A5FF8(0x10);
-                        fn_800A6064(0x80, 0x80, 0x80);
+                        spriteCurSetTexFlags(0x10);
+                        spriteCurSetRGB(0x80, 0x80, 0x80);
                         break;
                     case 0x70:
-                        fn_800A5FF8(0x20);
-                        fn_800A6064(0x80, 0x80, 0x80);
+                        spriteCurSetTexFlags(0x20);
+                        spriteCurSetRGB(0x80, 0x80, 0x80);
                         break;
                     case 0x80:
-                        fn_800A6064(0x80, 0x80, 0x80);
+                        spriteCurSetRGB(0x80, 0x80, 0x80);
                         break;
                     }
                     spriteCurClear();
@@ -2091,8 +2091,8 @@ s32 fn_8009ACAC(F9AA78 *m, u32 arg1) {
 
 s32 fn_8009B144(s32 arg0, s32 arg1, s32 arg2, u8 *arg3) {
     void fn_800A3F68(void *);
-    void fn_800A537C(s32);
-    void fn_800A561C(s32, s32);
+    void texSetTevMode(s32);
+    void drawSetRenderMode(s32, s32);
     void PSMTXIdentity(void *);
     void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
     void GXSetNumTexGens(s32);
@@ -2140,8 +2140,8 @@ s32 fn_8009B144(s32 arg0, s32 arg1, s32 arg2, u8 *arg3) {
     GXInitTexObjLOD(sp20, 5, 1, 0, 0, 0, lbl_80200FA8, lbl_80200FA8, lbl_80200FA8);
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0, 0, 4);
-    fn_800A537C(0);
-    fn_800A561C(0x16, 0);
+    texSetTevMode(0);
+    drawSetRenderMode(0x16, 0);
     temp_f2 = (f32) arg0;
     temp_f1 = (f32) arg1;
     sp4C[3] = temp_f2;
@@ -2175,8 +2175,8 @@ s32 fn_8009B144(s32 arg0, s32 arg1, s32 arg2, u8 *arg3) {
 
 s32 fn_8009B3A4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, CardStat98 *stat) {
     void fn_800A3F68(void *);
-    void fn_800A537C(s32);
-    void fn_800A561C(s32, s32);
+    void texSetTevMode(s32);
+    void drawSetRenderMode(s32, s32);
     void PSMTXIdentity(void *);
     void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
     void GXSetNumTexGens(s32);
@@ -2233,8 +2233,8 @@ s32 fn_8009B3A4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, CardStat98 *stat) {
     GXInitTexObjLOD(sp24, 5, 1, 0, 0, 0, lbl_80200FA8, lbl_80200FA8, lbl_80200FA8);
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0, 0, 4);
-    fn_800A537C(0);
-    fn_800A561C(0x16, 0);
+    texSetTevMode(0);
+    drawSetRenderMode(0x16, 0);
     temp_f2 = (f32) arg0;
     temp_f1 = (f32) arg1;
     sp50[3] = temp_f2;
@@ -2988,11 +2988,11 @@ extern f32 lbl_80201100;
 s32 fn_8009D098(S9D098 *arg0, u32 arg1) {
     extern void taskDelete(void *);
     extern void fn_8009E198(s32);
-    extern void fn_800A5F34(s16, s32);
-    extern void fn_800A5FDC(s32);
+    extern void spriteBeginCentered(s16, s32);
+    extern void spriteCurFlagsOr(s32);
     extern void spriteCurSetPos(s16, s16);
     extern void spriteCurSetSize(s16, s16);
-    extern void fn_800A6050(s32);
+    extern void spriteCurSetColor(s32);
     extern void spriteCurClear(void);
     extern void fn_800AD040(void *, s32 *, void *, s32, s32, s32, f32, f32, s32);
     extern s16 lbl_801AA1F8[];
@@ -3068,11 +3068,11 @@ s32 fn_8009D098(S9D098 *arg0, u32 arg1) {
             fn_800AD040(arg0->unk28, buf, arg0->unk38, 0x20, 0x10000000, 0, arg0->unk34, lbl_80200FA8, flags);
         }
         if ((arg0->unk4 & 0x1000) && arg0->unk14 != 0) {
-            fn_800A5F34(0, 0);
-            fn_800A5FDC(0x46);
+            spriteBeginCentered(0, 0);
+            spriteCurFlagsOr(0x46);
             spriteCurSetPos(0x140, 0xF0);
             spriteCurSetSize(0x280, 0x1E0);
-            fn_800A6050(0xFF);
+            spriteCurSetColor(0xFF);
             spriteCurClear();
         }
         if (lbl_801AA1F8[0] == 0) {
@@ -3214,7 +3214,7 @@ s32 fn_8009E38C(u32 *arg0) {
     extern void fn_8000EDFC(s32, s32);
     extern void fn_800105A8(void);
     extern void fn_800A3C58(s32, s32);
-    extern void fn_800A3EA8(void);
+    extern void drawExit(void);
     extern void fn_800A5C18(void);
     extern void fn_800B1598(u8);
     extern void fn_800B3764(void);
@@ -3287,7 +3287,7 @@ s32 fn_8009E38C(u32 *arg0) {
         fn_8000AD30();
         fn_800105A8();
         fn_8000EDFC(0xFF, 0x10000);
-        fn_800A3EA8();
+        drawExit();
         i = 0x31;
         do {
             fn_800B1598(i);
@@ -3743,7 +3743,7 @@ s32 fn_8009F320(void) {
     extern void fn_80098540(s32, s32);
     extern void fn_8009F554(void);
     extern void fn_800A3C58(s32, s32);
-    extern void fn_800A3EA8(void);
+    extern void drawExit(void);
     extern void fn_800A5C18(void);
     extern void fn_800B1598(u8);
     extern void fn_800B3764(void);
@@ -3817,7 +3817,7 @@ s32 fn_8009F320(void) {
         fn_8000AD30();
         fn_800105A8();
         fn_8000EDFC(0xFF, 0x10000);
-        fn_800A3EA8();
+        drawExit();
         fn_800C9A6C();
         i = 0x31;
         do {
@@ -3833,9 +3833,9 @@ s32 fn_8009F320(void) {
 /* Load a texture file and register it under an id. */
 static inline s32 loadTexFile(char *name, s32 id) {
     extern s32 fn_8001A3C4(s32, s32);
-    extern s32 fn_800A5A24(u32, s32);
+    extern s32 texIdAdd(u32, s32);
     s32 tex = fn_8001A3C4((s32)name, 0x800);
-    fn_800A5A24(tex, id);
+    texIdAdd(tex, id);
     return tex;
 }
 
@@ -3907,7 +3907,7 @@ s32 fn_8009F81C(void) {
     extern void fn_800BBB48();
     extern void fn_8009FAE4(void);
     extern void fn_800A3C58(s32, s32);
-    extern void fn_800A3EA8(void);
+    extern void drawExit(void);
     extern s32 fn_800B1598(u8);
     extern void fn_800C9A68(void);
     extern void fn_800C9A6C(void);
@@ -3979,7 +3979,7 @@ s32 fn_8009F81C(void) {
         frameLoopEnd();
         frameExit();
         fn_8000AD30();
-        fn_800A3EA8();
+        drawExit();
         fn_800C9A6C();
         i = 0x31;
         do {
@@ -4036,7 +4036,7 @@ s32 fn_8009FBD4(void) {
     extern void fn_8000EDFC(s32, s32);
     extern void fn_800105A8(void);
     extern void fn_800A3C58(s32, s32);
-    extern void fn_800A3EA8(void);
+    extern void drawExit(void);
     extern void fn_800A5C18(void);
     extern void fn_800B1598(u8);
     extern void fn_800B3764(void);
@@ -4099,7 +4099,7 @@ s32 fn_8009FBD4(void) {
         fn_8000AD30();
         fn_800105A8();
         fn_8000EDFC(0xFF, 0x10000);
-        fn_800A3EA8();
+        drawExit();
         fn_800C9A6C();
         i = 0x31;
         do {
@@ -4125,7 +4125,7 @@ s32 fn_8009FDC4(void) {
     extern void fn_8000EDFC(s32, s32);
     extern void fn_800105A8(void);
     extern void fn_800A3C58(s32, s32);
-    extern void fn_800A3EA8(void);
+    extern void drawExit(void);
     extern void fn_800B1598(u8);
     extern void fn_800B3764(void);
     extern void fn_800B37D8(void);
@@ -4186,7 +4186,7 @@ s32 fn_8009FDC4(void) {
         fn_8000AD30();
         fn_800105A8();
         fn_8000EDFC(0xFF, 0x10000);
-        fn_800A3EA8();
+        drawExit();
         fn_800C9A6C();
         i = 0x31;
         do {
@@ -4212,7 +4212,7 @@ s32 fn_8009FFB0(void) {
     extern void fn_8000AD30(void);
     extern void fn_800105A8(void);
     extern void fn_800A3C58(s32, s32);
-    extern void fn_800A3EA8(void);
+    extern void drawExit(void);
     extern void fn_800B1598(u8);
     extern void fn_800B37D8(void);
     extern void fn_800C9A68(void);
@@ -4258,7 +4258,7 @@ s32 fn_8009FFB0(void) {
         fn_8000AD30();
         fn_800105A8();
         fn_8000EDFC(0xFF, 0x10000);
-        fn_800A3EA8();
+        drawExit();
         fn_800C9A6C();
         i = 0x31;
         do {
@@ -5193,7 +5193,7 @@ s32 fn_800A31E8(void) {
     extern void fn_8003CE54(s32, s32, s16, s16, s16, s16, s32);
     extern void fn_800A3484(void);
     extern void fn_800A3C58(s32, s32);
-    extern void fn_800A3EA8(void);
+    extern void drawExit(void);
     extern void fn_800B1598(u8);
     extern void fn_800B3764(void);
     extern void fn_800B37D8(s32);
@@ -5274,7 +5274,7 @@ s32 fn_800A31E8(void) {
         frameLoopEnd();
         frameExit();
         fn_8000AD30();
-        fn_800A3EA8();
+        drawExit();
         fn_800C9A6C();
         i = 0x31;
         do {
@@ -5437,7 +5437,7 @@ s32 fn_800A38E0(void) {
     extern void fn_8003CE54(s32, s32, s16, s16, s16, s16, s32);
     extern void fn_800A3B80(void);
     extern void fn_800A3C58(s32, s32);
-    extern void fn_800A3EA8(void);
+    extern void drawExit(void);
     extern void fn_800B1598(u8);
     extern void fn_800B3764(void);
     extern void fn_800B37D8(s32);
@@ -5519,7 +5519,7 @@ s32 fn_800A38E0(void) {
         frameLoopEnd();
         frameExit();
         fn_8000AD30();
-        fn_800A3EA8();
+        drawExit();
         fn_800C9A6C();
         i = 0x31;
         do {

@@ -8,7 +8,7 @@ extern void fn_800A711C(u8, u8, u8);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
 extern void fn_800A6CD8(s32, s32);
-extern void fn_800A6050(s32);
+extern void spriteCurSetColor(s32);
 extern void *memcpy(void *, const void *, u32);
 
 static inline void cp8003F018(u32 n, void *src, void *dst) {
@@ -17,9 +17,9 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 
 s32 fn_8008ED30(void);
 s32 sndRequest(s32, s32, s32, s32);
-void fn_800A5ED8(s32, s32);
-void fn_800A5F34(s16 arg0, s32 arg1);
-void fn_800A5F90(s8 a, s8 b, s8 c);
+void spriteBegin(s32, s32);
+void spriteBeginCentered(s16 arg0, s32 arg1);
+void spriteCurSetTex(s8 a, s8 b, s8 c);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
@@ -105,7 +105,7 @@ extern u32 lbl_801A8C34[];
 extern s32 fn_8000CAD4(s32);
 extern s32 fn_8000E06C(void *, s32);
 extern s32 fn_8000E338(s32);
-extern s32 fn_800A5AC4(s32, s32);
+extern s32 texIdSet(s32, s32);
 s32 *taskCreate(s32, void *, s32);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA1F8[];
@@ -211,7 +211,7 @@ s32 fn_80088750(s32 arg0) {
         p = taskCreate(5, fn_8008882C, 0x10);
         fn_8000CAD4(0x2000);
         t = fn_8000E06C(lbl_801876C4, 0);
-        fn_800A5AC4(fn_8001A3C4((s32)lbl_801876D8, 0x800), 0x69);
+        texIdSet(fn_8001A3C4((s32)lbl_801876D8, 0x800), 0x69);
         fn_8000E338(t);
         fn_8000CAD4(0);
         break;
@@ -227,11 +227,11 @@ s32 fn_80088750(s32 arg0) {
 extern u8 lbl_80187508[];
 s32 fn_8008882C(s32 *arg0, u32 arg1) {
     extern void taskDelete(s32 *);
-    extern void fn_800A5F34(s32, s32);
-    extern void fn_800A5F90(s32, s32, s32);
+    extern void spriteBeginCentered(s32, s32);
+    extern void spriteCurSetTex(s32, s32, s32);
     extern void spriteCurSetPos(s32, s32);
     extern void spriteCurSetSize(s32, s32);
-    extern void fn_800A6050(u32);
+    extern void spriteCurSetColor(u32);
     extern void spriteCurClear(void);
     extern void textPutString(u8 *);
     extern void textPutSize(s32, s32);
@@ -319,10 +319,10 @@ s32 fn_8008882C(s32 *arg0, u32 arg1) {
             textPutFlagsAnd(-4);
             textPutFlagsAnd(-0x31);
         }
-        fn_800A5F34(0x69, 4);
-        fn_800A5F90(0, 0, 0);
+        spriteBeginCentered(0x69, 4);
+        spriteCurSetTex(0, 0, 0);
         spriteCurSetPos(0x140, 0xF0);
-        fn_800A6050(0x841F00FF);
+        spriteCurSetColor(0x841F00FF);
         spriteCurSetSize(0x280, 0x1E0);
         spriteCurClear();
         break;
@@ -1119,18 +1119,18 @@ void fn_800897FC(Obj8008AF5C *arg0) {
 
 void fn_8008AF5C(void *p) {
     Obj8008AF5C *arg0 = p;
-    extern void fn_800A5ED8(u16, s32);
-    extern void fn_800A5F34(u16, s32);
-    extern void fn_800A5F90(u8, u8, u8);
-    extern void fn_800A5FDC(s32);
-    extern void fn_800A5FF8(u8);
+    extern void spriteBegin(u16, s32);
+    extern void spriteBeginCentered(u16, s32);
+    extern void spriteCurSetTex(u8, u8, u8);
+    extern void spriteCurFlagsOr(s32);
+    extern void spriteCurSetTexFlags(u8);
     extern void spriteCurSetPos(s16, s16);
-    extern void fn_800A6024(s16);
+    extern void spriteCurSetZ(s16);
     extern void spriteCurSetSize(s16, s16);
-    extern void fn_800A6050(s32);
-    extern void fn_800A60AC(f32);
-    extern void fn_800A60EC(f32, s32);
-    extern void fn_800A6150(void *);
+    extern void spriteCurSetColor(s32);
+    extern void spriteCurSetScale(f32);
+    extern void spriteCurSetRot(f32, s32);
+    extern void spriteCurSetUV(void *);
     extern void spriteCurClear(void);
     extern void textPutStringPtr(s32);
     extern void fn_800A6CD8(s32, s32);
@@ -1162,22 +1162,22 @@ void fn_8008AF5C(void *p) {
     case 0x10:
     case 0x20:
         if (arg0->unk4 & 0x20000) {
-            fn_800A5F34(arg0->unkE0, arg0->unkE4);
+            spriteBeginCentered(arg0->unkE0, arg0->unkE4);
         } else {
-            fn_800A5ED8(arg0->unkE0, arg0->unkE4);
+            spriteBegin(arg0->unkE0, arg0->unkE4);
         }
-        fn_800A5F90(arg0->unkE8, arg0->unkE9, arg0->unkEA);
-        fn_800A5FF8(arg0->unkEB);
+        spriteCurSetTex(arg0->unkE8, arg0->unkE9, arg0->unkEA);
+        spriteCurSetTexFlags(arg0->unkEB);
         spriteCurSetPos(arg0->unk4C / 65536, arg0->unk54 / 65536);
         spriteCurSetSize(arg0->unk64, arg0->unk6C);
-        fn_800A6024(arg0->unkEC);
-        fn_800A6050(arg0->unk5C);
-        fn_800A60AC(arg0->unkF0);
-        fn_800A60EC(arg0->unk7C, 0x200);
-        fn_800A60EC(arg0->unk84, 0x400);
-        fn_800A60EC(arg0->unk8C, 0x800);
-        fn_800A6150(arg0->unk94);
-        fn_800A5FDC(arg0->unk48);
+        spriteCurSetZ(arg0->unkEC);
+        spriteCurSetColor(arg0->unk5C);
+        spriteCurSetScale(arg0->unkF0);
+        spriteCurSetRot(arg0->unk7C, 0x200);
+        spriteCurSetRot(arg0->unk84, 0x400);
+        spriteCurSetRot(arg0->unk8C, 0x800);
+        spriteCurSetUV(arg0->unk94);
+        spriteCurFlagsOr(arg0->unk48);
         spriteCurClear();
         break;
     case 0x40:

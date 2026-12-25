@@ -228,7 +228,7 @@ extern void fn_800A711C(u8, u8, u8);
 extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
 extern void fn_800A6CD8(s32, s32);
-extern void fn_800A6050(s32);
+extern void spriteCurSetColor(s32);
 extern void PSMTXConcat(void *, void *, void *);
 typedef struct Pool800A5C { u8 pad[0xC]; u8 *head[8]; u8 **tail[8]; u8 pad4C[0x18]; u8 *start; u8 *cur; s32 used; s32 count; } Pool800A5C;
 typedef struct Ent800A5C { void *next; s16 a; u8 b; u8 c; s16 d8; s16 dA; s16 dC; s16 dE; s16 d10; s16 d12; s32 d14; s32 d18; u8 d1C; u8 d1D; u8 d1E; u8 d1F; f32 f20; f32 f24; f32 f28; f32 f2C; } Ent800A5C;
@@ -410,9 +410,9 @@ static inline s32 effUsesSecondList(void) {
 }
 
 static inline void effLineSetup(u8 prev) {
-    void fn_800A497C(s32, s32, s32, s32, s32);
+    void texLoad(s32, s32, s32, s32, s32);
     if (prev != 1 && prev != 2 && prev != 6) {
-        fn_800A497C(0, 0, 0, 0, 0);
+        texLoad(0, 0, 0, 0, 0);
     }
 }
 
@@ -518,9 +518,9 @@ typedef struct SndO68D8 { void *unk0; s32 unk4; s32 unk8; f32 unkC; f32 unk10; f
 void fn_800A6868(u8);
 void fn_800AFAA4(s32 arg0);
 void fn_800AFAB8(s32 arg0);
-void fn_800A5ED8(s32, s32);
-void fn_800A5F34(s16 arg0, s32 arg1);
-void fn_800A5F90(s8 a, s8 b, s8 c);
+void spriteBegin(s32, s32);
+void spriteBeginCentered(s16 arg0, s32 arg1);
+void spriteCurSetTex(s8 a, s8 b, s8 c);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
@@ -529,7 +529,7 @@ extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern s32 fn_8001A3C4(s32, s32);
-extern s32 fn_800A5AC4(s32, s32);
+extern s32 texIdSet(s32, s32);
 extern f32 *lbl_801FF46C;
 extern void strcpy(void *, u32 *);
 extern s32 strlen(const char *);
@@ -577,11 +577,11 @@ extern u8 lbl_8020000B;
 extern void strcpy(void *, u32 *);
 extern s32 fn_8001A3C4(s32, s32);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-void fn_800A5F34(s16 arg0, s32 arg1);
-void fn_800A5FDC(s32 a);
-void fn_800A6050(s32 arg0);
-void fn_800A60AC(f32 farg0);
-void fn_800A60C0(f32 farg0);
+void spriteBeginCentered(s16 arg0, s32 arg1);
+void spriteCurFlagsOr(s32 a);
+void spriteCurSetColor(s32 arg0);
+void spriteCurSetScale(f32 farg0);
+void spriteCurSetRotZ(f32 farg0);
 void fn_800AEDB8(void *, void *, f32);
 extern s32 *taskCreate(s32, void *, s32);
 void fn_800A3C58(s32 arg0, s32 arg1) {
@@ -590,19 +590,19 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     extern char lbl_801AEEC0[];
     extern void fn_800B3510(void);
     extern s32 heapAlloc(void *, s32);
-    extern void fn_800A58DC(void *, s32);
+    extern void texIdTableInit(void *, s32);
     extern void fn_800A59F8(void *);
     extern void fn_800AABD0(void);
     extern void fn_800AB394(void);
     extern void fn_800A671C(void);
-    extern s32 fn_800AAA18(s32);
-    extern void fn_800AA594(s32, s32, s32);
-    extern void fn_800AA5EC(s32, s32, s32, s32);
+    extern s32 drawCamCreate(s32);
+    extern void drawCamSetFlags(s32, s32, s32);
+    extern void drawCamSetPos(s32, s32, s32, s32);
     extern void fn_800AA4D4(s32);
     extern void fn_800AEB08(s32);
     extern s32 fn_8001A3C4(void *, s32);
     extern void fn_800A678C(s32, s32, s32, void *);
-    extern void fn_800A5A24(s32, s32);
+    extern void texIdAdd(s32, s32);
     extern void fn_800A51E4(s32);
     extern s32 *taskCreate(s32, void *, s32);
     extern void fn_800B1CEC(void);
@@ -619,7 +619,7 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     *(s32 *)(h + 0x64) = t;
     *(s32 *)(h + 0x6C) = 0;
     *(s32 *)(h + 0x70) = 0;
-    fn_800A58DC(h, arg0);
+    texIdTableInit(h, arg0);
     fn_800A59F8(h + 0x4C);
     fn_800AABD0();
     fn_800AB394();
@@ -627,19 +627,19 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     i = 0;
     p = (s32 *)(b + 0x1C4);
     do {
-        *p = fn_800AAA18(i + 1);
+        *p = drawCamCreate(i + 1);
         switch (i) {
         case 1:
-            fn_800AA594(*p, i + 1, 1);
-            fn_800AA5EC(*p, i + 1, 0x140, 0);
+            drawCamSetFlags(*p, i + 1, 1);
+            drawCamSetPos(*p, i + 1, 0x140, 0);
             break;
         case 2:
-            fn_800AA594(*p, i + 1, 1);
-            fn_800AA5EC(*p, i + 1, 0, 0xF0);
+            drawCamSetFlags(*p, i + 1, 1);
+            drawCamSetPos(*p, i + 1, 0, 0xF0);
             break;
         case 3:
-            fn_800AA594(*p, i + 1, 1);
-            fn_800AA5EC(*p, i + 1, 0x140, 0xF0);
+            drawCamSetFlags(*p, i + 1, 1);
+            drawCamSetPos(*p, i + 1, 0x140, 0xF0);
             break;
         }
         i++;
@@ -650,7 +650,7 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     if (!(arg1 & 0xF)) {
         s32 u = fn_8001A3C4(b + 0x2F4, 0x800);
         fn_800A678C(0, u, 0x100800, b + 0x14);
-        fn_800A5A24(u, 0x8000);
+        texIdAdd(u, 0x8000);
     }
     fn_800A51E4(4);
     {
@@ -667,17 +667,17 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     }
 }
 
-void fn_800A3E4C(void) {
+void drawFrameReset(void) {
     extern s32 lbl_801AEEC0[];
     extern s32 lbl_80196AF4[];
     extern s32 lbl_801FF708;
-    extern void fn_800A5DA8(void);
+    extern void spriteClearLayers(void);
     extern void fn_800A6734(void);
     extern void fn_800AB404(void);
     lbl_801AEEC0[0x1A] = lbl_801AEEC0[0x19];
     lbl_801AEEC0[0x1B] = 0;
     lbl_801AEEC0[0x1C] = 0;
-    fn_800A5DA8();
+    spriteClearLayers();
     fn_800A6734();
     lbl_801FF708 = 0;
     fn_800AB404();
@@ -686,13 +686,13 @@ void fn_800A3E4C(void) {
 
 extern void *fn_800A51E4(s32);
 extern s32 fn_800AFCE0(void);
-extern void fn_800A5994(u8 *);
+extern void texIdTableFree(u8 *);
 extern void fn_800AABD0(void);
 extern void fn_800AB394(void);
 extern void fn_800A6728(void);
 extern s32 fn_800B15EC(s32);
 extern void fn_800B1CC0(void);
-void fn_800A3EA8(void) {
+void drawExit(void) {
     extern s32 lbl_80196940[];
     s32 *b = lbl_80196940;
     s32 i;
@@ -702,7 +702,7 @@ void fn_800A3EA8(void) {
     sEffHeap.base = sEffHeap.cur = NULL;
     sEffHeap.used = 0;
     sEffHeap.count = 0;
-    fn_800A5994((u8 *)&sEffIdTable);
+    texIdTableFree((u8 *)&sEffIdTable);
     fn_800AABD0();
     fn_800AB394();
     fn_800A6728();
@@ -921,12 +921,12 @@ void fn_800A4700(s32 arg0) {
     lbl_801FF700 |= 0x40;
 }
 
-void fn_800A497C(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
+void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
     typedef struct O { u32 n; s32 type; u32 f8; u32 c; u32 d; u16 cnt; u16 pad; s32 tbl[1]; } O;
     extern void fn_800A3FF8(void);
     extern void fn_800A4700(s32);
     extern s32 fn_800A51E4(s32);
-    extern void fn_800A537C(s32);
+    extern void texSetTevMode(s32);
     extern s32 fn_800E828C(void);
     extern u16 fn_800E82A4(void);
     extern u16 fn_800E82AC(void);
@@ -1029,7 +1029,7 @@ void fn_800A497C(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
         GXLoadTexObj(sp44, 0);
         GXSetNumTevStages(1);
         GXSetTevOrder(0, 0, 0, 4);
-        fn_800A537C(arg1);
+        texSetTevMode(arg1);
         return;
     }
     if ((arg1 & 0xF0) != 0) {
@@ -1040,7 +1040,7 @@ void fn_800A497C(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
             GXInvalidateTexAll();
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);
-            fn_800A537C(arg1);
+            texSetTevMode(arg1);
             GXInitTexObj(sp44, fn_800A51E4(0xB), 0x280, 0x1E0, 4, 0, 0, 0);
             GXInitTexObjLOD(sp44, 5, 1, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
             GXLoadTexObj(sp44, 0);
@@ -1051,7 +1051,7 @@ void fn_800A497C(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
             GXInvalidateTexAll();
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);
-            fn_800A537C(arg1);
+            texSetTevMode(arg1);
             GXInitTexObj(sp44, fn_800A51E4(0xC), 0x280, 0x1E0, 0, 0, 0, 0);
             GXInitTexObjLOD(sp44, 5, 1, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
             GXLoadTexObj(sp44, 0);
@@ -1062,7 +1062,7 @@ void fn_800A497C(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
             GXInvalidateTexAll();
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);
-            fn_800A537C(arg1);
+            texSetTevMode(arg1);
             GXInitTexObj(sp44, fn_800E828C(), fn_800E82A4(), fn_800E82AC(), 6, 0, 0, 0);
             GXInitTexObjLOD(sp44, 5, 1, 0, 0, 0, lbl_8020114C, lbl_8020114C, lbl_8020114C);
             GXLoadTexObj(sp44, 0);
@@ -1085,13 +1085,13 @@ void fn_800A497C(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4) {
         GXSetNumTexGens(0);
         GXSetNumTevStages(1);
         GXSetTevOrder(0, 0xFF, 0xFF, 4);
-        fn_800A537C(0xF);
+        texSetTevMode(0xF);
     }
 }
 
-s32 fn_800A5B60(u16 arg0);
-s32 fn_800A518C(u16 arg0, u32 arg1) {
-    u32 *p = (u32 *)fn_800A5B60(arg0);
+s32 texIdFind(u16 arg0);
+s32 texIdGetTexture(u16 arg0, u32 arg1) {
+    u32 *p = (u32 *)texIdFind(arg0);
     if (p != NULL) {
         if (*p <= arg1) {
             arg1 = 0;
@@ -1166,7 +1166,7 @@ void *fn_800A51E4(s32 arg0) {
     return ret;
 }
 
-void fn_800A537C(s32 arg0) {
+void texSetTevMode(s32 arg0) {
     extern u32 lbl_801FF700;
     extern void GXSetTevColorIn(s32, s32, s32, s32, s32);
     extern void GXSetTevColorOp(s32, s32, s32, s32, s32, s32);
@@ -1217,7 +1217,7 @@ void fn_800A537C(s32 arg0) {
     }
 }
 
-void fn_800A561C(u32 arg, s32 arg1) {
+void drawSetRenderMode(u32 arg, s32 arg1) {
     void GXSetChanAmbColor(int, T4_800A);
     void GXSetChanMatColor(int, T4_800A);
     M2C_UNK GXSetNumChans(M2C_UNK);
@@ -1300,7 +1300,7 @@ void fn_800A561C(u32 arg, s32 arg1) {
     }
 }
 
-void fn_800A58DC(S800A58DC *p, u16 n) {
+void texIdTableInit(S800A58DC *p, u16 n) {
     s32 pad[4];
     p->unk0 = n;
     p->unk2 = 0;
@@ -1324,7 +1324,7 @@ void fn_800A58DC(S800A58DC *p, u16 n) {
     p->unk28 = 0;
 }
 
-void fn_800A5994(u8 *p) {
+void texIdTableFree(u8 *p) {
     extern char lbl_801A8760[];
     extern void heapFree(void *, s32);
     heapFree(lbl_801A8760, *(s32 *)(p + 4));
@@ -1346,7 +1346,7 @@ void fn_800A59F8(u8 *p) {
     *(s32 *)(p + 0x14) = 0;
 }
 
-s32 fn_800A5A24(u32 arg0, u16 arg1) {
+s32 texIdAdd(u32 arg0, u16 arg1) {
     u32 i;
     if (arg0 != 0 && arg1 != 0) {
         if (sEffIdTable.count < sEffIdTable.cap) {
@@ -1363,7 +1363,7 @@ s32 fn_800A5A24(u32 arg0, u16 arg1) {
     return -1;
 }
 
-s32 fn_800A5AC4(s32 arg0, s32 arg1) {
+s32 texIdSet(s32 arg0, s32 arg1) {
     u32 i;
     if ((u32)arg0 != 0 && (u16)arg1 != 0) {
         for (i = 0; i < sEffIdTable.count; i++) {
@@ -1380,7 +1380,7 @@ s32 fn_800A5AC4(s32 arg0, s32 arg1) {
     return -1;
 }
 
-s32 fn_800A5B60(u16 arg0) {
+s32 texIdFind(u16 arg0) {
     extern IdTable800A lbl_801AEEC0;
     s32 ret = 0;
     u16 *p;
@@ -1398,7 +1398,7 @@ s32 fn_800A5B60(u16 arg0) {
     return ret;
 }
 
-void *fn_800A5BB8(u32 size, u32 counted) {
+void *frameHeapAlloc(u32 size, u32 counted) {
     void *p;
     if ((u32)(sEffHeap.cur + size - sEffHeap.base) > 0x40000) {
         p = NULL;
@@ -1417,7 +1417,7 @@ void fn_800A5C18(void) {
 
 }
 
-u8 *fn_800A5C1C(u32 arg0, u32 arg1) {
+u8 *spriteAlloc(u32 arg0, u32 arg1) {
     extern u8 lbl_801A8D78[];
     extern f32 lbl_80201160;
     extern f32 lbl_8020114C;
@@ -1429,9 +1429,9 @@ u8 *fn_800A5C1C(u32 arg0, u32 arg1) {
         arg0 = 7;
     }
     if (sEffQueue.tail[arg0] != NULL) {
-        ((Ent800A5C *)sEffQueue.tail[arg0])->next = e = fn_800A5BB8(0x30, 1);
+        ((Ent800A5C *)sEffQueue.tail[arg0])->next = e = frameHeapAlloc(0x30, 1);
     } else {
-        sEffQueue.head[arg0] = e = fn_800A5BB8(0x30, 1);
+        sEffQueue.head[arg0] = e = frameHeapAlloc(0x30, 1);
     }
     if (e != NULL) {
         sEffQueue.tail[arg0] = e;
@@ -1458,7 +1458,7 @@ u8 *fn_800A5C1C(u32 arg0, u32 arg1) {
     return (u8 *)e;
 }
 
-void fn_800A5D7C(u32 arg0) {
+void spriteClearLayer(u32 arg0) {
     extern s32 lbl_801AEEC0[];
     u32 i = arg0;
     s32 *p;
@@ -1470,7 +1470,7 @@ void fn_800A5D7C(u32 arg0) {
     p[3] = 0;
 }
 
-void fn_800A5DA8(void) {
+void spriteClearLayers(void) {
     extern s32 lbl_801AEEC0[];
     u32 i;
     for (i = 0; i < 8; i++) {
@@ -1484,9 +1484,9 @@ void fn_800A5DA8(void) {
     }
 }
 
-void fn_800A5ED8(s32 arg0, s32 arg1) {
+void spriteBegin(s32 arg0, s32 arg1) {
     extern u8 *lbl_801FF704;
-    lbl_801FF704 = fn_800A5C1C(arg1, 0);
+    lbl_801FF704 = spriteAlloc(arg1, 0);
     if (lbl_801FF704 != NULL) {
         *(u16 *)(lbl_801FF704 + 0xE) = arg0;
     }
@@ -1495,10 +1495,10 @@ void fn_800A5ED8(s32 arg0, s32 arg1) {
     }
 }
 
-extern u8 *fn_800A5C1C(u32, u32);
-void fn_800A5F34(s16 arg0, s32 arg1) {
+extern u8 *spriteAlloc(u32, u32);
+void spriteBeginCentered(s16 arg0, s32 arg1) {
     extern u8 *lbl_801FF704;
-    lbl_801FF704 = fn_800A5C1C(arg1, 0);
+    lbl_801FF704 = spriteAlloc(arg1, 0);
     if (lbl_801FF704 != NULL) {
         *(s16 *)(lbl_801FF704 + 0xE) = arg0;
     }
@@ -1507,7 +1507,7 @@ void fn_800A5F34(s16 arg0, s32 arg1) {
     }
 }
 
-void fn_800A5F90(s8 a, s8 b, s8 c) {
+void spriteCurSetTex(s8 a, s8 b, s8 c) {
     extern Unk800A5 *lbl_801FF704;
     Unk800A5 *p = lbl_801FF704;
     if (p != NULL) {
@@ -1517,28 +1517,28 @@ void fn_800A5F90(s8 a, s8 b, s8 c) {
     }
 }
 
-void fn_800A5FAC(s16 a) {
+void spriteCurSetFlags(s16 a) {
     extern Unk800A5 *lbl_801FF704;
     if (lbl_801FF704 != NULL) {
         lbl_801FF704->flags = a;
     }
 }
 
-void fn_800A5FC0(s32 a) {
+void spriteCurFlagsAnd(s32 a) {
     extern Unk800A5 *lbl_801FF704;
     if (lbl_801FF704 != NULL) {
         lbl_801FF704->flags &= a;
     }
 }
 
-void fn_800A5FDC(s32 a) {
+void spriteCurFlagsOr(s32 a) {
     extern Unk800A5 *lbl_801FF704;
     if (lbl_801FF704 != NULL) {
         lbl_801FF704->flags |= a;
     }
 }
 
-void fn_800A5FF8(s8 arg0) {
+void spriteCurSetTexFlags(s8 arg0) {
     extern void *lbl_801FF704;
     if (lbl_801FF704 != NULL) {
         *(s8 *)((u8 *)lbl_801FF704 + 7) = arg0;
@@ -1554,7 +1554,7 @@ void spriteCurSetPos(s16 arg0, s16 arg1) {
     }
 }
 
-void fn_800A6024(s16 arg0) {
+void spriteCurSetZ(s16 arg0) {
     extern void *lbl_801FF704;
     if (lbl_801FF704 != NULL) {
         *(s16 *)((u8 *)lbl_801FF704 + 0xC) = arg0;
@@ -1570,14 +1570,14 @@ void spriteCurSetSize(s16 arg0, s16 arg1) {
     }
 }
 
-void fn_800A6050(s32 arg0) {
+void spriteCurSetColor(s32 arg0) {
     extern void *lbl_801FF704;
     if (lbl_801FF704 != NULL) {
         *(s32 *)((u8 *)lbl_801FF704 + 0x14) = arg0;
     }
 }
 
-void fn_800A6064(u8 arg0, u8 arg1, u8 arg2) {
+void spriteCurSetRGB(u8 arg0, u8 arg1, u8 arg2) {
     extern UnkObj800A6 *lbl_801FF704;
     UnkObj800A6 *o = lbl_801FF704;
     if (o != NULL) {
@@ -1586,7 +1586,7 @@ void fn_800A6064(u8 arg0, u8 arg1, u8 arg2) {
     }
 }
 
-void fn_800A608C(u8 arg0) {
+void spriteCurSetAlpha(u8 arg0) {
     extern UnkObj800A6 *lbl_801FF704;
     UnkObj800A6 *o = lbl_801FF704;
     if (o != NULL) {
@@ -1595,14 +1595,14 @@ void fn_800A608C(u8 arg0) {
     }
 }
 
-void fn_800A60AC(f32 farg0) {
+void spriteCurSetScale(f32 farg0) {
     extern void *lbl_801FF704;
     if (lbl_801FF704 != NULL) {
         *(f32 *)((u8 *)lbl_801FF704 + 0x20) = farg0;
     }
 }
 
-void fn_800A60C0(f32 farg0) {
+void spriteCurSetRotZ(f32 farg0) {
     extern u8 *lbl_801FF704;
     if (lbl_801FF704 != NULL) {
         *(f32 *)(lbl_801FF704 + 0x2C) = farg0;
@@ -1612,7 +1612,7 @@ void fn_800A60C0(f32 farg0) {
     }
 }
 
-void fn_800A60EC(s32 arg0, f32 farg0) {
+void spriteCurSetRot(s32 arg0, f32 farg0) {
     extern u8 *lbl_801FF704;
     if (lbl_801FF704 != NULL) {
         *(u16 *)(lbl_801FF704 + 4) |= arg0;
@@ -1628,14 +1628,14 @@ void fn_800A60EC(s32 arg0, f32 farg0) {
     }
 }
 
-void fn_800A6150(f32 *arg0) {
+void spriteCurSetUV(f32 *arg0) {
     extern u8 *lbl_801FF704;
-    void *fn_800A5BB8(s32, s32);
+    void *frameHeapAlloc(s32, s32);
     u8 *p = lbl_801FF704;
     f32 pad[2];
     if (p != NULL) {
         if (*(u16 *)(p + 4) & 0x2000) {
-            *(f32 **)(p + 0x18) = fn_800A5BB8(0x20, 0);
+            *(f32 **)(p + 0x18) = frameHeapAlloc(0x20, 0);
             if (*(f32 **)(p + 0x18) != NULL) {
                 (*(f32 **)(p + 0x18))[0] = arg0[0];
                 (*(f32 **)(p + 0x18))[1] = arg0[1];
@@ -1657,12 +1657,12 @@ void spriteCurClear(void) {
     lbl_801FF704 = 0;
 }
 
-void fn_800A6224(void *arg0, u32 arg1) {
+void spriteDraw(void *arg0, u32 arg1) {
     extern IdTable800A lbl_801AEEC0;
     extern u32 lbl_801FF700;
-    extern void fn_800A561C(u8, s32);
-    extern void fn_800B0AD8(void *, f32, f32, f32);
-    extern void fn_800B0AE8(void *, void *);
+    extern void drawSetRenderMode(u8, s32);
+    extern void mtxSetTrans(void *, f32, f32, f32);
+    extern void mtxCopyTrans(void *, void *);
     extern void PSMTXRotRad(void *, s32, f32);
     extern void PSMTXScale(void *, f32, f32, f32);
     extern f32 HSD_CObjGetFar(u32);
@@ -1701,11 +1701,11 @@ void fn_800A6224(void *arg0, u32 arg1) {
         h = obj->h << 5;
     }
     if (obj->scale && w && h) {
-        fn_800A497C((u32)grp, obj->unk7, x, obj->unk1E, obj->unk1F);
+        texLoad((u32)grp, obj->unk7, x, obj->unk1E, obj->unk1F);
         if ((u8)obj->flags != 0) {
-            fn_800A561C((u8)obj->flags, -1);
+            drawSetRenderMode((u8)obj->flags, -1);
         } else if (!(lbl_801FF700 & 0x80)) {
-            fn_800A561C(0x16, 1);
+            drawSetRenderMode(0x16, 1);
         }
         PSMTXIdentity(sp24);
         PSMTXIdentity(sp54);
@@ -1731,12 +1731,12 @@ void fn_800A6224(void *arg0, u32 arg1) {
         if (obj->flags & 0x4000) {
             z = HSD_CObjGetFar(arg1);
             z -= 128.0f;
-            fn_800B0AD8(sp54, obj->x, obj->y, -z + obj->z);
+            mtxSetTrans(sp54, obj->x, obj->y, -z + obj->z);
         } else {
-            fn_800B0AD8(sp54, obj->x, obj->y, obj->z);
+            mtxSetTrans(sp54, obj->x, obj->y, obj->z);
         }
         PSMTXConcat(sp24, sp54, sp24);
-        fn_800B0AE8(sp24, sp54);
+        mtxCopyTrans(sp24, sp54);
         GXLoadPosMtxImm(sp54, 0);
         if (obj->flags & 0x100) {
             x = -(w / 2);
@@ -1845,7 +1845,7 @@ void fn_800A6868(u8 arg0) {
             arg0 = 0;
         }
         lbl_801FF710->c4F = arg0;
-        fn_800A497C(sEffFonts.tex[arg0], 0x10, lbl_801FF710->c51, lbl_801FF710->c52, lbl_801FF710->c53);
+        texLoad(sEffFonts.tex[arg0], 0x10, lbl_801FF710->c51, lbl_801FF710->c52, lbl_801FF710->c53);
         lbl_801FF728 = 0;
     }
 }
@@ -2759,13 +2759,13 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
     extern u32 lbl_801FF714;
     extern void fn_800AFCDC(void);
     extern s32 fn_800AFCE0(void);
-    extern void fn_800AA594(void *, s32, s32);
-    extern void fn_800AA5AC(void *, s32, s32);
-    extern void fn_800AA5CC(void *, s32, s32);
-    extern void fn_800AA5EC(void *, s32, s16, s16);
-    extern void fn_800AA608(void *, s32, s32, s32, s32);
-    extern void fn_800AA658(s16, s16, s16, s16);
-    extern void fn_800AA7D4(s16, s16, s16, s16);
+    extern void drawCamSetFlags(void *, s32, s32);
+    extern void drawCamFlagsOr(void *, s32, s32);
+    extern void drawCamFlagsAnd(void *, s32, s32);
+    extern void drawCamSetPos(void *, s32, s16, s16);
+    extern void drawCamSetViewport(void *, s32, s32, s32, s32);
+    extern void drawSetViewport(s16, s16, s16, s16);
+    extern void drawSetScissor(s16, s16, s16, s16);
     u8 *p;
 
     if ((ctx->unk8 & 0x30) && !(lbl_801FF714 & 0x30)) {
@@ -2849,7 +2849,7 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         str += 2;
         break;
     case 0x8E:
-        fn_800A561C(str[1], -1);
+        drawSetRenderMode(str[1], -1);
         str += 2;
         break;
     case 0x8F:
@@ -2878,7 +2878,7 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
                 s32 right = readBytesBE(str + 3, 2);
                 s32 top = readBytesBE(str + 5, 2);
                 s32 bottom = readBytesBE(str + 7, 2);
-                fn_800AA608(textCameras[i], view[4] + (s16)left, view[4] + (s16)right, view[5] + (s16)top,
+                drawCamSetViewport(textCameras[i], view[4] + (s16)left, view[4] + (s16)right, view[5] + (s16)top,
                             view[5] + (s16)bottom);
             }
         }
@@ -2889,7 +2889,7 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         s32 i;
         for (i = 0; i < 4; i++) {
             if (textCameras[i] != NULL) {
-                fn_800AA5EC(textCameras[i], readBytesBE(str + 1, 4), readBytesBE(str + 5, 2), readBytesBE(str + 7, 2));
+                drawCamSetPos(textCameras[i], readBytesBE(str + 1, 4), readBytesBE(str + 5, 2), readBytesBE(str + 7, 2));
             }
         }
         str += 9;
@@ -2899,7 +2899,7 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         s32 i;
         for (i = 0; i < 4; i++) {
             if (textCameras[i] != NULL) {
-                fn_800AA594(textCameras[i], readBytesBE(str + 1, 4), readBytesBE(str + 5, 4));
+                drawCamSetFlags(textCameras[i], readBytesBE(str + 1, 4), readBytesBE(str + 5, 4));
             }
         }
         str += 9;
@@ -2909,7 +2909,7 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         s32 i;
         for (i = 0; i < 4; i++) {
             if (textCameras[i] != NULL) {
-                fn_800AA5AC(textCameras[i], readBytesBE(str + 1, 4), readBytesBE(str + 5, 4));
+                drawCamFlagsOr(textCameras[i], readBytesBE(str + 1, 4), readBytesBE(str + 5, 4));
             }
         }
         str += 9;
@@ -2919,18 +2919,18 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         s32 i;
         for (i = 0; i < 4; i++) {
             if (textCameras[i] != NULL) {
-                fn_800AA5CC(textCameras[i], readBytesBE(str + 1, 4), readBytesBE(str + 5, 4));
+                drawCamFlagsAnd(textCameras[i], readBytesBE(str + 1, 4), readBytesBE(str + 5, 4));
             }
         }
         str += 9;
         break;
     }
     case 0x98:
-        fn_800AA658(readBytesBE(str + 1, 2), readBytesBE(str + 3, 2), readBytesBE(str + 5, 2), readBytesBE(str + 7, 2));
+        drawSetViewport(readBytesBE(str + 1, 2), readBytesBE(str + 3, 2), readBytesBE(str + 5, 2), readBytesBE(str + 7, 2));
         str += 9;
         break;
     case 0x99:
-        fn_800AA7D4(readBytesBE(str + 1, 2), readBytesBE(str + 3, 2), readBytesBE(str + 5, 2), readBytesBE(str + 7, 2));
+        drawSetScissor(readBytesBE(str + 1, 2), readBytesBE(str + 3, 2), readBytesBE(str + 5, 2), readBytesBE(str + 7, 2));
         str += 9;
         break;
     case 0x9A:
@@ -2963,7 +2963,7 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         break;
     case 0x9C: {
         Ent800A5C *spr;
-        p = fn_800A5BB8(sizeof(Ent800A5C), 1);
+        p = frameHeapAlloc(sizeof(Ent800A5C), 1);
         spr = (Ent800A5C *)p;
         spr = spriteInit(spr);
         spriteSetId(spr, readBytesBE(str + 1, 2));
@@ -2973,7 +2973,7 @@ u8 *fn_800A857C(SndO68D8 *ctx, u8 *str, u8 base, s32 cobj) {
         spriteSetSize(spr, readBytesBE(str + 11, 2), readBytesBE(str + 13, 2));
         spriteSetTexArgs(spr, str[15], str[16], str[17]);
         setVtxDescList((s32 *)spriteVtxDesc);
-        fn_800A6224(spr, (u32)HSD_CObjGetCurrent());
+        spriteDraw(spr, (u32)HSD_CObjGetCurrent());
         setVtxDescList(ctx->unk24);
         fn_800A6868(ctx->unk33);
         str += 18;
@@ -3040,7 +3040,7 @@ void fn_800A99E4(S800B0598 *ctx, u8 *str, s32 cobj) {
                         lbl_801FF710->i3C->uv[0].y = lbl_801FF710->i3C->uv[1].y = 0;
                         lbl_801FF710->i3C->uv[1].x = lbl_801FF710->i3C->uv[2].x = 0x80;
                         lbl_801FF710->i3C->uv[2].y = lbl_801FF710->i3C->uv[3].y = 0x80;
-                        fn_800A497C(sEffFonts.tex[(u8)lbl_801FF710->c4F], 0x10, lbl_801FF710->c51, (u8)idx, lbl_801FF710->c53);
+                        texLoad(sEffFonts.tex[(u8)lbl_801FF710->c4F], 0x10, lbl_801FF710->c51, (u8)idx, lbl_801FF710->c53);
                     } else {
                         u8 col = (u8)idx % sEffFonts.cell[(u8)lbl_801FF710->c4F][2];
                         u8 row = (u8)idx / sEffFonts.cell[(u8)lbl_801FF710->c4F][2];
@@ -3163,14 +3163,14 @@ static inline void drawTextObj(SndO68D8 *text) {
         fn_800A3F68(text->unk24);
         GXSetCurrentMtx(0);
         fn_800A6868(text->unk33);
-        fn_800A561C(0x16, -1);
+        drawSetRenderMode(0x16, -1);
         while (*str != 0) {
             str = fn_800A857C(text, str, 0, (int)HSD_CObjGetCurrent());
         }
     }
 }
 
-void fn_800AA1E4(char *arg0, unsigned int arg1) {
+void drawSpritesAndText(char *arg0, unsigned int arg1) {
     extern u8 lbl_80196940[];
     extern s32 lbl_801AEEC0[];
     extern u32 lbl_801FF700;
@@ -3185,7 +3185,7 @@ void fn_800AA1E4(char *arg0, unsigned int arg1) {
         GXSetCurrentMtx(0);
         for (i = 0; i < 8; i++) {
             for (spr = (SprObj *)lbl_801AEEC0[i + 3]; spr != NULL; spr = *(SprObj **)spr) {
-                fn_800A6224(spr, (u32)HSD_CObjGetCurrent());
+                spriteDraw(spr, (u32)HSD_CObjGetCurrent());
             }
             if (i == 2) {
                 if (!(obj->unk8 & 4)) {
@@ -3224,7 +3224,7 @@ void fn_800AA4D4(s32 arg0) {
     extern void GObj_InitUserData(s32, s32, void *, s32);
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
     extern void HSD_GObj_SetupProc(s32, void *, s32);
-    extern void fn_800AA1E4(char *, unsigned int);
+    extern void drawSpritesAndText(char *, unsigned int);
 extern char fn_800B1104[];
     s32 b, a;
     if (lbl_801FF710 == 0) {
@@ -3232,12 +3232,12 @@ extern char fn_800B1104[];
         b = heapAlloc(lbl_801A8760, 0x38);
         fn_800A68D8(b, arg0);
         GObj_InitUserData(a, 0xE3, (void *)fn_800A6A30, b);
-        GObj_SetupGXLink(a, (void *)fn_800AA1E4, 0x3C, 0xF7);
+        GObj_SetupGXLink(a, (void *)drawSpritesAndText, 0x3C, 0xF7);
         HSD_GObj_SetupProc(a, (void *)fn_800B1104, 0);
     }
 }
 
-void fn_800AA594(void *arg0, s32 arg1, s32 arg2) {
+void drawCamSetFlags(void *arg0, s32 arg1, s32 arg2) {
     void *temp_r3;
 
     temp_r3 = M2C_FIELD(arg0, void **, 0x2C);
@@ -3246,7 +3246,7 @@ void fn_800AA594(void *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void fn_800AA5AC(void *arg0, s32 arg1, s32 arg2) {
+void drawCamFlagsOr(void *arg0, s32 arg1, s32 arg2) {
     void *temp_r3;
 
     temp_r3 = M2C_FIELD(arg0, void **, 0x2C);
@@ -3255,7 +3255,7 @@ void fn_800AA5AC(void *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void fn_800AA5CC(void *arg0, s32 arg1, s32 arg2) {
+void drawCamFlagsAnd(void *arg0, s32 arg1, s32 arg2) {
     void *temp_r3;
 
     temp_r3 = M2C_FIELD(arg0, void **, 0x2C);
@@ -3264,7 +3264,7 @@ void fn_800AA5CC(void *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void fn_800AA5EC(void *arg0, s32 arg1, s16 arg2, s16 arg3) {
+void drawCamSetPos(void *arg0, s32 arg1, s16 arg2, s16 arg3) {
     void *temp_r3;
 
     temp_r3 = M2C_FIELD(arg0, void **, 0x2C);
@@ -3274,7 +3274,7 @@ void fn_800AA5EC(void *arg0, s32 arg1, s16 arg2, s16 arg3) {
     }
 }
 
-void fn_800AA608(u8 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+void drawCamSetViewport(u8 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
     extern void HSD_CObjSetScissor(s32, s16 *);
     extern void HSD_CObjSetViewport(s32, s16 *);
     s16 v[4];
@@ -3307,7 +3307,7 @@ static inline void scaleRect(f32 sx, f32 sy, s16 left, s16 right, s16 top, s16 b
     *h = b - t;
 }
 
-void fn_800AA658(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+void drawSetViewport(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern u32 VIGetNextField(void);
     extern void GXSetViewportJitter(f32, f32, f32, f32, f32, f32, u32);
     extern void GXSetViewport(f32, f32, f32, f32, f32, f32);
@@ -3325,7 +3325,7 @@ void fn_800AA658(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
 
 extern void fn_800B1104(void);
 extern s32 fn_800B3660(char *, s32, s32);
-void fn_800AA7D4(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
+void drawSetScissor(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern void GXSetScissor(s32, s32, s32, s32);
     extern void GXGetScissor(s32 *, s32 *, s32 *, s32 *);
     extern s32 __cvt_fp2unsigned(f32);
@@ -3349,13 +3349,13 @@ void fn_800AA7D4(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     GXSetScissor(__cvt_fp2unsigned(x), __cvt_fp2unsigned(y), __cvt_fp2unsigned(w2), __cvt_fp2unsigned(h2));
 }
 
-void fn_800AA97C(s32 arg0) {
+void drawCamFreeData(s32 arg0) {
     extern char lbl_801A8760[];
     void heapFree(void *, s32);
     heapFree(lbl_801A8760, arg0);
 }
 
-void fn_800AA9A8(u8 *arg0) {
+void drawCamRender(u8 *arg0) {
     extern s32 HSD_CObjSetCurrent(s32);
     extern void fn_8016351C(void *, s32);
     extern void HSD_CObjEndCurrent();
@@ -3372,7 +3372,7 @@ void fn_800AA9A8(u8 *arg0) {
     }
 }
 
-s32 fn_800AAA18(s32 arg0) {
+s32 drawCamCreate(s32 arg0) {
     s32 a[5] = {0, 0, 0, 0x43000000, 0};
     s32 b[5] = {0, 0, 0, 0, 0};
     s32 c[16] = {0, 3, 0x280, 0x1E0, 0x280, 0x1E0, 0, 0, 0, 0, 0x3DCCCCCD, 0x47000000, 0, 0x43F00000, 0, 0x44200000};
@@ -3385,8 +3385,8 @@ s32 fn_800AAA18(s32 arg0) {
     p[1] = arg0;
     ((s16 *)p)[5] = 0;
     ((s16 *)p)[4] = 0;
-    GObj_InitUserData(h, 0xE0, fn_800AA97C, p);
-    GObj_SetupGXLinkMax(h, fn_800AA9A8, 0x12);
+    GObj_InitUserData(h, 0xE0, drawCamFreeData, p);
+    GObj_SetupGXLinkMax(h, drawCamRender, 0x12);
     h[9] = 0;
     h[8] = 0x10000000;
     HSD_GObj_SetupProc(h, fn_800B1104, 0);
@@ -3419,9 +3419,9 @@ u8 *fn_800AAC14(u32 arg0) {
         return NULL;
     }
     if (lbl_801FF708->tail != NULL) {
-        *lbl_801FF708->tail = (u8 *)(e = fn_800A5BB8(sizeof(Ent800AA), 1));
+        *lbl_801FF708->tail = (u8 *)(e = frameHeapAlloc(sizeof(Ent800AA), 1));
     } else {
-        lbl_801FF708->head = (u8 *)(e = fn_800A5BB8(sizeof(Ent800AA), 1));
+        lbl_801FF708->head = (u8 *)(e = frameHeapAlloc(sizeof(Ent800AA), 1));
     }
     if (e != NULL) {
         lbl_801FF708->tail = (u8 **)e;
@@ -3550,7 +3550,7 @@ void fn_800AB0BC(void *arg0, u32 arg1) {
     typedef struct Blk { char pad[0x1C4]; Obj *objs[4]; Ent ents[1]; } Blk;
     extern void fn_80013B80();
     extern void fn_80013BC4();
-    extern void fn_800A6224(s32, s32);
+    extern void spriteDraw(s32, s32);
     extern void fn_800AAE20(s32);
     extern void GXSetVtxDesc(s32, s32);
     extern void GXClearVtxDesc();
@@ -3603,7 +3603,7 @@ void fn_800AB0BC(void *arg0, u32 arg1) {
                     }
                 }
                 GXSetCurrentMtx(0);
-                fn_800A6224(c->arg, temp_r26);
+                spriteDraw(c->arg, temp_r26);
                 HSD_StateInvalidate(-1);
                 lbl_801FF700 &= ~0x90;
                 if (lbl_801FF700 & 0x20) {
@@ -3728,13 +3728,13 @@ void *fn_800AB49C(u8 type) {
     }
     if (lbl_801FF70C != NULL) {
         switch (type) {
-        case 1: p = fn_800A5BB8(0x28, 1); break;
-        case 2: p = fn_800A5BB8(0x14, 1); break;
-        case 3: p = fn_800A5BB8(0x30, 1); break;
-        case 4: p = fn_800A5BB8(0x24, 1); break;
-        case 5: p = fn_800A5BB8(0x24, 1); break;
-        case 6: p = fn_800A5BB8(0x20, 1); break;
-        case 7: p = fn_800A5BB8(0x2C, 1); break;
+        case 1: p = frameHeapAlloc(0x28, 1); break;
+        case 2: p = frameHeapAlloc(0x14, 1); break;
+        case 3: p = frameHeapAlloc(0x30, 1); break;
+        case 4: p = frameHeapAlloc(0x24, 1); break;
+        case 5: p = frameHeapAlloc(0x24, 1); break;
+        case 6: p = frameHeapAlloc(0x20, 1); break;
+        case 7: p = frameHeapAlloc(0x2C, 1); break;
         }
         if (p != NULL) {
             p->next = NULL;
@@ -3865,7 +3865,7 @@ EffSprite *fn_800ABDBC(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f
             } else {
                 n = 4;
             }
-            node->uv = fn_800A5BB8(n * 8, 0);
+            node->uv = frameHeapAlloc(n * 8, 0);
             if (node->uv == NULL) {
                 node->active = 0;
                 return node;
@@ -4095,7 +4095,7 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
     node->pos[2] = pos[2];
     if (flags & 0x200) {
         if (!(flags & 0x100)) {
-            node->dataA = fn_800A5BB8((count + 2) * 4, 0);
+            node->dataA = frameHeapAlloc((count + 2) * 4, 0);
             if (node->dataA == NULL) {
                 node->active = 0;
                 return;
@@ -4112,7 +4112,7 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
             } else {
                 n = count + 2;
             }
-            node->dataB = fn_800A5BB8(n * 8, 0);
+            node->dataB = frameHeapAlloc(n * 8, 0);
             if (node->dataB == NULL) {
                 node->active = 0;
                 return;
@@ -4162,7 +4162,7 @@ void fn_800AD4FC(u8 *arg0, s32 arg1, u8 arg2) {
     u32 *c = *(u32 **)(arg0 + 0xC);
     u32 i;
     if (arg2 != 1 && arg2 != 2 && arg2 != 6) {
-        fn_800A497C(0, 0, 0, 0, 0);
+        texLoad(0, 0, 0, 0, 0);
     }
     GXLoadPosMtxImm((M2C_UNK *)arg1, 0);
     GXSetLineWidth(arg0[7], 5);
@@ -4181,7 +4181,7 @@ void fn_800AD4FC(u8 *arg0, s32 arg1, u8 arg2) {
 }
 
 void fn_800AD608(void *arg0, f32 *arg1, u8 prev) {
-    extern void fn_800B0AD8(void *, f32, f32, f32);
+    extern void mtxSetTrans(void *, f32, f32, f32);
     extern void PSMTXIdentity(void *);
     extern void PSMTXConcat(void *, void *, void *);
     extern void PSMTXRotRad(void *, s32, f32);
@@ -4195,9 +4195,9 @@ void fn_800AD608(void *arg0, f32 *arg1, u8 prev) {
     f32 sz;
     f32 x0, y0, x1, y1;
 
-    fn_800A497C(fn_800A5B60(obj->h26), obj->hi, ((u8 *)&obj->w28)[1], ((u8 *)&obj->w28)[2], ((u8 *)&obj->w28)[3]);
+    texLoad(texIdFind(obj->h26), obj->hi, ((u8 *)&obj->w28)[1], ((u8 *)&obj->w28)[2], ((u8 *)&obj->w28)[3]);
     PSMTXIdentity(trans);
-    fn_800B0AD8(trans, obj->pos[0], obj->pos[1], obj->pos[2]);
+    mtxSetTrans(trans, obj->pos[0], obj->pos[1], obj->pos[2]);
     PSMTXConcat(arg1, trans, trans);
     PSMTXIdentity(bill);
     PSMTXIdentity(rot);
@@ -4314,7 +4314,7 @@ void fn_800AD608(void *arg0, f32 *arg1, u8 prev) {
 }
 
 void fn_800ADC38(EffMesh *mesh, void *arg1) {
-    void fn_800A497C(s32, s32, s32, s32, s32);
+    void texLoad(s32, s32, s32, s32, s32);
     void fn_800B0ABC(void *, void *);
     void fn_800B7AA0(f32 *, f32 *);
     void PSMTXIdentity(void *);
@@ -4329,7 +4329,7 @@ void fn_800ADC38(EffMesh *mesh, void *arg1) {
     f32 *pos = mesh->pos;
     u32 *colors = mesh->colors;
     f32 *uv = mesh->uv;
-    fn_800A497C(fn_800A5B60(mesh->h16), mesh->hi, ((u8 *)&mesh->w18)[1], ((u8 *)&mesh->w18)[2], ((u8 *)&mesh->w18)[3]);
+    texLoad(texIdFind(mesh->h16), mesh->hi, ((u8 *)&mesh->w18)[1], ((u8 *)&mesh->w18)[2], ((u8 *)&mesh->w18)[3]);
     if (mesh->rot != NULL || mesh->scale != NULL) {
         PSMTXIdentity(m);
         if (mesh->rot != NULL) {
@@ -4366,7 +4366,7 @@ void fn_800ADC38(EffMesh *mesh, void *arg1) {
 }
 
 void fn_800ADECC(EffMesh *mesh, void *arg1) {
-    void fn_800A497C(s32, s32, s32, s32, s32);
+    void texLoad(s32, s32, s32, s32, s32);
     void fn_800B0ABC(void *, void *);
     void fn_800B7AA0(f32 *, f32 *);
     void PSMTXIdentity(void *);
@@ -4381,7 +4381,7 @@ void fn_800ADECC(EffMesh *mesh, void *arg1) {
     f32 *pos = mesh->pos;
     u32 *colors = mesh->colors;
     f32 *uv = mesh->uv;
-    fn_800A497C(fn_800A5B60(mesh->h16), mesh->hi, ((u8 *)&mesh->w18)[1], ((u8 *)&mesh->w18)[2], ((u8 *)&mesh->w18)[3]);
+    texLoad(texIdFind(mesh->h16), mesh->hi, ((u8 *)&mesh->w18)[1], ((u8 *)&mesh->w18)[2], ((u8 *)&mesh->w18)[3]);
     if (mesh->rot != NULL || mesh->scale != NULL) {
         PSMTXIdentity(m);
         if (mesh->rot != NULL) {
@@ -4420,7 +4420,7 @@ void fn_800ADECC(EffMesh *mesh, void *arg1) {
 extern f32 lbl_802011A0, lbl_802011A4;
 void fn_800AE160(u8 *arg0, void *arg1, u8 arg2) {
     void PSMTXIdentity(void *);
-    void fn_800B0AD8(void *, f32, f32, f32);
+    void mtxSetTrans(void *, f32, f32, f32);
     void GXLoadPosMtxImm(void *, s32);
     f32 n[3][4];
     f32 m[3][4];
@@ -4429,7 +4429,7 @@ void fn_800AE160(u8 *arg0, void *arg1, u8 arg2) {
     u32 i;
     effLineSetup(arg2);
     PSMTXIdentity(m);
-    fn_800B0AD8(m, *(f32 *)(arg0 + 8), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10));
+    mtxSetTrans(m, *(f32 *)(arg0 + 8), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10));
     PSMTXConcat(arg1, m, m);
     PSMTXIdentity(n);
     n[0][3] = m[0][3];
@@ -4453,9 +4453,9 @@ void fn_800AE160(u8 *arg0, void *arg1, u8 arg2) {
 
 extern f32 lbl_8020118C, lbl_8020119C;
 void fn_800AE328(u8 *arg0, void *arg1) {
-    void fn_800A497C(s32, s32, s32, s32, s32);
+    void texLoad(s32, s32, s32, s32, s32);
     void PSMTXIdentity(void *);
-    void fn_800B0AD8(void *, f32, f32, f32);
+    void mtxSetTrans(void *, f32, f32, f32);
     void PSMTXConcat(void *, void *, void *);
     void GXLoadPosMtxImm(void *, s32);
     void GXBegin(s32, s32, s32);
@@ -4469,9 +4469,9 @@ void fn_800AE328(u8 *arg0, void *arg1) {
     f32 a = 0.0f;
     f32 b = 0.0f;
     f32 u, v;
-    fn_800A497C(fn_800A5B60(*(u16 *)(arg0 + 0x26)), arg0[7], arg0[0x29], arg0[0x2A], arg0[0x2B]);
+    texLoad(texIdFind(*(u16 *)(arg0 + 0x26)), arg0[7], arg0[0x29], arg0[0x2A], arg0[0x2B]);
     PSMTXIdentity(spB0);
-    fn_800B0AD8(spB0, *(f32 *)(arg0 + 8), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10));
+    mtxSetTrans(spB0, *(f32 *)(arg0 + 8), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10));
     PSMTXConcat(arg1, spB0, spB0);
     PSMTXIdentity(spE0);
     spE0[0][3] = spB0[0][3];
@@ -4547,7 +4547,7 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
     void GXSetCurrentMtx(s32);
     void *HSD_CObjGetViewingMtxPtr();
     void *HSD_CObjGetCurrent();
-    void fn_800A561C(s32, s32);
+    void drawSetRenderMode(s32, s32);
     void HSD_StateInvalidate(s32);
     void fn_80013B80(void);
     void fn_80013BC4(void);
@@ -4582,9 +4582,9 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
         for (; node != NULL; node = node->next) {
             if (node->active != 0) {
                 if ((u8)node->flags != 0) {
-                    fn_800A561C((u8)node->flags, -1);
+                    drawSetRenderMode((u8)node->flags, -1);
                 } else if (!(lbl_801FF700 & 0x80)) {
-                    fn_800A561C(0x14, 1);
+                    drawSetRenderMode(0x14, 1);
                 }
                 type = node->active;
                 switch (type) {
@@ -5043,7 +5043,7 @@ s32 fn_800AFCE0(void) {
     return 1;
 }
 
-extern void fn_800A537C(s32);
+extern void texSetTevMode(s32);
 extern void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
 extern void GXSetNumTexGens(s32);
 extern void GXInitTexObj(void *, s32, u16, u16, u16, s32, s32, s32);
@@ -5067,13 +5067,13 @@ void fn_800AFD60(s32 arg0, s32 arg1) {
         GXLoadTexObj(&sp40, 0);
         GXSetNumTevStages(1);
         GXSetTevOrder(0, 0, 0, 4);
-        fn_800A537C(arg1);
+        texSetTevMode(arg1);
         return;
     }
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0xFF, 0xFF, 4);
-    fn_800A537C(0xF);
+    texSetTevMode(0xF);
 }
 
 extern u32 lbl_801FF728;
@@ -5093,13 +5093,13 @@ void fn_800AFE8C(u32 arg0, s32 arg1) {
             GXLoadTexObj(&sp40, 0);
             GXSetNumTevStages(1);
             GXSetTevOrder(0, 0, 0, 4);
-            fn_800A537C(arg1);
+            texSetTevMode(arg1);
             return;
         }
         GXSetNumTexGens(0);
         GXSetNumTevStages(1);
         GXSetTevOrder(0, 0xFF, 0xFF, 4);
-        fn_800A537C(0xF);
+        texSetTevMode(0xF);
     }
 }
 

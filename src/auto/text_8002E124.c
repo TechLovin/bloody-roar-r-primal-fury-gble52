@@ -41,7 +41,7 @@ extern s32 fn_8001A3C4(s32, s32);
 extern s32 fn_8000CAD4(s32);
 extern s32 fn_8000E06C(void *, s32);
 extern s32 fn_8000E338(s32);
-extern s32 fn_800A5AC4(s32, s32);
+extern s32 texIdSet(s32, s32);
 void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
 extern s32 strlen(const char *);
 extern s32 dbgPrintf(const char *, ...);
@@ -71,7 +71,7 @@ void *fn_8002E124(void *arg0, s32 arg1) {
 
     fn_8000CAD4(0x2000);
     t = fn_8000E06C("fpack/game0002.fpk", 0);
-    fn_800A5AC4(fn_8001A3C4((s32)"game/0140.txg", 0x800), 0x6D);
+    texIdSet(fn_8001A3C4((s32)"game/0140.txg", 0x800), 0x6D);
     fn_8000E338(t);
     fn_8000CAD4(0);
     p = fn_8006C780((s32)"game/entry00", 5, 0);

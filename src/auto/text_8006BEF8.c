@@ -30,11 +30,11 @@ typedef struct Fn6D1D8Obj {
 } Fn6D1D8Obj;
 extern void textPutPos(s16, s16);
 extern void textPutColor(u32);
-extern void fn_800A6050(s32);
+extern void spriteCurSetColor(s32);
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 s32 sndRequest(s32, s32, s32, s32);
-void fn_800A5F34(s16 arg0, s32 arg1);
-void fn_800A5F90(s8 a, s8 b, s8 c);
+void spriteBeginCentered(s16 arg0, s32 arg1);
+void spriteCurSetTex(s8 a, s8 b, s8 c);
 void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
@@ -47,7 +47,7 @@ extern u32 lbl_801A8C34[];
 extern s32 fn_8000CAD4(s32);
 extern s32 fn_8000E06C(void *, s32);
 extern s32 fn_8000E338(s32);
-extern s32 fn_800A5AC4(s32, s32);
+extern s32 texIdSet(s32, s32);
 void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
 extern void fn_8006C8D0(Obj6D *, s32, s32, s32);
 extern s32 fn_8006D0BC();
@@ -180,7 +180,7 @@ s32 fn_8006BEF8(void)
         s32 ioff;
         fn_8000CAD4(0x2000);
         ioff = fn_8000E06C("fpack/game0003.fpk", 0);
-        fn_800A5AC4(fn_8001A3C4((s32)"game/0160.txg", 0x800), 0x69);
+        texIdSet(fn_8001A3C4((s32)"game/0160.txg", 0x800), 0x69);
         fn_8000E338(ioff);
     }
     fn_8000CAD4(0);
@@ -305,10 +305,10 @@ s32 fn_8006BEF8(void)
             textPutString("Press the A Button.\n");
             textPutFlagsAnd(-4);
             textPutFlagsAnd(-0x31);
-            fn_800A5F34(0x69, 4);
-            fn_800A5F90(0, 0, 0);
+            spriteBeginCentered(0x69, 4);
+            spriteCurSetTex(0, 0, 0);
             spriteCurSetPos(0x140, 0xf0);
-            fn_800A6050(0x841f00ff);
+            spriteCurSetColor(0x841f00ff);
             spriteCurSetSize(0x280, 0x1e0);
             spriteCurClear();
         }

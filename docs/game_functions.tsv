@@ -62,9 +62,40 @@ address	symbol	old_symbol	evidence
 0x8006CC18	scrGetOperand	fn_8006CC18	decodes one operand of an object script command (register, memory, global, literal) to a pointer, returns the next word
 0x8006CDC0	scrGetTwoOperands	fn_8006CDC0	the same for two operands, from bits 8-15 and then the next byte
 0x8008F5E8	sndRequest	fn_8008F5E8	puts a sound command, id, volume and delay in the 64-entry queue that fn_8008F900 runs each frame; command 0 clears it
-0x800A600C	spriteCurSetPos	fn_800A600C	sets x, y of the current sprite; fn_800A6224 draws the sprite there
-0x800A6038	spriteCurSetSize	fn_800A6038	sets width, height of the current sprite; 0 means the size of its image in fn_800A6224
+0x800A3E4C	drawFrameReset	fn_800A3E4C	empties the frame heap, sprite layers and text buffer; end of each frame
+0x800A3EA8	drawExit	fn_800A3EA8	frees what the drawing system's init allocated
+0x800A497C	texLoad	fn_800A497C	sets up one image of a texture group (arguments: group, flags, texture, image, palette) and loads it in GX
+0x800A518C	texIdGetTexture	fn_800A518C	returns texture arg1 of the group registered as id arg0
+0x800A537C	texSetTevMode	fn_800A537C	sets color and alpha of TEV stage 0 to one of the texture modes, if it changed
+0x800A561C	drawSetRenderMode	fn_800A561C	sets blending (bits 4-7), Z mode (bits 0-1) and lighting (bits 2-3)
+0x800A58DC	texIdTableInit	fn_800A58DC	allocates the table of texture groups by id
+0x800A5994	texIdTableFree	fn_800A5994	frees the table of texture groups
+0x800A5A24	texIdAdd	fn_800A5A24	registers a texture group under a new id; returns 2 if the id is taken, 1 if the table is full
+0x800A5AC4	texIdSet	fn_800A5AC4	registers a texture group under an id, replacing the old one
+0x800A5B60	texIdFind	fn_800A5B60	returns the texture group with id arg0, or 0
+0x800A5BB8	frameHeapAlloc	fn_800A5BB8	allocates from the 0x40000-byte buffer that drawFrameReset empties
+0x800A5C1C	spriteAlloc	fn_800A5C1C	allocates a sprite for this frame at the end of layer arg0 (of 8)
+0x800A5D7C	spriteClearLayer	fn_800A5D7C	empties one sprite layer
+0x800A5DA8	spriteClearLayers	fn_800A5DA8	empties all eight sprite layers
+0x800A5ED8	spriteBegin	fn_800A5ED8	allocates the current sprite with texture id arg0 in layer arg1
+0x800A5F34	spriteBeginCentered	fn_800A5F34	as spriteBegin, with flag 0x100: spriteDraw centers it on its position
+0x800A5F90	spriteCurSetTex	fn_800A5F90	sets texture, image and palette numbers of the current sprite, which spriteDraw passes to texLoad
+0x800A5FAC	spriteCurSetFlags	fn_800A5FAC	sets the flags of the current sprite
+0x800A5FC0	spriteCurFlagsAnd	fn_800A5FC0	ands the flags of the current sprite
+0x800A5FDC	spriteCurFlagsOr	fn_800A5FDC	ors bits into the flags of the current sprite
+0x800A5FF8	spriteCurSetTexFlags	fn_800A5FF8	sets the byte that spriteDraw passes to texLoad as its flags
+0x800A600C	spriteCurSetPos	fn_800A600C	sets x, y of the current sprite; spriteDraw draws the sprite there
+0x800A6024	spriteCurSetZ	fn_800A6024	sets the z of the current sprite
+0x800A6038	spriteCurSetSize	fn_800A6038	sets width, height of the current sprite; 0 means the size of its image in spriteDraw
+0x800A6050	spriteCurSetColor	fn_800A6050	sets the RGBA color of the current sprite
+0x800A6064	spriteCurSetRGB	fn_800A6064	sets the color of the current sprite, keeps its alpha
+0x800A608C	spriteCurSetAlpha	fn_800A608C	sets the alpha of the current sprite, keeps its color
+0x800A60AC	spriteCurSetScale	fn_800A60AC	sets the factor that spriteDraw passes to PSMTXScale
+0x800A60C0	spriteCurSetRotZ	fn_800A60C0	sets the angle that spriteDraw uses for its z rotation, and its flag
+0x800A60EC	spriteCurSetRot	fn_800A60EC	sets the angle of the x, y, z rotations picked by flags 0x200, 0x400, 0x800
+0x800A6150	spriteCurSetUV	fn_800A6150	sets the four texture coordinates of the current sprite, copied if flag 0x2000 is set
 0x800A6218	spriteCurClear	fn_800A6218	sets the current sprite to NULL
+0x800A6224	spriteDraw	fn_800A6224	draws one sprite with camera arg1
 0x800A6A88	readBytesBE	fn_800A6A88	joins up to four bytes, high byte first; reads the arguments of the text commands
 0x800A6B0C	textPutStringPtr	fn_800A6B0C	text command 0x81 with the address of a string that stays with the caller
 0x800A6BB0	textPutString	fn_800A6BB0	copies the string into the text buffer, then command 0x81 with the address of the copy
@@ -73,6 +104,19 @@ address	symbol	old_symbol	evidence
 0x800A76F0	textPutPos	fn_800A76F0	text command 0x8B; fn_800A857C sets the pen position and line start from it
 0x800A7A8C	textPutFlagsAnd	fn_800A7A8C	text command 0x90; fn_800A857C ands the text flags with its argument
 0x800A7B30	textPutFlagsOr	fn_800A7B30	text command 0x91; fn_800A857C ors its argument into the text flags
+0x800AA1E4	drawSpritesAndText	fn_800AA1E4	GX callback of the text GObj: draws the eight sprite layers, with the text after layer 4
+0x800AA594	drawCamSetFlags	fn_800AA594	sets the flags of a drawing camera if its id is arg1
+0x800AA5AC	drawCamFlagsOr	fn_800AA5AC	ors bits into the flags of a drawing camera if its id is arg1
+0x800AA5CC	drawCamFlagsAnd	fn_800AA5CC	ands the flags of a drawing camera if its id is arg1
+0x800AA5EC	drawCamSetPos	fn_800AA5EC	sets the position of a drawing camera's view if its id is arg1
+0x800AA608	drawCamSetViewport	fn_800AA608	sets viewport and scissor of a drawing camera to left, right, top, bottom
+0x800AA658	drawSetViewport	fn_800AA658	sets the GX viewport, scaled to the frame buffer
+0x800AA7D4	drawSetScissor	fn_800AA7D4	saves the GX scissor and sets it to left, right, top, bottom; right 0 restores the saved one
+0x800AA97C	drawCamFreeData	fn_800AA97C	frees the user data of a drawing camera's GObj
+0x800AA9A8	drawCamRender	fn_800AA9A8	GX callback of a drawing camera; draws its GObjs unless flag 1 is set
+0x800AAA18	drawCamCreate	fn_800AAA18	creates a drawing camera with id arg0 (1 to 4)
+0x800B0AD8	mtxSetTrans	fn_800B0AD8	writes x, y, z in the translation column of a matrix
+0x800B0AE8	mtxCopyTrans	fn_800B0AE8	copies the translation column of a matrix to another
 0x800C4480	mcDrawMessage	fn_800C4480	writes memory card message arg1 ("No Memory Card in ...", Japanese or English) as text commands
 0x800C5B7C	modelGetMappedJointMtx	fn_800C5B7C	maps a joint number through the model's table and returns the matrix (JObj + 0x44) of that joint
 0x800CBBE4	fxGetOperand	fn_800CBBE4	decodes one operand of an effect script command to a pointer, returns the next word
