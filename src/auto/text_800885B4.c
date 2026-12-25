@@ -296,87 +296,86 @@ s32 messageTestCardTask(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-s32 *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 *d;
+Obj2d *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    Obj2d *d;
     f32 *sf = (f32 *)arg0;
     if (arg3 == 0) {
-        d = taskCreate(0x14, obj2dTask, 0x14C);
+        d = (Obj2d *) taskCreate(0x14, obj2dTask, sizeof(Obj2d));
     } else {
-        d = taskCreateFirst(0x14, obj2dTask, 0x14C);
+        d = (Obj2d *) taskCreateFirst(0x14, obj2dTask, sizeof(Obj2d));
     }
     if (d != NULL) {
-        f32 *df = (f32 *)d;
-        memset(d, 0, 0x14C);
-        d[3] = arg1;
-        d[1] = arg0[0] | arg0[1];
-        d[0x44 / 4] = arg2;
-        switch (d[1] & 0x7F) {
+        memset(d, 0, sizeof(Obj2d));
+        d->script = (void *) arg1;
+        d->flags = arg0[0] | arg0[1];
+        d->handle = (s32 *) arg2;
+        switch (d->flags & 0x7F) {
         case 1:
         case 4:
-            d[0x4C / 4] = arg0[2];
-            d[0x54 / 4] = arg0[3];
-            d[0x64 / 4] = (u8)arg0[4];
-            d[0x6C / 4] = (u8)arg0[5];
-            d[0x74 / 4] = (u8)arg0[6];
-            d[0x5C / 4] = arg0[7];
-            d[0x48 / 4] = arg0[8];
-            d[0xDC / 4] = (s32)(arg0 + 9);
+            d->x = arg0[2];
+            d->y = arg0[3];
+            d->w = (u8)arg0[4];
+            d->h = (u8)arg0[5];
+            d->depth = (u8)arg0[6];
+            d->color = arg0[7];
+            d->drawFlags = arg0[8];
+            d->text = (char *) (arg0 + 9);
             break;
         case 2:
         case 8:
-            d[0x4C / 4] = arg0[2];
-            d[0x54 / 4] = arg0[3];
-            d[0x64 / 4] = (u8)arg0[4];
-            d[0x6C / 4] = (u8)arg0[5];
-            d[0x74 / 4] = (u8)arg0[6];
-            d[0x5C / 4] = arg0[7];
-            d[0x48 / 4] = arg0[8];
-            d[0xD4 / 4] = arg0[9];
-            d[0xD8 / 4] = arg0[10];
+            d->x = arg0[2];
+            d->y = arg0[3];
+            d->w = (u8)arg0[4];
+            d->h = (u8)arg0[5];
+            d->depth = (u8)arg0[6];
+            d->color = arg0[7];
+            d->drawFlags = arg0[8];
+            d->number = arg0[9];
+            d->digits = arg0[10];
             break;
         case 0x10:
         case 0x20:
-            *(u16 *)((u8 *)d + 0xE0) = arg0[2];
-            d[0xE4 / 4] = arg0[3];
+            d->texId = arg0[2];
+            d->layer = arg0[3];
             *((u8 *)d + 0xE8) = arg0[4];
             *((u8 *)d + 0xE9) = arg0[5];
             *((u8 *)d + 0xEA) = arg0[6];
-            d[0x4C / 4] = arg0[7];
-            d[0x54 / 4] = arg0[8];
-            d[0x64 / 4] = (s16)arg0[9];
-            d[0x6C / 4] = (s16)arg0[10];
-            d[0x5C / 4] = arg0[11];
-            df[0xF0 / 4] = sf[12];
-            df[0x7C / 4] = sf[13];
-            df[0x84 / 4] = sf[14];
-            df[0x8C / 4] = sf[15];
-            d[0x48 / 4] = arg0[16];
-            if (d[0x48 / 4] & 0x1000) {
-                memcpy((u8 *)d + 0x94, arg0 + 0x11, 0x20);
+            d->x = arg0[7];
+            d->y = arg0[8];
+            d->w = (s16)arg0[9];
+            d->h = (s16)arg0[10];
+            d->color = arg0[11];
+            d->scale = sf[12];
+            d->rotX = sf[13];
+            d->rotY = sf[14];
+            d->rotZ = sf[15];
+            d->drawFlags = arg0[16];
+            if (d->drawFlags & 0x1000) {
+                memcpy(d->uv, arg0 + 0x11, 0x20);
             }
             break;
         case 0x40:
-            *(u16 *)((u8 *)d + 0xF8) = arg0[2];
-            df[0xFC / 4] = sf[3];
-            df[0x100 / 4] = sf[4];
-            df[0x104 / 4] = sf[5];
-            df[0x114 / 4] = sf[6];
-            df[0x118 / 4] = sf[7];
-            d[0x5C / 4] = arg0[8];
-            d[0x124 / 4] = arg0[9];
-            d[0x128 / 4] = arg0[10];
-            df[0x8C / 4] = sf[11];
-            d[0x48 / 4] = (u16)arg0[12];
-            if (*(u16 *)((u8 *)d + 0xF8) & 0x10) {
-                memcpy((u8 *)d + 0x94, arg0 + 0xD, 0x20);
+            d->primFlags = arg0[2];
+            d->pos3d[0] = sf[3];
+            d->pos3d[1] = sf[4];
+            d->pos3d[2] = sf[5];
+            d->size3d[0] = sf[6];
+            d->size3d[1] = sf[7];
+            d->color = arg0[8];
+            d->primTex = arg0[9];
+            d->primImage = arg0[10];
+            d->rotZ = sf[11];
+            d->drawFlags = (u16)arg0[12];
+            if (d->primFlags & 0x10) {
+                memcpy(d->uv, arg0 + 0xD, 0x20);
             }
             break;
         case 0x80:
-            d[0xD4 / 4] = arg0[2];
-            df[0x12C / 4] = sf[3];
-            df[0x130 / 4] = sf[4];
-            df[0x134 / 4] = sf[5];
-            df[0x138 / 4] = sf[6];
+            d->number = arg0[2];
+            d->values[0] = sf[3];
+            d->values[1] = sf[4];
+            d->values[2] = sf[5];
+            d->values[3] = sf[6];
             break;
         }
         return d;
@@ -389,7 +388,7 @@ s32 *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 #define STATE_REPORT (void)
 
 s32 obj2dTask(s32 *arg0, u32 arg1) {
-    Obj8008AF5C *obj = (Obj8008AF5C *)arg0;
+    Obj2d *obj = (Obj2d *)arg0;
     if (arg1 != 0) {
         if (arg1 & 1) {
             obj->state = 0xF0;
@@ -424,7 +423,7 @@ s32 obj2dTask(s32 *arg0, u32 arg1) {
             return 0;
         }
         if (pauseState[0] == 0 || (obj->flags & 0x100)) {
-            obj2dUpdate((Obj8008AF5C *) arg0);
+            obj2dUpdate((Obj2d *) arg0);
         }
         if (obj->flags & 0x10) {
             if (!(*(u32 *)((u8 *)dbgOptions + 4) & 4)) {
@@ -463,7 +462,7 @@ static inline void setVec4_800897FC(f32 *v, f32 x, f32 y, f32 z, f32 w) {
     v[3] = w;
 }
 
-static inline void send_800897FC(Obj8008AF5C *arg0) {
+static inline void send_800897FC(Obj2d *arg0) {
     gameWork.fight->msg = 0xE;
     gameWork.fight->msgArg = arg0->number;
     setVec4_800897FC(gameWork.fight->unk48, arg0->values[0], arg0->values[1], arg0->values[2], arg0->values[3]);
@@ -471,7 +470,7 @@ static inline void send_800897FC(Obj8008AF5C *arg0) {
 }
 
 /* Where the current jump command leads: its operand is an offset into the script data. */
-static inline s32 *jumpTarget_800897FC(Obj8008AF5C *arg0) {
+static inline s32 *jumpTarget_800897FC(Obj2d *arg0) {
     return (s32 *)(arg0->script->unk10->unk5C + arg0->cmd[1]);
 }
 
@@ -524,7 +523,7 @@ typedef struct TexCoord800897FC {
         } \
     }
 
-void obj2dUpdate(Obj8008AF5C *arg0) {
+void obj2dUpdate(Obj2d *arg0) {
     s32 done = 0;
 
     if (!(arg0->flags & 0x8000)) {
@@ -705,7 +704,7 @@ void obj2dUpdate(Obj8008AF5C *arg0) {
                     break;
                 case 0x80:
                     arg0->cmd++;
-                    arg0->text = (s32)arg0->cmd;
+                    arg0->text = (char *) arg0->cmd;
                     while (1) {
                         if (!(*arg0->cmd & 0xFF) || !(*arg0->cmd & 0xFF00) || !(*arg0->cmd & 0xFF0000) || !(*arg0->cmd & 0xFF000000)) {
                             break;
@@ -740,7 +739,7 @@ void obj2dUpdate(Obj8008AF5C *arg0) {
                     arg0->cmd += 2;
                     break;
                 case 0x20000:
-                    arg0->flags &= ~arg0->cmd[1];
+                    arg0->flags &= ~(u32) arg0->cmd[1];
                     arg0->cmd += 2;
                     break;
                 case 0x40000:
@@ -970,7 +969,7 @@ void obj2dUpdate(Obj8008AF5C *arg0) {
 }
 
 void obj2dDraw(void *p) {
-    Obj8008AF5C *arg0 = p;
+    Obj2d *arg0 = p;
     extern void spriteCurSetRot(f32, s32);
     switch (arg0->flags & 0x7F) {
     case 1:

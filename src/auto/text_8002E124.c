@@ -12,6 +12,7 @@
 #include "auto/text_8003DD68.h"
 #include "auto/text_8004A0F4.h"
 #include "auto/text_8006BEF8.h"
+#include "auto/text_800885B4.h"
 #include "auto/text_8008DFB4.h"
 #include "game/d_put.h"
 #include "stdio.h"
@@ -19,33 +20,16 @@
 extern s32 nameEntryCur;
 extern u8 lbl_801788C8[];
 
-typedef struct UnkE {
-    char pad0[0x8];
-    int animFlags;
-    char pad1[0x10];
-    int animDelay;
-    int loopCount;
-    int posTime;
-    char pad2[0x24];
-    int x;
-    int destX;
-    int y;
-    int destY;
-    char pad3[0x8];
-    int w;
-    char pad4[4];
-    int h;
-} UnkE;
 typedef struct UnkD {
     char pad[0x88];
-    UnkE* a;
-    UnkE* b;
-    UnkE* c;
-    UnkE* d;
-    UnkE* e;
-    UnkE* f;
+    Obj2d* a;
+    Obj2d* b;
+    Obj2d* c;
+    Obj2d* d;
+    Obj2d* e;
+    Obj2d* f;
 } UnkD;
-typedef struct F164Ctx { u8 pad0[0x10]; u8 *ents[0x17]; u8 pad6C[0xC4 - 0x6C]; u8 *pC4; u8 *pC8; u8 padCC[0xD8 - 0xCC]; s32 start; s32 firstSlot; u8 padE0[4]; s32 fE4; } F164Ctx;
+typedef struct F164Ctx { u8 pad0[0x10]; Obj2d *ents[0x17]; u8 pad6C[0xC4 - 0x6C]; Obj2d *pC4; Obj2d *pC8; u8 padCC[0xD8 - 0xCC]; s32 start; s32 firstSlot; u8 padE0[4]; s32 fE4; } F164Ctx;
 typedef struct TblEnt8C { u8 pad[0x30]; u8 a, b, c, d; } TblEnt8C;
 void *nameEntryCreate(void *arg0, s32 arg1) {
     s32 t;
@@ -87,46 +71,16 @@ s32 nameEntryInit(u8 *arg0, u8 *arg1) {
     return 0;
 }
 
-typedef struct ResultEnt {
-    u8 pad0[4];
-    u32 flags;
-    u32 animFlags;
-    u8 padC[0x10];
-    s32 animDelay;
-    u8 pad20[4];
-    s32 posTime;
-    s32 colorTime;
-    u8 pad2C[0xC];
-    s32 scaleTime;
-    u8 pad3C[0x10];
-    s32 x;
-    s32 destX;
-    u8 pad54[4];
-    s32 destY;
-    s32 color;
-    s32 destColor;
-    s32 w;
-    u8 pad68[0x74];
-    s32 text;
-    s16 texId;
-    u8 padE2[6];
-    u8 tex;
-    u8 image;
-    u8 palette;
-    u8 padEB[5];
-    f32 scale;
-    f32 destScale;
-} ResultEnt;
 typedef struct ResultCtx {
-    ResultEnt *a;
-    ResultEnt *b;
-    ResultEnt *c;
-    ResultEnt *d;
-    ResultEnt *list[0x17];
-    ResultEnt *g;
-    ResultEnt *h;
-    ResultEnt *i;
-    ResultEnt *j[3];
+    Obj2d *a;
+    Obj2d *b;
+    Obj2d *c;
+    Obj2d *d;
+    Obj2d *list[0x17];
+    Obj2d *g;
+    Obj2d *h;
+    Obj2d *i;
+    Obj2d *j[3];
     u8 pad84[0xCC - 0x84];
     u32 flags;
     u8 padD0[8];
@@ -168,7 +122,7 @@ const f32 nameSlotScale[0x17] = {
 #define WHEEL_LETTER(start, n) ((start) + (n) > 0x2C ? (start) + (n) - 0x2D : (start) + (n))
 
 s32 nameEntryScroll(ResultCtx *arg0) {
-    ResultEnt *o;
+    Obj2d *o;
     s32 idx;
     s32 i;
 
@@ -470,7 +424,7 @@ extern char* lbl_8017E39C[];
 extern char* lbl_8017E3D8[];
 int nameEntrySetSizes(UnkD* p, int idx) {
     extern s32 strlen(const char *); /* used differently here than in its header */
-    UnkE* e;
+    Obj2d* e;
     int n;
     int m;
     n = (strlen(lbl_8017E39C[idx]) / 2) << 5;
@@ -541,43 +495,16 @@ int nameEntrySetSizes(UnkD* p, int idx) {
     return 0;
 }
 
-typedef struct EE2CEnt {
-    u8 pad0[4];
-    u32 flags;
-    u32 animFlags;
-    u8 padC[0x10];
-    s32 animDelay;
-    u8 pad20[8];
-    s32 colorTime;
-    u8 pad2C[0xC];
-    s32 scaleTime;
-    u8 pad3C[0x10];
-    s32 x;
-    u8 pad50[0xC];
-    s32 color;
-    s32 destColor;
-    s32 w;
-    u8 pad68[0x74];
-    s32 text;
-    s16 texId;
-    u8 padE2[6];
-    u8 tex;
-    u8 image;
-    u8 palette;
-    u8 padEB[5];
-    f32 scale;
-    f32 destScale;
-} EE2CEnt;
 typedef struct EE2CCtx {
-    EE2CEnt *a;
-    EE2CEnt *b;
-    EE2CEnt *c;
-    EE2CEnt *d;
-    EE2CEnt *list[0x17];
-    EE2CEnt *g;
-    EE2CEnt *h;
-    EE2CEnt *i;
-    EE2CEnt *j[3];
+    Obj2d *a;
+    Obj2d *b;
+    Obj2d *c;
+    Obj2d *d;
+    Obj2d *list[0x17];
+    Obj2d *g;
+    Obj2d *h;
+    Obj2d *i;
+    Obj2d *j[3];
     u8 pad84[0xD8 - 0x84];
     s32 start;
     s32 firstSlot;
@@ -609,7 +536,7 @@ static inline s32 getSlotLetter(EE2CCtx *ctx, s32 slot) {
 }
 
 /* centres a text on x, half of x further right */
-static inline void setTextPosX(EE2CEnt *e, s32 x) {
+static inline void setTextPosX(Obj2d *e, s32 x) {
     x += x / 2;
     x += e->w;
     e->x = (x + 0x20) << 16;
@@ -618,21 +545,21 @@ static inline void setTextPosX(EE2CEnt *e, s32 x) {
 #pragma push
 #pragma auto_inline off
 s32 nameEntryInitSprites(EE2CCtx *arg0, s32 arg1) {
-    EE2CEnt *e;
+    Obj2d *e;
     s32 w;
     s32 idx;
     int k;
 
     e = arg0->a;
-    e->text = (s32)lbl_8017E39C[arg1];
+    e->text = lbl_8017E39C[arg1];
     e = arg0->b;
-    e->text = (s32)lbl_8017E3E8[arg0->rank];
+    e->text = lbl_8017E3E8[arg0->rank];
     e = arg0->c;
-    e->text = (s32)lbl_8017E3D8[arg1];
+    e->text = lbl_8017E3D8[arg1];
     e = arg0->d;
-    e->text = (s32)nameEntryFormatResult(arg0, arg1);
+    e->text = nameEntryFormatResult(arg0, arg1);
     {
-        EE2CEnt *o;
+        Obj2d *o;
         int i;
         for (i = 0; i < 0x17; i++) {
             idx = getSlotLetter(arg0, i);
@@ -686,12 +613,12 @@ s32 nameEntryInitSprites(EE2CCtx *arg0, s32 arg1) {
 s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
     s32 *var_r6 = (s32 *)(lbl_801788C8 + 0xE4);
     f32 *var_r7 = (f32 *)(lbl_801788C8 + 0x140);
-    u8 *e;
+    Obj2d *e;
     s32 i;
     s32 idx;
     s32 d8;
     u8 *t;
-    u8 *a;
+    Obj2d *a;
 
     for (i = 0; i < 0x17; i++) {
         s32 v;
@@ -700,15 +627,15 @@ s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
             idx -= 0x17;
         }
         e = arg0->ents[idx];
-        v = *(s32 *)(e + 0x64);
-        *(s32 *)(e + 0x50) = (v * i - v) << 16;
-        *(s32 *)(e + 0x58) = 0x018C0000;
-        *(s32 *)(e + 0x60) = *var_r6;
-        *(f32 *)(e + 0xF4) = *var_r7;
-        *(s32 *)(e + 0x38) = 6;
-        *(s32 *)(e + 0x28) = 6;
-        *(s32 *)(e + 0x24) = 6;
-        *(s32 *)(e + 8) |= 0x16;
+        v = e->w;
+        e->destX = (v * i - v) << 16;
+        e->destY = 0x018C0000;
+        e->destColor = *var_r6;
+        e->destScale = *var_r7;
+        e->scaleTime = 6;
+        e->colorTime = 6;
+        e->posTime = 6;
+        e->animFlags |= 0x16;
         if (i == 0x16 && arg1 == 0) {
             d8 = arg0->start;
             idx = d8 + 0x16;
@@ -716,25 +643,25 @@ s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
                 idx = d8 - 0x17;
             }
             t = lbl_801788C8 + idx * 4;
-            *(s16 *)(e + 0xE0) = t[0x30];
-            e[0xE8] = t[0x31];
-            e[0xE9] = t[0x32];
-            e[0xEA] = t[0x33];
-            if (e[0xE9] == 0xFF) {
-                *(s32 *)(e + 4) |= 0x10000;
+            e->texId = t[0x30];
+            e->tex = t[0x31];
+            e->image = t[0x32];
+            e->palette = t[0x33];
+            if (e->image == 0xFF) {
+                e->flags |= 0x10000;
             } else {
-                *(s32 *)(e + 4) &= 0xFFFEFFFF;
+                e->flags &= 0xFFFEFFFF;
             }
         } else if (i == 0 && arg1 == 1) {
             t = lbl_801788C8 + arg0->start * 4;
-            *(s16 *)(e + 0xE0) = t[0x30];
-            e[0xE8] = t[0x31];
-            e[0xE9] = t[0x32];
-            e[0xEA] = t[0x33];
-            if (e[0xE9] == 0xFF) {
-                *(s32 *)(e + 4) |= 0x10000;
+            e->texId = t[0x30];
+            e->tex = t[0x31];
+            e->image = t[0x32];
+            e->palette = t[0x33];
+            if (e->image == 0xFF) {
+                e->flags |= 0x10000;
             } else {
-                *(s32 *)(e + 4) &= 0xFFFEFFFF;
+                e->flags &= 0xFFFEFFFF;
             }
         }
         var_r6++;
@@ -742,16 +669,16 @@ s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
     }
     if (arg1 != 0) {
         a = arg0->pC4;
-        *(s32 *)(a + 0x68) = *(s32 *)(a + 0x64);
-        *(s32 *)(a + 0x64) = 0x40;
-        *(s32 *)(a + 0x3C) = 6;
-        *(s32 *)(a + 8) |= 0x20;
+        a->destW = a->w;
+        a->w = 0x40;
+        a->sizeTime = 6;
+        a->animFlags |= 0x20;
     } else {
         a = arg0->pC8;
-        *(s32 *)(a + 0x68) = *(s32 *)(a + 0x64);
-        *(s32 *)(a + 0x64) = -0x40;
-        *(s32 *)(a + 0x3C) = 6;
-        *(s32 *)(a + 8) |= 0x20;
+        a->destW = a->w;
+        a->w = -0x40;
+        a->sizeTime = 6;
+        a->animFlags |= 0x20;
     }
     arg0->fE4 = 6;
     sysWork.msgArg0 = 1;
@@ -762,7 +689,7 @@ s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
 s32 nameEntryShowLetter(void *a0, s32 arg1) {
     EE2CCtx *arg0 = a0;
     EE2CTbl *tbl = (EE2CTbl *)lbl_801788C8;
-    EE2CEnt *e;
+    Obj2d *e;
     s32 w;
     s32 idx;
     s32 v;
@@ -834,34 +761,34 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
 s32 nameEntryFinish(u8 *o) {
     s32 pad[2];
     u8 *tbl = lbl_801788C8;
-    u8 *t;
-    t = *(u8 **)(o + 0x78); *(s32 *)(t + 0x60) = -0xE0; *(s32 *)(t + 0x28) = 0x12; *(u32 *)(t + 8) |= 4;
-    t = *(u8 **)(o + 0x7c); *(s32 *)(t + 0x60) = -0xE0; *(s32 *)(t + 0x28) = 0x12; *(u32 *)(t + 8) |= 4;
-    t = *(u8 **)(o + 0x80); *(s32 *)(t + 0x60) = -0xE0; *(s32 *)(t + 0x28) = 0x12; *(u32 *)(t + 8) |= 4;
+    Obj2d *t;
+    t = *(Obj2d **)(o + 0x78); t->destColor = -0xE0; t->colorTime = 0x12; t->animFlags |= 4;
+    t = *(Obj2d **)(o + 0x7c); t->destColor = -0xE0; t->colorTime = 0x12; t->animFlags |= 4;
+    t = *(Obj2d **)(o + 0x80); t->destColor = -0xE0; t->colorTime = 0x12; t->animFlags |= 4;
     if (fn_8003E2E0(o + 0xFC) != 0) {
         u8 *q = o;
         s32 *ip = (s32 *)(tbl + 0x19c);
         int i;
         for (i = 0; i < 3; i++) {
             TblEnt8C *e;
-            u8 *t2 = *(u8 **)(q + 0x6c);
+            Obj2d *t2 = *(Obj2d **)(q + 0x6c);
             q += 4;
             e = (TblEnt8C *)(tbl + *ip * 4);
-            *(s16 *)(t2 + 0xE0) = e->a;
+            t2->texId = e->a;
             e = (TblEnt8C *)(tbl + *ip * 4);
-            *(u8 *)(t2 + 0xE8) = e->b;
+            t2->tex = e->b;
             e = (TblEnt8C *)(tbl + *ip * 4);
-            *(u8 *)(t2 + 0xE9) = e->c;
+            t2->image = e->c;
             e = (TblEnt8C *)(tbl + *ip++ * 4);
-            *(u8 *)(t2 + 0xEA) = e->d;
-            *(s32 *)(t2 + 0x5C) = -0x80;
-            *(s32 *)(t2 + 0x60) = -1;
-            *(f32 *)(t2 + 0xF0) = 2.5f;
-            *(f32 *)(t2 + 0xF4) = 1.2f;
-            *(s32 *)(t2 + 0x38) = 0x12;
-            *(s32 *)(t2 + 0x28) = 0x12;
-            *(u32 *)(t2 + 8) |= 0x14;
-            *(u32 *)(t2 + 4) &= 0xFFFEFFFF;
+            t2->palette = e->d;
+            t2->color = -0x80;
+            t2->destColor = -1;
+            t2->scale = 2.5f;
+            t2->destScale = 1.2f;
+            t2->scaleTime = 0x12;
+            t2->colorTime = 0x12;
+            t2->animFlags |= 0x14;
+            t2->flags &= 0xFFFEFFFF;
         }
     }
     *(s32 *)(o + 0xE0) = 0x12;

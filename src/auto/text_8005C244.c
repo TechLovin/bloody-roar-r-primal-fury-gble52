@@ -12,6 +12,7 @@
 #include "auto/text_8005C244.h"
 #include "auto/text_8006BDA8.h"
 #include "auto/text_8006BEF8.h"
+#include "auto/text_800885B4.h"
 #include "auto/text_8008DFB4.h"
 #include "auto/text_800E7A18.h"
 #include "game/d_put.h"
@@ -24,7 +25,6 @@ extern s16 moviePlayerSel;
 extern s32 menuBarAlpha[];
 extern s32 menuTextAlpha[];
 
-typedef struct O65 { u8 pad0[4]; u32 flags; u32 animFlags; u8 pad0C[0x18]; s32 posTime; s32 colorTime; u8 pad2C[0x10]; s32 sizeTime; s32 uvTime; u8 pad44[8]; s32 x; s32 destX; s32 y; s32 destY; s32 color; s32 destColor; s32 w; s32 destW; s32 h; s32 destH; u8 pad74[0x40]; f32 destU0; f32 destV0; f32 destU1; f32 destV1; f32 destU2; f32 destV2; f32 destU3; f32 destV3; u8 padD4[8]; char *text; u8 padE0[9]; u8 image; } O65;
 /* per-character record: wins[n] counts the wins against character n */
 typedef struct CharRecord { u16 unk0[7]; u16 wins[18]; } CharRecord;
 /* one row of a ranking table (rankingGetEntry) */
@@ -37,13 +37,13 @@ typedef struct RecordText {
     char titleFmt[0x28]; char rowFmt[0x24]; char timeFmt[0x20];
     char winsFmt[0x1C]; char winFmt[0x1C]; /* plural and singular */
 } RecordText;
-typedef struct B65 { u8 pad0[0x28]; O65 *a28[23]; u8 pad84[8]; O65 *a8C[18]; O65 *aD4[18]; u8 pad11C[8]; O65 *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; O65 *a148[18][18]; } B65;
+typedef struct B65 { u8 pad0[0x28]; Obj2d *a28[23]; u8 pad84[8]; Obj2d *a8C[18]; Obj2d *aD4[18]; u8 pad11C[8]; Obj2d *a124; u8 pad128[0xC]; s32 f134; u8 pad138[8]; s32 f140; u8 pad144[4]; Obj2d *a148[18][18]; } B65;
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 
 typedef struct SelA {
-    u8 pad0[0x38]; SelB *f38; SelB *f3C; u8 pad40[4]; SelB *f44; SelB *f48; SelB *f4C;
-    u8 pad50[0xD8]; s32 cmdFlash; s32 cmdPress; u32 flags; s32 cursor; s32 f138; s32 f13C; s32 f140; s32 moveWait;
+    u8 pad0[0x38]; Obj2d *f38; Obj2d *f3C; u8 pad40[4]; Obj2d *f44; Obj2d *f48; Obj2d *f4C;
+    u8 pad50[0xD8]; s32 *cmdFlash; s32 *cmdPress; u32 flags; s32 cursor; s32 f138; s32 f13C; s32 f140; s32 moveWait;
 } SelA;
 
 #define GS ((s32 *)&gameWork)
@@ -51,11 +51,11 @@ typedef struct SelA {
 #define RT ((s32 *)menuWork)
 
 
-#define S69984_SETUP(e) do { (e)->destY = ((e)->h * 4 + 0x1e0) << 16; (e)->posTime = 20; (e)->flags |= 0x2000000; } while (0)
+#define S69984_SETUP(e) do { (e)->destY = ((e)->h * 4 + 0x1e0) << 16; (e)->posTime = 20; (e)->animFlags |= 0x2000000; } while (0)
 
 typedef struct Menu69DF4 {
     char pad0[0x28];
-    Item60 *items[23];
+    Obj2d *items[23];
     char pad84[0x134 - 0x84];
     s32 sel134;
 } Menu69DF4;
@@ -64,8 +64,7 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
     memcpy(dst, src, n);
 }
 
-typedef struct O67554 { u8 pad0[4]; u32 flags; u32 animFlags; u8 padC[0xC]; s32 wait; u8 pad1C[0x40]; u32 color; u8 pad60[0x2C]; f32 rotZ; u8 pad90[0x60]; f32 scale; } O67554;
-typedef struct Q67554 { u8 pad0[0x2C]; O67554 *objs[2][4]; O67554 *unk4C[2]; O67554 *unk54; O67554 *unk58; u8 pad5C[0x44]; s32 unkA0; } Q67554;
+typedef struct Q67554 { u8 pad0[0x2C]; Obj2d *objs[2][4]; Obj2d *unk4C[2]; Obj2d *unk54; Obj2d *unk58; u8 pad5C[0x44]; s32 unkA0; } Q67554;
 typedef struct PageRange {
     s16 start, end;
 } PageRange;
@@ -141,7 +140,7 @@ static inline s32 rowY(int row, int top) {
 }
 
 /* set an item's text and show it */
-static inline void setItemText(O65 *o, char *str) {
+static inline void setItemText(Obj2d *o, char *str) {
     o->text = str;
     o->flags &= ~0x10000;
 }
@@ -155,12 +154,12 @@ static inline s32 prevSlot(s32 sel) {
 }
 
 /* place a row of items, starting at slot *sel; hidden slots don't use up a column */
-static inline void placeRow(O65 **items, s32 *sel, Lbl80178CE8 *tbl) {
+static inline void placeRow(Obj2d **items, s32 *sel, Lbl80178CE8 *tbl) {
     s32 k;
     u8 *show;
     s32 *alpha;
     s32 *pos;
-    O65 *o;
+    Obj2d *o;
     pos = tbl->rowPos;
     alpha = tbl->unkDCC;
     show = tbl->rowShow;
@@ -188,8 +187,8 @@ static inline void placeRow(O65 **items, s32 *sel, Lbl80178CE8 *tbl) {
 
 
 /* put the character icons above the columns, starting at slot *sel */
-static inline void placeIcons(O65 **items, s32 *sel, Lbl80178CE8 *tbl) {
-    O65 *o;
+static inline void placeIcons(Obj2d **items, s32 *sel, Lbl80178CE8 *tbl) {
+    Obj2d *o;
     s32 k;
     u8 *show;
     s32 *alpha;
@@ -241,7 +240,7 @@ static inline void formatRankWins(RecordText *text, char **line, char **rank, Ra
 
 /* fill in and show row i of a ranking: its text and the character's icon */
 static inline void showRankRow(B65 *b, Lbl80178CE8 *tbl, RecordText *text, int i, int chr, s32 slide) {
-    O65 *o;
+    Obj2d *o;
     o = b->a28[i + 4];
     o->w = 0x10;
     o->h = 0x10;
@@ -428,12 +427,12 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
     case 8:
         GS[4] = 0;
         if (padAll.pressed & 0x1100) {
-            s32 *e;
+            Obj2d *e;
             sndRequest(0x300, 6, 0x7F00, 0);
-            e = (s32 *)p[p[0x27]];
-            e[1] &= ~0x8000;
-            e[4] = e[5] = p[0x22];
-            e[6] = 0;
+            e = (Obj2d *) p[p[0x27]];
+            e->flags &= ~0x8000;
+            e->cmdStart = e->cmd = (s32 *) p[0x22];
+            e->wait = 0;
             p[0x25] |= 2;
             p[0x28] = 0x28;
         }
@@ -441,12 +440,12 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
     case 9:
         GS[4] = 0;
         if (padAll.pressed & 0x1100) {
-            s32 *e;
+            Obj2d *e;
             sndRequest(0x300, 6, 0x7F00, 0);
-            e = (s32 *)p[p[0x27]];
-            e[1] &= ~0x8000;
-            e[4] = e[5] = p[0x22];
-            e[6] = 0;
+            e = (Obj2d *) p[p[0x27]];
+            e->flags &= ~0x8000;
+            e->cmdStart = e->cmd = (s32 *) p[0x22];
+            e->wait = 0;
             p[0x25] |= 2;
             p[0x28] = 0x28;
         }
@@ -483,12 +482,12 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
         }
         GS[4] = 0;
         if (padAll.pressed & 0x1100) {
-            s32 *e;
+            Obj2d *e;
             sndRequest(0x300, 6, 0x7F00, 0);
-            e = (s32 *)p[p[0x27]];
-            e[1] &= ~0x8000;
-            e[4] = e[5] = p[0x22];
-            e[6] = 0;
+            e = (Obj2d *) p[p[0x27]];
+            e->flags &= ~0x8000;
+            e->cmdStart = e->cmd = (s32 *) p[0x22];
+            e->wait = 0;
             p[0x25] |= 2;
             p[0x28] = 0x28;
         }
@@ -980,19 +979,19 @@ s32 menuStorePage(s32 arg0) {
 s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
     s16 *rt = menuWork;
     MenuValues *text = (MenuValues *)lbl_80181170;
-    O65 **items;
+    Obj2d **items;
     int i;
     s32 sel[13];
 
     switch ((u32)page) {
     case 0:
-        items = (O65 **)((SelMenuA *)a)->items;
+        items = (Obj2d **)((SelMenuA *)a)->items;
         for (i = 0; i < 7; i++) {
             items[i]->text = text->page0[i];
         }
         break;
     case 1:
-        items = (O65 **)((SelMenuA *)a)->items;
+        items = (Obj2d **)((SelMenuA *)a)->items;
         sel[0] = 0;
         sel[1] = rt[0];
         sel[2] = rt[1];
@@ -1021,7 +1020,7 @@ s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
             sel[11] = 0;
             sel[12] = 0;
             for (i = 0; i < 13; i++) {
-                ((O65 *(*)[13])b)[player][i]->text = ((char *(*)[8])text->page2)[i][sel[i]];
+                ((Obj2d *(*)[13])b)[player][i]->text = ((char *(*)[8])text->page2)[i][sel[i]];
             }
         } else if (player == 1) {
             sel[0] = 1;
@@ -1038,12 +1037,12 @@ s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
             sel[11] = 0;
             sel[12] = 0;
             for (i = 0; i < 13; i++) {
-                ((O65 *(*)[13])b)[player][i]->text = ((char *(*)[8])text->page2)[i][sel[i]];
+                ((Obj2d *(*)[13])b)[player][i]->text = ((char *(*)[8])text->page2)[i][sel[i]];
             }
         }
         break;
     case 3:
-        items = (O65 **)((SelMenuA *)a)->items;
+        items = (Obj2d **)((SelMenuA *)a)->items;
         sprintf(text->page3[2][0], text->fmt2, rt[10]);
         sprintf(text->page3[3][0], text->fmt3, rt[9]);
         sprintf(text->page3[7][0], text->fmt7, rt[13] + 1);
@@ -1062,7 +1061,7 @@ s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
         }
         break;
     case 4:
-        items = (O65 **)((SelMenuA *)a)->items;
+        items = (Obj2d **)((SelMenuA *)a)->items;
         sel[0] = 0;
         sel[1] = rt[0x12];
         sel[2] = rt[0x13];
@@ -1072,7 +1071,7 @@ s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
         }
         break;
     case 5:
-        items = (O65 **)((SelMenuA *)a)->items;
+        items = (Obj2d **)((SelMenuA *)a)->items;
         sel[0] = 0;
         sel[1] = rt[0x14];
         sel[2] = 0;
@@ -1083,7 +1082,7 @@ s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
         }
         break;
     case 8:
-        items = (O65 **)((SelMenuA *)a)->items;
+        items = (Obj2d **)((SelMenuA *)a)->items;
         sel[0] = 0;
         sel[1] = moviePlayerSel;
         sel[2] = 0;
@@ -1092,7 +1091,7 @@ s32 menuSetValues(void *a, s32 b, s32 page, s32 player) {
         }
         break;
     case 9:
-        items = (O65 **)((SelMenuA *)a)->items;
+        items = (Obj2d **)((SelMenuA *)a)->items;
         sel[0] = 0;
         sel[1] = rt[0x75];
         sel[2] = rt[0x76];
@@ -1239,9 +1238,9 @@ typedef struct MenuLabels {
     char *page9[1][2];
 } MenuLabels;
 /* one-player menu, from 0xAC */
-typedef struct LabelMenuA { O65 *items[71]; O65 *label[2]; u8 pad124[0x10]; s32 sel; } LabelMenuA;
+typedef struct LabelMenuA { Obj2d *items[71]; Obj2d *label[2]; u8 pad124[0x10]; s32 sel; } LabelMenuA;
 /* two-player menu */
-typedef struct LabelMenuB { O65 *items[58]; O65 *label[2][2]; u8 padF8[0x14]; s32 page; u32 sel[2]; } LabelMenuB;
+typedef struct LabelMenuB { Obj2d *items[58]; Obj2d *label[2][2]; u8 padF8[0x14]; s32 page; u32 sel[2]; } LabelMenuB;
 
 #define SET_LABELS(table) \
     for (i = 0; i < 2; i++) { \
@@ -1260,7 +1259,7 @@ typedef struct LabelMenuB { O65 *items[58]; O65 *label[2][2]; u8 padF8[0x14]; s3
 
 s32 menuSetLabels(void *a, s32 b0, s32 c, s32 d)
 {
-    O65 *o;
+    Obj2d *o;
     s32 i;
     SelMenuA *menu = (SelMenuA *)a;
     LabelMenuB *b = (LabelMenuB *)b0;
@@ -1359,8 +1358,8 @@ s32 menuSetLabels(void *a, s32 b0, s32 c, s32 d)
 }
 
 /* the two arrows around the selected row, and the frames each still has to run */
-typedef struct ArrowMenuA { O65 *items[33]; O65 *arrow[2]; u8 pad8C[0xB0]; s32 page; s32 openWait; s32 pressWait; } ArrowMenuA;
-typedef struct ArrowMenuB { O65 *items[54]; O65 *arrow[2][2]; u8 padE8[0x24]; s32 page; u8 pad110[0x10]; s32 openWait[2]; u8 pad128[8]; s32 pressWait[2]; } ArrowMenuB;
+typedef struct ArrowMenuA { Obj2d *items[33]; Obj2d *arrow[2]; u8 pad8C[0xB0]; s32 page; s32 openWait; s32 pressWait; } ArrowMenuA;
+typedef struct ArrowMenuB { Obj2d *items[54]; Obj2d *arrow[2][2]; u8 padE8[0x24]; s32 page; u8 pad110[0x10]; s32 openWait[2]; u8 pad128[8]; s32 pressWait[2]; } ArrowMenuB;
 
 /* c: 2 = cursor moved, 3 / 4 = left / right pressed, 5 = page opened */
 #define ARROWS_ON_ROW(a, b, c, y, i) \
@@ -1399,8 +1398,8 @@ typedef struct ArrowMenuB { O65 *items[54]; O65 *arrow[2][2]; u8 padE8[0x24]; s3
 
 extern s32 lbl_801FE5AC;
 s32 menuSetArrows(u8 *arg0, u8 *arg1, s32 mode, s32 val, s32 idx) {
-    O65 *left;
-    O65 *right;
+    Obj2d *left;
+    Obj2d *right;
     s32 *openWait;
     ArrowMenuA *menu;
     s32 *pressWait;
@@ -1757,7 +1756,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
     SelMenuB *menu2 = (SelMenuB *)b;
     u32 flags2, flags;
     LabelMenuA *items;
-    O65 *o;
+    Obj2d *o;
     u32 page;
     s16 start, end;
     s32 row;
@@ -1769,7 +1768,7 @@ s32 menuChangeValue(void *a, s32 b, void *arg2, s32 delta, s32 player) {
         row = items->sel;
     } else if (menu2 != NULL) {
         page = menu2->page;
-        o = ((O65 *(*)[13])menu2)[player][menu2->sel[player]];
+        o = ((Obj2d *(*)[13])menu2)[player][menu2->sel[player]];
         row = menu2->sel[player];
     }
     switch (page) {
@@ -2035,11 +2034,11 @@ s32 menuHighlightItem(SelMenuA *a, SelMenuB *b, void *c) {
 #pragma opt_strength_reduction off
 s32 optionsShowMain(u8 *arg0, s32 arg1) {
     u8 *base = arg0 + 0xAC;
-    Item60 **list = (Item60 **)base;
-    Item60 **q;
+    Obj2d **list = (Obj2d **)base;
+    Obj2d **q;
     s32 y;
     s32 i;
-    Item60 *it;
+    Obj2d *it;
     switch (arg1) {
     case 1:
         it = list[0];
@@ -2094,8 +2093,8 @@ s32 optionsShowMain(u8 *arg0, s32 arg1) {
 s32 optionsUpdateMain(u8 *arg0, void *arg1) {
     s32 ret = 1;
     u8 *p = arg0 + 0xac;
-    u8 *q;
-    s32 v;
+    Obj2d *q;
+    s32 *v;
     if (*(u32 *)(arg0 + 0x1dc) & 2) {
         switch (*(u32 *)(p + 0x134)) {
         case 0:
@@ -2174,22 +2173,22 @@ s32 optionsUpdateMain(u8 *arg0, void *arg1) {
         menuHighlightItem((SelMenuA *)arg0, 0, arg1);
         menuUpdateArrows(arg0, 0, 2, 0);
         menuSetLabels(arg0, 0, 1, 0);
-        q = *(u8 **)(p + 0x18);
-        *(u32 *)(q + 4) &= 0xFFFF7FFF;
-        v = *(s32 *)(p + 0x12c);
-        *(s32 *)(q + 0x14) = v;
-        *(s32 *)(q + 0x10) = v;
-        *(s32 *)(q + 0x18) = 0;
+        q = *(Obj2d **)(p + 0x18);
+        q->flags &= 0xFFFF7FFF;
+        v = *(s32 **)(p + 0x12c);
+        q->cmd = v;
+        q->cmdStart = v;
+        q->wait = 0;
         *(u32 *)(p + 0x130) |= 2;
         *(s32 *)(p + 0x140) = 0x18;
     } else if (padAll.pressed & 0x1100) {
         sndRequest(0x300, 6, 0x7F00, 0);
-        q = *(u8 **)(p + *(s32 *)(p + 0x134) * 4);
-        *(u32 *)(q + 4) &= 0xFFFF7FFF;
-        v = *(s32 *)(p + 0x12c);
-        *(s32 *)(q + 0x14) = v;
-        *(s32 *)(q + 0x10) = v;
-        *(s32 *)(q + 0x18) = 0;
+        q = *(Obj2d **)(p + *(s32 *)(p + 0x134) * 4);
+        q->flags &= 0xFFFF7FFF;
+        v = *(s32 **)(p + 0x12c);
+        q->cmd = v;
+        q->cmdStart = v;
+        q->wait = 0;
         *(u32 *)(p + 0x130) |= 2;
         *(s32 *)(p + 0x140) = 0x18;
     }
@@ -2199,7 +2198,7 @@ s32 optionsUpdateMain(u8 *arg0, void *arg1) {
 
 s32 optionsShowGame(u8 *arg0, s32 arg1) {
     Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
-    Item60 *it;
+    Obj2d *it;
     int i;
     switch (arg1) {
     case 1:
@@ -2255,8 +2254,8 @@ s32 optionsShowGame(u8 *arg0, s32 arg1) {
 
 s32 optionsUpdateGame(u8 *arg0, void *arg1) {
     u8 *p = arg0 + 0xac;
-    u8 *q;
-    s32 v;
+    Obj2d *q;
+    s32 *v;
     s32 sel;
     if (*(u32 *)(arg0 + 0x1dc) & 2) {
         *(s32 *)(p + 0x13c) = 0;
@@ -2300,12 +2299,12 @@ s32 optionsUpdateGame(u8 *arg0, void *arg1) {
         menuHighlightItem((SelMenuA *)arg0, 0, arg1);
         menuUpdateArrows(arg0, 0, 2, 0);
         menuSetLabels(arg0, 0, 1, 0);
-        q = *(u8 **)(p + 0x44);
-        *(u32 *)(q + 4) &= 0xFFFF7FFF;
-        v = *(s32 *)(p + 0x12c);
-        *(s32 *)(q + 0x14) = v;
-        *(s32 *)(q + 0x10) = v;
-        *(s32 *)(q + 0x18) = 0;
+        q = *(Obj2d **)(p + 0x44);
+        q->flags &= 0xFFFF7FFF;
+        v = *(s32 **)(p + 0x12c);
+        q->cmd = v;
+        q->cmdStart = v;
+        q->wait = 0;
         *(u32 *)(p + 0x130) |= 2;
         *(s32 *)(p + 0x140) = 0x18;
     } else if (padAll.pressed & 0x100) {
@@ -2315,22 +2314,22 @@ s32 optionsUpdateGame(u8 *arg0, void *arg1) {
             sndRequest(0x300, 6, 0x7F00, 0);
             menuSetDefaults(1, 0);
             menuSetValues(arg0, 0, 1, 0);
-            q = *(u8 **)(p + 0x40);
-            *(u32 *)(q + 4) &= 0xFFFF7FFF;
-            v = *(s32 *)(p + 0x128);
-            *(s32 *)(q + 0x14) = v;
-            *(s32 *)(q + 0x10) = v;
-            *(s32 *)(q + 0x18) = 0;
+            q = *(Obj2d **)(p + 0x40);
+            q->flags &= 0xFFFF7FFF;
+            v = *(s32 **)(p + 0x128);
+            q->cmd = v;
+            q->cmdStart = v;
+            q->wait = 0;
             *(s32 *)(p + 0x140) = 6;
             break;
         case 7:
             sndRequest(0x300, 6, 0x7F00, 0);
-            q = *(u8 **)(p + 0x44);
-            *(u32 *)(q + 4) &= 0xFFFF7FFF;
-            v = *(s32 *)(p + 0x12c);
-            *(s32 *)(q + 0x14) = v;
-            *(s32 *)(q + 0x10) = v;
-            *(s32 *)(q + 0x18) = 0;
+            q = *(Obj2d **)(p + 0x44);
+            q->flags &= 0xFFFF7FFF;
+            v = *(s32 **)(p + 0x12c);
+            q->cmd = v;
+            q->cmdStart = v;
+            q->wait = 0;
             *(u32 *)(p + 0x130) |= 2;
             *(s32 *)(p + 0x140) = 0x18;
             break;
@@ -2341,7 +2340,7 @@ s32 optionsUpdateGame(u8 *arg0, void *arg1) {
 
 s32 optionsShowAudio(u8 *arg0, s32 arg1) {
     Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
-    Item60 *it;
+    Obj2d *it;
     int i;
     switch (arg1) {
     case 1:
@@ -2612,7 +2611,7 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
         p->moveWait = p->moveWait - 1;
     }
     if (padAll.pressed & 0x200) {
-        SelB *q;
+        Obj2d *q;
         sndRequest(0x303, -1, 0x7F00, 0);
         sndRequest(0x300, 5, 0x7F00, 0);
         p->cursor = 9;
@@ -2629,7 +2628,7 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
         sel = p->cursor;
         switch (sel) {
         case 8: {
-            SelB *q;
+            Obj2d *q;
             bgmStop();
             sndRequest(0x303, -1, 0x7F00, 0);
             sndRequest(0x300, 6, 0x7F00, 0);
@@ -2643,7 +2642,7 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
             break;
         }
         case 9: {
-            SelB *q;
+            Obj2d *q;
             sndRequest(0x300, 6, 0x7F00, 0);
             while (FLD(rt, 0x22, s16) != 0) {
                 sndBankUnload();
@@ -2662,7 +2661,7 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
         sel = p->cursor;
         switch (sel) {
         case 4: {
-            SelB *q;
+            Obj2d *q;
             bgmStop();
             sndRequest(0x203, tbl->charOrder[FLD(rt, 0x16, s16)], 0, 0);
             sndRequest(0x200, tbl->charOrder[FLD(rt, 0x16, s16)], 0, 0);
@@ -2674,7 +2673,7 @@ s32 optionsUpdateAudio(void *arg0, s32 arg1) {
             break;
         }
         case 7: {
-            SelB *q;
+            Obj2d *q;
             sndRequest(0x303, -1, 0x7F00, 0);
             sndRequest(0x300, tbl->voices[FLD(rt, 0x18, s16)][FLD(rt, 0x1A, s16)], 0x7F00, 0);
             q = p->f44;
@@ -2706,7 +2705,7 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
     Lbl80178CE8 *tbl = &lbl_80178CE8;
     RecordText *text = (RecordText *)lbl_80181170;
     B65 *b = (B65 *)(arg0 + 0xAC);
-    O65 *o;
+    Obj2d *o;
     int i;
     int row;
     s32 first, sel;
@@ -2816,7 +2815,7 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
 s32 statsMoveMatrix(u8 *arg0, s32 arg1, void *unused2) {
     Lbl80178CE8 *tbl = &lbl_80178CE8;
     B65 *b = (B65 *)(arg0 + 0xAC);
-    O65 *o;
+    Obj2d *o;
     u32 flags;
     s32 i;
     s32 sel;
@@ -2850,7 +2849,7 @@ s32 statsShowOverall(u8 *arg0) {
     int order[18];
     RecordText *text = (RecordText *)lbl_80181170;
     B65 *b = (B65 *)(arg0 + 0xAC);
-    O65 *o;
+    Obj2d *o;
     CharRecord *p;
     char **line;
     int i, j, k;
@@ -2959,7 +2958,7 @@ s32 statsShowVersus(u8 *arg0, s32 arg1) {
     CharRecord rec[18];
     RecordText *text = (RecordText *)lbl_80181170;
     B65 *b = (B65 *)(arg0 + 0xAC);
-    O65 *o;
+    Obj2d *o;
     int i;
     int row;
     int wins, losses, rate, q, r, total;
@@ -3011,14 +3010,14 @@ s32 statsShowVersus(u8 *arg0, s32 arg1) {
         o->y = rowY(row, 0x89);
         o->destW = (r > 4 ? q + 1 : q) * 2;
         o->destH = o->h;
-        o->destU0 = 0.0f;
-        o->destV0 = 0.0f;
-        o->destU1 = w;
-        o->destV1 = 0.0f;
-        o->destU2 = w;
-        o->destV2 = 1.0f;
-        o->destU3 = 0.0f;
-        o->destV3 = 1.0f;
+        o->destUv[0] = 0.0f;
+        o->destUv[1] = 0.0f;
+        o->destUv[2] = w;
+        o->destUv[3] = 0.0f;
+        o->destUv[4] = w;
+        o->destUv[5] = 1.0f;
+        o->destUv[6] = 0.0f;
+        o->destUv[7] = 1.0f;
         o->color = -1;
         o->sizeTime = 4;
         o->uvTime = 4;
@@ -3116,7 +3115,7 @@ s32 statsShowPage(u8 *arg0, s32 arg1) {
 
 s32 optionsShowStats(void *arg0, s32 arg1) {
     B65 *b = (B65 *)((u8 *)arg0 + 0xAC);
-    O65 *o;
+    Obj2d *o;
     int i;
     int j;
     switch (arg1) {
@@ -3208,8 +3207,8 @@ s32 optionsShowStats(void *arg0, s32 arg1) {
 
 s32 optionsUpdateStats(u8 *arg0, void *arg1) {
     u8 *p = arg0 + 0xac;
-    u8 *q;
-    s32 v;
+    Obj2d *q;
+    s32 *v;
     s32 sel;
     if (*(u32 *)(arg0 + 0x1dc) & 2) {
         *(s32 *)(p + 0x13c) = 0;
@@ -3254,12 +3253,12 @@ s32 optionsUpdateStats(u8 *arg0, void *arg1) {
         *(s32 *)(p + 0x134) = 3;
         menuHighlightItem((SelMenuA *)arg0, 0, arg1);
         menuUpdateArrows(arg0, 0, 2, 0);
-        q = *(u8 **)(p + 0x34);
-        *(u32 *)(q + 4) &= 0xFFFF7FFF;
-        v = *(s32 *)(p + 0x12c);
-        *(s32 *)(q + 0x14) = v;
-        *(s32 *)(q + 0x10) = v;
-        *(s32 *)(q + 0x18) = 0;
+        q = *(Obj2d **)(p + 0x34);
+        q->flags &= 0xFFFF7FFF;
+        v = *(s32 **)(p + 0x12c);
+        q->cmd = v;
+        q->cmdStart = v;
+        q->wait = 0;
         *(u32 *)(p + 0x130) |= 2;
         *(s32 *)(p + 0x140) = 0x18;
     } else if (padAll.pressed & 0x100) {
@@ -3267,12 +3266,12 @@ s32 optionsUpdateStats(u8 *arg0, void *arg1) {
         switch (sel) {
         case 3:
             sndRequest(0x300, 6, 0x7F00, 0);
-            q = *(u8 **)(p + 0x34);
-            *(u32 *)(q + 4) &= 0xFFFF7FFF;
-            v = *(s32 *)(p + 0x12c);
-            *(s32 *)(q + 0x14) = v;
-            *(s32 *)(q + 0x10) = v;
-            *(s32 *)(q + 0x18) = 0;
+            q = *(Obj2d **)(p + 0x34);
+            q->flags &= 0xFFFF7FFF;
+            v = *(s32 **)(p + 0x12c);
+            q->cmd = v;
+            q->cmdStart = v;
+            q->wait = 0;
             *(u32 *)(p + 0x130) |= 2;
             *(s32 *)(p + 0x140) = 0x18;
             break;
@@ -3283,7 +3282,7 @@ s32 optionsUpdateStats(u8 *arg0, void *arg1) {
 
 s32 optionsShowCard(u8 *arg0, s32 arg1) {
     Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
-    Item60 *it;
+    Obj2d *it;
     int i;
     switch (arg1) {
     case 1:
@@ -3342,30 +3341,30 @@ s32 optionsShowCard(u8 *arg0, s32 arg1) {
 
 
 /* Fade a menu item to a colour over the given number of frames. */
-static inline void fadeItemColor(O65 *item, s32 color, s32 frames) {
+static inline void fadeItemColor(Obj2d *item, s32 color, s32 frames) {
     item->destColor = color;
     item->colorTime = frames;
     item->animFlags |= 4;
 }
 
 /* Fade a row of four menu items to a colour. */
-static inline void fadeItemRow(O65 **items, s32 color) {
+static inline void fadeItemRow(Obj2d **items, s32 color) {
     s32 i;
     for (i = 0; i < 4; i++) {
         fadeItemColor(items[i], color, 0x14);
     }
 }
 
-/* Restart a menu item's animation at the given frame. */
-static inline void restartItem(SelB *item, s32 frame) {
-    item->cmd = frame;
-    item->cmdStart = frame;
+/* Give a menu item a new command list. */
+static inline void restartItem(Obj2d *item, s32 *cmd) {
+    item->cmd = cmd;
+    item->cmdStart = cmd;
     item->wait = 0;
 }
 
 /* Restart the exit item's animation and start closing the menu. */
 static inline void closeMenu(SelA *menu) {
-    SelB *item = menu->f38;
+    Obj2d *item = menu->f38;
     item->flags &= ~0x8000;
     restartItem(item, menu->cmdPress);
     menu->flags |= 2;
@@ -3498,7 +3497,7 @@ s32 titleSkipLogo(void *p, s32 arg1) {
     Q67554 *arg0 = p;
     int i;
     int j;
-    O67554 *o;
+    Obj2d *o;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 4; j++) {
             o = arg0->objs[i][j];
@@ -3629,37 +3628,10 @@ s32 titleInitRing(void) {
 }
 
 /* one sprite of the option menu */
-typedef struct MenuSprite {
-    u32 state;
-    u32 flags;
-    u32 animFlags;
-    u8 unkC[4];
-    s32 cmdStart;
-    s32 cmd;
-    s32 wait;
-    u8 unk1C[8];
-    s32 posTime;
-    s32 colorTime;
-    u8 unk2C[0x10];
-    s32 sizeTime;
-    u8 unk40[0xC];
-    s32 x;
-    s32 destX;
-    s32 y;
-    s32 destY;
-    u32 color;
-    u32 destColor;
-    s32 w;
-    s32 destW;
-    s32 h;
-    s32 destH;
-    u8 unk74[0x68];
-    s32 text;
-} MenuSprite;
 /* labels, then the bars behind them */
 typedef struct MenuSprites {
-    MenuSprite *unk0[23];
-    MenuSprite *unk5C[12];
+    Obj2d *unk0[23];
+    Obj2d *unk5C[12];
     s32 unk8C;
     s32 unk90;
     s32 unk94[2];
@@ -3667,8 +3639,8 @@ typedef struct MenuSprites {
     s32 unkA0;
 } MenuSprites;
 
-static inline void setSpriteScale(MenuSprite *sprite, s32 scale) {
-    sprite->cmdStart = sprite->cmd = scale;
+static inline void setSpriteCmd(Obj2d *sprite, s32 *cmd) {
+    sprite->cmdStart = sprite->cmd = cmd;
     sprite->wait = 0;
 }
 
@@ -3678,7 +3650,7 @@ int titleOpenMenu(u8 *arg0, s32 arg1) {
     u8 *s = (u8 *)menuWork;
     u32 c;
     s32 i, n, v;
-    MenuSprite *a, *b;
+    Obj2d *a, *b;
 
     titleInitRing(arg0, arg1);
     for (i = 0, n = 0; i < 11; i++) {
@@ -3694,21 +3666,21 @@ int titleOpenMenu(u8 *arg0, s32 arg1) {
         a->destColor = a->color;
         a->w = 0x14;
         a->h = ((s32 *)(s + 0x128))[n];
-        a->text = ((s32 *)lbl_8018508C)[v];
+        a->text = ((char **)lbl_8018508C)[v];
         a->flags &= 0xFFFEFFFF;
         b = ((MenuSprites *)arg0)->unk5C[v];
         b->y = ((s32 *)(s + 0x180))[n];
         if (n == 0) {
             b->color = ((u32 *)(tbl + 0xE28))[v];
-            setSpriteScale(b, *(s32 *)(arg0 + 0x8C));
+            setSpriteCmd(b, *(s32 **)(arg0 + 0x8C));
         } else if (n == 1 || n == titleMenuCount - 1) {
             c = ((u32 *)(tbl + 0xE28))[v];
             b->color = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + ((s32 *)(s + 0x1AC))[n];
-            setSpriteScale(b, *(s32 *)(arg0 + 0x90));
+            setSpriteCmd(b, *(s32 **)(arg0 + 0x90));
         } else {
             c = ((u32 *)(tbl + 0xE28))[v];
             b->color = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + ((s32 *)(s + 0x1AC))[n];
-            setSpriteScale(b, *(s32 *)(arg0 + 0x90));
+            setSpriteCmd(b, *(s32 **)(arg0 + 0x90));
         }
         b->h = ((s32 *)(s + 0x128))[n];
         n++;
@@ -3732,7 +3704,7 @@ s32 titleReopenMenu(u8 *arg0, s32 arg1) {
     u8 *s = (u8 *)menuWork;
     u32 c;
     s32 i, n, v;
-    MenuSprite *a, *b;
+    Obj2d *a, *b;
 
     titleInitRing(arg0, arg1);
     for (i = 0, n = 0; i < 11; i++) {
@@ -3748,21 +3720,21 @@ s32 titleReopenMenu(u8 *arg0, s32 arg1) {
         a->destColor = a->color;
         a->w = 0x14;
         a->h = ((s32 *)(s + 0x128))[n];
-        a->text = ((s32 *)lbl_8018508C)[v];
+        a->text = ((char **)lbl_8018508C)[v];
         a->flags &= 0xFFFEFFFF;
         b = ((MenuSprites *)arg0)->unk5C[v];
         b->y = ((s32 *)(s + 0x180))[n];
         if (n == 0) {
             b->color = ((u32 *)(tbl + 0xE28))[v];
-            setSpriteScale(b, *(s32 *)(arg0 + 0x8C));
+            setSpriteCmd(b, *(s32 **)(arg0 + 0x8C));
         } else if (n == 1 || n == titleMenuCount - 1) {
             c = ((u32 *)(tbl + 0xE28))[v];
             b->color = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + ((s32 *)(s + 0x1AC))[n];
-            setSpriteScale(b, *(s32 *)(arg0 + 0x90));
+            setSpriteCmd(b, *(s32 **)(arg0 + 0x90));
         } else {
             c = ((u32 *)(tbl + 0xE28))[v];
             b->color = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + ((s32 *)(s + 0x1AC))[n];
-            setSpriteScale(b, *(s32 *)(arg0 + 0x90));
+            setSpriteCmd(b, *(s32 **)(arg0 + 0x90));
         }
         b->h = ((s32 *)(s + 0x128))[n];
         n++;
@@ -3774,40 +3746,15 @@ s32 titleReopenMenu(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-typedef struct Spr8006811C {
-    u32 state;
-    u32 flags;
-    u32 animFlags;
-    u8 unkC[4];
-    s32 cmdStart;
-    s32 cmd;
-    s32 wait;
-    u8 unk1C[8];
-    s32 posTime;
-    s32 colorTime;
-    u8 unk2C[0x10];
-    s32 sizeTime;
-    u8 unk40[0xC];
-    s32 x;
-    s32 destX;
-    s32 y;
-    s32 destY;
-    u32 color;
-    u32 destColor;
-    s32 w;
-    s32 destW;
-    s32 h;
-    s32 destH;
-} Spr8006811C;
 typedef struct Menu8006811C {
-    Spr8006811C *unk0[23];
-    Spr8006811C *unk5C[12];
+    Obj2d *unk0[23];
+    Obj2d *unk5C[12];
 } Menu8006811C;
 s32 titleMoveMenu(u8 *arg0, s32 unused1) {
     u8 *tbl = (u8 *)&lbl_80178CE8;
     u8 *s = (u8 *)menuWork;
     u32 c;
-    Spr8006811C *a, *b;
+    Obj2d *a, *b;
     s32 i, n, v;
     s32 pad[4];
 
@@ -3830,17 +3777,17 @@ s32 titleMoveMenu(u8 *arg0, s32 unused1) {
         b->destY = ((s32 *)(s + 0x180))[n];
         if (n == 0) {
             b->color = ((u32 *)(tbl + 0xE28))[v];
-            b->cmdStart = b->cmd = *(s32 *)(arg0 + 0x8C);
+            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x8C);
             b->wait = 0;
         } else if (n == 1 || n == titleMenuCount - 1) {
             c = ((u32 *)(tbl + 0xE28))[v];
             b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + ((s32 *)(s + 0x1AC))[n];
-            b->cmdStart = b->cmd = *(s32 *)(arg0 + 0x90);
+            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
             b->wait = 0;
         } else {
             c = ((u32 *)(tbl + 0xE28))[v];
             b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + ((s32 *)(s + 0x1AC))[n];
-            b->cmdStart = b->cmd = *(s32 *)(arg0 + 0x90);
+            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
             b->wait = 0;
         }
         b->destW = b->w;
@@ -3857,7 +3804,7 @@ s32 titleMoveMenu(u8 *arg0, s32 unused1) {
 }
 
 s32 titleOpenOptions(u8 *arg0, s32 unused1) {
-    O65 **items = (O65 **)arg0;
+    Obj2d **items = (Obj2d **)arg0;
     SelA *menu = (SelA *)(arg0 + 0xAC);
     menu->flags = 0;
     menu->f13C = 0;
@@ -3873,32 +3820,9 @@ s32 titleOpenOptions(u8 *arg0, s32 unused1) {
     return 0;
 }
 
-typedef struct Spr80068578 {
-    u32 state;
-    u32 flags;
-    u32 animFlags;
-    u8 unkC[4];
-    s32 cmdStart;
-    s32 cmd;
-    s32 wait;
-    u8 unk1C[0xC];
-    s32 colorTime;
-    u8 unk2C[0x20];
-    s32 x;
-    s32 destX;
-    s32 y;
-    s32 destY;
-    u32 color;
-    u32 destColor;
-    s32 w;
-    s32 destW;
-    s32 h;
-    u8 unk70[0x6C];
-    s32 text;
-} Spr80068578;
 typedef struct Menu80068578 {
-    Spr80068578 *unk0[23];
-    Spr80068578 *unk5C[12];
+    Obj2d *unk0[23];
+    Obj2d *unk5C[12];
     s32 unk8C;
     s32 unk90;
     s32 unk94[2];
@@ -3909,10 +3833,10 @@ s32 titleCloseOptions(void *a0, s32 arg1) {
     u8 *arg0 = a0;
     u8 *tbl = (u8 *)&lbl_80178CE8;
     u8 *s = (u8 *)menuWork;
-    Spr80068578 *a, *b;
+    Obj2d *a, *b;
     s32 i, n, v;
     u32 c;
-    Spr80068578 *t;
+    Obj2d *t;
     s32 pad[8];
 
     switch (arg1) {
@@ -3931,7 +3855,7 @@ s32 titleCloseOptions(void *a0, s32 arg1) {
             a->destColor = (a->color & 0xFFFFFF00) + ((s32 *)(s + 0xFC))[n];
             a->w = 0x14;
             a->h = ((s32 *)(s + 0x128))[n];
-            a->text = ((s32 *)lbl_8018508C)[v];
+            a->text = ((char **)lbl_8018508C)[v];
             a->colorTime = 0x14;
             a->animFlags |= 4;
             a->flags &= 0xFFFEFFFF;
@@ -3939,17 +3863,17 @@ s32 titleCloseOptions(void *a0, s32 arg1) {
             b->y = ((s32 *)(s + 0x180))[n];
             if (n == 0) {
                 b->color = ((u32 *)(tbl + 0xE28))[v];
-                b->cmdStart = b->cmd = *(s32 *)(arg0 + 0x8C);
+                b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x8C);
                 b->wait = 0;
             } else if (n == 1 || n == titleMenuCount - 1) {
                 c = ((u32 *)(tbl + 0xE28))[v];
                 b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + ((s32 *)(s + 0x1AC))[n];
-                b->cmdStart = b->cmd = *(s32 *)(arg0 + 0x90);
+                b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
                 b->wait = 0;
             } else {
                 c = ((u32 *)(tbl + 0xE28))[v];
                 b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + ((s32 *)(s + 0x1AC))[n];
-                b->cmdStart = b->cmd = *(s32 *)(arg0 + 0x90);
+                b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
                 b->wait = 0;
             }
             b->h = ((s32 *)(s + 0x128))[n];
@@ -4015,22 +3939,22 @@ s32 optionsSwitchGame(void *arg0, s32 arg1) {
 
 s32 optionsSwitchPad(void *arg0, s32 arg1) {
     u8 *p = (u8 *)arg0 + 0xAC;
-    u8 *q;
+    Obj2d *q;
     switch (arg1) {
     case 1:
         optionsShowMain(arg0, 0);
         padConfigCreate(0);
-        q = *(u8 **)(p + 0x124);
-        *(s32 *)(q + 0x60) = 0;
-        *(s32 *)(q + 0x28) = 0x14;
-        *(u32 *)(q + 8) |= 4;
+        q = *(Obj2d **)(p + 0x124);
+        q->destColor = 0;
+        q->colorTime = 0x14;
+        q->animFlags |= 4;
         break;
     case 0:
         optionsShowMain(arg0, 1);
-        q = *(u8 **)(p + 0x124);
-        *(s32 *)(q + 0x60) = 0x80;
-        *(s32 *)(q + 0x28) = 0x14;
-        *(u32 *)(q + 8) |= 4;
+        q = *(Obj2d **)(p + 0x124);
+        q->destColor = 0x80;
+        q->colorTime = 0x14;
+        q->animFlags |= 4;
         break;
     }
     *(s32 *)((u8 *)arg0 + 0xA0) = 0x14;
@@ -4142,9 +4066,9 @@ s32 padConfigInit(u8 *arg0, s32 arg1) {
 
 /* same as closeMenu() for the two-player menu: player i leaves through the last item */
 static inline void closeMenu2P(SelMenu2P *menu, s32 i) {
-    SelB *item = menu->items[i][12];
+    Obj2d *item = menu->items[i][12];
     item->flags &= ~0x8000;
-    restartItem(item, menu->f104);
+    restartItem(item, menu->cmdPress);
     menu->flags |= 2;
     menu->wait[0] = 0x18;
     menu->wait[1] = 0x18;
@@ -4232,16 +4156,16 @@ s32 padConfigUpdate(SelMenu2P *menu, void *arg1) {
             sel = menu->sel[i];
             switch (sel) {
             case 11: {
-                SelB *item;
-                s32 frame;
+                Obj2d *item;
+                s32 *cmd;
                 sndRequest(0x300, 6, 0x7F00, 0);
                 menuSetDefaults(2, i);
                 menuSetValues(0, (s32)menu, 2, i);
                 item = menu->items[i][11];
                 item->flags &= ~0x8000;
-                frame = menu->f100;
-                item->cmd = frame;
-                item->cmdStart = frame;
+                cmd = menu->cmdFlash;
+                item->cmd = cmd;
+                item->cmdStart = cmd;
                 item->wait = 0;
                 menu->wait[i] = 6;
                 break;
@@ -4268,17 +4192,17 @@ s32 padConfigEnd(s32 unused0, s32 unused1) {
 
 s32 padConfigShow(u8 *arg0, s32 unused1) {
     extern s32 lbl_80179B3C[];
-    extern s32 lbl_801850C4[];
+    extern char *lbl_801850C4[];
     extern u32 lbl_80200B64;
     extern u32 lbl_80200B68;
-    Item60 *it;
+    Obj2d *it;
     u8 *b = arg0;
     u8 *pl = arg0;
     s32 i, j, x;
     union { u32 mk[2]; double d; } u;
     u.mk[0] = lbl_80200B64;
     u.mk[1] = lbl_80200B68;
-    it = ((Item60 **)arg0)[0];
+    it = ((Obj2d **)arg0)[0];
     it->w = 0x16;
     it->h = 0x16;
     it->x = 0x200000;
@@ -4291,7 +4215,7 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
     x = 0x12;
     for (i = 0; i < 2; i++) {
         for (j = 1; j < 13; j++) {
-            it = ((Item60 **)b)[j];
+            it = ((Obj2d **)b)[j];
             it->w = 0x10;
             it->h = 0x12;
             it->x = x << 16;
@@ -4316,7 +4240,7 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
     x = 0x12;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 7; j++) {
-            it = ((Item60 **)(arg0 + i * 0x1C))[0x68 / 4 + j];
+            it = ((Obj2d **)(arg0 + i * 0x1C))[0x68 / 4 + j];
             it->w = 0x12;
             it->h = 0x12;
             it->x = x << 16;
@@ -4333,7 +4257,7 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
     x = 0x2A;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 7; j++) {
-            it = ((Item60 **)(arg0 + i * 0x1C))[0xA0 / 4 + j];
+            it = ((Obj2d **)(arg0 + i * 0x1C))[0xA0 / 4 + j];
             it->w = 0xC;
             it->h = 0xC;
             it->x = x << 16;
@@ -4354,7 +4278,7 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
     menuSetLabels(0, (s32) arg0, 1, 1);
     if (*(s32 *)((u8 *)&gameWork + 0x10) == 0) {
         for (i = 0; i < 2; i++) {
-            it = ((Item60 **)arg0)[0xF8 / 4 + i];
+            it = ((Obj2d **)arg0)[0xF8 / 4 + i];
             it->x = (0xA2 + i * 0x140) << 16;
             if (*(s32 *)((u8 *)padStates + i * 0x40 + 0x38) != -1) {
                 *(u32 *)(arg0 + 0x108) |= u.mk[i];
@@ -4367,7 +4291,7 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
         }
     } else {
         for (i = 0; i < 2; i++) {
-            it = ((Item60 **)arg0)[0xF8 / 4 + i];
+            it = ((Obj2d **)arg0)[0xF8 / 4 + i];
             it->x = (0xA2 + i * 0x140) << 16;
             if ((*(u16 *)((u8 *)&gameWork + i * 0x170 + 0xA4) & 2) || *(s32 *)(*(u8 **)((u8 *)&gameWork + i * 4 + 0x668) + 0x10) == 0x1E) {
                 *(u32 *)(arg0 + 0x108) |= u.mk[i];
@@ -4393,17 +4317,17 @@ s32 padConfigHide(S69984Obj *o) {
     S69984Obj *p;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 13; j++) {
-            S69984Ent *e = o->a[i][j];
+            Obj2d *e = o->a[i][j];
             S69984_SETUP(e);
         }
     }
     p = o;
     for (i = 0; i < 2; i++, p = (S69984Obj *)((u8 *)p + 0x1c)) {
-        for (j = 0; j < 7; j++) { S69984Ent *e = p->b[j]; S69984_SETUP(e); }
+        for (j = 0; j < 7; j++) { Obj2d *e = p->b[j]; S69984_SETUP(e); }
     }
     p = o;
     for (i = 0; i < 2; i++, p = (S69984Obj *)((u8 *)p + 0x1c)) {
-        for (j = 0; j < 7; j++) { S69984Ent *e = p->c[j]; S69984_SETUP(e); }
+        for (j = 0; j < 7; j++) { Obj2d *e = p->c[j]; S69984_SETUP(e); }
     }
     ((s32 *)o)[0x12c/4] = 20;
     ((s32 *)o)[0x128/4] = 20;
@@ -4416,7 +4340,7 @@ s32 padConfigHide(S69984Obj *o) {
 
 s32 moviePlayerShow(u8 *arg0, s32 arg1) {
     Menu69DF4 *b = (Menu69DF4 *)(arg0 + 0xAC);
-    Item60 *f;
+    Obj2d *f;
     int i;
     switch (arg1) {
     case 1:
@@ -4482,16 +4406,16 @@ s32 moviePlayerOpen(void *arg0) {
     menuSetArrows(arg0, 0, 0, 0, 0);
     menuUpdateArrows(arg0, 0, 5, 0);
     for (i = 0; i < 4; i++) {
-        u8 *q = *(u8 **)((u8 *)arg0 + 0x2C + i * 4);
-        *(s32 *)(q + 0x60) = 0x3500A0FF;
-        *(s32 *)(q + 0x28) = 0x14;
-        *(u32 *)(q + 8) |= 4;
+        Obj2d *q = *(Obj2d **)((u8 *)arg0 + 0x2C + i * 4);
+        q->destColor = 0x3500A0FF;
+        q->colorTime = 0x14;
+        q->animFlags |= 4;
     }
     for (i = 4; i < 8; i++) {
-        u8 *q = *(u8 **)((u8 *)arg0 + 0x2C + i * 4);
-        *(s32 *)(q + 0x60) = 0x5944FF;
-        *(s32 *)(q + 0x28) = 0x14;
-        *(u32 *)(q + 8) |= 4;
+        Obj2d *q = *(Obj2d **)((u8 *)arg0 + 0x2C + i * 4);
+        q->destColor = 0x5944FF;
+        q->colorTime = 0x14;
+        q->animFlags |= 4;
     }
     *(s32 *)(p + 0x140) = 0x14;
     sysWork.msgArg0 = 10;
@@ -4501,10 +4425,10 @@ s32 moviePlayerOpen(void *arg0) {
 
 s32 moviePlayerClose(u8 *arg0, void *arg1) {
     u8 *tbl = (u8 *)&lbl_80178CE8;
-    Spr80068578 *a, *b;
+    Obj2d *a, *b;
     s32 i, n, v;
     u32 c;
-    Spr80068578 *t;
+    Obj2d *t;
     s32 pad[8];
 
     titleInitRing(arg0, arg1);
@@ -4522,17 +4446,17 @@ s32 moviePlayerClose(u8 *arg0, void *arg1) {
         b = ((Menu80068578 *)arg0)->unk5C[v];
         if (n == 0) {
             b->color = ((u32 *)(tbl + 0xE28))[v];
-            b->cmdStart = b->cmd = *(s32 *)(arg0 + 0x8C);
+            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x8C);
             b->wait = 0;
         } else if (n == 1 || n == titleMenuCount - 1) {
             c = ((u32 *)(tbl + 0xE28))[v];
             b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + menuBarAlpha[n];
-            b->cmdStart = b->cmd = *(s32 *)(arg0 + 0x90);
+            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
             b->wait = 0;
         } else {
             c = ((u32 *)(tbl + 0xE28))[v];
             b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + menuBarAlpha[n];
-            b->cmdStart = b->cmd = *(s32 *)(arg0 + 0x90);
+            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
             b->wait = 0;
         }
         b->colorTime = 0x14;
@@ -4593,8 +4517,8 @@ s32 moviePlayerUpdate(u8 *arg0, void *arg1) {
     extern s32 moviePlayerWait;
     extern const s16 moviePlayerIds[];
     u8 *p = arg0 + 0xac;
-    u8 *q;
-    s32 v;
+    Obj2d *q;
+    s32 *v;
     s32 pad[2];
     if (*(s32 *)(arg0 + 0x1ec) != 0) {
         *(s32 *)(p + 0x140) -= 1;
@@ -4662,24 +4586,24 @@ s32 moviePlayerUpdate(u8 *arg0, void *arg1) {
                 menuHighlightItem((SelMenuA *)arg0, 0, arg1);
                 menuUpdateArrows(arg0, 0, 2, 0);
                 menuSetLabels(arg0, 0, 1, 0);
-                q = *(u8 **)(p + 0x30);
-                *(u32 *)(q + 4) &= 0xFFFF7FFF;
-                v = *(s32 *)(p + 0x12c);
-                *(s32 *)(q + 0x14) = v;
-                *(s32 *)(q + 0x10) = v;
-                *(s32 *)(q + 0x18) = 0;
+                q = *(Obj2d **)(p + 0x30);
+                q->flags &= 0xFFFF7FFF;
+                v = *(s32 **)(p + 0x12c);
+                q->cmd = v;
+                q->cmdStart = v;
+                q->wait = 0;
                 *(u32 *)(p + 0x130) |= 2;
                 *(s32 *)(p + 0x140) = 0x18;
             } else if (padAll.pressed & 0x100) {
                 switch (*(s32 *)(p + 0x134)) {
                 case 2:
                     sndRequest(0x300, 6, 0x7F00, 0);
-                    q = *(u8 **)(p + 0x30);
-                    *(u32 *)(q + 4) &= 0xFFFF7FFF;
-                    v = *(s32 *)(p + 0x12c);
-                    *(s32 *)(q + 0x14) = v;
-                    *(s32 *)(q + 0x10) = v;
-                    *(s32 *)(q + 0x18) = 0;
+                    q = *(Obj2d **)(p + 0x30);
+                    q->flags &= 0xFFFF7FFF;
+                    v = *(s32 **)(p + 0x12c);
+                    q->cmd = v;
+                    q->cmdStart = v;
+                    q->wait = 0;
                     *(u32 *)(p + 0x130) |= 2;
                     *(s32 *)(p + 0x140) = 0x18;
                     break;
@@ -4704,7 +4628,7 @@ s32 moviePlayerUpdate(u8 *arg0, void *arg1) {
 s32 cheatsShow(u8 *arg0, s32 arg1) {
     extern s16 lbl_801AC798[];
     Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
-    Item60 *it;
+    Obj2d *it;
     int n;
     int i;
     switch (arg1) {
@@ -4781,16 +4705,16 @@ s32 cheatsOpen(void *arg0) {
     menuSetArrows(arg0, 0, 0, 0, 0);
     menuUpdateArrows(arg0, 0, 5, 0);
     for (i = 0; i < 4; i++) {
-        u8 *q = *(u8 **)((u8 *)arg0 + 0x2C + i * 4);
-        *(s32 *)(q + 0x60) = 0x3500A0FF;
-        *(s32 *)(q + 0x28) = 0x14;
-        *(u32 *)(q + 8) |= 4;
+        Obj2d *q = *(Obj2d **)((u8 *)arg0 + 0x2C + i * 4);
+        q->destColor = 0x3500A0FF;
+        q->colorTime = 0x14;
+        q->animFlags |= 4;
     }
     for (i = 4; i < 8; i++) {
-        u8 *q = *(u8 **)((u8 *)arg0 + 0x2C + i * 4);
-        *(s32 *)(q + 0x60) = 0x5944FF;
-        *(s32 *)(q + 0x28) = 0x14;
-        *(u32 *)(q + 8) |= 4;
+        Obj2d *q = *(Obj2d **)((u8 *)arg0 + 0x2C + i * 4);
+        q->destColor = 0x5944FF;
+        q->colorTime = 0x14;
+        q->animFlags |= 4;
     }
     *(s32 *)(p + 0x140) = 0x14;
     sysWork.msgArg0 = 0x10;
@@ -4800,10 +4724,10 @@ s32 cheatsOpen(void *arg0) {
 
 s32 cheatsClose(u8 *arg0, void *arg1) {
     u8 *tbl = (u8 *)&lbl_80178CE8;
-    Spr80068578 *a, *b;
+    Obj2d *a, *b;
     s32 i, n, v;
     u32 c;
-    Spr80068578 *t;
+    Obj2d *t;
     s32 pad[8];
 
     titleInitRing(arg0, arg1);
@@ -4821,17 +4745,17 @@ s32 cheatsClose(u8 *arg0, void *arg1) {
         b = ((Menu80068578 *)arg0)->unk5C[v];
         if (n == 0) {
             b->color = ((u32 *)(tbl + 0xE28))[v];
-            b->cmdStart = b->cmd = *(s32 *)(arg0 + 0x8C);
+            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x8C);
             b->wait = 0;
         } else if (n == 1 || n == titleMenuCount - 1) {
             c = ((u32 *)(tbl + 0xE28))[v];
             b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + menuBarAlpha[n];
-            b->cmdStart = b->cmd = *(s32 *)(arg0 + 0x90);
+            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
             b->wait = 0;
         } else {
             c = ((u32 *)(tbl + 0xE28))[v];
             b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + menuBarAlpha[n];
-            b->cmdStart = b->cmd = *(s32 *)(arg0 + 0x90);
+            b->cmdStart = b->cmd = *(s32 **)(arg0 + 0x90);
             b->wait = 0;
         }
         b->colorTime = 0x14;
@@ -4864,7 +4788,7 @@ s32 cheatsClose(u8 *arg0, void *arg1) {
 
 s32 cheatsSetColors(u8 *arg0, s32 arg1) {
     Menu69DF4 *m = (Menu69DF4 *)(arg0 + 0xAC);
-    Item60 *it;
+    Obj2d *it;
     int i;
     switch (arg1) {
     case 1:
@@ -4903,7 +4827,7 @@ s32 cheatsSetColors(u8 *arg0, s32 arg1) {
 s32 cheatsUpdate(u8 *arg0, void *arg1) {
     u8 *p = arg0 + 0xac;
     s16 *b = menuWork;
-    MenuSprite *q;
+    Obj2d *q;
     s32 s;
     if (*(s32 *)(arg0 + 0x1ec) != 0) {
         *(s32 *)(p + 0x140) -= 1;
@@ -4974,18 +4898,18 @@ s32 cheatsUpdate(u8 *arg0, void *arg1) {
         menuUpdateArrows(arg0, 0, 2, 0);
         menuSetLabels(arg0, 0, 1, 0);
         cheatsSetColors(arg0, b[0xEA / 2]);
-        q = *(MenuSprite **)(p + 0x4c);
+        q = *(Obj2d **)(p + 0x4c);
         q->flags &= 0xFFFF7FFF;
-        setSpriteScale(q, *(s32 *)(p + 0x12c));
+        setSpriteCmd(q, *(s32 **)(p + 0x12c));
         *(u32 *)(p + 0x130) |= 2;
         *(s32 *)(p + 0x140) = 0x18;
     } else if (padAll.pressed & 0x100) {
         switch (*(s32 *)(p + 0x134)) {
         case 9:
             sndRequest(0x300, 6, 0x7F00, 0);
-            q = *(MenuSprite **)(p + 0x4c);
+            q = *(Obj2d **)(p + 0x4c);
             q->flags &= 0xFFFF7FFF;
-            setSpriteScale(q, *(s32 *)(p + 0x12c));
+            setSpriteCmd(q, *(s32 **)(p + 0x12c));
             *(u32 *)(p + 0x130) |= 2;
             *(s32 *)(p + 0x140) = 0x18;
             break;

@@ -14,6 +14,7 @@
 #include "auto/text_8003DD68.h"
 #include "auto/text_80051E30.h"
 #include "auto/text_8006BEF8.h"
+#include "auto/text_800885B4.h"
 #include "auto/text_8008DFB4.h"
 #include "game/d_put.h"
 #include "sysdolphin/baselib/cobj.h"
@@ -25,7 +26,7 @@
 #include "string.h"
 
 extern char lbl_80180428[];
-extern s32 lbl_80180CA8[];
+extern char *lbl_80180CA8[];
 extern s32 selectOption;
 extern s32 selectStage;
 
@@ -39,36 +40,15 @@ static s32 selectModelChrs[4];
 static s32 selectRandomChrs[4];
 
 typedef struct { u8 pad[0x18]; s32 *list; } Fn52580Obj;
-typedef struct A23CSlot { u8 pad0[0xE9]; u8 image; } A23CSlot;
-typedef struct A23CObj { u8 pad0[0xC4]; A23CSlot *s0[5]; A23CSlot *s1[1]; u8 pad_DC[0x6C]; u32 flags; } A23CObj;
-typedef struct Sub5A0A0 { char p0[8]; unsigned animFlags; char p1[0x18]; int posTime; int colorTime; char p2[0x20]; int x; int destX; int y; int destY; int color; int destColor; char p3[0x78]; int text; char p4[8]; unsigned char tex, image, palette; } Sub5A0A0;
-typedef struct B5A0A0 { char pad0[0xF0]; Sub5A0A0 *unkF0[2]; char pad1[0x140 - 0xF8]; Sub5A0A0 *unk140; char pad2[4]; unsigned flags; char pad3[0x164 - 0x14C]; int leftWait; } B5A0A0;
+typedef struct A23CObj { u8 pad0[0xC4]; Obj2d *s0[5]; Obj2d *s1[1]; u8 pad_DC[0x6C]; u32 flags; } A23CObj;
+typedef struct B5A0A0 { char pad0[0xF0]; Obj2d *unkF0[2]; char pad1[0x140 - 0xF8]; Obj2d *unk140; char pad2[4]; unsigned flags; char pad3[0x164 - 0x14C]; int leftWait; } B5A0A0;
 typedef struct A5A0A0 { char pad[0x24]; int unk24; } A5A0A0;
 
-typedef struct MenuSprite {
-    u32 state;
-    u32 flags;
-    u32 animFlags;
-    u8 padC[0x1C];
-    s32 colorTime;
-    u8 pad2C[0x20];
-    s32 x;
-    s32 destX;
-    s32 y;
-    s32 destY;
-    u32 color0;
-    u32 color1;
-    s32 w;
-    s32 destW;
-    s32 h;
-    u8 pad70[0x6C];
-    s32 text;
-} MenuSprite;
 typedef struct MenuSprites {
     u8 pad0[0x110];
-    MenuSprite *label[6];
-    MenuSprite *gauge[2];
-    MenuSprite *arrow[2];
+    Obj2d *label[6];
+    Obj2d *gauge[2];
+    Obj2d *arrow[2];
     u8 pad138[0x10];
     u32 flags;
     s32 cursor;
@@ -90,8 +70,7 @@ typedef struct MenuSprites {
 extern u8 lbl_80178CB4[];
 typedef struct SelectLoader { s32 flags; s32 unk_4; s32 state; F5470Obj *source; F5470Par *parent; s32 chr[4]; s32 color[4]; s32 unk_34[4]; s32 step[4]; s32 unk_54[4]; s32 script[4]; } SelectLoader;
 typedef struct A53DAC { u8 pad0[0x18]; s32 *tbl; u8 pad1C[8]; s32 stage; u8 pad28[0xC]; s32 decider; s32 playerFlags[8]; s32 cursor[4]; s32 color[4]; s32 memberCount[4]; s32 members[4][9]; s32 memberColors[4][9]; } A53DAC;
-typedef struct P53DAC { s32 state; u32 flags; } P53DAC;
-typedef struct B53DAC { u8 pad0[0x138]; P53DAC *f138; P53DAC *f13C; u8 pad140[8]; u32 flags; u8 pad14C[8]; s32 leftPlayer; s32 rightPlayer; } B53DAC;
+typedef struct B53DAC { u8 pad0[0x138]; Obj2d *f138; Obj2d *f13C; u8 pad140[8]; u32 flags; u8 pad14C[8]; s32 leftPlayer; s32 rightPlayer; } B53DAC;
 extern s32 lbl_80178B48[];
 extern HSD_LObjDesc lbl_80180AFC;
 char *selectCreate(s32 arg0) {
@@ -518,7 +497,7 @@ void selectMarkSame(A53DAC *a, B53DAC *b, s32 c) {
     s32 i, j;
     if (a->playerFlags[c] & 0x50) {
         if (!(b->flags & 0x4000)) {
-            P53DAC *p = b->f138;
+            Obj2d *p = b->f138;
             p->flags |= 0x10000;
             b->flags &= ~0x10000;
             for (i = 0; i < gameWork.playerMax; i++) {
@@ -534,7 +513,7 @@ void selectMarkSame(A53DAC *a, B53DAC *b, s32 c) {
             }
         }
         if (!(b->flags & 0x8000)) {
-            P53DAC *p = b->f13C;
+            Obj2d *p = b->f13C;
             p->flags |= 0x10000;
             b->flags &= ~0x20000;
             for (i = 0; i < gameWork.playerMax; i++) {
@@ -552,7 +531,7 @@ void selectMarkSame(A53DAC *a, B53DAC *b, s32 c) {
         return;
     }
     if (b->flags & 0x8000) {
-        P53DAC *p = b->f138;
+        Obj2d *p = b->f138;
         p->flags |= 0x10000;
         b->flags &= ~0x10000;
         if (r0 == r8 && r9 == r10) {
@@ -561,7 +540,7 @@ void selectMarkSame(A53DAC *a, B53DAC *b, s32 c) {
         }
     }
     if (b->flags & 0x4000) {
-        P53DAC *p = b->f13C;
+        Obj2d *p = b->f13C;
         p->flags |= 0x10000;
         b->flags &= ~0x20000;
         if (r0 == r8 && r9 == r10) {
@@ -927,14 +906,14 @@ s32 selectOptionShown(void *arg0, s32 idx) {
 }
 
 s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
-    extern s32 lbl_801FE420;
-    extern s32 lbl_801FE424;
-    extern s32 lbl_801FE45C;
+    extern char *lbl_801FE420;
+    extern char *lbl_801FE424;
+    extern char *lbl_801FE45C;
     char *b = lbl_80180428;
     s32 x;
     s32 y;
     s32 gap;
-    MenuSprite *p;
+    Obj2d *p;
     u32 color;
     u32 color1;
     u32 color2;
@@ -959,8 +938,8 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         p = menu->label[0];
         p->x = (x - p->w * 9) << 16;
         MENU_SPRITE_ROW(p, 0);
-        p->color0 = 0xFF802000;
-        p->color1 = 0xFF8020FF;
+        p->color = 0xFF802000;
+        p->destColor = 0xFF8020FF;
         p->colorTime = 0x28;
         p->animFlags |= 4;
         p->text = lbl_801FE420;
@@ -973,7 +952,7 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         } else {
             p->h = 0x18;
         }
-        p->color0 = 0xFF8020FF;
+        p->color = 0xFF8020FF;
         p->text = lbl_801FE45C;
         p->flags |= 0x10000;
 
@@ -984,14 +963,14 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         } else {
             p->h = 0x18;
         }
-        p->color0 = 0xFF8020FF;
+        p->color = 0xFF8020FF;
         p->text = lbl_801FE45C;
         p->flags |= 0x10000;
         break;
     case 20:
         p = menu->label[0];
-        p->color0 = 0xFFFFFFFF;
-        p->color1 = 0x808080FF;
+        p->color = 0xFFFFFFFF;
+        p->destColor = 0x808080FF;
         p->colorTime = 0x1E;
         p->animFlags |= 4;
         break;
@@ -1004,15 +983,15 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         p = menu->label[1];
         p->x = (x - p->w * 9) << 16;
         MENU_SPRITE_ROW(p, 1);
-        p->color0 = color - 0xFF;
-        p->color1 = color;
+        p->color = color - 0xFF;
+        p->destColor = color;
         p->colorTime = 0x28;
         p->animFlags |= 4;
-        p->text = ((s32 *)(b + 0x294))[*(s32 *)((u8 *)arg0 + 0x24)];
+        p->text = ((char **)(b + 0x294))[*(s32 *)((u8 *)arg0 + 0x24)];
         break;
     case 1:
         p = menu->label[1];
-        p->text = ((s32 *)(b + 0x294))[*(s32 *)((u8 *)arg0 + 0x24)];
+        p->text = ((char **)(b + 0x294))[*(s32 *)((u8 *)arg0 + 0x24)];
         break;
     case 12:
         if (selectOptionShown(menu, 2)) {
@@ -1037,8 +1016,8 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         p = menu->label[2];
         p->x = (x - p->w * 9) << 16;
         MENU_SPRITE_ROW(p, 2);
-        p->color0 = color - 0xFF;
-        p->color1 = color;
+        p->color = color - 0xFF;
+        p->destColor = color;
         p->colorTime = 0x28;
         p->animFlags |= 4;
         p->text = lbl_801FE424;
@@ -1048,29 +1027,29 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         p = menu->gauge[0];
         p->x = (x + p->w) << 16;
         MENU_SPRITE_ROW(p, 2);
-        p->color0 = color1 - 0xFF;
-        p->color1 = color1;
+        p->color = color1 - 0xFF;
+        p->destColor = color1;
         p->colorTime = 0x28;
         p->animFlags |= 4;
-        p->text = ((s32 *)(b + 0x3C4))[left];
+        p->text = ((char **)(b + 0x3C4))[left];
 
         p = menu->gauge[1];
         p->x = (x + p->w * left + p->w) << 16;
         MENU_SPRITE_ROW(p, 2);
-        p->color0 = color2 - 0xFF;
-        p->color1 = color2;
+        p->color = color2 - 0xFF;
+        p->destColor = color2;
         p->colorTime = 0x28;
         p->animFlags |= 4;
-        p->text = ((s32 *)(b + 0x3C4))[right];
+        p->text = ((char **)(b + 0x3C4))[right];
         break;
     case 2:
         left = selectOption;
         right = 8 - left;
         p = menu->gauge[0];
-        p->text = ((s32 *)(b + 0x3C4))[left];
+        p->text = ((char **)(b + 0x3C4))[left];
         p = menu->gauge[1];
         p->x = (x + p->w * left + p->w) << 16;
-        p->text = ((s32 *)(b + 0x3C4))[right];
+        p->text = ((char **)(b + 0x3C4))[right];
         break;
     case 13:
         if (selectOptionShown(menu, 3)) {
@@ -1081,15 +1060,15 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         p = menu->label[3];
         p->x = (x - p->w * 9) << 16;
         MENU_SPRITE_ROW(p, 3);
-        p->color0 = color - 0xFF;
-        p->color1 = color;
+        p->color = color - 0xFF;
+        p->destColor = color;
         p->colorTime = 0x28;
         p->animFlags |= 4;
-        p->text = ((s32 *)(b + 0x320))[*(s32 *)((u8 *)&gameWork + 0x60)];
+        p->text = ((char **)(b + 0x320))[*(s32 *)((u8 *)&gameWork + 0x60)];
         break;
     case 3:
         p = menu->label[3];
-        p->text = ((s32 *)(b + 0x320))[*(s32 *)((u8 *)&gameWork + 0x60)];
+        p->text = ((char **)(b + 0x320))[*(s32 *)((u8 *)&gameWork + 0x60)];
         break;
     case 14:
         if (selectOptionShown(menu, 4)) {
@@ -1100,15 +1079,15 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         p = menu->label[4];
         p->x = (x - p->w * 9) << 16;
         MENU_SPRITE_ROW(p, 4);
-        p->color0 = color - 0xFF;
-        p->color1 = color;
+        p->color = color - 0xFF;
+        p->destColor = color;
         p->colorTime = 0x28;
         p->animFlags |= 4;
-        p->text = ((s32 *)(b + 0x394))[gameWork.winsNeeded];
+        p->text = ((char **)(b + 0x394))[gameWork.winsNeeded];
         break;
     case 4:
         p = menu->label[4];
-        p->text = ((s32 *)(b + 0x394))[gameWork.winsNeeded];
+        p->text = ((char **)(b + 0x394))[gameWork.winsNeeded];
         break;
     }
     return 0;
@@ -1117,27 +1096,27 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
 extern int selectSlideStage();
 typedef struct { u8 pad0[0x14]; u32 *tab; s32 pad18; s32 cnt; s32 pad20; s32 idx; } S55558;
 s32 selectChangeOption(S55558 *arg0, void *arg1, s32 arg2) {
-    u8 *p;
+    Obj2d *p;
     if (arg2 < 0) {
-        p = *(u8 **)((u8 *)arg1 + 0x130);
-        *(s32 *)(p + 0x68) = *(s32 *)(p + 0x64);
-        *(s32 *)(p + 0x64) = *(s32 *)(p + 0x64) << 1;
-        *(s32 *)(p + 0x70) = *(s32 *)(p + 0x6c);
-        *(s32 *)(p + 0x60) = 0xFF8020FF;
-        *(s32 *)(p + 0x5c) = -1;
-        *(s32 *)(p + 0x3c) = 4;
-        *(s32 *)(p + 0x28) = 4;
-        *(u32 *)(p + 8) |= 0x24;
+        p = *(Obj2d **)((u8 *)arg1 + 0x130);
+        p->destW = p->w;
+        p->w = p->w << 1;
+        p->destH = p->h;
+        p->destColor = 0xFF8020FF;
+        p->color = -1;
+        p->sizeTime = 4;
+        p->colorTime = 4;
+        p->animFlags |= 0x24;
     } else if (arg2 > 0) {
-        p = *(u8 **)((u8 *)arg1 + 0x134);
-        *(s32 *)(p + 0x68) = *(s32 *)(p + 0x64);
-        *(s32 *)(p + 0x64) = *(s32 *)(p + 0x64) << 1;
-        *(s32 *)(p + 0x70) = *(s32 *)(p + 0x6c);
-        *(s32 *)(p + 0x60) = 0xFF8020FF;
-        *(s32 *)(p + 0x5c) = -1;
-        *(s32 *)(p + 0x3c) = 4;
-        *(s32 *)(p + 0x28) = 4;
-        *(u32 *)(p + 8) |= 0x24;
+        p = *(Obj2d **)((u8 *)arg1 + 0x134);
+        p->destW = p->w;
+        p->w = p->w << 1;
+        p->destH = p->h;
+        p->destColor = 0xFF8020FF;
+        p->color = -1;
+        p->sizeTime = 4;
+        p->colorTime = 4;
+        p->animFlags |= 0x24;
     }
     *(s32 *)((u8 *)arg1 + 0x164) = 4;
     switch (*(s32 *)((u8 *)arg1 + 0x14C)) {
@@ -1700,73 +1679,38 @@ void selectInitIcons(u8 *arg0) {
     }
 }
 
-typedef struct Icon57A80 {
-    s32 state;
-    u32 flags;
-    u32 animFlags;
-    u8 padC[0x18];
-    s32 posTime;
-    s32 colorTime;
-    u8 pad2C[0xC];
-    s32 scaleTime;
-    u8 pad3C[0x10];
-    s32 x;
-    s32 destX;
-    s32 y;
-    s32 destY;
-    s32 color;
-    u32 destColor;
-    s32 w;
-    u8 pad68[4];
-    s32 h;
-    u8 pad70[0x6C];
-    s32 text;
-    u8 padE0[8];
-    u8 tex;
-    u8 image;
-    u8 palette;
-    u8 padEB[5];
-    f32 scale;
-    f32 destScale;
-    u8 padF8[4];
-    Vec5664C pos3d;
-    Vec5664C destPos3d;
-    f32 width3d;
-    u8 pad118[0x10];
-    s32 primImage;
-} Icon57A80;
 
 typedef struct Par57A80 {
     union {
         struct {
-            Icon57A80 *left[19];
-            Icon57A80 *right[19];
+            Obj2d *left[19];
+            Obj2d *right[19];
         };
-        Icon57A80 *icons[2][19];
+        Obj2d *icons[2][19];
     };
     union {
         struct {
-            Icon57A80 *leftRandom[3];
-            Icon57A80 *rightRandom[3];
+            Obj2d *leftRandom[3];
+            Obj2d *rightRandom[3];
         };
-        Icon57A80 *random[2][3];
+        Obj2d *random[2][3];
     };
-    Icon57A80 *unkB0;
-    Icon57A80 *unkB4[2];
-    Icon57A80 *name[2];
+    Obj2d *unkB0;
+    Obj2d *unkB4[2];
+    Obj2d *name[2];
     union {
         struct {
-            Icon57A80 *leftPick[5];
-            Icon57A80 *rightPick[5];
+            Obj2d *leftPick[5];
+            Obj2d *rightPick[5];
         };
-        Icon57A80 *picks[2][5];
+        Obj2d *picks[2][5];
     };
-    Icon57A80 *unkEC;
+    Obj2d *unkEC;
     u8 padF0[0xC];
-    Icon57A80 *unkFC[2];
-    Icon57A80 *unk104[2];
+    Obj2d *unkFC[2];
+    Obj2d *unk104[2];
     u8 pad10C[0x2C];
-    Icon57A80 *unk138[2];
+    Obj2d *unk138[2];
     u8 pad140[8];
     u32 flags;
     u8 pad14C[8];
@@ -1809,7 +1753,7 @@ static inline s32 ringPrev(s32 idx) {
 }
 
 /* The character's id in both of the icon's low bytes. */
-static inline void setIconChara(Icon57A80 *icon, u16 id) {
+static inline void setIconChara(Obj2d *icon, u16 id) {
     icon->primImage = id | (id << 8);
 }
 
@@ -1838,8 +1782,8 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
     s32 idx;
     s32 a, b;
     f32 x;
-    Icon57A80 *icon;
-    Icon57A80 *other;
+    Obj2d *icon;
+    Obj2d *other;
     s32 sel[4];
 
     switch (gameWork.mode) {
@@ -1949,13 +1893,13 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
             } else {
                 for (j = 0; j < 3; j++) {
                     icon = par->random[side][j];
-                    copyPos(&ring[0], &icon->pos3d);
+                    copyPos(&ring[0], (Vec5664C *) icon->pos3d);
                     if (j == 1) {
-                        icon->width3d = -icon->width3d;
-                        icon->pos3d.x -= 2.5f;
+                        icon->size3d[0] = -icon->size3d[0];
+                        icon->pos3d[0] -= 2.5f;
                     }
                     if (j == 2) {
-                        icon->pos3d.x += 2.5f;
+                        icon->pos3d[0] += 2.5f;
                     }
                 }
                 if (par->flags & 1) {
@@ -1966,7 +1910,7 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
                         } else {
                             icon = par->icons[side][idx];
                             setIconChara(icon, chars[idx]);
-                            copyPos(&ring[n], &icon->pos3d);
+                            copyPos(&ring[n], (Vec5664C *) icon->pos3d);
                             icon->color = selectRingColors[n];
                         }
                     }
@@ -1978,7 +1922,7 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
                         } else {
                             icon = par->icons[side][idx];
                             setIconChara(icon, chars[idx]);
-                            copyPos(&ring[n], &icon->pos3d);
+                            copyPos(&ring[n], (Vec5664C *) icon->pos3d);
                             icon->color = selectRingColors[n];
                         }
                     }
@@ -1990,45 +1934,45 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
     if (par->flags & 1) {
         for (i = 0; i < 3; i++) {
             icon = par->rightRandom[i];
-            icon->pos3d.x = -icon->pos3d.x;
+            icon->pos3d[0] = -icon->pos3d[0];
             if (i == 0) {
-                icon->width3d = -icon->width3d;
+                icon->size3d[0] = -icon->size3d[0];
             }
         }
         icon = par->rightRandom[1];
         other = par->rightRandom[2];
-        x = icon->pos3d.x;
-        icon->pos3d.x = other->pos3d.x;
-        other->pos3d.x = x;
+        x = icon->pos3d[0];
+        icon->pos3d[0] = other->pos3d[0];
+        other->pos3d[0] = x;
         for (i = 0; i < 19; i++) {
             icon = par->right[i];
-            icon->pos3d.x = -icon->pos3d.x;
+            icon->pos3d[0] = -icon->pos3d[0];
             if (i == 0) {
                 icon->primImage = 0x1313;
             } else {
-                icon->width3d = -icon->width3d;
+                icon->size3d[0] = -icon->size3d[0];
             }
         }
     } else {
         for (i = 0; i < 3; i++) {
             icon = par->leftRandom[i];
-            icon->pos3d.x = -icon->pos3d.x;
+            icon->pos3d[0] = -icon->pos3d[0];
             if (i == 0) {
-                icon->width3d = -icon->width3d;
+                icon->size3d[0] = -icon->size3d[0];
             }
         }
         icon = par->leftRandom[1];
         other = par->leftRandom[2];
-        x = icon->pos3d.x;
-        icon->pos3d.x = other->pos3d.x;
-        other->pos3d.x = x;
+        x = icon->pos3d[0];
+        icon->pos3d[0] = other->pos3d[0];
+        other->pos3d[0] = x;
         for (i = 0; i < 19; i++) {
             icon = par->left[i];
-            icon->pos3d.x = -icon->pos3d.x;
+            icon->pos3d[0] = -icon->pos3d[0];
             if (i == 0) {
                 icon->primImage = 0x1313;
             } else {
-                icon->width3d = -icon->width3d;
+                icon->size3d[0] = -icon->size3d[0];
             }
         }
     }
@@ -2055,28 +1999,28 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
     case 1:
         break;
     case 2:
-        icon->text = *(s32 *)(str + 0x73C);
+        icon->text = *(char **)(str + 0x73C);
         break;
     case 3:
-        icon->text = *(s32 *)(str + 0x740);
+        icon->text = *(char **)(str + 0x740);
         break;
     case 4:
-        icon->text = *(s32 *)(str + 0x744);
+        icon->text = *(char **)(str + 0x744);
         break;
     case 5:
-        icon->text = *(s32 *)(str + 0x748);
+        icon->text = *(char **)(str + 0x748);
         break;
     case 6:
-        icon->text = *(s32 *)(str + 0x74C);
+        icon->text = *(char **)(str + 0x74C);
         break;
     case 7:
-        icon->text = *(s32 *)(str + 0x750);
+        icon->text = *(char **)(str + 0x750);
         break;
     case 9:
-        icon->text = *(s32 *)(str + 0x754);
+        icon->text = *(char **)(str + 0x754);
         break;
     case 8:
-        icon->text = *(s32 *)(str + 0x758);
+        icon->text = *(char **)(str + 0x758);
         break;
     case 10:
     case 11:
@@ -2176,20 +2120,20 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
             icon->x = labelX[i];
             switch (gameWork.mode) {
             case 7:
-                icon->text = ((s32 *)(str + 0x774))[2];
+                icon->text = ((char **)(str + 0x774))[2];
                 if (i == 0) {
                     icon->x += 0x3C0000;
                 }
                 break;
             case 3:
             case 8:
-                icon->text = ((s32 *)(str + 0x774))[i];
+                icon->text = ((char **)(str + 0x774))[i];
                 break;
             default:
                 if (obj->playerFlags[i] & 1) {
-                    icon->text = ((s32 *)(str + 0x774))[i];
+                    icon->text = ((char **)(str + 0x774))[i];
                 } else {
-                    icon->text = ((s32 *)(str + 0x774))[2];
+                    icon->text = ((char **)(str + 0x774))[2];
                     if (i == 0) {
                         icon->x += 0x3C0000;
                     }
@@ -2211,7 +2155,7 @@ s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
     Vec5664C *ring;
     u8 *chars = (u8 *)lbl_80178B48;
     s32 sel, idx;
-    Icon57A80 *icon;
+    Obj2d *icon;
 
     if (par->flags & 1) {
         ring = selectRingPosTwo;
@@ -2242,12 +2186,12 @@ s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
                 } else {
                     icon = par->left[idx];
                     if (par->flags & 1) {
-                        icon->destPos3d.x = ring[n].x;
+                        icon->destPos3d[0] = ring[n].x;
                     } else {
-                        icon->destPos3d.x = -ring[n].x;
+                        icon->destPos3d[0] = -ring[n].x;
                     }
-                    icon->destPos3d.y = ring[n].y;
-                    icon->destPos3d.z = ring[n].z;
+                    icon->destPos3d[1] = ring[n].y;
+                    icon->destPos3d[2] = ring[n].z;
                     icon->destColor = selectRingColors[n];
                     icon->posTime = icon->colorTime = 10;
                     icon->animFlags |= 0x1004;
@@ -2261,12 +2205,12 @@ s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
                 } else {
                     icon = par->left[idx];
                     if (par->flags & 1) {
-                        icon->destPos3d.x = ring[n].x;
+                        icon->destPos3d[0] = ring[n].x;
                     } else {
-                        icon->destPos3d.x = -ring[n].x;
+                        icon->destPos3d[0] = -ring[n].x;
                     }
-                    icon->destPos3d.y = ring[n].y;
-                    icon->destPos3d.z = ring[n].z;
+                    icon->destPos3d[1] = ring[n].y;
+                    icon->destPos3d[2] = ring[n].z;
                     icon->destColor = selectRingColors[n];
                     icon->posTime = icon->colorTime = 10;
                     icon->animFlags |= 0x1004;
@@ -2319,12 +2263,12 @@ s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
                 } else {
                     icon = par->right[idx];
                     if (par->flags & 1) {
-                        icon->destPos3d.x = -ring[n].x;
+                        icon->destPos3d[0] = -ring[n].x;
                     } else {
-                        icon->destPos3d.x = ring[n].x;
+                        icon->destPos3d[0] = ring[n].x;
                     }
-                    icon->destPos3d.y = ring[n].y;
-                    icon->destPos3d.z = ring[n].z;
+                    icon->destPos3d[1] = ring[n].y;
+                    icon->destPos3d[2] = ring[n].z;
                     icon->destColor = selectRingColors[n];
                     icon->posTime = icon->colorTime = 10;
                     icon->animFlags |= 0x1004;
@@ -2338,12 +2282,12 @@ s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
                 } else {
                     icon = par->right[idx];
                     if (par->flags & 1) {
-                        icon->destPos3d.x = -ring[n].x;
+                        icon->destPos3d[0] = -ring[n].x;
                     } else {
-                        icon->destPos3d.x = ring[n].x;
+                        icon->destPos3d[0] = ring[n].x;
                     }
-                    icon->destPos3d.y = ring[n].y;
-                    icon->destPos3d.z = ring[n].z;
+                    icon->destPos3d[1] = ring[n].y;
+                    icon->destPos3d[2] = ring[n].z;
                     icon->destColor = selectRingColors[n];
                     icon->posTime = icon->colorTime = 10;
                     icon->animFlags |= 0x1004;
@@ -2386,10 +2330,10 @@ s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
     return 0;
 }
 
-extern s32 lbl_80180B9C[];
+extern char *lbl_80180B9C[];
 
 s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
-    Icon57A80 *icon;
+    Obj2d *icon;
     s32 i;
     u8 *chars = (u8 *)lbl_80178B48;
     s32 sel, n, idx;
@@ -2402,19 +2346,19 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
         }
         for (i = 0; i < 3; i++) {
             icon = par->rightRandom[i];
-            icon->destPos3d.x = -selectRingPosTwo[0].x;
-            icon->destPos3d.y = selectRingPosTwo[0].y;
-            icon->destPos3d.z = selectRingPosTwo[0].z;
+            icon->destPos3d[0] = -selectRingPosTwo[0].x;
+            icon->destPos3d[1] = selectRingPosTwo[0].y;
+            icon->destPos3d[2] = selectRingPosTwo[0].z;
             icon->posTime = 0x28;
             icon->animFlags |= 0x1000;
             if (i == 0) {
-                icon->width3d = -3.0f;
+                icon->size3d[0] = -3.0f;
             }
             if (i == 1) {
-                icon->destPos3d.x -= 2.5f;
+                icon->destPos3d[0] -= 2.5f;
             }
             if (i == 2) {
-                icon->destPos3d.x += 2.5f;
+                icon->destPos3d[0] += 2.5f;
             }
         }
         for (i = 0, n = 0; i < 19; i++, n++) {
@@ -2423,15 +2367,15 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
                 n--;
             } else {
                 icon = par->right[idx];
-                icon->destPos3d.x = -selectRingPosTwo[n].x;
-                icon->destPos3d.y = selectRingPosTwo[n].y;
-                icon->destPos3d.z = selectRingPosTwo[n].z;
+                icon->destPos3d[0] = -selectRingPosTwo[n].x;
+                icon->destPos3d[1] = selectRingPosTwo[n].y;
+                icon->destPos3d[2] = selectRingPosTwo[n].z;
                 icon->posTime = 0x28;
                 icon->animFlags |= 0x1000;
                 if (idx == 0) {
                     icon->primImage = 0x1313;
                 } else {
-                    icon->width3d = -3.0f;
+                    icon->size3d[0] = -3.0f;
                 }
             }
         }
@@ -2453,22 +2397,22 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
         }
         for (i = 0; i < 3; i++) {
             icon = par->leftRandom[i];
-            icon->pos3d.x = -9.5f;
-            icon->pos3d.y = 4.5f;
-            icon->pos3d.z = -22.0f;
-            icon->destPos3d.x = selectRingPosTwo[0].x;
-            icon->destPos3d.y = selectRingPosTwo[0].y;
-            icon->destPos3d.z = selectRingPosTwo[0].z;
+            icon->pos3d[0] = -9.5f;
+            icon->pos3d[1] = 4.5f;
+            icon->pos3d[2] = -22.0f;
+            icon->destPos3d[0] = selectRingPosTwo[0].x;
+            icon->destPos3d[1] = selectRingPosTwo[0].y;
+            icon->destPos3d[2] = selectRingPosTwo[0].z;
             icon->posTime = 0x28;
             icon->animFlags |= 0x1000;
             if (i == 0) {
-                icon->width3d = 3.0f;
+                icon->size3d[0] = 3.0f;
             }
             if (i == 1) {
-                icon->destPos3d.x -= 2.5f;
+                icon->destPos3d[0] -= 2.5f;
             }
             if (i == 2) {
-                icon->destPos3d.x += 2.5f;
+                icon->destPos3d[0] += 2.5f;
             }
         }
         for (i = 0, n = 0; i < 19; i++, n++) {
@@ -2478,14 +2422,14 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
             } else {
                 icon = par->left[idx];
                 setIconChara(icon, chars[idx]);
-                icon->pos3d.x = -9.5f;
-                icon->pos3d.y = 4.5f;
-                icon->pos3d.z = -22.0f;
-                icon->destPos3d.x = selectRingPosTwo[n].x;
-                icon->destPos3d.y = selectRingPosTwo[n].y;
-                icon->destPos3d.z = selectRingPosTwo[n].z;
+                icon->pos3d[0] = -9.5f;
+                icon->pos3d[1] = 4.5f;
+                icon->pos3d[2] = -22.0f;
+                icon->destPos3d[0] = selectRingPosTwo[n].x;
+                icon->destPos3d[1] = selectRingPosTwo[n].y;
+                icon->destPos3d[2] = selectRingPosTwo[n].z;
                 icon->color = selectRingColors[n];
-                icon->width3d = 3.0f;
+                icon->size3d[0] = 3.0f;
                 icon->posTime = 0x28;
                 icon->animFlags |= 0x1000;
             }
@@ -2532,19 +2476,19 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
         }
         for (i = 0; i < 3; i++) {
             icon = par->leftRandom[i];
-            icon->destPos3d.x = selectRingPosTwo[0].x;
-            icon->destPos3d.y = selectRingPosTwo[0].y;
-            icon->destPos3d.z = selectRingPosTwo[0].z;
+            icon->destPos3d[0] = selectRingPosTwo[0].x;
+            icon->destPos3d[1] = selectRingPosTwo[0].y;
+            icon->destPos3d[2] = selectRingPosTwo[0].z;
             icon->posTime = 0x28;
             icon->animFlags |= 0x1000;
             if (i == 0) {
-                icon->width3d = 3.0f;
+                icon->size3d[0] = 3.0f;
             }
             if (i == 1) {
-                icon->destPos3d.x -= 2.5f;
+                icon->destPos3d[0] -= 2.5f;
             }
             if (i == 2) {
-                icon->destPos3d.x += 2.5f;
+                icon->destPos3d[0] += 2.5f;
             }
         }
         for (i = 0, n = 0; i < 19; i++, n++) {
@@ -2553,15 +2497,15 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
                 n--;
             } else {
                 icon = par->left[idx];
-                icon->destPos3d.x = selectRingPosTwo[n].x;
-                icon->destPos3d.y = selectRingPosTwo[n].y;
-                icon->destPos3d.z = selectRingPosTwo[n].z;
+                icon->destPos3d[0] = selectRingPosTwo[n].x;
+                icon->destPos3d[1] = selectRingPosTwo[n].y;
+                icon->destPos3d[2] = selectRingPosTwo[n].z;
                 icon->posTime = 0x28;
                 icon->animFlags |= 0x1000;
                 if (idx == 0) {
                     icon->primImage = 0x1010;
                 } else {
-                    icon->width3d = 3.0f;
+                    icon->size3d[0] = 3.0f;
                 }
             }
         }
@@ -2583,22 +2527,22 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
         }
         for (i = 0; i < 3; i++) {
             icon = par->rightRandom[i];
-            icon->pos3d.x = 9.5f;
-            icon->pos3d.y = 4.5f;
-            icon->pos3d.z = -22.0f;
-            icon->destPos3d.x = -selectRingPosTwo[0].x;
-            icon->destPos3d.y = selectRingPosTwo[0].y;
-            icon->destPos3d.z = selectRingPosTwo[0].z;
+            icon->pos3d[0] = 9.5f;
+            icon->pos3d[1] = 4.5f;
+            icon->pos3d[2] = -22.0f;
+            icon->destPos3d[0] = -selectRingPosTwo[0].x;
+            icon->destPos3d[1] = selectRingPosTwo[0].y;
+            icon->destPos3d[2] = selectRingPosTwo[0].z;
             icon->posTime = 0x28;
             icon->animFlags |= 0x1000;
             if (i == 0) {
-                icon->width3d = -3.0f;
+                icon->size3d[0] = -3.0f;
             }
             if (i == 1) {
-                icon->destPos3d.x -= 2.5f;
+                icon->destPos3d[0] -= 2.5f;
             }
             if (i == 2) {
-                icon->destPos3d.x += 2.5f;
+                icon->destPos3d[0] += 2.5f;
             }
         }
         for (i = 0, n = 0; i < 19; i++, n++) {
@@ -2608,19 +2552,19 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
             } else {
                 icon = par->right[idx];
                 setIconChara(icon, chars[idx]);
-                icon->pos3d.x = 9.5f;
-                icon->pos3d.y = 4.5f;
-                icon->pos3d.z = -22.0f;
-                icon->destPos3d.x = -selectRingPosTwo[n].x;
-                icon->destPos3d.y = selectRingPosTwo[n].y;
-                icon->destPos3d.z = selectRingPosTwo[n].z;
+                icon->pos3d[0] = 9.5f;
+                icon->pos3d[1] = 4.5f;
+                icon->pos3d[2] = -22.0f;
+                icon->destPos3d[0] = -selectRingPosTwo[n].x;
+                icon->destPos3d[1] = selectRingPosTwo[n].y;
+                icon->destPos3d[2] = selectRingPosTwo[n].z;
                 icon->color = selectRingColors[n];
                 icon->posTime = 0x28;
                 icon->animFlags |= 0x1000;
                 if (idx == 0) {
                     icon->primImage = 0x1313;
                 } else {
-                    icon->width3d = -3.0f;
+                    icon->size3d[0] = -3.0f;
                 }
             }
         }
@@ -2676,7 +2620,7 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
 }
 
 s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
-    Icon57A80 *icon;
+    Obj2d *icon;
     s32 i, n;
     Vec5664C *ring;
     u8 *chars = (u8 *)lbl_80178B48;
@@ -2709,9 +2653,9 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                         n--;
                     } else {
                         icon = par->left[idx];
-                        icon->destPos3d.x = ring[n].x;
-                        icon->destPos3d.y = ring[n].y;
-                        icon->destPos3d.z = ring[n].z;
+                        icon->destPos3d[0] = ring[n].x;
+                        icon->destPos3d[1] = ring[n].y;
+                        icon->destPos3d[2] = ring[n].z;
                         icon->destColor = selectRingColors[n];
                         icon->posTime = icon->colorTime = 10;
                         icon->animFlags |= 0x1004;
@@ -2725,9 +2669,9 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                         n--;
                     } else {
                         icon = par->left[idx];
-                        icon->destPos3d.x = -ring[n].x;
-                        icon->destPos3d.y = ring[n].y;
-                        icon->destPos3d.z = ring[n].z;
+                        icon->destPos3d[0] = -ring[n].x;
+                        icon->destPos3d[1] = ring[n].y;
+                        icon->destPos3d[2] = ring[n].z;
                         icon->destColor = selectRingColors[n];
                         icon->posTime = icon->colorTime = 10;
                         icon->animFlags |= 0x1004;
@@ -2771,12 +2715,12 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                     } else {
                         icon = par->left[idx];
                         if (par->flags & 1) {
-                            icon->destPos3d.x = ring[n].x;
+                            icon->destPos3d[0] = ring[n].x;
                         } else {
-                            icon->destPos3d.x = -ring[n].x;
+                            icon->destPos3d[0] = -ring[n].x;
                         }
-                        icon->destPos3d.y = ring[n].y;
-                        icon->destPos3d.z = ring[n].z;
+                        icon->destPos3d[1] = ring[n].y;
+                        icon->destPos3d[2] = ring[n].z;
                         icon->posTime = 0x1E;
                         icon->animFlags |= 0x1000;
                     }
@@ -2790,12 +2734,12 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                     } else {
                         icon = par->left[idx];
                         if (par->flags & 1) {
-                            icon->destPos3d.x = ring[n].x;
+                            icon->destPos3d[0] = ring[n].x;
                         } else {
-                            icon->destPos3d.x = -ring[n].x;
+                            icon->destPos3d[0] = -ring[n].x;
                         }
-                        icon->destPos3d.y = ring[n].y;
-                        icon->destPos3d.z = ring[n].z;
+                        icon->destPos3d[1] = ring[n].y;
+                        icon->destPos3d[2] = ring[n].z;
                         icon->posTime = 0x1E;
                         icon->animFlags |= 0x1000;
                     }
@@ -2891,9 +2835,9 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                         n--;
                     } else {
                         icon = par->right[idx];
-                        icon->destPos3d.x = -ring[n].x;
-                        icon->destPos3d.y = ring[n].y;
-                        icon->destPos3d.z = ring[n].z;
+                        icon->destPos3d[0] = -ring[n].x;
+                        icon->destPos3d[1] = ring[n].y;
+                        icon->destPos3d[2] = ring[n].z;
                         icon->destColor = selectRingColors[n];
                         icon->posTime = icon->colorTime = 10;
                         icon->animFlags |= 0x1004;
@@ -2907,9 +2851,9 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                         n--;
                     } else {
                         icon = par->right[idx];
-                        icon->destPos3d.x = ring[n].x;
-                        icon->destPos3d.y = ring[n].y;
-                        icon->destPos3d.z = ring[n].z;
+                        icon->destPos3d[0] = ring[n].x;
+                        icon->destPos3d[1] = ring[n].y;
+                        icon->destPos3d[2] = ring[n].z;
                         icon->destColor = selectRingColors[n];
                         icon->posTime = icon->colorTime = 10;
                         icon->animFlags |= 0x1004;
@@ -2961,12 +2905,12 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                     } else {
                         icon = par->right[idx];
                         if (par->flags & 1) {
-                            icon->destPos3d.x = -ring[n].x;
+                            icon->destPos3d[0] = -ring[n].x;
                         } else {
-                            icon->destPos3d.x = ring[n].x;
+                            icon->destPos3d[0] = ring[n].x;
                         }
-                        icon->destPos3d.y = ring[n].y;
-                        icon->destPos3d.z = ring[n].z;
+                        icon->destPos3d[1] = ring[n].y;
+                        icon->destPos3d[2] = ring[n].z;
                         icon->posTime = 0x1E;
                         icon->animFlags |= 0x1000;
                     }
@@ -2980,12 +2924,12 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
                     } else {
                         icon = par->right[idx];
                         if (par->flags & 1) {
-                            icon->destPos3d.x = -ring[n].x;
+                            icon->destPos3d[0] = -ring[n].x;
                         } else {
-                            icon->destPos3d.x = ring[n].x;
+                            icon->destPos3d[0] = ring[n].x;
                         }
-                        icon->destPos3d.y = ring[n].y;
-                        icon->destPos3d.z = ring[n].z;
+                        icon->destPos3d[1] = ring[n].y;
+                        icon->destPos3d[2] = ring[n].z;
                         icon->posTime = 0x1E;
                         icon->animFlags |= 0x1000;
                     }
@@ -3062,11 +3006,11 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
 
 s32 selectOpenOptions(F5470Obj *obj, B5A0A0 *par) {
     extern void selectSetOptions(void *, void *, s32);
-    extern s32 lbl_80180D34[];
+    extern char *lbl_80180D34[];
     u8 *chars = (u8 *)lbl_80178B48;
     s32 unused0[2]; /* frame space only; selectSlideStage has the same two arrays */
     s32 unused1[2];
-    Sub5A0A0 *t;
+    Obj2d *t;
     s32 i;
 
     if (par->flags & 1) {
@@ -3084,7 +3028,7 @@ s32 selectOpenOptions(F5470Obj *obj, B5A0A0 *par) {
         obj->stage = 0;
     }
     par->unk140->text = lbl_80180CA8[obj->stage];
-    ((MenuSprite **)par)[0x144 / 4]->text = lbl_80180D34[obj->decider];
+    ((Obj2d **)par)[0x144 / 4]->text = lbl_80180D34[obj->decider];
     for (i = 0; i < 5; i++) {
         selectSetOptions(obj, par, i + 0xA);
     }
@@ -3095,7 +3039,7 @@ s32 selectOpenOptions(F5470Obj *obj, B5A0A0 *par) {
 }
 
 s32 selectMoveOption(void *unused, MenuSprites *menu) {
-    MenuSprite *p;
+    Obj2d *p;
     s32 i;
     s32 row;
     s32 y;
@@ -3105,7 +3049,7 @@ s32 selectMoveOption(void *unused, MenuSprites *menu) {
         if (selectOptionShown(menu, i) != 0) {
             u32 color = (i == menu->cursor) ? 0xFF8020FF : 0x808080FF;
             p = menu->label[i];
-            p->color1 = color;
+            p->destColor = color;
             p->colorTime = 4;
             p->animFlags |= 4;
         }
@@ -3139,8 +3083,8 @@ s32 selectMoveOption(void *unused, MenuSprites *menu) {
 int selectSlideStage(A5A0A0* arg0, B5A0A0* arg1, int arg2) {
     int sp1C[2] = { 1, 2 };
     int sp14[2] = { 0x140, -0x140 };
-    Sub5A0A0* a;
-    Sub5A0A0* b;
+    Obj2d* a;
+    Obj2d* b;
 
     if (arg1->flags & 0x2000) {
         sp1C[0] = 2;
@@ -3241,16 +3185,16 @@ s32 selectAnimHidden(void *unused, char *arg) {
         if (a[0x148 / 4] & mask[i]) {
             switch (a[0x174 / 4 + i]) {
             case 0: {
-                char *o = *(char **)(arg + i * 0x4C + 0x48);
-                *(s32 *)(o + 0x60) = -0xF0;
-                *(s32 *)(o + 0x28) = 0x1E;
-                *(u32 *)(o + 8) |= 4;
+                Obj2d *o = *(Obj2d **)(arg + i * 0x4C + 0x48);
+                o->destColor = -0xF0;
+                o->colorTime = 0x1E;
+                o->animFlags |= 4;
                 a[0x174 / 4 + i]++;
                 break;
             }
             case 1: {
-                char *o = *(char **)(arg + i * 0x4C + 0x48);
-                if (!(*(u32 *)(o + 8) & 4)) {
+                Obj2d *o = *(Obj2d **)(arg + i * 0x4C + 0x48);
+                if (!(o->animFlags & 4)) {
                     do {
                         a[0x17C / 4 + i] += 1;
                         if (a[0x17C / 4 + i] >= 4) a[0x17C / 4 + i] = 0;
@@ -3265,18 +3209,18 @@ s32 selectAnimHidden(void *unused, char *arg) {
                     } while (1);
                     {
                         long c = lbl_80200B20[a[0x17C / 4 + i]];
-                        *(u32 *)(o + 0x128) = c | (c << 8);
+                        o->primImage = c | (c << 8);
                     }
-                    *(s32 *)(o + 0x60) = -1;
-                    *(s32 *)(o + 0x28) = 0x1E;
-                    *(u32 *)(o + 8) |= 4;
+                    o->destColor = -1;
+                    o->colorTime = 0x1E;
+                    o->animFlags |= 4;
                     a[0x174 / 4 + i]++;
                 }
                 break;
             }
             case 2: {
-                char *o = *(char **)(arg + i * 0x4C + 0x48);
-                if (!(*(u32 *)(o + 8) & 4)) {
+                Obj2d *o = *(Obj2d **)(arg + i * 0x4C + 0x48);
+                if (!(o->animFlags & 4)) {
                     (&selectHiddenTimers)[i] = 10;
                     a[0x174 / 4 + i] = 3;
                 }

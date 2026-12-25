@@ -1024,16 +1024,8 @@ obj2d	84	rotY	unk84	spriteCurSetRot with 0x400, which spriteDraw rotates around 
 obj2d	88	destRotY	unk88	target of rotY
 obj2d	8C	rotZ	unk8C	spriteCurSetRot with 0x800, which spriteDraw rotates around z
 obj2d	90	destRotZ	unk90	target of rotZ
-obj2d	94	u0	u0/unk94	first coordinate of spriteCurSetUV
-obj2d	AC	u3	u3/unkAC	seventh value of spriteCurSetUV (u of the fourth corner)
-obj2d	B4	destU0	fB4/unkB4	target of the texture coordinates, first corner
-obj2d	B8	destV0	fB8/unkB8	target of the texture coordinates, first corner
-obj2d	BC	destU1	fBC/unkBC	target of the texture coordinates, second corner
-obj2d	C0	destV1	fC0/unkC0	target of the texture coordinates, second corner
-obj2d	C4	destU2	fC4/unkC4	target of the texture coordinates, third corner
-obj2d	C8	destV2	fC8/unkC8	target of the texture coordinates, third corner
-obj2d	CC	destU3	fCC/unkCC	target of the texture coordinates, fourth corner
-obj2d	D0	destV3	fD0/unkD0	target of the texture coordinates, fourth corner
+obj2d	94	uv	u0/unk94/u3/unkAC	spriteCurSetUV takes the eight values: u and v of each corner
+obj2d	B4	destUv	destU0..destV3/fB4..fD0/unkB4..unkD0	target of uv
 obj2d	D4	number	unkD4	obj2dDraw passes it to textPutNumber
 obj2d	D8	digits	unkD8	second argument of textPutNumber, the width
 obj2d	DC	text	fDC/unkDC	obj2dDraw passes it to textPutStringPtr
@@ -1049,7 +1041,7 @@ obj2d	F4	destScale	fF4/unkF4	target of scale
 obj2d	F8	primFlags	unkF8	first argument of primAddSprite
 obj2d	FC	pos3d	unkFC	position argument of primAddSprite
 obj2d	108	destPos3d	unk108	target of pos3d
-obj2d	114	width3d	unk114	first size argument of primAddSprite
+obj2d	114	size3d	width3d/unk114	size arguments of primAddSprite
 obj2d	11C	destSize3d	unk11C	target of size3d
 obj2d	124	primTex	unk124	fifth argument of primAddSprite: texture group and flags
 obj2d	128	primImage	unk128	sixth argument of primAddSprite: texture, image and palette bytes for texLoad

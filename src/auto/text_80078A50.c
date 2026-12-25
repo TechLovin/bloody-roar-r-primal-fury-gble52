@@ -797,10 +797,10 @@ u32 *scrOpMenu2D(void *a0, u8 *a1, u32 *p) {
 }
 
 /* Texture group, column and row of a sprite's current pattern. */
-static inline void setSpritePattern(u8 *obj, u8 group, u8 col, u8 row) {
-    obj[0xE8] = group;
-    obj[0xE9] = col;
-    obj[0xEA] = row;
+static inline void setSpritePattern(Obj2d *obj, u8 group, u8 col, u8 row) {
+    obj->tex = group;
+    obj->image = col;
+    obj->palette = row;
 }
 
 /* Show a two digit number on a pair of sprites. */
@@ -811,13 +811,13 @@ static inline void setTimeDigits(s32 **tens, s32 **ones, s32 value) {
     lo = hi;
     hi /= 10;
     lo %= 10;
-    setSpritePattern((u8 *)**tens, 8, hi, 0);
-    setSpritePattern((u8 *)**ones, 8, lo, 0);
+    setSpritePattern((Obj2d *) **tens, 8, hi, 0);
+    setSpritePattern((Obj2d *) **ones, 8, lo, 0);
 }
 
-static inline void setSpriteDigit(u8 *obj, u8 digit, u8 row) {
-    obj[0xE9] = digit;
-    obj[0xEA] = row;
+static inline void setSpriteDigit(Obj2d *obj, u8 digit, u8 row) {
+    obj->image = digit;
+    obj->palette = row;
 }
 
 /* Load a texture group file and register it under a group number. */
@@ -834,7 +834,7 @@ u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
     s32 *b;
     s32 r;
     u32 *e;
-    u8 *e8;
+    Obj2d *e8;
     u32 *q;
     s32 hi;
     s32 lo;
@@ -960,8 +960,8 @@ u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
             hi = (s32)f / 10;
             lo = (s32)f % 10;
             row = digitRow(*q);
-            setSpriteDigit((u8 *)*a, hi, row);
-            setSpriteDigit((u8 *)*b, lo, row);
+            setSpriteDigit((Obj2d *) *a, hi, row);
+            setSpriteDigit((Obj2d *) *b, lo, row);
         }
         *(s32 **)(a1 + 0x5C) += 1;
         p = q + 1;
@@ -975,8 +975,8 @@ u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
             hi = (s32)(10.0f * f) % 10;
             lo = (s32)(100.0f * f) % 10;
             row = digitRow(*q);
-            setSpriteDigit((u8 *)*a, hi, row);
-            setSpriteDigit((u8 *)*b, lo, row);
+            setSpriteDigit((Obj2d *) *a, hi, row);
+            setSpriteDigit((Obj2d *) *b, lo, row);
         }
         *(s32 **)(a1 + 0x5C) += 1;
         p = q + 1;
@@ -1140,18 +1140,18 @@ u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
         break;
     case 95:
         p = scrGetOperand(a0, a1, &a, p);
-        e8 = (u8 *)*a;
-        dbgPrintf("tex_id :    %d\n", *(s32 *)(e8 + 0x124));
-        dbgPrintf("txg :       %d\n", *(s32 *)(e8 + 0x128));
-        dbgPrintf("pos[0] :    %f, %f, %f\n", *(f32 *)(e8 + 0xFC), *(f32 *)(e8 + 0x100), *(f32 *)(e8 + 0x104));
-        dbgPrintf("pos[1] :    %f, %f, %f\n", *(f32 *)(e8 + 0x108), *(f32 *)(e8 + 0x10C), *(f32 *)(e8 + 0x110));
-        dbgPrintf("size[0] :   %f, %f\n", *(f32 *)(e8 + 0x114), *(f32 *)(e8 + 0x118));
-        dbgPrintf("size[1] :   %f, %f\n", *(f32 *)(e8 + 0x11C), *(f32 *)(e8 + 0x120));
-        dbgPrintf("rgba[0] :   %08X\n", *(u32 *)(e8 + 0x5C));
-        dbgPrintf("rgba[1] :   %08X\n", *(u32 *)(e8 + 0x60));
-        dbgPrintf("rollz :      %f\n", *(f32 *)(e8 + 0x8C));
-        dbgPrintf("dput_flag : %08X\n", *(u32 *)(e8 + 0x48));
-        dbgPrintf("q_flag :    %08X\n", *(u16 *)(e8 + 0xF8));
+        e8 = (Obj2d *) *a;
+        dbgPrintf("tex_id :    %d\n", e8->primTex);
+        dbgPrintf("txg :       %d\n", e8->primImage);
+        dbgPrintf("pos[0] :    %f, %f, %f\n", e8->pos3d[0], e8->pos3d[1], e8->pos3d[2]);
+        dbgPrintf("pos[1] :    %f, %f, %f\n", e8->destPos3d[0], e8->destPos3d[1], e8->destPos3d[2]);
+        dbgPrintf("size[0] :   %f, %f\n", e8->size3d[0], e8->size3d[1]);
+        dbgPrintf("size[1] :   %f, %f\n", e8->destSize3d[0], e8->destSize3d[1]);
+        dbgPrintf("rgba[0] :   %08X\n", e8->color);
+        dbgPrintf("rgba[1] :   %08X\n", e8->destColor);
+        dbgPrintf("rollz :      %f\n", e8->rotZ);
+        dbgPrintf("dput_flag : %08X\n", e8->drawFlags);
+        dbgPrintf("q_flag :    %08X\n", e8->primFlags);
         break;
     case 96:
         p = scrGetOperand(a0, a1, &a, p);

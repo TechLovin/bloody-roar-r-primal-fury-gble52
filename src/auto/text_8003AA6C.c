@@ -10,7 +10,6 @@
 #include "auto/text_8003DD68.h"
 #include "auto/text_80042844.h"
 
-
 static inline void inputClearHistory(Chr *p) {
     ChrInput *h = &p->input;
     int i;

@@ -3,13 +3,14 @@
 
 #include "common.h"
 
-typedef struct Obj8008AF5C {
+/* A sprite, text or 3D panel of the menus and the fight display, a task made by obj2dCreate. */
+typedef struct Obj2d {
     s32 state;
-    s32 flags;
+    u32 flags;
     u32 animFlags; /* running interpolations, one bit each */
     struct { u8 pad0[0x10]; struct { u8 pad0[0x5C]; s32 unk5C; } *unk10; } *script;
-    u8 pad10[4];
-    s32 *cmd; /* script position */
+    s32 *cmdStart; /* the command list, cmd is the next one */
+    s32 *cmd;
     s32 wait;
     s32 animDelay;
     s32 loopCount;
@@ -45,7 +46,7 @@ typedef struct Obj8008AF5C {
     f32 destUv[8];
     s32 number;
     s32 digits;
-    s32 text;
+    char *text;
     u16 texId;
     u8 padE2[2];
     s32 layer;
@@ -66,16 +67,16 @@ typedef struct Obj8008AF5C {
     s32 primImage;
     f32 values[4];
     f32 destValues[4];
-} Obj8008AF5C;
+} Obj2d; /* 0x14C */
 
 s32 sndTestCreate(); /* no parameter list: callers pass different arguments */
 s32 sndTestTask(s32 *arg0, u32 arg1);
 s32 messageTestCreate(s32 arg0);
 s32 messageTestUnlockTask(s32 *arg0, u32 arg1);
 s32 messageTestCardTask(s32 *arg0, u32 arg1);
-s32 *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
+Obj2d *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 obj2dTask(s32 *arg0, u32 arg1);
-void obj2dUpdate(Obj8008AF5C *arg0);
+void obj2dUpdate(Obj2d *arg0);
 void obj2dDraw(void *p);
 
 #endif

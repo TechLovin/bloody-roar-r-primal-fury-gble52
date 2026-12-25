@@ -9,27 +9,21 @@
 #include "auto/text_800393D8.h"
 #include "auto/text_8003B800.h"
 #include "auto/text_8003DD68.h"
+#include "auto/text_800885B4.h"
 #include "game/d_put.h"
 #include "string.h"
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 
-typedef struct HudIcon { u8 pad0[4]; u32 flags; u8 pad8[8]; s32 cmdStart; s32 cmd; s32 wait; u8 pad1C[0x40]; s32 color; u8 pad60[0x89]; u8 image; } HudIcon;
 typedef struct HudCtr {
-    HudIcon *a; HudIcon *b; HudIcon *c; s32 cmdHide; s32 cmdUnits; s32 cmdTens; s32 cmdLabel; s32 unk1C;
+    Obj2d *a; Obj2d *b; Obj2d *c; s32 *cmdHide; s32 *cmdUnits; s32 *cmdTens; s32 *cmdLabel; s32 *unk1C;
     s32 tens; s32 maxHits; s32 hits; s32 damage; s32 unk30; s32 comboDamage; s32 maxComboDamage; s32 totalDamage; s32 showTime;
 } HudCtr;
-typedef struct HudBar {
-    u8 pad0[4]; u32 flags; s32 animFlags; u8 padC[4]; s32 cmdStart; s32 cmd; s32 wait; u8 pad1C[8]; s32 posTime; u8 pad28[0x14]; s32 sizeTime; s32 uvTime; u8 pad44[8];
-    s32 x; s32 destX; u8 pad54[4]; s32 destY; u8 pad5C[8]; s32 w; s32 destW; u8 pad6C[4]; s32 destH;
-    u8 pad74[0x20]; f32 u0; u8 pad98[0x14]; f32 u3; u8 padB0[4]; f32 destU0; f32 destV0; f32 destU1; f32 destV1;
-    f32 destU2; f32 destV2; f32 destU3; f32 destV3;
-} HudBar;
-typedef struct HudGauge { HudBar *a; HudBar *b; HudBar *c; s32 damage; } HudGauge;
+typedef struct HudGauge { Obj2d *a; Obj2d *b; Obj2d *c; s32 damage; } HudGauge;
 /* Beast gauge: the bar, its two icons and the animations they switch between. */
 typedef struct HudBeast {
-    HudBar *bar; HudBar *b; HudBar *c; s32 unkC; s32 cmdHalf; s32 cmdFull; s32 cmdBeast; s32 unk1C;
-    s32 unk20; s32 unk24; s32 cmdEmpty; s32 unk2C; s32 unk30; s32 unk34; s32 unk38; s32 unk3C; s32 unk40;
+    Obj2d *bar; Obj2d *b; Obj2d *c; s32 *unkC; s32 *cmdHalf; s32 *cmdFull; s32 *cmdBeast; s32 *unk1C;
+    s32 *unk20; s32 *unk24; s32 *cmdEmpty; s32 *unk2C; s32 *unk30; s32 *unk34; s32 *unk38; s32 *unk3C; s32 *unk40;
 } HudBeast;
 typedef struct HudSelf { u8 pad0[4]; u32 flags; Chr *x; Chr *y; HudGauge g0; HudGauge g1; HudBeast beast0; HudBeast beast1; HudCtr c1; } HudSelf;
 
@@ -44,7 +38,7 @@ typedef struct HudSelf { u8 pad0[4]; u32 flags; Chr *x; Chr *y; HudGauge g0; Hud
 /* The same for an object that has to be loaded first. */
 #define HUD_SET_ICON_ANIM(icon, anim) \
     do { \
-        HudBar *_icon = (icon); \
+        Obj2d *_icon = (icon); \
         HUD_SET_ANIM(_icon, anim); \
     } while (0)
 
@@ -155,7 +149,7 @@ static inline void hudUpdate(HudSelf *self, Chr *A, Chr *B, HudCtr *p, u32 flag)
     }
     if (A->stateFlags & 0x20000000) {
         if (hp > 1) {
-            HudIcon *i;
+            Obj2d *i;
             s32 t;
             s32 v;
             s32 pad[2];
@@ -177,14 +171,14 @@ static inline void hudUpdate(HudSelf *self, Chr *A, Chr *B, HudCtr *p, u32 flag)
                 p->tens = t;
             }
             if ((hp == 2 && hp != p->hits) || (hp - p->hits != 1 && hp != p->hits)) {
-                HudIcon *i = p->a;
+                Obj2d *i = p->a;
                 i->flags &= ~0x8000;
                 i->cmdStart = i->cmd = p->cmdLabel;
                 i->wait = 0;
                 self->flags |= flag;
             }
             if (!(self->flags & flag)) {
-                HudIcon *i = p->a;
+                Obj2d *i = p->a;
                 i->color = -1;
                 i->flags &= ~0x10000;
                 i = p->b;
@@ -212,7 +206,7 @@ static inline void hudUpdate(HudSelf *self, Chr *A, Chr *B, HudCtr *p, u32 flag)
         }
     }
     if ((self->flags & flag) && hp == 0) {
-        HudIcon *i = p->b;
+        Obj2d *i = p->b;
         i->flags &= ~0x8000;
         i->cmdStart = i->cmd = p->cmdHide;
         i->wait = 0;
@@ -319,9 +313,9 @@ void hudUpdateLife(void *arg) {
         HudGauge *p = &self->g0;
         Chr *A = self->x;
         Chr *B = self->y;
-        HudBar *a = p->a;
-        HudBar *b = p->b;
-        HudBar *c = p->c;
+        Obj2d *a = p->a;
+        Obj2d *b = p->b;
+        Obj2d *c = p->c;
         s32 hp = B->hitCount + B->addedHits;
         f32 t;
         f32 x;
@@ -330,29 +324,29 @@ void hudUpdateLife(void *arg) {
             if (p->damage != A->damage) {
                 t = BE_SC(A->damage, A->maxLife);
                 x = 240.0f - 2.4f * (100.0f * t);
-                a->u0 = a->u3 = t;
+                a->uv[0] = a->uv[6] = t;
                 a->w = x;
                 a->x = (0x107 - (s32)x) << 16;
                 p->damage = A->damage;
             }
             t = BE_SC(A->fixedDamage, A->maxLife);
             x = 240.0f - 2.4f * (100.0f * t);
-            c->u0 = c->u3 = t;
+            c->uv[0] = c->uv[6] = t;
             c->w = x;
             c->x = (0x107 - (s32)x) << 16;
             if (hp == 0) {
                 if (*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8) == 1) {
                     t = BE_SC(A->damage, A->maxLife);
                     x = 240.0f - 2.4f * (100.0f * t);
-                    b->u0 = b->u3 = t;
+                    b->uv[0] = b->uv[6] = t;
                     b->w = x;
                     b->x = (0x107 - (s32)x) << 16;
                 } else {
                     t = BE_SC(A->damage, A->maxLife);
                     x = 240.0f - 2.4f * (100.0f * t);
-                    b->destU0 = b->destU3 = t;
-                    b->destU1 = b->destU2 = b->destV2 = b->destV3 = 1.0f;
-                    b->destV0 = b->destV1 = 0.0f;
+                    b->destUv[0] = b->destUv[6] = t;
+                    b->destUv[2] = b->destUv[4] = b->destUv[5] = b->destUv[7] = 1.0f;
+                    b->destUv[1] = b->destUv[3] = 0.0f;
                     b->destW = x;
                     b->destH = 0x10;
                     b->destX = (0x107 - (s32)x) << 16;
@@ -374,9 +368,9 @@ void hudUpdateLife(void *arg) {
         HudGauge *p = &self->g1;
         Chr *A = self->y;
         Chr *B = self->x;
-        HudBar *a = p->a;
-        HudBar *b = p->b;
-        HudBar *c = p->c;
+        Obj2d *a = p->a;
+        Obj2d *b = p->b;
+        Obj2d *c = p->c;
         s32 hp = B->hitCount + B->addedHits;
         f32 t;
         f32 x;
@@ -385,29 +379,29 @@ void hudUpdateLife(void *arg) {
             if (p->damage != A->damage) {
                 t = BE_SC(A->damage, A->maxLife);
                 x = 2.4f * (100.0f * t) + -240.0f;
-                a->u0 = a->u3 = t;
+                a->uv[0] = a->uv[6] = t;
                 a->w = x;
                 a->x = (0x179 - (s32)x) << 16;
                 p->damage = A->damage;
             }
             t = BE_SC(A->fixedDamage, A->maxLife);
             x = 2.4f * (100.0f * t) + -240.0f;
-            c->u0 = c->u3 = t;
+            c->uv[0] = c->uv[6] = t;
             c->w = x;
             c->x = (0x179 - (s32)x) << 16;
             if (hp == 0) {
                 if (*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8) == 1) {
                     t = BE_SC(A->damage, A->maxLife);
                     x = 2.4f * (100.0f * t) + -240.0f;
-                    b->u0 = b->u3 = t;
+                    b->uv[0] = b->uv[6] = t;
                     b->w = x;
                     b->x = (0x179 - (s32)x) << 16;
                 } else {
                     t = BE_SC(A->damage, A->maxLife);
                     x = 2.4f * (100.0f * t) + -240.0f;
-                    b->destU0 = b->destU3 = t;
-                    b->destU1 = b->destU2 = b->destV2 = b->destV3 = 1.0f;
-                    b->destV0 = b->destV1 = 0.0f;
+                    b->destUv[0] = b->destUv[6] = t;
+                    b->destUv[2] = b->destUv[4] = b->destUv[5] = b->destUv[7] = 1.0f;
+                    b->destUv[1] = b->destUv[3] = 0.0f;
                     b->destW = x;
                     b->destH = 0x10;
                     b->destX = (0x179 - (s32)x) << 16;
@@ -433,7 +427,7 @@ void hudUpdateBeast(void *arg) {
     {
         HudBeast *p = &self->beast0;
         Chr *A = self->x;
-        HudBar *bar = p->bar;
+        Obj2d *bar = p->bar;
         f32 t;
         f32 x;
 
@@ -441,7 +435,7 @@ void hudUpdateBeast(void *arg) {
             if (A->form != 0) {
                 t = (1.0f / 15359.0f) * (f32)A->beast;
                 x = 1.2f * (100.0f * t);
-                bar->u0 = bar->u3 = 1.0f - t;
+                bar->uv[0] = bar->uv[6] = 1.0f - t;
                 bar->w = x;
                 bar->x = (0x8F - (s32)x) << 16;
                 if (A->form == 0x31 && !(self->flags & 8)) {
@@ -458,7 +452,7 @@ void hudUpdateBeast(void *arg) {
                 if (A->beast <= 0x1E00) {
                     t = BE_SC(A->beast, 7680);
                     x = 1.2f * (100.0f * t);
-                    bar->u0 = bar->u3 = 1.0f - t;
+                    bar->uv[0] = bar->uv[6] = 1.0f - t;
                     bar->w = x;
                     bar->x = (0x8F - (s32)x) << 16;
                     if (self->flags & 3) {
@@ -469,11 +463,11 @@ void hudUpdateBeast(void *arg) {
                 } else if (A->beast < 0x3BFF) {
                     t = (1.0f / 7679.0f) * (f32)(A->beast - 0x1E00);
                     x = 1.2f * (100.0f * t);
-                    bar->u0 = bar->u3 = 1.0f - t;
+                    bar->uv[0] = bar->uv[6] = 1.0f - t;
                     bar->w = x;
                     bar->x = (0x8F - (s32)x) << 16;
                     if (!(self->flags & 1)) {
-                        HudBar *o = p->b;
+                        Obj2d *o = p->b;
                         HUD_SET_ANIM(o, p->cmdHalf);
                         CHK5(o);
                         HUD_SET_ICON_ANIM(p->c, p->unk1C);
@@ -487,12 +481,12 @@ void hudUpdateBeast(void *arg) {
                         self->flags |= 1;
                     }
                 } else if (!(self->flags & 2)) {
-                    HudBar *o = p->b;
+                    Obj2d *o = p->b;
                     HUD_SET_ANIM(o, p->cmdFull);
                     CHK5(o);
                     HUD_SET_ICON_ANIM(p->c, p->unk20);
                     HUD_SET_ANIM(bar, p->unk3C);
-                    bar->u0 = bar->u3 = 0.0f;
+                    bar->uv[0] = bar->uv[6] = 0.0f;
                     bar->w = 0x78;
                     bar->x = 0x17 << 16;
                     self->flags |= 2;
@@ -507,7 +501,7 @@ void hudUpdateBeast(void *arg) {
     {
         HudBeast *p = &self->beast1;
         Chr *A = self->y;
-        HudBar *bar = p->bar;
+        Obj2d *bar = p->bar;
         f32 t;
         f32 x;
 
@@ -515,7 +509,7 @@ void hudUpdateBeast(void *arg) {
             if (A->form != 0) {
                 t = (1.0f / 15359.0f) * (f32)A->beast;
                 x = -1.2f * (100.0f * t);
-                bar->u0 = bar->u3 = 1.0 - t;
+                bar->uv[0] = bar->uv[6] = 1.0 - t;
                 bar->w = x;
                 bar->x = (0x1F1 - (s32)x) << 16;
                 if (A->form == 0x31 && !(self->flags & 0x200)) {
@@ -532,7 +526,7 @@ void hudUpdateBeast(void *arg) {
                 if (A->beast <= 0x1E00) {
                     t = BE_SC(A->beast, 7680);
                     x = -1.2f * (100.0f * t);
-                    bar->u0 = bar->u3 = 1.0 - t;
+                    bar->uv[0] = bar->uv[6] = 1.0 - t;
                     bar->w = x;
                     bar->x = (0x1F1 - (s32)x) << 16;
                     if (self->flags & 0xC0) {
@@ -543,11 +537,11 @@ void hudUpdateBeast(void *arg) {
                 } else if (A->beast < 0x3BFF) {
                     t = (1.0f / 7679.0f) * (f32)(A->beast - 0x1E00);
                     x = -1.2f * (100.0f * t);
-                    bar->u0 = bar->u3 = 1.0 - t;
+                    bar->uv[0] = bar->uv[6] = 1.0 - t;
                     bar->w = x;
                     bar->x = (0x1F1 - (s32)x) << 16;
                     if (!(self->flags & 0x40)) {
-                        HudBar *o = p->b;
+                        Obj2d *o = p->b;
                         HUD_SET_ANIM(o, p->cmdHalf);
                         CHK5(o);
                         HUD_SET_ICON_ANIM(p->c, p->unk1C);
@@ -561,12 +555,12 @@ void hudUpdateBeast(void *arg) {
                         self->flags |= 0x40;
                     }
                 } else if (!(self->flags & 0x80)) {
-                    HudBar *o = p->b;
+                    Obj2d *o = p->b;
                     HUD_SET_ANIM(o, p->cmdFull);
                     CHK5(o);
                     HUD_SET_ICON_ANIM(p->c, p->unk20);
                     HUD_SET_ANIM(bar, p->unk3C);
-                    bar->u0 = bar->u3 = 0.0f;
+                    bar->uv[0] = bar->uv[6] = 0.0f;
                     bar->w = -0x78;
                     bar->x = 0x269 << 16;
                     self->flags |= 0x80;
