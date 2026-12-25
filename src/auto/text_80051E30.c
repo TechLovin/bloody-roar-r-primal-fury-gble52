@@ -52,10 +52,10 @@ static s32 selectRandomChrs[4];
 extern u8 lbl_80178CB4[];
 extern s32 lbl_80178B48[];
 extern HSD_LObjDesc lbl_80180AFC;
-char *selectCreate(s32 arg0) {
+ScrTask *selectCreate(s32 arg0) {
     char *b = lbl_80180428;
     s32 a;
-    char *r;
+    ScrTask *r;
     aramFileSetCacheFlags(0x2000);
     a = packOpen(b + 0xA0, 0);
     texIdSet(txgLoad((s32)(b + 0xB4), 0x800), 0x6A);
@@ -69,7 +69,7 @@ char *selectCreate(s32 arg0) {
     aramFileSetCacheFlags(0);
     r = scrCreate((s32)(b + 0xF8), 3, 0);
     if (r != 0) {
-        *(s32 *)(*(char **)(r + 0x18) + 0x68) = arg0;
+        r->script.threads[1].regs[0] = arg0;
     }
     return r;
 }
@@ -92,14 +92,14 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
     case 0xF1:
         break;
     case 0: {
-        void *r;
+        ScrTask *r;
         selectCamCreate();
         selectLightCreate(0, 0, 0);
         gameWork.fight = (FightWork *)heapAlloc((Blk **) mainHeap, sizeof(FightWork));
         memset(gameWork.fight, 0, sizeof(FightWork));
         r = scrCreate((s32)lbl_80180530, 0xC, 0);
         if (r != 0) {
-            *(FightWork **)(*(s32 *)((u8 *)r + 0x18) + 0x68) = gameWork.fight;
+            r->script.threads[1].regs[0] = (s32)gameWork.fight;
         }
         for (i = 0; i < gameWork.playerMax; i++) {
             loader->chr[i] = -1;

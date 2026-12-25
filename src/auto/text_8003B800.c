@@ -637,7 +637,7 @@ void playerUpdate(Player *p, s32 unused1) {
     }
 }
 
-void chrInitWork(Chr *p, Player *player, u8 *script, s32 unused3) {
+void chrInitWork(Chr *p, Player *player, ScrTask *script, s32 unused3) {
     p->chrState = 1;
     p->step = 0;
     p->mode = 0;
@@ -692,7 +692,7 @@ void chrInitWork(Chr *p, Player *player, u8 *script, s32 unused3) {
 void *chrCreateForPlayer(Player *player, s32 arg1) {
     u8 sp10[0x100];
     Chr *r31;
-    u8 *r30;
+    ScrTask *r30;
     assetMakePath((char *) sp10, 1, player->chr, 0, 0, (char *) &lbl_801FE110);
     if (player->chr == 0) {
         return NULL;
@@ -716,7 +716,7 @@ void *chrCreateForPlayer(Player *player, s32 arg1) {
     if (r30 == NULL) {
         return r30;
     }
-    r31 = *(Chr **)(*(u8 **)(r30 + 0x18) + 0x50);
+    r31 = (Chr *)SCR_MAIN(&r30->script)->script.globals;
     memset(r31, 0, sizeof(Chr));
     gameWork.chrs[player->index] = r31;
     player->fighter = r31;
@@ -727,7 +727,7 @@ void *chrCreateForPlayer(Player *player, s32 arg1) {
 void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     u8 sp24[0x100];
     Chr *r24;
-    u8 *r23;
+    ScrTask *r23;
     assetMakePath((char *) sp24, 1, arg2, 0, 0, (char *) &lbl_801FE110);
     if (arg2 == 0) {
         return NULL;
@@ -751,7 +751,7 @@ void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 
     if (r23 == NULL) {
         return r23;
     }
-    r24 = *(Chr **)(*(u8 **)(r23 + 0x18) + 0x50);
+    r24 = (Chr *)SCR_MAIN(&r23->script)->script.globals;
     memset(r24, 0, sizeof(Chr));
     gameWork.chrs[arg0] = r24;
     chrInitWork(r24, 0, r23, 0);

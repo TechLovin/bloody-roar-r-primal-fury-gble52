@@ -5,6 +5,7 @@
 #include "auto/text_800315DC.h"
 #include "auto/text_8003B800.h"
 #include "auto/text_800415EC.h"
+#include "auto/text_8006BEF8.h"
 
 /* One step of a command: the input it wants and for how long. */
 typedef struct CmdStep {
@@ -21,7 +22,7 @@ void spAtkUpdate(Chr *p, int arg1) {
     u16 inp;
     CmdState *s = p->cmdStates;
     CmdEntry *e = p->cmds;
-    CmdVm *vm;
+    Script *vm;
     int idx;
     s32 offset;
 
@@ -36,11 +37,11 @@ void spAtkUpdate(Chr *p, int arg1) {
         idx = s->step - 1;
         if (idx < 0) idx = 0;
         offset = e->steps + idx * sizeof(CmdStep);
-        vm = &((CmdOwner *) p->script)->vm;
+        vm = &p->script->script;
         if (offset == 0) {
             n = NULL;
         } else {
-            n = (CmdStep *)(vm->data->base + offset);
+            n = (CmdStep *)(SCR_MAIN(vm)->script.code + offset);
         }
         switch (n->type) {
         case 0:

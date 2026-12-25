@@ -10,6 +10,7 @@
 #include "auto/text_80022F58.h"
 #include "auto/text_8003B800.h"
 #include "auto/text_8003DD68.h"
+#include "auto/text_8006BEF8.h"
 #include "auto/text_8008DFB4.h"
 #include "sysdolphin/baselib/random.h"
 #include "string.h"
@@ -21,13 +22,11 @@ extern u16 *replayBuffers[2];
 
 #define FN_CP(d, s, n) do { u32 _n = (n); void *_s = (s); memcpy((d), _s, _n); } while (0)
 
-typedef struct FnSub30 { char pad0[0x18]; void *work; } FnSub30;
-typedef struct FnSub2C { char pad0[0xC]; FnSub30 *script; char pad10[0x38 - 0x10]; s32 wallCount; void *walls; s32 chunkCount; void *chunks; void *hitSetA; void *hitSetB; } FnSub2C;
+typedef struct FnSub2C { char pad0[0xC]; ScrTask *script; char pad10[0x38 - 0x10]; s32 wallCount; void *walls; s32 chunkCount; void *chunks; void *hitSetA; void *hitSetB; } FnSub2C;
 typedef struct FnA { char pad0[0x668]; Chr *chrA; Chr *chrB; } FnA;
 typedef struct FnEnt { char pad0[4]; s16 frame; s16 fightTime; void *scriptA; u32 scriptASize; void *model0A; void *model1A; void *model3A; u32 model0ASize; u32 model1ASize; u32 model3ASize; void *formData0A; void *formData1A; void *formData3A; u32 formData0ASize; u32 formData1ASize; u32 formData3ASize; void *hitSetA; char pad44[8]; u32 hitSetASize; char pad50[8]; void *scriptB; u32 scriptBSize; void *model0B; void *model1B; void *model3B; u32 model0BSize; u32 model1BSize; u32 model3BSize; void *formData0B; void *formData1B; void *formData3B; u32 formData0BSize; u32 formData1BSize; u32 formData3BSize; void *hitSetB; char pad94[8]; u32 hitSetBSize; char padA0[8]; void *stageScript; u32 stageScriptSize; void *walls; void *chunks; u32 wallsSize; u32 chunksSize; void *stageHitSetA; void *stageHitSetB; u32 stageHitSetASize; u32 stageHitSetBSize; } FnEnt;
 typedef struct FnC { char pad0[0x30]; struct { char pad[0x10]; s32 unk10; } *unk30; } FnC;
 typedef struct FnD { char pad0[0x440]; struct { char pad[0x2C]; FnSub2C *unk2C; } *unk440; } FnD;
-typedef struct S8003F018Sub { u8 pad0[0x18]; void *work; } S8003F018Sub;
 typedef struct S8003F018Dst {
     u32 f0; s16 frame; s16 fightTime; void *scriptA; u32 scriptASize; void *model0A; void *model1A; void *model3A; u32 model0ASize; u32 model1ASize; u32 model3ASize;
     void *formData0A; void *formData1A; void *formData3A; u32 formData0ASize; u32 formData1ASize; u32 formData3ASize; void *hitSetA; u8 pad44[8]; u32 hitSetASize;
@@ -367,7 +366,7 @@ void replaySaveState(s32 idx, s32 a, s32 unused, s32 b) {
     e[0] = b;
     *(s16 *)((u8 *)e + 4) = a;
     *(s16 *)((u8 *)e + 6) = *(s32 *)(*(u8 **)(replayCtrl + 0x30) + 0x10);
-    CPR(e[3], *(void **)(p0->script + 0x18), (void *)e[2]);
+    CPR(e[3], p0->script->script.threads, (void *)e[2]);
     if ((p0->form & 0xF) == 0) {
         CPR(e[7], (void *)(u32) p0->forms[0].model, (void *)e[4]);
         CPR(e[13], (void *)(u32) p0->forms[0].motion, (void *)e[10]);
@@ -382,7 +381,7 @@ void replaySaveState(s32 idx, s32 a, s32 unused, s32 b) {
         CPR(e[15], (void *)(u32) p0->forms[3].motion, (void *)e[12]);
     }
     CPR(e[19], (void *)(u32) p0->hitSetA, (void *)e[16]);
-    CPR(e[23], *(void **)(p1->script + 0x18), (void *)e[22]);
+    CPR(e[23], p1->script->script.threads, (void *)e[22]);
     if ((p1->form & 0xF) == 0) {
         CPR(e[27], (void *)(u32) p1->forms[0].model, (void *)e[24]);
         CPR(e[33], (void *)(u32) p1->forms[0].motion, (void *)e[30]);
@@ -451,7 +450,7 @@ s32 replayLoadState(s32 idx, s32 unused) {
 
     if (a->hitSetB) colSetEnable(a->hitSetB, 0);
     if (a->bodySet) colSetEnable(a->bodySet, 0);
-    CPR(e->scriptASize, e->scriptA, ((FnSub30 *) a->script)->work);
+    CPR(e->scriptASize, e->scriptA, a->script->script.threads);
     if ((a->form & 0xF) == 0) {
         CPR(e->model0ASize, e->model0A, a->forms[0].model);
         CPR(e->formData0ASize, e->formData0A, a->forms[0].motion);
@@ -488,7 +487,7 @@ s32 replayLoadState(s32 idx, s32 unused) {
     if (a->bodySet) colSetEnable(a->bodySet, 1);
     if (b->hitSetB) colSetEnable(b->hitSetB, 0);
     if (b->bodySet) colSetEnable(b->bodySet, 0);
-    CPR(e->scriptBSize, e->scriptB, ((FnSub30 *) b->script)->work);
+    CPR(e->scriptBSize, e->scriptB, b->script->script.threads);
     if ((b->form & 0xF) == 0) {
         CPR(e->model0BSize, e->model0B, b->forms[0].model);
         CPR(e->formData0BSize, e->formData0B, b->forms[0].motion);
@@ -524,7 +523,7 @@ s32 replayLoadState(s32 idx, s32 unused) {
     if (b->hitSetB) colSetEnable(b->hitSetB, 1);
     if (b->bodySet) colSetEnable(b->bodySet, 1);
     if (c) {
-        CPR(e->stageScriptSize, e->stageScript, c->script->work);
+        CPR(e->stageScriptSize, e->stageScript, c->script->script.threads);
         CPR(e->wallsSize, e->walls, c->walls);
         CPR(e->chunksSize, e->chunks, c->chunks);
         CPR(e->stageHitSetASize, e->stageHitSetA, c->hitSetA);
@@ -546,7 +545,7 @@ void replaySaveAll(s32 idx, s32 a, s32 unused, s32 b) {
     e->f0 = b;
     e->frame = a;
     e->fightTime = *(s32 *)(RP(replayCtrl, 0x30) + 0x10);
-    CPR(e->scriptASize, ((S8003F018Sub *) p0->script)->work, e->scriptA);
+    CPR(e->scriptASize, p0->script->script.threads, e->scriptA);
     CPR(e->model0ASize, p0->forms[0].model, e->model0A);
     CPR(e->model1ASize, p0->forms[1].model, e->model1A);
     if (p0->forms[3].model != 0 && p0->forms[3].model != p0->forms[0].model) {
@@ -558,7 +557,7 @@ void replaySaveAll(s32 idx, s32 a, s32 unused, s32 b) {
         CPR(e->formData3ASize, p0->forms[3].motion, e->formData3A);
     }
     CPR(e->hitSetASize, p0->hitSetA, e->hitSetA);
-    CPR(e->scriptBSize, ((S8003F018Sub *) p1->script)->work, e->scriptB);
+    CPR(e->scriptBSize, p1->script->script.threads, e->scriptB);
     CPR(e->model0BSize, p1->forms[0].model, e->model0B);
     CPR(e->model1BSize, p1->forms[1].model, e->model1B);
     if (p1->forms[3].model != 0 && p1->forms[3].model != p1->forms[0].model) {
@@ -588,7 +587,7 @@ s32 replayLoadAll(s32 arg0, s32 arg1) {
     FnC *p = (FnC *)((char *)replayData + 0x410);
     if (a->hitSetB) colSetEnable(a->hitSetB, 0);
     if (a->bodySet) colSetEnable(a->bodySet, 0);
-    FN_CP(((FnSub30 *) a->script)->work, e->scriptA, e->scriptASize);
+    FN_CP(a->script->script.threads, e->scriptA, e->scriptASize);
     FN_CP(a->forms[0].model, e->model0A, e->model0ASize);
     FN_CP(a->forms[1].model, e->model1A, e->model1ASize);
     if (a->forms[3].model && a->forms[3].model != a->forms[0].model) FN_CP(a->forms[3].model, e->model3A, e->model3ASize);
@@ -600,7 +599,7 @@ s32 replayLoadAll(s32 arg0, s32 arg1) {
     if (a->bodySet) colSetEnable(a->bodySet, 1);
     if (b->hitSetB) colSetEnable(b->hitSetB, 0);
     if (b->bodySet) colSetEnable(b->bodySet, 0);
-    FN_CP(((FnSub30 *) b->script)->work, e->scriptB, e->scriptBSize);
+    FN_CP(b->script->script.threads, e->scriptB, e->scriptBSize);
     FN_CP(b->forms[0].model, e->model0B, e->model0BSize);
     FN_CP(b->forms[1].model, e->model1B, e->model1BSize);
     if (b->forms[3].model && b->forms[3].model != b->forms[0].model) FN_CP(b->forms[3].model, e->model3B, e->model3BSize);
@@ -611,7 +610,7 @@ s32 replayLoadAll(s32 arg0, s32 arg1) {
     if (b->hitSetB) colSetEnable(b->hitSetB, 1);
     if (b->bodySet) colSetEnable(b->bodySet, 1);
     if (c) {
-        FN_CP(c->script->work, e->stageScript, e->stageScriptSize);
+        FN_CP(c->script->script.threads, e->stageScript, e->stageScriptSize);
         FN_CP(c->walls, e->walls, e->wallsSize);
         FN_CP(c->chunks, e->chunks, e->chunksSize);
         FN_CP(c->hitSetA, e->stageHitSetA, e->stageHitSetASize);
@@ -637,7 +636,7 @@ s32 replayAlloc(void) {
         e = &tbl[i];
         e->frame = -1;
         if (e->scriptA == NULL) {
-            e->scriptASize = heapGetBlockSize(mainHeap, (s32)((FnSub30 *) a->script)->work);
+            e->scriptASize = heapGetBlockSize(mainHeap, (s32)a->script->script.threads);
             e->scriptA = heapAllocEnd((Heap *) mainHeap, e->scriptASize);
         }
         if (e->model0A == NULL) {
@@ -669,7 +668,7 @@ s32 replayAlloc(void) {
             e->hitSetA = heapAllocEnd((Heap *) mainHeap, e->hitSetASize);
         }
         if (e->scriptB == NULL) {
-            e->scriptBSize = heapGetBlockSize(mainHeap, (s32)((FnSub30 *) b->script)->work);
+            e->scriptBSize = heapGetBlockSize(mainHeap, (s32)b->script->script.threads);
             e->scriptB = heapAllocEnd((Heap *) mainHeap, e->scriptBSize);
         }
         if (e->model0B == NULL) {
@@ -702,7 +701,7 @@ s32 replayAlloc(void) {
         }
         if (c != NULL) {
             if (e->stageScript == NULL) {
-                e->stageScriptSize = heapGetBlockSize(mainHeap, (s32)c->script->work);
+                e->stageScriptSize = heapGetBlockSize(mainHeap, (s32)c->script->script.threads);
                 e->stageScript = heapAllocEnd((Heap *) mainHeap, e->stageScriptSize);
             }
             if (e->walls == NULL) {

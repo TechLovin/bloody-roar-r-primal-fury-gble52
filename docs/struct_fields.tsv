@@ -1312,28 +1312,37 @@ replayEntry	CC	stageHitSetBSize	fcc/unkCC	heap size of that block
 scriptCtx	0	size	f0	words allocated by scrAlloc
 scriptCtx	4	threadCount	f4/unk4	number of threads, 0x60 bytes each
 scriptCtx	8	globalCount	f8	words after the threads
-scriptCtx	C	localCount	fC	words for each thread
+scriptCtx	C	stackSize	fC/localCount	words of each thread; scrOpFlow sets a thread's sp to the end of its part of stacks
 scriptCtx	10	threads	f10/unk10	memory of all threads
 scriptCtx	14	globals	f14	after the threads
-scriptCtx	18	locals	f18	after the globals
-scriptCtx	1C	asset	f1C	third argument of scrInit, freed with assetFree by scrTask; in a thread's own copy it is the next command
-scriptCtx	20	code	f20	second argument of scrInit; in a thread's own copy it is its locals
+scriptCtx	18	stacks	f18/locals	after the globals; scrOpFlow sets sp into it
+scriptCtx	1C	asset	f1C	third argument of scrInit, freed with assetFree by scrTask
+scriptCtx	20	code	f20	second argument of scrInit; in thread 0's copy it is where the script's addresses start
 scriptMain	4	current	unk4	number of the running thread
 scriptMain	8	flags	unk8	bit 1 stops the script during a pause
 scriptMain	C	event	unkC	event given to the handler
 scriptMain	10	eventMask	unk10	events the script handles: 0x200 exit, 0x400, 0x800 and 0x1000 timers
 scriptMain	14	handler	unk14	code that runs for an event
+scriptMain	18	message	unk18	scrSendMessage stores the message here
 scriptMain	1C	frame	unk1C	scrRun counts it
-scriptMain	20	timer0	unk20	event 0x400 when it reaches 0
-scriptMain	24	timer1	unk24	event 0x800 when it reaches 0
-scriptMain	28	timer2	unk28	event 0x1000 when it reaches 0
+scriptMain	20	u.chr.motion	-	chrSetForm stores the form's motion in a fighter's script
+scriptMain	24	u.chr.model	-	chrSetForm stores the form's model in a fighter's script
+scriptMain	28	u.chr.form	-	chrSetForm stores curForm in a fighter's script
 scriptMain	2C	speed	unk2C	taken from each thread's wait; 0x100 is one frame
+scriptMain	34	task	f34	scrInit stores the task; an opcode returns it
+scriptMain	38	chr	o/player/unk38	the fighter's and the CPU opponent's opcodes work on it
+scriptMain	3C	script	ctx	scrInit copies the script here
 scriptTask	0	state	f0	0xF0 ends the task
 scriptTask	4	arg	f4	passed to scrRun and scrSendMessage
-scriptTask	18	work	f18/unk18	memory of all threads, freed with the task
-scriptTask	24	asset	f24	assetFree frees it at the end
+scriptTask	8	script	f8/work/asset	scrInit fills it; scrRun and scrSendMessage take its address
 scriptThread	0	wait	unk0	frames times 256 until the thread goes on
+scriptThread	4	frameCode	unk4	scrRun runs it every frame after the thread
+scriptThread	8	regs	f8	operands 2 to 0x12; regs[0] of thread 1 is what the creator of the script passes
+scriptThread	4C	result	f4C/unk4C	opcodes store their result
+scriptThread	50	loopCount	f50/unk50	the loop opcodes of scrOpFlow count it down
+scriptThread	54	cond	f54/unk54/flag/value	the branches of scrOpFlow test it
 scriptThread	58	pc	unk58	next command
+scriptThread	5C	sp	f5C	SeqPush and seqPush count it down and store there
 selectLoader	14	chr	unk_14	per player: character of the preview, passed to chrCreate
 selectLoader	24	color	unk_24	per player: costume of the preview, passed to chrCreate
 selectLoader	44	step	unk_44	per player: loading step, dbgSelectPreviewTask switches on it
@@ -1375,7 +1384,6 @@ selectWork	68	color	f68/unk68/unk_68	per player: costume, changed by button X
 selectWork	78	memberCount	f78/unk78	per player: team members chosen so far, compared with the team size
 selectWork	88	members	f88/unk88	per player: characters of the team members chosen
 selectWork	118	memberColors	f118/unk118	per player: costumes of the team members chosen
-seqTask	5C	sp	f5C	seqPush counts it down and stores there
 shards	8	flags	unk8	from the parameters
 shards	10	timer	unk10	frames left
 shards	14	frame	unk14	frames since the start

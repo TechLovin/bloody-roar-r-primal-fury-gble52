@@ -73,7 +73,7 @@ typedef struct SelectLoader {
     /* 0x64 */ s32 script[4];
 } SelectLoader;
 
-char *selectCreate(s32 arg0);
+struct ScrTask *selectCreate(s32 arg0);
 s32 selectInit(SelectWork *obj, SelectView *par, s32 arg2);
 s32 fn_80053D18(s32 unused0, s32 unused1, s32 unused2);
 s32 selectOptionShown(SelectView *view, s32 idx);

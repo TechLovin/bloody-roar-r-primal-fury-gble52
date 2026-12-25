@@ -1862,14 +1862,14 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
     case 0xF1:
         break;
     case 0: {
-        void *r;
+        ScrTask *r;
         viewCamCreate();
         viewLightCreate(0, 0, 0);
         gameWork.fight = (FightWork *)heapAlloc((Blk **) mainHeap, sizeof(FightWork));
         memset(gameWork.fight, 0, sizeof(FightWork));
         r = scrCreate((s32)lbl_8018031C, 0xC, 0);
         if (r != 0) {
-            *(FightWork **)(*(s32 *)((u8 *)r + 0x18) + 0x68) = gameWork.fight;
+            r->script.threads[1].regs[0] = (s32)gameWork.fight;
         }
         for (i = 0; i < gameWork.playerMax; i++) {
             loader->chr[i] = -1;

@@ -63,8 +63,8 @@ typedef struct Chr {
     /* 0x024 */ s32 loseCount;
     /* 0x028 */ s32 unk28;
     /* 0x02C */ struct Player *player;
-    /* 0x030 */ u8 *script;
-    /* 0x034 */ u8 *enemyScript;
+    /* 0x030 */ struct ScrTask *script;
+    /* 0x034 */ struct ScrTask *enemyScript;
     /* 0x038 */ struct Chr *enemy;
     /* 0x03C */ struct B87130_E *cpu;
     /* 0x040 */ s32 *voices; /* numbers of its sounds */
@@ -223,7 +223,7 @@ void playerLose(struct Player *p, s32 arg1);
 void playerLeave(struct Player *p, s32 arg1);
 void playerDraw(struct Player *p, int arg1);
 void playerUpdate(struct Player *p, s32 unused1);
-void chrInitWork(Chr *p, struct Player *player, u8 *script, s32 unused3);
+void chrInitWork(Chr *p, struct Player *player, struct ScrTask *script, s32 unused3);
 void *chrCreateForPlayer(struct Player *player, s32 arg1);
 void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void chrInitRound(Chr *p, s32 arg1);

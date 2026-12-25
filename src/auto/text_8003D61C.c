@@ -179,7 +179,7 @@ void chrSetEnemy(Chr *arg0, Chr *arg1) {
         arg0->enemyScript = NULL;
         return;
     }
-    arg0->enemyScript = (u8 *) (s32) arg1->script;
+    arg0->enemyScript = arg1->script;
 }
 
 s32 chrCount(s32 unused) {

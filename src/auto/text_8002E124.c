@@ -33,7 +33,7 @@ typedef struct F164Ctx { u8 pad0[0x10]; Obj2d *ents[0x17]; u8 pad6C[0xC4 - 0x6C]
 typedef struct TblEnt8C { u8 pad[0x30]; u8 a, b, c, d; } TblEnt8C;
 void *nameEntryCreate(void *arg0, s32 arg1) {
     s32 t;
-    u8 *p;
+    ScrTask *p;
 
     aramFileSetCacheFlags(0x2000);
     t = packOpen("fpack/game0002.fpk", 0);
@@ -42,7 +42,7 @@ void *nameEntryCreate(void *arg0, s32 arg1) {
     aramFileSetCacheFlags(0);
     p = scrCreate((s32)"game/entry00", 5, 0);
     if (p != NULL) {
-        *(s32 *)(*(u8 **)(p + 0x18) + 0x68) = arg1;
+        p->script.threads[1].regs[0] = arg1;
     }
     nameEntryCur = arg0;
     return p;

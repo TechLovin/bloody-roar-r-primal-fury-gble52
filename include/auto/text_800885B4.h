@@ -2,13 +2,14 @@
 #define AUTO_TEXT_800885B4_H
 
 #include "common.h"
+#include "auto/text_8006BEF8.h"
 
 /* A sprite, text or 3D panel of the menus and the fight display, a task made by obj2dCreate. */
 typedef struct Obj2d {
     s32 state;
     u32 flags;
     u32 animFlags; /* running interpolations, one bit each */
-    struct { u8 pad0[0x10]; struct { u8 pad0[0x5C]; s32 unk5C; } *unk10; } *script;
+    Script *script;
     s32 *cmdStart; /* the command list, cmd is the next one */
     s32 *cmd;
     s32 wait;

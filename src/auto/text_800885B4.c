@@ -306,7 +306,7 @@ Obj2d *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     if (d != NULL) {
         memset(d, 0, sizeof(Obj2d));
-        d->script = (void *) arg1;
+        d->script = (Script *) arg1;
         d->flags = arg0[0] | arg0[1];
         d->handle = (s32 *) arg2;
         switch (d->flags & 0x7F) {
@@ -471,7 +471,7 @@ static inline void send_800897FC(Obj2d *arg0) {
 
 /* Where the current jump command leads: its operand is an offset into the script data. */
 static inline s32 *jumpTarget_800897FC(Obj2d *arg0) {
-    return (s32 *)(arg0->script->unk10->unk5C + arg0->cmd[1]);
+    return (s32 *)(SCR_MAIN(arg0->script)->script.code + arg0->cmd[1]);
 }
 
 /* Half the remaining frames. */

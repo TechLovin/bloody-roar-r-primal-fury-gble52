@@ -116,9 +116,9 @@ void chrSetForm(Chr *self, s32 arg1) {
     self->hitSetB = form->hitSetB;
     self->bodySet = form->bodySet;
     self->motion = form->motion;
-    *(ChrForm **)(*(u8 **)(self->script + 0x18) + 0x28) = self->curForm;
-    *(Model **)(*(u8 **)(self->script + 0x18) + 0x24) = form->model;
-    *(Motion **)(*(u8 **)(self->script + 0x18) + 0x20) = form->motion;
+    SCR_MAIN(&self->script->script)->u.chr.form = self->curForm;
+    SCR_MAIN(&self->script->script)->u.chr.model = form->model;
+    SCR_MAIN(&self->script->script)->u.chr.motion = form->motion;
     a = self->hitSetB;
     if (a != NULL) {
         colSetEnable(a, 1);
@@ -1896,21 +1896,6 @@ void cmdSetScript(Chr *arg0, s32 arg1) {
 }
 
 
-typedef struct CmdData {
-    u8 pad0[0x5C];
-    u32 base;
-} CmdData;
-
-typedef struct CmdVm {
-    u8 pad0[0x10];
-    CmdData *data;
-} CmdVm;
-
-typedef struct CmdOwner {
-    u8 pad0[8];
-    CmdVm vm;
-} CmdOwner;
-
 void cmdUpdate(Chr *arg0, int arg1) {
     u16 *p;
     s32 cur;
@@ -1922,7 +1907,7 @@ void cmdUpdate(Chr *arg0, int arg1) {
     u32 *script;
     s32 clear;
     Chr *obj = arg0;
-    CmdVm *vm;
+    Script *vm;
     s32 n;
     s32 k;
     u16 v;
@@ -1950,11 +1935,11 @@ void cmdUpdate(Chr *arg0, int arg1) {
             if (*script == 0) {
                 break;
             }
-            vm = &((CmdOwner *) obj->script)->vm;
+            vm = &obj->script->script;
             if (*script == 0) {
                 p = NULL;
             } else {
-                p = (u16 *)(vm->data->base + *script);
+                p = (u16 *)(SCR_MAIN(vm)->script.code + *script);
             }
         again:
             switch (p[st->pos]) {
@@ -2131,7 +2116,7 @@ void cmdDebugPrint(Chr *arg0, s32 unused) {
 void *cpuCreate(Chr *arg0, s32 unused1) {
     extern char lbl_801FDE88;
     f64 sp10[0x20];
-    s32 *p;
+    ScrTask *p;
 
     if (arg0->mode != 0) {
         return NULL;
@@ -2143,8 +2128,8 @@ void *cpuCreate(Chr *arg0, s32 unused1) {
         if (p == NULL) {
             return p;
         }
-        ((s32 *)p[6])[0x1A] = (s32)arg0;
-        arg0->cpu = (struct B87130_E *) (((s32 *)p[6])[0x14]);
+        p->script.threads[1].regs[0] = (s32)arg0;
+        arg0->cpu = (struct B87130_E *) SCR_MAIN(&p->script)->script.globals;
         (((s32 *) arg0->cpu))[4] = (s32)HSD_Rand() >> 8;
     }
     if (arg0->control != 0) {

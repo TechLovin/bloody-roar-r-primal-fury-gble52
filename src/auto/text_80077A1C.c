@@ -73,48 +73,41 @@ static inline void vecAdd(Vec *v, Vec *a) {
     v->z += a->z;
 }
 
-typedef struct State77A1C {
-    u8 pad0[0x4C];
-    void *unk4C;
-    s32 unk50;
-    void *unk54;
-} State77A1C;
-
 static inline void vecSet(Vec *v, f32 x, f32 y, f32 z) {
     v->x = x;
     v->y = y;
     v->z = z;
 }
 
-u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
+u32 *scrOpMtxJoint(Script *script, ScrThread *thread, u32 *c) {
     s32 *p54;
     s32 *p50;
 
     switch ((*c >> 16) & 0xFF) {
     case 0:
-        c = scrGetTwoOperands(a, b, &p54, &p50, c);
+        c = scrGetTwoOperands(script, thread, &p54, &p50, c);
         mtxSetColumn((f32 (*)[4])p54, *c++, (Vec *)p50);
         break;
     case 1:
-        c = scrGetTwoOperands(a, b, &p54, &p50, c);
+        c = scrGetTwoOperands(script, thread, &p54, &p50, c);
         mtxGetColumn((f32 (*)[4])p54, *c++, (Vec *)p50);
         break;
     case 2:
-        c = scrGetTwoOperands(a, b, &p54, &p50, c);
+        c = scrGetTwoOperands(script, thread, &p54, &p50, c);
         mtxFromYDir((f32 *)p54, (f32 *)p50);
         break;
     case 3: {
         HSD_DObj *dobj;
         u32 i;
-        c = scrGetOperand(a, b, &p54, c);
+        c = scrGetOperand(script, thread, &p54, c);
         dobj = ((ModelJoint *)*p54)[c[0]].dobj;
         for (i = 0; i < c[1] && dobj != NULL; i++) {
             dobj = dobj->next;
         }
         if (dobj->mobj->mat != NULL) {
-            b->unk54 = b->unk4C = dobjGetMaterial(dobj);
+            thread->cond = thread->result = (s32) dobjGetMaterial(dobj);
         } else {
-            b->unk54 = b->unk4C = NULL;
+            thread->cond = thread->result = 0;
         }
         c += 2;
         break;
@@ -124,11 +117,11 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
         Vec pos;
         Motion *motion;
         f32 (*mtx)[4];
-        c = scrGetTwoOperands(a, b, &p54, &p50, c);
+        c = scrGetTwoOperands(script, thread, &p54, &p50, c);
         motion = (Motion *)*p54;
         v = &pos;
-        b->unk54 = b->unk4C = (void *) modelGetMappedJointMtx(motion, motion->model, *p50);
-        mtx = b->unk4C;
+        thread->cond = thread->result = (s32) modelGetMappedJointMtx(motion, motion->model, *p50);
+        mtx = (MtxPtr)thread->result;
         v->x = mtx[0][3];
         v->y = mtx[1][3];
         v->z = mtx[2][3];
@@ -160,8 +153,8 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
         Model *model;
         Model *src;
         f32 s;
-        c = scrGetTwoOperands(a, b, &p54, &p50, c);
-        c = scrGetOperand(a, b, &p3C, c);
+        c = scrGetTwoOperands(script, thread, &p54, &p50, c);
+        c = scrGetOperand(script, thread, &p3C, c);
         model = (Model *)*p50;
         src = (Model *)*p54;
         s = -*(f32 *)p3C;
@@ -183,7 +176,7 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
     }
     case 6: {
         Model *model;
-        c = scrGetOperand(a, b, &p54, c);
+        c = scrGetOperand(script, thread, &p54, c);
         model = ((ModelOwner77A1C *)*p54)->model;
         if (c[0] & 0x40) {
             vecSet(&model->joints[c[1]].translate, 0.0f, 0.0f, 0.0f);
@@ -201,10 +194,10 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
     return c;
 }
 
-extern u32 *(*fxStartFuncs[])(void *, s32, u32 *);
+extern u32 *(*fxStartFuncs[])(Script *, s32, u32 *);
 
-static inline u32 *scriptPtr(void *vm, u32 offset) {
-    return (u32 *)(*(s32 *)(*(u8 **)((u8 *)vm + 0x10) + 0x5C) + offset);
+static inline u32 *scriptPtr(Script *vm, u32 offset) {
+    return (u32 *)(SCR_MAIN(vm)->script.code + offset);
 }
 
 
@@ -215,7 +208,7 @@ typedef struct ModelSet77E88 {
     s32 count;
 } ModelSet77E88;
 
-u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
+u32 *scrOpEffect(Script *script, ScrThread *thread, u32 *c) {
     extern u32 *fxStart(void *, s32, s32, s32, s32, u32 *);
     extern void chrTrailClaw(Chr *, s32, s32, s32, s32, s32);
     extern s32 scrVar0;
@@ -229,38 +222,38 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     case 0: {
         u16 group;
         u16 index;
-        c = scrGetTwoOperands(a, b, &p58, &p54, c);
+        c = scrGetTwoOperands(script, thread, &p58, &p54, c);
         group = c[0] >> 16;
         index = c[0];
-        c = fxStart(a, group, index, *p58, *p54, c + 1);
+        c = fxStart(script, group, index, *p58, *p54, c + 1);
         break;
     }
     case 1: {
         u16 index;
-        c = scrGetOperand(a, b, &p58, c);
+        c = scrGetOperand(script, thread, &p58, c);
         sysWork.msgPtrs[2] = (void *) *p58;
         index = c[0];
-        c = fxStartFuncs[index](a, 0, c + 1);
+        c = fxStartFuncs[index](script, 0, c + 1);
         break;
     }
     case 2: {
         u16 index;
-        c = scrGetTwoOperands(a, b, &p58, &p54, c);
+        c = scrGetTwoOperands(script, thread, &p58, &p54, c);
         sysWork.msgPtrs[2] = (void *) *p58;
         sysWork.msgPtrs[3] = (void *) *p54;
         index = c[0];
-        c = fxStartFuncs[index](a, 0, c + 1);
+        c = fxStartFuncs[index](script, 0, c + 1);
         break;
     }
     case 3: {
         u16 index;
-        c = scrGetTwoOperands(a, b, &p58, &p54, c);
+        c = scrGetTwoOperands(script, thread, &p58, &p54, c);
         sysWork.msgPtrs[2] = (void *) *p58;
         sysWork.msgPtrs[3] = (void *) *p54;
-        c = scrGetOperand(a, b, &p58, c);
+        c = scrGetOperand(script, thread, &p58, c);
         sysWork.msgPtrs[4] = (void *) *p58;
         index = c[0];
-        c = fxStartFuncs[index](a, 0, c + 1);
+        c = fxStartFuncs[index](script, 0, c + 1);
         break;
     }
     case 6: {
@@ -269,7 +262,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         s32 x;
         s32 y;
         s32 z;
-        c = scrGetOperand(a, b, &p58, c);
+        c = scrGetOperand(script, thread, &p58, c);
         obj = (Chr *) *p58;
         if (!(*(s32 *)((u8 *)dbgOptions + 4) & 8)) {
             return c += 5;
@@ -326,15 +319,15 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         c++;
         break;
     case 10:
-        c = scrGetTwoOperands(a, b, &p58, &p54, c);
+        c = scrGetTwoOperands(script, thread, &p58, &p54, c);
         modelCreate(c, *p58, *p54 | 1);
-        *(s32 **)(b + 0x5C) += 1;
+        thread->sp += 1;
         break;
     case 11: {
         Model *o;
         s32 n;
         u8 link;
-        c = scrGetTwoOperands(a, b, &p58, &p54, c);
+        c = scrGetTwoOperands(script, thread, &p58, &p54, c);
         if (*p54 < 0) {
             n = 1;
         } else {
@@ -363,7 +356,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         Model *o;
         s32 n;
         u8 link;
-        c = scrGetTwoOperands(a, b, &p58, &p54, c);
+        c = scrGetTwoOperands(script, thread, &p58, &p54, c);
         if (*p54 < 0) {
             n = 1;
         } else {
@@ -398,16 +391,16 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         c++;
         break;
     case 15:
-        c = scrGetOperand(a, b, &p58, c);
-        r = (s32) (fxCreateModels(*p58, scriptPtr(a, c[0]), c[1], c[2], c[3]));
-        *(s32 *)(b + 0x4C) = r;
-        *(s32 *)(b + 0x54) = r;
+        c = scrGetOperand(script, thread, &p58, c);
+        r = (s32) (fxCreateModels(*p58, scriptPtr(script, c[0]), c[1], c[2], c[3]));
+        thread->result = r;
+        thread->cond = r;
         c += 4;
         break;
     case 16: {
         ModelSet77E88 *set;
         s32 i;
-        c = scrGetOperand(a, b, &p58, c);
+        c = scrGetOperand(script, thread, &p58, c);
         set = (ModelSet77E88 *)*p58;
         for (i = 0; i < set->count; i++) {
             GObj_SetupGXLink((HSD_GObj *) (*(s32 *)(*(u8 **)(set->parts34[i] + 4) + 0x2C)), modelGXProc, c[0], c[1]);
@@ -417,16 +410,16 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     }
     case 17: {
         Chr *obj;
-        c = scrGetOperand(a, b, &p58, c);
+        c = scrGetOperand(script, thread, &p58, c);
         if (sysWork.msg > 1000) {
-            return scriptPtr(a, c[0]);
+            return scriptPtr(script, c[0]);
         }
         if ((u32) sysWork.msgTarget != *p58) {
-            return scriptPtr(a, c[0]);
+            return scriptPtr(script, c[0]);
         }
         obj = sysWork.msgPtrs[0];
         if (obj != NULL && (obj->moveSetFlags & 2)) {
-            return scriptPtr(a, c[0]);
+            return scriptPtr(script, c[0]);
         }
         c++;
         break;
@@ -434,7 +427,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     case 18: {
         s32 table;
         s32 entry;
-        c = scrGetTwoOperands(a, b, &p58, &p54, c);
+        c = scrGetTwoOperands(script, thread, &p58, &p54, c);
         table = c[0];
         entry = c[1];
         (*(ModelSet77E88 **)p58)->tables[table][entry] = *p54;
@@ -442,21 +435,21 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         break;
     }
     case 19:
-        r = (s32) (fxCreate(scriptPtr(a, c[1]), c[2], c[3], c[4]));
-        *(s32 *)(b + 0x4C) = r;
-        *(s32 *)(b + 0x54) = r;
+        r = (s32) (fxCreate(scriptPtr(script, c[1]), c[2], c[3], c[4]));
+        thread->result = r;
+        thread->cond = r;
         c += 5;
         break;
     case 20:
-        c = scrGetTwoOperands(a, b, &p58, &p54, c);
-        *(s32 *)(b + 0x54) = fxSetModel((void *)*p58, *p54, c[0]);
+        c = scrGetTwoOperands(script, thread, &p58, &p54, c);
+        thread->cond = fxSetModel((void *)*p58, *p54, c[0]);
         c++;
         break;
     case 21:
-        c = scrGetOperand(a, b, &p58, c);
+        c = scrGetOperand(script, thread, &p58, c);
         r = txgLoad((s32)c, *p58);
-        *(s32 *)(b + 0x4C) = r;
-        *(s32 *)(b + 0x54) = r;
+        thread->result = r;
+        thread->cond = r;
         while (1) {
             u32 v = *c;
             if ((v & 0xFF000000) && (v & 0xFF0000) && (v & 0xFF00) && (v & 0xFF)) {
@@ -469,7 +462,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         break;
     case 22: {
         s32 slot;
-        c = scrGetTwoOperands(a, b, &p58, &p54, c);
+        c = scrGetTwoOperands(script, thread, &p58, &p54, c);
         slot = *p54;
         switch (slot) {
         case 0:
@@ -486,7 +479,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     }
     case 23: {
         s32 slot;
-        c = scrGetTwoOperands(a, b, &p58, &p54, c);
+        c = scrGetTwoOperands(script, thread, &p58, &p54, c);
         slot = *p54;
         switch (slot) {
         case 0:
@@ -503,7 +496,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     }
     case 24: {
         s32 part;
-        c = scrGetTwoOperands(a, b, &p58, &p54, c);
+        c = scrGetTwoOperands(script, thread, &p58, &p54, c);
         part = c[0];
         *(s32 *)((*(ModelSet77E88 **)p58)->parts34[part] + 4) = *p54;
         c++;
@@ -512,7 +505,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     case 25: {
         Chr *obj;
         s32 time;
-        c = scrGetOperand(a, b, &p58, c);
+        c = scrGetOperand(script, thread, &p58, c);
         obj = (Chr *) *(u8 **)p58;
         if (obj != NULL) {
             sysWork.msgTarget = obj->playerId + 1;
@@ -531,7 +524,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     }
     case 26: {
         s32 kind;
-        c = scrGetOperand(a, b, &p58, c);
+        c = scrGetOperand(script, thread, &p58, c);
         kind = c[0];
         switch (kind) {
         case 0:
@@ -551,7 +544,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     return c;
 }
 
-u32 *scrOpParticle(void *arg0, u8 *arg1, u32 *arg2) {
+u32 *scrOpParticle(Script *script, ScrThread *thread, u32 *arg2) {
     s32 *sp18;
     void **sp14;
     s32 r;
@@ -560,15 +553,15 @@ u32 *scrOpParticle(void *arg0, u8 *arg1, u32 *arg2) {
     s32 *q;
     switch ((*arg2 >> 16) & 0xFF) {
     case 0:
-        arg2 = scrGetOperand(arg0, arg1, &sp18, arg2);
+        arg2 = scrGetOperand(script, thread, &sp18, arg2);
         t = assetLoad((s32) arg2, *sp18 | 4);
         if (t == 0) {
             r = 0;
         } else {
             r = *(s32 *)(t + 0x34);
         }
-        *(s32 *)(arg1 + 0x4C) = r;
-        *(s32 *)(arg1 + 0x54) = r;
+        thread->result = r;
+        thread->cond = r;
         while (1) {
             u32 v = *arg2;
             if ((v & 0xFF000000) && (v & 0xFF0000) && (v & 0xFF00) && (v & 0xFF)) {
@@ -580,12 +573,12 @@ u32 *scrOpParticle(void *arg0, u8 *arg1, u32 *arg2) {
         arg2++;
         break;
     case 1:
-        arg2 = scrGetTwoOperands(arg0, arg1, &sp18, (s32 **) &sp14, arg2);
+        arg2 = scrGetTwoOperands(script, thread, &sp18, (s32 **) &sp14, arg2);
         q = (s32 *)*sp14;
         psInitDataBank(*sp18, (s32) q[0], q[1], q[2], 0);
         break;
     case 2:
-        arg2 = scrGetOperand(arg0, arg1, &sp18, arg2);
+        arg2 = scrGetOperand(script, thread, &sp18, arg2);
         q = (s32 *)*sp18;
         o = (void *)q[0];
         psInitDataBank(*(u16 *)((u8 *)o + 2), (s32) o, q[1], q[2], 0);

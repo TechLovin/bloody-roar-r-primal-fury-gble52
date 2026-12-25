@@ -40,9 +40,9 @@ static inline s32 chk80029284(St80026 *s, u32 *in10) {
 }
 
 
-static inline s32 isCurrent80026(St80026 *s, u8 *arg0) {
-    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
-    if ((s->flags & 0x80) && p != 0 && s->chrIndex == *(s32 *)(p + 4)) {
+static inline s32 isCurrent80026(St80026 *s, Script *script) {
+    Chr *p = SCR_MAIN(script)->chr;
+    if ((s->flags & 0x80) && p != 0 && s->chrIndex == p->index) {
         return 1;
     }
     return 0;
@@ -62,19 +62,19 @@ static inline void appendText80026(St80026 *s, char *buf) {
 typedef St80026 EditState;
 static EditState editState;
 
-static inline s32 stateIsSelected(EditState *s, u8 *arg0) {
-    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
-    if ((s->flags & 1) && p != 0 && s->chrIndex == *(s32 *)(p + 4)
-        && ((s->flags & 0x20) || *(s32 *)(p + 0x230) == s->attack)) {
+static inline s32 stateIsSelected(EditState *s, Script *script) {
+    Chr *p = SCR_MAIN(script)->chr;
+    if ((s->flags & 1) && p != 0 && s->chrIndex == p->index
+        && ((s->flags & 0x20) || p->attack == s->attack)) {
         return 1;
     }
     return 0;
 }
 
 /* stateIsSelected for a player that is already loaded */
-static inline s32 stateIsPlayerSelected(EditState *s, u8 *p) {
-    if ((s->flags & 1) && p != 0 && s->chrIndex == *(s32 *)(p + 4)
-        && ((s->flags & 0x20) || *(s32 *)(p + 0x230) == s->attack)) {
+static inline s32 stateIsPlayerSelected(EditState *s, Chr *p) {
+    if ((s->flags & 1) && p != 0 && s->chrIndex == p->index
+        && ((s->flags & 0x20) || p->attack == s->attack)) {
         return 1;
     }
     return 0;
@@ -377,7 +377,7 @@ static inline void packValues5(u32 *entry, s32 *v) {
 }
 
 
-void editAtkTouch(u8 *arg0, s32 arg1, u32 *arg2) {
+void editAtkTouch(Script *arg0, ScrThread *arg1, u32 *arg2) {
     EditState *s;
     char buf[0x80];
     u8 *e;
@@ -470,7 +470,7 @@ void editAtkTouch(u8 *arg0, s32 arg1, u32 *arg2) {
     }
 }
 
-void editAtkTouchOfs(u8 *arg0, void *arg1, u32 *arg2) {
+void editAtkTouchOfs(Script *script, ScrThread *thread, u32 *arg2) {
     extern char lbl_801FDEAC;
     extern char lbl_801FDEB0;
     extern char lbl_801FDEB8;
@@ -487,7 +487,7 @@ void editAtkTouchOfs(u8 *arg0, void *arg1, u32 *arg2) {
 
     s = &editState;
     f = lbl_8017D658;
-    if (stateIsSelected(s, arg0)) {
+    if (stateIsSelected(s, script)) {
         unpackValues5(v, arg2);
         editBeginAction();
         if (editState.flags & 0x30) {
@@ -567,7 +567,7 @@ void editAtkTouchOfs(u8 *arg0, void *arg1, u32 *arg2) {
     }
 }
 
-void editAtkTime(u8 *arg0, void *arg1, u32 *arg2) {
+void editAtkTime(Script *script, ScrThread *thread, u32 *arg2) {
     char *f;
     EditState *s;
     char buf[0x80];
@@ -584,7 +584,7 @@ void editAtkTime(u8 *arg0, void *arg1, u32 *arg2) {
 
     s = &editState;
     f = lbl_8017D658;
-    if (stateIsSelected(s, arg0)) {
+    if (stateIsSelected(s, script)) {
         kind = (s8)(arg2[0] >> 8);
         a = (s16)(arg2[1] >> 16) + 1;
         b = (s16)arg2[1] + 1;
@@ -687,7 +687,7 @@ void editAtkTime(u8 *arg0, void *arg1, u32 *arg2) {
     }
 }
 
-void editAtkPow(u8 *arg0, void *arg1, FrameCmd *cmd) {
+void editAtkPow(Script *arg0, ScrThread *arg1, FrameCmd *cmd) {
     char *f;
     EditState *s;
     char buf[0x80];
@@ -878,7 +878,7 @@ void editAtkPow(u8 *arg0, void *arg1, FrameCmd *cmd) {
     }
 }
 
-void editSetCamRot(u8 *arg0, void *arg1, f32 *arg2) {
+void editSetCamRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
     char *f;
     EditState *s;
     s32 *tmp;
@@ -979,7 +979,7 @@ void editSetCamRot(u8 *arg0, void *arg1, f32 *arg2) {
     }
 }
 
-void editSetTarRot(u8 *arg0, void *arg1, f32 *arg2) {
+void editSetTarRot(Script *arg0, ScrThread *arg1, f32 *arg2) {
     char *f;
     EditState *s;
     s32 *tmp;
@@ -1080,7 +1080,7 @@ void editSetTarRot(u8 *arg0, void *arg1, f32 *arg2) {
     }
 }
 
-void editMoveCam(u8 *arg0, void *arg1, u32 *arg2) {
+void editMoveCam(Script *script, ScrThread *thread, u32 *arg2) {
     char *f;
     EditState *s;
     s32 *tmp;
@@ -1097,8 +1097,8 @@ void editMoveCam(u8 *arg0, void *arg1, u32 *arg2) {
 
     s = &editState;
     f = lbl_8017D658;
-    if (isCurrent80026(s, arg0)) {
-        arg2 = scrGetOperand(arg0, arg1, &tmp, arg2);
+    if (isCurrent80026(s, script)) {
+        arg2 = scrGetOperand(script, thread, &tmp, arg2);
         unpackHalves4(v, arg2);
         editBeginAction();
         if (editState.flags & 0x30) {
@@ -1183,7 +1183,7 @@ void editMoveCam(u8 *arg0, void *arg1, u32 *arg2) {
     }
 }
 
-void editMoveTar(u8 *arg0, void *arg1, u32 *arg2) {
+void editMoveTar(Script *script, ScrThread *thread, u32 *arg2) {
     char *f;
     EditState *s;
     s32 *tmp;
@@ -1200,8 +1200,8 @@ void editMoveTar(u8 *arg0, void *arg1, u32 *arg2) {
 
     s = &editState;
     f = lbl_8017D658;
-    if (isCurrent80026(s, arg0)) {
-        arg2 = scrGetOperand(arg0, arg1, &tmp, arg2);
+    if (isCurrent80026(s, script)) {
+        arg2 = scrGetOperand(script, thread, &tmp, arg2);
         unpackHalves4(v, arg2);
         editBeginAction();
         if (editState.flags & 0x30) {
@@ -1286,7 +1286,7 @@ void editMoveTar(u8 *arg0, void *arg1, u32 *arg2) {
     }
 }
 
-void editReversal(u8 *arg0, void *arg1, u32 *arg2) {
+void editReversal(Script *script, ScrThread *thread, u32 *arg2) {
     char *f;
     EditState *s;
     s32 *tmp;
@@ -1303,8 +1303,8 @@ void editReversal(u8 *arg0, void *arg1, u32 *arg2) {
 
     s = &editState;
     f = lbl_8017D658;
-    if (stateIsSelected(s, arg0)) {
-        arg2 = scrGetOperand(arg0, arg1, &tmp, arg2);
+    if (stateIsSelected(s, script)) {
+        arg2 = scrGetOperand(script, thread, &tmp, arg2);
         unpackHalves2(v, arg2);
         editBeginAction();
         if (editState.flags & 0x30) {
@@ -1389,10 +1389,10 @@ void editReversal(u8 *arg0, void *arg1, u32 *arg2) {
     }
 }
 
-void editBra(u8 *arg0, void *arg1, u32 *arg2) {
+void editBra(Script *script, ScrThread *thread, u32 *arg2) {
     extern char lbl_801FDED8;
     extern char lbl_801FDEE0;
-    u8 *p = *(u8 **)(*(u8 **)(arg0 + 0x10) + 0x38);
+    Chr *p = SCR_MAIN(script)->chr;
     char *f;
     EditState *s;
     char buf[0x80];
@@ -1406,14 +1406,14 @@ void editBra(u8 *arg0, void *arg1, u32 *arg2) {
     f = lbl_8017D658;
     if (stateIsPlayerSelected(s, p)) {
         t = (s8)(arg2[0] >> 8);
-        if (*(u32 *)(p + 0x20) & 0xF) {
+        if ((u32)p->form & 0xF) {
             a = 1;
             strcpy(nameA, &lbl_801FDED8);
         } else {
             a = 0;
             strcpy(nameA, &lbl_801FDEE0);
         }
-        if (*(u32 *)(*(u8 **)(p + 0x38) + 0x20) & 0xF) {
+        if ((u32)p->enemy->form & 0xF) {
             b = 1;
             strcpy(nameB, &lbl_801FDED8);
         } else {
@@ -1485,7 +1485,7 @@ void editBra(u8 *arg0, void *arg1, u32 *arg2) {
     }
 }
 
-void editSe(u8 *arg0, void *arg1, u32 *arg2) {
+void editSe(Script *script, ScrThread *thread, u32 *arg2) {
     char *f;
     EditState *s;
     char buf[0x80];
@@ -1495,7 +1495,7 @@ void editSe(u8 *arg0, void *arg1, u32 *arg2) {
 
     s = &editState;
     f = lbl_8017D658;
-    if (stateIsSelected(s, arg0)) {
+    if (stateIsSelected(s, script)) {
         t = (s8)(arg2[0] >> 8);
         x = (s16)(arg2[1] >> 16);
         y = (s16)arg2[1];
@@ -1542,7 +1542,7 @@ void editSe(u8 *arg0, void *arg1, u32 *arg2) {
     }
 }
 
-void editZan(u8 *arg0, void *arg1, u32 *arg2) {
+void editZan(Script *script, ScrThread *thread, u32 *arg2) {
     extern char lbl_8017E038[];
     extern char lbl_8017E050[];
     EditState *s;
@@ -1551,7 +1551,7 @@ void editZan(u8 *arg0, void *arg1, u32 *arg2) {
     s32 r;
 
     s = &editState;
-    if (stateIsSelected(s, arg0)) {
+    if (stateIsSelected(s, script)) {
         a = (s16)(arg2[1] >> 16);
         b = (s16)arg2[1];
         c = (s16)(arg2[2] >> 16);
@@ -1573,15 +1573,15 @@ void editZan(u8 *arg0, void *arg1, u32 *arg2) {
     }
 }
 
-void editAttackFlags(u8 *arg0, void *arg1, u32 *arg2) {
+void editAttackFlags(Script *script, ScrThread *thread, u32 *arg2) {
     s32 *dst;
     s32 *src;
-    Chr *p = *(Chr **)(*(u8 **)(arg0 + 0x10) + 0x38);
+    Chr *p = SCR_MAIN(script)->chr;
     EditState *s = &editState;
     s32 op;
 
-    if (stateIsPlayerSelected(s, (u8 *)p)) {
-        scrGetTwoOperands(arg0, arg1, &dst, &src, arg2);
+    if (stateIsPlayerSelected(s, p)) {
+        scrGetTwoOperands(script, thread, &dst, &src, arg2);
         op = (u8)(*arg2 >> 16);
         if (dst == (s32 *) &p->attackFlags) {
             editAttackFlagsPrint(src, *src, op, arg2);

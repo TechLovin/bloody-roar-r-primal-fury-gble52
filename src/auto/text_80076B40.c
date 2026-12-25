@@ -39,25 +39,6 @@ typedef struct ScrMat {
 } ScrMat;
 
 
-typedef struct ScrOwner {
-    u8 pad0[0x38];
-    Chr *player;
-    u8 pad3C[0x20];
-    s32 data;
-} ScrOwner;
-
-typedef struct ScrVm {
-    u8 pad0[0x10];
-    ScrOwner *owner;
-} ScrVm;
-
-typedef struct ScrThread {
-    u8 pad0[0x4C];
-    s32 unk4C;
-    u8 pad50[4];
-    s32 result;
-} ScrThread;
-
 static inline f32 scrAbs(f32 v) {
     *(u32 *)&v &= 0x7FFFFFFF;
     return v;
@@ -69,8 +50,8 @@ static inline s32 scrGetArg(u32 cmd) {
 }
 
 /* Address of script data at an offset. */
-static inline s32 scrGetData(ScrVm *vm, u32 offset) {
-    return vm->owner->data + offset;
+static inline s32 scrGetData(Script *vm, u32 offset) {
+    return SCR_MAIN(vm)->script.code + offset;
 }
 
 /* Restart flags of a material animation. */
@@ -84,7 +65,7 @@ static inline void scrSetMatLoop(ScrMat *mat, u8 mode) {
 }
 
 
-u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
+u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
     s32 *a;
     s32 *b;
     s32 *c;
@@ -310,7 +291,7 @@ u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
     return p;
 }
 
-u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
+u32 *scrOpFade(Script *vm, ScrThread *thread, u32 *p) {
     extern void fadeStart(s16, s16);
     extern void fadeTo(u8, f32, f32);
     extern void fadeFromTo(u8, f32, f32, f32);
@@ -324,7 +305,7 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
     s32 *a;
 
     w = *p;
-    self = vm->owner->player;
+    self = SCR_MAIN(vm)->chr;
     other = self->enemy;
     switch ((u8)(w >> 16)) {
     case 0x00:
@@ -350,20 +331,20 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
     case 0x80:
         p = scrGetTwoOperands(vm, thread, &a, &b, p);
         *(f32 *)a = vecGetYawDeg((void *) *b);
-        thread->result = *(f32 *)a;
+        thread->cond = *(f32 *)a;
         break;
     case 0x81:
         if ((u8)w) {
             if (other->motion->flags & 4) {
-                thread->result = 1;
+                thread->cond = 1;
             } else {
-                thread->result = 0;
+                thread->cond = 0;
             }
         } else {
             if (self->motion->flags & 4) {
-                thread->result = 1;
+                thread->cond = 1;
             } else {
-                thread->result = 0;
+                thread->cond = 0;
             }
         }
         p += 1;
@@ -405,7 +386,7 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
         p += 1;
         break;
     case 0xA9:
-        thread->result = thread->unk4C = fadeGetDone();
+        thread->cond = thread->result = fadeGetDone();
         p += 1;
         break;
     case 0xAA:
@@ -413,21 +394,21 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
         p += 1;
         break;
     case 0xAB:
-        thread->result = fadeFlagsTest(w);
+        thread->cond = fadeFlagsTest(w);
         p += 1;
         break;
     case 0xC0:
         if ((u8)w) {
             if (scrAbs(0.0054931640625f * other->angleDiff) > 90.0f) {
-                thread->result = 1;
+                thread->cond = 1;
             } else {
-                thread->result = 0;
+                thread->cond = 0;
             }
         } else {
             if (scrAbs(0.0054931640625f * self->angleDiff) > 90.0f) {
-                thread->result = 1;
+                thread->cond = 1;
             } else {
-                thread->result = 0;
+                thread->cond = 0;
             }
         }
         p += 1;
@@ -448,11 +429,11 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
         diff = jobjGetMtx(model->joints[3].jobj)[1][3] - base;
         range = 0.1 * *(f32 *)a;
         if (diff - range > 0.0001f) {
-            thread->result = 1;
+            thread->cond = 1;
         } else if (range - diff > 0.0001f) {
-            thread->result = -1;
+            thread->cond = -1;
         } else {
-            thread->result = 0;
+            thread->cond = 0;
         }
         break;
     }

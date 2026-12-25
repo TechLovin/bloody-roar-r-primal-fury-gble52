@@ -15,9 +15,6 @@
 #include "auto/text_800B083C.h"
 
 typedef struct B87130_E { u32 cpuFlags; u32 autoFlags; u8 p8[3]; u8 escapeCount; u8 pC[8]; s32 keys; u8 p18[2]; s16 frames; } B87130_E;
-typedef struct B87130_A { u8 p0[0x10]; struct { u8 p[0x38]; Chr *o; u8 p3C[0x20]; u32 f5C; u8 p60[0xB8]; u32 f118; } *f10; B87130_E *f14; } B87130_A;
-/* Script thread: f54 is the last condition result, f5C its return stack. */
-typedef struct SeqTask { u8 p0[8]; s32 f8; u8 pC[0x40]; s32 f4C; s32 f50; s32 f54; s32 f58; u32 **sp; } SeqTask;
 /* One branch of a random or level choice: weight in bits 8-15, target offset. */
 typedef struct SeqBranch { u32 weight; u32 ofs; } SeqBranch;
 typedef struct SeqBuf { u32 f0; void *f4; s32 f8; } SeqBuf;
@@ -31,12 +28,12 @@ extern u32 cpuDebugFlags;
 s32 cpuDebugMenuRun();
 
 void *cpuGetRate(S836 *a, s32 mode);
-void cpuDecide(B87130_A *ctx, SeqTask *task);
+void cpuDecide(Script *ctx, ScrThread *task);
 /* start and end of a waiting time, one pair per CPU level */
 typedef struct WaitRange { u16 min; u16 max; } WaitRange;
 /* tables of the CPU opponent, reached from the file's first .data object */
 typedef struct CpuTables { u8 p0[0x3C4]; u16 airKeys[8]; u16 wakeKeys[8]; s32 actFlags[25]; } CpuTables;
-void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2);
+void cpuMakeKeys(Script *arg0, s32 arg1, s32 arg2);
 
 /* Script words: opcode in bits 16-23, two byte operands below. */
 #define SEQ_OP(w) ((u8)((w) >> 16))
@@ -47,22 +44,22 @@ void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2);
 
 
 /* Saves a return address on the script stack. */
-static inline void seqPush(SeqTask *task, void *ret) {
+static inline void seqPush(ScrThread *task, void *ret) {
     task->sp -= 1;
-    *task->sp = ret;
+    *task->sp = (s32)ret;
 }
 
 /* Return address on top of the script stack. */
-static inline u32 *seqTop(SeqTask *task) {
-    return *task->sp;
+static inline u32 *seqTop(ScrThread *task) {
+    return (u32 *)*task->sp;
 }
 
 /* Goes back to the return address on top of the script stack. */
 #define SEQ_RETURN() p = seqTop(task); task->sp += 1
 
 /* Address of script data at an offset. */
-static inline u32 *seqGetAddr(B87130_A *ctx, u32 ofs) {
-    return (u32 *)(ctx->f10->f5C + ofs);
+static inline u32 *seqGetAddr(Script *ctx, u32 ofs) {
+    return (u32 *)(SCR_MAIN(ctx)->script.code + ofs);
 }
 
 /* First byte operand of a script word. */
@@ -99,10 +96,10 @@ static inline s32 cpuGetInputBits(Chr *p) {
 }
 
 /* Runs one word of a CPU opponent's script; returns the next one, or NULL to wait for the next frame. */
-u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
+u32 *cpuRunOp(Script *ctx, ScrThread *task, u32 *p) {
     u32 op = *p;
-    S836 *e = (S836 *)ctx->f14;
-    Chr *me = ctx->f10->o;
+    S836 *e = (S836 *)ctx->globals;
+    Chr *me = SCR_MAIN(ctx)->chr;
     Chr *you = me->enemy;
     SeqBuf *buf = &e->keyRec;
     s32 *val;
@@ -115,7 +112,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
     /* branches: on the last result, at random, by level */
     case 0x00: {
         u32 *old = p;
-        if (task->f54 == 0) {
+        if (task->cond == 0) {
             SEQ_JUMP(p[1]);
         } else {
             SEQ_JUMP(p[2]);
@@ -127,9 +124,9 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
     }
     case 0x01: {
         u32 *old = p;
-        if (task->f54 > 0) {
+        if (task->cond > 0) {
             SEQ_JUMP(p[1]);
-        } else if (task->f54 < 0) {
+        } else if (task->cond < 0) {
             SEQ_JUMP(p[3]);
         } else {
             SEQ_JUMP(p[2]);
@@ -207,7 +204,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
 
     /* the same as calls: the next word goes on the return stack */
     case 0x08:
-        if (task->f54 == 0) {
+        if (task->cond == 0) {
             SEQ_PUSH(p + 3);
             SEQ_JUMP(p[1]);
         } else {
@@ -219,10 +216,10 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         }
         break;
     case 0x09:
-        if (task->f54 > 0) {
+        if (task->cond > 0) {
             SEQ_PUSH(p + 4);
             SEQ_JUMP(p[1]);
-        } else if (task->f54 < 0) {
+        } else if (task->cond < 0) {
             SEQ_PUSH(p + 4);
             SEQ_JUMP(p[3]);
         } else {
@@ -617,255 +614,255 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
 
     /* test own state */
     case 0x80:
-        task->f54 = me->actionFlags & 0x8000;
+        task->cond = me->actionFlags & 0x8000;
         p++;
         break;
     case 0x81:
         if (!(me->actionFlags & 0x400000)) {
-            task->f54 = me->actionFlags & 0x10000000;
+            task->cond = me->actionFlags & 0x10000000;
         } else {
-            task->f54 = 0;
+            task->cond = 0;
         }
         p++;
         break;
     case 0x82:
-        task->f54 = me->actionFlags & 0x800;
+        task->cond = me->actionFlags & 0x800;
         p++;
         break;
     case 0x83:
-        task->f54 = !(me->actionFlags & 0x800);
+        task->cond = !(me->actionFlags & 0x800);
         p++;
         break;
     case 0x84:
-        task->f54 = me->actionFlags & 0x80000000;
+        task->cond = me->actionFlags & 0x80000000;
         p++;
         break;
     case 0x85:
-        task->f54 = (me->actionFlags & 0x80000000) && me->attackDelay != 0;
+        task->cond = (me->actionFlags & 0x80000000) && me->attackDelay != 0;
         p++;
         break;
     case 0x86:
-        task->f54 = (me->actionFlags & 0x80000000) && me->attackDelay == 0 && me->attackEnd != 0;
+        task->cond = (me->actionFlags & 0x80000000) && me->attackDelay == 0 && me->attackEnd != 0;
         p++;
         break;
     case 0x87:
-        task->f54 = (me->actionFlags & 0x80000000) && me->attackAfter > 0;
+        task->cond = (me->actionFlags & 0x80000000) && me->attackAfter > 0;
         p++;
         break;
     case 0x88:
-        task->f54 = me->form;
+        task->cond = me->form;
         p++;
         break;
     case 0x89:
-        task->f54 = (me->actionFlags & 0x80000000) && (me->effectFlags & 0x01000000);
+        task->cond = (me->actionFlags & 0x80000000) && (me->effectFlags & 0x01000000);
         p++;
         break;
     case 0x8A:
-        task->f54 = (me->actionFlags & 0x80000000) && (me->effectFlags & 0x02000000);
+        task->cond = (me->actionFlags & 0x80000000) && (me->effectFlags & 0x02000000);
         p++;
         break;
     case 0x8B:
-        task->f54 = me->actionFlags & 1;
+        task->cond = me->actionFlags & 1;
         p++;
         break;
     case 0x8C:
-        task->f54 = me->actionFlags & 0x10;
+        task->cond = me->actionFlags & 0x10;
         p++;
         break;
     case 0x8D:
-        task->f54 = me->actionFlags & 0x20;
+        task->cond = me->actionFlags & 0x20;
         p++;
         break;
     case 0x8E:
-        task->f54 = !(me->actionFlags & 0x80000000) || me->attackAfter > 0;
+        task->cond = !(me->actionFlags & 0x80000000) || me->attackAfter > 0;
         p++;
         break;
     case 0x8F:
-        task->f54 = gaugeIsReady(me, 0);
+        task->cond = gaugeIsReady(me, 0);
         p++;
         break;
     case 0x90:
-        task->f54 = (me->actionFlags & 0x80000000) && me->attackDelay > 0 && !(me->stateFlags & 0x40080)
+        task->cond = (me->actionFlags & 0x80000000) && me->attackDelay > 0 && !(me->stateFlags & 0x40080)
             && (me->attackFlags & 0x40000000) && (me->attackFlags & 0x2000);
         p++;
         break;
     case 0x91:
-        task->f54 = me->actionFlags & 0x30000;
+        task->cond = me->actionFlags & 0x30000;
         p++;
         break;
     case 0x92:
-        task->f54 = me->stateFlags & 0x400000;
+        task->cond = me->stateFlags & 0x400000;
         p++;
         break;
     case 0x93:
-        task->f54 = me->stateFlags & 0x100000;
+        task->cond = me->stateFlags & 0x100000;
         p++;
         break;
     case 0x94:
-        task->f54 = me->stateFlags & 0x40000;
+        task->cond = me->stateFlags & 0x40000;
         p++;
         break;
     case 0x95:
-        task->f54 = (me->actionFlags & 0x80000000) && (me->effectFlags & 0x4000);
+        task->cond = (me->actionFlags & 0x80000000) && (me->effectFlags & 0x4000);
         p++;
         break;
     case 0x96:
-        task->f54 = me->stateFlags & 0x100;
+        task->cond = me->stateFlags & 0x100;
         p++;
         break;
     case 0x97:
-        task->f54 = me->stateFlags & 0x400;
+        task->cond = me->stateFlags & 0x400;
         p++;
         break;
     case 0x98:
         if ((me->actionFlags & 0x02000000) && (me->damageFlags & 0x80000) && (me->actionFlags & 0x8000) && me->ukemiTime <= 0) {
-            task->f54 = 1;
+            task->cond = 1;
         } else {
-            task->f54 = 0;
+            task->cond = 0;
         }
         p++;
         break;
     case 0x99:
-        task->f54 = (me->actionFlags & 0x80000000) && (me->actionFlags & 0x80000);
+        task->cond = (me->actionFlags & 0x80000000) && (me->actionFlags & 0x80000);
         p++;
         break;
     case 0x9A:
-        task->f54 = me->actionFlags & 0x400000;
+        task->cond = me->actionFlags & 0x400000;
         p++;
         break;
     case 0x9B:
-        task->f54 = me->chrState & 0x4000;
+        task->cond = me->chrState & 0x4000;
         p++;
         break;
     case 0x9C:
-        task->f54 = me->stateFlags & 0x4000;
+        task->cond = me->stateFlags & 0x4000;
         p++;
         break;
 
     /* test the opponent's state */
     case 0xA0:
-        task->f54 = you->actionFlags & 0x8000;
+        task->cond = you->actionFlags & 0x8000;
         p++;
         break;
     case 0xA1:
         if (!(you->actionFlags & 0x400000)) {
-            task->f54 = you->actionFlags & 0x10000000;
+            task->cond = you->actionFlags & 0x10000000;
         } else {
-            task->f54 = 0;
+            task->cond = 0;
         }
         p++;
         break;
     case 0xA2:
-        task->f54 = you->actionFlags & 0x800;
+        task->cond = you->actionFlags & 0x800;
         p++;
         break;
     case 0xA3:
-        task->f54 = !(you->actionFlags & 0x800);
+        task->cond = !(you->actionFlags & 0x800);
         p++;
         break;
     case 0xA4:
-        task->f54 = you->actionFlags & 0x80000000;
+        task->cond = you->actionFlags & 0x80000000;
         p++;
         break;
     case 0xA5:
-        task->f54 = (you->actionFlags & 0x80000000) && you->attackDelay != 0;
+        task->cond = (you->actionFlags & 0x80000000) && you->attackDelay != 0;
         p++;
         break;
     case 0xA6:
-        task->f54 = (you->actionFlags & 0x80000000) && you->attackDelay == 0 && you->attackEnd != 0;
+        task->cond = (you->actionFlags & 0x80000000) && you->attackDelay == 0 && you->attackEnd != 0;
         p++;
         break;
     case 0xA7:
-        task->f54 = (you->actionFlags & 0x80000000) && you->attackAfter > 0;
+        task->cond = (you->actionFlags & 0x80000000) && you->attackAfter > 0;
         p++;
         break;
     case 0xA8:
-        task->f54 = you->form;
+        task->cond = you->form;
         p++;
         break;
     case 0xA9:
-        task->f54 = (you->actionFlags & 0x80000000) && (you->effectFlags & 0x01000000);
+        task->cond = (you->actionFlags & 0x80000000) && (you->effectFlags & 0x01000000);
         p++;
         break;
     case 0xAA:
-        task->f54 = (you->actionFlags & 0x80000000) && (you->effectFlags & 0x02000000);
+        task->cond = (you->actionFlags & 0x80000000) && (you->effectFlags & 0x02000000);
         p++;
         break;
     case 0xAB:
-        task->f54 = you->actionFlags & 1;
+        task->cond = you->actionFlags & 1;
         p++;
         break;
     case 0xAC:
-        task->f54 = you->actionFlags & 0x10;
+        task->cond = you->actionFlags & 0x10;
         p++;
         break;
     case 0xAD:
-        task->f54 = you->actionFlags & 0x20;
+        task->cond = you->actionFlags & 0x20;
         p++;
         break;
     case 0xAE:
-        task->f54 = !(you->actionFlags & 0x80000000) || you->attackAfter > 0;
+        task->cond = !(you->actionFlags & 0x80000000) || you->attackAfter > 0;
         p++;
         break;
     case 0xAF:
-        task->f54 = gaugeIsReady(you, 0);
+        task->cond = gaugeIsReady(you, 0);
         p++;
         break;
     case 0xB0:
-        task->f54 = (you->actionFlags & 0x80000000) && you->attackDelay > 0 && !(you->stateFlags & 0x40080)
+        task->cond = (you->actionFlags & 0x80000000) && you->attackDelay > 0 && !(you->stateFlags & 0x40080)
             && (you->attackFlags & 0x40000000) && (you->attackFlags & 0x2000);
         p++;
         break;
     case 0xB1:
-        task->f54 = you->actionFlags & 0x30000;
+        task->cond = you->actionFlags & 0x30000;
         p++;
         break;
     case 0xB2:
-        task->f54 = you->stateFlags & 0x400000;
+        task->cond = you->stateFlags & 0x400000;
         p++;
         break;
     case 0xB3:
-        task->f54 = you->stateFlags & 0x100000;
+        task->cond = you->stateFlags & 0x100000;
         p++;
         break;
     case 0xB4:
-        task->f54 = you->stateFlags & 0x40000;
+        task->cond = you->stateFlags & 0x40000;
         p++;
         break;
     case 0xB5:
-        task->f54 = (you->actionFlags & 0x80000000) && (you->effectFlags & 0x4000);
+        task->cond = (you->actionFlags & 0x80000000) && (you->effectFlags & 0x4000);
         p++;
         break;
     case 0xB6:
-        task->f54 = you->stateFlags & 0x100;
+        task->cond = you->stateFlags & 0x100;
         p++;
         break;
     case 0xB7:
-        task->f54 = you->stateFlags & 0x400;
+        task->cond = you->stateFlags & 0x400;
         p++;
         break;
     case 0xB8:
         if ((you->actionFlags & 0x02000000) && (you->damageFlags & 0x80000) && (you->actionFlags & 0x8000) && you->ukemiTime <= 0) {
-            task->f54 = 1;
+            task->cond = 1;
         } else {
-            task->f54 = 0;
+            task->cond = 0;
         }
         p++;
         break;
     case 0xB9:
-        task->f54 = (you->actionFlags & 0x80000000) && (you->actionFlags & 0x80000);
+        task->cond = (you->actionFlags & 0x80000000) && (you->actionFlags & 0x80000);
         p++;
         break;
     case 0xBA:
-        task->f54 = you->actionFlags & 0x400000;
+        task->cond = you->actionFlags & 0x400000;
         p++;
         break;
     case 0xBB:
-        task->f54 = you->chrState & 0x4000;
+        task->cond = you->chrState & 0x4000;
         p++;
         break;
     case 0xBC:
-        task->f54 = you->stateFlags & 0x4000;
+        task->cond = you->stateFlags & 0x4000;
         p++;
         break;
 
@@ -875,11 +872,11 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p = scrGetOperand(ctx, task, &arg, p);
         dist = 0.1 * *(f32 *)arg;
         if (me->enemyDist - dist > 0.0001f) {
-            task->f54 = 1;
+            task->cond = 1;
         } else if (dist - me->enemyDist > 0.0001f) {
-            task->f54 = -1;
+            task->cond = -1;
         } else {
-            task->f54 = 0;
+            task->cond = 0;
         }
         break;
     }
@@ -887,14 +884,14 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         if (e->cpuFlags & 0x10) {
             if (!(e->cpuFlags & 8)) {
                 e->cpuFlags |= 8;
-                task->f54 = 1;
+                task->cond = 1;
             } else {
                 e->cpuFlags &= ~8;
-                task->f54 = -1;
+                task->cond = -1;
             }
             e->cpuFlags &= ~0x10;
         } else {
-            task->f54 = 0;
+            task->cond = 0;
         }
         p++;
         break;
@@ -904,7 +901,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p++;
         break;
     case 0xC3:
-        task->f54 = seqGetArg(op) - gameWork.fight->difficulty;
+        task->cond = seqGetArg(op) - gameWork.fight->difficulty;
         p++;
         break;
     case 0xC4: {
@@ -912,11 +909,11 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p = scrGetOperand(ctx, task, &arg, p);
         dist = 0.1 * *(f32 *)arg;
         if (-me->heightDiff - dist > 0.0001f) {
-            task->f54 = 1;
+            task->cond = 1;
         } else if (dist + me->heightDiff > 0.0001f) {
-            task->f54 = -1;
+            task->cond = -1;
         } else {
-            task->f54 = 0;
+            task->cond = 0;
         }
         break;
     }
@@ -927,69 +924,69 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         dist = 0.1 * *(f32 *)arg;
         d = throwGetDistance(me, you);
         if (d - dist > 0.0001f) {
-            task->f54 = 1;
+            task->cond = 1;
         } else if (dist - d > 0.0001f) {
-            task->f54 = -1;
+            task->cond = -1;
         } else {
-            task->f54 = 0;
+            task->cond = 0;
         }
         break;
     }
     case 0xC6:
         if (__abs(me->angleDiff) < (s32)(182.04445f * (*p & 0xFFFF))) {
-            task->f54 = -1;
+            task->cond = -1;
         } else if (__abs(me->angleDiff) > (s32)(182.04445f * (*p & 0xFFFF))) {
-            task->f54 = 1;
+            task->cond = 1;
         } else {
-            task->f54 = 0;
+            task->cond = 0;
         }
         p++;
         break;
     case 0xD0: {
         int n = (u16)op;
-        task->f54 = me->hitCount + me->addedHits - n;
+        task->cond = me->hitCount + me->addedHits - n;
         p++;
         break;
     }
     case 0xD1: {
         int n = (u16)op;
-        task->f54 = (s32)(100.0f * me->beast / 15359.0f) - n;
+        task->cond = (s32)(100.0f * me->beast / 15359.0f) - n;
         p++;
         break;
     }
     case 0xD2: {
         int n = (u16)op;
-        task->f54 = (me->actionFlags & 0x80000000) && me->attack == n;
+        task->cond = (me->actionFlags & 0x80000000) && me->attack == n;
         p++;
         break;
     }
     case 0xD3: {
         int n = (u16)op;
-        task->f54 = 100 - (s32)(100.0f * me->damage / me->maxLife) - n;
+        task->cond = 100 - (s32)(100.0f * me->damage / me->maxLife) - n;
         p++;
         break;
     }
     case 0xD8: {
         int n = (u16)op;
-        task->f54 = you->hitCount + you->addedHits - n;
+        task->cond = you->hitCount + you->addedHits - n;
         p++;
         break;
     }
     case 0xD9: {
         int n = (u16)op;
-        task->f54 = (s32)(100.0f * you->beast / 15359.0f) - n;
+        task->cond = (s32)(100.0f * you->beast / 15359.0f) - n;
         p++;
         break;
     }
     case 0xDA: {
         int n = (u16)op;
-        task->f54 = (you->actionFlags & 0x80000000) && you->attack == n;
+        task->cond = (you->actionFlags & 0x80000000) && you->attack == n;
         p++;
         break;
     }
     case 0xDB: {
         int n = (u16)op;
-        task->f54 = 100 - (s32)(100.0f * you->damage / you->maxLife) - n;
+        task->cond = 100 - (s32)(100.0f * you->damage / you->maxLife) - n;
         p++;
         break;
     }
@@ -1019,9 +1016,9 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         if (*p & 0xFF) {
             if (bits != 0xFFFF) {
                 e->keys |= bits;
-                task->f54 = 0;
+                task->cond = 0;
             } else {
-                task->f54 = 1;
+                task->cond = 1;
             }
             p++;
         } else if (bits != 0xFFFF) {
@@ -1058,14 +1055,14 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         } else if ((u8)op != 0) {
             keyRecFinish((BufState *) buf);
         } else if (SEQ_ARG(op) != 0) {
-            task->f54 = keyRecWrite((RunBuf *) buf, you->padHeld);
+            task->cond = keyRecWrite((RunBuf *) buf, you->padHeld);
         } else {
-            task->f54 = keyRecWrite((RunBuf *) buf, me->padHeld);
+            task->cond = keyRecWrite((RunBuf *) buf, me->padHeld);
         }
         p++;
         break;
     case 0xEA:
-        task->f54 = task->f4C = keyRecGetPercent(buf, (u8)op);
+        task->cond = task->result = keyRecGetPercent(buf, (u8)op);
         p++;
         break;
     case 0xEB: {
@@ -1079,7 +1076,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
             v &= ~2;
             v |= 1;
         }
-        task->f54 = task->f4C = v;
+        task->cond = task->result = v;
         break;
     }
     case 0xEC: {
@@ -1196,10 +1193,10 @@ void *cpuGetRate(S836 *a, s32 mode) {
     return a;
 }
 
-void cpuDecide(B87130_A *ctx, SeqTask *task) {
-    Chr *me = ctx->f10->o;
+void cpuDecide(Script *ctx, ScrThread *task) {
+    Chr *me = SCR_MAIN(ctx)->chr;
     Chr *you = me->enemy;
-    S836 *e = (S836 *)ctx->f14;
+    S836 *e = (S836 *)ctx->globals;
     CpuTables *tbl = (CpuTables *)jumptable_80186C28;
     s32 *acts;
     s32 keys;
@@ -1607,14 +1604,14 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
             e->state = 0;
             break;
         }
-        task->f8 = e->rangeKind + e->enemyAct * 4;
+        task->regs[0] = e->rangeKind + e->enemyAct * 4;
         e->cpuFlags &= ~0x10A;
         e->cpuFlags |= 0x10;
         e->state = 5;
         break;
 
     case 5:
-        if (ctx->f10->f118 == 0) {
+        if (ctx->threads[2].pc == NULL) {
             e->state = 0;
         }
         if ((you->actionFlags & 0x80000000) && !(me->stateFlags & 0x400) && !(you->stateFlags & 0x400) && you->attackAfter <= 0) {
@@ -1774,10 +1771,10 @@ void cpuDecide(B87130_A *ctx, SeqTask *task) {
     e->frames++;
 }
 
-void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
+void cpuDebugDraw(Script *arg0, s32 arg1, s32 arg2) {
     char *text = jumptable_80186C28;
-    Chr *o = arg0->f10->o;
-    S836 *e = (S836 *)arg0->f14;
+    Chr *o = SCR_MAIN(arg0)->chr;
+    S836 *e = (S836 *)arg0->globals;
     s32 i;
     s32 cur;
 
@@ -2555,12 +2552,12 @@ static inline void cpuDebugMenuUpdate(CpuDebugMenu *m, S836 *e) {
     }
 }
 
-s32 cpuDebugMenuRun(B87130_A *arg0) {
+s32 cpuDebugMenuRun(Script *arg0) {
     extern void testMenuInit(void *, void (*)(), s32, s32); /* used differently here than in its header */
     CpuDebugMenu menu;
     CpuDebugMenu *m = &menu;
-    Chr *o = arg0->f10->o;
-    S836 *e = (S836 *)arg0->f14;
+    Chr *o = SCR_MAIN(arg0)->chr;
+    S836 *e = (S836 *)arg0->globals;
     s32 side = o->index;
     s32 x = side * 0x140 + 8;
 
@@ -2577,13 +2574,13 @@ s32 cpuDebugMenuRun(B87130_A *arg0) {
     }
 }
 
-void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2) {
+void cpuMakeKeys(Script *arg0, s32 arg1, s32 arg2) {
     extern u16 cpuKeyTable[];
     extern f64 lbl_80200D38;
     extern f64 lbl_80200D50;
-    Chr *p = arg0->f10->o;
+    Chr *p = SCR_MAIN(arg0)->chr;
     Chr *c = p->enemy;
-    B87130_E *e = arg0->f14;
+    B87130_E *e = (B87130_E *)arg0->globals;
     s32 var;
     s32 cnt;
     s32 cond;

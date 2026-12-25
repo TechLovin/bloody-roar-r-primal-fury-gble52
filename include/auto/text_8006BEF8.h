@@ -3,16 +3,79 @@
 
 #include "common.h"
 
+/*
+ * The script engine. A script is a list of 32-bit words: the opcode's group in bits 24-31 (scrHandlers),
+ * its number in bits 16-23, then operands (scrGetOperand). A script runs several threads.
+ */
+
+/* One thread. The operands 0 to 0x17 are the words of this struct. */
+typedef struct ScrThread {
+    /* 0x00 */ s32 wait;        /* frames times 256 until it goes on */
+    /* 0x04 */ u32 *frameCode;  /* runs every frame after the thread itself */
+    /* 0x08 */ s32 regs[17];    /* regs[0] of thread 1 is the argument of the script's creator */
+    /* 0x4C */ s32 result;      /* of the last opcode */
+    /* 0x50 */ s32 loopCount;
+    /* 0x54 */ s32 cond;        /* value the branches test */
+    /* 0x58 */ u32 *pc;         /* next word, NULL: the thread has ended */
+    /* 0x5C */ s32 *sp;
+} ScrThread; /* size: 0x60 */
+
+typedef struct Script {
+    /* 0x00 */ s32 size;        /* words allocated by scrAlloc */
+    /* 0x04 */ s32 threadCount;
+    /* 0x08 */ s32 globalCount;
+    /* 0x0C */ s32 stackSize;   /* words of each thread */
+    /* 0x10 */ ScrThread *threads; /* the first one is a ScrMain */
+    /* 0x14 */ s32 *globals;
+    /* 0x18 */ s32 *stacks;
+    /* 0x1C */ u32 *asset;
+    /* 0x20 */ s32 code;
+} Script; /* size: 0x24 */
+
+/* Thread 0, which only runs the others. The operands 0x18 to 0x2F are its words. */
+typedef struct ScrMain {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 current;     /* number of the running thread; its upper half tells what runs, 0 for pc */
+    /* 0x08 */ u32 flags;       /* 1: stops during a pause, 4: scrDebugPrint prints, 8: message 1 does not end it, 0x10: takes no message */
+    /* 0x0C */ s32 event;       /* given to the handler */
+    /* 0x10 */ s32 eventMask;   /* events it handles: 0x100 message, 0x200 exit, 0x400, 0x800, 0x1000 timers */
+    /* 0x14 */ u32 *handler;
+    /* 0x18 */ s32 message;
+    /* 0x1C */ s32 frame;
+    /* 0x20 */ union {
+        s32 timers[3];
+        struct {
+            struct Motion *motion;
+            struct Model *model;
+            struct ChrForm *form;
+        } chr;                  /* in a fighter's script */
+    } u;
+    /* 0x2C */ s32 speed;       /* taken from each wait; 0x100 is one frame */
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ struct ScrTask *task;
+    /* 0x38 */ struct Chr *chr; /* in the scripts of fighters and CPU opponents */
+    /* 0x3C */ Script script;   /* copy; its code is where the script's addresses start */
+} ScrMain; /* size: 0x60 */
+
+/* The task that runs a script. */
+typedef struct ScrTask {
+    /* 0x00 */ s32 state;       /* 0xF0 ends it */
+    /* 0x04 */ s32 arg;
+    /* 0x08 */ Script script;
+} ScrTask; /* size: 0x2C */
+
+#define SCR_MAIN(script) ((ScrMain *)(script)->threads)
+
 s32 unlockRun(s32 unused0);
-void *scrCreateFrom(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void *scrCreateFromFirst(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-void *scrCreate(s32 arg0, s32 arg1, s32 arg2);
-void *scrCreateFirst(s32 arg0, s32 arg1, s32 arg2);
-void scrDebugPrint(void *arg0, s32 arg1);
+ScrTask *scrCreateFrom(s32 code, s32 offset, s32 list, s32 arg);
+ScrTask *scrCreateFromFirst(s32 code, s32 offset, s32 list, s32 arg);
+ScrTask *scrCreate(s32 path, s32 list, s32 arg);
+ScrTask *scrCreateFirst(s32 path, s32 list, s32 arg);
+void scrDebugPrint(Script *script, s32 arg1);
 void fn_8006CB4C(); /* no parameter list: callers pass different arguments */
 void fn_8006CB50(); /* no parameter list: callers pass different arguments */
-u32 *scrGetOperand(void *arg0, void *arg1, s32 **arg2, u32 *arg3);
-u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4);
-s32 scrSendMessage(u8 *arg0, s32 a1, u32 *arg2);
+u32 *scrGetOperand(Script *script, ScrThread *thread, s32 **out, u32 *pc);
+u32 *scrGetTwoOperands(Script *script, ScrThread *thread, s32 **out1, s32 **out2, u32 *pc);
+s32 scrSendMessage(Script *script, s32 unused1, u32 *message);
 
 #endif

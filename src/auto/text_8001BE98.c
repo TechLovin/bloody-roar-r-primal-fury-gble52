@@ -14,6 +14,7 @@
 #include "auto/text_8003AA6C.h"
 #include "auto/text_8003B800.h"
 #include "auto/text_8003DD68.h"
+#include "auto/text_8006BEF8.h"
 #include "auto/text_8008DFB4.h"
 #include "auto/text_800B3848.h"
 #include "game/gl_shad.h"
@@ -193,7 +194,7 @@ void chrSetRate(Chr *arg0, s32 arg1) {
         var_r6 = arg1;
     }
     arg0->rate = var_r6;
-    *(s32 *)(*(u8 **)(arg0->script + 0x18) + 0x2C) = var_r6;
+    SCR_MAIN(&arg0->script->script)->speed = var_r6;
 }
 
 void chrUpdateTimers(Chr *p, s32 unused1) {

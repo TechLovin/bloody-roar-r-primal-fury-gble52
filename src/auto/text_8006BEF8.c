@@ -18,36 +18,9 @@
 
 extern u8 scrHandlers[];
 
-typedef struct Fn6D1D8Slot {
-    s32 wait;
-    u32 *unk4;
-    u8 pad8[0x50];
-    u32 *pc;
-    u8 pad5C[4];
-} Fn6D1D8Slot;
-typedef struct Fn6D1D8Ctx {
-    u8 pad0[4];
-    s32 current;
-    u32 flags;
-    s32 event;
-    s32 eventMask;
-    u32 *handler;
-    s32 unk18;
-    s32 frame;
-    s32 timer0;
-    s32 timer1;
-    s32 timer2;
-    s32 speed;
-} Fn6D1D8Ctx;
-typedef struct Fn6D1D8Obj {
-    u8 pad0[4];
-    s32 threadCount;
-    u8 pad8[8];
-    Fn6D1D8Ctx *threads;
-} Fn6D1D8Obj;
-typedef struct Obj6C { s32 size, threadCount, globalCount, localCount; void *threads; char *globals; char *locals; s32 asset; s32 code; } Obj6C;
-typedef struct Obj6D { s32 state; s32 arg; Obj6C ctx; } Obj6D;
-extern void scrInit(Obj6D *, s32, s32, s32);
+typedef u32 *(*ScrOp)(Script *script, ScrThread *thread, u32 *pc);
+
+void scrInit(ScrTask *task, s32 code, s32 asset, s32 offset);
 extern s32 scrTask();
 s32 unlockRun(s32 unused0) {
     char *str = 0;
@@ -266,37 +239,37 @@ s32 unlockRun(s32 unused0) {
     return 1;
 }
 
-void *scrCreateFrom(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Obj6D *p = (Obj6D *)taskCreate(arg2, scrTask, 0x2C);
+ScrTask *scrCreateFrom(s32 code, s32 offset, s32 list, s32 arg) {
+    ScrTask *p = (ScrTask *)taskCreate(list, scrTask, sizeof(ScrTask));
     if (p == NULL) {
         return NULL;
     }
     p->state = 0;
-    p->arg = arg3;
-    scrInit(p, arg0, 0, arg1);
+    p->arg = arg;
+    scrInit(p, code, 0, offset);
     return p;
 }
 
-void *scrCreateFromFirst(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    Obj6D *p = (Obj6D *)taskCreateFirst(arg2, scrTask, 0x2C);
+ScrTask *scrCreateFromFirst(s32 code, s32 offset, s32 list, s32 arg) {
+    ScrTask *p = (ScrTask *)taskCreateFirst(list, scrTask, sizeof(ScrTask));
     if (p == NULL) {
         return NULL;
     }
     p->state = 0;
-    p->arg = arg3;
-    scrInit(p, arg0, 0, arg1);
+    p->arg = arg;
+    scrInit(p, code, 0, offset);
     return p;
 }
 
-void *scrCreate(s32 arg0, s32 arg1, s32 arg2) {
-    Obj6D *p = (Obj6D *)taskCreate(arg1, scrTask, 0x2C);
+ScrTask *scrCreate(s32 path, s32 list, s32 arg) {
+    ScrTask *p = (ScrTask *)taskCreate(list, scrTask, sizeof(ScrTask));
     char *q;
     if (p == NULL) {
         return NULL;
     }
     p->state = 0;
-    p->arg = arg2;
-    q = (char *) assetLoad(arg0, 0x10);
+    p->arg = arg;
+    q = (char *) assetLoad(path, 0x10);
     if (q == NULL) {
         taskDelete(p);
         return NULL;
@@ -305,15 +278,15 @@ void *scrCreate(s32 arg0, s32 arg1, s32 arg2) {
     return p;
 }
 
-void *scrCreateFirst(s32 arg0, s32 arg1, s32 arg2) {
-    Obj6D *p = (Obj6D *)taskCreateFirst(arg1, scrTask, 0x2C);
+ScrTask *scrCreateFirst(s32 path, s32 list, s32 arg) {
+    ScrTask *p = (ScrTask *)taskCreateFirst(list, scrTask, sizeof(ScrTask));
     char *q;
     if (p == NULL) {
         return NULL;
     }
     p->state = 0;
-    p->arg = arg2;
-    q = (char *) assetLoad(arg0, 0x10);
+    p->arg = arg;
+    q = (char *) assetLoad(path, 0x10);
     if (q == NULL) {
         taskDelete(p);
         return NULL;
@@ -322,58 +295,50 @@ void *scrCreateFirst(s32 arg0, s32 arg1, s32 arg2) {
     return p;
 }
 
-typedef struct Slot6C {
-    u8 pad0[0x2C];
-    s32 f2C;
-    s32 f30;
-    void *f34;
-    s32 f38;
-    Obj6C ctx;
-} Slot6C;
-void scrAlloc(Obj6C *o, s32 a, s32 b, s32 c);
-void scrInit(Obj6D *task, s32 arg1, s32 arg2, s32 arg3) {
-    s32 *p = (s32 *)(arg1 + arg3);
-    Obj6C *q = &task->ctx;
-    Slot6C *r;
+void scrAlloc(Script *script, s32 threadCount, s32 globalCount, s32 stackSize);
+void scrInit(ScrTask *task, s32 code, s32 asset, s32 offset) {
+    s32 *p = (s32 *)(code + offset);
+    Script *script = &task->script;
+    ScrMain *main;
     int i;
-    q->code = arg1;
-    q->asset = arg2;
-    scrAlloc(q, p[0], p[1], p[2]);
-    for (i = 1; i < q->threadCount; i++) {
-        ((Slot6C *)q->threads)[i].ctx.code = (s32)(q->locals + q->localCount * (q->threadCount - i) * 4);
+    script->code = code;
+    script->asset = (u32 *)asset;
+    scrAlloc(script, p[0], p[1], p[2]);
+    for (i = 1; i < script->threadCount; i++) {
+        script->threads[i].sp = script->stacks + script->stackSize * (script->threadCount - i);
     }
-    r = (Slot6C *)q->threads;
+    main = SCR_MAIN(script);
     for (i = 0; i < 0x17; i++) {
-        ((s32 *)r)[i] = 0;
+        ((s32 *)main)[i] = 0;
     }
-    r->f34 = task;
-    r->ctx.size = q->size;
-    r->ctx.threadCount = q->threadCount;
-    r->ctx.globalCount = q->globalCount;
-    r->ctx.localCount = q->localCount;
-    r->ctx.threads = q->threads;
-    r->ctx.globals = q->globals;
-    r->ctx.locals = q->locals;
-    r->ctx.asset = q->asset;
-    r->ctx.code = q->code;
-    r->f2C = 0x100;
-    ((Slot6C *)q->threads)[1].ctx.asset = (s32)(p + 4);
+    main->task = task;
+    main->script.size = script->size;
+    main->script.threadCount = script->threadCount;
+    main->script.globalCount = script->globalCount;
+    main->script.stackSize = script->stackSize;
+    main->script.threads = script->threads;
+    main->script.globals = script->globals;
+    main->script.stacks = script->stacks;
+    main->script.asset = script->asset;
+    main->script.code = script->code;
+    main->speed = 0x100;
+    script->threads[1].pc = (u32 *)(p + 4);
 }
 
-void scrAlloc(Obj6C *o, s32 a, s32 b, s32 c) {
-    o->threadCount = a + 1;
-    o->globalCount = b;
-    o->localCount = c;
-    o->size = o->globalCount + ((u32)(o->threadCount * 0x60) >> 2) + o->localCount * (o->threadCount - 1);
-    o->threads = (void *)heapAlloc((Blk **) mainHeap, o->size << 2);
-    o->globals = (char *)o->threads + ((o->threadCount * 0x60) & ~3);
-    o->locals = o->globals + o->globalCount * 4;
-    memset(o->threads, 0, (o->threadCount * 0x60) & ~3);
+void scrAlloc(Script *script, s32 threadCount, s32 globalCount, s32 stackSize) {
+    script->threadCount = threadCount + 1;
+    script->globalCount = globalCount;
+    script->stackSize = stackSize;
+    script->size = script->globalCount + ((u32)(script->threadCount * sizeof(ScrThread)) >> 2) + script->stackSize * (script->threadCount - 1);
+    script->threads = (ScrThread *)heapAlloc((Blk **) mainHeap, script->size << 2);
+    script->globals = (s32 *)((char *)script->threads + ((script->threadCount * sizeof(ScrThread)) & ~3));
+    script->stacks = script->globals + script->globalCount;
+    memset(script->threads, 0, (script->threadCount * sizeof(ScrThread)) & ~3);
 }
 
-void scrDebugPrint(void *arg0, s32 arg1) {
-    char *t = *(char **)((char *)arg0 + 0x10);
-    if (*(s32 *)(t + 0x30) <= 0 && (*(s32 *)(t + 8) & 4)) {
+void scrDebugPrint(Script *script, s32 arg1) {
+    ScrMain *main = SCR_MAIN(script);
+    if (main->unk30 <= 0 && (main->flags & 4)) {
         dbgPrintf((const char *)arg1);
     }
 }
@@ -402,153 +367,144 @@ s32 scrGetGlobal(s32 c, s32 *out, s32 r5) {
     return r5;
 }
 
-u32 *scrGetOperand(void *arg0, void *arg1, s32 **arg2, u32 *arg3) {
-    s32 idx = arg3[0] & 0xFF;
+u32 *scrGetOperand(Script *script, ScrThread *thread, s32 **out, u32 *pc) {
+    s32 idx = pc[0] & 0xFF;
     if (idx & 0x40) {
         idx = idx & 0x3F;
         if (idx < 0x18) {
-            *(s32 *)arg2 = ((s32 *)arg1)[idx];
+            *(s32 *)out = ((s32 *)thread)[idx];
         } else if (idx < 0x30) {
-            *(s32 *)arg2 = (*(s32 **)((u8 *)arg0 + 0x10) + idx)[-24];
+            *(s32 *)out = (*(s32 **)&script->threads + idx)[-24];
         } else {
-            scrGetGlobal(idx, (s32 *)arg2, (s32)(arg3 + 1));
+            scrGetGlobal(idx, (s32 *)out, (s32)(pc + 1));
         }
-        *(s32 *)arg2 += arg3[1];
-        arg3 += 2;
+        *(s32 *)out += pc[1];
+        pc += 2;
     } else if (idx & 0x80) {
         u32 w;
         s32 r5;
         idx = idx & 0x3F;
         if (idx < 0x18) {
-            *(s32 *)arg2 = ((s32 *)arg1)[idx];
+            *(s32 *)out = ((s32 *)thread)[idx];
         } else if (idx < 0x30) {
-            *(s32 *)arg2 = (*(s32 **)((u8 *)arg0 + 0x10) + idx)[-24];
+            *(s32 *)out = (*(s32 **)&script->threads + idx)[-24];
         } else {
-            scrGetGlobal(idx, (s32 *)arg2, (s32)(arg3 + 1));
+            scrGetGlobal(idx, (s32 *)out, (s32)(pc + 1));
         }
-        w = arg3[1];
+        w = pc[1];
         if ((s32)(w & 0xFFFF) < 0x18) {
-            r5 = ((s32 *)arg1)[w & 0xFFFF];
+            r5 = ((s32 *)thread)[w & 0xFFFF];
         } else {
-            r5 = (*(s32 **)((u8 *)arg0 + 0x10) + (w & 0xFFFF))[-24];
+            r5 = (*(s32 **)&script->threads + (w & 0xFFFF))[-24];
         }
         r5 += (s32)w >> 16;
-        arg3 += 2;
-        *(s32 *)arg2 += r5;
+        pc += 2;
+        *(s32 *)out += r5;
     } else if (idx < 0x18) {
-        *(s32 *)arg2 = (s32)((s32 *)arg1 + idx);
-        arg3 += 1;
+        *(s32 *)out = (s32)((s32 *)thread + idx);
+        pc += 1;
     } else if (idx < 0x30) {
-        *(s32 *)arg2 = (s32)(*(s32 **)((u8 *)arg0 + 0x10) + (idx - 0x18));
-        arg3 += 1;
+        *(s32 *)out = (s32)(*(s32 **)&script->threads + (idx - 0x18));
+        pc += 1;
     } else {
-        arg3 = (u32 *)(scrGetGlobal(idx, (s32 *)arg2, (s32)arg3) + 4);
+        pc = (u32 *)(scrGetGlobal(idx, (s32 *)out, (s32)pc) + 4);
     }
-    return arg3;
+    return pc;
 }
 
-u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4) {
-    s32 idx = (arg4[0] >> 8) & 0xFF;
+u32 *scrGetTwoOperands(Script *script, ScrThread *thread, s32 **out1, s32 **out2, u32 *pc) {
+    s32 idx = (pc[0] >> 8) & 0xFF;
     u32 w;
     s32 r5;
     if (idx & 0x40) {
         idx = idx & 0x3F;
         if (idx < 0x18) {
-            *(s32 *)arg2 = ((s32 *)arg1)[idx];
+            *(s32 *)out1 = ((s32 *)thread)[idx];
         } else if (idx < 0x30) {
-            *(s32 *)arg2 = (*(s32 **)((u8 *)arg0 + 0x10) + idx)[-24];
+            *(s32 *)out1 = (*(s32 **)&script->threads + idx)[-24];
         } else {
-            scrGetGlobal(idx, (s32 *)arg2, (s32)(arg4 + 1));
+            scrGetGlobal(idx, (s32 *)out1, (s32)(pc + 1));
         }
-        *(s32 *)arg2 += arg4[1];
-        arg4 += 2;
-        idx = arg4[0] >> 24;
+        *(s32 *)out1 += pc[1];
+        pc += 2;
+        idx = pc[0] >> 24;
     } else if (idx & 0x80) {
         idx = idx & 0x3F;
         if (idx < 0x18) {
-            *(s32 *)arg2 = ((s32 *)arg1)[idx];
+            *(s32 *)out1 = ((s32 *)thread)[idx];
         } else if (idx < 0x30) {
-            *(s32 *)arg2 = (*(s32 **)((u8 *)arg0 + 0x10) + idx)[-24];
+            *(s32 *)out1 = (*(s32 **)&script->threads + idx)[-24];
         } else {
-            scrGetGlobal(idx, (s32 *)arg2, (s32)(arg4 + 1));
+            scrGetGlobal(idx, (s32 *)out1, (s32)(pc + 1));
         }
-        w = arg4[1];
+        w = pc[1];
         if ((s32)(w & 0xFFFF) < 0x18) {
-            r5 = ((s32 *)arg1)[w & 0xFFFF];
+            r5 = ((s32 *)thread)[w & 0xFFFF];
         } else {
-            r5 = (*(s32 **)((u8 *)arg0 + 0x10) + (w & 0xFFFF))[-24];
+            r5 = (*(s32 **)&script->threads + (w & 0xFFFF))[-24];
         }
         r5 += (s32)w >> 16;
-        arg4 += 2;
-        *(s32 *)arg2 += r5;
-        idx = arg4[0] >> 24;
+        pc += 2;
+        *(s32 *)out1 += r5;
+        idx = pc[0] >> 24;
     } else if (idx < 0x18) {
-        *(s32 *)arg2 = (s32)((s32 *)arg1 + idx);
-        idx = arg4[0] & 0xFF;
+        *(s32 *)out1 = (s32)((s32 *)thread + idx);
+        idx = pc[0] & 0xFF;
     } else if (idx < 0x30) {
-        *(s32 *)arg2 = (s32)(*(s32 **)((u8 *)arg0 + 0x10) + (idx - 0x18));
-        idx = arg4[0] & 0xFF;
+        *(s32 *)out1 = (s32)(*(s32 **)&script->threads + (idx - 0x18));
+        idx = pc[0] & 0xFF;
     } else {
-        arg4 = (u32 *)scrGetGlobal(idx, (s32 *)arg2, (s32)arg4);
-        idx = arg4[1] >> 24;
-        arg4 += 1;
+        pc = (u32 *)scrGetGlobal(idx, (s32 *)out1, (s32)pc);
+        idx = pc[1] >> 24;
+        pc += 1;
     }
     if (idx & 0x40) {
         idx = idx & 0x3F;
         if (idx < 0x18) {
-            *(s32 *)arg3 = ((s32 *)arg1)[idx];
+            *(s32 *)out2 = ((s32 *)thread)[idx];
         } else if (idx < 0x30) {
-            *(s32 *)arg3 = (*(s32 **)((u8 *)arg0 + 0x10) + idx)[-24];
+            *(s32 *)out2 = (*(s32 **)&script->threads + idx)[-24];
         } else {
-            scrGetGlobal(idx, (s32 *)arg3, (s32)(arg4 + 1));
+            scrGetGlobal(idx, (s32 *)out2, (s32)(pc + 1));
         }
-        *(s32 *)arg3 += arg4[1];
-        arg4 += 2;
+        *(s32 *)out2 += pc[1];
+        pc += 2;
     } else if (idx & 0x80) {
         idx = idx & 0x3F;
         if (idx < 0x18) {
-            *(s32 *)arg3 = ((s32 *)arg1)[idx];
+            *(s32 *)out2 = ((s32 *)thread)[idx];
         } else if (idx < 0x30) {
-            *(s32 *)arg3 = (*(s32 **)((u8 *)arg0 + 0x10) + idx)[-24];
+            *(s32 *)out2 = (*(s32 **)&script->threads + idx)[-24];
         } else {
-            scrGetGlobal(idx, (s32 *)arg3, (s32)(arg4 + 1));
+            scrGetGlobal(idx, (s32 *)out2, (s32)(pc + 1));
         }
-        w = arg4[1];
+        w = pc[1];
         if ((s32)(w & 0xFFFF) < 0x18) {
-            r5 = ((s32 *)arg1)[w & 0xFFFF];
+            r5 = ((s32 *)thread)[w & 0xFFFF];
         } else {
-            r5 = (*(s32 **)((u8 *)arg0 + 0x10) + (w & 0xFFFF))[-24];
+            r5 = (*(s32 **)&script->threads + (w & 0xFFFF))[-24];
         }
         r5 += (s32)w >> 16;
-        arg4 += 2;
-        *(s32 *)arg3 += r5;
+        pc += 2;
+        *(s32 *)out2 += r5;
     } else if (idx < 0x18) {
-        *(s32 *)arg3 = (s32)((s32 *)arg1 + idx);
-        arg4 += 1;
+        *(s32 *)out2 = (s32)((s32 *)thread + idx);
+        pc += 1;
     } else if (idx < 0x30) {
-        *(s32 *)arg3 = (s32)(*(s32 **)((u8 *)arg0 + 0x10) + (idx - 0x18));
-        arg4 += 1;
+        *(s32 *)out2 = (s32)(*(s32 **)&script->threads + (idx - 0x18));
+        pc += 1;
     } else {
-        arg4 = (u32 *)(scrGetGlobal(idx, (s32 *)arg3, (s32)arg4) + 4);
+        pc = (u32 *)(scrGetGlobal(idx, (s32 *)out2, (s32)pc) + 4);
     }
-    return arg4;
+    return pc;
 }
 
-typedef struct O6D {
-    s32 state;
-    s32 arg;
-    u8 pad8[0x10];
-    u32 *work;
-    u8 pad1c[8];
-    u32 *asset;
-    s32 f28;
-} O6D;
 u32 *scrRunExit();
-s32 scrTask(O6D *p, s32 flags) {
+s32 scrTask(ScrTask *p, s32 flags) {
     if (flags != 0) {
-        scrSendMessage((u8 *)p + 8, p->arg, (u32 *)flags);
+        scrSendMessage(&p->script, p->arg, (u32 *)flags);
         if (flags & 1) {
-            if (!(p->work[2] & 8)) {
+            if (!(SCR_MAIN(&p->script)->flags & 8)) {
                 p->state = 0xF0;
             }
             return 1;
@@ -558,30 +514,29 @@ s32 scrTask(O6D *p, s32 flags) {
         }
         return 0;
     }
-    if (p->state != 0xF0 && scrRun((u8 *)p + 8, p->arg) == 0) {
+    if (p->state != 0xF0 && scrRun(&p->script, p->arg) == 0) {
         p->state = 0xF0;
     }
     if (p->state == 0xF0) {
-        scrRunExit((u8 *)p + 8, (u32 *)p->arg);
-        if (p->asset != NULL && !(*p->asset & 0x30000)) {
-            assetFree(p->asset);
+        scrRunExit(&p->script, (u32 *)p->arg);
+        if (p->script.asset != NULL && !(*p->script.asset & 0x30000)) {
+            assetFree(p->script.asset);
         }
-        p->asset = NULL;
-        p->f28 = 0;
-        if (p->work != NULL) {
-            heapFree((Blk **) mainHeap, (Blk *) ((s32)p->work));
+        p->script.asset = NULL;
+        p->script.code = 0;
+        if (p->script.threads != NULL) {
+            heapFree((Blk **) mainHeap, (Blk *) ((s32)p->script.threads));
         }
-        p->work = NULL;
+        p->script.threads = NULL;
         taskDelete(p);
     }
     return 0;
 }
 
-typedef u32 *(*Fn6D1D8Handler)(Fn6D1D8Obj *, Fn6D1D8Slot *, u32 *);
-int scrRun(Fn6D1D8Obj *obj) {
-    Fn6D1D8Ctx *ctx = obj->threads;
-    Fn6D1D8Handler *tbl = (Fn6D1D8Handler *) scrHandlers;
-    Fn6D1D8Slot *slot;
+int scrRun(Script *script) {
+    ScrMain *ctx = SCR_MAIN(script);
+    ScrOp *tbl = (ScrOp *) scrHandlers;
+    ScrThread *slot;
     u32 *h;
     s32 i;
     s32 count = 0;
@@ -589,39 +544,39 @@ int scrRun(Fn6D1D8Obj *obj) {
     if (ctx->eventMask != 0) {
         ctx->event = 0;
         if (ctx->eventMask & 0x400) {
-            ctx->timer0--;
-            if (ctx->timer0 == 0) ctx->event = 0x400;
+            ctx->u.timers[0]--;
+            if (ctx->u.timers[0] == 0) ctx->event = 0x400;
         }
         if (ctx->eventMask & 0x800) {
-            ctx->timer1--;
-            if (ctx->timer1 == 0) ctx->event = 0x800;
+            ctx->u.timers[1]--;
+            if (ctx->u.timers[1] == 0) ctx->event = 0x800;
         }
         if (ctx->eventMask & 0x1000) {
-            ctx->timer2--;
-            if (ctx->timer2 == 0) ctx->event = 0x1000;
+            ctx->u.timers[2]--;
+            if (ctx->u.timers[2] == 0) ctx->event = 0x1000;
         }
-        obj->threads->current = -0xFFFF;
-        ctx = obj->threads;
-        slot = (Fn6D1D8Slot *)ctx + 1;
+        SCR_MAIN(script)->current = -0xFFFF;
+        ctx = SCR_MAIN(script);
+        slot = (ScrThread *)ctx + 1;
         if (ctx->event != 0 && (h = ctx->handler) != 0) {
             do {
-                h = tbl[*h >> 24](obj, slot, h);
+                h = tbl[*h >> 24](script, slot, h);
             } while (h != 0);
-            obj->threads->event = 0;
+            SCR_MAIN(script)->event = 0;
         }
     }
-    ctx = obj->threads;
-    slot = (Fn6D1D8Slot *)ctx + 1;
-    h = slot->unk4;
+    ctx = SCR_MAIN(script);
+    slot = (ScrThread *)ctx + 1;
+    h = slot->frameCode;
     if (h != 0) {
         ctx->current = -0x1FFFF;
         do {
-            h = tbl[*h >> 24](obj, slot, h);
+            h = tbl[*h >> 24](script, slot, h);
         } while (h != 0);
     }
-    for (i = 1; i < obj->threadCount; i++) {
-        ctx = obj->threads;
-        slot = (Fn6D1D8Slot *)ctx + i;
+    for (i = 1; i < script->threadCount; i++) {
+        ctx = SCR_MAIN(script);
+        slot = (ScrThread *)ctx + i;
         if ((ctx->flags & 1) && pauseState[0] != 0) {
             count++;
         } else {
@@ -629,9 +584,9 @@ int scrRun(Fn6D1D8Obj *obj) {
             if (h != 0) {
                 count++;
                 if (slot->wait <= 0 || (slot->wait -= ctx->speed, slot->wait / 256 <= 0)) {
-                    obj->threads->current = i;
+                    SCR_MAIN(script)->current = i;
                     while (TRUE) {
-                        h = tbl[*h >> 24](obj, slot, h);
+                        h = tbl[*h >> 24](script, slot, h);
                         if (h == 0) {
                             if (slot->pc == 0) count--;
                             break;
@@ -642,67 +597,65 @@ int scrRun(Fn6D1D8Obj *obj) {
             }
         }
         if (i != 1) {
-            h = slot->unk4;
+            h = slot->frameCode;
             if (h != 0) {
-                obj->threads->current = i - 0x20000;
+                SCR_MAIN(script)->current = i - 0x20000;
                 do {
-                    h = tbl[*h >> 24](obj, slot, h);
+                    h = tbl[*h >> 24](script, slot, h);
                 } while (h != 0);
             }
         }
     }
-    obj->threads->frame++;
+    SCR_MAIN(script)->frame++;
     return count;
 }
 
-static inline u32 *runCommands(Fn6D1D8Obj *obj, Fn6D1D8Slot *slot, u32 *cmd) {
+static inline u32 *runCommands(Script *script, ScrThread *slot, u32 *cmd) {
     do {
-        cmd = (*(Fn6D1D8Handler *)(scrHandlers + ((*cmd >> 22) & 0x3FC)))(obj, slot, cmd);
+        cmd = (*(ScrOp *)(scrHandlers + ((*cmd >> 22) & 0x3FC)))(script, slot, cmd);
     } while (cmd != NULL);
     return cmd;
 }
 
-s32 scrSendMessage(u8 *arg0, s32 a1, u32 *arg2) {
-    u8 *s = *(u8 **)(arg0 + 0x10);
-    u8 *p;
+s32 scrSendMessage(Script *script, s32 unused1, u32 *message) {
+    ScrMain *main = SCR_MAIN(script);
+    ScrThread *slot;
     s32 saved;
-    s32 *sp;
-    if (*(u32 *)(s + 8) & 0x10) {
+    s32 *current;
+    if (main->flags & 0x10) {
         return 0;
     }
-    *(u32 **)(s + 0x18) = arg2;
-    *(s32 *)(s + 0xC) = 0;
-    if (*(u32 *)(s + 0x10) & 0x100) {
-        *(s32 *)(s + 0xC) = 0x100;
-        s = *(u8 **)(arg0 + 0x10);
-        p = s + 0x60;
-        if ((arg2 = *(u32 **)(s + 0x14)) != NULL) {
-            sp = (s32 *)(s + 4);
-            saved = *sp;
-            *sp = 0xFFFD0001;
-            do {
-                arg2 = ((u32 *(*)(u8 *, u8 *, u32 *))*(u32 *)(scrHandlers + ((*arg2 >> 22) & 0x3FC)))(arg0, p, arg2);
-            } while (arg2 != NULL);
-            *(s32 *)(*(u8 **)(arg0 + 0x10) + 4) = saved;
+    main->message = (s32)message;
+    main->event = 0;
+    if ((u32)main->eventMask & 0x100) {
+        main->event = 0x100;
+        main = SCR_MAIN(script);
+        slot = (ScrThread *)main + 1;
+        if ((message = main->handler) != NULL) {
+            current = &main->current;
+            saved = *current;
+            *current = 0xFFFD0001;
+            runCommands(script, slot, message);
+            SCR_MAIN(script)->current = saved;
             return 1;
         }
     }
     return 0;
 }
 
-u32 *scrRunExit(Fn6D1D8Obj *obj) {
-    Fn6D1D8Ctx *ctx = obj->threads;
-    Fn6D1D8Slot *slot;
+u32 *scrRunExit(Script *script) {
+    ScrMain *ctx = SCR_MAIN(script);
+    ScrThread *slot;
     u32 *h;
 
     ctx->event = 0;
     if (ctx->eventMask & 0x200) {
         ctx->event = 0x200;
-        obj->threads->current = 0xFFFC0001;
-        ctx = obj->threads;
-        slot = (Fn6D1D8Slot *)ctx + 1;
+        SCR_MAIN(script)->current = 0xFFFC0001;
+        ctx = SCR_MAIN(script);
+        slot = (ScrThread *)ctx + 1;
         if ((h = ctx->handler) != NULL) {
-            h = runCommands(obj, slot, h);
+            h = runCommands(script, slot, h);
         }
     }
     return h;

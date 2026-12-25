@@ -104,7 +104,6 @@ typedef struct SelMenuB {
     s32 page;
     s32 sel[2];
 } SelMenuB;
-typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; } Obj6C;
 /* one entry per player */
 /* two-player menu: same object as SelMenuB, one item list and cursor per player */
 s32 padConfigHide();
@@ -271,7 +270,7 @@ static inline void showRankRow(B65 *b, Lbl80178CE8 *tbl, RecordText *text, int i
 void *titleCreate(s32 arg0) {
     u8 *b = lbl_80181170;
     s32 h;
-    Obj6C *p;
+    ScrTask *p;
     aramFileSetCacheFlags(0x2000);
     h = packOpen(b + 0x1D0C, 0);
     texIdSet(txgLoad((s32)(b + 0x1D20), 0x800), 0x6F);
@@ -280,7 +279,7 @@ void *titleCreate(s32 arg0) {
     aramFileSetCacheFlags(0);
     p = scrCreate((s32)(b + 0x1D40), 5, 0);
     if (p != 0) {
-        *(s32 *)(p->f18 + 0x68) = arg0;
+        p->script.threads[1].regs[0] = arg0;
     }
     return p;
 }
@@ -4027,12 +4026,12 @@ s32 optionsSwitchCard(void *arg0, s32 arg1) {
 
 void *padConfigCreate(s32 arg0) {
     extern u8 lbl_801850B8[];
-    Obj6C *p;
+    ScrTask *p;
     sysWork.menuResult = 0;
     menuLoadPage(2);
     p = scrCreate((s32)lbl_801850B8, 5, 0);
     if (p != NULL) {
-        *(s32 *)(p->f18 + 0x68) = arg0;
+        p->script.threads[1].regs[0] = arg0;
     }
     return p;
 }

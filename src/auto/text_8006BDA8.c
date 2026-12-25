@@ -37,7 +37,7 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 
 void *rankViewCreate(s32 arg0) {
     s32 t;
-    u8 *p;
+    ScrTask *p;
 
     aramFileSetCacheFlags(0x2000);
     t = packOpen("fpack/game0003.fpk", 0);
@@ -46,7 +46,7 @@ void *rankViewCreate(s32 arg0) {
     aramFileSetCacheFlags(0);
     p = scrCreate((s32)"cmn/m_rank", 5, 0);
     if (p != NULL) {
-        *(s32 *)(*(u8 **)(p + 0x18) + 0x68) = arg0;
+        p->script.threads[1].regs[0] = arg0;
     }
     return p;
 }
