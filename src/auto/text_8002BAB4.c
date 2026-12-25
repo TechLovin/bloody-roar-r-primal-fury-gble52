@@ -172,7 +172,7 @@ s32 hudTask(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-void lifeDamage(char *arg0, s32 arg1);
+void lifeRecover(char *arg0, s32 arg1);
 
 static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32 flag)
 {
@@ -263,7 +263,7 @@ static inline void hudUpdate(HudSelf *self, HudSrc *A, HudSrc *B, HudCtr *p, u32
     if (G51F[4] == 4) {
         if (B->actionFlags & 0x40000000) p->showTime = 60;
         if (p->showTime != 0) p->showTime--;
-        if (p->showTime == 0) lifeDamage((char *)A, 0xC8);
+        if (p->showTime == 0) lifeRecover((char *)A, 0xC8);
     }
 }
 
@@ -295,8 +295,8 @@ static inline void hudReset(S8002BD0C *p) {
     p->hitsB = 0;
     p->maxHitsB = 0;
     p->tensB = 0;
-    lifeDamage(p->chrA, 0xC8);
-    lifeDamage(p->chrB, 0xC8);
+    lifeRecover(p->chrA, 0xC8);
+    lifeRecover(p->chrB, 0xC8);
 }
 
 s32 hudTaskTraining(S8002BD0C *p, u32 arg) {

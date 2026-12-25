@@ -676,7 +676,7 @@ s32 hitTest(u8 *arg0, u8 *arg1, f32 *arg2) {
     return 0;
 }
 
-extern void lifeDamage(char *, s32);
+extern void lifeRecover(char *, s32);
 extern void hitEffectGuard(void *, f32 *, s32, s32, s32);
 extern void hitEffectCreate(void *, f32 *, s32, s32, s32);
 extern void hitEffectSpark(void *, f32 *, s32, s32, s32);
@@ -851,7 +851,7 @@ s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
         fightCamShake(power * 3 / 4, 4);
         b->pendingDamage = damage;
         if (a->formFlags & 0x80000) {
-            lifeDamage((char *)a, damage / 3);
+            lifeRecover((char *)a, damage / 3);
         }
         b->damageTime = power + 6;
         react &= ~0x70;

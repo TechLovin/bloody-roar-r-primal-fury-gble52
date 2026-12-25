@@ -12,7 +12,7 @@ s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 s32 dbgPrintf(const char *fmt, ...);
 void chrRumble(void *arg0, int arg1, int arg2);
 extern s16 optionData[];
-void lifeDamage(char *arg0, s32 arg1);
+void lifeRecover(char *arg0, s32 arg1);
 void gaugeAdd(u8 *arg0, s32 arg1) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
     s32 cur;
@@ -234,7 +234,7 @@ void gaugeSetMax(char *arg0, int arg1) {
     *(s32 *)(arg0 + 0x260) = 0x3BFF;
 }
 
-void lifeDamage(char *arg0, s32 arg1) {
+void lifeRecover(char *arg0, s32 arg1) {
     if (*(s32 *)(arg0 + 0x240) >= 0 && !(*(s32 *)(arg0 + 0x128) & 0x810000)) {
         s32 f = *(s32 *)arg0;
         if ((f & 1) && !(f & 8)) {

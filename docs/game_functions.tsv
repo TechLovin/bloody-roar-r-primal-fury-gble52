@@ -568,7 +568,7 @@ address	symbol	old_symbol	evidence
 0x80036564	lifeUpdate	fn_80036564	per frame: drains or fills the gauge and moves the shown life
 0x80036B00	gaugeAddMiss	fn_80036B00	adds to the gauge for an attack, by its power (GUESS)
 0x80036B58	gaugeSetMax	fn_80036B58	fills the gauge to 0x3BFF and gives some life back
-0x80036C2C	lifeDamage	fn_80036C2C	takes damage from the three life values, not below 0
+0x80036C2C	lifeRecover	fn_80036C2C	lowers the damage counters 0x23C, 0x240 and 0x244, not below 0; a fighter with the life drain flag gets a third of the damage dealt
 0x80036CB8	lifePrint	fn_80036CB8	prints REMAIN, TOTAL, REC and BEAST
 0x80036D40	assetMakePath	fn_80036D40	makes names such as chr/ali/0000 and stg/001/0000 from a kind and numbers
 0x80036F84	packMakePath	fn_80036F84	builds "fpack/cmn", "game", "chr" and "stg" paths

@@ -1195,7 +1195,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
     extern void modelRotate(void *, s32);
     extern s32 vecGetYaw(void *);
     extern s32 motBindTracks(void *);
-    extern void lifeDamage(void *, s32);
+    extern void lifeRecover(void *, s32);
     extern s32 gaugeExists(void *);
     extern s32 gaugeIsReady(void *, s32);
     extern void chrEndBeast(void *, s32, s32);
@@ -1616,7 +1616,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
                 chr->pendingBeast -= val * 120;
             }
             if (enemy->formFlags & 0x80000) {
-                lifeDamage(enemy, val / 3);
+                lifeRecover(enemy, val / 3);
             }
             break;
         case 3:
@@ -1626,7 +1626,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             chr->ukemiTime = 0;
             chr->pendingDamage += val;
             if (enemy->formFlags & 0x80000) {
-                lifeDamage(enemy, val / 3);
+                lifeRecover(enemy, val / 3);
             }
             break;
         }
