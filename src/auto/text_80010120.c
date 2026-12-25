@@ -1,5 +1,6 @@
 /* 0x80010120-0x80013358. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8000984C.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80010120.h"
@@ -25,7 +26,6 @@
 #include "sysdolphin/baselib/fog.h"
 #include "sysdolphin/baselib/gobjobject.h"
 #include "sysdolphin/baselib/gobjplink.h"
-extern u8 videoConfig[];
 
 static inline void unlink_node(void **x) {
     void **p = (void **)x[2];

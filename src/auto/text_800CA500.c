@@ -22,10 +22,6 @@
 #include "game/eft_main.h"
 #include "string.h"
 #include "sysdolphin/baselib/generator.h"
-extern char btlHitWork[];
-extern s32 **fxModelPool;
-extern s32 **fxScriptPool;
-extern u8 videoConfig[];
 
 static inline s32 *fl_pop(s32 **head) {
     s32 *n = *head;
@@ -325,8 +321,6 @@ void fxCopyMaterials(FxOwner *obj) {
     }
 }
 
-extern s32 **fxHitPool;
-extern s32 **fxAnimPool;
 void fxFree(s32 *arg0) {
     s32 **p;
     s32 *m;
@@ -4647,8 +4641,8 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
         if ((hit = obj->slots[*b]->hit) == NULL) {
             return r + 5;
         }
-        if (colTestShapeList((s32 *)hit, r[1], r[2], (LstHead *)(btlHitWork + r[3] * 0x18)) != NULL) {
-            f32 dist = colFindDeepest((LstHead *)(btlHitWork + r[3] * 0x18));
+        if (colTestShapeList((s32 *)hit, r[1], r[2], (LstHead *)(&btlHitWork[r[3]])) != NULL) {
+            f32 dist = colFindDeepest((LstHead *)(&btlHitWork[r[3]]));
             u8 *o = *(u8 **)((u8 *)&sysWork + 0x864);
             D4Vec dir;
             D4Vec pos;

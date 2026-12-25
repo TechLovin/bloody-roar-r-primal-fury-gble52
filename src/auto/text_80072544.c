@@ -1103,9 +1103,6 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
 }
 
 /* a list of collision shape sets */
-typedef struct ColList {
-    u8 pad0[0x18];
-} ColList;
 
 /* collision shape: a sphere, a capsule or a box attached to a matrix */
 typedef struct ColShape {
@@ -1209,7 +1206,6 @@ static inline void setColBox20(ColShape *shape, u32 flags, void *mtx, f32 x0, f3
 #define COL_ARG(p, n) (0.1 * ((f32 *)(p))[n])
 
 u32 *scrOpCol(void *a0, u8 *a1, u32 *p) {
-    extern ColList btlHitWork[];
     extern f32 colFindDeepest(ColList *);
     s32 *a;
     s32 *b;

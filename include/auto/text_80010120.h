@@ -3,6 +3,12 @@
 
 #include "common.h"
 
+typedef struct ColList {
+    u8 pad0[0x18];
+} ColList;
+
+extern ColList btlHitWork[8];
+
 typedef struct EVt { u8 pad[0x40]; void *make_mtx; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; u8 padB0[4]; } ESlot;

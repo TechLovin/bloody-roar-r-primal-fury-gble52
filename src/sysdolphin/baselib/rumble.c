@@ -1,8 +1,8 @@
 /* 0x80151BBC-0x801522FC. File name as in Melee's sysdolphin, whose compiled functions are identical (docs/library_functions.tsv). */
 #include "common.h"
+#include "sysdolphin/baselib/controller.h"
 #include "sysdolphin/baselib/rumble.h"
 #include "dolphin/pad.h"
-extern u8 HSD_PadLibData[];
 typedef struct SeqState {
     u8 pad0[8];
     u8 state;

@@ -5,7 +5,6 @@
 #include "dolphin/pad.h"
 #include "dolphin/os.h"
 #include "math.h"
-extern u8 HSD_PadLibData[];
 
 typedef struct PadEnt150 {
     u16 bits;

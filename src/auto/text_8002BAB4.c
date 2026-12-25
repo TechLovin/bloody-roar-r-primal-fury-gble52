@@ -1,5 +1,6 @@
 /* 0x8002BAB4-0x8002E124. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8001E430.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_8002BAB4.h"
@@ -9,7 +10,6 @@
 #include "game/d_put.h"
 #include "auto/text_8000984C.h"
 #include "string.h"
-extern u8 saveData[];
 
 #define FLD(p, o, t) (*(t *)((u8 *)(p) + (o)))
 
@@ -611,8 +611,8 @@ void keyLogUpdate(u8 *arg0) {
 
     held = padStates[log->player].held & mask;
     pressed = padStates[log->player].pressed & mask;
-    held = inputMapButtons(saveData + (log->player << 4) + 0x914, held);
-    pressed = inputMapButtons(saveData + (log->player << 4) + 0x914, pressed);
+    held = inputMapButtons((u8 *)&saveData + (log->player << 4) + 0x914, held);
+    pressed = inputMapButtons((u8 *)&saveData + (log->player << 4) + 0x914, pressed);
     if (log->idleTime >= 0x3C && pressed != 0) {
         memset(log->buttons, 0, sizeof(log->buttons));
         log->held = 0;

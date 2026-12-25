@@ -3,6 +3,26 @@
 
 #include "common.h"
 
+typedef struct WinEntry {
+    u16 count;
+    u8 pad2[0x30];
+} WinEntry;
+
+typedef struct WinWork {
+    u8 key[0x20];
+    s32 dirty;
+    s16 option[0x36];
+    s16 rule[0x2E];
+    u8 padEC[0x54C - 0xEC];
+    WinEntry entries[18];
+    u8 pad8D0[0x20];
+    s32 unk8F0;
+    s32 unk8F4;
+    u8 pad8F8[0x954 - 0x8F8];
+} WinWork;
+
+extern WinWork saveData;
+
 typedef struct LcgObj { s32 pad0[4]; s32 seed; } LcgObj;
 
 void chrSetForm(void *arg0, s32 arg1);

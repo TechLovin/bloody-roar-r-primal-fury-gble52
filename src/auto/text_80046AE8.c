@@ -16,7 +16,6 @@
 #include "math.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80016DE4.h"
-extern char btlHitWork[];
 extern f32 stageFighterDepth;
 extern s32 stageCamAngle;
 
@@ -109,11 +108,11 @@ void stageFree(u32 *p) {
         modelFreeTree(p[10 + i]);
         p[10 + i] = 0;
     }
-    if (p[18] != 0) { colSetFree((G16 *) p[18], (O16 *) ((u8 *)btlHitWork + 0x18)); }
+    if (p[18] != 0) { colSetFree((G16 *) p[18], (O16 *) &btlHitWork[1]); }
     p[18] = 0;
-    if (p[19] != 0) { colSetFree((G16 *) p[19], (O16 *) ((u8 *)btlHitWork + 0x18)); }
+    if (p[19] != 0) { colSetFree((G16 *) p[19], (O16 *) &btlHitWork[1]); }
     p[19] = 0;
-    if (p[20] != 0) { colSetFree((G16 *) p[20], (O16 *) ((u8 *)btlHitWork + 0x18)); }
+    if (p[20] != 0) { colSetFree((G16 *) p[20], (O16 *) &btlHitWork[1]); }
     p[20] = 0;
 }
 
@@ -399,19 +398,19 @@ s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
     hit.top[3] = 0.0f;
     hit.bottom[3] = 0.0f;
     *arg1 = 0.0f;
-    if (colTestShapeList((s32 *)&hit, 2, 0, (LstHead *)(btlHitWork + 0x18)) != NULL) {
-        if (colFindGround((char *)arg0, (Node17 *)(btlHitWork + 0x18), 1000.0f) > 0.0f) {
+    if (colTestShapeList((s32 *)&hit, 2, 0, (LstHead *)&btlHitWork[1]) != NULL) {
+        if (colFindGround((char *)arg0, (Node17 *)&btlHitWork[1], 1000.0f) > 0.0f) {
             r = 0;
             *arg1 = *(f32 *)(*(char **)((u8 *)&sysWork + 0x864) + 0x14);
         }
-    } else if (colTestShapeList((s32 *)&hit, 4, 0, (LstHead *)(btlHitWork + 0x18)) != NULL) {
-        if (colFindGround((char *)arg0, (Node17 *)(btlHitWork + 0x18), arg0[1]) > 0.0f) {
+    } else if (colTestShapeList((s32 *)&hit, 4, 0, (LstHead *)&btlHitWork[1]) != NULL) {
+        if (colFindGround((char *)arg0, (Node17 *)&btlHitWork[1], arg0[1]) > 0.0f) {
             r = 1;
             *arg1 = *(f32 *)(*(char **)((u8 *)&sysWork + 0x864) + 0x14);
         }
     }
     if (arg2 != 0) {
-        Node17 *n = *(Node17 **)(btlHitWork + 0x24);
+        Node17 *n = *(Node17 **)((u8 *)btlHitWork + 0x24);
         for (; n != NULL; n = n->next) {
             Sub17 *s = n->items;
             s32 i;

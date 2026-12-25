@@ -26,10 +26,8 @@
 #include "auto/text_8000709C.h"
 extern u8 *padConfigCur;
 extern u8 *padConfigDefault;
-extern u8 HSD_PadLibData[];
 extern u8 lbl_8017B838[];
 extern u8 lbl_8017B858[];
-extern u8 padConfig[];
 
 u8 padQueue[0x284];
 u8 padConfig[0x20];
@@ -882,7 +880,6 @@ s32 pauseUpdate(void *arg) {
 
 void sysInitHSD(void) {
     extern char GXNtsc480IntDf[];
-    extern struct { u8 pad[0x3C]; s32 f3c; } videoConfig;
     extern void GXInit(void *, s32);
     u8 sp[4];
     char *p = GXNtsc480IntDf;
@@ -891,7 +888,7 @@ void sysInitHSD(void) {
     HSD_SetInitParameter(2, 2);
     HSD_SetInitParameter(3, 0x80000);
     HSD_SetInitParameter(4, p);
-    videoConfig.f3c = *HSD_AllocateXFB(2, p);
+    *(s32 *)(videoConfig + 0x3C) = *HSD_AllocateXFB(2, p);
     GXInit((void *) HSD_AllocateFifo(0x40000), 0x40000);
     HSD_GXSetFifoObj();
     HSD_InitComponent();

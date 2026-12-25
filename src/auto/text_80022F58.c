@@ -17,7 +17,6 @@
 #include "auto/text_800E7A18.h"
 #include "auto/text_80006680.h"
 
-typedef struct St80026 { s32 f0; s32 f4; s32 chrIndex; s32 flags; s32 attack; s32 action; s32 keyCount; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 wait; u8 *f524; } St80026;
 GSt gameWork;
 typedef struct { u8 pad0[0x64]; s32 x[9]; s32 y[9]; u8 pad1[0x16C - 0xAC]; s32 z; } P800239;
 typedef struct SelE { s16 pad0; s16 f2; s16 f4; s16 f6; s16 f8; s16 fA; } SelE;
@@ -1414,7 +1413,6 @@ void gameUpdate(s32 unused0) {
 }
 
 void editClear(void *unused0) {
-    extern St80026 editWork;
     St80026 *s = &editWork;
     int i;
     s->f0 = 0;
@@ -1434,7 +1432,6 @@ void editClear(void *unused0) {
 }
 
 void editOpen(u8 *arg0, s32 arg1) {
-    extern St80026 editWork;
     St80026 *s = &editWork;
     int i;
     s->f0 = 0;
@@ -1457,7 +1454,6 @@ void editOpen(u8 *arg0, s32 arg1) {
 }
 
 void editSelect(s32 arg0) {
-    extern St80026 editWork;
     St80026 *s = &editWork;
     int i;
     if (!(s->flags & 8) && (s->flags & 1) && s->attack >= 0) {
@@ -1480,11 +1476,9 @@ void editSelect(s32 arg0) {
 }
 
 void editClearFlags(s32 arg0) {
-    extern s32 editWork[];
-    editWork[3] &= ~arg0;
+    editWork.flags &= ~arg0;
 }
 
 void editToggleFlags(s32 arg0) {
-    extern s32 editWork[];
-    editWork[3] ^= arg0;
+    editWork.flags ^= arg0;
 }

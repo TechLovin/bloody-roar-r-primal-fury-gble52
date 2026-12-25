@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+extern u8 HSD_PadLibData[0x34];
+
 u8 HSD_PadGetRawQueueCount(void);
 void HSD_PadRenewRawStatus(); /* no parameter list: callers pass different arguments */
 void HSD_PadFlushQueue(s32 arg0);

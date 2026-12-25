@@ -17,7 +17,6 @@ extern s32 mcTextures[];
 extern u16 mcEncodings[2];
 extern u16 mcMemSizes[2];
 extern u32 mcWorkAreas[2];
-extern u8 saveData[];
 extern void *mcBuffer;
 
 typedef struct Ctx2FE4 { s32 state; s32 unk4; s16 sel; s16 pad; } Ctx2FE4;
@@ -1715,7 +1714,7 @@ s32 mcRunSave(s32 arg0) {
     s32 t32;
     s16 t16;
 
-    if ((mcFlags.a & 2) || (arg0 != 0 && *(s32 *)(saveData + 0x20) == 0)) {
+    if ((mcFlags.a & 2) || (arg0 != 0 && saveData.dirty == 0)) {
         return 0;
     }
     mcBuffer = (void *) heapAlloc((Blk **) mainHeap, 0x2000);
@@ -1990,7 +1989,7 @@ s32 mcSaveTask(void *p, u32 arg1) {
     st = arg0->state;
     switch (st) {
     case 0:
-        if ((mcFlags.a & 2) || (arg0->unk4 != 0 && *(s32 *)(saveData + 0x20) == 0)) {
+        if ((mcFlags.a & 2) || (arg0->unk4 != 0 && saveData.dirty == 0)) {
             arg0->state = 0xF1;
         } else {
             mcBuffer = (void *) heapAlloc((Blk **) mainHeap, 0x2000);
@@ -2437,7 +2436,7 @@ s32 mcStepSave(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         if ((u32)mcSaveBuffer != 0) {
             memset((void *)mcSaveBuffer, 0, mcGetSectorSize(0));
             saveDataCollect();
-            memcpy(arg3, saveData, 0x954);
+            memcpy(arg3, &saveData, sizeof(saveData));
             DCStoreRange(arg3, 0x954);
             memcpy((void *)mcSaveBuffer, arg3, mcGetSectorSize(0));
             *(s32 *)(mcSaveBuffer + 0x1FFC) = mcChecksum((u8 *)mcSaveBuffer, mcGetSectorSize(0) - 4);
@@ -2586,7 +2585,7 @@ s32 mcStepSaveAll(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         r = mcSaveAllBuffer + mcGetSectorSize(0) * 2;
         memset((void *)r, 0, mcGetSectorSize(0));
         saveDataCollect();
-        memcpy(arg3, saveData, 0x954);
+        memcpy(arg3, &saveData, sizeof(saveData));
         DCStoreRange(arg3, 0x954);
         memcpy((void *)r, arg3, mcGetSectorSize(0));
         *(s32 *)(r + 0x1FFC) = mcChecksum((u8 *)r, mcGetSectorSize(0) - 4);
@@ -2834,7 +2833,7 @@ s32 mcStepCreate(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         r = mcCreateBuffer + mcGetSectorSize(0) * 2;
         memset((void *)r, 0, mcGetSectorSize(0));
         saveDataCollect();
-        memcpy(arg3, saveData, 0x954);
+        memcpy(arg3, &saveData, sizeof(saveData));
         DCStoreRange(arg3, 0x954);
         memcpy((void *)r, arg3, mcGetSectorSize(0));
         *(s32 *)(r + 0x1FFC) = mcChecksum((u8 *)r, mcGetSectorSize(0) - 4);

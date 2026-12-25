@@ -172,7 +172,6 @@ typedef struct HSD_LObj {
     /* 0x00 */ u8 pad00[0xC];
     /* 0x0C */ struct HSD_LObj *next;
 } HSD_LObj;
-typedef struct St80026 { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 f520; u8 *f524; } St80026;
 /* CARDStat (dolphin/card/CARDStat.h); card.h conflicts with the prototypes in this file */
 typedef struct CardStat98 {
     /* 0x00 */ char fileName[0x20];
@@ -223,7 +222,6 @@ typedef struct CardMenu {
 typedef struct CalendarTime98 { s32 sec, min, hour, mday, mon, year, wday, yday, msec, usec; } CalendarTime98; /* OSCalendarTime */
 /* Byte view for the code below that still uses raw offsets. */
 typedef struct F9AA78 { u8 pad0[8]; s16 x; s16 y; u8 padC[4]; s32 cursor; u8 pad14[0x4C]; s32 flags; s32 player; s32 joint; s32 kind; u8 pad70[4]; f32 vec[4]; void *mtx; } F9AA78;
-extern u8 editWork[];
 void testCamSelect(void) {
     if ((padAll.held & 0x10) && (padAll.pressed & 0x800)) {
         testCamSel += 1;
@@ -4762,7 +4760,7 @@ extern char lbl_801FECCC[4];
 s32 seqEditTask(s32 *arg0, u32 arg1) {
     u8 *g = *(u8 **)((u8 *)&gameWork + 0x668);
     char *b = lbl_80189460;
-    St80026 *s = (St80026 *)&editWork;
+    St80026 *s = &editWork;
     if (arg1 != 0) {
         if (arg1 & 1) {
             *arg0 = 0xF0;
@@ -4780,13 +4778,13 @@ s32 seqEditTask(s32 *arg0, u32 arg1) {
                 editCheckAction();
                 editLeave(1);
                 if (pauseState[0] != 0) {
-                    if (!(s->fC & 2)) {
+                    if (!(s->flags & 2)) {
                         if ((padAll.held & 0x900) == 0x900) {
                             if (padAll.pressed & 0x600) {
                                 fn_80026594();
                             }
                         } else if (padAll.held & 0x800) {
-                            if (s->fC & 0x81) {
+                            if (s->flags & 0x81) {
                                 if (padAll.pressed & 0x200) {
                                     editToggleFlags(0x10);
                                     editClearFlags(0x20);
@@ -4808,26 +4806,26 @@ s32 seqEditTask(s32 *arg0, u32 arg1) {
                         } else if (padAll.pressed & 0x400) {
                             editToggleFlags(0x80);
                         }
-                    } else if ((s->fC & 0x80) && !(s->fC & 1) && (padAll.pressed & 0x800)) {
-                        s->fC = s->fC & ~0x40;
+                    } else if ((s->flags & 0x80) && !(s->flags & 1) && (padAll.pressed & 0x800)) {
+                        s->flags = s->flags & ~0x40;
                     }
                 }
                 dbgMoveTo(0x10, 0x40);
-                dbgPrintf(b + 0xD460, seqEditIndex, s->f10, s->f14);
-                if (s->fC & 0x10) {
+                dbgPrintf(b + 0xD460, seqEditIndex, s->attack, s->action);
+                if (s->flags & 0x10) {
                     dbgPrintf(b + 0xD47C);
-                } else if (s->fC & 0x20) {
+                } else if (s->flags & 0x20) {
                     dbgPrintf(b + 0xD488);
-                } else if (s->fC & 1) {
+                } else if (s->flags & 1) {
                     dbgPrintf(b + 0xD494);
                 }
-                if (s->fC & 0x80) {
+                if (s->flags & 0x80) {
                     dbgPrintf(lbl_801FECC4);
                 }
-                if (s->fC & 2) {
+                if (s->flags & 2) {
                     dbgPrintf(lbl_801FECCC);
                 }
-                if (s->fC & 8) {
+                if (s->flags & 8) {
                     dbgSetColor(0xFF, 0, 0, 0xFF);
                     dbgPrintf(b + 0xD4A0);
                 }

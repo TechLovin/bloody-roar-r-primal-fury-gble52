@@ -27,7 +27,6 @@ extern s32 sndRequestCount;
 extern s32 sndReverbLevel;
 extern void **sndGroupList;
 
-typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
 s32 sndFXStartPara(s32, ...);
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 s32 sndLoadGroup(s32 arg0, s32 arg1) {
@@ -75,15 +74,13 @@ s32 sndLoadGroup(s32 arg0, s32 arg1) {
     return r27;
 }
 
-extern Node161 **audioSounds;
-extern Node161 *audioFreeSounds;
 s32 sndFXCheck(s32);
 void seFreeFinished(void) {
-    Node161 *n = *audioSounds;
+    Node161 *n = audioSounds->next;
     while (n != NULL) {
         Node161 *next = n->next;
         if ((u32)(sndFXCheck(n->id) + 0x10000) == 0xffff) {
-            Node161 **pp = audioSounds;
+            Node161 **pp = &audioSounds->next;
             while (*pp != NULL) {
                 if (*pp == n) {
                     *pp = n->next;
@@ -105,8 +102,8 @@ void sePlayFromModel(s32 arg0) {
         audioFreeSounds = t->next;
         t->id = r;
         t->key = arg0;
-        t->next = *audioSounds;
-        *audioSounds = t;
+        t->next = audioSounds->next;
+        audioSounds->next = t;
     }
 }
 
@@ -555,8 +552,8 @@ s32 sePlay(s32 arg0, s32 arg1) {
             audioFreeSounds = t->next;
             t->id = id;
             t->key = key;
-            t->next = *audioSounds;
-            *audioSounds = t;
+            t->next = audioSounds->next;
+            audioSounds->next = t;
         }
         break;
     case 1:
@@ -566,8 +563,8 @@ s32 sePlay(s32 arg0, s32 arg1) {
             audioFreeSounds = t->next;
             t->id = id;
             t->key = key;
-            t->next = *audioSounds;
-            *audioSounds = t;
+            t->next = audioSounds->next;
+            audioSounds->next = t;
         }
         break;
     case 2:
@@ -577,8 +574,8 @@ s32 sePlay(s32 arg0, s32 arg1) {
             audioFreeSounds = t->next;
             t->id = id;
             t->key = key;
-            t->next = *audioSounds;
-            *audioSounds = t;
+            t->next = audioSounds->next;
+            audioSounds->next = t;
         }
         break;
     case 3:
@@ -588,8 +585,8 @@ s32 sePlay(s32 arg0, s32 arg1) {
             audioFreeSounds = t->next;
             t->id = id;
             t->key = key;
-            t->next = *audioSounds;
-            *audioSounds = t;
+            t->next = audioSounds->next;
+            audioSounds->next = t;
         }
         break;
     }

@@ -16,7 +16,6 @@
 #include "game/eft_main.h"
 #include "string.h"
 #include "sysdolphin/baselib/gobjgxlink.h"
-extern s32 **fxSparkPool;
 
 typedef struct FxSegA {
     u32 flags; u8 pad4[0x28]; f32 unk2C; u8 pad30[8]; f32 **nodes; f32 *unk3C; f32 *lens; s16 count; u8 pad46[4]; s16 unk4A; u8 pad4C[8]; f32 unk54; f32 unk58; f32 unk5C; f32 unk60;

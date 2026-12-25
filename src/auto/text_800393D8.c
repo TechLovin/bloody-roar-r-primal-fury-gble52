@@ -1,5 +1,6 @@
 /* 0x800393D8-0x8003AA6C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8001E430.h"
 #include "auto/text_80006680.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_80010120.h"
@@ -8,7 +9,6 @@
 #include "dolphin/mtx.h"
 #include "auto/text_8000984C.h"
 extern char lbl_8017EBA8[];
-extern u8 saveData[];
 
 typedef struct Fn3999CTgt { char pad0[0x120]; s32 actionFlags; char pad124[0x4]; s32 moveSetFlags; } Fn3999CTgt;
 typedef struct Fn3999CInfo { char pad0[0x30]; f32 f30; } Fn3999CInfo;
@@ -504,7 +504,7 @@ void movePrintMtx(u8 *arg0, s32 unused) {
 extern u16 lbl_8017ED08[8];
 void inputResetConfig(s32 arg0) {
     u16 *s = lbl_8017ED08;
-    u16 *d = (u16 *)saveData;
+    u16 *d = (u16 *)&saveData;
     int j;
     for (j = 0; j < 8; j++) d[0x48A + j] = s[j];
     for (j = 0; j < 8; j++) d[0x492 + j] = s[j];

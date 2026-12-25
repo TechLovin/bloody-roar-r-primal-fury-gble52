@@ -8,7 +8,6 @@
 #include "auto/text_8003DD68.h"
 #include "auto/text_80042844.h"
 #include "auto/text_8000984C.h"
-extern u8 saveData[];
 
 typedef struct { u8 pad[0x88]; u16 buf[16]; s16 head; s16 tail; s16 idle; } InputHist;
 typedef struct { u32 on[16]; u32 off[16]; u32 idle; u32 count; } InputTimer;
@@ -219,7 +218,7 @@ void inputUpdate(void *arg0, int arg1) {
             front = !front;
         }
         if (M2C_FIELD(arg0, s32 *, 0x10) == 0) {
-            pad = inputMapButtons(saveData + (M2C_FIELD(arg0, s32 *, 4) * 0x10) + 0x914, arg1);
+            pad = inputMapButtons((u8 *)&saveData + (M2C_FIELD(arg0, s32 *, 4) * 0x10) + 0x914, arg1);
             if (front != 0) {
                 /* Mirror: swap the left and right bits. */
                 arg1 = pad & ~3;

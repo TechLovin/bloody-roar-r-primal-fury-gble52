@@ -3,7 +3,11 @@
 
 #include "common.h"
 
+typedef struct Node161 { struct Node161 *next; s32 id; u16 key; } Node161;
+
 extern s32 hsdAudioHeap;
+extern Node161 *audioSounds;
+extern Node161 *audioFreeSounds;
 
 void *HSD_AudioMalloc(); /* no parameter list: callers pass different arguments */
 void HSD_AudioFree(void *ptr);

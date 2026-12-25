@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+typedef struct St80026 { s32 f0; s32 f4; s32 chrIndex; s32 flags; s32 attack; s32 action; s32 keyCount; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 wait; u8 *f524; } St80026;
+
 /* The stage data of a fight, as far as the collision code reads it. */
 typedef struct GStStage {
     u8 pad0[0x48];
@@ -89,6 +91,7 @@ typedef struct GSt {
 } GSt;
 
 extern GSt gameWork;
+extern St80026 editWork;
 
 void gameInit(s32 arg0);
 void gameApplyOptions(u8 *arg0);

@@ -19,7 +19,6 @@
 #include "sysdolphin/baselib/jobj.h"
 
 
-extern char btlHitWork[];
 
 extern s32 shardTask();
 typedef struct {
@@ -169,8 +168,8 @@ s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type) {
     partNo = param->partNo;
     HSD_JObjClearFlagsAll(work->model->root, 0x10);
     work->num = work->model->num;
-    colSetLink((F7NodeA *)work->node, (F7ListA *)(btlHitWork + 0x18));
-    colSetUnlink((G16 *) work->node, (O16 *) (btlHitWork + 0x18));
+    colSetLink((F7NodeA *)work->node, (F7ListA *)&btlHitWork[1]);
+    colSetUnlink((G16 *) work->node, (O16 *) &btlHitWork[1]);
     work->hitFlags = 0x2004;
     work->hitCount = 0x20;
     work->entries = work->entryBuf;
@@ -309,7 +308,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                 bone = part->bone;
                 if (bone != NULL) {
                     HSD_JObjClearFlags((Nd *) bone, 0x10);
-                    if (work->frame > 2 && colTestShape((char *)work->node, n, 4, 0, (LstHead *)(btlHitWork + 0x18)) != NULL) {
+                    if (work->frame > 2 && colTestShape((char *)work->node, n, 4, 0, (LstHead *)&btlHitWork[1]) != NULL) {
                         ShardHit *hit;
                         ShardEntry *entry;
                         s32 k;
@@ -322,7 +321,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                             }
                         }
                         if (!isLandingHit(flags)) {
-                            colSumPush((LstHead *)(btlHitWork + 0x18));
+                            colSumPush((LstHead *)&btlHitWork[1]);
                             PSMTXInverse((f32 (*)[4]) (first + 0x44), mtx);
                             normalizeVec(&dir, (ShardVec *)((u8 *)&sysWork + 0xF60));
                             PSMTXMultVecSR(mtx, (Vec *) ((u8 *)&sysWork + 0xF60), (Vec *) &push);
@@ -498,8 +497,8 @@ s32 stageBreakCreate(char *arg0, s32 *arg1, f32 *arg2) {
     work->model = arg1;
     *arg1 |= 0x20;
     work->num = *(s32 *)((char *)work->model + 0x34);
-    colSetLink((F7NodeA *)work->node, (F7ListA *)(btlHitWork + 0x18));
-    colSetUnlink((G16 *) work->node, (O16 *) (btlHitWork + 0x18));
+    colSetLink((F7NodeA *)work->node, (F7ListA *)&btlHitWork[1]);
+    colSetUnlink((G16 *) work->node, (O16 *) &btlHitWork[1]);
     work->hitFlags = 0x2004;
     work->hitCount = 0x20;
     work->entries = work->entryBuf;
@@ -615,7 +614,7 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
                     HSD_JObjClearFlags((Nd *) bone, 0x10);
                     if (*(u32 *)work->owner & 0x10) {
                         if (work->frame > 30) {
-                            if (colTestShape((char *)work->node, n, 4, 0, (LstHead *)(btlHitWork + 0x18)) != NULL) {
+                            if (colTestShape((char *)work->node, n, 4, 0, (LstHead *)&btlHitWork[1]) != NULL) {
                                 if (n == 0) {
                                     sndRequest(0x300, 0x403, 0x7F00, 0);
                                 }
@@ -623,7 +622,7 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
                                 if (work->bounces[n] < 3) {
                                     active = 1;
                                 }
-                                colSumPush((LstHead *)(btlHitWork + 0x18));
+                                colSumPush((LstHead *)&btlHitWork[1]);
                                 addVec(&part->pos, (ShardVec *)((u8 *)&sysWork + 0xF60));
                                 work->vel[n].y = 0.6f * -work->vel[n].y;
                                 work->rotX[n] = -work->rotX[n];

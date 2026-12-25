@@ -1,5 +1,6 @@
 /* 0x800B3848-0x800BBB4C. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80010120.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80006680.h"
 #include "auto/text_800B083C.h"
@@ -12,7 +13,6 @@
 #include "auto/text_8000709C.h"
 #include "auto/text_80016DE4.h"
 #include "game/ochi_put.h"
-extern char btlHitWork[];
 extern char lbl_801FED58;
 extern char lbl_801FED60;
 extern f32 boneGroundY;
@@ -123,8 +123,6 @@ static inline f32 limitCmdRot(f32 a, BoneCmd *cmd) {
 #define randRangeInt(lo, hi) ((lo) + ((hi) - (lo)) * (u16)HSD_Rand() / 65536)
 
 typedef struct Chan80 { s32 a; s32 b; char pad[0x78]; } Chan80;
-typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
-typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 flags; void *dobj; u8 pad1C[0x68]; void *id; } EObj;
 
 void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
     extern void *camGetCObj(s32); /* used differently here than in its header */
@@ -1932,7 +1930,7 @@ void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     if (*(u32 *)(arg0 + 0x104) != 0 && (*(u32 *)(arg1 + 4) & 0x40000000)) {
         flags = *(u32 *)(boneChr + 0x120);
         if ((flags & 0x30000) == 0 || (flags & 0x08000000)) {
-            q = btlHitWork + 0xA8;
+            q = (char *)&btlHitWork[7];
             p = (s16 *)(arg1 + 6);
             found = 0;
             for (i = 3; i < 8; i++, p++) {
@@ -2801,7 +2799,7 @@ s32 boneCreateShapes(BoneModel *model, G16800B3848 **out, SrcEnt *src, u32 flags
             count++;
         }
         if (count != 0) {
-            set = (G16800B3848 *) (colSetCreate(count, (O16 *)(btlHitWork + 0xA8)));
+            set = (G16800B3848 *) (colSetCreate(count, (O16 *)&btlHitWork[7]));
             if (flags & 0x10000) {
                 set->unk2C |= 0x40000000;
             }
@@ -2915,11 +2913,11 @@ void boneAlloc(char *arg0) {
 void boneFree(u8 *arg0) {
     if (*(void **)(arg0 + 0x100) != NULL) {
         if (*(void **)(arg0 + 0x104) != NULL) {
-            colSetFree(*(void **)(arg0 + 0x104), (O16 *) (btlHitWork + 0xA8));
+            colSetFree(*(void **)(arg0 + 0x104), (O16 *) &btlHitWork[7]);
             *(void **)(arg0 + 0x104) = NULL;
         }
         if (*(void **)(arg0 + 0x108) != NULL) {
-            colSetFree(*(void **)(arg0 + 0x108), (O16 *) (btlHitWork + 0xA8));
+            colSetFree(*(void **)(arg0 + 0x108), (O16 *) &btlHitWork[7]);
             *(void **)(arg0 + 0x108) = NULL;
         }
         heapFree((Blk **) mainHeap, *(void **)(arg0 + 0x100));

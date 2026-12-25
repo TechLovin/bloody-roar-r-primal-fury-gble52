@@ -19,7 +19,6 @@
 #include "dolphin/mtx.h"
 #include "auto/text_8000984C.h"
 #include "auto/text_80016DE4.h"
-extern char btlHitWork[];
 
 typedef struct HitTimer { u8 pad0[0x60]; s32 active; s32 time; s32 unk68; } HitTimer;
 
@@ -537,7 +536,7 @@ s32 hitTest(u8 *arg0, u8 *arg1, f32 *arg2) {
             continue;
         }
         if (e->flags & 0x1000) {
-            if (colTestShape((char *)set, i, 0x1000, 0, (LstHead *)(btlHitWork + 0x18))) {
+            if (colTestShape((char *)set, i, 0x1000, 0, (LstHead *)&btlHitWork[1])) {
                 ((HitTimer *)&sysWork)->active = 1;
                 ((HitTimer *)&sysWork)->time = *(s32 *)(arg0 + 0x81C) / 20;
                 ((HitTimer *)&sysWork)->unk68 = 1;
@@ -1171,7 +1170,7 @@ static inline void BtlVec_NormalizeTo(BtlVec *src, BtlVec *dst) {
 /* Clears a body part's hit flag and looks its hits up again. */
 static inline void *Btl_FindHits(u8 *p, s32 part, s32 mask) {
     *(u32 *)(*(u8 **)(*(u8 **)(p + 0x150) + 0x3C) + (part << 6)) &= ~1;
-    return colTestShape(*(char **)(p + 0x150), part, mask, 0, (LstHead *)(btlHitWork + 0x18));
+    return colTestShape(*(char **)(p + 0x150), part, mask, 0, (LstHead *)&btlHitWork[1]);
 }
 
 /* Btl_FindHits, with the work area that holds the hit list as an argument. */
@@ -1516,7 +1515,7 @@ s32 wallPush(void *arg, f32 *v) {
         Btl_SetStageHitMasks(2, 3);
     }
     if (Btl_FindHits(p, 4, 2) != NULL) {
-        colSumPush((LstHead *)(btlHitWork + 0x18));
+        colSumPush((LstHead *)&btlHitWork[1]);
         info = (BtlHitInfo *)&sysWork;
         if (!(Btl_Abs(info->hitDir.x) < BTL_VEC_EPSILON) || !(Btl_Abs(info->hitDir.z) < BTL_VEC_EPSILON)) {
             *(u32 *)(p + 0x134) |= 2;
@@ -1585,7 +1584,7 @@ s32 wallPush(void *arg, f32 *v) {
         info = (BtlHitInfo *)&sysWork;
         hitDir = &info->hitDir;
         if (Btl_FindHits(p, part, 2) != NULL) {
-            colSumPush((LstHead *)(btlHitWork + 0x18));
+            colSumPush((LstHead *)&btlHitWork[1]);
             info->hitDir.y = 0.0f;
             if (!(__fabs(hitDir->x) < BTL_VEC_EPSILON) || !(__fabs(info->hitDir.z) < BTL_VEC_EPSILON)) {
                 len = PSVECMag((Vec *) hitDir);
@@ -1870,13 +1869,13 @@ void chrDrawCollision(u8 *arg0) {
     if (mode == 3) var_r31 = dbgOptions[0x11];
     if (mode == 0) {
         if (dbgOptions[0x18] & 1) {
-            colListDraw(2, 0, 0x408080C8, (LstHead *)(btlHitWork + 0x18));
+            colListDraw(2, 0, 0x408080C8, (LstHead *)&btlHitWork[1]);
         }
         if (dbgOptions[0x18] & 2) {
-            colListDraw(0x1000, 0, 0x808040C8, (LstHead *)(btlHitWork + 0x18));
+            colListDraw(0x1000, 0, 0x808040C8, (LstHead *)&btlHitWork[1]);
         }
         if (dbgOptions[0x18] & 4) {
-            colListDraw(4, 0, 0x808080C8, (LstHead *)(btlHitWork + 0x18));
+            colListDraw(4, 0, 0x808080C8, (LstHead *)&btlHitWork[1]);
         }
     }
     if (var_r31 != 0) {

@@ -7,11 +7,6 @@
 #include "dolphin/gx.h"
 #include "dolphin/mtx.h"
 #include "auto/text_80006680.h"
-extern s32 fxAnimPool;
-extern s32 fxHitPool;
-extern s32 fxModelPool;
-extern s32 fxScriptPool;
-extern s32 fxSparkPool;
 
 s32 poolCreate(s32 arg0, s32 arg1);
 void fxPoolInit(void) {
@@ -26,13 +21,13 @@ void fxPoolInit(void) {
     fxBoltTaskPool = taskPoolCreate(0x28, 0x90);
     fxBoltEntryPool = poolCreate(0x320, 0x18);
     fxBoltPool = poolCreate(0x12C, 0x70);
-    fxSparkPool = poolCreate(0x78, 0x44);
-    fxScriptPool = poolCreate(0x8C, 0x70);
-    fxModelPool = poolCreate(0x8C, 0x10);
+    fxSparkPool = (s32 **) poolCreate(0x78, 0x44);
+    fxScriptPool = (s32 **) poolCreate(0x8C, 0x70);
+    fxModelPool = (s32 **) poolCreate(0x8C, 0x10);
     fxOpModelPool = poolCreate(0x78, 0xA4);
-    fxAnimPool = poolCreate(0x190, 0x48);
+    fxAnimPool = (s32 **) poolCreate(0x190, 0x48);
     parFollowPool = poolCreate(4, 0x14);
-    fxHitPool = poolCreate(0x20, 0x40);
+    fxHitPool = (s32 **) poolCreate(0x20, 0x40);
 }
 
 void fxPoolFree(void) {

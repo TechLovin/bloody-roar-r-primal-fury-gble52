@@ -886,7 +886,6 @@ u32 *scrOpStage(void *a0, u8 *a1, u32 *p) {
     return p;
 }
 
-extern u8 btlHitWork[];
 
 #define PLAY_VOICE(chr, id, delay) \
     if (((id) & 0xF00) == 0x200) { \
@@ -1913,7 +1912,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             case 1:
                 if (!(chr->stateFlags & 0x80000)) {
                     *chr->effect->flags &= ~1;
-                    if (colTestShape((char *) chr->effect, 0, 0x1000, 0, (LstHead *) (btlHitWork + 0x18)) != NULL) {
+                    if (colTestShape((char *) chr->effect, 0, 0x1000, 0, (LstHead *) &btlHitWork[1]) != NULL) {
                         sysWork.msgArg0 = 1;
                         sysWork.msgArg1 = chr->weight / 50;
                         sysWork.msgArg2 = 2;

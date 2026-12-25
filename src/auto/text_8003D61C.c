@@ -19,9 +19,7 @@
 #include "auto/text_8000984C.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_80016DE4.h"
-extern char btlHitWork[];
 
-typedef struct D8A4_List { u8 pad0[0x18]; } D8A4_List;
 void chrDebugPrint(void *arg0) {
     s32 *p = arg0;
     u32 v = 0;
@@ -119,18 +117,18 @@ void chrFree(D8A4_Work *obj) {
             heapFree((Blk **) mainHeap, obj->parts[i].formData);
         }
         if (obj->parts[i].hitSetA != 0) {
-            colSetFree((G16 *) obj->parts[i].hitSetA, (O16 *) ((u8 *)&((D8A4_List *)btlHitWork)[2]));
+            colSetFree((G16 *) obj->parts[i].hitSetA, (O16 *) &btlHitWork[2]);
         }
         if (obj->parts[i].hitSetB != 0) {
-            colSetFree((G16 *) obj->parts[i].hitSetB, (O16 *) ((u8 *)&((D8A4_List *)btlHitWork)[2]));
+            colSetFree((G16 *) obj->parts[i].hitSetB, (O16 *) &btlHitWork[2]);
         }
         if (obj->parts[i].bodySet != 0) {
-            colSetFree((G16 *) obj->parts[i].bodySet, (O16 *) ((u8 *)&((D8A4_List *)btlHitWork)[0]));
+            colSetFree((G16 *) obj->parts[i].bodySet, (O16 *) &btlHitWork[0]);
         }
     }
     fn_80034204(obj);
     if (obj->hitSetA != 0) {
-        colSetFree((G16 *) obj->hitSetA, (O16 *) ((u8 *)&((D8A4_List *)btlHitWork)[2]));
+        colSetFree((G16 *) obj->hitSetA, (O16 *) &btlHitWork[2]);
     }
     if (obj->unk2C != 0) {
         obj->unk2C->unk28 = 0;

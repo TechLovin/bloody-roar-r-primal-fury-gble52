@@ -62,6 +62,8 @@ typedef struct SysWork {
 extern PadInput padAll;
 extern PadInput padStates[4];
 extern SysWork sysWork;
+extern u8 videoConfig[];
+extern u8 padConfig[0x20];
 
 typedef struct ObjA3 {
     u8 pad0[2];

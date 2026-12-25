@@ -24,7 +24,6 @@
 #include "dolphin/os.h"
 #include "auto/text_80013F24.h"
 
-extern char btlHitWork[];
 extern s32 attractMovieToggle;
 void main(void) {
     extern s32 fxViewRun(); /* used differently here than in its header */

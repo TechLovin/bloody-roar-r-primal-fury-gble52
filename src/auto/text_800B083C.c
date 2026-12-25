@@ -1,5 +1,6 @@
 /* 0x800B083C-0x800B3848. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8001E430.h"
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
@@ -22,7 +23,6 @@ extern s32 jobjCountDObjs;
 extern s32 jobjCountJoints;
 extern s32 jobjCountMObjs;
 extern s32 jobjFindDepth;
-extern u8 saveData[];
 extern void *jobjFindNthResult;
 
 
@@ -1439,7 +1439,7 @@ u32 inputMapMirror(BufState *s, char *arg1, s32 arg2) {
         } else {
             neg = 1;
         }
-        ret = inputMapButtons(saveData + *(s32 *)((char *)s + 4) * 16 + 0x914, arg2);
+        ret = inputMapButtons((u8 *)&saveData + *(s32 *)((char *)s + 4) * 16 + 0x914, arg2);
         if (neg != 0) {
             arg2 = ret & ~3;
             if (ret & 2) arg2 |= 1;

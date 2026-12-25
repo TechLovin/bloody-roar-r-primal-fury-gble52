@@ -26,6 +26,11 @@ extern s32 fxTrailClawTaskPool;
 extern s32 fxTrailMultiTaskPool;
 extern s32 fxTrailTaskPool;
 extern s32 fxTaskPool;
+extern s32 **fxModelPool;
+extern s32 **fxScriptPool;
+extern s32 **fxHitPool;
+extern s32 **fxAnimPool;
+extern s32 **fxSparkPool;
 
 void fxPoolInit(void);
 void fxPoolFree(void);

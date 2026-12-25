@@ -1,5 +1,6 @@
 /* 0x8003DD68-0x800415EC. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8001E430.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_80013C70.h"
 #include "auto/text_80022F58.h"
@@ -15,7 +16,6 @@
 extern s32 rankingCount;
 extern s32 rankingFirst;
 extern u16 *replayBuffers[2];
-extern u8 saveData[];
 
 typedef struct E800410A0 { s16 w[6]; } E800410A0;
 typedef struct C800410A0 { u8 pad0[0x10]; s16 f10; u8 pad1[0x22]; s16 idx; u8 pad2[0x18]; s32 f50; u8 pad3[0x58]; E800410A0 e[1]; } C800410A0;
@@ -144,10 +144,10 @@ void rankingInitTable(void *arg0, s32 arg1) {
 void rankingInit(s32 arg0) {
     rankingCount = 0xA;
     rankingFirst = 0;
-    rankingInitTable(saveData + 0xEC, 0);
-    rankingInitTable(saveData + 0x204, 1);
-    rankingInitTable(saveData + 0x31C, 0);
-    rankingInitTable(saveData + 0x434, 0);
+    rankingInitTable((u8 *)&saveData + 0xEC, 0);
+    rankingInitTable((u8 *)&saveData + 0x204, 1);
+    rankingInitTable((u8 *)&saveData + 0x31C, 0);
+    rankingInitTable((u8 *)&saveData + 0x434, 0);
 }
 
 s32 rankingFind(void *a0, s32 arg1) {
@@ -164,7 +164,7 @@ s32 rankingFind(void *a0, s32 arg1) {
         end = rankingFirst;
         i = end;
         end = rankingCount + end;
-        e = (E *)(saveData + 0xEC);
+        e = (E *)((u8 *)&saveData + 0xEC);
         for (; i < end; i++) {
             if (*(u32 *)(arg0 + 0x58) <= (u32)e[i].w[3]) return i;
         }
@@ -172,7 +172,7 @@ s32 rankingFind(void *a0, s32 arg1) {
     case 1:
         i = rankingFirst;
         end = rankingCount + rankingFirst;
-        e = (E *)(saveData + 0x204);
+        e = (E *)((u8 *)&saveData + 0x204);
         for (; i < end; i++) {
             if (*(s32 *)(arg0 + 0x3C) >= e[i].w[4]) return i;
         }
@@ -180,7 +180,7 @@ s32 rankingFind(void *a0, s32 arg1) {
     case 2:
         i = rankingFirst;
         end = rankingCount + rankingFirst;
-        e = (E *)(saveData + 0x434);
+        e = (E *)((u8 *)&saveData + 0x434);
         for (; i < end; i++) {
             if (*(s32 *)(arg0 + 0x48) >= e[i].w[5]) return i;
         }
@@ -188,7 +188,7 @@ s32 rankingFind(void *a0, s32 arg1) {
     case 3:
         i = rankingFirst;
         end = rankingCount + rankingFirst;
-        e = (E *)(saveData + 0x31C);
+        e = (E *)((u8 *)&saveData + 0x31C);
         for (; i < end; i++) {
             if (*(u32 *)(arg0 + 0x58) <= (u32)e[i].w[3]) return i;
         }
@@ -206,10 +206,10 @@ void rankingInsert(s32 idx, u8 *a, u8 *b, s32 kind) {
     s32 n;
     s32 i;
     switch (kind) {
-    case 0: base = (Ent1C *)(saveData + 0xEC); break;
-    case 1: base = (Ent1C *)(saveData + 0x204); break;
-    case 2: base = (Ent1C *)(saveData + 0x434); break;
-    case 3: base = (Ent1C *)(saveData + 0x31C); break;
+    case 0: base = (Ent1C *)((u8 *)&saveData + 0xEC); break;
+    case 1: base = (Ent1C *)((u8 *)&saveData + 0x204); break;
+    case 2: base = (Ent1C *)((u8 *)&saveData + 0x434); break;
+    case 3: base = (Ent1C *)((u8 *)&saveData + 0x31C); break;
     }
     e = base + idx;
     n = rankingCount + rankingFirst;
@@ -238,16 +238,16 @@ void *rankingGetEntry(s32 arg0, s32 arg1) {
     u8 *p = (u8 *)arg1;
     switch (arg1) {
     case 0:
-        p = saveData + 0xEC;
+        p = (u8 *)&saveData + 0xEC;
         break;
     case 1:
-        p = saveData + 0x204;
+        p = (u8 *)&saveData + 0x204;
         break;
     case 2:
-        p = saveData + 0x434;
+        p = (u8 *)&saveData + 0x434;
         break;
     case 3:
-        p = saveData + 0x31C;
+        p = (u8 *)&saveData + 0x31C;
         break;
     }
     return p + arg0 * 0x1C;

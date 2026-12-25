@@ -23,7 +23,6 @@ extern f32 lbl_80200424;
 extern s32 editFoundIndex;
 
 typedef struct Ent80026 { u8 pad0[0x12C]; s32 attackFlags; u8 pad130[0xEC]; s32 action; u8 pad220[0x10]; s32 attack; } Ent80026;
-typedef struct St80026 { s32 f0; s32 f4; s32 chrIndex; s32 flags; s32 attack; s32 action; s32 keyCount; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 wait; u8 *f524; } St80026;
 
 static inline s32 chk80029284(St80026 *s, u32 *in10) {
     s32 r;
@@ -188,7 +187,6 @@ static inline void packHalves2(u32 *entry, s32 *v) {
     entry[0] = (v[0] << 16) | (u16)v[1];
 }
 
-extern St80026 editWork;
 s32 editAddKey(u32 arg0) {
     EditState *s = &editState;
     u32 v;

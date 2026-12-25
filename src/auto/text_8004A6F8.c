@@ -31,7 +31,6 @@ extern char lbl_801FE2A4[8];
 extern s16 dbgSelectVoices[];
 extern s32 dbgSelectStage;
 extern u8 lbl_801801E8[];
-extern u8 videoConfig[];
 
 
 #define Q32(p, o) (*(s32 *)((u8 *)(p) + (o)))

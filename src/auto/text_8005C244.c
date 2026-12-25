@@ -1,5 +1,6 @@
 /* 0x8005C244-0x8006BEF8. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_8001E430.h"
 #include "auto/text_80022F58.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_8000984C.h"
@@ -21,7 +22,6 @@ extern s16 menuWork[];
 extern s16 moviePlayerSel;
 extern s32 menuBarAlpha[];
 extern s32 menuTextAlpha[];
-extern u8 saveData[];
 
 typedef struct O65 { u8 pad0[4]; u32 flags; u32 animFlags; u8 pad0C[0x18]; s32 posTime; s32 colorTime; u8 pad2C[0x10]; s32 sizeTime; s32 uvTime; u8 pad44[8]; s32 x; s32 destX; s32 y; s32 destY; s32 color; s32 destColor; s32 w; s32 destW; s32 h; s32 destH; u8 pad74[0x40]; f32 destU0; f32 destV0; f32 destU1; f32 destV1; f32 destU2; f32 destV2; f32 destU3; f32 destV3; u8 padD4[8]; char *text; u8 padE0[9]; u8 image; } O65;
 /* per-character record: wins[n] counts the wins against character n */
@@ -811,14 +811,14 @@ s32 menuLoadPage(u32 arg0) {
     case 2:
         rows = ((PadCfg *)rt)->rows;
         for (i = 0; i < 4; i++) {
-            rows[i].v[1] = optConvertButton(0, ((PadSave2D *)saveData)->maps[i][0]);
-            rows[i].v[0] = optConvertButton(0, ((PadSave2D *)saveData)->maps[i][1]);
-            rows[i].v[2] = optConvertButton(0, ((PadSave2D *)saveData)->maps[i][2]);
-            rows[i].v[3] = optConvertButton(0, ((PadSave2D *)saveData)->maps[i][3]);
-            rows[i].v[4] = optConvertButton(0, ((PadSave2D *)saveData)->maps[i][4]);
-            rows[i].v[5] = optConvertButton(0, ((PadSave2D *)saveData)->maps[i][5]);
-            rows[i].v[6] = optConvertButton(0, ((PadSave2D *)saveData)->maps[i][6]);
-            rows[i].v[7] = optConvertButton(0, ((PadSave2D *)saveData)->maps[i][7]);
+            rows[i].v[1] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][0]);
+            rows[i].v[0] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][1]);
+            rows[i].v[2] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][2]);
+            rows[i].v[3] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][3]);
+            rows[i].v[4] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][4]);
+            rows[i].v[5] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][5]);
+            rows[i].v[6] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][6]);
+            rows[i].v[7] = optConvertButton(0, ((PadSave2D *)&saveData)->maps[i][7]);
             rows[i].v[8] = optionData[0x24 + i];
         }
         break;
@@ -907,14 +907,14 @@ s32 menuStorePage(s32 arg0) {
         break;
     case 2:
         for (i = 0; i < 4; i++) {
-            ((PadSave *)saveData)->maps[i].v[0] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[1]);
-            ((PadSave *)saveData)->maps[i].v[1] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[0]);
-            ((PadSave *)saveData)->maps[i].v[2] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[2]);
-            ((PadSave *)saveData)->maps[i].v[3] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[3]);
-            ((PadSave *)saveData)->maps[i].v[4] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[4]);
-            ((PadSave *)saveData)->maps[i].v[5] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[5]);
-            ((PadSave *)saveData)->maps[i].v[6] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[6]);
-            ((PadSave *)saveData)->maps[i].v[7] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[7]);
+            ((PadSave *)&saveData)->maps[i].v[0] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[1]);
+            ((PadSave *)&saveData)->maps[i].v[1] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[0]);
+            ((PadSave *)&saveData)->maps[i].v[2] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[2]);
+            ((PadSave *)&saveData)->maps[i].v[3] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[3]);
+            ((PadSave *)&saveData)->maps[i].v[4] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[4]);
+            ((PadSave *)&saveData)->maps[i].v[5] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[5]);
+            ((PadSave *)&saveData)->maps[i].v[6] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[6]);
+            ((PadSave *)&saveData)->maps[i].v[7] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[7]);
             optionData[0x24 + i] = ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[8];
         }
         break;
@@ -2130,9 +2130,9 @@ s32 optionsUpdateMain(u8 *arg0, void *arg1) {
             if (*(s16 *)((u8 *)optionData + 0x1c) != 0) {
                 if (menuIsChanged() != 0) {
                     menuStorePage(5);
-                    *(s32 *)((u8 *)saveData + 0x20) = 1;
+                    saveData.dirty = 1;
                 }
-                if (*(s32 *)((u8 *)saveData + 0x20) != 0) {
+                if (saveData.dirty != 0) {
                     bgmStop();
                     *(u32 *)(p + 0x130) |= 8;
                     mcRunSave(1);
@@ -2718,7 +2718,7 @@ s32 statsShowMatrix(u8 *arg0, s32 arg1) {
     u32 flags;
 
     for (i = 0; i < 18; i++) {
-        memcpy(&rec[i], saveData + 0x54C + i * 0x32, 0x32);
+        memcpy(&rec[i], &saveData.entries[i], 0x32);
     }
     swapRecords(rec, 11, 12);
     swapRecords(rec, 14, 15);
@@ -2857,7 +2857,7 @@ s32 statsShowOverall(u8 *arg0) {
     int n, tmp, total, use, win, ko, div;
 
     for (i = 0; i < 18; i++) {
-        memcpy(&rec[i], saveData + 0x54C + i * 0x32, 0x32);
+        memcpy(&rec[i], &saveData.entries[i], 0x32);
     }
     swapRecords(rec, 11, 12);
     swapRecords(rec, 14, 15);
@@ -2965,7 +2965,7 @@ s32 statsShowVersus(u8 *arg0, s32 arg1) {
     f32 w;
 
     for (i = 0; i < 18; i++) {
-        memcpy(&rec[i], saveData + 0x54C + i * 0x32, 0x32);
+        memcpy(&rec[i], &saveData.entries[i], 0x32);
     }
     swapRecords(rec, 11, 12);
     swapRecords(rec, 14, 15);
@@ -3447,7 +3447,7 @@ s32 optionsUpdateCard(u8 *arg0, void *arg1) {
         case 3:
             if (menuIsChanged() != 0) {
                 menuStorePage(5);
-                *(s32 *)(saveData + 0x20) = 1;
+                saveData.dirty = 1;
             }
             mcStartSave(0);
             loadOptions();

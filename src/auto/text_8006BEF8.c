@@ -48,7 +48,6 @@ typedef struct Obj6C { s32 size, threadCount, globalCount, localCount; void *thr
 typedef struct Obj6D { s32 state; s32 arg; Obj6C ctx; } Obj6D;
 extern void scrInit(Obj6D *, s32, s32, s32);
 extern s32 scrTask();
-extern u8 videoConfig[];
 s32 unlockRun(s32 unused0) {
     u8 *gp = (u8 *)&gameWork;
     char *str = 0;
