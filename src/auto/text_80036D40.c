@@ -290,7 +290,7 @@ s32 dbgGameMenu(Fn37358Obj *arg0, u32 arg1) {
         arg0->state = arg0->state + 1;
     case 0xF1:
         arg0->state = -1;
-        sysWork.unk5C = arg0->f24;
+        sysWork.menuResult = arg0->f24;
         sysWork.result = -1;
         break;
     }
@@ -592,7 +592,7 @@ s32 dbgViewerMenu(u8 *arg0, u32 arg1) {
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
     case 0xF1:
         *(s32 *)(arg0 + 0x1C) = -1;
-        sysWork.unk5C = *(s32 *)(arg0 + 0x24);
+        sysWork.menuResult = *(s32 *)(arg0 + 0x24);
         sysWork.result = -1;
         break;
     }
@@ -777,7 +777,7 @@ s32 dbgPadMenu(Obj38B48 *arg0, u32 arg1) {
         arg0->state += 1;
     case 0xF1:
         arg0->state = -1;
-        sysWork.unk5C = arg0->f24;
+        sysWork.menuResult = arg0->f24;
         sysWork.result = -1;
         break;
     }

@@ -69,13 +69,13 @@ extern char lbl_801FE54C;
 void F_SetMode(s32 arg0);
 
 static inline void setCountry(s32 country) {
-    sysWork.unk1364 = country;
+    sysWork.country = country;
     optionsInit((Fn8005AB14Obj *) optionData);
     optionsApply((u8 *) optionData);
 }
 
 static inline void setLanguage(s32 language) {
-    sysWork.unk1368 = language;
+    sysWork.language = language;
 }
 
 static inline void dispCalendarTime(void) {
@@ -95,7 +95,7 @@ s32 dbgStartMenuItem(u8 *arg0, u16 arg1) {
         break;
     case 1:
         menuAdjustValue(&menu->sysMode, 0, 10, 1);
-        sysWork.unk44 = menu->sysMode;
+        sysWork.sysMode = menu->sysMode;
         break;
     case 0x101:
         dbgPrintf("SYS MODE  ");
@@ -458,7 +458,7 @@ s32 demoTask(s32 *p, u32 arg1) {
         if (!(*(u32 *)&gameWork & 0x81)) {
             p[3]++;
             if (p[3] > 0x1E && (padAll.pressed & 0x1000)) {
-                sysWork.unk44 = 3;
+                sysWork.sysMode = 3;
                 fadeFromTo(0, 0.0f, 255.0f, 6.0f);
                 fadeFromTo(1, 0.0f, 0.0f, 0.0f);
                 fadeSetHold(0);
@@ -495,8 +495,8 @@ s32 demoTask(s32 *p, u32 arg1) {
         p[0] = 0xF1;
         break;
     case 0xF1:
-        if (sysWork.unk44 != 3) {
-            sysWork.unk44 = 1;
+        if (sysWork.sysMode != 3) {
+            sysWork.sysMode = 1;
         }
         sysWork.result = -1;
         taskDelete(p);

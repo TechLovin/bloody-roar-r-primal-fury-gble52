@@ -1814,8 +1814,8 @@ void fxSendClear(void) {
 }
 
 void fxSendBeastEnd(Chr *arg0, s32 unused1) {
-    *(void **)((u8 *)&sysWork + 0x860) = arg0;
-    *(s32 *)((u8 *)&sysWork + 0x864) = modelGetMappedJointMtx(arg0->motion, arg0->model, 5);
+    sysWork.msgPtrs[0] = arg0;
+    sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(arg0->motion, arg0->model, 5);
     sysWork.msgTarget = 0;
     sysWork.msg = 0x10;
     taskSendList(0x10, 0x800, 1);

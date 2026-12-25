@@ -31,7 +31,7 @@ void spAtkUpdate(Chr *p, int arg1) {
 
     for (i = 0; i < 48; i++, s++, e++) {
         if (e->flags == 0) break;
-        if ((e->flags & 0x100000) && sysWork.unk1364 == 0) continue;
+        if ((e->flags & 0x100000) && sysWork.country == 0) continue;
     retry:
         idx = s->step - 1;
         if (idx < 0) idx = 0;

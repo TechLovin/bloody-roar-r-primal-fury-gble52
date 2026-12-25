@@ -56,9 +56,9 @@ void padInit(void) {
 }
 
 void padRetraceCallback(s32 unused0) {
-    s32 v = sysWork.unk30;
-    sysWork.unk30 = v + 1;
-    HSD_PadRenewRawStatus(v, (u8 *)&sysWork);
+    s32 v = sysWork.retraceCount;
+    sysWork.retraceCount = v + 1;
+    HSD_PadRenewRawStatus(v, &sysWork);
 }
 
 extern u8 padQueue[];
@@ -344,12 +344,12 @@ static inline void clearPad(PadInput *pad) {
 }
 
 void padUpdate(void) {
-    u8 *sys = (u8 *)&sysWork;
+    SysWork *sys = &sysWork;
     PadInput *pad;
     PadStatus *status;
     s32 i;
 
-    (*(s32 *)(sys + 0x34))++;
+    (sys->frame)++;
     sndRequestRun();
     dbgTextReset();
     HSD_PadRenewMasterStatus();
@@ -392,7 +392,7 @@ void padUpdate(void) {
                 if ((pad->held & 0x1600) == 0x1600) {
                     pad->resetTimer++;
                     if (pad->resetTimer > 30) {
-                        *(u32 *)(sys + 0x1370) |= 0x10;
+                        sys->flags |= 0x10;
                     }
                 } else {
                     pad->resetTimer = 0;
@@ -731,20 +731,21 @@ void dbgPrintOnOff(s32 unused, s32 a) {
 }
 
 void sysClearState(void) {
-    u8 *p = sysWork.identityMtx;
-    memset(p, 0, 0x1374);
-    memset(p + 0x1374, 0, 0x40);
-    PSMTXIdentity((f32 (*)[4]) p);
-    *(s32 *)(p + 0x1360) = 0;
-    *(s32 *)(p + 0x1364) = 1;
-    *(s32 *)(p + 0x1368) = 1;
-    *(s32 *)(p + 0x136C) = 0;
-    *(s32 *)(p + 0x1370) = 0;
-    *(s32 *)(p + 0x1374) = 4;
-    *(s32 *)(p + 0x1378) = 1;
-    *(s32 *)(p + 0x137C) = 0;
-    *(s32 *)(p + 0x13A8) = 0;
-    *(s32 *)(p + 0x13AC) = 0;
+    SysWork *p = &sysWork;
+    memset(p, 0, sizeof(SysWork));
+    /* videoConfig, which follows sysWork */
+    memset((u8 *)(p + 1), 0, 0x40);
+    PSMTXIdentity(p->identityMtx);
+    p->unk1360 = 0;
+    p->country = 1;
+    p->language = 1;
+    p->discError = 0;
+    p->flags = 0;
+    *(s32 *)((u8 *)(p + 1)) = 4;
+    *(s32 *)((u8 *)(p + 1) + 0x4) = 1;
+    *(s32 *)((u8 *)(p + 1) + 0x8) = 0;
+    *(s32 *)((u8 *)(p + 1) + 0x34) = 0;
+    *(s32 *)((u8 *)(p + 1) + 0x38) = 0;
 }
 
 s16 fn_8000ABE8(s32 a) {

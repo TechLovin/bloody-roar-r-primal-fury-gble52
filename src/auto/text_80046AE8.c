@@ -49,7 +49,7 @@ static inline void eobj_setup_matrix(HSD_JObj *o) {
 static inline void *cam_pos_slot(u8 **pp) {
     u8 *p = *pp;
     if (p == NULL) {
-        return (u8 *)&sysWork;
+        return sysWork.identityMtx;
     }
     return p + 0x7C;
 }
@@ -242,14 +242,14 @@ void stageSetWalls(u8 *obj, s32 mode) {
 }
 
 void stageShake(s32 arg0) {
-    sysWork.msgArg0 = 7;
-    sysWork.msgArg1 = arg0;
+    sysWork.msgArgs[0] = 7;
+    sysWork.msgArgs[1] = arg0;
     taskSendAll(0x200);
 }
 
 void fn_800470B0(s32 arg0, s32 unused1) {
-    sysWork.msgArg0 = 6;
-    sysWork.msgArg1 = arg0;
+    sysWork.msgArgs[0] = 6;
+    sysWork.msgArgs[1] = arg0;
     taskSendAll(0x200);
 }
 
@@ -357,7 +357,7 @@ f32 stageGetGroundY(s32 unused) {
 f32 *stageGetCenterMtx(s32 unused0) {
     GStStage *stage = gameWork.fight->stage;
     if (stage == NULL) {
-        return (f32 *) &sysWork;
+        return sysWork.identityMtx[0];
     }
     return stage->centerMtx[0];
 }
@@ -379,8 +379,8 @@ s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
     }
     p = &hit;
     p->flags = 8;
-    p->mtx = (MtxPtr) sysWork.identityMtx;
-    p->mtx2 = (MtxPtr) sysWork.identityMtx;
+    p->mtx = sysWork.identityMtx;
+    p->mtx2 = sysWork.identityMtx;
     copyVec800474AC((Vec474AC *)hit.start, (Vec474AC *)arg0);
     copyVec800474AC((Vec474AC *)hit.end, (Vec474AC *)arg0);
     hit.start[1] = -1000.0f;
@@ -391,12 +391,12 @@ s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
     if (colTestShapeList(&hit, 2, 0, &btlHitWork[1]) != NULL) {
         if (colFindGround(arg0, &btlHitWork[1], 1000.0f) > 0.0f) {
             r = 0;
-            *arg1 = (*(ColShape **)((u8 *)&sysWork + 0x864))->pos[1];
+            *arg1 = (((ColShape *) sysWork.msgPtrs[1]))->pos[1];
         }
     } else if (colTestShapeList(&hit, 4, 0, &btlHitWork[1]) != NULL) {
         if (colFindGround(arg0, &btlHitWork[1], arg0[1]) > 0.0f) {
             r = 1;
-            *arg1 = (*(ColShape **)((u8 *)&sysWork + 0x864))->pos[1];
+            *arg1 = (((ColShape *) sysWork.msgPtrs[1]))->pos[1];
         }
     }
     if (arg2 != 0) {

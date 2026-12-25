@@ -2,6 +2,7 @@
 #define AUTO_TEXT_8000984C_H
 
 #include "common.h"
+#include "dolphin/mtx.h"
 
 /* One controller after padUpdate; padAll combines all of them. */
 typedef struct PadInput {
@@ -23,41 +24,37 @@ typedef struct PadInput {
     s32 resetTimer;
 } PadInput;
 
-/* Work shared by the whole game: frame counters, the current message, scratch space. */
+typedef struct Vec4 {
+    f32 x, y, z, w;
+} Vec4;
+
+/* Work shared by the whole game: frame counters, the current message and its arguments, scratch space.
+   The arguments are arrays by type; each message uses the entries it needs. */
 typedef struct SysWork {
-    u8 identityMtx[0x30]; /* a Mtx, set by sysClearState; bytes, as the base of raw offsets where &sysWork gives other registers */
-    s32 unk30;
-    u32 frame;
-    s32 unk38;
-    u32 padCount;
-    u8 pad40[4];
-    s32 unk44;
-    u8 pad48[4];
-    s32 result;
-    s32 unk50;
-    s32 msgTarget; /* player whose tasks the message is for, 0 for all */
-    s32 msg;
-    s32 unk5C;
-    s32 msgArg0;
-    s32 msgArg1;
-    s32 msgArg2;
-    s32 msgArg3;
-    s32 unk70;
-    u8 pad74[0x3EC];
-    f32 msgArgF0;
-    f32 msgArgF1;
-    f32 msgArgF2;
-    f32 msgArgF3;
-    f32 unk470;
-    u8 pad474[0xAEC];
-    f32 unkF60[4];
-    f32 unkF70[4];
-    u8 padF80[0x3E4];
-    s32 unk1364;
-    s32 unk1368;
-    s32 unk136C;
-    u32 flags;
-} SysWork;
+    /* 0x0000 */ Mtx identityMtx;
+    /* 0x0030 */ s32 retraceCount;
+    /* 0x0034 */ u32 frame;
+    /* 0x0038 */ s32 renderCount;
+    /* 0x003C */ u32 padCount;
+    /* 0x0040 */ u8 pad40[4];
+    /* 0x0044 */ s32 sysMode; /* what gameMain runs: 2 movie, 3 and 4 title, 5 and 6 game, 9 debug tests, 10 end */
+    /* 0x0048 */ s32 testMode; /* 0 fight, 1 test menu, 2 effects, 4 menus, 6 viewer */
+    /* 0x004C */ s32 result;
+    /* 0x0050 */ s32 unk50;
+    /* 0x0054 */ s32 msgTarget; /* player whose tasks the message is for, 0 for all */
+    /* 0x0058 */ s32 msg;
+    /* 0x005C */ s32 menuResult;
+    /* 0x0060 */ s32 msgArgs[256];
+    /* 0x0460 */ f32 msgFloats[256];
+    /* 0x0860 */ void *msgPtrs[256];
+    /* 0x0C60 */ Mtx workMtx[16];
+    /* 0x0F60 */ Vec4 workVec[64];
+    /* 0x1360 */ s32 unk1360;
+    /* 0x1364 */ s32 country;
+    /* 0x1368 */ s32 language;
+    /* 0x136C */ s32 discError;
+    /* 0x1370 */ u32 flags;
+} SysWork; /* 0x1374 */
 
 extern PadInput padAll;
 extern PadInput padStates[4];

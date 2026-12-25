@@ -30,7 +30,6 @@ extern char *lbl_80180CA8[];
 extern s32 selectOption;
 extern s32 selectStage;
 
-#define D51F ((s32 *)&sysWork)
 
 static s32 selectChrs[4];
 static s32 selectColors[4];
@@ -135,7 +134,7 @@ s32 selectPreviewTask(SelectLoader *loader, u32 flag) {
     case 1:
     case 0xF0:
         source->workFlags |= 0x20;
-        if (D51F[0x54 / 4] == 0 && D51F[0x58 / 4] == 0) {
+        if (sysWork.msgTarget == 0 && sysWork.msg == 0) {
             source->workFlags &= ~0x20;
             for (i = 0; i < gameWork.playerMax; i++) {
                 s32 status = source->flags[i];
@@ -430,8 +429,8 @@ s32 selectInit(F5470Obj *obj, F5470Par *par, s32 arg2) {
             }
         }
     }
-    D51F[0x54 / 4] = 0;
-    D51F[0x58 / 4] = 0;
+    sysWork.msgTarget = 0;
+    sysWork.msg = 0;
     obj->workFlags |= 0x10;
     if (obj->workFlags & 0x10) {
         SelectLoader *loader = (SelectLoader *)taskCreate(5, selectPreviewTask, sizeof(SelectLoader));
@@ -2143,7 +2142,7 @@ s32 selectInitSprites(A53DAC *obj, Par57A80 *par) {
             }
         }
     }
-    sysWork.msgArg0 = 0;
+    sysWork.msgArgs[0] = 0;
     taskSendAll(0x40000);
     return 0;
 }
@@ -2323,7 +2322,7 @@ s32 selectMoveLeft(A53DAC *obj, Par57A80 *par, s32 slot, s32 pad) {
         par->previewWait1 = 0x32;
         par->rightMoveWait = 10;
     }
-    sysWork.msgArg0 = 1;
+    sysWork.msgArgs[0] = 1;
     taskSendAll(0x40000);
     return 0;
 }
@@ -2465,7 +2464,7 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
         icon->text = lbl_80180B9C[0];
         icon->posTime = 0x28;
         icon->animFlags |= 2;
-        sysWork.msgArg0 = 2;
+        sysWork.msgArgs[0] = 2;
         taskSendAll(0x40000);
     } else {
         sel = obj->cursor[par->unk154];
@@ -2606,7 +2605,7 @@ s32 selectMoveRight(A53DAC *obj, Par57A80 *par, s32 slot) {
         icon->text = lbl_80180B9C[1];
         icon->posTime = 0x28;
         icon->animFlags |= 2;
-        sysWork.msgArg0 = 3;
+        sysWork.msgArgs[0] = 3;
         taskSendAll(0x40000);
     }
     par->flags |= 1;
@@ -2700,7 +2699,7 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
             icon->flags &= ~0x10000;
             par->previewWait0 = par->leftWait = 10;
             par->flags |= 0x100;
-            sysWork.msgArg0 = 8;
+            sysWork.msgArgs[0] = 8;
             taskSendAll(0x40000);
         } else {
             sel = obj->cursor[par->unk154];
@@ -2803,7 +2802,7 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
             }
             par->leftWait = 0x1E;
             par->flags |= 0x4100;
-            sysWork.msgArg0 = 4;
+            sysWork.msgArgs[0] = 4;
             taskSendAll(0x40000);
         }
     } else if (slot == par->unk158) {
@@ -2890,7 +2889,7 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
             icon->flags &= ~0x10000;
             par->previewWait1 = par->rightWait = 10;
             par->flags |= 0x200;
-            sysWork.msgArg0 = 8;
+            sysWork.msgArgs[0] = 8;
             taskSendAll(0x40000);
         } else {
             sel = obj->cursor[par->unk158];
@@ -2995,7 +2994,7 @@ s32 selectNextMember(A53DAC *obj, Par57A80 *par, s32 slot) {
             }
             par->rightWait = 0x1E;
             par->flags |= 0x8200;
-            sysWork.msgArg0 = 4;
+            sysWork.msgArgs[0] = 4;
             taskSendAll(0x40000);
         }
     }
@@ -3031,7 +3030,7 @@ s32 selectOpenOptions(F5470Obj *obj, B5A0A0 *par) {
         selectSetOptions(obj, par, i + 0xA);
     }
     par->leftWait = 0x28;
-    sysWork.msgArg0 = 5;
+    sysWork.msgArgs[0] = 5;
     taskSendAll(0x40000);
     return 0;
 }
@@ -3073,7 +3072,7 @@ s32 selectMoveOption(void *unused, MenuSprites *menu) {
         menu->arrow[1]->flags |= 0x10000;
     }
     menu->unk164 = 4;
-    sysWork.msgArg0 = 0xA;
+    sysWork.msgArgs[0] = 0xA;
     taskSendAll(0x40000);
     return 0;
 }
@@ -3119,7 +3118,7 @@ int selectSlideStage(A5A0A0* arg0, B5A0A0* arg1, int arg2) {
     b->posTime = 0x14;
     b->animFlags |= 0x2000000;
     arg1->leftWait = 0x14;
-    sysWork.msgArg0 = 6;
+    sysWork.msgArgs[0] = 6;
     taskSendAll(0x40000);
     return 0;
 }
@@ -3166,7 +3165,7 @@ s32 selectAnimRandom(F5470Obj *obj, A23CObj *par) {
             i++;
         }
     }
-    sysWork.msgArg0 = 9;
+    sysWork.msgArgs[0] = 9;
     taskSendAll(0x40000);
     return 0;
 }
@@ -3231,7 +3230,7 @@ s32 selectAnimHidden(void *unused, char *arg) {
             }
         }
     }
-    sysWork.msgArg0 = 0xC;
+    sysWork.msgArgs[0] = 0xC;
     taskSendAll(0x40000);
     return 0;
 }
@@ -3276,7 +3275,7 @@ s32 howToFree(s32 unused0, s32 unused1) {
 
 s32 fn_8005A768(void *arg0) {
     *(s32 *)((char *)arg0 + 0xC) = 0;
-    sysWork.msgArg0 = 0;
+    sysWork.msgArgs[0] = 0;
     taskSendAll(0x20000);
     return 0;
 }

@@ -1060,7 +1060,7 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
 }
 
 static inline void *getIdentityMtx(void) {
-    return (u8 *)&sysWork;
+    return sysWork.identityMtx;
 }
 
 /* dst = matrix of the model's joint, the identity matrix for a negative number */

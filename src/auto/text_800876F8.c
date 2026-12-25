@@ -25,8 +25,8 @@
 extern char lbl_80187508[];
 
 s32 menuTestRun() {
-    u8 *g;
-    s32 *cnt;
+    SysWork *g;
+    u32 *cnt;
     s32 *res;
     s32 neg;
 
@@ -36,16 +36,16 @@ s32 menuTestRun() {
     frameInit(0);
     frameLoopBegin();
     drawInit(0x100, 0);
-    g = sysWork.identityMtx;
-    res = (s32 *)(g + 0x4C);
+    g = &sysWork;
+    res = &g->result;
     *res = 0;
-    *(s32 *)(g + 0x50) = 0;
+    g->unk50 = 0;
     menuTestOpen(9);
-    cnt = (s32 *)(g + 0x3C);
+    cnt = &g->padCount;
     while (*res >= 0) {
         *cnt = HSD_PadGetRawQueueCount();
         neg = -1;
-        while ((u32)*cnt != 0) {
+        while (*cnt != 0) {
             padUpdate();
             if (pauseUpdate(&padAll) < 0) {
                 taskSendAll(1);

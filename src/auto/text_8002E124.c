@@ -166,7 +166,7 @@ s32 nameEntryScroll(ResultCtx *arg0) {
             }
         }
         arg0->fE0 = 3;
-        sysWork.msgArg0 = 4;
+        sysWork.msgArgs[0] = 4;
         taskSendAll(0x10000);
     } else if (arg0->flags & 2) {
         arg0->firstSlot++;
@@ -209,7 +209,7 @@ s32 nameEntryScroll(ResultCtx *arg0) {
             }
         }
         arg0->fE0 = 3;
-        sysWork.msgArg0 = 5;
+        sysWork.msgArgs[0] = 5;
         taskSendAll(0x10000);
     }
     return 0;
@@ -604,7 +604,7 @@ s32 nameEntryInitSprites(EE2CCtx *arg0, s32 arg1) {
     }
     nameEntrySetSizes((UnkD *)arg0, arg1);
     arg0->fE0 = 0x64;
-    sysWork.msgArg0 = 0;
+    sysWork.msgArgs[0] = 0;
     taskSendAll(0x10000);
     return 0;
 }
@@ -680,7 +680,7 @@ s32 nameEntryMoveLetters(F164Ctx *arg0, s32 arg1) {
         a->animFlags |= 0x20;
     }
     arg0->fE4 = 6;
-    sysWork.msgArg0 = 1;
+    sysWork.msgArgs[0] = 1;
     taskSendAll(0x10000);
     return 0;
 }
@@ -731,7 +731,7 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
         }
         arg0->name[arg0->position - 1] = tbl->pad0[idx];
         arg0->fE0 = 6;
-        sysWork.msgArg0 = 2;
+        sysWork.msgArgs[0] = 2;
         taskSendAll(0x10000);
     } else {
         for (i = 0; i < 3; i++) {
@@ -751,7 +751,7 @@ s32 nameEntryShowLetter(void *a0, s32 arg1) {
         e->animFlags |= 4;
         arg0->name[arg0->position] = 0x20;
         arg0->fE0 = 6;
-        sysWork.msgArg0 = 3;
+        sysWork.msgArgs[0] = 3;
         taskSendAll(0x10000);
     }
     return 0;
@@ -791,14 +791,14 @@ s32 nameEntryFinish(u8 *o) {
         }
     }
     *(s32 *)(o + 0xE0) = 0x12;
-    sysWork.msgArg0 = 6;
+    sysWork.msgArgs[0] = 6;
     taskSendAll(0x10000);
     return 0;
 }
 
 s32 nameEntryClose(u8 *arg0) {
     *(s32 *)(arg0 + 0xE0) = 0x32;
-    sysWork.msgArg0 = 7;
+    sysWork.msgArgs[0] = 7;
     taskSendAll(0x10000);
     return 0;
 }
@@ -909,7 +909,7 @@ void fightCreate(s32 unused0) {
 }
 
 void fightSend(s32 arg0) {
-    sysWork.msgArg0 = arg0;
+    sysWork.msgArgs[0] = arg0;
     taskSendAll(0x4000);
 }
 

@@ -2549,7 +2549,7 @@ s32 mcStepSaveAll(SaveCtx *arg0, s32 arg1, s32 *arg2, u8 *arg3) {
         mcSaveAllBuffer = heapAlloc((Blk **) mainHeap, mcGetSectorSize(0) * 3);
         if ((u32)mcSaveAllBuffer != 0) {
             memset((void *)mcSaveAllBuffer, 0, mcGetSectorSize(0) * 3);
-            if (sysWork.unk1364 == 0) {
+            if (sysWork.country == 0) {
                 r = mcLoadIcons((u8 *)&cardHeaderExtreme);
                 *arg2 = mcBuildHeader(0, &cardHeaderExtreme, r, (void *) mcSaveAllBuffer, mcGetSectorSize(0) * 2);
                 releaseCardTextures();
@@ -3602,7 +3602,7 @@ void mcDrawMessage(s32 slot, s32 msg, s32 arg2) {
     if (msg == 0) {
         return;
     }
-    if (sysWork.unk1368 == 0) {
+    if (sysWork.language == 0) {
         flags = arg2 | 1;
         x = 0x10;
         y = 0xB4;

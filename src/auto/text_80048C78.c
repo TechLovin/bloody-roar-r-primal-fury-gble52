@@ -197,22 +197,6 @@ s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type) {
     return 0;
 }
 
-typedef struct {
-    u8 pad0[0x54];
-    s32 msgTarget;
-    s32 msg;
-    s32 unk5C;
-    s32 msgArg0;
-    s32 msgArg1;
-    u8 pad68[0x3F8];
-    f32 msgArgF0;
-    u8 pad464[4];
-    f32 msgArgF2;
-    u8 pad46C[0x3F8];
-    u8 *unk864;
-    u8 pad868[0x6F8];
-    ShardVec hitDir;
-} ShardGame;
 
 static inline u32 isLandingHit(u32 flags) {
     return !(flags & 0x4000) && (flags & 0x8000);
@@ -259,7 +243,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
     case 1:
         if (pauseState[0] == 0) {
             ColList *lists;
-            ShardGame *game;
+            SysWork *game;
 
             work->timer--;
             if (work->timer <= 0) {
@@ -271,7 +255,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                 break;
             }
             lists = btlHitWork;
-            game = (ShardGame *)&sysWork;
+            game = &sysWork;
             for (i = 1; i < work->num; i++) {
                 flags = 0;
                 part = &work->model->joints[i];
@@ -293,8 +277,8 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                         if (!isLandingHit(flags)) {
                             colSumPush(&btlHitWork[1]);
                             PSMTXInverse(first->mtx, mtx);
-                            normalizeVec(&dir, (ShardVec *)((u8 *)&sysWork + 0xF60));
-                            PSMTXMultVecSR(mtx, (Vec *) ((u8 *)&sysWork + 0xF60), (Vec *) &push);
+                            normalizeVec(&dir, (ShardVec *) &sysWork.workVec[0]);
+                            PSMTXMultVecSR(mtx, (Vec *) &sysWork.workVec[0], (Vec *) &push);
                             PSMTXMultVecSR(mtx, (Vec *) &dir, (Vec *) &dir);
                             vecBounce(&work->vel[n].x, &dir.x, 0.2f);
                             part->translate.x += push.x;
@@ -319,9 +303,9 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                             psSetUserFunc((void *) ((s32)e), parUserFuncs[1]);
                             game->msgTarget = 0;
                             game->msg = 0x16;
-                            game->unk864 = (u8 *) bone->mtx;
-                            game->msgArg1 = 3;
-                            game->msgArgF2 = 1.4f;
+                            game->msgPtrs[1] = (u8 *) bone->mtx;
+                            game->msgArgs[1] = 3;
+                            game->msgFloats[2] = 1.4f;
                             taskSendList(0x10, 0x800, 1);
                             if (n == 1 || n == 4) {
                                 stageShake(5);
@@ -551,8 +535,8 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
                 break;
             }
             if (*(u32 *)work->owner & 0x10) {
-                sysWork.msgArg0 = 9;
-                sysWork.msgArgF0 = 1.5f;
+                sysWork.msgArgs[0] = 9;
+                sysWork.msgFloats[0] = 1.5f;
                 taskSendAll(0x400);
             }
             active = 0;
@@ -573,7 +557,7 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
                                     active = 1;
                                 }
                                 colSumPush(&btlHitWork[1]);
-                                addVec((ShardVec *) &part->translate, (ShardVec *)((u8 *)&sysWork + 0xF60));
+                                addVec((ShardVec *) &part->translate, (ShardVec *) &sysWork.workVec[0]);
                                 work->vel[n].y = 0.6f * -work->vel[n].y;
                                 work->rotX[n] = -work->rotX[n];
                                 work->rotZ[n] = -work->rotZ[n];
@@ -622,8 +606,8 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
         modelUpdate(work->model);
         break;
     case 0xF0:
-        sysWork.msgArg0 = 9;
-        sysWork.msgArgF0 = 1.0f;
+        sysWork.msgArgs[0] = 9;
+        sysWork.msgFloats[0] = 1.0f;
         taskSendAll(0x400);
         work->state = 0xF1;
     case 0xF1:

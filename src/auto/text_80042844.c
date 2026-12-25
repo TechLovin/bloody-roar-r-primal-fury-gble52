@@ -1169,23 +1169,23 @@ void fightCamShake(s32 arg0, s32 arg1) {
     s32 v = arg0;
     f32 z;
     f32 *p;
-    sysWork.msgArg0 = 2;
+    sysWork.msgArgs[0] = 2;
     if (arg1 < 0) {
-        sysWork.msgArg1 = 2;
+        sysWork.msgArgs[1] = 2;
         if (v >= 0x320) {
             v = 0x320;
         }
         z = lbl_8020070C;
-        p = &sysWork.unkF60[0];
+        p = &sysWork.workVec[0].x;
         p[0] = z;
         p[1] = 0.1 * (f32) (v / 48);
         p[2] = z;
     } else {
-        sysWork.msgArg1 = 1;
-        sysWork.unkF60[0] = 0.1 * (f32) (arg0 / 3);
+        sysWork.msgArgs[1] = 1;
+        sysWork.workVec[0].x = 0.1 * (f32) (arg0 / 3);
         z = lbl_8020070C;
-        sysWork.unkF60[1] = z;
-        sysWork.unkF60[2] = z;
+        sysWork.workVec[0].y = z;
+        sysWork.workVec[0].z = z;
     }
     taskSendAll(0x400);
 }

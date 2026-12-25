@@ -157,7 +157,7 @@ void gameStart(s32 arg0) {
     s32 *q;
     s32 i;
     pad[0] = 0;
-    if (sysWork.unk44 == 9) {
+    if (sysWork.sysMode == 9) {
         u8 *a = (u8 *)dbgOptions;
         g->cpuLevel = *(s16 *)(a + 0x34);
         g->players[0].chrFlags = *(s16 *)(a + 0xC);
@@ -803,7 +803,7 @@ void gameEnd(s32 unused) {
     case 7: gameRemovePlayers(2); break;
     }
     sysWork.result = -1;
-    sysWork.unk44 = 3;
+    sysWork.sysMode = 3;
     g->flags = 0;
     g->phase = 0;
     g->f20 = 0;
@@ -1089,7 +1089,7 @@ s32 gameTask(s32 *arg0, u32 arg1) {
         gameClear(0);
         *arg0 += 1;
     case 1:
-        mode = &sysWork.unk44;
+        mode = &sysWork.sysMode;
         if (*mode == 7) {
             break;
         }
@@ -1143,7 +1143,7 @@ void gameUpdatePlayers(s32 unused0) {
     Player *e;
 
     e = p = gameWork.players;
-    if (sysWork.unk44 == 9) {
+    if (sysWork.sysMode == 9) {
         return;
     }
     switch (gameWork.phase) {

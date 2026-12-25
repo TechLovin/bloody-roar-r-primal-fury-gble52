@@ -347,7 +347,7 @@ s32 titleUpdateStart(u8 *p, s32 arg1) {
         return 0;
     }
     if (*(s32 *)(p + 0xA8) > 0x12C) {
-        sysWork.unk44 = 4;
+        sysWork.sysMode = 4;
         gameWork.mode = 1;
         gameWork.flags = 1;
         titleSelection = *(s32 *)(p + 0x9C);
@@ -453,14 +453,14 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
         if ((*in & 0x60) && dbgOptions[0] != 0) {
             gameWork.mode = 0;
             if (padAll.pressed & 0x1100) {
-                u8 *g;
+                SysWork *g;
                 s32 *q;
                 u32 a, b, v;
                 sndRequest(0x300, 6, 0x7F00, 0);
-                g = sysWork.identityMtx;
-                *(s32 *)(g + 0x44) = 9;
+                g = &sysWork;
+                g->sysMode = 9;
                 ret = 0;
-                q = (s32 *)(g + 0x48);
+                q = &g->testMode;
                 *q = 0;
                 titleSelection = p[0x27];
                 v = *in;
@@ -503,7 +503,7 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
     }
     if (gameWork.phase != 0) {
         bgmStop();
-        sysWork.unk44 = 6;
+        sysWork.sysMode = 6;
         ret = 0;
         titleSelection = p[0x27];
         titleStartMode(p, arg);
@@ -527,7 +527,7 @@ s32 optionsUpdate(u8 *arg0, void *arg1) {
         ret = optionsUpdateGame(arg0, arg1);
         break;
     case 2:
-        if (sysWork.unk5C == 1) {
+        if (sysWork.menuResult == 1) {
             *(s32 *)(p + 0x13c) = 0;
             *(s32 *)(p + 0x134) = 2;
             optionsSwitchPad(arg0, 0);
@@ -3486,7 +3486,7 @@ s32 titleEnd(s32 unused0, s32 unused1) {
 
 s32 titleStartLogo(void *arg0, s32 unused1) {
     *(s32 *)((u8 *)arg0 + 0xA0) = 0x78;
-    sysWork.msgArg0 = 0;
+    sysWork.msgArgs[0] = 0;
     taskSendAll(0x100000);
     return 0;
 }
@@ -3521,7 +3521,7 @@ s32 titleSkipLogo(void *p, s32 arg1) {
     o->wait = 0;
     o->animFlags &= ~4;
     arg0->unkA0 = 0;
-    sysWork.msgArg0 = 1;
+    sysWork.msgArgs[0] = 1;
     taskSendAll(0x100000);
     return 0;
 }
@@ -3685,14 +3685,14 @@ int titleOpenMenu(u8 *arg0, s32 arg1) {
         b->flags &= 0xFFFE7FFF;
     }
     *(s32 *)(arg0 + 0xA0) = 0xC;
-    sysWork.msgArg0 = 2;
+    sysWork.msgArgs[0] = 2;
     taskSendAll(0x100000);
     return 0;
 }
 
 s32 titleMenuWait(void *arg0, s32 unused1) {
     *(s32 *)((u8 *)arg0 + 0xA0) = 0xC;
-    sysWork.msgArg0 = 0xE;
+    sysWork.msgArgs[0] = 0xE;
     taskSendAll(0x100000);
     return 0;
 }
@@ -3739,7 +3739,7 @@ s32 titleReopenMenu(u8 *arg0, s32 arg1) {
         b->flags &= 0xFFFE7FFF;
     }
     *(s32 *)(arg0 + 0xA0) = 0;
-    sysWork.msgArg0 = 0xF;
+    sysWork.msgArgs[0] = 0xF;
     taskSendAll(0x100000);
     return 0;
 }
@@ -3796,7 +3796,7 @@ s32 titleMoveMenu(u8 *arg0, s32 unused1) {
         b->animFlags |= 0x26;
     }
     *(s32 *)(arg0 + 0xA4) = 6;
-    sysWork.msgArg0 = 3;
+    sysWork.msgArgs[0] = 3;
     taskSendAll(0x100000);
     return 0;
 }
@@ -3813,7 +3813,7 @@ s32 titleOpenOptions(u8 *arg0, s32 unused1) {
     optionsShowMain(arg0, 1);
     menuSetArrows(arg0, 0, 0, 0, 0);
     menu->f140 = 0x14;
-    sysWork.msgArg0 = 4;
+    sysWork.msgArgs[0] = 4;
     taskSendAll(0x100000);
     return 0;
 }
@@ -3881,7 +3881,7 @@ s32 titleCloseOptions(void *a0, s32 arg1) {
             b->flags &= 0xFFFE7FFF;
         }
         *(s32 *)(arg0 + 0xA0) = 0x14;
-        sysWork.msgArg0 = 5;
+        sysWork.msgArgs[0] = 5;
         taskSendAll(0x100000);
         break;
     default:
@@ -3908,7 +3908,7 @@ s32 titleCloseOptions(void *a0, s32 arg1) {
 
 s32 titleStartMode(void *arg0, s32 unused1) {
     *(s32 *)((u8 *)arg0 + 0xA0) = 0xF0;
-    sysWork.msgArg0 = 6;
+    sysWork.msgArgs[0] = 6;
     taskSendAll(0x100000);
     return 0;
 }
@@ -3930,7 +3930,7 @@ s32 optionsSwitchGame(void *arg0, s32 arg1) {
         break;
     }
     *(s32 *)((u8 *)arg0 + 0xA0) = 0x14;
-    sysWork.msgArg0 = 7;
+    sysWork.msgArgs[0] = 7;
     taskSendAll(0x100000);
     return 0;
 }
@@ -3956,7 +3956,7 @@ s32 optionsSwitchPad(void *arg0, s32 arg1) {
         break;
     }
     *(s32 *)((u8 *)arg0 + 0xA0) = 0x14;
-    sysWork.msgArg0 = 0xC;
+    sysWork.msgArgs[0] = 0xC;
     taskSendAll(0x100000);
     return 0;
 }
@@ -3982,7 +3982,7 @@ s32 optionsSwitchAudio(void *arg0, s32 arg1) {
         break;
     }
     *(s32 *)((u8 *)arg0 + 0xA0) = 0x14;
-    sysWork.msgArg0 = 8;
+    sysWork.msgArgs[0] = 8;
     taskSendAll(0x100000);
     return 0;
 }
@@ -4004,7 +4004,7 @@ s32 optionsSwitchStats(void *arg0, s32 arg1) {
         break;
     }
     *(s32 *)((u8 *)arg0 + 0xA0) = 0x14;
-    sysWork.msgArg0 = 0xD;
+    sysWork.msgArgs[0] = 0xD;
     taskSendAll(0x100000);
     return 0;
 }
@@ -4026,7 +4026,7 @@ s32 optionsSwitchCard(void *arg0, s32 arg1) {
         break;
     }
     *(s32 *)((u8 *)arg0 + 0xA0) = 0x14;
-    sysWork.msgArg0 = 9;
+    sysWork.msgArgs[0] = 9;
     taskSendAll(0x100000);
     return 0;
 }
@@ -4034,7 +4034,7 @@ s32 optionsSwitchCard(void *arg0, s32 arg1) {
 void *padConfigCreate(s32 arg0) {
     extern u8 lbl_801850B8[];
     Obj6C *p;
-    sysWork.unk5C = 0;
+    sysWork.menuResult = 0;
     menuLoadPage(2);
     p = scrCreate((s32)lbl_801850B8, 5, 0);
     if (p != NULL) {
@@ -4183,7 +4183,7 @@ s32 fn_80069380(s32 unused0, s32 unused1) {
 }
 
 s32 padConfigEnd(s32 unused0, s32 unused1) {
-    sysWork.unk5C = 1;
+    sysWork.menuResult = 1;
     menuStorePage(2);
     return 0;
 }
@@ -4305,7 +4305,7 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
     *(s32 *)(arg0 + 0x128) = 0x14;
     *(s32 *)(arg0 + 0x124) = 0x14;
     *(s32 *)(arg0 + 0x120) = 0x14;
-    sysWork.msgArg0 = 0;
+    sysWork.msgArgs[0] = 0;
     taskSendAll(0x200000);
     return 0;
 }
@@ -4331,7 +4331,7 @@ s32 padConfigHide(S69984Obj *o) {
     ((s32 *)o)[0x128/4] = 20;
     ((s32 *)o)[0x124/4] = 20;
     ((s32 *)o)[0x120/4] = 20;
-    sysWork.msgArg0 = 1;
+    sysWork.msgArgs[0] = 1;
     taskSendAll(0x200000);
     return 0;
 }
@@ -4416,7 +4416,7 @@ s32 moviePlayerOpen(void *arg0) {
         q->animFlags |= 4;
     }
     *(s32 *)(p + 0x140) = 0x14;
-    sysWork.msgArg0 = 10;
+    sysWork.msgArgs[0] = 10;
     taskSendAll(0x100000);
     return 0;
 }
@@ -4480,7 +4480,7 @@ s32 moviePlayerClose(u8 *arg0, void *arg1) {
     t = ((Menu80068578 *)arg0)->unk0[18];
     t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
     *(s32 *)(arg0 + 0xA0) = 0x14;
-    sysWork.msgArg0 = 0xB;
+    sysWork.msgArgs[0] = 0xB;
     taskSendAll(0x100000);
     return 0;
 }
@@ -4715,7 +4715,7 @@ s32 cheatsOpen(void *arg0) {
         q->animFlags |= 4;
     }
     *(s32 *)(p + 0x140) = 0x14;
-    sysWork.msgArg0 = 0x10;
+    sysWork.msgArgs[0] = 0x10;
     taskSendAll(0x100000);
     return 0;
 }
@@ -4779,7 +4779,7 @@ s32 cheatsClose(u8 *arg0, void *arg1) {
     t = ((Menu80068578 *)arg0)->unk0[18];
     t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
     *(s32 *)(arg0 + 0xA0) = 0x14;
-    sysWork.msgArg0 = 0x11;
+    sysWork.msgArgs[0] = 0x11;
     taskSendAll(0x100000);
     return 0;
 }

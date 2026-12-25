@@ -15,15 +15,6 @@ typedef struct { f32 x, y, z; } V3_17;
 
 
 /* sysWork: the shape a search found and its set */
-typedef struct ColWork {
-    u8 pad0[0x60];
-    s32 index;
-    u8 pad64[0x860 - 0x64];
-    ColSet *set;
-    ColShape *shape;
-    u8 pad868[0xF60 - 0x868];
-    f32 sum[4];
-} ColWork;
 
 /* debug report, compiled out in this build */
 #define COL_REPORT (void)
@@ -196,7 +187,7 @@ void colSetBindJoints(ColSet *a, Model *b) {
             s32 idx = f->id;
             r = NULL;
             if (idx < 0) {
-                r = (u8 *)&sysWork;
+                r = sysWork.identityMtx;
             } else {
                 char *t = (char *) b->joints[idx].jobj;
                 if (t != NULL) r = t + 0x44;
@@ -253,7 +244,7 @@ void colSetUnlink(ColSet *a, ColList *b) {
 /* draw a box, in world space when it has no matrix */
 static inline void draw_box(void *mtx, f32 *min, f32 *max, u32 color, u32 flags) {
     if (mtx == NULL) {
-        dbgDrawBox(0, (u8 *)&sysWork, min, max, color, flags);
+        dbgDrawBox(0, sysWork.identityMtx, min, max, color, flags);
     } else {
         dbgDrawBox(0, mtx, min, max, color, flags);
     }
@@ -341,11 +332,11 @@ void colListDraw(s32 kinds, s32 skip, s32 color, ColList *list) {
 
 f32 colFindDeepest(ColList *list, Chr *unused) {
     f32 best = -1.0f;
-    ColWork *g = (ColWork *)&sysWork;
+    SysWork *g = &sysWork;
     s32 i;
     ColSet *a = list->hits;
     ColShape *b;
-    ColShape **out = &g->shape;
+    ColShape **out = (ColShape **) &g->msgPtrs[1];
     *out = NULL;
     for (; a != NULL; a = a->nextHit) {
         b = a->shapes;
@@ -355,7 +346,7 @@ f32 colFindDeepest(ColList *list, Chr *unused) {
                 if (best < v) {
                     *out = b;
                     best = v;
-                    g->set = a;
+                    g->msgPtrs[0] = a;
                 }
             }
         }
@@ -365,11 +356,11 @@ f32 colFindDeepest(ColList *list, Chr *unused) {
 
 f32 colSumPush(ColList *list) {
     f32 d[4];
-    ColWork *g = (ColWork *)&sysWork;
-    f32 *x = &g->sum[0];
+    SysWork *g = &sysWork;
+    f32 *x = (f32 *) g->workVec;
     f32 *y;
     f32 *z;
-    ColShape **slot = &g->shape;
+    ColShape **slot = &((ColShape **) g->msgPtrs)[1];
     f32 v = 0.0f;
     s32 i;
     ColSet *n = list->hits;
@@ -377,11 +368,11 @@ f32 colSumPush(ColList *list) {
 
     y = &x[1];
     z = &x[2];
-    g->sum[0] = 0.0f;
-    g->sum[1] = 0.0f;
-    g->sum[2] = 0.0f;
-    g->sum[3] = 0.0f;
-    *slot = NULL;
+    g->workVec[0].x = 0.0f;
+    g->workVec[0].y = 0.0f;
+    g->workVec[0].z = 0.0f;
+    g->workVec[0].w = 0.0f;
+    g->msgPtrs[1] = NULL;
     for (; n != NULL; n = n->nextHit) {
         s = n->shapes;
         for (i = 0; i < n->count; i++, s++) {
@@ -394,7 +385,7 @@ f32 colSumPush(ColList *list) {
                     *y += d[1];
                     *z += d[2];
                     *slot = s;
-                    g->set = n;
+                    g->msgPtrs[0] = n;
                 }
             }
         }
@@ -404,7 +395,7 @@ f32 colSumPush(ColList *list) {
 
 extern void colProjectPointSide();
 f32 colProjectPoint(f32 *point, ColList *list) {
-    V4_17 *dst = (V4_17 *)((u8 *)&sysWork + 0xF60);
+    V4_17 *dst = (V4_17 *) &sysWork.workVec[0];
     V4_17 *src = (V4_17 *)&point;
     f32 ret;
     s32 i;
@@ -427,9 +418,9 @@ f32 colProjectPoint(f32 *point, ColList *list) {
 }
 
 f32 colFindNearest(f32 *point, ColList *list) {
-    ColWork *g = (ColWork *)&sysWork;
-    ColShape **ps = &g->shape;
-    s32 *pi = &g->index;
+    SysWork *g = &sysWork;
+    ColShape **ps = (ColShape **) &g->msgPtrs[1];
+    s32 *pi = &g->msgArgs[0];
     f32 best = 100000.0f;
     f32 v[3];
     f32 d;
@@ -452,7 +443,7 @@ f32 colFindNearest(f32 *point, ColList *list) {
                 if (!(d > 10000.0) && best > d) {
                     *ps = s;
                     best = d;
-                    g->set = n;
+                    g->msgPtrs[0] = n;
                     *pi = i;
                 }
             }
@@ -470,9 +461,9 @@ static inline void get_trans(f32 *v, f32 *m) {
 
 
 f32 colFindGround(f32 *point, ColList *list, f32 maxY) {
-    ColWork *g = (ColWork *)&sysWork;
-    ColShape **ps = &g->shape;
-    s32 *pi = &g->index;
+    SysWork *g = &sysWork;
+    ColShape **ps = (ColShape **) &g->msgPtrs[1];
+    s32 *pi = &g->msgArgs[0];
     f32 best = 100000.0f;
     f32 v1[3];
     f32 v2[3];
@@ -502,7 +493,7 @@ f32 colFindGround(f32 *point, ColList *list, f32 maxY) {
                     if (!(d <= -0.0001f) && best > d) {
                         *ps = s;
                         best = d;
-                        g->set = n;
+                        g->msgPtrs[0] = n;
                         *pi = i;
                     }
                 }

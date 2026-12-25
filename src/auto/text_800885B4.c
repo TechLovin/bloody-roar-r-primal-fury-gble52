@@ -213,11 +213,11 @@ s32 messageTestCardTask(s32 *arg0, u32 arg1) {
             arg0[2] = (arg0[2] <= 0) ? 0x7D : arg0[2] - 1;
         }
         if ((arg0[2] & 1) == 0) {
-            saved = sysWork.unk1368;
-            sysWork.unk1368 = 0;
+            saved = sysWork.language;
+            sysWork.language = 0;
         } else {
-            saved = sysWork.unk1368;
-            sysWork.unk1368 = 1;
+            saved = sysWork.language;
+            sysWork.language = 1;
         }
         switch ((u32)arg0[2]) {
         case 0x0: case 0x1: mcDrawMessage(0, 0, 8); break;
@@ -283,7 +283,7 @@ s32 messageTestCardTask(s32 *arg0, u32 arg1) {
         case 0x7A: case 0x7B: mcDrawMessage(0, 0x46, 8); break;
         case 0x7C: case 0x7D: mcDrawMessage(0, 0x48, 8); break;
         }
-        sysWork.unk1368 = saved;
+        sysWork.language = saved;
         break;
     case 0xF0:
         *arg0 = 0xF1;

@@ -135,7 +135,7 @@ s32 sndMenuUpdate(u8 *arg0, u32 arg1) {
         optionData[6] = *(s16 *)(arg0 + 0x3C);
         optionData[5] = *(s16 *)(arg0 + 0x3E);
         *(s32 *)(arg0 + 0x1C) = -1;
-        sysWork.unk5C = *(s32 *)(arg0 + 0x20);
+        sysWork.menuResult = *(s32 *)(arg0 + 0x20);
         sysWork.result = -1;
         break;
     }

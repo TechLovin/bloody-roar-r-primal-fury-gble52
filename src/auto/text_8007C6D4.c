@@ -388,9 +388,9 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
         p = scrGetTwoOperands(owner, thread, (s32 **) &obj, &arg, p);
         chr = *(Chr **) obj;
         chr->control = *arg;
-        sysWork.msgArg0 = 0;
-        sysWork.msgArg1 = chr->control;
-        sysWork.msgArg2 = 0;
+        sysWork.msgArgs[0] = 0;
+        sysWork.msgArgs[1] = chr->control;
+        sysWork.msgArgs[2] = 0;
         taskSendAll(0x8000);
         break;
     }
@@ -1763,11 +1763,11 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
                 if (!(chr->stateFlags & 0x80000)) {
                     chr->bodySet->shapes[0].flags &= ~1;
                     if (colTestShape(chr->bodySet, 0, 0x1000, 0, &btlHitWork[1]) != NULL) {
-                        sysWork.msgArg0 = 1;
-                        sysWork.msgArg1 = chr->weight / 50;
-                        sysWork.msgArg2 = 2;
-                        if (sysWork.msgArg1 < 5) {
-                            sysWork.msgArg1 = 5;
+                        sysWork.msgArgs[0] = 1;
+                        sysWork.msgArgs[1] = chr->weight / 50;
+                        sysWork.msgArgs[2] = 2;
+                        if (sysWork.msgArgs[1] < 5) {
+                            sysWork.msgArgs[1] = 5;
                         }
                         taskSendAll(0x200);
                     }
@@ -1804,12 +1804,12 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         switch (op) {
         case 0:
             if (hi == 0) {
-                sysWork.msgArg0 = 5;
-                sysWork.msgArg1 = -4;
+                sysWork.msgArgs[0] = 5;
+                sysWork.msgArgs[1] = -4;
                 taskSendAll(0x200);
             } else {
-                sysWork.msgArg0 = 5;
-                sysWork.msgArg1 = 8;
+                sysWork.msgArgs[0] = 5;
+                sysWork.msgArgs[1] = 8;
                 taskSendAll(0x200);
             }
             break;

@@ -91,19 +91,19 @@ s32 poolCreate(s32 arg0, s32 arg1);
 s32 fileUpdate(void) {
     extern char lbl_801AA414[];
     s32 ret = 0;
-    u8 *g;
+    SysWork *g;
     u32 *flags;
     s32 pad[2];
     fileReqTask((u32 *) lbl_801AA414, 0);
     bgmCheckDiscError();
     movieCheckDiscError();
-    g = sysWork.identityMtx;
-    flags = (u32 *)(g + 0x1370);
-    if (*(u32 *)(g + 0x1370) & 1) {
+    g = &sysWork;
+    flags = (u32 *) &g->flags;
+    if (g->flags & 1) {
         discErrorBegin();
         do {
-            *(s32 *)(g + 0x3C) = 0;
-            discErrorPrint(*(s32 *)(g + 0x136C), 0);
+            g->padCount = 0;
+            discErrorPrint(g->discError, 0);
             frameDraw();
             ret = frameWait();
             padUpdate();

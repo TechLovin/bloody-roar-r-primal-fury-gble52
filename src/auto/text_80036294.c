@@ -35,18 +35,18 @@ void gaugeAdd(Chr *arg0, s32 arg1) {
             }
             if (cur < 0x1E00 && v >= 0x1E00) {
                 sndRequest(0x300, 0x12C, 0x7F00, 0);
-                sysWork.msgArg0 = 0;
-                *(u8 **)((u8 *)&sysWork + 0x860) = (u8 *) arg0;
-                *(s32 *)((u8 *)&sysWork + 0x864) = modelGetMappedJointMtx(arg0->motion, arg0->model, 5);
+                sysWork.msgArgs[0] = 0;
+                sysWork.msgPtrs[0] = (u8 *) arg0;
+                sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(arg0->motion, arg0->model, 5);
                 sysWork.msgTarget = 0;
                 sysWork.msg = 0xF;
                 taskSendList(0x10, 0x800, 1);
             }
             if (arg0->beast < 0x3BFF && v >= 0x3BFF) {
                 sndRequest(0x300, 0x12C, 0x7F00, 0);
-                sysWork.msgArg0 = 1;
-                *(u8 **)((u8 *)&sysWork + 0x860) = (u8 *) arg0;
-                *(s32 *)((u8 *)&sysWork + 0x864) = modelGetMappedJointMtx(arg0->motion, arg0->model, 5);
+                sysWork.msgArgs[0] = 1;
+                sysWork.msgPtrs[0] = (u8 *) arg0;
+                sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(arg0->motion, arg0->model, 5);
                 sysWork.msgTarget = 0;
                 sysWork.msg = 0xF;
                 taskSendList(0x10, 0x800, 1);
@@ -109,7 +109,7 @@ s32 lifeUpdate(Chr *arg0, s32 arg1) {
                         arg0->beast = 0;
                     }
                 }
-            } else if (sysWork.unk44 != 9 || !(arg0->chrFlags & 2)) {
+            } else if (sysWork.sysMode != 9 || !(arg0->chrFlags & 2)) {
                 if (!(arg0->actionFlags & 0x1000000)) {
                     arg0->beast = arg0->beast - 0x15;
                     if (arg0->beast < 0) {

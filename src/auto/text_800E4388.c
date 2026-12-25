@@ -29,7 +29,6 @@ typedef struct E5B4C_It { s16 a; s16 b; u8 p0[0x10]; f32 speed; f32 f18; s32 i1C
 typedef struct E5B4C_Node { E5B4C_It *it; u8 p[4]; struct E5B4C_Node *next; } E5B4C_Node;
 typedef struct E5B4C_Obj0 { u8 p[0x108]; u32 v108; } E5B4C_Obj0;
 typedef struct E5B4C_Obj { u32 flags; s32 state; u8 p0[8]; E5B4C_Node *list; HSD_GObj *gobj; E5B4C_Obj0 *o18; s32 targetNo; u32 ownerModel; u8 p1[0x1C]; f32 *buf; s16 n44; u8 p2[10]; f32 maxSpeed; u8 p3[0x10]; s16 interval; s16 timer; u32 u68; u32 u6c; } E5B4C_Obj;
-typedef struct E5B4C_G { u8 p[0x54]; s32 msgTarget; u32 msg; } E5B4C_G;
 
 void *fxBoltAddBranch();
 typedef struct E5Node {
@@ -369,13 +368,13 @@ s32 fxBoltTask(u8 *p, u32 flags) {
             return 1;
         }
         if (flags & 0x800) {
-            s32 *g = (s32 *)&sysWork;
-            if (g[0x16] == 0x3E9) {
+            SysWork *g = &sysWork;
+            if (g->msg == 0x3E9) {
                 HSD_GObjFree((HSD_GObj *) (*(void **)(p + 0x20)));
                 taskReply();
                 return 1;
             }
-            if (g[0x15] == *(s16 *)(p + 0x28) && g[0x16] == *(s16 *)(p + 0x2A)) {
+            if (g->msgTarget == *(s16 *)(p + 0x28) && g->msg == *(s16 *)(p + 0x2A)) {
                 *(s16 *)(p + 0x84) = 0;
                 *(u32 *)p |= 0x800000;
                 return 1;
@@ -867,7 +866,7 @@ s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
             return 1;
         }
         if (arg1 & 0x800) {
-            E5B4C_G *g = (E5B4C_G *)&sysWork;
+            SysWork *g = &sysWork;
             if ((s32)g->msg == 0x3E9) {
                 this->state = 0xF1;
                 taskReply();

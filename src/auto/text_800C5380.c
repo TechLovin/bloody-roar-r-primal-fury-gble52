@@ -435,8 +435,8 @@ void modelAnimJoints(Model *p, s32 arg1) {
 }
 
 s32 fxViewRun() {
-    u8 *g;
-    s32 *cnt;
+    SysWork *g;
+    u32 *cnt;
     s32 *res;
     s32 neg;
 
@@ -445,15 +445,15 @@ s32 fxViewRun() {
     frameInit(0);
     frameLoopBegin();
     fxViewInit();
-    g = sysWork.identityMtx;
-    res = (s32 *)(g + 0x4C);
+    g = &sysWork;
+    res = &g->result;
     *res = 0;
-    *(s32 *)(g + 0x50) = 0;
-    cnt = (s32 *)(g + 0x3C);
+    g->unk50 = 0;
+    cnt = &g->padCount;
     while (*res >= 0) {
         *cnt = HSD_PadGetRawQueueCount();
         neg = -1;
-        while ((u32)*cnt != 0) {
+        while (*cnt != 0) {
             padUpdate();
             if (pauseUpdate(&padAll) < 0) {
                 taskSendAll(1);

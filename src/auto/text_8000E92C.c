@@ -12,11 +12,11 @@ u32 discErrorCheck(s32 arg0) {
     *p &= ~0xC1;
     switch (arg0) {
     case 2: *p |= 0x80; break;
-    case 5: sysWork.unk136C = 0; *p |= 1; break;
-    case 4: sysWork.unk136C = 1; *p |= 1; break;
-    case 6: sysWork.unk136C = 2; *p |= 1; break;
-    case 11: sysWork.unk136C = 3; *p |= 1; break;
-    case -1: sysWork.unk136C = 4; *p |= 3; break;
+    case 5: sysWork.discError = 0; *p |= 1; break;
+    case 4: sysWork.discError = 1; *p |= 1; break;
+    case 6: sysWork.discError = 2; *p |= 1; break;
+    case 11: sysWork.discError = 3; *p |= 1; break;
+    case -1: sysWork.discError = 4; *p |= 3; break;
     case 0: case 1: case 3: case 7: case 8: case 9: case 10: break;
     }
     return *p & 1;
@@ -45,7 +45,7 @@ void discErrorPrint(s32 arg0, s32 arg1) {
     textPutPos(0x10, 0x96);
     textPutColor(-1);
     textPutFlagsOr(0x13);
-    if (sysWork.unk1364 == 0) {
+    if (sysWork.country == 0) {
         textPutSize(0x18, 0x18);
         p = base + arg0 * 0x18;
         textPutString((const char *) (*(s32 *)(p + 0x4D0)));

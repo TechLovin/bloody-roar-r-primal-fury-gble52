@@ -74,10 +74,10 @@ s32 frameWait(void) {
 }
 
 void frameRender(void) {
-    s32 t = sysWork.unk38;
+    s32 t = sysWork.renderCount;
     void fn_80007624();
-    sysWork.unk38 = t + 1;
-    fn_80007624(0, t, (u8 *)&sysWork);
+    sysWork.renderCount = t + 1;
+    fn_80007624(0, t, &sysWork);
     if (fn_80150484() != 0) {
         hsdRandSeedPtr = (u32 *) &renderRandSeed;
         if (HSD_VIData.current.vi.rmode.xfbHeight <= 0x108 || HSD_VIData.current.vi.rmode.aa == 0) {
@@ -124,8 +124,8 @@ void framePresent(void) {
 
 void frameDraw(void) {
     void fn_80007624();
-    s32 *p = (s32 *)&sysWork;
-    p[14]++;
+    SysWork *p = &sysWork;
+    p->renderCount++;
     if (dbgOptions[0] != 0) {
         HSD_PerfSetCPUTime();
     }

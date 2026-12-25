@@ -156,10 +156,6 @@ stageChunk	InA	src/auto/text_80046AE8.c	0
 stageWork	ArO	include/auto/text_80046AE8.h	0
 stageWork	FnObjB	src/auto/text_8003DD68.c	0
 stageWork	FnSub2C	src/auto/text_8003DD68.c	0
-sysWork	DB918Glob	src/auto/text_800DB7BC.c	0
-sysWork	E2434Glob	src/auto/text_800DB7BC.c	0
-sysWork	E5B4C_G	src/auto/text_800E4388.c	0
-sysWork	ShardGame	src/auto/text_80048C78.c	0
 sysWork	SysWork	include/auto/text_8000984C.h	0
 task	AllocNode	include/auto/text_8000709C.h	0
 task	DbgMenu	include/auto/text_8000984C.h	0

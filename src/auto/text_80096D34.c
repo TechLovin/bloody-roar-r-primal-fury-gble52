@@ -1704,8 +1704,8 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model **model, s32 *player, s32 *jo
             }
             if (gameWork.fight->camera != NULL) {
                 if (((s32 *) gameWork.fight->camera)[1] != 0x10) {
-                    sysWork.msgArg0 = 0;
-                    sysWork.msgArg1 = 0x10;
+                    sysWork.msgArgs[0] = 0;
+                    sysWork.msgArgs[1] = 0x10;
                     taskSendAll(0x400);
                 }
                 testCamControl((s32) gameWork.fight->camera, 1);
@@ -2860,7 +2860,7 @@ s32 testMenu(u32 *arg0) {
 
     switch (*st) {
     case 0:
-        sysWork.unk5C = 0;
+        sysWork.menuResult = 0;
         testFrameCount = 0;
         pauseInit(0);
         frameInit(0);
@@ -2928,7 +2928,7 @@ s32 testMenu(u32 *arg0) {
         *st = 0;
         break;
     }
-    return sysWork.unk5C;
+    return sysWork.menuResult;
 }
 
 static inline u32 SwapWordBytes(u8 *src) {
@@ -2949,7 +2949,7 @@ s32 testRun(s32 arg0) {
     u8 order[4] = { 0x10, 0x20, 0x30, 0x40 };
     char name[0x4C];
     s32 *st;
-    s32 *work;
+    SysWork *work;
     s32 *done;
     u8 *a;
     u8 *b;
@@ -3015,13 +3015,13 @@ s32 testRun(s32 arg0) {
     }
     testRunMode &= 0xFF;
     testRunMode |= 0x200;
-    work = (s32 *)&sysWork;
-    work[0x50 / 4] = 0;
-    st = &work[0x4C / 4];
+    work = &sysWork;
+    work->unk50 = 0;
+    st = &work->result;
     *st = 0;
     hostInit();
     do {
-        done = &work[0x5C / 4];
+        done = &work->menuResult;
         switch (testRunMode & 0x3FF) {
         default: testMenu(&testRunMode); break;
         case 0: testNormal(); break;
@@ -3032,7 +3032,7 @@ s32 testRun(s32 arg0) {
         case 5: testMemoryCard(); break;
         case 6: testMovie(); break;
         case 7:
-            work[0x5C / 4] = 1;
+            work->menuResult = 1;
             *st = -1;
             break;
         }
@@ -3308,7 +3308,7 @@ s32 testNormal(void) {
     switch (*st) {
     case 0:
         testFrameCount = 0;
-        sysWork.unk5C = 0;
+        sysWork.menuResult = 0;
         drawInit(0x100, 0);
         mcRunStartup(0);
         fn_800C9A68();
@@ -3368,11 +3368,11 @@ s32 testNormal(void) {
         do {
             gobjFreeList(i);
         } while (--i >= 0);
-        sysWork.unk5C = 1;
+        sysWork.menuResult = 1;
         break;
     }
     pad = 0;
-    return sysWork.unk5C;
+    return sysWork.menuResult;
 }
 
 /* Load a texture file and register it under an id. */
@@ -3451,7 +3451,7 @@ s32 testGame(void) {
         fn_800C9A68();
         testGameInit();
         testFrameCount = 0;
-        sysWork.unk5C = 0;
+        sysWork.menuResult = 0;
         pauseInit(1);
         frameInit(0);
         frameLoopBegin();
@@ -3461,10 +3461,10 @@ s32 testGame(void) {
         break;
     }
     case 1: {
-        u32 *cnt = (u32 *)&sysWork;
+        u32 *cnt;
         frameWait();
         frameRender();
-        *(cnt += 0xF) = 0;
+        *(cnt = &sysWork.padCount) = 0;
         fn_800BBB48(0);
         padUpdate();
         if (pauseUpdate(&padAll) < 0) {
@@ -3507,11 +3507,11 @@ s32 testGame(void) {
         modelFreeAll();
         assetFreeByFlags(0xFF, 0x10000);
         padSetConfig(0);
-        sysWork.unk5C = 1;
+        sysWork.menuResult = 1;
         break;
     }
     }
-    return sysWork.unk5C;
+    return sysWork.menuResult;
 }
 
 void testGameInit(void) {
@@ -3543,7 +3543,7 @@ s32 testTxgViewer(void) {
     switch (*st) {
     case 0:
         testFrameCount = 0;
-        sysWork.unk5C = 0;
+        sysWork.menuResult = 0;
         drawInit(0x100, 0);
         fn_800C9A68();
         pauseInit(1);
@@ -3593,10 +3593,10 @@ s32 testTxgViewer(void) {
         do {
             gobjFreeList(i);
         } while (--i >= 0);
-        sysWork.unk5C = 1;
+        sysWork.menuResult = 1;
         break;
     }
-    return sysWork.unk5C;
+    return sysWork.menuResult;
 }
 
 s32 testMemoryCard(void) {
@@ -3608,7 +3608,7 @@ s32 testMemoryCard(void) {
     switch (*st) {
     case 0:
         testFrameCount = 0;
-        sysWork.unk5C = 0;
+        sysWork.menuResult = 0;
         drawInit(0x100, 0);
         fn_800C9A68();
         pauseInit(1);
@@ -3657,10 +3657,10 @@ s32 testMemoryCard(void) {
         do {
             gobjFreeList(i);
         } while (--i >= 0);
-        sysWork.unk5C = 1;
+        sysWork.menuResult = 1;
         break;
     }
-    return sysWork.unk5C;
+    return sysWork.menuResult;
 }
 
 s32 testMovie(void) {
@@ -3671,7 +3671,7 @@ s32 testMovie(void) {
     switch (*st) {
     case 0:
         testFrameCount = 0;
-        sysWork.unk5C = 0;
+        sysWork.menuResult = 0;
         drawInit(0x100, 0);
         fn_800C9A68();
         pauseInit(1);
@@ -3708,10 +3708,10 @@ s32 testMovie(void) {
         do {
             gobjFreeList(i);
         } while (--i >= 0);
-        sysWork.unk5C = 1;
+        sysWork.menuResult = 1;
         break;
     }
-    return sysWork.unk5C;
+    return sysWork.menuResult;
 }
 
 typedef struct { f32 x, y, z, w; } QuatA0128;
@@ -3808,10 +3808,10 @@ void faceEditDraw(u8 *arg0) {
                     case 0:
                         dbgPrintf(&lbl_801FEC60);
                         quatCopy((QuatA0128 *)&v, (QuatA0128 *)(e + 0x24));
-                        axisToRot((f32 *) (sysWork.identityMtx + 0xF60), (f32 *) (e + 0x24));
-                        dbgPrintf(s + 0xCE6C, *(f32 *)(sysWork.identityMtx + 0xF60));
-                        dbgPrintf(s + 0xCE78, sysWork.unkF60[1]);
-                        dbgPrintf(s + 0xCE84, sysWork.unkF60[3]);
+                        axisToRot(&sysWork.workVec[0].x, (f32 *) (e + 0x24));
+                        dbgPrintf(s + 0xCE6C, sysWork.workVec[0].x);
+                        dbgPrintf(s + 0xCE78, sysWork.workVec[0].y);
+                        dbgPrintf(s + 0xCE84, sysWork.workVec[0].w);
                         break;
                     case 1:
                         dbgPrintf(&lbl_801FEBF4);
@@ -4143,70 +4143,70 @@ void faceEditUpdate(void *arg0) {
                 }
                 switch (m->kind) {
                 case 0:
-                    axisToRot(sysWork.unkF60, (f32 *) (e + 0x24));
+                    axisToRot(&sysWork.workVec[0].x, (f32 *) (e + 0x24));
                     if (padAll.held & 0x400) {
                         if (padAll.held & 1) {
                             if (m->flags & 0x1000) {
                                 if (padAll.repeat & 1) {
-                                    sysWork.unkF60[0] += 10.0f * m->boneValue;
+                                    sysWork.workVec[0].x += 10.0f * m->boneValue;
                                 }
                                 if (m->flags & 0x2000) {
-                                    if (sysWork.unkF60[0] >= 0.1f) {
+                                    if (sysWork.workVec[0].x >= 0.1f) {
                                         if (testSavedRotY < 0.0f) {
-                                            sysWork.unkF60[1] = 180.0f + testSavedRotY;
+                                            sysWork.workVec[0].y = 180.0f + testSavedRotY;
                                         } else {
-                                            sysWork.unkF60[1] = testSavedRotY - 180.0f;
+                                            sysWork.workVec[0].y = testSavedRotY - 180.0f;
                                         }
                                         m->flags &= ~0x2000;
                                     }
                                 }
                             } else {
                                 if (padAll.repeat & 1) {
-                                    sysWork.unkF60[0] -= 10.0f * m->boneValue;
+                                    sysWork.workVec[0].x -= 10.0f * m->boneValue;
                                 }
-                                if (sysWork.unkF60[0] < 0.0f) {
-                                    testSavedRotY = sysWork.unkF60[1];
+                                if (sysWork.workVec[0].x < 0.0f) {
+                                    testSavedRotY = sysWork.workVec[0].y;
                                     m->flags |= 0x3000;
-                                    sysWork.unkF60[0] = 0.0f;
+                                    sysWork.workVec[0].x = 0.0f;
                                 }
                             }
                         } else {
                             if (padAll.repeat & 2) {
-                                sysWork.unkF60[0] += 10.0f * m->boneValue;
+                                sysWork.workVec[0].x += 10.0f * m->boneValue;
                             }
                             m->flags &= ~0x3000;
                         }
-                        if (sysWork.unkF60[0] > 90.0f) {
-                            sysWork.unkF60[0] = 90.0f;
+                        if (sysWork.workVec[0].x > 90.0f) {
+                            sysWork.workVec[0].x = 90.0f;
                         }
                     }
                     if (padAll.held & 0x800) {
                         if (padAll.repeat & 1) {
-                            sysWork.unkF60[1] -= 10.0f * m->boneValue;
+                            sysWork.workVec[0].y -= 10.0f * m->boneValue;
                         } else if (padAll.repeat & 2) {
-                            sysWork.unkF60[1] += 10.0f * m->boneValue;
+                            sysWork.workVec[0].y += 10.0f * m->boneValue;
                         }
-                        if (sysWork.unkF60[1] <= -180.0f) {
-                            sysWork.unkF60[1] += 360.0f;
+                        if (sysWork.workVec[0].y <= -180.0f) {
+                            sysWork.workVec[0].y += 360.0f;
                         }
-                        if (sysWork.unkF60[1] > 180.0f) {
-                            sysWork.unkF60[1] -= -360.0f;
+                        if (sysWork.workVec[0].y > 180.0f) {
+                            sysWork.workVec[0].y -= -360.0f;
                         }
                     }
                     if (padAll.held & 0x10) {
                         if (padAll.repeat & 1) {
-                            sysWork.unkF60[3] -= 10.0f * m->boneValue;
+                            sysWork.workVec[0].w -= 10.0f * m->boneValue;
                         } else if (padAll.repeat & 2) {
-                            sysWork.unkF60[3] += 10.0f * m->boneValue;
+                            sysWork.workVec[0].w += 10.0f * m->boneValue;
                         }
-                        if (sysWork.unkF60[3] <= -180.0f) {
-                            sysWork.unkF60[3] += 360.0f;
+                        if (sysWork.workVec[0].w <= -180.0f) {
+                            sysWork.workVec[0].w += 360.0f;
                         }
-                        if (sysWork.unkF60[3] > 180.0f) {
-                            sysWork.unkF60[3] -= -360.0f;
+                        if (sysWork.workVec[0].w > 180.0f) {
+                            sysWork.workVec[0].w -= -360.0f;
                         }
                     }
-                    rotToAxis((f32 *)(e + 0x24), sysWork.unkF60);
+                    rotToAxis((f32 *)(e + 0x24), &sysWork.workVec[0].x);
                     break;
                 case 1:
                     if ((padAll.held & 0x400) || both != 0) {
@@ -4497,9 +4497,9 @@ s32 faceEditTask(void *arg0, u32 arg1) {
                     }
                     if (gameWork.fight->camera != NULL) {
                         if (((s32 *) gameWork.fight->camera)[1] != 0x10) {
-                            sysWork.msgArg0 = 0;
-                            sysWork.msgArg1 = 0x10;
-                            taskSendAll(0x400, (u8 *)&sysWork);
+                            sysWork.msgArgs[0] = 0;
+                            sysWork.msgArgs[1] = 0x10;
+                            taskSendAll(0x400, &sysWork);
                         }
                         if (!(m->flags & 1)) {
                             testCamControl((s32) gameWork.fight->camera, 1);
@@ -4588,8 +4588,8 @@ s32 faceEditTask(void *arg0, u32 arg1) {
 s32 testFaceEdit(void) {
     extern GXColor lbl_8020111C;
     s32 pad[4];
-    u8 *g = (u8 *)&sysWork;
-    s32 *st = (s32 *)(g + 0x4C);
+    SysWork *g = &sysWork;
+    s32 *st = &g->result;
     u32 *cnt;
     s32 i, t;
 
@@ -4610,7 +4610,7 @@ s32 testFaceEdit(void) {
         fn_800C9A68();
         testFaceEditInit();
         testFrameCount = 0;
-        *(s32 *)(g + 0x5C) = 0;
+        g->menuResult = 0;
         pauseInit(1);
         frameInit(0);
         frameLoopBegin();
@@ -4623,7 +4623,7 @@ s32 testFaceEdit(void) {
         testFrameWait();
         sysCheckReset();
         frameRender();
-        cnt = (u32 *)(g + 0x3C);
+        cnt = (u32 *) &g->padCount;
         *cnt = 0;
         fn_800BBB48(1);
         padUpdate();
@@ -4664,10 +4664,10 @@ s32 testFaceEdit(void) {
         modelFreeAll();
         assetFreeByFlags(0xFF, 0x10000);
         padSetConfig(0);
-        sysWork.unk5C = 1;
+        sysWork.menuResult = 1;
         break;
     }
-    return sysWork.unk5C;
+    return sysWork.menuResult;
 }
 
 void testFaceEditInit(void) {
@@ -4785,8 +4785,8 @@ s32 seqEditTask(s32 *arg0, u32 arg1) {
 s32 testSeqEdit(void) {
     extern GXColor lbl_80201120;
     s32 pad[4];
-    u8 *g = (u8 *)&sysWork;
-    s32 *st = (s32 *)(g + 0x4C);
+    SysWork *g = &sysWork;
+    s32 *st = &g->result;
     u32 *cnt;
     s32 i, t;
 
@@ -4807,7 +4807,7 @@ s32 testSeqEdit(void) {
         fn_800C9A68();
         testSeqEditInit();
         testFrameCount = 0;
-        *(s32 *)(g + 0x5C) = 0;
+        g->menuResult = 0;
         pauseInit(1);
         frameInit(0);
         frameLoopBegin();
@@ -4820,7 +4820,7 @@ s32 testSeqEdit(void) {
         testFrameWait();
         sysCheckReset();
         frameRender();
-        cnt = (u32 *)(g + 0x3C);
+        cnt = (u32 *) &g->padCount;
         *cnt = 0;
         fn_800BBB48(1);
         padUpdate();
@@ -4862,10 +4862,10 @@ s32 testSeqEdit(void) {
         modelFreeAll();
         assetFreeByFlags(0xFF, 0x10000);
         padSetConfig(0);
-        sysWork.unk5C = 1;
+        sysWork.menuResult = 1;
         break;
     }
-    return sysWork.unk5C;
+    return sysWork.menuResult;
 }
 
 void testSeqEditInit(void) {

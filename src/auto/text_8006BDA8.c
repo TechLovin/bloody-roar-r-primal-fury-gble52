@@ -79,7 +79,7 @@ s32 fn_8006BEB4(s32 unused0, s32 unused1) {
 
 s32 rankViewStart(void *arg0, s32 arg1) {
     *(s32 *)((u8 *)arg0 + 0x88) = 0;
-    sysWork.msgArg0 = 0;
+    sysWork.msgArgs[0] = 0;
     taskSendAll(0x10000);
     return 0;
 }

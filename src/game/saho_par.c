@@ -282,10 +282,10 @@ s32 parSplash(f32 *arg0) {
         if ((s32) (HSD_Rand() * 0x64) / 65536 < 0x28) {
             sysWork.msgTarget = 0;
             sysWork.msg = 0x17;
-            sysWork.msgArgF1 = 2.0f;
-            sysWork.unkF60[0] = arg0[0x40 / 4];
-            sysWork.unkF60[1] = arg0[0x44 / 4];
-            sysWork.unkF60[2] = arg0[0x48 / 4];
+            sysWork.msgFloats[1] = 2.0f;
+            sysWork.workVec[0].x = arg0[0x40 / 4];
+            sysWork.workVec[0].y = arg0[0x44 / 4];
+            sysWork.workVec[0].z = arg0[0x48 / 4];
             taskSendList(0x10, 0x800, 1);
         }
         return -1;

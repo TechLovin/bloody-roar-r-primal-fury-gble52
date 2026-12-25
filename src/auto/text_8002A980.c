@@ -55,13 +55,13 @@ void hitEffectGuard(Chr *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     f32 one;
     f32 two;
     if (!(arg0->enemy->moveSetFlags & 0x40)) {
-        sysWork.unkF60[0] = arg1[0];
-        sysWork.unkF60[1] = arg1[1];
-        sysWork.unkF60[2] = arg1[2];
-        vecFromLatLong(&sysWork.unkF70[0], arg3 - 0x4000, arg2 + 0x4000);
-        sysWork.msgArgF0 = -60.0f;
+        sysWork.workVec[0].x = arg1[0];
+        sysWork.workVec[0].y = arg1[1];
+        sysWork.workVec[0].z = arg1[2];
+        vecFromLatLong(&sysWork.workVec[1].x, arg3 - 0x4000, arg2 + 0x4000);
+        sysWork.msgFloats[0] = -60.0f;
         zero = 0;
-        *(s32 *)((u8 *)&sysWork + 0x860) = zero;
+        sysWork.msgPtrs[0] = (void *) zero;
         sysWork.msgTarget = zero;
         sysWork.msg = 2;
         taskSendList(0x10, 0x800, 1);
@@ -98,22 +98,22 @@ void hitEffectCreate(Chr *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     LightSlot *slot;
     HSD_LObj *lobj;
     if (!(arg0->enemy->moveSetFlags & 0x40)) {
-        setVector((f32 *)((u8 *)&sysWork + 0xF60), arg1, y = &arg1[1], z = &arg1[2]);
-        dir = &sysWork.unkF70[0];
+        setVector((f32 *) &sysWork.workVec[0], arg1, y = &arg1[1], z = &arg1[2]);
+        dir = &sysWork.workVec[1].x;
         vecFromLatLong(dir, arg3 - 0x4000, arg2 + 0x4000);
         if (arg0->enemy->attackFlags & 0x20000) {
-            sysWork.msgArgF0 = -56.0f;
+            sysWork.msgFloats[0] = -56.0f;
             v = 1.2f * (f32)arg4;
             v = v < 20.0f ? 20.0f : (v > 34.0f ? 34.0f : v);
-            sysWork.msgArg0 = (s32)v;
-            *(s32 *)((u8 *)&sysWork + 0x860) = 0;
+            sysWork.msgArgs[0] = (s32)v;
+            sysWork.msgPtrs[0] = NULL;
             sysWork.msgTarget = 0;
             sysWork.msg = 5;
             taskSendList(0x10, 0x800, 1);
         } else {
-            sysWork.msgArgF0 = -(1.5f * (f32)arg4 + 10.0f);
-            sysWork.msgArg0 = arg4;
-            *(s32 *)((u8 *)&sysWork + 0x860) = 0;
+            sysWork.msgFloats[0] = -(1.5f * (f32)arg4 + 10.0f);
+            sysWork.msgArgs[0] = arg4;
+            sysWork.msgPtrs[0] = NULL;
             sysWork.msgTarget = 0;
             sysWork.msg = 0;
             taskSendList(0x10, 0x800, 1);
@@ -123,7 +123,7 @@ void hitEffectCreate(Chr *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
             if (optionData[0x1E] != 0 && (st == 0xC || st == 2 || st == 4)) {
                 t = psStartGenerator(0, 0, 2);
                 if (t != 0) {
-                    scale = &sysWork.msgArgF0;
+                    scale = &sysWork.msgFloats[0];
                     dirY = &dir[1];
                     dirZ = &dir[2];
                     *(f32 *)(t + 8) = *scale / 2.0f;
@@ -147,7 +147,7 @@ void hitEffectCreate(Chr *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
             } else {
                 t = psStartGenerator(0, 5, 0);
                 if (t != 0) {
-                    *(f32 *)(t + 8) = sysWork.msgArgF0;
+                    *(f32 *)(t + 8) = sysWork.msgFloats[0];
                     *(f32 *)(t + 0x24) = arg1[0];
                     *(f32 *)(t + 0x28) = *y;
                     *(f32 *)(t + 0x2C) = *z;
@@ -186,10 +186,10 @@ void hitEffectSpark(Chr *self, f32 *arg1, s32 arg2, s32 arg3, s32 unused4) {
     LightSlot *slot;
     HSD_LObj *lobj;
     if (!(self->enemy->moveSetFlags & 0x40)) {
-        setVector((f32 *)((u8 *)&sysWork + 0xF60), pos, y = &pos[1], z = &pos[2]);
-        dir = &sysWork.unkF70[0];
+        setVector((f32 *) &sysWork.workVec[0], pos, y = &pos[1], z = &pos[2]);
+        dir = &sysWork.workVec[1].x;
         vecFromLatLong(dir, arg3 + 0x4000, arg2 + 0x4000);
-        *(s32 *)((u8 *)&sysWork + 0x860) = 0;
+        sysWork.msgPtrs[0] = NULL;
         sysWork.msgTarget = 0;
         sysWork.msg = 1;
         if (self->enemy->attackFlags & 0x20000) {
@@ -237,8 +237,8 @@ void chrJointEffect(Chr *arg0, s32 arg1) {
     s32 pad[4];
     switch (arg1) {
     case 3: case 6: case 10: case 14: case 17: case 20:
-        *(void **)((u8 *)&sysWork + 0x860) = 0;
-        *(s32 *)((u8 *)&sysWork + 0x864) = modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
+        sysWork.msgPtrs[0] = NULL;
+        sysWork.msgPtrs[1] = (void *) modelGetMappedJointMtx(arg0->motion, arg0->model, arg1);
         sysWork.msgTarget = 0;
         sysWork.msg = 3;
         taskSendList(0x10, 0x800, 1);

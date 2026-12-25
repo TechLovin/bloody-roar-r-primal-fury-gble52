@@ -109,7 +109,7 @@ void fightKoReplay(s32 *arg0, s32 unused1) {
             t = s[5];
             s[5] = t + 1;
             fxSendClear(0, t);
-            sysWork.msgArg0 = 0x1A;
+            sysWork.msgArgs[0] = 0x1A;
             taskSendAll(0x1000);
         }
         break;
@@ -126,24 +126,24 @@ void fightKoReplay(s32 *arg0, s32 unused1) {
             arg0[13] = 0x12;
             arg0[14] = -1;
             taskSendAll(0x100);
-            sysWork.msgArg0 = 0;
-            sysWork.msgArg1 = 3;
+            sysWork.msgArgs[0] = 0;
+            sysWork.msgArgs[1] = 3;
             taskSendAll(0x400);
-            sysWork.msgArg0 = 10;
-            sysWork.msgArg1 = 0x800;
+            sysWork.msgArgs[0] = 10;
+            sysWork.msgArgs[1] = 0x800;
             taskSendAll(0x400);
-            sysWork.msgArg0 = 4;
-            sysWork.msgArg1 = 0x600;
+            sysWork.msgArgs[0] = 4;
+            sysWork.msgArgs[1] = 0x600;
             taskSendAll(0x400);
             if (arg0[0] & 0x200) {
-                sysWork.msgArg1 = 0x8490;
+                sysWork.msgArgs[1] = 0x8490;
             } else {
-                sysWork.msgArg1 = 0x8290;
+                sysWork.msgArgs[1] = 0x8290;
             }
-            sysWork.msgArg0 = 3;
+            sysWork.msgArgs[0] = 3;
             taskSendAll(0x400);
-            sysWork.msgArg0 = 8;
-            sysWork.msgArgF0 = 1.0f;
+            sysWork.msgArgs[0] = 8;
+            sysWork.msgFloats[0] = 1.0f;
             taskSendAll(0x400);
             arg0[13] = 0x13;
             arg0[14] = -1;
@@ -183,21 +183,21 @@ void fightKoReplay(s32 *arg0, s32 unused1) {
             }
         }
         if (s[6] == 0) {
-            sysWork.msgArg0 = 10;
-            sysWork.msgArg1 = 0x800;
+            sysWork.msgArgs[0] = 10;
+            sysWork.msgArgs[1] = 0x800;
             taskSendAll(0x400);
-            sysWork.msgArg0 = 4;
-            sysWork.msgArg1 = 0x600;
+            sysWork.msgArgs[0] = 4;
+            sysWork.msgArgs[1] = 0x600;
             taskSendAll(0x400);
             if (arg0[0] & 0x200) {
-                sysWork.msgArg1 = 0x8290;
+                sysWork.msgArgs[1] = 0x8290;
             } else {
-                sysWork.msgArg1 = 0x8490;
+                sysWork.msgArgs[1] = 0x8490;
             }
-            sysWork.msgArg0 = 3;
+            sysWork.msgArgs[0] = 3;
             taskSendAll(0x400);
-            sysWork.msgArg0 = 8;
-            sysWork.msgArgF0 = 0.85f;
+            sysWork.msgArgs[0] = 8;
+            sysWork.msgFloats[0] = 0.85f;
             taskSendAll(0x400);
             arg0[13] = 0x13;
             arg0[14] = -1;
@@ -259,18 +259,18 @@ void fightKoReplay(s32 *arg0, s32 unused1) {
             s[6] = t + 1;
             if (replayState(-1, t) == 4 || s[6] > 0x2D) {
 end:
-                sysWork.msgArg0 = 0x1A;
+                sysWork.msgArgs[0] = 0x1A;
                 taskSendAll(0x1000);
                 fadeSetFlags(1);
                 replayEnd(0);
                 replayPause(0);
                 s[5] = 0;
                 pauseHold(0);
-                sysWork.msgArg0 = 4;
-                sysWork.msgArg1 = 0x610;
+                sysWork.msgArgs[0] = 4;
+                sysWork.msgArgs[1] = 0x610;
                 taskSendAll(0x400);
-                sysWork.msgArg0 = 8;
-                sysWork.msgArgF0 = 1.0f;
+                sysWork.msgArgs[0] = 8;
+                sysWork.msgFloats[0] = 1.0f;
                 taskSendAll(0x400);
             }
         }

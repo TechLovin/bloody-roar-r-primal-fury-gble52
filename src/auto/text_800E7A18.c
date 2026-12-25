@@ -285,7 +285,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
                 HSD_VISetBlack(0);
                 VISetBlack(0);
                 sysWork.padCount = 0;
-                discErrorPrint(sysWork.unk136C, 0);
+                discErrorPrint(sysWork.discError, 0);
                 frameDraw();
                 frameWait();
                 padUpdate();
@@ -799,7 +799,7 @@ s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
         break;
     case 0xF0:
         *(s32 *)(arg0 + 0x1C) = -1;
-        sysWork.unk5C = *(s32 *)(arg0 + 0x20);
+        sysWork.menuResult = *(s32 *)(arg0 + 0x20);
         sysWork.result = -1;
         break;
     }

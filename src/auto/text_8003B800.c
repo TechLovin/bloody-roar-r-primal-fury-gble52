@@ -570,7 +570,7 @@ void playerUpdate(Player *p, s32 unused1) {
             break;
         case 13:
             gameEnd(0);
-            sysWork.unk44 = 5;
+            sysWork.sysMode = 5;
             break;
         case 0:
         case 1:

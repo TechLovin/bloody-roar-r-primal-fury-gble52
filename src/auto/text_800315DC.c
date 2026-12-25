@@ -22,8 +22,6 @@
 #include "game/gl_shad.h"
 #include "dolphin/mtx.h"
 
-typedef struct HitTimer { u8 pad0[0x60]; s32 active; s32 time; s32 unk68; } HitTimer;
-
 #define PLAYER_IS_DOWN(p) \
     (((*(u32 *)((p) + 0x120) & 0x30000) && !(*(u32 *)((p) + 0x120) & 0x08000000)) != 0)
 #define PLAYER_IS_OPEN(p) \
@@ -321,7 +319,7 @@ s32 hitAddShape(Chr *arg0, s32 arg1, s32 arg2, f32 *arg3) {
                 } else {
                     e->flags = 8;
                 }
-                e->mtx = (MtxPtr) sysWork.identityMtx;
+                e->mtx = sysWork.identityMtx;
                 e->mtx2 = 0;
                 offset = e->pos;
                 offset[0] = arg3[0];
@@ -388,7 +386,7 @@ s32 hitAddShape2(Chr *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) 
                 if (idx2 >= 0) {
                     if (arg1 != 0) {
                         e->flags = 0x1004;
-                        e->mtx = (MtxPtr) sysWork.identityMtx;
+                        e->mtx = sysWork.identityMtx;
                         e->mtx2 = 0;
                         offset = e->pos;
                         offset[0] = arg3[0];
@@ -408,7 +406,7 @@ s32 hitAddShape2(Chr *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) 
                         break;
                     } else {
                         e->flags = 0x20000008;
-                        e->mtx = (MtxPtr) sysWork.identityMtx;
+                        e->mtx = sysWork.identityMtx;
                         e->mtx2 = (MtxPtr) idx2;
                         offset = e->pos;
                         offset[0] = arg3[0];
@@ -532,10 +530,10 @@ s32 hitTest(Chr *arg0, Chr *arg1, f32 *arg2) {
         }
         if (e->flags & 0x1000) {
             if (colTestShape(set, i, 0x1000, 0, &btlHitWork[1])) {
-                ((HitTimer *)&sysWork)->active = 1;
-                ((HitTimer *)&sysWork)->time = arg0->weight / 20;
-                ((HitTimer *)&sysWork)->unk68 = 1;
-                if (((HitTimer *)&sysWork)->time != 0) {
+                sysWork.msgArgs[0] = 1;
+                sysWork.msgArgs[1] = arg0->weight / 20;
+                sysWork.msgArgs[2] = 1;
+                if (sysWork.msgArgs[1] != 0) {
                     taskSendAll(0x200);
                 }
             }
@@ -1084,16 +1082,6 @@ static inline f64 Btl_Abs(f64 x) {
 }
 
 /* sysWork */
-typedef struct BtlHitInfo {
-    u8 pad0[0x60];
-    s32 unk60;
-    s32 unk64;
-    s32 unk68;
-    u8 pad6C[0x864 - 0x6C];
-    u32 *hitFlags;
-    u8 pad868[0xF60 - 0x868];
-    BtlVec hitDir;
-} BtlHitInfo;
 
 static inline f32 Btl_GetRootX(Chr *p) {
     return p->model->joints[3].jobj->mtx[0][3];
@@ -1435,8 +1423,8 @@ s32 wallPush(Chr *p, f32 *v) {
     BtlVec *pushVec = &push;
     f32 best;
     f32 len;
-    BtlHitInfo *info;
-    BtlVec *hitDir;
+    SysWork *info;
+    Vec4 *hitDir;
     s32 part;
     s32 last;
     s32 i;
@@ -1466,8 +1454,8 @@ s32 wallPush(Chr *p, f32 *v) {
     }
     if (Btl_FindHits(p, 4, 2) != NULL) {
         colSumPush(&btlHitWork[1]);
-        info = (BtlHitInfo *)&sysWork;
-        if (!(Btl_Abs(info->hitDir.x) < BTL_VEC_EPSILON) || !(Btl_Abs(info->hitDir.z) < BTL_VEC_EPSILON)) {
+        info = &sysWork;
+        if (!(Btl_Abs(info->workVec[0].x) < BTL_VEC_EPSILON) || !(Btl_Abs(info->workVec[0].z) < BTL_VEC_EPSILON)) {
             p->effectFlags |= 2;
         }
     }
@@ -1488,33 +1476,33 @@ s32 wallPush(Chr *p, f32 *v) {
         if (p->actionFlags & 0x80008000) {
             if (p->actionFlags & 0x4000000) {
                 if ((p->chrState & 0x10) && (p->chrState & 0x4000)) {
-                    sysWork.msgArg0 = 1;
-                    sysWork.msgArg1 = 1000;
-                    sysWork.msgArg2 = 3;
+                    sysWork.msgArgs[0] = 1;
+                    sysWork.msgArgs[1] = 1000;
+                    sysWork.msgArgs[2] = 3;
                     taskSendAll(0x200);
                 } else {
-                    sysWork.msgArg0 = 1;
-                    sysWork.msgArg1 = p->weight / 20;
-                    sysWork.msgArg2 = 2;
-                    if (sysWork.msgArg1 < 5) {
-                        sysWork.msgArg1 = 5;
+                    sysWork.msgArgs[0] = 1;
+                    sysWork.msgArgs[1] = p->weight / 20;
+                    sysWork.msgArgs[2] = 2;
+                    if (sysWork.msgArgs[1] < 5) {
+                        sysWork.msgArgs[1] = 5;
                     }
                     taskSendAll(0x200);
                 }
             } else if (p->actionFlags & 0x800) {
                 len = PSVECMag((Vec *) p->lastMove);
-                sysWork.msgArg0 = 1;
-                sysWork.msgArg1 = 0.01f * (p->weight * len);
-                sysWork.msgArg2 = 1;
-                if (sysWork.msgArg1 != 0) {
+                sysWork.msgArgs[0] = 1;
+                sysWork.msgArgs[1] = 0.01f * (p->weight * len);
+                sysWork.msgArgs[2] = 1;
+                if (sysWork.msgArgs[1] != 0) {
                     taskSendAll(0x200);
                 }
             } else {
                 len = PSVECMag((Vec *) p->lastMove);
-                sysWork.msgArg0 = 1;
-                sysWork.msgArg1 = 0.01f * (p->weight * len);
-                sysWork.msgArg2 = 0;
-                if (sysWork.msgArg1 != 0) {
+                sysWork.msgArgs[0] = 1;
+                sysWork.msgArgs[1] = 0.01f * (p->weight * len);
+                sysWork.msgArgs[2] = 0;
+                if (sysWork.msgArgs[1] != 0) {
                     taskSendAll(0x200);
                 }
             }
@@ -1531,12 +1519,12 @@ s32 wallPush(Chr *p, f32 *v) {
         last = 4;
     }
     for (; part < last; part++) {
-        info = (BtlHitInfo *)&sysWork;
-        hitDir = &info->hitDir;
+        info = &sysWork;
+        hitDir = &info->workVec[0];
         if (Btl_FindHits(p, part, 2) != NULL) {
             colSumPush(&btlHitWork[1]);
-            info->hitDir.y = 0.0f;
-            if (!(__fabs(hitDir->x) < BTL_VEC_EPSILON) || !(__fabs(info->hitDir.z) < BTL_VEC_EPSILON)) {
+            info->workVec[0].y = 0.0f;
+            if (!(__fabs(hitDir->x) < BTL_VEC_EPSILON) || !(__fabs(info->workVec[0].z) < BTL_VEC_EPSILON)) {
                 len = PSVECMag((Vec *) hitDir);
                 if (best < len) {
                     best = len;
@@ -1582,9 +1570,9 @@ s32 wallPush(Chr *p, f32 *v) {
 }
 
 s32 wallPushRingOut(Chr *p) {
-    BtlHitInfo *info;
+    SysWork *info;
     ColList *lists;
-    BtlVec *hitDir;
+    Vec4 *hitDir;
     Chr *q;
     u32 *hitFlags;
     BtlVec dir;
@@ -1608,13 +1596,13 @@ s32 wallPushRingOut(Chr *p) {
     pushVec->z = 0.0f;
     lists = btlHitWork;
     for (i = 0; i < 1; i++) {
-        info = (BtlHitInfo *)&sysWork;
-        hitDir = &info->hitDir;
+        info = &sysWork;
+        hitDir = &info->workVec[0];
         if (Btl_FindWorkHits(p, i, 4, lists) == NULL) {
             continue;
         }
         colSumPush(&lists[1]);
-        hitFlags = info->hitFlags;
+        hitFlags = (u32 *) info->msgPtrs[1];
         if (!(p->chrState & 0x400000)) {
             if (*hitFlags & 4) {
                 p->chrState |= 0x400000;
@@ -1646,8 +1634,8 @@ s32 wallPushRingOut(Chr *p) {
         } else if (!(p->stateFlags & 0x40000)) {
             p->chrState &= ~0x400000;
         }
-        if (!(Btl_Abs(hitDir->x) < BTL_VEC_EPSILON) || !(Btl_Abs(info->hitDir.z) < BTL_VEC_EPSILON)) {
-            info->hitDir.y = 0.0f;
+        if (!(Btl_Abs(hitDir->x) < BTL_VEC_EPSILON) || !(Btl_Abs(info->workVec[0].z) < BTL_VEC_EPSILON)) {
+            info->workVec[0].y = 0.0f;
             len = PSVECMag((Vec *) hitDir);
             if (best < len) {
                 best = len;

@@ -1369,13 +1369,24 @@ stageWork	44	chunks	unk44	breakable walls
 stageWork	48	hitSetA	unk48	first hit set
 stageWork	4C	hitSetB	t4C	second hit set
 stageWork	AC	animFrame	fAC	animation time of model0, from modelGetAnimFrame
+sysWork	0	identityMtx	padStatus	sysClearState makes it the identity matrix; shapes without a joint use it as theirs
+sysWork	30	retraceCount	unk30	padRetraceCallback adds one
+sysWork	34	frame	-	padUpdate adds one
+sysWork	38	renderCount	unk38	frameRender and frameDraw add one
+sysWork	3C	padCount	-	number of pad samples still to be handled, from HSD_PadGetRawQueueCount
+sysWork	44	sysMode	unk44	the SYS MODE of the start menu is copied to it; main switches on it
+sysWork	48	testMode	unk48	main switches on it in system mode 9 and runs that test
 sysWork	54	msgTarget	f54/i54/unk54	number of the player whose tasks a message is for, 0 for all; tasks compare it with their owner's
 sysWork	58	msg	f58/u58/unk58	message number; 0x3E9 ends all effects
-sysWork	60	msgArg0	unk60	first argument, fxSendValues stores it
-sysWork	64	msgArg1	unk64	second argument
-sysWork	68	msgArg2	unk68	third argument
-sysWork	460	msgArgF0	unk460	first argument as a float, fxSendValues stores it
-sysWork	468	msgArgF2	unk468	third argument as a float
+sysWork	5C	menuResult	unk5C	the menus store the chosen entry in it, their callers compare it with 1
+sysWork	60	msgArgs	msgArg0-3/unk60/i	arguments of a message as integers, fxSendValues stores three
+sysWork	460	msgFloats	msgArgF0-3/f	arguments as floats, fxSendValues stores three
+sysWork	860	msgPtrs	unk864/p/set/shape/hitFlags	arguments as pointers; colFindNearest leaves the set and the shape it found here
+sysWork	C60	workMtx	-	boneSetupParentMtx: matrix of the parent, its inverse and a copy
+sysWork	F60	workVec	unkF60/hitDir/sum/v	place and direction of an effect; colSumPush adds up the push here
+sysWork	1364	country	unk1364	setCountry in text_8005AD58.c stores it
+sysWork	1368	language	unk1368	setLanguage in text_8005AD58.c stores it
+sysWork	136C	discError	unk136C	discErrorCheck translates the drive's status; discErrorPrint prints the message for it
 task	8	func	f8/unk8	taskFind compares it with the function asked for; taskRunAll calls it
 task	C	param	unkC	third argument of taskCreateFromPool
 testBone	8	x	f8	dbgSetPos argument

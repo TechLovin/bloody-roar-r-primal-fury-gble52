@@ -33,7 +33,7 @@ void main(void) {
     extern void dbgInitViewerMenu(); /* used differently here than in its header */
     extern void fileInit(); /* used differently here than in its header */
     s32 *state;
-    u8 *g;
+    SysWork *g;
     s16 *p;
     s32 v;
     sysInitOS();
@@ -72,10 +72,10 @@ void main(void) {
     moviePlay(0, 1, 0);
     gameInit(0);
     gameInit(1);
-    g = sysWork.identityMtx;
-    state = (s32 *)(g + 0x44);
+    g = &sysWork;
+    state = &g->sysMode;
     *state = 2;
-    *(s32 *)(g + 0x5C) = 0;
+    g->menuResult = 0;
     while ((v = *state) != 10) {
         switch (v) {
         case 0:
@@ -109,13 +109,13 @@ void main(void) {
         case 5:
         case 6:
             gameRun(-1);
-            if (*(u32 *)(g + 0x1370) & 0x20) {
+            if (g->flags & 0x20) {
                 *state = 3;
             }
             break;
         case 9:
             gameInit(1);
-            switch (*(u32 *)(g + 0x48)) {
+            switch (g->testMode) {
             case 0:
                 dbgRunGameMenu(0);
                 dbgRunGameMenu(1);

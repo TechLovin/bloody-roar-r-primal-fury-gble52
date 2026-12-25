@@ -58,7 +58,7 @@ s32 unlockRun(s32 unused0) {
     u32 *fl;
     u32 f;
     s32 *state;
-    u8 *d;
+    SysWork *d;
 
     if (in == 0) {
         return 0;
@@ -132,12 +132,12 @@ s32 unlockRun(s32 unused0) {
         packClose(ioff);
     }
     aramFileSetCacheFlags(0);
-    d = sysWork.identityMtx;
-    state = (s32 *)(d + 0x4c);
-    *(s32 *)(d + 0x4c) = 0;
-    *(s32 *)(d + 0x50) = 0;
+    d = &sysWork;
+    state = &d->result;
+    d->result = 0;
+    d->unk50 = 0;
     while (*state >= 0) {
-        *(s32 *)(d + 0x3c) = 0;
+        d->padCount = 0;
         frameWait();
         sysCheckReset();
         padUpdate();
