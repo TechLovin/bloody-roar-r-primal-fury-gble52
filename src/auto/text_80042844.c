@@ -693,7 +693,7 @@ static inline void camJointPos(CamVec *out, char *joint) {
 
 /* The character's body joint. */
 static inline char *camCharJoint(char *chr) {
-    return *(char **)(*(char **)(*(char **)(chr + 0x108) + 0x38) + 0x2C4);
+    return (char *) (*(Model **)(chr + 0x108))->joints[3].jobj;
 }
 
 /* World position of a character's body joint. */
@@ -1202,8 +1202,8 @@ void fightCamShake(s32 arg0, s32 arg1) {
 
 
 /* Joint index, or -1 when the model doesn't have that joint. */
-static inline s32 camCheckJoint(CamModel *model, s32 idx) {
-    s16 *count = model->count;
+static inline s32 camCheckJoint(Model *model, s32 idx) {
+    s16 *count = model->jointTable;
     if (count == NULL) {
         return -1;
     }
@@ -1216,11 +1216,11 @@ static inline s32 camCheckJoint(CamModel *model, s32 idx) {
     return idx;
 }
 
-static inline f32 *camJointMtx(CamJoint *joint) {
-    return joint->jobj->mtx;
+static inline f32 *camJointMtx(ModelJoint *joint) {
+    return joint->jobj->mtx[0];
 }
 
-static inline CamJoint *camJointAt(CamJoint *joint, s32 idx) {
+static inline ModelJoint *camJointAt(ModelJoint *joint, s32 idx) {
     joint += idx;
     return joint;
 }
@@ -1270,12 +1270,12 @@ void fightCamGetTargetMtx(f32 *out, CamTarget *a, s32 ia, s32 ib, s32 flag) {
     b = a->other;
     if (a != NULL && ia >= 0) {
         ia = camCheckJoint(a->model, ia);
-        ma = camJointAt(a->model->joints, ia)->jobj->mtx;
+        ma = camJointAt(a->model->joints, ia)->jobj->mtx[0];
         ra = ia;
     }
     if (b != NULL && ib >= 0) {
         ib = camCheckJoint(b->model, ib);
-        mb = camJointAt(b->model->joints, ib)->jobj->mtx;
+        mb = camJointAt(b->model->joints, ib)->jobj->mtx[0];
         rb = ib;
     }
     if (ra >= 0 && rb >= 0) {

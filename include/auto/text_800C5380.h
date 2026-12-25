@@ -4,11 +4,9 @@
 #include "common.h"
 #include "sysdolphin/baselib/gobj.h"
 #include "sysdolphin/baselib/jobj.h"
+#include "auto/text_80010120.h"
 #include "auto/text_80016DE4.h"
 
-typedef struct ESlot800C5380 { u32 flags; u8 pad4[0xA4]; HSD_JObj *obj; void *link; } ESlot800C5380;
-typedef struct EOwner800C5380 { u32 flags; u8 pad4[0x2C]; HSD_JObj *jobj; s32 count; ESlot800C5380 *slots; } EOwner800C5380;
-struct EOwner800C5380;
 
 extern u32 parUserFuncs[];
 
@@ -19,9 +17,9 @@ void vec2Lerp(void *arg0, void *arg1, void *arg2, f32 farg0);
 void mtxFromYAxis(f32 *out, f32 *in);
 void mtxFromYDir(f32 *arg0, f32 *arg1);
 void mtxFromAxisDir(f32 *arg0, s32 arg1, f32 *arg2);
-s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
-s32 modelGetMappedPart(void *arg0, F7Src *arg1, s32 arg2);
-void modelSetupMtx(EOwner800C5380 *p);
+s32 modelGetMappedJointMtx(void *arg0, Model *arg1, s32 arg2);
+s32 modelGetMappedPart(void *arg0, Model *arg1, s32 arg2);
+void modelSetupMtx(Model *p);
 s32 fxViewRun(void);
 void fxViewInit(void);
 void fxViewFree(void);

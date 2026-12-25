@@ -4,11 +4,9 @@
 #include "common.h"
 #include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/robj.h"
+#include "auto/text_80010120.h"
 
 typedef struct { u32 flags; s16 a; s16 b; f32 c; f32 d; } SrcEnt;
-typedef struct B8288Ent { u8 pad0[0xA8]; s32 jobj; u8 padAC[0xB4 - 0xAC]; } B8288Ent;
-typedef struct B6F9C_Ent { u8 pad0[0xA8]; HSD_JObj *node; u8 padAC[8]; } B6F9C_Ent;
-typedef struct B6F9C_Ctx { u8 pad0[0x34]; s32 count; B6F9C_Ent *ents; } B6F9C_Ctx;
 typedef struct G16800B3848 {
     struct G16800B3848 *self;
     struct G16800B3848 *owner;
@@ -24,53 +22,61 @@ typedef struct G16800B3848 {
     s32 pad38;
     u8 *ents;
 } G16800B3848;
+/* How a bone swings: the block given to boneStartSwing. */
+typedef struct BoneSwing {
+    u32 flags;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    f32 scale;
+    s16 swing;
+    s16 pitchMax;
+    s16 yawMin;
+    s16 yawMax;
+    s16 parent;
+    s16 refs; /* two bone indices, one per byte */
+    f32 rotPitch;
+    f32 rotYaw;
+} BoneSwing;
 typedef struct BoneSlot {
     u32 mode;
     u32 flags;
     s32 commands;
-    s32 swing;
-    u32 target;
+    BoneSwing *swing;
+    void *target;
     f32 pos[4];
     f32 vel[4];
     f32 rot[4];
-    f32 f44[3];
-    s32 parent;
+    f32 prevPos[3];
+    HSD_JObj *parent;
     f32 f54;
-    s16 f58;
+    s16 wind;
     s16 f5A;
     s16 h5C[8];
     f32 f6C[4];
     s32 w7C[1];
-    u8 pad80[0x80 - 0x80];
 } BoneSlot;
-typedef struct BoneModel {
-    u8 pad0[0x34];
-    s32 count;
-    B8288Ent *ents;
-    u8 pad3C[0xC4];
-    BoneSlot *slots;
-    G16800B3848 *hits[2];
-} BoneModel;
 
-void boneSetVec(char *arg0, s32 arg1, u32 arg2, f32 *arg3);
-void boneSetInt(u8 *obj, s32 i, s32 k, s32 v);
-void boneSetFloat(u8 *obj, s32 i, s32 k, f32 v);
-void boneSetShort(u8 *obj, s32 i, s32 k, s16 v);
+void boneSetVec(Model *model, s32 arg1, u32 arg2, f32 *arg3);
+void boneSetInt(Model *model, s32 i, s32 k, s32 v);
+void boneSetFloat(Model *model, s32 i, s32 k, f32 v);
+void boneSetShort(Model *model, s32 i, s32 k, s16 v);
 f32 vecGetRollDeg(void *arg0);
 void vecFromRollDeg(f32 *out, f32 x);
-s32 boneClearRObj(B6F9C_Ctx *arg0, s32 arg1, s32 arg2);
-void boneSetCommands(char *arg0, s32 arg1, s32 arg2, s32 arg3);
-void bonePartEnable(s32 *arg0);
+s32 boneClearRObj(Model *model, s32 arg1, s32 arg2);
+void boneSetCommands(Model *model, s32 arg1, s32 arg2, s32 arg3);
+void bonePartEnable(ModelJoint *joint);
 void boneSetOptions(s32 arg0);
 void boneOptionsOr(s32 arg0);
 void boneOptionsClear(s32 arg0);
-void boneFlagsOr(void *arg0, s32 arg1, s32 arg2);
-void boneFlagsClear(void *arg0, s32 arg1, s32 arg2);
-void boneModeOr(void *arg0, s32 arg1, s32 arg2);
-void boneModeClear(void *arg0, s32 arg1, s32 arg2);
+void boneFlagsOr(Model *model, s32 arg1, s32 arg2);
+void boneFlagsClear(Model *model, s32 arg1, s32 arg2);
+void boneModeOr(Model *model, s32 arg1, s32 arg2);
+void boneModeClear(Model *model, s32 arg1, s32 arg2);
 void boneSetWind(f32 x, f32 y, f32 z);
-void boneStartSwing(char *arg0, char *arg1, s32 arg2, s32 arg3);
-void boneFindParents(u8 *obj);
+void boneStartSwing(Model *model, BoneSwing *swing, s32 arg2, s32 arg3);
+void boneFindParents(Model *model);
 u32 boneFindParent(s32 a0, u8 *a1);
 s32 boneCountDown(f32 *a, f32 *b, f32 f);
 void vecLerp(f32 *a, f32 *b, f32 *c, f32 t);
@@ -83,12 +89,12 @@ void poseToJoint(void *arg0, void *arg1);
 void poseFromJoint(void *arg0, void *arg1);
 s32 boneCountUp(f32 *a, f32 f1, f32 f2);
 void poseBlendJoint(f32 *o, f32 *s, f32 t);
-void boneUpdate(char *arg0, char *arg1);
-s32 boneCreateShapes(BoneModel *model, G16800B3848 **out, SrcEnt *src, u32 flags);
-void boneAlloc(char *arg0);
-void boneFree(u8 *arg0);
-void boneSetFlag2(u8 *arg0);
-void boneRequestReset(u8 *arg0);
+void boneUpdate(Model *model, char *arg1);
+s32 boneCreateShapes(Model *model, G16800B3848 **out, SrcEnt *src, u32 flags);
+void boneAlloc(Model *model);
+void boneFree(Model *model);
+void boneSetFlag2(Model *model);
+void boneRequestReset(Model *model);
 void fn_800BBB48(s32 unused0);
 
 #endif

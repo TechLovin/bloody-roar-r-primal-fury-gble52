@@ -51,24 +51,24 @@ static inline int getLuminance(HSD_LObj *light) {
     return v;
 }
 
-void modelAddShadow(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    if (arg0 != NULL) {
-        ((HSD_Shadow **)(arg0 + 0x110))[arg2] = shadowCreate(arg1, arg3);
-        HSD_ShadowAddObject(((HSD_Shadow **)(arg0 + 0x110))[arg2], *(HSD_JObj **)(arg0 + 0x30));
-        HSD_ShadowSetActive(((HSD_Shadow **)(arg0 + 0x110))[arg2], 1);
+void modelAddShadow(Model *model, HSD_LObj *lobj, s32 index, s32 unused3) {
+    if (model != NULL) {
+        model->shadows[index] = shadowCreate(lobj, unused3);
+        HSD_ShadowAddObject(model->shadows[index], model->jobj);
+        HSD_ShadowSetActive(model->shadows[index], 1);
     }
 }
 
-void modelUpdateShadows(u8 *arg0, s32 arg1) {
+void modelUpdateShadows(Model *model, s32 unused1) {
     s32 i;
-    if (arg0 != NULL) {
-        if (*(u32 *)arg0 & 0x800) {
-            modelShowDObj(arg0, *(s32 *)(arg0 + 0x10C), 1);
-            modelShowOtherDObjs(arg0, *(s32 *)(arg0 + 0x10C), 0);
+    if (model != NULL) {
+        if (model->flags & 0x800) {
+            modelShowDObj(model, model->shadowDObj, 1);
+            modelShowOtherDObjs(model, model->shadowDObj, 0);
         }
         for (i = 0; i < 2; i++) {
-            if (*(u32 *)(arg0 + 0x110 + i * 4) != 0) {
-                shadowRender(*(HSD_Shadow **)(arg0 + 0x110 + i * 4), *(HSD_JObj **)(*(u8 **)(arg0 + 0x38) + 0x2C4), *(s32 *)(arg0 + 0x118 + i * 4), arg1);
+            if (model->shadows[i] != NULL) {
+                shadowRender(model->shadows[i], model->joints[3].jobj, model->shadowIntensities[i], unused1);
             }
         }
     }
@@ -101,12 +101,12 @@ HSD_LObj *lightGetNth(s32 arg0) {
     return 0;
 }
 
-void modelSetShadowActive(u8 *arg0, s32 arg1) {
+void modelSetShadowActive(Model *model, s32 active) {
     s32 i;
-    if (arg0 != NULL) {
+    if (model != NULL) {
         for (i = 0; i < 2; i++) {
-            if (*(u32 *)(arg0 + 0x110 + i * 4) != 0) {
-                HSD_ShadowSetActive(*(HSD_Shadow **)(arg0 + 0x110 + i * 4), arg1);
+            if (model->shadows[i] != NULL) {
+                HSD_ShadowSetActive(model->shadows[i], active);
             }
         }
     }
@@ -255,57 +255,47 @@ void jobjDisableShadow(HSD_JObj *jobj) {
     }
 }
 
-void modelEnableShadow(char *arg0) {
-    if (arg0 != 0) {
-        HSD_JObjWalkTree(*(void **)(arg0 + 0x30), (HSD_JObjWalkTreeCallback) jobjEnableShadow, NULL);
+void modelEnableShadow(Model *model) {
+    if (model != NULL) {
+        HSD_JObjWalkTree(model->jobj, (HSD_JObjWalkTreeCallback) jobjEnableShadow, NULL);
     }
 }
 
-void modelDisableShadow(char *arg0) {
-    if (arg0 != 0) {
-        HSD_JObjWalkTree(*(void **)(arg0 + 0x30), (HSD_JObjWalkTreeCallback) jobjDisableShadow, NULL);
+void modelDisableShadow(Model *model) {
+    if (model != NULL) {
+        HSD_JObjWalkTree(model->jobj, (HSD_JObjWalkTreeCallback) jobjDisableShadow, NULL);
     }
 }
 
-void modelEnableJointShadow(char *arg0, int arg1) {
-    if (arg0 != 0) {
-        char *p = *(char **)(arg0 + 0x38) + arg1 * 0xB4;
-        HSD_JObjWalkTree(*(void **)(p + 0xA8), (HSD_JObjWalkTreeCallback) jobjEnableShadow, NULL);
+void modelEnableJointShadow(Model *model, int index) {
+    if (model != NULL) {
+        HSD_JObjWalkTree(model->joints[index].jobj, (HSD_JObjWalkTreeCallback) jobjEnableShadow, NULL);
     }
 }
 
-void modelDisableJointShadow(char *arg0, int arg1) {
-    if (arg0 != 0) {
-        char *p = *(char **)(arg0 + 0x38) + arg1 * 0xB4;
-        HSD_JObjWalkTree(*(void **)(p + 0xA8), (HSD_JObjWalkTreeCallback) jobjDisableShadow, NULL);
+void modelDisableJointShadow(Model *model, int index) {
+    if (model != NULL) {
+        HSD_JObjWalkTree(model->joints[index].jobj, (HSD_JObjWalkTreeCallback) jobjDisableShadow, NULL);
     }
 }
 
-void modelEnablePartShadow(void *arg0, s32 arg1) {
-    struct E { char pad[0xB0]; char *list; };
-    struct E *ents;
-    char *n;
-    if (arg0 != 0) {
-        ents = *(struct E **)((char *)arg0 + 0x38);
-        for (n = ents[arg1].list; n != 0; n = *(char **)(n + 4)) {
-            char *o = *(char **)(n + 8);
-            if (o != 0) {
-                *(unsigned *)(o + 4) |= 0x04000000;
+void modelEnablePartShadow(Model *model, int index) {
+    HSD_DObj *dobj;
+    if (model != NULL) {
+        for (dobj = model->joints[index].dobj; dobj != NULL; dobj = dobj->next) {
+            if (dobj->mobj != NULL) {
+                dobj->mobj->rendermode |= 0x04000000;
             }
         }
     }
 }
 
-void modelDisablePartShadow(void *arg0, int arg1) {
-    struct E { char pad[0xB0]; char *list; };
-    struct E *ents;
-    char *n;
-    if (arg0 != 0) {
-        ents = *(struct E **)((char *)arg0 + 0x38);
-        for (n = ents[arg1].list; n != 0; n = *(char **)(n + 4)) {
-            char *o = *(char **)(n + 8);
-            if (o != 0) {
-                *(unsigned *)(o + 4) &= ~0x04000000;
+void modelDisablePartShadow(Model *model, int index) {
+    HSD_DObj *dobj;
+    if (model != NULL) {
+        for (dobj = model->joints[index].dobj; dobj != NULL; dobj = dobj->next) {
+            if (dobj->mobj != NULL) {
+                dobj->mobj->rendermode &= ~0x04000000;
             }
         }
     }

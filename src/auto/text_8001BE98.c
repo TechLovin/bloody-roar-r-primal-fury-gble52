@@ -3,6 +3,7 @@
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
 #include "auto/text_8000984C.h"
+#include "auto/text_80010120.h"
 #include "auto/text_8001BE98.h"
 #include "auto/text_8001E430.h"
 #include "auto/text_80022F58.h"
@@ -12,6 +13,7 @@
 #include "auto/text_8003AA6C.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_8008DFB4.h"
+#include "auto/text_800B3848.h"
 #include "game/gl_shad.h"
 #include "sysdolphin/baselib/random.h"
 
@@ -1007,26 +1009,26 @@ void chrPrintCombo(void *arg0, s32 unused) {
 void chrUpdateLookTarget(void *arg0) {
     u8 *p = arg0;
     u8 *q;
-    s32 v = 0;
+    HSD_JObj *jobj = NULL;
 
     q = *(u8 **)(p + 0x38);
     if (q != 0) {
         q = *(u8 **)(q + 0x108);
         if (q != 0) {
-            v = *(s32 *)(*(u8 **)(q + 0x38) + 0x4E0);
+            jobj = ((Model *) q)->joints[6].jobj;
         }
     }
-    *(s32 *)(*(u8 **)(*(u8 **)(p + 0x108) + 0x100) + 0x3090) = v;
-    *(s32 *)(*(u8 **)(*(u8 **)(p + 0x108) + 0x100) + 0x3210) = v;
+    (*(Model **)(p + 0x108))->bones[97].target = jobj;
+    (*(Model **)(p + 0x108))->bones[100].target = jobj;
     if (*(u32 *)(p + 0x124) & 0x10000) {
-        u8 *r = *(u8 **)(*(u8 **)(p + 0x108) + 0x38);
-        *(u32 *)(r + 0x438) |= 1;
-        *(s32 *)(*(u8 **)(*(u8 **)(p + 0x108) + 0x100) + 0x310) = v;
+        ModelJoint *joints = (*(Model **)(p + 0x108))->joints;
+        joints[6].flags |= 1;
+        (*(Model **)(p + 0x108))->bones[6].target = jobj;
         return;
     }
     {
-        u8 *r = *(u8 **)(*(u8 **)(p + 0x108) + 0x38);
-        *(u32 *)(r + 0x438) &= ~1;
+        ModelJoint *joints = (*(Model **)(p + 0x108))->joints;
+        joints[6].flags &= ~1;
     }
 }
 

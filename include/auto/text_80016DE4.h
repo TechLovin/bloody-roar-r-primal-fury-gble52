@@ -2,6 +2,7 @@
 #define AUTO_TEXT_80016DE4_H
 
 #include "common.h"
+#include "auto/text_80010120.h"
 
 typedef struct G16 {
     struct G16 *self;
@@ -34,14 +35,12 @@ typedef struct F7NodeA { s32 unk0; struct F7NodeA *prev; struct F7NodeA *next; s
 typedef struct F7ListA { s32 unk0; s32 unk4; F7NodeA *tail; s32 unkC; s32 unk10; s32 count; } F7ListA;
 typedef struct F7Ent { u32 flags; void *ptr; s32 id; s32 mtx2; char pad[0x30]; } F7Ent;
 typedef struct F7Set { char pad[0x34]; s32 count; char *tbl; F7Ent *ents; } F7Set;
-typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
-typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 
 G16 *colSetCreate(s32 arg0, O16 *arg1);
 G16 *colSetCreateIn(s32 arg0, L16 *arg1);
 void colSetFree(G16 *arg0, O16 *arg1);
 void colSetEnable(F7Set *set, s32 mode);
-void colSetBindJoints(F7Set *a, F7Src *b);
+void colSetBindJoints(F7Set *a, Model *b);
 void colSetChangeFlags(F7Set *a, s32 mode, s32 mask);
 void colSetLink(F7NodeA *a, F7ListA *b);
 void colSetUnlink(G16 *a, O16 *b);

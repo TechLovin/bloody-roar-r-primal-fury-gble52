@@ -186,7 +186,7 @@ void colSetEnable(F7Set *set, s32 mode) {
     }
 }
 
-void colSetBindJoints(F7Set *a, F7Src *b) {
+void colSetBindJoints(F7Set *a, Model *b) {
     s32 i;
     for (i = 0; i < a->count; i++) {
         F7Ent *e = &a->ents[i];
@@ -199,7 +199,7 @@ void colSetBindJoints(F7Set *a, F7Src *b) {
             if (idx < 0) {
                 r = (u8 *)&sysWork;
             } else {
-                char *t = b->recs[idx].p;
+                char *t = (char *) b->joints[idx].jobj;
                 if (t != NULL) r = t + 0x44;
             }
             f->ptr = r;

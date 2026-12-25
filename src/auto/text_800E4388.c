@@ -1044,7 +1044,7 @@ void fxSparkInitPath(E5Owner *arg0) {
     sp = arg0->f4C;
     sp++;
     for (ofs = 0; *sp > 0; ofs += sizeof(f32)) {
-        *(s32 *)(arg0->f38 + ofs) = modelGetMappedJointMtx((void *) h, (F7Src *) v, *sp);
+        *(s32 *)(arg0->f38 + ofs) = modelGetMappedJointMtx((void *) h, (Model *) v, *sp);
         *(f32 *)(arg0->f3C + ofs) = scale * lbl_8019B754[*sp++];
     }
 }

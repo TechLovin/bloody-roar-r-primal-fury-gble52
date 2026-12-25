@@ -13,7 +13,6 @@ HSD_psAppSRT	A2FC_P	src/sysdolphin/baselib/generator.c	0
 HSD_psAppSRT	PoolObj	src/sysdolphin/baselib/psappsrt.c	0
 assetList	PHead	src/auto/text_8000EBC4.c	0
 bone	BoneSlot	include/auto/text_800B3848.h	0
-boneB	B8CBC_Bone	src/auto/text_800B3848.c	0
 chr	B87130_O	src/auto/text_800813F0.c	0
 chr	BtlObj	src/auto/text_800315DC.c	0
 chr	BtlObjC	src/auto/text_800315DC.c	0
@@ -129,15 +128,6 @@ listNode	PNode	src/auto/text_8000D294.c	0
 listNode	PNode	src/auto/text_8000EBC4.c	0
 menuPage	SelA	src/auto/text_8005C244.c	0
 menuTable	Lbl80178CE8	src/auto/text_8005C244.c	0
-model	EOwner	include/auto/text_80010120.h	0
-model	Obj75D4	src/auto/text_800C5380.c	0
-modelJoint	B8288Ent	include/auto/text_800B3848.h	0
-modelJoint	B8CBC_Ent	src/auto/text_800B3848.c	0
-modelJoint	JointSlot	src/auto/text_800C5380.c	0
-modelJoint	ModelJoint	src/auto/text_80072544.c	0
-modelJoint	Part77A1C	src/auto/text_80077A1C.c	0
-modelJoint	ScrJoint	src/auto/text_80076B40.c	0
-modelList	L440	src/auto/text_80010120.c	0
 motion	ArObj	include/auto/text_80013F24.h	0
 motion	Fn14010Elem	include/auto/text_80013F24.h	0
 motion	O	src/auto/text_80013F24.c	0

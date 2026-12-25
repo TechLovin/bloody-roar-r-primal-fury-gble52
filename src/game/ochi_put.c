@@ -753,7 +753,7 @@ void viewModelUpdate(HSD_GObj *gobj) {
             motUpdate((ArObj *) &b->f34[2]);
             motUpdate((ArObj *) &b->f34[3]);
         }
-        modelUpdate((EOwner *)b->f30);
+        modelUpdate((Model *) b->f30);
     }
     if (b->f34 != NULL) {
         if (((u32 *)b->f34)[0] & 0x10) motDebugPrint(&b->f34[0]);
@@ -779,7 +779,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
         end = arg1 + 1;
     }
     for (; i < end; i++) {
-        u32 *obj = modelCreate(arg0, i, 0x800);
+        Model *obj = modelCreate(arg0, i, 0x800);
         HSD_JObj *p;
         HSD_GObj *r;
         F92E04B *w;
@@ -788,10 +788,10 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
         s32 *gz;
         s32 x;
         if (obj == NULL) break;
-        p = *(HSD_JObj **)((char *)obj + 0x30);
-        obj[0] |= 0x20;
-        *(HSD_GObj **)((char *)obj + 0x2C) = GObj_Create(0x8000, 0x1E, 0x80);
-        r = *(HSD_GObj **)((char *)obj + 0x2C);
+        p = obj->jobj;
+        obj->flags |= 0x20;
+        obj->gobj = GObj_Create(0x8000, 0x1E, 0x80);
+        r = obj->gobj;
         gobjSetObj(r, gobjKindJObj, p);
         GObj_SetupGXLink(r, HSD_GObj_JObjCallback, 0x14, 0x80);
         HSD_GObj_SetupProc(r, viewModelUpdate, 0);
@@ -799,9 +799,9 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
         case 1:
             break;
         case 0:
-            if (modelAddAnim((void *)obj, 0, 0) != 0) {
-                obj[0] |= 0x40;
-                modelHookJoints((void *)obj, 2);
+            if (modelAddAnim(obj, 0, 0) != 0) {
+                obj->flags |= 0x40;
+                modelHookJoints(obj, 2);
             }
             break;
         }
@@ -809,7 +809,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
         GObj_InitUserData(r, 1, viewModelFreeData, w);
         w->f30 = obj;
         w->f34 = NULL;
-        w->f34 = (F92E04Sub *)motCreate((void *)obj, 4, 4);
+        w->f34 = (F92E04Sub *)motCreate(obj, 4, 4);
         gy = &grid[1];
         gz = &grid[2];
         switch (arg2) {
@@ -882,54 +882,33 @@ void viewLoad(void) {
     }
 }
 
-void viewPartSet(f32 *arg0, s32 arg1, f32 *arg2) {
-    if ((arg0 != NULL) && (*(u32 *)((u8 *)arg0 + 0xA8) != 0U)) {
+void viewPartSet(ModelJoint *joint, s32 arg1, f32 *arg2) {
+    if (joint != NULL && joint->jobj != NULL) {
         switch (arg1) {
         case 0:
-            arg0[1] = arg2[0];
-            arg0[2] = arg2[1];
-            arg0[3] = arg2[2];
-            arg0[4] = arg2[3];
+            joint->translate.x = arg2[0];
+            joint->translate.y = arg2[1];
+            joint->translate.z = arg2[2];
+            joint->translateW = arg2[3];
             break;
         case 1:
-            arg0[5] = arg2[0];
-            arg0[6] = arg2[1];
-            arg0[7] = arg2[2];
-            arg0[8] = arg2[3];
+            joint->scale.x = arg2[0];
+            joint->scale.y = arg2[1];
+            joint->scale.z = arg2[2];
+            joint->scaleW = arg2[3];
             break;
         case 2: {
             f32 s = 0.01745329238474369f;
-            arg0[13] = s * arg2[0];
-            arg0[14] = s * arg2[1];
-            arg0[15] = s * arg2[2];
+            joint->rotate.x = s * arg2[0];
+            joint->rotate.y = s * arg2[1];
+            joint->rotate.z = s * arg2[2];
             break;
         }
         }
-        *(u32 *)arg0 |= 0x1C0;
-        *(u32 *)arg0 |= 5;
+        joint->flags |= 0x1C0;
+        joint->flags |= 5;
     }
 }
-
-typedef struct ModelSlot {
-    u32 flags;
-    f32 translate[4];
-    f32 scale[4];
-    f32 quat[4];
-    f32 rotate[4];
-    u8 pad44[0x30];
-    f32 mtx[3][4];
-    u8 padA4[4];
-    HSD_JObj *obj;
-    u8 *joint;
-    u32 *dobj;
-} ModelSlot;
-
-typedef struct Model {
-    u8 pad0[0x34];
-    s32 count;
-    ModelSlot *slots;
-} Model;
-
 
 static inline void *eobj_getRObj(HSD_JObj *o) {
     if (o == NULL) {
@@ -1001,25 +980,25 @@ static inline void printRotation(f32 *v) {
 }
 
 /* Reads the translation, scale or rotation (in degrees) of a slot; viewPartSet writes it back */
-static inline void getSlotValue(ModelSlot *slot, s32 mode, f32 *value) {
-    if (slot != NULL && slot->obj != NULL) {
+static inline void getSlotValue(ModelJoint *slot, s32 mode, f32 *value) {
+    if (slot != NULL && slot->jobj != NULL) {
         switch (mode) {
         case 0:
-            value[0] = slot->translate[0];
-            value[1] = slot->translate[1];
-            value[2] = slot->translate[2];
-            value[3] = slot->translate[3];
+            value[0] = slot->translate.x;
+            value[1] = slot->translate.y;
+            value[2] = slot->translate.z;
+            value[3] = slot->translateW;
             break;
         case 1:
-            value[0] = slot->scale[0];
-            value[1] = slot->scale[1];
-            value[2] = slot->scale[2];
-            value[3] = slot->scale[3];
+            value[0] = slot->scale.x;
+            value[1] = slot->scale.y;
+            value[2] = slot->scale.z;
+            value[3] = slot->scaleW;
             break;
         case 2:
-            value[0] = 57.295776f * slot->rotate[0];
-            value[1] = 57.295776f * slot->rotate[1];
-            value[2] = 57.295776f * slot->rotate[2];
+            value[0] = 57.295776f * slot->rotate.x;
+            value[1] = 57.295776f * slot->rotate.y;
+            value[2] = 57.295776f * slot->rotate.z;
             break;
         }
     }
@@ -1028,18 +1007,18 @@ static inline void getSlotValue(ModelSlot *slot, s32 mode, f32 *value) {
 static inline void adjustModelSlot(Obj94B6C *menu, Model *model, f32 *value, f32 *step, s32 axis) {
     if (menu->bone >= 0) {
         if (padAll.pressed & 0x100) {
-            model->slots[menu->bone].flags ^= 5;
+            model->joints[menu->bone].flags ^= 5;
         }
         if (padAll.pressed & 0x200) {
-            model->slots[menu->bone].flags ^= 2;
+            model->joints[menu->bone].flags ^= 2;
         }
         if (padAll.repeat & 0x80000) {
             value[axis] += step[menu->axis];
-            viewPartSet((f32 *)&model->slots[menu->bone], menu->axis, value);
+            viewPartSet(&model->joints[menu->bone], menu->axis, value);
         }
         if (padAll.repeat & 0x40000) {
             value[axis] -= step[menu->axis];
-            viewPartSet((f32 *)&model->slots[menu->bone], menu->axis, value);
+            viewPartSet(&model->joints[menu->bone], menu->axis, value);
         }
     }
 }
@@ -1061,7 +1040,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
     HSD_JObj *jobj;
     f32 value[4];
     f32 step[4] = { 0.1f, 0.05f, 1.0f, 0.01f };
-    ModelSlot *slot;
+    ModelJoint *slot;
     u8 *cam;
     s32 item;
 
@@ -1073,17 +1052,17 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
     if (menu->modelNo >= modelGetCount()) {
         menu->modelNo = 0;
     }
-    model = (Model *)modelGetNth(menu->modelNo);
+    model = modelGetNth(menu->modelNo);
     if (model->count <= 0) {
         menu->bone = -1;
     } else if (menu->bone < 0) {
         menu->bone = 0;
     }
     if (menu->bone >= 0) {
-        jobj = model->slots[menu->bone].obj;
+        jobj = model->joints[menu->bone].jobj;
     }
     if (menu->bone >= 0) {
-        getSlotValue(&model->slots[menu->bone], menu->axis, value);
+        getSlotValue(&model->joints[menu->bone], menu->axis, value);
     }
     item = arg1;
     switch (item) {
@@ -1093,14 +1072,14 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
     case 1:
         if (!(padAll.held & 0xF)) {
             if (menuAdjustValue(&menu->modelNo, 0, modelGetCount() - 1, 1) != 0) {
-                Model *next = (Model *)modelGetNth(menu->modelNo);
+                Model *next = modelGetNth(menu->modelNo);
                 if (next->count <= 0) {
                     menu->bone = -1;
                 } else if (menu->bone >= next->count) {
                     menu->bone = 0;
                 }
                 if (menu->bone >= 0) {
-                    jobj = next->slots[menu->bone].obj;
+                    jobj = next->joints[menu->bone].jobj;
                 } else {
                     jobj = NULL;
                 }
@@ -1140,7 +1119,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         if (!(padAll.held & 0xF)) {
             if (menu->bone >= 0 && menuAdjustValue(&menu->bone, 0, (s32)(s16)(model->count - 1), 1) != 0) {
                 if (menu->bone >= 0) {
-                    jobj = model->slots[menu->bone].obj;
+                    jobj = model->joints[menu->bone].jobj;
                 }
                 if (jobj != NULL) {
                     setCameraTargetJObj(jobj);
@@ -1160,9 +1139,9 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
             }
             if (padAll.pressed & 0x400) {
                 if (jobj != NULL) {
-                    slot = &model->slots[menu->bone];
+                    slot = &model->joints[menu->bone];
                     if (slot->dobj != NULL) {
-                        slot->dobj[5] ^= 1;
+                        slot->dobj->flags ^= 1;
                     }
                 }
             }
@@ -1185,7 +1164,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         if (!(padAll.held & 0xF)) {
             menuAdjustValue(&menu->axis, 0, 2, 1);
             if (padAll.pressed & 0x100) {
-                model->slots[menu->bone].flags ^= 5;
+                model->joints[menu->bone].flags ^= 5;
             }
         }
         break;
@@ -1230,15 +1209,15 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         dbgPrintf((const char *) &lbl_801FEB54);
         if (menu->bone >= 0) {
             HSD_JObj *obj;
-            slot = &model->slots[menu->bone];
-            obj = slot->obj;
-            if (slot->obj != NULL) {
+            slot = &model->joints[menu->bone];
+            obj = slot->jobj;
+            if (slot->jobj != NULL) {
                 Vec rot;
                 Quaternion quat;
                 Vec v;
                 f32 pos[3];
                 s32 angle;
-                u8 *joint = slot->joint;
+                u8 *joint = (u8 *) slot->joint;
                 dbgPrintf("JOBJ%x DOBJ%x ROBJ%x\n", obj, HSD_JObjGetDObj(obj), eobj_getRObj(obj));
                 dbgPrintf("ID%x FLAG%x\n", obj->id, HSD_JObjGetFlags(obj));
                 eobj_getTranslate(obj, &v);
@@ -1262,17 +1241,17 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
                 printVec((f32 *)(joint + 0x20));
                 dbgPrintf(&lbl_801FEB60);
                 printRotation((f32 *)(joint + 0x14));
-                dbgPrintf("TSR%x FLAG%x DOBJ%x\n", &model->slots[menu->bone], model->slots[menu->bone].flags, model->slots[menu->bone].dobj);
+                dbgPrintf("TSR%x FLAG%x DOBJ%x\n", &model->joints[menu->bone], model->joints[menu->bone].flags, model->joints[menu->bone].dobj);
                 dbgPrintf(&lbl_801FEB58);
-                printVec(model->slots[menu->bone].translate);
+                printVec(&model->joints[menu->bone].translate.x);
                 dbgPrintf(&lbl_801FEB5C);
-                printVec(model->slots[menu->bone].scale);
+                printVec(&model->joints[menu->bone].scale.x);
                 dbgPrintf(&lbl_801FEB60);
-                printRotation(model->slots[menu->bone].rotate);
+                printRotation(&model->joints[menu->bone].rotate.x);
                 dbgPrintf(&lbl_801FEB6C);
-                printQuat(model->slots[menu->bone].quat);
+                printQuat(&model->joints[menu->bone].quat.x);
                 dbgPrintf(&lbl_801FEB70);
-                printMtx(model->slots[menu->bone].mtx);
+                printMtx(model->joints[menu->bone].mtx);
                 modelGetPos(model, pos);
                 angle = modelGetAngle(model);
                 dbgPrintf(&lbl_801FEB78);
@@ -1281,7 +1260,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
                 menu->jobj = obj;
                 menu->fAC = (s32)obj;
             } else {
-                u32 *dobj = slot->dobj;
+                u32 *dobj = (u32 *) slot->dobj;
                 dbgPrintf("TSR%x FLAG%x DOBJ%x\n", slot, slot->flags, dobj);
             }
         }
@@ -1427,28 +1406,28 @@ void viewMenuUpdate(HSD_GObj *gobj) {
                 in = &padAll.held;
                 if (*in & 0x10000) {
                     sp24[2] = -0.5f;
-                    modelMove(p, sp24);
+                    modelMove((Model *) p, sp24);
                 }
                 if (*in & 0x20000) {
                     sp24[2] = 0.5f;
-                    modelMove(p, sp24);
+                    modelMove((Model *) p, sp24);
                 }
                 if (*in & 0x40000) {
                     sp24[0] = -0.5f;
-                    modelMove(p, sp24);
+                    modelMove((Model *) p, sp24);
                 }
                 if (*in & 0x80000) {
                     sp24[0] = 0.5f;
-                    modelMove(p, sp24);
+                    modelMove((Model *) p, sp24);
                 }
                 if (*in & 0x40) {
-                    modelRotate((char *) ((s32)p), 0x38E);
+                    modelRotate((Model *) p, 0x38E);
                 }
                 if (*in & 0x20) {
-                    modelRotate((char *) ((s32)p), -0x38E);
+                    modelRotate((Model *) p, -0x38E);
                 }
-                modelGetPos(p, sp18);
-                n = modelGetAngle(p);
+                modelGetPos((Model *) p, sp18);
+                n = modelGetAngle((Model *) p);
                 dbgPrintf("<FREE MOVE>\n");
                 dbgPrintf(&lbl_801FEB78);
                 dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", sp18[0], sp18[1], sp18[2]);

@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "sysdolphin/baselib/cobj.h"
+#include "auto/text_80010120.h"
 
 typedef struct { f32 x, y, z; } Vec_E1D48;
 typedef Vec_E1D48 CamVec;
@@ -26,26 +27,11 @@ typedef struct Camera430E8 {
     CamVec eye;
     CamVec at;
 } Camera430E8;
-typedef struct CamJObj {
-    u8 pad0[0x44];
-    f32 mtx[12];
-} CamJObj;
-typedef struct CamJoint {
-    u8 pad0[0xA8];
-    CamJObj *jobj;
-    u8 padAC[8];
-} CamJoint;
-typedef struct CamModel {
-    u8 pad0[0x24];
-    s16 *count;
-    u8 pad28[0x10];
-    CamJoint *joints;
-} CamModel;
 typedef struct CamTarget {
     u8 pad0[0x38];
     struct CamTarget *other;
     u8 pad3C[0xCC];
-    CamModel *model;
+    Model *model;
     u32 *flags;
 } CamTarget;
 

@@ -26,12 +26,7 @@ extern s32 lbl_801FE110;
 
 typedef struct { u8 pad0[0x18]; s32 f18; } T18;
 typedef struct { u16 flags; u16 pad; u16 pad2; s16 count; u8 pad3[0x10]; s32 field18; } Unk8003C55C;
-typedef struct EVt8003B800 { u8 pad[0x40]; void *f40; } EVt8003B800;
-typedef struct EObj8003B800 { EVt8003B800 *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj8003B800;
-typedef struct ESlot8003B800 { u32 flags; u8 pad4[0xA4]; EObj8003B800 *obj; void *link; } ESlot8003B800;
-typedef struct EOwner8003B800 { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot8003B800 *slots; } EOwner8003B800;
 
-struct EOwner8003B800;
 typedef struct Game8003B800 { s32 flags; u8 pad4[8]; s32 phase; s32 mode; u8 pad14[0x90]; Player8003B800 players[4]; } Game8003B800;
 void playerStartGame(void *arg0, int arg1) {
     char *p = arg0;
@@ -900,7 +895,7 @@ void chrUpdateModel(void *p, s32 arg1) {
     F3D3A4 *arg0 = p;
     s16 var_r4;
     if (arg1 == 0) {
-        modelUpdate((void *)arg0->model);
+        modelUpdate((Model *) arg0->model);
         moveStoreDelta(p, 0);
         chrEnableCollision(p, 0);
     } else {

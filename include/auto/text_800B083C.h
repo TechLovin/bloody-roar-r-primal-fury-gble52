@@ -63,7 +63,7 @@ s32 vecNormalize(f32 *arg0, f32 *arg1, u8 arg2);
 f32 vecGetYawDeg(void *arg0);
 void vecDirToAngleDeg(f32 *arg0, f32 *arg1);
 void vecAngleToDirDeg(f32 *out, f32 *in);
-s32 jobjGetMtx(s32 arg0);
+MtxPtr jobjGetMtx(HSD_JObj *jobj);
 void fn_800B1104(HSD_GObj *unused0);
 void gobjAnimAll(HSD_GObj *gobj);
 void jobjCountReset(void);

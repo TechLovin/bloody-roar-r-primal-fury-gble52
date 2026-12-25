@@ -64,12 +64,10 @@ static inline s32 hitAddShape2_idx(s16 *p, s32 i) {
     return r;
 }
 
-static inline void *getJointMtx(u8 *model, s32 idx) {
-    return *(u8 **)(*(u8 **)(model + 0x38) + idx * 0xB4 + 0xA8) + 0x44;
+static inline void *getJointMtx(Model *model, s32 idx) {
+    return model->joints[idx].jobj->mtx;
 }
 
-typedef struct F7JObj { u8 pad0[0x44]; f32 mtx[12]; } F7JObj;
-typedef struct F7Joint { u8 pad0[0xA8]; F7JObj *jobj; u8 padAC[8]; } F7Joint;
 typedef struct { char pad[0x12C]; u32 attackFlags; } Unk31AF4A;
 typedef struct { char pad0[0x120]; u32 actionFlags; u32 stateFlags; char pad1[0x8]; u32 damageFlags; char pad2[0x138]; s32 attackEnd; s32 attackDelay; } Unk31AF4B;
 
@@ -78,17 +76,17 @@ static inline f32 getHitBlend(F7Ent800315DC *e) {
     return e->blend;
 }
 
-static inline s16 *getJointTable(u8 *model) {
-    return *(s16 **)(model + 0x24);
+static inline s16 *getJointTable(Model *model) {
+    return model->jointTable;
 }
 
-static inline F7Joint *getJoint(u8 *model, s32 idx) {
-    return &(*(F7Joint **)(model + 0x38))[idx];
+static inline ModelJoint *getJoint(Model *model, s32 idx) {
+    return &model->joints[idx];
 }
 
 
-static inline u8 *getModel(u8 *obj) {
-    return *(u8 **)(obj + 0x108);
+static inline Model *getModel(u8 *obj) {
+    return *(Model **)(obj + 0x108);
 }
 
 /* Quarter-wave table lookups; the angle is in table steps. */
@@ -296,7 +294,7 @@ s32 hitAddShape(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3) {
     for (i = 0; i < 20; i++) {
         F7Ent800315DC *e = &(*(F7Set800315DC **)(arg0 + 0x148))->ents[i];
         if (e->flags & 3) {
-            u8 *model = getModel(arg0);
+            Model *model = getModel(arg0);
             f32 v[3];
 
             if (**(u32 **)(arg0 + 0x10C) & 4) {
@@ -310,7 +308,7 @@ s32 hitAddShape(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3) {
             } else {
                 joint = arg2;
             }
-            table = *(s16 **)(model + 0x24);
+            table = model->jointTable;
             if (table == NULL) {
                 idx = -1;
             } else if (*table <= 0) {
@@ -336,7 +334,7 @@ s32 hitAddShape(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3) {
                 v[1] = arg3[1];
                 v[2] = arg3[2];
                 pos = e->pos;
-                PSMTXMultVec((f32 (*)[4]) (getJoint(model, idx)->jobj->mtx), (Vec *) v, (Vec *) pos);
+                PSMTXMultVec(getJoint(model, idx)->jobj->mtx, (Vec *) v, (Vec *) pos);
                 e->prevPos[0] = pos[0];
                 e->prevPos[1] = pos[1];
                 e->prevPos[2] = pos[2];
@@ -353,7 +351,7 @@ s32 hitAddShape(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3) {
 s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
     F7Ent800315DC *e;
     s32 i;
-    u8 *model;
+    Model *model;
     s32 ret = -1;
     f32 *offset;
     f32 *pos;
@@ -369,7 +367,7 @@ s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
     for (i = 0; i < 20; i++) {
         e = &(*(F7Set800315DC **)(arg0 + 0x148))->ents[i];
         if (e->flags & 3) {
-            model = *(u8 **)(arg0 + 0x108);
+            model = *(Model **)(arg0 + 0x108);
             if (**(u32 **)(arg0 + 0x10C) & 4) {
                 arg3[2] *= -1.0f;
                 map = *(s16 **)(*(u8 **)(arg0 + 0x10C) + 0x28);
@@ -386,7 +384,7 @@ s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
             } else {
                 joint2 = arg4;
             }
-            table = *(s16 **)(model + 0x24);
+            table = model->jointTable;
             idx = hitAddShape2_idx(table, joint);
             if (idx >= 0) {
                 idx2 = hitAddShape2_idx(table, joint2);
@@ -403,7 +401,7 @@ s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
                         v[1] = arg3[1];
                         v[2] = arg3[2];
                         pos = e->pos;
-                        PSMTXMultVec((f32 (*)[4]) (getJoint(model, idx)->jobj->mtx), (Vec *) v, (Vec *) pos);
+                        PSMTXMultVec(getJoint(model, idx)->jobj->mtx, (Vec *) v, (Vec *) pos);
                         e->prevPos[0] = pos[0];
                         e->prevPos[1] = pos[1];
                         e->prevPos[2] = pos[2];
@@ -422,8 +420,8 @@ s32 hitAddShape2(u8 *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
                         v[0] = arg3[0];
                         v[1] = arg3[1];
                         v[2] = arg3[2];
-                        PSMTXMultVec((f32 (*)[4]) (getJoint(model, idx2)->jobj->mtx), (Vec *) v, (Vec *) w);
-                        PSMTXMultVec((f32 (*)[4]) (getJoint(model, idx)->jobj->mtx), (Vec *) v, (Vec *) v);
+                        PSMTXMultVec(getJoint(model, idx2)->jobj->mtx, (Vec *) v, (Vec *) w);
+                        PSMTXMultVec(getJoint(model, idx)->jobj->mtx, (Vec *) v, (Vec *) v);
                         e->pos[0] = farg0 * (v[0] - w[0]) + w[0];
                         e->pos[1] = farg0 * (v[1] - w[1]) + w[1];
                         e->pos[2] = farg0 * (v[2] - w[2]) + w[2];
@@ -459,14 +457,14 @@ void hitUpdatePositions(u8 *arg0, s32 arg1) {
     f32 *py;
     f32 *pz;
     s32 i;
-    u8 *model;
+    Model *model;
     s16 *map;
     s32 idx;
     f32 v[3];
     f32 w[3];
     s32 joint;
 
-    model = *(u8 **)(arg0 + 0x108);
+    model = *(Model **)(arg0 + 0x108);
     if (**(u32 **)(arg0 + 0x10C) & 4) {
         map = *(s16 **)(*(u8 **)(arg0 + 0x10C) + 0x28);
     } else {
@@ -1062,7 +1060,6 @@ void chrDisableAttack(void *arg0) {
 }
 
 
-#define F32_(p, o) (*(f32 *)((u8 *)(p) + (o)))
 
 #define U32_(p, o) (*(u32 *)((u8 *)(p) + (o)))
 
@@ -1071,7 +1068,7 @@ typedef struct BtlObjC {
     u8 pad4[0x34];
     struct BtlObjC *other;
     u8 pad3C[0xCC];
-    u8 *model;
+    Model *model;
     u8 pad10C[0x14];
     u32 actionFlags;
     u32 stateFlags;
@@ -1127,15 +1124,15 @@ typedef struct BtlHitInfo {
 } BtlHitInfo;
 
 static inline f32 Btl_GetRootX(u8 *p) {
-    return (*(f32 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4))[0x14];
+    return (*(Model **)(p + 0x108))->joints[3].jobj->mtx[0][3];
 }
 
 static inline f32 Btl_GetRootY(u8 *p) {
-    return (*(f32 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4))[0x18];
+    return (*(Model **)(p + 0x108))->joints[3].jobj->mtx[1][3];
 }
 
 static inline f32 Btl_GetRootZ(u8 *p) {
-    return (*(f32 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4))[0x1C];
+    return (*(Model **)(p + 0x108))->joints[3].jobj->mtx[2][3];
 }
 
 static inline void BtlVec_Add(BtlVec *a, BtlVec *b, BtlVec *dst) {
@@ -1216,7 +1213,7 @@ typedef struct BtlObjD {
     u8 pad0[0x38];
     struct BtlObjD *other;
     u8 pad3C[0xCC];
-    u8 *model;
+    Model *model;
     u8 pad10C[0x14];
     u32 actionFlags;
     u32 stateFlags;
@@ -1450,16 +1447,16 @@ void bodyPushApart(void *a_, s32 arg1) {
             pushVec((BtlVec *)u, (BtlVec *)v, dist, wo, total);
             pushVec((BtlVec *)w, (BtlVec *)v, -dist, wa, total);
         } else {
-            v[0] = F32_(*(u8 **)(*(u8 **)(a->model + 0x38) + 0xA8), 0x6C);
+            v[0] = a->model->joints[0].jobj->mtx[2][2];
             v[1] = 0.0f;
-            v[2] = -F32_(*(u8 **)(*(u8 **)(a->model + 0x38) + 0xA8), 0x4C);
+            v[2] = -a->model->joints[0].jobj->mtx[0][2];
             if (a->stateFlags & 0x400000) {
                 wo *= -1.0f;
             }
             pushVec((BtlVec *)u, (BtlVec *)v, dist, wo, total);
-            v[0] = F32_(*(u8 **)(*(u8 **)(o->model + 0x38) + 0xA8), 0x6C);
+            v[0] = o->model->joints[0].jobj->mtx[2][2];
             v[1] = 0.0f;
-            v[2] = -F32_(*(u8 **)(*(u8 **)(o->model + 0x38) + 0xA8), 0x4C);
+            v[2] = -o->model->joints[0].jobj->mtx[0][2];
             if (o->stateFlags & 0x400000) {
                 wa *= -1.0f;
             }
@@ -1467,8 +1464,8 @@ void bodyPushApart(void *a_, s32 arg1) {
         }
         modelMove(a->model, u);
         modelMove(o->model, w);
-        modelShiftJoints((char *)a->model);
-        modelShiftJoints((char *)o->model);
+        modelShiftJoints(a->model);
+        modelShiftJoints(o->model);
     }
 }
 
@@ -1777,9 +1774,9 @@ void wallUpdate(void *a_, s32 arg1) {
                 v1[1] += v2[1];
                 v1[2] += v2[2];
                 modelMove(a->model, v1);
-                modelShiftJoints((char *)a->model);
+                modelShiftJoints(a->model);
                 modelMove(b->model, v1);
-                modelShiftJoints((char *)b->model);
+                modelShiftJoints(b->model);
                 return;
             }
             r3 = 0;
@@ -1816,34 +1813,34 @@ void wallUpdate(void *a_, s32 arg1) {
                 }
                 if (a->actionFlags & 0x8000) {
                     modelMove(a->model, v1);
-                    modelShiftJoints((char *)a->model);
+                    modelShiftJoints(a->model);
                 } else {
                     vec_scale(tmp, v2, 0.75f);
                     tmp[0] += v1[0];
                     tmp[1] += v1[1];
                     tmp[2] += v1[2];
                     modelMove(a->model, tmp);
-                    modelShiftJoints((char *)a->model);
+                    modelShiftJoints(a->model);
                 }
                 if (b->actionFlags & 0x8000) {
                     modelMove(b->model, v2);
-                    modelShiftJoints((char *)b->model);
+                    modelShiftJoints(b->model);
                 } else {
                     vec_scale(tmp, v1, 0.75f);
                     tmp[0] += v2[0];
                     tmp[1] += v2[1];
                     tmp[2] += v2[2];
                     modelMove(b->model, tmp);
-                    modelShiftJoints((char *)b->model);
+                    modelShiftJoints(b->model);
                 }
             } else {
                 if (r31 != 0) {
                     modelMove(a->model, v1);
-                    modelShiftJoints((char *)a->model);
+                    modelShiftJoints(a->model);
                 }
                 if (r30 != 0) {
                     modelMove(b->model, v2);
-                    modelShiftJoints((char *)b->model);
+                    modelShiftJoints(b->model);
                 }
             }
         }
@@ -1884,7 +1881,7 @@ void chrDrawCollision(u8 *arg0) {
             if (hitIsPossible(arg0, *(u8 **)(arg0 + 0x38)) != 0) {
                 colSetDraw(*(LstEnt **)(arg0 + 0x148), 0xFF4040C8);
             }
-            mtxSwapAxes(*(u8 **)(*(u8 **)(*(u8 **)(arg0 + 0x108) + 0x38) + 0xA8) + 0x44, sp70);
+            mtxSwapAxes((*(Model **)(arg0 + 0x108))->joints[0].jobj->mtx, sp70);
             dbgDrawTriangle(0, sp70, (void *)0xFF0000C8, 5.0f, 1.0f);
             a = (f32)(*(s32 *)(arg0 + 0x190) + *(s32 *)(arg0 + 0x278));
             a /= 182.04f;

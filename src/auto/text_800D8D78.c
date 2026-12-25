@@ -14,8 +14,6 @@
 #include "dolphin/dtk.h"
 #include "dolphin/mtx.h"
 
-typedef struct { u8 pad[0xA8]; u8 *p; u8 pad2[8]; } E_DAA08;
-typedef struct { u8 pad[0x38]; E_DAA08 *e; } B_DAA08;
 extern void (*fxStartFuncs[])(s32, s32, s32);
 
 typedef struct EffVec {
@@ -36,8 +34,8 @@ typedef struct EffFlags {
     u32 flags;
 } EffFlags;
 
-static inline f32 *getJointMtx(F7Src *src, s32 joint) {
-    return (f32 *)(src->recs[joint].p + 0x44);
+static inline f32 *getJointMtx(Model *src, s32 joint) {
+    return src->joints[joint].jobj->mtx[0];
 }
 
 /* the arguments' opcode word is in front of them */
@@ -430,7 +428,7 @@ u8 *fxStartTrailMulti(u8 *arg0, u8 *arg1, s32 *arg2) {
             r->stopMsg = q->stopMsg;
             for (i = 0, s = q->parts; i < r->count; i++) {
                 e = &r->parts[i];
-                e->mtx = *(s32 *)(*(u8 **)(*(u8 **)(arg1 + 0x108) + 0x38) + s[i].joint * 0xB4 + 0xA8) + 0x44;
+                e->mtx = (s32) (*(Model **)(arg1 + 0x108))->joints[s[i].joint].jobj->mtx;
                 initEffPart(e, &s[i]);
             }
         }
@@ -751,7 +749,7 @@ u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
         *(f32 *)(o + 0x24) = *(f32 *)(s + 0xC);
         *(f32 *)(o + 0x28) = *(f32 *)(s + 0x1C);
         *(f32 *)(o + 0x2C) = *(f32 *)(s + 0x2C);
-        c29 = *(u8 **)(*(u8 **)(*(u8 **)(c29 + 0x108) + 0x38) + 0xA8) + 0x44;
+        c29 = (u8 *) (*(Model **)(c29 + 0x108))->joints[0].jobj->mtx;
         vecFromPolarX(sp20, -(*(s32 *)(p + 4) * 16 - 0x8000), *(s32 *)(p + 8) * 16 + 0x4000);
         PSMTXMultVecSR((f32 (*)[4]) c29, (Vec *) sp20, (Vec *) (o + 0x30));
         *(f32 *)(o + 8) = -(f32)*(u32 *)(p + 0xC);
@@ -762,7 +760,7 @@ u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
         s16 *tbl;
         s32 idx = *(s32 *)p;
         s32 v;
-        u8 *e;
+        ModelJoint *joint;
         u8 *x = *(u8 **)(c29 + 0x10C);
         if (*(u32 *)x & 4) {
             tbl = *(s16 **)(x + 0x28);
@@ -774,8 +772,8 @@ u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
         } else {
             v = idx;
         }
-        e = *(u8 **)(*(u8 **)(c29 + 0x108) + 0x38) + v * 0xB4;
-        o = psStartGeneratorJObj(0, 0, 2, (HSD_JObj *) (*(s32 *)(e + 0xA8)));
+        joint = &(*(Model **)(c29 + 0x108))->joints[v];
+        o = psStartGeneratorJObj(0, 0, 2, joint->jobj);
         *(f32 *)(o + 0x24) = *(f32 *)(o + 0x28) = *(f32 *)(o + 0x2C) = 0.0f;
         vecFromPolarX((f32 *)(o + 0x30), -(*(s32 *)(p + 4) * 16 - 0x8000), *(s32 *)(p + 8) * 16 + 0x4000);
         *(f32 *)(o + 8) = -*(f32 *)(p + 0xC);
@@ -834,7 +832,7 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
         }
         break;
     case 1: {
-        void *mat = *(u8 **)(*(u8 **)(*(u8 **)(b + 0x108) + 0x38) + 0xA8) + 0x44;
+        void *mat = (*(Model **)(b + 0x108))->joints[0].jobj->mtx;
         vecFromPolarX(sp, -(*(s32 *)(p + 0xC) * 16 - 0x8000), r + 0x4000);
         PSMTXMultVecSR(mat, (Vec *) sp, (Vec *) ((u8 *)&sysWork + 0xF70));
         v = *(s32 *)(p + 0x14);
@@ -842,7 +840,7 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
         break;
     }
     case 2: {
-        void *mat = *(u8 **)(*(u8 **)(*(u8 **)(a + 0x108) + 0x38) + 0xA8) + 0x44;
+        void *mat = (*(Model **)(a + 0x108))->joints[0].jobj->mtx;
         vecFromPolarX(sp, -(*(s32 *)(p + 0xC) * 16 - 0x8000), r + 0x4000);
         PSMTXMultVecSR(mat, (Vec *) sp, (Vec *) ((u8 *)&sysWork + 0xF70));
         v = *(s32 *)(p + 0x14);
@@ -904,11 +902,11 @@ void *fxStartTrailPart(void *unused, void *unused2, u8 *arg1) {
     u32 v;
     u32 w;
     s32 pad[2];
-    B_DAA08 *base = *(B_DAA08 **)((u8 *)&sysWork + 0x868);
+    Model *base = *(Model **)((u8 *)&sysWork + 0x868);
     if (!(*(u32 *)((u8 *)dbgOptions + 4) & 8)) {
         return arg1 + 0x38;
     }
-    r = (u8 *) (fxTrailCreate((s32 *) 0, (s32) (base->e[*(s32 *)arg1].p + 0x44), *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC)));
+    r = (u8 *) (fxTrailCreate((s32 *) 0, (s32) base->joints[*(s32 *)arg1].jobj->mtx, *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC)));
     if (r != NULL) {
         *(f32 *)(r + 0x38) = *(f32 *)(arg1 + 0x10);
         *(f32 *)(r + 0x3C) = *(f32 *)(arg1 + 0x14);
@@ -1283,7 +1281,7 @@ s32 *fxSendJointDirThree(s32 a, u8 *arg1, s32 *arg2) {
 s32 *fxSendChildJoint(s32 a, s32 b, s32 *args) {
     EffParams *params = (EffParams *)&sysWork;
     f32 *arg = (f32 *)&args[1];
-    F7Src *src = params->p[4];
+    Model *src = params->p[4];
     s32 *node = params->p[2];
     void *obj = params->p[3];
     f32 *mtx = getJointMtx(src, args[0]);

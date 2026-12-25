@@ -27,81 +27,10 @@
 #include "sysdolphin/baselib/tev.h"
 #include "dolphin/mtx.h"
 
-static inline void unlink_node(void **x) {
-    void **p = (void **)x[2];
-    void **n = (void **)x[3];
-    p[2] = n;
-    n[1] = p;
-}
-
-
-#define modelUpdateRoot(o, s, m) do { \
-    if (*(u32 *)(s) & 8) { \
-        char *q = *(char **)((s) + 0xA4); \
-        PSMTXConcat(q + 0x9C, q + 0xCC, (m) + 0x44); \
-    } \
-    if (*(char **)((m) + 0xC) != 0) { \
-        PSMTXConcat(*(char **)((m) + 0xC) + 0x44, (m) + 0x44, (m) + 0x44); \
-    } else if (*(void **)((o) + 0xFC) != 0) { \
-        PSMTXConcat(*(void **)((o) + 0xFC), (m) + 0x44, (m) + 0x44); \
-    } \
-    *(u32 *)(s) |= 0x1D0; \
-} while (0)
-
-typedef struct F123F { u32 w; } F123F;
-typedef struct F123S { F123F fl; u8 pad[0xA0]; u8 *unkA4; u8 *unkA8; } F123S;
-
-#define F123_tail(o) do { \
-    u8 *p; F123S *s; u8 **src; \
-    **(u32 **)((o) + 0x38) &= ~0x1D0; \
-    s = *(F123S **)((o) + 0x38); \
-    src = &s->unkA4; \
-    p = s->unkA8; \
-        jointMakeMtx(p, s, *src + 0xCC); \
-      if (s->fl.w & 8) { \
-          u8 *q = s->unkA4; \
-          PSMTXConcat(q + 0x9C, q + 0xCC, p + 0x44); \
-      } \
-      if (*(u8 **)(p + 0xC) != 0) { \
-          PSMTXConcat(*(u8 **)(p + 0xC) + 0x44, p + 0x44, p + 0x44); \
-      } else if (*(u8 **)((o) + 0xFC) != 0) { \
-          PSMTXConcat(*(u8 **)((o) + 0xFC), p + 0x44, p + 0x44); \
-      } \
-      *(u32 *)s |= 0x1D0; \
-  } while (0)
-
-#define F123_tail2(o) do { \
-    F123S *s; u8 *p; u8 **src; \
-    **(u32 **)((o) + 0x38) &= ~0x1D0; \
-    s = *(F123S **)((o) + 0x38); \
-    src = &s->unkA4; \
-    p = s->unkA8; \
-    jointMakeMtx(p, s, *src + 0xCC); \
-    if (s->fl.w & 8) { \
-        u8 *q = s->unkA4; \
-        PSMTXConcat(q + 0x9C, q + 0xCC, p + 0x44); \
-    } \
-    if (*(u8 **)(p + 0xC) != 0) { \
-        PSMTXConcat(*(u8 **)(p + 0xC) + 0x44, p + 0x44, p + 0x44); \
-    } else if (*(u8 **)((o) + 0xFC) != 0) { \
-        PSMTXConcat(*(u8 **)((o) + 0xFC), p + 0x44, p + 0x44); \
-    } \
-    *(u32 *)s |= 0x1D0; \
-} while (0)
-
-typedef struct { f32 x, y, z; } V3_8001295C;
-typedef struct { f32 x, y, z, w; } V4_8001295C;
-typedef struct { s16 count; s32 f4; void *f8; void *fC; } L440;
-extern L440 modelList;
-typedef struct Ent12 {
-    char pad0[0xB0];
-    void *obj;
-} Ent12;
+typedef struct ModelList { s16 count; ModelLink head; } ModelList;
+extern ModelList modelList;
 extern char lbl_801FD918;
 extern char lbl_801FD920;
-
-typedef struct T10BAC { u8 pad0[0x38]; struct S10BAC2 *m38; u8 pad3C[0x60]; u8 m9C[0x30]; u8 mCC[0x30]; u32 mFC; } T10BAC;
-typedef struct S10BAC2 { u32 flags; Vec m4; u8 pad10[4]; Vec m14; u8 pad20[4]; u8 m24[0x10]; Vec m34; u8 pad40[0x34]; u8 m74[0x30]; T10BAC *mA4; HSD_JObj *mA8; } S10BAC2;
 
 /* jobj.h inlines */
 static inline int jobjMtxIsDirty(HSD_JObj *jobj) {
@@ -134,9 +63,8 @@ extern s32 jobjFindIndex;
 extern s32 jobjFindWanted;
 extern s32 jobjFindDObjIndex;
 extern s32 jobjFindDObjWanted;
-extern void *jobjFindResult;
-extern void *jobjFindDObjResult;
-typedef struct ENode { struct ENode *prev; struct ENode *next; } ENode;
+extern HSD_JObj *jobjFindResult;
+extern HSD_DObj *jobjFindDObjResult;
 
 static inline s32 eobj_check(HSD_JObj *o) {
     s32 r;
@@ -151,46 +79,51 @@ static inline s32 eobj_check(HSD_JObj *o) {
 }
 
 
+/* Links are { data, prev, next }; a list head holds 1 as its data. */
+static inline void init_list(ModelLink *head) {
+    head->data = (void *) 1;
+    head->prev = head;
+    head->next = head;
+}
+
 void modelListInit(void) {
     modelList.count = 0;
-    modelList.f4 = 1;
-    modelList.f8 = &modelList.f4;
-    modelList.fC = &modelList.f4;
+    init_list(&modelList.head);
 }
 
 s32 modelGetCount(void) {
     return modelList.count;
 }
 
-u32 modelGetNth(s32 arg0) {
-    u32 v;
+Model *modelGetNth(s32 arg0) {
+    Model *model;
     s32 i;
-    u32 *n;
+    ModelLink *link;
     if (arg0 < 0) {
-        return 0;
+        return NULL;
     }
     if (arg0 >= modelList.count) {
-        return 0;
+        return NULL;
     }
-    n = modelList.fC;
+    link = modelList.head.next;
     i = 0;
-    while ((v = *n) != 1) {
+    while ((u32) (model = link->data) != 1) {
         if (i == arg0) {
-            return v;
+            return model;
         }
-        n = *(u32 **)(n + 2);
+        link = link->next;
         i++;
     }
-    return 0;
+    return NULL;
 }
 
 void modelReport(s32 arg0) {
-    L440 *list = &modelList;
-    u32 *n;
+    ModelList *list = &modelList;
+    ModelLink *link;
     if (arg0 == 0) {
-        n = list->fC;
-        while (*n != 1) {
-            n = *(u32 **)(n + 2);
+        link = list->head.next;
+        while ((u32) link->data != 1) {
+            link = link->next;
         }
     }
 }
@@ -203,14 +136,6 @@ s32 ptrListCount(u32 **arg0) {
         i++;
     }
     return i;
-}
-
-
-/* Links are { data, prev, next }; a list head holds 1 as its data. */
-static inline void init_list(void **head) {
-    head[0] = (void *)1;
-    head[1] = head;
-    head[2] = head;
 }
 
 static inline void raise_max(s32 *max, s32 value) {
@@ -242,207 +167,202 @@ static inline u32 *get_list_entry(u32 **list, s32 idx) {
     return &entries[idx];
 }
 
-static inline void insert_node(void **p, void **x, void *data) {
-    ((void **)p[2])[1] = x;
-    x[0] = data;
-    x[1] = p;
-    x[2] = p[2];
-    p[2] = x;
+static inline void insert_node(ModelLink *p, ModelLink *x, void *data) {
+    p->next->prev = x;
+    x->data = data;
+    x->prev = p;
+    x->next = p->next;
+    p->next = x;
 }
 
-static inline void append_node(void **head, void **x, void *data) {
-    insert_node(head[1], x, data);
+static inline void append_node(ModelLink *head, ModelLink *x, void *data) {
+    insert_node(head->prev, x, data);
 }
 
-void *modelCreate(void *arg0, s32 arg1, s32 arg2) {
-    L440 *g = &modelList;
-    s32 *owner;
-    s32 *o;
-    s32 hash;
-    s32 v0;
-    s32 v1;
+static inline void unlink_node(ModelLink *x) {
+    ModelLink *p = x->prev;
+    ModelLink *n = x->next;
+    p->next = n;
+    n->prev = p;
+}
+
+Model *modelCreate(void *name, s32 index, s32 flags) {
+    ModelList *list = &modelList;
+    Asset *asset;
+    Model *model;
+    HSD_JObj *jobj;
+    s32 joints;
+    s32 dobjs;
     s32 ***tables;
     u32 *entry;
-    s16 *a;
-    s16 *b;
-    s32 sz;
+    s16 *jointTable;
+    s16 *dobjTable;
+    s32 count;
 
-    owner = (s32 *) (assetLoad((s32)arg0, arg2 | 1));
-    if (owner == NULL) {
+    asset = assetLoad((s32) name, flags | 1);
+    if (asset == NULL) {
         return NULL;
     }
-    if (arg1 >= ptrListCount((u32 **)owner[10])) {
+    if (index >= ptrListCount((u32 **) asset->sceneData)) {
         return NULL;
     }
-    entry = get_list_entry((u32 **)owner[10], arg1);
-    hash = (s32) (HSD_JObjLoadJoint(*(HSD_Joint **)*entry));
-    tables = (s32 ***)owner[11];
-    a = NULL;
-    b = NULL;
-    v0 = -1;
-    v1 = -1;
-    sz = 0;
-    get_slot_tables(tables, arg1, &a, &b);
-    read_slot_count(a, &v0, &sz);
-    read_slot_count(b, &v1, &sz);
-    o = (s32 *)heapAlloc((Blk **) mainHeap, sz * 0xB4 + 0x120);
-    if (o == NULL) {
+    entry = get_list_entry((u32 **) asset->sceneData, index);
+    jobj = HSD_JObjLoadJoint(*(HSD_Joint **) *entry);
+    tables = (s32 ***) asset->jcv;
+    jointTable = NULL;
+    dobjTable = NULL;
+    joints = -1;
+    dobjs = -1;
+    count = 0;
+    get_slot_tables(tables, index, &jointTable, &dobjTable);
+    read_slot_count(jointTable, &joints, &count);
+    read_slot_count(dobjTable, &dobjs, &count);
+    model = (Model *) heapAlloc((Blk **) mainHeap, count * sizeof(ModelJoint) + sizeof(Model));
+    if (model == NULL) {
         return NULL;
     }
-    g->count += 1;
-    append_node((void **)&g->f4, (void **)(o + 1), o);
-    init_list((void **)(o + 4));
-    o[9] = (s32)a;
-    o[10] = (s32)b;
-    o[0] = 0;
-    o[7] = (s32)owner;
-    o[8] = *entry;
-    o[11] = 0;
-    o[12] = hash;
-    o[13] = sz;
-    o[64] = 0;
-    o[65] = 0;
-    o[66] = 0;
-    o[68] = 0;
-    o[70] = -1;
-    o[69] = 0;
-    o[71] = -1;
-    PSMTXIdentity((f32 (*)[4]) (o + 15));
-    PSMTXIdentity((f32 (*)[4]) (o + 27));
-    PSMTXIdentity((f32 (*)[4]) (o + 39));
-    PSMTXIdentity((f32 (*)[4]) (o + 51));
-    o[63] = 0;
-    if (sz != 0) {
-        o[14] = (s32)(o + 72);
-        modelInitJoints(o, 0);
-        modelHookJoints((struct EOwner *)o, 0);
+    list->count += 1;
+    append_node(&list->head, &model->link, model);
+    init_list(&model->children);
+    model->jointTable = jointTable;
+    model->dobjTable = dobjTable;
+    model->flags = 0;
+    model->asset = asset;
+    model->desc = (void *) *entry;
+    model->gobj = NULL;
+    model->jobj = jobj;
+    model->count = count;
+    model->bones = NULL;
+    model->boneHits[0] = NULL;
+    model->boneHits[1] = NULL;
+    model->shadows[0] = NULL;
+    model->shadowIntensities[0] = -1;
+    model->shadows[1] = NULL;
+    model->shadowIntensities[1] = -1;
+    PSMTXIdentity(model->unk3C);
+    PSMTXIdentity(model->rootMtx);
+    PSMTXIdentity(model->mtx);
+    PSMTXIdentity(model->poseMtx);
+    model->parentMtx = NULL;
+    if (count != 0) {
+        model->joints = (ModelJoint *) (model + 1);
+        modelInitJoints(model, 0);
+        modelHookJoints(model, 0);
     } else {
-        o[14] = 0;
+        model->joints = NULL;
     }
-    return o;
+    return model;
 }
 
-void modelFree(void *arg0) {
-    void **p = (void **)arg0;
-    void **temp_r5;
-    void **temp_r6;
-    modelHookJoints(arg0, 1);
-    modelRemoveShadows(arg0);
-    if (p[0x2C / 4] != 0) {
-        HSD_GObjFree((HSD_GObj *) (p[0x2C / 4]));
+void modelFree(Model *model) {
+    modelHookJoints(model, 1);
+    modelRemoveShadows(model);
+    if (model->gobj != NULL) {
+        HSD_GObjFree(model->gobj);
     } else {
-        HSD_JObjRemoveAll(p[0x30 / 4]);
+        HSD_JObjRemoveAll(model->jobj);
     }
     modelList.count -= 1;
-    temp_r6 = (void **)p[2];
-    temp_r5 = (void **)p[3];
-    temp_r6[2] = temp_r5;
-    temp_r5[1] = temp_r6;
-    heapFree((Blk **) mainHeap, arg0);
+    unlink_node(&model->link);
+    heapFree((Blk **) mainHeap, (Blk *) model);
 }
 
-void modelFreeTree(u32 arg0) {
-    void **node;
-    void **it;
-    void **a;
+void modelFreeTree(Model *model) {
+    Model *child;
+    ModelLink *link;
     s16 *cnt = &modelList.count;
-    if ((a = (void **)arg0) != NULL) {
-        if (*(u32 *)a & 0x10000) {
-            it = (void **)a[6];
-            while ((node = (void **)*it) != (void **)1) {
-                modelHookJoints((EOwner *) node, 1);
-                modelRemoveShadows((u8 *) node);
-                if (node[0x2c / 4] != NULL) {
-                    HSD_GObjFree((HSD_GObj *) (node[0x2c / 4]));
+    if (model != NULL) {
+        if (model->flags & 0x10000) {
+            link = model->children.next;
+            while ((u32) (child = link->data) != 1) {
+                modelHookJoints(child, 1);
+                modelRemoveShadows(child);
+                if (child->gobj != NULL) {
+                    HSD_GObjFree(child->gobj);
                 } else {
-                    HSD_JObjRemoveAll(node[0x30 / 4]);
+                    HSD_JObjRemoveAll(child->jobj);
                 }
                 (*cnt)--;
-                unlink_node(node);
-                heapFree((Blk **) mainHeap, (Blk *) node);
-                it = (void **)it[2];
+                unlink_node(&child->link);
+                heapFree((Blk **) mainHeap, (Blk *) child);
+                link = link->next;
             }
         }
-        modelHookJoints((EOwner *) a, 1);
-        modelRemoveShadows((u8 *) a);
-        if (a[0x2c / 4] != NULL) {
-            HSD_GObjFree((HSD_GObj *) (a[0x2c / 4]));
+        modelHookJoints(model, 1);
+        modelRemoveShadows(model);
+        if (model->gobj != NULL) {
+            HSD_GObjFree(model->gobj);
         } else {
-            HSD_JObjRemoveAll(a[0x30 / 4]);
+            HSD_JObjRemoveAll(model->jobj);
         }
         (*cnt)--;
-        unlink_node(a);
-        heapFree((Blk **) mainHeap, (Blk *) a);
+        unlink_node(&model->link);
+        heapFree((Blk **) mainHeap, (Blk *) model);
     }
 }
 
 /* Frees an object and, if it owns any, its children. */
-static inline void free_with_children(u32 *o) {
-    u32 *p;
-    u32 child;
-    if (o != NULL) {
-        if (o[0] & 0x10000) {
-            p = (u32 *)o[0x18 / 4];
-            while ((child = *p) != 1) {
-                modelFree((void *)child);
-                p = (u32 *)p[2];
+static inline void free_with_children(Model *model) {
+    ModelLink *link;
+    Model *child;
+    if (model != NULL) {
+        if (model->flags & 0x10000) {
+            link = model->children.next;
+            while ((u32) (child = link->data) != 1) {
+                modelFree(child);
+                link = link->next;
             }
         }
-        modelFree(o);
+        modelFree(model);
     }
 }
 
 void modelFreeAll(void) {
-    u32 o;
+    Model *model;
     for (;;) {
-        o = modelGetNth(0);
-        if (o == 0) {
+        model = modelGetNth(0);
+        if (model == NULL) {
             break;
         }
-        free_with_children((u32 *)o);
+        free_with_children(model);
     }
 }
 
-s32 modelAddChildren(s32 *arg0, s32 arg1) {
+s32 modelAddChildren(Model *model, s32 arg1) {
     s32 pad[2];
     s32 count = 0;
     s32 i = 0;
-    s32 *p = (s32 *)arg0[7];
-    arg0[0] |= 0x10000;
+    Asset *asset = model->asset;
+    model->flags |= 0x10000;
     while (i < arg1) {
-        s32 *n = modelCreate(p + 5, 0, *p);
-        s32 *h = (s32 *)arg0[5];
+        Model *child = modelCreate(asset->name, 0, asset->flags);
         count++;
         i++;
-        ((s32 *)h[2])[1] = (s32)(n + 4);
-        n[4] = (s32)n;
-        n[5] = (s32)h;
-        n[6] = h[2];
-        h[2] = (s32)(n + 4);
+        append_node(&model->children, &child->children, child);
     }
     return count;
 }
 
-s32 *modelGetChild(s32 *arg0, s32 arg1) {
-    s32 *p;
+Model *modelGetChild(Model *model, s32 index) {
+    ModelLink *link;
     s32 i = 1;
-    if (arg1 == 0 && !(*arg0 & 0x20000)) {
-        return arg0;
+    if (index == 0 && !(model->flags & 0x20000)) {
+        return model;
     }
-    p = (s32 *)arg0[6];
-    while ((u32)p[0] != 1) {
-        s32 *node = (s32 *)p[0];
-        if (arg1 < 0) {
-            if (!(*node & 0x20000)) {
-                return node;
+    link = model->children.next;
+    while ((u32) link->data != 1) {
+        Model *child = (Model *) (u32) link->data; /* needs the cast: without it the loop keeps data in r3 */
+        if (index < 0) {
+            if (!(child->flags & 0x20000)) {
+                return child;
             }
-        } else if (i == arg1) {
-            if (*node & 0x20000) {
+        } else if (i == index) {
+            if (child->flags & 0x20000) {
                 return NULL;
             }
-            return node;
+            return child;
         }
-        p = (s32 *)p[2];
+        link = link->next;
         i++;
     }
     return NULL;
@@ -525,45 +445,74 @@ void axisToMtxSRT(f32 *m, f32 *v, f32 *scale, f32 *pos, u32 unused) {
 }
 
 
-void jointMakeMtx(void *a0, void *a1, void *a2) {
-    u8 *arg0 = a0;
-    u8 *arg1 = a1;
-    if (!(*(u32 *)arg1 & 2)) {
-        if (!(*(u32 *)arg1 & 4)) {
-            axisToEuler((f32 *)(arg1 + 0x34), (f32 *)(arg1 + 0x24));
+/* Copies a joint's pose to its JObj, unless the JObj keeps its own, and makes the matrix. */
+void jointMakeMtx(HSD_JObj *jobj, ModelJoint *joint, MtxPtr mtx) {
+    HSD_JObj *parent;
+    if (!(joint->flags & 2)) {
+        if (!(joint->flags & 4)) {
+            axisToEuler(&joint->rotate.x, &joint->quat.x);
         }
-        *(f32 *)(arg0 + 0x1C) = *(f32 *)(arg1 + 0x34);
-        *(f32 *)(arg0 + 0x20) = *(f32 *)(arg1 + 0x38);
-        *(f32 *)(arg0 + 0x24) = *(f32 *)(arg1 + 0x3C);
-        *(f32 *)(arg0 + 0x2C) = *(f32 *)(arg1 + 0x14);
-        *(f32 *)(arg0 + 0x30) = *(f32 *)(arg1 + 0x18);
-        *(f32 *)(arg0 + 0x34) = *(f32 *)(arg1 + 0x1C);
-        *(f32 *)(arg0 + 0x38) = *(f32 *)(arg1 + 0x4);
-        *(f32 *)(arg0 + 0x3C) = *(f32 *)(arg1 + 0x8);
-        *(f32 *)(arg0 + 0x40) = *(f32 *)(arg1 + 0xC);
+        jobj->rotate.x = joint->rotate.x;
+        jobj->rotate.y = joint->rotate.y;
+        jobj->rotate.z = joint->rotate.z;
+        jobj->scale.x = joint->scale.x;
+        jobj->scale.y = joint->scale.y;
+        jobj->scale.z = joint->scale.z;
+        jobj->translate.x = joint->translate.x;
+        jobj->translate.y = joint->translate.y;
+        jobj->translate.z = joint->translate.z;
     }
-    if (!(*(u32 *)arg1 & 6)) {
-        u8 *o = *(u8 **)(arg0 + 0xC);
-        axisToMtxSRT(a2, (f32 *)(arg1 + 0x24), (f32 *)(arg0 + 0x2C), (f32 *)(arg0 + 0x38), (o != 0 && *(u32 *)(o + 0x74) != 0) ? *(u32 *)(o + 0x74) : 0);
+    if (!(joint->flags & 6)) {
+        parent = jobj->parent;
+        axisToMtxSRT((f32 *) mtx, &joint->quat.x, &jobj->scale.x, &jobj->translate.x, (u32) ((parent != NULL && parent->scl != NULL) ? parent->scl : NULL));
         return;
     }
-    {
-        u8 *o = *(u8 **)(arg0 + 0xC);
-        HSD_MtxSRT(a2, (Vec *) (arg0 + 0x2C), (Vec *) (arg0 + 0x1C), (Vec *) (arg0 + 0x38), (Vec *) ((o != 0 && *(u32 *)(o + 0x74) != 0) ? *(u32 *)(o + 0x74) : 0));
+    parent = jobj->parent;
+    HSD_MtxSRT(mtx, &jobj->scale, (Vec *) &jobj->rotate, &jobj->translate, (parent != NULL && parent->scl != NULL) ? parent->scl : NULL);
+}
+
+/* The same as an inline. */
+static inline void makeJointMtx(HSD_JObj *jobj, ModelJoint *joint, MtxPtr mtx) {
+    Vec *scale;
+    if (!(joint->flags & 2)) {
+        if (!(joint->flags & 4)) {
+            axisToEuler(&joint->rotate.x, &joint->quat.x);
+        }
+        jobj->rotate.x = joint->rotate.x;
+        jobj->rotate.y = joint->rotate.y;
+        jobj->rotate.z = joint->rotate.z;
+        jobj->scale.x = joint->scale.x;
+        jobj->scale.y = joint->scale.y;
+        jobj->scale.z = joint->scale.z;
+        jobj->translate.x = joint->translate.x;
+        jobj->translate.y = joint->translate.y;
+        jobj->translate.z = joint->translate.z;
+    }
+    if (!(joint->flags & 6)) {
+        if (jobjHasScale(jobj->parent)) {
+            scale = jobj->parent->scl;
+        } else {
+            scale = NULL;
+        }
+        axisToMtxSRT((f32 *) mtx, &joint->quat.x, &jobj->scale.x, &jobj->translate.x, (u32) scale);
+    } else {
+        if (jobjHasScale(jobj->parent)) {
+            scale = jobj->parent->scl;
+        } else {
+            scale = NULL;
+        }
+        HSD_MtxSRT(mtx, &jobj->scale, (Vec *) &jobj->rotate, &jobj->translate, scale);
     }
 }
 
 void jobjMakeMtx(HSD_JObj *self) {
-    extern void PSMTXConcat(void *, void *, void *);
-    S10BAC2 *s;
-    void *dst;
-    Vec *scale;
+    ModelJoint *joint;
     HSD_JObj *parent;
     if ((parent = self->parent) != NULL && jobjMtxIsDirty(parent)) {
         HSD_JObjSetupMatrixSub(parent);
     }
     if (self->flags & 0x8000) {
-        s = self->id;
+        joint = self->id;
         if (!(self->flags & 0x1000000) && self->parent != NULL && self->parent->scl != NULL) {
             if (self->scl == NULL) self->scl = HSD_VecAlloc();
             *self->scl = *self->parent->scl;
@@ -571,75 +520,22 @@ void jobjMakeMtx(HSD_JObj *self) {
             HSD_VecFree(self->scl);
             self->scl = NULL;
         }
-        s->flags &= ~0x10;
-        if (s->flags & 8) {
-            dst = s->mA4->mCC;
-            if (!(s->flags & 2)) {
-                if (!(s->flags & 4)) axisToEuler((f32 *) &s->m34, (f32 *) s->m24);
-                self->rotate.x = s->m34.x;
-                self->rotate.y = s->m34.y;
-                self->rotate.z = s->m34.z;
-                self->scale.x = s->m14.x;
-                self->scale.y = s->m14.y;
-                self->scale.z = s->m14.z;
-                self->translate.x = s->m4.x;
-                self->translate.y = s->m4.y;
-                self->translate.z = s->m4.z;
-            }
-            if (!(s->flags & 6)) {
-                if (jobjHasScale(self->parent)) {
-                    scale = self->parent->scl;
-                } else {
-                    scale = NULL;
-                }
-                axisToMtxSRT(dst, (f32 *)s->m24, &self->scale.x, &self->translate.x, (u32)scale);
-            } else {
-                if (jobjHasScale(self->parent)) {
-                    scale = self->parent->scl;
-                } else {
-                    scale = NULL;
-                }
-                HSD_MtxSRT(dst, &self->scale, (Vec *) &self->rotate, &self->translate, scale);
-            }
-            PSMTXConcat(s->mA4->m9C, s->mA4->mCC, self->mtx);
+        joint->flags &= ~0x10;
+        if (joint->flags & 8) {
+            makeJointMtx(self, joint, joint->model->poseMtx);
+            PSMTXConcat(joint->model->mtx, joint->model->poseMtx, self->mtx);
         } else {
-            if (!(s->flags & 2)) {
-                if (!(s->flags & 4)) axisToEuler((f32 *) &s->m34, (f32 *) s->m24);
-                self->rotate.x = s->m34.x;
-                self->rotate.y = s->m34.y;
-                self->rotate.z = s->m34.z;
-                self->scale.x = s->m14.x;
-                self->scale.y = s->m14.y;
-                self->scale.z = s->m14.z;
-                self->translate.x = s->m4.x;
-                self->translate.y = s->m4.y;
-                self->translate.z = s->m4.z;
-            }
-            if (!(s->flags & 6)) {
-                if (jobjHasScale(self->parent)) {
-                    scale = self->parent->scl;
-                } else {
-                    scale = NULL;
-                }
-                axisToMtxSRT((f32 *)self->mtx, (f32 *)s->m24, &self->scale.x, &self->translate.x, (u32)scale);
-            } else {
-                if (jobjHasScale(self->parent)) {
-                    scale = self->parent->scl;
-                } else {
-                    scale = NULL;
-                }
-                HSD_MtxSRT(self->mtx, &self->scale, (Vec *) &self->rotate, &self->translate, scale);
-            }
+            makeJointMtx(self, joint, self->mtx);
         }
-        if (!(s->flags & 2) && (s->flags & 0x20)) {
-            PSMTXConcat(s->m74, self->mtx, self->mtx);
+        if (!(joint->flags & 2) && (joint->flags & 0x20)) {
+            PSMTXConcat(joint->mtx, self->mtx, self->mtx);
         }
         if (self->parent != NULL) {
             PSMTXConcat(self->parent->mtx, self->mtx, self->mtx);
-        } else if (s->mA4->mFC != 0) {
-            PSMTXConcat((void *)s->mA4->mFC, self->mtx, self->mtx);
+        } else if (joint->model->parentMtx != NULL) {
+            PSMTXConcat(joint->model->parentMtx, self->mtx, self->mtx);
         }
-        if (s->flags & 2) {
+        if (joint->flags & 2) {
             HSD_JObj *target;
             if (self->aobj != NULL && (target = self->aobj->hsd_obj) != NULL) {
                 Vec pos;
@@ -690,8 +586,8 @@ void jobjMakeMtx(HSD_JObj *self) {
 }
 
 void jobjFindJoint(HSD_JObj *o) {
-    ENode *n;
-    ENode *first;
+    HSD_DObj *n;
+    HSD_DObj *first;
     s32 ok;
     s32 pad[2];
     HSD_JObjClearFlags(o, 0x600000);
@@ -719,96 +615,93 @@ void jobjFindJoint(HSD_JObj *o) {
     }
 }
 
-void modelInitJoints(void *a0, s32 unused) {
-    extern void jointInit(); /* used differently here than in its header */
-    char *arg0 = a0;
+void modelInitJoints(Model *model, s32 unused) {
     s32 i;
-    for (i = 0; i < *(s32 *)(arg0 + 0x34); i++) {
-        char *p;
-        jointInit(*(char **)(arg0 + 0x38) + i * 0xB4, 0);
-        jobjFindWanted = (*(s16 **)(arg0 + 0x24))[i + 1];
-        jobjFindDObjWanted = (*(s16 **)(arg0 + 0x28))[i + 1];
-        if (i >= **(s16 **)(arg0 + 0x24)) jobjFindWanted = -1;
-        if (i >= **(s16 **)(arg0 + 0x28)) jobjFindDObjWanted = -1;
-        *(char **)(*(char **)(arg0 + 0x38) + i * 0xB4 + 0xA4) = arg0;
+    for (i = 0; i < model->count; i++) {
+        HSD_Joint *desc;
+        jointInit(&model->joints[i], 0);
+        jobjFindWanted = model->jointTable[i + 1];
+        jobjFindDObjWanted = model->dobjTable[i + 1];
+        if (i >= *model->jointTable) jobjFindWanted = -1;
+        if (i >= *model->dobjTable) jobjFindDObjWanted = -1;
+        model->joints[i].model = model;
         if (jobjFindWanted >= 0 || jobjFindDObjWanted >= 0) {
             jobjFindIndex = 0;
             jobjFindDObjIndex = 0;
-            jobjFindResult = 0;
-            jobjFindDObjResult = 0;
-            HSD_JObjWalkTree(*(void **)(arg0 + 0x30), (HSD_JObjWalkTreeCallback) jobjFindJoint, NULL);
-            *(void **)(*(char **)(arg0 + 0x38) + i * 0xB4 + 0xA8) = jobjFindResult;
-            *(void **)(*(char **)(arg0 + 0x38) + i * 0xB4 + 0xB0) = jobjFindDObjResult;
+            jobjFindResult = NULL;
+            jobjFindDObjResult = NULL;
+            HSD_JObjWalkTree(model->jobj, (HSD_JObjWalkTreeCallback) jobjFindJoint, NULL);
+            model->joints[i].jobj = jobjFindResult;
+            model->joints[i].dobj = jobjFindDObjResult;
             if (jobjFindWanted >= 0) {
-                p = *(char **)((char *)jobjFindResult + 0x84);
-                if (1.0f == *(f32 *)(p + 0x20) && 1.0f == *(f32 *)(p + 0x24) && 1.0f == *(f32 *)(p + 0x28)
-                    && 0.0f == *(f32 *)(p + 0x2C) && 0.0f == *(f32 *)(p + 0x30) && 0.0f == *(f32 *)(p + 0x34)
-                    && 0.0f == *(f32 *)(p + 0x14) && 0.0f == *(f32 *)(p + 0x18) && 0.0f == *(f32 *)(p + 0x1C)) {
-                    PSMTXIdentity((f32 (*)[4]) (*(char **)(arg0 + 0x38) + i * 0xB4 + 0x74));
+                desc = jobjFindResult->id;
+                if (1.0f == desc->scale.x && 1.0f == desc->scale.y && 1.0f == desc->scale.z
+                    && 0.0f == desc->position.x && 0.0f == desc->position.y && 0.0f == desc->position.z
+                    && 0.0f == desc->rotation.x && 0.0f == desc->rotation.y && 0.0f == desc->rotation.z) {
+                    PSMTXIdentity(model->joints[i].mtx);
                 } else {
-                    *(u32 *)(*(char **)(arg0 + 0x38) + i * 0xB4) |= 0x20;
-                    HSD_MtxSRT((MtxPtr) (*(char **)(arg0 + 0x38) + i * 0xB4 + 0x74), (Vec *) (p + 0x20), (Vec *) (p + 0x14), (Vec *) (p + 0x2C), NULL);
+                    model->joints[i].flags |= 0x20;
+                    HSD_MtxSRT(model->joints[i].mtx, &desc->scale, &desc->rotation, &desc->position, NULL);
                 }
             }
         }
     }
-    *(u32 *)*(char **)(arg0 + 0x38) |= 8;
+    model->joints->flags |= 8;
 }
 
-void modelHookJoints(EOwner *p, s32 mode) {
-    u8 sp[0x30];
+void modelHookJoints(Model *model, s32 mode) {
+    Mtx mtx;
     s32 i;
-    PSMTXIdentity((f32 (*)[4]) sp);
-    for (i = 0; i < p->count; i++) {
-        ESlot *s = (ESlot *)((char *)p->slots + i * 0xB4);
-        HSD_JObj *o = s->obj;
-        if (o != NULL) {
+    PSMTXIdentity(mtx);
+    for (i = 0; i < model->count; i++) {
+        ModelJoint *joint = &model->joints[i];
+        HSD_JObj *jobj = joint->jobj;
+        if (jobj != NULL) {
             switch (mode) {
             case 0:
-                HSD_JObjSetFlags(o, 0x10000 - 0x8000);
-                s->link = o->id;
-                o->id = s;
-                HSD_JOBJ_METHOD(o)->make_mtx = jobjMakeMtx;
+                HSD_JObjSetFlags(jobj, 0x10000 - 0x8000);
+                joint->joint = jobj->id;
+                jobj->id = joint;
+                HSD_JOBJ_METHOD(jobj)->make_mtx = jobjMakeMtx;
                 break;
             case 1:
-                HSD_JObjClearFlags(o, 0x10000 - 0x8000);
-                o->id = s->link;
+                HSD_JObjClearFlags(jobj, 0x10000 - 0x8000);
+                jobj->id = joint->joint;
                 break;
             case 2:
-                s->flags |= 6;
+                joint->flags |= 6;
                 break;
             case 3:
-                s->flags &= ~6;
+                joint->flags &= ~6;
                 break;
             }
         }
     }
 }
 
-void modelAnimate(EOwner *p, s32 arg1) {
-    s32 off = 0;
-    s32 i = 0;
-    ESlot *s;
-    HSD_JObj *o;
-    for (; i < p->count; i++) {
-        s = (ESlot *)((char *)p->slots + off);
-        o = s->obj;
-        if (o != NULL) {
-            if (!(s->flags & 2) && (s->flags & 0x1C0)) {
-                s->flags &= ~0x1C0;
-                if (o != NULL) {
-                    if (!eobj_check(o)) {
-                        HSD_JObjSetMtxDirtySub(o);
-                    }
-                }
+/* jobj.h inline */
+static inline void jobjSetMtxDirty(HSD_JObj *jobj) {
+    if (jobj != NULL && !jobjMtxIsDirty(jobj)) {
+        HSD_JObjSetMtxDirtySub(jobj);
+    }
+}
+
+void modelAnimate(Model *model, s32 arg1) {
+    s32 i;
+    for (i = 0; i < model->count; i++) {
+        ModelJoint *joint = &model->joints[i];
+        HSD_JObj *jobj = joint->jobj;
+        if (jobj != NULL) {
+            if (!(joint->flags & 2) && (joint->flags & 0x1C0)) {
+                joint->flags &= ~0x1C0;
+                jobjSetMtxDirty(jobj);
             }
         }
-        off += 0xB4;
     }
-    if (p->flags & 0x40) {
-        HSD_JObjAnimAll(p->jobj);
+    if (model->flags & 0x40) {
+        HSD_JObjAnimAll(model->jobj);
     } else {
-        jobjCheckDependAll(p->jobj);
+        jobjCheckDependAll(model->jobj);
     }
 }
 
@@ -821,48 +714,36 @@ void jobjUpdateMtx(HSD_JObj *o) {
     }
 }
 
-void modelUpdate(EOwner *p) {
-    s32 off, i;
-    HSD_JObj *o;
-    ESlot *s;
-    modelAnimate(p, 0);
-    if (p->flags & 0x20) {
-        HSD_JObjWalkTree(p->jobj, (HSD_JObjWalkTreeCallback) jobjUpdateMtx, NULL);
-    } else if (p->flags & 0x10) {
-        i = 0;
-        off = 0;
-        for (; i < p->count; i++) {
-            o = *(HSD_JObj **)((char *)p->slots + off + 0xA8);
-            if (o != NULL) {
-                if (o != NULL) {
-                    if (eobj_check(o)) {
-                        HSD_JObjSetupMatrixSub(o);
-                    }
-                }
-            }
-            off += 0xB4;
-        }
-    }
-    if (p->slots != NULL) {
-        s = p->slots;
-        if (*(void **)((char *)s + 0xA8) != NULL) {
-            PSMTXCopy((f32 (*)[4]) (*(char **)((char *)s + 0xA8) + 0x44), (f32 (*)[4]) ((char *)p + 0x6C));
-        }
-    }
-}
-
-static inline void eowner_anim(EOwner *p) {
-    if (p->flags & 0x40) {
-        HSD_JObjAnimAll(p->jobj);
-    } else {
-        jobjCheckDependAll(p->jobj);
-    }
-}
-
-static inline void eowner_set_mtx_dirty(EOwner *p) {
+void modelUpdate(Model *model) {
     s32 i;
-    for (i = 0; i < p->count; i++) {
-        HSD_JObj *o = p->slots[i].obj;
+    modelAnimate(model, 0);
+    if (model->flags & 0x20) {
+        HSD_JObjWalkTree(model->jobj, (HSD_JObjWalkTreeCallback) jobjUpdateMtx, NULL);
+    } else if (model->flags & 0x10) {
+        for (i = 0; i < model->count; i++) {
+            HSD_JObj *jobj = model->joints[i].jobj;
+            if (jobj != NULL) {
+                jobjSetupMatrix(jobj);
+            }
+        }
+    }
+    if (model->joints != NULL && model->joints->jobj != NULL) {
+        PSMTXCopy(model->joints->jobj->mtx, model->rootMtx);
+    }
+}
+
+static inline void eowner_anim(Model *model) {
+    if (model->flags & 0x40) {
+        HSD_JObjAnimAll(model->jobj);
+    } else {
+        jobjCheckDependAll(model->jobj);
+    }
+}
+
+static inline void eowner_set_mtx_dirty(Model *model) {
+    s32 i;
+    for (i = 0; i < model->count; i++) {
+        HSD_JObj *o = model->joints[i].jobj;
         if (o != NULL) {
             HSD_JObj *jobj = o;
             if (jobj != NULL && !eobj_check(jobj)) {
@@ -872,56 +753,81 @@ static inline void eowner_set_mtx_dirty(EOwner *p) {
     }
 }
 
-static inline void eowner_copy_mtx(EOwner *p) {
-    if (p->slots != NULL && p->slots->obj != NULL) {
-        PSMTXCopy((f32 (*)[4]) ((char *)p->slots->obj + 0x44), (f32 (*)[4]) ((char *)p + 0x6C));
+static inline void eowner_copy_mtx(Model *model) {
+    if (model->joints != NULL && model->joints->jobj != NULL) {
+        PSMTXCopy(model->joints->jobj->mtx, model->rootMtx);
     }
 }
 
-void modelUpdateAll(EOwner *p) {
-    eowner_anim(p);
-    eowner_set_mtx_dirty(p);
-    HSD_JObjWalkTree(p->jobj, (HSD_JObjWalkTreeCallback) jobjUpdateMtx, NULL);
-    eowner_copy_mtx(p);
+void modelUpdateAll(Model *model) {
+    eowner_anim(model);
+    eowner_set_mtx_dirty(model);
+    HSD_JObjWalkTree(model->jobj, (HSD_JObjWalkTreeCallback) jobjUpdateMtx, NULL);
+    eowner_copy_mtx(model);
 }
 
-void modelUpdateRootMtx(void *a0, s32 arg1) {
-    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    T10BAC *owner = a0;
-    S10BAC2 *s = owner->m38;
-    HSD_JObj *obj = s->mA8;
+/* The root's matrix from its pose, the model's place and the parent.
+   A macro: as an inline it stays a call inside the inlines below. */
+#define CONCAT_ROOT_MTX(owner, joint, jobj) \
+    if ((joint)->flags & 8) { \
+        PSMTXConcat((joint)->model->mtx, (joint)->model->poseMtx, (jobj)->mtx); \
+    } \
+    if ((jobj)->parent != NULL) { \
+        PSMTXConcat((jobj)->parent->mtx, (jobj)->mtx, (jobj)->mtx); \
+    } else if ((owner)->parentMtx != NULL) { \
+        PSMTXConcat((owner)->parentMtx, (jobj)->mtx, (jobj)->mtx); \
+    } \
+    (joint)->flags |= 0x1D0
 
-    if (arg1 == 0) {
-        void *dst = s->mA4->mCC;
-        if (!(s->flags & 2)) {
-            if (!(s->flags & 4)) {
-                axisToEuler((f32 *)&s->m34, (f32 *)s->m24);
-            }
-            obj->rotate.x = s->m34.x;
-            obj->rotate.y = s->m34.y;
-            obj->rotate.z = s->m34.z;
-            obj->scale.x = s->m14.x;
-            obj->scale.y = s->m14.y;
-            obj->scale.z = s->m14.z;
-            obj->translate.x = s->m4.x;
-            obj->translate.y = s->m4.y;
-            obj->translate.z = s->m4.z;
-        }
-        if (!(s->flags & 6)) {
-            axisToMtxSRT(dst, (f32 *)s->m24, &obj->scale.x, &obj->translate.x, (u32)(jobjHasScale(obj->parent) ? obj->parent->scl : NULL));
-        } else {
-            HSD_MtxSRT(dst, &obj->scale, (Vec *) &obj->rotate, &obj->translate, jobjHasScale(obj->parent) ? obj->parent->scl : NULL);
-        }
+void modelUpdateRootMtx(Model *model, s32 keepPose) {
+    ModelJoint *joint = model->joints;
+    HSD_JObj *jobj = joint->jobj;
+    s32 pad[2];
+
+    if (keepPose == 0) {
+        makeJointMtx(jobj, joint, joint->model->poseMtx);
     }
-    if (s->flags & 8) {
-        PSMTXConcat(s->mA4->m9C, s->mA4->mCC, obj->mtx);
+    CONCAT_ROOT_MTX(model, joint, jobj);
+}
+
+static inline void updateRootMtx(Model *model) {
+    ModelJoint *joint = model->joints;
+    HSD_JObj *jobj = joint->jobj;
+    CONCAT_ROOT_MTX(model, joint, jobj);
+}
+
+static inline void setupJointMtx(Model *model, ModelJoint *joint, HSD_JObj *jobj) {
+    if (!(joint->flags & 0x10)) {
+        jointMakeMtx(jobj, joint, joint->model->poseMtx);
+        CONCAT_ROOT_MTX(model, joint, jobj);
     }
-    if (obj->parent != NULL) {
-        PSMTXConcat(obj->parent->mtx, obj->mtx, obj->mtx);
-    } else if (owner->mFC != 0) {
-        PSMTXConcat((void *)owner->mFC, obj->mtx, obj->mtx);
+}
+
+static inline void setupRootMtx(Model *model) {
+    ModelJoint *joint = model->joints;
+    HSD_JObj *jobj = joint->jobj;
+    if (!(joint->flags & 0x10)) {
+        jointMakeMtx(jobj, joint, joint->model->poseMtx);
+        CONCAT_ROOT_MTX(model, joint, jobj);
     }
-    s->flags |= 0x1D0;
+}
+
+/* A macro too: the functions below match only with some copies expanded in
+   place, which take their registers in another order than an inline's. */
+#define REMAKE_ROOT_MTX(model_) do { \
+    ModelJoint *joint; \
+    Model **owner; \
+    HSD_JObj *jobj; \
+    (model_)->joints->flags &= ~0x1D0; \
+    joint = (model_)->joints; \
+    owner = &joint->model; \
+    jobj = joint->jobj; \
+    jointMakeMtx(jobj, joint, (*owner)->poseMtx); \
+    CONCAT_ROOT_MTX(model_, joint, jobj); \
+} while (0)
+
+static inline void remakeRootMtx(Model *model) {
+    REMAKE_ROOT_MTX(model);
 }
 
 static inline f32 tbl_sin(s32 angle) {
@@ -932,106 +838,62 @@ static inline f32 tbl_cos(s32 angle) {
     return sinTable[(((angle + 2) >> 2) + 0x1000) & 0x3FFF];
 }
 
-void modelSetAngle(char *o, int angle) {
-    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
+void modelSetAngle(Model *model, int angle) {
     f32 x, y, z;
-    char *s = *(char **)(o + 0x38);
-    char *m = *(char **)(s + 0xA8);
+    HSD_JObj *root = model->joints->jobj;
 
-    if (!(*(u32 *)s & 0x10)) {
-        jointMakeMtx(m, s, *(char **)(s + 0xA4) + 0xCC);
-        modelUpdateRoot(o, s, m);
-    }
-    x = *(f32 *)(m + 0x50);
-    y = *(f32 *)(m + 0x60);
-    z = *(f32 *)(m + 0x70);
-    if (*(u32 *)o & 0x400) {
+    setupRootMtx(model);
+    x = root->mtx[0][3];
+    y = root->mtx[1][3];
+    z = root->mtx[2][3];
+    if (model->flags & 0x400) {
         f32 sn = tbl_sin(-angle);
         f32 cs = tbl_cos(-angle);
-        *(f32 *)(o + 0x9C) = cs;
-        *(f32 *)(o + 0xA0) = 0.0f;
-        *(f32 *)(o + 0xA4) = sn;
-        *(f32 *)(o + 0xAC) = 0.0f;
-        *(f32 *)(o + 0xB0) = 1.0f;
-        *(f32 *)(o + 0xB4) = 0.0f;
-        *(f32 *)(o + 0xBC) = -sn;
-        *(f32 *)(o + 0xC0) = 0.0f;
-        *(f32 *)(o + 0xC4) = cs;
-        {
-            char *m2;
-            char *s2 = *(char **)(o + 0x38);
-            m2 = *(char **)(s2 + 0xA8);
-            modelUpdateRoot(o, s2, m2);
+        model->mtx[0][0] = cs;
+        model->mtx[0][1] = 0.0f;
+        model->mtx[0][2] = sn;
+        model->mtx[1][0] = 0.0f;
+        model->mtx[1][1] = 1.0f;
+        model->mtx[1][2] = 0.0f;
+        model->mtx[2][0] = -sn;
+        model->mtx[2][1] = 0.0f;
+        model->mtx[2][2] = cs;
+        { /* in place, not updateRootMtx: other registers */
+            HSD_JObj *jobj;
+            ModelJoint *joint = model->joints;
+            jobj = joint->jobj;
+            CONCAT_ROOT_MTX(model, joint, jobj);
         }
-        *(f32 *)(o + 0xA8) += x - *(f32 *)(m + 0x50);
-        *(f32 *)(o + 0xB8) += y - *(f32 *)(m + 0x60);
-        *(f32 *)(o + 0xC8) += z - *(f32 *)(m + 0x70);
-        F123_tail2(o);
+        model->mtx[0][3] += x - root->mtx[0][3];
+        model->mtx[1][3] += y - root->mtx[1][3];
+        model->mtx[2][3] += z - root->mtx[2][3];
+        REMAKE_ROOT_MTX(model);
     } else {
         f32 sn = tbl_sin(-angle);
         f32 cs = tbl_cos(-angle);
-        *(f32 *)(o + 0x9C) = 1.0f;
-        *(f32 *)(o + 0xA0) = 0.0f;
-        *(f32 *)(o + 0xA4) = 0.0f;
-        *(f32 *)(o + 0xAC) = 0.0f;
-        *(f32 *)(o + 0xB0) = cs;
-        *(f32 *)(o + 0xB4) = -sn;
-        *(f32 *)(o + 0xBC) = 0.0f;
-        *(f32 *)(o + 0xC0) = sn;
-        *(f32 *)(o + 0xC4) = cs;
-        {
-            char *s2 = *(char **)(o + 0x38);
-            char *m2 = *(char **)(s2 + 0xA8);
-            modelUpdateRoot(o, s2, m2);
+        model->mtx[0][0] = 1.0f;
+        model->mtx[0][1] = 0.0f;
+        model->mtx[0][2] = 0.0f;
+        model->mtx[1][0] = 0.0f;
+        model->mtx[1][1] = cs;
+        model->mtx[1][2] = -sn;
+        model->mtx[2][0] = 0.0f;
+        model->mtx[2][1] = sn;
+        model->mtx[2][2] = cs;
+        { /* in place, not updateRootMtx: other registers */
+            ModelJoint *joint = model->joints;
+            HSD_JObj *jobj = joint->jobj;
+            CONCAT_ROOT_MTX(model, joint, jobj);
         }
-        *(f32 *)(o + 0xC8) += x - *(f32 *)(m + 0x50);
-        *(f32 *)(o + 0xA8) += y - *(f32 *)(m + 0x60);
-        *(f32 *)(o + 0xB8) += z - *(f32 *)(m + 0x70);
-        F123_tail2(o);
+        model->mtx[2][3] += x - root->mtx[0][3];
+        model->mtx[0][3] += y - root->mtx[1][3];
+        model->mtx[1][3] += z - root->mtx[2][3];
+        REMAKE_ROOT_MTX(model);
     }
 }
 
-static inline void owner_concat(void *a0) {
-    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    T10BAC *owner = a0;
-    HSD_JObj *obj;
-    S10BAC2 *s = owner->m38;
-
-    obj = s->mA8;
-    if (s->flags & 8) {
-        PSMTXConcat(s->mA4->m9C, s->mA4->mCC, obj->mtx);
-    }
-    if (obj->parent != NULL) {
-        PSMTXConcat(obj->parent->mtx, obj->mtx, obj->mtx);
-    } else if (owner->mFC != 0) {
-        PSMTXConcat((void *)owner->mFC, obj->mtx, obj->mtx);
-    }
-    s->flags |= 0x1D0;
-}
-
-static inline void owner_setup(void *a0) {
-    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    T10BAC *owner = a0;
-    S10BAC2 *s = owner->m38;
-    HSD_JObj *obj = s->mA8;
-
-    if (!(s->flags & 0x10)) {
-        jointMakeMtx(obj, s, s->mA4->mCC);
-        if (s->flags & 8) {
-            PSMTXConcat(s->mA4->m9C, s->mA4->mCC, obj->mtx);
-        }
-        if (obj->parent != NULL) {
-            PSMTXConcat(obj->parent->mtx, obj->mtx, obj->mtx);
-        } else if (owner->mFC != 0) {
-            PSMTXConcat((void *)owner->mFC, obj->mtx, obj->mtx);
-        }
-        s->flags |= 0x1D0;
-    }
-}
-
-static inline void mtx_concat_rot_y(void *mtx, f32 sn, f32 cs) {
-    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    f32 rot[3][4];
+static inline void mtx_concat_rot_y(MtxPtr mtx, f32 sn, f32 cs) {
+    Mtx rot;
     rot[0][0] = cs;
     rot[0][1] = 0.0f;
     rot[0][2] = sn;
@@ -1047,9 +909,8 @@ static inline void mtx_concat_rot_y(void *mtx, f32 sn, f32 cs) {
     PSMTXConcat(mtx, rot, mtx);
 }
 
-static inline void mtx_concat_rot_x(void *mtx, f32 sn, f32 cs) {
-    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    f32 rot[3][4];
+static inline void mtx_concat_rot_x(MtxPtr mtx, f32 sn, f32 cs) {
+    Mtx rot;
     rot[0][0] = 1.0f;
     rot[0][1] = 0.0f;
     rot[0][2] = 0.0f;
@@ -1065,179 +926,144 @@ static inline void mtx_concat_rot_x(void *mtx, f32 sn, f32 cs) {
     PSMTXConcat(mtx, rot, mtx);
 }
 
-void modelRotate(char *o, int angle) {
-    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
+void modelRotate(Model *model, int angle) {
     f32 x, y, z;
-    char *m = *(char **)(*(char **)(o + 0x38) + 0xA8);
+    HSD_JObj *root = model->joints->jobj;
 
-    owner_setup(o);
-    x = *(f32 *)(m + 0x50);
-    y = *(f32 *)(m + 0x60);
-    z = *(f32 *)(m + 0x70);
-    if (*(u32 *)o & 0x400) {
+    setupRootMtx(model);
+    x = root->mtx[0][3];
+    y = root->mtx[1][3];
+    z = root->mtx[2][3];
+    if (model->flags & 0x400) {
         f32 sn = tbl_sin(-angle);
         f32 cs = tbl_cos(-angle);
-        mtx_concat_rot_y(o + 0x9C, sn, cs);
-        owner_concat(o);
-        *(f32 *)(o + 0xA8) += x - *(f32 *)(m + 0x50);
-        *(f32 *)(o + 0xB8) += y - *(f32 *)(m + 0x60);
-        *(f32 *)(o + 0xC8) += z - *(f32 *)(m + 0x70);
-        F123_tail2(o);
+        mtx_concat_rot_y(model->mtx, sn, cs);
+        updateRootMtx(model);
+        model->mtx[0][3] += x - root->mtx[0][3];
+        model->mtx[1][3] += y - root->mtx[1][3];
+        model->mtx[2][3] += z - root->mtx[2][3];
+        REMAKE_ROOT_MTX(model);
     } else {
         f32 sn = tbl_sin(-angle);
         f32 cs = tbl_cos(-angle);
-        mtx_concat_rot_x(o + 0x9C, sn, cs);
-        owner_concat(o);
-        *(f32 *)(o + 0xC8) += x - *(f32 *)(m + 0x50);
-        *(f32 *)(o + 0xA8) += y - *(f32 *)(m + 0x60);
-        *(f32 *)(o + 0xB8) += z - *(f32 *)(m + 0x70);
-        F123_tail2(o);
+        mtx_concat_rot_x(model->mtx, sn, cs);
+        { /* in place, not updateRootMtx: other registers */
+            ModelJoint *joint = model->joints;
+            HSD_JObj *jobj = joint->jobj;
+            CONCAT_ROOT_MTX(model, joint, jobj);
+        }
+        model->mtx[2][3] += x - root->mtx[0][3];
+        model->mtx[0][3] += y - root->mtx[1][3];
+        model->mtx[1][3] += z - root->mtx[2][3];
+        REMAKE_ROOT_MTX(model);
     }
 }
 
-void modelSetPos(u8 *o, f32 *arg1) {
-    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
+void modelSetPos(Model *model, f32 *pos) {
     f32 v[3];
-    if (*(u32 *)o & 0x400) {
-        modelGetPos(o, v);
-        *(f32 *)(o + 0xA8) += arg1[0] - v[0];
-        *(f32 *)(o + 0xB8) += arg1[1] - v[1];
-        *(f32 *)(o + 0xC8) += arg1[2] - v[2];
-        F123_tail(o);
+    if (model->flags & 0x400) {
+        modelGetPos(model, v);
+        model->mtx[0][3] += pos[0] - v[0];
+        model->mtx[1][3] += pos[1] - v[1];
+        model->mtx[2][3] += pos[2] - v[2];
+        REMAKE_ROOT_MTX(model);
     } else {
-        modelGetPos(o, v);
-        *(f32 *)(o + 0xC8) += arg1[0] - v[0];
-        *(f32 *)(o + 0xA8) += arg1[1] - v[1];
-        *(f32 *)(o + 0xB8) += arg1[2] - v[2];
-        F123_tail2(o);
+        modelGetPos(model, v);
+        model->mtx[2][3] += pos[0] - v[0];
+        model->mtx[0][3] += pos[1] - v[1];
+        model->mtx[1][3] += pos[2] - v[2];
+        remakeRootMtx(model);
     }
 }
 
-void modelMove(u8 *arg0, f32 *arg1) {
-    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    if (*(u32 *)arg0 & 0x400) {
-        *(f32 *)(arg0 + 0xA8) += arg1[0];
-        *(f32 *)(arg0 + 0xB8) += arg1[1];
-        *(f32 *)(arg0 + 0xC8) += arg1[2];
-        F123_tail(arg0);
+void modelMove(Model *model, f32 *offset) {
+    if (model->flags & 0x400) {
+        model->mtx[0][3] += offset[0];
+        model->mtx[1][3] += offset[1];
+        model->mtx[2][3] += offset[2];
+        REMAKE_ROOT_MTX(model);
     } else {
-        *(f32 *)(arg0 + 0xC8) += arg1[0];
-        *(f32 *)(arg0 + 0xA8) += arg1[1];
-        *(f32 *)(arg0 + 0xB8) += arg1[2];
-        F123_tail2(arg0);
+        model->mtx[2][3] += offset[0];
+        model->mtx[0][3] += offset[1];
+        model->mtx[1][3] += offset[2];
+        remakeRootMtx(model);
     }
 }
 
-s32 modelGetAngle(void *arg0) {
-    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    u8 *a = arg0;
-    u8 *p = *(u8 **)(a + 0x38);
-    u8 *q = *(u8 **)(p + 0xA8);
-    if (!(*(u32 *)p & 0x10)) {
-        jointMakeMtx(q, p, *(u8 **)(p + 0xA4) + 0xCC);
-        if (*(u32 *)p & 8) {
-            u8 *r = *(u8 **)(p + 0xA4);
-            PSMTXConcat(r + 0x9C, r + 0xCC, q + 0x44);
-        }
-        if (*(u8 **)(q + 0xC) != NULL) {
-            PSMTXConcat(*(u8 **)(q + 0xC) + 0x44, q + 0x44, q + 0x44);
-        } else if (*(void **)(a + 0xFC) != NULL) {
-            PSMTXConcat(*(void **)(a + 0xFC), q + 0x44, q + 0x44);
-        }
-        *(u32 *)p |= 0x1D0;
-    }
-    return mathAtan2(*(f32 *)(q + 0x6C), *(f32 *)(q + 0x4C));
+s32 modelGetAngle(Model *model) {
+    ModelJoint *joint = model->joints;
+    HSD_JObj *root = joint->jobj;
+    setupJointMtx(model, joint, root);
+    return mathAtan2(root->mtx[2][2], root->mtx[0][2]);
 }
 
-void modelGetPos(void *arg0, f32 *arg1) {
-    extern void PSMTXConcat(void *, void *, void *); /* used differently here than in its header */
-    u8 *a = arg0;
-    u8 *p = *(u8 **)(a + 0x38);
-    u8 *q = *(u8 **)(p + 0xA8);
-    if (!(*(u32 *)p & 0x10)) {
-        jointMakeMtx(q, p, *(u8 **)(p + 0xA4) + 0xCC);
-        if (*(u32 *)p & 8) {
-            u8 *r = *(u8 **)(p + 0xA4);
-            PSMTXConcat(r + 0x9C, r + 0xCC, q + 0x44);
-        }
-        if (*(u8 **)(q + 0xC) != NULL) {
-            PSMTXConcat(*(u8 **)(q + 0xC) + 0x44, q + 0x44, q + 0x44);
-        } else if (*(void **)(a + 0xFC) != NULL) {
-            PSMTXConcat(*(void **)(a + 0xFC), q + 0x44, q + 0x44);
-        }
-        *(u32 *)p |= 0x1D0;
-    }
-    arg1[0] = *(f32 *)(q + 0x50);
-    arg1[1] = *(f32 *)(q + 0x60);
-    arg1[2] = *(f32 *)(q + 0x70);
+void modelGetPos(Model *model, f32 *pos) {
+    ModelJoint *joint = model->joints;
+    HSD_JObj *root = joint->jobj;
+    setupJointMtx(model, joint, root);
+    pos[0] = root->mtx[0][3];
+    pos[1] = root->mtx[1][3];
+    pos[2] = root->mtx[2][3];
 }
 
-void modelCopyPose(u8 *dst, u8 *src, s32 count) {
+static inline void vecCopy3(Vec *dst, Vec *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static inline void vecCopy4(Quaternion *dst, Quaternion *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+    dst->w = src->w;
+}
+
+void modelCopyPose(Model *dst, Model *src, s32 count) {
     s32 pad[2];
-    V3_8001295C *d, *s;
-    V3_8001295C *d2, *s2;
-    V3_8001295C *d3, *s3;
-    V4_8001295C *d4, *s4;
-    s32 off;
-    s32 i;
-    PSMTXCopy((f32 (*)[4]) (src + 0x3C), (f32 (*)[4]) (dst + 0x3C));
-    PSMTXCopy((f32 (*)[4]) (src + 0x9C), (f32 (*)[4]) (dst + 0x9C));
-    PSMTXCopy((f32 (*)[4]) (src + 0xCC), (f32 (*)[4]) (dst + 0xCC));
+    s32 off, i;
+    PSMTXCopy(src->unk3C, dst->unk3C);
+    PSMTXCopy(src->mtx, dst->mtx);
+    PSMTXCopy(src->poseMtx, dst->poseMtx);
     i = 0;
     off = 0;
-    pad[0] = 0;
     for (; i < count; i++) {
-        PSMTXCopy((f32 (*)[4]) (*(u8 **)(*(u8 **)(src + 0x38) + off + 0xA8) + 0x44), (f32 (*)[4]) (*(u8 **)(*(u8 **)(dst + 0x38) + off + 0xA8) + 0x44));
-        s = (V3_8001295C *)(*(u8 **)(src + 0x38) + off + 4);
-        d = (V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 4);
-        d->x = s->x; d->y = s->y; d->z = s->z;
-        s2 = (V3_8001295C *)(*(u8 **)(src + 0x38) + off + 0x14);
-        d2 = (V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x14);
-        d2->x = s2->x; d2->y = s2->y; d2->z = s2->z;
-        s3 = (V3_8001295C *)(*(u8 **)(src + 0x38) + off + 0x34);
-        d3 = (V3_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x34);
-        d3->x = s3->x; d3->y = s3->y; d3->z = s3->z;
-        s4 = (V4_8001295C *)(*(u8 **)(src + 0x38) + off + 0x24);
-        d4 = (V4_8001295C *)(*(u8 **)(dst + 0x38) + off + 0x24);
-        d4->x = s4->x; d4->y = s4->y; d4->z = s4->z; d4->w = s4->w;
-        off += 0xB4;
+        PSMTXCopy(((ModelJoint *) ((u8 *) src->joints + off))->jobj->mtx, ((ModelJoint *) ((u8 *) dst->joints + off))->jobj->mtx);
+        vecCopy3(&((ModelJoint *) ((u8 *) dst->joints + off))->translate, &((ModelJoint *) ((u8 *) src->joints + off))->translate);
+        vecCopy3(&((ModelJoint *) ((u8 *) dst->joints + off))->scale, &((ModelJoint *) ((u8 *) src->joints + off))->scale);
+        vecCopy3(&((ModelJoint *) ((u8 *) dst->joints + off))->rotate, &((ModelJoint *) ((u8 *) src->joints + off))->rotate);
+        vecCopy4(&((ModelJoint *) ((u8 *) dst->joints + off))->quat, &((ModelJoint *) ((u8 *) src->joints + off))->quat);
+        off += sizeof(ModelJoint);
     }
 }
 
-extern f32 jobjShiftMtx[];
-void jobjShiftPos(f32 *o) {
-    f32 *t = jobjShiftMtx;
+extern Mtx jobjShiftMtx;
+void jobjShiftPos(HSD_JObj *jobj) {
+    MtxPtr shift = jobjShiftMtx;
     if (jobjFindIndex < 0) {
-        if (jobjFindResult == o) {
+        if (jobjFindResult == jobj) {
             jobjFindIndex = 1;
         }
         return;
     }
-    o[0x14] += t[3];
-    o[0x18] += t[7];
-    o[0x1C] += t[11];
+    jobj->mtx[0][3] += shift[0][3];
+    jobj->mtx[1][3] += shift[1][3];
+    jobj->mtx[2][3] += shift[2][3];
     jobjFindIndex++;
 }
 
-void modelShiftJoints(char *arg0) {
-    char *p = *(char **)(arg0 + 0x38);
-    f32 *t = jobjShiftMtx;
-    if (p != NULL) {
-        char *q = *(char **)(p + 0xA8);
-        if (q != NULL) {
-            t[3] = *(f32 *)(q + 0x50) - *(f32 *)(arg0 + 0x78);
-            t[7] = *(f32 *)(*(char **)(*(char **)(arg0 + 0x38) + 0xA8) + 0x60) - *(f32 *)(arg0 + 0x88);
-            t[11] = *(f32 *)(*(char **)(*(char **)(arg0 + 0x38) + 0xA8) + 0x70) - *(f32 *)(arg0 + 0x98);
-            jobjFindIndex = -1;
-            jobjFindResult = *(void **)(*(char **)(arg0 + 0x38) + 0xA8);
-            HSD_JObjWalkTree(*(void **)(arg0 + 0x30), (HSD_JObjWalkTreeCallback) jobjShiftPos, NULL);
-            PSMTXCopy((f32 (*)[4]) (*(char **)(*(char **)(arg0 + 0x38) + 0xA8) + 0x44), (f32 (*)[4]) (arg0 + 0x6C));
-        }
+void modelShiftJoints(Model *model) {
+    MtxPtr shift = jobjShiftMtx;
+    if (model->joints != NULL && model->joints->jobj != NULL) {
+        shift[0][3] = model->joints->jobj->mtx[0][3] - model->rootMtx[0][3];
+        shift[1][3] = model->joints->jobj->mtx[1][3] - model->rootMtx[1][3];
+        shift[2][3] = model->joints->jobj->mtx[2][3] - model->rootMtx[2][3];
+        jobjFindIndex = -1;
+        jobjFindResult = model->joints->jobj;
+        HSD_JObjWalkTree(model->jobj, (HSD_JObjWalkTreeCallback) jobjShiftPos, NULL);
+        PSMTXCopy(model->joints->jobj->mtx, model->rootMtx);
     }
 }
-
-typedef struct { u32 flags; u8 pad[0xA4]; void *obj; u8 pad2[8]; } E14Ent;
-typedef struct { u32 flags; u8 pad[0x30]; s32 count; E14Ent *ents; } E14Grp;
 
 static HSD_Chan const_chan = {
     NULL, 4, 0, { 0x80, 0x80, 0x80, 0x40 }, { 0xFF, 0xFF, 0xFF, 0xFF }, 0, 0, 0, 0, 2, 2, NULL,
@@ -1314,7 +1140,7 @@ static inline void dispJObj(HSD_GObj *gobj, u32 pass) {
     HSD_JObjDispAll((HSD_JObj *) jobj, 0, gobjGetRenderPass(pass), 0);
 }
 
-void modelDrawGroup(E14Grp *grp, HSD_GObj *gobj, u32 pass) {
+void modelDrawGroup(Model *grp, HSD_GObj *gobj, u32 pass) {
     s32 i;
 
     if (grp->flags & 0x1000) {
@@ -1324,11 +1150,11 @@ void modelDrawGroup(E14Grp *grp, HSD_GObj *gobj, u32 pass) {
     } else if (pass == 2) {
         dispJObj(gobj, pass);
         for (i = 0; i < grp->count; i++) {
-            if (grp->ents[i].flags & 0x10000) {
-                HSD_JObjClearFlagsAll(grp->ents[i].obj, 0x10);
+            if (grp->joints[i].flags & 0x10000) {
+                HSD_JObjClearFlagsAll(grp->joints[i].jobj, 0x10);
             }
-            if (grp->ents[i].flags & 0x20000) {
-                HSD_JObjSetFlagsAll(grp->ents[i].obj, 0x10);
+            if (grp->joints[i].flags & 0x20000) {
+                HSD_JObjSetFlagsAll(grp->joints[i].jobj, 0x10);
             }
         }
         modelDrawFlat(gobj, 0x80, 0x80, 0x80, 0x20, 0x10);
@@ -1338,12 +1164,12 @@ void modelDrawGroup(E14Grp *grp, HSD_GObj *gobj, u32 pass) {
 }
 
 void modelGXProc(HSD_GObj *gobj, u32 pass) {
-    u32 *p;
+    Model *p;
     s32 v;
     s32 t;
     if ((p = gobj->user_data) != NULL) {
-        if ((*p & 3) == 0) {
-            if (*p & 0x80) {
+        if ((p->flags & 3) == 0) {
+            if (p->flags & 0x80) {
                 fogOff();
             } else {
                 fogOn();
@@ -1351,7 +1177,7 @@ void modelGXProc(HSD_GObj *gobj, u32 pass) {
             t = *(s32 *)(videoConfig + 0x34);
             v = t;
             if (t == 0) {
-                if (*p & 0x100) {
+                if (p->flags & 0x100) {
                     v = 1;
                 }
             }
@@ -1360,15 +1186,15 @@ void modelGXProc(HSD_GObj *gobj, u32 pass) {
         }
     } else {
 tail:
-        if (*p & 0x2000) {
-            modelDrawGroup((void *)p, gobj, pass);
+        if (p->flags & 0x2000) {
+            modelDrawGroup(p, gobj, pass);
             return;
         }
-        if (*p & 0x800) {
-            modelShowDObj(p, p[0x10C / 4], 0);
-            modelShowOtherDObjs(p, p[0x10C / 4], 1);
+        if (p->flags & 0x800) {
+            modelShowDObj(p, p->shadowDObj, 0);
+            modelShowOtherDObjs(p, p->shadowDObj, 1);
         }
-        if (*p & 0x1000) {
+        if (p->flags & 0x1000) {
             if (pass == 2) {
                 modelDrawFlat(gobj, 0x80, 0x80, 0x80, 0x80, 0x120);
             }
@@ -1383,15 +1209,15 @@ void modelFreeUserData(void *unused0) {
 
 }
 
-extern void *modelShowExceptObj;
+extern HSD_DObj *modelShowExceptObj;
 extern s32 modelShowMode;
 void modelSetGObjData(HSD_GObj *arg0, void *arg1) {
     GObj_InitUserData(arg0, 1, modelFreeUserData, arg1);
 }
 
-void modelShowDObj(void *arg0, s32 idx, s32 mode) {
-    s16 *cnt = *(s16 **)((char *)arg0 + 0x24);
-    void *o;
+void modelShowDObj(Model *model, s32 idx, s32 mode) {
+    s16 *cnt = model->jointTable;
+    HSD_DObj *o;
     if (cnt == NULL) {
         idx = -1;
     } else if (*cnt <= 0) {
@@ -1399,7 +1225,7 @@ void modelShowDObj(void *arg0, s32 idx, s32 mode) {
     } else if (idx >= *cnt) {
         idx = -1;
     }
-    o = (*(Ent12 **)((char *)arg0 + 0x38))[idx].obj;
+    o = model->joints[idx].dobj;
     switch (mode) {
     case 0: HSD_DObjSetFlags(o, 1); break;
     case 1: HSD_DObjClearFlags(o, 1); break;
@@ -1422,8 +1248,8 @@ void jobjShowOtherDObjs(HSD_JObj *jobj) {
     }
 }
 
-void modelShowOtherDObjs(void *arg0, s32 idx, s32 mode) {
-    s16 *cnt = *(s16 **)((char *)arg0 + 0x24);
+void modelShowOtherDObjs(Model *model, s32 idx, s32 mode) {
+    s16 *cnt = model->jointTable;
     if (cnt == NULL) {
         idx = -1;
     } else if (*cnt <= 0) {
@@ -1431,9 +1257,9 @@ void modelShowOtherDObjs(void *arg0, s32 idx, s32 mode) {
     } else if (idx >= *cnt) {
         idx = -1;
     }
-    modelShowExceptObj = (*(Ent12 **)((char *)arg0 + 0x38))[idx].obj;
+    modelShowExceptObj = model->joints[idx].dobj;
     modelShowMode = mode;
-    HSD_JObjWalkTree(*(void **)((char *)arg0 + 0x30), (HSD_JObjWalkTreeCallback) jobjShowOtherDObjs, NULL);
+    HSD_JObjWalkTree(model->jobj, (HSD_JObjWalkTreeCallback) jobjShowOtherDObjs, NULL);
 }
 
 s32 camCreate(s32 arg0, s32 unused1) {

@@ -337,7 +337,7 @@ void chrTrailClaw(F2B2E4Obj *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern F2B2E4Tbl lbl_8019BCA0[];
     extern F2B2E4Tbl lbl_8019BF28[];
     s32 h = txgLoad((s32) (fxTrailTexNames + arg0->cls * 16), 0);
-    s32 x = modelGetMappedJointMtx((void *) arg0->motion, (F7Src *) arg0->model, arg1);
+    s32 x = modelGetMappedJointMtx((void *) arg0->motion, (Model *) arg0->model, arg1);
     F2B2E4Fx *r;
     F2B2E4V3 *s;
     f32 k;
@@ -510,7 +510,7 @@ void chrTrailParticle(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     r = fxTrailParticleCreate((char *) arg0, 0, e[1], e[2]);
     if (r != NULL) {
-        *(s32 *)(r + 0x14) = modelGetMappedJointMtx((void *) (*(s32 *)(arg0 + 0x10C)), (F7Src *) (*(s32 *)(arg0 + 0x108)), arg1);
+        *(s32 *)(r + 0x14) = modelGetMappedJointMtx((void *) (*(s32 *)(arg0 + 0x10C)), (Model *) (*(s32 *)(arg0 + 0x108)), arg1);
         if (e[0] == 0) {
             *(s32 *)r = 0x10008;
         } else {

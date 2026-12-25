@@ -55,7 +55,7 @@ typedef struct F3A254Tbl {
 } F3A254Tbl;
 void moveApply(s32 arg0, s32 unused1) {
     modelMove(*(void **)(arg0 + 0x108), (f32 *)(arg0 + 0x1EC));
-    modelRotate((char *) (*(s32 *)(arg0 + 0x108)), *(s32 *)(arg0 + 0x20C));
+    modelRotate((Model *) *(s32 *)(arg0 + 0x108), *(s32 *)(arg0 + 0x20C));
 }
 
 void moveStoreDelta(void *arg0) {
@@ -93,24 +93,8 @@ static inline void V3_394_lerp(V3_394 *r, V3_394 *a, V3_394 *b, f32 t) {
     r->z = t * (b->z - a->z) + a->z;
 }
 
-typedef struct JObj39694 {
-    u8 pad0[0x44];
-    f32 mtx[3][4];
-} JObj39694;
-
-typedef struct Part39694 {
-    u8 pad0[0xA8];
-    JObj39694 *jobj;
-    u8 padAC[8];
-} Part39694;
-
-typedef struct Model39694 {
-    u8 pad0[0x38];
-    Part39694 *parts;
-} Model39694;
-
-static inline f32 (*modelGetJointMtx(Model39694 *model, int joint))[4] {
-    return model->parts[joint].jobj->mtx;
+static inline f32 (*modelGetJointMtx(Model *model, int joint))[4] {
+    return model->joints[joint].jobj->mtx;
 }
 
 static inline void mtxGetPos(f32 (*mtx)[4], V3_394 *pos) {
@@ -120,34 +104,34 @@ static inline void mtxGetPos(f32 (*mtx)[4], V3_394 *pos) {
 }
 
 /* World position of one of the model's joints. */
-static inline void modelGetJointPos(Model39694 *model, int joint, V3_394 *pos) {
+static inline void modelGetJointPos(Model *model, int joint, V3_394 *pos) {
     f32 (*mtx)[4] = modelGetJointMtx(model, joint);
     mtxGetPos(mtx, pos);
 }
 
 /* World height of a joint: the Y translation of its matrix at 0x44. */
-static inline f32 jointGetPosY(char *joint) { return ((f32 *)(joint + 0x44))[7]; }
+static inline f32 jointGetPosY(HSD_JObj *jobj) { return ((f32 *) jobj->mtx)[7]; }
 
 void moveUpdatePos(char *arg0, s32 arg1) {
     f32 d[3];
     f32 v[3];
-    char *p;
+    ModelJoint *joints;
     f32 a, b, c;
     f32 t;
 
     v[0] = *(f32 *)((char *)stageGetCenterMtx(0) + 0xC);
     v[1] = stageGetGroundY(0);
     v[2] = *(f32 *)((char *)stageGetCenterMtx(0) + 0x2C);
-    modelGetPos(*(void **)(arg0 + 0x108), (f32 *)(arg0 + 0x17C));
-    *(s32 *)(arg0 + 0x190) = modelGetAngle(*(void **)(arg0 + 0x108));
+    modelGetPos(*(Model **)(arg0 + 0x108), (f32 *)(arg0 + 0x17C));
+    *(s32 *)(arg0 + 0x190) = modelGetAngle(*(Model **)(arg0 + 0x108));
     *(s32 *)(arg0 + 0x18C) = moveAngleToDir(arg0, *(s32 *)(arg0 + 0x190));
     V3_394_sub((V3_394 *)d, (V3_394 *)(arg0 + 0x17C), (V3_394 *)v);
     *(s32 *)(arg0 + 0x194) = ((mathAtan2(d[0], -d[2]) - *(s32 *)(arg0 + 0x190)) << 16) >> 16;
     *(f32 *)(arg0 + 0x198) = PSVECMag((Vec *) d);
-    p = *(char **)(*(char **)(arg0 + 0x108) + 0x38);
-    a = jointGetPosY(*(char **)(p + 0x2C4));
-    b = jointGetPosY(*(char **)(p + 0xEB8));
-    c = jointGetPosY(*(char **)(p + 0xC9C));
+    joints = (*(Model **)(arg0 + 0x108))->joints;
+    a = jointGetPosY(joints[3].jobj);
+    b = jointGetPosY(joints[20].jobj);
+    c = jointGetPosY(joints[17].jobj);
     t = *(f32 *)(arg0 + 0x154);
     *(u32 *)(arg0 + 0x124) &= ~0x40000;
     if (a > 4.0 + t && b > 4.0 + t && c > 4.0 + t) {
@@ -156,11 +140,11 @@ void moveUpdatePos(char *arg0, s32 arg1) {
 }
 
 s32 moveAngleToDir(void *arg0, s32 arg1) {
-    return ((arg1 + (s32) (182.04445f * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30))) << 16) >> 16;
+    return ((arg1 + (s32) (182.04445f * (*(Model **)((char *)arg0 + 0x108))->joints[0].quat.w)) << 16) >> 16;
 }
 
 s32 moveDirToAngle(void *arg0, s32 arg1) {
-    return ((arg1 - (s32) (182.04445f * *(f32 *)((char *)*(void **)((char *)*(void **)((char *)arg0 + 0x108) + 0x38) + 0x30))) << 16) >> 16;
+    return ((arg1 - (s32) (182.04445f * (*(Model **)((char *)arg0 + 0x108))->joints[0].quat.w)) << 16) >> 16;
 }
 
 /* Heading of a vector in the ground plane. */
@@ -198,16 +182,16 @@ void moveUpdateTarget(void *self, int unused) {
     pos[1] = stageGetGroundY(0);
     pos[2] = *(f32 *)((u8 *)stageGetCenterMtx(0) + 0x2C);
     if (p != NULL) {
-        modelGetJointPos(*(Model39694 **)(p + 0x108), 6, (V3_394 *)a);
-        modelGetJointPos(*(Model39694 **)(p + 0x108), 3, (V3_394 *)b);
+        modelGetJointPos(*(Model **)(p + 0x108), 6, (V3_394 *)a);
+        modelGetJointPos(*(Model **)(p + 0x108), 3, (V3_394 *)b);
         V3_394_lerp((V3_394 *)mid0, (V3_394 *)b, (V3_394 *)a, 0.5f);
         V3_394_copy((V3_394 *)tgt, (V3_394 *)(p + 0x17C));
     } else {
         V3_394_copy((V3_394 *)mid0, (V3_394 *)pos);
         V3_394_copy((V3_394 *)tgt, (V3_394 *)pos);
     }
-    modelGetJointPos(*(Model39694 **)(arg0 + 0x108), 6, (V3_394 *)a);
-    modelGetJointPos(*(Model39694 **)(arg0 + 0x108), 3, (V3_394 *)b);
+    modelGetJointPos(*(Model **)(arg0 + 0x108), 6, (V3_394 *)a);
+    modelGetJointPos(*(Model **)(arg0 + 0x108), 3, (V3_394 *)b);
     V3_394_lerp((V3_394 *)mid1, (V3_394 *)b, (V3_394 *)a, 0.5f);
     V3_394_sub((V3_394 *)d, (V3_394 *)(arg0 + 0x17C), (V3_394 *)tgt);
     *(s32 *)(arg0 + 0x19C) = ((V3_394_yaw((V3_394 *)d) - *(s32 *)(arg0 + 0x190)) << 16) >> 16;
@@ -369,7 +353,7 @@ void moveCheckLanding(u8 *arg0, s32 arg1) {
             modelGetPos(*(void **)(arg0 + 0x108), sp.f);
             sp.f[1] = f31;
             modelSetPos(*(void **)(arg0 + 0x108), sp.f);
-            modelShiftJoints(*(char **)(arg0 + 0x108));
+            modelShiftJoints((Model *) *(char **)(arg0 + 0x108));
             return;
         }
         if (f3 < 0.0f) {
@@ -427,8 +411,8 @@ void moveSnapToEnemy(F3A254 *arg0) {
         v[0] = arg0->enemy->model->c8 - arg0->model->c8;
         v[1] = arg0->enemy->model->a8 - arg0->model->a8;
         v[2] = arg0->enemy->model->b8 - arg0->model->b8;
-        modelMove((u8 *) arg0->model, v);
-        modelShiftJoints((char *)arg0->model);
+        modelMove((Model *) arg0->model, v);
+        modelShiftJoints((Model *) arg0->model);
     }
     f = arg0->effectFlags;
     if (f & 0x80) {
@@ -437,8 +421,8 @@ void moveSnapToEnemy(F3A254 *arg0) {
         w[0] = p->c - arg0->model->c8;
         w[2] = p->x2c - arg0->model->b8;
         w[1] = 0.0f;
-        modelMove((u8 *) arg0->model, w);
-        modelShiftJoints((char *)arg0->model);
+        modelMove((Model *) arg0->model, w);
+        modelShiftJoints((Model *) arg0->model);
     }
 }
 
@@ -473,28 +457,28 @@ void movePrintMtx(u8 *arg0, s32 unused) {
     f32 *p;
     f32 tmp[6];
     dbgPrintf(&lbl_801FE0E0);
-    p = (f32 *)(*(u8 **)(arg0 + 0x108) + 0x9C);
+    p = (*(Model **)(arg0 + 0x108))->mtx[0];
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     dbgPrintf(&lbl_801FE0E4);
-    p = (f32 *)(*(u8 **)(arg0 + 0x108) + 0xCC);
+    p = (*(Model **)(arg0 + 0x108))->poseMtx[0];
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     dbgPrintf(&lbl_801FE0EC);
-    p = (f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(arg0 + 0x108) + 0x38) + 0xA8) + 0x44);
+    p = (*(Model **)(arg0 + 0x108))->joints[0].jobj->mtx[0];
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     dbgPrintf(&lbl_801FE0F4);
-    p = (f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(arg0 + 0x108) + 0x38) + 0x2C4) + 0x44);
+    p = (*(Model **)(arg0 + 0x108))->joints[3].jobj->mtx[0];
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);
     p += 4;
     dbgPrintf(s + 0x140, p[0], p[1], p[2], p[3]);

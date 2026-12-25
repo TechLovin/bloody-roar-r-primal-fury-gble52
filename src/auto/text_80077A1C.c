@@ -33,75 +33,45 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 
 #undef memcpy
 
+/* the start of a motion: the model it moves */
+typedef struct Motion77A1C {
+    u8 pad0[0x3C];
+    Model *model;
+} Motion77A1C;
 
-typedef struct Vec77A1C {
-    f32 x, y, z;
-} Vec77A1C;
+/* GUESS: what the pose opcode gets; its owner is not known */
+typedef struct ModelOwner77A1C {
+    u8 pad0[0x78];
+    Model *model;
+} ModelOwner77A1C;
 
-typedef struct JObj77A1C {
-    u8 pad0[0x44];
-    f32 mtx[3][4];
-} JObj77A1C;
-
-typedef struct MObj77A1C {
-    u8 pad0[0xC];
-    void *mat;
-} MObj77A1C;
-
-typedef struct DObj77A1C {
-    s32 unk0;
-    struct DObj77A1C *next;
-    MObj77A1C *mobj;
-} DObj77A1C;
-
-typedef struct Part77A1C {
-    u32 flags;
-    Vec77A1C rot;
-    f32 unk10;
-    Vec77A1C scale;
-    u8 pad20[0x14];
-    Vec77A1C trans;
-    u8 pad40[0x68];
-    JObj77A1C *jobj;
-    s32 joint;
-    DObj77A1C *dobj;
-} Part77A1C;
-
-typedef struct Model77A1C {
-    u8 pad0[0x38];
-    Part77A1C *parts;
-    void *unk3C;
-    u8 pad40[0x38];
-    struct Model77A1C *unk78;
-} Model77A1C;
-
-static inline f32 (*modelGetRootMtx(Model77A1C *model))[4] {
-    return model->parts->jobj->mtx;
+static inline MtxPtr modelGetRootMtx(Model *model) {
+    return model->joints->jobj->mtx;
 }
 
-static inline void *dobjGetMaterial(DObj77A1C *dobj) {
+static inline void *dobjGetMaterial(HSD_DObj *dobj) {
     return dobj->mobj->mat;
 }
 
-static inline void mtxGetColumn(f32 (*mtx)[4], int col, Vec77A1C *v) {
+static inline void mtxGetColumn(f32 (*mtx)[4], int col, Vec *v) {
     v->x = mtx[0][col];
     v->y = mtx[1][col];
     v->z = mtx[2][col];
 }
 
-static inline void mtxSetColumn(f32 (*mtx)[4], int col, Vec77A1C *v) {
+static inline void mtxSetColumn(f32 (*mtx)[4], int col, Vec *v) {
     mtx[0][col] = v->x;
     mtx[1][col] = v->y;
     mtx[2][col] = v->z;
 }
 
-static inline void vecScale(Vec77A1C *v, f32 s) {
+static inline void vecScale(Vec *v, f32 s) {
     v->x *= s;
     v->y *= s;
     v->z *= s;
 }
 
-static inline void vecAdd(Vec77A1C *v, Vec77A1C *a) {
+static inline void vecAdd(Vec *v, Vec *a) {
     v->x += a->x;
     v->y += a->y;
     v->z += a->z;
@@ -114,7 +84,7 @@ typedef struct State77A1C {
     void *unk54;
 } State77A1C;
 
-static inline void vecSet(Vec77A1C *v, f32 x, f32 y, f32 z) {
+static inline void vecSet(Vec *v, f32 x, f32 y, f32 z) {
     v->x = x;
     v->y = y;
     v->z = z;
@@ -127,21 +97,21 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
     switch ((*c >> 16) & 0xFF) {
     case 0:
         c = scrGetTwoOperands(a, b, &p54, &p50, c);
-        mtxSetColumn((f32 (*)[4])p54, *c++, (Vec77A1C *)p50);
+        mtxSetColumn((f32 (*)[4])p54, *c++, (Vec *)p50);
         break;
     case 1:
         c = scrGetTwoOperands(a, b, &p54, &p50, c);
-        mtxGetColumn((f32 (*)[4])p54, *c++, (Vec77A1C *)p50);
+        mtxGetColumn((f32 (*)[4])p54, *c++, (Vec *)p50);
         break;
     case 2:
         c = scrGetTwoOperands(a, b, &p54, &p50, c);
         mtxFromYDir((f32 *)p54, (f32 *)p50);
         break;
     case 3: {
-        DObj77A1C *dobj;
+        HSD_DObj *dobj;
         u32 i;
         c = scrGetOperand(a, b, &p54, c);
-        dobj = ((Part77A1C *)*p54)[c[0]].dobj;
+        dobj = ((ModelJoint *)*p54)[c[0]].dobj;
         for (i = 0; i < c[1] && dobj != NULL; i++) {
             dobj = dobj->next;
         }
@@ -154,31 +124,31 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
         break;
     }
     case 4: {
-        Vec77A1C *v;
-        Vec77A1C pos;
-        Model77A1C *model;
+        Vec *v;
+        Vec pos;
+        Motion77A1C *motion;
         f32 (*mtx)[4];
         c = scrGetTwoOperands(a, b, &p54, &p50, c);
-        model = (Model77A1C *)*p54;
+        motion = (Motion77A1C *)*p54;
         v = &pos;
-        b->unk54 = b->unk4C = (void *) modelGetMappedJointMtx(model, model->unk3C, *p50);
+        b->unk54 = b->unk4C = (void *) modelGetMappedJointMtx(motion, motion->model, *p50);
         mtx = b->unk4C;
         v->x = mtx[0][3];
         v->y = mtx[1][3];
         v->z = mtx[2][3];
-        mtx = (f32 (*)[4]) modelGetMappedJointMtx(model, model->unk3C, 6);
+        mtx = (f32 (*)[4]) modelGetMappedJointMtx(motion, motion->model, 6);
         v->x = mtx[0][3];
         v->y = mtx[1][3];
         v->z = mtx[2][3];
-        mtx = (f32 (*)[4]) modelGetMappedJointMtx(model, model->unk3C, 3);
+        mtx = (f32 (*)[4]) modelGetMappedJointMtx(motion, motion->model, 3);
         v->x = mtx[0][3];
         v->y = mtx[1][3];
         v->z = mtx[2][3];
-        mtx = (f32 (*)[4]) modelGetMappedJointMtx(model, model->unk3C, 0);
+        mtx = (f32 (*)[4]) modelGetMappedJointMtx(motion, motion->model, 0);
         v->x = mtx[0][3];
         v->y = mtx[1][3];
         v->z = mtx[2][3];
-        mtx = (f32 (*)[4]) modelGetMappedJointMtx(model, model->unk3C, 0x11);
+        mtx = (f32 (*)[4]) modelGetMappedJointMtx(motion, motion->model, 0x11);
         v->x = mtx[0][3];
         v->y = mtx[1][3];
         v->z = mtx[2][3];
@@ -186,18 +156,18 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
     }
     case 5: {
         s32 *p3C;
-        Vec77A1C *v;
-        Vec77A1C dir;
-        Vec77A1C base;
-        Vec77A1C *w;
+        Vec *v;
+        Vec dir;
+        Vec base;
+        Vec *w;
         f32 (*mtx)[4];
-        Model77A1C *model;
-        Model77A1C *src;
+        Model *model;
+        Model *src;
         f32 s;
         c = scrGetTwoOperands(a, b, &p54, &p50, c);
         c = scrGetOperand(a, b, &p3C, c);
-        model = (Model77A1C *)*p50;
-        src = (Model77A1C *)*p54;
+        model = (Model *)*p50;
+        src = (Model *)*p54;
         s = -*(f32 *)p3C;
         v = &dir;
         w = &base;
@@ -211,22 +181,22 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
         w->y = mtx[1][3];
         w->z = mtx[2][3];
         vecAdd(&dir, &base);
-        modelSetPos((u8 *) model, &dir.x);
-        modelUpdate((EOwner *) model);
+        modelSetPos(model, &dir.x);
+        modelUpdate(model);
         break;
     }
     case 6: {
-        Model77A1C *model;
+        Model *model;
         c = scrGetOperand(a, b, &p54, c);
-        model = ((Model77A1C *)*p54)->unk78;
+        model = ((ModelOwner77A1C *)*p54)->model;
         if (c[0] & 0x40) {
-            vecSet(&model->parts[c[1]].rot, 0.0f, 0.0f, 0.0f);
+            vecSet(&model->joints[c[1]].translate, 0.0f, 0.0f, 0.0f);
         }
         if (c[0] & 0x80) {
-            vecSet(&model->parts[c[1]].scale, 1.0f, 1.0f, 1.0f);
+            vecSet(&model->joints[c[1]].scale, 1.0f, 1.0f, 1.0f);
         }
         if (c[0] & 0x100) {
-            vecSet(&model->parts[c[1]].trans, 0.0f, 0.0f, 0.0f);
+            vecSet(&model->joints[c[1]].rotate, 0.0f, 0.0f, 0.0f);
         }
         c += 2;
         break;
@@ -241,12 +211,6 @@ static inline u32 *scriptPtr(void *vm, u32 offset) {
     return (u32 *)(*(s32 *)(*(u8 **)((u8 *)vm + 0x10) + 0x5C) + offset);
 }
 
-typedef struct Obj77E88 {
-    u32 flags;
-    u8 pad4[0x28];
-    HSD_GObj *gobj;
-    s32 id;
-} Obj77E88;
 
 typedef struct ModelSet77E88 {
     u8 pad0[0x10];
@@ -371,7 +335,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         *(s32 **)(b + 0x5C) += 1;
         break;
     case 11: {
-        Obj77E88 *o;
+        Model *o;
         s32 n;
         u8 link;
         c = scrGetTwoOperands(a, b, &p58, &p54, c);
@@ -381,15 +345,15 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
             n = *p54;
         }
         while (1) {
-            if (modelGetChild((s32 *) *p58, n) == NULL) {
+            if (modelGetChild((Model *) *p58, n) == NULL) {
                 break;
             }
-            o = (Obj77E88 *) modelGetChild((s32 *) *p58, n);
+            o = modelGetChild((Model *) *p58, n);
             o->flags |= c[0];
             o->flags &= ~c[1];
             o->gobj = GObj_Create(0x8000, 0x1E, 0);
             link = gobjKindJObj;
-            gobjSetObj(o->gobj, link, (void *) o->id);
+            gobjSetObj(o->gobj, link, o->jobj);
             modelSetGObjData(o->gobj, o);
             if (*p54 > 0) {
                 break;
@@ -400,7 +364,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         break;
     }
     case 12: {
-        Obj77E88 *o;
+        Model *o;
         s32 n;
         u8 link;
         c = scrGetTwoOperands(a, b, &p58, &p54, c);
@@ -410,7 +374,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
             n = *p54;
         }
         while (1) {
-            o = (Obj77E88 *) modelGetChild((s32 *) *p58, n);
+            o = modelGetChild((Model *) *p58, n);
             if (o == NULL) {
                 break;
             }
@@ -418,7 +382,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
             o->flags &= ~c[1];
             o->gobj = GObj_Create(0x8000, 0x1E, 0);
             link = gobjKindJObj;
-            gobjSetObj(o->gobj, link, (void *) o->id);
+            gobjSetObj(o->gobj, link, o->jobj);
             modelSetGObjData(o->gobj, o);
             modelAddAnim(o, c[2], c[3]);
             if (*p54 > 0) {

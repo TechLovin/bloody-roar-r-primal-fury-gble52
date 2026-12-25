@@ -3,6 +3,7 @@
 #include "auto/text_80006680.h"
 #include "auto/text_8000709C.h"
 #include "auto/text_800086DC.h"
+#include "auto/text_80010120.h"
 #include "auto/text_80013F24.h"
 #include "dolphin/mtx.h"
 
@@ -108,22 +109,22 @@ f32 lbl_8017C1B4[16] = {
     1.0f, 0.0f, 0.0f, 0.0f,
     0.0f, 0.0f, 0.0f, 0.0f,
 };
-void jointInit(Obj80013F24 *o) {
-    *(u32 *)o = 0;
-    *(u32 *)((char *)o + 0xA8) = 0;
-    *(u32 *)((char *)o + 0xAC) = 0;
-    *(u32 *)((char *)o + 0xB0) = 0;
-    *(u32 *)((char *)o + 0xA4) = 0;
-    o->flags |= 0x1C0;
-    PSMTXIdentity((f32 (*)[4]) ((char *)o + 0x44));
-    PSMTXIdentity((f32 (*)[4]) ((char *)o + 0x74));
-    V4Copy_800160D4((V4_80015F44 *)&o->f[0], (V4_80015F44 *)&lbl_8017C1B4[0]);
-    V4Copy_800160D4((V4_80015F44 *)&o->f[4], (V4_80015F44 *)&lbl_8017C1B4[4]);
-    V4Copy_800160D4((V4_80015F44 *)&o->f[8], (V4_80015F44 *)&lbl_8017C1B4[8]);
-    V4Copy_800160D4((V4_80015F44 *)&o->f[12], (V4_80015F44 *)&lbl_8017C1B4[12]);
+void jointInit(ModelJoint *joint) {
+    joint->flags = 0;
+    joint->jobj = NULL;
+    joint->joint = NULL;
+    joint->dobj = NULL;
+    joint->model = NULL;
+    joint->flags |= 0x1C0;
+    PSMTXIdentity(joint->unk44);
+    PSMTXIdentity(joint->mtx);
+    V4Copy_800160D4((V4_80015F44 *)&joint->translate, (V4_80015F44 *)&lbl_8017C1B4[0]);
+    V4Copy_800160D4((V4_80015F44 *)&joint->scale, (V4_80015F44 *)&lbl_8017C1B4[4]);
+    V4Copy_800160D4((V4_80015F44 *)&joint->quat, (V4_80015F44 *)&lbl_8017C1B4[8]);
+    V4Copy_800160D4((V4_80015F44 *)&joint->rotate, (V4_80015F44 *)&lbl_8017C1B4[12]);
 }
 
-Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2) {
+Fn14010Elem *motCreate(Model *arg0, s32 arg1, s32 arg2) {
     extern void motClear(void *, s32);
     extern void motInitJointGroups(void *, s32);
     s32 size;
@@ -134,9 +135,9 @@ Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2) {
     s32 off2;
     s32 off1;
     s32 i;
-    s16 v = *arg0->unk24;
+    s16 v = *arg0->jointTable;
 
-    if (arg0->unk34 <= 0) return NULL;
+    if (arg0->count <= 0) return NULL;
     size = v * sizeof(ArEnt);
     off1 = arg1 * sizeof(Fn14010Elem);
     off2 = arg2 * sizeof(s32) + 0xF;
@@ -147,8 +148,8 @@ Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2) {
     q2 = (s32 *)((char *)r + off1);
     for (i = 0; i < arg1; i++, p++) {
         p->flags = 2;
-        p->joints = q1;
-        p->unk8 = arg0->unk38;
+        p->tracks = q1;
+        p->joints = arg0->joints;
         p->time = 0.0f;
         p->timeStep = 1.0f / 60.0f;
         p->data = 0;
@@ -156,7 +157,7 @@ Fn14010Elem *motCreate(Fn14010Src *arg0, s32 arg1, s32 arg2) {
         p->map = 0;
         p->mirrorMap = 0;
         p->jointCount = v;
-        p->mtx = arg0->unk9C;
+        p->mtx = arg0->mtx;
         p->banks = q2;
         p->bankCount = arg2;
         p->model = arg0;
@@ -256,7 +257,7 @@ s32 motCopyOne(ArObj *a, ArObj *b, s32 n) {
     s32 i, j, k;
     s16 *map;
     ArSub *ds, *ss;
-    u8 *t;
+    ModelJoint *t;
     u32 nf;
     int idx;
     a->flags = b->flags;
@@ -308,8 +309,8 @@ s32 motCopyOne(ArObj *a, ArObj *b, s32 n) {
         e = &a->ents[idx];
         se = &b->ents[idx];
         if ((a->flags & 0x100) && !(e->flags & (a->flags & 0xFF000000))) continue;
-        t = a->tbl + idx * 0xB4;
-        if (*(void **)(t + 0xA8) == 0) continue;
+        t = &a->joints[idx];
+        if (t->jobj == NULL) continue;
         e->pC = t;
         nf = node->flags;
         if (nf & 0x02000000) {
@@ -325,9 +326,9 @@ s32 motCopyOne(ArObj *a, ArObj *b, s32 n) {
         ds->w0 = ss->w0;
         ds->w4 = ss->w4;
         ds->f8 = ss->f8;
-        if (nf & 1) ds->p28 = t + 4;
-        if (nf & 2) ds->p28 = t + 0x14;
-        if (nf & 0x1C) ds->p28 = t + 0x24;
+        if (nf & 1) ds->p28 = &t->translate;
+        if (nf & 2) ds->p28 = &t->scale;
+        if (nf & 0x1C) ds->p28 = &t->quat;
         ds->f10[0] = ss->f10[0];
         ds->f10[1] = ss->f10[1];
         ds->f10[2] = ss->f10[2];
@@ -471,7 +472,7 @@ s32 motBindTracks(void *arg) {
     s32 i, j, k;
     s16 *map;
     ArSub *ds;
-    u8 *t;
+    ModelJoint *t;
     u32 nf;
     int idx;
     s32 v;
@@ -496,8 +497,8 @@ s32 motBindTracks(void *arg) {
         if (idx >= a->count) continue;
         e = &a->ents[idx];
         if ((a->flags & 0x100) && !(e->flags & (a->flags & 0xFF000000))) continue;
-        t = a->tbl + idx * 0xB4;
-        if (*(void **)(t + 0xA8) == 0) continue;
+        t = &a->joints[idx];
+        if (t->jobj == NULL) continue;
         e->pC = t;
         nf = node->flags;
         if (nf & 0x02000000) {
@@ -512,7 +513,7 @@ s32 motBindTracks(void *arg) {
         ds->pC = node;
         ds->w0 &= ~1;
         if (nf & 1) {
-            ds->p28 = t + 4;
+            ds->p28 = &t->translate;
             if (ds->w0 & 2) {
                 setSubValue(ds, ds->p28);
                 if (a->flags & 4) {
@@ -541,13 +542,13 @@ s32 motBindTracks(void *arg) {
             }
         }
         if (nf & 2) {
-            ds->p28 = t + 0x14;
+            ds->p28 = &t->scale;
             if (ds->w0 & 2) {
                 setSubValue(ds, ds->p28);
             }
         }
         if (nf & 0x1C) {
-            ds->p28 = t + 0x24;
+            ds->p28 = &t->quat;
             if (ds->w0 & 2) {
                 f32 *y = &ds->f10[1];
                 f32 *z = &ds->f10[2];
@@ -578,20 +579,20 @@ s32 motBindTracks(void *arg) {
         e = &a->ents[i];
         if (e->pC == 0) continue;
         if ((a->flags & 0x100) && !(e->flags & (a->flags & 0xFF000000))) continue;
-        t = a->tbl + i * 0xB4;
+        t = &a->joints[i];
         for (j = 0; j < 3; j++) {
             ArSub *sub = &e->s[j];
             if (sub->w0 & 1) {
                 sub->w0 &= ~1;
                 switch (j) {
                 case 0:
-                    sub->p28 = t + 4;
+                    sub->p28 = &t->translate;
                     break;
                 case 1:
-                    sub->p28 = t + 0x14;
+                    sub->p28 = &t->scale;
                     break;
                 case 2:
-                    sub->p28 = t + 0x24;
+                    sub->p28 = &t->quat;
                     break;
                 }
                 setSubValue(sub, sub->p28);
@@ -690,7 +691,7 @@ void motBeginBlend(ArObj *o, s32 unused) {
             V4Copy_800160D4((V4_80015F44 *)e->s[1].f10, (V4_80015F44 *)&lbl_8017C1B4[4]);
             V4Copy_800160D4((V4_80015F44 *)e->s[2].f10, (V4_80015F44 *)&lbl_8017C1B4[8]);
             resetXf(c);
-            concatMtx(o->mtx30, o->mtx30, (f32 *)(o->model + 0xcc));
+            concatMtx(o->mtx30, o->mtx30, o->model->poseMtx[0]);
             mtxOrthonormalize(o->mtx30);
             c->flags &= ~0x10;
         }
@@ -701,14 +702,14 @@ extern u8 lbl_8017C1F4[];
 void motClear(ArObj *a) {
     ArEnt *e;
     s32 i, j;
-    u8 *t;
+    ModelJoint *t;
     for (i = 0; i < a->count; i++) {
         e = &a->ents[i];
         e->flags = 0x01000000;
         e->pC = 0;
         if (i < a->count) {
-            t = a->tbl + i * 0xB4;
-            if (*(void **)(t + 0xA8) == 0) continue;
+            t = &a->joints[i];
+            if (t->jobj == NULL) continue;
             e->pC = t;
         }
         for (j = 0; j < 3; j++) {

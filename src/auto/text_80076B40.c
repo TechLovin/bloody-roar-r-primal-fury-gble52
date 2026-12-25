@@ -36,28 +36,13 @@ typedef struct ScrMat {
     f32 *unk7C;
 } ScrMat;
 
-typedef struct ScrJoint {
-    u8 pad0[0xA8];
-    s32 jobj;
-    u8 padAC[8];
-} ScrJoint;
-
-typedef struct ScrModel {
-    u8 pad0[0x38];
-    ScrJoint *joints;
-    u8 pad3C[0xC4];
-    ScrMat *mats;
-    s32 unk104;
-    s32 unk108;
-} ScrModel;
-
 typedef struct ScrPlayer {
     u8 pad0[4];
     s32 index;
     u8 pad8[0x30];
     struct ScrPlayer *opponent;
     u8 pad3C[0xCC];
-    ScrModel *model;
+    Model *model;
     u32 *motion;
     u8 pad110[0x34];
     s16 hitCount;
@@ -127,7 +112,7 @@ u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
     s32 *c;
     u32 w;
     s32 arg;
-    ScrModel *model;
+    Model *model;
     u32 flags;
     u32 *cur;
     ScrMat *mat;
@@ -140,32 +125,32 @@ u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
     switch ((u8)(w >> 16)) {
     case 0:
         p = scrGetOperand(vm, thread, &a, p);
-        boneAlloc((char *) ((ScrModel *)*a));
+        boneAlloc((Model *) *a);
         break;
     case 1:
         p = scrGetOperand(vm, thread, &a, p);
-        boneFree((u8 *) ((ScrModel *)*a));
+        boneFree((Model *) *a);
         break;
     case 2:
         p = scrGetOperand(vm, thread, &a, p);
-        boneStartSwing((char *) ((ScrModel *)*a), (char *) scrGetData(vm, p[1]), p[0], 1);
+        boneStartSwing((Model *) *a, (BoneSwing *) scrGetData(vm, p[1]), p[0], 1);
         p += 2;
         break;
     case 3:
         p = scrGetTwoOperands(vm, thread, &a, &b, p);
-        boneUpdate((char *) ((ScrModel *)*a), (char *) *b);
+        boneUpdate((Model *) *a, (char *) *b);
         break;
     case 4:
         p = scrGetOperand(vm, thread, &a, p);
-        if ((ScrModel *)*a != NULL) {
-            boneFindParents((u8 *) ((ScrModel *)*a));
+        if ((Model *) *a != NULL) {
+            boneFindParents((Model *) *a);
         }
         break;
     case 8:
         cur = p;
         arg = (u8)(w >> 8);
         p = scrGetOperand(vm, thread, &a, cur);
-        model = (ScrModel *)*a;
+        model = (Model *)*a;
         flags = 0;
         if (arg & 1) {
             flags |= 0x10000;
@@ -173,14 +158,14 @@ u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
         if (arg & 8) {
             flags |= 0x80000;
         }
-        boneCreateShapes((BoneModel *) model, (G16800B3848 **) &model->unk104, (SrcEnt *) scrGetData(vm, p[0]), flags | 0x4000);
+        boneCreateShapes(model, &model->boneHits[0], (SrcEnt *) scrGetData(vm, p[0]), flags | 0x4000);
         p += 1;
         break;
     case 9:
         cur = p;
         arg = (u8)(w >> 8);
         p = scrGetOperand(vm, thread, &a, cur);
-        model = (ScrModel *)*a;
+        model = (Model *)*a;
         flags = 0x80000;
         if (arg & 1) {
             flags |= 0x10000;
@@ -188,14 +173,14 @@ u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
         if (arg & 8) {
             flags |= 0x80000;
         }
-        boneCreateShapes((BoneModel *) model, (G16800B3848 **) &model->unk108, (SrcEnt *) scrGetData(vm, p[0]), flags | 0x4000);
+        boneCreateShapes(model, &model->boneHits[1], (SrcEnt *) scrGetData(vm, p[0]), flags | 0x4000);
         p += 1;
         break;
     case 10:
         arg = (u8)(w >> 8);
         if (arg > 2) {
             p = scrGetOperand(vm, thread, &a, p);
-            model = (ScrModel *)*a;
+            model = (Model *)*a;
         }
         switch (arg) {
         case 0:
@@ -224,7 +209,7 @@ u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
         break;
     case 11:
         p = scrGetOperand(vm, thread, &a, p);
-        mat = &((ScrModel *)*a)->mats[p[0]];
+        mat = &((ScrMat *) ((Model *)*a)->bones)[p[0]];
         mat->unk10 = scrGetData(vm, p[1]);
         mat->unk68 = 0;
         mat->unk34 = -1.0f;
@@ -234,17 +219,17 @@ u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
         break;
     case 12:
         p = scrGetTwoOperands(vm, thread, &a, &c, p);
-        *(f32 *)((u8 *)((ScrModel *)*a)->mats + p[0] * sizeof(ScrMat) + 0x38) = *(f32 *)c;
+        *(f32 *)((u8 *)((ScrMat *) ((Model *)*a)->bones) + p[0] * sizeof(ScrMat) + 0x38) = *(f32 *)c;
         p += 1;
         break;
     case 13:
         p = scrGetTwoOperands(vm, thread, &a, &c, p);
-        *(f32 *)((u8 *)((ScrModel *)*a)->mats + p[0] * sizeof(ScrMat) + 0x3C) = *(f32 *)c;
+        *(f32 *)((u8 *)((ScrMat *) ((Model *)*a)->bones) + p[0] * sizeof(ScrMat) + 0x3C) = *(f32 *)c;
         p += 1;
         break;
     case 14:
         p = scrGetOperand(vm, thread, &a, p);
-        mat = &((ScrModel *)*a)->mats[p[0]];
+        mat = &((ScrMat *) ((Model *)*a)->bones)[p[0]];
         mat->unk66 = scrGetArg(w);
         mat->unk34 = 0.0f;
         p += 1;
@@ -252,7 +237,7 @@ u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
     case 18:
         p = scrGetOperand(vm, thread, &a, p);
         arg = (s16)scrGetArg(w);
-        mats = ((ScrModel *)*a)->mats;
+        mats = ((ScrMat *) ((Model *)*a)->bones);
         n = (s16)(p[0] >> 16);
         mats[n].unk5A = 0;
         mats[n].unk5C = arg;
@@ -265,7 +250,7 @@ u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
         break;
     case 19:
         p = scrGetOperand(vm, thread, &a, p);
-        mat = &((ScrModel *)*a)->mats[p[0]];
+        mat = &((ScrMat *) ((Model *)*a)->bones)[p[0]];
         value = scrGetArg(w);
         mat->unk7C = (f32 *)scrGetData(vm, p[1]);
         scrSetMatLoop(mat, value);
@@ -288,28 +273,28 @@ u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
     case 20:
         arg = (u8)(w >> 8);
         p = scrGetOperand(vm, thread, &a, p);
-        boneSetCommands((char *) ((ScrModel *)*a), p[0], scrGetData(vm, p[1]), arg);
+        boneSetCommands((Model *) *a, p[0], scrGetData(vm, p[1]), arg);
         p += 2;
         break;
     case 21:
         p = scrGetOperand(vm, thread, &a, p);
-        mats = ((ScrModel *)*a)->mats;
+        mats = ((ScrMat *) ((Model *)*a)->bones);
         mats[(s16)(p[0] >> 16)].flags |= 0x40;
         mats[(s16)(p[0] >> 16)].unk5A = p[0];
         p += 1;
         break;
     case 22:
         p = scrGetOperand(vm, thread, &a, p);
-        model = (ScrModel *)*a;
+        model = (Model *)*a;
         if ((u8)(p[0] >> 8)) {
-            boneRequestReset((u8 *) model);
+            boneRequestReset(model);
         } else {
-            boneSetFlag2((u8 *) model);
+            boneSetFlag2(model);
         }
         break;
     case 23:
         p = scrGetOperand(vm, thread, &a, p);
-        mats = ((ScrModel *)*a)->mats;
+        mats = ((ScrMat *) ((Model *)*a)->bones);
         mats[(s16)(p[0] >> 16)].flags |= 0x10;
         mats[(s16)(p[0] >> 16)].unk60 = p[0];
         p += 1;
@@ -317,30 +302,30 @@ u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
     case 40:
         arg = (u8)(w >> 8);
         p = scrGetOperand(vm, thread, &a, p);
-        boneSetFloat((u8 *) ((ScrModel *)*a), p[0], arg, *(f32 *)&p[1]);
+        boneSetFloat((Model *) *a, p[0], arg, *(f32 *)&p[1]);
         p += 2;
         break;
     case 41:
         arg = (u8)(w >> 8);
         p = scrGetOperand(vm, thread, &a, p);
-        boneSetVec((char *) ((ScrModel *)*a), p[0], arg, (f32 *) scrGetData(vm, p[1]));
+        boneSetVec((Model *) *a, p[0], arg, (f32 *) scrGetData(vm, p[1]));
         p += 2;
         break;
     case 42:
         arg = (u8)(w >> 8);
         p = scrGetOperand(vm, thread, &a, p);
-        boneSetShort((u8 *) ((ScrModel *)*a), (s16)(p[0] >> 16), arg, (s16)p[0]);
+        boneSetShort((Model *) *a, (s16)(p[0] >> 16), arg, (s16)p[0]);
         p += 1;
         break;
     case 43:
         arg = (u8)(w >> 8);
         p = scrGetOperand(vm, thread, &a, p);
-        boneSetInt((u8 *) ((ScrModel *)*a), p[0], arg, scrGetData(vm, p[1]));
+        boneSetInt((Model *) *a, p[0], arg, scrGetData(vm, p[1]));
         p += 2;
         break;
     case 128:
         p = scrGetOperand(vm, thread, &a, p);
-        boneClearRObj((B6F9C_Ctx *) ((ScrModel *)*a), (s16)(p[0] >> 16), (u16)p[0]);
+        boneClearRObj((Model *) *a, (s16)(p[0] >> 16), (u16)p[0]);
         p += 1;
         break;
     }
@@ -372,10 +357,10 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
         break;
     case 0x20:
         if (self != NULL && other != NULL) {
-            ScrMat *mats = self->model->mats;
-            ScrJoint *joints = other->model->joints;
+            ScrMat *mats = (ScrMat *) self->model->bones;
+            ModelJoint *joints = other->model->joints;
             if (mats != NULL && joints != NULL) {
-                mats[(u16)(p[1] >> 16)].unk10 = joints[(u16)p[1]].jobj;
+                mats[(u16)(p[1] >> 16)].unk10 = (s32) joints[(u16)p[1]].jobj;
             }
         }
         p += 2;
@@ -470,7 +455,7 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
         p += 1;
         break;
     case 0xC1: {
-        ScrModel *model;
+        Model *model;
         f32 base;
         f32 diff;
         f64 range;
@@ -482,7 +467,7 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
             base = self->groundY;
         }
         p = scrGetOperand(vm, thread, &a, p);
-        diff = *(f32 *)(jobjGetMtx(model->joints[3].jobj) + 0x1C) - base;
+        diff = jobjGetMtx(model->joints[3].jobj)[1][3] - base;
         range = 0.1 * *(f32 *)a;
         if (diff - range > 0.0001f) {
             thread->result = 1;

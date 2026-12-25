@@ -1,5 +1,6 @@
 /* 0x80041CD8-0x80042844. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
+#include "auto/text_80010120.h"
 #include "auto/text_80013F24.h"
 #include "auto/text_8003DD68.h"
 #include "auto/text_80041CD8.h"
@@ -42,29 +43,13 @@ static inline int throwUpdate_chk3(u8 *s, u8 *t, u8 *o) {
 
 typedef struct { f32 x, y, z; } V3_39694;
 
-typedef struct JObj41CD8 {
-    u8 pad0[0x44];
-    f32 mtx[3][4];
-} JObj41CD8;
-
-typedef struct Part41CD8 {
-    u8 pad0[0xA8];
-    JObj41CD8 *jobj;
-    u8 padAC[8];
-} Part41CD8;
-
-typedef struct Model41CD8 {
-    u8 pad0[0x38];
-    Part41CD8 *parts;
-} Model41CD8;
-
 typedef struct Chara41CD8 {
     u8 pad0[0x108];
-    Model41CD8 *model;
+    Model *model;
 } Chara41CD8;
 
-static inline f32 (*modelGetJointMtx(Model41CD8 *model, int joint))[4] {
-    return model->parts[joint].jobj->mtx;
+static inline f32 (*modelGetJointMtx(Model *model, int joint))[4] {
+    return model->joints[joint].jobj->mtx;
 }
 
 static inline void mtxGetPos(f32 (*mtx)[4], V3_39694 *pos) {
@@ -96,7 +81,7 @@ f32 throwGetDistance(char *arg0, char *arg1) {
 
 /* World height of one of the character's joints. */
 static inline f32 charaGetJointPosY(u8 *chara, int joint) {
-    return ((Chara41CD8 *)chara)->model->parts[joint].jobj->mtx[1][3];
+    return ((Chara41CD8 *)chara)->model->joints[joint].jobj->mtx[1][3];
 }
 
 static f32 charaGetReachBonus(u8 *chara) {

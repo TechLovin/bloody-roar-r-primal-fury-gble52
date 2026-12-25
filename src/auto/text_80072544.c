@@ -565,24 +565,6 @@ u32 *scrOpAsset(void *a0, u8 *a1, u32 *p) {
     return p;
 }
 
-typedef struct ModelJoint {
-    u8 pad0[0xA8];
-    u8 *jobj;
-    u8 padAC[4];
-    s32 link;
-} ModelJoint;
-
-typedef struct Model {
-    u8 pad0[0x1C];
-    u8 *archive;
-    u8 pad20[4];
-    s16 *jointTable;
-    u8 pad28[8];
-    void *root;
-    s32 jointCount;
-    ModelJoint *joints;
-} Model;
-
 /* index = -1 when the model doesn't have that joint */
 #define MODEL_CHECK_JOINT(model, index) { \
     if ((model)->jointTable == NULL) { \
@@ -619,7 +601,7 @@ typedef struct ScriptTask {
     s32 *sp;
 } ScriptTask;
 
-/* Opcodes: the result is joint b of model a (its matrix, jobj, unkB0), or 0 when the model doesn't have it. */
+/* Opcodes: the result is joint b of model a (its matrix, jobj, dobj), or 0 when the model doesn't have it. */
 static inline void opGetJoint(ScriptTask *task, s32 *a, s32 *b) {
     Model *model = (Model *)*a;
     s32 index = *b;
@@ -636,7 +618,7 @@ static inline void opGetJointMtx(ScriptTask *task, s32 *a, s32 *b) {
     s32 index = *b;
     MODEL_CHECK_JOINT(model, index);
     if (index >= 0) {
-        task->value = task->result = (s32)(model->joints[index].jobj + 0x44);
+        task->value = task->result = (s32) model->joints[index].jobj->mtx;
     } else {
         task->value = task->result = 0;
     }
@@ -653,12 +635,12 @@ static inline void opGetJointJObj(ScriptTask *task, s32 *a, s32 *b) {
     }
 }
 
-static inline void opGetJointB0(ScriptTask *task, s32 *a, s32 *b) {
+static inline void opGetJointDObj(ScriptTask *task, s32 *a, s32 *b) {
     Model *model = (Model *)*a;
     s32 index = *b;
     MODEL_CHECK_JOINT(model, index);
     if (index >= 0) {
-        task->value = task->result = model->joints[index].link;
+        task->value = task->result = (s32) model->joints[index].dobj;
     } else {
         task->value = task->result = 0;
     }
@@ -720,7 +702,7 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
         break;
     case 2:
         p = scrGetOperand(a0, task, &a, p);
-        task->value = task->result = assetFree((u32 *) ((s32)((Model *)*a)->archive));
+        task->value = task->result = assetFree((u32 *) ((Model *)*a)->asset);
         break;
     case 3:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
@@ -729,20 +711,20 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
     case 4:
         p = scrGetOperand(a0, task, &a, p);
         if ((u32)*a != 0) {
-            modelFreeTree(*a);
+            modelFreeTree((Model *) *a);
         }
         break;
     case 5:
         p = scrGetOperand(a0, task, &a, p);
         switch ((s8)(w >> 8)) {
         case 0:
-            modelUpdate((EOwner *) *a);
+            modelUpdate((Model *) *a);
             break;
         case 1:
-            modelUpdateRootMtx((void *) *a, 0);
+            modelUpdateRootMtx((Model *) *a, 0);
             break;
         case 2:
-            modelShiftJoints((char *) *a);
+            modelShiftJoints((Model *) *a);
             break;
         }
         break;
@@ -754,32 +736,32 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
         break;
     case 8:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        modelCopyPose((u8 *) *a, (u8 *) *b, (s16)(*p >> 16));
+        modelCopyPose((Model *) *a, (Model *) *b, (s16)(*p >> 16));
         p++;
         break;
     case 9:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        modelSetPos((u8 *) *a, (f32 *) b);
+        modelSetPos((Model *) *a, (f32 *) b);
         break;
     case 10:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        modelSetAngle((char *) *a, *b);
+        modelSetAngle((Model *) *a, *b);
         break;
     case 11:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        modelGetPos((void *) *a, (f32 *) b);
+        modelGetPos((Model *) *a, (f32 *) b);
         break;
     case 12:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        *b = modelGetAngle((void *) *a);
+        *b = modelGetAngle((Model *) *a);
         break;
     case 13:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        modelMove((u8 *) *a, (f32 *) b);
+        modelMove((Model *) *a, (f32 *) b);
         break;
     case 14:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        modelRotate((char *) *a, *b);
+        modelRotate((Model *) *a, *b);
         break;
     case 15:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
@@ -795,15 +777,15 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
         break;
     case 18:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        opGetJointB0(task, a, b);
+        opGetJointDObj(task, a, b);
         break;
     case 19:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        HSD_JObjSetFlagsAll(((Model *)*a)->root, *b);
+        HSD_JObjSetFlagsAll(((Model *)*a)->jobj, *b);
         break;
     case 20:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        HSD_JObjClearFlagsAll(((Model *)*a)->root, *b);
+        HSD_JObjClearFlagsAll(((Model *)*a)->jobj, *b);
         break;
     case 21:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
@@ -813,7 +795,7 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
         break;
     case 22:
         p = scrGetOperand(a0, task, &a, p);
-        task->value = task->result = lightCountList((void *) (*(s32 *)(((Model *)*a)->archive + 0x28)));
+        task->value = task->result = lightCountList(((Model *)*a)->asset->sceneData);
         break;
     case 23:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
@@ -829,7 +811,7 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
         break;
     case 26:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        modelHookJoints((EOwner *) *a, *b);
+        modelHookJoints((Model *) *a, *b);
         break;
     case 27:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
@@ -839,7 +821,7 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
         break;
     case 28:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        task->value = task->result = (s32) modelGetChild((s32 *) *a, *b);
+        task->value = task->result = (s32) modelGetChild((Model *) *a, *b);
         break;
     }
     return p;
@@ -858,7 +840,7 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
     case 0:
         p = scrGetOperand(a0, task, &a, p);
         w = *p;
-        r = (s32) (motCreate((Fn14010Src *) *a, (s16)(w >> 16), (s16)w));
+        r = (s32) (motCreate((Model *) *a, (s16)(w >> 16), (s16)w));
         task->result = r;
         task->value = r;
         p++;
@@ -1022,7 +1004,7 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
         model = anim->model;
         MODEL_JOINT_INDEX(i, model, joint);
         if (i >= 0) {
-            r = (s32)(anim->joints[i].jobj + 0x44);
+            r = (s32) anim->joints[i].jobj->mtx;
             task->result = r;
             task->value = r;
         } else {
@@ -1064,7 +1046,7 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
         model = anim->model;
         MODEL_JOINT_INDEX(i, model, joint);
         if (i >= 0) {
-            r = anim->joints[i].link;
+            r = (s32) anim->joints[i].dobj;
             task->result = r;
             task->value = r;
         } else {
@@ -1127,7 +1109,7 @@ static inline void *getIdentityMtx(void) {
         s32 joint_; \
         MODEL_JOINT_INDEX(joint_, model, number); \
         if (joint_ >= 0) { \
-            dst = (model)->joints[joint_].jobj + 0x44; \
+            dst = (u8 *) (model)->joints[joint_].jobj->mtx; \
         } \
     } \
 }
@@ -1362,7 +1344,7 @@ u32 *scrOpCol(void *a0, u8 *a1, u32 *p) {
         break;
     case 18:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        colSetBindJoints((F7Set *) *a, (F7Src *) *b);
+        colSetBindJoints((F7Set *) *a, (Model *) *b);
         break;
     case 19: {
         void *mtx;
@@ -1917,12 +1899,12 @@ u32 *scrOpLight(void *a0, u8 *a1, u32 *p) {
         break;
     case 40:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        modelAddShadow((u8 *)*a, *b, (s16)(*p >> 16), (s16)*p);
+        modelAddShadow((Model *) *a, (HSD_LObj *) *b, (s16)(*p >> 16), (s16)*p);
         p++;
         break;
     case 41:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        modelUpdateShadows((u8 *)*a, *b);
+        modelUpdateShadows((Model *) *a, *b);
         break;
     case 42:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -1932,31 +1914,31 @@ u32 *scrOpLight(void *a0, u8 *a1, u32 *p) {
         break;
     case 43:
         p = scrGetOperand(a0, a1, &a, p);
-        modelEnableShadow((char *)*a);
+        modelEnableShadow((Model *) *a);
         break;
     case 44:
         p = scrGetOperand(a0, a1, &a, p);
-        modelDisableShadow((char *)*a);
+        modelDisableShadow((Model *) *a);
         break;
     case 45:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        modelEnableJointShadow((char *)*a, *b);
+        modelEnableJointShadow((Model *) *a, *b);
         break;
     case 46:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        modelDisableJointShadow((char *)*a, *b);
+        modelDisableJointShadow((Model *) *a, *b);
         break;
     case 47:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        modelEnablePartShadow((void *)*a, *b);
+        modelEnablePartShadow((Model *) *a, *b);
         break;
     case 48:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        modelDisablePartShadow((void *)*a, *b);
+        modelDisablePartShadow((Model *) *a, *b);
         break;
     case 49:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        modelSetShadowActive((u8 *)*a, *b);
+        modelSetShadowActive((Model *) *a, *b);
         break;
     }
     return p;

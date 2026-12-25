@@ -187,12 +187,12 @@ void texDrawPreview(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     HSD_StateInvalidate(-1);
 }
 
-void modelRemoveShadows(u8 *arg0) {
+void modelRemoveShadows(Model *model) {
     s32 i;
-    if (arg0 != NULL) {
+    if (model != NULL) {
         for (i = 0; i < 2; i++) {
-            if (*(u32 *)(arg0 + 0x110 + i * 4) != 0) {
-                HSD_ShadowRemove(*(HSD_Shadow **)(arg0 + 0x110 + i * 4));
+            if (model->shadows[i] != NULL) {
+                HSD_ShadowRemove(model->shadows[i]);
             }
         }
     }

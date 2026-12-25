@@ -1170,32 +1170,14 @@ s32 testTextTask(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-typedef struct JObj99AF8 {
-    u8 pad0[0x10];
-    struct JObj99AF8 *child;
-    u8 pad14[0x64];
-    void *unk78;
-} JObj99AF8;
-typedef struct { u8 pad0[0xA8]; JObj99AF8 *jobj; u8 padAC[8]; } Joint99AF8;
-typedef struct {
-    u8 pad0[0x10];
-    JObj99AF8 *unk10;
-    u8 pad14[0x10];
-    f32 unk24[4];
-    f32 unk34[4];
-    u8 pad44[0xC];
-    void *unk50;
-    u8 pad54[0x2C];
-} Bone99AF8;
-typedef struct { u8 pad0[0x34]; s32 count; Joint99AF8 *joints; u8 pad3C[0xC4]; Bone99AF8 *bones; } Model99AF8;
-typedef struct { u8 pad0[0x48]; Model99AF8 *model0; u8 pad4C[0x2C]; Model99AF8 *model1; u8 pad7C[0x8C]; Model99AF8 *model; } Player99AF8;
+typedef struct { u8 pad0[0x48]; Model *model0; u8 pad4C[0x2C]; Model *model1; u8 pad7C[0x8C]; Model *model; } Player99AF8;
 typedef struct { s32 state; s32 unk4; u32 unk8; Player99AF8 *chrA; Player99AF8 *chrB; s32 joint; s32 unk18, unk1C, unk20, unk24; } Work99AF8;
 
-static inline JObj99AF8 *JObj_GetChild(JObj99AF8 *jobj) {
+static inline HSD_JObj *JObj_GetChild(HSD_JObj *jobj) {
     return jobj == NULL ? NULL : jobj->child;
 }
 
-static inline JObj99AF8 *getJointObj(Joint99AF8 *joints, s32 index) {
+static inline HSD_JObj *getJointObj(ModelJoint *joints, s32 index) {
     return joints[index].jobj;
 }
 
@@ -1272,17 +1254,17 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
             break;
         }
         if ((arg0->chrB = *(Player99AF8 **)((u8 *)&gameWork + 0x66C)) != NULL) {
-            Model99AF8 *model = arg0->chrA->model0;
-            Model99AF8 *otherModel = arg0->chrB->model0;
-            Bone99AF8 *bone = &model->bones[6];
-            Joint99AF8 *joint = &otherModel->joints[6];
-            bone->unk10 = joint->jobj;
+            Model *model = arg0->chrA->model0;
+            Model *otherModel = arg0->chrB->model0;
+            BoneSlot *bone = &model->bones[6];
+            ModelJoint *joint = &otherModel->joints[6];
+            bone->target = joint->jobj;
             arg0->state++;
         }
         break;
     case 2: {
-        Model99AF8 *model;
-        Joint99AF8 *joints;
+        Model *model;
+        ModelJoint *joints;
         if ((model = arg0->chrA->model) == NULL) {
             break;
         }
@@ -1290,7 +1272,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
             arg0->unk4 ^= 1;
         }
         if (pauseState[0] != 0 && arg0->unk4 != 0) {
-            boneUpdate((char *) model, (char *) arg0->chrA);
+            boneUpdate(model, (char *) arg0->chrA);
         }
         if (model->count == 0) {
             break;
@@ -1308,19 +1290,19 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
         }
         joints = model->joints;
         if (joints != NULL) {
-            JObj99AF8 *jobj;
+            HSD_JObj *jobj;
             void *handMtx;
             if ((jobj = joints[arg0->joint].jobj) != NULL) {
-                Bone99AF8 *bones = model->bones;
-                void *mtx = (void *)jobjGetMtx((s32) jobj);
-                void *unk78 = jobj->unk78;
+                BoneSlot *bones = model->bones;
+                void *mtx = jobjGetMtx(jobj);
+                MtxPtr envelopeMtx = jobj->envelopemtx;
                 dbgSetPos(0x10, 0xF0, 0);
-                jobjGetMtx((s32) JObj_GetChild(jobj));
-                if (unk78 != NULL && bones[arg0->joint].unk50 != NULL) {
+                jobjGetMtx(JObj_GetChild(jobj));
+                if (envelopeMtx != NULL && bones[arg0->joint].parent != 0) {
                     dbgDrawAxes(NULL, mtx, 1.0f);
                     if (padAll.pressed & 0x10) {
-                        vec4Zero(bones[arg0->joint].unk24);
-                        vec4Zero(bones[arg0->joint].unk34);
+                        vec4Zero(bones[arg0->joint].vel);
+                        vec4Zero(bones[arg0->joint].rot);
                     }
                     if (testBoneFlags & 1) {
                         s32 i;
@@ -1340,7 +1322,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                             }
                             for (i = 3; i < 21; i++) {
                                 if (getJointObj(joints, i) != NULL) {
-                                    mtxGetTrans((void *)jobjGetMtx((s32) getJointObj(joints, i)), &pos);
+                                    mtxGetTrans(jobjGetMtx(getJointObj(joints, i)), &pos);
                                     primAddDisc(&pos.x, colors, NULL, 0x10, 0, 0, 0x226, 3.2f, angle);
                                 }
                             }
@@ -1363,13 +1345,13 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                         }
                         for (i = 3; i < 21; i++) {
                             if (getJointObj(joints, i) != NULL) {
-                                mtxGetTrans((void *)jobjGetMtx((s32) getJointObj(joints, i)), &pos);
+                                mtxGetTrans(jobjGetMtx(getJointObj(joints, i)), &pos);
                                 primAddDisc(&pos.x, colors, size, 0x10, 0x10000000, 0, 0x616, 3.2f, angle);
                             }
                         }
                         if (arg0->chrB->model != NULL && arg0->chrB->model->count != 0) {
-                            Joint99AF8 *other = arg0->chrB->model->joints;
-                            if (other != NULL && other[arg0->joint].jobj != NULL && (void *)jobjGetMtx((s32) other[arg0->joint].jobj) != NULL) {
+                            ModelJoint *other = arg0->chrB->model->joints;
+                            if (other != NULL && other[arg0->joint].jobj != NULL && jobjGetMtx(other[arg0->joint].jobj) != NULL) {
                                 colors[0] = lbl_801FEBD9 | 0xFFFF0000;
                                 angle = 0.0f;
                                 for (i = 0; i < 17; i++) {
@@ -1386,7 +1368,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                                 }
                                 for (i = 3; i < 21; i++) {
                                     if (getJointObj(other, i) != NULL) {
-                                        mtxGetTrans((void *)jobjGetMtx((s32) getJointObj(other, i)), &pos);
+                                        mtxGetTrans(jobjGetMtx(getJointObj(other, i)), &pos);
                                         primAddDisc(&pos.x, colors, size, 0x10, 0x20000000, 0, 0x626, 3.2f, angle);
                                     }
                                 }
@@ -1412,13 +1394,13 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                     f32 rot[4];
                     f32 centre[3];
                     f32 scale[2];
-                    JObj99AF8 *leftHand;
-                    JObj99AF8 *rightHand;
+                    HSD_JObj *leftHand;
+                    HSD_JObj *rightHand;
                     scale[0] = 0.5f;
                     scale[1] = 0.5f;
                     primFlagsOr(1);
                     if ((leftHand = getJointObj(joints, 10)) != NULL) {
-                        handMtx = (void *)jobjGetMtx((s32) leftHand);
+                        handMtx = jobjGetMtx(leftHand);
                         setVec3(rot, 1.0f, 0.0f, 0.0f);
                         mtxMultVecSR(rot, handMtx, rot);
                         axisToRot(rot, rot);
@@ -1428,7 +1410,7 @@ s32 testBoneTask(Work99AF8 *arg0, u32 arg1) {
                         primAddTriFan(&strip, (void *) -1, scale, rot, centre, 10, 0x10000000, 0, 0x716);
                     }
                     if ((rightHand = getJointObj(joints, 14)) != NULL) {
-                        handMtx = (void *)jobjGetMtx((s32) rightHand);
+                        handMtx = jobjGetMtx(rightHand);
                         setVec3(rot, 1.0f, 0.0f, 0.0f);
                         mtxMultVecSR(rot, handMtx, rot);
                         axisToRot(rot, rot);
@@ -1746,7 +1728,7 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s3
                 }
                 testCamControl((s32) (((GSt9ACAC *)&gameWork)->camera->cobj), 1);
                 if (!(*(u32 *)m->pad70 & 1) && e->jobj != NULL) {
-                    mtxGetTrans((void *)jobjGetMtx((s32) e->jobj), pos);
+                    mtxGetTrans(jobjGetMtx(e->jobj), pos);
                     testCamSetTarget(((GSt9ACAC *)&gameWork)->camera->cobj, pos);
                 }
             }
@@ -1754,7 +1736,7 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s3
         if ((*model)->count != 0) {
             padAdjustWrapV(&m->cursor, 1, 7);
             if (e->jobj != NULL) {
-                m->mtx = (void *)jobjGetMtx((s32) e->jobj);
+                m->mtx = jobjGetMtx(e->jobj);
             }
             switch (*kind) {
             case 0:
@@ -3832,9 +3814,9 @@ void faceEditDraw(u8 *arg0) {
                 } else {
                     dbgPrintf(s + 0xCE5C, m->joint + 0x5A, m->boneValue);
                 }
-                e = *(u8 **)(o + 0x38) + (m->joint + 0x5A) * 0xB4;
+                e = (u8 *) &((Model *) o)->joints[m->joint + 0x5A];
                 if ((m->flags & 0x400) || m->msgTime != 0) {
-                    dbgDrawAxes(0, (void *)jobjGetMtx(*(s32 *)(e + 0xA8)), lbl_802010F4);
+                    dbgDrawAxes(0, jobjGetMtx(((ModelJoint *) e)->jobj), lbl_802010F4);
                     if (m->msgTime != 0) {
                         m->msgTime--;
                     }
@@ -3859,7 +3841,7 @@ void faceEditDraw(u8 *arg0) {
                         break;
                     }
                     if (m->kind == 0) {
-                        dbgDrawAxes(0, (void *)jobjGetMtx(*(s32 *)(e + 0xA8)), lbl_802010F4);
+                        dbgDrawAxes(0, jobjGetMtx(((ModelJoint *) e)->jobj), lbl_802010F4);
                     } else {
                         dbgPrintf(&lbl_801FEC68, v[0]);
                         dbgPrintf(&lbl_801FEC70, v[1]);
@@ -4042,7 +4024,7 @@ void faceEditUpdate(void *arg0) {
             m->flags &= ~0x3C00;
             if (!(m->flags & 0x200)) {
                 for (i = 0; i < 13; i++) {
-                    poseToJoint(*(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4, &m->cur[i]);
+                    poseToJoint(&((Model *) obj)->joints[i + 0x5A], &m->cur[i]);
                 }
             }
         }
@@ -4075,7 +4057,7 @@ void faceEditUpdate(void *arg0) {
             } else if (m->flags & 0x4000) {
                 if (m->msgTime == 0) {
                     for (i = 0; i < 13; i++) {
-                        poseFromJoint(&m->cur[i], *(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4);
+                        poseFromJoint(&m->cur[i], (u8 *) &((Model *) obj)->joints[i + 0x5A]);
                     }
                 }
                 if (++m->msgTime > 20) {
@@ -4095,7 +4077,7 @@ void faceEditUpdate(void *arg0) {
                     if (boneCountUp(&m->motTime, m->motFrame, m->speed) != 0) {
                         if (poses != NULL) {
                             for (i = 0; i < 13; i++) {
-                                poseToJoint(*(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4, &poses[i + m->frame * 13]);
+                                poseToJoint(&((Model *) obj)->joints[i + 0x5A], &poses[i + m->frame * 13]);
                             }
                         }
                         m->motTime = -1.0f;
@@ -4103,7 +4085,7 @@ void faceEditUpdate(void *arg0) {
                         left = m->motFrame - m->motTime;
                         if (poses != NULL) {
                             for (i = 0; i < 13; i++) {
-                                poseBlendJoint((f32 *) (*(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4), (f32 *) (&poses[i + m->frame * 13]), left);
+                                poseBlendJoint((f32 *) (&((Model *) obj)->joints[i + 0x5A]), (f32 *) (&poses[i + m->frame * 13]), left);
                             }
                         }
                     }
@@ -4166,7 +4148,7 @@ void faceEditUpdate(void *arg0) {
                 both = 0;
             }
             if (m->flags & 2) {
-                u8 *e = *(u8 **)(obj + 0x38) + (m->joint + 0x5A) * 0xB4;
+                u8 *e = (u8 *) &((Model *) obj)->joints[m->joint + 0x5A];
                 if (!(padAll.held & 0xC10)) {
                     if (padAll.repeat & 8) {
                         m->boneValue += 0.01f;
@@ -4300,7 +4282,7 @@ void faceEditUpdate(void *arg0) {
                 padClearFlagOnPress(&m->flags, 0x200, 1);
             }
             for (i = 0; i < 13; i++) {
-                poseFromJoint(&m->cur[i], *(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4);
+                poseFromJoint(&m->cur[i], (u8 *) &((Model *) obj)->joints[i + 0x5A]);
             }
         }
         break;
@@ -4518,7 +4500,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
             m->speed = lbl_80201080;
             m->boneValue = lbl_8020107C;
             for (i = 0; i < 13; i++) {
-                poseFromJoint(&m->cur[i], *(u8 **)(initObj + 0x38) + (i + 0x5A) * 0xB4);
+                poseFromJoint(&m->cur[i], (u8 *) &((Model *) initObj)->joints[i + 0x5A]);
             }
             m->state++;
         }
@@ -4543,7 +4525,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
                             testCamControl(*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x30), 0x11);
                         }
                         if (!(m->unk70 & 1)) {
-                            mtxGetTrans((void *)jobjGetMtx(*(s32 *)(*(u8 **)(obj + 0x38) + 0x4E0)), (void *)pos);
+                            mtxGetTrans(jobjGetMtx(((Model *) obj)->joints[6].jobj), (void *)pos);
                             testCamSetTarget(*(void **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x30), (void *)pos);
                         }
                     }
@@ -4578,7 +4560,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
                         m->poses = (JointPose *)heapAlloc((Blk **) mainHeap, 0x2700);
                         for (frame = 0; frame < 16; frame++) {
                             for (joint = 0; joint < 13; joint++) {
-                                poseFromJoint(&m->poses[frame * 13 + joint], *(u8 **)(obj + 0x38) + (joint + 0x5A) * 0xB4);
+                                poseFromJoint(&m->poses[frame * 13 + joint], (u8 *) &((Model *) obj)->joints[joint + 0x5A]);
                             }
                         }
                         m->unk70 = 0x100;
@@ -4592,10 +4574,10 @@ s32 faceEditTask(void *arg0, u32 arg1) {
                 if (padAll.pressed & 0x400) {
                     if (m->flags & 0x100000) {
                         m->flags &= ~0x100000;
-                        boneFlagsClear(obj, 1, 0x30000);
+                        boneFlagsClear((Model *) obj, 1, 0x30000);
                     } else {
                         m->flags |= 0x100000;
-                        boneFlagsOr(obj, 1, 0x30000);
+                        boneFlagsOr((Model *) obj, 1, 0x30000);
                     }
                 }
             }

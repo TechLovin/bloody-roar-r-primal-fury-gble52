@@ -55,30 +55,19 @@ static inline void push_free(s32 **head, s32 *n) {
 }
 
 /* state of one effect script; names are a GUESS from fxOpFlow */
-/* model record of a joint tree, 0xB4 bytes; the tree has them at 0x38, count at 0x34 */
-typedef struct FxMaterial { u8 ambient[4]; u8 diffuse[4]; u8 specular[4]; f32 alpha; f32 shininess; } FxMaterial;
-typedef struct FxRgba { u8 r; u8 g; u8 b; u8 a; } FxRgba;
-/* head of HSD_AObj */
-typedef struct FxAobj { u32 flags; f32 curr_frame; f32 rewind_frame; f32 end_frame; f32 framerate; } FxAobj;
-typedef struct FxTobj { u8 pad00[0x64]; FxAobj *aobj; } FxTobj;
-typedef struct FxMobj { u8 pad0[8]; FxTobj *tobj; FxMaterial *mat; u8 *pe; FxAobj *aobj; } FxMobj;
-typedef struct FxDobj { u32 unk0; struct FxDobj *next; FxMobj *mobj; } FxDobj;
-typedef struct FxJobj { u8 pad00[0x44]; f32 mtx[3][4]; u8 pad74[8]; FxAobj *aobj; } FxJobj;
-typedef struct FxPart { u32 unk0; u8 mtx04[0x40]; u8 pad44[0x30]; u8 mtx74[0x30]; u8 padA4[4]; FxJobj *jobj; u8 padAC[4]; FxDobj *dobj; } FxPart;
-typedef struct FxTree { u32 flags; u8 pad04[0x28]; HSD_GObj *gobj; u8 pad30[4]; s32 partCount; FxPart *parts; } FxTree;
 /* material shared by several objects; remembers the materials it replaced (0xA4 bytes) */
 typedef struct FxSharedMat {
-    FxMaterial mat;
-    FxMaterial **slots[16];
-    FxMaterial *saved[16];
+    HSD_Material mat;
+    HSD_Material **slots[16];
+    HSD_Material *saved[16];
     s32 count;
     FxList node;
 } FxSharedMat;
 /* the fighter an effect belongs to: its model and the table that maps joint numbers */
 typedef struct FxJointTable { u32 flags; u8 pad04[0x20]; s16 *unk24; s16 *unk28; } FxJointTable;
-typedef struct FxTarget { u8 pad000[0x108]; FxTree *model; FxJointTable *joints; } FxTarget;
+typedef struct FxTarget { u8 pad000[0x108]; Model *model; FxJointTable *joints; } FxTarget;
 
-static inline void fx_release_trees(FxTree **trees, s32 count) {
+static inline void fx_release_trees(Model **trees, s32 count) {
     s32 i;
     for (i = 0; i < count; i++) {
         trees[i]->flags &= 0xFFFDFFFF;
@@ -138,7 +127,7 @@ typedef struct FxTables { f32 mtx[4][4]; FxOp ops[18]; } FxTables;
 u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void *taskCreateFromPool(s32, void *, s32);
     extern char lbl_8019A940[];
-    FxTree *trees[8];
+    Model *trees[8];
     FxOwner *obj;
     s32 i;
     s32 j;
@@ -147,7 +136,7 @@ u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (arg2 > 8) return 0;
     if (arg3 > 8) return 0;
     for (i = 0; i < arg3; i++) {
-        if ((trees[i] = (FxTree *) (modelGetChild((s32 *) arg0, -1))) == 0) {
+        if ((trees[i] = modelGetChild((Model *) arg0, -1)) == 0) {
             for (i--; i >= 0; i--) {
                 trees[i]->flags &= 0xFFFDFFFF;
                 trees[i]->flags |= 1;
@@ -176,12 +165,12 @@ u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
         if ((obj->models[i] = (FxModel *)fl_pop(fxModelPool)) == 0) goto fail;
         obj->modelCount++;
         obj->models[i]->flags = 1;
-        obj->models[i]->link = (FxLink *)trees[i];
-        obj->models[i]->tree = arg0;
+        obj->models[i]->model = trees[i];
+        obj->models[i]->source = (Model *) arg0;
         obj->models[i]->unkC = 0;
-        for (j = 0; j < trees[0]->partCount; j++) {
-            memcpy(trees[i]->parts[j].mtx04, lbl_8019A940, 0x40);
-            PSMTXIdentity((f32 (*)[4]) trees[i]->parts[j].mtx74);
+        for (j = 0; j < trees[0]->count; j++) {
+            memcpy(&trees[i]->joints[j].translate, lbl_8019A940, 0x40);
+            PSMTXIdentity(trees[i]->joints[j].mtx);
         }
     }
     obj->flags = 0;
@@ -250,20 +239,20 @@ fail:
 
 s32 fxSetModel(FxOwner *obj, s32 arg1, u32 arg2) {
     extern char lbl_8019A940[];
-    FxTree *tree;
+    Model *tree;
     s32 i;
 
     if (arg2 >= obj->modelCount) {
         return 0;
     }
-    tree = (FxTree *) (modelGetChild((s32 *) arg1, -1));
+    tree = modelGetChild((Model *) arg1, -1);
     if (tree != 0) {
         obj->models[arg2]->flags = 1;
-        obj->models[arg2]->link = (FxLink *)tree;
-        obj->models[arg2]->tree = arg1;
-        for (i = 0; i < tree->partCount; i++) {
-            memcpy(tree->parts[i].mtx04, lbl_8019A940, 0x40);
-            PSMTXIdentity((f32 (*)[4]) tree->parts[i].mtx74);
+        obj->models[arg2]->model = tree;
+        obj->models[arg2]->source = (Model *) arg1;
+        for (i = 0; i < tree->count; i++) {
+            memcpy(&tree->joints[i].translate, lbl_8019A940, 0x40);
+            PSMTXIdentity(tree->joints[i].mtx);
         }
         tree->flags &= 0x10001;
         tree->flags |= 0x20000;
@@ -275,8 +264,8 @@ s32 fxSetModel(FxOwner *obj, s32 arg1, u32 arg2) {
     }
     for (i = 0; i < obj->modelCount; i++) {
         if (obj->models[i]->flags != 0) {
-            ((FxTree *)obj->models[i]->link)->flags &= 0xFFFDFFFF;
-            ((FxTree *)obj->models[i]->link)->flags |= 1;
+            obj->models[i]->model->flags &= 0xFFFDFFFF;
+            obj->models[i]->model->flags |= 1;
         }
         fx_pool_free(fxModelPool, obj->models[i]);
     }
@@ -291,13 +280,13 @@ void fxCopyMaterials(FxOwner *obj) {
         if (obj->models[i] != 0) {
             s32 flags = obj->models[i]->flags;
             if (flags & 3) {
-                for (j = ((FxTree *)obj->models[i]->tree)->partCount - 1; j >= 0; j--) {
-                    FxDobj *src = ((FxTree *)obj->models[i]->tree)->parts[j].dobj;
-                    FxDobj *dst = ((FxTree *)obj->models[i]->link)->parts[j].dobj;
-                    FxDobj *d;
+                for (j = obj->models[i]->source->count - 1; j >= 0; j--) {
+                    HSD_DObj *src = obj->models[i]->source->joints[j].dobj;
+                    HSD_DObj *dst = obj->models[i]->model->joints[j].dobj;
+                    HSD_DObj *d;
                     if (flags & 1) {
                         for (d = dst; d != 0; d = d->next) {
-                            memcpy(d->mobj->mat, src->mobj->mat, sizeof(FxMaterial));
+                            memcpy(d->mobj->mat, src->mobj->mat, sizeof(HSD_Material));
                         }
                     }
                     if (flags & 2) {
@@ -311,11 +300,11 @@ void fxCopyMaterials(FxOwner *obj) {
     }
     for (i = 0; i < obj->modelCount; i++) {
         if (obj->models[i] != 0) {
-            if (((FxTree *)obj->models[i]->link)->gobj->gx_link != 0xFF) {
-                gobjRemoveGXLink(((FxTree *)obj->models[i]->link)->gobj);
+            if (obj->models[i]->model->gobj->gx_link != 0xFF) {
+                gobjRemoveGXLink(obj->models[i]->model->gobj);
             }
-            ((FxTree *)obj->models[i]->link)->flags &= 0xFFFDFFFF;
-            ((FxTree *)obj->models[i]->link)->flags |= 1;
+            obj->models[i]->model->flags &= 0xFFFDFFFF;
+            obj->models[i]->model->flags |= 1;
         }
     }
 }
@@ -896,7 +885,7 @@ u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
             end = model + 1;
         }
         for (; model < end; model++) {
-            GObj_SetupGXLink(a->models[model]->link->gobj, modelGXProc, link, prio);
+            GObj_SetupGXLink(a->models[model]->model->gobj, modelGXProc, link, prio);
         }
         p = r + 1;
         break;
@@ -1010,7 +999,7 @@ u32 *fxOpCreate(FxOwner *a, FxScript *b, u32 *p) {
             obj->target = a->target;
             obj->targetNo = a->targetNo;
             for (i = 0; i < obj->modelCount; i++) {
-                GObj_SetupGXLink(obj->models[i]->link->gobj, modelGXProc, 0x14, 0xF0);
+                GObj_SetupGXLink(obj->models[i]->model->gobj, modelGXProc, 0x14, 0xF0);
             }
         }
         b->cmp = b->value = (s32)obj;
@@ -1777,9 +1766,9 @@ static inline void fx_anim_add(FxList *list, FxList *node, void *entry) {
     list->prev = node;
 }
 
-static inline FxDobj *fx_part_get_dobj(FxPart *part, s32 index) {
+static inline HSD_DObj *fx_part_get_dobj(ModelJoint *part, s32 index) {
     s32 i;
-    FxDobj *dobj = part->dobj;
+    HSD_DObj *dobj = part->dobj;
     for (i = 0; i < index && dobj != NULL; i++) {
         dobj = dobj->next;
     }
@@ -1789,12 +1778,12 @@ static inline FxDobj *fx_part_get_dobj(FxPart *part, s32 index) {
     return dobj;
 }
 
-static inline FxDobj *fx_part_first_dobj(FxPart *part) {
+static inline HSD_DObj *fx_part_first_dobj(ModelJoint *part) {
     return part->dobj;
 }
 
 u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
-    extern s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2); /* used differently here than in its header */
+    extern s32 modelGetMappedJointMtx(void *arg0, Model *arg1, s32 arg2); /* used differently here than in its header */
     extern void modelUpdate(void *);
     extern void modelSetupMtx(void *);
     s32 *a;
@@ -1813,8 +1802,8 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            ((FxTree *)obj->models[i]->link)->flags |= q[0];
-            ((FxTree *)obj->models[i]->link)->flags &= ~q[1];
+            obj->models[i]->model->flags |= q[0];
+            obj->models[i]->model->flags &= ~q[1];
         }
         p = q + 2;
         break;
@@ -1832,17 +1821,17 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         switch ((s32)q[0]) {
         case 0:
             for (; i < end; i++) {
-                modelUpdate(obj->models[i]->link);
+                modelUpdate(obj->models[i]->model);
             }
             break;
         case 1:
             for (; i < end; i++) {
-                modelUpdateRootMtx(obj->models[i]->link, 0);
+                modelUpdateRootMtx(obj->models[i]->model, 0);
             }
             break;
         case 2:
             for (; i < end; i++) {
-                modelShiftJoints((char *) obj->models[i]->link);
+                modelShiftJoints(obj->models[i]->model);
             }
             break;
         }
@@ -1860,7 +1849,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            modelReqAnim(obj->models[i]->link, q[0]);
+            modelReqAnim(obj->models[i]->model, q[0]);
         }
         p = q + 1;
         break;
@@ -1877,7 +1866,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         }
         if (shared != NULL) {
             memset(shared, 0, sizeof(FxSharedMat));
-            memcpy(shared, p + 1, sizeof(FxMaterial));
+            memcpy(shared, p + 1, sizeof(HSD_Material));
             fx_anim_add(&obj->list64, &shared->node, shared);
         }
         ctx->value = (s32)shared;
@@ -1890,7 +1879,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         s32 i, end, j, jend, k;
         s32 n;
         s32 part;
-        FxDobj *dobj;
+        HSD_DObj *dobj;
         q = fxGetOperand((s32 *)ctx, &a, p);
         shared = (FxSharedMat *)*a;
         part = q[1];
@@ -1904,14 +1893,14 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         if ((s32)q[2] >= 0) {
             for (; i < end; i++) {
                 if (part < 0) {
-                    jend = ((FxTree *)obj->models[i]->tree)->partCount;
+                    jend = obj->models[i]->source->count;
                     j = 0;
                 } else {
                     jend = part + 1;
                     j = part;
                 }
                 for (; j < jend; j++) {
-                    dobj = ((FxTree *)obj->models[i]->link)->parts[j].dobj;
+                    dobj = obj->models[i]->model->joints[j].dobj;
                     for (k = 0; k < q[2] && dobj != NULL; k++) {
                         dobj = dobj->next;
                     }
@@ -1926,14 +1915,14 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         } else {
             for (; i < end; i++) {
                 if (part < 0) {
-                    jend = ((FxTree *)obj->models[i]->tree)->partCount;
+                    jend = obj->models[i]->source->count;
                     j = 0;
                 } else {
                     jend = part + 1;
                     j = part;
                 }
                 for (; j < jend; j++) {
-                    for (dobj = ((FxTree *)obj->models[i]->link)->parts[j].dobj; dobj != NULL; dobj = dobj->next) {
+                    for (dobj = obj->models[i]->model->joints[j].dobj; dobj != NULL; dobj = dobj->next) {
                         dobj->mobj->mat = &shared->mat;
                     }
                 }
@@ -1947,7 +1936,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         s32 n;
         s32 part;
         u32 flags;
-        FxDobj *dobj;
+        HSD_DObj *dobj;
         q = fxGetOperand((s32 *)ctx, &a, p);
         part = q[0];
         flags = q[2];
@@ -1962,20 +1951,20 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
             for (; i < end; i++) {
                 obj->models[i]->flags |= 1;
                 if (part < 0) {
-                    jend = ((FxTree *)obj->models[i]->tree)->partCount;
+                    jend = obj->models[i]->source->count;
                     j = 0;
                 } else {
                     jend = part + 1;
                     j = part;
                 }
                 for (; j < jend; j++) {
-                    dobj = ((FxTree *)obj->models[i]->link)->parts[j].dobj;
+                    dobj = obj->models[i]->model->joints[j].dobj;
                     for (k = 0; k < q[1] && dobj != NULL; k++) {
                         dobj = dobj->next;
                     }
                     if (dobj != NULL) {
                         if (flags & 1) {
-                            *(FxRgba *)dobj->mobj->mat->diffuse = *(FxRgba *)&q[3];
+                            dobj->mobj->mat->diffuse = *(GXColor *)&q[3];
                         }
                         if (flags & 2) {
                             dobj->mobj->mat->alpha = *(f32 *)&q[4];
@@ -1987,16 +1976,16 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
             for (; i < end; i++) {
                 obj->models[i]->flags |= 1;
                 if (part < 0) {
-                    jend = ((FxTree *)obj->models[i]->tree)->partCount;
+                    jend = obj->models[i]->source->count;
                     j = 0;
                 } else {
                     jend = part + 1;
                     j = part;
                 }
                 for (; j < jend; j++) {
-                    for (dobj = ((FxTree *)obj->models[i]->link)->parts[j].dobj; dobj != NULL; dobj = dobj->next) {
+                    for (dobj = obj->models[i]->model->joints[j].dobj; dobj != NULL; dobj = dobj->next) {
                         if (flags & 1) {
-                            *(FxRgba *)dobj->mobj->mat->diffuse = *(FxRgba *)&q[3];
+                            dobj->mobj->mat->diffuse = *(GXColor *)&q[3];
                         }
                         if (flags & 2) {
                             dobj->mobj->mat->alpha = *(f32 *)&q[4];
@@ -2019,30 +2008,30 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            modelSetupMtx(obj->models[i]->link);
+            modelSetupMtx(obj->models[i]->model);
         }
         p = q + 1;
         break;
     }
     case 7:
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
-        modelSetPos((void *)*a, (f32 *)b);
+        modelSetPos((Model *) *a, (f32 *)b);
         break;
     case 8:
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
-        modelGetPos((void *)*a, (f32 *)b);
+        modelGetPos((Model *) *a, (f32 *)b);
         break;
     case 9:
         q = fxGetOperand((s32 *)ctx, &a, p);
         switch ((s32)q[0]) {
         case 0:
-            modelUpdate((void *)*a);
+            modelUpdate((Model *) *a);
             break;
         case 1:
-            modelUpdateRootMtx((void *)*a, 0);
+            modelUpdateRootMtx((Model *) *a, 0);
             break;
         case 2:
-            modelShiftJoints((void *)*a);
+            modelShiftJoints((Model *) *a);
             break;
         }
         p = q + 1;
@@ -2050,16 +2039,16 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
     case 10:
         q = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         p = q + 1;
-        *a = (s32)((FxTree *)*b)->parts[q[0]].jobj->mtx;
+        *a = (s32)((Model *)*b)->joints[q[0]].jobj->mtx;
         break;
     case 11: {
         s32 *c;
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         q = fxGetOperand((s32 *)ctx, &c, p);
         if ((FxTarget *)*c != NULL) {
-            *a = modelGetMappedJointMtx(((FxTarget *)*c)->joints, (F7Src *)*b, q[0]);
+            *a = modelGetMappedJointMtx(((FxTarget *)*c)->joints, (Model *)*b, q[0]);
         } else {
-            *a = modelGetMappedJointMtx(((FxTarget *)obj->target)->joints, (F7Src *)*b, q[0]);
+            *a = modelGetMappedJointMtx(((FxTarget *)obj->target)->joints, (Model *)*b, q[0]);
         }
         p = q + 1;
         break;
@@ -2069,9 +2058,9 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         p = fxGetOperand((s32 *)ctx, &c, p);
         if ((FxTarget *)*b != NULL) {
-            *a = modelGetMappedJointMtx(((FxTarget *)*b)->joints, (F7Src *)((FxTarget *)*b)->model, *c);
+            *a = modelGetMappedJointMtx(((FxTarget *)*b)->joints, (Model *)((FxTarget *)*b)->model, *c);
         } else {
-            *a = modelGetMappedJointMtx(((FxTarget *)obj->target)->joints, (F7Src *)((FxTarget *)obj->target)->model, *c);
+            *a = modelGetMappedJointMtx(((FxTarget *)obj->target)->joints, (Model *)((FxTarget *)obj->target)->model, *c);
         }
         break;
     }
@@ -2093,7 +2082,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         } else {
             map = target->joints->unk24;
         }
-        *a = (s32)target->model->parts[index < map[0] ? map[index + 1] : index].jobj;
+        *a = (s32)target->model->joints[index < map[0] ? map[index + 1] : index].jobj;
         break;
     }
     case 14: {
@@ -2111,8 +2100,8 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         part = q[0] >> 16;
         index = (u16)q[0];
         for (; i < end; i++) {
-            FxDobj *dobj = fx_part_first_dobj(&((FxTree *)obj->models[i]->link)->parts[part]);
-            FxAobj *aobj;
+            HSD_DObj *dobj = fx_part_first_dobj(&obj->models[i]->model->joints[part]);
+            HSD_AObj *aobj;
             s32 k;
             for (k = 0; k < index && dobj != NULL; k++) {
                 dobj = dobj->next;
@@ -2135,7 +2124,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         s32 i, end, j, jend, k;
         s32 part;
         u32 flags;
-        FxDobj *dobj;
+        HSD_DObj *dobj;
         s32 *c;
         u32 *r;
         q = fxGetOperand((s32 *)ctx, &a, p);
@@ -2159,20 +2148,20 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
             for (; i < end; i++) {
                 obj->models[i]->flags |= 1;
                 if (part < 0) {
-                    jend = ((FxTree *)obj->models[i]->tree)->partCount;
+                    jend = obj->models[i]->source->count;
                     j = 0;
                 } else {
                     jend = part + 1;
                     j = part;
                 }
                 for (; j < jend; j++) {
-                    dobj = ((FxTree *)obj->models[i]->link)->parts[j].dobj;
+                    dobj = obj->models[i]->model->joints[j].dobj;
                     for (k = 0; k < q[1] && dobj != NULL; k++) {
                         dobj = dobj->next;
                     }
                     if (dobj != NULL) {
                         if (flags & 1) {
-                            *(FxRgba *)dobj->mobj->mat->diffuse = *(FxRgba *)b;
+                            dobj->mobj->mat->diffuse = *(GXColor *)b;
                         }
                         if (flags & 2) {
                             dobj->mobj->mat->alpha = *(f32 *)c;
@@ -2184,16 +2173,16 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
             for (; i < end; i++) {
                 obj->models[i]->flags |= 1;
                 if (part < 0) {
-                    jend = ((FxTree *)obj->models[i]->tree)->partCount;
+                    jend = obj->models[i]->source->count;
                     j = 0;
                 } else {
                     jend = part + 1;
                     j = part;
                 }
                 for (; j < jend; j++) {
-                    for (dobj = ((FxTree *)obj->models[i]->link)->parts[j].dobj; dobj != NULL; dobj = dobj->next) {
+                    for (dobj = obj->models[i]->model->joints[j].dobj; dobj != NULL; dobj = dobj->next) {
                         if (flags & 1) {
-                            *(FxRgba *)dobj->mobj->mat->diffuse = *(FxRgba *)b;
+                            dobj->mobj->mat->diffuse = *(GXColor *)b;
                         }
                         if (flags & 2) {
                             dobj->mobj->mat->alpha = *(f32 *)c;
@@ -2211,7 +2200,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         s32 part, index;
         s32 jend, j, k;
         s32 n;
-        FxDobj *dobj;
+        HSD_DObj *dobj;
         s32 end;
         q = fxGetOperand((s32 *)ctx, &a, p);
         i = n = *a;
@@ -2228,14 +2217,14 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
             for (; i < end; i++) {
                 obj->models[i]->flags |= 2;
                 if (part < 0) {
-                    jend = ((FxTree *)obj->models[i]->tree)->partCount;
+                    jend = obj->models[i]->source->count;
                     j = 0;
                 } else {
                     jend = part + 1;
                     j = part;
                 }
                 for (; j < jend; j++) {
-                    dobj = ((FxTree *)obj->models[i]->link)->parts[j].dobj;
+                    dobj = obj->models[i]->model->joints[j].dobj;
                     for (k = 0; k < index && dobj != NULL; k++) {
                         dobj = dobj->next;
                     }
@@ -2248,14 +2237,14 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
             for (; i < end; i++) {
                 obj->models[i]->flags |= 2;
                 if (part < 0) {
-                    jend = ((FxTree *)obj->models[i]->tree)->partCount;
+                    jend = obj->models[i]->source->count;
                     j = 0;
                 } else {
                     jend = part + 1;
                     j = part;
                 }
                 for (; j < jend; j++) {
-                    for (dobj = ((FxTree *)obj->models[i]->link)->parts[j].dobj; dobj != NULL; dobj = dobj->next) {
+                    for (dobj = obj->models[i]->model->joints[j].dobj; dobj != NULL; dobj = dobj->next) {
                         if (dobj != NULL) {
                             *(u8 *)((u32)dobj->mobj->pe + offset) = q[0];
                         }
@@ -2281,7 +2270,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         part = q[0] >> 16;
         index = (u16)q[0];
         for (; i < end; i++) {
-            fx_part_get_dobj(&((FxTree *)obj->models[i]->link)->parts[part], index)->mobj->aobj->framerate = *(f32 *)b;
+            fx_part_get_dobj(&obj->models[i]->model->joints[part], index)->mobj->aobj->framerate = *(f32 *)b;
         }
         p = q + 1;
         break;
@@ -2301,7 +2290,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
         part = q[0] >> 16;
         index = (u16)q[0];
         for (; i < end; i++) {
-            fx_part_get_dobj(&((FxTree *)obj->models[i]->link)->parts[part], index)->mobj->tobj->aobj->framerate = *(f32 *)b;
+            fx_part_get_dobj(&obj->models[i]->model->joints[part], index)->mobj->tobj->aobj->framerate = *(f32 *)b;
         }
         p = q + 1;
         break;
@@ -2318,7 +2307,7 @@ u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            FxJobj *jobj = ((FxTree *)obj->models[i]->link)->parts[part].jobj;
+            HSD_JObj *jobj = obj->models[i]->model->joints[part].jobj;
             if (jobj != NULL && jobj->aobj != NULL) {
                 jobj->aobj->framerate = *(f32 *)&q[1];
             }
@@ -2493,7 +2482,7 @@ static inline void d4_mtx_add_col(f32 (*m)[4], s32 col, D4Vec *v) {
 }
 
 u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
-    extern s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2); /* used differently here than in its header */
+    extern s32 modelGetMappedJointMtx(void *arg0, Model *arg1, s32 arg2); /* used differently here than in its header */
     extern u32 HSD_Rand(); /* used differently here than in its header */
     s32 *a;
     f32 *b;
@@ -3228,7 +3217,7 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
         } else {
             end = i + 1;
         }
-        mtx = (f32 *)modelGetMappedJointMtx(obj->owner->motion, (F7Src *)obj->owner->model, *(s32 *)b);
+        mtx = (f32 *)modelGetMappedJointMtx(obj->owner->motion, (Model *)obj->owner->model, *(s32 *)b);
         for (; i < end; i++) {
             d4_mtx_copy_col(obj->slots[i]->model->joints[q[0]].mtx, dstCol, (f32 (*)[4])mtx, srcCol);
         }

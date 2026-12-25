@@ -402,8 +402,12 @@ bone	10	target	f10	joint a bone looks at
 bone	14	pos	f14	boneMove view: position
 bone	24	vel	f24	boneMove view: speed
 bone	34	rot	f34	boneMove view: rotation
+bone	44	prevPos	unk44/f44/parentPos	position of its joint at the last frame; boneSetupParentMtx takes the joint's position now from it
 bone	50	parent	f50	boneFindParents stores the parent joint
-boneB	44	parentPos	unk44	position of the parent joint at the last frame
+bone	58	wind	f58	index into boneWind
+boneSwing	0	flags	f0/type	bits choose the kind of swing
+boneSwing	24	rotPitch	f20.y	boneStartSwing makes the start rotation from it
+boneSwing	28	rotYaw	f20.z	boneStartSwing makes the start rotation from it
 chr	0	chrState	f0/flags0	bits: 1 exists, 0x10 locked, 0x800 and 0x1000 start the pending action, 0x4000 keeps the form
 chr	4	index	f4/unk4	chrCreate stores the player number
 chr	10	control	f10/unk10	chrCreate; 0 reads the player's pad (chrGetPadHeld, inputUpdate), otherwise the computer plays
@@ -642,7 +646,8 @@ fxBolt	86	interval	unk86	frames between two groups
 fxBolt	8A	fadeTime	unk8A	frames a finished bolt fades
 fxBolt	8C	perShot	unk8C	bolts started at a time
 fxModel	0	flags	unk0	1 has a model
-fxModel	8	tree	unk8	model with the parts that are drawn
+fxModel	4	model	unk4/link	the model created for the effect
+fxModel	8	source	unk8/tree	model with the parts that are drawn
 fxOwner	0	flags	unk0	bit 1 runs during a pause, bit 2 survives message 0x3E9
 fxOwner	8	target	unk8	the character or model the effect belongs to
 fxOwner	C	targetNo	unkC	compared with the target of a message
@@ -851,18 +856,39 @@ menuPage	134	cursor	f134	the chosen row
 menuPage	144	moveWait	f144	frames until the stick is read again
 menuTable	D84	rowPos	unkD84	placeRow reads the positions of the row
 menuTable	E14	rowShow	unkE14	placeRow reads which places are shown
+model	4	link	unk4	modelCreate puts it into modelList
+model	10	children	unk10	modelAddChildren appends the parts, modelGetChild walks them
+model	1C	asset	unk1C	the loaded file modelCreate made it from
+model	20	desc	unk20	entry of that file
+model	24	jointTable	unk24	count, then the JObj number modelHookJoints looks for
+model	28	dobjTable	unk28	count, then the DObj number modelHookJoints looks for
 model	2C	gobj	unk2C	GObj_Create result
 model	30	jobj	f30/unk30	HSD_JObjAnimAll animates it
+model	34	count	unk34	number of joints; printed next to the joint pointer
+model	38	joints	unk38	array of modelJoint
+model	6C	rootMtx	unk6C	copy of the root JObj's matrix; modelShiftJoints subtracts it
+model	9C	mtx	unk9C	modelSetPos and modelSetAngle write it
+model	CC	poseMtx	unkCC	jointMakeMtx writes the root joint's pose to it
+model	FC	parentMtx	unkFC	multiplied in front of the root matrix
+model	100	bones	unk100	array of bone, one per joint
+model	104	boneHits	unk104	hit shape sets of the bones; colSetFree frees them
+model	10C	shadowDObj	unk10C	modelUpdateShadows shows it for the shadow and hides the rest
+model	110	shadows	unk110	shadowCreate result
+model	118	shadowIntensities	unk118	argument of shadowRender
+modelJoint	0	flags	unk0	bits choose how jobjMakeMtx makes the matrix
 modelJoint	4	translate	unk4	set to 0 by the script; jobjMakeMtx copies it to the JObj's translate
 modelJoint	14	scale	unk14	set to 1 by the script
+modelJoint	24	quat	unk24	x axis and the twist around it in degrees, from axisToRot
 modelJoint	34	rotate	unk34	set to 0 by the script; jobjMakeMtx copies it to the JObj's rotate
+modelJoint	74	mtx	unk74	the joint's offset, multiplied before the pose
 modelJoint	A4	model	unkA4	printed as "model %x"
 modelJoint	A8	jobj	unkA8	jobjGetMtx takes it
 modelJoint	AC	joint	unkAC	printed as "joint %x"
 modelJoint	B0	dobj	unkB0	modelShowDObj passes it to HSD_DObjSetFlags
 modelList	0	count	f0	cleared by the list setup
 motion	0	flags	f0/unk0	2 when created
-motion	4	joints	unk4	tracks of each joint
+motion	4	tracks	unk4/joints	tracks of each joint
+motion	8	joints	unk8	the model's joints
 motion	C	time	f0C/fC/unkC	printed as the time; the animation functions advance it
 motion	10	timeStep	f10/unk10	1/60 when created; printed as fps
 motion	14	blendEnd	f14/unk14	end time taken from the start of the next motion

@@ -143,7 +143,7 @@ void chrSetForm(void *arg0, s32 arg1) {
         colSetEnable((F7Set *) ((s32)a), 1);
     }
     if (src != 0) {
-        modelCopyPose((u8 *)P30_(0x108), src, 4);
+        modelCopyPose((Model *) P30_(0x108), (Model *) src, 4);
         motCopy(P30_(0x10C), (s32)dst, 4, 8, 0x15);
     }
 }
@@ -662,16 +662,16 @@ done:
 }
 
 s32 chrChooseUki(u8 *p, s32 arg1) {
-    u8 *t;
+    ModelJoint *joints;
     f64 d;
     s32 v;
     if (!(PF(0x120, u32) & 0x800)) {
         return chrNextAction;
     }
     if (PF(0x1BC, f32) < -0.5 && (PF(0x120, u32) & 0x20000)) {
-        t = *(u8 **)(*(u8 **)(p + 0x108) + 0x38);
+        joints = (*(Model **)(p + 0x108))->joints;
         d = 4.0 + PF(0x154, f32);
-        if (*(f32 *)(*(u8 **)(t + 0xC9C) + 0x60) < d || *(f32 *)(*(u8 **)(t + 0xEB8) + 0x60) < d) {
+        if (joints[17].jobj->mtx[1][3] < d || joints[20].jobj->mtx[1][3] < d) {
             if (PF(0x120, u32) & 0x4000000) {
                 v = PF(0x22C, s32);
                 chrNextAction = v;
@@ -691,7 +691,7 @@ s32 chrChooseUki(u8 *p, s32 arg1) {
     }
     if (PF(0x124, u32) & 0x80000) {
         if ((PF(0x124, u32) & 0x1000000) && !(PF(0x128, u32) & 0x20000000)) {
-            if (*(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4) + 0x60) > 10.0 + PF(0x154, f32)) {
+            if ((*(Model **)(p + 0x108))->joints[3].jobj->mtx[1][3] > 10.0 + PF(0x154, f32)) {
                 if (PF(0x1C4, s32) == 0x800) {
                     chrNextAction = 0x61;
                 } else {
@@ -706,7 +706,7 @@ s32 chrChooseUki(u8 *p, s32 arg1) {
     }
     if (PF(0x120, u32) & 0x4000000) {
         if ((PF(0x124, u32) & 0x1000000) && !(PF(0x128, u32) & 0x20000000) && (!(PF(0, u32) & 0x10) || !(PF(0, u32) & 0x4000))) {
-            if (*(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4) + 0x60) > 10.0 + PF(0x154, f32)) {
+            if ((*(Model **)(p + 0x108))->joints[3].jobj->mtx[1][3] > 10.0 + PF(0x154, f32)) {
                 if (PF(0x1C4, s32) == 0x800) {
                     chrNextAction = 0x61;
                 } else {
@@ -718,7 +718,7 @@ s32 chrChooseUki(u8 *p, s32 arg1) {
             return chrNextAction;
         }
     } else if (PF(0x21C, s32) != 0x22 && (0.0f != PF(0x1D4, f32) || __fabs(PF(0x1C8, f32)) >= 0.3125) && (PF(0x124, u32) & 0x1000000) && !(PF(0x128, u32) & 0x20000000)) {
-        if (*(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4) + 0x60) > 10.0 + PF(0x154, f32)) {
+        if ((*(Model **)(p + 0x108))->joints[3].jobj->mtx[1][3] > 10.0 + PF(0x154, f32)) {
             if (PF(0x1C4, s32) == 0x800) {
                 chrNextAction = 0x61;
             } else {
@@ -738,7 +738,7 @@ s32 chrChooseUki(u8 *p, s32 arg1) {
         h = PF(0x370, u16);
         m = h & 0x270;
         if (m != 0) {
-            if (*(f32 *)(*(u8 **)(*(u8 **)(*(u8 **)(p + 0x108) + 0x38) + 0x2C4) + 0x60) < 9.0 + PF(0x154, f32)) {
+            if ((*(Model **)(p + 0x108))->joints[3].jobj->mtx[1][3] < 9.0 + PF(0x154, f32)) {
                 chrNextAction = 0x3E;
                 return 0x3E;
             }

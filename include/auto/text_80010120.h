@@ -2,9 +2,16 @@
 #define AUTO_TEXT_80010120_H
 
 #include "common.h"
+#include "auto/text_8000EBC4.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "sysdolphin/baselib/dobj.h"
 #include "sysdolphin/baselib/jobj.h"
+#include "sysdolphin/baselib/shadow.h"
+#include "dolphin/mtx.h"
+
+struct BoneSlot;
+struct G16800B3848;
 
 typedef struct ColList {
     u8 pad0[0x18];
@@ -12,41 +19,89 @@ typedef struct ColList {
 
 extern ColList btlHitWork[8];
 
-typedef struct ESlot { u32 flags; u8 pad4[0xA4]; HSD_JObj *obj; void *link; u8 padB0[4]; } ESlot;
-typedef struct EOwner { u32 flags; u8 pad4[0x2C]; HSD_JObj *jobj; s32 count; ESlot *slots; } EOwner;
-struct EOwner;
+/* A list link; the head of a list holds 1 as its data. */
+typedef struct ModelLink {
+    /* 0x0 */ void *data;
+    /* 0x4 */ struct ModelLink *prev;
+    /* 0x8 */ struct ModelLink *next;
+} ModelLink;
+
+/* One joint of a model. The motion writes the pose here; jobjMakeMtx turns it into the JObj's matrix. */
+typedef struct ModelJoint {
+    /* 0x00 */ u32 flags; /* 2: the JObj keeps its own pose, 4: rotate is current, 8: the root,
+                             0x10: the matrix is current, 0x20: mtx is used, 0x1C0: changed */
+    /* 0x04 */ Vec translate;
+    /* 0x10 */ f32 translateW;
+    /* 0x14 */ Vec scale;
+    /* 0x20 */ f32 scaleW;
+    /* 0x24 */ Quaternion quat; /* the direction of the x axis and the twist around it in degrees */
+    /* 0x34 */ Vec rotate; /* the same as Euler angles */
+    /* 0x40 */ f32 rotateW;
+    /* 0x44 */ Mtx unk44;
+    /* 0x74 */ Mtx mtx; /* the joint's own offset, before the pose */
+    /* 0xA4 */ struct Model *model;
+    /* 0xA8 */ HSD_JObj *jobj;
+    /* 0xAC */ HSD_Joint *joint; /* the JObj's id, which points to this joint while the model has it */
+    /* 0xB0 */ HSD_DObj *dobj;
+} ModelJoint;
+
+typedef struct Model {
+    /* 0x000 */ u32 flags;
+    /* 0x004 */ ModelLink link; /* in modelList */
+    /* 0x010 */ ModelLink children; /* the head of the list, or a child's own link */
+    /* 0x01C */ Asset *asset;
+    /* 0x020 */ void *desc; /* the asset's entry it was made from */
+    /* 0x024 */ s16 *jointTable; /* the count, then the number of the JObj of each joint */
+    /* 0x028 */ s16 *dobjTable; /* the same for the DObjs */
+    /* 0x02C */ HSD_GObj *gobj;
+    /* 0x030 */ HSD_JObj *jobj;
+    /* 0x034 */ s32 count;
+    /* 0x038 */ ModelJoint *joints;
+    /* 0x03C */ Mtx unk3C;
+    /* 0x06C */ Mtx rootMtx; /* the root JObj's matrix at the last update */
+    /* 0x09C */ Mtx mtx; /* the place and direction of the model */
+    /* 0x0CC */ Mtx poseMtx; /* the pose of the root joint */
+    /* 0x0FC */ MtxPtr parentMtx;
+    /* 0x100 */ struct BoneSlot *bones; /* what swings each joint, see text_800B3848.h */
+    /* 0x104 */ struct G16800B3848 *boneHits[2];
+    /* 0x10C */ s32 shadowDObj; /* the joint whose DObj is drawn only in the shadow */
+    /* 0x110 */ HSD_Shadow *shadows[2];
+    /* 0x118 */ s32 shadowIntensities[2]; /* -1: from the light's color */
+    /* 0x120, the joints */
+} Model;
 
 void modelListInit(void);
 s32 modelGetCount(void);
-u32 modelGetNth(s32 arg0);
+Model *modelGetNth(s32 arg0);
 void modelReport(s32 arg0);
 s32 ptrListCount(u32 **arg0);
-void *modelCreate(void *arg0, s32 arg1, s32 arg2);
-void modelFreeTree(u32 arg0);
+Model *modelCreate(void *name, s32 index, s32 flags);
+void modelFree(Model *model);
+void modelFreeTree(Model *model);
 void modelFreeAll(void);
 s32 modelAddChildren(); /* no parameter list: callers pass different arguments */
-s32 *modelGetChild(s32 *arg0, s32 arg1);
-void jointMakeMtx(void *a0, void *a1, void *a2);
-void modelInitJoints(void *a0, s32 unused);
-void modelHookJoints(EOwner *p, s32 mode);
-void modelUpdate(EOwner *p);
-void modelUpdateAll(EOwner *p);
-void modelUpdateRootMtx(void *a0, s32 arg1);
-void modelSetAngle(char *o, int angle);
-void modelRotate(char *o, int angle);
-void modelSetPos(u8 *o, f32 *arg1);
-void modelMove(u8 *arg0, f32 *arg1);
-s32 modelGetAngle(void *arg0);
-void modelGetPos(void *arg0, f32 *arg1);
-void modelCopyPose(u8 *dst, u8 *src, s32 count);
-void jobjShiftPos(f32 *o);
-void modelShiftJoints(char *arg0);
+Model *modelGetChild(Model *model, s32 index);
+void jointMakeMtx(HSD_JObj *jobj, ModelJoint *joint, MtxPtr mtx);
+void modelInitJoints(Model *model, s32 unused);
+void modelHookJoints(Model *model, s32 mode);
+void modelUpdate(Model *model);
+void modelUpdateAll(Model *model);
+void modelUpdateRootMtx(Model *model, s32 keepPose);
+void modelSetAngle(Model *model, int angle);
+void modelRotate(Model *model, int angle);
+void modelSetPos(Model *model, f32 *pos);
+void modelMove(Model *model, f32 *offset);
+s32 modelGetAngle(Model *model);
+void modelGetPos(Model *model, f32 *pos);
+void modelCopyPose(Model *dst, Model *src, s32 count);
+void jobjShiftPos(HSD_JObj *jobj);
+void modelShiftJoints(Model *model);
 void modelGXProc(HSD_GObj *gobj, u32 pass);
 void modelFreeUserData(void *unused0);
 void modelSetGObjData(HSD_GObj *arg0, void *arg1);
-void modelShowDObj(void *arg0, s32 idx, s32 mode);
+void modelShowDObj(Model *model, s32 idx, s32 mode);
 void jobjShowOtherDObjs(HSD_JObj *jobj);
-void modelShowOtherDObjs(void *arg0, s32 idx, s32 mode);
+void modelShowOtherDObjs(Model *model, s32 idx, s32 mode);
 s32 camCreate(s32 arg0, s32 unused1);
 s32 camLoad(s32 arg0, s32 arg1);
 s32 fn_80013258(u32 unused0);

@@ -23,6 +23,7 @@
 #include "sysdolphin/baselib/jobj.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/particle.h"
+#include "sysdolphin/baselib/pobj.h"
 #include "sysdolphin/baselib/psdisp.h"
 #include "sysdolphin/baselib/state.h"
 #include "dolphin/dvd.h"
@@ -107,19 +108,6 @@ static inline s32 eobj_check3(HSD_JObj *o) {
 
 s32 poolCreate(s32 arg0, s32 arg1);
 
-typedef struct Sub75D4 {
-    u32 flags;
-    u8 pad[0x70];
-    f32 v[12];
-} Sub75D4;
-typedef struct Obj75D4 {
-    u32 flags;
-    u8 pad0[0x28];
-    HSD_GObj *gobj;
-    s32 jobj;
-    s32 count;
-    Sub75D4 *arr;
-} Obj75D4;
 extern s32 gobjGetRenderPass(s32);
 extern f32 lbl_80201300;
 
@@ -139,29 +127,8 @@ static inline void str_join(char *dst, char *a, char *b) {
     strcat(dst, b);
 }
 
-/* one joint of the model shown by the joint viewer */
-typedef struct JointSlot {
-    u32 flags;
-    f32 rot[4];
-    f32 trans[4];
-    f32 axis[4];
-    f32 quat[4];
-    u8 pad44[0x60];
-    s32 model;
-    u32 *obj;
-    s32 joint;
-    u32 *link;
-} JointSlot;
-
-typedef struct JointModel {
-    u32 flags;
-    u8 pad4[0x30];
-    s32 count;
-    JointSlot *slots;
-} JointModel;
-
 typedef struct JointViewer {
-    JointModel *model;
+    Model *model;
     s32 control;
     s32 cursor;
     s32 joint;
@@ -368,7 +335,7 @@ void mtxFromAxisDir(f32 *arg0, s32 arg1, f32 *arg2) {
     }
 }
 
-s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2) {
+s32 modelGetMappedJointMtx(void *arg0, Model *arg1, s32 arg2) {
     s16 *p;
     if (*(u32 *)arg0 & 4) {
         p = *(s16 **)((char *)arg0 + 0x28);
@@ -378,10 +345,10 @@ s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2) {
     if (arg2 < p[0]) {
         arg2 = p[arg2 + 1];
     }
-    return (s32)arg1->recs[arg2].p + 0x44;
+    return (s32) arg1->joints[arg2].jobj->mtx;
 }
 
-s32 modelGetMappedPart(void *arg0, F7Src *arg1, s32 arg2) {
+s32 modelGetMappedPart(void *arg0, Model *arg1, s32 arg2) {
     s16 *p;
     if (*(u32 *)arg0 & 4) {
         p = *(s16 **)((char *)arg0 + 0x28);
@@ -391,7 +358,7 @@ s32 modelGetMappedPart(void *arg0, F7Src *arg1, s32 arg2) {
     if (arg2 < p[0]) {
         arg2 = p[arg2 + 1];
     }
-    return (s32)arg1->recs[arg2].p;
+    return (s32) arg1->joints[arg2].jobj;
 }
 
 void jobjSetupDirtyMtxWalk(HSD_JObj *o) {
@@ -403,11 +370,11 @@ void jobjSetupDirtyMtxWalk(HSD_JObj *o) {
     }
 }
 
-void modelAnimJoints(EOwner800C5380 *, s32);
-void modelSetupMtx(EOwner800C5380 *p) {
+void modelAnimJoints(Model *model, s32 unused1);
+void modelSetupMtx(Model *p) {
     s32 off, i;
     HSD_JObj *o;
-    ESlot800C5380 *s;
+    ModelJoint *s;
     modelAnimJoints(p, 0);
     if (pauseState[0] == 0 || !(p->flags & 0x08000000)) {
         if (p->flags & 0x20) {
@@ -416,7 +383,7 @@ void modelSetupMtx(EOwner800C5380 *p) {
             i = 0;
             off = 0;
             for (; i < p->count; i++) {
-                o = *(HSD_JObj **)((char *)p->slots + off + 0xA8);
+                o = ((ModelJoint *) ((char *) p->joints + off))->jobj;
                 if (o != NULL) {
                     if (o != NULL) {
                         if (eobj_check3(o)) {
@@ -424,28 +391,28 @@ void modelSetupMtx(EOwner800C5380 *p) {
                         }
                     }
                 }
-                off += 0xB4;
+                off += sizeof(ModelJoint);
             }
         }
     }
-    if (p->slots != NULL) {
-        s = p->slots;
-        if (*(void **)((char *)s + 0xA8) != NULL) {
-            PSMTXCopy((f32 (*)[4]) (*(char **)((char *)s + 0xA8) + 0x44), (f32 (*)[4]) ((char *)p + 0x6C));
+    if (p->joints != NULL) {
+        s = p->joints;
+        if (s->jobj != NULL) {
+            PSMTXCopy(s->jobj->mtx, p->rootMtx);
         }
     }
 }
 
-void modelAnimJoints(EOwner800C5380 *p, s32 arg1) {
+void modelAnimJoints(Model *p, s32 arg1) {
     s32 off, i;
-    ESlot800C5380 *s;
+    ModelJoint *s;
     HSD_JObj *o;
     if (pauseState[0] == 0 || !(p->flags & 0x08000000)) {
         i = 0;
         off = 0;
         for (; i < p->count; i++) {
-            s = (ESlot800C5380 *)((char *)p->slots + off);
-            o = s->obj;
+            s = (ModelJoint *)((char *)p->joints + off);
+            o = s->jobj;
             if (o != NULL) {
                 if (!(s->flags & 2) && (s->flags & 0x1C0)) {
                     s->flags &= ~0x1C0;
@@ -456,7 +423,7 @@ void modelAnimJoints(EOwner800C5380 *p, s32 arg1) {
                     }
                 }
             }
-            off += 0xB4;
+            off += sizeof(ModelJoint);
         }
     }
     if (pauseState[0] == 0 || !(p->flags & 0x10000000)) {
@@ -554,72 +521,14 @@ void fxViewFree(void) {
     }
 }
 
-/* sysdolphin scene descriptors, as the exporter writes them */
-typedef struct HSD_VtxDescList {
-    s32 attr;
-    s32 attr_type;
-    s32 comp_cnt;
-    s32 comp_type;
-    u8 frac;
-    u16 stride;
-    void *vertex;
-} HSD_VtxDescList;
-
-typedef struct HSD_Material {
-    u8 ambient[4];
-    u8 diffuse[4];
-    u8 specular[4];
-    f32 alpha;
-    f32 shininess;
-} HSD_Material;
-
-typedef struct HSD_MObjDesc {
-    char *class_name;
-    u32 rendermode;
-    void *texdesc;
-    HSD_Material *mat;
-    void *renderdesc;
-    void *pedesc;
-} HSD_MObjDesc;
-
-typedef struct HSD_PObjDesc {
-    char *class_name;
-    struct HSD_PObjDesc *next;
-    HSD_VtxDescList *verts;
-    u16 flags;
-    u16 n_display;
-    u8 *display;
-    void *u;
-} HSD_PObjDesc;
-
-typedef struct HSD_DObjDesc {
-    char *class_name;
-    struct HSD_DObjDesc *next;
-    HSD_MObjDesc *mobjdesc;
-    HSD_PObjDesc *pobjdesc;
-} HSD_DObjDesc;
-
-typedef struct HSD_JObjDesc {
-    char *class_name;
-    u32 flags;
-    struct HSD_JObjDesc *child;
-    struct HSD_JObjDesc *next;
-    HSD_DObjDesc *dobjdesc;
-    f32 rotation[3];
-    f32 scale[3];
-    f32 position[3];
-    void *mtx;
-    void *robjdesc;
-} HSD_JObjDesc;
-
-extern HSD_JObjDesc lbl_80199228;
-extern HSD_JObjDesc lbl_80199268;
-extern HSD_JObjDesc lbl_801992A8;
-extern HSD_JObjDesc lbl_801992E8;
-extern HSD_JObjDesc lbl_80199328;
-extern HSD_JObjDesc lbl_801996C8;
-extern HSD_JObjDesc lbl_80199708;
-extern HSD_JObjDesc lbl_80199748;
+extern HSD_Joint lbl_80199228;
+extern HSD_Joint lbl_80199268;
+extern HSD_Joint lbl_801992A8;
+extern HSD_Joint lbl_801992E8;
+extern HSD_Joint lbl_80199328;
+extern HSD_Joint lbl_801996C8;
+extern HSD_Joint lbl_80199708;
+extern HSD_Joint lbl_80199748;
 
 /* model 1: six triangles on six joints */
 s16 lbl_80198EC0_pos[11][3] ATTRIBUTE_ALIGN(32) = {
@@ -654,22 +563,22 @@ HSD_DObjDesc lbl_80199178 = {NULL, NULL, &lbl_80198F44, &lbl_80199160};
 u8 lbl_801991A0[32] ATTRIBUTE_ALIGN(32) = {0x90, 0, 3, 8, 3, 9, 3, 10, 3};
 HSD_PObjDesc lbl_801991C0 = {NULL, NULL, lbl_80198F5C, 0x8000, 1, lbl_801991A0, NULL};
 HSD_DObjDesc lbl_801991D8 = {NULL, NULL, &lbl_80198F44, &lbl_801991C0};
-HSD_JObjDesc lbl_801991E8 = {
+HSD_Joint lbl_801991E8 = {
     NULL, 0x10040000, &lbl_80199228, NULL, &lbl_80198FF8, {0, 0, 0}, {1, 1, 1}, {0, 6, 0}, NULL, NULL,
 };
-HSD_JObjDesc lbl_80199228 = {
+HSD_Joint lbl_80199228 = {
     NULL, 0x10040000, &lbl_80199268, NULL, &lbl_80199058, {0, 0, 0}, {1, 1, 1}, {0, -6.25f, 0}, NULL, NULL,
 };
-HSD_JObjDesc lbl_80199268 = {
+HSD_Joint lbl_80199268 = {
     NULL, 0x10040000, &lbl_801992A8, &lbl_801992E8, &lbl_801990B8, {0, 0, 0}, {1, 1, 1}, {4, 2.5f, 0}, NULL, NULL,
 };
-HSD_JObjDesc lbl_801992A8 = {
+HSD_Joint lbl_801992A8 = {
     NULL, 0x40000, NULL, NULL, &lbl_80199118, {0, 0, 0}, {1, 1, 1}, {0, -3.5f, 0}, NULL, NULL,
 };
-HSD_JObjDesc lbl_801992E8 = {
+HSD_Joint lbl_801992E8 = {
     NULL, 0x10040000, &lbl_80199328, NULL, &lbl_80199178, {0, 0, 0}, {1, 1, 1}, {-4, 2.5f, 0}, NULL, NULL,
 };
-HSD_JObjDesc lbl_80199328 = {
+HSD_Joint lbl_80199328 = {
     NULL, 0x40000, NULL, NULL, &lbl_801991D8, {0, 0, 0}, {1, 1, 1}, {0, -3.5f, 0}, NULL, NULL,
 };
 
@@ -703,16 +612,16 @@ HSD_DObjDesc lbl_80199618 = {NULL, NULL, &lbl_80199478, &lbl_80199600};
 u8 lbl_80199640[32] ATTRIBUTE_ALIGN(32) = {0x90, 0, 3, 0, 6, 0, 2, 0, 7, 0, 2, 0, 8, 0, 2};
 HSD_PObjDesc lbl_80199660 = {NULL, NULL, lbl_801994BC, 0x8000, 1, lbl_80199640, NULL};
 HSD_DObjDesc lbl_80199678 = {NULL, NULL, &lbl_801994A4, &lbl_80199660};
-HSD_JObjDesc lbl_80199688 = {
+HSD_Joint lbl_80199688 = {
     NULL, 0x10040000, &lbl_801996C8, NULL, &lbl_80199558, {0, 0, 0}, {1, 1, 1}, {0, 0, 0}, NULL, NULL,
 };
-HSD_JObjDesc lbl_801996C8 = {
+HSD_Joint lbl_801996C8 = {
     NULL, 0x10040000, &lbl_80199708, NULL, &lbl_801995B8, {0, 0, 0}, {1, 1, 1}, {0, -10, 0}, NULL, NULL,
 };
-HSD_JObjDesc lbl_80199708 = {
+HSD_Joint lbl_80199708 = {
     NULL, 0x40000, NULL, &lbl_80199748, &lbl_80199618, {0, -0.0f, -0.523599f}, {1, 1, 1}, {-3.75f, 7.5f, 0}, NULL, NULL,
 };
-HSD_JObjDesc lbl_80199748 = {
+HSD_Joint lbl_80199748 = {
     NULL, 0x40000, NULL, NULL, &lbl_80199678, {-0.0f, -0.0f, 0.523599f}, {1, 1, 1}, {3.75f, 7.5f, 0}, NULL, NULL,
 };
 
@@ -1193,8 +1102,8 @@ void fxViewModelMenu(u8 *arg0) {
 
 extern void fxViewModelUpdate();
 void fxViewModelCreate(s32 arg0, s32 arg1, f32 *arg2) {
-    s32 *h;
-    Obj75D4 *o;
+    Model *h;
+    Model *o;
     s32 i;
     s32 *p;
     s32 j;
@@ -1203,15 +1112,15 @@ void fxViewModelCreate(s32 arg0, s32 arg1, f32 *arg2) {
     h = modelCreate((void *)(arg0 + 0x258), 0, 0);
     if (h == 0) return;
     if (modelAddChildren(h, arg1, 0) == 0) {
-        modelFreeTree((u32)h);
+        modelFreeTree(h);
     }
     for (i = 0; i < arg1; i++) {
-        o = (Obj75D4 *)modelGetChild(h, -1);
+        o = modelGetChild(h, -1);
         o->flags |= 0x20000;
         o->flags &= ~1;
         o->gobj = GObj_Create(0xE, 0xD, 0);
         c = gobjKindJObj;
-        gobjSetObj(o->gobj, c, (void *) o->jobj);
+        gobjSetObj(o->gobj, c, o->jobj);
         GObj_SetupGXLink(o->gobj, fxViewModelDraw, 0xB, 0);
         p = (s32 *)heapAlloc((Blk **) mainHeap, 0x38);
         memset(p, 0, 0x38);
@@ -1220,14 +1129,14 @@ void fxViewModelCreate(s32 arg0, s32 arg1, f32 *arg2) {
         o->flags |= 0x40;
         modelAddAnim(o, 0, 0);
         if (o->count != 0) {
-            o->arr->flags |= 0x1E4;
-            o->arr->flags &= ~0xA;
-            v = (f32 *)((u8 *)o->arr + 0x74);
+            o->joints->flags |= 0x1E4;
+            o->joints->flags &= ~0xA;
+            v = o->joints->mtx[0];
             v[3] = arg2[0];
             v[7] = arg2[1];
             v[11] = arg2[2];
             for (j = 1; j < o->count; j++) {
-                *(u32 *)((u8 *)o->arr + j * 0xB4) |= 6;
+                o->joints[j].flags |= 6;
             }
         }
     }
@@ -1243,7 +1152,7 @@ void fxViewModelUpdate(JointViewer *arg0) {
     u32 *fl = &PAD0.repeat;
     s32 cnt;
     s32 *idx;
-    JointSlot *e;
+    ModelJoint *e;
     f32 *v;
     u32 *w;
     s32 cursor;
@@ -1288,13 +1197,13 @@ void fxViewModelUpdate(JointViewer *arg0) {
         arg0->kind %= 4;
     }
     if (arg0->model->count != 0) {
-        e = &arg0->model->slots[arg0->joint];
+        e = &arg0->model->joints[arg0->joint];
         switch (arg0->kind) {
         case 0:
-            v = e->rot;
+            v = &e->translate.x;
             break;
         case 1:
-            v = e->trans;
+            v = &e->scale.x;
             break;
         case 2:
         case 3:
@@ -1331,9 +1240,9 @@ void fxViewModelUpdate(JointViewer *arg0) {
                     arg0->axis[2] = z;
                 }
                 arg0->axis[3] = v[3];
-                e->axis[0] = arg0->axis[0];
-                e->axis[1] = arg0->axis[1];
-                e->axis[2] = arg0->axis[2];
+                e->quat.x = arg0->axis[0];
+                e->quat.y = arg0->axis[1];
+                e->quat.z = arg0->axis[2];
             case 3:
                 if (*fl & 1) {
                     *(f32 *)((u8 *)v + arg0->cursor * 4 - 8) -= 2.0f;
@@ -1341,10 +1250,10 @@ void fxViewModelUpdate(JointViewer *arg0) {
                 if (*fl & 2) {
                     *(f32 *)((u8 *)v + arg0->cursor * 4 - 8) += 2.0f;
                 }
-                e->quat[0] = 0.017453292f * arg0->rot[0];
-                e->quat[1] = 0.017453292f * arg0->rot[1];
-                e->quat[2] = 0.017453292f * arg0->rot[2];
-                e->quat[3] = 0.017453292f * arg0->rot[3];
+                e->rotate.x = 0.017453292f * arg0->rot[0];
+                e->rotate.y = 0.017453292f * arg0->rot[1];
+                e->rotate.z = 0.017453292f * arg0->rot[2];
+                e->rotateW = 0.017453292f * arg0->rot[3];
                 break;
             }
             if ((*fl & 2) || (*fl & 1)) {
@@ -1364,7 +1273,7 @@ void fxViewModelUpdate(JointViewer *arg0) {
     } else {
         arg0->model->flags |= 0x40;
     }
-    modelUpdate((EOwner *) arg0->model);
+    modelUpdate(arg0->model);
     if (arg0->model->count == 0) {
         dbgMoveTo(0x28, arg0->y + 0x24);
         dbgPrintf("TSR NONE \n");
@@ -1375,21 +1284,21 @@ void fxViewModelUpdate(JointViewer *arg0) {
     dbgMoveTo(0x28, arg0->y + 0x24);
     dbgPrintf("TSR NO    %d \n", arg0->joint);
     dbgPrintf("TSR KIND  %s \n", lbl_8019991C[arg0->kind]);
-    dbgPrintf("   X  %f(%8f) \n", v[0], arg0->axis[0], e->quat[0]);
-    dbgPrintf("   Y  %f(%8f) \n", v[1], arg0->axis[1], e->quat[1]);
-    dbgPrintf("   Z  %f(%8f) \n", v[2], arg0->axis[1], e->quat[2]);
-    dbgPrintf("   W  %f(%8f) \n", v[3], arg0->axis[2], e->quat[3]);
-    w = e->obj;
+    dbgPrintf("   X  %f(%8f) \n", v[0], arg0->axis[0], e->rotate.x);
+    dbgPrintf("   Y  %f(%8f) \n", v[1], arg0->axis[1], e->rotate.y);
+    dbgPrintf("   Z  %f(%8f) \n", v[2], arg0->axis[1], e->rotate.z);
+    dbgPrintf("   W  %f(%8f) \n", v[3], arg0->axis[2], e->rotateW);
+    w = (u32 *) e->jobj;
     cnt = 6;
     dbgPrintf("-- TSR --\n");
     cnt++;
     dbgPrintf("model  %x \n", e->model);
     cnt++;
-    dbgPrintf("jobj   %x \n", e->obj);
+    dbgPrintf("jobj   %x \n", e->jobj);
     cnt++;
     dbgPrintf("joint  %x \n", e->joint);
     cnt++;
-    dbgPrintf("dobj   %x \n", e->link);
+    dbgPrintf("dobj   %x \n", e->dobj);
     cnt++;
     if (w != NULL) {
         dbgPrintf("-- JOBJ -- %x \n", w);
@@ -1413,7 +1322,7 @@ void fxViewModelUpdate(JointViewer *arg0) {
             fxViewEditAObj((void *)w[31], (s32) &arg0->cursor, &cnt);
         }
     }
-    w = e->link;
+    w = (u32 *) e->dobj;
     while (w != NULL) {
         dbgPrintf("-- DOBJ -- \n");
         cnt++;
@@ -1719,7 +1628,7 @@ void fxViewModelDraw(HSD_GObj *gobj, u32 pass) {
 
 extern char lbl_80199908[];
 void fxViewModelFree(s32 *arg0) {
-    modelFreeTree(*arg0);
+    modelFreeTree((Model *) *arg0);
     heapFree((Blk **) mainHeap, (Blk *) ((s32)arg0));
 }
 

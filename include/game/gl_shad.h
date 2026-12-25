@@ -2,20 +2,21 @@
 #define GAME_GL_SHAD_H
 
 #include "common.h"
+#include "auto/text_80010120.h"
 #include "sysdolphin/baselib/lobj.h"
 #include "sysdolphin/baselib/shadow.h"
 
-void modelAddShadow(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
-void modelUpdateShadows(u8 *arg0, s32 arg1);
+void modelAddShadow(Model *model, HSD_LObj *lobj, s32 index, s32 unused3);
+void modelUpdateShadows(Model *model, s32 unused1);
 HSD_LObj *lightGetNth(s32 arg0);
-void modelSetShadowActive(u8 *arg0, s32 arg1);
+void modelSetShadowActive(Model *model, s32 active);
 void shadowSetFrustum(HSD_Shadow *shadow, f32 top, f32 bottom, f32 left, f32 right);
-void modelEnableShadow(char *arg0);
-void modelDisableShadow(char *arg0);
-void modelEnableJointShadow(char *arg0, int arg1);
-void modelDisableJointShadow(char *arg0, int arg1);
-void modelEnablePartShadow(void *arg0, s32 arg1);
-void modelDisablePartShadow(void *arg0, int arg1);
+void modelEnableShadow(Model *model);
+void modelDisableShadow(Model *model);
+void modelEnableJointShadow(Model *model, int index);
+void modelDisableJointShadow(Model *model, int index);
+void modelEnablePartShadow(Model *model, int index);
+void modelDisablePartShadow(Model *model, int index);
 void chrClearState(int *p, s32 unused1);
 void chrRumble(void *arg0, int arg1, int arg2);
 void chrUpdateInputTimers(void *arg0, int unused);

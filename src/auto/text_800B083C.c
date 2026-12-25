@@ -291,8 +291,8 @@ void vecAngleToDirDeg(f32 *out, f32 *in) {
     out[3] = in[3];
 }
 
-s32 jobjGetMtx(s32 arg0) {
-    return arg0 + 0x44;
+MtxPtr jobjGetMtx(HSD_JObj *jobj) {
+    return jobj->mtx;
 }
 
 void fn_800B1104(HSD_GObj *unused0) {

@@ -110,8 +110,8 @@ void chrFree(D8A4_Work *obj) {
     }
     for (i = 0; i < 4; i++) {
         if (obj->parts[i].model != 0) {
-            boneFree((u8 *)obj->parts[i].model);
-            modelFreeTree(obj->parts[i].model);
+            boneFree((Model *) obj->parts[i].model);
+            modelFreeTree((Model *) obj->parts[i].model);
         }
         if (obj->parts[i].formData != 0) {
             heapFree((Blk **) mainHeap, obj->parts[i].formData);

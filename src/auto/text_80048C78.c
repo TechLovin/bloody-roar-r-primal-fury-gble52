@@ -51,7 +51,7 @@ typedef struct {
     s32 timer;
     s32 frame;
     char *owner;
-    ShardModel *model;
+    Model *model;
     s32 unk20;
     u8 node[0x30];
     s32 hitFlags;
@@ -118,13 +118,13 @@ static inline void initShardVel(ShardWork *work, s32 n, s32 type, f32 len) {
 s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type) {
     ShardVec v;
     f32 base[3];
-    ShardPart *part;
-    ShardModel *model;
-    ShardModel *src;
+    ModelJoint *part;
+    Model *model;
+    Model *src;
     ShardWork *work;
     s32 i;
     s32 partNo;
-    u8 *bone;
+    HSD_JObj *bone;
     s32 n;
     ShardEntry *entry;
     f32 len;
@@ -133,7 +133,7 @@ s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type) {
     if (owner->shardModels[param->modelNo] == NULL) {
         return 0;
     }
-    model = (ShardModel *)modelGetChild(owner->shardModels[param->modelNo], -1);
+    model = modelGetChild(owner->shardModels[param->modelNo], -1);
     if (model == NULL) {
         return 0;
     }
@@ -147,7 +147,7 @@ s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type) {
     if (model->gobj == 0) {
         model->gobj = GObj_Create(0x8000, 0x1E, 0x80);
         link = gobjKindJObj;
-        gobjSetObj(model->gobj, link, model->root);
+        gobjSetObj(model->gobj, link, model->jobj);
         GObj_SetupGXLink(model->gobj, modelGXProc, 0x14, 0x80);
         modelSetGObjData((void *)model->gobj, model);
     }
@@ -164,43 +164,43 @@ s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type) {
         src = owner->altModel;
     }
     partNo = param->partNo;
-    HSD_JObjClearFlagsAll(work->model->root, 0x10);
-    work->num = work->model->num;
+    HSD_JObjClearFlagsAll(work->model->jobj, 0x10);
+    work->num = work->model->count;
     colSetLink((F7NodeA *)work->node, (F7ListA *)&btlHitWork[1]);
     colSetUnlink((G16 *) work->node, (O16 *) &btlHitWork[1]);
     work->hitFlags = 0x2004;
     work->hitCount = 0x20;
     work->entries = work->entryBuf;
     colSetEnable((F7Set *) ((s32)work->node), 2);
-    getMtxPos((f32 *)(src->parts[partNo].bone + 0x44), (ShardVec *)&base);
-    PSMTXCopy((f32 (*)[4]) (src->parts[partNo].bone + 0x44), work->model->parts[0].mtx);
-    work->model->parts[0].flags |= 0x1E0;
-    modelUpdate((void *)work->model);
+    getMtxPos(src->joints[partNo].jobj->mtx[0], (ShardVec *)&base);
+    PSMTXCopy(src->joints[partNo].jobj->mtx, work->model->joints[0].mtx);
+    work->model->joints[0].flags |= 0x1E0;
+    modelUpdate(work->model);
     n = 0;
     for (i = 1; i < work->num; i++) {
-        part = &work->model->parts[i];
-        bone = part->bone;
+        part = &work->model->joints[i];
+        bone = part->jobj;
         if (bone != NULL) {
-            HSD_JObjClearFlags((HSD_JObj *) bone, 0x10);
+            HSD_JObjClearFlags(bone, 0x10);
             part->flags |= 4;
-            part->pos.x = 0.0f;
-            part->pos.y = 0.0f;
-            part->pos.z = 0.0f;
-            part->rot.x = 0.0f;
-            part->rot.y = 0.0f;
-            part->rot.z = 0.0f;
+            part->translate.x = 0.0f;
+            part->translate.y = 0.0f;
+            part->translate.z = 0.0f;
+            part->rotate.x = 0.0f;
+            part->rotate.y = 0.0f;
+            part->rotate.z = 0.0f;
             work->bounces[n] = 0;
             entry = &work->entries[n];
             entry->flags = 4;
             entry->flags |= 0x800;
-            if (bone + 0x44 != 0) {
-                entry->mtx = bone + 0x44;
+            if (bone->mtx != NULL) {
+                entry->mtx = (u8 *) bone->mtx;
             }
             entry->x = 0.0f;
             entry->y = 0.0f;
             entry->z = 0.0f;
             entry->w = 4.0f;
-            getMtxPos((f32 *)(bone + 0x44), &v);
+            getMtxPos(bone->mtx[0], &v);
             subVec(&v, (ShardVec *)&base);
             len = getVecLength(&v);
             work->vel[n].x = 0.0f;
@@ -221,7 +221,7 @@ s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type) {
             n++;
         }
     }
-    modelUpdate((void *)work->model);
+    modelUpdate(work->model);
     return 0;
 }
 
@@ -262,11 +262,11 @@ s32 shardTask(ShardWork *work, u32 arg1) {
     f32 mtx[3][4];
     ShardVec push;
     ShardVec dir;
-    u8 *first;
-    ShardPart *part;
+    HSD_JObj *first;
+    ModelJoint *part;
     s32 i;
     s32 n;
-    u8 *bone;
+    HSD_JObj *bone;
     u32 flags;
 
     if (arg1 != 0) {
@@ -294,7 +294,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                 work->state = 0xF0;
             }
             n = 0;
-            first = work->model->parts[0].bone;
+            first = work->model->joints[0].jobj;
             if (first == NULL) {
                 break;
             }
@@ -302,10 +302,10 @@ s32 shardTask(ShardWork *work, u32 arg1) {
             game = (ShardGame *)&sysWork;
             for (i = 1; i < work->num; i++) {
                 flags = 0;
-                part = &work->model->parts[i];
-                bone = part->bone;
+                part = &work->model->joints[i];
+                bone = part->jobj;
                 if (bone != NULL) {
-                    HSD_JObjClearFlags((HSD_JObj *) bone, 0x10);
+                    HSD_JObjClearFlags(bone, 0x10);
                     if (work->frame > 2 && colTestShape((char *)work->node, n, 4, 0, (LstHead *)&btlHitWork[1]) != NULL) {
                         ShardHit *hit;
                         ShardEntry *entry;
@@ -320,14 +320,14 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                         }
                         if (!isLandingHit(flags)) {
                             colSumPush((LstHead *)&btlHitWork[1]);
-                            PSMTXInverse((f32 (*)[4]) (first + 0x44), mtx);
+                            PSMTXInverse(first->mtx, mtx);
                             normalizeVec(&dir, (ShardVec *)((u8 *)&sysWork + 0xF60));
                             PSMTXMultVecSR(mtx, (Vec *) ((u8 *)&sysWork + 0xF60), (Vec *) &push);
                             PSMTXMultVecSR(mtx, (Vec *) &dir, (Vec *) &dir);
                             vecBounce(&work->vel[n].x, &dir.x, 0.2f);
-                            part->pos.x += push.x;
-                            part->pos.y += push.y;
-                            part->pos.z += push.z;
+                            part->translate.x += push.x;
+                            part->translate.y += push.y;
+                            part->translate.z += push.z;
                             if (dir.y > 0.8f) {
                                 if ((n == 1 || n == 4) && work->bounces[n] < 4) {
                                     stagePlayWallSound((void *) work->unk20, 3);
@@ -340,14 +340,14 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                             char *e;
                             work->bounces[n] = 0x3E8;
                             e = psStartGenerator(0, 0, 0xE);
-                            *(f32 *)(e + 0x24) = *(f32 *)(bone + 0x50);
-                            *(f32 *)(e + 0x28) = *(f32 *)(bone + 0x60);
-                            *(f32 *)(e + 0x2C) = *(f32 *)(bone + 0x70);
+                            *(f32 *)(e + 0x24) = bone->mtx[0][3];
+                            *(f32 *)(e + 0x28) = bone->mtx[1][3];
+                            *(f32 *)(e + 0x2C) = bone->mtx[2][3];
                             *(f32 *)(e + 8) = -6.0f;
                             psSetUserFunc((void *) ((s32)e), parUserFuncs[1]);
                             game->msgTarget = 0;
                             game->msg = 0x16;
-                            game->unk864 = bone + 0x44;
+                            game->unk864 = (u8 *) bone->mtx;
                             game->msgArg1 = 3;
                             game->msgArgF2 = 1.4f;
                             taskSendList(0x10, 0x800, 1);
@@ -358,21 +358,21 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                     }
                     if (work->bounces[n] > 4) {
                         if (work->bounces[n] >= 8) {
-                            HSD_JObjSetFlags((HSD_JObj *) bone, 0x10);
+                            HSD_JObjSetFlags(bone, 0x10);
                             if (work->timer > 0x3C) {
                                 work->timer = 0x3C;
                             }
                         } else if (work->frame & 1) {
-                            HSD_JObjSetFlags((HSD_JObj *) bone, 0x10);
+                            HSD_JObjSetFlags(bone, 0x10);
                         }
                     }
                     if (work->bounces[n] < 0x3E8) {
-                        part->rot.x += 0.017453292f * work->rotX[n];
-                        part->rot.z += 0.017453292f * work->rotZ[n];
+                        part->rotate.x += 0.017453292f * work->rotX[n];
+                        part->rotate.z += 0.017453292f * work->rotZ[n];
                         work->vel[n].y += work->gravity[n];
-                        part->pos.x += work->vel[n].x;
-                        part->pos.y += work->vel[n].y;
-                        part->pos.z += work->vel[n].z;
+                        part->translate.x += work->vel[n].x;
+                        part->translate.y += work->vel[n].y;
+                        part->translate.z += work->vel[n].z;
                         work->vel[n].x *= 0.99f;
                         work->vel[n].y *= 0.99f;
                         work->vel[n].z *= 0.99f;
@@ -383,11 +383,11 @@ s32 shardTask(ShardWork *work, u32 arg1) {
             }
             work->frame++;
         }
-        modelUpdate((EOwner *) work->model);
+        modelUpdate(work->model);
         break;
     case 0xF0:
         if (work->model != NULL) {
-            HSD_JObjSetFlagsAll(work->model->root, 0x10);
+            HSD_JObjSetFlagsAll(work->model->jobj, 0x10);
             work->model->flags &= ~0x20000;
         }
         work->state = 0xF1;
@@ -402,20 +402,20 @@ s32 shardTask(ShardWork *work, u32 arg1) {
 s32 shardReset(ShardWork *work, s32 hide) {
     s32 i;
     for (i = 1; i < work->num; i++) {
-        ShardPart *part = &work->model->parts[i];
-        u8 *bone = part->bone;
+        ModelJoint *part = &work->model->joints[i];
+        HSD_JObj *bone = part->jobj;
         if (bone != NULL) {
             if (hide != 0) {
-                HSD_JObjSetFlags((HSD_JObj *) bone, 0x10);
+                HSD_JObjSetFlags(bone, 0x10);
             } else {
-                HSD_JObjClearFlags((HSD_JObj *) bone, 0x10);
+                HSD_JObjClearFlags(bone, 0x10);
             }
-            part->pos.x = 0.0f;
-            part->pos.y = 0.0f;
-            part->pos.z = 0.0f;
-            part->rot.x = 0.0f;
-            part->rot.y = 0.0f;
-            part->rot.z = 0.0f;
+            part->translate.x = 0.0f;
+            part->translate.y = 0.0f;
+            part->translate.z = 0.0f;
+            part->rotate.x = 0.0f;
+            part->rotate.y = 0.0f;
+            part->rotate.z = 0.0f;
             part->flags |= 0x1C0;
         }
     }
@@ -433,15 +433,6 @@ typedef struct {
     u8 pad30[0x10];
 } Entry498EC;
 typedef struct {
-    u32 flags;
-    Vec498EC pos;
-    u8 pad10[0x24];
-    Vec498EC rot;
-    u8 pad40[0x68];
-    u8 *bone;
-    u8 padAC[8];
-} Part498EC;
-typedef struct {
     s32 unk0;
     s32 unk4;
     s32 flags;
@@ -449,7 +440,7 @@ typedef struct {
     s32 timer;
     s32 frame;
     char *owner;
-    s32 *model;
+    Model *model;
     s32 unk20;
     u8 node[0x30];
     s32 hitFlags;
@@ -471,14 +462,14 @@ static inline f32 absf(f32 x) {
 }
 
 extern s32 stageBreakTask();
-s32 stageBreakCreate(char *arg0, s32 *arg1, f32 *arg2) {
+s32 stageBreakCreate(char *arg0, Model *model, f32 *arg2) {
     Fx498EC *work;
     s32 i;
     s32 n;
     void *t = taskFind((u32)stageBreakTask);
 
     if (t != NULL) {
-        **(s32 **)((char *)t + 0x18) &= ~0x100;
+        (*(Model **)((char *)t + 0x18))->flags &= ~0x100;
         *(s32 *)((char *)t + 0x10) = 0x1E0;
         return -1;
     }
@@ -492,9 +483,9 @@ s32 stageBreakCreate(char *arg0, s32 *arg1, f32 *arg2) {
     work->frame = 0;
     work->timer = 0x1E0;
     work->owner = arg0;
-    work->model = arg1;
-    *arg1 |= 0x20;
-    work->num = *(s32 *)((char *)work->model + 0x34);
+    work->model = model;
+    model->flags |= 0x20;
+    work->num = work->model->count;
     colSetLink((F7NodeA *)work->node, (F7ListA *)&btlHitWork[1]);
     colSetUnlink((G16 *) work->node, (O16 *) &btlHitWork[1]);
     work->hitFlags = 0x2004;
@@ -502,10 +493,10 @@ s32 stageBreakCreate(char *arg0, s32 *arg1, f32 *arg2) {
     work->entries = work->entryBuf;
     colSetEnable((F7Set *) ((s32)work->node), 2);
     shardReset((void *)work, 0);
-    modelUpdate((void *)work->model);
+    modelUpdate(work->model);
     for (i = 1; i < work->num; i++) {
-        Part498EC *part = (Part498EC *)(*(char **)((char *)work->model + 0x38) + i * 0xB4);
-        u8 *bone = part->bone;
+        ModelJoint *part = &work->model->joints[i];
+        HSD_JObj *bone = part->jobj;
         if (bone != NULL) {
             Entry498EC *entry;
             Vec498EC v;
@@ -516,16 +507,16 @@ s32 stageBreakCreate(char *arg0, s32 *arg1, f32 *arg2) {
             entry = &work->entries[n];
             entry->flags = 4;
             entry->flags |= 0x800;
-            if (bone + 0x44 != 0) {
-                entry->mtx = bone + 0x44;
+            if (bone->mtx != NULL) {
+                entry->mtx = (u8 *) bone->mtx;
             }
             entry->x = 0.0f;
             entry->y = 0.0f;
             entry->z = 0.0f;
             entry->w = 2.0f;
-            v.x = *(f32 *)(bone + 0x50);
-            v.y = *(f32 *)(bone + 0x60);
-            v.z = *(f32 *)(bone + 0x70);
+            v.x = bone->mtx[0][3];
+            v.y = bone->mtx[1][3];
+            v.z = bone->mtx[2][3];
             v.x -= arg2[0];
             v.y -= arg2[1];
             v.z -= arg2[2];
@@ -542,12 +533,12 @@ s32 stageBreakCreate(char *arg0, s32 *arg1, f32 *arg2) {
             }
             work->vel[n].y = 0.0125 * len;
             work->gravity[n] = -0.1f;
-            part->pos.x = 0.0f;
-            part->pos.y = 0.0f;
-            part->pos.z = 0.0f;
-            part->rot.x = 0.0f;
-            part->rot.y = 0.0f;
-            part->rot.z = 0.0f;
+            part->translate.x = 0.0f;
+            part->translate.y = 0.0f;
+            part->translate.z = 0.0f;
+            part->rotate.x = 0.0f;
+            part->rotate.y = 0.0f;
+            part->rotate.z = 0.0f;
             work->rotX[n] = 0.1f + (1.9f * (f32)(s32)HSD_Rand()) / 65536.0f;
             work->rotZ[n] = 0.1f + (1.9f * (f32)(s32)HSD_Rand()) / 65536.0f;
             if (HSD_Rand() & 1) {
@@ -560,16 +551,16 @@ s32 stageBreakCreate(char *arg0, s32 *arg1, f32 *arg2) {
             n++;
         }
     }
-    modelUpdate((void *)work->model);
+    modelUpdate(work->model);
     return 0;
 }
 
 s32 stageBreakTask(ShardWork *work, u32 arg1) {
-    ShardPart *part;
+    ModelJoint *part;
     s32 active;
     s32 i;
     s32 n;
-    u8 *bone;
+    HSD_JObj *bone;
 
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -578,7 +569,7 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
         }
         if ((arg1 & 0x800) && sysWork.msg == 0x3E9) {
             shardReset((void *)work, 0);
-            modelUpdate((void *)work->model);
+            modelUpdate(work->model);
             work->state = 0xF0;
             return 1;
         }
@@ -593,7 +584,7 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
             work->timer--;
             if (work->timer <= 0) {
                 shardReset((void *)work, 1);
-                modelUpdate((void *)work->model);
+                modelUpdate(work->model);
                 *(u32 *)work->owner |= 0x100;
                 work->state = 0xF0;
                 break;
@@ -606,10 +597,10 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
             active = 0;
             n = 0;
             for (i = 1; i < work->num; i++) {
-                part = &work->model->parts[i];
-                bone = part->bone;
+                part = &work->model->joints[i];
+                bone = part->jobj;
                 if (bone != NULL) {
-                    HSD_JObjClearFlags((HSD_JObj *) bone, 0x10);
+                    HSD_JObjClearFlags(bone, 0x10);
                     if (*(u32 *)work->owner & 0x10) {
                         if (work->frame > 30) {
                             if (colTestShape((char *)work->node, n, 4, 0, (LstHead *)&btlHitWork[1]) != NULL) {
@@ -621,7 +612,7 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
                                     active = 1;
                                 }
                                 colSumPush((LstHead *)&btlHitWork[1]);
-                                addVec(&part->pos, (ShardVec *)((u8 *)&sysWork + 0xF60));
+                                addVec((ShardVec *) &part->translate, (ShardVec *)((u8 *)&sysWork + 0xF60));
                                 work->vel[n].y = 0.6f * -work->vel[n].y;
                                 work->rotX[n] = -work->rotX[n];
                                 work->rotZ[n] = -work->rotZ[n];
@@ -635,22 +626,22 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
                             active = 1;
                         }
                         if (work->bounces[n] != 0 && (work->frame & 1)) {
-                            HSD_JObjSetFlags((HSD_JObj *) bone, 0x10);
+                            HSD_JObjSetFlags(bone, 0x10);
                         }
-                        part->rot.x += 0.017453292f * work->rotX[n];
-                        part->rot.z += 0.017453292f * work->rotZ[n];
+                        part->rotate.x += 0.017453292f * work->rotX[n];
+                        part->rotate.z += 0.017453292f * work->rotZ[n];
                         work->vel[n].y += work->gravity[n];
-                        part->pos.x += work->vel[n].x;
-                        part->pos.y += work->vel[n].y;
-                        part->pos.z += work->vel[n].z;
+                        part->translate.x += work->vel[n].x;
+                        part->translate.y += work->vel[n].y;
+                        part->translate.z += work->vel[n].z;
                     } else {
                         active = 1;
-                        part->rot.x += 0.017453292f * (work->rotX[n] / 4.0f);
-                        part->rot.z += 0.017453292f * (work->rotZ[n] / 4.0f);
-                        if (absf(part->rot.x) > 0.017453292f) {
+                        part->rotate.x += 0.017453292f * (work->rotX[n] / 4.0f);
+                        part->rotate.z += 0.017453292f * (work->rotZ[n] / 4.0f);
+                        if (absf(part->rotate.x) > 0.017453292f) {
                             work->rotX[n] = -work->rotX[n];
                         }
-                        if (absf(part->rot.z) > 0.017453292f) {
+                        if (absf(part->rotate.z) > 0.017453292f) {
                             work->rotZ[n] = -work->rotZ[n];
                         }
                     }
@@ -667,7 +658,7 @@ s32 stageBreakTask(ShardWork *work, u32 arg1) {
                 work->frame++;
             }
         }
-        modelUpdate((void *)work->model);
+        modelUpdate(work->model);
         break;
     case 0xF0:
         sysWork.msgArg0 = 9;

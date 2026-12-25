@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "auto/text_80010120.h"
 
 typedef struct FxScript {
     s32 regs[16];
@@ -17,8 +18,7 @@ typedef struct FxScript {
     s32 wait;
     u32 *handler;
 } FxScript;
-typedef struct FxLink { u8 pad00[0x2C]; HSD_GObj *gobj; } FxLink;
-typedef struct FxModel { s32 flags; FxLink *link; s32 tree; s32 unkC; } FxModel;
+typedef struct FxModel { s32 flags; Model *model; Model *source; s32 unkC; } FxModel;
 typedef struct FxList { s32 unk0; struct FxList *next; struct FxList *prev; } FxList;
 typedef struct FxOwner {
     s32 flags;

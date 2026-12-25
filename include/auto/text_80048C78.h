@@ -3,36 +3,18 @@
 
 #include "common.h"
 #include "sysdolphin/baselib/gobj.h"
+#include "auto/text_80010120.h"
 
 typedef struct {
     f32 x, y, z;
 } ShardVec;
 typedef struct {
-    u32 flags;
-    ShardVec pos;
-    u8 pad10[0x24];
-    ShardVec rot;
-    u8 pad40[0x34];
-    f32 mtx[3][4];
-    u8 padA4[4];
-    u8 *bone;
-    u8 padAC[8];
-} ShardPart;
-typedef struct {
-    u32 flags;
-    u8 pad4[0x28];
-    HSD_GObj *gobj;
-    void *root;
-    s32 num;
-    ShardPart *parts;
-} ShardModel;
-typedef struct {
     u8 pad0[0x18];
-    ShardModel *model;
+    Model *model;
     u8 pad1C[4];
-    ShardModel *altModel;
+    Model *altModel;
     u8 pad24[4];
-    s32 *shardModels[14];
+    Model *shardModels[14];
     s32 shardCount;
 } ShardOwner;
 typedef struct {
@@ -44,6 +26,6 @@ typedef struct {
 } ShardParam;
 
 s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type);
-s32 stageBreakCreate(char *arg0, s32 *arg1, f32 *arg2);
+s32 stageBreakCreate(char *arg0, Model *model, f32 *arg2);
 
 #endif
