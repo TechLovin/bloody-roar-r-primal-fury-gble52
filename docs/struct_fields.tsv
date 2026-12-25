@@ -1330,17 +1330,26 @@ selectLoader	14	chr	unk_14	per player: character of the preview, passed to chrCr
 selectLoader	24	color	unk_24	per player: costume of the preview, passed to chrCreate
 selectLoader	44	step	unk_44	per player: loading step, dbgSelectPreviewTask switches on it
 selectLoader	64	script	unk_64	per player: result of chrCreate
-selectView	34	msg	unk_34	set to the message number before taskSendAll(0x100)
-selectView	38	msgArg	unk_38	argument of the message, the player
+selectView	0	icons	left/right/icons	selectInitSprites: the ring of 19 characters on each side
+selectView	98	random	leftRandom/rightRandom/random	selectInitSprites and selectMoveLeft: sprites of the random entry
+selectView	BC	name	name	character's name on each side
+selectView	C4	picks	leftPick/rightPick/s0/s1	portraits of the chosen characters, indexed by memberCount
+selectView	F0	stagePics	unkF0	selectSlideStage slides 1 and 2 in and out with the picture of the stage
+selectView	110	label	label	names of the option rows, selectSetOptions
+selectView	128	gauge	gauge	the two halves of the handicap bar, selectSetOptions
+selectView	130	arrow	arrow	selectMoveOption puts them on the row of the cursor
+selectView	138	sameMark	f138/f13C/unk138	selectMarkSame shows it when the other side has the same character and costume
+selectView	140	stageName	unk140	text is set from the table of stage names
+selectView	144	deciderName	-	text is set from a table by SelectWork.decider
 selectView	148	flags	f148/unk148	bits: 0x400 and 0x800 the left and right preview is loading
-selectView	154	leftPlayer	f154/unk154	selectPlayer: the player shown on the left
-selectView	158	rightPlayer	f158/unk158	selectPlayer: the player shown on the right
-selectView	15C	previewWait0	unk15C	frames until selectPreviewTask loads the character of player 0
-selectView	160	previewWait1	unk160	frames until selectPreviewTask loads the character of player 1
-selectView	164	leftWait	unk164	selectPlayer: frames the left player must wait
-selectView	168	rightWait	unk168	selectPlayer: frames the right player must wait
-selectView	16C	leftMoveWait	unk16C	selectPlayer: frames until the left cursor moves again
-selectView	170	rightMoveWait	unk170	selectPlayer: frames until the right cursor moves again
+selectView	14C	option	cursor	row of the options, 0 to 4; selectUpdateOptions moves it
+selectView	150	fightNo	-	selectClearWork copies gameWork.fightNo
+selectView	154	players	leftPlayer/rightPlayer/slots	player shown on the left and on the right
+selectView	15C	previewWait	previewWait0/previewWait1	frames until selectPreviewTask loads the character
+selectView	164	wait	leftWait/rightWait/unk164	selectPlayer: frames the player must wait; the left one also delays the options
+selectView	16C	moveWait	leftMoveWait/rightMoveWait	selectPlayer: frames until the cursor moves again
+selectView	174	hiddenState	-	selectAnimHidden: fade out, change, fade in, wait
+selectView	17C	hiddenIcon	-	selectAnimHidden: which locked character the last icon shows
 selectWork	0	workFlags	unk0	bits: 8 no voice, 0x10 started, 0x20 preview loading
 selectWork	8	state	unk8	dbgSelectUpdate switches on it: characters, stage, done
 selectWork	10	busyCount	unk10	dbgSelectPlayer counts the players still choosing; 0 goes on
@@ -1349,6 +1358,7 @@ selectWork	18	chars	unk18/unk_18	table searched by SelectFindChara
 selectWork	1C	stageCount	unk1C	the stage cursor wraps at it
 selectWork	20	charCount	unk20	the character cursor wraps at it
 selectWork	24	stage	f24/unk24	cursor, from SelectFindStage
+selectWork	28	stageDecided	unk28	selectDecideStage and dbgSelectDecideStage add 1 when the stage is chosen
 selectWork	34	decider	f34/unk34	first player who decided; chooses the stage and the computer's character
 selectWork	38	playerFlags	f38/unk_38	per player: 1 human, 0x10 team, 0x20 a button is held
 selectWork	48	decided	unk48/unk_48	per player: -1 not taking part, 0 choosing, 1 decided

@@ -53,28 +53,6 @@ typedef struct BRCtx {
     s32 pad;
     s16 action, allDisplay, block, inputDisplay, quickRecovery, airRecovery, counterHit, beastorize, evadeThrows, risingAttack, gaugeRecovery;
 } BRCtx;
-typedef struct SelectSource {
-    u8 pad_0[0x18];
-    u32 *chars;
-    u8 pad_1C[0x1C];
-    s32 playerFlags[4];
-    s32 decided[4];
-    s32 cursor[4];
-    s32 color[4];
-} SelectSource;
-typedef struct SelectLoader {
-    s32 flags;
-    s32 unk_4;
-    s32 state;
-    SelectSource *source;
-    s32 unk_10;
-    s32 chr[4];
-    s32 color[4];
-    s32 unk_34[4];
-    s32 step[4];
-    s32 unk_54[4];
-    s32 script[4];
-} SelectLoader;
 typedef struct Fn8004BEF4Obj { s32 state; s32 unk4; s32 timer; u8 *unkC; } Fn8004BEF4Obj;
 typedef struct {
     char gpr;
@@ -1985,7 +1963,7 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
     return 0;
 }
 
-static inline s32 SelectFindStage(Fn50F90Obj *obj, s32 id) {
+static inline s32 SelectFindStage(SelectWork *obj, s32 id) {
     s32 i;
     for (i = 0; i < 11; i++) {
         if (id != (obj->stages[i] & 0xFF)) continue;
@@ -1994,7 +1972,7 @@ static inline s32 SelectFindStage(Fn50F90Obj *obj, s32 id) {
     return 0;
 }
 
-static inline s32 SelectFindChara(Fn50F90Obj *obj, s32 id) {
+static inline s32 SelectFindChara(SelectWork *obj, s32 id) {
     s32 i;
     for (i = 0; i < 18; i++) {
         s32 entry = obj->chars[i];
@@ -2010,7 +1988,7 @@ static s32 dbgSelectColors[4];
 static s32 dbgSelectMembers[4][9];
 static s32 dbgSelectMemberColors[4][9];
 
-s32 dbgSelectInit(Fn50F90Obj *obj) {
+s32 dbgSelectInit(SelectWork *obj) {
     extern u8 lbl_80180214[];
     int i;
     int j;
@@ -2040,10 +2018,10 @@ s32 dbgSelectInit(Fn50F90Obj *obj) {
     obj->stageCount = 11;
     obj->charCount = 18;
     obj->stage = SelectFindStage(obj, dbgSelectStage);
-    obj->unk28 = 0;
+    obj->stageDecided = 0;
     obj->decider = -1;
     for (i = 0; i < gameWork.playerMax; i++) {
-        obj->flags[i] = 0;
+        obj->playerFlags[i] = 0;
         obj->decided[i] = -1;
         if (!(gameWork.players[i].flags & 1)) continue;
         for (j = 0; j < 9; j++) {
@@ -2052,7 +2030,7 @@ s32 dbgSelectInit(Fn50F90Obj *obj) {
             obj->memberColors[i][j] = -1;
         }
         if (gameWork.players[i].state == 2) {
-            obj->flags[i] = 1;
+            obj->playerFlags[i] = 1;
             obj->decided[i] = 0;
             obj->cursor[i] = SelectFindChara(obj, dbgSelectChrs[i]);
             obj->color[i] = dbgSelectColors[i];
@@ -2061,22 +2039,22 @@ s32 dbgSelectInit(Fn50F90Obj *obj) {
                 obj->decider = i;
             }
             if (gameWork.mode == 8) {
-                obj->flags[i] = 0x10;
+                obj->playerFlags[i] = 0x10;
                 obj->cursor[i] = SelectFindChara(obj, dbgSelectMembers[i][0]);
                 obj->color[i] = dbgSelectMemberColors[i][0];
             }
         } else {
-            obj->flags[i] = 2;
+            obj->playerFlags[i] = 2;
             obj->decided[i] = -1;
             obj->cursor[i] = SelectFindChara(obj, gameWork.cpuChr);
             obj->color[i] = gameWork.cpuColor;
             if (gameWork.mode == 4) {
-                obj->flags[i] = 4;
+                obj->playerFlags[i] = 4;
                 obj->cursor[i] = SelectFindChara(obj, dbgSelectChrs[i]);
                 obj->color[i] = dbgSelectColors[i];
             }
             if (gameWork.mode == 7) {
-                obj->flags[i] = 8;
+                obj->playerFlags[i] = 8;
                 obj->cursor[i] = SelectFindChara(obj, dbgSelectChrs[i]);
                 obj->color[i] = dbgSelectColors[i];
             }
@@ -2116,7 +2094,7 @@ s32 dbgSelectHasStage(void) {
     }
 }
 
-void dbgSelectFixColors(Fn50F90Obj *obj) {
+void dbgSelectFixColors(SelectWork *obj) {
     s32 flags;
     s32 count;
     s32 i;
@@ -2124,11 +2102,11 @@ void dbgSelectFixColors(Fn50F90Obj *obj) {
 
     count = gameWork.playerMax;
     for (i = 0; i < count; i++) {
-        flags = obj->flags[i];
+        flags = obj->playerFlags[i];
         if (flags != 0 && obj->decided[i] < 0) {
             if (flags & 2) {
                 for (j = 0; j < count; j++) {
-                    if (obj->flags[j] != 0 && obj->decided[j] > 0
+                    if (obj->playerFlags[j] != 0 && obj->decided[j] > 0
                         && (obj->chars[obj->cursor[j]] & 0xFF) == (obj->chars[obj->cursor[i]] & 0xFF)
                         && obj->color[j] == obj->color[i]) {
                         if (obj->color[i] == 0) {
@@ -2158,7 +2136,7 @@ void dbgSelectFixColors(Fn50F90Obj *obj) {
     }
 }
 
-static inline s32 SelectIsTaken(Fn50F90Obj *obj, s32 idx, s32 cursor) {
+static inline s32 SelectIsTaken(SelectWork *obj, s32 idx, s32 cursor) {
     s32 i;
     for (i = 0; i < obj->memberCount[idx]; i++) {
         if (obj->members[idx][i] == cursor) {
@@ -2168,7 +2146,7 @@ static inline s32 SelectIsTaken(Fn50F90Obj *obj, s32 idx, s32 cursor) {
     return 0;
 }
 
-static inline s32 SelectFindCursor(Fn50F90Obj *obj, s32 id) {
+static inline s32 SelectFindCursor(SelectWork *obj, s32 id) {
     s32 i;
     for (i = 0; i < 18; i++) {
         if (id == (obj->chars[i] & 0xFF)) {
@@ -2178,7 +2156,7 @@ static inline s32 SelectFindCursor(Fn50F90Obj *obj, s32 id) {
     return 0;
 }
 
-s32 dbgSelectDecide(Fn50F90Obj *obj, s32 idx, s32 color) {
+s32 dbgSelectDecide(SelectWork *obj, s32 idx, s32 color) {
     extern u16 HSD_Rand();
     s32 id = -1;
     s32 i, cnt, target;
@@ -2188,7 +2166,7 @@ s32 dbgSelectDecide(Fn50F90Obj *obj, s32 idx, s32 color) {
         sndRequest(0x300, 3, 0x7F00, 0);
         return 0;
     }
-    if (obj->flags[idx] & 0x10) {
+    if (obj->playerFlags[idx] & 0x10) {
         if (SelectIsTaken(obj, idx, obj->cursor[idx])) {
             sndRequest(0x300, 3, 0x7F00, 0);
             return 0;
@@ -2220,7 +2198,7 @@ s32 dbgSelectDecide(Fn50F90Obj *obj, s32 idx, s32 color) {
     if (id < 0) {
         id = obj->chars[obj->cursor[idx]] & 0xFF;
     }
-    if (obj->flags[idx] & 0x10) {
+    if (obj->playerFlags[idx] & 0x10) {
         dbgSelectMembers[idx][obj->memberCount[idx]] = id;
         chr = obj->chars[obj->cursor[idx]] & 0xFF;
         obj->members[idx][obj->memberCount[idx]] = chr;
@@ -2244,7 +2222,7 @@ s32 dbgSelectDecide(Fn50F90Obj *obj, s32 idx, s32 color) {
     dbgSelectChrs[idx] = id;
     chr = obj->chars[obj->cursor[idx]] & 0xFF;
     for (i = 0; i < gameWork.playerMax; i++) {
-        if (obj->flags[i] != 0 && obj->decided[i] > 0 && chr == (obj->chars[obj->cursor[i]] & 0xFF) && obj->color[i] == color) {
+        if (obj->playerFlags[i] != 0 && obj->decided[i] > 0 && chr == (obj->chars[obj->cursor[i]] & 0xFF) && obj->color[i] == color) {
             if (color == 0) {
                 color++;
             } else {
@@ -2258,7 +2236,7 @@ s32 dbgSelectDecide(Fn50F90Obj *obj, s32 idx, s32 color) {
     }
     obj->color[idx] = color;
     obj->decided[idx] = 1;
-    if (obj->flags[idx] & 4) {
+    if (obj->playerFlags[idx] & 4) {
         gameWork.cpuChr = chr;
         gameWork.cpuColor = color;
     } else {
@@ -2270,12 +2248,12 @@ s32 dbgSelectDecide(Fn50F90Obj *obj, s32 idx, s32 color) {
     return 1;
 }
 
-s32 dbgSelectPlayer(Fn50F90Obj *obj, s32 idx, s32 unused) {
+s32 dbgSelectPlayer(SelectWork *obj, s32 idx, s32 unused) {
     s32 i = idx;
-    if ((s32)obj->flags[idx] == 0) {
+    if ((s32)obj->playerFlags[idx] == 0) {
         return -1;
     }
-    obj->flags[idx] &= ~0x20;
+    obj->playerFlags[idx] &= ~0x20;
     if (obj->decided[idx] < 0) {
         obj->busyCount++;
         return 0;
@@ -2283,7 +2261,7 @@ s32 dbgSelectPlayer(Fn50F90Obj *obj, s32 idx, s32 unused) {
     if (obj->decided[idx] != 0) {
         return 0;
     }
-    if (obj->flags[idx] & 0xC) {
+    if (obj->playerFlags[idx] & 0xC) {
         i = obj->decider;
     }
     if (padStates[i].repeat & 0x10008) {
@@ -2307,28 +2285,28 @@ s32 dbgSelectPlayer(Fn50F90Obj *obj, s32 idx, s32 unused) {
         return 1;
     }
     if (padStates[i].held & 0xF000F) {
-        obj->flags[idx] |= 0x20;
+        obj->playerFlags[idx] |= 0x20;
     }
     obj->busyCount++;
     return 0;
 }
 
-s32 dbgSelectDecideStage(s32 *arg0) {
+s32 dbgSelectDecideStage(SelectWork *obj) {
     extern u16 HSD_Rand();
     s32 n;
-    u32 *tbl;
+    s32 *tbl;
     s32 i, cnt, target;
     u32 v;
-    if (((u32 *)arg0[5])[arg0[9]] & 0x1000) {
+    if (obj->stages[obj->stage] & 0x1000) {
         sndRequest(0x300, 3, 0x7F00, 0);
         return 0;
     }
     dbgSelectStage = -1;
-    if ((u8)((u32 *)arg0[5])[arg0[9]] == 0) {
-        target = ((arg0[7] - 1) * (s32)HSD_Rand()) / 65536;
+    if ((u8)obj->stages[obj->stage] == 0) {
+        target = ((obj->stageCount - 1) * (s32)HSD_Rand()) / 65536;
         dbgSelectStage = 0;
-        n = arg0[7];
-        tbl = (u32 *)arg0[5];
+        n = obj->stageCount;
+        tbl = obj->stages;
         cnt = 0;
         i = 0;
         for (;;) {
@@ -2336,7 +2314,7 @@ s32 dbgSelectDecideStage(s32 *arg0) {
             v = tbl[i];
             if ((u8)v != 0 && !(v & 0x1000)) {
                 if (cnt == target) {
-                    arg0[9] = i;
+                    obj->stage = i;
                     break;
                 }
                 cnt++;
@@ -2344,34 +2322,34 @@ s32 dbgSelectDecideStage(s32 *arg0) {
             i++;
         }
     }
-    gameWork.stage = (u8)((u32 *)arg0[5])[arg0[9]];
+    gameWork.stage = (u8)obj->stages[obj->stage];
     if (dbgSelectStage < 0) {
         dbgSelectStage = gameWork.stage;
     }
     sndRequest(0x300, 1, 0x7F00, 0);
-    arg0[10] = arg0[10] + 1;
+    obj->stageDecided = obj->stageDecided + 1;
     return 1;
 }
 
-static inline s32 checkCancel_800512BC(s32 *arg0) {
-    arg0[0] &= ~1;
+static inline s32 checkCancel_800512BC(SelectWork *obj) {
+    obj->workFlags &= ~1;
     if (gameWork.mode == 2 && gameWork.fightNo != 0) {
         return 0;
     }
-    arg0[0] |= 1;
+    obj->workFlags |= 1;
     if (padAll.pressed & 0x10) {
         sndRequest(0x300, 5, 0x7F00, 0);
-        arg0[0] |= 2;
+        obj->workFlags |= 2;
         return -1;
     }
     return 0;
 }
 
-static inline void SelectJoinPlayers(Fn50F90Obj *obj) {
+static inline void SelectJoinPlayers(SelectWork *obj) {
     s32 i;
     for (i = 0; i < gameWork.playerMax; i++) {
-        if ((gameWork.players[i].flags & 1) && (obj->flags[i] & 2) && gameWork.players[i].state == 2) {
-            obj->flags[i] = 1;
+        if ((gameWork.players[i].flags & 1) && (obj->playerFlags[i] & 2) && gameWork.players[i].state == 2) {
+            obj->playerFlags[i] = 1;
             obj->decided[i] = 0;
             obj->cursor[i] = SelectFindCursor(obj, dbgSelectChrs[i]);
             obj->color[i] = dbgSelectColors[i];
@@ -2380,11 +2358,11 @@ static inline void SelectJoinPlayers(Fn50F90Obj *obj) {
 }
 
 
-s32 dbgSelectUpdate(Fn50F90Obj *obj, s32 arg1) {
+s32 dbgSelectUpdate(SelectWork *obj, s32 arg1) {
     s32 i;
     s32 cnt;
     s32 done;
-    if (checkCancel_800512BC((s32 *)obj) != 0) {
+    if (checkCancel_800512BC(obj) != 0) {
         return -1;
     }
     SelectJoinPlayers(obj);
@@ -2424,7 +2402,7 @@ s32 dbgSelectUpdate(Fn50F90Obj *obj, s32 arg1) {
         if (obj->stage >= obj->stageCount) {
             obj->stage = 0;
         }
-        if ((padStates[obj->decider].pressed & 0x300) && dbgSelectDecideStage((s32 *)obj) != 0) {
+        if ((padStates[obj->decider].pressed & 0x300) && dbgSelectDecideStage(obj) != 0) {
             done = 1;
         } else {
             done = 0;
@@ -2459,31 +2437,28 @@ extern char lbl_801FE3F8;
 extern char lbl_801FE3FC;
 extern char lbl_801FE404;
 extern char lbl_801FE40C;
-void dbgSelectDrawCursor(int *p, int n, s32 unused) {
-    int *r;
-    int *q = p + n;
+void dbgSelectDrawCursor(SelectWork *obj, int n, s32 unused) {
     int i;
-    if (q[0xE] == 0) return;
+    if (obj->playerFlags[n] == 0) return;
     textPutPos(n * 0x32 + 0x96, 0x96);
-    r = p + n * 9;
-    for (i = 0; i < p[8]; i++) {
-        if (i == q[0x16]) {
-            if (q[0xE] & 9) {
-                switch (q[0x12]) {
+    for (i = 0; i < obj->charCount; i++) {
+        if (i == obj->cursor[n]) {
+            if (obj->playerFlags[n] & 9) {
+                switch (obj->decided[n]) {
                 case -1: break;
                 case 0: textPrintf(12, 12, -1, (s32)&lbl_801FE3E4, n + 1); break;
                 case 1: textPrintf(12, 12, -1, (s32)&lbl_801FE3EC, n + 1); break;
                 }
             }
-            if (q[0xE] & 6) {
-                switch (q[0x12]) {
+            if (obj->playerFlags[n] & 6) {
+                switch (obj->decided[n]) {
                 case -1: break;
                 case 0: textPrintf(12, 12, -1, (s32)&lbl_801FE3F0); break;
                 case 1: textPrintf(12, 12, -1, (s32)&lbl_801FE3F8); break;
                 }
             }
-            if (q[0xE] & 0x10) {
-                switch (q[0x12]) {
+            if (obj->playerFlags[n] & 0x10) {
+                switch (obj->decided[n]) {
                 case -1: break;
                 case 0:
                     textPrintf(12, 12, -1, (s32)&lbl_801FE3FC, n + 1);
@@ -2494,7 +2469,7 @@ void dbgSelectDrawCursor(int *p, int n, s32 unused) {
         {
             int j;
             for (j = 0; j < gameWork.winsNeeded; j++) {
-                if (i == r[0x22 + j]) {
+                if (i == obj->members[n][j]) {
                     textPrintf(12, 12, -1, (s32)&lbl_801FE404, n + 1, j + 1);
                     break;
                 }
@@ -2508,13 +2483,13 @@ extern char lbl_801FE3D4;
 extern char lbl_801FE3D8;
 extern char lbl_801FE3E0;
 extern char lbl_801FE410;
-static inline void dbgSelectDraw_chars(int *p, s32 arg1, char *b) {
+static inline void dbgSelectDraw_chars(SelectWork *obj, s32 arg1, char *b) {
     int i;
     textPutPos(0x32, 0x64);
     textPrintf(12, 12, -1, (s32)(b + 0x1D4));
     textPutPos(0x32, 0x96);
-    for (i = 0; i < p[8]; i++) {
-        u32 f = ((u32 *)p[6])[i];
+    for (i = 0; i < obj->charCount; i++) {
+        u32 f = obj->chars[i];
         if (f & 0x1000) {
             textPrintf(12, 12, -1, (s32)&lbl_801FE3D4, i);
         } else if ((f & 0xFF) == 0) {
@@ -2524,17 +2499,17 @@ static inline void dbgSelectDraw_chars(int *p, s32 arg1, char *b) {
         }
     }
     for (i = 0; i < gameWork.playerMax; i++) {
-        dbgSelectDrawCursor(p, i, arg1);
+        dbgSelectDrawCursor(obj, i, arg1);
     }
 }
 
-static inline void dbgSelectDraw_stages(int *p, char *b) {
+static inline void dbgSelectDraw_stages(SelectWork *obj, char *b) {
     int j, i;
     textPutPos(0x190, 0x64);
     textPrintf(12, 12, -1, (s32)(b + 0x1E8));
     textPutPos(0x190, 0x96);
-    for (i = 0; i < p[7]; i++) {
-        u32 f = ((u32 *)p[5])[i];
+    for (i = 0; i < obj->stageCount; i++) {
+        u32 f = obj->stages[i];
         if (f & 0x1000) {
             textPrintf(12, 12, -1, (s32)&lbl_801FE3D4, i);
         } else if ((f & 0xFF) == 0) {
@@ -2544,32 +2519,32 @@ static inline void dbgSelectDraw_stages(int *p, char *b) {
         }
     }
     textPutPos(0x1F4, 0x96);
-    for (j = 0; j < p[7]; j++) {
-        if (j == p[9]) {
-            if (p[10] == 0) {
-                textPrintf(12, 12, -1, (s32)&lbl_801FE410, p[13] + 1);
+    for (j = 0; j < obj->stageCount; j++) {
+        if (j == obj->stage) {
+            if (obj->stageDecided == 0) {
+                textPrintf(12, 12, -1, (s32)&lbl_801FE410, obj->decider + 1);
             } else {
-                textPrintf(12, 12, -1, (s32)&lbl_801FE3EC, p[13] + 1);
+                textPrintf(12, 12, -1, (s32)&lbl_801FE3EC, obj->decider + 1);
             }
         }
         textPrintf(12, 12, -1, (s32)&lbl_801FE40C);
     }
 }
 
-s32 dbgSelectDraw(int *p, s32 arg1) {
+s32 dbgSelectDraw(SelectWork *obj, s32 arg1) {
     char *b = (char *) lbl_801801E8;
-    if (p[0] & 1) {
+    if (obj->workFlags & 1) {
         textPutPos(0x190, 0x190);
         textPrintf(12, 12, -1, (s32)(b + 0x1F8));
     }
-    switch (p[2]) {
+    switch (obj->state) {
     case 0:
-        dbgSelectDraw_chars(p, arg1, b);
+        dbgSelectDraw_chars(obj, arg1, b);
         break;
     default:
-        dbgSelectDraw_chars(p, arg1, b);
+        dbgSelectDraw_chars(obj, arg1, b);
         if (dbgSelectHasStage()) {
-            dbgSelectDraw_stages(p, b);
+            dbgSelectDraw_stages(obj, b);
         }
         break;
     }

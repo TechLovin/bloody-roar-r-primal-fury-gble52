@@ -828,7 +828,6 @@ static inline s32 loadTexGroup(char *name, s32 group) {
 }
 
 u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
-    extern s32 selectInit(s32, s32, s32);
     extern s32 padConfigUpdate(s32, s32);
     s32 *a;
     s32 *b;
@@ -1032,19 +1031,19 @@ u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
     case 30:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = selectInit(*a, *b, *t);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = selectInit((SelectWork *) *a, (SelectView *) *b, *t);
         *(s32 **)(a1 + 0x5C) += 1;
         break;
     case 31:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = selectUpdate((s32 *) *a, (u8 *) *b, *t);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = selectUpdate((SelectWork *) *a, (SelectView *) *b, *t);
         *(s32 **)(a1 + 0x5C) += 1;
         break;
     case 32:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = selectDrawHelp(*a, *b, *t);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = selectDrawHelp((SelectWork *) *a, (SelectView *) *b, *t);
         *(s32 **)(a1 + 0x5C) += 1;
         break;
     case 33:
@@ -1231,8 +1230,6 @@ s32 fn_8007BD9C(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 u32 *scrOpGame(void *a0, u8 *a1, u32 *p) {
-    extern s32 dbgSelectInit(s32, s32);
-    extern s32 dbgSelectUpdate(s32, s32);
     s32 *a;
     s32 *b;
     s32 r;
@@ -1297,19 +1294,19 @@ u32 *scrOpGame(void *a0, u8 *a1, u32 *p) {
         break;
     case 20:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = dbgSelectInit(*a, *b);
+        r = dbgSelectInit((SelectWork *) *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 21:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = dbgSelectUpdate(*a, *b);
+        r = dbgSelectUpdate((SelectWork *) *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 22:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = dbgSelectDraw((int *) *a, *b);
+        r = dbgSelectDraw((SelectWork *) *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
