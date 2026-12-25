@@ -25,28 +25,6 @@
 
 s32 replayAlloc(void);
 
-typedef struct ScrAnimModel {
-    u8 pad0[0xA4];
-    f32 scale;
-    u8 padA8[0xC0 - 0xA8];
-    f32 offset[3];
-    u8 padCC[0x200 - 0xCC];
-    f32 prevOffset[3];
-} ScrAnimModel;
-
-typedef struct ScrAnim {
-    u32 flags;
-    ScrAnimModel *model;
-    s32 unk8;
-    f32 time;
-    s32 unk10;
-    f32 endTime;
-    f32 prevTime;
-    s32 unk1C;
-    s32 id;
-} ScrAnim;
-
-
 typedef struct ScrObj {
     u8 pad0[0x18];
     struct ScrObj *unk18;
@@ -905,7 +883,7 @@ static inline s32 scrSecToFrame(f32 time) {
 
 /* The frame the animation is on. */
 static inline s32 scrCurFrame(Chr *chr) {
-    s32 cur = scrSecToFrame(((ScrAnim *) chr->motion)->time);
+    s32 cur = scrSecToFrame(chr->motion->time);
     s32 frame = cur - 1;
     if (cur - 1 < 0) {
         frame = 0;
@@ -914,13 +892,12 @@ static inline s32 scrCurFrame(Chr *chr) {
 }
 
 static inline s32 scrAnimFrame(Chr *chr) {
-    extern s32 motTimeToKey(void *, f32); /* used differently here than in its header */
-    return motTimeToKey((ScrAnim *) chr->motion, ((ScrAnim *) chr->motion)->time);
+    return motTimeToKey(chr->motion, chr->motion->time);
 }
 
 /* The time of the frame after the one the animation is on. */
 static inline f32 scrNextTime(Chr *chr) {
-    return motKeyToTime((AnimObj *) chr->motion, scrAnimFrame(chr) + 1);
+    return motKeyToTime(chr->motion, scrAnimFrame(chr) + 1);
 }
 
 /* Turn the model so that the character faces angle. */
@@ -933,7 +910,6 @@ static inline s32 scrIsWaiting(Chr *t) {
 }
 
 u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
-    extern s32 motTimeToKey(void *, f32);
     u32 cmd = *p;
     Chr *chr = owner->data->chr;
     Chr *enemy = chr->enemy;
@@ -1073,13 +1049,13 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             if (chr->enemy->stateFlags & 0x80) p = NULL;
             break;
         case 2:
-            if (!(chr->stateFlags & 0x28) && !(((ScrAnim *) chr->motion)->flags & 2)) p = NULL;
+            if (!(chr->stateFlags & 0x28) && !(chr->motion->flags & 2)) p = NULL;
             break;
         case 3:
             if (!(chr->groundY - chr->model->joints[3].jobj->mtx[1][3] <= 9.0 + chr->groundY)) p = NULL;
             break;
         case 4:
-            if (chr->leverTime != 0 && !(((ScrAnim *) chr->motion)->flags & 2)) p = NULL;
+            if (chr->leverTime != 0 && !(chr->motion->flags & 2)) p = NULL;
             break;
         case 5:
             if (!(chr->stateFlags & 0x28) && chr->attackAfter <= 0) p = NULL;
@@ -1114,7 +1090,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             modelSetPos(enemy->model, pos);
             break;
         case 3:
-            y *= ((ScrAnim *) chr->motion)->model->scale;
+            y *= chr->motion->tracks[1].scale;
             pos[0] = chr->model->joints[3].jobj->mtx[0][3];
             pos[1] = y + chr->model->joints[3].jobj->mtx[1][3];
             pos[2] = chr->model->joints[3].jobj->mtx[2][3];
@@ -1124,12 +1100,12 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             chr->model->joints[3].translate.x = 0.0f;
             chr->model->joints[3].translate.y = 0.0f;
             chr->model->joints[3].translate.z = 0.0f;
-            ((ScrAnim *) chr->motion)->model->offset[0] = 0.0f;
-            ((ScrAnim *) chr->motion)->model->offset[1] = 0.0f;
-            ((ScrAnim *) chr->motion)->model->offset[2] = 10.0 + y;
-            ((ScrAnim *) chr->motion)->model->prevOffset[0] = 0.0f;
-            ((ScrAnim *) chr->motion)->model->prevOffset[1] = 0.0f;
-            ((ScrAnim *) chr->motion)->model->prevOffset[2] = 0.0f;
+            chr->motion->tracks[1].values[0].value[0] = 0.0f;
+            chr->motion->tracks[1].values[0].value[1] = 0.0f;
+            chr->motion->tracks[1].values[0].value[2] = 10.0 + y;
+            chr->motion->tracks[3].values[0].value[0] = 0.0f;
+            chr->motion->tracks[3].values[0].value[1] = 0.0f;
+            chr->motion->tracks[3].values[0].value[2] = 0.0f;
             modelSetPos(chr->model, pos);
             break;
         case 4:
@@ -1246,9 +1222,9 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         p++;
         switch (scrGetSignedArg(cmd)) {
         case -3:
-            ((ScrAnim *) chr->motion)->flags &= ~0x204;
-            ((ScrAnim *) chr->motion)->flags |= ((ScrAnim *) chr->enemy->motion)->flags & 0x204;
-            motBindTracks((ScrAnim *) chr->motion);
+            chr->motion->flags &= ~0x204;
+            chr->motion->flags |= chr->enemy->motion->flags & 0x204;
+            motBindTracks(chr->motion);
             break;
         }
         break;
@@ -1411,7 +1387,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             thread->cond = t->action - val;
             break;
         case 3:
-            thread->cond = ((ScrAnim *) t->motion)->id - val;
+            thread->cond = t->motion->actNo - val;
             break;
         case 4:
             thread->cond = gameWork.fight->round - val;
@@ -1420,7 +1396,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             thread->cond = TO_FIXED(t->jumpSpeed - SCR_SPEED(val));
             break;
         case 7:
-            thread->cond = ((ScrAnim *) t->motion)->flags & 4;
+            thread->cond = t->motion->flags & 4;
             break;
         case 8:
             thread->cond = t->leverTime - val;
@@ -1569,52 +1545,52 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
         p += 2;
         switch (scrGetSignedArg(cmd)) {
         case 0:
-            ((ScrAnim *) chr->motion)->endTime = val / 60.0f;
+            chr->motion->blendEnd = val / 60.0f;
             break;
         case 1:
-            time = motKeyToTime((AnimObj *) chr->motion, val);
-            ((ScrAnim *) chr->motion)->flags |= 0x40;
-            if (!(((ScrAnim *) chr->motion)->flags & 0x80)) {
-                motBeginBlend((ArObj *) chr->motion, 0);
+            time = motKeyToTime(chr->motion, val);
+            chr->motion->flags |= 0x40;
+            if (!(chr->motion->flags & 0x80)) {
+                motBeginBlend(chr->motion, 0);
             }
-            motBindTracks((ScrAnim *) chr->motion);
-            ((ScrAnim *) chr->motion)->time = time - 0.016666667f;
-            ((ScrAnim *) chr->motion)->prevTime = time - 0.016666667f;
-            ((ScrAnim *) chr->motion)->endTime = motKeyToTime((AnimObj *) chr->motion, val + 1);
+            motBindTracks(chr->motion);
+            chr->motion->time = time - 0.016666667f;
+            chr->motion->blendStart = time - 0.016666667f;
+            chr->motion->blendEnd = motKeyToTime(chr->motion, val + 1);
             break;
         case 2:
             n = chr->guardTime;
-            chrSetMotionRate(chr, n, ((ScrAnim *) chr->motion)->time, scrNextTime(chr));
+            chrSetMotionRate(chr, n, chr->motion->time, scrNextTime(chr));
             break;
         case 3:
             frame = scrAnimFrame(chr);
-            time = motKeyToTime((AnimObj *) chr->motion, frame + 2);
-            chrSetMotionRateAdd(chr, val, motKeyToTime((AnimObj *) chr->motion, frame + 1), time);
+            time = motKeyToTime(chr->motion, frame + 2);
+            chrSetMotionRateAdd(chr, val, motKeyToTime(chr->motion, frame + 1), time);
             break;
         case 4:
             n = chr->damageSpeed / 200.0f + val;
             if (n > 15) {
                 n = 15;
             }
-            chrSetMotionRate(chr, n, ((ScrAnim *) chr->motion)->time, scrNextTime(chr));
+            chrSetMotionRate(chr, n, chr->motion->time, scrNextTime(chr));
             break;
         case 5:
             n = chr->damageTime;
             frame = scrAnimFrame(chr);
-            time = motKeyToTime((AnimObj *) chr->motion, frame + 2);
-            chrSetMotionRateAdd(chr, n, motKeyToTime((AnimObj *) chr->motion, frame + 1), time);
+            time = motKeyToTime(chr->motion, frame + 2);
+            chrSetMotionRateAdd(chr, n, motKeyToTime(chr->motion, frame + 1), time);
             break;
         case 6:
             n = chr->guardTime;
             frame = scrAnimFrame(chr);
-            time = motKeyToTime((AnimObj *) chr->motion, frame + 2);
-            chrSetMotionRateAdd(chr, n, motKeyToTime((AnimObj *) chr->motion, frame + 1), time);
+            time = motKeyToTime(chr->motion, frame + 2);
+            chrSetMotionRateAdd(chr, n, motKeyToTime(chr->motion, frame + 1), time);
             break;
         case 7:
-            chrSetMotionRate(chr, val, ((ScrAnim *) chr->motion)->time, scrNextTime(chr));
+            chrSetMotionRate(chr, val, chr->motion->time, scrNextTime(chr));
             break;
         case 8:
-            if (0.0001f + ((ScrAnim *) chr->motion)->time < motKeyToTime((AnimObj *) chr->motion, val)) p = NULL;
+            if (0.0001f + chr->motion->time < motKeyToTime(chr->motion, val)) p = NULL;
             break;
         case 9:
             if (scrCurFrame(chr) < val) p = NULL;

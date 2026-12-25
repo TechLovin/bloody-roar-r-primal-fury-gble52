@@ -141,8 +141,16 @@ static inline void eobj_setTranslate(HSD_JObj *o, Vec *translate) {
     }
 }
 
-typedef struct F92E04Sub { u32 flags; u8 pad4[0x3C]; } F92E04Sub;
-typedef struct F92E04B { u8 pad0[0x1C]; f32 f1C; u8 pad20[8]; f32 f28; u8 pad2C[4]; void *f30; F92E04Sub *f34; } F92E04B;
+/* A model of the model viewer. */
+typedef struct ViewModel {
+    u8 pad0[0x1C];
+    f32 speedY;
+    u8 pad20[8];
+    f32 turnSpeed;
+    u8 pad2C[4];
+    Model *model;
+    Motion *motions; /* four, played one over the other */
+} ViewModel;
 
 void viewDrawTexture(F915Obj *obj) {
     f32 vmtx[3][4];
@@ -687,19 +695,19 @@ void viewLightFree(void) {
 }
 
 void viewModelFreeData(void *data) {
-    if (*(u32 *)((char *) data + 0x34) != 0) {
-        heapFree((Blk **) mainHeap, (Blk *) (*(u32 *)((char *) data + 0x34)));
+    if (((ViewModel *) data)->motions != NULL) {
+        heapFree((Blk **) mainHeap, (Blk *) ((ViewModel *) data)->motions);
     }
     heapFree((Blk **) mainHeap, (Blk *) data);
 }
 
 void viewModelUpdate(HSD_GObj *gobj) {
     HSD_JObj *a = gobj->hsd_obj;
-    F92E04B *b = gobj->user_data;
+    ViewModel *b = gobj->user_data;
     f32 f, x;
     s32 k[2];
     if (pauseState[0] == 0) {
-        f = b->f28;
+        f = b->turnSpeed;
         if (a == NULL) {
             __assert(&lbl_801FEAF8, 0x40F, &lbl_801FEB00);
         }
@@ -711,15 +719,15 @@ void viewModelUpdate(HSD_GObj *gobj) {
                 }
             }
         }
-        b->f1C += -0.025;
+        b->speedY += -0.025;
         if (a == NULL) {
             __assert(&lbl_801FEAF8, 0x3EC, &lbl_801FEB00);
         }
-        x = b->f1C + a->translate.y;
+        x = b->speedY + a->translate.y;
         f = x;
         if (x < 0.0f) {
-            f = f - b->f1C;
-            b->f1C *= -1.0f;
+            f = f - b->speedY;
+            b->speedY *= -1.0f;
         }
         if (a == NULL) {
             __assert(&lbl_801FEAF8, 0x3B1, &lbl_801FEB00);
@@ -732,19 +740,20 @@ void viewModelUpdate(HSD_GObj *gobj) {
                 }
             }
         }
-        if (b->f34 != NULL) {
-            motUpdate((ArObj *) &b->f34[0]);
-            motUpdate((ArObj *) &b->f34[1]);
-            motUpdate((ArObj *) &b->f34[2]);
-            motUpdate((ArObj *) &b->f34[3]);
+        if (b->motions != NULL) {
+            motUpdate(&b->motions[0]);
+            motUpdate(&b->motions[1]);
+            motUpdate(&b->motions[2]);
+            motUpdate(&b->motions[3]);
         }
-        modelUpdate((Model *) b->f30);
+        modelUpdate(b->model);
     }
-    if (b->f34 != NULL) {
-        if (((u32 *)b->f34)[0] & 0x10) motDebugPrint(&b->f34[0]);
-        if (((u32 *)b->f34)[0x10] & 0x10) motDebugPrint(&b->f34[1]);
-        if (((u32 *)b->f34)[0x20] & 0x10) motDebugPrint(&b->f34[2]);
-        if (((u32 *)b->f34)[0x30] & 0x10) motDebugPrint(&b->f34[3]);
+    if (b->motions != NULL) {
+        /* needs the flags read as words: with b->motions[1].flags the address is reused for the call */
+        if (((u32 *)b->motions)[0] & 0x10) motDebugPrint(&b->motions[0]);
+        if (((u32 *)b->motions)[1 * sizeof(Motion) / 4] & 0x10) motDebugPrint(&b->motions[1]);
+        if (((u32 *)b->motions)[2 * sizeof(Motion) / 4] & 0x10) motDebugPrint(&b->motions[2]);
+        if (((u32 *)b->motions)[3 * sizeof(Motion) / 4] & 0x10) motDebugPrint(&b->motions[3]);
     }
 }
 
@@ -767,7 +776,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
         Model *obj = modelCreate(arg0, i, 0x800);
         HSD_JObj *p;
         HSD_GObj *r;
-        F92E04B *w;
+        ViewModel *w;
         u32 *q;
         s32 *gy;
         s32 *gz;
@@ -790,11 +799,11 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
             }
             break;
         }
-        w = (F92E04B *)heapAlloc((Blk **) mainHeap, 0x38);
+        w = (ViewModel *)heapAlloc((Blk **) mainHeap, 0x38);
         GObj_InitUserData(r, 1, viewModelFreeData, w);
-        w->f30 = obj;
-        w->f34 = NULL;
-        w->f34 = (F92E04Sub *)motCreate(obj, 4, 4);
+        w->model = obj;
+        w->motions = NULL;
+        w->motions = motCreate(obj, 4, 4);
         gy = &grid[1];
         gz = &grid[2];
         switch (arg2) {
@@ -806,15 +815,15 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
             strcat(name, &lbl_801FEB14);
             strcat(name, &lbl_801FEB18);
             q = (u32 *)assetLoad((s32)name, 0x800);
-            if (q != NULL) motSetBank((Obj14 *)w->f34, 4, 0, q[0x30 / 4]);
+            if (q != NULL) motSetBank(w->motions, 4, 0, (MotBank *)((Asset *) q)->motion);
             break;
         }
         case 1:
             assetMakePath(name, 3, dbgOptions[0x2F], 0, 0, &lbl_801FEB1C);
             q = (u32 *)assetLoad((s32)name, 0x800);
-            if (q != NULL) motSetBank((Obj14 *)w->f34, 4, 0, q[0x30 / 4]);
+            if (q != NULL) motSetBank(w->motions, 4, 0, (MotBank *)((Asset *) q)->motion);
             q = (u32 *)assetLoad((s32)"chr/cmn/0000.mot", 0x800);
-            if (q != NULL) motSetBank((Obj14 *)w->f34, 4, 1, q[0x30 / 4]);
+            if (q != NULL) motSetBank(w->motions, 4, 1, (MotBank *)((Asset *) q)->motion);
             break;
         }
         x = grid[0];
@@ -827,9 +836,9 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
         }
         if (grid[0] == 0 && *gz == 0) (*gy)++;
         eobj_setTranslate(p, &pos);
-        w->f1C = 0.0f;
-        w->f28 = 0.010181088f * HSD_Randf() + 0.002908882f;
-        w->f28 = 0.0f;
+        w->speedY = 0.0f;
+        w->turnSpeed = 0.010181088f * HSD_Randf() + 0.002908882f;
+        w->turnSpeed = 0.0f;
     }
 }
 
@@ -1517,9 +1526,9 @@ void viewMenuDraw(HSD_GObj *gobj, u32 pass) {
 
 s32 viewMenuMotion(u8 *arg0, u16 arg1) {
     s32 pad[20];
-    u8 *o;
-    u32 *f;
-    u8 *q;
+    Model *o;
+    Motion *f;
+    ViewModel *q;
     u32 fl;
     u32 *in;
     s32 key;
@@ -1531,8 +1540,8 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
     if (*(s16 *)(arg0 + 0xbe) >= modelGetCount()) {
         return 0;
     }
-    o = (u8 *)modelGetNth(*(s16 *)(arg0 + 0xbe));
-    if (*(s32 *)(o + 0x34) < 0) {
+    o = modelGetNth(*(s16 *)(arg0 + 0xbe));
+    if (o->count < 0) {
         *(s16 *)(arg0 + 0xc0) = -1;
     } else if (*(s16 *)(arg0 + 0xc0) < 0) {
         *(s16 *)(arg0 + 0xc0) = 0;
@@ -1541,22 +1550,22 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
     if (!(arg1 & 0x100)) {
         in = &padAll.pressed;
         if (in[0] & 0x100) {
-            q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
-            f = *(u32 **)(q + 0x34);
-            if (f != 0) {
+            q = o->gobj->user_data;
+            f = q->motions;
+            if (f != NULL) {
                 fl = 0;
                 if (*(s16 *)(arg0 + 0xc8) != 0) fl |= 8;
                 if (*(s16 *)(arg0 + 0xca) != 0) fl |= 4;
                 if (*(s16 *)(arg0 + 0xcc) != 0) fl |= 0x20;
                 if (*(s16 *)(arg0 + 0xce) != 0) fl |= 0x10;
-                *f &= ~0x3D;
-                **(u32 **)(q + 0x34) |= fl;
-                **(u32 **)(q + 0x34) |= 0x40;
-                motStart(*(Obj14 **)(q + 0x34), *(s16 *)(arg0 + 0xc6), 0.0f);
+                f->flags &= ~0x3D;
+                q->motions->flags |= fl;
+                q->motions->flags |= 0x40;
+                motStart(q->motions, *(s16 *)(arg0 + 0xc6), 0.0f);
             }
         }
         if (in[0] & 0x200) {
-            **(u32 **)(*(u8 **)(*(u8 **)(o + 0x2c) + 0x2c) + 0x34) ^= 1;
+            ((ViewModel *) o->gobj->user_data)->motions->flags ^= 1;
         }
     }
     switch (key) {
@@ -1573,16 +1582,16 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         break;
     case 2:
         if (!(padAll.held & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xc8), 0, 1, 1) != 0) {
-            u8 *q2 = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
-            if (*(u32 **)(q2 + 0x34) != 0) {
-                u32 *f2 = *(u32 **)(q2 + 0x34);
+            ViewModel *q2 = o->gobj->user_data;
+            if (q2->motions != NULL) {
+                Motion *f2 = q2->motions;
                 fl = 0;
                 if (*(s16 *)(arg0 + 0xc8) != 0) fl |= 8;
                 if (*(s16 *)(arg0 + 0xca) != 0) fl |= 4;
                 if (*(s16 *)(arg0 + 0xcc) != 0) fl |= 0x20;
                 if (*(s16 *)(arg0 + 0xce) != 0) fl |= 0x10;
-                *f2 &= ~0x3C;
-                **(u32 **)(q2 + 0x34) |= fl;
+                f2->flags &= ~0x3C;
+                q2->motions->flags |= fl;
             }
         }
         break;
@@ -1591,17 +1600,17 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         break;
     case 3:
         if (!(padAll.held & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xca), 0, 1, 1) != 0) {
-            q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
-            f = *(u32 **)(q + 0x34);
-            if (f != 0) {
+            q = o->gobj->user_data;
+            f = q->motions;
+            if (f != NULL) {
                 fl = 0;
                 if (*(s16 *)(arg0 + 0xc8) != 0) fl |= 8;
                 if (*(s16 *)(arg0 + 0xca) != 0) fl |= 4;
                 if (*(s16 *)(arg0 + 0xcc) != 0) fl |= 0x20;
                 if (*(s16 *)(arg0 + 0xce) != 0) fl |= 0x10;
-                *f &= ~0x3C;
-                **(u32 **)(q + 0x34) |= fl;
-                motBindTracks(*(void **)(q + 0x34));
+                f->flags &= ~0x3C;
+                q->motions->flags |= fl;
+                motBindTracks(q->motions);
             }
         }
         break;
@@ -1610,17 +1619,17 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         break;
     case 4:
         if (!(padAll.held & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xcc), 0, 1, 1) != 0) {
-            q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
-            f = *(u32 **)(q + 0x34);
-            if (f != 0) {
+            q = o->gobj->user_data;
+            f = q->motions;
+            if (f != NULL) {
                 fl = 0;
                 if (*(s16 *)(arg0 + 0xc8) != 0) fl |= 8;
                 if (*(s16 *)(arg0 + 0xca) != 0) fl |= 4;
                 if (*(s16 *)(arg0 + 0xcc) != 0) fl |= 0x20;
                 if (*(s16 *)(arg0 + 0xce) != 0) fl |= 0x10;
-                *f &= ~0x3C;
-                **(u32 **)(q + 0x34) |= fl;
-                motBindTracks(*(void **)(q + 0x34));
+                f->flags &= ~0x3C;
+                q->motions->flags |= fl;
+                motBindTracks(q->motions);
             }
         }
         break;
@@ -1629,16 +1638,16 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         break;
     case 5:
         if (!(padAll.held & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xce), 0, 1, 1) != 0) {
-            u8 *q2 = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
-            if (*(u32 **)(q2 + 0x34) != 0) {
-                u32 *f2 = *(u32 **)(q2 + 0x34);
+            ViewModel *q2 = o->gobj->user_data;
+            if (q2->motions != NULL) {
+                Motion *f2 = q2->motions;
                 fl = 0;
                 if (*(s16 *)(arg0 + 0xc8) != 0) fl |= 8;
                 if (*(s16 *)(arg0 + 0xca) != 0) fl |= 4;
                 if (*(s16 *)(arg0 + 0xcc) != 0) fl |= 0x20;
                 if (*(s16 *)(arg0 + 0xce) != 0) fl |= 0x10;
-                *f2 &= ~0x3C;
-                **(u32 **)(q2 + 0x34) |= fl;
+                f2->flags &= ~0x3C;
+                q2->motions->flags |= fl;
             }
         }
         break;
@@ -1647,9 +1656,9 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         break;
     case 6:
         if (!(padAll.held & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xd0), -0x3e7, 0x3e7, 1) != 0) {
-            q = *(u8 **)(*(u8 **)(o + 0x2c) + 0x2c);
-            if (*(u8 **)(q + 0x34) != 0) {
-                *(f32 *)(*(u8 **)(q + 0x34) + 0x10) = ((1.0f / 60.0f) * (f32)*(s16 *)(arg0 + 0xd0)) / 100.0f;
+            q = o->gobj->user_data;
+            if (q->motions != NULL) {
+                q->motions->timeStep = ((1.0f / 60.0f) * (f32)*(s16 *)(arg0 + 0xd0)) / 100.0f;
             }
         }
         break;

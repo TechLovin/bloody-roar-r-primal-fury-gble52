@@ -13,7 +13,6 @@ HSD_psAppSRT	A2FC_P	src/sysdolphin/baselib/generator.c	0
 HSD_psAppSRT	PoolObj	src/sysdolphin/baselib/psappsrt.c	0
 assetList	PHead	src/auto/text_8000EBC4.c	0
 bone	BoneSlot	include/auto/text_800B3848.h	0
-chrMotion	Anim8001BE98	include/auto/text_8001BE98.h	0
 cmdEntry	CmdEntry	include/auto/text_800415EC.h	0
 comboHit	ComboHit8001D684	src/auto/text_8001BE98.c	0
 cpu	B87130_E	src/auto/text_800813F0.c	0
@@ -81,12 +80,12 @@ listNode	PNode	src/auto/text_8000D294.c	0
 listNode	PNode	src/auto/text_8000EBC4.c	0
 menuPage	SelA	src/auto/text_8005C244.c	0
 menuTable	Lbl80178CE8	src/auto/text_8005C244.c	0
-motion	ArObj	include/auto/text_80013F24.h	0
-motion	Fn14010Elem	include/auto/text_80013F24.h	0
-motion	O	src/auto/text_80013F24.c	0
-motion	Obj14	include/auto/text_80013F24.h	0
-motion	Rnd1695C	src/auto/text_80013F24.c	0
-motionData	Rnd1695C_In	src/auto/text_80013F24.c	0
+motBank	MotBank	include/auto/text_80013F24.h	0
+motKeys	MotKeys	include/auto/text_80013F24.h	0
+motTrack	MotTrack	include/auto/text_80013F24.h	0
+motValue	MotValue	include/auto/text_80013F24.h	0
+motion	Motion	include/auto/text_80013F24.h	0
+motionData	MotData	include/auto/text_80013F24.h	0
 movieAudioPos	RingOut	src/game/hvqm_player.c	0
 movieBlock	RingEnt	src/game/hvqm_player.c	0
 movieFrame	Slot800E9174	src/game/hvqm_player.c	0
@@ -175,4 +174,5 @@ textObj	SndO68D8	src/game/d_put.c	0
 tlutTex	O	src/game/d_put.c	0
 tlutTex	S9E4C	include/game/eft_main.h	0
 trainingMenu	BRCtx	src/auto/text_8004A6F8.c	0
+viewModel	ViewModel	src/game/ochi_put.c	0
 viewerMenu	Obj94B6C	src/game/ochi_put.c	0

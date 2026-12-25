@@ -162,8 +162,8 @@ static inline s32 timeToFrame(f32 time) {
 void chrSyncMotionToEnemy(Chr *chr, s32 arg1) {
     s32 length, frames;
     Chr *enemy = chr->enemy;
-    Anim8001BE98 *anim = (Anim8001BE98 *) chr->motion;
-    Anim8001BE98 *enemyAnim = (Anim8001BE98 *) enemy->motion;
+    Motion *anim = chr->motion;
+    Motion *enemyAnim = enemy->motion;
 
     if (enemy->reversalTime >= 0) {
         chr->stateFlags |= 0x10;
@@ -171,11 +171,11 @@ void chrSyncMotionToEnemy(Chr *chr, s32 arg1) {
         length = enemy->reversalTime;
         frames = length;
         if (length == 0) {
-            frames = timeToFrame(enemyAnim->end->time) - timeToFrame(enemyAnim->time) + 1;
+            frames = timeToFrame(enemyAnim->data->end) - timeToFrame(enemyAnim->time) + 1;
         }
         frames += enemy->reversalDelay + arg1;
         chr->rateFrom = anim->time;
-        chr->rateTo = anim->end->time;
+        chr->rateTo = anim->data->end;
         chr->rateScale = (chr->rateTo - chr->rateFrom) / ((f32)frames / 60.0f);
     }
 }
@@ -735,8 +735,6 @@ typedef struct ComboHit8001D684 {
 } ComboHit8001D684;
 
 
-typedef Anim8001BE98 Anim8001D684;
-
 /* Number of the last frame when a stretch has n frames. */
 
 /* Tenths of the damage left after n linked hits, at least one. */
@@ -891,7 +889,7 @@ void chrPrintCombo(Chr *chr, s32 unused) {
     int power, stun, damage;
     s32 w, h;
 
-    if (chr->model != NULL && (Anim8001D684 *) chr->motion != NULL && ((Anim8001D684 *) chr->motion)->end != NULL) {
+    if (chr->model != NULL && chr->motion != NULL && chr->motion->data != NULL) {
         if (pauseState[0] != 0 && (padStates[id].pressed & 0x800)) {
             comboPage[id]++;
         }
@@ -913,10 +911,10 @@ void chrPrintCombo(Chr *chr, s32 unused) {
             active = comboHits[id][n].active = chr->attackEnd / 256 - start;
             if (state == 2) {
                 comboHits[id][n].total = comboHits[id][n].recover =
-                    timeToFrame(((Anim8001D684 *) chr->motion)->end->time) - timeToFrame(((Anim8001D684 *) chr->motion)->time) - start - active;
+                    timeToFrame(chr->motion->data->end) - timeToFrame(chr->motion->time) - start - active;
                 comboHits[id][n - 1].total = comboHits[id][n - 1].recover -= active + (comboHits[id][n].recover + start);
             } else {
-                comboHits[id][n].total = comboHits[id][n].recover = timeToFrame(((Anim8001D684 *) chr->motion)->end->time) - start - active;
+                comboHits[id][n].total = comboHits[id][n].recover = timeToFrame(chr->motion->data->end) - start - active;
                 if (n != 0) {
                     comboHits[id][n - 1].total = comboCount[id].wait - comboHits[id][n - 1].start - comboHits[id][n - 1].active;
                 }

@@ -32,7 +32,7 @@ extern s32 cmdRecent;
 void chrSetForm(Chr *self, s32 arg1) {
     ChrForm *form;
     Model *oldModel;
-    ArObj *oldMotion;
+    Motion *oldMotion;
     s32 sel;
     ColSet *a;
     sel = 0;
@@ -118,7 +118,7 @@ void chrSetForm(Chr *self, s32 arg1) {
     self->motion = form->motion;
     *(ChrForm **)(*(u8 **)(self->script + 0x18) + 0x28) = self->curForm;
     *(Model **)(*(u8 **)(self->script + 0x18) + 0x24) = form->model;
-    *(ArObj **)(*(u8 **)(self->script + 0x18) + 0x20) = form->motion;
+    *(Motion **)(*(u8 **)(self->script + 0x18) + 0x20) = form->motion;
     a = self->hitSetB;
     if (a != NULL) {
         colSetEnable(a, 1);
@@ -129,7 +129,7 @@ void chrSetForm(Chr *self, s32 arg1) {
     }
     if (oldModel != NULL) {
         modelCopyPose(self->model, oldModel, 4);
-        motCopy((u32) self->motion, (s32) oldMotion, 4, 8, 0x15);
+        motCopy(self->motion, oldMotion, 4, 8, 0x15);
     }
 }
 

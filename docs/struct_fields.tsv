@@ -972,12 +972,17 @@ modelJoint	A8	jobj	unkA8	jobjGetMtx takes it
 modelJoint	AC	joint	unkAC	printed as "joint %x"
 modelJoint	B0	dobj	unkB0	modelShowDObj passes it to HSD_DObjSetFlags
 modelList	0	count	f0	cleared by the list setup
+motBank	2	relocated	-	motRelocate sets it after turning the offsets into pointers
+motBank	4	first	b4	motBankGet: number of the first motion in the file
+motBank	6	count	b6	motBankGet: number of motions
+motBank	8	motions	-	motBankGet returns an entry of it
 motion	0	flags	f0/unk0	2 when created
 motion	4	tracks	unk4/joints	tracks of each joint
 motion	8	joints	unk8	the model's joints
 motion	C	time	f0C/fC/unkC	printed as the time; the animation functions advance it
 motion	10	timeStep	f10/unk10	1/60 when created; printed as fps
 motion	14	blendEnd	f14/unk14	end time taken from the start of the next motion
+motion	18	blendStart	f18/unk18/prevTime	motUpdate passes it as the start of the change from the motion before
 motion	1C	data	f1C/unk1C	the motion being played
 motion	20	actNo	f20/unk20	printed as act_no
 motion	24	map	unk24	joint number in the motion for each joint
@@ -987,8 +992,28 @@ motion	30	mtx	unk30	the model's root matrix
 motion	34	banks	p34/unk34	table of motion files, motionSetBank fills it
 motion	38	bankCount	unk38	size of banks
 motion	3C	model	p3C/unk3C	the model the motion moves
-motionData	8	start	f8	printed as the first frame
-motionData	C	end	fC	printed as the last frame
+motionData	2	count	-	motBindTracks: number of entries in keys
+motionData	4	keys	nodes/arr/tbl	motBindTracks: keys of each joint
+motionData	8	start	f8	printed as the first frame; motBankStart: blendEnd when the caller gives 0
+motionData	C	end	fC	printed as the last frame; motUpdate wraps the time at it
+motKeys	0	flags	-	motBindTracks: 1 position, 2 scale, 0x1C rotation
+motKeys	4	joint	a/b4/idx	motBindTracks: joint the keys belong to; motTimeToKey asks for a negative one
+motKeys	6	count	b6	number of keys
+motKeys	10	times	vals/v10	motEvalTrack: time of each key
+motKeys	14	values	data	motEvalTrack: value of each key
+motTrack	0	flags	-	motInitJointGroups gives each joint its group and mirrored axes
+motTrack	4	scale	pad4	motUpdate multiplies the rotation or the height by it
+motTrack	8	adjust	pad4	motUpdate multiplies the position by it or subtracts it
+motTrack	C	joint	pC	the joint of the model
+motTrack	10	values	s	position, scale and rotation, in the order of ModelJoint
+motValue	0	flags	w0	motBeginBlend sets 1 and 2; motEvalTrack clears 2 when the change is over
+motValue	4	key	w4/idx	motEvalTrack: key used last
+motValue	8	time	f8	motEvalTrack: time it was computed for
+motValue	C	keys	pC/trk	motBindTracks: keys of the motion for this value
+motValue	10	value	f10/cur/v	motEvalTrack: value without the change from the motion before
+motValue	20	interpolate	fn20/cb	motEvalTrack calls it between two keys
+motValue	24	keySize	n24/stride	motEvalTrack: bytes of a key
+motValue	28	out	p28	motEvalTrack writes the result there
 movieAudioPos	4	frameNo	unk4	picture number of the block
 movieAudioPos	8	bytesLeft	unk8	bytes until the next picture's sound starts, -1 if not in this block
 movieBlock	C	frameNo	unkC	picture number the sound belongs to
@@ -1411,3 +1436,7 @@ textCamera	0	flags		drawCamSetFlags, drawCamFlagsOr (GUESS)
 textCamera	4	no		compared with the number asked for by drawCamSetFlags (GUESS)
 textCamera	8	x		drawCamSetPos (GUESS)
 textCamera	A	y		drawCamSetPos (GUESS)
+viewModel	1C	speedY	f1C	viewModelUpdate adds it to the height and lowers it each frame
+viewModel	28	turnSpeed	f28	viewModelUpdate adds it to the angle
+viewModel	30	model	f30	from modelCreate
+viewModel	34	motions	f34	from motCreate, four of them

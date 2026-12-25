@@ -38,7 +38,7 @@ typedef struct ChrForm {
     /* 0x00 */ u32 flags; /* chrSetForm adds them to formFlags */
     /* 0x04 */ Model *model;
     /* 0x08 */ s32 unk8;
-    /* 0x0C */ struct ArObj *motion;
+    /* 0x0C */ struct Motion *motion;
     /* 0x10 */ ColSet *hitSetA;
     /* 0x14 */ ColSet *hitSetB;
     /* 0x18 */ ColSet *bodySet;
@@ -71,7 +71,7 @@ typedef struct Chr {
     /* 0x044 */ ChrForm forms[4];
     /* 0x104 */ ChrForm *curForm;
     /* 0x108 */ Model *model;
-    /* 0x10C */ struct ArObj *motion;
+    /* 0x10C */ struct Motion *motion;
     /* 0x110 */ f32 rateFrom;
     /* 0x114 */ f32 rateTo;
     /* 0x118 */ f32 rateScale;

@@ -64,7 +64,7 @@ void chrDebugPrint(Chr *arg0) {
         chrPrintFlags(arg0, 4);
         chrPrintFlags(arg0, 5);
         dbgPrintf("PLRF%x ", arg0->chrState);
-        motPrintFlags((u32 *) arg0->motion);
+        motPrintFlags(arg0->motion);
         break;
     case 8:
         chrPrintAction(arg0, 0);

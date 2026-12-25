@@ -153,8 +153,8 @@ void throwUpdate(Chr *a, s32 unused) {
                 a->effectFlags |= 0x400000;
                 b->effectFlags |= 0x800000;
                 b->caughtBy = a->throwPriority;
-                motApplyFlip((s32 *) a->motion);
-                motApplyFlip((s32 *) b->motion);
+                motApplyFlip(a->motion);
+                motApplyFlip(b->motion);
                 return;
             }
             if (b->throwFlags & 0x8000) {
@@ -162,8 +162,8 @@ void throwUpdate(Chr *a, s32 unused) {
                 b->effectFlags |= 0x400000;
                 a->effectFlags |= 0x800000;
                 a->caughtBy = b->throwPriority;
-                motApplyFlip((s32 *) a->motion);
-                motApplyFlip((s32 *) b->motion);
+                motApplyFlip(a->motion);
+                motApplyFlip(b->motion);
                 return;
             }
             if (!(a->moveSetFlags & 0x10000)) {
@@ -193,8 +193,8 @@ void throwUpdate(Chr *a, s32 unused) {
                                 b->effectFlags |= 0x800000;
                                 b->caughtBy = a->throwPriority;
                                 a->throwFlags = 0;
-                                motApplyFlip((s32 *) a->motion);
-                                motApplyFlip((s32 *) b->motion);
+                                motApplyFlip(a->motion);
+                                motApplyFlip(b->motion);
                                 break;
                             }
                             switch (rb) {
@@ -210,8 +210,8 @@ void throwUpdate(Chr *a, s32 unused) {
                                 a->effectFlags |= 0x800000;
                                 a->caughtBy = b->throwPriority;
                                 b->throwFlags = 0;
-                                motApplyFlip((s32 *) a->motion);
-                                motApplyFlip((s32 *) b->motion);
+                                motApplyFlip(a->motion);
+                                motApplyFlip(b->motion);
                                 break;
                             }
                         }

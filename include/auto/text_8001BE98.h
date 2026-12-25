@@ -5,12 +5,6 @@
 #include "auto/text_8003B800.h"
 
 typedef struct Obj8001C104 { char pad[0x110]; f32 a, b, c; char pad2[8]; u32 flags; } Obj8001C104;
-typedef struct Anim8001BE98 {
-    u8 pad0[0xC];
-    f32 time;
-    u8 pad10[0xC];
-    struct Anim8001BE98 *end;
-} Anim8001BE98;
 
 extern s32 chrAutoGuardCount;
 

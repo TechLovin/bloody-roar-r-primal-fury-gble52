@@ -576,21 +576,7 @@ u32 *scrOpAsset(void *a0, u8 *a1, u32 *p) {
     } \
 }
 
-/* a model's animation; jointMap/jointMapFlip renumber the joints (flag 4 picks the second) */
-typedef struct ModelAnim {
-    u32 flags;
-    u8 pad4[4];
-    ModelJoint *joints;
-    f32 time;
-    f32 speed;
-    f32 endTime;
-    u8 pad18[0xC];
-    s16 *jointMap;
-    s16 *jointMapFlip;
-    u8 pad2C[0x10];
-    Model *model;
-} ModelAnim;
-
+/* a model's animation; jointMap/mirrorMap renumber the joints (flag 4 picks the second) */
 /* the script task the opcodes run in: extra operands are popped from sp */
 typedef struct ScriptTask {
     u8 pad0[0x4C];
@@ -664,9 +650,9 @@ static inline void opGetJointDObj(ScriptTask *task, s32 *a, s32 *b) {
 #define MAP_ANIM_JOINT(dst, anim, number) { \
     s16 *map_; \
     if ((anim)->flags & 4) { \
-        map_ = (anim)->jointMapFlip; \
+        map_ = (anim)->mirrorMap; \
     } else { \
-        map_ = (anim)->jointMap; \
+        map_ = (anim)->map; \
     } \
     if ((number) < *map_) { \
         dst = map_[(number) + 1]; \
@@ -848,7 +834,7 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
     case 1:
         p = scrGetOperand(a0, task, &a, p);
         if ((u32)*a != 0) {
-            motFree(*a);
+            motFree((Motion *) *a);
         }
         break;
     case 2:
@@ -871,45 +857,45 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
         break;
     case 4:
         p = scrGetOperand(a0, task, &a, p);
-        motUpdate((ArObj *) *a);
+        motUpdate((Motion *) *a);
         break;
     case 5:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        r = motStart((Obj14 *) *a, *b, *(f32 *)p);
+        r = motStart((Motion *) *a, *b, *(f32 *)p);
         task->result = r;
         task->value = r;
         p++;
         break;
     case 6:
         p = scrGetOperand(a0, task, &a, p);
-        if (!(((ModelAnim *)*a)->flags & 2)) {
+        if (!(((Motion *)*a)->flags & 2)) {
             p = NULL;
         }
         break;
     case 7:
         p = scrGetOperand(a0, task, &a, p);
-        motBindTracks((void *) *a);
+        motBindTracks((Motion *) *a);
         break;
     case 8:
         p = scrGetOperand(a0, task, &a, p);
-        motDebugPrint((void *) *a);
+        motDebugPrint((Motion *) *a);
         break;
     case 9:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
         w = p[0];
-        motCopy(*a, *b, (s16)(w >> 16), (s16)w, (s16)(p[1] >> 16));
+        motCopy((Motion *) *a, (Motion *) *b, (s16)(w >> 16), (s16)w, (s16)(p[1] >> 16));
         p += 2;
         break;
     case 10:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        task->value = motExists((s32 *) *a, *b);
+        task->value = motExists((Motion *) *a, *b);
         break;
     case 11: {
-        ModelAnim *anim;
+        Motion *anim;
         s32 joint;
         s32 i;
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        anim = (ModelAnim *)*a;
+        anim = (Motion *)*a;
         joint = *b;
         model = anim->model;
         MODEL_JOINT_INDEX(i, model, joint);
@@ -924,18 +910,18 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
         break;
     }
     case 12: {
-        ModelAnim *anim;
+        Motion *anim;
         f32 time;
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        anim = (ModelAnim *)*a;
+        anim = (Motion *)*a;
         time = (f32)(u32)*b / 60.0f;
         if (!(anim->flags & 2)) {
-            if (anim->speed >= 0.0f) {
-                if (anim->time + anim->speed < time - 0.0001f) {
+            if (anim->timeStep >= 0.0f) {
+                if (anim->time + anim->timeStep < time - 0.0001f) {
                     p = NULL;
                 }
             } else {
-                if (anim->time + anim->speed > 0.0001f + time) {
+                if (anim->time + anim->timeStep > 0.0001f + time) {
                     p = NULL;
                 }
             }
@@ -944,12 +930,12 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
     }
     case 13:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        ((ModelAnim *)*a)->endTime = (f32)(u32)*b / 60.0f;
+        ((Motion *)*a)->blendEnd = (f32)(u32)*b / 60.0f;
         break;
     case 14:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
         q = task->sp;
-        r = motStartFrom((Obj14 *) *a, (Obj14 *) *b, *q, *(f32 *)p);
+        r = motStartFrom((Motion *) *a, (Motion *) *b, *q, *(f32 *)p);
         task->result = r;
         task->value = r;
         p++;
@@ -957,7 +943,7 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
         break;
     case 15:
         p = scrGetOperand(a0, task, &a, p);
-        task->value = motApplyFlip((s32 *) *a);
+        task->value = motApplyFlip((Motion *) *a);
         break;
     case 16:
         p = scrGetOperand(a0, task, &a, p);
@@ -972,12 +958,12 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
         task->value = r;
         break;
     case 18: {
-        ModelAnim *anim;
+        Motion *anim;
         s32 number;
         s32 joint;
         s32 i;
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        anim = (ModelAnim *)*a;
+        anim = (Motion *)*a;
         number = *b;
         MAP_ANIM_JOINT(joint, anim, number);
         model = anim->model;
@@ -993,12 +979,12 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
         break;
     }
     case 19: {
-        ModelAnim *anim;
+        Motion *anim;
         s32 number;
         s32 joint;
         s32 i;
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        anim = (ModelAnim *)*a;
+        anim = (Motion *)*a;
         number = *b;
         MAP_ANIM_JOINT(joint, anim, number);
         model = anim->model;
@@ -1014,12 +1000,12 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
         break;
     }
     case 20: {
-        ModelAnim *anim;
+        Motion *anim;
         s32 number;
         s32 joint;
         s32 i;
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        anim = (ModelAnim *)*a;
+        anim = (Motion *)*a;
         number = *b;
         MAP_ANIM_JOINT(joint, anim, number);
         model = anim->model;
@@ -1035,12 +1021,12 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
         break;
     }
     case 21: {
-        ModelAnim *anim;
+        Motion *anim;
         s32 number;
         s32 joint;
         s32 i;
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        anim = (ModelAnim *)*a;
+        anim = (Motion *)*a;
         number = *b;
         MAP_ANIM_JOINT(joint, anim, number);
         model = anim->model;
@@ -1057,14 +1043,14 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
     }
     case 22:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        r = motFindBank((Obj14 *) *a, *b);
+        r = motFindBank((Motion *) *a, *b);
         task->result = r;
         task->value = r;
         break;
     case 23:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
         q = task->sp;
-        r = motFindBankOf((Obj14 *) *a, (Obj14 *) *b, *q);
+        r = motFindBankOf((Motion *) *a, (Motion *) *b, *q);
         task->result = r;
         task->value = r;
         task->sp++;

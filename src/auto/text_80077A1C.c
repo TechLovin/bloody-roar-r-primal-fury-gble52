@@ -6,6 +6,7 @@
 #include "auto/text_8000EBC4.h"
 #include "auto/text_80010120.h"
 #include "auto/text_80013C70.h"
+#include "auto/text_80013F24.h"
 #include "auto/text_80017E34.h"
 #include "auto/text_8002A980.h"
 #include "auto/text_8003B800.h"
@@ -33,12 +34,6 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
 #undef memcpy
-
-/* the start of a motion: the model it moves */
-typedef struct Motion77A1C {
-    u8 pad0[0x3C];
-    Model *model;
-} Motion77A1C;
 
 /* GUESS: what the pose opcode gets; its owner is not known */
 typedef struct ModelOwner77A1C {
@@ -127,10 +122,10 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
     case 4: {
         Vec *v;
         Vec pos;
-        Motion77A1C *motion;
+        Motion *motion;
         f32 (*mtx)[4];
         c = scrGetTwoOperands(a, b, &p54, &p50, c);
-        motion = (Motion77A1C *)*p54;
+        motion = (Motion *)*p54;
         v = &pos;
         b->unk54 = b->unk4C = (void *) modelGetMappedJointMtx(motion, motion->model, *p50);
         mtx = b->unk4C;
