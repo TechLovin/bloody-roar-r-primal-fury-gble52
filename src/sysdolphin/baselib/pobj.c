@@ -181,7 +181,7 @@ typedef struct O146 { struct O146 *next; N146 *list; } O146;
 typedef struct { s32 id; s32 a; s32 b; s32 c; u8 d; u8 pad[7]; } Ent147468;
 extern char lbl_801A7620[];
 void HSD_Free(void *);
-void fn_8014F6B4(s32 arg0);
+void hsdInvalidateCache(s32 arg0);
 void hsdInitClassInfo(void *, void *, void *, void *, int, int);
 void HSD_PObjRemoveAll(void *);
 u32 *_HSD_TObjGetCurrentByType(u32 *arg0, u32 arg1);
@@ -289,7 +289,7 @@ s32 PObjLoad(u8 *arg0, u8 *arg1) {
     extern void *HSD_PObjLoadDesc(void *);
     extern void *loadShapeSetDesc(void *);
     extern void *loadEnvelopeDesc(void *);
-    extern void fn_8014F6B4(s32);
+    extern void hsdInvalidateCache(s32);
     *(void **)(arg0 + 4) = HSD_PObjLoadDesc(*(void **)(arg1 + 4));
     *(u32 *)(arg0 + 8) = *(u32 *)(arg1 + 8);
     *(u16 *)(arg0 + 0xC) = *(u16 *)(arg1 + 0xC);
@@ -308,7 +308,7 @@ s32 PObjLoad(u8 *arg0, u8 *arg1) {
         HSD_Panic(&lbl_801FF120, 0x22A, (M2C_UNK *)lbl_801A632C);
         break;
     }
-    fn_8014F6B4(1);
+    hsdInvalidateCache(1);
     return 0;
 }
 
@@ -445,7 +445,7 @@ void HSD_PObjResolveRefsAll(S146 *arg0, S146 *arg1) {
     }
 }
 
-void fn_80147018(s32 arg, s32* out0, s32* out1) {
+void pobjCountPolygons(s32 arg, s32* out0, s32* out1) {
     FnNode* node = (FnNode*)arg;
     s32 s0 = 0;
     s32 s1 = 0;

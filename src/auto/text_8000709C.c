@@ -14,9 +14,9 @@ typedef struct Node { struct Node *next; int unk4; u32 unk8; } Node;
 typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 typedef struct Hdr { Blk *a; Blk *b; Blk *c; s32 d; s32 e; s32 f; } Hdr;
 extern void dbgTextExit(void);
-extern void fn_80164820(void *);
+extern void perfGraphRemove(void *);
 extern void *dbgInitMemGraph(void);
-extern void fn_80164D98(void);
+extern void perfGetGraph(void);
 extern void **lbl_801FF470;
 extern AllocNode lbl_801A8778[30];
 extern char lbl_801A8760[];
@@ -85,9 +85,9 @@ void frameRender(void) {
     void fn_80007624();
     void HSD_StartRender();
     void frameDrawScene();
-    void fn_8014F6A8();
+    void hsdEndRender();
     void HSD_PerfSetDrawTime();
-    void fn_80150234();
+    void viCopyEFB();
     void taskRunLists();
     void drawFrameReset();
     *(s32 *)(lbl_801A8D78 + 0x38) = t + 1;
@@ -97,18 +97,18 @@ void frameRender(void) {
         if (*(u16 *)(lbl_801FAEA0 + 8) <= 0x108 || lbl_801FAEA0[0x19] == 0) {
             HSD_StartRender(0);
             frameDrawScene(0);
-            fn_8014F6A8();
+            hsdEndRender();
             if (lbl_801AA188[0] != 0) {
                 HSD_PerfSetDrawTime();
             }
         } else {
             HSD_StartRender(1);
             frameDrawScene(0);
-            fn_8014F6A8();
-            fn_80150234(1);
+            hsdEndRender();
+            viCopyEFB(1);
             HSD_StartRender(2);
             frameDrawScene(0);
-            fn_8014F6A8();
+            hsdEndRender();
             if (lbl_801AA188[0] != 0) {
                 HSD_PerfSetDrawTime();
             }
@@ -122,9 +122,9 @@ void frameRender(void) {
 void framePresent(void) {
     void HSD_PerfSetCPUTime();
     s32 fn_80150484();
-    void fn_801504D4();
-    void fn_80150234();
-    void fn_801502DC();
+    void viDrawDoneSingle();
+    void viCopyEFB();
+    void viWaitDrawDone();
     extern s16 lbl_801AA188[];
     extern u8 lbl_801FAEA0[];
     if (lbl_801AA188[0] != 0) {
@@ -132,27 +132,27 @@ void framePresent(void) {
     }
     if (fn_80150484() != 0) {
         if (*(u16 *)(lbl_801FAEA0 + 8) <= 0x108 || lbl_801FAEA0[0x19] == 0) {
-            fn_801504D4();
-            fn_80150234(0);
-            fn_801502DC();
+            viDrawDoneSingle();
+            viCopyEFB(0);
+            viWaitDrawDone();
             return;
         }
-        fn_801504D4();
-        fn_80150234(2);
-        fn_801502DC();
+        viDrawDoneSingle();
+        viCopyEFB(2);
+        viWaitDrawDone();
     }
 }
 
 void frameDraw(void) {
     void HSD_PerfSetCPUTime();
     s32 fn_80150484();
-    void fn_801504D4();
-    void fn_80150234();
-    void fn_801502DC();
+    void viDrawDoneSingle();
+    void viCopyEFB();
+    void viWaitDrawDone();
     void fn_80007624();
     void HSD_StartRender();
     void frameDrawScene();
-    void fn_8014F6A8();
+    void hsdEndRender();
     void HSD_PerfSetDrawTime();
     void taskRunLists();
     void drawFrameReset();
@@ -169,29 +169,29 @@ void frameDraw(void) {
         if (*(u16 *)(lbl_801FAEA0 + 8) <= 0x108 || lbl_801FAEA0[0x19] == 0) {
             HSD_StartRender(0);
             frameDrawScene(0);
-            fn_8014F6A8();
+            hsdEndRender();
             if (lbl_801AA188[0] != 0) {
                 HSD_PerfSetDrawTime();
             }
             taskRunLists(0x19, 0x1E);
-            fn_801504D4();
-            fn_80150234(0);
-            fn_801502DC();
+            viDrawDoneSingle();
+            viCopyEFB(0);
+            viWaitDrawDone();
         } else {
             HSD_StartRender(1);
             frameDrawScene(0);
-            fn_8014F6A8();
-            fn_80150234(1);
+            hsdEndRender();
+            viCopyEFB(1);
             HSD_StartRender(2);
             frameDrawScene(0);
-            fn_8014F6A8();
+            hsdEndRender();
             if (lbl_801AA188[0] != 0) {
                 HSD_PerfSetDrawTime();
             }
             taskRunLists(0x19, 0x1E);
-            fn_801504D4();
-            fn_80150234(2);
-            fn_801502DC();
+            viDrawDoneSingle();
+            viCopyEFB(2);
+            viWaitDrawDone();
         }
         lbl_801FF340 = &lbl_801FF338;
     }
@@ -243,20 +243,20 @@ static inline void createScreenCObj(void) {
 }
 
 void frameInit(void) {
-    void fn_80164D64(s32, s32, s32);
-    void fn_801647FC(void *);
+    void perfSetGraph(s32, s32, s32);
+    void perfGraphAdd(void *);
     void dbgTextInit(s32, s32);
 
     createScreenCObj();
-    fn_80164D64(2, 1, 0);
-    fn_801647FC(&dbgInitMemGraph);
-    fn_801647FC(&fn_80164D98);
+    perfSetGraph(2, 1, 0);
+    perfGraphAdd(&dbgInitMemGraph);
+    perfGraphAdd(&perfGetGraph);
     dbgTextInit(0, 0x100);
 }
 
 extern void dbgTextExit(void);
-extern void fn_80164820(void *);
-extern void fn_80164D98(void);
+extern void perfGraphRemove(void *);
+extern void perfGetGraph(void);
 extern void **lbl_801FF470;
 void frameExit(void) {
     void **temp_r31;
@@ -266,8 +266,8 @@ void frameExit(void) {
     void *temp_r4_3;
 
     dbgTextExit();
-    fn_80164820(&dbgInitMemGraph);
-    fn_80164820(&fn_80164D98);
+    perfGraphRemove(&dbgInitMemGraph);
+    perfGraphRemove(&perfGetGraph);
     if ((temp_r31 = lbl_801FF470) != NULL) {
         temp_r4 = M2C_FIELD(temp_r31, u16 *, 4);
         var_r0 = temp_r4 == 0xFFFF;
@@ -295,11 +295,11 @@ void fn_80007624() {
 void frameDrawDebug(s32);
 void frameDrawScene(s32 arg0) {
     void discErrorDraw();
-    void fn_8016360C();
+    void gobjRunCameras();
     if (*(u32 *)((u8 *)lbl_801A8D78 + 0x1370) & 1) {
         discErrorDraw();
     } else {
-        fn_8016360C();
+        gobjRunCameras();
     }
     frameDrawDebug(arg0);
 }
@@ -309,8 +309,8 @@ void frameDrawDebug(s32 arg0) {
     M2C_UNK dbgTextDraw();
     M2C_UNK HSD_CObjEndCurrent();
     M2C_UNK HSD_CObjSetOrtho(void *, f32, f32, f32, f32);
-    M2C_UNK fn_801648A8();
-    M2C_UNK fn_80164C90();
+    M2C_UNK perfGraphDraw();
+    M2C_UNK perfUpdateMax();
     extern s16 lbl_801AA188[];
     s32 var_r31;
 
@@ -327,8 +327,8 @@ void frameDrawDebug(s32 arg0) {
     if (!(var_r31 & 1)) {
         HSD_CObjSetOrtho(lbl_801FF470, -445.0f, 35.0f, -20.0f, 620.0f);
         HSD_CObjSetCurrent(lbl_801FF470);
-        fn_80164C90();
-        fn_801648A8();
+        perfUpdateMax();
+        perfGraphDraw();
     }
     if (!(var_r31 & 2)) {
         HSD_CObjSetOrtho(lbl_801FF470, 0.0f, 480.0f, 0.0f, 640.0f);
@@ -911,7 +911,7 @@ int taskGetCount(void) {
     return n;
 }
 
-void fn_80008690(Node *head) {
+void taskReportList(Node *head) {
     Node *p = head;
     int n = 0;
     for (;;) {
@@ -926,7 +926,7 @@ void fn_80008690(Node *head) {
 
 #pragma push
 #pragma dont_inline on
-void fn_800086B4(void) {
-    fn_80008690((Node *)&lbl_801A8778);
+void taskReport(void) {
+    taskReportList((Node *)&lbl_801A8778);
 }
 #pragma pop

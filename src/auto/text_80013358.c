@@ -129,7 +129,7 @@ s32 lightFreeAll(void) {
 
     var_r31 = 0;
 loop_1:
-    if (fn_8016317C(0x6000) != 0U) {
+    if (gobjFind(0x6000) != 0U) {
         HSD_GObjFree();
         var_r31 += 1;
         goto loop_1;
@@ -142,7 +142,7 @@ void lightGXProc(void *arg0, u32 arg1) {
         if (lbl_801AA1F8[0] == 0) {
             HSD_LObjAnimAll(*(void **)((u8 *)arg0 + 0x28));
         }
-        fn_8014179C(*(void **)((u8 *)arg0 + 0x28));
+        lobjAddCurrentAll(*(void **)((u8 *)arg0 + 0x28));
         HSD_CObjGetCurrent();
         HSD_LObjSetupInit();
     }
@@ -338,7 +338,7 @@ s32 fogFreeAll(void) {
 
     var_r31 = 0;
 loop_1:
-    if (fn_8016317C(0x7000) != 0U) {
+    if (gobjFind(0x7000) != 0U) {
         HSD_GObjFree();
         var_r31 += 1;
         goto loop_1;

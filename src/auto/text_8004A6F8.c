@@ -152,7 +152,7 @@ s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2);
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 s32 taskSendAll(s32 arg0);
 void taskDelete();
-void fn_800086B4(void);
+void taskReport(void);
 s32 dbgPrintf(const char *fmt, ...);
 extern void vsprintf(void *, const char *, void *);
 u8 *padSetConfig(u8 *arg0);
@@ -190,7 +190,7 @@ static inline u32 ObjAllocGetPeak_8004A748(ObjAllocData4A748 *data) {
 extern void heapFree(void *, s32);
 s32 assetFreeByFlags(u32 arg0, u32 arg1);
 void assetReport(s32 arg0);
-void fn_800101C0(s32 arg0);
+void modelReport(s32 arg0);
 s32 lightShowAll(s32 unused);
 s32 lightHideAll(s32 unused);
 void recordAddUse(void *arg, s32 b);
@@ -309,9 +309,9 @@ s16 pauseDebugUpdate(void *arg0, B4C328 *b) {
                         a->f2 = 0;
                         break;
                     case 5:
-                        fn_800086B4();
+                        taskReport();
                         assetReport(0);
-                        fn_800101C0(1);
+                        modelReport(1);
                         a->f2 = 0;
                         break;
                     case 6:

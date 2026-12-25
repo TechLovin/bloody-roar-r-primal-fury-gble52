@@ -10,7 +10,7 @@ typedef struct ListNode80164 {
 } ListNode80164;
 extern ListNode80164 *lbl_80200010;
 extern ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *, void *);
-extern void fn_80164754(u32 arg0, s32 arg1);
+extern void perfGraphAddSorted(u32 arg0, s32 arg1);
 typedef struct Pair801648A8 { s32 cnt; s32 val; } Pair801648A8;
 typedef struct Txt801648A8 {
     struct Txt801648A8 *next;
@@ -29,9 +29,9 @@ ListNode80164 *HSD_SListAllocAndPrepend(ListNode80164 *arg0, void *arg1);
 s32 HSD_SListRemove(s32 *arg0);
 void HSD_Free(void *arg0);
 s32 HSD_MemAlloc(s32 arg0);
-void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1);
-void fn_801643D8(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1);
-void fn_80164754(u32 arg0, s32 arg1) {
+void perfGraphSetup(u8 arg0, f32 farg0, f32 farg1);
+void perfGraphDrawBar(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1);
+void perfGraphAddSorted(u32 arg0, s32 arg1) {
     ListNode80164 *prev = NULL;
     ListNode80164 *n = lbl_80200010;
     u32 *p;
@@ -56,12 +56,12 @@ void fn_80164754(u32 arg0, s32 arg1) {
 }
 
 extern ListNode80164 *lbl_80200010;
-extern void fn_80164754(u32 arg0, s32 arg1);
-void fn_801647FC(u32 arg0) {
-    fn_80164754(arg0, 0x80);
+extern void perfGraphAddSorted(u32 arg0, s32 arg1);
+void perfGraphAdd(u32 arg0) {
+    perfGraphAddSorted(arg0, 0x80);
 }
 
-void fn_80164820(u32 arg0) {
+void perfGraphRemove(u32 arg0) {
     ListNode80164 *n = lbl_80200010;
     ListNode80164 *prev = NULL;
     while (n != NULL) {
@@ -118,9 +118,9 @@ static inline s32 TextLength801648A8(void *t) {
 }
 
 void DrawRectangle(Col801643D8 col, f32 x, f32 y, f32 w, f32 h);
-s32 fn_80164088(s8 *str, Col801643D8 col, f32 x, f32 y);
-void fn_801644E8(Col801643D8 col, f32 x0, f32 y0, f32 x1, f32 y1, f32 n);
-void fn_801648A8(void) {
+s32 perfGraphDrawString(s8 *str, Col801643D8 col, f32 x, f32 y);
+void perfGraphDrawScale(Col801643D8 col, f32 x0, f32 y0, f32 x1, f32 y1, f32 n);
+void perfGraphDraw(void) {
     Col801643D8 white = {255, 255, 255, 255};
     f32 step;
     f32 y;
@@ -134,7 +134,7 @@ void fn_801648A8(void) {
         for (; t != NULL; t = t->next) {
             if (first != 0) {
                 if (lbl_801FF3E8[3] != 0) {
-                    fn_80163FC4(6, 10.0f, 10.0f);
+                    perfGraphSetup(6, 10.0f, 10.0f);
                     DrawRectangle(*(Col801643D8 *)lbl_801FF3E8, -10.0f, 5.0f, 620.0f, 10.0f);
                 }
                 first = 0;
@@ -149,8 +149,8 @@ void fn_801648A8(void) {
                         DrawRectangle(*(Col801643D8 *)lbl_801FF3E8, -10.0f, 10.0f * y - 5.0f, 620.0f, 10.0f);
                     }
                 }
-                fn_80163FC4(6, 10.0f, 10.0f);
-                fn_80164088((s8 *)t->p, white, (f32)(col * 10), 10.0f * y);
+                perfGraphSetup(6, 10.0f, 10.0f);
+                perfGraphDrawString((s8 *)t->p, white, (f32)(col * 10), 10.0f * y);
                 col = n + col;
                 col += 2;
                 break;
@@ -163,9 +163,9 @@ void fn_801648A8(void) {
                         DrawRectangle(*(Col801643D8 *)lbl_801FF3E8, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
                     }
                 }
-                fn_80163FC4(0x18, 10.0f, 10.0f);
+                perfGraphSetup(0x18, 10.0f, 10.0f);
                 f = 10.0f * y + 2.0f;
-                fn_801643D8((void *)t->p, 0.0f, f, 600.0f, f);
+                perfGraphDrawBar((void *)t->p, 0.0f, f, 600.0f, f);
                 col = 0x3C;
                 break;
             }
@@ -181,14 +181,14 @@ void fn_801648A8(void) {
                             DrawRectangle(*(Col801643D8 *)lbl_801FF3E8, -10.0f, 10.0f * y - 5.0f, 620.0f, 5.0f);
                         }
                     }
-                    fn_80163FC4(0xC, 10.0f, 10.0f);
+                    perfGraphSetup(0xC, 10.0f, 10.0f);
                     yy = 10.0f * y + 2.0f;
                     x = 0.0f;
                     for (i = 0; (cnt = t->p[i].cnt) > 0; i++) {
                         f32 scale = 600.0f / (f32)sum;
                         x0 = x;
                         x += scale * (f32)cnt;
-                        fn_801644E8(*(Col801643D8 *)&t->p[i].val, x0, yy, x, yy, (f32)t->p[i].cnt);
+                        perfGraphDrawScale(*(Col801643D8 *)&t->p[i].val, x0, yy, x, yy, (f32)t->p[i].cnt);
                     }
                     col = 0x3C;
                 }

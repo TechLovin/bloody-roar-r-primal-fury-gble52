@@ -19,14 +19,14 @@ void recordAddWin(s32 *a, s32 b);
 void recordAddLoss(s32 *a, s32 b);
 extern s16 lbl_801AA188[];
 extern void fadeSetFlags(s16);
-s32 fn_800248B4(void);
+s32 opponentIsSpecial(void);
 void gameCheckContinue(void);
 extern u8 lbl_801A8C74[];
 void gameSetWinner(u16 *arg0, s32 arg1);
 extern s32 taskSendAll(s32);
-void fn_8002A8E4(void);
+void fxSendClear(void);
 extern s32 fn_8003FFA8(s32);
-s32 fn_8002FD08(s32 *arg0) {
+s32 fightCheckRound(s32 *arg0) {
     extern s32 fightCheckRoundEnd(void *, s32);
     extern void fightKoReplay(void *, s32);
     s32 r = -1;
@@ -102,7 +102,7 @@ void fn_8002FD90(u32 *arg0, u8 *arg1) {
 }
 
 void fightKoReplay(s32 *arg0) {
-    extern void fn_8002A8E4();
+    extern void fxSendClear();
     extern s32 replayState();
     extern void replayStart(s32, s32);
     extern void fadeStart(s16, u16);
@@ -137,7 +137,7 @@ void fightKoReplay(s32 *arg0) {
             s[6] = 0;
             t = s[5];
             s[5] = t + 1;
-            fn_8002A8E4(0, t);
+            fxSendClear(0, t);
             *(s32 *)(lbl_801A8D78 + 0x60) = 0x1A;
             taskSendAll(0x1000);
         }
@@ -198,7 +198,7 @@ void fightKoReplay(s32 *arg0) {
                 s[6] = 0;
                 u = s[5];
                 s[5] = u + 1;
-                fn_8002A8E4(0, u);
+                fxSendClear(0, u);
             }
         }
         break;
@@ -630,7 +630,7 @@ void fightRecordWin(s32 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4) {
     s32 temp_r3;
 
     if (lbl_801AAFF8.f10 != 7) {
-        if (fn_800248B4() != 0) {
+        if (opponentIsSpecial() != 0) {
             *(s32 *)(arg1 + 0x58) = *(s32 *)(arg1 + 0x58) - *(s32 *)(arg1 + 0x5C);
         }
         *(s32 *)(arg1 + 0x5C) = 0;
@@ -673,13 +673,13 @@ void fightRecordWin(s32 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4) {
 }
 
 void fightRecordLoss(s32 a, u8 *arg1, s32 b, s32 arg3) {
-    extern s32 fn_800248B4();
+    extern s32 opponentIsSpecial();
     extern void playerLose(u8 *, s32);
     extern void opponentsNext(s32);
     extern void recordAddLoss(u8 *, s32);
     s32 *st = &lbl_801AAFF8.f10;
     if (*st != 7) {
-        if (fn_800248B4() != 0) {
+        if (opponentIsSpecial() != 0) {
             *(s32 *)(arg1 + 0x58) = *(s32 *)(arg1 + 0x58) - *(s32 *)(arg1 + 0x5C);
         }
         *(s32 *)(arg1 + 0x5C) = 0;
@@ -689,7 +689,7 @@ void fightRecordLoss(s32 a, u8 *arg1, s32 b, s32 arg3) {
             }
             *(s32 *)(arg1 + 0x3C) = 0;
         } else if (*st == 2 || *st == 6 || *st == 9) {
-            if (fn_800248B4() != 0) {
+            if (opponentIsSpecial() != 0) {
                 opponentsNext(0);
             } else {
                 playerLose(arg1, 0);
@@ -776,7 +776,7 @@ s32 fightLoserLeaves(s32 *arg0, s32 arg1) {
     if (lbl_801AAFF8.f10 == 7) {
         return 0;
     }
-    if (lbl_801AAFF8.f10 == 2 && fn_800248B4() != 0) {
+    if (lbl_801AAFF8.f10 == 2 && opponentIsSpecial() != 0) {
         return 0;
     }
     gameCheckContinue(0);

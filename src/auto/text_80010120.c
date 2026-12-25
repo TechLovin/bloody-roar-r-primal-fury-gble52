@@ -87,7 +87,7 @@ extern void HSD_JObjSetMtxDirtySub(void *);
 extern void HSD_JObjSetFlags(void *, int);
 extern void HSD_JObjClearFlags(void *, int);
 extern void HSD_JObjAnimAll(void *);
-extern void fn_80149CB0(void *);
+extern void jobjCheckDependAll(void *);
 
 struct O10BAC;
 void jobjMakeMtx(struct O10BAC *);
@@ -193,7 +193,7 @@ u32 modelGetNth(s32 arg0) {
     return 0;
 }
 
-void fn_800101C0(s32 arg0) {
+void modelReport(s32 arg0) {
     L440 *list = &lbl_801AA440;
     u32 *n;
     if (arg0 == 0) {
@@ -840,7 +840,7 @@ void modelAnimate(EOwner *p, s32 arg1) {
     if (p->flags & 0x40) {
         HSD_JObjAnimAll(p->f30);
     } else {
-        fn_80149CB0(p->f30);
+        jobjCheckDependAll(p->f30);
     }
 }
 
@@ -887,7 +887,7 @@ static inline void eowner_anim(EOwner *p) {
     if (p->flags & 0x40) {
         HSD_JObjAnimAll(p->f30);
     } else {
-        fn_80149CB0(p->f30);
+        jobjCheckDependAll(p->f30);
     }
 }
 
@@ -1400,15 +1400,15 @@ void modelDrawFlat(void *arg0, u8 r, u8 g, u8 b, u8 a, s32 mode) {
     HSD_JObjDispAll(jobj, 0, 5, 0x4000000);
 }
 
-extern s32 fn_80163504(s32);
+extern s32 gobjGetRenderPass(s32);
 extern void HSD_JObjDispAll(u32, int, int, int);
 
 static inline void dispJObj(E14Obj *gobj, u32 pass) {
     u32 jobj = gobj->f28;
-    HSD_JObjDispAll(jobj, 0, fn_80163504(pass), 0);
+    HSD_JObjDispAll(jobj, 0, gobjGetRenderPass(pass), 0);
 }
 
-void fn_80012D14(E14Grp *grp, E14Obj *gobj, u32 pass) {
+void modelDrawGroup(E14Grp *grp, E14Obj *gobj, u32 pass) {
     extern void HSD_JObjSetFlagsAll(void *, s32);
     extern void HSD_JObjClearFlagsAll(void *, s32);
     s32 i;
@@ -1437,7 +1437,7 @@ extern void modelShowDObj(void *, s32, s32);
 extern void modelShowOtherDObjs(void *, s32, s32);
 extern void fogOn(void);
 extern void fogOff(void);
-extern s32 fn_80163504(s32);
+extern s32 gobjGetRenderPass(s32);
 void modelGXProc(void *arg0, u32 arg1) {
     extern u8 lbl_801AA0EC[];
     u32 *p;
@@ -1457,13 +1457,13 @@ void modelGXProc(void *arg0, u32 arg1) {
                     v = 1;
                 }
             }
-            fn_8014EF50(v, 0);
+            zlistSetMode(v, 0);
             goto tail;
         }
     } else {
 tail:
         if (*p & 0x2000) {
-            fn_80012D14((void *)p, arg0, arg1);
+            modelDrawGroup((void *)p, arg0, arg1);
             return;
         }
         if (*p & 0x800) {
@@ -1476,16 +1476,16 @@ tail:
             }
         } else {
             u32 t = *(u32 *)((char *)arg0 + 0x28);
-            HSD_JObjDispAll(t, 0, fn_80163504(arg1), 0);
+            HSD_JObjDispAll(t, 0, gobjGetRenderPass(arg1), 0);
         }
     }
 }
 
-void fn_80012F88(void) {
+void modelFreeUserData(void) {
 
 }
 
-extern void fn_80012F88(void);
+extern void modelFreeUserData(void);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 extern void HSD_DObjSetFlags(void *, s32);
 extern void HSD_DObjClearFlags(void *, s32);
@@ -1494,7 +1494,7 @@ extern void *lbl_801FF4E8;
 extern s32 lbl_801FF4EC;
 void jobjShowOtherDObjs(void);
 void modelSetGObjData(void *arg0, void *arg1) {
-    GObj_InitUserData(arg0, 1, fn_80012F88, arg1);
+    GObj_InitUserData(arg0, 1, modelFreeUserData, arg1);
 }
 
 void modelShowDObj(void *arg0, s32 idx, s32 mode) {
@@ -1547,7 +1547,7 @@ void modelShowOtherDObjs(void *arg0, s32 idx, s32 mode) {
 s32 camCreate(void *arg0) {
     extern void HSD_CObjSetAspect(f32);
     extern s32 HSD_CObjLoadDesc(s32);
-    extern void fn_8016C370(s32);
+    extern void psSetCamera(s32);
     s32 pad[2];
     s32 *temp_r3_2;
     s32 temp_r31;
@@ -1563,7 +1563,7 @@ s32 camCreate(void *arg0) {
     }
     temp_r31 = HSD_CObjLoadDesc(*temp_r3_2);
     HSD_CObjSetAspect(1.27f);
-    fn_8016C370(temp_r31);
+    psSetCamera(temp_r31);
     return temp_r31;
 }
 
@@ -1571,7 +1571,7 @@ s32 camLoad(s32 arg0, s32 arg1) {
     extern void *assetLoad(s32, s32);
     extern void HSD_CObjSetAspect(f32);
     extern s32 HSD_CObjLoadDesc(s32);
-    extern void fn_8016C370(s32);
+    extern void psSetCamera(s32);
     s32 pad[2];
     s32 *temp_r3_2;
     s32 temp_r31;
@@ -1587,7 +1587,7 @@ s32 camLoad(s32 arg0, s32 arg1) {
     }
     temp_r31 = HSD_CObjLoadDesc(*temp_r3_2);
     HSD_CObjSetAspect(1.27f);
-    fn_8016C370(temp_r31);
+    psSetCamera(temp_r31);
     return temp_r31;
 }
 
@@ -1596,15 +1596,15 @@ s32 fn_80013258(void) {
 }
 
 s32 camFreeAll(void) {
-    extern void *fn_8016317C(s32);
-    extern void fn_8016C370(s32);
+    extern void *gobjFind(s32);
+    extern void psSetCamera(s32);
     extern void HSD_GObjFree(void *);
     s32 n = 0;
     u8 *p;
     for (;;) {
-        p = fn_8016317C(0);
+        p = gobjFind(0);
         if (p == NULL) break;
-        fn_8016C370(0);
+        psSetCamera(0);
         p[6] = 0xFF;
         HSD_GObjFree(p);
         n++;
@@ -1615,8 +1615,8 @@ s32 camFreeAll(void) {
 void camGXProc(u8 *arg0) {
     extern void HSD_StateInvalidate(s32);
     extern s32 HSD_CObjSetCurrent(s32);
-    extern void fn_8016351C(void *, s32);
-    extern void fn_8014EF50(s32, s32);
+    extern void gobjRunGXLinks(void *, s32);
+    extern void zlistSetMode(s32, s32);
     extern void HSD_CObjEndCurrent();
     extern void fn_800C9E48(void *);
     extern void parDraw(void *);
@@ -1626,8 +1626,8 @@ void camGXProc(u8 *arg0) {
     extern u8 lbl_801AA0EC[];
     HSD_StateInvalidate(-1);
     if (HSD_CObjSetCurrent(*(s32 *)(arg0 + 0x28)) != 0) {
-        fn_8016351C(arg0, 7);
-        fn_8014EF50(*(s32 *)(lbl_801AA0EC + 0x34), *(s32 *)(lbl_801AA0EC + 0x38));
+        gobjRunGXLinks(arg0, 7);
+        zlistSetMode(*(s32 *)(lbl_801AA0EC + 0x34), *(s32 *)(lbl_801AA0EC + 0x38));
         HSD_CObjEndCurrent();
         fn_800C9E48(arg0);
         parDraw(arg0);

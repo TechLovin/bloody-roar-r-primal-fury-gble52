@@ -37,7 +37,7 @@ typedef struct HSD_MemReport {
 static u32 FrameBuffer[3];     /* lbl_801F9A68 */
 static HSD_MemReport MemReport; /* lbl_801F9A74 */
 extern void HSD_Panic(void *, s32, void *);
-void fn_8014F6B4(s32 arg0);
+void hsdInvalidateCache(s32 arg0);
 void HSD_StateInvalidate(s32 arg0);
 void HSD_RenderInitAllocData(void);
 void HSD_AObjInitAllocData(void);
@@ -232,7 +232,7 @@ s32 HSD_GetHeap(void) {
     return lbl_801FF1A0;
 }
 
-void *fn_8014F5F4(void) {
+void *hsdGetMemReport(void) {
     extern char lbl_801F9A74[];
     return lbl_801F9A74;
 }
@@ -277,7 +277,7 @@ void HSD_StartRender(s32 arg0) {
 
 #pragma push
 #pragma optimization_level 0
-void fn_8014F6A8(void) {
+void hsdEndRender(void) {
     extern s32 lbl_801FFF68;
     switch (lbl_801FFF68) {
     case 3:
@@ -286,7 +286,7 @@ void fn_8014F6A8(void) {
 }
 #pragma pop
 
-void fn_8014F6B4(s32 arg0) {
+void hsdInvalidateCache(s32 arg0) {
     extern s32 lbl_801FFF7C;
     lbl_801FFF7C |= arg0;
 }

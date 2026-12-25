@@ -16,7 +16,7 @@ extern u8 lbl_8020000A;
 extern void lightGXProc(void *, u32);
 extern s32 lightLoad(void *, s32, s32);
 extern s32 GObj_Create(s32, s32, s32);
-extern void fn_801631CC(s32, s32, s32);
+extern void gobjSetObj(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern s32 txgLoad(s32, s32);
 extern s32 aramFileSetCacheFlags(s32);
@@ -101,12 +101,12 @@ void modelUpdateShadows(u8 *arg0, s32 arg1);
 
 ZSub *lightGetNth(s32 arg0);
 void modelSetShadowActive(u8 *arg0, s32 arg1);
-void fn_8001B524(char *arg0);
-void fn_8001B55C(char *arg0);
-void fn_8001B594(char *arg0, int arg1);
-void fn_8001B5D8(char *arg0, int arg1);
-void fn_8001B61C(void *arg0, s32 arg1);
-void fn_8001B660(void *arg0, int arg1);
+void modelEnableShadow(char *arg0);
+void modelDisableShadow(char *arg0);
+void modelEnableJointShadow(char *arg0, int arg1);
+void modelDisableJointShadow(char *arg0, int arg1);
+void modelEnablePartShadow(void *arg0, s32 arg1);
+void modelDisablePartShadow(void *arg0, int arg1);
 void *memcpy(void *, const void *, unsigned long);
 void *memcpy(void *, const void *, unsigned long);
 void packMakePath(char *, int, int, int, int, char *);
@@ -466,29 +466,29 @@ u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern s32 GObj_Create(u16, u8, u8);
-    extern s32 fn_801623DC(u16, u8, u8);
-    extern s32 fn_80162448(u16, s32);
-    extern s32 fn_80162414(u16, s32);
+    extern s32 gobjCreateFirst(u16, u8, u8);
+    extern s32 gobjCreateBefore(u16, s32);
+    extern s32 gobjCreateAfter(u16, s32);
     extern void HSD_GObjFree(s32);
-    extern void fn_801631CC(s32, u8, s32);
+    extern void gobjSetObj(s32, u8, s32);
     extern s32 gobjGetGXProc(s32, s32);
     extern void GObj_SetupGXLinkMax(s32, s32, u8);
     extern void GObj_SetupGXLinkMaxSorted(s32, s32, u8);
-    extern void fn_80162BFC(s32, s32, s32);
-    extern void fn_80162BBC(s32, s32, s32);
+    extern void gobjSetupGXLinkMaxBefore(s32, s32, s32);
+    extern void gobjSetupGXLinkMaxAfter(s32, s32, s32);
     extern void GObj_SetupGXLink(s32, s32, u8, u8);
-    extern void fn_80162990(s32, s32, u8, u8);
-    extern void fn_80162A9C(s32, s32, s32);
-    extern void fn_80162A64(s32, s32, s32);
-    extern void fn_80162F40(s32, u8);
-    extern void fn_80162FCC(s32, u8);
-    extern void fn_801630DC(s32, s32);
-    extern void fn_80163070(s32, s32);
-    extern void fn_80162CF8(s32, u8, u8);
-    extern void fn_80162DAC(s32, u8, u8);
-    extern void fn_80162EDC(s32, s32);
-    extern void fn_80162E78(s32, s32);
-    extern void fn_80162C3C(s32);
+    extern void gobjSetupGXLinkFirst(s32, s32, u8, u8);
+    extern void gobjSetupGXLinkBefore(s32, s32, s32);
+    extern void gobjSetupGXLinkAfter(s32, s32, s32);
+    extern void gobjMoveGXLinkMax(s32, u8);
+    extern void gobjMoveGXLinkMaxFirst(s32, u8);
+    extern void gobjMoveGXLinkMaxBefore(s32, s32);
+    extern void gobjMoveGXLinkMaxAfter(s32, s32);
+    extern void gobjMoveGXLink(s32, u8, u8);
+    extern void gobjMoveGXLinkFirst(s32, u8, u8);
+    extern void gobjMoveGXLinkBefore(s32, s32);
+    extern void gobjMoveGXLinkAfter(s32, s32);
+    extern void gobjRemoveGXLink(s32);
     extern u8 lbl_80200008, lbl_80200009, lbl_8020000A, lbl_8020000B;
     s32 *a;
     s32 *b;
@@ -507,20 +507,20 @@ u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
     case 1:
         p = scrGetOperand(a0, a1, &a, p);
         w = *p;
-        r = fn_801623DC(*a, (s16)(w >> 16), (s16)w);
+        r = gobjCreateFirst(*a, (s16)(w >> 16), (s16)w);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         p++;
         break;
     case 2:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_80162448(*a, *b);
+        r = gobjCreateBefore(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_80162414(*a, *b);
+        r = gobjCreateAfter(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -530,19 +530,19 @@ u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
         break;
     case 5:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_801631CC(*a, lbl_8020000B, *b);
+        gobjSetObj(*a, lbl_8020000B, *b);
         break;
     case 6:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_801631CC(*a, lbl_80200008, *b);
+        gobjSetObj(*a, lbl_80200008, *b);
         break;
     case 7:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_801631CC(*a, lbl_80200009, *b);
+        gobjSetObj(*a, lbl_80200009, *b);
         break;
     case 8:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_801631CC(*a, lbl_8020000A, *b);
+        gobjSetObj(*a, lbl_8020000A, *b);
         break;
     case 9:
         p = scrGetOperand(a0, a1, &a, p);
@@ -558,12 +558,12 @@ u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
         break;
     case 11:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_80162BFC(*a, gobjGetGXProc(*a, (s16)(*p >> 16)), *b);
+        gobjSetupGXLinkMaxBefore(*a, gobjGetGXProc(*a, (s16)(*p >> 16)), *b);
         p++;
         break;
     case 12:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_80162BBC(*a, gobjGetGXProc(*a, (s16)(*p >> 16)), *b);
+        gobjSetupGXLinkMaxAfter(*a, gobjGetGXProc(*a, (s16)(*p >> 16)), *b);
         p++;
         break;
     case 13:
@@ -577,58 +577,58 @@ u32 *scrOpGObj(void *a0, u8 *a1, u32 *p) {
         c = getCommandArg(p);
         p = scrGetOperand(a0, a1, &a, p);
         w = *p;
-        fn_80162990(*a, gobjGetGXProc(*a, c), (s16)(w >> 16), (s16)w);
+        gobjSetupGXLinkFirst(*a, gobjGetGXProc(*a, c), (s16)(w >> 16), (s16)w);
         p++;
         break;
     case 15:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_80162A9C(*a, gobjGetGXProc(*a, (s16)(*p >> 16)), *b);
+        gobjSetupGXLinkBefore(*a, gobjGetGXProc(*a, (s16)(*p >> 16)), *b);
         break;
     case 16:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_80162A64(*a, gobjGetGXProc(*a, (s16)(*p >> 16)), *b);
+        gobjSetupGXLinkAfter(*a, gobjGetGXProc(*a, (s16)(*p >> 16)), *b);
         break;
     case 17:
         c = getCommandArg(p);
         p = scrGetOperand(a0, a1, &a, p);
-        fn_80162F40(*a, c);
+        gobjMoveGXLinkMax(*a, c);
         break;
     case 18:
         c = getCommandArg(p);
         p = scrGetOperand(a0, a1, &a, p);
-        fn_80162FCC(*a, c);
+        gobjMoveGXLinkMaxFirst(*a, c);
         break;
     case 19:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_801630DC(*a, *b);
+        gobjMoveGXLinkMaxBefore(*a, *b);
         break;
     case 20:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_80163070(*a, *b);
+        gobjMoveGXLinkMaxAfter(*a, *b);
         break;
     case 21:
         p = scrGetOperand(a0, a1, &a, p);
         w = *p;
-        fn_80162CF8(*a, (s16)(w >> 16), (s16)w);
+        gobjMoveGXLink(*a, (s16)(w >> 16), (s16)w);
         p++;
         break;
     case 22:
         p = scrGetOperand(a0, a1, &a, p);
         w = *p;
-        fn_80162DAC(*a, (s16)(w >> 16), (s16)w);
+        gobjMoveGXLinkFirst(*a, (s16)(w >> 16), (s16)w);
         p++;
         break;
     case 23:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_80162EDC(*a, *b);
+        gobjMoveGXLinkBefore(*a, *b);
         break;
     case 24:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_80162E78(*a, *b);
+        gobjMoveGXLinkAfter(*a, *b);
         break;
     case 25:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_80162C3C(*a);
+        gobjRemoveGXLink(*a);
         break;
     case 26:
         p = scrGetOperand(a0, a1, &a, p);
@@ -2229,27 +2229,27 @@ u32 *scrOpLight(void *a0, u8 *a1, u32 *p) {
         break;
     case 43:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_8001B524((char *)*a);
+        modelEnableShadow((char *)*a);
         break;
     case 44:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_8001B55C((char *)*a);
+        modelDisableShadow((char *)*a);
         break;
     case 45:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_8001B594((char *)*a, *b);
+        modelEnableJointShadow((char *)*a, *b);
         break;
     case 46:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_8001B5D8((char *)*a, *b);
+        modelDisableJointShadow((char *)*a, *b);
         break;
     case 47:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_8001B61C((void *)*a, *b);
+        modelEnablePartShadow((void *)*a, *b);
         break;
     case 48:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_8001B660((void *)*a, *b);
+        modelDisablePartShadow((void *)*a, *b);
         break;
     case 49:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);

@@ -89,7 +89,7 @@ static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
 }
 
 u8 *fxSendPosDir(u8 *unused, u8 *a, u8 *b) {
-    extern u8 *fn_8016BC70(s32, s32, s32);
+    extern u8 *psStartGenerator(s32, s32, s32);
     f32 *y;
     f32 *z;
     f32 *dir;
@@ -116,20 +116,20 @@ u8 *fxSendPosDir(u8 *unused, u8 *a, u8 *b) {
     if (((EffFlags *)lbl_801AA188)->flags & 0x10) {
         s32 st;
         if (lbl_801AA12C[0x1E] != 0 && ((st = *(s32 *)(a + 0x7F4)) == 0xC || st == 2)) {
-            o = fn_8016BC70(0, 0, 2);
+            o = psStartGenerator(0, 0, 2);
             dirY = &dir[1];
             dirZ = &dir[2];
             *(f32 *)(o + 8) = ((EffParams *)lbl_801A8D78)->f[0] / 2.0f;
             *(f32 *)(o + 8) *= 1.8f;
             setVector((f32 *)(o + 0x24), pos, y, z);
             setVector((f32 *)(o + 0x30), dir, dirY, dirZ);
-            o = fn_8016BC70(0, 0, 3);
+            o = psStartGenerator(0, 0, 3);
             *(f32 *)(o + 8) = ((EffParams *)lbl_801A8D78)->f[0];
             *(f32 *)(o + 8) *= 1.2f;
             setVector((f32 *)(o + 0x24), pos, y, z);
             setVector((f32 *)(o + 0x30), dir, dirY, dirZ);
         } else {
-            o = fn_8016BC70(0, 5, 0);
+            o = psStartGenerator(0, 5, 0);
             *(f32 *)(o + 8) = ((EffParams *)lbl_801A8D78)->f[0];
             setVector((f32 *)(o + 0x24), pos, y, z);
             setVector((f32 *)(o + 0x30), dir, &dir[1], &dir[2]);
@@ -757,8 +757,8 @@ u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
     extern u8 lbl_801A8D78[];
     extern s16 lbl_801AA12C[];
     extern s16 lbl_801AA188[];
-    extern u8 *fn_8016BC70(s32, s32, s32);
-    extern u8 *fn_8016BBD8(s32, s32, s32, s32);
+    extern u8 *psStartGenerator(s32, s32, s32);
+    extern u8 *psStartGeneratorJObj(s32, s32, s32, s32);
     s32 t = *(s32 *)arg2;
     u8 *c28 = *(u8 **)(lbl_801A8D78 + 0x868);
     u8 *c31 = *(u8 **)(lbl_801A8D78 + 0x86C);
@@ -786,7 +786,7 @@ u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
     }
     switch (t) {
     case 0:
-        o = fn_8016BC70(0, 0, 2);
+        o = psStartGenerator(0, 0, 2);
         s = (u8 *)modelGetMappedJointMtx(*(void **)(c28 + 0x10C), *(void **)(c28 + 0x108), *(s32 *)p);
         *(f32 *)(o + 0x24) = *(f32 *)(s + 0xC);
         *(f32 *)(o + 0x28) = *(f32 *)(s + 0x1C);
@@ -797,7 +797,7 @@ u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
         *(f32 *)(o + 8) *= 1.8f;
         break;
     case 1:
-        o = fn_8016BC70(0, 0, 2);
+        o = psStartGenerator(0, 0, 2);
         s = (u8 *)modelGetMappedJointMtx(*(void **)(c28 + 0x10C), *(void **)(c28 + 0x108), *(s32 *)p);
         *(f32 *)(o + 0x24) = *(f32 *)(s + 0xC);
         *(f32 *)(o + 0x28) = *(f32 *)(s + 0x1C);
@@ -826,7 +826,7 @@ u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
             v = idx;
         }
         e = *(u8 **)(*(u8 **)(c29 + 0x108) + 0x38) + v * 0xB4;
-        o = fn_8016BBD8(0, 0, 2, *(s32 *)(e + 0xA8));
+        o = psStartGeneratorJObj(0, 0, 2, *(s32 *)(e + 0xA8));
         *(f32 *)(o + 0x24) = *(f32 *)(o + 0x28) = *(f32 *)(o + 0x2C) = 0.0f;
         vecFromPolarX((f32 *)(o + 0x30), -(*(s32 *)(p + 4) * 16 - 0x8000), *(s32 *)(p + 8) * 16 + 0x4000);
         *(f32 *)(o + 8) = -*(f32 *)(p + 0xC);
@@ -913,7 +913,7 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
     taskSendList(0x10, 0x800, 1);
     if (*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x10) {
         if (flag == 0) {
-            q = (u8 *)fn_8016BC70(0, 5, 0);
+            q = (u8 *)psStartGenerator(0, 5, 0);
             *(f32 *)(q + 8) = -(1.5f * (f32)v + 10.0f);
             *(f32 *)(q + 0x24) = ((f32 *)(lbl_801A8D78 + 0xF60))[0];
             *(f32 *)(q + 0x28) = ((f32 *)(lbl_801A8D78 + 0xF60))[1];
@@ -922,7 +922,7 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
             *(f32 *)(q + 0x34) = ((f32 *)(lbl_801A8D78 + 0xF70))[1];
             *(f32 *)(q + 0x38) = ((f32 *)(lbl_801A8D78 + 0xF70))[2];
         } else {
-            q = (u8 *)fn_8016BC70(0, 0, 2);
+            q = (u8 *)psStartGenerator(0, 0, 2);
             *(f32 *)(q + 8) = -(8.0f + (f32)v);
             *(f32 *)(q + 8) *= 1.8f;
             *(f32 *)(q + 0x24) = ((f32 *)(lbl_801A8D78 + 0xF60))[0];
@@ -931,7 +931,7 @@ u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
             *(f32 *)(q + 0x30) = ((f32 *)(lbl_801A8D78 + 0xF70))[0];
             *(f32 *)(q + 0x34) = ((f32 *)(lbl_801A8D78 + 0xF70))[1];
             *(f32 *)(q + 0x38) = ((f32 *)(lbl_801A8D78 + 0xF70))[2];
-            q = (u8 *)fn_8016BC70(0, 0, 3);
+            q = (u8 *)psStartGenerator(0, 0, 3);
             *(f32 *)(q + 8) = -(1.5f * (f32)v + 10.0f);
             *(f32 *)(q + 8) *= 1.2f;
             *(f32 *)(q + 0x24) = ((f32 *)(lbl_801A8D78 + 0xF60))[0];
@@ -1035,8 +1035,8 @@ s32 *fxSendEnemyJoint(s32 a, u8 *arg1, s32 *arg2) {
 
 u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
     extern s32 modelGetMappedPart(void *, void *, s32);
-    extern u8 *fn_8016BC70(s32, s32, s32);
-    extern u8 *fn_8016BBD8(s32, s32, s32, s32);
+    extern u8 *psStartGenerator(s32, s32, s32);
+    extern u8 *psStartGeneratorJObj(s32, s32, s32, s32);
     extern u8 *psAddGeneratorAppSRT_begin(u8 *, s32);
     extern void psSetUserFunc(u8 *, u32);
     extern void PSMTXMultVecSR(u8 *, f32 *, f32 *);
@@ -1067,9 +1067,9 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
     case 12:
     case 13:
         if (sub == 1) {
-            gen = fn_8016BBD8(0, p[2], p[3], modelGetMappedPart(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[0]));
+            gen = psStartGeneratorJObj(0, p[2], p[3], modelGetMappedPart(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[0]));
         } else {
-            gen = fn_8016BC70(0, p[2], p[3]);
+            gen = psStartGenerator(0, p[2], p[3]);
             *(f32 *)(gen + 0x24) = *(f32 *)(mtx + 0xC);
             *(f32 *)(gen + 0x28) = *(f32 *)(mtx + 0x1C);
             *(f32 *)(gen + 0x2C) = *(f32 *)(mtx + 0x2C);
@@ -1160,7 +1160,7 @@ u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
     case 8:
     case 11:
     case 14:
-        appGen = fn_8016BC70(0, p[2], p[3]);
+        appGen = psStartGenerator(0, p[2], p[3]);
         switch (sub) {
         case 0:
             srt = psAddGeneratorAppSRT_begin(appGen, 1);

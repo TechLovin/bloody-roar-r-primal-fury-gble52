@@ -51,7 +51,7 @@ void HSD_ObjSetHeap(s32 arg0, s32 arg1) {
     objHeap.size = objHeap.remain = arg0;
 }
 
-void fn_80153EC8(s32 *arg0, s32 *arg1) {
+void objHeapGetInfo(s32 *arg0, s32 *arg1) {
     if (arg0 != NULL) {
         *arg0 = objHeap.size;
     }
@@ -61,7 +61,7 @@ void fn_80153EC8(s32 *arg0, s32 *arg1) {
 }
 
 extern char *lbl_801FFF88;
-s32 fn_80153EF8(void) {
+s32 objAllocGetTotal(void) {
     s32 sum = 0;
     char *n = lbl_801FFF88;
     while (n != NULL) {
@@ -71,7 +71,7 @@ s32 fn_80153EF8(void) {
     return sum;
 }
 
-s32 fn_80153F2C(void) {
+s32 objHeapGetFree(void) {
     if (objHeap.top != 0) {
         return objHeap.remain;
     }
@@ -79,7 +79,7 @@ s32 fn_80153F2C(void) {
     return OSCheckHeap();
 }
 
-s32 fn_80153F68(void) {
+s32 objAllocGetUsed(void) {
     s32 sum = 0;
     char *n = lbl_801FFF88;
     while (n != NULL) {
@@ -89,7 +89,7 @@ s32 fn_80153F68(void) {
     return sum;
 }
 
-s32 fn_80153F94(void) {
+s32 objAllocGetFree(void) {
     s32 sum = 0;
     char *n = lbl_801FFF88;
     while (n != NULL) {

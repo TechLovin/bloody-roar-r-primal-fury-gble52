@@ -873,7 +873,7 @@ void gameRemovePlayers(s32 arg0) {
     }
 }
 
-s32 fn_80024858(void) {
+s32 opponentIsFinal(void) {
     s32 *g = (s32 *)&lbl_801AAFF8;
     if (g[3] == 0) {
         return 0;
@@ -887,7 +887,7 @@ s32 fn_80024858(void) {
     return 0;
 }
 
-s32 fn_800248B4(void) {
+s32 opponentIsSpecial(void) {
     s32 *g = (s32 *)&lbl_801AAFF8;
     if (g[3] == 0) {
         return 0;
@@ -898,7 +898,7 @@ s32 fn_800248B4(void) {
     return 0;
 }
 
-s32 fn_800248F0(void) {
+s32 opponentsAreFinished(void) {
     s32 *g = (s32 *)&lbl_801AAFF8;
     if (g[3] == 0) {
         return 0;
@@ -1296,7 +1296,7 @@ static inline void NextRound(void) {
     case 0: case 1: case 2:
         break;
     case 3: case 4: case 5: case 6: case 7:
-        if (fn_800248F0() == 0) {
+        if (opponentsAreFinished() == 0) {
             opponentsSetCurrent(0);
             gameStartFight(8);
         } else {

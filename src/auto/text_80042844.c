@@ -57,7 +57,7 @@ extern f32 lbl_8020070C;
 extern f32 lbl_80200710;
 extern f32 lbl_80200714;
 extern s32 GObj_Create(s32, s32, s32);
-extern void fn_801631CC(s32, s32, s32);
+extern void gobjSetObj(s32, s32, s32);
 extern f32 *lbl_801FF46C;
 extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
@@ -1151,7 +1151,7 @@ void fightCamApply(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 f
     void HSD_CObjSetInterest(void *, V3_455E8 *);
     void HSD_CObjGetEyePosition(void *, V3_455E8 *);
     void HSD_CObjSetEyePosition(void *, V3_455E8 *);
-    f32 fn_801446C4(void *);
+    f32 HSD_CObjGetRoll(void *);
     void HSD_CObjSetRoll(void *, f32);
     f32 HSD_CObjGetFov(void *);
     void HSD_CObjSetFov(void *, f32);
@@ -1185,7 +1185,7 @@ void fightCamApply(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f32 f
     }
     HSD_CObjSetEyePosition(arg0, &a);
     HSD_CObjSetInterest(arg0, &b);
-    t = fn_801446C4(arg0);
+    t = HSD_CObjGetRoll(arg0);
     HSD_CObjSetRoll(arg0, farg0 * (9.58738019107841e-05f * arg3 - t) + t);
     t = HSD_CObjGetFov(arg0);
     HSD_CObjSetFov(arg0, farg0 * (0.0054931640625f * (arg4 / 2) - t) + t);
@@ -1196,7 +1196,7 @@ void fightCamApplyZoom(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f
     void HSD_CObjSetInterest(void *, V3_455E8 *);
     void HSD_CObjGetEyePosition(void *, V3_455E8 *);
     void HSD_CObjSetEyePosition(void *, V3_455E8 *);
-    f32 fn_801446C4(void *);
+    f32 HSD_CObjGetRoll(void *);
     void HSD_CObjSetRoll(void *, f32);
     f32 HSD_CObjGetFov(void *);
     void HSD_CObjSetFov(void *, f32);
@@ -1232,7 +1232,7 @@ void fightCamApplyZoom(void *arg0, void *arg1, void *arg2, s32 arg3, s32 arg4, f
     }
     HSD_CObjSetEyePosition(arg0, &a);
     HSD_CObjSetInterest(arg0, &b);
-    t = fn_801446C4(arg0);
+    t = HSD_CObjGetRoll(arg0);
     HSD_CObjSetRoll(arg0, farg0 * (9.58738019107841e-05f * arg3 - t) + t);
     dist = PSVECDistance((f32 *)arg1, (f32 *)arg2);
     if (dist > 45.0) {
@@ -1573,9 +1573,9 @@ s32 mirrorCamInit(void) {
 static inline void camInitGObj(u8 *n, s32 id) {
     extern u8 lbl_8020000B;
     extern void camGXProc(u8 *);
-    void fn_801631CC(void *, u8, s32);
+    void gobjSetObj(void *, u8, s32);
     void GObj_SetupGXLinkMax(void *, void *, s32);
-    fn_801631CC(n, lbl_8020000B, id);
+    gobjSetObj(n, lbl_8020000B, id);
     GObj_SetupGXLinkMax(n, camGXProc, 0xA);
     *(s32 *)(n + 0x24) = 0x40100401;
     *(s32 *)(n + 0x20) = 0;
@@ -1590,8 +1590,8 @@ static inline u8 *camCreateGObj(s32 a, s32 b, s32 c) {
 }
 
 static inline u8 *camGetGObj(void) {
-    void *fn_8016317C(s32);
-    u8 *h = fn_8016317C(0);
+    void *gobjFind(s32);
+    u8 *h = gobjFind(0);
     if (h == NULL) {
         h = camCreateGObj(0, 0, 0x80);
     }
@@ -1606,9 +1606,9 @@ s32 camGetCObj() {
 s32 camGetAngleY(s32 unused) {
     extern s32 mathAtan2(f32, f32);
     void *HSD_CObjGetInvViewingMtxPtr(s32);
-    void *fn_8016317C(s32);
+    void *gobjFind(s32);
     f32 pad[8];
-    u8 *h = fn_8016317C(0);
+    u8 *h = gobjFind(0);
     u8 *t;
     if (h == NULL) {
         h = camCreateGObj(0, 0, 0x80);
@@ -1617,13 +1617,13 @@ s32 camGetAngleY(s32 unused) {
     return -mathAtan2(*(f32 *)(t + 0x20), *(f32 *)(t + 0x28));
 }
 
-f32 fn_80046994(void *arg0) {
+f32 stageGetFighterDepth(void *arg0) {
     extern s32 fightCamGetTargetPos(void *, void *, f32 *);
     extern void PSMTXMultVec(void *, f32 *, f32 *);
     extern void *GObj_Create(s32, s32, s32);
     extern void GObj_SetupGXLinkMax(void *, void *, s32);
-    extern void *fn_8016317C(s32);
-    extern void fn_801631CC(void *, u8, s32);
+    extern void *gobjFind(s32);
+    extern void gobjSetObj(void *, u8, s32);
     extern void camGXProc(u8 *);
     extern u8 lbl_8020000B;
     f32 a[3];
@@ -1636,11 +1636,11 @@ f32 fn_80046994(void *arg0) {
     int r1, r2;
     s32 id;
 
-    r = fn_8016317C(0);
+    r = gobjFind(0);
     if (r == 0) {
         r = GObj_Create(0, 0, 0x80);
         id = mirrorCamInit();
-        fn_801631CC(r, lbl_8020000B, id);
+        gobjSetObj(r, lbl_8020000B, id);
         GObj_SetupGXLinkMax(r, camGXProc, 10);
         *(int *)(r + 0x24) = 0x40100401;
         *(int *)(r + 0x20) = 0;

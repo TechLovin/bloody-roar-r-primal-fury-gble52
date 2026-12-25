@@ -1483,7 +1483,7 @@ s32 hitUpdate(void *arg0_, s32 arg1) {
 }
 #pragma pop
 
-void fn_800345F8(u8 *arg0, s32 arg1) {
+void chrEnableCollision(u8 *arg0, s32 arg1) {
     colSetEnable(*(s32 *)(arg0 + 0x150), 1);
     *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x150) + 0x3C) + 0x0) |= 1;
     *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x150) + 0x3C) + 0x40) |= 1;

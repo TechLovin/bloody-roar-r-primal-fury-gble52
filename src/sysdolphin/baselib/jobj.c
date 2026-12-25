@@ -287,7 +287,7 @@ void HSD_DObjAnimAll(void *arg0);
 void **HSD_DObjLoadDesc(void **arg0);
 void HSD_DObjRemoveAll(void **arg0);
 void HSD_DObjResolveRefsAll(void **arg0, void **arg1);
-void fn_80139688(void *arg0, s32 *arg1, s32 *arg2);
+void dobjCountPolygons(void *arg0, s32 *arg1, s32 *arg2);
 void hsdInitClassInfo(void *, void *, void *, void *, int, int);
 void HSD_AObjRemove(void *);
 void HSD_AObjRemove(void *);
@@ -347,7 +347,7 @@ void HSD_JObjCheckDepend(void *arg0) {
     }
 }
 
-void fn_80149CB0(char *arg0) {
+void jobjCheckDependAll(char *arg0) {
     extern void HSD_JObjCheckDepend(void *);
     char *b;
     char *a;
@@ -360,7 +360,7 @@ void fn_80149CB0(char *arg0) {
                     HSD_JObjCheckDepend(c);
                     if (!(*(u32 *)(c + 0x14) & 0x1000)) {
                         for (b = *(char **)(c + 0x10); b != NULL; b = *(char **)(b + 8)) {
-                            fn_80149CB0(b);
+                            jobjCheckDependAll(b);
                         }
                     }
                 }
@@ -1502,24 +1502,24 @@ s32 HSD_JObjAlloc(void) {
     return (s32)var_r31;
 }
 
-void fn_8014C584(Obj8014C584 *arg0, s32 *out1, s32 *out2) {
+void jobjCountPolygons(Obj8014C584 *arg0, s32 *out1, s32 *out2) {
     Obj8014C584 *n = arg0;
     s32 a = 0;
     s32 b = 0;
     s32 c, d;
     if (n != NULL) {
         if (n->flags & 0x1000) {
-            fn_8014C584(n->child, &a, &b);
+            jobjCountPolygons(n->child, &a, &b);
         } else {
             if (!(n->flags & 0x10)) {
                 s32 ok = (n->flags & 0x4020) ? 0 : 1;
                 if (ok != 0) {
-                    fn_80139688(n->data, &a, &b);
+                    dobjCountPolygons(n->data, &a, &b);
                 }
             }
             n = n->child;
             while (n != NULL) {
-                fn_8014C584(n, &c, &d);
+                jobjCountPolygons(n, &c, &d);
                 a += c;
                 b += d;
                 n = n->next;
@@ -2068,7 +2068,7 @@ void jobjSetSoundCallback(s32 arg0) {
     lbl_801FFF34 = arg0;
 }
 
-void fn_8014D934(s32 arg0) {
+void jobjSetPtclTargetCallback(s32 arg0) {
     extern s32 lbl_801FFF38;
     lbl_801FFF38 = arg0;
 }

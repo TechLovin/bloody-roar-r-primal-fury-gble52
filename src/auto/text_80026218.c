@@ -1,7 +1,7 @@
 /* 0x80026218-0x8002A980. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-void fn_8002A918();
+void fxSendBeastEnd();
 typedef struct Ent80026 { u8 pad0[0x12C]; s32 f12C; u8 pad130[0xEC]; s32 f21C; u8 pad220[0x10]; s32 f230; } Ent80026;
 typedef struct St80026 { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; s32 w[16][16]; u8 b[16][16]; s32 f520; u8 *f524; } St80026;
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
@@ -1926,12 +1926,12 @@ void editAttackFlagsPrint(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
 }
 
 extern s32 taskSendAll(s32);
-void fn_8002A8E4(void) {
+void fxSendClear(void) {
     *(s32 *)(lbl_801A8D78 + 0x58) = 0x3E9;
     taskSendAll(0x800);
 }
 
-void fn_8002A918(u8 *arg0) {
+void fxSendBeastEnd(u8 *arg0) {
     s32 modelGetMappedJointMtx(void *, void *, s32);
     *(void **)(lbl_801A8D78 + 0x860) = arg0;
     *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), 5);

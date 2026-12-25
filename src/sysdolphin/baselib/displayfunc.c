@@ -32,7 +32,7 @@ typedef struct EA20Node {
 } EA20Node;
 extern char lbl_801A6A04[];
 extern char lbl_801A6A14[];
-f32 fn_8014E7E8(f32 d);
+f32 dispSqrtf(f32 d);
 extern void PSMTXConcat(void *, void *, void *);
 extern void PSMTXRotRad(void *, s32, f32);
 extern void PSMTXScale(f32 m[3][4], f32 x, f32 y, f32 z);
@@ -264,9 +264,9 @@ void HSD_JObjMakePositionMtx(u8 *arg0, f32 *arg1, f32 *arg2) {
             mkHBillBoardMtx(arg0, m, arg2);
             return;
         case 0x800:
-            a = fn_8014E7E8(m[4] * m[4] + m[0] * m[0] + m[8] * m[8]);
-            b = fn_8014E7E8(m[5] * m[5] + m[1] * m[1] + m[9] * m[9]);
-            PSMTXScale(r, a, b, fn_8014E7E8(m[6] * m[6] + m[2] * m[2] + m[10] * m[10]));
+            a = dispSqrtf(m[4] * m[4] + m[0] * m[0] + m[8] * m[8]);
+            b = dispSqrtf(m[5] * m[5] + m[1] * m[1] + m[9] * m[9]);
+            PSMTXScale(r, a, b, dispSqrtf(m[6] * m[6] + m[2] * m[2] + m[10] * m[10]));
             PSMTXRotRad(q, 0x7A, *(f32 *)(arg0 + 0x24));
             q[3] = m[3];
             q[7] = m[7];
@@ -282,7 +282,7 @@ void HSD_JObjMakePositionMtx(u8 *arg0, f32 *arg1, f32 *arg2) {
     }
 }
 
-f32 fn_8014E7E8(f32 d) {
+f32 dispSqrtf(f32 d) {
     volatile f32 y;
     if (d > 0.0f) {
         f64 r = __frsqrte(d);
@@ -521,7 +521,7 @@ void _HSD_ZListClear(void) {
 }
 #pragma pop
 
-void fn_8014EF50(s32 arg0, s32 arg1) {
+void zlistSetMode(s32 arg0, s32 arg1) {
     extern s32 lbl_801FFF44;
     extern s32 lbl_801FFF48;
     lbl_801FFF44 = arg0;

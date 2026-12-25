@@ -37,7 +37,7 @@ static inline void InputHist_Init(u8 *p) {
 }
 
 void inputInit(u8 *arg0, s32 unused) {
-    extern void fn_80041468(void *);
+    extern void cmdResetStates(void *);
     InputTimer *t = (InputTimer *)(arg0 + 0x2BC);
     s16 *h = (s16 *)(arg0 + 0x2BC);
     int i;
@@ -59,7 +59,7 @@ void inputInit(u8 *arg0, s32 unused) {
     cmdClear((s16 *)arg0);
     cmdClearStates((s16 *)(arg0 + 0x508));
     chrClearSpAtk(arg0);
-    fn_80041468(arg0 + 0x37C);
+    cmdResetStates(arg0 + 0x37C);
     chrClearThrow(arg0);
     chrClearJpAtk(arg0);
 }

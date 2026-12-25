@@ -1,5 +1,6 @@
 address	symbol	old_symbol	evidence
 0x80006680	sysInitOS	fn_80006680	calls OSInit, VIInit and DVDInit
+0x800066A8	mainReset	fn_800066A8	called by main; only calls sysReset
 0x800066C8	sysHeapInit	fn_800066C8	takes the main heap from the arena and calls heapInit
 0x80006718	mathInitTables	fn_80006718	fills the sine table (0x4000 steps) and the arc tangent table
 0x80006854	mathAtan2	fn_80006854	arc tangent of arg0 / arg1 in all four quadrants, 0x10000 to a full turn, from the table
@@ -50,6 +51,8 @@ address	symbol	old_symbol	evidence
 0x800085D0	taskDelete	fn_800085D0	unlinks the node of a task's data and returns it to its pool, or to the heap
 0x80008628	taskFind	fn_80008628	returns the data of the first task with callback arg0
 0x8000865C	taskGetCount	fn_8000865C	returns the number of tasks in all lists
+0x80008690	taskReportList	fn_80008690	GUESS: walks a task list; the pause menu's report item uses it, its output is gone
+0x800086B4	taskReport	fn_800086B4	GUESS: calls the above for the task list, next to assetReport
 0x800086DC	dbgTextInit	fn_800086DC	allocates arg1 debug text entries and sets the default size and color
 0x8000878C	dbgTextExit	fn_8000878C	frees the debug text entries
 0x800087DC	dbgMoveTo	fn_800087DC	sets the x, y of the next debug text entry
@@ -203,6 +206,7 @@ address	symbol	old_symbol	evidence
 0x80010120	modelListInit	fn_80010120	empties the list of loaded models
 0x80010144	modelGetCount	fn_80010144	returns the number of loaded models
 0x80010160	modelGetNth	fn_80010160	returns the Nth loaded model
+0x800101C0	modelReport	fn_800101C0	GUESS: walks the model list, next to assetReport; its output is gone
 0x800101EC	ptrListCount	fn_800101EC	counts the entries of a zero-terminated pointer list
 0x80010210	modelCreate	fn_80010210	loads an archive's Nth model, makes its joints and adds it to the list
 0x8001040C	modelFree	fn_8001040C	frees a model and takes it off the list
@@ -231,7 +235,9 @@ address	symbol	old_symbol	evidence
 0x80012AB4	jobjShiftPos	fn_80012AB4	HSD_JObjWalkTree callback of modelShiftJoints
 0x80012B20	modelShiftJoints	fn_80012B20	moves the matrices below the root joint by the root's movement since the last update
 0x80012BE4	modelDrawFlat	fn_80012BE4	draws a model in one colour
+0x80012D14	modelDrawGroup	fn_80012D14	draws one group of a model in modelGXProc, translucent or with hidden parts
 0x80012E54	modelGXProc	fn_80012E54	draw callback of a model's gobj
+0x80012F88	modelFreeUserData	fn_80012F88	empty; given to GObj_InitUserData as the function that frees the data
 0x80012F8C	modelSetGObjData	fn_80012F8C	calls GObj_InitUserData with an empty free function
 0x80012FBC	modelShowDObj	fn_80012FBC	hides (0) or shows (1) the dobj of one joint
 0x80013048	jobjShowOtherDObjs	fn_80013048	HSD_JObjWalkTree callback of modelShowOtherDObjs
@@ -316,6 +322,7 @@ address	symbol	old_symbol	evidence
 0x80018E34	colCapsuleSphere	fn_80018E34	collision test for a capsule (flag 8) and a sphere
 0x80019234	colCapsuleBox	fn_80019234	collision test for a capsule and a box (flag 0x10)
 0x80019AC0	colCapsuleBox2	fn_80019AC0	collision test for a capsule and the second kind of box (flag 0x20)
+0x8001A26C	colProjectPointSide	fn_8001A26C	puts a point on the box side selected by the flags, for colProjectPoint
 0x8001A3C4	txgLoad	fn_8001A3C4	assetLoad with the .txg type, returns the texture group
 0x8001A3FC	txgRelocate	fn_8001A3FC	turns the offsets of a loaded .txg into pointers; assetLoad calls it
 0x8001A544	texGetSize	fn_8001A544	returns the size in bytes of a texture from its format and dimensions
@@ -326,6 +333,17 @@ address	symbol	old_symbol	evidence
 0x8001ADD8	modelUpdateShadows	fn_8001ADD8	updates each shadow of a model
 0x8001AE84	lightGetNth	fn_8001AE84	walks the light list and returns the Nth one
 0x8001AF28	modelSetShadowActive	fn_8001AF28	turns a model's shadow on or off
+0x8001AF94	shadowCreate	fn_8001AF94	calls HSD_ShadowAlloc and sets the camera up for the light's type
+0x8001B068	shadowSetFrustum	fn_8001B068	sets the field of view or the box of a shadow's camera
+0x8001B2A8	shadowRender	fn_8001B2A8	points a shadow's camera at the model and renders the shadow
+0x8001B484	jobjEnableShadow	fn_8001B484	sets RENDER_SHADOW (0x04000000) in the materials of one joint
+0x8001B4D4	jobjDisableShadow	fn_8001B4D4	clears RENDER_SHADOW in the materials of one joint
+0x8001B524	modelEnableShadow	fn_8001B524	jobjEnableShadow for a whole model
+0x8001B55C	modelDisableShadow	fn_8001B55C	jobjDisableShadow for a whole model
+0x8001B594	modelEnableJointShadow	fn_8001B594	jobjEnableShadow from one mapped joint down
+0x8001B5D8	modelDisableJointShadow	fn_8001B5D8	jobjDisableShadow from one mapped joint down
+0x8001B61C	modelEnablePartShadow	fn_8001B61C	sets RENDER_SHADOW in the materials of one mapped part
+0x8001B660	modelDisablePartShadow	fn_8001B660	clears RENDER_SHADOW in the materials of one mapped part
 0x8001B6A4	chrClearState	fn_8001B6A4	sets a character's flags, action numbers, timers and rates to their start values
 0x8001B7A0	chrRumble	fn_8001B7A0	padRumblePlay for the character's player, unless the round is over or it is a computer player
 0x8001B820	chrUpdateInputTimers	fn_8001B820	counts down the frames for which a recognised command stays valid
@@ -417,6 +435,9 @@ address	symbol	old_symbol	evidence
 0x80024684	gameGotoGameOver	fn_80024684	a player lost: sets state 2, or 7 in survival mode (GUESS)
 0x80024750	gameEnd	fn_80024750	ends the game: players leave, state 0, main loop returns
 0x800247D8	gameRemovePlayers	fn_800247D8	calls the leave function for every active player
+0x80024858	opponentIsFinal	fn_80024858	playerDrawStage prints FINAL STAGE when it is true; opponentsNext then stops
+0x800248B4	opponentIsSpecial	fn_800248B4	playerDrawStage prints SPECIAL STAGE when it is true
+0x800248F0	opponentsAreFinished	fn_800248F0	returns the flag that opponentsNext sets after the final opponent
 0x80024950	gameCountPlayers	fn_80024950	counts the players in state 2, and with an argument those in state 3
 0x800249A8	gameCountActive	fn_800249A8	returns CountActive of the game state
 0x800249F4	gameCountContinue	fn_800249F4	counts the players in state 3
@@ -456,6 +477,8 @@ address	symbol	old_symbol	evidence
 0x80029EA0	editZan	fn_80029EA0	edits the script command br2_zan, printed by that name
 0x8002A064	editAttackFlags	fn_8002A064	edits the attack flags (KF) of a script command
 0x8002A130	editAttackFlagsPrint	fn_8002A130	prints and changes the attack flags by name; called by editAttackFlags
+0x8002A8E4	fxSendClear	fn_8002A8E4	sends 0x3E9 to the effect tasks, which end on it
+0x8002A918	fxSendBeastEnd	fn_8002A918	chrEndBeast calls it; sends 0x10 with the character's chest matrix to the effects
 0x8002A980	hitEffectGuard	fn_8002A980	effect and light where a guarded attack lands (GUESS)
 0x8002AAB8	hitEffectCreate	fn_8002AAB8	effect where an attack lands, scaled by the damage
 0x8002AE2C	hitEffectSpark	fn_8002AE2C	starts effect 1 or 6 at the place and in the direction of a hit, with a point light; called by hitApply (GUESS)
@@ -498,6 +521,7 @@ address	symbol	old_symbol	evidence
 0x8002FBC8	fightCreate	fn_8002FBC8	loads and starts the script game/game00
 0x8002FC10	fightSend	fn_8002FC10	stores a message and sends it to the 0x4000 tasks
 0x8002FC40	fightPrint	fn_8002FC40	prints the fight's flag, mode, step, result, time, stage, round and options
+0x8002FD08	fightCheckRound	fn_8002FD08	by round state, calls fightCheckRoundEnd or fightKoReplay
 0x8002FEE0	fightKoReplay	fn_8002FEE0	steps of the knock-out replay: fades, replayStart from two angles, camera messages and sounds
 0x80030608	fightCheckRoundEnd	fn_80030608	counts the time down and ends the round on time out or when a character has lost
 0x80030AFC	fightJudge	fn_80030AFC	adds the round to the winner: a draw is decided by mode, streak or chance
@@ -528,6 +552,7 @@ address	symbol	old_symbol	evidence
 0x80034170	chrDisableAttack	fn_80034170	turns off the character's attack shapes
 0x80034198	chrInitHit	fn_80034198	clears the hit state and turns off the attack shapes
 0x80034208	hitUpdate	fn_80034208	tests and applies both characters' attacks each frame
+0x800345F8	chrEnableCollision	fn_800345F8	turns the character's collision object and its five parts on
 0x80034690	bodyFindOverlap	fn_80034690	returns the largest overlap of a character's body shapes with the other's
 0x80034770	bodyPushApart	fn_80034770	moves two touching characters apart by their weight
 0x80034B90	wallPush	fn_80034B90	pushes a character out of the walls and returns whether one blocks it
@@ -653,9 +678,11 @@ address	symbol	old_symbol	evidence
 0x800412E4	cpuInitLevel	fn_800412E4	sets the computer's level from the opponent list, or from the fight number in survival mode
 0x80041340	cpuUpdateLevel	fn_80041340	keeps the computer's level within the limits of the opponent
 0x80041418	cpuAddLevel	fn_80041418	adds to the computer's level, from 0 to 0xFF
+0x80041468	cmdResetStates	fn_80041468	clears the 48 command states of a character
 0x80041500	chrClearSpAtk	fn_80041500	clears the values that chrPrintSpAtk prints as SPATK, and the command states
 0x800415A8	chrClearThrow	fn_800415A8	clears the values that chrPrintThrow prints as THROW
 0x800415C4	chrClearJpAtk	fn_800415C4	clears the values that chrPrintJpAtk prints as JPATK
+0x800415E4	cmdSetList	fn_800415E4	sets the character's command list
 0x800415EC	spAtkUpdate	fn_800415EC	recognises the special attack commands of the character's list and sets SPATK and THROW
 0x80041C20	chrPrintSpAtk	fn_80041C20	prints SPATK
 0x80041C5C	chrPrintJpAtk	fn_80041C5C	prints JPATK
@@ -688,6 +715,7 @@ address	symbol	old_symbol	evidence
 0x80046740	mirrorCamInit	fn_80046740	creates the CObj of the second camera of stageUpdateWalls (GUESS)
 0x80046868	camGetCObj	fn_80046868	returns the camera gobj's HSD_CObj, creates the gobj if there is none
 0x800468F4	camGetAngleY	fn_800468F4	returns the camera's angle about the y axis
+0x80046994	stageGetFighterDepth	fn_80046994	depth of the nearer fighter seen from the camera, for stageUpdateWalls
 0x80046AE8	stageInit	fn_80046AE8	sets the stage's data to its start values
 0x80046BA8	stageFree	fn_80046BA8	frees the stage's models and collision sets
 0x80046D0C	stageSetWalls	fn_80046D0C	turns the walls on by the wall option and sets their collision
@@ -714,6 +742,7 @@ address	symbol	old_symbol	evidence
 0x8004A0F4	fightLightCreate	fn_8004A0F4	creates the task for the fight's four lights
 0x8004A178	fightLightTask	fn_8004A178	the light task: calls fightLightUpdate each frame
 0x8004A230	fightLightInit	fn_8004A230	clears the four light slots
+0x8004A2DC	lightUpdateBlend	fn_8004A2DC	moves a light slot's blend value, with bounce and loop, and frees it at the end
 0x8004A41C	fightLightUpdate	fn_8004A41C	moves the lights and fades their colours
 0x8004A618	fightLightSet	fn_8004A618	puts a light into a slot with its own GObj
 0x8004A6F8	pauseDebugInit	fn_8004A6F8	installs pauseDebugUpdate as the pause function; called by pauseInit
@@ -778,6 +807,7 @@ address	symbol	old_symbol	evidence
 0x8005A23C	selectAnimRandom	fn_8005A23C	shows changing characters while the random slot is selected
 0x8005A43C	selectAnimHidden	fn_8005A43C	animates the slot of the hidden character on both sides (GUESS)
 0x8005A654	howToLoad	fn_8005A654	loads game/0150.txg, unless in title mode (GUESS)
+0x8005A6E0	howToInit	fn_8005A6E0	clears the state of the how-to-play screen, between howToLoad and howToFree
 0x8005A728	howToFree	fn_8005A728	frees the texture of howToLoad (GUESS)
 0x8005AB14	optionsInit	fn_8005AB14	sets the options, button assignment, rankings and sound mode to their defaults
 0x8005AC58	optionsApply	fn_8005AC58	applies the options: game, rumble, volume and stereo
@@ -802,6 +832,7 @@ address	symbol	old_symbol	evidence
 0x8005E130	menuIsChanged	fn_8005E130	compares the options with the copy from before the change
 0x8005E2F4	menuSetLabels	fn_8005E2F4	sets the label texts and colours of a page
 0x8005EAA8	menuSetArrows	fn_8005EAA8	places the arrows beside the selected value
+0x8005EF58	menuUpdateArrows	fn_8005EF58	sets the arrows of the selected row for the current page, with menuSetArrows
 0x8005FA34	menuChangeValue	fn_8005FA34	changes the selected value by one within its limits, and applies volume and rumble at once
 0x80060B00	menuHighlightItem	fn_80060B00	colours the selected item orange and the others grey
 0x80060C48	optionsShowMain	fn_80060C48	moves the options' first page in or out
@@ -921,6 +952,7 @@ address	symbol	old_symbol	evidence
 0x8007E084	scrOpAction	fn_8007E084	script commands of the character actions: moving, turning, damage, gauge, sounds, voices (GUESS)
 0x800811F4	scrOpReplay	fn_800811F4	script commands: replay functions
 0x800813F0	cpuRunOp	fn_800813F0	commands of the computer player's scripts: branches at random or by level, waits, recorded keys
+0x800835BC	cpuInitTask	fn_800835BC	GUESS: fills an empty CPU task aimed at the opponent, for command 0xE2
 0x8008363C	cpuInitTables	fn_8008363C	points the computer player's work at its default tables
 0x800836A8	cpuGetRate	fn_800836A8	chance of one kind of action from the table for the CPU level; compared with a random byte
 0x8008399C	cpuDecide	fn_8008399C	chooses the computer player's next move by distance, level and random numbers
@@ -1080,6 +1112,7 @@ address	symbol	old_symbol	evidence
 0x8009E38C	testMenu	fn_8009E38C	the menu "SHIBA SELECT": NORMAL TEST, GAME TEST, FACE EDIT, SEQ EDIT, TXG VIEWER, MEMORY CARD, MOVIE TEST
 0x8009E680	testRun	fn_8009E680	runs that menu and the chosen test until EXIT
 0x8009EB24	testInitData	fn_8009EB24	clears the allocators of the test's user data
+0x8009EB8C	testZListProc	fn_8009EB8C	pad buttons switch zlistSetMode on and off in the test modes
 0x8009EBF8	testDrawCross	fn_8009EBF8	draws three crossing lines at a point
 0x8009ED64	testDrawInterest	fn_8009ED64	draws a cross at the camera's interest
 0x8009EDCC	testCamFreeData	fn_8009EDCC	frees the user data of testCamCallback
@@ -1279,7 +1312,7 @@ address	symbol	old_symbol	evidence
 0x800B11CC	jobjFindNth	fn_800B11CC	returns the Nth jobj of a tree
 0x800B12B8	jobjCountTree	fn_800B12B8	counts the jobjs, dobjs and mobjs of a tree
 0x800B1598	gobjFreeList	fn_800B1598	frees every gobj of one process list, returns how many
-0x800B15EC	gobjFreeByClass	fn_800B15EC	frees every gobj fn_8016317C finds for an id, returns how many
+0x800B15EC	gobjFreeByClass	fn_800B15EC	frees every gobj gobjFind finds for an id, returns how many
 0x800B1640	strcatFlagNames	fn_800B1640	appends the names of the set bits
 0x800B16DC	testMenuInit	fn_800B16DC	clears a test menu and sets its place and its draw function
 0x800B178C	padAdjustWrapV	fn_800B178C	changes a value on up/down (repeat), wraps around at its count
@@ -1726,13 +1759,131 @@ address	symbol	old_symbol	evidence
 0x800EB8EC	hvqmReadInit	fn_800EB8EC	initialises the read thread's message queue and mutex
 0x800EB940	hvqmDrawXFB	fn_800EB940	output callback: writes a picture to the 640 pixel wide frame buffer as YUYV
 0x800EBB0C	hvqmDrawTexture	fn_800EBB0C	output callback: writes a picture as an I8 and an IA8 texture
+0x800F06AC	powSqrt	fn_800F06AC	out-of-line copy of the C library's inline sqrt, used by __ieee754_pow
+0x80139688	dobjCountPolygons	fn_80139688	adds up pobjCountPolygons over the DObj list
+0x8013F760	aobjFmod	fn_8013F760	floating-point remainder used by the animation object code
+0x8014179C	lobjAddCurrentAll	fn_8014179C	calls HSD_LObjAddCurrent for a list of lights
+0x80141BF4	lobjSetCurrentAll	fn_80141BF4	clears the current lights and adds a list
+0x801441B8	cobjAtan2	fn_801441B8	GUESS: angle from two values, used by the camera's roll functions
+0x801446C4	HSD_CObjGetRoll	fn_801446C4	counterpart of HSD_CObjSetRoll in the same file; name as in Melee
+0x80147018	pobjCountPolygons	fn_80147018	walks the display list and counts vertices and triangles
+0x80149CB0	jobjCheckDependAll	fn_80149CB0	calls HSD_JObjCheckDepend for the whole joint tree
+0x8014C584	jobjCountPolygons	fn_8014C584	adds up dobjCountPolygons over the joint tree
 0x8014D92C	jobjSetSoundCallback	fn_8014D92C	sets the function that jobj.c calls for sound keys in an animation; the original HSD name is not known
+0x8014D934	jobjSetPtclTargetCallback	fn_8014D934	GUESS: sets the function called for animation type 42; the particle code passes psSetTargetJObj
+0x8014E7E8	dispSqrtf	fn_8014E7E8	out-of-line copy of the C library's inline sqrtf in displayfunc.c
+0x8014EF50	zlistSetMode	fn_8014EF50	sets the two switches of the Z list: put translucent parts in it, and sort it
+0x8014F5F4	hsdGetMemReport	fn_8014F5F4	GUESS: returns the memory use record that dbgPrintMemory shows
+0x8014F6A8	hsdEndRender	fn_8014F6A8	GUESS: called after every HSD_StartRender pass; its switch on the pass is empty
+0x8014F6B4	hsdInvalidateCache	fn_8014F6B4	sets the flags for which HSD_StartRender invalidates the vertex and texture caches
+0x80150234	viCopyEFB	fn_80150234	waits for a free frame buffer and copies the EFB to it
+0x801502DC	viWaitDrawDone	fn_801502DC	waits for the frame buffer whose drawing is not finished yet
+0x801504D4	viDrawDoneSingle	fn_801504D4	GUESS: the end of drawing with a single frame buffer
+0x80151E08	rumbleSetMax	fn_80151E08	sets the pool field that HSD_PadRumbleInit fills with the maximum
+0x80153EC8	objHeapGetInfo	fn_80153EC8	GUESS: returns the object heap record, for dbgReportStats
+0x80153EF8	objAllocGetTotal	fn_80153EF8	GUESS: total size, for dbgReportStats
+0x80153F2C	objHeapGetFree	fn_80153F2C	GUESS: free size of the object heap, for dbgReportStats
+0x80153F68	objAllocGetUsed	fn_80153F68	GUESS: used size, for dbgReportStats
+0x80153F94	objAllocGetFree	fn_80153F94	GUESS: free size, for dbgReportStats
+0x80154D3C	robjUpdateRot	fn_80154D3C	GUESS: turns a joint's axes to those of its reference of kind 4
+0x8015682C	HSD_WObjGetPositionX	fn_8015682C	counterpart of HSD_WObjSetPositionX; name as in Melee
+0x801568F0	HSD_WObjGetPositionY	fn_801568F0	counterpart of HSD_WObjSetPositionY; name as in Melee
+0x801569B4	HSD_WObjGetPositionZ	fn_801569B4	counterpart of HSD_WObjSetPositionZ; name as in Melee
+0x80156A78	wobjAddPositionX	fn_80156A78	adds to the X position
+0x80156B48	wobjAddPositionY	fn_80156B48	adds to the Y position
+0x80156C18	wobjAddPositionZ	fn_80156C18	adds to the Z position
+0x80158390	shadowSetupCamera	fn_80158390	places a shadow's camera at a distance along its light; asserts distance > 0.0F
+0x80158BB4	archiveLoadFile	fn_80158BB4	loads a file and gives it to HSD_ArchiveParse
+0x80158EF0	archiveFree	fn_80158EF0	frees an archive loaded by archiveLoadFile
+0x80158F90	archiveLoadDefault	fn_80158F90	calls archiveLoadFile with the default arguments
+0x80158FB0	archiveLoadExterns	fn_80158FB0	loads the archives named before the ':' of the extern symbols
+0x80159100	archiveLinkExterns	fn_80159100	resolves the extern symbols against the loaded archives
+0x8015EA38	make_full_dependancy_mtx	fn_8015EA38	completes the matrix of make_dependancy_mtx to all indirect dependencies; name as in Melee
+0x8015FAEC	texpMergeBias	fn_8015FAEC	joins the biases of two TEV stages; fails if the sum has no TEV value
+0x8015FBA4	texpGetScale	fn_8015FBA4	factor of a TEV scale
+0x80160FD4	texpSimplifyStage	fn_80160FD4	GUESS: one step of HSD_TExpSimplify, on one TEV stage
+0x8016155C	dbgSaveContext	fn_8016155C	stores all registers; HSD_Panic calls it before its report
 0x80161768	audioInit	fn_80161768	starts MusyX with a number of voices and an ARAM size; the original HSD name is not known
 0x80161788	audioInitSub	fn_80161788	body of audioInit: sndSetHooks, sndInit and the list of playing sounds
 0x80161AA0	audioStopSound	fn_80161AA0	sndFXKeyOff for every playing instance of one sound
 0x80161B58	audioStopAllSounds	fn_80161B58	sndFXKeyOff for every playing sound
 0x80161BF8	audioSetVolume	fn_80161BF8	keeps the volume and sets it over a time
 0x80161C20	audioApplyVolume	fn_80161C20	sndMasterVolume with the volume of audioSetVolume
+0x801623DC	gobjCreateFirst	fn_801623DC	CreateGObj with mode 1
+0x80162414	gobjCreateAfter	fn_80162414	CreateGObj with mode 2: after another object
+0x80162448	gobjCreateBefore	fn_80162448	CreateGObj with mode 3: before another object
+0x80162568	gobjMovePLink	fn_80162568	moves an object and its processes to another process link; waits if the object is running
+0x80162990	gobjSetupGXLinkFirst	fn_80162990	like GObj_SetupGXLink, but before objects of the same priority
+0x80162A64	gobjSetupGXLinkAfter	fn_80162A64	puts an object in the draw list after another one
+0x80162A9C	gobjSetupGXLinkBefore	fn_80162A9C	puts an object in the draw list before another one
+0x80162BBC	gobjSetupGXLinkMaxAfter	fn_80162BBC	gobjSetupGXLinkAfter for the camera link
+0x80162BFC	gobjSetupGXLinkMaxBefore	fn_80162BFC	gobjSetupGXLinkBefore for the camera link
+0x80162C3C	gobjRemoveGXLink	fn_80162C3C	takes an object out of its draw list and sets gx_link to HSD_GOBJ_GXLINK_NONE
+0x80162CF8	gobjMoveGXLink	fn_80162CF8	gobjRemoveGXLink, then the same as GObj_SetupGXLink
+0x80162DAC	gobjMoveGXLinkFirst	fn_80162DAC	gobjRemoveGXLink, then the same as gobjSetupGXLinkFirst
+0x80162E78	gobjMoveGXLinkAfter	fn_80162E78	gobjRemoveGXLink, then the same as gobjSetupGXLinkAfter
+0x80162EDC	gobjMoveGXLinkBefore	fn_80162EDC	gobjRemoveGXLink, then the same as gobjSetupGXLinkBefore
+0x80162F40	gobjMoveGXLinkMax	fn_80162F40	gobjRemoveGXLink, then the same as GObj_SetupGXLinkMax
+0x80162FCC	gobjMoveGXLinkMaxFirst	fn_80162FCC	gobjRemoveGXLink, then the same as GObj_SetupGXLinkMaxSorted
+0x80163070	gobjMoveGXLinkMaxAfter	fn_80163070	gobjRemoveGXLink, then the same as gobjSetupGXLinkMaxAfter
+0x801630DC	gobjMoveGXLinkMaxBefore	fn_801630DC	gobjRemoveGXLink, then the same as gobjSetupGXLinkMaxBefore
+0x80163148	gobjFindInLink	fn_80163148	returns the object with the given id in one process link
+0x8016317C	gobjFind	fn_8016317C	returns the object with the given id in any process link
+0x801631CC	gobjSetObj	fn_801631CC	sets obj_kind and the object; asserts that obj_kind is HSD_GOBJ_OBJ_NONE
+0x80163238	gobjFreeObj	fn_80163238	releases the object through the release table
+0x80163504	gobjGetRenderPass	fn_80163504	returns the render pass of a GX link pass number (table 1, 4, 2, 0)
+0x8016351C	gobjRunGXLinks	fn_8016351C	calls the draw functions of the GX links selected by a camera's mask
+0x8016360C	gobjRunCameras	fn_8016360C	calls the functions of the objects in the link above gx_link_max: the cameras
+0x801636FC	gobjUnrefCObj	fn_801636FC	entry 0 of the object release table: camera
+0x8016379C	gobjUnrefFog	fn_8016379C	entry 3 of the object release table: fog
+0x8016383C	gobjInitObjKinds	fn_8016383C	adds the library's release table and numbers its kinds: camera, light, joint, fog
+0x80163884	gobjAddObjTable	fn_80163884	appends a release table and returns the first kind number
+0x801638BC	gobjGetInitDefaults	fn_801638BC	copies the default HSD_GObjLibInitData for sysInitHSD
+0x80163FC4	perfGraphSetup	fn_80163FC4	sets up the 2D camera and drawing state before the performance graph is drawn
+0x80164088	perfGraphDrawString	fn_80164088	draws text and takes \cRRGGBB colour codes in it
+0x801643D8	perfGraphDrawBar	fn_801643D8	draws one bar of the performance graph with DrawRectangle
+0x801644E8	perfGraphDrawScale	fn_801644E8	draws the scale of the performance graph
+0x80164754	perfGraphAddSorted	fn_80164754	inserts a graph source in the list that perfGraphDraw walks, by priority
+0x801647FC	perfGraphAdd	fn_801647FC	calls perfGraphAddSorted with priority 0x80
+0x80164820	perfGraphRemove	fn_80164820	takes a graph source out of that list
+0x801648A8	perfGraphDraw	fn_801648A8	called by frameDrawDebug; draws the text, bars and scale of every graph source
+0x80164C90	perfUpdateMax	fn_80164C90	called each frame; keeps the highest measured times
+0x80164D64	perfSetGraph	fn_80164D64	sets what the graph source perfGetGraph shows
+0x80164D98	perfGetGraph	fn_80164D98	the source given to perfGraphAdd; returns the list of items to draw
+0x8016553C	psInit	fn_8016553C	GUESS: initialises the particle, generator and sort pools
+0x8016569C	psExit	fn_8016569C	GUESS: frees what psInit made
+0x80165A60	psStartParticleSub	fn_80165A60	GUESS: common part of the two functions that start a particle
+0x80165B48	psEmitParticle	fn_80165B48	GUESS: starts a particle for a generator
+0x80165BC8	psStartParticle	fn_80165BC8	GUESS: starts a particle from its bank and number
+0x80165CC0	psKillParticle	fn_80165CC0	GUESS: removes one particle
+0x80165D98	psKillAllParticles	fn_80165D98	GUESS: removes all particles
+0x80165EF0	psSetTargetJObj	fn_80165EF0	GUESS: stores the joint that particles are drawn to
+0x80165FB4	psClearTargetJObjs	fn_80165FB4	GUESS: clears the joints stored by psSetTargetJObj
+0x80166074	psKillGeneratorParticles	fn_80166074	GUESS: removes the particles of one generator
+0x80166184	psSetCallbackTable	fn_80166184	GUESS: stores the table of user functions the particle commands call
+0x80166194	psUpdateParticleJObj	fn_80166194	GUESS: moves a particle with its joint
+0x801662A8	psSpreadVelocity	fn_801662A8	GUESS: turns a velocity by a random angle
+0x80166628	psInterpretParticle	fn_80166628	the particle command interpreter of psinterpret.c
+0x80169EEC	psRunParticles	fn_80169EEC	GUESS: per-frame loop over the particles, calls psInterpretParticle
+0x80169FE4	psInitGenerators	fn_80169FE4	GUESS: sets up the generator pool and lists
+0x8016A07C	psFreeGenerators	fn_8016A07C	GUESS: frees the generator pool
+0x8016A0D4	psUnlinkGenerator	fn_8016A0D4	GUESS: takes a generator out of its list
+0x8016A200	psKillGenerator	fn_8016A200	GUESS: unlinks and frees one generator
+0x8016A2A4	psKillAllGenerators	fn_8016A2A4	GUESS: calls the above for all generators
+0x8016A2FC	psUpdateGeneratorJObj	fn_8016A2FC	GUESS: takes a generator's position from its joint
+0x8016A554	psAllocGenerator	fn_8016A554	GUESS: takes a generator from the pool
+0x8016A668	psEmitParticles	fn_8016A668	GUESS: creates a generator's new particles according to its shape
+0x8016B984	psRunGenerators	fn_8016B984	GUESS: per-frame loop over the generators
+0x8016BBD8	psStartGeneratorJObj	fn_8016BBD8	GUESS: psStartGenerator attached to a joint
+0x8016BC70	psStartGenerator	fn_8016BC70	GUESS: creates a generator from its bank and number
+0x8016C2C8	psStartGeneratorJObjDelayed	fn_8016C2C8	GUESS: psStartGeneratorJObj with a start delay
+0x8016C370	psSetCamera	fn_8016C370	sets the camera whose assert text is psCamera
+0x801705B0	psFreeAppSRT	fn_801705B0	GUESS: frees an AppSRT of psappsrt.c
+0x801708F0	psInitParticleList	fn_801708F0	GUESS: sets up the particle pool of pslist.c
+0x801709F8	psFreeParticleList	fn_801709F8	GUESS: frees that pool
+0x80170A94	psAllocParticle	fn_80170A94	GUESS: takes a particle from the pool and links it
+0x80170B7C	psRemoveParticle	fn_80170B7C	GUESS: unlinks a particle and gives it back to the pool
+0x80170C50	psGetParticleList	fn_80170C50	GUESS: returns the particle list
 0x801710F0	hvqm4InitTables	fn_801710F0	fills the clamp and division tables of the video decoder
 0x80171450	setHVQPlaneDesc	fn_80171450	same code as setHVQPlaneDesc in the public HVQM4 decoder github.com/Tilka/hvqm4; not in its list of original symbols, so possibly its own name (GUESS)
 0x8017156C	getByte	fn_8017156C	original name from the symbols of Hudson's HVQM4 library, listed in the public decoder github.com/Tilka/hvqm4 (names only): reads 8 bits

@@ -45,7 +45,7 @@ void cpuDecide(B87130_A *ctx, SeqTask *task);
 typedef struct WaitRange { u16 min; u16 max; } WaitRange;
 /* tables of the CPU opponent, reached from the file's first .data object */
 typedef struct CpuTables { u8 p0[0x3C4]; u16 airKeys[8]; u16 wakeKeys[8]; s32 actFlags[25]; } CpuTables;
-void fn_800835BC(void *a, char *p);
+void cpuInitTask(void *a, char *p);
 void cpuInitTables(void *unused, void **p);
 void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2);
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
@@ -1027,7 +1027,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
         p++;
         break;
     case 0xE2:
-        fn_800835BC(ctx, (char *)e);
+        cpuInitTask(ctx, (char *)e);
         keyRecClear(buf);
         p++;
         break;
@@ -1136,7 +1136,7 @@ u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
     return p;
 }
 
-void fn_800835BC(void *a, char *p) {
+void cpuInitTask(void *a, char *p) {
     s32 v = *(s32 *)(*(char **)((char *)a + 0x10) + 0x38);
     *(s32 *)(p + 0) = 0x1020;
     *(s32 *)(p + 4) = 0;

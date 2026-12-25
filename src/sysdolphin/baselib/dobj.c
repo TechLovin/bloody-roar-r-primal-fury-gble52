@@ -204,14 +204,14 @@ void HSD_DObjResolveRefsAll(void **arg0, void **arg1) {
     }
 }
 
-void fn_80139688(void *arg0, s32 *arg1, s32 *arg2) {
-    extern void fn_80147018(s32, s32 *, s32 *);
+void dobjCountPolygons(void *arg0, s32 *arg1, s32 *arg2) {
+    extern void pobjCountPolygons(s32, s32 *, s32 *);
     s32 sp18;
     s32 sp14;
     s32 a = 0;
     s32 b = 0;
     while (arg0 != NULL) {
-        fn_80147018(M2C_FIELD(arg0, s32 *, 0xC), &sp18, &sp14);
+        pobjCountPolygons(M2C_FIELD(arg0, s32 *, 0xC), &sp18, &sp14);
         arg0 = M2C_FIELD(arg0, void **, 4);
         a += sp18;
         b += sp14;

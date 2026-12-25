@@ -60,7 +60,7 @@ typedef struct Par801657 {
 typedef struct RefObj { u8 pad[4]; u16 refs; } RefObj;
 extern u16 lbl_80200058;
 extern u16 lbl_8020005E;
-s32 fn_80170C50(s32 arg0);
+s32 psGetParticleList(s32 arg0);
 typedef struct VT58 { s32 pad0; void (*cb)(void *); } VT58;
 typedef struct Own { u8 pad0[0x50]; s32 cnt; u8 pad54[4]; VT58 *vt; } Own;
 typedef struct Emitter { struct Emitter *next; u8 pad4[0x19]; u8 id; u8 pad1e[0x6A]; Own *own; void *x8c; } Emitter;
@@ -212,13 +212,13 @@ void psInitDataBank(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-void fn_8016553C(s32 n) {
-    extern s32 fn_801708F0(s32);
+void psInit(s32 n) {
+    extern s32 psInitParticleList(s32);
     extern s32 lbl_80200050;
     int i;
     int j;
 
-    fn_801708F0(n);
+    psInitParticleList(n);
     lbl_80200058 = lbl_8020005E = 0;
     for (i = 0; i < 64; i++) {
         lbl_801FCA78[i] = 0;
@@ -234,18 +234,18 @@ void fn_8016553C(s32 n) {
     }
 }
 
-void fn_8016569C(void) {
-    extern void fn_80165D98(void);
-    extern void fn_8016A2A4(void);
-    extern void fn_801709F8(void);
-    extern void fn_80165FB4(void);
+void psExit(void) {
+    extern void psKillAllParticles(void);
+    extern void psKillAllGenerators(void);
+    extern void psFreeParticleList(void);
+    extern void psClearTargetJObjs(void);
     s32 pad[2];
     s32 i;
     s32 *e, *b, *f, *c, *d, *a;
     a = (s32 *)lbl_801FC678;
-    fn_80165D98();
-    fn_8016A2A4();
-    fn_801709F8();
+    psKillAllParticles();
+    psKillAllGenerators();
+    psFreeParticleList();
     e = (s32 *)lbl_801FC678 + 0x100; b = (s32 *)lbl_801FC678 + 0x40; f = (s32 *)lbl_801FC678 + 0x140; c = (s32 *)lbl_801FC678 + 0x80; d = (s32 *)lbl_801FC678 + 0xC0;
     for (i = 0; i < 8; i++) {
         e[0] = 0; b[0] = 0; f[0] = 0; c[0] = 0; d[0] = 0; a[0] = 0;
@@ -258,15 +258,15 @@ void fn_8016569C(void) {
         e[7] = 0; b[7] = 0; f[7] = 0; c[7] = 0; d[7] = 0; a[7] = 0;
         e += 8; b += 8; f += 8; c += 8; d += 8; a += 8;
     }
-    fn_80165FB4();
+    psClearTargetJObjs();
 }
 
 Obj801657 *psGenerateParticle0(void **list, s32 linkNo, s32 bank, s32 a3, s32 a4, u32 a5, s32 a6, s32 a7, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, Par801657 *par, s32 flag) {
-    extern void **fn_80170A94(void **, s32);
+    extern void **psAllocParticle(void **, s32);
     extern u16 psGetNewIDNum(void);
     extern void psAttachParticleAppSRT(void *, void *);
-    extern void fn_80166628(void *, s32);
-    Obj801657 *o = (Obj801657 *)fn_80170A94(list, linkNo);
+    extern void psInterpretParticle(void *, s32);
+    Obj801657 *o = (Obj801657 *)psAllocParticle(list, linkNo);
     if (o == NULL) {
         return NULL;
     }
@@ -342,12 +342,12 @@ Obj801657 *psGenerateParticle0(void **list, s32 linkNo, s32 bank, s32 a3, s32 a4
     }
     o->u94 = 0;
     if (flag != 0) {
-        fn_80166628(o, 0);
+        psInterpretParticle(o, 0);
     }
     return o;
 }
 
-Obj801657 *fn_80165A60(void **list, s32 linkNo, s32 bank, s32 id, s32 flag) {
+Obj801657 *psStartParticleSub(void **list, s32 linkNo, s32 bank, s32 id, s32 flag) {
     HSD_psCmdList *cmd;
     HSD_psTexGroup *group;
     s32 palnum;
@@ -376,23 +376,23 @@ Obj801657 *fn_80165A60(void **list, s32 linkNo, s32 bank, s32 id, s32 flag) {
                                NULL, flag);
 }
 
-void fn_80165B48(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, f32 f) {
+void psEmitParticle(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5, f32 f6, f32 f7, f32 f8, f32 f) {
     extern void psGenerateParticle0(s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32);
     psGenerateParticle0(0, a0, a1, a2, a3, a4, a5, a6, f1, f2, f3, f4, f5, f6, f7, f8, f, a7, 1);
 }
 
-Obj801657 *fn_80165BC8(s32 linkNo, s32 bank, s32 id) {
-    return fn_80165A60(NULL, linkNo, bank, id, 1);
+Obj801657 *psStartParticle(s32 linkNo, s32 bank, s32 id) {
+    return psStartParticleSub(NULL, linkNo, bank, id, 1);
 }
 
-void fn_80165CC0(Emitter *arg0) {
-    extern Emitter *fn_80170C50(u8);
+void psKillParticle(Emitter *arg0) {
+    extern Emitter *psGetParticleList(u8);
     extern void psClearPointJObj(void *);
     extern void psRemoveParticleAppSRT(void *);
-    extern void fn_80170B7C(void *, void *);
+    extern void psRemoveParticle(void *, void *);
     Emitter *prev = NULL;
     Emitter *cur;
-    for (cur = fn_80170C50(arg0->id); cur != NULL; prev = cur, cur = cur->next) {
+    for (cur = psGetParticleList(arg0->id); cur != NULL; prev = cur, cur = cur->next) {
         if (cur == arg0) {
             if (arg0->own != NULL) {
                 arg0->own->cnt--;
@@ -401,7 +401,7 @@ void fn_80165CC0(Emitter *arg0) {
                 psRemoveParticleAppSRT(arg0);
             }
             psClearPointJObj(cur);
-            fn_80170B7C(cur, prev);
+            psRemoveParticle(cur, prev);
             if (arg0->own != NULL && arg0->own->vt != NULL && arg0->own->vt->cb != NULL) {
                 arg0->own->vt->cb(arg0);
             }
@@ -410,16 +410,16 @@ void fn_80165CC0(Emitter *arg0) {
     }
 }
 
-void fn_80165D98(void) {
+void psKillAllParticles(void) {
     void **next;
     void **p;
     int i;
     int tmp[2];
     for (i = 0; i < 16; i++) {
-        p = (void **)fn_80170C50(i);
+        p = (void **)psGetParticleList(i);
         while (p != NULL) {
             next = (void **)*p;
-            fn_80165CC0((Emitter *)p);
+            psKillParticle((Emitter *)p);
             p = next;
         }
     }
@@ -453,7 +453,7 @@ void psSetPointJObj(s32 idx, RefObj *obj) {
     }
 }
 
-void fn_80165EF0(RefObj *obj, s32 idx) {
+void psSetTargetJObj(RefObj *obj, s32 idx) {
     s32 i;
     if (idx < 0 || idx > 8) {
         return;
@@ -475,7 +475,7 @@ void fn_80165EF0(RefObj *obj, s32 idx) {
     }
 }
 
-void fn_80165FB4(void) {
+void psClearTargetJObjs(void) {
     s32 i;
     for (i = 0; i < 8; i++) {
         if (lbl_801FCC78[i] != NULL) {

@@ -22,7 +22,7 @@ typedef struct LightSet {
 extern u8 lbl_8020000A;
 extern void lightGXProc(void *, u32);
 extern s32 GObj_Create(s32, s32, s32);
-extern void fn_801631CC(s32, s32, s32);
+extern void gobjSetObj(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern s16 lbl_801AA1F8[];
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
@@ -91,7 +91,7 @@ void fightLightInit(LightSet *set) {
     }
 }
 
-s32 fn_8004A2DC(arg0, slot) void *arg0; LightSlot *slot; {
+s32 lightUpdateBlend(arg0, slot) void *arg0; LightSlot *slot; {
     extern void HSD_GObjFree(s32);
     if (!(slot->flags & 1)) {
         return 0;
@@ -185,7 +185,7 @@ void fightLightUpdate(LightSet *set, s32 arg1) {
                 PSMTXMultVec(mtx, pos, pos);
                 HSD_LObjSetPosition((void *)set->slots[i].lobj, (s32 *)pos);
             }
-            fn_8004A2DC(set, &set->slots[i], arg1);
+            lightUpdateBlend(set, &set->slots[i], arg1);
             if (!(set->slots[i].flags & 0x20)) {
                 set_slot_color(&set->slots[i]);
             }
@@ -195,7 +195,7 @@ void fightLightUpdate(LightSet *set, s32 arg1) {
 
 void *fightLightSet(LightSet *set, u32 lobj, s32 i) {
     extern void HSD_GObjFree(s32);
-    extern void fn_801631CC(s32, u8, s32);
+    extern void gobjSetObj(s32, u8, s32);
     LightSlot *slot;
     s32 gobj;
 
@@ -207,7 +207,7 @@ void *fightLightSet(LightSet *set, u32 lobj, s32 i) {
         return NULL;
     }
     gobj = GObj_Create(0x6000, 0xA, 0x80);
-    fn_801631CC(gobj, lbl_8020000A, lobj);
+    gobjSetObj(gobj, lbl_8020000A, lobj);
     GObj_SetupGXLink(gobj, lightGXProc, 0, 0x80);
     set->slots[i].flags = 0;
     set->slots[i].x4 = 0;

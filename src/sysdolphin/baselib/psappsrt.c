@@ -65,7 +65,7 @@ s32 psInitAppSRT(s32 arg0, s32 arg1) {
     return n;
 }
 
-void fn_801705B0(void) {
+void psFreeAppSRT(void) {
     PoolObj *p = lbl_802000D8;
     while (p != NULL) {
         PoolObj *next = p->next;

@@ -173,16 +173,16 @@ void GObj_Create(s32 arg0, s32 arg1, s32 arg2) {
     CreateGObj(0, arg0, arg1, arg2, 0);
 }
 
-void fn_801623DC(s32 arg0, s32 arg1, s32 arg2) {
+void gobjCreateFirst(s32 arg0, s32 arg1, s32 arg2) {
     CreateGObj(1, arg0, arg1, arg2, 0);
 }
 
-void fn_80162414(s32 arg0, void *arg1) {
+void gobjCreateAfter(s32 arg0, void *arg1) {
     M2C_UNK CreateGObj(M2C_UNK, s32, u8, u8, void *);
     CreateGObj(2, arg0, M2C_FIELD(arg1, u8 *, 2), M2C_FIELD(arg1, u8 *, 4), arg1);
 }
 
-void fn_80162448(s32 arg0, void *arg1) {
+void gobjCreateBefore(s32 arg0, void *arg1) {
     CreateGObj(3, arg0, M2C_FIELD(arg1, u8 *, 2), M2C_FIELD(arg1, u8 *, 4), arg1);
 }
 
@@ -192,17 +192,17 @@ void HSD_GObjFree(N163 *n) {
     extern N163 **lbl_801FFFEC;
     extern u8 lbl_801FC2E0[];
     extern void GObj_RemoveUserData();
-    extern void fn_80163238();
-    extern int fn_80162C3C();
+    extern void gobjFreeObj();
+    extern int gobjRemoveGXLink();
     if (!lbl_801FC338[0].a && n == lbl_801FFFDC) {
         lbl_801FC338[0].b = 1;
         return;
     }
     GObj_RemoveUserData(n);
-    fn_80163238(n);
+    gobjFreeObj(n);
     HSD_GObjProc_RemoveAllProcs((Ty161 *)n);
     if (n->pad != 0xFF) {
-        fn_80162C3C(n);
+        gobjRemoveGXLink(n);
     }
     if (n->prev != NULL) {
         n->prev->next = n->next;
@@ -217,7 +217,7 @@ void HSD_GObjFree(N163 *n) {
     HSD_ObjFree(lbl_801FC2E0, (s32)n);
 }
 
-void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
+void gobjMovePLink(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
     extern char lbl_801A7C68[];
     extern char lbl_801A7C74[];
     extern u8 lbl_801FFFC8;

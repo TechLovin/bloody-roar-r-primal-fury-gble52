@@ -597,9 +597,9 @@ s32 gobjFreeList(u8 arg0) {
 
 s32 gobjFreeByClass(s32 arg0) {
     extern void HSD_GObjFree();
-    extern s32 fn_8016317C(s32);
+    extern s32 gobjFind(s32);
     s32 n = 0;
-    while (fn_8016317C(arg0) != 0) {
+    while (gobjFind(arg0) != 0) {
         HSD_GObjFree();
         n++;
     }
@@ -1624,7 +1624,7 @@ void testCamGXProc(char *arg0) {
     if (!(*(u16 *)(*(char **)(arg0 + 0x2c) + 6) & 1)) {
         HSD_StateInvalidate(-1);
         if (HSD_CObjSetCurrent(*(s32 *)(arg0 + 0x28)) != 0) {
-            fn_8016351C(arg0, 7);
+            gobjRunGXLinks(arg0, 7);
             HSD_CObjEndCurrent();
             primRender(arg0);
             HSD_LObjDeleteCurrentAll(0);
@@ -1638,7 +1638,7 @@ extern s32 lbl_801B0D60[];
 void testLightGXProc(char *arg0, u32 arg1) {
     u16 *p = *(u16 **)(arg0 + 0x2c);
     if (arg1 == 0 && !(*p & 1)) {
-        fn_8014179C(*(void **)(arg0 + 0x28));
+        lobjAddCurrentAll(*(void **)(arg0 + 0x28));
         HSD_CObjGetCurrent();
         HSD_LObjSetupInit();
     }

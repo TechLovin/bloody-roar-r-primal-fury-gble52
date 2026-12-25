@@ -138,7 +138,7 @@ f32 DrawASCII(int ch, Col801643D8 col, f32 px, f32 py) {
 extern f32 lbl_801FF3D8;
 extern f32 lbl_801FF3DC;
 extern u8 lbl_801FF3E0;
-void fn_80163FC4(u8 arg0, f32 farg0, f32 farg1) {
+void perfGraphSetup(u8 arg0, f32 farg0, f32 farg1) {
     s32 sp14[12];
     lbl_801FF3D8 = farg0;
     lbl_801FF3DC = farg1;
@@ -170,7 +170,7 @@ static inline int hexnib(u8 c) {
     return 0;
 }
 
-s32 fn_80164088(s8 *str, Col801643D8 col, f32 x, f32 y) {
+s32 perfGraphDrawString(s8 *str, Col801643D8 col, f32 x, f32 y) {
     int i;
     if (str == NULL) {
         return (s32)x;
@@ -207,7 +207,7 @@ static inline f32 sqrtf_163(f32 x) {
     return x;
 }
 
-void fn_801643D8(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1) {
+void perfGraphDrawBar(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1) {
     Col801643D8 c;
     if (p != NULL) {
         f32 dx = x1 - x0, dy = y1 - y0;
@@ -229,7 +229,7 @@ void fn_801643D8(Key801643D8 *p, f32 x0, f32 y0, f32 x1, f32 y1) {
     }
 }
 
-void fn_801644E8(Col801643D8 col, f32 x0, f32 y0, f32 x1, f32 y1, f32 n) {
+void perfGraphDrawScale(Col801643D8 col, f32 x0, f32 y0, f32 x1, f32 y1, f32 n) {
     f32 dx = x1 - x0, dy = y1 - y0;
     f32 x, y;
     f32 len = sqrtf_163(dx * dx + dy * dy);

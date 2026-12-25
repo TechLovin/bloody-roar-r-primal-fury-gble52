@@ -170,7 +170,7 @@ static inline void setposB_4516C(S4516C *o, V3_4516C *p, char *base) {
             extern void HSD_CObjGetEyeVector(void *, void *);
             extern void C_MTXLookAt(void *, void *, void *, void *);
             extern void PSMTXMultVecSR(void *, void *, f32 *);
-            extern f32 fn_801441B8(f32, f32);
+            extern f32 cobjAtan2(f32, f32);
             extern void HSD_CObjSetRoll(void *, f32);
             f32 t3[3];
             f32 t1[3];
@@ -178,7 +178,7 @@ static inline void setposB_4516C(S4516C *o, V3_4516C *p, char *base) {
             HSD_CObjGetEyeVector(o, t1);
             C_MTXLookAt(mtx, base + 0xB8, base + 0xC4, t1);
             PSMTXMultVecSR(mtx, p, t3);
-            HSD_CObjSetRoll(o, fn_801441B8(-t3[0], t3[1]));
+            HSD_CObjSetRoll(o, cobjAtan2(-t3[0], t3[1]));
         }
     }
 }
@@ -864,7 +864,7 @@ void HSD_CObjSetUpVector(u32 *arg0, void *arg1_) {
     S144000 *s = (S144000 *)arg0;
     extern void C_MTXLookAt(void *, void *, void *, void *);
     extern void PSMTXMultVecSR(void *, void *, f32 *);
-    extern f32 fn_801441B8(f32, f32);
+    extern f32 cobjAtan2(f32, f32);
     extern void HSD_CObjSetMtxDirty(void *);
     extern void __assert(void *, int, void *);
     extern void HSD_WObjGetPosition();
@@ -914,11 +914,11 @@ void HSD_CObjSetUpVector(u32 *arg0, void *arg1_) {
         }
         C_MTXLookAt(sp48, base + 0xb8, base + 0xc4, sp3C);
         PSMTXMultVecSR(sp48, arg1, sp30);
-        HSD_CObjSetRoll(arg0, fn_801441B8(-sp30[0], sp30[1]));
+        HSD_CObjSetRoll(arg0, cobjAtan2(-sp30[0], sp30[1]));
     }
 }
 
-f32 fn_801441B8(f32 x, f32 y) {
+f32 cobjAtan2(f32 x, f32 y) {
     f32 atan2(f32, f32);
     if (0.0f == y) {
         if (x >= 0.0f) {
@@ -959,7 +959,7 @@ static inline f32 upvec2roll(u32 *cobj, void *up, char *base) {
     }
     C_MTXLookAt(mtx, base + 0xb8, base + 0xc4, eye);
     PSMTXMultVecSR(mtx, up, v);
-    return fn_801441B8(-v[0], v[1]);
+    return cobjAtan2(-v[0], v[1]);
 }
 
 void HSD_CObjSetMtxDirty(void *arg0) {
@@ -1077,7 +1077,7 @@ void *HSD_CObjGetInvViewingMtxPtr(void *arg0) {
     return HSD_CObjGetInvViewingMtxPtrDirect(arg0);
 }
 
-f32 fn_801446C4(u32 *arg0) {
+f32 HSD_CObjGetRoll(u32 *arg0) {
     extern char lbl_801A6158[];
     char *base = lbl_801A6158;
     V144324 up;
@@ -1095,7 +1095,7 @@ typedef struct CObjUp { f32 x, y, z; } CObjUp;
 typedef struct CObjUpView { char pad0[8]; u32 flags; char padC[0x20]; CObjUp up; } CObjUpView;
 
 static inline f32 cobjViewUpToRoll(f32 *v) {
-    f32 roll = fn_801441B8(-v[0], v[1]);
+    f32 roll = cobjAtan2(-v[0], v[1]);
     return roll;
 }
 
@@ -1103,7 +1103,7 @@ static inline f32 cobjUpVectorToRoll(void *cobj, CObjUp *up, char *base) {
     extern void HSD_CObjGetEyeVector(void *, void *);
     extern void C_MTXLookAt(void *, void *, void *, void *);
     extern void PSMTXMultVecSR(void *, void *, f32 *);
-    extern f32 fn_801441B8(f32, f32);
+    extern f32 cobjAtan2(f32, f32);
     f32 v[3];
     f32 eye[3];
     f32 mtx[12];

@@ -55,9 +55,9 @@ s32 gameCountPlayers(s32);
 void gameGotoSelect(s32 a, s32 b);
 void gameGotoGameOver(s32 arg0);
 void gameEnd(s32 unused);
-s32 fn_80024858(void);
-s32 fn_800248B4(void);
-s32 fn_800248F0(void);
+s32 opponentIsFinal(void);
+s32 opponentIsSpecial(void);
+s32 opponentsAreFinished(void);
 s32 gameCountPlayers(s32 arg0);
 s32 gameCountContinue(s32 unused);
 typedef struct PadInput8003B800 { u8 pad0[0x28]; u32 f28; u8 pad2C[0x14]; } PadInput8003B800;
@@ -75,7 +75,7 @@ s32 sprintf(char *s, const char *fmt, ...);
 extern void playerLose(s32, s32);
 void chrInitHit(void *arg0);
 s32 hitUpdate(void *arg0_, s32 arg1);
-void fn_800345F8(u8 *arg0, s32 arg1);
+void chrEnableCollision(u8 *arg0, s32 arg1);
 void bodyPushApart(void *a_, s32 arg1);
 void wallUpdate(void *a_, s32 arg1);
 void lifeInit(void *arg0);
@@ -212,7 +212,7 @@ void playerDrawStage(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     case 2:
     case 6:
     case 9:
-        if (fn_800248B4()) {
+        if (opponentIsSpecial()) {
             sprintf(buf, str + 0xC8);
             textPutFlagsOr(1);
             textPutColor(0x40FF40FF);
@@ -222,7 +222,7 @@ void playerDrawStage(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
             textPutFlagsAnd(-2);
             return;
         }
-        if (fn_80024858()) {
+        if (opponentIsFinal()) {
             sprintf(buf, str + 0xD8);
             textPutFlagsOr(1);
             textPutColor(0x40FF40FF);
@@ -276,7 +276,7 @@ void playerDrawTime(u16 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         return;
     }
     playerDrawStage(arg0, arg1, arg2, 0);
-    if (fn_800248B4()) {
+    if (opponentIsSpecial()) {
         return;
     }
     if (lbl_801AAFF8.f10 == 2) {
@@ -598,7 +598,7 @@ void playerDraw(void *arg0, int arg1) {
     s32 *g = (s32 *)&lbl_801AAFF8;
     s32 pad[2];
     if (*(u16 *)arg0 & 1) {
-        if ((g[0] & 1) || ((*(s16 *)((char *)arg0 + 6) != 3) && (gameCountContinue(0) == 1)) || (fn_800248B4() != 0) || (fn_800248F0() != 0)) {
+        if ((g[0] & 1) || ((*(s16 *)((char *)arg0 + 6) != 3) && (gameCountContinue(0) == 1)) || (opponentIsSpecial() != 0) || (opponentsAreFinished() != 0)) {
             playerDrawStatus(arg0, 1, arg1);
             return;
         }
@@ -644,7 +644,7 @@ void playerUpdate(Player8003B800 *p) {
         }
         switch (g->f10) {
         case 2:
-            if (fn_800248B4() == 0 && fn_800248F0() == 0) {
+            if (opponentIsSpecial() == 0 && opponentsAreFinished() == 0) {
                 playerJoin(p, 0);
             }
             break;
@@ -710,7 +710,7 @@ void playerUpdate(Player8003B800 *p) {
             resetEntry8003B800(p, 1);
             break;
         }
-        if (fn_800248F0() != 0) {
+        if (opponentsAreFinished() != 0) {
             resetEntry8003B800(p, 1);
             break;
         }
@@ -897,7 +897,7 @@ void chrInitRound(u8 *p, s32 arg1) {
     void chrInitHit(u8 *, s32);
     void cpuCreate(u8 *, s32);
     void cmdSetScript(u8 *, s32);
-    void fn_800415E4(u8 *, s32);
+    void cmdSetList(u8 *, s32);
     void moveInit(u8 *, s32);
     void chrSetForm(u8 *, s32);
     if (arg1 == 0) {
@@ -919,7 +919,7 @@ void chrInitRound(u8 *p, s32 arg1) {
     cpuCreate(p, arg1);
     if (!(*(u32 *)p & 4)) {
         cmdSetScript(p, 0);
-        fn_800415E4(p, 0);
+        cmdSetList(p, 0);
         *(s32 *)(p + 0x24) = 0;
         if (lbl_801AAFF8.f10 == 8 || lbl_801AAFF8.f10 == 9) {
             *(s32 *)(p + 0x24) = ((s32 *)((u8 *)&lbl_801AAFF8 + 0x104))[*(s32 *)(p + 4) * 0x5C];
@@ -1024,7 +1024,7 @@ void chrUpdateModel(void *p, s32 arg1) {
     if (arg1 == 0) {
         modelUpdate((void *)arg0->unk108);
         moveStoreDelta(p, 0);
-        fn_800345F8(p, 0);
+        chrEnableCollision(p, 0);
     } else {
         *arg0->unk108 &= ~1;
         var_r4 = 0;

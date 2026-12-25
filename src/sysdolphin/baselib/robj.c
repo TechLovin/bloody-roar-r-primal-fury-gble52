@@ -444,7 +444,7 @@ static inline N7BC *robj_getByType(N7BC *list, u32 type, u32 id) {
     return NULL;
 }
 
-void fn_80154D3C(void *robj, s32 obj, Cb801551AC cb) {
+void robjUpdateRot(void *robj, s32 obj, Cb801551AC cb) {
     extern char lbl_801FF258, lbl_801FF270;
     extern s32 lbl_801A6D74[];
     extern void PSMTXCopy(void *, void *);
@@ -555,7 +555,7 @@ void resolveLimits(void *arg0, s32 arg1, Cb801551AC arg2) {
 typedef void (*Cb801551AC)(s32, s32, void *);
 s32 HSD_RObjGetGlobalPosition(void *, s32, void *);
 void resolveCnsDirUp(void *, s32, Cb801551AC);
-void fn_80154D3C(void *, s32, Cb801551AC);
+void robjUpdateRot(void *, s32, Cb801551AC);
 void resolveLimits(void *, s32, Cb801551AC);
 void expEvaluate(void *, s32, s32, Cb801551AC);
 typedef struct N655 { struct N655 *next; u32 flags; u8 *obj; } N655;
@@ -589,7 +589,7 @@ void HSD_RObjUpdateAll(void *arg0, s32 arg1, Cb801551AC arg2) {
             arg2(arg1, 0x38, NULL);
         }
         resolveCnsDirUp(n, arg1, arg2);
-        fn_80154D3C(n, arg1, arg2);
+        robjUpdateRot(n, arg1, arg2);
         resolveLimits(n, arg1, arg2);
         for (; n != NULL; n = (u32 *)n[0]) {
             u32 f = n[1];

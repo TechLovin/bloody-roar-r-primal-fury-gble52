@@ -205,7 +205,7 @@ void *memcpy(void *, const void *, unsigned long);
 extern u8 lbl_801A8C74[];
 extern void *memset(void *, int, u32);
 void hitGetCenter(u8 *arg0, f32 *arg1);
-void fn_800345F8(u8 *arg0, s32 arg1);
+void chrEnableCollision(u8 *arg0, s32 arg1);
 void wallUpdate(void *a_, s32 arg1);
 extern f32 PSVECMag(void *);
 extern void wallUpdate(void *, s32);
@@ -231,7 +231,7 @@ extern char lbl_801AA480[];
 void mtxFromYDir(f32 *arg0, f32 *arg1);
 void mtxFromAxisDir(f32 *arg0, s32 arg1, f32 *arg2);
 s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
-extern void fn_80165BC8(s32, s32, s32);
+extern void psStartParticle(s32, s32, s32);
 void parKillRange(u32 lo, u32 hi);
 u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void *taskCreateFromPool(s32, void *, s32);
@@ -431,7 +431,7 @@ void fxCopyMaterials(FxOwner *obj) {
     for (i = 0; i < obj->modelCount; i++) {
         if (obj->models[i] != 0) {
             if (((FxTree *)obj->models[i]->link)->gobj[3] != 0xFF) {
-                fn_80162C3C();
+                gobjRemoveGXLink();
             }
             ((FxTree *)obj->models[i]->link)->flags &= 0xFFFDFFFF;
             ((FxTree *)obj->models[i]->link)->flags |= 1;
@@ -4676,15 +4676,15 @@ u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
 }
 
 u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
-    extern s32 fn_8016BC70();
-    extern s32 fn_8016BBD8();
-    extern s32 fn_8016C2C8();
+    extern s32 psStartGenerator();
+    extern s32 psStartGeneratorJObj();
+    extern s32 psStartGeneratorJObjDelayed();
     extern s32 psAddGeneratorAppSRT_begin();
     extern void psSetUserFunc();
     extern void psSetPointJObj();
-    extern void fn_80165FB4();
+    extern void psClearTargetJObjs();
     extern void parKillRange();
-    extern s32 fn_80165BC8();
+    extern s32 psStartParticle();
     extern u32 lbl_8019A858[];
     D4Obj *obj = (D4Obj *)arg0;
     u32 kind = (*p >> 16) & 0xFF;
@@ -4703,7 +4703,7 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
     case 0:
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         p = fxGetOperand((s32 *)ctx, (s32 **)&c, p);
-        r = fn_8016BC70(*a, *b, *c);
+        r = psStartGenerator(*a, *b, *c);
         *(s32 *)(ctx + 0x5C) = r;
         *(s32 *)(ctx + 0x58) = r;
         break;
@@ -4712,11 +4712,11 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
         p = fxGetOperand((s32 *)ctx, (s32 **)&d, p);
         p = fxGetOperand((s32 *)ctx, (s32 **)&e, p);
         if (*p == 0) {
-            r = fn_8016BBD8(*a, *b, *d, *e);
+            r = psStartGeneratorJObj(*a, *b, *d, *e);
             *(s32 *)(ctx + 0x5C) = r;
             *(s32 *)(ctx + 0x58) = r;
         } else {
-            r = fn_8016C2C8(*a, *b, *d, *e);
+            r = psStartGeneratorJObjDelayed(*a, *b, *d, *e);
             *(s32 *)(ctx + 0x5C) = r;
             *(s32 *)(ctx + 0x58) = r;
         }
@@ -4757,7 +4757,7 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
         psSetPointJObj(*b, *a);
         break;
     case 7:
-        fn_80165FB4();
+        psClearTargetJObjs();
         p += 1;
         break;
     case 8:
@@ -4767,7 +4767,7 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
     case 9:
         p = fxGetTwoOperands(ctx, (u32 ***)&a, (u32 **)&b, p);
         p = fxGetOperand((s32 *)ctx, (s32 **)&g, p);
-        r = fn_80165BC8(*a, *b, *g);
+        r = psStartParticle(*a, *b, *g);
         *(s32 *)(ctx + 0x5C) = r;
         *(s32 *)(ctx + 0x58) = r;
         break;
@@ -4849,7 +4849,7 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
         break;
     case 2:
         r = fxGetOperand((s32 *)arg1, &a, arg2);
-        fn_800345F8((u8 *)*a, r[0]);
+        chrEnableCollision((u8 *)*a, r[0]);
         wallUpdate((void *)*a, r[0]);
         arg2 = r + 1;
         break;

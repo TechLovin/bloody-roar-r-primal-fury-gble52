@@ -455,7 +455,7 @@ f32 colSumPush(LstHead *arg0) {
     return v;
 }
 
-extern void fn_8001A26C();
+extern void colProjectPointSide();
 extern void fn_8001A3A4();
 f32 colProjectPoint(s32 arg0, Node17 *arg1) {
     V4_17 *dst = (V4_17 *)(lbl_801A8D78 + 0xF60);
@@ -470,7 +470,7 @@ f32 colProjectPoint(s32 arg0, Node17 *arg1) {
             if ((s->flags & 3) == 0) {
                 ret = s->f1C;
                 if (0.0f != ret) {
-                    if (s->flags & 0x10) fn_8001A26C(s, arg0, dst);
+                    if (s->flags & 0x10) colProjectPointSide(s, arg0, dst);
                     else if (s->flags & 0x20) fn_8001A3A4(s, arg0, dst);
                     else { dst->a = src->a; dst->b = src->b; dst->c = src->c; dst->d = src->d; }
                 }

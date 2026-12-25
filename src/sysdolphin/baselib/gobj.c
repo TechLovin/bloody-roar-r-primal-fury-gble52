@@ -63,7 +63,7 @@ extern u64 __shr2u(u64, s32);
 typedef struct LNode { struct LNode *next; u8 val; } LNode;
 void HSD_ObjAllocInit(void *, int, int);
 void HSD_LObjSetupInit(u8 *arg0);
-void fn_80141BF4(void *arg0);
+void lobjSetCurrentAll(void *arg0);
 s32 HSD_CObjGetCurrent(void);
 void HSD_JObjDispAll(N14C1B8 *arg0, void *arg1, s32 arg2, s32 arg3);
 void HSD_ObjAllocInit(void *arg0, int arg1, int arg2);
@@ -73,7 +73,7 @@ extern u8 lbl_801FC30C[];
 extern Nd161 *lbl_801FFFF8;
 void HSD_GObjProc_RemoveProc(Nd161 *n);
 void HSD_GObjFree(N163 *n);
-void fn_80162568(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref);
+void gobjMovePLink(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref);
 extern N163 **lbl_801FFFEC;
 void HSD_GObj_RunProcs(void) {
     extern u8 lbl_801FFFC8;
@@ -82,7 +82,7 @@ void HSD_GObj_RunProcs(void) {
     extern s32 lbl_801FFFF4;
     extern s32 lbl_801FFFFC;
     extern Nd388 **lbl_80200000;
-    extern void fn_80162568(s32, s32, u8, u8, s32);
+    extern void gobjMovePLink(s32, s32, u8, u8, s32);
 #define FL ((Fl388 *)lbl_801FC338)
     s32 i;
     Nd388 *n;
@@ -108,7 +108,7 @@ void HSD_GObj_RunProcs(void) {
                             HSD_GObjFree((void *)n->arg);
                         } else {
                             if (FL->d) {
-                                fn_80162568(FL->x4, n->arg, FL->x8, FL->x9, FL->xC);
+                                gobjMovePLink(FL->x4, n->arg, FL->x8, FL->x9, FL->xC);
                             }
                             if (FL->c) {
                                 HSD_GObjProc_RemoveProc((void *)n);
@@ -126,11 +126,11 @@ void HSD_GObj_RunProcs(void) {
 }
 
 extern s32 lbl_801A7DA0[];
-s32 fn_80163504(s32 arg0) {
+s32 gobjGetRenderPass(s32 arg0) {
     return lbl_801A7DA0[arg0];
 }
 
-void fn_8016351C(char *arg0, u32 arg1) {
+void gobjRunGXLinks(char *arg0, u32 arg1) {
     void *old;
     s32 off;
     s32 i;
@@ -164,7 +164,7 @@ void fn_8016351C(char *arg0, u32 arg1) {
     }
 }
 
-void fn_8016360C(void) {
+void gobjRunCameras(void) {
     extern M2C_UNK lbl_801FFFC8;
     extern Node8016360C *lbl_801FFFD8;
     extern u8 *lbl_801FFFE4;
@@ -186,24 +186,24 @@ void fn_8016360C(void) {
 
 void HSD_GObj_LObjCallback(void *arg0) {
     M2C_UNK HSD_LObjSetupInit();
-    M2C_UNK fn_80141BF4(s32);
-    fn_80141BF4(M2C_FIELD(arg0, s32 *, 0x28));
+    M2C_UNK lobjSetCurrentAll(s32);
+    lobjSetCurrentAll(M2C_FIELD(arg0, s32 *, 0x28));
     HSD_CObjGetCurrent();
     HSD_LObjSetupInit();
 }
 
 void HSD_GObj_JObjCallback(void *arg0, s32 arg1) {
     M2C_UNK HSD_JObjDispAll(s32, M2C_UNK, s32, M2C_UNK);
-    s32 fn_80163504(s32);
+    s32 gobjGetRenderPass(s32);
     s32 temp_r31;
 
     temp_r31 = M2C_FIELD(arg0, s32 *, 0x28);
-    HSD_JObjDispAll(temp_r31, 0, fn_80163504(arg1), 0);
+    HSD_JObjDispAll(temp_r31, 0, gobjGetRenderPass(arg1), 0);
 }
 
 extern s32 lbl_801FF3D0;
 extern void *lbl_801FFFD4;
-void fn_801636FC(void *arg0) {
+void gobjUnrefCObj(void *arg0) {
     s32 var_r0;
     u16 temp_r4;
     void *temp_r4_2;
@@ -229,7 +229,7 @@ void fn_801636FC(void *arg0) {
     }
 }
 
-void fn_8016379C(void *arg0) {
+void gobjUnrefFog(void *arg0) {
     s32 var_r0;
     u16 temp_r4;
     void *temp_r4_2;
@@ -255,8 +255,8 @@ void fn_8016379C(void *arg0) {
     }
 }
 
-void fn_8016383C(s32 arg0) {
-    u8 fn_80163884(s32, char *);
+void gobjInitObjKinds(s32 arg0) {
+    u8 gobjAddObjTable(s32, char *);
     extern char lbl_801A7DC0[];
     extern u8 lbl_80200008;
     extern u8 lbl_80200009;
@@ -264,14 +264,14 @@ void fn_8016383C(s32 arg0) {
     extern u8 lbl_8020000B;
     u8 v;
 
-    v = fn_80163884(arg0, lbl_801A7DC0);
+    v = gobjAddObjTable(arg0, lbl_801A7DC0);
     lbl_8020000B = v++;
     lbl_8020000A = v++;
     lbl_80200009 = v++;
     lbl_80200008 = v;
 }
 
-s32 fn_80163884(char *arg0, LNode *arg1) {
+s32 gobjAddObjTable(char *arg0, LNode *arg1) {
     LNode **p = (LNode **)(arg0 + 4);
     s32 sum = 0;
     while (*p != NULL) {
@@ -283,7 +283,7 @@ s32 fn_80163884(char *arg0, LNode *arg1) {
     return sum;
 }
 
-void fn_801638BC(void *arg0) {
+void gobjGetInitDefaults(void *arg0) {
     typedef struct { s32 a; s32 b; } P8;
     *(P8 *)arg0 = *(P8 *)&lbl_801FF3D0;
 }
@@ -298,7 +298,7 @@ void HSD_GObjInit(L163Cfg *cfg) {
     extern u8 lbl_801FC2E0[], lbl_801FC30C[];
     s32 i, n;
     L163Node *p;
-    fn_8016383C((s32)cfg);
+    gobjInitObjKinds((s32)cfg);
     lbl_801FFFC8 = *(L163Pair *)cfg;
     lbl_801FFFEC = (N163 **)HSD_MemAlloc((cfg->a + 1) * 4);
     lbl_801FFFE8 = (s32 *)HSD_MemAlloc((cfg->a + 1) * 4);

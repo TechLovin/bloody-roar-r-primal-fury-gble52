@@ -27,7 +27,7 @@ typedef struct N162C {
     struct N162C *prev;
 } N162C;
 extern N163 **lbl_801FFFEC;
-N163 *fn_80163148(u16 id, u8 idx) {
+N163 *gobjFindInLink(u16 id, u8 idx) {
     extern N163 **lbl_801FFFEC;
     N163 *n = lbl_801FFFEC[idx];
     while (n != 0) {
@@ -39,7 +39,7 @@ N163 *fn_80163148(u16 id, u8 idx) {
     return n;
 }
 
-N163 *fn_8016317C(u16 id) {
+N163 *gobjFind(u16 id) {
     extern N163 **lbl_801FFFEC;
     extern u8 lbl_801FFFC8;
     s32 i;
@@ -58,7 +58,7 @@ N163 *fn_8016317C(u16 id) {
 
 extern char lbl_801A7D08[];
 extern char lbl_801A7D18[];
-void fn_801631CC(u8 *arg0, u8 arg1, s32 arg2) {
+void gobjSetObj(u8 *arg0, u8 arg1, s32 arg2) {
     extern int __assert();
     extern char lbl_801A7D08[];
     extern char lbl_801A7D18[];
@@ -69,7 +69,7 @@ void fn_801631CC(u8 *arg0, u8 arg1, s32 arg2) {
     *(s32 *)(arg0 + 0x28) = arg2;
 }
 
-void fn_80163238(u8 *arg0) {
+void gobjFreeObj(u8 *arg0) {
     extern void **lbl_801FFFD0;
     u8 idx = arg0[6];
     if (idx != 0xFF) {

@@ -423,7 +423,7 @@ extern void GXSetNumTevStages(s32);
 extern void GXLoadTexMtxImm(void *, s32, s32);
 void vecFromPolarDeg(f32 *out, f32 x, f32 y);
 void mtxFromYAxis(f32 *out, f32 *in);
-extern void fn_80165BC8(s32, s32, s32);
+extern void psStartParticle(s32, s32, s32);
 void fxTexInitObj(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3);
 void fxTexLoad(s32 a0, s32 arg1, s32 arg2, s32 arg3);
 void fxProject(char *a, char *b, f32 *c);
@@ -2807,10 +2807,10 @@ void fxTrailParticleAdd(E2718 *s) {
 }
 
 void fxTrailParticleAddGenerator(void *arg0) {
-    void *fn_8016BC70(s16, s16, s16);
+    void *psStartGenerator(s16, s16, s16);
     void *temp_r3;
 
-    temp_r3 = fn_8016BC70(M2C_FIELD(arg0, s16 *, 0x50), M2C_FIELD(arg0, s16 *, 0x52), M2C_FIELD(arg0, s16 *, 0x54));
+    temp_r3 = psStartGenerator(M2C_FIELD(arg0, s16 *, 0x50), M2C_FIELD(arg0, s16 *, 0x52), M2C_FIELD(arg0, s16 *, 0x54));
     if (temp_r3 != NULL) {
         M2C_FIELD(temp_r3, f32 *, 0x24) = (f32) M2C_FIELD(arg0, f32 *, 0x3C);
         M2C_FIELD(temp_r3, f32 *, 0x28) = (f32) M2C_FIELD(arg0, f32 *, 0x40);
@@ -2819,10 +2819,10 @@ void fxTrailParticleAddGenerator(void *arg0) {
 }
 
 void fxTrailParticleAddParticle(void *arg0) {
-    void *fn_80165BC8(s16, s16, s16);
+    void *psStartParticle(s16, s16, s16);
     void *temp_r3;
 
-    temp_r3 = fn_80165BC8(M2C_FIELD(arg0, s16 *, 0x50), M2C_FIELD(arg0, s16 *, 0x52), M2C_FIELD(arg0, s16 *, 0x54));
+    temp_r3 = psStartParticle(M2C_FIELD(arg0, s16 *, 0x50), M2C_FIELD(arg0, s16 *, 0x52), M2C_FIELD(arg0, s16 *, 0x54));
     if (temp_r3 != NULL) {
         M2C_FIELD(temp_r3, f32 *, 0x40) = (f32) M2C_FIELD(arg0, f32 *, 0x3C);
         M2C_FIELD(temp_r3, f32 *, 0x44) = (f32) M2C_FIELD(arg0, f32 *, 0x40);

@@ -155,7 +155,7 @@ extern s32 fn_80024928();
 void gameFixOpponent();
 extern s32 rankingFind(void *, s32);
 extern void rankingInsert();
-s32 fn_80024858(void);
+s32 opponentIsFinal(void);
 s32 fn_80024928(void);
 extern u8 lbl_801A8C74[];
 extern s32 fn_8003FFA8(s32);
@@ -1478,7 +1478,7 @@ void opponentsSetCurrent(s32 arg0) {
 }
 
 int opponentsNext(s32 arg0) {
-    extern s32 fn_80024858(void);
+    extern s32 opponentIsFinal(void);
     extern s32 fn_80024928(void);
     extern void opponentsInitSurvival(C800410A0 *, s32);
     extern void opponentsInitTeam(C800410A0 *, s32);
@@ -1492,7 +1492,7 @@ int opponentsNext(s32 arg0) {
         c = (C800410A0 *)(g + 0x214);
     }
     if (*(s32 *)(g + 0x10) == 5) {
-        if (fn_80024858() != 0) {
+        if (opponentIsFinal() != 0) {
             *(s32 *)(g + 0x9C) |= 4;
             return 1;
         }
@@ -1509,7 +1509,7 @@ int opponentsNext(s32 arg0) {
             c->e[c->idx].w[10] += 0x10;
         }
     }
-    if (fn_80024858() != 0) {
+    if (opponentIsFinal() != 0) {
         *(s32 *)(g + 0x9C) |= 4;
         return 1;
     }
@@ -1572,7 +1572,7 @@ void cpuAddLevel(s32 arg0, s32 arg1) {
     }
 }
 
-void fn_80041468(s16 *p) {
+void cmdResetStates(s16 *p) {
     int i;
     for (i = 0; i < 6; i++) {
         p[0] = 0; p[1] = 0; p[2] = 0; p[3] = 0; p[4] = 0; p[5] = 0; p[6] = 0; p[7] = 0;
@@ -1616,6 +1616,6 @@ void chrClearJpAtk(void *arg0) {
     M2C_FIELD(arg0, f32 *, 0x7F0) = 0.0f;
 }
 
-void fn_800415E4(void *arg0, s32 arg1) {
+void cmdSetList(void *arg0, s32 arg1) {
     M2C_FIELD(arg0, s32 *, 0x4FC) = arg1;
 }

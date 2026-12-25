@@ -37,7 +37,7 @@ void spriteCurSetPos(s16 arg0, s16 arg1);
 void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
 extern s32 GObj_Create(s32, s32, s32);
-extern void fn_801631CC(s32, s32, s32);
+extern void gobjSetObj(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern s32 txgLoad(s32, s32);
 extern u32 lbl_801A8C34[];
@@ -320,19 +320,19 @@ void versusTestCamCreate(void) {
     extern void versusTestCamFreeData();
     extern s32 versusTestCamLoad(void);
     void *GObj_Create(s32, s32, s32);
-    void fn_801631CC(void *, u8, s32);
+    void gobjSetObj(void *, u8, s32);
     void GObj_SetupGXLinkMax(void *, void *, s32);
     void HSD_GObj_SetupProc(void *, void *, s32);
     void *heapAlloc(void *, s32);
     void GObj_InitUserData(void *, s32, void *, void *);
     void HSD_CObjGetInterest(s32, f32 *);
     void HSD_CObjGetEyePosition(s32, f32 *);
-    f32 fn_801446C4(s32);
+    f32 HSD_CObjGetRoll(s32);
     f32 HSD_CObjGetFov(s32);
     u8 *n = GObj_Create(0, 0, 0x80);
     s32 o = versusTestCamLoad();
     f32 *p;
-    fn_801631CC(n, lbl_8020000B, o);
+    gobjSetObj(n, lbl_8020000B, o);
     GObj_SetupGXLinkMax(n, camGXProc, 0xA);
     *(s32 *)(n + 0x24) = 0x40100001;
     *(s32 *)(n + 0x20) = 0;
@@ -342,7 +342,7 @@ void versusTestCamCreate(void) {
     HSD_CObjGetInterest(o, p + 5);
     HSD_CObjGetEyePosition(o, p + 2);
     p[9] = HSD_CObjGetFov(o);
-    p[10] = fn_801446C4(o);
+    p[10] = HSD_CObjGetRoll(o);
     p[8] = 0.1f;
     GObj_InitUserData(n, 0, versusTestCamFreeData, p);
 }
@@ -575,7 +575,7 @@ void versusTestCamGetDist(s32 arg0) {
 
 void HSD_CObjGetEyePosition(s32, f32 *);
 void HSD_CObjGetInterest(s32, f32 *);
-f32 fn_801446C4(s32);
+f32 HSD_CObjGetRoll(s32);
 f32 HSD_CObjGetFov(s32);
 void HSD_CObjSetFov(s32, f32);
 void versusTestCamApply(s32 o, f32 *p) {
@@ -604,7 +604,7 @@ void versusTestCamApply(s32 o, f32 *p) {
     b[1] += dp[1];
     b[2] += dp[2];
     HSD_CObjSetInterest(o, b);
-    v = fn_801446C4(o);
+    v = HSD_CObjGetRoll(o);
     HSD_CObjSetRoll(o, p[8] * (p[10] - v) + v);
     v = HSD_CObjGetFov(o);
     HSD_CObjSetFov(o, p[8] * (p[9] - v) + v);

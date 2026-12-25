@@ -526,7 +526,7 @@ void spriteCurSetSize(s16 arg0, s16 arg1);
 void spriteCurClear(void);
 typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 extern s32 GObj_Create(s32, s32, s32);
-extern void fn_801631CC(s32, s32, s32);
+extern void gobjSetObj(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern s32 txgLoad(s32, s32);
 extern s32 texIdSet(s32, s32);
@@ -3357,14 +3357,14 @@ void drawCamFreeData(s32 arg0) {
 
 void drawCamRender(u8 *arg0) {
     extern s32 HSD_CObjSetCurrent(s32);
-    extern void fn_8016351C(void *, s32);
+    extern void gobjRunGXLinks(void *, s32);
     extern void HSD_CObjEndCurrent();
     extern void primFlagsOr(s32);
     extern void primRender(void *);
     extern void primFlagsAnd(s32);
     s32 pad[2];
     if (!(**(u32 **)(arg0 + 0x2c) & 1) && HSD_CObjSetCurrent(*(s32 *)(arg0 + 0x28)) != 0) {
-        fn_8016351C(arg0, 7);
+        gobjRunGXLinks(arg0, 7);
         HSD_CObjEndCurrent();
         primFlagsOr(1);
         primRender(arg0);
@@ -3379,7 +3379,7 @@ s32 drawCamCreate(s32 arg0) {
     s32 *p;
     s32 *h = (s32 *)GObj_Create(0x4000, 0, 0);
     s32 r = objListLoadCObj((char *)c, (s32)a, (s32)b);
-    fn_801631CC((s32)h, lbl_8020000B, r);
+    gobjSetObj((s32)h, lbl_8020000B, r);
     p = (s32 *)heapAlloc(lbl_801A8760, 0xC);
     p[0] = 0;
     p[1] = arg0;

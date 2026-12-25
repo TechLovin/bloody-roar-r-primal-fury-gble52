@@ -266,7 +266,7 @@ s32 HSD_TExpMakeDag(void *arg0, void *arg1) {
     return num;
 }
 
-void fn_8015EA38(s32 n, u32 *src, u32 *dst) {
+void make_full_dependancy_mtx(s32 n, u32 *src, u32 *dst) {
     s32 i, j, changed;
     u32 mask, row, old;
     for (i = 0; i < n; i++) {
@@ -319,7 +319,7 @@ void HSD_TExpSchedule(s32 n, u8 *grps, u8 **out, u8 *outb) {
 
     memset(order, 0, sizeof(order));
     make_dependency_mtx(n, (O8015 *)grps, dep_mtx);
-    fn_8015EA38(n, dep_mtx, full_dep_mtx);
+    make_full_dependancy_mtx(n, dep_mtx, full_dep_mtx);
     order_dag(n, dep_mtx, full_dep_mtx, grps, 0, 0, 0, 0, path, &min, order);
     for (i = 0; i < n; i++) {
         result[i] = ((Dag8015E0D0 *)grps)[order[i]].tev;
@@ -691,7 +691,7 @@ s32 SimplifyThis(s32 arg0) {
     return ret;
 }
 
-s32 fn_8015FAEC(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
+s32 texpMergeBias(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
     s32 var_r5;
 
     switch (arg2) {                                 /* switch 1; irregular */
@@ -731,7 +731,7 @@ s32 fn_8015FAEC(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
     }
 }
 
-s32 fn_8015FBA4(s32 arg0) {
+s32 texpGetScale(s32 arg0) {
     switch (arg0) {                                 /* irregular */
     case 0:
         return 2;
@@ -803,7 +803,7 @@ static inline s32 HasAlphaKonst(HSD_TETev *tev)
 
 static inline s32 MergeScale(s32 scale0, s32 scale1, s32 *scale)
 {
-    switch (fn_8015FBA4(scale1) * fn_8015FBA4(scale0) / 2) {
+    switch (texpGetScale(scale1) * texpGetScale(scale0) / 2) {
     case 1:
         *scale = 3;
         break;
@@ -879,7 +879,7 @@ s32 SimplifyByMerge(s32 param_1)
                 tev->c_in[3] = tmp;
             merge_color:
                 if (src->c_scale == 0) {
-                    if (!fn_8015FAEC(tev->c_op, tev->c_bias, src->c_bias, &bias)) {
+                    if (!texpMergeBias(tev->c_op, tev->c_bias, src->c_bias, &bias)) {
                         goto skip_color;
                     }
                     scale = tev->c_scale;
@@ -939,7 +939,7 @@ s32 SimplifyByMerge(s32 param_1)
                             && !(src->c_in[0].sel == 7 && src->c_in[2].sel == 7)) {
                             goto next_color;
                         }
-                        if (!fn_8015FAEC(0, tev->c_bias, src->c_bias, &bias)) {
+                        if (!texpMergeBias(0, tev->c_bias, src->c_bias, &bias)) {
                             goto next_color;
                         }
                         scale = tev->c_scale;
@@ -995,7 +995,7 @@ s32 SimplifyByMerge(s32 param_1)
                 tev->a_in[3] = tmp;
             merge_alpha:
                 if (src->a_scale == 0) {
-                    if (!fn_8015FAEC(tev->a_op, tev->a_bias, src->a_bias, &bias)) {
+                    if (!texpMergeBias(tev->a_op, tev->a_bias, src->a_bias, &bias)) {
                         goto skip_alpha;
                     }
                     scale = tev->a_scale;
@@ -1054,7 +1054,7 @@ s32 SimplifyByMerge(s32 param_1)
                             && !(src->a_in[0].sel == 7 && src->a_in[2].sel == 7)) {
                             goto next_alpha;
                         }
-                        if (!fn_8015FAEC(0, tev->a_bias, src->a_bias, &bias)) {
+                        if (!texpMergeBias(0, tev->a_bias, src->a_bias, &bias)) {
                             goto next_alpha;
                         }
                         scale = tev->a_scale;
@@ -1092,7 +1092,7 @@ s32 SimplifyByMerge(s32 param_1)
     return ret;
 }
 
-void fn_80160FD4(u8 *arg0) {
+void texpSimplifyStage(u8 *arg0) {
     s32 r4 = 0;
     s32 i;
     u8 *s;
@@ -1221,7 +1221,7 @@ s32 HSD_TExpSimplify(s32 arg0) {
     if (SimplifyByMerge(self) != 0) {
         var_r30 = 1;
     }
-    fn_80160FD4((u8 *)self);
+    texpSimplifyStage((u8 *)self);
     return var_r30;
 }
 #pragma pop

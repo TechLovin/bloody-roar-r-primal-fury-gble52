@@ -497,9 +497,9 @@ void *assetLoad(s32 arg0, s32 flags) {
 extern void *assetParseArchive(s32, u32);
 extern void *HSD_ArchiveGetExtern(void *, s32);
 extern void HSD_ArchiveLocateExtern(void *, void *, s32);
-extern void fn_80158BB4(void);
-extern void fn_80158FB0(void *, s32, void *, s32);
-extern void fn_80159100(void *, s32);
+extern void archiveLoadFile(void);
+extern void archiveLoadExterns(void *, s32, void *, s32);
+extern void archiveLinkExterns(void *, s32);
 void assetReportScene(u32 **a);
 void assetReportArchive();
 void assetReportMot();
@@ -511,8 +511,8 @@ void *assetLoadArchive(s32 a, u32 flags) {
     if (p == 0) {
         return 0;
     }
-    fn_80158FB0(p, 0, (void *)fn_80158BB4, 0);
-    fn_80159100(p, 0);
+    archiveLoadExterns(p, 0, (void *)archiveLoadFile, 0);
+    archiveLinkExterns(p, 0);
     i = 0;
     for (;;) {
         q = HSD_ArchiveGetExtern(p, i);

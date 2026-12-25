@@ -154,7 +154,7 @@ s32 HSD_PadRumbleAdd(u8 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
     OSRestoreInterrupts(en);
     return ret;
 }
-void fn_80151E08(s16 arg0) {
+void rumbleSetMax(s16 arg0) {
     s32 en = OSDisableInterrupts();
     *(s16 *)(lbl_801FB098 + 0x2C) = arg0;
     OSRestoreInterrupts(en);

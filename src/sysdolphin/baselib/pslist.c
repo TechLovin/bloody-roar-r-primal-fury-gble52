@@ -12,7 +12,7 @@ void __assert(void *, int, void *);
 extern u16 lbl_80200058;
 extern u16 lbl_8020005E;
 extern void *lbl_802000E0;
-s32 fn_80170C50(s32 arg0);
+s32 psGetParticleList(s32 arg0);
 typedef struct PoolObj {
     struct PoolObj *next;
     s32 unk4;
@@ -44,7 +44,7 @@ static u32 lbl_801FCD48[16];
 static u32 lbl_801FCD88[16];
 s32 lbl_801FCDC8[16];
 extern void *lbl_802000E0;
-s32 fn_801708F0(s32 n) {
+s32 psInitParticleList(s32 n) {
     int i;
     s32 j;
     void **p;
@@ -68,7 +68,7 @@ s32 fn_801708F0(s32 n) {
 
 extern u32 lbl_801FCD48[];
 extern void *lbl_802000E0;
-void fn_801709F8(void) {
+void psFreeParticleList(void) {
     PoolObj *p;
     PoolObj *next;
     int i;
@@ -89,7 +89,7 @@ void fn_801709F8(void) {
     }
 }
 
-void **fn_80170A94(void **arg0, s32 arg1) {
+void **psAllocParticle(void **arg0, s32 arg1) {
     void **n;
     if (lbl_802000E0 == NULL) {
         lbl_802000E0 = (void *)HSD_MemAlloc(0x98);
@@ -128,7 +128,7 @@ typedef struct SortLists {
     SortNode *tail[16];
     SortNode *head[16];
 } SortLists;
-void fn_80170B7C(HSD_Particle *pp, HSD_Particle *parent) {
+void psRemoveParticle(HSD_Particle *pp, HSD_Particle *parent) {
     lbl_801FCD48[pp->linkNo] = 1;
     if (parent == NULL) {
         if ((HSD_Particle *)lbl_801FCDC8[pp->linkNo] != pp) {
@@ -146,7 +146,7 @@ void fn_80170B7C(HSD_Particle *pp, HSD_Particle *parent) {
     lbl_8020005E -= 1;
 }
 
-s32 fn_80170C50(s32 arg0) {
+s32 psGetParticleList(s32 arg0) {
     s32 ok = 0;
     if (arg0 >= 0 && arg0 < 0x10) {
         ok = 1;

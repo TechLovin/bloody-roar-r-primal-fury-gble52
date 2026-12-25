@@ -23,8 +23,8 @@ u32 discErrorCheck(s32 arg0) {
 
 void discErrorDraw(void) {
     M2C_UNK drawSpritesAndText(M2C_UNK, M2C_UNK);
-    M2C_UNK fn_8016317C(M2C_UNK);
-    drawSpritesAndText(fn_8016317C(0xB000), 2);
+    M2C_UNK gobjFind(M2C_UNK);
+    drawSpritesAndText(gobjFind(0xB000), 2);
 }
 
 void discErrorBegin(void) {

@@ -302,7 +302,7 @@ void HSD_WObjGetPosition(Hd *h, V3_6744 *out) {
     *out = *(V3_6744 *)((char *)h + 0xC);
 }
 
-f32 fn_8015682C(Hd *h) {
+f32 HSD_WObjGetPositionX(Hd *h) {
     Nd *o;
     if (h == NULL) {
         return 3.4028235e38f;
@@ -328,7 +328,7 @@ f32 fn_8015682C(Hd *h) {
     return h->val;
 }
 
-f32 fn_801568F0(Hd *h) {
+f32 HSD_WObjGetPositionY(Hd *h) {
     Nd *o;
     if (h == NULL) {
         return 3.4028235e38f;
@@ -354,7 +354,7 @@ f32 fn_801568F0(Hd *h) {
     return *(f32 *)((char *)h + 0x10);
 }
 
-f32 fn_801569B4(Hd *h) {
+f32 HSD_WObjGetPositionZ(Hd *h) {
     Nd *o;
     if (h == NULL) {
         return 3.4028235e38f;
@@ -380,7 +380,7 @@ f32 fn_801569B4(Hd *h) {
     return *(f32 *)((char *)h + 0x14);
 }
 
-void fn_80156A78(Hd *h, f32 farg0) {
+void wobjAddPositionX(Hd *h, f32 farg0) {
     Nd *o;
     if (h != NULL) {
         if (h->flags & 1) {
@@ -405,7 +405,7 @@ void fn_80156A78(Hd *h, f32 farg0) {
     }
 }
 
-void fn_80156B48(Hd *h, f32 farg0) {
+void wobjAddPositionY(Hd *h, f32 farg0) {
     Nd *o;
     if (h != NULL) {
         if (h->flags & 1) {
@@ -430,7 +430,7 @@ void fn_80156B48(Hd *h, f32 farg0) {
     }
 }
 
-void fn_80156C18(Hd *h, f32 farg0) {
+void wobjAddPositionZ(Hd *h, f32 farg0) {
     Nd *o;
     if (h != NULL) {
         if (h->flags & 1) {

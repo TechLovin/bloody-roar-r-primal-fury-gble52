@@ -66,7 +66,7 @@ typedef struct V3 { f32 x, y, z; } V3;
 extern s32 txgLoad(s32, s32);
 extern void *assetLoad(s32, s32);
 void *assetLoad(s32 arg0, s32 flags);
-extern void fn_8001A26C();
+extern void colProjectPointSide();
 extern void fn_8001A3A4();
 s32 colTestSet(void *list_, s32 arg1, s32 *a2) {
     ColList *arg0 = (ColList *)list_;
@@ -960,7 +960,7 @@ done:
     return 1;
 }
 
-void fn_8001A26C(void *arg0, f32 *arg1, f32 *arg2) {
+void colProjectPointSide(void *arg0, f32 *arg1, f32 *arg2) {
     ColObj *obj = arg0;
 
     switch (obj->flags) {
@@ -989,8 +989,8 @@ void fn_8001A26C(void *arg0, f32 *arg1, f32 *arg2) {
 }
 
 void fn_8001A3A4(void) {
-    M2C_UNK fn_8001A26C();
-    fn_8001A26C();
+    M2C_UNK colProjectPointSide();
+    colProjectPointSide();
 }
 
 s32 txgLoad(s32 arg0, s32 arg1) {

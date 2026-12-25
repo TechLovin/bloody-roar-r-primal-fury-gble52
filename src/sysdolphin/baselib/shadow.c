@@ -410,7 +410,7 @@ void HSD_ShadowEndRender(void *arg0) {
     makeMatrix(arg0);
 }
 
-void fn_80158390(s32 *arg0, void *arg1, f32 farg0) {
+void shadowSetupCamera(s32 *arg0, void *arg1, f32 farg0) {
     M2C_UNK PSVECAdd(void *, void *, void *);
     M2C_UNK PSVECScale(void *, void *, f32);
     f32 PSVECMag(void *);

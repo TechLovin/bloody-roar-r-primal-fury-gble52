@@ -189,8 +189,8 @@ void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2) {
 extern s32 DVDOpen(const char *, void *);
 extern void DVDClose(void *);
 extern u32 DVDReadPrio(void *, void *, u32, u32, u32);
-void fn_80158EF0(void *);
-void *fn_80158BB4(const char *name) {
+void archiveFree(void *);
+void *archiveLoadFile(const char *name) {
     u32 fi[15];
     char *lbl = lbl_801A73B0;
     RelocFile *h;
@@ -274,12 +274,12 @@ void *fn_80158BB4(const char *name) {
 fail:
     DVDClose(fi);
     if (h != NULL) {
-        fn_80158EF0(h);
+        archiveFree(h);
     }
     return NULL;
 }
 
-void fn_80158EF0(void *arg0) {
+void archiveFree(void *arg0) {
     char *p = arg0;
     if (p != 0) {
         if (!(*(u32 *)(p + 0x3C) & 1)) {
@@ -294,9 +294,9 @@ void fn_80158EF0(void *arg0) {
     }
 }
 
-void fn_80158F90(void) {
-    M2C_UNK fn_80158BB4();
-    fn_80158BB4();
+void archiveLoadDefault(void) {
+    M2C_UNK archiveLoadFile();
+    archiveLoadFile();
 }
 
 static char lbl_801FB618[0x400];
@@ -304,7 +304,7 @@ static char lbl_801FBA18[0x400];
 void strcpy();
 char *strchr(const char *, int);
 typedef Pool9100 *(*CreateArchiveFn)(char *, void *);
-void fn_80158FB0(Pool9100 *arg0, Pool9100 *head, CreateArchiveFn create, void *ctx) {
+void archiveLoadExterns(Pool9100 *arg0, Pool9100 *head, CreateArchiveFn create, void *ctx) {
     Pool9100 *n;
     char *c;
     u32 name;
@@ -316,7 +316,7 @@ void fn_80158FB0(Pool9100 *arg0, Pool9100 *head, CreateArchiveFn create, void *c
         head = arg0;
     }
     if (create == NULL) {
-        create = (CreateArchiveFn)fn_80158F90;
+        create = (CreateArchiveFn)archiveLoadDefault;
         ctx = head;
     }
     for (i = 0; i < arg0->f10; i++) {
@@ -341,14 +341,14 @@ void fn_80158FB0(Pool9100 *arg0, Pool9100 *head, CreateArchiveFn create, void *c
                     if (prev != NULL) {
                         prev->next = n;
                     }
-                    fn_80158FB0(n, head, create, ctx);
+                    archiveLoadExterns(n, head, create, ctx);
                 }
             }
         }
     }
 }
 
-void fn_80159100(Pool9100 *arg0, Pool9100 *arg1) {
+void archiveLinkExterns(Pool9100 *arg0, Pool9100 *arg1) {
     void HSD_ArchiveLocateExtern(void *, s32, s32);
     extern void strcpy();
     s32 res;

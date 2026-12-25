@@ -17,7 +17,7 @@ s32 taskSendAll(s32 n);
 s32 sndRequest(s32, s32, s32, s32);
 extern char lbl_801AA480[];
 extern s32 GObj_Create(s32, s32, s32);
-extern void fn_801631CC(s32, s32, s32);
+extern void gobjSetObj(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 s32 *taskCreate(s32, void *, s32);
 extern u8 lbl_801A8D78[];
@@ -221,7 +221,7 @@ s32 shardCreate(ShardOwner *owner, ShardParam *param, s32 type) {
     if (model->gobj == 0) {
         model->gobj = GObj_Create(0x8000, 0x1E, 0x80);
         link = lbl_80200009;
-        fn_801631CC(model->gobj, link, (s32)model->root);
+        gobjSetObj(model->gobj, link, (s32)model->root);
         GObj_SetupGXLink(model->gobj, (void *)modelGXProc, 0x14, 0x80);
         modelSetGObjData((void *)model->gobj, model);
     }
@@ -342,7 +342,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
     extern void vecBounce(f32 *, f32 *, f32);
     extern void stagePlayWallSound(s32, s32);
     extern void stageShake(s32);
-    extern void *fn_8016BC70(s32, s32, s32);
+    extern void *psStartGenerator(s32, s32, s32);
     extern void psSetUserFunc(s32, u32);
     extern void taskSendList(s32, s32, s32);
     extern void taskDelete(void *);
@@ -428,7 +428,7 @@ s32 shardTask(ShardWork *work, u32 arg1) {
                         } else if (work->bounces[n] != 0x3E8) {
                             char *e;
                             work->bounces[n] = 0x3E8;
-                            e = fn_8016BC70(0, 0, 0xE);
+                            e = psStartGenerator(0, 0, 0xE);
                             *(f32 *)(e + 0x24) = *(f32 *)(bone + 0x50);
                             *(f32 *)(e + 0x28) = *(f32 *)(bone + 0x60);
                             *(f32 *)(e + 0x2C) = *(f32 *)(bone + 0x70);

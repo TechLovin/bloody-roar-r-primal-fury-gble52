@@ -45,7 +45,7 @@ extern void textPutStringPtr(u32);
 extern s32 roundInit(u8 *, s32);
 s32 roundInit(u8 *arg, s32 b);
 void fightInit(u8 *arg0, s32 arg1);
-s32 fn_8002FD08(s32 *arg0);
+s32 fightCheckRound(s32 *arg0);
 void fn_8002FD90(u32 *arg0, u8 *arg1);
 s32 fightJudge(u8 *arg0);
 s32 fightScoreRound(u32 *arg0, s32 arg1);
@@ -999,7 +999,7 @@ u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
     extern s32 nameEntryDrawHelp(s32, s32);
     extern s32 fn_8002EA94(s32, s32);
     extern s32 howToLoad(s32);
-    extern s32 fn_8005A6E0(s32, s32);
+    extern s32 howToInit(s32, s32);
     extern s32 fn_8005A718(s32, s32);
     extern s32 fn_8005A720(s32, s32);
     extern s32 howToFree(s32, s32);
@@ -1269,7 +1269,7 @@ u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
         break;
     case 61:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = fn_8005A6E0(*a, *b);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = howToInit(*a, *b);
         break;
     case 62:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -1545,7 +1545,7 @@ u32 *scrOpPlayer(void *x, void *y, u32 *p) {
 u32 *scrOpFight(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern void fightInit(s32, s32);
-    extern s32 fn_8002FD08(s32, s32);
+    extern s32 fightCheckRound(s32, s32);
     extern s32 fightEnd(s32, s32);
     extern s32 fightNextRound(s32, s32);
     extern s32 fightJudge(s32, s32);
@@ -1564,7 +1564,7 @@ u32 *scrOpFight(void *a0, u8 *a1, u32 *p) {
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_8002FD08(*a, *b);
+        r = fightCheckRound(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;

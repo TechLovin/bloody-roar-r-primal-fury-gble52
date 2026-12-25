@@ -701,7 +701,7 @@ void HSD_LObjAddCurrent(void *arg0) {
         *pp = HSD_SListAllocAndPrepend(*pp, arg0);
     }
 }
-void fn_8014179C(void *arg0) {
+void lobjAddCurrentAll(void *arg0) {
     LNode14179C *p;
     for (p = arg0; p != 0; p = p->next) {
         HSD_LObjAddCurrent(p);
@@ -812,9 +812,9 @@ void HSD_LObjSetCurrentAll(void *arg0) {
     delete_current_all(NULL);
     HSD_LObjAddCurrent(arg0);
 }
-void fn_80141BF4(void *arg0) {
+void lobjSetCurrentAll(void *arg0) {
     delete_current_all(NULL);
-    fn_8014179C(arg0);
+    lobjAddCurrentAll(arg0);
 }
 void *HSD_LObjGetCurrentByType(u32 arg0) {
     extern LNode141D4C *lbl_801FFEE4;

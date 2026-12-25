@@ -105,7 +105,7 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
     extern void *fightLightSet();
     extern void vecFromLatLong(f32 *out, s32 x, s32 y);
-    extern u8 *fn_8016BC70(s32, s32, s32);
+    extern u8 *psStartGenerator(s32, s32, s32);
     f32 *y;
     f32 *z;
     f32 *dir;
@@ -141,7 +141,7 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
         if (*(u32 *)((u8 *)lbl_801AA188 + 4) & 0x10) {
             st = *(s32 *)(*(u8 **)(arg0 + 0x38) + 0x7F4);
             if (lbl_801AA12C[0x1E] != 0 && (st == 0xC || st == 2 || st == 4)) {
-                t = fn_8016BC70(0, 0, 2);
+                t = psStartGenerator(0, 0, 2);
                 if (t != 0) {
                     scale = (f32 *)(lbl_801A8D78 + 0x460);
                     dirY = &dir[1];
@@ -154,7 +154,7 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
                     *(f32 *)(t + 0x30) = *dir;
                     *(f32 *)(t + 0x34) = *dirY;
                     *(f32 *)(t + 0x38) = *dirZ;
-                    t = fn_8016BC70(0, 0, 3);
+                    t = psStartGenerator(0, 0, 3);
                     *(f32 *)(t + 8) = *scale;
                     *(f32 *)(t + 8) *= 1.2f;
                     *(f32 *)(t + 0x24) = arg1[0];
@@ -165,7 +165,7 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
                     *(f32 *)(t + 0x38) = *dirZ;
                 }
             } else {
-                t = fn_8016BC70(0, 5, 0);
+                t = psStartGenerator(0, 5, 0);
                 if (t != 0) {
                     *(f32 *)(t + 8) = *(f32 *)(lbl_801A8D78 + 0x460);
                     *(f32 *)(t + 0x24) = arg1[0];
@@ -202,7 +202,7 @@ void hitEffectSpark(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
     extern void HSD_LObjSetPosition();
     extern void vecFromLatLong(f32 *out, s32 x, s32 y);
-    extern u8 *fn_8016BC70(s32, s32, s32);
+    extern u8 *psStartGenerator(s32, s32, s32);
     f32 *y;
     f32 *z;
     f32 *dir;
@@ -223,7 +223,7 @@ void hitEffectSpark(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
         }
         taskSendList(0x10, 0x800, 1);
         if (*(u32 *)(self + 0x120) & 0x80000000) {
-            t = fn_8016BC70(0, 5, 8);
+            t = psStartGenerator(0, 5, 8);
             if (t != 0) {
                 *(f32 *)(t + 0x24) = pos[0];
                 *(f32 *)(t + 0x28) = *y;
@@ -543,7 +543,7 @@ void chrTrailParticle(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern u8 lbl_8019BF28[];
     s32 modelGetMappedJointMtx(s32, s32, s32);
     u8 *fxTrailParticleCreate(u8 *, s32, s32, s32);
-    u8 *fn_8016BC70(s32, s32, s32);
+    u8 *psStartGenerator(s32, s32, s32);
     s32 psAddGeneratorAppSRT_begin(u8 *, s32);
     s32 pad[2];
     s16 *e;
@@ -585,7 +585,7 @@ void chrTrailParticle(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         {
             s16 a = e[3];
             if (a != 0) {
-                u8 *q = fn_8016BC70(0, a, e[4]);
+                u8 *q = psStartGenerator(0, a, e[4]);
                 *(u8 **)(r + 0x5C) = q;
                 if (q != NULL) {
                     *(s32 *)(r + 0x60) = psAddGeneratorAppSRT_begin(*(u8 **)(r + 0x5C), 0);

@@ -27,12 +27,12 @@ void __assert(void *a, int b, void *c) {
 void HSD_Panic(void *a, s32 b, void *c) {
     extern void OSReport(const char *, ...);
     extern void OSPanic(void *, s32, void *, ...);
-    extern void fn_8016155C(void);
+    extern void dbgSaveContext(void);
     extern char lbl_801A7C00[];
     extern char lbl_801FBE18[];
     extern void (*lbl_801FFFB8)(const char *, ...);
     if (lbl_801FFFB8 != NULL) {
-        fn_8016155C();
+        dbgSaveContext();
         OSReport(lbl_801A7C00, c, a, b);
         lbl_801FFFB8(lbl_801FBE18);
     }

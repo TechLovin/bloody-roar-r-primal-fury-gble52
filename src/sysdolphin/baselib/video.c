@@ -323,7 +323,7 @@ void HSD_VICopyEFB2XFBPtr(void *arg, s32 b, s32 mode) {
 
 #pragma push
 #pragma dont_inline on
-void fn_80150234(s32 arg0) {
+void viCopyEFB(s32 arg0) {
     u8 *p = lbl_801F9AA0;
     s32 id;
     s32 sp[4];
@@ -375,7 +375,7 @@ static inline void HSD_VIWaitDoneXFB(s32 idx) {
     OSRestoreInterrupts(intr);
 }
 
-void fn_801502DC(void) {
+void viWaitDrawDone(void) {
     s32 idx;
     s32 intr;
 
@@ -407,7 +407,7 @@ s32 fn_80150484(void) {
 
 #pragma push
 #pragma dont_inline off
-void fn_801504D4(void) {
+void viDrawDoneSingle(void) {
     typedef struct { s32 w[22]; } S58;
     u8 *p = lbl_801F9AA0;
     s32 en;

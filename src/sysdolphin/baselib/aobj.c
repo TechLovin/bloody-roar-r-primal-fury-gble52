@@ -25,7 +25,7 @@ typedef struct AnimCtl {
     f32 speed;
     void *handle;
 } AnimCtl;
-extern f32 fn_8013F760(f32, f32);
+extern f32 aobjFmod(f32, f32);
 extern void HSD_FObjStopAnimAll(void *, s32, s32, f32);
 extern void HSD_FObjInterpretAnimAll(void *, s32, s32, f32);
 extern s32 lbl_801FFED4;
@@ -138,7 +138,7 @@ void HSD_AObjInterpretAnim(s32 arg0, void *arg1, s32 arg2) {
             f32 length;
             HSD_FObjStopAnimAll(p->handle, (s32)arg1, arg2, rate);
             length = p->end - p->start;
-            p->cur = p->start + fn_8013F760(p->cur - p->start, length);
+            p->cur = p->start + aobjFmod(p->cur - p->start, length);
             HSD_FObjReqAnimAll(p->handle, p->cur);
         } else {
             p->cur = p->end;
@@ -164,7 +164,7 @@ void HSD_AObjInterpretAnim(s32 arg0, void *arg1, s32 arg2) {
     }
 }
 
-f32 fn_8013F760(f32 x, f32 m) {
+f32 aobjFmod(f32 x, f32 m) {
     s64 i;
     if (__fabsf(m) > __fabsf(x)) {
         return x;

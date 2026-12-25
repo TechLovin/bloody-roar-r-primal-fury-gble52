@@ -13,7 +13,7 @@ void chrSetForm(void *, s32);
 void chrClearThrow(void *);
 void chrClearJpAtk(void *);
 void cmdClear(s16 *);
-void fn_8002A918();
+void fxSendBeastEnd();
 void chrClearSpAtk(u8 *);
 
 #define PF(o, t) (*(t *)(p + (o)))
@@ -174,7 +174,7 @@ void chrEndBeast(u8 *p, s32 a, s32 b) {
                 }
             }
             if (!(a & 1) && (*(u32 *)(p + 0x20) & 0xF)) {
-                fn_8002A918(p, 0);
+                fxSendBeastEnd(p, 0);
             }
             *(s32 *)(p + 0x244) = *(s32 *)(p + 0x240);
             if (!(a & 4)) {

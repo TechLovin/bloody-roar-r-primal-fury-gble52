@@ -76,7 +76,7 @@ extern f64 lbl_80201740;
 extern f64 lbl_80201748;
 extern f32 __float_nan[];
 extern f32 __float_huge[];
-f64 fn_800F06AC(f64 x) {
+f64 powSqrt(f64 x) {
     f64 g;
     f64 zero = lbl_80201738;
     if (x > zero) {

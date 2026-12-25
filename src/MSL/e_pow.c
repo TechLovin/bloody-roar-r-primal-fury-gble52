@@ -42,7 +42,7 @@ static const f64 ivln2_h = 1.44269502162933349609e+00; /* 24b 1/ln2 */
 static const f64 ivln2_l = 1.92596299112661746887e-08; /* 1/ln2 tail */
 
 extern s32 lbl_801FF908;
-f64 fn_800F06AC(f64 x);
+f64 powSqrt(f64 x);
 
 #pragma push
 #pragma ppc_unroll_speculative on
@@ -116,7 +116,7 @@ f64 __ieee754_pow(f64 x, f64 y) {
         }
         if (hy == 0x3FE00000) {
             if (hx >= 0) {
-                return fn_800F06AC(x);
+                return powSqrt(x);
             }
         }
     }

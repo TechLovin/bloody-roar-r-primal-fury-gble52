@@ -272,7 +272,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
     extern void *modelCreate(void *, s32, s32);
     extern Obj77E88 *modelGetChild(s32, s32);
     extern void *GObj_Create(s32, s32, s32);
-    extern void fn_801631CC(void *, u8, s32);
+    extern void gobjSetObj(void *, u8, s32);
     extern void modelSetGObjData(void *, void *);
     extern void modelAddAnim(void *, s32, s32);
     extern s32 fxCreateModels(s32, void *, s32, s32, s32);
@@ -416,7 +416,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
             o->flags &= ~c[1];
             o->gobj = GObj_Create(0x8000, 0x1E, 0);
             link = lbl_80200009;
-            fn_801631CC(o->gobj, link, o->id);
+            gobjSetObj(o->gobj, link, o->id);
             modelSetGObjData(o->gobj, o);
             if (*p54 > 0) {
                 break;
@@ -445,7 +445,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
             o->flags &= ~c[1];
             o->gobj = GObj_Create(0x8000, 0x1E, 0);
             link = lbl_80200009;
-            fn_801631CC(o->gobj, link, o->id);
+            gobjSetObj(o->gobj, link, o->id);
             modelSetGObjData(o->gobj, o);
             modelAddAnim(o, c[2], c[3]);
             if (*p54 > 0) {
@@ -625,9 +625,9 @@ u32 *scrOpParticle(void *arg0, u8 *arg1, u32 *arg2) {
     u32 *scrGetTwoOperands(void *, u8 *, s32 **, void ***, u32 *);
     void *HSD_CObjGetCurrent(void);
     void psInitDataBank(s32, void *, s32, s32, s32);
-    void fn_80165D98(void);
-    void fn_8016A2A4(void);
-    void fn_8016C370(void *);
+    void psKillAllParticles(void);
+    void psKillAllGenerators(void);
+    void psSetCamera(void *);
     s32 *sp18;
     void **sp14;
     s32 r;
@@ -667,8 +667,8 @@ u32 *scrOpParticle(void *arg0, u8 *arg1, u32 *arg2) {
         psInitDataBank(*(u16 *)((u8 *)o + 2), o, q[1], q[2], 0);
         break;
     case 3:
-        fn_80165D98();
-        fn_8016A2A4();
+        psKillAllParticles();
+        psKillAllGenerators();
         arg2++;
         break;
     case 4:
@@ -677,9 +677,9 @@ u32 *scrOpParticle(void *arg0, u8 *arg1, u32 *arg2) {
             memcpy(o, HSD_CObjGetCurrent(), 0x8C);
             memset(o, 0, 8);
             *(s32 *)((u8 *)o + 0x84) = 0;
-            fn_8016C370(o);
+            psSetCamera(o);
         } else {
-            fn_8016C370(0);
+            psSetCamera(0);
         }
         arg2 += 2;
         break;

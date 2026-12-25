@@ -36,7 +36,7 @@ void romFontLoad(s32 arg0);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
 void sysInitOS(void);
-void fn_800066A8(void);
+void mainReset(void);
 void sysHeapInit(s32 arg0);
 void mathInitTables(void);
 extern s16 lbl_801AA188[];
@@ -195,7 +195,7 @@ void main(void) {
             break;
         }
     }
-    fn_800066A8();
+    mainReset();
     exit(0);
 }
 

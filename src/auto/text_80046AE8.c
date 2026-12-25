@@ -78,7 +78,7 @@ void colSetFree(u8 *arg0, u8 *arg1);
 void colSetEnable(s32 a0, s32 arg1);
 f32 colFindGround(char *arg0, Node17 *arg1, f32 lim);
 void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3);
-void fn_8001B594(char *arg0, int arg1);
+void modelEnableJointShadow(char *arg0, int arg1);
 extern s16 lbl_801AA12C[];
 extern s32 taskSendAll(s32);
 extern void *stageGetCenterMtx(void);
@@ -90,7 +90,7 @@ extern s32 camGetAngleY();
 extern s32 camGetCObj();
 s32 camGetCObj();
 s32 camGetAngleY(s32 unused);
-f32 fn_80046994(void *arg0, s32 arg1);
+f32 stageGetFighterDepth(void *arg0, s32 arg1);
 void stageInit(s32 *p) {
     s32 pad[4];
     p[0] = 0;
@@ -183,9 +183,9 @@ static inline void set80046D0C(f32 *v, f32 x, f32 y, f32 z) {
 
 static inline void release80046D0C(char *p, Entry46D0C *e) {
     if (e->flags & 0x20) {
-        if (e->idC >= 0) fn_8001B594(p, e->idC);
-        if (e->idE >= 0) fn_8001B594(p, e->idE);
-        if (e->id10 >= 0) fn_8001B594(p, e->id10);
+        if (e->idC >= 0) modelEnableJointShadow(p, e->idC);
+        if (e->idE >= 0) modelEnableJointShadow(p, e->idE);
+        if (e->id10 >= 0) modelEnableJointShadow(p, e->id10);
     }
 }
 
@@ -667,7 +667,7 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
             *(s32 *)(o + 0x58) -= 1;
         }
     }
-    lbl_801FF550 = fn_80046994(*(void **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x30), arg1);
+    lbl_801FF550 = stageGetFighterDepth(*(void **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x30), arg1);
     for (i = 0; i < ar->count; i++) {
         ArE *e = &ar->ents[i];
         Sub17 *f = &((Sub17 *)ar->t4C->p3C)[i];

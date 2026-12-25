@@ -8,7 +8,7 @@ extern f32 lbl_80201CC4;
 extern f32 lbl_80201CC8;
 extern f32 lbl_80201CCC;
 extern f32 lbl_80201CD0;
-f32 fn_8014E7E8(f32 d);
+f32 dispSqrtf(f32 d);
 typedef struct SplineVec {
     f32 x;
     f32 y;
@@ -25,7 +25,7 @@ typedef struct SplineData {
     f32 (*coef)[5];
 } SplineData;
 extern f32 splGetHelmite(f32, f32, f32, f32, f32, f32);
-f32 fn_8014E7E8(f32 d);
+f32 dispSqrtf(f32 d);
 f32 splGetHelmite(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5) {
     f32 a = farg0 * farg0;
     f32 b = farg1 * farg1;
@@ -141,7 +141,7 @@ static f32 splineSpeed80152800(f32 *p, f32 t) {
     if (v < 0.0f && v > -0.001f) {
         v = 0.0f;
     }
-    return fn_8014E7E8(v);
+    return dispSqrtf(v);
 }
 
 static f32 splineLength80152800(f32 *p, f32 a, f32 b) {

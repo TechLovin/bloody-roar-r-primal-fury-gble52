@@ -81,7 +81,7 @@ void GObj_SetupGXLink(N164 *n, s32 val, u8 idx, u8 prio) {
     }
     GObj_GXReorder(n);
 }
-void fn_80162990(N8016 *arg0, s32 arg1, u8 arg2, u8 arg3) {
+void gobjSetupGXLinkFirst(N8016 *arg0, s32 arg1, u8 arg2, u8 arg3) {
     extern void GObj_GXReorder(void *, s32);
     extern void __assert(void *, int, void *);
     extern u8 lbl_801FFFC8;
@@ -95,7 +95,7 @@ void fn_80162990(N8016 *arg0, s32 arg1, u8 arg2, u8 arg3) {
     arg0->b5 = arg3;
     GObj_GXReorder(arg0, (s32)GObj_FindGXLinkSorted(arg0));
 }
-void fn_80162A64(N8016 *arg0, s32 arg1, N8016 *arg2) {
+void gobjSetupGXLinkAfter(N8016 *arg0, s32 arg1, N8016 *arg2) {
     extern void GObj_GXReorder(void *, s32);
     u8 t3, t5;
     t5 = arg2->b5;
@@ -105,7 +105,7 @@ void fn_80162A64(N8016 *arg0, s32 arg1, N8016 *arg2) {
     arg0->b5 = t5;
     GObj_GXReorder(arg0, (s32)arg2);
 }
-void fn_80162A9C(N8016 *arg0, s32 arg1, N8016 *arg2) {
+void gobjSetupGXLinkBefore(N8016 *arg0, s32 arg1, N8016 *arg2) {
     extern void GObj_GXReorder(void *, s32);
     u8 t3, t5;
     t5 = arg2->b5;
@@ -137,7 +137,7 @@ void GObj_SetupGXLinkMaxSorted(N8016 *arg0, s32 arg1, u8 arg2) {
     arg0->b5 = arg2;
     GObj_GXReorder(arg0, (s32)GObj_FindGXLinkSorted(arg0));
 }
-void fn_80162BBC(N8016 *arg0, s32 arg1, N8016 *arg2) {
+void gobjSetupGXLinkMaxAfter(N8016 *arg0, s32 arg1, N8016 *arg2) {
     extern void GObj_GXReorder(void *, s32);
     extern u8 lbl_801FFFC8;
     u8 lvl = (&lbl_801FFFC8)[1];
@@ -147,7 +147,7 @@ void fn_80162BBC(N8016 *arg0, s32 arg1, N8016 *arg2) {
     arg0->b5 = t5;
     GObj_GXReorder(arg0, (s32)arg2);
 }
-void fn_80162BFC(N8016 *arg0, s32 arg1, N8016 *arg2) {
+void gobjSetupGXLinkMaxBefore(N8016 *arg0, s32 arg1, N8016 *arg2) {
     extern void GObj_GXReorder(void *, s32);
     extern u8 lbl_801FFFC8;
     u8 lvl = (&lbl_801FFFC8)[1];
@@ -157,7 +157,7 @@ void fn_80162BFC(N8016 *arg0, s32 arg1, N8016 *arg2) {
     arg0->b5 = t5;
     GObj_GXReorder(arg0, (s32)arg2->next);
 }
-void fn_80162C3C(N8016 *arg0) {
+void gobjRemoveGXLink(N8016 *arg0) {
     extern u8 *lbl_801FFFE0;
     extern char lbl_801A7CA0[];
     extern char lbl_801A7CDC[];
@@ -186,20 +186,20 @@ static inline N8016 *GObj_FindGXLinkLast(N8016 *arg0) {
     }
     return n;
 }
-void fn_80162CF8(N164 *n, u8 idx, u8 prio) {
+void gobjMoveGXLink(N164 *n, u8 idx, u8 prio) {
     extern struct { u8 a; u8 b; } lbl_801FFFC8;
     extern N164 **lbl_801FFFE0;
     extern char lbl_801A7CA0[];
     extern char lbl_801A7CB0[];
     extern void __assert(void *, int, void *);
     extern void GObj_GXReorder(N164 *);
-    extern void fn_80162C3C();
+    extern void gobjRemoveGXLink();
     N164 *p;
     s32 pad[2];
     if (idx > lbl_801FFFC8.b) {
         __assert(lbl_801A7CA0, 0x1F7, lbl_801A7CB0);
     }
-    fn_80162C3C(n);
+    gobjRemoveGXLink(n);
     n->idx = idx;
     n->prio = prio;
     p = lbl_801FFFE0[n->idx];
@@ -208,9 +208,9 @@ void fn_80162CF8(N164 *n, u8 idx, u8 prio) {
     }
     GObj_GXReorder(n);
 }
-void fn_80162DAC(N8016 *arg0, u8 arg1, u8 arg2) {
+void gobjMoveGXLinkFirst(N8016 *arg0, u8 arg1, u8 arg2) {
     extern void GObj_GXReorder(void *, s32);
-    extern void fn_80162C3C(void *);
+    extern void gobjRemoveGXLink(void *);
     extern void __assert(void *, int, void *);
     extern u8 lbl_801FFFC8;
     extern u8 *lbl_801FFFE0;
@@ -220,89 +220,89 @@ void fn_80162DAC(N8016 *arg0, u8 arg1, u8 arg2) {
     if (arg1 > (&lbl_801FFFC8)[1]) {
         __assert(lbl_801A7CA0, 0x217, lbl_801A7CB0);
     }
-    fn_80162C3C(arg0);
+    gobjRemoveGXLink(arg0);
     arg0->b3 = arg1;
     arg0->b5 = arg2;
     n = GObj_FindGXLinkLast(arg0);
     GObj_GXReorder(arg0, (s32)(n != NULL ? n->next : ((N8016 **)lbl_801FFFE0)[arg0->b3]));
 }
-void fn_80162E78(u8 *arg0, u8 *arg1) {
-    extern int fn_80162C3C();
+void gobjMoveGXLinkAfter(u8 *arg0, u8 *arg1) {
+    extern int gobjRemoveGXLink();
     extern int GObj_GXReorder();
     u8 b;
     u8 a;
     u8 pad[16];
     a = arg1[5];
     b = arg1[3];
-    fn_80162C3C(arg0, arg1);
+    gobjRemoveGXLink(arg0, arg1);
     arg0[3] = b;
     arg0[5] = a;
     GObj_GXReorder(arg0, arg1);
 }
-void fn_80162EDC(N8016 *arg0, N8016 *arg1) {
+void gobjMoveGXLinkBefore(N8016 *arg0, N8016 *arg1) {
     extern void GObj_GXReorder(void *, s32);
-    extern void fn_80162C3C(void *);
+    extern void gobjRemoveGXLink(void *);
     u8 b, a;
     s32 pad[4];
     a = arg1->b5;
     b = arg1->b3;
-    fn_80162C3C(arg0);
+    gobjRemoveGXLink(arg0);
     arg0->b3 = b;
     arg0->b5 = a;
     GObj_GXReorder(arg0, (s32)arg1->next);
 }
-void fn_80162F40(N8016 *arg0, u8 arg1) {
+void gobjMoveGXLinkMax(N8016 *arg0, u8 arg1) {
     extern void GObj_GXReorder(void *, s32);
-    extern void fn_80162C3C(void *, u8);
+    extern void gobjRemoveGXLink(void *, u8);
     extern u8 lbl_801FFFC8;
     extern u8 *lbl_801FFFE0;
     N8016 *n;
     s32 pad[2];
     u8 b = (&lbl_801FFFC8)[1] + 1;
-    fn_80162C3C(arg0, arg1);
+    gobjRemoveGXLink(arg0, arg1);
     arg0->b3 = b;
     arg0->b5 = arg1;
     for (n = *(N8016 **)(lbl_801FFFE0 + arg0->b3 * 4); n != NULL && n->b5 > arg0->b5; n = n->next) {
     }
     GObj_GXReorder(arg0, (s32)n);
 }
-void fn_80162FCC(N8016 *arg0, u8 arg1) {
+void gobjMoveGXLinkMaxFirst(N8016 *arg0, u8 arg1) {
     extern void GObj_GXReorder(void *, s32);
-    extern void fn_80162C3C(void *);
+    extern void gobjRemoveGXLink(void *);
     extern u8 lbl_801FFFC8;
     extern u8 *lbl_801FFFE0;
     N8016 *n;
     u8 lvl = (&lbl_801FFFC8)[1] + 1;
-    fn_80162C3C(arg0);
+    gobjRemoveGXLink(arg0);
     arg0->b3 = lvl;
     arg0->b5 = arg1;
     n = GObj_FindGXLinkLast(arg0);
     GObj_GXReorder(arg0, (s32)(n != NULL ? n->next : ((N8016 **)lbl_801FFFE0)[arg0->b3]));
 }
-void fn_80163070(u8 *arg0, u8 *arg1) {
+void gobjMoveGXLinkMaxAfter(u8 *arg0, u8 *arg1) {
     extern M2C_UNK lbl_801FFFC8;
-    extern int fn_80162C3C();
+    extern int gobjRemoveGXLink();
     extern int GObj_GXReorder();
     s8 b;
     u8 a;
     u8 pad[16];
     a = arg1[5];
     b = M2C_FIELD(&lbl_801FFFC8, u8 *, 1) + 1;
-    fn_80162C3C(arg0, M2C_FIELD(&lbl_801FFFC8, u8 *, 1));
+    gobjRemoveGXLink(arg0, M2C_FIELD(&lbl_801FFFC8, u8 *, 1));
     arg0[3] = b;
     arg0[5] = a;
     GObj_GXReorder(arg0, arg1);
 }
-void fn_801630DC(u8 *arg0, u8 *arg1) {
+void gobjMoveGXLinkMaxBefore(u8 *arg0, u8 *arg1) {
     extern M2C_UNK lbl_801FFFC8;
-    extern int fn_80162C3C();
+    extern int gobjRemoveGXLink();
     extern int GObj_GXReorder();
     s8 b;
     u8 a;
     u8 pad[16];
     a = arg1[5];
     b = M2C_FIELD(&lbl_801FFFC8, u8 *, 1) + 1;
-    fn_80162C3C(arg0, M2C_FIELD(&lbl_801FFFC8, u8 *, 1));
+    gobjRemoveGXLink(arg0, M2C_FIELD(&lbl_801FFFC8, u8 *, 1));
     arg0[3] = b;
     arg0[5] = a;
     GObj_GXReorder(arg0, *(s32 *)(arg1 + 0x14));

@@ -15,7 +15,7 @@ typedef struct BndB { u8 p0[0x154]; f32 f154; } BndB;
 typedef struct BndD { u8 p0[0x28]; f32 *f28; } BndD;
 typedef struct BndC { u8 p0[0x20]; u8 *f20; u8 p24[0x64]; BndD *f88; u8 p8c[4]; f32 *f90; } BndC;
 extern s32 GObj_Create(s32, s32, s32);
-extern void fn_801631CC(s32, s32, s32);
+extern void gobjSetObj(s32, s32, s32);
 extern char lbl_801A8760[];
 extern int heapAlloc();
 s32 *taskCreate(s32, void *, s32);
@@ -42,27 +42,27 @@ void parInit(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 lbl_801FF828;
     extern s32 *lbl_801FF82C;
     extern char lbl_8019A860[];
-    M2C_UNK fn_8016553C();
-    M2C_UNK fn_80169FE4(s32);
+    M2C_UNK psInit();
+    M2C_UNK psInitGenerators(s32);
     M2C_UNK psInitAppSRT(s32, s32);
-    M2C_UNK fn_80166184(void *);
+    M2C_UNK psSetCallbackTable(void *);
     M2C_UNK HSD_JObjSetSPtclCallback(void *);
     M2C_UNK HSD_JObjSetDPtclCallback(void *);
-    M2C_UNK fn_8014D934(void *);
-    M2C_UNK fn_8016C2C8();
-    M2C_UNK fn_8016BBD8();
-    M2C_UNK fn_80165EF0();
+    M2C_UNK jobjSetPtclTargetCallback(void *);
+    M2C_UNK psStartGeneratorJObjDelayed();
+    M2C_UNK psStartGeneratorJObj();
+    M2C_UNK psSetTargetJObj();
     M2C_UNK parTask();
     void *taskCreate(s32, void *, s32);
     void *memset(void *, s32, u32);
     lbl_801FF828 = 1;
-    fn_8016553C();
-    fn_80169FE4(arg1);
+    psInit();
+    psInitGenerators(arg1);
     psInitAppSRT(arg2, 0xA4);
-    fn_80166184(lbl_8019A860);
-    HSD_JObjSetSPtclCallback(fn_8016C2C8);
-    HSD_JObjSetDPtclCallback(fn_8016BBD8);
-    fn_8014D934(fn_80165EF0);
+    psSetCallbackTable(lbl_8019A860);
+    HSD_JObjSetSPtclCallback(psStartGeneratorJObjDelayed);
+    HSD_JObjSetDPtclCallback(psStartGeneratorJObj);
+    jobjSetPtclTargetCallback(psSetTargetJObj);
     lbl_801FF82C = taskCreate(0x10, parTask, 0x14);
     memset(lbl_801FF82C, 0, 0x14);
     lbl_801FF82C[0] = 1;
@@ -82,21 +82,21 @@ void parDraw(char *arg0) {
 void parExit(void) {
     extern s32 lbl_801FF82C;
     M2C_UNK parTaskFree(s32);
-    M2C_UNK fn_80165D98();
-    M2C_UNK fn_8016A2A4();
-    M2C_UNK fn_8016569C();
-    M2C_UNK fn_8016A07C();
-    M2C_UNK fn_801705B0();
+    M2C_UNK psKillAllParticles();
+    M2C_UNK psKillAllGenerators();
+    M2C_UNK psExit();
+    M2C_UNK psFreeGenerators();
+    M2C_UNK psFreeAppSRT();
     parTaskFree(lbl_801FF82C);
-    fn_80165D98();
-    fn_8016A2A4();
-    fn_8016569C();
-    fn_8016A07C();
-    fn_801705B0();
+    psKillAllParticles();
+    psKillAllGenerators();
+    psExit();
+    psFreeGenerators();
+    psFreeAppSRT();
 }
 
 extern void *lbl_801FCDC8[16];
-void fn_80165CC0();
+void psKillParticle();
 void parKillRange(u32 lo, u32 hi) {
     void *next;
     void *n;
@@ -107,7 +107,7 @@ void parKillRange(u32 lo, u32 hi) {
             u8 k = *(u8 *)((u8 *)n + 8);
             next = *(void **)n;
             if (k >= lo && k <= hi) {
-                fn_80165CC0();
+                psKillParticle();
             }
             n = next;
         }
@@ -133,8 +133,8 @@ s32 parTask(St588 *arg0, u32 arg1) {
         if (lbl_801AA1F8[0] != 0) {
             return 0;
         }
-        fn_80169EEC(0);
-        fn_8016B984(0);
+        psRunParticles(0);
+        psRunGenerators(0);
         break;
     case 0xF0:
     case 0xF1:
@@ -146,8 +146,8 @@ s32 parTask(St588 *arg0, u32 arg1) {
 
 extern void *lbl_801FCDC8[];
 extern void *lbl_8020007C;
-extern void fn_80165CC0();
-extern void fn_8016A200();
+extern void psKillParticle();
+extern void psKillGenerator();
 extern void parTaskFree(void);
 void parKillGame(void) {
     void *next;
@@ -159,14 +159,14 @@ void parKillGame(void) {
         for (n = lbl_801FCDC8[i]; n != NULL; n = next) {
             next = *(void **)n;
             if (*((u8 *)n + 8) < 0x1C) {
-                fn_80165CC0(n);
+                psKillParticle(n);
             }
         }
     }
     for (gen = lbl_8020007C; gen != NULL; gen = nextGen) {
         nextGen = *(void **)gen;
         if (*((u8 *)gen + 0x18) < 0x1C) {
-            fn_8016A200(gen);
+            psKillGenerator(gen);
         }
     }
 }
@@ -361,7 +361,7 @@ void fxCamCreate(void) {
     s32 n;
     void *GObj_Create(s32, s32, s32);
     s32 HSD_CObjLoadDesc(void *);
-    M2C_UNK fn_801631CC(void *, u8, s32);
+    M2C_UNK gobjSetObj(void *, u8, s32);
     M2C_UNK GObj_SetupGXLinkMax(void *, void *, s32);
     M2C_UNK fxCamGXProc();
     M2C_UNK fxCamFree();
@@ -370,7 +370,7 @@ void fxCamCreate(void) {
     void *memset(void *, s32, u32);
     a = GObj_Create(0xA06E, 0xA, 0);
     n = HSD_CObjLoadDesc(lbl_8019A8F0);
-    fn_801631CC(a, lbl_8020000B, n);
+    gobjSetObj(a, lbl_8020000B, n);
     GObj_SetupGXLinkMax(a, fxCamGXProc, 0xE);
     a[9] = 0;
     a[8] = 0x1000;
@@ -385,14 +385,14 @@ void fxCamGXProc(void *arg0) {
     M2C_UNK HSD_StateInvalidate(M2C_UNK);
     s32 HSD_CObjSetCurrent(s32);
     M2C_UNK HSD_CObjEndCurrent();
-    M2C_UNK fn_8016351C(void *, M2C_UNK);
+    M2C_UNK gobjRunGXLinks(void *, M2C_UNK);
     s32 temp_r31;
     s32 pad[2];
 
     temp_r31 = M2C_FIELD(arg0, s32 *, 0x28);
     HSD_StateInvalidate(-1);
     if (HSD_CObjSetCurrent(temp_r31) != 0) {
-        fn_8016351C(arg0, 7);
+        gobjRunGXLinks(arg0, 7);
         HSD_CObjEndCurrent();
     }
 }

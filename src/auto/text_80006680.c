@@ -56,7 +56,7 @@ void sysInitOS(void) {
     DVDInit();
 }
 
-void fn_800066A8(void) {
+void mainReset(void) {
     M2C_UNK sysReset();
     sysReset();
 }

@@ -93,7 +93,7 @@ extern void lightGXProc(void *, u32);
 extern s32 lightLoad(void *, s32, s32);
 extern s32 HSD_LObjLoadDesc(void *);
 extern s32 GObj_Create(s32, s32, s32);
-extern void fn_801631CC(s32, s32, s32);
+extern void gobjSetObj(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern s32 txgLoad(s32, s32);
 extern u32 lbl_801A8C34[];
@@ -1569,7 +1569,7 @@ s32 selectDrawHelp(s32 *arg0) {
 void selectCamCreate(void) {
     extern void *GObj_Create(s32, s32, s32);
     extern void GObj_SetupGXLinkMax(void *, void *, s32);
-    extern void fn_801631CC(s32 *, u8, s32);
+    extern void gobjSetObj(s32 *, u8, s32);
     extern u8 lbl_8020000B;
     extern f32 lbl_802009E8;
     extern f32 lbl_802009EC;
@@ -1615,7 +1615,7 @@ void selectCamCreate(void) {
     {
         s32 oo = o;
         u8 b = lbl_8020000B;
-        fn_801631CC(q, b, oo);
+        gobjSetObj(q, b, oo);
     }
     GObj_SetupGXLinkMax(q, camGXProc, 0xA);
     q[9] = 0x40100401;
@@ -1624,8 +1624,8 @@ void selectCamCreate(void) {
 
 void selectCamFree(void) {
     M2C_UNK HSD_GObjFree();
-    u32 fn_8016317C(M2C_UNK);
-    if (fn_8016317C(0) != 0U) {
+    u32 gobjFind(M2C_UNK);
+    if (gobjFind(0) != 0U) {
         HSD_GObjFree();
     }
 }
@@ -1642,13 +1642,13 @@ void selectLightCreate(void *arg0) {
             r = lightLoad(arg0, i, 0);
             if (r == 0) break;
             h = GObj_Create(0x6000, 10, 0x80);
-            fn_801631CC(h, lbl_8020000A, r);
+            gobjSetObj(h, lbl_8020000A, r);
             GObj_SetupGXLink(h, (void *)lightGXProc, 0, 0x80);
         }
     } else {
         h2 = GObj_Create(0x6000, 10, 0x80);
         s = HSD_LObjLoadDesc(lbl_80180AFC);
-        fn_801631CC(h2, lbl_8020000A, s);
+        gobjSetObj(h2, lbl_8020000A, s);
         GObj_SetupGXLink(h2, (void *)lightGXProc, 0, 0x80);
     }
 }
@@ -3410,7 +3410,7 @@ s32 howToLoad(void) {
     return 0;
 }
 
-s32 fn_8005A6E0(void *arg0) {
+s32 howToInit(void *arg0) {
     M2C_UNK fn_8005A768();
     M2C_FIELD(arg0, s32 *, 0) = 0;
     M2C_FIELD(arg0, s32 *, 4) = 0;

@@ -89,11 +89,11 @@ s32 dbgPrintf(const char *fmt, ...);
 void padUpdate(void);
 void padRumbleStopAll(void);
 extern void hsdDumpClassStat(int, int, int);
-extern void fn_80153EC8(void *, void *);
-extern void fn_80153EF8(void);
-extern void fn_80153F2C(void);
-extern void fn_80153F68(void);
-extern void fn_80153F94(void);
+extern void objHeapGetInfo(void *, void *);
+extern void objAllocGetTotal(void);
+extern void objHeapGetFree(void);
+extern void objAllocGetUsed(void);
+extern void objAllocGetFree(void);
 extern void HSD_ObjDumpStat(void);
 extern void dbgReportMemory(void);
 extern void aramFileReport(s32);
@@ -116,11 +116,11 @@ void dbgReportStats(s32 arg0) {
     }
     if (var_r30 != 0) {
         hsdDumpClassStat(0, 1, 1);
-        fn_80153EC8(sp10, spC);
-        fn_80153EF8();
-        fn_80153F2C();
-        fn_80153F68();
-        fn_80153F94();
+        objHeapGetInfo(sp10, spC);
+        objAllocGetTotal();
+        objHeapGetFree();
+        objAllocGetUsed();
+        objAllocGetFree();
         if (lbl_801FC2E0 == NULL) {
             __assert(p + 0x78, 0xCD, &lbl_801FD8B8);
         }
@@ -201,7 +201,7 @@ void *dbgInitMemGraph(void) {
     extern s32 lbl_801FD8AC;
     extern s32 lbl_801FD8B0;
     extern s32 lbl_801FD8B4;
-    extern u32 *fn_8014F5F4();
+    extern u32 *hsdGetMemReport();
     extern void HSD_GetHeap();
     extern u32 OSCheckHeap();
     Col8B380 sp8;
@@ -217,7 +217,7 @@ void *dbgInitMemGraph(void) {
     if (lbl_801AA188[0] <= 1) {
         return 0;
     }
-    mem = fn_8014F5F4();
+    mem = hsdGetMemReport();
     HSD_GetHeap();
     osHeapFree = OSCheckHeap();
     total = (u32)(mem[0] + 0xFFFFF) >> 20;
@@ -268,7 +268,7 @@ void *dbgInitMemGraph(void) {
 void dbgPrintMemory(void) {
     extern char lbl_8017B8B8[];
     extern s32 __OSCurrHeap;
-    extern u32 *fn_8014F5F4(void);
+    extern u32 *hsdGetMemReport(void);
     extern void HSD_GetHeap(void);
     extern u32 OSCheckHeap(void);
     extern s32 OSAllocFromHeap(s32, s32);
@@ -281,7 +281,7 @@ void dbgPrintMemory(void) {
     s32 blk;
     u32 v;
     if (lbl_801AA188[0] > 1) {
-        p = fn_8014F5F4();
+        p = hsdGetMemReport();
         HSD_GetHeap();
         total = OSCheckHeap();
         v = p[0] >> 10;
@@ -321,14 +321,14 @@ void dbgPrintMemory(void) {
 #define HEAP_REPORT (void)
 
 void dbgReportMemory(void) {
-    extern u32 *fn_8014F5F4(void);
+    extern u32 *hsdGetMemReport(void);
     extern void HSD_GetHeap(void);
     extern u32 OSCheckHeap(void);
     extern s32 osHeapGetCount(void);
     u32 *p;
     u32 total;
     if (lbl_801AA188[0] > 1) {
-        p = fn_8014F5F4();
+        p = hsdGetMemReport();
         HSD_GetHeap();
         total = OSCheckHeap();
         HEAP_REPORT(p[0] >> 10);

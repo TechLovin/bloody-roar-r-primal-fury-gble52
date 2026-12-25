@@ -6,7 +6,7 @@ extern f32 lbl_80200018, lbl_8020001C, lbl_80200020;
 extern f32 lbl_80200024, lbl_80200028, lbl_8020002C;
 extern s32 lbl_80200030, lbl_80200034, lbl_80200038;
 extern f32 lbl_8020003C, lbl_80200040, lbl_80200044;
-void fn_80164C90(void) {
+void perfUpdateMax(void) {
     lbl_80200018 = lbl_801A7090[0];
     lbl_8020001C = lbl_801A7090[1];
     lbl_80200020 = lbl_801A7090[2];
@@ -33,7 +33,7 @@ void fn_80164C90(void) {
     }
 }
 
-void fn_80164D64(s32 arg0, s32 arg1, s32 arg2) {
+void perfSetGraph(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 lbl_801FF3F0;
     extern s32 lbl_801FF3F4;
     extern s32 lbl_80200048;
@@ -50,7 +50,7 @@ void fn_80164D64(s32 arg0, s32 arg1, s32 arg2) {
 typedef struct StatColor { u8 r, g, b, a; } StatColor;
 typedef struct StatBar { s32 cnt; StatColor col; } StatBar;
 typedef struct StatKey { f32 t; StatColor col; } StatKey;
-/* Display list node read by fn_801648A8: type 0 = text, 1 = bars, 2 = keys */
+/* Display list node read by perfGraphDraw: type 0 = text, 1 = bars, 2 = keys */
 typedef struct StatNode {
     struct StatNode *next;
     s32 type;
@@ -63,7 +63,7 @@ typedef struct StatNode {
 
 StatNode lbl_801FC348[6];
 
-void *fn_80164D98(void) {
+void *perfGetGraph(void) {
     extern char lbl_801A8038[];
     extern char lbl_801A8090[];
     extern s32 lbl_801FF3F0, lbl_801FF3F4;

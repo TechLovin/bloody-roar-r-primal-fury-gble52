@@ -367,7 +367,7 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
     extern void chrSyncMotionToEnemy(void *, s32);
     extern void chrSetReversalDelay(void *, s32);
     extern void chrSetReversalTime(void *, s32);
-    extern void fn_8002A8E4(void *);
+    extern void fxSendClear(void *);
     extern void chrSetRate(void *, s32);
     extern s32 taskSendAll(s32);
     extern void primAddDisc(f32 *, u32 *, f32 *, u8, u32, s32, u16, f32, f32);
@@ -481,7 +481,7 @@ u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
     }
     case 16:
         p = scrGetOperand(owner, thread, &obj, p);
-        fn_8002A8E4(*obj);
+        fxSendClear(*obj);
         break;
     case 17: {
         f32 pos[4];

@@ -60,7 +60,7 @@ s32 TObjLoad(Dst80139EC4 *, Src80139EC4 *);
 void **HSD_TObjLoadDesc(void **arg0);
 s32 HSD_TlutLoadDesc(void *arg0);
 s32 HSD_TObjTevLoadDesc(void *arg0);
-void fn_8014F6B4(s32 arg0);
+void hsdInvalidateCache(s32 arg0);
 void MakeTextureMtx(S8013A1FC *p);
 void TObjMakeTExp(char *, int, int, int *, int *, int);
 void TObjRelease(void *);
@@ -301,7 +301,7 @@ s32 TObjLoad(Dst80139EC4 *arg0, Src80139EC4 *arg1) {
     arg0->f4C |= 0x80000000;
     arg0->f70 = 0xFF;
     arg0->fA8 = HSD_TObjTevLoadDesc((void *)arg1->f58);
-    fn_8014F6B4(2);
+    hsdInvalidateCache(2);
     return 0;
 }
 
