@@ -14,19 +14,19 @@ extern s16 lbl_801AA188[];
 void heapFree();
 s32 dbgPrintf(const char *fmt, ...);
 extern void heapFree(void *, s32);
-void fn_80010494(u32 arg0);
-extern void fn_80010494(u32);
+void modelFreeTree(u32 arg0);
+extern void modelFreeTree(u32);
 extern void fn_80016B90(u32 *p);
 void fn_8001695C(void *arg0);
 void fn_80016B90(u32 *p);
-void fn_80017030(u8 *arg0, u8 *arg1);
+void colSetFree(u8 *arg0, u8 *arg1);
 void fn_8001D284(char *arg0, s32 unused);
 void fn_8001D2C8(char *arg0, s32 unused);
 void fn_8001D364(char *arg0, s32 unused);
 void fn_8001D3EC(u8 *arg0, s32 arg1);
 void fn_8001D684(void *arg0);
 extern s16 lbl_801AA188[];
-void fn_80022CF8(u8 *arg0, s32 unused);
+void cmdDebugPrint(u8 *arg0, s32 unused);
 void fn_80022EEC(void *arg0, s32 unused);
 s32 fn_80023E8C(s32 arg0);
 void fn_8002FC40(s32 *arg0, s32 unused);
@@ -79,7 +79,7 @@ void fn_8003D61C(void *arg0) {
         fn_80041C5C(arg0, 0);
         break;
     case 6:
-        fn_80022CF8(arg0, 0);
+        cmdDebugPrint(arg0, 0);
         break;
     case 7:
         fn_8001D3EC(arg0, 0);
@@ -128,7 +128,7 @@ void fn_8003D8A4(D8A4_Work *obj) {
     extern char lbl_801AA480[];
     void heapFree(void *, void *);
     void fn_800BBA1C(u8 *);
-    void fn_80010494(u32);
+    void modelFreeTree(u32);
     int i;
     if (obj->parts[0].unk0 == obj->parts[3].unk0) {
         obj->parts[3].unk0 = 0;
@@ -140,24 +140,24 @@ void fn_8003D8A4(D8A4_Work *obj) {
     for (i = 0; i < 4; i++) {
         if (obj->parts[i].unk0 != 0) {
             fn_800BBA1C((u8 *)obj->parts[i].unk0);
-            fn_80010494(obj->parts[i].unk0);
+            modelFreeTree(obj->parts[i].unk0);
         }
         if (obj->parts[i].unk8 != 0) {
             heapFree(lbl_801A8760, obj->parts[i].unk8);
         }
         if (obj->parts[i].unkC != 0) {
-            fn_80017030(obj->parts[i].unkC, (u8 *)&((D8A4_List *)lbl_801AA480)[2]);
+            colSetFree(obj->parts[i].unkC, (u8 *)&((D8A4_List *)lbl_801AA480)[2]);
         }
         if (obj->parts[i].unk10 != 0) {
-            fn_80017030(obj->parts[i].unk10, (u8 *)&((D8A4_List *)lbl_801AA480)[2]);
+            colSetFree(obj->parts[i].unk10, (u8 *)&((D8A4_List *)lbl_801AA480)[2]);
         }
         if (obj->parts[i].unk14 != 0) {
-            fn_80017030(obj->parts[i].unk14, (u8 *)&((D8A4_List *)lbl_801AA480)[0]);
+            colSetFree(obj->parts[i].unk14, (u8 *)&((D8A4_List *)lbl_801AA480)[0]);
         }
     }
     fn_80034204(obj);
     if (obj->unk148 != 0) {
-        fn_80017030(obj->unk148, (u8 *)&((D8A4_List *)lbl_801AA480)[2]);
+        colSetFree(obj->unk148, (u8 *)&((D8A4_List *)lbl_801AA480)[2]);
     }
     if (obj->unk2C != 0) {
         obj->unk2C->unk28 = 0;

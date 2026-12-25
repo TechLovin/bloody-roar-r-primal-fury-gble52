@@ -10,7 +10,7 @@ typedef struct { char pad[0x38]; Fn48764Ent *ents; } Fn48764Ctx;
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
-void fn_80006CBC(f32 *out, s32 x, s32 y, f32 scale);
+void vecFromAnglesScaled(f32 *out, s32 x, s32 y, f32 scale);
 void fn_80027FCC(void *arg0, void *arg1, f32 *arg2);
 void fn_80028448(u8 *arg0, s32 arg1, f32 *arg2);
 void fn_800288C4(u8 *arg0, void *arg1, u32 *arg2);
@@ -40,10 +40,10 @@ void fn_80042914(s32 arg0);
 void fn_80045430(void *arg0, s32 arg1);
 void fn_80045464(s32 *p, s32 arg1);
 void fn_80045AB4(char *p, char *q);
-extern s32 fn_80046868();
+extern s32 camGetCObj();
 void fn_80045BDC(u8 *arg0);
 void fn_80045ED8(void *out, char *a, s32 ia, s32 ib, s32 flag);
-s32 fn_80046868();
+s32 camGetCObj();
 void fn_80046AE8(s32 *p);
 void fn_80046BA8(u32 *p);
 void fn_80046D0C(u8 *obj, s32 mode);
@@ -343,7 +343,7 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, void *, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, void *, void *, u32 *);
     extern s32 fn_8001BF44(void *, s32);
-    extern void fn_80022688(void *);
+    extern void cmdClear(void *);
     extern void fn_80041500(void *);
     extern void fn_800415A8(void *);
     extern void fn_800415C4(void *);
@@ -383,7 +383,7 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
         break;
     case 1:
         p = scrGetOperand(owner, thread, &obj, p);
-        fn_80022688(*obj);
+        cmdClear(*obj);
         break;
     case 2:
         p = scrGetOperand(owner, thread, &obj, p);
@@ -650,14 +650,14 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
     extern void fn_80045464();
     extern void fn_80045AB4();
     extern void fn_80045BDC();
-    extern void fn_80006CBC(f32 *, s32, s32, f32);
+    extern void vecFromAnglesScaled(f32 *, s32, s32, f32);
     extern void PSMTXMultVec(void *, void *, void *);
     extern void fn_80045ED8(void *, s32, s32, s32, s32);
     extern void fn_80027FCC(void *, void *, u32 *);
     extern void fn_80028448(void *, void *, u32 *);
     extern void fn_800288C4(void *, void *, u32 *);
     extern void fn_80028DA4(void *, void *, u32 *);
-    extern s32 fn_80046868();
+    extern s32 camGetCObj();
     s32 *a;
     s32 *b;
     f32 v1[4];
@@ -701,7 +701,7 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
     case 7:
         p = scrGetOperand(a0, a1, &a, p);
         e = (char *)*a;
-        fn_80006CBC((f32 *)(e + 0x158), (s32)(182.04445f * *(f32 *)(e + 0x114)), (s32)(182.04445f * *(f32 *)(e + 0x110)), *(f32 *)(e + 0x118));
+        vecFromAnglesScaled((f32 *)(e + 0x158), (s32)(182.04445f * *(f32 *)(e + 0x114)), (s32)(182.04445f * *(f32 *)(e + 0x110)), *(f32 *)(e + 0x118));
         if (*(s32 *)(e + 0x50) & 8) {
             PSMTXMultVec(e + 0x164, e + 0x158, e + 0x158);
         } else {
@@ -713,7 +713,7 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
     case 8:
         p = scrGetOperand(a0, a1, &a, p);
         e = (char *)*a;
-        fn_80006CBC((f32 *)(e + 0x158), (s32)(182.04445f * *(f32 *)(e + 0x120)), (s32)(182.04445f * *(f32 *)(e + 0x11c)), *(f32 *)(e + 0x124));
+        vecFromAnglesScaled((f32 *)(e + 0x158), (s32)(182.04445f * *(f32 *)(e + 0x120)), (s32)(182.04445f * *(f32 *)(e + 0x11c)), *(f32 *)(e + 0x124));
         if (*(s32 *)(e + 0x50) & 0x80) {
             PSMTXMultVec(e + 0x164, e + 0x158, e + 0x158);
         } else {
@@ -842,7 +842,7 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
     }
     case 19:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_80046868(*a);
+        r = camGetCObj(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -1007,11 +1007,11 @@ s32 fn_8003965C(void *arg0, s32 arg1);
 s32 fn_80039624(void *arg0, s32 arg1);
 f32 fn_80016924(void *, s32);
 s32 fn_800168C4(void *, f32);
-void fn_80011B38(void *, s32);
+void modelSetAngle(void *, s32);
 void fn_8002970C(void *arg0, void *arg1, u32 *arg2);
 void fn_80029AC0(void *arg0, void *arg1, u32 *arg2);
 void fn_80029EA0(void *arg0, void *arg1, u32 *arg2);
-f32 fn_80047458(s32 unused);
+f32 stageGetGroundY(s32 unused);
 s32 sndRequest(s32, s32, s32, s32);
 u32 HSD_Rand(void);
 
@@ -1178,7 +1178,7 @@ static inline f32 scrNextTime(ScrChr *chr) {
 
 /* Turn the model so that the character faces angle. */
 static inline void scrSetModelAngle(ScrChr *chr, s32 angle) {
-    fn_80011B38(chr->model, angle - (chr->modelAngle - chr->angle));
+    modelSetAngle(chr->model, angle - (chr->modelAngle - chr->angle));
 }
 
 static inline s32 scrIsWaiting(ScrChr *t) {
@@ -1188,11 +1188,11 @@ static inline s32 scrIsWaiting(ScrChr *t) {
 u32 *fn_8007E084(ScrOwner *owner, ScrThread *thread, u32 *p) {
     extern u32 *scrGetTwoOperands(void *, void *, void *, void *, u32 *);
     extern f32 *fn_80047480(s32);
-    extern void fn_800123B8(void *, f32 *);
-    extern void fn_80012874(void *, f32 *);
-    extern s32 fn_800127A4(void *);
-    extern void fn_80011B38(void *, s32);
-    extern void fn_80011F5C(void *, s32);
+    extern void modelSetPos(void *, f32 *);
+    extern void modelGetPos(void *, f32 *);
+    extern s32 modelGetAngle(void *);
+    extern void modelSetAngle(void *, s32);
+    extern void modelRotate(void *, s32);
     extern s32 fn_80006BA0(void *);
     extern s32 fn_80014F68(void *);
     extern void fn_80036C2C(void *, s32);
@@ -1377,21 +1377,21 @@ u32 *fn_8007E084(ScrOwner *owner, ScrThread *thread, u32 *p) {
         switch (scrGetArg(cmd)) {
         case 0:
             pos[0] = x + fn_80047480(0)[3];
-            pos[1] = fn_80047458(0);
+            pos[1] = stageGetGroundY(0);
             pos[2] = y + fn_80047480(0)[11];
-            fn_800123B8(chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         case 1:
             pos[0] = x;
             pos[2] = y;
             scrVecAdd(pos, chr->pos, pos);
-            fn_800123B8(chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         case 2:
             pos[0] = x;
             pos[2] = y;
             scrVecAdd(pos, chr->enemy->pos, pos);
-            fn_800123B8(enemy->model, pos);
+            modelSetPos(enemy->model, pos);
             break;
         case 3:
             y *= chr->anim->model->scale;
@@ -1410,58 +1410,58 @@ u32 *fn_8007E084(ScrOwner *owner, ScrThread *thread, u32 *p) {
             chr->anim->model->prevOffset[0] = 0.0f;
             chr->anim->model->prevOffset[1] = 0.0f;
             chr->anim->model->prevOffset[2] = 0.0f;
-            fn_800123B8(chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         case 4:
             scrVecCopy(pos, chr->pos);
             if (0.0001f + (chr->pos[1] - chr->groundY) < -x) {
                 pos[1] = chr->groundY - x;
-                fn_800123B8(chr->model, pos);
+                modelSetPos(chr->model, pos);
             }
             break;
         case 5:
             if (chr->pos[1] - chr->groundY > 2.5) break;
             scrVecCopy(pos, chr->pos);
             pos[1] = chr->groundY - x;
-            fn_800123B8(chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         case 6:
             scrVecCopy(pos, chr->prevPos);
             pos[1] -= x;
-            fn_800123B8(chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         case 7:
             scrVecCopy(pos, chr->pos);
             pos[0] = chr->model->node->joint->mtx[0][3];
             pos[2] = chr->model->node->joint->mtx[2][3];
-            fn_800123B8(chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         case 8:
             pos[0] = y * tbl_cos(-(chr->modelAngle + SCR_HI(p[1]) * 16));
             pos[2] = y * -tbl_sin(-(chr->modelAngle + SCR_HI(p[1]) * 16));
             scrVecAdd(pos, chr->pos, pos);
-            fn_800123B8(chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         case 9:
             scrVecCopy(pos, chr->pos);
             pos[1] = chr->groundY - x;
-            fn_800123B8(chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         case 10:
             pos[0] = y * -tbl_sin(scrEnemyAngle(chr, SCR_HI(p[1]) * 16));
             pos[2] = y * tbl_cos(scrEnemyAngle(chr, SCR_HI(p[1]) * 16));
             scrVecAdd(pos, chr->pos, pos);
-            fn_800123B8(chr->model, pos);
+            modelSetPos(chr->model, pos);
             break;
         }
-        fn_80012874(chr->model, chr->pos);
+        modelGetPos(chr->model, chr->pos);
         p += 2;
         break;
     }
     case 10: {
         s32 angle;
         f32 pos[4];
-        chr->modelAngle = fn_800127A4(chr->model);
+        chr->modelAngle = modelGetAngle(chr->model);
         chr->angle = fn_80039624(chr, chr->modelAngle);
         angle = SCR_HI(p[1]) * 16;
         switch (scrGetArg(cmd)) {
@@ -1505,8 +1505,8 @@ u32 *fn_8007E084(ScrOwner *owner, ScrThread *thread, u32 *p) {
             pos[0] = chr->model->node->joint->mtx[0][3];
             pos[1] = chr->pos[1];
             pos[2] = chr->model->node->joint->mtx[2][3];
-            fn_800123B8(chr->model, pos);
-            fn_80012874(chr->model, chr->pos);
+            modelSetPos(chr->model, pos);
+            modelGetPos(chr->model, chr->pos);
             scrSetModelAngle(chr, chr->unk1D0 + 0x8000 - angle);
             break;
         case 10:
@@ -1514,10 +1514,10 @@ u32 *fn_8007E084(ScrOwner *owner, ScrThread *thread, u32 *p) {
             scrSetModelAngle(chr, target);
             break;
         case 11:
-            fn_80011F5C(chr->model, angle);
+            modelRotate(chr->model, angle);
             break;
         }
-        chr->modelAngle = fn_800127A4(chr->model);
+        chr->modelAngle = modelGetAngle(chr->model);
         chr->angle = fn_80039624(chr, chr->modelAngle);
         p += 2;
         break;
@@ -2028,7 +2028,7 @@ u32 *fn_8007E084(ScrOwner *owner, ScrThread *thread, u32 *p) {
         case 9:
             if (chr->flags124 & 0x80000) {
                 f32(*mtx)[4] = chr->model->node->joint->mtx;
-                if (mtx[1][3] > 30.0 + fn_80047458(0)) break;
+                if (mtx[1][3] > 30.0 + stageGetGroundY(0)) break;
             }
             switch (hi) {
             case 0:

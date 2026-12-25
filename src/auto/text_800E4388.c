@@ -131,9 +131,9 @@ s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
 s32 taskReply(void);
 void taskDelete();
 extern void heapFree(void *, s32);
-extern void fn_80013BC4(void);
+extern void fogOff(void);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
-void fn_80013BC4(void);
+void fogOff(void);
 void PSMTXIdentity(void *);
 extern void *memset(void *, int, u32);
 extern f32 PSVECMag(void *);
@@ -753,7 +753,7 @@ void fn_800E4C50(void *arg0) {
 void fn_800E5020(s32 arg0) {
     extern s32 lbl_801FEED0;
     extern s32 lbl_801FEED4;
-    extern void fn_80013BC4();
+    extern void fogOff();
     extern void PSMTXIdentity(s32 *);
     extern s32 HSD_CObjGetCurrent();
     s32 sp14[12];
@@ -797,7 +797,7 @@ void fn_800E5020(s32 arg0) {
     GXLoadPosMtxImm(sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
-    fn_80013BC4();
+    fogOff();
 }
 
 extern void fn_800E5020(s32);
@@ -1327,7 +1327,7 @@ void fn_800E6AA0(void) {
     GXLoadPosMtxImm(sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
-    fn_80013BC4();
+    fogOff();
 }
 
 void fn_800E6C6C(u8 *arg0, u32 arg1) {

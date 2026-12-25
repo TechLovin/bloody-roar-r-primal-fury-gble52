@@ -40,7 +40,7 @@ extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 void HSD_LObjSetPosition(void *, s32 *);
-s32 fn_80013858(s32 arg0, s32 arg1);
+s32 lightCreatePoint(s32 arg0, s32 arg1);
 s32 txgLoad(s32 arg0, s32 arg1);
 extern void fn_8002B07C();
 extern void fn_8002B2E4();
@@ -60,7 +60,7 @@ static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
 }
 
 void fn_8002A980(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
-    extern s32 fn_80013858();
+    extern s32 lightCreatePoint();
     extern void *fn_8004A618();
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
     extern void HSD_LObjSetPosition();
@@ -82,7 +82,7 @@ void fn_8002A980(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
         *(s32 *)(lbl_801A8D78 + 0x58) = 2;
         taskSendList(0x10, 0x800, 1);
         r30 = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664);
-        r29 = fn_80013858(0, 0);
+        r29 = lightCreatePoint(0, 0);
         HSD_LObjSetPosition(r29, arg1);
         HSD_LObjSetDistAttn(r29, 3, 20.0f, 0.1f);
         t = fn_8004A618(r30, r29, 0, 0);
@@ -100,7 +100,7 @@ void fn_8002A980(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
 }
 
 void fn_8002AAB8(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
-    extern s32 fn_80013858();
+    extern s32 lightCreatePoint();
     extern void HSD_LObjSetPosition();
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
     extern void *fn_8004A618();
@@ -178,7 +178,7 @@ void fn_8002AAB8(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
             }
         }
         gobj = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664);
-        lobj = fn_80013858(0, 0);
+        lobj = lightCreatePoint(0, 0);
         HSD_LObjSetPosition(lobj, arg1);
         HSD_LObjSetDistAttn(lobj, 3, 20.0f, 0.1f);
         t = fn_8004A618(gobj, lobj, 0, 0);
@@ -197,7 +197,7 @@ void fn_8002AAB8(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 void fn_8002AE2C(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     extern void taskSendList();
-    extern s32 fn_80013858();
+    extern s32 lightCreatePoint();
     extern void *fn_8004A618();
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
     extern void HSD_LObjSetPosition();
@@ -237,7 +237,7 @@ void fn_8002AE2C(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
             }
         } else {
             gobj = *(s32 *)((u8 *)&lbl_801AAFF8 + 0x664);
-            lobj = fn_80013858(0, 0);
+            lobj = lightCreatePoint(0, 0);
             HSD_LObjSetPosition(lobj, pos);
             HSD_LObjSetDistAttn(lobj, 3, 20.0f, 0.1f);
             t = fn_8004A618(gobj, lobj, 0, 0);

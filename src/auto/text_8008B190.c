@@ -19,7 +19,7 @@ extern char lbl_801885FC[];
 extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
 extern f32 PSVECMag(void *);
-void fn_800ABDBC(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
+void primAddSprite(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
 extern void spriteCurSetColor(s32);
 extern f32 PSVECMag(void *);
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
@@ -1040,7 +1040,7 @@ void fn_8008D2C4(s32 arg0) {
         b[1] = (y + pos[i][1]) - dy[i];
         b[2] = z + pos[i][2];
         color = (i == 0) ? -1 : 0x808080FF;
-        fn_800ABDBC(0x61, b, a, color, 0x6A, 0, 0, 0x214, 0.0f);
+        primAddSprite(0x61, b, a, color, 0x6A, 0, 0, 0x214, 0.0f);
     }
 }
 
@@ -1079,12 +1079,12 @@ void fn_8008D594(s32 arg0) {
         b[1] = (y + pos[i][1]) - dy[i];
         b[2] = z + pos[i][2];
         color = (i == 0) ? -1 : 0x808080FF;
-        fn_800ABDBC(0x61, b, a, color, 0x6A, 0, 0, 0x214, 0.0f);
+        primAddSprite(0x61, b, a, color, 0x6A, 0, 0, 0x214, 0.0f);
     }
 }
 
 void fn_8008D870(s32 arg0) {
-    extern void fn_800ABDBC(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
+    extern void primAddSprite(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
     extern f32 lbl_801FE9F0, lbl_801FE9F4, lbl_801FE9F8, lbl_801FE9FC, lbl_801FEA00;
     extern f32 lbl_801FEA04, lbl_801FEA08, lbl_801FEA0C, lbl_801FEA10, lbl_801FEA14;
     extern f32 lbl_80200DB4;
@@ -1103,11 +1103,11 @@ void fn_8008D870(s32 arg0) {
         b[0] = lbl_801FE9FC;
         b[1] = lbl_801FEA00;
     }
-    fn_800ABDBC(0x61, a, b, -1, 0x6A, 0x10000, 0, 0x214, lbl_80200DB4);
+    primAddSprite(0x61, a, b, -1, 0x6A, 0x10000, 0, 0x214, lbl_80200DB4);
 }
 
 void fn_8008D910(s32 arg0) {
-    extern void fn_800ABDBC(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
+    extern void primAddSprite(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
     extern f32 lbl_801FE9F0, lbl_801FE9F4, lbl_801FE9F8, lbl_801FE9FC, lbl_801FEA00;
     extern f32 lbl_801FEA04, lbl_801FEA08, lbl_801FEA0C, lbl_801FEA10, lbl_801FEA14;
     extern f32 lbl_80200DB4;
@@ -1126,11 +1126,11 @@ void fn_8008D910(s32 arg0) {
         b[0] = lbl_801FE9FC;
         b[1] = lbl_801FEA00;
     }
-    fn_800ABDBC(0x61, a, b, -1, 0x6A, 0x11010, 0, 0x214, lbl_80200DB4);
+    primAddSprite(0x61, a, b, -1, 0x6A, 0x11010, 0, 0x214, lbl_80200DB4);
 }
 
 void fn_8008D9BC(s32 arg0) {
-    extern void fn_800ABDBC(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
+    extern void primAddSprite(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
     extern f32 lbl_801FEA18, lbl_801FEA1C, lbl_801FEA20, lbl_801FEA24, lbl_801FEA28;
     extern f32 lbl_801FEA2C, lbl_801FEA30, lbl_801FEA34, lbl_801FEA38, lbl_801FEA3C;
     extern f32 lbl_80200DB4;
@@ -1149,11 +1149,11 @@ void fn_8008D9BC(s32 arg0) {
         b[0] = lbl_801FEA24;
         b[1] = lbl_801FEA28;
     }
-    fn_800ABDBC(0x61, a, b, -1, 0x6A, 0x30000, 0, 0x214, lbl_80200DB4);
+    primAddSprite(0x61, a, b, -1, 0x6A, 0x30000, 0, 0x214, lbl_80200DB4);
 }
 
 void fn_8008DA5C(s32 arg0) {
-    extern void fn_800ABDBC(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
+    extern void primAddSprite(s32, f32 *, f32 *, s32, s32, s32, s32, s32, f32);
     extern f32 lbl_801FEA18, lbl_801FEA1C, lbl_801FEA20, lbl_801FEA24, lbl_801FEA28;
     extern f32 lbl_801FEA2C, lbl_801FEA30, lbl_801FEA34, lbl_801FEA38, lbl_801FEA3C;
     extern f32 lbl_80200DB4;
@@ -1172,7 +1172,7 @@ void fn_8008DA5C(s32 arg0) {
         b[0] = -lbl_801FEA24;
         b[1] = lbl_801FEA28;
     }
-    fn_800ABDBC(0x61, a, b, -1, 0x6A, 0x30000, 0, 0x214, lbl_80200DB4);
+    primAddSprite(0x61, a, b, -1, 0x6A, 0x30000, 0, 0x214, lbl_80200DB4);
 }
 
 void fn_8008DB0C(void) {

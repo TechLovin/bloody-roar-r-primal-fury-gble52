@@ -142,9 +142,9 @@ extern s32 heapGetBlockSize(void *, s32);
 extern void heapFree(void *, s32);
 
 struct EOwner;
-void fn_80011864(EOwner *p);
+void modelUpdateAll(EOwner *p);
 s32 fn_80013EFC(void *arg0, f32 arg1);
-void fn_8001708C(s32 a0, s32 arg1);
+void colSetEnable(s32 a0, s32 arg1);
 extern u8 lbl_801AA6A0[];
 void *memcpy(void *, const void *, unsigned long);
 extern u8 lbl_801AA6A0[];
@@ -530,29 +530,29 @@ void fn_8003E6FC(s32 idx, s32 a, s32 unused, s32 b) {
 void fn_8003E984(FnObjA *a, FnObjA *b, FnObjB *c) {
     seSetModelSounds(-1);
     if (a != NULL) {
-        if (a->p48 != NULL) fn_80011864(a->p48);
-        if (a->p78 != NULL) fn_80011864(a->p78);
-        if (a->pA8 != NULL) fn_80011864(a->pA8);
-        if (a->pD8 != NULL) fn_80011864(a->pD8);
+        if (a->p48 != NULL) modelUpdateAll(a->p48);
+        if (a->p78 != NULL) modelUpdateAll(a->p78);
+        if (a->pA8 != NULL) modelUpdateAll(a->pA8);
+        if (a->pD8 != NULL) modelUpdateAll(a->pD8);
         fn_8003D3A4(a, 0);
     }
     if (b != NULL) {
-        if (b->p48 != NULL) fn_80011864(b->p48);
-        if (b->p78 != NULL) fn_80011864(b->p78);
-        if (b->pA8 != NULL) fn_80011864(b->pA8);
-        if (b->pD8 != NULL) fn_80011864(b->pD8);
+        if (b->p48 != NULL) modelUpdateAll(b->p48);
+        if (b->p78 != NULL) modelUpdateAll(b->p78);
+        if (b->pA8 != NULL) modelUpdateAll(b->pA8);
+        if (b->pD8 != NULL) modelUpdateAll(b->pD8);
         fn_8003D3A4(b, 0);
     }
     if (c != NULL) {
         if (c->p10 != NULL) {
             if (*(u32 *)c->p10 & 0x40) fn_80013EFC(c->p10, c->fAC);
-            fn_80011864(c->p10);
+            modelUpdateAll(c->p10);
         }
-        if (c->p14 != NULL) fn_80011864(c->p14);
-        if (c->p18 != NULL) fn_80011864(c->p18);
-        if (c->p1C != NULL) fn_80011864(c->p1C);
-        if (c->p20 != NULL) fn_80011864(c->p20);
-        if (c->p24 != NULL) fn_80011864(c->p24);
+        if (c->p14 != NULL) modelUpdateAll(c->p14);
+        if (c->p18 != NULL) modelUpdateAll(c->p18);
+        if (c->p1C != NULL) modelUpdateAll(c->p1C);
+        if (c->p20 != NULL) modelUpdateAll(c->p20);
+        if (c->p24 != NULL) modelUpdateAll(c->p24);
     }
     seSetModelSounds(0);
 }
@@ -566,8 +566,8 @@ s32 fn_8003EAFC(s32 idx, s32 unused) {
     FnSub2C *c = ((FnD *)lbl_801ABBE8)->unk440->unk2C;
     FnC *p = (FnC *)((char *)lbl_801ABBE8 + 0x410);
 
-    if (a->unk14C) fn_8001708C((s32)a->unk14C, 0);
-    if (a->unk150) fn_8001708C((s32)a->unk150, 0);
+    if (a->unk14C) colSetEnable((s32)a->unk14C, 0);
+    if (a->unk150) colSetEnable((s32)a->unk150, 0);
     CPR(e->unkC, e->unk8, a->unk30->unk18);
     if ((a->unk20 & 0xF) == 0) {
         CPR(e->unk1C, e->unk10, a->unk48);
@@ -601,10 +601,10 @@ s32 fn_8003EAFC(s32 idx, s32 unused) {
         CPR(e->unk3C, e->unk30, a->unkE0);
     }
     CPR(e->unk4C, e->unk40, a->unk148);
-    if (a->unk14C) fn_8001708C((s32)a->unk14C, 1);
-    if (a->unk150) fn_8001708C((s32)a->unk150, 1);
-    if (b->unk14C) fn_8001708C((s32)b->unk14C, 0);
-    if (b->unk150) fn_8001708C((s32)b->unk150, 0);
+    if (a->unk14C) colSetEnable((s32)a->unk14C, 1);
+    if (a->unk150) colSetEnable((s32)a->unk150, 1);
+    if (b->unk14C) colSetEnable((s32)b->unk14C, 0);
+    if (b->unk150) colSetEnable((s32)b->unk150, 0);
     CPR(e->unk5C, e->unk58, b->unk30->unk18);
     if ((b->unk20 & 0xF) == 0) {
         CPR(e->unk6C, e->unk60, b->unk48);
@@ -638,8 +638,8 @@ s32 fn_8003EAFC(s32 idx, s32 unused) {
         CPR(e->unk8C, e->unk80, b->unkE0);
     }
     CPR(e->unk9C, e->unk90, b->unk148);
-    if (b->unk14C) fn_8001708C((s32)b->unk14C, 1);
-    if (b->unk150) fn_8001708C((s32)b->unk150, 1);
+    if (b->unk14C) colSetEnable((s32)b->unk14C, 1);
+    if (b->unk150) colSetEnable((s32)b->unk150, 1);
     if (c) {
         CPR(e->unkAC, e->unkA8, c->unkC->unk18);
         CPR(e->unkB8, e->unkB0, c->unk3C);
@@ -703,8 +703,8 @@ s32 fn_8003F258(s32 arg0, s32 arg1) {
     FnObj *a = ((FnA *)&lbl_801AAFF8)->unk668;
     FnSub2C *c = ((FnD *)lbl_801ABBE8)->unk440->unk2C;
     FnC *p = (FnC *)((char *)lbl_801ABBE8 + 0x410);
-    if (a->unk14C) fn_8001708C((s32)a->unk14C, 0);
-    if (a->unk150) fn_8001708C((s32)a->unk150, 0);
+    if (a->unk14C) colSetEnable((s32)a->unk14C, 0);
+    if (a->unk150) colSetEnable((s32)a->unk150, 0);
     FN_CP(a->unk30->unk18, e->unk8, e->unkC);
     FN_CP(a->unk48, e->unk10, e->unk1C);
     FN_CP(a->unk78, e->unk14, e->unk20);
@@ -713,10 +713,10 @@ s32 fn_8003F258(s32 arg0, s32 arg1) {
     FN_CP(a->unk80, e->unk2C, e->unk38);
     if (a->unkE0 && a->unkE0 != a->unk50) FN_CP(a->unkE0, e->unk30, e->unk3C);
     FN_CP(a->unk148, e->unk40, e->unk4C);
-    if (a->unk14C) fn_8001708C((s32)a->unk14C, 1);
-    if (a->unk150) fn_8001708C((s32)a->unk150, 1);
-    if (b->unk14C) fn_8001708C((s32)b->unk14C, 0);
-    if (b->unk150) fn_8001708C((s32)b->unk150, 0);
+    if (a->unk14C) colSetEnable((s32)a->unk14C, 1);
+    if (a->unk150) colSetEnable((s32)a->unk150, 1);
+    if (b->unk14C) colSetEnable((s32)b->unk14C, 0);
+    if (b->unk150) colSetEnable((s32)b->unk150, 0);
     FN_CP(b->unk30->unk18, e->unk58, e->unk5C);
     FN_CP(b->unk48, e->unk60, e->unk6C);
     FN_CP(b->unk78, e->unk64, e->unk70);
@@ -725,8 +725,8 @@ s32 fn_8003F258(s32 arg0, s32 arg1) {
     FN_CP(b->unk80, e->unk7C, e->unk88);
     if (b->unkE0 && b->unkE0 != b->unk50) FN_CP(b->unkE0, e->unk80, e->unk8C);
     FN_CP(b->unk148, e->unk90, e->unk9C);
-    if (b->unk14C) fn_8001708C((s32)b->unk14C, 1);
-    if (b->unk150) fn_8001708C((s32)b->unk150, 1);
+    if (b->unk14C) colSetEnable((s32)b->unk14C, 1);
+    if (b->unk150) colSetEnable((s32)b->unk150, 1);
     if (c) {
         FN_CP(c->unkC->unk18, e->unkA8, e->unkAC);
         FN_CP(c->unk3C, e->unkB0, e->unkB8);
@@ -1008,7 +1008,7 @@ extern s32 fn_8003F258(s32, s32);
 extern s32 fn_8003EAFC(s32, s32);
 extern u32 HSD_Rand();
 extern s16 lbl_8017F0F4[16];
-void fn_80040E70();
+void randShuffle();
 
 E3E358Entry lbl_801ABBE8[5];
 E3E358Ctrl lbl_801ABFF8;
@@ -1125,8 +1125,8 @@ void fn_80040014(PlSt *a, s32 arg1) {
         }
     }
     if (g->f10 == 2) {
-        fn_80040E70(sTbl_8017F0A0, 7, 0);
-        fn_80040E70(sTbl_8017F0B0, 8, 0);
+        randShuffle(sTbl_8017F0A0, 7, 0);
+        randShuffle(sTbl_8017F0B0, 8, 0);
         switch (a->fA) {
         case 1: case 2: case 12:
             for (i = 0; i < g->f40; i++) {
@@ -1170,14 +1170,14 @@ void fn_80040014(PlSt *a, s32 arg1) {
             }
             break;
         }
-        fn_80040E70(sTbl_8017F0C0, 12, 0);
+        randShuffle(sTbl_8017F0C0, 12, 0);
         a->f16C = sTbl_8017F0C0[11];
         a->ent[0].flags |= 1;
         a->ent[g->f40 - 2].flags |= 2;
         a->ent[g->f40 - 1].flags |= 6;
         switch (a->fA) {
         case 1:
-            fn_80040E70(sTbl_8017F114, 11, 0);
+            randShuffle(sTbl_8017F114, 11, 0);
             a->f16C = sTbl_8017F114[10];
             for (i = 0; i < g->f40; i++) {
                 a->ent[i].f6 = sTbl_8017F114[i];
@@ -1186,7 +1186,7 @@ void fn_80040014(PlSt *a, s32 arg1) {
             a->ent[g->f40 - 1].f6 = 10;
             break;
         case 2:
-            fn_80040E70(sTbl_8017F12C, 11, 0);
+            randShuffle(sTbl_8017F12C, 11, 0);
             a->f16C = sTbl_8017F12C[10];
             for (i = 0; i < g->f40; i++) {
                 a->ent[i].f6 = sTbl_8017F12C[i];
@@ -1195,7 +1195,7 @@ void fn_80040014(PlSt *a, s32 arg1) {
             a->ent[g->f40 - 1].f6 = 17;
             break;
         case 3:
-            fn_80040E70(sTbl_8017F144, 11, 0);
+            randShuffle(sTbl_8017F144, 11, 0);
             a->f16C = sTbl_8017F144[10];
             for (i = 0; i < g->f40; i++) {
                 a->ent[i].f6 = sTbl_8017F144[i];
@@ -1204,7 +1204,7 @@ void fn_80040014(PlSt *a, s32 arg1) {
             a->ent[g->f40 - 1].f6 = 13;
             break;
         case 8:
-            fn_80040E70(sTbl_8017F15C, 11, 0);
+            randShuffle(sTbl_8017F15C, 11, 0);
             a->f16C = sTbl_8017F15C[10];
             for (i = 0; i < g->f40; i++) {
                 a->ent[i].f6 = sTbl_8017F15C[i];
@@ -1256,8 +1256,8 @@ void fn_800406B0(void *arg) {
     } else {
         g->f40 = 8;
     }
-    fn_80040E70(sTbl_8017F0A0, 7, 0);
-    fn_80040E70(sTbl_8017F0C0, 12, 0);
+    randShuffle(sTbl_8017F0A0, 7, 0);
+    randShuffle(sTbl_8017F0C0, 12, 0);
     a->f16C = sTbl_8017F0C0[11];
     for (i = 0; i < g->f40; i++) {
         if (i == g->f40 - 1) {
@@ -1288,8 +1288,8 @@ void fn_8004082C(void *arg) {
     } else {
         g->f40 = 16;
     }
-    fn_80040E70(sTbl_8017F0B0, 8, 0);
-    fn_80040E70(sTbl_8017F0D8, 14, 0);
+    randShuffle(sTbl_8017F0B0, 8, 0);
+    randShuffle(sTbl_8017F0D8, 14, 0);
     for (i = 0; i < g->f40; i++) {
         if (i == g->f40 - 1) {
             a->ent[i].f4 = 10;
@@ -1316,8 +1316,8 @@ void fn_8004097C(void *arg) {
     } else {
         g->f40 = 10;
     }
-    fn_80040E70(sTbl_8017F0B0, 8, 0);
-    fn_80040E70(sTbl_8017F0D8, 14, 0);
+    randShuffle(sTbl_8017F0B0, 8, 0);
+    randShuffle(sTbl_8017F0D8, 14, 0);
     for (i = 0; i < g->f40; i++) {
         if (i == g->f40 - 1) {
             a->ent[i].f4 = 10;
@@ -1336,7 +1336,7 @@ void fn_8004097C(void *arg) {
     a->ent[g->f40 - 1].flags |= 6;
 }
 
-void fn_80040E70();
+void randShuffle();
 void fn_80040AD8(u8 *arg0) {
     s32 *g = (s32 *)&lbl_801AAFF8;
     u32 *w = (u32 *)(arg0 + 0xAC) + *(s16 *)(arg0 + 0x34) * 3;
@@ -1357,7 +1357,7 @@ void fn_80040AD8(u8 *arg0) {
             break;
         }
     } else {
-        fn_80040E70(sTbl_8017F0F4, 0x10, 0);
+        randShuffle(sTbl_8017F0F4, 0x10, 0);
         for (i = 0; i < g[0x5C / 4]; i++) {
             g[0x74 / 4 + i] = sTbl_8017F0F4[i];
         }
@@ -1374,8 +1374,8 @@ void fn_80040BC4(PlSt *a, s32 arg1) {
     } else {
         g->f40 = 9;
     }
-    fn_80040E70(sTbl_8017F0A0, 7, 0);
-    fn_80040E70(sTbl_8017F0D8, 14, 0);
+    randShuffle(sTbl_8017F0A0, 7, 0);
+    randShuffle(sTbl_8017F0D8, 14, 0);
     for (i = 0; i < g->f40; i++) {
         if (i == g->f40 - 1) {
             a->ent[i].f4 = 10;
@@ -1404,8 +1404,8 @@ void fn_80040D18(void *arg) {
     } else {
         g->f40 = 6;
     }
-    fn_80040E70(sTbl_8017F0A0, 7, 0);
-    fn_80040E70(sTbl_8017F0C0, 12, 0);
+    randShuffle(sTbl_8017F0A0, 7, 0);
+    randShuffle(sTbl_8017F0C0, 12, 0);
     a->f16C = sTbl_8017F0C0[11];
     for (i = 0; i < g->f40; i++) {
         a->ent[i].f4 = sTbl_8017F0A0[i];
@@ -1420,7 +1420,7 @@ void fn_80040D18(void *arg) {
 }
 
 extern u32 HSD_Rand();
-void fn_80040E70(s16 *arg0, s32 arg1) {
+void randShuffle(s16 *arg0, s32 arg1) {
     s16 *p = arg0;
     s32 i;
     s32 pad[2];

@@ -86,8 +86,8 @@ extern u8 lbl_801A8C74[];
 extern void *memset(void *, int, u32);
 extern void textPutPos(s16, s16);
 extern void textPutColor(u32);
-extern void fn_800B1A68(s16, u16);
-extern void fn_800B1B6C(u32, f32, f32, f32);
+extern void fadeStart(s16, u16);
+extern void fadeFromTo(u32, f32, f32, f32);
 void textPutFlagsOr(u32);
 void textPutColor(u32);
 void textPutSize(u8, u8);
@@ -99,8 +99,8 @@ extern s32 packOpen(void *, s32);
 extern u8 lbl_801AA0EC[];
 s32 fn_8006BEF8(void)
 {
-    extern u8 fn_800B1C88(void);
-    extern void fn_800B1ACC(s32);
+    extern u8 fadeGetDone(void);
+    extern void fadeSetHold(s32);
     u8 *gp = (u8 *)&lbl_801AAFF8;
     char *str = 0;
     s32 cnt = 0;
@@ -210,11 +210,11 @@ s32 fn_8006BEF8(void)
                 }
                 if (cnt == 0) {
                     sndRequest(0x300, 1, 0x7f00, 0);
-                    fn_800B1B6C(0, 255.0f, 0.0f, 12.0f);
-                    fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
-                    fn_800B1A68(0, 4);
+                    fadeFromTo(0, 255.0f, 0.0f, 12.0f);
+                    fadeFromTo(1, 0.0f, 0.0f, 0.0f);
+                    fadeStart(0, 4);
                 }
-                if ((fn_800B1C88() & 1) && (lbl_801A8C34[10] & 0x100)) {
+                if ((fadeGetDone() & 1) && (lbl_801A8C34[10] & 0x100)) {
                     sndRequest(0x300, 6, 0x7f00, 0);
                     *state = 2;
                     cnt = 0;
@@ -225,13 +225,13 @@ s32 fn_8006BEF8(void)
             break;
         case 2:
             if (cnt == 0) {
-                fn_800B1B6C(0, 0.0f, 255.0f, 12.0f);
-                fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
-                fn_800B1ACC(0);
-                fn_800B1A68(0, 0);
+                fadeFromTo(0, 0.0f, 255.0f, 12.0f);
+                fadeFromTo(1, 0.0f, 0.0f, 0.0f);
+                fadeSetHold(0);
+                fadeStart(0, 0);
             }
             cnt++;
-            if (fn_800B1C88() & 1) {
+            if (fadeGetDone() & 1) {
                 *state = 0xb;
                 cnt = 0;
             }
@@ -261,11 +261,11 @@ s32 fn_8006BEF8(void)
                 }
                 if (cnt == 0) {
                     sndRequest(0x300, 1, 0x7f00, 0);
-                    fn_800B1B6C(0, 255.0f, 0.0f, 12.0f);
-                    fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
-                    fn_800B1A68(0, 4);
+                    fadeFromTo(0, 255.0f, 0.0f, 12.0f);
+                    fadeFromTo(1, 0.0f, 0.0f, 0.0f);
+                    fadeStart(0, 4);
                 }
-                if ((fn_800B1C88() & 1) && (lbl_801A8C34[10] & 0x100)) {
+                if ((fadeGetDone() & 1) && (lbl_801A8C34[10] & 0x100)) {
                     sndRequest(0x300, 6, 0x7f00, 0);
                     *state = 0xc;
                     cnt = 0;
@@ -276,13 +276,13 @@ s32 fn_8006BEF8(void)
             break;
         case 0xc:
             if (cnt == 0) {
-                fn_800B1B6C(0, 0.0f, 255.0f, 12.0f);
-                fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
-                fn_800B1ACC(0);
-                fn_800B1A68(0, 0);
+                fadeFromTo(0, 0.0f, 255.0f, 12.0f);
+                fadeFromTo(1, 0.0f, 0.0f, 0.0f);
+                fadeSetHold(0);
+                fadeStart(0, 0);
             }
             cnt++;
-            if (fn_800B1C88() & 1) {
+            if (fadeGetDone() & 1) {
                 *state = 0xf0;
             }
             break;
@@ -424,7 +424,7 @@ void fn_8006CA4C(Obj6C *o, s32 a, s32 b, s32 c) {
     memset(o->f10, 0, (o->f4 * 0x60) & ~3);
 }
 
-void fn_8006CB08(void *arg0, s32 arg1) {
+void scrDebugPrint(void *arg0, s32 arg1) {
     char *t = *(char **)((char *)arg0 + 0x10);
     if (*(s32 *)(t + 0x30) <= 0 && (*(s32 *)(t + 8) & 4)) {
         dbgPrintf((const char *)arg1);

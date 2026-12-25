@@ -41,10 +41,10 @@ void discErrorPrint(s32 arg0, s32 arg1) {
     extern void textPutFlagsAnd(s32);
     extern void textPutFlagsOr(s32);
     extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
-    extern void fn_800B1C18(s32);
+    extern void fadeSetFlags(s32);
     u8 *base = lbl_8017BAC8;
     u8 *p;
-    fn_800B1C18(1);
+    fadeSetFlags(1);
     switch (arg1) {
     case 1:
         break;

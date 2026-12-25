@@ -63,11 +63,11 @@ extern s32 dbgPrintf(const char *, ...);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA1F8[];
 extern void PSMTXIdentity(void *);
-s32 fn_80006854(f32 x, f32 y);
+s32 mathAtan2(f32 x, f32 y);
 void fn_80006BA0(void *arg0);
-void fn_80006BC8(void *arg0);
+void vecGetPitch(void *arg0);
 extern f32 *lbl_801FF46C;
-void fn_80006CBC(f32 *out, s32 x, s32 y, f32 scale);
+void vecFromAnglesScaled(f32 *out, s32 x, s32 y, f32 scale);
 extern f32 *lbl_801FF46C;
 extern s16 lbl_801AA188[];
 s32 taskSendAll(s32 arg0);
@@ -78,7 +78,7 @@ extern s16 lbl_801AA188[];
 extern u8 lbl_801A8C74[];
 extern s32 taskSendAll(s32);
 extern f32 PSVECMag(void *);
-extern f32 fn_80047458(s32);
+extern f32 stageGetGroundY(s32);
 s32 fn_8003D9D4(s32 a0, s32 arg1);
 s32 fn_8003DCE0(s32 unused);
 extern u32 HSD_Rand();
@@ -564,7 +564,7 @@ void fn_80043DB8(char *p) {
     if (W43(0x50) & 1) {
         if (W43(0x50) & 0x800) {
             W43(0x50) &= ~0x800;
-            fn_80006CBC((f32 *)(p + 0x158), (s32)(lbl_80200754 * F43(0x12c)), (s32)(lbl_80200754 * F43(0x128)), F43(0x130));
+            vecFromAnglesScaled((f32 *)(p + 0x158), (s32)(lbl_80200754 * F43(0x12c)), (s32)(lbl_80200754 * F43(0x128)), F43(0x130));
             if (W43(0x50) & 8) {
                 PSMTXMultVec(p + 0x164, p + 0x158, p + 0xe0);
             } else {
@@ -574,7 +574,7 @@ void fn_80043DB8(char *p) {
             }
         }
         if (W43(0x50) & 4) {
-            fn_80006CBC((f32 *)(p + 0x158), (s32)(lbl_80200754 * F43(0x114)), (s32)(lbl_80200754 * F43(0x110)), F43(0x118));
+            vecFromAnglesScaled((f32 *)(p + 0x158), (s32)(lbl_80200754 * F43(0x114)), (s32)(lbl_80200754 * F43(0x110)), F43(0x118));
             if (W43(0x50) & 8) {
                 PSMTXMultVec(p + 0x164, p + 0x158, p + 0xf8);
             } else {
@@ -599,7 +599,7 @@ void fn_80043DB8(char *p) {
     if (W43(0x50) & 0x10) {
         if (W43(0x50) & 0x1000) {
             W43(0x50) &= ~0x1000;
-            fn_80006CBC((f32 *)(p + 0x158), (s32)(lbl_80200754 * F43(0x138)), (s32)(lbl_80200754 * F43(0x134)), F43(0x13c));
+            vecFromAnglesScaled((f32 *)(p + 0x158), (s32)(lbl_80200754 * F43(0x138)), (s32)(lbl_80200754 * F43(0x134)), F43(0x13c));
             if (W43(0x50) & 0x80) {
                 PSMTXMultVec(p + 0x164, p + 0x158, p + 0xec);
             } else {
@@ -609,7 +609,7 @@ void fn_80043DB8(char *p) {
             }
         }
         if (W43(0x50) & 0x40) {
-            fn_80006CBC((f32 *)(p + 0x158), (s32)(lbl_80200754 * F43(0x120)), (s32)(lbl_80200754 * F43(0x11c)), F43(0x124));
+            vecFromAnglesScaled((f32 *)(p + 0x158), (s32)(lbl_80200754 * F43(0x120)), (s32)(lbl_80200754 * F43(0x11c)), F43(0x124));
             if (W43(0x50) & 0x80) {
                 PSMTXMultVec(p + 0x164, p + 0x158, p + 0x104);
             } else {
@@ -659,7 +659,7 @@ typedef struct CamDebug {
 /* Print the direction and distance of a point seen from the camera's matrix. */
 static inline void camPrintDir(CamDebug *cam, CamVec *v, char *fmt) {
     extern s32 fn_80006BA0(void *);
-    extern s32 fn_80006BC8(void *);
+    extern s32 vecGetPitch(void *);
     extern void PSMTXTranspose(void *, void *);
     extern void PSMTXMultVecSR(void *, void *, void *);
     CamVec d;
@@ -675,7 +675,7 @@ static inline void camPrintDir(CamDebug *cam, CamVec *v, char *fmt) {
         PSMTXTranspose(cam->mtx, inv);
         PSMTXMultVecSR(inv, &d, &d);
     }
-    y = fn_80006BC8(&d);
+    y = vecGetPitch(&d);
     x = fn_80006BA0(&d);
     dbgPrintf(fmt, -(0.0054931640625f * y), -(0.0054931640625f * x), 10.0f * len);
 }
@@ -888,7 +888,7 @@ void fn_800449CC(Camera430E8 *cam) {
     f32 mtx[12];
     char *o1 = cam->target1;
     char *o2 = cam->target2;
-    f32 base = fn_80047458(0);
+    f32 base = stageGetGroundY(0);
     s32 r1, r2;
     f32 dist, low, height;
     f32 len0, len, k;
@@ -1285,8 +1285,8 @@ void fn_80045AB4(char *p, char *q) {
 
 extern char jumptable_8017F3D0[];
 extern f32 lbl_80200764;
-extern s32 fn_800468F4();
-extern s32 fn_80046868();
+extern s32 camGetAngleY();
+extern s32 camGetCObj();
 extern f32 HSD_CObjGetFov();
 extern void *HSD_CObjGetViewingMtxPtr();
 extern void *HSD_CObjGetInvViewingMtxPtr();
@@ -1300,10 +1300,10 @@ void fn_80045BDC(u8 *arg0) {
         f32 f;
         f32 *p;
         dbgPrintf(s + 0xAC, *(s32 *)(arg0 + 0), *(s32 *)(arg0 + 4), *(s32 *)(arg0 + 8), *(s32 *)(arg0 + 0x10), *(s32 *)(arg0 + 0x14), *(s32 *)(arg0 + 0x1C), *(s32 *)(arg0 + 0x20));
-        dbgPrintf(s + 0xDC, *(s32 *)(arg0 + 0x50), *(f32 *)(arg0 + 0x58), *(f32 *)(arg0 + 0x54), lbl_80200764 * *(s32 *)(arg0 + 0x94), lbl_80200764 * fn_800468F4(0));
+        dbgPrintf(s + 0xDC, *(s32 *)(arg0 + 0x50), *(f32 *)(arg0 + 0x58), *(f32 *)(arg0 + 0x54), lbl_80200764 * *(s32 *)(arg0 + 0x94), lbl_80200764 * camGetAngleY(0));
         dbgPrintf(s + 0x110, *(f32 *)(arg0 + 0xA4), *(f32 *)(arg0 + 0xA8), *(f32 *)(arg0 + 0xAC));
         dbgPrintf(s + 0x128, *(f32 *)(arg0 + 0xB0), *(f32 *)(arg0 + 0xB4), *(f32 *)(arg0 + 0xB8));
-        h = fn_80046868(0);
+        h = camGetCObj(0);
         f = HSD_CObjGetFov();
         dbgPrintf(s + 0x140);
         p = HSD_CObjGetViewingMtxPtr(h);
@@ -1434,7 +1434,7 @@ void fn_80045ED8(f32 *out, CamTarget *a, s32 ia, s32 ib, s32 flag) {
 
     if (ia < 0 && ib < 0) {
         PSMTXIdentity(out);
-        out[7] = fn_80047458(0);
+        out[7] = stageGetGroundY(0);
         return;
     }
     b = a->other;
@@ -1570,7 +1570,7 @@ s32 fn_80046740(void) {
     return o;
 }
 
-static inline void fn_80046868_ini(u8 *n, s32 id) {
+static inline void camInitGObj(u8 *n, s32 id) {
     extern u8 lbl_8020000B;
     extern void fn_800132CC(u8 *);
     void fn_801631CC(void *, u8, s32);
@@ -1581,40 +1581,40 @@ static inline void fn_80046868_ini(u8 *n, s32 id) {
     *(s32 *)(n + 0x20) = 0;
 }
 
-static inline u8 *fn_80046868_mk(s32 a, s32 b, s32 c) {
+static inline u8 *camCreateGObj(s32 a, s32 b, s32 c) {
     extern s32 fn_80046740(void);
     void *GObj_Create(s32, s32, s32);
     u8 *n = GObj_Create(a, b, c);
-    fn_80046868_ini(n, fn_80046740());
+    camInitGObj(n, fn_80046740());
     return n;
 }
 
-static inline u8 *fn_80046868_get2(void) {
+static inline u8 *camGetGObj(void) {
     void *fn_8016317C(s32);
     u8 *h = fn_8016317C(0);
     if (h == NULL) {
-        h = fn_80046868_mk(0, 0, 0x80);
+        h = camCreateGObj(0, 0, 0x80);
     }
     return h;
 }
 
-s32 fn_80046868() {
+s32 camGetCObj() {
     f32 pad[4];
-    return *(s32 *)(fn_80046868_get2() + 0x28);
+    return *(s32 *)(camGetGObj() + 0x28);
 }
 
-s32 fn_800468F4(s32 unused) {
-    extern s32 fn_80006854(f32, f32);
+s32 camGetAngleY(s32 unused) {
+    extern s32 mathAtan2(f32, f32);
     void *HSD_CObjGetInvViewingMtxPtr(s32);
     void *fn_8016317C(s32);
     f32 pad[8];
     u8 *h = fn_8016317C(0);
     u8 *t;
     if (h == NULL) {
-        h = fn_80046868_mk(0, 0, 0x80);
+        h = camCreateGObj(0, 0, 0x80);
     }
     t = HSD_CObjGetInvViewingMtxPtr(*(s32 *)(h + 0x28));
-    return -fn_80006854(*(f32 *)(t + 0x20), *(f32 *)(t + 0x28));
+    return -mathAtan2(*(f32 *)(t + 0x20), *(f32 *)(t + 0x28));
 }
 
 f32 fn_80046994(void *arg0) {

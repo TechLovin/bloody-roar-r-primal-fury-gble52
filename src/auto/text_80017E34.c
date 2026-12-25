@@ -138,7 +138,7 @@ s32 fn_80017E34(void *list_, s32 arg1, s32 *a2) {
 s32 fn_80018120(u8 *a, u8 *b, f32 *out) {
     extern void PSMTXMultVec(void *, f32 *, f32 *);
     extern f32 PSVECMag(void *);
-    extern void fn_800B0C64(f32 *, void *, f32 *, f32);
+    extern void mtxMultVecSR(f32 *, void *, f32 *, f32);
     f32 va[4];
     f32 vb[4];
     f32 ra, rb;
@@ -173,7 +173,7 @@ s32 fn_80018120(u8 *a, u8 *b, f32 *out) {
         t[0] = x;
         t[1] = 0.0f;
         t[2] = 0.0f;
-        fn_800B0C64(t, *(void **)(a + 4), t, x);
+        mtxMultVecSR(t, *(void **)(a + 4), t, x);
         ra = PSVECMag(t);
     }
     if (!(*(u32 *)b & 0x10000)) {
@@ -183,7 +183,7 @@ s32 fn_80018120(u8 *a, u8 *b, f32 *out) {
         u[0] = x;
         u[1] = 0.0f;
         u[2] = 0.0f;
-        fn_800B0C64(u, *(void **)(b + 4), u, x);
+        mtxMultVecSR(u, *(void **)(b + 4), u, x);
         ra = ra + PSVECMag(u);
     }
     out[0] = va[0] - vb[0];
@@ -196,7 +196,7 @@ s32 fn_80018120(u8 *a, u8 *b, f32 *out) {
 }
 
 s32 fn_800182F0(u8 *a, u8 *b, f32 *out) {
-    extern void fn_800B0C64(f32 *, void *, f32 *, f32);
+    extern void mtxMultVecSR(f32 *, void *, f32 *, f32);
     extern void PSMTXInverse(void *, f32 *);
     extern void PSMTXMultVec(void *, f32 *, f32 *);
     extern void PSMTXMultVecSR(void *, f32 *, f32 *);
@@ -223,7 +223,7 @@ s32 fn_800182F0(u8 *a, u8 *b, f32 *out) {
         w[1] = 0.0f;
         w[2] = 0.0f;
         w[3] = 0.0f;
-        fn_800B0C64(w, *(void **)(a + 4), w, x);
+        mtxMultVecSR(w, *(void **)(a + 4), w, x);
         r29 = PSVECMag(w);
     }
     flags = *(u32 *)b;
@@ -414,7 +414,7 @@ have:
 }
 
 s32 fn_80018AB0(u8 *a, u8 *b, f32 *out) {
-    extern void fn_800B0C64(f32 *, void *, f32 *, f32);
+    extern void mtxMultVecSR(f32 *, void *, f32 *, f32);
     extern void PSMTXInverse(void *, f32 *);
     extern void PSMTXMultVec(void *, f32 *, f32 *);
     extern void PSMTXMultVecSR(void *, f32 *, f32 *);
@@ -435,7 +435,7 @@ s32 fn_80018AB0(u8 *a, u8 *b, f32 *out) {
         w[1] = 0.0f;
         w[2] = 0.0f;
         w[3] = 0.0f;
-        fn_800B0C64(w, *(void **)(a + 4), w, x);
+        mtxMultVecSR(w, *(void **)(a + 4), w, x);
         r30 = PSVECMag(w);
     }
     flags = *(u32 *)b;
@@ -545,7 +545,7 @@ s32 fn_80018AB0(u8 *a, u8 *b, f32 *out) {
 }
 
 s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
-    extern void fn_800B0C64(f32 *, void *, f32 *);
+    extern void mtxMultVecSR(f32 *, void *, f32 *);
     extern f32 PSVECMag(void *);
     ColObj *ca = (ColObj *)a;
     ColObj *cb = (ColObj *)b;
@@ -563,14 +563,14 @@ s32 fn_80018E34(u8 *a, u8 *b, f32 *out) {
         r = ca->radius;
     } else {
         Vec4_set(t, ca->radius, 0.0f, 0.0f, 0.0f);
-        fn_800B0C64(t, ca->mtx, t);
+        mtxMultVecSR(t, ca->mtx, t);
         r = PSVECMag(t);
     }
     if (!(cb->flags & 0x10000)) {
         r += cb->radius;
     } else {
         Vec4_set(u, cb->radius, 0.0f, 0.0f, 0.0f);
-        fn_800B0C64(u, cb->mtx, u);
+        mtxMultVecSR(u, cb->mtx, u);
         r += PSVECMag(u);
     }
     V3_98_copy((V3_98 *)pa, (V3_98 *)&ca->pos);

@@ -118,8 +118,8 @@ static inline void vecSet(Vec77A1C *v, f32 x, f32 y, f32 z) {
 
 u32 *fn_80077A1C(void *a, State77A1C *b, u32 *c) {
     extern f32 (*modelGetMappedJointMtx(void *, void *, s32))[4];
-    extern void fn_800123B8(void *, f32 *);
-    extern void fn_80011750(void *);
+    extern void modelSetPos(void *, f32 *);
+    extern void modelUpdate(void *);
     s32 *p54;
     s32 *p50;
 
@@ -210,8 +210,8 @@ u32 *fn_80077A1C(void *a, State77A1C *b, u32 *c) {
         w->y = mtx[1][3];
         w->z = mtx[2][3];
         vecAdd(&dir, &base);
-        fn_800123B8(model, &dir.x);
-        fn_80011750(model);
+        modelSetPos(model, &dir.x);
+        modelUpdate(model);
         break;
     }
     case 6: {
@@ -269,7 +269,7 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
     extern void fn_800C9AA4(void);
     extern void fn_800C9C24(void);
     extern void fn_800C9D50(void);
-    extern void *fn_80010210(void *, s32, s32);
+    extern void *modelCreate(void *, s32, s32);
     extern Obj77E88 *fn_80010700(s32, s32);
     extern void *GObj_Create(s32, s32, s32);
     extern void fn_801631CC(void *, u8, s32);
@@ -278,7 +278,7 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
     extern s32 fn_800CA500(s32, void *, s32, s32, s32);
     extern s32 fn_800CAC80(void *, s32, s32, s32);
     extern s32 fn_800CAE94(void *, s32, u32);
-    extern void fn_80012E54(void *, u32);
+    extern void modelGXProc(void *, u32);
     extern void GObj_SetupGXLink(s32, void *, u8, u8);
     extern s32 txgLoad(s32, s32);
     extern s32 taskSendAll(s32);
@@ -394,7 +394,7 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
         break;
     case 10:
         c = scrGetTwoOperands(a, b, &p58, &p54, c);
-        fn_80010210(c, *p58, *p54 | 1);
+        modelCreate(c, *p58, *p54 | 1);
         *(s32 **)(b + 0x5C) += 1;
         break;
     case 11: {
@@ -477,7 +477,7 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
         c = scrGetOperand(a, b, &p58, c);
         set = (ModelSet77E88 *)*p58;
         for (i = 0; i < set->count; i++) {
-            GObj_SetupGXLink(*(s32 *)(*(u8 **)(set->parts34[i] + 4) + 0x2C), (void *)fn_80012E54, c[0], c[1]);
+            GObj_SetupGXLink(*(s32 *)(*(u8 **)(set->parts34[i] + 4) + 0x2C), (void *)modelGXProc, c[0], c[1]);
         }
         c += 2;
         break;

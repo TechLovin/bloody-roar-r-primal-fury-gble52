@@ -26,7 +26,7 @@ void taskRun(void *arg0);
 s32 taskSendAll(s32 arg0);
 void taskDelete();
 s16 fn_8000ABE8(s32 a);
-s32 fn_8000AD80(void *arg);
+s32 pauseUpdate(void *arg);
 s32 aramFileFreeByFlags(u32 arg0, u32 arg1);
 s32 aramFileLoad(s32 arg0, s32 arg1);
 void aramFileCompact(void);
@@ -253,7 +253,7 @@ void fn_800232E0(s32 arg0) {
     }
 }
 
-void fn_80036F84(char *, int, int, int, int, char *);
+void packMakePath(char *, int, int, int, int, char *);
 void fn_8002354C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
     void aramFileCompact();
     char buf[0x100];
@@ -286,62 +286,62 @@ void fn_8002354C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
     switch (a5) {
     case 0:
         if (a0 > 0) {
-            fn_80036F84(buf, 4, 0, 0, 0, 0);
+            packMakePath(buf, 4, 0, 0, 0, 0);
             aramFileLoad((s32)buf, 0x2000);
-            fn_80036F84(buf, 2, a0, 0, 0, 0);
+            packMakePath(buf, 2, a0, 0, 0, 0);
             aramFileLoad((s32)buf, 0x10000);
         }
         if (a1 > 0) {
-            fn_80036F84(buf, 1, 0, 0, 0, 0);
+            packMakePath(buf, 1, 0, 0, 0, 0);
             aramFileLoad((s32)buf, 0x2000);
-            fn_80036F84(buf, 1, a1, 0xA, 0, 0);
+            packMakePath(buf, 1, a1, 0xA, 0, 0);
             aramFileLoad((s32)buf, 0x40000);
-            fn_80036F84(buf, 1, a1, 0x1E, 0, 0);
+            packMakePath(buf, 1, a1, 0x1E, 0, 0);
             aramFileLoad((s32)buf, 0x40000);
-            fn_80036F84(buf, 1, a1, a2, 0, 0);
+            packMakePath(buf, 1, a1, a2, 0, 0);
             aramFileLoad((s32)buf, 0x400000);
         }
         if (a3 > 0) {
-            fn_80036F84(buf, 1, 0, 0, 0, 0);
+            packMakePath(buf, 1, 0, 0, 0, 0);
             aramFileLoad((s32)buf, 0x2000);
-            fn_80036F84(buf, 1, a3, 0xA, 0, 0);
+            packMakePath(buf, 1, a3, 0xA, 0, 0);
             aramFileLoad((s32)buf, 0x80000);
-            fn_80036F84(buf, 1, a3, 0x1E, 0, 0);
+            packMakePath(buf, 1, a3, 0x1E, 0, 0);
             aramFileLoad((s32)buf, 0x80000);
-            fn_80036F84(buf, 1, a3, a4, 0, 0);
+            packMakePath(buf, 1, a3, a4, 0, 0);
             aramFileLoad((s32)buf, 0x800000);
         }
         break;
     case 1:
     case 2:
         if (a0 > 0) {
-            fn_80036F84(buf, 4, 0, 0, 0, 0);
+            packMakePath(buf, 4, 0, 0, 0, 0);
             fileReqLoadAram((s32)buf, 0x2000);
-            fn_80036F84(buf, 2, a0, 0, 0, 0);
+            packMakePath(buf, 2, a0, 0, 0, 0);
             fileReqLoadAram((s32)buf, 0x10000);
         }
         if (a1 > 0) {
-            fn_80036F84(buf, 1, 0, 0, 0, 0);
+            packMakePath(buf, 1, 0, 0, 0, 0);
             fileReqLoadAram((s32)buf, 0x2000);
-            fn_80036F84(buf, 1, a1, 0xA, 0, 0);
+            packMakePath(buf, 1, a1, 0xA, 0, 0);
             fileReqLoadAram((s32)buf, 0x40000);
-            fn_80036F84(buf, 1, a1, 0x1E, 0, 0);
+            packMakePath(buf, 1, a1, 0x1E, 0, 0);
             if (a5 == 2) {
                 fileReqLoadAram((s32)buf, 0x40000);
             }
-            fn_80036F84(buf, 1, a1, a2, 0, 0);
+            packMakePath(buf, 1, a1, a2, 0, 0);
             fileReqLoadAram((s32)buf, 0x400000);
         }
         if (a3 > 0) {
-            fn_80036F84(buf, 1, 0, 0, 0, 0);
+            packMakePath(buf, 1, 0, 0, 0, 0);
             fileReqLoadAram((s32)buf, 0x2000);
-            fn_80036F84(buf, 1, a3, 0xA, 0, 0);
+            packMakePath(buf, 1, a3, 0xA, 0, 0);
             fileReqLoadAram((s32)buf, 0x80000);
-            fn_80036F84(buf, 1, a3, 0x1E, 0, 0);
+            packMakePath(buf, 1, a3, 0x1E, 0, 0);
             if (a5 == 2) {
                 fileReqLoadAram((s32)buf, 0x80000);
             }
-            fn_80036F84(buf, 1, a3, a4, 0, 0);
+            packMakePath(buf, 1, a3, a4, 0, 0);
             fileReqLoadAram((s32)buf, 0x800000);
         }
         break;
@@ -463,7 +463,7 @@ void fn_80023CE0(s32 arg0) {
     extern void fn_8002FBC8();
     extern void fn_8003B7E4(void *, s32);
     extern void *fn_8003CD00(void *, s32);
-    extern void *fn_8003CE54(s32, s32, s32, s32, s32, s32, s32);
+    extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
     u8 *g = (u8 *)&lbl_801AAFF8;
     s32 v = *(s32 *)(g + 0x2C);
     s32 t;
@@ -472,8 +472,8 @@ void fn_80023CE0(s32 arg0) {
     }
     fn_8002FBC8(0);
     if (*(s32 *)(g + 0x10) == 7) {
-        fn_8003CE54(0, 0x10, *(s16 *)(g + 0xAE), *(s16 *)(g + 0xB0), *(s32 *)(g + 0xC0), *(s16 *)(g + 0xD0), 0);
-        fn_8003CE54(1, 0x10, *(s16 *)(g + 0x21E), *(s16 *)(g + 0x220), *(s32 *)(g + 0x230), *(s16 *)(g + 0x240), 0);
+        chrCreate(0, 0x10, *(s16 *)(g + 0xAE), *(s16 *)(g + 0xB0), *(s32 *)(g + 0xC0), *(s16 *)(g + 0xD0), 0);
+        chrCreate(1, 0x10, *(s16 *)(g + 0x21E), *(s16 *)(g + 0x220), *(s32 *)(g + 0x230), *(s16 *)(g + 0x240), 0);
         return;
     }
     if (*(s16 *)(g + 0xAA) == 2) {
@@ -493,10 +493,10 @@ void fn_80023CE0(s32 arg0) {
         fn_8003B7E4(g + 0x214, 0);
     }
     if (*(s16 *)(g + 0xAA) != 2) {
-        fn_8003CE54(0, v, *(s32 *)(g + 0x30), *(s32 *)(g + 0x34), *(s32 *)(g + 0x38), *(s32 *)(g + 0x3C), 0);
+        chrCreate(0, v, *(s32 *)(g + 0x30), *(s32 *)(g + 0x34), *(s32 *)(g + 0x38), *(s32 *)(g + 0x3C), 0);
     }
     if (*(s16 *)(g + 0x21A) != 2) {
-        fn_8003CE54(1, v, *(s32 *)(g + 0x30), *(s32 *)(g + 0x34), *(s32 *)(g + 0x38), *(s32 *)(g + 0x3C), 0);
+        chrCreate(1, v, *(s32 *)(g + 0x30), *(s32 *)(g + 0x34), *(s32 *)(g + 0x38), *(s32 *)(g + 0x3C), 0);
     }
     switch (*(s32 *)(g + 0x10)) {
     case 4:
@@ -516,7 +516,7 @@ extern s32 fn_8003DED8(void *, s32);
 extern void fn_8002E124(void *, s32);
 extern void fn_8003E098();
 extern s32 fn_800244C8(void);
-extern void fn_800B1C18(s16);
+extern void fadeSetFlags(s16);
 extern void *movieStart(s32, s32);
 extern void fn_80024750(s32);
 extern char lbl_801FDE90;
@@ -593,7 +593,7 @@ s32 fn_800240B4(void) {
 
 extern void fn_8002FBC8(void);
 extern void *fn_8003CD00(void *, s32);
-extern void *fn_8003CE54(s32, s32, s32, s32, s32, s32, s32);
+extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
 extern void fn_8002FBC8();
 s32 fn_800240BC(s32 unused) {
     u8 *g = (u8 *)&lbl_801AAFF8;
@@ -618,9 +618,9 @@ s32 fn_800240BC(s32 unused) {
     fn_8002FBC8(0);
     fn_8003CD00((s16 *)p, 0);
     if (flag == 0) {
-        fn_8003CE54(0, 0x10, a, c, 0, 0x4B, 0);
+        chrCreate(0, 0x10, a, c, 0, 0x4B, 0);
     } else {
-        fn_8003CE54(1, 0x10, b, d, 0, 0x4B, 0);
+        chrCreate(1, 0x10, b, d, 0, 0x4B, 0);
     }
     *(u32 *)(*(u8 **)(g + 0x668) + 0x11C) |= 2;
     *(u32 *)(*(u8 **)(g + 0x66C) + 0x11C) |= 2;
@@ -654,7 +654,7 @@ s32 fn_800241CC(s32 unused) {
         return 0;
     }
     fn_800244C8();
-    fn_800B1C18(1);
+    fadeSetFlags(1);
     if (sel->f4 == 0) {
         v = 0x10;
     } else {
@@ -681,7 +681,7 @@ s32 fn_800242F0(s32 arg0) {
         sel = (SelE *)(g + 0x214);
     }
     fn_800244C8();
-    fn_800B1C18(1);
+    fadeSetFlags(1);
     *(s32 *)(g + 0x684) = 2;
     v = 1;
     if (*(u32 *)((u8 *)lbl_801AA12C + 0x20) != 0) {
@@ -717,7 +717,7 @@ s32 fn_800243D0(s32 unused) {
         return 0;
     }
     fn_800244C8();
-    fn_800B1C18(1);
+    fadeSetFlags(1);
     if ((*(u32 *)((u8 *)lbl_801AA12C + 0x20) & (1 << sel->fA)) == 0) {
         v = 1;
     } else if (sel->f4 == 0) {
@@ -1253,7 +1253,7 @@ void fn_8002506C(void) {
 extern char lbl_801A8760[];
 int taskGetCount(void);
 s32 heapCountUsed(s32 arg0);
-void fn_8000A224(void);
+void padRumbleStopAll(void);
 void fn_800220C8(void *arg, s32 b);
 
 static inline void ResetRound(void) {
@@ -1311,7 +1311,7 @@ static inline void NextRound(void) {
 
 void fn_800251D4(void) {
     s16 fn_8000ABE8(s32);
-    s32 fn_8000AD80(void *);
+    s32 pauseUpdate(void *);
     s32 *g = (s32 *)&lbl_801AAFF8;
 
     switch (g[3]) {
@@ -1319,7 +1319,7 @@ void fn_800251D4(void) {
         break;
     case 1: case 2: case 3: case 5: case 6: case 7:
         if (g[0] & 0x20) {
-            if (fn_8000AD80(lbl_801A8C34) < 0) {
+            if (pauseUpdate(lbl_801A8C34) < 0) {
                 taskSendAll(1);
                 fn_80024750(0);
             }
@@ -1341,7 +1341,7 @@ void fn_80025338(s32 unused) {
     if (g->f10 == 0) {
         fn_80024750(0);
     } else if (t <= 3) {
-        fn_8000A224();
+        padRumbleStopAll();
         g->f0 &= ~0x40;
         switch (g->fC) {
         case 0:

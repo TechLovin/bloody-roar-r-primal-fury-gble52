@@ -1,7 +1,7 @@
 /* 0x800885B4-0x8008B190. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-void fn_800ABDBC(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
+void primAddSprite(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
 extern void *memcpy(void *, const void *, unsigned long);
 extern void textPutPos(s16, s16);
 extern void textPutSizeDepth(u8, u8, u8);
@@ -1139,7 +1139,7 @@ void fn_8008AF5C(void *p) {
     extern void textPutPos(s16, s16);
     extern void textPutFlagsAnd(s32);
     extern void textPutFlagsOr(s32);
-    extern void fn_800ABDBC(u16, void *, void *, s32, s32, s32, void *, u16, f32);
+    extern void primAddSprite(u16, void *, void *, s32, s32, s32, void *, u16, f32);
     switch (arg0->unk4 & 0x7F) {
     case 1:
         textPutPos(arg0->unk4C >> 16, arg0->unk54 >> 16);
@@ -1181,7 +1181,7 @@ void fn_8008AF5C(void *p) {
         spriteCurClear();
         break;
     case 0x40:
-        fn_800ABDBC(arg0->unkF8, arg0->unkFC, arg0->unk114, arg0->unk5C, arg0->unk124, arg0->unk128, arg0->unk94, arg0->unk48, arg0->unk8C);
+        primAddSprite(arg0->unkF8, arg0->unkFC, arg0->unk114, arg0->unk5C, arg0->unk124, arg0->unk128, arg0->unk94, arg0->unk48, arg0->unk8C);
         break;
     }
 }

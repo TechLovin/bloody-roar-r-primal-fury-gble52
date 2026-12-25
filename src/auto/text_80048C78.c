@@ -29,7 +29,7 @@ typedef struct EVt { u8 pad[0x40]; void *f40; } EVt;
 typedef struct EObj { EVt *vt; u8 pad4[0x10]; u32 f14; void *f18; u8 pad1C[0x68]; void *f84; } EObj;
 typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
 typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
-void fn_80006D40(f32 *v, f32 *w, f32 k);
+void vecBounce(f32 *v, f32 *w, f32 k);
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 s32 taskSendAll(s32 arg0);
 s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
@@ -38,13 +38,13 @@ void *taskFind(u32 arg0);
 
 struct EOwner;
 s32 *fn_80010700(s32 *arg0, s32 arg1);
-void fn_80011750(EOwner *p);
+void modelUpdate(EOwner *p);
 extern void PSMTXCopy(void *dst, void *src);
-void fn_80012E54(void *arg0, u32 arg1);
+void modelGXProc(void *arg0, u32 arg1);
 void fn_80012F8C(void *arg0, void *arg1);
-void fn_8001708C(s32 a0, s32 arg1);
+void colSetEnable(s32 a0, s32 arg1);
 void fn_8001729C(F7NodeA *a, F7ListA *b);
-void fn_800172F4(F7NodeA *a, F7ListA *b);
+void colSetUnlink(F7NodeA *a, F7ListA *b);
 f32 fn_80017730(LstHead *arg0);
 void *fn_80017C74(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
 extern s32 taskSendAll(s32);
@@ -222,7 +222,7 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
         model->gobj = GObj_Create(0x8000, 0x1E, 0x80);
         link = lbl_80200009;
         fn_801631CC(model->gobj, link, (s32)model->root);
-        GObj_SetupGXLink(model->gobj, (void *)fn_80012E54, 0x14, 0x80);
+        GObj_SetupGXLink(model->gobj, (void *)modelGXProc, 0x14, 0x80);
         fn_80012F8C((void *)model->gobj, model);
     }
     work->state = 0;
@@ -241,15 +241,15 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
     HSD_JObjClearFlagsAll(work->model->root, 0x10);
     work->num = work->model->num;
     fn_8001729C((F7NodeA *)work->node, (F7ListA *)(lbl_801AA480 + 0x18));
-    fn_800172F4((F7NodeA *)work->node, (F7ListA *)(lbl_801AA480 + 0x18));
+    colSetUnlink((F7NodeA *)work->node, (F7ListA *)(lbl_801AA480 + 0x18));
     work->unk54 = 0x2004;
     work->unk58 = 0x20;
     work->entries = work->entryBuf;
-    fn_8001708C((s32)work->node, 2);
+    colSetEnable((s32)work->node, 2);
     getMtxPos((f32 *)(src->parts[partNo].bone + 0x44), (ShardVec *)&base);
     PSMTXCopy(src->parts[partNo].bone + 0x44, work->model->parts[0].mtx);
     work->model->parts[0].flags |= 0x1E0;
-    fn_80011750((void *)work->model);
+    modelUpdate((void *)work->model);
     n = 0;
     for (i = 1; i < work->num; i++) {
         part = &work->model->parts[i];
@@ -295,7 +295,7 @@ s32 fn_80048C78(ShardOwner *owner, ShardParam *param, s32 type) {
             n++;
         }
     }
-    fn_80011750((void *)work->model);
+    modelUpdate((void *)work->model);
     return 0;
 }
 
@@ -339,14 +339,14 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
     extern f32 fn_80017730(LstHead *);
     extern void PSMTXInverse(void *, void *);
     extern void PSMTXMultVecSR(void *, ShardVec *, ShardVec *);
-    extern void fn_80006D40(f32 *, f32 *, f32);
+    extern void vecBounce(f32 *, f32 *, f32);
     extern void fn_80047678(s32, s32);
     extern void fn_80047078(s32);
     extern void *fn_8016BC70(s32, s32, s32);
     extern void psSetUserFunc(s32, u32);
     extern void taskSendList(s32, s32, s32);
     extern void taskDelete(void *);
-    extern void fn_80011750(void *);
+    extern void modelUpdate(void *);
     s32 state;
     f32 mtx[3][4];
     ShardVec push;
@@ -413,7 +413,7 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
                             normalizeVec(&dir, (ShardVec *)(lbl_801A8D78 + 0xF60));
                             PSMTXMultVecSR(mtx, (ShardVec *)(lbl_801A8D78 + 0xF60), &push);
                             PSMTXMultVecSR(mtx, &dir, &dir);
-                            fn_80006D40(&work->vel[n].x, &dir.x, 0.2f);
+                            vecBounce(&work->vel[n].x, &dir.x, 0.2f);
                             part->pos.x += push.x;
                             part->pos.y += push.y;
                             part->pos.z += push.z;
@@ -472,7 +472,7 @@ s32 fn_800492D4(ShardWork *work, u32 arg1) {
             }
             work->frame++;
         }
-        fn_80011750(work->model);
+        modelUpdate(work->model);
         break;
     case 0xF0:
         if (work->model != NULL) {
@@ -585,13 +585,13 @@ s32 fn_800498EC(char *arg0, s32 *arg1, f32 *arg2) {
     *arg1 |= 0x20;
     work->num = *(s32 *)((char *)work->model + 0x34);
     fn_8001729C((F7NodeA *)work->node, (F7ListA *)(lbl_801AA480 + 0x18));
-    fn_800172F4((F7NodeA *)work->node, (F7ListA *)(lbl_801AA480 + 0x18));
+    colSetUnlink((F7NodeA *)work->node, (F7ListA *)(lbl_801AA480 + 0x18));
     work->unk54 = 0x2004;
     work->unk58 = 0x20;
     work->entries = work->entryBuf;
-    fn_8001708C((s32)work->node, 2);
+    colSetEnable((s32)work->node, 2);
     fn_80049834((void *)work, 0);
-    fn_80011750((void *)work->model);
+    modelUpdate((void *)work->model);
     for (i = 1; i < work->num; i++) {
         Part498EC *part = (Part498EC *)(*(char **)((char *)work->model + 0x38) + i * 0xB4);
         u8 *bone = part->bone;
@@ -649,7 +649,7 @@ s32 fn_800498EC(char *arg0, s32 *arg1, f32 *arg2) {
             n++;
         }
     }
-    fn_80011750((void *)work->model);
+    modelUpdate((void *)work->model);
     return 0;
 }
 
@@ -667,7 +667,7 @@ s32 fn_80049C80(ShardWork *work, u32 arg1) {
         }
         if ((arg1 & 0x800) && ((ShardGame *)lbl_801A8D78)->unk58 == 0x3E9) {
             fn_80049834((void *)work, 0);
-            fn_80011750((void *)work->model);
+            modelUpdate((void *)work->model);
             work->state = 0xF0;
             return 1;
         }
@@ -682,7 +682,7 @@ s32 fn_80049C80(ShardWork *work, u32 arg1) {
             work->timer--;
             if (work->timer <= 0) {
                 fn_80049834((void *)work, 1);
-                fn_80011750((void *)work->model);
+                modelUpdate((void *)work->model);
                 *(u32 *)work->owner |= 0x100;
                 work->state = 0xF0;
                 break;
@@ -756,7 +756,7 @@ s32 fn_80049C80(ShardWork *work, u32 arg1) {
                 work->frame++;
             }
         }
-        fn_80011750((void *)work->model);
+        modelUpdate((void *)work->model);
         break;
     case 0xF0:
         ((ShardGame *)lbl_801A8D78)->unk60 = 9;

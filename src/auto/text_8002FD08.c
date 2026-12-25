@@ -18,7 +18,7 @@ void fn_8000AC5C(s32 arg0);
 void fn_80021F70(s32 *a, s32 b);
 void fn_80022048(s32 *a, s32 b);
 extern s16 lbl_801AA188[];
-extern void fn_800B1C18(s16);
+extern void fadeSetFlags(s16);
 s32 fn_800248B4(void);
 void fn_80024AA0(void);
 extern u8 lbl_801A8C74[];
@@ -105,13 +105,13 @@ void fn_8002FEE0(s32 *arg0) {
     extern void fn_8002A8E4();
     extern s32 fn_8003FF88();
     extern void fn_8003FD24(s32, s32);
-    extern void fn_800B1A68(s16, u16);
-    extern void fn_800B1B6C(u32, f32, f32, f32);
+    extern void fadeStart(s16, u16);
+    extern void fadeFromTo(u32, f32, f32, f32);
     extern void fn_8003FD04();
     extern void fn_8003FE3C();
     extern void fn_8003FF3C();
     extern void *fn_8003FFC8();
-    extern void fn_800B1ACC(s16);
+    extern void fadeSetHold(s16);
     s32 *s;
     u32 *p28;
     u32 *p29;
@@ -120,10 +120,10 @@ void fn_8002FEE0(s32 *arg0) {
     s = (s32 *)fn_8003FFC8();
     switch ((u8)s[5]) {
     case 1:
-        fn_800B1B6C(0, 255.0f, 0.0f, 5.0f);
-        fn_800B1B6C(1, 255.0f, 255.0f, 0.0f);
-        fn_800B1ACC(0);
-        fn_800B1A68(0, 4);
+        fadeFromTo(0, 255.0f, 0.0f, 5.0f);
+        fadeFromTo(1, 255.0f, 255.0f, 0.0f);
+        fadeSetHold(0);
+        fadeStart(0, 4);
         s[7] = s[3];
         s[6] = 0;
         fn_8003FD04(0);
@@ -133,7 +133,7 @@ void fn_8002FEE0(s32 *arg0) {
         s[6] = s[6] + 1;
         if (s[6] >= 10) {
             s32 t;
-            fn_800B1C18(1);
+            fadeSetFlags(1);
             s[6] = 0;
             t = s[5];
             s[5] = t + 1;
@@ -180,13 +180,13 @@ void fn_8002FEE0(s32 *arg0) {
             fn_8003FD24(1, 0);
         }
         if (s[6] == 1) {
-            fn_800B1C18(1);
+            fadeSetFlags(1);
         }
         if (s[7] == s[3]) {
-            fn_800B1B6C(0, 255.0f, 0.0f, 5.0f);
-            fn_800B1B6C(1, 255.0f, 255.0f, 0.0f);
-            fn_800B1ACC(0);
-            fn_800B1A68(0, 4);
+            fadeFromTo(0, 255.0f, 0.0f, 5.0f);
+            fadeFromTo(1, 255.0f, 255.0f, 0.0f);
+            fadeSetHold(0);
+            fadeStart(0, 4);
             sndRequest(0x300, 0x127, 0x7F00, 0);
         }
         {
@@ -194,7 +194,7 @@ void fn_8002FEE0(s32 *arg0) {
             s[6] = t + 1;
             if (fn_8003FF88(-1, t) == 4 || s[6] > 0x2D) {
                 s32 u;
-                fn_800B1C18(1);
+                fadeSetFlags(1);
                 s[6] = 0;
                 u = s[5];
                 s[5] = u + 1;
@@ -238,34 +238,34 @@ void fn_8002FEE0(s32 *arg0) {
             if (s[7] == s[3]) {
                 switch (s[5] >> 8) {
                 case 0:
-                    fn_800B1B6C(0, 255.0f, 0.0f, 5.0f);
-                    fn_800B1B6C(1, 255.0f, 255.0f, 0.0f);
-                    fn_800B1ACC(0);
-                    fn_800B1A68(0, 4);
+                    fadeFromTo(0, 255.0f, 0.0f, 5.0f);
+                    fadeFromTo(1, 255.0f, 255.0f, 0.0f);
+                    fadeSetHold(0);
+                    fadeStart(0, 4);
                     break;
                 case 1:
-                    fn_800B1B6C(2, 0.0f, 0.0f, 0.0f);
-                    fn_800B1B6C(3, 1.05f, 1.05f, 0.0f);
-                    fn_800B1B6C(0, 128.0f, 128.0f, 0.0f);
-                    fn_800B1B6C(1, 255.0f, 255.0f, 0.0f);
-                    fn_800B1A68(0, 0x38);
+                    fadeFromTo(2, 0.0f, 0.0f, 0.0f);
+                    fadeFromTo(3, 1.05f, 1.05f, 0.0f);
+                    fadeFromTo(0, 128.0f, 128.0f, 0.0f);
+                    fadeFromTo(1, 255.0f, 255.0f, 0.0f);
+                    fadeStart(0, 0x38);
                     break;
                 case 2:
-                    fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
-                    fn_800B1A68(0, 0x200);
+                    fadeFromTo(1, 0.0f, 0.0f, 0.0f);
+                    fadeStart(0, 0x200);
                     break;
                 case 3:
-                    fn_800B1B6C(2, 0.0f, 5.0f, 10.0f);
-                    fn_800B1B6C(3, 1.02f, 1.02f, 0.0f);
-                    fn_800B1B6C(0, 160.0f, 160.0f, 0.0f);
-                    fn_800B1B6C(1, 255.0f, 255.0f, 0.0f);
-                    fn_800B1A68(0, 0x38);
+                    fadeFromTo(2, 0.0f, 5.0f, 10.0f);
+                    fadeFromTo(3, 1.02f, 1.02f, 0.0f);
+                    fadeFromTo(0, 160.0f, 160.0f, 0.0f);
+                    fadeFromTo(1, 255.0f, 255.0f, 0.0f);
+                    fadeStart(0, 0x38);
                     break;
                 case 4:
-                    fn_800B1B6C(0, 255.0f, 0.0f, 5.0f);
-                    fn_800B1B6C(1, 255.0f, 255.0f, 0.0f);
-                    fn_800B1ACC(0);
-                    fn_800B1A68(0, 4);
+                    fadeFromTo(0, 255.0f, 0.0f, 5.0f);
+                    fadeFromTo(1, 255.0f, 255.0f, 0.0f);
+                    fadeSetHold(0);
+                    fadeStart(0, 4);
                     break;
                 }
                 s[6] = 0;
@@ -290,7 +290,7 @@ void fn_8002FEE0(s32 *arg0) {
 end:
                 *(s32 *)(lbl_801A8D78 + 0x60) = 0x1A;
                 taskSendAll(0x1000);
-                fn_800B1C18(1);
+                fadeSetFlags(1);
                 fn_8003FF3C(0);
                 fn_8003FD04(0);
                 s[5] = 0;
@@ -309,8 +309,8 @@ end:
 
 extern void fn_8003FD24(s32, s32);
 extern s32 fn_8003FF88(s32);
-extern void fn_800B1A68(s16, u16);
-extern void fn_800B1B6C(u32, f32, f32, f32);
+extern void fadeStart(s16, u16);
+extern void fadeFromTo(u32, f32, f32, f32);
 s32 fn_80030608(s32 *p, s32 arg1) {
     extern s16 lbl_801AA188[];
     extern u8 lbl_801A8C74[];
@@ -335,25 +335,25 @@ s32 fn_80030608(s32 *p, s32 arg1) {
     }
     if (lbl_801AA188[0] != 0) {
         if ((lbl_801A8C34[9] & 0x10) && (lbl_801A8C34[10] & 0x400000)) {
-            fn_800B1B6C(2, 0.0f, 0.0f, 0.0f);
-            fn_800B1B6C(3, 1.05f, 1.05f, 0.0f);
-            fn_800B1B6C(0, 128.0f, 128.0f, 0.0f);
-            fn_800B1B6C(1, 255.0f, 255.0f, 0.0f);
-            fn_800B1A68(0, 0x38);
+            fadeFromTo(2, 0.0f, 0.0f, 0.0f);
+            fadeFromTo(3, 1.05f, 1.05f, 0.0f);
+            fadeFromTo(0, 128.0f, 128.0f, 0.0f);
+            fadeFromTo(1, 255.0f, 255.0f, 0.0f);
+            fadeStart(0, 0x38);
         }
         if ((lbl_801A8C34[9] & 0x10) && (lbl_801A8C34[10] & 0x800000)) {
-            fn_800B1B6C(2, 0.0f, 5.0f, 10.0f);
-            fn_800B1B6C(3, 1.02f, 1.02f, 0.0f);
-            fn_800B1B6C(0, 160.0f, 160.0f, 0.0f);
-            fn_800B1B6C(1, 255.0f, 255.0f, 0.0f);
-            fn_800B1A68(0, 0x38);
+            fadeFromTo(2, 0.0f, 5.0f, 10.0f);
+            fadeFromTo(3, 1.02f, 1.02f, 0.0f);
+            fadeFromTo(0, 160.0f, 160.0f, 0.0f);
+            fadeFromTo(1, 255.0f, 255.0f, 0.0f);
+            fadeStart(0, 0x38);
         }
         if ((lbl_801A8C34[9] & 0x10) && (lbl_801A8C34[10] & 0x100000)) {
-            fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
-            fn_800B1A68(0, 0x200);
+            fadeFromTo(1, 0.0f, 0.0f, 0.0f);
+            fadeStart(0, 0x200);
         }
         if ((lbl_801A8C34[9] & 0x10) && (lbl_801A8C34[10] & 0x200000)) {
-            fn_800B1C18(1);
+            fadeSetFlags(1);
         }
     }
     if (arg1 != 0) {

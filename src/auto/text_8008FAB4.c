@@ -28,8 +28,8 @@ void frameInit(void);
 void frameExit(void);
 void taskRunLists(s32 a, s32 b);
 void padUpdate(void);
-void fn_8000A300(void *arg0, s32 arg1, s8 arg2);
-void fn_8000A33C(ObjA3 *o);
+void dbgMenuInit(void *arg0, s32 arg1, s8 arg2);
+void dbgMenuRun(ObjA3 *o);
 void bgmCheckDiscError(void);
 s32 fileUpdate(void);
 u32 discErrorCheck(s32 arg0);
@@ -62,7 +62,7 @@ s32 sndMenuRun() {
     extern void padUpdate(void);
     extern void fileUpdate(s32);
     extern void sndMenuUpdate(void *, s32);
-    extern void fn_800A3C58(s32, s32);
+    extern void drawInit(s32, s32);
     extern void drawExit(void);
     extern void HSD_GObj_RunProcs(void);
     struct { s32 w[7]; s32 a; s32 tail[10]; } s;
@@ -70,7 +70,7 @@ s32 sndMenuRun() {
 
     pad = 0;
     s.a = 0;
-    fn_800A3C58(0x100, 0);
+    drawInit(0x100, 0);
     frameInit(0);
     frameLoopBegin();
     *(s32 *)(lbl_801A8D78 + 0x4C) = 0;
@@ -146,7 +146,7 @@ s32 sndMenuUpdate(u8 *arg0, u32 arg1) {
     case 0:
         *(s32 *)(arg0 + 0x20) = 0;
         bgmStop();
-        fn_8000A300(arg0, (s32)sndMenuProc, 0xE);
+        dbgMenuInit(arg0, (s32)sndMenuProc, 0xE);
         *(s16 *)(arg0 + 0x24) = 0;
         *(s16 *)(arg0 + 0x26) = 0;
         *(s16 *)(arg0 + 0x28) = 0;
@@ -172,7 +172,7 @@ s32 sndMenuUpdate(u8 *arg0, u32 arg1) {
             *(s32 *)(arg0 + 0x1C) = 0xF0;
             *(s32 *)(arg0 + 0x20) = 0;
         }
-        fn_8000A33C((ObjA3 *)arg0);
+        dbgMenuRun((ObjA3 *)arg0);
         break;
     case 0xF0:
         sndReverbOff();

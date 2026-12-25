@@ -87,7 +87,7 @@ s32 poolCreate(s32 arg0, s32 arg1);
 int taskGetCount(void);
 s32 dbgPrintf(const char *fmt, ...);
 void padUpdate(void);
-void fn_8000A224(void);
+void padRumbleStopAll(void);
 extern void hsdDumpClassStat(int, int, int);
 extern void fn_80153EC8(void *, void *);
 extern void fn_80153EF8(void);
@@ -151,7 +151,7 @@ void sysReset(void) {
     M2C_UNK frameWait();
     M2C_UNK frameDraw();
     M2C_UNK HSD_VISetUserPreRetraceCallback(M2C_UNK);
-    fn_8000A224();
+    padRumbleStopAll();
     HSD_VISetUserPreRetraceCallback(0);
     HSD_VISetUserPostRetraceCallback(0);
     HSD_VISetBlack(1);
@@ -173,7 +173,7 @@ void sysCheckReset(void) {
         audioStopAllSounds();
         bgmStop();
         if (fileReqGetCount() == 0 && OSGetResetSwitchState() == 0) {
-            fn_8000A224();
+            padRumbleStopAll();
             HSD_VISetUserPreRetraceCallback(0);
             HSD_VISetUserPostRetraceCallback(0);
             HSD_VISetBlack(1);

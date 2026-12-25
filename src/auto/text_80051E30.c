@@ -89,8 +89,8 @@ extern s32 lbl_80178B48[];
 typedef struct E54 { u8 pad0[0x38]; u32 f38; u8 pad3C[0xc]; s32 f48; } E54;
 extern u8 lbl_8020000A;
 extern char lbl_80180AFC[];
-extern void fn_800135B4(void *, u32);
-extern s32 fn_8001345C(void *, s32, s32);
+extern void lightGXProc(void *, u32);
+extern s32 lightLoad(void *, s32, s32);
 extern s32 HSD_LObjLoadDesc(void *);
 extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
@@ -121,18 +121,18 @@ s32 packClose(s32 arg0);
 s32 assetFreeByData(u32 arg0, u32 arg1);
 s32 assetFreeByFlags(u32 arg0, u32 arg1);
 void fn_800132CC(u8 *arg0);
-s32 fn_8001345C(void *arg0, s32 arg1, s32 arg2);
-s32 fn_8001356C(void);
-void fn_800135B4(void *arg0, u32 arg1);
+s32 lightLoad(void *arg0, s32 arg1, s32 arg2);
+s32 lightFreeAll(void);
+void lightGXProc(void *arg0, u32 arg1);
 s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 lbl_801AA12C[];
 void fn_8002354C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
-extern void *fn_8003CE54(s32, s32, s32, s32, s32, s32, s32);
+extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
 s32 fn_800249A8(s32 unused);
 extern Fn50F90Ent lbl_801A8C74[];
 extern s32 taskSendAll(s32);
 extern void *memset(void *, int, u32);
-void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 extern u32 HSD_Rand();
 void fn_80040014(void *arg, s32 arg1);
 extern u32 HSD_Rand();
@@ -313,7 +313,7 @@ s32 fn_80051F1C(SelectLoader *loader, u32 flag) {
                     loader->unk_44[i]++;
                     break;
                 case 5:
-                    loader->unk_64[i] = (s32)fn_8003CE54(i, 0, loader->unk_14[i], loader->unk_24[i],
+                    loader->unk_64[i] = (s32)chrCreate(i, 0, loader->unk_14[i], loader->unk_24[i],
                                                          lbl_801AAFF8.players[i].f1C, parent->unk148, 2);
                     loader->unk_44[i]++;
                     break;
@@ -1639,23 +1639,23 @@ void fn_80056504(void *arg0) {
     s32 s;
     if (arg0 != 0) {
         for (i = 0;; i++) {
-            r = fn_8001345C(arg0, i, 0);
+            r = lightLoad(arg0, i, 0);
             if (r == 0) break;
             h = GObj_Create(0x6000, 10, 0x80);
             fn_801631CC(h, lbl_8020000A, r);
-            GObj_SetupGXLink(h, (void *)fn_800135B4, 0, 0x80);
+            GObj_SetupGXLink(h, (void *)lightGXProc, 0, 0x80);
         }
     } else {
         h2 = GObj_Create(0x6000, 10, 0x80);
         s = HSD_LObjLoadDesc(lbl_80180AFC);
         fn_801631CC(h2, lbl_8020000A, s);
-        GObj_SetupGXLink(h2, (void *)fn_800135B4, 0, 0x80);
+        GObj_SetupGXLink(h2, (void *)lightGXProc, 0, 0x80);
     }
 }
 
 void fn_800565DC(void) {
-    M2C_UNK fn_8001356C();
-    fn_8001356C();
+    M2C_UNK lightFreeAll();
+    lightFreeAll();
 }
 
 void fn_800565FC(char *a) {

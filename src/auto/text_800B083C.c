@@ -5,7 +5,7 @@ extern u8 lbl_80200009;
 extern f32 PSVECMag(void *);
 typedef struct N12B8 { u8 pad0[4]; struct N12B8 *next; struct N12B8 *f8; u8 padC[4]; struct N12B8 *child; } N12B8;
 
-static inline f32 fn_800B0BC8_abs(f32 x) {
+static inline f32 absBits(f32 x) {
     *(u32 *)&x &= 0x7FFFFFFF;
     return x;
 }
@@ -45,7 +45,7 @@ extern char lbl_801A8760[];
 extern int heapAlloc();
 extern s16 lbl_801AA1F8[];
 extern void HSD_JObjAnimAll(void *);
-s32 fn_80006854(f32 x, f32 y);
+s32 mathAtan2(f32 x, f32 y);
 extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
 extern s16 lbl_801AA188[];
@@ -59,18 +59,18 @@ extern void *HSD_JObjGetDObj(void);
 extern u8 lbl_801AA6A0[];
 extern u8 lbl_801AA6A0[];
 extern s16 lbl_801AA188[];
-extern void fn_800B1C18(s16);
+extern void fadeSetFlags(s16);
 extern u8 lbl_801A8C74[];
-extern void fn_800B1A68(s16, u16);
-extern void fn_800B1B6C(u32, f32, f32, f32);
+extern void fadeStart(s16, u16);
+extern void fadeFromTo(u32, f32, f32, f32);
 extern f32 PSVECMag(void *);
 u16 fn_8003A930(void *p, s32 arg1);
 f32 PSVECMag(void *);
 void fn_80042B80(s32 arg0, f32 farg0, f32 farg1);
 void fn_80042D08(s32 arg0, f32 farg0, f32 farg1);
 void fn_80042DA8(s32 arg0, f32 farg0, f32 farg1);
-extern s32 fn_800468F4();
-s32 fn_800468F4(s32 unused);
+extern s32 camGetAngleY();
+s32 camGetAngleY(s32 unused);
 typedef struct RunBuf {
     u32 flags;
     u32 *data;
@@ -89,26 +89,26 @@ void spriteCurSetScale(f32 farg0);
 void spriteCurSetRotZ(f32 farg0);
 extern s32 fn_800B3714();
 extern void taskDelete();
-void fn_800B1A68(s16, u16);
-void fn_800B1ACC(s16);
-void fn_800B1AE0(u32, f32, f32);
-void fn_800B1B6C(u32, f32, f32, f32);
-void fn_800B1C04(s8);
-void fn_800B1C2C(s32);
-u8 fn_800B1C88(void);
-u16 fn_800B1CA4(void);
-extern void fn_800B0A8C(void *, void *);
-extern s32 fn_800B10FC(s32);
-extern s32 fn_800B178C(s32 *, s32, s32);
-extern s32 fn_800B199C(u32 *, u32, u32);
-extern s32 fn_800B19CC(u32 *, u32, u32);
+void fadeStart(s16, u16);
+void fadeSetHold(s16);
+void fadeTo(u32, f32, f32);
+void fadeFromTo(u32, f32, f32, f32);
+void fadeSetLayer(s8);
+void fadeFlagsOr(s32);
+u8 fadeGetDone(void);
+u16 fadeGetHold(void);
+extern void mtxGetTrans(void *, void *);
+extern s32 jobjGetMtx(s32);
+extern s32 padAdjustWrapV(s32 *, s32, s32);
+extern s32 padSetFlagOnPress(u32 *, u32, u32);
+extern s32 padClearFlagOnPress(u32 *, u32, u32);
 extern s32 fn_800B1A2C(u8 *);
 extern void fn_800B2094(void *, void *);
 extern void fn_800B20B0(s32, s32);
 extern void fn_800B16DC(s32 *, s32, s16, s16);
-extern s32 fn_800B1894(s32 *, s32, s32);
-extern s32 fn_800B15EC(s32);
-extern void fn_800B1CC0(void);
+extern s32 padAdjustWrapH(s32 *, s32, s32);
+extern s32 gobjFreeByClass(s32);
+extern void fadeRun(void);
 void spriteBeginCentered(s16 arg0, s32 arg1);
 void spriteCurFlagsOr(s32 a);
 void spriteCurSetTexFlags(s8 arg0);
@@ -124,33 +124,33 @@ void textFlagsOr(u32 arg0);
 extern void fn_800B1104(void);
 extern s32 fn_800B3660(char *, s32, s32);
 void fn_800AEC00(char *arg0);
-void fn_800B08DC(void *, u8, void *);
-extern void fn_800B083C(f32 *);
+void mtxGetAxis(void *, u8, void *);
+extern void vecZero(f32 *);
 extern void PSMTXMultVec(void *, f32 *, f32 *);
-void fn_800B083C(f32 *v) {
+void vecZero(f32 *v) {
     v[0] = v[1] = v[2] = 0.0f;
 }
 
-void fn_800B0850(f32 *v) {
+void vec4Zero(f32 *v) {
     v[0] = v[1] = v[2] = v[3] = 0.0f;
 }
 
-void fn_800B0868(f32 *v) {
+void vec4SetUnitX(f32 *v) {
     v[1] = v[2] = v[3] = 0.0f;
     v[0] = 1.0f;
 }
 
-void fn_800B0884(f32 *v) {
+void vec4SetUnitY(f32 *v) {
     v[0] = v[2] = v[3] = 0.0f;
     v[1] = 1.0f;
 }
 
-void fn_800B08A0(f32 *p) {
+void mtxIdentity(f32 *p) {
     p[0] = p[5] = p[10] = 1.0f;
     p[1] = p[2] = p[3] = p[4] = p[6] = p[7] = p[8] = p[9] = p[11] = 0.0f;
 }
 
-void fn_800B08DC(void *arg0, u8 arg1, void *arg2) {
+void mtxGetAxis(void *arg0, u8 arg1, void *arg2) {
     switch ((s32) arg1) {                           /* irregular */
     case 0x78:
     case 0x58:
@@ -209,24 +209,24 @@ void fn_800B09D8(f32 *arg0, f32 *arg1, f32 lo, f32 hi) {
     }
 }
 
-void fn_800B0A1C(void *arg0, s32 arg1, void *arg2) {
-    f32 fn_800B0B30(s32, f32);
-    M2C_FIELD(arg2, f32 *, 0) = fn_800B0B30(arg1, M2C_FIELD(arg0, f32 *, 0));
-    M2C_FIELD(arg2, f32 *, 4) = fn_800B0B30(arg1, M2C_FIELD(arg0, f32 *, 4));
-    M2C_FIELD(arg2, f32 *, 8) = fn_800B0B30(arg1, M2C_FIELD(arg0, f32 *, 8));
+void vecTruncDecimals(void *arg0, s32 arg1, void *arg2) {
+    f32 truncDecimals(s32, f32);
+    M2C_FIELD(arg2, f32 *, 0) = truncDecimals(arg1, M2C_FIELD(arg0, f32 *, 0));
+    M2C_FIELD(arg2, f32 *, 4) = truncDecimals(arg1, M2C_FIELD(arg0, f32 *, 4));
+    M2C_FIELD(arg2, f32 *, 8) = truncDecimals(arg1, M2C_FIELD(arg0, f32 *, 8));
 }
 
-void fn_800B0A8C(void *arg0, void *arg1) {
+void mtxGetTrans(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0xC);
     M2C_FIELD(arg1, f32 *, 4) = (f32) M2C_FIELD(arg0, f32 *, 0x1C);
     M2C_FIELD(arg1, f32 *, 8) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
 }
 
-void fn_800B0AA8(f32 *arg0) {
+void mtxClearTrans(f32 *arg0) {
     arg0[3] = arg0[7] = arg0[0xB] = 0.0f;
 }
 
-void fn_800B0ABC(void *arg0, void *arg1) {
+void mtxSetTransVec(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0xC) = (f32) M2C_FIELD(arg0, f32 *, 0);
     M2C_FIELD(arg1, f32 *, 0x1C) = (f32) M2C_FIELD(arg0, f32 *, 4);
     M2C_FIELD(arg1, f32 *, 0x2C) = (f32) M2C_FIELD(arg0, f32 *, 8);
@@ -250,7 +250,7 @@ void fn_800B0B04(void *arg0, void *arg1) {
     PSMTXConcat(arg0, lbl_801973C0, arg1);
 }
 
-f32 fn_800B0B30(u32 arg0, f32 farg0) {
+f32 truncDecimals(u32 arg0, f32 farg0) {
     extern f32 lbl_801973F0[][2];
     u32 i;
     f32 res;
@@ -267,8 +267,8 @@ f32 fn_800B0B30(u32 arg0, f32 farg0) {
     return res;
 }
 
-void fn_800B0BC8(f32 *out, void *a, f32 *v) {
-    if (0.0f == fn_800B0BC8_abs(v[2]) + (fn_800B0BC8_abs(v[0]) + fn_800B0BC8_abs(v[1]))) {
+void mtxMultVec(f32 *out, void *a, f32 *v) {
+    if (0.0f == absBits(v[2]) + (absBits(v[0]) + absBits(v[1]))) {
         out[0] = 0.0f;
         out[1] = 0.0f;
         out[2] = 0.0f;
@@ -282,9 +282,9 @@ static inline f32 fn_abs_f32(f32 a) {
     return a;
 }
 
-void fn_800B0C64(f32 *out, f32 *m, f32 *v) {
+void mtxMultVecSR(f32 *out, f32 *m, f32 *v) {
     f32 t[12];
-    if (0.0f == fn_800B0BC8_abs(v[2]) + (fn_800B0BC8_abs(v[0]) + fn_800B0BC8_abs(v[1]))) {
+    if (0.0f == absBits(v[2]) + (absBits(v[0]) + absBits(v[1]))) {
         out[0] = 0.0f;
         out[1] = 0.0f;
         out[2] = 0.0f;
@@ -297,7 +297,7 @@ void fn_800B0C64(f32 *out, f32 *m, f32 *v) {
     PSMTXMultVec(t, v, out);
 }
 
-s32 fn_800B0D54(f32 *arg0, f32 *arg1, u8 arg2) {
+s32 vecNormalize(f32 *arg0, f32 *arg1, u8 arg2) {
     f32 *x = &arg1[0];
     f32 *y;
     f32 *z;
@@ -335,7 +335,7 @@ s32 fn_800B0D54(f32 *arg0, f32 *arg1, u8 arg2) {
 }
 
 f32 fn_800B0ED0(void *arg0) {
-    return 0.0054931640625f * (f32) fn_80006854(M2C_FIELD(arg0, f32 *, 0), -M2C_FIELD(arg0, f32 *, 8));
+    return 0.0054931640625f * (f32) mathAtan2(M2C_FIELD(arg0, f32 *, 0), -M2C_FIELD(arg0, f32 *, 8));
 }
 
 static inline f32 sqrtf_inline(f32 d) {
@@ -352,10 +352,10 @@ static inline f32 sqrtf_inline(f32 d) {
 }
 
 void fn_800B0F20(f32 *arg0, f32 *arg1) {
-    extern s32 fn_80006854(f32, f32);
+    extern s32 mathAtan2(f32, f32);
     f32 y = arg1[1];
-    arg0[1] = 0.0054931640625f * (f32) fn_80006854(arg1[2], y);
-    arg0[0] = 0.0054931640625f * (f32) fn_80006854(arg1[0], sqrtf_inline(y * y + arg1[2] * arg1[2]));
+    arg0[1] = 0.0054931640625f * (f32) mathAtan2(arg1[2], y);
+    arg0[0] = 0.0054931640625f * (f32) mathAtan2(arg1[0], sqrtf_inline(y * y + arg1[2] * arg1[2]));
     arg0[2] = 0.0f;
     arg0[3] = arg1[3];
 }
@@ -383,7 +383,7 @@ void fn_800B1038(f32 *out, f32 *in) {
     out[3] = in[3];
 }
 
-s32 fn_800B10FC(s32 arg0) {
+s32 jobjGetMtx(s32 arg0) {
     return arg0 + 0x44;
 }
 
@@ -391,7 +391,7 @@ void fn_800B1104(void) {
 
 }
 
-void fn_800B1108(u8 *p) {
+void gobjAnimAll(u8 *p) {
     extern u8 lbl_80200009;
     extern u8 lbl_8020000A;
     u8 t = p[6];
@@ -408,7 +408,7 @@ void fn_800B1108(u8 *p) {
     }
 }
 
-void fn_800B116C(void) {
+void jobjCountReset(void) {
     extern s32 lbl_801FF758;
     extern s32 lbl_801FF75C;
     extern s32 lbl_801FF760;
@@ -421,7 +421,7 @@ void fn_800B116C(void) {
     lbl_801FF768 = 0;
 }
 
-s32 fn_800B1188(s32 arg0) {
+s32 jobjCountGet(s32 arg0) {
     extern s32 lbl_801FF758;
     extern s32 lbl_801FF75C;
     extern s32 lbl_801FF760;
@@ -444,7 +444,7 @@ extern s32 lbl_801FF760;
 extern s32 lbl_801FF764;
 extern void *lbl_801FF768;
 extern s32 *lbl_801FFFEC;
-void *fn_800B11CC(Node800B *arg0, u32 arg1, s32 arg2) {
+void *jobjFindNth(Node800B *arg0, u32 arg1, s32 arg2) {
     extern s32 lbl_801FF758;
     extern s32 lbl_801FF764;
     extern void *lbl_801FF768;
@@ -459,7 +459,7 @@ void *fn_800B11CC(Node800B *arg0, u32 arg1, s32 arg2) {
     if ((arg0 = (arg0 == NULL) ? NULL : arg0->child) != NULL) {
         lbl_801FF764 += 1;
         while (arg0 != NULL) {
-            fn_800B11CC(arg0, arg1, arg2);
+            jobjFindNth(arg0, arg1, arg2);
             arg0 = (arg0 == NULL) ? NULL : arg0->next;
         }
         lbl_801FF764 -= 1;
@@ -537,9 +537,9 @@ static inline void countDObjs(N12B8 *jobj) {
     }
 }
 
-void fn_800B12B8(N12B8 *arg0, s32 arg1) {
+void jobjCountTree(N12B8 *arg0, s32 arg1) {
     extern s32 HSD_JObjGetFlags(void *);
-    extern void fn_800B1640(void *, s32, s32);
+    extern void strcatFlagNames(void *, s32, s32);
     extern s32 lbl_80197350[];
     typedef struct { u8 d[0x100]; } Blk;
     extern Blk lbl_8017A208;
@@ -568,7 +568,7 @@ void fn_800B12B8(N12B8 *arg0, s32 arg1) {
         s32 names;
         countDObjs(arg0);
         names = lbl_80197350[0];
-        fn_800B1640(&buf, names, HSD_JObjGetFlags(arg0));
+        strcatFlagNames(&buf, names, HSD_JObjGetFlags(arg0));
         break;
     }
     case 0xFF:
@@ -578,13 +578,13 @@ void fn_800B12B8(N12B8 *arg0, s32 arg1) {
     if ((arg0 = HSD_JObjGetChild(arg0)) != NULL) {
         lbl_801FF764 += 1;
         for (; arg0 != NULL; arg0 = HSD_JObjGetNext(arg0)) {
-            fn_800B12B8(arg0, arg1);
+            jobjCountTree(arg0, arg1);
         }
         lbl_801FF764 -= 1;
     }
 }
 
-s32 fn_800B1598(u8 arg0) {
+s32 gobjFreeList(u8 arg0) {
     extern s32 *lbl_801FFFEC;
     s32 n = 0;
     s32 v;
@@ -595,7 +595,7 @@ s32 fn_800B1598(u8 arg0) {
     return n;
 }
 
-s32 fn_800B15EC(s32 arg0) {
+s32 gobjFreeByClass(s32 arg0) {
     extern void HSD_GObjFree();
     extern s32 fn_8016317C(s32);
     s32 n = 0;
@@ -606,7 +606,7 @@ s32 fn_800B15EC(s32 arg0) {
     return n;
 }
 
-void fn_800B1640(s32 arg0, s32 *arg1, u32 arg2) {
+void strcatFlagNames(s32 arg0, s32 *arg1, u32 arg2) {
     extern void strcat(s32, void *);
     extern char lbl_801FED08;
     u8 i;
@@ -644,7 +644,7 @@ void fn_800B16DC(s32 *p, s32 arg1, s16 arg2, s16 arg3) {
     p[41] = arg1;
 }
 
-s32 fn_800B178C(s32 *arg0, s32 arg1, s32 arg2) {
+s32 padAdjustWrapV(s32 *arg0, s32 arg1, s32 arg2) {
     u32 flags = lbl_801A8C34[8];
     if (flags & 8) {
         *arg0 -= arg1;
@@ -663,7 +663,7 @@ s32 fn_800B178C(s32 *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-s32 fn_800B1810(s32 *arg0, s32 arg1, s32 arg2) {
+s32 padAdjustClampH(s32 *arg0, s32 arg1, s32 arg2) {
     u32 flags = lbl_801A8C34[8];
     if (flags & 1) {
         *arg0 -= arg1;
@@ -682,7 +682,7 @@ s32 fn_800B1810(s32 *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-s32 fn_800B1894(s32 *arg0, s32 arg1, s32 arg2) {
+s32 padAdjustWrapH(s32 *arg0, s32 arg1, s32 arg2) {
     u32 flags = lbl_801A8C34[8];
     if (flags & 1) {
         *arg0 -= arg1;
@@ -701,7 +701,7 @@ s32 fn_800B1894(s32 *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-s32 fn_800B1918(f32 *p, f32 a, f32 b) {
+s32 padAdjustClampHF(f32 *p, f32 a, f32 b) {
     u32 f = lbl_801A8C34[8];
     if (f & 1) {
         *p -= a;
@@ -720,7 +720,7 @@ s32 fn_800B1918(f32 *p, f32 a, f32 b) {
     return 0;
 }
 
-s32 fn_800B199C(u32 *p, u32 m, u32 v) {
+s32 padSetFlagOnPress(u32 *p, u32 m, u32 v) {
     if (lbl_801A8C34[10] & m) {
         *p |= v;
         return 1;
@@ -728,7 +728,7 @@ s32 fn_800B199C(u32 *p, u32 m, u32 v) {
     return 0;
 }
 
-s32 fn_800B19CC(u32 *p, u32 m, u32 v) {
+s32 padClearFlagOnPress(u32 *p, u32 m, u32 v) {
     if (lbl_801A8C34[10] & m) {
         *p &= ~v;
         return 1;
@@ -736,7 +736,7 @@ s32 fn_800B19CC(u32 *p, u32 m, u32 v) {
     return 0;
 }
 
-s32 fn_800B19FC(u32 *p, u32 m, u32 v) {
+s32 padToggleFlagOnPress(u32 *p, u32 m, u32 v) {
     if (lbl_801A8C34[10] & m) {
         *p ^= v;
         return 1;
@@ -753,7 +753,7 @@ s32 fn_800B1A2C(u8 *arg0) {
     return 0;
 }
 
-void fn_800B1A68(s16 arg0, u16 arg1) {
+void fadeStart(s16 arg0, u16 arg1) {
     extern LblObj *lbl_801FF76C;
     if (lbl_801FF76C != NULL) {
         if (arg1 & 0x400) {
@@ -767,7 +767,7 @@ void fn_800B1A68(s16 arg0, u16 arg1) {
     }
 }
 
-void fn_800B1ACC(s16 arg0) {
+void fadeSetHold(s16 arg0) {
     extern void *lbl_801FF76C;
     if ((void *) lbl_801FF76C != NULL) {
         M2C_FIELD(lbl_801FF76C, s16 *, 0xE) = arg0;
@@ -779,7 +779,7 @@ static inline void setEntryStep(LblEnt *e) {
     e->v1 = (e->v2 - e->v3) / e->v0;
 }
 
-void fn_800B1AE0(u32 arg0, f32 farg0, f32 farg1) {
+void fadeTo(u32 arg0, f32 farg0, f32 farg1) {
     extern LblObj *lbl_801FF76C;
     if (lbl_801FF76C != NULL && arg0 < 4U && !(lbl_801FF76C->flags & 0x800)) {
         lbl_801FF76C->unk4 &= ~(1 << arg0);
@@ -790,7 +790,7 @@ void fn_800B1AE0(u32 arg0, f32 farg0, f32 farg1) {
     }
 }
 
-void fn_800B1B6C(u32 arg0, f32 farg0, f32 farg1, f32 farg2) {
+void fadeFromTo(u32 arg0, f32 farg0, f32 farg1, f32 farg2) {
     extern LblObj *lbl_801FF76C;
     if (lbl_801FF76C != NULL && arg0 < 4U && !(lbl_801FF76C->flags & 0x800)) {
         lbl_801FF76C->unk4 &= ~(1 << arg0);
@@ -802,7 +802,7 @@ void fn_800B1B6C(u32 arg0, f32 farg0, f32 farg1, f32 farg2) {
     }
 }
 
-void fn_800B1C04(s8 arg0) {
+void fadeSetLayer(s8 arg0) {
     extern u8 *lbl_801FF76C;
     u8 *p = lbl_801FF76C;
     if (p != NULL) {
@@ -810,7 +810,7 @@ void fn_800B1C04(s8 arg0) {
     }
 }
 
-void fn_800B1C18(s16 arg0) {
+void fadeSetFlags(s16 arg0) {
     extern u8 *lbl_801FF76C;
     u8 *p = lbl_801FF76C;
     if (p != NULL) {
@@ -818,7 +818,7 @@ void fn_800B1C18(s16 arg0) {
     }
 }
 
-void fn_800B1C2C(s32 arg0) {
+void fadeFlagsOr(s32 arg0) {
     extern u8 *lbl_801FF76C;
     u8 *p = lbl_801FF76C;
     if (p != NULL) {
@@ -826,7 +826,7 @@ void fn_800B1C2C(s32 arg0) {
     }
 }
 
-void fn_800B1C48(s32 arg0) {
+void fadeFlagsAnd(s32 arg0) {
     extern u8 *lbl_801FF76C;
     u8 *p = lbl_801FF76C;
     if (p != NULL) {
@@ -834,7 +834,7 @@ void fn_800B1C48(s32 arg0) {
     }
 }
 
-s32 fn_800B1C64(u16 arg0) {
+s32 fadeFlagsTest(u16 arg0) {
     extern u8 *lbl_801FF76C;
     u8 *p = lbl_801FF76C;
     if (p != NULL) {
@@ -843,7 +843,7 @@ s32 fn_800B1C64(u16 arg0) {
     return 0;
 }
 
-u8 fn_800B1C88(void) {
+u8 fadeGetDone(void) {
     extern u8 *lbl_801FF76C;
     u8 *p = lbl_801FF76C;
     if (p != NULL) {
@@ -854,7 +854,7 @@ u8 fn_800B1C88(void) {
 
 extern u8 *lbl_801FF76C;
 void taskRun();
-u16 fn_800B1CA4(void) {
+u16 fadeGetHold(void) {
     u8 *p = lbl_801FF76C;
     if (p != NULL) {
         return *(u16 *)(p + 0xE);
@@ -864,7 +864,7 @@ u16 fn_800B1CA4(void) {
 
 extern u8 *lbl_801FF76C;
 void taskRun(void);
-void fn_800B1CC0(void) {
+void fadeRun(void) {
     extern void taskRun(u8 *);
     extern u8 *lbl_801FF76C;
     if (lbl_801FF76C != NULL) {
@@ -872,7 +872,7 @@ void fn_800B1CC0(void) {
     }
 }
 
-s32 fn_800B1CEC(LblObjB *obj, u32 arg1) {
+s32 fadeTask(LblObjB *obj, u32 arg1) {
     int i, done;
     if (arg1 != 0) {
         return 0;
@@ -1601,7 +1601,7 @@ u32 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
     s32 pad[2];
     s32 neg = 0;
     u32 ret = 0;
-    s32 t = fn_800468F4(0);
+    s32 t = camGetAngleY(0);
     if (!(s->flags & 0x10)) {
         if ((((t + *(s32 *)(arg1 + 0x18C)) << 16) >> 16) < 0) {
             neg = 0;

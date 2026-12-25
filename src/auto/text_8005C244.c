@@ -878,13 +878,13 @@ typedef struct PadCfg { s16 f0[0x16]; PadRow rows[4]; } PadCfg;
     } \
     o->fDC = text->table[row][PAD_VALUE(n)]
 
-extern void fn_8000A244(s32, s32, s32);
-extern void fn_8000A1C4(s32, s32);
+extern void padRumblePlay(s32, s32, s32);
+extern void padRumbleSet(s32, s32);
 
 typedef struct PadMap { s16 v[8]; } PadMap;
 typedef struct PadSave { u8 pad0[0x914]; PadMap maps[4]; } PadSave;
 
-short fn_8005CC60(int a, short b) {
+short optConvertButton(int a, short b) {
     if (a == 0) {
         switch (b) {
         case 0x10: return 0;
@@ -945,14 +945,14 @@ s32 fn_8005CD64(u32 arg0) {
     case 2:
         rows = ((PadCfg *)rt)->rows;
         for (i = 0; i < 4; i++) {
-            rows[i].v[1] = fn_8005CC60(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][0]);
-            rows[i].v[0] = fn_8005CC60(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][1]);
-            rows[i].v[2] = fn_8005CC60(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][2]);
-            rows[i].v[3] = fn_8005CC60(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][3]);
-            rows[i].v[4] = fn_8005CC60(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][4]);
-            rows[i].v[5] = fn_8005CC60(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][5]);
-            rows[i].v[6] = fn_8005CC60(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][6]);
-            rows[i].v[7] = fn_8005CC60(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][7]);
+            rows[i].v[1] = optConvertButton(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][0]);
+            rows[i].v[0] = optConvertButton(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][1]);
+            rows[i].v[2] = optConvertButton(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][2]);
+            rows[i].v[3] = optConvertButton(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][3]);
+            rows[i].v[4] = optConvertButton(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][4]);
+            rows[i].v[5] = optConvertButton(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][5]);
+            rows[i].v[6] = optConvertButton(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][6]);
+            rows[i].v[7] = optConvertButton(0, ((PadSave2D *)lbl_801AA6A0)->maps[i][7]);
             rows[i].v[8] = lbl_801AA12C[0x24 + i];
         }
         break;
@@ -1044,14 +1044,14 @@ s32 fn_8005D224(s32 arg0) {
         break;
     case 2:
         for (i = 0; i < 4; i++) {
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[0] = fn_8005CC60(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[1]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[1] = fn_8005CC60(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[0]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[2] = fn_8005CC60(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[2]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[3] = fn_8005CC60(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[3]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[4] = fn_8005CC60(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[4]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[5] = fn_8005CC60(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[5]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[6] = fn_8005CC60(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[6]);
-            ((PadSave *)lbl_801AA6A0)->maps[i].v[7] = fn_8005CC60(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[7]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[0] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[1]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[1] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[0]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[2] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[2]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[3] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[3]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[4] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[4]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[5] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[5]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[6] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[6]);
+            ((PadSave *)lbl_801AA6A0)->maps[i].v[7] = optConvertButton(1, ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[7]);
             lbl_801AA12C[0x24 + i] = ((PadRow *)((s32)((PadCfg *)rt)->rows + i * 0x12))->v[8];
         }
         break;
@@ -1897,8 +1897,8 @@ s32 fn_8005FA34(void *a, s32 b, void *arg2, s32 delta, s32 player) {
 #define EXTRA(n) (lbl_801AC798[n])
     extern s16 lbl_801FF588;
     extern void sndSetStereo(s32);
-    extern void fn_8000A244(s32, s32, s32);
-    extern void fn_8000A1C4(s32, s32);
+    extern void padRumblePlay(s32, s32, s32);
+    extern void padRumbleSet(s32, s32);
     extern s32 fn_80065130(void *, void *);
     extern s32 fn_80064AA4(void *, s32, void *);
     extern s32 fn_80063D64(void *, s32, void *);
@@ -1957,10 +1957,10 @@ s32 fn_8005FA34(void *a, s32 b, void *arg2, s32 delta, s32 player) {
         case 10:
             STEP_PAD_ROW(8, page2);
             if ((lbl_801AA12C[0x24 + player] = PAD_VALUE(8)) == 1) {
-                fn_8000A244(player, 0, 60);
+                padRumblePlay(player, 0, 60);
             }
             if (PAD_VALUE(8) == 0) {
-                fn_8000A1C4(player, 2);
+                padRumbleSet(player, 2);
             }
             break;
         case 0:
@@ -2133,7 +2133,7 @@ s32 fn_8005FA34(void *a, s32 b, void *arg2, s32 delta, s32 player) {
 #undef UNLOCK_FLAGS
 }
 
-s32 fn_80060B00(SelMenuA *a, SelMenuB *b, void *c) {
+s32 menuHighlightItem(SelMenuA *a, SelMenuB *b, void *c) {
     Lbl80178CE8 *tbl = &lbl_80178CE8;
     s32 start;
     s32 end;
@@ -2310,7 +2310,7 @@ s32 fn_80061018(u8 *arg0, void *arg1) {
         if (*(s32 *)(p + 0x134) < 1) {
             *(s32 *)(p + 0x134) = 6;
         }
-        fn_80060B00((SelMenuA *)arg0, 0, arg1);
+        menuHighlightItem((SelMenuA *)arg0, 0, arg1);
         fn_8005EF58(arg0, 0, 2, 0);
         fn_8005E2F4(arg0, 0, 1, 0);
     } else if (lbl_801A8C34[8] & 0x20004) {
@@ -2318,14 +2318,14 @@ s32 fn_80061018(u8 *arg0, void *arg1) {
         if (*(s32 *)(p + 0x134) > 6) {
             *(s32 *)(p + 0x134) = 1;
         }
-        fn_80060B00((SelMenuA *)arg0, 0, arg1);
+        menuHighlightItem((SelMenuA *)arg0, 0, arg1);
         fn_8005EF58(arg0, 0, 2, 0);
         fn_8005E2F4(arg0, 0, 1, 0);
     }
     if (lbl_801A8C34[10] & 0x200) {
         sndRequest(0x300, 5, 0x7F00, 0);
         *(s32 *)(p + 0x134) = 6;
-        fn_80060B00((SelMenuA *)arg0, 0, arg1);
+        menuHighlightItem((SelMenuA *)arg0, 0, arg1);
         fn_8005EF58(arg0, 0, 2, 0);
         fn_8005E2F4(arg0, 0, 1, 0);
         q = *(u8 **)(p + 0x18);
@@ -2427,7 +2427,7 @@ s32 fn_80061890(u8 *arg0, void *arg1) {
             if (*(s32 *)(p + 0x134) < 1) {
                 *(s32 *)(p + 0x134) = 7;
             }
-            fn_80060B00((SelMenuA *)arg0, 0, arg1);
+            menuHighlightItem((SelMenuA *)arg0, 0, arg1);
             fn_8005EF58(arg0, 0, 2, 0);
             fn_8005E2F4(arg0, 0, 1, 0);
         } else if (lbl_801A8C34[8] & 0x20004) {
@@ -2435,7 +2435,7 @@ s32 fn_80061890(u8 *arg0, void *arg1) {
             if (*(s32 *)(p + 0x134) > 7) {
                 *(s32 *)(p + 0x134) = 1;
             }
-            fn_80060B00((SelMenuA *)arg0, 0, arg1);
+            menuHighlightItem((SelMenuA *)arg0, 0, arg1);
             fn_8005EF58(arg0, 0, 2, 0);
             fn_8005E2F4(arg0, 0, 1, 0);
         } else if (lbl_801A8C34[8] & 0x40001) {
@@ -2453,7 +2453,7 @@ s32 fn_80061890(u8 *arg0, void *arg1) {
     if (lbl_801A8C34[10] & 0x200) {
         sndRequest(0x300, 5, 0x7F00, 0);
         *(s32 *)(p + 0x134) = 7;
-        fn_80060B00((SelMenuA *)arg0, 0, arg1);
+        menuHighlightItem((SelMenuA *)arg0, 0, arg1);
         fn_8005EF58(arg0, 0, 2, 0);
         fn_8005E2F4(arg0, 0, 1, 0);
         q = *(u8 **)(p + 0x44);
@@ -2712,7 +2712,7 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
     s32 sel;
     extern s32 fn_800621B4(void *, s32);
     extern s32 fn_80068AD4(void *, s32);
-    extern s32 fn_80060B00(void *, s32, s32);
+    extern s32 menuHighlightItem(void *, s32, s32);
     extern s32 fn_8005DF9C(s32, s32);
     extern s32 bgmStop(void);
     if (FLD(arg0, 0x1DC, u32) & 1) {
@@ -2732,7 +2732,7 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
                 p->f134 = p->f134 - 1;
                 if (p->f134 < 1) p->f134 = 9;
             } while (p->f134 == 5);
-            fn_80060B00(arg0, 0, arg1);
+            menuHighlightItem(arg0, 0, arg1);
             fn_8005EF58(arg0, 0, 2, 0);
             fn_8005E2F4(arg0, 0, 1, 0);
             if (p->f134 == 7) {
@@ -2750,7 +2750,7 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
                 p->f134 = p->f134 + 1;
                 if (p->f134 > 9) p->f134 = 1;
             } while (p->f134 == 5);
-            fn_80060B00(arg0, 0, arg1);
+            menuHighlightItem(arg0, 0, arg1);
             fn_8005EF58(arg0, 0, 2, 0);
             fn_8005E2F4(arg0, 0, 1, 0);
             if (p->f134 == 7) {
@@ -2780,7 +2780,7 @@ s32 fn_80062E38(void *arg0, s32 arg1) {
         sndRequest(0x303, -1, 0x7F00, 0);
         sndRequest(0x300, 5, 0x7F00, 0);
         p->f134 = 9;
-        fn_80060B00(arg0, 0, arg1);
+        menuHighlightItem(arg0, 0, arg1);
         fn_8005EF58(arg0, 0, 2, 0);
         fn_8005E2F4(arg0, 0, 1, 0);
         q = p->f4C;
@@ -3398,7 +3398,7 @@ s32 fn_8006685C(u8 *arg0, void *arg1) {
                     *(s32 *)(p + 0x134) = 3;
                 }
             } while (*(s32 *)(p + 0x134) == 2 && lbl_801AC6B0[0x24 / 2] < 4);
-            fn_80060B00((SelMenuA *)arg0, 0, arg1);
+            menuHighlightItem((SelMenuA *)arg0, 0, arg1);
             fn_8005EF58(arg0, 0, 2, 0);
         } else if (lbl_801A8C34[8] & 0x20004) {
             do {
@@ -3407,7 +3407,7 @@ s32 fn_8006685C(u8 *arg0, void *arg1) {
                     *(s32 *)(p + 0x134) = 1;
                 }
             } while (*(s32 *)(p + 0x134) == 2 && lbl_801AC6B0[0x24 / 2] < 4);
-            fn_80060B00((SelMenuA *)arg0, 0, arg1);
+            menuHighlightItem((SelMenuA *)arg0, 0, arg1);
             fn_8005EF58(arg0, 0, 2, 0);
         } else if (lbl_801A8C34[8] & 0x40001) {
             if (fn_8005FA34(arg0, 0, arg1, -1, 0) != 0) {
@@ -3424,7 +3424,7 @@ s32 fn_8006685C(u8 *arg0, void *arg1) {
     if (lbl_801A8C34[10] & 0x200) {
         sndRequest(0x300, 5, 0x7F00, 0);
         *(s32 *)(p + 0x134) = 3;
-        fn_80060B00((SelMenuA *)arg0, 0, arg1);
+        menuHighlightItem((SelMenuA *)arg0, 0, arg1);
         fn_8005EF58(arg0, 0, 2, 0);
         q = *(u8 **)(p + 0x34);
         *(u32 *)(q + 4) &= 0xFFFF7FFF;
@@ -3592,7 +3592,7 @@ s32 fn_80067020(u8 *arg0, void *arg1) {
             if (p->f134 < 1) {
                 p->f134 = 4;
             }
-            fn_80060B00((SelMenuA *)arg0, 0, arg1);
+            menuHighlightItem((SelMenuA *)arg0, 0, arg1);
             fn_8005EF58(arg0, 0, 2, 0);
             fn_8005E2F4(arg0, 0, 1, 0);
         } else if (lbl_801A8C34[8] & 0x20004) {
@@ -3600,7 +3600,7 @@ s32 fn_80067020(u8 *arg0, void *arg1) {
             if (p->f134 > 4) {
                 p->f134 = 1;
             }
-            fn_80060B00((SelMenuA *)arg0, 0, arg1);
+            menuHighlightItem((SelMenuA *)arg0, 0, arg1);
             fn_8005EF58(arg0, 0, 2, 0);
             fn_8005E2F4(arg0, 0, 1, 0);
         } else if (lbl_801A8C34[8] & 0x40001) {
@@ -3618,7 +3618,7 @@ s32 fn_80067020(u8 *arg0, void *arg1) {
     if (lbl_801A8C34[10] & 0x200) {
         sndRequest(0x300, 5, 0x7F00, 0);
         p->f134 = 4;
-        fn_80060B00((SelMenuA *)arg0, 0, arg1);
+        menuHighlightItem((SelMenuA *)arg0, 0, arg1);
         fn_8005EF58(arg0, 0, 2, 0);
         fn_8005E2F4(arg0, 0, 1, 0);
         closeMenu(p);
@@ -4370,7 +4370,7 @@ s32 fn_80068E90(SelMenu2P *menu, void *arg1) {
                         menu->sel[i] = 12;
                     }
                 } while (menu->sel[i] == 9);
-                fn_80060B00(0, (SelMenuB *)menu, arg1);
+                menuHighlightItem(0, (SelMenuB *)menu, arg1);
                 fn_8005EF58(0, (s32)menu, 2, i);
                 fn_8005E2F4(0, (s32)menu, 1, i);
             } else if (PLAYER_INPUT[i].f20 & 0x20004) {
@@ -4380,7 +4380,7 @@ s32 fn_80068E90(SelMenu2P *menu, void *arg1) {
                         menu->sel[i] = 2;
                     }
                 } while (menu->sel[i] == 9);
-                fn_80060B00(0, (SelMenuB *)menu, arg1);
+                menuHighlightItem(0, (SelMenuB *)menu, arg1);
                 fn_8005EF58(0, (s32)menu, 2, i);
                 fn_8005E2F4(0, (s32)menu, 1, i);
             } else if (PLAYER_INPUT[i].f20 & 0x40001) {
@@ -4404,7 +4404,7 @@ s32 fn_80068E90(SelMenu2P *menu, void *arg1) {
         if (PLAYER_INPUT[i].f28 & 0x200) {
             sndRequest(0x300, 5, 0x7F00, 0);
             menu->sel[i] = 12;
-            fn_80060B00(0, (SelMenuB *)menu, arg1);
+            menuHighlightItem(0, (SelMenuB *)menu, arg1);
             fn_8005EF58(0, (s32)menu, 2, i);
             fn_8005E2F4(0, (s32)menu, 1, i);
             closeMenu2P(menu, i);
@@ -4823,7 +4823,7 @@ s32 fn_8006A7F4(u8 *arg0, void *arg1) {
                     if (*(s32 *)(p + 0x134) < 1) {
                         *(s32 *)(p + 0x134) = 2;
                     }
-                    fn_80060B00((SelMenuA *)arg0, 0, arg1);
+                    menuHighlightItem((SelMenuA *)arg0, 0, arg1);
                     fn_8005EF58(arg0, 0, 2, 0);
                     fn_8005E2F4(arg0, 0, 1, 0);
                 } else if (lbl_801A8C34[8] & 0x20004) {
@@ -4831,7 +4831,7 @@ s32 fn_8006A7F4(u8 *arg0, void *arg1) {
                     if (*(s32 *)(p + 0x134) > 2) {
                         *(s32 *)(p + 0x134) = 1;
                     }
-                    fn_80060B00((SelMenuA *)arg0, 0, arg1);
+                    menuHighlightItem((SelMenuA *)arg0, 0, arg1);
                     fn_8005EF58(arg0, 0, 2, 0);
                     fn_8005E2F4(arg0, 0, 1, 0);
                 } else if (lbl_801A8C34[8] & 0x40001) {
@@ -4849,7 +4849,7 @@ s32 fn_8006A7F4(u8 *arg0, void *arg1) {
             if (lbl_801A8C34[10] & 0x200) {
                 sndRequest(0x300, 5, 0x7F00, 0);
                 *(s32 *)(p + 0x134) = 2;
-                fn_80060B00((SelMenuA *)arg0, 0, arg1);
+                menuHighlightItem((SelMenuA *)arg0, 0, arg1);
                 fn_8005EF58(arg0, 0, 2, 0);
                 fn_8005E2F4(arg0, 0, 1, 0);
                 q = *(u8 **)(p + 0x30);
@@ -5126,7 +5126,7 @@ s32 fn_8006B8DC(u8 *arg0, void *arg1) {
                   || (s == 6 && !(((u32 *)lbl_801AA12C)[0x28 / 4] & 0x200))
                   || (s == 7 && !(((u32 *)lbl_801AA12C)[0x28 / 4] & 0x400))
                   || (s == 8 && !(((u32 *)lbl_801AA12C)[0x28 / 4] & 0x3800)));
-            fn_80060B00((SelMenuA *)arg0, 0, arg1);
+            menuHighlightItem((SelMenuA *)arg0, 0, arg1);
             fn_8005EF58(arg0, 0, 2, 0);
             fn_8005E2F4(arg0, 0, 1, 0);
             fn_8006B6AC(arg0, b[0xEA / 2]);
@@ -5145,7 +5145,7 @@ s32 fn_8006B8DC(u8 *arg0, void *arg1) {
                   || (s == 6 && !(((u32 *)lbl_801AA12C)[0x28 / 4] & 0x200))
                   || (s == 7 && !(((u32 *)lbl_801AA12C)[0x28 / 4] & 0x400))
                   || (s == 8 && !(((u32 *)lbl_801AA12C)[0x28 / 4] & 0x3800)));
-            fn_80060B00((SelMenuA *)arg0, 0, arg1);
+            menuHighlightItem((SelMenuA *)arg0, 0, arg1);
             fn_8005EF58(arg0, 0, 2, 0);
             fn_8005E2F4(arg0, 0, 1, 0);
             fn_8006B6AC(arg0, b[0xEA / 2]);
@@ -5164,7 +5164,7 @@ s32 fn_8006B8DC(u8 *arg0, void *arg1) {
     if (lbl_801A8C34[10] & 0x200) {
         sndRequest(0x300, 5, 0x7F00, 0);
         *(s32 *)(p + 0x134) = 9;
-        fn_80060B00((SelMenuA *)arg0, 0, arg1);
+        menuHighlightItem((SelMenuA *)arg0, 0, arg1);
         fn_8005EF58(arg0, 0, 2, 0);
         fn_8005E2F4(arg0, 0, 1, 0);
         fn_8006B6AC(arg0, b[0xEA / 2]);

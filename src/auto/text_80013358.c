@@ -9,8 +9,8 @@ static inline s32 cnt80013(u32 *p) {
 
 typedef struct { s32 a, b, c; } Vec12_13858;
 typedef struct { s32 w; } Word13858;
-extern void fn_800135B4(void *, u32);
-extern s32 fn_8001345C(void *, s32, s32);
+extern void lightGXProc(void *, u32);
+extern s32 lightLoad(void *, s32, s32);
 extern s32 HSD_LObjLoadDesc(void *);
 extern void *assetLoad(s32, s32);
 typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
@@ -18,9 +18,9 @@ typedef struct ZNode { u16 id; u8 pad2[6]; struct ZNode *next; u8 padC[0x1C]; ZS
 extern s16 lbl_801AA1F8[];
 extern s16 lbl_801AA188[];
 void *assetLoad(s32 arg0, s32 flags);
-extern void fn_80013B80(void);
-extern void fn_80013BC4(void);
-void *fn_80013358(u8 *arg0, s32 arg1) {
+extern void fogOn(void);
+extern void fogOff(void);
+void *lightCreate(u8 *arg0, s32 arg1) {
     extern s32 fn_80097E1C(void *);
     extern void *HSD_LObjAddAnimAll(void *, s32);
     extern void HSD_LObjReqAnimAll(void *, f32);
@@ -70,7 +70,7 @@ void *fn_80013358(u8 *arg0, s32 arg1) {
     return obj;
 }
 
-s32 fn_8001345C(void *arg0, s32 arg1, s32 arg2) {
+s32 lightLoad(void *arg0, s32 arg1, s32 arg2) {
     extern void *assetLoad(void *, s32);
     extern s32 fn_80097E1C(void *);
     extern void *HSD_LObjLoadDesc(s32);
@@ -124,7 +124,7 @@ s32 fn_80013564(void) {
     return 0;
 }
 
-s32 fn_8001356C(void) {
+s32 lightFreeAll(void) {
     s32 var_r31;
 
     var_r31 = 0;
@@ -137,7 +137,7 @@ loop_1:
     return var_r31;
 }
 
-void fn_800135B4(void *arg0, u32 arg1) {
+void lightGXProc(void *arg0, u32 arg1) {
     if (arg1 == 0) {
         if (lbl_801AA1F8[0] == 0) {
             HSD_LObjAnimAll(*(void **)((u8 *)arg0 + 0x28));
@@ -152,7 +152,7 @@ void HSD_LObjClearFlags(void *, s32);
 void *HSD_LObjAlloc(void);
 void HSD_LObjSetFlags(void *, s32);
 void HSD_LObjSetPosition(void *, s32 *);
-s32 fn_8001360C(s32 unused) {
+s32 lightShowAll(s32 unused) {
     extern ZNode **lbl_801FFFEC;
     extern u8 lbl_801FFFC8;
     s32 i;
@@ -178,7 +178,7 @@ s32 fn_8001360C(s32 unused) {
     return i;
 }
 
-s32 fn_800136C8(s32 unused) {
+s32 lightHideAll(s32 unused) {
     extern ZNode **lbl_801FFFEC;
     extern u8 lbl_801FFFC8;
     s32 i;
@@ -204,7 +204,7 @@ s32 fn_800136C8(s32 unused) {
     return i;
 }
 
-s32 fn_80013784(void) {
+s32 lightCreateAmbient(void) {
     extern void HSD_LObjSetFlags(s32, s32);
     extern void HSD_LObjSetColor(s32, Word13858 *);
     extern s32 HSD_LObjAlloc();
@@ -219,7 +219,7 @@ s32 fn_80013784(void) {
     return r31;
 }
 
-void *fn_800137D8(void) {
+void *lightCreateInfinite(void) {
     typedef struct { s32 v; } W;
     typedef struct { s32 a, b, c; } W3;
     extern W3 lbl_80178880;
@@ -234,7 +234,7 @@ void *fn_800137D8(void) {
     return r;
 }
 
-s32 fn_80013858(s32 arg0, s32 arg1) {
+s32 lightCreatePoint(s32 arg0, s32 arg1) {
     extern void HSD_LObjSetFlags(s32, s32);
     extern void HSD_LObjSetColor(s32, Word13858 *);
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
@@ -256,7 +256,7 @@ s32 fn_80013858(s32 arg0, s32 arg1) {
     return r31;
 }
 
-s32 fn_80013904(void) {
+s32 lightCreateSpot(void) {
     extern void HSD_LObjSetFlags(s32, s32);
     extern void HSD_LObjSetColor(s32, Word13858 *);
     extern void HSD_LObjSetSpot(s32, s32, f32);
@@ -286,7 +286,7 @@ s32 fn_80013904(void) {
     return r31;
 }
 
-void *fn_800139F8(u8 *arg0) {
+void *fogCreate(u8 *arg0) {
     extern void *HSD_FogLoadDesc(s32);
     extern s32 lbl_801FF4F0;
     u8 *a = *(u8 **)(arg0 + 0x1c);
@@ -307,7 +307,7 @@ void *fn_800139F8(u8 *arg0) {
     return r;
 }
 
-void *fn_80013A5C(s32 arg0, s32 arg1) {
+void *fogLoad(s32 arg0, s32 arg1) {
     extern void *HSD_FogLoadDesc(s32);
     extern s32 lbl_801FF4F0;
     u8 *a = assetLoad(arg0, arg1 | 1);
@@ -332,7 +332,7 @@ s32 fn_80013AC4(void) {
     return 0;
 }
 
-s32 fn_80013ACC(void) {
+s32 fogFreeAll(void) {
     extern s32 lbl_801FF4F0;
     s32 var_r31;
 
@@ -348,7 +348,7 @@ loop_1:
     return var_r31;
 }
 
-void fn_80013B24(u8 *arg0) {
+void fogGXProc(u8 *arg0) {
     extern s16 lbl_801AA188[];
     extern s32 lbl_801FF4F0;
     extern void HSD_FogSet(s32);
@@ -363,7 +363,7 @@ void fn_80013B24(u8 *arg0) {
     lbl_801FF4F0 = 0;
 }
 
-void fn_80013B80(void) {
+void fogOn(void) {
     extern s16 lbl_801AA188[];
     extern s32 lbl_801FF4F0;
     extern void HSD_FogSet(s32);
@@ -374,7 +374,7 @@ void fn_80013B80(void) {
     }
 }
 
-void fn_80013BC4(void) {
+void fogOff(void) {
     M2C_UNK HSD_FogSet(M2C_UNK);
     HSD_FogSet(0);
 }

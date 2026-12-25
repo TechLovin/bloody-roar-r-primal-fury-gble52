@@ -13,8 +13,8 @@ s32 sndBankUnload(void);
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 s32 sndRequest(s32, s32, s32, s32);
 extern u8 lbl_8020000A;
-extern void fn_800135B4(void *, u32);
-extern s32 fn_8001345C(void *, s32, s32);
+extern void lightGXProc(void *, u32);
+extern s32 lightLoad(void *, s32, s32);
 extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
@@ -45,15 +45,15 @@ s32 dbgPrintf(const char *fmt, ...);
 s32 dbgPrintfColor(s32 arg0, const char *fmt, ...);
 s32 dbgPrintfSize(const char *fmt, f32 x, f32 y, ...);
 s32 dbgPrintfColorSize(s32 arg0, const char *fmt, f32 x, f32 y, ...);
-u8 *fn_80009974(u8 *arg0);
-u8 *fn_80009974(u8 *arg0);
+u8 *padSetConfig(u8 *arg0);
+u8 *padSetConfig(u8 *arg0);
 void padFlush();
 void fn_8000AC5C(s32 arg0);
-void fn_8000AC94(s32 arg0);
-void fn_8000AD30(void);
+void pauseInit(s32 arg0);
+void pauseExit(void);
 s32 bgmPause(void);
 s32 bgmResume(void);
-s32 fn_8000AD80(void *arg);
+s32 pauseUpdate(void *arg);
 void dbgPanic(void *fmt, ...);
 u32 F_Load(s32 arg0, s32 arg1);
 s32 fn_8000BB90(void);
@@ -74,24 +74,24 @@ s32 assetFreeByFlags(u32 arg0, u32 arg1);
 u32 assetFree(u32 *arg0);
 s32 assetSetDefaultFlags(s32 arg0);
 void *assetLoad(s32 arg0, s32 flags);
-void fn_80012E54(void *arg0, u32 arg1);
+void modelGXProc(void *arg0, u32 arg1);
 s32 fn_800131E4(s32 arg0, s32 arg1);
 s32 fn_80013258(void);
 s32 fn_80013260(void);
 void fn_800132CC(u8 *arg0);
-s32 fn_8001345C(void *arg0, s32 arg1, s32 arg2);
+s32 lightLoad(void *arg0, s32 arg1, s32 arg2);
 s32 fn_80013564(void);
-s32 fn_8001356C(void);
-void fn_800135B4(void *arg0, u32 arg1);
+s32 lightFreeAll(void);
+void lightGXProc(void *arg0, u32 arg1);
 void HSD_LObjSetPosition(void *, s32 *);
-s32 fn_80013784(void);
-void *fn_800137D8(void);
-s32 fn_80013858(s32 arg0, s32 arg1);
-s32 fn_80013904(void);
-void *fn_80013A5C(s32 arg0, s32 arg1);
+s32 lightCreateAmbient(void);
+void *lightCreateInfinite(void);
+s32 lightCreatePoint(s32 arg0, s32 arg1);
+s32 lightCreateSpot(void);
+void *fogLoad(s32 arg0, s32 arg1);
 s32 fn_80013AC4(void);
-s32 fn_80013ACC(void);
-void fn_80013B24(u8 *arg0);
+s32 fogFreeAll(void);
+void fogGXProc(u8 *arg0);
 s32 fn_80013BE8(void *arg0);
 s32 fn_80013C70(void *a0, s32 arg1);
 void fn_80013E00(void *arg0);
@@ -109,10 +109,10 @@ void fn_8001B61C(void *arg0, s32 arg1);
 void fn_8001B660(void *arg0, int arg1);
 void *memcpy(void *, const void *, unsigned long);
 void *memcpy(void *, const void *, unsigned long);
-void fn_80036F84(char *, int, int, int, int, char *);
+void packMakePath(char *, int, int, int, int, char *);
 extern void *memset(void *, int, u32);
 void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5);
-void fn_80036F84(char *buf, int mode, int idx, int a, int b, char *name);
+void packMakePath(char *buf, int mode, int idx, int a, int b, char *name);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
 
@@ -218,7 +218,7 @@ u32 *fn_80072814(void *a0, u8 *a1, u32 *p) {
     extern s32 fileLoadAllocEnd(s32);
     extern s32 F_IsFile(s32);
     extern void assetMakePath(s32, s32, s32, s32, s32, void *);
-    extern void fn_80036F84(s32, s32, s32, s32, s32, s32);
+    extern void packMakePath(s32, s32, s32, s32, s32, s32);
     extern void aramFileLoad(s32, s32);
     extern s32 aramFileSetCacheFlags(s32);
     extern s32 packOpen(s32, s32);
@@ -391,7 +391,7 @@ u32 *fn_80072814(void *a0, u8 *a1, u32 *p) {
     case 17:
         q = *(s32 **)(a1 + 0x5C);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_80036F84(*a, *b, q[2], q[1], q[0], 0);
+        packMakePath(*a, *b, q[2], q[1], q[0], 0);
         *(s32 *)(a1 + 0x5C) += 0xC;
         break;
     case 18:
@@ -434,21 +434,21 @@ void *fn_80072DE0(u8 *arg0) {
     extern u8 lbl_8020000A;
     extern u8 lbl_8020000B;
     extern void fn_800132CC(u8 *);
-    extern void fn_80013B24(u8 *);
-    extern void fn_80012E54(void *, u32);
-    extern void fn_800135B4(void *, u32);
+    extern void fogGXProc(u8 *);
+    extern void modelGXProc(void *, u32);
+    extern void lightGXProc(void *, u32);
     s32 t = arg0[6];
     if (t == lbl_8020000B) {
         return fn_800132CC;
     }
     if (t == lbl_80200008) {
-        return fn_80013B24;
+        return fogGXProc;
     }
     if (t == lbl_80200009) {
-        return fn_80012E54;
+        return modelGXProc;
     }
     if (t == lbl_8020000A) {
-        return fn_800135B4;
+        return lightGXProc;
     }
     return 0;
 }
@@ -898,25 +898,25 @@ static inline s32 animFindJoint(ModelAnim *anim, int number) {
 u32 *fn_8007372C(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern s32 fn_80010210(void *, s32, s32);
+    extern s32 modelCreate(void *, s32, s32);
     extern s32 assetFree(s32);
     extern s32 assetFreeByFlags(s32, s32);
-    extern void fn_80010494(u32);
-    extern void fn_80011750(s32);
+    extern void modelFreeTree(u32);
+    extern void modelUpdate(s32);
     extern void fn_80011974(s32, s32);
-    extern void fn_80012B20(s32);
-    extern void fn_8001295C(s32, s32, s32);
-    extern void fn_800123B8(s32, s32 *);
-    extern void fn_80011B38(s32, s32);
-    extern void fn_80012874(s32, s32 *);
-    extern s32 fn_800127A4(s32);
-    extern void fn_800125D4(s32, s32 *);
-    extern void fn_80011F5C(s32, s32);
+    extern void modelShiftJoints(s32);
+    extern void modelCopyPose(s32, s32, s32);
+    extern void modelSetPos(s32, s32 *);
+    extern void modelSetAngle(s32, s32);
+    extern void modelGetPos(s32, s32 *);
+    extern s32 modelGetAngle(s32);
+    extern void modelMove(s32, s32 *);
+    extern void modelRotate(s32, s32);
     extern void HSD_JObjSetFlagsAll(void *, u32);
     extern void HSD_JObjClearFlagsAll(void *, u32);
-    extern s32 fn_80013358(s32, s32, s32);
+    extern s32 lightCreate(s32, s32, s32);
     extern s32 fn_80097E1C(s32);
-    extern s32 fn_800139F8(s32, s32);
+    extern s32 fogCreate(s32, s32);
     extern s32 fn_80013174(s32, s32);
     extern void fn_80012F8C(s32, s32);
     extern void fn_800114F0(s32, s32);
@@ -930,7 +930,7 @@ u32 *fn_8007372C(void *a0, u8 *a1, u32 *p) {
     switch ((w >> 16) & 0xFF) {
     case 0:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        task->value = task->result = fn_80010210(p, *a, *b | 1);
+        task->value = task->result = modelCreate(p, *a, *b | 1);
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -943,7 +943,7 @@ u32 *fn_8007372C(void *a0, u8 *a1, u32 *p) {
     case 1:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
         sp = task->sp;
-        task->value = task->result = fn_80010210((void *)*a, *b, *sp | 1);
+        task->value = task->result = modelCreate((void *)*a, *b, *sp | 1);
         task->sp++;
         break;
     case 2:
@@ -957,20 +957,20 @@ u32 *fn_8007372C(void *a0, u8 *a1, u32 *p) {
     case 4:
         p = scrGetOperand(a0, task, &a, p);
         if ((u32)*a != 0) {
-            fn_80010494(*a);
+            modelFreeTree(*a);
         }
         break;
     case 5:
         p = scrGetOperand(a0, task, &a, p);
         switch ((s8)(w >> 8)) {
         case 0:
-            fn_80011750(*a);
+            modelUpdate(*a);
             break;
         case 1:
             fn_80011974(*a, 0);
             break;
         case 2:
-            fn_80012B20(*a);
+            modelShiftJoints(*a);
             break;
         }
         break;
@@ -982,32 +982,32 @@ u32 *fn_8007372C(void *a0, u8 *a1, u32 *p) {
         break;
     case 8:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        fn_8001295C(*a, *b, (s16)(*p >> 16));
+        modelCopyPose(*a, *b, (s16)(*p >> 16));
         p++;
         break;
     case 9:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        fn_800123B8(*a, b);
+        modelSetPos(*a, b);
         break;
     case 10:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        fn_80011B38(*a, *b);
+        modelSetAngle(*a, *b);
         break;
     case 11:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        fn_80012874(*a, b);
+        modelGetPos(*a, b);
         break;
     case 12:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        *b = fn_800127A4(*a);
+        *b = modelGetAngle(*a);
         break;
     case 13:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        fn_800125D4(*a, b);
+        modelMove(*a, b);
         break;
     case 14:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        fn_80011F5C(*a, *b);
+        modelRotate(*a, *b);
         break;
     case 15:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
@@ -1036,7 +1036,7 @@ u32 *fn_8007372C(void *a0, u8 *a1, u32 *p) {
     case 21:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
         sp = task->sp;
-        task->value = task->result = fn_80013358(*a, *b, *sp);
+        task->value = task->result = lightCreate(*a, *b, *sp);
         task->sp++;
         break;
     case 22:
@@ -1045,7 +1045,7 @@ u32 *fn_8007372C(void *a0, u8 *a1, u32 *p) {
         break;
     case 23:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        task->value = task->result = fn_800139F8(*a, *b);
+        task->value = task->result = fogCreate(*a, *b);
         break;
     case 24:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
@@ -1448,17 +1448,17 @@ u32 *fn_80074880(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern ColList lbl_801AA480[];
     extern s32 fn_80016F08(s32, ColList *);
-    extern s32 fn_80016DE4(s32, ColList *);
-    extern void fn_80017030(s32, ColList *);
-    extern void fn_800172F4(s32, ColList *);
-    extern void fn_8001708C(s32, s32);
-    extern void fn_8001762C(s32, s32, s32, ColList *);
+    extern s32 colSetCreate(s32, ColList *);
+    extern void colSetFree(s32, ColList *);
+    extern void colSetUnlink(s32, ColList *);
+    extern void colSetEnable(s32, s32);
+    extern void colListDraw(s32, s32, s32, ColList *);
     extern s32 fn_80017C74(s32, s32, s32, s32, ColList *);
     extern f32 fn_800176BC(ColList *);
     extern f32 fn_80017730(ColList *);
     extern f32 fn_8001789C(s32 *, ColList *);
     extern f32 fn_800179A8(s32 *, ColList *);
-    extern void fn_80017154(s32, s32);
+    extern void colSetBindJoints(s32, s32);
     s32 *a;
     s32 *b;
     s32 *q;
@@ -1472,19 +1472,19 @@ u32 *fn_80074880(void *a0, u8 *a1, u32 *p) {
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        n = fn_80016DE4(*a, &lbl_801AA480[*b]);
+        n = colSetCreate(*a, &lbl_801AA480[*b]);
         *(s32 *)(a1 + 0x4C) = n;
         *(s32 *)(a1 + 0x54) = n;
         break;
     case 2:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         if (*a != 0) {
-            fn_80017030(*a, &lbl_801AA480[*b]);
+            colSetFree(*a, &lbl_801AA480[*b]);
         }
         break;
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_800172F4(*a, &lbl_801AA480[*b]);
+        colSetUnlink(*a, &lbl_801AA480[*b]);
         break;
     case 4: {
         ColSet *set;
@@ -1568,11 +1568,11 @@ u32 *fn_80074880(void *a0, u8 *a1, u32 *p) {
     }
     case 8:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_8001708C(*a, 1);
+        colSetEnable(*a, 1);
         break;
     case 9:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_8001708C(*a, 0);
+        colSetEnable(*a, 0);
         break;
     case 10: {
         ColSet *set;
@@ -1592,7 +1592,7 @@ u32 *fn_80074880(void *a0, u8 *a1, u32 *p) {
     case 12:
         q = *(s32 **)(a1 + 0x5C);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_8001762C(*a, *b, q[1], &lbl_801AA480[q[0]]);
+        colListDraw(*a, *b, q[1], &lbl_801AA480[q[0]]);
         *(s32 *)(a1 + 0x5C) += 8;
         break;
     case 13:
@@ -1625,7 +1625,7 @@ u32 *fn_80074880(void *a0, u8 *a1, u32 *p) {
         break;
     case 18:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_80017154(*a, *b);
+        colSetBindJoints(*a, *b);
         break;
     case 19: {
         void *mtx;
@@ -1701,26 +1701,26 @@ u32 *fn_80074880(void *a0, u8 *a1, u32 *p) {
 
 u32 *fn_800757E0(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-    extern void fn_8000AC94(s32, s32 *);
-    extern void fn_8000AD30(void);
-    extern s32 fn_8000AD80(s32, s32 *);
+    extern void pauseInit(s32, s32 *);
+    extern void pauseExit(void);
+    extern s32 pauseUpdate(s32, s32 *);
     extern void fn_8000AC5C(s32, s32 *);
     extern void padFlush(s32, s32 *);
-    extern s32 fn_80009974(s32, s32 *);
+    extern s32 padSetConfig(s32, s32 *);
     s32 *a;
     s32 r;
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_8000AC94(*a, a);
+        pauseInit(*a, a);
         break;
     case 1:
-        fn_8000AD30();
+        pauseExit();
         p += 1;
         break;
     case 2:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_8000AD80(*a, a);
+        r = pauseUpdate(*a, a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -1740,7 +1740,7 @@ u32 *fn_800757E0(void *a0, u8 *a1, u32 *p) {
         break;
     case 11:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_80009974(*a, a);
+        r = padSetConfig(*a, a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -2076,14 +2076,14 @@ u32 *fn_80075D74(void *a0, void *a1, u32 *p) {
 u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern s32 fn_80013784();
-    extern void *fn_800137D8();
-    extern s32 fn_80013904();
+    extern s32 lightCreateAmbient();
+    extern void *lightCreateInfinite();
+    extern s32 lightCreateSpot();
     extern void *fn_8004A618();
     extern void *fn_8001AE84();
-    extern s32 fn_80013ACC();
+    extern s32 fogFreeAll();
     extern s32 fn_80013AC4();
-    extern s32 fn_8001356C();
+    extern s32 lightFreeAll();
     extern s32 fn_80013564();
     s32 *a;
     s32 *b;
@@ -2096,7 +2096,7 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetOperand(a0, a1, &a, p);
-        r = (s32)fn_80013A5C((s32)p, *a | 1);
+        r = (s32)fogLoad((s32)p, *a | 1);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         for (;;) {
@@ -2109,7 +2109,7 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = (s32)fn_80013A5C(*a, *b | 1);
+        r = (s32)fogLoad(*a, *b | 1);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -2117,7 +2117,7 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
         p = scrGetOperand(a0, a1, &a, p);
         r = *a;
         if ((u32)r == 0) {
-            r = fn_80013ACC();
+            r = fogFreeAll();
             *(s32 *)(a1 + 0x4C) = r;
             *(s32 *)(a1 + 0x54) = r;
         } else {
@@ -2128,7 +2128,7 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
         break;
     case 20:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_8001345C(p, *a, *b | 1);
+        r = lightLoad(p, *a, *b | 1);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         for (;;) {
@@ -2142,7 +2142,7 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
     case 21:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = *(s32 **)(a1 + 0x5C);
-        r = fn_8001345C((void *)*a, *b, *t | 1);
+        r = lightLoad((void *)*a, *b, *t | 1);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         *(s32 **)(a1 + 0x5C) += 1;
@@ -2151,7 +2151,7 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
         p = scrGetOperand(a0, a1, &a, p);
         r = *a;
         if ((u32)r == 0) {
-            r = fn_8001356C();
+            r = lightFreeAll();
             *(s32 *)(a1 + 0x4C) = r;
             *(s32 *)(a1 + 0x54) = r;
         } else {
@@ -2163,7 +2163,7 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
     case 23:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         w = *a;
-        h = fn_80013784(0, 0);
+        h = lightCreateAmbient(0, 0);
         r = (s32)fn_8004A618(w, h, *b, 0);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
@@ -2171,7 +2171,7 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
     case 24:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         w = *a;
-        h = (s32)fn_800137D8(0, 0);
+        h = (s32)lightCreateInfinite(0, 0);
         r = (s32)fn_8004A618(w, h, *b, 0);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
@@ -2179,7 +2179,7 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
     case 25:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         w = *a;
-        h = fn_80013858(0, 0);
+        h = lightCreatePoint(0, 0);
         r = (s32)fn_8004A618(w, h, *b, 0);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
@@ -2187,7 +2187,7 @@ u32 *fn_800762AC(void *a0, u8 *a1, u32 *p) {
     case 26:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         w = *a;
-        h = fn_80013904(0, 0);
+        h = lightCreateSpot(0, 0);
         r = (s32)fn_8004A618(w, h, *b, 0);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;

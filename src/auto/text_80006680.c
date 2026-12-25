@@ -61,7 +61,7 @@ void fn_800066A8(void) {
     sysReset();
 }
 
-void fn_800066C8(s32 arg0) {
+void sysHeapInit(s32 arg0) {
     extern char lbl_801A8760[];
     extern s32 lbl_801FF460;
     extern s32 OSAllocFromArenaLo(s32, s32);
@@ -74,7 +74,7 @@ void fn_800066C8(s32 arg0) {
     OSGetArenaHi();
 }
 
-void fn_80006718(void) {
+void mathInitTables(void) {
     extern char lbl_801A8760[];
     extern void *heapAlloc(void *, s32);
     extern f32 atan(f32);
@@ -93,7 +93,7 @@ void fn_80006718(void) {
     lbl_801FF468[0x800] = 0x2000;
 }
 
-s32 fn_80006854(f32 x, f32 y) {
+s32 mathAtan2(f32 x, f32 y) {
     if (x >= 0.0f) {
         if (y >= 0.0f) {
             if (x >= y) {
@@ -128,20 +128,20 @@ s32 fn_80006854(f32 x, f32 y) {
 }
 
 void fn_80006BA0(void *arg0) {
-    M2C_UNK fn_80006854(f32, f32);
-    fn_80006854(M2C_FIELD(arg0, f32 *, 8), M2C_FIELD(arg0, f32 *, 0));
+    M2C_UNK mathAtan2(f32, f32);
+    mathAtan2(M2C_FIELD(arg0, f32 *, 8), M2C_FIELD(arg0, f32 *, 0));
 }
 
-s32 fn_80006BC8(void *arg0) {
+s32 vecGetPitch(void *arg0) {
     f32 x = M2C_FIELD(arg0, f32 *, 0);
     f32 z = M2C_FIELD(arg0, f32 *, 8);
     f32 a = x * x;
     f32 b = z * z;
     f32 len = sqrt_80006BC8(a + b);
-    return fn_80006854(M2C_FIELD(arg0, f32 *, 4), len);
+    return mathAtan2(M2C_FIELD(arg0, f32 *, 4), len);
 }
 
-void fn_80006C5C(f32 *out, s32 x, s32 y) {
+void vecFromAngles(f32 *out, s32 x, s32 y) {
     s32 a = (x + 2) >> 2;
     s32 b = (y + 2) >> 2;
     out[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF] * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
@@ -150,7 +150,7 @@ void fn_80006C5C(f32 *out, s32 x, s32 y) {
 }
 
 extern f32 *lbl_801FF46C;
-void fn_80006CBC(f32 *out, s32 x, s32 y, f32 scale) {
+void vecFromAnglesScaled(f32 *out, s32 x, s32 y, f32 scale) {
     s32 a = (x + 2) >> 2;
     s32 b = (y + 2) >> 2;
     out[0] = lbl_801FF46C[(a + 0x1000) & 0x3FFF] * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
@@ -161,7 +161,7 @@ void fn_80006CBC(f32 *out, s32 x, s32 y, f32 scale) {
     out[2] *= scale;
 }
 
-void fn_80006D40(f32 *v, f32 *w, f32 k) {
+void vecBounce(f32 *v, f32 *w, f32 k) {
     f32 *y;
     f32 *z;
     f32 dot = w[0] * v[0] + w[1] * *(y = &v[1]) + w[2] * *(z = &v[2]);
@@ -174,15 +174,15 @@ void fn_80006D40(f32 *v, f32 *w, f32 k) {
 }
 
 /* 0x10000 steps to a full turn. Unused, name and body are a guess: the original's constants
- * have this factor before the ones of fn_80006DDC, so something here used it. */
+ * have this factor before the ones of axisToEuler, so something here used it. */
 static f32 angle_toDegrees(f32 angle) {
     return 0.0054931640625f * angle;
 }
 
-void fn_80006DDC(f32 *arg0, f32 *arg1) {
-    extern s32 fn_80006854(f32, f32);
+void axisToEuler(f32 *arg0, f32 *arg1) {
+    extern s32 mathAtan2(f32, f32);
     f32 d;
-    arg0[2] = 0.017453292f * 0.0054931640625f * (f32) fn_80006854(arg1[1], arg1[0]);
+    arg0[2] = 0.017453292f * 0.0054931640625f * (f32) mathAtan2(arg1[1], arg1[0]);
     d = arg1[1] * arg1[1];
     d += arg1[0] * arg1[0];
     if (d > 0.0f) {
@@ -194,15 +194,15 @@ void fn_80006DDC(f32 *arg0, f32 *arg1) {
         s = (f32) ((f64) d * r);
         d = s;
     }
-    arg0[1] = 0.017453292f * 0.0054931640625f * (f32) fn_80006854(-arg1[2], d);
+    arg0[1] = 0.017453292f * 0.0054931640625f * (f32) mathAtan2(-arg1[2], d);
     arg0[0] = 0.017453292f * arg1[3];
 }
 
-void fn_80006EF4(f32 *arg0, f32 *arg1) {
-    extern s32 fn_80006854(f32, f32);
+void mathAxisToRot(f32 *arg0, f32 *arg1) {
+    extern s32 mathAtan2(f32, f32);
     f32 y = arg1[1];
     f32 d;
-    arg0[1] = 0.0054931640625f * (f32) fn_80006854(arg1[2], y);
+    arg0[1] = 0.0054931640625f * (f32) mathAtan2(arg1[2], y);
     d = y * y + arg1[2] * arg1[2];
     if (d > 0.0f) {
         volatile f32 s;
@@ -213,13 +213,13 @@ void fn_80006EF4(f32 *arg0, f32 *arg1) {
         s = (f32) ((f64) d * r);
         d = s;
     }
-    arg0[0] = 0.0054931640625f * (f32) fn_80006854(d, arg1[0]);
+    arg0[0] = 0.0054931640625f * (f32) mathAtan2(d, arg1[0]);
     arg0[2] = 0.0f;
     arg0[3] = arg1[3];
 }
 
 extern f32 *lbl_801FF46C;
-void fn_8000700C(f32 *out, f32 *in) {
+void mathRotToAxis(f32 *out, f32 *in) {
     f32 *tbl = lbl_801FF46C;
     s32 a = ((s32)(182.04445f * in[0]) + 2) >> 2;
     s32 b = ((s32)(182.04445f * in[1]) + 2) >> 2;

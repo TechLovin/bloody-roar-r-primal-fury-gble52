@@ -533,7 +533,7 @@ u32 *fn_8007989C(void *a0, u8 *a1, u32 *p) {
     extern void *heapAlloc(void *, s32);
     extern u32 fn_800AB7C4(PrimVec *, PrimVec *, u32, u32, u8, u16);
     extern u32 fn_800AB8D0(PrimVec *, u32 *, u8, u8, u16);
-    extern u32 fn_800ABDBC(u16, PrimVec *, f32 *, u32, u32, u32, void *, f32, u16);
+    extern u32 primAddSprite(u16, PrimVec *, f32 *, u32, u32, u32, void *, f32, u16);
     extern u32 fn_800AC108(PrimVec *, u32 *, void *, void *, void *, u8, u32, u32, u16);
     extern u32 fn_800AC820(PrimVec *, u32 *, void *, void *, void *, u8, u32, u32, u16);
     extern u32 fn_800ACF38(PrimVec *, u32, f32, u8, u8, u16);
@@ -689,7 +689,7 @@ u32 *fn_8007989C(void *a0, u8 *a1, u32 *p) {
         p++;
         break;
     case 23:
-        *(u32 *)(a1 + 0x4C) = fn_800ABDBC(lbl_801FF5E6, lbl_801FF5C8, lbl_801FF5D4, lbl_801FF5CC[0], lbl_801FF5C0, lbl_801FF5C4, lbl_801AC888, lbl_801FF5DC, lbl_801FF5E4);
+        *(u32 *)(a1 + 0x4C) = primAddSprite(lbl_801FF5E6, lbl_801FF5C8, lbl_801FF5D4, lbl_801FF5CC[0], lbl_801FF5C0, lbl_801FF5C4, lbl_801AC888, lbl_801FF5DC, lbl_801FF5E4);
         p++;
         break;
     case 24:
@@ -747,7 +747,7 @@ u32 *fn_8007989C(void *a0, u8 *a1, u32 *p) {
             lbl_801FF5DC = *(f32 *)&d[16];
             lbl_801FF5E6 = d[17];
             lbl_801FF5E4 = d[18];
-            *(u32 *)(a1 + 0x4C) = fn_800ABDBC(lbl_801FF5E6, lbl_801FF5C8, lbl_801FF5D4, lbl_801FF5CC[0], lbl_801FF5C0, lbl_801FF5C4, lbl_801AC888, lbl_801FF5DC, lbl_801FF5E4);
+            *(u32 *)(a1 + 0x4C) = primAddSprite(lbl_801FF5E6, lbl_801FF5C8, lbl_801FF5D4, lbl_801FF5CC[0], lbl_801FF5C0, lbl_801FF5C4, lbl_801AC888, lbl_801FF5DC, lbl_801FF5E4);
             lbl_801FF5C8 = NULL;
             lbl_801FF5CC = NULL;
             break;
@@ -821,7 +821,7 @@ u32 *fn_8007A388(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, u32 **, u32 *);
     extern void fn_800897FC(void *);
-    extern void fn_800A3C58(s32, s32);
+    extern void drawInit(s32, s32);
     extern void drawExit(void);
     s32 *a;
     u32 *b;
@@ -920,7 +920,7 @@ u32 *fn_8007A388(void *a0, u8 *a1, u32 *p) {
         break;
     case 10:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800A3C58((u16)*a, 0);
+        drawInit((u16)*a, 0);
         break;
     case 11:
         drawExit();

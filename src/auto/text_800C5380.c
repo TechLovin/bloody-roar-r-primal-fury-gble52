@@ -186,16 +186,16 @@ void dbgMoveTo(s32 arg0, s32 arg1);
 s32 dbgPrintf(const char *fmt, ...);
 s32 dbgPrintfColor(s32 arg0, const char *fmt, ...);
 void padUpdate(void);
-void fn_8000AC94(s32 arg0);
-void fn_8000AD30(void);
-s32 fn_8000AD80(void *arg);
+void pauseInit(s32 arg0);
+void pauseExit(void);
+s32 pauseUpdate(void *arg);
 extern void heapFree(void *, s32);
 s32 assetFreeByFlags(u32 arg0, u32 arg1);
 void *assetLoad(s32 arg0, s32 flags);
 
 struct EOwner;
-void *fn_80010210(void *arg0, s32 arg1, s32 arg2);
-void fn_80010494(u32 arg0);
+void *modelCreate(void *arg0, s32 arg1, s32 arg2);
+void modelFreeTree(u32 arg0);
 typedef struct Sub75D4 {
     u32 flags;
     u8 pad[0x70];
@@ -209,12 +209,12 @@ typedef struct Obj75D4 {
     s32 count;
     Sub75D4 *arr;
 } Obj75D4;
-void *fn_80010210(void *, s32, s32);
-extern void fn_80010494(u32);
+void *modelCreate(void *, s32, s32);
+extern void modelFreeTree(u32);
 extern s32 fn_800C8FB4(s32, void *, void *, void *, void *);
 s32 fn_8001066C(s32 *arg0, s32 arg1);
 s32 *fn_80010700(s32 *arg0, s32 arg1);
-void fn_80011750(EOwner *p);
+void modelUpdate(EOwner *p);
 extern void PSMTXCopy(void *dst, void *src);
 extern s32 fn_80163504(s32);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
@@ -621,9 +621,9 @@ s32 fn_800C5ED8() {
     extern void taskRunLists(s32, s32);
     extern void taskSendAll(s32);
     extern void padUpdate(void);
-    extern void fn_8000AC94(s32);
-    extern void fn_8000AD30(void);
-    extern s32 fn_8000AD80(void *);
+    extern void pauseInit(s32);
+    extern void pauseExit(void);
+    extern s32 pauseUpdate(void *);
     extern void assetFreeByFlags(s32, s32);
     extern void fn_800C6044(void);
     extern void fn_800C6074(void);
@@ -637,7 +637,7 @@ s32 fn_800C5ED8() {
     s32 neg;
 
     fn_800C9A70();
-    fn_8000AC94(0);
+    pauseInit(0);
     frameInit(0);
     frameLoopBegin();
     fn_800C6044();
@@ -651,7 +651,7 @@ s32 fn_800C5ED8() {
         neg = -1;
         while ((u32)*cnt != 0) {
             padUpdate();
-            if (fn_8000AD80(lbl_801A8C34) < 0) {
+            if (pauseUpdate(lbl_801A8C34) < 0) {
                 taskSendAll(1);
                 *res = neg;
             }
@@ -663,7 +663,7 @@ s32 fn_800C5ED8() {
         frameWait();
         *cnt = 0;
         padUpdate();
-        if (fn_8000AD80(lbl_801A8C34) < 0) {
+        if (pauseUpdate(lbl_801A8C34) < 0) {
             taskSendAll(1);
             *res = -1;
         }
@@ -676,7 +676,7 @@ s32 fn_800C5ED8() {
     taskRunAll();
     frameLoopEnd();
     frameExit();
-    fn_8000AD30();
+    pauseExit();
     fn_800C9AA4();
     assetFreeByFlags(0xFF, 0x10000);
     return *res;
@@ -1460,10 +1460,10 @@ void fn_800C75D4(s32 arg0, s32 arg1, f32 *arg2) {
     s32 j;
     f32 *v;
     u8 c;
-    h = fn_80010210((void *)(arg0 + 0x258), 0, 0);
+    h = modelCreate((void *)(arg0 + 0x258), 0, 0);
     if (h == 0) return;
     if (fn_8001066C(h, arg1, 0) == 0) {
-        fn_80010494((u32)h);
+        modelFreeTree((u32)h);
     }
     for (i = 0; i < arg1; i++) {
         o = (Obj75D4 *)fn_80010700(h, -1);
@@ -1505,7 +1505,7 @@ void fn_800C77A8(JointViewer *arg0) {
     extern void fn_800C81D8(void *, void *, s32 *);
     extern void fn_800C8034(void *, void *, s32 *);
     extern void fn_800C9110(s32);
-    extern void fn_80011750(void *);
+    extern void modelUpdate(void *);
     char *s = lbl_80198EC0;
     u32 *fl = &PAD0.unk20;
     s32 cnt;
@@ -1631,7 +1631,7 @@ void fn_800C77A8(JointViewer *arg0) {
     } else {
         arg0->model->flags |= 0x40;
     }
-    fn_80011750(arg0->model);
+    modelUpdate(arg0->model);
     if (arg0->model->count == 0) {
         dbgMoveTo(0x28, arg0->y + 0x24);
         dbgPrintf("TSR NONE \n");
@@ -2010,7 +2010,7 @@ extern void fn_800C89D4(void);
 extern void fn_800C89D8(void);
 extern void fn_800C89DC(s32);
 void fn_800C882C(s32 *arg0) {
-    fn_80010494(*arg0);
+    modelFreeTree(*arg0);
     heapFree(lbl_801A8760, (s32)arg0);
 }
 

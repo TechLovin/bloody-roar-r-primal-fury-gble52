@@ -381,7 +381,7 @@ s32 *taskCreate(s32, void *, s32);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA1F8[];
 extern void PSMTXIdentity(void *);
-s32 fn_80006854(f32 x, f32 y);
+s32 mathAtan2(f32 x, f32 y);
 extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
 void *memset(void *, int, unsigned long);
@@ -392,9 +392,9 @@ s32 *taskCreateFromPool(s32 arg0, s32 arg1, AllocNode **arg2);
 s32 taskReply(void);
 void taskDelete();
 extern void heapFree(void *, s32);
-extern void fn_80013BC4(void);
+extern void fogOff(void);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
-void fn_80013BC4(void);
+void fogOff(void);
 void PSMTXIdentity(void *);
 extern void *memset(void *, int, u32);
 extern int abs(int);
@@ -402,8 +402,8 @@ extern f32 PSVECMag(void *);
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
 f32 PSVECMag(void *);
-extern s32 fn_80046868();
-s32 fn_80046868();
+extern s32 camGetCObj();
+s32 camGetCObj();
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void taskDelete();
 extern s32 *taskCreate(s32, void *, s32);
@@ -627,7 +627,7 @@ void fn_800DBC2C(Trail800D *a) {
     idx = a->head;
     PSMTXMultVec(mtx, a->pos, pos);
     if (a->flags & 0x40000) {
-        id = fn_800CA2F4((char *)fn_80046868(0), pos, 0x3E8);
+        id = fn_800CA2F4((char *)camGetCObj(0), pos, 0x3E8);
     }
     for (i = 0; i < a->steps; i++) {
         u = one - t;
@@ -654,7 +654,7 @@ void fn_800DBC2C(Trail800D *a) {
 
 void fn_800DBEA0(s32 arg0, s32 *arg1) {
     extern s32 lbl_801FEEA0;
-    extern void fn_80013BC4();
+    extern void fogOff();
     s32 sp14[12];
     s32 sp10;
     s32 temp_r3;
@@ -692,7 +692,7 @@ void fn_800DBEA0(s32 arg0, s32 *arg1) {
     GXLoadPosMtxImm(sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
-    fn_80013BC4();
+    fogOff();
 }
 
 void fn_800DC09C(void *arg0, u32 arg1) {
@@ -1252,7 +1252,7 @@ void fn_800DDCBC(s32 *arg0) {
     GXLoadPosMtxImm(sp10, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
-    fn_80013BC4();
+    fogOff();
 }
 
 void fn_800DDFD4(void *arg0, u32 arg1) {
@@ -1673,7 +1673,7 @@ void fn_800DF0C0(TrailObj *o) {
 void fn_800DF6D4(s32 arg0, F9A4_Ctx *ctx) {
     extern s32 lbl_801FEEA8;
     extern s32 lbl_801FEEAC;
-    extern void fn_80013BC4();
+    extern void fogOff();
     extern void PSMTXIdentity(s32 *);
     extern s32 HSD_CObjGetCurrent();
     s32 *arg1 = (s32 *)ctx;
@@ -1728,7 +1728,7 @@ void fn_800DF6D4(s32 arg0, F9A4_Ctx *ctx) {
     GXLoadPosMtxImm(sp18, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
-    fn_80013BC4();
+    fogOff();
 }
 
 extern void fn_800C9F8C(s32, s32, s32, s32);
@@ -2007,7 +2007,7 @@ void fn_800E0348(Spline800E *a, Trail800E *b) {
 void fn_800E0570(s32 arg0) {
     extern s32 lbl_801FEEB0;
     extern s32 lbl_801FEEB4;
-    extern void fn_80013BC4();
+    extern void fogOff();
     extern void PSMTXIdentity(s32 *);
     extern s32 HSD_CObjGetCurrent();
     s32 sp14[12];
@@ -2050,7 +2050,7 @@ void fn_800E0570(s32 arg0) {
     GXLoadPosMtxImm(sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
-    fn_80013BC4();
+    fogOff();
 }
 
 void fn_800E0790(u8 *arg0, u32 arg1) {
@@ -2423,7 +2423,7 @@ void fn_800E1428(E0F10 *a, Trail800E *b) {
 void fn_800E1970(s32 *arg0) {
     extern s32 lbl_801FEEB8;
     extern s32 lbl_801FEEBC;
-    extern void fn_80013BC4();
+    extern void fogOff();
     extern void PSMTXIdentity(s32 *);
     extern s32 HSD_CObjGetCurrent();
     s32 sp14[12];
@@ -2469,7 +2469,7 @@ void fn_800E1970(s32 *arg0) {
     GXLoadPosMtxImm(sp14, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
-    fn_80013BC4();
+    fogOff();
 }
 
 static inline void *gobj_get_user_data(u8 *gobj) {
@@ -2955,7 +2955,7 @@ void fn_800E2E90(void *arg0, u32 arg1) {
             p[1] = m[1][3];
             p[2] = m[2][3];
         }
-        b = (B *)fn_80046868(0);
+        b = (B *)camGetCObj(0);
         fn_800CA0D8((char *)&e2->px, (char *)b, p);
         if (e->px < b->x0 || e->px > b->x1) {
             return;
@@ -3016,7 +3016,7 @@ void fn_800E2E90(void *arg0, u32 arg1) {
         GXSetTevColor(1, color);
         dx = e->px - cx;
         dy = e->py - cy;
-        fn_800E3B08(o, (Vec_E1D48 *)&pos, fn_80006854(dy, dx));
+        fn_800E3B08(o, (Vec_E1D48 *)&pos, mathAtan2(dy, dx));
         n = n->next;
         while ((u32)(o = n->obj) != 1) {
             fn_800C54CC((Vec_E1D48 *)&pos, (Vec_E1D48 *)&center, (Vec_E1D48 *)&point, o->f34);
@@ -3131,7 +3131,7 @@ void fn_800E383C(void) {
     GXLoadPosMtxImm(sp10, 0);
     GXSetCurrentMtx(0);
     GXSetCullMode(0);
-    fn_80013BC4();
+    fogOff();
 }
 
 extern f32 lbl_80201478;
@@ -3245,7 +3245,7 @@ void fn_800E3E44(s32 arg0) {
     GXSetColorUpdate(1);
     GXSetAlphaUpdate(0);
     GXSetCullMode(0);
-    fn_80013BC4();
+    fogOff();
 }
 
 void fn_800E4040(void *arg0, u32 arg1) {

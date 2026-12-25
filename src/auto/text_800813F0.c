@@ -39,7 +39,7 @@ s32 fn_8003625C(void *arg0);
 void fn_80036294(u8 *arg0, s32 arg1);
 
 s32 fn_80022F1C(LcgObj *arg0, s32 arg1, s32 arg2);
-void *fn_800836A8(S836 *a, s32 mode);
+void *cpuGetRate(S836 *a, s32 mode);
 void fn_8008399C(B87130_A *ctx, SeqTask *task);
 /* start and end of a waiting time, one pair per CPU level */
 typedef struct WaitRange { u16 min; u16 max; } WaitRange;
@@ -366,7 +366,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
             if (!(e->f0 & 2) && !(me->f124 & 0x400) && !(you->f124 & 0x400) && !(you->f12C & 0x20000)
                 && (you->f120 & 0x80000000) && me->f1A4 < 40.0 && you->f270 <= you->f218 && you->f270 >= 0) {
                 int r = lcgNext((LcgObj *)e) & 0xFF;
-                if ((s32)fn_800836A8(e, 1) > r) {
+                if ((s32)cpuGetRate(e, 1) > r) {
                     e->f0 |= 2;
                 }
             }
@@ -1184,7 +1184,7 @@ void fn_8008363C(void *unused, void **p) {
     p[0x16] = t + 0x518;
 }
 
-void *fn_800836A8(S836 *a, s32 mode) {
+void *cpuGetRate(S836 *a, s32 mode) {
     switch (mode) {
     case 1:
         if (a->f24 & 1) { if (a->f0 & 0x2000) return (void *)0xFF; return 0; }
@@ -1265,7 +1265,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
         if ((flags & 0x10000000) && !(flags & 0x400000)) {
             if ((you->f120 & 0x80000000) && you->f270 <= you->f218 * 5 && you->f270 >= 0) {
                 r = (u8)lcgNext((LcgObj *)e);
-                if ((s32)fn_800836A8(e, 1) > r) {
+                if ((s32)cpuGetRate(e, 1) > r) {
                     goto guard;
                 }
             }
@@ -1283,19 +1283,19 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
                     hit = 1;
                 } else if (you->f21C == 0x186) {
                     r = (u8)lcgNext((LcgObj *)e);
-                    if ((s32)fn_800836A8(e, 0x80) / 2 > r) {
+                    if ((s32)cpuGetRate(e, 0x80) / 2 > r) {
                         hit = 1;
                     }
                 } else {
                     r = (u8)lcgNext((LcgObj *)e);
-                    if ((s32)fn_800836A8(e, 0x80) > r) {
+                    if ((s32)cpuGetRate(e, 0x80) > r) {
                         hit = 1;
                     }
                 }
             }
             if ((flags & 0x100000) && (me->f134 & 0x10)) {
                 r = (u8)lcgNext((LcgObj *)e);
-                if ((s32)fn_800836A8(e, 0x80) > r) {
+                if ((s32)cpuGetRate(e, 0x80) > r) {
                     keys = 0x30;
                     break;
                 }
@@ -1319,7 +1319,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
         if ((flags & 0x800) && (me->f124 & 0x40000)) {
             if ((you->f120 & 0x80000000) && you->f274 <= 0) {
                 r = (u8)lcgNext((LcgObj *)e);
-                if ((s32)fn_800836A8(e, 2) > r) {
+                if ((s32)cpuGetRate(e, 2) > r) {
                     goto guard;
                 }
             }
@@ -1330,7 +1330,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
             }
             if (me->f1A8 < 17.0 && me->f1A8 > 0.5 && me->f1A4 < 20.0) {
                 r = (u8)lcgNext((LcgObj *)e);
-                if ((s32)fn_800836A8(e, 0x100) > r) {
+                if ((s32)cpuGetRate(e, 0x100) > r) {
                     if (me->f20 != 0) {
                         keys = tbl->wakeKeys[lcgNext((LcgObj *)e) & 7];
                     } else {
@@ -1363,11 +1363,11 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
         if ((you->f120 & 0x80000000) && ((you->f12C & 0x02000000) || me->f1A4 < 40.0)) {
             if (!(you->f12C & 2) && you->f274 <= 0) {
                 r = (u8)lcgNext((LcgObj *)e);
-                if ((s32)fn_800836A8(e, 1) <= r) {
+                if ((s32)cpuGetRate(e, 1) <= r) {
                     goto no_action;
                 }
                 r = (u8)lcgNext((LcgObj *)e);
-                if ((s32)fn_800836A8(e, 2) > r && (!(you->f124 & 0x400) || (you->f120 & 0x80000))) {
+                if ((s32)cpuGetRate(e, 2) > r && (!(you->f124 & 0x400) || (you->f120 & 0x80000))) {
                     goto guard;
                 }
                 e->f20 = 4;
@@ -1436,19 +1436,19 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
                 && (you->f270 > 0 || (you->f274 < 0 && !(you->f268 & (you->f218 * 4))))) {
                 if (me->f124 & 0x80) {
                     r = (u8)lcgNext((LcgObj *)e);
-                    if ((s32)fn_800836A8(e, 0x20) > r && you->f27C != 0) {
+                    if ((s32)cpuGetRate(e, 0x20) > r && you->f27C != 0) {
                         keys = 0x200;
                     }
                 } else {
                     r = (u8)lcgNext((LcgObj *)e);
-                    if ((s32)fn_800836A8(e, 0x10) > r && you->f27C != 0) {
+                    if ((s32)cpuGetRate(e, 0x10) > r && you->f27C != 0) {
                         keys = 0x200;
                     }
                 }
             }
             if ((you->f12C & 0x20000) && me->f1A4 < 40.0) {
                 r = (u8)lcgNext((LcgObj *)e);
-                if ((s32)fn_800836A8(e, 4) > r && you->f270 <= you->f218 * 2) {
+                if ((s32)cpuGetRate(e, 4) > r && you->f270 <= you->f218 * 2) {
                     if (me->f11C & 1) {
                         keys |= 0x80;
                     } else {
@@ -1463,12 +1463,12 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
             if (you->f270 <= you->f218 * 2 && me->f1A4 < 35.0) {
                 if (me->f124 & 0x80) {
                     r = (u8)lcgNext((LcgObj *)e);
-                    if ((s32)fn_800836A8(e, 0x20) > r && you->f27C != 0) {
+                    if ((s32)cpuGetRate(e, 0x20) > r && you->f27C != 0) {
                         keys = 0x200;
                     }
                 } else if (!(e->f0 & 0x400) || (you->f12C & 0xC0)) {
                     r = (u8)lcgNext((LcgObj *)e);
-                    if ((s32)fn_800836A8(e, 0x10) > r && you->f27C != 0) {
+                    if ((s32)cpuGetRate(e, 0x10) > r && you->f27C != 0) {
                         keys = 0x200;
                     }
                 }
@@ -1499,7 +1499,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
                 }
             } else if ((you->f12C & 0x20000) && you->f270 >= 0) {
                 r = (u8)lcgNext((LcgObj *)e);
-                if ((s32)fn_800836A8(e, 4) > r && ((you->f12C & 0x02000000) || me->f1A4 < 40.0)) {
+                if ((s32)cpuGetRate(e, 4) > r && ((you->f12C & 0x02000000) || me->f1A4 < 40.0)) {
                     e->f0 |= 0x100;
                     goto guard_throw;
                 }
@@ -1580,14 +1580,14 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
                     }
                 } else if ((you->f12C & 0x20000) && you->f270 >= 0) {
                     r = (u8)lcgNext((LcgObj *)e);
-                    if ((s32)fn_800836A8(e, 4) > r) {
+                    if ((s32)cpuGetRate(e, 4) > r) {
                         e->f0 |= 0x100;
                         goto act_throw;
                     }
                 }
             } else {
                 r = (u8)lcgNext((LcgObj *)e);
-                if ((s32)fn_800836A8(e, 1) > r) {
+                if ((s32)cpuGetRate(e, 1) > r) {
                     if (me->f1A4 < e->f30[1]) {
                         e->f0 |= 2;
                     }
@@ -1640,9 +1640,9 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
         }
         if ((you->f120 & 0x80000000) && !(me->f124 & 0x400) && !(you->f124 & 0x400) && you->f274 <= 0) {
             r = (u8)lcgNext((LcgObj *)e);
-            if ((s32)fn_800836A8(e, 1) > r && e->f20 == 3 && !(me->f120 & 0x10000000) && me->f1A4 < e->f30[1]) {
+            if ((s32)cpuGetRate(e, 1) > r && e->f20 == 3 && !(me->f120 & 0x10000000) && me->f1A4 < e->f30[1]) {
                 r = (u8)lcgNext((LcgObj *)e);
-                if ((s32)fn_800836A8(e, 2) > r) {
+                if ((s32)cpuGetRate(e, 2) > r) {
                     e->f0 |= 0x10;
                     goto guard;
                 }
@@ -1743,7 +1743,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
         switch (e->f1C) {
         case 0:
             r = (u8)lcgNext((LcgObj *)e);
-            if ((s32)fn_800836A8(e, 0x40) < r) {
+            if ((s32)cpuGetRate(e, 0x40) < r) {
                 break;
             }
         case 1:
@@ -1772,7 +1772,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
         }
         if ((me->f120 & 0x8000) && me->f2A0 <= 0) {
             r = (u8)lcgNext((LcgObj *)e);
-            if ((s32)fn_800836A8(e, 8) > r
+            if ((s32)cpuGetRate(e, 8) > r
                 && (!(you->f120 & 0x80000000) || you->f270 > you->f218 * 5 || you->f274 > you->f218 * 32)) {
                 keys = tbl->airKeys[lcgNext((LcgObj *)e) & 7];
                 e->f8 = 0;
@@ -2427,56 +2427,56 @@ void fn_80085A34(DbgMenu *m)
 }
 
 extern void fn_800B16DC(void *, void (*)(), s32, s32);
-extern s32 fn_800B178C(void *, s32, s32);
-extern s32 fn_800B1810(void *, s32, s32);
-extern s32 fn_800B1894(void *, s32, s32);
-extern s32 fn_800B199C(void *, u32, u32);
-extern s32 fn_800B19CC(void *, u32, u32);
-extern s32 fn_800B19FC(void *, u32, u32);
+extern s32 padAdjustWrapV(void *, s32, s32);
+extern s32 padAdjustClampH(void *, s32, s32);
+extern s32 padAdjustWrapH(void *, s32, s32);
+extern s32 padSetFlagOnPress(void *, u32, u32);
+extern s32 padClearFlagOnPress(void *, u32, u32);
+extern s32 padToggleFlagOnPress(void *, u32, u32);
 extern s32 fn_800B1A2C(void *);
 
 /* One frame of the debug menu: page selection, or editing the open page. */
 static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
     if (!(m->flags & 1)) {
         fn_800B1A2C(m);
-        if (fn_800B178C(&m->page, 1, 0x10) != 0) {
+        if (padAdjustWrapV(&m->page, 1, 0x10) != 0) {
             m->row = 0;
             m->col = 0;
             m->flags &= ~2;
         }
-        if (fn_800B199C(&m->flags, 0x100, 1) != 0) {
+        if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
             m->value = 0;
         }
-        if (fn_800B19CC(&m->flags, 0x200, 1) != 0) {
+        if (padClearFlagOnPress(&m->flags, 0x200, 1) != 0) {
             m->page = -1;
         }
     } else {
         switch (m->page) {
         case 0:
             m->floats = e->f30;
-            fn_800B19FC(&m->flags, 0x100, 2);
+            padToggleFlagOnPress(&m->flags, 0x100, 2);
             if (m->flags & 2) {
                 m->value = m->floats[m->col];
-                fn_800B1810(&m->value, 1, 0);
+                padAdjustClampH(&m->value, 1, 0);
                 m->floats[m->col] = m->value;
-                fn_800B19CC(&m->flags, 0x200, 2);
+                padClearFlagOnPress(&m->flags, 0x200, 2);
             } else {
-                fn_800B1894(&m->col, 1, 3);
-                fn_800B19CC(&m->flags, 0x200, 1);
+                padAdjustWrapH(&m->col, 1, 3);
+                padClearFlagOnPress(&m->flags, 0x200, 1);
             }
             break;
         case 1:
             m->shorts = e->f34;
-            fn_800B19FC(&m->flags, 0x100, 2);
+            padToggleFlagOnPress(&m->flags, 0x100, 2);
             if (m->flags & 2) {
                 m->value = ((s16 (*)[2])m->shorts)[m->row][m->col];
-                fn_800B1810(&m->value, 1, 0);
+                padAdjustClampH(&m->value, 1, 0);
                 ((s16 (*)[2])m->shorts)[m->row][m->col] = m->value;
-                fn_800B19CC(&m->flags, 0x200, 2);
+                padClearFlagOnPress(&m->flags, 0x200, 2);
             } else {
-                fn_800B178C(&m->row, 1, 0x10);
-                fn_800B1894(&m->col, 1, 2);
-                fn_800B19CC(&m->flags, 0x200, 1);
+                padAdjustWrapV(&m->row, 1, 0x10);
+                padAdjustWrapH(&m->col, 1, 2);
+                padClearFlagOnPress(&m->flags, 0x200, 1);
             }
             break;
         case 2:
@@ -2506,12 +2506,12 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
         case 10:
             m->bytes = e->f58;
         edit_bytes:
-            fn_800B19FC(&m->flags, 0x100, 2);
+            padToggleFlagOnPress(&m->flags, 0x100, 2);
             if (m->flags & 2) {
                 m->value = m->bytes[m->col];
-                fn_800B1894(&m->value, 1, 0x100);
+                padAdjustWrapH(&m->value, 1, 0x100);
                 m->bytes[m->col] = m->value;
-                fn_800B19CC(&m->flags, 0x200, 2);
+                padClearFlagOnPress(&m->flags, 0x200, 2);
             } else {
                 if (lbl_801A8C34[8] & 8) {
                     if (m->col >= 8) {
@@ -2522,13 +2522,13 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
                         m->col += 8;
                     }
                 }
-                fn_800B1894(&m->col, 1, 0x10);
-                fn_800B19CC(&m->flags, 0x200, 1);
+                padAdjustWrapH(&m->col, 1, 0x10);
+                padClearFlagOnPress(&m->flags, 0x200, 1);
             }
             break;
         case 11:
             m->params = e;
-            if (fn_800B199C(&m->flags, 0x100, 2) != 0) {
+            if (padSetFlagOnPress(&m->flags, 0x100, 2) != 0) {
                 switch (m->value) {
                 case 0: e->f0 ^= 0x200; break;
                 case 1: e->f0 ^= 0x20; break;
@@ -2538,12 +2538,12 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
                 }
                 m->flags &= ~2;
             }
-            fn_800B1894(&m->value, 1, 5);
-            fn_800B19CC(&m->flags, 0x200, 1);
+            padAdjustWrapH(&m->value, 1, 5);
+            padClearFlagOnPress(&m->flags, 0x200, 1);
             break;
         case 12:
             m->shorts = (s16 *)&e->f24;
-            if (fn_800B199C(&m->flags, 0x100, 2) != 0) {
+            if (padSetFlagOnPress(&m->flags, 0x100, 2) != 0) {
                 switch (m->value) {
                 case 0: e->f24 ^= 1; break;
                 case 1: e->f24 ^= 2; break;
@@ -2557,14 +2557,14 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
                 }
                 m->flags &= ~2;
             }
-            fn_800B1894(&m->value, 1, 9);
-            fn_800B19CC(&m->flags, 0x200, 1);
+            padAdjustWrapH(&m->value, 1, 9);
+            padClearFlagOnPress(&m->flags, 0x200, 1);
             break;
         case 13:
             m->value = lbl_801AAFF8.f664->f1C;
-            fn_800B1894(&m->value, 1, 0x100);
+            padAdjustWrapH(&m->value, 1, 0x100);
             lbl_801AAFF8.f664->f1C = m->value;
-            fn_800B19CC(&m->flags, 0x300, 1);
+            padClearFlagOnPress(&m->flags, 0x300, 1);
             break;
         case 14:
             if (m->flags & 2) {
@@ -2573,9 +2573,9 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
                 }
                 m->flags &= ~2;
             } else {
-                fn_800B1894(&m->col, 1, 2);
-                fn_800B19FC(&m->flags, 0x100, 2);
-                fn_800B19CC(&m->flags, 0x200, 1);
+                padAdjustWrapH(&m->col, 1, 2);
+                padToggleFlagOnPress(&m->flags, 0x100, 2);
+                padClearFlagOnPress(&m->flags, 0x200, 1);
             }
             break;
         default:

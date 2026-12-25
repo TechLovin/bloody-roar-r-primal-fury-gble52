@@ -102,12 +102,12 @@ extern f32 *lbl_801FF46C;
 extern s16 lbl_801AA188[];
 s32 taskSendAll(s32 arg0);
 s32 dbgPrintf(const char *fmt, ...);
-void fn_800125D4(u8 *arg0, f32 *arg1);
-void fn_80012B20(char *arg0);
-void fn_8001708C(s32 a0, s32 arg1);
-void fn_80017210(F7Set *a, s32 mode, s32 mask);
-void fn_80017324(LstEnt *p0, s32 arg1);
-void fn_8001762C(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3);
+void modelMove(u8 *arg0, f32 *arg1);
+void modelShiftJoints(char *arg0);
+void colSetEnable(s32 a0, s32 arg1);
+void colSetChangeFlags(F7Set *a, s32 mode, s32 mask);
+void colSetDraw(LstEnt *p0, s32 arg1);
+void colListDraw(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3);
 f32 fn_800176BC(LstHead *arg0, void *arg1);
 f32 fn_80017730(LstHead *arg0);
 void *fn_80017C74(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4);
@@ -1171,8 +1171,8 @@ s32 fn_80034010(u8 *arg0, u8 *arg1, s32 arg2, s32 arg3, f32 *arg4) {
 }
 
 void fn_80034170(void *arg0) {
-    M2C_UNK fn_8001708C(s32, M2C_UNK);
-    fn_8001708C(M2C_FIELD(arg0, s32 *, 0x148), 2);
+    M2C_UNK colSetEnable(s32, M2C_UNK);
+    colSetEnable(M2C_FIELD(arg0, s32 *, 0x148), 2);
 }
 
 extern s32 fn_80034B90(void *, f32 *);
@@ -1314,10 +1314,10 @@ static inline void *Btl_FindWorkHits(u8 *p, s32 part, s32 mask, BtlHitWork *work
 static inline void Btl_SetStageHitMasks(s32 a, s32 b) {
     GStRoom **room = &lbl_801AAFF8.room;
 
-    fn_80017210((*room)->stage->sets[0], a, 0x4000);
-    fn_80017210((*room)->stage->sets[0], b, 0x8000);
-    fn_80017210((*room)->stage->sets[1], a, 0x4000);
-    fn_80017210((*room)->stage->sets[1], b, 0x8000);
+    colSetChangeFlags((*room)->stage->sets[0], a, 0x4000);
+    colSetChangeFlags((*room)->stage->sets[0], b, 0x8000);
+    colSetChangeFlags((*room)->stage->sets[1], a, 0x4000);
+    colSetChangeFlags((*room)->stage->sets[1], b, 0x8000);
 }
 
 /* The part of a push distance that one of the two fighters takes. */
@@ -1358,7 +1358,7 @@ typedef struct BtlObjD {
     s32 unk81C;
 } BtlObjD;
 void fn_80034198(void *arg0) {
-    f32 fn_80047458(M2C_UNK);
+    f32 stageGetGroundY(M2C_UNK);
     M2C_FIELD(arg0, s32 *, 0x13C) = -1;
     M2C_FIELD(arg0, s32 *, 0x140) = 0;
     M2C_FIELD(arg0, s16 *, 0x144) = 0;
@@ -1367,8 +1367,8 @@ void fn_80034198(void *arg0) {
         M2C_FIELD(arg0, s32 *, 0x14C) = 0;
         M2C_FIELD(arg0, s32 *, 0x150) = 0;
     }
-    M2C_FIELD(arg0, f32 *, 0x154) = fn_80047458(0);
-    fn_8001708C(M2C_FIELD(arg0, s32 *, 0x148), 2);
+    M2C_FIELD(arg0, f32 *, 0x154) = stageGetGroundY(0);
+    colSetEnable(M2C_FIELD(arg0, s32 *, 0x148), 2);
 }
 
 void fn_80034204(void *arg0) {
@@ -1484,7 +1484,7 @@ s32 fn_80034208(void *arg0_, s32 arg1) {
 #pragma pop
 
 void fn_800345F8(u8 *arg0, s32 arg1) {
-    fn_8001708C(*(s32 *)(arg0 + 0x150), 1);
+    colSetEnable(*(s32 *)(arg0 + 0x150), 1);
     *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x150) + 0x3C) + 0x0) |= 1;
     *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x150) + 0x3C) + 0x40) |= 1;
     *(u32 *)(*(u8 **)(*(u8 **)(arg0 + 0x150) + 0x3C) + 0x80) |= 1;
@@ -1522,8 +1522,8 @@ f32 fn_80034690(char *arg0) {
 
 void fn_80034770(void *a_, s32 arg1) {
     extern f32 fn_80034690(void *, s32);
-    extern void fn_800125D4(void *, f32 *);
-    extern void fn_80012B20(char *);
+    extern void modelMove(void *, f32 *);
+    extern void modelShiftJoints(char *);
     BtlObjD *o;
     BtlObjD *a = a_;
     f32 dist;
@@ -1599,10 +1599,10 @@ void fn_80034770(void *a_, s32 arg1) {
             }
             pushVec((BtlVec *)w, (BtlVec *)v, dist, wa, total);
         }
-        fn_800125D4(a->unk108, u);
-        fn_800125D4(o->unk108, w);
-        fn_80012B20((char *)a->unk108);
-        fn_80012B20((char *)o->unk108);
+        modelMove(a->unk108, u);
+        modelMove(o->unk108, w);
+        modelShiftJoints((char *)a->unk108);
+        modelShiftJoints((char *)o->unk108);
     }
 }
 
@@ -1768,8 +1768,8 @@ s32 fn_80034B90(void *arg, f32 *v) {
 
 s32 fn_8003534C(void *arg) {
     extern s32 fn_80006BA0(void *);
-    extern void fn_800125D4(void *, void *);
-    extern void fn_80012B20(void *);
+    extern void modelMove(void *, void *);
+    extern void modelShiftJoints(void *);
     u8 *p = arg;
     BtlHitInfo *info;
     BtlHitWork *work;
@@ -1868,8 +1868,8 @@ s32 fn_8003534C(void *arg) {
             }
             *(s32 *)(p + 0x178) = ((fn_80006BA0(p + 0x168) + 0x8000 - fn_80006BA0(&face)) << 16) >> 16;
         }
-        fn_800125D4(*(void **)(p + 0x108), &dir);
-        fn_80012B20(*(void **)(p + 0x108));
+        modelMove(*(void **)(p + 0x108), &dir);
+        modelShiftJoints(*(void **)(p + 0x108));
         return 1;
     }
     return 0;
@@ -1914,10 +1914,10 @@ void fn_800358AC(void *a_, s32 arg1) {
                 v1[0] += v2[0];
                 v1[1] += v2[1];
                 v1[2] += v2[2];
-                fn_800125D4(a->unk108, v1);
-                fn_80012B20((char *)a->unk108);
-                fn_800125D4(b->unk108, v1);
-                fn_80012B20((char *)b->unk108);
+                modelMove(a->unk108, v1);
+                modelShiftJoints((char *)a->unk108);
+                modelMove(b->unk108, v1);
+                modelShiftJoints((char *)b->unk108);
                 return;
             }
             r3 = 0;
@@ -1953,35 +1953,35 @@ void fn_800358AC(void *a_, s32 arg1) {
                     v2[2] = 0.0f;
                 }
                 if (a->flags120 & 0x8000) {
-                    fn_800125D4(a->unk108, v1);
-                    fn_80012B20((char *)a->unk108);
+                    modelMove(a->unk108, v1);
+                    modelShiftJoints((char *)a->unk108);
                 } else {
                     vec_scale(tmp, v2, 0.75f);
                     tmp[0] += v1[0];
                     tmp[1] += v1[1];
                     tmp[2] += v1[2];
-                    fn_800125D4(a->unk108, tmp);
-                    fn_80012B20((char *)a->unk108);
+                    modelMove(a->unk108, tmp);
+                    modelShiftJoints((char *)a->unk108);
                 }
                 if (b->flags120 & 0x8000) {
-                    fn_800125D4(b->unk108, v2);
-                    fn_80012B20((char *)b->unk108);
+                    modelMove(b->unk108, v2);
+                    modelShiftJoints((char *)b->unk108);
                 } else {
                     vec_scale(tmp, v1, 0.75f);
                     tmp[0] += v2[0];
                     tmp[1] += v2[1];
                     tmp[2] += v2[2];
-                    fn_800125D4(b->unk108, tmp);
-                    fn_80012B20((char *)b->unk108);
+                    modelMove(b->unk108, tmp);
+                    modelShiftJoints((char *)b->unk108);
                 }
             } else {
                 if (r31 != 0) {
-                    fn_800125D4(a->unk108, v1);
-                    fn_80012B20((char *)a->unk108);
+                    modelMove(a->unk108, v1);
+                    modelShiftJoints((char *)a->unk108);
                 }
                 if (r30 != 0) {
-                    fn_800125D4(b->unk108, v2);
-                    fn_80012B20((char *)b->unk108);
+                    modelMove(b->unk108, v2);
+                    modelShiftJoints((char *)b->unk108);
                 }
             }
         }
@@ -2001,7 +2001,7 @@ void fn_80035CF0(u8 *arg0) {
     extern void fn_800AF878(s32, void *, s32, s32, f32);
     extern void mtxCopyTrans(void *, void *);
     extern void fn_800B0B04(void *, void *);
-    extern f32 fn_800B0B30(u32, f32);
+    extern f32 truncDecimals(u32, f32);
     u8 sp70[0x30];
     u8 sp40[0x30];
     u8 sp10[0x30];
@@ -2015,27 +2015,27 @@ void fn_80035CF0(u8 *arg0) {
     if (mode == 3) var_r31 = lbl_801AA188[0x11];
     if (mode == 0) {
         if (lbl_801AA188[0x18] & 1) {
-            fn_8001762C(2, 0, 0x408080C8, (LstHead *)(lbl_801AA480 + 0x18));
+            colListDraw(2, 0, 0x408080C8, (LstHead *)(lbl_801AA480 + 0x18));
         }
         if (lbl_801AA188[0x18] & 2) {
-            fn_8001762C(0x1000, 0, 0x808040C8, (LstHead *)(lbl_801AA480 + 0x18));
+            colListDraw(0x1000, 0, 0x808040C8, (LstHead *)(lbl_801AA480 + 0x18));
         }
         if (lbl_801AA188[0x18] & 4) {
-            fn_8001762C(4, 0, 0x808080C8, (LstHead *)(lbl_801AA480 + 0x18));
+            colListDraw(4, 0, 0x808080C8, (LstHead *)(lbl_801AA480 + 0x18));
         }
     }
     if (var_r31 != 0) {
         if (var_r31 & 1) {
             f32 a;
             if (fn_80031C14(arg0, *(u8 **)(arg0 + 0x38)) != 0) {
-                fn_80017324(*(LstEnt **)(arg0 + 0x148), 0xFF4040C8);
+                colSetDraw(*(LstEnt **)(arg0 + 0x148), 0xFF4040C8);
             }
             fn_800B0B04(*(u8 **)(*(u8 **)(*(u8 **)(arg0 + 0x108) + 0x38) + 0xA8) + 0x44, sp70);
             fn_800AF7A8(0, sp70, (void *)0xFF0000C8, 5.0f, 1.0f);
             a = (f32)(*(s32 *)(arg0 + 0x190) + *(s32 *)(arg0 + 0x278));
             a /= 182.04f;
-            PSMTXRotRad(sp40, 0x79, 0.017453292f * fn_800B0B30(2, -a));
-            PSMTXRotRad(sp10, 0x78, 0.017453292f * fn_800B0B30(2, (f32)(0x4000 - *(s32 *)(arg0 + 0x280)) / 182.04f));
+            PSMTXRotRad(sp40, 0x79, 0.017453292f * truncDecimals(2, -a));
+            PSMTXRotRad(sp10, 0x78, 0.017453292f * truncDecimals(2, (f32)(0x4000 - *(s32 *)(arg0 + 0x280)) / 182.04f));
             PSMTXConcat(sp40, sp10, sp10);
             mtxCopyTrans(sp70, sp40);
             mtxCopyTrans(sp70, sp10);
@@ -2049,10 +2049,10 @@ void fn_80035CF0(u8 *arg0) {
             fn_800AF878(0, sp70, 0x404040C8, 0x808080C8, 0.2f);
         }
         if (var_r31 & 2) {
-            fn_80017324(*(LstEnt **)(arg0 + 0x14C), 0x4040FFC8);
+            colSetDraw(*(LstEnt **)(arg0 + 0x14C), 0x4040FFC8);
         }
         if (var_r31 & 4) {
-            fn_80017324(*(LstEnt **)(arg0 + 0x150), 0x40FF40C8);
+            colSetDraw(*(LstEnt **)(arg0 + 0x150), 0x40FF40C8);
         }
     }
 }

@@ -20,19 +20,19 @@ typedef struct LightSet {
 } LightSet;
 
 extern u8 lbl_8020000A;
-extern void fn_800135B4(void *, u32);
+extern void lightGXProc(void *, u32);
 extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
 extern s16 lbl_801AA1F8[];
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void taskDelete();
-void fn_800135B4(void *arg0, u32 arg1);
+void lightGXProc(void *arg0, u32 arg1);
 void HSD_LObjSetPosition(void *, s32 *);
 extern void *fn_8004A0F4(u8 *, s32);
-extern s32 fn_80046868();
+extern s32 camGetCObj();
 extern void *HSD_CObjGetInvViewingMtxPtr();
-s32 fn_80046868();
+s32 camGetCObj();
 extern void fn_8004A41C();
 void *fn_8004A0F4(u8 *arg0, s32 arg1) {
     extern void fn_8004A178();
@@ -174,7 +174,7 @@ void fn_8004A41C(LightSet *set, s32 arg1) {
     s32 i;
     s32 cobj;
 
-    cobj = fn_80046868(0);
+    cobj = camGetCObj(0);
     for (i = 0; i < 4; i++) {
         if (set->slots[i].flags & 1) {
             if (set->slots[i].flags & 0x40) {
@@ -208,7 +208,7 @@ void *fn_8004A618(LightSet *set, u32 lobj, s32 i) {
     }
     gobj = GObj_Create(0x6000, 0xA, 0x80);
     fn_801631CC(gobj, lbl_8020000A, lobj);
-    GObj_SetupGXLink(gobj, fn_800135B4, 0, 0x80);
+    GObj_SetupGXLink(gobj, lightGXProc, 0, 0x80);
     set->slots[i].flags = 0;
     set->slots[i].x4 = 0;
     set->slots[i].x6 = 0;

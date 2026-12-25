@@ -3,7 +3,7 @@
 
 void fn_800415A8(void *);
 void fn_800415C4(void *);
-void fn_80022688(s16 *);
+void cmdClear(s16 *);
 void fn_80041500(u8 *);
 typedef struct { u8 pad[0x88]; u16 buf[16]; s16 head; s16 tail; s16 idle; } InputHist;
 extern u16 fn_8003A930(void *, s32);
@@ -19,7 +19,7 @@ void fn_800225B0(s16 *p);
 extern u8 lbl_801AA6A0[];
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
-void fn_80022688(s16 *base);
+void cmdClear(s16 *base);
 extern void fn_8003B510();
 extern void fn_8003B7E0(u8 *, s32);
 u16 fn_8003A930(void *p, s32 arg1);
@@ -56,7 +56,7 @@ void fn_8003AA6C(u8 *arg0, s32 unused) {
     t->idle = 0;
     t->count = 0;
     InputHist_Init(arg0);
-    fn_80022688((s16 *)arg0);
+    cmdClear((s16 *)arg0);
     fn_800225B0((s16 *)(arg0 + 0x508));
     fn_80041500(arg0);
     fn_80041468(arg0 + 0x37C);
@@ -212,7 +212,7 @@ static inline void updatePad(u8 *p, s32 pad) {
 void fn_8003B01C(void *arg0, int arg1) {
     u16 fn_8003A930(void *, int);
     u16 fn_8003FB54(s32, u16, M2C_UNK);
-    s32 fn_800468F4(M2C_UNK);
+    s32 camGetAngleY(M2C_UNK);
     s32 *temp_r4;
     s32 base;
     s32 angle;
@@ -223,7 +223,7 @@ void fn_8003B01C(void *arg0, int arg1) {
 
     front = 0;
     pad = 0;
-    base = fn_800468F4(0);
+    base = camGetAngleY(0);
     if (!(M2C_FIELD(arg0, s32 *, 0) & 0x10)) {
         pad = arg1;
         if ((M2C_FIELD(arg0, s32 *, 0x124) & 0x40) || (M2C_FIELD(arg0, s32 *, 0x128) & 0x10)) {

@@ -119,9 +119,9 @@ static inline void scrSetMatLoop(ScrMat *mat, u8 mode) {
 
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 void fn_8001C7F0(u8 *p, s32 mode, s32 a, s32 b);
-extern void fn_800B1C18(s16);
-extern void fn_800B1A68(s16, u16);
-extern void fn_800B1B6C(u32, f32, f32, f32);
+extern void fadeSetFlags(s16);
+extern void fadeStart(s16, u16);
+extern void fadeFromTo(u32, f32, f32, f32);
 u32 *scrGetOperand(void *arg0, void *arg1, s32 **arg2, u32 *arg3);
 u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4);
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
@@ -375,18 +375,18 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
 
 u32 *fn_800773BC(ScrVm *vm, ScrThread *thread, u32 *p) {
     extern f32 fn_800B0ED0(s32);
-    extern u8 *fn_800B10FC(s32);
-    extern void fn_800B1A68(s16, s16);
-    extern void fn_800B1ACC(s16);
-    extern void fn_800B1AE0(u8, f32, f32);
-    extern void fn_800B1B6C(u8, f32, f32, f32);
-    extern void fn_800B1C04(u8);
-    extern void fn_800B1C18(s16);
-    extern void fn_800B1C2C(s16);
-    extern void fn_800B1C48(s16);
-    extern s32 fn_800B1C64(s16);
-    extern u8 fn_800B1C88(void);
-    extern void fn_800B1CC0(void);
+    extern u8 *jobjGetMtx(s32);
+    extern void fadeStart(s16, s16);
+    extern void fadeSetHold(s16);
+    extern void fadeTo(u8, f32, f32);
+    extern void fadeFromTo(u8, f32, f32, f32);
+    extern void fadeSetLayer(u8);
+    extern void fadeSetFlags(s16);
+    extern void fadeFlagsOr(s16);
+    extern void fadeFlagsAnd(s16);
+    extern s32 fadeFlagsTest(s16);
+    extern u8 fadeGetDone(void);
+    extern void fadeRun(void);
     extern s32 lbl_801FF5A0[2];
     extern u32 *lbl_801FF5A8;
     ScrPlayer *self;
@@ -441,51 +441,51 @@ u32 *fn_800773BC(ScrVm *vm, ScrThread *thread, u32 *p) {
         p += 1;
         break;
     case 0xA0:
-        fn_800B1A68(p[1] >> 16, p[1]);
+        fadeStart(p[1] >> 16, p[1]);
         p += 2;
         break;
     case 0xA1:
-        fn_800B1AE0(w, *(f32 *)&p[1], *(f32 *)&p[2]);
+        fadeTo(w, *(f32 *)&p[1], *(f32 *)&p[2]);
         p += 3;
         break;
     case 0xA2:
-        fn_800B1B6C(w, *(f32 *)&p[1], *(f32 *)&p[2], *(f32 *)&p[3]);
+        fadeFromTo(w, *(f32 *)&p[1], *(f32 *)&p[2], *(f32 *)&p[3]);
         p += 4;
         break;
     case 0xA3:
-        fn_800B1C04(w);
+        fadeSetLayer(w);
         p += 1;
         break;
     case 0xA4:
-        fn_800B1C18(w);
+        fadeSetFlags(w);
         p += 1;
         break;
     case 0xA5:
-        fn_800B1C2C(w);
+        fadeFlagsOr(w);
         p += 1;
         break;
     case 0xA6:
-        fn_800B1C48(w);
+        fadeFlagsAnd(w);
         p += 1;
         break;
     case 0xA7:
-        fn_800B1CC0();
+        fadeRun();
         p += 1;
         break;
     case 0xA8:
-        fn_800B1ACC(w);
+        fadeSetHold(w);
         p += 1;
         break;
     case 0xA9:
-        thread->result = thread->unk4C = fn_800B1C88();
+        thread->result = thread->unk4C = fadeGetDone();
         p += 1;
         break;
     case 0xAA:
-        fn_800B1C48(~(s16)w);
+        fadeFlagsAnd(~(s16)w);
         p += 1;
         break;
     case 0xAB:
-        thread->result = fn_800B1C64(w);
+        thread->result = fadeFlagsTest(w);
         p += 1;
         break;
     case 0xC0:
@@ -517,7 +517,7 @@ u32 *fn_800773BC(ScrVm *vm, ScrThread *thread, u32 *p) {
             base = self->unk154;
         }
         p = scrGetOperand(vm, thread, &a, p);
-        diff = *(f32 *)(fn_800B10FC(model->joints[3].unkA8) + 0x1C) - base;
+        diff = *(f32 *)(jobjGetMtx(model->joints[3].unkA8) + 0x1C) - base;
         range = 0.1 * *(f32 *)a;
         if (diff - range > 0.0001f) {
             thread->result = 1;

@@ -24,15 +24,15 @@ void taskRunAll(void);
 void taskRunLists(s32 a, s32 b);
 s32 taskSendAll(s32 arg0);
 void padUpdate(void);
-void fn_8000AC94(s32 arg0);
-void fn_8000AD30(void);
-s32 fn_8000AD80(void *arg);
+void pauseInit(s32 arg0);
+void pauseExit(void);
+s32 pauseUpdate(void *arg);
 s32 aramFileSetCacheFlags(s32 arg0);
 s32 packOpen(void *arg0, s32 flags);
 s32 packClose(s32 arg0);
 s32 assetFreeByFlags(u32 arg0, u32 arg1);
 void assetReport(s32 arg0);
-void fn_800105A8(void);
+void modelFreeAll(void);
 s32 txgLoad(s32 arg0, s32 arg1);
 extern void fn_8002E124(void *, s32);
 void fn_80051E30(s32);
@@ -51,14 +51,14 @@ extern s32 txgLoad(s32, s32);
 s32 fn_800876F8() {
     extern void assetReport(s32);
     extern void fn_800C9A68(void);
-    extern void fn_8000AC94(s32);
+    extern void pauseInit(s32);
     extern void frameInit(s32);
     extern void frameLoopBegin(void);
-    extern void fn_800A3C58(s32, s32);
+    extern void drawInit(s32, s32);
     extern void fn_80087888(s32);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void padUpdate(void);
-    extern s32 fn_8000AD80(void *);
+    extern s32 pauseUpdate(void *);
     extern void taskSendAll(s32);
     extern void taskRunLists(s32, s32);
     extern void HSD_GObj_RunProcs(void);
@@ -67,11 +67,11 @@ s32 fn_800876F8() {
     extern void taskRunAll(void);
     extern void frameLoopEnd(void);
     extern void frameExit(void);
-    extern void fn_8000AD30(void);
+    extern void pauseExit(void);
     extern void drawExit(void);
     extern void fn_800C9A6C(void);
     extern void fn_800879F8(s32);
-    extern void fn_800105A8(void);
+    extern void modelFreeAll(void);
     extern void assetFreeByFlags(s32, s32);
     u8 *g;
     s32 *cnt;
@@ -80,10 +80,10 @@ s32 fn_800876F8() {
 
     assetReport(0);
     fn_800C9A68();
-    fn_8000AC94(1);
+    pauseInit(1);
     frameInit(0);
     frameLoopBegin();
-    fn_800A3C58(0x100, 0);
+    drawInit(0x100, 0);
     g = lbl_801A8D78;
     res = (s32 *)(g + 0x4C);
     *res = 0;
@@ -95,7 +95,7 @@ s32 fn_800876F8() {
         neg = -1;
         while ((u32)*cnt != 0) {
             padUpdate();
-            if (fn_8000AD80(lbl_801A8C34) < 0) {
+            if (pauseUpdate(lbl_801A8C34) < 0) {
                 taskSendAll(1);
                 *res = neg;
             }
@@ -107,7 +107,7 @@ s32 fn_800876F8() {
         frameWait();
         *cnt = 0;
         padUpdate();
-        if (fn_8000AD80(lbl_801A8C34) < 0) {
+        if (pauseUpdate(lbl_801A8C34) < 0) {
             taskSendAll(1);
             *res = -1;
         }
@@ -119,11 +119,11 @@ s32 fn_800876F8() {
     taskRunAll();
     frameLoopEnd();
     frameExit();
-    fn_8000AD30();
+    pauseExit();
     drawExit();
     fn_800C9A6C();
     fn_800879F8(9);
-    fn_800105A8();
+    modelFreeAll();
     assetFreeByFlags(0xFF, 0x10000);
     return *res;
 }
@@ -232,7 +232,7 @@ extern void spriteCurFlagsOr(s32);
 extern void spriteCurClear(void);
 extern void fn_800AB7C4(f32 *, f32 *, s32, s32, s8, s32);
 extern void fn_800AB8D0(f32 *, u32 *, u16, u8, u16);
-extern void fn_800ABDBC(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
+extern void primAddSprite(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
 extern void fn_800AC108(void *, void *, void *, void *, void *, u16, u32, s32, u16);
 extern void fn_800AC820(void *, void *, void *, void *, void *, u16, u32, s32, u16);
 extern void PSMTXRotRad(f32 (*)[4], char, f32);
@@ -356,23 +356,23 @@ s32 fn_80087A98(s32 *arg0, u32 arg1) {
             f32 pos[3] = {0.0f, 16.0f, 0.0f};
             f32 size[2] = {32.0f, 32.0f};
             f32 uv[4][2] = {{0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}, {0.0f, 1.0f}};
-            fn_800ABDBC(0x61, pos, size, 0xFFFFFF40, 0, 0, NULL, 0x216, 0.0f);
+            primAddSprite(0x61, pos, size, 0xFFFFFF40, 0, 0, NULL, 0x216, 0.0f);
             uv[0][1] += lbl_801FF600;
             uv[1][1] += lbl_801FF600;
             uv[2][1] += lbl_801FF600;
             uv[3][1] += lbl_801FF600;
             pos[0] = 64.0f;
-            fn_800ABDBC(0x71, pos, size, 0xFFFFFF40, 1, 0x10400, uv[0], 0x216, 0.0f);
+            primAddSprite(0x71, pos, size, 0xFFFFFF40, 1, 0x10400, uv[0], 0x216, 0.0f);
             uv[0][0] += lbl_801FF600;
             uv[1][0] += lbl_801FF600;
             uv[2][0] += lbl_801FF600;
             uv[3][0] += lbl_801FF600;
             pos[0] = 64.0f;
-            fn_800ABDBC(0x31, pos, size, 0xFFFFFF40, 1, 0x10400, uv[0], 0x216, 0.0f);
+            primAddSprite(0x31, pos, size, 0xFFFFFF40, 1, 0x10400, uv[0], 0x216, 0.0f);
             pos[0] = -64.0f;
-            fn_800ABDBC(9, pos, size, 0xFFFFFF40, 1, 0x10400, NULL, 0x216, (arg0[1] * 8) % 360);
+            primAddSprite(9, pos, size, 0xFFFFFF40, 1, 0x10400, NULL, 0x216, (arg0[1] * 8) % 360);
             pos[0] = 128.0f;
-            fn_800ABDBC(0x29, pos, size, 0xFFFFFF40, 1, 0x10400, NULL, 0x216, (arg0[1] * 8) % 360);
+            primAddSprite(0x29, pos, size, 0xFFFFFF40, 1, 0x10400, NULL, 0x216, (arg0[1] * 8) % 360);
             lbl_801FF600 += 0.01f;
             if (lbl_801FF600 > 1.0f) {
                 lbl_801FF600 = 0.0f;

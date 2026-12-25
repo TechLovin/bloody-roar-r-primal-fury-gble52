@@ -233,7 +233,7 @@ extern void PSMTXConcat(void *, void *, void *);
 typedef struct Pool800A5C { u8 pad[0xC]; u8 *head[8]; u8 **tail[8]; u8 pad4C[0x18]; u8 *start; u8 *cur; s32 used; s32 count; } Pool800A5C;
 typedef struct Ent800A5C { void *next; s16 a; u8 b; u8 c; s16 d8; s16 dA; s16 dC; s16 dE; s16 d10; s16 d12; s32 d14; s32 d18; u8 d1C; u8 d1D; u8 d1E; u8 d1F; f32 f20; f32 f24; f32 f28; f32 f2C; } Ent800A5C;
 
-void fn_800B7A10(f32 *out, f32 *in);
+void rotToAxis(f32 *out, f32 *in);
 typedef union { s8 s8; u8 u8; u16 u16; s16 s16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 extern f32 lbl_8020114C;
@@ -551,14 +551,14 @@ s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void taskRun(void *arg0);
 extern void heapFree(void *, s32);
 extern void PSMTXCopy(void *dst, void *src);
-extern void fn_80013B80(void);
-extern void fn_80013BC4(void);
+extern void fogOn(void);
+extern void fogOff(void);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
-void fn_80013B80(void);
-void fn_80013BC4(void);
+void fogOn(void);
+void fogOff(void);
 void PSMTXIdentity(void *);
 s32 txgLoad(s32 arg0, s32 arg1);
-extern void fn_800B1C18(s16);
+extern void fadeSetFlags(s16);
 extern void *memset(void *, int, u32);
 extern void textPutPos(s16, s16);
 extern void textPutSizeDepth(u8, u8, u8);
@@ -584,7 +584,7 @@ void spriteCurSetScale(f32 farg0);
 void spriteCurSetRotZ(f32 farg0);
 void fn_800AEDB8(void *, void *, f32);
 extern s32 *taskCreate(s32, void *, s32);
-void fn_800A3C58(s32 arg0, s32 arg1) {
+void drawInit(s32 arg0, s32 arg1) {
     extern char lbl_80196940[];
     extern char lbl_801A8760[];
     extern char lbl_801AEEC0[];
@@ -605,7 +605,7 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     extern void texIdAdd(s32, s32);
     extern void fn_800A51E4(s32);
     extern s32 *taskCreate(s32, void *, s32);
-    extern void fn_800B1CEC(void);
+    extern void fadeTask(void);
     extern void taskRun(void);
     extern void romFontLoad(s32);
     char *h = lbl_801AEEC0;
@@ -654,7 +654,7 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     }
     fn_800A51E4(4);
     {
-        s32 *q = taskCreate(0x13, fn_800B1CEC, 0x50);
+        s32 *q = taskCreate(0x13, fadeTask, 0x50);
         *q = 0;
     }
     taskRun();
@@ -690,8 +690,8 @@ extern void texIdTableFree(u8 *);
 extern void fn_800AABD0(void);
 extern void fn_800AB394(void);
 extern void textExit(void);
-extern s32 fn_800B15EC(s32);
-extern void fn_800B1CC0(void);
+extern s32 gobjFreeByClass(s32);
+extern void fadeRun(void);
 void drawExit(void) {
     extern s32 lbl_80196940[];
     s32 *b = lbl_80196940;
@@ -706,14 +706,14 @@ void drawExit(void) {
     fn_800AABD0();
     fn_800AB394();
     textExit();
-    fn_800B15EC(0xB000);
-    fn_800B15EC(0x4000);
+    gobjFreeByClass(0xB000);
+    gobjFreeByClass(0x4000);
     for (i = 0; i < 4; i++) {
         b[0x71 + i] = 0;
     }
     fn_800A51E4(0xE);
-    fn_800B1C18(2);
-    fn_800B1CC0();
+    fadeSetFlags(2);
+    fadeRun();
     romFontFree();
 }
 
@@ -3548,8 +3548,8 @@ void fn_800AB0BC(void *arg0, u32 arg1) {
     typedef struct Obj { char pad[0x28]; s32 v28; Sub *sub; } Obj;
     typedef struct Cmd { s32 id; s32 flags; s32 key; s32 arg; } Cmd;
     typedef struct Blk { char pad[0x1C4]; Obj *objs[4]; Ent ents[1]; } Blk;
-    extern void fn_80013B80();
-    extern void fn_80013BC4();
+    extern void fogOn();
+    extern void fogOff();
     extern void spriteDraw(s32, s32);
     extern void fn_800AAE20(s32);
     extern void GXSetVtxDesc(s32, s32);
@@ -3585,7 +3585,7 @@ void fn_800AB0BC(void *arg0, u32 arg1) {
             if (o != NULL) {
                 s = o->sub;
                 if (c->id == -1 || s->key == c->id) {
-                fn_80013BC4();
+                fogOff();
                 lbl_801FF74C = HSD_CObjGetCurrent();
                 temp_r26 = (*var_r29)->v28;
                 fn_800AAE20(temp_r26);
@@ -3615,7 +3615,7 @@ void fn_800AB0BC(void *arg0, u32 arg1) {
                     GXSetTevDirect(0);
                     lbl_801FF700 &= ~0x40;
                 }
-                fn_80013B80();
+                fogOn();
                 fn_800AAE20(lbl_801FF74C);
                 }
             }
@@ -3720,7 +3720,7 @@ s32 fn_800AB470(s32 arg0) {
     return 0;
 }
 
-void *fn_800AB49C(u8 type) {
+void *primAlloc(u8 type) {
     extern EffList *lbl_801FF70C;
     EffNode *p = NULL;
     if (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
@@ -3746,7 +3746,7 @@ void *fn_800AB49C(u8 type) {
     return p;
 }
 
-void fn_800AB744(void *arg0) {
+void primAppend(void *arg0) {
     extern EffList *lbl_801FF70C;
     EffNode *node = arg0;
     if (lbl_801FF70C != NULL && node != NULL) {
@@ -3771,9 +3771,9 @@ void fn_800AB744(void *arg0) {
 }
 
 void fn_800AB7C4(f32 *p, f32 *q, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
-    extern void *fn_800AB49C(s32);
+    extern void *primAlloc(s32);
     extern u32 *lbl_801FF70C;
-    u8 *r = (u8 *)fn_800AB49C(1);
+    u8 *r = (u8 *)primAlloc(1);
     if (r != 0) {
         *(f32 *)(r + 8) = p[0];
         *(f32 *)(r + 0xC) = p[1];
@@ -3808,10 +3808,10 @@ void fn_800AB7C4(f32 *p, f32 *q, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
 }
 
 void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
-    extern Obj800AB8D0 *fn_800AB49C();
+    extern Obj800AB8D0 *primAlloc();
     Obj800AB8D0 *o;
     u32 i;
-    o = fn_800AB49C(2);
+    o = primAlloc(2);
     if (o != NULL) {
         if (flags & 0x200) {
             o->v8 = EffHeapTake(count * 12);
@@ -3847,11 +3847,11 @@ void fn_800AB8D0(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
     }
 }
 
-EffSprite *fn_800ABDBC(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *arg6, u16 arg7, f32 scale) {
+EffSprite *primAddSprite(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *arg6, u16 arg7, f32 scale) {
     EffSprite *node;
     u32 i;
     u32 n;
-    node = (EffSprite *)fn_800AB49C(3);
+    node = (EffSprite *)primAlloc(3);
     if (node != NULL) {
         node->pos[0] = p[0];
         node->pos[1] = p[1];
@@ -3889,10 +3889,10 @@ EffSprite *fn_800ABDBC(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f
 }
 
 void fn_800AC108(void *verts, void *colors, void *uv, void *rot, void *scale, u16 count, u32 tex, s32 arg7, u16 flags) {
-    extern void *fn_800AB49C();
+    extern void *primAlloc();
     EffMesh *o;
     u32 i;
-    o = fn_800AB49C(4);
+    o = primAlloc(4);
     if (o != NULL) {
         if (flags & 0x200) {
             o->pos = EffHeapTake(count * 12);
@@ -3967,10 +3967,10 @@ void fn_800AC108(void *verts, void *colors, void *uv, void *rot, void *scale, u1
 }
 
 void fn_800AC820(void *verts, void *colors, void *uv, void *rot, void *scale, u16 count, u32 tex, s32 arg7, u16 flags) {
-    extern void *fn_800AB49C();
+    extern void *primAlloc();
     EffMesh *o;
     u32 i;
-    o = fn_800AB49C(5);
+    o = primAlloc(5);
     if (o != NULL) {
         if (flags & 0x200) {
             o->pos = EffHeapTake(count * 12);
@@ -4045,9 +4045,9 @@ void fn_800AC820(void *verts, void *colors, void *uv, void *rot, void *scale, u1
 }
 
 void fn_800ACF38(f32 *p, s32 arg1, s8 arg2, s8 arg3, s16 arg4, f32 a) {
-    extern void *fn_800AB49C(s32);
+    extern void *primAlloc(s32);
     extern u32 *lbl_801FF70C;
-    u8 *r = (u8 *)fn_800AB49C(6);
+    u8 *r = (u8 *)primAlloc(6);
     if (r != 0) {
         *(f32 *)(r + 8) = p[0];
         *(f32 *)(r + 0xC) = p[1];
@@ -4086,7 +4086,7 @@ void fn_800AD040(f32 *pos, u32 *dataA, f32 *dataB, u8 count, u32 arg4, s32 arg5,
     EffNode *node;
     u32 i;
     u32 n;
-    node = (EffNode *)fn_800AB49C(7);
+    node = (EffNode *)primAlloc(7);
     if (node == NULL) {
         return;
     }
@@ -4315,8 +4315,8 @@ void fn_800AD608(void *arg0, f32 *arg1, u8 prev) {
 
 void fn_800ADC38(EffMesh *mesh, void *arg1) {
     void texLoad(s32, s32, s32, s32, s32);
-    void fn_800B0ABC(void *, void *);
-    void fn_800B7AA0(f32 *, f32 *);
+    void mtxSetTransVec(void *, void *);
+    void axisToMtx(f32 *, f32 *);
     void PSMTXIdentity(void *);
     void PSMTXCopy(void *, void *);
     void PSMTXScale(void *, f32, f32, f32);
@@ -4333,11 +4333,11 @@ void fn_800ADC38(EffMesh *mesh, void *arg1) {
     if (mesh->rot != NULL || mesh->scale != NULL) {
         PSMTXIdentity(m);
         if (mesh->rot != NULL) {
-            fn_800B7A10(quat, mesh->rot);
-            fn_800B7AA0(quat, (f32 *)m);
+            rotToAxis(quat, mesh->rot);
+            axisToMtx(quat, (f32 *)m);
         }
         if (mesh->scale != NULL) {
-            fn_800B0ABC(mesh->scale, m);
+            mtxSetTransVec(mesh->scale, m);
         }
         PSMTXConcat(arg1, m, m);
     } else {
@@ -4367,8 +4367,8 @@ void fn_800ADC38(EffMesh *mesh, void *arg1) {
 
 void fn_800ADECC(EffMesh *mesh, void *arg1) {
     void texLoad(s32, s32, s32, s32, s32);
-    void fn_800B0ABC(void *, void *);
-    void fn_800B7AA0(f32 *, f32 *);
+    void mtxSetTransVec(void *, void *);
+    void axisToMtx(f32 *, f32 *);
     void PSMTXIdentity(void *);
     void PSMTXCopy(void *, void *);
     void PSMTXScale(void *, f32, f32, f32);
@@ -4385,11 +4385,11 @@ void fn_800ADECC(EffMesh *mesh, void *arg1) {
     if (mesh->rot != NULL || mesh->scale != NULL) {
         PSMTXIdentity(m);
         if (mesh->rot != NULL) {
-            fn_800B7A10(quat, mesh->rot);
-            fn_800B7AA0(quat, (f32 *)m);
+            rotToAxis(quat, mesh->rot);
+            axisToMtx(quat, (f32 *)m);
         }
         if (mesh->scale != NULL) {
-            fn_800B0ABC(mesh->scale, m);
+            mtxSetTransVec(mesh->scale, m);
         }
         PSMTXConcat(arg1, m, m);
     } else {
@@ -4549,8 +4549,8 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
     void *HSD_CObjGetCurrent();
     void drawSetRenderMode(s32, s32);
     void HSD_StateInvalidate(s32);
-    void fn_80013B80(void);
-    void fn_80013BC4(void);
+    void fogOn(void);
+    void fogOff(void);
     void GXSetTevSwapModeTable(s32, s32, s32, s32, s32);
     void GXSetTevSwapMode(s32, s32, s32);
     void GXSetTevDirect(s32);
@@ -4596,23 +4596,23 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
                     break;
                 case 3: {
                     u16 *tex;
-                    if (*(tex = &node->h26) == 0 && (node->hi & 0xF0)) fn_80013BC4();
+                    if (*(tex = &node->h26) == 0 && (node->hi & 0xF0)) fogOff();
                     fn_800AD608(node, p, prev);
-                    if (*tex == 0 && (node->hi & 0xF0)) fn_80013B80();
+                    if (*tex == 0 && (node->hi & 0xF0)) fogOn();
                     break;
                 }
                 case 4: {
                     u16 *tex;
-                    if (*(tex = &((EffMesh *)node)->h16) == 0 && (node->hi & 0xF0)) fn_80013BC4();
+                    if (*(tex = &((EffMesh *)node)->h16) == 0 && (node->hi & 0xF0)) fogOff();
                     fn_800ADC38(node, p, prev);
-                    if (*tex == 0 && (node->hi & 0xF0)) fn_80013B80();
+                    if (*tex == 0 && (node->hi & 0xF0)) fogOn();
                     break;
                 }
                 case 5: {
                     u16 *tex;
-                    if (*(tex = &((EffMesh *)node)->h16) == 0 && (node->hi & 0xF0)) fn_80013BC4();
+                    if (*(tex = &((EffMesh *)node)->h16) == 0 && (node->hi & 0xF0)) fogOff();
                     fn_800ADECC(node, p, prev);
-                    if (*tex == 0 && (node->hi & 0xF0)) fn_80013B80();
+                    if (*tex == 0 && (node->hi & 0xF0)) fogOn();
                     break;
                 }
                 case 6:
@@ -4620,9 +4620,9 @@ void fn_800AE6FC(u8 *arg0, u32 arg1) {
                     break;
                 case 7: {
                     u16 *tex;
-                    if (*(tex = &node->h26) == 0 && (node->hi & 0xF0)) fn_80013BC4();
+                    if (*(tex = &node->h26) == 0 && (node->hi & 0xF0)) fogOff();
                     fn_800AE328(node, p, prev);
-                    if (*tex == 0 && (node->hi & 0xF0)) fn_80013B80();
+                    if (*tex == 0 && (node->hi & 0xF0)) fogOn();
                     break;
                 }
                 }
@@ -4709,9 +4709,9 @@ void fn_800AEC00(char *arg0) {
 }
 
 void fn_800AED1C(s32 arg0, f32 *arg1, f32 *arg2, s32 arg3) {
-    extern char *fn_800AB49C(s32);
-    extern void fn_800AB744(char *);
-    char *p = fn_800AB49C(1);
+    extern char *primAlloc(s32);
+    extern void primAppend(char *);
+    char *p = primAlloc(1);
     if (p != NULL) {
         *(f32 *)(p + 8) = arg1[0];
         *(f32 *)(p + 0xC) = arg1[1];
@@ -4723,13 +4723,13 @@ void fn_800AED1C(s32 arg0, f32 *arg1, f32 *arg2, s32 arg3) {
         *(s32 *)(p + 0x24) = arg3;
         *(s8 *)(p + 7) = 6;
         *(s16 *)(p + 4) = 0x17;
-        fn_800AB744(p);
+        primAppend(p);
     }
 }
 
-void fn_800B08DC(void *, u8, void *);
+void mtxGetAxis(void *, u8, void *);
 void fn_800AEDB8(void *arg0, void *arg1, f32 farg0) {
-    extern void *fn_800AB49C(s32);
+    extern void *primAlloc(s32);
     f32 v[3];
     f32 sp2C[3], sp20[3], sp14[3];
     f32 *p;
@@ -4737,16 +4737,16 @@ void fn_800AEDB8(void *arg0, void *arg1, f32 farg0) {
     v[0] = ((f32 *)arg1)[3];
     v[1] = ((f32 *)arg1)[7];
     v[2] = ((f32 *)arg1)[11];
-    fn_800B08DC(arg1, 0x78, sp2C);
-    fn_800B08DC(arg1, 0x79, sp20);
-    fn_800B08DC(arg1, 0x7A, sp14);
+    mtxGetAxis(arg1, 0x78, sp2C);
+    mtxGetAxis(arg1, 0x79, sp20);
+    mtxGetAxis(arg1, 0x7A, sp14);
     PSVECScale(sp2C, sp2C, farg0);
     PSVECScale(sp20, sp20, farg0);
     PSVECScale(sp14, sp14, farg0);
     PSVECAdd(sp2C, v, sp2C);
     PSVECAdd(sp20, v, sp20);
     PSVECAdd(sp14, v, sp14);
-    p = (f32 *)fn_800AB49C(1);
+    p = (f32 *)primAlloc(1);
     if (p != 0) {
         p[2] = v[0]; p[3] = v[1]; p[4] = v[2];
         p[5] = sp2C[0]; p[6] = sp2C[1]; p[7] = sp2C[2];
@@ -4754,9 +4754,9 @@ void fn_800AEDB8(void *arg0, void *arg1, f32 farg0) {
         *(u32 *)(p + 9) = 0xFF000000;
         *((u8 *)p + 7) = 6;
         *(s16 *)((u8 *)p + 4) = 0x17;
-        fn_800AB744((u32 *)p);
+        primAppend((u32 *)p);
     }
-    p = (f32 *)fn_800AB49C(1);
+    p = (f32 *)primAlloc(1);
     if (p != 0) {
         p[2] = v[0]; p[3] = v[1]; p[4] = v[2];
         p[5] = sp20[0]; p[6] = sp20[1]; p[7] = sp20[2];
@@ -4764,9 +4764,9 @@ void fn_800AEDB8(void *arg0, void *arg1, f32 farg0) {
         *(u32 *)(p + 9) = 0xFF0000;
         *((u8 *)p + 7) = 6;
         *(s16 *)((u8 *)p + 4) = 0x17;
-        fn_800AB744((u32 *)p);
+        primAppend((u32 *)p);
     }
-    p = (f32 *)fn_800AB49C(1);
+    p = (f32 *)primAlloc(1);
     if (p != 0) {
         p[2] = v[0]; p[3] = v[1]; p[4] = v[2];
         p[5] = sp14[0]; p[6] = sp14[1]; p[7] = sp14[2];
@@ -4774,7 +4774,7 @@ void fn_800AEDB8(void *arg0, void *arg1, f32 farg0) {
         *(u32 *)(p + 9) = 0xFF00;
         *((u8 *)p + 7) = 6;
         *(s16 *)((u8 *)p + 4) = 0x17;
-        fn_800AB744((u32 *)p);
+        primAppend((u32 *)p);
     }
 }
 
@@ -4827,12 +4827,12 @@ void fn_800AF0DC(s32 arg1, void *arg2, f32 *a, f32 *b, u32 arg4, u32 flags) {
     fn_800AB8D0(p[0], (void *)arg4, 10, 6, v);
 
 #define ENT(i, j) \
-    e = (Ent *)fn_800AB49C(1); \
+    e = (Ent *)primAlloc(1); \
     if (e != NULL) { \
         e->f[0] = p[i][0]; e->f[1] = p[i][1]; e->f[2] = p[i][2]; \
         e->f[3] = p[j][0]; e->f[4] = p[j][1]; e->f[5] = p[j][2]; \
         e->w20 = arg4; e->w24 = arg4; e->b7 = 6; e->s4 = 0x17; \
-        fn_800AB744((u32 *)e); \
+        primAppend((u32 *)e); \
     }
     ENT(1, 6)
     ENT(2, 7)
@@ -4866,9 +4866,9 @@ void fn_800AF0DC(s32 arg1, void *arg2, f32 *a, f32 *b, u32 arg4, u32 flags) {
 }
 
 void fn_800AF63C(s32 unused, f32 *p, s32 arg2, f32 a) {
-    extern void *fn_800AB49C(s32);
-    extern void fn_800AB744(u32 *);
-    u8 *r = (u8 *)fn_800AB49C(6);
+    extern void *primAlloc(s32);
+    extern void primAppend(u32 *);
+    u8 *r = (u8 *)primAlloc(6);
     if (r != 0) {
         *(f32 *)(r + 8) = p[0];
         *(f32 *)(r + 0xC) = p[1];
@@ -4880,18 +4880,18 @@ void fn_800AF63C(s32 unused, f32 *p, s32 arg2, f32 a) {
         *(s16 *)(r + 4) = 0x17;
         r[0x1D] = 0;
         *(s16 *)(r + 0x1E) = 0;
-        fn_800AB744((u32 *)r);
+        primAppend((u32 *)r);
     }
 }
 
 void fn_800AF6D4(s32 unused, void *arg1, void *arg2, f32 a, f32 b) {
-    extern void fn_800B083C(f32 *);
+    extern void vecZero(f32 *);
     extern void PSMTXMultVec(void *, f32 *, f32 *);
     extern void fn_800AB8D0(void *, void *, s32, s32, s32);
     Vec3_ v[4];
     u32 i;
     for (i = 0; i < 4; i++) {
-        fn_800B083C((f32 *)&v[i]);
+        vecZero((f32 *)&v[i]);
     }
     ((f32 *)v)[5] = a;
     ((f32 *)v)[7] = b;
@@ -4901,18 +4901,18 @@ void fn_800AF6D4(s32 unused, void *arg1, void *arg2, f32 a, f32 b) {
     fn_800AB8D0(v, arg2, 4, 6, 0x300);
 }
 
-extern void fn_800B083C(f32 *);
+extern void vecZero(f32 *);
 extern void PSMTXMultVec(void *, f32 *, f32 *);
 extern void fn_800AC108(void *, void *, void *, void *, void *, u16, u32, s32, u16);
 void fn_800AF7A8(s32 unused, void *arg1, void *arg2, f32 a, f32 b) {
-    extern void fn_800B083C(f32 *);
+    extern void vecZero(f32 *);
     extern void PSMTXMultVec(void *, f32 *, f32 *);
     extern void fn_800AC108(void *, void *, s32, s32, s32, s32, s32, s32, s32);
     Vec3_ v[3];
     u32 i;
     s32 k = 0x300;
     for (i = 0; i < 3; i++) {
-        fn_800B083C((f32 *)&v[i]);
+        vecZero((f32 *)&v[i]);
     }
     ((f32 *)v)[5] = a;
     ((f32 *)v)[7] = b;
@@ -4935,7 +4935,7 @@ void fn_800AF878(s32 a0, void *a1, s32 a2, s32 a3, f32 off) {
 
     list[0] = a2;
     for (i = 1; i < 18; i++) list[i] = a3;
-    fn_800B083C((f32 *)v);
+    vecZero((f32 *)v);
     ang = 0.0f;
     for (i = 0; i < 17; i++) {
         v[i + 1].x = 5.0 * SIN_DEG((s32)ang);

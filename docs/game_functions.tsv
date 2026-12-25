@@ -1,4 +1,14 @@
 address	symbol	old_symbol	evidence
+0x800066C8	sysHeapInit	fn_800066C8	takes the main heap from the arena and calls heapInit
+0x80006718	mathInitTables	fn_80006718	fills the sine table (0x4000 steps) and the arc tangent table
+0x80006854	mathAtan2	fn_80006854	arc tangent of arg0 / arg1 in all four quadrants, 0x10000 to a full turn, from the table
+0x80006BC8	vecGetPitch	fn_80006BC8	mathAtan2 of y and the length in the xz plane
+0x80006C5C	vecFromAngles	fn_80006C5C	unit vector from a yaw and a pitch, from the sine table
+0x80006CBC	vecFromAnglesScaled	fn_80006CBC	vecFromAngles times a length
+0x80006D40	vecBounce	fn_80006D40	reflects a velocity at a surface it moves into and scales it by 1 - k
+0x80006DDC	axisToEuler	fn_80006DDC	x axis and roll in degrees to Euler angles in radians
+0x80006EF4	mathAxisToRot	fn_80006EF4	x axis to two angles in degrees, keeps the roll; same code as axisToRot
+0x8000700C	mathRotToAxis	fn_8000700C	two angles in degrees to an x axis, keeps the roll; same code as rotToAxis
 0x8000709C	frameLoopBegin	fn_8000709C	flushes the pad queue, turns the black screen off and installs the retrace callback; called before each main loop
 0x800070DC	frameLoopEnd	fn_800070DC	undoes frameLoopBegin: black screen on, retrace callback off; called after each main loop
 0x80007108	frameWait	fn_80007108	waits until the retrace callback has queued pad data, returns the queue count; first call of each main loop
@@ -53,11 +63,33 @@ address	symbol	old_symbol	evidence
 0x8000900C	dbgSetupGX	fn_8000900C	sets matrix, render mode and vertex format for debug characters
 0x800090CC	dbgDrawChar	fn_800090CC	draws one character as lines, returns its width
 0x80009420	dbgDrawString	fn_80009420	draws a string, handles newlines, "#" cursor and color codes and "\c" colors
+0x8000984C	padInit	fn_8000984C	HSD_PadInit, default stick settings, clears the pad states
 0x800098EC	padRetraceCallback	fn_800098EC	reads the raw pad status at every retrace; installed by frameLoopBegin
+0x80009920	padSetDefaultConfig	fn_80009920	sets the default that padSetConfig(0) uses, and uses it
+0x80009974	padSetConfig	fn_80009974	copies a repeat, stick and trigger setup into HSD_PadLibData, returns the one before
 0x80009A48	padFlush	fn_80009A48	empties the HSD pad queue
+0x80009A6C	padClear	fn_80009A6C	clears the button and stick state of all controllers
+0x80009BA0	padUpdateStickDir	fn_80009BA0	turns the stick's angle and length into the four direction bits
 0x80009DF8	padUpdate	fn_80009DF8	renews the HSD pad status and fills held, pressed, released, repeat and sticks of both pads and their sum
+0x8000A130	dbgPrintPad	fn_8000A130	prints one controller's buttons, sticks and triggers
+0x8000A1C4	padRumbleSet	fn_8000A1C4	starts (3) or stops (0, 2) one controller's rumble
+0x8000A224	padRumbleStopAll	fn_8000A224	calls HSD_PadRumbleRemoveAll
+0x8000A244	padRumblePlay	fn_8000A244	starts one of four rumble patterns if the player's rumble option is on
+0x8000A300	dbgMenuInit	fn_8000A300	sets up a debug menu: callback and number of items
+0x8000A33C	dbgMenuRun	fn_8000A33C	moves a debug menu's cursor, calls its callback and draws it
+0x8000A3D0	dbgMenuDraw	fn_8000A3D0	prints the items of a debug menu through its callback
+0x8000A474	dbgMenuMove	fn_8000A474	moves a debug menu's cursor with the stick or the D-pad
+0x8000A6B0	dbgMenuPrintCursor	fn_8000A6B0	prints "> "
+0x8000A6E8	dbgMenuPrintBlank	fn_8000A6E8	prints two spaces where the cursor is not
 0x8000A720	menuAdjustValue	fn_8000A720	left/right on the pad steps *arg0 between arg1 and arg2 with wrap-around and a sound; returns 1 if it changed
 0x8000A864	menuAdjustNumber	fn_8000A864	as menuAdjustValue, with steps of 10 or 100 while a shoulder button is held
+0x8000A9C4	menuAdjustValueDir	fn_8000A9C4	menuAdjustValue that returns the direction, 1 or -1
+0x8000AB10	dbgPrintOnOff	fn_8000AB10	prints "Off" or "On "
+0x8000AB60	sysClearState	fn_8000AB60	clears the global state block
+0x8000AC94	pauseInit	fn_8000AC94	clears the pause state; its argument picks one of four setups
+0x8000AD30	pauseExit	fn_8000AD30	frees the pause menu's work memory
+0x8000AD80	pauseUpdate	fn_8000AD80	start button pauses and resumes the game; prints "PAUSE"
+0x8000AFAC	sysInitHSD	fn_8000AFAC	sets sysdolphin up: frame buffers, GX FIFO, object pools
 0x8000B108	dbgReportStats	fn_8000B108	reports the sysdolphin object, memory, ARAM file and pack statistics for the debug level; its own output is compiled out
 0x8000B22C	sysReset	fn_8000B22C	stops the pads, blacks the screen and calls OSResetSystem
 0x8000B278	sysCheckReset	fn_8000B278	resets the console when the reset flag is set, no file request is left and the button is released
@@ -163,16 +195,82 @@ address	symbol	old_symbol	evidence
 0x8000FEEC	assetLoadFile	fn_8000FEEC	fileLoadAlloc, or fileLoadAllocEnd when the second argument is set
 0x8000FF1C	assetFreeArchive	fn_8000FF1C	frees an archive and its file data
 0x8001000C	assetParseArchive	fn_8001000C	loads a file and runs HSD_ArchiveParse on it
+0x80010120	modelListInit	fn_80010120	empties the list of loaded models
+0x80010144	modelGetCount	fn_80010144	returns the number of loaded models
+0x80010160	modelGetNth	fn_80010160	returns the Nth loaded model
+0x80010210	modelCreate	fn_80010210	loads an archive's Nth model, makes its joints and adds it to the list
+0x8001040C	modelFree	fn_8001040C	frees a model and takes it off the list
+0x80010494	modelFreeTree	fn_80010494	modelFree with the model's children
+0x800105A8	modelFreeAll	fn_800105A8	frees every loaded model with its children
+0x80010778	axisToMtxSRT	fn_80010778	axisToMtx with a scale and a translation
+0x80010A64	jointMakeMtx	fn_80010A64	local matrix of a model joint from its position, rotation and scale
+0x80010BAC	jobjMakeMtx	fn_80010BAC	the matrix callback modelHookJoints puts into the jobj's class
+0x800112E8	modelInitJoints	fn_800112E8	finds the jobj and dobj of each joint and keeps its rest matrix
+0x800115E8	modelAnimate	fn_800115E8	marks changed joints dirty and runs the jobj animation
+0x800116E4	jobjUpdateMtx	fn_800116E4	HSD_JObjWalkTree callback: sets up the matrix if it is dirty
+0x80011750	modelUpdate	fn_80011750	animates a model and sets up its matrices as its flags ask
+0x80011864	modelUpdateAll	fn_80011864	animates a model and sets up all of its matrices
+0x80011B38	modelSetAngle	fn_80011B38	turns a model to an angle about its vertical axis, keeps its position
+0x80011F5C	modelRotate	fn_80011F5C	turns a model by an angle about its vertical axis, keeps its position
+0x800123B8	modelSetPos	fn_800123B8	moves a model so that its root joint is at a position
+0x800125D4	modelMove	fn_800125D4	moves a model by a vector
+0x800127A4	modelGetAngle	fn_800127A4	returns the root joint's angle about the vertical axis
+0x80012874	modelGetPos	fn_80012874	returns the root joint's world position
+0x8001295C	modelCopyPose	fn_8001295C	copies the matrices and joint poses of a model to another
+0x80012AB4	jobjShiftPos	fn_80012AB4	HSD_JObjWalkTree callback of modelShiftJoints
+0x80012B20	modelShiftJoints	fn_80012B20	moves the matrices below the root joint by the root's movement since the last update
+0x80012BE4	modelDrawFlat	fn_80012BE4	draws a model in one colour
+0x80012E54	modelGXProc	fn_80012E54	draw callback of a model's gobj
+0x80013358	lightCreate	fn_80013358	makes a loaded archive's Nth light set
+0x8001345C	lightLoad	fn_8001345C	loads an archive and makes its Nth light set
+0x8001356C	lightFreeAll	fn_8001356C	frees every light gobj (id 0x6000)
+0x800135B4	lightGXProc	fn_800135B4	draw callback of a light gobj: animates and sets the lights up
+0x8001360C	lightShowAll	fn_8001360C	clears HSD_LObj's hidden flag on all lights
+0x800136C8	lightHideAll	fn_800136C8	sets HSD_LObj's hidden flag on all lights
+0x80013784	lightCreateAmbient	fn_80013784	white light of type 0, ambient
+0x800137D8	lightCreateInfinite	fn_800137D8	white light of type 1, infinite
+0x80013858	lightCreatePoint	fn_80013858	white light of type 2, point, with distance attenuation
+0x80013904	lightCreateSpot	fn_80013904	white light of type 3, spot
+0x800139F8	fogCreate	fn_800139F8	makes the fog of a loaded archive
+0x80013A5C	fogLoad	fn_80013A5C	loads an archive and makes its fog
+0x80013ACC	fogFreeAll	fn_80013ACC	frees every fog gobj (id 0x7000) and turns fog off
+0x80013B24	fogGXProc	fn_80013B24	draw callback of a fog gobj
+0x80013B80	fogOn	fn_80013B80	sets the current fog if the fog option is on
+0x80013BC4	fogOff	fn_80013BC4	HSD_FogSet(0)
 0x80016C24	motRelocate	fn_80016C24	turns the offsets of a loaded .mot into pointers, once; assetLoad calls it
+0x80016DE4	colSetCreate	fn_80016DE4	allocates a set of N collision shapes and links it into a list
+0x80017030	colSetFree	fn_80017030	unlinks and frees a set of collision shapes
+0x8001708C	colSetEnable	fn_8001708C	turns a set's shapes off (0), on (1) or resets them (2)
+0x80017154	colSetBindJoints	fn_80017154	points each shape at the matrix of its model joint
+0x80017210	colSetChangeFlags	fn_80017210	sets or clears the skip bits of the shapes that match a mask
+0x800172F4	colSetUnlink	fn_800172F4	takes a set out of its list
+0x80017324	colSetDraw	fn_80017324	draws a set's spheres, capsules and boxes
+0x8001762C	colListDraw	fn_8001762C	colSetDraw for every set in a list that matches the flags
 0x8001A3C4	txgLoad	fn_8001A3C4	assetLoad with the .txg type, returns the texture group
 0x8001A3FC	txgRelocate	fn_8001A3FC	turns the offsets of a loaded .txg into pointers; assetLoad calls it
 0x80021D60	saveDataClearDirty	fn_80021D60	clears the unsaved-changes flag of the save data; called after each completed save
 0x80022344	saveDataCollect	fn_80022344	copies the current rules and options into the save data; called before each write
 0x8002239C	saveDataApply	fn_8002239C	copies a loaded file into the save data, rules and options; called after its checksum matched
+0x80022688	cmdClear	fn_80022688	clears the state of the 64 commands and the queue of recognized ones
+0x80022774	cmdSetScript	fn_80022774	sets the script cmdUpdate reads the commands from
+0x8002277C	cmdUpdate	fn_8002277C	matches the player's input against the commands and queues the best one
+0x80022CF8	cmdDebugPrint	fn_80022CF8	prints "COMBO", "POWER" and "SENKOU" (queued input)
 0x80022EF0	lcgNext	fn_80022EF0	seed * 0x41C64E6D + 0x3039, returns bits 16-30: the C library example rand() on a seed in the object
 0x80036D40	assetMakePath	fn_80036D40	makes names such as chr/ali/0000 and stg/001/0000 from a kind and numbers
+0x80036F84	packMakePath	fn_80036F84	builds "fpack/cmn", "game", "chr" and "stg" paths
+0x8003CE54	chrCreate	fn_8003CE54	creates a player's character from its path and clears and fills its 0x82C byte state
+0x80040E70	randShuffle	fn_80040E70	shuffles an array of s16 with HSD_Rand
+0x80046868	camGetCObj	fn_80046868	returns the camera gobj's HSD_CObj, creates the gobj if there is none
+0x800468F4	camGetAngleY	fn_800468F4	returns the camera's angle about the y axis
+0x80047458	stageGetGroundY	fn_80047458	GUESS: height from the stage data (+0x68); characters are placed at it and count as fallen 20 below it
+0x800474AC	stageFindGround	fn_800474AC	finds the stage surface under a position with a vertical line of +-1000
+0x8005172C	textPrintf	fn_8005172C	printf to the text buffer with a size and a colour
+0x8005CC60	optConvertButton	fn_8005CC60	converts a controller button to its number in the button settings, or back
+0x80060B00	menuHighlightItem	fn_80060B00	colours the selected item orange and the others grey
+0x8006CB08	scrDebugPrint	fn_8006CB08	prints a line if the script's debug flag is set
 0x8006CC18	scrGetOperand	fn_8006CC18	decodes one operand of an object script command (register, memory, global, literal) to a pointer, returns the next word
 0x8006CDC0	scrGetTwoOperands	fn_8006CDC0	the same for two operands, from bits 8-15 and then the next byte
+0x800836A8	cpuGetRate	fn_800836A8	chance of one kind of action from the table for the CPU level; compared with a random byte
 0x8008DFB4	sndLoadGroup	fn_8008DFB4	loads a group's .poo, .pro, .sdi and .sam files and calls sndPushGroup
 0x8008E0FC	seFreeFinished	fn_8008E0FC	returns the entries of sounds that have ended to the free list
 0x8008E190	sePlayFromModel	fn_8008E190	callback for jobjSetSoundCallback, starts a sound of the common bank
@@ -207,6 +305,7 @@ address	symbol	old_symbol	evidence
 0x8008FAE8	sndMenuRun	fn_8008FAE8	main loop of the debug screen "SOUND MENU"
 0x8008FBD0	sndMenuUpdate	fn_8008FBD0	state machine of the debug screen "SOUND MENU"
 0x8008FD74	sndMenuProc	fn_8008FD74	menu callback that prints "SOUND MENU" and its items
+0x800A3C58	drawInit	fn_800A3C58	sets up texture table, sprites, text, cameras, font and the fade task; drawExit undoes it
 0x800A3E4C	drawFrameReset	fn_800A3E4C	empties the frame heap, sprite layers and text buffer; end of each frame
 0x800A3EA8	drawExit	fn_800A3EA8	frees what the drawing system's init allocated
 0x800A497C	texLoad	fn_800A497C	sets up one image of a texture group (arguments: group, flags, texture, image, palette) and loads it in GX
@@ -297,12 +396,67 @@ address	symbol	old_symbol	evidence
 0x800AA97C	drawCamFreeData	fn_800AA97C	frees the user data of a drawing camera's GObj
 0x800AA9A8	drawCamRender	fn_800AA9A8	GX callback of a drawing camera; draws its GObjs unless flag 1 is set
 0x800AAA18	drawCamCreate	fn_800AAA18	creates a drawing camera with id arg0 (1 to 4)
+0x800AB49C	primAlloc	fn_800AB49C	allocates a node of the frame's draw list by type
+0x800AB744	primAppend	fn_800AB744	adds a node to the frame's draw list
+0x800ABDBC	primAddSprite	fn_800ABDBC	adds a sprite with position, size, colour, texture and rotation to the frame's draw list
 0x800AFAB8	romFontLoad	fn_800AFAB8	loads the console's ROM font with OSLoadFont (arg0 != 0) or OSInitFont
 0x800AFCE0	romFontFree	fn_800AFCE0	frees the ROM font, unless flag 0x100 keeps it
 0x800AFFC8	textDrawRomString	fn_800AFFC8	draws a string with the console's ROM font; command 0x81 with a ROM font
 0x800B0598	textMeasureRomString	fn_800B0598	width and height of a string in the ROM font
+0x800B083C	vecZero	fn_800B083C	sets a vector to 0, 0, 0
+0x800B0850	vec4Zero	fn_800B0850	sets four floats to 0
+0x800B0868	vec4SetUnitX	fn_800B0868	sets four floats to 1, 0, 0, 0
+0x800B0884	vec4SetUnitY	fn_800B0884	sets four floats to 0, 1, 0, 0
+0x800B08A0	mtxIdentity	fn_800B08A0	writes the identity matrix
+0x800B08DC	mtxGetAxis	fn_800B08DC	copies the matrix column named by 'x', 'y' or 'z'
+0x800B0A1C	vecTruncDecimals	fn_800B0A1C	truncDecimals on a vector's three parts
+0x800B0A8C	mtxGetTrans	fn_800B0A8C	copies a matrix's translation to a vector
+0x800B0AA8	mtxClearTrans	fn_800B0AA8	sets a matrix's translation to 0
+0x800B0ABC	mtxSetTransVec	fn_800B0ABC	sets a matrix's translation from a vector
 0x800B0AD8	mtxSetTrans	fn_800B0AD8	writes x, y, z in the translation column of a matrix
 0x800B0AE8	mtxCopyTrans	fn_800B0AE8	copies the translation column of a matrix to another
+0x800B0B30	truncDecimals	fn_800B0B30	cuts a float after N decimals, with a table of 10^N and 10^-N
+0x800B0BC8	mtxMultVec	fn_800B0BC8	PSMTXMultVec, but a zero vector stays zero
+0x800B0C64	mtxMultVecSR	fn_800B0C64	mtxMultVec without the matrix's translation
+0x800B0D54	vecNormalize	fn_800B0D54	normalizes a vector; a zero vector becomes the axis named by 'x', 'y' or 'z'
+0x800B10FC	jobjGetMtx	fn_800B10FC	returns the address of a jobj's matrix (+0x44)
+0x800B1108	gobjAnimAll	fn_800B1108	HSD_JObjAnimAll or HSD_LObjAnimAll, by the kind of the gobj's object
+0x800B116C	jobjCountReset	fn_800B116C	clears the counters of jobjCountTree
+0x800B1188	jobjCountGet	fn_800B1188	returns the number of jobjs, dobjs, mobjs or the depth
+0x800B11CC	jobjFindNth	fn_800B11CC	returns the Nth jobj of a tree
+0x800B12B8	jobjCountTree	fn_800B12B8	counts the jobjs, dobjs and mobjs of a tree
+0x800B1598	gobjFreeList	fn_800B1598	frees every gobj of one process list, returns how many
+0x800B15EC	gobjFreeByClass	fn_800B15EC	frees every gobj fn_8016317C finds for an id, returns how many
+0x800B1640	strcatFlagNames	fn_800B1640	appends the names of the set bits
+0x800B178C	padAdjustWrapV	fn_800B178C	changes a value on up/down (repeat), wraps around at its count
+0x800B1810	padAdjustClampH	fn_800B1810	changes a value on left/right (repeat), stops at 0 and its count
+0x800B1894	padAdjustWrapH	fn_800B1894	changes a value on left/right (repeat), wraps around at its count
+0x800B1918	padAdjustClampHF	fn_800B1918	padAdjustClampH for a float
+0x800B199C	padSetFlagOnPress	fn_800B199C	sets flag bits when one of the buttons was pressed
+0x800B19CC	padClearFlagOnPress	fn_800B19CC	clears flag bits when one of the buttons was pressed
+0x800B19FC	padToggleFlagOnPress	fn_800B19FC	flips flag bits when one of the buttons was pressed
+0x800B1A68	fadeStart	fn_800B1A68	starts the fade task's channels after a delay, with flags; clears the finished bits
+0x800B1ACC	fadeSetHold	fn_800B1ACC	sets the frames the fade stays on after all channels are done
+0x800B1AE0	fadeTo	fn_800B1AE0	moves one channel of the fade from its value to a target in N frames
+0x800B1B6C	fadeFromTo	fn_800B1B6C	moves one channel (alpha, brightness, rotation, scale) from one value to another in N frames
+0x800B1C04	fadeSetLayer	fn_800B1C04	sets the sprite layer fadeTask draws the full-screen sprite in
+0x800B1C18	fadeSetFlags	fn_800B1C18	sets the fade task's flags
+0x800B1C2C	fadeFlagsOr	fn_800B1C2C	sets bits in the fade task's flags
+0x800B1C48	fadeFlagsAnd	fn_800B1C48	masks the fade task's flags
+0x800B1C64	fadeFlagsTest	fn_800B1C64	tests the fade task's flags
+0x800B1C88	fadeGetDone	fn_800B1C88	returns the bit mask of finished channels, bit 0 = alpha
+0x800B1CA4	fadeGetHold	fn_800B1CA4	returns the frames left of fadeSetHold
+0x800B1CC0	fadeRun	fn_800B1CC0	runs the fade task at once
+0x800B1CEC	fadeTask	fn_800B1CEC	task: steps the four channels and draws a 640x480 sprite with their alpha, brightness, rotation and scale
+0x800B77AC	vecLerp	fn_800B77AC	a + (b - a) * t
+0x800B783C	vec4Lerp	fn_800B783C	a + (b - a) * t for four floats
+0x800B78F8	axisToRot	fn_800B78F8	x axis to two angles in degrees, keeps the roll; the reverse of rotToAxis
+0x800B7A10	rotToAxis	fn_800B7A10	two angles in degrees to an x axis, keeps the roll; its result goes to axisToMtx
+0x800B7AA0	axisToMtx	fn_800B7AA0	matrix from an x axis and a roll in degrees
+0x800B7CD4	poseCopy	fn_800B7CD4	copies one joint's rotation, position and scale
+0x800B7D38	poseToJoint	fn_800B7D38	writes a pose to a model joint and marks it changed
+0x800B7DA8	poseFromJoint	fn_800B7DA8	reads a pose from a model joint
+0x800B7E44	poseBlendJoint	fn_800B7E44	moves a model joint 1/t of the way to a pose
 0x800BD7EC	mcDetachCallbackA	fn_800BD7EC	detach callback that mcMount passes to CARDMountAsync for slot 0 (table 0x801FED88): clears the slot's state and stores error 0x16-0x18
 0x800BD82C	mcDetachCallbackB	fn_800BD82C	the same for slot 1
 0x800BD87C	mcInit	fn_800BD87C	calls CARDInit once and resets the state of both slots

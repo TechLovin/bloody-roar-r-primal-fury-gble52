@@ -18,18 +18,18 @@ extern f32 PSVECDistance(f32 *, f32 *);
 extern u16 fn_8003A930(void *, s32);
 extern f32 *lbl_801FF46C;
 extern s32 dbgPrintf(const char *, ...);
-s32 fn_80006854(f32 x, f32 y);
+s32 mathAtan2(f32 x, f32 y);
 extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
 extern s16 lbl_801AA188[];
 s32 dbgPrintf(const char *fmt, ...);
-void fn_80011F5C(s32 arg0, s32 arg1);
-extern void fn_80012874(void *, f32 *);
-void fn_800123B8(u8 *o, f32 *arg1);
-void fn_800125D4(u8 *arg0, f32 *arg1);
-s32 fn_800127A4(void *arg0);
-void fn_80012874(void *arg0, f32 *arg1);
-void fn_80012B20(char *arg0);
+void modelRotate(s32 arg0, s32 arg1);
+extern void modelGetPos(void *, f32 *);
+void modelSetPos(u8 *o, f32 *arg1);
+void modelMove(u8 *arg0, f32 *arg1);
+s32 modelGetAngle(void *arg0);
+void modelGetPos(void *arg0, f32 *arg1);
+void modelShiftJoints(char *arg0);
 extern void fn_8003AA44(void *);
 extern u8 lbl_801AA6A0[];
 extern u8 lbl_801AA6A0[];
@@ -76,14 +76,14 @@ typedef struct F3A254 {
     char pad0[0x38]; F3A254Peer *unk38; char pad3C[0xCC]; F3A254Obj *unk108; char pad10C[0x28]; s32 unk134;
 } F3A254;
 void fn_80039448(s32 arg0) {
-    fn_800125D4(*(void **)(arg0 + 0x108), (f32 *)(arg0 + 0x1EC));
-    fn_80011F5C(*(s32 *)(arg0 + 0x108), *(s32 *)(arg0 + 0x20C));
+    modelMove(*(void **)(arg0 + 0x108), (f32 *)(arg0 + 0x1EC));
+    modelRotate(*(s32 *)(arg0 + 0x108), *(s32 *)(arg0 + 0x20C));
 }
 
 void fn_80039488(void *arg0) {
     f32 v[3];
     f32 a;
-    fn_80012874(*(void **)((char *)arg0 + 0x108), v);
+    modelGetPos(*(void **)((char *)arg0 + 0x108), v);
     *(f32 *)((char *)arg0 + 0x1FC) = v[0] - *(f32 *)((char *)arg0 + 0x17C);
     *(f32 *)((char *)arg0 + 0x200) = v[1] - *(f32 *)((char *)arg0 + 0x180);
     *(f32 *)((char *)arg0 + 0x204) = v[2] - *(f32 *)((char *)arg0 + 0x184);
@@ -93,7 +93,7 @@ extern s32 fn_80039624(void *, s32);
 extern void *fn_80047480(void);
 extern f32 PSVECMag(void *);
 extern f64 lbl_80200678;
-extern f32 fn_80047458(s32);
+extern f32 stageGetGroundY(s32);
 extern void *fn_80047480();
 typedef struct { f32 x, y, z; } V3_394;
 
@@ -164,13 +164,13 @@ void fn_800394EC(char *arg0, s32 arg1) {
     f32 t;
 
     v[0] = *(f32 *)((char *)fn_80047480(0) + 0xC);
-    v[1] = fn_80047458(0);
+    v[1] = stageGetGroundY(0);
     v[2] = *(f32 *)((char *)fn_80047480(0) + 0x2C);
-    fn_80012874(*(void **)(arg0 + 0x108), (f32 *)(arg0 + 0x17C));
-    *(s32 *)(arg0 + 0x190) = fn_800127A4(*(void **)(arg0 + 0x108));
+    modelGetPos(*(void **)(arg0 + 0x108), (f32 *)(arg0 + 0x17C));
+    *(s32 *)(arg0 + 0x190) = modelGetAngle(*(void **)(arg0 + 0x108));
     *(s32 *)(arg0 + 0x18C) = fn_80039624(arg0, *(s32 *)(arg0 + 0x190));
     V3_394_sub((V3_394 *)d, (V3_394 *)(arg0 + 0x17C), (V3_394 *)v);
-    *(s32 *)(arg0 + 0x194) = ((fn_80006854(d[0], -d[2]) - *(s32 *)(arg0 + 0x190)) << 16) >> 16;
+    *(s32 *)(arg0 + 0x194) = ((mathAtan2(d[0], -d[2]) - *(s32 *)(arg0 + 0x190)) << 16) >> 16;
     *(f32 *)(arg0 + 0x198) = PSVECMag(d);
     p = *(char **)(*(char **)(arg0 + 0x108) + 0x38);
     a = jointGetPosY(*(char **)(p + 0x2C4));
@@ -193,7 +193,7 @@ s32 fn_8003965C(void *arg0, s32 arg1) {
 }
 
 /* Heading of a vector in the ground plane. */
-static inline s32 V3_394_yaw(V3_394 *v) { return fn_80006854(v->x, -v->z); }
+static inline s32 V3_394_yaw(V3_394 *v) { return mathAtan2(v->x, -v->z); }
 
 /* Drops two points onto the ground plane. */
 static inline void flattenPoints(f32 *a, f32 *b) {
@@ -233,7 +233,7 @@ void fn_80039694(void *self, int unused) {
     *(f32 *)(arg0 + 0x1F0) = 0.0f;
     *(f32 *)(arg0 + 0x1F4) = 0.0f;
     pos[0] = *(f32 *)((u8 *)fn_80047480(0) + 0xC);
-    pos[1] = fn_80047458(0);
+    pos[1] = stageGetGroundY(0);
     pos[2] = *(f32 *)((u8 *)fn_80047480(0) + 0x2C);
     if (p != NULL) {
         modelGetJointPos(*(Model39694 **)(p + 0x108), 6, (V3_394 *)a);
@@ -249,7 +249,7 @@ void fn_80039694(void *self, int unused) {
     V3_394_lerp((V3_394 *)mid1, (V3_394 *)b, (V3_394 *)a, 0.5f);
     V3_394_sub((V3_394 *)d, (V3_394 *)(arg0 + 0x17C), (V3_394 *)tgt);
     *(s32 *)(arg0 + 0x19C) = ((V3_394_yaw((V3_394 *)d) - *(s32 *)(arg0 + 0x190)) << 16) >> 16;
-    *(s32 *)(arg0 + 0x1A0) = fn_80006854(d[1], sqrtf_80039694(d[0] * d[0] + d[2] * d[2]));
+    *(s32 *)(arg0 + 0x1A0) = mathAtan2(d[1], sqrtf_80039694(d[0] * d[0] + d[2] * d[2]));
     *(f32 *)(arg0 + 0x1A8) = *(f32 *)(arg0 + 0x180) - tgt[1];
     flattenPoints(mid0, mid1);
     *(f32 *)(arg0 + 0x1A4) = PSVECDistance(mid1, mid0);
@@ -391,7 +391,7 @@ void fn_80039CC0(void *arg0) {
 }
 
 void fn_80039F24(u8 *arg0, s32 arg1) {
-    extern void fn_800123B8(void *, f32 *);
+    extern void modelSetPos(void *, f32 *);
     extern f32 lbl_80200660;
     extern f64 lbl_80200688;
     extern f64 lbl_80200690;
@@ -410,10 +410,10 @@ void fn_80039F24(u8 *arg0, s32 arg1) {
             *(s32 *)(arg0 + 0x124) &= 0xFFFFFF7F;
             *(s32 *)(arg0 + 0x134) |= 0x80000;
             *(f32 *)(arg0 + 0x1BC) = *(f32 *)(arg0 + 0x1C0) = 0.0f;
-            fn_80012874(*(void **)(arg0 + 0x108), sp.f);
+            modelGetPos(*(void **)(arg0 + 0x108), sp.f);
             sp.f[1] = f31;
-            fn_800123B8(*(void **)(arg0 + 0x108), sp.f);
-            fn_80012B20(*(char **)(arg0 + 0x108));
+            modelSetPos(*(void **)(arg0 + 0x108), sp.f);
+            modelShiftJoints(*(char **)(arg0 + 0x108));
             return;
         }
         if (f3 < 0.0f) {
@@ -461,7 +461,7 @@ void fn_8003A030(void *arg0) {
 }
 
 void fn_8003A254(F3A254 *arg0) {
-    extern void fn_800125D4(void *, f32 *);
+    extern void modelMove(void *, f32 *);
     extern f32 lbl_80200660;
     f32 v[3];
     f32 w[4];
@@ -473,8 +473,8 @@ void fn_8003A254(F3A254 *arg0) {
         v[0] = arg0->unk38->unk108->c8 - arg0->unk108->c8;
         v[1] = arg0->unk38->unk108->a8 - arg0->unk108->a8;
         v[2] = arg0->unk38->unk108->b8 - arg0->unk108->b8;
-        fn_800125D4(arg0->unk108, v);
-        fn_80012B20((char *)arg0->unk108);
+        modelMove(arg0->unk108, v);
+        modelShiftJoints((char *)arg0->unk108);
     }
     f = arg0->unk134;
     if (f & 0x80) {
@@ -483,8 +483,8 @@ void fn_8003A254(F3A254 *arg0) {
         w[0] = p->c - arg0->unk108->c8;
         w[2] = p->x2c - arg0->unk108->b8;
         w[1] = 0.0f;
-        fn_800125D4(arg0->unk108, w);
-        fn_80012B20((char *)arg0->unk108);
+        modelMove(arg0->unk108, w);
+        modelShiftJoints((char *)arg0->unk108);
     }
 }
 
@@ -493,7 +493,7 @@ extern char lbl_8017EBA8[];
 #define ANGLE_TO_DEG 0.0054931640625f
 void fn_8003A364(void *arg0, s32 unused) {
     dbgPrintf(lbl_8017EBA8, *(f32 *)((char *)arg0 + 0x17C), *(f32 *)((char *)arg0 + 0x180), *(f32 *)((char *)arg0 + 0x184), ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x18C), ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x190));
-    dbgPrintf(lbl_8017EBA8 + 0x2C, *(f32 *)((char *)arg0 + 0x154), fn_80047458(0));
+    dbgPrintf(lbl_8017EBA8 + 0x2C, *(f32 *)((char *)arg0 + 0x154), stageGetGroundY(0));
     dbgPrintf(lbl_8017EBA8 + 0x4C, ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x19C), ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x1A0), *(f32 *)((char *)arg0 + 0x1A4), *(f32 *)((char *)arg0 + 0x1A8));
     dbgPrintf(lbl_8017EBA8 + 0x70, ANGLE_TO_DEG * *(s32 *)((char *)arg0 + 0x194), *(f32 *)((char *)arg0 + 0x198));
 }

@@ -47,8 +47,8 @@ void *taskFind(u32 arg0);
 s32 dbgPrintf(const char *fmt, ...);
 void padRetraceCallback(void);
 void padUpdate(void);
-void fn_8000A300(void *arg0, s32 arg1, s8 arg2);
-void fn_8000A33C(ObjA3 *o);
+void dbgMenuInit(void *arg0, s32 arg1, s8 arg2);
+void dbgMenuRun(ObjA3 *o);
 s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 void sysCheckReset(void);
 extern void heapFree(void *, s32);
@@ -78,7 +78,7 @@ s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern s32 lbl_801FEEE0;
 extern void taskDelete();
 extern s32 *taskCreate(s32, void *, s32);
-void fn_800A3C58(s32 arg0, s32 arg1);
+void drawInit(s32 arg0, s32 arg1);
 void drawExit(void);
 void spriteBeginCentered(s16 arg0, s32 arg1);
 void spriteCurFlagsOr(s32 a);
@@ -359,7 +359,7 @@ s32 moviePlay(s32 arg0, s32 arg1, s32 arg2) {
 
     skipped = 0;
     if (!(arg2 & 1)) {
-        fn_800A3C58(0x100, 1);
+        drawInit(0x100, 1);
         frameInit(0);
         frameLoopBegin();
     }
@@ -907,7 +907,7 @@ s32 movieMenuRun() {
     extern void fileUpdate(s32);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void movieMenuUpdate(void *, s32);
-    extern void fn_800A3C58(s32, s32);
+    extern void drawInit(s32, s32);
     extern void drawExit(void);
     extern void HSD_GObj_RunProcs(void);
     struct { s32 w[7]; s32 a; s32 tail[2]; } s;
@@ -915,7 +915,7 @@ s32 movieMenuRun() {
 
     pad = 0;
     s.a = 0;
-    fn_800A3C58(0x100, 0);
+    drawInit(0x100, 0);
     frameInit(0);
     frameLoopBegin();
     *(s32 *)(lbl_801A8D78 + 0x4C) = 0;
@@ -957,7 +957,7 @@ s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
     case 0:
         *(s32 *)(arg0 + 0x20) = 0;
         bgmStop();
-        fn_8000A300(arg0, (s32)movieMenuProc, 1);
+        dbgMenuInit(arg0, (s32)movieMenuProc, 1);
         *(s16 *)(arg0 + 0x24) = 0;
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
         break;
@@ -967,7 +967,7 @@ s32 movieMenuUpdate(u8 *arg0, u32 arg1) {
             *(s32 *)(arg0 + 0x1C) = 0xF0;
             *(s32 *)(arg0 + 0x20) = 0;
         }
-        fn_8000A33C((ObjA3 *)arg0);
+        dbgMenuRun((ObjA3 *)arg0);
         break;
     case 0xF0:
         *(s32 *)(arg0 + 0x1C) = -1;

@@ -24,7 +24,7 @@ void *memset(void *, int, unsigned long);
 s32 assetSetDefaultFlags(s32 arg0);
 
 struct EOwner;
-void fn_80011750(EOwner *p);
+void modelUpdate(EOwner *p);
 void fn_8001B6A4(int *p);
 void fn_8001B820(void *arg0, int unused);
 s32 fn_8001B978(void *arg0);
@@ -41,8 +41,8 @@ void fn_80021D90(void *arg0, s32 arg1);
 void fn_800220C8(void *arg, s32 b);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
-void fn_80022774(void *arg0, s32 arg1);
-void fn_8002277C(void *arg0, int arg1);
+void cmdSetScript(void *arg0, s32 arg1);
+void cmdUpdate(void *arg0, int arg1);
 void *fn_80022DCC(s32 *arg0);
 s32 fn_80022E94(void *arg0, s32 arg1);
 void fn_8002306C(u8 *arg0);
@@ -50,7 +50,7 @@ extern s32 fn_8003DED8(void *, s32);
 extern void fn_8003E098();
 extern void fn_80024750(s32);
 extern void *fn_8003CD00(s16 *, s32);
-extern void *fn_8003CE54(s32, s32, s32, s32, s32, s32, s32);
+extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
 s32 fn_80024950(s32);
 void fn_800244E0(s32 a, s32 b);
 void fn_80024684(s32 arg0);
@@ -843,7 +843,7 @@ void *fn_8003CD00(s16 *arg0, s32 arg1) {
     return r30;
 }
 
-void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     extern void assetMakePath(void *, s32, s32, s32, s32, void *);
     extern void *fn_8006C780(void *, s32, s32);
     extern void fn_8003CC08(void *, s32, void *, s32);
@@ -896,7 +896,7 @@ void fn_8003CFB0(u8 *p, s32 arg1) {
     void fn_80036224(u8 *, s32);
     void fn_80034198(u8 *, s32);
     void fn_80022DCC(u8 *, s32);
-    void fn_80022774(u8 *, s32);
+    void cmdSetScript(u8 *, s32);
     void fn_800415E4(u8 *, s32);
     void fn_800393D8(u8 *, s32);
     void fn_8001E430(u8 *, s32);
@@ -918,7 +918,7 @@ void fn_8003CFB0(u8 *p, s32 arg1) {
     fn_80034198(p, arg1);
     fn_80022DCC(p, arg1);
     if (!(*(u32 *)p & 4)) {
-        fn_80022774(p, 0);
+        cmdSetScript(p, 0);
         fn_800415E4(p, 0);
         *(s32 *)(p + 0x24) = 0;
         if (lbl_801AAFF8.f10 == 8 || lbl_801AAFF8.f10 == 9) {
@@ -954,7 +954,7 @@ extern void fn_8003B01C(void *, int);
 extern void fn_8003AC74(void *, int);
 extern void fn_8003AEAC(void *, int);
 extern void fn_8001B820(void *, int);
-extern void fn_8002277C(void *, int);
+extern void cmdUpdate(void *, int);
 extern void fn_800415EC(void *, int);
 extern s32 fn_8001B978();
 void fn_8003D19C(u8 *arg0) {
@@ -971,7 +971,7 @@ void fn_8003D19C(u8 *arg0) {
     fn_8003AC74(arg0, 0);
     fn_8003AEAC(arg0, 0);
     fn_8001B820(arg0, 0);
-    fn_8002277C(arg0, 0);
+    cmdUpdate(arg0, 0);
     fn_800415EC(arg0, 0);
     fn_8001B978(arg0, 0);
     *(u32 *)arg0 &= ~0x200;
@@ -1022,7 +1022,7 @@ void fn_8003D3A4(void *p, s32 arg1) {
     F3D3A4 *arg0 = p;
     s16 var_r4;
     if (arg1 == 0) {
-        fn_80011750((void *)arg0->unk108);
+        modelUpdate((void *)arg0->unk108);
         fn_80039488(p, 0);
         fn_800345F8(p, 0);
     } else {

@@ -153,7 +153,7 @@ static inline void init_node(G16 *p, G16 *h, s32 *cnt) {
     p->unk30 = 0;
 }
 
-G16 *fn_80016DE4(s32 arg0, O16 *arg1) {
+G16 *colSetCreate(s32 arg0, O16 *arg1) {
     extern char lbl_801A8760[];
     extern void *heapAlloc(void *, s32);
     G16 *p;
@@ -199,14 +199,14 @@ G16 *fn_80016F08(s32 arg0, L16 *arg1) {
     return p;
 }
 
-void fn_80017030(G16 *arg0, O16 *arg1) {
+void colSetFree(G16 *arg0, O16 *arg1) {
     extern char lbl_801A8760[];
     void heapFree(void *, void *);
     unlink_node(arg0, &arg1->cnt);
     heapFree(lbl_801A8760, arg0);
 }
 
-void fn_8001708C(F7Set *set, s32 mode) {
+void colSetEnable(F7Set *set, s32 mode) {
     s32 i;
 
     switch (mode) {
@@ -230,7 +230,7 @@ void fn_8001708C(F7Set *set, s32 mode) {
     }
 }
 
-void fn_80017154(F7Set *a, F7Src *b) {
+void colSetBindJoints(F7Set *a, F7Src *b) {
     s32 i;
     for (i = 0; i < a->count; i++) {
         F7Ent *e = &a->ents[i];
@@ -255,7 +255,7 @@ void fn_80017154(F7Set *a, F7Src *b) {
     }
 }
 
-void fn_80017210(F7Set *a, s32 mode, s32 mask) {
+void colSetChangeFlags(F7Set *a, s32 mode, s32 mask) {
     s32 i;
     for (i = 0; i < a->count; i++) {
         F7Ent *e = &a->ents[i];
@@ -292,7 +292,7 @@ void fn_8001729C(F7NodeA *a, F7ListA *b) {
 }
 
 extern f32 lbl_802002D0;
-void fn_800172F4(G16 *a, O16 *b) {
+void colSetUnlink(G16 *a, O16 *b) {
     unlink_node(a, &b->cnt);
 }
 
@@ -308,8 +308,8 @@ static inline void draw_box(void *mtx, f32 *min, f32 *max, u32 color, u32 flags)
     }
 }
 
-void fn_80017324(LstEnt *p0, s32 arg1) {
-    extern void fn_800B0C64(f32 *, void *, f32 *);
+void colSetDraw(LstEnt *p0, s32 arg1) {
+    extern void mtxMultVecSR(f32 *, void *, f32 *);
     extern void fn_800AF63C(s32, f32 *, s32, f32);
     extern void fn_800AED1C(s32, f32 *, f32 *, s32);
     s32 i;
@@ -331,7 +331,7 @@ void fn_80017324(LstEnt *p0, s32 arg1) {
             } else {
                 f32 r[4];
                 set_x4(r, e->radius);
-                fn_800B0C64(r, e->mtx, r);
+                mtxMultVecSR(r, e->mtx, r);
                 fn_800AF63C(0, pos, color, PSVECMag(r));
             }
         } else if (e->flags & 8) {
@@ -359,7 +359,7 @@ void fn_80017324(LstEnt *p0, s32 arg1) {
                     f32 r[4];
                     f32 len;
                     set_x4(r, e->radius);
-                    fn_800B0C64(r, e->mtx, r);
+                    mtxMultVecSR(r, e->mtx, r);
                     len = PSVECMag(r);
                     fn_800AF63C(0, start, color, len);
                     fn_800AF63C(0, end, color, len);
@@ -378,14 +378,14 @@ void fn_80017324(LstEnt *p0, s32 arg1) {
     }
 }
 
-void fn_8001762C(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3) {
+void colListDraw(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3) {
     LstNode *p;
     LstEnt *e;
     for (p = arg3->list; (e = p->ent) != (LstEnt *)1; p = p->next) {
         if (!(e->flags & arg1) && (e->flags & arg0)) {
             s32 n = *(s32 *)((char *)e + 0x34);
             if (n != 0 && !(n & 0x80000000)) {
-                fn_80017324(e, arg2);
+                colSetDraw(e, arg2);
             }
         }
     }

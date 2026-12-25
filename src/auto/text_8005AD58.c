@@ -46,8 +46,8 @@ void taskRunLists(s32 a, s32 b);
 s32 taskSendAll(s32 arg0);
 void taskDelete();
 void padUpdate(void);
-void fn_8000AC94(s32 arg0);
-void fn_8000AD30(void);
+void pauseInit(s32 arg0);
+void pauseExit(void);
 void dbgReportStats(s32 arg0);
 s32 fileUpdate(void);
 s32 fileReqLoadAram(s32 arg0, s32 arg1);
@@ -59,22 +59,22 @@ s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 lbl_801AA12C[];
 void fn_8002354C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
 extern void fn_8002FBC8(void);
-extern void *fn_8003CE54(s32, s32, s32, s32, s32, s32, s32);
+extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
 extern void fn_8002FBC8();
 void fn_800245C0(s32 a, s32 b);
 extern s32 taskSendAll(s32);
 extern void textPutPos(s16, s16);
 extern void textPutColor(u32);
 void fn_8002FBC8(void);
-extern void fn_800B1A68(s16, u16);
-extern void fn_800B1B6C(u32, f32, f32, f32);
+extern void fadeStart(s16, u16);
+extern void fadeFromTo(u32, f32, f32, f32);
 void textPutFlagsOr(u32);
 void textPutColor(u32);
 void textPutSize(u8, u8);
 void textPutPos(s16, s16);
 void textPutString(const char *);
 void textPutFlagsAnd(u32);
-void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
 extern s32 packOpen(void *, s32);
@@ -97,7 +97,7 @@ s32 heapCountFree(void *arg0);
 s32 heapCountUsed(s32 arg0);
 int taskGetCount(void);
 s32 fcacheGetCount(void);
-void fn_8000A130(char *arg0);
+void dbgPrintPad(char *arg0);
 typedef struct SysWork {
     u8 pad0[0x3C];
     u32 padCount;
@@ -237,7 +237,7 @@ s32 fn_8005AD58(u8 *arg0, u16 arg1) {
         dbgPrintf("TASK   : %d\n", taskGetCount());
         dbgPrintf("FCACHE : %d\n", fcacheGetCount());
         for (i = 0; i < 4; i++) {
-            fn_8000A130((char *)lbl_801A8C74[i]);
+            dbgPrintPad((char *)lbl_801A8C74[i]);
         }
         dispCalendarTime();
         break;
@@ -406,7 +406,7 @@ s32 fn_8005B840(s32 arg0) {
     extern void padUpdate(void);
     extern void fileUpdate(s32);
     extern void assetFreeByFlags(s32, s32);
-    extern void fn_800A3C58(s32, s32);
+    extern void drawInit(s32, s32);
     extern void drawExit(void);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void HSD_GObj_RunProcs(void);
@@ -420,7 +420,7 @@ s32 fn_8005B840(s32 arg0) {
         ((SysWork *)lbl_801A8D78)->unk54 = 1;
         break;
     }
-    fn_800A3C58(0x100, 1);
+    drawInit(0x100, 1);
     frameInit(0);
     frameLoopBegin();
     ((SysWork *)lbl_801A8D78)->result = 0;
@@ -464,8 +464,8 @@ s32 fn_8005B9A8(s32 *p, u32 arg1) {
     s32 t;
     u8 *g;
     extern void fn_8002FBC8();
-    extern void fn_800B1ACC(s16);
-    extern u8 fn_800B1C88(void);
+    extern void fadeSetHold(s16);
+    extern u8 fadeGetDone(void);
     if (arg1 != 0) {
         if (arg1 & 1) {
             p[0] = 0xD;
@@ -504,33 +504,33 @@ s32 fn_8005B9A8(s32 *p, u32 arg1) {
         fn_8002FBC8(0);
         g = (u8 *)&lbl_801AAFF8;
         *(s32 *)(g + 0x44) = s0;
-        fn_8003CE54(0, 0x10, s1, 0, 0, 0x4B, 0);
-        fn_8003CE54(1, 0x10, s2, 1, 0, 0x4B, 0);
+        chrCreate(0, 0x10, s1, 0, 0, 0x4B, 0);
+        chrCreate(1, 0x10, s2, 1, 0, 0x4B, 0);
         *(u32 *)(*(u8 **)(g + 0x668) + 0x11C) |= 2;
         *(u32 *)(*(u8 **)(g + 0x66C) + 0x11C) |= 2;
-        fn_800B1B6C(0, 255.0f, 0.0f, 60.0f);
-        fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
-        fn_800B1A68(0, 4);
+        fadeFromTo(0, 255.0f, 0.0f, 60.0f);
+        fadeFromTo(1, 0.0f, 0.0f, 0.0f);
+        fadeStart(0, 4);
         p[2] = 0;
         p[3] = 0;
         p[0]++;
     case 1:
         p[2]++;
-        fn_800B1C88();
+        fadeGetDone();
         if (!(*(u32 *)&lbl_801AAFF8 & 0x81)) {
             p[3]++;
             if (p[3] > 0x1E && (lbl_801A8C34[10] & 0x1000)) {
                 *(s32 *)(lbl_801A8D78 + 0x44) = 3;
-                fn_800B1B6C(0, 0.0f, 255.0f, 6.0f);
-                fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
-                fn_800B1ACC(0);
-                fn_800B1A68(0, 0);
+                fadeFromTo(0, 0.0f, 255.0f, 6.0f);
+                fadeFromTo(1, 0.0f, 0.0f, 0.0f);
+                fadeSetHold(0);
+                fadeStart(0, 0);
                 p[0] = 0xB;
             }
         }
         break;
     case 0xB:
-        if (fn_800B1C88() & 1) {
+        if (fadeGetDone() & 1) {
             p[0]++;
         }
         break;
@@ -570,8 +570,8 @@ s32 fn_8005B9A8(s32 *p, u32 arg1) {
 s32 fn_8005BEE8(s32 arg0) {
     extern void dbgReportStats(s32);
     extern void fn_800C9A68(void);
-    extern void fn_800A3C58(s32, s32);
-    extern void fn_8000AC94(s32);
+    extern void drawInit(s32, s32);
+    extern void pauseInit(s32);
     extern void frameInit(s32);
     extern void frameLoopBegin(void);
     extern void *fn_8005C244(s32);
@@ -591,7 +591,7 @@ s32 fn_8005BEE8(s32 arg0) {
     extern void taskRunAll(void);
     extern void frameLoopEnd(void);
     extern void frameExit(void);
-    extern void fn_8000AD30(void);
+    extern void pauseExit(void);
     extern void drawExit(void);
     extern void fn_800C9A6C(void);
     extern void assetFreeByFlags(s32, s32);
@@ -599,8 +599,8 @@ s32 fn_8005BEE8(s32 arg0) {
 
     dbgReportStats(0);
     fn_800C9A68();
-    fn_800A3C58(0x100, 0);
-    fn_8000AC94(1);
+    drawInit(0x100, 0);
+    pauseInit(1);
     frameInit(0);
     frameLoopBegin();
     switch (arg0) {
@@ -641,7 +641,7 @@ s32 fn_8005BEE8(s32 arg0) {
     taskRunAll();
     frameLoopEnd();
     frameExit();
-    fn_8000AD30();
+    pauseExit();
     drawExit();
     fn_800C9A6C();
     assetFreeByFlags(0xFF, 0x10000);
@@ -652,8 +652,8 @@ s32 fn_8005C084(s32 arg0) {
     extern void frameInit(s32);
     extern void dbgReportStats(s32);
     extern void fn_800C9A68(void);
-    extern void fn_800A3C58(s32, s32);
-    extern void fn_8000AC94(s32);
+    extern void drawInit(s32, s32);
+    extern void pauseInit(s32);
     extern void frameLoopBegin(void);
     extern void fn_800245C0(s32, s32);
     extern s32 movieGetState(void);
@@ -671,7 +671,7 @@ s32 fn_8005C084(s32 arg0) {
     extern void mcRunSave(s32);
     extern void frameLoopEnd(void);
     extern void frameExit(void);
-    extern void fn_8000AD30(void);
+    extern void pauseExit(void);
     extern void drawExit(void);
     extern void fn_800C9A6C(void);
     extern void assetFreeByFlags(s32, s32);
@@ -685,11 +685,11 @@ s32 fn_8005C084(s32 arg0) {
     g = (u8 *)&lbl_801AAFF8;
     *(s32 *)(g + 0x14) = 4;
     fn_800C9A68();
-    fn_800A3C58(0x100, 0);
+    drawInit(0x100, 0);
     if (*(s32 *)(g + 0x10) == 4) {
-        fn_8000AC94(3);
+        pauseInit(3);
     } else {
-        fn_8000AC94(2);
+        pauseInit(2);
     }
     frameInit(0);
     frameLoopBegin();
@@ -725,7 +725,7 @@ s32 fn_8005C084(s32 arg0) {
     }
     frameLoopEnd();
     frameExit();
-    fn_8000AD30();
+    pauseExit();
     drawExit();
     fn_800C9A6C();
     assetFreeByFlags(0xFF, 0x10000);

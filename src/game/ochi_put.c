@@ -103,8 +103,8 @@ int OSRestoreInterrupts();
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
 extern u8 lbl_8020000A;
-extern void fn_800135B4(void *, u32);
-extern s32 fn_8001345C(void *, s32, s32);
+extern void lightGXProc(void *, u32);
+extern s32 lightLoad(void *, s32, s32);
 extern s32 HSD_LObjLoadDesc(void *);
 extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
@@ -191,7 +191,7 @@ typedef struct Obj14 {
     s32 unk38;
     u8 pad3C[4];
 } Obj14;
-s32 fn_80006854(f32 x, f32 y);
+s32 mathAtan2(f32 x, f32 y);
 extern s16 lbl_801AA188[];
 void frameLoopBegin(void);
 void frameLoopEnd(void);
@@ -208,12 +208,12 @@ void taskRunLists(s32 a, s32 b);
 s32 taskSendAll(s32 arg0);
 s32 dbgPrintf(const char *fmt, ...);
 void padUpdate(void);
-void fn_8000A300(void *arg0, s32 arg1, s8 arg2);
-void fn_8000A33C(ObjA3 *o);
+void dbgMenuInit(void *arg0, s32 arg1, s8 arg2);
+void dbgMenuRun(ObjA3 *o);
 s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
-void fn_8000AC94(s32 arg0);
-void fn_8000AD30(void);
-s32 fn_8000AD80(void *arg);
+void pauseInit(s32 arg0);
+void pauseExit(void);
+s32 pauseUpdate(void *arg);
 extern void DVDClose(void *, s32);
 extern void heapFree(void *, s32);
 s32 fileUpdate(void);
@@ -222,27 +222,27 @@ u32 *assetGetNth(u32 arg0, u32 arg1, s32 arg2);
 s32 assetGetCount(u32 arg0, u32 arg1);
 void *assetLoad(s32 arg0, s32 flags);
 void assetReport(s32 arg0);
-s32 fn_80010144(void);
-u32 fn_80010160(s32 arg0);
+s32 modelGetCount(void);
+u32 modelGetNth(s32 arg0);
 
 struct EOwner;
 void fn_800114F0(struct EOwner *, s32);
-void *fn_80010210(void *arg0, s32 arg1, s32 arg2);
+void *modelCreate(void *arg0, s32 arg1, s32 arg2);
 void fn_800114F0(EOwner *, s32);
-void fn_800105A8(void);
-void *fn_80010210(void *, s32, s32);
+void modelFreeAll(void);
+void *modelCreate(void *, s32, s32);
 void fn_800114F0(EOwner *p, s32 mode);
-void fn_80011750(EOwner *p);
-void fn_80011F5C(s32 arg0, s32 arg1);
-extern void fn_80012874(void *, f32 *);
-void fn_800125D4(u8 *arg0, f32 *arg1);
-s32 fn_800127A4(void *arg0);
-void fn_80012874(void *arg0, f32 *arg1);
+void modelUpdate(EOwner *p);
+void modelRotate(s32 arg0, s32 arg1);
+extern void modelGetPos(void *, f32 *);
+void modelMove(u8 *arg0, f32 *arg1);
+s32 modelGetAngle(void *arg0);
+void modelGetPos(void *arg0, f32 *arg1);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 void fn_800132CC(u8 *arg0);
-s32 fn_8001345C(void *arg0, s32 arg1, s32 arg2);
-s32 fn_8001356C(void);
-void fn_800135B4(void *arg0, u32 arg1);
+s32 lightLoad(void *arg0, s32 arg1, s32 arg2);
+s32 lightFreeAll(void);
+void lightGXProc(void *arg0, u32 arg1);
 s32 fn_80013C70(void *a0, s32 arg1);
 void PSMTXIdentity(void *);
 
@@ -262,16 +262,16 @@ void fn_8002306C(u8 *arg0);
 void fn_80023140(u8 *arg0);
 void fn_8002354C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
 extern void fn_8002FBC8(void);
-extern void *fn_8003CE54(s32, s32, s32, s32, s32, s32, s32);
+extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
 extern void fn_8002FBC8();
 extern u8 lbl_801A8C74[];
 extern s32 taskSendAll(s32);
 void fn_8002FBC8(void);
-extern void fn_800B1A68(s16, u16);
-extern void fn_800B1B6C(u32, f32, f32, f32);
+extern void fadeStart(s16, u16);
+extern void fadeFromTo(u32, f32, f32, f32);
 void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg5);
 extern f32 PSVECMag(void *);
-void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void PSVECSubtract(s32, void *, void *);
 void PSVECNormalize(void *, void *);
 f32 PSVECMag(void *);
@@ -299,7 +299,7 @@ extern u8 lbl_80200009;
 extern u8 lbl_8020000A;
 extern u8 lbl_8020000B;
 void fn_800132CC(u8 *);
-extern void fn_800135B4(void *, u32);
+extern void lightGXProc(void *, u32);
 extern void strcpy(void *, u32 *);
 extern s32 txgLoad(s32, s32);
 void HSD_CObjGetEyePosition(s32, f32 *);
@@ -725,7 +725,7 @@ static inline void debugCam_roll(DebugCam *cam, f32 amount) {
 /* Heading as a binary angle (0x10000 = full turn). */
 static inline s32 debugCam_getHeading(s32 cobj) {
     f32 *mtx = HSD_CObjGetInvViewingMtxPtr(cobj);
-    return -fn_80006854(mtx[8], mtx[10]);
+    return -mathAtan2(mtx[8], mtx[10]);
 }
 
 void fn_80092444(s32 arg0) {
@@ -925,23 +925,23 @@ void fn_80092CBC(void *arg0) {
     s32 s;
     if (arg0 != 0) {
         for (i = 0;; i++) {
-            r = fn_8001345C(arg0, i, 0);
+            r = lightLoad(arg0, i, 0);
             if (r == 0) break;
             h = GObj_Create(0x6000, 10, 0x80);
             fn_801631CC(h, lbl_8020000A, r);
-            GObj_SetupGXLink(h, (void *)fn_800135B4, 0, 0x80);
+            GObj_SetupGXLink(h, (void *)lightGXProc, 0, 0x80);
         }
     } else {
         h2 = GObj_Create(0x6000, 10, 0x80);
         s = HSD_LObjLoadDesc(&lbl_80188F68);
         fn_801631CC(h2, lbl_8020000A, s);
-        GObj_SetupGXLink(h2, (void *)fn_800135B4, 0, 0x80);
+        GObj_SetupGXLink(h2, (void *)lightGXProc, 0, 0x80);
     }
 }
 
 void fn_80092D94(void) {
-    M2C_UNK fn_8001356C();
-    fn_8001356C();
+    M2C_UNK lightFreeAll();
+    lightFreeAll();
 }
 
 void fn_80092DB4(u8 *arg0) {
@@ -997,7 +997,7 @@ void fn_80092E04(F92E04 *self) {
             fn_80015AD8((u8 *)&b->f34[2]);
             fn_80015AD8((u8 *)&b->f34[3]);
         }
-        fn_80011750((EOwner *)b->f30);
+        modelUpdate((EOwner *)b->f30);
     }
     if (b->f34 != NULL) {
         if (((u32 *)b->f34)[0] & 0x10) fn_8001695C(&b->f34[0]);
@@ -1025,7 +1025,7 @@ void fn_80093034(void *arg0, s32 arg1, s32 arg2) {
         end = arg1 + 1;
     }
     for (; i < end; i++) {
-        u32 *obj = fn_80010210(arg0, i, 0x800);
+        u32 *obj = modelCreate(arg0, i, 0x800);
         EObj *p;
         s32 r;
         F92E04B *w;
@@ -1311,7 +1311,7 @@ s32 fn_80093714(void *arg0, u16 arg1) {
     extern u32 HSD_JObjGetFlags(EObj *);
     extern void HSD_JObjClearFlagsAll(EObj *, u32);
     extern void HSD_JObjSetFlagsAll(EObj *, u32);
-    extern void fn_80010494(u32);
+    extern void modelFreeTree(u32);
     Obj94B6C *menu = arg0;
     Model *model;
     EObj *jobj;
@@ -1321,15 +1321,15 @@ s32 fn_80093714(void *arg0, u16 arg1) {
     u8 *cam;
     s32 item;
 
-    if (fn_80010144() == 0) {
+    if (modelGetCount() == 0) {
         menu->fBE = 0;
         menu->fC0 = -1;
         return 0;
     }
-    if (menu->fBE >= fn_80010144()) {
+    if (menu->fBE >= modelGetCount()) {
         menu->fBE = 0;
     }
-    model = (Model *)fn_80010160(menu->fBE);
+    model = (Model *)modelGetNth(menu->fBE);
     if (model->count <= 0) {
         menu->fC0 = -1;
     } else if (menu->fC0 < 0) {
@@ -1348,8 +1348,8 @@ s32 fn_80093714(void *arg0, u16 arg1) {
         break;
     case 1:
         if (!(lbl_801A8C34[9] & 0xF)) {
-            if (menuAdjustValue(&menu->fBE, 0, fn_80010144() - 1, 1) != 0) {
-                Model *next = (Model *)fn_80010160(menu->fBE);
+            if (menuAdjustValue(&menu->fBE, 0, modelGetCount() - 1, 1) != 0) {
+                Model *next = (Model *)modelGetNth(menu->fBE);
                 if (next->count <= 0) {
                     menu->fC0 = -1;
                 } else if (menu->fC0 >= next->count) {
@@ -1383,14 +1383,14 @@ s32 fn_80093714(void *arg0, u16 arg1) {
                     fn_80093034(name, -1, 0);
                 }
                 if (lbl_801A8C34[8] & 0x200) {
-                    fn_80010494(fn_80010160(0));
+                    modelFreeTree(modelGetNth(0));
                 }
                 break;
             }
         }
         break;
     case 0x101:
-        dbgPrintf("MODEL    %d/%d\n", menu->fBE, fn_80010144());
+        dbgPrintf("MODEL    %d/%d\n", menu->fBE, modelGetCount());
         break;
     case 2:
         if (!(lbl_801A8C34[9] & 0xF)) {
@@ -1529,8 +1529,8 @@ s32 fn_80093714(void *arg0, u16 arg1) {
                 printQuat(model->slots[menu->fC0].quat);
                 dbgPrintf(&lbl_801FEB70);
                 printMtx(model->slots[menu->fC0].mtx);
-                fn_80012874(model, pos);
-                angle = fn_800127A4(model);
+                modelGetPos(model, pos);
+                angle = modelGetAngle(model);
                 dbgPrintf(&lbl_801FEB78);
                 printVec(pos);
                 dbgPrintf("ROLL(%4.2f)\n", 0.0054931640625f * (f32)angle);
@@ -1667,26 +1667,26 @@ void fn_8009483C(u8 *arg0) {
     }
     switch (*(s16 *)(obj + 0xBC)) {
     case 1:
-        fn_8000A33C((ObjA3 *)obj);
+        dbgMenuRun((ObjA3 *)obj);
         break;
     case 2:
-        fn_8000A33C((ObjA3 *)(obj + 0x1C));
+        dbgMenuRun((ObjA3 *)(obj + 0x1C));
         break;
     case 3:
-        fn_8000A33C((ObjA3 *)(obj + 0x38));
+        dbgMenuRun((ObjA3 *)(obj + 0x38));
         break;
     case 4:
-        fn_8000A33C((ObjA3 *)(obj + 0x54));
+        dbgMenuRun((ObjA3 *)(obj + 0x54));
         break;
     case 5:
-        if (fn_80010144() == 0) {
+        if (modelGetCount() == 0) {
             *(s16 *)(obj + 0xBE) = 0;
             *(s16 *)(obj + 0xC0) = -1;
         } else {
-            if (*(s16 *)(obj + 0xBE) >= fn_80010144()) {
+            if (*(s16 *)(obj + 0xBE) >= modelGetCount()) {
                 *(s16 *)(obj + 0xBE) = 0;
             }
-            p = (u8 *)fn_80010160(*(s16 *)(obj + 0xBE));
+            p = (u8 *)modelGetNth(*(s16 *)(obj + 0xBE));
             if (*(s32 *)(p + 0x34) != 0) {
                 sp24[2] = 0.0f;
                 sp24[1] = 0.0f;
@@ -1694,28 +1694,28 @@ void fn_8009483C(u8 *arg0) {
                 in = lbl_801A8C34 + 9;
                 if (*in & 0x10000) {
                     sp24[2] = -0.5f;
-                    fn_800125D4(p, sp24);
+                    modelMove(p, sp24);
                 }
                 if (*in & 0x20000) {
                     sp24[2] = 0.5f;
-                    fn_800125D4(p, sp24);
+                    modelMove(p, sp24);
                 }
                 if (*in & 0x40000) {
                     sp24[0] = -0.5f;
-                    fn_800125D4(p, sp24);
+                    modelMove(p, sp24);
                 }
                 if (*in & 0x80000) {
                     sp24[0] = 0.5f;
-                    fn_800125D4(p, sp24);
+                    modelMove(p, sp24);
                 }
                 if (*in & 0x40) {
-                    fn_80011F5C((s32)p, 0x38E);
+                    modelRotate((s32)p, 0x38E);
                 }
                 if (*in & 0x20) {
-                    fn_80011F5C((s32)p, -0x38E);
+                    modelRotate((s32)p, -0x38E);
                 }
-                fn_80012874(p, sp18);
-                n = fn_800127A4(p);
+                modelGetPos(p, sp18);
+                n = modelGetAngle(p);
                 dbgPrintf("<FREE MOVE>\n");
                 dbgPrintf(&lbl_801FEB78);
                 dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", sp18[0], sp18[1], sp18[2]);
@@ -1745,7 +1745,7 @@ void fn_80094B6C(void) {
     extern void GObj_SetupGXLink(void *, void *, s32, s32);
     extern void *heapAlloc(void *, s32);
     extern void GObj_InitUserData(void *, s32, void *, void *);
-    extern void fn_8000A300(void *, void *, s32);
+    extern void dbgMenuInit(void *, void *, s32);
     extern void fn_8009483C(void);
     extern void fn_80094D00(void);
     extern void fn_80094810(void);
@@ -1774,16 +1774,16 @@ void fn_80094B6C(void) {
     }
     p->fAC = 0;
     p->fB0 = 0;
-    fn_8000A300(p, fn_80093714, 6);
+    dbgMenuInit(p, fn_80093714, 6);
     p->f5 = 1;
     p->f10 = p;
-    fn_8000A300((u8 *)p + 0x1C, fn_80094DF4, 6);
+    dbgMenuInit((u8 *)p + 0x1C, fn_80094DF4, 6);
     p->f21 = 1;
     p->f2C = p;
-    fn_8000A300((u8 *)p + 0x38, fn_800953E4, 1);
+    dbgMenuInit((u8 *)p + 0x38, fn_800953E4, 1);
     p->f3D = 1;
     p->f48 = p;
-    fn_8000A300((u8 *)p + 0x54, fn_80095954, 4);
+    dbgMenuInit((u8 *)p + 0x54, fn_80095954, 4);
     p->f59 = 1;
     p->f64 = p;
     p->fBE = 0;
@@ -1847,15 +1847,15 @@ s32 fn_80094DF4(u8 *arg0, u16 arg1) {
     u32 fl;
     u32 *in;
     s32 key;
-    if (fn_80010144() == 0) {
+    if (modelGetCount() == 0) {
         *(s16 *)(arg0 + 0xbe) = 0;
         *(s16 *)(arg0 + 0xc0) = -1;
         return 0;
     }
-    if (*(s16 *)(arg0 + 0xbe) >= fn_80010144()) {
+    if (*(s16 *)(arg0 + 0xbe) >= modelGetCount()) {
         return 0;
     }
-    o = (u8 *)fn_80010160(*(s16 *)(arg0 + 0xbe));
+    o = (u8 *)modelGetNth(*(s16 *)(arg0 + 0xbe));
     if (*(s32 *)(o + 0x34) < 0) {
         *(s16 *)(arg0 + 0xc0) = -1;
     } else if (*(s16 *)(arg0 + 0xc0) < 0) {
@@ -2025,15 +2025,15 @@ s32 fn_800953E4(char *arg0, u16 arg1) {
     char *p;
     s32 n;
     s32 sz;
-    if (fn_80010144() == 0) {
+    if (modelGetCount() == 0) {
         *(s16 *)(arg0 + 0xBE) = 0;
         *(s16 *)(arg0 + 0xC0) = -1;
         return 0;
     }
-    if (*(s16 *)(arg0 + 0xBE) >= fn_80010144()) {
+    if (*(s16 *)(arg0 + 0xBE) >= modelGetCount()) {
         return 0;
     }
-    p = (char *)fn_80010160(*(s16 *)(arg0 + 0xBE));
+    p = (char *)modelGetNth(*(s16 *)(arg0 + 0xBE));
     if (*(s32 *)(p + 0x34) < 0) {
         *(s16 *)(arg0 + 0xC0) = -1;
     } else if (*(s16 *)(arg0 + 0xC0) < 0) {
@@ -2186,7 +2186,7 @@ s32 fn_80095BF8(s32 arg0) {
     extern void HSD_GObjFree(void *);
     extern void *fn_8016317C(s32);
     extern void frameInit(s32);
-    extern void fn_800A3C58(s32, s32);
+    extern void drawInit(s32, s32);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void fileUpdate(s32);
     extern void fn_800C9A68(void);
@@ -2213,20 +2213,20 @@ s32 fn_80095BF8(s32 arg0) {
     fn_80093494();
     assetReport(0);
     fn_800C9A68();
-    fn_800A3C58(0x100, 0);
-    fn_8000AC94(1);
+    drawInit(0x100, 0);
+    pauseInit(1);
     frameInit(0);
     frameLoopBegin();
-    fn_800B1B6C(0, 255.0f, 0.0f, 30.0f);
-    fn_800B1B6C(1, 0.0f, 0.0f, 0.0f);
-    fn_800B1A68(0, 4);
+    fadeFromTo(0, 255.0f, 0.0f, 30.0f);
+    fadeFromTo(1, 0.0f, 0.0f, 0.0f);
+    fadeStart(0, 4);
     lbl_801A8D78.result = 0;
     lbl_801A8D78.unk50 = 0;
     while (lbl_801A8D78.result >= 0) {
         lbl_801A8D78.padCount = HSD_PadGetRawQueueCount();
         while (lbl_801A8D78.padCount != 0) {
             padUpdate();
-            if (fn_8000AD80(lbl_801A8C34) < 0) {
+            if (pauseUpdate(lbl_801A8C34) < 0) {
                 taskSendAll(1);
                 lbl_801A8D78.result = -1;
             }
@@ -2239,7 +2239,7 @@ s32 fn_80095BF8(s32 arg0) {
         fileUpdate(0);
         lbl_801A8D78.padCount = 0;
         padUpdate();
-        if (fn_8000AD80(lbl_801A8C34) < 0) {
+        if (pauseUpdate(lbl_801A8C34) < 0) {
             taskSendAll(1);
             lbl_801A8D78.result = -1;
         }
@@ -2251,15 +2251,15 @@ s32 fn_80095BF8(s32 arg0) {
     taskRunAll();
     frameLoopEnd();
     frameExit();
-    fn_8000AD30();
+    pauseExit();
     drawExit();
     fn_800C9A6C();
-    fn_800105A8();
+    modelFreeAll();
     gobj = fn_8016317C(0x9000);
     if (gobj != NULL) {
         HSD_GObjFree(gobj);
     }
-    fn_8001356C();
+    lightFreeAll();
     gobj = fn_8016317C(0);
     if (gobj != NULL) {
         HSD_GObjFree(gobj);
@@ -2272,7 +2272,7 @@ s32 fn_80095E40(u32 arg0) {
     extern s32 lbl_801FF680;
     extern SysWork lbl_801A8D78;
     extern void frameInit(s32);
-    extern void fn_800A3C58(s32, s32);
+    extern void drawInit(s32, s32);
     extern void fn_8002FBC8(s32);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void fileUpdate(s32);
@@ -2283,19 +2283,19 @@ s32 fn_80095E40(u32 arg0) {
 
     lbl_801FF680 = -1;
     fn_800C9A68();
-    fn_800A3C58(0x100, 0);
+    drawInit(0x100, 0);
     if (!(arg0 & 1)) {
-        fn_8000AC94(1);
+        pauseInit(1);
     } else {
-        fn_8000AC94(2);
+        pauseInit(2);
     }
     frameInit(0);
     frameLoopBegin();
     fn_8002354C(lbl_801AA188[0x19], lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[0x1C], lbl_801AA188[0x20], 2);
     *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44) = lbl_801AA188[0x19];
     fn_8002FBC8(0);
-    fn_8003CE54(0, lbl_801AA188[0x27], lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[6], lbl_801AA188[0x23], 0);
-    fn_8003CE54(1, lbl_801AA188[0x28], lbl_801AA188[0x1C], lbl_801AA188[0x20], lbl_801AA188[7], lbl_801AA188[0x24], 0);
+    chrCreate(0, lbl_801AA188[0x27], lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[6], lbl_801AA188[0x23], 0);
+    chrCreate(1, lbl_801AA188[0x28], lbl_801AA188[0x1C], lbl_801AA188[0x20], lbl_801AA188[7], lbl_801AA188[0x24], 0);
     fn_8002306C((u8 *)lbl_801AA12C);
     fn_80023140((u8 *)lbl_801AA188);
     if (!(arg0 & 0x10)) {
@@ -2305,7 +2305,7 @@ s32 fn_80095E40(u32 arg0) {
             lbl_801A8D78.padCount = HSD_PadGetRawQueueCount();
             while (lbl_801A8D78.padCount != 0) {
                 padUpdate();
-                if (fn_8000AD80(lbl_801A8C34) < 0) {
+                if (pauseUpdate(lbl_801A8C34) < 0) {
                     taskSendAll(1);
                     lbl_801A8D78.result = -1;
                 }
@@ -2319,7 +2319,7 @@ s32 fn_80095E40(u32 arg0) {
             frameRender();
             lbl_801A8D78.padCount = 0;
             padUpdate();
-            if (fn_8000AD80(lbl_801A8C34) < 0) {
+            if (pauseUpdate(lbl_801A8C34) < 0) {
                 taskSendAll(1);
                 lbl_801A8D78.result = -1;
             }
@@ -2336,7 +2336,7 @@ s32 fn_80095E40(u32 arg0) {
             lbl_801A8D78.padCount = HSD_PadGetRawQueueCount();
             while (lbl_801A8D78.padCount != 0) {
                 padUpdate();
-                if (fn_8000AD80(lbl_801A8C34) < 0) {
+                if (pauseUpdate(lbl_801A8C34) < 0) {
                     taskSendAll(1);
                     lbl_801A8D78.result = -1;
                 }
@@ -2349,7 +2349,7 @@ s32 fn_80095E40(u32 arg0) {
             fileUpdate(0);
             lbl_801A8D78.padCount = 0;
             padUpdate();
-            if (fn_8000AD80(lbl_801A8C34) < 0) {
+            if (pauseUpdate(lbl_801A8C34) < 0) {
                 taskSendAll(1);
                 lbl_801A8D78.result = -1;
             }
@@ -2363,7 +2363,7 @@ s32 fn_80095E40(u32 arg0) {
     taskRunAll();
     frameLoopEnd();
     frameExit();
-    fn_8000AD30();
+    pauseExit();
     drawExit();
     fn_800C9A6C();
     assetFreeByFlags(0xFF, 0x10000);

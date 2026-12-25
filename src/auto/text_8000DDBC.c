@@ -83,7 +83,7 @@ s32 poolCreate(s32 arg0, s32 arg1);
 int taskGetCount(void);
 s32 dbgPrintf(const char *fmt, ...);
 void padUpdate(void);
-void fn_8000A224(void);
+void padRumbleStopAll(void);
 extern void hsdDumpClassStat(int, int, int);
 extern void fn_80153EC8(void *, void *);
 extern void fn_80153EF8(void);

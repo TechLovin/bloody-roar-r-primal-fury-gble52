@@ -10,7 +10,7 @@ typedef struct { u8 pad[0x1C]; s32 state; s32 f20; s32 f24; } Fn37358Obj;
 #define B_(o) (lbl_801AA12C[(o) / 2])
 
 typedef struct { u8 pad[0x18]; s32 tbl[18]; } Fn36D40Str;
-void fn_80009920(u8 *arg0);
+void padSetDefaultConfig(u8 *arg0);
 s32 sndRequest(s32, s32, s32, s32);
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
@@ -49,24 +49,24 @@ void frameExit(void);
 void taskRunLists(s32 a, s32 b);
 s32 dbgPrintf(const char *fmt, ...);
 extern u8 lbl_801A8C14[];
-u8 *fn_80009974(u8 *arg0);
-void fn_80009920(u8 *arg0);
-void fn_80009920(u8 *arg0);
+u8 *padSetConfig(u8 *arg0);
+void padSetDefaultConfig(u8 *arg0);
+void padSetDefaultConfig(u8 *arg0);
 extern u8 lbl_801A8C14[];
-void fn_80009920(u8 *arg0);
-u8 *fn_80009974(u8 *arg0);
+void padSetDefaultConfig(u8 *arg0);
+u8 *padSetConfig(u8 *arg0);
 void padUpdate(void);
-void fn_8000A130(char *arg0);
-void fn_8000A1C4(u8 arg0, s32 arg1);
-void fn_8000A300(void *arg0, s32 arg1, s8 arg2);
-void fn_8000A33C(ObjA3 *o);
+void dbgPrintPad(char *arg0);
+void padRumbleSet(u8 arg0, s32 arg1);
+void dbgMenuInit(void *arg0, s32 arg1, s8 arg2);
+void dbgMenuRun(ObjA3 *o);
 s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 s32 menuAdjustNumber(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 void fn_8002306C(u8 *arg0);
 void fn_80023140(u8 *arg0);
-void fn_80036F84(char *, int, int, int, int, char *);
+void packMakePath(char *, int, int, int, int, char *);
 extern u8 lbl_801A8C74[];
 s32 sprintf(char *s, const char *fmt, ...);
 extern char lbl_8017E538[];
@@ -120,7 +120,7 @@ void assetMakePath(char *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, char *arg
 
 extern char lbl_801FE064[4];
 typedef struct { char pad[0x18]; int tbl[18]; } StrTbl_80036F84;
-void fn_80036F84(char *buf, int mode, int idx, int a, int b, char *name) {
+void packMakePath(char *buf, int mode, int idx, int a, int b, char *name) {
     char *s = lbl_8017E538;
     switch (mode) {
     case 0:
@@ -240,9 +240,9 @@ s32 fn_80037358(Fn37358Obj *arg0, u32 arg1) {
     case 0:
         arg0->f24 = 0;
         if (arg0->f20 == 0) {
-            fn_8000A300(p, (s32)fn_80037794, 0xC);
+            dbgMenuInit(p, (s32)fn_80037794, 0xC);
         } else {
-            fn_8000A300(p, (s32)fn_80037E70, 0x10);
+            dbgMenuInit(p, (s32)fn_80037E70, 0x10);
         }
         O_(0x28) = A_(0x36);
         O_(0x2A) = A_(0x3E);
@@ -289,9 +289,9 @@ s32 fn_80037358(Fn37358Obj *arg0, u32 arg1) {
         break;
     case 1:
         if (arg0->f20 == 0) {
-            fn_8000A33C(p);
+            dbgMenuRun(p);
         } else {
-            fn_8000A33C(p);
+            dbgMenuRun(p);
         }
         if (lbl_801A8C34[10] & 0x1000) {
             sndRequest(0x300, 6, 0x7F00, 0);
@@ -527,9 +527,9 @@ s32 fn_80037E70(u8 *arg0, u16 arg1) {
     case 14:
         if (menuAdjustValue(&p[0x72 / 2], 0, 1, 1) != 0) {
             if (p[0x72 / 2] == 0) {
-                fn_8000A1C4(0, 0);
+                padRumbleSet(0, 0);
             } else {
-                fn_8000A1C4(0, 3);
+                padRumbleSet(0, 3);
             }
         }
         break;
@@ -614,13 +614,13 @@ s32 fn_80038584(u8 *arg0, u32 arg1) {
         *(s32 *)(arg0 + 0x24) = 0;
         switch (*(s32 *)(arg0 + 0x20)) {
         case 0:
-            fn_8000A300(p, (s32)fn_80038740, 4);
+            dbgMenuInit(p, (s32)fn_80038740, 4);
             break;
         case 1:
-            fn_8000A300(p, (s32)fn_80038740, 5);
+            dbgMenuInit(p, (s32)fn_80038740, 5);
             break;
         case 2:
-            fn_8000A300(p, (s32)fn_80038740, 4);
+            dbgMenuInit(p, (s32)fn_80038740, 4);
             break;
         }
         *(s16 *)(arg0 + 0x28) = lbl_801AA188[0x2B];
@@ -631,7 +631,7 @@ s32 fn_80038584(u8 *arg0, u32 arg1) {
         *(s32 *)(arg0 + 0x1C) = *(s32 *)(arg0 + 0x1C) + 1;
         break;
     case 1:
-        fn_8000A33C(p);
+        dbgMenuRun(p);
         if (lbl_801A8C34[10] & 0x1000) {
             sndRequest(0x300, 6, 0x7F00, 0);
             *(s32 *)(arg0 + 0x1C) = 0xF0;
@@ -803,7 +803,7 @@ s32 fn_80038B48(Obj38B48 *arg0, u32 arg1) {
     switch (arg0->state) {
     case 0:
         arg0->f24 = 0;
-        fn_8000A300(p, (s32)fn_80038D50, 0xF);
+        dbgMenuInit(p, (s32)fn_80038D50, 0xF);
         arg0->h28 = *(s32 *)(lbl_801A8C14 + 0);
         arg0->h2A = *(s32 *)(lbl_801A8C14 + 4);
         arg0->h2C = lbl_801A8C14[8];
@@ -827,7 +827,7 @@ s32 fn_80038B48(Obj38B48 *arg0, u32 arg1) {
         arg0->state += 1;
         break;
     case 1:
-        fn_8000A33C(p);
+        dbgMenuRun(p);
         if (lbl_801A8C34[10] & 0x1000) {
             sndRequest(0x300, 6, 0x7F00, 0);
             arg0->state = 0xF0;
@@ -835,7 +835,7 @@ s32 fn_80038B48(Obj38B48 *arg0, u32 arg1) {
         }
         break;
     case 0xF0:
-        fn_80009920(lbl_801A8C14);
+        padSetDefaultConfig(lbl_801A8C14);
         arg0->state += 1;
     case 0xF1:
         arg0->state = -1;
@@ -859,7 +859,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     case 1:
         if (menuAdjustValue((s16 *)(arg0 + 0x28), 0, 0xFF, 1)) {
             *(s32 *)lbl_801A8C14 = *(s16 *)(arg0 + 0x28);
-            fn_80009974(lbl_801A8C14);
+            padSetConfig(lbl_801A8C14);
         }
         break;
     case 0x101:
@@ -868,7 +868,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     case 2:
         if (menuAdjustValue((s16 *)(arg0 + 0x2A), 0, 0xFF, 1)) {
             *(s32 *)(lbl_801A8C14 + 4) = *(s16 *)(arg0 + 0x2A);
-            fn_80009974(lbl_801A8C14);
+            padSetConfig(lbl_801A8C14);
         }
         break;
     case 0x102:
@@ -878,7 +878,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     case 3:
         if (menuAdjustValue((s16 *)(arg0 + 0x2C), 0, 0xFF, 1)) {
             lbl_801A8C14[8] = *(s16 *)(arg0 + 0x2C);
-            fn_80009974(lbl_801A8C14);
+            padSetConfig(lbl_801A8C14);
         }
         break;
     case 0x103:
@@ -887,7 +887,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     case 4:
         if (menuAdjustValue((s16 *)(arg0 + 0x2E), 0, 0xFF, 1)) {
             lbl_801A8C14[9] = *(s16 *)(arg0 + 0x2E);
-            fn_80009974(lbl_801A8C14);
+            padSetConfig(lbl_801A8C14);
         }
         break;
     case 0x104:
@@ -897,7 +897,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
         if (menuAdjustValue((s16 *)(arg0 + 0x30), 0, 0xFF, 1)) {
             f32 t = *(s16 *)(arg0 + 0x30);
             *(f32 *)(lbl_801A8C14 + 0xC) = 0.017453292f * t;
-            fn_80009974(lbl_801A8C14);
+            padSetConfig(lbl_801A8C14);
         }
         break;
     case 0x105:
@@ -907,7 +907,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     case 6:
         if (menuAdjustValue((s16 *)(arg0 + 0x32), 0, 0xFF, 1)) {
             lbl_801A8C14[0x10] = *(s16 *)(arg0 + 0x32);
-            fn_80009974(lbl_801A8C14);
+            padSetConfig(lbl_801A8C14);
         }
         break;
     case 0x106:
@@ -916,7 +916,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     case 7:
         if (menuAdjustValue((s16 *)(arg0 + 0x34), 0, 0xFF, 1)) {
             lbl_801A8C14[0x11] = *(s16 *)(arg0 + 0x34);
-            fn_80009974(lbl_801A8C14);
+            padSetConfig(lbl_801A8C14);
         }
         break;
     case 0x107:
@@ -925,7 +925,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     case 8:
         if (menuAdjustValue((s16 *)(arg0 + 0x36), 0, 0xFF, 1)) {
             *(s8 *)(lbl_801A8C14 + 0x12) = *(s16 *)(arg0 + 0x36);
-            fn_80009974(lbl_801A8C14);
+            padSetConfig(lbl_801A8C14);
         }
         break;
     case 0x108:
@@ -934,7 +934,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     case 9:
         if (menuAdjustValue((s16 *)(arg0 + 0x38), 0, 0xFF, 1)) {
             *(s8 *)(lbl_801A8C14 + 0x13) = *(s16 *)(arg0 + 0x38);
-            fn_80009974(lbl_801A8C14);
+            padSetConfig(lbl_801A8C14);
         }
         break;
     case 0x109:
@@ -943,7 +943,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     case 10:
         if (menuAdjustValue((s16 *)(arg0 + 0x3A), 0, 0xFF, 1)) {
             *(s8 *)(lbl_801A8C14 + 0x14) = *(s16 *)(arg0 + 0x3A);
-            fn_80009974(lbl_801A8C14);
+            padSetConfig(lbl_801A8C14);
         }
         break;
     case 0x10A:
@@ -953,7 +953,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     case 11:
         if (menuAdjustValue((s16 *)(arg0 + 0x44), 0, 0xFF, 1)) {
             lbl_801A8C14[0x19] = *(s16 *)(arg0 + 0x44);
-            fn_80009974(lbl_801A8C14);
+            padSetConfig(lbl_801A8C14);
         }
         break;
     case 0x10B:
@@ -962,7 +962,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     case 12:
         if (menuAdjustValue((s16 *)(arg0 + 0x46), 0, 0xFF, 1)) {
             lbl_801A8C14[0x1A] = *(s16 *)(arg0 + 0x46);
-            fn_80009974(lbl_801A8C14);
+            padSetConfig(lbl_801A8C14);
         }
         break;
     case 0x10C:
@@ -971,7 +971,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     case 13:
         if (menuAdjustValue((s16 *)(arg0 + 0x48), 0, 0xFF, 1)) {
             lbl_801A8C14[0x1B] = *(s16 *)(arg0 + 0x48);
-            fn_80009974(lbl_801A8C14);
+            padSetConfig(lbl_801A8C14);
         }
         break;
     case 0x10D:
@@ -980,7 +980,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     case 14:
         if (menuAdjustValue((s16 *)(arg0 + 0x4A), 0, 0xFF, 1)) {
             lbl_801A8C14[0x1C] = *(s16 *)(arg0 + 0x4A);
-            fn_80009974(lbl_801A8C14);
+            padSetConfig(lbl_801A8C14);
         }
         break;
     case 0x10E:
@@ -990,7 +990,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     case 15:
         if (menuAdjustValue((s16 *)(arg0 + 0x4C), 0, 0xFF, 1)) {
             lbl_801A8C14[0x1D] = *(s16 *)(arg0 + 0x4C);
-            fn_80009974(lbl_801A8C14);
+            padSetConfig(lbl_801A8C14);
         }
         break;
     case 0x10F:
@@ -999,7 +999,7 @@ s32 fn_80038D50(u8 *arg0, u16 arg1) {
     case 0x1FF:
         dbgPrintf(&lbl_801FE06C);
         for (i = 0; i < 4; i++) {
-            fn_8000A130((char *)lbl_801A8C74 + (i << 6));
+            dbgPrintPad((char *)lbl_801A8C74 + (i << 6));
             p = lbl_801FB1DC + (u8)i * 0x44;
             e = p[0x18];
             a = p[0x1A];

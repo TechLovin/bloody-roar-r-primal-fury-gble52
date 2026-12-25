@@ -6,7 +6,7 @@ extern u32 HSD_Rand();
 #define F5A4(t, o) (*(t *)(a + (o)))
 
 void fn_800415A8(void *);
-void fn_80022688(s16 *);
+void cmdClear(s16 *);
 void fn_80041500(u8 *);
 extern f32 lbl_80200380;
 extern f32 lbl_80200384;
@@ -1101,28 +1101,28 @@ void fn_8001DFAC(void *arg0) {
 }
 
 s32 fn_8001E030(u8 *p) {
-    extern void fn_80022688(void *);
+    extern void cmdClear(void *);
     extern void fn_80041500(void *);
     s16 t;
     if (*(u32 *)(p + 0x500) & 0x100000) {
         *(u32 *)(p + 0x134) |= 0x100;
     }
     if ((*(u32 *)(p + 0x124) & 0x800) && (*(u32 *)(p + 0x500) & 0x10)) {
-        t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; fn_80041500(p); fn_80022688(p); return t + 0x90;
+        t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; fn_80041500(p); cmdClear(p); return t + 0x90;
     }
     if (*(u32 *)(p + 0x120) & 0x800) {
         if (*(u32 *)(p + 0x500) & 4) {
-            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; fn_80041500(p); fn_80022688(p); return t + 0x90;
+            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; fn_80041500(p); cmdClear(p); return t + 0x90;
         }
         if (*(u32 *)(p + 0x500) & 8) {
-            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; fn_80041500(p); fn_80022688(p); return t + 0x90;
+            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; fn_80041500(p); cmdClear(p); return t + 0x90;
         }
     } else if (*(u32 *)(p + 0x120) & 0x10) {
         if (*(u32 *)(p + 0x500) & 2) {
-            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; fn_80041500(p); fn_80022688(p); return t + 0x90;
+            t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; fn_80041500(p); cmdClear(p); return t + 0x90;
         }
     } else if (*(u32 *)(p + 0x500) & 1) {
-        t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; fn_80041500(p); fn_80022688(p); return t + 0x90;
+        t = *(s16 *)(p + 0x504); *(s16 *)(p + 0x504) = -1; fn_80041500(p); cmdClear(p); return t + 0x90;
     }
     *(u32 *)(p + 0x134) &= ~0x100;
     return -1;

@@ -1711,7 +1711,7 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
     extern f32 lbl_80200424;
     extern void strcat(u8 *, char *);
     extern int sprintf(char *, char *, ...);
-    extern void fn_800B1894(s32 *, s32, s32);
+    extern void padAdjustWrapH(s32 *, s32, s32);
     char *f;
     EditState *s;
     s32 sel;
@@ -1813,7 +1813,7 @@ void fn_8002A130(s32 *arg0, u32 mask, u32 op, u32 *arg3) {
                     sel -= 32;
                 }
             } else {
-                fn_800B1894(&sel, 1, 32);
+                padAdjustWrapH(&sel, 1, 32);
             }
             if (lbl_801A8C34[10] & 0x100) {
                 mask ^= 1 << sel;

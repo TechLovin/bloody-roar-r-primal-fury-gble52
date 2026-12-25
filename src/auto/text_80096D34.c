@@ -40,7 +40,7 @@ static inline Node98 *Node98_GetNext(Node98 *node) {
 /* debug report, compiled out in this build: only the arguments are evaluated */
 #define MODEL_REPORT (void)
 
-void fn_800B7A10(f32 *out, f32 *in);
+void rotToAxis(f32 *out, f32 *in);
 typedef union { u8 u8; u16 u16; u32 u32; f32 f32; } GXWGPipeF;
 extern volatile GXWGPipeF GXWGFifoF : 0xCC008000;
 
@@ -220,19 +220,19 @@ void dbgSetColor(u8 a, u8 b, u8 c, u8 d);
 void dbgSetCharSize(f32 a, f32 b);
 s32 dbgPrintf(const char *fmt, ...);
 s32 dbgPrintfColor(s32 arg0, const char *fmt, ...);
-u8 *fn_80009974(u8 *arg0);
-u8 *fn_80009974(u8 *arg0);
+u8 *padSetConfig(u8 *arg0);
+u8 *padSetConfig(u8 *arg0);
 void padUpdate(void);
-void fn_8000AC94(s32 arg0);
-void fn_8000AD30(void);
-s32 fn_8000AD80(void *arg);
+void pauseInit(s32 arg0);
+void pauseExit(void);
+s32 pauseUpdate(void *arg);
 void sysCheckReset(void);
 extern void OSFreeToHeap(void *, void *);
 extern void heapFree(void *, s32);
 s32 assetFreeByFlags(u32 arg0, u32 arg1);
 void *assetLoad(s32 arg0, s32 flags);
 s32 fn_800101EC(u32 **arg0);
-void fn_800105A8(void);
+void modelFreeAll(void);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 extern void *HSD_JObjGetDObj(void);
 void PSMTXIdentity(void *);
@@ -243,7 +243,7 @@ void fn_8002306C(u8 *arg0);
 void fn_80023140(u8 *arg0);
 extern void *movieStart(s32, s32);
 extern void fn_8002FBC8(void);
-extern void *fn_8003CE54(s32, s32, s32, s32, s32, s32, s32);
+extern void *chrCreate(s32, s32, s32, s32, s32, s32, s32);
 extern void fn_8002FBC8();
 extern u8 lbl_801A8C74[];
 void fn_80025EE4(void);
@@ -262,14 +262,14 @@ extern void textPutColor(u32);
 extern void textPutStringPtr(u32);
 s32 sprintf(char *s, const char *fmt, ...);
 void fn_8002FBC8(void);
-extern void fn_800B1A68(s16, u16);
-extern void fn_800B1B6C(u32, f32, f32, f32);
+extern void fadeStart(s16, u16);
+extern void fadeFromTo(u32, f32, f32, f32);
 s32 fn_80037284(s32 arg0);
 s32 fn_80038A74(s32 arg0);
 void textPutColor(u32);
 void textPutSize(u8, u8);
 void textPutPos(s16, s16);
-void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void HSD_CObjSetEyePosition(s32, f32 *);
 extern u32 OSGetTick();
 void mcStartLoad(s32);
@@ -762,7 +762,7 @@ static inline u32 **getLightAnims(E97E40 *desc) {
 s32 fn_80097E40(s32 arg0, s32 arg1, u32 arg2) {
     extern void fn_800B34CC(void);
     extern void fn_800B1104(void);
-    extern void fn_800B1108(void);
+    extern void gobjAnimAll(void);
     extern s32 fn_800B36B4(void *);
     extern f32 lbl_80200FA8;
     s32 w;
@@ -812,7 +812,7 @@ s32 fn_80097E40(s32 arg0, s32 arg1, u32 arg2) {
                 HSD_LObjAddAnimAll((void *)obj, (s32)getLightAnims(desc)[no - 1]);
             }
             HSD_LObjReqAnimAll((void *)obj, lbl_80200FA8);
-            HSD_GObj_SetupProc((void *)w, fn_800B1108, 0);
+            HSD_GObj_SetupProc((void *)w, gobjAnimAll, 0);
         } else {
             HSD_LObjAddAnimAll((void *)obj, 0);
             HSD_LObjReqAnimAll((void *)obj, lbl_80200FA8);
@@ -1016,10 +1016,10 @@ void fn_80098BCC(s32 arg0, s32 arg1, u32 arg2) {
 }
 
 void fn_80098D20(u8 *arg0, Out98 *arg1) {
-    extern void fn_800B116C(void);
-    extern u32 fn_800B1188(s32);
-    extern void *fn_800B11CC(u32, u32, s32);
-    extern void fn_800B12B8(u32, s32);
+    extern void jobjCountReset(void);
+    extern u32 jobjCountGet(s32);
+    extern void *jobjFindNth(u32, u32, s32);
+    extern void jobjCountTree(u32, s32);
     extern Node98 **OSAllocFromHeap(s32, s32);
     extern Node98 *HSD_JObjGetDObj(void *);
     extern void DCInvalidateRange(void *, s32);
@@ -1040,15 +1040,15 @@ void fn_80098D20(u8 *arg0, Out98 *arg1) {
         jobj = *(u32 *)(arg0 + 0x28);
     }
     if (jobj != 0) {
-        fn_800B116C();
-        fn_800B12B8(jobj, 0xFF);
-        n = fn_800B1188(0);
-        arg1->count = fn_800B1188(1);
+        jobjCountReset();
+        jobjCountTree(jobj, 0xFF);
+        n = jobjCountGet(0);
+        arg1->count = jobjCountGet(1);
         arg1->arr = OSAllocFromHeap(__OSCurrHeap, arg1->count * 4);
         DCInvalidateRange(arg1->arr, arg1->count * 4);
         for (cnt = i = 0; i < n; i++) {
-            fn_800B116C();
-            for (p = HSD_JObjGetDObj(fn_800B11CC(jobj, i, 0)); p != 0; p = Node98_GetNext(p)) {
+            jobjCountReset();
+            for (p = HSD_JObjGetDObj(jobjFindNth(jobj, i, 0)); p != 0; p = Node98_GetNext(p)) {
                 if (cnt >= arg1->count) {
                     /* GUESS: a report that the list is full; without one, blt + b becomes a single bge */
                     MODEL_REPORT(i);
@@ -1092,7 +1092,7 @@ s32 fn_80098E58(s32 *arg0, u32 arg1) {
     extern void spriteCurSetUV(f32 (*)[2]);
     extern void fn_800AB7C4(GridVtx *, GridVtx *, s32, s32, s8, s32);
     extern void fn_800AB8D0(GridVtx *, u32 *, u16, u8, u16);
-    extern void fn_800ABDBC(u16, GridVtx *, f32 *, s32, u32, s32, void *, u16, f32);
+    extern void primAddSprite(u16, GridVtx *, f32 *, s32, u32, s32, void *, u16, f32);
     extern void fn_800AC820(void *, s32, void *, void *, void *, u16, u32, s32, u16);
     extern void fn_800AEDB8(void *, void *, f32);
     extern void fn_800AF0DC(s32, void *, GridVtx *, GridVtx *, u32, u32);
@@ -1140,29 +1140,29 @@ s32 fn_80098E58(s32 *arg0, u32 arg1) {
             GridVtx pos = t->spritePos;
             f32 size[2] = { 32.0f, 32.0f };
             SpriteUV98E58 uv = t->spriteUV;
-            fn_800ABDBC(1, &pos, size, -0x40, 0x10000000, lbl_801FF6D0 << 8, NULL, 0x636, 0.0f);
+            primAddSprite(1, &pos, size, -0x40, 0x10000000, lbl_801FF6D0 << 8, NULL, 0x636, 0.0f);
             uv.st[0][1] += lbl_801FF6CC;
             uv.st[1][1] += lbl_801FF6CC;
             uv.st[2][1] += lbl_801FF6CC;
             uv.st[3][1] += lbl_801FF6CC;
-            fn_800ABDBC(0x71, &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x10000, &uv, 0x236, 0.0f);
+            primAddSprite(0x71, &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x10000, &uv, 0x236, 0.0f);
             uv.st[0][0] += lbl_801FF6CC;
             uv.st[1][0] += lbl_801FF6CC;
             uv.st[2][0] += lbl_801FF6CC;
             uv.st[3][0] += lbl_801FF6CC;
             pos.x = 64.0f;
-            fn_800ABDBC(0x31, &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x20000, &uv, 0x236, 0.0f);
+            primAddSprite(0x31, &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x20000, &uv, 0x236, 0.0f);
             pos.x = -64.0f;
-            fn_800ABDBC(9, &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(lbl_801FF6C8 * 8 % 360));
+            primAddSprite(9, &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(lbl_801FF6C8 * 8 % 360));
             pos.z += 64.0f;
-            fn_800ABDBC(9, &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(lbl_801FF6C8 * 8 % 360));
+            primAddSprite(9, &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(lbl_801FF6C8 * 8 % 360));
             pos.z += 64.0f;
-            fn_800ABDBC(9, &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(lbl_801FF6C8 * 8 % 360));
+            primAddSprite(9, &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(lbl_801FF6C8 * 8 % 360));
             pos.z += 64.0f;
-            fn_800ABDBC(9, &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(lbl_801FF6C8 * 8 % 360));
+            primAddSprite(9, &pos, size, -0xC0, 0x4000, 0, NULL, 0x236, (f32)(lbl_801FF6C8 * 8 % 360));
             pos.z = 0.0f;
             pos.x = 128.0f;
-            fn_800ABDBC(0x29, &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x50000, NULL, 0x236, (f32)(lbl_801FF6C8 * 8 % 360));
+            primAddSprite(0x29, &pos, size, -0xC0, 0x9010, (lbl_801FF6D0 << 8) | 0x50000, NULL, 0x236, (f32)(lbl_801FF6C8 * 8 % 360));
         }
         if (lbl_801AA1F8[0] == 0) {
             lbl_801FF6CC += 0.01f;
@@ -1422,11 +1422,11 @@ s32 fn_80099AF8(Work99AF8 *arg0, u32 arg1) {
     extern void fn_800AC820(void *, s32, void *, void *, void *, u16, u32, s32, u16);
     extern void fn_800AD040(f32 *, u32 *, f32 *, u8, u32, s32, u16, f32, f32);
     extern void fn_800AEDB8(void *, void *, f32);
-    extern void fn_800B0850(f32 *);
-    extern void fn_800B0A8C(void *, void *);
-    extern void fn_800B0C64(f32 *, void *, f32 *);
-    extern s32 fn_800B10FC(JObj99AF8 *);
-    extern void fn_800B78F8(f32 *, f32 *);
+    extern void vec4Zero(f32 *);
+    extern void mtxGetTrans(void *, void *);
+    extern void mtxMultVecSR(f32 *, void *, f32 *);
+    extern s32 jobjGetMtx(JObj99AF8 *);
+    extern void axisToRot(f32 *, f32 *);
     extern void fn_800BB1A8(Model99AF8 *, Player99AF8 *);
     extern Strip98E58 lbl_8017A0AC;
     extern char lbl_80195B84[], lbl_80195B90[];
@@ -1514,15 +1514,15 @@ s32 fn_80099AF8(Work99AF8 *arg0, u32 arg1) {
             void *handMtx;
             if ((jobj = joints[arg0->joint].jobj) != NULL) {
                 Bone99AF8 *bones = model->bones;
-                void *mtx = (void *)fn_800B10FC(jobj);
+                void *mtx = (void *)jobjGetMtx(jobj);
                 void *unk78 = jobj->unk78;
                 dbgSetPos(0x10, 0xF0, 0);
-                fn_800B10FC(JObj_GetChild(jobj));
+                jobjGetMtx(JObj_GetChild(jobj));
                 if (unk78 != NULL && bones[arg0->joint].unk50 != NULL) {
                     fn_800AEDB8(NULL, mtx, 1.0f);
                     if (lbl_801A8C34[10] & 0x10) {
-                        fn_800B0850(bones[arg0->joint].unk24);
-                        fn_800B0850(bones[arg0->joint].unk34);
+                        vec4Zero(bones[arg0->joint].unk24);
+                        vec4Zero(bones[arg0->joint].unk34);
                     }
                     if (lbl_801FF6E0 & 1) {
                         s32 i;
@@ -1542,7 +1542,7 @@ s32 fn_80099AF8(Work99AF8 *arg0, u32 arg1) {
                             }
                             for (i = 3; i < 21; i++) {
                                 if (getJointObj(joints, i) != NULL) {
-                                    fn_800B0A8C((void *)fn_800B10FC(getJointObj(joints, i)), &pos);
+                                    mtxGetTrans((void *)jobjGetMtx(getJointObj(joints, i)), &pos);
                                     fn_800AD040(&pos.x, colors, NULL, 0x10, 0, 0, 0x226, 3.2f, angle);
                                 }
                             }
@@ -1565,13 +1565,13 @@ s32 fn_80099AF8(Work99AF8 *arg0, u32 arg1) {
                         }
                         for (i = 3; i < 21; i++) {
                             if (getJointObj(joints, i) != NULL) {
-                                fn_800B0A8C((void *)fn_800B10FC(getJointObj(joints, i)), &pos);
+                                mtxGetTrans((void *)jobjGetMtx(getJointObj(joints, i)), &pos);
                                 fn_800AD040(&pos.x, colors, size, 0x10, 0x10000000, 0, 0x616, 3.2f, angle);
                             }
                         }
                         if (arg0->unk10->unk108 != NULL && arg0->unk10->unk108->count != 0) {
                             Joint99AF8 *other = arg0->unk10->unk108->joints;
-                            if (other != NULL && other[arg0->joint].jobj != NULL && (void *)fn_800B10FC(other[arg0->joint].jobj) != NULL) {
+                            if (other != NULL && other[arg0->joint].jobj != NULL && (void *)jobjGetMtx(other[arg0->joint].jobj) != NULL) {
                                 colors[0] = lbl_801FEBD9 | 0xFFFF0000;
                                 angle = 0.0f;
                                 for (i = 0; i < 17; i++) {
@@ -1588,7 +1588,7 @@ s32 fn_80099AF8(Work99AF8 *arg0, u32 arg1) {
                                 }
                                 for (i = 3; i < 21; i++) {
                                     if (getJointObj(other, i) != NULL) {
-                                        fn_800B0A8C((void *)fn_800B10FC(getJointObj(other, i)), &pos);
+                                        mtxGetTrans((void *)jobjGetMtx(getJointObj(other, i)), &pos);
                                         fn_800AD040(&pos.x, colors, size, 0x10, 0x20000000, 0, 0x626, 3.2f, angle);
                                     }
                                 }
@@ -1620,23 +1620,23 @@ s32 fn_80099AF8(Work99AF8 *arg0, u32 arg1) {
                     scale[1] = 0.5f;
                     fn_800AB444(1);
                     if ((leftHand = getJointObj(joints, 10)) != NULL) {
-                        handMtx = (void *)fn_800B10FC(leftHand);
+                        handMtx = (void *)jobjGetMtx(leftHand);
                         setVec3(rot, 1.0f, 0.0f, 0.0f);
-                        fn_800B0C64(rot, handMtx, rot);
-                        fn_800B78F8(rot, rot);
+                        mtxMultVecSR(rot, handMtx, rot);
+                        axisToRot(rot, rot);
                         degrees = lbl_801FF6DC * 8 % 360;
                         rot[3] = (f32)degrees;
-                        fn_800B0A8C(handMtx, centre);
+                        mtxGetTrans(handMtx, centre);
                         fn_800AC820(&strip, -1, scale, rot, centre, 10, 0x10000000, 0, 0x716);
                     }
                     if ((rightHand = getJointObj(joints, 14)) != NULL) {
-                        handMtx = (void *)fn_800B10FC(rightHand);
+                        handMtx = (void *)jobjGetMtx(rightHand);
                         setVec3(rot, 1.0f, 0.0f, 0.0f);
-                        fn_800B0C64(rot, handMtx, rot);
-                        fn_800B78F8(rot, rot);
+                        mtxMultVecSR(rot, handMtx, rot);
+                        axisToRot(rot, rot);
                         degrees = lbl_801FF6DC * 8 % 360;
                         rot[3] = (f32)degrees;
-                        fn_800B0A8C(handMtx, centre);
+                        mtxGetTrans(handMtx, centre);
                         fn_800AC820(&strip, -1, scale, rot, centre, 10, 0x10000000, 0, 0x716);
                     }
                     fn_800AB470(-2);
@@ -1750,14 +1750,14 @@ s32 fn_80099AF8(Work99AF8 *arg0, u32 arg1) {
 }
 
 extern f32 lbl_80200FA8, lbl_802010DC, lbl_80201074, lbl_80201018, lbl_802010D4, lbl_80201080, lbl_802010E0, lbl_802010E4, lbl_802010E8;
-void fn_800B1A68(s16, u16);
-void fn_800B1ACC(s16);
-void fn_800B1AE0(u32, f32, f32);
-void fn_800B1B6C(u32, f32, f32, f32);
-void fn_800B1C04(s8);
-void fn_800B1C2C(s32);
-u8 fn_800B1C88(void);
-u16 fn_800B1CA4(void);
+void fadeStart(s16, u16);
+void fadeSetHold(s16);
+void fadeTo(u32, f32, f32);
+void fadeFromTo(u32, f32, f32, f32);
+void fadeSetLayer(s8);
+void fadeFlagsOr(s32);
+u8 fadeGetDone(void);
+u16 fadeGetHold(void);
 s32 fn_8009A770(s32 *p, u32 arg1) {
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -1778,51 +1778,51 @@ s32 fn_8009A770(s32 *p, u32 arg1) {
             default:
                 p[1] = 0;
             case 0: case 1:
-                fn_800B1A68(0, 0x1438);
-                fn_800B1B6C(1, lbl_802010DC, lbl_80200FA8, lbl_80200FA8);
-                fn_800B1B6C(2, lbl_80201074, lbl_80200FA8, lbl_80200FA8);
+                fadeStart(0, 0x1438);
+                fadeFromTo(1, lbl_802010DC, lbl_80200FA8, lbl_80200FA8);
+                fadeFromTo(2, lbl_80201074, lbl_80200FA8, lbl_80200FA8);
                 break;
             case 2: case 3:
-                fn_800B1A68(0, 0x1438);
-                fn_800B1B6C(1, lbl_80201018, lbl_80200FA8, lbl_80200FA8);
-                fn_800B1B6C(2, lbl_80201074, lbl_80200FA8, lbl_80200FA8);
+                fadeStart(0, 0x1438);
+                fadeFromTo(1, lbl_80201018, lbl_80200FA8, lbl_80200FA8);
+                fadeFromTo(2, lbl_80201074, lbl_80200FA8, lbl_80200FA8);
                 break;
             case 4: case 5:
-                fn_800B1A68(0, 0x14B8);
-                fn_800B1B6C(1, lbl_802010DC, lbl_80200FA8, lbl_80200FA8);
-                fn_800B1B6C(2, lbl_80201074, lbl_80200FA8, lbl_80200FA8);
+                fadeStart(0, 0x14B8);
+                fadeFromTo(1, lbl_802010DC, lbl_80200FA8, lbl_80200FA8);
+                fadeFromTo(2, lbl_80201074, lbl_80200FA8, lbl_80200FA8);
                 break;
             case 6: case 7:
-                fn_800B1A68(0, 0x1428);
-                fn_800B1B6C(1, lbl_802010DC, lbl_80200FA8, lbl_80200FA8);
+                fadeStart(0, 0x1428);
+                fadeFromTo(1, lbl_802010DC, lbl_80200FA8, lbl_80200FA8);
                 break;
             case 8: case 9:
-                fn_800B1A68(0, 0x1428);
-                fn_800B1B6C(1, lbl_80201018, lbl_80200FA8, lbl_80200FA8);
+                fadeStart(0, 0x1428);
+                fadeFromTo(1, lbl_80201018, lbl_80200FA8, lbl_80200FA8);
                 break;
             case 10: case 11:
-                fn_800B1A68(0, 0x14A8);
-                fn_800B1B6C(1, lbl_802010DC, lbl_80200FA8, lbl_80200FA8);
+                fadeStart(0, 0x14A8);
+                fadeFromTo(1, lbl_802010DC, lbl_80200FA8, lbl_80200FA8);
                 break;
             }
-            fn_800B1B6C(0, lbl_80200FA8, lbl_802010DC, lbl_802010D4);
-            fn_800B1B6C(3, lbl_80201080, lbl_802010E0, lbl_802010E4);
-            fn_800B1C04(2);
-            fn_800B1ACC(0x78);
+            fadeFromTo(0, lbl_80200FA8, lbl_802010DC, lbl_802010D4);
+            fadeFromTo(3, lbl_80201080, lbl_802010E0, lbl_802010E4);
+            fadeSetLayer(2);
+            fadeSetHold(0x78);
         }
-        if (fn_800B1C88() & 8) {
-            if (!(fn_800B1C88() & 1)) {
+        if (fadeGetDone() & 8) {
+            if (!(fadeGetDone() & 1)) {
                 switch (p[1]) {
                 case 0: case 2: case 4: case 6: case 8: case 10:
-                    fn_800B1AE0(3, lbl_802010E8, lbl_802010E4);
+                    fadeTo(3, lbl_802010E8, lbl_802010E4);
                     break;
                 case 1: case 3: case 5: case 7: case 9:
                     break;
                 }
-            } else if (fn_800B1CA4() <= 0x3C) {
-                fn_800B1AE0(3, lbl_80201080, lbl_802010D4);
-                fn_800B1AE0(0, lbl_80200FA8, lbl_802010D4);
-                fn_800B1C2C(0x800);
+            } else if (fadeGetHold() <= 0x3C) {
+                fadeTo(3, lbl_80201080, lbl_802010D4);
+                fadeTo(0, lbl_80200FA8, lbl_802010D4);
+                fadeFlagsOr(0x800);
             }
         }
         break;
@@ -1918,15 +1918,15 @@ typedef struct GSt9ACAC { u8 pad0[0x664]; Camera9ACAC *camera; Player9ACAC *play
 
 /* One frame of the joint editor; returns whether it is open. */
 static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s32 *joint, s32 *kind, s32 *flags, f32 *val) {
-    extern void fn_800B19FC(void *, s32, s32);
+    extern void padToggleFlagOnPress(void *, s32, s32);
     extern void fn_800B20B0(void *, s32);
-    extern s32 fn_800B10FC();
-    extern void fn_800B0A8C(void *, void *);
+    extern s32 jobjGetMtx();
+    extern void mtxGetTrans(void *, void *);
     extern void fn_800B2094(void *, void *);
-    extern void fn_800B178C(void *, s32, s32);
-    extern void fn_800B78F8(void *, void *);
-    extern void fn_800B1894(void *, s32, s32);
-    extern void fn_800B1918(void *, f32, f32);
+    extern void padAdjustWrapV(void *, s32, s32);
+    extern void axisToRot(void *, void *);
+    extern void padAdjustWrapH(void *, s32, s32);
+    extern void padAdjustClampHF(void *, f32, f32);
     extern void fn_800B1A2C(void *);
     GSt9ACAC *gst;
     Joint9ACAC *e;
@@ -1935,7 +1935,7 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s3
     f32 pos[3];
 
     if (lbl_801A8C34[9] & 0x10) {
-        fn_800B19FC(m->pad14, 0x200, 1);
+        padToggleFlagOnPress(m->pad14, 0x200, 1);
     }
     open = *(u32 *)m->pad14 & 1;
     if (open == 0) {
@@ -1960,20 +1960,20 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s3
                 }
                 fn_800B20B0(((GSt9ACAC *)&lbl_801AAFF8)->camera->cobj, 1);
                 if (!(*(u32 *)m->pad70 & 1) && e->jobj != NULL) {
-                    fn_800B0A8C((void *)fn_800B10FC(e->jobj), pos);
+                    mtxGetTrans((void *)jobjGetMtx(e->jobj), pos);
                     fn_800B2094(((GSt9ACAC *)&lbl_801AAFF8)->camera->cobj, pos);
                 }
             }
         }
         if ((*model)->count != 0) {
-            fn_800B178C(&m->f10, 1, 7);
+            padAdjustWrapV(&m->f10, 1, 7);
             if (e->jobj != NULL) {
-                m->f84 = (void *)fn_800B10FC(e->jobj);
+                m->f84 = (void *)jobjGetMtx(e->jobj);
             }
             switch (*kind) {
             case 0:
                 if (!(lbl_801A8C34[9] & 0x10)) {
-                    fn_800B78F8(val, e->rot);
+                    axisToRot(val, e->rot);
                 } else {
                     val[0] = e->rot[0];
                     val[1] = e->rot[1];
@@ -1997,14 +1997,14 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s3
             k = *kind;
             switch (m->f10) {
             case 0:
-                fn_800B1894(player, 1, 2);
+                padAdjustWrapH(player, 1, 2);
                 m->f8 = *player * 0x140 + 0x10;
                 break;
             case 1:
-                fn_800B1894(joint, 1, (*model)->count);
+                padAdjustWrapH(joint, 1, (*model)->count);
                 break;
             case 2:
-                fn_800B1894(kind, 1, 3);
+                padAdjustWrapH(kind, 1, 3);
                 break;
             case 3:
             case 4:
@@ -2012,10 +2012,10 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s3
             case 6:
                 switch (k) {
                 case 0:
-                    fn_800B1918(&m->f74[m->f10 - 3], lbl_80201080, lbl_80200FA8);
+                    padAdjustClampHF(&m->f74[m->f10 - 3], lbl_80201080, lbl_80200FA8);
                     break;
                 default:
-                    fn_800B1918(&m->f74[m->f10 - 3], lbl_80200FB8, lbl_80200FA8);
+                    padAdjustClampHF(&m->f74[m->f10 - 3], lbl_80200FB8, lbl_80200FA8);
                     break;
                 }
                 break;
@@ -2023,7 +2023,7 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s3
             switch (k) {
             case 0:
                 if (!(lbl_801A8C34[9] & 0x10)) {
-                    fn_800B7A10(e->rot, val);
+                    rotToAxis(e->rot, val);
                 } else {
                     e->rot[0] = val[0];
                     e->rot[1] = val[1];
@@ -2507,15 +2507,15 @@ static inline void CardMenu_CloseChan(s32 chan) {
 }
 
 static inline void CardMenu_SelectMode(CardMenu *m) {
-    extern s32 fn_800B178C(s32 *, s32, s32);
-    extern s32 fn_800B1894(s32 *, s32, s32);
+    extern s32 padAdjustWrapV(s32 *, s32, s32);
+    extern s32 padAdjustWrapH(s32 *, s32, s32);
     s32 chan = m->chan;
 
-    if (fn_800B1894(&m->chan, 1, 2) != 0) {
+    if (padAdjustWrapH(&m->chan, 1, 2) != 0) {
         CardMenu_CloseChan(chan);
         m->mode = 0;
     } else {
-        fn_800B178C(&m->mode, 1, 3);
+        padAdjustWrapV(&m->mode, 1, 3);
     }
 }
 
@@ -2524,11 +2524,11 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
     extern CardStat98 *lbl_801FF6E8;
     extern void *lbl_801FF6EC;
     extern void fn_800B16DC(void *, void *, s32, s32);
-    extern s32 fn_800B178C(s32 *, s32, s32);
-    extern s32 fn_800B1810(s32 *, s32, s32);
-    extern s32 fn_800B1894(s32 *, s32, s32);
-    extern s32 fn_800B199C(u32 *, u32, u32);
-    extern s32 fn_800B19CC(u32 *, u32, u32);
+    extern s32 padAdjustWrapV(s32 *, s32, s32);
+    extern s32 padAdjustClampH(s32 *, s32, s32);
+    extern s32 padAdjustWrapH(s32 *, s32, s32);
+    extern s32 padSetFlagOnPress(u32 *, u32, u32);
+    extern s32 padClearFlagOnPress(u32 *, u32, u32);
     extern void fn_800B1A2C(void *);
     extern s32 fn_800BBF08(char *, void **, s32 *);
     extern s32 fn_800BC0C0(void *, void *, u32, s32);
@@ -2584,10 +2584,10 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
         break;
     case 1:
         if (mcCheckRemoved(m->chan) != 0) {
-            fn_800B1894(&m->chan, 1, 2);
+            padAdjustWrapH(&m->chan, 1, 2);
             mcProbeFailed(m->chan);
         } else if (mcIsUnmounted(m->chan) != 0) {
-            if (fn_800B1894(&m->chan, 1, 2) == 0) {
+            if (padAdjustWrapH(&m->chan, 1, 2) == 0) {
                 n = mcMountMsg(m->chan);
                 if (n == 0) {
                     mcCheckMsg(m->chan);
@@ -2616,24 +2616,24 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
                         m->timer = 60;
                     }
                 } else {
-                    fn_800B1894(&m->sel, 1, 2);
-                    if (fn_800B199C(&m->flags, 0x100, 2) != 0) {
+                    padAdjustWrapH(&m->sel, 1, 2);
+                    if (padSetFlagOnPress(&m->flags, 0x100, 2) != 0) {
                         if (m->sel != 0) {
                             m->timer = 60;
                         } else {
                             m->flags &= ~3;
                         }
                     } else {
-                        fn_800B19CC(&m->flags, 0x200, 1);
+                        padClearFlagOnPress(&m->flags, 0x200, 1);
                     }
                 }
             } else {
                 chan = m->chan;
-                if (fn_800B1894(&m->chan, 1, 2) != 0) {
+                if (padAdjustWrapH(&m->chan, 1, 2) != 0) {
                     CardMenu_CloseChan(chan);
                     m->mode = 0;
                 }
-                if (fn_800B199C(&m->flags, 0x100, 1) != 0) {
+                if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
                     m->result = 0;
                     m->sel = 0;
                     m->flags &= ~2;
@@ -2686,21 +2686,21 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
                         m->step++;
                         break;
                     case 2:
-                        fn_800B1810(&m->scrollY, -4, 0);
-                        fn_800B178C(&m->sel, 1, m->count);
-                        if (fn_800B199C(&m->flags, 0x100, 1) != 0) {
+                        padAdjustClampH(&m->scrollY, -4, 0);
+                        padAdjustWrapV(&m->sel, 1, m->count);
+                        if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
                             m->step++;
-                        } else if (fn_800B19CC(&m->flags, 0x200, 1) != 0) {
+                        } else if (padClearFlagOnPress(&m->flags, 0x200, 1) != 0) {
                             heapFree(lbl_801A8760, (s32)lbl_801FF6E8);
                             lbl_801FF6E8 = NULL;
                         }
                         break;
                     case 3:
-                        fn_800B178C(&m->op, 1, 5);
-                        if (fn_800B199C(&m->flags, 0x100, 1) != 0) {
+                        padAdjustWrapV(&m->op, 1, 5);
+                        if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
                             m->confirm = 0;
                             m->step++;
-                        } else if (fn_800B19CC(&m->flags, 0x200, 2) != 0) {
+                        } else if (padClearFlagOnPress(&m->flags, 0x200, 2) != 0) {
                             m->step--;
                         }
                         break;
@@ -2708,7 +2708,7 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
                         if (m->flags & 2) {
                             if (m->result != 0) {
                                 if (m->op > 2 && m->result == 1) {
-                                    if (fn_800B19CC(&m->flags, 0x300, 2) != 0) {
+                                    if (padClearFlagOnPress(&m->flags, 0x300, 2) != 0) {
                                         heapFree(lbl_801A8760, (s32)lbl_801FF6EC);
                                         lbl_801FF6EC = NULL;
                                         m->result = 0;
@@ -2815,15 +2815,15 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
                                 }
                             }
                         } else {
-                            fn_800B1894(&m->confirm, 1, 2);
-                            if (fn_800B199C(&m->flags, 0x100, 2) != 0) {
+                            padAdjustWrapH(&m->confirm, 1, 2);
+                            if (padSetFlagOnPress(&m->flags, 0x100, 2) != 0) {
                                 if (m->confirm != 0) {
                                     m->timer = 60;
                                 } else {
                                     m->flags &= ~2;
                                     m->step--;
                                 }
-                            } else if (fn_800B19CC(&m->flags, 0x200, 2) != 0) {
+                            } else if (padClearFlagOnPress(&m->flags, 0x200, 2) != 0) {
                                 m->step--;
                             }
                         }
@@ -2890,7 +2890,7 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
                             }
                         } else {
                             if (lbl_801A8C34[9] & 0x400) {
-                                fn_800B1810(&m->blocks, 1, 0x20);
+                                padAdjustClampH(&m->blocks, 1, 0x20);
                             } else if (lbl_801A8C34[9] & 0x800) {
                                 n = m->count & 3;
                                 m->count &= 0xFC;
@@ -2912,16 +2912,16 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
                                     m->count -= 0x30;
                                 }
                             } else {
-                                fn_800B1894(&m->sel, 1, 2);
+                                padAdjustWrapH(&m->sel, 1, 2);
                             }
-                            if (fn_800B199C(&m->flags, 0x100, 2) != 0) {
+                            if (padSetFlagOnPress(&m->flags, 0x100, 2) != 0) {
                                 if (m->sel != 0 && m->freeFiles != 0 && m->freeBytes >= (m->blocks + 1) * 0x2000) {
                                     m->timer = 60;
                                 } else {
                                     m->flags &= ~3;
                                 }
                             } else {
-                                fn_800B19CC(&m->flags, 0x200, 1);
+                                padClearFlagOnPress(&m->flags, 0x200, 1);
                             }
                         }
                     } else {
@@ -2943,22 +2943,22 @@ s32 fn_8009BFA0(CardMenu *m, u32 arg1) {
                             m->timer = 60;
                         }
                     } else {
-                        fn_800B1894(&m->sel, 1, 2);
-                        if (fn_800B199C(&m->flags, 0x100, 2) != 0) {
+                        padAdjustWrapH(&m->sel, 1, 2);
+                        if (padSetFlagOnPress(&m->flags, 0x100, 2) != 0) {
                             if (m->sel != 0) {
                                 m->timer = 60;
                             } else {
                                 m->flags &= ~3;
                             }
                         } else {
-                            fn_800B19CC(&m->flags, 0x200, 1);
+                            padClearFlagOnPress(&m->flags, 0x200, 1);
                         }
                     }
                     break;
                 }
             } else {
                 CardMenu_SelectMode(m);
-                if (fn_800B199C(&m->flags, 0x100, 1) != 0) {
+                if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
                     OSTicksToCalendarTime(OSGetTime(), &td);
                     sprintf(sNewFileName, b + 0xCBF8, td.year, td.mon + 1, td.mday, td.hour, td.min, td.sec);
                     m->result = 0;
@@ -3199,8 +3199,8 @@ s32 fn_8009E38C(u32 *arg0) {
     extern char lbl_801FEC54;
     extern s32 lbl_801FF698;
     extern void fn_8009EB24(void);
-    extern void fn_800B1894(u32 *, s32, s32);
-    extern s32 fn_800B19CC(u32 *, s32, s32);
+    extern void padAdjustWrapH(u32 *, s32, s32);
+    extern s32 padClearFlagOnPress(u32 *, s32, s32);
     extern void frameInit(s32);
     extern void frameLoopBegin(void);
     extern void frameLoopEnd(void);
@@ -3209,14 +3209,14 @@ s32 fn_8009E38C(u32 *arg0) {
     extern void taskRunAll(void);
     extern void taskRunLists(s32, s32);
     extern void padUpdate(void);
-    extern void fn_8000AC94(s32);
-    extern void fn_8000AD30(void);
+    extern void pauseInit(s32);
+    extern void pauseExit(void);
     extern void assetFreeByFlags(s32, s32);
-    extern void fn_800105A8(void);
-    extern void fn_800A3C58(s32, s32);
+    extern void modelFreeAll(void);
+    extern void drawInit(s32, s32);
     extern void drawExit(void);
     extern void fn_800A5C18(void);
-    extern void fn_800B1598(u8);
+    extern void gobjFreeList(u8);
     extern void fn_800B3764(void);
     extern void fn_800B37D8(void);
     extern void HSD_GObj_RunProcs(void);
@@ -3231,10 +3231,10 @@ s32 fn_8009E38C(u32 *arg0) {
     case 0:
         *(s32 *)(lbl_801A8D78 + 0x5C) = 0;
         lbl_801FF698 = 0;
-        fn_8000AC94(0);
+        pauseInit(0);
         frameInit(0);
         frameLoopBegin();
-        fn_800A3C58(0x100, 0);
+        drawInit(0x100, 0);
         fn_8009EB24();
         fn_800B37D8();
         *st = *st + 1;
@@ -3245,7 +3245,7 @@ s32 fn_8009E38C(u32 *arg0) {
         fn_800B3764();
         padUpdate();
         tmp = *arg0 & 0xFF;
-        fn_800B1894(&tmp, 1, 8);
+        padAdjustWrapH(&tmp, 1, 8);
         *arg0 = (*arg0 & ~0xFF) | tmp;
         dbgMoveTo(0x10, 0x10);
         dbgPrintf(s + 0x10000 - 0x33CC);
@@ -3260,7 +3260,7 @@ s32 fn_8009E38C(u32 *arg0) {
         case 6: dbgPrintf(s + 0x10000 - 0x336C); break;
         case 7: dbgPrintf(&lbl_801FEC54); break;
         }
-        if (fn_800B19CC(arg0, 0x1000, 0) != 0) {
+        if (padClearFlagOnPress(arg0, 0x1000, 0) != 0) {
             *st = *st + 1;
         }
         taskRunLists(5, 0x19);
@@ -3284,13 +3284,13 @@ s32 fn_8009E38C(u32 *arg0) {
         taskRunAll();
         frameLoopEnd();
         frameExit();
-        fn_8000AD30();
-        fn_800105A8();
+        pauseExit();
+        modelFreeAll();
         assetFreeByFlags(0xFF, 0x10000);
         drawExit();
         i = 0x31;
         do {
-            fn_800B1598(i);
+            gobjFreeList(i);
         } while (--i >= 0);
         *arg0 &= ~0x200;
         *(s32 *)(lbl_801A8D78 + 0x50) = 0;
@@ -3582,7 +3582,7 @@ void *fn_8009EE9C(u8 arg0, u32 arg1, s32 arg2) {
 }
 
 void *fn_8009EFB8(u8 arg0, void *arg1) {
-    extern void fn_800B08A0(void *);
+    extern void mtxIdentity(void *);
     extern void *HSD_ObjAlloc(void *);
     extern void HSD_ObjAllocInit(void *, s32, s32);
     extern u8 lbl_801ADDE8[];
@@ -3605,8 +3605,8 @@ void *fn_8009EFB8(u8 arg0, void *arg1) {
             var_r31[5] = z;
             var_r31[4] = z;
             var_r31[3] = z;
-            fn_800B08A0(var_r31 + 6);
-            fn_800B08A0(var_r31 + 18);
+            mtxIdentity(var_r31 + 6);
+            mtxIdentity(var_r31 + 18);
         }
         break;
     case 5:
@@ -3619,8 +3619,8 @@ void *fn_8009EFB8(u8 arg0, void *arg1) {
             var_r31[5] = z;
             var_r31[4] = z;
             var_r31[3] = z;
-            fn_800B08A0(var_r31 + 6);
-            fn_800B08A0(var_r31 + 18);
+            mtxIdentity(var_r31 + 6);
+            mtxIdentity(var_r31 + 18);
             if (arg1 != 0) {
                 GObj_InitUserData(arg1, 1, fn_8009EDF8, var_r31);
             }
@@ -3633,9 +3633,9 @@ void *fn_8009EFB8(u8 arg0, void *arg1) {
 void *fn_8009F0D0(u8 arg0, u8 *arg1) {
     extern u8 lbl_801ADDE8[];
     extern void *HSD_ObjAlloc(void *);
-    extern void fn_800B116C(void);
-    extern void fn_800B12B8(u8 *, s32);
-    extern s32 fn_800B1188(s32);
+    extern void jobjCountReset(void);
+    extern void jobjCountTree(u8 *, s32);
+    extern s32 jobjCountGet(s32);
     extern void fn_8009EE24(void);
     u8 *q = lbl_801ADDE8;
     u8 *var_r31;
@@ -3657,9 +3657,9 @@ void *fn_8009F0D0(u8 arg0, u8 *arg1) {
                 var_r31 = *(u8 **)(arg1 + 0x28);
             }
             if (var_r31 != 0) {
-                fn_800B116C();
-                fn_800B12B8(var_r31, 0xFF);
-                var_r30[4] = (s16)fn_800B1188(0);
+                jobjCountReset();
+                jobjCountTree(var_r31, 0xFF);
+                var_r30[4] = (s16)jobjCountGet(0);
                 *(u8 **)(var_r30 + 6) = var_r31;
             } else {
                 *(u8 **)(var_r30 + 6) = 0;
@@ -3677,9 +3677,9 @@ void *fn_8009F0D0(u8 arg0, u8 *arg1) {
                 var_r31 = *(u8 **)(arg1 + 0x28);
             }
             if (var_r31 != 0) {
-                fn_800B116C();
-                fn_800B12B8(var_r31, 0xFF);
-                var_r30[4] = (s16)fn_800B1188(0);
+                jobjCountReset();
+                jobjCountTree(var_r31, 0xFF);
+                var_r30[4] = (s16)jobjCountGet(0);
                 *(u8 **)(var_r30 + 6) = var_r31;
             } else {
                 *(u8 **)(var_r30 + 6) = 0;
@@ -3735,17 +3735,17 @@ s32 fn_8009F320(void) {
     extern void taskRunLists(s32, s32);
     extern void taskSendAll(s32);
     extern void padUpdate(void);
-    extern void fn_8000AC94(s32);
-    extern void fn_8000AD30(void);
+    extern void pauseInit(s32);
+    extern void pauseExit(void);
     extern void sysCheckReset(void);
     extern void assetFreeByFlags(s32, s32);
-    extern void fn_800105A8(void);
+    extern void modelFreeAll(void);
     extern void fn_80098540(s32, s32);
     extern void fn_8009F554(void);
-    extern void fn_800A3C58(s32, s32);
+    extern void drawInit(s32, s32);
     extern void drawExit(void);
     extern void fn_800A5C18(void);
-    extern void fn_800B1598(u8);
+    extern void gobjFreeList(u8);
     extern void fn_800B3764(void);
     extern void fn_800B37D8(void);
     extern void mcStartLoad(s32);
@@ -3764,11 +3764,11 @@ s32 fn_8009F320(void) {
     case 0:
         lbl_801FF698 = 0;
         *(s32 *)(lbl_801A8D78 + 0x5C) = 0;
-        fn_800A3C58(0x100, 0);
+        drawInit(0x100, 0);
         mcRunStartup(0);
         fn_800C9A68();
         fn_8009F554();
-        fn_8000AC94(1);
+        pauseInit(1);
         frameInit(0);
         frameLoopBegin();
         *st = *st + 1;
@@ -3780,7 +3780,7 @@ s32 fn_8009F320(void) {
         fn_800B3764();
         sysCheckReset();
         padUpdate();
-        if (fn_8000AD80(lbl_801A8C34) < 0) {
+        if (pauseUpdate(lbl_801A8C34) < 0) {
             *st = -1;
         }
         taskRunLists(0, 5);
@@ -3798,7 +3798,7 @@ s32 fn_8009F320(void) {
         *cnt = HSD_PadGetRawQueueCount();
         while (*cnt != 0) {
             padUpdate();
-            if (fn_8000AD80(lbl_801A8C34) < 0) {
+            if (pauseUpdate(lbl_801A8C34) < 0) {
                 *st = -1;
             }
             taskRunLists(0, 5);
@@ -3814,14 +3814,14 @@ s32 fn_8009F320(void) {
         taskRunAll();
         frameLoopEnd();
         frameExit();
-        fn_8000AD30();
-        fn_800105A8();
+        pauseExit();
+        modelFreeAll();
         assetFreeByFlags(0xFF, 0x10000);
         drawExit();
         fn_800C9A6C();
         i = 0x31;
         do {
-            fn_800B1598(i);
+            gobjFreeList(i);
         } while (--i >= 0);
         *(s32 *)(lbl_801A8D78 + 0x5C) = 1;
         break;
@@ -3906,9 +3906,9 @@ s32 fn_8009F81C(void) {
     extern void fn_800B37D8();
     extern void fn_800BBB48();
     extern void fn_8009FAE4(void);
-    extern void fn_800A3C58(s32, s32);
+    extern void drawInit(s32, s32);
     extern void drawExit(void);
-    extern s32 fn_800B1598(u8);
+    extern s32 gobjFreeList(u8);
     extern void fn_800C9A68(void);
     extern void fn_800C9A6C(void);
     s32 pad[4];
@@ -3916,7 +3916,7 @@ s32 fn_8009F81C(void) {
     switch (*state) {
     case 0: {
         s32 t;
-        fn_800A3C58(0x100, 0);
+        drawInit(0x100, 0);
         lbl_801AA12C[0x1B] = 4;
         fn_80037284(0);
         fn_80037284(1);
@@ -3924,17 +3924,17 @@ s32 fn_8009F81C(void) {
         *state = 0;
         *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44) = lbl_801AA188[0x19];
         fn_8002FBC8(0);
-        fn_8003CE54(0, lbl_801AA188[0x27], lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[6], lbl_801AA188[0x23], 0);
-        fn_8003CE54(1, lbl_801AA188[0x28], lbl_801AA188[0x1C], lbl_801AA188[0x20], lbl_801AA188[7], lbl_801AA188[0x24], 0);
-        fn_8003CE54(2, lbl_801AA188[0x29], lbl_801AA188[0x1D], lbl_801AA188[0x21], lbl_801AA188[8], lbl_801AA188[0x25], 0);
-        fn_8003CE54(3, lbl_801AA188[0x2A], lbl_801AA188[0x1E], lbl_801AA188[0x22], lbl_801AA188[9], lbl_801AA188[0x26], 0);
+        chrCreate(0, lbl_801AA188[0x27], lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[6], lbl_801AA188[0x23], 0);
+        chrCreate(1, lbl_801AA188[0x28], lbl_801AA188[0x1C], lbl_801AA188[0x20], lbl_801AA188[7], lbl_801AA188[0x24], 0);
+        chrCreate(2, lbl_801AA188[0x29], lbl_801AA188[0x1D], lbl_801AA188[0x21], lbl_801AA188[8], lbl_801AA188[0x25], 0);
+        chrCreate(3, lbl_801AA188[0x2A], lbl_801AA188[0x1E], lbl_801AA188[0x22], lbl_801AA188[9], lbl_801AA188[0x26], 0);
         fn_8002306C((u8 *)lbl_801AA12C);
         fn_80023140((u8 *)lbl_801AA188);
         fn_800C9A68();
         fn_8009FAE4();
         lbl_801FF698 = 0;
         *(s32 *)(lbl_801A8D78 + 0x5C) = 0;
-        fn_8000AC94(1);
+        pauseInit(1);
         frameInit(0);
         frameLoopBegin();
         t = *state;
@@ -3949,7 +3949,7 @@ s32 fn_8009F81C(void) {
         *(cnt += 0xF) = 0;
         fn_800BBB48(0);
         padUpdate();
-        if (fn_8000AD80(lbl_801A8C34) < 0) {
+        if (pauseUpdate(lbl_801A8C34) < 0) {
             *state = -1;
         }
         taskRunLists(0, 5);
@@ -3961,7 +3961,7 @@ s32 fn_8009F81C(void) {
         while (*cnt != 0) {
             fn_800BBB48(0);
             padUpdate();
-            if (fn_8000AD80(lbl_801A8C34) < 0) {
+            if (pauseUpdate(lbl_801A8C34) < 0) {
                 *state = -1;
             }
             taskRunLists(0, 5);
@@ -3978,17 +3978,17 @@ s32 fn_8009F81C(void) {
         taskRunAll();
         frameLoopEnd();
         frameExit();
-        fn_8000AD30();
+        pauseExit();
         drawExit();
         fn_800C9A6C();
         i = 0x31;
         do {
-            fn_800B1598((u8)i);
+            gobjFreeList((u8)i);
             i -= 1;
         } while (i >= 0);
-        fn_800105A8();
+        modelFreeAll();
         assetFreeByFlags(0xFF, 0x10000);
-        fn_80009974(0);
+        padSetConfig(0);
         *(s32 *)(lbl_801A8D78 + 0x5C) = 1;
         break;
     }
@@ -4031,14 +4031,14 @@ s32 fn_8009FBD4(void) {
     extern void taskRunAll(void);
     extern void taskRunLists(s32, s32);
     extern void padUpdate(void);
-    extern void fn_8000AC94(s32);
-    extern void fn_8000AD30(void);
+    extern void pauseInit(s32);
+    extern void pauseExit(void);
     extern void assetFreeByFlags(s32, s32);
-    extern void fn_800105A8(void);
-    extern void fn_800A3C58(s32, s32);
+    extern void modelFreeAll(void);
+    extern void drawInit(s32, s32);
     extern void drawExit(void);
     extern void fn_800A5C18(void);
-    extern void fn_800B1598(u8);
+    extern void gobjFreeList(u8);
     extern void fn_800B3764(void);
     extern void fn_800B37D8(void);
     extern void sysCheckReset(void);
@@ -4056,9 +4056,9 @@ s32 fn_8009FBD4(void) {
     case 0:
         lbl_801FF698 = 0;
         *(s32 *)(lbl_801A8D78 + 0x5C) = 0;
-        fn_800A3C58(0x100, 0);
+        drawInit(0x100, 0);
         fn_800C9A68();
-        fn_8000AC94(1);
+        pauseInit(1);
         frameInit(0);
         frameLoopBegin();
         *taskCreate(0xF, fn_800B21F8, 0x38) = 0;
@@ -4071,7 +4071,7 @@ s32 fn_8009FBD4(void) {
         fn_800B3764();
         sysCheckReset();
         padUpdate();
-        if (fn_8000AD80(lbl_801A8C34) < 0) {
+        if (pauseUpdate(lbl_801A8C34) < 0) {
             *st = -1;
         }
         taskRunLists(0, 5);
@@ -4082,7 +4082,7 @@ s32 fn_8009FBD4(void) {
         *cnt = HSD_PadGetRawQueueCount();
         while (*cnt != 0) {
             padUpdate();
-            if (fn_8000AD80(lbl_801A8C34) < 0) {
+            if (pauseUpdate(lbl_801A8C34) < 0) {
                 *st = -1;
             }
             taskRunLists(0, 5);
@@ -4096,14 +4096,14 @@ s32 fn_8009FBD4(void) {
         taskRunAll();
         frameLoopEnd();
         frameExit();
-        fn_8000AD30();
-        fn_800105A8();
+        pauseExit();
+        modelFreeAll();
         assetFreeByFlags(0xFF, 0x10000);
         drawExit();
         fn_800C9A6C();
         i = 0x31;
         do {
-            fn_800B1598(i);
+            gobjFreeList(i);
         } while (--i >= 0);
         *(s32 *)(lbl_801A8D78 + 0x5C) = 1;
         break;
@@ -4120,13 +4120,13 @@ s32 fn_8009FDC4(void) {
     extern void taskRunAll(void);
     extern void taskRunLists(s32, s32);
     extern void padUpdate(void);
-    extern void fn_8000AC94(s32);
-    extern void fn_8000AD30(void);
+    extern void pauseInit(s32);
+    extern void pauseExit(void);
     extern void assetFreeByFlags(s32, s32);
-    extern void fn_800105A8(void);
-    extern void fn_800A3C58(s32, s32);
+    extern void modelFreeAll(void);
+    extern void drawInit(s32, s32);
     extern void drawExit(void);
-    extern void fn_800B1598(u8);
+    extern void gobjFreeList(u8);
     extern void fn_800B3764(void);
     extern void fn_800B37D8(void);
     extern void sysCheckReset(void);
@@ -4144,9 +4144,9 @@ s32 fn_8009FDC4(void) {
     case 0:
         lbl_801FF698 = 0;
         *(s32 *)(lbl_801A8D78 + 0x5C) = 0;
-        fn_800A3C58(0x100, 0);
+        drawInit(0x100, 0);
         fn_800C9A68();
-        fn_8000AC94(1);
+        pauseInit(1);
         frameInit(0);
         frameLoopBegin();
         *taskCreate(0xF, fn_8009BFA0, 0xA8) = 0;
@@ -4159,7 +4159,7 @@ s32 fn_8009FDC4(void) {
         fn_800B3764();
         sysCheckReset();
         padUpdate();
-        if (fn_8000AD80(lbl_801A8C34) < 0) {
+        if (pauseUpdate(lbl_801A8C34) < 0) {
             *st = -1;
         }
         taskRunLists(0, 5);
@@ -4169,7 +4169,7 @@ s32 fn_8009FDC4(void) {
         *cnt = HSD_PadGetRawQueueCount();
         while (*cnt != 0) {
             padUpdate();
-            if (fn_8000AD80(lbl_801A8C34) < 0) {
+            if (pauseUpdate(lbl_801A8C34) < 0) {
                 *st = -1;
             }
             taskRunLists(0, 5);
@@ -4183,14 +4183,14 @@ s32 fn_8009FDC4(void) {
         taskRunAll();
         frameLoopEnd();
         frameExit();
-        fn_8000AD30();
-        fn_800105A8();
+        pauseExit();
+        modelFreeAll();
         assetFreeByFlags(0xFF, 0x10000);
         drawExit();
         fn_800C9A6C();
         i = 0x31;
         do {
-            fn_800B1598(i);
+            gobjFreeList(i);
         } while (--i >= 0);
         *(s32 *)(lbl_801A8D78 + 0x5C) = 1;
         break;
@@ -4208,12 +4208,12 @@ s32 fn_8009FFB0(void) {
     extern void taskRunAll(void);
     extern void taskRunLists(s32, s32);
     extern void padUpdate(void);
-    extern void fn_8000AC94(s32);
-    extern void fn_8000AD30(void);
-    extern void fn_800105A8(void);
-    extern void fn_800A3C58(s32, s32);
+    extern void pauseInit(s32);
+    extern void pauseExit(void);
+    extern void modelFreeAll(void);
+    extern void drawInit(s32, s32);
     extern void drawExit(void);
-    extern void fn_800B1598(u8);
+    extern void gobjFreeList(u8);
     extern void fn_800B37D8(void);
     extern void fn_800C9A68(void);
     extern void fn_800C9A6C(void);
@@ -4228,9 +4228,9 @@ s32 fn_8009FFB0(void) {
     case 0:
         lbl_801FF698 = 0;
         *(s32 *)(lbl_801A8D78 + 0x5C) = 0;
-        fn_800A3C58(0x100, 0);
+        drawInit(0x100, 0);
         fn_800C9A68();
-        fn_8000AC94(1);
+        pauseInit(1);
         frameInit(0);
         frameLoopBegin();
         *taskCreate(0x13, fn_8009E1A0, 0x38) = 0;
@@ -4242,7 +4242,7 @@ s32 fn_8009FFB0(void) {
         frameWait();
         *(s32 *)(lbl_801A8D78 + 0x3C) = 0;
         padUpdate();
-        if (fn_8000AD80(lbl_801A8C34) < 0) {
+        if (pauseUpdate(lbl_801A8C34) < 0) {
             *st = -1;
         }
         taskRunLists(0, 5);
@@ -4255,14 +4255,14 @@ s32 fn_8009FFB0(void) {
         taskRunAll();
         frameLoopEnd();
         frameExit();
-        fn_8000AD30();
-        fn_800105A8();
+        pauseExit();
+        modelFreeAll();
         assetFreeByFlags(0xFF, 0x10000);
         drawExit();
         fn_800C9A6C();
         i = 0x31;
         do {
-            fn_800B1598(i);
+            gobjFreeList(i);
         } while (--i >= 0);
         *(s32 *)(lbl_801A8D78 + 0x5C) = 1;
         break;
@@ -4302,9 +4302,9 @@ void fn_800A0128(u8 *arg0) {
     extern char lbl_80189460[];
     extern char lbl_801FEBF4, lbl_801FEBFC, lbl_801FEC18, lbl_801FEC54, lbl_801FEC60, lbl_801FEC68, lbl_801FEC70, lbl_801FEC78, lbl_801FEC80, lbl_801FEC88, lbl_801FEC90, lbl_801FEC98, lbl_801FECA0, lbl_801FECA4, lbl_801FECAC, lbl_801FECB4, lbl_801FECBC;
     extern f32 lbl_80200FDC, lbl_802010F4;
-    extern s32 fn_800B10FC();
+    extern s32 jobjGetMtx();
     extern void fn_800AEDB8(void *, void *, f32);
-    extern void fn_800B78F8(void *, void *);
+    extern void axisToRot(void *, void *);
     char *s = lbl_80189460;
     Menu_800A0128 *m = (Menu_800A0128 *)arg0;
     u8 *o = *(u8 **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x668) + 0x108);
@@ -4347,7 +4347,7 @@ void fn_800A0128(u8 *arg0) {
                 }
                 e = *(u8 **)(o + 0x38) + (m->joint + 0x5A) * 0xB4;
                 if ((m->flags & 0x400) || m->unk54 != 0) {
-                    fn_800AEDB8(0, (void *)fn_800B10FC(*(s32 *)(e + 0xA8)), lbl_802010F4);
+                    fn_800AEDB8(0, (void *)jobjGetMtx(*(s32 *)(e + 0xA8)), lbl_802010F4);
                     if (m->unk54 != 0) {
                         m->unk54--;
                     }
@@ -4357,7 +4357,7 @@ void fn_800A0128(u8 *arg0) {
                     case 0:
                         dbgPrintf(&lbl_801FEC60);
                         quatCopy((QuatA0128 *)&v, (QuatA0128 *)(e + 0x24));
-                        fn_800B78F8(lbl_801A8D78 + 0xF60, e + 0x24);
+                        axisToRot(lbl_801A8D78 + 0xF60, e + 0x24);
                         dbgPrintf(s + 0xCE6C, *(f32 *)(lbl_801A8D78 + 0xF60));
                         dbgPrintf(s + 0xCE78, *(f32 *)(lbl_801A8D78 + 0xF64));
                         dbgPrintf(s + 0xCE84, *(f32 *)(lbl_801A8D78 + 0xF6C));
@@ -4372,7 +4372,7 @@ void fn_800A0128(u8 *arg0) {
                         break;
                     }
                     if (m->kind == 0) {
-                        fn_800AEDB8(0, (void *)fn_800B10FC(*(s32 *)(e + 0xA8)), lbl_802010F4);
+                        fn_800AEDB8(0, (void *)jobjGetMtx(*(s32 *)(e + 0xA8)), lbl_802010F4);
                     } else {
                         dbgPrintf(&lbl_801FEC68, v[0]);
                         dbgPrintf(&lbl_801FEC70, v[1]);
@@ -4536,17 +4536,17 @@ void fn_800A0A88(void *arg0) {
     } PoseEditor;
     extern char lbl_80189460[];
     extern f32 lbl_801FF6F4;
-    extern s32 fn_800B178C(s32 *, s32, s32);
-    extern s32 fn_800B1894(s32 *, s32, s32);
-    extern s32 fn_800B199C(u32 *, u32, u32);
-    extern s32 fn_800B19CC(u32 *, u32, u32);
-    extern s32 fn_800B19FC(u32 *, u32, u32);
-    extern void fn_800B78F8(void *, void *);
-    extern void fn_800B7CD4(void *, void *);
-    extern void fn_800B7D38(void *, void *);
-    extern void fn_800B7DA8(void *, void *);
+    extern s32 padAdjustWrapV(s32 *, s32, s32);
+    extern s32 padAdjustWrapH(s32 *, s32, s32);
+    extern s32 padSetFlagOnPress(u32 *, u32, u32);
+    extern s32 padClearFlagOnPress(u32 *, u32, u32);
+    extern s32 padToggleFlagOnPress(u32 *, u32, u32);
+    extern void axisToRot(void *, void *);
+    extern void poseCopy(void *, void *);
+    extern void poseToJoint(void *, void *);
+    extern void poseFromJoint(void *, void *);
     extern s32 fn_800B7E0C(f32 *, f32, f32);
-    extern void fn_800B7E44(void *, void *, f32);
+    extern void poseBlendJoint(void *, void *, f32);
     extern s32 fn_800BBF08(char *, void **, u32 *);
     extern s32 fn_800BC0C0(void *, void *, u32, s32);
     extern char *strcat(char *, const char *);
@@ -4567,36 +4567,36 @@ void fn_800A0A88(void *arg0) {
 
     switch (m->mode) {
     case 0:
-        if (fn_800B19FC(&m->flags, 0x40, 0x200) != 0) {
+        if (padToggleFlagOnPress(&m->flags, 0x40, 0x200) != 0) {
             m->unk54 = 0;
             m->flags &= ~0x3C00;
             if (!(m->flags & 0x200)) {
                 for (i = 0; i < 13; i++) {
-                    fn_800B7D38(*(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4, &m->cur[i]);
+                    poseToJoint(*(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4, &m->cur[i]);
                 }
             }
         }
         if (m->flags & 0x200) {
             if (!(lbl_801A8C34[9] & 0xC10) && !(m->flags & 0xC400)) {
-                if (fn_800B1894(&m->frame, 1, 0x10) != 0) {
+                if (padAdjustWrapH(&m->frame, 1, 0x10) != 0) {
                     m->unk74 = 0.0f;
                 }
             }
             if (!(lbl_801A8C34[9] & 0x20)) {
-                if (fn_800B19FC(&m->flags, 0x400, 0x1000) != 0) {
+                if (padToggleFlagOnPress(&m->flags, 0x400, 0x1000) != 0) {
                     m->unk74 = 0.0f;
                 }
             }
             if (m->flags & 0x8000) {
                 if (m->unk54 == 0 && poses != NULL) {
                     for (i = 0; i < 13; i++) {
-                        fn_800B7CD4(&tmp[i], &poses[i + m->unk64 * 13]);
+                        poseCopy(&tmp[i], &poses[i + m->unk64 * 13]);
                     }
                     for (i = 0; i < 13; i++) {
-                        fn_800B7CD4(&poses[i + m->unk64 * 13], &poses[i + m->frame * 13]);
+                        poseCopy(&poses[i + m->unk64 * 13], &poses[i + m->frame * 13]);
                     }
                     for (i = 0; i < 13; i++) {
-                        fn_800B7CD4(&poses[i + m->frame * 13], &tmp[i]);
+                        poseCopy(&poses[i + m->frame * 13], &tmp[i]);
                     }
                 }
                 if (++m->unk54 > 20) {
@@ -4605,7 +4605,7 @@ void fn_800A0A88(void *arg0) {
             } else if (m->flags & 0x4000) {
                 if (m->unk54 == 0) {
                     for (i = 0; i < 13; i++) {
-                        fn_800B7DA8(&m->cur[i], *(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4);
+                        poseFromJoint(&m->cur[i], *(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4);
                     }
                 }
                 if (++m->unk54 > 20) {
@@ -4625,7 +4625,7 @@ void fn_800A0A88(void *arg0) {
                     if (fn_800B7E0C(&m->unk74, m->unk78, m->unk7C) != 0) {
                         if (poses != NULL) {
                             for (i = 0; i < 13; i++) {
-                                fn_800B7D38(*(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4, &poses[i + m->frame * 13]);
+                                poseToJoint(*(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4, &poses[i + m->frame * 13]);
                             }
                         }
                         m->unk74 = -1.0f;
@@ -4633,7 +4633,7 @@ void fn_800A0A88(void *arg0) {
                         left = m->unk78 - m->unk74;
                         if (poses != NULL) {
                             for (i = 0; i < 13; i++) {
-                                fn_800B7E44(*(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4, &poses[i + m->frame * 13], left);
+                                poseBlendJoint(*(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4, &poses[i + m->frame * 13], left);
                             }
                         }
                     }
@@ -4647,14 +4647,14 @@ void fn_800A0A88(void *arg0) {
                     m->flags &= ~0x800;
                 }
             } else if (lbl_801A8C34[9] & 0x20) {
-                if (fn_800B199C(&m->flags, 0x800, 0x8000) != 0) {
+                if (padSetFlagOnPress(&m->flags, 0x800, 0x8000) != 0) {
                     m->unk54 = 0;
                 }
                 if (lbl_801A8C34[10] & 0x100) {
                     m->unk64 = m->frame;
                 }
             } else if (!(m->flags & 0x1000)) {
-                if (fn_800B199C(&m->flags, 0x100, 0x800) != 0) {
+                if (padSetFlagOnPress(&m->flags, 0x100, 0x800) != 0) {
                     m->unk74 = 0.0f;
                 }
                 if (lbl_801A8C34[9] & 0x10) {
@@ -4675,18 +4675,18 @@ void fn_800A0A88(void *arg0) {
                                 m->unk7C = 0.1f;
                             }
                         }
-                        if (fn_800B199C(&m->flags, 0x800, 0x4000) != 0) {
+                        if (padSetFlagOnPress(&m->flags, 0x800, 0x4000) != 0) {
                             m->unk54 = 0;
                         }
                     }
-                } else if (fn_800B199C(&m->flags, 0x800, 0x400) != 0) {
+                } else if (padSetFlagOnPress(&m->flags, 0x800, 0x400) != 0) {
                     m->unk54 = 0;
                 }
             }
-            fn_800B19CC(&m->flags, 0x200, 1);
+            padClearFlagOnPress(&m->flags, 0x200, 1);
         } else {
             if (!(lbl_801A8C34[9] & 0xC10)) {
-                if (fn_800B1894(&m->joint, 1, 13) != 0) {
+                if (padAdjustWrapH(&m->joint, 1, 13) != 0) {
                     m->unk54 = 20;
                 }
                 both = 0;
@@ -4709,7 +4709,7 @@ void fn_800A0A88(void *arg0) {
                 }
                 switch (m->kind) {
                 case 0:
-                    fn_800B78F8(lbl_801A8D78.rot, e + 0x24);
+                    axisToRot(lbl_801A8D78.rot, e + 0x24);
                     if (lbl_801A8C34[9] & 0x400) {
                         if (lbl_801A8C34[9] & 1) {
                             if (m->flags & 0x1000) {
@@ -4772,7 +4772,7 @@ void fn_800A0A88(void *arg0) {
                             lbl_801A8D78.rot[3] -= -360.0f;
                         }
                     }
-                    fn_800B7A10((f32 *)(e + 0x24), lbl_801A8D78.rot);
+                    rotToAxis((f32 *)(e + 0x24), lbl_801A8D78.rot);
                     break;
                 case 1:
                     if ((lbl_801A8C34[9] & 0x400) || both != 0) {
@@ -4821,16 +4821,16 @@ void fn_800A0A88(void *arg0) {
                     }
                     break;
                 }
-                fn_800B19CC(&m->flags, 0x200, 2);
+                padClearFlagOnPress(&m->flags, 0x200, 2);
             } else {
-                fn_800B178C(&m->kind, 1, 3);
-                fn_800B19FC(&m->flags, 0x400, 0x400);
-                fn_800B19FC(&m->flags, 0x800, 0x800);
-                fn_800B19FC(&m->flags, 0x100, 2);
-                fn_800B19CC(&m->flags, 0x200, 1);
+                padAdjustWrapV(&m->kind, 1, 3);
+                padToggleFlagOnPress(&m->flags, 0x400, 0x400);
+                padToggleFlagOnPress(&m->flags, 0x800, 0x800);
+                padToggleFlagOnPress(&m->flags, 0x100, 2);
+                padClearFlagOnPress(&m->flags, 0x200, 1);
             }
             for (i = 0; i < 13; i++) {
-                fn_800B7DA8(&m->cur[i], *(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4);
+                poseFromJoint(&m->cur[i], *(u8 **)(obj + 0x38) + (i + 0x5A) * 0xB4);
             }
         }
         break;
@@ -4876,14 +4876,14 @@ void fn_800A0A88(void *arg0) {
             }
             m->flags &= ~2;
         } else {
-            fn_800B1894(&m->unk34, 1, 2);
+            padAdjustWrapH(&m->unk34, 1, 2);
             if (*(s32 *)(chr + 0x20) != 0) {
                 m->unk38 = 10;
             } else {
                 m->unk38 = 0;
             }
-            fn_800B19FC(&m->flags, 0x100, 2);
-            fn_800B19CC(&m->flags, 0x200, 1);
+            padToggleFlagOnPress(&m->flags, 0x100, 2);
+            padClearFlagOnPress(&m->flags, 0x200, 1);
         }
         break;
     case 2:
@@ -4981,9 +4981,9 @@ void fn_800A0A88(void *arg0) {
             }
             m->flags &= ~2;
         } else {
-            fn_800B1894(&m->unk34, 1, 2);
-            fn_800B19FC(&m->flags, 0x100, 2);
-            fn_800B19CC(&m->flags, 0x200, 1);
+            padAdjustWrapH(&m->unk34, 1, 2);
+            padToggleFlagOnPress(&m->flags, 0x100, 2);
+            padClearFlagOnPress(&m->flags, 0x200, 1);
         }
         break;
     default:
@@ -4996,18 +4996,18 @@ void fn_800A0A88(void *arg0) {
 
 extern char lbl_801968B4[];
 extern f32 lbl_80200FA8, lbl_8020107C, lbl_80201080, lbl_802010E4;
-extern void fn_800B0A8C(void *, void *);
-extern s32 fn_800B10FC(s32);
-extern s32 fn_800B178C(s32 *, s32, s32);
-extern s32 fn_800B199C(u32 *, u32, u32);
-extern s32 fn_800B19CC(u32 *, u32, u32);
+extern void mtxGetTrans(void *, void *);
+extern s32 jobjGetMtx(s32);
+extern s32 padAdjustWrapV(s32 *, s32, s32);
+extern s32 padSetFlagOnPress(u32 *, u32, u32);
+extern s32 padClearFlagOnPress(u32 *, u32, u32);
 extern s32 fn_800B1A2C(u8 *);
 extern void fn_800B2094(void *, void *);
 extern void fn_800B20B0(s32, s32);
 extern void fn_800B7188(s32);
 extern void fn_800B71A8(void *, s32, s32);
 extern void fn_800B71C4(void *, s32, s32);
-extern void fn_800B7DA8(void *, void *);
+extern void poseFromJoint(void *, void *);
 extern void fn_800BD6EC(void);
 extern void fn_800A0A88(void *);
 
@@ -5064,7 +5064,7 @@ s32 fn_800A2D60(void *arg0, u32 arg1) {
             m->unk7C = lbl_80201080;
             m->unk80 = lbl_8020107C;
             for (i = 0; i < 13; i++) {
-                fn_800B7DA8(&m->cur[i], *(u8 **)(initObj + 0x38) + (i + 0x5A) * 0xB4);
+                poseFromJoint(&m->cur[i], *(u8 **)(initObj + 0x38) + (i + 0x5A) * 0xB4);
             }
             m->state++;
         }
@@ -5089,24 +5089,24 @@ s32 fn_800A2D60(void *arg0, u32 arg1) {
                             fn_800B20B0(*(s32 *)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x30), 0x11);
                         }
                         if (!(m->unk70 & 1)) {
-                            fn_800B0A8C((void *)fn_800B10FC(*(s32 *)(*(u8 **)(obj + 0x38) + 0x4E0)), (void *)pos);
+                            mtxGetTrans((void *)jobjGetMtx(*(s32 *)(*(u8 **)(obj + 0x38) + 0x4E0)), (void *)pos);
                             fn_800B2094(*(void **)(*(u8 **)((u8 *)&lbl_801AAFF8 + 0x664) + 0x30), (void *)pos);
                         }
                     }
                 }
                 if (!(m->flags & 1)) {
                     fn_800B1A2C(arg0);
-                    if (fn_800B178C(&m->mode, 1, 4) != 0) {
+                    if (padAdjustWrapV(&m->mode, 1, 4) != 0) {
                         m->unk40 = 0;
                         m->unk3C = 0;
                         m->unk38 = 0;
                         m->unk34 = 0;
                         m->flags &= ~2;
                     }
-                    if (fn_800B199C(&m->flags, 0x100, 1) != 0) {
+                    if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
                         m->flags &= ~0x3C00;
                     }
-                    if (fn_800B19CC(&m->flags, 0x200, 1) != 0) {
+                    if (padClearFlagOnPress(&m->flags, 0x200, 1) != 0) {
                         m->mode = -1;
                     }
                 } else {
@@ -5117,14 +5117,14 @@ s32 fn_800A2D60(void *arg0, u32 arg1) {
                     m->flags &= ~0x100;
                 }
             } else if (lbl_801A8C34[9] & 0x10) {
-                if (fn_800B199C(&m->flags, 0x800, 0x100) != 0) {
+                if (padSetFlagOnPress(&m->flags, 0x800, 0x100) != 0) {
                     data = *(u8 **)(obj + 0x100);
                     m->poses = *(JointPose **)(data + 0x90);
                     if (m->poses == NULL) {
                         m->poses = (JointPose *)heapAlloc(lbl_801A8760, 0x2700);
                         for (frame = 0; frame < 16; frame++) {
                             for (joint = 0; joint < 13; joint++) {
-                                fn_800B7DA8(&m->poses[frame * 13 + joint], *(u8 **)(obj + 0x38) + (joint + 0x5A) * 0xB4);
+                                poseFromJoint(&m->poses[frame * 13 + joint], *(u8 **)(obj + 0x38) + (joint + 0x5A) * 0xB4);
                             }
                         }
                         m->unk70 = 0x100;
@@ -5177,24 +5177,24 @@ s32 fn_800A31E8(void) {
     extern void taskRunAll(void);
     extern void taskRunLists(s32, s32);
     extern void taskSendAll(s32);
-    extern void fn_80009974(s32);
+    extern void padSetConfig(s32);
     extern void padUpdate(void);
-    extern void fn_8000AC94(s32);
-    extern void fn_8000AD30(void);
-    extern s32 fn_8000AD80(u32 *);
+    extern void pauseInit(s32);
+    extern void pauseExit(void);
+    extern s32 pauseUpdate(u32 *);
     extern void sysCheckReset(void);
     extern void assetFreeByFlags(s32, s32);
-    extern void fn_800105A8(void);
+    extern void modelFreeAll(void);
     extern void fn_8002306C(void *);
     extern void fn_80023140(void *);
     extern void fn_8002FBC8(s32);
     extern void fn_80037284(s32);
     extern void fn_80038A74(s32);
-    extern void fn_8003CE54(s32, s32, s16, s16, s16, s16, s32);
+    extern void chrCreate(s32, s32, s16, s16, s16, s16, s32);
     extern void fn_800A3484(void);
-    extern void fn_800A3C58(s32, s32);
+    extern void drawInit(s32, s32);
     extern void drawExit(void);
-    extern void fn_800B1598(u8);
+    extern void gobjFreeList(u8);
     extern void fn_800B3764(void);
     extern void fn_800B37D8(s32);
     extern void fn_800B7210(f32, f32, f32);
@@ -5214,7 +5214,7 @@ s32 fn_800A31E8(void) {
 
     switch (*st) {
     case 0:
-        fn_800A3C58(0x100, 0);
+        drawInit(0x100, 0);
         lbl_801AA12C[0x1B] = 4;
         fn_80037284(0);
         fn_80037284(1);
@@ -5222,15 +5222,15 @@ s32 fn_800A31E8(void) {
         *st = 0;
         *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44) = lbl_801AA188[0x19];
         fn_8002FBC8(0);
-        fn_8003CE54(0, 0, lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[6], lbl_801AA188[0x23], 1);
-        fn_8003CE54(1, 0, lbl_801AA188[0x1C], lbl_801AA188[0x20], lbl_801AA188[7], lbl_801AA188[0x24], 1);
+        chrCreate(0, 0, lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[6], lbl_801AA188[0x23], 1);
+        chrCreate(1, 0, lbl_801AA188[0x1C], lbl_801AA188[0x20], lbl_801AA188[7], lbl_801AA188[0x24], 1);
         fn_8002306C(lbl_801AA12C);
         fn_80023140(lbl_801AA188);
         fn_800C9A68();
         fn_800A3484();
         lbl_801FF698 = 0;
         *(s32 *)(g + 0x5C) = 0;
-        fn_8000AC94(1);
+        pauseInit(1);
         frameInit(0);
         frameLoopBegin();
         fn_800B7210(lbl_80200FA8, lbl_80200FA8, lbl_80200FA8);
@@ -5246,7 +5246,7 @@ s32 fn_800A31E8(void) {
         *cnt = 0;
         fn_800BBB48(1);
         padUpdate();
-        if (fn_8000AD80(lbl_801A8C34) < 0) {
+        if (pauseUpdate(lbl_801A8C34) < 0) {
             *st = -1;
         }
         taskRunLists(0, 5);
@@ -5258,7 +5258,7 @@ s32 fn_800A31E8(void) {
         while (*cnt != 0) {
             fn_800BBB48(1);
             padUpdate();
-            if (fn_8000AD80(lbl_801A8C34) < 0) {
+            if (pauseUpdate(lbl_801A8C34) < 0) {
                 *st = -1;
             }
             taskRunLists(0, 5);
@@ -5273,16 +5273,16 @@ s32 fn_800A31E8(void) {
         taskRunAll();
         frameLoopEnd();
         frameExit();
-        fn_8000AD30();
+        pauseExit();
         drawExit();
         fn_800C9A6C();
         i = 0x31;
         do {
-            fn_800B1598(i);
+            gobjFreeList(i);
         } while (--i >= 0);
-        fn_800105A8();
+        modelFreeAll();
         assetFreeByFlags(0xFF, 0x10000);
-        fn_80009974(0);
+        padSetConfig(0);
         *(s32 *)(lbl_801A8D78 + 0x5C) = 1;
         break;
     }
@@ -5315,7 +5315,7 @@ void fn_800A3484(void) {
     *p = 0;
 }
 
-extern s32 fn_800B1894(s32 *, s32, s32);
+extern s32 padAdjustWrapH(s32 *, s32, s32);
 extern u8 lbl_801ADEBC[];
 extern s32 lbl_801FF6F8;
 extern char lbl_801FEC18[4];
@@ -5358,7 +5358,7 @@ s32 fn_800A3574(s32 *arg0, u32 arg1) {
                                 }
                             }
                         } else if (lbl_801A8C34[9] & 0x100) {
-                            fn_800B1894(&lbl_801FF6F8, 1, 0x100);
+                            padAdjustWrapH(&lbl_801FF6F8, 1, 0x100);
                             if (lbl_801A8C34[10] & 0x200) {
                                 fn_800260CC(lbl_801FF6F8);
                             } else if (lbl_801A8C34[10] & 0x400) {
@@ -5420,25 +5420,25 @@ s32 fn_800A38E0(void) {
     extern void taskRunAll(void);
     extern void taskRunLists(s32, s32);
     extern void taskSendAll(s32);
-    extern void fn_80009974(s32);
+    extern void padSetConfig(s32);
     extern void padUpdate(void);
-    extern void fn_8000AC94(s32);
-    extern void fn_8000AD30(void);
-    extern s32 fn_8000AD80(u32 *);
+    extern void pauseInit(s32);
+    extern void pauseExit(void);
+    extern s32 pauseUpdate(u32 *);
     extern void sysCheckReset(void);
     extern void assetFreeByFlags(s32, s32);
-    extern void fn_800105A8(void);
+    extern void modelFreeAll(void);
     extern void fn_8002306C(void *);
     extern void fn_80023140(void *);
     extern void fn_80025EE4(void *);
     extern void fn_8002FBC8(s32);
     extern void fn_80037284(s32);
     extern void fn_80038A74(s32);
-    extern void fn_8003CE54(s32, s32, s16, s16, s16, s16, s32);
+    extern void chrCreate(s32, s32, s16, s16, s16, s16, s32);
     extern void fn_800A3B80(void);
-    extern void fn_800A3C58(s32, s32);
+    extern void drawInit(s32, s32);
     extern void drawExit(void);
-    extern void fn_800B1598(u8);
+    extern void gobjFreeList(u8);
     extern void fn_800B3764(void);
     extern void fn_800B37D8(s32);
     extern void fn_800B7210(f32, f32, f32);
@@ -5463,18 +5463,18 @@ s32 fn_800A38E0(void) {
         fn_80037284(1);
         fn_80038A74(0);
         *st = 0;
-        fn_800A3C58(0x100, 0);
+        drawInit(0x100, 0);
         *(s32 *)((u8 *)&lbl_801AAFF8 + 0x44) = lbl_801AA188[0x19];
         fn_8002FBC8(0);
-        fn_8003CE54(0, 0, lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[6], lbl_801AA188[0x23], 0);
-        fn_8003CE54(1, 0, lbl_801AA188[0x1C], lbl_801AA188[0x20], lbl_801AA188[7], lbl_801AA188[0x24], 0);
+        chrCreate(0, 0, lbl_801AA188[0x1B], lbl_801AA188[0x1F], lbl_801AA188[6], lbl_801AA188[0x23], 0);
+        chrCreate(1, 0, lbl_801AA188[0x1C], lbl_801AA188[0x20], lbl_801AA188[7], lbl_801AA188[0x24], 0);
         fn_8002306C(lbl_801AA12C);
         fn_80023140(lbl_801AA188);
         fn_800C9A68();
         fn_800A3B80();
         lbl_801FF698 = 0;
         *(s32 *)(g + 0x5C) = 0;
-        fn_8000AC94(1);
+        pauseInit(1);
         frameInit(0);
         frameLoopBegin();
         fn_800B7210(lbl_80200FA8, lbl_80200FA8, lbl_80200FA8);
@@ -5490,7 +5490,7 @@ s32 fn_800A38E0(void) {
         *cnt = 0;
         fn_800BBB48(1);
         padUpdate();
-        if (fn_8000AD80(lbl_801A8C34) < 0) {
+        if (pauseUpdate(lbl_801A8C34) < 0) {
             *st = -1;
         }
         taskRunLists(0, 5);
@@ -5502,7 +5502,7 @@ s32 fn_800A38E0(void) {
         while (*cnt != 0) {
             fn_800BBB48(1);
             padUpdate();
-            if (fn_8000AD80(lbl_801A8C34) < 0) {
+            if (pauseUpdate(lbl_801A8C34) < 0) {
                 *st = -1;
             }
             taskRunLists(0, 5);
@@ -5518,16 +5518,16 @@ s32 fn_800A38E0(void) {
         taskRunAll();
         frameLoopEnd();
         frameExit();
-        fn_8000AD30();
+        pauseExit();
         drawExit();
         fn_800C9A6C();
         i = 0x31;
         do {
-            fn_800B1598(i);
+            gobjFreeList(i);
         } while (--i >= 0);
-        fn_800105A8();
+        modelFreeAll();
         assetFreeByFlags(0xFF, 0x10000);
-        fn_80009974(0);
+        padSetConfig(0);
         *(s32 *)(lbl_801A8D78 + 0x5C) = 1;
         break;
     }

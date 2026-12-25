@@ -12,8 +12,8 @@ u32 lbl_801A8C34[0x10];
 typedef struct Blk32 { s32 w[8]; } Blk32;
 void HSD_PadInit(s32, void *, s32, void *);
 void fn_80151E08(s32);
-void fn_80009920(u8 *arg0);
-void fn_80009A6C(void);
+void padSetDefaultConfig(u8 *arg0);
+void padClear(void);
 void OSGetResetCode(void);
 s32 sndRequest(s32, s32, s32, s32);
 extern u32 lbl_801A8C34[];
@@ -44,21 +44,21 @@ extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA1F8[];
 extern void PSMTXIdentity(void *);
 extern void HSD_PadRumbleAdd();
-void fn_8000A3D0(ObjA3 *);
-void fn_8000A6B0(ObjA3 *);
-void fn_8000A6E8(ObjA3 *);
-void fn_8000A474(ObjA3 *);
+void dbgMenuDraw(ObjA3 *);
+void dbgMenuPrintCursor(ObjA3 *);
+void dbgMenuPrintBlank(ObjA3 *);
+void dbgMenuMove(ObjA3 *);
 extern s16 lbl_801AA188[];
 void *memset(void *, int, unsigned long);
 void heapFree();
 s32 dbgPrintf(const char *fmt, ...);
 void dbgTextReset(void);
-void fn_8000984C(void) {
+void padInit(void) {
     HSD_PadInit(5, lbl_801A8990, 0xC, lbl_801A8990 + 0x104);
     fn_80151E08(3);
     *(Blk32 *)(lbl_801A8990 + 0x284) = *(Blk32 *)lbl_8017B838;
-    fn_80009920((u8 *)1);
-    fn_80009A6C();
+    padSetDefaultConfig((u8 *)1);
+    padClear();
     OSGetResetCode();
 }
 
@@ -76,10 +76,10 @@ extern u8 lbl_801A8990[];
 extern u8 lbl_801FB098[];
 extern u8 *lbl_801FF490;
 extern u8 *lbl_801FF494;
-u8 *fn_80009974(u8 *arg0);
-void fn_80009920(u8 *arg0);
-void fn_80009A6C(void);
-void fn_80009920(u8 *arg0) {
+u8 *padSetConfig(u8 *arg0);
+void padSetDefaultConfig(u8 *arg0);
+void padClear(void);
+void padSetDefaultConfig(u8 *arg0) {
     if (arg0 == (u8 *)1) {
         arg0 = lbl_8017B838;
     }
@@ -90,7 +90,7 @@ void fn_80009920(u8 *arg0) {
         arg0 = lbl_801A8C14;
     }
     lbl_801FF494 = arg0;
-    fn_80009974(arg0);
+    padSetConfig(arg0);
 }
 
 extern u8 lbl_8017B858[];
@@ -98,8 +98,8 @@ extern u8 lbl_801A8C14[];
 extern u8 lbl_801FB098[];
 extern u8 *lbl_801FF490;
 extern u8 *lbl_801FF494;
-void fn_80009A6C(void);
-u8 *fn_80009974(u8 *arg0) {
+void padClear(void);
+u8 *padSetConfig(u8 *arg0) {
     u8 *prev = lbl_801FF490;
     if (arg0 == NULL) {
         arg0 = lbl_801FF494;
@@ -155,7 +155,7 @@ void padFlush() {
 }
 
 extern f32 lbl_802001D0;
-void fn_80009A6C(void) {
+void padClear(void) {
     s32 *p = (s32 *)lbl_801A8990;
     f32 f;
     p[0x2D0 / 4] = 0;
@@ -235,7 +235,7 @@ void fn_80009A6C(void) {
 extern f32 lbl_802001D0;
 extern f64 lbl_802001D8;
 extern f64 lbl_802001E0;
-void fn_80009BA0(u8 *arg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
+void padUpdateStickDir(u8 *arg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4) {
     f32 atan2(f32, f32);
     f32 len, ang, t, diff;
     len = sqrtf(farg3 * farg3 + farg4 * farg4);
@@ -357,7 +357,7 @@ static inline void addButtons(u32 *all, u32 buttons) {
 }
 
 static inline void updateStick(PadInput *pad, s8 x, s8 y) {
-    fn_80009BA0((u8 *)pad, ((PadLib *)lbl_801FB098)->adc_th, ((PadLib *)lbl_801FB098)->adc_angle, x, y);
+    padUpdateStickDir((u8 *)pad, ((PadLib *)lbl_801FB098)->adc_th, ((PadLib *)lbl_801FB098)->adc_angle, x, y);
 }
 
 static inline u32 getPressed(u32 last, u32 held) {
@@ -468,7 +468,7 @@ void padUpdate(void) {
 
 extern char lbl_8017B818[];
 extern void HSD_PadRumbleRemove();
-void fn_8000A130(char *arg0) {
+void dbgPrintPad(char *arg0) {
     char *s = lbl_8017B818;
     dbgPrintf(s + 0x60, *(s32 *)(arg0 + 0x24), *(s32 *)(arg0 + 0x28), *(s32 *)(arg0 + 0x2C), *(s32 *)(arg0 + 0x20), *(s32 *)(arg0 + 0x38));
     dbgPrintf(s + 0x78, *(f32 *)(arg0 + 4), *(f32 *)(arg0 + 8));
@@ -476,7 +476,7 @@ void fn_8000A130(char *arg0) {
     dbgPrintf(s + 0x8C, *(f32 *)(arg0 + 0x14), *(f32 *)(arg0 + 0x18));
 }
 
-void fn_8000A1C4(u8 arg0, s32 arg1) {
+void padRumbleSet(u8 arg0, s32 arg1) {
     switch (arg1) {
     case 3:
         HSD_PadRumbleAdd(arg0, 0, 0xA, 0, &lbl_801FD868);
@@ -488,12 +488,12 @@ void fn_8000A1C4(u8 arg0, s32 arg1) {
     }
 }
 
-void fn_8000A224(void) {
+void padRumbleStopAll(void) {
     M2C_UNK HSD_PadRumbleRemoveAll();
     HSD_PadRumbleRemoveAll();
 }
 
-void fn_8000A244(s32 a, s32 b) {
+void padRumblePlay(s32 a, s32 b) {
     s32 u;
     if (lbl_801AA12C[a + 0x24] != 0) {
         switch (b) {
@@ -513,7 +513,7 @@ void fn_8000A244(s32 a, s32 b) {
     }
 }
 
-void fn_8000A300(void *arg0, s32 arg1, s8 arg2) {
+void dbgMenuInit(void *arg0, s32 arg1, s8 arg2) {
     M2C_FIELD(arg0, s16 *, 0) = 0;
     M2C_FIELD(arg0, s8 *, 2) = 0;
     M2C_FIELD(arg0, s8 *, 3) = 0;
@@ -528,16 +528,16 @@ void fn_8000A300(void *arg0, s32 arg1, s8 arg2) {
     M2C_FIELD(arg0, s32 *, 0x18) = 0;
 }
 
-void fn_8000A33C(ObjA3 *o) {
+void dbgMenuRun(ObjA3 *o) {
     switch (o->f2) {
     case 0:
         o->f2 = o->f2 + 1;
     case 1:
         if (o->f3 == 0) {
-            fn_8000A474(o);
+            dbgMenuMove(o);
             o->f8(o->f10, o->f7);
         }
-        fn_8000A3D0(o);
+        dbgMenuDraw(o);
         break;
     case 0xF0:
     case 0xF8:
@@ -545,21 +545,21 @@ void fn_8000A33C(ObjA3 *o) {
     }
 }
 
-void fn_8000A3D0(ObjA3 *o) {
+void dbgMenuDraw(ObjA3 *o) {
     s32 i;
     o->f8(o->f10, 0x100);
     for (i = 1; i <= o->f6; i++) {
         if (i == o->f7) {
-            fn_8000A6B0(o);
+            dbgMenuPrintCursor(o);
         } else {
-            fn_8000A6E8(o);
+            dbgMenuPrintBlank(o);
         }
         o->f8(o->f10, i + 0x100);
     }
     o->f8(o->f10, 0x1FF);
 }
 
-void fn_8000A474(ObjA3 *arg0) {
+void dbgMenuMove(ObjA3 *arg0) {
     u8 *o = (u8 *)arg0;
     u32 *in = lbl_801A8C34;
     u32 *pad;
@@ -628,7 +628,7 @@ void fn_8000A474(ObjA3 *arg0) {
     }
 }
 
-void fn_8000A6B0(ObjA3 *o) {
+void dbgMenuPrintCursor(ObjA3 *o) {
     switch (o->f4) {
     case 0:
         dbgPrintf(&lbl_801FD888);
@@ -636,7 +636,7 @@ void fn_8000A6B0(ObjA3 *o) {
     }
 }
 
-void fn_8000A6E8(ObjA3 *o) {
+void dbgMenuPrintBlank(ObjA3 *o) {
     switch (o->f4) {
     case 0:
         dbgPrintf(&lbl_801FD88C);
@@ -732,7 +732,7 @@ s32 menuAdjustNumber(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
     return 1;
 }
 
-s32 fn_8000A9C4(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
+s32 menuAdjustValueDir(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
     s32 var_r4;
 
     if (*arg0 < arg1) {
@@ -772,7 +772,7 @@ s32 fn_8000A9C4(s16 *arg0, s16 arg1, s16 arg2, s32 arg3) {
     return 0;
 }
 
-void fn_8000AB10(s32 unused, s32 a) {
+void dbgPrintOnOff(s32 unused, s32 a) {
     switch (a) {
     case 0:
         dbgPrintf(&lbl_801FD890);
@@ -783,7 +783,7 @@ void fn_8000AB10(s32 unused, s32 a) {
     }
 }
 
-void fn_8000AB60(void) {
+void sysClearState(void) {
     u8 *p = lbl_801A8D78;
     memset(p, 0, 0x1374);
     memset(p + 0x1374, 0, 0x40);
@@ -830,7 +830,7 @@ void fn_8000AC5C(s32 arg0) {
     }
 }
 
-void fn_8000AC94(s32 arg0) {
+void pauseInit(s32 arg0) {
     extern void fn_8004A6F8(void);
     extern void fn_8004C2D8(void);
     extern void fn_8004C984(void);
@@ -861,7 +861,7 @@ void fn_8000AC94(s32 arg0) {
     }
 }
 
-void fn_8000AD30(void) {
+void pauseExit(void) {
     extern char lbl_801A8760[];
     extern void heapFree(void *, u32);
     u32 *p = (u32 *)((char *)lbl_801AA1F8 + 0xC);
@@ -873,7 +873,7 @@ void fn_8000AD30(void) {
 
 s32 bgmPause(void);
 s32 bgmResume(void);
-s32 fn_8000AD80(void *arg) {
+s32 pauseUpdate(void *arg) {
     extern char lbl_801FD8A0;
     u32 *a = arg;
     s16 *p = lbl_801AA1F8;
@@ -903,7 +903,7 @@ s32 fn_8000AD80(void *arg) {
             lbl_801AA1F8[1] = 0xF;
             lbl_801AA1F8[2] = 0;
             bgmPause();
-            *(u8 **)&p[8] = fn_80009974((u8 *)1);
+            *(u8 **)&p[8] = padSetConfig((u8 *)1);
         }
         *p = lbl_801AA1F8[1] ^ lbl_801AA1F8[2];
     } else if (lbl_801AA1F8[1] > 0) {
@@ -912,7 +912,7 @@ s32 fn_8000AD80(void *arg) {
             dbgPrintf(&lbl_801FD8A0);
         }
         if (a[10] & 0x1000) {
-            fn_80009974(*(u8 **)&p[8]);
+            padSetConfig(*(u8 **)&p[8]);
             if (a[9] & 0x10) {
                 sndRequest(0x300, 5, 0x7F00, 0);
                 bgmResume();
@@ -938,7 +938,7 @@ s32 fn_8000AD80(void *arg) {
     return *p;
 }
 
-void fn_8000AFAC(void) {
+void sysInitHSD(void) {
     extern char GXNtsc480IntDf[];
     extern char lbl_801FC2E0[];
     extern struct { u8 pad[0x3C]; s32 f3c; } lbl_801AA0EC;

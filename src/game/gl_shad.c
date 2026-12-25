@@ -20,7 +20,7 @@ extern void HSD_JObjWalkTree(void *, void *, int);
 extern u8 lbl_801A8D78[];
 extern void __assert(void *, int, void *);
 s32 taskSendAll(s32 arg0);
-void fn_8000A244(s32 a, s32 b);
+void padRumblePlay(s32 a, s32 b);
 extern void fn_80012FBC(void *, s32, s32);
 extern void fn_800130F8(void *, s32, s32);
 void fn_80012FBC(void *arg0, s32 idx, s32 mode);
@@ -351,7 +351,7 @@ void fn_8001B660(void *arg0, int arg1) {
 
 void fn_8001B954(void *, s32);
 void fn_8001B6A4(int *p) {
-    f32 fn_80047458(M2C_UNK);
+    f32 stageGetGroundY(M2C_UNK);
     p[0x48] = 0;
     p[0x49] = 0;
     p[0x4A] = 0;
@@ -388,7 +388,7 @@ void fn_8001B6A4(int *p) {
     p[0xAC] = 0;
     p[0xAD] = 0;
     p[0xAE] = 0;
-    *(f32 *)&p[0x55] = fn_80047458(0);
+    *(f32 *)&p[0x55] = stageGetGroundY(0);
     p[0x207] = 0x208;
     p[0x208] = 0x100;
     p[0x209] = 0x100;
@@ -397,7 +397,7 @@ void fn_8001B6A4(int *p) {
 }
 
 void fn_8001B7A0(void *arg0, int arg1, int arg2) {
-    void fn_8000A244(s32, s32, s32);
+    void padRumblePlay(s32, s32, s32);
     s32 fn_8003FF88(s32);
     switch (fn_8003FF88(-1)) {
     case 3:
@@ -409,7 +409,7 @@ void fn_8001B7A0(void *arg0, int arg1, int arg2) {
         break;
     }
     if (*(int *)((char *)arg0 + 0x10) == 0) {
-        fn_8000A244(*(int *)((char *)arg0 + 4), arg1, arg2);
+        padRumblePlay(*(int *)((char *)arg0 + 4), arg1, arg2);
     }
 }
 
@@ -486,8 +486,8 @@ static inline void sendEvent(char *p, s32 arg) {
 }
 
 s32 fn_8001B978(char *p) {
-    s32 fn_800474AC(F2V *, f32 *, s32);
-    f32 fn_80047458(M2C_UNK);
+    s32 stageFindGround(F2V *, f32 *, s32);
+    f32 stageGetGroundY(M2C_UNK);
     s32 res;
     s32 ret = 0;
     s32 was;
@@ -501,7 +501,7 @@ s32 fn_8001B978(char *p) {
     *(u32 *)(p + 0x124) &= ~0x80000;
     getJointPos(*(char **)(p + 0x108), 5, &v);
     v.y += 10.0;
-    if (!fn_800474AC(&v, &out, 0)) {
+    if (!stageFindGround(&v, &out, 0)) {
         ok = 0;
         *(f32 *)(p + 0x154) = out;
     } else {
@@ -509,7 +509,7 @@ s32 fn_8001B978(char *p) {
     }
     getJointPos(*(char **)(p + 0x108), 3, &v);
     v.y += 10.0;
-    if (!fn_800474AC(&v, &out, 0)) {
+    if (!stageFindGround(&v, &out, 0)) {
         ok = 0;
         *(f32 *)(p + 0x154) = out;
     } else {
@@ -517,7 +517,7 @@ s32 fn_8001B978(char *p) {
     }
     getObjPos(p, &v);
     v.y += 10.0;
-    res = fn_800474AC(&v, &out, 1);
+    res = stageFindGround(&v, &out, 1);
     if (!(res & 1)) {
         ok = 0;
         *(f32 *)(p + 0x154) = out;
@@ -561,7 +561,7 @@ s32 fn_8001B978(char *p) {
             ret = 1;
         }
         *(u32 *)(p + 0x124) |= 0x80000;
-        best = fn_80047458(0);
+        best = stageGetGroundY(0);
         if ((*(u32 *)(p + 0x134) & 0x80000) && !(old0 & 0x20000) && (old0 & 0x40000)) {
             fn_8001C1B8(p, 0x40, 0);
         }
