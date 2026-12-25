@@ -31,11 +31,11 @@ typedef struct Fl388 {
     u8 d:1;
     u8 rest:4;
     u8 pad1[3];
-    s32 x4;
-    u8 x8;
-    u8 x9;
+    s32 gobj;
+    u8 p_link;
+    u8 p_prio;
     u8 padA[2];
-    s32 xC;
+    s32 ref;
 } Fl388;
 
 struct Nd161 { Nd161 *next0; Nd161 *next; Nd161 *prev; u8 lvl; u8 pad2[3]; Ty161 *type; };
@@ -108,7 +108,7 @@ void HSD_GObj_RunProcs(void) {
                             HSD_GObjFree((void *)n->arg);
                         } else {
                             if (FL->d) {
-                                gobjMovePLink(FL->x4, n->arg, FL->x8, FL->x9, FL->xC);
+                                gobjMovePLink(FL->gobj, n->arg, FL->p_link, FL->p_prio, FL->ref);
                             }
                             if (FL->c) {
                                 HSD_GObjProc_RemoveProc((void *)n);

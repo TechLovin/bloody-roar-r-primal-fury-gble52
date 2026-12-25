@@ -1,7 +1,7 @@
 /* 0x8001AD70-0x8001BE98. Original file name, from an assert; boundaries from constant pools. */
 #include "common.h"
 
-typedef struct F2A8 { s32 *unk0; void *unk4; u8 pad8[0x18]; u8 unk20; u8 pad21[3]; struct F2AC *unk24; } F2A8;
+typedef struct F2A8 { s32 *unk0; void *camera; u8 pad8[0x18]; u8 intensity; u8 pad21[3]; struct F2AC *unk24; } F2A8;
 typedef struct F2AC { u8 pad[8]; u16 unk8; u8 padA[6]; u8 unk10, unk11, unk12; } F2AC;
 typedef struct F2V { f32 x, y, z; } F2V;
 
@@ -32,7 +32,7 @@ static inline void HSD_ShadowSetIntensity(F2A8 *shadow, u8 intensity) {
     if (shadow == NULL) {
         __assert("shadow.h", 0x63, "shadow");
     }
-    shadow->unk20 = intensity;
+    shadow->intensity = intensity;
 }
 
 static inline F2AC *HSD_ShadowGetUserData(F2A8 *shadow) {
@@ -239,10 +239,10 @@ s32 arg2;
             arg1 = arg0->unk0[1];
         }
         HSD_MtxGetTranslate(arg1 + 0x44, &sp8C);
-        HSD_CObjSetInterest(arg0->unk4, &sp8C);
-        HSD_CObjGetEyePosition(arg0->unk4, &sp2C);
+        HSD_CObjSetInterest(arg0->camera, &sp8C);
+        HSD_CObjGetEyePosition(arg0->camera, &sp2C);
         shadowSetupCamera(arg0, p, 100.0f);
-        HSD_CObjGetUpVector(arg0->unk4, &sp20);
+        HSD_CObjGetUpVector(arg0->camera, &sp20);
         HSD_ViewingRectInit(sp38, &sp2C, &sp8C, &sp20, getLightType(p) == 1 ? 0 : 1);
         shadowSetFrustum(arg0, 15.0f, -12.0f, -10.0f, 10.0f);
         if (arg2 < 0) {

@@ -48,11 +48,11 @@ void __assert(void *, int, void *);
 extern void *memcpy(void *, const void *, u32);
 void HSD_ObjAllocInit(void *, int, int);
 typedef struct {
-    s32 pad0; u32 f4; s32 f8, fC, f10, f14, f18, f1C, f20, f24, f28, f2C, f30;
-    u8 f34; u8 pad35[3];
-    s32 f38, f3C, f40, f44, f48, f4C, f50, f54;
-    u8 f58; u8 pad59[3];
-    s32 f5C, pad60, f64, f68, f6C, f70;
+    s32 pad0; u32 flags; s32 stage, coord, map, color, clr_op, clr_a, clr_b, clr_c, clr_d, clr_scale, clr_bias;
+    u8 clr_clamp; u8 pad35[3];
+    s32 clr_out_reg, alpha_op, alpha_a, alpha_b, alpha_c, alpha_d, alpha_scale, alpha_bias;
+    u8 alpha_clamp; u8 pad59[3];
+    s32 alpha_out_reg, pad60, ras_swap, tex_swap, kcsel, kasel;
 } S_8013D7D8;
 s32 HSD_Index2TevStage(u32);
 s32 HSD_TexCoordID2Num();
@@ -64,7 +64,7 @@ void HSD_SetupTevStage(S_8013D7D8 *);
 void HSD_SetTevRegAll(void);
 typedef struct Node8013 {
     struct Node8013 *next;
-    s32 unk4;
+    s32 chan;
     s32 unk8;
 } Node8013;
 extern s32 stateNumTexGens;
@@ -206,7 +206,7 @@ void HSD_SetupChannelAll(Node8013 *arg0) {
     s32 max = 0;
     Node8013 *p = arg0;
     while (p != NULL) {
-        s32 v = HSD_Channel2Num(p->unk4);
+        s32 v = HSD_Channel2Num(p->chan);
         if (v > max) {
             max = v;
         }
@@ -264,19 +264,19 @@ void GXSetTevSwapMode(s32, s32, s32);
 void GXSetTevOrder(s32, s32, s32, s32);
 void HSD_SetupTevStage(S_8013D7D8 *a) {
     s32 pad[2];
-    GXSetTevOrder(a->f8, a->fC, a->f10, a->f14);
-    if (a->f4 == 0) {
-        GXSetTevOp(a->f8, a->f18);
-        GXSetTevSwapMode(a->f8, 0, 0);
+    GXSetTevOrder(a->stage, a->coord, a->map, a->color);
+    if (a->flags == 0) {
+        GXSetTevOp(a->stage, a->clr_op);
+        GXSetTevSwapMode(a->stage, 0, 0);
         return;
     }
-    GXSetTevColorOp(a->f8, a->f18, a->f30, a->f2C, a->f34, a->f38);
-    GXSetTevColorIn(a->f8, a->f1C, a->f20, a->f24, a->f28);
-    GXSetTevAlphaOp(a->f8, a->f3C, a->f54, a->f50, a->f58, a->f5C);
-    GXSetTevAlphaIn(a->f8, a->f40, a->f44, a->f48, a->f4C);
-    GXSetTevSwapMode(a->f8, a->f64, a->f68);
-    GXSetTevKColorSel(a->f8, a->f6C);
-    GXSetTevKAlphaSel(a->f8, a->f70);
+    GXSetTevColorOp(a->stage, a->clr_op, a->clr_bias, a->clr_scale, a->clr_clamp, a->clr_out_reg);
+    GXSetTevColorIn(a->stage, a->clr_a, a->clr_b, a->clr_c, a->clr_d);
+    GXSetTevAlphaOp(a->stage, a->alpha_op, a->alpha_bias, a->alpha_scale, a->alpha_clamp, a->alpha_out_reg);
+    GXSetTevAlphaIn(a->stage, a->alpha_a, a->alpha_b, a->alpha_c, a->alpha_d);
+    GXSetTevSwapMode(a->stage, a->ras_swap, a->tex_swap);
+    GXSetTevKColorSel(a->stage, a->kcsel);
+    GXSetTevKAlphaSel(a->stage, a->kasel);
 }
 
 extern s32 HSD_TevStage2Num(u32);

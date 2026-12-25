@@ -29,11 +29,11 @@ typedef struct RelocFile {
     u32 nC;
     u32 n10;
     u32 pad14[3];
-    u32 p20;
-    u32 *p24;
-    u32 p28;
-    u32 p2C;
-    u32 p30;
+    u32 data;
+    u32 *reloc_info;
+    u32 public_info;
+    u32 extern_info;
+    u32 symbols;
     u32 pad34[2];
     u32 flags;
     u8 *base;
@@ -43,52 +43,52 @@ extern void *memcpy(void *, const void *, u32);
 typedef struct PoolEnt { s32 id; s32 off; } PoolEnt;
 typedef struct PoolA {
     u8 pad0[4];
-    u32 f4;
+    u32 data_size;
     u8 pad8[8];
-    u32 f10;
+    u32 nb_extern;
     u8 pad14[0xC];
-    s32 f20;
+    s32 data;
     u8 pad24[8];
-    PoolEnt *f2C;
-    s32 f30;
+    PoolEnt *extern_info;
+    s32 symbols;
 } PoolA;
 typedef struct PoolB {
     u8 pad0[0xC];
-    u32 fC;
+    u32 nb_public;
     u8 pad10[0x10];
-    s32 f20;
+    s32 data;
     u8 pad24[4];
-    PoolEnt *f28;
+    PoolEnt *public_info;
     u8 pad2C[4];
-    s32 f30;
+    s32 symbols;
 } PoolB;
 typedef struct Pool9100 {
     u8 pad0[0xC];
-    u32 fC;
-    u32 f10;
+    u32 nb_public;
+    u32 nb_extern;
     u8 pad14[0xC];
-    s32 f20;
+    s32 data;
     u8 pad24[4];
-    PoolEnt *f28;
-    PoolEnt *f2C;
-    s32 f30;
+    PoolEnt *public_info;
+    PoolEnt *extern_info;
+    s32 symbols;
     struct Pool9100 *next;
     s32 name;
 } Pool9100;
 extern s32 strcmp(s32, s32);
 
 static inline s32 pool_name9100(Pool9100 *p, u32 i) {
-    if (((s32)i < 0) || (p->f10 <= i)) {
+    if (((s32)i < 0) || (p->nb_extern <= i)) {
         return 0;
     }
-    return p->f30 + p->f2C[i].off;
+    return p->symbols + p->extern_info[i].off;
 }
 
 static inline s32 pool_id9100(Pool9100 *p, s32 name) {
     u32 j;
-    for (j = 0; j < p->fC; j++) {
-        if (strcmp(p->f30 + p->f28[j].off, name) == 0) {
-            return p->f20 + p->f28[j].id;
+    for (j = 0; j < p->nb_public; j++) {
+        if (strcmp(p->symbols + p->public_info[j].off, name) == 0) {
+            return p->data + p->public_info[j].id;
         }
     }
     return 0;
@@ -104,8 +104,8 @@ static inline void Locate(RelocFile *f) {
     u32 *p;
 
     for (i = 0; i < f->n8; i++) {
-        p = (u32 *)((u8 *)f->p20 + f->p24[i]);
-        *p += f->p20;
+        p = (u32 *)((u8 *)f->data + f->reloc_info[i]);
+        *p += f->data;
     }
 }
 
@@ -123,23 +123,23 @@ s32 HSD_ArchiveParse(RelocFile *f, u8 *data, u32 size) {
     }
     off = 0x20;
     if (f->n4 != 0) {
-        f->p20 = (u32)(data + off);
+        f->data = (u32)(data + off);
         off = f->n4 + off;
     }
     if (f->n8 != 0) {
-        f->p24 = (u32 *)(data + off);
+        f->reloc_info = (u32 *)(data + off);
         off += f->n8 * 4;
     }
     if (f->nC != 0) {
-        f->p28 = (u32)(data + off);
+        f->public_info = (u32)(data + off);
         off += f->nC * 8;
     }
     if (f->n10 != 0) {
-        f->p2C = (u32)(data + off);
+        f->extern_info = (u32)(data + off);
         off += f->n10 * 8;
     }
     if (off < f->size) {
-        f->p30 = (u32)(data + off);
+        f->symbols = (u32)(data + off);
     }
     f->base = data;
     Locate(f);
@@ -150,19 +150,19 @@ s32 HSD_ArchiveGetPublicAddress(PoolB *arg0, s32 arg1) {
     s32 strcmp(s32, s32);
     u32 i;
 
-    for (i = 0; i < arg0->fC; i++) {
-        if (strcmp(arg0->f30 + arg0->f28[i].off, arg1) == 0) {
-            return arg0->f20 + arg0->f28[i].id;
+    for (i = 0; i < arg0->nb_public; i++) {
+        if (strcmp(arg0->symbols + arg0->public_info[i].off, arg1) == 0) {
+            return arg0->data + arg0->public_info[i].id;
         }
     }
     return 0;
 }
 
 s32 HSD_ArchiveGetExtern(PoolA *arg0, s32 arg1) {
-    if ((arg1 < 0) || (arg0->f10 <= (u32) arg1)) {
+    if ((arg1 < 0) || (arg0->nb_extern <= (u32) arg1)) {
         return 0;
     }
-    return arg0->f30 + arg0->f2C[arg1].off;
+    return arg0->symbols + arg0->extern_info[arg1].off;
 }
 
 void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2) {
@@ -170,18 +170,18 @@ void HSD_ArchiveLocateExtern(PoolA *arg0, s32 arg1, u32 arg2) {
     u32 next;
     int i;
 
-    for (i = 0; i < arg0->f10; i++) {
-        if (strcmp(arg1, arg0->f30 + arg0->f2C[i].off) == 0) {
-            offset = arg0->f2C[i].id;
+    for (i = 0; i < arg0->nb_extern; i++) {
+        if (strcmp(arg1, arg0->symbols + arg0->extern_info[i].off) == 0) {
+            offset = arg0->extern_info[i].id;
             break;
         }
     }
     if (offset == -1) {
         return;
     }
-    while (offset != -1 && offset < arg0->f4) {
-        next = *(u32 *)(arg0->f20 + offset);
-        *(u32 *)(arg0->f20 + offset) = arg2;
+    while (offset != -1 && offset < arg0->data_size) {
+        next = *(u32 *)(arg0->data + offset);
+        *(u32 *)(arg0->data + offset) = arg2;
         offset = next;
     }
 }
@@ -216,19 +216,19 @@ void *archiveLoadFile(const char *name) {
         }
         off = 0x20;
         size = h->n4;
-        h->p20 = HSD_MemAlloc(ROUND_UP_32(size));
-        if (h->p20 == 0) goto fail;
+        h->data = HSD_MemAlloc(ROUND_UP_32(size));
+        if (h->data == 0) goto fail;
         h->base = NULL;
-        if (DVDReadPrio(fi, (void *)h->p20, ROUND_UP_32(size), off, 2) < size) {
+        if (DVDReadPrio(fi, (void *)h->data, ROUND_UP_32(size), off, 2) < size) {
             OSReport(lbl + 0xE0);
             goto fail;
         }
         off += size;
         if (h->n8 != 0) {
             size = h->n8 * 4;
-            h->p24 = (u32 *)HSD_MemAlloc(ROUND_UP_32(size));
-            if (h->p24 == NULL) goto fail;
-            if (DVDReadPrio(fi, h->p24, ROUND_UP_32(size), off, 2) < size) {
+            h->reloc_info = (u32 *)HSD_MemAlloc(ROUND_UP_32(size));
+            if (h->reloc_info == NULL) goto fail;
+            if (DVDReadPrio(fi, h->reloc_info, ROUND_UP_32(size), off, 2) < size) {
                 OSReport(lbl + 0x110);
                 goto fail;
             }
@@ -236,9 +236,9 @@ void *archiveLoadFile(const char *name) {
         }
         if (h->nC != 0) {
             size = h->nC * 8;
-            h->p28 = HSD_MemAlloc(ROUND_UP_32(size));
-            if (h->p28 == 0) goto fail;
-            if (DVDReadPrio(fi, (void *)h->p28, ROUND_UP_32(size), off, 2) < size) {
+            h->public_info = HSD_MemAlloc(ROUND_UP_32(size));
+            if (h->public_info == 0) goto fail;
+            if (DVDReadPrio(fi, (void *)h->public_info, ROUND_UP_32(size), off, 2) < size) {
                 OSReport(lbl + 0x140);
                 goto fail;
             }
@@ -246,9 +246,9 @@ void *archiveLoadFile(const char *name) {
         }
         if (h->n10 != 0) {
             size = h->n10 * 8;
-            h->p2C = HSD_MemAlloc(ROUND_UP_32(size));
-            if (h->p2C == 0) goto fail;
-            if (DVDReadPrio(fi, (void *)h->p2C, ROUND_UP_32(size), off, 2) < size) {
+            h->extern_info = HSD_MemAlloc(ROUND_UP_32(size));
+            if (h->extern_info == 0) goto fail;
+            if (DVDReadPrio(fi, (void *)h->extern_info, ROUND_UP_32(size), off, 2) < size) {
                 OSReport(lbl + 0x170);
                 goto fail;
             }
@@ -256,9 +256,9 @@ void *archiveLoadFile(const char *name) {
         }
         size = h->size - off;
         if (size != 0) {
-            h->p30 = HSD_MemAlloc(ROUND_UP_32(size));
-            if (h->p30 == 0) goto fail;
-            if (DVDReadPrio(fi, (void *)h->p30, ROUND_UP_32(size), off, 2) < size) {
+            h->symbols = HSD_MemAlloc(ROUND_UP_32(size));
+            if (h->symbols == 0) goto fail;
+            if (DVDReadPrio(fi, (void *)h->symbols, ROUND_UP_32(size), off, 2) < size) {
                 OSReport(lbl + 0x1A0);
                 goto fail;
             }
@@ -319,7 +319,7 @@ void archiveLoadExterns(Pool9100 *arg0, Pool9100 *head, CreateArchiveFn create, 
         create = (CreateArchiveFn)archiveLoadDefault;
         ctx = head;
     }
-    for (i = 0; i < arg0->f10; i++) {
+    for (i = 0; i < arg0->nb_extern; i++) {
         name = pool_name9100(arg0, i);
         if (name != 0) {
             strcpy(archiveExternName, name);
@@ -361,7 +361,7 @@ void archiveLinkExterns(Pool9100 *arg0, Pool9100 *arg1) {
         arg1 = arg0;
     }
     for (; arg0 != NULL; arg0 = arg0->next) {
-        for (i = 0; i < arg0->f10; i++) {
+        for (i = 0; i < arg0->nb_extern; i++) {
             name = pool_name9100(arg0, i);
             if (name != 0) {
                 strcpy(lbl_801FBA18, name);
@@ -375,7 +375,7 @@ void archiveLinkExterns(Pool9100 *arg0, Pool9100 *arg1) {
                         if (c != NULL) {
                             res = pool_id9100(cur, (s32)c);
                         } else {
-                            res = cur->f20;
+                            res = cur->data;
                         }
                         HSD_ArchiveLocateExtern(arg0, name, res);
                     }

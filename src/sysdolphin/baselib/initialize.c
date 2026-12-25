@@ -26,7 +26,7 @@ extern void OSReport(const char *, ...);
 extern void __assert(void *, int, void *);
 void __assert(void *, int, void *);
 typedef struct { u8 p0[0xc]; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; } St801F9A68;
-typedef struct { u8 p0[8]; u16 f8; u8 pA[6]; u16 f10; u8 p12[6]; u8 f18; u8 f19; } St801FAEA0;
+typedef struct { u8 p0[8]; u16 xfbHeight; u8 pA[6]; u16 viHeight; u8 p12[6]; u8 field_rendering; u8 aa; } St801FAEA0;
 typedef struct HSD_MemReport {
     u32 total;
     u32 system;
@@ -258,12 +258,12 @@ void HSD_StartRender(s32 arg0) {
     extern s32 hsdRenderPass;
     St801FAEA0 *s = (St801FAEA0 *)HSD_VIData;
     hsdRenderPass = arg0;
-    if (s->f19 != 0) {
+    if (s->aa != 0) {
         GXSetPixelFmt(2, hsdZFormat);
     } else {
         GXSetPixelFmt(hsdPixelFormat, 0);
     }
-    GXSetFieldMode(s->f18, s->f8 < s->f10);
+    GXSetFieldMode(s->field_rendering, s->xfbHeight < s->viHeight);
     if (hsdInvalidateFlags != 0) {
         if (hsdInvalidateFlags & 1) {
             GXInvalidateVtxCache();

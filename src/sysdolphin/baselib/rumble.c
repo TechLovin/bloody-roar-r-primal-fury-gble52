@@ -19,16 +19,16 @@ extern u8 HSD_PadLibData[];
 extern void HSD_PadRumbleFree();
 typedef struct QNode {
     struct QNode *next;
-    s32 unk4;
-    u8 unk8;
-    u8 unk9;
-    u8 unkA;
-    u16 unkC;
-    u16 unkE;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
+    s32 id;
+    u8 pause;
+    u8 priority;
+    u8 status;
+    u16 loop_count;
+    u16 wait;
+    s32 frame;
+    s32 stack;
+    s32 listp;
+    s32 headp;
 } QNode;
 typedef struct QPool {
     u16 max;
@@ -122,7 +122,7 @@ void HSD_PadRumbleRemoveAll(void) {
 static inline void insertNode(QList *q, QNode *n) {
     QNode **pp = &q->head;
     QNode *cur;
-    while ((cur = *pp) != NULL && cur->unk9 <= n->unk9) {
+    while ((cur = *pp) != NULL && cur->priority <= n->priority) {
         pp = &cur->next;
     }
     n->next = cur;
@@ -138,16 +138,16 @@ s32 HSD_PadRumbleAdd(u8 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
     n = pool->free;
     if (n != NULL && q->count < pool->max) {
         pool->free = n->next;
-        n->unk4 = arg1;
-        n->unk8 = 0;
-        n->unk9 = arg3;
-        n->unkA = 0;
-        n->unkC = 0;
-        n->unkE = 0;
-        n->unk10 = arg2;
-        n->unk14 = 0;
-        n->unk1C = arg4;
-        n->unk18 = arg4;
+        n->id = arg1;
+        n->pause = 0;
+        n->priority = arg3;
+        n->status = 0;
+        n->loop_count = 0;
+        n->wait = 0;
+        n->frame = arg2;
+        n->stack = 0;
+        n->headp = arg4;
+        n->listp = arg4;
         insertNode(q, n);
         ret = 1;
     }

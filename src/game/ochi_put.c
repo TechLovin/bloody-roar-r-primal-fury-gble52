@@ -178,7 +178,7 @@ static inline void eobj_setTranslate(EObj *o, V3_92294 *translate) {
 
 typedef struct F92E04Sub { u32 flags; u8 pad4[0x3C]; } F92E04Sub;
 typedef struct F92E04B { u8 pad0[0x1C]; f32 f1C; u8 pad20[8]; f32 f28; u8 pad2C[4]; void *f30; F92E04Sub *f34; } F92E04B;
-typedef struct F92E04A { u8 pad0[0x14]; u32 flags; u8 pad18[8]; f32 f20; u8 pad24[0x18]; f32 f3C; } F92E04A;
+typedef struct F92E04A { u8 pad0[0x14]; u32 flags; u8 pad18[8]; f32 rotY; u8 pad24[0x18]; f32 f3C; } F92E04A;
 typedef struct F92E04 { u8 pad0[0x28]; F92E04A *a; F92E04B *b; } F92E04;
 typedef struct Obj14 {
     u32 flags;
@@ -962,7 +962,7 @@ void viewModelUpdate(F92E04 *self) {
         if (a == NULL) {
             __assert(&lbl_801FEAF8, 0x40F, &lbl_801FEB00);
         }
-        a->f20 = a->f20 + f;
+        a->rotY = a->rotY + f;
         if (!(a->flags & 0x2000000)) {
             if (a != NULL) {
                 if (!eobj_check4((EObj *)a)) {

@@ -52,20 +52,20 @@ typedef struct V154BD4 { f32 x, y, z; } V154BD4;
 typedef struct O154BD4 { char pad[0x50]; f32 x; char pad2[0xC]; f32 y; char pad3[0xC]; f32 z; V154BD4 *p; } O154BD4;
 extern void __assert(void *, int, void *);
 typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; u32 padC; struct N14C1B8 *child; u32 flags; } N14C1B8;
-typedef struct N7BC { struct N7BC *next; u32 f4; N14C1B8 *obj; } N7BC;
+typedef struct N7BC { struct N7BC *next; u32 flags; N14C1B8 *obj; } N7BC;
 typedef struct V80149F90 { f32 x, y, z; } V80149F90;
 typedef struct B80149F90 { u8 pad0[0x14]; u32 flags; u8 pad18[0x2C]; u8 m44[0x30]; V80149F90 *m74; } B80149F90;
 typedef struct O80149F90 { u8 pad0[0xC]; B80149F90 *parent; u8 pad10[4]; u32 flags; u8 pad18[4]; u8 m1C[0x10]; V80149F90 m2C; u8 m38[0xC]; u8 m44[0x30]; V80149F90 *m74; u8 pad78[4]; struct { u8 pad[0x18]; B80149F90 *f18; } *m7C; } O80149F90;
 
 static inline int n7bcIsType(N7BC *n) {
-    if ((n->f4 & 0x70000000) == 0x10000000) {
+    if ((n->flags & 0x70000000) == 0x10000000) {
         return 1;
     }
     return 0;
 }
 
 static inline int n7bcIsActive(N7BC *n) {
-    if (n->f4 & 0x80000000) {
+    if (n->flags & 0x80000000) {
         return 1;
     }
     return 0;
@@ -94,10 +94,10 @@ static inline u32 n7bcId(N7BC *n) {
     if (n == NULL) {
         return 0;
     }
-    return n->f4 & 0x0FFFFFFF;
+    return n->flags & 0x0FFFFFFF;
 }
 
-typedef struct N801553 { struct N801553 *unk0; u32 unk4; void *unk8; } N801553;
+typedef struct N801553 { struct N801553 *next; u32 flags; void *u; } N801553;
 void *HSD_RObjAlloc(void);
 void *HSD_ObjAlloc(void *);
 void expLoadDesc(void **, void **);
@@ -111,7 +111,7 @@ typedef struct N801546C0 {
     void *unkC;
     int unk10;
     int unk14;
-    void *unk18;
+    void *aobj;
 } N801546C0;
 void __assert(void *, int, void *);
 extern f32 lbl_80201D38;
@@ -273,8 +273,8 @@ void HSD_RObjReqAnimAllByFlags(N801546C0 *p, u32 arg1, f32 farg0) {
         return;
     }
     for (; p != NULL; p = p->next) {
-        if (p != NULL && p->unk18 != NULL && (arg1 & 0x80)) {
-            HSD_AObjReqAnim(p->unk18, farg0);
+        if (p != NULL && p->aobj != NULL && (arg1 & 0x80)) {
+            HSD_AObjReqAnim(p->aobj, farg0);
         }
     }
 }
@@ -286,8 +286,8 @@ void HSD_RObjReqAnimAll(void *arg0, f32 farg0) {
         return;
     }
     for (; p != NULL; p = p->next) {
-        if (p != NULL && p->unk18 != NULL) {
-            HSD_AObjReqAnim(p->unk18, farg0);
+        if (p != NULL && p->aobj != NULL) {
+            HSD_AObjReqAnim(p->aobj, farg0);
         }
     }
 }
@@ -302,10 +302,10 @@ void HSD_RObjAddAnimAll(N801546C0 *a, N801546C0 *b) {
     }
     for (p = a, q = b; p != NULL && q != NULL; p = p->next, q = q->next) {
         if (p != NULL && q != NULL) {
-            if (p->unk18 != NULL) {
-                HSD_AObjRemove(p->unk18);
+            if (p->aobj != NULL) {
+                HSD_AObjRemove(p->aobj);
             }
-            p->unk18 = (void *)HSD_AObjLoadDesc(q->unk4);
+            p->aobj = (void *)HSD_AObjLoadDesc(q->unk4);
         }
     }
 }
@@ -419,7 +419,7 @@ static inline f32 (*robj_getJObjMtx(RObjJObj *jobj))[4] {
 }
 
 static inline u32 n7bcFlags(N7BC *n) {
-    return n->f4;
+    return n->flags;
 }
 
 /* inlined copy of HSD_RObjGetByType */
@@ -435,8 +435,8 @@ static inline N7BC *robj_getByType(N7BC *list, u32 type, u32 id) {
         } else {
             active = 0;
         }
-        if (active != 0 && (robj->f4 & 0x70000000) == type) {
-            if (id == 0 || id == (robj->f4 & 0x0FFFFFFF)) {
+        if (active != 0 && (robj->flags & 0x70000000) == type) {
+            if (id == 0 || id == (robj->flags & 0x0FFFFFFF)) {
                 return robj;
             }
         }
@@ -657,30 +657,30 @@ u32 HSD_RObjLoadDesc(s32 a0) {
     if (arg0 != NULL) {
         s32 t;
         r = HSD_RObjAlloc();
-        r->unk0 = (N801553 *)HSD_RObjLoadDesc((s32)arg0->unk0);
-        r->unk4 = arg0->unk4;
-        switch ((s32)r->unk4 & 0x70000000) {
+        r->next = (N801553 *)HSD_RObjLoadDesc((s32)arg0->next);
+        r->flags = arg0->flags;
+        switch ((s32)r->flags & 0x70000000) {
         case 0x20000000:
-            t = r->unk4 & 0x0FFFFFFF;
+            t = r->flags & 0x0FFFFFFF;
             switch (t) {
             case 1: case 2: case 3: case 4: case 5: case 6:
-                *(f32 *)&r->unk8 = 0.017453292f * *(f32 *)&arg0->unk8;
+                *(f32 *)&r->u = 0.017453292f * *(f32 *)&arg0->u;
                 break;
             default:
-                *(f32 *)&r->unk8 = *(f32 *)&arg0->unk8;
+                *(f32 *)&r->u = *(f32 *)&arg0->u;
                 break;
             }
             break;
         case 0:
-            expLoadDesc(&r->unk8, arg0->unk8);
+            expLoadDesc(&r->u, arg0->u);
             break;
         case 0x30000000:
-            bcexpLoadDesc(&r->unk8, arg0->unk8);
-            r->unk4 &= 0x8FFFFFFF;
+            bcexpLoadDesc(&r->u, arg0->u);
+            r->flags &= 0x8FFFFFFF;
             break;
         case 0x40000000:
-            *(f32 *)&r->unk8 = ((f32 *)arg0->unk8)[0];
-            ((f32 *)r)[3] = ((f32 *)arg0->unk8)[1];
+            *(f32 *)&r->u = ((f32 *)arg0->u)[0];
+            ((f32 *)r)[3] = ((f32 *)arg0->u)[1];
             break;
         case 0x10000000:
             break;
@@ -711,7 +711,7 @@ void HSD_RObjRemoveAll(u32 arg0) {
                 HSD_RvalueRemoveAll(p->unkC);
                 break;
             }
-            HSD_AObjRemove(p->unk18);
+            HSD_AObjRemove(p->aobj);
             HSD_RObjFree(p);
         }
     }

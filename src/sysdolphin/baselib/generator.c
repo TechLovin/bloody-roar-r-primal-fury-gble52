@@ -9,9 +9,9 @@ extern void HSD_JObjSetupMatrixSub(void *);
 extern char lbl_801FF42C;
 extern char lbl_801FF434;
 typedef Vec A2FC_V;
-typedef struct { u8 p0[4]; void *owner; f32 f8, fC, f10; } A2FC_P;
+typedef struct { u8 p0[4]; void *owner; f32 transX, transY, transZ; } A2FC_P;
 typedef struct { u8 p0[0x14]; u32 flags; u8 p18[0x2C]; f32 f44, f48, f4C, f50, f54, f58, f5C, f60, f64, f68, f6C, f70; } A2FC_B;
-typedef struct { u8 p0[0x10]; A2FC_B *f10; u8 p14[2]; u16 f16; u8 p18[0xC]; f32 f24, f28, f2C, f30, f34, f38; u8 p3C[0x18]; A2FC_P *f54; u8 p58[8]; f32 f60, f64, f68; } A2FC_O;
+typedef struct { u8 p0[0x10]; A2FC_B *jobj; u8 p14[2]; u16 type; u8 p18[0xC]; f32 x, y, z, vx, vy, vz; u8 p3C[0x18]; A2FC_P *appsrt; u8 p58[8]; f32 f60, f64, f68; } A2FC_O;
 extern void __assert(void *, int, void *);
 
 static inline s32 flg2FC(A2FC_B *o) {
@@ -228,21 +228,21 @@ void psUpdateGeneratorJObj(A2FC_O *o) {
     A2FC_V v;
     A2FC_V d;
     A2FC_B *b;
-    if (o->f16 & 0x200) {
-        if ((b = o->f10) != 0) {
+    if (o->type & 0x200) {
+        if ((b = o->jobj) != 0) {
             if (b != 0 && flg2FC(b)) {
                 HSD_JObjSetupMatrixSub(b);
             }
-            if ((o->f16 & 0x100) && o->f54 != 0) {
-                if (o->f54->owner == o) {
-                    o->f54->f8 = b->f50;
-                    o->f54->fC = b->f60;
-                    o->f54->f10 = b->f70;
+            if ((o->type & 0x100) && o->appsrt != 0) {
+                if (o->appsrt->owner == o) {
+                    o->appsrt->transX = b->f50;
+                    o->appsrt->transY = b->f60;
+                    o->appsrt->transZ = b->f70;
                 }
             } else {
-                o->f24 = b->f50;
-                o->f28 = b->f60;
-                o->f2C = b->f70;
+                o->x = b->f50;
+                o->y = b->f60;
+                o->z = b->f70;
             }
             v.x = b->f44; v.y = b->f54; v.z = b->f64;
             PSVECNormalize(&v, &v);
@@ -253,11 +253,11 @@ void psUpdateGeneratorJObj(A2FC_O *o) {
             v.x = b->f4C; v.y = b->f5C; v.z = b->f6C;
             PSVECNormalize(&v, &v);
             m[0][2] = v.x; m[1][2] = v.y; m[2][2] = v.z;
-            d.x = o->f30; d.y = o->f34; d.z = o->f38;
-            o->f30 = m[0][0] * d.x + m[0][1] * d.y + m[0][2] * d.z;
-            o->f34 = m[1][0] * d.x + m[1][1] * d.y + m[1][2] * d.z;
-            o->f38 = m[2][0] * d.x + m[2][1] * d.y + m[2][2] * d.z;
-            if ((o->f16 & 0xF) == 1) {
+            d.x = o->vx; d.y = o->vy; d.z = o->vz;
+            o->vx = m[0][0] * d.x + m[0][1] * d.y + m[0][2] * d.z;
+            o->vy = m[1][0] * d.x + m[1][1] * d.y + m[1][2] * d.z;
+            o->vz = m[2][0] * d.x + m[2][1] * d.y + m[2][2] * d.z;
+            if ((o->type & 0xF) == 1) {
                 d.x = o->f60; d.y = o->f64; d.z = o->f68;
                 o->f60 = b->f44 * d.x + b->f48 * d.y + b->f4C * d.z;
                 o->f64 = b->f54 * d.x + b->f58 * d.y + b->f5C * d.z;

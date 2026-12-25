@@ -20,11 +20,11 @@ extern u8 stateDstAlpha;
 extern u8 stateZCompLoc;
 extern u8 stateDither;
 typedef struct {
-    s32 pad0; u32 f4; s32 f8, fC, f10, f14, f18, f1C, f20, f24, f28, f2C, f30;
-    u8 f34; u8 pad35[3];
-    s32 f38, f3C, f40, f44, f48, f4C, f50, f54;
-    u8 f58; u8 pad59[3];
-    s32 f5C, pad60, f64, f68, f6C, f70;
+    s32 pad0; u32 flags; s32 stage, coord, map, color, clr_op, clr_a, clr_b, clr_c, clr_d, clr_scale, clr_bias;
+    u8 clr_clamp; u8 pad35[3];
+    s32 clr_out_reg, alpha_op, alpha_a, alpha_b, alpha_c, alpha_d, alpha_scale, alpha_bias;
+    u8 alpha_clamp; u8 pad59[3];
+    s32 alpha_out_reg, pad60, ras_swap, tex_swap, kcsel, kasel;
 } S_8013D7D8;
 typedef struct {
     u8 r, g, b, a;
@@ -209,12 +209,12 @@ void HSD_SetupPEMode(s32 arg0, s32 arg1_) {
 void HSD_SetupRenderModeWithCustomPE(s32 arg0, s32 arg1) {
     S_8013D7D8 s;
     if (HSD_StateGetNumTevStages() == 0) {
-        s.f4 = 0;
-        s.f8 = HSD_StateAssignTev();
-        s.fC = 0xFF;
-        s.f10 = 0xFF;
-        s.f14 = 4;
-        s.f18 = 4;
+        s.flags = 0;
+        s.stage = HSD_StateAssignTev();
+        s.coord = 0xFF;
+        s.map = 0xFF;
+        s.color = 4;
+        s.clr_op = 4;
         HSD_SetupTevStage(&s);
     }
     HSD_SetupPEMode(arg0, arg1);
@@ -227,12 +227,12 @@ void HSD_SetupRenderModeWithCustomPE(s32 arg0, s32 arg1) {
 void HSD_SetupRenderMode(s32 arg0) {
     S_8013D7D8 s;
     if (HSD_StateGetNumTevStages() == 0) {
-        s.f4 = 0;
-        s.f8 = HSD_StateAssignTev();
-        s.fC = 0xFF;
-        s.f10 = 0xFF;
-        s.f14 = 4;
-        s.f18 = 4;
+        s.flags = 0;
+        s.stage = HSD_StateAssignTev();
+        s.coord = 0xFF;
+        s.map = 0xFF;
+        s.color = 4;
+        s.clr_op = 4;
         HSD_SetupTevStage(&s);
     }
     HSD_SetupPEMode(arg0, 0);

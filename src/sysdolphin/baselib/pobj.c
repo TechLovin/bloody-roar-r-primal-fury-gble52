@@ -53,11 +53,11 @@ typedef struct N8014683C {
     s32 unk0;
     struct N8014683C *next;
     s32 pad[4];
-    void *unk18;
+    void *aobj;
 } N8014683C;
 typedef struct M8014683C {
     struct M8014683C *next;
-    s32 unk4;
+    s32 aobjdesc;
 } M8014683C;
 extern f32 splGetHelmite(f32, f32, f32, f32, f32, f32);
 extern f32 lbl_80201B78;
@@ -75,10 +75,10 @@ void HSD_PObjAddAnimAll(N8014683C *a, M8014683C *b) {
     }
     for (p = a, q = b; p != NULL; p = p->next, q = (q != NULL) ? q->next : NULL) {
         if (p != NULL) {
-            if (p->unk18 != NULL) {
-                HSD_AObjRemove(p->unk18);
+            if (p->aobj != NULL) {
+                HSD_AObjRemove(p->aobj);
             }
-            p->unk18 = (void *)HSD_AObjLoadDesc(q->unk4);
+            p->aobj = (void *)HSD_AObjLoadDesc(q->aobjdesc);
         }
     }
 }
@@ -88,7 +88,7 @@ void HSD_PObjReqAnimAllByFlags(N8014683C *arg0, u32 arg1, f32 farg0) {
     if (arg0 != NULL) {
         for (p = arg0; p != NULL; p = p->next) {
             if (p != NULL && (arg1 & 8) != 0) {
-                HSD_AObjReqAnim(p->unk18, farg0);
+                HSD_AObjReqAnim(p->aobj, farg0);
             }
         }
     }
@@ -98,7 +98,7 @@ extern s32 *tbl;
 typedef struct VtxFmt478C4 {
     int pad0;
     int idxType;
-    int unk8;
+    int comp_cnt;
     int compType;
     u8 shift;
     u8 pad11;
@@ -113,7 +113,7 @@ typedef struct VtxSrc478C4 {
 typedef struct {
     u8 pad0[4];
     s32 idxType;
-    s32 unk8;
+    s32 comp_cnt;
 } Fn80147538Idx;
 typedef struct {
     u8 pad0[0xC];
@@ -164,12 +164,12 @@ extern void PSMTXConcat(void *, void *, void *);
 extern void HSD_Panic(void *, s32, void *);
 extern void OSReport(const char *, ...);
 typedef struct F980Obj {
-    struct F980Vt { u8 pad0[0x40]; void (*f40)(struct F980Obj *, s32, s32, s32); } *vt;
+    struct F980Vt { u8 pad0[0x40]; void (*setup_mtx)(struct F980Obj *, s32, s32, s32); } *vt;
     u8 pad4[4];
-    void *f8;
-    u16 fC;
-    u16 fE;
-    s32 f10;
+    void *verts;
+    u16 flags;
+    u16 n_display;
+    s32 display;
     u32 f14;
 } F980Obj;
 extern s32 HSD_MemAlloc(s32);
@@ -681,7 +681,7 @@ void get_shape_vertex_xyz(Fn80147538Obj *obj, int a, int b, f32 *out) {
     } else {
         i = tbl[b];
     }
-    if (idx->unk8 != 1) {
+    if (idx->comp_cnt != 1) {
         __assert(&lbl_801FF120, 0x438, lbl_801A63B8);
     }
     fmt = obj->info;
@@ -734,7 +734,7 @@ void get_shape_normal_xyz(VtxSrc478C4 *src, int a, int b, f32 *out) {
     } else {
         i = tbl[b];
     }
-    if (idx->unk8 != 0) {
+    if (idx->comp_cnt != 0) {
         __assert(&lbl_801FF120, 0x477, lbl_801A6404);
     }
     p = src->fmt->data + i * src->fmt->stride;
@@ -776,11 +776,11 @@ void get_shape_nbt_xyz(void *arg0, int arg1, int arg2, f32 *arg3) {
     extern void *memcpy(void *, const void *, unsigned long);
     extern char lbl_801FF120;
     extern char hsdPObj[];
-    typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; u8 f10; u8 pad11; u16 f12; u8 *f14; } Fmt;
-    typedef struct { char pad[0x14]; Fmt *f14; u8 **f18; } Obj;
+    typedef struct { s32 f0; s32 attr_type; s32 comp_cnt; s32 comp_type; u8 frac; u8 pad11; u16 stride; u8 *vertex; } Fmt;
+    typedef struct { char pad[0x14]; Fmt *f14; u8 **aobj; } Obj;
     Obj *obj = (Obj *)arg0;
     char *tbl = hsdPObj;
-    u8 *base = obj->f18[arg1];
+    u8 *base = obj->aobj[arg1];
     Fmt *fmt;
     s32 type;
     u32 idx;
@@ -791,22 +791,22 @@ void get_shape_nbt_xyz(void *arg0, int arg1, int arg2, f32 *arg3) {
     if (*(s32 *)obj->f14 != 0x19) {
         __assert(&lbl_801FF120, 0x4AF, tbl + 0x184);
     }
-    if (obj->f14->f4 == 3) {
+    if (obj->f14->attr_type == 3) {
         idx = (base[arg2 * 2] << 8) + base[arg2 * 2 + 1];
     } else {
         idx = base[arg2];
     }
-    if (obj->f14->f8 != 0) {
+    if (obj->f14->comp_cnt != 0) {
         __assert(&lbl_801FF120, 0x4B8, tbl + 0x13C);
     }
     fmt = obj->f14;
-    src = fmt->f14 + idx * fmt->f12;
-    type = fmt->fC;
+    src = fmt->vertex + idx * fmt->stride;
+    type = fmt->comp_type;
     if (type == 4) {
         memcpy(arg3, src, 0x24);
         return;
     }
-    scale = 1 << fmt->f10;
+    scale = 1 << fmt->frac;
     switch (type) {
     case 0:
         for (i = 0; i < 9; i++) {
@@ -1386,7 +1386,7 @@ extern char lbl_801A65CC[];
 #pragma dont_inline on
 void HSD_PObjDisp(F980Obj *obj, s32 a, s32 b, s32 c) {
     extern char lbl_801FF120;
-    switch (obj->fC & 0xC000) {
+    switch (obj->flags & 0xC000) {
     case 0:
         HSD_StateSetCullMode(0);
         break;
@@ -1399,9 +1399,9 @@ void HSD_PObjDisp(F980Obj *obj, s32 a, s32 b, s32 c) {
     case 0xC000:
         return;
     }
-    obj->vt->f40(obj, a, b, c);
-    if ((obj->fC & 0x3000) == 0x1000) {
-        setupShapeAnimArrayDesc(obj->f8);
+    obj->vt->setup_mtx(obj, a, b, c);
+    if ((obj->flags & 0x3000) == 0x1000) {
+        setupShapeAnimArrayDesc(obj->verts);
         setupShapeAnimVtxDesc(obj);
         if (obj->f14 == 0) {
             __assert(&lbl_801FF120, 0x778, lbl_801A65CC);
@@ -1409,9 +1409,9 @@ void HSD_PObjDisp(F980Obj *obj, s32 a, s32 b, s32 c) {
         drawShapeAnim(obj);
         return;
     }
-    setupArrayDesc(obj->f8);
+    setupArrayDesc(obj->verts);
     setupVtxDesc((u8 *)obj);
-    GXCallDisplayList(obj->f10, obj->fE << 5);
+    GXCallDisplayList(obj->display, obj->n_display << 5);
 }
 
 #pragma pop

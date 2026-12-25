@@ -12,8 +12,8 @@ typedef struct EA20Obj EA20Obj;
 
 struct EA20Vt {
     char pad[0x44];
-    void (*f44)(EA20Obj *, void *, void *);
-    void (*f48)(EA20Obj *, void *, void *, int, int);
+    void (*make_pmtx)(EA20Obj *, void *, void *);
+    void (*disp)(EA20Obj *, void *, void *, int, int);
 };
 
 struct EA20Obj {
@@ -23,9 +23,9 @@ struct EA20Obj {
 };
 typedef struct EA20Node {
     char pad[0x30];
-    void *p30;
-    void *p34;
-    int p38;
+    void *vmtx;
+    void *jobj;
+    int rendermode;
     void *n3C;
     void *n40;
     char n44[4];
@@ -60,7 +60,7 @@ typedef struct O8014EF5C {
 extern void HSD_Panic(void *, s32, void *);
 typedef struct N8014EEB0 {
     u8 pad0[0x30];
-    s32 f30;
+    s32 vmtx;
     u8 pad34[0x10];
     struct N8014EEB0 *next;
 } N8014EEB0;
@@ -386,16 +386,16 @@ void HSD_JObjDispDObj(EA20Obj *o, char *p, int a, int arg) {
         if (p == 0) {
             p = (char *)HSD_CObjGetCurrent() + 0x54;
         }
-        o->vt->f44(o, p, sp);
+        o->vt->make_pmtx(o, p, sp);
         if (m & 0x40000) {
-            o->vt->f48(o, p, sp, 1, arg);
+            o->vt->disp(o, p, sp, 1, arg);
         }
         if (zlistEnabled == 0) {
             if (m & 0x100000) {
-                o->vt->f48(o, p, sp, 4, arg);
+                o->vt->disp(o, p, sp, 4, arg);
             }
             if (m & 0x80000) {
-                o->vt->f48(o, p, sp, 2, arg);
+                o->vt->disp(o, p, sp, 2, arg);
             }
         } else if (m & 0x180000) {
             EA20Node *n = HSD_ObjAlloc(zlistAllocData);
@@ -404,11 +404,11 @@ void HSD_JObjDispDObj(EA20Obj *o, char *p, int a, int arg) {
             dst = (s32)n;
             PSMTXCopy((s32)sp, dst);
             if (p != 0) {
-                n->p30 = HSD_MtxAlloc();
-                PSMTXCopy((s32)p, (s32)n->p30);
+                n->vmtx = HSD_MtxAlloc();
+                PSMTXCopy((s32)p, (s32)n->vmtx);
             }
-            n->p34 = o;
-            n->p38 = arg;
+            n->jobj = o;
+            n->rendermode = arg;
             *zlistBottom = n;
             zlistBottom = (void **)n->n44;
             if (m & 0x100000) {
@@ -504,8 +504,8 @@ void _HSD_ZListClear(void) {
     N8014EEB0 *next;
     while (n != NULL) {
         next = n->next;
-        if ((u32)n->f30 != 0) {
-            HSD_MtxFree(n->f30);
+        if ((u32)n->vmtx != 0) {
+            HSD_MtxFree(n->vmtx);
         }
         HSD_ObjFree(zlistAllocData, n);
         n = next;

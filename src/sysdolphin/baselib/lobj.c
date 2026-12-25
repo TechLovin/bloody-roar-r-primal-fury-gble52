@@ -24,10 +24,10 @@ extern void HSD_AObjInterpretAnim();
 typedef struct RcObj142200 { void **vt; u16 cnt; } RcObj142200;
 typedef struct Dst142200 {
     u8 pad0[8]; u16 flags; u16 pad0A; u8 pad0C[4]; s32 i10; u8 pad14[4];
-    RcObj142200 *objA; RcObj142200 *objB; f32 f20; f32 f24; f32 f28; f32 f2C; f32 f30; f32 f34;
+    RcObj142200 *objA; RcObj142200 *objB; f32 a0; f32 a1; f32 a2; f32 k0; f32 k1; f32 k2;
 } Dst142200;
 typedef struct Src142200 {
-    u8 pad0[8]; u16 flags; u16 flagsA; GXColor color; s32 i10; s32 i14; f32 *vals;
+    u8 pad0[8]; u16 flags; u16 attnflags; GXColor color; s32 position; s32 interest; f32 *vals;
 } Src142200;
 extern s32 *tbl;
 extern void __assert(void *, int, void *);
@@ -889,7 +889,7 @@ void HSD_LObjSetDistAttn(void *arg0, f32 farg0, f32 farg1, s32 arg1) {
     }
 }
 void HSD_LObjSetPosition(void *arg0, s32 arg1) {
-    struct S { char pad[0x18]; void *unk18; } *p = arg0;
+    struct S { char pad[0x18]; void *position; } *p = arg0;
     extern void HSD_WObjSetPosition(void *, s32);
     extern void *HSD_WObjAlloc();
     extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
@@ -899,13 +899,13 @@ void HSD_LObjSetPosition(void *arg0, s32 arg1) {
     if (p == NULL) {
         __assert(&lbl_801FF0D0, 0x54E, &lbl_801FF0E4);
     }
-    if (p->unk18 == NULL) {
-        p->unk18 = HSD_WObjAlloc();
-        if (p->unk18 == NULL) {
+    if (p->position == NULL) {
+        p->position = HSD_WObjAlloc();
+        if (p->position == NULL) {
             __assert(&lbl_801FF0D0, 0x551, lbl_801A60CC);
         }
     }
-    HSD_WObjSetPosition(p->unk18, arg1);
+    HSD_WObjSetPosition(p->position, arg1);
 }
 s32 HSD_LObjGetPosition(void *arg0) {
     extern void HSD_WObjGetPosition();
@@ -916,7 +916,7 @@ s32 HSD_LObjGetPosition(void *arg0) {
     return 0;
 }
 void HSD_LObjSetInterest(void *arg0, s32 arg1) {
-    struct S { char pad[0x1C]; void *unk1C; } *p = arg0;
+    struct S { char pad[0x1C]; void *interest; } *p = arg0;
     extern void HSD_WObjSetPosition(void *, s32);
     extern void *HSD_WObjAlloc();
     extern M2C_UNK __assert(M2C_UNK *, M2C_UNK, M2C_UNK *);
@@ -926,13 +926,13 @@ void HSD_LObjSetInterest(void *arg0, s32 arg1) {
     if (p == NULL) {
         __assert(&lbl_801FF0D0, 0x572, &lbl_801FF0E4);
     }
-    if (p->unk1C == NULL) {
-        p->unk1C = HSD_WObjAlloc();
-        if (p->unk1C == NULL) {
+    if (p->interest == NULL) {
+        p->interest = HSD_WObjAlloc();
+        if (p->interest == NULL) {
             __assert(&lbl_801FF0D0, 0x575, lbl_801A60DC);
         }
     }
-    HSD_WObjSetPosition(p->unk1C, arg1);
+    HSD_WObjSetPosition(p->interest, arg1);
 }
 extern void HSD_WObjGetPosition();
 s32 HSD_LObjGetInterest(void *arg0) {
@@ -971,16 +971,16 @@ s32 HSD_LObjGetInterestWObj(void *arg0) {
 }
 static inline void HSD_LObjSetAttnA(Dst142200 *lobj, f32 a0, f32 a1, f32 a2) {
     if (lobj != NULL) {
-        lobj->f20 = a0;
-        lobj->f24 = a1;
-        lobj->f28 = a2;
+        lobj->a0 = a0;
+        lobj->a1 = a1;
+        lobj->a2 = a2;
     }
 }
 static inline void HSD_LObjSetAttnK(Dst142200 *lobj, f32 k0, f32 k1, f32 k2) {
     if (lobj != NULL) {
-        lobj->f2C = k0;
-        lobj->f30 = k1;
-        lobj->f34 = k2;
+        lobj->k0 = k0;
+        lobj->k1 = k1;
+        lobj->k2 = k2;
     }
 }
 static inline void HSD_LObjSetAttn(Dst142200 *lobj, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2) {
@@ -1021,11 +1021,11 @@ s32 LObjLoad(Dst142200 *self, Src142200 *src) {
     case 0:
         break;
     case 1:
-        HSD_LObjSetPositionWObj(self, HSD_WObjLoadDesc(src->i10));
+        HSD_LObjSetPositionWObj(self, HSD_WObjLoadDesc(src->position));
         break;
     case 2:
-        HSD_LObjSetPositionWObj(self, HSD_WObjLoadDesc(src->i10));
-        if (src->flagsA & 1) {
+        HSD_LObjSetPositionWObj(self, HSD_WObjLoadDesc(src->position));
+        if (src->attnflags & 1) {
             HSD_LObjSetFlags(self, 0x40);
             s = src->vals;
             HSD_LObjSetAttnK(self, s[3], s[4], s[5]);
@@ -1035,9 +1035,9 @@ s32 LObjLoad(Dst142200 *self, Src142200 *src) {
         }
         break;
     case 3:
-        HSD_LObjSetPositionWObj(self, HSD_WObjLoadDesc(src->i10));
-        HSD_LObjSetInterestWObj(self, HSD_WObjLoadDesc(src->i14));
-        if (src->flagsA != 0) {
+        HSD_LObjSetPositionWObj(self, HSD_WObjLoadDesc(src->position));
+        HSD_LObjSetInterestWObj(self, HSD_WObjLoadDesc(src->interest));
+        if (src->attnflags != 0) {
             HSD_LObjSetFlags(self, 0x40);
             s = src->vals;
             HSD_LObjSetAttn(self, s[0], s[1], s[2], s[3], s[4], s[5]);

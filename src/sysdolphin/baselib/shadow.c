@@ -8,10 +8,10 @@ extern void __assert(void *, int, void *);
 extern void PSVECScale(void *, void *, f32);
 extern void PSVECCrossProduct(void *, void *, void *);
 extern void PSMTXConcat(void *, void *, void *);
-typedef struct S8015818C_Rect { u32 f0; u16 w; u16 h; } S8015818C_Rect;
-typedef struct S8015818C_Inner { u8 pad[0x58]; S8015818C_Rect *f58; } S8015818C_Inner;
-typedef struct S8015818C_Node { struct S8015818C_Node *next; u32 f4; } S8015818C_Node;
-typedef struct S8015818C { S8015818C_Node *list; u32 f4; S8015818C_Inner *f8; u8 pad[0x14]; u8 f20; } S8015818C;
+typedef struct S8015818C_Rect { u32 img_ptr; u16 w; u16 h; } S8015818C_Rect;
+typedef struct S8015818C_Inner { u8 pad[0x58]; S8015818C_Rect *imagedesc; } S8015818C_Inner;
+typedef struct S8015818C_Node { struct S8015818C_Node *next; u32 data; } S8015818C_Node;
+typedef struct S8015818C { S8015818C_Node *list; u32 camera; S8015818C_Inner *texture; u8 pad[0x14]; u8 intensity; } S8015818C;
 extern void __assert(void *, int, void *);
 typedef struct N14C1B8 { u8 pad0[8]; struct N14C1B8 *next; u32 padC; struct N14C1B8 *child; u32 flags; } N14C1B8;
 void *HSD_ObjAlloc(void *);
@@ -201,20 +201,20 @@ void HSD_ShadowSetSize(void *arg0, u16 w, u16 h) {
     if (h == 0) {
         __assert("shadow.c", 0x117, "height > 0");
     }
-    t = shadow->f8->f58;
-    if (t->f0 == 0 || t->w != w || t->h != h) {
-        if (t->f0 != 0) {
-            HSD_Free((void *)t->f0);
+    t = shadow->texture->imagedesc;
+    if (t->img_ptr == 0 || t->w != w || t->h != h) {
+        if (t->img_ptr != 0) {
+            HSD_Free((void *)t->img_ptr);
         }
         size = GXGetTexBufferSize(w, h, 0, 0, 0);
         if (size == 0) {
             __assert("shadow.c", 0x122, "size > 0");
         }
-        t->f0 = HSD_MemAlloc(size);
+        t->img_ptr = HSD_MemAlloc(size);
         t->w = w;
         t->h = h;
-        HSD_CObjSetViewportfx4((void *)shadow->f4, 0.0f, (f32)w, 0.0f, (f32)h);
-        HSD_CObjSetScissorx4((void *)shadow->f4, 0, w, 0, h);
+        HSD_CObjSetViewportfx4((void *)shadow->camera, 0.0f, (f32)w, 0.0f, (f32)h);
+        HSD_CObjSetScissorx4((void *)shadow->camera, 0, w, 0, h);
     }
 }
 
@@ -352,17 +352,17 @@ u32 HSD_ShadowStartRender(S8015818C *arg0) {
     if (arg0 == NULL) {
         __assert("shadow.c", 0x167, "shadow");
     }
-    if (arg0->f4 == 0) {
+    if (arg0->camera == 0) {
         __assert("shadow.c", 0x168, "shadow->camera");
     }
-    if (arg0->f8 == 0) {
+    if (arg0->texture == 0) {
         __assert("shadow.c", 0x169, "shadow->texture");
     }
-    if (arg0->f8->f58 == 0) {
+    if (arg0->texture->imagedesc == 0) {
         __assert("shadow.c", 0x16A, "shadow->texture->imagedesc");
     }
-    ret = arg0->f4;
-    t = arg0->f8->f58;
+    ret = arg0->camera;
+    t = arg0->texture->imagedesc;
     if (arg0->list != 0) {
         HSD_CObjSetCurrent(ret);
         HSD_StateInitTev();
@@ -375,14 +375,14 @@ u32 HSD_ShadowStartRender(S8015818C *arg0) {
         HSD_SetupChannelAll(&shadow_chan);
         GXSetScissor(0, 0, t->w, t->h);
         drawBackgroundRect(arg0);
-        shadow_chan.mat_color.r = arg0->f20;
-        shadow_chan.mat_color.g = arg0->f20;
-        shadow_chan.mat_color.b = arg0->f20;
+        shadow_chan.mat_color.r = arg0->intensity;
+        shadow_chan.mat_color.g = arg0->intensity;
+        shadow_chan.mat_color.b = arg0->intensity;
         HSD_SetupChannelAll(&shadow_chan);
         GXSetScissor(2, 2, t->w - 4, t->h - 4);
         n = arg0->list;
         while (n != NULL) {
-            HSD_JObjDispAll(n->f4, 0, 5, 0x4000000);
+            HSD_JObjDispAll(n->data, 0, 5, 0x4000000);
             n = n->next;
         }
         ret = HSD_CObjEndCurrent();

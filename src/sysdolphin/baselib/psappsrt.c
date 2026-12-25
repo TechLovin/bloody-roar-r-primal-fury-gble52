@@ -6,14 +6,14 @@ extern u16 psAppSRTCount;
 extern void *psAppSRTFree;
 typedef struct PoolObj {
     struct PoolObj *next;
-    s32 unk4;
-    f32 unk8, unkC, unk10, unk14, unk18, unk1C, unk20, unk24, unk28, unk2C;
+    s32 gp;
+    f32 transX, transY, transZ, rotX, rotY, rotZ, unk20, scaleX, scaleY, scaleZ;
     u8 unk30;
     u8 unk31;
-    s16 unk32;
+    s16 refs;
     u8 pad34[0x68];
-    s32 unk9C;
-    s16 unkA0;
+    s32 freefunc;
+    s16 idnum;
     u8 unkA2;
 } PoolObj;
 typedef struct RcObj RcObj;
@@ -24,7 +24,7 @@ struct RcObj {
     u8 pad8[0x2A];
     u16 refs;
     u8 pad34[0x20];
-    RcObj *unk54;
+    RcObj *appsrt;
     u8 pad58[0x34];
     RcObj *unk8C;
     u8 pad90[0xC];
@@ -88,17 +88,17 @@ PoolObj *psAddGeneratorAppSRT(s8 arg0, s16 arg1) {
     if (p != NULL) {
         psAppSRTFree = p->next;
         p->next = NULL;
-        p->unk32 = 1;
+        p->refs = 1;
         p->unk31 = 0;
         p->unk30 = arg0;
         v = 0.0f;
-        p->unk8 = p->unkC = p->unk10 = v;
-        p->unk14 = p->unk18 = p->unk1C = v;
-        p->unk24 = p->unk28 = p->unk2C = 1.0f;
-        p->unk9C = 0;
+        p->transX = p->transY = p->transZ = v;
+        p->rotX = p->rotY = p->rotZ = v;
+        p->scaleX = p->scaleY = p->scaleZ = 1.0f;
+        p->freefunc = 0;
         p->unkA2 = 0;
-        p->unk4 = 0;
-        p->unkA0 = arg1;
+        p->gp = 0;
+        p->idnum = arg1;
         psAppSRTCount += 1;
         if (psAppSRTCount > psAppSRTPeak) {
             psAppSRTPeak = psAppSRTCount;
@@ -123,10 +123,10 @@ s32 psAttachParticleAppSRT(RcObj *arg0, RcObj *arg1) {
 }
 
 s32 psAttachGeneratorAppSRT(RcObj *arg0, RcObj *arg1) {
-    if ((arg1 == NULL) || (arg0 == NULL) || (arg0->unk54 != NULL)) {
+    if ((arg1 == NULL) || (arg0 == NULL) || (arg0->appsrt != NULL)) {
         return -1;
     }
-    arg0->unk54 = arg1;
+    arg0->appsrt = arg1;
     return ++arg1->refs;
 }
 
@@ -152,21 +152,21 @@ s32 psRemoveParticleAppSRT(RcObj *arg0) {
 s32 psRemoveGeneratorSRT(RcObj *arg0) {
     RcObj *p;
     u32 r;
-    if (arg0->unk54 == NULL) {
+    if (arg0->appsrt == NULL) {
         return -1;
     }
-    if (arg0->unk54->unk4 == arg0) {
-        arg0->unk54->unk4 = NULL;
+    if (arg0->appsrt->unk4 == arg0) {
+        arg0->appsrt->unk4 = NULL;
     }
-    r = --arg0->unk54->refs;
+    r = --arg0->appsrt->refs;
     if (r == 0) {
-        if ((p = arg0->unk54)->dtor != NULL) {
+        if ((p = arg0->appsrt)->dtor != NULL) {
             p->dtor(p);
         }
         p->next = psAppSRTFree;
         psAppSRTFree = p;
         psAppSRTCount -= 1;
     }
-    arg0->unk54 = NULL;
+    arg0->appsrt = NULL;
     return r;
 }

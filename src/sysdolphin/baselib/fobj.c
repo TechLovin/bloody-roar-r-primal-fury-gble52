@@ -2,21 +2,21 @@
 #include "common.h"
 typedef struct Node145A40 {
     struct Node145A40 *next;
-    s32 f4;
-    s32 f8;
+    s32 ad;
+    s32 ad_head;
     u8 pad[4];
     u8 flags;
-    u8 f11;
-    u8 f12;
+    u8 op;
+    u8 op_intrp;
     u8 pad2[3];
-    s16 f16;
-    s16 f18;
-    s16 f1A;
-    f32 f1C;
-    f32 f20;
-    f32 f24;
-    f32 f28;
-    f32 f2C;
+    s16 nb_pack;
+    s16 startframe;
+    s16 fterm;
+    f32 time;
+    f32 p0;
+    f32 p1;
+    f32 d0;
+    f32 d1;
 } Node145A40;
 extern void __assert(void *, int, void *);
 extern void __assert(void *, int, void *);
@@ -133,17 +133,17 @@ void HSD_FObjReqAnimAll(Node145A40 *p, f32 arg) {
     if (p != NULL) {
         while (p != NULL) {
             if (p != NULL) {
-                p->f4 = p->f8;
-                p->f1C = (f32)p->f18 + arg;
-                p->f11 = 0;
-                p->f12 = 0;
+                p->ad = p->ad_head;
+                p->time = (f32)p->startframe + arg;
+                p->op = 0;
+                p->op_intrp = 0;
                 p->flags &= ~0x40;
-                p->f16 = 0;
-                p->f1A = 0;
-                p->f20 = 0.0f;
-                p->f24 = 0.0f;
-                p->f28 = 0.0f;
-                p->f2C = 0.0f;
+                p->nb_pack = 0;
+                p->fterm = 0;
+                p->p0 = 0.0f;
+                p->p1 = 0.0f;
+                p->d0 = 0.0f;
+                p->d1 = 0.0f;
                 if (p != NULL) {
                     p->flags = (p->flags & 0xF0) | 1;
                 }

@@ -5,17 +5,17 @@
 extern void HSD_AObjInterpretAnim();
 extern s32 *tbl;
 typedef struct Obj139AF4 {
-    u8 pad0[0x18]; f32 f18; f32 f1C; f32 f20; f32 f24; f32 f28; f32 f2C; u8 pad30[4]; f32 f34; f32 f38;
-    u8 pad3C[0x10]; u32 flags4C; f32 f50; u8 pad54[4]; void **f58; u8 pad5C[4]; f32 *f60; u8 pad64[4];
-    void **f68; u8 *f6C; u8 f70; u8 pad71[0x37]; u8 *fA8;
+    u8 pad0[0x18]; f32 rotX; f32 rotY; f32 rotZ; f32 f24; f32 scaleX; f32 scaleY; u8 pad30[4]; f32 transX; f32 transY;
+    u8 pad3C[0x10]; u32 flags; f32 blending; u8 pad54[4]; void **imagedesc; u8 pad5C[4]; f32 *lod; u8 pad64[4];
+    void **imagetbl; u8 *tluttbl; u8 tlut_no; u8 pad71[0x37]; u8 *tev;
 } Obj139AF4;
 extern f32 lbl_80201AA0;
 extern char lbl_801A550C[];
 void hsdFreeMemPiece(void *, int);
-typedef struct TexInfo { u32 unk0; u32 unk4; s32 unk8; u16 unkC; } TexInfo;
-typedef struct DrawInfo { u32 unk0; u16 unk4; u16 unk6; GXTexFmt unk8; u32 unkC; f32 unk10; f32 unk14; } DrawInfo;
-typedef struct MatInfo { s32 unk0; f32 unk4; u8 unk8; u8 unk9; s32 unkC; } MatInfo;
-typedef struct DrawNode { u8 pad0[8]; struct DrawNode *next; s32 unkC; u8 pad10[0x30]; s32 unk40; s32 unk44; u8 pad48[0xC]; s32 unk54; DrawInfo *unk58; TexInfo *unk5C; MatInfo *unk60; u8 pad64[8]; TexInfo **unk6C; u8 unk70; } DrawNode;
+typedef struct TexInfo { u32 lut; u32 fmt; s32 tlut_name; u16 n_entries; } TexInfo;
+typedef struct DrawInfo { u32 img_ptr; u16 width; u16 height; GXTexFmt format; u32 mipmap; f32 minLOD; f32 maxLOD; } DrawInfo;
+typedef struct MatInfo { s32 minFilt; f32 LODBias; u8 bias_clamp; u8 edgeLODEnable; s32 max_anisotropy; } MatInfo;
+typedef struct DrawNode { u8 pad0[8]; struct DrawNode *next; s32 id; u8 pad10[0x30]; s32 wrap_s; s32 wrap_t; u8 pad48[0xC]; s32 magFilt; DrawInfo *imagedesc; TexInfo *tlut; MatInfo *lod; u8 pad64[8]; TexInfo **tluttbl; u8 tlut_no; } DrawNode;
 extern void __assert(void *, int, void *);
 extern void __assert(void *, int, void *);
 extern void PSMTXConcat(void *, void *, void *);
@@ -23,23 +23,23 @@ extern void PSMTXScale(f32 m[3][4], f32 x, f32 y, f32 z);
 extern void HSD_Panic(void *, s32, void *);
 typedef struct S8013A1FC {
     char pad0[0x18];
-    float f18, f1c, f20;
+    float rotX, rotY, rotZ;
     char pad24[4];
-    float f28, f2c, f30, f34, f38, f3c;
+    float scaleX, scaleY, scaleZ, transX, transY, transZ;
     char pad40[4];
-    int i44;
-    unsigned char b48, b49;
+    int wrap_t;
+    unsigned char repeat_s, repeat_t;
     char pad4a[0x74 - 0x4a];
-    char m74[0x30];
+    char mtx[0x30];
 } S8013A1FC;
 extern void OSReport(const char *, ...);
 extern void __assert(void *, int, void *);
-typedef struct S9E0Src { struct S9E0Src *next; s32 f4; s32 f8; s32 fC; s32 *f10; u8 pad14[2]; u16 f16; } S9E0Src;
+typedef struct S9E0Src { struct S9E0Src *next; s32 id; s32 aobjdesc; s32 imagetbl; s32 *tluttbl; u8 pad14[2]; u16 n_tluttbl; } S9E0Src;
 extern s32 HSD_AObjLoadDesc(s32);
 extern void HSD_TlutRemove(u32);
 extern s32 HSD_MemAlloc(s32);
-typedef struct S9E0 { u8 pad0[0xC]; s32 fC; u8 pad10[0x64 - 0x10]; s32 f64; s32 f68; s32 *f6C; u8 f70; } S9E0;
-typedef struct N8013A6DC { u8 pad0[8]; struct N8013A6DC *next; s32 fC; s32 f10; s32 f14; u8 pad18[0x4C - 0x18]; u32 f4C; u8 pad50[0xA4 - 0x50]; s32 fA4; } N8013A6DC;
+typedef struct S9E0 { u8 pad0[0xC]; s32 id; u8 pad10[0x64 - 0x10]; s32 aobj; s32 imagetbl; s32 *tluttbl; u8 tlut_no; } S9E0;
+typedef struct N8013A6DC { u8 pad0[8]; struct N8013A6DC *next; s32 id; s32 src; s32 mtxid; u8 pad18[0x4C - 0x18]; u32 flags; u8 pad50[0xA4 - 0x50]; s32 coord; } N8013A6DC;
 extern s32 HSD_TlutAlloc(void);
 extern s32 HSD_TObjTevAlloc(void);
 typedef struct { s32 a; s32 b; } Pair8;
@@ -52,8 +52,8 @@ void hsdFreeMemPiece(void *, int);
 void HSD_Free(void *);
 void HSD_AObjRemove(void *);
 void TObjUpdateFunc(Obj139AF4 *, int, f32 *);
-typedef struct { u8 p0[4]; s32 f4, f8, fC; f32 f10, f14, f18; s32 f1C, f20, f24, f28, f2C, f30, f34, f38; u8 f3C, f3D; u8 p3E[2]; s32 f40; f32 f44; s32 f48, f4C, f50, f54, f58; } Src80139EC4;
-typedef struct { u8 p0[8]; s32 f8, fC, f10, f14; f32 f18, f1C, f20; u8 p24[4]; s32 f28, f2C, f30, f34, f38, f3C, f40, f44; u8 f48, f49; u8 p4A[2]; s32 f4C; f32 f50; s32 f54, f58, f5C, f60, f64; u8 p68[8]; u8 f70; u8 p71[0x37]; s32 fA8; } Dst80139EC4;
+typedef struct { u8 p0[4]; s32 next, id, src; f32 rotX, rotY, rotZ; s32 scale, f20, scaleZ, translate, f2C, transZ, wrap_s, wrap_t; u8 repeat_s, repeat_t; u8 p3E[2]; s32 flags; f32 blending; s32 magFilt, imagedesc, tlutdesc, lod, tevdesc; } Src80139EC4;
+typedef struct { u8 p0[8]; s32 next, id, src, mtxid; f32 rotX, rotY, rotZ; u8 p24[4]; s32 scaleX, scaleY, scaleZ, transX, transY, transZ, wrap_s, wrap_t; u8 repeat_s, repeat_t; u8 p4A[2]; s32 flags; f32 blending; s32 magFilt, imagedesc, tlut, lod, aobj; u8 p68[8]; u8 tlut_no; u8 p71[0x37]; s32 tev; } Dst80139EC4;
 s32 TObjLoad(Dst80139EC4 *, Src80139EC4 *);
 
 void **HSD_TObjLoadDesc(void **arg0);
@@ -67,23 +67,23 @@ void TObjAmnesia(void *);
 typedef struct N8013B9C0 {
     char pad0[8];
     struct N8013B9C0 *next;
-    s32 fC;
-    u32 f10;
-    u32 f14;
+    s32 id;
+    u32 src;
+    u32 mtxid;
     char pad18[0x34];
-    u32 f4C;
+    u32 flags;
     char pad50[0x54];
-    s32 fA4;
+    s32 coord;
 } N8013B9C0;
 s32 HSD_TObjAssignResources(N8013B9C0 *);
 typedef struct Node8013A978 {
     char pad0[8];
     struct Node8013A978 *next;
-    s32 fC;
+    s32 id;
     char pad10[0x3C];
-    u32 f4C;
+    u32 flags;
     char pad50[0x54];
-    s32 fA4;
+    s32 coord;
 } Node8013A978;
 typedef struct Glob8013A978 {
     char pad0[0x16C];
@@ -96,11 +96,11 @@ typedef struct Glob8013A978 {
     s32 f21C;
 } Glob8013A978;
 typedef struct {
-    s32 pad0; u32 f4; s32 f8, fC, f10, f14, f18, f1C, f20, f24, f28, f2C, f30;
-    u8 f34; u8 pad35[3];
-    s32 f38, f3C, f40, f44, f48, f4C, f50, f54;
-    u8 f58; u8 pad59[3];
-    s32 f5C, pad60, f64, f68, f6C, f70;
+    s32 pad0; u32 flags; s32 stage, coord, map, color, clr_op, clr_a, clr_b, clr_c, clr_d, clr_scale, clr_bias;
+    u8 clr_clamp; u8 pad35[3];
+    s32 clr_out_reg, alpha_op, alpha_a, alpha_b, alpha_c, alpha_d, alpha_scale, alpha_bias;
+    u8 alpha_clamp; u8 pad59[3];
+    s32 alpha_out_reg, pad60, ras_swap, tex_swap, kcsel, kasel;
 } S_8013D7D8;
 typedef struct TObjTev {
     u8 color_op, alpha_op, color_bias, alpha_bias, color_scale, alpha_scale, color_clamp, alpha_clamp;
@@ -158,7 +158,7 @@ static inline void *HSD_CObjGetViewingMtxPtrDirect(HSD_CObj *cobj) {
 static inline S9E0Src *lookupTextureAnim(s32 id, S9E0Src *texanim) {
     S9E0Src *ta;
     for (ta = texanim; ta != NULL; ta = ta->next) {
-        if (ta->f4 == id) {
+        if (ta->id == id) {
             return ta;
         }
     }
@@ -170,29 +170,29 @@ void HSD_TObjAddAnim(S9E0 *obj, S9E0Src *list) {
     s32 i;
 
     if (obj != NULL) {
-        src = lookupTextureAnim(obj->fC, list);
+        src = lookupTextureAnim(obj->id, list);
         if (src != NULL) {
-            if ((u32)obj->f64 != 0) {
-                HSD_AObjRemove((void *)obj->f64);
+            if ((u32)obj->aobj != 0) {
+                HSD_AObjRemove((void *)obj->aobj);
             }
-            obj->f64 = HSD_AObjLoadDesc(src->f8);
-            obj->f68 = src->fC;
-            if (obj->f6C != NULL) {
-                for (i = 0; (u32)obj->f6C[i] != 0; i++) {
-                    HSD_TlutRemove(obj->f6C[i]);
+            obj->aobj = HSD_AObjLoadDesc(src->aobjdesc);
+            obj->imagetbl = src->imagetbl;
+            if (obj->tluttbl != NULL) {
+                for (i = 0; (u32)obj->tluttbl[i] != 0; i++) {
+                    HSD_TlutRemove(obj->tluttbl[i]);
                 }
-                HSD_Free(obj->f6C);
+                HSD_Free(obj->tluttbl);
             }
-            if (src->f16 != 0) {
-                obj->f6C = (s32 *)HSD_MemAlloc((src->f16 + 1) * 4);
-                for (i = 0; i < src->f16; i++) {
-                    obj->f6C[i] = HSD_TlutLoadDesc((void *)src->f10[i]);
+            if (src->n_tluttbl != 0) {
+                obj->tluttbl = (s32 *)HSD_MemAlloc((src->n_tluttbl + 1) * 4);
+                for (i = 0; i < src->n_tluttbl; i++) {
+                    obj->tluttbl[i] = HSD_TlutLoadDesc((void *)src->tluttbl[i]);
                 }
-                obj->f6C[i] = 0;
+                obj->tluttbl[i] = 0;
             } else {
-                obj->f6C = NULL;
+                obj->tluttbl = NULL;
             }
-            obj->f70 = 0xFF;
+            obj->tlut_no = 0xFF;
         }
     }
 }
@@ -226,38 +226,38 @@ void TObjUpdateFunc(Obj139AF4 *obj, int idx, f32 *val) {
     switch (idx) {
     case 1: {
         int n;
-        if (obj->f68 == 0) __assert(&lbl_801FF048, 0x115, "tobj->imagetbl");
+        if (obj->imagetbl == 0) __assert(&lbl_801FF048, 0x115, "tobj->imagetbl");
         n = (int)*val;
-        if (obj->f68[(int)*val] != 0) {
-            obj->f58 = (void **)obj->f68[n];
+        if (obj->imagetbl[(int)*val] != 0) {
+            obj->imagedesc = (void **)obj->imagetbl[n];
         }
         break;
     }
     case 10:
-        if (obj->f6C != 0) obj->f70 = (s32)*val;
+        if (obj->tluttbl != 0) obj->tlut_no = (s32)*val;
         break;
     case 9:
-        obj->f50 = *val;
+        obj->blending = *val;
         break;
-    case 6: obj->f18 = *val; goto flag;
-    case 7: obj->f1C = *val; goto flag;
-    case 8: obj->f20 = *val; goto flag;
-    case 2: obj->f34 = *val; goto flag;
-    case 3: obj->f38 = *val; goto flag;
-    case 4: obj->f28 = *val; goto flag;
+    case 6: obj->rotX = *val; goto flag;
+    case 7: obj->rotY = *val; goto flag;
+    case 8: obj->rotZ = *val; goto flag;
+    case 2: obj->transX = *val; goto flag;
+    case 3: obj->transY = *val; goto flag;
+    case 4: obj->scaleX = *val; goto flag;
     case 5:
-        obj->f2C = *val;
+        obj->scaleY = *val;
     flag:
-        obj->flags4C |= 0x80000000;
+        obj->flags |= 0x80000000;
         break;
     case 11:
-        if (obj->f60 != 0) obj->f60[1] = *val;
+        if (obj->lod != 0) obj->lod[1] = *val;
         break;
-#define CB(n, o) case n: if (obj->fA8 != 0) obj->fA8[o] = (s32)(255.0f * *val); break;
+#define CB(n, o) case n: if (obj->tev != 0) obj->tev[o] = (s32)(255.0f * *val); break;
     CB(12, 0x10) CB(13, 0x11) CB(14, 0x12) CB(15, 0x13) CB(16, 0x14) CB(17, 0x15)
     CB(18, 0x16) CB(19, 0x17) CB(20, 0x18) CB(21, 0x19) CB(22, 0x1A) CB(23, 0x1B)
     case 24:
-        obj->f50 = *val;
+        obj->blending = *val;
         break;
     }
 }
@@ -275,31 +275,31 @@ void HSD_TObjAnimAll(void *arg0) {
 }
 
 s32 TObjLoad(Dst80139EC4 *arg0, Src80139EC4 *arg1) {
-    arg0->f8 = (s32)HSD_TObjLoadDesc((void **)arg1->f4);
-    arg0->fC = arg1->f8;
-    arg0->f10 = arg1->fC;
-    arg0->f14 = 0x3C;
-    arg0->f18 = arg1->f10;
-    arg0->f1C = arg1->f14;
-    arg0->f20 = arg1->f18;
-    *(Pair8 *)&arg0->f28 = *(Pair8 *)&arg1->f1C;
-    arg0->f30 = arg1->f24;
-    *(Pair8 *)&arg0->f34 = *(Pair8 *)&arg1->f28;
-    arg0->f3C = arg1->f30;
-    arg0->f40 = arg1->f34;
-    arg0->f44 = arg1->f38;
-    arg0->f48 = arg1->f3C;
-    arg0->f49 = arg1->f3D;
-    arg0->f4C = arg1->f40;
-    arg0->f50 = arg1->f44;
-    arg0->f54 = arg1->f48;
-    arg0->f58 = arg1->f4C;
-    arg0->f5C = HSD_TlutLoadDesc((void *)arg1->f50);
-    arg0->f60 = arg1->f54;
-    arg0->f64 = 0;
-    arg0->f4C |= 0x80000000;
-    arg0->f70 = 0xFF;
-    arg0->fA8 = HSD_TObjTevLoadDesc((void *)arg1->f58);
+    arg0->next = (s32)HSD_TObjLoadDesc((void **)arg1->next);
+    arg0->id = arg1->id;
+    arg0->src = arg1->src;
+    arg0->mtxid = 0x3C;
+    arg0->rotX = arg1->rotX;
+    arg0->rotY = arg1->rotY;
+    arg0->rotZ = arg1->rotZ;
+    *(Pair8 *)&arg0->scaleX = *(Pair8 *)&arg1->scale;
+    arg0->scaleZ = arg1->scaleZ;
+    *(Pair8 *)&arg0->transX = *(Pair8 *)&arg1->translate;
+    arg0->transZ = arg1->transZ;
+    arg0->wrap_s = arg1->wrap_s;
+    arg0->wrap_t = arg1->wrap_t;
+    arg0->repeat_s = arg1->repeat_s;
+    arg0->repeat_t = arg1->repeat_t;
+    arg0->flags = arg1->flags;
+    arg0->blending = arg1->blending;
+    arg0->magFilt = arg1->magFilt;
+    arg0->imagedesc = arg1->imagedesc;
+    arg0->tlut = HSD_TlutLoadDesc((void *)arg1->tlutdesc);
+    arg0->lod = arg1->lod;
+    arg0->aobj = 0;
+    arg0->flags |= 0x80000000;
+    arg0->tlut_no = 0xFF;
+    arg0->tev = HSD_TObjTevLoadDesc((void *)arg1->tevdesc);
     hsdInvalidateCache(2);
     return 0;
 }
@@ -395,21 +395,21 @@ void MakeTextureMtx(S8013A1FC *p) {
     float sp8[2];
     float a, b, c, d, e;
     int ok = 0;
-    if (p->b48 != 0 && p->b49 != 0) ok = 1;
+    if (p->repeat_s != 0 && p->repeat_t != 0) ok = 1;
     if (ok == 0) __assert(&lbl_801FF048, 0x258, "tobj->repeat_s && tobj->repeat_t");
-    if (__fabsf(p->f28) < 1e-10f) a = 0.0f; else a = (float)p->b48 / p->f28;
-    if (__fabsf(p->f2c) < 1e-10f) b = 0.0f; else b = (float)p->b49 / p->f2c;
-    c = p->f30;
-    sp14[0] = p->f18;
-    sp14[1] = p->f1c;
-    sp14[2] = -p->f20;
-    e = -p->f34;
-    if (p->i44 == 2) d = 1.0f / ((float)p->b49 / p->f2c); else d = 0.0f;
-    PSMTXTrans(p->m74, e, -(p->f38 + d), p->f3c);
+    if (__fabsf(p->scaleX) < 1e-10f) a = 0.0f; else a = (float)p->repeat_s / p->scaleX;
+    if (__fabsf(p->scaleY) < 1e-10f) b = 0.0f; else b = (float)p->repeat_t / p->scaleY;
+    c = p->scaleZ;
+    sp14[0] = p->rotX;
+    sp14[1] = p->rotY;
+    sp14[2] = -p->rotZ;
+    e = -p->transX;
+    if (p->wrap_t == 2) d = 1.0f / ((float)p->repeat_t / p->scaleY); else d = 0.0f;
+    PSMTXTrans(p->mtx, e, -(p->transY + d), p->transZ);
     HSD_MkRotationMtx(sp30, sp14);
-    PSMTXConcat(sp30, p->m74, p->m74);
+    PSMTXConcat(sp30, p->mtx, p->mtx);
     PSMTXScale(sp30, a, b, c);
-    PSMTXConcat(sp30, p->m74, p->m74);
+    PSMTXConcat(sp30, p->mtx, p->mtx);
 }
 
 void TObjSetupMtx(HSD_TObj *tobj) {
@@ -508,19 +508,19 @@ static inline void GXSetTexCoordGen(s32 dst, s32 func, s32 src, s32 mtx) {
     GXSetTexCoordGen2(dst, func, src, mtx, 0, 0x7D);
 }
 static inline void setupTextureCoordGen(N8013A6DC *tobj) {
-    switch (tobj->f4C & 0xF) {
+    switch (tobj->flags & 0xF) {
     case 3:
-        GXSetTexCoordGen2(tobj->fA4, 0, 0, 0, 0, tobj->f14);
+        GXSetTexCoordGen2(tobj->coord, 0, 0, 0, 0, tobj->mtxid);
         break;
     case 1:
     case 2:
-        GXSetTexCoordGen2(tobj->fA4, 0, 1, 0x1E, 1, tobj->f14);
+        GXSetTexCoordGen2(tobj->coord, 0, 1, 0x1E, 1, tobj->mtxid);
         break;
     default:
-        if (tobj->f4C & 0x01000000) {
-            GXSetTexCoordGen(tobj->fA4, 1, tobj->f10, tobj->f14);
+        if (tobj->flags & 0x01000000) {
+            GXSetTexCoordGen(tobj->coord, 1, tobj->src, tobj->mtxid);
         } else {
-            GXSetTexCoordGen2(tobj->fA4, 1, tobj->f10, 0x3C, 0, tobj->f14);
+            GXSetTexCoordGen2(tobj->coord, 1, tobj->src, 0x3C, 0, tobj->mtxid);
         }
         break;
     }
@@ -540,18 +540,18 @@ static inline void setupBumpCoordGen(N8013A6DC *tobj) {
     if (i >= 8) {
         i = 0;
     }
-    GXSetTexCoordGen(tobj->fA4 + 1, bump_func[i], HSD_TexCoordID2TexGenSrc(tobj->fA4), 0x3C);
+    GXSetTexCoordGen(tobj->coord + 1, bump_func[i], HSD_TexCoordID2TexGenSrc(tobj->coord), 0x3C);
 }
 void HSD_TObjSetupTextureCoordGen(N8013A6DC *tobj) {
     for (; tobj != NULL; tobj = tobj->next) {
-        if (tobj->fC == 0xFF) {
+        if (tobj->id == 0xFF) {
             continue;
         }
-        if (tobj->f4C & 0x01000000) {
+        if (tobj->flags & 0x01000000) {
             setupTextureCoordGen(tobj);
             setupBumpCoordGen(tobj);
-        } else if ((tobj->f4C & 0xF) == 4) {
-            GXSetTexCoordGen(tobj->fA4, 0xA, tobj->f10, 0x3C);
+        } else if ((tobj->flags & 0xF) == 4) {
+            GXSetTexCoordGen(tobj->coord, 0xA, tobj->src, 0x3C);
         } else {
             setupTextureCoordGen(tobj);
         }
@@ -566,10 +566,10 @@ static inline void setup_toon_tev(Node8013A978 *tobj) {
         1,
     };
 
-    for (; tobj != NULL && (tobj->f4C & 0xF) == 3; tobj = tobj->next) {
-        tevdesc.f8 = HSD_StateAssignTev();
-        tevdesc.fC = tobj->fA4;
-        tevdesc.f10 = tobj->fC;
+    for (; tobj != NULL && (tobj->flags & 0xF) == 3; tobj = tobj->next) {
+        tevdesc.stage = HSD_StateAssignTev();
+        tevdesc.coord = tobj->coord;
+        tevdesc.map = tobj->id;
         HSD_SetupTevStage(&tevdesc);
     }
 }
@@ -583,25 +583,25 @@ void HSD_TObjSetupVolatileTev(Node8013A978 *node) {
     };
 
     for (; node != NULL; node = node->next) {
-        if (node->fC == 0xFF) {
+        if (node->id == 0xFF) {
             continue;
         }
-        if (node->f4C & 0x01000000) {
-            bump_tevdesc.f8 = HSD_StateAssignTev();
-            bump_tevdesc.fC = node->fA4;
-            bump_tevdesc.f10 = node->fC;
-            bump_tevdesc.f18 = 0;
-            bump_tevdesc.f3C = 0;
-            bump_tevdesc.f34 = 0;
+        if (node->flags & 0x01000000) {
+            bump_tevdesc.stage = HSD_StateAssignTev();
+            bump_tevdesc.coord = node->coord;
+            bump_tevdesc.map = node->id;
+            bump_tevdesc.clr_op = 0;
+            bump_tevdesc.alpha_op = 0;
+            bump_tevdesc.clr_clamp = 0;
             HSD_SetupTevStage(&bump_tevdesc);
-            bump_tevdesc.f8 = HSD_StateAssignTev();
-            bump_tevdesc.fC = node->fA4 + 1;
-            bump_tevdesc.f18 = 1;
-            bump_tevdesc.f3C = 1;
-            bump_tevdesc.f34 = 1;
+            bump_tevdesc.stage = HSD_StateAssignTev();
+            bump_tevdesc.coord = node->coord + 1;
+            bump_tevdesc.clr_op = 1;
+            bump_tevdesc.alpha_op = 1;
+            bump_tevdesc.clr_clamp = 1;
             HSD_SetupTevStage(&bump_tevdesc);
         }
-        if (node->f4C & 0x100) {
+        if (node->flags & 0x100) {
             setup_toon_tev(node);
             break;
         }
@@ -870,9 +870,9 @@ s32 HSD_TObjAssignResources(N8013B9C0 *head) {
         return 0;
     }
     for (p = head; p != NULL; p = p->next) {
-        if ((p->f4C & 0xF) == 4) {
+        if ((p->flags & 0xF) == 4) {
             toon = p;
-        } else if (p->f4C & 0x1000000) {
+        } else if (p->flags & 0x1000000) {
             bump = p;
         }
     }
@@ -883,53 +883,53 @@ s32 HSD_TObjAssignResources(N8013B9C0 *head) {
         limit -= 2;
     }
     for (p = head; p != NULL; p = p->next) {
-        if ((p->f4C & 0xF) == 4) {
+        if ((p->flags & 0xF) == 4) {
             if (p != toon) {
-                p->fC = 0xFF;
+                p->id = 0xFF;
             }
-        } else if (p->f4C & 0x1000000) {
+        } else if (p->flags & 0x1000000) {
             if (p != bump) {
-                p->fC = 0xFF;
+                p->id = 0xFF;
             }
         } else if (texmap < limit) {
-            p->fC = HSD_Index2TexMap(texmap++);
-            p->f14 = HSD_TexMapID2PTTexMtx(p->fC);
-            switch (p->f4C & 0xF) {
+            p->id = HSD_Index2TexMap(texmap++);
+            p->mtxid = HSD_TexMapID2PTTexMtx(p->id);
+            switch (p->flags & 0xF) {
             case 1:
             case 2:
             case 3:
-                p->fA4 = HSD_Index2TexCoord(texcoord++);
+                p->coord = HSD_Index2TexCoord(texcoord++);
                 break;
             }
         } else {
-            p->fC = 0xFF;
+            p->id = 0xFF;
         }
     }
     for (p = head; p != NULL; p = p->next) {
-        if (p->fC != 0xFF && !(p->f4C & 0x1000000)) {
-            switch (p->f4C & 0xF) {
+        if (p->id != 0xFF && !(p->flags & 0x1000000)) {
+            switch (p->flags & 0xF) {
             case 0:
-                p->fA4 = HSD_Index2TexCoord(texcoord++);
+                p->coord = HSD_Index2TexCoord(texcoord++);
                 break;
             }
         }
     }
     if (bump != NULL) {
-        bump->fC = HSD_Index2TexMap(texmap++);
-        bump->f14 = 0x39;
-        bump->fA4 = HSD_Index2TexCoord(texcoord);
+        bump->id = HSD_Index2TexMap(texmap++);
+        bump->mtxid = 0x39;
+        bump->coord = HSD_Index2TexCoord(texcoord);
         texcoord += 2;
     }
     if (toon != NULL) {
-        toon->fC = HSD_Index2TexMap(texmap++);
-        toon->fA4 = HSD_Index2TexCoord(texcoord++);
+        toon->id = HSD_Index2TexMap(texmap++);
+        toon->coord = HSD_Index2TexCoord(texcoord++);
     }
     return texcoord;
 }
 
 static inline s32 tlutcmp(TexInfo *a, TexInfo *b) {
     s32 result = 1;
-    if (a->unkC == b->unkC) {
+    if (a->n_entries == b->n_entries) {
         result = 0;
     }
     return result;
@@ -966,52 +966,52 @@ void HSD_TObjSetup(DrawNode *node) {
         HSD_StateRegisterTexGen(HSD_Index2TexCoord(n - 1));
     }
     for (; node != 0; node = node->next) {
-        DrawInfo *info = node->unk58;
+        DrawInfo *info = node->imagedesc;
         MatInfo *mat;
         s32 flags;
 
-        if (node->unkC == 0xFF) continue;
+        if (node->id == 0xFF) continue;
         TObjSetupMtx(node);
         if (info == 0) __assert(&lbl_801FF048, 0x635, base + 0x2A8);
-        if (info->unk0 == 0) __assert(&lbl_801FF048, 0x636, base + 0x2B4);
-        mat = node->unk60 ? node->unk60 : (MatInfo *)(base + 0x298);
-        flags = mat->unk0;
-        switch (info->unk8) {
+        if (info->img_ptr == 0) __assert(&lbl_801FF048, 0x636, base + 0x2B4);
+        mat = node->lod ? node->lod : (MatInfo *)(base + 0x298);
+        flags = mat->minFilt;
+        switch (info->format) {
         case 8: case 9: case 10: {
             TexInfo *tex;
             s32 i;
 
-            if (node->unk70 != 0xFF) tex = node->unk6C[node->unk70];
-            else tex = node->unk5C;
+            if (node->tlut_no != 0xFF) tex = node->tluttbl[node->tlut_no];
+            else tex = node->tlut;
             if (tex == 0) __assert(&lbl_801FF048, 0x646, &lbl_801FF064);
             for (i = 0; i < count; i++) {
                 if (!tlutcmp(list[i], tex)) break;
             }
             if (i < count) {
-                tex->unk8 = list[i]->unk8;
+                tex->tlut_name = list[i]->tlut_name;
             } else if (count < 8) {
-                if (tex->unkC >= 0x100) tex->unk8 = idxB++;
-                else tex->unk8 = idxA++;
-                GXInitTlutObj(tlutobj, tex->unk0, tex->unk4, tex->unkC);
-                GXLoadTlut(tlutobj, tex->unk8);
+                if (tex->n_entries >= 0x100) tex->tlut_name = idxB++;
+                else tex->tlut_name = idxA++;
+                GXInitTlutObj(tlutobj, tex->lut, tex->fmt, tex->n_entries);
+                GXLoadTlut(tlutobj, tex->tlut_name);
                 list[count++] = tex;
             } else {
-                tex->unk8 = 0;
+                tex->tlut_name = 0;
             }
-            GXInitTexObjCI(texobj, info->unk0, info->unk4, info->unk6, info->unk8, node->unk40, node->unk44, info->unkC ? 1 : 0, tex->unk8);
+            GXInitTexObjCI(texobj, info->img_ptr, info->width, info->height, info->format, node->wrap_s, node->wrap_t, info->mipmap ? 1 : 0, tex->tlut_name);
             if (flags == 5) flags = 3;
             break;
         }
         case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 0xE:
-            GXInitTexObj(texobj, info->unk0, info->unk4, info->unk6, info->unk8, node->unk40, node->unk44, info->unkC ? 1 : 0);
+            GXInitTexObj(texobj, info->img_ptr, info->width, info->height, info->format, node->wrap_s, node->wrap_t, info->mipmap ? 1 : 0);
             break;
         default:
             __assert(&lbl_801FF048, 0x682, &lbl_801FF060);
             break;
         }
-        if (info->unkC == 0) flags &= 1;
-        GXInitTexObjLOD(texobj, flags, node->unk54, info->unk10, info->unk14, mat->unk4, mat->unk8, mat->unk9, mat->unkC);
-        GXLoadTexObj(texobj, node->unkC);
+        if (info->mipmap == 0) flags &= 1;
+        GXInitTexObjLOD(texobj, flags, node->magFilt, info->minLOD, info->maxLOD, mat->LODBias, mat->bias_clamp, mat->edgeLODEnable, mat->max_anisotropy);
+        GXLoadTexObj(texobj, node->id);
     }
 }
 

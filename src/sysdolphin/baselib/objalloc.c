@@ -1,7 +1,7 @@
 /* 0x80153EAC-0x80154480. File name from an assert. */
 #include "common.h"
 
-typedef struct { u8 p0[4]; char *head; u8 p8[4]; s32 free; u8 p10[0x10]; u32 size; u32 align; } Pool3FC0;
+typedef struct { u8 p0[4]; char *freehead; u8 p8[4]; s32 free; u8 p10[0x10]; u32 size; u32 align; } Pool3FC0;
 extern void __assert(void *, int, void *);
 extern void __assert(void *, int, void *);
 extern void __assert(void *, int, void *);
@@ -10,7 +10,7 @@ typedef struct Pool80154220 {
     u32 limited : 1;
     u32 gated : 1;
     u32 pad : 30;
-    u32 *head;
+    u32 *freehead;
     u32 used;
     u32 free;
     u32 peak;
@@ -23,18 +23,18 @@ void __assert(void *, int, void *);
 void HSD_ObjAllocInit(void *, int, int);
 typedef struct PoolNode {
     char pad0[4];
-    struct PoolNode *unk4;
-    int unk8;
-    int unkC;
+    struct PoolNode *freehead;
+    int used;
+    int free;
 } PoolNode;
 typedef struct Pool {
     char pad0[0x14];
-    int unk14;
-    int unk18;
-    int unk1C;
-    int unk20;
-    int unk24;
-    struct Pool *unk28;
+    int num_limit;
+    int heap_limit_size;
+    int heap_limit_num;
+    int size;
+    int align;
+    struct Pool *next;
 } Pool;
 void HSD_ObjFree(void *, s32);
 void HSD_ObjSetHeap(s32, s32);
@@ -135,8 +135,8 @@ u32 HSD_ObjAllocAddFree(void *p, u32 count) {
     for (i = 0; i < count - 1; i++) {
         *(char **)(blk + pool->size * i) = blk + pool->size * (i + 1);
     }
-    *(char **)(blk + pool->size * i) = pool->head;
-    pool->head = blk;
+    *(char **)(blk + pool->size * i) = pool->freehead;
+    pool->freehead = blk;
     pool->free += count;
     return count;
 }
@@ -182,8 +182,8 @@ void *HSD_ObjAlloc(void *a0) {
             return NULL;
         }
     }
-    p = arg0->head;
-    arg0->head = (u32 *)*p;
+    p = arg0->freehead;
+    arg0->freehead = (u32 *)*p;
     arg0->used++;
     arg0->free--;
     if (arg0->used > arg0->peak) {
@@ -195,10 +195,10 @@ void *HSD_ObjAlloc(void *a0) {
 void HSD_ObjFree(void *a0, s32 a1) {
     PoolNode *arg0 = a0;
     PoolNode *arg1 = (PoolNode *)a1;
-    *(PoolNode **)arg1 = arg0->unk4;
-    arg0->unk4 = arg1;
-    arg0->unkC = arg0->unkC + 1;
-    arg0->unk8 = arg0->unk8 - 1;
+    *(PoolNode **)arg1 = arg0->freehead;
+    arg0->freehead = arg1;
+    arg0->free = arg0->free + 1;
+    arg0->used = arg0->used - 1;
 }
 
 void HSD_ObjAllocInit(void *arg0, int arg1, int arg2) {
@@ -211,9 +211,9 @@ void HSD_ObjAllocInit(void *arg0, int arg1, int arg2) {
         Pool *n;
         while ((n = *p) != 0) {
             if ((void *)n == arg0) {
-                *p = n->unk28;
+                *p = n->next;
             } else {
-                p = &n->unk28;
+                p = &n->next;
             }
         }
     } else {
@@ -221,11 +221,11 @@ void HSD_ObjAllocInit(void *arg0, int arg1, int arg2) {
     }
     memset((s32)arg0, 0, 0x2C);
     q = arg0;
-    q->unk14 = -1;
-    q->unk18 = 0;
-    q->unk1C = -1;
-    q->unk24 = arg2 - 1;
-    q->unk20 = (arg1 + q->unk24) & ~q->unk24;
-    q->unk28 = (Pool *)objAllocList;
+    q->num_limit = -1;
+    q->heap_limit_size = 0;
+    q->heap_limit_num = -1;
+    q->align = arg2 - 1;
+    q->size = (arg1 + q->align) & ~q->align;
+    q->next = (Pool *)objAllocList;
     objAllocList = (char *)q;
 }

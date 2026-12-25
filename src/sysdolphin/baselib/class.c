@@ -2,15 +2,15 @@
 #include "common.h"
 
 typedef struct Cls8015B08C {
-    void (*f0)(void);
-    u32 f4;
+    void (*class_init)(void);
+    u32 flags;
     u8 pad8[8];
-    s16 f10;
+    s16 obj_size;
     u8 pad12[0x16];
-    void *(*f28)(void *);
-    s32 (*f2C)(void *);
+    void *(*alloc)(void *);
+    s32 (*init)(void *);
     u8 pad30[4];
-    void (*f34)(void *);
+    void (*destroy)(void *);
 } Cls8015B08C;
 typedef struct PoolHdr {
     int size;
@@ -29,7 +29,7 @@ extern void __assert(void *, int, void *);
 extern s32 HSD_MemAlloc(s32);
 void __assert(void *, int, void *);
 extern void *memcpy(void *, const void *, u32);
-typedef struct F8015 { void (**vt)(void); u32 flags; void *p8; void *pC; s16 s10; s16 s12; struct F8015 *parent; struct F8015 *next; struct F8015 *c1C; int i20; int i24; } F8015;
+typedef struct F8015 { void (**vt)(void); u32 flags; void *library_name; void *class_name; s16 obj_size; s16 info_size; struct F8015 *parent; struct F8015 *next; struct F8015 *child; int nb_exist; int nb_peak; } F8015;
 void hsdFreeMemPiece(void *, int);
 void hsdInitClassInfo(void *, void *, void *, void *, int, int);
 void hsdFreeMemPiece(void *, int);
@@ -58,28 +58,28 @@ void hsdInitClassInfo(void *arg0, void *arg1, void *a, void *b, int w, int h) {
     F8015 *parent = arg1;
     F8015 *self = arg0;
     self->flags = 1;
-    self->p8 = a;
-    self->pC = b;
-    self->s10 = h;
-    self->s12 = w;
+    self->library_name = a;
+    self->class_name = b;
+    self->obj_size = h;
+    self->info_size = w;
     self->parent = parent;
-    self->c1C = 0;
+    self->child = 0;
     self->next = 0;
-    self->i20 = 0;
-    self->i24 = 0;
+    self->nb_exist = 0;
+    self->nb_peak = 0;
     if (parent != 0) {
         if (!(parent->flags & 1)) {
             ((void (*)(void))parent->vt)();
         }
-        if (self->s10 < parent->s10) {
+        if (self->obj_size < parent->obj_size) {
             __assert("class.c", 0x5D, "class_info->head.obj_size >= parent_info->head.obj_size");
         }
-        if (self->s12 < parent->s12) {
+        if (self->info_size < parent->info_size) {
             __assert("class.c", 0x5E, "class_info->head.info_size >= parent_info->head.info_size");
         }
-        memcpy((char *)self + 0x28, (char *)parent + 0x28, parent->s12 - 0x28);
-        self->next = parent->c1C;
-        parent->c1C = self;
+        memcpy((char *)self + 0x28, (char *)parent + 0x28, parent->info_size - 0x28);
+        self->next = parent->child;
+        parent->child = self;
     }
 }
 
@@ -317,8 +317,8 @@ char classInfoHashEntryName[] = "class_info";
 char classInfoHashName[] = "info_hash";
 
 static inline Cls8015B08C *hsdClassReady(Cls8015B08C *self) {
-    if (!(self->f4 & 1)) {
-        self->f0();
+    if (!(self->flags & 1)) {
+        self->class_init();
     }
     return self;
 }
@@ -330,15 +330,15 @@ int hsdNew(void *info) {
     void *obj;
 
     self = hsdClassReady(self);
-    obj = self->f28(arg);
+    obj = self->alloc(arg);
     if (obj == NULL) {
         return 0;
     }
     ClassInfoInit(self);
-    memset(obj, 0, self->f10);
+    memset(obj, 0, self->obj_size);
     *(void **)obj = self;
-    if (self->f2C(obj) < 0) {
-        self->f34(obj);
+    if (self->init(obj) < 0) {
+        self->destroy(obj);
         return 0;
     }
     return (int)obj;
@@ -354,9 +354,9 @@ s32 hsdSearchClassInfo(s32 arg0) {
 
 static inline void dumpClassInfo(F8015 *info, s32 level) {
     OSReport_PrintSpaces(level);
-    OSReport("<class %s>\n", info->pC);
+    OSReport("<class %s>\n", info->class_name);
     OSReport_PrintSpaces(level);
-    OSReport("    info %d object %d nb_exist %d nb_peak %d\n", info->s12, info->s10, info->i20, info->i24);
+    OSReport("    info %d object %d nb_exist %d nb_peak %d\n", info->info_size, info->obj_size, info->nb_exist, info->nb_peak);
 }
 
 void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind) {
@@ -367,7 +367,7 @@ void hsdDumpClassStat(F8015 *n, s32 rec, s32 ind) {
     if (n->flags & 1) {
         dumpClassInfo(n, ind);
         if (rec) {
-            n = n->c1C;
+            n = n->child;
             ind += 2;
             while (n != NULL) {
                 hsdDumpClassStat(n, 1, ind);

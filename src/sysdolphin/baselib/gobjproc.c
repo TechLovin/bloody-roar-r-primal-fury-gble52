@@ -7,13 +7,13 @@ extern void __assert(void *, int, void *);
 void *HSD_ObjAlloc(void *);
 typedef struct Obj161F10 {
     u8 pad[0xC];
-    u8 unkC;
+    u8 s_link;
     u8 a : 1;
     u8 b : 1;
     u8 c : 2;
     u8 rest : 4;
-    s32 x10;
-    s32 x14;
+    s32 gobj;
+    s32 on_invoke;
 } Obj161F10;
 typedef struct Nd161 Nd161;
 typedef struct Ty161 Ty161;
@@ -139,11 +139,11 @@ void *HSD_GObj_SetupProc(s32 arg0, s32 arg1, u8 pri) {
     if (pri > (&HSD_GObjLibInitData)[2]) {
         __assert("gobjproc.c", 0xD8, "pri <= HSD_GObjLibInitData.gproc_pri_max");
     }
-    gproc->unkC = pri;
+    gproc->s_link = pri;
     gproc->a = gproc->b = 0;
     gproc->c = 3;
-    gproc->x10 = arg0;
-    gproc->x14 = arg1;
+    gproc->gobj = arg0;
+    gproc->on_invoke = arg1;
     HSD_GObjProc_QueueProc((Nd161 *)gproc);
     return gproc;
 }

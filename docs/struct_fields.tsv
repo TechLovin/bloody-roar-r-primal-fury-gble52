@@ -1,4 +1,384 @@
 object	offset	name	old_names	evidence
+GXRenderModeObj	8	xfbHeight	f8	GXRenderModeObj: same offset as in the library as known from Melee; arguments of GXSetFieldMode
+GXRenderModeObj	10	viHeight	f10	GXRenderModeObj: same offset as in the library as known from Melee; arguments of GXSetFieldMode
+GXRenderModeObj	18	field_rendering	f18	GXRenderModeObj: same offset as in the library as known from Melee; arguments of GXSetFieldMode
+GXRenderModeObj	19	aa	f19	GXRenderModeObj: same offset as in the library as known from Melee; arguments of GXSetFieldMode
+HSD_AObj	14	fobj	f14/p14	HSD_AObj: same offset as in the library as known from Melee; HSD_AObjLoadDesc fills it
+HSD_AObj	18	hsd_obj	p18	HSD_AObj: same offset as in the library as known from Melee; HSD_AObjLoadDesc fills it
+HSD_AObjDesc	4	end_frame	f4	HSD_AObjDesc: same offset as in the library as known from Melee; HSD_AObjLoadDesc reads it
+HSD_AObjDesc	8	fobjdesc	p8	HSD_AObjDesc: same offset as in the library as known from Melee; HSD_AObjLoadDesc reads it
+HSD_AObjDesc	C	obj_id	pC	HSD_AObjDesc: same offset as in the library as known from Melee; HSD_AObjLoadDesc reads it
+HSD_AnimJoint	8	aobjdesc	f8	HSD_AnimJoint: same offset as in the library as known from Melee; the functions that take it show it
+HSD_AnimJoint	C	robj_anim	fC	HSD_AnimJoint: same offset as in the library as known from Melee; the functions that take it show it
+HSD_AnimJoint	10	flags	f10	HSD_AnimJoint: same offset as in the library as known from Melee; the functions that take it show it
+HSD_Archive	4	data_size	f4	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
+HSD_Archive	C	nb_public	fC	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
+HSD_Archive	10	nb_extern	f10	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
+HSD_Archive	20	data	f20/p20	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
+HSD_Archive	24	reloc_info	p24	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
+HSD_Archive	28	public_info	f28/p28	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
+HSD_Archive	2C	extern_info	f2C/p2C	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
+HSD_Archive	30	symbols	f30/p30	HSD_Archive: same offset as in the library as known from Melee; HSD_ArchiveParse fills it
+HSD_CObj	8	flags	f8	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
+HSD_CObj	C	viewLeft	fC	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
+HSD_CObj	10	viewRight	f10	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
+HSD_CObj	14	viewTop	f14	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
+HSD_CObj	18	viewBottom	f18	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
+HSD_CObj	1C	scissor	f1C	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
+HSD_CObj	24	eyepos	f24	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
+HSD_CObj	28	interest	f28	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
+HSD_CObj	2C	upX	f2C	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
+HSD_CObj	30	upY	f30	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
+HSD_CObj	34	upZ	f34	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
+HSD_CObj	38	near	f38	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
+HSD_CObj	3C	far	f3C	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
+HSD_CObj	50	projection_type	f50	HSD_CObj: same offset as in the library as known from Melee; copied from the descriptor
+HSD_CObjDesc	4	flags	f4	HSD_CObjDesc: same offset as in the library as known from Melee; HSD_CObjInit reads it
+HSD_CObjDesc	6	projection_type	f6	HSD_CObjDesc: same offset as in the library as known from Melee; HSD_CObjInit reads it
+HSD_CObjDesc	8	viewLeft	f8	HSD_CObjDesc: same offset as in the library as known from Melee; HSD_CObjInit reads it
+HSD_CObjDesc	A	viewRight	fA	HSD_CObjDesc: same offset as in the library as known from Melee; HSD_CObjInit reads it
+HSD_CObjDesc	C	viewTop	fC	HSD_CObjDesc: same offset as in the library as known from Melee; HSD_CObjInit reads it
+HSD_CObjDesc	E	viewBottom	fE	HSD_CObjDesc: same offset as in the library as known from Melee; HSD_CObjInit reads it
+HSD_CObjDesc	10	scissor	f10	HSD_CObjDesc: same offset as in the library as known from Melee; HSD_CObjInit reads it
+HSD_CObjDesc	18	eye_desc	f18	HSD_CObjDesc: same offset as in the library as known from Melee; HSD_CObjInit reads it
+HSD_CObjDesc	1C	interest_desc	f1C	HSD_CObjDesc: same offset as in the library as known from Melee; HSD_CObjInit reads it
+HSD_CObjDesc	20	roll	f20	HSD_CObjDesc: same offset as in the library as known from Melee; HSD_CObjInit reads it
+HSD_CObjDesc	24	vector	f24	HSD_CObjDesc: same offset as in the library as known from Melee; HSD_CObjInit reads it
+HSD_CObjDesc	28	near	f28	HSD_CObjDesc: same offset as in the library as known from Melee; HSD_CObjInit reads it
+HSD_CObjDesc	2C	far	f2C	HSD_CObjDesc: same offset as in the library as known from Melee; HSD_CObjInit reads it
+HSD_Chan	4	chan	unk4	HSD_Chan: same offset as in the library as known from Melee; HSD_Channel2Num takes it
+HSD_ClassInfo	0	class_init	f0	HSD_ClassInfo: same offset as in the library as known from Melee; hsdInitClassInfo fills it
+HSD_ClassInfo	4	flags	f4	HSD_ClassInfo: same offset as in the library as known from Melee; hsdInitClassInfo fills it
+HSD_ClassInfo	8	library_name	p8	HSD_ClassInfo: same offset as in the library as known from Melee; hsdInitClassInfo fills it
+HSD_ClassInfo	C	class_name	pC	HSD_ClassInfo: same offset as in the library as known from Melee; hsdInitClassInfo fills it
+HSD_ClassInfo	10	obj_size	f10/s10	HSD_ClassInfo: same offset as in the library as known from Melee; hsdInitClassInfo fills it
+HSD_ClassInfo	12	info_size	s12	HSD_ClassInfo: same offset as in the library as known from Melee; hsdInitClassInfo fills it
+HSD_ClassInfo	1C	child	c1C	HSD_ClassInfo: same offset as in the library as known from Melee; hsdInitClassInfo fills it
+HSD_ClassInfo	20	nb_exist	i20	HSD_ClassInfo: same offset as in the library as known from Melee; hsdInitClassInfo fills it
+HSD_ClassInfo	24	nb_peak	i24	HSD_ClassInfo: same offset as in the library as known from Melee; hsdInitClassInfo fills it
+HSD_ClassInfo	28	alloc	f28	HSD_ClassInfo: same offset as in the library as known from Melee; hsdInitClassInfo fills it
+HSD_ClassInfo	2C	init	f2C	HSD_ClassInfo: same offset as in the library as known from Melee; hsdInitClassInfo fills it
+HSD_ClassInfo	34	destroy	f34	HSD_ClassInfo: same offset as in the library as known from Melee; hsdInitClassInfo fills it
+HSD_FObj	4	ad	f4	HSD_FObj: same offset as in the library as known from Melee; the other view of the file has the names
+HSD_FObj	8	ad_head	f8	HSD_FObj: same offset as in the library as known from Melee; the other view of the file has the names
+HSD_FObj	11	op	f11	HSD_FObj: same offset as in the library as known from Melee; the other view of the file has the names
+HSD_FObj	12	op_intrp	f12	HSD_FObj: same offset as in the library as known from Melee; the other view of the file has the names
+HSD_FObj	16	nb_pack	f16	HSD_FObj: same offset as in the library as known from Melee; the other view of the file has the names
+HSD_FObj	18	startframe	f18	HSD_FObj: same offset as in the library as known from Melee; the other view of the file has the names
+HSD_FObj	1A	fterm	f1A	HSD_FObj: same offset as in the library as known from Melee; the other view of the file has the names
+HSD_FObj	1C	time	f1C	HSD_FObj: same offset as in the library as known from Melee; the other view of the file has the names
+HSD_FObj	20	p0	f20/p0	HSD_FObj: same offset as in the library as known from Melee; the other view of the file has the names
+HSD_FObj	24	p1	f24/p1	HSD_FObj: same offset as in the library as known from Melee; the other view of the file has the names
+HSD_FObj	28	d0	d0/f28	HSD_FObj: same offset as in the library as known from Melee; the other view of the file has the names
+HSD_FObj	2C	d1	d1/f2C	HSD_FObj: same offset as in the library as known from Melee; the other view of the file has the names
+HSD_GObj	3	gx_link	b3	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
+HSD_GObj	5	render_priority	b5	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
+HSD_GObj	6	obj_kind	b6	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
+HSD_GObj	7	user_data_kind	b7	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
+HSD_GObj	10	next_gx	x10	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
+HSD_GObj	14	prev_gx	x14	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
+HSD_GObj	18	proc	x18	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
+HSD_GObj	1C	render_cb	x1C	HSD_GObj: same offset as in the library as known from Melee; GObj_SetupGXLink stores its arguments
+HSD_GObj	20	gxlink_prios	x20	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
+HSD_GObj	28	hsd_obj	f28/x28	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
+HSD_GObj	30	user_data_remove_func	x30	HSD_GObj: same offset as in the library as known from Melee; GObj_Create clears it
+HSD_GObjProc	C	s_link	unkC	HSD_GObjProc: same offset as in the library as known from Melee; HSD_GObjProc_Create stores its arguments
+HSD_GObjProc	10	gobj	x10	HSD_GObjProc: same offset as in the library as known from Melee; HSD_GObjProc_Create stores its arguments
+HSD_GObjProc	14	on_invoke	x14	HSD_GObjProc: same offset as in the library as known from Melee; HSD_GObjProc_Create stores its arguments
+HSD_Generator	10	jobj	f10	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	16	type	f16	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	1C	idnum	u1C	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	24	x	f24	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	28	y	f28	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	2C	z	f2C	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	30	vx	f30	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	34	vy	f34	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	38	vz	f38	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	50	numChild	u50	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	54	appsrt	f54/u54/unk54	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_Generator	58	userfunc	u58	HSD_Generator: same offset as in the library as known from Melee; the struct in generator.h has the names
+HSD_ImageDesc	0	img_ptr	f0/unk0	HSD_ImageDesc: same offset as in the library as known from Melee; arguments of the GXInitTexObj calls
+HSD_ImageDesc	4	width	unk4	HSD_ImageDesc: same offset as in the library as known from Melee; arguments of the GXInitTexObj calls
+HSD_ImageDesc	6	height	unk6	HSD_ImageDesc: same offset as in the library as known from Melee; arguments of the GXInitTexObj calls
+HSD_ImageDesc	8	format	unk8	HSD_ImageDesc: same offset as in the library as known from Melee; arguments of the GXInitTexObj calls
+HSD_ImageDesc	C	mipmap	unkC	HSD_ImageDesc: same offset as in the library as known from Melee; arguments of the GXInitTexObj calls
+HSD_ImageDesc	10	minLOD	unk10	HSD_ImageDesc: same offset as in the library as known from Melee; arguments of the GXInitTexObj calls
+HSD_ImageDesc	14	maxLOD	unk14	HSD_ImageDesc: same offset as in the library as known from Melee; arguments of the GXInitTexObj calls
+HSD_JObj	8	next	p8	HSD_JObj: same offset as in the library as known from Melee; the loader copies it from the descriptor
+HSD_JObj	C	parent	fC/pC/unkC	HSD_JObj: same offset as in the library as known from Melee; the loader copies it from the descriptor
+HSD_JObj	10	child	p10	HSD_JObj: same offset as in the library as known from Melee; the loader copies it from the descriptor
+HSD_JObj	14	flags	f14	HSD_JObj: same offset as in the library as known from Melee; the loader copies it from the descriptor
+HSD_JObj	18	dobj	f18/p18/unk18	HSD_JObj: same offset as in the library as known from Melee; the DObj functions take it
+HSD_JObj	1C	rotX	f1C	HSD_JObj: same offset as in the library as known from Melee; the loader copies it from the descriptor
+HSD_JObj	20	rotY	f20	HSD_JObj: same offset as in the library as known from Melee; the loader copies it from the descriptor
+HSD_JObj	24	rotZ	f24	HSD_JObj: same offset as in the library as known from Melee; the loader copies it from the descriptor
+HSD_JObj	2C	scale	f2C	HSD_JObj: same offset as in the library as known from Melee; the loader copies it from the descriptor
+HSD_JObj	38	translate	f38	HSD_JObj: same offset as in the library as known from Melee; the loader copies it from the descriptor
+HSD_JObj	74	scl	f74	HSD_JObj: same offset as in the library as known from Melee; the loader copies it from the descriptor
+HSD_JObj	78	envelopemtx	f78	HSD_JObj: same offset as in the library as known from Melee; the loader copies it from the descriptor
+HSD_JObj	7C	aobj	f7C/p7C/unk7C	HSD_JObj: same offset as in the library as known from Melee; the loader copies it from the descriptor
+HSD_JObj	80	robj	f80/p80/unk80	HSD_JObj: same offset as in the library as known from Melee; the loader copies it from the descriptor
+HSD_JObj	84	id	f84	HSD_JObj: same offset as in the library as known from Melee; the loader copies it from the descriptor
+HSD_JObjInfo	40	make_mtx	f40	jobjMakeMtx replaces it; same slot as in Melee's HSD_JObjInfo
+HSD_JObjInfo	44	make_pmtx	f44	HSD_JObjInfo: same offset as in the library as known from Melee
+HSD_JObjInfo	48	disp	f48	HSD_JObjInfo: same offset as in the library as known from Melee
+HSD_JObjInfo	50	update	f50	HSD_JObjInfo: same offset as in the library as known from Melee
+HSD_Joint	8	child	p8	HSD_Joint: same offset as in the library as known from Melee; HSD_JObjLoadDesc copies it
+HSD_Joint	C	next	fC/pC	HSD_Joint: same offset as in the library as known from Melee; HSD_JObjLoadDesc copies it
+HSD_Joint	10	dobjdesc	f10/p10	HSD_Joint: same offset as in the library as known from Melee; HSD_JObjLoadDesc copies it
+HSD_Joint	14	rotX	f14	HSD_Joint: same offset as in the library as known from Melee; HSD_JObjLoadDesc copies it
+HSD_Joint	18	rotY	f18	HSD_Joint: same offset as in the library as known from Melee; HSD_JObjLoadDesc copies it
+HSD_Joint	1C	rotZ	f1C	HSD_Joint: same offset as in the library as known from Melee; HSD_JObjLoadDesc copies it
+HSD_Joint	20	scale	f20	HSD_Joint: same offset as in the library as known from Melee; HSD_JObjLoadDesc copies it
+HSD_Joint	2C	position	f2C	HSD_Joint: same offset as in the library as known from Melee; HSD_JObjLoadDesc copies it
+HSD_Joint	38	mtx	f38	HSD_Joint: same offset as in the library as known from Melee; HSD_JObjLoadDesc copies it
+HSD_Joint	3C	robjdesc	f3C	HSD_Joint: same offset as in the library as known from Melee; HSD_JObjLoadDesc copies it
+HSD_LObj	18	position	unk18	HSD_LObj: same offset as in the library as known from Melee; the two WObjs of the light
+HSD_LObj	1C	interest	unk1C	HSD_LObj: same offset as in the library as known from Melee; the two WObjs of the light
+HSD_LObj	20	a0	f20	HSD_LObj: same offset as in the library as known from Melee; light attenuation arguments
+HSD_LObj	24	a1	f24	HSD_LObj: same offset as in the library as known from Melee; light attenuation arguments
+HSD_LObj	28	a2	f28	HSD_LObj: same offset as in the library as known from Melee; light attenuation arguments
+HSD_LObj	2C	k0	f2C	HSD_LObj: same offset as in the library as known from Melee; light attenuation arguments
+HSD_LObj	30	k1	f30	HSD_LObj: same offset as in the library as known from Melee; light attenuation arguments
+HSD_LObj	34	k2	f34	HSD_LObj: same offset as in the library as known from Melee; light attenuation arguments
+HSD_LightDesc	A	attnflags	flagsA	HSD_LightDesc: same offset as in the library as known from Melee; HSD_LObjLoad reads it
+HSD_LightDesc	10	position	i10	HSD_LightDesc: same offset as in the library as known from Melee; HSD_LObjLoad reads it
+HSD_LightDesc	14	interest	i14	HSD_LightDesc: same offset as in the library as known from Melee; HSD_LObjLoad reads it
+HSD_MObj	4	rendermode	unk4	HSD_MObj: same offset as in the library as known from Melee; the functions that take the fields show it
+HSD_MObj	8	tobj	unk8	HSD_MObj: same offset as in the library as known from Melee; the functions that take the fields show it
+HSD_MObj	C	mat	unkC	HSD_MObj: same offset as in the library as known from Melee; the functions that take the fields show it
+HSD_MObj	10	pe	unk10/x10	HSD_MObj: same offset as in the library as known from Melee; the functions that take the fields show it
+HSD_MObj	14	aobj	unk14	HSD_MObj: same offset as in the library as known from Melee; the functions that take the fields show it
+HSD_MatAnimJoint	8	matanim	f8	HSD_MatAnimJoint: same offset as in the library as known from Melee; HSD_DObjAddAnimAll takes it
+HSD_Material	0	ambient	x0	HSD_Material: same offset as in the library as known from Melee; arguments of HSD_SetMaterialColor and HSD_SetMaterialShininess
+HSD_Material	4	diffuse	x4	HSD_Material: same offset as in the library as known from Melee; arguments of HSD_SetMaterialColor and HSD_SetMaterialShininess
+HSD_Material	8	specular	x8	HSD_Material: same offset as in the library as known from Melee; arguments of HSD_SetMaterialColor and HSD_SetMaterialShininess
+HSD_Material	C	alpha	xC	HSD_Material: same offset as in the library as known from Melee; arguments of HSD_SetMaterialColor and HSD_SetMaterialShininess
+HSD_Material	10	shininess	x10	HSD_Material: same offset as in the library as known from Melee; arguments of HSD_SetMaterialColor and HSD_SetMaterialShininess
+HSD_ObjAllocData	4	freehead	head/unk4	HSD_ObjAllocData: same offset as in the library as known from Melee; HSD_ObjAllocInit fills it
+HSD_ObjAllocData	8	used	unk8	HSD_ObjAllocData: same offset as in the library as known from Melee; HSD_ObjAllocInit fills it
+HSD_ObjAllocData	C	free	unkC	HSD_ObjAllocData: same offset as in the library as known from Melee; HSD_ObjAllocInit fills it
+HSD_ObjAllocData	14	num_limit	unk14	HSD_ObjAllocData: same offset as in the library as known from Melee; HSD_ObjAllocInit fills it
+HSD_ObjAllocData	18	heap_limit_size	unk18	HSD_ObjAllocData: same offset as in the library as known from Melee; HSD_ObjAllocInit fills it
+HSD_ObjAllocData	1C	heap_limit_num	unk1C	HSD_ObjAllocData: same offset as in the library as known from Melee; HSD_ObjAllocInit fills it
+HSD_ObjAllocData	20	size	unk20	HSD_ObjAllocData: same offset as in the library as known from Melee; HSD_ObjAllocInit fills it
+HSD_ObjAllocData	24	align	unk24	HSD_ObjAllocData: same offset as in the library as known from Melee; HSD_ObjAllocInit fills it
+HSD_ObjAllocData	28	next	unk28	HSD_ObjAllocData: same offset as in the library as known from Melee; HSD_ObjAllocInit fills it
+HSD_PObj	8	verts	f8	HSD_PObj: same offset as in the library as known from Melee; arguments of GXCallDisplayList and HSD_AObjLoadDesc
+HSD_PObj	C	flags	fC	HSD_PObj: same offset as in the library as known from Melee; arguments of GXCallDisplayList and HSD_AObjLoadDesc
+HSD_PObj	E	n_display	fE	HSD_PObj: same offset as in the library as known from Melee; arguments of GXCallDisplayList and HSD_AObjLoadDesc
+HSD_PObj	10	display	f10	HSD_PObj: same offset as in the library as known from Melee; arguments of GXCallDisplayList and HSD_AObjLoadDesc
+HSD_PObj	18	aobj	f18/unk18	HSD_PObj: same offset as in the library as known from Melee; arguments of GXCallDisplayList and HSD_AObjLoadDesc
+HSD_PObjInfo	40	setup_mtx	f40	HSD_PObjInfo: same offset as in the library as known from Melee; second method after the class part
+HSD_PadRumbleListData	4	id	unk4	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
+HSD_PadRumbleListData	8	pause	unk8	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
+HSD_PadRumbleListData	9	priority	unk9	the list is sorted by it
+HSD_PadRumbleListData	A	status	unkA	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
+HSD_PadRumbleListData	C	loop_count	unkC	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
+HSD_PadRumbleListData	E	wait	unkE	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
+HSD_PadRumbleListData	10	frame	unk10	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
+HSD_PadRumbleListData	14	stack	unk14	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
+HSD_PadRumbleListData	18	listp	unk18	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
+HSD_PadRumbleListData	1C	headp	unk1C	HSD_PadRumbleListData: same offset as in the library as known from Melee; HSD_PadRumbleAdd stores its arguments
+HSD_Particle	4	kind	u4	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	9	texGroup	u9	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	A	poseNum	uA	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	B	palNum	uB	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	C	sizeCount	uC	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	E	primColCount	uE	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	10	envColCount	u10	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	12	primColR	u12	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	13	primColG	u13	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	14	primColB	u14	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	15	primColA	u15	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	16	envColR	u16	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	17	envColG	u17	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	18	envColB	u18	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	19	envColA	u19	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	1A	cmdWait	u1A	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	1D	linkNo	u1D	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	1E	idnum	u1E	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	20	cmdList	u20	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	24	cmdPtr	u24	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	26	cmdMarkPtr	u26	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	2A	life	u2A	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	2C	vx	u2C	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	30	vy	u30	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	34	vz	u34	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	38	grav	u38	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	3C	fric	u3C	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	40	x	u40	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	44	y	u44	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	48	z	u48	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	4C	size	u4C	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	50	rotate	u50	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_Particle	88	gen	u88	HSD_Particle: same offset as in the library as known from Melee; the create function stores its arguments
+HSD_RObj	0	next	unk0	HSD_RObj: same offset as in the library as known from Melee; HSD_RObjLoadDesc copies it
+HSD_RObj	4	flags	unk4	HSD_RObj: same offset as in the library as known from Melee; HSD_RObjLoadDesc copies it
+HSD_RObj	8	u	unk8	HSD_RObj: same offset as in the library as known from Melee; HSD_RObjLoadDesc copies it
+HSD_RObj	18	aobj	unk18	HSD_RObj: same offset as in the library as known from Melee; HSD_AObjLoadDesc result
+HSD_Rvalue	4	flags	f4	HSD_Rvalue: same offset as in the library as known from Melee; the type bits are tested
+HSD_SList	4	data	f4	HSD_SList: same offset as in the library as known from Melee; list of the objects, HSD_JObjDispAll takes it
+HSD_Shadow	4	camera	f4/unk4	HSD_Shadow: same offset as in the library as known from Melee; the CObj functions take the camera
+HSD_Shadow	8	texture	f8	HSD_Shadow: same offset as in the library as known from Melee; the CObj functions take the camera
+HSD_Shadow	20	intensity	f20/unk20	HSD_Shadow: same offset as in the library as known from Melee; the CObj functions take the camera
+HSD_ShapeAnim	4	aobjdesc	unk4	HSD_ShapeAnim: same offset as in the library as known from Melee; HSD_AObjLoadDesc takes it
+HSD_TEInput	0	type	s24	HSD_TEInput: same offset as in the library as known from Melee; input of a TExp
+HSD_TEInput	2	arg	s26	HSD_TEInput: same offset as in the library as known from Melee; input of a TExp
+HSD_TETev	8	c_ref	f8	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	C	c_dst	fC	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	D	c_op	f0D/fD/fd	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	E	c_clamp	f0E/fE/fe	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	F	c_bias	f0F/fF/ff	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	10	c_scale	f10	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	11	c_range	f11	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	14	a_ref	f14	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	18	a_dst	f18	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	19	a_op	f19	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	1A	a_clamp	f1A	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	1B	a_bias	f1B	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	1C	a_scale	f1C	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	1D	a_range	f1D	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	1E	tex_swap	f1E/f1e	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	1F	ras_swap	f1F/f1f	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	20	kcsel	f20	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	21	kasel	f21	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	25	c_sel0	f25	HSD_TETev: same offset as in the library as known from Melee; the sel byte of the first inputs
+HSD_TETev	26	c_arg0	f26	HSD_TETev: same offset as in the library as known from Melee; the arg byte of each input
+HSD_TETev	2D	c_sel1	f2D	HSD_TETev: same offset as in the library as known from Melee; the sel byte of the first inputs
+HSD_TETev	2E	c_arg1	f2E	HSD_TETev: same offset as in the library as known from Melee; the arg byte of each input
+HSD_TETev	36	c_arg2	f36	HSD_TETev: same offset as in the library as known from Melee; the arg byte of each input
+HSD_TETev	3E	c_arg3	f3E	HSD_TETev: same offset as in the library as known from Melee; the arg byte of each input
+HSD_TETev	44	a_in	f44	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	45	a_sel0	f45	HSD_TETev: same offset as in the library as known from Melee; the sel byte of the first inputs
+HSD_TETev	46	a_arg0	f46	HSD_TETev: same offset as in the library as known from Melee; the arg byte of each input
+HSD_TETev	4D	a_sel1	f4D	HSD_TETev: same offset as in the library as known from Melee; the sel byte of the first inputs
+HSD_TETev	4E	a_arg1	f4E	HSD_TETev: same offset as in the library as known from Melee; the arg byte of each input
+HSD_TETev	56	a_arg2	f56	HSD_TETev: same offset as in the library as known from Melee; the arg byte of each input
+HSD_TETev	5E	a_arg3	f5E	HSD_TETev: same offset as in the library as known from Melee; the arg byte of each input
+HSD_TETev	64	tex	f64	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TETev	68	chan	f68	HSD_TETev: same offset as in the library as known from Melee; asserts name c_dst and a_dst, the TEV descriptor is filled from it
+HSD_TObj	8	next	f8	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	C	id	fC/unkC	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	10	src	f10	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	14	mtxid	f14	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	18	rotX	f18	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	1C	rotY	f1C/f1c	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	20	rotZ	f20	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	28	scaleX	f28	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	2C	scaleY	f2C/f2c	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	30	scaleZ	f30	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	34	transX	f34	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	38	transY	f38	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	3C	transZ	f3C/f3c	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	40	wrap_s	f40/unk40	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	44	wrap_t	f44/i44/unk44	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	48	repeat_s	b48/f48	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	49	repeat_t	b49/f49	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	4C	flags	f4C/flags4C	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	50	blending	f50	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	54	magFilt	f54/unk54	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	58	imagedesc	f58/unk58	HSD_TObj: same offset as in the library as known from Melee; texture of the shadow
+HSD_TObj	5C	tlut	f5C/unk5C	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	60	lod	f60/unk60	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	64	aobj	f64	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	68	imagetbl	f68	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	6C	tluttbl	f6C/unk6C	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	70	tlut_no	f70/unk70	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	74	mtx	m74	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	A4	coord	fA4	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObj	A8	tev	fA8	HSD_TObj: same offset as in the library as known from Melee; copied from the descriptor, and the GX calls take it
+HSD_TObjDesc	4	next	f4	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	8	id	f8	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	C	src	fC	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	10	rotX	f10	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	14	rotY	f14	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	18	rotZ	f18	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	1C	scale	f1C	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	24	scaleZ	f24	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	28	translate	f28	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	30	transZ	f30	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	34	wrap_s	f34	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	38	wrap_t	f38	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	3C	repeat_s	f3C	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	3D	repeat_t	f3D	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	40	flags	f40	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	44	blending	f44	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	48	magFilt	f48	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	4C	imagedesc	f4C	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	50	tlutdesc	f50	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	54	lod	f54	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TObjDesc	58	tevdesc	f58	HSD_TObjDesc: same offset as in the library as known from Melee; HSD_TObjLoadDesc copies it
+HSD_TevDesc	0	next	f0	HSD_TevDesc: same offset as in the library as known from Melee; set by the TExp compiler
+HSD_TevDesc	4	flags	f4	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	8	stage	f8	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	C	coord	fC	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	10	map	f10	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	14	color	f14	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	18	clr_op	f18	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	1C	clr_a	f1C	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	20	clr_b	f20	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	24	clr_c	f24	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	28	clr_d	f28	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	2C	clr_scale	f2C	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	30	clr_bias	f30	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	34	clr_clamp	f34	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	38	clr_out_reg	f38	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	3C	alpha_op	f3C	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	40	alpha_a	f40	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	44	alpha_b	f44	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	48	alpha_c	f48	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	4C	alpha_d	f4C	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	50	alpha_scale	f50	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	54	alpha_bias	f54	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	58	alpha_clamp	f58	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	5C	alpha_out_reg	f5C	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	60	mode	f60	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	64	ras_swap	f64	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	68	tex_swap	f68	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	6C	kcsel	f6C	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	70	kasel	f70	HSD_TevDesc: same offset as in the library as known from Melee; HSD_SetupTevStage passes it to the GXSetTev calls
+HSD_TevDesc	74	tobj	f74	HSD_TevDesc: same offset as in the library as known from Melee; set by the TExp compiler
+HSD_TexAnim	4	id	f4	HSD_TexAnim: same offset as in the library as known from Melee; HSD_TObjAddAnim reads it
+HSD_TexAnim	8	aobjdesc	f8	HSD_TexAnim: same offset as in the library as known from Melee; HSD_TObjAddAnim reads it
+HSD_TexAnim	C	imagetbl	fC	HSD_TexAnim: same offset as in the library as known from Melee; HSD_TObjAddAnim reads it
+HSD_TexAnim	10	tluttbl	f10	HSD_TexAnim: same offset as in the library as known from Melee; HSD_TObjAddAnim reads it
+HSD_TexAnim	16	n_tluttbl	f16	HSD_TexAnim: same offset as in the library as known from Melee; HSD_TObjAddAnim reads it
+HSD_TexLODDesc	0	minFilt	unk0	HSD_TexLODDesc: same offset as in the library as known from Melee; arguments of GXInitTexObjLOD
+HSD_TexLODDesc	4	LODBias	unk4	HSD_TexLODDesc: same offset as in the library as known from Melee; arguments of GXInitTexObjLOD
+HSD_TexLODDesc	8	bias_clamp	unk8	HSD_TexLODDesc: same offset as in the library as known from Melee; arguments of GXInitTexObjLOD
+HSD_TexLODDesc	9	edgeLODEnable	unk9	HSD_TexLODDesc: same offset as in the library as known from Melee; arguments of GXInitTexObjLOD
+HSD_TexLODDesc	C	max_anisotropy	unkC	HSD_TexLODDesc: same offset as in the library as known from Melee; arguments of GXInitTexObjLOD
+HSD_Tlut	0	lut	unk0	HSD_Tlut: same offset as in the library as known from Melee; arguments of GXInitTlutObj
+HSD_Tlut	4	fmt	unk4	HSD_Tlut: same offset as in the library as known from Melee; arguments of GXInitTlutObj
+HSD_Tlut	8	tlut_name	unk8	HSD_Tlut: same offset as in the library as known from Melee; arguments of GXInitTlutObj
+HSD_Tlut	C	n_entries	unkC	HSD_Tlut: same offset as in the library as known from Melee; arguments of GXInitTlutObj
+HSD_VtxDescList	4	attr_type	f4	HSD_VtxDescList: same offset as in the library as known from Melee; the vertex decoder uses it so
+HSD_VtxDescList	8	comp_cnt	f8/unk8	HSD_VtxDescList: same offset as in the library as known from Melee; the vertex decoder uses it so
+HSD_VtxDescList	C	comp_type	fC	HSD_VtxDescList: same offset as in the library as known from Melee; the vertex decoder uses it so
+HSD_VtxDescList	10	frac	f10	HSD_VtxDescList: same offset as in the library as known from Melee; the vertex decoder uses it so
+HSD_VtxDescList	12	stride	f12	HSD_VtxDescList: same offset as in the library as known from Melee; the vertex decoder uses it so
+HSD_VtxDescList	14	vertex	f14	HSD_VtxDescList: same offset as in the library as known from Melee; the vertex decoder uses it so
+HSD_WObj	8	flags	f8	HSD_WObj: same offset as in the library as known from Melee; HSD_WObjInit and WObjUpdateFunc
+HSD_WObj	18	aobj	f18	HSD_WObj: same offset as in the library as known from Melee; HSD_WObjInit and WObjUpdateFunc
+HSD_WObj	1C	robj	unk1C	HSD_WObj: same offset as in the library as known from Melee; HSD_WObjInit and WObjUpdateFunc
+HSD_WObjDesc	10	robjdesc	unk10	HSD_WObjDesc: same offset as in the library as known from Melee; HSD_RObjLoadDesc takes it
+HSD_ZList	30	vmtx	f30/p30	HSD_ZList: same offset as in the library as known from Melee; list of translucent objects
+HSD_ZList	34	jobj	p34	HSD_ZList: same offset as in the library as known from Melee; list of translucent objects
+HSD_ZList	38	rendermode	p38	HSD_ZList: same offset as in the library as known from Melee; list of translucent objects
+HSD_psAppSRT	4	gp	unk4	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	8	transX	f8/unk8	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	C	transY	fC/unkC	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	10	transZ	f10/unk10	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	14	rotX	unk14	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	18	rotY	unk18	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	1C	rotZ	unk1C	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	24	scaleX	unk24	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	28	scaleY	unk28	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	2C	scaleZ	unk2C	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	32	refs	unk32	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	9C	freefunc	unk9C	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
+HSD_psAppSRT	A0	idnum	unkA0	HSD_psAppSRT: same offset as in the library as known from Melee; the create function sets it to the identity
 asset	0	flags	unk0	the defaults of the list and the flags of assetLoad
 asset	C	prev	unkC	list link
 asset	10	next	unk10	list link
@@ -342,7 +722,10 @@ gameWork	664	fight	f664	work of the running fight or select screen
 gameWork	668	chrA	unk668	first character
 gameWork	66C	chrB	unk66C	second character
 gameWork	68C	debugOn	f68C	enables the debug flags in optionData + 0x54; set by the title screen
-gobj	28	hsd_obj	f28	same field as HSD_GObj in Melee's gobj.h
+gobjDeferred	4	gobj	x4	the postponed call: same offset as in the library as known from Melee; arguments of gobjMovePLink
+gobjDeferred	8	p_link	x8	the postponed call: same offset as in the library as known from Melee; arguments of gobjMovePLink
+gobjDeferred	9	p_prio	x9	the postponed call: same offset as in the library as known from Melee; arguments of gobjMovePLink
+gobjDeferred	C	ref	xC	the postponed call: same offset as in the library as known from Melee; arguments of gobjMovePLink
 heapNode	8	size	unk8	the heap map divides it by the size of a character cell
 heapNode	C	used	unkC	0 for a free block in the heap map
 hitMark	0	state	unk0	switch of hitMarkTask
@@ -378,10 +761,6 @@ hudCombo	40	showTime	unk40	60 frames after the last hit
 hudLifeGauge	C	damage	unkC	hudUpdateLife: the character's damage the bar was last drawn for
 hudView	8	chrA	unk8	first character
 hudView	C	chrB	unkC	second character
-jobj	14	flags	f14	bits of HSD_JObjSetFlags; tested for 0x800000 and 0x40
-jobj	18	dobj	f18	same field as in Melee's HSD_JObj
-jobj	84	id	f84	printed as "ID%x"
-jobjInfo	40	make_mtx	f40	jobjMakeMtx replaces it; same slot as in Melee's HSD_JObjInfo
 jointViewer	4	control	unk4	fxViewRemoveControl takes it
 listNode	4	prev	unk4	link to the node before
 menuPage	128	cmdFlash	f128	commands of a tested row

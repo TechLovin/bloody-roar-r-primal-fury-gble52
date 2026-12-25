@@ -157,15 +157,15 @@ void CObjUpdateFunc(void *obj, u32 cmd, f32 *val) {
 
 typedef struct P8 { u8 *a; u8 *b; s32 c, d, e, f, g; u16 h; u16 pad; s32 i, j, k; s32 t0, t1; } P8;
 extern void PSMTXRotAxisRad(void *, void *, void *);
-typedef struct S4516C { char pad0[8]; u32 f8; f32 fC, f10, f14, f18; s32 f1C, f20; void *f24, *f28; f32 f2C, f30, f34, f38, f3C, f40, f44, f48, f4C; u8 f50; } S4516C;
+typedef struct S4516C { char pad0[8]; u32 flags; f32 viewLeft, viewRight, viewTop, viewBottom; s32 scissor, f20; void *eyepos, *interest; f32 upX, upY, upZ, near, far, f40, f44, f48, f4C; u8 projection_type; } S4516C;
 typedef struct V3_4516C { f32 x, y, z; } V3_4516C;
 static inline void setposB_4516C(S4516C *o, V3_4516C *p, char *base) {
     if (o != NULL) {
-        if (o->f8 & 1) {
-            if (o->f2C != p->x || o->f30 != p->y || o->f34 != p->z) {
-                o->f8 |= 0xC0000000;
+        if (o->flags & 1) {
+            if (o->upX != p->x || o->upY != p->y || o->upZ != p->z) {
+                o->flags |= 0xC0000000;
             }
-            *(V3_4516C *)&o->f2C = *p;
+            *(V3_4516C *)&o->upX = *p;
         } else {
             extern void HSD_CObjGetEyeVector(void *, void *);
             extern void C_MTXLookAt(void *, void *, void *, void *);
@@ -185,7 +185,7 @@ static inline void setposB_4516C(S4516C *o, V3_4516C *p, char *base) {
 
 static inline void setp1_4516C(S4516C *o, f32 a, f32 b) {
     if (o != NULL) {
-        o->f50 = 1;
+        o->projection_type = 1;
         o->f40 = a;
         o->f44 = b;
     }
@@ -193,7 +193,7 @@ static inline void setp1_4516C(S4516C *o, f32 a, f32 b) {
 
 static inline void setp4_4516C(S4516C *o, int m, f32 a, f32 b, f32 c, f32 e) {
     if (o != NULL) {
-        o->f50 = m;
+        o->projection_type = m;
         o->f40 = a;
         o->f44 = b;
         o->f48 = c;
@@ -201,14 +201,14 @@ static inline void setp4_4516C(S4516C *o, int m, f32 a, f32 b, f32 c, f32 e) {
     }
 }
 
-static inline void setf38_4516C(S4516C *o, f32 v) { if (o != NULL) o->f38 = v; }
+static inline void setf38_4516C(S4516C *o, f32 v) { if (o != NULL) o->near = v; }
 
-static inline void setf3C_4516C(S4516C *o, f32 v) { if (o != NULL) o->f3C = v; }
+static inline void setf3C_4516C(S4516C *o, f32 v) { if (o != NULL) o->far = v; }
 
-typedef struct D4516C { char pad0[4]; u16 f4, f6; s16 f8, fA, fC, fE; s32 f10, f14; void *f18, *f1C; f32 f20; f32 *f24; f32 f28, f2C, f30, f34, f38, f3C; } D4516C;
+typedef struct D4516C { char pad0[4]; u16 flags, projection_type; s16 viewLeft, viewRight, viewTop, viewBottom; s32 scissor, f14; void *eye_desc, *interest_desc; f32 roll; f32 *vector; f32 near, far, f30, f34, f38, f3C; } D4516C;
 static inline void setflags_4516C(S4516C *o, u32 v) {
     if (o != NULL) {
-        o->f8 = (o->f8 & 0xC0000000) | v;
+        o->flags = (o->flags & 0xC0000000) | v;
     }
 }
 
@@ -1413,43 +1413,43 @@ s32 CObjLoad(S4516C *o, D4516C *d) {
     extern M2C_UNK lbl_801FF0F8, lbl_801FF108;
     char *base = hsdCObj;
     f32 up[3];
-    o->f8 = d->f4;
-    setflags_4516C(o, d->f4);
+    o->flags = d->flags;
+    setflags_4516C(o, d->flags);
     if (o != NULL) {
-        o->fC = d->f8;
-        o->f10 = d->fA;
-        o->f14 = d->fC;
-        o->f18 = d->fE;
+        o->viewLeft = d->viewLeft;
+        o->viewRight = d->viewRight;
+        o->viewTop = d->viewTop;
+        o->viewBottom = d->viewBottom;
     }
     if (o != NULL) {
-        *(P8 *)&o->f1C = *(P8 *)&d->f10;
+        *(P8 *)&o->scissor = *(P8 *)&d->scissor;
     }
-    HSD_WObjInit(o->f24, d->f18);
-    HSD_WObjInit(o->f28, d->f1C);
-    setf38_4516C(o, d->f28);
-    setf3C_4516C(o, d->f2C);
-    if (d->f4 & 1) {
-        if (d->f24 != NULL) {
-            setposB_4516C(o, (V3_4516C *)d->f24, base);
+    HSD_WObjInit(o->eyepos, d->eye_desc);
+    HSD_WObjInit(o->interest, d->interest_desc);
+    setf38_4516C(o, d->near);
+    setf3C_4516C(o, d->far);
+    if (d->flags & 1) {
+        if (d->vector != NULL) {
+            setposB_4516C(o, (V3_4516C *)d->vector, base);
         } else {
             setposB_4516C(o, (V3_4516C *)(base + 0xF4), base);
         }
     } else {
-        f32 t = d->f20;
+        f32 t = d->roll;
         if (o != NULL) {
-            u32 fl = o->f8;
+            u32 fl = o->flags;
             if (fl & 1) {
                 roll2upvec(o, up);
                 HSD_CObjSetUpVector(o, up);
             } else {
-                if (o->f2C != t) {
-                    o->f8 = fl | 0xC0000000;
+                if (o->upX != t) {
+                    o->flags = fl | 0xC0000000;
                 }
-                o->f2C = t;
+                o->upX = t;
             }
         }
     }
-    switch (d->f6) {
+    switch (d->projection_type) {
     case 1:
         setp1_4516C(o, d->f30, d->f34);
         break;

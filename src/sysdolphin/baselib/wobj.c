@@ -9,7 +9,7 @@ extern void __assert(void *, int, void *);
 extern void __assert(void *, int, void *);
 typedef struct F170C { u8 pad[0x18]; u32 f18; } F170C;
 typedef struct F170B { u8 pad[0x18]; F170C *f18; } F170B;
-typedef struct F170A { u8 pad0[8]; u32 f8; u8 padC[0xC]; F170B *f18; } F170A;
+typedef struct F170A { u8 pad0[8]; u32 flags; u8 padC[0xC]; F170B *aobj; } F170A;
 extern s32 HSD_AObjLoadDesc(s32);
 typedef struct N801546C0 {
     struct N801546C0 *next;
@@ -23,8 +23,8 @@ typedef struct N801546C0 {
 void __assert(void *, int, void *);
 typedef struct HdTgt { char pad[0x18]; struct Nd *node; } HdTgt;
 typedef struct Hd { char pad0[8]; u32 flags; f32 val; char pad1[8]; HdTgt *tgt; } Hd;
-typedef struct { char pad[4]; char a[0xC]; s32 unk10; } Src80156308;
-typedef struct { char pad[0x1C]; u32 unk1C; } Dst80156308;
+typedef struct { char pad[4]; char a[0xC]; s32 robjdesc; } Src80156308;
+typedef struct { char pad[0x1C]; u32 robj; } Dst80156308;
 typedef struct Nd { u8 pad0[8]; struct Nd *next; struct Nd *parent; struct Nd *child; u32 flags; s32 val; } Nd;
 void HSD_AObjRemove(void *);
 typedef struct Obj8013F8EC {
@@ -100,10 +100,10 @@ void WObjUpdateFunc(F170A *arg0, s32 arg1, f32 *arg2) {
             if (1.0 < *val) {
                 *val = 1.0f;
             }
-            if (self->f18 == NULL) {
+            if (self->aobj == NULL) {
                 __assert(&lbl_801FF298, 0x98, lbl_801A6F14);
             }
-            temp = self->f18->f18;
+            temp = self->aobj->f18;
             if (temp == NULL) {
                 __assert(&lbl_801FF298, 0x9A, &lbl_801FF2A0);
             }
@@ -112,7 +112,7 @@ void WObjUpdateFunc(F170A *arg0, s32 arg1, f32 *arg2) {
             }
             splArcLengthPoint(sp14, temp->f18, *val);
             HSD_WObjSetPosition(self, sp14);
-            self->f8 |= 1;
+            self->flags |= 1;
             break;
         case 5:
             HSD_WObjSetPositionX(self, *val);
@@ -140,11 +140,11 @@ void HSD_RObjResolveRefsAll(u32, s32);
 extern void HSD_WObjSetPosition(void *, s32);
 s32 WObjLoad(Dst80156308 *arg0, Src80156308 *arg1) {
     HSD_WObjSetPosition(arg0, (s32)arg1->a);
-    if (arg0->unk1C != 0) {
-        HSD_RObjRemoveAll(arg0->unk1C);
+    if (arg0->robj != 0) {
+        HSD_RObjRemoveAll(arg0->robj);
     }
-    arg0->unk1C = HSD_RObjLoadDesc(arg1->unk10);
-    HSD_RObjResolveRefsAll(arg0->unk1C, arg1->unk10);
+    arg0->robj = HSD_RObjLoadDesc(arg1->robjdesc);
+    HSD_RObjResolveRefsAll(arg0->robj, arg1->robjdesc);
     return 0;
 }
 
@@ -153,11 +153,11 @@ void HSD_WObjInit(Dst80156308 *arg0, Src80156308 *arg1) {
         return;
     }
     HSD_WObjSetPosition(arg0, (s32)arg1->a);
-    if (arg0->unk1C != 0) {
-        HSD_RObjRemoveAll(arg0->unk1C);
+    if (arg0->robj != 0) {
+        HSD_RObjRemoveAll(arg0->robj);
     }
-    arg0->unk1C = HSD_RObjLoadDesc(arg1->unk10);
-    HSD_RObjResolveRefsAll(arg0->unk1C, arg1->unk10);
+    arg0->robj = HSD_RObjLoadDesc(arg1->robjdesc);
+    HSD_RObjResolveRefsAll(arg0->robj, arg1->robjdesc);
 }
 
 void **HSD_WObjLoadDesc(void **arg0) {

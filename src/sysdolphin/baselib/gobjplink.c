@@ -17,11 +17,11 @@ typedef struct Fl388 {
     u8 d:1;
     u8 rest:4;
     u8 pad1[3];
-    s32 x4;
-    u8 x8;
-    u8 x9;
+    s32 gobj;
+    u8 p_link;
+    u8 p_prio;
     u8 padA[2];
-    s32 xC;
+    s32 ref;
 } Fl388;
 
 struct Nd161 { Nd161 *next0; Nd161 *next; Nd161 *prev; u8 lvl; u8 pad2[3]; Ty161 *type; };
@@ -55,9 +55,9 @@ static inline s32 GObj_PrevProcSlot(s32 slot) {
 }
 void __assert(void *, int, void *);
 typedef struct Q170 {
-    u16 id; u8 idx; u8 b3; u8 pri; u8 b5; u8 b6; u8 b7;
+    u16 id; u8 idx; u8 gx_link; u8 pri; u8 render_priority; u8 obj_kind; u8 user_data_kind;
     struct Q170 *next; struct Q170 *prev;
-    s32 x10, x14, x18, x1c, x20, x24, x28, x2c, x30;
+    s32 next_gx, prev_gx, proc, x1c, gxlink_prios, x24, hsd_obj, x2c, user_data_remove_func;
 } Q170;
 typedef struct N163 { u16 id; u8 idx; u8 pad; struct N163 *next0; struct N163 *next; struct N163 *prev; } N163;
 void HSD_ObjFree(void *, s32);
@@ -138,20 +138,20 @@ Q170 *ref;
     }
     n->id = id;
     n->idx = idx;
-    n->b3 = 0xFF;
+    n->gx_link = 0xFF;
     n->pri = pri;
-    n->b5 = 0;
-    n->b6 = 0xFF;
-    n->b7 = 0xFF;
-    n->x14 = 0;
-    n->x10 = 0;
-    n->x18 = 0;
+    n->render_priority = 0;
+    n->obj_kind = 0xFF;
+    n->user_data_kind = 0xFF;
+    n->prev_gx = 0;
+    n->next_gx = 0;
+    n->proc = 0;
     n->x1c = 0;
     n->x24 = 0;
-    n->x20 = 0;
-    n->x28 = 0;
+    n->gxlink_prios = 0;
+    n->hsd_obj = 0;
     n->x2c = 0;
-    n->x30 = 0;
+    n->user_data_remove_func = 0;
     switch (where) {
     case 0:
         GObj_PLinkLast(n);
@@ -239,10 +239,10 @@ void gobjMovePLink(s32 arg0, Q568 *n, u8 idx, u8 pri, Q568 *ref) {
     }
     if (!FL->a && n == gobjProcCurrent) {
         FL->d = 1;
-        FL->x4 = arg0;
-        FL->x8 = idx;
-        FL->x9 = pri;
-        FL->xC = (s32)ref;
+        FL->gobj = arg0;
+        FL->p_link = idx;
+        FL->p_prio = pri;
+        FL->ref = (s32)ref;
         return;
     }
     p = (GObjProc568 *)n->list;

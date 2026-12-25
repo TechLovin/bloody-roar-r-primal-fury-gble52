@@ -19,36 +19,36 @@ typedef struct O8015 {
 typedef struct Ent8015F238 { u8 a; u8 b; u8 pad[2]; s32 *c; } Ent8015F238;
 typedef struct S8015F238 {
     u8 pad0[8];
-    s32 f8;
+    s32 c_ref;
     u8 padc;
-    u8 fd;
-    u8 fe;
-    u8 ff;
+    u8 c_op;
+    u8 c_clamp;
+    u8 c_bias;
     u8 pad10[4];
-    s32 f14;
+    s32 a_ref;
     u8 pad18;
-    u8 f19;
+    u8 a_op;
     u8 pad1a[4];
-    u8 f1e;
-    u8 f1f;
+    u8 tex_swap;
+    u8 ras_swap;
     u8 pad20[4];
     Ent8015F238 A[4];
     Ent8015F238 B[4];
-    s32 f64;
-    u8 f68;
+    s32 tex;
+    u8 chan;
 } S8015F238;
 extern Ent8015F238 lbl_801FF3A0;
 extern s32 *tbl;
 extern void __assert(void *, int, void *);
 typedef struct Pair { u8 st; u8 b; u8 pad[2]; void *ptr; } Pair;
 typedef struct Slot5 {
-    u8 p0[0xD]; u8 f0D; u8 f0E; u8 f0F; u8 f10; u8 f11; u8 p12[7];
-    u8 f19; u8 f1A; u8 f1B; u8 f1C; u8 f1D; u8 f1E; u8 f1F; u8 f20; u8 f21; u8 p22[3];
-    u8 f25; u8 p26[7]; u8 f2D; u8 p2E[0xE]; Pair tA; u8 f44; u8 f45; u8 p46[7];
-    u8 f4D; u8 p4E[0xE]; Pair tB; u32 f64; u8 f68;
+    u8 p0[0xD]; u8 c_op; u8 c_clamp; u8 c_bias; u8 c_scale; u8 c_range; u8 p12[7];
+    u8 a_op; u8 a_clamp; u8 a_bias; u8 a_scale; u8 a_range; u8 tex_swap; u8 ras_swap; u8 kcsel; u8 kasel; u8 p22[3];
+    u8 c_sel0; u8 p26[7]; u8 c_sel1; u8 p2E[0xE]; Pair tA; u8 a_in; u8 a_sel0; u8 p46[7];
+    u8 a_sel1; u8 p4E[0xE]; Pair tB; u32 tex; u8 chan;
 } Slot5;
 typedef struct Hold5 {
-    u8 p0[0x1E]; u8 f1E; u8 f1F; u8 f20; u8 f21; u8 p22[2]; Pair a[4]; Pair b[4]; u32 f64; u8 f68;
+    u8 p0[0x1E]; u8 tex_swap; u8 ras_swap; u8 kcsel; u8 kasel; u8 p22[2]; Pair a[4]; Pair b[4]; u32 tex; u8 chan;
 } Hold5;
 extern void __assert(void *, int, void *);
 typedef struct { u8 pad[4]; u8 val; } F8E27C_B;
@@ -358,14 +358,14 @@ s32 SimplifySrc(Hold5 *self) {
                 ret = 1;
             }
             if (v == 1) {
-                switch (s->f0D) {
+                switch (s->c_op) {
                 case 0xFF:
                     HSD_TExpUnref((s32 *)s, v);
                     self->a[i] = *(Pair *)&lbl_801FF3A0;
                     ret = 1;
                     break;
                 case 0:
-                    if (s->f25 == 7 && s->f2D == 7 && s->f0F == 0 && s->f10 == 0) {
+                    if (s->c_sel0 == 7 && s->c_sel1 == 7 && s->c_bias == 0 && s->c_scale == 0) {
                         switch (s->tA.st) {
                         case 5:
                             self->a[i] = s->tA;
@@ -374,7 +374,7 @@ s32 SimplifySrc(Hold5 *self) {
                             ret = 1;
                             break;
                         case 1:
-                            if (i == 3 && s->f0E != 0 && s->f11 == 1) {
+                            if (i == 3 && s->c_clamp != 0 && s->c_range == 1) {
                                 break;
                             }
                             self->a[i] = s->tA;
@@ -383,24 +383,24 @@ s32 SimplifySrc(Hold5 *self) {
                             ret = 1;
                             break;
                         case 2:
-                            if ((self->f64 == 0 || self->f64 == s->f64)
-                                && (self->f1E == 0xFF || s->f1E == 0xFF || self->f1E == s->f1E)) {
+                            if ((self->tex == 0 || self->tex == s->tex)
+                                && (self->tex_swap == 0xFF || s->tex_swap == 0xFF || self->tex_swap == s->tex_swap)) {
                                 self->a[i] = s->tA;
-                                self->f64 = s->f64;
-                                if (self->f1E == 0xFF) {
-                                    self->f1E = s->f1E;
+                                self->tex = s->tex;
+                                if (self->tex_swap == 0xFF) {
+                                    self->tex_swap = s->tex_swap;
                                 }
                                 HSD_TExpUnref((s32 *)s, v);
                                 ret = 1;
                             }
                             break;
                         case 3:
-                            if ((self->f68 == 0xFF || self->f68 == s->f68)
-                                && (self->f1F == 0xFF || s->f1F == 0xFF || self->f1F == s->f1F)) {
+                            if ((self->chan == 0xFF || self->chan == s->chan)
+                                && (self->ras_swap == 0xFF || s->ras_swap == 0xFF || self->ras_swap == s->ras_swap)) {
                                 self->a[i] = s->tA;
-                                self->f68 = s->f68;
-                                if (self->f1F == 0xFF) {
-                                    self->f1F = s->f1F;
+                                self->chan = s->chan;
+                                if (self->ras_swap == 0xFF) {
+                                    self->ras_swap = s->ras_swap;
                                 }
                                 HSD_TExpUnref((s32 *)s, v);
                                 ret = 1;
@@ -411,7 +411,7 @@ s32 SimplifySrc(Hold5 *self) {
                     break;
                 }
             } else {
-                switch (s->f19) {
+                switch (s->a_op) {
                 case 0xFF:
                     HSD_TExpUnref((s32 *)s, v);
                     self->a[i] = *(Pair *)&lbl_801FF3A0;
@@ -428,14 +428,14 @@ s32 SimplifySrc(Hold5 *self) {
             Slot5 *s = self->b[i].ptr;
             u8 v = self->b[i].b;
             HSD_TExpSimplify((s32)s);
-            switch (s->f19) {
+            switch (s->a_op) {
             case 0xFF:
                 HSD_TExpUnref((s32 *)s, v);
                 self->b[i] = *(Pair *)&lbl_801FF3A0;
                 ret = 1;
                 break;
             case 0:
-                if (s->f45 == 7 && s->f4D == 7 && s->f1B == 0 && s->f1C == 0) {
+                if (s->a_sel0 == 7 && s->a_sel1 == 7 && s->a_bias == 0 && s->a_scale == 0) {
                     switch (s->tB.st) {
                     case 5:
                         self->b[i] = s->tB;
@@ -444,7 +444,7 @@ s32 SimplifySrc(Hold5 *self) {
                         ret = 1;
                         /* fallthrough */
                     case 1:
-                        if (i == 3 && s->f1A != 0 && s->f1D == 1) {
+                        if (i == 3 && s->a_clamp != 0 && s->a_range == 1) {
                             break;
                         }
                         self->b[i] = s->tB;
@@ -453,17 +453,17 @@ s32 SimplifySrc(Hold5 *self) {
                         ret = 1;
                         break;
                     case 2:
-                        if (self->f64 == 0 || self->f64 == s->f64) {
+                        if (self->tex == 0 || self->tex == s->tex) {
                             self->b[i] = s->tB;
-                            self->f64 = s->f64;
+                            self->tex = s->tex;
                             HSD_TExpUnref((s32 *)s, v);
                             ret = 1;
                         }
                         break;
                     case 3:
-                        if (self->f68 == 0xFF || self->f68 == s->f68) {
+                        if (self->chan == 0xFF || self->chan == s->chan) {
                             self->b[i] = s->tB;
-                            self->f68 = s->f68;
+                            self->chan = s->chan;
                             HSD_TExpUnref((s32 *)s, v);
                             ret = 1;
                         }
@@ -496,24 +496,24 @@ s32 SimplifyThis(s32 arg0) {
             }
         }
         if (ic == -1 && id == -1) {
-            s->f64 = 0;
-            s->f1e = 0xff;
+            s->tex = 0;
+            s->tex_swap = 0xff;
         }
         if (ia == -1 && ib == -1) {
-            s->f68 = 0xff;
-            s->f1f = 0xff;
+            s->chan = 0xff;
+            s->ras_swap = 0xff;
         }
         changed = 0;
-        if (s->f19 == 0xff || s->f19 == 14 || s->f19 == 15 || s->f19 == 0 || s->f19 == 1) {
-            if (s->fd != 0xff && s->f8 == 0) {
-                s->fd = 0xff;
+        if (s->a_op == 0xff || s->a_op == 14 || s->a_op == 15 || s->a_op == 0 || s->a_op == 1) {
+            if (s->c_op != 0xff && s->c_ref == 0) {
+                s->c_op = 0xff;
                 for (i = 0; i < 4; i++) {
                     HSD_TExpUnref(s->A[i].c, s->A[i].b);
                     s->A[i] = lbl_801FF3A0;
                 }
                 changed = 1;
             }
-            switch (s->fd) {
+            switch (s->c_op) {
             case 0:
             case 1:
                 if (s->A[2].b == 7) {
@@ -522,10 +522,10 @@ s32 SimplifyThis(s32 arg0) {
                         s->A[1] = lbl_801FF3A0;
                         changed = 1;
                     }
-                    if (s->fd == 0 && s->A[3].b == 7) {
+                    if (s->c_op == 0 && s->A[3].b == 7) {
                         s->A[3] = s->A[0];
                         s->A[0] = lbl_801FF3A0;
-                        s->fe = 1;
+                        s->c_clamp = 1;
                         changed = 1;
                     }
                 }
@@ -535,7 +535,7 @@ s32 SimplifyThis(s32 arg0) {
                         s->A[0] = lbl_801FF3A0;
                         changed = 1;
                     }
-                    if (s->fd == 0 && s->A[3].b == 7) {
+                    if (s->c_op == 0 && s->A[3].b == 7) {
                         s->A[3] = s->A[1];
                         s->A[1] = lbl_801FF3A0;
                         s->A[2] = lbl_801FF3A0;
@@ -548,8 +548,8 @@ s32 SimplifyThis(s32 arg0) {
                     s->A[2] = lbl_801FF3A0;
                     changed = 1;
                 }
-                if (s->A[0].b == 7 && s->A[1].b == 7 && s->A[3].b == 7 && s->ff == 0) {
-                    s->fd = 0xff;
+                if (s->A[0].b == 7 && s->A[1].b == 7 && s->A[3].b == 7 && s->c_bias == 0) {
+                    s->c_op = 0xff;
                     HSD_TExpUnref(s->A[2].c, s->A[2].b);
                     s->A[2] = lbl_801FF3A0;
                     changed = 1;
@@ -560,14 +560,14 @@ s32 SimplifyThis(s32 arg0) {
             case 12:
             case 14:
                 if (s->A[2].b == 7) {
-                    s->fd = 0;
+                    s->c_op = 0;
                     HSD_TExpUnref(s->A[0].c, s->A[0].b);
                     s->A[0] = lbl_801FF3A0;
                     HSD_TExpUnref(s->A[1].c, s->A[1].b);
                     s->A[1] = lbl_801FF3A0;
                     changed = 1;
                 } else if (s->A[0].b == 7) {
-                    s->fd = 0;
+                    s->c_op = 0;
                     HSD_TExpUnref(s->A[1].c, s->A[1].b);
                     s->A[1] = lbl_801FF3A0;
                     HSD_TExpUnref(s->A[2].c, s->A[2].b);
@@ -580,14 +580,14 @@ s32 SimplifyThis(s32 arg0) {
             case 13:
             case 15:
                 if (s->A[2].b == 7) {
-                    s->fd = 0;
+                    s->c_op = 0;
                     HSD_TExpUnref(s->A[0].c, s->A[0].b);
                     s->A[0] = lbl_801FF3A0;
                     HSD_TExpUnref(s->A[1].c, s->A[1].b);
                     s->A[1] = lbl_801FF3A0;
                     changed = 1;
                 } else if (s->A[0].b == 7 && s->A[1].b == 7) {
-                    s->fd = 0;
+                    s->c_op = 0;
                     s->A[0] = s->A[2];
                     s->A[2] = lbl_801FF3A0;
                     changed = 1;
@@ -595,15 +595,15 @@ s32 SimplifyThis(s32 arg0) {
                 break;
             }
         }
-        if (s->f19 != 0xff && s->f14 == 0) {
-            s->f19 = 0xff;
+        if (s->a_op != 0xff && s->a_ref == 0) {
+            s->a_op = 0xff;
             for (i = 0; i < 4; i++) {
                 HSD_TExpUnref(s->B[i].c, s->B[i].b);
                 s->B[i] = lbl_801FF3A0;
             }
             changed = 1;
         }
-        switch (s->f19) {
+        switch (s->a_op) {
         case 0:
         case 1:
             if (s->B[2].b == 7) {
@@ -612,7 +612,7 @@ s32 SimplifyThis(s32 arg0) {
                     s->B[1] = lbl_801FF3A0;
                     changed = 1;
                 }
-                if (s->f19 == 0 && s->B[3].b == 7) {
+                if (s->a_op == 0 && s->B[3].b == 7) {
                     s->B[3] = s->B[0];
                     s->B[0] = lbl_801FF3A0;
                     changed = 1;
@@ -624,7 +624,7 @@ s32 SimplifyThis(s32 arg0) {
                     s->B[0] = lbl_801FF3A0;
                     changed = 1;
                 }
-                if (s->f19 == 0 && s->B[3].b == 7) {
+                if (s->a_op == 0 && s->B[3].b == 7) {
                     s->B[3] = s->B[1];
                     s->B[1] = lbl_801FF3A0;
                     s->B[2] = lbl_801FF3A0;
@@ -632,7 +632,7 @@ s32 SimplifyThis(s32 arg0) {
                 }
             }
             if (s->B[0].b == 7 && s->B[1].b == 7 && s->B[3].b == 7) {
-                s->f19 = 0xff;
+                s->a_op = 0xff;
                 changed = 1;
             }
             break;
@@ -643,7 +643,7 @@ s32 SimplifyThis(s32 arg0) {
         case 12:
         case 13:
             if (s->B[2].b == 7) {
-                s->f19 = 0;
+                s->a_op = 0;
                 HSD_TExpUnref(s->B[0].c, s->B[0].b);
                 s->B[0] = lbl_801FF3A0;
                 HSD_TExpUnref(s->B[1].c, s->B[1].b);
@@ -653,14 +653,14 @@ s32 SimplifyThis(s32 arg0) {
             break;
         case 14:
             if (s->B[2].b == 7) {
-                s->f19 = 0;
+                s->a_op = 0;
                 HSD_TExpUnref(s->B[0].c, s->B[0].b);
                 s->B[0] = lbl_801FF3A0;
                 HSD_TExpUnref(s->B[1].c, s->B[1].b);
                 s->B[1] = lbl_801FF3A0;
                 changed = 1;
             } else if (s->B[0].b == 7) {
-                s->f19 = 0;
+                s->a_op = 0;
                 HSD_TExpUnref(s->B[1].c, s->B[1].b);
                 s->B[1] = lbl_801FF3A0;
                 HSD_TExpUnref(s->B[2].c, s->B[2].b);
@@ -670,14 +670,14 @@ s32 SimplifyThis(s32 arg0) {
             break;
         case 15:
             if (s->B[2].b == 7) {
-                s->f19 = 0;
+                s->a_op = 0;
                 HSD_TExpUnref(s->B[0].c, s->B[0].b);
                 s->B[0] = lbl_801FF3A0;
                 HSD_TExpUnref(s->B[1].c, s->B[1].b);
                 s->B[1] = lbl_801FF3A0;
                 changed = 1;
             } else if (s->B[0].b == 7 && s->B[1].b == 7) {
-                s->f19 = 0;
+                s->a_op = 0;
                 s->B[0] = s->B[2];
                 s->B[2] = lbl_801FF3A0;
                 changed = 1;

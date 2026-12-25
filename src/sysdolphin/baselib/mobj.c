@@ -14,9 +14,9 @@ typedef struct { u8 pad[0xC]; FnE0C8A *a; u8 *b; } FnE0C8Obj;
 extern void __assert(void *, int, void *);
 extern s32 HSD_AObjLoadDesc(s32);
 typedef struct N8013A6DC { u8 pad0[8]; struct N8013A6DC *next; s32 fC; s32 f10; s32 f14; u8 pad18[0x4C - 0x18]; u32 f4C; u8 pad50[0xA4 - 0x50]; s32 fA4; } N8013A6DC;
-typedef struct N8013EFDC { u8 pad0[8]; struct N8013EFDC *next; u8 pad0C[0x58 - 0xC]; u32 f58; } N8013EFDC;
-typedef struct { s32 x0; s32 x4; s32 x8; f32 xC; f32 x10; } B8013EFDC;
-typedef struct { void **vt; u32 flags; N8013EFDC *list; B8013EFDC *blk; s32 x10; } O8013EFDC;
+typedef struct N8013EFDC { u8 pad0[8]; struct N8013EFDC *next; u8 pad0C[0x58 - 0xC]; u32 imagedesc; } N8013EFDC;
+typedef struct { s32 ambient; s32 diffuse; s32 specular; f32 alpha; f32 shininess; } B8013EFDC;
+typedef struct { void **vt; u32 flags; N8013EFDC *list; B8013EFDC *blk; s32 pe; } O8013EFDC;
 void __assert(void *, int, void *);
 extern void *memcpy(void *, const void *, u32);
 extern char hsdClass[];
@@ -28,7 +28,7 @@ typedef struct N8013EE44 {
     char pad0[8];
     struct N8013EE44 *next;
     char pad1[0x4C];
-    u32 unk58;
+    u32 imagedesc;
 } N8013EE44;
 typedef struct MObj8013EE44 {
     void **vt;
@@ -94,11 +94,11 @@ s32 fn_8013DFC8(void *arg0) {
 
 typedef struct Obj8013DFF8 {
     s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    void *unk14;
+    s32 rendermode;
+    s32 tobj;
+    s32 mat;
+    s32 pe;
+    void *aobj;
 } Obj8013DFF8;
 void HSD_AObjRemove();
 s32 HSD_AObjLoadDesc(s32);
@@ -113,11 +113,11 @@ void HSD_MObjSetFlags(void *arg0, s32 arg1) {
 
 void HSD_MObjAddAnim(Obj8013DFF8 *arg0, Obj8013DFF8 *arg1) {
     if (arg0 != NULL && arg1 != NULL) {
-        if (arg0->unk14 != NULL) {
-            HSD_AObjRemove(arg0->unk14);
+        if (arg0->aobj != NULL) {
+            HSD_AObjRemove(arg0->aobj);
         }
-        arg0->unk14 = (void *) HSD_AObjLoadDesc(arg1->unk4);
-        HSD_TObjAddAnimAll(arg0->unk8, arg1->unk8);
+        arg0->aobj = (void *) HSD_AObjLoadDesc(arg1->rendermode);
+        HSD_TObjAddAnimAll(arg0->tobj, arg1->tobj);
     }
 }
 
@@ -401,7 +401,7 @@ void HSD_MObjCompileTev(MObj8013EE44 *mobj) {
             }
             *link = mobjShadowTObjs;
         }
-        if ((mobj->rendermode & 0x1000) && (N8013EE44 *)mobjToonTObj != NULL && ((N8013EE44 *)mobjToonTObj)->unk58 != 0) {
+        if ((mobj->rendermode & 0x1000) && (N8013EE44 *)mobjToonTObj != NULL && ((N8013EE44 *)mobjToonTObj)->imagedesc != 0) {
             ((N8013EE44 *)mobjToonTObj)->next = head;
             head = (N8013EE44 *)mobjToonTObj;
         }
@@ -438,12 +438,12 @@ void HSD_MObjSetup(O8013EFDC *self) {
     u32 flags;
     HSD_StateInitTev();
     flags = self->flags;
-    v[1] = self->blk->x8;
-    v[2] = self->blk->x4;
-    v[3] = self->blk->x0;
-    HSD_SetMaterialColor(&v[3], &v[2], &v[1], self->blk->xC);
+    v[1] = self->blk->specular;
+    v[2] = self->blk->diffuse;
+    v[3] = self->blk->ambient;
+    HSD_SetMaterialColor(&v[3], &v[2], &v[1], self->blk->alpha);
     if (flags & 8) {
-        HSD_SetMaterialShininess(self->blk->x10);
+        HSD_SetMaterialShininess(self->blk->shininess);
     }
     tail = 0;
     head = self->list;
@@ -454,14 +454,14 @@ void HSD_MObjSetup(O8013EFDC *self) {
         }
         *tail = (N8013EFDC *)mobjShadowTObjs;
     }
-    if ((flags & 0x1000) && (N8013EFDC *)mobjToonTObj != 0 && ((N8013EFDC *)mobjToonTObj)->f58 != 0) {
+    if ((flags & 0x1000) && (N8013EFDC *)mobjToonTObj != 0 && ((N8013EFDC *)mobjToonTObj)->imagedesc != 0) {
         ((N8013EFDC *)mobjToonTObj)->next = head;
         head = (N8013EFDC *)mobjToonTObj;
     }
     HSD_TObjSetup(head);
     HSD_TObjSetupTextureCoordGen(head);
     ((void (*)(O8013EFDC *, N8013EFDC *, u32))self->vt[0x48 / 4])(self, head, flags);
-    HSD_SetupRenderModeWithCustomPE(flags, self->x10);
+    HSD_SetupRenderModeWithCustomPE(flags, self->pe);
     if (tail != 0) {
         *tail = 0;
     }

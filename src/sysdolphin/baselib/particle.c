@@ -13,25 +13,25 @@ typedef struct RelocEnt {
 } RelocEnt;
 typedef struct Obj801657 {
     u8 pad0[4];
-    u32 u4;
+    u32 kind;
     u8 u8_;
-    u8 u9;
-    u8 uA;
-    u8 uB;
-    s16 uC;
-    s16 uE;
-    s16 u10;
-    u8 u12, u13, u14, u15, u16, u17, u18, u19;
-    u16 u1A;
+    u8 texGroup;
+    u8 poseNum;
+    u8 palNum;
+    s16 sizeCount;
+    s16 primColCount;
+    s16 envColCount;
+    u8 primColR, primColG, primColB, primColA, envColR, envColG, envColB, envColA;
+    u16 cmdWait;
     u8 pad1C;
-    u8 u1D;
-    u16 u1E;
-    u32 u20;
-    s16 u24;
-    s16 u26;
+    u8 linkNo;
+    u16 idnum;
+    u32 cmdList;
+    s16 cmdPtr;
+    s16 cmdMarkPtr;
     s16 pad28;
-    s16 u2A;
-    f32 u2C, u30, u34, u38, u3C, u40, u44, u48, u4C, u50;
+    s16 life;
+    f32 vx, vy, vz, grav, fric, x, y, z, size, rotate;
     s16 u54;
     u8 u56, u57, u58, u59;
     s16 u5A, u5C, u5E;
@@ -44,18 +44,18 @@ typedef struct Obj801657 {
     u8 u7C, u7D, u7E, u7F;
     f32 u80x;
     f32 u84;
-    void *u88;
+    void *gen;
     s32 u8C;
     s32 u90;
     s32 u94;
 } Obj801657;
 typedef struct Par801657 {
     u8 pad[0x1C];
-    u16 u1C;
+    u16 idnum;
     u8 pad1E[0x32];
-    s32 u50;
-    void *u54;
-    void (**u58)(void *);
+    s32 numChild;
+    void *appsrt;
+    void (**userfunc)(void *);
 } Par801657;
 typedef struct RefObj { u8 pad[4]; u16 refs; } RefObj;
 extern u16 psParticlePeak;
@@ -271,48 +271,48 @@ Obj801657 *psGenerateParticle0(void **list, s32 linkNo, s32 bank, s32 a3, s32 a4
         return NULL;
     }
     if (par != NULL) {
-        o->u1E = par->u1C;
+        o->idnum = par->idnum;
     } else {
-        o->u1E = psGetNewIDNum();
+        o->idnum = psGetNewIDNum();
     }
     o->u8C = 0;
-    if (par != NULL && par->u54 != NULL) {
-        psAttachParticleAppSRT(o, par->u54);
+    if (par != NULL && par->appsrt != NULL) {
+        psAttachParticleAppSRT(o, par->appsrt);
     }
     o->u8_ = bank;
-    o->u1D = linkNo;
-    o->u4 = a3;
-    o->u9 = a4;
-    o->u40 = f0;
-    o->u44 = f1;
-    o->u48 = f2;
-    o->u2C = f3;
-    o->u30 = f4;
-    o->u34 = f5;
-    o->u4C = f6;
-    o->u38 = f7;
-    o->u3C = f8;
-    o->u2A = a6 + 1;
-    o->u20 = a5;
-    o->u26 = 0;
-    o->u24 = 0;
+    o->linkNo = linkNo;
+    o->kind = a3;
+    o->texGroup = a4;
+    o->x = f0;
+    o->y = f1;
+    o->z = f2;
+    o->vx = f3;
+    o->vy = f4;
+    o->vz = f5;
+    o->size = f6;
+    o->grav = f7;
+    o->fric = f8;
+    o->life = a6 + 1;
+    o->cmdList = a5;
+    o->cmdMarkPtr = 0;
+    o->cmdPtr = 0;
     if (a7 != 0) {
-        o->u4 |= 0x10;
+        o->kind |= 0x10;
     }
-    o->u1A = (a5 != 0) ? 1 : 0;
-    o->uA = 0;
-    o->uB = 0xFF;
-    o->u15 = 0xFF;
-    o->u14 = 0xFF;
-    o->u13 = 0xFF;
-    o->u12 = 0xFF;
-    o->u19 = 0;
-    o->u18 = 0;
-    o->u17 = 0;
-    o->u16 = 0;
-    o->u10 = 0;
-    o->uE = 0;
-    o->uC = 0;
+    o->cmdWait = (a5 != 0) ? 1 : 0;
+    o->poseNum = 0;
+    o->palNum = 0xFF;
+    o->primColA = 0xFF;
+    o->primColB = 0xFF;
+    o->primColG = 0xFF;
+    o->primColR = 0xFF;
+    o->envColA = 0;
+    o->envColB = 0;
+    o->envColG = 0;
+    o->envColR = 0;
+    o->envColCount = 0;
+    o->primColCount = 0;
+    o->sizeCount = 0;
     o->u6A = 0;
     o->u68 = 0;
     o->u56 = 0x33;
@@ -321,10 +321,10 @@ Obj801657 *psGenerateParticle0(void **list, s32 linkNo, s32 bank, s32 a3, s32 a4
     o->u78 = 0;
     o->u54 = 0;
     o->u5E = 0;
-    o->u50 = o->u64 = 0.0f;
-    o->u88 = par;
+    o->rotate = o->u64 = 0.0f;
+    o->gen = par;
     if (par != NULL) {
-        par->u50 = par->u50 + 1;
+        par->numChild = par->numChild + 1;
     }
     o->u59 = 0;
     o->u74 = 0;
@@ -337,8 +337,8 @@ Obj801657 *psGenerateParticle0(void **list, s32 linkNo, s32 bank, s32 a3, s32 a4
     o->u7F = 0xFF;
     o->u84 = 1.0f;
     o->u90 = 0;
-    if (par != NULL && par->u58 != NULL && *par->u58 != NULL) {
-        (*par->u58)(o);
+    if (par != NULL && par->userfunc != NULL && *par->userfunc != NULL) {
+        (*par->userfunc)(o);
     }
     o->u94 = 0;
     if (flag != 0) {
