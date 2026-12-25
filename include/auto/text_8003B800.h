@@ -62,7 +62,7 @@ typedef struct Chr {
     /* 0x020 */ s32 form;
     /* 0x024 */ s32 loseCount;
     /* 0x028 */ s32 unk28;
-    /* 0x02C */ struct GStPlayer *player;
+    /* 0x02C */ struct Player *player;
     /* 0x030 */ u8 *script;
     /* 0x034 */ u8 *enemyScript;
     /* 0x038 */ struct Chr *enemy;
@@ -218,14 +218,13 @@ typedef struct Chr {
     /* 0x828 */ s32 damageScale;
 } Chr; /* 0x82C */
 
-typedef struct Player8003B800 { u16 flags; s16 f2; s16 index; s16 state; s32 f8; s32 color; s32 f10; s32 playTime; s32 stateTime; u8 pad1C[0x154]; } Player8003B800;
 
-void playerLose(s32 arg0, s32 arg1);
-void playerLeave(void *arg0, s32 arg1);
-void playerDraw(void *arg0, int arg1);
-void playerUpdate(Player8003B800 *p);
-void chrInitWork(Chr *p, s16 *q, u8 *script, s32 unused3);
-void *chrCreateForPlayer(s16 *arg0, s32 arg1);
+void playerLose(struct Player *p, s32 arg1);
+void playerLeave(struct Player *p, s32 arg1);
+void playerDraw(struct Player *p, int arg1);
+void playerUpdate(struct Player *p, s32 unused1);
+void chrInitWork(Chr *p, struct Player *player, u8 *script, s32 unused3);
+void *chrCreateForPlayer(struct Player *player, s32 arg1);
 void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void chrInitRound(Chr *p, s32 arg1);
 void chrUpdateInput(); /* no parameter list: callers pass different arguments */

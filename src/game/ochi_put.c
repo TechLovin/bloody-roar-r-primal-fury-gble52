@@ -1935,7 +1935,7 @@ s32 fightTestRun(u32 arg0) {
     frameInit(0);
     frameLoopBegin();
     gamePreload(dbgOptions[0x19], dbgOptions[0x1B], dbgOptions[0x1F], dbgOptions[0x1C], dbgOptions[0x20], 2);
-    *(s32 *)((u8 *)&gameWork + 0x44) = dbgOptions[0x19];
+    gameWork.stage = dbgOptions[0x19];
     fightCreate(0);
     chrCreate(0, dbgOptions[0x27], dbgOptions[0x1B], dbgOptions[0x1F], dbgOptions[6], dbgOptions[0x23], 0);
     chrCreate(1, dbgOptions[0x28], dbgOptions[0x1C], dbgOptions[0x20], dbgOptions[7], dbgOptions[0x24], 0);

@@ -42,7 +42,6 @@ typedef struct HudSelf { u8 pad0[4]; u32 flags; Chr *x; Chr *y; HudGauge g0; Hud
         HUD_SET_ANIM(_icon, anim); \
     } while (0)
 
-#define G51F ((s32 *)&gameWork)
 
 #define BE_SC(n, d) ((f32)(n) * (100.0f / (f32)(d) / 100.0f))
 
@@ -95,7 +94,7 @@ void *hudCreate(s32 arg0, s32 arg1) {
 #define CHK5(o) if (*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8) != 5) FLD(o, 4, u32) &= ~0x10000
 
 s32 hudTask(s32 *arg0, u32 arg1) {
-    s32 v = *(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8);
+    s32 v = gameWork.fight->state;
     if (arg1 != 0) {
         if (arg1 & 1) {
             arg0[0] = 0xF0;
@@ -225,7 +224,7 @@ static inline void hudUpdate(HudSelf *self, Chr *A, Chr *B, HudCtr *p, u32 flag)
         p->showTime = 60;
     }
     p->hits = hp;
-    if (G51F[4] == 4) {
+    if (gameWork.mode == 4) {
         if (B->actionFlags & 0x40000000) p->showTime = 60;
         if (p->showTime != 0) p->showTime--;
         if (p->showTime == 0) lifeRecover(A, 0xC8);
@@ -335,7 +334,7 @@ void hudUpdateLife(void *arg) {
             c->w = x;
             c->x = (0x107 - (s32)x) << 16;
             if (hp == 0) {
-                if (*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8) == 1) {
+                if (gameWork.fight->state == 1) {
                     t = BE_SC(A->damage, A->maxLife);
                     x = 240.0f - 2.4f * (100.0f * t);
                     b->uv[0] = b->uv[6] = t;
@@ -390,7 +389,7 @@ void hudUpdateLife(void *arg) {
             c->w = x;
             c->x = (0x179 - (s32)x) << 16;
             if (hp == 0) {
-                if (*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 8) == 1) {
+                if (gameWork.fight->state == 1) {
                     t = BE_SC(A->damage, A->maxLife);
                     x = 2.4f * (100.0f * t) + -240.0f;
                     b->uv[0] = b->uv[6] = t;

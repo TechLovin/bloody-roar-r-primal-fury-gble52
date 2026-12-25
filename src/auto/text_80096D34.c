@@ -1678,25 +1678,9 @@ void testBoneMenuDraw(F9AA78 *p) {
     dbgSetPos(0, 0, 1);
 }
 
-/* One joint of a model: the pose values the joint editor changes. */
-typedef struct Joint9ACAC {
-    s32 flags;
-    f32 pos[4];
-    f32 scale[4];
-    f32 rot[4];
-    u8 pad34[0x74];
-    void *jobj;
-    u8 padAC[8];
-} Joint9ACAC;
-typedef struct Model9ACAC { u8 pad0[0x34]; s32 count; Joint9ACAC *joints; } Model9ACAC;
-typedef struct Player9ACAC { u8 pad0[0x108]; Model9ACAC *model; } Player9ACAC;
-typedef struct Camera9ACAC { u8 pad0[0x30]; s32 *cobj; } Camera9ACAC;
-typedef struct GSt9ACAC { u8 pad0[0x664]; Camera9ACAC *camera; Player9ACAC *players[2]; } GSt9ACAC;
-
 /* One frame of the joint editor; returns whether it is open. */
-static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s32 *joint, s32 *kind, s32 *flags, f32 *val) {
-    GSt9ACAC *gst;
-    Joint9ACAC *e;
+static inline s32 JointEdit_Frame(F9AA78 *m, Model **model, s32 *player, s32 *joint, s32 *kind, s32 *flags, f32 *val) {
+    ModelJoint *e;
     u32 open;
     s32 k;
     f32 pos[3];
@@ -1708,27 +1692,26 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s3
     if (open == 0) {
         return open;
     }
-    gst = (GSt9ACAC *)&gameWork;
-    if (gst->players[*player] != NULL && (*model = gst->players[*player]->model) != NULL) {
+    if (gameWork.chrs[*player] != NULL && (*model = gameWork.chrs[*player]->model) != NULL) {
         if (*joint >= (*model)->count) {
             *joint = 0;
         }
         e = &(*model)->joints[*joint];
         *flags = e->flags;
-        if (((GSt9ACAC *)&gameWork)->camera != NULL && pauseState[0] == 0) {
+        if (gameWork.fight != NULL && pauseState[0] == 0) {
             if (padStates[0].pressed & 0x400) {
                 *(s32 *)m->pad70 ^= 1;
             }
-            if (((GSt9ACAC *)&gameWork)->camera->cobj != NULL) {
-                if (((GSt9ACAC *)&gameWork)->camera->cobj[1] != 0x10) {
+            if (gameWork.fight->camera != NULL) {
+                if (((s32 *) gameWork.fight->camera)[1] != 0x10) {
                     sysWork.msgArg0 = 0;
                     sysWork.msgArg1 = 0x10;
                     taskSendAll(0x400);
                 }
-                testCamControl((s32) (((GSt9ACAC *)&gameWork)->camera->cobj), 1);
+                testCamControl((s32) gameWork.fight->camera, 1);
                 if (!(*(u32 *)m->pad70 & 1) && e->jobj != NULL) {
                     mtxGetTrans(jobjGetMtx(e->jobj), pos);
-                    testCamSetTarget(((GSt9ACAC *)&gameWork)->camera->cobj, pos);
+                    testCamSetTarget(gameWork.fight->camera, pos);
                 }
             }
         }
@@ -1740,25 +1723,25 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s3
             switch (*kind) {
             case 0:
                 if (!(padAll.held & 0x10)) {
-                    axisToRot(val, e->rot);
+                    axisToRot(val, (f32 *) &e->quat);
                 } else {
-                    val[0] = e->rot[0];
-                    val[1] = e->rot[1];
-                    val[2] = e->rot[2];
-                    val[3] = e->rot[3];
+                    val[0] = e->quat.x;
+                    val[1] = e->quat.y;
+                    val[2] = e->quat.z;
+                    val[3] = e->quat.w;
                 }
                 break;
             case 1:
-                val[0] = e->pos[0];
-                val[1] = e->pos[1];
-                val[2] = e->pos[2];
-                val[3] = e->pos[3];
+                val[0] = e->translate.x;
+                val[1] = e->translate.y;
+                val[2] = e->translate.z;
+                val[3] = e->translateW;
                 break;
             case 2:
-                val[0] = e->scale[0];
-                val[1] = e->scale[1];
-                val[2] = e->scale[2];
-                val[3] = e->scale[3];
+                val[0] = e->scale.x;
+                val[1] = e->scale.y;
+                val[2] = e->scale.z;
+                val[3] = e->scaleW;
                 break;
             }
             k = *kind;
@@ -1790,25 +1773,25 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s3
             switch (k) {
             case 0:
                 if (!(padAll.held & 0x10)) {
-                    rotToAxis(e->rot, val);
+                    rotToAxis((f32 *) &e->quat, val);
                 } else {
-                    e->rot[0] = val[0];
-                    e->rot[1] = val[1];
-                    e->rot[2] = val[2];
-                    e->rot[3] = val[3];
+                    e->quat.x = val[0];
+                    e->quat.y = val[1];
+                    e->quat.z = val[2];
+                    e->quat.w = val[3];
                 }
                 break;
             case 1:
-                e->pos[0] = val[0];
-                e->pos[1] = val[1];
-                e->pos[2] = val[2];
-                e->pos[3] = val[3];
+                e->translate.x = val[0];
+                e->translate.y = val[1];
+                e->translate.z = val[2];
+                e->translateW = val[3];
                 break;
             case 2:
-                e->scale[0] = val[0];
-                e->scale[1] = val[1];
-                e->scale[2] = val[2];
-                e->scale[3] = val[3];
+                e->scale.x = val[0];
+                e->scale.y = val[1];
+                e->scale.z = val[2];
+                e->scaleW = val[3];
                 break;
             }
         }
@@ -1820,7 +1803,7 @@ static inline s32 JointEdit_Frame(F9AA78 *m, Model9ACAC **model, s32 *player, s3
 /* One frame of the joint editor; returns whether it is open. */
 
 s32 testBoneMenuTask(F9AA78 *m, u32 arg1) {
-    Model9ACAC *model;
+    Model *model;
     s32 *player = &m->player;
     s32 *joint = &m->joint;
     s32 *kind = &m->kind;
@@ -3457,7 +3440,7 @@ s32 testGame(void) {
         dbgRunGameMenu(1);
         dbgRunPadMenu(0);
         *state = 0;
-        *(s32 *)((u8 *)&gameWork + 0x44) = dbgOptions[0x19];
+        gameWork.stage = dbgOptions[0x19];
         fightCreate(0);
         chrCreate(0, dbgOptions[0x27], dbgOptions[0x1B], dbgOptions[0x1F], dbgOptions[6], dbgOptions[0x23], 0);
         chrCreate(1, dbgOptions[0x28], dbgOptions[0x1C], dbgOptions[0x20], dbgOptions[7], dbgOptions[0x24], 0);
@@ -4508,24 +4491,24 @@ s32 faceEditTask(void *arg0, u32 arg1) {
         if ((obj = (u8 *) gameWork.chrs[0]->model) != NULL) {
             boneOptionsOr(1);
             if (m->flags & 0x100) {
-                if (*(u8 **)((u8 *)&gameWork + 0x664) != NULL && pauseState[0] == 0) {
+                if (gameWork.fight != NULL && pauseState[0] == 0) {
                     if (!(m->flags & 1) && (padStates[0].pressed & 0x400)) {
                         m->unk70 ^= 1;
                     }
-                    if (*(u8 **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x30) != NULL) {
-                        if (*(s32 *)(*(u8 **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x30) + 4) != 0x10) {
+                    if (gameWork.fight->camera != NULL) {
+                        if (((s32 *) gameWork.fight->camera)[1] != 0x10) {
                             sysWork.msgArg0 = 0;
                             sysWork.msgArg1 = 0x10;
                             taskSendAll(0x400, (u8 *)&sysWork);
                         }
                         if (!(m->flags & 1)) {
-                            testCamControl(*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x30), 1);
+                            testCamControl((s32) gameWork.fight->camera, 1);
                         } else {
-                            testCamControl(*(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x30), 0x11);
+                            testCamControl((s32) gameWork.fight->camera, 0x11);
                         }
                         if (!(m->unk70 & 1)) {
                             mtxGetTrans(jobjGetMtx(((Model *) obj)->joints[6].jobj), (void *)pos);
-                            testCamSetTarget(*(void **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x30), (void *)pos);
+                            testCamSetTarget(gameWork.fight->camera, (void *)pos);
                         }
                     }
                 }
@@ -4618,7 +4601,7 @@ s32 testFaceEdit(void) {
         dbgRunGameMenu(1);
         dbgRunPadMenu(0);
         *st = 0;
-        *(s32 *)((u8 *)&gameWork + 0x44) = dbgOptions[0x19];
+        gameWork.stage = dbgOptions[0x19];
         fightCreate(0);
         chrCreate(0, 0, dbgOptions[0x1B], dbgOptions[0x1F], dbgOptions[6], dbgOptions[0x23], 1);
         chrCreate(1, 0, dbgOptions[0x1C], dbgOptions[0x20], dbgOptions[7], dbgOptions[0x24], 1);
@@ -4815,7 +4798,7 @@ s32 testSeqEdit(void) {
         dbgRunPadMenu(0);
         *st = 0;
         drawInit(0x100, 0);
-        *(s32 *)((u8 *)&gameWork + 0x44) = dbgOptions[0x19];
+        gameWork.stage = dbgOptions[0x19];
         fightCreate(0);
         chrCreate(0, 0, dbgOptions[0x1B], dbgOptions[0x1F], dbgOptions[6], dbgOptions[0x23], 0);
         chrCreate(1, 0, dbgOptions[0x1C], dbgOptions[0x20], dbgOptions[7], dbgOptions[0x24], 0);

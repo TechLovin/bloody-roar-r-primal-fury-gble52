@@ -4,7 +4,7 @@
 #include "common.h"
 
 void *nameEntryCreate(void *arg0, s32 arg1);
-s32 nameEntryInit(u8 *arg0, u8 *arg1);
+s32 nameEntryInit(u8 *arg0, s32 kind);
 s32 nameEntryInput(u8 *arg0, s32 arg1);
 s32 nameEntryUpdate(u8 *arg0, s32 arg1);
 s32 nameEntryDrawHelp(); /* no parameter list: callers pass different arguments */

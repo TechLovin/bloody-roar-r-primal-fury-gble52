@@ -295,47 +295,44 @@ void inputPrintHistory(Chr *arg0, s32 unused) {
     dbgPrintf("\n");
 }
 
-void playerInit(void *arg0, s32 arg1, s32 arg2) {
-    char *p = arg0;
-    *(u16 *)p = 0;
-    if (arg1 == 0) {
-        *(u16 *)p |= 1;
+void playerInit(Player *p, s32 index, s32 arg2) {
+    p->flags = 0;
+    if (index == 0) {
+        p->flags |= 1;
     }
-    if (arg1 == 1) {
-        *(u16 *)p |= 1;
+    if (index == 1) {
+        p->flags |= 1;
     }
-    *(s16 *)(p + 4) = arg1;
-    *(s16 *)(p + 6) = 0;
-    *(s16 *)(p + 8) = 0;
-    playerInitSelection(arg0, arg2);
-    *(s32 *)(p + 0x14) = 0;
-    *(s32 *)(p + 0x18) = 0;
-    *(s32 *)(p + 0x1C) = 0;
-    *(s16 *)(p + 0x10) = 0;
-    *(s32 *)(p + 0x20) = 0;
-    *(s32 *)(p + 0x24) = 0;
-    *(s32 *)(p + 0x28) = 0;
-    *(s16 *)(p + 0x2C) = 0x4B;
-    *(s16 *)(p + 0x34) = 0;
-    *(s32 *)(p + 0x38) = 0;
-    *(s32 *)(p + 0x3C) = 0;
-    *(s32 *)(p + 0x40) = 0;
-    *(s32 *)(p + 0x44) = 0;
-    *(s32 *)(p + 0x48) = 0;
-    *(s32 *)(p + 0x4C) = 0;
-    *(s32 *)(p + 0x50) = 0;
-    *(s32 *)(p + 0x54) = 0;
-    *(s32 *)(p + 0x58) = 0;
-    *(s32 *)(p + 0x5C) = 0;
+    p->index = index;
+    p->state = 0;
+    p->mode = 0;
+    playerInitSelection(p, arg2);
+    p->playTime = 0;
+    p->stateTime = 0;
+    p->chrFlags = 0;
+    p->creditCount = 0;
+    p->unk20 = 0;
+    p->unk24 = 0;
+    p->fighter = 0;
+    p->life = 0x4B;
+    p->opponentIndex = 0;
+    p->bestStreak = 0;
+    p->winStreak = 0;
+    p->unk40 = 0;
+    p->cpuWins = 0;
+    p->wins = 0;
+    p->fightCount = 0;
+    p->straightWins = 0;
+    p->continueCount = 0;
+    p->totalTime = 0;
+    p->fightTime = 0;
 }
 
-void playerInitSelection(void *p, s32 unused) {
-    s16 *h = (s16 *)p;
-    s32 *w = (s32 *)p;
+void playerInitSelection(Player *p, s32 unused) {
     int base;
     int zero;
     int i;
-    switch (h[2]) {
+    switch (p->index) {
     case 0:
         base = 0x11;
         zero = 0;
@@ -345,40 +342,40 @@ void playerInitSelection(void *p, s32 unused) {
         zero = 0;
         break;
     }
-    h[5] = base;
-    h[6] = zero;
-    h[7] = 0;
-    w[0x60 / 4] = 0;
+    p->chr = base;
+    p->color = zero;
+    p->control = 0;
+    p->loseCount = 0;
     for (i = 0; i < 9; i++) {
-        w[0x64 / 4 + i] = (base + i) % 18;
+        p->members[i] = (base + i) % 18;
     }
     for (i = 0; i < 9; i++) {
-        w[0x88 / 4 + i] = zero;
+        p->memberColors[i] = zero;
     }
-    h[0x2E / 2] = 0;
-    h[0x30 / 2] = 0;
-    h[0x32 / 2] = 0x1E00;
-    w[0x14 / 4] = 0;
-    w[0x18 / 4] = 0;
-    w[0x58 / 4] = 0;
-    w[0x1C / 4] &= 0xF;
+    p->keptDamage = 0;
+    p->keptForm = 0;
+    p->keptBeast = 0x1E00;
+    p->playTime = 0;
+    p->stateTime = 0;
+    p->totalTime = 0;
+    p->chrFlags &= 0xF;
     if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 1)) {
-        w[0x1C / 4] |= 0x10;
+        p->chrFlags |= 0x10;
     }
     if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 2)) {
-        w[0x1C / 4] |= 0x20;
+        p->chrFlags |= 0x20;
     }
     if (gameWork.debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 4)) {
-        w[0x1C / 4] |= 0x40;
+        p->chrFlags |= 0x40;
     }
 }
 
-void fn_8003B7E0(u8 *arg0, s32 arg1) {
+void fn_8003B7E0(Player *arg0, s32 arg1) {
 
 }
 
-void playerStartFight(void *arg0, s32 unused1) {
-    M2C_FIELD(arg0, s32 *, 0x40) = 0;
-    M2C_FIELD(arg0, s32 *, 0x4C) = (s32) (M2C_FIELD(arg0, s32 *, 0x4C) + 1);
-    M2C_FIELD(arg0, s32 *, 0x5C) = 0;
+void playerStartFight(Player *p, s32 unused1) {
+    p->unk40 = 0;
+    p->fightCount++;
+    p->fightTime = 0;
 }

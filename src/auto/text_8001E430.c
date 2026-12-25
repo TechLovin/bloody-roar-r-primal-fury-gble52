@@ -1610,37 +1610,36 @@ void fn_80021D74(void *unused, s32 unused2) {
     }
 }
 
-void recordEndGame(void *arg0, s32 arg1) {
+void recordEndGame(Player *p, s32 arg1) {
     u8 *s = (u8 *)&saveData;
-    s16 *a = arg0;
     switch (gameWork.mode) {
     case 2:
         switch (arg1) {
         case 0:
-            if (!(*(u32 *)((u8 *)&gameWork + 0x688) & 0x40)) {
-                *(u32 *)((u8 *)&gameWork + 0x688) = 0;
+            if (!(gameWork.f688 & 0x40)) {
+                gameWork.f688 = 0;
             }
             return;
         case 1:
-            if (!(*(u32 *)((u8 *)&gameWork + 0x688) & 0x40)) {
-                *(u32 *)((u8 *)&gameWork + 0x688) = 0;
+            if (!(gameWork.f688 & 0x40)) {
+                gameWork.f688 = 0;
             }
             break;
         case 2:
             *(s32 *)(s + 0x904) += 1;
-            *(s32 *)(s + 0x90C) += a[8];
-            *(s32 *)(s + 0x908) += *(s32 *)(a + 10);
+            *(s32 *)(s + 0x90C) += p->creditCount;
+            *(s32 *)(s + 0x908) += p->playTime;
             *(s32 *)(s + 0x20) = 1;
-            *(u32 *)((char *)optionData + 0x20) |= 1 << a[5];
-            *(u32 *)((u8 *)&gameWork + 0x688) |= 1;
-            if (a[5] == 5) {
-                *(u32 *)((u8 *)&gameWork + 0x688) |= 0x20;
+            *(u32 *)((char *)optionData + 0x20) |= 1 << p->chr;
+            gameWork.f688 |= 1;
+            if (p->chr == 5) {
+                gameWork.f688 |= 0x20;
             }
             break;
         }
-        if (a[8] == 1) {
+        if (p->creditCount == 1) {
             *(s32 *)(s + 0x8F8) += 1;
-        } else if (a[8] < 6) {
+        } else if (p->creditCount < 6) {
             *(s32 *)(s + 0x8FC) += 1;
         } else {
             *(s32 *)(s + 0x900) += 1;
@@ -1650,8 +1649,8 @@ void recordEndGame(void *arg0, s32 arg1) {
     case 5:
         switch (arg1) {
         case 0:
-            if (!(*(u32 *)((u8 *)&gameWork + 0x688) & 0x40)) {
-                *(u32 *)((u8 *)&gameWork + 0x688) = 0;
+            if (!(gameWork.f688 & 0x40)) {
+                gameWork.f688 = 0;
             }
             break;
         case 1:
@@ -1662,13 +1661,13 @@ void recordEndGame(void *arg0, s32 arg1) {
     case 6:
         switch (arg1) {
         case 0:
-            if (!(*(u32 *)((u8 *)&gameWork + 0x688) & 0x40)) {
-                *(u32 *)((u8 *)&gameWork + 0x688) = 0;
+            if (!(gameWork.f688 & 0x40)) {
+                gameWork.f688 = 0;
             }
             break;
         case 1:
-            if (!(*(u32 *)((u8 *)&gameWork + 0x688) & 0x40)) {
-                *(u32 *)((u8 *)&gameWork + 0x688) = 0;
+            if (!(gameWork.f688 & 0x40)) {
+                gameWork.f688 = 0;
             }
             break;
         case 2:
@@ -1688,8 +1687,8 @@ void recordEndGame(void *arg0, s32 arg1) {
     }
 }
 
-void recordAddWin(s32 *a, s32 b) {
-    u16 *p = (u16 *)((u8 *)&saveData + 0x54c + *(s16 *)((u8 *)a + 0xA) * 0x32);
+void recordAddWin(Player *player, s32 b) {
+    u16 *p = (u16 *)((u8 *)&saveData + 0x54c + player->chr * 0x32);
     switch (gameWork.mode) {
     case 0:
     case 1:
@@ -1709,22 +1708,22 @@ void recordAddWin(s32 *a, s32 b) {
         if (b == 0) {
             p[4]++;
             p[5]++;
-            p[7 + *(s32 *)(*(s32 *)(*(s32 *)((u8 *)a + 0x28) + 0x38) + 0x18)]++;
+            p[7 + player->fighter->enemy->type]++;
         } else {
             p[2]++;
             p[3]++;
         }
         p[1]++;
-        if (p[6] < *(s32 *)((u8 *)a + 0x3c)) {
-            p[6] = *(s32 *)((u8 *)a + 0x3c);
+        if (p[6] < player->winStreak) {
+            p[6] = player->winStreak;
         }
         *(s32 *)((u8 *)&saveData + 0x20) = 1;
         break;
     }
 }
 
-void recordAddLoss(s32 *a, s32 b) {
-    u16 *p = (u16 *)((u8 *)&saveData + 0x54c + *(s16 *)((u8 *)a + 0xA) * 0x32);
+void recordAddLoss(Player *player, s32 b) {
+    u16 *p = (u16 *)((u8 *)&saveData + 0x54c + player->chr * 0x32);
     switch (gameWork.mode) {
     case 0:
     case 1:
@@ -1751,17 +1750,16 @@ void recordAddLoss(s32 *a, s32 b) {
     }
 }
 
-void recordAddUse(void *arg, s32 b) {
-    s32 *a = arg;
+void recordAddUse(Player *p, s32 b) {
     WinWork *g = (WinWork *)&saveData;
-    u8 *s = (u8 *)&gameWork;
+    GSt *s = &gameWork;
     int i;
     int sum;
 
-    if (a[5] == 0) {
+    if (p->playTime == 0) {
         return;
     }
-    switch (*(s32 *)(s + 0x10)) {
+    switch (s->mode) {
     case 0:
     case 1:
     case 4:
@@ -1775,13 +1773,13 @@ void recordAddUse(void *arg, s32 b) {
     case 10:
     case 11:
     case 12:
-        g->entries[*(s16 *)((u8 *)a + 0xA)].count++;
+        g->entries[p->chr].count++;
         g->dirty = 1;
         break;
     case 8:
     case 9:
-        for (i = 0; i < *(s32 *)(s + 0x5C); i++) {
-            g->entries[a[0x19 + i]].count++;
+        for (i = 0; i < s->teamSize; i++) {
+            g->entries[p->members[i]].count++;
         }
         g->dirty = 1;
         break;
@@ -1793,23 +1791,23 @@ void recordAddUse(void *arg, s32 b) {
 #define FL (*(u32 *)((u8 *)optionData + 0x24))
     if (!(FL & 4)) {
         if (sum > 0x32) {
-            *(u32 *)((u8 *)&gameWork + 0x688) |= 2;
-            *(u32 *)((u8 *)&gameWork + 0x688) |= 0x40;
+            gameWork.f688 |= 2;
+            gameWork.f688 |= 0x40;
         }
     } else if (!(FL & 8) && (FL & 4)) {
         if (sum > 0x64) {
-            *(u32 *)((u8 *)&gameWork + 0x688) |= 4;
-            *(u32 *)((u8 *)&gameWork + 0x688) |= 0x40;
+            gameWork.f688 |= 4;
+            gameWork.f688 |= 0x40;
         }
     } else if (!(FL & 1) && (FL & 8)) {
         if (sum > 0x96) {
-            *(u32 *)((u8 *)&gameWork + 0x688) |= 8;
-            *(u32 *)((u8 *)&gameWork + 0x688) |= 0x40;
+            gameWork.f688 |= 8;
+            gameWork.f688 |= 0x40;
         }
     } else if (!(FL & 2)) {
         if ((FL & 1) && sum > 0xC8) {
-            *(u32 *)((u8 *)&gameWork + 0x688) |= 0x10;
-            *(u32 *)((u8 *)&gameWork + 0x688) |= 0x40;
+            gameWork.f688 |= 0x10;
+            gameWork.f688 |= 0x40;
         }
     }
 }

@@ -17,7 +17,7 @@
 #include "game/d_put.h"
 #include "stdio.h"
 
-extern s32 nameEntryCur;
+extern Player *nameEntryCur;
 extern u8 lbl_801788C8[];
 
 typedef struct UnkD {
@@ -44,13 +44,12 @@ void *nameEntryCreate(void *arg0, s32 arg1) {
     if (p != NULL) {
         *(s32 *)(*(u8 **)(p + 0x18) + 0x68) = arg1;
     }
-    nameEntryCur = (s32)arg0;
+    nameEntryCur = arg0;
     return p;
 }
 
-s32 nameEntryInit(u8 *arg0, u8 *arg1) {
-    extern void nameEntryInitSprites(void *, u8 *);
-    u8 *p = arg1;
+s32 nameEntryInit(u8 *arg0, s32 kind) {
+    extern void nameEntryInitSprites(void *, s32);
     *(s32 *)(arg0 + 0xCC) = 0;
     *(s32 *)(arg0 + 0xD0) = 0;
     *(s32 *)(arg0 + 0xD4) = 0;
@@ -63,11 +62,11 @@ s32 nameEntryInit(u8 *arg0, u8 *arg1) {
     arg0[0xFD] = 0x20;
     arg0[0xFE] = 0x20;
     arg0[0xFF] = 0;
-    *(s32 *)(arg0 + 0xE8) = *(s32 *)(nameEntryCur + 0x3C);
-    *(s32 *)(arg0 + 0xEC) = *(s32 *)(nameEntryCur + 0x48);
-    *(s32 *)(arg0 + 0xF0) = *(s32 *)(nameEntryCur + 0x58);
-    *(s32 *)(arg0 + 0xF4) = rankingFind(nameEntryCur);
-    nameEntryInitSprites(arg0, p + 0);
+    *(s32 *)(arg0 + 0xE8) = nameEntryCur->winStreak;
+    *(s32 *)(arg0 + 0xEC) = nameEntryCur->wins;
+    *(s32 *)(arg0 + 0xF0) = nameEntryCur->totalTime;
+    *(s32 *)(arg0 + 0xF4) = rankingFind(nameEntryCur, kind);
+    nameEntryInitSprites(arg0, kind);
     return 0;
 }
 
@@ -251,7 +250,7 @@ s32 nameEntryInput(u8 *arg0, s32 arg1) {
     u32 flags = *(u32 *)(arg0 + 0xCC);
     u32 in;
 
-    idx = *(s16 *)((u8 *)nameEntryCur + 4);
+    idx = nameEntryCur->index;
     if (flags & 3) {
         nameEntryScroll(arg0, arg1);
         return 0;
@@ -813,9 +812,9 @@ s32 roundInit(u8 *arg, s32 b) {
     if (*st == 2 || *st == 9 || (u32)(*st - 5) <= 2) {
         cpuUpdateLevel(0, a[6]);
     }
-    p68c = (s32 *)((u8 *)&gameWork + 0x68C);
+    p68c = &gameWork.debugOn;
     if (*p68c != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x200)) {
-        *(s32 *)((u8 *)&gameWork + 0x50) = 0xFF;
+        gameWork.cpuLevel = 0xFF;
     }
     m = a[0] & 0x400000;
     a[0] = 0;
@@ -825,9 +824,9 @@ s32 roundInit(u8 *arg, s32 b) {
     if (*st == 7) {
         a[0] |= 0x80000;
     } else {
-        s0 = (*(s16 *)((u8 *)&gameWork + 0xAA) == 2);
-        s1 = (*(s16 *)((u8 *)&gameWork + 0x21A) == 2);
-        if (*(s16 *)((u8 *)&gameWork + 0xAA) == 2) {
+        s0 = (gameWork.players[0].state == 2);
+        s1 = (gameWork.players[1].state == 2);
+        if (gameWork.players[0].state == 2) {
             a[0] |= 0x20;
         }
         if (s1) {
@@ -846,19 +845,19 @@ s32 roundInit(u8 *arg, s32 b) {
             a[0] |= 0x80000;
         }
     }
-    if ((s32)(a[6] + 1) >= *(s32 *)((u8 *)&gameWork + 0x58) * 2 - 1) {
+    if ((s32)(a[6] + 1) >= gameWork.winsNeeded * 2 - 1) {
         a[0] |= 0x100000;
     }
     if ((s32)a[6] < 0) {
         a[0] |= 0x200000;
     }
     if (s0) {
-        fn_8003B7E0((u8 *)&gameWork + 0xA4, 0);
+        fn_8003B7E0(&gameWork.players[0], 0);
     }
     if (s1) {
-        fn_8003B7E0((u8 *)&gameWork + 0x214, 0);
+        fn_8003B7E0(&gameWork.players[1], 0);
     }
-    switch (*(u32 *)((u8 *)&gameWork + 0x60)) {
+    switch (gameWork.f60) {
     case 0: a[4] = 0x4B0; break;
     case 1: a[4] = 0x960; break;
     case 2: a[4] = 0xE10; break;
@@ -874,9 +873,9 @@ s32 roundInit(u8 *arg, s32 b) {
         a[4] = -1;
     }
     if (*st != 4) {
-        a[7] = *(u32 *)((u8 *)&gameWork + 0x50);
+        a[7] = gameWork.cpuLevel;
     }
-    a[8] = *(u32 *)((u8 *)&gameWork + 0x68);
+    a[8] = gameWork.f68;
     if (*st == 6) {
         a[4] = 0xE10;
     }
@@ -887,11 +886,11 @@ void fightInit(u8 *arg0, s32 arg1) {
     *(s32 *)(arg0 + 4) = 0;
     *(s32 *)(arg0 + 8) = 0;
     *(s32 *)(arg0 + 0xC) = 0;
-    *(s32 *)(arg0 + 0x14) = *(s32 *)((u8 *)&gameWork + 0x48);
+    *(s32 *)(arg0 + 0x14) = gameWork.fightNo;
     *(s32 *)(arg0 + 0x18) = 0;
     *(s32 *)(arg0 + 0x24) = 0;
     if (gameWork.mode == 8 || gameWork.mode == 9) {
-        *(s32 *)(arg0 + 0x18) = *(s32 *)((u8 *)&gameWork + 0x70);
+        *(s32 *)(arg0 + 0x18) = gameWork.round;
         if (*(s32 *)(arg0 + 0x18) < 0) {
             *(s32 *)(arg0 + 0x24) = 3;
         }
@@ -899,7 +898,7 @@ void fightInit(u8 *arg0, s32 arg1) {
     roundInit(arg0, arg1);
     *(s32 *)(arg0 + 0x2C) = 0;
     *(s32 *)(arg0 + 0x30) = 0;
-    *(s32 *)(arg0 + 0x28) = *(s32 *)((u8 *)&gameWork + 0x6C);
+    *(s32 *)(arg0 + 0x28) = gameWork.f6C;
     fightLightCreate(arg0, arg1);
 }
 

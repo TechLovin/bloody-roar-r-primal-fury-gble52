@@ -193,7 +193,7 @@ void stageSetWalls(u8 *obj, s32 mode) {
             mode = 1;
         }
         if (gameWork.mode == 8 || gameWork.mode == 9) {
-            if (**(u32 **)((u8 *)&gameWork + 0x664) & 0x100000) {
+            if (gameWork.fight->flags & 0x100000) {
                 *(u32 *)obj = 3;
             } else {
                 *(u32 *)obj = 0x2000;
@@ -347,19 +347,19 @@ void stageShowWall(OwnA *o, InA *in, ColShape *shape, s32 unused_arg) {
 }
 
 f32 stageGetGroundY(s32 unused) {
-    u8 *p = *(u8 **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x2C);
-    if (p == NULL) {
+    GStStage *stage = gameWork.fight->stage;
+    if (stage == NULL) {
         return 0.0f;
     }
-    return *(f32 *)(p + 0x68);
+    return stage->groundY;
 }
 
 f32 *stageGetCenterMtx(s32 unused0) {
-    u8 *p = *(u8 **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x2C);
-    if (p == NULL) {
+    GStStage *stage = gameWork.fight->stage;
+    if (stage == NULL) {
         return (f32 *) &sysWork;
     }
-    return (f32 *) (p + 0x7C);
+    return stage->centerMtx[0];
 }
 
 typedef struct Vec474AC { f32 x, y, z; } Vec474AC;
@@ -374,7 +374,7 @@ s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
     ColShape hit;
     ColShape *p;
     s32 r = 0;
-    if (*(u32 *)(*(char **)((char *)&gameWork + 0x664) + 0x2C) == 0) {
+    if (gameWork.fight->stage == 0) {
         return 0;
     }
     p = &hit;
@@ -610,7 +610,7 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
             *(s32 *)(o + 0x58) -= 1;
         }
     }
-    stageFighterDepth = stageGetFighterDepth(*(void **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x30), arg1);
+    stageFighterDepth = stageGetFighterDepth(gameWork.fight->camera, arg1);
     for (i = 0; i < ar->count; i++) {
         ArE *e = &ar->ents[i];
         ColShape *f = &ar->hitSetB->shapes[i];
@@ -688,12 +688,12 @@ s32 fn_80047FB8(s32 *p, s32 arg1) {
 }
 
 s32 fn_80047FFC(s32 unused0) {
-    s32 *p = *(s32 **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x2C);
+    GStStage *stage = gameWork.fight->stage;
     s32 f;
-    if (p == NULL) {
+    if (stage == NULL) {
         return 0;
     }
-    f = *p;
+    f = stage->flags;
     if (!(f & 0x20)) {
         return 0;
     }

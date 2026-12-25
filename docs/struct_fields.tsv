@@ -688,7 +688,12 @@ fade	A	done	unkA	bit for each finished channel
 fade	B	layer	unkB	fadeSetLayer; first argument of spriteBeginCentered
 fade	C	delay	unkC	frames until the fade starts
 fade	E	hold	unkE	frames the fade stays on, fadeSetHold
+fight	8	state	f8	fightPrint prints it; the camera and effects compare it with 1 and 5
+fight	10	timeLeft	unk10	fightPrint prints it in frames and in seconds and hundredths
+fight	18	round	unk18	the script compares it with a round number
 fight	1C	difficulty	f1C	printed as diffic by fightPrint
+fight	2C	stage	unk2C	stageGetGroundY and stageGetCenterMtx read the stage from it
+fight	30	camera	unk30	fightCamPrint gets it
 fight	34	msg	unk34	printed by the fight's debug line; the script sets it to 0xE
 fight	38	msgArg	unk38	the number that goes with msg
 fightCam	34	distScale	unk34	multiplies the distance
@@ -854,18 +859,29 @@ gameWork	0	flags	f0	same offset as in the other views
 gameWork	C	phase	fC	gameNextState switches on it: 3 fight, 4 select, 6 opening movie, 7 end
 gameWork	10	mode	f10	same offset as in the other views
 gameWork	18	playerCount	f18	same offset as in the other views
+gameWork	2C	cpuControl	f2C	gameCreateFighters: control of the computer's fighter
 gameWork	30	cpuChr	f30	gameCreateFighters: character of the computer's fighter
 gameWork	34	cpuColor	f34	gameCreateFighters: costume of the computer's fighter
+gameWork	38	cpuChrFlags	f38	gameCreateFighters: like chrFlags of a player
+gameWork	3C	cpuLife	f3C	gameCreateFighters: like life of a player
 gameWork	40	opponentCount	f40	opponentsInit*: number of opponents set up
 gameWork	44	stage	f44	dbgSelectInit and selectInit read the stage from it
-gameWork	48	rematchCount	f48	gameNextState counts it when the players choose again
+gameWork	48	fightNo	f48/rematchCount	playerDrawStage prints it plus one; opponentsSetCurrent copies the player's opponentIndex
+gameWork	50	cpuLevel	f50	cpuUpdateLevel keeps it between 0 and 255, near the opponent's level
 gameWork	54	playerMax	f54	gameClear sets 4; every loop over the players ends at it
 gameWork	58	winsNeeded	f58	rounds to win, from the options; in the team modes also the team size
+gameWork	5C	teamSize	f5C	opponentsInitTeam: number of members it chooses
+gameWork	70	round	f70	counted for each round of a fight
+gameWork	74	cpuMembers	f74	opponentsInitTeam: characters of the computer's team
 gameWork	98	startStage	f98	gameNextState keeps the stage of the first fight here
+gameWork	A0	opponent	fA0	opponentsSetCurrent: entry of the current opponent
+gameWork	A4	players	-	four players, 0x170 bytes each
 gameWork	664	fight	f664	work of the running fight or select screen
-gameWork	668	chrA	unk668	first character
-gameWork	66C	chrB	unk66C	second character
+gameWork	668	chrs	chrA/chrB	the fighters, by index
 gameWork	68C	debugOn	f68C	enables the debug flags in optionData + 0x54; set by the title screen
+gameWork	694	loadedStage	f694	gamePreload: stage loaded last
+gameWork	698	loadedChrs	f698	gamePreload: characters loaded last
+gameWork	6A8	loadedColors	f6A8	gamePreload: costumes loaded last
 gobjRunState	4	where	x4	the postponed call: first argument of gobjMovePLink (GUESS)
 gobjRunState	8	p_link	x8	the postponed call: same offset as in the library as known from Melee; arguments of gobjMovePLink
 gobjRunState	9	p_prio	x9	the postponed call: same offset as in the library as known from Melee; arguments of gobjMovePLink
@@ -1068,8 +1084,10 @@ obj2d	124	primTex	unk124	fifth argument of primAddSprite: texture group and flag
 obj2d	128	primImage	unk128	sixth argument of primAddSprite: texture, image and palette bytes for texLoad
 obj2d	12C	values	unk12C	obj2dUpdate sends them to the tasks with the number
 obj2d	13C	destValues	unk13C	target of values
+opponent	0	flags	a/w0	opponentsInit*: 1 the first, 2 the last but one, 4 the last; 0x40 special
 opponent	4	stage	f4	opponentsForPlayer and opponentsInit*: stages 8, 9 and 10 for the last ones
 opponent	6	chr	f6	opponentsInit*: character number
+opponent	8	level	f8	opponentsInit*: strength of the computer, copied to cpuLevel
 optionData	28	unlocks2	f28	bits tested for what is unlocked
 options	6	stereo	unk6	from OSGetSoundMode; sndSetStereo takes it
 options	A	seVolume	unkA	value of the menu row that calls seSetVolume
@@ -1126,16 +1144,34 @@ pauseMenu	1C	step	f1C/w1c	switch of the menu task
 player	0	flags	f0/f4C/s0	bits: 1 exists, 2 joined, 4 winner, 0x40 character chosen
 player	4	index	f4	playerInit stores the player number
 player	6	state	f6/s6	playerUpdate switches on it: 0 absent, 1 joining, 2 playing, 3 continue
+player	8	mode	f8	mode of the game when the player joined
 player	A	chr	fA	gamePreload and chrCreateForPlayer take the character from it
 player	C	color	fC/fc	costume, next to chr
+player	E	control	fE	gameCreateFighters: control of the fighter
+player	10	creditCount	f10	1 without a continue; opponentsNext asks for it
 player	14	playTime	f14	playerUpdate counts it during a fight
 player	18	stateTime	f18	playerUpdate counts it in every state
 player	1C	chrFlags	f1C	gameCreateFighters passes it to chrCreate, which stores it at 0x11C of the character
+player	28	fighter	unk28	cleared when the fighter is freed
+player	2C	life	f2C	gameCreateFighters passes it to the fighter
 player	2E	keptDamage	unk2E	lifeReset moves it to the character's damage
 player	30	keptForm	unk30	lifeReset moves it to the character's form
 player	32	keptBeast	unk32	lifeReset moves it to the character's beast gauge
+player	34	opponentIndex	idx/f34	opponentsSetCurrent: which opponent is next
+player	38	bestStreak	f38	highest value of winStreak
+player	3C	winStreak	f3C	the ranking of fights won in a row uses it
+player	44	cpuWins	f44	wins against the computer
+player	48	wins	f48	the ranking of wins uses it
+player	4C	fightCount	-	counted for every fight
+player	50	straightWins	f50	opponentsNext: 4 without a lost round bring a special opponent
+player	54	continueCount	f54	counted for every continue
+player	58	totalTime	f58	the rankings by time use it
+player	5C	fightTime	f5C	time of the current fight
+player	60	loseCount	f60	gameNextState: members[loseCount] is the next member of the team
 player	64	members	f64	characters of the team, from dbgSelectDecide
 player	88	memberColors	f88	costumes of the team, from dbgSelectDecide
+player	AC	opponents	ent/e	sixteen opponents
+player	16C	spareChr	f16C	takes the place of an opponent with the player's own character
 primDisc	24	count	b24	number of rim vertices, argument of primAddDisc
 primDisc	26	tex	h26	argument of primAddDisc
 primLine	7	lineWidth	unk7	fifth argument of primAddLine

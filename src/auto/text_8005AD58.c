@@ -415,10 +415,10 @@ s32 demoTask(s32 *p, u32 arg1) {
     case 0:
         a = *(A7 *)lbl_80178CC0;
         b = *(B12 *)lbl_80178CD0;
-        *(s32 *)((u8 *)&gameWork + 0x0) = 1;
-        *(s32 *)((u8 *)&gameWork + 0x10) = 1;
-        *(s32 *)((u8 *)&gameWork + 0x14) = 3;
-        *(s32 *)((u8 *)&gameWork + 0x50) = 0xFF;
+        gameWork.flags = 1;
+        gameWork.mode = 1;
+        gameWork.f14 = 3;
+        gameWork.cpuLevel = 0xFF;
         s0 = a.v[(u32)((u16)HSD_Rand() * 7) >> 16];
         HSD_Rand();
         s1 = b.v[(u32)((u16)HSD_Rand() * 12) >> 16];
@@ -560,18 +560,18 @@ s32 titleRun(s32 arg0) {
 }
 
 s32 gameRun(s32 arg0) {
-    u8 *g;
+    GSt *g;
 
     dbgReportStats(0);
-    *(s32 *)&gameWork = 1;
+    gameWork.flags = 1;
     if (arg0 >= 0) {
         gameWork.mode = arg0;
     }
-    g = (u8 *)&gameWork;
-    *(s32 *)(g + 0x14) = 4;
+    g = &gameWork;
+    g->f14 = 4;
     fn_800C9A68();
     drawInit(0x100, 0);
-    if (*(s32 *)(g + 0x10) == 4) {
+    if (g->mode == 4) {
         pauseInit(3);
     } else {
         pauseInit(2);

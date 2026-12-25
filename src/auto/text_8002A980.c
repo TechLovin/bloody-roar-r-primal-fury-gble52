@@ -65,7 +65,7 @@ void hitEffectGuard(Chr *arg0, f32 *arg1, s32 arg2, s32 arg3) {
         sysWork.msgTarget = zero;
         sysWork.msg = 2;
         taskSendList(0x10, 0x800, 1);
-        set = *(LightSet **)((u8 *)&gameWork + 0x664);
+        set = (LightSet *) gameWork.fight;
         lobj = lightCreatePoint(0, 0);
         HSD_LObjSetPosition(lobj, (Vec *) arg1);
         HSD_LObjSetDistAttn(lobj, 20.0f, 0.1f, GX_DA_STEEP);
@@ -157,7 +157,7 @@ void hitEffectCreate(Chr *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
                 }
             }
         }
-        set = *(LightSet **)((u8 *)&gameWork + 0x664);
+        set = (LightSet *) gameWork.fight;
         lobj = lightCreatePoint(0, 0);
         HSD_LObjSetPosition(lobj, (Vec *) arg1);
         HSD_LObjSetDistAttn(lobj, 20.0f, 0.1f, GX_DA_STEEP);
@@ -210,7 +210,7 @@ void hitEffectSpark(Chr *self, f32 *arg1, s32 arg2, s32 arg3, s32 unused4) {
                 t[1] = 1;
             }
         } else {
-            set = *(LightSet **)((u8 *)&gameWork + 0x664);
+            set = (LightSet *) gameWork.fight;
             lobj = lightCreatePoint(0, 0);
             HSD_LObjSetPosition(lobj, (Vec *) pos);
             HSD_LObjSetDistAttn(lobj, 20.0f, 0.1f, GX_DA_STEEP);

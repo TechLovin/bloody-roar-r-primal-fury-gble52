@@ -4,7 +4,6 @@
 #include "common.h"
 #include "auto/text_8003B800.h"
 
-typedef struct D8A4_Sub { u8 pad0[0x28]; u32 unk28; } D8A4_Sub;
 
 void chrDebugPrint(); /* no parameter list: callers pass different arguments */
 void chrFree(Chr *obj);

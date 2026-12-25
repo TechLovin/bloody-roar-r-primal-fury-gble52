@@ -136,7 +136,7 @@ s32 lifeUpdate(Chr *arg0, s32 arg1) {
                 }
             }
             if (arg0->pendingDamage != 0) {
-                s32 *debugOn = (s32 *)((u8 *)&gameWork + 0x68C);
+                s32 *debugOn = &gameWork.debugOn;
                 if (*debugOn != 0 && (*(u32 *)((u8 *)optionData + 0x54) & 0x80)) {
                     arg0->pendingDamage = (s32)(0.75f * (f32)arg0->pendingDamage);
                 }

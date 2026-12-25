@@ -46,7 +46,6 @@ typedef struct SelA {
     u8 pad50[0xD8]; s32 *cmdFlash; s32 *cmdPress; u32 flags; s32 cursor; s32 f138; s32 f13C; s32 f140; s32 moveWait;
 } SelA;
 
-#define GS ((s32 *)&gameWork)
 
 #define RT ((s32 *)menuWork)
 
@@ -292,7 +291,7 @@ s32 titleInit(u8 *arg0, s32 arg1) {
     s32 pad[2];
     gameWork.flags = 1;
     gameWork.mode = 1;
-    ((s32 *)&gameWork)[5] = 2;
+    gameWork.f14 = 2;
     if (titleSelection >= 0) {
         *(s32 *)(arg0 + 0x9C) = titleSelection;
     } else {
@@ -350,7 +349,7 @@ s32 titleUpdateStart(u8 *p, s32 arg1) {
     if (*(s32 *)(p + 0xA8) > 0x12C) {
         sysWork.unk44 = 4;
         gameWork.mode = 1;
-        *(s32 *)&gameWork = 1;
+        gameWork.flags = 1;
         titleSelection = *(s32 *)(p + 0x9C);
         return -1;
     }
@@ -415,16 +414,16 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
         p[0x29]--;
     }
     switch (p[0x27]) {
-    case 0: GS[4] = 2; break;
-    case 1: GS[4] = 3; break;
-    case 3: GS[4] = 5; break;
-    case 2: GS[4] = 6; break;
-    case 4: GS[4] = 9; break;
-    case 5: GS[4] = 8; break;
-    case 6: GS[4] = 4; break;
-    case 7: GS[4] = 7; break;
+    case 0: gameWork.mode = 2; break;
+    case 1: gameWork.mode = 3; break;
+    case 3: gameWork.mode = 5; break;
+    case 2: gameWork.mode = 6; break;
+    case 4: gameWork.mode = 9; break;
+    case 5: gameWork.mode = 8; break;
+    case 6: gameWork.mode = 4; break;
+    case 7: gameWork.mode = 7; break;
     case 8:
-        GS[4] = 0;
+        gameWork.mode = 0;
         if (padAll.pressed & 0x1100) {
             Obj2d *e;
             sndRequest(0x300, 6, 0x7F00, 0);
@@ -437,7 +436,7 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
         }
         break;
     case 9:
-        GS[4] = 0;
+        gameWork.mode = 0;
         if (padAll.pressed & 0x1100) {
             Obj2d *e;
             sndRequest(0x300, 6, 0x7F00, 0);
@@ -452,7 +451,7 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
     case 10: {
         u32 *in = &padAll.held;
         if ((*in & 0x60) && dbgOptions[0] != 0) {
-            GS[4] = 0;
+            gameWork.mode = 0;
             if (padAll.pressed & 0x1100) {
                 u8 *g;
                 s32 *q;
@@ -479,7 +478,7 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
                 break;
             }
         }
-        GS[4] = 0;
+        gameWork.mode = 0;
         if (padAll.pressed & 0x1100) {
             Obj2d *e;
             sndRequest(0x300, 6, 0x7F00, 0);
@@ -493,16 +492,16 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
         break;
     }
     }
-    GS[0] = 0;
+    gameWork.flags = 0;
     if (padAll.pressed & 0x200) {
         bgmStop();
         p[0x2A] = 0;
         p[0x28] = 12;
-        GS[4] = 1;
+        gameWork.mode = 1;
         titleMenuWait(p, arg);
         return 3;
     }
-    if (GS[3] != 0) {
+    if (gameWork.phase != 0) {
         bgmStop();
         sysWork.unk44 = 6;
         ret = 0;
@@ -792,7 +791,7 @@ s32 menuBarAlpha[11];
 s32 menuLoadPage(u32 arg0) {
     typedef struct PadSave2D { u8 pad0[0x914]; s16 maps[4][8]; } PadSave2D;
     s16 *rt = menuWork;
-    s32 *g = (s32 *)&gameWork;
+    GSt *g = &gameWork;
     PadRow *rows;
     s16 *p;
     u32 f;
@@ -862,7 +861,7 @@ s32 menuLoadPage(u32 arg0) {
         if (f & 0x3800) rt[0x74]++;
         if (f & 0x200) rt[0x74]++;
         if (f & 0x400) rt[0x74]++;
-        rt[0x75] = g[0x68C / 4];
+        rt[0x75] = g->debugOn;
         f = *(u32 *)((u8 *)optionData + 0x54);
         if (f & 1) rt[0x76] = 1;
         else if (f & 2) rt[0x76] = 2;
@@ -4275,7 +4274,7 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
     menuUpdateArrows(0, arg0, 5, 1);
     menuSetLabels(0, (s32) arg0, 1, 0);
     menuSetLabels(0, (s32) arg0, 1, 1);
-    if (*(s32 *)((u8 *)&gameWork + 0x10) == 0) {
+    if (gameWork.mode == 0) {
         for (i = 0; i < 2; i++) {
             it = ((Obj2d **)arg0)[0xF8 / 4 + i];
             it->x = (0xA2 + i * 0x140) << 16;
@@ -4292,7 +4291,7 @@ s32 padConfigShow(u8 *arg0, s32 unused1) {
         for (i = 0; i < 2; i++) {
             it = ((Obj2d **)arg0)[0xF8 / 4 + i];
             it->x = (0xA2 + i * 0x140) << 16;
-            if ((*(u16 *)((u8 *)&gameWork + i * 0x170 + 0xA4) & 2) || *(s32 *)(*(u8 **)((u8 *)&gameWork + i * 4 + 0x668) + 0x10) == 0x1E) {
+            if ((gameWork.players[i].flags & 2) || gameWork.chrs[i]->control == 0x1E) {
                 *(u32 *)(arg0 + 0x108) |= u.mk[i];
                 it->layer = 4;
                 it->color = 0;

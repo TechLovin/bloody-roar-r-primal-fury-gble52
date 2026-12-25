@@ -1700,7 +1700,7 @@ void wallUpdate(Chr *a, s32 arg1) {
     a->effectFlags &= ~7;
     b->stateFlags &= ~0x1000000;
     b->effectFlags &= ~7;
-    if (*(u32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x2C) != 0) {
+    if (gameWork.fight->stage != 0) {
         r31 = 0;
         r30 = 0;
         v1[0] = 0.0f;

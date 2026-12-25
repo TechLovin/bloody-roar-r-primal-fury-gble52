@@ -7,18 +7,28 @@ typedef struct St80026 { s32 f0; s32 f4; s32 chrIndex; s32 flags; s32 attack; s3
 
 /* The stage data of a fight, as far as the collision code reads it. */
 typedef struct GStStage {
-    u8 pad0[0x48];
+    u32 flags;
+    u8 pad4[0x44];
     struct ColSet *sets[2];
+    u8 pad50[0x18];
+    f32 groundY;
+    u8 pad6C[0x10];
+    f32 centerMtx[3][4];
 } GStStage;
 
 /* Work of the running fight or select screen. */
 typedef struct FightWork {
     u32 flags;
-    u8 pad4[0x18];
+    s32 unk4;
+    s32 state;
+    u8 padC[4];
+    s32 timeLeft;
+    u8 pad14[4];
+    s32 round;
     s32 difficulty;
     u8 pad20[0xC];
     GStStage *stage;
-    u8 pad30[4];
+    struct Camera430E8 *camera;
     s32 msg;
     s32 msgArg;
     s32 unk3C;
@@ -28,25 +38,54 @@ typedef struct FightWork {
     u8 pad58[0xF0];
 } FightWork;
 
-typedef struct GStPlayer {
+/* One fight of a player's list of opponents. */
+typedef struct Opponent {
+    u32 flags; /* 1 first, 2 last but one, 4 last, 0x40 special */
+    s16 stage;
+    s16 chr;
+    s16 level;
+    s16 unkA;
+} Opponent;
+
+typedef struct Player {
     u16 flags;
-    u8 pad2[4];
+    u8 pad2[2];
+    s16 index;
     s16 state;
-    u8 pad8[2];
+    s16 mode;
     s16 chr;
     s16 color;
-    u8 padE[0xE];
+    s16 control;
+    s16 creditCount;
+    u8 pad12[2];
+    s32 playTime;
+    s32 stateTime;
     s32 chrFlags;
-    u8 pad20[0xE];
+    s32 unk20;
+    s32 unk24;
+    struct Chr *fighter;
+    s16 life;
     s16 keptDamage;
     s16 keptForm;
     s16 keptBeast;
-    u8 pad34[0x30];
+    s16 opponentIndex;
+    u8 pad36[2];
+    s32 bestStreak; /* fights won in a row against another player */
+    s32 winStreak;
+    s32 unk40;
+    s32 cpuWins;
+    s32 wins;
+    s32 fightCount;
+    s32 straightWins; /* against the computer, without losing a round */
+    s32 continueCount;
+    s32 totalTime;
+    s32 fightTime;
+    s32 loseCount;
     s32 members[9];
     s32 memberColors[9];
-    u8 padAC[0xC4];
-} GStPlayer;
-
+    Opponent opponents[16];
+    s32 spareChr; /* takes the place of an opponent with the player's own character */
+} Player; /* 0x170 */
 
 /* State of the game: mode, players, rounds. */
 typedef struct GSt {
@@ -59,29 +98,44 @@ typedef struct GSt {
     s32 playerCount;
     s32 f1C;
     s32 f20;
-    u8 pad24[0xC];
+    s32 f24;
+    s32 f28;
+    s32 cpuControl;
     s32 cpuChr;
     s32 cpuColor;
-    u8 pad38[8];
+    s32 cpuChrFlags;
+    s32 cpuLife;
     s32 opponentCount;
     s32 stage;
-    s32 rematchCount;
-    u8 pad4C[8];
+    s32 fightNo;
+    s32 f4C;
+    s32 cpuLevel;
     s32 playerMax;
     s32 winsNeeded;
-    u8 pad5C[0x3C];
+    s32 teamSize;
+    s32 f60;
+    s32 f64;
+    s32 f68;
+    s32 f6C;
+    s32 round;
+    s32 cpuMembers[9];
     s32 startStage;
     s32 f9C;
-    u8 padA0[4];
-    GStPlayer players[4];
+    Opponent *opponent;
+    Player players[4];
     FightWork *fight;
     struct Chr *chrs[4];
-    u8 pad678[0xC];
+    s32 f678;
+    s32 f67C;
+    s32 f680;
     s32 f684;
-    u8 pad688[4];
+    u32 f688;
     s32 debugOn;
-    u8 pad690[0x28];
-} GSt;
+    s32 f690;
+    s32 loadedStage;
+    s32 loadedChrs[4];
+    s32 loadedColors[4];
+} GSt; /* 0x6B8 */
 
 extern GSt gameWork;
 extern St80026 editWork;
@@ -97,7 +151,7 @@ void gamePreloadFight(s32 arg0);
 void gameCreateFighters(s32 arg0);
 struct Chr *gameGetChr(s32 arg0);
 s32 gameStartNameEntry(s32 arg0);
-s32 gameSaveRanking(s32 arg0, u8 *arg1);
+s32 gameSaveRanking(Player *player, u8 *name);
 s32 fn_800240B4(s32 unused0);
 s32 fn_800240BC(s32 unused);
 s32 gameStartEndingMovie(s32 arg0);
@@ -117,7 +171,7 @@ s32 gameCountContinue(s32 unused);
 s32 gameGetContinueCount(s32 unused0);
 void gameCheckContinue(); /* no parameter list: callers pass different arguments */
 s32 gameCountJoined(s32 arg0);
-void gameSetWinner(u16 *arg0, s32 arg1);
+void gameSetWinner(Player *player, s32 arg1);
 s32 gameSkipPressed(s32 arg0);
 void gameSend(s32 arg0);
 s32 gameTask(s32 *arg0, u32 arg1);

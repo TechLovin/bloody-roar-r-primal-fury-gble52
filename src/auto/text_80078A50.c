@@ -1071,7 +1071,7 @@ u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
         break;
     case 50:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = nameEntryInit((u8 *) *a, (u8 *) *b);
+        *(s32 *)(a1 + 0x54) = *(s32 *)(a1 + 0x4C) = nameEntryInit((u8 *) *a, *b);
         break;
     case 51:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
@@ -1324,22 +1324,20 @@ u32 *scrOpGame(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *scrOpPlayer(void *x, void *y, u32 *p) {
-    extern void playerUpdate(s32, s32);
-    extern void opponentsForPlayer(s32, s32);
     s32 *a;
     s32 *b;
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(x, y, &a, &b, p);
-        playerInit((void *) *a, *b, 0);
+        playerInit((Player *) *a, *b, 0);
         break;
     case 1:
         p = scrGetTwoOperands(x, y, &a, &b, p);
-        playerUpdate(*a, *b);
+        playerUpdate((Player *) *a, *b);
         break;
     case 2:
         p = scrGetTwoOperands(x, y, &a, &b, p);
-        opponentsForPlayer(*a, *b);
+        opponentsForPlayer((Player *) *a, *b);
         break;
     case 3:
         break;

@@ -1414,7 +1414,7 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
             thread->cond = ((ScrAnim *) t->motion)->id - val;
             break;
         case 4:
-            thread->cond = *(s32 *)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x18) - val;
+            thread->cond = gameWork.fight->round - val;
             break;
         case 6:
             thread->cond = TO_FIXED(t->jumpSpeed - SCR_SPEED(val));

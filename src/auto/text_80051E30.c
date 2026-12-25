@@ -442,7 +442,7 @@ s32 selectInit(F5470Obj *obj, F5470Par *par, s32 arg2) {
     selectClearWork((char *)par);
     selectInitIcons((u8 *)obj);
     selectInitSprites(obj, par, arg2);
-    if (gameWork.mode == 2 && gameWork.rematchCount != 0) {
+    if (gameWork.mode == 2 && gameWork.fightNo != 0) {
         obj->workFlags |= 0x40;
         obj->workFlags &= ~1;
     } else {
@@ -661,7 +661,7 @@ s32 selectDecide(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         obj->memberColors[slot][obj->memberCount[slot]] = color;
         obj->memberCount[slot]++;
         gameWork.players[slot].chr = v;
-        opponentsForPlayer((PlSt *) &gameWork.players[slot], 0);
+        opponentsForPlayer(&gameWork.players[slot], 0);
         if (obj->memberCount[slot] >= gameWork.winsNeeded) {
             if (obj->flags[slot] & 0x10) {
                 gameWork.players[slot].flags |= 0x40;
@@ -706,16 +706,16 @@ s32 selectDecide(F5470Obj *obj, F5470Par *par, s32 slot, s32 color) {
         if (obj->flags[slot] & 4) {
             gameWork.cpuChr = v;
             gameWork.cpuColor = color;
-            opponentsForPlayer((PlSt *) &gameWork.players[slot], 0);
+            opponentsForPlayer(&gameWork.players[slot], 0);
         } else if (obj->flags[slot] & 8) {
             gameWork.players[slot].chr = v;
             gameWork.players[slot].color = color;
-            opponentsForPlayer((PlSt *) &gameWork.players[slot], 0);
+            opponentsForPlayer(&gameWork.players[slot], 0);
         } else {
             gameWork.players[slot].flags |= 0x40;
             gameWork.players[slot].chr = v;
             gameWork.players[slot].color = color;
-            opponentsForPlayer((PlSt *) &gameWork.players[slot], 0);
+            opponentsForPlayer(&gameWork.players[slot], 0);
         }
     }
     return 1;
@@ -868,9 +868,9 @@ s32 selectDecideStage(s32 *arg0) {
         } while (v & 0x1000);
         arg0[9] = idx;
     }
-    *(s32 *)((u8 *)&gameWork + 0x44) = (u8)((u32 *)arg0[5])[arg0[9]];
+    gameWork.stage = (u8)((u32 *)arg0[5])[arg0[9]];
     if (selectStage < 0) {
-        selectStage = *(s32 *)((u8 *)&gameWork + 0x44);
+        selectStage = gameWork.stage;
     }
     arg0[10] = arg0[10] + 1;
     return 1;
@@ -1000,13 +1000,13 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
             color2 = 0x4040FFFF;
             switch (selectOption) {
             case 0: break;
-            case 1: *(s16 *)((u8 *)&gameWork + 0xd0) = 0x46; *(s16 *)((u8 *)&gameWork + 0x240) = 0x82; break;
-            case 2: *(s16 *)((u8 *)&gameWork + 0xd0) = 0x50; *(s16 *)((u8 *)&gameWork + 0x240) = 0x78; break;
-            case 3: *(s16 *)((u8 *)&gameWork + 0xd0) = 0x5a; *(s16 *)((u8 *)&gameWork + 0x240) = 0x6e; break;
-            case 4: *(s16 *)((u8 *)&gameWork + 0xd0) = 0x64; *(s16 *)((u8 *)&gameWork + 0x240) = 0x64; break;
-            case 5: *(s16 *)((u8 *)&gameWork + 0xd0) = 0x6e; *(s16 *)((u8 *)&gameWork + 0x240) = 0x5a; break;
-            case 6: *(s16 *)((u8 *)&gameWork + 0xd0) = 0x78; *(s16 *)((u8 *)&gameWork + 0x240) = 0x50; break;
-            case 7: *(s16 *)((u8 *)&gameWork + 0xd0) = 0x82; *(s16 *)((u8 *)&gameWork + 0x240) = 0x46; break;
+            case 1: gameWork.players[0].life = 0x46; gameWork.players[1].life = 0x82; break;
+            case 2: gameWork.players[0].life = 0x50; gameWork.players[1].life = 0x78; break;
+            case 3: gameWork.players[0].life = 0x5a; gameWork.players[1].life = 0x6e; break;
+            case 4: gameWork.players[0].life = 0x64; gameWork.players[1].life = 0x64; break;
+            case 5: gameWork.players[0].life = 0x6e; gameWork.players[1].life = 0x5a; break;
+            case 6: gameWork.players[0].life = 0x78; gameWork.players[1].life = 0x50; break;
+            case 7: gameWork.players[0].life = 0x82; gameWork.players[1].life = 0x46; break;
             }
         } else {
             color = 0x202020FF;
@@ -1064,11 +1064,11 @@ s32 selectSetOptions(void *arg0, MenuSprites *menu, s32 arg2) {
         p->destColor = color;
         p->colorTime = 0x28;
         p->animFlags |= 4;
-        p->text = ((char **)(b + 0x320))[*(s32 *)((u8 *)&gameWork + 0x60)];
+        p->text = ((char **)(b + 0x320))[gameWork.f60];
         break;
     case 3:
         p = menu->label[3];
-        p->text = ((char **)(b + 0x320))[*(s32 *)((u8 *)&gameWork + 0x60)];
+        p->text = ((char **)(b + 0x320))[gameWork.f60];
         break;
     case 14:
         if (selectOptionShown(menu, 4)) {
@@ -1147,35 +1147,35 @@ s32 selectChangeOption(S55558 *arg0, void *arg1, s32 arg2) {
         }
         switch (selectOption) {
         case 0: break;
-        case 1: *(s16 *)((u8 *)&gameWork + 0xd0) = 0x46; *(s16 *)((u8 *)&gameWork + 0x240) = 0x82; break;
-        case 2: *(s16 *)((u8 *)&gameWork + 0xd0) = 0x50; *(s16 *)((u8 *)&gameWork + 0x240) = 0x78; break;
-        case 3: *(s16 *)((u8 *)&gameWork + 0xd0) = 0x5a; *(s16 *)((u8 *)&gameWork + 0x240) = 0x6e; break;
-        case 4: *(s16 *)((u8 *)&gameWork + 0xd0) = 0x64; *(s16 *)((u8 *)&gameWork + 0x240) = 0x64; break;
-        case 5: *(s16 *)((u8 *)&gameWork + 0xd0) = 0x6e; *(s16 *)((u8 *)&gameWork + 0x240) = 0x5a; break;
-        case 6: *(s16 *)((u8 *)&gameWork + 0xd0) = 0x78; *(s16 *)((u8 *)&gameWork + 0x240) = 0x50; break;
-        case 7: *(s16 *)((u8 *)&gameWork + 0xd0) = 0x82; *(s16 *)((u8 *)&gameWork + 0x240) = 0x46; break;
+        case 1: gameWork.players[0].life = 0x46; gameWork.players[1].life = 0x82; break;
+        case 2: gameWork.players[0].life = 0x50; gameWork.players[1].life = 0x78; break;
+        case 3: gameWork.players[0].life = 0x5a; gameWork.players[1].life = 0x6e; break;
+        case 4: gameWork.players[0].life = 0x64; gameWork.players[1].life = 0x64; break;
+        case 5: gameWork.players[0].life = 0x6e; gameWork.players[1].life = 0x5a; break;
+        case 6: gameWork.players[0].life = 0x78; gameWork.players[1].life = 0x50; break;
+        case 7: gameWork.players[0].life = 0x82; gameWork.players[1].life = 0x46; break;
         }
         selectSetOptions(arg0, arg1, 2);
         break;
     case 3:
         sndRequest(0x300, 8, 0x7F00, 0);
-        *(s32 *)((u8 *)&gameWork + 0x60) += arg2;
-        if (*(s32 *)((u8 *)&gameWork + 0x60) < 0) {
-            *(s32 *)((u8 *)&gameWork + 0x60) = 4;
+        gameWork.f60 += arg2;
+        if (gameWork.f60 < 0) {
+            gameWork.f60 = 4;
         }
-        if (*(s32 *)((u8 *)&gameWork + 0x60) >= 5) {
-            *(s32 *)((u8 *)&gameWork + 0x60) = 0;
+        if (gameWork.f60 >= 5) {
+            gameWork.f60 = 0;
         }
         selectSetOptions(arg0, arg1, 3);
         break;
     case 4:
         sndRequest(0x300, 8, 0x7F00, 0);
-        *(s32 *)((u8 *)&gameWork + 0x58) += arg2;
-        if (*(s32 *)((u8 *)&gameWork + 0x58) < 1) {
-            *(s32 *)((u8 *)&gameWork + 0x58) = 5;
+        gameWork.winsNeeded += arg2;
+        if (gameWork.winsNeeded < 1) {
+            gameWork.winsNeeded = 5;
         }
-        if (*(s32 *)((u8 *)&gameWork + 0x58) >= 6) {
-            *(s32 *)((u8 *)&gameWork + 0x58) = 1;
+        if (gameWork.winsNeeded >= 6) {
+            gameWork.winsNeeded = 1;
         }
         selectSetOptions(arg0, arg1, 4);
         break;
@@ -1272,8 +1272,7 @@ static inline s32 checkAbort55BD0(s32 *a, u8 *b) {
 static inline void updateEntries55BD0(s32 *a, u8 *b) {
     s32 i;
     for (i = 0; i < gameWork.playerMax; i++) {
-        u8 *s = (u8 *)&gameWork + i * 0x170;
-        if ((*(u16 *)(s + 0xA4) & 1) && a[0xE + i] == 2 && *(s16 *)(s + 0xAA) == 2) {
+        if ((gameWork.players[i].flags & 1) && a[0xE + i] == 2 && gameWork.players[i].state == 2) {
             a[0xE + i] = 1;
             a[0x12 + i] = 0;
             a[0x16 + i] = selectFindSlot((void *)a, selectChrs[i]);
@@ -1546,7 +1545,7 @@ void selectLightFree(void) {
 void selectClearWork(char *a) {
     *(s32 *)(a + 0x148) = 0;
     *(s32 *)(a + 0x14c) = 0;
-    *(s32 *)(a + 0x150) = ((s32 *)&gameWork)[0x12];
+    *(s32 *)(a + 0x150) = gameWork.fightNo;
     *(s32 *)(a + 0x158) = 0;
     *(s32 *)(a + 0x154) = 0;
     *(s32 *)(a + 0x168) = 0;

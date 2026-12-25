@@ -2344,9 +2344,9 @@ s32 dbgSelectDecideStage(s32 *arg0) {
             i++;
         }
     }
-    *(s32 *)((u8 *)&gameWork + 0x44) = (u8)((u32 *)arg0[5])[arg0[9]];
+    gameWork.stage = (u8)((u32 *)arg0[5])[arg0[9]];
     if (dbgSelectStage < 0) {
-        dbgSelectStage = *(s32 *)((u8 *)&gameWork + 0x44);
+        dbgSelectStage = gameWork.stage;
     }
     sndRequest(0x300, 1, 0x7F00, 0);
     arg0[10] = arg0[10] + 1;
@@ -2355,7 +2355,7 @@ s32 dbgSelectDecideStage(s32 *arg0) {
 
 static inline s32 checkCancel_800512BC(s32 *arg0) {
     arg0[0] &= ~1;
-    if (gameWork.mode == 2 && *(s32 *)((u8 *)&gameWork + 0x48) != 0) {
+    if (gameWork.mode == 2 && gameWork.fightNo != 0) {
         return 0;
     }
     arg0[0] |= 1;
@@ -2493,7 +2493,7 @@ void dbgSelectDrawCursor(int *p, int n, s32 unused) {
         }
         {
             int j;
-            for (j = 0; j < ((s32 *)&gameWork)[0x16]; j++) {
+            for (j = 0; j < gameWork.winsNeeded; j++) {
                 if (i == r[0x22 + j]) {
                     textPrintf(12, 12, -1, (s32)&lbl_801FE404, n + 1, j + 1);
                     break;
@@ -2523,7 +2523,7 @@ static inline void dbgSelectDraw_chars(int *p, s32 arg1, char *b) {
             textPrintf(12, 12, -1, (s32)&lbl_801FE3E0, ((s32 *)(b + 0xB0))[f & 0xFF]);
         }
     }
-    for (i = 0; i < ((s32 *)&gameWork)[0x15]; i++) {
+    for (i = 0; i < gameWork.playerMax; i++) {
         dbgSelectDrawCursor(p, i, arg1);
     }
 }

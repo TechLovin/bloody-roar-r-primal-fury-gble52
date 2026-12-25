@@ -32,10 +32,10 @@ void chrDebugPrint(Chr *arg0) {
     switch (v) {
     case 1:
         if (arg0->index == 0) {
-            fightPrint(*(void **)((u8 *)&gameWork + 0x664), 0);
+            fightPrint((s32 *) gameWork.fight, 0);
         }
         if (arg0->index == 1) {
-            fightCamPrint(*(void **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x30), 0);
+            fightCamPrint((u8 *) gameWork.fight->camera, 0);
         }
         break;
     case 2:
@@ -130,8 +130,8 @@ void chrFree(Chr *obj) {
     if (obj->hitSetA != NULL) {
         colSetFree(obj->hitSetA, &btlHitWork[2]);
     }
-    if ((D8A4_Sub *) obj->player != 0) {
-        ((D8A4_Sub *) obj->player)->unk28 = 0;
+    if (obj->player != NULL) {
+        obj->player->fighter = NULL;
     }
     gameWork.chrs[obj->index] = NULL;
 }

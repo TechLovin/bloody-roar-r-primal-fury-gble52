@@ -50,12 +50,11 @@ typedef struct Obj6D { s32 state; s32 arg; Obj6C ctx; } Obj6D;
 extern void scrInit(Obj6D *, s32, s32, s32);
 extern s32 scrTask();
 s32 unlockRun(s32 unused0) {
-    u8 *gp = (u8 *)&gameWork;
     char *str = 0;
     s32 cnt = 0;
     s32 a = -1;
     s32 b = -1;
-    u32 in = *(u32 *)(gp + 0x688);
+    u32 in = gameWork.f688;
     u32 *fl;
     u32 f;
     s32 *state;
