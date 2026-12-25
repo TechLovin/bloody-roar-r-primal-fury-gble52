@@ -1,0 +1,24 @@
+#!/bin/sh
+# Uploads the progress report to ByteMatch after each push to origin's main.
+# Turn on with: git config core.hooksPath tools/hooks
+# Git has no post-push hook, so this starts a background job that waits until the
+# push has landed. It never blocks or fails the push. Log: .git/bytematch-upload.log
+
+[ "$1" = origin ] || exit 0
+
+root=$(git rev-parse --show-toplevel) || exit 0
+log=$(git rev-parse --path-format=absolute --git-common-dir)/bytematch-upload.log
+
+while read -r _ local_sha remote_ref _; do
+	[ "$remote_ref" = refs/heads/main ] || continue
+	case $local_sha in *[!0]*) ;; *) continue ;; esac # branch deletion
+	(
+		# Git's hook variables would point the job's git commands at the wrong place.
+		unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
+		cd "$root" || exit
+		echo "== $(date) $local_sha" >>"$log"
+		setsid nohup python3 tools/upload_report.py --commit "$local_sha" --wait 900 >>"$log" 2>&1 </dev/null &
+	)
+	echo "ByteMatch: uploading the report in the background (log: $log)" >&2
+done
+exit 0

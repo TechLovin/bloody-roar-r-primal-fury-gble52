@@ -1,5 +1,7 @@
 # BLOODY ROAR(R): PRIMAL FURY (GBLE52) decompilation
 
+[![Progress](https://bytematch.dev/TechLovin/bloody-roar-r-primal-fury-gble52.svg)](https://bytematch.dev/TechLovin/bloody-roar-r-primal-fury-gble52)
+
 A matching decompilation, in progress, of the GameCube version of Bloody Roar: Primal Fury (USA), built with
 [decomp.wtf](https://decomp.wtf) on [dtk-template](https://github.com/encounter/dtk-template), the layout
 GameCube and Wii decomps use. Every build rebuilds `main.dol` and checks it against your copy of the game, byte
@@ -7,7 +9,7 @@ for byte.
 
 ## Status
 
-In progress: 3087 of 3936 functions and 45.8% of the code matched on 2026-12-24. Units that do not fully match yet
+In progress: 3917 of 3936 functions and 95.8% of the code matched on 2026-12-24. Units that do not fully match yet
 are linked from the original object, so the rebuilt `main.dol` is identical even though the source is incomplete.
 
 ## Working on it
@@ -24,6 +26,14 @@ are linked from the original object, so the rebuilt `main.dol` is identical even
 2. `python configure.py` (downloads the tools it needs), then `ninja`.
 3. The build ends with `build/GBLE52/main.dol: OK` when the result matches `config/GBLE52/build.sha1`.
 4. `objdiff` (it reads `objdiff.json`) shows each function's progress.
+
+## Progress
+
+The badge above is from [ByteMatch](https://bytematch.dev/TechLovin/bloody-roar-r-primal-fury-gble52), which reads
+objdiff's `report.json`. CI cannot build it without the original `main.dol`, so the maintainer's `pre-push` hook
+(`tools/hooks/pre-push`, on with `git config core.hooksPath tools/hooks`) runs `tools/upload_report.py` after each push
+to `main`. It builds the pushed commit in a temporary checkout and sends only the report; `--dry-run` builds without
+sending.
 
 ## Layout
 

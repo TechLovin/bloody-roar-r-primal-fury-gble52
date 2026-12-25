@@ -190,5 +190,4 @@ looks like: start-up, main loop, game modes, memory, loading and file formats.
 - **Its engine description, file formats and names.** The game code is unrelated.
 - **Its Xbox and PS2 symbol sources.** Those named most of Gauntlet. No symbol file is known for this game. Other
   releases, such as Bloody Roar Extreme on Xbox, are worth checking from your own copy for leftover symbols.
-- **Its progress upload script.** There is no ByteMatch project for this game.
 - **Its cleanup tasks,** for now. They assume everything is linked and the build check proves every edit.

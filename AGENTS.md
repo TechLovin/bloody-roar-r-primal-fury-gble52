@@ -38,6 +38,7 @@ decomp.wtf helper agents edit `src/` and commit straight to `main`, often severa
 | Diff | `objdiff` with `objdiff.json`; `ninja build/GBLE52/report.json` rebuilds the report (check its date before quoting it) |
 | Check matched functions | `ninja && ninja build/GBLE52/report.json && python tools/check_matches.py` (I2b); under a second. With the fleet running, run only the script |
 | One unit's command | `ninja -t commands build/GBLE52/src/<path>.o \| tail -1`. Copy it with a scratch `-o`; `-MMD` drops `.d` files in the working directory |
+| Upload progress | automatic: `tools/hooks/pre-push` (on with `git config core.hooksPath tools/hooks`) uploads the report of every push to `main` in the background; the user asked for this. After a push, check `.git/bytematch-upload.log`; if it failed, run `python3 tools/upload_report.py`. It builds the pushed commit in a temporary checkout, so a dirty tree is fine, and sends only the report. The token is in `~/.config/bytematch/`; never put it in the repo |
 | Small data | r13 = `0x80205860`, r2 = `0x80208100` |
 
 ## 3. Code map
