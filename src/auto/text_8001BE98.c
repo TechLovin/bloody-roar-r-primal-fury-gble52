@@ -444,12 +444,12 @@ void chrClearTrail(void *arg0) {
 
 extern u32 lbl_801FF4FC;
 extern void *lbl_801FF4F8;
-extern void fn_8002B07C();
-extern void fn_8002B2E4();
-extern void fn_8002B50C();
-extern void fn_8002B688();
-extern void fn_8002B90C();
-extern void fn_8002B7C0();
+extern void chrTrailColored();
+extern void chrTrailClaw();
+extern void chrTrailBolt();
+extern void chrTrailPlain();
+extern void chrTrailParticle();
+extern void chrTrailGlow();
 extern s32 hitHasJoint();
 extern void chrJointEffect();
 void chrMakeTrail(u8 *a, s32 b, s32 c) {
@@ -468,51 +468,51 @@ void chrMakeTrail(u8 *a, s32 b, s32 c) {
         break;
     case 6:
         switch (b) {
-        case 10: fn_8002B07C(a, 10, x, y, z, c); break;
-        case 14: fn_8002B07C(a, 14, x, y, z, c); break;
-        case 17: fn_8002B07C(a, 17, x, y, z, c); break;
-        case 20: fn_8002B07C(a, 20, x, y, z, c); break;
+        case 10: chrTrailColored(a, 10, x, y, z, c); break;
+        case 14: chrTrailColored(a, 14, x, y, z, c); break;
+        case 17: chrTrailColored(a, 17, x, y, z, c); break;
+        case 20: chrTrailColored(a, 20, x, y, z, c); break;
         }
         break;
     case 2:
     case 3:
         switch (b) {
-        case 10: fn_8002B2E4(a, 10, x, y, z, c); break;
-        case 14: fn_8002B2E4(a, 14, x, y, z, c); break;
-        case 17: fn_8002B2E4(a, 45, x, y, z, c); break;
-        case 20: fn_8002B2E4(a, 51, x, y, z, c); break;
+        case 10: chrTrailClaw(a, 10, x, y, z, c); break;
+        case 14: chrTrailClaw(a, 14, x, y, z, c); break;
+        case 17: chrTrailClaw(a, 45, x, y, z, c); break;
+        case 20: chrTrailClaw(a, 51, x, y, z, c); break;
         }
         break;
     case 4:
         switch (b) {
-        case 10: fn_8002B50C(a, 10, x, y, z, c); break;
-        case 14: fn_8002B50C(a, 14, x, y, z, c); break;
-        case 17: fn_8002B50C(a, 45, x, y, z, c); break;
-        case 20: fn_8002B50C(a, 51, x, y, z, c); break;
+        case 10: chrTrailBolt(a, 10, x, y, z, c); break;
+        case 14: chrTrailBolt(a, 14, x, y, z, c); break;
+        case 17: chrTrailBolt(a, 45, x, y, z, c); break;
+        case 20: chrTrailBolt(a, 51, x, y, z, c); break;
         }
         break;
     case 1:
         switch (b) {
-        case 10: fn_8002B688(a, 10, x, y, z, c); break;
-        case 14: fn_8002B688(a, 14, x, y, z, c); break;
-        case 17: fn_8002B688(a, 45, x, y, z, c); break;
-        case 20: fn_8002B688(a, 51, x, y, z, c); break;
+        case 10: chrTrailPlain(a, 10, x, y, z, c); break;
+        case 14: chrTrailPlain(a, 14, x, y, z, c); break;
+        case 17: chrTrailPlain(a, 45, x, y, z, c); break;
+        case 20: chrTrailPlain(a, 51, x, y, z, c); break;
         }
         break;
     case 7:
         switch (b) {
-        case 10: fn_8002B90C(a, 10, x, y, z, c); break;
-        case 14: fn_8002B90C(a, 14, x, y, z, c); break;
-        case 17: fn_8002B90C(a, 45, x, y, z, c); break;
-        case 20: fn_8002B90C(a, 51, x, y, z, c); break;
+        case 10: chrTrailParticle(a, 10, x, y, z, c); break;
+        case 14: chrTrailParticle(a, 14, x, y, z, c); break;
+        case 17: chrTrailParticle(a, 45, x, y, z, c); break;
+        case 20: chrTrailParticle(a, 51, x, y, z, c); break;
         }
         break;
     case 5:
         switch (b) {
-        case 10: fn_8002B7C0(a, 10, x, y, z, c); break;
-        case 14: fn_8002B7C0(a, 14, x, y, z, c); break;
-        case 17: fn_8002B7C0(a, 45, x, y, z, c); break;
-        case 20: fn_8002B7C0(a, 51, x, y, z, c); break;
+        case 10: chrTrailGlow(a, 10, x, y, z, c); break;
+        case 14: chrTrailGlow(a, 14, x, y, z, c); break;
+        case 17: chrTrailGlow(a, 45, x, y, z, c); break;
+        case 20: chrTrailGlow(a, 51, x, y, z, c); break;
         }
         break;
     }

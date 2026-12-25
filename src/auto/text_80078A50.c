@@ -365,10 +365,10 @@ u32 *scrOpSprite(void *a0, u8 *a1, u32 *p) {
     extern void spriteCurClear(void);
     extern void spriteClearLayer(s32);
     extern void spriteClearLayers(void);
-    extern void fn_800AB298(s32, s32, u32, s32);
-    extern void fn_800AB388(void);
-    extern void fn_800AAD70(s32);
-    extern void fn_800AADC8(s32);
+    extern void spriteListCreate(s32, s32, u32, s32);
+    extern void spriteListEnd(void);
+    extern void spriteListBegin(s32);
+    extern void spriteListBeginCentered(s32);
     extern void *memcpy(void *, const void *, u32);
     u32 *q;
     u32 *t;
@@ -479,21 +479,21 @@ u32 *scrOpSprite(void *a0, u8 *a1, u32 *p) {
         size = t[0];
         vtxFmt = a[0];
         count = b[0];
-        fn_800AB298((u8)vtxFmt, (u8)count, t[1], size);
+        spriteListCreate((u8)vtxFmt, (u8)count, t[1], size);
         *(u32 **)(a1 + 0x5C) += 2;
         break;
     }
     case 22:
-        fn_800AB388();
+        spriteListEnd();
         p += 1;
         break;
     case 23:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800AAD70((u16)a[0]);
+        spriteListBegin((u16)a[0]);
         break;
     case 24:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_800AADC8((u16)a[0]);
+        spriteListBeginCentered((u16)a[0]);
         break;
     case 25:
         q = scrGetOperand(a0, a1, &a, p);
@@ -531,15 +531,15 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetTwoOperands(void *, void *, u32 **, u32 **, u32 *);
     extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, s32);
-    extern u32 fn_800AB7C4(PrimVec *, PrimVec *, u32, u32, u8, u16);
-    extern u32 fn_800AB8D0(PrimVec *, u32 *, u8, u8, u16);
+    extern u32 primAddLine(PrimVec *, PrimVec *, u32, u32, u8, u16);
+    extern u32 primAddLineStrip(PrimVec *, u32 *, u8, u8, u16);
     extern u32 primAddSprite(u16, PrimVec *, f32 *, u32, u32, u32, void *, f32, u16);
-    extern u32 fn_800AC108(PrimVec *, u32 *, void *, void *, void *, u8, u32, u32, u16);
-    extern u32 fn_800AC820(PrimVec *, u32 *, void *, void *, void *, u8, u32, u32, u16);
-    extern u32 fn_800ACF38(PrimVec *, u32, f32, u8, u8, u16);
-    extern u32 fn_800AD040(PrimVec *, u32 *, void *, f32, f32, u8, u32, u32, u16);
-    extern void fn_800AB3B8(u32 *);
-    extern void fn_800AB404(void);
+    extern u32 primAddTriStrip(PrimVec *, u32 *, void *, void *, void *, u8, u32, u32, u16);
+    extern u32 primAddTriFan(PrimVec *, u32 *, void *, void *, void *, u8, u32, u32, u16);
+    extern u32 primAddCircle(PrimVec *, u32, f32, u8, u8, u16);
+    extern u32 primAddDisc(PrimVec *, u32 *, void *, f32, f32, u8, u32, u32, u16);
+    extern void primFree(u32 *);
+    extern void primClear(void);
     u32 *d;
     u32 *q;
     u32 *t;
@@ -681,11 +681,11 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
         lbl_801FF5E6 = *a;
         break;
     case 21:
-        *(u32 *)(a1 + 0x4C) = fn_800AB7C4(&lbl_801FF5C8[0], &lbl_801FF5C8[1], lbl_801FF5CC[0], lbl_801FF5CC[1], lbl_801FF5D1, lbl_801FF5E4);
+        *(u32 *)(a1 + 0x4C) = primAddLine(&lbl_801FF5C8[0], &lbl_801FF5C8[1], lbl_801FF5CC[0], lbl_801FF5CC[1], lbl_801FF5D1, lbl_801FF5E4);
         p++;
         break;
     case 22:
-        *(u32 *)(a1 + 0x4C) = fn_800AB8D0(lbl_801FF5C8, lbl_801FF5CC, lbl_801FF5D0, lbl_801FF5D1, lbl_801FF5E4);
+        *(u32 *)(a1 + 0x4C) = primAddLineStrip(lbl_801FF5C8, lbl_801FF5CC, lbl_801FF5D0, lbl_801FF5D1, lbl_801FF5E4);
         p++;
         break;
     case 23:
@@ -693,28 +693,28 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
         p++;
         break;
     case 24:
-        *(u32 *)(a1 + 0x4C) = fn_800AC108(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, NULL, NULL, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
+        *(u32 *)(a1 + 0x4C) = primAddTriStrip(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, NULL, NULL, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
         p++;
         break;
     case 25:
-        *(u32 *)(a1 + 0x4C) = fn_800AC820(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, NULL, NULL, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
+        *(u32 *)(a1 + 0x4C) = primAddTriFan(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, NULL, NULL, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
         p++;
         break;
     case 26:
-        *(u32 *)(a1 + 0x4C) = fn_800ACF38(lbl_801FF5C8, lbl_801FF5CC[0], lbl_801FF5E0, lbl_801FF5D0, lbl_801FF5D1, lbl_801FF5E4);
+        *(u32 *)(a1 + 0x4C) = primAddCircle(lbl_801FF5C8, lbl_801FF5CC[0], lbl_801FF5E0, lbl_801FF5D0, lbl_801FF5D1, lbl_801FF5E4);
         p++;
         break;
     case 27:
-        *(u32 *)(a1 + 0x4C) = fn_800AD040(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, lbl_801FF5E0, lbl_801FF5DC, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
+        *(u32 *)(a1 + 0x4C) = primAddDisc(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, lbl_801FF5E0, lbl_801FF5DC, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
         p++;
         break;
     case 28:
         p = scrGetOperand(a0, a1, &a, p);
         t = a;
-        fn_800AB3B8(t);
+        primFree(t);
         break;
     case 29:
-        fn_800AB404();
+        primClear();
         p++;
         break;
     case 30:
@@ -724,7 +724,7 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
         case 0:
             break;
         case 1:
-            *(u32 *)(a1 + 0x4C) = fn_800AB7C4((PrimVec *)&d[0], (PrimVec *)&d[3], d[6], d[7], d[8], d[9]);
+            *(u32 *)(a1 + 0x4C) = primAddLine((PrimVec *)&d[0], (PrimVec *)&d[3], d[6], d[7], d[8], d[9]);
             break;
         case 2:
             lbl_801FF5D0 = d[0];
@@ -733,7 +733,7 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
             lbl_801FF5CC = d + size + 1;
             lbl_801FF5D1 = *(d + size + lbl_801FF5D0 + 1);
             lbl_801FF5E4 = *(d + size + lbl_801FF5D0 + 2);
-            *(u32 *)(a1 + 0x4C) = fn_800AB8D0(lbl_801FF5C8, lbl_801FF5CC, lbl_801FF5D0, lbl_801FF5D1, lbl_801FF5E4);
+            *(u32 *)(a1 + 0x4C) = primAddLineStrip(lbl_801FF5C8, lbl_801FF5CC, lbl_801FF5D0, lbl_801FF5D1, lbl_801FF5E4);
             lbl_801FF5C8 = NULL;
             lbl_801FF5CC = NULL;
             break;
@@ -761,7 +761,7 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
             lbl_801FF5CC = d + 3;
             memcpy(lbl_801AC888, d + lbl_801FF5D0 + 3, sizeof(lbl_801AC888));
             lbl_801FF5E4 = *(d + lbl_801FF5D0 + 11);
-            *(u32 *)(a1 + 0x4C) = fn_800AC108(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, NULL, NULL, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
+            *(u32 *)(a1 + 0x4C) = primAddTriStrip(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, NULL, NULL, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
             lbl_801FF5C8 = NULL;
             lbl_801FF5CC = NULL;
             break;
@@ -775,12 +775,12 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
             lbl_801FF5CC = d + 3;
             memcpy(lbl_801AC888, d + lbl_801FF5D0 + 3, sizeof(lbl_801AC888));
             lbl_801FF5E4 = *(d + lbl_801FF5D0 + 11);
-            *(u32 *)(a1 + 0x4C) = fn_800AC820(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, NULL, NULL, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
+            *(u32 *)(a1 + 0x4C) = primAddTriFan(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, NULL, NULL, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
             lbl_801FF5C8 = NULL;
             lbl_801FF5CC = NULL;
             break;
         case 6:
-            *(u32 *)(a1 + 0x4C) = fn_800ACF38((PrimVec *)&d[0], d[3], *(f32 *)&d[4], d[5], d[6], d[7]);
+            *(u32 *)(a1 + 0x4C) = primAddCircle((PrimVec *)&d[0], d[3], *(f32 *)&d[4], d[5], d[6], d[7]);
             break;
         case 7:
             lbl_801FF5C0 = d[0];
@@ -793,7 +793,7 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
             memcpy(lbl_801AC888, &d[7], sizeof(lbl_801AC888[0]));
             lbl_801FF5E0 = *(f32 *)&d[9];
             lbl_801FF5DC = *(f32 *)&d[10];
-            *(u32 *)(a1 + 0x4C) = fn_800AD040(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, lbl_801FF5E0, lbl_801FF5DC, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
+            *(u32 *)(a1 + 0x4C) = primAddDisc(lbl_801FF5C8, lbl_801FF5CC, lbl_801AC888, lbl_801FF5E0, lbl_801FF5DC, lbl_801FF5D0, lbl_801FF5C0, lbl_801FF5C4, lbl_801FF5E4);
             break;
         }
         p++;
@@ -802,7 +802,7 @@ u32 *scrOpPrim(void *a0, u8 *a1, u32 *p) {
     return p;
 }
 
-s32 *fn_80089318(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 
 typedef struct A804_Table { u8 pad0[0x148]; s32 unk148[18][18]; } A804_Table;
 
@@ -820,7 +820,7 @@ static inline s32 digitRow(u32 kind) {
 u32 *scrOpMenu2D(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, u32 **, u32 *);
-    extern void fn_800897FC(void *);
+    extern void obj2dUpdate(void *);
     extern void drawInit(s32, s32);
     extern void drawExit(void);
     s32 *a;
@@ -834,7 +834,7 @@ u32 *scrOpMenu2D(void *a0, u8 *a1, u32 *p) {
     case 0:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         t = (s32 *)scriptPtr(a0, *p);
-        r = (s32)fn_80089318(t, (s32)a0, (s32)a, *b);
+        r = (s32)obj2dCreate(t, (s32)a0, (s32)a, *b);
         *a = r;
         *(s32 *)(a1 + 0x4C) = r;
         p++;
@@ -847,7 +847,7 @@ u32 *scrOpMenu2D(void *a0, u8 *a1, u32 *p) {
         t[4] = r;
         t[6] = 0;
         if (*b != 0) {
-            fn_800897FC(t);
+            obj2dUpdate(t);
         }
         p++;
         break;
@@ -1378,7 +1378,7 @@ u32 *scrOpGameMenu(void *a0, u8 *a1, u32 *p) {
         d = (s32 *)scriptPtr(a0, *q);
         for (i = 0; i < 18; i++) {
             for (j = 0; j < 18; j++) {
-                tbl->unk148[i][j] = (s32)fn_80089318(d, (s32)a0, tbl->unk148[i][j], *b);
+                tbl->unk148[i][j] = (s32)obj2dCreate(d, (s32)a0, tbl->unk148[i][j], *b);
             }
         }
         p = q + 1;

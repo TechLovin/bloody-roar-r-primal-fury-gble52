@@ -19,19 +19,19 @@ void optionsInit(Fn8005AB14Obj *arg0);
 extern char lbl_801AA480[];
 extern s32 lbl_801FF580;
 extern s32 moviePlay(s32, s32, s32);
-extern s32 fn_8009E680(s32);
+extern s32 testRun(s32);
 s32 bootRun(s32 arg0);
 s32 titleRun(s32 arg0);
 s32 gameRun(s32 arg0);
-s32 fn_800C5ED8();
-s32 fn_800876F8();
+s32 fxViewRun();
+s32 menuTestRun();
 s32 sndMenuRun();
 s32 movieMenuRun();
-s32 fn_80095BF8(s32 arg0);
-s32 fn_80095E40(u32 arg0);
+s32 viewRun(s32 arg0);
+s32 fightTestRun(u32 arg0);
 s32 sndSystemInit(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 sndFlagsSet(s32 arg0);
-void fn_800AFAA4(s32 arg0);
+void textRomSetFlags(s32 arg0);
 void romFontLoad(s32 arg0);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
@@ -97,7 +97,7 @@ void main(void) {
     replayInit(0, 0);
     sndFlagsSet(0x13);
     romFontLoad(0);
-    fn_800AFAA4(0x100);
+    textRomSetFlags(0x100);
     p = lbl_801AA188;
     p[0] = 0;
     p[0x12] = 0;
@@ -156,34 +156,34 @@ void main(void) {
             case 0:
                 dbgRunGameMenu(0);
                 dbgRunGameMenu(1);
-                fn_80095E40(0);
+                fightTestRun(0);
                 padSetConfig(0);
                 break;
             case 1:
-                fn_8009E680(0);
+                testRun(0);
                 break;
             case 2:
-                fn_800C5ED8(0);
+                fxViewRun(0);
                 break;
             case 4:
-                fn_800876F8(0);
+                menuTestRun(0);
                 break;
             case 6:
                 dbgRunViewerMenu(0);
-                fn_80095BF8(0);
+                viewRun(0);
                 break;
             case 7:
                 dbgRunViewerMenu(1);
-                fn_80095BF8(1);
+                viewRun(1);
                 break;
             case 8:
                 dbgRunViewerMenu(2);
-                fn_80095BF8(3);
+                viewRun(3);
                 break;
             case 9:
                 dbgRunGameMenu(0);
                 dbgRunGameMenu(1);
-                fn_80095E40(0x10);
+                fightTestRun(0x10);
                 padSetConfig(0);
                 break;
             case 10:

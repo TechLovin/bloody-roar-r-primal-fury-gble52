@@ -110,7 +110,7 @@ void GXSetLineWidth(u32, u32);
 typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
 typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 s32 taskSendAll(s32 n);
-s32 fn_800C5ED8();
+s32 fxViewRun();
 typedef struct { u8 pad0[0x98]; f32 f98; f32 f9C; f32 fA0; f32 fA4; f32 fA8; f32 fAC; } S7358B;
 extern u8 lbl_8020000A;
 extern s32 HSD_LObjLoadDesc(void *);
@@ -211,7 +211,7 @@ typedef struct Obj75D4 {
 } Obj75D4;
 void *modelCreate(void *, s32, s32);
 extern void modelFreeTree(u32);
-extern s32 fn_800C8FB4(s32, void *, void *, void *, void *);
+extern s32 fxViewAddControl(s32, void *, void *, void *, void *);
 s32 modelAddChildren(s32 *arg0, s32 arg1);
 s32 *modelGetChild(s32 *arg0, s32 arg1);
 void modelUpdate(EOwner *p);
@@ -236,7 +236,7 @@ extern u8 lbl_8020000A;
 extern u8 lbl_8020000B;
 extern void strcpy(void *, u32 *);
 extern s32 txgLoad(s32, s32);
-extern void fn_800C56D0(f32 *, f32 *);
+extern void mtxFromYDir(f32 *, f32 *);
 extern void GXClearVtxDesc(void);
 extern void GXSetVtxDesc(s32, s32);
 extern void GXSetVtxAttrFmt(s32, s32, s32, s32, u8);
@@ -309,7 +309,7 @@ typedef struct JointViewerText {
     char kinds[4][12];
 } JointViewerText;
 
-void fn_800C5380(f32 *out, f32 x, f32 y) {
+void vecFromPolarDeg(f32 *out, f32 x, f32 y) {
     s32 xi = (s32)(lbl_80201300 * x);
     s32 yi = (s32)(lbl_80201300 * y);
     s32 a = (xi + 2) >> 2;
@@ -320,7 +320,7 @@ void fn_800C5380(f32 *out, f32 x, f32 y) {
     out[2] = s * lbl_801FF46C[b & 0x3FFF];
 }
 
-void fn_800C540C(f32 *out, s32 x, s32 y) {
+void vecFromPolar(f32 *out, s32 x, s32 y) {
     s32 a = (x + 2) >> 2;
     s32 b = (y + 2) >> 2;
     f32 s = lbl_801FF46C[a & 0x3FFF];
@@ -329,7 +329,7 @@ void fn_800C540C(f32 *out, s32 x, s32 y) {
     out[2] = s * lbl_801FF46C[b & 0x3FFF];
 }
 
-void fn_800C546C(f32 *out, s32 x, s32 y) {
+void vecFromPolarX(f32 *out, s32 x, s32 y) {
     s32 a = (x + 2) >> 2;
     f32 s = lbl_801FF46C[a & 0x3FFF];
     s32 b;
@@ -339,7 +339,7 @@ void fn_800C546C(f32 *out, s32 x, s32 y) {
     out[2] = -s * lbl_801FF46C[(b + 0x1000) & 0x3FFF];
 }
 
-void fn_800C54CC(void *arg0, void *arg1, void *arg2, f32 farg0) {
+void vec2Lerp(void *arg0, void *arg1, void *arg2, f32 farg0) {
     extern f32 lbl_80201318;
     f32 temp_f3;
 
@@ -348,7 +348,7 @@ void fn_800C54CC(void *arg0, void *arg1, void *arg2, f32 farg0) {
     M2C_FIELD(arg0, f32 *, 4) = (f32) ((farg0 * M2C_FIELD(arg1, f32 *, 4)) + (temp_f3 * M2C_FIELD(arg2, f32 *, 4)));
 }
 
-void fn_800C5500(f32 *out, f32 *in) {
+void mtxFromYAxis(f32 *out, f32 *in) {
     f32 y[3], x[3], z[3];
     f32 len;
 
@@ -390,7 +390,7 @@ void fn_800C5500(f32 *out, f32 *in) {
     out[10] = z[2];
 }
 
-void fn_800C56D0(f32 *arg0, f32 *arg1) {
+void mtxFromYDir(f32 *arg0, f32 *arg1) {
     extern f32 PSVECMag(void *);
     extern f32 lbl_80201304;
     extern f32 lbl_80201318;
@@ -441,7 +441,7 @@ void fn_800C56D0(f32 *arg0, f32 *arg1) {
     arg0[10] = b.z;
 }
 
-void fn_800C58D4(f32 *arg0, s32 arg1, f32 *arg2) {
+void mtxFromAxisDir(f32 *arg0, s32 arg1, f32 *arg2) {
     extern f32 PSVECMag(void *);
     V3C5500 a, b, c;
     f32 *pa = (f32 *)&a;
@@ -523,7 +523,7 @@ s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2) {
     return (s32)arg1->recs[arg2].p + 0x44;
 }
 
-s32 fn_800C5BC4(void *arg0, F7Src *arg1, s32 arg2) {
+s32 modelGetMappedPart(void *arg0, F7Src *arg1, s32 arg2) {
     s16 *p;
     if (*(u32 *)arg0 & 4) {
         p = *(s16 **)((char *)arg0 + 0x28);
@@ -536,7 +536,7 @@ s32 fn_800C5BC4(void *arg0, F7Src *arg1, s32 arg2) {
     return (s32)arg1->recs[arg2].p;
 }
 
-void fn_800C5C08(EObj *o) {
+void jobjSetupDirtyMtxWalk(EObj *o) {
     s32 pad[2];
     if (o != NULL) {
         if (eobj_check3(o)) {
@@ -545,15 +545,15 @@ void fn_800C5C08(EObj *o) {
     }
 }
 
-void fn_800C5DA4(EOwner *, s32);
-void fn_800C5C74(EOwner *p) {
+void modelAnimJoints(EOwner *, s32);
+void modelSetupMtx(EOwner *p) {
     s32 off, i;
     EObj *o;
     ESlot *s;
-    fn_800C5DA4(p, 0);
+    modelAnimJoints(p, 0);
     if (lbl_801AA1F8[0] == 0 || !(p->flags & 0x08000000)) {
         if (p->flags & 0x20) {
-            HSD_JObjWalkTree(p->f30, fn_800C5C08, 0);
+            HSD_JObjWalkTree(p->f30, jobjSetupDirtyMtxWalk, 0);
         } else if (p->flags & 0x10) {
             i = 0;
             off = 0;
@@ -578,7 +578,7 @@ void fn_800C5C74(EOwner *p) {
     }
 }
 
-void fn_800C5DA4(EOwner *p, s32 arg1) {
+void modelAnimJoints(EOwner *p, s32 arg1) {
     s32 off, i;
     ESlot *s;
     EObj *o;
@@ -610,7 +610,7 @@ void fn_800C5DA4(EOwner *p, s32 arg1) {
     }
 }
 
-s32 fn_800C5ED8() {
+s32 fxViewRun() {
     extern void frameLoopBegin(void);
     extern void frameLoopEnd(void);
     extern void frameWait(void);
@@ -625,10 +625,10 @@ s32 fn_800C5ED8() {
     extern void pauseExit(void);
     extern s32 pauseUpdate(void *);
     extern void assetFreeByFlags(s32, s32);
-    extern void fn_800C6044(void);
-    extern void fn_800C6074(void);
-    extern void fn_800C9A70(void);
-    extern void fn_800C9AA4(void);
+    extern void fxViewInit(void);
+    extern void fxViewFree(void);
+    extern void fxInit(void);
+    extern void fxExit(void);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void HSD_GObj_RunProcs(void);
     u8 *g;
@@ -636,11 +636,11 @@ s32 fn_800C5ED8() {
     s32 *res;
     s32 neg;
 
-    fn_800C9A70();
+    fxInit();
     pauseInit(0);
     frameInit(0);
     frameLoopBegin();
-    fn_800C6044();
+    fxViewInit();
     g = lbl_801A8D78;
     res = (s32 *)(g + 0x4C);
     *res = 0;
@@ -672,31 +672,31 @@ s32 fn_800C5ED8() {
         taskRunLists(5, 0x19);
         frameDraw();
     }
-    fn_800C6074();
+    fxViewFree();
     taskRunAll();
     frameLoopEnd();
     frameExit();
     pauseExit();
-    fn_800C9AA4();
+    fxExit();
     assetFreeByFlags(0xFF, 0x10000);
     return *res;
 }
 
-extern void fn_800C8E70(void);
-extern void fn_800C6144(void);
-extern void fn_800C6B20(void);
-extern void fn_800C6BA4(void);
-extern void fn_800C6E5C(void);
+extern void fxViewControlInit(void);
+extern void fxViewCamCreate(void);
+extern void fxViewLightCreate(void);
+extern void fxViewStageCreate(void);
+extern void fxViewToolsCreate(void);
 extern void fn_8016C370(int);
-void fn_800C6044(void) {
-    fn_800C8E70();
-    fn_800C6144();
-    fn_800C6B20();
-    fn_800C6BA4();
-    fn_800C6E5C();
+void fxViewInit(void) {
+    fxViewControlInit();
+    fxViewCamCreate();
+    fxViewLightCreate();
+    fxViewStageCreate();
+    fxViewToolsCreate();
 }
 
-void fn_800C6074(void) {
+void fxViewFree(void) {
     u8 *p;
     void *q;
     s32 pad[6];
@@ -922,10 +922,10 @@ extern char lbl_801FEE10;
 extern f32 cos(f32);
 extern f32 sin(f32);
 extern f32 lbl_80201304, lbl_80201308, lbl_80201320, lbl_80201324;
-extern void fn_800C631C(u8 *), fn_800C6800(void);
-extern void fn_800C679C(void *);
-extern void fn_800C6AF4(s32);
-void fn_800C6144(void) {
+extern void fxViewCamUpdate(u8 *), fxViewDrawTarget(void);
+extern void fxViewCamGXProc(void *);
+extern void fxViewCamFree(s32);
+void fxViewCamCreate(void) {
     f32 v[3];
     char *o;
     char *p;
@@ -933,11 +933,11 @@ void fn_800C6144(void) {
     o = (char *)GObj_Create(0xC, 0xB, 0);
     r = HSD_CObjLoadDesc((s32)&lbl_801997B0);
     fn_801631CC((s32)o, lbl_8020000B, r);
-    GObj_SetupGXLinkMax(o, fn_800C679C, 0);
+    GObj_SetupGXLinkMax(o, fxViewCamGXProc, 0);
     p = (char *)heapAlloc(lbl_801A8760, 0x2C);
     memset(p, 0, 0x2C);
-    GObj_InitUserData(o, 4, fn_800C6AF4, p);
-    fn_800C8FB4(1, &lbl_801FEE10, o, fn_800C631C, 0);
+    GObj_InitUserData(o, 4, fxViewCamFree, p);
+    fxViewAddControl(1, &lbl_801FEE10, o, fxViewCamUpdate, 0);
     *(int *)(o + 0x24) = 0x40107C00;
     *(int *)(o + 0x20) = 0;
     *(f32 *)(p + 8) = lbl_80201304;
@@ -950,11 +950,11 @@ void fn_800C6144(void) {
     PSVECAdd(p + 0x20, v, p + 0x14);
     HSD_CObjSetEyePosition(r, (f32 *)(p + 0x14));
     HSD_CObjSetInterest(r, (f32 *)(p + 0x20));
-    GObj_SetupGXLink(GObj_Create(0xC, 0xB, 0), fn_800C6800, 0xC, 0);
+    GObj_SetupGXLink(GObj_Create(0xC, 0xB, 0), fxViewDrawTarget, 0xC, 0);
     fn_8016C370(r);
 }
 
-void fn_800C631C(u8 *arg0) {
+void fxViewCamUpdate(u8 *arg0) {
     extern s32 lbl_801FEE18, lbl_801FEE1C, lbl_801FEE20, lbl_801FEE24, lbl_801FEE28, lbl_801FEE2C;
     extern f32 lbl_80201304, lbl_80201308, lbl_80201318, lbl_80201328, lbl_8020132C, lbl_80201330;
     extern f64 lbl_80201338;
@@ -1037,8 +1037,8 @@ void fn_800C631C(u8 *arg0) {
     dbgMoveTo(0x14, 0x24);
 }
 
-void fn_800C679C(void *arg0) {
-    M2C_UNK fn_800C9458(void *);
+void fxViewCamGXProc(void *arg0) {
+    M2C_UNK parDraw(void *);
     M2C_UNK HSD_StateInvalidate(M2C_UNK);
     s32 HSD_CObjSetCurrent(s32);
     M2C_UNK HSD_CObjEndCurrent();
@@ -1051,7 +1051,7 @@ void fn_800C679C(void *arg0) {
     if (HSD_CObjSetCurrent(temp_r31) != 0) {
         fn_8016351C(arg0, 7);
         HSD_CObjEndCurrent();
-        fn_800C9458(arg0);
+        parDraw(arg0);
     }
 }
 
@@ -1062,7 +1062,7 @@ static inline f32 *cobj_get_interest(s32 cobj) {
     return *(f32 **)(cobj + 0x28);
 }
 
-void fn_800C6800(void) {
+void fxViewDrawTarget(void) {
     s32 m[12];
     s32 a[2];
     s32 obj = HSD_CObjGetCurrent();
@@ -1114,7 +1114,7 @@ void fn_800C6800(void) {
     HSD_StateInvalidate(-1);
 }
 
-void fn_800C6AF4(s32 arg0) {
+void fxViewCamFree(s32 arg0) {
     extern char lbl_801A8760[];
     void heapFree(void *, s32);
     heapFree(lbl_801A8760, arg0);
@@ -1128,7 +1128,7 @@ HSD_LObjDesc lbl_80199810 = {
 };
 HSD_LObjDesc lbl_8019982C = {NULL, &lbl_80199810, 0, 0, {40, 40, 40, 255}, NULL, NULL, NULL};
 
-void fn_800C6B20(void) {
+void fxViewLightCreate(void) {
     extern u8 lbl_8020000A;
     void *GObj_Create(s32, s32, s32);
     s32 HSD_LObjLoadDesc(void *);
@@ -1145,20 +1145,20 @@ void fn_800C6B20(void) {
     HSD_LObjSetCurrentAll(n);
 }
 
-void fn_800C6BA4(void) {
-    M2C_UNK fn_800C6BC4();
-    fn_800C6BC4();
+void fxViewStageCreate(void) {
+    M2C_UNK fxViewGridCreate();
+    fxViewGridCreate();
 }
 
-void fn_800C6BC4(void) {
+void fxViewGridCreate(void) {
     void *GObj_Create(s32, s32, s32);
     void GObj_SetupGXLink(void *, void *, s32, s32);
-    void fn_800C6C04();
+    void fxViewGridDraw();
     void *a = GObj_Create(0xE, 0xD, 0);
-    GObj_SetupGXLink(a, fn_800C6C04, 0xB, 0);
+    GObj_SetupGXLink(a, fxViewGridDraw, 0xB, 0);
 }
 
-void fn_800C6C04(void) {
+void fxViewGridDraw(void) {
     M2C_UNK GXSetTevOp(M2C_UNK, M2C_UNK);
     M2C_UNK GXLoadPosMtxImm(f32 (*)[4], M2C_UNK);
     M2C_UNK GXSetCurrentMtx(M2C_UNK);
@@ -1211,38 +1211,38 @@ void fn_800C6C04(void) {
     HSD_StateInvalidate(-1);
 }
 
-void fn_800C6E5C(void) {
-    M2C_UNK fn_800C6E84();
-    M2C_UNK fn_800C8A90();
-    M2C_UNK fn_800C8B94();
-    fn_800C6E84();
-    fn_800C8A90();
-    fn_800C8B94();
+void fxViewToolsCreate(void) {
+    M2C_UNK fxViewFileCreate();
+    M2C_UNK fxViewLoadParticles();
+    M2C_UNK fxViewParticleCreate();
+    fxViewFileCreate();
+    fxViewLoadParticles();
+    fxViewParticleCreate();
 }
 
-void fn_800C6E84(void) {
+void fxViewFileCreate(void) {
     extern char lbl_801A8760[];
     extern char lbl_80199848[];
     extern char lbl_801FEE38;
     void *heapAlloc(void *, s32);
-    void fn_800C8FB4(s32, void *, void *, void *, void *);
+    void fxViewAddControl(s32, void *, void *, void *, void *);
     void strcpy(void *, void *);
     void *memset(void *, s32, u32);
-    s32 fn_800C6F04();
-    void fn_800C732C();
+    s32 fxViewFileUpdate();
+    void fxViewFileFree();
     char *p = heapAlloc(lbl_801A8760, 0x2D0);
-    fn_800C8FB4(0, "EFFECT_VIEW", p, fn_800C6F04, fn_800C732C);
+    fxViewAddControl(0, "EFFECT_VIEW", p, fxViewFileUpdate, fxViewFileFree);
     memset(p, 0, 0x2D0);
     strcpy(p + *(s32 *)(p + 0x240) * 0x18, &lbl_801FEE38);
 }
 
-extern void fn_800C7358(u8 *);
-extern void fn_800C886C(char *);
-extern void fn_800C8A08(char *);
+extern void fxViewModelMenu(u8 *);
+extern void fxViewTxgMenu(char *);
+extern void fxViewParticleMenu(char *);
 char lbl_80199854[3][12] = {"MDL LOAD", "TXG LOAD", "PTCL LOAD"};
-void (*lbl_80199878[3])() = {fn_800C7358, fn_800C886C, fn_800C8A08};
+void (*lbl_80199878[3])() = {fxViewModelMenu, fxViewTxgMenu, fxViewParticleMenu};
 
-s32 fn_800C6F04(FileMenu *menu) {
+s32 fxViewFileUpdate(FileMenu *menu) {
     extern s32 lbl_801FEE3C;
     extern s32 lbl_801FEE40;
     extern char lbl_801FEE44[4];
@@ -1344,13 +1344,13 @@ s32 fn_800C6F04(FileMenu *menu) {
     DVDCloseDir(&dir);
 }
 
-void fn_800C732C(s32 arg0) {
+void fxViewFileFree(s32 arg0) {
     extern char lbl_801A8760[];
     void heapFree(void *, s32);
     heapFree(lbl_801A8760, arg0);
 }
 
-/* fn_800C7358's strings: as literals in the calls they cost its match (99.3%) */
+/* fxViewModelMenu's strings: as literals in the calls they cost its match (99.3%) */
 char lbl_801998AC[] = "MODEL CONTROL: %s \n";
 char lbl_801998C0[] = "  COPY NUM\n";
 char lbl_801998CC[] = "  POSITION\n";
@@ -1359,7 +1359,7 @@ char lbl_801998E8[] = "    Y  LCM(%f)\n";
 char lbl_801998F8[] = "    Z  LCM(%f)\n";
 char lbl_80199908[] = " A:SET  B:BACK \n";
 
-void fn_800C7358(u8 *arg0) {
+void fxViewModelMenu(u8 *arg0) {
     extern u8 lbl_801A8C74[];
     extern u8 lbl_801C62E0[];
     extern u8 lbl_80198EC0[];
@@ -1370,7 +1370,7 @@ void fn_800C7358(u8 *arg0) {
     extern char lbl_801FEE78;
     extern f64 lbl_80201348;
     extern f32 lbl_80201350;
-    extern void fn_800C75D4(void *, s32, void *);
+    extern void fxViewModelCreate(void *, s32, void *);
     S7358B *b = (S7358B *)lbl_801C62E0;
     char *s = (char *)lbl_80198EC0;
     u32 *pad = (u32 *)(lbl_801A8C74 + 0x20);
@@ -1441,16 +1441,16 @@ void fn_800C7358(u8 *arg0) {
         b->fA4 = k * b->f98;
         b->fA8 = k * *p1;
         b->fAC = k * *p2;
-        fn_800C75D4(arg0, lbl_801FEE68, &b->fA4);
+        fxViewModelCreate(arg0, lbl_801FEE68, &b->fA4);
     } else if (*pad & 0x200) {
         *(s32 *)(arg0 + 0x250) = 0;
     }
 }
 
-extern void fn_800C87AC(void *, s32);
-extern void fn_800C77A8();
-extern void fn_800C882C();
-void fn_800C75D4(s32 arg0, s32 arg1, f32 *arg2) {
+extern void fxViewModelDraw(void *, s32);
+extern void fxViewModelUpdate();
+extern void fxViewModelFree();
+void fxViewModelCreate(s32 arg0, s32 arg1, f32 *arg2) {
     extern s32 modelAddChildren(s32 *, s32, s32);
     extern s32 modelAddAnim(void *, s32, s32);
     s32 *h;
@@ -1472,11 +1472,11 @@ void fn_800C75D4(s32 arg0, s32 arg1, f32 *arg2) {
         o->unk2C = GObj_Create(0xE, 0xD, 0);
         c = lbl_80200009;
         fn_801631CC(o->unk2C, c, o->unk30);
-        GObj_SetupGXLink(o->unk2C, fn_800C87AC, 0xB, 0);
+        GObj_SetupGXLink(o->unk2C, fxViewModelDraw, 0xB, 0);
         p = (s32 *)heapAlloc(lbl_801A8760, 0x38);
         memset(p, 0, 0x38);
         p[0] = (s32)o;
-        p[1] = fn_800C8FB4(2, (void *)(arg0 + 0x258), p, fn_800C77A8, fn_800C882C);
+        p[1] = fxViewAddControl(2, (void *)(arg0 + 0x258), p, fxViewModelUpdate, fxViewModelFree);
         o->flags |= 0x40;
         modelAddAnim(o, 0, 0);
         if (o->count != 0) {
@@ -1495,16 +1495,16 @@ void fn_800C75D4(s32 arg0, s32 arg1, f32 *arg2) {
 
 char lbl_8019991C[4][12] = {"trans", "scale", "quaternion", "rotation"};
 
-void fn_800C77A8(JointViewer *arg0) {
+void fxViewModelUpdate(JointViewer *arg0) {
     extern char lbl_80198EC0[];
     extern s32 lbl_801FEE7C;
     extern s32 lbl_801FEE80;
     extern char lbl_801FEE84[4];
     extern f64 pow(f64, f64);
     extern void modelReqAnim(void *, f32);
-    extern void fn_800C81D8(void *, void *, s32 *);
-    extern void fn_800C8034(void *, void *, s32 *);
-    extern void fn_800C9110(s32);
+    extern void fxViewEditAObj(void *, void *, s32 *);
+    extern void fxViewPrintMObj(void *, void *, s32 *);
+    extern void fxViewRemoveControl(s32);
     extern void modelUpdate(void *);
     char *s = lbl_80198EC0;
     u32 *fl = &PAD0.unk20;
@@ -1516,7 +1516,7 @@ void fn_800C77A8(JointViewer *arg0) {
     s32 cursor;
 
     if (*fl & 0x200) {
-        fn_800C9110(arg0->unk4);
+        fxViewRemoveControl(arg0->unk4);
         *fl &= ~0x200;
         return;
     }
@@ -1677,7 +1677,7 @@ void fn_800C77A8(JointViewer *arg0) {
         cnt++;
         if (w[31] != 0) {
             dbgPrintf("-- JOBJ ");
-            fn_800C81D8((void *)w[31], &arg0->cursor, &cnt);
+            fxViewEditAObj((void *)w[31], &arg0->cursor, &cnt);
         }
     }
     w = e->link;
@@ -1696,16 +1696,16 @@ void fn_800C77A8(JointViewer *arg0) {
         cnt++;
         if (w[2] != 0) {
             dbgPrintf("-- DOBJ ");
-            fn_800C8034((void *)w[2], &arg0->cursor, &cnt);
+            fxViewPrintMObj((void *)w[2], &arg0->cursor, &cnt);
         }
         w = (u32 *)w[1];
     }
 }
 
-void fn_800C8034(u32 *p, s32 arg1, s32 *arg2) {
-    extern void fn_800C81D8(void *, s32, s32 *);
-    extern void fn_800C83AC(void *, s32, s32 *);
-    extern void fn_800C84A0(void *, s32, s32 *);
+void fxViewPrintMObj(u32 *p, s32 arg1, s32 *arg2) {
+    extern void fxViewEditAObj(void *, s32, s32 *);
+    extern void fxViewPrintTObj(void *, s32, s32 *);
+    extern void fxViewEditMaterial(void *, s32, s32 *);
     dbgPrintf("-- MOBJ -- \n");
     *arg2 += 1;
     dbgPrintf("  rendermode %x \n", p[1]);
@@ -1724,19 +1724,19 @@ void fn_800C8034(u32 *p, s32 arg1, s32 *arg2) {
     *arg2 += 1;
     if (p[2] != 0) {
         dbgPrintf("-- MOBJ ");
-        fn_800C83AC((void *)p[2], arg1, arg2);
+        fxViewPrintTObj((void *)p[2], arg1, arg2);
     }
     if (p[5] != 0) {
         dbgPrintf("-- MOBJ ");
-        fn_800C81D8((void *)p[5], arg1, arg2);
+        fxViewEditAObj((void *)p[5], arg1, arg2);
     }
     if (p[3] != 0) {
         dbgPrintf("-- MOBJ ");
-        fn_800C84A0((void *)p[3], arg1, arg2);
+        fxViewEditMaterial((void *)p[3], arg1, arg2);
     }
 }
 
-void fn_800C81D8(void *a, s32 arg1, s32 *arg2) {
+void fxViewEditAObj(void *a, s32 arg1, s32 *arg2) {
     extern f32 lbl_80201350;
     extern u8 lbl_801A8C74[];
     extern char lbl_80198EC0[];
@@ -1793,7 +1793,7 @@ void fn_800C81D8(void *a, s32 arg1, s32 *arg2) {
 extern char lbl_80198EC0[];
 /*
  * GUESS: the next three functions are not in the game. The linker dropped them as unused, but
- * their strings are still in .data between those of fn_800C81D8 and fn_800C83AC. Only the
+ * their strings are still in .data between those of fxViewEditAObj and fxViewPrintTObj. Only the
  * strings and their order are known; names, parameters and field offsets are stand-ins.
  */
 void dumpTExpTevDesc(u32 *p, s32 *line) {
@@ -1877,8 +1877,8 @@ void dumpTExp(u32 *p, s32 *line) {
     *line += 1;
 }
 
-extern void fn_800C81D8(void *, s32, s32 *);
-void fn_800C83AC(void *a, s32 arg1, s32 *arg2) {
+extern void fxViewEditAObj(void *, s32, s32 *);
+void fxViewPrintTObj(void *a, s32 arg1, s32 *arg2) {
     u32 *p = a;
     while (p != NULL) {
         dbgPrintf("-- TOBJ -- \n");
@@ -1891,27 +1891,27 @@ void fn_800C83AC(void *a, s32 arg1, s32 *arg2) {
         *arg2 += 1;
         if (p[0x19] != 0) {
             dbgPrintf("-- TOBJ ");
-            fn_800C81D8((void *)p[0x19], arg1, arg2);
+            fxViewEditAObj((void *)p[0x19], arg1, arg2);
         }
         p = (u32 *)p[2];
     }
 }
 
-void fn_800C84A0(u8 *arg0, s32 *arg1, s32 *arg2) {
+void fxViewEditMaterial(u8 *arg0, s32 *arg1, s32 *arg2) {
     extern f32 lbl_80201350;
     extern f32 lbl_80201354;
     extern u8 lbl_801A8C74[];
-    extern void fn_800C8668(void *);
+    extern void fxViewEditColor(void *);
     char *s = lbl_80198EC0;
     switch (*arg1 - *arg2) {
     case 1:
-        fn_800C8668(arg0);
+        fxViewEditColor(arg0);
         break;
     case 2:
-        fn_800C8668(arg0 + 4);
+        fxViewEditColor(arg0 + 4);
         break;
     case 3:
-        fn_800C8668(arg0 + 8);
+        fxViewEditColor(arg0 + 8);
         break;
     case 4:
         if (*(u32 *)(lbl_801A8C74 + 0x20) & 2) {
@@ -1944,7 +1944,7 @@ void fn_800C84A0(u8 *arg0, s32 *arg1, s32 *arg2) {
     *arg2 += 1;
 }
 
-void fn_800C8668(u8 *arg0) {
+void fxViewEditColor(u8 *arg0) {
     extern f32 lbl_8020139C;
     extern f32 lbl_802013A0;
     f32 *p;
@@ -1985,7 +1985,7 @@ void fn_800C8668(u8 *arg0) {
     }
 }
 
-void fn_800C87AC(void *arg0, s32 arg1) {
+void fxViewModelDraw(void *arg0, s32 arg1) {
     M2C_UNK GXSetBlendMode(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK GXSetZMode(M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK HSD_StateInvalidate(M2C_UNK);
@@ -2000,7 +2000,7 @@ void fn_800C87AC(void *arg0, s32 arg1) {
     HSD_StateInvalidate(-1);
 }
 
-extern s32 fn_800C8FB4(s32, void *, void *, void *, void *);
+extern s32 fxViewAddControl(s32, void *, void *, void *, void *);
 extern char lbl_8019A04C[];
 extern char lbl_8019A060[];
 extern char lbl_8019A078[];
@@ -2008,13 +2008,13 @@ extern char lbl_80199908[];
 extern char lbl_801FEE6C[4];
 extern void fn_800C89D4(void);
 extern void fn_800C89D8(void);
-extern void fn_800C89DC(s32);
-void fn_800C882C(s32 *arg0) {
+extern void fxViewTxgFree(s32);
+void fxViewModelFree(s32 *arg0) {
     modelFreeTree(*arg0);
     heapFree(lbl_801A8760, (s32)arg0);
 }
 
-void fn_800C886C(char *arg0) {
+void fxViewTxgMenu(char *arg0) {
     dbgMoveTo(0x28, 0x24);
     dbgPrintf("TXG CONTROL: %s \n", arg0 + 0x258);
     dbgPrintf(lbl_801FEE6C);
@@ -2022,13 +2022,13 @@ void fn_800C886C(char *arg0) {
     dbgPrintf(lbl_80199908);
     if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x100) {
         *(s32 *)(arg0 + 0x250) = 0;
-        fn_800C8914(arg0);
+        fxViewTxgCreate(arg0);
     } else if (*(u32 *)(lbl_801A8C74 + 0x20) & 0x200) {
         *(s32 *)(arg0 + 0x250) = 0;
     }
 }
 
-int fn_800C8914(char *arg0) {
+int fxViewTxgCreate(char *arg0) {
     s32 r;
     s32 *p;
     r = txgLoad((s32)(arg0 + 0x258), 0);
@@ -2038,7 +2038,7 @@ int fn_800C8914(char *arg0) {
         p[0] = r;
         p[1] = GObj_Create(0xA, 0xE, 0);
         GObj_SetupGXLink(p[1], fn_800C89D8, 0xC, 0);
-        p[2] = fn_800C8FB4(2, arg0 + 0x258, p, fn_800C89D4, fn_800C89DC);
+        p[2] = fxViewAddControl(2, arg0 + 0x258, p, fn_800C89D4, fxViewTxgFree);
     }
 }
 
@@ -2050,13 +2050,13 @@ void fn_800C89D8(void) {
 
 }
 
-void fn_800C89DC(s32 arg0) {
+void fxViewTxgFree(s32 arg0) {
     extern char lbl_801A8760[];
     void heapFree(void *, s32);
     heapFree(lbl_801A8760, arg0);
 }
 
-void fn_800C8A08(char *arg0) {
+void fxViewParticleMenu(char *arg0) {
     dbgMoveTo(0x1E, 0x24);
     dbgPrintf("PARTICLE CONTROL:%s \n", arg0 + 0x258);
     dbgPrintf("   A:SET / B:BACK \n");
@@ -2082,7 +2082,7 @@ static inline s32 *getParticleBank(char *name) {
 }
 
 extern void psInitDataBank(u16, void *, s32, s32, s32);
-void fn_800C8A90(void) {
+void fxViewLoadParticles(void) {
     s32 *v;
     s32 i;
 
@@ -2098,22 +2098,22 @@ void fn_800C8A90(void) {
     }
 }
 
-void fn_800C8B94(void) {
-    extern char fn_800C8E1C[], fn_800C8C20[], fn_800C8E44[], lbl_8019A70C[], lbl_801A8760[];
+void fxViewParticleCreate(void) {
+    extern char fxViewParticleDraw[], fxViewParticleUpdate[], fxViewParticleFree[], lbl_8019A70C[], lbl_801A8760[];
     void *heapAlloc(void *, s32);
-    void fn_800C8FB4(s32, void *, void *, void *, void *);
+    void fxViewAddControl(s32, void *, void *, void *, void *);
     void GObj_SetupGXLink(s32, void *, s32, s32);
     void *p;
     s32 h = GObj_Create(0x13, 0x10, 0);
-    GObj_SetupGXLink(h, fn_800C8E1C, 0xD, 0);
+    GObj_SetupGXLink(h, fxViewParticleDraw, 0xD, 0);
     p = heapAlloc(lbl_801A8760, 0x18);
     memset(p, 0, 0x18);
-    fn_800C8FB4(0, lbl_8019A70C, p, fn_800C8C20, fn_800C8E44);
+    fxViewAddControl(0, lbl_8019A70C, p, fxViewParticleUpdate, fxViewParticleFree);
 }
 
 extern void fn_80165BC8(s32, s32, s32);
 extern char lbl_801FEE84[4];
-void fn_800C8C20(s32 *arg0) {
+void fxViewParticleUpdate(s32 *arg0) {
     extern u8 lbl_801A8C74[];
     s32 *p;
     u32 *flags = (u32 *)(lbl_801A8C74 + 0x20);
@@ -2174,19 +2174,19 @@ void fn_800C8C20(s32 *arg0) {
     }
 }
 
-void fn_800C8E1C(void) {
+void fxViewParticleDraw(void) {
     M2C_UNK psDispParticles(M2C_UNK);
     psDispParticles(0xFFFF);
 }
 
-void fn_800C8E44(s32 arg0) {
+void fxViewParticleFree(s32 arg0) {
     extern char lbl_801A8760[];
     void heapFree(void *, s32);
     heapFree(lbl_801A8760, arg0);
 }
 
-void fn_800C8E70(void) {
-    extern char fn_800C91A4[], fn_800C8F24[], lbl_801A8760[];
+void fxViewControlInit(void) {
+    extern char fxViewControlUpdate[], fxViewControlFree[], lbl_801A8760[];
     extern s32 lbl_801FF820;
     s32 poolCreate(s32, s32);
     void HSD_GObj_SetupProc(s32, void *, s32);
@@ -2196,9 +2196,9 @@ void fn_800C8E70(void) {
     s32 *p;
     lbl_801FF820 = poolCreate(0x20, 0x44);
     h = GObj_Create(0xB, 0xA, 0);
-    HSD_GObj_SetupProc(h, fn_800C91A4, 0);
+    HSD_GObj_SetupProc(h, fxViewControlUpdate, 0);
     p = heapAlloc(lbl_801A8760, 0x18);
-    GObj_InitUserData(h, 5, fn_800C8F24, p);
+    GObj_InitUserData(h, 5, fxViewControlFree, p);
     p[0] = 0x80;
     p[1] = 1;
     p[2] = (s32)(p + 1);
@@ -2207,7 +2207,7 @@ void fn_800C8E70(void) {
     p[4] = 0;
 }
 
-void fn_800C8F24(char *arg0) {
+void fxViewControlFree(char *arg0) {
     extern char lbl_801A8760[];
     extern s32 lbl_801FF820;
     char *n = *(char **)(arg0 + 0xC);
@@ -2239,7 +2239,7 @@ static inline void linkItem(s32 *list, char *item) {
     list[4]++;
 }
 
-s32 fn_800C8FB4(s32 arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
+s32 fxViewAddControl(s32 arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
     extern s32 **lbl_801FF820;
     extern char lbl_801FEE88;
     extern char *fn_80163148(s32, s32);
@@ -2314,11 +2314,11 @@ static inline s32 removeItem(char *item) {
     return 1;
 }
 
-void fn_800C9110(char *arg0) {
+void fxViewRemoveControl(char *arg0) {
     removeItem(arg0);
 }
 
-void fn_800C91A4(C91List *l) {
+void fxViewControlUpdate(C91List *l) {
     C91Node *n;
     C91Item *it;
     s32 i;

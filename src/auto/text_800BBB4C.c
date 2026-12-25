@@ -1,7 +1,7 @@
 /* 0x800BBB4C-0x800BD7EC. Original file name unknown; boundaries from constant pools. */
 #include "common.h"
 
-static inline s32 fn_800BBC24_a(void) {
+static inline s32 hostCheck_a(void) {
     extern s32 lbl_801FF7AC;
     extern s32 FIOQuery();
     if (lbl_801FF7AC == 0) {
@@ -13,11 +13,11 @@ static inline s32 fn_800BBC24_a(void) {
     return 0;
 }
 
-static inline s32 fn_800BBC24_b(s32 v) {
-    extern void fn_800BBB58(s32);
+static inline s32 hostCheck_b(s32 v) {
+    extern void hostPushEvent(s32);
     if (v != 0) {
         if (v != 1) {
-            fn_800BBB58(1);
+            hostPushEvent(1);
         }
         return 1;
     }
@@ -57,17 +57,17 @@ extern void heapFree(void *, s32);
 extern u32 OSGetTick();
 extern void strcpy(void *, u32 *);
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-extern void fn_800BD6EC(void);
+extern void fileSelectFree(void);
 void textPutSprite(u16 arg0, s16 arg1, s16 arg2, u32 arg3, s16 arg4, s16 arg5, u32 arg6);
-u8 fn_800B3764(void);
+u8 testFrameWait(void);
 extern s32 lbl_801B1DE0[];
-s32 fn_800BBB4C(s32 arg0) {
+s32 hostEnumCallback(s32 arg0) {
     extern s32 lbl_801FF798;
     lbl_801FF798 = arg0;
     return 0;
 }
 
-void fn_800BBB58(s32 arg0) {
+void hostPushEvent(s32 arg0) {
     extern s32 lbl_801B1DE0[];
     extern s32 lbl_801FF7A0;
     extern s32 lbl_801FF7A4;
@@ -88,25 +88,25 @@ void fn_800BBB58(s32 arg0) {
     }
 }
 
-void fn_800BBBF8(void) {
-    M2C_UNK fn_800BBC24(M2C_UNK);
-    M2C_UNK fn_800BBC94(M2C_UNK);
-    fn_800BBC94(-1);
-    fn_800BBC24(0);
+void hostInit(void) {
+    M2C_UNK hostCheck(M2C_UNK);
+    M2C_UNK hostOpen(M2C_UNK);
+    hostOpen(-1);
+    hostCheck(0);
 }
 
-void fn_800BBC24(void) {
-    if (fn_800BBC24_b(fn_800BBC24_a()) != 0) {
+void hostCheck(void) {
+    if (hostCheck_b(hostCheck_a()) != 0) {
         return;
     }
 }
 
-s32 fn_800BBC94(s32 arg0) {
+s32 hostOpen(s32 arg0) {
     extern s32 MCCInit(s32, s32, void *);
     extern void MCCEnumDevices(void *);
     extern void MCCGetLastError(void);
-    extern s32 fn_800BBB4C(s32);
-    extern s32 fn_800BBB58(s32);
+    extern s32 hostEnumCallback(s32);
+    extern s32 hostPushEvent(s32);
     extern s32 lbl_801FF798;
     extern s32 lbl_801FF79C;
     extern s32 lbl_801FF7A0;
@@ -121,7 +121,7 @@ s32 fn_800BBC94(s32 arg0) {
     var_r3 = arg0;
     if (var_r3 < 0) {
         lbl_801FF798 = -1;
-        MCCEnumDevices(&fn_800BBB4C);
+        MCCEnumDevices(&hostEnumCallback);
         var_r3 = lbl_801FF798;
         if (var_r3 < 0) {
             var_r3 = 0;
@@ -133,7 +133,7 @@ s32 fn_800BBC94(s32 arg0) {
     lbl_801FF7A8 = 0;
     lbl_801FF7A0 = 0;
     lbl_801FF7A4 = 0;
-    if (MCCInit(lbl_801FF79C, 0, &fn_800BBB58) == 0) {
+    if (MCCInit(lbl_801FF79C, 0, &hostPushEvent) == 0) {
         MCCGetLastError();
         return 0;
     }
@@ -141,7 +141,7 @@ s32 fn_800BBC94(s32 arg0) {
     return 1;
 }
 
-void fn_800BBD34(void) {
+void hostExit(void) {
     extern s32 lbl_801FF790;
     extern s32 lbl_801FF7A0;
     extern s32 lbl_801FF7A4;
@@ -158,7 +158,7 @@ void fn_800BBD34(void) {
     lbl_801FF7B0 = 0;
 }
 
-s32 fn_800BBD78(void) {
+s32 hostUpdate(void) {
     s32 MCCInit(s32, M2C_UNK, void (*)(s32));
     M2C_UNK MCCExit();
     M2C_UNK MCCGetLastError();
@@ -194,7 +194,7 @@ s32 fn_800BBD78(void) {
                 FIOExit();
                 MCCExit();
                 lbl_801FF7B0 = 0;
-                if (MCCInit(lbl_801FF79C, 0, fn_800BBB58) == 0) {
+                if (MCCInit(lbl_801FF79C, 0, hostPushEvent) == 0) {
                     MCCGetLastError();
                     return 0;
                 }
@@ -221,13 +221,13 @@ s32 fn_800BBD78(void) {
     return 1;
 }
 
-s32 fn_800BBF08(char *arg0, void **arg1, u32 *arg2) {
+s32 hostLoadFile(char *arg0, void **arg1, u32 *arg2) {
     extern s32 lbl_801FF7AC;
     extern char lbl_801A8760[];
     extern u32 OSGetTick();
     extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, s32);
-    extern void fn_800BBB58(s32);
+    extern void hostPushEvent(s32);
     extern s32 FIOQuery();
     extern s32 FIOFopen(char *, s32);
     extern void FIOFclose(s32);
@@ -246,7 +246,7 @@ s32 fn_800BBF08(char *arg0, void **arg1, u32 *arg2) {
     }
     if (start != 0) {
         if (start != 1) {
-            fn_800BBB58(1);
+            hostPushEvent(1);
         }
         bad = 1;
     } else {
@@ -289,18 +289,18 @@ s32 fn_800BBF08(char *arg0, void **arg1, u32 *arg2) {
     return 0;
 }
 
-s32 fn_800BC0C0(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
+s32 hostSaveFile(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
     extern s32 lbl_801FED68;
     extern s32 lbl_801FF7AC;
     extern s32 FIOQuery();
-    extern void fn_800BBB58(s32);
+    extern void hostPushEvent(s32);
     extern s32 FIOFopen(u8 *, s32);
     extern void FIOFclose(s32);
     extern u32 FIOFwrite(s32, s32, u32);
     extern u32 FIOGetAsyncBufferSize();
     extern s32 FIOFwriteAsync(s32, s32, u32);
     extern s32 FIOCheckAsyncDone(u32 *);
-    extern void fn_800BBD78();
+    extern void hostUpdate();
     u32 sp18;
     u32 i;
     s32 v, r;
@@ -314,7 +314,7 @@ s32 fn_800BC0C0(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
     }
     if (v != 0) {
         if (v != 1) {
-            fn_800BBB58(1);
+            hostPushEvent(1);
         }
         r = 1;
     } else {
@@ -353,7 +353,7 @@ s32 fn_800BC0C0(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
         }
         if (FIOFwriteAsync(lbl_801FED68, arg1, arg2) == 1) {
             for (i = 0; FIOCheckAsyncDone(&sp18) == 0; ) {
-                fn_800BBD78();
+                hostUpdate();
                 i++;
                 if (i > 0x10000000) break;
             }
@@ -378,14 +378,14 @@ s32 fn_800BC0C0(u8 *arg0, s32 arg1, u32 arg2, s32 arg3) {
     return 0;
 }
 
-s32 fn_800BC2DC(char *arg0, s32 arg1, s32 arg2) {
+s32 hostSelectFile(char *arg0, s32 arg1, s32 arg2) {
     extern BcNode *lbl_801FF790;
     extern char lbl_801FED6C, lbl_801FED70, lbl_801FED74, lbl_801FED78, lbl_801FED7C;
     extern char lbl_80197A40[], lbl_80197A5C[];
-    extern BcNode *fn_800BC648(char *, s32, s32);
-    extern void fn_800B3764(void);
-    extern void fn_800BCBA0(BcNode *);
-    extern void fn_800BCB94(void);
+    extern BcNode *hostReadDir(char *, s32, s32);
+    extern void testFrameWait(void);
+    extern void hostFreeDir(BcNode *);
+    extern void hostForgetDir(void);
     extern char *strrchr(char *, s32);
     extern s32 strcmp(const char *, const char *);
     extern void strcat(char *, const char *);
@@ -402,13 +402,13 @@ s32 fn_800BC2DC(char *arg0, s32 arg1, s32 arg2) {
     char *c;
     char buf[0x100];
     if (lbl_801FF790 == NULL && !(arg2 & 1)) {
-        lbl_801FF790 = fn_800BC648(&lbl_801FED6C, arg1, 0);
+        lbl_801FF790 = hostReadDir(&lbl_801FED6C, arg1, 0);
     }
     node = lbl_801FF790;
     y = 0x1C;
     while (lbl_801FF790 != NULL) {
         frameDraw();
-        fn_800B3764();
+        testFrameWait();
         padUpdate();
         entries = (BcEntry *)node->entries;
         textPutSprite(0, 0, 0, 0x80, 0x280, 0x1E0, 0);
@@ -469,8 +469,8 @@ s32 fn_800BC2DC(char *arg0, s32 arg1, s32 arg2) {
                 strcpy(arg0, node->name);
                 strcat(arg0, entries[node->sel].name);
                 if (!(arg2 & 0x10)) {
-                    fn_800BCBA0(lbl_801FF790);
-                    fn_800BCB94();
+                    hostFreeDir(lbl_801FF790);
+                    hostForgetDir();
                 }
                 return 1;
             }
@@ -482,7 +482,7 @@ s32 fn_800BC2DC(char *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
+BcNode *hostReadDir(char *arg0, char *arg1, s32 arg2) {
     typedef struct { u32 flags; char pad4[0x20]; char name[0x100]; } Ent;
     extern char lbl_801A8760[];
     extern char lbl_801FED74, lbl_801FED78, lbl_801FED7C, lbl_801FED80;
@@ -503,7 +503,7 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
     char *dot;
     s32 i;
 
-    if (fn_800BBC24_b(fn_800BBC24_a()) != 0) {
+    if (hostCheck_b(hostCheck_a()) != 0) {
         return NULL;
     }
     if (arg2 == 0) {
@@ -557,7 +557,7 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
                     strcpy(path, arg0);
                     strcat(path, ents->name);
                     strcat(path, &lbl_801FED7C);
-                    child = fn_800BC648(path, arg1, 1);
+                    child = hostReadDir(path, arg1, 1);
                     lbl_801FF7BC->next = child;
                     lbl_801FF7BC = child;
                 }
@@ -576,12 +576,12 @@ BcNode *fn_800BC648(char *arg0, char *arg1, s32 arg2) {
     return node;
 }
 
-void fn_800BCB94(void) {
+void hostForgetDir(void) {
     extern s32 lbl_801FF790;
     lbl_801FF790 = 0;
 }
 
-void fn_800BCBA0(FNode *arg0) {
+void hostFreeDir(FNode *arg0) {
     extern char lbl_801A8760[];
     extern void heapFree(void *, void *);
     extern u32 lbl_801FF794;
@@ -600,16 +600,16 @@ void fn_800BCBA0(FNode *arg0) {
     }
 }
 
-s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
+s32 dvdSelectFile(char *out, s32 unused, u32 flags) {
     extern void frameDraw(void);
     extern void dbgSetY(s32);
     extern void dbgSetPos(s32, s32, s32);
     extern void padUpdate(void);
     extern void textPutSprite(s32, s32, s32, s32, s32, s32, s32);
-    extern void fn_800B3764(void);
-    extern MenuNode *fn_800BCFA0(const char *, s32, s32);
-    extern void fn_800BD64C(void);
-    extern void fn_800BD658(MenuNode *);
+    extern void testFrameWait(void);
+    extern MenuNode *dvdReadDir(const char *, s32, s32);
+    extern void dvdForgetDir(void);
+    extern void dvdFreeDir(MenuNode *);
     extern char *strrchr(char *, s32);
     extern s32 strcmp(const char *, const char *);
     extern char lbl_80197A78[];
@@ -634,13 +634,13 @@ s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
     char buf[0x100];
 
     if (lbl_801FF788 == NULL && !(flags & 1)) {
-        lbl_801FF788 = fn_800BCFA0(lbl_801FED6C, unused, 0);
+        lbl_801FF788 = dvdReadDir(lbl_801FED6C, unused, 0);
     }
     node = lbl_801FF788;
     y = 0x1c;
     while (lbl_801FF788 != NULL) {
         frameDraw();
-        fn_800B3764();
+        testFrameWait();
         padUpdate();
         entries = (MenuEntry *)node->entries;
         textPutSprite(0, 0, 0, 0x80, 0x280, 0x1e0, 0);
@@ -701,8 +701,8 @@ s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
                 strcpy(out, (u32 *)node->path);
                 strcat(out, entries[node->sel].name);
                 if (!(flags & 0x10)) {
-                    fn_800BD658(lbl_801FF788);
-                    fn_800BD64C();
+                    dvdFreeDir(lbl_801FF788);
+                    dvdForgetDir();
                 }
                 return 1;
             }
@@ -714,7 +714,7 @@ s32 fn_800BCC34(char *out, s32 unused, u32 flags) {
     return 0;
 }
 
-MenuNode *fn_800BCFA0(char *arg0, char *arg1, s32 arg2) {
+MenuNode *dvdReadDir(char *arg0, char *arg1, s32 arg2) {
     typedef struct { s32 a; s32 b; char name[0x24]; } Ent;
     typedef struct { char d[0x2c]; } Raw;
     typedef struct { s32 a; s32 b; char *name; } Dirent;
@@ -791,7 +791,7 @@ MenuNode *fn_800BCFA0(char *arg0, char *arg1, s32 arg2) {
                         strcpy(sp18, arg0);
                         strcat(sp18, ents->name);
                         strcat(sp18, &lbl_801FED7C);
-                        t = fn_800BCFA0(sp18, arg1, 1);
+                        t = dvdReadDir(sp18, arg1, 1);
                         lbl_801FF7C0->next = t;
                         lbl_801FF7C0 = t;
                     }
@@ -811,12 +811,12 @@ MenuNode *fn_800BCFA0(char *arg0, char *arg1, s32 arg2) {
     return r30;
 }
 
-void fn_800BD64C(void) {
+void dvdForgetDir(void) {
     extern s32 lbl_801FF788;
     lbl_801FF788 = 0;
 }
 
-void fn_800BD658(FNode *arg0) {
+void dvdFreeDir(FNode *arg0) {
     extern char lbl_801A8760[];
     extern void heapFree(void *, void *);
     extern u32 lbl_801FF78C;
@@ -835,7 +835,7 @@ void fn_800BD658(FNode *arg0) {
     }
 }
 
-void fn_800BD6EC(void) {
+void fileSelectFree(void) {
     extern char lbl_801A8760[];
     extern void heapFree(void *, void *);
     extern FNode *lbl_801FF788;

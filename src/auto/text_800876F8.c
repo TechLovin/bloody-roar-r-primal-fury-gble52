@@ -3,7 +3,7 @@
 
 extern u32 HSD_Rand();
 s32 taskSendAll(s32 n);
-s32 fn_800876F8();
+s32 menuTestRun();
 extern s32 txgLoad(s32, s32);
 extern u32 lbl_801A8C34[];
 extern s32 aramFileSetCacheFlags(s32);
@@ -48,14 +48,14 @@ s32 howToLoad(void);
 void *padConfigCreate(s32 arg0);
 void rankViewCreate(s32 arg0);
 extern s32 txgLoad(s32, s32);
-s32 fn_800876F8() {
+s32 menuTestRun() {
     extern void assetReport(s32);
     extern void fn_800C9A68(void);
     extern void pauseInit(s32);
     extern void frameInit(s32);
     extern void frameLoopBegin(void);
     extern void drawInit(s32, s32);
-    extern void fn_80087888(s32);
+    extern void menuTestOpen(s32);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void padUpdate(void);
     extern s32 pauseUpdate(void *);
@@ -70,7 +70,7 @@ s32 fn_800876F8() {
     extern void pauseExit(void);
     extern void drawExit(void);
     extern void fn_800C9A6C(void);
-    extern void fn_800879F8(s32);
+    extern void menuTestClose(s32);
     extern void modelFreeAll(void);
     extern void assetFreeByFlags(s32, s32);
     u8 *g;
@@ -88,7 +88,7 @@ s32 fn_800876F8() {
     res = (s32 *)(g + 0x4C);
     *res = 0;
     *(s32 *)(g + 0x50) = 0;
-    fn_80087888(9);
+    menuTestOpen(9);
     cnt = (s32 *)(g + 0x3C);
     while (*res >= 0) {
         *cnt = HSD_PadGetRawQueueCount();
@@ -122,7 +122,7 @@ s32 fn_800876F8() {
     pauseExit();
     drawExit();
     fn_800C9A6C();
-    fn_800879F8(9);
+    menuTestClose(9);
     modelFreeAll();
     assetFreeByFlags(0xFF, 0x10000);
     return *res;
@@ -130,15 +130,15 @@ s32 fn_800876F8() {
 
 extern u8 lbl_801874A8[];
 extern u8 lbl_801AC8F0[];
-void fn_80087A28(void);
-void fn_8008B190(void);
+void drawTestCreate(void);
+void versusTestInit(void);
 void rankViewCreate(s32);
 s32 howToLoad(void);
-s32 fn_800885B4(void);
-s32 fn_80088750(s32);
+s32 sndTestCreate(void);
+s32 messageTestCreate(s32);
 s32 howToLoad();
-s32 fn_800885B4();
-void fn_80087888(u32 arg0) {
+s32 sndTestCreate();
+void menuTestOpen(u32 arg0) {
     u8 *b = lbl_801874A8;
     s32 h;
     switch (arg0) {
@@ -146,10 +146,10 @@ void fn_80087888(u32 arg0) {
         memset(lbl_801AC8F0, 0, 0x12);
         break;
     case 1:
-        fn_80087A28();
+        drawTestCreate();
         break;
     case 2:
-        fn_8008B190();
+        versusTestInit();
         break;
     case 3:
         selectCreate(0);
@@ -173,39 +173,39 @@ void fn_80087888(u32 arg0) {
         padConfigCreate(0);
         break;
     case 8:
-        fn_800885B4(0);
+        sndTestCreate(0);
         break;
     case 9:
         if (lbl_801A8C34[9] & 0x400) {
-            fn_80088750(1);
+            messageTestCreate(1);
         } else if (lbl_801A8C34[9] & 0x800) {
-            fn_80088750(0);
+            messageTestCreate(0);
         } else {
-            fn_80088750(0);
+            messageTestCreate(0);
         }
         break;
     }
 }
 
-void fn_8008B204(void);
-void fn_800879F8(s32 arg0) {
+void versusTestExit(void);
+void menuTestClose(s32 arg0) {
     switch (arg0) {
     case 0:
     case 1:
         break;
     case 2:
-        fn_8008B204();
+        versusTestExit();
         break;
     }
 }
 
-void fn_80087A28(void) {
-    extern char fn_80087A98[];
+void drawTestCreate(void) {
+    extern char drawTestTask[];
     extern char lbl_80187508[];
     s32 *temp_r3;
 
     texIdSet(txgLoad((s32)lbl_80187508, 0x800), 0x69);
-    temp_r3 = taskCreate(6, fn_80087A98, 8);
+    temp_r3 = taskCreate(6, drawTestTask, 8);
     if (temp_r3 != NULL) {
         memset(temp_r3, 0, 8);
         *temp_r3 = 0;
@@ -230,18 +230,18 @@ extern void spriteCurSetPos(s16, s16);
 extern void spriteCurSetColor(s32);
 extern void spriteCurFlagsOr(s32);
 extern void spriteCurClear(void);
-extern void fn_800AB7C4(f32 *, f32 *, s32, s32, s8, s32);
-extern void fn_800AB8D0(f32 *, u32 *, u16, u8, u16);
+extern void primAddLine(f32 *, f32 *, s32, s32, s8, s32);
+extern void primAddLineStrip(f32 *, u32 *, u16, u8, u16);
 extern void primAddSprite(u16, f32 *, f32 *, s32, u32, s32, f32 *, u16, f32);
-extern void fn_800AC108(void *, void *, void *, void *, void *, u16, u32, s32, u16);
-extern void fn_800AC820(void *, void *, void *, void *, void *, u16, u32, s32, u16);
+extern void primAddTriStrip(void *, void *, void *, void *, void *, u16, u32, s32, u16);
+extern void primAddTriFan(void *, void *, void *, void *, void *, u16, u32, s32, u16);
 extern void PSMTXRotRad(f32 (*)[4], char, f32);
-extern void fn_800AF0DC(s32, void *, f32 *, f32 *, u32, u32);
-extern void fn_800AEDB8(void *, void *, f32);
-extern void fn_800ACF38(f32 *, s32, s8, s8, s16, f32);
-extern void fn_800AEFC4(void *, f32 *, s32, f32);
-extern void fn_800AF63C(s32, f32 *, s32, f32);
-extern void fn_800AD040(f32 *, u32 *, f32 *, f32, f32, u8, u32, s32, u16);
+extern void dbgDrawBox(s32, void *, f32 *, f32 *, u32, u32);
+extern void dbgDrawAxes(void *, void *, f32);
+extern void primAddCircle(f32 *, s32, s8, s8, s16, f32);
+extern void dbgDrawCross(void *, f32 *, s32, f32);
+extern void dbgDrawCircle(s32, f32 *, s32, f32);
+extern void primAddDisc(f32 *, u32 *, f32 *, f32, f32, u8, u32, s32, u16);
 extern void spriteCurSetSize(s16, s16);
 extern void spriteCurSetAlpha(u8);
 extern void textPutCamViewport(s16, s16, s16, s16);
@@ -249,12 +249,12 @@ extern void textPutFontDef(u32, u32, u32, u32);
 extern void textPutScissor(s16, s16, s16, s16);
 extern void textPutPushPos(s16, s16);
 extern void textPutPopPos(void);
-extern void fn_800AADC8(s16);
-extern void fn_800AB298(s32, s32, u32, s32);
-extern void fn_800AB388(void);
+extern void spriteListBeginCentered(s16);
+extern void spriteListCreate(s32, s32, u32, s32);
+extern void spriteListEnd(void);
 extern void spriteCurSetTexFlags(s8);
 extern void textPutSprite(u16, s16, s16, u32, s16, s16, u32);
-s32 fn_80087A98(s32 *arg0, u32 arg1) {
+s32 drawTestTask(s32 *arg0, u32 arg1) {
     extern char lbl_80187508[];
     char *str = lbl_80187508;
     if (arg1 != 0) {
@@ -342,7 +342,7 @@ s32 fn_80087A98(s32 *arg0, u32 arg1) {
         {
             f32 from[3] = {64.0f, 0.0f, 0.0f};
             f32 to[3] = {0.0f, 64.0f, 0.0f};
-            fn_800AB7C4(from, to, 0xFF0000FF, 0x0000FFFF, 6, 0);
+            primAddLine(from, to, 0xFF0000FF, 0x0000FFFF, 6, 0);
         }
         {
             f32 verts[5][3] = {
@@ -350,7 +350,7 @@ s32 fn_80087A98(s32 *arg0, u32 arg1) {
                 {-32.0f, 16.0f, 0.0f}, {0.0f, 16.0f, 32.0f},
             };
             u32 colors[5] = {0xFF000040, 0x0000FFFF, 0xFF000040, 0x0000FFFF, 0xFF000040};
-            fn_800AB8D0(verts[0], colors, 5, 6, 0x200);
+            primAddLineStrip(verts[0], colors, 5, 6, 0x200);
         }
         {
             f32 pos[3] = {0.0f, 16.0f, 0.0f};
@@ -383,7 +383,7 @@ s32 fn_80087A98(s32 *arg0, u32 arg1) {
                 {16.0f, 16.0f, 32.0f}, {0.0f, 0.0f, 32.0f}, {0.0f, 32.0f, 32.0f}, {-16.0f, 16.0f, 32.0f},
             };
             u32 colors[4] = {0xFFFFFF40, 0xFFFFFFFF, 0xFFFFFF40, 0xFFFFFFFF};
-            fn_800AC108(verts, colors, NULL, NULL, NULL, 4, 0, 0x10400, 0x216);
+            primAddTriStrip(verts, colors, NULL, NULL, NULL, 4, 0, 0x10400, 0x216);
         }
         {
             f32 verts[10][3] = {
@@ -392,7 +392,7 @@ s32 fn_80087A98(s32 *arg0, u32 arg1) {
                 {16.0f, 32.0f, -32.0f}, {0.0f, 32.0f, -32.0f},
             };
             u32 colors[10] = {0xFFFFFFFF, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-            fn_800AC820(verts, colors, NULL, NULL, NULL, 10, 0, 0, 0x216);
+            primAddTriFan(verts, colors, NULL, NULL, NULL, 10, 0, 0, 0x216);
         }
         {
             f32 min[3] = {-16.0f, -16.0f, -16.0f};
@@ -402,14 +402,14 @@ s32 fn_80087A98(s32 *arg0, u32 arg1) {
             mtx[0][3] = 0.0f;
             mtx[1][3] = -32.0f;
             mtx[2][3] = 32.0f;
-            fn_800AEDB8(NULL, mtx, 1.0f);
-            fn_800AF0DC(0, mtx, min, max, 0xFFFFFFFF, 0x1C0000);
+            dbgDrawAxes(NULL, mtx, 1.0f);
+            dbgDrawBox(0, mtx, min, max, 0xFFFFFFFF, 0x1C0000);
         }
         {
             f32 centre[3] = {0.0f, 32.0f, 32.0f};
-            fn_800ACF38(centre, 0xFFFFFFFF, 10, 6, 0x216, 3.0f);
-            fn_800AEFC4(NULL, centre, -0x80, 1.0f);
-            fn_800AF63C(0, centre, -1, 16.0f);
+            primAddCircle(centre, 0xFFFFFFFF, 10, 6, 0x216, 3.0f);
+            dbgDrawCross(NULL, centre, -0x80, 1.0f);
+            dbgDrawCircle(0, centre, -1, 16.0f);
         }
         {
             f32 pos[3] = {0.0f, 64.0f, 0.0f};
@@ -418,19 +418,19 @@ s32 fn_80087A98(s32 *arg0, u32 arg1) {
                 0xFF0000FF, 0x00FF00FF, 0x0000FFFF, 0xFF0000FF, 0x00FF00FF, 0x0000FFFF, 0xFF0000FF, 0x00FF00FF,
             };
             f32 angle = 0.0f;
-            fn_800AD040(pos, colors, size, 6.4f, angle, 8, 2, 0x10000, 0x616);
+            primAddDisc(pos, colors, size, 6.4f, angle, 8, 2, 0x10000, 0x616);
         }
         break;
     case 5:
-        fn_800AB298(0x14, 0x80, 0, 1);
-        fn_800AADC8(0);
+        spriteListCreate(0x14, 0x80, 0, 1);
+        spriteListBeginCentered(0);
         spriteCurSetPos(0x140, 0xF0);
         spriteCurSetTex(0, 0, 0);
         spriteCurSetAlpha(0xC0);
         spriteCurSetSize(0x280, 0x1E0);
         spriteCurSetTexFlags(0x10);
         spriteCurClear();
-        fn_800AB388();
+        spriteListEnd();
         textPutPos(0x10, 0x40);
         textPutSize(0x10, 0x10);
         textPutColor(-1);

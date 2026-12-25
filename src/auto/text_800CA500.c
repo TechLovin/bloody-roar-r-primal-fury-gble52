@@ -47,7 +47,7 @@ static inline void push_free(s32 **head, s32 *n) {
     *head = n;
 }
 
-/* state of one effect script; names are a GUESS from fn_800CBF98 */
+/* state of one effect script; names are a GUESS from fxOpFlow */
 typedef struct FxScript {
     s32 regs[16];
     u32 *loopStart;
@@ -114,12 +114,12 @@ static inline void fx_pool_free(s32 **head, void *entry) {
     *head = n;
 }
 
-/* the part of HSD_CObj used by the camera dump in fn_800CC5CC */
+/* the part of HSD_CObj used by the camera dump in fxOpDebug */
 typedef struct FxCObj { u8 pad00[0x54]; f32 view_mtx[3][4]; } FxCObj;
 
 typedef u32 *(*FxOp)(FxOwner *, FxScript *, u32 *);
 
-/* what an operand of the matrix ops (fn_800CE5D4) points at: a matrix register, or floats in place */
+/* what an operand of the matrix ops (fxOpMtx) points at: a matrix register, or floats in place */
 typedef union FxMtxArg { f32 (*mtx)[4]; f32 f[4]; } FxMtxArg;
 
 static inline void fx_mtx_put_col(f32 (*dst)[4], s32 col, f32 *src) {
@@ -221,26 +221,26 @@ extern s32 camGetCObj();
 s32 camGetCObj();
 extern u8 lbl_801AA0EC[];
 extern void modelGXProc(void *, u32);
-extern void fn_800C56D0(f32 *, f32 *);
+extern void mtxFromYDir(f32 *, f32 *);
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void taskDelete();
 extern void PSMTXMultVec(void *, f32 *, f32 *);
 void taskRun();
 void taskRun(void);
 extern char lbl_801AA480[];
-void fn_800C56D0(f32 *arg0, f32 *arg1);
-void fn_800C58D4(f32 *arg0, s32 arg1, f32 *arg2);
+void mtxFromYDir(f32 *arg0, f32 *arg1);
+void mtxFromAxisDir(f32 *arg0, s32 arg1, f32 *arg2);
 s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
 extern void fn_80165BC8(s32, s32, s32);
-void fn_800C9510(u32 lo, u32 hi);
-u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
+void parKillRange(u32 lo, u32 hi);
+u8 *fxCreateModels(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void *taskCreateFromPool(s32, void *, s32);
     extern void taskDelete(void *);
     extern FxTree *modelGetChild(s32, s32);
     extern void PSMTXIdentity();
     extern void *memset(void *, int, u32);
     extern void *memcpy(void *, const void *, u32);
-    extern char fn_800CB8A4[];
+    extern char fxTask[];
     extern char lbl_8019A940[];
     extern s32 **lbl_801FF844;
     extern s32 **lbl_801FF848;
@@ -266,7 +266,7 @@ u8 *fn_800CA500(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
         trees[i]->flags &= ~1;
     }
     list = lbl_801FF874;
-    obj = taskCreateFromPool(arg4, fn_800CB8A4, list);
+    obj = taskCreateFromPool(arg4, fxTask, list);
     if (obj == 0) {
         fx_release_trees(trees, arg3);
         return 0;
@@ -312,8 +312,8 @@ fail:
     return 0;
 }
 
-extern s32 fn_800CB8A4(u8 *arg0, u32 arg1);
-u8 *fn_800CAC80(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+extern s32 fxTask(u8 *arg0, u32 arg1);
+u8 *fxCreate(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s32 **lbl_801FF844;
     extern s32 **lbl_801FF848;
     extern s32 lbl_801FF874;
@@ -325,7 +325,7 @@ u8 *fn_800CAC80(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     if (arg1 > 8) return 0;
     if (arg2 > 8) return 0;
-    obj = taskCreateFromPool(arg3, (void *)fn_800CB8A4, lbl_801FF874);
+    obj = taskCreateFromPool(arg3, (void *)fxTask, lbl_801FF874);
     if (obj == 0) return 0;
     memset(obj, 0, 0x70);
     for (i = 0; i < arg1 + 1; i++) {
@@ -361,7 +361,7 @@ fail:
     return 0;
 }
 
-s32 fn_800CAE94(FxOwner *obj, s32 arg1, u32 arg2) {
+s32 fxSetModel(FxOwner *obj, s32 arg1, u32 arg2) {
     extern char lbl_8019A940[];
     extern s32 **lbl_801FF844;
     extern s32 **lbl_801FF848;
@@ -403,7 +403,7 @@ s32 fn_800CAE94(FxOwner *obj, s32 arg1, u32 arg2) {
     return 0;
 }
 
-void fn_800CB03C(FxOwner *obj) {
+void fxCopyMaterials(FxOwner *obj) {
     s32 i;
     s32 j;
     for (i = 0; i < obj->modelCount; i++) {
@@ -443,7 +443,7 @@ extern s32 **lbl_801FF834;
 extern s32 **lbl_801FF83C;
 extern s32 **lbl_801FF844;
 extern s32 **lbl_801FF848;
-void fn_800CB1BC(s32 *arg0) {
+void fxFree(s32 *arg0) {
     s32 **p;
     s32 *m;
     s32 i;
@@ -518,23 +518,23 @@ static inline void release_entry(s32 *e) {
 }
 
 struct D4Obj;
-u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p);
-u32 *fn_800CC5CC(void *a, void *ctx, u32 *p);
-u32 *fn_800CC7B0(FxOwner *a, FxScript *b, u32 *p);
-u32 *fn_800CC9B4(void *unused, u8 *a1, u32 *p);
-u32 *fn_800CCF30(void *unused, u8 *a1, u32 *p);
-u32 *fn_800CD46C(void *a0, u8 *a1, u32 *p);
-u32 *fn_800CD738(void *unused, s32 *ctx, u32 *ip);
-u32 *fn_800CDC48(void *unused, void *ctx, u32 *p);
-u32 *fn_800CDD30(void *unused, void *ctx, u32 *p);
-u32 *fn_800CE5D4(void *unused, void *ctx, u32 *p);
-u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p);
-u32 *fn_800CFC40(struct D4Obj *obj, s32 *ctx, u32 *p);
-u32 *fn_800D4BCC(u8 *arg0, u8 *arg1, u32 *arg2);
-u32 *fn_800D4FE8(struct D4Obj *obj, u8 *arg1, u32 *arg2);
-u32 *fn_800D7DE4(u8 *arg0, u8 *ctx, u32 *p);
-u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2);
-u32 *fn_800D8660(struct D4Obj *obj, u8 *arg1, u32 *arg2);
+u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p);
+u32 *fxOpDebug(void *a, void *ctx, u32 *p);
+u32 *fxOpCreate(FxOwner *a, FxScript *b, u32 *p);
+u32 *fxOpInt(void *unused, u8 *a1, u32 *p);
+u32 *fxOpShort(void *unused, u8 *a1, u32 *p);
+u32 *fxOpChar(void *a0, u8 *a1, u32 *p);
+u32 *fxOpFloat(void *unused, s32 *ctx, u32 *ip);
+u32 *fxOpPointer(void *unused, void *ctx, u32 *p);
+u32 *fxOpVec(void *unused, void *ctx, u32 *p);
+u32 *fxOpMtx(void *unused, void *ctx, u32 *p);
+u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p);
+u32 *fxOpPart(struct D4Obj *obj, s32 *ctx, u32 *p);
+u32 *fxOpPartAxis(u8 *arg0, u8 *arg1, u32 *arg2);
+u32 *fxOpAnim(struct D4Obj *obj, u8 *arg1, u32 *arg2);
+u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p);
+u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2);
+u32 *fxOpCamera(struct D4Obj *obj, u8 *arg1, u32 *arg2);
 
 FxTables lbl_8019A940 = {
     {
@@ -544,15 +544,15 @@ FxTables lbl_8019A940 = {
         { 0.0f, 0.0f, 0.0f, 0.0f },
     },
     {
-        (FxOp)fn_800CBF98, (FxOp)fn_800CC5CC, (FxOp)fn_800CC7B0, (FxOp)fn_800CC9B4,
-        (FxOp)fn_800CCF30, (FxOp)fn_800CD46C, (FxOp)fn_800CD738, (FxOp)fn_800CDC48,
-        (FxOp)fn_800CDD30, (FxOp)fn_800CE5D4, (FxOp)fn_800CEA8C, (FxOp)fn_800CFC40,
-        (FxOp)fn_800D4BCC, (FxOp)fn_800D4FE8, (FxOp)fn_800D7DE4, (FxOp)fn_800D80D4,
-        (FxOp)fn_800D8660,
+        (FxOp)fxOpFlow, (FxOp)fxOpDebug, (FxOp)fxOpCreate, (FxOp)fxOpInt,
+        (FxOp)fxOpShort, (FxOp)fxOpChar, (FxOp)fxOpFloat, (FxOp)fxOpPointer,
+        (FxOp)fxOpVec, (FxOp)fxOpMtx, (FxOp)fxOpModel, (FxOp)fxOpPart,
+        (FxOp)fxOpPartAxis, (FxOp)fxOpAnim, (FxOp)fxOpParticle, (FxOp)fxOpHit,
+        (FxOp)fxOpCamera,
     },
 };
 extern char lbl_8019A980[];
-void fn_800CB28C(void *arg0)
+void fxRunAnims(void *arg0)
 {
     s32 *e;
     s32 *node;
@@ -650,9 +650,9 @@ void fn_800CB28C(void *arg0)
     }
 }
 
-extern void fn_800CB28C(void *);
+extern void fxRunAnims(void *);
 typedef u32 *(*Op17)(void *, void *, void *);
-s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
+s32 fxTask(u8 *arg0, u32 arg1) {
     extern FxTables lbl_8019A940;
     FxTables *tbl = &lbl_8019A940;
     FxOwner *obj = (FxOwner *)arg0;
@@ -690,7 +690,7 @@ s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
         obj->state = 1;
     case 1:
         if (lbl_801AA1F8[0] == 0) {
-            fn_800CB28C(&obj->list58);
+            fxRunAnims(&obj->list58);
         }
         for (i = 0; i < obj->scriptCount; i++) {
             script = obj->scripts[i];
@@ -713,7 +713,7 @@ s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
         if (obj->state == 1) break;
     case 0xF0:
         if (!(obj->unk0 & 1)) {
-            fn_800CB03C(obj);
+            fxCopyMaterials(obj);
         }
     case 0xF1:
         for (i = 0; i < obj->scriptCount; i++) {
@@ -723,13 +723,13 @@ s32 fn_800CB8A4(u8 *arg0, u32 arg1) {
                 }
             }
         }
-        fn_800CB1BC((s32 *)obj);
+        fxFree((s32 *)obj);
         break;
     }
     return 0;
 }
 
-void fn_800CBB40(s32 c, s32 *out) {
+void fxGetGlobal(s32 c, s32 *out) {
     extern u8 lbl_801A8C74[];
     extern u8 lbl_801AA0EC[];
     switch (c) {
@@ -751,7 +751,7 @@ u32 *fxGetOperand(s32 *regs, s32 **out, u32 *p) {
         *out = (s32 *)((u8 *)regs + op * 4);
         p += 1;
     } else if ((s32)op < 0x25) {
-        fn_800CBB40(op, (s32 *)out);
+        fxGetGlobal(op, (s32 *)out);
         p += 1;
     } else if ((s32)op == 0x26) {
         *out = (s32 *)(p + 1);
@@ -764,7 +764,7 @@ u32 *fxGetOperand(s32 *regs, s32 **out, u32 *p) {
             *out = (s32 *)(off + regs[r]);
         } else if (r < 0x25) {
             s32 off;
-            fn_800CBB40(r, (s32 *)out);
+            fxGetGlobal(r, (s32 *)out);
             off = p[1];
             p += 3;
             *(s32 *)out = off + *(s32 *)out;
@@ -788,7 +788,7 @@ u32 *fxGetTwoOperands(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
         *(s32 **)o1 = (s32 *)((u8 *)arg0 + op * 4);
         op = (u8)*p;
     } else if (op < 0x25) {
-        fn_800CBB40(op, (s32 *)o1);
+        fxGetGlobal(op, (s32 *)o1);
         op = (u8)*p;
     } else if (op == 0x26) {
         *(s32 **)o1 = (s32 *)(p + 1);
@@ -799,7 +799,7 @@ u32 *fxGetTwoOperands(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
             *(s32 *)o1 = p[1] + ((s32 *)arg0)[p[2]];
             p += 3;
         } else if (p[2] < 0x25) {
-            fn_800CBB40(p[2], (s32 *)o1);
+            fxGetGlobal(p[2], (s32 *)o1);
             *(s32 *)o1 = p[1] + *(s32 *)o1;
             p += 3;
         } else {
@@ -818,7 +818,7 @@ u32 *fxGetTwoOperands(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
         *(s32 **)o2 = (s32 *)((u8 *)arg0 + op * 4);
         p += 1;
     } else if (op < 0x25) {
-        fn_800CBB40(op, (s32 *)o2);
+        fxGetGlobal(op, (s32 *)o2);
         p += 1;
     } else if (op == 0x26) {
         *(s32 **)o2 = (s32 *)(p + 1);
@@ -828,7 +828,7 @@ u32 *fxGetTwoOperands(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
             *(s32 *)o2 = p[1] + ((s32 *)arg0)[p[2]];
             p += 3;
         } else if (p[2] < 0x25) {
-            fn_800CBB40(p[2], (s32 *)o2);
+            fxGetGlobal(p[2], (s32 *)o2);
             *(s32 *)o2 = p[1] + *(s32 *)o2;
             p += 3;
         } else {
@@ -844,7 +844,7 @@ u32 *fxGetTwoOperands(void *arg0, u32 ***o1, u32 **o2, u32 *p) {
     return p;
 }
 
-u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
+u32 *fxOpFlow(FxOwner *a, FxScript *b, u32 *p) {
     extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
     extern u32 *fxGetTwoOperands(void *, u32 ***, u32 **, u32 *);
     extern s16 lbl_801AA1F8[];
@@ -1056,7 +1056,7 @@ u32 *fn_800CBF98(FxOwner *a, FxScript *b, u32 *p) {
     return p;
 }
 
-u32 *fn_800CC5CC(void *a, void *ctx, u32 *p) {
+u32 *fxOpDebug(void *a, void *ctx, u32 *p) {
     extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
     extern u32 *fxGetTwoOperands(void *, u32 ***, u32 **, u32 *);
     extern void GXSetZMode();
@@ -1128,12 +1128,12 @@ u32 *fn_800CC5CC(void *a, void *ctx, u32 *p) {
 
 extern void modelGXProc();
 extern u32 *fxGetTwoOperands(void *, u32 ***, u32 **, u32 *);
-extern u8 *fn_800CA500(s32, void *, s32, s32, s32);
-extern u8 *fn_800CAC80(void *, s32, s32, s32);
+extern u8 *fxCreateModels(s32, void *, s32, s32, s32);
+extern u8 *fxCreate(void *, s32, s32, s32);
 
 /* spawn an effect that inherits from owner and becomes the script's result; the parameter order sets the operand loads */
 static inline void fx_spawn(s32 arg3, s32 arg2, s32 arg1, void *data, FxScript *script, FxOwner *owner) {
-    FxOwner *obj = (FxOwner *)fn_800CAC80(data, arg1, arg2, arg3);
+    FxOwner *obj = (FxOwner *)fxCreate(data, arg1, arg2, arg3);
     if (obj != NULL) {
         obj->unk8 = owner->unk8;
         obj->unkC = owner->unkC;
@@ -1145,7 +1145,7 @@ static inline void fx_set_reg(FxScript *script, u32 reg, void *src, u32 count) {
     memcpy(&script->regs[reg], src, count * sizeof(s32));
 }
 
-u32 *fn_800CC7B0(FxOwner *a, FxScript *b, u32 *p) {
+u32 *fxOpCreate(FxOwner *a, FxScript *b, u32 *p) {
     extern void taskRun(void *);
     s32 *x;
     s32 *y;
@@ -1155,7 +1155,7 @@ u32 *fn_800CC7B0(FxOwner *a, FxScript *b, u32 *p) {
     switch ((*p >> 16) & 0xFF) {
     case 0:
         p = fxGetOperand(b->regs, &x, p);
-        obj = (FxOwner *)fn_800CA500(*x, (u8 *)p + p[0], p[1], p[2], p[3]);
+        obj = (FxOwner *)fxCreateModels(*x, (u8 *)p + p[0], p[1], p[2], p[3]);
         if (obj != NULL) {
             obj->unk8 = a->unk8;
             obj->unkC = a->unkC;
@@ -1173,7 +1173,7 @@ u32 *fn_800CC7B0(FxOwner *a, FxScript *b, u32 *p) {
         break;
     case 2:
         p = fxGetTwoOperands(b, (u32 ***)&x, (u32 **)&y, p);
-        b->cmp = fn_800CAE94((FxOwner *)*x, *y, *p);
+        b->cmp = fxSetModel((FxOwner *)*x, *y, *p);
         p++;
         break;
     case 3:
@@ -1197,7 +1197,7 @@ u32 *fn_800CC7B0(FxOwner *a, FxScript *b, u32 *p) {
 }
 
 extern u32 *fxGetOperand(s32 *, s32 **, u32 *);
-u32 *fn_800CC9B4(void *unused, u8 *a1, u32 *p) {
+u32 *fxOpInt(void *unused, u8 *a1, u32 *p) {
     u32 *x;
     u32 *y;
     u32 *z;
@@ -1320,7 +1320,7 @@ u32 *fn_800CC9B4(void *unused, u8 *a1, u32 *p) {
     return p;
 }
 
-u32 *fn_800CCF30(void *unused, u8 *a1, u32 *p) {
+u32 *fxOpShort(void *unused, u8 *a1, u32 *p) {
     extern u16 HSD_Rand();
     s16 *x;
     s16 *y;
@@ -1431,7 +1431,7 @@ u32 *fn_800CCF30(void *unused, u8 *a1, u32 *p) {
     return p;
 }
 
-u32 *fn_800CD46C(void *a0, u8 *a1, u32 *p) {
+u32 *fxOpChar(void *a0, u8 *a1, u32 *p) {
     s8 *x;
     s8 *y;
     f32 f;
@@ -1485,7 +1485,7 @@ u32 *fn_800CD46C(void *a0, u8 *a1, u32 *p) {
     return p;
 }
 
-u32 *fn_800CD738(void *unused, s32 *ctx, u32 *ip) {
+u32 *fxOpFloat(void *unused, s32 *ctx, u32 *ip) {
     f32 *a;
     f32 *b;
     f32 *c;
@@ -1656,7 +1656,7 @@ static inline void fx_vec_lerp(FxVec *b, FxVec *a, FxVec *out, f32 t) {
 
 u32 *fxGetOperand();
 u32 *fxGetTwoOperands(void *, u32 ***, u32 **, u32 *);
-u32 *fn_800CDC48(void *unused, void *ctx, u32 *p) {
+u32 *fxOpPointer(void *unused, void *ctx, u32 *p) {
     u32 **dst;
     u32 *val;
     u32 *q;
@@ -1685,11 +1685,11 @@ u32 *fn_800CDC48(void *unused, void *ctx, u32 *p) {
     return p;
 }
 
-u32 *fn_800CDD30(void *unused, void *ctx, u32 *p) {
+u32 *fxOpVec(void *unused, void *ctx, u32 *p) {
     extern u32 *fxGetOperand();
     extern u32 *fxGetTwoOperands();
-    extern void fn_800C540C(FxVec *, s32, s32);
-    extern void fn_800C546C(FxVec *, s32, s32);
+    extern void vecFromPolar(FxVec *, s32, s32);
+    extern void vecFromPolarX(FxVec *, s32, s32);
     extern void axisToEuler(FxVec *, FxVec *);
     extern void mathAxisToRot(FxVec *, FxVec *);
     extern void mathRotToAxis(FxVec *, FxVec *);
@@ -1755,12 +1755,12 @@ u32 *fn_800CDD30(void *unused, void *ctx, u32 *p) {
         break;
     case 10:
         imm = (f32 *)fxGetOperand(ctx, &a, p);
-        fn_800C540C(a, (s32)(182.04445f * imm[0]), (s32)(182.04445f * imm[1]));
+        vecFromPolar(a, (s32)(182.04445f * imm[0]), (s32)(182.04445f * imm[1]));
         p = (u32 *)(imm + 2);
         break;
     case 11:
         imm = (f32 *)fxGetOperand(ctx, &a, p);
-        fn_800C540C(a, (s32)(182.04445f * (imm[0] + ((imm[1] - imm[0]) * (f32)(s32)HSD_Rand()) / 65536.0f)),
+        vecFromPolar(a, (s32)(182.04445f * (imm[0] + ((imm[1] - imm[0]) * (f32)(s32)HSD_Rand()) / 65536.0f)),
                     (s32)(182.04445f * ((360.0f * (f32)(s32)HSD_Rand()) / 65536.0f)));
         p = (u32 *)(imm + 2);
         break;
@@ -1796,10 +1796,10 @@ u32 *fn_800CDD30(void *unused, void *ctx, u32 *p) {
         p = fxGetOperand(ctx, &c17, p + 1);
         switch (type) {
         case 0:
-            fn_800C546C(a, (s32)(182.04445f * *(f32 *)b), (s32)(182.04445f * *c17));
+            vecFromPolarX(a, (s32)(182.04445f * *(f32 *)b), (s32)(182.04445f * *c17));
             break;
         case 1:
-            fn_800C540C(a, (s32)(182.04445f * *(f32 *)b), (s32)(182.04445f * *c17));
+            vecFromPolar(a, (s32)(182.04445f * *(f32 *)b), (s32)(182.04445f * *c17));
             break;
         }
         break;
@@ -1821,14 +1821,14 @@ u32 *fn_800CDD30(void *unused, void *ctx, u32 *p) {
     return p;
 }
 
-u32 *fn_800CE5D4(void *unused, void *ctx, u32 *p) {
+u32 *fxOpMtx(void *unused, void *ctx, u32 *p) {
     extern u32 *fxGetOperand();
     extern u32 *fxGetTwoOperands();
     extern void PSMTXMultVec();
     extern void PSMTXMultVecSR();
     extern void PSMTXTranspose();
-    extern void fn_800C56D0();
-    extern void fn_800C58D4();
+    extern void mtxFromYDir();
+    extern void mtxFromAxisDir();
     extern f32 lbl_802013D8;
     FxMtxArg *a;
     FxMtxArg *b;
@@ -1889,7 +1889,7 @@ u32 *fn_800CE5D4(void *unused, void *ctx, u32 *p) {
         break;
     case 10:
         p = fxGetTwoOperands(ctx, &a, &b, p);
-        fn_800C56D0(a->mtx, b);
+        mtxFromYDir(a->mtx, b);
         break;
     case 11:
         p = fxGetTwoOperands(ctx, &a, &b, p);
@@ -1913,7 +1913,7 @@ u32 *fn_800CE5D4(void *unused, void *ctx, u32 *p) {
         break;
     case 13:
         p = fxGetTwoOperands(ctx, &a, &b, p);
-        fn_800C58D4(a->mtx, p[0], b);
+        mtxFromAxisDir(a->mtx, p[0], b);
         p++;
         break;
     case 14:
@@ -1953,14 +1953,14 @@ static inline FxDobj *fx_part_first_dobj(FxPart *part) {
     return part->dobj;
 }
 
-u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
+u32 *fxOpModel(FxOwner *obj, FxScript *ctx, u32 *p) {
     extern void modelUpdate(void *);
     extern void modelUpdateRootMtx(void *, s32);
     extern void modelSetPos(void *, f32 *);
     extern void modelGetPos(void *, f32 *);
     extern void modelShiftJoints(void *);
     extern void modelReqAnim(void *, f32);
-    extern void fn_800C5C74(void *);
+    extern void modelSetupMtx(void *);
     extern s32 **lbl_801FF840;
     s32 *a;
     s32 *b;
@@ -2184,7 +2184,7 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            fn_800C5C74(obj->models[i]->link);
+            modelSetupMtx(obj->models[i]->link);
         }
         p = q + 1;
         break;
@@ -2498,7 +2498,7 @@ u32 *fn_800CEA8C(FxOwner *obj, FxScript *ctx, u32 *p) {
     return p;
 }
 
-extern void fn_800C58D4(f32 *, s32, f32 *);
+extern void mtxFromAxisDir(f32 *, s32, f32 *);
 extern f32 lbl_80201408;
 typedef FxVec D4Vec;
 typedef struct D4Vec4 { f32 x, y, z, w; } D4Vec4;
@@ -2672,11 +2672,11 @@ static inline D4Dobj *d4_joint_get_dobj(D4Joint *joint, u32 index) {
     return dobj;
 }
 
-u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
+u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
     extern void PSMTXTrans(void *, f32, f32, f32);
     extern void PSMTXTranspose();
     extern void PSMTXRotTrig(f32 (*)[4], char, f32, f32);
-    extern void fn_800C540C(FxVec *, s32, s32);
+    extern void vecFromPolar(FxVec *, s32, s32);
     s32 *a;
     f32 *b;
     f32 pos[3];
@@ -2793,7 +2793,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            fn_800C56D0((f32 *)obj->slots[i]->model->joints[q[0]].mtx, b);
+            mtxFromYDir((f32 *)obj->slots[i]->model->joints[q[0]].mtx, b);
         }
         p = q + 1;
         break;
@@ -3448,7 +3448,7 @@ u32 *fn_800CFC40(D4Obj *obj, s32 *ctx, u32 *p) {
             r = r + ((((f32 *)q)[2] - r) * (f32)(s32)HSD_Rand()) / 65536.0f;
             y = yLo + ((yHi - yLo) * (u16)HSD_Rand()) / 65536;
             x = xLo + ((xHi - xLo) * (u16)HSD_Rand()) / 65536;
-            fn_800C540C(&dir, y, x);
+            vecFromPolar(&dir, y, x);
             obj->slots[i]->model->joints[joint].mtx[0][3] = dir.x * r + center->x;
             obj->slots[i]->model->joints[joint].mtx[1][3] = dir.y * r + center->y;
             obj->slots[i]->model->joints[joint].mtx[2][3] = dir.z * r + center->z;
@@ -3588,7 +3588,7 @@ static inline void d8_hit_set(D8Hit *hit, f32 (*mtx)[4], s32 size) {
 #define D8_IS_INVINCIBLE(p) \
     (((p)->flags120 & 0x40000) || ((D8_IS_DOWN(p) && D8_IS_OPEN(p)) != 0))
 
-u32 *fn_800D4BCC(u8 *arg0, u8 *arg1, u32 *arg2) {
+u32 *fxOpPartAxis(u8 *arg0, u8 *arg1, u32 *arg2) {
     D4Obj *obj = (D4Obj *)arg0;
     s32 *sp1C;
     s32 *sp18;
@@ -3661,7 +3661,7 @@ u32 *fn_800D4BCC(u8 *arg0, u8 *arg1, u32 *arg2) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            fn_800C58D4((f32 *)obj->slots[i]->model->joints[q[0]].mtx, q[1], (f32 *)sp18);
+            mtxFromAxisDir((f32 *)obj->slots[i]->model->joints[q[0]].mtx, q[1], (f32 *)sp18);
         }
         arg2 = q + 2;
         break;
@@ -3699,8 +3699,8 @@ static inline void d4_slot_mark_used(D4Slot *slot) {
     slot->used |= 1;
 }
 
-u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
-    extern void fn_800C5380(FxVec *, f32, f32);
+u32 *fxOpAnim(D4Obj *obj, u8 *arg1, u32 *arg2) {
+    extern void vecFromPolarDeg(FxVec *, f32, f32);
     extern void PSMTXMultVecSR(void *, FxVec *, FxVec *);
     s32 *a;
     s32 *b;
@@ -4441,7 +4441,7 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
             e->target = obj->slots[i]->model->joints[joint].mtx;
             x = ((f32 *)arg2)[0] + ((((f32 *)arg2)[1] - ((f32 *)arg2)[0]) * (f32)(s32)HSD_Rand()) / 65536.0f;
             y = ((f32 *)arg2)[2] + ((((f32 *)arg2)[3] - ((f32 *)arg2)[2]) * (f32)(s32)HSD_Rand()) / 65536.0f;
-            fn_800C5380((FxVec *)dir, x, y);
+            vecFromPolarDeg((FxVec *)dir, x, y);
             speed = *min + ((*max - *min) * (f32)(s32)HSD_Rand()) / 65536.0f;
             fx_vec_scale((FxVec *)dir, &e->vel, speed);
             if (0.0f == *min) {
@@ -4517,7 +4517,7 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
         arg2 = fxGetOperand((s32 *)arg1, (s32 **)&max, arg2);
         arg2 = fxGetOperand((s32 *)arg1, (s32 **)&accel, arg2);
         range = (f32 *)fxGetOperand((s32 *)arg1, (s32 **)&axis, arg2);
-        fn_800C56D0(mtx[0], (f32 *)axis);
+        mtxFromYDir(mtx[0], (f32 *)axis);
         if (i < 0) {
             end = obj->count;
             i = 0;
@@ -4533,7 +4533,7 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
             *(s16 *)e = 8;
             e->time = *a;
             e->target = obj->slots[i]->model->joints[joint].mtx;
-            fn_800C5380((FxVec *)dir, range[0] + ((range[1] - range[0]) * (f32)(s32)HSD_Rand()) / 65536.0f,
+            vecFromPolarDeg((FxVec *)dir, range[0] + ((range[1] - range[0]) * (f32)(s32)HSD_Rand()) / 65536.0f,
                         360.0 * (s32)HSD_Rand() / 65536.0);
             PSMTXMultVecSR(mtx, (FxVec *)dir, (FxVec *)dir);
             speed = *min + ((*max - *min) * (f32)(s32)HSD_Rand()) / 65536.0f;
@@ -4675,7 +4675,7 @@ u32 *fn_800D4FE8(D4Obj *obj, u8 *arg1, u32 *arg2) {
     return arg2;
 }
 
-u32 *fn_800D7DE4(u8 *arg0, u8 *ctx, u32 *p) {
+u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
     extern s32 fn_8016BC70();
     extern s32 fn_8016BBD8();
     extern s32 fn_8016C2C8();
@@ -4683,7 +4683,7 @@ u32 *fn_800D7DE4(u8 *arg0, u8 *ctx, u32 *p) {
     extern void psSetUserFunc();
     extern void psSetPointJObj();
     extern void fn_80165FB4();
-    extern void fn_800C9510();
+    extern void parKillRange();
     extern s32 fn_80165BC8();
     extern u32 lbl_8019A858[];
     D4Obj *obj = (D4Obj *)arg0;
@@ -4761,7 +4761,7 @@ u32 *fn_800D7DE4(u8 *arg0, u8 *ctx, u32 *p) {
         p += 1;
         break;
     case 8:
-        fn_800C9510(p[1], p[2]);
+        parKillRange(p[1], p[2]);
         p += 3;
         break;
     case 9:
@@ -4777,7 +4777,7 @@ u32 *fn_800D7DE4(u8 *arg0, u8 *ctx, u32 *p) {
     return p;
 }
 
-u32 *fn_800D80D4(u8 *arg0, u8 *arg1, u32 *arg2) {
+u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
     extern f32 colFindDeepest();
     D8HitObj *obj = (D8HitObj *)arg0;
     s32 *a;
@@ -4936,12 +4936,12 @@ static f32 boltKinds[8] = { 0.0f, 1.0f, 2.0f, 3.0f, 0.0f, 1.0f, 2.0f, 3.0f };
 static f32 boltUnk18[8] = { 0.5f, 0.5f, 0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f };
 static f32 boltUnk1C[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
-u32 *fn_800D8660(D4Obj *obj, u8 *arg1, u32 *arg2) {
+u32 *fxOpCamera(D4Obj *obj, u8 *arg1, u32 *arg2) {
     extern void PSMTXTranspose(void *, void *);
     extern s32 txgLoad(void *, s32);
-    extern D8Trail *fn_800DB7BC(void *, u8 *, s32, s32, s32);
-    extern D8Bolt *fn_800E4388(s32, s32 *, s32, u8 *, u32);
-    extern void *fn_800E3D80(s32, s32, s32);
+    extern D8Trail *fxTrailCreate(void *, u8 *, s32, s32, s32);
+    extern D8Bolt *fxBoltCreate(s32, s32 *, s32, u8 *, u32);
+    extern void *fxSpriteCreate(s32, s32, s32);
     extern void HSD_GObjFree(void *);
     s32 *a;
     s32 *b;
@@ -4996,7 +4996,7 @@ u32 *fn_800D8660(D4Obj *obj, u8 *arg1, u32 *arg2) {
             end = i + 1;
         }
         for (; i < end; i++) {
-            e = fn_800DB7BC(NULL, obj->slots[i]->model->joints[arg2[0]].jobj + 0x44, arg2[1], arg2[2], arg2[3]);
+            e = fxTrailCreate(NULL, obj->slots[i]->model->joints[arg2[0]].jobj + 0x44, arg2[1], arg2[2], arg2[3]);
             if (e != NULL) {
                 u32 color = arg2[4];
                 e->color0[0] = (color >> 24) & 0xFF;
@@ -5033,7 +5033,7 @@ u32 *fn_800D8660(D4Obj *obj, u8 *arg1, u32 *arg2) {
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         tex = txgLoad("chr/cmn/1100", 0);
         jobj = obj->slots[*a]->model->joints[arg2[0]].jobj;
-        e = fn_800E4388(0x420001, NULL, tex, jobj + 0x44, 0);
+        e = fxBoltCreate(0x420001, NULL, tex, jobj + 0x44, 0);
         if (e != NULL) {
             e->unk14 = boltKinds[arg2[1]];
             e->unk18 = boltUnk18[arg2[1]];
@@ -5056,7 +5056,7 @@ u32 *fn_800D8660(D4Obj *obj, u8 *arg1, u32 *arg2) {
     case 5: {
         void *e;
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
-        e = fn_800E3D80(arg2[0], *a, *b);
+        e = fxSpriteCreate(arg2[0], *a, *b);
         if (e != NULL) {
             *(void **)(arg1 + 0x5C) = e;
         } else {
@@ -5077,7 +5077,7 @@ u32 *fn_800D8660(D4Obj *obj, u8 *arg1, u32 *arg2) {
     return arg2;
 }
 
-void fn_800D8B2C(s32 arg0, s32 arg1, s32 arg2, s32 *arg3, s32 arg4, s32 arg5) {
+void fxStart(s32 arg0, s32 arg1, s32 arg2, s32 *arg3, s32 arg4, s32 arg5) {
     extern void (*lbl_8019AF10[])(s32, s32, s32);
     if (arg3 == NULL) {
         *(s32 *)(lbl_801A8D78 + 0x54) = 0;
@@ -5089,12 +5089,12 @@ void fn_800D8B2C(s32 arg0, s32 arg1, s32 arg2, s32 *arg3, s32 arg4, s32 arg5) {
     lbl_8019AF10[arg2](arg0, arg4, arg5);
 }
 
-s32 fn_800D8BAC(s32 a, s32 b, s32 arg2) {
+s32 fxSendNone(s32 a, s32 b, s32 arg2) {
     taskSendList(0x10, 0x800, 1);
     return arg2;
 }
 
-s32 *fn_800D8BE8(s32 a, u8 *arg1, s32 *arg2) {
+s32 *fxSendJoint(s32 a, u8 *arg1, s32 *arg2) {
     extern u32 modelGetMappedJointMtx(void *, void *, s32);
     u32 r;
     *(s32 *)(lbl_801A8D78 + 0x60) = *arg2;
@@ -5106,7 +5106,7 @@ s32 *fn_800D8BE8(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 1;
 }
 
-s32 *fn_800D8C58(s32 a, u8 *arg1, s32 *arg2) {
+s32 *fxSendJointValue(s32 a, u8 *arg1, s32 *arg2) {
     extern u32 modelGetMappedJointMtx(void *, void *, s32);
     u32 r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *arg2);
     *(u32 *)(lbl_801A8D78 + 0x864) = r;
@@ -5119,7 +5119,7 @@ s32 *fn_800D8C58(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 2;
 }
 
-s32 *fn_800D8CD0(s32 a, u8 *arg1, s32 *arg2) {
+s32 *fxSendTwoJoints(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
     *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(lbl_801A8D78 + 0x868) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[1]);

@@ -19,8 +19,8 @@ extern void fn_801631CC(s32, s32, s32);
 extern char lbl_801A8760[];
 extern int heapAlloc();
 s32 *taskCreate(s32, void *, s32);
-extern void fn_800C9700(void);
-void fn_800C9660(void);
+extern void parTaskFree(void);
+void parKillGame(void);
 typedef struct { int pad; int state; } St588;
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA1F8[];
@@ -38,7 +38,7 @@ extern u32 HSD_Rand();
 extern u8 lbl_8020000B;
 extern void taskDelete();
 extern s32 *taskCreate(s32, void *, s32);
-void fn_800C9390(s32 arg0, s32 arg1, s32 arg2) {
+void parInit(s32 arg0, s32 arg1, s32 arg2) {
     extern s32 lbl_801FF828;
     extern s32 *lbl_801FF82C;
     extern char lbl_8019A860[];
@@ -52,7 +52,7 @@ void fn_800C9390(s32 arg0, s32 arg1, s32 arg2) {
     M2C_UNK fn_8016C2C8();
     M2C_UNK fn_8016BBD8();
     M2C_UNK fn_80165EF0();
-    M2C_UNK fn_800C9588();
+    M2C_UNK parTask();
     void *taskCreate(s32, void *, s32);
     void *memset(void *, s32, u32);
     lbl_801FF828 = 1;
@@ -63,13 +63,13 @@ void fn_800C9390(s32 arg0, s32 arg1, s32 arg2) {
     HSD_JObjSetSPtclCallback(fn_8016C2C8);
     HSD_JObjSetDPtclCallback(fn_8016BBD8);
     fn_8014D934(fn_80165EF0);
-    lbl_801FF82C = taskCreate(0x10, fn_800C9588, 0x14);
+    lbl_801FF82C = taskCreate(0x10, parTask, 0x14);
     memset(lbl_801FF82C, 0, 0x14);
     lbl_801FF82C[0] = 1;
     lbl_801FF82C[1] = 0;
 }
 
-void fn_800C9458(char *arg0) {
+void parDraw(char *arg0) {
     extern s32 lbl_801FF828;
     extern void psDispParticles(int, int);
     if (lbl_801FF828 != 0 && (*(unsigned long long *)(arg0 + 0x20) & 0x40000000ULL) != 0) {
@@ -79,15 +79,15 @@ void fn_800C9458(char *arg0) {
     }
 }
 
-void fn_800C94D8(void) {
+void parExit(void) {
     extern s32 lbl_801FF82C;
-    M2C_UNK fn_800C9700(s32);
+    M2C_UNK parTaskFree(s32);
     M2C_UNK fn_80165D98();
     M2C_UNK fn_8016A2A4();
     M2C_UNK fn_8016569C();
     M2C_UNK fn_8016A07C();
     M2C_UNK fn_801705B0();
-    fn_800C9700(lbl_801FF82C);
+    parTaskFree(lbl_801FF82C);
     fn_80165D98();
     fn_8016A2A4();
     fn_8016569C();
@@ -97,7 +97,7 @@ void fn_800C94D8(void) {
 
 extern void *lbl_801FCDC8[16];
 void fn_80165CC0();
-void fn_800C9510(u32 lo, u32 hi) {
+void parKillRange(u32 lo, u32 hi) {
     void *next;
     void *n;
     s32 i;
@@ -114,14 +114,14 @@ void fn_800C9510(u32 lo, u32 hi) {
     }
 }
 
-s32 fn_800C9588(St588 *arg0, u32 arg1) {
+s32 parTask(St588 *arg0, u32 arg1) {
     if (arg1 != 0) {
         if (arg1 & 1) {
             arg0->state = 0xF0;
             return 1;
         }
         if ((arg1 & 0x800) && *(s32 *)(lbl_801A8D78 + 0x58) == 0x3E9) {
-            fn_800C9660();
+            parKillGame();
             return 1;
         }
         return 0;
@@ -138,7 +138,7 @@ s32 fn_800C9588(St588 *arg0, u32 arg1) {
         break;
     case 0xF0:
     case 0xF1:
-        fn_800C9700();
+        parTaskFree();
         break;
     }
     return 0;
@@ -148,8 +148,8 @@ extern void *lbl_801FCDC8[];
 extern void *lbl_8020007C;
 extern void fn_80165CC0();
 extern void fn_8016A200();
-extern void fn_800C9700(void);
-void fn_800C9660(void) {
+extern void parTaskFree(void);
+void parKillGame(void) {
     void *next;
     void *nextGen;
     int i;
@@ -171,7 +171,7 @@ void fn_800C9660(void) {
     }
 }
 
-void fn_800C9700(void) {
+void parTaskFree(void) {
     M2C_UNK taskDelete();
     extern s32 lbl_801FF828;
     if ((s32) lbl_801FF828 != 0) {
@@ -180,7 +180,7 @@ void fn_800C9700(void) {
     }
 }
 
-s32 fn_800C9734(Obj90 *arg0) {
+s32 parFollowInit(Obj90 *arg0) {
     extern void **lbl_801FF838;
     void **pool = lbl_801FF838;
     void **head = (void **)*pool;
@@ -213,7 +213,7 @@ static inline void fl_push(s32 **head, s32 *n) {
     *head = n;
 }
 
-s32 fn_800C97B4(Obj90 *arg0) {
+s32 parFollowFree(Obj90 *arg0) {
     extern s32 **lbl_801FF838;
     s32 *e = (s32 *)arg0->m90;
     s32 **head;
@@ -225,14 +225,14 @@ s32 fn_800C97B4(Obj90 *arg0) {
     return 0;
 }
 
-s32 fn_800C97E4(BndC *a, u8 idx, f32 val) {
+s32 parFollowSet(BndC *a, u8 idx, f32 val) {
     if (a->f90 != NULL) {
         *(f32 *)((u8 *)a->f90 + idx) = val;
     }
     return 0;
 }
 
-s32 fn_800C9800(BndC *a) {
+s32 parUseJoint(BndC *a) {
     u8 *q;
     a->f90 = a->f88->f28;
     q = a->f20;
@@ -241,7 +241,7 @@ s32 fn_800C9800(BndC *a) {
     return 0;
 }
 
-s32 fn_800C9828(BndA *a) {
+s32 parBounceGround1(BndA *a) {
     BndB *p = *(BndB **)((char *)&lbl_801AAFF8 + 0x668);
     f32 v;
     if (p == NULL) {
@@ -257,7 +257,7 @@ s32 fn_800C9828(BndA *a) {
 }
 
 extern f32 lbl_802013A8;
-s32 fn_800C986C(BndA *a) {
+s32 parBounceGround2(BndA *a) {
     BndB *p = *(BndB **)((char *)&lbl_801AAFF8 + 0x66c);
     f32 v;
     if (p == NULL) {
@@ -294,7 +294,7 @@ static inline void mtxGetPos(f32 (*mtx)[4], ParVec *pos) {
     VEC_AT(pos, 2) = mtx[2][3];
 }
 
-s32 fn_800C98B0(Obj90 *arg0) {
+s32 parFollow(Obj90 *arg0) {
     FollowEnt *e = (FollowEnt *)arg0->m90;
     f32 t = (f32)arg0->m2A / (f32)e->time;
     ParVec cur;
@@ -308,7 +308,7 @@ s32 fn_800C98B0(Obj90 *arg0) {
     return 0;
 }
 
-s32 fn_800C99C0(f32 *arg0) {
+s32 parSplash(f32 *arg0) {
     u16 HSD_Rand();
     if (arg0[0x44 / 4] < arg0[0x90 / 4]) {
         if ((s32) (HSD_Rand() * 0x64) / 65536 < 0x28) {
@@ -333,25 +333,25 @@ void fn_800C9A6C(void) {
 
 }
 
-void fn_800C9A70(void) {
-    M2C_UNK fn_800C9390(M2C_UNK, M2C_UNK, M2C_UNK);
-    M2C_UNK fn_800C9AD4();
-    M2C_UNK fn_800C9C24();
-    fn_800C9C24();
-    fn_800C9390(0x4B0, 0x78, 0x78);
-    fn_800C9AD4();
+void fxInit(void) {
+    M2C_UNK parInit(M2C_UNK, M2C_UNK, M2C_UNK);
+    M2C_UNK fxCamCreate();
+    M2C_UNK fxPoolInit();
+    fxPoolInit();
+    parInit(0x4B0, 0x78, 0x78);
+    fxCamCreate();
 }
 
-void fn_800C9AA4(void) {
-    M2C_UNK fn_800C94D8();
-    M2C_UNK fn_800C9D50();
+void fxExit(void) {
+    M2C_UNK parExit();
+    M2C_UNK fxPoolFree();
     extern void *lbl_801FF830;
     HSD_GObjFree(M2C_FIELD(lbl_801FF830, s32 *, 4));
-    fn_800C94D8();
-    fn_800C9D50();
+    parExit();
+    fxPoolFree();
 }
 
-void fn_800C9AD4(void) {
+void fxCamCreate(void) {
     extern char lbl_8019A8F0[];
     extern char lbl_801A8760[];
     extern s32 *lbl_801FF830;
@@ -363,25 +363,25 @@ void fn_800C9AD4(void) {
     s32 HSD_CObjLoadDesc(void *);
     M2C_UNK fn_801631CC(void *, u8, s32);
     M2C_UNK GObj_SetupGXLinkMax(void *, void *, s32);
-    M2C_UNK fn_800C9B9C();
-    M2C_UNK fn_800C9BF8();
+    M2C_UNK fxCamGXProc();
+    M2C_UNK fxCamFree();
     void *heapAlloc(void *, s32);
     M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
     void *memset(void *, s32, u32);
     a = GObj_Create(0xA06E, 0xA, 0);
     n = HSD_CObjLoadDesc(lbl_8019A8F0);
     fn_801631CC(a, lbl_8020000B, n);
-    GObj_SetupGXLinkMax(a, fn_800C9B9C, 0xE);
+    GObj_SetupGXLinkMax(a, fxCamGXProc, 0xE);
     a[9] = 0;
     a[8] = 0x1000;
     b = heapAlloc(lbl_801A8760, 8);
     memset(b, 0, 8);
     b[1] = (s32)a;
-    GObj_InitUserData(a, 0x14, fn_800C9BF8, b);
+    GObj_InitUserData(a, 0x14, fxCamFree, b);
     lbl_801FF830 = b;
 }
 
-void fn_800C9B9C(void *arg0) {
+void fxCamGXProc(void *arg0) {
     M2C_UNK HSD_StateInvalidate(M2C_UNK);
     s32 HSD_CObjSetCurrent(s32);
     M2C_UNK HSD_CObjEndCurrent();
@@ -397,7 +397,7 @@ void fn_800C9B9C(void *arg0) {
     }
 }
 
-void fn_800C9BF8(s32 arg0) {
+void fxCamFree(s32 arg0) {
     extern char lbl_801A8760[];
     void heapFree(void *, s32);
     heapFree(lbl_801A8760, arg0);

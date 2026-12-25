@@ -15,13 +15,13 @@ extern u32 *lbl_801FF690;
 #define MT_LOBITS(u) ((u) & 0x7FFFFFFFU)
 #define MT_MIXBITS(u, v) (MT_HIBIT(u) | MT_LOBITS(v))
 
-u32 fn_80096184(void);
+u32 reloadMT(void);
 
 static inline u32 randomMT(void) {
     u32 y;
 
     if (--lbl_801FEB88 < 0) {
-        return fn_80096184();
+        return reloadMT();
     }
 
     y = *lbl_801FF690++;
@@ -45,7 +45,7 @@ static inline void OSs16tof32(s16 *in, volatile f32 *out) {
     *out = *in;
 }
 
-u32 fn_80096184(void) {
+u32 reloadMT(void) {
     register u32 *p0 = lbl_801AD420;
     register u32 *p2 = lbl_801AD420 + 2;
     register u32 *pM = lbl_801AD420 + MT_M;
@@ -83,7 +83,7 @@ extern f32 *lbl_801FF46C;
 
 #pragma push
 #pragma global_optimizer off
-void fn_80096314(void) {
+void viewSpeedTest(void) {
     s32 i;
     f32 sum;
     u32 start;

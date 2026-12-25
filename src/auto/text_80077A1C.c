@@ -28,7 +28,7 @@ u32 *scrGetOperand(void *arg0, void *arg1, s32 **arg2, u32 *arg3);
 u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4);
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-extern void fn_800C56D0(f32 *, f32 *);
+extern void mtxFromYDir(f32 *, f32 *);
 
 typedef struct Vec77A1C {
     f32 x, y, z;
@@ -134,7 +134,7 @@ u32 *scrOpMtxJoint(void *a, State77A1C *b, u32 *c) {
         break;
     case 2:
         c = scrGetTwoOperands(a, b, &p54, &p50, c);
-        fn_800C56D0((f32 *)p54, (f32 *)p50);
+        mtxFromYDir((f32 *)p54, (f32 *)p50);
         break;
     case 3: {
         DObj77A1C *dobj;
@@ -258,26 +258,26 @@ typedef struct ModelSet77E88 {
 } ModelSet77E88;
 
 u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
-    extern u32 *fn_800D8B2C(void *, s32, s32, s32, s32, u32 *);
-    extern void fn_8002B07C(void *, s32, s32, s32, s32, s32);
-    extern void fn_8002B688(void *, s32, s32, s32, s32, s32);
-    extern void fn_8002B2E4(void *, s32, s32, s32, s32, s32);
-    extern void fn_8002B50C(void *, s32, s32, s32, s32, s32);
-    extern void fn_8002B90C(void *, s32, s32, s32, s32, s32);
-    extern void fn_8002B7C0(void *, s32, s32, s32, s32, s32);
-    extern void fn_800C9A70(void);
-    extern void fn_800C9AA4(void);
-    extern void fn_800C9C24(void);
-    extern void fn_800C9D50(void);
+    extern u32 *fxStart(void *, s32, s32, s32, s32, u32 *);
+    extern void chrTrailColored(void *, s32, s32, s32, s32, s32);
+    extern void chrTrailPlain(void *, s32, s32, s32, s32, s32);
+    extern void chrTrailClaw(void *, s32, s32, s32, s32, s32);
+    extern void chrTrailBolt(void *, s32, s32, s32, s32, s32);
+    extern void chrTrailParticle(void *, s32, s32, s32, s32, s32);
+    extern void chrTrailGlow(void *, s32, s32, s32, s32, s32);
+    extern void fxInit(void);
+    extern void fxExit(void);
+    extern void fxPoolInit(void);
+    extern void fxPoolFree(void);
     extern void *modelCreate(void *, s32, s32);
     extern Obj77E88 *modelGetChild(s32, s32);
     extern void *GObj_Create(s32, s32, s32);
     extern void fn_801631CC(void *, u8, s32);
     extern void modelSetGObjData(void *, void *);
     extern void modelAddAnim(void *, s32, s32);
-    extern s32 fn_800CA500(s32, void *, s32, s32, s32);
-    extern s32 fn_800CAC80(void *, s32, s32, s32);
-    extern s32 fn_800CAE94(void *, s32, u32);
+    extern s32 fxCreateModels(s32, void *, s32, s32, s32);
+    extern s32 fxCreate(void *, s32, s32, s32);
+    extern s32 fxSetModel(void *, s32, u32);
     extern void modelGXProc(void *, u32);
     extern void GObj_SetupGXLink(s32, void *, u8, u8);
     extern s32 txgLoad(s32, s32);
@@ -299,7 +299,7 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         c = scrGetTwoOperands(a, b, &p58, &p54, c);
         group = c[0] >> 16;
         index = c[0];
-        c = fn_800D8B2C(a, group, index, *p58, *p54, c + 1);
+        c = fxStart(a, group, index, *p58, *p54, c + 1);
         break;
     }
     case 1: {
@@ -362,34 +362,34 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         kind = c[0];
         switch (kind) {
         case 6:
-            fn_8002B07C(obj, c[1], x, y, z, 0);
+            chrTrailColored(obj, c[1], x, y, z, 0);
             break;
         case 1:
-            fn_8002B688(obj, c[1], x, y, z, 0);
+            chrTrailPlain(obj, c[1], x, y, z, 0);
             break;
         case 2:
         case 3:
-            fn_8002B2E4(obj, c[1], x, y, z, 0);
+            chrTrailClaw(obj, c[1], x, y, z, 0);
             break;
         case 4:
-            fn_8002B50C(obj, c[1], x, y, z, 0);
+            chrTrailBolt(obj, c[1], x, y, z, 0);
             break;
         case 7:
-            fn_8002B90C(obj, c[1], x, y, z, 0);
+            chrTrailParticle(obj, c[1], x, y, z, 0);
             break;
         case 5:
-            fn_8002B7C0(obj, c[1], x, y, z, 0);
+            chrTrailGlow(obj, c[1], x, y, z, 0);
             break;
         }
         c += 5;
         break;
     }
     case 8:
-        fn_800C9A70();
+        fxInit();
         c++;
         break;
     case 9:
-        fn_800C9AA4();
+        fxExit();
         c++;
         break;
     case 10:
@@ -457,16 +457,16 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         break;
     }
     case 13:
-        fn_800C9C24();
+        fxPoolInit();
         c++;
         break;
     case 14:
-        fn_800C9D50();
+        fxPoolFree();
         c++;
         break;
     case 15:
         c = scrGetOperand(a, b, &p58, c);
-        r = fn_800CA500(*p58, scriptPtr(a, c[0]), c[1], c[2], c[3]);
+        r = fxCreateModels(*p58, scriptPtr(a, c[0]), c[1], c[2], c[3]);
         *(s32 *)(b + 0x4C) = r;
         *(s32 *)(b + 0x54) = r;
         c += 4;
@@ -509,14 +509,14 @@ u32 *scrOpEffect(void *a, u8 *b, u32 *c) {
         break;
     }
     case 19:
-        r = fn_800CAC80(scriptPtr(a, c[1]), c[2], c[3], c[4]);
+        r = fxCreate(scriptPtr(a, c[1]), c[2], c[3], c[4]);
         *(s32 *)(b + 0x4C) = r;
         *(s32 *)(b + 0x54) = r;
         c += 5;
         break;
     case 20:
         c = scrGetTwoOperands(a, b, &p58, &p54, c);
-        *(s32 *)(b + 0x54) = fn_800CAE94((void *)*p58, *p54, c[0]);
+        *(s32 *)(b + 0x54) = fxSetModel((void *)*p58, *p54, c[0]);
         c++;
         break;
     case 21:

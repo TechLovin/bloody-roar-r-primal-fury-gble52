@@ -142,20 +142,20 @@ extern s32 aramFileSetCacheFlags(s32);
 extern s32 packOpen(void *, s32);
 s32 *taskCreateFirst(s32, void *, s32);
 extern s32 txgLoad(s32, s32);
-s32 *fn_80089318(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
-s32 fn_800885B4(void);
-s32 fn_80088750(s32);
-s32 fn_800885B4();
-s32 fn_800885B4(void) {
-    extern char fn_800885F0[];
-    s32 *p = taskCreate(5, fn_800885F0, 0x10);
+s32 *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 sndTestCreate(void);
+s32 messageTestCreate(s32);
+s32 sndTestCreate();
+s32 sndTestCreate(void) {
+    extern char sndTestTask[];
+    s32 *p = taskCreate(5, sndTestTask, 0x10);
     *p = 0;
     return 0;
 }
 
 s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2);
 s32 sndBankUnload(void);
-s32 fn_800885F0(s32 *arg0, u32 arg1) {
+s32 sndTestTask(s32 *arg0, u32 arg1) {
     extern char lbl_801876AC[];
     if (arg1 != 0) {
         return 0;
@@ -198,9 +198,9 @@ s32 fn_800885F0(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-s32 fn_80088750(s32 arg0) {
-    extern char fn_8008882C[];
-    extern char fn_80088CE4[];
+s32 messageTestCreate(s32 arg0) {
+    extern char messageTestUnlockTask[];
+    extern char messageTestCardTask[];
     extern char lbl_801876C4[];
     extern char lbl_801876D8[];
     s32 t;
@@ -208,7 +208,7 @@ s32 fn_80088750(s32 arg0) {
 
     switch (arg0) {
     case 0:
-        p = taskCreate(5, fn_8008882C, 0x10);
+        p = taskCreate(5, messageTestUnlockTask, 0x10);
         aramFileSetCacheFlags(0x2000);
         t = packOpen(lbl_801876C4, 0);
         texIdSet(txgLoad((s32)lbl_801876D8, 0x800), 0x69);
@@ -216,7 +216,7 @@ s32 fn_80088750(s32 arg0) {
         aramFileSetCacheFlags(0);
         break;
     case 1:
-        p = taskCreate(5, fn_80088CE4, 0x10);
+        p = taskCreate(5, messageTestCardTask, 0x10);
         break;
     }
     p[0] = 0;
@@ -225,7 +225,7 @@ s32 fn_80088750(s32 arg0) {
 }
 
 extern u8 lbl_80187508[];
-s32 fn_8008882C(s32 *arg0, u32 arg1) {
+s32 messageTestUnlockTask(s32 *arg0, u32 arg1) {
     extern void taskDelete(s32 *);
     extern void spriteBeginCentered(s32, s32);
     extern void spriteCurSetTex(s32, s32, s32);
@@ -337,7 +337,7 @@ s32 fn_8008882C(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-s32 fn_80088CE4(s32 *arg0, u32 arg1) {
+s32 messageTestCardTask(s32 *arg0, u32 arg1) {
     extern void mcDrawMessage(s32, s32, s32);
     extern void taskDelete(void);
     s32 saved;
@@ -441,14 +441,14 @@ s32 fn_80088CE4(s32 *arg0, u32 arg1) {
     return 0;
 }
 
-s32 fn_8008962C(s32 *arg0, u32 arg1);
-s32 *fn_80089318(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 obj2dTask(s32 *arg0, u32 arg1);
+s32 *obj2dCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 *d;
     f32 *sf = (f32 *)arg0;
     if (arg3 == 0) {
-        d = taskCreate(0x14, fn_8008962C, 0x14C);
+        d = taskCreate(0x14, obj2dTask, 0x14C);
     } else {
-        d = taskCreateFirst(0x14, fn_8008962C, 0x14C);
+        d = taskCreateFirst(0x14, obj2dTask, 0x14C);
     }
     if (d != NULL) {
         f32 *df = (f32 *)d;
@@ -530,13 +530,13 @@ s32 *fn_80089318(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return NULL;
 }
 
-void fn_800897FC();
-extern void fn_8008AF5C(void *);
+void obj2dUpdate();
+extern void obj2dDraw(void *);
 
 /* Debug report, compiled out in the release build: only the arguments are evaluated. */
 #define STATE_REPORT (void)
 
-s32 fn_8008962C(s32 *arg0, u32 arg1) {
+s32 obj2dTask(s32 *arg0, u32 arg1) {
     Obj8008AF5C *obj = (Obj8008AF5C *)arg0;
     if (arg1 != 0) {
         if (arg1 & 1) {
@@ -572,7 +572,7 @@ s32 fn_8008962C(s32 *arg0, u32 arg1) {
             return 0;
         }
         if (lbl_801AA1F8[0] == 0 || (obj->unk4 & 0x100)) {
-            fn_800897FC(arg0);
+            obj2dUpdate(arg0);
         }
         if (obj->unk4 & 0x10) {
             if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 4)) {
@@ -591,7 +591,7 @@ s32 fn_8008962C(s32 *arg0, u32 arg1) {
                 return 0;
             }
         }
-        fn_8008AF5C(arg0);
+        obj2dDraw(arg0);
         break;
     case 0xF0:
         obj->unk0 = 0xF1;
@@ -672,7 +672,7 @@ typedef struct TexCoord800897FC {
         } \
     }
 
-void fn_800897FC(Obj8008AF5C *arg0) {
+void obj2dUpdate(Obj8008AF5C *arg0) {
     s32 done = 0;
 
     if (!(arg0->unk4 & 0x8000)) {
@@ -1117,7 +1117,7 @@ void fn_800897FC(Obj8008AF5C *arg0) {
     }
 }
 
-void fn_8008AF5C(void *p) {
+void obj2dDraw(void *p) {
     Obj8008AF5C *arg0 = p;
     extern void spriteBegin(u16, s32);
     extern void spriteBeginCentered(u16, s32);

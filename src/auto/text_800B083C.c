@@ -87,7 +87,7 @@ void spriteBeginCentered(s16 arg0, s32 arg1);
 void spriteCurFlagsOr(s32 a);
 void spriteCurSetScale(f32 farg0);
 void spriteCurSetRotZ(f32 farg0);
-extern s32 fn_800B3714();
+extern s32 objListLoadJObj();
 extern void taskDelete();
 void fadeStart(s16, u16);
 void fadeSetHold(s16);
@@ -102,10 +102,10 @@ extern s32 jobjGetMtx(s32);
 extern s32 padAdjustWrapV(s32 *, s32, s32);
 extern s32 padSetFlagOnPress(u32 *, u32, u32);
 extern s32 padClearFlagOnPress(u32 *, u32, u32);
-extern s32 fn_800B1A2C(u8 *);
-extern void fn_800B2094(void *, void *);
-extern void fn_800B20B0(s32, s32);
-extern void fn_800B16DC(s32 *, s32, s16, s16);
+extern s32 testMenuDraw(u8 *);
+extern void testCamSetTarget(void *, void *);
+extern void testCamControl(s32, s32);
+extern void testMenuInit(s32 *, s32, s16, s16);
 extern s32 padAdjustWrapH(s32 *, s32, s32);
 extern s32 gobjFreeByClass(s32);
 extern void fadeRun(void);
@@ -122,8 +122,8 @@ void spriteCurClear(void);
 void textFlagsAnd(u32 arg0);
 void textFlagsOr(u32 arg0);
 extern void fn_800B1104(void);
-extern s32 fn_800B3660(char *, s32, s32);
-void fn_800AEC00(char *arg0);
+extern s32 objListLoadCObj(char *, s32, s32);
+void primRender(char *arg0);
 void mtxGetAxis(void *, u8, void *);
 extern void vecZero(f32 *);
 extern void PSMTXMultVec(void *, f32 *, f32 *);
@@ -173,7 +173,7 @@ void mtxGetAxis(void *arg0, u8 arg1, void *arg2) {
     }
 }
 
-void fn_800B0974(f32 *arg0, f32 *arg1, f32 lo, f32 hi) {
+void vecClamp(f32 *arg0, f32 *arg1, f32 lo, f32 hi) {
     if (arg0[0] < lo) {
         arg1[0] = lo;
     }
@@ -194,7 +194,7 @@ void fn_800B0974(f32 *arg0, f32 *arg1, f32 lo, f32 hi) {
     }
 }
 
-void fn_800B09D8(f32 *arg0, f32 *arg1, f32 lo, f32 hi) {
+void vecClampYZ(f32 *arg0, f32 *arg1, f32 lo, f32 hi) {
     if (arg0[1] < lo) {
         arg1[1] = lo;
     }
@@ -244,7 +244,7 @@ void mtxCopyTrans(void *arg0, void *arg1) {
     M2C_FIELD(arg1, f32 *, 0x2C) = (f32) M2C_FIELD(arg0, f32 *, 0x2C);
 }
 
-void fn_800B0B04(void *arg0, void *arg1) {
+void mtxSwapAxes(void *arg0, void *arg1) {
     extern char lbl_801973C0[];
     void PSMTXConcat(void *, void *, void *);
     PSMTXConcat(arg0, lbl_801973C0, arg1);
@@ -334,7 +334,7 @@ s32 vecNormalize(f32 *arg0, f32 *arg1, u8 arg2) {
     return 0;
 }
 
-f32 fn_800B0ED0(void *arg0) {
+f32 vecGetYawDeg(void *arg0) {
     return 0.0054931640625f * (f32) mathAtan2(M2C_FIELD(arg0, f32 *, 0), -M2C_FIELD(arg0, f32 *, 8));
 }
 
@@ -351,7 +351,7 @@ static inline f32 sqrtf_inline(f32 d) {
     return d;
 }
 
-void fn_800B0F20(f32 *arg0, f32 *arg1) {
+void vecDirToAngleDeg(f32 *arg0, f32 *arg1) {
     extern s32 mathAtan2(f32, f32);
     f32 y = arg1[1];
     arg0[1] = 0.0054931640625f * (f32) mathAtan2(arg1[2], y);
@@ -360,7 +360,7 @@ void fn_800B0F20(f32 *arg0, f32 *arg1) {
     arg0[3] = arg1[3];
 }
 
-void fn_800B1038(f32 *out, f32 *in) {
+void vecAngleToDirDeg(f32 *out, f32 *in) {
     extern f32 *lbl_801FF46C;
     f32 *tbl = lbl_801FF46C;
     f32 y;
@@ -624,7 +624,7 @@ void strcatFlagNames(s32 arg0, s32 *arg1, u32 arg2) {
     }
 }
 
-void fn_800B16DC(s32 *p, s32 arg1, s16 arg2, s16 arg3) {
+void testMenuInit(s32 *p, s32 arg1, s16 arg2, s16 arg3) {
     extern f32 lbl_802011B8;
     f32 f;
     *(s16 *)((char *)p + 8) = arg2;
@@ -745,7 +745,7 @@ s32 padToggleFlagOnPress(u32 *p, u32 m, u32 v) {
 }
 
 typedef void (*Fn)(void);
-s32 fn_800B1A2C(u8 *arg0) {
+s32 testMenuDraw(u8 *arg0) {
     if (*(Fn *)(arg0 + 0xA4) != NULL) {
         (*(Fn *)(arg0 + 0xA4))();
         return 1;
@@ -981,13 +981,13 @@ s32 fadeTask(LblObjB *obj, u32 arg1) {
     return 0;
 }
 
-void fn_800B2094(void *arg0, void *arg1) {
+void testCamSetTarget(void *arg0, void *arg1) {
     M2C_FIELD(arg0, f32 *, 0xB0) = (f32) M2C_FIELD(arg1, f32 *, 0);
     M2C_FIELD(arg0, f32 *, 0xB4) = (f32) M2C_FIELD(arg1, f32 *, 4);
     M2C_FIELD(arg0, f32 *, 0xB8) = (f32) M2C_FIELD(arg1, f32 *, 8);
 }
 
-void fn_800B20B0(s32 arg0, s32 arg1) {
+void testCamControl(s32 arg0, s32 arg1) {
     extern void fightCamOrbit(s32, f32, f32);
     extern void fightCamDolly(s32, void *, f32, f32, f32);
     extern void fightCamPan(s32, f32, f32);
@@ -1071,11 +1071,11 @@ void spriteCurSetColor(s32 arg0);
 void spriteCurSetUV(f32 *arg0);
 s32 texIdAdd(u32 arg0, u16 arg1);
 s32 txgLoad(char *arg0, s32 arg1);
-s32 fn_800BC2DC(char *arg0, char *arg1, s32 arg2);
-s32 fn_800BCC34(char *arg0, char *arg1, s32 arg2);
-void fn_800BD6EC(void);
+s32 hostSelectFile(char *arg0, char *arg1, s32 arg2);
+s32 dvdSelectFile(char *arg0, char *arg1, s32 arg2);
+void fileSelectFree(void);
 
-s32 fn_800B21F8(TexTest *obj, u32 arg1) {
+s32 testTxgTask(TexTest *obj, u32 arg1) {
     extern u32 *texIdFind(u16);
     extern TexInfo *texIdGetTexture(u16, u32);
     extern void spriteBeginCentered(u16, s32);
@@ -1292,7 +1292,7 @@ s32 fn_800B21F8(TexTest *obj, u32 arg1) {
             if (lbl_801A8C34[9] & 0x100) {
                 if (lbl_801A8C34[10] & 0x400) {
                     *timer = 0xB4;
-                    if (fn_800BCC34(name, lbl_801FED50, 0x10) != 0) {
+                    if (dvdSelectFile(name, lbl_801FED50, 0x10) != 0) {
                         file = txgLoad(name, 0x800);
                         if (file != 0) {
                             for (*no = 1; texIdAdd(file, *no) == 2; (*no)++) {
@@ -1304,7 +1304,7 @@ s32 fn_800B21F8(TexTest *obj, u32 arg1) {
                     }
                 } else if (lbl_801A8C34[10] & 0x200) {
                     *timer = 0xB4;
-                    if (fn_800BC2DC(name, lbl_801FED50, 0x10) != 0) {
+                    if (hostSelectFile(name, lbl_801FED50, 0x10) != 0) {
                         file = txgLoad(name, 0x800);
                         if (file != 0) {
                             for (*no = 1; texIdAdd(file, *no) == 2; (*no)++) {
@@ -1419,7 +1419,7 @@ s32 fn_800B21F8(TexTest *obj, u32 arg1) {
         }
         break;
     case 0xF0:
-        fn_800BD6EC();
+        fileSelectFree();
         obj->state = 0xF1;
     case 0xF1:
         taskDelete(obj);
@@ -1428,7 +1428,7 @@ s32 fn_800B21F8(TexTest *obj, u32 arg1) {
     return 0;
 }
 
-void fn_800B2EB4(BufState *s) {
+void keyRecClear(BufState *s) {
     s->data = 0;
     s->count = 0;
     s->flags = 0;
@@ -1438,7 +1438,7 @@ void fn_800B2EB4(BufState *s) {
     s->lo = 0xFFFF;
 }
 
-void fn_800B2EE0(BufState *s, s32 size, u32 flags, s32 alloc) {
+void keyRecAlloc(BufState *s, s32 size, u32 flags, s32 alloc) {
     if (alloc != 0) {
         s->data = (u32 *)heapAlloc(lbl_801A8760, size + 4);
         s->count = size / 4;
@@ -1450,7 +1450,7 @@ void fn_800B2EE0(BufState *s, s32 size, u32 flags, s32 alloc) {
     s->lo = 0xFFFF;
 }
 
-void fn_800B2F68(s32 *arg0, s32 arg1) {
+void keyRecFlagsAnd(s32 *arg0, s32 arg1) {
     *arg0 &= arg1;
 }
 
@@ -1460,7 +1460,7 @@ static inline u32 packRun(u32 count, u32 value) {
     return value;
 }
 
-s32 fn_800B2F78(RunBuf *buf, u16 val) {
+s32 keyRecWrite(RunBuf *buf, u16 val) {
     s32 ret;
     if (!(buf->flags & 0x80000000)) {
         if (!(buf->flags & 2)) {
@@ -1518,7 +1518,7 @@ s32 fn_800B2F78(RunBuf *buf, u16 val) {
     return ret;
 }
 
-s32 fn_800B313C(BufState *s) {
+s32 keyRecFinish(BufState *s) {
     if (s->flags & 0x20000000) {
         return s->rem;
     }
@@ -1539,7 +1539,7 @@ s32 fn_800B313C(BufState *s) {
     return s->rem;
 }
 
-s32 fn_800B321C(void *arg0, s32 arg1) {
+s32 keyRecGetPercent(void *arg0, s32 arg1) {
     if (!(M2C_FIELD(arg0, s32 *, 0) & 0x40000000)) {
         if (arg1 == 1) {
             return (s32) (M2C_FIELD(arg0, s32 *, 0x14) * 0x64) / (s32) M2C_FIELD(arg0, s32 *, 0x10);
@@ -1552,7 +1552,7 @@ s32 fn_800B321C(void *arg0, s32 arg1) {
     return 0;
 }
 
-u32 fn_800B327C(Seq800B *s) {
+u32 keyRecRead(Seq800B *s) {
     u32 ret = 0xFFFF;
     if (s->data != NULL) {
         u32 f = s->flags;
@@ -1597,7 +1597,7 @@ u32 fn_800B327C(Seq800B *s) {
 }
 
 extern u16 inputMapButtons(void *, s32);
-u32 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
+u32 inputMapMirror(BufState *s, char *arg1, s32 arg2) {
     s32 pad[2];
     s32 neg = 0;
     u32 ret = 0;
@@ -1619,14 +1619,14 @@ u32 fn_800B3384(BufState *s, char *arg1, s32 arg2) {
     return ret;
 }
 
-void fn_800B3454(char *arg0) {
+void testCamGXProc(char *arg0) {
     s32 pad[2];
     if (!(*(u16 *)(*(char **)(arg0 + 0x2c) + 6) & 1)) {
         HSD_StateInvalidate(-1);
         if (HSD_CObjSetCurrent(*(s32 *)(arg0 + 0x28)) != 0) {
             fn_8016351C(arg0, 7);
             HSD_CObjEndCurrent();
-            fn_800AEC00(arg0);
+            primRender(arg0);
             HSD_LObjDeleteCurrentAll(0);
             HSD_FogSet(0);
         }
@@ -1635,7 +1635,7 @@ void fn_800B3454(char *arg0) {
 
 extern u16 lbl_801FF770;
 extern s32 lbl_801B0D60[];
-void fn_800B34CC(char *arg0, u32 arg1) {
+void testLightGXProc(char *arg0, u32 arg1) {
     u16 *p = *(u16 **)(arg0 + 0x2c);
     if (arg1 == 0 && !(*p & 1)) {
         fn_8014179C(*(void **)(arg0 + 0x28));
@@ -1644,7 +1644,7 @@ void fn_800B34CC(char *arg0, u32 arg1) {
     }
 }
 
-void fn_800B3510(void) {
+void objListClear(void) {
     u32 i;
     int k;
 
@@ -1660,7 +1660,7 @@ void fn_800B3510(void) {
     }
 }
 
-s32 fn_800B3660(char *arg0, s32 arg1, s32 arg2) {
+s32 objListLoadCObj(char *arg0, s32 arg1, s32 arg2) {
     s32 r;
     *(s32 *)(arg0 + 0x18) = arg1;
     *(s32 *)(arg0 + 0x1c) = arg2;
@@ -1672,7 +1672,7 @@ s32 fn_800B3660(char *arg0, s32 arg1, s32 arg2) {
     return r;
 }
 
-s32 fn_800B36B4(void) {
+s32 objListLoadLObj(void) {
     void *u;
     s32 r = HSD_LObjLoadDesc(u);
     if ((&lbl_801FF770)[1] < 0x80) {
@@ -1682,13 +1682,13 @@ s32 fn_800B36B4(void) {
     return r;
 }
 
-void fn_800B3704(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void lightDescSet(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_FIELD(arg0, s32 *, 4) = arg1;
     M2C_FIELD(arg0, s32 *, 0x10) = arg2;
     M2C_FIELD(arg0, s32 *, 0x18) = arg3;
 }
 
-s32 fn_800B3714(void) {
+s32 objListLoadJObj(void) {
     s32 HSD_JObjLoadJoint();
     s32 r = HSD_JObjLoadJoint();
     if ((&lbl_801FF770)[2] < 0x80) {
@@ -1698,12 +1698,12 @@ s32 fn_800B3714(void) {
     return r;
 }
 
-u8 fn_800B3764(void) {
+u8 testFrameWait(void) {
     s32 HSD_PadGetRawQueueCount();
     void HSD_PerfInitStat();
     void HSD_PerfSetStartTime();
     void HSD_PerfSetTotalTime();
-    void fn_800BBD78();
+    void hostUpdate();
     extern s16 lbl_801AA188[];
     u8 r;
 
@@ -1719,16 +1719,16 @@ u8 fn_800B3764(void) {
     if (lbl_801AA188[0] != 0) {
         HSD_PerfSetStartTime();
     }
-    fn_800BBD78();
+    hostUpdate();
     return r;
 }
 
-void fn_800B37D8(void) {
+void testFrameStart(void) {
     s32 HSD_PadGetRawQueueCount();
     void HSD_PerfInitStat();
     void HSD_PerfSetStartTime();
     void HSD_PerfSetTotalTime();
-    void fn_800BBD78();
+    void hostUpdate();
     void padUpdate();
     void frameDraw();
     extern s16 lbl_801AA188[];
@@ -1744,7 +1744,7 @@ void fn_800B37D8(void) {
     if (lbl_801AA188[0] != 0) {
         HSD_PerfSetStartTime();
     }
-    fn_800BBD78();
+    hostUpdate();
     padUpdate();
     frameDraw();
 }

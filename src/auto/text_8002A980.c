@@ -42,16 +42,16 @@ s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
 void HSD_LObjSetPosition(void *, s32 *);
 s32 lightCreatePoint(s32 arg0, s32 arg1);
 s32 txgLoad(s32 arg0, s32 arg1);
-extern void fn_8002B07C();
-extern void fn_8002B2E4();
-extern void fn_8002B50C();
-extern void fn_8002B688();
-extern void fn_8002B90C();
-extern void fn_8002B7C0();
+extern void chrTrailColored();
+extern void chrTrailClaw();
+extern void chrTrailBolt();
+extern void chrTrailPlain();
+extern void chrTrailParticle();
+extern void chrTrailGlow();
 extern void chrJointEffect();
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
-void fn_800C5320(f32 *out, s32 x, s32 y);
+void vecFromLatLong(f32 *out, s32 x, s32 y);
 
 static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
     dst[0] = *x;
@@ -74,7 +74,7 @@ void hitEffectGuard(void *arg0, f32 *arg1, s32 arg2, s32 arg3) {
         *(f32 *)(lbl_801A8D78 + 0xF60) = arg1[0];
         *(f32 *)(lbl_801A8D78 + 0xF64) = arg1[1];
         *(f32 *)(lbl_801A8D78 + 0xF68) = arg1[2];
-        fn_800C5320((f32 *)(lbl_801A8D78 + 0xF70), arg3 - 0x4000, arg2 + 0x4000);
+        vecFromLatLong((f32 *)(lbl_801A8D78 + 0xF70), arg3 - 0x4000, arg2 + 0x4000);
         *(f32 *)(lbl_801A8D78 + 0x460) = -60.0f;
         zero = 0;
         *(s32 *)(lbl_801A8D78 + 0x860) = zero;
@@ -104,7 +104,7 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern void HSD_LObjSetPosition();
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
     extern void *fightLightSet();
-    extern void fn_800C5320(f32 *out, s32 x, s32 y);
+    extern void vecFromLatLong(f32 *out, s32 x, s32 y);
     extern u8 *fn_8016BC70(s32, s32, s32);
     f32 *y;
     f32 *z;
@@ -120,7 +120,7 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (!(*(u32 *)(*(u8 **)(arg0 + 0x38) + 0x128) & 0x40)) {
         setVector((f32 *)(lbl_801A8D78 + 0xF60), arg1, y = &arg1[1], z = &arg1[2]);
         dir = (f32 *)(lbl_801A8D78 + 0xF70);
-        fn_800C5320(dir, arg3 - 0x4000, arg2 + 0x4000);
+        vecFromLatLong(dir, arg3 - 0x4000, arg2 + 0x4000);
         if (*(u32 *)(*(u8 **)(arg0 + 0x38) + 0x12C) & 0x20000) {
             *(f32 *)(lbl_801A8D78 + 0x460) = -56.0f;
             v = 1.2f * (f32)arg4;
@@ -195,13 +195,13 @@ void hitEffectCreate(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-void fn_8002AE2C(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
+void hitEffectSpark(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     extern void taskSendList();
     extern s32 lightCreatePoint();
     extern void *fightLightSet();
     extern void HSD_LObjSetDistAttn(s32, s32, f32, f32);
     extern void HSD_LObjSetPosition();
-    extern void fn_800C5320(f32 *out, s32 x, s32 y);
+    extern void vecFromLatLong(f32 *out, s32 x, s32 y);
     extern u8 *fn_8016BC70(s32, s32, s32);
     f32 *y;
     f32 *z;
@@ -214,7 +214,7 @@ void fn_8002AE2C(u8 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     if (!(*(u32 *)(*(u8 **)(self + 0x38) + 0x128) & 0x40)) {
         setVector((f32 *)(lbl_801A8D78 + 0xF60), pos, y = &pos[1], z = &pos[2]);
         dir = (f32 *)(lbl_801A8D78 + 0xF70);
-        fn_800C5320(dir, arg3 + 0x4000, arg2 + 0x4000);
+        vecFromLatLong(dir, arg3 + 0x4000, arg2 + 0x4000);
         *(s32 *)(lbl_801A8D78 + 0x860) = 0;
         *(s32 *)(lbl_801A8D78 + 0x54) = 0;
         *(s32 *)(lbl_801A8D78 + 0x58) = 1;
@@ -280,14 +280,14 @@ void fn_8002B078(void) {
 
 }
 
-void fn_8002B07C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void chrTrailColored(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern u8 lbl_8017E240[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019C1B0[];
     s32 modelGetMappedJointMtx(void *, void *, s32);
-    u8 *fn_800DB7BC(u8 *, s32, s32, s32, s32);
-    u8 *fn_800E0F10(s32, s32, u8 *, s32, s32, s32);
-    u8 *r = fn_800DB7BC(arg0, modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1), 9, 8, 5);
+    u8 *fxTrailCreate(u8 *, s32, s32, s32, s32);
+    u8 *fxTrailBoltCreate(s32, s32, u8 *, s32, s32, s32);
+    u8 *r = fxTrailCreate(arg0, modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1), 9, 8, 5);
     if (r != NULL) {
         f32 *f;
         r[0x4C] = 0x8C;
@@ -322,7 +322,7 @@ void fn_8002B07C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         *(s16 *)(r + 0x5E) = (s16)arg3;
         *(s32 *)(r + 0x74) = arg4;
     }
-    r = fn_800E0F10(9, txgLoad((s32)lbl_8017E240, 0), arg0, 3, 0x10, 2);
+    r = fxTrailBoltCreate(9, txgLoad((s32)lbl_8017E240, 0), arg0, 3, 0x10, 2);
     if (r != NULL) {
         u8 *p;
         f32 *g;
@@ -363,10 +363,10 @@ void fn_8002B07C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-void fn_8002B2E4(F2B2E4Obj *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void chrTrailClaw(F2B2E4Obj *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern s32 txgLoad(void *, s32);
     extern s32 modelGetMappedJointMtx(s32, s32, s32);
-    extern F2B2E4Fx *fn_800DE850(s32, void *, s32, s32, s32, s16);
+    extern F2B2E4Fx *fxTrailClawCreate(s32, void *, s32, s32, s32, s16);
     extern char lbl_8019B9AC[];
     extern s16 lbl_8019BACC[][2];
     extern F2B2E4Tbl lbl_8019BCA0[];
@@ -379,7 +379,7 @@ void fn_8002B2E4(F2B2E4Obj *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     switch (arg1) {
     case 0xE:
     case 0xA:
-        r = fn_800DE850(h, arg0, x, 3, 8, lbl_8019BACC[arg0->cls][0]);
+        r = fxTrailClawCreate(h, arg0, x, 3, 8, lbl_8019BACC[arg0->cls][0]);
         if (r == 0) return;
         s = &lbl_8019BCA0[arg0->cls].a;
         r->p0.x = s->x; r->p0.y = s->y; r->p0.z = s->z;
@@ -390,7 +390,7 @@ void fn_8002B2E4(F2B2E4Obj *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         break;
     case 0x2D:
     case 0x33:
-        r = fn_800DE850(h, arg0, x, 3, 8, lbl_8019BACC[arg0->cls][1]);
+        r = fxTrailClawCreate(h, arg0, x, 3, 8, lbl_8019BACC[arg0->cls][1]);
         if (r == 0) return;
         s = &lbl_8019BF28[arg0->cls].a;
         r->p0.x = s->x; r->p0.y = s->y; r->p0.z = s->z;
@@ -412,14 +412,14 @@ void fn_8002B2E4(F2B2E4Obj *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     r->f114 = arg4;
 }
 
-void fn_8002B50C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void chrTrailBolt(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern u8 lbl_8017E240[];
     extern u8 lbl_8019BB14[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019BF28[];
     s32 modelGetMappedJointMtx(void *, void *, s32);
-    u8 *fn_800E0F10(s32, s32, u8 *, s32, s32, s32);
-    u8 *r = fn_800E0F10(9, txgLoad((s32)lbl_8017E240, 0), arg0, 3, 0x10, 2);
+    u8 *fxTrailBoltCreate(s32, s32, u8 *, s32, s32, s32);
+    u8 *r = fxTrailBoltCreate(9, txgLoad((s32)lbl_8017E240, 0), arg0, 3, 0x10, 2);
     if (r != NULL) {
         u8 *p;
         f32 *f;
@@ -460,12 +460,12 @@ void fn_8002B50C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-void fn_8002B688(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void chrTrailPlain(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern u8 lbl_8019B120[];
     extern u8 lbl_8019BCA0[];
     s32 modelGetMappedJointMtx(void *, void *, s32);
-    u8 *fn_800DB7BC(u8 *, s32, s32, s32, s32);
-    u8 *r = fn_800DB7BC(arg0, modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1), 9, 0xC, 6);
+    u8 *fxTrailCreate(u8 *, s32, s32, s32, s32);
+    u8 *r = fxTrailCreate(arg0, modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), arg1), 9, 0xC, 6);
     if (r != NULL) {
         u8 *p = lbl_8019B120 + *(s32 *)(arg0 + 0x18) * 4;
         f32 *f;
@@ -491,13 +491,13 @@ void fn_8002B688(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-void fn_8002B7C0(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void chrTrailGlow(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern u8 lbl_8019B9AC[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019BF28[];
     s32 modelGetMappedJointMtx(void *, void *, s32);
-    u8 *fn_800DFEB0(u8 *, s32, s32, s32, s32);
-    u8 *r = fn_800DFEB0(arg0, txgLoad((s32)(lbl_8019B9AC + *(s32 *)(arg0 + 0x18) * 0x10), 0), 1, 0xC, 5);
+    u8 *fxTrailGlowCreate(u8 *, s32, s32, s32, s32);
+    u8 *r = fxTrailGlowCreate(arg0, txgLoad((s32)(lbl_8019B9AC + *(s32 *)(arg0 + 0x18) * 0x10), 0), 1, 0xC, 5);
     if (r != NULL) {
         s32 id;
         u8 *p;
@@ -536,13 +536,13 @@ void fn_8002B7C0(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
-void fn_8002B90C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void chrTrailParticle(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern u8 lbl_8019BB38[];
     extern u8 lbl_8019BBEC[];
     extern u8 lbl_8019BCA0[];
     extern u8 lbl_8019BF28[];
     s32 modelGetMappedJointMtx(s32, s32, s32);
-    u8 *fn_800E2374(u8 *, s32, s32, s32);
+    u8 *fxTrailParticleCreate(u8 *, s32, s32, s32);
     u8 *fn_8016BC70(s32, s32, s32);
     s32 psAddGeneratorAppSRT_begin(u8 *, s32);
     s32 pad[2];
@@ -554,7 +554,7 @@ void fn_8002B90C(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     } else {
         e = (s16 *)(lbl_8019BB38 + *(s32 *)(arg0 + 0x18) * 10);
     }
-    r = fn_800E2374(arg0, 0, e[1], e[2]);
+    r = fxTrailParticleCreate(arg0, 0, e[1], e[2]);
     if (r != NULL) {
         *(s32 *)(r + 0x14) = modelGetMappedJointMtx(*(s32 *)(arg0 + 0x10C), *(s32 *)(arg0 + 0x108), arg1);
         if (e[0] == 0) {

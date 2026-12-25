@@ -127,7 +127,7 @@ void chrDebugPrint(void *arg0) {
 void chrFree(D8A4_Work *obj) {
     extern char lbl_801AA480[];
     void heapFree(void *, void *);
-    void fn_800BBA1C(u8 *);
+    void boneFree(u8 *);
     void modelFreeTree(u32);
     int i;
     if (obj->parts[0].unk0 == obj->parts[3].unk0) {
@@ -139,7 +139,7 @@ void chrFree(D8A4_Work *obj) {
     }
     for (i = 0; i < 4; i++) {
         if (obj->parts[i].unk0 != 0) {
-            fn_800BBA1C((u8 *)obj->parts[i].unk0);
+            boneFree((u8 *)obj->parts[i].unk0);
             modelFreeTree(obj->parts[i].unk0);
         }
         if (obj->parts[i].unk8 != 0) {

@@ -48,8 +48,8 @@ extern u32 HSD_Rand();
 extern u32 HSD_Rand();
 extern s32 txgLoad(s32, s32);
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-void fn_800C540C(f32 *out, s32 x, s32 y);
-void fn_800C546C(f32 *out, s32 x, s32 y);
+void vecFromPolar(f32 *out, s32 x, s32 y);
+void vecFromPolarX(f32 *out, s32 x, s32 y);
 s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
 extern void (*lbl_8019AF10[])(s32, s32, s32);
 
@@ -88,7 +88,7 @@ static inline void setVector(f32 *dst, f32 *x, f32 *y, f32 *z) {
     dst[2] = *z;
 }
 
-u8 *fn_800D8D78(u8 *unused, u8 *a, u8 *b) {
+u8 *fxSendPosDir(u8 *unused, u8 *a, u8 *b) {
     extern u8 *fn_8016BC70(s32, s32, s32);
     f32 *y;
     f32 *z;
@@ -107,7 +107,7 @@ u8 *fn_800D8D78(u8 *unused, u8 *a, u8 *b) {
     *(y = &pos[1]) = t[7];
     *(z = &pos[2]) = t[11];
     dir = &((EffParams *)lbl_801A8D78)->v[1].x;
-    fn_800C540C(dir, -(*(s32 *)(a + 0x280) + 0x8000),
+    vecFromPolar(dir, -(*(s32 *)(a + 0x280) + 0x8000),
                 -((((*(s32 *)(a + 0x190) + *(s32 *)(a + 0x19C) + *(s32 *)(a + 0x278)) << 16) >> 16) - 0x4000));
     ((EffParams *)lbl_801A8D78)->i[0] = *(s32 *)(b + 4);
     ((EffParams *)lbl_801A8D78)->i[1] = *(s32 *)(b + 8);
@@ -138,7 +138,7 @@ u8 *fn_800D8D78(u8 *unused, u8 *a, u8 *b) {
     return b + 0xC;
 }
 
-s32 *fn_800D8FD4(s32 a, u8 *arg1, s32 *arg2) {
+s32 *fxSendValues(s32 a, u8 *arg1, s32 *arg2) {
     *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
     *(s32 *)(lbl_801A8D78 + 0x64) = arg2[1];
     *(s32 *)(lbl_801A8D78 + 0x68) = arg2[2];
@@ -149,7 +149,7 @@ s32 *fn_800D8FD4(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 3;
 }
 
-s32 *fn_800D9048(s32 a, u8 *arg1, s32 *arg2) {
+s32 *fxSendJointValues(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
     *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
@@ -161,7 +161,7 @@ s32 *fn_800D9048(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 3;
 }
 
-s32 *fn_800D90C8(s32 a, u8 *arg1, s32 *arg2) {
+s32 *fxSendJointVec(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
     *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
@@ -174,7 +174,7 @@ s32 *fn_800D90C8(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 5;
 }
 
-s32 *fn_800D9150(s32 a, u8 *arg1, s32 *arg2) {
+s32 *fxSendJointNumber(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
     *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(lbl_801A8D78 + 0x60) = arg2[1];
@@ -183,8 +183,8 @@ s32 *fn_800D9150(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 3;
 }
 
-extern void fn_800C546C(f32 *, s32, s32);
-u8 *fn_800D91B8(void *arg0, u8 *arg1, u8 *arg2) {
+extern void vecFromPolarX(f32 *, s32, s32);
+u8 *fxSendJointAlpha(void *arg0, u8 *arg1, u8 *arg2) {
     u8 *g;
     s32 t;
     f32 sp[2];
@@ -206,7 +206,7 @@ u8 *fn_800D91B8(void *arg0, u8 *arg1, u8 *arg2) {
         break;
     case 4: {
         s32 r = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), *(s32 *)(arg2 + 0x18));
-        fn_800C546C(sp, -(*(s32 *)(arg2 + 0x1C) * 16 - 0x8000), *(s32 *)(arg2 + 0x20) * 16 + 0x4000);
+        vecFromPolarX(sp, -(*(s32 *)(arg2 + 0x1C) * 16 - 0x8000), *(s32 *)(arg2 + 0x20) * 16 + 0x4000);
         PSMTXMultVecSR(r, sp, g + 0xF60);
         arg2 += 0x24;
         break;
@@ -217,8 +217,8 @@ u8 *fn_800D91B8(void *arg0, u8 *arg1, u8 *arg2) {
 }
 
 extern s16 *lbl_8019B474[];
-extern E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-u8 *fn_800D92E8(s32 unused, s32 *arg0, s32 *arg1) {
+extern E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+u8 *fxStartSpark(s32 unused, s32 *arg0, s32 *arg1) {
     s32 kind = arg1[0];
     u8 *tb = (u8 *)lbl_8019AF10;
     s32 h;
@@ -245,7 +245,7 @@ u8 *fn_800D92E8(s32 unused, s32 *arg0, s32 *arg1) {
         s = lbl_8019B474[idx];
     }
     for (;;) {
-        r = (u8 *)fn_800E59AC(arg0, h, *s, *(s32 *)(p + 8), *(s32 *)(p + 0xC));
+        r = (u8 *)fxSparkCreate(arg0, h, *s, *(s32 *)(p + 8), *(s32 *)(p + 0xC));
         if (r == 0) {
             break;
         }
@@ -295,15 +295,15 @@ u8 *fn_800D92E8(s32 unused, s32 *arg0, s32 *arg1) {
     return p;
 }
 
-void *fn_800D9540(void *unused, u8 *arg0, u8 *arg1) {
+void *fxStartTrail(void *unused, u8 *arg0, u8 *arg1) {
     extern s16 lbl_801AA188[];
     s32 modelGetMappedJointMtx(void *, void *, s32);
-    u8 *fn_800DB7BC(u8 *, s32, s32, s32, s32);
+    u8 *fxTrailCreate(u8 *, s32, s32, s32, s32);
     u8 *r;
     if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) {
         return arg1 + 0x38;
     }
-    r = fn_800DB7BC(arg0, modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), *(s32 *)arg1), *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC));
+    r = fxTrailCreate(arg0, modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), *(s32 *)arg1), *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC));
     if (r != NULL) {
         u32 v;
         *(f32 *)(r + 0x38) = *(f32 *)(arg1 + 0x10);
@@ -328,8 +328,8 @@ void *fn_800D9540(void *unused, u8 *arg0, u8 *arg1) {
     return arg1 + 0x38;
 }
 
-extern void *fn_800E2AB0();
-void *fn_800D964C(void *arg0, s32 arg1, void *arg2) {
+extern void *fxFlareCreate();
+void *fxStartFlare(void *arg0, s32 arg1, void *arg2) {
     s32 *p = (s32 *)(*(s32 *)((u8 *)*(void **)((u8 *)arg0 + 0x10) + 0x5c) + *(s32 *)arg2);
     u8 *o;
     s16 *a;
@@ -350,7 +350,7 @@ void *fn_800D964C(void *arg0, s32 arg1, void *arg2) {
         }
         p++;
     }
-    o = fn_800E2AB0(r, p[1], p[2]);
+    o = fxFlareCreate(r, p[1], p[2]);
     if (o != 0) {
         a = (s16 *)(p + 4);
         c = (f32 *)a;
@@ -374,8 +374,8 @@ void *fn_800D964C(void *arg0, s32 arg1, void *arg2) {
     return (u8 *)arg2 + 0x10;
 }
 
-extern void *fn_800DD4D4(void *, s32, s32, s32, s32, s32);
-/* effect made of several parts (created by fn_800DD4D4) and its description in the data */
+extern void *fxTrailMultiCreate(void *, s32, s32, s32, s32, s32);
+/* effect made of several parts (created by fxTrailMultiCreate) and its description in the data */
 typedef struct EffPartDef {
     s32 joint;
     f32 pos[3];
@@ -424,7 +424,7 @@ static inline void initEffPart(EffPart *part, EffPartDef *def) {
     }
 }
 
-u8 *fn_800D9784(u8 *arg0, u8 *arg1, s32 *arg2) {
+u8 *fxStartTrailMulti(u8 *arg0, u8 *arg1, s32 *arg2) {
     EffPartsDef *q;
     EffPart *e;
     EffPartDef *s;
@@ -445,7 +445,7 @@ u8 *fn_800D9784(u8 *arg0, u8 *arg1, s32 *arg2) {
     switch (*arg2++) {
     case 0:
         q = (EffPartsDef *)(*(u8 **)(*(u8 **)(arg0 + 0x10) + 0x5C) + arg2[0]);
-        r = fn_800DD4D4(arg1, q->unk0, q->unk4, q->unk8, q->unkC, q->unk10);
+        r = fxTrailMultiCreate(arg1, q->unk0, q->unk4, q->unk8, q->unkC, q->unk10);
         if (r != NULL) {
             r->unk2C = q->unk14;
             r->unk24 = q->unk18;
@@ -466,7 +466,7 @@ u8 *fn_800D9784(u8 *arg0, u8 *arg1, s32 *arg2) {
         } else {
             q = (EffPartsDef *)(*(u8 **)(*(u8 **)(arg0 + 0x10) + 0x5C) + arg2[0]);
         }
-        r = fn_800DD4D4(arg1, q->unk0, q->unk4, q->unk8, q->unkC, q->unk10);
+        r = fxTrailMultiCreate(arg1, q->unk0, q->unk4, q->unk8, q->unkC, q->unk10);
         if (r != NULL) {
             r->unk2C = q->unk14;
             r->unk24 = q->unk18;
@@ -483,7 +483,7 @@ u8 *fn_800D9784(u8 *arg0, u8 *arg1, s32 *arg2) {
         break;
     case 2:
         q = (EffPartsDef *)(*(u8 **)(*(u8 **)(arg0 + 0x10) + 0x5C) + arg2[0]);
-        r = fn_800DD4D4(arg1, q->unk0, q->unk4, q->unk8, q->unkC, q->unk10);
+        r = fxTrailMultiCreate(arg1, q->unk0, q->unk4, q->unk8, q->unkC, q->unk10);
         if (r != NULL) {
             r->unk2C = q->unk14;
             r->unk24 = arg2[1];
@@ -501,8 +501,8 @@ u8 *fn_800D9784(u8 *arg0, u8 *arg1, s32 *arg2) {
     }
     return (u8 *)arg2;
 }
-extern E4388 *fn_800E4388(s32, s32 *, s32, u32, u32);
-/* effect object as set up by fn_800D9D7C */
+extern E4388 *fxBoltCreate(s32, s32 *, s32, u32, u32);
+/* effect object as set up by fxStartBolts */
 typedef struct EffObj {
     u8 pad0[0x14];
     s32 unk14;
@@ -545,7 +545,7 @@ static inline void vecCopy(EffVec *in, EffVec *out) {
     out->z = in->z;
 }
 
-s32 *fn_800D9B20(s32 unused, u8 *arg0, s32 *arg1) {
+s32 *fxStartBolt(s32 unused, u8 *arg0, s32 *arg1) {
     s32 r;
     u8 *tbl = (u8 *)lbl_8019AF10;
     s32 kind = arg1[0];
@@ -576,7 +576,7 @@ s32 *fn_800D9B20(s32 unused, u8 *arg0, s32 *arg1) {
             r = 0x120001;
             break;
         }
-        r = (s32)fn_800E4388(r, (s32 *)arg0, a, b, c);
+        r = (s32)fxBoltCreate(r, (s32 *)arg0, a, b, c);
     }
     if (r != 0) {
         u8 *e = (u8 *)r;
@@ -585,7 +585,7 @@ s32 *fn_800D9B20(s32 unused, u8 *arg0, s32 *arg1) {
         case 1:
             *(s16 *)(e + 0x2A) = p[0x11];
         case 0:
-            fn_800C546C((f32 *)(e + 0x54), -(p[2] * 16 - 0x8000), d + 0x4000);
+            vecFromPolarX((f32 *)(e + 0x54), -(p[2] * 16 - 0x8000), d + 0x4000);
             *(s32 *)(e + 0x78) = 182.04445f * *(f32 *)&p[4];
             *(s32 *)(e + 0x7C) = 182.04445f * *(f32 *)&p[5];
             p += 6;
@@ -613,7 +613,7 @@ s32 *fn_800D9B20(s32 unused, u8 *arg0, s32 *arg1) {
     return p;
 }
 
-s32 *fn_800D9D7C(s32 unused, u8 *arg0, s32 *arg1) {
+s32 *fxStartBolts(s32 unused, u8 *arg0, s32 *arg1) {
     EffObj *e;
     f32 *b;
     u8 *tbl = (u8 *)lbl_8019AF10;
@@ -643,7 +643,7 @@ s32 *fn_800D9D7C(s32 unused, u8 *arg0, s32 *arg1) {
     n = p[1];
     step = 0x10000 / n;
     for (i = 0; i < n; i++) {
-        e = (EffObj *)fn_800E4388(r, (s32 *)arg0, a, 0, 0);
+        e = (EffObj *)fxBoltCreate(r, (s32 *)arg0, a, 0, 0);
         if (e == NULL) break;
         q = p;
         switch (kind) {
@@ -660,7 +660,7 @@ s32 *fn_800D9D7C(s32 unused, u8 *arg0, s32 *arg1) {
             v[1] = *(f32 *)(arg0 + 0x154);
             v[2] += s * lbl_801FF46C[idx & 0x3FFF];
             vecCopy((EffVec *)v, (EffVec *)e->pos);
-            fn_800C540C(e->dir, 182.04445f * ((f32 *)q)[2], 0x18000 - ang);
+            vecFromPolar(e->dir, 182.04445f * ((f32 *)q)[2], 0x18000 - ang);
             e->unk78 = 182.04445f * ((f32 *)p)[5];
             e->unk7C = 182.04445f * ((f32 *)p)[6];
             q += 7;
@@ -691,11 +691,11 @@ s32 *fn_800D9D7C(s32 unused, u8 *arg0, s32 *arg1) {
     return p;
 }
 
-extern u8 *fn_800E0F10(s32, s32, u8 *, s32, s32, s32);
+extern u8 *fxTrailBoltCreate(s32, s32, u8 *, s32, s32, s32);
 
 #pragma push
 #pragma inline_depth(0)
-u8 *fn_800DA080(u8 *arg0, u8 *arg1, s32 *arg2) {
+u8 *fxStartTrailBolt(u8 *arg0, u8 *arg1, s32 *arg2) {
     u8 *n;
     u8 *e;
     u8 *r;
@@ -727,7 +727,7 @@ u8 *fn_800DA080(u8 *arg0, u8 *arg1, s32 *arg2) {
         break;
     }
     id = txgLoad((s32)(tbl + 0xD4), 0);
-    r = fn_800E0F10(*(s32 *)e, id, arg1, *(s32 *)(e + 4), *(s32 *)(e + 8), *(s32 *)(e + 0xC));
+    r = fxTrailBoltCreate(*(s32 *)e, id, arg1, *(s32 *)(e + 4), *(s32 *)(e + 8), *(s32 *)(e + 0xC));
     if (r != NULL) {
         u8 *t = tbl + *(s32 *)(e + 0x10) * 4;
         u8 *base = e;
@@ -753,7 +753,7 @@ u8 *fn_800DA080(u8 *arg0, u8 *arg1, s32 *arg2) {
 }
 #pragma pop
 
-u8 *fn_800DA230(s32 a, s32 b, u8 *arg2) {
+u8 *fxStartGeneratorAt(s32 a, s32 b, u8 *arg2) {
     extern u8 lbl_801A8D78[];
     extern s16 lbl_801AA12C[];
     extern s16 lbl_801AA188[];
@@ -791,7 +791,7 @@ u8 *fn_800DA230(s32 a, s32 b, u8 *arg2) {
         *(f32 *)(o + 0x24) = *(f32 *)(s + 0xC);
         *(f32 *)(o + 0x28) = *(f32 *)(s + 0x1C);
         *(f32 *)(o + 0x2C) = *(f32 *)(s + 0x2C);
-        fn_800C540C((f32 *)(o + 0x30), -(*(s32 *)(c31 + 0x280) + 0x8000), -((((*(s32 *)(c31 + 0x278) + (*(s32 *)(c31 + 0x190) + *(s32 *)(c31 + 0x19C))) << 16) >> 16) - 0x4000));
+        vecFromPolar((f32 *)(o + 0x30), -(*(s32 *)(c31 + 0x280) + 0x8000), -((((*(s32 *)(c31 + 0x278) + (*(s32 *)(c31 + 0x190) + *(s32 *)(c31 + 0x19C))) << 16) >> 16) - 0x4000));
         p += 4;
         *(f32 *)(o + 8) = -(1.5f * (f32)*(s32 *)(c31 + 0x27C) + 10.0f);
         *(f32 *)(o + 8) *= 1.8f;
@@ -803,7 +803,7 @@ u8 *fn_800DA230(s32 a, s32 b, u8 *arg2) {
         *(f32 *)(o + 0x28) = *(f32 *)(s + 0x1C);
         *(f32 *)(o + 0x2C) = *(f32 *)(s + 0x2C);
         c29 = *(u8 **)(*(u8 **)(*(u8 **)(c29 + 0x108) + 0x38) + 0xA8) + 0x44;
-        fn_800C546C(sp20, -(*(s32 *)(p + 4) * 16 - 0x8000), *(s32 *)(p + 8) * 16 + 0x4000);
+        vecFromPolarX(sp20, -(*(s32 *)(p + 4) * 16 - 0x8000), *(s32 *)(p + 8) * 16 + 0x4000);
         PSMTXMultVecSR(c29, sp20, o + 0x30);
         *(f32 *)(o + 8) = -(f32)*(u32 *)(p + 0xC);
         p += 0x10;
@@ -828,7 +828,7 @@ u8 *fn_800DA230(s32 a, s32 b, u8 *arg2) {
         e = *(u8 **)(*(u8 **)(c29 + 0x108) + 0x38) + v * 0xB4;
         o = fn_8016BBD8(0, 0, 2, *(s32 *)(e + 0xA8));
         *(f32 *)(o + 0x24) = *(f32 *)(o + 0x28) = *(f32 *)(o + 0x2C) = 0.0f;
-        fn_800C546C((f32 *)(o + 0x30), -(*(s32 *)(p + 4) * 16 - 0x8000), *(s32 *)(p + 8) * 16 + 0x4000);
+        vecFromPolarX((f32 *)(o + 0x30), -(*(s32 *)(p + 4) * 16 - 0x8000), *(s32 *)(p + 8) * 16 + 0x4000);
         *(f32 *)(o + 8) = -*(f32 *)(p + 0xC);
         *(f32 *)(o + 8) *= 1.8f;
         *(u16 *)(o + 0x14) = (u16)*(u32 *)(p + 0x10);
@@ -839,7 +839,7 @@ u8 *fn_800DA230(s32 a, s32 b, u8 *arg2) {
     return p;
 }
 
-u8 *fn_800DA59C(s32 d0, s32 d1, s32 *arg0) {
+u8 *fxSendPosDirAt(s32 d0, s32 d1, s32 *arg0) {
     f32 sp[4];
     f32 pad[6];
     s32 t;
@@ -876,7 +876,7 @@ u8 *fn_800DA59C(s32 d0, s32 d1, s32 *arg0) {
     }
     switch (t) {
     case 0:
-        fn_800C540C((f32 *)(lbl_801A8D78 + 0xF70), -(*(s32 *)(b + 0x280) + 0x8000),
+        vecFromPolar((f32 *)(lbl_801A8D78 + 0xF70), -(*(s32 *)(b + 0x280) + 0x8000),
                     -((((*(s32 *)(b + 0x190) + *(s32 *)(b + 0x19C)) + *(s32 *)(b + 0x278)) << 16 >> 16) - 0x4000));
         v = *(s32 *)(b + 0x27C);
         if (lbl_801AA12C[0x1E] != 0) {
@@ -886,7 +886,7 @@ u8 *fn_800DA59C(s32 d0, s32 d1, s32 *arg0) {
         break;
     case 1: {
         void *mat = *(u8 **)(*(u8 **)(*(u8 **)(b + 0x108) + 0x38) + 0xA8) + 0x44;
-        fn_800C546C(sp, -(*(s32 *)(p + 0xC) * 16 - 0x8000), r + 0x4000);
+        vecFromPolarX(sp, -(*(s32 *)(p + 0xC) * 16 - 0x8000), r + 0x4000);
         PSMTXMultVecSR(mat, sp, (f32 *)(lbl_801A8D78 + 0xF70));
         v = *(s32 *)(p + 0x14);
         if (lbl_801AA12C[0x1E] != 0 && *(u32 *)(p + 0x18) == 1) flag = 1;
@@ -894,7 +894,7 @@ u8 *fn_800DA59C(s32 d0, s32 d1, s32 *arg0) {
     }
     case 2: {
         void *mat = *(u8 **)(*(u8 **)(*(u8 **)(a + 0x108) + 0x38) + 0xA8) + 0x44;
-        fn_800C546C(sp, -(*(s32 *)(p + 0xC) * 16 - 0x8000), r + 0x4000);
+        vecFromPolarX(sp, -(*(s32 *)(p + 0xC) * 16 - 0x8000), r + 0x4000);
         PSMTXMultVecSR(mat, sp, (f32 *)(lbl_801A8D78 + 0xF70));
         v = *(s32 *)(p + 0x14);
         if (lbl_801AA12C[0x1E] != 0 && *(u32 *)(p + 0x18) == 1) flag = 1;
@@ -950,10 +950,10 @@ u8 *fn_800DA59C(s32 d0, s32 d1, s32 *arg0) {
     return p;
 }
 
-void *fn_800DAA08(void *unused, void *unused2, u8 *arg1) {
+void *fxStartTrailPart(void *unused, void *unused2, u8 *arg1) {
     extern s16 lbl_801AA188[];
     extern u8 lbl_801A8D78[];
-    u8 *fn_800DB7BC(u8 *, u8 *, s32, s32, s32);
+    u8 *fxTrailCreate(u8 *, u8 *, s32, s32, s32);
     u8 *r;
     u32 v;
     u32 w;
@@ -962,7 +962,7 @@ void *fn_800DAA08(void *unused, void *unused2, u8 *arg1) {
     if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) {
         return arg1 + 0x38;
     }
-    r = fn_800DB7BC((u8 *)0, base->e[*(s32 *)arg1].p + 0x44, *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC));
+    r = fxTrailCreate((u8 *)0, base->e[*(s32 *)arg1].p + 0x44, *(s32 *)(arg1 + 4), *(s32 *)(arg1 + 8), *(s32 *)(arg1 + 0xC));
     if (r != NULL) {
         *(f32 *)(r + 0x38) = *(f32 *)(arg1 + 0x10);
         *(f32 *)(r + 0x3C) = *(f32 *)(arg1 + 0x14);
@@ -986,7 +986,7 @@ void *fn_800DAA08(void *unused, void *unused2, u8 *arg1) {
     return arg1 + 0x38;
 }
 
-s32 *fn_800DAB18(s32 a, u8 *arg1, s32 *arg2) {
+s32 *fxSendEnemyJoint(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
     u8 *p = *(u8 **)(arg1 + 0x38);
     *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
@@ -1033,8 +1033,8 @@ s32 *fn_800DAB18(s32 a, u8 *arg1, s32 *arg2) {
         break; \
     }
 
-u32 *fn_800DABA8(int unused, u8 *obj, u32 *args) {
-    extern s32 fn_800C5BC4(void *, void *, s32);
+u32 *fxStartGenerator(int unused, u8 *obj, u32 *args) {
+    extern s32 modelGetMappedPart(void *, void *, s32);
     extern u8 *fn_8016BC70(s32, s32, s32);
     extern u8 *fn_8016BBD8(s32, s32, s32, s32);
     extern u8 *psAddGeneratorAppSRT_begin(u8 *, s32);
@@ -1067,7 +1067,7 @@ u32 *fn_800DABA8(int unused, u8 *obj, u32 *args) {
     case 12:
     case 13:
         if (sub == 1) {
-            gen = fn_8016BBD8(0, p[2], p[3], fn_800C5BC4(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[0]));
+            gen = fn_8016BBD8(0, p[2], p[3], modelGetMappedPart(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[0]));
         } else {
             gen = fn_8016BC70(0, p[2], p[3]);
             *(f32 *)(gen + 0x24) = *(f32 *)(mtx + 0xC);
@@ -1089,7 +1089,7 @@ u32 *fn_800DABA8(int unused, u8 *obj, u32 *args) {
         if (type % 3 == 1) {
             f32 dir[3];
             u8 *m = (u8 *)modelGetMappedJointMtx(*(void **)(obj + 0x10C), *(void **)(obj + 0x108), p[7]);
-            fn_800C546C(dir, -((s32)p[8] * 16 - 0x8000), (s32)p[9] * 16 + 0x4000);
+            vecFromPolarX(dir, -((s32)p[8] * 16 - 0x8000), (s32)p[9] * 16 + 0x4000);
             PSMTXMultVecSR(m, dir, (f32 *)(gen + 0x30));
         }
         if (type >= 9) {
@@ -1228,7 +1228,7 @@ u32 *fn_800DABA8(int unused, u8 *obj, u32 *args) {
     return p;
 }
 
-s32 *fn_800DB118(s32 a, u8 *arg1, s32 *arg2) {
+s32 *fxSendJointDir(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
     extern void PSMTXMultVecSR(s32, f32 *, void *);
     s32 y;
@@ -1241,7 +1241,7 @@ s32 *fn_800DB118(s32 a, u8 *arg1, s32 *arg2) {
     } else {
         y = arg2[3] * 16;
     }
-    fn_800C546C(sp, -(arg2[2] * 16 - 0x8000), y + 0x4000);
+    vecFromPolarX(sp, -(arg2[2] * 16 - 0x8000), y + 0x4000);
     PSMTXMultVecSR(r31, sp, lbl_801A8D78 + 0xF60);
     *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
@@ -1250,7 +1250,7 @@ s32 *fn_800DB118(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 5;
 }
 
-s32 *fn_800DB214(s32 a, u8 *arg1, s32 *arg2) {
+s32 *fxSendJointFour(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
     *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
@@ -1266,8 +1266,8 @@ s32 *fn_800DB214(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 5;
 }
 
-void *fn_800E2374(char *, s32, s32, s32);
-void *fn_800DB2B4(void *unused, char *arg0, s32 *arg1) {
+void *fxTrailParticleCreate(char *, s32, s32, s32);
+void *fxStartTrailParticle(void *unused, char *arg0, s32 *arg1) {
     s32 kind = arg1[0];
     s32 *p = arg1 + 1;
     u8 *r;
@@ -1279,7 +1279,7 @@ void *fn_800DB2B4(void *unused, char *arg0, s32 *arg1) {
         }
         return p;
     }
-    r = fn_800E2374(arg0, 0, p[2], p[3]);
+    r = fxTrailParticleCreate(arg0, 0, p[2], p[3]);
     if (r != NULL) {
         *(s32 *)(r + 0x14) = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), p[0]);
         switch (p[1]) {
@@ -1304,7 +1304,7 @@ void *fn_800DB2B4(void *unused, char *arg0, s32 *arg1) {
     return p;
 }
 
-s32 *fn_800DB424(s32 a, u8 *arg1, s32 *arg2) {
+s32 *fxSendJointThreeVec(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
     *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
@@ -1321,7 +1321,7 @@ s32 *fn_800DB424(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 7;
 }
 
-s32 *fn_800DB4CC(s32 a, u8 *arg1, s32 *arg2) {
+s32 *fxSendJointDirThree(s32 a, u8 *arg1, s32 *arg2) {
     extern s32 modelGetMappedJointMtx(void *, void *, s32);
     extern void PSMTXMultVecSR(s32, f32 *, void *);
     s32 y;
@@ -1334,7 +1334,7 @@ s32 *fn_800DB4CC(s32 a, u8 *arg1, s32 *arg2) {
     } else {
         y = arg2[3] * 16;
     }
-    fn_800C546C(sp, -(arg2[2] * 16 - 0x8000), y + 0x4000);
+    vecFromPolarX(sp, -(arg2[2] * 16 - 0x8000), y + 0x4000);
     PSMTXMultVecSR(r31, sp, lbl_801A8D78 + 0xF60);
     *(s32 *)(lbl_801A8D78 + 0x864) = modelGetMappedJointMtx(*(void **)(arg1 + 0x10C), *(void **)(arg1 + 0x108), arg2[0]);
     *(s32 *)(lbl_801A8D78 + 0x60) = arg2[0];
@@ -1348,7 +1348,7 @@ s32 *fn_800DB4CC(s32 a, u8 *arg1, s32 *arg2) {
     return arg2 + 7;
 }
 
-s32 *fn_800DB5F0(s32 a, s32 b, s32 *args) {
+s32 *fxSendChildJoint(s32 a, s32 b, s32 *args) {
     EffParams *params = (EffParams *)lbl_801A8D78;
     f32 *arg = (f32 *)&args[1];
     F7Src *src = params->p[4];
@@ -1372,7 +1372,7 @@ s32 *fn_800DB5F0(s32 a, s32 b, s32 *args) {
     return args + 3;
 }
 
-char *fn_800DB6D4(s32 a0, s32 a1, char *arg2) {
+char *fxSendChildValues(s32 a0, s32 a1, char *arg2) {
     extern char *modelGetMappedJointMtx(void *, void *, s32);
     char *p;
     char *r30;

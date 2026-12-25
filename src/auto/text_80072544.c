@@ -915,7 +915,7 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
     extern void HSD_JObjSetFlagsAll(void *, u32);
     extern void HSD_JObjClearFlagsAll(void *, u32);
     extern s32 lightCreate(s32, s32, s32);
-    extern s32 fn_80097E1C(s32);
+    extern s32 lightCountList(s32);
     extern s32 fogCreate(s32, s32);
     extern s32 camCreate(s32, s32);
     extern void modelSetGObjData(s32, s32);
@@ -1041,7 +1041,7 @@ u32 *scrOpModel(void *a0, u8 *a1, u32 *p) {
         break;
     case 22:
         p = scrGetOperand(a0, task, &a, p);
-        task->value = task->result = fn_80097E1C(*(s32 *)(((Model *)*a)->archive + 0x28));
+        task->value = task->result = lightCountList(*(s32 *)(((Model *)*a)->archive + 0x28));
         break;
     case 23:
         p = scrGetTwoOperands(a0, task, &a, &b, p);

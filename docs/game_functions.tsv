@@ -458,7 +458,14 @@ address	symbol	old_symbol	evidence
 0x8002A130	editAttackFlagsPrint	fn_8002A130	prints and changes the attack flags by name; called by editAttackFlags
 0x8002A980	hitEffectGuard	fn_8002A980	effect and light where a guarded attack lands (GUESS)
 0x8002AAB8	hitEffectCreate	fn_8002AAB8	effect where an attack lands, scaled by the damage
+0x8002AE2C	hitEffectSpark	fn_8002AE2C	starts effect 1 or 6 at the place and in the direction of a hit, with a point light; called by hitApply (GUESS)
 0x8002AFE4	chrJointEffect	fn_8002AFE4	effect at a joint of a character
+0x8002B07C	chrTrailColored	fn_8002B07C	trail kind 6: fxTrailCreate in fixed colours, with fxTrailBoltCreate
+0x8002B2E4	chrTrailClaw	fn_8002B2E4	trail kinds 2 and 3: fxTrailClawCreate at the character's claw points
+0x8002B50C	chrTrailBolt	fn_8002B50C	trail kind 4: fxTrailBoltCreate
+0x8002B688	chrTrailPlain	fn_8002B688	trail kind 1: fxTrailCreate in the character's colour
+0x8002B7C0	chrTrailGlow	fn_8002B7C0	trail kind 5: fxTrailGlowCreate
+0x8002B90C	chrTrailParticle	fn_8002B90C	trail kind 7: fxTrailParticleCreate
 0x8002BAB4	hudCreate	fn_8002BAB4	loads the fight display and creates its task
 0x8002BBA8	hudTask	fn_8002BBA8	the fight display task: life, beast gauge and combo of both players
 0x8002BD0C	hudTaskTraining	fn_8002BD0C	the fight display task for training mode
@@ -894,6 +901,7 @@ address	symbol	old_symbol	evidence
 0x800762AC	scrOpLight	fn_800762AC	script commands: fog, light and shadow functions
 0x800768F8	scrOpCam	fn_800768F8	script commands: camera functions
 0x80076A38	scrOpAnim	fn_80076A38	script commands: model animation functions
+0x80076B40	scrOpBone	fn_80076B40	script commands: swinging bones
 0x800773BC	scrOpFade	fn_800773BC	script commands: fade functions
 0x80077A1C	scrOpMtxJoint	fn_80077A1C	script commands: matrix columns and joint positions
 0x80077E88	scrOpEffect	fn_80077E88	script commands: effect functions
@@ -907,7 +915,67 @@ address	symbol	old_symbol	evidence
 0x8007C098	scrOpPlayer	fn_8007C098	script commands: player record functions
 0x8007C170	scrOpFight	fn_8007C170	script commands: fight functions
 0x8007C404	scrOpChr	fn_8007C404	script commands: character functions
+0x8007C6D4	scrOpAttack	fn_8007C6D4	script commands: attacks, throws, beast change and hit shapes of a character
+0x8007D468	scrOpFightCam	fn_8007D468	script commands: fight camera functions
+0x8007DBE8	scrOpStage	fn_8007DBE8	script commands: stage functions
+0x8007E084	scrOpAction	fn_8007E084	script commands of the character actions: moving, turning, damage, gauge, sounds, voices (GUESS)
+0x800811F4	scrOpReplay	fn_800811F4	script commands: replay functions
+0x800813F0	cpuRunOp	fn_800813F0	commands of the computer player's scripts: branches at random or by level, waits, recorded keys
+0x8008363C	cpuInitTables	fn_8008363C	points the computer player's work at its default tables
 0x800836A8	cpuGetRate	fn_800836A8	chance of one kind of action from the table for the CPU level; compared with a random byte
+0x8008399C	cpuDecide	fn_8008399C	chooses the computer player's next move by distance, level and random numbers
+0x80084D50	cpuDebugDraw	fn_80084D50	prints the computer player's state, "RANGE :" and the rates by level
+0x80085A34	cpuDebugMenuDraw	fn_80085A34	draws the menu that edits the computer player's tables: RANGE, WAIT and rates
+0x80086AC4	cpuDebugMenuRun	fn_80086AC4	runs that menu until it is closed
+0x80087130	cpuMakeKeys	fn_80087130	turns the computer player's decision into pad keys
+0x800876F8	menuTestRun	fn_800876F8	test mode that runs one 2D screen from menuTestOpen until reset
+0x80087888	menuTestOpen	fn_80087888	starts a test by number: drawing, versus screen, selection, ranking, name entry, pad configuration, sound, messages
+0x800879F8	menuTestClose	fn_800879F8	frees what menuTestOpen loaded
+0x80087A28	drawTestCreate	fn_80087A28	loads game/0030.txg and creates drawTestTask
+0x80087A98	drawTestTask	fn_80087A98	draws digits, sprites and primitives of every kind
+0x800885B4	sndTestCreate	fn_800885B4	creates sndTestTask
+0x800885F0	sndTestTask	fn_800885F0	loads the sound bank of fpack/chr/yug1000.fpk and plays it on a button
+0x80088750	messageTestCreate	fn_80088750	creates the task that shows the unlock texts or the memory card messages
+0x8008882C	messageTestUnlockTask	fn_8008882C	shows every "You've unlocked" text in turn
+0x80088CE4	messageTestCardTask	fn_80088CE4	shows every memory card message in turn
+0x80089318	obj2dCreate	fn_80089318	creates a task for a text, number, sprite or primitive that moves by itself
+0x8008962C	obj2dTask	fn_8008962C	task of obj2dCreate: update and draw
+0x800897FC	obj2dUpdate	fn_800897FC	runs the command list of a 2D object: wait, move, size, colour, rotation, sound
+0x8008AF5C	obj2dDraw	fn_8008AF5C	draws a 2D object as text, number, sprite or primitive
+0x8008B190	versusTestInit	fn_8008B190	loads the textures and creates the parts of the layout test
+0x8008B204	versusTestExit	fn_8008B204	frees the camera and the grid of the layout test
+0x8008B22C	versusTestCreate	fn_8008B22C	creates versusTestTask
+0x8008B284	versusTestTask	fn_8008B284	chooses what is edited: "mode : CHR1P", NAME, PLATE, STAGE, CAMERA, and draws it
+0x8008B5F0	versusTestCamCreate	fn_8008B5F0	creates the test's camera
+0x8008B6FC	versusTestCamLoad	fn_8008B6FC	allocates the camera object with its viewport and perspective
+0x8008B824	versusTestCamUpdate	fn_8008B824	moves the camera by pad: "orbit", "tracking", "dolly", "reset"
+0x8008BA28	versusTestCamOrbit	fn_8008BA28	turns the eye around the interest; case "orbit"
+0x8008BB8C	versusTestCamTrack	fn_8008BB8C	moves eye and interest sideways; case "tracking"
+0x8008BC9C	versusTestCamDolly	fn_8008BC9C	moves the eye towards the interest; case "dolly"
+0x8008BD1C	versusTestCamGetUp	fn_8008BD1C	computes the camera's up vector with its roll
+0x8008BEE4	versusTestCamGetRight	fn_8008BEE4	cross product of up and view direction
+0x8008C0D4	versusTestCamGetDir	fn_8008C0D4	normalized direction from eye to interest
+0x8008C11C	versusTestCamGetDist	fn_8008C11C	distance from eye to interest
+0x8008C154	versusTestCamApply	fn_8008C154	moves the camera object smoothly to the wanted values
+0x8008C304	versusTestCamFree	fn_8008C304	frees all camera GObjs
+0x8008C338	versusTestCamFreeData	fn_8008C338	frees the camera's user data
+0x8008C364	versusTestGridCreate	fn_8008C364	creates the GObj of versusTestGridDraw
+0x8008C3CC	versusTestGridDraw	fn_8008C3CC	draws the axes and a grid
+0x8008C608	versusTestGridFree	fn_8008C608	frees the grid's GObjs
+0x8008C63C	versusTestEditChr1	fn_8008C63C	edits offset, size, radius and angle of the first player's ring
+0x8008C918	versusTestEditChr2	fn_8008C918	edits the same for the second player
+0x8008CBF4	versusTestEditName1	fn_8008CBF4	edits place and size of the first player's name
+0x8008CDA8	versusTestEditName2	fn_8008CDA8	edits place and size of the second player's name
+0x8008CF5C	versusTestEditPlate1	fn_8008CF5C	edits place and size of the first player's plate
+0x8008D110	versusTestEditPlate2	fn_8008D110	edits place and size of the second player's plate
+0x8008D2C4	versusTestDrawChr	fn_8008D2C4	draws the ring of 18 character pictures
+0x8008D594	versusTestDrawChrMirror	fn_8008D594	draws the same ring mirrored
+0x8008D870	versusTestDrawName	fn_8008D870	draws the name
+0x8008D910	versusTestDrawNameMirror	fn_8008D910	draws the name mirrored
+0x8008D9BC	versusTestDrawPlate	fn_8008D9BC	draws the plate
+0x8008DA5C	versusTestDrawPlateMirror	fn_8008DA5C	draws the plate mirrored
+0x8008DB0C	versusTestDrawStage	fn_8008DB0C	draws two stage pictures from texture 0x6B
+0x8008DBD8	versusTestDrawBack	fn_8008DBD8	draws the turning rings and the background
 0x8008DFB4	sndLoadGroup	fn_8008DFB4	loads a group's .poo, .pro, .sdi and .sam files and calls sndPushGroup
 0x8008E0FC	seFreeFinished	fn_8008E0FC	returns the entries of sounds that have ended to the free list
 0x8008E190	sePlayFromModel	fn_8008E190	callback for jobjSetSoundCallback, starts a sound of the common bank
@@ -942,15 +1010,116 @@ address	symbol	old_symbol	evidence
 0x8008FAE8	sndMenuRun	fn_8008FAE8	main loop of the debug screen "SOUND MENU"
 0x8008FBD0	sndMenuUpdate	fn_8008FBD0	state machine of the debug screen "SOUND MENU"
 0x8008FD74	sndMenuProc	fn_8008FD74	menu callback that prints "SOUND MENU" and its items
+0x800915B8	viewDrawTexture	fn_800915B8	model viewer: draws the chosen texture on a quad
+0x80091948	viewDrawJoint	fn_80091948	model viewer: draws a line from the chosen joint to the ground
+0x80091B40	viewDrawCross	fn_80091B40	model viewer: draws three crossing lines at a point
+0x80091CEC	viewDrawAxes	fn_80091CEC	model viewer: draws the X, Y and Z axes in red, green and blue
+0x80091E04	viewDrawGrid	fn_80091E04	model viewer: draws the ground grid
+0x80091F30	viewCamGetUp	fn_80091F30	same code as versusTestCamGetUp; not called
+0x8009210C	viewCamOrbit	fn_8009210C	model viewer: turns the eye around the interest
+0x80092294	viewCamApply	fn_80092294	model viewer: moves the camera object smoothly to the wanted values
+0x80092444	viewCamUpdate	fn_80092444	model viewer: moves the camera by pad in seven modes
+0x80092A5C	viewCamFreeData	fn_80092A5C	frees the camera's user data
+0x80092A88	viewCamCreate	fn_80092A88	creates the viewer's camera
+0x80092C8C	viewCamFree	fn_80092C8C	frees the viewer's camera
+0x80092CBC	viewLightCreate	fn_80092CBC	loads the lights of a file, or creates the default light
+0x80092D94	viewLightFree	fn_80092D94	calls lightFreeAll
+0x80092DB4	viewModelFreeData	fn_80092DB4	frees the user data of a model
+0x80092E04	viewModelUpdate	fn_80092E04	model viewer: turns and animates a model
+0x80093034	viewModelLoad	fn_80093034	model viewer: creates the models of a file with their motions
+0x80093494	viewLoad	fn_80093494	model viewer: loads the file chosen in the menu
+0x80093650	viewPartSet	fn_80093650	sets the rotation, position or scale of a model part by number; not called (GUESS)
+0x80093714	viewMenuModel	fn_80093714	model viewer menu: lock, translation, scale, rotation and matrices of a model's joints
+0x80094694	jobjSetupDirtyMtx	fn_80094694	the code of HSD_JObjSetupMatrix from jobj.h: updates a joint's matrix when it is dirty
+0x80094704	viewCountPObj	fn_80094704	counts the POBJs of a visible joint
+0x80094780	viewFindPObj	fn_80094780	the same count, and keeps the POBJ with the wanted number
+0x80094810	viewMenuFree	fn_80094810	frees the menu's user data
+0x8009483C	viewMenuUpdate	fn_8009483C	runs the menu and prints position and angle of the model
+0x80094B6C	viewMenuCreate	fn_80094B6C	creates the menu with the pages of the viewer's mode
+0x80094D00	viewMenuDraw	fn_80094D00	draws the grid, axes, joint and texture that the menu switches on
+0x80094DF4	viewMenuMotion	fn_80094DF4	model viewer menu: chooses and plays motions
+0x800953E4	viewMenuTexture	fn_800953E4	model viewer menu: textures of the model
+0x80095954	viewMenuTxg	fn_80095954	model viewer menu: textures of the loaded .txg files
+0x80095BF8	viewRun	fn_80095BF8	main loop of the model viewer (START MENU modes for character, stage and texture files)
+0x80095E40	fightTestRun	fn_80095E40	main loop of a fight set up in the debug menus
+0x80096184	reloadMT	fn_80096184	Shawn Cokus's public Mersenne Twister code: same constants and structure; it calls seedMT
+0x80096314	viewSpeedTest	fn_80096314	measures sin, the sine table and the random number functions; results are not used
+0x80096D34	testCamSelect	fn_80096D34	chooses which test camera the pad moves
+0x80096D9C	testCamApply	fn_80096D9C	sets eye and interest from the angles and the distance
+0x80096F38	testCamInput	fn_80096F38	moves a test camera by pad
+0x80097244	testCamProcLeft	fn_80097244	GObj process 0: input with argument 0, then apply (GUESS)
+0x8009727C	testCamProcRight	fn_8009727C	GObj process 1: input with argument 1, then apply (GUESS)
+0x800972B4	testCamProcOther	fn_800972B4	GObj process 2: input with argument 2, then apply (GUESS)
+0x800972EC	testCamProcBounce	fn_800972EC	GObj process that lets the camera's window bounce at the screen's edges
+0x8009749C	testCamProcWindow	fn_8009749C	GObj process that moves and scales the camera's window by pad
+0x80097714	testCamProcPause	fn_80097714	GObj process that applies the camera only during the pause
+0x8009775C	testCamAddCount	fn_8009775C	adds to the number of test cameras and returns it
+0x80097778	testCamCreate	fn_80097778	creates a test camera with window and process by number
+0x80097B88	testLightFreeData	fn_80097B88	frees the user data of a test light
+0x80097BB4	testLightCreate	fn_80097BB4	creates a test light
+0x80097E1C	lightCountList	fn_80097E1C	counts the lights of a file's zero-terminated list; called by lightLoad
+0x80097E40	testLightLoad	fn_80097E40	creates the lights of a file for the test
+0x80098018	testCubeCallback	fn_80098018	creates, draws or frees the display list of a cube
+0x800981B4	testGridSendLines	fn_800981B4	sends the lines of a 101 by 101 grid
+0x80098540	testGridCallback	fn_80098540	creates, draws or frees the grid
+0x80098BCC	testModelLoad	fn_80098BCC	creates the models of a file for the test
+0x80098D20	testModelInitData	fn_80098D20	counts the joints of a model and lists them
+0x80098E58	testPrimTask	fn_80098E58	draws primitives of every kind
+0x80099704	testTextTask	fn_80099704	draws text with push, pop and scissor: START, TEST, PUSH, POP, END
+0x80099AF8	testBoneTask	fn_80099AF8	shows a player's joints: "%d:Bone %d"
+0x8009A770	testFadeTask	fn_8009A770	tries the fade functions in turn
+0x8009AA78	testBoneMenuDraw	fn_8009AA78	draws the menu "BONE CONTROL"
+0x8009ACAC	testBoneMenuTask	fn_8009ACAC	sets rotation, translation or scale of a joint from that menu
+0x8009B144	testCardDrawBanner	fn_8009B144	draws a memory card file's banner
+0x8009B3A4	testCardDrawIcon	fn_8009B3A4	draws a memory card file's icon
+0x8009B6B0	testCardMenuDraw	fn_8009B6B0	draws the memory card menu: slot, mount, format, files, "USB LOAD", "USB SAVE"
+0x8009BFA0	testCardTask	fn_8009BFA0	runs the memory card menu
+0x8009D098	hitMarkTask	fn_8009D098	draws the flash of a hit with a disc and sprites (GUESS)
+0x8009E05C	hitMarkCreate	fn_8009E05C	creates hitMarkTask halfway between two points; called by hitUpdate (GUESS)
+0x8009E1A0	testMovieTask	fn_8009E1A0	chooses and plays a movie: "MOVIE NO : %d"
+0x8009E38C	testMenu	fn_8009E38C	the menu "SHIBA SELECT": NORMAL TEST, GAME TEST, FACE EDIT, SEQ EDIT, TXG VIEWER, MEMORY CARD, MOVIE TEST
+0x8009E680	testRun	fn_8009E680	runs that menu and the chosen test until EXIT
+0x8009EB24	testInitData	fn_8009EB24	clears the allocators of the test's user data
+0x8009EBF8	testDrawCross	fn_8009EBF8	draws three crossing lines at a point
+0x8009ED64	testDrawInterest	fn_8009ED64	draws a cross at the camera's interest
+0x8009EDCC	testCamFreeData	fn_8009EDCC	frees the user data of testCamCallback
+0x8009EDF8	testMtxFreeData	fn_8009EDF8	frees the user data of testMtxCallback
+0x8009EE24	testJointFreeData	fn_8009EE24	frees the user data of testJointCallback
+0x8009EE50	testModelFreeData	fn_8009EE50	frees the user data of testModelCallback
+0x8009EE9C	testCamCallback	fn_8009EE9C	allocator of camera data: 0 init, 4 new, 5 new for a GObj
+0x8009EFB8	testMtxCallback	fn_8009EFB8	allocator of data with two matrices
+0x8009F0D0	testJointCallback	fn_8009F0D0	allocator of data that counts a model's joints
+0x8009F248	testModelCallback	fn_8009F248	allocator of data for testModelInitData
+0x8009F320	testNormal	fn_8009F320	NORMAL TEST of the menu
+0x8009F554	testNormalInit	fn_8009F554	creates its cameras, lights, models and tasks
+0x8009F81C	testGame	fn_8009F81C	GAME TEST of the menu: a fight with four characters
+0x8009FAE4	testGameInit	fn_8009FAE4	creates its tasks
+0x8009FBD4	testTxgViewer	fn_8009FBD4	TXG VIEWER of the menu
+0x8009FDC4	testMemoryCard	fn_8009FDC4	MEMORY CARD of the menu
+0x8009FFB0	testMovie	fn_8009FFB0	MOVIE TEST of the menu
+0x800A0128	faceEditDraw	fn_800A0128	draws the menu "FACE EDIT"
+0x800A0A88	faceEditUpdate	fn_800A0A88	edits the joints of a face and saves edit/chr/.../face%01d%02d.bin
+0x800A2D60	faceEditTask	fn_800A2D60	task of the face editor
+0x800A31E8	testFaceEdit	fn_800A31E8	FACE EDIT of the menu
+0x800A3484	testFaceEditInit	fn_800A3484	creates its tasks
+0x800A3574	seqEditTask	fn_800A3574	runs the sequence editor and prints "ATK NO:%x(%x) ANM_NO:%x"
+0x800A38E0	testSeqEdit	fn_800A38E0	SEQ EDIT of the menu
+0x800A3B80	testSeqEditInit	fn_800A3B80	creates its tasks
 0x800A3C58	drawInit	fn_800A3C58	sets up texture table, sprites, text, cameras, font and the fade task; drawExit undoes it
 0x800A3E4C	drawFrameReset	fn_800A3E4C	empties the frame heap, sprite layers and text buffer; end of each frame
 0x800A3EA8	drawExit	fn_800A3EA8	frees what the drawing system's init allocated
+0x800A3F68	drawSetVtxDesc	fn_800A3F68	sets the vertex description from a table that ends with 0xFF
+0x800A3FF8	texSetTevYuv	fn_800A3FF8	TEV stages that turn a movie's Y, U and V textures into colours; called by texLoad
+0x800A4460	texMakeRipple	fn_800A4460	computes the 64 by 60 texture of offsets for an indirect texture
+0x800A4700	texSetIndirect	fn_800A4700	sets the indirect texture stage with texMakeRipple's texture
 0x800A497C	texLoad	fn_800A497C	sets up one image of a texture group (arguments: group, flags, texture, image, palette) and loads it in GX
 0x800A518C	texIdGetTexture	fn_800A518C	returns texture arg1 of the group registered as id arg0
+0x800A51E4	drawScreenCopy	fn_800A51E4	allocates, fills, returns or frees the copies of the screen
 0x800A537C	texSetTevMode	fn_800A537C	sets color and alpha of TEV stage 0 to one of the texture modes, if it changed
 0x800A561C	drawSetRenderMode	fn_800A561C	sets blending (bits 4-7), Z mode (bits 0-1) and lighting (bits 2-3)
 0x800A58DC	texIdTableInit	fn_800A58DC	allocates the table of texture groups by id
 0x800A5994	texIdTableFree	fn_800A5994	frees the table of texture groups
+0x800A59F8	texInitColors	fn_800A59F8	sets the default values of two colour entries; called by drawInit (GUESS)
 0x800A5A24	texIdAdd	fn_800A5A24	registers a texture group under a new id; returns 2 if the id is taken, 1 if the table is full
 0x800A5AC4	texIdSet	fn_800A5AC4	registers a texture group under an id, replacing the old one
 0x800A5B60	texIdFind	fn_800A5B60	returns the texture group with id arg0, or 0
@@ -1033,11 +1202,52 @@ address	symbol	old_symbol	evidence
 0x800AA97C	drawCamFreeData	fn_800AA97C	frees the user data of a drawing camera's GObj
 0x800AA9A8	drawCamRender	fn_800AA9A8	GX callback of a drawing camera; draws its GObjs unless flag 1 is set
 0x800AAA18	drawCamCreate	fn_800AAA18	creates a drawing camera with id arg0 (1 to 4)
+0x800AABD0	spriteListReset	fn_800AABD0	forgets the current sprite list and entry
+0x800AABE0	spriteListFree	fn_800AABE0	frees the sprite list's data
+0x800AAC14	spriteListAdd	fn_800AAC14	adds an entry to the current sprite list
+0x800AAD70	spriteListBegin	fn_800AAD70	adds an entry with a texture number
+0x800AADC8	spriteListBeginCentered	fn_800AADC8	the same with flag 0x100, as spriteBeginCentered does
+0x800AAE20	camSetupScaled	fn_800AAE20	sets viewport, scissor and projection of a camera, scaled to the frame buffer
+0x800AB0BC	spriteListGXProc	fn_800AB0BC	draws the sprites of the list
+0x800AB268	spriteListProc	fn_800AB268	frees the list's GObj when it is marked
+0x800AB298	spriteListCreate	fn_800AB298	creates the GObj of a sprite list
+0x800AB388	spriteListEnd	fn_800AB388	ends the current sprite list
+0x800AB394	primReset	fn_800AB394	forgets the primitive list
+0x800AB3B8	primFree	fn_800AB3B8	frees the primitive list
+0x800AB404	primClear	fn_800AB404	empties the primitive list
+0x800AB444	primFlagsOr	fn_800AB444	sets flags of the primitive list
+0x800AB470	primFlagsAnd	fn_800AB470	keeps flags of the primitive list
 0x800AB49C	primAlloc	fn_800AB49C	allocates a node of the frame's draw list by type
 0x800AB744	primAppend	fn_800AB744	adds a node to the frame's draw list
+0x800AB7C4	primAddLine	fn_800AB7C4	adds a line, primitive type 1
+0x800AB8D0	primAddLineStrip	fn_800AB8D0	adds a line strip, type 2; drawn with GX_LINESTRIP
 0x800ABDBC	primAddSprite	fn_800ABDBC	adds a sprite with position, size, colour, texture and rotation to the frame's draw list
+0x800AC108	primAddTriStrip	fn_800AC108	adds a triangle strip, type 4; drawn with GX_TRIANGLESTRIP
+0x800AC820	primAddTriFan	fn_800AC820	adds a triangle fan, type 5; drawn with GX_TRIANGLEFAN
+0x800ACF38	primAddCircle	fn_800ACF38	adds a circle of lines, type 6
+0x800AD040	primAddDisc	fn_800AD040	adds a filled disc, type 7
+0x800AD4FC	primDrawLineStrip	fn_800AD4FC	draws type 2 with GX_LINESTRIP
+0x800AD608	primDrawSprite	fn_800AD608	draws type 3, which primAddSprite adds
+0x800ADC38	primDrawTriStrip	fn_800ADC38	draws type 4 with GX_TRIANGLESTRIP
+0x800ADECC	primDrawTriFan	fn_800ADECC	draws type 5 with GX_TRIANGLEFAN
+0x800AE160	primDrawCircle	fn_800AE160	draws type 6 with GX_LINESTRIP
+0x800AE328	primDrawDisc	fn_800AE328	draws type 7 with GX_TRIANGLEFAN
+0x800AE6FC	primGXProc	fn_800AE6FC	draws all primitives of the list
+0x800AEB08	primInit	fn_800AEB08	creates the primitive list and its GObj
+0x800AEC00	primRender	fn_800AEC00	draws the primitives for the camera that is being drawn
+0x800AED1C	dbgDrawLine	fn_800AED1C	adds a line in one colour on top of everything
+0x800AEDB8	dbgDrawAxes	fn_800AEDB8	draws the three axes of a matrix
+0x800AEFC4	dbgDrawCross	fn_800AEFC4	draws three crossing lines at a point
+0x800AF0DC	dbgDrawBox	fn_800AF0DC	draws a box between two corners
+0x800AF63C	dbgDrawCircle	fn_800AF63C	draws a circle of 0x20 lines around a point
+0x800AF6D4	dbgDrawQuad	fn_800AF6D4	draws the outline of an upright area of a matrix
+0x800AF7A8	dbgDrawTriangle	fn_800AF7A8	draws a filled triangle at a matrix
+0x800AF878	dbgDrawDisc	fn_800AF878	draws a disc of 16 parts with spokes at a matrix
+0x800AFAA4	textRomSetFlags	fn_800AFAA4	sets the upper bits of the ROM font's settings (GUESS)
 0x800AFAB8	romFontLoad	fn_800AFAB8	loads the console's ROM font with OSLoadFont (arg0 != 0) or OSInitFont
 0x800AFCE0	romFontFree	fn_800AFCE0	frees the ROM font, unless flag 0x100 keeps it
+0x800AFD60	textRomSetup	fn_800AFD60	sets texture and TEV for the ROM font
+0x800AFE8C	textRomSetTexture	fn_800AFE8C	changes the ROM font's texture when it is another one
 0x800AFFC8	textDrawRomString	fn_800AFFC8	draws a string with the console's ROM font; command 0x81 with a ROM font
 0x800B0598	textMeasureRomString	fn_800B0598	width and height of a string in the ROM font
 0x800B083C	vecZero	fn_800B083C	sets a vector to 0, 0, 0
@@ -1046,16 +1256,22 @@ address	symbol	old_symbol	evidence
 0x800B0884	vec4SetUnitY	fn_800B0884	sets four floats to 0, 1, 0, 0
 0x800B08A0	mtxIdentity	fn_800B08A0	writes the identity matrix
 0x800B08DC	mtxGetAxis	fn_800B08DC	copies the matrix column named by 'x', 'y' or 'z'
+0x800B0974	vecClamp	fn_800B0974	limits three components to a range
+0x800B09D8	vecClampYZ	fn_800B09D8	limits the second and third component to a range
 0x800B0A1C	vecTruncDecimals	fn_800B0A1C	truncDecimals on a vector's three parts
 0x800B0A8C	mtxGetTrans	fn_800B0A8C	copies a matrix's translation to a vector
 0x800B0AA8	mtxClearTrans	fn_800B0AA8	sets a matrix's translation to 0
 0x800B0ABC	mtxSetTransVec	fn_800B0ABC	sets a matrix's translation from a vector
 0x800B0AD8	mtxSetTrans	fn_800B0AD8	writes x, y, z in the translation column of a matrix
 0x800B0AE8	mtxCopyTrans	fn_800B0AE8	copies the translation column of a matrix to another
+0x800B0B04	mtxSwapAxes	fn_800B0B04	multiplies by a constant matrix that exchanges the axes (x, y, z to y, z, x)
 0x800B0B30	truncDecimals	fn_800B0B30	cuts a float after N decimals, with a table of 10^N and 10^-N
 0x800B0BC8	mtxMultVec	fn_800B0BC8	PSMTXMultVec, but a zero vector stays zero
 0x800B0C64	mtxMultVecSR	fn_800B0C64	mtxMultVec without the matrix's translation
 0x800B0D54	vecNormalize	fn_800B0D54	normalizes a vector; a zero vector becomes the axis named by 'x', 'y' or 'z'
+0x800B0ED0	vecGetYawDeg	fn_800B0ED0	angle of a direction around Y in degrees
+0x800B0F20	vecDirToAngleDeg	fn_800B0F20	angles of a direction in degrees
+0x800B1038	vecAngleToDirDeg	fn_800B1038	direction for two angles in degrees
 0x800B10FC	jobjGetMtx	fn_800B10FC	returns the address of a jobj's matrix (+0x44)
 0x800B1108	gobjAnimAll	fn_800B1108	HSD_JObjAnimAll or HSD_LObjAnimAll, by the kind of the gobj's object
 0x800B116C	jobjCountReset	fn_800B116C	clears the counters of jobjCountTree
@@ -1065,6 +1281,7 @@ address	symbol	old_symbol	evidence
 0x800B1598	gobjFreeList	fn_800B1598	frees every gobj of one process list, returns how many
 0x800B15EC	gobjFreeByClass	fn_800B15EC	frees every gobj fn_8016317C finds for an id, returns how many
 0x800B1640	strcatFlagNames	fn_800B1640	appends the names of the set bits
+0x800B16DC	testMenuInit	fn_800B16DC	clears a test menu and sets its place and its draw function
 0x800B178C	padAdjustWrapV	fn_800B178C	changes a value on up/down (repeat), wraps around at its count
 0x800B1810	padAdjustClampH	fn_800B1810	changes a value on left/right (repeat), stops at 0 and its count
 0x800B1894	padAdjustWrapH	fn_800B1894	changes a value on left/right (repeat), wraps around at its count
@@ -1072,6 +1289,7 @@ address	symbol	old_symbol	evidence
 0x800B199C	padSetFlagOnPress	fn_800B199C	sets flag bits when one of the buttons was pressed
 0x800B19CC	padClearFlagOnPress	fn_800B19CC	clears flag bits when one of the buttons was pressed
 0x800B19FC	padToggleFlagOnPress	fn_800B19FC	flips flag bits when one of the buttons was pressed
+0x800B1A2C	testMenuDraw	fn_800B1A2C	calls the menu's draw function
 0x800B1A68	fadeStart	fn_800B1A68	starts the fade task's channels after a delay, with flags; clears the finished bits
 0x800B1ACC	fadeSetHold	fn_800B1ACC	sets the frames the fade stays on after all channels are done
 0x800B1AE0	fadeTo	fn_800B1AE0	moves one channel of the fade from its value to a target in N frames
@@ -1085,6 +1303,49 @@ address	symbol	old_symbol	evidence
 0x800B1CA4	fadeGetHold	fn_800B1CA4	returns the frames left of fadeSetHold
 0x800B1CC0	fadeRun	fn_800B1CC0	runs the fade task at once
 0x800B1CEC	fadeTask	fn_800B1CEC	task: steps the four channels and draws a 640x480 sprite with their alpha, brightness, rotation and scale
+0x800B2094	testCamSetTarget	fn_800B2094	copies a point to the camera's fields 0xB0 to 0xB8 (GUESS)
+0x800B20B0	testCamControl	fn_800B20B0	orbits, pans and moves the fight camera by pad
+0x800B21F8	testTxgTask	fn_800B21F8	task of the TXG VIEWER: TEX_ID, GROUP, TEX, TLUT, UV, SIZE, SCALE
+0x800B2EB4	keyRecClear	fn_800B2EB4	clears a recording of pad keys
+0x800B2EE0	keyRecAlloc	fn_800B2EE0	allocates a recording of pad keys
+0x800B2F68	keyRecFlagsAnd	fn_800B2F68	keeps flags of a recording
+0x800B2F78	keyRecWrite	fn_800B2F78	records keys, equal ones as one run
+0x800B313C	keyRecFinish	fn_800B313C	writes the last run and the end mark
+0x800B321C	keyRecGetPercent	fn_800B321C	returns how much of a recording is used, in percent
+0x800B327C	keyRecRead	fn_800B327C	returns the next keys of a recording
+0x800B3384	inputMapMirror	fn_800B3384	maps buttons with inputMapButtons and exchanges left and right by the camera's side
+0x800B3454	testCamGXProc	fn_800B3454	draws the scene for a test camera
+0x800B34CC	testLightGXProc	fn_800B34CC	sets up the lights of a test light
+0x800B3510	objListClear	fn_800B3510	clears the lists of loaded cameras, lights and models
+0x800B3660	objListLoadCObj	fn_800B3660	loads a camera and adds it to its list
+0x800B36B4	objListLoadLObj	fn_800B36B4	loads a light and adds it to its list
+0x800B3704	lightDescSet	fn_800B3704	sets three pointers of a light description
+0x800B3714	objListLoadJObj	fn_800B3714	loads a model and adds it to its list
+0x800B3764	testFrameWait	fn_800B3764	waits for the pad queue and measures the frame
+0x800B37D8	testFrameStart	fn_800B37D8	waits for the first frame, reads the pad and draws once
+0x800B3848	boneRunCommands	fn_800B3848	runs a joint's command list: limits, looking at a point, blending, constraints
+0x800B6CD4	boneSetVec	fn_800B6CD4	sets a vector field of a swinging bone by number
+0x800B6DFC	boneSetInt	fn_800B6DFC	sets an integer field by number
+0x800B6E70	boneSetFloat	fn_800B6E70	sets a float field by number
+0x800B6EA8	boneSetShort	fn_800B6EA8	sets a 16-bit field by number
+0x800B6EF8	vecGetRollDeg	fn_800B6EF8	angle of a direction around Z in degrees
+0x800B6F44	vecFromRollDeg	fn_800B6F44	direction for an angle around Z in degrees
+0x800B6F9C	boneClearRObj	fn_800B6F9C	switches off or removes the constraints of a bone's joint
+0x800B70B4	boneSetCommands	fn_800B70B4	gives a bone a command list and flags
+0x800B7170	bonePartEnable	fn_800B7170	sets flag 1 of a model part
+0x800B7180	boneSetOptions	fn_800B7180	sets the options of all bones
+0x800B7188	boneOptionsOr	fn_800B7188	sets some options
+0x800B7198	boneOptionsClear	fn_800B7198	clears some options
+0x800B71A8	boneFlagsOr	fn_800B71A8	sets flags of a bone
+0x800B71C4	boneFlagsClear	fn_800B71C4	clears flags of a bone
+0x800B71E0	boneModeOr	fn_800B71E0	sets bits of a bone's first word
+0x800B71F8	boneModeClear	fn_800B71F8	clears bits of a bone's first word
+0x800B7210	boneSetWind	fn_800B7210	sets the direction that all eight wind entries start with (GUESS)
+0x800B7340	boneInitSlots	fn_800B7340	sets the default values of all bones of a model
+0x800B7428	boneStartSwing	fn_800B7428	starts a bone's swinging with a parameter block
+0x800B764C	boneFindParents	fn_800B764C	stores the parent joint of every bone
+0x800B76E4	boneFindParent	fn_800B76E4	updates a joint's matrix and stores its parent
+0x800B7768	boneCountDown	fn_800B7768	counts a value down to 0 and returns 1 at the end
 0x800B77AC	vecLerp	fn_800B77AC	a + (b - a) * t
 0x800B783C	vec4Lerp	fn_800B783C	a + (b - a) * t for four floats
 0x800B78F8	axisToRot	fn_800B78F8	x axis to two angles in degrees, keeps the roll; the reverse of rotToAxis
@@ -1093,7 +1354,42 @@ address	symbol	old_symbol	evidence
 0x800B7CD4	poseCopy	fn_800B7CD4	copies one joint's rotation, position and scale
 0x800B7D38	poseToJoint	fn_800B7D38	writes a pose to a model joint and marks it changed
 0x800B7DA8	poseFromJoint	fn_800B7DA8	reads a pose from a model joint
+0x800B7E0C	boneCountUp	fn_800B7E0C	counts a value up to a limit and returns 1 at the end
 0x800B7E44	poseBlendJoint	fn_800B7E44	moves a model joint 1/t of the way to a pose
+0x800B80A0	boneSetupParentMtx	fn_800B80A0	computes the matrix of a bone's parent and its inverse
+0x800B8288	boneAddSpread	fn_800B8288	pushes a bone away from the middle of two joints
+0x800B848C	boneLimitToJoint	fn_800B848C	limits a bone's angle by the direction to another joint
+0x800B86AC	bonePushOut	fn_800B86AC	moves a bone out of the model's collision shapes
+0x800B89FC	boneKeepAboveGround	fn_800B89FC	bends a bone up when its end is below the ground
+0x800B8CBC	boneMove	fn_800B8CBC	adds the last movement to a bone, with damping
+0x800B9048	boneLimitAngles	fn_800B9048	limits a bone's angles to its parameter block
+0x800BA0AC	boneSwing	fn_800BA0AC	one step of a swinging bone
+0x800BABCC	boneUpdatePart	fn_800BABCC	runs the command list or the swinging of one bone
+0x800BB0CC	boneEnableShapes	fn_800BB0CC	switches the bones' collision shapes on or off
+0x800BB1A8	boneUpdate	fn_800BB1A8	updates all bones of a model
+0x800BB47C	boneCreateShapes	fn_800BB47C	creates the collision shapes that swinging bones touch
+0x800BB9A0	boneAlloc	fn_800BB9A0	allocates the bones of a model
+0x800BBA1C	boneFree	fn_800BBA1C	frees the bones and their shapes
+0x800BBAB0	boneSetFlag2	fn_800BBAB0	sets flag 2 of the bones that swing (GUESS)
+0x800BBAFC	boneRequestReset	fn_800BBAFC	sets flag 0x2000, with which boneUpdatePart resets a bone
+0x800BBB4C	hostEnumCallback	fn_800BBB4C	callback of MCCEnumDevices: keeps the device number
+0x800BBB58	hostPushEvent	fn_800BBB58	adds an event to the queue; also the callback of MCCInit
+0x800BBBF8	hostInit	fn_800BBBF8	connects to the file server on the host computer
+0x800BBC24	hostCheck	fn_800BBC24	tests the connection and queues event 1 when it is lost
+0x800BBC94	hostOpen	fn_800BBC94	finds the device and calls MCCInit
+0x800BBD34	hostExit	fn_800BBD34	calls FIOExit and MCCExit
+0x800BBD78	hostUpdate	fn_800BBD78	handles the queued events: FIOInit, FIOExit, connecting again
+0x800BBF08	hostLoadFile	fn_800BBF08	reads a whole file from the host with FIOFopen and FIOFread
+0x800BC0C0	hostSaveFile	fn_800BC0C0	writes a file on the host
+0x800BC2DC	hostSelectFile	fn_800BC2DC	file browser, "FILE SERVER ROOT DIRECTORY"
+0x800BC648	hostReadDir	fn_800BC648	reads a directory tree with FIOFindFirst and FIOFindNext
+0x800BCB94	hostForgetDir	fn_800BCB94	forgets the directory tree
+0x800BCBA0	hostFreeDir	fn_800BCBA0	frees a directory list
+0x800BCC34	dvdSelectFile	fn_800BCC34	file browser of the disc, "ROOT DIRECTORY"
+0x800BCFA0	dvdReadDir	fn_800BCFA0	reads a directory tree with DVDOpenDir and DVDReadDir
+0x800BD64C	dvdForgetDir	fn_800BD64C	forgets the directory tree
+0x800BD658	dvdFreeDir	fn_800BD658	frees a directory list
+0x800BD6EC	fileSelectFree	fn_800BD6EC	frees the directory lists of both browsers
 0x800BD7EC	mcDetachCallbackA	fn_800BD7EC	detach callback that mcMount passes to CARDMountAsync for slot 0 (table 0x801FED88): clears the slot's state and stores error 0x16-0x18
 0x800BD82C	mcDetachCallbackB	fn_800BD82C	the same for slot 1
 0x800BD87C	mcInit	fn_800BD87C	calls CARDInit once and resets the state of both slots
@@ -1161,9 +1457,217 @@ address	symbol	old_symbol	evidence
 0x800C4480	mcDrawMessage	fn_800C4480	writes memory card message arg1 ("No Memory Card in ...", Japanese or English) as text commands
 0x800C5284	TEXGetPalette	fn_800C5284	SDK texPalette.c: same arguments and result as in GDL's source, loads the file and calls UnpackTexPalette, just before TEXGet
 0x800C52D8	TEXReleasePalette	fn_800C52D8	SDK texPalette.c: frees the palette and clears the pointer; the name is from memory of the SDK, not checked against its source
+0x800C5320	vecFromLatLong	fn_800C5320	direction for a height angle and a turn: (cos cos, sin, cos sin)
+0x800C5380	vecFromPolarDeg	fn_800C5380	direction for two angles in degrees, measured from Y
+0x800C540C	vecFromPolar	fn_800C540C	the same for 16-bit angles
+0x800C546C	vecFromPolarX	fn_800C546C	direction for two angles, measured from X
+0x800C54CC	vec2Lerp	fn_800C54CC	blends two vectors of two components
+0x800C5500	mtxFromYAxis	fn_800C5500	builds a rotation whose Y axis is a normalized vector
+0x800C56D0	mtxFromYDir	fn_800C56D0	normalizes a vector and builds a rotation with it as Y axis
+0x800C58D4	mtxFromAxisDir	fn_800C58D4	the same for the axis with the given number
 0x800C5B7C	modelGetMappedJointMtx	fn_800C5B7C	maps a joint number through the model's table and returns the matrix (JObj + 0x44) of that joint
+0x800C5BC4	modelGetMappedPart	fn_800C5BC4	returns a part's pointer through the model's index table
+0x800C5C08	jobjSetupDirtyMtxWalk	fn_800C5C08	HSD_JObjWalkTree callback that updates dirty matrices
+0x800C5C74	modelSetupMtx	fn_800C5C74	updates the matrices of a model's joints
+0x800C5DA4	modelAnimJoints	fn_800C5DA4	marks changed joints as dirty and animates them
+0x800C5ED8	fxViewRun	fn_800C5ED8	main loop of the effect viewer
+0x800C6044	fxViewInit	fn_800C6044	creates the viewer's parts
+0x800C6074	fxViewFree	fn_800C6074	frees the viewer's GObjs
+0x800C6144	fxViewCamCreate	fn_800C6144	creates the entry "CAMERA"
+0x800C631C	fxViewCamUpdate	fn_800C631C	moves the camera by pad
+0x800C679C	fxViewCamGXProc	fn_800C679C	draws the scene for the camera
+0x800C6800	fxViewDrawTarget	fn_800C6800	draws a line and a point at the camera's target
+0x800C6AF4	fxViewCamFree	fn_800C6AF4	frees the camera's data
+0x800C6B20	fxViewLightCreate	fn_800C6B20	creates the light
+0x800C6BA4	fxViewStageCreate	fn_800C6BA4	creates the ground grid
+0x800C6BC4	fxViewGridCreate	fn_800C6BC4	creates the GObj of fxViewGridDraw
+0x800C6C04	fxViewGridDraw	fn_800C6C04	draws the grid
+0x800C6E5C	fxViewToolsCreate	fn_800C6E5C	creates the file list and the particle control
+0x800C6E84	fxViewFileCreate	fn_800C6E84	creates the entry "EFFECT_VIEW"
+0x800C6F04	fxViewFileUpdate	fn_800C6F04	lists a directory of the disc and chooses a file
+0x800C732C	fxViewFileFree	fn_800C732C	frees the file list's data
+0x800C7358	fxViewModelMenu	fn_800C7358	page "MODEL CONTROL": number of copies and position
+0x800C75D4	fxViewModelCreate	fn_800C75D4	creates the copies of a model
+0x800C77A8	fxViewModelUpdate	fn_800C77A8	animates a model and prints its joints
+0x800C8034	fxViewPrintMObj	fn_800C8034	prints a material, "-- MOBJ --"
+0x800C81D8	fxViewEditAObj	fn_800C81D8	prints and changes the values of an animation
+0x800C83AC	fxViewPrintTObj	fn_800C83AC	prints the textures, "-- TOBJ --"
+0x800C84A0	fxViewEditMaterial	fn_800C84A0	changes the colours, alpha and shininess of a material
+0x800C8668	fxViewEditColor	fn_800C8668	changes a colour by the stick and buttons
+0x800C87AC	fxViewModelDraw	fn_800C87AC	draws a model
+0x800C882C	fxViewModelFree	fn_800C882C	frees a model and its data
+0x800C886C	fxViewTxgMenu	fn_800C886C	page "TXG CONTROL"
+0x800C8914	fxViewTxgCreate	fn_800C8914	loads a texture file and creates its entry
+0x800C89DC	fxViewTxgFree	fn_800C89DC	frees the entry's data
+0x800C8A08	fxViewParticleMenu	fn_800C8A08	page "PARTICLE CONTROL"
+0x800C8A90	fxViewLoadParticles	fn_800C8A90	loads the particle banks of all characters
+0x800C8B94	fxViewParticleCreate	fn_800C8B94	creates the entry "PARTICLE_CTRL"
+0x800C8C20	fxViewParticleUpdate	fn_800C8C20	chooses LINKNO, BANK and ID and starts generators or particles
+0x800C8E1C	fxViewParticleDraw	fn_800C8E1C	calls psDispParticles
+0x800C8E44	fxViewParticleFree	fn_800C8E44	frees the entry's data
+0x800C8E70	fxViewControlInit	fn_800C8E70	creates the list of entries
+0x800C8F24	fxViewControlFree	fn_800C8F24	calls every entry's free function
+0x800C8FB4	fxViewAddControl	fn_800C8FB4	adds an entry with name, data, update and free function
+0x800C9110	fxViewRemoveControl	fn_800C9110	removes an entry
+0x800C91A4	fxViewControlUpdate	fn_800C91A4	chooses an entry, "control: %s%s", and runs it
+0x800C9390	parInit	fn_800C9390	starts the particle system with its callbacks and its task
+0x800C9458	parDraw	fn_800C9458	calls psDispParticles for the three layers
+0x800C94D8	parExit	fn_800C94D8	frees particles, generators and the task
+0x800C9510	parKillRange	fn_800C9510	deletes the particles whose link number is in a range
+0x800C9588	parTask	fn_800C9588	updates generators and particles every frame
+0x800C9660	parKillGame	fn_800C9660	deletes particles and generators with link numbers below 0x1C
+0x800C9700	parTaskFree	fn_800C9700	deletes the particle task
+0x800C9734	parFollowInit	fn_800C9734	particle callback: takes an entry from a pool for parFollow (GUESS)
+0x800C97B4	parFollowFree	fn_800C97B4	particle callback: gives the entry back
+0x800C97E4	parFollowSet	fn_800C97E4	particle callback: stores a value in the entry
+0x800C9800	parUseJoint	fn_800C9800	particle callback: keeps the generator's joint and sets commands 0xE1, 4 (GUESS)
+0x800C9828	parBounceGround1	fn_800C9828	particle callback: bounces at the first player's ground height
+0x800C986C	parBounceGround2	fn_800C986C	particle callback: bounces at the second player's ground height
+0x800C98B0	parFollow	fn_800C98B0	particle callback: moves a particle with a matrix, less with age
+0x800C99C0	parSplash	fn_800C99C0	particle callback: ends a particle at a height, sometimes with effect 0x17
+0x800C9A70	fxInit	fn_800C9A70	sets up the effect pools, the particles and the effect camera
+0x800C9AA4	fxExit	fn_800C9AA4	frees them
+0x800C9AD4	fxCamCreate	fn_800C9AD4	creates the effect camera
+0x800C9B9C	fxCamGXProc	fn_800C9B9C	draws the scene for the effect camera
+0x800C9BF8	fxCamFree	fn_800C9BF8	frees the effect camera's data
+0x800C9C24	fxPoolInit	fn_800C9C24	creates the pools of the effect tasks and their nodes
+0x800C9D50	fxPoolFree	fn_800C9D50	frees them
+0x800C9E4C	fxTexInitObj	fn_800C9E4C	initializes a texture object from a texture file
+0x800C9F8C	fxTexLoad	fn_800C9F8C	initializes and loads a texture of a texture file
+0x800CA0D8	fxProject	fn_800CA0D8	projects a point to the screen with GXProject
+0x800CA174	fxMakeProjection	fn_800CA174	computes a camera's projection matrix and returns its type
+0x800CA234	fxPackProjection	fn_800CA234	puts a projection matrix in the form GXProject takes
+0x800CA2C0	fxPackViewport	fn_800CA2C0	puts a viewport in the form GXProject takes
+0x800CA2F4	fxTestDepth	fn_800CA2F4	projects a point and compares it with the depth buffer by GXPeekZ
+0x800CA500	fxCreateModels	fn_800CA500	creates an effect task with copies of a model's parts
+0x800CAC80	fxCreate	fn_800CAC80	creates an effect task without models
+0x800CAE94	fxSetModel	fn_800CAE94	gives an effect a model
+0x800CB03C	fxCopyMaterials	fn_800CB03C	copies the materials of the source model to the effect's model
+0x800CB1BC	fxFree	fn_800CB1BC	gives an effect's nodes back to the pools and deletes the task
+0x800CB28C	fxRunAnims	fn_800CB28C	runs the running changes of values
+0x800CB8A4	fxTask	fn_800CB8A4	the task of an effect: runs its scripts
+0x800CBB40	fxGetGlobal	fn_800CBB40	returns the address of the game data that an operand names
 0x800CBBE4	fxGetOperand	fn_800CBBE4	decodes one operand of an effect script command to a pointer, returns the next word
 0x800CBD24	fxGetTwoOperands	fn_800CBD24	the same for two operands
+0x800CBF98	fxOpFlow	fn_800CBF98	effect commands: end, waits, jumps, loops, calls
+0x800CC5CC	fxOpDebug	fn_800CC5CC	effect commands: texts, matrix print, depth test, camera
+0x800CC7B0	fxOpCreate	fn_800CC7B0	effect commands: create effects and set models
+0x800CC9B4	fxOpInt	fn_800CC9B4	effect commands for 32-bit integers
+0x800CCF30	fxOpShort	fn_800CCF30	effect commands for 16-bit integers
+0x800CD46C	fxOpChar	fn_800CD46C	effect commands for 8-bit integers
+0x800CD738	fxOpFloat	fn_800CD738	effect commands for floats
+0x800CDC48	fxOpPointer	fn_800CDC48	effect commands for pointers
+0x800CDD30	fxOpVec	fn_800CDD30	effect commands for vectors
+0x800CE5D4	fxOpMtx	fn_800CE5D4	effect commands for matrices
+0x800CEA8C	fxOpModel	fn_800CEA8C	effect commands: model functions
+0x800CFC40	fxOpPart	fn_800CFC40	effect commands: matrices of the model's parts
+0x800D4BCC	fxOpPartAxis	fn_800D4BCC	effect commands: turn the model's parts to a direction
+0x800D4FE8	fxOpAnim	fn_800D4FE8	effect commands: start changes of values over time
+0x800D7DE4	fxOpParticle	fn_800D7DE4	effect commands: particles and generators
+0x800D80D4	fxOpHit	fn_800D80D4	effect commands: collision tests
+0x800D8660	fxOpCamera	fn_800D8660	effect commands: camera matrices, trails, sprites and bolts
+0x800D8B2C	fxStart	fn_800D8B2C	starts an effect by group, number and kind of arguments
+0x800D8BAC	fxSendNone	fn_800D8BAC	argument kind 0: no arguments
+0x800D8BE8	fxSendJoint	fn_800D8BE8	kind 1: a joint
+0x800D8C58	fxSendJointValue	fn_800D8C58	kind 2: a joint and a value
+0x800D8CD0	fxSendTwoJoints	fn_800D8CD0	kind 3: two joints
+0x800D8D78	fxSendPosDir	fn_800D8D78	kind 4: a joint's position and the direction of the character's hit
+0x800D8FD4	fxSendValues	fn_800D8FD4	kind 5: three values
+0x800D9048	fxSendJointValues	fn_800D9048	kind 6: a joint and two values
+0x800D90C8	fxSendJointVec	fn_800D90C8	kind 7: a joint, a value and a vector
+0x800D9150	fxSendJointNumber	fn_800D9150	kind 8: a joint, a number and a float
+0x800D91B8	fxSendJointAlpha	fn_800D91B8	kind 9: a joint, a value of 0 to 255 and a kind of direction
+0x800D92E8	fxStartSpark	fn_800D92E8	kind 10: fxSparkCreate
+0x800D9540	fxStartTrail	fn_800D9540	kind 11: fxTrailCreate at a joint
+0x800D964C	fxStartFlare	fn_800D964C	kind 12: fxFlareCreate
+0x800D9784	fxStartTrailMulti	fn_800D9784	kind 13: fxTrailMultiCreate
+0x800D9B20	fxStartBolt	fn_800D9B20	kind 14: fxBoltCreate between joints
+0x800D9D7C	fxStartBolts	fn_800D9D7C	kind 15: several fxBoltCreate in random directions
+0x800DA080	fxStartTrailBolt	fn_800DA080	kind 16: fxTrailBoltCreate
+0x800DA230	fxStartGeneratorAt	fn_800DA230	kind 17: a generator at a point given by the script
+0x800DA59C	fxSendPosDirAt	fn_800DA59C	kind 18: position and direction from a joint or the caller, as effect or generator
+0x800DAA08	fxStartTrailPart	fn_800DAA08	kind 19: fxTrailCreate at a part of the effect's model
+0x800DAB18	fxSendEnemyJoint	fn_800DAB18	kind 20: a joint of the character and one of the enemy
+0x800DABA8	fxStartGenerator	fn_800DABA8	kind 21: particle generators at a character's joints
+0x800DB118	fxSendJointDir	fn_800DB118	kind 22: a joint, a direction and a value
+0x800DB214	fxSendJointFour	fn_800DB214	kind 23: a joint and four values
+0x800DB2B4	fxStartTrailParticle	fn_800DB2B4	kind 24: fxTrailParticleCreate
+0x800DB424	fxSendJointThreeVec	fn_800DB424	kind 25: a joint, three values and a vector
+0x800DB4CC	fxSendJointDirThree	fn_800DB4CC	kind 26: a joint, a direction and three values
+0x800DB5F0	fxSendChildJoint	fn_800DB5F0	kind 27: a joint with position, for an effect started by another effect
+0x800DB6D4	fxSendChildValues	fn_800DB6D4	kind 28: a joint with position and three values, for an effect started by another effect
+0x800DB7BC	fxTrailCreate	fn_800DB7BC	creates the trail behind a moving point, a ribbon in two colours
+0x800DB918	fxTrailTask	fn_800DB918	task of that trail
+0x800DBC2C	fxTrailAddPoint	fn_800DBC2C	adds curve points between the last three positions
+0x800DBEA0	fxTrailSetupGX	fn_800DBEA0	sets the GX state for the trail
+0x800DC09C	fxTrailGXProc	fn_800DC09C	draws the trail
+0x800DC1AC	fxTrailDraw	fn_800DC1AC	draws the ribbon in two colours
+0x800DCA44	fxTrailDrawSingle	fn_800DCA44	draws the ribbon in one colour, flag 0x20000
+0x800DD07C	fxTrailDrawTip	fn_800DD07C	draws the round end of the ribbon
+0x800DD494	fxTrailFree	fn_800DD494	frees the trail
+0x800DD4D4	fxTrailMultiCreate	fn_800DD4D4	creates a trail between several points
+0x800DD67C	fxTrailMultiTask	fn_800DD67C	its task
+0x800DDAB4	fxTrailMultiAddPoint	fn_800DDAB4	adds curve points for one of its points
+0x800DDCBC	fxTrailMultiSetupGX	fn_800DDCBC	sets its GX state
+0x800DDFD4	fxTrailMultiGXProc	fn_800DDFD4	draws it, in colour or with the copied screen
+0x800DE148	fxTrailMultiDraw	fn_800DE148	draws the strips in colour
+0x800DE42C	fxTrailMultiDrawScreen	fn_800DE42C	draws the strips with the copied screen as texture
+0x800DE810	fxTrailMultiFree	fn_800DE810	frees it
+0x800DE850	fxTrailClawCreate	fn_800DE850	creates a trail of textured scratches from three claw points
+0x800DEB04	fxTrailClawTask	fn_800DEB04	its task
+0x800DF0C0	fxTrailClawAddPoint	fn_800DF0C0	adds curve points for all claws
+0x800DF6D4	fxTrailClawSetupGX	fn_800DF6D4	sets its GX state
+0x800DF9A4	fxTrailClawGXProc	fn_800DF9A4	draws it
+0x800DFACC	fxTrailClawDraw	fn_800DFACC	draws the strips with two textures
+0x800DFE70	fxTrailClawFree	fn_800DFE70	frees it
+0x800DFEB0	fxTrailGlowCreate	fn_800DFEB0	creates a trail with two textures (GUESS for "glow")
+0x800E007C	fxTrailGlowTask	fn_800E007C	its task
+0x800E0348	fxTrailGlowAddPoint	fn_800E0348	adds curve points
+0x800E0570	fxTrailGlowSetupGX	fn_800E0570	sets its GX state
+0x800E0790	fxTrailGlowGXProc	fn_800E0790	draws it
+0x800E0958	fxTrailGlowDraw	fn_800E0958	draws the ribbon twice, once per texture
+0x800E0ED0	fxTrailGlowFree	fn_800E0ED0	frees it
+0x800E0F10	fxTrailBoltCreate	fn_800E0F10	creates a jagged trail
+0x800E10D8	fxTrailBoltTask	fn_800E10D8	its task
+0x800E1428	fxTrailBoltAddPoint	fn_800E1428	adds points with random offsets
+0x800E1970	fxTrailBoltSetupGX	fn_800E1970	sets its GX state
+0x800E1BA8	fxTrailBoltGXProc	fn_800E1BA8	draws it
+0x800E1D48	fxTrailBoltDraw	fn_800E1D48	draws the ribbon
+0x800E2334	fxTrailBoltFree	fn_800E2334	frees it
+0x800E2374	fxTrailParticleCreate	fn_800E2374	creates a task that leaves particles along a point's path
+0x800E2434	fxTrailParticleTask	fn_800E2434	its task
+0x800E2718	fxTrailParticleAdd	fn_800E2718	adds particles or generators along the curve
+0x800E2A00	fxTrailParticleAddGenerator	fn_800E2A00	starts a generator at the current point
+0x800E2A58	fxTrailParticleAddParticle	fn_800E2A58	starts a particle at the current point
+0x800E2AB0	fxFlareCreate	fn_800E2AB0	creates a lens flare
+0x800E2D6C	fxFlareTask	fn_800E2D6C	its task
+0x800E2E90	fxFlareGXProc	fn_800E2E90	draws the flare's parts on the line from the light through the screen's middle
+0x800E3468	fxFlareGetVisible	fn_800E3468	returns how much of the light is visible, by GXPeekZ
+0x800E383C	fxFlareSetupGX	fn_800E383C	sets its GX state
+0x800E39F4	fxFlareDrawPart	fn_800E39F4	draws a square part
+0x800E3B08	fxFlareDrawPartRot	fn_800E3B08	draws a turned part
+0x800E3D40	fxFlareFree	fn_800E3D40	frees it
+0x800E3D80	fxSpriteCreate	fn_800E3D80	creates a picture that faces the camera
+0x800E3E44	fxSpriteSetupGX	fn_800E3E44	sets its GX state
+0x800E4040	fxSpriteGXProc	fn_800E4040	draws it
+0x800E435C	fxSpriteFree	fn_800E435C	frees it
+0x800E4388	fxBoltCreate	fn_800E4388	creates a lightning effect with branches
+0x800E44B4	fxBoltTask	fn_800E44B4	its task
+0x800E4768	fxBoltAddBranch	fn_800E4768	creates a bolt or a branch of one, with random points
+0x800E4BEC	fxBoltRemoveBranch	fn_800E4BEC	gives a bolt and its points back to the pools
+0x800E4C50	fxBoltUpdateBranch	fn_800E4C50	moves a bolt's points and starts branches
+0x800E5020	fxBoltSetupGX	fn_800E5020	sets its GX state
+0x800E5254	fxBoltGXProc	fn_800E5254	draws it
+0x800E53D0	fxBoltDraw	fn_800E53D0	draws one bolt
+0x800E5914	fxBoltFree	fn_800E5914	frees it
+0x800E59AC	fxSparkCreate	fn_800E59AC	creates sparks that run along a character's joints
+0x800E5B4C	fxSparkTask	fn_800E5B4C	its task
+0x800E5F70	fxSparkInitPath	fn_800E5F70	computes the path and its lengths from the joints
+0x800E61FC	fxSparkMove	fn_800E61FC	moves one spark along the path
+0x800E6AA0	fxSparkSetupGX	fn_800E6AA0	sets its GX state
+0x800E6C6C	fxSparkGXProc	fn_800E6C6C	draws it
+0x800E6E2C	fxSparkDraw	fn_800E6E2C	draws one spark
+0x800E79A4	fxSparkFree	fn_800E79A4	frees it
 0x800E7A18	movieAudioStreamLeft	fn_800E7A18	sound stream callback, fills the stream with hvqmAudioCopyLeft
 0x800E7AAC	movieAudioStreamRight	fn_800E7AAC	sound stream callback, fills the stream with hvqmAudioCopyRight
 0x800E7B40	movieAudioInit	fn_800E7B40	allocates the two sound streams and hooks the audio DMA callback

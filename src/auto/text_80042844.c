@@ -682,33 +682,33 @@ static inline void camPrintDir(CamDebug *cam, CamVec *v, char *fmt) {
 
 void fightCamDebugDraw(CamDebug *cam, s32 arg1) {
     extern char jumptable_8017F3D0[];
-    extern void fn_800AEDB8(void *, void *, f32);
-    extern void fn_800AB7C4(f32 *, f32 *, s32, s32, s8, s32);
+    extern void dbgDrawAxes(void *, void *, f32);
+    extern void primAddLine(f32 *, f32 *, s32, s32, s8, s32);
     char *s = jumptable_8017F3D0;
     f32 a[3];
     f32 b[3];
     dbgPrintf(s + 0x1C, cam->unk1C, cam->unk20);
-    fn_800AEDB8(0, cam->mtx, 5.0f);
+    dbgDrawAxes(0, cam->mtx, 5.0f);
     if (cam->flags & 1) {
         a[0] = ((f32 *)&cam->eyeStart)[0]; a[1] = ((f32 *)&cam->eyeStart)[1]; a[2] = ((f32 *)&cam->eyeStart)[2];
         b[0] = ((f32 *)&cam->eyeEnd)[0]; b[1] = ((f32 *)&cam->eyeEnd)[1]; b[2] = ((f32 *)&cam->eyeEnd)[2];
-        fn_800AB7C4(a, b, -1, -1, 6, 0x17);
+        primAddLine(a, b, -1, -1, 6, 0x17);
         a[0] = ((f32 *)&cam->eyeStart)[0]; a[1] = ((f32 *)&cam->eyeStart)[1]; a[2] = ((f32 *)&cam->eyeStart)[2];
         b[0] = cam->mtx[0][3]; b[1] = cam->mtx[1][3]; b[2] = cam->mtx[2][3];
-        fn_800AB7C4(a, b, 0x808080FF, 0x808080FF, 6, 0x17);
+        primAddLine(a, b, 0x808080FF, 0x808080FF, 6, 0x17);
         a[0] = ((f32 *)&cam->eyeEnd)[0]; a[1] = ((f32 *)&cam->eyeEnd)[1]; a[2] = ((f32 *)&cam->eyeEnd)[2];
         b[0] = cam->mtx[0][3]; b[1] = cam->mtx[1][3]; b[2] = cam->mtx[2][3];
-        fn_800AB7C4(a, b, 0x808080FF, 0x808080FF, 6, 0x17);
+        primAddLine(a, b, 0x808080FF, 0x808080FF, 6, 0x17);
         dbgPrintf(s + 0x28, -cam->eyeAngle.x, -cam->eyeAngle.y, 10.0f * cam->eyeAngle.z);
         camPrintDir(cam, &cam->eye, s + 0x4C);
     }
     if (cam->flags & 0x10) {
         a[0] = ((f32 *)&cam->atEnd)[0]; a[1] = ((f32 *)&cam->atEnd)[1]; a[2] = ((f32 *)&cam->atEnd)[2];
         b[0] = cam->mtx[0][3]; b[1] = cam->mtx[1][3]; b[2] = cam->mtx[2][3];
-        fn_800AB7C4(a, b, 0x808000FF, 0x808000FF, 6, 0x17);
+        primAddLine(a, b, 0x808000FF, 0x808000FF, 6, 0x17);
         a[0] = ((f32 *)&cam->at)[0]; a[1] = ((f32 *)&cam->at)[1]; a[2] = ((f32 *)&cam->at)[2];
         b[0] = cam->mtx[0][3]; b[1] = cam->mtx[1][3]; b[2] = cam->mtx[2][3];
-        fn_800AB7C4(a, b, 0x808000FF, 0x808000FF, 6, 0x17);
+        primAddLine(a, b, 0x808000FF, 0x808000FF, 6, 0x17);
         dbgPrintf(s + 0x70, -cam->atAngle.x, -cam->atAngle.y, 10.0f * cam->atAngle.z);
         camPrintDir(cam, &cam->at, s + 0x4C);
     }

@@ -54,7 +54,7 @@ void *saveDataCollect(void);
 void saveDataApply(void *arg0);
 extern u8 lbl_801AA6A0[];
 void *memcpy(void *, const void *, unsigned long);
-void fn_800C5320(f32 *out, s32 x, s32 y);
+void vecFromLatLong(f32 *out, s32 x, s32 y);
 extern void *memset(void *, int, u32);
 
 #define memcpy(d, s, n) cp8003F018(n, s, d)
@@ -4335,7 +4335,7 @@ void TEXReleasePalette(s32 *arg0, s32 arg1) {
     }
 }
 
-void fn_800C5320(f32 *out, s32 x, s32 y) {
+void vecFromLatLong(f32 *out, s32 x, s32 y) {
     out[0] = lbl_801FF46C[(((x + 2) >> 2) + 0x1000) & 0x3FFF] * lbl_801FF46C[(((y + 2) >> 2) + 0x1000) & 0x3FFF];
     out[1] = lbl_801FF46C[((x + 2) >> 2) & 0x3FFF];
     out[2] = lbl_801FF46C[(((x + 2) >> 2) + 0x1000) & 0x3FFF] * lbl_801FF46C[((y + 2) >> 2) & 0x3FFF];

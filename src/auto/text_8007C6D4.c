@@ -339,7 +339,7 @@ static inline void scrDrawFade(s32 **arg, s32 n) {
     spriteCurClear();
 }
 
-u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
+u32 *scrOpAttack(ScrOwner *owner, ScrThread *thread, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, void *, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, void *, void *, u32 *);
     extern s32 chrStartAction(void *, s32);
@@ -370,7 +370,7 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
     extern void fn_8002A8E4(void *);
     extern void chrSetRate(void *, s32);
     extern s32 taskSendAll(s32);
-    extern void fn_800AD040(f32 *, u32 *, f32 *, u8, u32, s32, u16, f32, f32);
+    extern void primAddDisc(f32 *, u32 *, f32 *, u8, u32, s32, u16, f32, f32);
     u32 cmd = *p;
     ScrChr **obj;
     s32 *arg;
@@ -570,10 +570,10 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
         }
         switch (flags & 0xF00) {
         case 0:
-            fn_800AD040(pos, colors, NULL, 16, 0, 0, op, 0.1 * *(f32 *)&q[1], 0.0f);
+            primAddDisc(pos, colors, NULL, 16, 0, 0, op, 0.1 * *(f32 *)&q[1], 0.0f);
             break;
         case 0x100:
-            fn_800AD040(pos, colors, lbl_801FF5EC, 16, 0x10000000, 0, op | 0x400, 0.1 * *(f32 *)&q[1], 0.0f);
+            primAddDisc(pos, colors, lbl_801FF5EC, 16, 0x10000000, 0, op | 0x400, 0.1 * *(f32 *)&q[1], 0.0f);
             break;
         }
         p = q + 2;
@@ -640,7 +640,7 @@ u32 *fn_8007C6D4(ScrOwner *owner, ScrThread *thread, u32 *p) {
     return p;
 }
 
-u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
+u32 *scrOpFightCam(void *a0, char *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern s32 fightCamInit();
@@ -850,7 +850,7 @@ u32 *fn_8007D468(void *a0, char *a1, u32 *p) {
     return p;
 }
 
-u32 *fn_8007DBE8(void *a0, u8 *a1, u32 *p) {
+u32 *scrOpStage(void *a0, u8 *a1, u32 *p) {
     typedef struct E7D_El { u8 p0[0xA8]; f32 *x; u8 p1[8]; } E7D_El;
     typedef struct E7D_Ob { u8 p0[0x38]; E7D_El *e; } E7D_Ob;
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
@@ -1185,7 +1185,7 @@ static inline s32 scrIsWaiting(ScrChr *t) {
     return (t->flags120 & 0x80000000) && t->unk270 == 0;
 }
 
-u32 *fn_8007E084(ScrOwner *owner, ScrThread *thread, u32 *p) {
+u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
     extern u32 *scrGetTwoOperands(void *, void *, void *, void *, u32 *);
     extern f32 *stageGetCenterMtx(s32);
     extern void modelSetPos(void *, f32 *);
@@ -2171,7 +2171,7 @@ end:
 }
 
 extern s32 replayAlloc();
-u32 *fn_800811F4(void *a0, u8 *a1, u32 *p) {
+u32 *scrOpReplay(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     s32 *a;
     s32 *b;

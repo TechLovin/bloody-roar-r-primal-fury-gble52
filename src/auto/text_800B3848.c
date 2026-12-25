@@ -170,7 +170,7 @@ static inline f32 limitCmdRot(f32 a, BoneCmd *cmd) {
 
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
 extern char lbl_801AA480[];
-void fn_800B7170(s32 *arg0);
+void bonePartEnable(s32 *arg0);
 typedef struct Chan80 { s32 a; s32 b; char pad[0x78]; } Chan80;
 extern f32 *lbl_801FF46C;
 extern char lbl_801A8760[];
@@ -199,12 +199,12 @@ extern u32 HSD_Rand();
 extern u32 HSD_Rand();
 f32 PSVECMag(void *);
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
-void fn_80094694(EObj *o);
+void jobjSetupDirtyMtx(EObj *o);
 extern void mtxGetTrans(void *, void *);
 extern s32 jobjGetMtx(s32);
-extern void fn_800B7188(s32);
-extern void fn_800B71A8(void *, s32, s32);
-extern void fn_800B71C4(void *, s32, s32);
+extern void boneOptionsOr(s32);
+extern void boneFlagsOr(void *, s32, s32);
+extern void boneFlagsClear(void *, s32, s32);
 extern void poseFromJoint(void *, void *);
 void mtxGetAxis(void *, u8, void *);
 extern void vecZero(f32 *);
@@ -212,28 +212,28 @@ void vecZero(f32 *v);
 void vec4Zero(f32 *v);
 void vec4SetUnitX(f32 *v);
 void mtxGetAxis(void *arg0, u8 arg1, void *arg2);
-void fn_800B0974(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
+void vecClamp(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
 void mtxGetTrans(void *arg0, void *arg1);
 void mtxClearTrans(f32 *arg0);
 void mtxSetTrans(void *arg0, f32 farg0, f32 farg1, f32 farg2);
 void mtxMultVec(f32 *out, void *a, f32 *v);
 s32 vecNormalize(f32 *arg0, f32 *arg1, u8 arg2);
 s32 jobjGetMtx(s32 arg0);
-f32 fn_800B6EF8(void *arg0);
-void fn_800B6F44(f32 *out, f32 x);
-s32 fn_800B7768(f32 *a, f32 *b, f32 f);
+f32 vecGetRollDeg(void *arg0);
+void vecFromRollDeg(f32 *out, f32 x);
+s32 boneCountDown(f32 *a, f32 *b, f32 f);
 void vecLerp(f32 *a, f32 *b, f32 *c, f32 t);
 void vec4Lerp(f32 *a, f32 *b, f32 *c, f32 t);
 void axisToRot(f32 *arg0, f32 *arg1);
 void axisToMtx(f32 *in, f32 *out);
 void poseToJoint(void *arg0, void *arg1);
-s32 fn_800B7E0C(f32 *a, f32 f1, f32 f2);
+s32 boneCountUp(f32 *a, f32 f1, f32 f2);
 void poseBlendJoint(f32 *o, f32 *s, f32 t);
 void vec4SetUnitY(f32 *v);
 void mtxSetTransVec(void *arg0, void *arg1);
 void mtxMultVecSR(f32 *out, f32 *m, f32 *v);
-void fn_800B0F20(f32 *arg0, f32 *arg1);
-void fn_800B1038(f32 *out, f32 *in);
+void vecDirToAngleDeg(f32 *arg0, f32 *arg1);
+void vecAngleToDirDeg(f32 *out, f32 *in);
 extern void *camGetCObj(s32);
 extern void HSD_CObjGetEyePosition(void *, void *);
 extern void PSMTXInverse(void *, void *);
@@ -253,7 +253,7 @@ static inline void boneLookVec(BoneEnt *q, BoneSlot *p, f32 *v, f32 *w) {
     }
 }
 
-void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
+void boneRunCommands(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
     extern s32 lbl_801FF780;
     extern u8 *lbl_801FF778;
     extern f32 lbl_801FF77C;
@@ -349,7 +349,7 @@ void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
                 PSMTXInverse(m, m);
                 mtxClearTrans(m);
                 mtxMultVec(v, m, v);
-                fn_800B0F20(v, v);
+                vecDirToAngleDeg(v, v);
                 y = v[1];
                 if (p->h5C[0] == 0 && __abs(*(s32 *)(lbl_801FF778 + 0x19C)) < 0x1000 && fabs_bits(y) > 110.0f) {
                     if (y < 0.0f) {
@@ -369,7 +369,7 @@ void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
                 }
                 v[0] *= 1.25f;
                 v[1] = 0.0f;
-                fn_800B1038(v, v);
+                vecAngleToDirDeg(v, v);
                 Vec3Scale((Vec3F *)v, k);
                 Vec3Add((Vec3F *)v, (Vec3F *)v, (Vec3F *)w);
                 vecNormalize(v, v, 0x78);
@@ -460,7 +460,7 @@ void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
                         p->f6C[0] = 0.0f;
                         break;
                     }
-                    fn_800B6F44(q->pos, p->f6C[0]);
+                    vecFromRollDeg(q->pos, p->f6C[0]);
                 } else {
                     BonePose *pose = (BonePose *)bones[1].f10;
                     if (pose != NULL) {
@@ -468,17 +468,17 @@ void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
                         Vec4Sub((Vec4F *)v, &pose[3].pos, (Vec4F *)q->pos);
                         Vec4Scale((Vec4F *)v, cmd->y);
                         Vec4Add((Vec4F *)q->pos, (Vec4F *)q->pos, (Vec4F *)v);
-                        p->f6C[0] = fn_800B6EF8(q->pos);
+                        p->f6C[0] = vecGetRollDeg(q->pos);
                     } else {
                         p->f6C[0] += -p->f6C[0] * cmd->y;
-                        fn_800B6F44(q->pos, p->f6C[0]);
+                        vecFromRollDeg(q->pos, p->f6C[0]);
                     }
                 }
             } else {
                 if (p->f5A != 0) {
                     p->f5A = 0;
                 }
-                p->f6C[0] = fn_800B6EF8(q->pos);
+                p->f6C[0] = vecGetRollDeg(q->pos);
             }
             break;
         case 6:
@@ -486,7 +486,7 @@ void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
                 if (cmd->idx >= 0 || !(bones[__abs(cmd->idx)].flags & 0x20000)) {
                     if (p->f0 & 0x800) {
                         p->f6C[0] += 0.5f * (p->f6C[1] - p->f6C[0]);
-                        fn_800B6F44(q->pos, p->f6C[0]);
+                        vecFromRollDeg(q->pos, p->f6C[0]);
                     } else {
                         if (p->h5C[0] == 0) {
                             if (cmd->idx < 0) {
@@ -505,7 +505,7 @@ void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
                             if (fabs_bits(cmd->x - p->f6C[0]) < 1.0f) {
                                 p->f5A = 0;
                             }
-                            fn_800B6F44(q->pos, p->f6C[0]);
+                            vecFromRollDeg(q->pos, p->f6C[0]);
                         } else {
                             BonePose *pose = (BonePose *)bones[1].f10;
                             if (pose != NULL) {
@@ -519,10 +519,10 @@ void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
                                 Vec4Sub((Vec4F *)v, &pose[i].pos, (Vec4F *)q->pos);
                                 Vec4Scale((Vec4F *)v, 0.5f);
                                 Vec4Add((Vec4F *)q->pos, (Vec4F *)q->pos, (Vec4F *)v);
-                                p->f6C[0] = fn_800B6EF8(q->pos);
+                                p->f6C[0] = vecGetRollDeg(q->pos);
                             } else {
                                 p->f6C[0] += 0.5f * (cmd->y - p->f6C[0]);
-                                fn_800B6F44(q->pos, p->f6C[0]);
+                                vecFromRollDeg(q->pos, p->f6C[0]);
                             }
                         }
                     }
@@ -530,13 +530,13 @@ void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
                     if (p->f5A != 0) {
                         p->f5A = 0;
                     }
-                    p->f6C[0] = fn_800B6EF8(q->pos);
+                    p->f6C[0] = vecGetRollDeg(q->pos);
                 }
             } else {
                 if (p->f5A != 0) {
                     p->f5A = 0;
                 }
-                p->f6C[0] = fn_800B6EF8(q->pos);
+                p->f6C[0] = vecGetRollDeg(q->pos);
             }
             break;
         case 7:
@@ -837,7 +837,7 @@ void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
                         p->h5C[0] = 0;
                     }
                     if (p->f6C[0]) {
-                        if (fn_800B7768(&p->f6C[0], &t, 1.0f)) {
+                        if (boneCountDown(&p->f6C[0], &t, 1.0f)) {
                             Vec4Copy((Vec4F *)v, (Vec4F *)w);
                         } else if (cmd->flags & 8) {
                             vec4Lerp(q->pos, w, q->pos, t);
@@ -872,7 +872,7 @@ void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
                 if (q->flags & 1) {
                     if (p->f6C[0]) {
                         Vec4Set((Vec4F *)v, cmd->x, cmd->y, cmd->z, 0.0f);
-                        if (fn_800B7768(&p->f6C[0], &t, 1.0f)) {
+                        if (boneCountDown(&p->f6C[0], &t, 1.0f)) {
                             copyVec4(q->scale, v);
                         } else {
                             vecLerp(q->scale, v, q->scale, t);
@@ -881,7 +881,7 @@ void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
                 } else {
                     if (p->f6C[0]) {
                         Vec4Set((Vec4F *)v, 1.0f, 1.0f, 1.0f, 0.0f);
-                        if (fn_800B7768(&p->f6C[0], &t, 1.0f)) {
+                        if (boneCountDown(&p->f6C[0], &t, 1.0f)) {
                             copyVec4(q->scale, v);
                         } else {
                             vecLerp(q->scale, v, q->scale, t);
@@ -973,7 +973,7 @@ void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
             if (pose != NULL && p->f34[0] >= 0.0f) {
                 s32 i;
                 s32 n;
-                if (fn_800B7E0C(time, *end, *step)) {
+                if (boneCountUp(time, *end, *step)) {
                     ids = (s16 *)&g[0x130];
                     for (i = n = 0; i < 13; i++) {
                         if ((p->flags & 0x80000) && i + 0x5A == ids[n]) {
@@ -1042,7 +1042,7 @@ void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
                             k -= 16;
                         }
                     }
-                    if (fn_800B7E0C(t, *tEnd, *tStep)) {
+                    if (boneCountUp(t, *tEnd, *tStep)) {
                         ids = (s16 *)&g[0x130];
                         for (i = n = 0; i < 13; i++) {
                             if (i + 0x5A == ids[n]) {
@@ -1083,7 +1083,7 @@ void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
             f32 *step = &p->f34[2];
             if (pose != NULL && p->f34[0] >= 0.0f) {
                 s32 i;
-                if (fn_800B7E0C(t, *end, *step)) {
+                if (boneCountUp(t, *end, *step)) {
                     for (i = 0; i < cmd->flags; i++) {
                         poseToJoint(&model->ents[cmd->idx + i], &pose[i + p->h5C[6] * 13]);
                     }
@@ -1318,7 +1318,7 @@ void fn_800B3848(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
     }
 }
 
-void fn_800B6CD4(char *arg0, s32 arg1, u32 arg2, f32 *arg3) {
+void boneSetVec(char *arg0, s32 arg1, u32 arg2, f32 *arg3) {
     char *a = *(char **)(arg0 + 0x100);
     char *b = *(char **)(arg0 + 0x38);
     char *p, *q;
@@ -1359,7 +1359,7 @@ void fn_800B6CD4(char *arg0, s32 arg1, u32 arg2, f32 *arg3) {
     }
 }
 
-void fn_800B6DFC(u8 *obj, s32 i, s32 k, s32 v) {
+void boneSetInt(u8 *obj, s32 i, s32 k, s32 v) {
     BoneSlot *p = *(BoneSlot **)(obj + 0x100);
     if (p != NULL) {
         p += i;
@@ -1375,8 +1375,8 @@ void fn_800B6DFC(u8 *obj, s32 i, s32 k, s32 v) {
     }
 }
 
-u32 fn_800B76E4(s32, u8 *);
-void fn_800B6E70(u8 *obj, s32 i, s32 k, f32 v) {
+u32 boneFindParent(s32, u8 *);
+void boneSetFloat(u8 *obj, s32 i, s32 k, f32 v) {
     BoneSlot *p = *(BoneSlot **)(obj + 0x100);
     if (p != NULL) {
         p += i;
@@ -1390,7 +1390,7 @@ void fn_800B6E70(u8 *obj, s32 i, s32 k, f32 v) {
     }
 }
 
-void fn_800B6EA8(u8 *obj, s32 i, s32 k, s16 v) {
+void boneSetShort(u8 *obj, s32 i, s32 k, s16 v) {
     BoneSlot *p = *(BoneSlot **)(obj + 0x100);
     if (p != NULL) {
         p += i;
@@ -1404,12 +1404,12 @@ void fn_800B6EA8(u8 *obj, s32 i, s32 k, s16 v) {
     }
 }
 
-f32 fn_800B6EF8(void *arg0) {
+f32 vecGetRollDeg(void *arg0) {
     extern f32 lbl_80201288;
     return lbl_80201288 * (f32) mathAtan2(M2C_FIELD(arg0, f32 *, 4), M2C_FIELD(arg0, f32 *, 0));
 }
 
-void fn_800B6F44(f32 *out, f32 x) {
+void vecFromRollDeg(f32 *out, f32 x) {
     extern f32 lbl_8020128C;
     extern f32 lbl_802011F8;
     s32 a;
@@ -1418,7 +1418,7 @@ void fn_800B6F44(f32 *out, f32 x) {
     out[2] = out[3] = lbl_802011F8;
 }
 
-s32 fn_800B6F9C(B6F9C_Ctx *arg0, s32 arg1, s32 arg2) {
+s32 boneClearRObj(B6F9C_Ctx *arg0, s32 arg1, s32 arg2) {
     extern void fn_801544DC(void *);
     extern void HSD_RObjSetFlags(void *, u32);
     extern void fn_8015450C(void *, u32);
@@ -1467,14 +1467,14 @@ s32 fn_800B6F9C(B6F9C_Ctx *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-void fn_800B70B4(char *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void boneSetCommands(char *arg0, s32 arg1, s32 arg2, s32 arg3) {
     char *base = *(char **)(arg0 + 0x100);
     if (base != 0) {
         u32 *p = (u32 *)(base + (arg1 << 7));
         p[1] |= 9;
         p[2] = arg2;
         if (arg3 & 1) {
-            fn_800B7170((s32 *)(*(char **)(arg0 + 0x38) + arg1 * 0xB4));
+            bonePartEnable((s32 *)(*(char **)(arg0 + 0x38) + arg1 * 0xB4));
         }
         if (arg3 & 2) {
             p[1] |= 0x02000000;
@@ -1491,43 +1491,43 @@ void fn_800B70B4(char *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void fn_800B7170(s32 *arg0) {
+void bonePartEnable(s32 *arg0) {
     *arg0 |= 1;
 }
 
-void fn_800B7180(s32 arg0) {
+void boneSetOptions(s32 arg0) {
     extern s32 lbl_801FF780;
     lbl_801FF780 = arg0;
 }
 
-void fn_800B7188(s32 arg0) {
+void boneOptionsOr(s32 arg0) {
     extern s32 lbl_801FF780;
     lbl_801FF780 |= arg0;
 }
 
-void fn_800B7198(s32 arg0) {
+void boneOptionsClear(s32 arg0) {
     extern s32 lbl_801FF780;
     lbl_801FF780 &= ~arg0;
 }
 
-void fn_800B71A8(void *arg0, s32 arg1, s32 arg2) {
+void boneFlagsOr(void *arg0, s32 arg1, s32 arg2) {
     Chan80 *c = *(Chan80 **)((char *)arg0 + 0x100);
     c[arg1].b |= arg2;
 }
 
-void fn_800B71C4(void *arg0, s32 arg1, s32 arg2) {
+void boneFlagsClear(void *arg0, s32 arg1, s32 arg2) {
     Chan80 *c = *(Chan80 **)((char *)arg0 + 0x100);
     Chan80 *e = &c[arg1];
     u32 v = e->b;
     e->b = v & ~arg2;
 }
 
-void fn_800B71E0(void *arg0, s32 arg1, s32 arg2) {
+void boneModeOr(void *arg0, s32 arg1, s32 arg2) {
     s32 *p = (s32 *)(*(char **)((char *)arg0 + 0x100) + (arg1 << 7));
     p[0] |= arg2;
 }
 
-void fn_800B71F8(void *arg0, s32 arg1, s32 arg2) {
+void boneModeClear(void *arg0, s32 arg1, s32 arg2) {
     u8 *base = *(u8 **)((u8 *)arg0 + 0x100);
     *(u32 *)(base + (arg1 << 7)) &= ~arg2;
 }
@@ -1535,7 +1535,7 @@ void fn_800B71F8(void *arg0, s32 arg1, s32 arg2) {
 extern f32 lbl_80197548[4];
 extern Vec4F lbl_801B1D60[8];
 
-void fn_800B7210(f32 x, f32 y, f32 z) {
+void boneSetWind(f32 x, f32 y, f32 z) {
     Vec4F *wind = lbl_801B1D60;
     int i;
 
@@ -1553,7 +1553,7 @@ void fn_800B7210(f32 x, f32 y, f32 z) {
 
 #pragma push
 #pragma inline_depth(0)
-void fn_800B7340(char *p, s32 n, s32 unused) {
+void boneInitSlots(char *p, s32 n, s32 unused) {
     extern f32 lbl_802011F8;
     f32 tmp[6];
     char *q = p;
@@ -1595,7 +1595,7 @@ extern f32 lbl_802011F8, lbl_80201218, lbl_80201248;
 void vec4SetUnitX(f32 *);
 void vecZero(f32 *);
 void axisToMtx(f32 *, f32 *);
-void fn_800B7428(char *arg0, char *arg1, s32 arg2, s32 arg3) {
+void boneStartSwing(char *arg0, char *arg1, s32 arg2, s32 arg3) {
     BoneModel *model = (BoneModel *)arg0;
     HitEnt *hit = (HitEnt *)arg1;
     BoneSlot *slot;
@@ -1654,20 +1654,20 @@ void fn_800B7428(char *arg0, char *arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void fn_800B764C(u8 *obj) {
+void boneFindParents(u8 *obj) {
     u8 *p = *(u8 **)(obj + 0x100);
     u8 *q = *(u8 **)(obj + 0x38);
     s32 i;
     if (p != NULL) {
         for (i = 0; i < *(s32 *)(obj + 0x34); i++) {
-            fn_800B76E4(*(s32 *)(q + i * 0xB4 + 0xA8), p + i * 0x80);
+            boneFindParent(*(s32 *)(q + i * 0xB4 + 0xA8), p + i * 0x80);
         }
         *(s32 *)(obj + 0x108) = 0;
         *(s32 *)(obj + 0x104) = 0;
     }
 }
 
-u32 fn_800B76E4(s32 a0, u8 *a1) {
+u32 boneFindParent(s32 a0, u8 *a1) {
     extern char lbl_801FED58, lbl_801FED60;
     s32 pad[4];
     u32 v;
@@ -1675,7 +1675,7 @@ u32 fn_800B76E4(s32 a0, u8 *a1) {
         if (a0 == 0) {
             __assert(&lbl_801FED58, 0x476, &lbl_801FED60);
         }
-        fn_80094694((struct EObj *)a0);
+        jobjSetupDirtyMtx((struct EObj *)a0);
         if ((u32)a0 == 0) {
             v = 0;
         } else {
@@ -1690,7 +1690,7 @@ u32 fn_800B76E4(s32 a0, u8 *a1) {
     return 0;
 }
 
-s32 fn_800B7768(f32 *a, f32 *b, f32 f) {
+s32 boneCountDown(f32 *a, f32 *b, f32 f) {
     extern f32 lbl_802011F8;
     extern f32 lbl_80201200;
     *a -= f;
@@ -1858,7 +1858,7 @@ void poseFromJoint(void *arg0, void *arg1) {
     M2C_FIELD(arg0, f32 *, 0x2C) = (f32) M2C_FIELD(arg1, f32 *, 0x20);
 }
 
-s32 fn_800B7E0C(f32 *a, f32 f1, f32 f2) {
+s32 boneCountUp(f32 *a, f32 f1, f32 f2) {
     extern f32 lbl_802011F8;
     *a += f2;
     if (*a >= f1 || f2 == lbl_802011F8) {
@@ -1889,7 +1889,7 @@ void poseBlendJoint(f32 *o, f32 *s, f32 t) {
 extern void PSMTXInverse(void *, void *);
 extern f32 lbl_802012A0;
 extern f64 lbl_802012A8;
-void fn_800B80A0(u8 *arg0, u8 *arg1) {
+void boneSetupParentMtx(u8 *arg0, u8 *arg1) {
     u8 *g;
     u8 *m1;
     u8 *m2;
@@ -1951,7 +1951,7 @@ void fn_800B80A0(u8 *arg0, u8 *arg1) {
 
 extern f32 lbl_80201204;
 extern f32 lbl_80201208;
-void fn_800B8288(u8 *arg0, B8288Ent *arg1, s32 arg2, f32 *arg3) {
+void boneAddSpread(u8 *arg0, B8288Ent *arg1, s32 arg2, f32 *arg3) {
     f32 a[3];
     f32 b[3];
     u8 *p = *(u8 **)(arg0 + 0xC);
@@ -1993,7 +1993,7 @@ void fn_800B8288(u8 *arg0, B8288Ent *arg1, s32 arg2, f32 *arg3) {
     }
 }
 
-void fn_800B848C(u8 *arg0, B8288Ent *arg1, s32 arg2) {
+void boneLimitToJoint(u8 *arg0, B8288Ent *arg1, s32 arg2) {
     extern s32 mathAtan2(f32, f32);
     extern f32 lbl_802011F8;
     extern f32 lbl_80201218;
@@ -2082,7 +2082,7 @@ static inline void dirToAngle(f32 *out, f32 *in) {
     out[2] = lbl_802011F8;
 }
 
-void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
+void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     extern void *colTestShape(char *, s32, s32, s32, LstHead *);
     extern f32 colSumPush(LstHead *);
     extern void mtxMultVec(f32 *, void *, f32 *);
@@ -2170,7 +2170,7 @@ void fn_800B86AC(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     }
 }
 
-void fn_800B89FC(u8 *arg0, u8 *arg1, f32 *arg2) {
+void boneKeepAboveGround(u8 *arg0, u8 *arg1, f32 *arg2) {
     extern f32 lbl_801FF77C;
     f32 thr;
     f32 d;
@@ -2228,7 +2228,7 @@ extern f32 lbl_8020123C;
 extern f32 lbl_802012C4;
 extern f32 lbl_802012C8;
 extern f32 lbl_802012CC;
-void fn_800B0974(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
+void vecClamp(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
 typedef struct B8CBC_Cfg {
     u32 flags;
     f32 unk4;
@@ -2276,7 +2276,7 @@ static inline void V3_B8CBC_add(V3_B8CBC *r, V3_B8CBC *a, V3_B8CBC *b) { r->x = 
 static inline void V3_B8CBC_sub(V3_B8CBC *r, V3_B8CBC *a, V3_B8CBC *b) { r->x = a->x - b->x; r->y = a->y - b->y; r->z = a->z - b->z; }
 static inline void V3_B8CBC_scale(V3_B8CBC *r, f32 k) { r->x *= k; r->y *= k; r->z *= k; }
 static inline void V3_B8CBC_scaleTo(V3_B8CBC *r, V3_B8CBC *a, f32 k) { r->x = a->x * k; r->y = a->y * k; r->z = a->z * k; }
-void fn_800B8CBC(B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx, f32 *in) {
+void boneMove(B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx, f32 *in) {
     B8CBC_Bone *p = &bones[idx];
     B8CBC_Ent *q = &ents[idx];
     f32 *out = in + 4;
@@ -2297,7 +2297,7 @@ void fn_800B8CBC(B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx, f32 *in) {
     if (cfg->flags & 0x20) {
         V3_B8CBC_scale((V3_B8CBC *)out, cfg->scale);
         if (p->flags & 0x20) {
-            fn_800B0974(out, out, -0.0625f, 0.0625f);
+            vecClamp(out, out, -0.0625f, 0.0625f);
         }
         V3_B8CBC_add((V3_B8CBC *)p->vel, (V3_B8CBC *)p->vel, (V3_B8CBC *)out);
         V3_B8CBC_scale((V3_B8CBC *)p->vel, 0.9f);
@@ -2305,7 +2305,7 @@ void fn_800B8CBC(B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx, f32 *in) {
     } else {
         V3_B8CBC_scale((V3_B8CBC *)out, 0.125f);
         if (p->flags & 0x20) {
-            fn_800B0974(out, out, -0.0625f, 0.0625f);
+            vecClamp(out, out, -0.0625f, 0.0625f);
         }
         V3_B8CBC_add((V3_B8CBC *)p->pos, (V3_B8CBC *)p->pos, (V3_B8CBC *)out);
         if (p->flags & 0x10) {
@@ -2337,7 +2337,7 @@ static inline void dirToAngle4(f32 *out, f32 *in) {
     }
 
 /* keep a bone's direction (in[4..7]: pitch, yaw) inside its limits */
-void fn_800B9048(B8CBC_Bone *p, void *bones, s32 idx, void *dirs) {
+void boneLimitAngles(B8CBC_Bone *p, void *bones, s32 idx, void *dirs) {
     B8CBC_Cfg *cfg;
     f32 *in = dirs;
     B8CBC_Ent *q = &((B8CBC_Ent *)bones)[idx];
@@ -2597,7 +2597,7 @@ void fn_800B9048(B8CBC_Bone *p, void *bones, s32 idx, void *dirs) {
 
 extern f32 lbl_80197558[4];
 extern f32 lbl_802012E0, lbl_802012E4;
-void fn_800B09D8(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
+void vecClampYZ(f32 *arg0, f32 *arg1, f32 lo, f32 hi);
 void vecTruncDecimals(void *arg0, s32 arg1, void *arg2);
 void axisToMtx(f32 *, f32 *);
 
@@ -2634,7 +2634,7 @@ static inline void buildBoneMtx(B8CBC_Ent *q, f32 *dir) {
     PSMTXConcat(lbl_801A8D78 + 0xCC0, m, mtx);
 }
 
-void fn_800BA0AC(u8 *arg0, B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx) {
+void boneSwing(u8 *arg0, B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx) {
     B8CBC_Cfg *cfg;
     s32 near;
     B8CBC_Bone *p = &bones[idx];
@@ -2648,7 +2648,7 @@ void fn_800BA0AC(u8 *arg0, B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx) {
     cfg = p->cfg;
     q->flags |= 0x1C0;
     if (cfg->flags & 0x3000000) {
-        fn_800B80A0((u8 *)p, (u8 *)&ents[cfg->parent]);
+        boneSetupParentMtx((u8 *)p, (u8 *)&ents[cfg->parent]);
         mtxMultVec(v, lbl_801A8D78 + 0xC60, lbl_80197558);
         V3_B8CBC_scale((V3_B8CBC *)v, cfg->unkC);
         V3_B8CBC_add((V3_B8CBC *)BONE_DIR, (V3_B8CBC *)BONE_DIR, (V3_B8CBC *)v);
@@ -2660,7 +2660,7 @@ void fn_800BA0AC(u8 *arg0, B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx) {
         V3_B8CBC_scale((V3_B8CBC *)BONE_DIR, cfg->scale);
         V3_B8CBC_add((V3_B8CBC *)p->vel, (V3_B8CBC *)p->vel, (V3_B8CBC *)BONE_DIR);
         if ((cfg->flags & 0x1000000) && cfg->unk10) {
-            fn_800B09D8(p->vel, p->vel, -cfg->unk10, cfg->unk10);
+            vecClampYZ(p->vel, p->vel, -cfg->unk10, cfg->unk10);
         }
         V3_B8CBC_scale((V3_B8CBC *)p->vel, 0.9f);
         V3_B8CBC_add((V3_B8CBC *)p->rot, (V3_B8CBC *)p->rot, (V3_B8CBC *)p->vel);
@@ -2677,26 +2677,26 @@ void fn_800BA0AC(u8 *arg0, B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx) {
             if (near) {
                 q->rot[1] += 0.1 * p->rot[1];
                 q->rot[2] += 0.1 * p->rot[2];
-                fn_800B09D8(q->rot, q->rot, -0.030000001f, 0.030000001f);
+                vecClampYZ(q->rot, q->rot, -0.030000001f, 0.030000001f);
             } else {
                 V3_B8CBC_scale((V3_B8CBC *)p->vel, 0.75f);
             }
         } else {
             q->rot[1] += 0.1 * p->rot[1];
             q->rot[2] += 0.1 * p->rot[2];
-            fn_800B09D8(q->rot, q->rot, -0.030000001f, 0.030000001f);
+            vecClampYZ(q->rot, q->rot, -0.030000001f, 0.030000001f);
         }
     } else {
-        fn_800B80A0((u8 *)p, (u8 *)q);
+        boneSetupParentMtx((u8 *)p, (u8 *)q);
         addWind(p, q);
         if (p->flags & 2) {
             *(f32 *)(lbl_801A8D78 + 0xFE4) += cfg->unk4;
         } else {
             *(f32 *)(lbl_801A8D78 + 0xFE4) -= cfg->unk4;
         }
-        fn_800B8288((u8 *)p, (B8288Ent *)ents, idx, BONE_DIR);
-        fn_800B848C((u8 *)p, (B8288Ent *)ents, idx);
-        fn_800B86AC((char *)arg0, (char *)p, (s32)ents, BONE_DIR);
+        boneAddSpread((u8 *)p, (B8288Ent *)ents, idx, BONE_DIR);
+        boneLimitToJoint((u8 *)p, (B8288Ent *)ents, idx);
+        bonePushOut((char *)arg0, (char *)p, (s32)ents, BONE_DIR);
         mtxMultVec(v, lbl_801A8D78 + 0xC60, lbl_80197558);
         if (p->state & 0x100) {
             V3_B8CBC_scale((V3_B8CBC *)v, 0.5f * cfg->unkC);
@@ -2706,8 +2706,8 @@ void fn_800BA0AC(u8 *arg0, B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx) {
         V3_B8CBC_add((V3_B8CBC *)BONE_DIR, (V3_B8CBC *)BONE_DIR, (V3_B8CBC *)v);
         mtxMultVec(BONE_DIR, lbl_801A8D78 + 0xC90, BONE_DIR);
         vecNormalize(BONE_DIR, BONE_DIR, 0x78);
-        fn_800B8CBC(bones, ents, idx, BONE_DIR);
-        fn_800B9048(p, (char *)ents, idx, (char *)BONE_DIR);
+        boneMove(bones, ents, idx, BONE_DIR);
+        boneLimitAngles(p, (char *)ents, idx, (char *)BONE_DIR);
         if (cfg->flags & 1) {
             axisToRot(v, p->pos);
             p->rot[0] = v[0];
@@ -2749,7 +2749,7 @@ void fn_800BA0AC(u8 *arg0, B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx) {
         }
         PSMTXCopy((void *)jobjGetMtx(q->unkA8), lbl_801A8D78 + 0xD20);
         buildBoneMtx(q, p->pos);
-        fn_800B89FC((u8 *)p, (u8 *)q, BONE_DIR);
+        boneKeepAboveGround((u8 *)p, (u8 *)q, BONE_DIR);
         if (p->state & 0x40) {
             V3_B8CBC_sub((V3_B8CBC *)v, (V3_B8CBC *)BONE_DIR, (V3_B8CBC *)q->pos);
             V3_B8CBC_scale((V3_B8CBC *)v, 0.5f);
@@ -2764,7 +2764,7 @@ void fn_800BA0AC(u8 *arg0, B8CBC_Bone *bones, B8CBC_Ent *ents, s32 idx) {
     mtxGetTrans((void *)jobjGetMtx(q->unkA8), p->unk44);
 }
 
-void fn_800BABCC(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
+void boneUpdatePart(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
     f32 *g = lbl_80197548;
     BoneSlot *p;
     B8CBC_Cfg *cfg;
@@ -2814,10 +2814,10 @@ void fn_800BABCC(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
                         }
                     }
                 } else {
-                    fn_800B3848(model, bones, ents, idx);
+                    boneRunCommands(model, bones, ents, idx);
                 }
             } else {
-                fn_800B3848(model, bones, ents, idx);
+                boneRunCommands(model, bones, ents, idx);
             }
             moved = 1;
             q->flags |= 0x1C0;
@@ -2852,14 +2852,14 @@ void fn_800BABCC(BoneModel *model, BoneSlot *bones, BoneEnt *ents, s32 idx) {
                     p->flags &= ~0x802;
                 }
                 if (!(cfg->flags & 0x100)) {
-                    fn_800BA0AC((void *)model, (B8CBC_Bone *)bones, (B8CBC_Ent *)ents, idx);
+                    boneSwing((void *)model, (B8CBC_Bone *)bones, (B8CBC_Ent *)ents, idx);
                 }
             }
         }
     }
 }
 
-void fn_800BB0CC(char *arg0, s32 arg1) {
+void boneEnableShapes(char *arg0, s32 arg1) {
     char *p;
     u32 *q;
     s32 i;
@@ -2902,9 +2902,9 @@ void fn_800BB0CC(char *arg0, s32 arg1) {
     }
 }
 
-void fn_800BB1A8(char *arg0, char *arg1) {
+void boneUpdate(char *arg0, char *arg1) {
     extern s32 HSD_Rand();
-    extern void fn_800BABCC(void *, void *, s32, s32);
+    extern void boneUpdatePart(void *, void *, s32, s32);
     extern void *lbl_801FF778;
     extern f32 lbl_801FF77C;
     f32 *src = lbl_80197548;
@@ -2955,7 +2955,7 @@ void fn_800BB1A8(char *arg0, char *arg1) {
                 }
             }
         }
-        fn_800BB0CC(arg0, 1);
+        boneEnableShapes(arg0, 1);
         c = chan;
         for (n = 0; n < *(s32 *)(arg0 + 0x34); n++) {
             if (*(u32 *)(c + 4) & 1) {
@@ -2963,15 +2963,15 @@ void fn_800BB1A8(char *arg0, char *arg1) {
                     s32 wind = (s16)(*(s32 *)(arg1 + 4) * 4 + ((s32)((u16)HSD_Rand() * 4) / 65536));
                     *(s16 *)(c + 0x58) = wind;
                 }
-                fn_800BABCC(arg0, chan, s, n);
+                boneUpdatePart(arg0, chan, s, n);
             }
             c += 0x80;
         }
-        fn_800BB0CC(arg0, 0);
+        boneEnableShapes(arg0, 0);
     }
 }
 
-s32 fn_800BB47C(BoneModel *model, G16 **out, SrcEnt *src, u32 flags) {
+s32 boneCreateShapes(BoneModel *model, G16 **out, SrcEnt *src, u32 flags) {
     BoneSlot *slots = model->slots;
     s32 i;
     B8288Ent *ents = model->ents;
@@ -3093,11 +3093,11 @@ s32 fn_800BB47C(BoneModel *model, G16 **out, SrcEnt *src, u32 flags) {
     return 0;
 }
 
-void fn_800BB9A0(char *arg0) {
+void boneAlloc(char *arg0) {
     if (*(u32 *)(arg0 + 0x100) == 0) {
         if (*(s32 *)(arg0 + 0x34) != 0) {
             *(void **)(arg0 + 0x100) = (void *)heapAlloc(lbl_801A8760, *(s32 *)(arg0 + 0x34) << 7);
-            fn_800B7340(*(char **)(arg0 + 0x100), *(s32 *)(arg0 + 0x34), 0);
+            boneInitSlots(*(char **)(arg0 + 0x100), *(s32 *)(arg0 + 0x34), 0);
         } else {
             *(u32 *)(arg0 + 0x100) = 0;
         }
@@ -3106,7 +3106,7 @@ void fn_800BB9A0(char *arg0) {
     *(u32 *)(arg0 + 0x104) = 0;
 }
 
-void fn_800BBA1C(u8 *arg0) {
+void boneFree(u8 *arg0) {
     extern void heapFree(void *, void *);
     extern void colSetFree(void *, void *);
     extern char lbl_801A8760[];
@@ -3125,7 +3125,7 @@ void fn_800BBA1C(u8 *arg0) {
     }
 }
 
-void fn_800BBAB0(u8 *arg0) {
+void boneSetFlag2(u8 *arg0) {
     s32 i;
     u32 (*e)[0x20] = *(u32 (**)[0x20])(arg0 + 0x100);
     if (e != NULL) {
@@ -3137,7 +3137,7 @@ void fn_800BBAB0(u8 *arg0) {
     }
 }
 
-void fn_800BBAFC(u8 *arg0) {
+void boneRequestReset(u8 *arg0) {
     s32 i;
     u32 (*e)[0x20] = *(u32 (**)[0x20])(arg0 + 0x100);
     if (e != NULL) {

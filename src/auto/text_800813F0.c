@@ -19,7 +19,7 @@ typedef struct SeqBuf { u32 f0; void *f4; s32 f8; } SeqBuf;
 typedef struct GSt664 { u8 pad0[0x1C]; s32 f1C; } GSt664;
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; u8 pad58[0x60C]; GSt664 *f664; } GSt;
 extern GSt lbl_801AAFF8;
-/* Debug menu state, set up by fn_800B16DC and drawn by its callback. */
+/* Debug menu state, set up by testMenuInit and drawn by its callback. */
 typedef struct DbgMenu {
     u8 p0[8]; s16 x; s16 y; s32 fC; u32 page; u32 flags; s32 value; s32 col; s32 row; u8 p24[0x60];
     f32 *f84; u8 p88[0xC]; u8 *bytes; s16 *shorts; void *params; f32 *floats; void (*draw)(int);
@@ -33,31 +33,31 @@ void dbgSetPos(s32 arg0, s32 arg1, s32 arg2);
 void dbgSetColor(u8 a, u8 b, u8 c, u8 d);
 void dbgSetCharSize(f32 a, f32 b);
 s32 dbgPrintf(const char *fmt, ...);
-s32 fn_80086AC4();
+s32 cpuDebugMenuRun();
 s32 lcgNext(LcgObj *arg0);
 s32 gaugeIsReady(void *arg0);
 void gaugeAdd(u8 *arg0, s32 arg1);
 
 s32 cpuRandRange(LcgObj *arg0, s32 arg1, s32 arg2);
 void *cpuGetRate(S836 *a, s32 mode);
-void fn_8008399C(B87130_A *ctx, SeqTask *task);
+void cpuDecide(B87130_A *ctx, SeqTask *task);
 /* start and end of a waiting time, one pair per CPU level */
 typedef struct WaitRange { u16 min; u16 max; } WaitRange;
 /* tables of the CPU opponent, reached from the file's first .data object */
 typedef struct CpuTables { u8 p0[0x3C4]; u16 airKeys[8]; u16 wakeKeys[8]; s32 actFlags[25]; } CpuTables;
 void fn_800835BC(void *a, char *p);
-void fn_8008363C(void *unused, void **p);
-void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2);
+void cpuInitTables(void *unused, void **p);
+void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2);
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 extern f32 throwGetDistance(char *arg0, char *arg1);
 extern void heapFree(void *, void *);
-extern void fn_800B2EB4(SeqBuf *s);
-extern void fn_800B2EE0(SeqBuf *s, s32 size, u32 flags, s32 alloc);
-extern void fn_800B2F68(SeqBuf *s, s32 arg1);
-extern s32 fn_800B2F78(SeqBuf *s, u16 val);
-extern s32 fn_800B313C(SeqBuf *s);
-extern s32 fn_800B321C(SeqBuf *s, s32 arg1);
-extern u32 fn_800B327C(SeqBuf *s);
+extern void keyRecClear(SeqBuf *s);
+extern void keyRecAlloc(SeqBuf *s, s32 size, u32 flags, s32 alloc);
+extern void keyRecFlagsAnd(SeqBuf *s, s32 arg1);
+extern s32 keyRecWrite(SeqBuf *s, u16 val);
+extern s32 keyRecFinish(SeqBuf *s);
+extern s32 keyRecGetPercent(SeqBuf *s, s32 arg1);
+extern u32 keyRecRead(SeqBuf *s);
 extern char lbl_801A8760[];
 
 /* Script words: opcode in bits 16-23, two byte operands below. */
@@ -121,8 +121,8 @@ static inline s32 cpuGetInputBits(B87130_O *p) {
 }
 
 /* Runs one word of a CPU opponent's script; returns the next one, or NULL to wait for the next frame. */
-u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
-    extern u32 fn_800B3384();
+u32 *cpuRunOp(B87130_A *ctx, SeqTask *task, u32 *p) {
+    extern u32 inputMapMirror();
     extern s32 gaugeIsReady();
     u32 op = *p;
     S836 *e = (S836 *)ctx->f14;
@@ -1019,16 +1019,16 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
 
     /* sub-scripts, input buffer and the opponent's keys */
     case 0xE0:
-        fn_8008399C(ctx, task);
+        cpuDecide(ctx, task);
         p++;
         break;
     case 0xE1:
-        fn_8008363C(ctx, (void **)e);
+        cpuInitTables(ctx, (void **)e);
         p++;
         break;
     case 0xE2:
         fn_800835BC(ctx, (char *)e);
-        fn_800B2EB4(buf);
+        keyRecClear(buf);
         p++;
         break;
     case 0xE3:
@@ -1038,7 +1038,7 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
         p = scrGetOperand(ctx, task, &val, p);
         break;
     case 0xE5: {
-        s32 bits = fn_800B327C(buf) & 0xFFFF;
+        s32 bits = keyRecRead(buf) & 0xFFFF;
         if (*p & 0xFF) {
             if (bits != 0xFFFF) {
                 e->f14 |= bits;
@@ -1071,24 +1071,24 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
                 buf->f8 = 0;
             }
         } else {
-            fn_800B2EE0(buf, *val, 0, mode);
+            keyRecAlloc(buf, *val, 0, mode);
         }
         break;
     }
     case 0xE9:
         if ((u8)op == 2) {
-            fn_800B2F68(buf, 0xEFFFFFFF);
+            keyRecFlagsAnd(buf, 0xEFFFFFFF);
         } else if ((u8)op != 0) {
-            fn_800B313C(buf);
+            keyRecFinish(buf);
         } else if (SEQ_ARG(op) != 0) {
-            task->f54 = fn_800B2F78(buf, you->f36E);
+            task->f54 = keyRecWrite(buf, you->f36E);
         } else {
-            task->f54 = fn_800B2F78(buf, me->f36E);
+            task->f54 = keyRecWrite(buf, me->f36E);
         }
         p++;
         break;
     case 0xEA:
-        task->f54 = task->f4C = fn_800B321C(buf, (u8)op);
+        task->f54 = task->f4C = keyRecGetPercent(buf, (u8)op);
         p++;
         break;
     case 0xEB: {
@@ -1107,9 +1107,9 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
         B87130_E *other = you->f3C;
         if (other != NULL) {
             if (SEQ_ARG(op) != 0) {
-                e->f14 = fn_800B3384(me, me, e->f14);
+                e->f14 = inputMapMirror(me, me, e->f14);
             } else {
-                e->f14 = fn_800B3384(you, me, other->f14);
+                e->f14 = inputMapMirror(you, me, other->f14);
             }
             if (*p & 0xFF) {
                 other->f0 |= 0x40000;
@@ -1121,13 +1121,13 @@ u32 *fn_800813F0(B87130_A *ctx, SeqTask *task, u32 *p) {
     case 0xF0:
         switch ((u8)op) {
         case 1:
-            fn_80087130(ctx, (s32)task, 1);
+            cpuMakeKeys(ctx, (s32)task, 1);
             break;
         case 0:
-            fn_80087130(ctx, (s32)task, 0);
+            cpuMakeKeys(ctx, (s32)task, 0);
             break;
         default:
-            fn_8008399C(ctx, task);
+            cpuDecide(ctx, task);
             break;
         }
         p++;
@@ -1168,7 +1168,7 @@ void fn_800835BC(void *a, char *p) {
 }
 
 extern char jumptable_80186C28[];
-void fn_8008363C(void *unused, void **p) {
+void cpuInitTables(void *unused, void **p) {
     char *t = jumptable_80186C28;
     p[0xB] = t + 0x528;
     p[0xC] = t + 0x448;
@@ -1217,7 +1217,7 @@ void *cpuGetRate(S836 *a, s32 mode) {
     return a;
 }
 
-void fn_8008399C(B87130_A *ctx, SeqTask *task) {
+void cpuDecide(B87130_A *ctx, SeqTask *task) {
     B87130_O *me = ctx->f10->o;
     B87130_O *you = me->f38;
     S836 *e = (S836 *)ctx->f14;
@@ -1795,7 +1795,7 @@ void fn_8008399C(B87130_A *ctx, SeqTask *task) {
     e->f1A++;
 }
 
-void fn_80084D50(B87130_A *arg0, s32 arg1, s32 arg2) {
+void cpuDebugDraw(B87130_A *arg0, s32 arg1, s32 arg2) {
     char *text = jumptable_80186C28;
     B87130_O *o = arg0->f10->o;
     S836 *e = (S836 *)arg0->f14;
@@ -1803,7 +1803,7 @@ void fn_80084D50(B87130_A *arg0, s32 arg1, s32 arg2) {
     s32 cur;
 
     if (((lbl_801FF5F8 & 0x10) && o->f4 == 0) || ((lbl_801FF5F8 & 0x1000) && o->f4 != 0)) {
-        fn_80086AC4(arg0, arg1);
+        cpuDebugMenuRun(arg0, arg1);
         lbl_801FF5F8 &= ~0x1010;
     } else {
         if (o->f4 == 0 && (lbl_801A8C34[9] & 0x800) && (lbl_801A8C34[10] & 0x200)) {
@@ -2073,7 +2073,7 @@ extern DbgWork lbl_801A8D78;
     dbgSetColor(0xFF, 0xFF, 0, 0xFF);           \
     dbgPrintf(name)
 
-void fn_80085A34(DbgMenu *m)
+void cpuDebugMenuDraw(DbgMenu *m)
 {
     char *text = jumptable_80186C28;
     s32 i;
@@ -2426,19 +2426,19 @@ void fn_80085A34(DbgMenu *m)
     dbgSetPos(0, 0, 1);
 }
 
-extern void fn_800B16DC(void *, void (*)(), s32, s32);
+extern void testMenuInit(void *, void (*)(), s32, s32);
 extern s32 padAdjustWrapV(void *, s32, s32);
 extern s32 padAdjustClampH(void *, s32, s32);
 extern s32 padAdjustWrapH(void *, s32, s32);
 extern s32 padSetFlagOnPress(void *, u32, u32);
 extern s32 padClearFlagOnPress(void *, u32, u32);
 extern s32 padToggleFlagOnPress(void *, u32, u32);
-extern s32 fn_800B1A2C(void *);
+extern s32 testMenuDraw(void *);
 
 /* One frame of the debug menu: page selection, or editing the open page. */
 static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
     if (!(m->flags & 1)) {
-        fn_800B1A2C(m);
+        testMenuDraw(m);
         if (padAdjustWrapV(&m->page, 1, 0x10) != 0) {
             m->row = 0;
             m->col = 0;
@@ -2582,11 +2582,11 @@ static inline void DbgMenu_update(DbgMenu *m, S836 *e) {
             m->page = -1;
             break;
         }
-        fn_800B1A2C(m);
+        testMenuDraw(m);
     }
 }
 
-s32 fn_80086AC4(B87130_A *arg0) {
+s32 cpuDebugMenuRun(B87130_A *arg0) {
     extern void frameDraw(void);
     extern u8 frameWait(void);
     extern void padUpdate(void);
@@ -2597,7 +2597,7 @@ s32 fn_80086AC4(B87130_A *arg0) {
     s32 side = o->f4;
     s32 x = side * 0x140 + 8;
 
-    fn_800B16DC(m, fn_80085A34, x, 0x3C);
+    testMenuInit(m, cpuDebugMenuDraw, x, 0x3C);
     m->f84 = e->f30;
     while (1) {
         DbgMenu_update(m, e);
@@ -2610,8 +2610,8 @@ s32 fn_80086AC4(B87130_A *arg0) {
     }
 }
 
-void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
-    extern u32 fn_800B3384();
+void cpuMakeKeys(B87130_A *arg0, s32 arg1, s32 arg2) {
+    extern u32 inputMapMirror();
     extern s32 gaugeIsReady();
     extern u16 lbl_80186FFC[];
     extern f64 lbl_80200D38;
@@ -2630,7 +2630,7 @@ void fn_80087130(B87130_A *arg0, s32 arg1, s32 arg2) {
         }
         if (!(p->f120 & 0xC0000000)) {
             if ((c->f36E & 0x1A00) == 0x1A00) {
-                var |= fn_800B3384(c, p, c->f3C->f14) & 3;
+                var |= inputMapMirror(c, p, c->f3C->f14) & 3;
             }
             if (p->f120 & 0x8000) {
                 if (!(p->f120 & 0x08000000) && (p->f120 & 0x30000) && (e->f4 & 0x40)) {

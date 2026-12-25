@@ -21,7 +21,7 @@ void *assetLoad(s32 arg0, s32 flags);
 extern void fogOn(void);
 extern void fogOff(void);
 void *lightCreate(u8 *arg0, s32 arg1) {
-    extern s32 fn_80097E1C(void *);
+    extern s32 lightCountList(void *);
     extern void *HSD_LObjAddAnimAll(void *, s32);
     extern void HSD_LObjReqAnimAll(void *, f32);
     extern void HSD_LObjSetFlags(void *, s32);
@@ -41,7 +41,7 @@ void *lightCreate(u8 *arg0, s32 arg1) {
     }
     t = *(u8 **)(t + 0x28);
     list = *(u8 **)(t + 8);
-    if (arg1 >= fn_80097E1C(t)) {
+    if (arg1 >= lightCountList(t)) {
         return NULL;
     }
     ent = (s32 **)(list + arg1 * 4);
@@ -72,7 +72,7 @@ void *lightCreate(u8 *arg0, s32 arg1) {
 
 s32 lightLoad(void *arg0, s32 arg1, s32 arg2) {
     extern void *assetLoad(void *, s32);
-    extern s32 fn_80097E1C(void *);
+    extern s32 lightCountList(void *);
     extern void *HSD_LObjLoadDesc(s32);
     extern void HSD_LObjAddAnimAll(void *, s32);
     extern void HSD_LObjReqAnimAll(void *, f32);
@@ -91,7 +91,7 @@ s32 lightLoad(void *arg0, s32 arg1, s32 arg2) {
     }
     t = *(u8 **)(t + 0x28);
     list = *(u8 **)(t + 8);
-    if (arg1 >= fn_80097E1C(t)) {
+    if (arg1 >= lightCountList(t)) {
         return 0;
     }
     ent = (s32 **)(list + arg1 * 4);

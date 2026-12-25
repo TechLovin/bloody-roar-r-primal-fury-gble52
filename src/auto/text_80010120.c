@@ -1619,8 +1619,8 @@ void camGXProc(u8 *arg0) {
     extern void fn_8014EF50(s32, s32);
     extern void HSD_CObjEndCurrent();
     extern void fn_800C9E48(void *);
-    extern void fn_800C9458(void *);
-    extern void fn_800AEC00(void *);
+    extern void parDraw(void *);
+    extern void primRender(void *);
     extern void HSD_LObjDeleteCurrentAll(s32);
     extern void HSD_FogSet(s32);
     extern u8 lbl_801AA0EC[];
@@ -1630,8 +1630,8 @@ void camGXProc(u8 *arg0) {
         fn_8014EF50(*(s32 *)(lbl_801AA0EC + 0x34), *(s32 *)(lbl_801AA0EC + 0x38));
         HSD_CObjEndCurrent();
         fn_800C9E48(arg0);
-        fn_800C9458(arg0);
-        fn_800AEC00(arg0);
+        parDraw(arg0);
+        primRender(arg0);
         HSD_LObjDeleteCurrentAll(0);
         HSD_FogSet(0);
     }

@@ -2013,10 +2013,10 @@ void trainingMenuHelp(u8 *arg0, s32 arg1, s32 arg2) {
 }
 
 s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
-    extern void fn_80092A88();
-    extern void fn_80092CBC();
-    extern void fn_80092C8C();
-    extern void fn_80092D94();
+    extern void viewCamCreate();
+    extern void viewLightCreate();
+    extern void viewCamFree();
+    extern void viewLightFree();
     extern s32 gamePreload();
     extern s32 chrCreate();
     extern void *memset();
@@ -2036,8 +2036,8 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
         break;
     case 0: {
         void *r;
-        fn_80092A88();
-        fn_80092CBC(0, 0, 0);
+        viewCamCreate();
+        viewLightCreate(0, 0, 0);
         lbl_801AAFF8.f664 = (SelectWork *)heapAlloc(lbl_801A8760, sizeof(SelectWork));
         memset(lbl_801AAFF8.f664, 0, sizeof(SelectWork));
         r = scrCreate((s32)lbl_8018031C, 0xC, 0);
@@ -2127,8 +2127,8 @@ s32 dbgSelectPreviewTask(s32 *self, u32 ev) {
     case 0xF0:
         if (!(loader->flags & 0x20)) loader->state = 0xF1;
     case 0xF1:
-        fn_80092C8C();
-        fn_80092D94();
+        viewCamFree();
+        viewLightFree();
         heapFree(lbl_801A8760, (s32)lbl_801AAFF8.f664);
         taskDelete(self);
         break;

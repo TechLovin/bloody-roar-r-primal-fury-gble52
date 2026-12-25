@@ -298,20 +298,20 @@ void colSetUnlink(G16 *a, O16 *b) {
 
 extern void PSMTXMultVec(void *, f32 *, f32 *);
 
-extern void fn_800AF0DC(s32, void *, f32 *, f32 *, u32, u32);
+extern void dbgDrawBox(s32, void *, f32 *, f32 *, u32, u32);
 /* draw a box, in world space when it has no matrix */
 static inline void draw_box(void *mtx, f32 *min, f32 *max, u32 color, u32 flags) {
     if (mtx == NULL) {
-        fn_800AF0DC(0, lbl_801A8D78, min, max, color, flags);
+        dbgDrawBox(0, lbl_801A8D78, min, max, color, flags);
     } else {
-        fn_800AF0DC(0, mtx, min, max, color, flags);
+        dbgDrawBox(0, mtx, min, max, color, flags);
     }
 }
 
 void colSetDraw(LstEnt *p0, s32 arg1) {
     extern void mtxMultVecSR(f32 *, void *, f32 *);
-    extern void fn_800AF63C(s32, f32 *, s32, f32);
-    extern void fn_800AED1C(s32, f32 *, f32 *, s32);
+    extern void dbgDrawCircle(s32, f32 *, s32, f32);
+    extern void dbgDrawLine(s32, f32 *, f32 *, s32);
     s32 i;
     s32 color = arg1;
     ColShape *e = (ColShape *)((F7Set *)p0)->ents;
@@ -327,12 +327,12 @@ void colSetDraw(LstEnt *p0, s32 arg1) {
                 PSMTXMultVec(e->mtx, pos, pos);
             }
             if (!(e->flags & 0x10000)) {
-                fn_800AF63C(0, pos, color, e->radius);
+                dbgDrawCircle(0, pos, color, e->radius);
             } else {
                 f32 r[4];
                 set_x4(r, e->radius);
                 mtxMultVecSR(r, e->mtx, r);
-                fn_800AF63C(0, pos, color, PSVECMag(r));
+                dbgDrawCircle(0, pos, color, PSVECMag(r));
             }
         } else if (e->flags & 8) {
             f32 start[3];
@@ -350,19 +350,19 @@ void colSetDraw(LstEnt *p0, s32 arg1) {
                     }
                 }
             }
-            fn_800AED1C(0, start, end, color);
+            dbgDrawLine(0, start, end, color);
             if (e->radius > 0.0f) {
                 if (!(e->flags & 0x10000)) {
-                    fn_800AF63C(0, start, color, e->radius);
-                    fn_800AF63C(0, end, color, e->radius);
+                    dbgDrawCircle(0, start, color, e->radius);
+                    dbgDrawCircle(0, end, color, e->radius);
                 } else {
                     f32 r[4];
                     f32 len;
                     set_x4(r, e->radius);
                     mtxMultVecSR(r, e->mtx, r);
                     len = PSVECMag(r);
-                    fn_800AF63C(0, start, color, len);
-                    fn_800AF63C(0, end, color, len);
+                    dbgDrawCircle(0, start, color, len);
+                    dbgDrawCircle(0, end, color, len);
                 }
             }
         } else if (e->flags & 0x10) {

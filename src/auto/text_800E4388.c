@@ -28,8 +28,8 @@ extern f32 lbl_80201508;
 
 #define W8_(v) (*(volatile u8 *)0xCC008000 = (v))
 
-void fn_800E4C50();
-void *fn_800E4768();
+void fxBoltUpdateBranch();
+void *fxBoltAddBranch();
 extern f32 PSVECMag(void *);
 typedef struct E5Node {
     s16 f0;
@@ -140,7 +140,7 @@ extern f32 PSVECMag(void *);
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
 f32 PSVECMag(void *);
-extern void fn_800C56D0(f32 *, f32 *);
+extern void mtxFromYDir(f32 *, f32 *);
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void taskDelete();
 extern void GXSetCullMode(s32);
@@ -152,13 +152,13 @@ extern void GXSetNumTexGens(s32);
 extern void GXSetTevOrder(s32, s32, s32, s32);
 extern void GXSetNumTevStages(s32);
 extern void GXLoadTexMtxImm(void *, s32, s32);
-void fn_800C540C(f32 *out, s32 x, s32 y);
-void fn_800C56D0(f32 *arg0, f32 *arg1);
+void vecFromPolar(f32 *out, s32 x, s32 y);
+void mtxFromYDir(f32 *arg0, f32 *arg1);
 s32 modelGetMappedJointMtx(void *arg0, F7Src *arg1, s32 arg2);
-void fn_800C9F8C(s32 a0, s32 arg1, s32 arg2, s32 arg3);
-extern E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern E4388 *fn_800E4388(s32, s32 *, s32, u32, u32);
-extern void fn_800C9F8C(s32, s32, s32, s32);
+void fxTexLoad(s32 a0, s32 arg1, s32 arg2, s32 arg3);
+extern E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern E4388 *fxBoltCreate(s32, s32 *, s32, u32, u32);
+extern void fxTexLoad(s32, s32, s32, s32);
 extern void *memset(void *, int, unsigned long);
 extern f32 PSVECMag(void *);
 
@@ -419,22 +419,22 @@ static inline void releaseBolt_E4C50(void **bolt) {
     }
 }
 
-E4388 *fn_800E4388(s32 arg0, s32 *arg1, s32 arg2, u32 arg3, u32 arg4) {
-    extern void fn_800E44B4(void);
-    extern void fn_800E5254(void);
-    extern void fn_800E5914(void);
+E4388 *fxBoltCreate(s32 arg0, s32 *arg1, s32 arg2, u32 arg3, u32 arg4) {
+    extern void fxBoltTask(void);
+    extern void fxBoltGXProc(void);
+    extern void fxBoltFree(void);
     extern s32 lbl_801FF858;
     extern f32 lbl_80201500;
     extern s32 GObj_Create(s32, s32, s32);
     extern void GObj_SetupGXLink(s32, void *, s32, s32);
     s32 h;
-    E4388 *p = (E4388 *)taskCreateFromPool(0x10, (s32)fn_800E44B4, (AllocNode **)lbl_801FF858);
+    E4388 *p = (E4388 *)taskCreateFromPool(0x10, (s32)fxBoltTask, (AllocNode **)lbl_801FF858);
     if (p == NULL) {
         return NULL;
     }
     h = GObj_Create(0xA074, 0xA, 0);
-    GObj_SetupGXLink(h, (void *)fn_800E5254, 0x14, 0xFF);
-    GObj_InitUserData((void *)h, 0x74, (void *)fn_800E5914, p);
+    GObj_SetupGXLink(h, (void *)fxBoltGXProc, 0x14, 0xFF);
+    GObj_InitUserData((void *)h, 0x74, (void *)fxBoltFree, p);
     memset(p, 0, 0x90);
     p->unk4 = 1;
     p->unk8 = &p->unk4;
@@ -459,7 +459,7 @@ E4388 *fn_800E4388(s32 arg0, s32 *arg1, s32 arg2, u32 arg3, u32 arg4) {
     return p;
 }
 
-s32 fn_800E44B4(u8 *p, u32 flags) {
+s32 fxBoltTask(u8 *p, u32 flags) {
     u8 *q;
     s32 i;
     s16 v;
@@ -524,7 +524,7 @@ s32 fn_800E44B4(u8 *p, u32 flags) {
         while (*(s16 *)(p + 0x84) != 0 && (v = *(s16 *)(p + 0x88) - 1, *(s16 *)(p + 0x88) = v, v < 0)) {
             *(s16 *)(p + 0x88) = *(s16 *)(p + 0x86);
             for (i = 0; i < *(s16 *)(p + 0x8C); i++) {
-                fn_800E4768(p, 0, p + 0x2C);
+                fxBoltAddBranch(p, 0, p + 0x2C);
             }
             if ((w = *(s16 *)(p + 0x84)) > 0) {
                 v = w - 1;
@@ -538,7 +538,7 @@ s32 fn_800E44B4(u8 *p, u32 flags) {
     q = *(u8 **)(p + 0xC);
     i = 0;
     while ((k = *(u32 *)q) != 1) {
-        fn_800E4C50((s32 *)k);
+        fxBoltUpdateBranch((s32 *)k);
         q = *(u8 **)(q + 8);
         i++;
     }
@@ -548,9 +548,9 @@ s32 fn_800E44B4(u8 *p, u32 flags) {
     return 0;
 }
 
-void *fn_800E4768(u8 *owner, Bolt *parent, BoltParam *param) {
+void *fxBoltAddBranch(u8 *owner, Bolt *parent, BoltParam *param) {
     extern void PSMTXMultVecSR(void *, void *, void *);
-    extern void fn_800E4BEC(void *);
+    extern void fxBoltRemoveBranch(void *);
     extern void **lbl_801FF850;
     extern void **lbl_801FF854;
     Bolt *bolt;
@@ -605,20 +605,20 @@ void *fn_800E4768(u8 *owner, Bolt *parent, BoltParam *param) {
             bolt->points = ent;
         }
         if (i < 2) {
-            fn_800E4BEC(bolt);
+            fxBoltRemoveBranch(bolt);
             return NULL;
         }
         start = bolt->points->self;
         vecCopy_E4768((BoltVec *)(owner + 0x60), &start->pos);
         bolt->param.count = 1;
-        fn_800C56D0(bolt->mtx[0], (f32 *)(owner + 0x6C));
+        mtxFromYDir(bolt->mtx[0], (f32 *)(owner + 0x6C));
         {
             s32 ang = randRangeInt(0, 65536);
             s32 min = *(s32 *)(owner + 0x78);
-            fn_800C540C(&dir.x, randRangeInt(min, *(s32 *)(owner + 0x7C)), ang);
+            vecFromPolar(&dir.x, randRangeInt(min, *(s32 *)(owner + 0x7C)), ang);
         }
         PSMTXMultVecSR(bolt->mtx, &dir, &dir);
-        fn_800C56D0(bolt->mtx[0], &dir.x);
+        mtxFromYDir(bolt->mtx[0], &dir.x);
     } else {
         s32 max = param->max;
         s32 lo = max / 4;
@@ -645,7 +645,7 @@ void *fn_800E4768(u8 *owner, Bolt *parent, BoltParam *param) {
             bolt->points = ent;
         }
         if (i < 2) {
-            fn_800E4BEC(bolt);
+            fxBoltRemoveBranch(bolt);
             return NULL;
         }
         pt = parent->points;
@@ -660,13 +660,13 @@ void *fn_800E4768(u8 *owner, Bolt *parent, BoltParam *param) {
             dir.x = ((f32 *)&dst->pos)[0] - prev->pos.x;
             dir.y = ((f32 *)&dst->pos)[1] - prev->pos.y;
             dir.z = ((f32 *)&dst->pos)[2] - prev->pos.z;
-            fn_800C56D0(bolt->mtx[0], &dir.x);
+            mtxFromYDir(bolt->mtx[0], &dir.x);
         }
     }
     return bolt;
 }
 
-void fn_800E4BEC(void *arg0) {
+void fxBoltRemoveBranch(void *arg0) {
     extern void **lbl_801FF850;
     extern void **lbl_801FF854;
     void **e;
@@ -697,7 +697,7 @@ void fn_800E4BEC(void *arg0) {
     *h = ent;
 }
 
-void fn_800E4C50(void *arg0) {
+void fxBoltUpdateBranch(void *arg0) {
     extern void PSMTXMultVecSR(void *, void *, void *);
     BoltPoint *pt;
     BoltPoint *prev;
@@ -722,7 +722,7 @@ void fn_800E4C50(void *arg0) {
             BoltPoint *from;
             BoltPoint *to;
             randSpread_E4C50(owner, &ang);
-            fn_800C540C(&dir.x, (s32)(182.04445f * ang), (s32)(182.04445f * randRange_E4C50(180.0f, -180.0f)));
+            vecFromPolar(&dir.x, (s32)(182.04445f * ang), (s32)(182.04445f * randRange_E4C50(180.0f, -180.0f)));
             PSMTXMultVecSR(bolt->mtx, &dir, &v);
             vecNormalize_E4C50(&v, &dir);
             vecScale_E4C50(&dir, &v, randScaled_E4C50(param->length, 0.5f));
@@ -730,7 +730,7 @@ void fn_800E4C50(void *arg0) {
             to = pt->self;
             vecAdd_E4C50(&from->pos, &v, &to->pos);
             if (randf_E4C50() < param->branchRate) {
-                fn_800E4768(owner, bolt, param);
+                fxBoltAddBranch(owner, bolt, param);
             }
             if (++param->count >= param->max) {
                 bolt->state = 0xF0;
@@ -750,7 +750,7 @@ void fn_800E4C50(void *arg0) {
     }
 }
 
-void fn_800E5020(s32 arg0) {
+void fxBoltSetupGX(s32 arg0) {
     extern s32 lbl_801FEED0;
     extern s32 lbl_801FEED4;
     extern void fogOff();
@@ -800,19 +800,19 @@ void fn_800E5020(s32 arg0) {
     fogOff();
 }
 
-extern void fn_800E5020(s32);
-extern void fn_800E53D0();
+extern void fxBoltSetupGX(s32);
+extern void fxBoltDraw();
 extern f32 lbl_80201504;
 extern f32 lbl_80201508;
-void fn_800E5254(u8 *arg0, u32 arg1) {
+void fxBoltGXProc(u8 *arg0, u32 arg1) {
     f32 v[3];
     u8 *p = *(u8 **)(arg0 + 0x2c);
     u8 *g = (u8 *)HSD_CObjGetCurrent();
     if (arg1 == 2) {
         f32 *a, *b;
         u8 *n;
-        fn_800C9F8C(*(s32 *)(*(u8 **)(p + 0x10) + 4), *(s32 *)(p + 0x14), 0, 0);
-        fn_800E5020(*(s32 *)p);
+        fxTexLoad(*(s32 *)(*(u8 **)(p + 0x10) + 4), *(s32 *)(p + 0x14), 0, 0);
+        fxBoltSetupGX(*(s32 *)p);
         GXClearVtxDesc();
         GXSetVtxDesc(9, 1);
         GXSetVtxDesc(0xB, 1);
@@ -836,7 +836,7 @@ void fn_800E5254(u8 *arg0, u32 arg1) {
         }
         n = *(u8 **)(p + 0xc);
         while (*(u32 *)n != 1) {
-            fn_800E53D0(*(u32 *)n, v);
+            fxBoltDraw(*(u32 *)n, v);
             n = *(u8 **)(n + 8);
         }
         HSD_StateInvalidate(-1);
@@ -847,7 +847,7 @@ extern f32 lbl_80201530;
 extern f32 lbl_80201534;
 extern f32 lbl_80201538;
 extern f32 lbl_8020153C;
-void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
+void fxBoltDraw(Bolt *bolt, BoltVec *dir) {
     u8 *owner = bolt->owner;
     BoltParam *param = &bolt->param;
     BoltPoint *prev;
@@ -916,7 +916,7 @@ void fn_800E53D0(Bolt *bolt, BoltVec *dir) {
     GXTexCoord2f32_E53D0(s0, 1.0f);
 }
 
-void fn_800E5914(void **arg0) {
+void fxBoltFree(void **arg0) {
     void taskDelete(void *);
     void **n;
     void **p;
@@ -926,11 +926,11 @@ void fn_800E5914(void **arg0) {
     taskDelete(arg0);
 }
 
-extern s32 fn_800E5B4C(E5B4C_Obj *, u32);
-extern void fn_800E6C6C(u8 *, u32);
-extern void fn_800E79A4(void *);
+extern s32 fxSparkTask(E5B4C_Obj *, u32);
+extern void fxSparkGXProc(u8 *, u32);
+extern void fxSparkFree(void *);
 
-E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+E59AC *fxSparkCreate(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     extern s32 **lbl_801FF84C;
     extern s32 lbl_801FF85C;
     void *head;
@@ -938,13 +938,13 @@ E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 i;
     E59AC_Node *n;
     s32 h;
-    p = (E59AC *)taskCreateFromPool(0x10, (s32)fn_800E5B4C, (AllocNode **)lbl_801FF85C);
+    p = (E59AC *)taskCreateFromPool(0x10, (s32)fxSparkTask, (AllocNode **)lbl_801FF85C);
     if (p == NULL) {
         return NULL;
     }
     h = GObj_Create(0x8000, 0x1E, 0);
-    GObj_SetupGXLink(h, (void *)fn_800E6C6C, 0x14, 0xFF);
-    GObj_InitUserData((void *)h, 0xA, (void *)fn_800E79A4, p);
+    GObj_SetupGXLink(h, (void *)fxSparkGXProc, 0x14, 0xFF);
+    GObj_InitUserData((void *)h, 0xA, (void *)fxSparkFree, p);
     memset(p, 0, 0x70);
     p->unk0 = 0;
     head = &p->unk8;
@@ -986,12 +986,12 @@ E59AC *fn_800E59AC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     return p;
 }
 
-s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
+s32 fxSparkTask(E5B4C_Obj *this, u32 arg1) {
     extern u8 lbl_801A8D78[];
     extern s16 lbl_801AA1F8[];
     extern void taskReply(void);
-    extern void fn_800E5F70(void *);
-    extern void fn_800E61FC(void *, void *);
+    extern void fxSparkInitPath(void *);
+    extern void fxSparkMove(void *, void *);
     extern u32 HSD_Rand();
     extern void HSD_GObjFree(void *);
     extern void *memset(void *, int, unsigned long);
@@ -1031,7 +1031,7 @@ s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
     case 0: {
         E5B4C_It *it;
         E5B4C_Node *n;
-        fn_800E5F70(this);
+        fxSparkInitPath(this);
         for (n = this->list; (it = n->it) != (E5B4C_It *)1; n = n->next) {
             f32 max, min;
             if (this->flags & 0x10000) {
@@ -1080,7 +1080,7 @@ s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
         i = 0;
         for (n = this->list; (it = n->it) != (E5B4C_It *)1; n = n->next) {
             if (it->a != 0) {
-                fn_800E61FC(this, it);
+                fxSparkMove(this, it);
                 i++;
             }
         }
@@ -1104,7 +1104,7 @@ s32 fn_800E5B4C(E5B4C_Obj *this, u32 arg1) {
         i = 0;
         for (n = this->list; (it = n->it) != (E5B4C_It *)1; n = n->next) {
             if (it->a != 0) {
-                fn_800E61FC(this, it);
+                fxSparkMove(this, it);
                 i++;
             }
         }
@@ -1129,7 +1129,7 @@ extern f32 lbl_8019B514[];
 extern f32 lbl_8019B754[];
 extern f32 lbl_80201510;
 
-void fn_800E5F70(E5Owner *arg0) {
+void fxSparkInitPath(E5Owner *arg0) {
     extern s32 modelGetMappedJointMtx(s32, u32, s32);
     extern void *heapAlloc(void *, s32);
     E5List *it;
@@ -1174,7 +1174,7 @@ void fn_800E5F70(E5Owner *arg0) {
     }
 }
 
-void fn_800E61FC(FxSegA *a, FxSegB *b) {
+void fxSparkMove(FxSegA *a, FxSegB *b) {
     f32 lim, rem, acc, max, min, moved, step, total, rest;
     s32 prev, idx, n;
 
@@ -1294,7 +1294,7 @@ void fn_800E61FC(FxSegA *a, FxSegB *b) {
 
 extern s32 lbl_801FEED8;
 extern s32 lbl_801FEEDC;
-void fn_800E6AA0(void) {
+void fxSparkSetupGX(void) {
     s32 sp14[12];
     s32 sp10;
     s32 spC;
@@ -1330,10 +1330,10 @@ void fn_800E6AA0(void) {
     fogOff();
 }
 
-void fn_800E6C6C(u8 *arg0, u32 arg1) {
+void fxSparkGXProc(u8 *arg0, u32 arg1) {
     extern s32 HSD_CObjGetCurrent();
-    extern void fn_800E6AA0(void *);
-    extern void fn_800E6E2C();
+    extern void fxSparkSetupGX(void *);
+    extern void fxSparkDraw();
     extern f32 lbl_80201504;
     extern f32 lbl_80201508;
     f32 v[3];
@@ -1347,8 +1347,8 @@ void fn_800E6C6C(u8 *arg0, u32 arg1) {
             f32 *a, *b;
             u8 *n;
             s16 *h;
-            fn_800C9F8C(*(s32 *)(*(u8 **)(p + 0x24) + 4), *(s32 *)(p + 0x28), 0, 0);
-            fn_800E6AA0(p);
+            fxTexLoad(*(s32 *)(*(u8 **)(p + 0x24) + 4), *(s32 *)(p + 0x28), 0, 0);
+            fxSparkSetupGX(p);
             GXSetVtxDesc(0xD, 1);
             GXClearVtxDesc();
             GXSetVtxDesc(9, 1);
@@ -1374,7 +1374,7 @@ void fn_800E6C6C(u8 *arg0, u32 arg1) {
             n = *(u8 **)(p + 0x10);
             while ((u32)(h = *(s16 **)n) != 1) {
                 if (*h != 0) {
-                    fn_800E6E2C(h, v);
+                    fxSparkDraw(h, v);
                 }
                 n = *(u8 **)(n + 8);
             }
@@ -1383,7 +1383,7 @@ void fn_800E6C6C(u8 *arg0, u32 arg1) {
     }
 }
 
-void fn_800E6E2C(FxSegB *seg, BoltVec *dir) {
+void fxSparkDraw(FxSegB *seg, BoltVec *dir) {
     extern void PSMTXMultVecSR(void *, void *, void *);
     s32 next;
     FxSegA *obj = seg->unk10;
@@ -1428,7 +1428,7 @@ void fn_800E6E2C(FxSegB *seg, BoltVec *dir) {
     mtxGetAxisY_E6E2C(obj->nodes[node], (BoltVec *)&left);
     vecCross_E53D0((BoltVec *)&axis, (BoltVec *)&left, (BoltVec *)&right);
     mtxSetAxes_E6E2C(mtx, (BoltVec *)&left, (BoltVec *)&axis, (BoltVec *)&right);
-    fn_800C540C(left, 0x4000, (s32)(182.04445f * seg->unk24[cur]));
+    vecFromPolar(left, 0x4000, (s32)(182.04445f * seg->unk24[cur]));
     PSMTXMultVecSR(mtx, left, right);
     vecNormalize_E4C50((BoltVec *)&right, (BoltVec *)&left);
     vecScale_E4C50((BoltVec *)&left, (BoltVec *)&right, seg->unk28[cur]);
@@ -1451,7 +1451,7 @@ void fn_800E6E2C(FxSegB *seg, BoltVec *dir) {
             vecCross_E53D0((BoltVec *)&axis, (BoltVec *)&left, (BoltVec *)&right);
             mtxSetAxes_E6E2C(mtx, (BoltVec *)&left, (BoltVec *)&axis, (BoltVec *)&right);
         }
-        fn_800C540C(left, 0x4000, (s32)(182.04445f * seg->unk24[next]));
+        vecFromPolar(left, 0x4000, (s32)(182.04445f * seg->unk24[next]));
         PSMTXMultVecSR(mtx, left, right);
         vecNormalize_E4C50((BoltVec *)&right, (BoltVec *)&left);
         vecScale_E4C50((BoltVec *)&left, (BoltVec *)&right, seg->unk28[next]);
@@ -1497,7 +1497,7 @@ void fn_800E6E2C(FxSegB *seg, BoltVec *dir) {
     GXTexCoord2f32_E53D0(s0, 1.0f);
 }
 
-void fn_800E79A4(void *a) {
+void fxSparkFree(void *a) {
     extern s32 **lbl_801FF84C;
     extern char lbl_801A8760[];
     void heapFree(void *, s32);

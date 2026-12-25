@@ -21,7 +21,7 @@ extern void heapFree(void *, s32);
 extern s32 DTKQueueTrack(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 extern void GXInitTexObj(void *, s32, u16, u16, u16, s32, s32, s32);
 extern void GXLoadTexObj(void *, s32);
-void fn_800C9C24(void) {
+void fxPoolInit(void) {
     s32 poolCreate(M2C_UNK, M2C_UNK);
     s32 taskPoolCreate(M2C_UNK, M2C_UNK);
     extern s32 lbl_801FF834;
@@ -60,7 +60,7 @@ void fn_800C9C24(void) {
     lbl_801FF834 = poolCreate(0x20, 0x40);
 }
 
-void fn_800C9D50(void) {
+void fxPoolFree(void) {
     M2C_UNK heapFree(void *, s32);
     extern char lbl_801A8760[];
     extern s32 lbl_801FF834, lbl_801FF838, lbl_801FF83C, lbl_801FF840, lbl_801FF844, lbl_801FF848, lbl_801FF84C, lbl_801FF850, lbl_801FF854, lbl_801FF858, lbl_801FF85C, lbl_801FF860, lbl_801FF864, lbl_801FF868, lbl_801FF86C, lbl_801FF870, lbl_801FF874;
@@ -92,7 +92,7 @@ extern void GXInitTlutObj(void *, s32, s32, u16);
 extern void GXLoadTlut(void *, s32);
 extern char lbl_8019A930[];
 extern char lbl_801FEE90[1];
-void fn_800C9E4C(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3) {
+void fxTexInitObj(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3) {
     extern void GXInitTexObj(void *, s32, u16, u16, s32, s32, s32, s32);
     char sp20[16];
     u32 type = arg1->type;
@@ -116,7 +116,7 @@ void fn_800C9E4C(void *arg0, S9E4C *arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void fn_800C9F8C(S9E4C *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void fxTexLoad(S9E4C *arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern void GXInitTexObj(void *, s32, u16, u16, s32, s32, s32, s32);
     char sp40[16];
     char sp20[32];
@@ -142,25 +142,25 @@ void fn_800C9F8C(S9E4C *arg0, s32 arg1, s32 arg2, s32 arg3) {
     GXLoadTexObj(sp20, arg3);
 }
 
-extern void fn_800CA2C0(void *, void *);
+extern void fxPackViewport(void *, void *);
 extern void GXProject(void *, void *, void *, void *, void *, void *, f32, f32, f32);
-s32 fn_800CA174(char *p, s32 arg1);
-void fn_800CA234(f32 *d, f32 *s, s32 n);
-void fn_800CA0D8(char *a, char *b, f32 *c) {
+s32 fxMakeProjection(char *p, s32 arg1);
+void fxPackProjection(f32 *d, f32 *s, s32 n);
+void fxProject(char *a, char *b, f32 *c) {
     char sp94[0x30];
     char sp54[0x40];
     char sp34[0x20];
     char sp14[0x20];
     HSD_CObjGetViewingMtx(b, sp94);
-    fn_800CA234((f32 *)sp34, (f32 *)sp54, fn_800CA174(b, (s32)sp54));
-    fn_800CA2C0(sp14, b);
+    fxPackProjection((f32 *)sp34, (f32 *)sp54, fxMakeProjection(b, (s32)sp54));
+    fxPackViewport(sp14, b);
     GXProject(sp94, sp34, sp14, a, a + 4, a + 8, c[0], c[1], c[2]);
 }
 
 extern void C_MTXFrustum(s32, f32, f32, f32, f32, f32, f32);
 extern void C_MTXPerspective(s32, f32, f32, f32, f32);
 extern void C_MTXOrtho(s32, f32, f32, f32, f32, f32, f32);
-s32 fn_800CA174(char *p, s32 arg1) {
+s32 fxMakeProjection(char *p, s32 arg1) {
     s32 r;
     switch (*(u8 *)(p + 0x50)) {
     case 1:
@@ -179,9 +179,9 @@ s32 fn_800CA174(char *p, s32 arg1) {
     return r;
 }
 
-extern void fn_800CA2C0(void *, void *);
+extern void fxPackViewport(void *, void *);
 extern void GXProject(void *, void *, void *, void *, void *, void *, f32, f32, f32);
-void fn_800CA234(f32 *d, f32 *s, s32 n) {
+void fxPackProjection(f32 *d, f32 *s, s32 n) {
     switch (n) {
     case 0:
         d[0] = 0.0f;
@@ -204,7 +204,7 @@ void fn_800CA234(f32 *d, f32 *s, s32 n) {
     }
 }
 
-void fn_800CA2C0(void *arg0, void *arg1) {
+void fxPackViewport(void *arg0, void *arg1) {
     M2C_FIELD(arg0, f32 *, 0) = (f32) M2C_FIELD(arg1, f32 *, 0xC);
     M2C_FIELD(arg0, f32 *, 4) = (f32) M2C_FIELD(arg1, f32 *, 0x14);
     M2C_FIELD(arg0, f32 *, 8) = (f32) M2C_FIELD(arg1, f32 *, 0x10);
@@ -214,7 +214,7 @@ void fn_800CA2C0(void *arg0, void *arg1) {
 }
 
 extern void GXPeekZ(u32, u32, u32 *);
-s32 fn_800CA2F4(char *p, f32 *c, u32 arg2) {
+s32 fxTestDepth(char *p, f32 *c, u32 arg2) {
     char spB8[0x20];
     f32 sp98[8];
     char sp68[0x30];
@@ -239,7 +239,7 @@ s32 fn_800CA2F4(char *p, f32 *c, u32 arg2) {
         C_MTXOrtho((s32)sp28, *(f32 *)(p + 0x40), *(f32 *)(p + 0x44), *(f32 *)(p + 0x48), *(f32 *)(p + 0x4C), *(f32 *)(p + 0x38), *(f32 *)(p + 0x3C));
         break;
     }
-    fn_800CA234((f32 *)spB8, (f32 *)sp28, n);
+    fxPackProjection((f32 *)spB8, (f32 *)sp28, n);
     sp98[0] = *(f32 *)(p + 0xC);
     sp98[1] = *(f32 *)(p + 0x14);
     sp98[2] = *(f32 *)(p + 0x10);

@@ -40,7 +40,7 @@ extern void PSMTXConcat(void *, void *, void *);
 extern f32 PSVECMag(void *);
 typedef struct BtlObj { u8 pad0[0x38]; struct BtlObj *other; u8 pad3C[0xE4]; u32 flags120; u32 flags124; u8 pad128[4]; u32 flags12C; s32 unk130; u8 pad134[0x10]; s16 unk144; s16 unk146; u8 pad148[0x134]; s32 unk27C; } BtlObj;
 extern void fightCamShake(s32, s32);
-extern void *fn_8009E05C(s32, f32 *, f32 *, f32, f32, f32);
+extern void *hitMarkCreate(s32, f32 *, f32 *, f32, f32, f32);
 
 static inline s32 hitAddShape2_idx(s16 *p, s32 i) {
     s32 r;
@@ -679,7 +679,7 @@ s32 hitTest(u8 *arg0, u8 *arg1, f32 *arg2) {
 extern void lifeDamage(char *, s32);
 extern void hitEffectGuard(void *, f32 *, s32, s32, s32);
 extern void hitEffectCreate(void *, f32 *, s32, s32, s32);
-extern void fn_8002AE2C(void *, f32 *, s32, s32, s32);
+extern void hitEffectSpark(void *, f32 *, s32, s32, s32);
 extern void fn_8002AFE0(void *, f32 *, s32, s32, s32);
 
 s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
@@ -1099,7 +1099,7 @@ s32 hitApply(Fighter *a, Fighter *b, s32 scale, u32 hit, f32 *hitPos) {
         if (react & 0x80000) {
             fn_8002AFE0(b, hitPos, b->unk1D0, a->unk280, power);
         } else {
-            fn_8002AE2C(b, hitPos, b->unk1D0, a->unk280, power);
+            hitEffectSpark(b, hitPos, b->unk1D0, a->unk280, power);
         }
         result |= 0x20;
     }
@@ -1438,9 +1438,9 @@ s32 hitUpdate(void *arg0_, s32 arg1) {
                 var_r31 = 0x19;
             }
             fightCamShake(var_r31, 4);
-            fn_8009E05C(0x1000, sp20, sp10, 0.1 * (f32)(var_r31 * 2), 1.05f, 1.05f);
-            fn_8009E05C(0x413, sp20, sp10, 0.1 * (f32)(var_r31 >> 1), 0.9f, 0.9f);
-            fn_8009E05C(0x181, sp20, sp10, 0.1 * (f32)var_r31, 0.9f, 0.9f);
+            hitMarkCreate(0x1000, sp20, sp10, 0.1 * (f32)(var_r31 * 2), 1.05f, 1.05f);
+            hitMarkCreate(0x413, sp20, sp10, 0.1 * (f32)(var_r31 >> 1), 0.9f, 0.9f);
+            hitMarkCreate(0x181, sp20, sp10, 0.1 * (f32)var_r31, 0.9f, 0.9f);
             hitApplyOffset((u8 *)arg0, (u8 *)other, var_r29, var_r27, sp20);
             hitApplyOffset((u8 *)other, (u8 *)arg0, var_r28, var_r26, sp10);
         }
@@ -1996,11 +1996,11 @@ void chrPrintHit(char *arg0, s32 unused) {
 void chrDrawCollision(u8 *arg0) {
     extern void PSMTXRotRad(void *, s32, f32);
     extern void PSMTXConcat(void *, void *, void *);
-    extern void fn_800AF6D4(s32, void *, void *, f32, f32);
-    extern void fn_800AF7A8(s32, void *, void *, f32, f32);
-    extern void fn_800AF878(s32, void *, s32, s32, f32);
+    extern void dbgDrawQuad(s32, void *, void *, f32, f32);
+    extern void dbgDrawTriangle(s32, void *, void *, f32, f32);
+    extern void dbgDrawDisc(s32, void *, s32, s32, f32);
     extern void mtxCopyTrans(void *, void *);
-    extern void fn_800B0B04(void *, void *);
+    extern void mtxSwapAxes(void *, void *);
     extern f32 truncDecimals(u32, f32);
     u8 sp70[0x30];
     u8 sp40[0x30];
@@ -2030,8 +2030,8 @@ void chrDrawCollision(u8 *arg0) {
             if (hitIsPossible(arg0, *(u8 **)(arg0 + 0x38)) != 0) {
                 colSetDraw(*(LstEnt **)(arg0 + 0x148), 0xFF4040C8);
             }
-            fn_800B0B04(*(u8 **)(*(u8 **)(*(u8 **)(arg0 + 0x108) + 0x38) + 0xA8) + 0x44, sp70);
-            fn_800AF7A8(0, sp70, (void *)0xFF0000C8, 5.0f, 1.0f);
+            mtxSwapAxes(*(u8 **)(*(u8 **)(*(u8 **)(arg0 + 0x108) + 0x38) + 0xA8) + 0x44, sp70);
+            dbgDrawTriangle(0, sp70, (void *)0xFF0000C8, 5.0f, 1.0f);
             a = (f32)(*(s32 *)(arg0 + 0x190) + *(s32 *)(arg0 + 0x278));
             a /= 182.04f;
             PSMTXRotRad(sp40, 0x79, 0.017453292f * truncDecimals(2, -a));
@@ -2039,14 +2039,14 @@ void chrDrawCollision(u8 *arg0) {
             PSMTXConcat(sp40, sp10, sp10);
             mtxCopyTrans(sp70, sp40);
             mtxCopyTrans(sp70, sp10);
-            fn_800AF6D4(0, sp40, (void *)0xFF00C8, 6.0f, 0.01f);
+            dbgDrawQuad(0, sp40, (void *)0xFF00C8, 6.0f, 0.01f);
             {
                 f32 x = (f32)(0.1 * (f32)*(s32 *)(arg0 + 0x27C) + 5.0);
                 f32 y = (f32)(0.1 * (f32)*(s32 *)(arg0 + 0x284) + 5.0);
-                fn_800AF7A8(0, sp10, (void *)0xFF00C8, x, 1.0f);
-                fn_800AF7A8(0, sp10, (void *)0xFFC8, y, 0.5f);
+                dbgDrawTriangle(0, sp10, (void *)0xFF00C8, x, 1.0f);
+                dbgDrawTriangle(0, sp10, (void *)0xFFC8, y, 0.5f);
             }
-            fn_800AF878(0, sp70, 0x404040C8, 0x808080C8, 0.2f);
+            dbgDrawDisc(0, sp70, 0x404040C8, 0x808080C8, 0.2f);
         }
         if (var_r31 & 2) {
             colSetDraw(*(LstEnt **)(arg0 + 0x14C), 0x4040FFC8);

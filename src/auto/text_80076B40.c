@@ -126,28 +126,28 @@ u32 *scrGetOperand(void *arg0, void *arg1, s32 **arg2, u32 *arg3);
 u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4);
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
-    extern void fn_800BB9A0(ScrModel *);
-    extern void fn_800BBA1C(ScrModel *);
-    extern void fn_800B7428(ScrModel *, s32, s32, s32);
-    extern void fn_800BB1A8(ScrModel *, s32);
-    extern void fn_800B764C(ScrModel *);
-    extern void fn_800BB47C(ScrModel *, s32 *, s32, u32);
-    extern void fn_800B7180(s32);
-    extern void fn_800B7188(s32);
-    extern void fn_800B7198(s32);
-    extern void fn_800B71A8(ScrModel *, s32, s32);
-    extern void fn_800B71C4(ScrModel *, s32, s32);
-    extern void fn_800B71E0(ScrModel *, s32, s32);
-    extern void fn_800B71F8(ScrModel *, s32, s32);
-    extern void fn_800BBAFC(ScrModel *);
-    extern void fn_800BBAB0(ScrModel *);
-    extern void fn_800B70B4(ScrModel *, s32, s32, s32);
-    extern void fn_800B6E70(ScrModel *, s32, s32, f32);
-    extern void fn_800B6CD4(ScrModel *, s32, s32, s32);
-    extern void fn_800B6DFC(ScrModel *, s32, s32, s32);
-    extern void fn_800B6EA8(ScrModel *, s32, s32, s32);
-    extern void fn_800B6F9C(ScrModel *, s32, s32);
+u32 *scrOpBone(ScrVm *vm, ScrThread *thread, u32 *p) {
+    extern void boneAlloc(ScrModel *);
+    extern void boneFree(ScrModel *);
+    extern void boneStartSwing(ScrModel *, s32, s32, s32);
+    extern void boneUpdate(ScrModel *, s32);
+    extern void boneFindParents(ScrModel *);
+    extern void boneCreateShapes(ScrModel *, s32 *, s32, u32);
+    extern void boneSetOptions(s32);
+    extern void boneOptionsOr(s32);
+    extern void boneOptionsClear(s32);
+    extern void boneFlagsOr(ScrModel *, s32, s32);
+    extern void boneFlagsClear(ScrModel *, s32, s32);
+    extern void boneModeOr(ScrModel *, s32, s32);
+    extern void boneModeClear(ScrModel *, s32, s32);
+    extern void boneRequestReset(ScrModel *);
+    extern void boneSetFlag2(ScrModel *);
+    extern void boneSetCommands(ScrModel *, s32, s32, s32);
+    extern void boneSetFloat(ScrModel *, s32, s32, f32);
+    extern void boneSetVec(ScrModel *, s32, s32, s32);
+    extern void boneSetInt(ScrModel *, s32, s32, s32);
+    extern void boneSetShort(ScrModel *, s32, s32, s32);
+    extern void boneClearRObj(ScrModel *, s32, s32);
     s32 *a;
     s32 *b;
     s32 *c;
@@ -166,25 +166,25 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
     switch ((u8)(w >> 16)) {
     case 0:
         p = scrGetOperand(vm, thread, &a, p);
-        fn_800BB9A0((ScrModel *)*a);
+        boneAlloc((ScrModel *)*a);
         break;
     case 1:
         p = scrGetOperand(vm, thread, &a, p);
-        fn_800BBA1C((ScrModel *)*a);
+        boneFree((ScrModel *)*a);
         break;
     case 2:
         p = scrGetOperand(vm, thread, &a, p);
-        fn_800B7428((ScrModel *)*a, scrGetData(vm, p[1]), p[0], 1);
+        boneStartSwing((ScrModel *)*a, scrGetData(vm, p[1]), p[0], 1);
         p += 2;
         break;
     case 3:
         p = scrGetTwoOperands(vm, thread, &a, &b, p);
-        fn_800BB1A8((ScrModel *)*a, *b);
+        boneUpdate((ScrModel *)*a, *b);
         break;
     case 4:
         p = scrGetOperand(vm, thread, &a, p);
         if ((ScrModel *)*a != NULL) {
-            fn_800B764C((ScrModel *)*a);
+            boneFindParents((ScrModel *)*a);
         }
         break;
     case 8:
@@ -199,7 +199,7 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
         if (arg & 8) {
             flags |= 0x80000;
         }
-        fn_800BB47C(model, &model->unk104, scrGetData(vm, p[0]), flags | 0x4000);
+        boneCreateShapes(model, &model->unk104, scrGetData(vm, p[0]), flags | 0x4000);
         p += 1;
         break;
     case 9:
@@ -214,7 +214,7 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
         if (arg & 8) {
             flags |= 0x80000;
         }
-        fn_800BB47C(model, &model->unk108, scrGetData(vm, p[0]), flags | 0x4000);
+        boneCreateShapes(model, &model->unk108, scrGetData(vm, p[0]), flags | 0x4000);
         p += 1;
         break;
     case 10:
@@ -225,25 +225,25 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
         }
         switch (arg) {
         case 0:
-            fn_800B7180(p[1]);
+            boneSetOptions(p[1]);
             break;
         case 1:
-            fn_800B7188(p[1]);
+            boneOptionsOr(p[1]);
             break;
         case 2:
-            fn_800B7198(p[1]);
+            boneOptionsClear(p[1]);
             break;
         case 4:
-            fn_800B71A8(model, p[0], p[1]);
+            boneFlagsOr(model, p[0], p[1]);
             break;
         case 5:
-            fn_800B71C4(model, p[0], p[1]);
+            boneFlagsClear(model, p[0], p[1]);
             break;
         case 7:
-            fn_800B71E0(model, p[0], p[1]);
+            boneModeOr(model, p[0], p[1]);
             break;
         case 8:
-            fn_800B71F8(model, p[0], p[1]);
+            boneModeClear(model, p[0], p[1]);
             break;
         }
         p += 2;
@@ -314,7 +314,7 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
     case 20:
         arg = (u8)(w >> 8);
         p = scrGetOperand(vm, thread, &a, p);
-        fn_800B70B4((ScrModel *)*a, p[0], scrGetData(vm, p[1]), arg);
+        boneSetCommands((ScrModel *)*a, p[0], scrGetData(vm, p[1]), arg);
         p += 2;
         break;
     case 21:
@@ -328,9 +328,9 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
         p = scrGetOperand(vm, thread, &a, p);
         model = (ScrModel *)*a;
         if ((u8)(p[0] >> 8)) {
-            fn_800BBAFC(model);
+            boneRequestReset(model);
         } else {
-            fn_800BBAB0(model);
+            boneSetFlag2(model);
         }
         break;
     case 23:
@@ -343,30 +343,30 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
     case 40:
         arg = (u8)(w >> 8);
         p = scrGetOperand(vm, thread, &a, p);
-        fn_800B6E70((ScrModel *)*a, p[0], arg, *(f32 *)&p[1]);
+        boneSetFloat((ScrModel *)*a, p[0], arg, *(f32 *)&p[1]);
         p += 2;
         break;
     case 41:
         arg = (u8)(w >> 8);
         p = scrGetOperand(vm, thread, &a, p);
-        fn_800B6CD4((ScrModel *)*a, p[0], arg, scrGetData(vm, p[1]));
+        boneSetVec((ScrModel *)*a, p[0], arg, scrGetData(vm, p[1]));
         p += 2;
         break;
     case 42:
         arg = (u8)(w >> 8);
         p = scrGetOperand(vm, thread, &a, p);
-        fn_800B6EA8((ScrModel *)*a, (s16)(p[0] >> 16), arg, (s16)p[0]);
+        boneSetShort((ScrModel *)*a, (s16)(p[0] >> 16), arg, (s16)p[0]);
         p += 1;
         break;
     case 43:
         arg = (u8)(w >> 8);
         p = scrGetOperand(vm, thread, &a, p);
-        fn_800B6DFC((ScrModel *)*a, p[0], arg, scrGetData(vm, p[1]));
+        boneSetInt((ScrModel *)*a, p[0], arg, scrGetData(vm, p[1]));
         p += 2;
         break;
     case 128:
         p = scrGetOperand(vm, thread, &a, p);
-        fn_800B6F9C((ScrModel *)*a, (s16)(p[0] >> 16), (u16)p[0]);
+        boneClearRObj((ScrModel *)*a, (s16)(p[0] >> 16), (u16)p[0]);
         p += 1;
         break;
     }
@@ -374,7 +374,7 @@ u32 *fn_80076B40(ScrVm *vm, ScrThread *thread, u32 *p) {
 }
 
 u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
-    extern f32 fn_800B0ED0(s32);
+    extern f32 vecGetYawDeg(s32);
     extern u8 *jobjGetMtx(s32);
     extern void fadeStart(s16, s16);
     extern void fadeSetHold(s16);
@@ -421,7 +421,7 @@ u32 *scrOpFade(ScrVm *vm, ScrThread *thread, u32 *p) {
         break;
     case 0x80:
         p = scrGetTwoOperands(vm, thread, &a, &b, p);
-        *(f32 *)a = fn_800B0ED0(*b);
+        *(f32 *)a = vecGetYawDeg(*b);
         thread->result = *(f32 *)a;
         break;
     case 0x81:

@@ -405,7 +405,7 @@ void resolveCnsDirUp(void *arg0, s32 arg1, Cb801551AC arg2) {
 }
 
 typedef struct RObjJObj { u8 pad0[0x44]; f32 mtx[3][4]; } RObjJObj;
-extern void fn_80094694(u8 *);
+extern void jobjSetupDirtyMtx(u8 *);
 
 /* jobj.h inline: world matrix of a joint, brought up to date first */
 static inline f32 (*robj_getJObjMtx(RObjJObj *jobj))[4] {
@@ -414,7 +414,7 @@ static inline f32 (*robj_getJObjMtx(RObjJObj *jobj))[4] {
     if (jobj == NULL) {
         __assert(&lbl_801FF260, 0x476, &lbl_801FF268);
     }
-    fn_80094694((u8 *)jobj);
+    jobjSetupDirtyMtx((u8 *)jobj);
     return jobj->mtx;
 }
 
