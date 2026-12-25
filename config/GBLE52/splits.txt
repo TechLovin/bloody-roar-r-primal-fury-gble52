@@ -305,11 +305,11 @@ auto/text_800E7A18.c:
 	.text       start:0x800E7A18 end:0x800E9068
 	.sdata2     start:0x80201568 end:0x80201578
 
-game/exhvqm4read.c:
+game/hvqm_player.c:
 	.text       start:0x800E9068 end:0x800EB0AC
 	.sdata2     start:0x80201578 end:0x80201590
 
-game/exhvqm4cache.c:
+game/exhvqm4read.c:
 	.text       start:0x800EB0AC end:0x800EBEF4
 
 Runtime.PPCEABI.H/__va_arg.c:
