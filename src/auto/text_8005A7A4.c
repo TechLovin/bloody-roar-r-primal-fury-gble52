@@ -52,7 +52,7 @@ void main(void) {
     sndSystemInit(1, 100, 100, 0);
     assetInit(200);
     modelListInit();
-    colListInit((void *)btlHitWork, 8);
+    colListInit(btlHitWork, 8);
     optionsInit((void *)optionData);
     saveDataInitHeader(dbgOptions);
     dbgInitViewerMenu(0);
@@ -72,7 +72,7 @@ void main(void) {
     moviePlay(0, 1, 0);
     gameInit(0);
     gameInit(1);
-    g = sysWork.padStatus;
+    g = sysWork.identityMtx;
     state = (s32 *)(g + 0x44);
     *state = 2;
     *(s32 *)(g + 0x5C) = 0;

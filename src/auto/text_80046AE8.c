@@ -25,7 +25,6 @@ extern s32 stageCamAngle;
 #define STAGE_REPORT (void)
 typedef struct OwnA { u32 flags; u8 pad[0x14]; Model *m18; u8 pad2[4]; Model *m20; } OwnA;
 typedef struct InA { u32 flags; u8 pad[4]; s16 maxDamage; s16 damage; s16 jointWhole; s16 jointCracked; s16 jointBroken; u8 pad2[0xa]; s16 jointIntact; s16 jointRubble; u8 pad3[0xc]; f32 shakeZ; } InA;
-typedef struct OutA { s32 pad; void *mtx; } OutA;
 extern char lbl_801FE128;
 extern char lbl_801FE130;
 
@@ -108,11 +107,11 @@ void stageFree(u32 *p) {
         modelFreeTree((Model *) p[10 + i]);
         p[10 + i] = 0;
     }
-    if (p[18] != 0) { colSetFree((G16 *) p[18], (O16 *) &btlHitWork[1]); }
+    if (p[18] != 0) { colSetFree((ColSet *) p[18], &btlHitWork[1]); }
     p[18] = 0;
-    if (p[19] != 0) { colSetFree((G16 *) p[19], (O16 *) &btlHitWork[1]); }
+    if (p[19] != 0) { colSetFree((ColSet *) p[19], &btlHitWork[1]); }
     p[19] = 0;
-    if (p[20] != 0) { colSetFree((G16 *) p[20], (O16 *) &btlHitWork[1]); }
+    if (p[20] != 0) { colSetFree((ColSet *) p[20], &btlHitWork[1]); }
     p[20] = 0;
 }
 
@@ -176,9 +175,9 @@ void stageSetWalls(u8 *obj, s32 mode) {
             *(u32 *)obj |= 0x83;
             break;
         case 6:
-            colSetEnable((F7Set *) (*(s32 *)(obj + 0x48)), 0);
-            for (i = 0; i < *(s32 *)(*(u8 **)(obj + 0x48) + 0x34); i++) {
-                *(u32 *)(*(u8 **)(*(u8 **)(obj + 0x48) + 0x3C) + i * 0x40) |= 3;
+            colSetEnable(*(ColSet **)(obj + 0x48), 0);
+            for (i = 0; i < (*(ColSet **)(obj + 0x48))->count; i++) {
+                (*(ColSet **)(obj + 0x48))->shapes[i].flags |= 3;
             }
             break;
         case 7:
@@ -260,7 +259,7 @@ static inline void *getEntMtx(HSD_JObj *obj) {
     return obj->mtx;
 }
 
-void stageShowWall(OwnA *o, InA *in, OutA *out, s32 unused_arg) {
+void stageShowWall(OwnA *o, InA *in, ColShape *shape, s32 unused_arg) {
     Model *m;
     s32 st = 0;
     s32 idx = in->jointWhole;
@@ -287,7 +286,7 @@ void stageShowWall(OwnA *o, InA *in, OutA *out, s32 unused_arg) {
         m->joints[in->jointWhole].flags &= ~0x30000;
         HSD_JObjSetFlagsAll(obj, 0x10);
         if (idx != in->jointWhole) {
-            out->mtx = getEntMtx(m->joints[in->jointWhole].jobj);
+            shape->mtx = getEntMtx(m->joints[in->jointWhole].jobj);
         }
     }
     if (in->jointCracked >= 0) {
@@ -298,7 +297,7 @@ void stageShowWall(OwnA *o, InA *in, OutA *out, s32 unused_arg) {
         m->joints[in->jointCracked].flags &= ~0x30000;
         HSD_JObjSetFlagsAll(obj, 0x10);
         if (idx != in->jointCracked) {
-            out->mtx = getEntMtx(m->joints[in->jointCracked].jobj);
+            shape->mtx = getEntMtx(m->joints[in->jointCracked].jobj);
         }
     }
     if (in->jointBroken >= 0) {
@@ -364,15 +363,6 @@ f32 *stageGetCenterMtx(s32 unused0) {
 }
 
 typedef struct Vec474AC { f32 x, y, z; } Vec474AC;
-typedef struct Hit474AC {
-    u32 flags;
-    void *mtx;
-    s32 unk8;
-    void *mtx2;
-    s32 pad10[4];
-    f32 top[4];
-    f32 bottom[4];
-} Hit474AC;
 
 static inline void copyVec800474AC(Vec474AC *dst, Vec474AC *src) {
     dst->x = src->x;
@@ -381,38 +371,38 @@ static inline void copyVec800474AC(Vec474AC *dst, Vec474AC *src) {
 }
 
 s32 stageFindGround(f32 *arg0, f32 *arg1, s32 arg2) {
-    Hit474AC hit;
-    Hit474AC *p;
+    ColShape hit;
+    ColShape *p;
     s32 r = 0;
     if (*(u32 *)(*(char **)((char *)&gameWork + 0x664) + 0x2C) == 0) {
         return 0;
     }
     p = &hit;
     p->flags = 8;
-    p->mtx = (u8 *)&sysWork;
-    p->mtx2 = (u8 *)&sysWork;
-    copyVec800474AC((Vec474AC *)hit.top, (Vec474AC *)arg0);
-    copyVec800474AC((Vec474AC *)hit.bottom, (Vec474AC *)arg0);
-    hit.top[1] = -1000.0f;
-    hit.bottom[1] = 1000.0f;
-    hit.top[3] = 0.0f;
-    hit.bottom[3] = 0.0f;
+    p->mtx = (MtxPtr) sysWork.identityMtx;
+    p->mtx2 = (MtxPtr) sysWork.identityMtx;
+    copyVec800474AC((Vec474AC *)hit.start, (Vec474AC *)arg0);
+    copyVec800474AC((Vec474AC *)hit.end, (Vec474AC *)arg0);
+    hit.start[1] = -1000.0f;
+    hit.end[1] = 1000.0f;
+    hit.radius = 0.0f;
+    hit.blend = 0.0f;
     *arg1 = 0.0f;
-    if (colTestShapeList((s32 *)&hit, 2, 0, (LstHead *)&btlHitWork[1]) != NULL) {
-        if (colFindGround((char *)arg0, (Node17 *)&btlHitWork[1], 1000.0f) > 0.0f) {
+    if (colTestShapeList(&hit, 2, 0, &btlHitWork[1]) != NULL) {
+        if (colFindGround(arg0, &btlHitWork[1], 1000.0f) > 0.0f) {
             r = 0;
-            *arg1 = *(f32 *)(*(char **)((u8 *)&sysWork + 0x864) + 0x14);
+            *arg1 = (*(ColShape **)((u8 *)&sysWork + 0x864))->pos[1];
         }
-    } else if (colTestShapeList((s32 *)&hit, 4, 0, (LstHead *)&btlHitWork[1]) != NULL) {
-        if (colFindGround((char *)arg0, (Node17 *)&btlHitWork[1], arg0[1]) > 0.0f) {
+    } else if (colTestShapeList(&hit, 4, 0, &btlHitWork[1]) != NULL) {
+        if (colFindGround(arg0, &btlHitWork[1], arg0[1]) > 0.0f) {
             r = 1;
-            *arg1 = *(f32 *)(*(char **)((u8 *)&sysWork + 0x864) + 0x14);
+            *arg1 = (*(ColShape **)((u8 *)&sysWork + 0x864))->pos[1];
         }
     }
     if (arg2 != 0) {
-        Node17 *n = *(Node17 **)((u8 *)btlHitWork + 0x24);
-        for (; n != NULL; n = n->next) {
-            Sub17 *s = n->items;
+        ColSet *n = btlHitWork[1].hits;
+        for (; n != NULL; n = n->nextHit) {
+            ColShape *s = n->shapes;
             s32 i;
             for (i = 0; i < n->count; i++, s++) {
                 if (!(s->flags & 3) && 0.0f != s->depth) {
@@ -452,7 +442,7 @@ void stageDamageWalls(ArO *o, s32 a, s32 mode) {
         for (i = 0; i < o->count; i++) {
             ArE *e = &o->ents[i];
             if (e->damage >= 0) {
-                if (0.0f != *(f32 *)((u8 *)o->hitSetB->shapes + i * 0x40 + 0x1C)) {
+                if (0.0f != o->hitSetB->shapes[i].depth) {
                     if (o->flags & 0x2000000) {
                         o->flags &= ~0x2000000;
                         stagePlayWallSound(e, 0);
@@ -623,9 +613,9 @@ void stageUpdateWalls(u8 *o, s32 arg1) {
     stageFighterDepth = stageGetFighterDepth(*(void **)(*(u8 **)((u8 *)&gameWork + 0x664) + 0x30), arg1);
     for (i = 0; i < ar->count; i++) {
         ArE *e = &ar->ents[i];
-        Sub17 *f = &((Sub17 *)ar->hitSetB->shapes)[i];
+        ColShape *f = &ar->hitSetB->shapes[i];
         f->flags &= ~1;
-        stageShowWall((OwnA *)o, (InA *)e, (OutA *)f, 0);
+        stageShowWall((OwnA *)o, (InA *)e, f, 0);
         if (e->damage < 0) {
             if (e->breakTime > 0) {
                 e->breakTime--;

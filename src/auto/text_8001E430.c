@@ -34,7 +34,7 @@ void chrSetForm(Chr *self, s32 arg1) {
     Model *oldModel;
     ArObj *oldMotion;
     s32 sel;
-    F7Set *a;
+    ColSet *a;
     sel = 0;
     oldModel = self->model;
     oldMotion = self->motion;

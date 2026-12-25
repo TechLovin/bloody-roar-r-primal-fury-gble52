@@ -69,7 +69,7 @@ static inline void *getJointMtx(Model *model, s32 idx) {
     return model->joints[idx].jobj->mtx;
 }
 
-static inline f32 getHitBlend(F7Ent800315DC *e) {
+static inline f32 getHitBlend(ColShape *e) {
     return e->blend;
 }
 
@@ -289,7 +289,7 @@ s32 hitAddShape(Chr *arg0, s32 arg1, s32 arg2, f32 *arg3) {
     s32 idx;
 
     for (i = 0; i < 20; i++) {
-        F7Ent800315DC *e = &((F7Set800315DC *) arg0->hitSetA)->ents[i];
+        ColShape *e = &(arg0->hitSetA)->shapes[i];
         if (e->flags & 3) {
             Model *model = getModel(arg0);
             f32 v[3];
@@ -321,20 +321,20 @@ s32 hitAddShape(Chr *arg0, s32 arg1, s32 arg2, f32 *arg3) {
                 } else {
                     e->flags = 8;
                 }
-                e->ptr = (u8 *)&sysWork;
+                e->mtx = (MtxPtr) sysWork.identityMtx;
                 e->mtx2 = 0;
-                offset = e->offset;
+                offset = e->pos;
                 offset[0] = arg3[0];
                 offset[1] = arg3[1];
                 offset[2] = arg3[2];
                 v[0] = arg3[0];
                 v[1] = arg3[1];
                 v[2] = arg3[2];
-                pos = e->pos;
+                pos = e->end;
                 PSMTXMultVec(getJoint(model, idx)->jobj->mtx, (Vec *) v, (Vec *) pos);
-                e->prevPos[0] = pos[0];
-                e->prevPos[1] = pos[1];
-                e->prevPos[2] = pos[2];
+                e->start[0] = pos[0];
+                e->start[1] = pos[1];
+                e->start[2] = pos[2];
                 e->radius = arg3[3];
                 e->id = arg2;
                 ret = arg2;
@@ -346,7 +346,7 @@ s32 hitAddShape(Chr *arg0, s32 arg1, s32 arg2, f32 *arg3) {
 }
 
 s32 hitAddShape2(Chr *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) {
-    F7Ent800315DC *e;
+    ColShape *e;
     s32 i;
     Model *model;
     s32 ret = -1;
@@ -362,7 +362,7 @@ s32 hitAddShape2(Chr *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) 
     f32 w[4];
 
     for (i = 0; i < 20; i++) {
-        e = &((F7Set800315DC *) arg0->hitSetA)->ents[i];
+        e = &(arg0->hitSetA)->shapes[i];
         if (e->flags & 3) {
             model = arg0->model;
             if (arg0->motion->flags & 4) {
@@ -388,29 +388,29 @@ s32 hitAddShape2(Chr *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) 
                 if (idx2 >= 0) {
                     if (arg1 != 0) {
                         e->flags = 0x1004;
-                        e->ptr = (u8 *)&sysWork;
+                        e->mtx = (MtxPtr) sysWork.identityMtx;
                         e->mtx2 = 0;
-                        offset = e->offset;
+                        offset = e->pos;
                         offset[0] = arg3[0];
                         offset[1] = arg3[1];
                         offset[2] = arg3[2];
                         v[0] = arg3[0];
                         v[1] = arg3[1];
                         v[2] = arg3[2];
-                        pos = e->pos;
+                        pos = e->end;
                         PSMTXMultVec(getJoint(model, idx)->jobj->mtx, (Vec *) v, (Vec *) pos);
-                        e->prevPos[0] = pos[0];
-                        e->prevPos[1] = pos[1];
-                        e->prevPos[2] = pos[2];
+                        e->start[0] = pos[0];
+                        e->start[1] = pos[1];
+                        e->start[2] = pos[2];
                         e->radius = arg3[3];
                         e->id = arg2;
                         ret = arg2;
                         break;
                     } else {
                         e->flags = 0x20000008;
-                        e->ptr = (u8 *)&sysWork;
-                        e->mtx2 = idx2;
-                        offset = e->offset;
+                        e->mtx = (MtxPtr) sysWork.identityMtx;
+                        e->mtx2 = (MtxPtr) idx2;
+                        offset = e->pos;
                         offset[0] = arg3[0];
                         offset[1] = arg3[1];
                         offset[2] = arg3[2];
@@ -419,12 +419,12 @@ s32 hitAddShape2(Chr *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) 
                         v[2] = arg3[2];
                         PSMTXMultVec(getJoint(model, idx2)->jobj->mtx, (Vec *) v, (Vec *) w);
                         PSMTXMultVec(getJoint(model, idx)->jobj->mtx, (Vec *) v, (Vec *) v);
-                        e->pos[0] = farg0 * (v[0] - w[0]) + w[0];
-                        e->pos[1] = farg0 * (v[1] - w[1]) + w[1];
-                        e->pos[2] = farg0 * (v[2] - w[2]) + w[2];
-                        e->prevPos[0] = e->pos[0];
-                        e->prevPos[1] = e->pos[1];
-                        e->prevPos[2] = e->pos[2];
+                        e->end[0] = farg0 * (v[0] - w[0]) + w[0];
+                        e->end[1] = farg0 * (v[1] - w[1]) + w[1];
+                        e->end[2] = farg0 * (v[2] - w[2]) + w[2];
+                        e->start[0] = e->end[0];
+                        e->start[1] = e->end[1];
+                        e->start[2] = e->end[2];
                         e->blend = farg0;
                         e->radius = arg3[3];
                         e->id = arg2;
@@ -441,7 +441,7 @@ s32 hitAddShape2(Chr *arg0, s32 arg1, s32 arg2, f32 *arg3, s32 arg4, f32 farg0) 
 s32 hitHasJoint(Chr *obj, s32 id) {
     s32 i;
     for (i = 0; i < 20; i++) {
-        F7Ent800315DC *e = &((F7Set800315DC *) obj->hitSetA)->ents[i];
+        ColShape *e = &(obj->hitSetA)->shapes[i];
         if ((e->flags & 3) == 0 && e->id == id) {
             return 1;
         }
@@ -450,7 +450,7 @@ s32 hitHasJoint(Chr *obj, s32 id) {
 }
 
 void hitUpdatePositions(Chr *arg0, s32 arg1) {
-    F7Ent800315DC *e;
+    ColShape *e;
     f32 *py;
     f32 *pz;
     s32 i;
@@ -468,7 +468,7 @@ void hitUpdatePositions(Chr *arg0, s32 arg1) {
         map = arg0->motion->map;
     }
     for (i = 0; i < 20; i++) {
-        e = &((F7Set800315DC *) arg0->hitSetA)->ents[i];
+        e = &(arg0->hitSetA)->shapes[i];
         if (!(e->flags & 3)) {
             s32 id = e->id;
             if (id < map[0]) {
@@ -478,46 +478,46 @@ void hitUpdatePositions(Chr *arg0, s32 arg1) {
             }
             idx = hitAddShape2_idx(getJointTable(model), joint);
             if (idx >= 0) {
-                py = &e->pos[1];
-                pz = &e->pos[2];
-                vec_copy(e->prevPos, e->pos);
-                vec_copy(v, e->offset);
+                py = &e->end[1];
+                pz = &e->end[2];
+                vec_copy(e->start, e->end);
+                vec_copy(v, e->pos);
                 if (e->flags & 0x20000000) {
-                    PSMTXMultVec(getJointMtx(model, e->mtx2), (Vec *) v, (Vec *) w);
+                    PSMTXMultVec(getJointMtx(model, (s32) e->mtx2), (Vec *) v, (Vec *) w);
                     PSMTXMultVec(getJointMtx(model, idx), (Vec *) v, (Vec *) v);
-                    vec_lerpXYZ(&e->pos[0], py, pz, w, v, getHitBlend(e));
+                    vec_lerpXYZ(&e->end[0], py, pz, w, v, getHitBlend(e));
                 } else {
-                    PSMTXMultVec(getJointMtx(model, idx), (Vec *) v, (Vec *) e->pos);
+                    PSMTXMultVec(getJointMtx(model, idx), (Vec *) v, (Vec *) e->end);
                 }
             }
         }
     }
 }
 
-void hitGetCenter(u8 *arg0, f32 *arg1) {
-    f32 *y = &arg1[1];
-    f32 *z = &arg1[2];
+void hitGetCenter(ColSet *set, f32 *center) {
+    f32 *y = &center[1];
+    f32 *z = &center[2];
     f32 cnt = 0.0f;
     s32 i;
-    arg1[0] = 0.0f;
-    arg1[1] = 0.0f;
-    arg1[2] = 0.0f;
-    for (i = 0; i < *(s32 *)(arg0 + 0x34); i++) {
-        F7Ent800315DC *e = &((F7Set800315DC *)arg0)->ents[i];
-        if ((e->flags & 3) == 0 && *(f32 *)((u8 *)e + 0x1C) > 0.0f) {
-            arg1[0] += ((f32 *)e->ptr)[3];
-            arg1[1] += ((f32 *)e->ptr)[7];
-            arg1[2] += ((f32 *)e->ptr)[11];
+    center[0] = 0.0f;
+    center[1] = 0.0f;
+    center[2] = 0.0f;
+    for (i = 0; i < set->count; i++) {
+        ColShape *e = &set->shapes[i];
+        if ((e->flags & 3) == 0 && e->depth > 0.0f) {
+            center[0] += e->mtx[0][3];
+            center[1] += e->mtx[1][3];
+            center[2] += e->mtx[2][3];
             cnt += 1.0f;
         }
     }
-    vec_scaleXYZ(arg1, y, z, 1.0f / cnt);
+    vec_scaleXYZ(center, y, z, 1.0f / cnt);
 }
 
 s32 hitTest(Chr *arg0, Chr *arg1, f32 *arg2) {
     u32 ret = PLAYER_IS_INVINCIBLE((u8 *) arg1);
     u32 m = arg0->attackFlags & 0x1000;
-    F7Set800315DC *set;
+    ColSet *set;
     s32 i;
     f32 center[3];
 
@@ -525,13 +525,13 @@ s32 hitTest(Chr *arg0, Chr *arg1, f32 *arg2) {
     if (ret != 0 && m == 0) {
         return 0;
     }
-    for (i = 0; i < (set = (F7Set800315DC *) arg0->hitSetA)->count; i++) {
-        F7Ent800315DC *e = &set->ents[i];
+    for (i = 0; i < (set = arg0->hitSetA)->count; i++) {
+        ColShape *e = &set->shapes[i];
         if (e->flags & 3) {
             continue;
         }
         if (e->flags & 0x1000) {
-            if (colTestShape((char *)set, i, 0x1000, 0, (LstHead *)&btlHitWork[1])) {
+            if (colTestShape(set, i, 0x1000, 0, &btlHitWork[1])) {
                 ((HitTimer *)&sysWork)->active = 1;
                 ((HitTimer *)&sysWork)->time = arg0->weight / 20;
                 ((HitTimer *)&sysWork)->unk68 = 1;
@@ -546,13 +546,13 @@ s32 hitTest(Chr *arg0, Chr *arg1, f32 *arg2) {
                 arg2[2] = arg1->pos[2];
                 return 4;
             }
-        } else if (colTestSet(arg1->hitSetB, (s32)set, (s32 *)e)) {
+        } else if (colTestSet(arg1->hitSetB, set, e)) {
             f32 *y = &arg2[1];
             f32 *z = &arg2[2];
-            arg2[0] = 0.5f * (e->prevPos[0] - e->pos[0]) + e->pos[0];
-            arg2[1] = 0.5f * (e->prevPos[1] - e->pos[1]) + e->pos[1];
-            arg2[2] = 0.5f * (e->prevPos[2] - e->pos[2]) + e->pos[2];
-            hitGetCenter((u8 *) arg1->hitSetB, center);
+            arg2[0] = 0.5f * (e->start[0] - e->end[0]) + e->end[0];
+            arg2[1] = 0.5f * (e->start[1] - e->end[1]) + e->end[1];
+            arg2[2] = 0.5f * (e->start[2] - e->end[2]) + e->end[2];
+            hitGetCenter(arg1->hitSetB, center);
             arg2[0] = 0.5f * (arg2[0] - center[0]) + center[0];
             *y = 0.5f * (*y - center[1]) + center[1];
             *z = 0.5f * (*z - center[2]) + center[2];
@@ -1083,12 +1083,6 @@ static inline f64 Btl_Abs(f64 x) {
     return __fabs(x);
 }
 
-/* btlHitWork */
-typedef struct BtlHitWork {
-    u8 pad0[0x18];
-    LstHead hits;
-} BtlHitWork;
-
 /* sysWork */
 typedef struct BtlHitInfo {
     u8 pad0[0x60];
@@ -1144,16 +1138,16 @@ static inline void BtlVec_NormalizeTo(BtlVec *src, BtlVec *dst) {
 
 /* Clears a body part's hit flag and looks its hits up again. */
 static inline void *Btl_FindHits(Chr *p, s32 part, s32 mask) {
-    p->bodySet->ents[part].flags &= ~1;
-    return colTestShape((char *) p->bodySet, part, mask, 0, (LstHead *)&btlHitWork[1]);
+    p->bodySet->shapes[part].flags &= ~1;
+    return colTestShape(p->bodySet, part, mask, 0, &btlHitWork[1]);
 }
 
 /* Btl_FindHits, with the work area that holds the hit list as an argument. */
-static inline void *Btl_FindWorkHits(Chr *p, s32 part, s32 mask, BtlHitWork *work) {
-    LstHead *hits = &work->hits;
+static inline void *Btl_FindWorkHits(Chr *p, s32 part, s32 mask, ColList *lists) {
+    ColList *hits = &lists[1];
 
-    p->bodySet->ents[part].flags &= ~1;
-    return colTestShape((char *) p->bodySet, part, mask, 0, hits);
+    p->bodySet->shapes[part].flags &= ~1;
+    return colTestShape(p->bodySet, part, mask, 0, hits);
 }
 
 /* Sets the hit masks of both of the stage's hit sets. */
@@ -1313,11 +1307,11 @@ s32 hitUpdate(Chr *arg0, s32 arg1) {
 
 void chrEnableCollision(Chr *arg0, s32 arg1) {
     colSetEnable(arg0->bodySet, 1);
-    arg0->bodySet->ents[0].flags |= 1;
-    arg0->bodySet->ents[1].flags |= 1;
-    arg0->bodySet->ents[2].flags |= 1;
-    arg0->bodySet->ents[3].flags |= 1;
-    arg0->bodySet->ents[4].flags |= 1;
+    arg0->bodySet->shapes[0].flags |= 1;
+    arg0->bodySet->shapes[1].flags |= 1;
+    arg0->bodySet->shapes[2].flags |= 1;
+    arg0->bodySet->shapes[3].flags |= 1;
+    arg0->bodySet->shapes[4].flags |= 1;
 }
 
 f32 bodyFindOverlap(Chr *arg0, s32 unused1) {
@@ -1332,13 +1326,13 @@ f32 bodyFindOverlap(Chr *arg0, s32 unused1) {
         flags = 0x400;
     }
     for (i = 0; i < arg0->bodySet->count; i++) {
-        if (colTestShape((char *) arg0->bodySet, i, 0x40, flags, (LstHead *)btlHitWork) != NULL) {
+        if (colTestShape(arg0->bodySet, i, 0x40, flags, btlHitWork) != NULL) {
             f32 d;
             Chr *other;
             arg0->stateFlags |= 0x800000;
             other = arg0->enemy;
             other->stateFlags |= 0x800000;
-            d = colFindDeepest((LstHead *)btlHitWork, other);
+            d = colFindDeepest(btlHitWork, other);
             if (max < d) {
                 max = d;
             }
@@ -1373,14 +1367,14 @@ void bodyPushApart(Chr *a, s32 arg1) {
     if (((a->actionFlags & 0x30000) && !(a->actionFlags & 0x8000000))
         || ((o->actionFlags & 0x30000) && !(o->actionFlags & 0x8000000))) {
         for (i = 6; i < a->bodySet->count; i++) {
-            a->bodySet->ents[i].flags &= ~1;
+            a->bodySet->shapes[i].flags &= ~1;
         }
         for (i = 6; i < o->bodySet->count; i++) {
-            o->bodySet->ents[i].flags &= ~1;
+            o->bodySet->shapes[i].flags &= ~1;
         }
     } else {
-        a->bodySet->ents[5].flags |= 1;
-        o->bodySet->ents[5].flags |= 1;
+        a->bodySet->shapes[5].flags |= 1;
+        o->bodySet->shapes[5].flags |= 1;
     }
     wo = wa = 0.0f;
     if ((a->stateFlags & 0x8000) || (o->stateFlags & 0x8000)) {
@@ -1471,7 +1465,7 @@ s32 wallPush(Chr *p, f32 *v) {
         Btl_SetStageHitMasks(2, 3);
     }
     if (Btl_FindHits(p, 4, 2) != NULL) {
-        colSumPush((LstHead *)&btlHitWork[1]);
+        colSumPush(&btlHitWork[1]);
         info = (BtlHitInfo *)&sysWork;
         if (!(Btl_Abs(info->hitDir.x) < BTL_VEC_EPSILON) || !(Btl_Abs(info->hitDir.z) < BTL_VEC_EPSILON)) {
             p->effectFlags |= 2;
@@ -1540,7 +1534,7 @@ s32 wallPush(Chr *p, f32 *v) {
         info = (BtlHitInfo *)&sysWork;
         hitDir = &info->hitDir;
         if (Btl_FindHits(p, part, 2) != NULL) {
-            colSumPush((LstHead *)&btlHitWork[1]);
+            colSumPush(&btlHitWork[1]);
             info->hitDir.y = 0.0f;
             if (!(__fabs(hitDir->x) < BTL_VEC_EPSILON) || !(__fabs(info->hitDir.z) < BTL_VEC_EPSILON)) {
                 len = PSVECMag((Vec *) hitDir);
@@ -1589,7 +1583,7 @@ s32 wallPush(Chr *p, f32 *v) {
 
 s32 wallPushRingOut(Chr *p) {
     BtlHitInfo *info;
-    BtlHitWork *work;
+    ColList *lists;
     BtlVec *hitDir;
     Chr *q;
     u32 *hitFlags;
@@ -1612,14 +1606,14 @@ s32 wallPushRingOut(Chr *p) {
     pushVec->x = 0.0f;
     pushVec->y = 0.0f;
     pushVec->z = 0.0f;
-    work = (BtlHitWork *)btlHitWork;
+    lists = btlHitWork;
     for (i = 0; i < 1; i++) {
         info = (BtlHitInfo *)&sysWork;
         hitDir = &info->hitDir;
-        if (Btl_FindWorkHits(p, i, 4, work) == NULL) {
+        if (Btl_FindWorkHits(p, i, 4, lists) == NULL) {
             continue;
         }
-        colSumPush(&work->hits);
+        colSumPush(&lists[1]);
         hitFlags = info->hitFlags;
         if (!(p->chrState & 0x400000)) {
             if (*hitFlags & 4) {
@@ -1823,20 +1817,20 @@ void chrDrawCollision(Chr *arg0) {
     if (mode == 3) var_r31 = dbgOptions[0x11];
     if (mode == 0) {
         if (dbgOptions[0x18] & 1) {
-            colListDraw(2, 0, 0x408080C8, (LstHead *)&btlHitWork[1]);
+            colListDraw(2, 0, 0x408080C8, &btlHitWork[1]);
         }
         if (dbgOptions[0x18] & 2) {
-            colListDraw(0x1000, 0, 0x808040C8, (LstHead *)&btlHitWork[1]);
+            colListDraw(0x1000, 0, 0x808040C8, &btlHitWork[1]);
         }
         if (dbgOptions[0x18] & 4) {
-            colListDraw(4, 0, 0x808080C8, (LstHead *)&btlHitWork[1]);
+            colListDraw(4, 0, 0x808080C8, &btlHitWork[1]);
         }
     }
     if (var_r31 != 0) {
         if (var_r31 & 1) {
             f32 a;
             if (hitIsPossible(arg0, arg0->enemy) != 0) {
-                colSetDraw((LstEnt *) arg0->hitSetA, 0xFF4040C8);
+                colSetDraw(arg0->hitSetA, 0xFF4040C8);
             }
             mtxSwapAxes((arg0->model)->joints[0].jobj->mtx, sp70);
             dbgDrawTriangle(0, sp70, (void *)0xFF0000C8, 5.0f, 1.0f);
@@ -1857,10 +1851,10 @@ void chrDrawCollision(Chr *arg0) {
             dbgDrawDisc(0, sp70, 0x404040C8, 0x808080C8, 0.2f);
         }
         if (var_r31 & 2) {
-            colSetDraw((LstEnt *) arg0->hitSetB, 0x4040FFC8);
+            colSetDraw(arg0->hitSetB, 0x4040FFC8);
         }
         if (var_r31 & 4) {
-            colSetDraw((LstEnt *) arg0->bodySet, 0x40FF40C8);
+            colSetDraw(arg0->bodySet, 0x40FF40C8);
         }
     }
 }

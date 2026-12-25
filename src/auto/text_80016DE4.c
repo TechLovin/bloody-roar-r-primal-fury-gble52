@@ -13,42 +13,40 @@
 typedef struct { f32 a, b, c, d; } V4_17;
 typedef struct { f32 x, y, z; } V3_17;
 
-/* collision shape: same 0x40 bytes as F7Ent, seen by the debug drawing */
-typedef struct ColShape {
-    u32 flags;
-    void *mtx;
-    s32 id;
-    void *mtx2;
-    f32 pos[3];
-    f32 depth;
-    f32 start[3];
-    f32 radius;
-    f32 end[3];
-    s32 pad3C;
-} ColShape;
+
+/* sysWork: the shape a search found and its set */
+typedef struct ColWork {
+    u8 pad0[0x60];
+    s32 index;
+    u8 pad64[0x860 - 0x64];
+    ColSet *set;
+    ColShape *shape;
+    u8 pad868[0xF60 - 0x868];
+    f32 sum[4];
+} ColWork;
 
 /* debug report, compiled out in this build */
 #define COL_REPORT (void)
 
 /* insert p in front of h's first node */
-static inline void link_node(G16 *p, G16 *h, s32 *cnt) {
-    h->next->owner = p;
+static inline void link_node(ColSet *p, ColSet *h, s32 *cnt) {
+    h->next->prev = p;
     p->self = p;
-    p->owner = h;
+    p->prev = h;
     p->next = h->next;
     h->next = p;
     (*cnt)++;
 }
 
 /* take p out of its list, if it's in one */
-static inline void unlink_node(G16 *p, s32 *cnt) {
-    G16 *owner = p->owner;
-    G16 *next;
-    if (owner != NULL) {
+static inline void unlink_node(ColSet *p, s32 *cnt) {
+    ColSet *prev = p->prev;
+    ColSet *next;
+    if (prev != NULL) {
         next = p->next;
-        owner->next = next;
-        next->owner = owner;
-        p->owner = NULL;
+        prev->next = next;
+        next->prev = prev;
+        p->prev = NULL;
         (*cnt)--;
     }
 }
@@ -106,95 +104,95 @@ static inline void clear_v4(V4_17 *v) {
     v->d = z;
 }
 
-static inline void init_node(G16 *p, G16 *h, s32 *cnt) {
+static inline void init_node(ColSet *p, ColSet *h, s32 *cnt) {
     p->unk20 = 0;
     p->unk28 = 0;
     link_node(p, h, cnt);
-    p->unkC = 0;
-    clear_v4((V4_17 *)&p->f10);
+    p->nextHit = NULL;
+    clear_v4((V4_17 *)p->unk10);
     p->unk2C = 0;
     p->flags = 0;
 }
 
-G16 *colSetCreate(s32 arg0, O16 *arg1) {
-    G16 *p;
+ColSet *colSetCreate(s32 arg0, ColList *arg1) {
+    ColSet *p;
     s32 i;
-    p = (G16 *) (heapAlloc((Blk **) mainHeap, (arg0 << 6) + 0x40));
+    p = (ColSet *) (heapAlloc((Blk **) mainHeap, arg0 * sizeof(ColShape) + sizeof(ColSet)));
     if (p == NULL) return NULL;
-    init_node(p, (G16 *)arg1, &arg1->cnt);
+    init_node(p, (ColSet *)arg1, &arg1->count);
     p->count = arg0;
-    p->ents = (u8 *)p + 0x40;
+    p->shapes = (ColShape *)(p + 1);
     for (i = 0; i < p->count; i++) {
-        ((F7Ent *)p->ents)[i].flags = 3;
-        ((F7Ent *)p->ents)[i].ptr = NULL;
-        ((F7Ent *)p->ents)[i].id = 0;
-        ((F7Ent *)p->ents)[i].mtx2 = 0;
-        clear_v4((V4_17 *)((F7Ent *)p->ents)[i].pad);
+        p->shapes[i].flags = 3;
+        p->shapes[i].mtx = NULL;
+        p->shapes[i].id = 0;
+        p->shapes[i].mtx2 = 0;
+        clear_v4((V4_17 *)p->shapes[i].pos);
     }
     return p;
 }
 
-G16 *colSetCreateIn(s32 arg0, L16 *arg1) {
-    G16 *p;
+ColSet *colSetCreateIn(s32 arg0, ColList *arg1) {
+    ColSet *p;
     s32 i;
-    p = (G16 *) (heapAlloc((Blk **) mainHeap, (arg0 << 6) + 0x40));
+    p = (ColSet *) (heapAlloc((Blk **) mainHeap, arg0 * sizeof(ColShape) + sizeof(ColSet)));
     if (p == NULL) return NULL;
     p->unk20 = 0;
     p->unk28 = 0;
-    link_node(p, arg1->head, &arg1->cnt);
-    p->unkC = 0;
-    clear_v4((V4_17 *)&p->f10);
+    link_node(p, arg1->last, &arg1->count);
+    p->nextHit = NULL;
+    clear_v4((V4_17 *)p->unk10);
     p->unk2C = 0;
     p->flags = 0;
     p->count = arg0;
-    p->ents = (u8 *)p + 0x40;
+    p->shapes = (ColShape *)(p + 1);
     for (i = 0; i < p->count; i++) {
-        ((F7Ent *)p->ents)[i].flags = 3;
-        ((F7Ent *)p->ents)[i].ptr = NULL;
-        ((F7Ent *)p->ents)[i].id = 0;
-        ((F7Ent *)p->ents)[i].mtx2 = 0;
-        clear_v4((V4_17 *)((F7Ent *)p->ents)[i].pad);
+        p->shapes[i].flags = 3;
+        p->shapes[i].mtx = NULL;
+        p->shapes[i].id = 0;
+        p->shapes[i].mtx2 = 0;
+        clear_v4((V4_17 *)p->shapes[i].pos);
     }
     return p;
 }
 
-void colSetFree(G16 *arg0, O16 *arg1) {
-    unlink_node(arg0, &arg1->cnt);
+void colSetFree(ColSet *arg0, ColList *arg1) {
+    unlink_node(arg0, &arg1->count);
     heapFree((Blk **) mainHeap, (Blk *) arg0);
 }
 
-void colSetEnable(F7Set *set, s32 mode) {
+void colSetEnable(ColSet *set, s32 mode) {
     s32 i;
 
     switch (mode) {
     case 0:
         for (i = 0; i < set->count; i++) {
-            set->ents[i].flags |= 1;
+            set->shapes[i].flags |= 1;
         }
         break;
     case 1:
         for (i = 0; i < set->count; i++) {
-            if (set->ents[i].flags & 0x3C) {
-                set->ents[i].flags &= ~1;
+            if (set->shapes[i].flags & 0x3C) {
+                set->shapes[i].flags &= ~1;
             }
         }
         break;
     case 2:
         for (i = 0; i < set->count; i++) {
-            set->ents[i].flags = 3;
+            set->shapes[i].flags = 3;
         }
         break;
     }
 }
 
-void colSetBindJoints(F7Set *a, Model *b) {
+void colSetBindJoints(ColSet *a, Model *b) {
     s32 i;
     for (i = 0; i < a->count; i++) {
-        F7Ent *e = &a->ents[i];
+        ColShape *e = &a->shapes[i];
         void *r;
         e->flags &= ~2;
         if (e->flags & 0x3C) {
-            F7Ent *f = &a->ents[i];
+            ColShape *f = &a->shapes[i];
             s32 idx = f->id;
             r = NULL;
             if (idx < 0) {
@@ -203,8 +201,8 @@ void colSetBindJoints(F7Set *a, Model *b) {
                 char *t = (char *) b->joints[idx].jobj;
                 if (t != NULL) r = t + 0x44;
             }
-            f->ptr = r;
-            a->ents[i].mtx2 = 0;
+            f->mtx = r;
+            a->shapes[i].mtx2 = 0;
             if (r == NULL) e->flags |= 2;
         } else {
             e->flags |= 2;
@@ -212,10 +210,10 @@ void colSetBindJoints(F7Set *a, Model *b) {
     }
 }
 
-void colSetChangeFlags(F7Set *a, s32 mode, s32 mask) {
+void colSetChangeFlags(ColSet *a, s32 mode, s32 mask) {
     s32 i;
     for (i = 0; i < a->count; i++) {
-        F7Ent *e = &a->ents[i];
+        ColShape *e = &a->shapes[i];
         if (e->flags & mask) {
             switch (mode) {
             case 0: e->flags |= 1; break;
@@ -227,28 +225,28 @@ void colSetChangeFlags(F7Set *a, s32 mode, s32 mask) {
     }
 }
 
-void colSetLink(F7NodeA *a, F7ListA *b) {
+void colSetLink(ColSet *a, ColList *b) {
     f32 z;
     a->unk20 = 0;
     a->unk28 = 0;
-    b->tail->prev = a;
-    a->unk0 = (s32)a;
-    a->prev = (F7NodeA *)b;
-    a->next = b->tail;
-    b->tail = a;
+    b->first->prev = a;
+    a->self = a;
+    a->prev = (ColSet *)b;
+    a->next = b->first;
+    b->first = a;
     b->count = b->count + 1;
-    a->unkC = 0;
+    a->nextHit = NULL;
     z = 0.0f;
-    a->f10 = z;
-    a->f14 = z;
-    a->f18 = z;
-    a->f1C = z;
+    a->unk10[0] = z;
+    a->unk10[1] = z;
+    a->unk10[2] = z;
+    a->unk10[3] = z;
     a->unk2C = 0;
     a->flags = 0;
 }
 
-void colSetUnlink(G16 *a, O16 *b) {
-    unlink_node(a, &b->cnt);
+void colSetUnlink(ColSet *a, ColList *b) {
+    unlink_node(a, &b->count);
 }
 
 
@@ -261,12 +259,12 @@ static inline void draw_box(void *mtx, f32 *min, f32 *max, u32 color, u32 flags)
     }
 }
 
-void colSetDraw(LstEnt *p0, s32 arg1) {
+void colSetDraw(ColSet *set, s32 arg1) {
     s32 i;
     s32 color = arg1;
-    ColShape *e = (ColShape *)((F7Set *)p0)->ents;
+    ColShape *e = set->shapes;
 
-    for (i = 0; i < ((F7Set *)p0)->count; i++, e++) {
+    for (i = 0; i < set->count; i++, e++) {
         if (e->flags & 3) continue;
         if (e->flags & 4) {
             f32 pos[3];
@@ -328,36 +326,36 @@ void colSetDraw(LstEnt *p0, s32 arg1) {
     }
 }
 
-void colListDraw(s32 arg0, s32 arg1, s32 arg2, LstHead *arg3) {
-    LstNode *p;
-    LstEnt *e;
-    for (p = arg3->list; (e = p->ent) != (LstEnt *)1; p = p->next) {
-        if (!(e->flags & arg1) && (e->flags & arg0)) {
-            s32 n = *(s32 *)((char *)e + 0x34);
+void colListDraw(s32 kinds, s32 skip, s32 color, ColList *list) {
+    ColSet *p;
+    ColSet *e;
+    for (p = list->first; (e = p->self) != (ColSet *)1; p = p->next) {
+        if (!(e->flags & skip) && (e->flags & kinds)) {
+            s32 n = e->count;
             if (n != 0 && !(n & 0x80000000)) {
-                colSetDraw(e, arg2);
+                colSetDraw(e, color);
             }
         }
     }
 }
 
-f32 colFindDeepest(LstHead *arg0, Chr *arg1) {
+f32 colFindDeepest(ColList *list, Chr *unused) {
     f32 best = -1.0f;
-    struct { u8 pad[0x860]; void *grp; void *slot; } *g = (void *)&sysWork;
+    ColWork *g = (ColWork *)&sysWork;
     s32 i;
-    char *a = *(char **)((char *)arg0 + 0xC);
-    char *b;
-    void **out = &g->slot;
+    ColSet *a = list->hits;
+    ColShape *b;
+    ColShape **out = &g->shape;
     *out = NULL;
-    for (; a != NULL; a = *(char **)(a + 0xC)) {
-        b = *(char **)(a + 0x3C);
-        for (i = 0; i < *(s32 *)(a + 0x34); i++, b += 0x40) {
-            if (!(*(u32 *)b & 3)) {
-                f32 v = *(f32 *)(b + 0x1C);
+    for (; a != NULL; a = a->nextHit) {
+        b = a->shapes;
+        for (i = 0; i < a->count; i++, b++) {
+            if (!(b->flags & 3)) {
+                f32 v = b->depth;
                 if (best < v) {
                     *out = b;
                     best = v;
-                    g->grp = a;
+                    g->set = a;
                 }
             }
         }
@@ -365,17 +363,17 @@ f32 colFindDeepest(LstHead *arg0, Chr *arg1) {
     return best;
 }
 
-f32 colSumPush(LstHead *arg0) {
+f32 colSumPush(ColList *list) {
     f32 d[4];
-    struct { u8 pad[0x860]; Node17 *grp; Sub17 *slot; u8 pad868[0x6F8]; f32 sum[4]; } *g = (void *)&sysWork;
+    ColWork *g = (ColWork *)&sysWork;
     f32 *x = &g->sum[0];
     f32 *y;
     f32 *z;
-    Sub17 **slot = &g->slot;
+    ColShape **slot = &g->shape;
     f32 v = 0.0f;
     s32 i;
-    Node17 *n = (Node17 *)arg0->res;
-    Sub17 *s;
+    ColSet *n = list->hits;
+    ColShape *s;
 
     y = &x[1];
     z = &x[2];
@@ -384,19 +382,19 @@ f32 colSumPush(LstHead *arg0) {
     g->sum[2] = 0.0f;
     g->sum[3] = 0.0f;
     *slot = NULL;
-    for (; n != NULL; n = n->next) {
-        s = n->items;
+    for (; n != NULL; n = n->nextHit) {
+        s = n->shapes;
         for (i = 0; i < n->count; i++, s++) {
             if ((s->flags & 3) == 0) {
                 v = s->depth;
                 if (v > 0.0f) {
-                    normalize_v3((V3_17 *)d, (V3_17 *)s->dir);
+                    normalize_v3((V3_17 *)d, (V3_17 *)s->pos);
                     scale_v3((V3_17 *)d, (V3_17 *)d, v);
                     *x += d[0];
                     *y += d[1];
                     *z += d[2];
                     *slot = s;
-                    g->grp = n;
+                    g->set = n;
                 }
             }
         }
@@ -405,21 +403,21 @@ f32 colSumPush(LstHead *arg0) {
 }
 
 extern void colProjectPointSide();
-f32 colProjectPoint(s32 arg0, Node17 *arg1) {
+f32 colProjectPoint(f32 *point, ColList *list) {
     V4_17 *dst = (V4_17 *)((u8 *)&sysWork + 0xF60);
-    V4_17 *src = (V4_17 *)&arg0;
+    V4_17 *src = (V4_17 *)&point;
     f32 ret;
     s32 i;
-    Node17 *n;
-    Sub17 *s;
-    for (n = arg1->next; n != 0; n = n->next) {
-        s = n->items;
+    ColSet *n;
+    ColShape *s;
+    for (n = list->hits; n != 0; n = n->nextHit) {
+        s = n->shapes;
         for (i = 0; i < n->count; i++, s++) {
             if ((s->flags & 3) == 0) {
                 ret = s->depth;
                 if (0.0f != ret) {
-                    if (s->flags & 0x10) colProjectPointSide(s, arg0, dst);
-                    else if (s->flags & 0x20) fn_8001A3A4(s, arg0, dst);
+                    if (s->flags & 0x10) colProjectPointSide(s, point, dst);
+                    else if (s->flags & 0x20) fn_8001A3A4(s, point, dst);
                     else { dst->a = src->a; dst->b = src->b; dst->c = src->c; dst->d = src->d; }
                 }
             }
@@ -428,33 +426,33 @@ f32 colProjectPoint(s32 arg0, Node17 *arg1) {
     return ret;
 }
 
-f32 colFindNearest(s32 arg0, Node17 *arg1) {
-    u8 *g = (u8 *)&sysWork;
-    Sub17 **ps = (Sub17 **)(g + 0x864);
-    s32 *pi = (s32 *)(g + 0x60);
+f32 colFindNearest(f32 *point, ColList *list) {
+    ColWork *g = (ColWork *)&sysWork;
+    ColShape **ps = &g->shape;
+    s32 *pi = &g->index;
     f32 best = 100000.0f;
     f32 v[3];
     f32 d;
     s32 i;
-    Node17 *n = arg1->next;
-    Sub17 *s;
+    ColSet *n = list->hits;
+    ColShape *s;
     *ps = 0;
     *pi = 0;
-    for (; n != 0; n = n->next) {
-        s = n->items;
+    for (; n != 0; n = n->nextHit) {
+        s = n->shapes;
         for (i = 0; i < n->count; i++, s++) {
             if ((s->flags & 3) == 0 && 0.0f != s->depth) {
                 if (s->flags & 0xF0) {
-                    d = PSVECDistance((Vec *) &arg0, (Vec *) ((f32 *)((u8 *)s + 0x10)));
+                    d = PSVECDistance((Vec *) &point, (Vec *) (s->pos));
                 } else {
-                    f32 *q = *(f32 **)((u8 *)s + 4);
+                    f32 *q = s->mtx[0];
                     set_v3(v, q[3], q[7], q[11]);
-                    d = PSVECDistance((Vec *) &arg0, (Vec *) v);
+                    d = PSVECDistance((Vec *) &point, (Vec *) v);
                 }
                 if (!(d > 10000.0) && best > d) {
                     *ps = s;
                     best = d;
-                    *(Node17 **)(g + 0x860) = n;
+                    g->set = n;
                     *pi = i;
                 }
             }
@@ -471,40 +469,40 @@ static inline void get_trans(f32 *v, f32 *m) {
 }
 
 
-f32 colFindGround(char *arg0, Node17 *arg1, f32 lim) {
-    u8 *g = (u8 *)&sysWork;
-    Sub17 **ps = (Sub17 **)(g + 0x864);
-    s32 *pi = (s32 *)(g + 0x60);
+f32 colFindGround(f32 *point, ColList *list, f32 maxY) {
+    ColWork *g = (ColWork *)&sysWork;
+    ColShape **ps = &g->shape;
+    s32 *pi = &g->index;
     f32 best = 100000.0f;
     f32 v1[3];
     f32 v2[3];
     f32 d;
     s32 i;
-    Node17 *n = arg1->next;
+    ColSet *n = list->hits;
     ColShape *s;
     s32 ok;
     *ps = 0;
     *pi = 0;
-    for (; n != 0; n = n->next) {
-        s = (ColShape *)n->items;
+    for (; n != 0; n = n->nextHit) {
+        s = n->shapes;
         for (i = 0; i < n->count; i++, s++) {
             if ((s->flags & 3) == 0 && 0.0f != s->depth) {
                 ok = 0;
                 if ((s->flags & 0x10) && (s->flags & 0x8000000)) {
                     ok = 1;
-                    get_trans(v1, s->mtx);
+                    get_trans(v1, s->mtx[0]);
                     sum_v3((V3_17 *)s->pos, (V3_17 *)v1, (V3_17 *)s->end);
                 } else if ((s->flags & 0x20) && (s->flags & 0x4000000)) {
                     ok = 1;
-                    get_trans(v2, s->mtx);
+                    get_trans(v2, s->mtx[0]);
                     sum_v3((V3_17 *)s->pos, (V3_17 *)v2, (V3_17 *)s->start);
                 }
-                if (ok && s->pos[1] < lim) {
-                    d = *(f32 *)(arg0 + 4) - s->pos[1];
+                if (ok && s->pos[1] < maxY) {
+                    d = point[1] - s->pos[1];
                     if (!(d <= -0.0001f) && best > d) {
-                        *ps = (Sub17 *)s;
+                        *ps = s;
                         best = d;
-                        *(Node17 **)(g + 0x860) = n;
+                        g->set = n;
                         *pi = i;
                     }
                 }
@@ -515,63 +513,63 @@ f32 colFindGround(char *arg0, Node17 *arg1, f32 lim) {
     return best;
 }
 
-void *colTestShape(char *arg0, s32 arg1, s32 arg2, s32 arg3, LstHead *arg4) {
+ColSet *colTestShape(ColSet *set, s32 index, s32 kinds, s32 skip, ColList *list) {
     s32 f;
-    void *q;
-    LstEnt *e;
-    LstNode *p;
-    char *rec;
-    arg4->cnt = 0;
-    arg4->res = NULL;
-    if (arg0 == NULL) {
+    ColSet *q;
+    ColSet *e;
+    ColSet *p;
+    ColShape *shape;
+    list->hitCount = 0;
+    list->hits = NULL;
+    if (set == NULL) {
         return NULL;
     }
-    f = *(s32 *)(arg0 + 0x34);
+    f = set->count;
     if (f == 0 || (f & 0x80000000)) {
         return NULL;
     }
-    rec = *(char **)(arg0 + 0x3C) + (arg1 << 6);
-    if (*(u32 *)rec & 3) {
+    shape = &set->shapes[index];
+    if (shape->flags & 3) {
         return NULL;
     }
-    for (p = arg4->list; (e = p->ent) != (LstEnt *)1; p = p->next) {
+    for (p = list->first; (e = p->self) != (ColSet *)1; p = p->next) {
         q = e;
         f = e->flags;
-        if ((f & arg3) == 0 && (f & arg2) != 0) {
-            if ((char *)e != arg0 || (*(u32 *)((char *)e + 0x2C) & 0x40000000)) {
-                e->chain = NULL;
-                if (colTestSet(q, (s32)arg0, (s32 *)rec)) {
-                    e->chain = arg4->res;
-                    arg4->res = e;
-                    arg4->cnt++;
+        if ((f & skip) == 0 && (f & kinds) != 0) {
+            if (e != set || (e->unk2C & 0x40000000)) {
+                e->nextHit = NULL;
+                if (colTestSet(q, set, shape)) {
+                    e->nextHit = list->hits;
+                    list->hits = e;
+                    list->hitCount++;
                 }
             }
         }
     }
-    return arg4->res;
+    return list->hits;
 }
 
-void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3) {
-    LstEnt *e;
-    LstNode *p;
-    void *q;
+ColSet *colTestShapeList(ColShape *shape, s32 kinds, s32 skip, ColList *list) {
+    ColSet *e;
+    ColSet *p;
+    ColSet *q;
     s32 f;
-    arg3->cnt = 0;
-    arg3->res = NULL;
-    if (*arg0 & 3) {
+    list->hitCount = 0;
+    list->hits = NULL;
+    if (shape->flags & 3) {
         return NULL;
     }
-    for (p = arg3->list; (e = p->ent) != (LstEnt *)1; p = p->next) {
+    for (p = list->first; (e = p->self) != (ColSet *)1; p = p->next) {
         q = e;
         f = e->flags;
-        if ((f & arg2) == 0 && (f & arg1) != 0) {
-            e->chain = NULL;
-            if (colTestSet(q, 0, arg0)) {
-                e->chain = arg3->res;
-                arg3->res = e;
-                arg3->cnt++;
+        if ((f & skip) == 0 && (f & kinds) != 0) {
+            e->nextHit = NULL;
+            if (colTestSet(q, NULL, shape)) {
+                e->nextHit = list->hits;
+                list->hits = e;
+                list->hitCount++;
             }
         }
     }
-    return arg3->res;
+    return list->hits;
 }

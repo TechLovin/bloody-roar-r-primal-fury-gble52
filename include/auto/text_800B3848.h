@@ -8,21 +8,6 @@
 #include "auto/text_8003B800.h"
 
 typedef struct { u32 flags; s16 a; s16 b; f32 c; f32 d; } SrcEnt;
-typedef struct G16800B3848 {
-    struct G16800B3848 *self;
-    struct G16800B3848 *owner;
-    struct G16800B3848 *next;
-    s32 unkC;
-    f32 f10, f14, f18, f1C;
-    s32 unk20;
-    s32 pad24;
-    s32 unk28;
-    s32 unk2C;
-    s32 unk30;
-    s32 count;
-    s32 pad38;
-    u8 *ents;
-} G16800B3848;
 /* How a bone swings: the block given to boneStartSwing. */
 typedef struct BoneSwing {
     u32 flags;
@@ -91,7 +76,7 @@ void poseFromJoint(void *arg0, void *arg1);
 s32 boneCountUp(f32 *a, f32 f1, f32 f2);
 void poseBlendJoint(f32 *o, f32 *s, f32 t);
 void boneUpdate(Model *model, Chr *arg1);
-s32 boneCreateShapes(Model *model, G16800B3848 **out, SrcEnt *src, u32 flags);
+s32 boneCreateShapes(Model *model, ColSet **out, SrcEnt *src, u32 flags);
 void boneAlloc(Model *model);
 void boneFree(Model *model);
 void boneSetFlag2(Model *model);

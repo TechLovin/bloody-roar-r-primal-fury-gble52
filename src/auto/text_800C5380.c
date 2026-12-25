@@ -445,7 +445,7 @@ s32 fxViewRun() {
     frameInit(0);
     frameLoopBegin();
     fxViewInit();
-    g = sysWork.padStatus;
+    g = sysWork.identityMtx;
     res = (s32 *)(g + 0x4C);
     *res = 0;
     *(s32 *)(g + 0x50) = 0;

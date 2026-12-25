@@ -22,80 +22,66 @@ static inline void Vec3_set(f32 *v, f32 x, f32 y, f32 z) { v[0] = x; v[1] = y; v
 
 static inline void Vec4_set(f32 *v, f32 x, f32 y, f32 z, f32 w) { v[0] = x; v[1] = y; v[2] = z; v[3] = w; }
 
-typedef struct ColObj {
-    u32 flags;
-    void *mtx;
-    u8 pad8[4];
-    void *endMtx;
-    f32 vec[3];
-    f32 w;
-    f32 pos[3];
-    f32 radius;
-    f32 end[3];
-    u8 pad3C[4];
-} ColObj;
-typedef struct ColObjList { u8 pad0[0x34]; s32 count; u8 pad38[4]; ColObj *objs; } ColObjList;
 extern void colProjectPointSide();
-s32 colTestSet(void *list_, s32 arg1, s32 *a2) {
-    ColObjList *arg0 = (ColObjList *)list_;
+s32 colTestSet(ColSet *set, ColSet *unused, ColShape *shape) {
     s32 count = 0;
-    ColObj *p = arg0->objs;
-    s32 n = arg0->count;
+    ColShape *p = set->shapes;
+    s32 n = set->count;
     s32 i;
     u32 fl;
     if (n == 0 || (n & 0x80000000)) {
         return 0;
     }
-    if (((ColObj *)a2)->flags & 4) {
-        for (i = 0; i < arg0->count; i++, p++) {
+    if (shape->flags & 4) {
+        for (i = 0; i < set->count; i++, p++) {
             fl = p->flags;
-            if ((ColObj *)a2 != p && !(fl & 3)) {
+            if (shape != p && !(fl & 3)) {
                 if (fl & 4) {
-                    p->w = 0.0f;
-                    if (colSphereSphere((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                    p->depth = 0.0f;
+                    if (colSphereSphere(shape, p, p->pos) != 0) count++;
                 } else if (fl & 8) {
-                    if (colCapsuleSphere((u8 *)p, (u8 *)a2, p->vec) != 0) count++;
-                    p->vec[0] *= -1.0f;
-                    p->vec[1] *= -1.0f;
-                    p->vec[2] *= -1.0f;
+                    if (colCapsuleSphere(p, shape, p->pos) != 0) count++;
+                    p->pos[0] *= -1.0f;
+                    p->pos[1] *= -1.0f;
+                    p->pos[2] *= -1.0f;
                 } else if (fl & 0x10) {
-                    p->w = 0.0f;
-                    if (colSphereBox((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                    p->depth = 0.0f;
+                    if (colSphereBox(shape, p, p->pos) != 0) count++;
                 } else if (fl & 0x20) {
-                    p->w = 0.0f;
-                    if (colSphereBox2((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                    p->depth = 0.0f;
+                    if (colSphereBox2(shape, p, p->pos) != 0) count++;
                 }
             }
         }
-    } else if (((ColObj *)a2)->flags & 8) {
-        for (i = 0; i < arg0->count; i++, p++) {
+    } else if (shape->flags & 8) {
+        for (i = 0; i < set->count; i++, p++) {
             fl = p->flags;
-            if ((ColObj *)a2 != p && !(fl & 3)) {
+            if (shape != p && !(fl & 3)) {
                 if (fl & 4) {
-                    p->w = 0.0f;
-                    if (colCapsuleSphere((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                    p->depth = 0.0f;
+                    if (colCapsuleSphere(shape, p, p->pos) != 0) count++;
                 } else if (fl & 8) {
-                    p->w = 0.0f;
-                    if (colCapsuleSphere((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                    p->depth = 0.0f;
+                    if (colCapsuleSphere(shape, p, p->pos) != 0) count++;
                 } else if (fl & 0x10) {
-                    p->w = 0.0f;
-                    if (colCapsuleBox((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                    p->depth = 0.0f;
+                    if (colCapsuleBox(shape, p, p->pos) != 0) count++;
                 } else if (fl & 0x20) {
-                    p->w = 0.0f;
-                    if (colCapsuleBox2((u8 *)a2, (u8 *)p, p->vec) != 0) count++;
+                    p->depth = 0.0f;
+                    if (colCapsuleBox2(shape, p, p->pos) != 0) count++;
                 }
             }
         }
-    } else if (((ColObj *)a2)->flags & 0x10) {
-        for (i = 0; i < arg0->count; i++, p++) {
+    } else if (shape->flags & 0x10) {
+        for (i = 0; i < set->count; i++, p++) {
             fl = p->flags;
-            if ((ColObj *)a2 != p && !(fl & 3) && (fl & 4)) {
-                p->w = 0.0f;
-                if (colSphereBox((u8 *)a2, (u8 *)p, p->vec) != 0) {
+            if (shape != p && !(fl & 3) && (fl & 4)) {
+                p->depth = 0.0f;
+                if (colSphereBox(shape, p, p->pos) != 0) {
                     count++;
-                    p->vec[0] = -p->vec[0];
-                    p->vec[1] = -p->vec[1];
-                    p->vec[2] = -p->vec[2];
+                    p->pos[0] = -p->pos[0];
+                    p->pos[1] = -p->pos[1];
+                    p->pos[2] = -p->pos[2];
                 }
             }
         }
@@ -103,52 +89,52 @@ s32 colTestSet(void *list_, s32 arg1, s32 *a2) {
     return count;
 }
 
-s32 colSphereSphere(u8 *a, u8 *b, f32 *out) {
+s32 colSphereSphere(ColShape *a, ColShape *b, f32 *out) {
     f32 va[4];
     f32 vb[4];
     f32 ra, rb;
     f32 t[3], u[3];
     f32 pad[2];
-    if (*(u32 *)a & 0x800) {
-        u8 *p = *(u8 **)(a + 4);
-        va[0] = *(f32 *)(p + 0xC);
-        va[1] = *(f32 *)(p + 0x1C);
-        va[2] = *(f32 *)(p + 0x2C);
+    if (a->flags & 0x800) {
+        MtxPtr mtx = a->mtx;
+        va[0] = mtx[0][3];
+        va[1] = mtx[1][3];
+        va[2] = mtx[2][3];
     } else {
-        va[0] = *(f32 *)(a + 0x20);
-        va[1] = *(f32 *)(a + 0x24);
-        va[2] = *(f32 *)(a + 0x28);
-        PSMTXMultVec(*(void **)(a + 4), (Vec *) va, (Vec *) va);
+        va[0] = a->start[0];
+        va[1] = a->start[1];
+        va[2] = a->start[2];
+        PSMTXMultVec(a->mtx, (Vec *) va, (Vec *) va);
     }
-    if (*(u32 *)b & 0x800) {
-        u8 *p = *(u8 **)(b + 4);
-        vb[0] = *(f32 *)(p + 0xC);
-        vb[1] = *(f32 *)(p + 0x1C);
-        vb[2] = *(f32 *)(p + 0x2C);
+    if (b->flags & 0x800) {
+        MtxPtr mtx = b->mtx;
+        vb[0] = mtx[0][3];
+        vb[1] = mtx[1][3];
+        vb[2] = mtx[2][3];
     } else {
-        vb[0] = *(f32 *)(b + 0x20);
-        vb[1] = *(f32 *)(b + 0x24);
-        vb[2] = *(f32 *)(b + 0x28);
-        PSMTXMultVec(*(void **)(b + 4), (Vec *) vb, (Vec *) vb);
+        vb[0] = b->start[0];
+        vb[1] = b->start[1];
+        vb[2] = b->start[2];
+        PSMTXMultVec(b->mtx, (Vec *) vb, (Vec *) vb);
     }
-    if (!(*(u32 *)a & 0x10000)) {
-        ra = *(f32 *)(a + 0x2C);
+    if (!(a->flags & 0x10000)) {
+        ra = a->radius;
     } else {
-        f32 x = *(f32 *)(a + 0x2C);
+        f32 x = a->radius;
         t[0] = x;
         t[1] = 0.0f;
         t[2] = 0.0f;
-        mtxMultVecSR(t, *(void **)(a + 4), t, x);
+        mtxMultVecSR(t, a->mtx, t, x);
         ra = PSVECMag((Vec *) t);
     }
-    if (!(*(u32 *)b & 0x10000)) {
-        ra = ra + *(f32 *)(b + 0x2C);
+    if (!(b->flags & 0x10000)) {
+        ra = ra + b->radius;
     } else {
-        f32 x = *(f32 *)(b + 0x2C);
+        f32 x = b->radius;
         u[0] = x;
         u[1] = 0.0f;
         u[2] = 0.0f;
-        mtxMultVecSR(u, *(void **)(b + 4), u, x);
+        mtxMultVecSR(u, b->mtx, u, x);
         ra = ra + PSVECMag((Vec *) u);
     }
     out[0] = va[0] - vb[0];
@@ -160,7 +146,7 @@ s32 colSphereSphere(u8 *a, u8 *b, f32 *out) {
     return 1;
 }
 
-s32 colSphereBox(u8 *a, u8 *b, f32 *out) {
+s32 colSphereBox(ColShape *a, ColShape *b, f32 *out) {
     f32 p[4];
     f32 e[4];
     f32 c[4];
@@ -175,61 +161,61 @@ s32 colSphereBox(u8 *a, u8 *b, f32 *out) {
     s32 pad;
 
     sel = 0;
-    if (!(*(u32 *)a & 0x10000)) {
-        r29 = *(f32 *)(a + 0x2C);
+    if (!(a->flags & 0x10000)) {
+        r29 = a->radius;
     } else {
-        f32 x = *(f32 *)(a + 0x2C);
+        f32 x = a->radius;
         w[0] = x;
         w[1] = 0.0f;
         w[2] = 0.0f;
         w[3] = 0.0f;
-        mtxMultVecSR(w, *(void **)(a + 4), w, x);
+        mtxMultVecSR(w, a->mtx, w, x);
         r29 = PSVECMag((Vec *) w);
     }
-    flags = *(u32 *)b;
-    if (*(u32 *)a & 0x800) {
-        u8 *t = *(u8 **)(a + 4);
-        p[0] = *(f32 *)(t + 0xC);
-        p[1] = *(f32 *)(t + 0x1C);
-        p[2] = *(f32 *)(t + 0x2C);
+    flags = b->flags;
+    if (a->flags & 0x800) {
+        MtxPtr mtx = a->mtx;
+        p[0] = mtx[0][3];
+        p[1] = mtx[1][3];
+        p[2] = mtx[2][3];
     } else {
-        p[0] = *(f32 *)(a + 0x20);
-        p[1] = *(f32 *)(a + 0x24);
-        p[2] = *(f32 *)(a + 0x28);
-        PSMTXMultVec(*(void **)(a + 4), (Vec *) p, (Vec *) p);
+        p[0] = a->start[0];
+        p[1] = a->start[1];
+        p[2] = a->start[2];
+        PSMTXMultVec(a->mtx, (Vec *) p, (Vec *) p);
     }
-    if (*(u8 **)(b + 4) != NULL) {
-        p[0] -= *(f32 *)(*(u8 **)(b + 4) + 0xC);
-        p[1] -= *(f32 *)(*(u8 **)(b + 4) + 0x1C);
-        p[2] -= *(f32 *)(*(u8 **)(b + 4) + 0x2C);
-        PSMTXInverse(*(void **)(b + 4), (f32 (*)[4]) m);
+    if (b->mtx != NULL) {
+        p[0] -= b->mtx[0][3];
+        p[1] -= b->mtx[1][3];
+        p[2] -= b->mtx[2][3];
+        PSMTXInverse(b->mtx, (f32 (*)[4]) m);
         PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) p, (Vec *) p);
     }
-    if (*(u32 *)a & 0x400) {
-        if ((flags & 0x100000) && p[1] < *(f32 *)(b + 0x24)) return 0;
-        if ((flags & 0x200000) && p[1] > *(f32 *)(b + 0x34)) return 0;
-        if ((flags & 0x10000) && p[2] < *(f32 *)(b + 0x28)) return 0;
-        if ((flags & 0x40000) && p[2] > *(f32 *)(b + 0x38)) return 0;
-        if ((flags & 0x20000) && p[0] < *(f32 *)(b + 0x20)) return 0;
-        if ((flags & 0x80000) && p[0] > *(f32 *)(b + 0x30)) return 0;
+    if (a->flags & 0x400) {
+        if ((flags & 0x100000) && p[1] < b->start[1]) return 0;
+        if ((flags & 0x200000) && p[1] > b->end[1]) return 0;
+        if ((flags & 0x10000) && p[2] < b->start[2]) return 0;
+        if ((flags & 0x40000) && p[2] > b->end[2]) return 0;
+        if ((flags & 0x20000) && p[0] < b->start[0]) return 0;
+        if ((flags & 0x80000) && p[0] > b->end[0]) return 0;
         cnt = 3;
         goto have;
     }
     cnt = 0;
     V3_98_copy((V3_98 *)c, (V3_98 *)p);
     if (flags & 0x20000) {
-        if (p[0] <= *(f32 *)(b + 0x20) - r29) return 0;
-        if (p[0] < *(f32 *)(b + 0x20)) {
-            e[0] = *(f32 *)(b + 0x20);
-            if (*(f32 *)(b + 0x24) != *(f32 *)(b + 0x34) && *(f32 *)(b + 0x28) != *(f32 *)(b + 0x38)) sel |= 0x800000;
+        if (p[0] <= b->start[0] - r29) return 0;
+        if (p[0] < b->start[0]) {
+            e[0] = b->start[0];
+            if (b->start[1] != b->end[1] && b->start[2] != b->end[2]) sel |= 0x800000;
             goto xdone;
         }
     }
     if (flags & 0x80000) {
-        if (p[0] >= *(f32 *)(b + 0x30) + r29) return 0;
-        if (p[0] > *(f32 *)(b + 0x30)) {
-            e[0] = *(f32 *)(b + 0x30);
-            if (*(f32 *)(b + 0x24) != *(f32 *)(b + 0x34) && *(f32 *)(b + 0x28) != *(f32 *)(b + 0x38)) sel |= 0x2000000;
+        if (p[0] >= b->end[0] + r29) return 0;
+        if (p[0] > b->end[0]) {
+            e[0] = b->end[0];
+            if (b->start[1] != b->end[1] && b->start[2] != b->end[2]) sel |= 0x2000000;
             goto xdone;
         }
     }
@@ -238,18 +224,18 @@ s32 colSphereBox(u8 *a, u8 *b, f32 *out) {
     c[0] = 0.0f;
 xdone:
     if (flags & 0x100000) {
-        if (p[1] <= *(f32 *)(b + 0x24) - r29) return 0;
-        if (p[1] < *(f32 *)(b + 0x24)) {
-            e[1] = *(f32 *)(b + 0x24);
-            if (*(f32 *)(b + 0x20) != *(f32 *)(b + 0x30) && *(f32 *)(b + 0x28) != *(f32 *)(b + 0x38)) sel |= 0x4000000;
+        if (p[1] <= b->start[1] - r29) return 0;
+        if (p[1] < b->start[1]) {
+            e[1] = b->start[1];
+            if (b->start[0] != b->end[0] && b->start[2] != b->end[2]) sel |= 0x4000000;
             goto ydone;
         }
     }
     if (flags & 0x200000) {
-        if (p[1] >= *(f32 *)(b + 0x34) + r29) return 0;
-        if (p[1] > *(f32 *)(b + 0x34)) {
-            e[1] = *(f32 *)(b + 0x34);
-            if (*(f32 *)(b + 0x20) != *(f32 *)(b + 0x30) && *(f32 *)(b + 0x28) != *(f32 *)(b + 0x38)) sel |= 0x8000000;
+        if (p[1] >= b->end[1] + r29) return 0;
+        if (p[1] > b->end[1]) {
+            e[1] = b->end[1];
+            if (b->start[0] != b->end[0] && b->start[2] != b->end[2]) sel |= 0x8000000;
             goto ydone;
         }
     }
@@ -258,17 +244,17 @@ xdone:
     c[1] = 0.0f;
 ydone:
     if (flags & 0x10000) {
-        if (p[2] < *(f32 *)(b + 0x28)) {
-            e[2] = *(f32 *)(b + 0x28);
-            if (*(f32 *)(b + 0x20) != *(f32 *)(b + 0x30) && *(f32 *)(b + 0x24) != *(f32 *)(b + 0x34)) sel |= 0x400000;
+        if (p[2] < b->start[2]) {
+            e[2] = b->start[2];
+            if (b->start[0] != b->end[0] && b->start[1] != b->end[1]) sel |= 0x400000;
             goto zdone;
         }
     }
     if (flags & 0x40000) {
-        if (p[2] >= *(f32 *)(b + 0x38) + r29) return 0;
-        if (p[2] > *(f32 *)(b + 0x38)) {
-            e[2] = *(f32 *)(b + 0x38);
-            if (*(f32 *)(b + 0x20) != *(f32 *)(b + 0x30) && *(f32 *)(b + 0x24) != *(f32 *)(b + 0x34)) sel |= 0x1000000;
+        if (p[2] >= b->end[2] + r29) return 0;
+        if (p[2] > b->end[2]) {
+            e[2] = b->end[2];
+            if (b->start[0] != b->end[0] && b->start[1] != b->end[1]) sel |= 0x1000000;
             goto zdone;
         }
     }
@@ -294,9 +280,9 @@ have:
         }
         r31 = r30;
     } else {
-        V3_98_sub((V3_98 *)d, (V3_98 *)(b + 0x20), (V3_98 *)p);
-        V3_98_sub((V3_98 *)n, (V3_98 *)p, (V3_98 *)(b + 0x30));
-        if (*(f32 *)(b + 0x20) != *(f32 *)(b + 0x30) && *(f32 *)(b + 0x28) != *(f32 *)(b + 0x38)) {
+        V3_98_sub((V3_98 *)d, (V3_98 *)b->start, (V3_98 *)p);
+        V3_98_sub((V3_98 *)n, (V3_98 *)p, (V3_98 *)b->end);
+        if (b->start[0] != b->end[0] && b->start[2] != b->end[2]) {
             if (flags & 0x100000) {
                 r31 = d[1];
                 sel = 0x4000000;
@@ -309,7 +295,7 @@ have:
                 }
             }
         }
-        if (*(f32 *)(b + 0x20) != *(f32 *)(b + 0x30) && *(f32 *)(b + 0x24) != *(f32 *)(b + 0x34)) {
+        if (b->start[0] != b->end[0] && b->start[1] != b->end[1]) {
             if ((flags & 0x10000) && d[2] < r31) {
                 r31 = d[2];
                 sel = 0x400000;
@@ -319,7 +305,7 @@ have:
                 sel = 0x1000000;
             }
         }
-        if (*(f32 *)(b + 0x24) != *(f32 *)(b + 0x34) && *(f32 *)(b + 0x28) != *(f32 *)(b + 0x38)) {
+        if (b->start[1] != b->end[1] && b->start[2] != b->end[2]) {
             if ((flags & 0x20000) && d[0] < r31) {
                 r31 = d[0];
                 sel = 0x800000;
@@ -360,10 +346,10 @@ have:
         }
         }
     }
-    *(u32 *)b = *(u32 *)b & 0xF03FFFFF;
-    *(u32 *)b = *(u32 *)b | sel;
-    if (*(u8 **)(b + 4) != NULL) {
-        PSMTXMultVecSR(*(void **)(b + 4), (Vec *) p, (Vec *) out);
+    b->flags = b->flags & 0xF03FFFFF;
+    b->flags = b->flags | sel;
+    if (b->mtx != NULL) {
+        PSMTXMultVecSR(b->mtx, (Vec *) p, (Vec *) out);
     } else {
         out[0] = p[0];
         out[1] = p[1];
@@ -373,7 +359,7 @@ have:
     return 1;
 }
 
-s32 colSphereBox2(u8 *a, u8 *b, f32 *out) {
+s32 colSphereBox2(ColShape *a, ColShape *b, f32 *out) {
     f32 p[3];
     f32 m[12];
     f32 w[4];
@@ -382,72 +368,72 @@ s32 colSphereBox2(u8 *a, u8 *b, f32 *out) {
     s32 sel;
     s32 pad;
 
-    if (!(*(u32 *)a & 0x10000)) {
-        r30 = *(f32 *)(a + 0x2C);
+    if (!(a->flags & 0x10000)) {
+        r30 = a->radius;
     } else {
-        f32 x = *(f32 *)(a + 0x2C);
+        f32 x = a->radius;
         w[0] = x;
         w[1] = 0.0f;
         w[2] = 0.0f;
         w[3] = 0.0f;
-        mtxMultVecSR(w, *(void **)(a + 4), w, x);
+        mtxMultVecSR(w, a->mtx, w, x);
         r30 = PSVECMag((Vec *) w);
     }
-    flags = *(u32 *)b;
-    if (*(u32 *)a & 0x800) {
-        u8 *t = *(u8 **)(a + 4);
-        p[0] = *(f32 *)(t + 0xC);
-        p[1] = *(f32 *)(t + 0x1C);
-        p[2] = *(f32 *)(t + 0x2C);
+    flags = b->flags;
+    if (a->flags & 0x800) {
+        MtxPtr mtx = a->mtx;
+        p[0] = mtx[0][3];
+        p[1] = mtx[1][3];
+        p[2] = mtx[2][3];
     } else {
-        p[0] = *(f32 *)(a + 0x20);
-        p[1] = *(f32 *)(a + 0x24);
-        p[2] = *(f32 *)(a + 0x28);
-        PSMTXMultVec(*(void **)(a + 4), (Vec *) p, (Vec *) p);
+        p[0] = a->start[0];
+        p[1] = a->start[1];
+        p[2] = a->start[2];
+        PSMTXMultVec(a->mtx, (Vec *) p, (Vec *) p);
     }
-    if (*(u8 **)(b + 4) != NULL) {
-        p[0] -= *(f32 *)(*(u8 **)(b + 4) + 0xC);
-        p[1] -= *(f32 *)(*(u8 **)(b + 4) + 0x1C);
-        p[2] -= *(f32 *)(*(u8 **)(b + 4) + 0x2C);
-        PSMTXInverse(*(void **)(b + 4), (f32 (*)[4]) m);
+    if (b->mtx != NULL) {
+        p[0] -= b->mtx[0][3];
+        p[1] -= b->mtx[1][3];
+        p[2] -= b->mtx[2][3];
+        PSMTXInverse(b->mtx, (f32 (*)[4]) m);
         PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) p, (Vec *) p);
     }
     r31 = 3.4028235e38f;
     sel = 0;
     if (flags & 0x100000) {
         sel = 0x4000000;
-        r31 = p[1] - *(f32 *)(b + 0x24);
+        r31 = p[1] - b->start[1];
     }
     if (flags & 0x200000) {
-        f = *(f32 *)(b + 0x34) - p[1];
+        f = b->end[1] - p[1];
         if (f < r31) {
             r31 = f;
             sel = 0x8000000;
         }
     }
     if (flags & 0x10000) {
-        f = p[2] - *(f32 *)(b + 0x28);
+        f = p[2] - b->start[2];
         if (f < r31) {
             r31 = f;
             sel = 0x400000;
         }
     }
     if (flags & 0x40000) {
-        f = *(f32 *)(b + 0x38) - p[2];
+        f = b->end[2] - p[2];
         if (f < r31) {
             r31 = f;
             sel = 0x1000000;
         }
     }
     if (flags & 0x20000) {
-        f = p[0] - *(f32 *)(b + 0x20);
+        f = p[0] - b->start[0];
         if (f < r31) {
             r31 = f;
             sel = 0x800000;
         }
     }
     if (flags & 0x80000) {
-        f = *(f32 *)(b + 0x30) - p[0];
+        f = b->end[0] - p[0];
         if (f < r31) {
             r31 = f;
             sel = 0x2000000;
@@ -456,8 +442,8 @@ s32 colSphereBox2(u8 *a, u8 *b, f32 *out) {
     if (r31 >= r30) {
         return 0;
     }
-    *(u32 *)b = *(u32 *)b & 0xF03FFFFF;
-    *(u32 *)b = *(u32 *)b | sel;
+    b->flags = b->flags & 0xF03FFFFF;
+    b->flags = b->flags | sel;
     switch (sel) {
     case 0x800000:
         p[0] = 1.0f;
@@ -488,8 +474,8 @@ s32 colSphereBox2(u8 *a, u8 *b, f32 *out) {
         p[2] = -1.0f;
         break;
     }
-    if (*(u8 **)(b + 4) != NULL) {
-        PSMTXMultVecSR(*(void **)(b + 4), (Vec *) p, (Vec *) out);
+    if (b->mtx != NULL) {
+        PSMTXMultVecSR(b->mtx, (Vec *) p, (Vec *) out);
     } else {
         out[0] = p[0];
         out[1] = p[1];
@@ -499,9 +485,7 @@ s32 colSphereBox2(u8 *a, u8 *b, f32 *out) {
     return 1;
 }
 
-s32 colCapsuleSphere(u8 *a, u8 *b, f32 *out) {
-    ColObj *ca = (ColObj *)a;
-    ColObj *cb = (ColObj *)b;
+s32 colCapsuleSphere(ColShape *a, ColShape *b, f32 *out) {
     f32 pa[4];
     f32 pb[4];
     f32 e[4];
@@ -512,38 +496,38 @@ s32 colCapsuleSphere(u8 *a, u8 *b, f32 *out) {
     V3_98 *dir;
     f32 r, dot, len;
 
-    if (!(ca->flags & 0x10000)) {
-        r = ca->radius;
+    if (!(a->flags & 0x10000)) {
+        r = a->radius;
     } else {
-        Vec4_set(t, ca->radius, 0.0f, 0.0f, 0.0f);
-        mtxMultVecSR(t, ca->mtx, t);
+        Vec4_set(t, a->radius, 0.0f, 0.0f, 0.0f);
+        mtxMultVecSR(t, a->mtx, t);
         r = PSVECMag((Vec *) t);
     }
-    if (!(cb->flags & 0x10000)) {
-        r += cb->radius;
+    if (!(b->flags & 0x10000)) {
+        r += b->radius;
     } else {
-        Vec4_set(u, cb->radius, 0.0f, 0.0f, 0.0f);
-        mtxMultVecSR(u, cb->mtx, u);
+        Vec4_set(u, b->radius, 0.0f, 0.0f, 0.0f);
+        mtxMultVecSR(u, b->mtx, u);
         r += PSVECMag((Vec *) u);
     }
-    V3_98_copy((V3_98 *)pa, (V3_98 *)&ca->pos);
-    V3_98_copy((V3_98 *)d, (V3_98 *)&ca->end);
-    V3_98_transform((V3_98 *)pa, ca->mtx, (V3_98 *)pa);
-    if (ca->flags & 0x10000000) {
-        V3_98_copy((V3_98 *)&ca->end, (V3_98 *)pa);
-    } else if (ca->endMtx != NULL && !(ca->flags & 0x20000000)) {
-        V3_98_transform((V3_98 *)d, ca->endMtx, (V3_98 *)d);
+    V3_98_copy((V3_98 *)pa, (V3_98 *)&a->start);
+    V3_98_copy((V3_98 *)d, (V3_98 *)&a->end);
+    V3_98_transform((V3_98 *)pa, a->mtx, (V3_98 *)pa);
+    if (a->flags & 0x10000000) {
+        V3_98_copy((V3_98 *)&a->end, (V3_98 *)pa);
+    } else if (a->mtx2 != NULL && !(a->flags & 0x20000000)) {
+        V3_98_transform((V3_98 *)d, a->mtx2, (V3_98 *)d);
     } else {
-        V3_98_transform((V3_98 *)d, ca->mtx, (V3_98 *)d);
+        V3_98_transform((V3_98 *)d, a->mtx, (V3_98 *)d);
     }
-    if (cb->flags & 0x800) {
-        u8 *p = cb->mtx;
-        pb[0] = *(f32 *)(p + 0xC);
-        pb[1] = *(f32 *)(p + 0x1C);
-        pb[2] = *(f32 *)(p + 0x2C);
+    if (b->flags & 0x800) {
+        MtxPtr mtx = b->mtx;
+        pb[0] = mtx[0][3];
+        pb[1] = mtx[1][3];
+        pb[2] = mtx[2][3];
     } else {
-        V3_98_copy((V3_98 *)pb, (V3_98 *)&cb->pos);
-        V3_98_transform((V3_98 *)pb, cb->mtx, (V3_98 *)pb);
+        V3_98_copy((V3_98 *)pb, (V3_98 *)&b->start);
+        V3_98_transform((V3_98 *)pb, b->mtx, (V3_98 *)pb);
     }
     V3_98_sub((V3_98 *)e, (V3_98 *)pb, (V3_98 *)d);
     len = PSVECMag((Vec *) e);
@@ -578,9 +562,7 @@ s32 colCapsuleSphere(u8 *a, u8 *b, f32 *out) {
     return 1;
 }
 
-s32 colCapsuleBox(u8 *a, u8 *b, f32 *out) {
-    ColObj *ca = (ColObj *)a;
-    ColObj *cb = (ColObj *)b;
+s32 colCapsuleBox(ColShape *a, ColShape *b, f32 *out) {
     f32 P[4];
     f32 Q[4];
     f32 m[12];
@@ -590,113 +572,113 @@ s32 colCapsuleBox(u8 *a, u8 *b, f32 *out) {
     s32 miss = 0;
     f32 x, y, z;
 
-    V3_98_copy((V3_98 *)P, (V3_98 *)&ca->pos);
-    V3_98_copy((V3_98 *)Q, (V3_98 *)&ca->end);
-    V3_98_transform((V3_98 *)P, ca->mtx, (V3_98 *)P);
-    if (ca->flags & 0x10000000) {
-        V3_98_copy((V3_98 *)&ca->end, (V3_98 *)P);
-    } else if (ca->endMtx != NULL && !(ca->flags & 0x20000000)) {
-        V3_98_transform((V3_98 *)Q, ca->endMtx, (V3_98 *)Q);
+    V3_98_copy((V3_98 *)P, (V3_98 *)&a->start);
+    V3_98_copy((V3_98 *)Q, (V3_98 *)&a->end);
+    V3_98_transform((V3_98 *)P, a->mtx, (V3_98 *)P);
+    if (a->flags & 0x10000000) {
+        V3_98_copy((V3_98 *)&a->end, (V3_98 *)P);
+    } else if (a->mtx2 != NULL && !(a->flags & 0x20000000)) {
+        V3_98_transform((V3_98 *)Q, a->mtx2, (V3_98 *)Q);
     } else {
-        V3_98_transform((V3_98 *)Q, ca->mtx, (V3_98 *)Q);
+        V3_98_transform((V3_98 *)Q, a->mtx, (V3_98 *)Q);
     }
-    if (cb->mtx != NULL) {
-        P[0] -= ((f32 *)cb->mtx)[3];
-        P[1] -= ((f32 *)cb->mtx)[7];
-        P[2] -= ((f32 *)cb->mtx)[11];
-        Q[0] -= ((f32 *)cb->mtx)[3];
-        Q[1] -= ((f32 *)cb->mtx)[7];
-        Q[2] -= ((f32 *)cb->mtx)[11];
-        PSMTXInverse(cb->mtx, (f32 (*)[4]) m);
+    if (b->mtx != NULL) {
+        P[0] -= ((f32 *)b->mtx)[3];
+        P[1] -= ((f32 *)b->mtx)[7];
+        P[2] -= ((f32 *)b->mtx)[11];
+        Q[0] -= ((f32 *)b->mtx)[3];
+        Q[1] -= ((f32 *)b->mtx)[7];
+        Q[2] -= ((f32 *)b->mtx)[11];
+        PSMTXInverse(b->mtx, (f32 (*)[4]) m);
         PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) P, (Vec *) P);
         PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) Q, (Vec *) Q);
     }
-    if (ca->radius) {
-        if (P[0] <= cb->pos[0]) cnt[0]++;
-        if (Q[0] <= cb->pos[0]) cnt[0]++;
+    if (a->radius) {
+        if (P[0] <= b->start[0]) cnt[0]++;
+        if (Q[0] <= b->start[0]) cnt[0]++;
         if (cnt[0] == 2) return 0;
-        if (P[0] >= cb->end[0]) cnt[1]++;
-        if (Q[0] >= cb->end[0]) cnt[1]++;
+        if (P[0] >= b->end[0]) cnt[1]++;
+        if (Q[0] >= b->end[0]) cnt[1]++;
         if (cnt[1] == 2) return 0;
-        if (P[1] <= cb->pos[1]) cnt[2]++;
-        if (Q[1] <= cb->pos[1]) cnt[2]++;
+        if (P[1] <= b->start[1]) cnt[2]++;
+        if (Q[1] <= b->start[1]) cnt[2]++;
         if (cnt[2] == 2) return 0;
-        if (P[1] >= cb->end[1]) cnt[3]++;
-        if (Q[1] >= cb->end[1]) cnt[3]++;
+        if (P[1] >= b->end[1]) cnt[3]++;
+        if (Q[1] >= b->end[1]) cnt[3]++;
         if (cnt[3] == 2) return 0;
         /* the original tests P's x, not z, against the z planes */
-        if (P[0] <= cb->pos[2]) cnt[4]++;
-        if (Q[2] <= cb->pos[2]) cnt[4]++;
+        if (P[0] <= b->start[2]) cnt[4]++;
+        if (Q[2] <= b->start[2]) cnt[4]++;
         if (cnt[4] == 2) return 0;
-        if (P[0] >= cb->end[2]) cnt[5]++;
-        if (Q[2] >= cb->end[2]) cnt[5]++;
+        if (P[0] >= b->end[2]) cnt[5]++;
+        if (Q[2] >= b->end[2]) cnt[5]++;
         if (cnt[5] == 2) return 0;
     }
-    flags = cb->flags;
+    flags = b->flags;
     if (flags & 0x100000) {
-        x = P[0] + (Q[0] - P[0]) * ((cb->pos[1] - P[1]) / (Q[1] - P[1]));
-        z = P[2] + (Q[2] - P[2]) * ((cb->pos[1] - P[1]) / (Q[1] - P[1]));
-        if (x >= cb->pos[0] && x <= cb->end[0] && z >= cb->pos[2] && z <= cb->end[2]) {
-            if (ca->radius && cnt[2] == 0) {
+        x = P[0] + (Q[0] - P[0]) * ((b->start[1] - P[1]) / (Q[1] - P[1]));
+        z = P[2] + (Q[2] - P[2]) * ((b->start[1] - P[1]) / (Q[1] - P[1]));
+        if (x >= b->start[0] && x <= b->end[0] && z >= b->start[2] && z <= b->end[2]) {
+            if (a->radius && cnt[2] == 0) {
                 miss = 1;
             } else {
                 out[0] = x;
-                out[1] = cb->pos[1];
+                out[1] = b->start[1];
                 out[2] = z;
                 hit |= 0x4000000;
             }
         }
     }
     if (flags & 0x200000) {
-        x = P[0] + (Q[0] - P[0]) * ((cb->end[1] - P[1]) / (Q[1] - P[1]));
-        z = P[2] + (Q[2] - P[2]) * ((cb->end[1] - P[1]) / (Q[1] - P[1]));
-        if (x >= cb->pos[0] && x <= cb->end[0] && z >= cb->pos[2] && z <= cb->end[2]) {
-            if (ca->radius && cnt[3] == 0) {
+        x = P[0] + (Q[0] - P[0]) * ((b->end[1] - P[1]) / (Q[1] - P[1]));
+        z = P[2] + (Q[2] - P[2]) * ((b->end[1] - P[1]) / (Q[1] - P[1]));
+        if (x >= b->start[0] && x <= b->end[0] && z >= b->start[2] && z <= b->end[2]) {
+            if (a->radius && cnt[3] == 0) {
                 miss = 1;
             } else {
                 out[0] = x;
-                out[1] = cb->end[1];
+                out[1] = b->end[1];
                 out[2] = z;
                 hit |= 0x8000000;
             }
         }
     }
     if (flags & 0x10000) {
-        x = P[0] + (Q[0] - P[0]) * ((cb->pos[2] - P[2]) / (Q[2] - P[2]));
-        y = P[1] + (Q[1] - P[1]) * ((cb->pos[2] - P[2]) / (Q[2] - P[2]));
-        if (x >= cb->pos[0] && x <= cb->end[0] && y >= cb->pos[1] && y <= cb->end[1]) {
-            if (ca->radius && cnt[4] == 0) {
+        x = P[0] + (Q[0] - P[0]) * ((b->start[2] - P[2]) / (Q[2] - P[2]));
+        y = P[1] + (Q[1] - P[1]) * ((b->start[2] - P[2]) / (Q[2] - P[2]));
+        if (x >= b->start[0] && x <= b->end[0] && y >= b->start[1] && y <= b->end[1]) {
+            if (a->radius && cnt[4] == 0) {
                 miss = 1;
             } else {
                 out[0] = x;
                 out[1] = y;
-                out[2] = cb->pos[2];
+                out[2] = b->start[2];
                 hit |= 0x400000;
             }
         }
     }
     if (flags & 0x40000) {
-        x = P[0] + (Q[0] - P[0]) * ((cb->end[2] - P[2]) / (Q[2] - P[2]));
-        y = P[1] + (Q[1] - P[1]) * ((cb->end[2] - P[2]) / (Q[2] - P[2]));
-        if (x >= cb->pos[0] && x <= cb->end[0] && y >= cb->pos[1] && y <= cb->end[1]) {
-            if (ca->radius && cnt[5] == 0) {
+        x = P[0] + (Q[0] - P[0]) * ((b->end[2] - P[2]) / (Q[2] - P[2]));
+        y = P[1] + (Q[1] - P[1]) * ((b->end[2] - P[2]) / (Q[2] - P[2]));
+        if (x >= b->start[0] && x <= b->end[0] && y >= b->start[1] && y <= b->end[1]) {
+            if (a->radius && cnt[5] == 0) {
                 miss = 1;
             } else {
                 out[0] = x;
                 out[1] = y;
-                out[2] = cb->end[2];
+                out[2] = b->end[2];
                 hit |= 0x1000000;
             }
         }
     }
     if (flags & 0x20000) {
-        y = P[1] + (Q[1] - P[1]) * ((cb->pos[0] - P[0]) / (Q[0] - P[0]));
-        z = P[2] + (Q[2] - P[2]) * ((cb->pos[0] - P[0]) / (Q[0] - P[0]));
-        if (y >= cb->pos[1] && y <= cb->end[1] && z >= cb->pos[2] && z <= cb->end[2]) {
-            if (ca->radius && cnt[0] == 0) {
+        y = P[1] + (Q[1] - P[1]) * ((b->start[0] - P[0]) / (Q[0] - P[0]));
+        z = P[2] + (Q[2] - P[2]) * ((b->start[0] - P[0]) / (Q[0] - P[0]));
+        if (y >= b->start[1] && y <= b->end[1] && z >= b->start[2] && z <= b->end[2]) {
+            if (a->radius && cnt[0] == 0) {
                 miss = 1;
             } else {
-                out[0] = cb->pos[0];
+                out[0] = b->start[0];
                 out[1] = y;
                 out[2] = z;
                 hit |= 0x800000;
@@ -704,39 +686,37 @@ s32 colCapsuleBox(u8 *a, u8 *b, f32 *out) {
         }
     }
     if (flags & 0x80000) {
-        y = P[1] + (Q[1] - P[1]) * ((cb->end[0] - P[0]) / (Q[0] - P[0]));
-        z = P[2] + (Q[2] - P[2]) * ((cb->end[0] - P[0]) / (Q[0] - P[0]));
-        if (y >= cb->pos[1] && y <= cb->end[1] && z >= cb->pos[2] && z <= cb->end[2]) {
-            if (ca->radius && cnt[1] == 0) {
+        y = P[1] + (Q[1] - P[1]) * ((b->end[0] - P[0]) / (Q[0] - P[0]));
+        z = P[2] + (Q[2] - P[2]) * ((b->end[0] - P[0]) / (Q[0] - P[0]));
+        if (y >= b->start[1] && y <= b->end[1] && z >= b->start[2] && z <= b->end[2]) {
+            if (a->radius && cnt[1] == 0) {
                 miss = 1;
             } else {
-                out[0] = cb->end[0];
+                out[0] = b->end[0];
                 out[1] = y;
                 out[2] = z;
                 hit |= 0x2000000;
             }
         }
     }
-    if (ca->radius) {
+    if (a->radius) {
         if (hit == 0 && miss == 0) return 0;
     } else if (hit == 0) {
         return 0;
     }
-    if (cb->mtx != NULL) {
-        PSMTXMultVecSR(cb->mtx, (Vec *) out, (Vec *) out);
-        out[0] += ((f32 *)cb->mtx)[3];
-        out[1] += ((f32 *)cb->mtx)[7];
-        out[2] += ((f32 *)cb->mtx)[11];
+    if (b->mtx != NULL) {
+        PSMTXMultVecSR(b->mtx, (Vec *) out, (Vec *) out);
+        out[0] += ((f32 *)b->mtx)[3];
+        out[1] += ((f32 *)b->mtx)[7];
+        out[2] += ((f32 *)b->mtx)[11];
     }
-    cb->flags &= 0xF03FFFFF;
-    cb->flags |= hit;
+    b->flags &= 0xF03FFFFF;
+    b->flags |= hit;
     out[3] = 1.0f;
     return 1;
 }
 
-s32 colCapsuleBox2(u8 *a, u8 *b, f32 *out) {
-    ColObj *ca = (ColObj *)a;
-    ColObj *cb = (ColObj *)b;
+s32 colCapsuleBox2(ColShape *a, ColShape *b, f32 *out) {
     f32 P[4];
     f32 Q[4];
     f32 m[12];
@@ -746,127 +726,127 @@ s32 colCapsuleBox2(u8 *a, u8 *b, f32 *out) {
     s32 n;
     f32 x, y, z;
 
-    V3_98_copy((V3_98 *)P, (V3_98 *)&ca->pos);
-    V3_98_copy((V3_98 *)Q, (V3_98 *)&ca->end);
-    V3_98_transform((V3_98 *)P, ca->mtx, (V3_98 *)P);
-    if (ca->flags & 0x10000000) {
-        V3_98_copy((V3_98 *)&ca->end, (V3_98 *)P);
-    } else if (ca->endMtx != NULL && !(ca->flags & 0x20000000)) {
-        V3_98_transform((V3_98 *)Q, ca->endMtx, (V3_98 *)Q);
+    V3_98_copy((V3_98 *)P, (V3_98 *)&a->start);
+    V3_98_copy((V3_98 *)Q, (V3_98 *)&a->end);
+    V3_98_transform((V3_98 *)P, a->mtx, (V3_98 *)P);
+    if (a->flags & 0x10000000) {
+        V3_98_copy((V3_98 *)&a->end, (V3_98 *)P);
+    } else if (a->mtx2 != NULL && !(a->flags & 0x20000000)) {
+        V3_98_transform((V3_98 *)Q, a->mtx2, (V3_98 *)Q);
     } else {
-        V3_98_transform((V3_98 *)Q, ca->mtx, (V3_98 *)Q);
+        V3_98_transform((V3_98 *)Q, a->mtx, (V3_98 *)Q);
     }
-    if (cb->mtx != NULL) {
-        P[0] -= ((f32 *)cb->mtx)[3];
-        P[1] -= ((f32 *)cb->mtx)[7];
-        P[2] -= ((f32 *)cb->mtx)[11];
-        Q[0] -= ((f32 *)cb->mtx)[3];
-        Q[1] -= ((f32 *)cb->mtx)[7];
-        Q[2] -= ((f32 *)cb->mtx)[11];
-        PSMTXInverse(cb->mtx, (f32 (*)[4]) m);
+    if (b->mtx != NULL) {
+        P[0] -= ((f32 *)b->mtx)[3];
+        P[1] -= ((f32 *)b->mtx)[7];
+        P[2] -= ((f32 *)b->mtx)[11];
+        Q[0] -= ((f32 *)b->mtx)[3];
+        Q[1] -= ((f32 *)b->mtx)[7];
+        Q[2] -= ((f32 *)b->mtx)[11];
+        PSMTXInverse(b->mtx, (f32 (*)[4]) m);
         PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) P, (Vec *) P);
         PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) Q, (Vec *) Q);
     }
-    flags = cb->flags;
+    flags = b->flags;
     if (flags & 0x100000) {
-        if (ca->radius) {
+        if (a->radius) {
             n = 0;
-            if (P[1] >= cb->pos[1]) n = 1;
-            if (Q[1] >= cb->pos[1]) n++;
+            if (P[1] >= b->start[1]) n = 1;
+            if (Q[1] >= b->start[1]) n++;
             if (n == 0) {
                 miss = 1;
                 goto face2;
             }
             if (n == 2) goto face2;
         }
-        x = P[0] + (Q[0] - P[0]) * ((cb->pos[1] - P[1]) / (Q[1] - P[1]));
-        z = P[2] + (Q[2] - P[2]) * ((cb->pos[1] - P[1]) / (Q[1] - P[1]));
-        if (x >= cb->pos[0] && x <= cb->end[0] && z >= cb->pos[2] && z <= cb->end[2]) {
+        x = P[0] + (Q[0] - P[0]) * ((b->start[1] - P[1]) / (Q[1] - P[1]));
+        z = P[2] + (Q[2] - P[2]) * ((b->start[1] - P[1]) / (Q[1] - P[1]));
+        if (x >= b->start[0] && x <= b->end[0] && z >= b->start[2] && z <= b->end[2]) {
             out[0] = x;
-            out[1] = cb->pos[1];
+            out[1] = b->start[1];
             out[2] = z;
             hit |= 0x4000000;
         }
     }
 face2:
     if (flags & 0x200000) {
-        if (ca->radius) {
+        if (a->radius) {
             n = 0;
-            if (P[1] <= cb->end[1]) n = 1;
-            if (Q[1] <= cb->end[1]) n++;
+            if (P[1] <= b->end[1]) n = 1;
+            if (Q[1] <= b->end[1]) n++;
             if (n == 0) {
                 miss = 1;
                 goto face3;
             }
             if (n == 2) goto face3;
         }
-        x = P[0] + (Q[0] - P[0]) * ((cb->end[1] - P[1]) / (Q[1] - P[1]));
-        z = P[2] + (Q[2] - P[2]) * ((cb->end[1] - P[1]) / (Q[1] - P[1]));
-        if (x >= cb->pos[0] && x <= cb->end[0] && z >= cb->pos[2] && z <= cb->end[2]) {
+        x = P[0] + (Q[0] - P[0]) * ((b->end[1] - P[1]) / (Q[1] - P[1]));
+        z = P[2] + (Q[2] - P[2]) * ((b->end[1] - P[1]) / (Q[1] - P[1]));
+        if (x >= b->start[0] && x <= b->end[0] && z >= b->start[2] && z <= b->end[2]) {
             out[0] = x;
-            out[1] = cb->end[1];
+            out[1] = b->end[1];
             out[2] = z;
             hit |= 0x8000000;
         }
     }
 face3:
     if (flags & 0x10000) {
-        if (ca->radius) {
+        if (a->radius) {
             n = 0;
-            if (P[2] >= cb->pos[2]) n = 1;
-            if (Q[2] >= cb->pos[2]) n++;
+            if (P[2] >= b->start[2]) n = 1;
+            if (Q[2] >= b->start[2]) n++;
             if (n == 0) {
                 miss = 1;
                 goto face4;
             }
             if (n == 2) goto face4;
         }
-        x = P[0] + (Q[0] - P[0]) * ((cb->pos[2] - P[2]) / (Q[2] - P[2]));
-        y = P[1] + (Q[1] - P[1]) * ((cb->pos[2] - P[2]) / (Q[2] - P[2]));
-        if (x >= cb->pos[0] && x <= cb->end[0] && y >= cb->pos[1] && y <= cb->end[1]) {
+        x = P[0] + (Q[0] - P[0]) * ((b->start[2] - P[2]) / (Q[2] - P[2]));
+        y = P[1] + (Q[1] - P[1]) * ((b->start[2] - P[2]) / (Q[2] - P[2]));
+        if (x >= b->start[0] && x <= b->end[0] && y >= b->start[1] && y <= b->end[1]) {
             out[0] = x;
             out[1] = y;
-            out[2] = cb->pos[2];
+            out[2] = b->start[2];
             hit |= 0x400000;
         }
     }
 face4:
     if (flags & 0x40000) {
-        if (ca->radius) {
+        if (a->radius) {
             n = 0;
-            if (P[2] <= cb->end[2]) n = 1;
-            if (Q[2] <= cb->end[2]) n++;
+            if (P[2] <= b->end[2]) n = 1;
+            if (Q[2] <= b->end[2]) n++;
             if (n == 0) {
                 miss = 1;
                 goto face5;
             }
             if (n == 2) goto face5;
         }
-        x = P[0] + (Q[0] - P[0]) * ((cb->end[2] - P[2]) / (Q[2] - P[2]));
-        y = P[1] + (Q[1] - P[1]) * ((cb->end[2] - P[2]) / (Q[2] - P[2]));
-        if (x >= cb->pos[0] && x <= cb->end[0] && y >= cb->pos[1] && y <= cb->end[1]) {
+        x = P[0] + (Q[0] - P[0]) * ((b->end[2] - P[2]) / (Q[2] - P[2]));
+        y = P[1] + (Q[1] - P[1]) * ((b->end[2] - P[2]) / (Q[2] - P[2]));
+        if (x >= b->start[0] && x <= b->end[0] && y >= b->start[1] && y <= b->end[1]) {
             out[0] = x;
             out[1] = y;
-            out[2] = cb->end[2];
+            out[2] = b->end[2];
             hit |= 0x1000000;
         }
     }
 face5:
     if (flags & 0x20000) {
-        if (ca->radius) {
+        if (a->radius) {
             n = 0;
-            if (P[0] >= cb->pos[0]) n = 1;
-            if (Q[0] >= cb->pos[0]) n++;
+            if (P[0] >= b->start[0]) n = 1;
+            if (Q[0] >= b->start[0]) n++;
             if (n == 0) {
                 miss = 1;
                 goto face6;
             }
             if (n == 2) goto face6;
         }
-        y = P[1] + (Q[1] - P[1]) * ((cb->pos[0] - P[0]) / (Q[0] - P[0]));
-        z = P[2] + (Q[2] - P[2]) * ((cb->pos[0] - P[0]) / (Q[0] - P[0]));
-        if (y >= cb->pos[1] && y <= cb->end[1] && z >= cb->pos[2] && z <= cb->end[2]) {
-            out[0] = cb->pos[0];
+        y = P[1] + (Q[1] - P[1]) * ((b->start[0] - P[0]) / (Q[0] - P[0]));
+        z = P[2] + (Q[2] - P[2]) * ((b->start[0] - P[0]) / (Q[0] - P[0]));
+        if (y >= b->start[1] && y <= b->end[1] && z >= b->start[2] && z <= b->end[2]) {
+            out[0] = b->start[0];
             out[1] = y;
             out[2] = z;
             hit |= 0x800000;
@@ -874,59 +854,57 @@ face5:
     }
 face6:
     if (flags & 0x80000) {
-        if (ca->radius) {
+        if (a->radius) {
             n = 0;
-            if (P[0] <= cb->end[0]) n = 1;
-            if (Q[0] <= cb->end[0]) n++;
+            if (P[0] <= b->end[0]) n = 1;
+            if (Q[0] <= b->end[0]) n++;
             if (n == 0) {
                 miss = 1;
                 goto done;
             }
             if (n == 2) goto done;
         }
-        y = P[1] + (Q[1] - P[1]) * ((cb->end[0] - P[0]) / (Q[0] - P[0]));
-        z = P[2] + (Q[2] - P[2]) * ((cb->end[0] - P[0]) / (Q[0] - P[0]));
-        if (y >= cb->pos[1] && y <= cb->end[1] && z >= cb->pos[2] && z <= cb->end[2]) {
-            out[0] = cb->end[0];
+        y = P[1] + (Q[1] - P[1]) * ((b->end[0] - P[0]) / (Q[0] - P[0]));
+        z = P[2] + (Q[2] - P[2]) * ((b->end[0] - P[0]) / (Q[0] - P[0]));
+        if (y >= b->start[1] && y <= b->end[1] && z >= b->start[2] && z <= b->end[2]) {
+            out[0] = b->end[0];
             out[1] = y;
             out[2] = z;
             hit |= 0x2000000;
         }
     }
 done:
-    if (ca->radius && hit == 0 && miss == 0) {
+    if (a->radius && hit == 0 && miss == 0) {
         return 0;
     }
-    if (cb->mtx != NULL) {
-        PSMTXMultVecSR(cb->mtx, (Vec *) out, (Vec *) out);
-        out[0] += ((f32 *)cb->mtx)[3];
-        out[1] += ((f32 *)cb->mtx)[7];
-        out[2] += ((f32 *)cb->mtx)[11];
+    if (b->mtx != NULL) {
+        PSMTXMultVecSR(b->mtx, (Vec *) out, (Vec *) out);
+        out[0] += ((f32 *)b->mtx)[3];
+        out[1] += ((f32 *)b->mtx)[7];
+        out[2] += ((f32 *)b->mtx)[11];
     }
-    cb->flags &= 0xF03FFFFF;
-    cb->flags |= hit;
+    b->flags &= 0xF03FFFFF;
+    b->flags |= hit;
     out[3] = 1.0f;
     return 1;
 }
 
-void colProjectPointSide(void *arg0, f32 *arg1, f32 *arg2) {
-    ColObj *obj = arg0;
-
+void colProjectPointSide(ColShape *obj, f32 *arg1, f32 *arg2) {
     switch (obj->flags) {
     case 0x800000:
-        Vec3_set(arg2, obj->pos[0], arg1[1], arg1[2]);
+        Vec3_set(arg2, obj->start[0], arg1[1], arg1[2]);
         break;
     case 0x2000000:
         Vec3_set(arg2, obj->end[0], arg1[1], arg1[2]);
         break;
     case 0x4000000:
-        Vec3_set(arg2, arg1[0], obj->pos[1], arg1[2]);
+        Vec3_set(arg2, arg1[0], obj->start[1], arg1[2]);
         break;
     case 0x8000000:
         Vec3_set(arg2, arg1[0], obj->end[1], arg1[2]);
         break;
     case 0x400000:
-        Vec3_set(arg2, arg1[0], arg1[1], obj->pos[2]);
+        Vec3_set(arg2, arg1[0], arg1[1], obj->start[2]);
         break;
     case 0x1000000:
         Vec3_set(arg2, arg1[0], arg1[1], obj->end[2]);
@@ -937,7 +915,7 @@ void colProjectPointSide(void *arg0, f32 *arg1, f32 *arg2) {
     }
 }
 
-void fn_8001A3A4(void *unused0, s32 unused1, void *unused2) {
+void fn_8001A3A4(ColShape *unused0, f32 *unused1, void *unused2) {
     M2C_UNK colProjectPointSide();
     colProjectPointSide();
 }

@@ -25,7 +25,7 @@ typedef struct PadInput {
 
 /* Work shared by the whole game: frame counters, the current message, scratch space. */
 typedef struct SysWork {
-    u8 padStatus[0x30]; /* also the base of raw offsets where &sysWork gives other registers */
+    u8 identityMtx[0x30]; /* a Mtx, set by sysClearState; bytes, as the base of raw offsets where &sysWork gives other registers */
     s32 unk30;
     u32 frame;
     s32 unk38;

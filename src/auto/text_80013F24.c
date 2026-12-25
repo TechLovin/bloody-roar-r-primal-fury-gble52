@@ -1083,14 +1083,14 @@ s32 motRelocate(u8 *arg0) {
     return 0;
 }
 
-void colListInit(Node24 *p, int n) {
+void colListInit(ColList *list, int n) {
     int i;
-    for (i = 0; i < n; i++, p++) {
-        p->a = 1;
-        p->b = p;
-        p->c = p;
-        p->d = 0;
-        p->e = 0;
-        p->f = 0;
+    for (i = 0; i < n; i++, list++) {
+        list->end = (ColSet *)1;
+        list->last = (ColSet *)list;
+        list->first = (ColSet *)list;
+        list->hits = NULL;
+        list->hitCount = 0;
+        list->count = 0;
     }
 }

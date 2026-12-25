@@ -11,10 +11,46 @@
 #include "dolphin/mtx.h"
 
 struct BoneSlot;
-struct G16800B3848;
 
+/* A sphere, capsule or box that hangs on a joint and is tested against others. */
+typedef struct ColShape {
+    u32 flags; /* 1 off, 2 no matrix, 4 sphere, 8 capsule, 0x10 and 0x20 box, 0x800 centred on the joint */
+    MtxPtr mtx;
+    s32 id; /* the joint's number */
+    MtxPtr mtx2; /* second joint of a capsule; its number in the shapes of an attack */
+    f32 pos[3]; /* result of a test: direction, or point on the ground; offset from the joint in the shapes of an attack */
+    f32 depth; /* how far the hit goes in, 0 without a hit */
+    f32 start[3]; /* centre, first end or smallest corner; last position of an attack */
+    f32 radius;
+    f32 end[3];
+    f32 blend; /* attacks between two joints: weight of the first */
+} ColShape; /* 0x40 */
+
+/* Shapes that are tested together, in a list of btlHitWork. */
+typedef struct ColSet {
+    struct ColSet *self;
+    struct ColSet *prev;
+    struct ColSet *next;
+    struct ColSet *nextHit;
+    f32 unk10[4];
+    s32 unk20;
+    s32 unk24;
+    s32 unk28;
+    u32 unk2C; /* 0x40000000: also tested against itself */
+    s32 flags; /* what it is; a test names the kinds it wants and the ones it skips */
+    s32 count;
+    s32 unk38;
+    ColShape *shapes;
+} ColSet; /* 0x40 */
+
+/* A list of sets and the sets hit by the last test. */
 typedef struct ColList {
-    u8 pad0[0x18];
+    ColSet *end; /* 1 */
+    ColSet *last;
+    ColSet *first;
+    ColSet *hits;
+    s32 hitCount;
+    s32 count;
 } ColList;
 
 extern ColList btlHitWork[8];
@@ -63,7 +99,7 @@ typedef struct Model {
     /* 0x0CC */ Mtx poseMtx; /* the pose of the root joint */
     /* 0x0FC */ MtxPtr parentMtx;
     /* 0x100 */ struct BoneSlot *bones; /* what swings each joint, see text_800B3848.h */
-    /* 0x104 */ struct G16800B3848 *boneHits[2];
+    /* 0x104 */ ColSet *boneHits[2];
     /* 0x10C */ s32 shadowDObj; /* the joint whose DObj is drawn only in the shadow */
     /* 0x110 */ HSD_Shadow *shadows[2];
     /* 0x118 */ s32 shadowIntensities[2]; /* -1: from the light's color */

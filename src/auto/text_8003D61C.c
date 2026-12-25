@@ -117,18 +117,18 @@ void chrFree(Chr *obj) {
             heapFree((Blk **) mainHeap, (Blk *) obj->forms[i].motion);
         }
         if (obj->forms[i].hitSetA != 0) {
-            colSetFree((G16 *) obj->forms[i].hitSetA, (O16 *) &btlHitWork[2]);
+            colSetFree(obj->forms[i].hitSetA, &btlHitWork[2]);
         }
         if (obj->forms[i].hitSetB != 0) {
-            colSetFree((G16 *) obj->forms[i].hitSetB, (O16 *) &btlHitWork[2]);
+            colSetFree(obj->forms[i].hitSetB, &btlHitWork[2]);
         }
         if (obj->forms[i].bodySet != 0) {
-            colSetFree((G16 *) obj->forms[i].bodySet, (O16 *) &btlHitWork[0]);
+            colSetFree(obj->forms[i].bodySet, &btlHitWork[0]);
         }
     }
     fn_80034204(obj);
     if (obj->hitSetA != NULL) {
-        colSetFree((G16 *) obj->hitSetA, (O16 *) &btlHitWork[2]);
+        colSetFree(obj->hitSetA, &btlHitWork[2]);
     }
     if ((D8A4_Sub *) obj->player != 0) {
         ((D8A4_Sub *) obj->player)->unk28 = 0;

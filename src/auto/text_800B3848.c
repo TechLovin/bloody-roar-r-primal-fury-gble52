@@ -38,15 +38,6 @@ static inline f32 fabs_bits(f32 v) {
 }
 
 typedef struct Vec4F { f32 x, y, z, w; } Vec4F;
-typedef struct HitEnt {
-    u32 type;
-    MtxPtr mtx;
-    s32 bone;
-    MtxPtr mtx2;
-    Vec4F f10;
-    Vec4F f20;
-    Vec4F f30;
-} HitEnt;
 
 static inline void Vec4Set(Vec4F *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
@@ -1901,7 +1892,7 @@ static inline void dirToAngle(f32 *out, f32 *in) {
 void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     extern f32 lbl_802012B4;
     s16 *p;
-    char *q;
+    ColList *q;
     char *m;
     s32 i;
     s32 found;
@@ -1918,16 +1909,16 @@ void bonePushOut(char *arg0, char *arg1, s32 arg2, f32 *arg3) {
     if (*(u32 *)(arg0 + 0x104) != 0 && (*(u32 *)(arg1 + 4) & 0x40000000)) {
         flags = boneChr->actionFlags;
         if ((flags & 0x30000) == 0 || (flags & 0x08000000)) {
-            q = (char *)&btlHitWork[7];
+            q = &btlHitWork[7];
             p = (s16 *)(arg1 + 6);
             found = 0;
             for (i = 3; i < 8; i++, p++) {
                 if (p[0x2E] < 0) {
                     break;
                 }
-                if (colTestShape(*(char **)(arg0 + 0x104), p[0x2E], 0x4000, 0, (LstHead *)q) != 0) {
+                if (colTestShape(*(ColSet **)(arg0 + 0x104), p[0x2E], 0x4000, 0, q) != 0) {
                     f32 *g;
-                    colSumPush((LstHead *)q);
+                    colSumPush(q);
                     g = &sysWork.unkF60[0];
                     m = (char *)&sysWork + 0xC60;
                     w[0] = g[0] * lbl_80201200;
@@ -2731,14 +2722,14 @@ void boneUpdate(Model *model, Chr *arg1) {
     }
 }
 
-s32 boneCreateShapes(Model *model, G16800B3848 **out, SrcEnt *src, u32 flags) {
+s32 boneCreateShapes(Model *model, ColSet **out, SrcEnt *src, u32 flags) {
     BoneSlot *slots = model->bones;
     s32 i;
     ModelJoint *ents = model->joints;
     BoneSlot *slot;
     s32 count;
-    HitEnt *hits;
-    G16800B3848 *set;
+    ColShape *hits;
+    ColSet *set;
     s32 j;
     MtxPtr mtx;
 
@@ -2755,13 +2746,13 @@ s32 boneCreateShapes(Model *model, G16800B3848 **out, SrcEnt *src, u32 flags) {
             count++;
         }
         if (count != 0) {
-            set = (G16800B3848 *) (colSetCreate(count, (O16 *)&btlHitWork[7]));
+            set = colSetCreate(count, &btlHitWork[7]);
             if (flags & 0x10000) {
                 set->unk2C |= 0x40000000;
             }
-            set->unk30 |= flags & 0xFFFF;
+            set->flags |= flags & 0xFFFF;
             *out = set;
-            hits = (HitEnt *)set->ents;
+            hits = set->shapes;
             for (i = 0; i < count; i++) {
                 slot = &slots[src->a];
                 if (src->flags & 0x10000) {
@@ -2780,68 +2771,68 @@ s32 boneCreateShapes(Model *model, G16800B3848 **out, SrcEnt *src, u32 flags) {
                 if (j == 8) {
                     *(u32 *)1 = 0;
                 }
-                hits[i].bone = src->a;
+                hits[i].id = src->a;
                 mtx = jobjGetMtx(ents[src->a].jobj);
                 hits[i].mtx = mtx;
                 switch (src->flags & 0xFF) {
                 default:
-                    hits[i].type = 0x10008;
-                    Vec4Set(&hits[i].f20, 0.0f, 0.0f, 0.0f, 0.01 * src->c);
+                    hits[i].flags = 0x10008;
+                    Vec4Set((Vec4F *) hits[i].start, 0.0f, 0.0f, 0.0f, 0.01 * src->c);
                     if (src->flags & 0x200) {
-                        hits[i].type |= 0x10000000;
-                        mtxGetTrans(mtx, &hits[i].f30);
-                        hits[i].f30.w = 1.0f;
+                        hits[i].flags |= 0x10000000;
+                        mtxGetTrans(mtx, (Vec4F *) hits[i].end);
+                        hits[i].blend = 1.0f;
                     } else if (src->flags & 0x100) {
                         hits[i].mtx2 = jobjGetMtx(ents[src->b].jobj);
-                        Vec4Set(&hits[i].f30, 0.0f, 0.0f, 0.0f, 1.0f);
+                        Vec4Set((Vec4F *) hits[i].end, 0.0f, 0.0f, 0.0f, 1.0f);
                     } else {
                         hits[i].mtx2 = hits[i].mtx;
-                        Vec4Set(&hits[i].f30, 0.1 * slot->f6C[3], 0.0f, 0.0f, 1.0f);
-                        hits[i].f30.w = 1.0f;
+                        Vec4Set((Vec4F *) hits[i].end, 0.1 * slot->f6C[3], 0.0f, 0.0f, 1.0f);
+                        hits[i].blend = 1.0f;
                     }
                     break;
                 case 1:
-                    hits[i].type = 0x10008;
-                    Vec4Set(&hits[i].f20, 0.1 * slot->f6C[3], 0.0f, 0.0f, 0.01 * src->c);
+                    hits[i].flags = 0x10008;
+                    Vec4Set((Vec4F *) hits[i].start, 0.1 * slot->f6C[3], 0.0f, 0.0f, 0.01 * src->c);
                     if (src->flags & 0x200) {
-                        hits[i].type |= 0x10000000;
-                        mtxGetTrans(mtx, &hits[i].f30);
-                        hits[i].f30.w = 1.0f;
+                        hits[i].flags |= 0x10000000;
+                        mtxGetTrans(mtx, (Vec4F *) hits[i].end);
+                        hits[i].blend = 1.0f;
                     } else if (src->flags & 0x100) {
                         hits[i].mtx2 = jobjGetMtx(ents[src->b].jobj);
-                        Vec4Set(&hits[i].f30, 0.1 * slots[src->b].f6C[3], 0.0f, 0.0f, 1.0f);
-                        hits[i].f30.w = 1.0f;
+                        Vec4Set((Vec4F *) hits[i].end, 0.1 * slots[src->b].f6C[3], 0.0f, 0.0f, 1.0f);
+                        hits[i].blend = 1.0f;
                     } else {
                         hits[i].mtx2 = hits[i].mtx;
-                        Vec4Set(&hits[i].f30, 0.0f, 0.0f, 0.0f, 1.0f);
+                        Vec4Set((Vec4F *) hits[i].end, 0.0f, 0.0f, 0.0f, 1.0f);
                     }
                     break;
                 case 0x10:
-                    hits[i].type = 0x10004;
-                    Vec4Set(&hits[i].f20, 0.0f, 0.0f, 0.0f, 0.01 * src->c);
+                    hits[i].flags = 0x10004;
+                    Vec4Set((Vec4F *) hits[i].start, 0.0f, 0.0f, 0.0f, 0.01 * src->c);
                     break;
                 case 0x11:
-                    hits[i].type = 0x10004;
-                    Vec4Set(&hits[i].f20, 0.1 * slot->f6C[3], 0.0f, 0.0f, 0.01 * src->c);
+                    hits[i].flags = 0x10004;
+                    Vec4Set((Vec4F *) hits[i].start, 0.1 * slot->f6C[3], 0.0f, 0.0f, 0.01 * src->c);
                     break;
                 case 0x12: {
                     Vec4F *v = (Vec4F *)(src + 1);
-                    hits[i].type = 0x10004;
-                    Vec4Set(&hits[i].f20, 0.1 * v->x, 0.1 * v->y, 0.1 * v->z, 0.01 * src->c);
+                    hits[i].flags = 0x10004;
+                    Vec4Set((Vec4F *) hits[i].start, 0.1 * v->x, 0.1 * v->y, 0.1 * v->z, 0.01 * src->c);
                     src++;
                     break;
                 }
                 case 0x21:
-                    hits[i].type = 0x3F0010;
-                    Vec4Set(&hits[i].f20, -(0.01 * src->c), -(0.01 * src->c), -(0.01 * src->c), 0.0f);
-                    Vec4Set(&hits[i].f30, 0.01 * src->c, 0.01 * src->c, 0.01 * src->c, 0.0f);
+                    hits[i].flags = 0x3F0010;
+                    Vec4Set((Vec4F *) hits[i].start, -(0.01 * src->c), -(0.01 * src->c), -(0.01 * src->c), 0.0f);
+                    Vec4Set((Vec4F *) hits[i].end, 0.01 * src->c, 0.01 * src->c, 0.01 * src->c, 0.0f);
                     break;
                 case 0x22: {
                     Vec4F *v = (Vec4F *)(src + 1);
-                    hits[i].type = 0x3F0010;
+                    hits[i].flags = 0x3F0010;
                     src += 2;
-                    Vec4Set(&hits[i].f20, 0.1 * v[0].x, 0.1 * v[0].y, 0.1 * v[0].z, 0.1 * v[0].w);
-                    Vec4Set(&hits[i].f30, 0.1 * v[1].x, 0.1 * v[1].y, 0.1 * v[1].z, 0.1 * v[1].w);
+                    Vec4Set((Vec4F *) hits[i].start, 0.1 * v[0].x, 0.1 * v[0].y, 0.1 * v[0].z, 0.1 * v[0].w);
+                    Vec4Set((Vec4F *) hits[i].end, 0.1 * v[1].x, 0.1 * v[1].y, 0.1 * v[1].z, 0.1 * v[1].w);
                     break;
                 }
                 }
@@ -2869,11 +2860,11 @@ void boneAlloc(Model *model) {
 void boneFree(Model *model) {
     if (model->bones != NULL) {
         if (model->boneHits[0] != NULL) {
-            colSetFree((G16 *) model->boneHits[0], (O16 *) &btlHitWork[7]);
+            colSetFree(model->boneHits[0], &btlHitWork[7]);
             model->boneHits[0] = NULL;
         }
         if (model->boneHits[1] != NULL) {
-            colSetFree((G16 *) model->boneHits[1], (O16 *) &btlHitWork[7]);
+            colSetFree(model->boneHits[1], &btlHitWork[7]);
             model->boneHits[1] = NULL;
         }
         heapFree((Blk **) mainHeap, (Blk *) model->bones);

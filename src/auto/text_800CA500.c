@@ -3321,26 +3321,12 @@ u32 *fxOpPart(D4Obj *obj, s32 *ctx, u32 *p) {
 }
 
 /* 0x20-byte hit entry attached to a slot */
-typedef struct D8Hit {
-    u32 flags;
-    f32 (*mtx)[4];
-    u32 unk8;
-    u32 unkC;
-    D4Vec unk10; f32 pad1C;
-    D4Vec unk20; f32 unk2C;
-} D8Hit;
 
-typedef struct D8HitSlot { s32 used; D4Model *model; D4Model *src; D8Hit *hit; } D8HitSlot;
+typedef struct D8HitSlot { s32 used; D4Model *model; D4Model *src; ColShape *hit; } D8HitSlot;
 typedef struct D8HitObj { u8 pad0[0x34]; D8HitSlot *slots[8]; s32 count; } D8HitObj;
 
-typedef struct D8Face {
-    u32 flags; u8 pad4[0x1C];
-    D4Vec max; f32 pad2C;
-    D4Vec min; f32 pad3C;
-} D8Face;
-typedef struct D8FaceList { u8 pad0[0x34]; s32 count; u8 pad38[4]; D8Face *faces; } D8FaceList;
 
-static inline D8Hit *d8_hit_alloc(s32 **head) {
+static inline ColShape *d8_hit_alloc(s32 **head) {
     s32 *n = *head;
     if (n == NULL) {
         n = NULL;
@@ -3348,19 +3334,19 @@ static inline D8Hit *d8_hit_alloc(s32 **head) {
         *head = (s32 *)*n;
         n++;
     }
-    return (D8Hit *)n;
+    return (ColShape *)n;
 }
 
-static inline void d8_hit_clear(D8Hit *hit) {
-    hit->unk8 = 0;
+static inline void d8_hit_clear(ColShape *hit) {
+    hit->id = 0;
     hit->mtx = NULL;
-    hit->unkC = 0;
-    hit->unk10.x = 0.0f;
-    hit->unk10.y = 0.0f;
-    hit->unk10.z = 0.0f;
+    hit->mtx2 = 0;
+    hit->pos[0] = 0.0f;
+    hit->pos[1] = 0.0f;
+    hit->pos[2] = 0.0f;
 }
 
-static inline void d8_hit_set(D8Hit *hit, f32 (*mtx)[4], s32 size) {
+static inline void d8_hit_set(ColShape *hit, f32 (*mtx)[4], s32 size) {
     hit->flags = 4;
     if (0.0f == (f32)size) {
         hit->flags |= 0x400;
@@ -3369,10 +3355,10 @@ static inline void d8_hit_set(D8Hit *hit, f32 (*mtx)[4], s32 size) {
     if (mtx != NULL) {
         hit->mtx = mtx;
     }
-    hit->unk20.x = 0.0f;
-    hit->unk20.y = 0.0f;
-    hit->unk20.z = 0.0f;
-    hit->unk2C = (f32)size;
+    hit->start[0] = 0.0f;
+    hit->start[1] = 0.0f;
+    hit->start[2] = 0.0f;
+    hit->radius = (f32)size;
 }
 
 /* same tests as PLAYER_IS_INVINCIBLE in text_800315DC.c */
@@ -4563,7 +4549,6 @@ u32 *fxOpParticle(u8 *arg0, u8 *ctx, u32 *p) {
 }
 
 u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
-    extern void *colTestShapeList(s32 *arg0, s32 arg1, s32 arg2, LstHead *arg3); /* used differently here than in its header */
     extern f32 colFindDeepest();
     D8HitObj *obj = (D8HitObj *)arg0;
     s32 *a;
@@ -4572,7 +4557,7 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
     s32 n;
     u32 *r;
     u32 flags;
-    D8Hit *hit;
+    ColShape *hit;
     D4Vec *v;
     D4Vec *w;
 
@@ -4613,18 +4598,18 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
         if ((hit = obj->slots[*b]->hit) == NULL) {
             return r + 5;
         }
-        if (colTestShapeList((s32 *)hit, r[1], r[2], (LstHead *)(&btlHitWork[r[3]])) != NULL) {
-            f32 dist = colFindDeepest((LstHead *)(&btlHitWork[r[3]]));
-            u8 *o = *(u8 **)((u8 *)&sysWork + 0x864);
+        if (colTestShapeList(hit, r[1], r[2], &btlHitWork[r[3]]) != NULL) {
+            f32 dist = colFindDeepest(&btlHitWork[r[3]]);
+            ColShape *o = *(ColShape **)((u8 *)&sysWork + 0x864);
             D4Vec dir;
             D4Vec pos;
             flags = r[4];
-            if (flags != 0 && !(*(u32 *)o & flags)) {
+            if (flags != 0 && !(o->flags & flags)) {
                 return r + 5;
             }
             v = &dir;
             w = &pos;
-            d4_vec_normalize((D4Vec *)(o + 0x10), (D4Vec *)a);
+            d4_vec_normalize((D4Vec *)o->pos, (D4Vec *)a);
             d4_vec_mul((D4Vec *)a, v, dist);
             d4_mtx_get_pos(hit->mtx, w);
             d4_vec_add(w, v, (D4Vec *)((u8 *)&sysWork + 0xF60));
@@ -4646,7 +4631,7 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
         Chr *def;
         u32 invincible;
         u32 guard;
-        D8Face *face;
+        ColShape *face;
         s32 i;
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
         arg2 = fxGetOperand((s32 *)arg1, &c, arg2);
@@ -4659,14 +4644,14 @@ u32 *fxOpHit(u8 *arg0, u8 *arg1, u32 *arg2) {
             return arg2;
         }
         *(s32 *)(arg1 + 0x58) = 0;
-        for (i = 0; i < ((D8FaceList *) def->hitSetA)->count; i++) {
-            face = &((D8FaceList *) def->hitSetA)->faces[i];
-            if (!(face->flags & 3) && colTestSet((u8 *) atk->hitSetB, (s32)(D8FaceList *) def->hitSetA, (s32 *)face)) {
+        for (i = 0; i < def->hitSetA->count; i++) {
+            face = &def->hitSetA->shapes[i];
+            if (!(face->flags & 3) && colTestSet(atk->hitSetB, def->hitSetA, face)) {
                 D4Vec mid;
                 D4Vec pos;
                 v = &mid;
-                d4_vec_middle(&face->min, &face->max, v);
-                hitGetCenter((u8 *) atk->hitSetB, (f32 *)&pos);
+                d4_vec_middle((D4Vec *) face->end, (D4Vec *) face->start, v);
+                hitGetCenter(atk->hitSetB, (f32 *)&pos);
                 w = &pos;
                 d4_vec_middle(w, v, (D4Vec *)a);
                 vecFromAngles((f32 *)b, -(def->enemy->damageDir + 0x4000), -(def->attackAngle + 0x4000));

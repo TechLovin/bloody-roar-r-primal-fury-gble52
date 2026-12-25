@@ -97,7 +97,7 @@ s32 fileUpdate(void) {
     fileReqTask((u32 *) lbl_801AA414, 0);
     bgmCheckDiscError();
     movieCheckDiscError();
-    g = sysWork.padStatus;
+    g = sysWork.identityMtx;
     flags = (u32 *)(g + 0x1370);
     if (*(u32 *)(g + 0x1370) & 1) {
         discErrorBegin();

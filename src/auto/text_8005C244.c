@@ -458,7 +458,7 @@ s32 titleUpdateMenu(s32 *p, s32 arg) {
                 s32 *q;
                 u32 a, b, v;
                 sndRequest(0x300, 6, 0x7F00, 0);
-                g = sysWork.padStatus;
+                g = sysWork.identityMtx;
                 *(s32 *)(g + 0x44) = 9;
                 ret = 0;
                 q = (s32 *)(g + 0x48);

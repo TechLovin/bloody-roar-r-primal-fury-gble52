@@ -8,7 +8,7 @@ typedef struct St80026 { s32 f0; s32 f4; s32 chrIndex; s32 flags; s32 attack; s3
 /* The stage data of a fight, as far as the collision code reads it. */
 typedef struct GStStage {
     u8 pad0[0x48];
-    struct F7Set *sets[2];
+    struct ColSet *sets[2];
 } GStStage;
 
 /* Work of the running fight or select screen. */

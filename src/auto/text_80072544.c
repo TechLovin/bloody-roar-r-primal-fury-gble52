@@ -1073,29 +1073,6 @@ u32 *scrOpMot(void *a0, u8 *a1, u32 *p) {
     return p;
 }
 
-/* a list of collision shape sets */
-
-/* collision shape: a sphere, a capsule or a box attached to a matrix */
-typedef struct ColShape {
-    u32 flags;
-    void *mtx;
-    s32 id;
-    void *mtx2;
-    u8 pad10[0x10];
-    f32 start[3];
-    f32 radius;
-    f32 end[3];
-    u8 pad3C[4];
-} ColShape;
-
-typedef struct ColSet {
-    u8 pad0[0x34];
-    s32 count;
-    u8 pad38[4];
-    ColShape *shapes;
-} ColSet;
-
-
 static inline void *getIdentityMtx(void) {
     return (u8 *)&sysWork;
 }
@@ -1177,7 +1154,7 @@ static inline void setColBox20(ColShape *shape, u32 flags, void *mtx, f32 x0, f3
 #define COL_ARG(p, n) (0.1 * ((f32 *)(p))[n])
 
 u32 *scrOpCol(void *a0, u8 *a1, u32 *p) {
-    extern f32 colFindDeepest(ColList *);
+    extern f32 colFindDeepest(ColList *); /* used differently here than in its header */
     s32 *a;
     s32 *b;
     s32 *q;
@@ -1185,25 +1162,25 @@ u32 *scrOpCol(void *a0, u8 *a1, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        n = (int) colSetCreateIn(*a, (L16 *) (&btlHitWork[*b]));
+        n = (int) colSetCreateIn(*a, &btlHitWork[*b]);
         *(s32 *)(a1 + 0x4C) = n;
         *(s32 *)(a1 + 0x54) = n;
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        n = (int) colSetCreate(*a, (O16 *) (&btlHitWork[*b]));
+        n = (int) colSetCreate(*a, &btlHitWork[*b]);
         *(s32 *)(a1 + 0x4C) = n;
         *(s32 *)(a1 + 0x54) = n;
         break;
     case 2:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         if (*a != 0) {
-            colSetFree((G16 *) *a, (O16 *) (&btlHitWork[*b]));
+            colSetFree((ColSet *)  *a, &btlHitWork[*b]);
         }
         break;
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        colSetUnlink((G16 *) *a, (O16 *) (&btlHitWork[*b]));
+        colSetUnlink((ColSet *)  *a, &btlHitWork[*b]);
         break;
     case 4: {
         ColSet *set;
@@ -1287,11 +1264,11 @@ u32 *scrOpCol(void *a0, u8 *a1, u32 *p) {
     }
     case 8:
         p = scrGetOperand(a0, a1, &a, p);
-        colSetEnable((F7Set *) *a, 1);
+        colSetEnable((ColSet *)  *a, 1);
         break;
     case 9:
         p = scrGetOperand(a0, a1, &a, p);
-        colSetEnable((F7Set *) *a, 0);
+        colSetEnable((ColSet *)  *a, 0);
         break;
     case 10: {
         ColSet *set;
@@ -1311,13 +1288,13 @@ u32 *scrOpCol(void *a0, u8 *a1, u32 *p) {
     case 12:
         q = *(s32 **)(a1 + 0x5C);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        colListDraw(*a, *b, q[1], (LstHead *) &btlHitWork[q[0]]);
+        colListDraw(*a, *b, q[1], &btlHitWork[q[0]]);
         *(s32 *)(a1 + 0x5C) += 8;
         break;
     case 13:
         q = *(s32 **)(a1 + 0x5C);
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        n = (int) colTestShape((char *) *a, *b, q[2], q[1], (LstHead *) &btlHitWork[q[0]]);
+        n = (int) colTestShape((ColSet *) *a, *b, q[2], q[1], &btlHitWork[q[0]]);
         *(s32 *)(a1 + 0x4C) = n;
         *(s32 *)(a1 + 0x54) = n;
         *(s32 *)(a1 + 0x5C) += 0xC;
@@ -1329,22 +1306,22 @@ u32 *scrOpCol(void *a0, u8 *a1, u32 *p) {
         break;
     case 15:
         p = scrGetOperand(a0, a1, &a, p);
-        *(f32 *)(a1 + 0x4C) = colSumPush((LstHead *) (&btlHitWork[*a]));
+        *(f32 *)(a1 + 0x4C) = colSumPush(&btlHitWork[*a]);
         *(s32 *)(a1 + 0x54) = *(f32 *)(a1 + 0x4C);
         break;
     case 16:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(f32 *)(a1 + 0x4C) = colProjectPoint((s32) a, (Node17 *) (&btlHitWork[*b]));
+        *(f32 *)(a1 + 0x4C) = colProjectPoint((f32 *) a, &btlHitWork[*b]);
         *(s32 *)(a1 + 0x54) = *(f32 *)(a1 + 0x4C);
         break;
     case 17:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        *(f32 *)(a1 + 0x4C) = colFindNearest((s32) a, (Node17 *) (&btlHitWork[*b]));
+        *(f32 *)(a1 + 0x4C) = colFindNearest((f32 *) a, &btlHitWork[*b]);
         *(s32 *)(a1 + 0x54) = *(f32 *)(a1 + 0x4C);
         break;
     case 18:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        colSetBindJoints((F7Set *) *a, (Model *) *b);
+        colSetBindJoints((ColSet *)  *a, (Model *) *b);
         break;
     case 19: {
         void *mtx;

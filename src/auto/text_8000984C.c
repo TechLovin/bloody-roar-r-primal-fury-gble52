@@ -731,7 +731,7 @@ void dbgPrintOnOff(s32 unused, s32 a) {
 }
 
 void sysClearState(void) {
-    u8 *p = sysWork.padStatus;
+    u8 *p = sysWork.identityMtx;
     memset(p, 0, 0x1374);
     memset(p + 0x1374, 0, 0x40);
     PSMTXIdentity((f32 (*)[4]) p);

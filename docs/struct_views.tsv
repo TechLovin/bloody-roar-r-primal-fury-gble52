@@ -70,15 +70,10 @@ gameWork	GMode	src/auto/text_8003DD68.c	0
 gameWork	GSt	include/auto/text_80022F58.h	0
 gameWork	Game8003B800	src/auto/text_8003B800.c	0
 heapNode	Fn7BB0Node	src/auto/text_8000709C.c	0
+hitList	ColList	include/auto/text_80010120.h	0
 hitMark	S9D098	src/auto/text_80096D34.c	0
-hitSet	F7NodeA	include/auto/text_80016DE4.h	0
-hitSet	G16	include/auto/text_80016DE4.h	0
-hitShape	ColShape	src/auto/text_80016DE4.c	0
-hitShape	F7Ent	include/auto/text_80016DE4.h	0
-hitShape	Hit474AC	src/auto/text_80046AE8.c	0
-hitShape	OutA	src/auto/text_80046AE8.c	0
-hitShape	ShardEntry	src/auto/text_80048C78.c	0
-hitShape	Sub17	include/auto/text_80016DE4.h	0
+hitSet	ColSet	include/auto/text_80010120.h	0
+hitShape	ColShape	include/auto/text_80010120.h	0
 hudBeast	HudBeast	src/auto/text_8002BAB4.c	0
 hudCombo	HudCtr	src/auto/text_8002BAB4.c	0
 hudCombo	trainingInfoDraw_Ent	src/auto/text_8002BAB4.c	0
@@ -120,11 +115,12 @@ packEntry	E5AC	src/auto/text_8000DDBC.c	0
 packHeader	E4	src/auto/text_8000DDBC.c	0
 padMenu	Obj38B48	src/auto/text_80036D40.c	0
 padState	PadInput	include/auto/text_8000984C.h	0
+padStates	PadInput	include/auto/text_8000984C.h	0
 pauseMenu	A4C328	src/auto/text_8004A6F8.c	0
 pauseMenu	BRCtx	src/auto/text_8004A6F8.c	0
 player	E24D94	src/auto/text_80022F58.c	0
-player	GStPlayer	include/auto/text_80022F58.h	0
 player	GStPlayer	include/auto/text_80022F58.h	-4C
+player	GStPlayer	include/auto/text_80022F58.h	0
 player	PlSt	include/auto/text_8003DD68.h	0
 player	Player8003B800	include/auto/text_8003B800.h	0
 primDisc	EffNode	src/game/d_put.c	0
@@ -165,7 +161,6 @@ sprite	SprObj	src/game/d_put.c	0
 sprite	Unk800A5	src/game/d_put.c	0
 stageChunk	ArE	include/auto/text_80046AE8.h	0
 stageChunk	InA	src/auto/text_80046AE8.c	0
-stageHitSet	ArT	include/auto/text_80046AE8.h	0
 stageWork	ArO	include/auto/text_80046AE8.h	0
 stageWork	FnObjB	src/auto/text_8003DD68.c	0
 stageWork	FnSub2C	src/auto/text_8003DD68.c	0
@@ -175,8 +170,8 @@ sysWork	E5B4C_G	src/auto/text_800E4388.c	0
 sysWork	ShardGame	src/auto/text_80048C78.c	0
 sysWork	SysWork	include/auto/text_8000984C.h	0
 task	AllocNode	include/auto/text_8000709C.h	0
-task	Node	src/auto/text_8000709C.c	0
 task	DbgMenu	include/auto/text_8000984C.h	0
+task	Node	src/auto/text_8000709C.c	0
 testBone	F9AA78	src/auto/text_80096D34.c	0
 testBoneWork	Work99AF8	src/auto/text_80096D34.c	0
 testCam	Fn96F38A	src/auto/text_80096D34.c	0
@@ -188,4 +183,3 @@ tlutTex	O	src/game/d_put.c	0
 tlutTex	S9E4C	include/game/eft_main.h	0
 trainingMenu	BRCtx	src/auto/text_8004A6F8.c	0
 viewerMenu	Obj94B6C	src/game/ochi_put.c	0
-padStates	PadInput	include/auto/text_8000984C.h	0

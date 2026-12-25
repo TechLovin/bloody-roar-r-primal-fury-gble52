@@ -3825,8 +3825,8 @@ void faceEditDraw(u8 *arg0) {
                     case 0:
                         dbgPrintf(&lbl_801FEC60);
                         quatCopy((QuatA0128 *)&v, (QuatA0128 *)(e + 0x24));
-                        axisToRot((f32 *) (sysWork.padStatus + 0xF60), (f32 *) (e + 0x24));
-                        dbgPrintf(s + 0xCE6C, *(f32 *)(sysWork.padStatus + 0xF60));
+                        axisToRot((f32 *) (sysWork.identityMtx + 0xF60), (f32 *) (e + 0x24));
+                        dbgPrintf(s + 0xCE6C, *(f32 *)(sysWork.identityMtx + 0xF60));
                         dbgPrintf(s + 0xCE78, sysWork.unkF60[1]);
                         dbgPrintf(s + 0xCE84, sysWork.unkF60[3]);
                         break;

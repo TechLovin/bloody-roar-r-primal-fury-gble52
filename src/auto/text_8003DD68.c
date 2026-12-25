@@ -457,8 +457,8 @@ s32 replayLoadState(s32 idx, s32 unused) {
     FnSub2C *c = ((FnD *)replayData)->unk440->unk2C;
     FnC *p = (FnC *)((char *)replayData + 0x410);
 
-    if (a->hitSetB) colSetEnable((F7Set *) ((s32)a->hitSetB), 0);
-    if (a->bodySet) colSetEnable((F7Set *) ((s32)a->bodySet), 0);
+    if (a->hitSetB) colSetEnable(a->hitSetB, 0);
+    if (a->bodySet) colSetEnable(a->bodySet, 0);
     CPR(e->scriptASize, e->scriptA, ((FnSub30 *) a->script)->work);
     if ((a->form & 0xF) == 0) {
         CPR(e->model0ASize, e->model0A, a->forms[0].model);
@@ -492,10 +492,10 @@ s32 replayLoadState(s32 idx, s32 unused) {
         CPR(e->formData3ASize, e->formData3A, a->forms[3].motion);
     }
     CPR(e->hitSetASize, e->hitSetA, a->hitSetA);
-    if (a->hitSetB) colSetEnable((F7Set *) ((s32)a->hitSetB), 1);
-    if (a->bodySet) colSetEnable((F7Set *) ((s32)a->bodySet), 1);
-    if (b->hitSetB) colSetEnable((F7Set *) ((s32)b->hitSetB), 0);
-    if (b->bodySet) colSetEnable((F7Set *) ((s32)b->bodySet), 0);
+    if (a->hitSetB) colSetEnable(a->hitSetB, 1);
+    if (a->bodySet) colSetEnable(a->bodySet, 1);
+    if (b->hitSetB) colSetEnable(b->hitSetB, 0);
+    if (b->bodySet) colSetEnable(b->bodySet, 0);
     CPR(e->scriptBSize, e->scriptB, ((FnSub30 *) b->script)->work);
     if ((b->form & 0xF) == 0) {
         CPR(e->model0BSize, e->model0B, b->forms[0].model);
@@ -529,8 +529,8 @@ s32 replayLoadState(s32 idx, s32 unused) {
         CPR(e->formData3BSize, e->formData3B, b->forms[3].motion);
     }
     CPR(e->hitSetBSize, e->hitSetB, b->hitSetA);
-    if (b->hitSetB) colSetEnable((F7Set *) ((s32)b->hitSetB), 1);
-    if (b->bodySet) colSetEnable((F7Set *) ((s32)b->bodySet), 1);
+    if (b->hitSetB) colSetEnable(b->hitSetB, 1);
+    if (b->bodySet) colSetEnable(b->bodySet, 1);
     if (c) {
         CPR(e->stageScriptSize, e->stageScript, c->script->work);
         CPR(e->wallsSize, e->walls, c->walls);
@@ -594,8 +594,8 @@ s32 replayLoadAll(s32 arg0, s32 arg1) {
     Chr *a = ((FnA *)&gameWork)->chrA;
     FnSub2C *c = ((FnD *)replayData)->unk440->unk2C;
     FnC *p = (FnC *)((char *)replayData + 0x410);
-    if (a->hitSetB) colSetEnable((F7Set *) ((s32)a->hitSetB), 0);
-    if (a->bodySet) colSetEnable((F7Set *) ((s32)a->bodySet), 0);
+    if (a->hitSetB) colSetEnable(a->hitSetB, 0);
+    if (a->bodySet) colSetEnable(a->bodySet, 0);
     FN_CP(((FnSub30 *) a->script)->work, e->scriptA, e->scriptASize);
     FN_CP(a->forms[0].model, e->model0A, e->model0ASize);
     FN_CP(a->forms[1].model, e->model1A, e->model1ASize);
@@ -604,10 +604,10 @@ s32 replayLoadAll(s32 arg0, s32 arg1) {
     FN_CP(a->forms[1].motion, e->formData1A, e->formData1ASize);
     if (a->forms[3].motion && a->forms[3].motion != a->forms[0].motion) FN_CP(a->forms[3].motion, e->formData3A, e->formData3ASize);
     FN_CP(a->hitSetA, e->hitSetA, e->hitSetASize);
-    if (a->hitSetB) colSetEnable((F7Set *) ((s32)a->hitSetB), 1);
-    if (a->bodySet) colSetEnable((F7Set *) ((s32)a->bodySet), 1);
-    if (b->hitSetB) colSetEnable((F7Set *) ((s32)b->hitSetB), 0);
-    if (b->bodySet) colSetEnable((F7Set *) ((s32)b->bodySet), 0);
+    if (a->hitSetB) colSetEnable(a->hitSetB, 1);
+    if (a->bodySet) colSetEnable(a->bodySet, 1);
+    if (b->hitSetB) colSetEnable(b->hitSetB, 0);
+    if (b->bodySet) colSetEnable(b->bodySet, 0);
     FN_CP(((FnSub30 *) b->script)->work, e->scriptB, e->scriptBSize);
     FN_CP(b->forms[0].model, e->model0B, e->model0BSize);
     FN_CP(b->forms[1].model, e->model1B, e->model1BSize);
@@ -616,8 +616,8 @@ s32 replayLoadAll(s32 arg0, s32 arg1) {
     FN_CP(b->forms[1].motion, e->formData1B, e->formData1BSize);
     if (b->forms[3].motion && b->forms[3].motion != b->forms[0].motion) FN_CP(b->forms[3].motion, e->formData3B, e->formData3BSize);
     FN_CP(b->hitSetA, e->hitSetB, e->hitSetBSize);
-    if (b->hitSetB) colSetEnable((F7Set *) ((s32)b->hitSetB), 1);
-    if (b->bodySet) colSetEnable((F7Set *) ((s32)b->bodySet), 1);
+    if (b->hitSetB) colSetEnable(b->hitSetB, 1);
+    if (b->bodySet) colSetEnable(b->bodySet, 1);
     if (c) {
         FN_CP(c->script->work, e->stageScript, e->stageScriptSize);
         FN_CP(c->walls, e->walls, e->wallsSize);

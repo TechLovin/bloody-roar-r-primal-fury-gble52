@@ -5,8 +5,7 @@
 #include "auto/text_80010120.h"
 
 typedef struct ArE { u32 flags; s16 group; s16 pad6; s16 maxDamage; s16 damage; u8 padC[0xA]; s16 f16; s16 f18; u8 pad1A[6]; s16 breakTime; u8 pad22[2]; f32 shakeX, shakeY, shakeZ; u32 pad30; } ArE;
-typedef struct ArT { u8 pad[0x3C]; f32 *shapes; } ArT;
-typedef struct ArO { u32 flags; u8 pad4[0x3C]; s32 count; ArE *ents; u8 pad48[4]; ArT *hitSetB; } ArO;
+typedef struct ArO { u32 flags; u8 pad4[0x3C]; s32 count; ArE *ents; u8 pad48[4]; ColSet *hitSetB; } ArO;
 typedef struct Ent48BA8 { u32 flags; s32 unk4; s32 unk8; s32 unkC; } Ent48BA8;
 typedef struct Obj48BA8 { u8 pad[0x38]; s32 count38; Ent48BA8 *ents3C; s32 count40; ArE *ents44; } Obj48BA8;
 

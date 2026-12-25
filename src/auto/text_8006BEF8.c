@@ -133,7 +133,7 @@ s32 unlockRun(s32 unused0) {
         packClose(ioff);
     }
     aramFileSetCacheFlags(0);
-    d = sysWork.padStatus;
+    d = sysWork.identityMtx;
     state = (s32 *)(d + 0x4c);
     *(s32 *)(d + 0x4c) = 0;
     *(s32 *)(d + 0x50) = 0;

@@ -18,7 +18,6 @@ typedef struct Fn14010Elem {
     s32 data; s32 actNo; s32 map; s32 mirrorMap; s32 jointCount;
     void *mtx; s32 *banks; s32 bankCount; Model *model;
 } Fn14010Elem;
-typedef struct Node24 { s32 a; struct Node24 *b; struct Node24 *c; s32 d; s32 e; s32 f; } Node24;
 typedef struct { char pad0[4]; s16 a; s16 count; char pad8[8]; f32 *vals; } AnimTbl;
 typedef struct { char pad0[4]; AnimTbl *tbl; } AnimInner;
 typedef struct { char pad0[0x1c]; AnimInner *inner; } AnimObj;
@@ -57,6 +56,6 @@ f32 motKeyToTime(AnimObj *obj, s32 idx);
 void motDebugPrint(void *arg0);
 void motPrintFlags(u32 *p);
 s32 motRelocate(u8 *arg0);
-void colListInit(Node24 *p, int n);
+void colListInit(ColList *list, int n);
 
 #endif

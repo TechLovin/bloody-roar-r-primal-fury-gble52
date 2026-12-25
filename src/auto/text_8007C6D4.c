@@ -46,10 +46,6 @@ typedef struct ScrAnim {
     s32 id;
 } ScrAnim;
 
-typedef struct ScrEffect {
-    u8 pad0[0x3C];
-    u32 *flags;
-} ScrEffect;
 
 typedef struct ScrObj {
     u8 pad0[0x18];
@@ -1789,8 +1785,8 @@ u32 *scrOpAction(ScrOwner *owner, ScrThread *thread, u32 *p) {
                 break;
             case 1:
                 if (!(chr->stateFlags & 0x80000)) {
-                    *((ScrEffect *) chr->bodySet)->flags &= ~1;
-                    if (colTestShape((char *) chr->bodySet, 0, 0x1000, 0, (LstHead *) &btlHitWork[1]) != NULL) {
+                    chr->bodySet->shapes[0].flags &= ~1;
+                    if (colTestShape(chr->bodySet, 0, 0x1000, 0, &btlHitWork[1]) != NULL) {
                         sysWork.msgArg0 = 1;
                         sysWork.msgArg1 = chr->weight / 50;
                         sysWork.msgArg2 = 2;

@@ -39,9 +39,9 @@ typedef struct ChrForm {
     /* 0x04 */ Model *model;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ struct ArObj *motion;
-    /* 0x10 */ struct F7Set *hitSetA;
-    /* 0x14 */ struct F7Set *hitSetB;
-    /* 0x18 */ struct F7Set *bodySet;
+    /* 0x10 */ ColSet *hitSetA;
+    /* 0x14 */ ColSet *hitSetB;
+    /* 0x18 */ ColSet *bodySet;
     /* 0x1C */ s32 recovery; /* chrSetForm: recoverRate is 0x100 divided by it */
     /* 0x20 */ s32 weight;
     /* 0x24 */ s32 motionRate;
@@ -87,9 +87,9 @@ typedef struct Chr {
     /* 0x140 */ s32 damageActive;
     /* 0x144 */ s16 hitCount;
     /* 0x146 */ s16 addedHits;
-    /* 0x148 */ struct F7Set *hitSetA;
-    /* 0x14C */ struct F7Set *hitSetB;
-    /* 0x150 */ struct F7Set *bodySet;
+    /* 0x148 */ ColSet *hitSetA;
+    /* 0x14C */ ColSet *hitSetB;
+    /* 0x150 */ ColSet *bodySet;
     /* 0x154 */ f32 groundY;
     /* 0x158 */ f32 wallPos[3]; /* beside the wall last touched */
     /* 0x164 */ u8 pad164[4];

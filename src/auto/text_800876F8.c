@@ -36,7 +36,7 @@ s32 menuTestRun() {
     frameInit(0);
     frameLoopBegin();
     drawInit(0x100, 0);
-    g = sysWork.padStatus;
+    g = sysWork.identityMtx;
     res = (s32 *)(g + 0x4C);
     *res = 0;
     *(s32 *)(g + 0x50) = 0;

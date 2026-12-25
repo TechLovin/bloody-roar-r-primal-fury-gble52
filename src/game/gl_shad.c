@@ -423,7 +423,7 @@ static inline f32 getJointY(char *obj, s32 idx) {
 }
 
 static inline void sendEvent(Chr *p, s32 arg) {
-    u8 *work = sysWork.padStatus;
+    u8 *work = sysWork.identityMtx;
     *(s32 *)(work + 0x60) = 12;
     *(s32 *)(work + 0x64) = arg;
     *(s32 *)(work + 0x68) = p->index;

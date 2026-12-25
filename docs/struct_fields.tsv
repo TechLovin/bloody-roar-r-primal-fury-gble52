@@ -3,6 +3,29 @@ GXRenderModeObj	8	xfbHeight	f8	GXRenderModeObj: same offset as in the library as
 GXRenderModeObj	10	viHeight	f10	GXRenderModeObj: same offset as in the library as known from Melee; arguments of GXSetFieldMode
 GXRenderModeObj	18	field_rendering	f18	GXRenderModeObj: same offset as in the library as known from Melee; arguments of GXSetFieldMode
 GXRenderModeObj	19	aa	f19	GXRenderModeObj: same offset as in the library as known from Melee; arguments of GXSetFieldMode
+hitList	0	end	unk0/a	colListInit stores 1; the loops over the sets stop there
+hitList	4	last	head/b	colSetCreateIn adds a set after it
+hitList	8	first	head/list/tail/c	the loops over the sets start here
+hitList	C	hits	res/next/d	colTestShape: the sets hit by the last test
+hitList	10	hitCount	cnt/e	colTestShape counts the sets in hits
+hitList	14	count	cnt/f	colSetCreate adds one, colSetFree takes one away
+hitSet	0	self	unk0	link of a list, as in ModelLink
+hitSet	4	prev	owner	link of a list
+hitSet	8	next	-	link of a list
+hitSet	C	nextHit	unkC/chain/next	colTestShape links the sets it hits
+hitSet	30	flags	unk30/hitFlags	cleared when created; colTestShape: the kinds the set belongs to
+hitSet	34	count	num/hitCount	number of shapes
+hitSet	3C	shapes	ents/items/entries/objs/faces	colSetCreate: the shapes follow the set
+hitShape	0	flags	type	colSetEnable and colTestSet: 1 off, 4 sphere, 8 capsule, 0x10 and 0x20 box
+hitShape	4	mtx	p4/ptr/unk4	matrix of the joint the shape hangs on
+hitShape	8	id	bone/unk8	colSetBindJoints: number of the joint, below 0 for none
+hitShape	C	mtx2	endMtx/unkC	matrix of the second joint of a capsule
+hitShape	10	pos	dir/vec/offset/unk10	colFindGround: point on the ground; colSumPush: direction; hitAddShape: offset from the joint
+hitShape	1C	depth	w/f1C/unk1C/pad1C	how far the hit goes in; 0 without a hit
+hitShape	20	start	top/prevPos/f20/max/unk20	colSetDraw: centre, first end or first corner; hitUpdatePositions: last position
+hitShape	2C	radius	w/unk2C	colSetDraw: radius of the sphere or capsule
+hitShape	30	end	bottom/pos/f30/min	colSetDraw: second end or corner; hitUpdatePositions: new position
+hitShape	3C	blend	pad3C	hitUpdatePositions: weight between the two joints
 HSD_AObj	14	fobj	f14/p14	HSD_AObj: same offset as in the library as known from Melee; HSD_AObjLoadDesc fills it
 HSD_AObj	18	hsd_obj	p18	HSD_AObj: same offset as in the library as known from Melee; HSD_AObjLoadDesc fills it
 HSD_AObjDesc	4	end_frame	f4	HSD_AObjDesc: same offset as in the library as known from Melee; HSD_AObjLoadDesc reads it
@@ -859,10 +882,6 @@ hitMark	28	pos	unk28	first argument of primAddDisc
 hitMark	34	radius	unk34	shrinks each frame
 hitMark	38	angle	unk38	third argument of primAddDisc
 hitMark	40	shrinkSpeed	unk40	taken from radius each frame
-hitSet	30	flags	unk30	cleared when created; bits of hitSetInit
-hitShape	4	mtx	p4/unk4	matrix of the joint the shape hangs on
-hitShape	C	mtx2	unkC	matrix of the second joint of a capsule
-hitShape	1C	depth	f1C/unk1C	how far the hit goes in; 0 without a hit
 hudBeast	10	cmdHalf	unk10	commands of the half full gauge
 hudBeast	14	cmdFull	unk14	commands of the full gauge
 hudBeast	18	cmdBeast	unk18	commands while in beast form
