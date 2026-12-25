@@ -112,6 +112,27 @@ def check_function(src, target, name, address, symbols, dol):
         known = symbols.get(symbol[0])
         return known[0][0] + addend if known else 0
 
+    def filled(section, offset, size, place, depth=0):
+        """Our data with pointers filled in, and whether it has any. A pointer to unnamed
+        data (a string, a static) has no address of its own: it gets the original's if what
+        both point at is the same, else 0."""
+        data, has_pointers = bytearray(src.read(section, offset, size)), False
+        for k in range(0, len(data) - 3, 4):
+            if not (r := src.relocs[section].get(offset + k)):
+                continue
+            has_pointers = True
+            to, addend = src.symbols[r[0]], r[1]
+            pointer = resolve(to, addend)
+            if not pointer and depth < 4 and 0 < to[4] < 0xFF00:
+                there, start = int.from_bytes(dol.read(place + k, 4), "big"), to[1] + addend
+                # It may be relative to the section, so look for the object it falls in.
+                ends = [s[1] + s[2] for s in src.symbols if s[4] == to[4] and s[1] <= start < s[1] + s[2]]
+                length = min(ends) - start if ends else 0
+                if there and length and bytes(filled(to[4], start, length, there, depth + 1)[0]) == dol.read(there, length):
+                    pointer = there
+            data[k : k + 4] = struct.pack(">I", pointer)
+        return data, has_pointers
+
     for at in sorted(ours.keys() | theirs.keys()):
         where = address + at
         if at not in ours or at not in theirs:
@@ -143,11 +164,7 @@ def check_function(src, target, name, address, symbols, dol):
         for place, place_size in places:
             size = place_size if whole or not symbol[2] else symbol[2] - addend
             offset = symbol[1] + addend
-            got, is_table = bytearray(src.read(symbol[4], offset, size)), False
-            for k in range(0, len(got) - 3, 4):
-                if r := src.relocs[symbol[4]].get(offset + k):
-                    got[k : k + 4] = struct.pack(">I", resolve(src.symbols[r[0]], r[1]))
-                    is_table = True
+            got, is_table = filled(symbol[4], offset, size, place)
             expected = dol.read(place, size)
             if whole:  # what follows our data is padding or belongs to unwritten functions
                 expected = expected[: len(got)]
