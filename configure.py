@@ -434,7 +434,7 @@ config.libs = [
             Object(Matching, "sysdolphin/baselib/hash.c"),
             Object(NonMatching, "sysdolphin/baselib/texp.c"),
             Object(NonMatching, "sysdolphin/baselib/texpdag.c"),
-            Object(NonMatching, "sysdolphin/baselib/debug.c"),
+            Object(Matching, "sysdolphin/baselib/debug.c"),
             Object(Matching, "sysdolphin/baselib/audio.c"),
             Object(NonMatching, "sysdolphin/baselib/gobjproc.c"),
             Object(Matching, "sysdolphin/baselib/gobjplink.c"),
@@ -475,7 +475,7 @@ config.libs = [
         "cflags": cflags_trk,
         "progress_category": "sdk",
         "objects": [
-            Object(NonMatching, "TRK_MINNOW_DOLPHIN/ppc/Generic/__exception.s"),
+            Object(Matching, "TRK_MINNOW_DOLPHIN/ppc/Generic/__exception.s"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/mainloop.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/nubevent.c"),
             Object(Matching, "TRK_MINNOW_DOLPHIN/Portable/nubinit.c"),

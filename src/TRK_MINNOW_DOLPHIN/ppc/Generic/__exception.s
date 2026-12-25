@@ -8,6 +8,7 @@
 .section .init, "ax"
 
 .global gTRKInterruptVectorTable
+.type gTRKInterruptVectorTable, @function
 gTRKInterruptVectorTable:
 	.asciz "Metrowerks Target Resident Kernel for PowerPC"
 	.balign 4, 0
@@ -408,6 +409,8 @@ gTRKInterruptVectorTable:
 	mtsrr0 r3
 	li r3, 0x1f00
 	rfi
+
+.size gTRKInterruptVectorTable, . - gTRKInterruptVectorTable
 
 .global gTRKInterruptVectorTableEnd
 gTRKInterruptVectorTableEnd:

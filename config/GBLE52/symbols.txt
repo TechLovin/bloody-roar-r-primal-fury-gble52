@@ -3,6 +3,7 @@ __fill_mem = .init:0x80003130; // type:function size:0xC4 scope:global
 memcpy = .init:0x800031F4; // type:function size:0x50 scope:global
 TRK_memcpy = .init:0x80003244; // type:function size:0x24 scope:global
 TRK_memset = .init:0x80003268; // type:function size:0x30
+gTRKInterruptVectorTable = .init:0x80003298; // type:function size:0x1F34 scope:global
 gTRKInterruptVectorTable = .init:0x80003298; // type:label scope:global
 __TRK_reset = .init:0x800051CC; // type:function size:0x20
 gTRKInterruptVectorTableEnd = .init:0x800051CC; // type:label scope:global
