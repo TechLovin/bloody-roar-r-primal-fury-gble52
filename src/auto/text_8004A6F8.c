@@ -188,8 +188,8 @@ static inline u32 ObjAllocGetPeak_8004A748(ObjAllocData4A748 *data) {
     return data->peak;
 }
 extern void heapFree(void *, s32);
-s32 fn_8000EDFC(u32 arg0, u32 arg1);
-void fn_8000FD54(s32 arg0);
+s32 assetFreeByFlags(u32 arg0, u32 arg1);
+void assetReport(s32 arg0);
 void fn_800101C0(s32 arg0);
 s32 fn_8001360C(s32 unused);
 s32 fn_800136C8(s32 unused);
@@ -310,7 +310,7 @@ s16 fn_8004A748(void *arg0, B4C328 *b) {
                         break;
                     case 5:
                         fn_800086B4();
-                        fn_8000FD54(0);
+                        assetReport(0);
                         fn_800101C0(1);
                         a->f2 = 0;
                         break;
@@ -2086,10 +2086,10 @@ s32 fn_8004FA64(s32 *self, u32 ev) {
                     break;
                 case 3:
                     switch (i) {
-                    case 0: fn_8000EDFC(0x4000000, 0x30000); break;
-                    case 1: fn_8000EDFC(0x8000000, 0x30000); break;
-                    case 2: fn_8000EDFC(0x10000000, 0x30000); break;
-                    case 3: fn_8000EDFC(0x20000000, 0x30000); break;
+                    case 0: assetFreeByFlags(0x4000000, 0x30000); break;
+                    case 1: assetFreeByFlags(0x8000000, 0x30000); break;
+                    case 2: assetFreeByFlags(0x10000000, 0x30000); break;
+                    case 3: assetFreeByFlags(0x20000000, 0x30000); break;
                     }
                     loader->unk_64[i] = 0;
                     loader->unk_44[i]++;

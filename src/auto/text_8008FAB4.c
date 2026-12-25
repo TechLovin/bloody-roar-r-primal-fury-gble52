@@ -31,8 +31,8 @@ void padUpdate(void);
 void fn_8000A300(void *arg0, s32 arg1, s8 arg2);
 void fn_8000A33C(ObjA3 *o);
 void fn_8008FAB4(void);
-s32 fn_8000D294(void);
-u32 fn_8000E92C(s32 arg0);
+s32 fileUpdate(void);
+u32 discErrorCheck(s32 arg0);
 extern s16 lbl_801AA12C[];
 s32 fn_8008ED30(void);
 void fn_8008E5B0(void);
@@ -47,7 +47,7 @@ s32 sndRequest(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void fn_8008FAB4(void) {
     if (fn_80091560() != 0U) {
         fn_80091568();
-        fn_8000E92C(DVDGetDriveStatus());
+        discErrorCheck(DVDGetDriveStatus());
     }
 }
 
@@ -60,7 +60,7 @@ s32 fn_8008FAE8() {
     extern void frameExit(void);
     extern void taskRunLists(s32, s32);
     extern void padUpdate(void);
-    extern void fn_8000D294(s32);
+    extern void fileUpdate(s32);
     extern void fn_8008FBD0(void *, s32);
     extern void fn_800A3C58(s32, s32);
     extern void drawExit(void);
@@ -77,7 +77,7 @@ s32 fn_8008FAE8() {
     *(s32 *)(lbl_801A8D78 + 0x50) = 0;
     while (*(s32 *)(lbl_801A8D78 + 0x4C) >= 0) {
         *(s32 *)(lbl_801A8D78 + 0x3C) = frameWait();
-        fn_8000D294(0);
+        fileUpdate(0);
         while (*(u32 *)(lbl_801A8D78 + 0x3C) != 0) {
             padUpdate();
             fn_8008FBD0(&s, 0);
@@ -118,17 +118,17 @@ typedef struct SoundMenu {
 } SoundMenu;
 s32 fn_8008FD74(SoundMenu *menu, u16 msg);
 
-s32 fn_8000DE60(void *arg0, s32 flags);
-s32 fn_8000E338(s32 arg0);
+s32 packLoad(void *arg0, s32 flags);
+s32 packClose(s32 arg0);
 s32 fn_8008ECA8(s32 arg0, s32 arg1, s32 arg2);
 
 /* Load a sound bank from a pack file and count it as loaded. */
 static inline void loadBank(SoundMenu *menu, char *name, s32 bankNo, s32 kind) {
-    s32 file = fn_8000DE60(name, 0);
+    s32 file = packLoad(name, 0);
 
     menu->group = fn_8008ECA8(bankNo, kind, 0);
     menu->loadedBanks++;
-    fn_8000E338(file);
+    packClose(file);
 }
 
 
@@ -193,8 +193,8 @@ s32 fn_8008FBD0(u8 *arg0, u32 arg1) {
 
 extern s32 dbgPrintf(const char *fmt, ...);
 extern s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
-extern s32 fn_8000DE60(void *arg0, s32 flags);
-extern s32 fn_8000E338(s32 arg0);
+extern s32 packLoad(void *arg0, s32 flags);
+extern s32 packClose(s32 arg0);
 extern void fn_8008E5C0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern int fn_8008E740(int v);
 extern int fn_8008E7AC(int v);

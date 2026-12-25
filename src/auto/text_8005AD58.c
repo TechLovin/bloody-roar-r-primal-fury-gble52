@@ -24,12 +24,12 @@ typedef struct DebugMenu {
 } DebugMenu;
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 extern s32 fn_8008E470();
 extern void mcLoadTexture(s32, s32);
 extern u32 lbl_801A8C34[];
-extern s32 fn_8000E06C(void *, s32);
-extern s32 fn_8000E338(s32);
+extern s32 packOpen(void *, s32);
+extern s32 packClose(s32);
 s32 *taskCreate(s32, void *, s32);
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
@@ -48,14 +48,14 @@ void taskDelete();
 void padUpdate(void);
 void fn_8000AC94(s32 arg0);
 void fn_8000AD30(void);
-void fn_8000B108(s32 arg0);
-s32 fn_8000D294(void);
-s32 fn_8000D9F0(s32 arg0, s32 arg1);
-s32 fn_8000DE60(void *arg0, s32 flags);
-s32 fn_8000E06C(void *arg0, s32 flags);
-s32 fn_8000E338(s32 arg0);
-s32 fn_8000EDFC(u32 arg0, u32 arg1);
-s32 fn_8001A3C4(s32 arg0, s32 arg1);
+void dbgReportStats(s32 arg0);
+s32 fileUpdate(void);
+s32 fileReqLoadAram(s32 arg0, s32 arg1);
+s32 packLoad(void *arg0, s32 flags);
+s32 packOpen(void *arg0, s32 flags);
+s32 packClose(s32 arg0);
+s32 assetFreeByFlags(u32 arg0, u32 arg1);
+s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 lbl_801AA12C[];
 void fn_8002354C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
 extern void fn_8002FBC8(void);
@@ -77,7 +77,7 @@ void textPutFlagsAnd(u32);
 void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
-extern s32 fn_8000E06C(void *, s32);
+extern s32 packOpen(void *, s32);
 extern char lbl_801A8760[];
 extern u8 lbl_801A8C74[][0x40];
 extern s16 lbl_801AA188[];
@@ -90,13 +90,13 @@ s32 dbgPrintf(const char *fmt, ...);
 s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 void fn_8005AB14();
 void fn_8005AC58();
-void fn_8000C424(void);
-void fn_8000B88C(s32 arg0);
-void fn_8000B5C8(void);
+void fcacheClear(void);
+void F_SetMode(s32 arg0);
+void dbgPrintMemory(void);
 s32 heapCountFree(void *arg0);
 s32 heapCountUsed(s32 arg0);
 int taskGetCount(void);
-s32 fn_8000C738(void);
+s32 fcacheGetCount(void);
 void fn_8000A130(char *arg0);
 typedef struct SysWork {
     u8 pad0[0x3C];
@@ -211,8 +211,8 @@ s32 fn_8005AD58(u8 *arg0, u16 arg1) {
         break;
     case 5:
         if (menuAdjustValue(&menu->fileMode, 0, 2, 1)) {
-            fn_8000C424();
-            fn_8000B88C(menu->fileMode);
+            fcacheClear();
+            F_SetMode(menu->fileMode);
         }
         break;
     case 0x105:
@@ -232,10 +232,10 @@ s32 fn_8005AD58(u8 *arg0, u16 arg1) {
         break;
     case 0x1FF:
         dbgPrintf(&lbl_801FE530);
-        fn_8000B5C8();
+        dbgPrintMemory();
         dbgPrintf("MEMORY : %d %d\n", heapCountUsed((s32)lbl_801A8760), heapCountFree(lbl_801A8760));
         dbgPrintf("TASK   : %d\n", taskGetCount());
-        dbgPrintf("FCACHE : %d\n", fn_8000C738());
+        dbgPrintf("FCACHE : %d\n", fcacheGetCount());
         for (i = 0; i < 4; i++) {
             fn_8000A130((char *)lbl_801A8C74[i]);
         }
@@ -267,20 +267,20 @@ s32 fn_8005B34C(s32 *w, u32 arg1) {
     case 1:
         switch (w[3]) {
         case 0:
-            if (fn_8000DE60(b + 0x160, 2) >= 0) w[3]++;
+            if (packLoad(b + 0x160, 2) >= 0) w[3]++;
             break;
         case 1:
-            if (fn_8000DE60(b + 0x174, 2) >= 0) w[3]++;
+            if (packLoad(b + 0x174, 2) >= 0) w[3]++;
             break;
         case 2:
-            if (fn_8000DE60(b + 0x188, 2) >= 0) w[3]++;
+            if (packLoad(b + 0x188, 2) >= 0) w[3]++;
             break;
         case 3:
             fn_8008E470(0, 0);
-            fn_8001A3C4((s32)(b + 0x19C), 0x10800);
+            txgLoad((s32)(b + 0x19C), 0x10800);
             mcLoadTexture((s32)(b + 0x1A8), 0);
             mcLoadTexture((s32)(b + 0x1B8), 1);
-            fn_8000E338(-1);
+            packClose(-1);
             w[3] = 0;
             w[0]++;
             break;
@@ -289,7 +289,7 @@ s32 fn_8005B34C(s32 *w, u32 arg1) {
     case 2:
         switch (w[3]) {
         case 0:
-            if (fn_8000D9F0((s32)(b + 0x1C8), 0x2000) >= 0) w[3]++;
+            if (fileReqLoadAram((s32)(b + 0x1C8), 0x2000) >= 0) w[3]++;
             break;
         case 1:
             w[3] = 0;
@@ -300,7 +300,7 @@ s32 fn_8005B34C(s32 *w, u32 arg1) {
     case 3:
         switch (w[3]) {
         case 0:
-            if (fn_8000D9F0((s32)(b + 0x1DC), 0x2000) >= 0) w[3]++;
+            if (fileReqLoadAram((s32)(b + 0x1DC), 0x2000) >= 0) w[3]++;
             break;
         case 1:
             w[3] = 0;
@@ -311,7 +311,7 @@ s32 fn_8005B34C(s32 *w, u32 arg1) {
     case 4:
         switch (w[3]) {
         case 0:
-            if (fn_8000D9F0((s32)(b + 0x1F0), 0x2000) >= 0) w[3]++;
+            if (fileReqLoadAram((s32)(b + 0x1F0), 0x2000) >= 0) w[3]++;
             break;
         case 1:
             w[3] = 0;
@@ -322,7 +322,7 @@ s32 fn_8005B34C(s32 *w, u32 arg1) {
     case 5:
         switch (w[3]) {
         case 0:
-            if (fn_8000D9F0((s32)(b + 0x204), 0x200) >= 0) w[3]++;
+            if (fileReqLoadAram((s32)(b + 0x204), 0x200) >= 0) w[3]++;
             break;
         case 1:
             w[3] = 0;
@@ -333,10 +333,10 @@ s32 fn_8005B34C(s32 *w, u32 arg1) {
     case 6:
         switch (w[3]) {
         case 0:
-            if (fn_8000D9F0((s32)(b + 0x21C), 0x2000) >= 0) w[3]++;
+            if (fileReqLoadAram((s32)(b + 0x21C), 0x2000) >= 0) w[3]++;
             break;
         case 1:
-            fn_8000E06C(b + 0x21C, 4);
+            packOpen(b + 0x21C, 4);
             w[3] = 0;
             w[0] = 0xB;
             break;
@@ -404,8 +404,8 @@ s32 fn_8005B840(s32 arg0) {
     extern void taskRunLists(s32, s32);
     extern void taskSendAll(s32);
     extern void padUpdate(void);
-    extern void fn_8000D294(s32);
-    extern void fn_8000EDFC(s32, s32);
+    extern void fileUpdate(s32);
+    extern void assetFreeByFlags(s32, s32);
     extern void fn_800A3C58(s32, s32);
     extern void drawExit(void);
     extern u8 HSD_PadGetRawQueueCount(void);
@@ -435,7 +435,7 @@ s32 fn_8005B840(s32 arg0) {
             ((SysWork *)lbl_801A8D78)->padCount--;
         }
         frameWait();
-        fn_8000D294(0);
+        fileUpdate(0);
         frameRender();
         ((SysWork *)lbl_801A8D78)->padCount = 0;
         padUpdate();
@@ -449,7 +449,7 @@ s32 fn_8005B840(s32 arg0) {
     frameLoopEnd();
     frameExit();
     drawExit();
-    fn_8000EDFC(0xFF, 0x10000);
+    assetFreeByFlags(0xFF, 0x10000);
     return ((SysWork *)lbl_801A8D78)->result;
 }
 
@@ -568,7 +568,7 @@ s32 fn_8005B9A8(s32 *p, u32 arg1) {
 }
 
 s32 fn_8005BEE8(s32 arg0) {
-    extern void fn_8000B108(s32);
+    extern void dbgReportStats(s32);
     extern void fn_800C9A68(void);
     extern void fn_800A3C58(s32, s32);
     extern void fn_8000AC94(s32);
@@ -584,7 +584,7 @@ s32 fn_8005BEE8(s32 arg0) {
     extern void taskRunLists(s32, s32);
     extern void HSD_GObj_RunProcs(void);
     extern void frameWait(void);
-    extern void fn_8000D294(s32);
+    extern void fileUpdate(s32);
     extern void frameRender(void);
     extern void framePresent(void);
     extern void taskSendAll(s32);
@@ -594,10 +594,10 @@ s32 fn_8005BEE8(s32 arg0) {
     extern void fn_8000AD30(void);
     extern void drawExit(void);
     extern void fn_800C9A6C(void);
-    extern void fn_8000EDFC(s32, s32);
+    extern void assetFreeByFlags(s32, s32);
     s32 *p;
 
-    fn_8000B108(0);
+    dbgReportStats(0);
     fn_800C9A68();
     fn_800A3C58(0x100, 0);
     fn_8000AC94(1);
@@ -627,7 +627,7 @@ s32 fn_8005BEE8(s32 arg0) {
             }
         }
         frameWait();
-        fn_8000D294(0);
+        fileUpdate(0);
         frameRender();
         ((SysWork *)lbl_801A8D78)->padCount = 0;
         padUpdate();
@@ -644,13 +644,13 @@ s32 fn_8005BEE8(s32 arg0) {
     fn_8000AD30();
     drawExit();
     fn_800C9A6C();
-    fn_8000EDFC(0xFF, 0x10000);
+    assetFreeByFlags(0xFF, 0x10000);
     return ((SysWork *)lbl_801A8D78)->result;
 }
 
 s32 fn_8005C084(s32 arg0) {
     extern void frameInit(s32);
-    extern void fn_8000B108(s32);
+    extern void dbgReportStats(s32);
     extern void fn_800C9A68(void);
     extern void fn_800A3C58(s32, s32);
     extern void fn_8000AC94(s32);
@@ -662,7 +662,7 @@ s32 fn_8005C084(s32 arg0) {
     extern void taskRunLists(s32, s32);
     extern void HSD_GObj_RunProcs(void);
     extern void frameWait(void);
-    extern void fn_8000D294(s32);
+    extern void fileUpdate(s32);
     extern void frameRender(void);
     extern void framePresent(void);
     extern void taskSendAll(s32);
@@ -674,10 +674,10 @@ s32 fn_8005C084(s32 arg0) {
     extern void fn_8000AD30(void);
     extern void drawExit(void);
     extern void fn_800C9A6C(void);
-    extern void fn_8000EDFC(s32, s32);
+    extern void assetFreeByFlags(s32, s32);
     u8 *g;
 
-    fn_8000B108(0);
+    dbgReportStats(0);
     *(s32 *)&lbl_801AAFF8 = 1;
     if (arg0 >= 0) {
         lbl_801AAFF8.f10 = arg0;
@@ -708,7 +708,7 @@ s32 fn_8005C084(s32 arg0) {
             }
         }
         frameWait();
-        fn_8000D294(0);
+        fileUpdate(0);
         frameRender();
         ((SysWork *)lbl_801A8D78)->padCount = 0;
         padUpdate();
@@ -728,6 +728,6 @@ s32 fn_8005C084(s32 arg0) {
     fn_8000AD30();
     drawExit();
     fn_800C9A6C();
-    fn_8000EDFC(0xFF, 0x10000);
+    assetFreeByFlags(0xFF, 0x10000);
     return ((SysWork *)lbl_801A8D78)->result;
 }

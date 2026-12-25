@@ -63,9 +63,9 @@ typedef struct RelocTable {
 } RelocTable;
 extern s32 fn_80017E34(void *, s32, s32 *);
 typedef struct V3 { f32 x, y, z; } V3;
-extern s32 fn_8001A3C4(s32, s32);
-extern void *fn_8000F478(s32, s32);
-void *fn_8000F478(s32 arg0, s32 flags);
+extern s32 txgLoad(s32, s32);
+extern void *assetLoad(s32, s32);
+void *assetLoad(s32 arg0, s32 flags);
 extern void fn_8001A26C();
 extern void fn_8001A3A4();
 s32 fn_80017E34(void *list_, s32 arg1, s32 *a2) {
@@ -993,15 +993,15 @@ void fn_8001A3A4(void) {
     fn_8001A26C();
 }
 
-s32 fn_8001A3C4(s32 arg0, s32 arg1) {
-    u8 *r = (u8 *)fn_8000F478(arg0, arg1 | 8);
+s32 txgLoad(s32 arg0, s32 arg1) {
+    u8 *r = (u8 *)assetLoad(arg0, arg1 | 8);
     if (r == NULL) {
         return 0;
     }
     return *(s32 *)(r + 0x38);
 }
 
-void fn_8001A3FC(RelocTable *tbl) {
+void txgRelocate(RelocTable *tbl) {
     u32 i, j;
     RelocEntry *e;
     for (i = 1; i <= tbl->count; i++) {

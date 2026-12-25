@@ -77,7 +77,7 @@ u32 fn_80096184(void) {
 
 extern f32 sin(f32);
 extern int rand(void);
-extern s32 fn_8000B7E8(void);
+extern s32 randGet(void);
 extern s32 HSD_Rand(void);
 extern f32 *lbl_801FF46C;
 
@@ -135,7 +135,7 @@ void fn_80096314(void) {
         s32 sum = 0;
         start = OSTicksToMicroseconds(OSGetTick());
         for (i = 0; i < 20000; i++) {
-            sum += fn_8000B7E8();
+            sum += randGet();
         }
         start = OSTicksToMicroseconds(OSGetTick()) - start;
     }
@@ -250,7 +250,7 @@ void fn_80096314(void) {
         s32 j;
         start = OSTicksToMicroseconds(OSGetTick());
         for (j = 0; j <= 100000; j++) {
-            r = fn_8000B7E8();
+            r = randGet();
         }
         start = OSTicksToMicroseconds(OSGetTick()) - start;
     }

@@ -1117,7 +1117,7 @@ void fn_80016B90(u32 *p) {
     dbgPrintf((char *)&lbl_801FD92C);
 }
 
-s32 fn_80016C24(u8 *arg0) {
+s32 motRelocate(u8 *arg0) {
     u8 **pp;
     s32 i, j;
     if (*(u16 *)(arg0 + 2) != 0) {

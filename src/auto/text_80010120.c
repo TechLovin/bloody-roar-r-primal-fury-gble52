@@ -69,7 +69,7 @@ typedef struct F123S { F123F fl; u8 pad[0xA0]; u8 *unkA4; u8 *unkA8; } F123S;
 typedef struct { f32 x, y, z; } V3_8001295C;
 typedef struct { f32 x, y, z, w; } V4_8001295C;
 extern f32 *lbl_801FF46C;
-extern void *fn_8000F478(s32, s32);
+extern void *assetLoad(s32, s32);
 typedef struct { s16 f0; s32 f4; void *f8; void *fC; } L440;
 extern L440 lbl_801AA440;
 extern void HSD_JObjWalkTree(void *, void *, int);
@@ -159,7 +159,7 @@ extern f32 *lbl_801FF46C;
 void heapFree();
 int heapAlloc();
 extern void heapFree(void *, s32);
-void *fn_8000F478(s32 arg0, s32 flags);
+void *assetLoad(s32 arg0, s32 flags);
 void fn_80010120(void) {
     lbl_801AA440.f0 = 0;
     lbl_801AA440.f4 = 1;
@@ -280,7 +280,7 @@ void *fn_80010210(void *arg0, s32 arg1, s32 arg2) {
     s16 *b;
     s32 sz;
 
-    owner = fn_8000F478((s32)arg0, arg2 | 1);
+    owner = assetLoad((s32)arg0, arg2 | 1);
     if (owner == NULL) {
         return NULL;
     }
@@ -1568,7 +1568,7 @@ s32 fn_80013174(void *arg0) {
 }
 
 s32 fn_800131E4(s32 arg0, s32 arg1) {
-    extern void *fn_8000F478(s32, s32);
+    extern void *assetLoad(s32, s32);
     extern void HSD_CObjSetAspect(f32);
     extern s32 HSD_CObjLoadDesc(s32);
     extern void fn_8016C370(s32);
@@ -1577,7 +1577,7 @@ s32 fn_800131E4(s32 arg0, s32 arg1) {
     s32 temp_r31;
     void *temp_r3;
 
-    temp_r3 = fn_8000F478(arg0, arg1 | 1);
+    temp_r3 = assetLoad(arg0, arg1 | 1);
     if (temp_r3 == NULL) {
         return 0;
     }

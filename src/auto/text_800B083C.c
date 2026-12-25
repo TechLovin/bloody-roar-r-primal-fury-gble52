@@ -1070,7 +1070,7 @@ void spriteBegin(s32 arg0, s32 arg1);
 void spriteCurSetColor(s32 arg0);
 void spriteCurSetUV(f32 *arg0);
 s32 texIdAdd(u32 arg0, u16 arg1);
-s32 fn_8001A3C4(char *arg0, s32 arg1);
+s32 txgLoad(char *arg0, s32 arg1);
 s32 fn_800BC2DC(char *arg0, char *arg1, s32 arg2);
 s32 fn_800BCC34(char *arg0, char *arg1, s32 arg2);
 void fn_800BD6EC(void);
@@ -1293,7 +1293,7 @@ s32 fn_800B21F8(TexTest *obj, u32 arg1) {
                 if (lbl_801A8C34[10] & 0x400) {
                     *timer = 0xB4;
                     if (fn_800BCC34(name, lbl_801FED50, 0x10) != 0) {
-                        file = fn_8001A3C4(name, 0x800);
+                        file = txgLoad(name, 0x800);
                         if (file != 0) {
                             for (*no = 1; texIdAdd(file, *no) == 2; (*no)++) {
                             }
@@ -1305,7 +1305,7 @@ s32 fn_800B21F8(TexTest *obj, u32 arg1) {
                 } else if (lbl_801A8C34[10] & 0x200) {
                     *timer = 0xB4;
                     if (fn_800BC2DC(name, lbl_801FED50, 0x10) != 0) {
-                        file = fn_8001A3C4(name, 0x800);
+                        file = txgLoad(name, 0x800);
                         if (file != 0) {
                             for (*no = 1; texIdAdd(file, *no) == 2; (*no)++) {
                             }

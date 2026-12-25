@@ -39,7 +39,7 @@ void spriteCurClear(void);
 extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 extern u32 lbl_801A8C34[];
 extern u8 lbl_80188450[];
 extern f32 lbl_801FE9A8, lbl_801FE9AC, lbl_801FE9B0, lbl_801FE9B4, lbl_801FE9B8, lbl_801FE9BC, lbl_801FE9C0, lbl_801FE9C4, lbl_801FE9C8;
@@ -66,7 +66,7 @@ s32 dbgPrintf(const char *fmt, ...);
 extern void heapFree(void *, s32);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 void fn_800132CC(u8 *arg0);
-s32 fn_8001A3C4(s32 arg0, s32 arg1);
+s32 txgLoad(s32 arg0, s32 arg1);
 extern u8 lbl_801A8C74[];
 extern void *memset(void *, int, u32);
 extern f32 PSVECMag(void *);
@@ -91,7 +91,7 @@ void HSD_CObjSetOrtho(s32, f32, f32, f32, f32);
 void HSD_CObjSetPerspective(s32, f32, f32);
 extern u8 lbl_8020000B;
 void fn_800132CC(u8 *);
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 void fn_8008B190(void);
 void fn_8008B204(void);
 
@@ -145,11 +145,11 @@ static inline f32 sqrt_8008BD1C(f32 d) {
 }
 
 void fn_8008B190(void) {
-    extern void *fn_8001A3C4(void *, s32);
+    extern void *txgLoad(void *, s32);
     extern u8 lbl_80188450[];
-    texIdSet((s32)fn_8001A3C4(lbl_80188450, 0x800), 0x6A);
-    texIdSet((s32)fn_8001A3C4(lbl_80188450 + 0x10, 0x800), 0x6B);
-    texIdSet((s32)fn_8001A3C4(lbl_80188450 + 0x20, 0x800), 0x69);
+    texIdSet((s32)txgLoad(lbl_80188450, 0x800), 0x6A);
+    texIdSet((s32)txgLoad(lbl_80188450 + 0x10, 0x800), 0x6B);
+    texIdSet((s32)txgLoad(lbl_80188450 + 0x20, 0x800), 0x69);
     fn_8008B5F0();
     fn_8008C364();
     fn_8008B22C();

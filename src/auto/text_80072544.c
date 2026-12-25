@@ -18,14 +18,14 @@ extern s32 fn_8001345C(void *, s32, s32);
 extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern s32 fn_8001A3C4(s32, s32);
-extern s32 fn_8000CAD4(s32);
-extern s32 fn_8000E06C(void *, s32);
-extern s32 fn_8000E338(s32);
-extern void *fn_8000F478(s32, s32);
+extern s32 txgLoad(s32, s32);
+extern s32 aramFileSetCacheFlags(s32);
+extern s32 packOpen(void *, s32);
+extern s32 packClose(s32);
+extern void *assetLoad(s32, s32);
 typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
 extern void strcpy(void *, u32 *);
-extern u32 fn_8000EEAC(u32 *);
+extern u32 assetFree(u32 *);
 extern char lbl_801A8760[];
 extern int heapAlloc();
 extern s32 dbgPrintf(const char *, ...);
@@ -54,26 +54,26 @@ void fn_8000AD30(void);
 s32 fn_8008F05C(void);
 s32 fn_8008F084(void);
 s32 fn_8000AD80(void *arg);
-void fn_8000B310(void *fmt, ...);
-u32 fn_8000B8F8(s32 arg0, s32 arg1);
+void dbgPanic(void *fmt, ...);
+u32 F_Load(s32 arg0, s32 arg1);
 s32 fn_8000BB90(void);
-s32 fn_8000BB98(s32 arg0);
-s32 fn_8000BC78(s32 arg0);
-s32 fn_8000BF08(s32 arg0);
-extern s32 fn_8000BB98(s32);
+s32 fileLoadAlloc(s32 arg0);
+s32 fileLoadAllocEnd(s32 arg0);
+s32 F_IsFile(s32 arg0);
+extern s32 fileLoadAlloc(s32);
 extern void heapFree(void *, s32);
-s32 fn_8000CA2C(s32 arg0, s32 arg1);
-s32 fn_8000CAD4(s32 arg0);
-int fn_8000D724();
-s32 fn_8000D9F0(s32 arg0, s32 arg1);
-void fn_8000DBCC(void);
-s32 fn_8000E06C(void *arg0, s32 flags);
-s32 fn_8000E338(s32 arg0);
-s32 fn_8000ED48(s32 arg0, u32 arg1, u32 arg2);
-s32 fn_8000EDFC(u32 arg0, u32 arg1);
-u32 fn_8000EEAC(u32 *arg0);
-s32 fn_8000F094(s32 arg0);
-void *fn_8000F478(s32 arg0, s32 flags);
+s32 aramFileLoad(s32 arg0, s32 arg1);
+s32 aramFileSetCacheFlags(s32 arg0);
+int fileReqGetCount();
+s32 fileReqLoadAram(s32 arg0, s32 arg1);
+void fileReqFreeAll(void);
+s32 packOpen(void *arg0, s32 flags);
+s32 packClose(s32 arg0);
+s32 assetFreeByName(s32 arg0, u32 arg1, u32 arg2);
+s32 assetFreeByFlags(u32 arg0, u32 arg1);
+u32 assetFree(u32 *arg0);
+s32 assetSetDefaultFlags(s32 arg0);
+void *assetLoad(s32 arg0, s32 flags);
 void fn_80012E54(void *arg0, u32 arg1);
 s32 fn_800131E4(s32 arg0, s32 arg1);
 s32 fn_80013258(void);
@@ -95,7 +95,7 @@ void fn_80013B24(u8 *arg0);
 s32 fn_80013BE8(void *arg0);
 s32 fn_80013C70(void *a0, s32 arg1);
 void fn_80013E00(void *arg0);
-s32 fn_8001A3C4(s32 arg0, s32 arg1);
+s32 txgLoad(s32 arg0, s32 arg1);
 void fn_8001AD70(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 void fn_8001ADD8(u8 *arg0, s32 arg1);
 
@@ -119,9 +119,9 @@ void fn_80036F84(char *buf, int mode, int idx, int a, int b, char *name);
 #undef memcpy
 
 void *fn_8004A618(s32 arg0, u32 arg1, s32 arg2);
-extern s32 fn_8000CAD4(s32);
-extern s32 fn_8000E06C(void *, s32);
-extern void *fn_8000F478(s32, s32);
+extern s32 aramFileSetCacheFlags(s32);
+extern s32 packOpen(void *, s32);
+extern void *assetLoad(s32, s32);
 u32 *scrGetOperand(void *arg0, void *arg1, s32 **arg2, u32 *arg3);
 u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4);
 u32 *fn_80072544(void *a0, u8 *a1, u32 *p) {
@@ -212,20 +212,20 @@ u32 *fn_80072544(void *a0, u8 *a1, u32 *p) {
 u32 *fn_80072814(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern s32 fn_8000B8F8(s32, s32);
+    extern s32 F_Load(s32, s32);
     extern s32 fn_8000BB90(s32, s32, s32);
-    extern s32 fn_8000BB98(s32);
-    extern s32 fn_8000BC78(s32);
-    extern s32 fn_8000BF08(s32);
+    extern s32 fileLoadAlloc(s32);
+    extern s32 fileLoadAllocEnd(s32);
+    extern s32 F_IsFile(s32);
     extern void fn_80036D40(s32, s32, s32, s32, s32, void *);
     extern void fn_80036F84(s32, s32, s32, s32, s32, s32);
-    extern void fn_8000CA2C(s32, s32);
-    extern s32 fn_8000CAD4(s32);
-    extern s32 fn_8000E06C(s32, s32);
-    extern s32 fn_8000E338(s32);
-    extern s32 fn_8000D724(void);
-    extern void fn_8000DBCC(void);
-    extern s32 fn_8000D9F0(s32, s32);
+    extern void aramFileLoad(s32, s32);
+    extern s32 aramFileSetCacheFlags(s32);
+    extern s32 packOpen(s32, s32);
+    extern s32 packClose(s32);
+    extern s32 fileReqGetCount(void);
+    extern void fileReqFreeAll(void);
+    extern s32 fileReqLoadAram(s32, s32);
     extern u8 lbl_801FE6B8;
     s32 *a;
     s32 *b;
@@ -234,7 +234,7 @@ u32 *fn_80072814(void *a0, u8 *a1, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_8000B8F8((s32)p, *a);
+        r = F_Load((s32)p, *a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         for (;;) {
@@ -261,7 +261,7 @@ u32 *fn_80072814(void *a0, u8 *a1, u32 *p) {
         }
         break;
     case 2:
-        r = fn_8000BB98((s32)p);
+        r = fileLoadAlloc((s32)p);
         *(s32 *)(a1 + 0x4C) = r;
         p++;
         *(s32 *)(a1 + 0x54) = r;
@@ -275,7 +275,7 @@ u32 *fn_80072814(void *a0, u8 *a1, u32 *p) {
         }
         break;
     case 3:
-        r = fn_8000BC78((s32)p);
+        r = fileLoadAllocEnd((s32)p);
         *(s32 *)(a1 + 0x4C) = r;
         p++;
         *(s32 *)(a1 + 0x54) = r;
@@ -289,7 +289,7 @@ u32 *fn_80072814(void *a0, u8 *a1, u32 *p) {
         }
         break;
     case 4:
-        r = fn_8000BF08((s32)p);
+        r = F_IsFile((s32)p);
         *(s32 *)(a1 + 0x4C) = r;
         p++;
         *(s32 *)(a1 + 0x54) = r;
@@ -304,7 +304,7 @@ u32 *fn_80072814(void *a0, u8 *a1, u32 *p) {
         break;
     case 5:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_8000B8F8(*b, *a);
+        r = F_Load(*b, *a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -318,19 +318,19 @@ u32 *fn_80072814(void *a0, u8 *a1, u32 *p) {
         break;
     case 7:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_8000BB98(*a);
+        r = fileLoadAlloc(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 8:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_8000BC78(*a);
+        r = fileLoadAllocEnd(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 9:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_8000BF08(*a);
+        r = F_IsFile(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -342,7 +342,7 @@ u32 *fn_80072814(void *a0, u8 *a1, u32 *p) {
         break;
     case 11:
         p = scrGetOperand(a0, a1, &a, p);
-        fn_8000CA2C((s32)p, *a);
+        aramFileLoad((s32)p, *a);
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -354,17 +354,17 @@ u32 *fn_80072814(void *a0, u8 *a1, u32 *p) {
         break;
     case 12:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        fn_8000CA2C(*a, *b);
+        aramFileLoad(*a, *b);
         break;
     case 13:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_8000CAD4(*a);
+        r = aramFileSetCacheFlags(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 14:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_8000E06C((s32)p, *a);
+        r = packOpen((s32)p, *a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         for (;;) {
@@ -378,13 +378,13 @@ u32 *fn_80072814(void *a0, u8 *a1, u32 *p) {
         break;
     case 15:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_8000E06C(*a, *b);
+        r = packOpen(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 16:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_8000E338(*a);
+        r = packClose(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -395,18 +395,18 @@ u32 *fn_80072814(void *a0, u8 *a1, u32 *p) {
         *(s32 *)(a1 + 0x5C) += 0xC;
         break;
     case 18:
-        r = fn_8000D724();
+        r = fileReqGetCount();
         *(s32 *)(a1 + 0x4C) = r;
         p++;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 19:
-        fn_8000DBCC();
+        fileReqFreeAll();
         p++;
         break;
     case 20:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_8000D9F0((s32)p, *a);
+        r = fileReqLoadAram((s32)p, *a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         for (;;) {
@@ -420,7 +420,7 @@ u32 *fn_80072814(void *a0, u8 *a1, u32 *p) {
         break;
     case 21:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_8000D9F0(*a, *b);
+        r = fileReqLoadAram(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -644,11 +644,11 @@ u32 *fn_80072E4C(void *a0, u8 *a1, u32 *p) {
 u32 *fn_800734E4(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-    extern u8 *fn_8000F478(u32 *, u32);
-    extern s32 fn_8000ED48(u32 *, s32, s32);
-    extern s32 fn_8000EDFC(s32, s32);
-    extern s32 fn_8000EEAC(s32);
-    extern s32 fn_8000F094(s32);
+    extern u8 *assetLoad(u32 *, u32);
+    extern s32 assetFreeByName(u32 *, s32, s32);
+    extern s32 assetFreeByFlags(s32, s32);
+    extern s32 assetFree(s32);
+    extern s32 assetSetDefaultFlags(s32);
     s32 *a;
     s32 *b;
     s32 *q;
@@ -656,7 +656,7 @@ u32 *fn_800734E4(void *a0, u8 *a1, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetOperand(a0, a1, &a, p);
-        r = (s32)fn_8000F478(p, *a);
+        r = (s32)assetLoad(p, *a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         for (;;) {
@@ -670,17 +670,17 @@ u32 *fn_800734E4(void *a0, u8 *a1, u32 *p) {
         break;
     case 1:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = (s32)fn_8000F478((u32 *)*a, *b);
+        r = (s32)assetLoad((u32 *)*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 2:
-        fn_8000EDFC(0xFF, 0x10000);
+        assetFreeByFlags(0xFF, 0x10000);
         p++;
         break;
     case 3:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_8000ED48(p, *a, *b);
+        r = assetFreeByName(p, *a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         for (;;) {
@@ -695,26 +695,26 @@ u32 *fn_800734E4(void *a0, u8 *a1, u32 *p) {
     case 4:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
         q = *(s32 **)(a1 + 0x5C);
-        r = fn_8000ED48((u32 *)*a, *b, *q);
+        r = assetFreeByName((u32 *)*a, *b, *q);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         *(s32 *)(a1 + 0x5C) += 4;
         break;
     case 5:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_8000EEAC(*a);
+        r = assetFree(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 6:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_8000EDFC(*a, *b);
+        r = assetFreeByFlags(*a, *b);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
     case 7:
         p = scrGetOperand(a0, a1, &a, p);
-        r = fn_8000F094(*a);
+        r = assetSetDefaultFlags(*a);
         *(s32 *)(a1 + 0x4C) = r;
         *(s32 *)(a1 + 0x54) = r;
         break;
@@ -899,8 +899,8 @@ u32 *fn_8007372C(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern s32 fn_80010210(void *, s32, s32);
-    extern s32 fn_8000EEAC(s32);
-    extern s32 fn_8000EDFC(s32, s32);
+    extern s32 assetFree(s32);
+    extern s32 assetFreeByFlags(s32, s32);
     extern void fn_80010494(u32);
     extern void fn_80011750(s32);
     extern void fn_80011974(s32, s32);
@@ -948,11 +948,11 @@ u32 *fn_8007372C(void *a0, u8 *a1, u32 *p) {
         break;
     case 2:
         p = scrGetOperand(a0, task, &a, p);
-        task->value = task->result = fn_8000EEAC((s32)((Model *)*a)->archive);
+        task->value = task->result = assetFree((s32)((Model *)*a)->archive);
         break;
     case 3:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        task->value = task->result = fn_8000EDFC(*a | 1, *b);
+        task->value = task->result = assetFreeByFlags(*a | 1, *b);
         break;
     case 4:
         p = scrGetOperand(a0, task, &a, p);
@@ -1078,7 +1078,7 @@ u32 *fn_80073F58(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern s32 fn_80014010(s32, s32, s32);
     extern void fn_800142F4(s32);
-    extern u8 *fn_8000F478(u32 *, u32);
+    extern u8 *assetLoad(u32 *, u32);
     extern s32 fn_80015AD8(s32);
     extern s32 fn_80014478(s32, s32, f32);
     extern s32 fn_80014F68(s32);
@@ -1087,8 +1087,8 @@ u32 *fn_80073F58(void *a0, u8 *a1, u32 *p) {
     extern s32 fn_80014B68(s32, s32);
     extern s32 fn_800145E8(s32, s32, s32, f32);
     extern s32 fn_80014540(s32);
-    extern s32 fn_8000EC4C(s32, s32);
-    extern s32 fn_8000EDFC(s32, s32);
+    extern s32 assetFreeByData(s32, s32);
+    extern s32 assetFreeByFlags(s32, s32);
     extern s32 fn_800143EC(s32, s32);
     extern s32 fn_80014570(s32, s32, s32);
     ScriptTask *task = (ScriptTask *)a1;
@@ -1116,7 +1116,7 @@ u32 *fn_80073F58(void *a0, u8 *a1, u32 *p) {
         break;
     case 2:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        *a = *(s32 *)(fn_8000F478(p, *b | 2) + 0x30);
+        *a = *(s32 *)(assetLoad(p, *b | 2) + 0x30);
         for (;;) {
             if ((*p & 0xFF000000) && (*p & 0xFF0000) && (*p & 0xFF00) && (*p & 0xFF)) {
                 p++;
@@ -1129,7 +1129,7 @@ u32 *fn_80073F58(void *a0, u8 *a1, u32 *p) {
     case 3:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
         q = task->sp;
-        *a = *(s32 *)(fn_8000F478((u32 *)*b, *q | 2) + 0x30);
+        *a = *(s32 *)(assetLoad((u32 *)*b, *q | 2) + 0x30);
         task->sp++;
         break;
     case 4:
@@ -1224,13 +1224,13 @@ u32 *fn_80073F58(void *a0, u8 *a1, u32 *p) {
         break;
     case 16:
         p = scrGetOperand(a0, task, &a, p);
-        r = fn_8000EC4C(*a, 2);
+        r = assetFreeByData(*a, 2);
         task->result = r;
         task->value = r;
         break;
     case 17:
         p = scrGetTwoOperands(a0, task, &a, &b, p);
-        r = fn_8000EDFC(*a | 2, *b);
+        r = assetFreeByFlags(*a | 2, *b);
         task->result = r;
         task->value = r;
         break;
@@ -1820,7 +1820,7 @@ u32 *fn_80075920(void *a0, u8 *a1, u32 *p) {
 }
 
 u32 *fn_80075BA4(void *arg0, void *arg1, u32 *arg2) {
-    void fn_8000B310(void *, ...);
+    void dbgPanic(void *, ...);
     void strcpy(void *, u32 *);
     extern u8 lbl_80185F9C[];
     u32 sp14[64];
@@ -1831,7 +1831,7 @@ u32 *fn_80075BA4(void *arg0, void *arg1, u32 *arg2) {
         {
             s32 *p = (s32 *)(*(u8 **)((u8 *)arg0 + 0x10) + 0x30);
             if (*p < 0) {
-                fn_8000B310(lbl_80185F9C);
+                dbgPanic(lbl_80185F9C);
             } else {
                 *p = *p + 1;
             }
@@ -1858,18 +1858,18 @@ u32 *fn_80075BA4(void *arg0, void *arg1, u32 *arg2) {
 
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
 extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 u32 *fn_80075C84(void *arg0, u8 *arg1, u32 *arg2) {
     u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     u32 *scrGetTwoOperands(void *, u8 *, s32 **, s32 **, u32 *);
-    s32 fn_8001A3C4(u32 *, s32);
+    s32 txgLoad(u32 *, s32);
     s32 *sp18;
     s32 *sp14;
     s32 r;
     switch ((*arg2 >> 16) & 0xFF) {
     case 0:
         arg2 = scrGetOperand(arg0, arg1, &sp18, arg2);
-        r = fn_8001A3C4(arg2, *sp18 | 8);
+        r = txgLoad(arg2, *sp18 | 8);
         *(s32 *)(arg1 + 0x4C) = r;
         *(s32 *)(arg1 + 0x54) = r;
         while (1) {
@@ -1884,7 +1884,7 @@ u32 *fn_80075C84(void *arg0, u8 *arg1, u32 *arg2) {
         break;
     case 1:
         arg2 = scrGetTwoOperands(arg0, arg1, &sp18, &sp14, arg2);
-        r = fn_8001A3C4((u32 *)*sp18, *sp14 | 8);
+        r = txgLoad((u32 *)*sp18, *sp14 | 8);
         *(s32 *)(arg1 + 0x4C) = r;
         *(s32 *)(arg1 + 0x54) = r;
         break;

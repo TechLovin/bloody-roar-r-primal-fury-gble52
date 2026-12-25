@@ -48,9 +48,9 @@ typedef struct {
 } Unk801AA3A8;
 extern Unk801AA3A8 lbl_801AA3A8;
 extern s32 lbl_801FF4A4;
-extern s32 fn_8000CAD4(s32);
-extern s32 fn_8000E06C(void *, s32);
-extern s32 fn_8000E338(s32);
+extern s32 aramFileSetCacheFlags(s32);
+extern s32 packOpen(void *, s32);
+extern s32 packClose(s32);
 extern void *fn_8000B380(void);
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct FileReq {
@@ -136,17 +136,17 @@ extern void fn_80153F2C(void);
 extern void fn_80153F68(void);
 extern void fn_80153F94(void);
 extern void HSD_ObjDumpStat(void);
-extern void fn_8000B7A4(void);
-extern void fn_8000D268(s32);
-extern void fn_8000E3CC(s32);
+extern void dbgReportMemory(void);
+extern void aramFileReport(s32);
+extern void packReport(s32);
 extern char lbl_8017B8B8[];
 extern char lbl_801FC2E0[];
 extern char lbl_801FD8B8;
 
-s32 fn_8000D294(void) {
+s32 fileUpdate(void) {
     extern char lbl_801AA414[];
-    extern void fn_8000D364(void *, s32);
-    extern void fn_8000EA50(s32, s32);
+    extern void fileReqTask(void *, s32);
+    extern void discErrorPrint(s32, s32);
     extern s32 frameWait(void);
     extern void fn_8008F900(void);
     extern void frameDraw(void);
@@ -155,38 +155,38 @@ s32 fn_8000D294(void) {
     u8 *g;
     u32 *flags;
     s32 pad[2];
-    fn_8000D364(lbl_801AA414, 0);
+    fileReqTask(lbl_801AA414, 0);
     fn_8008FAB4();
     fn_800E8B54();
     g = lbl_801A8D78;
     flags = (u32 *)(g + 0x1370);
     if (*(u32 *)(g + 0x1370) & 1) {
-        fn_8000EA2C();
+        discErrorBegin();
         do {
             *(s32 *)(g + 0x3C) = 0;
-            fn_8000EA50(*(s32 *)(g + 0x136C), 0);
+            discErrorPrint(*(s32 *)(g + 0x136C), 0);
             frameDraw();
             ret = frameWait();
             padUpdate();
             if (!(*flags & 2)) {
                 *flags |= 4;
-                fn_8000D364(lbl_801AA414, 0);
+                fileReqTask(lbl_801AA414, 0);
                 fn_8008F900();
                 fn_8008FAB4();
                 fn_800E8B54();
             }
         } while (*flags & 0xC3);
-        fn_8000EBA0();
+        discErrorEnd();
         *flags &= ~4;
     }
     return ret;
 }
 
-s32 fn_8000D364(u32 *arg0, u32 arg1) {
+s32 fileReqTask(u32 *arg0, u32 arg1) {
     extern char lbl_801A8760[];
     extern FileReqList lbl_801AA400;
-    s32 fn_8000B278();
-    s32 fn_8000E92C();
+    s32 sysCheckReset();
+    s32 discErrorCheck();
     s32 DVDGetCommandBlockStatus(void *);
     s32 DVDConvertPathToEntrynum(void *);
     s32 DVDOpen(void *, void *);
@@ -194,8 +194,8 @@ s32 fn_8000D364(u32 *arg0, u32 arg1) {
     s32 DVDReadAsyncPrio(void *, u32, u32, u32, s32, s32);
     s32 heapAlloc(void *, u32);
     s32 heapAllocEnd(void *, u32);
-    s32 fn_8000C13C(u32);
-    void fn_8000CB28(void *, u32, u32, u32);
+    s32 osHeapAlloc(u32);
+    void aramFileAdd(void *, u32, u32, u32);
     void heapFree(void *, u32);
     u32 *r31;
     u32 *r4;
@@ -204,7 +204,7 @@ s32 fn_8000D364(u32 *arg0, u32 arg1) {
     if (arg1 != 0) {
         return 0;
     }
-    fn_8000B278();
+    sysCheckReset();
     if (((u32 *)&lbl_801AA400)[1] == 0) {
         return 0;
     }
@@ -224,7 +224,7 @@ s32 fn_8000D364(u32 *arg0, u32 arg1) {
         r31[0] &= ~0x200;
         if (r31[8] != 0) {
             DVDGetCommandBlockStatus(&r31[10]);
-            if (fn_8000E92C() != 0) {
+            if (discErrorCheck() != 0) {
                 r31[0] |= 0x200;
                 return 0;
             }
@@ -284,7 +284,7 @@ s32 fn_8000D364(u32 *arg0, u32 arg1) {
                         r31[4] = heapAllocEnd(lbl_801A8760, r31[7]);
                     }
                     if (r31[0] & 8) {
-                        r31[4] = fn_8000C13C(r31[7]);
+                        r31[4] = osHeapAlloc(r31[7]);
                     }
                     r31[8] = r31[8] + 1;
                 }
@@ -305,7 +305,7 @@ s32 fn_8000D364(u32 *arg0, u32 arg1) {
                 }
             case 5:
                 if (r31[0] & 0x20) {
-                    fn_8000CB28(&r31[25], r31[4], r31[7], r31[9]);
+                    aramFileAdd(&r31[25], r31[4], r31[7], r31[9]);
                 }
                 if (r31[0] & 0x20) {
                     heapFree(lbl_801A8760, r31[4]);
@@ -320,7 +320,7 @@ s32 fn_8000D364(u32 *arg0, u32 arg1) {
     return 0;
 }
 
-int fn_8000D724() {
+int fileReqGetCount() {
     extern FileReqList lbl_801AA400;
     PNode *n;
     s32 i = 0;
@@ -337,16 +337,16 @@ int fn_8000D724() {
     return i;
 }
 
-s32 fn_8000D770(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    M2C_UNK fn_8000DB64();
-    void *fn_8000DC64(s32);
-    void *fn_8000DD20();
+s32 fileReqLoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    M2C_UNK fileReqFree();
+    void *fileReqNew(s32);
+    void *fileReqFind();
     s32 temp_r31;
     s32 temp_r4;
     void *temp_r3;
     void *temp_r3_2;
 
-    temp_r3 = fn_8000DD20();
+    temp_r3 = fileReqFind();
     if (temp_r3 != NULL) {
         temp_r4 = M2C_FIELD(temp_r3, s32 *, 0);
         if (temp_r4 & 0x200) {
@@ -356,10 +356,10 @@ s32 fn_8000D770(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             return -1;
         }
         temp_r31 = M2C_FIELD(temp_r3, s32 *, 0x1C);
-        fn_8000DB64();
+        fileReqFree();
         return temp_r31;
     }
-    temp_r3_2 = fn_8000DC64(arg0);
+    temp_r3_2 = fileReqNew(arg0);
     M2C_FIELD(temp_r3_2, s32 *, 0) = 1;
     M2C_FIELD(temp_r3_2, s32 *, 0x14) = 2;
     M2C_FIELD(temp_r3_2, s32 *, 0x10) = arg1;
@@ -369,16 +369,16 @@ s32 fn_8000D770(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return -1;
 }
 
-s32 fn_8000D82C(s32 arg0) {
-    M2C_UNK fn_8000DB64();
-    void *fn_8000DC64(s32);
-    void *fn_8000DD20();
+s32 fileReqLoadAlloc(s32 arg0) {
+    M2C_UNK fileReqFree();
+    void *fileReqNew(s32);
+    void *fileReqFind();
     s32 temp_r31;
     s32 temp_r4;
     void *temp_r3;
     void *temp_r3_2;
 
-    temp_r3 = fn_8000DD20();
+    temp_r3 = fileReqFind();
     if (temp_r3 != NULL) {
         temp_r4 = M2C_FIELD(temp_r3, s32 *, 0);
         if (temp_r4 & 0x200) {
@@ -388,10 +388,10 @@ s32 fn_8000D82C(s32 arg0) {
             return -1;
         }
         temp_r31 = M2C_FIELD(temp_r3, s32 *, 0x10);
-        fn_8000DB64();
+        fileReqFree();
         return temp_r31;
     }
-    temp_r3_2 = fn_8000DC64(arg0);
+    temp_r3_2 = fileReqNew(arg0);
     M2C_FIELD(temp_r3_2, s32 *, 0) = 2;
     M2C_FIELD(temp_r3_2, s32 *, 0x14) = 2;
     M2C_FIELD(temp_r3_2, s32 *, 0x10) = 0;
@@ -401,16 +401,16 @@ s32 fn_8000D82C(s32 arg0) {
     return -1;
 }
 
-s32 fn_8000D8C0(s32 arg0) {
-    M2C_UNK fn_8000DB64();
-    void *fn_8000DC64(s32);
-    void *fn_8000DD20();
+s32 fileReqLoadAllocEnd(s32 arg0) {
+    M2C_UNK fileReqFree();
+    void *fileReqNew(s32);
+    void *fileReqFind();
     s32 temp_r31;
     s32 temp_r4;
     void *temp_r3;
     void *temp_r3_2;
 
-    temp_r3 = fn_8000DD20();
+    temp_r3 = fileReqFind();
     if (temp_r3 != NULL) {
         temp_r4 = M2C_FIELD(temp_r3, s32 *, 0);
         if (temp_r4 & 0x200) {
@@ -420,10 +420,10 @@ s32 fn_8000D8C0(s32 arg0) {
             return -1;
         }
         temp_r31 = M2C_FIELD(temp_r3, s32 *, 0x10);
-        fn_8000DB64();
+        fileReqFree();
         return temp_r31;
     }
-    temp_r3_2 = fn_8000DC64(arg0);
+    temp_r3_2 = fileReqNew(arg0);
     M2C_FIELD(temp_r3_2, s32 *, 0) = 4;
     M2C_FIELD(temp_r3_2, s32 *, 0x14) = 2;
     M2C_FIELD(temp_r3_2, s32 *, 0x10) = 0;
@@ -433,16 +433,16 @@ s32 fn_8000D8C0(s32 arg0) {
     return -1;
 }
 
-s32 fn_8000D958(s32 arg0) {
-    M2C_UNK fn_8000DB64();
-    void *fn_8000DC64(s32);
-    void *fn_8000DD20();
+s32 fileReqLoadOSAlloc(s32 arg0) {
+    M2C_UNK fileReqFree();
+    void *fileReqNew(s32);
+    void *fileReqFind();
     s32 temp_r31;
     s32 temp_r4;
     void *temp_r3;
     void *temp_r3_2;
 
-    temp_r3 = fn_8000DD20();
+    temp_r3 = fileReqFind();
     if (temp_r3 != NULL) {
         temp_r4 = M2C_FIELD(temp_r3, s32 *, 0);
         if (temp_r4 & 0x200) {
@@ -452,10 +452,10 @@ s32 fn_8000D958(s32 arg0) {
             return -1;
         }
         temp_r31 = M2C_FIELD(temp_r3, s32 *, 0x10);
-        fn_8000DB64();
+        fileReqFree();
         return temp_r31;
     }
-    temp_r3_2 = fn_8000DC64(arg0);
+    temp_r3_2 = fileReqNew(arg0);
     M2C_FIELD(temp_r3_2, s32 *, 0) = 8;
     M2C_FIELD(temp_r3_2, s32 *, 0x14) = 2;
     M2C_FIELD(temp_r3_2, s32 *, 0x10) = 0;
@@ -465,18 +465,18 @@ s32 fn_8000D958(s32 arg0) {
     return -1;
 }
 
-s32 fn_8000D9F0(s32 arg0, s32 arg1) {
-    M2C_UNK fn_8000DB64();
-    void *fn_8000CCF4(s32);
-    void *fn_8000DC64(s32);
-    void *fn_8000DD20();
+s32 fileReqLoadAram(s32 arg0, s32 arg1) {
+    M2C_UNK fileReqFree();
+    void *aramFileFind(s32);
+    void *fileReqNew(s32);
+    void *fileReqFind();
     s32 temp_r31;
     s32 temp_r4;
     void *temp_r3;
     void *temp_r3_2;
     void *temp_r3_3;
 
-    temp_r3_2 = fn_8000DD20();
+    temp_r3_2 = fileReqFind();
     if (temp_r3_2 != NULL) {
         temp_r4 = M2C_FIELD(temp_r3_2, s32 *, 0);
         if (temp_r4 & 0x200) {
@@ -486,14 +486,14 @@ s32 fn_8000D9F0(s32 arg0, s32 arg1) {
             return -1;
         }
         temp_r31 = M2C_FIELD(temp_r3_2, s32 *, 0x1C);
-        fn_8000DB64();
+        fileReqFree();
         return temp_r31;
     }
-    temp_r3 = fn_8000CCF4(arg0);
+    temp_r3 = aramFileFind(arg0);
     if (temp_r3 != NULL) {
         return M2C_FIELD(temp_r3, s32 *, 0x14);
     }
-    temp_r3_3 = fn_8000DC64(arg0);
+    temp_r3_3 = fileReqNew(arg0);
     M2C_FIELD(temp_r3_3, s32 *, 0) = 0x20;
     M2C_FIELD(temp_r3_3, s32 *, 0x14) = 2;
     M2C_FIELD(temp_r3_3, s32 *, 0x10) = 0;
@@ -504,7 +504,7 @@ s32 fn_8000D9F0(s32 arg0, s32 arg1) {
     return -1;
 }
 
-void fn_8000DAB0(s32 arg0) {
+void fileReqInit(s32 arg0) {
     extern s32 poolCreate(s16, s32);
     extern FileReqList lbl_801AA400;
     char *p = (char *)&lbl_801AA400;
@@ -535,7 +535,7 @@ void fn_8000DAB0(s32 arg0) {
     }
 }
 
-s32 fn_8000DB64(u32 *arg0) {
+s32 fileReqFree(u32 *arg0) {
     extern FileReqList lbl_801AA400;
     char *p = (char *)&lbl_801AA400;
     u32 *prev;
@@ -563,7 +563,7 @@ s32 fn_8000DB64(u32 *arg0) {
     return *head;
 }
 
-void fn_8000DBCC(void) {
+void fileReqFreeAll(void) {
     PNode *n;
     PNode *next;
     if (lbl_801AA400.pool == NULL) {
@@ -580,7 +580,7 @@ void fn_8000DBCC(void) {
     }
 }
 
-void *fn_8000DC64(const char *arg1) {
+void *fileReqNew(const char *arg1) {
     extern FileReqList lbl_801AA400;
     extern void strcpy(void *, const char *);
     char *p = (char *)&lbl_801AA400;
@@ -609,7 +609,7 @@ void *fn_8000DC64(const char *arg1) {
     return node;
 }
 
-s32 fn_8000DD20(char *name) {
+s32 fileReqFind(char *name) {
     extern FileReqList lbl_801AA400;
     s32 s;
     char *e;

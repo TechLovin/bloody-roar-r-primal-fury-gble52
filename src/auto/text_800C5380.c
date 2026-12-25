@@ -117,10 +117,10 @@ extern s32 HSD_LObjLoadDesc(void *);
 extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 extern u32 lbl_801A8C34[];
 extern f32 *lbl_801FF46C;
-extern void *fn_8000F478(s32, s32);
+extern void *assetLoad(s32, s32);
 extern void strcpy(void *, u32 *);
 extern s32 strlen(const char *);
 extern void HSD_JObjWalkTree(void *, void *, int);
@@ -190,8 +190,8 @@ void fn_8000AC94(s32 arg0);
 void fn_8000AD30(void);
 s32 fn_8000AD80(void *arg);
 extern void heapFree(void *, s32);
-s32 fn_8000EDFC(u32 arg0, u32 arg1);
-void *fn_8000F478(s32 arg0, s32 flags);
+s32 assetFreeByFlags(u32 arg0, u32 arg1);
+void *assetLoad(s32 arg0, s32 flags);
 
 struct EOwner;
 void *fn_80010210(void *arg0, s32 arg1, s32 arg2);
@@ -220,7 +220,7 @@ extern s32 fn_80163504(s32);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 s32 fn_80013C70(void *a0, s32 arg1);
 void fn_80013E00(void *arg0);
-s32 fn_8001A3C4(s32 arg0, s32 arg1);
+s32 txgLoad(s32 arg0, s32 arg1);
 extern u8 lbl_801A8C74[];
 extern s32 taskSendAll(s32);
 extern void *memset(void *, int, u32);
@@ -230,12 +230,12 @@ f32 PSVECMag(void *);
 void PSVECScale(void *, void *, f32);
 void HSD_CObjSetEyePosition(s32, f32 *);
 void HSD_CObjSetInterest(s32, f32 *);
-extern void *fn_8000F478(s32, s32);
+extern void *assetLoad(s32, s32);
 extern u8 lbl_80200009;
 extern u8 lbl_8020000A;
 extern u8 lbl_8020000B;
 extern void strcpy(void *, u32 *);
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 extern void fn_800C56D0(f32 *, f32 *);
 extern void GXClearVtxDesc(void);
 extern void GXSetVtxDesc(s32, s32);
@@ -624,7 +624,7 @@ s32 fn_800C5ED8() {
     extern void fn_8000AC94(s32);
     extern void fn_8000AD30(void);
     extern s32 fn_8000AD80(void *);
-    extern void fn_8000EDFC(s32, s32);
+    extern void assetFreeByFlags(s32, s32);
     extern void fn_800C6044(void);
     extern void fn_800C6074(void);
     extern void fn_800C9A70(void);
@@ -678,7 +678,7 @@ s32 fn_800C5ED8() {
     frameExit();
     fn_8000AD30();
     fn_800C9AA4();
-    fn_8000EDFC(0xFF, 0x10000);
+    assetFreeByFlags(0xFF, 0x10000);
     return *res;
 }
 
@@ -2031,7 +2031,7 @@ void fn_800C886C(char *arg0) {
 int fn_800C8914(char *arg0) {
     s32 r;
     s32 *p;
-    r = fn_8001A3C4((s32)(arg0 + 0x258), 0);
+    r = txgLoad((s32)(arg0 + 0x258), 0);
     if (r != 0) {
         p = (s32 *)heapAlloc(lbl_801A8760, 0x2C);
         memset(p, 0, 0x2C);
@@ -2074,7 +2074,7 @@ static char sCharBankNames[17][0x10] = {
 };
 
 static inline s32 *getParticleBank(char *name) {
-    u8 *o = fn_8000F478((s32)name, 4);
+    u8 *o = assetLoad((s32)name, 4);
     if (o == NULL) {
         return NULL;
     }

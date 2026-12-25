@@ -27,10 +27,10 @@ s32 taskSendAll(s32 arg0);
 void taskDelete();
 s16 fn_8000ABE8(s32 a);
 s32 fn_8000AD80(void *arg);
-s32 fn_8000C918(u32 arg0, u32 arg1);
-s32 fn_8000CA2C(s32 arg0, s32 arg1);
-void fn_8000D0B0(void);
-s32 fn_8000D9F0(s32 arg0, s32 arg1);
+s32 aramFileFreeByFlags(u32 arg0, u32 arg1);
+s32 aramFileLoad(s32 arg0, s32 arg1);
+void aramFileCompact(void);
+s32 fileReqLoadAram(s32 arg0, s32 arg1);
 void fn_80022310(s32 arg0);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
@@ -255,94 +255,94 @@ void fn_800232E0(s32 arg0) {
 
 void fn_80036F84(char *, int, int, int, int, char *);
 void fn_8002354C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
-    void fn_8000D0B0();
+    void aramFileCompact();
     char buf[0x100];
     u8 *g = (u8 *)&lbl_801AAFF8;
     if (a0 > 0 && *(s32 *)(g + 0x694) != a0) {
         *(s32 *)(g + 0x694) = a0;
-        fn_8000C918(0x10000, 0);
+        aramFileFreeByFlags(0x10000, 0);
     }
     if (a1 > 0) {
         if (*(s32 *)(g + 0x698) != a1) {
             *(s32 *)(g + 0x698) = a1;
             *(s32 *)(g + 0x6A8) = a2;
-            fn_8000C918(0x440000, 0);
+            aramFileFreeByFlags(0x440000, 0);
         } else if (*(s32 *)(g + 0x6A8) != a2) {
             *(s32 *)(g + 0x6A8) = a2;
-            fn_8000C918(0x400000, 0);
+            aramFileFreeByFlags(0x400000, 0);
         }
     }
     if (a3 > 0) {
         if (*(s32 *)(g + 0x69C) != a3) {
             *(s32 *)(g + 0x69C) = a3;
             *(s32 *)(g + 0x6AC) = a4;
-            fn_8000C918(0x880000, 0);
+            aramFileFreeByFlags(0x880000, 0);
         } else if (*(s32 *)(g + 0x6AC) != a4) {
             *(s32 *)(g + 0x6AC) = a4;
-            fn_8000C918(0x800000, 0);
+            aramFileFreeByFlags(0x800000, 0);
         }
     }
-    fn_8000D0B0(0);
+    aramFileCompact(0);
     switch (a5) {
     case 0:
         if (a0 > 0) {
             fn_80036F84(buf, 4, 0, 0, 0, 0);
-            fn_8000CA2C((s32)buf, 0x2000);
+            aramFileLoad((s32)buf, 0x2000);
             fn_80036F84(buf, 2, a0, 0, 0, 0);
-            fn_8000CA2C((s32)buf, 0x10000);
+            aramFileLoad((s32)buf, 0x10000);
         }
         if (a1 > 0) {
             fn_80036F84(buf, 1, 0, 0, 0, 0);
-            fn_8000CA2C((s32)buf, 0x2000);
+            aramFileLoad((s32)buf, 0x2000);
             fn_80036F84(buf, 1, a1, 0xA, 0, 0);
-            fn_8000CA2C((s32)buf, 0x40000);
+            aramFileLoad((s32)buf, 0x40000);
             fn_80036F84(buf, 1, a1, 0x1E, 0, 0);
-            fn_8000CA2C((s32)buf, 0x40000);
+            aramFileLoad((s32)buf, 0x40000);
             fn_80036F84(buf, 1, a1, a2, 0, 0);
-            fn_8000CA2C((s32)buf, 0x400000);
+            aramFileLoad((s32)buf, 0x400000);
         }
         if (a3 > 0) {
             fn_80036F84(buf, 1, 0, 0, 0, 0);
-            fn_8000CA2C((s32)buf, 0x2000);
+            aramFileLoad((s32)buf, 0x2000);
             fn_80036F84(buf, 1, a3, 0xA, 0, 0);
-            fn_8000CA2C((s32)buf, 0x80000);
+            aramFileLoad((s32)buf, 0x80000);
             fn_80036F84(buf, 1, a3, 0x1E, 0, 0);
-            fn_8000CA2C((s32)buf, 0x80000);
+            aramFileLoad((s32)buf, 0x80000);
             fn_80036F84(buf, 1, a3, a4, 0, 0);
-            fn_8000CA2C((s32)buf, 0x800000);
+            aramFileLoad((s32)buf, 0x800000);
         }
         break;
     case 1:
     case 2:
         if (a0 > 0) {
             fn_80036F84(buf, 4, 0, 0, 0, 0);
-            fn_8000D9F0((s32)buf, 0x2000);
+            fileReqLoadAram((s32)buf, 0x2000);
             fn_80036F84(buf, 2, a0, 0, 0, 0);
-            fn_8000D9F0((s32)buf, 0x10000);
+            fileReqLoadAram((s32)buf, 0x10000);
         }
         if (a1 > 0) {
             fn_80036F84(buf, 1, 0, 0, 0, 0);
-            fn_8000D9F0((s32)buf, 0x2000);
+            fileReqLoadAram((s32)buf, 0x2000);
             fn_80036F84(buf, 1, a1, 0xA, 0, 0);
-            fn_8000D9F0((s32)buf, 0x40000);
+            fileReqLoadAram((s32)buf, 0x40000);
             fn_80036F84(buf, 1, a1, 0x1E, 0, 0);
             if (a5 == 2) {
-                fn_8000D9F0((s32)buf, 0x40000);
+                fileReqLoadAram((s32)buf, 0x40000);
             }
             fn_80036F84(buf, 1, a1, a2, 0, 0);
-            fn_8000D9F0((s32)buf, 0x400000);
+            fileReqLoadAram((s32)buf, 0x400000);
         }
         if (a3 > 0) {
             fn_80036F84(buf, 1, 0, 0, 0, 0);
-            fn_8000D9F0((s32)buf, 0x2000);
+            fileReqLoadAram((s32)buf, 0x2000);
             fn_80036F84(buf, 1, a3, 0xA, 0, 0);
-            fn_8000D9F0((s32)buf, 0x80000);
+            fileReqLoadAram((s32)buf, 0x80000);
             fn_80036F84(buf, 1, a3, 0x1E, 0, 0);
             if (a5 == 2) {
-                fn_8000D9F0((s32)buf, 0x80000);
+                fileReqLoadAram((s32)buf, 0x80000);
             }
             fn_80036F84(buf, 1, a3, a4, 0, 0);
-            fn_8000D9F0((s32)buf, 0x800000);
+            fileReqLoadAram((s32)buf, 0x800000);
         }
         break;
     }

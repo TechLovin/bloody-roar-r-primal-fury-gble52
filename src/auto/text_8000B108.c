@@ -49,12 +49,12 @@ typedef struct {
 extern Unk801AA3A8 lbl_801AA3A8;
 extern s32 lbl_801FF4A4;
 extern s32 lbl_801FF4A8;
-extern s32 fn_8000B8F0(void);
-extern u32 fn_8000C0CC(s32);
-extern s32 fn_8000C498(s32);
-extern s32 fn_8000CAD4(s32);
-extern s32 fn_8000E06C(void *, s32);
-extern s32 fn_8000E338(s32);
+extern s32 fileGetMode(void);
+extern u32 dvdFileGetLength(s32);
+extern s32 fcacheAdd(s32);
+extern s32 aramFileSetCacheFlags(s32);
+extern s32 packOpen(void *, s32);
+extern s32 packClose(s32);
 extern void *fn_8000B380(void);
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct PHead2 { u32 a[3]; u32 unkC; u32 b[2]; PNode *unk18; } PHead2;
@@ -95,13 +95,13 @@ extern void fn_80153F2C(void);
 extern void fn_80153F68(void);
 extern void fn_80153F94(void);
 extern void HSD_ObjDumpStat(void);
-extern void fn_8000B7A4(void);
-extern void fn_8000D268(s32);
-extern void fn_8000E3CC(s32);
+extern void dbgReportMemory(void);
+extern void aramFileReport(s32);
+extern void packReport(s32);
 extern char lbl_8017B8B8[];
 extern char lbl_801FC2E0[];
 extern char lbl_801FD8B8;
-void fn_8000B108(s32 arg0) {
+void dbgReportStats(s32 arg0) {
     extern void HSD_GetHeap(void);
     extern int OSCheckHeap(void);
     char *p;
@@ -131,12 +131,12 @@ void fn_8000B108(s32 arg0) {
             __assert(p + 0x78, 0xED, &lbl_801FD8B8);
         }
         HSD_ObjDumpStat();
-        fn_8000B7A4();
+        dbgReportMemory();
         if (var_r30 > 2) {
             fn_80007A84(lbl_801A8760);
         }
-        fn_8000D268(0);
-        fn_8000E3CC(0);
+        aramFileReport(0);
+        packReport(0);
     }
     HSD_GetHeap();
     if (OSCheckHeap() > 0) {
@@ -146,7 +146,7 @@ void fn_8000B108(s32 arg0) {
     taskGetCount();
 }
 
-void fn_8000B22C(void) {
+void sysReset(void) {
     M2C_UNK OSResetSystem(M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK frameWait();
     M2C_UNK frameDraw();
@@ -164,7 +164,7 @@ loop_1:
     goto loop_1;
 }
 
-void fn_8000B278(void) {
+void sysCheckReset(void) {
     M2C_UNK OSResetSystem(M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK frameWait();
     M2C_UNK frameDraw();
@@ -172,7 +172,7 @@ void fn_8000B278(void) {
     if ((flags & 0x10) && !(flags & 4)) {
         fn_80161B58();
         fn_8008F00C();
-        if (fn_8000D724() == 0 && OSGetResetSwitchState() == 0) {
+        if (fileReqGetCount() == 0 && OSGetResetSwitchState() == 0) {
             fn_8000A224();
             HSD_VISetUserPreRetraceCallback(0);
             HSD_VISetUserPostRetraceCallback(0);
@@ -188,7 +188,7 @@ void fn_8000B278(void) {
     }
 }
 
-void fn_8000B310(void *fmt, ...) {
+void dbgPanic(void *fmt, ...) {
     VaList ap;
     va_start_(ap, fmt);
     *(s32 *)1 = 0;
@@ -265,7 +265,7 @@ void *fn_8000B380(void) {
     return ip;
 }
 
-void fn_8000B5C8(void) {
+void dbgPrintMemory(void) {
     extern char lbl_8017B8B8[];
     extern s32 __OSCurrHeap;
     extern u32 *fn_8014F5F4(void);
@@ -273,7 +273,7 @@ void fn_8000B5C8(void) {
     extern u32 OSCheckHeap(void);
     extern s32 OSAllocFromHeap(s32, s32);
     extern void OSFreeToHeap(s32, s32);
-    extern s32 fn_8000C134(void);
+    extern s32 osHeapGetCount(void);
     char *s = lbl_8017B8B8;
     u32 *p;
     u32 total;
@@ -313,18 +313,18 @@ void fn_8000B5C8(void) {
             n++;
         }
         dbgPrintf(s + 0x11C, n << 7, n << 17);
-        dbgPrintf(s + 0x134, fn_8000C134());
+        dbgPrintf(s + 0x134, osHeapGetCount());
     }
 }
 
 /* Debug report, compiled out in the release build: only the arguments are evaluated. */
 #define HEAP_REPORT (void)
 
-void fn_8000B7A4(void) {
+void dbgReportMemory(void) {
     extern u32 *fn_8014F5F4(void);
     extern void HSD_GetHeap(void);
     extern u32 OSCheckHeap(void);
-    extern s32 fn_8000C134(void);
+    extern s32 osHeapGetCount(void);
     u32 *p;
     u32 total;
     if (lbl_801AA188[0] > 1) {
@@ -338,11 +338,11 @@ void fn_8000B7A4(void) {
         HEAP_REPORT(p[4] >> 10, p[4]);
         HEAP_REPORT((p[4] - total) >> 10, p[4] - total);
         HEAP_REPORT(total >> 10);
-        HEAP_REPORT(fn_8000C134());
+        HEAP_REPORT(osHeapGetCount());
     }
 }
 
-s32 fn_8000B7E8(void) {
+s32 randGet(void) {
     extern u32 lbl_801FF498;
     lbl_801FF498 = (lbl_801FF498 * 0x41C64E6D) + 0x3039;
     return ((u32) lbl_801FF498 >> 0x10U) & 0x7FFF;
@@ -350,7 +350,7 @@ s32 fn_8000B7E8(void) {
 
 extern void srand(s32);
 extern s32 lbl_801FF498;
-void fn_8000B80C(s32 arg0) {
+void randSeed(s32 arg0) {
     s32 var_r31;
 
     var_r31 = arg0;
@@ -362,120 +362,120 @@ void fn_8000B80C(s32 arg0) {
     *(s32 *)lbl_801FF340 = var_r31;
 }
 
-void fn_8000B850() {
-    M2C_UNK fn_8000B88C();
-    M2C_UNK fn_8000C1BC(M2C_UNK, M2C_UNK);
-    M2C_UNK fn_8000C874(M2C_UNK);
-    M2C_UNK fn_8000DDBC(M2C_UNK);
-    fn_8000B88C();
-    fn_8000C1BC(0, 0);
-    fn_8000DDBC(0);
-    fn_8000C874(0);
+void fileInit() {
+    M2C_UNK F_SetMode();
+    M2C_UNK fcacheInit(M2C_UNK, M2C_UNK);
+    M2C_UNK aramFileInit(M2C_UNK);
+    M2C_UNK packInit(M2C_UNK);
+    F_SetMode();
+    fcacheInit(0, 0);
+    packInit(0);
+    aramFileInit(0);
 }
 
-void fn_8000B88C(s32 arg0) {
+void F_SetMode(s32 arg0) {
     extern char lbl_8017BA18[];
     extern s16 lbl_801FF4A0;
-    extern void fn_8000B310(const char *, ...);
-    extern void fn_8000C840();
+    extern void dbgPanic(const char *, ...);
+    extern void fileMode1Init();
     lbl_801FF4A0 = (s16)arg0;
     switch (lbl_801FF4A0) {
     case 0:
         break;
     case 1:
-        fn_8000C840();
+        fileMode1Init();
         break;
     case 2:
         break;
     default:
-        fn_8000B310(lbl_8017BA18);
+        dbgPanic(lbl_8017BA18);
         break;
     }
 }
 
-s32 fn_8000B8F0(void) {
+s32 fileGetMode(void) {
     extern s16 lbl_801FF4A0;
     return lbl_801FF4A0;
 }
 
-s32 fn_8000B8F8(s32 arg0, s32 arg1) {
-    extern void fn_8000B310(const char *, ...);
-    extern s32 fn_8000B9A4(s32, s32);
-    extern s32 fn_8000C844(s32, s32);
-    extern void *fn_8000CEC0(s32, s32);
-    extern void *fn_8000E5AC(s32, s32);
+s32 F_Load(s32 arg0, s32 arg1) {
+    extern void dbgPanic(const char *, ...);
+    extern s32 dvdFileLoad(s32, s32);
+    extern s32 fileMode1Load(s32, s32);
+    extern void *aramFileRead(s32, s32);
+    extern void *packLoadFile(s32, s32);
     extern char lbl_8017BA34[];
     extern s16 lbl_801FF4A0;
     void *entry;
 
-    entry = fn_8000E5AC(arg0, arg1);
+    entry = packLoadFile(arg0, arg1);
     if (entry != NULL) {
         return (s32)entry;
     }
-    entry = fn_8000CEC0(arg0, arg1);
+    entry = aramFileRead(arg0, arg1);
     if (entry != NULL) {
         return (s32)entry;
     }
     switch (lbl_801FF4A0) {
     case 0:
-        return fn_8000B9A4(arg0, arg1);
+        return dvdFileLoad(arg0, arg1);
     case 1:
-        return fn_8000C844(arg0, arg1);
+        return fileMode1Load(arg0, arg1);
     default:
-        fn_8000B310(lbl_8017BA34);
+        dbgPanic(lbl_8017BA34);
         return 0;
     }
 }
 
-s32 fn_8000B9A4(s32 arg0, s32 arg1) {
-    extern void fn_8000B310(const char *, ...);
+s32 dvdFileLoad(s32 arg0, s32 arg1) {
+    extern void dbgPanic(const char *, ...);
     extern s32 DVDOpen(s32, void *);
     extern void DVDClose(void *);
     extern s32 DVDReadPrio(void *, s32, s32, s32, s32);
-    extern s32 fn_8000CAEC(s32, s32, s32);
+    extern s32 aramFileCache(s32, s32, s32);
     extern char lbl_8017BA50[];
     u8 sp10[0x40];
     s32 temp_r31;
     s32 temp_r30;
     s32 name = arg0;
     if (DVDOpen(name, sp10) == 0) {
-        fn_8000B310(lbl_8017BA50, name);
+        dbgPanic(lbl_8017BA50, name);
     }
     temp_r31 = (*(s32 *)(sp10 + 0x34) + 0x1F) & ~0x1F;
     temp_r30 = DVDReadPrio(sp10, arg1, temp_r31, 0, 2);
     DVDClose(sp10);
-    fn_8000CAEC(arg0, arg1, temp_r30);
+    aramFileCache(arg0, arg1, temp_r30);
     return temp_r31;
 }
 
 #pragma push
 #pragma dont_inline on
-s32 fn_8000BA58(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern void fn_8000B310(const char *, ...);
-    extern u32 fn_8000CFB4();
-    extern s32 fn_8000BAF4(s32, s32, s32, s32);
+s32 F_LoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    extern void dbgPanic(const char *, ...);
+    extern u32 aramFileReadSize();
+    extern s32 dvdFileLoadSize(s32, s32, s32, s32);
     extern char lbl_8017BA68[];
     extern s16 lbl_801FF4A0;
     u32 temp_r3;
 
-    temp_r3 = fn_8000CFB4();
+    temp_r3 = aramFileReadSize();
     if (temp_r3 != 0U) {
         return temp_r3;
     }
     switch (lbl_801FF4A0) {
     case 0:
-        return fn_8000BAF4(arg0, arg1, arg2, arg3);
+        return dvdFileLoadSize(arg0, arg1, arg2, arg3);
     case 1:
     case 2:
     default:
-        fn_8000B310(lbl_8017BA68);
+        dbgPanic(lbl_8017BA68);
         return 0;
     }
 }
 #pragma pop
 
-s32 fn_8000BAF4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    extern void fn_8000B310(const char *, ...);
+s32 dvdFileLoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    extern void dbgPanic(const char *, ...);
     extern s32 DVDOpen(s32, void *);
     extern void DVDClose(void *);
     extern void DVDReadPrio(void *, s32, s32, s32, s32);
@@ -485,7 +485,7 @@ s32 fn_8000BAF4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 name = arg0;
 
     if (DVDOpen(name, sp18) == 0) {
-        fn_8000B310(lbl_8017BA50, name);
+        dbgPanic(lbl_8017BA50, name);
     }
     temp_r31 = (arg3 + 0x1F) & 0xFFFFFFE0;
     DVDReadPrio(sp18, arg1, temp_r31, arg2, 2);
@@ -497,14 +497,14 @@ s32 fn_8000BB90(void) {
     return 0;
 }
 
-s32 fn_8000BB98(s32 arg0) {
+s32 fileLoadAlloc(s32 arg0) {
     extern s32 heapAlloc(void *, s32);
-    extern s32 fn_8000C010();
+    extern s32 F_GetLength();
     extern char lbl_801A8760[];
     s32 size;
     s32 buf;
 
-    size = fn_8000C010();
+    size = F_GetLength();
     if (size == 0) {
         return 0;
     }
@@ -512,19 +512,19 @@ s32 fn_8000BB98(s32 arg0) {
     if (buf == 0) {
         return 0;
     }
-    fn_8000B8F8(arg0, buf);
+    F_Load(arg0, buf);
     return buf;
 }
 
-s32 fn_8000BC78(s32 arg0) {
+s32 fileLoadAllocEnd(s32 arg0) {
     extern s32 heapAllocEnd(void *, s32);
-    extern s32 fn_8000C010();
+    extern s32 F_GetLength();
     extern char lbl_801A8760[];
     s32 name = arg0;
     s32 size;
     s32 buf;
 
-    size = fn_8000C010();
+    size = F_GetLength();
     if (size == 0) {
         return 0;
     }
@@ -532,49 +532,49 @@ s32 fn_8000BC78(s32 arg0) {
     if (buf == 0) {
         return 0;
     }
-    fn_8000B8F8(name, buf);
+    F_Load(name, buf);
     return buf;
 }
 
-s32 fn_8000BD58(s32 arg0) {
-    extern s32 fn_8000C010();
-    extern s32 fn_8000C13C();
+s32 fileLoadOSAlloc(s32 arg0) {
+    extern s32 F_GetLength();
+    extern s32 osHeapAlloc();
     s32 buf;
 
-    if (fn_8000C010() == 0) {
+    if (F_GetLength() == 0) {
         return 0;
     }
-    buf = fn_8000C13C();
+    buf = osHeapAlloc();
     if (buf == 0) {
         return 0;
     }
-    fn_8000B8F8(arg0, buf);
+    F_Load(arg0, buf);
     return buf;
 }
 
-s32 fn_8000BE30(s32 arg0) {
-    extern s32 fn_8000C010();
+s32 fileLoadAudioAlloc(s32 arg0) {
+    extern s32 F_GetLength();
     extern s32 HSD_AudioMalloc();
     s32 buf;
 
-    if (fn_8000C010() == 0) {
+    if (F_GetLength() == 0) {
         return 0;
     }
     buf = HSD_AudioMalloc();
     if (buf == 0) {
         return 0;
     }
-    fn_8000B8F8(arg0, buf);
+    F_Load(arg0, buf);
     return buf;
 }
 
-s32 fn_8000BF08(s32 arg0) {
-    extern void fn_8000B310(const char *, ...);
-    extern s32 fn_8000BFDC(s32);
-    extern s32 fn_8000C758(s32);
-    extern s32 fn_8000C84C(s32);
-    extern s32 fn_8000CD90(s32);
-    extern s32 fn_8000E53C(s32);
+s32 F_IsFile(s32 arg0) {
+    extern void dbgPanic(const char *, ...);
+    extern s32 dvdFileIsFile(s32);
+    extern s32 fcacheFind(s32);
+    extern s32 fileMode1IsFile(s32);
+    extern s32 aramFileIsFile(s32);
+    extern s32 packIsFile(s32);
     extern char lbl_8017BA88[];
     extern s16 lbl_801FF4A0;
     s32 temp_r3;
@@ -582,31 +582,31 @@ s32 fn_8000BF08(s32 arg0) {
     if (arg0 == 0) {
         return 0;
     }
-    temp_r3 = fn_8000C758(arg0);
+    temp_r3 = fcacheFind(arg0);
     if (temp_r3 >= 0) {
         return 0;
     }
     if (temp_r3 == -1) {
         return -1;
     }
-    if (fn_8000E53C(arg0) == 0) {
+    if (packIsFile(arg0) == 0) {
         return 0;
     }
-    if (fn_8000CD90(arg0) == 0) {
+    if (aramFileIsFile(arg0) == 0) {
         return 0;
     }
     switch (lbl_801FF4A0) {
     case 0:
-        return fn_8000BFDC(arg0);
+        return dvdFileIsFile(arg0);
     case 1:
-        return fn_8000C84C(arg0);
+        return fileMode1IsFile(arg0);
     default:
-        fn_8000B310(lbl_8017BA88);
+        dbgPanic(lbl_8017BA88);
         return 0;
     }
 }
 
-s32 fn_8000BFDC(void) {
+s32 dvdFileIsFile(void) {
     s32 DVDConvertPathToEntrynum();
     if (DVDConvertPathToEntrynum() < 0) {
         return 1;
@@ -616,39 +616,39 @@ s32 fn_8000BFDC(void) {
 
 #pragma push
 #pragma dont_inline on
-u32 fn_8000C010(s32 arg0) {
-    extern void fn_8000B310(const char *, ...);
+u32 F_GetLength(s32 arg0) {
+    extern void dbgPanic(const char *, ...);
     extern char lbl_8017BAA4[];
     extern s16 lbl_801FF4A0;
-    extern s32 fn_8000C758();
-    extern u32 fn_8000C81C();
-    extern u32 fn_8000E570();
-    extern u32 fn_8000CE28();
-    extern u32 fn_8000C0CC();
-    extern u32 fn_8000C854();
+    extern s32 fcacheFind();
+    extern u32 fcacheGetLength();
+    extern u32 packGetLength();
+    extern u32 aramFileGetLength();
+    extern u32 dvdFileGetLength();
+    extern u32 fileMode1GetLength();
     u32 r;
-    s32 t = fn_8000C758();
+    s32 t = fcacheFind();
     if (t >= 0) {
-        return fn_8000C81C();
+        return fcacheGetLength();
     }
     if (t == -1) {
         return 0;
     }
-    r = fn_8000E570(arg0);
+    r = packGetLength(arg0);
     if (r != 0) {
         return r;
     }
-    r = fn_8000CE28(arg0);
+    r = aramFileGetLength(arg0);
     if (r != 0) {
         return r;
     }
     switch (lbl_801FF4A0) {
     case 0:
-        return fn_8000C0CC(arg0);
+        return dvdFileGetLength(arg0);
     case 1:
-        return fn_8000C854(arg0);
+        return fileMode1GetLength(arg0);
     default:
-        fn_8000B310(lbl_8017BAA4);
+        dbgPanic(lbl_8017BAA4);
         return 0;
     }
 }
@@ -659,7 +659,7 @@ extern s32 DVDFastOpen(s32, void *);
 extern void DVDClose(void *, s32);
 extern void *HSD_GetHeap();
 extern void OSFreeToHeap(void *, void *);
-u32 fn_8000C0CC(s32 arg0) {
+u32 dvdFileGetLength(s32 arg0) {
     FileInfoTmp info;
     u32 size;
     s32 h = DVDConvertPathToEntrynum();
@@ -674,14 +674,14 @@ u32 fn_8000C0CC(s32 arg0) {
     return size;
 }
 
-s32 fn_8000C134(void) {
+s32 osHeapGetCount(void) {
     extern s32 lbl_801FF4A4;
     return lbl_801FF4A4;
 }
 
 #pragma push
 #pragma dont_inline on
-s32 fn_8000C13C(s32 arg0) {
+s32 osHeapAlloc(s32 arg0) {
     extern void *HSD_GetHeap();
     extern s32 OSAllocFromHeap(void *, s32);
     s32 r = OSAllocFromHeap(HSD_GetHeap(), arg0);
@@ -692,7 +692,7 @@ s32 fn_8000C13C(s32 arg0) {
 
 #pragma push
 #pragma dont_inline on
-void fn_8000C17C(void *arg0) {
+void osHeapRelease(void *arg0) {
     lbl_801FF4A4 -= 1;
     OSFreeToHeap(HSD_GetHeap(), arg0);
 }
@@ -700,22 +700,22 @@ void fn_8000C17C(void *arg0) {
 
 extern s32 lbl_801FF4A8;
 
-extern s32 fn_8000B8F0(void);
+extern s32 fileGetMode(void);
 
 #pragma push
 #pragma dont_inline on
 
 #pragma pop
 
-extern s32 fn_8000C498(s32);
+extern s32 fcacheAdd(s32);
 
 #pragma push
 #pragma dont_inline on
 
 #pragma pop
 
-void fn_8000EA2C(void);
-void fn_8000EBA0(void);
+void discErrorBegin(void);
+void discErrorEnd(void);
 void fn_8008FAB4(void);
 void fn_800E8B54(void);
 

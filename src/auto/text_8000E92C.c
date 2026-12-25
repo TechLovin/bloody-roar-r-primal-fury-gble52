@@ -4,9 +4,9 @@
 extern void textPutPos(s16, s16);
 extern void textPutColor(u32);
 extern u8 lbl_801A8D78[];
-void fn_8000EA2C(void);
-void fn_8000EBA0(void);
-u32 fn_8000E92C(s32 arg0) {
+void discErrorBegin(void);
+void discErrorEnd(void);
+u32 discErrorCheck(s32 arg0) {
     u32 *p = (u32 *)(lbl_801A8D78 + 0x1370);
     *p &= ~0xC1;
     switch (arg0) {
@@ -21,19 +21,19 @@ u32 fn_8000E92C(s32 arg0) {
     return *p & 1;
 }
 
-void fn_8000E9FC(void) {
+void discErrorDraw(void) {
     M2C_UNK drawSpritesAndText(M2C_UNK, M2C_UNK);
     M2C_UNK fn_8016317C(M2C_UNK);
     drawSpritesAndText(fn_8016317C(0xB000), 2);
 }
 
-void fn_8000EA2C(void) {
+void discErrorBegin(void) {
     M2C_UNK HSD_VISetBlack(M2C_UNK);
     HSD_VISetBlack(0);
 }
 
 extern u8 lbl_8017BAC8[];
-void fn_8000EA50(s32 arg0, s32 arg1) {
+void discErrorPrint(s32 arg0, s32 arg1) {
     extern void textPutString(s32);
     extern void textPutSize(s32, s32);
     extern void textPutColor(s32);
@@ -78,7 +78,7 @@ void fn_8000EA50(s32 arg0, s32 arg1) {
     textPutFlagsAnd(-0x31);
 }
 
-void fn_8000EBA0(void) {
+void discErrorEnd(void) {
     M2C_UNK textPutFlagsOr(M2C_UNK);
     textPutFlagsOr(0x80);
 }

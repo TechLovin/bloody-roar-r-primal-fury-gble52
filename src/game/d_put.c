@@ -528,7 +528,7 @@ typedef struct Blk { struct Blk *a; struct Blk *b; s32 size; s32 c; } Blk;
 extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 extern s32 texIdSet(s32, s32);
 extern f32 *lbl_801FF46C;
 extern void strcpy(void *, u32 *);
@@ -557,7 +557,7 @@ extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 void fn_80013B80(void);
 void fn_80013BC4(void);
 void PSMTXIdentity(void *);
-s32 fn_8001A3C4(s32 arg0, s32 arg1);
+s32 txgLoad(s32 arg0, s32 arg1);
 extern void fn_800B1C18(s16);
 extern void *memset(void *, int, u32);
 extern void textPutPos(s16, s16);
@@ -575,7 +575,7 @@ void HSD_CObjSetupViewingMtx(void *);
 extern void *HSD_CObjGetViewingMtxPtr();
 extern u8 lbl_8020000B;
 extern void strcpy(void *, u32 *);
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 void spriteBeginCentered(s16 arg0, s32 arg1);
 void spriteCurFlagsOr(s32 a);
@@ -600,7 +600,7 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     extern void drawCamSetPos(s32, s32, s32, s32);
     extern void textCreate(s32);
     extern void fn_800AEB08(s32);
-    extern s32 fn_8001A3C4(void *, s32);
+    extern s32 txgLoad(void *, s32);
     extern void textDefineFont(s32, s32, s32, void *);
     extern void texIdAdd(s32, s32);
     extern void fn_800A51E4(s32);
@@ -648,7 +648,7 @@ void fn_800A3C58(s32 arg0, s32 arg1) {
     textCreate(0x3000);
     fn_800AEB08(1);
     if (!(arg1 & 0xF)) {
-        s32 u = fn_8001A3C4(b + 0x2F4, 0x800);
+        s32 u = txgLoad(b + 0x2F4, 0x800);
         textDefineFont(0, u, 0x100800, b + 0x14);
         texIdAdd(u, 0x8000);
     }

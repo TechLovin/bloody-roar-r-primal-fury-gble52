@@ -100,11 +100,11 @@ typedef struct Glob800897FC {
 } Glob800897FC;
 extern Glob800897FC lbl_801AAFF8;
 s32 taskSendAll(s32 arg0);
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 extern u32 lbl_801A8C34[];
-extern s32 fn_8000CAD4(s32);
-extern s32 fn_8000E06C(void *, s32);
-extern s32 fn_8000E338(s32);
+extern s32 aramFileSetCacheFlags(s32);
+extern s32 packOpen(void *, s32);
+extern s32 packClose(s32);
 extern s32 texIdSet(s32, s32);
 s32 *taskCreate(s32, void *, s32);
 extern u8 lbl_801A8D78[];
@@ -114,11 +114,11 @@ void *memset(void *, int, unsigned long);
 s32 *taskCreateFirst(s32 arg0, void *arg1, s32 arg2);
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void taskDelete();
-s32 fn_8000CAD4(s32 arg0);
-s32 fn_8000DE60(void *arg0, s32 flags);
-s32 fn_8000E06C(void *arg0, s32 flags);
-s32 fn_8000E338(s32 arg0);
-s32 fn_8001A3C4(s32 arg0, s32 arg1);
+s32 aramFileSetCacheFlags(s32 arg0);
+s32 packLoad(void *arg0, s32 flags);
+s32 packOpen(void *arg0, s32 flags);
+s32 packClose(s32 arg0);
+s32 txgLoad(s32 arg0, s32 arg1);
 void *memcpy(void *, const void *, unsigned long);
 extern s16 lbl_801AA188[];
 void *memcpy(void *, const void *, unsigned long);
@@ -138,10 +138,10 @@ void textPutFlagsAnd(u32);
 
 #undef memcpy
 
-extern s32 fn_8000CAD4(s32);
-extern s32 fn_8000E06C(void *, s32);
+extern s32 aramFileSetCacheFlags(s32);
+extern s32 packOpen(void *, s32);
 s32 *taskCreateFirst(s32, void *, s32);
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 s32 *fn_80089318(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 fn_800885B4(void);
 s32 fn_80088750(s32);
@@ -168,11 +168,11 @@ s32 fn_800885F0(s32 *arg0, u32 arg1) {
         arg0[0] = 1;
         break;
     case 1:
-        arg0[3] = fn_8000DE60(lbl_801876AC, 0);
+        arg0[3] = packLoad(lbl_801876AC, 0);
         if (arg0[3] >= 0) {
             arg0[1] = fn_8008ECA8(0x11, 2, 0);
             arg0[2] = arg0[2] + 1;
-            fn_8000E338(arg0[3]);
+            packClose(arg0[3]);
             arg0[0] = 2;
         }
         break;
@@ -209,11 +209,11 @@ s32 fn_80088750(s32 arg0) {
     switch (arg0) {
     case 0:
         p = taskCreate(5, fn_8008882C, 0x10);
-        fn_8000CAD4(0x2000);
-        t = fn_8000E06C(lbl_801876C4, 0);
-        texIdSet(fn_8001A3C4((s32)lbl_801876D8, 0x800), 0x69);
-        fn_8000E338(t);
-        fn_8000CAD4(0);
+        aramFileSetCacheFlags(0x2000);
+        t = packOpen(lbl_801876C4, 0);
+        texIdSet(txgLoad((s32)lbl_801876D8, 0x800), 0x69);
+        packClose(t);
+        aramFileSetCacheFlags(0);
         break;
     case 1:
         p = taskCreate(5, fn_80088CE4, 0x10);

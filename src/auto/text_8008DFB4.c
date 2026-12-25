@@ -20,10 +20,10 @@ extern s16 lbl_801AA12C[];
 void heapFree();
 s32 fn_8008F05C(void);
 s32 fn_8008F084(void);
-s32 fn_8000BB98(s32 arg0);
-s32 fn_8000BE30(char *arg0);
-void fn_8000C85C(s32 arg0, s32 arg1);
-extern s32 fn_8000BB98(s32);
+s32 fileLoadAlloc(s32 arg0);
+s32 fileLoadAudioAlloc(char *arg0);
+void aramFileSetArea(s32 arg0, s32 arg1);
+extern s32 fileLoadAlloc(s32);
 extern void heapFree(void *, s32);
 extern s16 lbl_801AA12C[];
 s32 fn_8008F5C0(s32 arg0);
@@ -49,22 +49,22 @@ s32 fn_8008DFB4(s32 arg0, s32 arg1) {
     lbl_801FF640 += 1;
     lbl_801FF644 += 1;
     sprintf(sp20, lbl_801FEA40, arg0);
-    a = fn_8000BE30(sp20);
+    a = fileLoadAudioAlloc(sp20);
     if (a == 0) {
         return 0;
     }
     sprintf(sp20, lbl_801FEA48, arg0);
-    b = fn_8000BE30(sp20);
+    b = fileLoadAudioAlloc(sp20);
     if (b == 0) {
         return 0;
     }
     sprintf(sp20, lbl_801FEA50, arg0);
-    c = fn_8000BE30(sp20);
+    c = fileLoadAudioAlloc(sp20);
     if (c == 0) {
         return 0;
     }
     sprintf(sp20, lbl_801FEA58, arg0);
-    d = fn_8000BB98((s32)sp20);
+    d = fileLoadAlloc((s32)sp20);
     if (d == 0) {
         return 0;
     }
@@ -146,7 +146,7 @@ s32 fn_8008E274(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         ARAlloc(0x500000);
         {
             s32 base = ARAlloc(0x100000);
-            fn_8000C85C(base, 0x1000000 - base);
+            aramFileSetArea(base, 0x1000000 - base);
         }
     }
     fn_80161768(0x20, 0, 0x20, 0x500000);

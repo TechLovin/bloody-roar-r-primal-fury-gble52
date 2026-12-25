@@ -181,9 +181,9 @@ extern u8 lbl_8020000A;
 extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 extern u32 lbl_801A8C34[];
-extern void *fn_8000F478(s32, s32);
+extern void *assetLoad(s32, s32);
 extern char lbl_801A8760[];
 extern int heapAlloc();
 s32 *taskCreate(s32, void *, s32);
@@ -226,17 +226,17 @@ void padUpdate(void);
 void fn_8000AC94(s32 arg0);
 void fn_8000AD30(void);
 s32 fn_8000AD80(void *arg);
-void fn_8000B278(void);
+void sysCheckReset(void);
 extern void OSFreeToHeap(void *, void *);
 extern void heapFree(void *, s32);
-s32 fn_8000EDFC(u32 arg0, u32 arg1);
-void *fn_8000F478(s32 arg0, s32 flags);
+s32 assetFreeByFlags(u32 arg0, u32 arg1);
+void *assetLoad(s32 arg0, s32 flags);
 s32 fn_800101EC(u32 **arg0);
 void fn_800105A8(void);
 extern M2C_UNK GObj_InitUserData(void *, s32, void *, void *);
 extern void *HSD_JObjGetDObj(void);
 void PSMTXIdentity(void *);
-s32 fn_8001A3C4(s32 arg0, s32 arg1);
+s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 void fn_8002306C(u8 *arg0);
@@ -274,11 +274,11 @@ void HSD_CObjSetEyePosition(s32, f32 *);
 extern u32 OSGetTick();
 void mcStartLoad(s32);
 void mcStartSave(s32);
-extern void *fn_8000F478(s32, s32);
+extern void *assetLoad(s32, s32);
 extern u8 lbl_80200009;
 extern u8 lbl_8020000A;
 extern u8 lbl_8020000B;
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 void spriteBeginCentered(s16 arg0, s32 arg1);
 void spriteCurFlagsOr(s32 a);
@@ -776,7 +776,7 @@ s32 fn_80097E40(s32 arg0, s32 arg1, u32 arg2) {
     s32 n;
     H97E40 *h;
     P97E40 *pk;
-    h = fn_8000F478(arg1, 1);
+    h = assetLoad(arg1, 1);
     if (h == NULL) {
         return 0;
     }
@@ -990,7 +990,7 @@ void fn_80098BCC(s32 arg0, s32 arg1, u32 arg2) {
     u32 **arr;
     u8 *t;
 
-    t = fn_8000F478(arg1, 1);
+    t = assetLoad(arg1, 1);
     if (t == 0) return;
     obj = *(u32 ****)(t + 0x28);
     arr = *obj;
@@ -3211,7 +3211,7 @@ s32 fn_8009E38C(u32 *arg0) {
     extern void padUpdate(void);
     extern void fn_8000AC94(s32);
     extern void fn_8000AD30(void);
-    extern void fn_8000EDFC(s32, s32);
+    extern void assetFreeByFlags(s32, s32);
     extern void fn_800105A8(void);
     extern void fn_800A3C58(s32, s32);
     extern void drawExit(void);
@@ -3286,7 +3286,7 @@ s32 fn_8009E38C(u32 *arg0) {
         frameExit();
         fn_8000AD30();
         fn_800105A8();
-        fn_8000EDFC(0xFF, 0x10000);
+        assetFreeByFlags(0xFF, 0x10000);
         drawExit();
         i = 0x31;
         do {
@@ -3737,8 +3737,8 @@ s32 fn_8009F320(void) {
     extern void padUpdate(void);
     extern void fn_8000AC94(s32);
     extern void fn_8000AD30(void);
-    extern void fn_8000B278(void);
-    extern void fn_8000EDFC(s32, s32);
+    extern void sysCheckReset(void);
+    extern void assetFreeByFlags(s32, s32);
     extern void fn_800105A8(void);
     extern void fn_80098540(s32, s32);
     extern void fn_8009F554(void);
@@ -3778,7 +3778,7 @@ s32 fn_8009F320(void) {
         cnt = (u32 *)(lbl_801A8D78 + 0x3C);
         *cnt = 0;
         fn_800B3764();
-        fn_8000B278();
+        sysCheckReset();
         padUpdate();
         if (fn_8000AD80(lbl_801A8C34) < 0) {
             *st = -1;
@@ -3816,7 +3816,7 @@ s32 fn_8009F320(void) {
         frameExit();
         fn_8000AD30();
         fn_800105A8();
-        fn_8000EDFC(0xFF, 0x10000);
+        assetFreeByFlags(0xFF, 0x10000);
         drawExit();
         fn_800C9A6C();
         i = 0x31;
@@ -3832,9 +3832,9 @@ s32 fn_8009F320(void) {
 
 /* Load a texture file and register it under an id. */
 static inline s32 loadTexFile(char *name, s32 id) {
-    extern s32 fn_8001A3C4(s32, s32);
+    extern s32 txgLoad(s32, s32);
     extern s32 texIdAdd(u32, s32);
-    s32 tex = fn_8001A3C4((s32)name, 0x800);
+    s32 tex = txgLoad((s32)name, 0x800);
     texIdAdd(tex, id);
     return tex;
 }
@@ -3987,7 +3987,7 @@ s32 fn_8009F81C(void) {
             i -= 1;
         } while (i >= 0);
         fn_800105A8();
-        fn_8000EDFC(0xFF, 0x10000);
+        assetFreeByFlags(0xFF, 0x10000);
         fn_80009974(0);
         *(s32 *)(lbl_801A8D78 + 0x5C) = 1;
         break;
@@ -4033,7 +4033,7 @@ s32 fn_8009FBD4(void) {
     extern void padUpdate(void);
     extern void fn_8000AC94(s32);
     extern void fn_8000AD30(void);
-    extern void fn_8000EDFC(s32, s32);
+    extern void assetFreeByFlags(s32, s32);
     extern void fn_800105A8(void);
     extern void fn_800A3C58(s32, s32);
     extern void drawExit(void);
@@ -4041,7 +4041,7 @@ s32 fn_8009FBD4(void) {
     extern void fn_800B1598(u8);
     extern void fn_800B3764(void);
     extern void fn_800B37D8(void);
-    extern void fn_8000B278(void);
+    extern void sysCheckReset(void);
     extern void fn_800C9A68(void);
     extern void fn_800C9A6C(void);
     extern void HSD_GObj_RunProcs(void);
@@ -4069,7 +4069,7 @@ s32 fn_8009FBD4(void) {
         cnt = (u32 *)(lbl_801A8D78 + 0x3C);
         *cnt = 0;
         fn_800B3764();
-        fn_8000B278();
+        sysCheckReset();
         padUpdate();
         if (fn_8000AD80(lbl_801A8C34) < 0) {
             *st = -1;
@@ -4098,7 +4098,7 @@ s32 fn_8009FBD4(void) {
         frameExit();
         fn_8000AD30();
         fn_800105A8();
-        fn_8000EDFC(0xFF, 0x10000);
+        assetFreeByFlags(0xFF, 0x10000);
         drawExit();
         fn_800C9A6C();
         i = 0x31;
@@ -4122,14 +4122,14 @@ s32 fn_8009FDC4(void) {
     extern void padUpdate(void);
     extern void fn_8000AC94(s32);
     extern void fn_8000AD30(void);
-    extern void fn_8000EDFC(s32, s32);
+    extern void assetFreeByFlags(s32, s32);
     extern void fn_800105A8(void);
     extern void fn_800A3C58(s32, s32);
     extern void drawExit(void);
     extern void fn_800B1598(u8);
     extern void fn_800B3764(void);
     extern void fn_800B37D8(void);
-    extern void fn_8000B278(void);
+    extern void sysCheckReset(void);
     extern void fn_800C9A68(void);
     extern void fn_800C9A6C(void);
     extern void HSD_GObj_RunProcs(void);
@@ -4157,7 +4157,7 @@ s32 fn_8009FDC4(void) {
         cnt = (u32 *)(lbl_801A8D78 + 0x3C);
         *cnt = 0;
         fn_800B3764();
-        fn_8000B278();
+        sysCheckReset();
         padUpdate();
         if (fn_8000AD80(lbl_801A8C34) < 0) {
             *st = -1;
@@ -4185,7 +4185,7 @@ s32 fn_8009FDC4(void) {
         frameExit();
         fn_8000AD30();
         fn_800105A8();
-        fn_8000EDFC(0xFF, 0x10000);
+        assetFreeByFlags(0xFF, 0x10000);
         drawExit();
         fn_800C9A6C();
         i = 0x31;
@@ -4257,7 +4257,7 @@ s32 fn_8009FFB0(void) {
         frameExit();
         fn_8000AD30();
         fn_800105A8();
-        fn_8000EDFC(0xFF, 0x10000);
+        assetFreeByFlags(0xFF, 0x10000);
         drawExit();
         fn_800C9A6C();
         i = 0x31;
@@ -5182,8 +5182,8 @@ s32 fn_800A31E8(void) {
     extern void fn_8000AC94(s32);
     extern void fn_8000AD30(void);
     extern s32 fn_8000AD80(u32 *);
-    extern void fn_8000B278(void);
-    extern void fn_8000EDFC(s32, s32);
+    extern void sysCheckReset(void);
+    extern void assetFreeByFlags(s32, s32);
     extern void fn_800105A8(void);
     extern void fn_8002306C(void *);
     extern void fn_80023140(void *);
@@ -5240,7 +5240,7 @@ s32 fn_800A31E8(void) {
         break;
     case 1:
         fn_800B3764();
-        fn_8000B278();
+        sysCheckReset();
         frameRender();
         cnt = (u32 *)(g + 0x3C);
         *cnt = 0;
@@ -5281,7 +5281,7 @@ s32 fn_800A31E8(void) {
             fn_800B1598(i);
         } while (--i >= 0);
         fn_800105A8();
-        fn_8000EDFC(0xFF, 0x10000);
+        assetFreeByFlags(0xFF, 0x10000);
         fn_80009974(0);
         *(s32 *)(lbl_801A8D78 + 0x5C) = 1;
         break;
@@ -5425,8 +5425,8 @@ s32 fn_800A38E0(void) {
     extern void fn_8000AC94(s32);
     extern void fn_8000AD30(void);
     extern s32 fn_8000AD80(u32 *);
-    extern void fn_8000B278(void);
-    extern void fn_8000EDFC(s32, s32);
+    extern void sysCheckReset(void);
+    extern void assetFreeByFlags(s32, s32);
     extern void fn_800105A8(void);
     extern void fn_8002306C(void *);
     extern void fn_80023140(void *);
@@ -5484,7 +5484,7 @@ s32 fn_800A38E0(void) {
         break;
     case 1:
         fn_800B3764();
-        fn_8000B278();
+        sysCheckReset();
         frameRender();
         cnt = (u32 *)(g + 0x3C);
         *cnt = 0;
@@ -5526,7 +5526,7 @@ s32 fn_800A38E0(void) {
             fn_800B1598(i);
         } while (--i >= 0);
         fn_800105A8();
-        fn_8000EDFC(0xFF, 0x10000);
+        assetFreeByFlags(0xFF, 0x10000);
         fn_80009974(0);
         *(s32 *)(lbl_801A8D78 + 0x5C) = 1;
         break;

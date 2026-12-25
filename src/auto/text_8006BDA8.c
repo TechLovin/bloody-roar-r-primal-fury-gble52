@@ -144,13 +144,13 @@ typedef struct F68E90Pair { u32 a, b; } F68E90Pair;
 extern F68E90Pair lbl_80200B5C;
 s32 fn_80069984();
 s32 fn_800693C0();
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 extern u8 lbl_80181170[];
 extern s32 lbl_801FE584;
 extern u32 lbl_801A8C34[];
-extern s32 fn_8000CAD4(s32);
-extern s32 fn_8000E06C(void *, s32);
-extern s32 fn_8000E338(s32);
+extern s32 aramFileSetCacheFlags(s32);
+extern s32 packOpen(void *, s32);
+extern s32 packClose(s32);
 extern s32 texIdSet(s32, s32);
 s32 fn_80067554();
 extern s32 fn_80067ED0(u8 *, s32);
@@ -239,10 +239,10 @@ static inline s32 placeSlots(O65 **items, s32 first, Lbl80178CE8 *tbl) {
 
 extern s16 lbl_801AA188[];
 s32 taskSendAll(s32 arg0);
-s32 fn_8000CAD4(s32 arg0);
-s32 fn_8000E06C(void *arg0, s32 flags);
-s32 fn_8000E338(s32 arg0);
-s32 fn_8001A3C4(s32 arg0, s32 arg1);
+s32 aramFileSetCacheFlags(s32 arg0);
+s32 packOpen(void *arg0, s32 flags);
+s32 packClose(s32 arg0);
+s32 txgLoad(s32 arg0, s32 arg1);
 extern u8 lbl_801AA6A0[];
 void *memcpy(void *, const void *, unsigned long);
 extern u8 lbl_801AA6A0[];
@@ -274,18 +274,18 @@ static inline void formatRankTime(RecordText *text, char **line, char **rank, Ra
 
 #undef memcpy
 
-extern s32 fn_8000CAD4(s32);
-extern s32 fn_8000E06C(void *, s32);
+extern s32 aramFileSetCacheFlags(s32);
+extern s32 packOpen(void *, s32);
 
 void *fn_8006BDA8(s32 arg0) {
     s32 t;
     u8 *p;
 
-    fn_8000CAD4(0x2000);
-    t = fn_8000E06C("fpack/game0003.fpk", 0);
-    texIdSet(fn_8001A3C4((s32)"game/0150.txg", 0x800), 0x6E);
-    fn_8000E338(t);
-    fn_8000CAD4(0);
+    aramFileSetCacheFlags(0x2000);
+    t = packOpen("fpack/game0003.fpk", 0);
+    texIdSet(txgLoad((s32)"game/0150.txg", 0x800), 0x6E);
+    packClose(t);
+    aramFileSetCacheFlags(0);
     p = fn_8006C780((s32)"cmn/m_rank", 5, 0);
     if (p != NULL) {
         *(s32 *)(*(u8 **)(p + 0x18) + 0x68) = arg0;

@@ -49,12 +49,12 @@ typedef struct {
 Unk801AA3A8 lbl_801AA3A8;
 extern s32 lbl_801FF4A4;
 extern s32 lbl_801FF4A8;
-extern s32 fn_8000B8F0(void);
-extern u32 fn_8000C0CC(s32);
-extern s32 fn_8000C498(s32);
-extern s32 fn_8000CAD4(s32);
-extern s32 fn_8000E06C(void *, s32);
-extern s32 fn_8000E338(s32);
+extern s32 fileGetMode(void);
+extern u32 dvdFileGetLength(s32);
+extern s32 fcacheAdd(s32);
+extern s32 aramFileSetCacheFlags(s32);
+extern s32 packOpen(void *, s32);
+extern s32 packClose(s32);
 extern void *fn_8000B380(void);
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct PHead2 { u32 a[3]; u32 unkC; u32 b[2]; PNode *unk18; } PHead2;
@@ -95,14 +95,14 @@ extern void fn_80153F2C(void);
 extern void fn_80153F68(void);
 extern void fn_80153F94(void);
 extern void HSD_ObjDumpStat(void);
-extern void fn_8000B7A4(void);
-extern void fn_8000D268(s32);
-extern void fn_8000E3CC(s32);
+extern void dbgReportMemory(void);
+extern void aramFileReport(s32);
+extern void packReport(s32);
 extern char lbl_8017B8B8[];
 extern char lbl_801FC2E0[];
 extern char lbl_801FD8B8;
 
-void fn_8000C1BC(s32 arg0, s32 arg1) {
+void fcacheInit(s32 arg0, s32 arg1) {
     Unk801AA3A8 *g = &lbl_801AA3A8;
     s32 i;
     s32 **tbl;
@@ -138,7 +138,7 @@ void fn_8000C1BC(s32 arg0, s32 arg1) {
     }
 }
 
-void fn_8000C424(void) {
+void fcacheClear(void) {
     s32 i;
     if (lbl_801AA3A8.unk0 != 0) {
         lbl_801AA3A8.unk0 = 1;
@@ -152,7 +152,7 @@ void fn_8000C424(void) {
     }
 }
 
-s32 fn_8000C498(s32 arg0) {
+s32 fcacheAdd(s32 arg0) {
     s32 i;
     s32 len;
     s32 end;
@@ -165,12 +165,12 @@ s32 fn_8000C498(s32 arg0) {
         }
     }
     if (i == lbl_801AA3A8.unk4) {
-        fn_8000C424();
+        fcacheClear();
         return -2;
     }
-    switch (fn_8000B8F0()) {
+    switch (fileGetMode()) {
     case 0:
-        lbl_801AA3A8.unk8[i * 3 + 2] = fn_8000C0CC(arg0);
+        lbl_801AA3A8.unk8[i * 3 + 2] = dvdFileGetLength(arg0);
         if ((u32)lbl_801AA3A8.unk8[i * 3 + 2] == 0) {
             return -1;
         }
@@ -190,7 +190,7 @@ s32 fn_8000C498(s32 arg0) {
         len = strlen((char *)arg0) + 1;
         end = lbl_801AA3A8.unk14 + len;
         if ((u32)(end - lbl_801AA3A8.unk10) >= (u32)lbl_801AA3A8.unkC) {
-            fn_8000C424();
+            fcacheClear();
             return -2;
         }
         lbl_801AA3A8.unk14 = end;
@@ -201,14 +201,14 @@ s32 fn_8000C498(s32 arg0) {
     return -1;
 }
 
-s16 fn_8000C738(void) {
+s16 fcacheGetCount(void) {
     if (lbl_801AA3A8.unk0 == 0) {
         return -2;
     }
     return lbl_801AA3A8.unk2;
 }
 
-s32 fn_8000C758(s32 arg0) {
+s32 fcacheFind(s32 arg0) {
     s32 i;
     if (lbl_801AA3A8.unk0 == 0) {
         return -2;
@@ -221,28 +221,28 @@ s32 fn_8000C758(s32 arg0) {
             return -1;
         }
     }
-    if (fn_8000B8F0() == 1) {
+    if (fileGetMode() == 1) {
         return -1;
     }
-    return fn_8000C498(arg0);
+    return fcacheAdd(arg0);
 }
 
-u32 fn_8000C81C(s32 arg0) {
+u32 fcacheGetLength(s32 arg0) {
     return (lbl_801AA3A8.unk8[arg0 * 3 + 2] + 0x7FF) & 0xFFFFF800;
 }
 
-void fn_8000C840(void) {
+void fileMode1Init(void) {
 
 }
 
-s32 fn_8000C844(void) {
+s32 fileMode1Load(void) {
     return 0;
 }
 
-s32 fn_8000C84C(void) {
+s32 fileMode1IsFile(void) {
     return 0;
 }
 
-s32 fn_8000C854(void) {
+s32 fileMode1GetLength(void) {
     return 0;
 }

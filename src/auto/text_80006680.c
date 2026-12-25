@@ -57,8 +57,8 @@ void fn_80006680(void) {
 }
 
 void fn_800066A8(void) {
-    M2C_UNK fn_8000B22C();
-    fn_8000B22C();
+    M2C_UNK sysReset();
+    sysReset();
 }
 
 void fn_800066C8(s32 arg0) {

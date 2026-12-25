@@ -50,15 +50,15 @@ void padUpdate(void);
 void fn_8000A300(void *arg0, s32 arg1, s8 arg2);
 void fn_8000A33C(ObjA3 *o);
 s32 menuAdjustValue(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
-void fn_8000B278(void);
+void sysCheckReset(void);
 extern void heapFree(void *, s32);
-void fn_8000EBA0(void);
+void discErrorEnd(void);
 void fn_800E8B54(void);
-s32 fn_8000D294(void);
-s32 fn_8000D770(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-u32 fn_8000E92C(s32 arg0);
-void fn_8000EA50(s32 arg0, s32 arg1);
-void fn_8000EBA0(void);
+s32 fileUpdate(void);
+s32 fileReqLoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+u32 discErrorCheck(s32 arg0);
+void discErrorPrint(s32 arg0, s32 arg1);
+void discErrorEnd(void);
 extern s16 lbl_801AA12C[];
 extern void *fn_800E8C14(s32, s32);
 extern u8 lbl_801A8C74[];
@@ -311,21 +311,21 @@ static inline void updateMoviePause(u32 *flags) {
             *flags &= ~4;
         }
     }
-    fn_8000B278();
+    sysCheckReset();
 }
 
 /* Reads the start of the movie file, retrying every frame until the disc is ready. */
 static inline void waitMovieFile(char *name) {
     extern char lbl_801C6390[];
-    extern void fn_8000D294();
-    extern s32 fn_8000D770();
+    extern void fileUpdate();
+    extern s32 fileReqLoadSize();
 
     for (;;) {
         fn_8008F00C();
         frameWait();
         padUpdate();
-        fn_8000D294(0);
-        if (fn_8000D770(name, lbl_801C6390, 0, 0x4000) >= 0) {
+        fileUpdate(0);
+        if (fileReqLoadSize(name, lbl_801C6390, 0, 0x4000) >= 0) {
             break;
         }
         frameDraw();
@@ -346,7 +346,7 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
     extern void HSD_VISetUserPostRetraceCallback(), frameInit();
     extern void fn_800EAD6C(), fn_800EAD30(), fn_800EADC0(), fn_800EB07C(), fn_800EB5AC();
     extern void fn_800EAD50(), fn_800EAE44(), sndStreamFree();
-    extern s32 fn_800EACF0(), fn_8000E92C(), fn_800EAA88();
+    extern s32 fn_800EACF0(), discErrorCheck(), fn_800EAA88();
     extern void *fn_800EAEB4();
     s32 flip;
     s32 drops;
@@ -396,18 +396,18 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
         fn_8008F00C();
         result = fn_800EAA88(currentBuffer(fb));
         fn_800EB5AC();
-        if (fn_8000E92C() != 0) {
+        if (discErrorCheck() != 0) {
             do {
                 HSD_VISetBlack(0);
                 VISetBlack(0);
                 lbl_801A8D78.unk3C = 0;
-                fn_8000EA50(lbl_801A8D78.unk136C, 0);
+                discErrorPrint(lbl_801A8D78.unk136C, 0);
                 frameDraw();
                 frameWait();
                 padUpdate();
                 if (!(lbl_801A8D78.flags & 2)) {
                     fn_800EB5AC();
-                    fn_8000E92C();
+                    discErrorCheck();
                     lbl_801A8D78.flags |= 4;
                     if (lbl_801A8D78.flags & 0x10) {
                         if (fn_800EACF0() == 0) {
@@ -418,10 +418,10 @@ s32 fn_800E7D4C(s32 arg0, s32 arg1, s32 arg2) {
                             goto resume;
                         }
                     }
-                    fn_8000B278();
+                    sysCheckReset();
                 }
             } while (lbl_801A8D78.flags & 3);
-            fn_8000EBA0();
+            discErrorEnd();
         }
     resume:
         switch (result) {
@@ -616,7 +616,7 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
     extern void sndStreamFree(), heapFree(), fn_8008E740(), fn_8008E7AC();
     extern void AIRegisterDMACallback(s32);
     extern void sndRequest(), fn_80024D64(), taskDelete();
-    extern s32 fn_8000D770(), fn_800EAA88(), fn_800EACF0(), heapAlloc();
+    extern s32 fileReqLoadSize(), fn_800EAA88(), fn_800EACF0(), heapAlloc();
     extern void *fn_800EAEB4();
     extern u16 fn_800EAD88(), fn_800EADA4();
     extern u32 OSDisableInterrupts(void);
@@ -639,7 +639,7 @@ s32 fn_800E8448(void *arg0, s32 arg1) {
     fn_8008F00C();
     switch (p->state) {
     case 0:
-        if (fn_8000D770(base + p->idx, lbl_801C6390, 0, 0x4000) < 0) {
+        if (fileReqLoadSize(base + p->idx, lbl_801C6390, 0, 0x4000) < 0) {
             break;
         }
         lbl_801FF878 = 1;
@@ -841,8 +841,8 @@ void fn_800E8B54(void) {
     s32 fn_800EACF0();
     void fn_800EAD50();
     void fn_800EB5AC();
-    s32 fn_8000E92C();
-    if (fn_800E8ADC() != 0 && (fn_800EB5AC(), fn_8000E92C() != 0) && (*(u32 *)(lbl_801A8D78 + 0x1370) & 0x10)) {
+    s32 discErrorCheck();
+    if (fn_800E8ADC() != 0 && (fn_800EB5AC(), discErrorCheck() != 0) && (*(u32 *)(lbl_801A8D78 + 0x1370) & 0x10)) {
         if (fn_800EACF0() == 0) {
             fn_800EAD50();
             return;
@@ -904,7 +904,7 @@ s32 fn_800E8D34() {
     extern void frameExit(void);
     extern void taskRunLists(s32, s32);
     extern void padUpdate(void);
-    extern void fn_8000D294(s32);
+    extern void fileUpdate(s32);
     extern u8 HSD_PadGetRawQueueCount(void);
     extern void fn_800E8E4C(void *, s32);
     extern void fn_800A3C58(s32, s32);
@@ -930,7 +930,7 @@ s32 fn_800E8D34() {
             *(s32 *)(lbl_801A8D78 + 0x3C) = *(s32 *)(lbl_801A8D78 + 0x3C) - 1;
         }
         frameWait();
-        fn_8000D294(0);
+        fileUpdate(0);
         *(s32 *)(lbl_801A8D78 + 0x3C) = 0;
         padUpdate();
         fn_800E8E4C(&s, 0);

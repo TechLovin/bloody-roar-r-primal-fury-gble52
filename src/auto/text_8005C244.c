@@ -150,13 +150,13 @@ typedef struct F68E90Pair { u32 a, b; } F68E90Pair;
 extern F68E90Pair lbl_80200B5C;
 s32 fn_80069984();
 s32 fn_800693C0();
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 extern u8 lbl_80181170[];
 extern s32 lbl_801FE584;
 extern u32 lbl_801A8C34[];
-extern s32 fn_8000CAD4(s32);
-extern s32 fn_8000E06C(void *, s32);
-extern s32 fn_8000E338(s32);
+extern s32 aramFileSetCacheFlags(s32);
+extern s32 packOpen(void *, s32);
+extern s32 packClose(s32);
 extern s32 texIdSet(s32, s32);
 s32 fn_80067554();
 extern s32 fn_80067ED0(u8 *, s32);
@@ -278,10 +278,10 @@ static inline void placeIcons(O65 **items, s32 *sel, Lbl80178CE8 *tbl) {
 
 extern s16 lbl_801AA188[];
 s32 taskSendAll(s32 arg0);
-s32 fn_8000CAD4(s32 arg0);
-s32 fn_8000E06C(void *arg0, s32 flags);
-s32 fn_8000E338(s32 arg0);
-s32 fn_8001A3C4(s32 arg0, s32 arg1);
+s32 aramFileSetCacheFlags(s32 arg0);
+s32 packOpen(void *arg0, s32 flags);
+s32 packClose(s32 arg0);
+s32 txgLoad(s32 arg0, s32 arg1);
 extern u8 lbl_801AA6A0[];
 void *memcpy(void *, const void *, unsigned long);
 extern u8 lbl_801AA6A0[];
@@ -373,18 +373,18 @@ static inline void showNextRankRow(B65 *b, Lbl80178CE8 *tbl, RecordText *text, i
 #undef memcpy
 
 
-extern s32 fn_8000CAD4(s32);
-extern s32 fn_8000E06C(void *, s32);
+extern s32 aramFileSetCacheFlags(s32);
+extern s32 packOpen(void *, s32);
 void *fn_8005C244(s32 arg0) {
     u8 *b = lbl_80181170;
     s32 h;
     Obj6C *p;
-    fn_8000CAD4(0x2000);
-    h = fn_8000E06C(b + 0x1D0C, 0);
-    texIdSet(fn_8001A3C4((s32)(b + 0x1D20), 0x800), 0x6F);
-    texIdSet(fn_8001A3C4((s32)(b + 0x1D30), 0x800), 0x69);
-    fn_8000E338(h);
-    fn_8000CAD4(0);
+    aramFileSetCacheFlags(0x2000);
+    h = packOpen(b + 0x1D0C, 0);
+    texIdSet(txgLoad((s32)(b + 0x1D20), 0x800), 0x6F);
+    texIdSet(txgLoad((s32)(b + 0x1D30), 0x800), 0x69);
+    packClose(h);
+    aramFileSetCacheFlags(0);
     p = fn_8006C780((s32)(b + 0x1D40), 5, 0);
     if (p != 0) {
         *(s32 *)(p->f18 + 0x68) = arg0;
@@ -2552,7 +2552,7 @@ s32 fn_80061C10(u8 *arg0, s32 arg1) {
     return 0;
 }
 
-extern s32 fn_8000DE60(void *arg0, s32 flags);
+extern s32 packLoad(void *arg0, s32 flags);
 extern s32 fn_8008ECA8(s32 arg0, s32 arg1, s32 arg2);
 
 /* GUESS: file names of the sound test's voice banks, at lbl_80181170 */
@@ -2571,11 +2571,11 @@ static inline void freeVoiceBanks(void) {
 
 /* once the file is open, load it as a bank and close it */
 static inline s32 loadVoiceBank(char *name, s32 bank, s32 group) {
-    lbl_801AC6B0[15] = fn_8000DE60(name, 0);
+    lbl_801AC6B0[15] = packLoad(name, 0);
     if (lbl_801AC6B0[15] >= 0) {
         lbl_801AC6B0[16] = fn_8008ECA8(bank, group, 0);
         lbl_801AC6B0[17]++;
-        fn_8000E338(lbl_801AC6B0[15]);
+        packClose(lbl_801AC6B0[15]);
         return 1;
     }
     return 0;

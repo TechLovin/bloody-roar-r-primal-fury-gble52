@@ -12,12 +12,12 @@ typedef struct { s32 w; } Word13858;
 extern void fn_800135B4(void *, u32);
 extern s32 fn_8001345C(void *, s32, s32);
 extern s32 HSD_LObjLoadDesc(void *);
-extern void *fn_8000F478(s32, s32);
+extern void *assetLoad(s32, s32);
 typedef struct ZSub { u8 pad[8]; u16 flags; u8 padA[2]; struct ZSub *next; } ZSub;
 typedef struct ZNode { u16 id; u8 pad2[6]; struct ZNode *next; u8 padC[0x1C]; ZSub *sub; } ZNode;
 extern s16 lbl_801AA1F8[];
 extern s16 lbl_801AA188[];
-void *fn_8000F478(s32 arg0, s32 flags);
+void *assetLoad(s32 arg0, s32 flags);
 extern void fn_80013B80(void);
 extern void fn_80013BC4(void);
 void *fn_80013358(u8 *arg0, s32 arg1) {
@@ -71,7 +71,7 @@ void *fn_80013358(u8 *arg0, s32 arg1) {
 }
 
 s32 fn_8001345C(void *arg0, s32 arg1, s32 arg2) {
-    extern void *fn_8000F478(void *, s32);
+    extern void *assetLoad(void *, s32);
     extern s32 fn_80097E1C(void *);
     extern void *HSD_LObjLoadDesc(s32);
     extern void HSD_LObjAddAnimAll(void *, s32);
@@ -85,7 +85,7 @@ s32 fn_8001345C(void *arg0, s32 arg1, s32 arg2) {
     u8 *c;
     u8 *list;
 
-    t = fn_8000F478(arg0, arg2 | 1);
+    t = assetLoad(arg0, arg2 | 1);
     if (t == NULL) {
         return 0;
     }
@@ -310,7 +310,7 @@ void *fn_800139F8(u8 *arg0) {
 void *fn_80013A5C(s32 arg0, s32 arg1) {
     extern void *HSD_FogLoadDesc(s32);
     extern s32 lbl_801FF4F0;
-    u8 *a = fn_8000F478(arg0, arg1 | 1);
+    u8 *a = assetLoad(arg0, arg1 | 1);
     s32 *b;
     u8 *r;
     if (a == NULL) {

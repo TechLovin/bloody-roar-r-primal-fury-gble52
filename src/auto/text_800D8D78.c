@@ -33,7 +33,7 @@ typedef struct { u8 pad[0x38]; E_DAA08 *e; } B_DAA08;
 typedef struct F7Rec { char pad[0xA8]; char *p; char pad2[0xB4 - 0xAC]; } F7Rec;
 typedef struct F7Src { char pad[0x38]; F7Rec *recs; } F7Src;
 typedef struct Unk911F8 { struct Unk911F8 *prev; struct Unk911F8 *next; s32 a; u32 flags; s32 (*cb)(void); } Unk911F8;
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 extern f32 *lbl_801FF46C;
 extern u8 lbl_801A8D78[];
 extern s16 lbl_801AA12C[];
@@ -41,12 +41,12 @@ extern f32 *lbl_801FF46C;
 extern f32 *lbl_801FF46C;
 extern s16 lbl_801AA188[];
 s32 taskSendList(s32 arg0, s32 arg1, s32 arg2);
-s32 fn_8001A3C4(s32 arg0, s32 arg1);
+s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 extern u32 HSD_Rand();
 extern u32 HSD_Rand();
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 extern s32 fn_800911F8(s32 arg0, Unk911F8 *arg1, u32 arg2, s32 (*arg3)(void));
 void fn_800C540C(f32 *out, s32 x, s32 y);
 void fn_800C546C(f32 *out, s32 x, s32 y);
@@ -236,7 +236,7 @@ u8 *fn_800D92E8(s32 unused, s32 *arg0, s32 *arg1) {
         return p;
     }
     p += 4;
-    h = fn_8001A3C4((s32)(tb + 0xD4), 0);
+    h = txgLoad((s32)(tb + 0xD4), 0);
     {
         s32 idx = *(s32 *)p;
         if (idx >= 100) {
@@ -342,7 +342,7 @@ void *fn_800D964C(void *arg0, s32 arg1, void *arg2) {
     if (!(*(u32 *)((u8 *)lbl_801AA188 + 4) & 8)) {
         return (u8 *)arg2 + 0x10;
     }
-    r = fn_8001A3C4((s32)p, 0);
+    r = txgLoad((s32)p, 0);
     while (1) {
         s32 v = *p;
         if (!(v & 0xFF000000) || !(v & 0xFF0000) || !(v & 0xFF00) || !(v & 0xFF)) {
@@ -560,7 +560,7 @@ s32 *fn_800D9B20(s32 unused, u8 *arg0, s32 *arg1) {
         }
         return p;
     }
-    a = fn_8001A3C4((s32)(tbl + 0xD4), 0);
+    a = txgLoad((s32)(tbl + 0xD4), 0);
     b = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), p[0]);
     {
         s32 c = modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), p[1]);
@@ -632,7 +632,7 @@ s32 *fn_800D9D7C(s32 unused, u8 *arg0, s32 *arg1) {
         }
         return p;
     }
-    a = fn_8001A3C4((s32)(tbl + 0xD4), 0);
+    a = txgLoad((s32)(tbl + 0xD4), 0);
     b = (f32 *)modelGetMappedJointMtx(*(void **)(arg0 + 0x10C), *(void **)(arg0 + 0x108), p[0]);
     switch (kind) {
     case 0:
@@ -726,7 +726,7 @@ u8 *fn_800DA080(u8 *arg0, u8 *arg1, s32 *arg2) {
         arg2 += 2;
         break;
     }
-    id = fn_8001A3C4((s32)(tbl + 0xD4), 0);
+    id = txgLoad((s32)(tbl + 0xD4), 0);
     r = fn_800E0F10(*(s32 *)e, id, arg1, *(s32 *)(e + 4), *(s32 *)(e + 8), *(s32 *)(e + 0xC));
     if (r != NULL) {
         u8 *t = tbl + *(s32 *)(e + 0x10) * 4;

@@ -48,9 +48,9 @@ typedef struct {
 } Unk801AA3A8;
 extern Unk801AA3A8 lbl_801AA3A8;
 extern s32 lbl_801FF4A4;
-extern s32 fn_8000CAD4(s32);
-extern s32 fn_8000E06C(void *, s32);
-extern s32 fn_8000E338(s32);
+extern s32 aramFileSetCacheFlags(s32);
+extern s32 packOpen(void *, s32);
+extern s32 packClose(s32);
 extern void *fn_8000B380(void);
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct FileReq {
@@ -110,26 +110,26 @@ extern void fn_80153F2C(void);
 extern void fn_80153F68(void);
 extern void fn_80153F94(void);
 extern void HSD_ObjDumpStat(void);
-extern void fn_8000B7A4(void);
-extern void fn_8000D268(s32);
-extern void fn_8000E3CC(s32);
+extern void dbgReportMemory(void);
+extern void aramFileReport(s32);
+extern void packReport(s32);
 extern char lbl_8017B8B8[];
 extern char lbl_801FC2E0[];
 extern char lbl_801FD8B8;
 
-void fn_8000C85C(s32 arg0, s32 arg1) {
+void aramFileSetArea(s32 arg0, s32 arg1) {
     extern s32 lbl_801FF4B4;
     extern s32 lbl_801FF4B8;
     lbl_801FF4B4 = arg0;
     lbl_801FF4B8 = arg1;
 }
 
-void fn_8000C868(void) {
+void aramFileTransferDone(void) {
     extern s32 lbl_801FF4BC;
     lbl_801FF4BC = 0;
 }
 
-void fn_8000C874(s32 arg0) {
+void aramFileInit(s32 arg0) {
     extern s32 poolCreate(s16, s32);
     extern char lbl_801AA3C0[];
     char *p = lbl_801AA3C0;
@@ -160,8 +160,8 @@ void fn_8000C874(s32 arg0) {
     }
 }
 
-s32 fn_8000C918(u32 arg0, u32 arg1) {
-    extern void fn_8000C9C8();
+s32 aramFileFreeByFlags(u32 arg0, u32 arg1) {
+    extern void aramFileFree();
     extern PHead2 lbl_801AA3C0;
     PNode *n;
     PNode *next;
@@ -176,7 +176,7 @@ s32 fn_8000C918(u32 arg0, u32 arg1) {
         next = n->next;
         it = (u32 *)v;
         if ((arg0 == 0 || (*it & arg0)) && !(*it & arg1)) {
-            fn_8000C9C8(it);
+            aramFileFree(it);
             i++;
         }
         n = next;
@@ -184,7 +184,7 @@ s32 fn_8000C918(u32 arg0, u32 arg1) {
     return i;
 }
 
-s32 fn_8000C9C8(u32 *arg0) {
+s32 aramFileFree(u32 *arg0) {
     extern char lbl_801AA3C0[];
     char *p = lbl_801AA3C0;
     u32 *prev;
@@ -211,44 +211,44 @@ s32 fn_8000C9C8(u32 *arg0) {
     return *head;
 }
 
-s32 fn_8000CA2C(s32 arg0, s32 arg1) {
-    extern char *fn_8000CCF4();
-    extern s32 fn_8000BB98(s32);
+s32 aramFileLoad(s32 arg0, s32 arg1) {
+    extern char *aramFileFind();
+    extern s32 fileLoadAlloc(s32);
     extern s32 heapGetBlockSize(void *, s32);
-    extern s32 fn_8000CB28(s32, s32, s32, s32);
+    extern s32 aramFileAdd(s32, s32, s32, s32);
     extern void heapFree(void *, s32);
     s32 res;
     s32 blk;
     u32 r;
-    r = (u32)fn_8000CCF4();
+    r = (u32)aramFileFind();
     if (r != 0) {
         return r;
     }
-    blk = fn_8000BB98(arg0);
+    blk = fileLoadAlloc(arg0);
     if (blk == 0) {
         return 0;
     }
-    res = fn_8000CB28(arg0, blk, heapGetBlockSize(lbl_801A8760, blk), arg1);
+    res = aramFileAdd(arg0, blk, heapGetBlockSize(lbl_801A8760, blk), arg1);
     heapFree(lbl_801A8760, blk);
     return res;
 }
 
-s32 fn_8000CAD4(s32 arg0) {
+s32 aramFileSetCacheFlags(s32 arg0) {
     extern char lbl_801AA3C0[];
     s32 old = *(s32 *)(lbl_801AA3C0 + 8);
     *(s32 *)(lbl_801AA3C0 + 8) = arg0;
     return old;
 }
 
-s32 fn_8000CAEC(s32 a, s32 b, s32 c) {
+s32 aramFileCache(s32 a, s32 b, s32 c) {
     extern char lbl_801AA3C0[];
-    extern s32 fn_8000CB28(s32, s32, s32, s32);
+    extern s32 aramFileAdd(s32, s32, s32, s32);
     u32 d;
 
     if ((d = *(u32 *)(lbl_801AA3C0 + 8)) == 0) {
         return 0;
     }
-    return fn_8000CB28(a, b, c, d);
+    return aramFileAdd(a, b, c, d);
 }
 
 typedef struct AramFiles {
@@ -272,7 +272,7 @@ static inline void writeAram(void *buf, u32 offset, u32 size) {
     void *src = buf;
     lbl_801FF4BC = 1;
     DCFlushRange(src, (size + 0x1F) & ~0x1F);
-    ARQPostRequest(lbl_801AA3DC, 0, 0, 1, (u32)src, lbl_801FF4B4 + offset, size, fn_8000C868);
+    ARQPostRequest(lbl_801AA3DC, 0, 0, 1, (u32)src, lbl_801FF4B4 + offset, size, aramFileTransferDone);
     while (lbl_801FF4BC != 0) {
     }
 }
@@ -293,7 +293,7 @@ static inline void advancePos(s32 size) {
 /* Appends size bytes to the ARAM file area and makes the entry for them. */
 static inline s32 addFile(const char *name, void *buf, s32 size, s32 flags) {
     extern u32 lbl_801FF4B8;
-    extern void *fn_8000CC30(s32, const char *);
+    extern void *aramFileNew(s32, const char *);
     s32 *entry;
     u32 offset;
 
@@ -302,14 +302,14 @@ static inline s32 addFile(const char *name, void *buf, s32 size, s32 flags) {
     }
     writeAram(buf, offset, size);
     advancePos(size);
-    entry = fn_8000CC30(offset, name);
+    entry = aramFileNew(offset, name);
     entry[5] = size;
     entry[0] = flags;
     entry[6] = 0;
     return (s32)entry;
 }
 
-s32 fn_8000CB28(const char *name, void *buf, s32 size, s32 flags) {
+s32 aramFileAdd(const char *name, void *buf, s32 size, s32 flags) {
     extern AramFiles lbl_801AA3C0;
 
     size = (size + 0x1F) & ~0x1F;
@@ -319,7 +319,7 @@ s32 fn_8000CB28(const char *name, void *buf, s32 size, s32 flags) {
     return addFile(name, buf, size, flags);
 }
 
-void *fn_8000CC30(s32 arg0, const char *arg1) {
+void *aramFileNew(s32 arg0, const char *arg1) {
     extern AramFiles lbl_801AA3C0;
     extern void strcpy(void *, const char *);
     extern s32 strlen(const char *);
@@ -369,7 +369,7 @@ static inline s32 compareEntryName(char *entryName, s32 name) {
     return strcmp((s32)entryName, name);
 }
 
-char *fn_8000CCF4(char *name) {
+char *aramFileFind(char *name) {
     extern AramFiles lbl_801AA3C0;
     char *e;
     char **p;
@@ -407,7 +407,7 @@ static inline char *findEntry(char *name) {
     return NULL;
 }
 
-s32 fn_8000CD90(char *name) {
+s32 aramFileIsFile(char *name) {
     char *e = findEntry(name);
     if (e != NULL) {
         return 0;
@@ -415,7 +415,7 @@ s32 fn_8000CD90(char *name) {
     return 1;
 }
 
-u32 fn_8000CE28(char *name) {
+u32 aramFileGetLength(char *name) {
     char *e = findEntry(name);
     if (e == NULL) {
         return 0;
@@ -446,12 +446,12 @@ static inline void readEntry(char *e, s32 dst) {
     extern void ARQPostRequest(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
     lbl_801FF4BC = 1;
     DCInvalidateRange(dst, size);
-    ARQPostRequest(lbl_801AA3DC, 0, 1, 1, lbl_801FF4B4 + offset, dst, size, fn_8000C868);
+    ARQPostRequest(lbl_801AA3DC, 0, 1, 1, lbl_801FF4B4 + offset, dst, size, aramFileTransferDone);
     while (lbl_801FF4BC != 0) {
     }
 }
 
-u32 fn_8000CEC0(char *name, s32 dst) {
+u32 aramFileRead(char *name, s32 dst) {
     char *e = lookupEntry(name);
     if (e == NULL) {
         return 0;
@@ -469,12 +469,12 @@ static inline void readAram(s32 offset, s32 dst, s32 size) {
     extern void ARQPostRequest(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
     lbl_801FF4BC = 1;
     DCInvalidateRange(dst, size);
-    ARQPostRequest(lbl_801AA3DC, 0, 1, 1, lbl_801FF4B4 + offset, dst, size, fn_8000C868);
+    ARQPostRequest(lbl_801AA3DC, 0, 1, 1, lbl_801FF4B4 + offset, dst, size, aramFileTransferDone);
     while (lbl_801FF4BC != 0) {
     }
 }
 
-s32 fn_8000CFB4(s32 arg, s32 arg1, s32 arg2, s32 arg3) {
+s32 aramFileReadSize(s32 arg, s32 arg1, s32 arg2, s32 arg3) {
     char *e = lookupEntry((char *)arg);
     if (e == NULL) {
         return 0;
@@ -491,7 +491,7 @@ static inline void writeAramReq(char *req, s32 offset, s32 src, s32 size) {
     extern void ARQPostRequest(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
     lbl_801FF4BC = 1;
     DCFlushRange(src, (size + 0x1F) & ~0x1F);
-    ARQPostRequest(req, 0, 0, 1, src, lbl_801FF4B4 + offset, size, fn_8000C868);
+    ARQPostRequest(req, 0, 0, 1, src, lbl_801FF4B4 + offset, size, aramFileTransferDone);
     while (lbl_801FF4BC != 0) {
     }
 }
@@ -504,7 +504,7 @@ static inline void readAramReq(char *req, s32 offset, s32 dst, s32 size) {
     extern void ARQPostRequest(char *, s32, s32, s32, s32, s32, s32, void (*)(void));
     lbl_801FF4BC = 1;
     DCInvalidateRange(dst, size);
-    ARQPostRequest(req, 0, 1, 1, lbl_801FF4B4 + offset, dst, size, fn_8000C868);
+    ARQPostRequest(req, 0, 1, 1, lbl_801FF4B4 + offset, dst, size, aramFileTransferDone);
     while (lbl_801FF4BC != 0) {
     }
 }
@@ -513,7 +513,7 @@ static inline u32 **getEntries(char *files) {
     return *(u32 ***)(files + 0x18);
 }
 
-void fn_8000D0B0(void) {
+void aramFileCompact(void) {
     extern AramFiles lbl_801AA3C0;
     extern char lbl_801A8760[];
     extern u32 lbl_801FF4B8;
@@ -556,7 +556,7 @@ void fn_8000D0B0(void) {
     }
 }
 
-void fn_8000D268(s32 arg0) {
+void aramFileReport(s32 arg0) {
     extern AramFiles lbl_801AA3C0;
     char *base = (char *)&lbl_801AA3C0;
     char **p;

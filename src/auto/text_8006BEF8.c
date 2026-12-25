@@ -42,17 +42,17 @@ typedef struct Obj6C { s32 f0, f4, f8, fC; void *f10; char *f14; char *f18; s32 
 typedef struct Obj6D { s32 f0; s32 f4; Obj6C ctx; } Obj6D;
 typedef struct GSt { s32 pad0[4]; s32 f10; u8 pad14[0x40]; s32 f54; } GSt;
 extern GSt lbl_801AAFF8;
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 extern u32 lbl_801A8C34[];
-extern s32 fn_8000CAD4(s32);
-extern s32 fn_8000E06C(void *, s32);
-extern s32 fn_8000E338(s32);
+extern s32 aramFileSetCacheFlags(s32);
+extern s32 packOpen(void *, s32);
+extern s32 packClose(s32);
 extern s32 texIdSet(s32, s32);
 void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
 extern void fn_8006C8D0(Obj6D *, s32, s32, s32);
 extern s32 fn_8006D0BC();
-extern void *fn_8000F478(s32, s32);
-extern u32 fn_8000EEAC(u32 *);
+extern void *assetLoad(s32, s32);
+extern u32 assetFree(u32 *);
 extern char lbl_801A8760[];
 extern int heapAlloc();
 s32 *taskCreate(s32, void *, s32);
@@ -72,14 +72,14 @@ void taskRunAll(void);
 void taskDelete();
 s32 dbgPrintf(const char *fmt, ...);
 void padUpdate(void);
-void fn_8000B278(void);
+void sysCheckReset(void);
 extern void heapFree(void *, s32);
-s32 fn_8000CAD4(s32 arg0);
-s32 fn_8000E06C(void *arg0, s32 flags);
-s32 fn_8000E338(s32 arg0);
-u32 fn_8000EEAC(u32 *arg0);
-void *fn_8000F478(s32 arg0, s32 flags);
-s32 fn_8001A3C4(s32 arg0, s32 arg1);
+s32 aramFileSetCacheFlags(s32 arg0);
+s32 packOpen(void *arg0, s32 flags);
+s32 packClose(s32 arg0);
+u32 assetFree(u32 *arg0);
+void *assetLoad(s32 arg0, s32 flags);
+s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 lbl_801AA12C[];
 extern s16 lbl_801AA188[];
 extern u8 lbl_801A8C74[];
@@ -94,8 +94,8 @@ void textPutSize(u8, u8);
 void textPutPos(s16, s16);
 void textPutString(const char *);
 void textPutFlagsAnd(u32);
-extern s32 fn_8000CAD4(s32);
-extern s32 fn_8000E06C(void *, s32);
+extern s32 aramFileSetCacheFlags(s32);
+extern s32 packOpen(void *, s32);
 extern u8 lbl_801AA0EC[];
 s32 fn_8006BEF8(void)
 {
@@ -178,12 +178,12 @@ s32 fn_8006BEF8(void)
     }
     {
         s32 ioff;
-        fn_8000CAD4(0x2000);
-        ioff = fn_8000E06C("fpack/game0003.fpk", 0);
-        texIdSet(fn_8001A3C4((s32)"game/0160.txg", 0x800), 0x69);
-        fn_8000E338(ioff);
+        aramFileSetCacheFlags(0x2000);
+        ioff = packOpen("fpack/game0003.fpk", 0);
+        texIdSet(txgLoad((s32)"game/0160.txg", 0x800), 0x69);
+        packClose(ioff);
     }
-    fn_8000CAD4(0);
+    aramFileSetCacheFlags(0);
     d = lbl_801A8D78;
     state = (s32 *)(d + 0x4c);
     *(s32 *)(d + 0x4c) = 0;
@@ -191,7 +191,7 @@ s32 fn_8006BEF8(void)
     while (*state >= 0) {
         *(s32 *)(d + 0x3c) = 0;
         frameWait();
-        fn_8000B278();
+        sysCheckReset();
         padUpdate();
         switch (*state) {
         case 0:
@@ -349,7 +349,7 @@ void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2) {
     }
     p->f0 = 0;
     p->f4 = arg2;
-    q = fn_8000F478(arg0, 0x10);
+    q = assetLoad(arg0, 0x10);
     if (q == NULL) {
         taskDelete(p);
         return NULL;
@@ -366,7 +366,7 @@ void *fn_8006C828(s32 arg0, s32 arg1, s32 arg2) {
     }
     p->f0 = 0;
     p->f4 = arg2;
-    q = fn_8000F478(arg0, 0x10);
+    q = assetLoad(arg0, 0x10);
     if (q == NULL) {
         taskDelete(p);
         return NULL;
@@ -618,7 +618,7 @@ s32 fn_8006D0BC(O6D *p, s32 flags) {
     if (p->state == 0xF0) {
         fn_8006D558((u8 *)p + 8, (u32 *)p->f4);
         if (p->f24 != NULL && !(*p->f24 & 0x30000)) {
-            fn_8000EEAC(p->f24);
+            assetFree(p->f24);
         }
         p->f24 = NULL;
         p->f28 = 0;

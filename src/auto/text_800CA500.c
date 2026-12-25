@@ -4938,7 +4938,7 @@ static f32 boltUnk1C[8] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 
 u32 *fn_800D8660(D4Obj *obj, u8 *arg1, u32 *arg2) {
     extern void PSMTXTranspose(void *, void *);
-    extern s32 fn_8001A3C4(void *, s32);
+    extern s32 txgLoad(void *, s32);
     extern D8Trail *fn_800DB7BC(void *, u8 *, s32, s32, s32);
     extern D8Bolt *fn_800E4388(s32, s32 *, s32, u8 *, u32);
     extern void *fn_800E3D80(s32, s32, s32);
@@ -5031,7 +5031,7 @@ u32 *fn_800D8660(D4Obj *obj, u8 *arg1, u32 *arg2) {
         u8 *jobj;
         D8Bolt *e;
         arg2 = fxGetTwoOperands(arg1, (u32 ***)&a, (u32 **)&b, arg2);
-        tex = fn_8001A3C4("chr/cmn/1100", 0);
+        tex = txgLoad("chr/cmn/1100", 0);
         jobj = obj->slots[*a]->model->joints[arg2[0]].jobj;
         e = fn_800E4388(0x420001, NULL, tex, jobj + 0x44, 0);
         if (e != NULL) {

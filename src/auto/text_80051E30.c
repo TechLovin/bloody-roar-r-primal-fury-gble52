@@ -95,11 +95,11 @@ extern s32 HSD_LObjLoadDesc(void *);
 extern s32 GObj_Create(s32, s32, s32);
 extern void fn_801631CC(s32, s32, s32);
 extern void GObj_SetupGXLink(s32, void *, s32, s32);
-extern s32 fn_8001A3C4(s32, s32);
+extern s32 txgLoad(s32, s32);
 extern u32 lbl_801A8C34[];
-extern s32 fn_8000CAD4(s32);
-extern s32 fn_8000E06C(void *, s32);
-extern s32 fn_8000E338(s32);
+extern s32 aramFileSetCacheFlags(s32);
+extern s32 packOpen(void *, s32);
+extern s32 packClose(s32);
 extern s32 texIdSet(s32, s32);
 void *fn_8006C780(s32 arg0, s32 arg1, s32 arg2);
 extern f32 *lbl_801FF46C;
@@ -115,16 +115,16 @@ int heapAlloc();
 s32 taskSendAll(s32 arg0);
 void taskDelete();
 extern void heapFree(void *, s32);
-s32 fn_8000CAD4(s32 arg0);
-s32 fn_8000E06C(void *arg0, s32 flags);
-s32 fn_8000E338(s32 arg0);
-s32 fn_8000EC4C(u32 arg0, u32 arg1);
-s32 fn_8000EDFC(u32 arg0, u32 arg1);
+s32 aramFileSetCacheFlags(s32 arg0);
+s32 packOpen(void *arg0, s32 flags);
+s32 packClose(s32 arg0);
+s32 assetFreeByData(u32 arg0, u32 arg1);
+s32 assetFreeByFlags(u32 arg0, u32 arg1);
 void fn_800132CC(u8 *arg0);
 s32 fn_8001345C(void *arg0, s32 arg1, s32 arg2);
 s32 fn_8001356C(void);
 void fn_800135B4(void *arg0, u32 arg1);
-s32 fn_8001A3C4(s32 arg0, s32 arg1);
+s32 txgLoad(s32 arg0, s32 arg1);
 extern s16 lbl_801AA12C[];
 void fn_8002354C(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
 extern void *fn_8003CE54(s32, s32, s32, s32, s32, s32, s32);
@@ -155,17 +155,17 @@ char *fn_80051E30(s32 arg0) {
     char *b = lbl_80180428;
     s32 a;
     char *r;
-    fn_8000CAD4(0x2000);
-    a = fn_8000E06C(b + 0xA0, 0);
-    texIdSet(fn_8001A3C4((s32)(b + 0xB4), 0x800), 0x6A);
-    fn_8000E338(a);
-    fn_8000CAD4(0);
-    fn_8000CAD4(0x2000);
-    a = fn_8000E06C(b + 0xC4, 0);
-    texIdSet(fn_8001A3C4((s32)(b + 0xD8), 0x800), 0x6B);
-    texIdSet(fn_8001A3C4((s32)(b + 0xE8), 0x800), 0x69);
-    fn_8000E338(a);
-    fn_8000CAD4(0);
+    aramFileSetCacheFlags(0x2000);
+    a = packOpen(b + 0xA0, 0);
+    texIdSet(txgLoad((s32)(b + 0xB4), 0x800), 0x6A);
+    packClose(a);
+    aramFileSetCacheFlags(0);
+    aramFileSetCacheFlags(0x2000);
+    a = packOpen(b + 0xC4, 0);
+    texIdSet(txgLoad((s32)(b + 0xD8), 0x800), 0x6B);
+    texIdSet(txgLoad((s32)(b + 0xE8), 0x800), 0x69);
+    packClose(a);
+    aramFileSetCacheFlags(0);
     r = fn_8006C780((s32)(b + 0xF8), 3, 0);
     if (r != 0) {
         *(s32 *)(*(char **)(r + 0x18) + 0x68) = arg0;
@@ -284,10 +284,10 @@ s32 fn_80051F1C(SelectLoader *loader, u32 flag) {
                     break;
                 case 3:
                     switch (i) {
-                    case 0: fn_8000EDFC(0x4000000, 0x30000); break;
-                    case 1: fn_8000EDFC(0x8000000, 0x30000); break;
-                    case 2: fn_8000EDFC(0x10000000, 0x30000); break;
-                    case 3: fn_8000EDFC(0x20000000, 0x30000); break;
+                    case 0: assetFreeByFlags(0x4000000, 0x30000); break;
+                    case 1: assetFreeByFlags(0x8000000, 0x30000); break;
+                    case 2: assetFreeByFlags(0x10000000, 0x30000); break;
+                    case 3: assetFreeByFlags(0x20000000, 0x30000); break;
                     }
                     loader->unk_64[i] = 0;
                     loader->unk_44[i]++;
@@ -545,8 +545,8 @@ s32 fn_80053D18(void) {
 }
 
 extern s32 fn_800249A8(s32);
-extern s32 fn_8000CAD4(s32);
-extern s32 fn_8000E06C(void *, s32);
+extern s32 aramFileSetCacheFlags(s32);
+extern s32 packOpen(void *, s32);
 extern char lbl_80180D48[];
 extern char lbl_80180D5C[];
 extern s32 lbl_801FF578;
@@ -3400,12 +3400,12 @@ s32 fn_8005A654(void) {
     s32 h;
     s32 pad[2];
     if (lbl_801AAFF8.f10 != 1) {
-        fn_8000CAD4(0x2000);
-        h = fn_8000E06C(lbl_80180D48, 0);
-        lbl_801FF578 = fn_8001A3C4((s32)lbl_80180D5C, 0x800);
+        aramFileSetCacheFlags(0x2000);
+        h = packOpen(lbl_80180D48, 0);
+        lbl_801FF578 = txgLoad((s32)lbl_80180D5C, 0x800);
         texIdSet(lbl_801FF578, 0x6e);
-        fn_8000E338(h);
-        fn_8000CAD4(0);
+        packClose(h);
+        aramFileSetCacheFlags(0);
     }
     return 0;
 }
@@ -3430,7 +3430,7 @@ s32 fn_8005A720(void) {
 
 s32 fn_8005A728(void) {
     if (lbl_801AAFF8.f10 != 1) {
-        fn_8000EC4C(lbl_801FF578, 8);
+        assetFreeByData(lbl_801FF578, 8);
     }
     return 0;
 }

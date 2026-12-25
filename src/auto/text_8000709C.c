@@ -294,10 +294,10 @@ void fn_80007624() {
 
 void frameDrawDebug(s32);
 void frameDrawScene(s32 arg0) {
-    void fn_8000E9FC();
+    void discErrorDraw();
     void fn_8016360C();
     if (*(u32 *)((u8 *)lbl_801A8D78 + 0x1370) & 1) {
-        fn_8000E9FC();
+        discErrorDraw();
     } else {
         fn_8016360C();
     }

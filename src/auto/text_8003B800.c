@@ -21,7 +21,7 @@ typedef struct ESlot { u32 flags; u8 pad4[0xA4]; EObj *obj; void *link; } ESlot;
 typedef struct EOwner { u32 flags; u8 pad4[0x2C]; void *f30; s32 count; ESlot *slots; } EOwner;
 extern s16 lbl_801AA188[];
 void *memset(void *, int, unsigned long);
-s32 fn_8000F094(s32 arg0);
+s32 assetSetDefaultFlags(s32 arg0);
 
 struct EOwner;
 void fn_80011750(EOwner *p);
@@ -803,7 +803,7 @@ void fn_8003CC08(s32 *p, s16 *q, s32 arg2) {
 }
 
 void *fn_8003CD00(s16 *arg0, s32 arg1) {
-    extern void fn_8000F094(s32);
+    extern void assetSetDefaultFlags(s32);
     extern void fn_80036D40(void *, s32, s32, s32, s32, void *);
     extern void fn_8003CC08(void *, void *, void *, s32);
     extern void *fn_8006C780(void *, s32, s32);
@@ -818,20 +818,20 @@ void *fn_8003CD00(s16 *arg0, s32 arg1) {
     }
     switch (arg0[2]) {
     case 0:
-        fn_8000F094(0x04002000);
+        assetSetDefaultFlags(0x04002000);
         break;
     case 1:
-        fn_8000F094(0x08002000);
+        assetSetDefaultFlags(0x08002000);
         break;
     case 2:
-        fn_8000F094(0x10002000);
+        assetSetDefaultFlags(0x10002000);
         break;
     case 3:
-        fn_8000F094(0x20002000);
+        assetSetDefaultFlags(0x20002000);
         break;
     }
     r30 = fn_8006C780(sp10, 0xD, 0);
-    fn_8000F094(0);
+    assetSetDefaultFlags(0);
     if (r30 == NULL) {
         return r30;
     }
@@ -858,20 +858,20 @@ void *fn_8003CE54(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     }
     switch (arg0) {
     case 0:
-        fn_8000F094(0x04002000);
+        assetSetDefaultFlags(0x04002000);
         break;
     case 1:
-        fn_8000F094(0x08002000);
+        assetSetDefaultFlags(0x08002000);
         break;
     case 2:
-        fn_8000F094(0x10002000);
+        assetSetDefaultFlags(0x10002000);
         break;
     case 3:
-        fn_8000F094(0x20002000);
+        assetSetDefaultFlags(0x20002000);
         break;
     }
     r23 = fn_8006C780(sp24, 0xD, 0);
-    fn_8000F094(0);
+    assetSetDefaultFlags(0);
     if (r23 == NULL) {
         return r23;
     }

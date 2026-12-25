@@ -44,9 +44,9 @@ int heapAlloc();
 s32 *taskCreate(s32 arg0, void *arg1, s32 arg2);
 void taskDelete();
 void padUpdate(void);
-s32 fn_8000BC78(s32 arg0);
+s32 fileLoadAllocEnd(s32 arg0);
 extern void heapFree(void *, s32);
-s32 fn_8000D294(void);
+s32 fileUpdate(void);
 extern u8 lbl_801AA6A0[];
 void saveDataClearDirty();
 void *memcpy(void *, const void *, unsigned long);
@@ -1357,7 +1357,7 @@ int mcRunStartup(s32 arg0) {
     extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, s32);
     extern void padUpdate(void);
-    extern void fn_8000D294(s32);
+    extern void fileUpdate(s32);
     extern void mcInit(s32);
     extern s32 mcIsAbsent(s32);
     extern s32 mcCheckRemoved(s32);
@@ -1395,7 +1395,7 @@ int mcRunStartup(s32 arg0) {
     while (st != NULL) {
         ((u32 *)lbl_801A8D78)[0xF] = 0;
         frameWait();
-        fn_8000D294(0);
+        fileUpdate(0);
         padUpdate();
         switch (st->state) {
         case 0:
@@ -1828,7 +1828,7 @@ s32 mcRunSave(s32 arg0) {
     extern void heapFree(void *, void *);
     extern void *heapAlloc(void *, s32);
     extern void padUpdate(void);
-    extern void fn_8000D294(s32);
+    extern void fileUpdate(s32);
     extern void mcInit(s32);
     extern s32 mcIsAbsent(s32);
     extern s32 mcCheckRemoved(s32);
@@ -1865,7 +1865,7 @@ s32 mcRunSave(s32 arg0) {
     while (p != NULL) {
         ((u32 *)lbl_801A8D78)[0xF] = 0;
         frameWait();
-        fn_8000D294(0);
+        fileUpdate(0);
         padUpdate();
         switch (*p) {
         case 0:
@@ -4316,7 +4316,7 @@ void UnpackTexPalette(RelocHdr2 *hdr) {
 
 void TEXGetPalette(s32 *arg0, s32 arg1) {
     void UnpackTexPalette(s32);
-    *arg0 = fn_8000BC78(arg1);
+    *arg0 = fileLoadAllocEnd(arg1);
     if ((u32)*arg0 != 0) {
         UnpackTexPalette(*arg0);
     }

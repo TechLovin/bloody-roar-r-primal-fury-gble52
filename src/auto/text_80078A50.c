@@ -956,9 +956,9 @@ static inline void setSpriteDigit(u8 *obj, u8 digit, u8 row) {
 
 /* Load a texture group file and register it under a group number. */
 static inline s32 loadTexGroup(char *name, s32 group) {
-    extern s32 fn_8001A3C4(void *, s32);
+    extern s32 txgLoad(void *, s32);
     extern s32 texIdSet(s32, s32);
-    s32 tex = fn_8001A3C4(name, 0x800);
+    s32 tex = txgLoad(name, 0x800);
     texIdSet(tex, group);
     return tex;
 }
@@ -967,10 +967,10 @@ u32 *fn_8007A804(void *a0, u8 *a1, u32 *p) {
     extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
     extern u32 *scrGetTwoOperands(void *, void *, s32 **, s32 **, u32 *);
     extern s32 dbgPrintf(const char *, ...);
-    extern s32 fn_8000CAD4(s32);
-    extern s32 fn_8000E06C(void *, s32);
-    extern s32 fn_8000E338(s32);
-    extern s32 fn_8001A3C4(void *, s32);
+    extern s32 aramFileSetCacheFlags(s32);
+    extern s32 packOpen(void *, s32);
+    extern s32 packClose(s32);
+    extern s32 txgLoad(void *, s32);
     extern s32 texIdSet(s32, s32);
     extern s32 fn_8003FFA8(s32);
     extern s32 fn_8002BAB4(s32, s32);
@@ -1023,7 +1023,7 @@ u32 *fn_8007A804(void *a0, u8 *a1, u32 *p) {
     switch (op) {
     case 0:
         p = scrGetTwoOperands(a0, a1, &a, &b, p);
-        r = fn_8001A3C4(p, *a);
+        r = txgLoad(p, *a);
         texIdSet(r, (u16)*b);
         *(s32 *)(a1 + 0x4C) = r;
         for (;;) {
@@ -1340,23 +1340,23 @@ u32 *fn_8007A804(void *a0, u8 *a1, u32 *p) {
         p = scrGetOperand(a0, a1, &a, p);
         switch (*a) {
         case 0:
-            fn_8000CAD4(0x2000);
-            pack = fn_8000E06C("fpack/game0003.fpk", 0);
+            aramFileSetCacheFlags(0x2000);
+            pack = packOpen("fpack/game0003.fpk", 0);
             loadTexGroup("game/0060.txg", 0x65);
             loadTexGroup("game/0100.txg", 0x66);
             loadTexGroup("game/0110.txg", 0x67);
             loadTexGroup("game/0120.txg", 0x68);
-            fn_8000E338(pack);
-            fn_8000CAD4(0);
+            packClose(pack);
+            aramFileSetCacheFlags(0);
             break;
         case 1:
-            fn_8000CAD4(0x2000);
-            pack = fn_8000E06C("fpack/game0003.fpk", 0);
+            aramFileSetCacheFlags(0x2000);
+            pack = packOpen("fpack/game0003.fpk", 0);
             loadTexGroup("game/0100.txg", 0x66);
             loadTexGroup("game/0110.txg", 0x67);
             loadTexGroup("game/0120.txg", 0x68);
-            fn_8000E338(pack);
-            fn_8000CAD4(0);
+            packClose(pack);
+            aramFileSetCacheFlags(0);
             break;
         }
         break;

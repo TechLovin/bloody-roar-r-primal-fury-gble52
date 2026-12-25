@@ -9,12 +9,12 @@ static inline void cp8003F018(u32 n, void *src, void *dst) {
 }
 
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
-extern void *fn_8000F478(s32, s32);
+extern void *assetLoad(s32, s32);
 extern char lbl_801A8760[];
 extern int heapAlloc();
 void *memset(void *, int, unsigned long);
 int heapAlloc();
-void *fn_8000F478(s32 arg0, s32 flags);
+void *assetLoad(s32 arg0, s32 flags);
 void *memcpy(void *, const void *, unsigned long);
 void *memcpy(void *, const void *, unsigned long);
 extern void *memset(void *, int, u32);
@@ -23,7 +23,7 @@ extern void *memset(void *, int, u32);
 
 #undef memcpy
 
-extern void *fn_8000F478(s32, s32);
+extern void *assetLoad(s32, s32);
 u32 *scrGetOperand(void *arg0, void *arg1, s32 **arg2, u32 *arg3);
 u32 *scrGetTwoOperands(void *arg0, void *arg1, s32 **arg2, s32 **arg3, u32 *arg4);
 extern u32 *scrGetOperand(void *, void *, s32 **, u32 *);
@@ -280,7 +280,7 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
     extern s32 fn_800CAE94(void *, s32, u32);
     extern void fn_80012E54(void *, u32);
     extern void GObj_SetupGXLink(s32, void *, u8, u8);
-    extern s32 fn_8001A3C4(s32, s32);
+    extern s32 txgLoad(s32, s32);
     extern s32 taskSendAll(s32);
     extern s32 taskSendAllMax(s32, s32);
     extern void fn_80045DDC(s32, s32);
@@ -521,7 +521,7 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
         break;
     case 21:
         c = scrGetOperand(a, b, &p58, c);
-        r = fn_8001A3C4((s32)c, *p58);
+        r = txgLoad((s32)c, *p58);
         *(s32 *)(b + 0x4C) = r;
         *(s32 *)(b + 0x54) = r;
         while (1) {
@@ -620,7 +620,7 @@ u32 *fn_80077E88(void *a, u8 *b, u32 *c) {
 
 u32 *fn_80078884(void *arg0, u8 *arg1, u32 *arg2) {
     void *heapAlloc(void *, s32);
-    u8 *fn_8000F478(u32 *, u32);
+    u8 *assetLoad(u32 *, u32);
     u32 *scrGetOperand(void *, u8 *, s32 **, u32 *);
     u32 *scrGetTwoOperands(void *, u8 *, s32 **, void ***, u32 *);
     void *HSD_CObjGetCurrent(void);
@@ -637,7 +637,7 @@ u32 *fn_80078884(void *arg0, u8 *arg1, u32 *arg2) {
     switch ((*arg2 >> 16) & 0xFF) {
     case 0:
         arg2 = scrGetOperand(arg0, arg1, &sp18, arg2);
-        t = fn_8000F478(arg2, *sp18 | 4);
+        t = assetLoad(arg2, *sp18 | 4);
         if (t == 0) {
             r = 0;
         } else {

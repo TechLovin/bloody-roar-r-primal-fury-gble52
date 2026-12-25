@@ -3,7 +3,7 @@
 
 extern void *memcpy(void *, const void *, unsigned long);
 extern void *memcpy(void *, const void *, u32);
-extern void *fn_8000F478(s32, s32);
+extern void *assetLoad(s32, s32);
 typedef struct PNode { u32 *item; void *unk4; struct PNode *next; } PNode;
 typedef struct PHead { u32 unk0; s16 unk4; u32 *unk8; u32 unkC; PNode *unk10; PNode *unk14; } PHead;
 typedef struct PLnk { u32 unk0; struct PLnk **unk4; } PLnk;
@@ -15,23 +15,23 @@ extern PHead lbl_801AA428;
 /* Debug reports are compiled out; their arguments are still evaluated. */
 #define SCENE_REPORT (void)
 
-void fn_8000F230(void *, const char *);
+void assetCopyName(void *, const char *);
 extern void strcpy(void *, u32 *);
 extern s32 strlen(const char *);
-extern u32 fn_8000EEAC(u32 *);
-extern s32 fn_8000F288();
+extern u32 assetFree(u32 *);
+extern s32 assetCompareName();
 extern char lbl_801A8760[];
 extern int heapAlloc();
 void heapFree();
 int heapAlloc();
 void *heapAllocEnd(char *heap, s32 size);
 s32 poolCreate(s32 arg0, s32 arg1);
-s32 fn_8000BB98(s32 arg0);
-s32 fn_8000BC78(s32 arg0);
-s32 fn_8000BF08(s32 arg0);
-extern s32 fn_8000BB98(s32);
+s32 fileLoadAlloc(s32 arg0);
+s32 fileLoadAllocEnd(s32 arg0);
+s32 F_IsFile(s32 arg0);
+extern s32 fileLoadAlloc(s32);
 extern void heapFree(void *, s32);
-void fn_8000EBC4(s32 arg0) {
+void assetInit(s32 arg0) {
     s32 poolCreate(M2C_UNK, M2C_UNK);
     PHead *h = &lbl_801AA428;
     if (arg0 == 0) {
@@ -52,7 +52,7 @@ void fn_8000EBC4(s32 arg0) {
     }
 }
 
-s32 fn_8000EC4C(u32 arg0, u32 arg1) {
+s32 assetFreeByData(u32 arg0, u32 arg1) {
     PNode *n;
     PEnt *e;
     PNode *next;
@@ -64,16 +64,16 @@ s32 fn_8000EC4C(u32 arg0, u32 arg1) {
     while ((u32)n->item != 1) {
         next = n->next;
         e = (PEnt *)n->item;
-        if ((arg1 & 2) && e->unk30 == arg0) { fn_8000EEAC((u32 *)e); i++; }
-        if ((arg1 & 4) && e->unk34 == arg0) { fn_8000EEAC((u32 *)e); i++; }
-        if ((arg1 & 8) && e->unk38 == arg0) { fn_8000EEAC((u32 *)e); i++; }
-        if ((arg1 & 0x10) && e->unk3C == arg0) { fn_8000EEAC((u32 *)e); i++; }
+        if ((arg1 & 2) && e->unk30 == arg0) { assetFree((u32 *)e); i++; }
+        if ((arg1 & 4) && e->unk34 == arg0) { assetFree((u32 *)e); i++; }
+        if ((arg1 & 8) && e->unk38 == arg0) { assetFree((u32 *)e); i++; }
+        if ((arg1 & 0x10) && e->unk3C == arg0) { assetFree((u32 *)e); i++; }
         n = next;
     }
     return i;
 }
 
-s32 fn_8000ED48(s32 arg0, u32 arg1, u32 arg2) {
+s32 assetFreeByName(s32 arg0, u32 arg1, u32 arg2) {
     PNode *n;
     u32 v;
     u32 *it;
@@ -86,8 +86,8 @@ s32 fn_8000ED48(s32 arg0, u32 arg1, u32 arg2) {
     while ((v = (u32)n->item) != 1) {
         next = n->next;
         it = (u32 *)v;
-        if (fn_8000F288(it + 5, arg0) == 0 && (arg1 == 0 || (*it & arg1)) && !(*it & arg2)) {
-            fn_8000EEAC(it);
+        if (assetCompareName(it + 5, arg0) == 0 && (arg1 == 0 || (*it & arg1)) && !(*it & arg2)) {
+            assetFree(it);
             i++;
         }
         n = next;
@@ -95,7 +95,7 @@ s32 fn_8000ED48(s32 arg0, u32 arg1, u32 arg2) {
     return i;
 }
 
-s32 fn_8000EDFC(u32 arg0, u32 arg1) {
+s32 assetFreeByFlags(u32 arg0, u32 arg1) {
     PNode *n;
     PNode *next;
     u32 v;
@@ -109,7 +109,7 @@ s32 fn_8000EDFC(u32 arg0, u32 arg1) {
         next = n->next;
         it = (u32 *)v;
         if ((arg0 == 0 || (*it & arg0)) && !(*it & arg1)) {
-            fn_8000EEAC(it);
+            assetFree(it);
             i++;
         }
         n = next;
@@ -117,10 +117,10 @@ s32 fn_8000EDFC(u32 arg0, u32 arg1) {
     return i;
 }
 
-u32 fn_8000EEAC(u32 *arg0) {
+u32 assetFree(u32 *arg0) {
     extern char lbl_801A8760[];
     void heapFree(void *, void *);
-    void fn_8000FF1C(u8 *);
+    void assetFreeArchive(u8 *);
     PEnt *e = (PEnt *)arg0;
     PNode *ret;
     PNode *b;
@@ -139,7 +139,7 @@ u32 fn_8000EEAC(u32 *arg0) {
     e->unk4 = 0;
     e->name[0] = 0;
     if (e->unk24 != 0U) {
-        fn_8000FF1C((u8 *)e->unk24);
+        assetFreeArchive((u8 *)e->unk24);
         e->unk24 = 0;
     }
     if (e->unk28 != 0U) {
@@ -189,13 +189,13 @@ u32 fn_8000EEAC(u32 *arg0) {
     return *(u32 *)ret;
 }
 
-s32 fn_8000F094(s32 arg0) {
+s32 assetSetDefaultFlags(s32 arg0) {
     s32 old = *(s32 *)&lbl_801AA428;
     *(s32 *)&lbl_801AA428 = arg0;
     return old;
 }
 
-PEnt *fn_8000F0A8(const char *name) {
+PEnt *assetNew(const char *name) {
     PHead *h = &lbl_801AA428;
     PEnt *e;
     PFree *f;
@@ -218,7 +218,7 @@ PEnt *fn_8000F0A8(const char *name) {
     e->unkC = r;
     e->unk10 = r->unk8;
     r->unk8 = (PLnk *)&e->unk8;
-    fn_8000F230(e->name, name);
+    assetCopyName(e->name, name);
     e->unk0 = 0;
     e->unk4 = 0;
     e->unk24 = 0;
@@ -231,7 +231,7 @@ PEnt *fn_8000F0A8(const char *name) {
     return e;
 }
 
-u32 *fn_8000F170(u32 arg0, u32 arg1, s32 arg2) {
+u32 *assetGetNth(u32 arg0, u32 arg1, s32 arg2) {
     u32 f;
     u32 *it;
     PNode *n;
@@ -253,7 +253,7 @@ u32 *fn_8000F170(u32 arg0, u32 arg1, s32 arg2) {
     return NULL;
 }
 
-s32 fn_8000F1D8(u32 arg0, u32 arg1) {
+s32 assetGetCount(u32 arg0, u32 arg1) {
     PNode *n;
     s32 i = 0;
     if (lbl_801AA428.unk8 == NULL) {
@@ -270,7 +270,7 @@ s32 fn_8000F1D8(u32 arg0, u32 arg1) {
     return i;
 }
 
-void fn_8000F230(void *dst, const char *s) {
+void assetCopyName(void *dst, const char *s) {
     s32 len = strlen(s);
     if (len > 15) {
         s = &s[len - 15];
@@ -278,7 +278,7 @@ void fn_8000F230(void *dst, const char *s) {
     strcpy(dst, (u32 *)s);
 }
 
-s32 fn_8000F288(const char *entryName, const char *name) {
+s32 assetCompareName(const char *entryName, const char *name) {
     const char *tail = name;
     s32 len = strlen(tail);
     if (len > 15) {
@@ -287,7 +287,7 @@ s32 fn_8000F288(const char *entryName, const char *name) {
     return strcmp(entryName, (void *)tail);
 }
 
-s32 fn_8000F2E0(u8 *name) {
+s32 assetGetType(u8 *name) {
     s32 tolower(s32);
     char *strchr(const char *, int);
     u8 *ext;
@@ -352,17 +352,17 @@ static inline void setExtension(char *path, const char *name, char *newExt) {
     strcat(path, newExt);
 }
 
-void *fn_8000F478(s32 arg0, s32 flags) {
-    extern void *fn_8000FCBC(void *, u32);
+void *assetLoad(s32 arg0, s32 flags) {
+    extern void *assetLoadArchive(void *, u32);
     extern void *HSD_ArchiveGetPublicAddress(void *, void *);
-    extern void fn_8000FF1C(void *);
-    extern s32 fn_8000BF08(void *);
-    extern void *fn_8000FEEC(void *, u32);
-    extern void *fn_8000FEA8(s32, u32);
+    extern void assetFreeArchive(void *);
+    extern s32 F_IsFile(void *);
+    extern void *assetLoadFile(void *, u32);
+    extern void *assetAlloc(s32, u32);
     extern void GXInvalidateVtxCache(void);
     extern void GXInvalidateTexAll(void);
-    extern void fn_80016C24(void *);
-    extern void fn_8001A3FC(void *, s32);
+    extern void motRelocate(void *);
+    extern void txgRelocate(void *, s32);
     extern void heapFree(void *, void *);
     char path[0x100];
     PEnt *ent = NULL;
@@ -394,29 +394,29 @@ void *fn_8000F478(s32 arg0, s32 flags) {
         }
     }
     if ((flags & 0x1FU) == 0) {
-        flags |= fn_8000F2E0((u8 *)arg0);
+        flags |= assetGetType((u8 *)arg0);
     }
     if (flags & 1) {
         void *scene;
-        data = fn_8000FCBC(path, flags & 0x800);
+        data = assetLoadArchive(path, flags & 0x800);
         if (data == NULL) {
             return NULL;
         }
         scene = HSD_ArchiveGetPublicAddress(data, "scene_data");
         if (scene == NULL) {
-            fn_8000FF1C(data);
+            assetFreeArchive(data);
             return NULL;
         }
-        ent = fn_8000F0A8(path);
+        ent = assetNew(path);
         ent->unk24 = (u32)data;
         ent->unk28 = (u32)scene;
         ent->unk0 = flags;
         ent->unk2C = 0;
         setExtension(path, (const char *)arg0, ".jcv");
-        if (fn_8000BF08(path) == 0) {
+        if (F_IsFile(path) == 0) {
             s32 i;
             s32 cnt = 0;
-            ent->unk2C = (u32)fn_8000FEEC(path, flags & 0x800);
+            ent->unk2C = (u32)assetLoadFile(path, flags & 0x800);
             for (i = 0; ((u32 *)ent->unk2C)[i] != 0; i++) {
                 ((u32 *)ent->unk2C)[i] += ent->unk2C;
                 cnt++;
@@ -430,35 +430,35 @@ void *fn_8000F478(s32 arg0, s32 flags) {
         GXInvalidateTexAll();
     }
     if (flags & 2) {
-        data = fn_8000FEEC(path, flags & 0x800);
+        data = assetLoadFile(path, flags & 0x800);
         if (data == NULL) {
             return NULL;
         }
-        fn_80016C24(data);
-        ent = fn_8000F0A8(path);
+        motRelocate(data);
+        ent = assetNew(path);
         ent->unk30 = (u32)data;
         ent->unk0 = flags;
     }
     if (flags & 4) {
-        u32 *ptl = fn_8000FEA8(0x10, flags & 0x800);
+        u32 *ptl = assetAlloc(0x10, flags & 0x800);
         if (ptl == NULL) {
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".ptl");
-        ptl[0] = (u32)fn_8000FEEC(path, flags & 0x800);
+        ptl[0] = (u32)assetLoadFile(path, flags & 0x800);
         if (ptl[0] == 0) {
             heapFree(lbl_801A8760, ptl);
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".txg");
-        ptl[1] = (u32)fn_8000FEEC(path, flags & 0x800);
+        ptl[1] = (u32)assetLoadFile(path, flags & 0x800);
         if (ptl[1] == 0) {
             heapFree(lbl_801A8760, (void *)ptl[0]);
             heapFree(lbl_801A8760, ptl);
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".ref");
-        ptl[2] = (u32)fn_8000FEEC(path, flags & 0x800);
+        ptl[2] = (u32)assetLoadFile(path, flags & 0x800);
         if (ptl[2] == 0) {
             heapFree(lbl_801A8760, (void *)ptl[0]);
             heapFree(lbl_801A8760, (void *)ptl[1]);
@@ -466,47 +466,47 @@ void *fn_8000F478(s32 arg0, s32 flags) {
             return NULL;
         }
         setExtension(path, (const char *)arg0, ".txf");
-        ptl[3] = (u32)fn_8000FEEC(path, flags & 0x800);
+        ptl[3] = (u32)assetLoadFile(path, flags & 0x800);
         setExtension(path, (const char *)arg0, ".ptl");
-        ent = fn_8000F0A8(path);
+        ent = assetNew(path);
         ent->unk34 = (u32)ptl;
         ent->unk0 = flags;
     }
     if (flags & 8) {
-        data = fn_8000FEEC(path, flags & 0x800);
+        data = assetLoadFile(path, flags & 0x800);
         if (data == NULL) {
             return NULL;
         }
-        ent = fn_8000F0A8(path);
+        ent = assetNew(path);
         ent->unk38 = (u32)data;
-        fn_8001A3FC((void *)ent->unk38, 0);
+        txgRelocate((void *)ent->unk38, 0);
         ent->unk0 = flags;
     }
     if (flags & 0x10) {
-        data = fn_8000FEEC(path, flags & 0x800);
+        data = assetLoadFile(path, flags & 0x800);
         if (data == NULL) {
             return NULL;
         }
-        ent = fn_8000F0A8(path);
+        ent = assetNew(path);
         ent->unk3C = (u32)data;
         ent->unk0 = flags;
     }
     return ent;
 }
 
-extern void *fn_8001000C(s32, u32);
+extern void *assetParseArchive(s32, u32);
 extern void *HSD_ArchiveGetExtern(void *, s32);
 extern void HSD_ArchiveLocateExtern(void *, void *, s32);
 extern void fn_80158BB4(void);
 extern void fn_80158FB0(void *, s32, void *, s32);
 extern void fn_80159100(void *, s32);
-void fn_8000FE3C(u32 **a);
-void fn_8000FE38();
-void fn_8000FEA0();
-void fn_8000FEA4();
-void *fn_8000FCBC(s32 a, u32 flags) {
+void assetReportScene(u32 **a);
+void assetReportArchive();
+void assetReportMot();
+void assetReportPtl();
+void *assetLoadArchive(s32 a, u32 flags) {
     s32 i;
-    void *p = fn_8001000C(a, flags & 0x800);
+    void *p = assetParseArchive(a, flags & 0x800);
     void *q;
     if (p == 0) {
         return 0;
@@ -523,7 +523,7 @@ void *fn_8000FCBC(s32 a, u32 flags) {
     return p;
 }
 
-void fn_8000FD54(s32 arg0) {
+void assetReport(s32 arg0) {
     PEnt *e;
     PNode *n = lbl_801AA428.unk14;
     while ((u32)(e = (PEnt *)n->item) != 1) {
@@ -546,22 +546,22 @@ void fn_8000FD54(s32 arg0) {
             SCENE_REPORT(e->unk38);
         }
         if (arg0 != 0 && e->unk24 != 0) {
-            fn_8000FE38((void *)e->unk24);
+            assetReportArchive((void *)e->unk24);
         }
         if (arg0 != 0 && e->unk28 != 0) {
-            fn_8000FE3C((u32 **)e->unk28);
+            assetReportScene((u32 **)e->unk28);
         }
         if (arg0 != 0 && e->unk30 != 0) {
-            fn_8000FEA0((void *)e->unk30);
+            assetReportMot((void *)e->unk30);
         }
         if (arg0 != 0 && e->unk34 != 0) {
-            fn_8000FEA4((void *)e->unk34);
+            assetReportPtl((void *)e->unk34);
         }
         n = n->next;
     }
 }
 
-void fn_8000FE38(void *data) {
+void assetReportArchive(void *data) {
 }
 
 typedef struct SceneData {
@@ -578,7 +578,7 @@ static inline void reportSceneList(void **list) {
     }
 }
 
-void fn_8000FE3C(u32 **a) {
+void assetReportScene(u32 **a) {
     SceneData *scene = (SceneData *)a;
     if (scene->models != NULL) {
         reportSceneList(scene->models);
@@ -594,13 +594,13 @@ void fn_8000FE3C(u32 **a) {
     }
 }
 
-void fn_8000FEA0(void *motion) {
+void assetReportMot(void *motion) {
 }
 
-void fn_8000FEA4(void *particle) {
+void assetReportPtl(void *particle) {
 }
 
-void fn_8000FEA8(void *arg0, u32 arg1) {
+void assetAlloc(void *arg0, u32 arg1) {
     void heapAlloc(void *, void *);
     void heapAllocEnd(void *, void *);
     extern char lbl_801A8760[];
@@ -611,17 +611,17 @@ void fn_8000FEA8(void *arg0, u32 arg1) {
     }
 }
 
-void fn_8000FEEC(void *arg0, u32 arg1) {
-    void fn_8000BB98();
-    void fn_8000BC78();
+void assetLoadFile(void *arg0, u32 arg1) {
+    void fileLoadAlloc();
+    void fileLoadAllocEnd();
     if (arg1 == 0U) {
-        fn_8000BB98();
+        fileLoadAlloc();
     } else {
-        fn_8000BC78();
+        fileLoadAllocEnd();
     }
 }
 
-void fn_8000FF1C(u8 *p) {
+void assetFreeArchive(u8 *p) {
     void heapFree(void *, void *);
     extern char lbl_801A8760[];
     if (p != NULL) {
@@ -639,9 +639,9 @@ void fn_8000FF1C(u8 *p) {
     }
 }
 
-void *fn_8001000C(s32 arg0, u32 arg1) {
-    extern u32 fn_8000BB98();
-    extern u32 fn_8000BC78();
+void *assetParseArchive(s32 arg0, u32 arg1) {
+    extern u32 fileLoadAlloc();
+    extern u32 fileLoadAllocEnd();
     extern void *heapAllocEnd();
     extern s32 HSD_ArchiveParse();
     extern void *memcpy(void *, const void *, unsigned long);
@@ -649,7 +649,7 @@ void *fn_8001000C(s32 arg0, u32 arg1) {
     u32 var_r3;
     u8 pad[8];
 
-    var_r3 = (arg1 == 0U) ? fn_8000BB98() : fn_8000BC78();
+    var_r3 = (arg1 == 0U) ? fileLoadAlloc() : fileLoadAllocEnd();
     if (var_r3 == 0) {
         return NULL;
     }

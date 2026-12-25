@@ -58,6 +58,114 @@ address	symbol	old_symbol	evidence
 0x80009DF8	padUpdate	fn_80009DF8	renews the HSD pad status and fills held, pressed, released, repeat and sticks of both pads and their sum
 0x8000A720	menuAdjustValue	fn_8000A720	left/right on the pad steps *arg0 between arg1 and arg2 with wrap-around and a sound; returns 1 if it changed
 0x8000A864	menuAdjustNumber	fn_8000A864	as menuAdjustValue, with steps of 10 or 100 while a shoulder button is held
+0x8000B108	dbgReportStats	fn_8000B108	reports the sysdolphin object, memory, ARAM file and pack statistics for the debug level; its own output is compiled out
+0x8000B22C	sysReset	fn_8000B22C	stops the pads, blacks the screen and calls OSResetSystem
+0x8000B278	sysCheckReset	fn_8000B278	resets the console when the reset flag is set, no file request is left and the button is released
+0x8000B310	dbgPanic	fn_8000B310	takes a format string and arguments, then stops with a write to address 1
+0x8000B5C8	dbgPrintMemory	fn_8000B5C8	prints the memory statistics with dbgPrintf at debug level 2 and up
+0x8000B7A4	dbgReportMemory	fn_8000B7A4	the same statistics as dbgPrintMemory for the debug report, compiled out
+0x8000B7E8	randGet	fn_8000B7E8	linear congruential generator, returns 15 bits
+0x8000B80C	randSeed	fn_8000B80C	sets the seed of randGet, srand and the HSD generator; main passes OSGetTick
+0x8000B850	fileInit	fn_8000B850	F_SetMode, then clears the file cache table, the packs and the ARAM files; called once by main
+0x8000B88C	F_SetMode	fn_8000B88C	original name: its error text is "F_SetMode: file mode error"
+0x8000B8F0	fileGetMode	fn_8000B8F0	returns the mode set by F_SetMode
+0x8000B8F8	F_Load	fn_8000B8F8	original name: its error text is "F_Load: file mode error"
+0x8000B9A4	dvdFileLoad	fn_8000B9A4	F_Load for the disc mode: DVDOpen, DVDReadPrio of the whole file, DVDClose
+0x8000BA58	F_LoadSize	fn_8000BA58	original name: its error text is "F_LoadSize: file mode error"
+0x8000BAF4	dvdFileLoadSize	fn_8000BAF4	F_LoadSize for the disc mode: reads a size at an offset
+0x8000BB98	fileLoadAlloc	fn_8000BB98	loads a file into heapAlloc memory
+0x8000BC78	fileLoadAllocEnd	fn_8000BC78	loads a file into heapAllocEnd memory
+0x8000BD58	fileLoadOSAlloc	fn_8000BD58	loads a file into memory from osHeapAlloc
+0x8000BE30	fileLoadAudioAlloc	fn_8000BE30	loads a file into HSD_AudioMalloc memory
+0x8000BF08	F_IsFile	fn_8000BF08	original name: its error text is "F_IsFile: file mode error"
+0x8000BFDC	dvdFileIsFile	fn_8000BFDC	F_IsFile for the disc mode: DVDConvertPathToEntrynum, 0 when the file exists
+0x8000C010	F_GetLength	fn_8000C010	original name: its error text is "F_GetLength: file mode error"
+0x8000C0CC	dvdFileGetLength	fn_8000C0CC	F_GetLength for the disc mode: length rounded up to 32
+0x8000C134	osHeapGetCount	fn_8000C134	returns the number of blocks counted by osHeapAlloc and osHeapRelease
+0x8000C13C	osHeapAlloc	fn_8000C13C	OSAllocFromHeap on the current heap, counts the block
+0x8000C17C	osHeapRelease	fn_8000C17C	OSFreeToHeap on the current heap, uncounts the block
+0x8000C1BC	fcacheInit	fn_8000C1BC	allocates the table of file names, offsets and lengths; the debug screen prints its count as "FCACHE"
+0x8000C424	fcacheClear	fn_8000C424	empties the table of fcacheInit
+0x8000C498	fcacheAdd	fn_8000C498	finds a name or adds it with its length and next 2 KB aligned offset
+0x8000C738	fcacheGetCount	fn_8000C738	returns the number of entries, printed as "FCACHE : %d"
+0x8000C758	fcacheFind	fn_8000C758	returns the index of a name, adding it with fcacheAdd
+0x8000C81C	fcacheGetLength	fn_8000C81C	returns an entry's length rounded up to 2 KB
+0x8000C840	fileMode1Init	fn_8000C840	F_SetMode calls it for mode 1; empty
+0x8000C844	fileMode1Load	fn_8000C844	F_Load for mode 1; returns 0
+0x8000C84C	fileMode1IsFile	fn_8000C84C	F_IsFile for mode 1; returns 0
+0x8000C854	fileMode1GetLength	fn_8000C854	F_GetLength for mode 1; returns 0
+0x8000C85C	aramFileSetArea	fn_8000C85C	sets the start and size of the ARAM area for files
+0x8000C868	aramFileTransferDone	fn_8000C868	ARQPostRequest callback, clears the busy flag
+0x8000C874	aramFileInit	fn_8000C874	creates the pool and list of ARAM file entries
+0x8000C918	aramFileFreeByFlags	fn_8000C918	frees the entries with some flags and without others, returns how many
+0x8000C9C8	aramFileFree	fn_8000C9C8	unlinks an entry and returns it to the pool
+0x8000CA2C	aramFileLoad	fn_8000CA2C	loads a file and copies it to ARAM unless it is there already
+0x8000CAD4	aramFileSetCacheFlags	fn_8000CAD4	sets the flags with which loaded files are kept in ARAM, returns the old ones; 0 turns this off
+0x8000CAEC	aramFileCache	fn_8000CAEC	keeps a file just loaded in ARAM when the cache flags are set
+0x8000CB28	aramFileAdd	fn_8000CB28	copies a buffer to the end of the ARAM area and makes its entry
+0x8000CC30	aramFileNew	fn_8000CC30	takes an entry from the pool, links it and sets its offset and name
+0x8000CCF4	aramFileFind	fn_8000CCF4	finds an entry by the last 15 characters of a name
+0x8000CD90	aramFileIsFile	fn_8000CD90	0 when the name has an entry, as F_IsFile
+0x8000CE28	aramFileGetLength	fn_8000CE28	returns an entry's size or 0
+0x8000CEC0	aramFileRead	fn_8000CEC0	copies a whole file from ARAM; F_Load tries it before the disc
+0x8000CFB4	aramFileReadSize	fn_8000CFB4	copies a part of a file from ARAM; F_LoadSize tries it before the disc
+0x8000D0B0	aramFileCompact	fn_8000D0B0	moves all entries together to the start of the ARAM area
+0x8000D268	aramFileReport	fn_8000D268	walks all entries for a debug report, compiled out
+0x8000D294	fileUpdate	fn_8000D294	runs the file requests and the sound, and holds the game during a disc error
+0x8000D364	fileReqTask	fn_8000D364	task callback that works through the file requests
+0x8000D724	fileReqGetCount	fn_8000D724	returns the number of unfinished requests
+0x8000D770	fileReqLoadSize	fn_8000D770	requests a read into a buffer; -1 until it is done, then the size
+0x8000D82C	fileReqLoadAlloc	fn_8000D82C	requests a load into heapAlloc memory; -1 until it is done, then the block
+0x8000D8C0	fileReqLoadAllocEnd	fn_8000D8C0	requests a load into heapAllocEnd memory; -1 until it is done, then the block
+0x8000D958	fileReqLoadOSAlloc	fn_8000D958	requests a load into osHeapAlloc memory; -1 until it is done, then the block
+0x8000D9F0	fileReqLoadAram	fn_8000D9F0	requests a load into ARAM with the given flags; -1 until it is done, then the size
+0x8000DAB0	fileReqInit	fn_8000DAB0	creates the pool and list of file requests
+0x8000DB64	fileReqFree	fn_8000DB64	unlinks a request and returns it to the pool
+0x8000DBCC	fileReqFreeAll	fn_8000DBCC	frees every request and checks that none is left
+0x8000DC64	fileReqNew	fn_8000DC64	takes a request from the pool, links it and sets its name
+0x8000DD20	fileReqFind	fn_8000DD20	finds a request by name
+0x8000DDBC	packInit	fn_8000DDBC	allocates the table of open .fpk packs
+0x8000DE60	packLoad	fn_8000DE60	loads a whole .fpk pack and resolves its offsets, returns its number
+0x8000E06C	packOpen	fn_8000E06C	loads only the file list of a .fpk pack, returns its number
+0x8000E25C	packFree	fn_8000E25C	frees a pack's memory by its allocation kind and clears the slot
+0x8000E338	packClose	fn_8000E338	closes the last pack, or all with a negative number
+0x8000E3CC	packReport	fn_8000E3CC	walks the files of all packs for a debug report, compiled out
+0x8000E46C	packFindFile	fn_8000E46C	finds a file in the open packs by the last 15 characters of a name
+0x8000E53C	packIsFile	fn_8000E53C	0 when an open pack has the file, as F_IsFile
+0x8000E570	packGetLength	fn_8000E570	returns the unpacked length rounded up to 32, or 0
+0x8000E5AC	packLoadFile	fn_8000E5AC	unpacks a file from an open pack; F_Load tries it first
+0x8000E704	lzDecode	fn_8000E704	decompresses LZ data, or copies it when both sizes are equal
+0x8000E92C	discErrorCheck	fn_8000E92C	turns the DVD drive status into error flags, returns 1 when an error is to be shown
+0x8000E9FC	discErrorDraw	fn_8000E9FC	draws the sprites and text of the error screen
+0x8000EA2C	discErrorBegin	fn_8000EA2C	starts the error screen
+0x8000EA50	discErrorPrint	fn_8000EA50	prints the message for an error ("Please close the Disc Cover." and others)
+0x8000EBA0	discErrorEnd	fn_8000EBA0	ends the error screen
+0x8000EBC4	assetInit	fn_8000EBC4	creates the pool and list of loaded assets
+0x8000EC4C	assetFreeByData	fn_8000EC4C	frees the entries that hold a data pointer
+0x8000ED48	assetFreeByName	fn_8000ED48	frees the entries with a name and flags
+0x8000EDFC	assetFreeByFlags	fn_8000EDFC	frees the entries with some flags and without others
+0x8000EEAC	assetFree	fn_8000EEAC	frees an entry's data and the entry
+0x8000F094	assetSetDefaultFlags	fn_8000F094	sets the flags added to every load, returns the old ones
+0x8000F0A8	assetNew	fn_8000F0A8	takes an entry from the pool, links it and sets its name
+0x8000F170	assetGetNth	fn_8000F170	returns the nth entry with some flags and without others
+0x8000F1D8	assetGetCount	fn_8000F1D8	counts the entries with some flags and without others
+0x8000F230	assetCopyName	fn_8000F230	copies the last 15 characters of a name into an entry
+0x8000F288	assetCompareName	fn_8000F288	compares an entry's name with the last 15 characters of a name
+0x8000F2E0	assetGetType	fn_8000F2E0	type flag from the extension: .dat, .mot, .ptl, .txg, .seq
+0x8000F478	assetLoad	fn_8000F478	returns the loaded asset of a name, or loads and prepares it by type
+0x8000FCBC	assetLoadArchive	fn_8000FCBC	loads a .dat archive and resolves its external references
+0x8000FD54	assetReport	fn_8000FD54	reports all entries by type, compiled out
+0x8000FE38	assetReportArchive	fn_8000FE38	assetReport calls it with an entry's archive; empty
+0x8000FE3C	assetReportScene	fn_8000FE3C	assetReport calls it with an entry's scene data
+0x8000FEA0	assetReportMot	fn_8000FEA0	assetReport calls it with an entry's .mot data; empty
+0x8000FEA4	assetReportPtl	fn_8000FEA4	assetReport calls it with an entry's .ptl data; empty
+0x8000FEA8	assetAlloc	fn_8000FEA8	heapAlloc, or heapAllocEnd when the second argument is set
+0x8000FEEC	assetLoadFile	fn_8000FEEC	fileLoadAlloc, or fileLoadAllocEnd when the second argument is set
+0x8000FF1C	assetFreeArchive	fn_8000FF1C	frees an archive and its file data
+0x8001000C	assetParseArchive	fn_8001000C	loads a file and runs HSD_ArchiveParse on it
+0x80016C24	motRelocate	fn_80016C24	turns the offsets of a loaded .mot into pointers, once; assetLoad calls it
+0x8001A3C4	txgLoad	fn_8001A3C4	assetLoad with the .txg type, returns the texture group
+0x8001A3FC	txgRelocate	fn_8001A3FC	turns the offsets of a loaded .txg into pointers; assetLoad calls it
 0x80021D60	saveDataClearDirty	fn_80021D60	clears the unsaved-changes flag of the save data; called after each completed save
 0x80022344	saveDataCollect	fn_80022344	copies the current rules and options into the save data; called before each write
 0x8002239C	saveDataApply	fn_8002239C	copies a loaded file into the save data, rules and options; called after its checksum matched
