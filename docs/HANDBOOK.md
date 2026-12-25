@@ -119,7 +119,7 @@ instruction by instruction, `near` almost identical, and `context` named by what
 
 ## 4. The plan
 
-1. **Give the libraries their own compiler settings.** Done; the video decoder's are not proven.
+1. **Give the libraries their own compiler settings.** Done.
 2. **Import the shared libraries from Gauntlet.** Done. 45 functions in that range are left; `AGENTS.md` lists them.
 3. **Split the game and sysdolphin into original files.** Done. Error checks give file names and approximate positions.
    Each original file also has its own pool of constants, so a repeated constant marks a boundary.

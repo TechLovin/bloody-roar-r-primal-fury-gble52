@@ -452,7 +452,7 @@ config.libs = [
             Object(NonMatching, "sysdolphin/baselib/psdisptev.c"),
             Object(Matching, "sysdolphin/baselib/psappsrt.c"),
             Object(NonMatching, "sysdolphin/baselib/pslist.c"),
-            Object(NonMatching, "auto/text_801710F0.c"),
+            Object(NonMatching, "auto/text_801710F0.c", mw_version="GC/1.2.5n"),
         ],
     },
     {

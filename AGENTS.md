@@ -53,9 +53,9 @@ decomp.wtf helper agents edit `src/` and commit straight to `main`, often severa
 | `0x801125C4–0x80116B30` | SDK host I/O: `dolphin/hio/hio.c`, `dolphin/mcc/mcc.c`, `dolphin/mcc/fio.c` | GC/1.2.5n | 65 of 66 functions identical to the source in doldecomp/melee |
 | `0x8011E9C0–0x801391C8` | MusyX sound library, 1.5 Patch 1 with some later fixes: `src/musyx/runtime`, 26 files, all linked (`docs/musyx.md`) | GC/1.2.5, `cflags_sound` (`-Cpp_exceptions on`, `-fp_contract off`) | links byte for byte from the public source (github.com/AxioDL/musyx, CC0) |
 | `0x801391C8–0x801710F0` | HAL sysdolphin (`HSD_*`), as in Super Smash Bros. Melee: 54 units listed in `docs/sysdolphin_files.tsv` | GC/1.2.5 | assert file names (`jobj.c`, `gobjproc.c`, ...); nine units link byte for byte with it, mixed epilogues rule out 1.2.5n |
-| `0x801710F0–0x8017882C` | video decoder, probably HVQM4 (`GUESS`): `src/auto/text_801710F0.c` | GC/1.2.5 likely | bit readers, own `.bss`, no sysdolphin calls; only `exhvqm4read.c` calls it |
+| `0x801710F0–0x8017882C` | video decoder, probably HVQM4 (`GUESS`): `src/auto/text_801710F0.c` | GC/1.2.5n | `fn_801774F8` and `fn_8017795C` match only with its epilogue order, no function gets worse; bit readers, own `.bss`, no sysdolphin calls; only `exhvqm4read.c` calls it |
 
-`configure.py` has one library per row above; the game and sysdolphin units share the `game` library (GC/1.2.5, `cflags_base`).
+`configure.py` has one library per row above; the game, sysdolphin and video decoder units share the `game` library (GC/1.2.5, `cflags_base`), where the decoder sets its own `mw_version`.
 
 `docs/library_functions.tsv` maps 1,674 functions to library names and files. Column `evidence`:
 - `code`: same instructions as the library's source compiled with this project's compiler, relocations ignored (GDL, doldecomp/melee or MusyX). Where several functions share the same instructions, the position in the file or the callees decided.
@@ -104,7 +104,7 @@ After about four compiles without improvement, release the function with a note:
 
 | ID | Task | Done when |
 |---|---|---|
-| S1 | Library compilers | done 2026-12-24 for runtime, MSL, MetroTRK, SDK, sound driver and sysdolphin; open: the video decoder |
+| S1 | Library compilers | done 2026-12-24 for runtime, MSL, MetroTRK, SDK, sound driver and sysdolphin; the video decoder 2026-12-25 |
 | S2 | Import libraries | done 2026-12-24 for GDL's functions; every library file has its name. MusyX done the same day. Open: the leftovers below |
 | S3 | Split the game and sysdolphin | done 2026-12-24 as far as the evidence goes (below) |
 | S4 | Leave `src/auto/` | every unit has a path from §6 |
