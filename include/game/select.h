@@ -34,12 +34,12 @@ typedef struct SelectView {
     /* 0x000 */ Obj2d *icons[2][19]; /* the rings of characters; the last one is the hidden character */
     /* 0x098 */ Obj2d *random[2][3];
     /* 0x0B0 */ Obj2d *unkB0;
-    /* 0x0B4 */ Obj2d *unkB4[2];
+    /* 0x0B4 */ Obj2d *nameBack[2]; /* moves with name */
     /* 0x0BC */ Obj2d *name[2];
     /* 0x0C4 */ Obj2d *picks[2][5];
-    /* 0x0EC */ Obj2d *unkEC;
+    /* 0x0EC */ Obj2d *modeName;
     /* 0x0F0 */ Obj2d *stagePics[3]; /* 1 and 2 slide in and out; no code uses 0 */
-    /* 0x0FC */ Obj2d *unkFC[2];
+    /* 0x0FC */ Obj2d *sideLabel[2]; /* 1P, 2P or COM */
     /* 0x104 */ Obj2d *unk104[2];
     /* 0x10C */ Obj2d *unk10C;
     /* 0x110 */ Obj2d *label[6];

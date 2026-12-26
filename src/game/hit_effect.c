@@ -267,7 +267,7 @@ void chrTrailColored(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32
         FxTrailNode *n;
         bolt->image = 0;
         bolt->texStart = 0.5f;
-        bolt->unk20 = 0.0f;
+        bolt->texSpeed = 0.0f;
         bolt->delay = delay;
         bolt->life = life;
         bolt->fadeTime = fadeTime;
@@ -349,7 +349,7 @@ void chrTrailBolt(Chr *chr, s32 joint, s32 delay, s32 life, s32 fadeTime, s32 un
         FxTrailNode *n;
         r->image = chrTrailImages[chr->type];
         r->texStart = 0.5f;
-        r->unk20 = 0.0f;
+        r->texSpeed = 0.0f;
         r->delay = delay;
         r->life = life;
         r->fadeTime = fadeTime;

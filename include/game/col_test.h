@@ -11,8 +11,8 @@ typedef struct TxgEntry {
     /* 0x08 */ u32 tlutFormat;
     /* 0x0C */ u32 width;
     /* 0x10 */ u32 height;
-    /* 0x14 */ u16 paletteCount; /* 0: one for each image */
-    /* 0x16 */ u16 flags;        /* 1: one palette for all */
+    /* 0x14 */ u16 palnum; /* 0: one for each image */
+    /* 0x16 */ u16 palflag; /* 1: one palette for all */
     /* 0x18 */ u32 data[1];      /* the images, then the palettes; offsets until txgRelocate */
 } TxgEntry;
 

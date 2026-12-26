@@ -113,14 +113,14 @@ void psInitDataBankLocate(PsCmdFile *file, s32 *tex, s32 *forms) {
                 }
             }
             if ((u32) ents[i]->fmt == GX_TF_C4 || (u32) ents[i]->fmt - GX_TF_C8 <= 1) { /* GX_TF_C4, C8 and C14X2; as three comparisons it does not match */
-                if (ents[i]->palnum & 1) {
+                if (ents[i]->palflag & 1) {
                     j = ents[i]->num;
                     palette = (u32) ents[i]->texTable[j];
                     if (palette != 0) {
                         ents[i]->texTable[j] = (void *) (palette + (u32)tex);
                     }
-                } else if (ents[i]->unk14 != 0) {
-                    for (j = ents[i]->num; j < ents[i]->num + ents[i]->unk14; j++) {
+                } else if (ents[i]->palnum != 0) {
+                    for (j = ents[i]->num; j < ents[i]->num + ents[i]->palnum; j++) {
                         e = (u32 *) &ents[i]->texTable[j];
                         if (*e != 0) {
                             *e += (u32)tex;
@@ -281,7 +281,7 @@ HSD_Particle *psGenerateParticle0(HSD_Particle *prev, s32 linkNo, s32 bank, s32 
 HSD_Particle *psStartParticleSub(HSD_Particle *prev, s32 linkNo, s32 bank, s32 id, s32 flag) {
     HSD_psCmdList *cmd;
     HSD_psTexGroup *group;
-    s32 palnum;
+    s32 palflag;
 
     if (linkNo >= 8) {
         return NULL;
@@ -298,11 +298,11 @@ HSD_Particle *psStartParticleSub(HSD_Particle *prev, s32 linkNo, s32 bank, s32 i
     }
     group = psTexBanks[bank][cmd->texGroup];
     if (group != NULL) {
-        palnum = group->palnum;
+        palflag = group->palflag;
     } else {
-        palnum = 0;
+        palflag = 0;
     }
-    return psGenerateParticle0(prev, linkNo, bank, cmd->kind, cmd->texGroup, cmd->cmdList, cmd->life, palnum,
+    return psGenerateParticle0(prev, linkNo, bank, cmd->kind, cmd->texGroup, cmd->cmdList, cmd->life, palflag,
                                0.0f, 0.0f, 0.0f, cmd->vx, cmd->vy, cmd->vz, cmd->size, cmd->grav, cmd->fric,
                                NULL, flag);
 }

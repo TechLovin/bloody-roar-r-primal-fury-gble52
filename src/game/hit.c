@@ -1842,7 +1842,7 @@ void lifeReset(Chr *p, s32 mode) {
     s16 v;
     u32 t;
     p->recoverRate = 10;
-    mul = p->unk28;
+    mul = p->lifePercent;
     switch (mode) {
     case 0:
         p->beast = 0x1E00;

@@ -21,16 +21,16 @@ typedef struct HudBeast {
     /* 0x10 */ s32 *cmdHalf;
     /* 0x14 */ s32 *cmdFull;
     /* 0x18 */ s32 *cmdBeast;
-    /* 0x1C */ s32 *unk1C;
-    /* 0x20 */ s32 *unk20;
-    /* 0x24 */ s32 *unk24;
+    /* 0x1C */ s32 *cmdHalf2; /* for c */
+    /* 0x20 */ s32 *cmdFull2;
+    /* 0x24 */ s32 *cmdBeast2;
     /* 0x28 */ s32 *cmdEmpty;
     /* 0x2C */ s32 *unk2C;
     /* 0x30 */ s32 *unk30;
-    /* 0x34 */ s32 *unk34;
-    /* 0x38 */ s32 *unk38;
-    /* 0x3C */ s32 *unk3C;
-    /* 0x40 */ s32 *unk40;
+    /* 0x34 */ s32 *cmdBarEmpty; /* for bar */
+    /* 0x38 */ s32 *cmdBarHalf;
+    /* 0x3C */ s32 *cmdBarFull;
+    /* 0x40 */ s32 *cmdBarBeast;
 } HudBeast; /* size 0x44 */
 
 /* Combo counter. */

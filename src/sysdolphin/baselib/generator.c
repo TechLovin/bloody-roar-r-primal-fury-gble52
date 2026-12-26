@@ -745,7 +745,7 @@ HSD_Generator *psStartGenerator(s32 linkNo, s32 bank, s32 id) {
             }
         }
         group = psTexBanks[bank][gp->texGroup];
-        if (group != NULL && group->palnum != 0) {
+        if (group != NULL && group->palflag != 0) {
             gp->kind |= 0x10;
         }
         gp->jobj = NULL;

@@ -28,10 +28,10 @@ typedef struct BoneShapeDef {
 /* How a bone swings: the block given to boneStartSwing. */
 typedef struct BoneSwing {
     /* 0x00 */ u32 flags;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ f32 unk8;
-    /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
+    /* 0x04 */ f32 gravity; /* down, up with mode 2 */
+    /* 0x08 */ f32 inertia; /* how much the bone lags behind its joint */
+    /* 0x0C */ f32 stiffness; /* pull back to the rest direction */
+    /* 0x10 */ f32 wind; /* how much boneSetWind moves it; the limit of the speed with flags 0x1000000 and 0x2000000 */
     /* 0x14 */ f32 scale;
     /* 0x18 */ s16 swing;
     /* 0x1A */ s16 pitchMax;
@@ -55,10 +55,10 @@ typedef struct BoneSlot {
     /* 0x50 */ HSD_JObj *parent;
     /* 0x54 */ f32 restYaw; /* the limits of the swing are relative to it */
     /* 0x58 */ s16 wind;
-    /* 0x5A */ s16 f5A;
-    /* 0x5C */ s16 h5C[8];
-    /* 0x6C */ f32 f6C[4];
-    /* 0x7C */ s32 w7C[1];
+    /* 0x5A */ s16 state; /* meaning depends on the command */
+    /* 0x5C */ s16 shortVals[8];
+    /* 0x6C */ f32 floatVals[4];
+    /* 0x7C */ s32 intVals[1];
 } BoneSlot;
 
 void boneSetVec(Model *model, s32 idx, u32 kind, f32 *rot);

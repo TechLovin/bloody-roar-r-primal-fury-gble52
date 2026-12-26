@@ -3872,7 +3872,7 @@ typedef struct PoseEditor {
     /* 0x1C */ s32 frame;
     /* 0x20 */ s32 joint;
     /* 0x24 */ u8 pad24[0x10];
-    /* 0x34 */ s32 unk34;
+    /* 0x34 */ s32 confirm; /* the answer to LOAD and SAVE */
     /* 0x38 */ s32 loadNo;
     /* 0x3C */ s32 unk3C;
     /* 0x40 */ s32 unk40;
@@ -3881,7 +3881,7 @@ typedef struct PoseEditor {
     /* 0x58 */ u8 pad58[0xC];
     /* 0x64 */ s32 moveTo;
     /* 0x68 */ u8 pad68[8];
-    /* 0x70 */ s32 unk70;
+    /* 0x70 */ s32 viewFlags; /* 1: the camera does not follow the head, 0x100: poses is our own block */
     /* 0x74 */ f32 motTime;
     /* 0x78 */ f32 motFrame;
     /* 0x7C */ f32 speed;
@@ -4005,7 +4005,7 @@ void faceEditDraw(u8 *menu) {
             dbgPrintf("LOAD : %d\n", m->loadNo);
             dbgPrintf("       ");
             if (m->flags & 2) {
-                if (m->unk34 != 0) {
+                if (m->confirm != 0) {
                     if (sysWork.frame & 8) {
                         dbgSetColor(0xFF, 0, 0, 0xFF);
                     } else {
@@ -4021,7 +4021,7 @@ void faceEditDraw(u8 *menu) {
                     }
                     dbgPrintf("NO \n");
                 }
-            } else if (m->unk34 != 0) {
+            } else if (m->confirm != 0) {
                 if (sysWork.frame & 8) {
                     dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                 } else {
@@ -4040,7 +4040,7 @@ void faceEditDraw(u8 *menu) {
         case 2:
             dbgPrintf("SAVE : ");
             if (m->flags & 2) {
-                if (m->unk34 != 0) {
+                if (m->confirm != 0) {
                     if (sysWork.frame & 8) {
                         dbgSetColor(0xFF, 0, 0, 0xFF);
                     } else {
@@ -4056,7 +4056,7 @@ void faceEditDraw(u8 *menu) {
                     }
                     dbgPrintf("NO\n");
                 }
-            } else if (m->unk34 != 0) {
+            } else if (m->confirm != 0) {
                 if (sysWork.frame & 8) {
                     dbgSetColor(0xFF, 0xFF, 0, 0xFF);
                 } else {
@@ -4378,7 +4378,7 @@ void faceEditUpdate(void *menu) {
         break;
     case 1:
         if (m->flags & 2) {
-            if (m->unk34 != 0) {
+            if (m->confirm != 0) {
                 if (chr->form != 0) {
                     costume = 10;
                 } else {
@@ -4418,7 +4418,7 @@ void faceEditUpdate(void *menu) {
             }
             m->flags &= ~2;
         } else {
-            padAdjustWrapH(&m->unk34, 1, 2);
+            padAdjustWrapH(&m->confirm, 1, 2);
             if (chr->form != 0) {
                 m->loadNo = 10;
             } else {
@@ -4430,7 +4430,7 @@ void faceEditUpdate(void *menu) {
         break;
     case 2:
         if (m->flags & 2) {
-            if (m->unk34 != 0) {
+            if (m->confirm != 0) {
                 s32 costume;
                 char *buf;
                 char *line;
@@ -4523,7 +4523,7 @@ void faceEditUpdate(void *menu) {
             }
             m->flags &= ~2;
         } else {
-            padAdjustWrapH(&m->unk34, 1, 2);
+            padAdjustWrapH(&m->confirm, 1, 2);
             padToggleFlagOnPress(&m->flags, 0x100, 2);
             padClearFlagOnPress(&m->flags, 0x200, 1);
         }
@@ -4573,7 +4573,7 @@ s32 faceEditTask(void *menu, u32 msg) {
             if (m->flags & 0x100) {
                 if (gameWork.fight != NULL && pauseState.active == 0) {
                     if (!(m->flags & 1) && (padStates[0].pressed & 0x400)) {
-                        m->unk70 ^= 1;
+                        m->viewFlags ^= 1;
                     }
                     if (gameWork.fight->camera != NULL) {
                         if (gameWork.fight->camera->mode != 0x10) {
@@ -4586,7 +4586,7 @@ s32 faceEditTask(void *menu, u32 msg) {
                         } else {
                             testCamControl(gameWork.fight->camera, 0x11);
                         }
-                        if (!(m->unk70 & 1)) {
+                        if (!(m->viewFlags & 1)) {
                             mtxGetTrans(jobjGetMtx(obj->joints[6].jobj), &pos);
                             testCamSetTarget(gameWork.fight->camera, &pos);
                         }
@@ -4598,7 +4598,7 @@ s32 faceEditTask(void *menu, u32 msg) {
                         m->unk40 = 0;
                         m->unk3C = 0;
                         m->loadNo = 0;
-                        m->unk34 = 0;
+                        m->confirm = 0;
                         m->flags &= ~2;
                     }
                     if (padSetFlagOnPress(&m->flags, 0x100, 1) != 0) {
@@ -4625,10 +4625,10 @@ s32 faceEditTask(void *menu, u32 msg) {
                                 poseFromJoint(&m->poses[frame * 13 + joint], &obj->joints[joint + 0x5A]);
                             }
                         }
-                        m->unk70 = 0x100;
+                        m->viewFlags = 0x100;
                         bones[1].target = m->poses;
                     } else {
-                        m->unk70 = 0;
+                        m->viewFlags = 0;
                     }
                     m->flags &= ~3;
                     m->mode = 0;
@@ -4652,7 +4652,7 @@ s32 faceEditTask(void *menu, u32 msg) {
         fileSelectFree();
         m->state = 0xF1;
     case 0xF1:
-        if ((m->unk70 & 0x100) && m->poses != NULL) {
+        if ((m->viewFlags & 0x100) && m->poses != NULL) {
             heapFree(&mainHeap, m->poses);
         }
         if (m->cur != NULL) {

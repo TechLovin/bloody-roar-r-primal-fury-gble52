@@ -733,7 +733,7 @@ u8 *fxStartTrailBolt(Script *script, Chr *chr, s32 *args) {
         s32 look = e->kind;
         r->image = boltImages[look];
         r->texStart = boltTexStarts[look];
-        r->unk20 = boltTexSpeeds[look];
+        r->texSpeed = boltTexSpeeds[look];
         r->delay = e->delay;
         r->life = e->life;
         r->fadeTime = e->fadeTime;

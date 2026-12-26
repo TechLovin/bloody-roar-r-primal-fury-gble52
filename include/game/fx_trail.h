@@ -161,7 +161,7 @@ typedef struct FxTrailBolt {
     /* 0x14 */ Txg *tex;
     /* 0x18 */ s32 image;           /* number of the texture */
     /* 0x1C */ f32 texStart;
-    /* 0x20 */ f32 unk20;
+    /* 0x20 */ f32 texSpeed;
     /* 0x24 */ Chr *owner;
     /* 0x28 */ s32 targetNo;
     /* 0x2C */ struct Model *ownerModel;

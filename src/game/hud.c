@@ -421,12 +421,12 @@ void hudUpdateBeast(Hud *hud) {
                 bar->x = (0x8F - (s32)x) << 16;
                 if (A->form == 0x31 && !(hud->flags & 8)) {
                     HUD_SET_ICON_ANIM(p->b, p->cmdBeast);
-                    HUD_SET_ANIM(bar, p->unk1C);
+                    HUD_SET_ANIM(bar, p->cmdHalf2);
                     hud->flags |= 8;
                 } else if (A->form == 0x21 && !(hud->flags & 4)) {
                     HUD_SET_ICON_ANIM(p->b, p->cmdBeast);
-                    HUD_SET_ICON_ANIM(p->c, p->unk24);
-                    HUD_SET_ANIM(bar, p->unk40);
+                    HUD_SET_ICON_ANIM(p->c, p->cmdBeast2);
+                    HUD_SET_ANIM(bar, p->cmdBarBeast);
                     hud->flags |= 4;
                 }
             } else {
@@ -438,7 +438,7 @@ void hudUpdateBeast(Hud *hud) {
                     bar->x = (0x8F - (s32)x) << 16;
                     if (hud->flags & 3) {
                         HUD_SET_ICON_ANIM(p->b, p->cmdEmpty);
-                        HUD_SET_ANIM(bar, p->unk34);
+                        HUD_SET_ANIM(bar, p->cmdBarEmpty);
                         hud->flags &= ~3;
                     }
                 } else if (A->beast < 0x3BFF) {
@@ -451,13 +451,13 @@ void hudUpdateBeast(Hud *hud) {
                         Obj2d *o = p->b;
                         HUD_SET_ANIM(o, p->cmdHalf);
                         CHK5(o);
-                        HUD_SET_ICON_ANIM(p->c, p->unk1C);
-                        HUD_SET_ANIM(bar, p->unk38);
+                        HUD_SET_ICON_ANIM(p->c, p->cmdHalf2);
+                        HUD_SET_ANIM(bar, p->cmdBarHalf);
                         hud->flags |= 1;
                     }
                     if (hud->flags & 2) {
                         HUD_SET_ICON_ANIM(p->b, p->cmdHalf);
-                        HUD_SET_ANIM(bar, p->unk38);
+                        HUD_SET_ANIM(bar, p->cmdBarHalf);
                         hud->flags &= ~2;
                         hud->flags |= 1;
                     }
@@ -465,15 +465,15 @@ void hudUpdateBeast(Hud *hud) {
                     Obj2d *o = p->b;
                     HUD_SET_ANIM(o, p->cmdFull);
                     CHK5(o);
-                    HUD_SET_ICON_ANIM(p->c, p->unk20);
-                    HUD_SET_ANIM(bar, p->unk3C);
+                    HUD_SET_ICON_ANIM(p->c, p->cmdFull2);
+                    HUD_SET_ANIM(bar, p->cmdBarFull);
                     bar->uv[0] = bar->uv[6] = 0.0f;
                     bar->w = 0x78;
                     bar->x = 0x17 << 16;
                     hud->flags |= 2;
                 }
                 if (hud->flags & 0xC) {
-                    HUD_SET_ANIM(bar, p->unk34);
+                    HUD_SET_ANIM(bar, p->cmdBarEmpty);
                     hud->flags &= ~0xF;
                 }
             }
@@ -495,12 +495,12 @@ void hudUpdateBeast(Hud *hud) {
                 bar->x = (0x1F1 - (s32)x) << 16;
                 if (A->form == 0x31 && !(hud->flags & 0x200)) {
                     HUD_SET_ICON_ANIM(p->b, p->cmdBeast);
-                    HUD_SET_ANIM(bar, p->unk1C);
+                    HUD_SET_ANIM(bar, p->cmdHalf2);
                     hud->flags |= 0x200;
                 } else if (A->form == 0x21 && !(hud->flags & 0x100)) {
                     HUD_SET_ICON_ANIM(p->b, p->cmdBeast);
-                    HUD_SET_ICON_ANIM(p->c, p->unk24);
-                    HUD_SET_ANIM(bar, p->unk40);
+                    HUD_SET_ICON_ANIM(p->c, p->cmdBeast2);
+                    HUD_SET_ANIM(bar, p->cmdBarBeast);
                     hud->flags |= 0x100;
                 }
             } else {
@@ -512,7 +512,7 @@ void hudUpdateBeast(Hud *hud) {
                     bar->x = (0x1F1 - (s32)x) << 16;
                     if (hud->flags & 0xC0) {
                         HUD_SET_ICON_ANIM(p->b, p->cmdEmpty);
-                        HUD_SET_ANIM(bar, p->unk34);
+                        HUD_SET_ANIM(bar, p->cmdBarEmpty);
                         hud->flags &= ~0xC0;
                     }
                 } else if (A->beast < 0x3BFF) {
@@ -525,13 +525,13 @@ void hudUpdateBeast(Hud *hud) {
                         Obj2d *o = p->b;
                         HUD_SET_ANIM(o, p->cmdHalf);
                         CHK5(o);
-                        HUD_SET_ICON_ANIM(p->c, p->unk1C);
-                        HUD_SET_ANIM(bar, p->unk38);
+                        HUD_SET_ICON_ANIM(p->c, p->cmdHalf2);
+                        HUD_SET_ANIM(bar, p->cmdBarHalf);
                         hud->flags |= 0x40;
                     }
                     if (hud->flags & 0x80) {
                         HUD_SET_ICON_ANIM(p->b, p->cmdHalf);
-                        HUD_SET_ANIM(bar, p->unk38);
+                        HUD_SET_ANIM(bar, p->cmdBarHalf);
                         hud->flags &= ~0x80;
                         hud->flags |= 0x40;
                     }
@@ -539,15 +539,15 @@ void hudUpdateBeast(Hud *hud) {
                     Obj2d *o = p->b;
                     HUD_SET_ANIM(o, p->cmdFull);
                     CHK5(o);
-                    HUD_SET_ICON_ANIM(p->c, p->unk20);
-                    HUD_SET_ANIM(bar, p->unk3C);
+                    HUD_SET_ICON_ANIM(p->c, p->cmdFull2);
+                    HUD_SET_ANIM(bar, p->cmdBarFull);
                     bar->uv[0] = bar->uv[6] = 0.0f;
                     bar->w = -0x78;
                     bar->x = 0x269 << 16;
                     hud->flags |= 0x80;
                 }
                 if (hud->flags & 0x300) {
-                    HUD_SET_ANIM(bar, p->unk34);
+                    HUD_SET_ANIM(bar, p->cmdBarEmpty);
                     hud->flags &= ~0x3C0;
                 }
             }

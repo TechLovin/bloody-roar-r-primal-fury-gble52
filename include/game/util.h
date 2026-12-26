@@ -56,7 +56,7 @@ typedef struct Fade {
     /* 0x00 */ s32 state;
     /* 0x04 */ s16 active;
     /* 0x06 */ u16 flags;
-    /* 0x08 */ u16 unk8;
+    /* 0x08 */ u16 textFlags; /* 1: the fade has hidden the text */
     /* 0x0A */ u8 done;
     /* 0x0B */ u8 layer;
     /* 0x0C */ u16 delay;

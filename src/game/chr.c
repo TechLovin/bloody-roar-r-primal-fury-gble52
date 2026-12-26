@@ -39,7 +39,7 @@ void chrInitWork(Chr *p, Player *player, ScrTask *script, s32 unused3) {
     p->step = 0;
     p->mode = 0;
     p->form = 0;
-    p->unk28 = 0x64;
+    p->lifePercent = 0x64;
     p->player = NULL;
     p->script = script;
     p->enemyScript = NULL;
@@ -53,7 +53,7 @@ void chrInitWork(Chr *p, Player *player, ScrTask *script, s32 unused3) {
         p->type = player->chr;
         p->body = player->color;
         p->chrFlags = player->chrFlags;
-        p->unk28 = player->life;
+        p->lifePercent = player->life;
         p->player = player;
     }
     p->forms[0].model = NULL;
@@ -159,7 +159,7 @@ void *chrCreate(s32 index, s32 control, s32 type, s32 body, s32 chrFlags, s32 li
     chr->type = type;
     chr->body = body;
     chr->chrFlags = chrFlags;
-    chr->unk28 = life;
+    chr->lifePercent = life;
     return task;
 }
 

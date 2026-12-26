@@ -36,7 +36,7 @@ typedef struct ReplaySide {
 } ReplaySide; /* size 0x50 */
 
 typedef struct ReplayEntry {
-    /* 0x00 */ s32 unk0;
+    /* 0x00 */ s32 flags;
     /* 0x04 */ s16 frame;
     /* 0x06 */ s16 fightTime;
     /* 0x08 */ ReplaySide sides[2];
@@ -252,7 +252,7 @@ void replayInit(FightWork *fight, s32 unused1) {
         ctrl->difficulty = fight->difficulty;
         for (i = 0; i < 5; i++) {
             ReplayEntry *entry = &replayData[i];
-            entry->unk0 = 0;
+            entry->flags = 0;
             entry->frame = -1;
             entry->stageScript = 0;
             entry->walls = 0;
@@ -341,7 +341,7 @@ void replaySaveState(s32 idx, s32 a, s32 unused, s32 b) {
     Chr *p0 = gameWork.chrs[0];
     Chr *p1 = gameWork.chrs[1];
     Stage *q = ctrl->fight->stage;
-    e->unk0 = b;
+    e->flags = b;
     e->frame = a;
     e->fightTime = ctrl->fight->timeLeft;
     CPR(e->sides[0].scriptSize, p0->script->script.threads, e->sides[0].script);
@@ -517,7 +517,7 @@ void replaySaveAll(s32 idx, s32 a, s32 unused, s32 b) {
     Chr *p0 = gameWork.chrs[0];
     Chr *p1 = gameWork.chrs[1];
     Stage *q = ctrl->fight->stage;
-    e->unk0 = b;
+    e->flags = b;
     e->frame = a;
     e->fightTime = ctrl->fight->timeLeft;
     CPR(e->sides[0].scriptSize, p0->script->script.threads, e->sides[0].script);
@@ -915,7 +915,7 @@ s32 fn_8003FFD4(s32 unused) {
     s32 i;
     s32 r = 0;
     for (i = 0; i < 3; i++) {
-        if (replayData[i].unk0 & 1) {
+        if (replayData[i].flags & 1) {
             r = 1;
         }
     }

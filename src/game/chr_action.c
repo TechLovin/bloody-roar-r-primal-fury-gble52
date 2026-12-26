@@ -120,8 +120,8 @@ void fn_8001C1B8(Chr *chr, s32 arg1, s32 arg2) {
     FightWork **p = &gameWork.fight;
     (*p)->msg = 0x14;
     (*p)->msgArg = chr->index;
-    (*p)->unk3C = arg1;
-    (*p)->unk40 = arg2;
+    (*p)->msgArg2 = arg1;
+    (*p)->msgArg3 = arg2;
     taskSendAll(0x100);
 }
 

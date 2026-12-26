@@ -689,9 +689,9 @@ void texLoad(Txg *file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
         if (obj->count <= image) {
             image = image % obj->count;
         }
-        if (obj->paletteCount != 0) {
-            if (obj->paletteCount <= palette) {
-                palette = palette % obj->paletteCount;
+        if (obj->palnum != 0) {
+            if (obj->palnum <= palette) {
+                palette = palette % obj->palnum;
             }
         } else if (texFlags & 0x20) {
             palette = 0;
@@ -721,7 +721,7 @@ void texLoad(Txg *file, s32 texFlags, u32 texIdx, u32 image, u32 palette) {
             {
                 u32 fl = (obj->type == 8) ? 0x10 : 0x100;
                 if (texFlags & 0x20) {
-                    GXInitTlutObj(&tlutObj, (void *) (((s32 *)w)[palette + image * (obj->paletteCount + 1)]), obj->tlutFormat, fl);
+                    GXInitTlutObj(&tlutObj, (void *) (((s32 *)w)[palette + image * (obj->palnum + 1)]), obj->tlutFormat, fl);
                 } else {
                     GXInitTlutObj(&tlutObj, (void *) (((s32 *)w)[palette]), obj->tlutFormat, fl);
                 }

@@ -13,8 +13,8 @@ typedef struct HSD_psTexGroup {
     /* 0x08 */ s32 tlutfmt;
     /* 0x0C */ u32 width;
     /* 0x10 */ u32 height;
-    /* 0x14 */ u16 unk14;
-    /* 0x16 */ u16 palnum;
+    /* 0x14 */ u16 palnum; /* number of palettes; 0: one for each image */
+    /* 0x16 */ u16 palflag; /* 1: one palette for all */
     /* 0x18 */ void *texTable[1];
 } HSD_psTexGroup;
 

@@ -899,7 +899,8 @@ HSD_psTexGroup	4	fmt		HSD_psTexGroup: Melee's name where the library is known, e
 HSD_psTexGroup	8	tlutfmt		HSD_psTexGroup: Melee's name where the library is known, else descriptive (GUESS)
 HSD_psTexGroup	C	width		HSD_psTexGroup: Melee's name where the library is known, else descriptive (GUESS)
 HSD_psTexGroup	10	height		HSD_psTexGroup: Melee's name where the library is known, else descriptive (GUESS)
-HSD_psTexGroup	16	palnum		HSD_psTexGroup: Melee's name where the library is known, else descriptive (GUESS)
+HSD_psTexGroup	14	palnum	unk14	texPrintInfo prints both fields of the same header in a .txg file as "palnum" and "palflag"
+HSD_psTexGroup	16	palflag	palnum	texPrintInfo prints both fields of the same header in a .txg file as "palnum" and "palflag"
 HSD_psTexGroup	18	texTable		HSD_psTexGroup: Melee's name where the library is known, else descriptive (GUESS)
 HSD_psTexObj	0	obj		HSD_psTexObj: descriptive, from the code that uses it; GUESS
 HSD_psTexObj	20	tlut		HSD_psTexObj: descriptive, from the code that uses it; GUESS
@@ -969,6 +970,10 @@ bone	44	prevPos	unk44/f44/parentPos	position of its joint at the last frame; bon
 bone	50	parent	f50	boneFindParents stores the parent joint
 bone	54	restYaw	f54	boneMove functions add it to yawMin and yawMax and measure the yaw from it; GUESS
 bone	58	wind	f58	index into boneWind
+bone	5A	state	f5A	boneSetShort, boneSetFloat and script commands 0x19 and 0x1A set it by index; GUESS
+bone	5C	shortVals	h5C	boneSetShort, boneSetFloat and script commands 0x19 and 0x1A set it by index; GUESS
+bone	6C	floatVals	f6C	boneSetShort, boneSetFloat and script commands 0x19 and 0x1A set it by index; GUESS
+bone	7C	intVals	w7C	boneSetShort, boneSetFloat and script commands 0x19 and 0x1A set it by index; GUESS
 boneCmd	0	op		BoneCmd: descriptive, from the code that uses it; GUESS
 boneCmd	1	flags		BoneCmd: descriptive, from the code that uses it; GUESS
 boneCmd	2	idx		BoneCmd: descriptive, from the code that uses it; GUESS
@@ -981,6 +986,10 @@ boneShapeDef	6	joint2		BoneShapeDef: the other end, with flag 0x100
 boneShapeDef	8	radius		BoneShapeDef: hundredths
 boneShapeDef	C	length		BoneShapeDef: tenths
 boneSwing	0	flags	f0/type	bits choose the kind of swing
+boneSwing	4	gravity	unk4	boneSwing subtracts it from the y of the direction; GUESS
+boneSwing	8	inertia	unk8	scales the way the joint has moved since the last frame; GUESS
+boneSwing	C	stiffness	unkC	boneSwing adds the rest direction times it; GUESS
+boneSwing	10	wind	unk10	factor of the wind, which is on when it is not 0; GUESS
 boneSwing	14	scale		BoneSwing: descriptive, from the code that uses it; GUESS
 boneSwing	18	swing		BoneSwing: descriptive, from the code that uses it; GUESS
 boneSwing	1A	pitchMax		BoneSwing: descriptive, from the code that uses it; GUESS
@@ -1041,6 +1050,7 @@ chr	18	type	-	printed as type by chrDebugPrint; character number, from chrCreate
 chr	1C	body	-	printed as body by chrDebugPrint; costume, from chrCreate
 chr	20	form	f20/flags20/unk20	high digit: 0 human, 2 beast, 3 hyper beast; chrSetForm stores it
 chr	24	loseCount	-	printed as lose by chrDebugPrint; fightJudge adds one for the loser of a round
+chr	28	lifePercent	unk28/startLife	lifeReset: maxLife = maxLife * it / 100, 100 without a player; from Player.life or the parameter life of chrCreate
 chr	2C	player	-	chrInitWork stores the entry of gameWork.players the fighter was created from
 chr	30	script	f30/unk30	chrInitWork stores the result of scrCreate
 chr	34	enemyScript	-	chrSetEnemy stores the enemy's script
@@ -1434,9 +1444,11 @@ faceEdit	14	flags		faceEditTask, faceEditUpdate and faceEditDraw use it
 faceEdit	18	kind		faceEditTask, faceEditUpdate and faceEditDraw use it
 faceEdit	1C	frame		faceEditTask, faceEditUpdate and faceEditDraw use it
 faceEdit	20	joint		faceEditTask, faceEditUpdate and faceEditDraw use it
+faceEdit	34	confirm	unk34	printed as YES or NO; GUESS
 faceEdit	38	loadNo	unk38	printed as LOAD
 faceEdit	54	msgTime	unk54	frames the message about loading or saving is shown
 faceEdit	64	moveTo	unk64	printed as MOVE
+faceEdit	70	viewFlags	unk70	faceEditTask tests both bits; GUESS
 faceEdit	74	motTime	unk74	first number of MOT PLAY
 faceEdit	78	motFrame	unk78	printed as MOT FRAME
 faceEdit	7C	speed	unk7C	printed as SPEED
@@ -1446,6 +1458,7 @@ faceEdit	88	cur		faceEditTask, faceEditUpdate and faceEditDraw use it
 fade	0	state		fadeRun and fadeTask use it
 fade	4	active	unk4	bit for each channel that is running
 fade	6	flags		fadeRun and fadeTask use it
+fade	8	textFlags	unk8	bit 0 is set with textFlagsOr(4) and cleared with textFlagsAnd(-5); GUESS
 fade	A	done	unkA	bit for each finished channel
 fade	B	layer	unkB	fadeSetLayer; first argument of spriteBeginCentered
 fade	C	delay	unkC	frames until the fade starts
@@ -1459,11 +1472,13 @@ fightCam	0	flags		8: field of view by distance, 0x10: cut, 0x20: moved with pads
 fightCam	4	mode		the fight camera's update and scrOpFightCam use it
 fightCam	8	step		the fight camera's update and scrOpFightCam use it
 fightCam	10	no		the fight camera's update and scrOpFightCam use it
+fightCam	14	camera	unk14	fightCamPrint prints it as "camera"
 fightCam	1C	joint		of the fighter, -1 for none
 fightCam	20	enemyJoint		of the opponent
 fightCam	24	chr		the fight camera's update and scrOpFightCam use it
 fightCam	28	shakeDelay		the fight camera's update and scrOpFightCam use it
 fightCam	2C	shakeTimer		the fight camera's update and scrOpFightCam use it
+fightCam	30	distScale2	unk30	multiplies the distance as distScale does; GUESS
 fightCam	34	distScale	unk34	multiplies the distance
 fightCam	38	eyeHeightScale	f38/unk38	scales the height of the eye above the ground
 fightCam	3C	atHeightScale	unk3C	scales the height of the target above the ground
@@ -1523,6 +1538,10 @@ fightWork	2C	stage		FightWork: fightPrint prints most of these names
 fightWork	30	camera		FightWork: fightPrint prints most of these names
 fightWork	34	msg		FightWork: fightPrint prints most of these names
 fightWork	38	msgArg		FightWork: fightPrint prints most of these names
+fightWork	3C	msgArg2	unk3C	set together with msg and msgArg before taskSendAll; GUESS
+fightWork	40	msgArg3	unk40	set together with msg and msgArg before taskSendAll; GUESS
+fightWork	44	msgFlags	unk44	set together with msg and msgArg before taskSendAll; GUESS
+fightWork	48	msgValues	unk48	set together with msg and msgArg before taskSendAll; GUESS
 fightWork	58	lights		FightWork: fightPrint prints most of these names
 fileCache	0	enabled	unk0	set when the cache has been set up
 fileCache	2	count	unk2	number of entries in use
@@ -2016,10 +2035,13 @@ gameMenuSide	A	kids		GameMenuSide: descriptive, from the code that uses it; GUES
 gameOptions	0	opt		GameOptions: descriptive, from the code that uses it; GUESS
 gameOptions	2C	buttons		GameOptions: descriptive, from the code that uses it; GUESS
 gameWork	0	flags	f0	same offset as in the other views
+gameWork	4	msg	f4	gameSend stores its message there, gameTask reads it; GUESS
 gameWork	C	phase	fC	gameNextState switches on it: 3 fight, 4 select, 6 opening movie, 7 end
 gameWork	10	mode	f10	same offset as in the other views
 gameWork	14	screen	f14	set by titleInit (2), the demo (3), gameRun (4) and the movie (7); playerDrawStatus draws only in 4; GUESS
 gameWork	18	playerCount	f18	same offset as in the other views
+gameWork	1C	time	f1C	gameUpdate counts it up in every phase; GUESS
+gameWork	20	phaseTime	f20	gameUpdate counts it up, every change of the phase clears it; GUESS
 gameWork	2C	cpuControl	f2C	gameCreateFighters: control of the computer's fighter
 gameWork	30	cpuChr	f30	gameCreateFighters: character of the computer's fighter
 gameWork	34	cpuColor	f34	gameCreateFighters: costume of the computer's fighter
@@ -2044,6 +2066,7 @@ gameWork	A0	opponent	fA0	opponentsSetCurrent: entry of the current opponent
 gameWork	A4	players	-	four players, 0x170 bytes each
 gameWork	664	fight	f664	work of the running fight or select screen
 gameWork	668	chrs	chrA/chrB	the fighters, by index
+gameWork	684	movieState	f684	gameStartOpeningMovie sets 1, gameStartEndingMovie 2, fn_800240BC after it 3; GUESS
 gameWork	688	unlockFlags	f688	unlockRun turns its bits into new characters, modes and cheats; set by beaten opponents, endings and play counts; GUESS
 gameWork	68C	cheatsOn	debugOn/f68C	"CHEATS" page of the option menu: optionData.cheats counts only while it is set
 gameWork	694	loadedStage	f694	gamePreload: stage loaded last
@@ -2114,7 +2137,14 @@ hudBeast	8	c		hudUpdateBeast uses it
 hudBeast	10	cmdHalf	unk10	commands of the half full gauge
 hudBeast	14	cmdFull	unk14	commands of the full gauge
 hudBeast	18	cmdBeast	unk18	commands while in beast form
+hudBeast	1C	cmdHalf2	unk1C	hudUpdateBeast starts it for c or bar together with the animation of the same state for b; GUESS
+hudBeast	20	cmdFull2	unk20	hudUpdateBeast starts it for c or bar together with the animation of the same state for b; GUESS
+hudBeast	24	cmdBeast2	unk24	hudUpdateBeast starts it for c or bar together with the animation of the same state for b; GUESS
 hudBeast	28	cmdEmpty	unk28	commands of the empty gauge
+hudBeast	34	cmdBarEmpty	unk34	hudUpdateBeast starts it for c or bar together with the animation of the same state for b; GUESS
+hudBeast	38	cmdBarHalf	unk38	hudUpdateBeast starts it for c or bar together with the animation of the same state for b; GUESS
+hudBeast	3C	cmdBarFull	unk3C	hudUpdateBeast starts it for c or bar together with the animation of the same state for b; GUESS
+hudBeast	40	cmdBarBeast	unk40	hudUpdateBeast starts it for c or bar together with the animation of the same state for b; GUESS
 hudCombo	0	label		hudUpdateCombo uses it
 hudCombo	4	unitsDigit		hudUpdateCombo uses it
 hudCombo	8	tensDigit		hudUpdateCombo uses it
@@ -2857,6 +2887,7 @@ replayCtrl	1C	koPos		ReplayCtrl: fightKoReplay steps through them; pos at the K.
 replayCtrl	28	round		the replay functions use it
 replayCtrl	2C	difficulty		the replay functions use it
 replayCtrl	30	fight	unk30	the fight work the replay belongs to
+replayEntry	0	flags	unk0	bit 0 is set with the last state of a round and tested in fn_8003FFD4; GUESS
 replayEntry	4	frame		a saved frame of the replay
 replayEntry	6	fightTime		a saved frame of the replay
 replayEntry	8	sides		a saved frame of the replay
@@ -2975,9 +3006,12 @@ selectLoader	44	step	unk_44	per player: loading step, dbgSelectPreviewTask switc
 selectLoader	64	script	unk_64	per player: result of chrCreate
 selectView	0	icons	left/right/icons	selectInitSprites: the ring of 19 characters on each side
 selectView	98	random	leftRandom/rightRandom/random	selectInitSprites and selectMoveLeft: sprites of the random entry
+selectView	B4	nameBack	unkB4	moves in and out with name, one for each side; GUESS
 selectView	BC	name	name	character's name on each side
 selectView	C4	picks	leftPick/rightPick/s0/s1	portraits of the chosen characters, indexed by memberCount
+selectView	EC	modeName	unkEC	selectInitSprites gives it the text of the mode from selectModeNames; GUESS
 selectView	F0	stagePics	unkF0	selectSlideStage slides 1 and 2 in and out with the picture of the stage
+selectView	FC	sideLabel	unkFC	its text comes from selectDeciderNames; GUESS
 selectView	110	label	label	names of the option rows, selectSetOptions
 selectView	128	gauge	gauge	the two halves of the handicap bar, selectSetOptions
 selectView	130	arrow	arrow	selectMoveOption puts them on the row of the cursor
@@ -3363,3 +3397,7 @@ viewerMenu	C0	bone	fC0	index into the model's joints, -1 for the whole model
 viewerMenu	C2	axis	fC2	0 to 2, the value changed by the buttons
 waitRange	0	min		WaitRange: descriptive, from the code that uses it; GUESS
 waitRange	2	max		WaitRange: descriptive, from the code that uses it; GUESS
+txgEntry	14	palnum	paletteCount	texPrintInfo prints them as "palnum" and "palflag"
+txgEntry	16	palflag	flags	texPrintInfo prints them as "palnum" and "palflag"
+colSet	2C	testFlags	unk2C	bit 0x40000000 is tested; GUESS
+fxTrailBolt	20	texSpeed	unk20	set from boltTexSpeeds, next to texStart from boltTexStarts

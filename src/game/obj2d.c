@@ -187,7 +187,7 @@ static inline void V4Set(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 static inline void sendValues(Obj2d *obj) {
     gameWork.fight->msg = 0xE;
     gameWork.fight->msgArg = obj->number;
-    V4Set(gameWork.fight->unk48, obj->values[0], obj->values[1], obj->values[2], obj->values[3]);
+    V4Set(gameWork.fight->msgValues, obj->values[0], obj->values[1], obj->values[2], obj->values[3]);
     taskSendAll(0x100);
 }
 

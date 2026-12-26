@@ -63,7 +63,7 @@ typedef struct Chr {
     /* 0x01C */ s32 body;
     /* 0x020 */ s32 form;
     /* 0x024 */ s32 loseCount;
-    /* 0x028 */ s32 unk28;
+    /* 0x028 */ s32 lifePercent; /* of maxLife */
     /* 0x02C */ struct Player *player;
     /* 0x030 */ struct ScrTask *script;
     /* 0x034 */ struct ScrTask *enemyScript;

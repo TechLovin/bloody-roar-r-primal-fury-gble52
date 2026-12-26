@@ -109,8 +109,8 @@ void gameClear(s32 unused0) {
     g->mode = 0;
     g->screen = 0;
     g->playerCount = 0;
-    g->f1C = 0;
-    g->f20 = 0;
+    g->time = 0;
+    g->phaseTime = 0;
     g->f24 = 0;
     g->f28 = 0;
     g->cpuControl = 0x10;
@@ -143,7 +143,7 @@ void gameClear(s32 unused0) {
     g->f678 = 0;
     g->f67C = 0;
     g->f680 = 0;
-    g->f684 = 0;
+    g->movieState = 0;
     g->unlockFlags = 0;
     g->cheatsOn = 0;
 }
@@ -188,7 +188,7 @@ void gameStart(s32 unused0) {
     q = &g->cheatsOn;
     g->f67C = 0;
     g->f680 = 0;
-    g->f684 = 0;
+    g->movieState = 0;
     g->unlockFlags = 0;
     g->cpuChrFlags &= 0xF;
     if (*q != 0 && (optionData.cheats & 1)) {
@@ -534,7 +534,7 @@ s32 fn_800240BC(s32 unused) {
         flag = 0;
     }
     g->screen = 5;
-    g->f684 = 3;
+    g->movieState = 3;
     g->cpuLevel = 0xFF;
     a = g->loadedChrs[0];
     b = g->loadedChrs[1];
@@ -562,10 +562,10 @@ s32 gameStartOpeningMovie(s32 unused) {
     } else if (g->players[1].state == 2) {
         sel = &g->players[1];
     }
-    if ((u32) g->f684 != 0) {
+    if ((u32) g->movieState != 0) {
         return 0;
     }
-    g->f684 = 1;
+    g->movieState = 1;
     if (g->mode != 2) {
         return 0;
     }
@@ -607,7 +607,7 @@ s32 gameStartEndingMovie(s32 unused0) {
     }
     gameSetMoviePhase();
     fadeSetFlags(1);
-    g->f684 = 2;
+    g->movieState = 2;
     v = 1;
     if (optionData.moviesSeen != 0) {
         if (sel->index == 0) {
@@ -674,17 +674,17 @@ void gameGotoSelect(s32 a, s32 b) {
         gameStart(0);
         g->flags = b;
         g->phase = 6;
-        g->f20 = 0;
+        g->phaseTime = 0;
         break;
     case 1:
         fightSend(3);
         g->flags = b;
-        g->f20 = 0;
+        g->phaseTime = 0;
         break;
     case 6:
         if (g->flags & 0xC) {
             fightSend(2);
-            g->f20 = 0;
+            g->phaseTime = 0;
         }
         break;
     case 3:
@@ -692,7 +692,7 @@ void gameGotoSelect(s32 a, s32 b) {
             fightSend(2);
             g->flags = 2;
             g->phase = 4;
-            g->f20 = 0;
+            g->phaseTime = 0;
         }
         break;
     case 2:
@@ -710,8 +710,8 @@ void gameStartSelect(s32 a, s32 b) {
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
         g->flags = a | 1;
         g->phase = 6;
-        g->f20 = 0;
-        g->f684 = 0;
+        g->phaseTime = 0;
+        g->movieState = 0;
         selectCreate(b);
         break;
     }
@@ -724,7 +724,7 @@ void gameStartFight(s32 a) {
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
         g->flags = a | 1;
         g->phase = 3;
-        g->f20 = 0;
+        g->phaseTime = 0;
         gamePreloadFight(0);
         gameCreateFighters(0);
         break;
@@ -753,13 +753,13 @@ void gameGotoGameOver(s32 flags) {
             fightSend(0);
             g->flags = flags;
             g->phase = 2;
-            g->f20 = 0;
+            g->phaseTime = 0;
             break;
         case 5:
             g->flags = 1;
             g->phase = 7;
-            g->f20 = 0;
-            g->f684 = 3;
+            g->phaseTime = 0;
+            g->movieState = 3;
             fightSend(6);
             break;
         }
@@ -779,7 +779,7 @@ void gameEnd(s32 unused) {
     sysWork.sysMode = 3;
     g->flags = 0;
     g->phase = 0;
-    g->f20 = 0;
+    g->phaseTime = 0;
     g->mode = 0;
 }
 
@@ -940,7 +940,7 @@ void gameCheckContinue(s32 unused0) {
                 fightSend(1);
                 g->flags = 0;
                 g->phase = 1;
-                g->f20 = 0;
+                g->phaseTime = 0;
                 break;
             }
         }
@@ -1025,7 +1025,7 @@ s32 gameSkipPressed(s32 allowA) {
 }
 
 void gameSend(s32 msg) {
-    gameWork.f4 = msg;
+    gameWork.msg = msg;
     taskSendAll(2);
 }
 
@@ -1038,7 +1038,7 @@ s32 gameTask(s32 *state, u32 msg) {
 
     if (msg != 0) {
         if (msg & 2) {
-            u32 st = g->f4;
+            u32 st = g->msg;
             if (st == 0) {
                 *state = 0;
                 return 1;
@@ -1205,7 +1205,7 @@ static inline void NextRound(void) {
         } else {
             g->flags = 1;
             g->phase = 7;
-            g->f20 = 0;
+            g->phaseTime = 0;
             gameStartChrMovie(0);
         }
         break;
@@ -1274,7 +1274,7 @@ void gameNextState(s32 unused) {
         case 7:
             switch (g->mode) {
             case 2:
-                switch (g->f684) {
+                switch (g->movieState) {
                 case 0:
                 case 1:
                     gameStartEndingMovie(0);
@@ -1368,12 +1368,12 @@ void gameUpdate(s32 unused0) {
         gameNextState(0);
     }
     recordAddTime(g->phase);
-    g->f20++;
+    g->phaseTime++;
     v = g->phase;
     switch (v) {
     case 0: case 1: case 2: case 3:
     case 4: case 5: case 6: case 7:
-        g->f1C++;
+        g->time++;
         break;
     }
 }

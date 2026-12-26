@@ -98,7 +98,7 @@ static inline void init_node(ColSet *p, ColSet *h, s32 *cnt) {
     link_node(p, h, cnt);
     p->nextHit = NULL;
     clear_v4((Vec4 *)p->unk10);
-    p->unk2C = 0;
+    p->testFlags = 0;
     p->flags = 0;
 }
 
@@ -130,7 +130,7 @@ ColSet *colSetCreateIn(s32 count, ColList *cols) {
     link_node(p, cols->last, &cols->count);
     p->nextHit = NULL;
     clear_v4((Vec4 *)p->unk10);
-    p->unk2C = 0;
+    p->testFlags = 0;
     p->flags = 0;
     p->count = count;
     p->shapes = (ColShape *)(p + 1);
@@ -229,7 +229,7 @@ void colSetLink(ColSet *a, ColList *b) {
     a->unk10[1] = z;
     a->unk10[2] = z;
     a->unk10[3] = z;
-    a->unk2C = 0;
+    a->testFlags = 0;
     a->flags = 0;
 }
 
@@ -523,7 +523,7 @@ ColSet *colTestShape(ColSet *set, s32 index, s32 kinds, s32 skip, ColList *list)
         q = e;
         f = e->flags;
         if ((f & skip) == 0 && (f & kinds) != 0) {
-            if (e != set || (e->unk2C & 0x40000000)) {
+            if (e != set || (e->testFlags & 0x40000000)) {
                 e->nextHit = NULL;
                 if (colTestSet(q, set, shape)) {
                     e->nextHit = list->hits;

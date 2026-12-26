@@ -13,14 +13,14 @@ typedef struct FightCam {
     /* 0x008 */ s32 step;
     /* 0x00C */ s32 unkC;
     /* 0x010 */ s32 no;
-    /* 0x014 */ s32 unk14;
+    /* 0x014 */ s32 camera;
     /* 0x018 */ s32 unk18;
     /* 0x01C */ s32 joint; /* of the fighter, -1 for none */
     /* 0x020 */ s32 enemyJoint; /* of the opponent */
     /* 0x024 */ Chr *chr;
     /* 0x028 */ s32 shakeDelay;
     /* 0x02C */ s32 shakeTimer;
-    /* 0x030 */ f32 unk30; /* also multiplies the distance */
+    /* 0x030 */ f32 distScale2; /* also multiplies the distance */
     /* 0x034 */ f32 distScale;
     /* 0x038 */ f32 eyeHeightScale;
     /* 0x03C */ f32 atHeightScale;

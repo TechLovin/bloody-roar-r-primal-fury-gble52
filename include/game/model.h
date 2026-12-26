@@ -36,7 +36,7 @@ typedef struct ColSet {
     /* 0x20 */ s32 unk20;
     /* 0x24 */ s32 unk24;
     /* 0x28 */ s32 unk28;
-    /* 0x2C */ u32 unk2C; /* 0x40000000: also tested against itself */
+    /* 0x2C */ u32 testFlags; /* 0x40000000: also tested against itself */
     /* 0x30 */ s32 flags; /* what it is; a test names the kinds it wants and the ones it skips */
     /* 0x34 */ s32 count;
     /* 0x38 */ s32 unk38;

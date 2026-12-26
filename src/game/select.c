@@ -1391,15 +1391,15 @@ s32 selectUpdate(SelectWork *work, SelectView *view, s32 unused2) {
             for (n = 0; n < 2; n++) {
                 gameWork.fight->msg = 12;
                 gameWork.fight->msgArg = players[n];
-                gameWork.fight->unk44 = 0x10000000;
+                gameWork.fight->msgFlags = 0x10000000;
                 taskSendAll(0x100);
                 gameWork.fight->msg = 11;
                 gameWork.fight->msgArg = players[n];
-                gameWork.fight->unk44 = 0x20000000;
+                gameWork.fight->msgFlags = 0x20000000;
                 taskSendAll(0x100);
                 gameWork.fight->msg = 0x18;
                 gameWork.fight->msgArg = players[n];
-                gameWork.fight->unk3C = 0x26;
+                gameWork.fight->msgArg2 = 0x26;
                 taskSendAll(0x100);
             }
             if (hasNextScene55BD0()) {
@@ -1989,9 +1989,9 @@ s32 selectInitSprites(SelectWork *obj, SelectView *par, s32 unused2) {
         }
     }
 
-    icon = par->unkB4[0];
+    icon = par->nameBack[0];
     icon->x = 0;
-    icon = par->unkB4[1];
+    icon = par->nameBack[1];
     icon->x = 0x2800000;
     icon->w = -icon->w;
     icon = par->unkB0;
@@ -2005,7 +2005,7 @@ s32 selectInitSprites(SelectWork *obj, SelectView *par, s32 unused2) {
         icon->w = icon->w * 3 + 0x18;
     }
 
-    icon = par->unkEC;
+    icon = par->modeName;
     switch (gameWork.mode) {
     case 0:
     case 1:
@@ -2128,7 +2128,7 @@ s32 selectInitSprites(SelectWork *obj, SelectView *par, s32 unused2) {
         u32 mask[2] = {0x4000, 0x8000};
         s32 labelX[2] = {0x200000, 0x2000000};
         for (i = 0; i < 2; i++) {
-            icon = par->unkFC[i];
+            icon = par->sideLabel[i];
             icon->x = labelX[i];
             switch (gameWork.mode) {
             case 7:
@@ -2443,7 +2443,7 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
                 icon->animFlags |= 0x1000;
             }
         }
-        icon = par->unkB4[0];
+        icon = par->nameBack[0];
         icon->x = -icon->w << 16;
         icon->destX = 0;
         icon->destY = icon->y;
@@ -2469,7 +2469,7 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
         icon->scale = 0.75f;
         icon->colorTime = 0x28;
         icon->animFlags |= 4;
-        icon = par->unkFC[0];
+        icon = par->sideLabel[0];
         icon->x = 0xFF900000;
         icon->destX = 0x200000;
         icon->destY = icon->y;
@@ -2577,7 +2577,7 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
                 }
             }
         }
-        icon = par->unkB4[1];
+        icon = par->nameBack[1];
         icon->x = (0x280 - icon->w) << 16;
         icon->destX = 0x2800000;
         icon->destY = icon->y;
@@ -2610,7 +2610,7 @@ s32 selectMoveRight(SelectWork *obj, SelectView *par, s32 slot) {
         icon->scale = 0.75f;
         icon->colorTime = 0x28;
         icon->animFlags |= 4;
-        icon = par->unkFC[1];
+        icon = par->sideLabel[1];
         icon->x = 0x2800000;
         icon->destX = 0x2000000;
         icon->destY = icon->y;
@@ -2797,11 +2797,11 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                 if (selectModelChrs[slot] == (obj->chars[obj->cursor[slot]] & 0xFF)) {
                     gameWork.fight->msg = 0xB;
                     gameWork.fight->msgArg = par->players[0];
-                    gameWork.fight->unk44 = 0x10000000;
+                    gameWork.fight->msgFlags = 0x10000000;
                     taskSendAll(0x100);
                     gameWork.fight->msg = 0x18;
                     gameWork.fight->msgArg = par->players[0];
-                    gameWork.fight->unk3C = 0x26;
+                    gameWork.fight->msgArg2 = 0x26;
                     taskSendAll(0x100);
                 } else {
                     par->flags |= 0x400;
@@ -2989,11 +2989,11 @@ s32 selectNextMember(SelectWork *obj, SelectView *par, s32 slot) {
                 if (selectModelChrs[slot] == (obj->chars[obj->cursor[slot]] & 0xFF)) {
                     gameWork.fight->msg = 0xB;
                     gameWork.fight->msgArg = par->players[1];
-                    gameWork.fight->unk44 = 0x10000000;
+                    gameWork.fight->msgFlags = 0x10000000;
                     taskSendAll(0x100);
                     gameWork.fight->msg = 0x18;
                     gameWork.fight->msgArg = par->players[1];
-                    gameWork.fight->unk3C = 0x26;
+                    gameWork.fight->msgArg2 = 0x26;
                     taskSendAll(0x100);
                 } else {
                     par->flags |= 0x800;

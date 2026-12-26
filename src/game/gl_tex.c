@@ -108,7 +108,7 @@ void texPrintInfo(Txg *table, s32 no, s32 img, s32 pal, s32 unused4) {
         break;
     }
     dbgPrintf("width   %3d\nheight  %3d\npalnum  %3d\npalflag %08x\n", table->entries[no]->width,
-                table->entries[no]->height, table->entries[no]->paletteCount, table->entries[no]->flags);
+                table->entries[no]->height, table->entries[no]->palnum, table->entries[no]->palflag);
     dbgPrintf("TexNo   %3d %x\n", img, table->entries[no]->data[img]);
     dbgPrintf("TexSize %3dKB(%d)\n", (size + 1) / 1024, size);
     dbgPrintf("TlutNo  %3d %x\n", pal, table->entries[no]->data[table->entries[no]->count + pal]);

@@ -137,7 +137,7 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
         p = scrGetOperand(vm, thread, &a, p);
         mat = &((Model *)*a)->bones[p[0]];
         mat->target = scrGetData(vm, p[1]);
-        mat->h5C[6] = 0;
+        mat->shortVals[6] = 0;
         mat->rot[0] = -1.0f;
         mat->rot[1] = 30.0f;
         mat->rot[2] = 1.0f;
@@ -156,7 +156,7 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
     case 14:
         p = scrGetOperand(vm, thread, &a, p);
         mat = &((Model *)*a)->bones[p[0]];
-        mat->h5C[5] = scrGetArg(w);
+        mat->shortVals[5] = scrGetArg(w);
         mat->rot[0] = 0.0f;
         p += 1;
         break;
@@ -165,12 +165,12 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
         arg = (u16)scrGetArg(w);
         mats = ((Model *)*a)->bones;
         n = (s16)(p[0] >> 16);
-        mats[n].f5A = 0;
-        mats[n].h5C[0] = arg;
-        mats[n].h5C[1] = p[0];
-        mats[n].h5C[2] = p[1] >> 16;
-        mats[n].h5C[3] = p[1];
-        mats[n].f6C[1] = *(f32 *)&p[2];
+        mats[n].state = 0;
+        mats[n].shortVals[0] = arg;
+        mats[n].shortVals[1] = p[0];
+        mats[n].shortVals[2] = p[1] >> 16;
+        mats[n].shortVals[3] = p[1];
+        mats[n].floatVals[1] = *(f32 *)&p[2];
         mats[n].mode |= 0x400;
         p += 3;
         break;
@@ -178,9 +178,9 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
         p = scrGetOperand(vm, thread, &a, p);
         mat = &((Model *)*a)->bones[p[0]];
         value = scrGetArg(w);
-        mat->w7C[0] = (s32) scrGetData(vm, p[1]);
+        mat->intVals[0] = (s32) scrGetData(vm, p[1]);
         scrSetMatLoop(mat, value);
-        key = (f32 *) mat->w7C[0];
+        key = (f32 *) mat->intVals[0];
         mat->vel[0] = key[0];
         mat->vel[1] = key[1];
         mat->vel[2] = key[2];
@@ -188,12 +188,12 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
         for (n = 0; key[0] >= 0.0f; n++) {
             key += 4;
         }
-        mat->h5C[1] = 0;
-        mat->h5C[2] = 0;
-        mat->h5C[3] = 0;
-        mat->h5C[4] = 0;
-        mat->h5C[6] = value & 1;
-        mat->h5C[7] = n;
+        mat->shortVals[1] = 0;
+        mat->shortVals[2] = 0;
+        mat->shortVals[3] = 0;
+        mat->shortVals[4] = 0;
+        mat->shortVals[6] = value & 1;
+        mat->shortVals[7] = n;
         p += 2;
         break;
     case 20:
@@ -206,7 +206,7 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
         p = scrGetOperand(vm, thread, &a, p);
         mats = ((Model *)*a)->bones;
         mats[(s16)(p[0] >> 16)].mode |= 0x40;
-        mats[(s16)(p[0] >> 16)].f5A = p[0];
+        mats[(s16)(p[0] >> 16)].state = p[0];
         p += 1;
         break;
     case 22:
@@ -222,7 +222,7 @@ u32 *scrOpBone(Script *vm, ScrThread *thread, u32 *p) {
         p = scrGetOperand(vm, thread, &a, p);
         mats = ((Model *)*a)->bones;
         mats[(s16)(p[0] >> 16)].mode |= 0x10;
-        mats[(s16)(p[0] >> 16)].h5C[2] = p[0];
+        mats[(s16)(p[0] >> 16)].shortVals[2] = p[0];
         p += 1;
         break;
     case 40:

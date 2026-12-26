@@ -759,7 +759,7 @@ s32 fadeTask(Fade *obj, u32 msg) {
         fadeCur = obj;
         obj->active = 0;
         obj->flags = 1;
-        obj->unk8 = 0;
+        obj->textFlags = 0;
         obj->done = 0;
         obj->layer = 7;
         obj->delay = 0;
@@ -775,8 +775,8 @@ s32 fadeTask(Fade *obj, u32 msg) {
             goto f0;
         }
         if (obj->flags & 1) {
-            if (obj->unk8 & 1) {
-                obj->unk8 &= ~1;
+            if (obj->textFlags & 1) {
+                obj->textFlags &= ~1;
                 textFlagsAnd(-5);
             }
             return 0;
@@ -814,10 +814,10 @@ s32 fadeTask(Fade *obj, u32 msg) {
             obj->layer = 7;
         }
         if (obj->flags & 0x400) {
-            obj->unk8 |= 1;
+            obj->textFlags |= 1;
             textFlagsOr(4);
         } else {
-            obj->unk8 &= ~1;
+            obj->textFlags &= ~1;
             textFlagsAnd(-5);
         }
         spriteBeginCentered(0, obj->layer);
@@ -1075,10 +1075,10 @@ s32 testTxgTask(TexTest *obj, u32 taskMsg) {
                 } else {
                     dbgPrintf("%d ", info->count);
                 }
-                if (*lod != 0 && info->paletteCount <= *lod) {
-                    dbgPrintfColor(0xFF0000FF, "%d", info->paletteCount);
+                if (*lod != 0 && info->palnum <= *lod) {
+                    dbgPrintfColor(0xFF0000FF, "%d", info->palnum);
                 } else {
-                    dbgPrintf("%d", info->paletteCount);
+                    dbgPrintf("%d", info->palnum);
                 }
                 dbgPrintf(":ST (%4.4f,%4.4f)(%4.4f,%4.4f):%3d,%3d\n", pos->x, pos->y, s0, t0, s1, t1);
             }

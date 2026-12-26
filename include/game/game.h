@@ -53,10 +53,10 @@ typedef struct FightWork {
     /* 0x30 */ struct FightCam *camera;
     /* 0x34 */ s32 msg;
     /* 0x38 */ s32 msgArg;
-    /* 0x3C */ s32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ s32 unk44;
-    /* 0x48 */ f32 unk48[4];
+    /* 0x3C */ s32 msgArg2;
+    /* 0x40 */ s32 msgArg3;
+    /* 0x44 */ s32 msgFlags;
+    /* 0x48 */ f32 msgValues[4];
     /* 0x58 */ LightSlot lights[4];
 } FightWork;
 
@@ -112,14 +112,14 @@ typedef struct Player {
 /* State of the game: mode, players, rounds. */
 typedef struct GSt {
     /* 0x000 */ s32 flags;
-    /* 0x004 */ s32 f4;
+    /* 0x004 */ s32 msg; /* of gameSend */
     /* 0x008 */ s32 f8;
     /* 0x00C */ s32 phase;
     /* 0x010 */ s32 mode;
     /* 0x014 */ s32 screen; /* 2 title, 3 demo, 4 game, 5 in fn_800240BC, 7 movie */
     /* 0x018 */ s32 playerCount;
-    /* 0x01C */ s32 f1C;
-    /* 0x020 */ s32 f20;
+    /* 0x01C */ s32 time; /* frames, in all phases */
+    /* 0x020 */ s32 phaseTime; /* frames since the phase began */
     /* 0x024 */ s32 f24;
     /* 0x028 */ s32 f28;
     /* 0x02C */ s32 cpuControl;
@@ -150,7 +150,7 @@ typedef struct GSt {
     /* 0x678 */ s32 f678;
     /* 0x67C */ s32 f67C;
     /* 0x680 */ s32 f680;
-    /* 0x684 */ s32 f684;
+    /* 0x684 */ s32 movieState; /* 0 none, 1 opening, 2 ending, 3 after it, fn_800240BC */
     /* 0x688 */ u32 unlockFlags;
     /* 0x68C */ s32 cheatsOn;
     /* 0x690 */ s32 f690;

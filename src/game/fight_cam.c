@@ -38,7 +38,7 @@ s32 fightCamInit(FightCam *cam, s32 unused1) {
     cam->step = 0;
     cam->unkC = 0;
     cam->no = 0;
-    cam->unk14 = 0;
+    cam->camera = 0;
     cam->unk18 = 0;
     cam->joint = -1;
     cam->enemyJoint = -1;
@@ -49,7 +49,7 @@ s32 fightCamInit(FightCam *cam, s32 unused1) {
     cam->unk44 = 0;
     cam->angle = 0;
     cam->angleSpeed = 0;
-    cam->unk30 = 1.0f;
+    cam->distScale2 = 1.0f;
     cam->distScale = 1.0f;
     cam->eyeHeightScale = 1.0f;
     cam->atHeightScale = 1.0f;
@@ -799,7 +799,7 @@ void fightCamUpdate(FightCam *cam, s32 unused1) {
         k = 1.0f;
     }
     len *= k;
-    len *= cam->unk30;
+    len *= cam->distScale2;
     if (cam->flags & 0x600) {
         len *= cam->distScale;
     }
@@ -885,7 +885,7 @@ void fightCamSetMode(FightCam *cam, s32 mode) {
     cam->angleSpeed = 0;
     z = 1.0f;
     cam->distScale = z;
-    cam->unk30 = z;
+    cam->distScale2 = z;
     cam->eyeHeightScale = z;
     cam->atHeightScale = z;
 }
@@ -1062,7 +1062,7 @@ void fightCamPrint(FightCam *cam, s32 unused1) {
         HSD_CObj *h;
         f32 f;
         MtxPtr p;
-        dbgPrintf("FLAG%x mode%d step%d no%d camera%x bone%d,%d\n", cam->flags, cam->mode, cam->step, cam->no, cam->unk14, cam->joint, cam->enemyJoint);
+        dbgPrintf("FLAG%x mode%d step%d no%d camera%x bone%d,%d\n", cam->flags, cam->mode, cam->step, cam->no, cam->camera, cam->joint, cam->enemyJoint);
         dbgPrintf("M_FLAG%x M_SPD%4.2f M_RATE%4.2f ANG%4.2f ROLL%4.2f\n", cam->moveFlags, cam->moveSpeed, cam->moveRate, 0.005493164f * cam->fov, 0.005493164f * camGetAngleY(0));
         dbgPrintf("POS%4.2f,%4.2f,%4.2f\n", cam->eye.x, cam->eye.y, cam->eye.z);
         dbgPrintf("TAR%4.2f,%4.2f,%4.2f\n", cam->at.x, cam->at.y, cam->at.z);
