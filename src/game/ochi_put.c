@@ -18,6 +18,7 @@
 #include "auto/text_8002E124.h"
 #include "auto/text_80036D40.h"
 #include "auto/text_8003CC08.h"
+#include "auto/text_8008B190.h"
 #include "auto/text_80096184.h"
 #include "auto/text_800B083C.h"
 #include "game/d_put.h"
@@ -46,9 +47,9 @@
 
 static s32 viewModelGrid[4]; /* the last one is not used */
 static s32 viewPad;
-static s32 viewPObjCount;
-static s32 viewPObjWanted;
-static void *viewPObjFound;
+static s32 viewTObjCount;
+static s32 viewTObjWanted;
+static HSD_TObj *viewTObjFound;
 
 static inline void vecScale_80092294(f32 *v, f32 s) {
     v[0] *= s;
@@ -56,41 +57,10 @@ static inline void vecScale_80092294(f32 *v, f32 s) {
     v[2] *= s;
 }
 
-typedef struct F915A { s32 f0; u16 f4; u16 f6; s32 f8; } F915A;
-typedef struct F915B { s32 f0; s32 f4; s32 f8; u16 fC; } F915B;
-typedef struct F915Obj { char pad[0x58]; F915A *a; F915B *b; } F915Obj;
-typedef struct TevColor915 { u8 r, g, b, a; } TevColor915;
 static f32 put_vtx[4][2] = { { -5.0f, 10.0f }, { 5.0f, 10.0f }, { 5.0f, 0.0f }, { -5.0f, 0.0f } };
 static f32 put_tex[4][2] = { { 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f } };
 static u8 put_dlist[0x30] = { 0x80, 0x00, 0x04, 0x00, 0x00, 0x01, 0x01, 0x02, 0x02, 0x03, 0x03 };
-static TevColor915 viewTevColor = {255, 255, 255, 255};
-typedef struct Obj94B6C {
-    DbgMenu menus[4]; /* model, motion, texture, texture animation */
-    u8 pad70[0xA8 - 0x70];
-    s32 fA8;
-    s32 fAC;
-    HSD_JObj *jobj;
-    s32 fB4;
-    s32 fB8;
-    s16 fBC;
-    s16 modelNo;
-    s16 bone;
-    s16 axis;
-    s16 fC4;
-    s16 fC6;
-    s16 fC8;
-    s16 fCA;
-    s16 fCC;
-    s16 fCE;
-    s16 fD0;
-    s16 fD2;
-    u8 padD4[0xEA - 0xD4];
-    s16 fEA;
-    s16 fEC;
-    s16 fEE;
-    s16 fF0;
-} Obj94B6C;
-
+static GXColor viewTevColor = {255, 255, 255, 255};
 #define PV_80091CEC(x, y, z, r, g, b, a) \
     GXWGFifo.f32 = x; GXWGFifo.f32 = y; GXWGFifo.f32 = z; \
     GXWGFifo.u8 = r; GXWGFifo.u8 = g; GXWGFifo.u8 = b; GXWGFifo.u8 = a;
@@ -145,19 +115,19 @@ typedef struct ViewModel {
     Motion *motions; /* four, played one over the other */
 } ViewModel;
 
-void viewDrawTexture(F915Obj *obj) {
+void viewDrawTexture(HSD_TObj *obj) {
     f32 vmtx[3][4];
     char tlut[12];
     char tex[0x20];
     f32 tmtx[3][4];
 
-    put_vtx[0][0] = (f32)obj->a->f4 / 20.0f;
-    put_vtx[0][1] = (f32)obj->a->f6 / 10.0f;
-    put_vtx[1][0] = -((f32)obj->a->f4 / 20.0f);
-    put_vtx[1][1] = (f32)obj->a->f6 / 10.0f;
-    put_vtx[2][0] = -((f32)obj->a->f4 / 20.0f);
+    put_vtx[0][0] = (f32)obj->imagedesc->width / 20.0f;
+    put_vtx[0][1] = (f32)obj->imagedesc->height / 10.0f;
+    put_vtx[1][0] = -((f32)obj->imagedesc->width / 20.0f);
+    put_vtx[1][1] = (f32)obj->imagedesc->height / 10.0f;
+    put_vtx[2][0] = -((f32)obj->imagedesc->width / 20.0f);
     put_vtx[2][1] = 0.0f;
-    put_vtx[3][0] = (f32)obj->a->f4 / 20.0f;
+    put_vtx[3][0] = (f32)obj->imagedesc->width / 20.0f;
     put_vtx[3][1] = 0.0f;
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), vmtx);
     GXLoadPosMtxImm(vmtx, 0);
@@ -179,19 +149,19 @@ void viewDrawTexture(F915Obj *obj) {
     GXSetTevAlphaOp(0, 0, 0, 0, 0, 0);
     GXSetTevColorIn(0, 0xF, 2, 8, 0xF);
     GXSetTevAlphaIn(0, 7, 6, 4, 7);
-    GXSetTevColor(1, *(GXColor *) &viewTevColor);
+    GXSetTevColor(1, viewTevColor);
     GXSetZMode(1, 7, 0);
     PSMTXIdentity(tmtx);
     GXLoadTexMtxImm(tmtx, 0x1E, 1);
     GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
-    switch (obj->a->f8) {
+    switch (obj->imagedesc->format) {
     case 8: case 9:
-        GXInitTlutObj((GXTlutObj *) tlut, (void *) obj->b->f0, obj->b->f4, obj->b->fC);
-        GXLoadTlut((GXTlutObj *) tlut, obj->b->f8);
-        GXInitTexObjCI((GXTexObj *) tex, (void *) obj->a->f0, obj->a->f4, obj->a->f6, obj->a->f8, 0, 0, 0, 0);
+        GXInitTlutObj((GXTlutObj *) tlut, obj->tlut->lut, obj->tlut->fmt, obj->tlut->n_entries);
+        GXLoadTlut((GXTlutObj *) tlut, obj->tlut->tlut_name);
+        GXInitTexObjCI((GXTexObj *) tex, obj->imagedesc->img_ptr, obj->imagedesc->width, obj->imagedesc->height, obj->imagedesc->format, 0, 0, 0, 0);
         break;
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 14:
-        GXInitTexObj((GXTexObj *) tex, (void *) obj->a->f0, obj->a->f4, obj->a->f6, *(u32 *)&obj->a->f8, 0, 0, 0);
+        GXInitTexObj((GXTexObj *) tex, obj->imagedesc->img_ptr, obj->imagedesc->width, obj->imagedesc->height, obj->imagedesc->format, 0, 0, 0);
         break;
     default:
         __assert("ochi_put.c", 0x77, "0");
@@ -202,10 +172,9 @@ void viewDrawTexture(F915Obj *obj) {
     HSD_StateInvalidate(-1);
 }
 
-void viewDrawJoint(void *arg0) {
+void viewDrawJoint(HSD_JObj *p) {
     u8 sp14[0x30];
     s32 sp8[1];
-    HSD_JObj *p = arg0;
     f32 x, y, z;
 
     sp8[0] = 0;
@@ -318,13 +287,13 @@ static inline f32 sqrt_80091F30(f32 d) {
     return d;
 }
 
-void viewCamGetUp(s32 arg0, void *arg1) {
+void viewCamGetUp(DebugCam *cam, Vec *up) {
     f32 a[3];
     f32 b[3];
     f32 q[3];
     f32 m[12];
 
-    PSVECSubtract((Vec *) (arg0 + 0x14), (Vec *) (arg0 + 8), (Vec *) a);
+    PSVECSubtract(&cam->interest, &cam->eye, (Vec *) a);
     PSVECNormalize((Vec *) a, (Vec *) a);
     if (1.0 - fabsf_80091F30(a[1]) < 0.0001) {
         b[0] = sqrt_80091F30(a[1] * a[1] + a[2] * a[2]);
@@ -335,12 +304,12 @@ void viewCamGetUp(s32 arg0, void *arg1) {
         b[0] = a[0] * (-a[1] / b[1]);
         b[2] = a[2] * (-a[1] / b[1]);
     }
-    PSMTXRotAxisRad((f32 (*)[4]) m, (Vec *) a, -*(f32 *)(arg0 + 0x28));
+    PSMTXRotAxisRad((f32 (*)[4]) m, (Vec *) a, -cam->roll);
     PSMTXMultVecSR((f32 (*)[4]) m, (Vec *) b, (Vec *) q);
-    PSVECNormalize((Vec *) q, arg1);
+    PSVECNormalize((Vec *) q, up);
 }
 
-void viewCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
+void viewCamOrbit(DebugCam *cam, f32 farg0, f32 farg1) {
         f32 mtx[3][4];
     Vec dir;
     Vec axis;
@@ -352,7 +321,7 @@ void viewCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
     f32 dist;
 
     if (0.0f != farg0 || 0.0f != farg1) {
-        PSVECSubtract((Vec *) (arg0 + 0x14), (void *)(arg0 + 8), (Vec *) &dir);
+        PSVECSubtract(&cam->interest, &cam->eye, (Vec *) &dir);
         PSVECNormalize((Vec *) &dir, (Vec *) &dir);
         angle = 57.29578f * acosf(PSVECDotProduct((Vec *) &dir, (Vec *) &up));
         delta = 4.0f * farg1;
@@ -366,17 +335,17 @@ void viewCamOrbit(s32 arg0, f32 farg0, f32 farg1) {
         PSVECNormalize((Vec *) &axis, (Vec *) &axis);
         PSMTXRotAxisRad(mtx, (Vec *) &axis, 0.01745329238474369f * delta);
         PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
-        PSVECSubtract((Vec *) (arg0 + 0x14), (void *)(arg0 + 8), (Vec *) &diff);
+        PSVECSubtract(&cam->interest, &cam->eye, (Vec *) &diff);
         dist = PSVECMag((Vec *) &diff);
         delta = dist;
         PSMTXRotAxisRad(mtx, (Vec *) &up, 0.01745329238474369f * (4.0f * farg0));
         PSMTXMultVec(mtx, (Vec *) &dir, (Vec *) &dir);
         PSVECScale((Vec *) &dir, (Vec *) &dir, delta);
-        PSVECSubtract((Vec *) (arg0 + 0x14), (Vec *) &dir, (void *)(arg0 + 8));
+        PSVECSubtract(&cam->interest, (Vec *) &dir, &cam->eye);
     }
 }
 
-void viewCamApply(HSD_CObj *arg0, f32 *arg1) {
+void viewCamApply(HSD_CObj *cobj, DebugCam *cam) {
     f32 t;
     f32 *dp;
     f32 b[3];
@@ -384,39 +353,29 @@ void viewCamApply(HSD_CObj *arg0, f32 *arg1) {
     f32 d[3];
 
     dp = d;
-    HSD_CObjGetEyePosition(arg0, (Vec *) a);
-    dp[0] = arg1[2] - a[0];
-    dp[1] = arg1[3] - a[1];
-    dp[2] = arg1[4] - a[2];
-    vecScale_80092294(dp, arg1[8]);
+    HSD_CObjGetEyePosition(cobj, (Vec *) a);
+    dp[0] = cam->eye.x - a[0];
+    dp[1] = cam->eye.y - a[1];
+    dp[2] = cam->eye.z - a[2];
+    vecScale_80092294(dp, cam->speed);
     a[0] += dp[0];
     a[1] += dp[1];
     a[2] += dp[2];
-    HSD_CObjSetEyePosition(arg0, (Vec *) a);
-    HSD_CObjGetInterest(arg0, (Vec *) b);
-    dp[0] = arg1[5] - b[0];
-    dp[1] = arg1[6] - b[1];
-    dp[2] = arg1[7] - b[2];
-    vecScale_80092294(dp, arg1[8]);
+    HSD_CObjSetEyePosition(cobj, (Vec *) a);
+    HSD_CObjGetInterest(cobj, (Vec *) b);
+    dp[0] = cam->interest.x - b[0];
+    dp[1] = cam->interest.y - b[1];
+    dp[2] = cam->interest.z - b[2];
+    vecScale_80092294(dp, cam->speed);
     b[0] += dp[0];
     b[1] += dp[1];
     b[2] += dp[2];
-    HSD_CObjSetInterest(arg0, (Vec *) b);
-    t = HSD_CObjGetRoll(arg0);
-    HSD_CObjSetRoll(arg0, arg1[8] * (arg1[10] - t) + t);
-    t = HSD_CObjGetFov(arg0);
-    HSD_CObjSetFov(arg0, arg1[8] * (arg1[9] - t) + t);
+    HSD_CObjSetInterest(cobj, (Vec *) b);
+    t = HSD_CObjGetRoll(cobj);
+    HSD_CObjSetRoll(cobj, cam->speed * (cam->roll - t) + t);
+    t = HSD_CObjGetFov(cobj);
+    HSD_CObjSetFov(cobj, cam->speed * (cam->fov - t) + t);
 }
-
-typedef struct DebugCam {
-    s32 unk0;
-    s16 mode;
-    Vec eye;
-    Vec interest;
-    f32 speed;
-    f32 fov;
-    f32 roll;
-} DebugCam;
 
 static inline f32 debugCam_getDistance(DebugCam *cam) {
     Vec d;
@@ -433,7 +392,7 @@ static inline void debugCam_getRight(DebugCam *cam, Vec *right) {
     Vec up;
     Vec dir;
     debugCam_getDir(cam, &dir);
-    viewCamGetUp((s32)cam, &up);
+    viewCamGetUp(cam, &up);
     PSVECCrossProduct((Vec *) &up, (Vec *) &dir, (Vec *) right);
     PSVECNormalize((Vec *) right, (Vec *) right);
 }
@@ -476,7 +435,7 @@ static inline void debugCam_track(DebugCam *cam, f32 dx, f32 dy) {
     f32 scale;
     if (0.0f != dx || 0.0f != dy) {
         debugCam_getRight(cam, &right);
-        viewCamGetUp((s32)cam, &up);
+        viewCamGetUp(cam, &up);
         dist = debugCam_getDistance(cam);
         scale = 0.03f * (2.0f * (dist * tanf(debugCam_getFovRad(cam) / 2.0f)));
         PSVECScale((Vec *) &right, (Vec *) &right, scale * -dx);
@@ -517,7 +476,7 @@ void viewCamUpdate(HSD_GObj *gobj) {
     case 0:
         break;
     case 1:
-        viewCamOrbit((s32)cam, STICK_X, STICK_Y);
+        viewCamOrbit(cam, STICK_X, STICK_Y);
         debugCam_dolly(cam, padStates[0].analogR - padStates[0].analogL);
         break;
     case 2:
@@ -545,7 +504,7 @@ void viewCamUpdate(HSD_GObj *gobj) {
         }
         break;
     }
-    viewCamApply(cobj, (f32 *)cam);
+    viewCamApply(cobj, cam);
     switch (cam->mode) {
     case 0: break;
     case 1: dbgPrintf("<CAMERA> Orbit\n"); break;
@@ -927,17 +886,17 @@ static inline f32 (*eobj_getMtx(HSD_JObj *o))[4] {
 }
 
 static inline void setCameraTargetJObj(HSD_JObj *o) {
-    u8 *cam = HSD_GObjGetUserData(gobjFind(0));
+    DebugCam *cam = HSD_GObjGetUserData(gobjFind(0));
     f32 (*mtx)[4] = eobj_getMtx(o);
-    *(f32 *)(cam + 0x14) = mtx[0][3];
-    *(f32 *)(cam + 0x18) = mtx[1][3];
-    *(f32 *)(cam + 0x1C) = mtx[2][3];
+    cam->interest.x = mtx[0][3];
+    cam->interest.y = mtx[1][3];
+    cam->interest.z = mtx[2][3];
 }
 
-static inline void setCameraTarget(u8 *cam, f32 (*mtx)[4]) {
-    *(f32 *)(cam + 0x14) = mtx[0][3];
-    *(f32 *)(cam + 0x18) = mtx[1][3];
-    *(f32 *)(cam + 0x1C) = mtx[2][3];
+static inline void setCameraTarget(DebugCam *cam, f32 (*mtx)[4]) {
+    cam->interest.x = mtx[0][3];
+    cam->interest.y = mtx[1][3];
+    cam->interest.z = mtx[2][3];
 }
 
 static inline void printVec(f32 *v) {
@@ -984,7 +943,7 @@ static inline void getSlotValue(ModelJoint *slot, s32 mode, f32 *value) {
     }
 }
 
-static inline void adjustModelSlot(Obj94B6C *menu, Model *model, f32 *value, f32 *step, s32 axis) {
+static inline void adjustModelSlot(ViewMenu *menu, Model *model, f32 *value, f32 *step, s32 axis) {
     if (menu->bone >= 0) {
         if (padAll.pressed & 0x100) {
             model->joints[menu->bone].flags ^= 5;
@@ -1003,14 +962,13 @@ static inline void adjustModelSlot(Obj94B6C *menu, Model *model, f32 *value, f32
     }
 }
 
-s32 viewMenuModel(void *arg0, u16 arg1) {
-    Obj94B6C *menu = arg0;
+s32 viewMenuModel(ViewMenu *menu, u16 arg1) {
     Model *model;
     HSD_JObj *jobj;
     f32 value[4];
     f32 step[4] = { 0.1f, 0.05f, 1.0f, 0.01f };
     ModelJoint *slot;
-    u8 *cam;
+    DebugCam *cam;
     s32 item;
 
     if (modelGetCount() == 0) {
@@ -1095,7 +1053,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
                 }
             }
             if (padAll.pressed & 0x100) {
-                menu->fC4 ^= 1;
+                menu->lockCam ^= 1;
             }
             if (padAll.pressed & 0x800) {
                 if (jobj != NULL) {
@@ -1123,7 +1081,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         } else {
             dbgPrintf("BONE     %d ", bone);
         }
-        if (menu->fC4 != 0) {
+        if (menu->lockCam != 0) {
             dbgPrintf("LOCK ");
         }
         dbgPrintf("A:LOCK Y:JOBJ X:DOBJ\n");
@@ -1171,7 +1129,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
         dbgPrintf("W %4.2f\n", value[3]);
         break;
     case 0x1FF:
-        menu->fAC = 0;
+        menu->target = NULL;
         if (menu->jobj != NULL) {
             menu->jobj = NULL;
         }
@@ -1186,7 +1144,7 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
                 Vec v;
                 f32 pos[3];
                 s32 angle;
-                u8 *joint = (u8 *) slot->joint;
+                HSD_Joint *joint = slot->joint;
                 dbgPrintf("JOBJ%x DOBJ%x ROBJ%x\n", obj, HSD_JObjGetDObj(obj), eobj_getRObj(obj));
                 dbgPrintf("ID%x FLAG%x\n", obj->id, HSD_JObjGetFlags(obj));
                 eobj_getTranslate(obj, &v);
@@ -1205,11 +1163,11 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
                 printMtx(eobj_getMtx(obj));
                 dbgPrintf("JOINT%x\n", joint);
                 dbgPrintf("T");
-                printVec((f32 *)(joint + 0x2C));
+                printVec(&joint->position.x);
                 dbgPrintf("S");
-                printVec((f32 *)(joint + 0x20));
+                printVec(&joint->scale.x);
                 dbgPrintf("R");
-                printRotation((f32 *)(joint + 0x14));
+                printRotation(&joint->rotation.x);
                 dbgPrintf("TSR%x FLAG%x DOBJ%x\n", &model->joints[menu->bone], model->joints[menu->bone].flags, model->joints[menu->bone].dobj);
                 dbgPrintf("T");
                 printVec(&model->joints[menu->bone].translate.x);
@@ -1227,9 +1185,9 @@ s32 viewMenuModel(void *arg0, u16 arg1) {
                 printVec(pos);
                 dbgPrintf("ROLL(%4.2f)\n", 0.0054931640625f * (f32)angle);
                 menu->jobj = obj;
-                menu->fAC = (s32)obj;
+                menu->target = obj;
             } else {
-                u32 *dobj = (u32 *) slot->dobj;
+                HSD_DObj *dobj = slot->dobj;
                 dbgPrintf("TSR%x FLAG%x DOBJ%x\n", slot, slot->flags, dobj);
             }
         }
@@ -1247,16 +1205,9 @@ void jobjSetupDirtyMtx(HSD_JObj *o) {
     HSD_JObjSetupMatrixSub(o);
 }
 
-#define DO (*(char **)(arg0 + 0xB4))
-
-#define DQ (*(char **)(DO + 0x58))
-
-#define DR (*(char **)(DO + 0x5C))
-
-void viewCountPObj(HSD_JObj *o) {
-    typedef struct N3 { void *a; struct N3 *next; void *c; } N3;
+void viewCountTObj(HSD_JObj *o) {
     s32 ok;
-    N3 *n;
+    HSD_DObj *dobj;
     if (o->flags & 0x4020) {
         ok = 0;
     } else {
@@ -1264,13 +1215,13 @@ void viewCountPObj(HSD_JObj *o) {
     }
     if (ok != 0) {
         if (o->u.dobj != NULL) {
-            for (n = o->u.dobj; n != NULL; n = n->next) {
-                void **c = *(void ***)((u8 *)n + 8);
-                if (c != NULL && c[2] != NULL) {
-                    u8 *q = c[2];
-                    while (q != NULL) {
-                        viewPObjCount++;
-                        q = *(u8 **)(q + 8);
+            for (dobj = o->u.dobj; dobj != NULL; dobj = dobj->next) {
+                HSD_MObj *mobj = dobj->mobj;
+                if (mobj != NULL && mobj->tobj != NULL) {
+                    HSD_TObj *tobj = mobj->tobj;
+                    while (tobj != NULL) {
+                        viewTObjCount++;
+                        tobj = tobj->next;
                     }
                 }
             }
@@ -1278,10 +1229,9 @@ void viewCountPObj(HSD_JObj *o) {
     }
 }
 
-void viewFindPObj(HSD_JObj *o) {
-    typedef struct N3 { void *a; struct N3 *next; void *c; } N3;
+void viewFindTObj(HSD_JObj *o) {
     s32 ok;
-    N3 *n;
+    HSD_DObj *dobj;
     if (o->flags & 0x4020) {
         ok = 0;
     } else {
@@ -1289,16 +1239,16 @@ void viewFindPObj(HSD_JObj *o) {
     }
     if (ok != 0) {
         if (o->u.dobj != NULL) {
-            for (n = o->u.dobj; n != NULL; n = n->next) {
-                void **c = *(void ***)((u8 *)n + 8);
-                if (c != NULL && c[2] != NULL) {
-                    u8 *q = c[2];
-                    while (q != NULL) {
-                        if (viewPObjCount == viewPObjWanted) {
-                            viewPObjFound = q;
+            for (dobj = o->u.dobj; dobj != NULL; dobj = dobj->next) {
+                HSD_MObj *mobj = dobj->mobj;
+                if (mobj != NULL && mobj->tobj != NULL) {
+                    HSD_TObj *tobj = mobj->tobj;
+                    while (tobj != NULL) {
+                        if (viewTObjCount == viewTObjWanted) {
+                            viewTObjFound = tobj;
                         }
-                        viewPObjCount++;
-                        q = *(u8 **)(q + 8);
+                        viewTObjCount++;
+                        tobj = tobj->next;
                     }
                 }
             }
@@ -1317,28 +1267,28 @@ void viewMenuUpdate(HSD_GObj *gobj) {
     f32 sp24[3];
     f32 sp18[3];
     f32 sp0c[3];
-    u8 *obj;
-    u8 *p;
+    ViewMenu *menu;
+    Model *model;
     s32 n;
     u32 *in;
 
-    obj = gobj->user_data;
+    menu = gobj->user_data;
     if (dbgOptions.debug != 0) {
         switch (viewPad) {
         case 0:
         case 1:
         case 2:
             if (padStates[0].pressed & 8) {
-                *(s16 *)(obj + 0xBC) = *(s16 *)(obj + 0xBC) - 1;
+                menu->page = menu->page - 1;
             }
             if (padStates[0].pressed & 4) {
-                *(s16 *)(obj + 0xBC) = *(s16 *)(obj + 0xBC) + 1;
+                menu->page = menu->page + 1;
             }
-            if (*(s16 *)(obj + 0xBC) < 0) {
-                *(s16 *)(obj + 0xBC) = 5;
+            if (menu->page < 0) {
+                menu->page = 5;
             }
-            if (*(s16 *)(obj + 0xBC) > 5) {
-                *(s16 *)(obj + 0xBC) = 0;
+            if (menu->page > 5) {
+                menu->page = 0;
             }
             break;
         case -1:
@@ -1346,57 +1296,57 @@ void viewMenuUpdate(HSD_GObj *gobj) {
             break;
         }
     }
-    switch (*(s16 *)(obj + 0xBC)) {
+    switch (menu->page) {
     case 1:
-        dbgMenuRun(&((Obj94B6C *) obj)->menus[0]);
+        dbgMenuRun(&menu->menus[0]);
         break;
     case 2:
-        dbgMenuRun(&((Obj94B6C *) obj)->menus[1]);
+        dbgMenuRun(&menu->menus[1]);
         break;
     case 3:
-        dbgMenuRun(&((Obj94B6C *) obj)->menus[2]);
+        dbgMenuRun(&menu->menus[2]);
         break;
     case 4:
-        dbgMenuRun(&((Obj94B6C *) obj)->menus[3]);
+        dbgMenuRun(&menu->menus[3]);
         break;
     case 5:
         if (modelGetCount() == 0) {
-            *(s16 *)(obj + 0xBE) = 0;
-            *(s16 *)(obj + 0xC0) = -1;
+            menu->modelNo = 0;
+            menu->bone = -1;
         } else {
-            if (*(s16 *)(obj + 0xBE) >= modelGetCount()) {
-                *(s16 *)(obj + 0xBE) = 0;
+            if (menu->modelNo >= modelGetCount()) {
+                menu->modelNo = 0;
             }
-            p = (u8 *)modelGetNth(*(s16 *)(obj + 0xBE));
-            if (*(s32 *)(p + 0x34) != 0) {
+            model = modelGetNth(menu->modelNo);
+            if (model->count != 0) {
                 sp24[2] = 0.0f;
                 sp24[1] = 0.0f;
                 sp24[0] = 0.0f;
                 in = &padAll.held;
                 if (*in & 0x10000) {
                     sp24[2] = -0.5f;
-                    modelMove((Model *) p, sp24);
+                    modelMove(model, sp24);
                 }
                 if (*in & 0x20000) {
                     sp24[2] = 0.5f;
-                    modelMove((Model *) p, sp24);
+                    modelMove(model, sp24);
                 }
                 if (*in & 0x40000) {
                     sp24[0] = -0.5f;
-                    modelMove((Model *) p, sp24);
+                    modelMove(model, sp24);
                 }
                 if (*in & 0x80000) {
                     sp24[0] = 0.5f;
-                    modelMove((Model *) p, sp24);
+                    modelMove(model, sp24);
                 }
                 if (*in & 0x40) {
-                    modelRotate((Model *) p, 0x38E);
+                    modelRotate(model, 0x38E);
                 }
                 if (*in & 0x20) {
-                    modelRotate((Model *) p, -0x38E);
+                    modelRotate(model, -0x38E);
                 }
-                modelGetPos((Model *) p, sp18);
-                n = modelGetAngle((Model *) p);
+                modelGetPos(model, sp18);
+                n = modelGetAngle(model);
                 dbgPrintf("<FREE MOVE>\n");
                 dbgPrintf("POS");
                 dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", sp18[0], sp18[1], sp18[2]);
@@ -1405,42 +1355,42 @@ void viewMenuUpdate(HSD_GObj *gobj) {
         }
         break;
     }
-    if (*(u32 *)(obj + 0xAC) != 0 && *(s16 *)(obj + 0xC4) != 0) {
+    if (menu->target != 0 && menu->lockCam != 0) {
         HSD_GObj *t = gobjFind(0);
-        HSD_JObj *q = *(HSD_JObj **)(obj + 0xAC);
-        u8 *r = t->user_data;
+        HSD_JObj *q = menu->target;
+        DebugCam *r = t->user_data;
         if (!q) {
             __assert("jobj.h", 0x476, "jobj");
         }
         jobjSetupDirtyMtx(q);
-        *(f32 *)(r + 0x14) = q->mtx[0][3];
-        *(f32 *)(r + 0x18) = q->mtx[1][3];
-        *(f32 *)(r + 0x1C) = q->mtx[2][3];
+        r->interest.x = q->mtx[0][3];
+        r->interest.y = q->mtx[1][3];
+        r->interest.z = q->mtx[2][3];
     }
 }
 #pragma pop
 
 void viewMenuCreate(void) {
     HSD_GObj *h = GObj_Create(0x9000, 0x14, 0x80);
-    Obj94B6C *p;
+    ViewMenu *p;
 
     HSD_GObj_SetupProc(h, viewMenuUpdate, 0);
     GObj_SetupGXLink(h, viewMenuDraw, 0x1E, 0x80);
-    p = (Obj94B6C *) heapAlloc(&mainHeap, 0xFC);
+    p = (ViewMenu *) heapAlloc(&mainHeap, sizeof(ViewMenu));
     GObj_InitUserData(h, 0, viewMenuFree, p);
-    p->fA8 = 0;
-    p->fBC = 0;
+    p->unkA8 = 0;
+    p->page = 0;
     switch (viewPad) {
     case 3:
-        p->fBC = 4;
+        p->page = 4;
         break;
     case 2:
     case 1:
     case 0:
         break;
     }
-    p->fAC = 0;
-    p->jobj = 0;
+    p->target = NULL;
+    p->jobj = NULL;
     dbgMenuInit(&p->menus[0], viewMenuModel, 6);
     p->menus[0].moveKind = 1;
     p->menus[0].arg = p;
@@ -1456,50 +1406,49 @@ void viewMenuCreate(void) {
     p->modelNo = 0;
     p->bone = -1;
     p->axis = 0;
-    p->fC4 = 0;
-    p->fC6 = 0;
-    p->fC8 = 1;
-    p->fCA = 0;
-    p->fCC = 0;
-    p->fCE = 1;
-    p->fD0 = 0x64;
-    p->fB4 = 0;
-    p->fD2 = 0;
-    p->fB8 = 0;
-    p->fEA = 0;
-    p->fEC = 0;
-    p->fEE = 0;
-    p->fF0 = 0;
+    p->lockCam = 0;
+    p->motionNo = 0;
+    p->loop = 1;
+    p->reverse = 0;
+    p->move = 0;
+    p->debug = 1;
+    p->speed = 0x64;
+    p->tobj = NULL;
+    p->textureNo = 0;
+    p->textures = NULL;
+    p->txgNo = 0;
+    p->group = 0;
+    p->image = 0;
+    p->palette = 0;
 }
 
 void viewMenuDraw(HSD_GObj *gobj, u32 pass) {
-    void viewDrawTexture(void *);
-    u8 *p;
+    ViewMenu *menu;
     f32 sp[3];
     s32 pad;
     if (pass == 0) {
-        p = gobj->user_data;
+        menu = gobj->user_data;
         if (viewPad != -1 && viewPad >= -1 && viewPad < 4) {
             HSD_CObjGetInterest(gobjFind(0)->hsd_obj, (Vec *) sp);
             viewDrawCross(sp, 0x80, 0x80, 0x80, 0x80);
-            if (*(void **)(p + 0xAC) != NULL) {
-                viewDrawJoint(*(void **)(p + 0xAC));
+            if (menu->target != NULL) {
+                viewDrawJoint(menu->target);
             }
             if (dbgOptions.stageDisp & 2) {
                 viewDrawGrid();
                 viewDrawAxes();
             }
-            if (*(s16 *)(p + 0xBC) == 3 && *(void **)(p + 0xAC) != NULL && *(void **)(p + 0xB4) != NULL) {
-                viewDrawTexture(*(void **)(p + 0xB4));
+            if (menu->page == 3 && menu->target != NULL && menu->tobj != NULL) {
+                viewDrawTexture(menu->tobj);
             }
-            if (*(s16 *)(p + 0xBC) == 4 && *(void **)(p + 0xB8) != NULL) {
-                texDrawPreview(*(void **)(p + 0xB8), *(s16 *)(p + 0xEC), *(s16 *)(p + 0xEE), *(s16 *)(p + 0xF0), 0);
+            if (menu->page == 4 && menu->textures != NULL) {
+                texDrawPreview(menu->textures, menu->group, menu->image, menu->palette, 0);
             }
         }
     }
 }
 
-s32 viewMenuMotion(u8 *arg0, u16 arg1) {
+s32 viewMenuMotion(ViewMenu *menu, u16 arg1) {
     s32 pad[20];
     Model *o;
     Motion *f;
@@ -1508,18 +1457,18 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
     u32 *in;
     s32 key;
     if (modelGetCount() == 0) {
-        *(s16 *)(arg0 + 0xbe) = 0;
-        *(s16 *)(arg0 + 0xc0) = -1;
+        *&menu->modelNo = 0;
+        menu->bone = -1;
         return 0;
     }
-    if (*(s16 *)(arg0 + 0xbe) >= modelGetCount()) {
+    if (*&menu->modelNo >= modelGetCount()) {
         return 0;
     }
-    o = modelGetNth(*(s16 *)(arg0 + 0xbe));
+    o = modelGetNth(*&menu->modelNo);
     if (o->count < 0) {
-        *(s16 *)(arg0 + 0xc0) = -1;
-    } else if (*(s16 *)(arg0 + 0xc0) < 0) {
-        *(s16 *)(arg0 + 0xc0) = 0;
+        menu->bone = -1;
+    } else if (menu->bone < 0) {
+        menu->bone = 0;
     }
     key = arg1;
     if (!(arg1 & 0x100)) {
@@ -1529,14 +1478,14 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
             f = q->motions;
             if (f != NULL) {
                 fl = 0;
-                if (*(s16 *)(arg0 + 0xc8) != 0) fl |= 8;
-                if (*(s16 *)(arg0 + 0xca) != 0) fl |= 4;
-                if (*(s16 *)(arg0 + 0xcc) != 0) fl |= 0x20;
-                if (*(s16 *)(arg0 + 0xce) != 0) fl |= 0x10;
+                if (menu->loop != 0) fl |= 8;
+                if (menu->reverse != 0) fl |= 4;
+                if (menu->move != 0) fl |= 0x20;
+                if (menu->debug != 0) fl |= 0x10;
                 f->flags &= ~0x3D;
                 q->motions->flags |= fl;
                 q->motions->flags |= 0x40;
-                motStart(q->motions, *(s16 *)(arg0 + 0xc6), 0.0f);
+                motStart(q->motions, menu->motionNo, 0.0f);
             }
         }
         if (in[0] & 0x200) {
@@ -1545,44 +1494,44 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
     }
     switch (key) {
     case 0x100:
-        dbgPrintf("<MOTION MENU> (model%d)\n", *(s16 *)(arg0 + 0xbe));
+        dbgPrintf("<MOTION MENU> (model%d)\n", *&menu->modelNo);
         break;
     case 1:
         if (!(padAll.held & 0xF)) {
-            menuAdjustValue((s16 *)(arg0 + 0xc6), 0, 0x999, 1);
+            menuAdjustValue(&menu->motionNo, 0, 0x999, 1);
         }
         break;
     case 0x101:
-        dbgPrintf("MOT NO    %03x\n", *(s16 *)(arg0 + 0xc6));
+        dbgPrintf("MOT NO    %03x\n", menu->motionNo);
         break;
     case 2:
-        if (!(padAll.held & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xc8), 0, 1, 1) != 0) {
+        if (!(padAll.held & 0xF) && menuAdjustValue(&menu->loop, 0, 1, 1) != 0) {
             ViewModel *q2 = o->gobj->user_data;
             if (q2->motions != NULL) {
                 Motion *f2 = q2->motions;
                 fl = 0;
-                if (*(s16 *)(arg0 + 0xc8) != 0) fl |= 8;
-                if (*(s16 *)(arg0 + 0xca) != 0) fl |= 4;
-                if (*(s16 *)(arg0 + 0xcc) != 0) fl |= 0x20;
-                if (*(s16 *)(arg0 + 0xce) != 0) fl |= 0x10;
+                if (menu->loop != 0) fl |= 8;
+                if (menu->reverse != 0) fl |= 4;
+                if (menu->move != 0) fl |= 0x20;
+                if (menu->debug != 0) fl |= 0x10;
                 f2->flags &= ~0x3C;
                 q2->motions->flags |= fl;
             }
         }
         break;
     case 0x102:
-        dbgPrintf("MOT LOOP  %3d\n", *(s16 *)(arg0 + 0xc8));
+        dbgPrintf("MOT LOOP  %3d\n", menu->loop);
         break;
     case 3:
-        if (!(padAll.held & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xca), 0, 1, 1) != 0) {
+        if (!(padAll.held & 0xF) && menuAdjustValue(&menu->reverse, 0, 1, 1) != 0) {
             q = o->gobj->user_data;
             f = q->motions;
             if (f != NULL) {
                 fl = 0;
-                if (*(s16 *)(arg0 + 0xc8) != 0) fl |= 8;
-                if (*(s16 *)(arg0 + 0xca) != 0) fl |= 4;
-                if (*(s16 *)(arg0 + 0xcc) != 0) fl |= 0x20;
-                if (*(s16 *)(arg0 + 0xce) != 0) fl |= 0x10;
+                if (menu->loop != 0) fl |= 8;
+                if (menu->reverse != 0) fl |= 4;
+                if (menu->move != 0) fl |= 0x20;
+                if (menu->debug != 0) fl |= 0x10;
                 f->flags &= ~0x3C;
                 q->motions->flags |= fl;
                 motBindTracks(q->motions);
@@ -1590,18 +1539,18 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         }
         break;
     case 0x103:
-        dbgPrintf("MOT REV   %3d\n", *(s16 *)(arg0 + 0xca));
+        dbgPrintf("MOT REV   %3d\n", menu->reverse);
         break;
     case 4:
-        if (!(padAll.held & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xcc), 0, 1, 1) != 0) {
+        if (!(padAll.held & 0xF) && menuAdjustValue(&menu->move, 0, 1, 1) != 0) {
             q = o->gobj->user_data;
             f = q->motions;
             if (f != NULL) {
                 fl = 0;
-                if (*(s16 *)(arg0 + 0xc8) != 0) fl |= 8;
-                if (*(s16 *)(arg0 + 0xca) != 0) fl |= 4;
-                if (*(s16 *)(arg0 + 0xcc) != 0) fl |= 0x20;
-                if (*(s16 *)(arg0 + 0xce) != 0) fl |= 0x10;
+                if (menu->loop != 0) fl |= 8;
+                if (menu->reverse != 0) fl |= 4;
+                if (menu->move != 0) fl |= 0x20;
+                if (menu->debug != 0) fl |= 0x10;
                 f->flags &= ~0x3C;
                 q->motions->flags |= fl;
                 motBindTracks(q->motions);
@@ -1609,36 +1558,36 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
         }
         break;
     case 0x104:
-        dbgPrintf("MOT MOVE  %3d\n", *(s16 *)(arg0 + 0xcc));
+        dbgPrintf("MOT MOVE  %3d\n", menu->move);
         break;
     case 5:
-        if (!(padAll.held & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xce), 0, 1, 1) != 0) {
+        if (!(padAll.held & 0xF) && menuAdjustValue(&menu->debug, 0, 1, 1) != 0) {
             ViewModel *q2 = o->gobj->user_data;
             if (q2->motions != NULL) {
                 Motion *f2 = q2->motions;
                 fl = 0;
-                if (*(s16 *)(arg0 + 0xc8) != 0) fl |= 8;
-                if (*(s16 *)(arg0 + 0xca) != 0) fl |= 4;
-                if (*(s16 *)(arg0 + 0xcc) != 0) fl |= 0x20;
-                if (*(s16 *)(arg0 + 0xce) != 0) fl |= 0x10;
+                if (menu->loop != 0) fl |= 8;
+                if (menu->reverse != 0) fl |= 4;
+                if (menu->move != 0) fl |= 0x20;
+                if (menu->debug != 0) fl |= 0x10;
                 f2->flags &= ~0x3C;
                 q2->motions->flags |= fl;
             }
         }
         break;
     case 0x105:
-        dbgPrintf("MOT DEBUG %3d\n", *(s16 *)(arg0 + 0xce));
+        dbgPrintf("MOT DEBUG %3d\n", menu->debug);
         break;
     case 6:
-        if (!(padAll.held & 0xF) && menuAdjustValue((s16 *)(arg0 + 0xd0), -0x3e7, 0x3e7, 1) != 0) {
+        if (!(padAll.held & 0xF) && menuAdjustValue(&menu->speed, -0x3e7, 0x3e7, 1) != 0) {
             q = o->gobj->user_data;
             if (q->motions != NULL) {
-                q->motions->timeStep = ((1.0f / 60.0f) * (f32)*(s16 *)(arg0 + 0xd0)) / 100.0f;
+                q->motions->timeStep = ((1.0f / 60.0f) * (f32)menu->speed) / 100.0f;
             }
         }
         break;
     case 0x106:
-        dbgPrintf("MOT SPEED %3d\n", *(s16 *)(arg0 + 0xd0));
+        dbgPrintf("MOT SPEED %3d\n", menu->speed);
         break;
     case 0x1ff:
         break;
@@ -1648,85 +1597,81 @@ s32 viewMenuMotion(u8 *arg0, u16 arg1) {
     return 0;
 }
 
-static inline s32 countJObj_800953E4(char *obj) {
-    void *jobj = *(void **)(obj + 0x30);
+static inline s32 viewCountTObjs(Model *model) {
+    HSD_JObj *jobj = model->jobj;
     if (jobj == 0) {
         return 0;
     }
-    viewPObjCount = 0;
-    HSD_JObjWalkTree(jobj, (HSD_JObjWalkTreeCallback) viewCountPObj, NULL);
-    return viewPObjCount;
+    viewTObjCount = 0;
+    HSD_JObjWalkTree(jobj, (HSD_JObjWalkTreeCallback) viewCountTObj, NULL);
+    return viewTObjCount;
 }
 
-static inline s32 findJObj_800953E4(char *obj, s32 index) {
-    void *jobj = *(void **)(obj + 0x30);
+static inline HSD_TObj *viewGetTObj(Model *model, s32 index) {
+    HSD_JObj *jobj = model->jobj;
     if (jobj == 0) {
         return 0;
     }
-    viewPObjWanted = index;
-    viewPObjCount = 0;
-    viewPObjFound = 0;
-    HSD_JObjWalkTree(jobj, (HSD_JObjWalkTreeCallback) viewFindPObj, NULL);
-    return (s32) viewPObjFound;
+    viewTObjWanted = index;
+    viewTObjCount = 0;
+    viewTObjFound = 0;
+    HSD_JObjWalkTree(jobj, (HSD_JObjWalkTreeCallback) viewFindTObj, NULL);
+    return viewTObjFound;
 }
 
-s32 viewMenuTexture(char *arg0, u16 arg1) {
-    typedef struct {
-        void *class_info;
-        u32 ref_count;
-    } Object;
-    char *p;
+s32 viewMenuTexture(ViewMenu *menu, u16 arg1) {
+    Model *model;
     s32 n;
     s32 sz;
     if (modelGetCount() == 0) {
-        *(s16 *)(arg0 + 0xBE) = 0;
-        *(s16 *)(arg0 + 0xC0) = -1;
+        menu->modelNo = 0;
+        menu->bone = -1;
         return 0;
     }
-    if (*(s16 *)(arg0 + 0xBE) >= modelGetCount()) {
+    if (menu->modelNo >= modelGetCount()) {
         return 0;
     }
-    p = (char *)modelGetNth(*(s16 *)(arg0 + 0xBE));
-    if (*(s32 *)(p + 0x34) < 0) {
-        *(s16 *)(arg0 + 0xC0) = -1;
-    } else if (*(s16 *)(arg0 + 0xC0) < 0) {
-        *(s16 *)(arg0 + 0xC0) = 0;
+    model = modelGetNth(menu->modelNo);
+    if (model->count < 0) {
+        menu->bone = -1;
+    } else if (menu->bone < 0) {
+        menu->bone = 0;
     }
-    n = countJObj_800953E4(p);
+    n = viewCountTObjs(model);
     switch (arg1) {
     case 0x100:
-        dbgPrintf("<TEXTURE MENU> (model%d)\n", *(s16 *)(arg0 + 0xBE));
+        dbgPrintf("<TEXTURE MENU> (model%d)\n", menu->modelNo);
         break;
     case 1:
         if (!(padAll.held & 0xF)) {
-            menuAdjustValue((s16 *)(arg0 + 0xD2), 0, n - 1, 1);
-            *(s32 *)(arg0 + 0xB4) = findJObj_800953E4(p, *(s16 *)(arg0 + 0xD2));
+            menuAdjustValue(&menu->textureNo, 0, n - 1, 1);
+            menu->tobj = viewGetTObj(model, menu->textureNo);
         }
         break;
     case 0x101:
-        dbgPrintf("TEXTURE NO    %d/%d\n", *(s16 *)(arg0 + 0xD2), n);
+        dbgPrintf("TEXTURE NO    %d/%d\n", menu->textureNo, n);
         break;
     case 0x1FF:
-        if (DO == 0) {
+        if (menu->tobj == NULL) {
             break;
         }
-        sz = texGetSize(*(u32 *)(DQ + 8), *(u16 *)(DQ + 4), *(u16 *)(DQ + 6));
+        sz = texGetSize(menu->tobj->imagedesc->format, menu->tobj->imagedesc->width, menu->tobj->imagedesc->height);
         dbgPrintf("\n");
-        dbgPrintf("TOBJ%x object%x next%x id%x\n", DO, *(Object *)DO, *(s32 *)(DO + 8), *(s32 *)(DO + 0xC));
-        dbgPrintf("R(%4.2f,%4.2f,%4.2f)\n", 57.295776f * *(f32 *)(DO + 0x18), 57.295776f * *(f32 *)(DO + 0x1C), 57.295776f * *(f32 *)(DO + 0x20));
-        dbgPrintf("S(%4.2f,%4.2f,%4.2f)\n", *(f32 *)(DO + 0x28), *(f32 *)(DO + 0x2C), *(f32 *)(DO + 0x30));
-        dbgPrintf("T(%4.2f,%4.2f,%4.2f)\n", *(f32 *)(DO + 0x34), *(f32 *)(DO + 0x38), *(f32 *)(DO + 0x3C));
-        dbgPrintf("wrqp%x,%x\n", *(s32 *)(DO + 0x40), *(s32 *)(DO + 0x44));
-        dbgPrintf("repeat%x,%x\n", *(u8 *)(DO + 0x48), *(u8 *)(DO + 0x49));
-        dbgPrintf("flag%x blending%4.2f\n", *(s32 *)(DO + 0x4C), *(f32 *)(DO + 0x50));
-        dbgPrintf("imagedesc %x\n", DQ);
-        if (DQ != 0) {
-            dbgPrintf("  image_ptr %x\n", *(s32 *)DQ);
+        dbgPrintf("TOBJ%x object%x next%x id%x\n", menu->tobj, menu->tobj->parent, menu->tobj->next, menu->tobj->id);
+        dbgPrintf("R(%4.2f,%4.2f,%4.2f)\n", 57.295776f * menu->tobj->rotate.x, 57.295776f * menu->tobj->rotate.y, 57.295776f * menu->tobj->rotate.z);
+        dbgPrintf("S(%4.2f,%4.2f,%4.2f)\n", menu->tobj->scale.x, menu->tobj->scale.y, menu->tobj->scale.z);
+        dbgPrintf("T(%4.2f,%4.2f,%4.2f)\n", menu->tobj->translate.x, menu->tobj->translate.y, menu->tobj->translate.z);
+        dbgPrintf("wrqp%x,%x\n", menu->tobj->wrap_s, menu->tobj->wrap_t);
+        dbgPrintf("repeat%x,%x\n", menu->tobj->repeat_s, menu->tobj->repeat_t);
+        dbgPrintf("flag%x blending%4.2f\n", menu->tobj->flags, menu->tobj->blending);
+        dbgPrintf("imagedesc %x\n", menu->tobj->imagedesc);
+        if (menu->tobj->imagedesc != NULL) {
+            dbgPrintf("  image_ptr %x\n", menu->tobj->imagedesc->img_ptr);
             dbgPrintf("  size      %3dKB(%d)\n", (sz + 1) / 1024, sz);
-            dbgPrintf("  width     %d\n", *(u16 *)(DQ + 4));
-            dbgPrintf("  height    %d\n", *(u16 *)(DQ + 6));
+            dbgPrintf("  width     %d\n", menu->tobj->imagedesc->width);
+            dbgPrintf("  height    %d\n", menu->tobj->imagedesc->height);
             dbgPrintf("  format    ");
-            switch (*(u32 *)(DQ + 8)) {
+            switch (menu->tobj->imagedesc->format) {
             case 8: dbgPrintf("GX_TF_C4    \n"); break;
             case 9: dbgPrintf("GX_TF_C8    \n"); break;
             case 10: dbgPrintf("GX_TF_C14X2 \n"); break;
@@ -1738,24 +1683,24 @@ s32 viewMenuTexture(char *arg0, u16 arg1) {
             case 5: dbgPrintf("GX_TF_RGB5A3\n"); break;
             case 6: dbgPrintf("GX_TF_RGBA8 \n"); break;
             case 14: dbgPrintf("GX_TF_CMPR  \n"); break;
-            default: dbgPrintf("%x\n", *(u32 *)(DQ + 8)); break;
+            default: dbgPrintf("%x\n", menu->tobj->imagedesc->format); break;
             }
-            dbgPrintf("  mipmap    %x\n", *(s32 *)(DQ + 0xC));
-            dbgPrintf("  minLOD    %x\n", *(f32 *)(DQ + 0x10));
-            dbgPrintf("  maxLOD    %x\n", *(f32 *)(DQ + 0x14));
+            dbgPrintf("  mipmap    %x\n", menu->tobj->imagedesc->mipmap);
+            dbgPrintf("  minLOD    %x\n", menu->tobj->imagedesc->minLOD);
+            dbgPrintf("  maxLOD    %x\n", menu->tobj->imagedesc->maxLOD);
         }
-        dbgPrintf("tlut %x\n", DR);
-        if (DR != 0) {
-            dbgPrintf("  lut       %x\n", *(s32 *)DR);
+        dbgPrintf("tlut %x\n", menu->tobj->tlut);
+        if (menu->tobj->tlut != NULL) {
+            dbgPrintf("  lut       %x\n", menu->tobj->tlut->lut);
             dbgPrintf("  fmt       ");
-            switch (*(s32 *)(DR + 4)) {
+            switch (menu->tobj->tlut->fmt) {
             case 0: dbgPrintf("GX_TL_IA8   \n"); break;
             case 1: dbgPrintf("GX_TL_RGB565\n"); break;
             case 2: dbgPrintf("GX_TL_RGB5A3\n"); break;
-            default: dbgPrintf("%x\n", *(s32 *)(DR + 4)); break;
+            default: dbgPrintf("%x\n", menu->tobj->tlut->fmt); break;
             }
-            dbgPrintf("  tlut_name %x\n", *(s32 *)(DR + 8));
-            dbgPrintf("  n_entries %x\n", *(u16 *)(DR + 0xC));
+            dbgPrintf("  tlut_name %x\n", menu->tobj->tlut->tlut_name);
+            dbgPrintf("  n_entries %x\n", menu->tobj->tlut->n_entries);
         }
         break;
     default:
@@ -1763,64 +1708,64 @@ s32 viewMenuTexture(char *arg0, u16 arg1) {
     }
     return 0;
 }
-s32 viewMenuTxg(u8 *p, u16 cmd) {
+s32 viewMenuTxg(ViewMenu *menu, u16 cmd) {
     s32 n;
-    *(s32 *)(p + 0xB8) = 0;
+    menu->textures = NULL;
     n = assetGetCount(8, 0);
     if (n == 0) {
         return 0;
     }
-    if (*(s16 *)(p + 0xEA) >= n) {
-        *(s16 *)(p + 0xEA) = 0;
-        *(s16 *)(p + 0xEC) = 0;
-        *(s16 *)(p + 0xEE) = 0;
-        *(s16 *)(p + 0xF0) = 0;
+    if (menu->txgNo >= n) {
+        menu->txgNo = 0;
+        menu->group = 0;
+        menu->image = 0;
+        menu->palette = 0;
     }
-    *(s32 *)(p + 0xB8) = assetGetNth(8, 0, *(s16 *)(p + 0xEA))->textures;
+    menu->textures = (Txg *) assetGetNth(8, 0, menu->txgNo)->textures;
     switch (cmd) {
     case 0x100:
         dbgPrintf("<TXG MENU>\n");
         break;
     case 1:
         if (!(padAll.held & 0xF)) {
-            menuAdjustValue((s16 *)(p + 0xEA), 0, n - 1, 1);
-            *(s32 *)(p + 0xB8) = assetGetNth(8, 0, *(s16 *)(p + 0xEA))->textures;
-            *(s16 *)(p + 0xEC) = 0;
-            *(s16 *)(p + 0xEE) = 0;
-            *(s16 *)(p + 0xF0) = 0;
+            menuAdjustValue(&menu->txgNo, 0, n - 1, 1);
+            menu->textures = (Txg *) assetGetNth(8, 0, menu->txgNo)->textures;
+            menu->group = 0;
+            menu->image = 0;
+            menu->palette = 0;
         }
         break;
     case 0x101:
-        dbgPrintf("TXG   NO    %d/%d\n", *(s16 *)(p + 0xEA), n);
+        dbgPrintf("TXG   NO    %d/%d\n", menu->txgNo, n);
         break;
     case 2:
         if (!(padAll.held & 0xF)) {
-            if (menuAdjustValue((s16 *)(p + 0xEC), 0, **(s32 **)(p + 0xB8) - 1, 1) != 0) {
-                *(s16 *)(p + 0xEE) = 0;
+            if (menuAdjustValue(&menu->group, 0, menu->textures->count - 1, 1) != 0) {
+                menu->image = 0;
             }
         }
         break;
     case 0x102:
-        dbgPrintf("GROUP NO    %d/%d\n", *(s16 *)(p + 0xEC), **(s32 **)(p + 0xB8));
+        dbgPrintf("GROUP NO    %d/%d\n", menu->group, menu->textures->count);
         break;
     case 3:
         if (!(padAll.held & 0xF)) {
-            menuAdjustValue((s16 *)(p + 0xEE), 0, *(*(s32 ***)(p + 0xB8))[*(s16 *)(p + 0xEC) + 1] - 1, 1);
+            menuAdjustValue(&menu->image, 0, menu->textures->entries[menu->group]->count - 1, 1);
         }
         break;
     case 0x103:
-        dbgPrintf("TEX   NO    %d/%d\n", *(s16 *)(p + 0xEE), *(*(s32 ***)(p + 0xB8))[*(s16 *)(p + 0xEC) + 1]);
+        dbgPrintf("TEX   NO    %d/%d\n", menu->image, menu->textures->entries[menu->group]->count);
         break;
     case 4:
         if (!(padAll.held & 0xF)) {
-            menuAdjustValue((s16 *)(p + 0xF0), 0, 0x3E7, 1);
+            menuAdjustValue(&menu->palette, 0, 0x3E7, 1);
         }
         break;
     case 0x104:
-        dbgPrintf("TLUT  NO    %d\n", *(s16 *)(p + 0xF0));
+        dbgPrintf("TLUT  NO    %d\n", menu->palette);
         break;
     case 0x1FF:
-        texPrintInfo((GlTexTable *) (*(s32 **)(p + 0xB8)), *(s16 *)(p + 0xEC), *(s16 *)(p + 0xEE), *(s16 *)(p + 0xF0), 0);
+        texPrintInfo(menu->textures, menu->group, menu->image, menu->palette, 0);
         break;
     default:
         return 1;

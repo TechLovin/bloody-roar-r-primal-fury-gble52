@@ -4,8 +4,7 @@
 #include "common.h"
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
-
-typedef struct EffSprite { void *next; u16 flags; u8 active; u8 hi; f32 pos[3]; f32 size[2]; s32 color; f32 *uv; u16 h24; u16 tex; s32 w28; f32 scale; } EffSprite;
+#include "sysdolphin/baselib/pobj.h"
 
 /* A sprite of the current frame, in a list per layer (spriteAlloc) or in a task's own list (spriteListAdd). */
 typedef struct Sprite {
@@ -31,6 +30,104 @@ typedef struct Sprite {
     /* 0x2C */ f32 rz;
 } Sprite; /* 0x30 */
 
+/* The primitives of a frame (primAlloc), one struct per type. All begin like Prim. In the flags, the low byte is the
+ * render mode, 0x100 means one color for all (the pointer to the colors is the color), 0x200 that the arrays are copied
+ * and 0x400 that the screen is the texture. */
+typedef struct Prim {
+    /* 0x00 */ struct Prim *next;
+    /* 0x04 */ u16 flags;
+    /* 0x06 */ u8 type; /* PRIM_, 0: not drawn */
+    /* 0x07 */ u8 texFlags;
+} Prim;
+
+#define PRIM_LINE 1
+#define PRIM_LINE_STRIP 2
+#define PRIM_SPRITE 3
+#define PRIM_TRI_STRIP 4
+#define PRIM_TRI_FAN 5
+#define PRIM_CIRCLE 6
+#define PRIM_DISC 7
+
+typedef struct PrimLine {
+    /* 0x00 */ struct Prim *next;
+    /* 0x04 */ u16 flags;
+    /* 0x06 */ u8 type;
+    /* 0x07 */ u8 lineWidth;
+    /* 0x08 */ f32 start[3];
+    /* 0x14 */ f32 end[3];
+    /* 0x20 */ u32 color0;
+    /* 0x24 */ u32 color1;
+} PrimLine; /* size: 0x28 */
+
+typedef struct PrimLineStrip {
+    /* 0x00 */ struct Prim *next;
+    /* 0x04 */ u16 flags;
+    /* 0x06 */ u8 type;
+    /* 0x07 */ u8 lineWidth;
+    /* 0x08 */ f32 *verts;
+    /* 0x0C */ u32 *colors;
+    /* 0x10 */ u16 count;
+} PrimLineStrip; /* size: 0x14 */
+
+typedef struct PrimSprite {
+    /* 0x00 */ struct Prim *next;
+    /* 0x04 */ u16 flags;
+    /* 0x06 */ u8 type;
+    /* 0x07 */ u8 texFlags;
+    /* 0x08 */ f32 pos[3];
+    /* 0x14 */ f32 size[2];
+    /* 0x1C */ s32 color;
+    /* 0x20 */ f32 *uv;
+    /* 0x24 */ u16 kind; /* 1: centred, 0xE: axis of angle, 0x10: has uv, 0xE0: axes that do not face the camera */
+    /* 0x26 */ u16 tex;
+    /* 0x28 */ s32 image; /* 0xGGIIPP: group, image and palette of the texture file */
+    /* 0x2C */ f32 angle; /* degrees */
+} PrimSprite; /* size: 0x30 */
+
+/* A triangle strip or fan. */
+typedef struct PrimMesh {
+    /* 0x00 */ struct Prim *next;
+    /* 0x04 */ u16 flags;
+    /* 0x06 */ u8 type;
+    /* 0x07 */ u8 texFlags;
+    /* 0x08 */ f32 *pos;
+    /* 0x0C */ u32 *colors;
+    /* 0x10 */ f32 *uv;
+    /* 0x14 */ u16 count;
+    /* 0x16 */ u16 tex;
+    /* 0x18 */ s32 image;
+    /* 0x1C */ f32 *rot;
+    /* 0x20 */ f32 *trans;
+} PrimMesh; /* size: 0x24 */
+
+typedef struct PrimCircle {
+    /* 0x00 */ struct Prim *next;
+    /* 0x04 */ u16 flags;
+    /* 0x06 */ u8 type;
+    /* 0x07 */ u8 lineWidth;
+    /* 0x08 */ f32 pos[3];
+    /* 0x14 */ u32 color;
+    /* 0x18 */ f32 radius;
+    /* 0x1C */ u8 count; /* corners */
+    /* 0x1D */ u8 unk1D;
+    /* 0x1E */ s16 unk1E;
+} PrimCircle; /* size: 0x20 */
+
+typedef struct PrimDisc {
+    /* 0x00 */ struct Prim *next;
+    /* 0x04 */ u16 flags;
+    /* 0x06 */ u8 type;
+    /* 0x07 */ u8 texFlags;
+    /* 0x08 */ f32 pos[3];
+    /* 0x14 */ u32 *colors; /* the centre's first */
+    /* 0x18 */ f32 *uv;
+    /* 0x1C */ f32 radius;
+    /* 0x20 */ f32 angle; /* of the first corner, degrees */
+    /* 0x24 */ u8 count; /* corners */
+    /* 0x26 */ u16 tex;
+    /* 0x28 */ s32 image;
+} PrimDisc; /* size: 0x2C */
+
 /* User data of a sprite list: a task's own sprites, drawn with the text cameras. */
 typedef struct SpriteList {
     /* 0x00 */ s32 camNo; /* DrawCam.no of the camera that draws it, -1 all */
@@ -54,7 +151,7 @@ struct FontTable;
 void drawInit(u16 arg0, s32 arg1);
 void drawFrameReset(void);
 void drawExit(void);
-void drawSetVtxDesc(s32 *p);
+void drawSetVtxDesc(HSD_VtxDescList *p);
 void texSetTevYuv(void);
 void texSetIndirect(s32 arg0);
 void texLoad(u32 arg0, s32 arg1, u32 arg2, u32 arg3, u32 arg4);
@@ -158,19 +255,19 @@ void *primAlloc(u8 type);
 void primAppend(void *arg0);
 u32 primAddLine(f32 *p, f32 *q, s32 arg2, s32 arg3, u8 arg4, u16 arg5);
 u32 primAddLineStrip(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags);
-EffSprite *primAddSprite(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *arg6, f32 scale, u16 arg7);
+PrimSprite *primAddSprite(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *arg6, f32 angle, u16 arg7);
 u32 primAddTriStrip(void *verts, void *colors, void *uv, void *rot, void *scale, u16 count, u32 tex, s32 arg7, u16 flags);
 u32 primAddTriFan(void *verts, void *colors, void *uv, void *rot, void *scale, u16 count, u32 tex, s32 arg7, u16 flags);
 u32 primAddCircle(f32 *p, s32 arg1, f32 a, u8 arg2, u8 arg3, u16 arg4);
-u32 primAddDisc(f32 *pos, u32 *dataA, f32 *dataB, f32 f1, f32 f2, u8 count, u32 arg4, s32 arg5, u16 flags);
-void primDrawLineStrip(u8 *arg0, s32 arg1, u8 arg2);
-void primDrawSprite(void *arg0, f32 *arg1, u8 prev);
-void primDrawCircle(u8 *arg0, void *arg1, u8 arg2);
+u32 primAddDisc(f32 *pos, u32 *colors, f32 *uv, f32 radius, f32 angle, u8 count, u32 arg4, s32 arg5, u16 flags);
+void primDrawLineStrip(PrimLineStrip *strip, MtxPtr mtx, u8 prev);
+void primDrawSprite(PrimSprite *obj, MtxPtr mtx, u8 prev);
+void primDrawCircle(PrimCircle *circle, MtxPtr mtx, u8 prev);
 void primGXProc(HSD_GObj *gobj, u32 pass);
 void primInit(u32 arg0);
 void primRender(HSD_GObj *gobj);
 void dbgDrawLine(s32 arg0, f32 *arg1, f32 *arg2, s32 arg3);
-void dbgDrawAxes(void *arg0, void *arg1, f32 farg0);
+void dbgDrawAxes(void *arg0, MtxPtr mtx, f32 farg0);
 void dbgDrawCross(void *unused, f32 *pos, s32 arg, f32 r);
 void dbgDrawBox(s32 arg1, void *arg2, f32 *a, f32 *b, u32 arg4, u32 flags);
 void dbgDrawCircle(s32 unused, f32 *p, s32 arg2, f32 a);

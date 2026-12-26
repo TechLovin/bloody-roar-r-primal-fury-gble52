@@ -27,11 +27,6 @@
 #include "string.h"
 #include "dolphin/gx/GXTexture.h"
 
-typedef struct { u32 count; void *ent[1]; } SprGroup;
-typedef struct { u8 pad0[0xC]; s32 w; s32 h; } SprFrame;
-
-typedef struct EffNode { struct EffNode *next; u16 flags; u8 active; u8 hi; f32 pos[3]; u32 *dataA; f32 *dataB; f32 f1C; f32 f20; u8 count; u16 tex; s32 w28; } EffNode;
-
 typedef struct EffHeap { u8 *base; u8 *cur; s32 used; s32 count; } EffHeap;
 
 typedef struct S8Vec2 {
@@ -81,24 +76,23 @@ typedef struct PrimPass {
 } PrimPass;
 PrimPass primPass = { NULL, 0, 0, NULL };
 HSD_GObj *textCameras[4] = { NULL, NULL, NULL, NULL };
-/* attribute, type, component count, component type, fraction bits << 24 | stride, array; ends with 0xFF */
-s32 spriteVtxDesc[4][6] = {
-    { 9, 1, 0, 3, 0x05000000, 0 },
-    { 0xB, 1, 1, 5, 0, 0 },
-    { 0xD, 1, 1, 4, 0, 0 },
-    { 0xFF, 2, 0, 4, 0, 0 },
+HSD_VtxDescList spriteVtxDesc[4] = {
+    { 9, 1, 0, 3, 5, 0, NULL },
+    { 0xB, 1, 1, 5, 0, 0, NULL },
+    { 0xD, 1, 1, 4, 0, 0, NULL },
+    { 0xFF, 2, 0, 4, 0, 0, NULL },
 };
-s32 textVtxDesc[4][6] = {
-    { 9, 1, 0, 1, 0, 0 },
-    { 0xB, 1, 1, 5, 0, 0 },
-    { 0xD, 1, 1, 0, 0x07000000, 0 },
-    { 0xFF, 2, 0, 4, 0, 0 },
+HSD_VtxDescList textVtxDesc[4] = {
+    { 9, 1, 0, 1, 0, 0, NULL },
+    { 0xB, 1, 1, 5, 0, 0, NULL },
+    { 0xD, 1, 1, 0, 7, 0, NULL },
+    { 0xFF, 2, 0, 4, 0, 0, NULL },
 };
-s32 primVtxDesc[4][6] = {
-    { 9, 1, 1, 4, 0, 0 },
-    { 0xB, 1, 1, 5, 0, 0 },
-    { 0xD, 1, 1, 4, 0, 0 },
-    { 0xFF, 2, 0, 4, 0, 0 },
+HSD_VtxDescList primVtxDesc[4] = {
+    { 9, 1, 1, 4, 0, 0, NULL },
+    { 0xB, 1, 1, 5, 0, 0, NULL },
+    { 0xD, 1, 1, 4, 0, 0, NULL },
+    { 0xFF, 2, 0, 4, 0, 0, NULL },
 };
 
 /* The textures by id and the frame's sprites, a list per layer. */
@@ -128,7 +122,7 @@ static SpriteList *spriteListCur;
 static struct PrimList *primCur;
 static struct TextObj *textCur; /* the text object being written or drawn */
 static s32 textRomFlags;
-static u8 *romFontData;
+static OSFontHeader *romFontData;
 static u8 *romFontTexels;
 static s32 romFontTexelsSize;
 static s32 romFontGlyphSize;
@@ -148,10 +142,10 @@ static s32 romFontSlot;
 /* The frame's primitives; user data of the GObj that draws them. The second list is drawn with the scaled camera. */
 typedef struct PrimList {
     u32 flags; /* 1: append to the second list */
-    EffNode *head0;
-    EffNode *tail0;
-    EffNode *head1;
-    EffNode *tail1;
+    Prim *head0;
+    Prim *tail0;
+    Prim *head1;
+    Prim *tail1;
 } PrimList;
 typedef struct { s16 r, g, b, a; } T8_800A;
 typedef struct { u8 r, g, b, a; } T4_800A;
@@ -167,7 +161,7 @@ typedef struct TextObj {
     /* 0x18 */ f32 startY;
     /* 0x1C */ u8 *savedPos; /* command 0x9A saves the position in the buffer, 0x9B restores it */
     /* 0x20 */ struct Glyph *glyph;
-    /* 0x24 */ s32 *vtxDesc;
+    /* 0x24 */ HSD_VtxDescList *vtxDesc;
     /* 0x28 */ u8 *start;
     /* 0x2C */ u8 *cur;
     /* 0x30 */ s8 width;
@@ -211,15 +205,6 @@ static inline f32 sqrtf_800A4460(f32 x) {
     return x;
 }
 
-typedef struct Obj800AB8D0 {
-    u32 pad0;
-    u16 flags;
-    u8 active;
-    u8 lineWidth;
-    f32 *verts;
-    u32 *colors;
-    u16 count;
-} Obj800AB8D0;
 static inline void *EffHeapTake(u32 size) {
     u8 *base = frameHeap.base;
     u8 *cur = frameHeap.cur;
@@ -331,24 +316,24 @@ static inline void GXTexCoord2f32_(f32 s, f32 t) {
     GXWGFifo.f32 = t;
 }
 
-static inline void setVtxDescList(s32 *list) {
-    s32 *desc;
+static inline void setVtxDescList(HSD_VtxDescList *list) {
+    HSD_VtxDescList *desc;
     if (list != NULL) {
         GXSetCullMode(0);
         GXClearVtxDesc();
         desc = list;
-        while (desc[0] != 0xFF) {
-            GXSetVtxDesc(desc[0], desc[1]);
-            GXSetVtxAttrFmt(0, desc[0], desc[2], desc[3], *(u8 *)(desc + 4));
-            if (desc[1] != 1) {
-                GXSetArray(desc[0], (const void *) desc[5], *(u16 *)((u8 *)desc + 0x12));
+        while (desc->attr != 0xFF) {
+            GXSetVtxDesc(desc->attr, desc->attr_type);
+            GXSetVtxAttrFmt(0, desc->attr, desc->comp_cnt, desc->comp_type, desc->frac);
+            if (desc->attr_type != 1) {
+                GXSetArray(desc->attr, desc->vertex, desc->stride);
             }
-            desc += 6;
+            desc++;
         }
     }
 }
 
-static inline void primListAppend(EffNode *node) {
+static inline void primListAppend(Prim *node) {
     if (primCur != NULL && node != NULL) {
         if (primCur->flags & 1) {
             if (primCur->head1 != NULL) {
@@ -380,13 +365,11 @@ static inline void effLineSetup(u8 prev) {
     }
 }
 
-static inline void effLineBegin(u8 *node, void *mtx, u8 prev) {
+static inline void effLineBegin(PrimLine *node, void *mtx, u8 prev) {
     effLineSetup(prev);
     GXLoadPosMtxImm(mtx, 0);
-    GXSetLineWidth(node[7], 5);
+    GXSetLineWidth(node->lineWidth, 5);
 }
-
-typedef struct EffMesh { struct EffMesh *next; u16 flags; u8 active; u8 hi; f32 *pos; u32 *colors; f32 *uv; u16 count; u16 tex; s32 texFlags; f32 *rot; f32 *scale; } EffMesh;
 
 
 static inline void effPutColor(u32 **colors, u16 flags) {
@@ -554,17 +537,17 @@ void drawExit(void) {
     romFontFree();
 }
 
-void drawSetVtxDesc(s32 *p) {
+void drawSetVtxDesc(HSD_VtxDescList *p) {
     if (p != NULL) {
         GXSetCullMode(0);
         GXClearVtxDesc();
-        while (p[0] != 0xFF) {
-            GXSetVtxDesc(p[0], p[1]);
-            GXSetVtxAttrFmt(0, p[0], p[2], p[3], *(u8 *)(p + 4));
-            if (p[1] != 1) {
-                GXSetArray(p[0], (const void *) p[5], (u8)*(u16 *)((u8 *)p + 0x12));
+        while (p->attr != 0xFF) {
+            GXSetVtxDesc(p->attr, p->attr_type);
+            GXSetVtxAttrFmt(0, p->attr, p->comp_cnt, p->comp_type, p->frac);
+            if (p->attr_type != 1) {
+                GXSetArray(p->attr, p->vertex, (u8)p->stride);
             }
-            p += 6;
+            p++;
         }
     }
 }
@@ -1369,8 +1352,8 @@ void spriteDraw(Sprite *obj, HSD_CObj *cobj) {
     SpriteWork *t = &spriteWork;
     f32 sp54[3][4];
     f32 sp24[3][4];
-    SprGroup *grp;
-    SprFrame *frm;
+    Txg *grp;
+    TxgEntry *frm;
     s16 x, y;
     s16 w, h;
     f32 u0, v0, u1, v1, u2, v2, u3, v3;
@@ -1379,7 +1362,7 @@ void spriteDraw(Sprite *obj, HSD_CObj *cobj) {
     if (obj == NULL || cobj == NULL || obj->unk6 != 0) {
         return;
     }
-    grp = (SprGroup *)SpriteWork_find(t, obj->id);
+    grp = (Txg *)SpriteWork_find(t, obj->id);
     if (grp != NULL) {
         u8 k = obj->idx;
         if (grp->count <= k) {
@@ -1387,15 +1370,15 @@ void spriteDraw(Sprite *obj, HSD_CObj *cobj) {
         } else {
             x = k;
         }
-        frm = *(SprFrame **)((u8 *)grp + x * 4 + 4);
+        frm = ((TxgEntry **) grp)[x + 1];
     }
     if (obj->w == 0 && grp != NULL) {
-        w = (s16)frm->w << 5;
+        w = (s16)frm->width << 5;
     } else {
         w = obj->w << 5;
     }
     if (obj->h == 0 && grp != NULL) {
-        h = (s16)frm->h << 5;
+        h = (s16)frm->height << 5;
     } else {
         h = obj->h << 5;
     }
@@ -1556,7 +1539,7 @@ void textObjInit(TextObj *arg0, s32 arg1) {
     arg0->x = arg0->y = arg0->startX = arg0->startY = 0.0f;
     arg0->savedPos = 0;
     arg0->glyph = &textGlyph;
-    arg0->vtxDesc = textVtxDesc[0];
+    arg0->vtxDesc = textVtxDesc;
     arg0->font = 0;
     arg0->palette = 0;
     arg0->image = 0;
@@ -2575,7 +2558,7 @@ u8 *textRunCommand(TextObj *ctx, u8 *str, u8 base, HSD_CObj *cobj) {
         spriteSetColor(spr, readBytesBE(str + 7, 4));
         spriteSetSize(spr, readBytesBE(str + 11, 2), readBytesBE(str + 13, 2));
         spriteSetTexArgs(spr, str[15], str[16], str[17]);
-        setVtxDescList(spriteVtxDesc[0]);
+        setVtxDescList(spriteVtxDesc);
         spriteDraw(spr, HSD_CObjGetCurrent());
         setVtxDescList(ctx->vtxDesc);
         textSetFont(ctx->font);
@@ -2770,7 +2753,7 @@ void drawSpritesAndText(HSD_GObj *gobj, u32 pass) {
 
     if (pass == 2) {
         obj = getTextObj(gobj);
-        setVtxDescList(spriteVtxDesc[0]);
+        setVtxDescList(spriteVtxDesc);
         GXSetCurrentMtx(0);
         for (i = 0; i < 8; i++) {
             for (spr = spriteWork.head[i]; spr != NULL; spr = spr->next) {
@@ -2784,7 +2767,7 @@ void drawSpritesAndText(HSD_GObj *gobj, u32 pass) {
                 }
             } else if (i == 4) {
                 drawTextObj(getTextObj(gobj));
-                setVtxDescList(spriteVtxDesc[0]);
+                setVtxDescList(spriteVtxDesc);
             }
         }
         if (obj->flags & 4) {
@@ -3082,8 +3065,7 @@ s32 camSetupScaled(HSD_CObj *cobj) {
 }
 
 void spriteListGXProc(HSD_GObj *gobj, u32 pass) {
-    typedef struct Ent { s32 a; s32 b; s32 c; s32 d; u8 e; u8 pad; u16 f; s32 g; } Ent;
-    Ent *e;
+    HSD_VtxDescList *e;
     HSD_CObj *temp_r26;
     HSD_GObj **var_r29;
     s32 i;
@@ -3105,15 +3087,15 @@ void spriteListGXProc(HSD_GObj *gobj, u32 pass) {
                 spriteListCObj = HSD_CObjGetCurrent();
                 temp_r26 = (*var_r29)->hsd_obj;
                 camSetupScaled(temp_r26);
-                if ((Ent *) spriteVtxDesc != NULL) {
+                if (spriteVtxDesc != NULL) {
                     GXSetCullMode(0);
                     GXClearVtxDesc();
-                    e = (Ent *) spriteVtxDesc;
-                    while (e->a != 0xFF) {
-                        GXSetVtxDesc(e->a, e->b);
-                        GXSetVtxAttrFmt(0, e->a, e->c, e->d, e->e);
-                        if (e->b != 1) {
-                            GXSetArray(e->a, (const void *) e->g, (u8)e->f);
+                    e = spriteVtxDesc;
+                    while (e->attr != 0xFF) {
+                        GXSetVtxDesc(e->attr, e->attr_type);
+                        GXSetVtxAttrFmt(0, e->attr, e->comp_cnt, e->comp_type, e->frac);
+                        if (e->attr_type != 1) {
+                            GXSetArray(e->attr, e->vertex, (u8)e->stride);
                         }
                         e++;
                     }
@@ -3220,32 +3202,32 @@ s32 primFlagsAnd(s32 arg0) {
 }
 
 void *primAlloc(u8 type) {
-    EffNode *p = NULL;
+    Prim *p = NULL;
     if (sysWork.padCount != 0) {
         return NULL;
     }
     if (primCur != NULL) {
         switch (type) {
-        case 1: p = frameHeapAlloc(0x28, 1); break;
-        case 2: p = frameHeapAlloc(0x14, 1); break;
-        case 3: p = frameHeapAlloc(sizeof(Sprite), 1); break;
-        case 4: p = frameHeapAlloc(0x24, 1); break;
-        case 5: p = frameHeapAlloc(0x24, 1); break;
-        case 6: p = frameHeapAlloc(0x20, 1); break;
-        case 7: p = frameHeapAlloc(0x2C, 1); break;
+        case 1: p = frameHeapAlloc(sizeof(PrimLine), 1); break;
+        case 2: p = frameHeapAlloc(sizeof(PrimLineStrip), 1); break;
+        case 3: p = frameHeapAlloc(sizeof(PrimSprite), 1); break;
+        case 4: p = frameHeapAlloc(sizeof(PrimMesh), 1); break;
+        case 5: p = frameHeapAlloc(sizeof(PrimMesh), 1); break;
+        case 6: p = frameHeapAlloc(sizeof(PrimCircle), 1); break;
+        case 7: p = frameHeapAlloc(sizeof(PrimDisc), 1); break;
         }
         if (p != NULL) {
             p->next = NULL;
             p->flags = 0;
-            p->active = type;
-            p->hi = 0;
+            p->type = type;
+            p->texFlags = 0;
         }
     }
     return p;
 }
 
 void primAppend(void *arg0) {
-    EffNode *node = arg0;
+    Prim *node = arg0;
     if (primCur != NULL && node != NULL) {
         if (primCur->flags & 1) {
             if (primCur->head1 != NULL) {
@@ -3268,49 +3250,49 @@ void primAppend(void *arg0) {
 }
 
 u32 primAddLine(f32 *p, f32 *q, s32 arg2, s32 arg3, u8 arg4, u16 arg5) {
-    u8 *r = (u8 *)primAlloc(1);
+    PrimLine *r = primAlloc(1);
     if (r != 0) {
-        *(f32 *)(r + 8) = p[0];
-        *(f32 *)(r + 0xC) = p[1];
-        *(f32 *)(r + 0x10) = p[2];
-        *(f32 *)(r + 0x14) = q[0];
-        *(f32 *)(r + 0x18) = q[1];
-        *(f32 *)(r + 0x1C) = q[2];
-        *(s32 *)(r + 0x20) = arg2;
-        *(s32 *)(r + 0x24) = arg3;
-        r[7] = arg4;
-        *(s16 *)(r + 4) = arg5 & ~0x300;
+        r->start[0] = p[0];
+        r->start[1] = p[1];
+        r->start[2] = p[2];
+        r->end[0] = q[0];
+        r->end[1] = q[1];
+        r->end[2] = q[2];
+        r->color0 = arg2;
+        r->color1 = arg3;
+        r->lineWidth = arg4;
+        r->flags = arg5 & ~0x300;
         if (primCur != NULL && r != NULL) {
             if (primCur->flags & 1) {
                 if (primCur->head1 != 0) {
-                    primCur->tail1->next = (EffNode *) r;
-                    primCur->tail1 = (EffNode *) r;
+                    primCur->tail1->next = (Prim *) r;
+                    primCur->tail1 = (Prim *) r;
                     return;
                 }
-                primCur->tail1 = (EffNode *) r;
-                primCur->head1 = (EffNode *) r;
+                primCur->tail1 = (Prim *) r;
+                primCur->head1 = (Prim *) r;
                 return;
             }
             if (primCur->head0 != 0) {
-                primCur->tail0->next = (EffNode *) r;
-                primCur->tail0 = (EffNode *) r;
+                primCur->tail0->next = (Prim *) r;
+                primCur->tail0 = (Prim *) r;
                 return;
             }
-            primCur->tail0 = (EffNode *) r;
-            primCur->head0 = (EffNode *) r;
+            primCur->tail0 = (Prim *) r;
+            primCur->head0 = (Prim *) r;
         }
     }
 }
 
 u32 primAddLineStrip(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
-    Obj800AB8D0 *o;
+    PrimLineStrip *o;
     u32 i;
     o = primAlloc(2);
     if (o != NULL) {
         if (flags & 0x200) {
             o->verts = EffHeapTake(count * 12);
             if (o->verts == NULL) {
-                o->active = 0;
+                o->type = 0;
                 return;
             }
             for (i = 0; i < count; i++) {
@@ -3321,7 +3303,7 @@ u32 primAddLineStrip(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
             if (!(flags & 0x100)) {
                 o->colors = EffHeapTake(count * 4);
                 if (o->colors == NULL) {
-                    o->active = 0;
+                    o->type = 0;
                     return;
                 }
                 for (i = 0; i < count; i++) {
@@ -3337,15 +3319,15 @@ u32 primAddLineStrip(f32 *verts, u32 *colors, u16 count, u8 type, u16 flags) {
         o->count = count;
         o->lineWidth = type;
         o->flags = flags;
-        primListAppend((EffNode *) o);
+        primListAppend((Prim *) o);
     }
 }
 
-EffSprite *primAddSprite(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *arg6, f32 scale, u16 arg7) {
-    EffSprite *node;
+PrimSprite *primAddSprite(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5, f32 *arg6, f32 angle, u16 arg7) {
+    PrimSprite *node;
     u32 i;
     u32 n;
-    node = (EffSprite *)primAlloc(3);
+    node = (PrimSprite *)primAlloc(3);
     if (node != NULL) {
         node->pos[0] = p[0];
         node->pos[1] = p[1];
@@ -3361,7 +3343,7 @@ EffSprite *primAddSprite(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5,
             }
             node->uv = frameHeapAlloc(n * 8, 0);
             if (node->uv == NULL) {
-                node->active = 0;
+                node->type = 0;
                 return node;
             }
             for (i = 0; i < n; i++) {
@@ -3371,26 +3353,26 @@ EffSprite *primAddSprite(u16 arg0, f32 *p, f32 *q, s32 arg3, u32 arg4, s32 arg5,
         } else {
             node->uv = NULL;
         }
-        node->h24 = arg0;
+        node->kind = arg0;
         node->tex = arg4;
-        node->w28 = arg5;
-        node->scale = scale;
+        node->image = arg5;
+        node->angle = angle;
         node->flags = arg7 & ~0x100;
-        node->hi = arg4 >> 24;
-        primListAppend((EffNode *) node);
+        node->texFlags = arg4 >> 24;
+        primListAppend((Prim *) node);
     }
     return node;
 }
 
 u32 primAddTriStrip(void *verts, void *colors, void *uv, void *rot, void *scale, u16 count, u32 tex, s32 arg7, u16 flags) {
-    EffMesh *o;
+    PrimMesh *o;
     u32 i;
     o = primAlloc(4);
     if (o != NULL) {
         if (flags & 0x200) {
             o->pos = EffHeapTake(count * 12);
             if (o->pos == NULL) {
-                o->active = 0;
+                o->type = 0;
                 return;
             }
             for (i = 0; i < count; i++) {
@@ -3401,7 +3383,7 @@ u32 primAddTriStrip(void *verts, void *colors, void *uv, void *rot, void *scale,
             if (!(flags & 0x100)) {
                 o->colors = EffHeapTake(count * 4);
                 if (o->colors == NULL) {
-                    o->active = 0;
+                    o->type = 0;
                     return;
                 }
                 for (i = 0; i < count; i++) {
@@ -3413,7 +3395,7 @@ u32 primAddTriStrip(void *verts, void *colors, void *uv, void *rot, void *scale,
             if (uv != NULL) {
                 o->uv = EffHeapTake(0x20);
                 if (o->uv == NULL) {
-                    o->active = 0;
+                    o->type = 0;
                     return;
                 }
                 for (i = 0; i < 4; i++) {
@@ -3426,7 +3408,7 @@ u32 primAddTriStrip(void *verts, void *colors, void *uv, void *rot, void *scale,
             if (rot != NULL) {
                 o->rot = EffHeapTake(0x10);
                 if (o->rot == NULL) {
-                    o->active = 0;
+                    o->type = 0;
                     return;
                 }
                 EffQuatCopy(o->rot, rot);
@@ -3434,40 +3416,40 @@ u32 primAddTriStrip(void *verts, void *colors, void *uv, void *rot, void *scale,
                 o->rot = NULL;
             }
             if (scale != NULL) {
-                o->scale = EffHeapTake(0xC);
-                if (o->scale == NULL) {
-                    o->active = 0;
+                o->trans = EffHeapTake(0xC);
+                if (o->trans == NULL) {
+                    o->type = 0;
                     return;
                 }
-                EffVecCopy(o->scale, scale);
+                EffVecCopy(o->trans, scale);
             } else {
-                o->scale = NULL;
+                o->trans = NULL;
             }
         } else {
             o->pos = verts;
             o->colors = colors;
             o->uv = uv;
             o->rot = rot;
-            o->scale = scale;
+            o->trans = scale;
         }
         o->count = count;
         o->tex = tex;
-        o->texFlags = arg7;
+        o->image = arg7;
         o->flags = flags;
-        o->hi = tex >> 24;
-        primListAppend((EffNode *) o);
+        o->texFlags = tex >> 24;
+        primListAppend((Prim *) o);
     }
 }
 
 u32 primAddTriFan(void *verts, void *colors, void *uv, void *rot, void *scale, u16 count, u32 tex, s32 arg7, u16 flags) {
-    EffMesh *o;
+    PrimMesh *o;
     u32 i;
     o = primAlloc(5);
     if (o != NULL) {
         if (flags & 0x200) {
             o->pos = EffHeapTake(count * 12);
             if (o->pos == NULL) {
-                o->active = 0;
+                o->type = 0;
                 return;
             }
             for (i = 0; i < count; i++) {
@@ -3478,7 +3460,7 @@ u32 primAddTriFan(void *verts, void *colors, void *uv, void *rot, void *scale, u
             if (!(flags & 0x100)) {
                 o->colors = EffHeapTake(count * 4);
                 if (o->colors == NULL) {
-                    o->active = 0;
+                    o->type = 0;
                     return;
                 }
                 for (i = 0; i < count; i++) {
@@ -3490,7 +3472,7 @@ u32 primAddTriFan(void *verts, void *colors, void *uv, void *rot, void *scale, u
             if (uv != NULL) {
                 o->uv = EffHeapTake(0x20);
                 if (o->uv == NULL) {
-                    o->active = 0;
+                    o->type = 0;
                     return;
                 }
                 for (i = 0; i < 4; i++) {
@@ -3503,7 +3485,7 @@ u32 primAddTriFan(void *verts, void *colors, void *uv, void *rot, void *scale, u
             if (rot != NULL) {
                 o->rot = EffHeapTake(0x10);
                 if (o->rot == NULL) {
-                    o->active = 0;
+                    o->type = 0;
                     return;
                 }
                 EffQuatCopy(o->rot, rot);
@@ -3511,71 +3493,71 @@ u32 primAddTriFan(void *verts, void *colors, void *uv, void *rot, void *scale, u
                 o->rot = NULL;
             }
             if (scale != NULL) {
-                o->scale = EffHeapTake(0xC);
-                if (o->scale == NULL) {
-                    o->active = 0;
+                o->trans = EffHeapTake(0xC);
+                if (o->trans == NULL) {
+                    o->type = 0;
                     return;
                 }
-                EffVecCopy(o->scale, scale);
+                EffVecCopy(o->trans, scale);
             } else {
-                o->scale = NULL;
+                o->trans = NULL;
             }
         } else {
             o->pos = verts;
             o->colors = colors;
             o->uv = uv;
             o->rot = rot;
-            o->scale = scale;
+            o->trans = scale;
         }
         o->count = count;
         o->tex = tex;
-        o->texFlags = arg7;
+        o->image = arg7;
         o->flags = flags;
-        o->hi = tex >> 24;
-        primListAppend((EffNode *) o);
+        o->texFlags = tex >> 24;
+        primListAppend((Prim *) o);
     }
 }
 
 u32 primAddCircle(f32 *p, s32 arg1, f32 a, u8 arg2, u8 arg3, u16 arg4) {
-    u8 *r = (u8 *)primAlloc(6);
+    PrimCircle *r = primAlloc(6);
     if (r != 0) {
-        *(f32 *)(r + 8) = p[0];
-        *(f32 *)(r + 0xC) = p[1];
-        *(f32 *)(r + 0x10) = p[2];
-        *(s32 *)(r + 0x14) = arg1;
-        *(f32 *)(r + 0x18) = a;
-        r[0x1C] = arg2;
-        r[7] = arg3;
-        *(s16 *)(r + 4) = arg4;
-        r[0x1D] = 0;
-        *(s16 *)(r + 0x1E) = 0;
+        r->pos[0] = p[0];
+        r->pos[1] = p[1];
+        r->pos[2] = p[2];
+        r->color = arg1;
+        r->radius = a;
+        r->count = arg2;
+        r->lineWidth = arg3;
+        r->flags = arg4;
+        r->unk1D = 0;
+        r->unk1E = 0;
         if (primCur != NULL && r != NULL) {
             if (primCur->flags & 1) {
                 if (primCur->head1 != 0) {
-                    primCur->tail1->next = (EffNode *) r;
-                    primCur->tail1 = (EffNode *) r;
+                    primCur->tail1->next = (Prim *) r;
+                    primCur->tail1 = (Prim *) r;
                     return;
                 }
-                primCur->tail1 = (EffNode *) r;
-                primCur->head1 = (EffNode *) r;
+                primCur->tail1 = (Prim *) r;
+                primCur->head1 = (Prim *) r;
                 return;
             }
             if (primCur->head0 != 0) {
-                primCur->tail0->next = (EffNode *) r;
-                primCur->tail0 = (EffNode *) r;
+                primCur->tail0->next = (Prim *) r;
+                primCur->tail0 = (Prim *) r;
                 return;
             }
-            primCur->tail0 = (EffNode *) r;
-            primCur->head0 = (EffNode *) r;
+            primCur->tail0 = (Prim *) r;
+            primCur->head0 = (Prim *) r;
         }
     }
 }
 
-u32 primAddDisc(f32 *pos, u32 *dataA, f32 *dataB, f32 f1, f32 f2, u8 count, u32 arg4, s32 arg5, u16 flags) {
-    EffNode *node;
+u32 primAddDisc(f32 *pos, u32 *colors, f32 *uv, f32 radius, f32 angle, u8 count, u32 arg4, s32 arg5, u16 flags) {
+    PrimDisc *node;
     u32 i;
     u32 n;
-    node = (EffNode *)primAlloc(7);
+    node = primAlloc(7);
     if (node == NULL) {
         return;
     }
@@ -3584,82 +3566,82 @@ u32 primAddDisc(f32 *pos, u32 *dataA, f32 *dataB, f32 f1, f32 f2, u8 count, u32 
     node->pos[2] = pos[2];
     if (flags & 0x200) {
         if (!(flags & 0x100)) {
-            node->dataA = frameHeapAlloc((count + 2) * 4, 0);
-            if (node->dataA == NULL) {
-                node->active = 0;
+            node->colors = frameHeapAlloc((count + 2) * 4, 0);
+            if (node->colors == NULL) {
+                node->type = 0;
                 return;
             }
             for (i = 0; i < count + 2; i++) {
-                node->dataA[i] = dataA[i];
+                node->colors[i] = colors[i];
             }
         } else {
-            node->dataA = dataA;
+            node->colors = colors;
         }
-        if (dataB != NULL) {
+        if (uv != NULL) {
             if (flags & 0x400) {
                 n = 1;
             } else {
                 n = count + 2;
             }
-            node->dataB = frameHeapAlloc(n * 8, 0);
-            if (node->dataB == NULL) {
-                node->active = 0;
+            node->uv = frameHeapAlloc(n * 8, 0);
+            if (node->uv == NULL) {
+                node->type = 0;
                 return;
             }
             for (i = 0; i < n; i++) {
-                node->dataB[i * 2] = dataB[i * 2];
-                node->dataB[i * 2 + 1] = dataB[i * 2 + 1];
+                node->uv[i * 2] = uv[i * 2];
+                node->uv[i * 2 + 1] = uv[i * 2 + 1];
             }
         } else {
-            node->dataB = NULL;
+            node->uv = NULL;
         }
     } else {
-        node->dataA = dataA;
-        node->dataB = dataB;
+        node->colors = colors;
+        node->uv = uv;
     }
-    node->f1C = f1;
-    node->f20 = f2;
+    node->radius = radius;
+    node->angle = angle;
     node->count = count;
     node->tex = arg4;
-    node->w28 = arg5;
+    node->image = arg5;
     node->flags = flags;
-    node->hi = arg4 >> 24;
+    node->texFlags = arg4 >> 24;
     if (primCur != NULL && node != NULL) {
         if (primCur->flags & 1) {
             if (primCur->head1 != NULL) {
-                primCur->tail1->next = node;
-                primCur->tail1 = node;
+                primCur->tail1->next = (Prim *) node;
+                primCur->tail1 = (Prim *) node;
             } else {
-                primCur->tail1 = node;
-                primCur->head1 = node;
+                primCur->tail1 = (Prim *) node;
+                primCur->head1 = (Prim *) node;
             }
         } else {
             if (primCur->head0 != NULL) {
-                primCur->tail0->next = node;
-                primCur->tail0 = node;
+                primCur->tail0->next = (Prim *) node;
+                primCur->tail0 = (Prim *) node;
             } else {
-                primCur->tail0 = node;
-                primCur->head0 = node;
+                primCur->tail0 = (Prim *) node;
+                primCur->head0 = (Prim *) node;
             }
         }
     }
 }
 
-void primDrawLineStrip(u8 *arg0, s32 arg1, u8 arg2) {
+void primDrawLineStrip(PrimLineStrip *strip, MtxPtr mtx, u8 prev) {
     s32 pad[2];
-    f32 *v = *(f32 **)(arg0 + 8);
-    u32 *c = *(u32 **)(arg0 + 0xC);
+    f32 *v = strip->verts;
+    u32 *c = strip->colors;
     u32 i;
-    if (arg2 != 1 && arg2 != 2 && arg2 != 6) {
+    if (prev != 1 && prev != 2 && prev != 6) {
         texLoad(0, 0, 0, 0, 0);
     }
-    GXLoadPosMtxImm((f32 (*)[4]) arg1, 0);
-    GXSetLineWidth(arg0[7], 5);
-    GXBegin(0xB0, 0, *(u16 *)(arg0 + 0x10));
-    for (i = 0; i < *(u16 *)(arg0 + 0x10); i++) {
+    GXLoadPosMtxImm(mtx, 0);
+    GXSetLineWidth(strip->lineWidth, 5);
+    GXBegin(0xB0, 0, strip->count);
+    for (i = 0; i < strip->count; i++) {
         GXPosition3f32_(v[0], v[1], v[2]);
         v += 3;
-        if (!(*(u16 *)(arg0 + 4) & 0x100)) {
+        if (!(strip->flags & 0x100)) {
             GXWGFifo.u32 = *c++;
         } else {
             GXWGFifo.u32 = (u32)c;
@@ -3669,8 +3651,7 @@ void primDrawLineStrip(u8 *arg0, s32 arg1, u8 arg2) {
     }
 }
 
-void primDrawSprite(void *arg0, f32 *arg1, u8 prev) {
-    EffSprite *obj = (EffSprite *)arg0;
+void primDrawSprite(PrimSprite *obj, MtxPtr mtx, u8 prev) {
     f32 s0, t0, s1, t1, s2, t2, s3, t3;
     Mtx rot;
     Mtx bill;
@@ -3679,49 +3660,49 @@ void primDrawSprite(void *arg0, f32 *arg1, u8 prev) {
     f32 sz;
     f32 x0, y0, x1, y1;
 
-    texLoad(texIdFind(obj->tex), obj->hi, ((u8 *)&obj->w28)[1], ((u8 *)&obj->w28)[2], ((u8 *)&obj->w28)[3]);
+    texLoad(texIdFind(obj->tex), obj->texFlags, ((u8 *)&obj->image)[1], ((u8 *)&obj->image)[2], ((u8 *)&obj->image)[3]);
     PSMTXIdentity(trans);
     mtxSetTrans(trans, obj->pos[0], obj->pos[1], obj->pos[2]);
-    PSMTXConcat((f32 (*)[4]) arg1, trans, trans);
+    PSMTXConcat(mtx, trans, trans);
     PSMTXIdentity(bill);
     PSMTXIdentity(rot);
     PSMTXIdentity(m);
-    if (obj->h24 & 0xE0) {
-        if (obj->h24 & 0x20) {
-            bill[0][1] = arg1[1];
-            bill[0][2] = arg1[2];
-            bill[1][1] = arg1[5];
-            bill[1][2] = arg1[6];
-            bill[2][1] = arg1[9];
-            bill[2][2] = arg1[10];
+    if (obj->kind & 0xE0) {
+        if (obj->kind & 0x20) {
+            bill[0][1] = mtx[0][1];
+            bill[0][2] = mtx[0][2];
+            bill[1][1] = mtx[1][1];
+            bill[1][2] = mtx[1][2];
+            bill[2][1] = mtx[2][1];
+            bill[2][2] = mtx[2][2];
         }
-        if (obj->h24 & 0x40) {
-            bill[0][0] = arg1[0];
-            bill[0][2] = arg1[2];
-            bill[1][0] = arg1[4];
-            bill[1][2] = arg1[6];
-            bill[2][0] = arg1[8];
-            bill[2][2] = arg1[10];
-        } else if (obj->h24 & 0x80) {
-            bill[0][0] = arg1[0];
-            bill[0][1] = arg1[1];
-            bill[1][0] = arg1[4];
-            bill[1][1] = arg1[5];
-            bill[2][0] = arg1[8];
-            bill[2][1] = arg1[9];
+        if (obj->kind & 0x40) {
+            bill[0][0] = mtx[0][0];
+            bill[0][2] = mtx[0][2];
+            bill[1][0] = mtx[1][0];
+            bill[1][2] = mtx[1][2];
+            bill[2][0] = mtx[2][0];
+            bill[2][2] = mtx[2][2];
+        } else if (obj->kind & 0x80) {
+            bill[0][0] = mtx[0][0];
+            bill[0][1] = mtx[0][1];
+            bill[1][0] = mtx[1][0];
+            bill[1][1] = mtx[1][1];
+            bill[2][0] = mtx[2][0];
+            bill[2][1] = mtx[2][1];
         }
     }
-    if (obj->scale && (obj->h24 & 0xE)) {
-        if (obj->h24 & 2) {
-            PSMTXRotRad(rot, 'x', 0.017453292f * -obj->scale);
+    if (obj->angle && (obj->kind & 0xE)) {
+        if (obj->kind & 2) {
+            PSMTXRotRad(rot, 'x', 0.017453292f * -obj->angle);
             PSMTXConcat(m, rot, m);
         }
-        if (obj->h24 & 4) {
-            PSMTXRotRad(rot, 'y', 0.017453292f * -obj->scale);
+        if (obj->kind & 4) {
+            PSMTXRotRad(rot, 'y', 0.017453292f * -obj->angle);
             PSMTXConcat(m, rot, m);
         }
-        if (obj->h24 & 8) {
-            PSMTXRotRad(rot, 'z', 0.017453292f * -obj->scale);
+        if (obj->kind & 8) {
+            PSMTXRotRad(rot, 'z', 0.017453292f * -obj->angle);
             PSMTXConcat(m, rot, m);
         }
     }
@@ -3732,7 +3713,7 @@ void primDrawSprite(void *arg0, f32 *arg1, u8 prev) {
     GXLoadPosMtxImm(m, 0);
     x1 = obj->size[0];
     y1 = -obj->size[1];
-    if (obj->h24 & 1) {
+    if (obj->kind & 1) {
         x0 = -(x1 / 2.0f);
         y0 = y1 / -2.0f;
         x1 = x0 + x1;
@@ -3763,7 +3744,7 @@ void primDrawSprite(void *arg0, f32 *arg1, u8 prev) {
             s3 *= obj->uv[0];
             t3 *= obj->uv[1];
         }
-    } else if ((obj->h24 & 0x10) && obj->uv != NULL) {
+    } else if ((obj->kind & 0x10) && obj->uv != NULL) {
         s0 = obj->uv[0];
         t0 = obj->uv[1];
         s1 = obj->uv[2];
@@ -3797,7 +3778,7 @@ void primDrawSprite(void *arg0, f32 *arg1, u8 prev) {
     GXTexCoord2f32_(s3, t3);
 }
 
-void primDrawTriStrip(EffMesh *mesh, void *arg1) {
+void primDrawTriStrip(PrimMesh *mesh, MtxPtr mtx) {
     f32 m[3][4];
     f32 quat[4];
     f32 scale[3][4];
@@ -3806,19 +3787,19 @@ void primDrawTriStrip(EffMesh *mesh, void *arg1) {
     f32 *pos = mesh->pos;
     u32 *colors = mesh->colors;
     f32 *uv = mesh->uv;
-    texLoad(texIdFind(mesh->tex), mesh->hi, ((u8 *)&mesh->texFlags)[1], ((u8 *)&mesh->texFlags)[2], ((u8 *)&mesh->texFlags)[3]);
-    if (mesh->rot != NULL || mesh->scale != NULL) {
+    texLoad(texIdFind(mesh->tex), mesh->texFlags, ((u8 *)&mesh->image)[1], ((u8 *)&mesh->image)[2], ((u8 *)&mesh->image)[3]);
+    if (mesh->rot != NULL || mesh->trans != NULL) {
         PSMTXIdentity(m);
         if (mesh->rot != NULL) {
             rotToAxis(quat, mesh->rot);
             axisToMtx(quat, m);
         }
-        if (mesh->scale != NULL) {
-            mtxSetTransVec((Vec *) mesh->scale, m);
+        if (mesh->trans != NULL) {
+            mtxSetTransVec((Vec *) mesh->trans, m);
         }
-        PSMTXConcat(arg1, m, m);
+        PSMTXConcat(mtx, m, m);
     } else {
-        PSMTXCopy(arg1, m);
+        PSMTXCopy(mtx, m);
     }
     GXLoadPosMtxImm(m, 0);
     if ((mesh->flags & 0x400) && uv != NULL) {
@@ -3842,7 +3823,7 @@ void primDrawTriStrip(EffMesh *mesh, void *arg1) {
     }
 }
 
-void primDrawTriFan(EffMesh *mesh, void *arg1) {
+void primDrawTriFan(PrimMesh *mesh, MtxPtr mtx) {
     f32 m[3][4];
     f32 quat[4];
     f32 scale[3][4];
@@ -3851,19 +3832,19 @@ void primDrawTriFan(EffMesh *mesh, void *arg1) {
     f32 *pos = mesh->pos;
     u32 *colors = mesh->colors;
     f32 *uv = mesh->uv;
-    texLoad(texIdFind(mesh->tex), mesh->hi, ((u8 *)&mesh->texFlags)[1], ((u8 *)&mesh->texFlags)[2], ((u8 *)&mesh->texFlags)[3]);
-    if (mesh->rot != NULL || mesh->scale != NULL) {
+    texLoad(texIdFind(mesh->tex), mesh->texFlags, ((u8 *)&mesh->image)[1], ((u8 *)&mesh->image)[2], ((u8 *)&mesh->image)[3]);
+    if (mesh->rot != NULL || mesh->trans != NULL) {
         PSMTXIdentity(m);
         if (mesh->rot != NULL) {
             rotToAxis(quat, mesh->rot);
             axisToMtx(quat, m);
         }
-        if (mesh->scale != NULL) {
-            mtxSetTransVec((Vec *) mesh->scale, m);
+        if (mesh->trans != NULL) {
+            mtxSetTransVec((Vec *) mesh->trans, m);
         }
-        PSMTXConcat(arg1, m, m);
+        PSMTXConcat(mtx, m, m);
     } else {
-        PSMTXCopy(arg1, m);
+        PSMTXCopy(mtx, m);
     }
     GXLoadPosMtxImm(m, 0);
     if ((mesh->flags & 0x400) && uv != NULL) {
@@ -3887,28 +3868,28 @@ void primDrawTriFan(EffMesh *mesh, void *arg1) {
     }
 }
 
-void primDrawCircle(u8 *arg0, void *arg1, u8 arg2) {
+void primDrawCircle(PrimCircle *circle, MtxPtr mtx, u8 prev) {
     f32 n[3][4];
     f32 m[3][4];
     f32 angle;
     f32 step;
     u32 i;
-    effLineSetup(arg2);
+    effLineSetup(prev);
     PSMTXIdentity(m);
-    mtxSetTrans(m, *(f32 *)(arg0 + 8), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10));
-    PSMTXConcat(arg1, m, m);
+    mtxSetTrans(m, circle->pos[0], circle->pos[1], circle->pos[2]);
+    PSMTXConcat(mtx, m, m);
     PSMTXIdentity(n);
     n[0][3] = m[0][3];
     n[1][3] = m[1][3];
     n[2][3] = m[2][3];
     GXLoadPosMtxImm(n, 0);
-    GXSetLineWidth(arg0[7], 5);
-    step = 360.0f / (f32)arg0[0x1C];
-    GXBegin(0xB0, 0, arg0[0x1C] + 1);
+    GXSetLineWidth(circle->lineWidth, 5);
+    step = 360.0f / (f32)circle->count;
+    GXBegin(0xB0, 0, circle->count + 1);
     angle = 0.0f;
-    for (i = 0; i < arg0[0x1C] + 1; i++) {
-        GXPosition3f32_(*(f32 *)(arg0 + 0x18) * SIN_DEG((s32)angle), *(f32 *)(arg0 + 0x18) * COS_DEG((s32)angle), 0.0f);
-        GXColor1u32_(*(u32 *)(arg0 + 0x14));
+    for (i = 0; i < circle->count + 1; i++) {
+        GXPosition3f32_(circle->radius * SIN_DEG((s32)angle), circle->radius * COS_DEG((s32)angle), 0.0f);
+        GXColor1u32_(circle->color);
         GXTexCoord2f32_(0.0f, 0.0f);
         if (angle >= 360.0f) {
             angle -= 360.0f;
@@ -3917,43 +3898,43 @@ void primDrawCircle(u8 *arg0, void *arg1, u8 arg2) {
     }
 }
 
-void primDrawDisc(u8 *arg0, void *arg1) {
+void primDrawDisc(PrimDisc *disc, MtxPtr mtx) {
     f32 spE0[3][4];
     f32 spB0[3][4];
     f32 sx, sy, sz;
     s32 i;
-    u32 *c = *(u32 **)(arg0 + 0x14);
-    f32 *uv = *(f32 **)(arg0 + 0x18);
+    u32 *c = disc->colors;
+    f32 *uv = disc->uv;
     f32 f, g, step;
     f32 a = 0.0f;
     f32 b = 0.0f;
     f32 u, v;
-    texLoad(texIdFind(*(u16 *)(arg0 + 0x26)), arg0[7], arg0[0x29], arg0[0x2A], arg0[0x2B]);
+    texLoad(texIdFind(disc->tex), disc->texFlags, ((u8 *) &disc->image)[1], ((u8 *) &disc->image)[2], ((u8 *) &disc->image)[3]);
     PSMTXIdentity(spB0);
-    mtxSetTrans(spB0, *(f32 *)(arg0 + 8), *(f32 *)(arg0 + 0xC), *(f32 *)(arg0 + 0x10));
-    PSMTXConcat(arg1, spB0, spB0);
+    mtxSetTrans(spB0, disc->pos[0], disc->pos[1], disc->pos[2]);
+    PSMTXConcat(mtx, spB0, spB0);
     PSMTXIdentity(spE0);
     spE0[0][3] = spB0[0][3];
     spE0[1][3] = spB0[1][3];
     spE0[2][3] = spB0[2][3];
     GXLoadPosMtxImm(spE0, 0);
-    f = *(f32 *)(arg0 + 0x20);
-    step = 360.0f / arg0[0x24];
-    if (*(u16 *)(arg0 + 4) & 0x400) {
+    f = disc->angle;
+    step = 360.0f / disc->count;
+    if (disc->flags & 0x400) {
         g = 0.0f;
         if (uv != NULL) {
-            a = *(f32 *)(arg0 + 0x1C) * uv[0];
-            b = *(f32 *)(arg0 + 0x1C) * uv[1];
+            a = disc->radius * uv[0];
+            b = disc->radius * uv[1];
         } else {
-            a = *(f32 *)(arg0 + 0x1C);
-            b = *(f32 *)(arg0 + 0x1C);
+            a = disc->radius;
+            b = disc->radius;
         }
     }
-    GXBegin(0xA0, 0, arg0[0x24] + 2);
-    for (i = 0; i < arg0[0x24] + 2; i++) {
+    GXBegin(0xA0, 0, disc->count + 2);
+    for (i = 0; i < disc->count + 2; i++) {
         if (i != 0) {
             f32 y = cosDeg(f);
-            GXPosition3f32_(*(f32 *)(arg0 + 0x1C) * sinDeg(f), *(f32 *)(arg0 + 0x1C) * y, 0.0f);
+            GXPosition3f32_(disc->radius * sinDeg(f), disc->radius * y, 0.0f);
             f += step;
             if (f >= 360.0f) {
                 f -= 360.0f;
@@ -3961,12 +3942,12 @@ void primDrawDisc(u8 *arg0, void *arg1) {
         } else {
             GXPosition3f32_(0.0f, 0.0f, 0.0f);
         }
-        if (!(*(u16 *)(arg0 + 4) & 0x100)) {
+        if (!(disc->flags & 0x100)) {
             GXWGFifo.u32 = *c++;
         } else {
             GXWGFifo.u32 = (u32)c;
         }
-        if (*(u16 *)(arg0 + 4) & 0x400) {
+        if (disc->flags & 0x400) {
             if (i != 0) {
                 s32 k = ((s32)(182.04445f * (s32)g) + 2) >> 2;
                 u = a * sinTable[k & 0x3FFF];
@@ -3989,29 +3970,30 @@ void primDrawDisc(u8 *arg0, void *arg1) {
     }
 }
 
-static inline void effDrawLine(u8 *node, void *mtx, u8 prev) {
+static inline void effDrawLine(PrimLine *node, MtxPtr mtx, u8 prev) {
     effLineBegin(node, mtx, prev);
     GXBegin(0xA8, 0, 2);
-    GXPosition3f32_(*(f32 *)(node + 8), *(f32 *)(node + 0xC), *(f32 *)(node + 0x10));
-    GXColor1u32_(*(u32 *)(node + 0x20));
+    GXPosition3f32_(node->start[0], node->start[1], node->start[2]);
+    GXColor1u32_(node->color0);
     GXTexCoord2f32_(0.0f, 0.0f);
-    GXPosition3f32_(*(f32 *)(node + 0x14), *(f32 *)(node + 0x18), *(f32 *)(node + 0x1C));
-    GXColor1u32_(*(u32 *)(node + 0x24));
+    GXPosition3f32_(node->end[0], node->end[1], node->end[2]);
+    GXColor1u32_(node->color1);
     GXTexCoord2f32_(0.0f, 0.0f);
 }
 
 void primGXProc(HSD_GObj *gobj, u32 pass) {
-    void primDrawTriStrip(void *, void *, u8);
-    void primDrawTriFan(void *, void *, u8);
-    void primDrawDisc(void *, void *, u8);
+    /* used differently here than defined: with a third parameter in the definition its frame would grow */
+    void primDrawTriStrip(PrimMesh *, MtxPtr, u8);
+    void primDrawTriFan(PrimMesh *, MtxPtr, u8);
+    void primDrawDisc(PrimDisc *, MtxPtr, u8);
     PrimList *list;
-    EffNode *node;
+    Prim *node;
     u8 prev;
-    void *p;
+    MtxPtr p;
     u32 type;
     if (pass == 2) {
         list = gobj->user_data;
-        setVtxDescList(primVtxDesc[0]);
+        setVtxDescList(primVtxDesc);
         GXSetCurrentMtx(0);
         if (effUsesSecondList()) {
             p = HSD_CObjGetViewingMtxPtr(primPass.cobj);
@@ -4022,54 +4004,54 @@ void primGXProc(HSD_GObj *gobj, u32 pass) {
         }
         prev = 0;
         for (; node != NULL; node = node->next) {
-            if (node->active != 0) {
+            if (node->type != 0) {
                 if ((u8)node->flags != 0) {
                     drawSetRenderMode((u8)node->flags, -1);
                 } else if (!(texTevChanged & 0x80)) {
                     drawSetRenderMode(0x14, 1);
                 }
-                type = node->active;
+                type = node->type;
                 switch (type) {
                 case 1:
-                    effDrawLine((u8 *)node, p, prev);
+                    effDrawLine((PrimLine *) node, p, prev);
                     break;
                 case 2:
-                    primDrawLineStrip((u8 *) node, (s32) p, prev);
+                    primDrawLineStrip((PrimLineStrip *) node, p, prev);
                     break;
                 case 3: {
                     u16 *tex;
-                    if (*(tex = &node->tex) == 0 && (node->hi & 0xF0)) fogOff();
-                    primDrawSprite(node, p, prev);
-                    if (*tex == 0 && (node->hi & 0xF0)) fogOn();
+                    if (*(tex = &((PrimSprite *) node)->tex) == 0 && (node->texFlags & 0xF0)) fogOff();
+                    primDrawSprite((PrimSprite *) node, p, prev);
+                    if (*tex == 0 && (node->texFlags & 0xF0)) fogOn();
                     break;
                 }
                 case 4: {
                     u16 *tex;
-                    if (*(tex = &((EffMesh *)node)->tex) == 0 && (node->hi & 0xF0)) fogOff();
-                    primDrawTriStrip(node, p, prev);
-                    if (*tex == 0 && (node->hi & 0xF0)) fogOn();
+                    if (*(tex = &((PrimMesh *)node)->tex) == 0 && (node->texFlags & 0xF0)) fogOff();
+                    primDrawTriStrip((PrimMesh *) node, p, prev);
+                    if (*tex == 0 && (node->texFlags & 0xF0)) fogOn();
                     break;
                 }
                 case 5: {
                     u16 *tex;
-                    if (*(tex = &((EffMesh *)node)->tex) == 0 && (node->hi & 0xF0)) fogOff();
-                    primDrawTriFan(node, p, prev);
-                    if (*tex == 0 && (node->hi & 0xF0)) fogOn();
+                    if (*(tex = &((PrimMesh *)node)->tex) == 0 && (node->texFlags & 0xF0)) fogOff();
+                    primDrawTriFan((PrimMesh *) node, p, prev);
+                    if (*tex == 0 && (node->texFlags & 0xF0)) fogOn();
                     break;
                 }
                 case 6:
-                    primDrawCircle((u8 *) node, p, prev);
+                    primDrawCircle((PrimCircle *) node, p, prev);
                     break;
                 case 7: {
                     u16 *tex;
-                    if (*(tex = &node->tex) == 0 && (node->hi & 0xF0)) fogOff();
-                    primDrawDisc(node, p, prev);
-                    if (*tex == 0 && (node->hi & 0xF0)) fogOn();
+                    if (*(tex = &((PrimDisc *) node)->tex) == 0 && (node->texFlags & 0xF0)) fogOff();
+                    primDrawDisc((PrimDisc *) node, p, prev);
+                    if (*tex == 0 && (node->texFlags & 0xF0)) fogOn();
                     break;
                 }
                 }
             }
-            prev = node->active;
+            prev = node->type;
         }
         HSD_StateInvalidate(-1);
         texTevChanged &= ~0x90;
@@ -4135,68 +4117,68 @@ void primRender(HSD_GObj *gobj) {
 }
 
 void dbgDrawLine(s32 arg0, f32 *arg1, f32 *arg2, s32 arg3) {
-    char *p = primAlloc(1);
+    PrimLine *p = primAlloc(1);
     if (p != NULL) {
-        *(f32 *)(p + 8) = arg1[0];
-        *(f32 *)(p + 0xC) = arg1[1];
-        *(f32 *)(p + 0x10) = arg1[2];
-        *(f32 *)(p + 0x14) = arg2[0];
-        *(f32 *)(p + 0x18) = arg2[1];
-        *(f32 *)(p + 0x1C) = arg2[2];
-        *(s32 *)(p + 0x20) = arg3;
-        *(s32 *)(p + 0x24) = arg3;
-        *(s8 *)(p + 7) = 6;
-        *(s16 *)(p + 4) = 0x17;
+        p->start[0] = arg1[0];
+        p->start[1] = arg1[1];
+        p->start[2] = arg1[2];
+        p->end[0] = arg2[0];
+        p->end[1] = arg2[1];
+        p->end[2] = arg2[2];
+        p->color0 = arg3;
+        p->color1 = arg3;
+        p->lineWidth = 6;
+        p->flags = 0x17;
         primAppend(p);
     }
 }
 
-void dbgDrawAxes(void *arg0, void *arg1, f32 farg0) {
+void dbgDrawAxes(void *arg0, MtxPtr mtx, f32 farg0) {
     f32 v[3];
     f32 x[3], y[3], z[3];
-    f32 *p;
+    PrimLine *p;
 
-    v[0] = ((f32 *)arg1)[3];
-    v[1] = ((f32 *)arg1)[7];
-    v[2] = ((f32 *)arg1)[11];
-    mtxGetAxis(arg1, 'x', (Vec *) x);
-    mtxGetAxis(arg1, 'y', (Vec *) y);
-    mtxGetAxis(arg1, 'z', (Vec *) z);
+    v[0] = mtx[0][3];
+    v[1] = mtx[1][3];
+    v[2] = mtx[2][3];
+    mtxGetAxis(mtx, 'x', (Vec *) x);
+    mtxGetAxis(mtx, 'y', (Vec *) y);
+    mtxGetAxis(mtx, 'z', (Vec *) z);
     PSVECScale((Vec *) x, (Vec *) x, farg0);
     PSVECScale((Vec *) y, (Vec *) y, farg0);
     PSVECScale((Vec *) z, (Vec *) z, farg0);
     PSVECAdd((Vec *) x, (Vec *) v, (Vec *) x);
     PSVECAdd((Vec *) y, (Vec *) v, (Vec *) y);
     PSVECAdd((Vec *) z, (Vec *) v, (Vec *) z);
-    p = (f32 *)primAlloc(1);
+    p = primAlloc(1);
     if (p != 0) {
-        p[2] = v[0]; p[3] = v[1]; p[4] = v[2];
-        p[5] = x[0]; p[6] = x[1]; p[7] = x[2];
-        *(u32 *)(p + 8) = 0xFF0000FF;
-        *(u32 *)(p + 9) = 0xFF000000;
-        *((u8 *)p + 7) = 6;
-        *(s16 *)((u8 *)p + 4) = 0x17;
-        primAppend((u32 *)p);
+        p->start[0] = v[0]; p->start[1] = v[1]; p->start[2] = v[2];
+        p->end[0] = x[0]; p->end[1] = x[1]; p->end[2] = x[2];
+        p->color0 = 0xFF0000FF;
+        p->color1 = 0xFF000000;
+        p->lineWidth = 6;
+        p->flags = 0x17;
+        primAppend(p);
     }
-    p = (f32 *)primAlloc(1);
+    p = primAlloc(1);
     if (p != 0) {
-        p[2] = v[0]; p[3] = v[1]; p[4] = v[2];
-        p[5] = y[0]; p[6] = y[1]; p[7] = y[2];
-        *(u32 *)(p + 8) = 0xFF00FF;
-        *(u32 *)(p + 9) = 0xFF0000;
-        *((u8 *)p + 7) = 6;
-        *(s16 *)((u8 *)p + 4) = 0x17;
-        primAppend((u32 *)p);
+        p->start[0] = v[0]; p->start[1] = v[1]; p->start[2] = v[2];
+        p->end[0] = y[0]; p->end[1] = y[1]; p->end[2] = y[2];
+        p->color0 = 0xFF00FF;
+        p->color1 = 0xFF0000;
+        p->lineWidth = 6;
+        p->flags = 0x17;
+        primAppend(p);
     }
-    p = (f32 *)primAlloc(1);
+    p = primAlloc(1);
     if (p != 0) {
-        p[2] = v[0]; p[3] = v[1]; p[4] = v[2];
-        p[5] = z[0]; p[6] = z[1]; p[7] = z[2];
-        *(u32 *)(p + 8) = 0xFFFF;
-        *(u32 *)(p + 9) = 0xFF00;
-        *((u8 *)p + 7) = 6;
-        *(s16 *)((u8 *)p + 4) = 0x17;
-        primAppend((u32 *)p);
+        p->start[0] = v[0]; p->start[1] = v[1]; p->start[2] = v[2];
+        p->end[0] = z[0]; p->end[1] = z[1]; p->end[2] = z[2];
+        p->color0 = 0xFFFF;
+        p->color1 = 0xFF00;
+        p->lineWidth = 6;
+        p->flags = 0x17;
+        primAppend(p);
     }
 }
 
@@ -4223,13 +4205,12 @@ void dbgDrawCross(void *unused, f32 *pos, s32 arg, f32 r) {
 }
 
 void dbgDrawBox(s32 arg1, void *arg2, f32 *a, f32 *b, u32 arg4, u32 flags) {
-    typedef struct { u8 pad0[4]; u16 s4; u8 pad6; u8 b7; f32 f[6]; u32 w20; u32 w24; } Ent;
     extern void primAddTriStrip(void *, void *, s32, s32, s32, s32, s32, s32, s32);
     f32 p[10][3];
     f32 q[12];
     u32 i;
     u32 v = 0x317;
-    Ent *e;
+    PrimLine *e;
 
     p[0][0] = a[0]; p[0][1] = a[1]; p[0][2] = a[2];
     p[1][0] = b[0]; p[1][1] = a[1]; p[1][2] = a[2];
@@ -4247,12 +4228,12 @@ void dbgDrawBox(s32 arg1, void *arg2, f32 *a, f32 *b, u32 arg4, u32 flags) {
     primAddLineStrip(p[0], (void *)arg4, 10, 6, v);
 
 #define ENT(i, j) \
-    e = (Ent *)primAlloc(1); \
+    e = primAlloc(1); \
     if (e != NULL) { \
-        e->f[0] = p[i][0]; e->f[1] = p[i][1]; e->f[2] = p[i][2]; \
-        e->f[3] = p[j][0]; e->f[4] = p[j][1]; e->f[5] = p[j][2]; \
-        e->w20 = arg4; e->w24 = arg4; e->b7 = 6; e->s4 = 0x17; \
-        primAppend((u32 *)e); \
+        e->start[0] = p[i][0]; e->start[1] = p[i][1]; e->start[2] = p[i][2]; \
+        e->end[0] = p[j][0]; e->end[1] = p[j][1]; e->end[2] = p[j][2]; \
+        e->color0 = arg4; e->color1 = arg4; e->lineWidth = 6; e->flags = 0x17; \
+        primAppend(e); \
     }
     ENT(1, 6)
     ENT(2, 7)
@@ -4286,19 +4267,19 @@ void dbgDrawBox(s32 arg1, void *arg2, f32 *a, f32 *b, u32 arg4, u32 flags) {
 }
 
 void dbgDrawCircle(s32 unused, f32 *p, s32 arg2, f32 a) {
-    u8 *r = (u8 *)primAlloc(6);
+    PrimCircle *r = primAlloc(6);
     if (r != 0) {
-        *(f32 *)(r + 8) = p[0];
-        *(f32 *)(r + 0xC) = p[1];
-        *(f32 *)(r + 0x10) = p[2];
-        *(s32 *)(r + 0x14) = arg2;
-        *(f32 *)(r + 0x18) = a;
-        r[0x1C] = 0x20;
-        r[7] = 6;
-        *(s16 *)(r + 4) = 0x17;
-        r[0x1D] = 0;
-        *(s16 *)(r + 0x1E) = 0;
-        primAppend((u32 *)r);
+        r->pos[0] = p[0];
+        r->pos[1] = p[1];
+        r->pos[2] = p[2];
+        r->color = arg2;
+        r->radius = a;
+        r->count = 0x20;
+        r->lineWidth = 6;
+        r->flags = 0x17;
+        r->unk1D = 0;
+        r->unk1E = 0;
+        primAppend(r);
     }
 }
 
@@ -4308,8 +4289,8 @@ void dbgDrawQuad(s32 unused, void *arg1, void *arg2, f32 a, f32 b) {
     for (i = 0; i < 4; i++) {
         vecZero((f32 *)&v[i]);
     }
-    ((f32 *)v)[5] = a;
-    ((f32 *)v)[7] = b;
+    v[1].z = a;
+    v[2].y = b;
     for (i = 0; i < 4; i++) {
         PSMTXMultVec(arg1, (Vec *) &v[i], (Vec *) &v[i]);
     }
@@ -4324,8 +4305,8 @@ void dbgDrawTriangle(s32 unused, void *arg1, void *arg2, f32 a, f32 b) {
     for (i = 0; i < 3; i++) {
         vecZero((f32 *)&v[i]);
     }
-    ((f32 *)v)[5] = a;
-    ((f32 *)v)[7] = b;
+    v[1].z = a;
+    v[2].y = b;
     for (i = 0; i < 3; i++) {
         PSMTXMultVec(arg1, (Vec *) &v[i], (Vec *) &v[i]);
     }
@@ -4370,15 +4351,15 @@ void romFontLoad(s32 arg0) {
         textRomFlags |= arg0;
         if (arg0 != 0) {
             if (OSGetFontEncode() == 1) {
-                romFontData = (u8 *)heapAlloc(&mainHeap, 0x90EE4);
+                romFontData = (OSFontHeader *) heapAlloc(&mainHeap, 0x90EE4);
                 var_r30 = (void *)heapAlloc(&mainHeap, 0x4D000);
             } else {
-                romFontData = (u8 *)heapAlloc(&mainHeap, 0x10120);
+                romFontData = (OSFontHeader *) heapAlloc(&mainHeap, 0x10120);
                 var_r30 = (void *)heapAlloc(&mainHeap, 0x3000);
             }
             if ((romFontData != NULL) && (var_r30 != NULL)) {
                 OSLoadFont(romFontData, var_r30);
-                romFontGlyphSize = ((s32) *(u16 *)(romFontData + 0x10) / 2) * *(u16 *)(romFontData + 0x12);
+                romFontGlyphSize = (romFontData->cellWidth / 2) * romFontData->cellHeight;
                 romFontTexelsSize = romFontGlyphSize << 8;
                 romFontTexels = (void *)heapAlloc(&mainHeap, romFontTexelsSize);
                 if (romFontTexels == NULL) {
@@ -4399,9 +4380,9 @@ void romFontLoad(s32 arg0) {
         } else {
             romFontTexels = NULL;
             if (OSGetFontEncode() == 1) {
-                romFontData = (u8 *)heapAlloc(&mainHeap, 0x120F00);
+                romFontData = (OSFontHeader *) heapAlloc(&mainHeap, 0x120F00);
             } else {
-                romFontData = (u8 *)heapAlloc(&mainHeap, 0x20120);
+                romFontData = (OSFontHeader *) heapAlloc(&mainHeap, 0x20120);
             }
             if (romFontData != NULL) {
                 if (OSInitFont(romFontData) == 0) {
@@ -4444,7 +4425,7 @@ void textRomSetup(u8 *arg0, s32 arg1) {
         PSMTXIdentity((f32 (*)[4]) &sp10);
         GXLoadTexMtxImm((f32 (*)[4]) &sp10, 0x1E, 1);
         GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
-        GXInitTexObj((GXTexObj *) &sp40, arg0, *(u16 *)(romFontData + 0x10), *(u16 *)(romFontData + 0x12), *(u16 *)(romFontData + 0x18), 0, 0, 0);
+        GXInitTexObj((GXTexObj *) &sp40, arg0, romFontData->cellWidth, romFontData->cellHeight, romFontData->sheetFormat, 0, 0, 0);
         GXInitTexObjLOD((GXTexObj *) &sp40, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
         GXLoadTexObj((GXTexObj *) &sp40, 0);
         GXSetNumTevStages(1);
@@ -4469,7 +4450,7 @@ void textRomSetTexture(u32 arg0, s32 arg1) {
             PSMTXIdentity((f32 (*)[4]) &sp10);
             GXLoadTexMtxImm((f32 (*)[4]) &sp10, 0x1E, 1);
             GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
-            GXInitTexObj((GXTexObj *) &sp40, (void *) arg0, *(u16 *)(romFontData + 0x1E), *(u16 *)(romFontData + 0x20), *(u16 *)(romFontData + 0x18), 0, 0, 0);
+            GXInitTexObj((GXTexObj *) &sp40, (void *) arg0, romFontData->sheetWidth, romFontData->sheetHeight, romFontData->sheetFormat, 0, 0, 0);
             GXInitTexObjLOD((GXTexObj *) &sp40, 5, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
             GXLoadTexObj((GXTexObj *) &sp40, 0);
             GXSetNumTevStages(1);
@@ -4490,7 +4471,7 @@ static inline Glyph *textGetGlyph(TextObj *ctx) {
 
 /* scale from the font's own cell width to the text's character width */
 static inline f32 textGetWidthRatio(TextObj *ctx) {
-    return (f32)ctx->width / (f32)*(u16 *)(romFontData + 0xC);
+    return (f32)ctx->width / (f32)romFontData->width;
 }
 
 void textDrawRomString(TextObj *ctx, u8 *s, HSD_CObj *cobj) {
@@ -4545,10 +4526,10 @@ void textDrawRomString(TextObj *ctx, u8 *s, HSD_CObj *cobj) {
                 } else {
                     f32 u, v, w, h;
                     s = OSGetFontTexture(s, &image, &x, &y, (u32 *) &width);
-                    u = 128.0f * ((f32)x / (f32)*(u16 *)(romFontData + 0x1E));
-                    v = 128.0f * ((f32)y / (f32)*(u16 *)(romFontData + 0x20));
-                    w = 128.0f * ((f32)*(u16 *)(romFontData + 0x10) / (f32)*(u16 *)(romFontData + 0x1E));
-                    h = 128.0f * ((f32)*(u16 *)(romFontData + 0x12) / (f32)*(u16 *)(romFontData + 0x20));
+                    u = 128.0f * ((f32)x / (f32)romFontData->sheetWidth);
+                    v = 128.0f * ((f32)y / (f32)romFontData->sheetHeight);
+                    w = 128.0f * ((f32)romFontData->cellWidth / (f32)romFontData->sheetWidth);
+                    h = 128.0f * ((f32)romFontData->cellHeight / (f32)romFontData->sheetHeight);
                     uv[0].x = u;
                     uv[0].y = v;
                     uv[1].x = u + w;
@@ -4620,7 +4601,7 @@ f32 textMeasureRomString(u8 *arg0, u8 arg1, u8 arg2, u32 arg3, f32 *arg4) {
     initTextCtxFont(ctx, arg1, arg2, arg3, 0);
     saved = textCur;
     textCur = ctx;
-    ratio = (f32) ctx->width / (f32) *(u16 *)(romFontData + 0xC);
+    ratio = (f32) ctx->width / (f32) romFontData->width;
     while (*arg0 != 0 && more != 0) {
         if (maxW < ctx->x) {
             maxW = ctx->x;

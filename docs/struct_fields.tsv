@@ -52,6 +52,12 @@ dbgOptions	62	escapeTime		DbgOptions: the debug menus copy their items to and fr
 dbgOptions	64	escapeAuto		DbgOptions: the debug menus copy their items to and from it
 dbgOptions	66	escapeCancel		DbgOptions: the debug menus copy their items to and from it
 dbgOptions	68	hyperCancel		DbgOptions: the debug menus copy their items to and from it
+debugCam	4	mode		DebugCam: viewCamCreate fills it, viewCamApply moves the camera with it; 1: orbit, 2: track, 3: dolly, 4: zoom, 5: roll, 6: reset
+debugCam	8	eye		DebugCam: viewCamCreate fills it, viewCamApply moves the camera with it
+debugCam	14	interest		DebugCam: viewCamCreate fills it, viewCamApply moves the camera with it
+debugCam	20	speed		DebugCam: viewCamCreate fills it, viewCamApply moves the camera with it; part of the way the camera moves in a frame
+debugCam	24	fov		DebugCam: viewCamCreate fills it, viewCamApply moves the camera with it
+debugCam	28	roll		DebugCam: viewCamCreate fills it, viewCamApply moves the camera with it
 fileMenu	0	names		FileMenu: file browser of the effect viewer, control EFFECT_VIEW; of the open directories
 fileMenu	240	depth		FileMenu: file browser of the effect viewer, control EFFECT_VIEW
 fileMenu	244	cursor		FileMenu: file browser of the effect viewer, control EFFECT_VIEW
@@ -160,6 +166,11 @@ fxTrailArgs	28	taper		FxTrailArgs: arguments of the script commands fxStartTrail
 fxTrailArgs	2C	delay		FxTrailArgs: arguments of the script commands fxStartTrail and fxStartTrailPart
 fxTrailArgs	30	life		FxTrailArgs: arguments of the script commands fxStartTrail and fxStartTrailPart
 fxTrailArgs	34	fadeTime		FxTrailArgs: arguments of the script commands fxStartTrail and fxStartTrailPart
+fxViewCam	8	pitch		FxViewCam: free camera of the effect viewer
+fxViewCam	C	yaw		FxViewCam: free camera of the effect viewer
+fxViewCam	10	dist		FxViewCam: free camera of the effect viewer
+fxViewCam	14	eye		FxViewCam: free camera of the effect viewer
+fxViewCam	20	interest		FxViewCam: free camera of the effect viewer
 gameMenu	0	menu		named after the texts the menu prints
 gameMenu	1C	step		named after the texts the menu prints
 gameMenu	20	result		named after the texts the menu prints
@@ -1617,6 +1628,29 @@ options	3E	chrFlags	chrFlags0/unk3E	gameApplyOptions copies it to the players' c
 options	48	rumble	rumble0/unk48	per controller: nonzero lets it rumble
 options	54	cheats	debugFlags/unk54	switches of the option menu's cheat page
 options	58	nextUnlock	unk58	number of the next You've unlocked message
+osFontHeader	0	fontType		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	2	firstChar		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	4	lastChar		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	6	invalChar		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	8	ascent		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	A	descent		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	C	width		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	E	leading		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	10	cellWidth		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	12	cellHeight		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	14	sheetSize		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	18	sheetFormat		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	1A	sheetColumn		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	1C	sheetRow		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	1E	sheetWidth		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	20	sheetHeight		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	22	widthTable		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	24	sheetImage		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	28	sheetFullSize		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	2C	c0		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	2D	c1		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	2E	c2		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
+osFontHeader	2F	c3		OSFontHeader: names of the public SDK header, offsets as OSFont.c uses them
 pack	0	flags	f0	cleared by the table setup
 pack	4	archive	f4	header of the pack file, freed with the pack
 pack	8	name		the last 127 characters of its path
@@ -1712,14 +1746,69 @@ pool	0	free		poolCreate fills it; taskCreateFromPool takes from it
 pool	4	first		poolCreate fills it; taskCreateFromPool takes from it
 pool	8	count		poolCreate fills it; taskCreateFromPool takes from it
 pool	C	size		poolCreate fills it; taskCreateFromPool takes from it
+prim	0	next		Prim: head of every primitive, primAlloc sets it and primGXProc reads it
+prim	4	flags		Prim: head of every primitive, primAlloc sets it and primGXProc reads it
+prim	6	type		Prim: head of every primitive, primAlloc sets it and primGXProc reads it; PRIM_, 0: not drawn
+prim	7	texFlags		Prim: head of every primitive, primAlloc sets it and primGXProc reads it
+primCircle	0	next		PrimCircle: primAddCircle and primDrawCircle
+primCircle	4	flags		PrimCircle: primAddCircle and primDrawCircle
+primCircle	6	type		PrimCircle: primAddCircle and primDrawCircle
+primCircle	7	lineWidth		PrimCircle: primAddCircle and primDrawCircle
+primCircle	8	pos		PrimCircle: primAddCircle and primDrawCircle
+primCircle	14	color		PrimCircle: primAddCircle and primDrawCircle
+primCircle	18	radius		PrimCircle: primAddCircle and primDrawCircle
+primCircle	1C	count		PrimCircle: primAddCircle and primDrawCircle; corners
+primDisc	0	next		PrimDisc: primAddDisc and primDrawDisc
+primDisc	4	flags		PrimDisc: primAddDisc and primDrawDisc
+primDisc	6	type		PrimDisc: primAddDisc and primDrawDisc
+primDisc	7	texFlags		PrimDisc: primAddDisc and primDrawDisc
+primDisc	8	pos		PrimDisc: primAddDisc and primDrawDisc
+primDisc	14	colors		PrimDisc: primAddDisc and primDrawDisc; the centre's first
+primDisc	18	uv		PrimDisc: primAddDisc and primDrawDisc
+primDisc	1C	radius		PrimDisc: primAddDisc and primDrawDisc
+primDisc	20	angle		PrimDisc: primAddDisc and primDrawDisc; of the first corner, degrees
 primDisc	24	count	b24	number of rim vertices, argument of primAddDisc
 primDisc	26	tex	h26	argument of primAddDisc
-primLine	7	lineWidth	unk7	fifth argument of primAddLine
-primLine	8	verts	v8	positions
-primLine	C	colors	vC	one colour for each vertex
+primDisc	28	image		PrimDisc: primAddDisc and primDrawDisc
+primLine	0	next		PrimLine: primAddLine stores its arguments, primGXProc draws them
+primLine	4	flags		PrimLine: primAddLine stores its arguments, primGXProc draws them
+primLine	6	type		PrimLine: primAddLine stores its arguments, primGXProc draws them
+primLine	7	lineWidth		PrimLine: primAddLine stores its arguments, primGXProc draws them
+primLine	8	start		PrimLine: primAddLine stores its arguments, primGXProc draws them
+primLine	14	end		PrimLine: primAddLine stores its arguments, primGXProc draws them
+primLine	20	color0		PrimLine: primAddLine stores its arguments, primGXProc draws them
+primLine	24	color1		PrimLine: primAddLine stores its arguments, primGXProc draws them
+primLineStrip	0	next		PrimLineStrip: primAddLineStrip and primDrawLineStrip
+primLineStrip	4	flags		PrimLineStrip: primAddLineStrip and primDrawLineStrip
+primLineStrip	6	type		PrimLineStrip: primAddLineStrip and primDrawLineStrip
+primLineStrip	7	lineWidth	unk7	fifth argument of primAddLine
+primLineStrip	8	verts	v8	positions
+primLineStrip	C	colors	vC	one colour for each vertex
+primLineStrip	10	count		PrimLineStrip: primAddLineStrip and primDrawLineStrip
+primMesh	0	next		PrimMesh: primAddTriStrip, primAddTriFan and their drawing functions
+primMesh	4	flags		PrimMesh: primAddTriStrip, primAddTriFan and their drawing functions
+primMesh	6	type		PrimMesh: primAddTriStrip, primAddTriFan and their drawing functions
+primMesh	7	texFlags		PrimMesh: primAddTriStrip, primAddTriFan and their drawing functions
+primMesh	8	pos		PrimMesh: primAddTriStrip, primAddTriFan and their drawing functions
+primMesh	C	colors		PrimMesh: primAddTriStrip, primAddTriFan and their drawing functions
+primMesh	10	uv		PrimMesh: primAddTriStrip, primAddTriFan and their drawing functions
+primMesh	14	count		PrimMesh: primAddTriStrip, primAddTriFan and their drawing functions
 primMesh	16	tex	h16	argument of primAddTriStrip and primAddTriFan
-primMesh	18	texFlags	w18	argument of primAddTriStrip and primAddTriFan
+primMesh	18	image	w18	argument of primAddTriStrip and primAddTriFan
+primMesh	1C	rot		PrimMesh: primAddTriStrip, primAddTriFan and their drawing functions
+primMesh	20	trans		PrimMesh: primAddTriStrip, primAddTriFan and their drawing functions
+primSprite	0	next		PrimSprite: primAddSprite and primDrawSprite
+primSprite	4	flags		PrimSprite: primAddSprite and primDrawSprite
+primSprite	6	type		PrimSprite: primAddSprite and primDrawSprite
+primSprite	7	texFlags		PrimSprite: primAddSprite and primDrawSprite
+primSprite	8	pos		PrimSprite: primAddSprite and primDrawSprite
+primSprite	14	size		PrimSprite: primAddSprite and primDrawSprite
+primSprite	1C	color		PrimSprite: primAddSprite and primDrawSprite
+primSprite	20	uv		PrimSprite: primAddSprite and primDrawSprite
+primSprite	24	kind		PrimSprite: primAddSprite and primDrawSprite; 1: centred, 0xE: axis of angle, 0x10: has uv, 0xE0: axes that do not face the camera
 primSprite	26	tex	h26	fifth argument of primAddSprite
+primSprite	28	image		PrimSprite: primAddSprite and primDrawSprite; 0xGGIIPP: group, image and palette of the texture file
+primSprite	2C	angle		PrimSprite: primAddSprite and primDrawSprite; degrees
 rankEntry	0	name		RankEntry: filled by rankingInsert
 rankEntry	C	time		RankEntry: filled by rankingInsert
 rankEntry	10	winStreak		RankEntry: filled by rankingInsert
@@ -2042,6 +2131,27 @@ txg	4	entries		start of a .txg file, txgRelocate turns the offsets into pointers
 txgViewer	0	txg		TxgViewer: textures in the effect viewer, fxViewTxgCreate
 txgViewer	4	gobj		TxgViewer: textures in the effect viewer, fxViewTxgCreate
 txgViewer	8	control		TxgViewer: textures in the effect viewer, fxViewTxgCreate
+viewMenu	0	menus		ViewMenu: the menus of the model viewer print or adjust it; model, motion, texture, texture file
+viewMenu	AC	target		ViewMenu: the menus of the model viewer print or adjust it; the selected joint: drawn, and the camera can follow it
+viewMenu	B0	jobj		ViewMenu: the menus of the model viewer print or adjust it
+viewMenu	B4	tobj		ViewMenu: the menus of the model viewer print or adjust it; the selected texture of the model
+viewMenu	B8	textures		ViewMenu: the menus of the model viewer print or adjust it; the selected texture file
+viewMenu	BC	page		ViewMenu: the menus of the model viewer print or adjust it; 0: closed, 1 to 4: menus[page - 1], 5: move the model
+viewMenu	BE	modelNo		ViewMenu: the menus of the model viewer print or adjust it
+viewMenu	C0	bone		ViewMenu: the menus of the model viewer print or adjust it
+viewMenu	C2	axis		ViewMenu: the menus of the model viewer print or adjust it; 0: position, 1: scale, 2: rotation, 3: quaternion
+viewMenu	C4	lockCam		ViewMenu: the menus of the model viewer print or adjust it
+viewMenu	C6	motionNo		ViewMenu: the menus of the model viewer print or adjust it
+viewMenu	C8	loop		ViewMenu: the menus of the model viewer print or adjust it
+viewMenu	CA	reverse		ViewMenu: the menus of the model viewer print or adjust it
+viewMenu	CC	move		ViewMenu: the menus of the model viewer print or adjust it
+viewMenu	CE	debug		ViewMenu: the menus of the model viewer print or adjust it
+viewMenu	D0	speed		ViewMenu: the menus of the model viewer print or adjust it; percent
+viewMenu	D2	textureNo		ViewMenu: the menus of the model viewer print or adjust it
+viewMenu	EA	txgNo		ViewMenu: the menus of the model viewer print or adjust it
+viewMenu	EC	group		ViewMenu: the menus of the model viewer print or adjust it
+viewMenu	EE	image		ViewMenu: the menus of the model viewer print or adjust it
+viewMenu	F0	palette		ViewMenu: the menus of the model viewer print or adjust it
 viewerMenu	B0	jobj	fB0	the joint shown at the last frame, 0 for none
 viewerMenu	BE	modelNo	fBE	printed as MODEL
 viewerMenu	C0	bone	fC0	index into the model's joints, -1 for the whole model

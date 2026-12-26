@@ -1063,8 +1063,8 @@ address	symbol	old_symbol	evidence
 0x80093650	viewPartSet	fn_80093650	sets the rotation, position or scale of a model part by number; not called (GUESS)
 0x80093714	viewMenuModel	fn_80093714	model viewer menu: lock, translation, scale, rotation and matrices of a model's joints
 0x80094694	jobjSetupDirtyMtx	fn_80094694	the code of HSD_JObjSetupMatrix from jobj.h: updates a joint's matrix when it is dirty
-0x80094704	viewCountPObj	fn_80094704	counts the POBJs of a visible joint
-0x80094780	viewFindPObj	fn_80094780	the same count, and keeps the POBJ with the wanted number
+0x80094704	viewCountTObj	fn_80094704	counts the textures (TOBJs) of a visible joint
+0x80094780	viewFindTObj	fn_80094780	the same count, and keeps the texture with the wanted number
 0x80094810	viewMenuFree	fn_80094810	frees the menu's user data
 0x8009483C	viewMenuUpdate	fn_8009483C	runs the menu and prints position and angle of the model
 0x80094B6C	viewMenuCreate	fn_80094B6C	creates the menu with the pages of the viewer's mode

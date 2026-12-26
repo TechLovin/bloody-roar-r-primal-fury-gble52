@@ -5,16 +5,16 @@
 #include "sysdolphin/baselib/cobj.h"
 #include "sysdolphin/baselib/gobj.h"
 
-/* Same layout as the debug camera in game/ochi_put.c. */
+/* User data of the free camera in the model viewer and the versus test. */
 typedef struct DebugCam {
-    s32 unk0;
-    s16 mode;
-    Vec eye;
-    Vec interest;
-    f32 speed;
-    f32 fov;
-    f32 roll;
-} DebugCam;
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s16 mode; /* 1: orbit, 2: track, 3: dolly, 4: zoom, 5: roll, 6: reset */
+    /* 0x08 */ Vec eye;
+    /* 0x14 */ Vec interest;
+    /* 0x20 */ f32 speed; /* part of the way the camera moves in a frame */
+    /* 0x24 */ f32 fov;
+    /* 0x28 */ f32 roll;
+} DebugCam; /* size: 0x2C */
 
 void versusTestInit(void);
 void versusTestExit(void);

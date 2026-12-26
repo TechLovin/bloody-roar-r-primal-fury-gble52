@@ -572,14 +572,14 @@ static HSD_CObjPerspectiveDesc fxViewCamDesc = {
 void fxViewCamCreate(void) {
     f32 v[3];
     HSD_GObj *o;
-    DebugCam *cam;
+    FxViewCam *cam;
     HSD_CObj *r;
     o = GObj_Create(0xC, 0xB, 0);
     r = HSD_CObjLoadDesc((HSD_CObjDesc *) &fxViewCamDesc);
     gobjSetObj(o, gobjKindCObj, r);
     GObj_SetupGXLinkMax(o, fxViewCamGXProc, 0);
-    cam = (DebugCam *)heapAlloc(&mainHeap, sizeof(DebugCam));
-    memset(cam, 0, sizeof(DebugCam));
+    cam = (FxViewCam *)heapAlloc(&mainHeap, sizeof(FxViewCam));
+    memset(cam, 0, sizeof(FxViewCam));
     GObj_InitUserData(o, 4, fxViewCamFree, cam);
     fxViewAddControl(1, "CAMERA", o, fxViewCamUpdate, 0);
     o->gxlink_prios = 0x40107C00;
@@ -609,7 +609,7 @@ void fxViewCamUpdate(HSD_GObj *gobj) {
     f32 pad[5];
     f32 speed;
     HSD_CObj *cobj = gobj->hsd_obj;
-    DebugCam *cam = HSD_GObjGetUserData(gobj);
+    FxViewCam *cam = HSD_GObjGetUserData(gobj);
     speed = 1.0f;
     if (PAD0.held & 0x100) {
         speed = -1.0f;

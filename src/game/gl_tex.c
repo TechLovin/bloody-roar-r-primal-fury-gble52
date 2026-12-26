@@ -49,15 +49,15 @@ s32 texGetSize(u32 fmt, s32 w, s32 h) {
     return size;
 }
 
-void texPrintInfo(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
-    s32 size = texGetSize(table->image[no]->fmt, table->image[no]->width, table->image[no]->height);
+void texPrintInfo(Txg *table, s32 no, s32 img, s32 pal, s32 arg4) {
+    s32 size = texGetSize(table->entries[no]->type, table->entries[no]->width, table->entries[no]->height);
 
-    dbgPrintf("tex %x numTexGroup %d\n", table, table->num);
-    dbgPrintf("GroupNo %3d %x\n", no, table->image[no]);
-    dbgPrintf("Size    %3dKB(%d)\n", (size * table->image[no]->num + 1) / 1024, size * table->image[no]->num);
-    dbgPrintf("num     %3d\n", table->image[no]->num);
+    dbgPrintf("tex %x numTexGroup %d\n", table, table->count);
+    dbgPrintf("GroupNo %3d %x\n", no, table->entries[no]);
+    dbgPrintf("Size    %3dKB(%d)\n", (size * table->entries[no]->count + 1) / 1024, size * table->entries[no]->count);
+    dbgPrintf("num     %3d\n", table->entries[no]->count);
     dbgPrintf("fmt     ");
-    switch (table->image[no]->fmt) {
+    switch (table->entries[no]->type) {
     case 8:
         dbgPrintf("GX_TF_C4    \n");
         break;
@@ -92,11 +92,11 @@ void texPrintInfo(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
         dbgPrintf("GX_TF_CMPR  \n");
         break;
     default:
-        dbgPrintf("%x\n", table->image[no]->fmt);
+        dbgPrintf("%x\n", table->entries[no]->type);
         break;
     }
     dbgPrintf("tlutfmt ");
-    switch (table->image[no]->tlut_fmt) {
+    switch (table->entries[no]->tlutFormat) {
     case 0:
         dbgPrintf("GX_TL_IA8   \n");
         break;
@@ -107,22 +107,22 @@ void texPrintInfo(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
         dbgPrintf("GX_TL_RGB5A3\n");
         break;
     default:
-        dbgPrintf("%x\n", table->image[no]->tlut_fmt);
+        dbgPrintf("%x\n", table->entries[no]->tlutFormat);
         break;
     }
-    dbgPrintf("width   %3d\nheight  %3d\npalnum  %3d\npalflag %08x\n", table->image[no]->width,
-                table->image[no]->height, table->image[no]->palnum, table->image[no]->palflag);
-    dbgPrintf("TexNo   %3d %x\n", img, table->image[no]->data[img]);
+    dbgPrintf("width   %3d\nheight  %3d\npalnum  %3d\npalflag %08x\n", table->entries[no]->width,
+                table->entries[no]->height, table->entries[no]->paletteCount, table->entries[no]->flags);
+    dbgPrintf("TexNo   %3d %x\n", img, table->entries[no]->data[img]);
     dbgPrintf("TexSize %3dKB(%d)\n", (size + 1) / 1024, size);
-    dbgPrintf("TlutNo  %3d %x\n", pal, table->image[no]->data[table->image[no]->num + pal]);
+    dbgPrintf("TlutNo  %3d %x\n", pal, table->entries[no]->data[table->entries[no]->count + pal]);
 }
 
-void texDrawPreview(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
+void texDrawPreview(Txg *table, s32 no, s32 img, s32 pal, s32 arg4) {
     f32 vmtx[3][4];
     char tlut[12];
     char tex[0x20];
     f32 tmtx[3][4];
-    GlTexImage *image = table->image[no];
+    TxgEntry *image = table->entries[no];
     void **palette;
 
     tex_vtx[1][0] = 0.1 * (f32)image->width / 4.0;
@@ -160,13 +160,13 @@ void texDrawPreview(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     PSMTXIdentity(tmtx);
     GXLoadTexMtxImm(tmtx, 0x1E, 1);
     GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
-    switch (image->fmt) {
+    switch (image->type) {
     case 8:
     case 9:
-        palette = &image->data[image->num];
-        GXInitTlutObj((GXTlutObj *) tlut, palette[pal], image->tlut_fmt, image->fmt == 8 ? 0x10 : 0x100);
+        palette = (void **) &image->data[image->count];
+        GXInitTlutObj((GXTlutObj *) tlut, palette[pal], image->tlutFormat, image->type == 8 ? 0x10 : 0x100);
         GXLoadTlut((GXTlutObj *) tlut, 0);
-        GXInitTexObjCI((GXTexObj *) tex, image->data[img], image->width, image->height, image->fmt, 0, 0, 0, 0);
+        GXInitTexObjCI((GXTexObj *) tex, (void *) image->data[img], image->width, image->height, image->type, 0, 0, 0, 0);
         break;
     case 0:
     case 1:
@@ -176,7 +176,7 @@ void texDrawPreview(GlTexTable *table, s32 no, s32 img, s32 pal, s32 arg4) {
     case 5:
     case 6:
     case 14:
-        GXInitTexObj((GXTexObj *) tex, image->data[img], image->width, image->height, image->fmt, 0, 0, 0);
+        GXInitTexObj((GXTexObj *) tex, (void *) image->data[img], image->width, image->height, image->type, 0, 0, 0);
         break;
     default:
         __assert("gl_tex.c", 0x14A, "0");

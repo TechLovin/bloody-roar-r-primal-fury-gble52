@@ -19,6 +19,7 @@ dbgMenu	DbgMenu	include/auto/text_8000A300.h	0
 dbgOptions	DbgOptions	include/auto/text_8000A300.h	0
 dbgText	DbgText	src/auto/text_800086DC.c	0
 dbgTextEntry	DbgTextEntry	src/auto/text_800086DC.c	0
+debugCam	DebugCam	include/auto/text_8008B190.h	0
 faceEdit	PoseEditor	src/auto/text_80096D34.c	0
 fade	Fade	include/auto/text_800B083C.h	0
 fightCam	FightCam	include/auto/text_80042844.h	0
@@ -54,6 +55,7 @@ fxTrailMultiDef	EffPartsDef	src/auto/text_800D8B2C.c	0
 fxTrailMultiItem	FxTrailMultiItem	include/auto/text_800DB7BC.h	0
 fxTrailParticle	FxTrailParticle	include/auto/text_800DB7BC.h	0
 fxTrailPoints	FxTrailClawItem	include/auto/text_800DB7BC.h	0
+fxViewCam	FxViewCam	include/auto/text_800C5380.h	0
 gameMenu	GameMenu	src/auto/text_8004A6F8.c	0
 gameWork	GSt	include/auto/text_80022F58.h	0
 heap	Heap	include/auto/text_80007778.h	0
@@ -68,7 +70,7 @@ hudLifeGauge	HudGauge	include/auto/text_8002BAB4.h	0
 hudLog	HudLog	include/auto/text_8002BAB4.h	0
 hudView	Hud	include/auto/text_8002BAB4.h	0
 jointPose	JointPose	include/auto/text_800B3848.h	0
-jointViewer	JointViewer	src/auto/text_800C5380.c	0
+jointViewer	JointViewer	include/auto/text_800C5380.h	0
 keyRec	KeyRec	include/auto/text_800B083C.h	0
 listNode	ListNode	include/auto/text_80007778.h	0
 mcSaveSector	McSaveSector	src/game/mc_main.c	0
@@ -93,6 +95,7 @@ obj2d	Obj2d	include/auto/text_80089318.h	0
 opponent	Opponent	include/auto/text_80022F58.h	0
 optionMenu	OptionMenu	include/auto/text_8005C244.h	0
 options	Options	include/auto/text_8000A300.h	0
+osFontHeader	OSFontHeader	include/dolphin/os/OSFont.h	0
 pack	Pack	src/auto/text_8000DDBC.c	0
 packEntry	PackEntry	src/auto/text_8000DDBC.c	0
 packHeader	PackHeader	src/auto/text_8000DDBC.c	0
@@ -105,10 +108,13 @@ particleViewer	ParticleViewer	include/auto/text_800C5380.h	0
 pauseMenu	PauseMenu	src/auto/text_8004A6F8.c	0
 player	Player	include/auto/text_80022F58.h	0
 pool	Pool	include/auto/text_80007778.h	0
-primDisc	EffNode	src/game/d_put.c	0
-primLine	Obj800AB8D0	src/game/d_put.c	0
-primMesh	EffMesh	src/game/d_put.c	0
-primSprite	EffSprite	include/game/d_put.h	0
+prim	Prim	include/game/d_put.h	0
+primCircle	PrimCircle	include/game/d_put.h	0
+primDisc	PrimDisc	include/game/d_put.h	0
+primLine	PrimLine	include/game/d_put.h	0
+primLineStrip	PrimLineStrip	include/game/d_put.h	0
+primMesh	PrimMesh	include/game/d_put.h	0
+primSprite	PrimSprite	include/game/d_put.h	0
 rankEntry	RankEntry	include/auto/text_80021D60.h	0
 rankView	RankView	include/auto/text_8006BDA8.h	0
 replayCtrl	ReplayCtrl	src/auto/text_8003DD68.c	0
@@ -144,5 +150,6 @@ tlutTex	TxgEntry	include/auto/text_80017E34.h	0
 trainingMenu	TrainingMenu	src/auto/text_8004A6F8.c	0
 txg	Txg	include/auto/text_80017E34.h	0
 txgViewer	TxgViewer	include/auto/text_800C5380.h	0
+viewMenu	ViewMenu	include/game/ochi_put.h	0
 viewModel	ViewModel	src/game/ochi_put.c	0
 viewerMenu	Obj94B6C	src/game/ochi_put.c	0

@@ -2021,17 +2021,17 @@ s32 testBoneMenuTask(F9AA78 *m, u32 arg1) {
     return 0;
 }
 
-static s32 testCardBannerVtx[4][6] = {
-    { 9, 1, 0, 1, 0, 0 },
-    { 0xB, 1, 1, 5, 0, 0 },
-    { 0xD, 1, 1, 0, 0x07000000, 0 },
-    { 0xFF, 2, 0, 4, 0, 0 },
+static HSD_VtxDescList testCardBannerVtx[4] = {
+    { 9, 1, 0, 1, 0, 0, NULL },
+    { 0xB, 1, 1, 5, 0, 0, NULL },
+    { 0xD, 1, 1, 0, 7, 0, NULL },
+    { 0xFF, 2, 0, 4, 0, 0, NULL },
 };
-static s32 testCardIconVtx[4][6] = {
-    { 9, 1, 0, 1, 0, 0 },
-    { 0xB, 1, 1, 5, 0, 0 },
-    { 0xD, 1, 1, 0, 0x07000000, 0 },
-    { 0xFF, 2, 0, 4, 0, 0 },
+static HSD_VtxDescList testCardIconVtx[4] = {
+    { 9, 1, 0, 1, 0, 0, NULL },
+    { 0xB, 1, 1, 5, 0, 0, NULL },
+    { 0xD, 1, 1, 0, 7, 0, NULL },
+    { 0xFF, 2, 0, 4, 0, 0, NULL },
 };
 
 s32 testCardDrawBanner(s32 arg0, s32 arg1, s32 arg2, u8 *arg3) {
@@ -2048,7 +2048,7 @@ s32 testCardDrawBanner(s32 arg0, s32 arg1, s32 arg2, u8 *arg3) {
     if (!(arg3[0x2E] & 3)) {
         return 1;
     }
-    drawSetVtxDesc(testCardBannerVtx[0]);
+    drawSetVtxDesc(testCardBannerVtx);
     PSMTXIdentity((f32 (*)[4]) sp4C);
     GXSetNumTexGens(1);
     GXLoadTexMtxImm((f32 (*)[4]) sp4C, 0x1E, 1);
@@ -2122,7 +2122,7 @@ s32 testCardDrawIcon(s32 arg0, s32 arg1, s32 arg2, s32 arg3, CardStat98 *stat) {
     if (arg2 >= n) {
         return 1;
     }
-    drawSetVtxDesc(testCardIconVtx[0]);
+    drawSetVtxDesc(testCardIconVtx);
     PSMTXIdentity((f32 (*)[4]) sp50);
     GXSetNumTexGens(1);
     GXLoadTexMtxImm((f32 (*)[4]) sp50, 0x1E, 1);

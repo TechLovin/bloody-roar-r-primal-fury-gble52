@@ -35,14 +35,14 @@ typedef struct FileMenu {
 } FileMenu; /* size: 0x2D0 */
 
 /* free camera: angles in degrees */
-typedef struct DebugCam {
+typedef struct FxViewCam {
     /* 0x00 */ u8 pad0[8];
     /* 0x08 */ f32 pitch;
     /* 0x0C */ f32 yaw;
     /* 0x10 */ f32 dist;
     /* 0x14 */ Vec eye;
     /* 0x20 */ Vec interest;
-} DebugCam; /* size: 0x2C */
+} FxViewCam; /* size: 0x2C */
 
 typedef struct JointViewer {
     /* 0x00 */ Model *model;

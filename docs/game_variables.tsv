@@ -943,9 +943,9 @@ address	symbol	old_symbol	evidence
 0x801FF640	sndGroupCount	lbl_801FF640	raised by sndLoadGroup, lowered by sndPopGroup calls
 0x801FF648	sndBankGroup	lbl_801FF648	set by sndBankGetName; group number sndLoadGroup gets
 0x801FF680	viewPad	lbl_801FF680	pad that controls the viewer
-0x801FF684	viewPObjCount	lbl_801FF684	counter of viewCountPObj and viewFindPObj
-0x801FF688	viewPObjWanted	lbl_801FF688	number viewFindPObj looks for
-0x801FF68C	viewPObjFound	lbl_801FF68C	result of viewFindPObj
+0x801FF684	viewTObjCount	lbl_801FF684	counter of viewCountTObj and viewFindTObj
+0x801FF688	viewTObjWanted	lbl_801FF688	number viewFindTObj looks for
+0x801FF68C	viewTObjFound	lbl_801FF68C	result of viewFindTObj
 0x801FF690	mtNext	lbl_801FF690	next word of mtState
 0x801FF698	testFrameCount	lbl_801FF698	frame counter of the test modes
 0x801FF69C	testCamCount	lbl_801FF69C	number of test cameras, from testCamAddCount
