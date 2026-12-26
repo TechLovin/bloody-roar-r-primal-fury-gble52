@@ -63,8 +63,8 @@ typedef struct FightCam {
 } FightCam;
 
 s32 fightCamInit(FightCam *cam, s32 unused1);
-void fn_80042910(); /* no parameter list: callers pass different arguments */
-void fightCamFindTargets(); /* no parameter list: callers pass different arguments */
+void fn_80042910(s32 unused);
+void fightCamFindTargets(FightCam *cam, s32 unused1);
 void fightCamOrbit(FightCam *cam, f32 farg0, f32 farg1);
 void fightCamDolly(FightCam *cam, f32 farg0, f32 farg1);
 void fightCamPan(FightCam *cam, f32 x, f32 y);
@@ -80,7 +80,7 @@ void fightCamPrint(FightCam *cam, s32 unused1);
 void fightCamShake(s32 arg0, s32 arg1);
 void fightCamGetTargetMtx(f32 *out, Chr *a, s32 ia, s32 ib, s32 flag);
 HSD_CObj *mirrorCamInit(void);
-HSD_CObj *camGetCObj(); /* no parameter list: callers pass an argument it ignores */
+HSD_CObj *camGetCObj(s32 unused);
 s32 camGetAngleY(s32 unused);
 f32 stageGetFighterDepth(); /* no parameter list: callers pass different arguments */
 

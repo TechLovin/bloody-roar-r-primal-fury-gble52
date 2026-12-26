@@ -25,7 +25,7 @@ s32 wallPush(Chr *arg, f32 *v);
 s32 wallPushRingOut(Chr *arg);
 void wallUpdate(Chr *a_, s32 arg1);
 void chrPrintHit(Chr *arg0, s32 unused);
-void chrDrawCollision(); /* no parameter list: callers pass different arguments */
+void chrDrawCollision(Chr *arg0, s32 unused1);
 void lifeInit(Chr *arg0, s32 unused1);
 s32 gaugeIsReady(Chr *arg0, s32 unused1);
 s32 gaugeExists(Chr *arg0);

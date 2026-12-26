@@ -180,12 +180,14 @@ s32 fileLoadOSAlloc(s32 arg0) {
 }
 
 s32 fileLoadAudioAlloc(s32 arg0) {
+    s32 size;
     s32 buf;
 
-    if (F_GetLength(arg0) == 0) {
+    size = F_GetLength(arg0);
+    if (size == 0) {
         return 0;
     }
-    buf = (s32) HSD_AudioMalloc();
+    buf = (s32) HSD_AudioMalloc(size);
     if (buf == 0) {
         return 0;
     }

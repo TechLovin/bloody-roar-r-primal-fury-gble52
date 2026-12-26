@@ -450,8 +450,8 @@ void drawInit(u16 arg0, s32 arg1) {
     {
         s32 *q = taskCreate(0x13, fadeTask, 0x50);
         *q = 0;
+        taskRun(q);
     }
-    taskRun();
     if (arg1 & 0x30) {
         if (arg1 & 0x10) {
             romFontLoad(0);

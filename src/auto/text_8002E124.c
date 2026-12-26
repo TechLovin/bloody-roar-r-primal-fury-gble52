@@ -310,8 +310,7 @@ s32 nameEntryUpdate(NameEntry *entry, s32 arg1) {
     return r;
 }
 
-s32 nameEntryDrawHelp(void) {
-    s32 pad[2];
+s32 nameEntryDrawHelp(s32 unused0, s32 unused1) {
     textPutPos(0x60, 0x1AE);
     textPutSizeDepth(0x10, 0x10, 0);
     textPutColor(-0x7F01);
@@ -686,14 +685,16 @@ s32 nameEntryShowLetter(NameEntry *entry, s32 arg1) {
 }
 
 s32 nameEntryFinish(NameEntry *entry) {
-    s32 pad[2];
     Obj2d *t;
-    t = entry->cursors[0]; t->destColor = -0xE0; t->colorTime = 0x12; t->animFlags |= 4;
-    t = entry->cursors[1]; t->destColor = -0xE0; t->colorTime = 0x12; t->animFlags |= 4;
-    t = entry->cursors[2]; t->destColor = -0xE0; t->colorTime = 0x12; t->animFlags |= 4;
+    int i;
+    for (i = 0; i < 3; i++) {
+        t = entry->cursors[i];
+        t->destColor = -0xE0;
+        t->colorTime = 0x12;
+        t->animFlags |= 4;
+    }
     if (fn_8003E2E0(entry->name) != 0) {
         const s32 *ip = nameSpecial;
-        int i;
         for (i = 0; i < 3; i++) {
             Obj2d *t2 = entry->letters[i];
             t2->texId = nameGlyphs[*ip].texId;

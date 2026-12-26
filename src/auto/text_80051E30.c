@@ -1580,8 +1580,7 @@ static HSD_LObjDesc selectAmbientLight = {
     NULL, &selectLight6, 0x4, 0, { 95, 20, 95, 0 }, NULL, NULL, NULL,
 };
 
-void selectLightCreate(void *arg0) {
-    s32 pad[2];
+void selectLightCreate(void *arg0, s32 unused1, s32 unused2) {
     HSD_GObj *h2;
     HSD_GObj *h;
     s32 i;

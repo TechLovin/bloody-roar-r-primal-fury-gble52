@@ -107,11 +107,11 @@ s32 fn_80069380(s32 unused0, s32 unused1);
 s32 padConfigEnd(s32 unused0, s32 unused1);
 s32 padConfigShow(PadPage *arg0, s32 unused1);
 s32 padConfigHide(PadPage *o);
-s32 moviePlayerOpen(); /* no parameter list: callers pass different arguments */
+s32 moviePlayerOpen(TitleWork *arg0, s32 unused1);
 s32 moviePlayerIsUnlocked(u32 id);
 s32 moviePlayerUpdate(TitleWork *arg0, void *arg1);
 s32 cheatsShow(TitleWork *arg0, s32 arg1);
-s32 cheatsOpen(); /* no parameter list: callers pass different arguments */
+s32 cheatsOpen(TitleWork *arg0, s32 unused1);
 s32 cheatsSetColors(TitleWork *arg0, s32 arg1);
 s32 cheatsUpdate(TitleWork *arg0, void *arg1);
 

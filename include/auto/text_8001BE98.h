@@ -7,7 +7,7 @@
 
 
 
-void chrDecideAction(); /* no parameter list: callers pass different arguments */
+void chrDecideAction(Chr *arg0, s32 unused1);
 s32 chrStartAction(Chr *o);
 void chrClearMotionRate(Chr *arg0, s32 unused1);
 void chrSetMotionRate(Chr *o, s32 arg1, f32 farg0, f32 farg1);

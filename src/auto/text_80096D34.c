@@ -1280,7 +1280,7 @@ s32 testPrimTask(s32 *arg0, u32 arg1) {
     case 0xF0:
         *arg0 = 0xF1;
     case 0xF1:
-        taskDelete();
+        taskDelete(arg0);
         break;
     }
     return 0;
@@ -1370,7 +1370,7 @@ s32 testTextTask(s32 *arg0, u32 arg1) {
     case 0xF0:
         *arg0 = 0xF1;
     case 0xF1:
-        taskDelete();
+        taskDelete(arg0);
         break;
     }
     return 0;
@@ -4598,7 +4598,7 @@ s32 faceEditTask(void *arg0, u32 arg1) {
                         if (gameWork.fight->camera->mode != 0x10) {
                             sysWork.msgArgs[0] = 0;
                             sysWork.msgArgs[1] = 0x10;
-                            taskSendAll(0x400, &sysWork);
+                            taskSendAll(0x400);
                         }
                         if (!(m->flags & 1)) {
                             testCamControl(gameWork.fight->camera, 1);

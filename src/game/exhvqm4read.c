@@ -90,11 +90,10 @@ s32 hvqmReadRelease(s32 arg0) {
     return 0;
 }
 
-void hvqmReadThread(void) {
+void *hvqmReadThread(void *unused) {
     char *b = hvqmReadOSThread;
     MoviePlayer *p = hvqmWork;
     s32 sp;
-    s32 pad;
     s32 r28;
     u32 r27;
     s32 r26;
@@ -270,7 +269,7 @@ OSThread *hvqmReadStart(MoviePlayer *player, char *name, s32 blockSize, s32 bloc
     }
     player->readLoopNo = 0;
     hvqmReadStatus = 0;
-    if (OSCreateThread((OSThread *) hvqmReadOSThread, (void *(*)(void *)) hvqmReadThread, name, hvqmReadStack + sizeof(hvqmReadStack), sizeof(hvqmReadStack), 8, 1) == 0) {
+    if (OSCreateThread((OSThread *) hvqmReadOSThread, hvqmReadThread, name, hvqmReadStack + sizeof(hvqmReadStack), sizeof(hvqmReadStack), 8, 1) == 0) {
         heapFree(&mainHeap, hvqmReadBuffer);
         hvqmReadFile = 0;
         hvqmReadBlocks = 0;

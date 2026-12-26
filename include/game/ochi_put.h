@@ -46,7 +46,6 @@ void viewCamFree(void);
 void viewLightFree(void);
 void viewModelLoad(void *arg0, s32 arg1, s32 arg2);
 s32 viewMenuModel(ViewMenu *menu, u16 arg1);
-void jobjSetupDirtyMtx(HSD_JObj *o);
 void viewMenuFree(void *data);
 void viewMenuUpdate(HSD_GObj *gobj);
 void viewMenuDraw(HSD_GObj *gobj, u32 pass);

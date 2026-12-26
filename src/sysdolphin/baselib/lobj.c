@@ -381,8 +381,8 @@ static inline void setup_diffuse_lightobj(HSD_LObj *lobj) {
         lobjMaskAlpha |= lobj->id;
     }
 }
-void HSD_LObjSetupInit(u8 *cobj) {
-    MtxPtr vmtx = (MtxPtr) (cobj + 0x54);
+void HSD_LObjSetupInit(HSD_CObj *cobj) {
+    MtxPtr vmtx = cobj->view_mtx;
     int num = 0;
     HSD_SList *list;
     HSD_LObj *lobj;

@@ -341,11 +341,11 @@ void scrDebugPrint(Script *script, s32 arg1) {
     }
 }
 
-void fn_8006CB4C(void) {
+void fn_8006CB4C(Script *unused0, s32 unused1) {
 
 }
 
-void fn_8006CB50(void) {
+void fn_8006CB50(Script *unused0, s32 unused1) {
 
 }
 

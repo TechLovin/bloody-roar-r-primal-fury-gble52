@@ -345,7 +345,7 @@ void fxFree(FxOwner *obj) {
             push_free(fxHitPool, (s32 *) hit);
         }
     }
-    taskDelete();
+    taskDelete(obj);
 }
 
 typedef struct FxColor {

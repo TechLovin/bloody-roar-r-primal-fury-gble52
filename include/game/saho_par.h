@@ -12,7 +12,7 @@ void parDraw(HSD_GObj *gobj);
 void parExit(void);
 void parKillRange(u32 lo, u32 hi);
 void parKillGame(void);
-void parTaskFree(s32 unused0);
+void parTaskFree(void *data);
 void fn_800C9A68(void);
 void fn_800C9A6C(void);
 

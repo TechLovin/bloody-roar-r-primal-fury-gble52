@@ -421,13 +421,10 @@ s32 sndBankLoad(s32 arg0, s32 arg1, s32 arg2) {
     return arg1;
 }
 
-s32 sndBankUnload(void) {
-    SndGroup *p;
+/* GUESS: the counterpart of sndLoadGroup */
+static inline s32 sndUnloadGroup(void) {
     s32 r;
-    s32 pad[4];
-    if (sndBankCount <= 1) {
-        return 1;
-    }
+    SndGroup *p;
     sndGroupCount--;
     r = sndPopGroup();
     p = sndGroupList;
@@ -436,6 +433,15 @@ s32 sndBankUnload(void) {
     HSD_AudioFree((void *) p->sampleDir);
     sndGroupList = p->next;
     HSD_AudioFree(p);
+    return r;
+}
+
+s32 sndBankUnload(void) {
+    s32 r;
+    if (sndBankCount <= 1) {
+        return 1;
+    }
+    r = sndUnloadGroup();
     sndBankCount = sndBankCount - 1;
     return r;
 }

@@ -60,13 +60,13 @@ void *taskCreateFromPool(s32 list, void *func, void **pool);
 void taskInit(void);
 void taskRunAll(void);
 void taskRunLists(s32 first, s32 end);
-void taskRun(); /* no parameter list: callers pass different arguments */
+void taskRun(void *data);
 s32 taskReply(void);
-s32 taskSendAll(); /* no parameter list: callers pass different arguments */
+s32 taskSendAll(u32 msg);
 s32 taskSendAllMax(u32 msg, s32 maxReplies);
 s32 taskSend(s32 data, u32 msg);
 s32 taskSendList(s32 list, u32 msg, s32 maxReplies);
-void taskDelete(); /* no parameter list: callers pass different arguments */
+void taskDelete(void *data);
 void *taskFind(void *func);
 int taskGetCount(void);
 void taskReport(void);

@@ -16,7 +16,7 @@ typedef struct MovieReadBlock {
 
 
 void hvqmReadDone(s32 arg0);
-void hvqmReadThread(void);
+void *hvqmReadThread(void *unused);
 s32 hvqmReadGetStatus(void);
 s32 hvqmRead(); /* no parameter list: callers pass different arguments */
 s32 hvqmReadStop(OSThread *thread);

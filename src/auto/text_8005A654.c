@@ -28,9 +28,8 @@
 
 static s32 howToTexture;
 
-s32 howToLoad(void) {
+s32 howToLoad(s32 unused) {
     s32 h;
-    s32 pad[2];
     if (gameWork.mode != 1) {
         aramFileSetCacheFlags(0x2000);
         h = packOpen("fpack/game0003.fpk", 0);

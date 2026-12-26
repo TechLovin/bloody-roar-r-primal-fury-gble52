@@ -173,8 +173,8 @@ s32 menuAdjustValueDir(s16 *arg0, s16 arg1, s16 arg2, s32 arg3);
 void dbgPrintOnOff(s32 unused, s32 a);
 void sysClearState(void);
 s16 fn_8000ABE8(s32 a);
-void pauseHold(); /* no parameter list: callers pass different arguments */
-void pauseInit(); /* no parameter list: callers pass different arguments */
+void pauseHold(s32 arg0);
+void pauseInit(s32 arg0);
 void pauseExit(void);
 s32 pauseUpdate(PadInput *pad);
 void sysInitHSD(void);

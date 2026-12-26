@@ -75,7 +75,7 @@ typedef struct Motion {
     /* 0x3C */ Model *model;
 } Motion; /* 0x40 */
 
-void jointInit(); /* no parameter list: modelInitJoints passes an argument it ignores */
+void jointInit(ModelJoint *joint, s32 unused1);
 Motion *motCreate(Model *model, s32 count, s32 bankCount);
 void motFree(Motion *motions);
 void motSetBank(Motion *motions, s32 count, s32 index, MotBank *bank);

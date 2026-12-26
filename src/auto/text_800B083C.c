@@ -1441,8 +1441,7 @@ void testLightGXProc(HSD_GObj *gobj, u32 pass) {
     u16 *p = gobj->user_data;
     if (pass == 0 && !(*p & 1)) {
         lobjAddCurrentAll(gobj->hsd_obj);
-        HSD_CObjGetCurrent();
-        HSD_LObjSetupInit();
+        HSD_LObjSetupInit(HSD_CObjGetCurrent());
     }
 }
 

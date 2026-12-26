@@ -3368,9 +3368,8 @@ s32 mcCheckMsg(s32 arg0) {
     }
 }
 
-s32 mcOpenMsg(s32 arg0) {
+s32 mcOpenMsg(s32 arg0, char *unused1, s32 unused2) {
     s32 mcOpen(void);
-    s32 pad[2];
     s32 e = mcOpen();
     switch (mcGetError(arg0)) {
     case 0:
@@ -3393,10 +3392,9 @@ s32 mcOpenMsg(s32 arg0) {
     }
 }
 
-s32 mcCreateMsg(s32 arg0) {
+s32 mcCreateMsg(s32 arg0, char *unused1, s32 unused2) {
     int mcCreate();
     s32 var_r31;
-    s32 pad[2];
 
     var_r31 = mcCreate();
     switch (mcGetError(arg0)) {

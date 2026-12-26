@@ -207,8 +207,7 @@ void fn_8002AFE0(Chr *unused0, f32 *unused1, s32 unused2, s32 unused3, s32 unuse
 
 }
 
-void chrJointEffect(Chr *arg0, s32 arg1) {
-    s32 pad[4];
+void chrJointEffect(Chr *arg0, s32 arg1, s32 unused2, s32 unused3, s32 unused4) {
     switch (arg1) {
     case 3: case 6: case 10: case 14: case 17: case 20:
         sysWork.msgPtrs[0] = NULL;

@@ -408,7 +408,7 @@ u32 *scrOpFightCam(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 3:
         p = scrGetTwoOperands(script, thread, &a, &b, p);
-        fightCamFindTargets(*a, *b);
+        fightCamFindTargets((FightCam *) *a, *b);
         break;
     case 4:
         p = scrGetTwoOperands(script, thread, &a, &b, p);

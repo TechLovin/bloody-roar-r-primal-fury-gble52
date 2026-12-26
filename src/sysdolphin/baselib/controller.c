@@ -11,11 +11,11 @@ HSD_PadStatus HSD_PadMasterStatus[4];
 HSD_PadStatus HSD_PadCopyStatus[4];
 
 u8 HSD_PadGetRawQueueCount(void) {
+    PadLibData *p = &HSD_PadLibData;
     s32 en;
     u8 v;
-    s32 pad[2];
     en = OSDisableInterrupts();
-    v = HSD_PadLibData.qcount;
+    v = p->qcount;
     OSRestoreInterrupts(en);
     return v;
 }

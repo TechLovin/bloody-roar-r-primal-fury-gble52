@@ -14,7 +14,7 @@ extern s32 hsdAudioHeap;
 extern AudioSound *audioSounds;
 extern AudioSound *audioFreeSounds;
 
-void *HSD_AudioMalloc(); /* no parameter list: callers pass different arguments */
+void *HSD_AudioMalloc(u32 size);
 void HSD_AudioFree(void *ptr);
 void audioInit(u8 voices, u8 music, u8 sfx, u32 aramSize);
 void audioInitSub(u8 voices, u8 music, u8 sfx, u32 aramSize);

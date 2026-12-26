@@ -22,6 +22,7 @@
 #include "dolphin/dtk.h"
 #include "dolphin/os.h"
 #include "dolphin/vi.h"
+#include "musyx/musyx.h"
 #include "string.h"
 
 s32 movieVolume = 80; /* percent */
@@ -37,40 +38,34 @@ static u16 movieHeight;
 static u16 movieWidth;
 static s32 movieFlags;
 
-s32 movieAudioStreamLeft(u16 *arg0, u32 arg1) {
-    void sndStreamARAMUpdate(s32, u32, int, int, int);
+u32 movieAudioStreamLeft(void *buffer, u32 pos, void *unused2, u32 unused3, u32 unused4) {
     u16 *buf;
     u32 off;
-    u32 pad[4];
-    off = ((arg1 + 0x1E0) / 960) * 0x3C0;
+    off = ((pos + 0x1E0) / 960) * 0x3C0;
     if (off >= 0x4B00) {
         off -= 0x4B00;
     }
-    buf = arg0 + off;
+    buf = (u16 *) buffer + off;
     memset(buf, 0, 0x780);
     hvqmAudioCopyLeft((s16 *) buf, 0x3C0);
     sndStreamARAMUpdate(movieStreamLeft, off, 0x3C0, 0, 0);
     return 0;
 }
 
-s32 movieAudioStreamRight(u16 *arg0, u32 arg1) {
-    void sndStreamARAMUpdate(s32, u32, int, int, int);
+u32 movieAudioStreamRight(void *buffer, u32 pos, void *unused2, u32 unused3, u32 unused4) {
     u16 *buf;
     u32 off;
-    u32 pad[4];
-    off = ((arg1 + 0x1E0) / 960) * 0x3C0;
+    off = ((pos + 0x1E0) / 960) * 0x3C0;
     if (off >= 0x4B00) {
         off -= 0x4B00;
     }
-    buf = arg0 + off;
+    buf = (u16 *) buffer + off;
     memset(buf, 0, 0x780);
     hvqmAudioCopyRight((s16 *) buf, 0x3C0);
     sndStreamARAMUpdate(movieStreamRight, off, 0x3C0, 0, 0);
     return 0;
 }
 
-extern s32 sndStreamAllocEx(s32, void *, s32, s32, s32, u8, s32, s32, s32, s32, s32, void *, s32, s32);
-extern void sndStreamMixParameterEx(s32, s32, u8, s32, s32, s32);
 void movieAudioInit(void) {
     s32 ints;
     s32 v2, v1;

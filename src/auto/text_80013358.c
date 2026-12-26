@@ -19,7 +19,7 @@ static inline s32 cnt80013(u32 *p) {
     return n;
 }
 
-HSD_LObj *lightCreate(void *model, s32 index) {
+HSD_LObj *lightCreate(void *model, s32 index, s32 unused2) {
     Asset *asset;
     SceneData *scene;
     LightSetDesc **ent;
@@ -28,7 +28,6 @@ HSD_LObj *lightCreate(void *model, s32 index) {
     HSD_LObj *lobj;
     HSD_LObj *p;
     LightSetDesc **lights;
-    s32 pad[2];
 
     asset = ((Model *) model)->asset;
     if (asset == NULL) {
@@ -110,7 +109,7 @@ HSD_LObj *lightLoad(void *file, s32 index, s32 flags) {
     return lobj;
 }
 
-s32 fn_80013564(void) {
+s32 fn_80013564(HSD_RObj *unused) {
     return 0;
 }
 
@@ -135,8 +134,7 @@ void lightGXProc(HSD_GObj *gobj, u32 pass) {
             HSD_LObjAnimAll(gobj->hsd_obj);
         }
         lobjAddCurrentAll(gobj->hsd_obj);
-        HSD_CObjGetCurrent();
-        HSD_LObjSetupInit();
+        HSD_LObjSetupInit(HSD_CObjGetCurrent());
     }
 }
 
@@ -193,11 +191,10 @@ static inline HSD_LObj *lightNew(u32 flags, GXColor *color) {
     return lobj;
 }
 
-HSD_LObj *lightCreateAmbient(void) {
+HSD_LObj *lightCreateAmbient(s32 unused0, s32 unused1) {
     extern void HSD_LObjSetColor(HSD_LObj *, GXColor *); /* needs a pointer here: by value, the copy lands 8 bytes lower */
     GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
     GXColor copy;
-    s32 pad[2];
     HSD_LObj *lobj;
 
     lobj = HSD_LObjAlloc();
@@ -284,7 +281,7 @@ HSD_Fog *fogLoad(void *file, s32 flags) {
     return fog;
 }
 
-s32 fn_80013AC4(void) {
+s32 fn_80013AC4(HSD_RObj *unused) {
     return 0;
 }
 
@@ -306,9 +303,9 @@ s32 fogFreeAll(void) {
 }
 
 void fogGXProc(HSD_GObj *gobj, u32 unused1) {
-    s32 pad[2];
+    DbgOptions *opt = &dbgOptions;
     HSD_Fog *fog = gobj->hsd_obj;
-    if (dbgOptions.flags & DBG_FOG) {
+    if (opt->flags & DBG_FOG) {
         HSD_FogSet(fog);
         fogCurrent = fog;
         return;

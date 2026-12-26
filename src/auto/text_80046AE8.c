@@ -37,16 +37,13 @@ static inline MtxPtr stageCenter(Stage **stage) {
 }
 
 void stageInit(Stage *stage, s32 unused1) {
-    s32 pad[4];
+    s32 i;
     stage->flags = 0;
     stage->unk4 = 0;
     stage->unk8 = 0;
-    stage->models[0] = 0;
-    stage->models[1] = 0;
-    stage->models[2] = 0;
-    stage->models[3] = 0;
-    stage->models[4] = 0;
-    stage->models[5] = 0;
+    for (i = 0; i < 6; i++) {
+        stage->models[i] = 0;
+    }
     stage->wallCount = 0;
     stage->walls = 0;
     stage->chunkCount = 0;

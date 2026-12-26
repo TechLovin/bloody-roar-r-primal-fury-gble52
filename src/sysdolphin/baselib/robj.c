@@ -258,15 +258,6 @@ void resolveCnsDirUp(HSD_RObj *robj, HSD_JObj *jobj, HSD_ObjUpdateFunc update_fu
     }
 }
 
-/* jobj.h inline: world matrix of a joint, brought up to date first */
-static inline MtxPtr robj_getJObjMtx(HSD_JObj *jobj) {
-    if (jobj == NULL) {
-        __assert("jobj.h", 0x476, "jobj");
-    }
-    jobjSetupDirtyMtx(jobj);
-    return jobj->mtx;
-}
-
 static inline u32 robjGetFlags(HSD_RObj *robj) {
     return robj->flags;
 }
@@ -307,7 +298,7 @@ void robjUpdateRot(HSD_RObj *robj, HSD_JObj *jobj, HSD_ObjUpdateFunc update_func
     }
     ref = robj_getByType(robj, ROBJ_TYPE_JOBJ, 4);
     if (ref != NULL) {
-        PSMTXCopy(robj_getJObjMtx(ref->u.jobj), mtx);
+        PSMTXCopy(HSD_JObjGetMtxPtr(ref->u.jobj), mtx);
         for (i = 0; i < 3; i++) {
             v.x = mtx[0][i];
             v.y = mtx[1][i];
@@ -422,11 +413,10 @@ void HSD_RObjUpdateAll(HSD_RObj *robj, void *obj, HSD_ObjUpdateFunc update_func)
 }
 
 void HSD_RObjResolveRefsAll(HSD_RObj *robj, HSD_RObjDesc *desc) {
-    s32 pad[2];
 
     for (; robj != NULL && desc != NULL; robj = robj->next, desc = desc->next) {
         if (robj != NULL && desc != NULL) {
-            switch (robj->flags & ROBJ_TYPE) {
+            switch (robjGetFlags(robj) & ROBJ_TYPE) {
             case ROBJ_TYPE_JOBJ:
                 HSD_JObjUnrefThis(robj->u.jobj);
                 robj->u.jobj = HSD_IDGetDataFromTable(NULL, (u32) desc->u.jobj_id, NULL);

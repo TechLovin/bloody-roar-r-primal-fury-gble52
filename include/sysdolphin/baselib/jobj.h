@@ -170,4 +170,69 @@ static inline HSD_JObj *HSD_JObjGetParent(HSD_JObj *jobj) {
     return jobj == NULL ? NULL : jobj->parent;
 }
 
+static inline void HSD_JObjSetTranslate(HSD_JObj *jobj, Vec *translate) {
+    HSD_ASSERT("jobj.h", 0x392, jobj);
+    jobj->translate = *translate;
+    if (!(jobj->flags & 0x2000000)) {
+        if (jobj != NULL) {
+            if (!HSD_JObjMtxIsDirty(jobj)) {
+                HSD_JObjSetMtxDirtySub(jobj);
+            }
+        }
+    }
+}
+
+static inline struct HSD_RObj *HSD_JObjGetRObj(HSD_JObj *jobj) {
+    if (jobj == NULL) {
+        __assert("jobj.h", 0x193, "jobj");
+    }
+    return jobj->robj;
+}
+
+static inline void HSD_JObjGetRotation(HSD_JObj *jobj, Quaternion *rotate) {
+    HSD_ASSERT("jobj.h", 0x2B9, jobj);
+    *rotate = jobj->rotate;
+}
+
+static inline void HSD_JObjGetScale(HSD_JObj *jobj, Vec *scale) {
+    HSD_ASSERT("jobj.h", 0x335, jobj);
+    *scale = jobj->scale;
+}
+
+static inline void HSD_JObjGetTranslation(HSD_JObj *jobj, Vec *translate) {
+    HSD_ASSERT("jobj.h", 0x3D1, jobj);
+    *translate = jobj->translate;
+}
+
+void jobjSetupDirtyMtx(HSD_JObj *o); /* in game/ochi_put.c, the first file that uses it: an inline that was not expanded */
+
+static inline MtxPtr HSD_JObjGetMtxPtr(HSD_JObj *jobj) {
+    if (jobj == NULL) { /* not HSD_ASSERT: it changes robj.c and ochi_put.c */
+        __assert("jobj.h", 0x476, "jobj");
+    }
+    jobjSetupDirtyMtx(jobj);
+    return jobj->mtx;
+}
+
+static inline void HSD_JObjAddRotationY(HSD_JObj *jobj, f32 y) {
+    HSD_ASSERT("jobj.h", 0x40F, jobj);
+    jobj->rotate.y += y;
+    if (!(jobj->flags & 0x2000000)) {
+        HSD_JObjSetMtxDirty(jobj);
+    }
+}
+
+static inline f32 HSD_JObjGetTranslationY(HSD_JObj *jobj) {
+    HSD_ASSERT("jobj.h", 0x3EC, jobj);
+    return jobj->translate.y;
+}
+
+static inline void HSD_JObjSetTranslateY(HSD_JObj *jobj, f32 y) {
+    HSD_ASSERT("jobj.h", 0x3B1, jobj);
+    jobj->translate.y = y;
+    if (!(jobj->flags & 0x2000000)) {
+        HSD_JObjSetMtxDirty(jobj);
+    }
+}
+
 #endif

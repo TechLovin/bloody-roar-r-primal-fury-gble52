@@ -78,11 +78,11 @@ s32 fightCamInit(FightCam *cam, s32 unused1) {
     return (s32) cam;
 }
 
-void fn_80042910(void) {
+void fn_80042910(s32 unused) {
 
 }
 
-void fightCamFindTargets(FightCam *cam) {
+void fightCamFindTargets(FightCam *cam, s32 unused1) {
     s32 i;
     cam->targetCount = chrCount(0);
     for (i = 0; i < cam->targetCount; i++) {
@@ -148,18 +148,21 @@ void fightCamOrbit(FightCam *cam, f32 farg0, f32 farg1) {
     }
 }
 
+static inline f32 fightCamGetDistance(FightCam *cam) {
+    Vec d;
+    PSVECSubtract(&cam->at, &cam->eye, &d);
+    return PSVECMag(&d);
+}
+
 void fightCamDolly(FightCam *cam, f32 farg0, f32 farg1) {
-    f32 sp24[3];
-    f32 sp18[3];
-    f32 pad;
+    Vec dir;
+    f32 len;
     if (0.0f != farg1) {
-        f32 len;
-        PSVECSubtract((Vec *) &cam->at, (Vec *) &cam->eye, (Vec *) sp24);
-        PSVECNormalize((Vec *) sp24, (Vec *) sp24);
-        PSVECSubtract((Vec *) &cam->at, (Vec *) &cam->eye, (Vec *) sp18);
-        len = PSVECMag((Vec *) sp18);
-        PSVECScale((Vec *) sp24, (Vec *) sp24, len * (1.0f - (0.1f * farg1)));
-        PSVECSubtract((Vec *) &cam->at, (Vec *) sp24, (Vec *) &cam->eye);
+        PSVECSubtract(&cam->at, &cam->eye, &dir);
+        PSVECNormalize(&dir, &dir);
+        len = fightCamGetDistance(cam);
+        PSVECScale(&dir, &dir, len * (1.0f - (0.1f * farg1)));
+        PSVECSubtract(&cam->at, &dir, &cam->eye);
     }
 }
 
@@ -1315,8 +1318,7 @@ static inline HSD_GObj *camGetGObj(void) {
     return h;
 }
 
-HSD_CObj *camGetCObj() {
-    f32 pad[2];
+HSD_CObj *camGetCObj(s32 unused) {
     return camGetGObj()->hsd_obj;
 }
 

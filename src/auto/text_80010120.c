@@ -309,8 +309,7 @@ void modelFreeAll(void) {
     }
 }
 
-s32 modelAddChildren(Model *model, s32 arg1) {
-    s32 pad[2];
+s32 modelAddChildren(Model *model, s32 arg1, s32 unused2) {
     s32 count = 0;
     s32 i = 0;
     Asset *asset = model->asset;
@@ -1211,10 +1210,15 @@ void modelShowOtherDObjs(Model *model, s32 idx, s32 mode) {
     HSD_JObjWalkTree(model->jobj, jobjShowOtherDObjs, NULL);
 }
 
+static inline HSD_CObj *camLoadDesc(void *desc) {
+    HSD_CObj *cobj = HSD_CObjLoadDesc(desc);
+    HSD_CObjSetAspect(cobj, 1.27f);
+    psSetCamera(cobj);
+    return cobj;
+}
+
 s32 camCreate(s32 arg0, s32 unused1) {
-    s32 pad[2];
     void **cameras;
-    HSD_CObj *cobj;
     Asset *asset;
 
     asset = ((Model *) arg0)->asset;
@@ -1225,16 +1229,11 @@ s32 camCreate(s32 arg0, s32 unused1) {
     if (cameras == NULL) {
         return 0;
     }
-    cobj = HSD_CObjLoadDesc(cameras[0]);
-    HSD_CObjSetAspect(cobj, 1.27f);
-    psSetCamera(cobj);
-    return (s32) cobj;
+    return (s32) camLoadDesc(cameras[0]);
 }
 
 s32 camLoad(s32 arg0, s32 arg1) {
-    s32 pad[2];
     void **cameras;
-    HSD_CObj *cobj;
     Asset *asset;
 
     asset = assetLoad(arg0, arg1 | 1);
@@ -1245,10 +1244,7 @@ s32 camLoad(s32 arg0, s32 arg1) {
     if (cameras == NULL) {
         return 0;
     }
-    cobj = HSD_CObjLoadDesc(cameras[0]);
-    HSD_CObjSetAspect(cobj, 1.27f);
-    psSetCamera(cobj);
-    return (s32) cobj;
+    return (s32) camLoadDesc(cameras[0]);
 }
 
 s32 fn_80013258(u32 unused0) {

@@ -336,14 +336,14 @@ s32 replayTask(s32 *arg0, u32 arg1) {
 }
 
 void replaySaveState(s32 idx, s32 a, s32 unused, s32 b) {
+    ReplayCtrl *ctrl = &replayCtrl;
     ReplayEntry *e = &replayData[idx];
     Chr *p0 = gameWork.chrs[0];
     Chr *p1 = gameWork.chrs[1];
-    Stage *q = replayCtrl.fight->stage;
-    u8 pad[8];
+    Stage *q = ctrl->fight->stage;
     e->unk0 = b;
     e->frame = a;
-    e->fightTime = replayCtrl.fight->timeLeft;
+    e->fightTime = ctrl->fight->timeLeft;
     CPR(e->sides[0].scriptSize, p0->script->script.threads, e->sides[0].script);
     if ((p0->form & 0xF) == 0) {
         CPR(e->sides[0].modelSizes[0], p0->forms[0].model, e->sides[0].models[0]);
@@ -512,14 +512,14 @@ s32 replayLoadState(s32 idx, s32 unused) {
 }
 
 void replaySaveAll(s32 idx, s32 a, s32 unused, s32 b) {
+    ReplayCtrl *ctrl = &replayCtrl;
     ReplayEntry *e = &replayData[idx];
     Chr *p0 = gameWork.chrs[0];
     Chr *p1 = gameWork.chrs[1];
-    Stage *q = replayCtrl.fight->stage;
-    u8 pad[8];
+    Stage *q = ctrl->fight->stage;
     e->unk0 = b;
     e->frame = a;
-    e->fightTime = replayCtrl.fight->timeLeft;
+    e->fightTime = ctrl->fight->timeLeft;
     CPR(e->sides[0].scriptSize, p0->script->script.threads, e->sides[0].script);
     CPR(e->sides[0].modelSizes[0], p0->forms[0].model, e->sides[0].models[0]);
     CPR(e->sides[0].modelSizes[1], p0->forms[1].model, e->sides[0].models[1]);
@@ -883,8 +883,7 @@ void fn_8003FF2C(s32 arg0) {
     replayCtrl.state = 0;
 }
 
-void replayEnd(void) {
-    s32 pad[2];
+void replayEnd(s32 unused) {
     replayCtrl.state = 0;
     replayCtrl.pos = replayLoadAll(4, 0);
     padFlush(0);
@@ -912,7 +911,7 @@ ReplayCtrl *replayGetWork(void) {
     return &replayCtrl;
 }
 
-s32 fn_8003FFD4(void) {
+s32 fn_8003FFD4(s32 unused) {
     s32 *p = (s32 *)replayData;
     s32 r = 0;
     if (*p & 1) {
@@ -1242,10 +1241,9 @@ void opponentsInitOther(Player *a) {
     }
 }
 
-void randShuffle(s16 *arg0, s32 arg1) {
+void randShuffle(s16 *arg0, s32 arg1, s32 unused2) {
     s16 *p = arg0;
     s32 i;
-    s32 pad[2];
     for (i = 0; i < arg1 - 1; i++) {
         s32 r = i + (((s32)HSD_Rand() >> 8) % (arg1 - i));
         s16 t = *p;

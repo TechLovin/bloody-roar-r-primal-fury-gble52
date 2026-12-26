@@ -29,7 +29,7 @@ typedef struct FileReqWork {
     /* 0x10 */ FileReq *req; /* the request it works on */
 } FileReqWork;
 
-s32 fileUpdate(); /* no parameter list: callers pass different arguments */
+s32 fileUpdate(s32 unused);
 s32 fileReqTask(FileReqWork *work, u32 msg);
 int fileReqGetCount(void);
 s32 fileReqLoadSize(s32 arg0, s32 arg1, s32 arg2, s32 arg3);

@@ -82,7 +82,7 @@ extern HSD_PadStatus HSD_PadMasterStatus[4];
 extern HSD_PadStatus HSD_PadCopyStatus[4];
 
 u8 HSD_PadGetRawQueueCount(void);
-void HSD_PadRenewRawStatus(); /* no parameter list: callers pass different arguments */
+void HSD_PadRenewRawStatus(void);
 void HSD_PadFlushQueue(s32 arg0);
 void HSD_PadRenewMasterStatus(void);
 void HSD_PadRenewCopyStatus(void);

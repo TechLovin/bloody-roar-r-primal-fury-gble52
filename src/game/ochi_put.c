@@ -65,20 +65,6 @@ static GXColor viewTevColor = {255, 255, 255, 255};
     GXWGFifo.f32 = x; GXWGFifo.f32 = y; GXWGFifo.f32 = z; \
     GXWGFifo.u8 = r; GXWGFifo.u8 = g; GXWGFifo.u8 = b; GXWGFifo.u8 = a;
 
-static inline void eobj_setTranslate(HSD_JObj *o, Vec *translate) {
-    if (o == NULL) {
-        __assert("jobj.h", 0x392, "jobj");
-    }
-    o->translate = *translate;
-    if (!(o->flags & 0x2000000)) {
-        if (o != NULL) {
-            if (!HSD_JObjMtxIsDirty(o)) {
-                HSD_JObjSetMtxDirtySub(o);
-            }
-        }
-    }
-}
-
 /* A model of the model viewer. */
 typedef struct ViewModel {
     /* 0x00 */ u8 pad0[0x1C];
@@ -606,42 +592,16 @@ void viewModelFreeData(void *data) {
 void viewModelUpdate(HSD_GObj *gobj) {
     HSD_JObj *a = gobj->hsd_obj;
     ViewModel *b = gobj->user_data;
-    f32 f, x;
-    s32 k[2];
+    f32 f;
     if (pauseState.active == 0) {
-        f = b->turnSpeed;
-        if (a == NULL) {
-            __assert("jobj.h", 0x40F, "jobj");
-        }
-        a->rotate.y = a->rotate.y + f;
-        if (!(a->flags & 0x2000000)) {
-            if (a != NULL) {
-                if (!HSD_JObjMtxIsDirty(a)) {
-                    HSD_JObjSetMtxDirtySub(a);
-                }
-            }
-        }
+        HSD_JObjAddRotationY(a, b->turnSpeed);
         b->speedY += -0.025;
-        if (a == NULL) {
-            __assert("jobj.h", 0x3EC, "jobj");
-        }
-        x = b->speedY + a->translate.y;
-        f = x;
-        if (x < 0.0f) {
+        f = b->speedY + HSD_JObjGetTranslationY(a);
+        if (f < 0.0f) {
             f = f - b->speedY;
             b->speedY *= -1.0f;
         }
-        if (a == NULL) {
-            __assert("jobj.h", 0x3B1, "jobj");
-        }
-        a->translate.y = f;
-        if (!(a->flags & 0x2000000)) {
-            if (a != NULL) {
-                if (!HSD_JObjMtxIsDirty(a)) {
-                    HSD_JObjSetMtxDirtySub(a);
-                }
-            }
-        }
+        HSD_JObjSetTranslateY(a, f);
         if (b->motions != NULL) {
             motUpdate(&b->motions[0]);
             motUpdate(&b->motions[1]);
@@ -734,7 +694,7 @@ void viewModelLoad(void *arg0, s32 arg1, s32 arg2) {
             *gz = *gz >= 4 ? 0 : *gz + 1;
         }
         if (grid[0] == 0 && *gz == 0) (*gy)++;
-        eobj_setTranslate(p, &pos);
+        HSD_JObjSetTranslate(p, &pos);
         w->speedY = 0.0f;
         w->turnSpeed = 0.010181088f * HSD_Randf() + 0.002908882f;
         w->turnSpeed = 0.0f;
@@ -802,45 +762,9 @@ void viewPartSet(ModelJoint *joint, s32 arg1, f32 *arg2) {
     }
 }
 
-static inline void *eobj_getRObj(HSD_JObj *o) {
-    if (o == NULL) {
-        __assert("jobj.h", 0x193, "jobj");
-    }
-    return o->robj;
-}
-
-static inline void eobj_getRotation(HSD_JObj *o, Quaternion *rotate) {
-    if (o == NULL) {
-        __assert("jobj.h", 0x2B9, "jobj");
-    }
-    *rotate = o->rotate;
-}
-
-static inline void eobj_getScale(HSD_JObj *o, Vec *scale) {
-    if (o == NULL) {
-        __assert("jobj.h", 0x335, "jobj");
-    }
-    *scale = o->scale;
-}
-
-static inline void eobj_getTranslate(HSD_JObj *o, Vec *translate) {
-    if (o == NULL) {
-        __assert("jobj.h", 0x3D1, "jobj");
-    }
-    *translate = o->translate;
-}
-
-static inline f32 (*eobj_getMtx(HSD_JObj *o))[4] {
-    if (o == NULL) {
-        __assert("jobj.h", 0x476, "jobj");
-    }
-    jobjSetupDirtyMtx(o);
-    return o->mtx;
-}
-
 static inline void setCameraTargetJObj(HSD_JObj *o) {
     DebugCam *cam = HSD_GObjGetUserData(gobjFind(0));
-    f32 (*mtx)[4] = eobj_getMtx(o);
+    f32 (*mtx)[4] = HSD_JObjGetMtxPtr(o);
     cam->interest.x = mtx[0][3];
     cam->interest.y = mtx[1][3];
     cam->interest.z = mtx[2][3];
@@ -965,7 +889,7 @@ s32 viewMenuModel(ViewMenu *menu, u16 arg1) {
                 }
                 if (jobj != NULL) {
                     cam = HSD_GObjGetUserData(gobjFind(0));
-                    setCameraTarget(cam, eobj_getMtx(jobj));
+                    setCameraTarget(cam, HSD_JObjGetMtxPtr(jobj));
                 }
             }
             switch (viewPad) {
@@ -1098,22 +1022,22 @@ s32 viewMenuModel(ViewMenu *menu, u16 arg1) {
                 f32 pos[3];
                 s32 angle;
                 HSD_Joint *joint = slot->joint;
-                dbgPrintf("JOBJ%x DOBJ%x ROBJ%x\n", obj, HSD_JObjGetDObj(obj), eobj_getRObj(obj));
+                dbgPrintf("JOBJ%x DOBJ%x ROBJ%x\n", obj, HSD_JObjGetDObj(obj), HSD_JObjGetRObj(obj));
                 dbgPrintf("ID%x FLAG%x\n", obj->id, HSD_JObjGetFlags(obj));
-                eobj_getTranslate(obj, &v);
+                HSD_JObjGetTranslation(obj, &v);
                 dbgPrintf("T");
                 printVec(&v.x);
-                eobj_getScale(obj, &v);
+                HSD_JObjGetScale(obj, &v);
                 dbgPrintf("S");
                 printVec(&v.x);
-                eobj_getRotation(obj, &quat);
+                HSD_JObjGetRotation(obj, &quat);
                 dbgPrintf("R");
                 rot.x = 57.295776f * quat.x;
                 rot.y = 57.295776f * quat.y;
                 rot.z = 57.295776f * quat.z;
                 dbgPrintf("(%4.2f,%4.2f,%4.2f)\n", rot.x, rot.y, rot.z);
                 dbgPrintf("MTX\n");
-                printMtx(eobj_getMtx(obj));
+                printMtx(HSD_JObjGetMtxPtr(obj));
                 dbgPrintf("JOINT%x\n", joint);
                 dbgPrintf("T");
                 printVec(&joint->position.x);
@@ -1308,7 +1232,7 @@ void viewMenuUpdate(HSD_GObj *gobj) {
     }
     if (menu->target != 0 && menu->lockCam != 0) {
         DebugCam *r = HSD_GObjGetUserData(gobjFind(0));
-        setCameraTarget(r, eobj_getMtx(menu->target));
+        setCameraTarget(r, HSD_JObjGetMtxPtr(menu->target));
     }
 }
 

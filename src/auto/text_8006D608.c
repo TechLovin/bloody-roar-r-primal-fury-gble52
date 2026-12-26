@@ -1298,7 +1298,6 @@ u32 *scrOpIntVec(Script *script, ScrThread *thread, u32 *p) {
     s32 *a;
     s32 *b;
     char buf[0x100];
-    s32 pad[6];
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetOperand(script, thread, &a, p);
@@ -1338,31 +1337,17 @@ u32 *scrOpIntVec(Script *script, ScrThread *thread, u32 *p) {
         break;
     }
     case 5: {
-        s32 t0, t1, t2;
         p = scrGetOperand(script, thread, &a, p);
-        t0 = a[0];
-        thread->sp -= 1;
-        *thread->sp = t0;
-        t1 = a[1];
-        thread->sp -= 1;
-        *thread->sp = t1;
-        t2 = a[2];
-        thread->sp -= 1;
-        *thread->sp = t2;
+        SeqPush(thread, a[0]);
+        SeqPush(thread, a[1]);
+        SeqPush(thread, a[2]);
         break;
     }
     case 6: {
-        s32 t0, t1, t2;
         p = scrGetOperand(script, thread, &a, p);
-        t0 = *thread->sp;
-        thread->sp += 1;
-        a[2] = t0;
-        t1 = *thread->sp;
-        thread->sp += 1;
-        a[1] = t1;
-        t2 = *thread->sp;
-        thread->sp += 1;
-        a[0] = t2;
+        a[2] = (s32) SeqPop(thread);
+        a[1] = (s32) SeqPop(thread);
+        a[0] = (s32) SeqPop(thread);
         break;
     }
     case 7:

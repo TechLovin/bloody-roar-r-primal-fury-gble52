@@ -108,7 +108,7 @@ void HSD_LObjSetup(HSD_LObj *lobj, GXColor color, f32 shininess);
 void setup_spec_lightobj(HSD_LObj *lobj, Mtx vmtx, GXLightID spec_id);
 void setup_point_lightobj(HSD_LObj *lobj, Mtx vmtx);
 void setup_spot_lightobj(HSD_LObj *lobj, Mtx vmtx);
-void HSD_LObjSetupInit(); /* no parameter list: callers pass different arguments */
+void HSD_LObjSetupInit(struct HSD_CObj *cobj);
 void HSD_LObjAddCurrent(HSD_LObj *lobj);
 void lobjAddCurrentAll(HSD_LObj *lobj);
 void HSD_LObjDeleteCurrent(HSD_LObj *lobj);

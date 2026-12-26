@@ -265,12 +265,12 @@ void viWaitDrawDone(void) {
 }
 
 s32 fn_80150484(void) {
+    HSD_VIInfo *vi = &HSD_VIData;
     s32 r;
     BOOL intr;
-    s32 pad[2];
 
     intr = OSDisableInterrupts();
-    if (HSD_VIData.efb.status == HSD_VI_EFB_FREE) {
+    if (vi->efb.status == HSD_VI_EFB_FREE) {
         r = 1;
     } else {
         r = 0;

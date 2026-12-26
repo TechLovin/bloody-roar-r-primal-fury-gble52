@@ -213,7 +213,7 @@ void chrInitRound(Chr *p, s32 arg1) {
     p->chrState |= 4;
 }
 
-void chrUpdateInput(Chr *arg0) {
+void chrUpdateInput(Chr *arg0, s32 unused1) {
     Model *p;
     int i;
     for (i = 0; i < 4; i++) {
@@ -233,7 +233,7 @@ void chrUpdateInput(Chr *arg0) {
     arg0->chrState &= ~0x200;
 }
 
-void chrUpdateAction(Chr *arg0) {
+void chrUpdateAction(Chr *arg0, s32 unused1) {
     s32 temp_r31;
     s32 temp_r30;
 
@@ -247,7 +247,7 @@ void chrUpdateAction(Chr *arg0) {
     chrPlayDamageVoice(arg0, temp_r30, temp_r31);
 }
 
-void chrUpdateMotion(Chr *arg0) {
+void chrUpdateMotion(Chr *arg0, s32 unused1) {
     chrUpdateTimers(arg0, 0);
     gaugeAddMiss(arg0, 0);
     moveUpdateSpeed(arg0, 0);
@@ -283,7 +283,7 @@ void chrUpdateModel(Chr *p, s32 arg1) {
     }
 }
 
-void chrUpdateContact(Chr *a) {
+void chrUpdateContact(Chr *a, s32 unused1) {
     Chr *b = a->enemy;
     if (b != 0 && b->model != NULL) {
         if (!(a->chrState & 0x400) && !(b->chrState & 0x400)) {
@@ -316,11 +316,11 @@ void chrUpdateContact(Chr *a) {
     chrUpdateLookTarget(a);
 }
 
-void fn_8003D618(void) {
+void fn_8003D618(s32 unused0, s32 unused1) {
 
 }
 
-void chrDebugPrint(Chr *arg0) {
+void chrDebugPrint(Chr *arg0, s32 unused1) {
     u32 v = 0;
     if (arg0->index == 0) {
         v = dbgOptions.mess[0];

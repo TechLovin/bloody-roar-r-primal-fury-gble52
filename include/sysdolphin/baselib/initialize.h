@@ -5,7 +5,7 @@
 #include "dolphin/gx.h"
 
 void HSD_InitComponent(void);
-void HSD_GXSetFifoObj(); /* no parameter list: callers pass different arguments */
+void HSD_GXSetFifoObj(GXFifoObj *fifo);
 void HSD_DVDInit(void);
 u32 *HSD_AllocateXFB(s32 arg0, GXRenderModeObj *mode);
 u32 HSD_AllocateFifo(s32 arg0);

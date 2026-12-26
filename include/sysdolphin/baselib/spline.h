@@ -15,6 +15,6 @@ typedef struct HSD_Spline {
 } HSD_Spline;
 
 f32 splGetHelmite(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4, f32 farg5);
-void splArcLengthPoint(); /* no parameter list: callers pass different arguments */
+void splArcLengthPoint(Vec *out, HSD_Spline *spline, f32 s);
 
 #endif

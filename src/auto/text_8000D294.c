@@ -69,11 +69,10 @@ static inline void releaseFileReq(FileReq *item) {
 
 s32 poolCreate(s32 arg0, s32 arg1);
 
-s32 fileUpdate(void) {
+s32 fileUpdate(s32 unused) {
     s32 ret = 0;
     SysWork *g;
     u32 *flags;
-    s32 pad[2]; /* needs 8 more bytes of frame */
 
     fileReqTask(&fileReqWork, 0);
     bgmCheckDiscError();

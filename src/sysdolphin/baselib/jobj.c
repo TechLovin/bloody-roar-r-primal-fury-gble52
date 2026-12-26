@@ -329,7 +329,6 @@ JOBJ_SETTER(HSD_JObjSetScaleX, scale.x, 0x306)
 JOBJ_SETTER(HSD_JObjSetScaleY, scale.y, 0x315)
 JOBJ_SETTER(HSD_JObjSetScaleZ, scale.z, 0x324)
 JOBJ_SETTER(HSD_JObjSetTranslateX, translate.x, 0x3A2)
-JOBJ_SETTER(HSD_JObjSetTranslateY, translate.y, 0x3B1)
 JOBJ_SETTER(HSD_JObjSetTranslateZ, translate.z, 0x3C0)
 
 void JObjUpdateFunc(void *obj, u32 type, HSD_ObjData *val) {
@@ -627,14 +626,18 @@ HSD_JObj *HSD_JObjLoadJoint(HSD_Joint *joint) {
     return jobj;
 }
 
+/* GUESS: only its frame space shows; HSD_JObjGetFlags is a function that checks for NULL. */
+static inline u32 jobjFlags(HSD_JObj *jobj) {
+    return jobj->flags;
+}
+
 void HSD_JObjResolveRefs(HSD_JObj *jobj, HSD_Joint *joint) {
-    s32 pad[2];
 
     if (jobj == NULL || joint == NULL) {
         return;
     }
     HSD_RObjResolveRefsAll(jobj->robj, joint->robjdesc);
-    if (jobj->flags & 0x1000) {
+    if (jobjFlags(jobj) & 0x1000) {
         HSD_JObjUnref(jobj->child);
         jobj->child = HSD_IDGetDataFromTable(NULL, (u32) joint->child, NULL);
         if (jobj->child == NULL) {
@@ -648,7 +651,6 @@ void HSD_JObjResolveRefs(HSD_JObj *jobj, HSD_Joint *joint) {
 }
 
 void HSD_JObjResolveRefsAll(HSD_JObj *jobj, HSD_Joint *joint) {
-    s32 pad[2];
 
     for (; jobj != NULL && joint != NULL; jobj = jobj->next, joint = joint->next) {
         HSD_JObjResolveRefs(jobj, joint);

@@ -27,7 +27,7 @@
 static Chr *chrTrailLastChr;
 static u32 chrTrailLastType;
 
-void chrDecideAction(Chr *arg0) {
+void chrDecideAction(Chr *arg0, s32 unused1) {
     struct S { u8 pad[0x124]; u32 flags; u8 pad2[0x21C - 0x128]; s32 val; };
     s32 temp_r31;
     s32 temp_r3;

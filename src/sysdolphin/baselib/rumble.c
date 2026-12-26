@@ -150,13 +150,13 @@ s32 HSD_PadRumbleInterpret1(HSD_PadRumbleListData *s, u8 *out) {
     return 0;
 }
 void HSD_PadRumbleInterpret(void) {
+    PadLibData *p = &HSD_PadLibData;
     HSD_PadRumbleInfo *pool;
     HSD_RumbleData *e;
     HSD_PadRumbleListData *n;
     HSD_PadRumbleListData *next;
     HSD_PadRumbleListData **q;
     s32 i;
-    s32 pad[2];
     e = padRumbleLists;
     pool = &HSD_PadLibData.rumble_info;
     for (i = 0; i < 4; i++, e++) {

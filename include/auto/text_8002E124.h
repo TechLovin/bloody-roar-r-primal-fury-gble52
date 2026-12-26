@@ -37,7 +37,7 @@ void *nameEntryCreate(Player *player, s32 arg1);
 s32 nameEntryInit(NameEntry *entry, s32 kind);
 s32 nameEntryInput(NameEntry *entry, s32 arg1);
 s32 nameEntryUpdate(NameEntry *entry, s32 arg1);
-s32 nameEntryDrawHelp(); /* no parameter list: callers pass different arguments */
+s32 nameEntryDrawHelp(s32 unused0, s32 unused1);
 s32 fn_8002EA94(s32 unused0, s32 unused1);
 s32 nameEntryShowLetter(NameEntry *entry, s32 arg1);
 s32 nameEntryFinish(NameEntry *entry);

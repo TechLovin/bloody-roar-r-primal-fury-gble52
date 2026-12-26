@@ -54,7 +54,7 @@ extern PadConfig padConfig;
 void padInit(void);
 void padRetraceCallback(s32 unused0);
 void padSetDefaultConfig(PadConfig *arg0);
-PadConfig *padSetConfig(); /* no parameter list: callers pass different arguments */
+PadConfig *padSetConfig(PadConfig *arg0);
 void padFlush(s32 unused0);
 void padClear(void);
 void padUpdate(void);

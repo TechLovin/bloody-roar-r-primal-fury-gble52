@@ -278,7 +278,7 @@ u32 drawTestUnusedColors[16] = {
     0x00FF00FF, 0xFF0000FF, 0x00FFFFFF, 0xFFFF00FF, 0xFF00FFFF, 0x0000FFFF, 0x00FF00FF, 0xFF0000FF,
 };
 
-s32 sndTestCreate(void) {
+s32 sndTestCreate(s32 unused) {
     s32 *p = taskCreate(5, sndTestTask, 0x10);
     *p = 0;
     return 0;
@@ -542,7 +542,7 @@ s32 messageTestCardTask(s32 *arg0, u32 arg1) {
         break;
     case 0xF1:
         *arg0 = -1;
-        taskDelete();
+        taskDelete(arg0);
         break;
     }
     return 0;

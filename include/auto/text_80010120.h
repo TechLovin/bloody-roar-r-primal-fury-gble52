@@ -115,7 +115,7 @@ Model *modelCreate(void *name, s32 index, s32 flags);
 void modelFree(Model *model);
 void modelFreeTree(Model *model);
 void modelFreeAll(void);
-s32 modelAddChildren(); /* no parameter list: callers pass different arguments */
+s32 modelAddChildren(Model *model, s32 arg1, s32 unused2);
 Model *modelGetChild(Model *model, s32 index);
 void jointMakeMtx(HSD_JObj *jobj, ModelJoint *joint, MtxPtr mtx);
 void modelInitJoints(Model *model, s32 unused);

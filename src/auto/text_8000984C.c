@@ -57,9 +57,8 @@ void padInit(void) {
 }
 
 void padRetraceCallback(s32 unused0) {
-    s32 v = sysWork.retraceCount;
-    sysWork.retraceCount = v + 1;
-    HSD_PadRenewRawStatus(v, &sysWork);
+    sysWork.retraceCount++;
+    HSD_PadRenewRawStatus();
 }
 
 void padSetDefaultConfig(PadConfig *arg0) {

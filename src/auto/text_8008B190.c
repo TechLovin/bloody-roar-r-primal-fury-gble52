@@ -173,7 +173,7 @@ s32 versusTestTask(s32 *arg0, u32 arg1) {
         break;
     case 0xF1:
         *arg0 = -1;
-        taskDelete();
+        taskDelete(arg0);
         break;
     }
     return 0;

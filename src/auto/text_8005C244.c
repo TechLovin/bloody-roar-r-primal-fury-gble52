@@ -272,11 +272,11 @@ void *titleCreate(s32 arg0) {
 }
 
 s32 titleInit(TitleWork *arg0, s32 arg1) {
+    GSt *g = &gameWork;
     OptionMenu *q = &arg0->menu;
-    s32 pad[2];
-    gameWork.flags = 1;
-    gameWork.mode = 1;
-    gameWork.f14 = 2;
+    g->flags = 1;
+    g->mode = 1;
+    g->f14 = 2;
     if (titleSelection >= 0) {
         arg0->cursor = titleSelection;
     } else {
@@ -3811,6 +3811,19 @@ static char *titleMenuNames[11] = {
     "MOVIE PLAYER", "CHEATS", "OPTIONS",
 };
 
+/* The menu item i places after the cursor; the items form a ring. */
+static inline s32 titleItemAt(TitleWork *arg0, s32 i) {
+    s32 v = arg0->cursor + i;
+    if (v > 10) v -= 11;
+    return v;
+}
+
+/* The command string a bar runs. */
+static inline void barSetCmd(Obj2d *b, s32 *cmd) {
+    b->cmdStart = b->cmd = cmd;
+    b->wait = 0;
+}
+
 int titleOpenMenu(TitleWork *arg0, s32 arg1) {
     u32 c;
     s32 i, n, v;
@@ -3818,8 +3831,7 @@ int titleOpenMenu(TitleWork *arg0, s32 arg1) {
 
     titleInitRing(arg0, arg1);
     for (i = 0, n = 0; i < 11; i++) {
-        v = arg0->cursor + i;
-        if (v > 10) v -= 11;
+        v = titleItemAt(arg0, i);
         if (v == 7 && !(optionData.unlockedModes & 2)) continue;
         if (v == 8 && !(optionData.unlockedModes & 1)) continue;
         if (v == 9 && optionData.unlockedCheats == 0) continue;
@@ -3870,8 +3882,7 @@ s32 titleReopenMenu(TitleWork *arg0, s32 arg1) {
 
     titleInitRing(arg0, arg1);
     for (i = 0, n = 0; i < 11; i++) {
-        v = arg0->cursor + i;
-        if (v > 10) v -= 11;
+        v = titleItemAt(arg0, i);
         if (v == 7 && !(optionData.unlockedModes & 2)) continue;
         if (v == 8 && !(optionData.unlockedModes & 1)) continue;
         if (v == 9 && optionData.unlockedCheats == 0) continue;
@@ -3912,11 +3923,9 @@ s32 titleMoveMenu(TitleWork *arg0, s32 unused1) {
     u32 c;
     Obj2d *a, *b;
     s32 i, n, v;
-    s32 pad[4];
 
     for (i = 0, n = 0; i < 11; i++) {
-        v = arg0->cursor + i;
-        if (v > 10) v -= 11;
+        v = titleItemAt(arg0, i);
         if (v == 7 && !(optionData.unlockedModes & 2)) continue;
         if (v == 8 && !(optionData.unlockedModes & 1)) continue;
         if (v == 9 && optionData.unlockedCheats == 0) continue;
@@ -3933,18 +3942,15 @@ s32 titleMoveMenu(TitleWork *arg0, s32 unused1) {
         b->destY = BAR_Y(n);
         if (n == 0) {
             b->color = titleMenuColors[v];
-            b->cmdStart = b->cmd = arg0->cmdSelected;
-            b->wait = 0;
+            barSetCmd(b, arg0->cmdSelected);
         } else if (n == 1 || n == titleMenuCount - 1) {
             c = titleMenuColors[v];
             b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + BAR_ALPHA(n);
-            b->cmdStart = b->cmd = arg0->cmdIdle;
-            b->wait = 0;
+            barSetCmd(b, arg0->cmdIdle);
         } else {
             c = titleMenuColors[v];
             b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + BAR_ALPHA(n);
-            b->cmdStart = b->cmd = arg0->cmdIdle;
-            b->wait = 0;
+            barSetCmd(b, arg0->cmdIdle);
         }
         b->destW = b->w;
         b->destH = ROW_H(n);
@@ -3977,17 +3983,15 @@ s32 titleOpenOptions(TitleWork *arg0, s32 unused1) {
 
 s32 titleCloseOptions(TitleWork *arg0, s32 arg1) {
     Obj2d *a, *b;
-    s32 i, n, v;
+    s32 i, j, n, v;
     u32 c;
     Obj2d *t;
-    s32 pad[10];
 
     switch (arg1) {
     case 0:
         titleInitRing(arg0, arg1);
         for (i = 0, n = 0; i < 11; i++) {
-            v = arg0->cursor + i;
-            if (v > 10) v -= 11;
+            v = titleItemAt(arg0, i);
             if (v == 7 && !(optionData.unlockedModes & 2)) continue;
             if (v == 8 && !(optionData.unlockedModes & 1)) continue;
             if (v == 9 && optionData.unlockedCheats == 0) continue;
@@ -4006,18 +4010,15 @@ s32 titleCloseOptions(TitleWork *arg0, s32 arg1) {
             b->y = BAR_Y(n);
             if (n == 0) {
                 b->color = titleMenuColors[v];
-                b->cmdStart = b->cmd = arg0->cmdSelected;
-                b->wait = 0;
+                barSetCmd(b, arg0->cmdSelected);
             } else if (n == 1 || n == titleMenuCount - 1) {
                 c = titleMenuColors[v];
                 b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + BAR_ALPHA(n);
-                b->cmdStart = b->cmd = arg0->cmdIdle;
-                b->wait = 0;
+                barSetCmd(b, arg0->cmdIdle);
             } else {
                 c = titleMenuColors[v];
                 b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + BAR_ALPHA(n);
-                b->cmdStart = b->cmd = arg0->cmdIdle;
-                b->wait = 0;
+                barSetCmd(b, arg0->cmdIdle);
             }
             b->h = ROW_H(n);
             b->colorTime = 0x14;
@@ -4032,22 +4033,18 @@ s32 titleCloseOptions(TitleWork *arg0, s32 arg1) {
     default:
         break;
     }
-    t = arg0->back[0][0];
-    t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[0][1];
-    t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[0][2];
-    t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[0][3];
-    t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[1][0];
-    t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[1][1];
-    t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[1][2];
-    t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[1][3];
-    t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
+    for (j = 0; j < 4; j++) {
+        t = arg0->back[0][j];
+        t->destColor = 0x960000FF;
+        t->colorTime = 0x14;
+        t->animFlags |= 4;
+    }
+    for (j = 0; j < 4; j++) {
+        t = arg0->back[1][j];
+        t->destColor = 0x4E4BFF;
+        t->colorTime = 0x14;
+        t->animFlags |= 4;
+    }
     return 0;
 }
 
@@ -4525,10 +4522,9 @@ s32 moviePlayerShow(TitleWork *arg0, s32 arg1) {
     return 0;
 }
 
-s32 moviePlayerOpen(TitleWork *arg0) {
+s32 moviePlayerOpen(TitleWork *arg0, s32 unused1) {
     OptionMenu *p = &arg0->menu;
     s32 i;
-    s32 pad[2];
     arg0->menu.flags = 0;
     arg0->menu.page = 8;
     arg0->menu.cursor = 1;
@@ -4559,12 +4555,10 @@ s32 moviePlayerClose(TitleWork *arg0, void *arg1) {
     s32 i, n, v;
     u32 c;
     Obj2d *t;
-    s32 pad[8];
 
     titleInitRing(arg0, arg1);
     for (i = 0, n = 0; i < 11; i++) {
-        v = arg0->cursor + i;
-        if (v > 10) v -= 11;
+        v = titleItemAt(arg0, i);
         if (v == 7 && !(optionData.unlockedModes & 2)) continue;
         if (v == 8 && !(optionData.unlockedModes & 1)) continue;
         if (v == 9 && optionData.unlockedCheats == 0) continue;
@@ -4576,18 +4570,15 @@ s32 moviePlayerClose(TitleWork *arg0, void *arg1) {
         b = arg0->bars[v];
         if (n == 0) {
             b->color = titleMenuColors[v];
-            b->cmdStart = b->cmd = arg0->cmdSelected;
-            b->wait = 0;
+            barSetCmd(b, arg0->cmdSelected);
         } else if (n == 1 || n == titleMenuCount - 1) {
             c = titleMenuColors[v];
             b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + menuBarAlpha[n];
-            b->cmdStart = b->cmd = arg0->cmdIdle;
-            b->wait = 0;
+            barSetCmd(b, arg0->cmdIdle);
         } else {
             c = titleMenuColors[v];
             b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + menuBarAlpha[n];
-            b->cmdStart = b->cmd = arg0->cmdIdle;
-            b->wait = 0;
+            barSetCmd(b, arg0->cmdIdle);
         }
         b->colorTime = 0x14;
         n++;
@@ -4595,22 +4586,18 @@ s32 moviePlayerClose(TitleWork *arg0, void *arg1) {
         b->flags &= 0xFFFE7FFF;
     }
     moviePlayerShow(arg0, 0);
-    t = arg0->back[0][0];
-    t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[0][1];
-    t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[0][2];
-    t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[0][3];
-    t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[1][0];
-    t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[1][1];
-    t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[1][2];
-    t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[1][3];
-    t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
+    for (i = 0; i < 4; i++) {
+        t = arg0->back[0][i];
+        t->destColor = 0x960000FF;
+        t->colorTime = 0x14;
+        t->animFlags |= 4;
+    }
+    for (i = 0; i < 4; i++) {
+        t = arg0->back[1][i];
+        t->destColor = 0x4E4BFF;
+        t->colorTime = 0x14;
+        t->animFlags |= 4;
+    }
     arg0->wait = 0x14;
     sysWork.msgArgs[0] = 0xB;
     taskSendAll(0x100000);
@@ -4820,10 +4807,9 @@ s32 cheatsShow(TitleWork *arg0, s32 arg1) {
     return 0;
 }
 
-s32 cheatsOpen(TitleWork *arg0) {
+s32 cheatsOpen(TitleWork *arg0, s32 unused1) {
     OptionMenu *p = &arg0->menu;
     s32 i;
-    s32 pad[2];
     arg0->menu.flags = 0;
     arg0->menu.page = 9;
     arg0->menu.cursor = 1;
@@ -4854,12 +4840,10 @@ s32 cheatsClose(TitleWork *arg0, void *arg1) {
     s32 i, n, v;
     u32 c;
     Obj2d *t;
-    s32 pad[8];
 
     titleInitRing(arg0, arg1);
     for (i = 0, n = 0; i < 11; i++) {
-        v = arg0->cursor + i;
-        if (v > 10) v -= 11;
+        v = titleItemAt(arg0, i);
         if (v == 7 && !(optionData.unlockedModes & 2)) continue;
         if (v == 8 && !(optionData.unlockedModes & 1)) continue;
         if (v == 9 && optionData.unlockedCheats == 0) continue;
@@ -4871,18 +4855,15 @@ s32 cheatsClose(TitleWork *arg0, void *arg1) {
         b = arg0->bars[v];
         if (n == 0) {
             b->color = titleMenuColors[v];
-            b->cmdStart = b->cmd = arg0->cmdSelected;
-            b->wait = 0;
+            barSetCmd(b, arg0->cmdSelected);
         } else if (n == 1 || n == titleMenuCount - 1) {
             c = titleMenuColors[v];
             b->destColor = (((((c >> 8) & 0xFF) >> 1) << 8) | ((((c >> 16) & 0xFF) >> 1) << 16) | (((c >> 24) >> 1) << 24)) + menuBarAlpha[n];
-            b->cmdStart = b->cmd = arg0->cmdIdle;
-            b->wait = 0;
+            barSetCmd(b, arg0->cmdIdle);
         } else {
             c = titleMenuColors[v];
             b->destColor = ((((((c >> 8) & 0xFF) / 3) << 8) | ((((c >> 16) & 0xFF) / 3) << 16) | (((c >> 24) / 3) << 24))) + menuBarAlpha[n];
-            b->cmdStart = b->cmd = arg0->cmdIdle;
-            b->wait = 0;
+            barSetCmd(b, arg0->cmdIdle);
         }
         b->colorTime = 0x14;
         n++;
@@ -4890,22 +4871,18 @@ s32 cheatsClose(TitleWork *arg0, void *arg1) {
         b->flags &= 0xFFFE7FFF;
     }
     cheatsShow(arg0, 0);
-    t = arg0->back[0][0];
-    t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[0][1];
-    t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[0][2];
-    t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[0][3];
-    t->destColor = 0x960000FF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[1][0];
-    t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[1][1];
-    t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[1][2];
-    t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
-    t = arg0->back[1][3];
-    t->destColor = 0x4E4BFF; t->colorTime = 0x14; t->animFlags |= 4;
+    for (i = 0; i < 4; i++) {
+        t = arg0->back[0][i];
+        t->destColor = 0x960000FF;
+        t->colorTime = 0x14;
+        t->animFlags |= 4;
+    }
+    for (i = 0; i < 4; i++) {
+        t = arg0->back[1][i];
+        t->destColor = 0x4E4BFF;
+        t->colorTime = 0x14;
+        t->animFlags |= 4;
+    }
     arg0->wait = 0x14;
     sysWork.msgArgs[0] = 0x11;
     taskSendAll(0x100000);

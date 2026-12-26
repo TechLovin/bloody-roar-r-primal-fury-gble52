@@ -27,7 +27,7 @@ void gameInit(s32 arg0) {
     case 0:
         h = taskCreate(2, gameTask, 8);
         *h = 0;
-        taskRun();
+        taskRun(h);
         break;
     case 1:
         gameWork.mode = 0;
@@ -103,7 +103,6 @@ void gameApplyDebugMenu(DbgOptions *options) {
 void gameClear(s32 arg0) {
     GSt *g = &gameWork;
     s32 i;
-    s32 pad[4];
     g->flags = 0;
     g->f8 = 0;
     g->phase = 0;
@@ -132,20 +131,15 @@ void gameClear(s32 arg0) {
         playerInit(&g->players[i], i, arg0);
     }
     g->fight = 0;
-    gameWork.chrs[0] = 0;
-    gameWork.chrs[1] = 0;
-    g->chrs[2] = 0;
-    g->chrs[3] = 0;
+    for (i = 0; i < 4; i++) {
+        g->chrs[i] = 0;
+    }
     g->f690 = 0;
     g->loadedStage = -1;
-    g->loadedChrs[0] = -1;
-    g->loadedColors[0] = -1;
-    g->loadedChrs[1] = -1;
-    g->loadedColors[1] = -1;
-    g->loadedChrs[2] = -1;
-    g->loadedColors[2] = -1;
-    g->loadedChrs[3] = -1;
-    g->loadedColors[3] = -1;
+    for (i = 0; i < 4; i++) {
+        g->loadedChrs[i] = -1;
+        g->loadedColors[i] = -1;
+    }
     g->f678 = 0;
     g->f67C = 0;
     g->f680 = 0;
@@ -501,12 +495,12 @@ s32 gameStartNameEntry(s32 arg0) {
 }
 
 s32 gameSaveRanking(Player *player, u8 *name) {
+    GSt *g = &gameWork;
     s32 r;
-    s32 pad[2];
     optionData.initials[0] = name[0];
     optionData.initials[1] = name[1];
     optionData.initials[2] = name[2];
-    switch (gameWork.mode) {
+    switch (g->mode) {
     case 2:
         r = rankingFind(player, 0);
         if (r >= 0) {

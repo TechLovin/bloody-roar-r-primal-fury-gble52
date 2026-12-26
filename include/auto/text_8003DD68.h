@@ -47,17 +47,17 @@ void replayStop(s32 arg0);
 void replayStart(s32 arg0, s32 arg1);
 void replayRestart(s32 arg0, s32 arg1);
 void fn_8003FF2C(s32 arg0);
-void replayEnd(); /* no parameter list: callers pass different arguments */
-s32 replayState(); /* no parameter list: callers pass different arguments */
+void replayEnd(s32 unused);
+s32 replayState(s32 arg0);
 s32 fn_8003FFA8(s32 arg0);
 ReplayCtrl *replayGetWork(void);
-s32 fn_8003FFD4(); /* no parameter list: callers pass different arguments */
+s32 fn_8003FFD4(s32 unused);
 void opponentsForPlayer(Player *a, s32 arg1);
 void opponentsInitArcade(Player *a);
 void opponentsInitSurvival(Player *a, s32 unused1);
 void opponentsInitTimeAttack(Player *a, s32 unused1);
 void opponentsInitOther(Player *a);
-void randShuffle(); /* no parameter list: callers pass different arguments */
+void randShuffle(s16 *arg0, s32 arg1, s32 unused2);
 void opponentsInit(Player *arg0, s32 arg1);
 void opponentsSetCurrent(s32 arg0);
 int opponentsNext(s32 arg0);

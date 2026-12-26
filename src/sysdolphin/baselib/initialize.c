@@ -24,7 +24,7 @@
 static s32 hsdHeapStart;
 static s32 hsdHeapEnd;
 static s32 hsdRenderPass;
-static s32 hsdFifoObj;
+static GXFifoObj *hsdFifoObj;
 static s32 hsdPixelFormat;
 static s32 hsdInitDone;
 static s32 hsdInitWarned;
@@ -71,9 +71,9 @@ void HSD_InitComponent(void) {
     hsdInitDone = 1;
 }
 
-void HSD_GXSetFifoObj(s32 arg0) {
+void HSD_GXSetFifoObj(GXFifoObj *fifo) {
     MemReport.gxfifo = hsdFifoSize;
-    hsdFifoObj = arg0;
+    hsdFifoObj = fifo;
 }
 
 void HSD_DVDInit(void) {

@@ -794,7 +794,7 @@ u32 *scrOpModel(Script *script, ScrThread *thread, u32 *p) {
     case 27:
         p = scrGetTwoOperands(script, task, &a, &b, p);
         sp = task->sp;
-        task->cond = task->result = modelAddChildren(*a, *b, *sp);
+        task->cond = task->result = modelAddChildren((Model *) *a, *b, *sp);
         task->sp++;
         break;
     case 28:
@@ -1379,7 +1379,7 @@ u32 *scrOpPause(Script *script, ScrThread *thread, u32 *p) {
     switch ((u8)(*p >> 16)) {
     case 0:
         p = scrGetOperand(script, thread, &a, p);
-        pauseInit(*a, a);
+        pauseInit(*a);
         break;
     case 1:
         pauseExit();
@@ -1393,7 +1393,7 @@ u32 *scrOpPause(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 3:
         p = scrGetOperand(script, thread, &a, p);
-        pauseHold(*a, a);
+        pauseHold(*a);
         break;
     case 4:
     case 5:
@@ -1407,7 +1407,7 @@ u32 *scrOpPause(Script *script, ScrThread *thread, u32 *p) {
         break;
     case 11:
         p = scrGetOperand(script, thread, &a, p);
-        r = (s32) padSetConfig(*a, a);
+        r = (s32) padSetConfig((PadConfig *) *a);
         thread->result = (s32) r;
         thread->cond = (s32) r;
         break;
@@ -1754,7 +1754,7 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
             thread->result = (s32) r;
             thread->cond = (s32) r;
         } else {
-            r = fn_80013AC4(r);
+            r = fn_80013AC4((HSD_RObj *) r);
             thread->result = (s32) r;
             thread->cond = (s32) r;
         }
@@ -1788,7 +1788,7 @@ u32 *scrOpLight(Script *script, ScrThread *thread, u32 *p) {
             thread->result = (s32) r;
             thread->cond = (s32) r;
         } else {
-            r = fn_80013564(r);
+            r = fn_80013564((HSD_RObj *) r);
             thread->result = (s32) r;
             thread->cond = (s32) r;
         }

@@ -82,7 +82,7 @@ s32 selectUpdate(SelectWork *work, SelectView *view, s32 arg2);
 s32 selectDrawHelp(SelectWork *work, SelectView *view, s32 unused2);
 void selectCamCreate(void);
 void selectCamFree(void);
-void selectLightCreate(); /* no parameter list: callers pass different arguments */
+void selectLightCreate(void *arg0, s32 unused1, s32 unused2);
 void selectLightFree(void);
 void selectClearWork(SelectView *view);
 void selectInitIcons(SelectWork *work);

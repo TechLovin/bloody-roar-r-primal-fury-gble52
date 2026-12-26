@@ -9,7 +9,7 @@ s32 drawTestTask(s32 *arg0, u32 arg1);
 
  /* 0x14C */
 
-s32 sndTestCreate(); /* no parameter list: callers pass different arguments */
+s32 sndTestCreate(s32 unused);
 s32 sndTestTask(s32 *arg0, u32 arg1);
 s32 messageTestCreate(s32 arg0);
 s32 messageTestUnlockTask(s32 *arg0, u32 arg1);

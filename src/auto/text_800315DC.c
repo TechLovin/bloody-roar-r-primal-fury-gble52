@@ -1784,11 +1784,10 @@ void chrPrintHit(Chr *arg0, s32 unused) {
     dbgPrintf("ATK%d DMG%d HIT%d,%d\n", arg0->attackActive, arg0->damageActive, arg0->hitCount, arg0->addedHits);
 }
 
-void chrDrawCollision(Chr *arg0) {
+void chrDrawCollision(Chr *arg0, s32 unused1) {
     Mtx sp70;
     Mtx sp40;
     Mtx sp10;
-    s32 pad[1];
     s32 var_r31 = 0;
     s32 mode = arg0->index;
 

@@ -117,7 +117,7 @@ s32 motBankStart(Motion *motion, MotBank *bank, s32 actNo, f32 blendEnd);
 void motClear(Motion *a, s32 unused1);
 void motInitJointGroups(Motion *motion, s32 unused1);
 void motBlendToRest(MotValue *o, s32 idx, f32 a, f32 b, f32 c);
-void jointInit(ModelJoint *joint) {
+void jointInit(ModelJoint *joint, s32 unused1) {
     joint->flags = 0;
     joint->jobj = NULL;
     joint->joint = NULL;

@@ -568,9 +568,9 @@ void *assetAlloc(void *arg0, u32 arg1) {
 
 void *assetLoadFile(void *arg0, u32 arg1) {
     if (arg1 == 0U) {
-        fileLoadAlloc();
+        fileLoadAlloc((s32) arg0);
     } else {
-        fileLoadAllocEnd();
+        fileLoadAllocEnd((s32) arg0);
     }
 }
 
@@ -596,7 +596,7 @@ HSD_Archive *assetParseArchive(s32 arg0, u32 arg1) {
     u32 var_r3;
     u8 pad[8];
 
-    var_r3 = (arg1 == 0U) ? fileLoadAlloc() : fileLoadAllocEnd();
+    var_r3 = (arg1 == 0U) ? fileLoadAlloc((s32) arg0) : fileLoadAllocEnd((s32) arg0);
     if (var_r3 == 0) {
         return NULL;
     }

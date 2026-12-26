@@ -63,18 +63,7 @@ void psSetUserFunc(HSD_Generator *gp, HSD_psUserFunc *userfunc) {
 void psUpdateParticleJObj(HSD_Generator *gp) {
     HSD_JObj *jobj;
     if (gp != NULL && !(gp->kind & 0x800) && (gp->type & 0x200) && (jobj = gp->jobj) != NULL) {
-        if (jobj != NULL) {
-            u32 flags;
-            s32 dirty;
-            if (jobj == NULL) {
-                __assert("jobj.h", 0x232, "jobj");
-            }
-            flags = jobj->flags;
-            dirty = (!(flags & 0x800000) && (flags & 0x40));
-            if (dirty != 0) {
-                HSD_JObjSetupMatrixSub(jobj);
-            }
-        }
+        HSD_JObjSetupMatrix(jobj);
         if ((gp->type & 0x100) && gp->appsrt != NULL) {
             if (gp->appsrt->gp == gp) {
                 gp->appsrt->translate.x = gp->jobj->mtx[0][3];
@@ -326,21 +315,10 @@ static inline f32 absf(f32 x) {
 
 s32 applyForceJObj(HSD_Particle *pp, HSD_JObj *jobj, f32 force, f32 radius) {
     f32 dx, dy, dz, d, t;
-    s32 flags;
-    s32 dirty;
     if (jobj == NULL || radius < 0.0f) {
         return 0;
     }
-    if (jobj != NULL) {
-        if (jobj == NULL) {
-            __assert("jobj.h", 0x232, "jobj");
-        }
-        flags = jobj->flags;
-        dirty = (!(flags & 0x800000) && (flags & 0x40));
-        if (dirty != 0) {
-            HSD_JObjSetupMatrixSub(jobj);
-        }
-    }
+    HSD_JObjSetupMatrix(jobj);
     dx = jobj->mtx[0][3] - pp->pos.x;
     dy = jobj->mtx[1][3] - pp->pos.y;
     dz = jobj->mtx[2][3] - pp->pos.z;

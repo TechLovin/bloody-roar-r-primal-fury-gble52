@@ -163,9 +163,8 @@ void fightKoReplay(FightWork *arg0, s32 unused1) {
             sndRequest(0x300, 0x127, 0x7F00, 0);
         }
         {
-            s32 t = s->koTime;
-            s->koTime = t + 1;
-            if (replayState(-1, t) == 4 || s->koTime > 0x2D) {
+            s->koTime++;
+            if (replayState(-1) == 4 || s->koTime > 0x2D) {
                 s32 u;
                 fadeSetFlags(1);
                 s->koTime = 0;
@@ -257,9 +256,8 @@ void fightKoReplay(FightWork *arg0, s32 unused1) {
             pauseHold(2);
         }
         {
-            s32 t = s->koTime;
-            s->koTime = t + 1;
-            if (replayState(-1, t) == 4 || s->koTime > 0x2D) {
+            s->koTime++;
+            if (replayState(-1) == 4 || s->koTime > 0x2D) {
 end:
                 sysWork.msgArgs[0] = 0x1A;
                 taskSendAll(0x1000);
@@ -406,9 +404,9 @@ s32 fightCheckRoundEnd(FightWork *p, s32 arg1) {
 }
 
 s32 fightJudge(FightWork *arg0, s32 unused1) {
-    s32 pad[2];
-    Chr *p1 = gameWork.chrs[0];
-    Chr *p2 = gameWork.chrs[1];
+    GSt *g = &gameWork;
+    Chr *p1 = g->chrs[0];
+    Chr *p2 = g->chrs[1];
     Player *a = p1->player;
     Player *b = p2->player;
     if (arg0->round < 0) {

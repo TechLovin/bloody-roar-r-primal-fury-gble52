@@ -93,7 +93,7 @@ void parDraw(HSD_GObj *gobj) {
 }
 
 void parExit(void) {
-    parTaskFree((s32) parTaskWork);
+    parTaskFree(parTaskWork);
     psKillAllParticles();
     psKillAllGenerators();
     psExit();
@@ -142,7 +142,7 @@ s32 parTask(ParTask *arg0, u32 arg1) {
         break;
     case 0xF0:
     case 0xF1:
-        parTaskFree((s32) arg0);
+        parTaskFree(arg0);
         break;
     }
     return 0;
@@ -170,9 +170,9 @@ void parKillGame(void) {
     }
 }
 
-void parTaskFree(s32 unused0) {
+void parTaskFree(void *data) {
     if ((s32) parActive != 0) {
-        taskDelete();
+        taskDelete(data);
         parActive = 0;
     }
 }

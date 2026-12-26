@@ -128,8 +128,7 @@ void gobjRunCameras(void) {
 
 void HSD_GObj_LObjCallback(HSD_GObj *gobj, u32 pass) {
     lobjSetCurrentAll(gobj->hsd_obj);
-    HSD_CObjGetCurrent();
-    HSD_LObjSetupInit();
+    HSD_LObjSetupInit(HSD_CObjGetCurrent());
 }
 
 void HSD_GObj_JObjCallback(HSD_GObj *gobj, u32 pass) {

@@ -221,15 +221,15 @@ typedef struct Chr {
 void *chrCreateForPlayer(struct Player *player, s32 arg1);
 void *chrCreate(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 void chrInitRound(Chr *p, s32 arg1);
-void chrUpdateInput(); /* no parameter list: callers pass different arguments */
-void chrUpdateAction(); /* no parameter list: callers pass different arguments */
-void chrUpdateMotion(); /* no parameter list: callers pass different arguments */
+void chrUpdateInput(Chr *arg0, s32 unused1);
+void chrUpdateAction(Chr *arg0, s32 unused1);
+void chrUpdateMotion(Chr *arg0, s32 unused1);
 void chrUpdateModel(Chr *p, s32 arg1);
-void chrUpdateContact(); /* no parameter list: callers pass different arguments */
-void fn_8003D618(); /* no parameter list: callers pass different arguments */
+void chrUpdateContact(Chr *a, s32 unused1);
+void fn_8003D618(s32 unused0, s32 unused1);
 
 
-void chrDebugPrint(); /* no parameter list: callers pass different arguments */
+void chrDebugPrint(Chr *arg0, s32 unused1);
 void chrFree(Chr *obj);
 s32 chrFindOther(Chr *a0, s32 arg1);
 s32 chrFindAttacker(Chr *arg0, s32 arg1);

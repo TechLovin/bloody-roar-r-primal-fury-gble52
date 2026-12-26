@@ -93,8 +93,8 @@ s32 mcProbeUpdateFailed(s32 unused0);
 s32 mcMountMsg(s32 arg0);
 s32 mcFormatMsg(s32 arg0);
 s32 mcCheckMsg(s32 arg0);
-s32 mcOpenMsg(); /* no parameter list: callers pass different arguments */
-s32 mcCreateMsg(); /* no parameter list: callers pass different arguments */
+s32 mcOpenMsg(s32 arg0, char *unused1, s32 unused2);
+s32 mcCreateMsg(s32 arg0, char *unused1, s32 unused2);
 s32 mcReadStart(s32 a, s32 b, s32 c, s32 d);
 s32 mcReadPoll(s32 a, s32 b, s32 c, s32 d);
 s32 mcWriteStart(s32 a, s32 b, s32 c, s32 d);
