@@ -1047,13 +1047,14 @@ static inline u32 getJObj(HSD_GObj *gobj) {
 }
 
 void modelDrawFlat(HSD_GObj *gobj, u8 r, u8 g, u8 b, u8 a, s32 mode) {
-    u32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     u32 jobj;
+    s32 blend; /* GUESS: takes the 4 bytes of frame the original has */
 
     HSD_StateInitTev();
     HSD_SetupTevStageAll(&const_tev);
     HSD_StateSetNumTexGens();
-    switch (mode & 0xF0) {
+    blend = mode & 0xF0;
+    switch (blend) {
     case 0:
         HSD_SetupPEMode(0, &blend_pe);
         break;

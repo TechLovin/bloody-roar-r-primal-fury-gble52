@@ -110,6 +110,7 @@ static inline void trail_strip_vtx(Vec *p, GXColor *c, u8 alpha) {
 }
 
 
+/* GUESS: the inlines here and below; they explain the frames of the functions that make a trail. */
 static inline void *Trail_Alloc(s32 size) {
     void *buf = heapAlloc(&mainHeap, size);
     return buf;

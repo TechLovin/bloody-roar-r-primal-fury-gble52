@@ -1000,22 +1000,17 @@ f32 motKeyToTime(Motion *motion, s32 idx) {
 }
 
 
-#pragma push
-/* needs 60.0f * time computed twice in the second and third secToIndex: without this it is kept (8 instructions) */
-#pragma opt_common_subs off
 void motDebugPrint(Motion *motion) {
-    MotData *in;
     s32 i;
     f32 *v;
     MotKeys *r;
-    f32 start, end;
 
     if (motion->data != NULL) {
         motPrintFlags(motion);
         dbgPrintf("flag%04x act_no%04x time%4.3f fps%4.3f\n", motion->flags, motion->actNo, motion->time, motion->timeStep);
         dbgPrintf("%3d (%3d:%4.3f)-(%3d:%4.3f)\n", secToIndex(motion->time),
-                    secToIndex(start = (in = motion->data)->start), start,
-                    secToIndex(end = in->end), end);
+                    secToIndex(motion->data->start), motion->data->start,
+                    secToIndex(motion->data->end), motion->data->end);
         r = motion->data->keys;
         v = r->times;
         if (r->joint < 0) {
@@ -1026,7 +1021,6 @@ void motDebugPrint(Motion *motion) {
         }
     }
 }
-#pragma pop
 
 static char *motFlagNames[37] = {
     "STOP", "END", "REV", "LOOP", "DEBUG", "MOVE", "INTER", "UPDATE", "GROUP", "RESREV",

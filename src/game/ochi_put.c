@@ -1314,7 +1314,6 @@ void viewMenuDraw(HSD_GObj *gobj, u32 pass) {
 }
 
 s32 viewMenuMotion(ViewMenu *menu, u16 item) {
-    s32 pad[20]; /* needs 80 more bytes of frame here; cause unknown */
     Model *o;
     Motion *f;
     ViewModel *q;
@@ -1339,7 +1338,7 @@ s32 viewMenuMotion(ViewMenu *menu, u16 item) {
     if (!(item & 0x100)) {
         in = &padAll.pressed;
         if (in[0] & 0x100) {
-            q = o->gobj->user_data;
+            q = HSD_GObjGetUserData(o->gobj);
             f = q->motions;
             if (f != NULL) {
                 fl = 0;
@@ -1354,7 +1353,7 @@ s32 viewMenuMotion(ViewMenu *menu, u16 item) {
             }
         }
         if (in[0] & 0x200) {
-            ((ViewModel *) o->gobj->user_data)->motions->flags ^= 1;
+            ((ViewModel *) HSD_GObjGetUserData(o->gobj))->motions->flags ^= 1;
         }
     }
     switch (key) {
@@ -1371,7 +1370,7 @@ s32 viewMenuMotion(ViewMenu *menu, u16 item) {
         break;
     case 2:
         if (!(padAll.held & 0xF) && menuAdjustValue(&menu->loop, 0, 1, 1) != 0) {
-            ViewModel *q2 = o->gobj->user_data;
+            ViewModel *q2 = HSD_GObjGetUserData(o->gobj);
             if (q2->motions != NULL) {
                 Motion *f2 = q2->motions;
                 fl = 0;
@@ -1389,7 +1388,7 @@ s32 viewMenuMotion(ViewMenu *menu, u16 item) {
         break;
     case 3:
         if (!(padAll.held & 0xF) && menuAdjustValue(&menu->reverse, 0, 1, 1) != 0) {
-            q = o->gobj->user_data;
+            q = HSD_GObjGetUserData(o->gobj);
             f = q->motions;
             if (f != NULL) {
                 fl = 0;
@@ -1408,7 +1407,7 @@ s32 viewMenuMotion(ViewMenu *menu, u16 item) {
         break;
     case 4:
         if (!(padAll.held & 0xF) && menuAdjustValue(&menu->move, 0, 1, 1) != 0) {
-            q = o->gobj->user_data;
+            q = HSD_GObjGetUserData(o->gobj);
             f = q->motions;
             if (f != NULL) {
                 fl = 0;
@@ -1427,7 +1426,7 @@ s32 viewMenuMotion(ViewMenu *menu, u16 item) {
         break;
     case 5:
         if (!(padAll.held & 0xF) && menuAdjustValue(&menu->debug, 0, 1, 1) != 0) {
-            ViewModel *q2 = o->gobj->user_data;
+            ViewModel *q2 = HSD_GObjGetUserData(o->gobj);
             if (q2->motions != NULL) {
                 Motion *f2 = q2->motions;
                 fl = 0;
@@ -1445,7 +1444,7 @@ s32 viewMenuMotion(ViewMenu *menu, u16 item) {
         break;
     case 6:
         if (!(padAll.held & 0xF) && menuAdjustValue(&menu->speed, -0x3e7, 0x3e7, 1) != 0) {
-            q = o->gobj->user_data;
+            q = HSD_GObjGetUserData(o->gobj);
             if (q->motions != NULL) {
                 q->motions->timeStep = ((1.0f / 60.0f) * menu->speed) / 100.0f;
             }

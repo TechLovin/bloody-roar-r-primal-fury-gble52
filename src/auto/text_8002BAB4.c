@@ -555,6 +555,7 @@ void hudUpdateBeast(Hud *hud) {
     }
 }
 
+/* GUESS: an inline of its own, for the frame it takes. */
 static inline HudCombo *hudGetCombo(Hud *hud, s32 player) {
     return &hud->combos[player];
 }

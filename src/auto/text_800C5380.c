@@ -416,6 +416,7 @@ void fxViewInit(void) {
     fxViewToolsCreate();
 }
 
+/* GUESS: an inline of its own, for the frame it takes. */
 static inline HSD_GObj *gobjFirstInLink(s32 link) {
     return gobjPLinkHeads[link];
 }

@@ -1493,6 +1493,7 @@ s32 selectDrawHelp(SelectWork *work, SelectView *view, s32 unused2) {
     return 1;
 }
 
+/* GUESS: an inline of its own, for the frame it takes. */
 static inline HSD_CObj *selectCamInit(void) {
     HSD_RectU16 scissor;
     HSD_RectF32 viewport;
@@ -1524,6 +1525,7 @@ static inline HSD_CObj *selectCamInit(void) {
     return o;
 }
 
+/* GUESS: an inline of its own, for the frame it takes. */
 static inline void camInitGObj(HSD_GObj *gobj, HSD_CObj *cobj) {
     u8 kind = gobjKindCObj;
     gobjSetObj(gobj, kind, cobj);

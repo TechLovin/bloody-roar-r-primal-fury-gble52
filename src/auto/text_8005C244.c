@@ -4620,11 +4620,17 @@ s32 moviePlayerIsUnlocked(u32 id) {
     }
 }
 
+/* As closeMenu, for the movie page: its exit item is the second. */
+static inline void movieCloseMenu(OptionMenu *menu) {
+    Obj2d *item = menu->items[2];
+    item->flags &= ~0x8000;
+    restartItem(item, menu->cmdPress);
+    menu->flags |= 2;
+    menu->wait = 0x18;
+}
+
 s32 moviePlayerUpdate(TitleWork *work, void *slide) {
     OptionMenu *p = &work->menu;
-    Obj2d *q;
-    s32 *v;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if (work->menu.wait != 0) {
         p->wait -= 1;
         return 1;
@@ -4691,26 +4697,12 @@ s32 moviePlayerUpdate(TitleWork *work, void *slide) {
                 menuHighlightItem(work, 0, slide);
                 menuUpdateArrows(work, 0, 2, 0);
                 menuSetLabels(work, 0, 1, 0);
-                q = p->items[2];
-                q->flags &= 0xFFFF7FFF;
-                v = p->cmdPress;
-                q->cmd = v;
-                q->cmdStart = v;
-                q->wait = 0;
-                p->flags |= 2;
-                p->wait = 0x18;
+                movieCloseMenu(p);
             } else if (padAll.pressed & 0x100) {
                 switch (p->cursor) {
                 case 2:
                     sndRequest(0x300, 6, 0x7F00, 0);
-                    q = p->items[2];
-                    q->flags &= 0xFFFF7FFF;
-                    v = p->cmdPress;
-                    q->cmd = v;
-                    q->cmdStart = v;
-                    q->wait = 0;
-                    p->flags |= 2;
-                    p->wait = 0x18;
+                    movieCloseMenu(p);
                     break;
                 }
             } else if (padAll.pressed & 0x400) {

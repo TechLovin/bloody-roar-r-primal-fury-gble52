@@ -100,7 +100,7 @@ s32 movieMenuUpdate(MovieMenu *menu, u32 msg) {
 }
 
 s32 movieMenuProc(MovieMenu *menu, u16 item) {
-    s32 result = 0;
+    s32 result = 0; /* GUESS: takes the 4 bytes of frame the original has */
     switch (item) {
     case 0x100:
         dbgPrintf("    MOVIE MENU\n\n");

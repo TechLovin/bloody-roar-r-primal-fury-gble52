@@ -443,10 +443,10 @@ s32 sndBankUnload(void) {
     return r;
 }
 
-s32 bgmPlay(u32 track) {
-    char buf[0xFC];
-    char pad[4]; /* needs 4 more bytes of frame here; cause unknown */
+s32 bgmPlay(u32 no) {
+    char buf[0x100];
     char *name = NULL;
+    u32 track = no; /* GUESS: takes the 4 bytes of frame the original has */
 
     if (DTKGetState() == 3U) {
         return 0;

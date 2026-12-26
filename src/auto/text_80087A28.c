@@ -446,9 +446,18 @@ s32 messageTestUnlockTask(s32 *task, u32 msg) {
     return 0;
 }
 
+/* GUESS: an inline of its own, for the frame it takes. */
+static inline s32 getLanguage(void) {
+    return sysWork.language;
+}
+
+/* text_8005AD58.c has the same. */
+static inline void setLanguage(s32 language) {
+    sysWork.language = language;
+}
+
 s32 messageTestCardTask(s32 *task, u32 msg) {
     s32 saved;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
     if (msg != 0) {
         *task = 0xF0;
     }
@@ -465,11 +474,11 @@ s32 messageTestCardTask(s32 *task, u32 msg) {
             task[2] = (task[2] <= 0) ? 0x7D : task[2] - 1;
         }
         if ((task[2] & 1) == 0) {
-            saved = sysWork.language;
-            sysWork.language = 0;
+            saved = getLanguage();
+            setLanguage(0);
         } else {
-            saved = sysWork.language;
-            sysWork.language = 1;
+            saved = getLanguage();
+            setLanguage(1);
         }
         switch (task[2]) {
         case 0x0: case 0x1: mcDrawMessage(0, 0, 8); break;
@@ -535,7 +544,7 @@ s32 messageTestCardTask(s32 *task, u32 msg) {
         case 0x7A: case 0x7B: mcDrawMessage(0, 0x46, 8); break;
         case 0x7C: case 0x7D: mcDrawMessage(0, 0x48, 8); break;
         }
-        sysWork.language = saved;
+        setLanguage(saved);
         break;
     case 0xF0:
         *task = 0xF1;

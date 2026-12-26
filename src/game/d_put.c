@@ -3010,42 +3010,30 @@ s32 camSetupScaled(HSD_CObj *cobj) {
     return 1;
 }
 
+/* GUESS: an inline of its own, for the frame its result takes. */
+static inline HSD_GObj *textGetCamera(s32 i) {
+    return textCameras[i];
+}
+
 void spriteListGXProc(HSD_GObj *gobj, u32 pass) {
-    HSD_VtxDescList *e;
     HSD_CObj *cobj;
-    HSD_GObj **cam;
     s32 i;
     SpriteList *c;
     HSD_GObj *o;
     DrawCam *s;
-    u8 pad[0x18]; /* needs 24 more bytes of frame here; cause unknown */
 
-    c = gobj->user_data;
+    c = HSD_GObjGetUserData(gobj);
     if (pass == c->pass) {
-        i = 0;
-        cam = textCameras;
-        for (; i < 4; i++, cam++) {
-            o = *cam;
+        for (i = 0; i < 4; i++) {
+            o = textGetCamera(i);
             if (o != NULL) {
-                s = o->user_data;
+                s = HSD_GObjGetUserData(o);
                 if (c->camNo == -1 || s->no == c->camNo) {
                 fogOff();
                 spriteListCObj = HSD_CObjGetCurrent();
-                cobj = (*cam)->hsd_obj;
+                cobj = HSD_GObjGetHSDObj(textCameras[i]);
                 camSetupScaled(cobj);
-                if (spriteVtxDesc != NULL) {
-                    GXSetCullMode(0);
-                    GXClearVtxDesc();
-                    e = spriteVtxDesc;
-                    while (e->attr != 0xFF) {
-                        GXSetVtxDesc(e->attr, e->attr_type);
-                        GXSetVtxAttrFmt(0, e->attr, e->comp_cnt, e->comp_type, e->frac);
-                        if (e->attr_type != 1) {
-                            GXSetArray(e->attr, e->vertex, e->stride);
-                        }
-                        e++;
-                    }
-                }
+                setVtxDescList(spriteVtxDesc);
                 GXSetCurrentMtx(0);
                 spriteDraw(c->head, cobj);
                 HSD_StateInvalidate(-1);

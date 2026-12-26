@@ -1409,7 +1409,7 @@ void vecFromRollDeg(f32 *out, f32 x) {
     out[2] = out[3] = 0.0f;
 }
 
-/* whether it is an expression (type 0) */
+/* whether it is an expression (type 0). GUESS: an inline. */
 static inline s32 robjIsExp(HSD_RObj *robj) {
     return !(robj->flags & 0x70000000) ? 1 : 0;
 }

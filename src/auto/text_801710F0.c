@@ -269,8 +269,9 @@ void BitReader_ReadTree(BitReader *reader, s32 isSigned, s32 scale) {
 }
 
 #pragma push
-/* needs the bit reader expanded: MWCC calls BitReader_GetBit without this */
-#pragma inline_depth(4)
+/* needs the bit reader expanded: MWCC calls BitReader_GetBit without this. As a macro it is not called, but its
+ * registers differ */
+#pragma inline_depth(3)
 void Ipic_BasisNumDec(SeqWork *work) {
     {
         s32 j;
@@ -1087,8 +1088,9 @@ void MotionComp(PlaneDesc *planes, MCPlane *mcplanes, s32 dx, s32 dy) {
 }
 
 #pragma push
-/* needs the bit reader expanded: MWCC calls BitReader_GetBit without this */
-#pragma inline_depth(4)
+/* needs the bit reader expanded: MWCC calls BitReader_GetBit without this. As a macro it is not called, but its
+ * registers differ */
+#pragma inline_depth(3)
 void decode_PB_cc(SeqWork *ctx, MCPlane *mcplanes, s32 proc, s32 ref) {
     BlockData *blocks;
     u8 v = (ref << 5) | (proc << 4);

@@ -199,7 +199,7 @@ static inline void *poolGet(Pool *pool) {
     return data;
 }
 
-/* Puts a node behind another one of the list. */
+/* Puts a node behind another one of the list. GUESS: an inline. */
 static inline void listInsert(ListNode *prev, ListNode *node, void *item) {
     prev->next->prev = node;
     node->item = item;
@@ -208,7 +208,7 @@ static inline void listInsert(ListNode *prev, ListNode *node, void *item) {
     prev->next = node;
 }
 
-/* Puts a node at the end of the list. */
+/* Puts a node at the end of the list. GUESS: an inline. */
 static inline void listAppend(ListNode *head, ListNode *node, void *item) {
     ListNode *prev = head->prev;
     listInsert(prev, node, item);

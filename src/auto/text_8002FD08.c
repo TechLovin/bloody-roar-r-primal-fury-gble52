@@ -712,6 +712,7 @@ end:
     return 0;
 }
 
+/* GUESS: an inline of its own, for the frame it takes. */
 static inline Player *chrGetPlayer(s32 n) {
     return gameWork.chrs[n]->player;
 }

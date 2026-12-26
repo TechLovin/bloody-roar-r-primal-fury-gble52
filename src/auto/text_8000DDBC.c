@@ -342,9 +342,6 @@ u32 packLoadFile(const char *name, void *dst) {
     return (n >> 5) << 5;
 }
 
-#pragma push
-/* needs ref in one register all the time: without this the distance and the address get two (19 instructions) */
-#pragma opt_lifetimes off
 u32 lzDecode(u8 *out, u8 *packed, u32 packedSize, u32 size) {
     u8 *dst = out;
     u8 *src = packed;
@@ -374,14 +371,12 @@ u32 lzDecode(u8 *out, u8 *packed, u32 packedSize, u32 size) {
             if (bit) len += 1;
             len += 1;
             /* ref holds the negative distance first, then the address */
-            ref = (u8 *)(*src++ - 0x100);
-            ref = dst + (s32)ref;
+            ref = dst + *src++ - 0x100;
         } else {
             lo = src[1];
-            ref = (u8 *)((((src[0] << 8) | lo) >> 3) - 0x2000);
+            ref = dst + (((src[0] << 8) | lo) >> 3) - 0x2000;
             src += 2;
             lo &= 7;
-            ref = dst + (s32)ref;
             if (lo == 0) {
                 len = *src++;
                 if (len == 0) break;
@@ -398,4 +393,3 @@ u32 lzDecode(u8 *out, u8 *packed, u32 packedSize, u32 size) {
     if (dst != out + size) return 0;
     return size;
 }
-#pragma pop

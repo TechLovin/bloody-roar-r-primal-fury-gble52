@@ -115,19 +115,23 @@ void hostCheck(s32 unused0) {
     }
 }
 
-s32 hostOpen(s32 channel) {
-    s32 chan;
-    s32 pad[2]; /* needs 8 more bytes of frame here; cause unknown */
-
-    chan = channel;
-    if (chan < 0) {
+/* GUESS: an inline of its own, for the frame its result takes. */
+static inline s32 hostFindDevice(s32 device) {
+    if (device < 0) {
         hostDevice = -1;
         MCCEnumDevices(hostEnumCallback);
-        chan = hostDevice;
-        if (chan < 0) {
-            chan = 0;
+        device = hostDevice;
+        if (device < 0) {
+            device = 0;
         }
     }
+    return device;
+}
+
+s32 hostOpen(s32 channel) {
+    s32 chan;
+
+    chan = hostFindDevice(channel);
     hostExiChannel = chan;
     hostOpened = 1;
     hostConnected = 0;

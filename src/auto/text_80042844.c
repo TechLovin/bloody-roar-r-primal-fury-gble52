@@ -1332,45 +1332,35 @@ s32 camGetAngleY(s32 unused) {
     return -mathAtan2(dir.x, dir.z);
 }
 
-f32 stageGetFighterDepth(FightCam *cam, s32 unused1) {
-    f32 a[3];
-    f32 b[3];
-    f32 pad[11]; /* needs 44 more bytes of frame here; cause unknown */
-    HSD_GObj *r;
-    HSD_CObj *t30;
-    Chr *o1;
-    Chr *o2;
-    int r1, r2;
-    HSD_CObj *cobj;
+/* Move a point from the world into the view of a camera. GUESS: an inline, for the frame it takes. */
+static inline void camWorldToView(HSD_CObj *cobj, Vec *pos, Vec *out) {
+    MtxPtr mtx = HSD_CObjGetViewingMtxPtrDirect(cobj);
+    PSMTXMultVec(mtx, pos, out);
+}
 
-    r = gobjFind(0);
-    if (r == 0) {
-        r = GObj_Create(0, 0, 0x80);
-        cobj = mirrorCamInit();
-        gobjSetObj(r, gobjKindCObj, cobj);
-        GObj_SetupGXLinkMax(r, camGXProc, 10);
-        r->gxlink_prios = 0x40100401;
-    }
-    o1 = cam->targets[0];
-    t30 = r->hsd_obj;
-    o2 = cam->targets[1];
-    r1 = fightCamGetTargetPos(cam, o1, a);
-    r2 = fightCamGetTargetPos(cam, o2, b);
+f32 stageGetFighterDepth(FightCam *cam, s32 unused1) {
+    Vec a;
+    Vec b;
+    HSD_CObj *cobj = HSD_GObjGetHSDObj(camGetGObj());
+    Chr *chr1 = cam->targets[0];
+    Chr *chr2 = cam->targets[1];
+    s32 r1;
+    s32 r2;
+
+    r1 = fightCamGetTargetPos(cam, chr1, (f32 *) &a);
+    r2 = fightCamGetTargetPos(cam, chr2, (f32 *) &b);
     if (r1 == 0 && r2 == 0) {
         f32 z = 0.0f;
-        f32 *p = a;
-        MtxPtr m = t30->view_mtx;
-        a[0] = z;
-        a[1] = z;
-        a[2] = z;
-        PSMTXMultVec(m, (Vec *) p, (Vec *) p);
-        return a[2];
+        a.x = z;
+        a.y = z;
+        a.z = z;
+        camWorldToView(cobj, &a, &a);
+        return a.z;
     }
-    r = (HSD_GObj *) t30->view_mtx;
-    PSMTXMultVec((f32 (*)[4]) r, (Vec *) a, (Vec *) a);
-    PSMTXMultVec((f32 (*)[4]) r, (Vec *) b, (Vec *) b);
-    if (o1->stateFlags & 0x80000000) return b[2];
-    if (o2->stateFlags & 0x80000000) return a[2];
-    if (a[2] > b[2]) return a[2];
-    return b[2];
+    camWorldToView(cobj, &a, &a);
+    camWorldToView(cobj, &b, &b);
+    if (chr1->stateFlags & 0x80000000) return b.z;
+    if (chr2->stateFlags & 0x80000000) return a.z;
+    if (a.z > b.z) return a.z;
+    return b.z;
 }
