@@ -20,7 +20,7 @@ auto/text_80006680.c:
 auto/text_80006718.c:
 	.text       start:0x80006718 end:0x8000709C
 	.sbss       start:0x801FF468 end:0x801FF470
-	.sdata2     start:0x80200100 end:0x80200150
+	.sdata2     start:0x80200100 end:0x8020014C
 
 auto/text_8000709C.c:
 	.text       start:0x8000709C end:0x80007778
@@ -39,7 +39,7 @@ auto/text_800086DC.c:
 	.bss        start:0x801A8958 end:0x801A8990
 	.sdata      start:0x801FD860 end:0x801FD868
 	.sbss       start:0x801FF480 end:0x801FF490
-	.sdata2     start:0x80200188 end:0x802001D0
+	.sdata2     start:0x80200188 end:0x802001CC
 
 auto/text_8000984C.c:
 	.text       start:0x8000984C end:0x8000A300
@@ -103,13 +103,13 @@ auto/text_80010120.c:
 	.bss        start:0x801AA440 end:0x801AA540
 	.sdata      start:0x801FD918 end:0x801FD928
 	.sbss       start:0x801FF4D0 end:0x801FF4F0
-	.sdata2     start:0x80200250 end:0x80200278
+	.sdata2     start:0x80200250 end:0x80200274
 
 auto/text_80013358.c:
 	.text       start:0x80013358 end:0x80013C70
 	.rodata     start:0x80178880 end:0x801788B0
 	.sbss       start:0x801FF4F0 end:0x801FF4F8
-	.sdata2     start:0x80200278 end:0x80200298
+	.sdata2     start:0x80200278 end:0x80200294
 
 auto/text_80013C70.c:
 	.text       start:0x80013C70 end:0x80013F24
@@ -123,7 +123,7 @@ auto/text_80013F24.c:
 
 auto/text_80016DE4.c:
 	.text       start:0x80016DE4 end:0x80017E34
-	.sdata2     start:0x802002D0 end:0x802002F8
+	.sdata2     start:0x802002D0 end:0x802002F4
 
 auto/text_80017E34.c:
 	.text       start:0x80017E34 end:0x8001A544
@@ -186,12 +186,12 @@ auto/text_80026218.c:
 	.data       start:0x8017D658 end:0x8017E1F8
 	.bss        start:0x801AB6B0 end:0x801ABBD8
 	.sdata      start:0x801FDE98 end:0x801FDF08
-	.sdata2     start:0x80200420 end:0x80200448
+	.sdata2     start:0x80200420 end:0x80200444
 
 auto/text_8002A980.c:
 	.text       start:0x8002A980 end:0x8002BAB4
 	.data       start:0x8017E1F8 end:0x8017E2A8
-	.sdata2     start:0x80200448 end:0x802004B0
+	.sdata2     start:0x80200448 end:0x802004AC
 
 auto/text_8002BAB4.c:
 	.text       start:0x8002BAB4 end:0x8002E124
@@ -205,7 +205,7 @@ auto/text_8002E124.c:
 	.bss        start:0x801ABBD8 end:0x801ABBE8
 	.sdata      start:0x801FDF08 end:0x801FDF90
 	.sbss       start:0x801FF530 end:0x801FF538
-	.sdata2     start:0x802004F0 end:0x80200500
+	.sdata2     start:0x802004F0 end:0x802004FC
 
 auto/text_8002FD08.c:
 	.text       start:0x8002FD08 end:0x800315DC
@@ -214,7 +214,7 @@ auto/text_8002FD08.c:
 auto/text_800315DC.c:
 	.text       start:0x800315DC end:0x80036294
 	.data       start:0x8017E4D8 end:0x8017E4F0
-	.sdata2     start:0x80200530 end:0x80200628
+	.sdata2     start:0x80200530 end:0x80200624
 
 auto/text_80036294.c:
 	.text       start:0x80036294 end:0x80036D40
@@ -247,7 +247,7 @@ auto/text_8003CC08.c:
 	.text       start:0x8003CC08 end:0x8003DD68
 	.data       start:0x8017EFE0 end:0x8017F0A0
 	.sdata      start:0x801FE110 end:0x801FE120
-	.sdata2     start:0x802006C0 end:0x802006C8
+	.sdata2     start:0x802006C0 end:0x802006C4
 
 auto/text_8003DD68.c:
 	.text       start:0x8003DD68 end:0x800415EC
@@ -261,7 +261,7 @@ auto/text_8003DD68.c:
 auto/text_800415EC.c:
 	.text       start:0x800415EC end:0x80041CD8
 	.data       start:0x8017F358 end:0x8017F3D0
-	.sdata2     start:0x802006D0 end:0x802006E8
+	.sdata2     start:0x802006D0 end:0x802006E4
 
 auto/text_80041CD8.c:
 	.text       start:0x80041CD8 end:0x80042844
@@ -278,7 +278,7 @@ auto/text_80046AE8.c:
 	.data       start:0x8017F558 end:0x8017F578
 	.sdata      start:0x801FE128 end:0x801FE138
 	.sbss       start:0x801FF548 end:0x801FF558
-	.sdata2     start:0x80200858 end:0x802008A0
+	.sdata2     start:0x80200858 end:0x8020089C
 
 auto/text_80048C78.c:
 	.text       start:0x80048C78 end:0x8004A0F4
@@ -334,7 +334,7 @@ auto/text_8005C244.c:
 	.bss        start:0x801AC6B0 end:0x801AC888
 	.sdata      start:0x801FE558 end:0x801FE6A8
 	.sbss       start:0x801FF588 end:0x801FF598
-	.sdata2     start:0x80200B40 end:0x80200B70
+	.sdata2     start:0x80200B40 end:0x80200B6C
 
 auto/text_8006BDA8.c:
 	.text       start:0x8006BDA8 end:0x8006BEF8
@@ -414,7 +414,7 @@ auto/text_8008B190.c:
 	.data       start:0x80188450 end:0x80188678
 	.sdata      start:0x801FE9A0 end:0x801FEA40
 	.sbss       start:0x801FF608 end:0x801FF610
-	.sdata2     start:0x80200DB0 end:0x80200E70
+	.sdata2     start:0x80200DB0 end:0x80200E6C
 
 auto/text_8008DFB4.c:
 	.text       start:0x8008DFB4 end:0x8008FAB4
@@ -422,7 +422,7 @@ auto/text_8008DFB4.c:
 	.bss        start:0x801AC908 end:0x801AD2F0
 	.sdata      start:0x801FEA40 end:0x801FEAC8
 	.sbss       start:0x801FF610 end:0x801FF650
-	.sdata2     start:0x80200E70 end:0x80200EB0
+	.sdata2     start:0x80200E70 end:0x80200EAC
 
 auto/text_8008FAB4.c:
 	.text       start:0x8008FAB4 end:0x80090D44
@@ -458,7 +458,7 @@ auto/text_80096D34.c:
 	.bss        start:0x801ADDE8 end:0x801AEEC0
 	.sdata      start:0x801FEB90 end:0x801FECD8
 	.sbss       start:0x801FF698 end:0x801FF700
-	.sdata2     start:0x80200FA8 end:0x80201128
+	.sdata2     start:0x80200FA8 end:0x80201124
 
 game/d_put.c:
 	.text       start:0x800A3C58 end:0x800B083C
@@ -491,7 +491,7 @@ auto/text_800BBB4C.c:
 	.data       start:0x80197A40 end:0x80197A98
 	.bss        start:0x801B1DE0 end:0x801B21E0
 	.sdata      start:0x801FED68 end:0x801FED88
-	.sbss       start:0x801FF788 end:0x801FF7C8
+	.sbss       start:0x801FF788 end:0x801FF7C4
 	.sdata2     start:0x802012E8 end:0x802012F0
 
 game/mc_main.c:
@@ -508,7 +508,7 @@ auto/text_800C5380.c:
 	.bss        start:0x801C62E0 end:0x801C6390
 	.sdata      start:0x801FEE00 end:0x801FEE88
 	.sbss       start:0x801FF818 end:0x801FF820
-	.sdata2     start:0x80201300 end:0x802013A8
+	.sdata2     start:0x80201300 end:0x802013A4
 
 auto/text_800C8E70.c:
 	.text       start:0x800C8E70 end:0x800C9390
@@ -520,20 +520,20 @@ game/saho_par.c:
 	.text       start:0x800C9390 end:0x800C9A70
 	.data       start:0x8019A840 end:0x8019A8C8
 	.sbss       start:0x801FF828 end:0x801FF830
-	.sdata2     start:0x802013A8 end:0x802013C8
+	.sdata2     start:0x802013A8 end:0x802013C4
 
 game/eft_main.c:
 	.text       start:0x800C9A70 end:0x800CA500
 	.data       start:0x8019A8C8 end:0x8019A940
 	.sdata      start:0x801FEE90 end:0x801FEE98
 	.sbss       start:0x801FF830 end:0x801FF878
-	.sdata2     start:0x802013C8 end:0x802013D8
+	.sdata2     start:0x802013C8 end:0x802013D4
 
 auto/text_800CA500.c:
 	.text       start:0x800CA500 end:0x800D8B2C
 	.data       start:0x8019A940 end:0x8019AF10
 	.sdata      start:0x801FEE98 end:0x801FEEA0
-	.sdata2     start:0x802013D8 end:0x80201438
+	.sdata2     start:0x802013D8 end:0x80201434
 
 auto/text_800D8B2C.c:
 	.text       start:0x800D8B2C end:0x800DB7BC
@@ -549,7 +549,7 @@ auto/text_800E4388.c:
 	.text       start:0x800E4388 end:0x800E7A18
 	.data       start:0x8019B120 end:0x8019C438
 	.sdata      start:0x801FEED0 end:0x801FEEE0
-	.sdata2     start:0x80201500 end:0x80201568
+	.sdata2     start:0x80201500 end:0x80201564
 
 auto/text_800E7A18.c:
 	.text       start:0x800E7A18 end:0x800E8D34
@@ -772,7 +772,7 @@ TRK_MINNOW_DOLPHIN/Portable/mem_TRK.c:
 
 TRK_MINNOW_DOLPHIN/ppc/Generic/targimpl.c:
 	.text       start:0x800F3A08 end:0x800F4FE4
-	.rodata     start:0x8017B030 end:0x8017B080
+	.rodata     start:0x8017B030 end:0x8017B07C
 	.data       start:0x8019E690 end:0x8019E6C0
 	.bss        start:0x801CF7F8 end:0x801CFD78
 
@@ -783,7 +783,7 @@ TRK_MINNOW_DOLPHIN/Os/dolphin/dolphin_trk.c:
 	.init       start:0x800051CC end:0x800051EC
 	.text       start:0x800F4FE4 end:0x800F5224
 	.data       start:0x8019E6C0 end:0x8019E700
-	.bss        start:0x801CFD78 end:0x801CFD80
+	.bss        start:0x801CFD78 end:0x801CFD7C
 
 TRK_MINNOW_DOLPHIN/ppc/Generic/mpc_7xx_603e.c:
 	.text       start:0x800F5224 end:0x800F5594
@@ -815,7 +815,7 @@ dolphin/base/PPCArch.c:
 
 dolphin/os/OS.c:
 	.text       start:0x800F648C end:0x800F6D24
-	.data       start:0x8019E720 end:0x8019E8E0
+	.data       start:0x8019E720 end:0x8019E8DB
 	.sbss       start:0x801FF930 end:0x801FF950
 
 dolphin/os/OSAlarm.c:
@@ -824,7 +824,7 @@ dolphin/os/OSAlarm.c:
 
 dolphin/os/OSAlloc.c:
 	.text       start:0x800F73CC end:0x800F7A3C
-	.data       start:0x8019E8E0 end:0x8019EC78
+	.data       start:0x8019E8E0 end:0x8019EC72
 	.sdata      start:0x801FEF20 end:0x801FEF28
 	.sbss       start:0x801FF958 end:0x801FF968
 
@@ -839,7 +839,7 @@ dolphin/os/OSAudioSystem.c:
 
 dolphin/os/OSCache.c:
 	.text       start:0x800F7D1C end:0x800F8198
-	.data       start:0x8019ECF8 end:0x8019EF28
+	.data       start:0x8019ECF8 end:0x8019EF22
 
 dolphin/os/OSContext.c:
 	.text       start:0x800F8198 end:0x800F8B2C
@@ -898,9 +898,9 @@ dolphin/os/OSSync.c:
 
 dolphin/os/OSThread.c:
 	.text       start:0x800FC46C end:0x800FDCA8
-	.data       start:0x8019FF70 end:0x801A0780
+	.data       start:0x8019FF70 end:0x801A077D
 	.bss        start:0x801CFE58 end:0x801D0840
-	.sdata      start:0x801FEF40 end:0x801FEF48
+	.sdata      start:0x801FEF40 end:0x801FEF41
 	.sbss       start:0x801FF9D0 end:0x801FF9E0
 
 dolphin/os/OSTime.c:
@@ -924,7 +924,7 @@ dolphin/exi/EXIUart.c:
 
 dolphin/si/SIBios.c:
 	.text       start:0x800FFC74 end:0x80101354
-	.data       start:0x801A07E0 end:0x801A08B0
+	.data       start:0x801A07E0 end:0x801A08AD
 	.bss        start:0x801D0900 end:0x801D0B00
 	.sbss       start:0x801FF9F0 end:0x801FFA00
 
@@ -935,7 +935,7 @@ dolphin/si/SISamplingRate.c:
 
 dolphin/vi/vi.c:
 	.text       start:0x8010145C end:0x80102E98
-	.data       start:0x801A0948 end:0x801A0C10
+	.data       start:0x801A0948 end:0x801A0C09
 	.bss        start:0x801D0B00 end:0x801D0C48
 	.sbss       start:0x801FFA08 end:0x801FFA58
 
@@ -968,7 +968,7 @@ dolphin/dvd/dvdlow.c:
 
 dolphin/dvd/dvdfs.c:
 	.text       start:0x80104B54 end:0x8010580C
-	.data       start:0x801A0C28 end:0x801A1018
+	.data       start:0x801A0C28 end:0x801A1017
 	.sdata      start:0x801FEF58 end:0x801FEF60
 	.sbss       start:0x801FFAA8 end:0x801FFAC8
 
@@ -1015,7 +1015,7 @@ dolphin/ar/arq.c:
 
 dolphin/dsp/dsp.c:
 	.text       start:0x8010B7B0 end:0x8010B924
-	.data       start:0x801A11F8 end:0x801A1230
+	.data       start:0x801A11F8 end:0x801A122D
 	.sbss       start:0x801FFBD0 end:0x801FFBD8
 
 dolphin/dsp/dsp_debug.c:
@@ -1023,7 +1023,7 @@ dolphin/dsp/dsp_debug.c:
 
 dolphin/dsp/dsp_task.c:
 	.text       start:0x8010B974 end:0x8010C1F8
-	.data       start:0x801A1230 end:0x801A1370
+	.data       start:0x801A1230 end:0x801A136B
 	.sbss       start:0x801FFBD8 end:0x801FFBF0
 
 dolphin/card/CARDBios.c:
@@ -1087,7 +1087,7 @@ dolphin/mcc/mcc.c:
 
 dolphin/mcc/fio.c:
 	.text       start:0x80115734 end:0x80116B30
-	.data       start:0x801A1560 end:0x801A1770
+	.data       start:0x801A1560 end:0x801A176B
 	.bss        start:0x801D1340 end:0x801D3340
 	.sdata      start:0x801FEFB0 end:0x801FEFB8
 	.sbss       start:0x801FFC20 end:0x801FFC50
@@ -1118,22 +1118,22 @@ dolphin/gx/GXGeometry.c:
 dolphin/gx/GXFrameBuf.c:
 	.text       start:0x80119994 end:0x8011A428
 	.data       start:0x801A1890 end:0x801A1B60
-	.sdata2     start:0x80201818 end:0x80201820
+	.sdata2     start:0x80201818 end:0x8020181C
 
 dolphin/gx/GXLight.c:
 	.text       start:0x8011A428 end:0x8011AD30
 	.data       start:0x801A1B60 end:0x801A1B80
-	.sdata2     start:0x80201820 end:0x80201858
+	.sdata2     start:0x80201820 end:0x80201854
 
 dolphin/gx/GXTexture.c:
 	.text       start:0x8011AD30 end:0x8011BCEC
 	.data       start:0x801A1B80 end:0x801A1DA8
-	.sdata      start:0x801FEFD0 end:0x801FF010
+	.sdata      start:0x801FEFD0 end:0x801FF00E
 	.sdata2     start:0x80201858 end:0x80201880
 
 dolphin/gx/GXBump.c:
 	.text       start:0x8011BCEC end:0x8011C3BC
-	.sdata2     start:0x80201880 end:0x80201888
+	.sdata2     start:0x80201880 end:0x80201884
 
 dolphin/gx/GXTev.c:
 	.text       start:0x8011C3BC end:0x8011CDF4
@@ -1149,8 +1149,8 @@ dolphin/gx/GXStubs.c:
 
 dolphin/gx/GXDisplayList.c:
 	.text       start:0x8011D708 end:0x8011D914
-	.bss        start:0x801D38B8 end:0x801D3DD8
-	.sbss       start:0x801FFC98 end:0x801FFCA0
+	.bss        start:0x801D38B8 end:0x801D3DD4
+	.sbss       start:0x801FFC98 end:0x801FFC9C
 
 dolphin/gx/GXTransform.c:
 	.text       start:0x8011D914 end:0x8011E118
@@ -1371,7 +1371,7 @@ sysdolphin/baselib/mobj.c:
 	.data       start:0x801A5D80 end:0x801A5EF0
 	.sdata      start:0x801FF098 end:0x801FF0C0
 	.sbss       start:0x801FFEC0 end:0x801FFED0
-	.sdata2     start:0x80201AE0 end:0x80201AF0
+	.sdata2     start:0x80201AE0 end:0x80201AEC
 
 sysdolphin/baselib/aobj.c:
 	.text       start:0x8013F4C8 end:0x8014070C
@@ -1435,7 +1435,7 @@ sysdolphin/baselib/initialize.c:
 	.bss        start:0x801F9A68 end:0x801F9A88
 	.sdata      start:0x801FF1A0 end:0x801FF228
 	.sbss       start:0x801FFF60 end:0x801FFF80
-	.sdata2     start:0x80201C38 end:0x80201C48
+	.sdata2     start:0x80201C38 end:0x80201C44
 
 sysdolphin/baselib/video.c:
 	.text       start:0x8014F9A8 end:0x801507F8

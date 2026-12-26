@@ -108,14 +108,6 @@ Pragmas, `pad` locals, `volatile` casts, `(void)x;` and `M2C_*` macros are allow
 ### 4.4 Stopping
 After about four compiles without improvement, release the function with a note: best score, what differs, what was tried, what is untried. No note claims "impossible"; many GDL notes that did were wrong.
 
-### 4.6 Looking into the compiler
-When only registers or stack slots differ, do not try variants blindly: look at the compiler's own allocation. cadmic's `mwcc-debugger` (github.com/cadmic/mwcc-debugger) dumps it for GC/1.1; its addresses for 1.2.5 and 1.2.5n are the same code a few hundred bytes away, and a small `ptrace` program can stand in for gdb (the user has this in `../tools/mwcc-trace`, with a guide in `GUIDE.md`; not part of the repo). What it shows:
-- The arguments get the virtual registers from r32 up, then the variables: the last declared local of a function comes before the first. Temporaries get higher numbers.
-- Nodes are visited in ascending number. One with fewer than 29 remaining neighbours is taken out, which lowers the count of its neighbours. Registers are then given in the reverse order: r31 to the one taken out last, a volatile register or one already in use if possible.
-- So the levers are the order of the declarations, a named variable instead of a temporary (it has a lower number and is taken out earlier), and what is live at the same time.
-
-Example: `aramFileAdd` resisted 9,555 blind variants. In the dump, `src` had to come before `offset`, so it is declared after it; `offset` then had 29 neighbours instead of 28, until `offset + size` became a variable of its own.
-
 ### 4.5 The functions still open (2026-12-25)
 All other 3,929 functions match. None of these is a compiler or flag question: every GC compiler version, the usual flags and C++ were tried, and nothing beats GC/1.2.5 with the current flags. In all but `psDispParticles` only the choice of registers differs.
 
@@ -131,6 +123,14 @@ All other 3,929 functions match. None of these is a compiler or flag question: e
 `int` against `s32` (and `unsigned int` against `u32`) was tried on all seven on 2026-12-25, without success: the whole file at once, each of the 7,367 places in the source and its headers alone, and about 10,700 pairs and random mixes in the functions and their inlines. In six of the functions no single swap changes the code at all; in `cpuRunOp` four do, for the worse. Also tried: 2,016 forms of a getter for `e` and 9,555 forms of `aramFileAdd` with its inlines. What they showed about `cpuRunOp`: with `Cpu *e = scriptCpu(ctx);` (a `static inline` that returns `(Cpu *) ctx->globals`) only the copy at the start is missing and everything else is right; a cast on the call, `(Cpu *) scriptCpu(ctx)`, brings the copy back and the wrong registers with it. A count of wrong words can mislead here: a swap in a loop adds an instruction elsewhere and only seems to help, so compare aligned.
 
 Inline `asm` in a function turns off MWCC's global optimizer for all of it. That is what the original did in the video decoder (`cntlzw`) and in the SDK's fast casts (`OSFastCast`), so the `asm` there is not a trick.
+
+### 4.6 Looking into the compiler
+When only registers or stack slots differ, do not try variants blindly: look at the compiler's own allocation. cadmic's `mwcc-debugger` (github.com/cadmic/mwcc-debugger) dumps it for GC/1.1; its addresses for 1.2.5 and 1.2.5n are the same code a few hundred bytes away, and a small `ptrace` program can stand in for gdb (the user has this in `../tools/mwcc-trace`, with a guide in `GUIDE.md`; not part of the repo). What it shows:
+- The arguments get the virtual registers from r32 up, then the variables: the last declared local of a function comes before the first. Temporaries get higher numbers.
+- Nodes are visited in ascending number. One with fewer than 29 remaining neighbours is taken out, which lowers the count of its neighbours. Registers are then given in the reverse order: r31 to the one taken out last, a volatile register or one already in use if possible.
+- So the levers are the order of the declarations, a named variable instead of a temporary (it has a lower number and is taken out earlier), and what is live at the same time.
+
+Example: `aramFileAdd` resisted 9,555 blind variants. In the dump, `src` had to come before `offset`, so it is declared after it; `offset` then had 29 neighbours instead of 28, until `offset + size` became a variable of its own.
 
 ## 5. Structural tasks (fleet stopped)
 
@@ -175,7 +175,7 @@ To link a finished unit: `Matching` in `configure.py`, then `ninja` must print `
 2. Header assert strings (`jobj.h`, `objalloc.h`, `shadow.h`): each file that inlines from the header gets its own copy, so each copy is a different file.
 3. Literal pools: a constant repeated in `.sdata2` means a new file. Within a file each value appears once.
 4. `.data`, `.sdata`, `.bss` and `extab` run in the same file order as `.text`.
-End each section where its data ends, not at the next unit's alignment.
+End each section where its data ends, not at the next unit's alignment. The padding after it needs no unit; with it, objdiff counts the section as not matching. What objdiff still does not count as matched (3,900 bytes of 567,000) are sections in which our object holds more than the DOL: constants and exception tables of functions the linker dropped (`atanf.c`, MusyX).
 
 sysdolphin source: doldecomp/melee publishes matching source for this library, but no licence was found in it. Use it as a reference for names and boundaries; ask the user before copying source. It builds sysdolphin with 1.2.5n; this game's copy does not look like that, and it may be another library version.
 
